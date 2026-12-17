@@ -1191,6 +1191,8 @@ import IPRADerivations.Algebra.DividedPowers.TableCoefficientMap
 import IPRADerivations.Algebra.DividedPowers.TableRingEquiv
 import IPRADerivations.Algebra.DividedPowers.TableMapFunctor
 import IPRADerivations.Algebra.DividedPowers.ReductionSameTables
+import IPRADerivations.Algebra.DividedPowers.ReductionKernel
+import IPRADerivations.Algebra.DividedPowers.ReductionQuotient
 import IPRADerivations.Algebra.DividedPowers.TableEvaluationMap
 import IPRADerivations.Algebra.DividedPowers.TableZero
 import IPRADerivations.Algebra.DividedPowers.TableLinear

@@ -7706,3 +7706,14 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 ## Compute the auxiliary split and compare the two frames
 
 [The coefficient construction](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Horner/MonicDivision/RationalScalarSplit.lean) multiplies back to the original value at every argument. [The local test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexPaired.lean) then needs one determinant equation for the frames and the common original coordinate test. The integrality of the resulting columns must still be verified.
+
+## Lowering the precision of a table ring is a quotient by a principal ideal
+
+For a monic packet (q, F, R, S) and a divisor Q of q, with `reductionMap` the reduction of table rings:
+
+- [ReductionKernel](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/ReductionKernel.lean): `kernel_vector` (a vector that the unit modulo Q sends to zero is, after reduction modulo q, Q times its coordinatewise quotient; `exact_vector_quotient`, no inverse of Q), `reductionCofactor` with `reduction_cofactor_at`, `reduction_kernel` (if the class of Y is zero modulo Q at the length i, then at that length Y has the class of `jetScale q F i Q (reductionCofactor q Q F i Y)`), `scaled_vector_kernel` and `reduction_scale_zero` (Q times a table reduces to zero), `reduction_kernel_iff`.
+- [ReductionQuotient](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/ReductionQuotient.lean): `of_table_scale` (`ofTable c (jetScale … a X) = tableScalar c a * ofTable c X` for every term a; the library had it for numerals), `reduction_kernel_scalar`, `reduction_ker_eq_span` (at equal lengths the kernel is `Ideal.span {tableScalar c Q}`), and `reductionQuotientEquiv : Carrier c ⧸ Ideal.span {tableScalar c Q} ≃+* Carrier (reducedContext c Q T c.N hQ)`.
+
+With `reductionMap_surjective` this is the whole structure of the reduction: for q = p^k and Q = p^j the table ring at precision j is the table ring at precision k modulo p^j.
+
+Each module elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound` for the ten theorems and definitions reported; no clash of names in the tree (`name_gate.py`). The cofactor table was first named `kernelQuotient`, which exists with another meaning in `FiniteAlgebra/ResidueKernel`; renamed before the commit. Not cited in the blueprint sections.

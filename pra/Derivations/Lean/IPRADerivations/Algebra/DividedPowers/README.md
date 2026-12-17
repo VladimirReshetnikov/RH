@@ -1357,3 +1357,11 @@ reduced vectors induce a ring isomorphism of the table rings (`coefficientMap_le
 representatives (`reductionMap_table`, `reductionMap_slope`, `reductionMap_constant`) and surjective; the
 curve equation, the velocity equations, the theta motion and the rational map certificate hold modulo a
 divisor of the modulus for the same coded tables (`rational_map_data_reduce_same`).
+
+[ReductionKernel](ReductionKernel.lean): the kernel of the reduction of a table ring modulo a divisor Q of
+the modulus is the set of tables that are Q times a table, with an explicit cofactor
+(`reduction_kernel`, `reduction_scale_zero`, `reduction_kernel_iff`).
+
+[ReductionQuotient](ReductionQuotient.lean): `of_table_scale` for a term scalar; the kernel is the principal
+ideal of the scalar Q and the reduced table ring is the quotient (`reduction_ker_eq_span`,
+`reductionQuotientEquiv`).
