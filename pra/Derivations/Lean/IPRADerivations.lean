@@ -871,6 +871,7 @@ import IPRADerivations.Algebra.DividedPowers.RootlessHalfPower
 import IPRADerivations.Algebra.DividedPowers.CubicTangent
 import IPRADerivations.Algebra.DividedPowers.CubicScalarInert
 import IPRADerivations.Algebra.DividedPowers.CubicInertThreeModFour
+import IPRADerivations.Algebra.DividedPowers.InertResidueClasses
 import IPRADerivations.Algebra.FiniteSeries.AdditiveScale
 import IPRADerivations.Algebra.FiniteSeries.TowerPadding
 import IPRADerivations.Algebra.FiniteSeries.TowerProduct
@@ -2317,6 +2318,7 @@ import IPRADerivations.Algebra.DividedPowers.ScalarSquareClass
 import IPRADerivations.Algebra.PolynomialWords.NegativeSeven
 import IPRADerivations.Algebra.PolynomialWords.QuadraticSign
 import IPRADerivations.Algebra.PolynomialWords.QuadraticProgression
+import IPRADerivations.Algebra.PolynomialWords.RootlessNonresidue
 import IPRADerivations.Algebra.DividedPowers.SepticSquareScale
 import IPRADerivations.Algebra.FractionLift
 import IPRADerivations.Algebra.DividedPowers.TableScalarUnits

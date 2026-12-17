@@ -1256,3 +1256,8 @@ on the curve or on a root.
 `y_velocity_initial` and `eval_y_velocity`. These were in `OrdinaryVelocity`
 before that file received other content; `ProjectedVelocity` imports them
 from here.
+
+[InertResidueClasses](InertResidueClasses.lean): the inert hypotheses of the three example
+curves with a congruence on the prime in place of the rootlessness of X² + δ
+(`cubic_inert_class` for p ≡ 11 mod 12, `septic_inert_class` for p ≡ 3, 19, 27 mod 28,
+`lemniscatic_inert_class` for p ≡ 3 mod 4).

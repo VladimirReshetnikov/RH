@@ -22,3 +22,4 @@ The programs use the [Riemann packet arithmetic](../../AnalyticNumberTheory/Riem
 [QuadraticNumeral](QuadraticNumeral.lean) turns a nonsquare in `ZMod p` into an iPRA derivation excluding roots of the corresponding quadratic for a fixed positive modulus.
 
 See the [algebra catalog](../MODULES.md) for individual lemmas.
+- [RootlessNonresidue](RootlessNonresidue.lean) treats primes p ≡ 3 (mod 4), where X²+c is rootless when c is a nonzero square, and joins the two cases: for a prime q ≡ 3 (mod 4) and every odd prime p ≠ q that is a nonsquare modulo q, X²+q has no root modulo p (`noRoot_of_nonresidue`). The forms on residue classes are `noRoot_of_class`, `noRoot_progression_three`, and the instances for q = 3 and q = 7.
