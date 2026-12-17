@@ -7331,3 +7331,16 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Obtain a common rational basis from a matrix per colour
 
 [The simultaneous assignment and the grid theorem construct the coefficient map](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisColourSubstitution.lean). [The basis depends only on the source cell and the chosen colour matrices](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisColourColumns.lean). Full rank and bounded entries in the fibres give full rank and bounded column lengths. At each prime it suffices to check the products of the original matrices with the local tests. This result concerns rational matrices. A uniformly short choice for the arithmetic application over a CM field still needs proof.
+
+## Reduction of the modulus for theta tests and ramified certificates, without a homomorphism hypothesis
+
+[ThetaModulusReduction](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/ThetaModulusReduction.lean). For a monic packet (q, F, R, S) and Q dividing q, `full_hom` proves that the reduction of coordinates modulo Q is a coefficient homomorphism onto (Q, F, R mod Q, T). Hence:
+
+- `reducedContext c Q T i hQ`: the table context of the reduced packet at the length i (its relation is `residueRelation c.q Q c.F c.R`, bounded by `residue_relation_lt`).
+- `reductionMap c Q T i hQ dv hi : Carrier c →+* Carrier (reducedContext c Q T i hQ)`.
+- `curve_theta_reduce`: from `curveThetaTest c a β z k m P e`, `dvd Q c.q` and `i ≤ c.N`, the theta test over the reduced context for the projected a, β, z and `projectJet Q c.F (m+3) P`, with the constant `reductionMap … e`.
+- `ramified_theta_data_reduce`: the same for `RamifiedThetaData`.
+
+The hypotheses are 2 ≤ Q, Q | q and i ≤ N only. For q = p^k and Q = p^j, j ≤ k, this lowers the precision of a theta certificate; with `ramified_quadratic_action_at` on the action side, both inputs of the ramified criterion that are indexed by precision and length now follow from one high precision and one long length. The certificate itself is still an input.
+
+Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound` for the four declarations; no clash of names in the tree (`name_gate.py`).

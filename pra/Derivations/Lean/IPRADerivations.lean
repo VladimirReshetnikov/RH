@@ -1382,6 +1382,7 @@ import IPRADerivations.Algebra.DividedPowers.SepticTables
 import IPRADerivations.Algebra.DividedPowers.DescendedSepticFactor
 import IPRADerivations.Algebra.DividedPowers.RamifiedThetaData
 import IPRADerivations.Algebra.DividedPowers.RamifiedThetaDataMap
+import IPRADerivations.Algebra.DividedPowers.ThetaModulusReduction
 import IPRADerivations.Algebra.DividedPowers.DescendedSepticData
 import IPRADerivations.Algebra.DividedPowers.SepticCertificate
 import IPRADerivations.Algebra.DividedPowers.SepticThetaValues

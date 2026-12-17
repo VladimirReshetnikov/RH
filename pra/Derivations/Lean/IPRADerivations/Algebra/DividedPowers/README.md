@@ -1319,3 +1319,8 @@ restriction after a change of coefficients is the change of coefficients into th
 restricts to every shorter table and is carried by a coefficient homomorphism whose target modulus
 divides the source modulus (`ramified_theta_data_restrict`, `ramified_theta_data_map`,
 `ramified_theta_data_map_shorter`).
+
+[ThetaModulusReduction](ThetaModulusReduction.lean): for a monic packet and a modulus Q dividing q, the
+reduced table context and the ring homomorphism `reductionMap`; a theta test and a ramified theta
+certificate reduce modulo Q at every shorter length, with no homomorphism among the hypotheses
+(`curve_theta_reduce`, `ramified_theta_data_reduce`).
