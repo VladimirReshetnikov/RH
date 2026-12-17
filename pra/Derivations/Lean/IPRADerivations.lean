@@ -10629,6 +10629,7 @@ import IPRADerivations.Analysis.LinearAlgebra.DifferenceTensor.DifferenceMass
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSignedEnergy
 import IPRADerivations.Analysis.LinearAlgebra.DifferenceTensor.RationalDifferenceCap
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalClearingProduct
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalRestrictionCarry
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalColumnTransport
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalProjectedRank
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSelectedImages
@@ -19957,6 +19958,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTranslatedBudget
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCyclicBudget
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalProjectedClearing
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalScaledClearing
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalWeightedTranslates
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalGaugeTranslations
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTranslatedReadout
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCyclicColumnBound
