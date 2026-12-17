@@ -7562,3 +7562,7 @@ Each new module elaborated alone against cached imports, exit 0, no warnings; `#
 ## Use the source index allowance in selection
 
 [The theorem `tested_index`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadCyclicOrbitTests.lean) supplies the square source restriction and its price from the tests at the prime in question. The level is the successor of the scalar period. The local clearing bound of the selected columns is the number of selected translates times the corresponding exponent in the effective index product.
+
+## Cover the local costs with the effective index product
+
+[The effective product for a translated family](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexProduct.lean) has valuation at least the allowed clearing cost at every prime. Beyond the end of the scan the allowance vanishes. Using the same source dimension in the product and in the translate count gives a bound by three losses per target dimension under the bit cost comparison, with no factor of two for changing dimensions.
