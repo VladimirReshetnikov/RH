@@ -42,7 +42,7 @@ def sourceTests (p : TraceProgram n) (x : CutData n) (z : FrameModel n) (U u N f
 
 theorem graph_of_source (hn : Γ ⊢[PRAAx] le one N) (field : Γ ⊢[PRAAx] p.fieldData (two*f))
     (joint : Γ ⊢[PRAAx] symmetric (p.joint (two*f)) (p.blocks*(two*f)))
-    (blocks : p.blocks = p.g) (width : p.width = z.blocks*(two*f))
+    (blocks : p.blocks = p.g) (width : p.width = z.blocks*(two*f)+two*f)
     (chart : z.chart = coordinates P N p.g z.blocks (two*f))
     (motion : let h := two*f
               z.motion = matMul (positiveAction A N p.g z.blocks h) X (u*h) (u*h) (u*h))
@@ -52,15 +52,15 @@ theorem graph_of_source (hn : Γ ⊢[PRAAx] le one N) (field : Γ ⊢[PRAAx] p.f
     (kept : let h := two*f
             l.W = retain (monus p.g one*h) h (z.blocks*h+z.blocks*h))
     (image : let h := two*f
-             l.G = positiveImage z.chart.constraint X N p.g z.blocks h (u*h) (p.blocks*h) p.width)
+             l.G = positiveImage (jointProjection z.chart (z.blocks*h) h (u*h)) X N p.g z.blocks h (u*h) (p.blocks*h) p.width)
     (gens : let h := two*f
-            l.Y = frameImage z.chart.constraint X p.g z.blocks h (u*h) p.width l.m)
+            l.Y = frameImage (jointProjection z.chart (z.blocks*h) h (u*h)) X p.g z.blocks h (u*h) p.width l.m)
     (common : let h := two*f
               Γ ⊢[PRAAx] z.sharedProjection l.W (p.metric N h) (p.joint h) O p.g u h (p.blocks*h))
     (bound : let h := two*f
              let d := u*h
              let r := z.blocks*h
-             let F := matMul z.chart.constraint X p.width d d
+             let F := matMul (jointProjection z.chart r h d) X p.width d d
              Γ ⊢[PRAAx] le (rank (matMul F (standardColumns (p.g*h) h r d) p.width d r) p.width r) l.m)
     (ok : Γ ⊢[PRAAx] p.sourceTests x z U u N f X)
     (facts : let h := two*f

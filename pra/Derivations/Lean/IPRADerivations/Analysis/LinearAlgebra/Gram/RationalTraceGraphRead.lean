@@ -31,6 +31,7 @@ theorem read_graph_lift (l : TraceLift 2) (z : FrameModel 2) (T g X m h : PTm 2)
     Coordinates.exchangeWith,Coordinates.compose,Coordinates.weighted,inst2,one,two,subst_vcatMat,
     subst_matMul,subst_head,subst_ratInv,subst_blockMetric,first,second,pad,subst_hcatMat,
     subst_identityMat,subst_zeroMat,subst_matNeg,TraceProgram.generatorMap,generatorRows,
+    RationalIntegralPlane.jointProjection,
     paddedMap,subst_rank,subst_map,subst_standardColumns]
 
 namespace MotionPair

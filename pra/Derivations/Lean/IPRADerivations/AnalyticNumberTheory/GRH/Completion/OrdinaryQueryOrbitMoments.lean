@@ -27,13 +27,12 @@ identity coordinates. Product nonvanishing forces full column rank,
 hence the cleared coordinate index is exactly N^h. Each transition
 still uses the opposite frame index. Both scans and the individual
 term estimates read the fixed index from the shared input.
-Both scans project by the first hyperbolic coordinate already used in
-the chart constraints. It vanishes on the standard columns. The scan stores both
-projected embeddings and both generator images. The rank of each
-projected frame must fit its chosen width.
-In each direction the quotient must map the kernel of the projected
-family into the opposite frame span. This test computes the correction
-and both sets of image coordinates for the transition.
+Both scans project to the first hyperbolic coordinate and the negative
+row. Both vanish on the standard columns. Each projected image of the
+standard columns must fit the generator allowance for its side.
+The weighted sections give a common representative in either direction.
+The two standard displacements prove that the quotient maps the restricted
+kernel into the opposite frame span. This computes both transitions.
 The program reads the scaled negative coordinate on both exchanged
 matrices. The graph equation gives the test comparison on the initial
 kernel and the transport fixes the cleared negative row. The lift

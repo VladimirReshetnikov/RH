@@ -61,6 +61,7 @@ The mixed scan uses [one chart per pair](../../../Analysis/LinearAlgebra/Gram/Ra
 [Diagonal pairs](../../../Analysis/LinearAlgebra/Gram/RationalTraceDiagonalCharts.lean) compute their lift columns separately for the same action.
 The [computed diagonal chart](../../../Analysis/LinearAlgebra/Gram/RationalTraceLatticeDiagonal.lean) uses the same level similarity as the mixed calculation. Each pair has its own transport and two lift matrices.
 [Both scans](OrdinaryQueryOrbitMoments.lean) adjoin the integral generator coordinates. The rank bounds on the standard images give the level comparisons, and the diagonal index tests still apply to the original rows.
+[Both ordinary transitions](OrdinaryQueryOrbitMoments.lean) are computed from the weighted frame sections. Each generator count must accommodate the rank after stacking the constraint and the negative coordinate.
 Both scans compute [admissible widths](../../../Analysis/LinearAlgebra/Gram/RationalTraceWidth.lean) before the column split. This proves the local upper bound on the rank of the first block.
 The selection step uses the two size estimates per row, the equal-link flags and the locations of contributing pairs.
 [Compute both tables and their decoders](OrdinaryQueryFrameLists.lean) from the actual masks. The row tests use counts of individual terms over a reference lattice and mark.

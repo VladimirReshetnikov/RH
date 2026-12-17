@@ -25,7 +25,7 @@ open_ipra
 open RationalBlockAlgebraDeterminant (isBlockAlgMat)
 open RationalDeterminantPrimeIntegral (integerMatrix)
 open RationalIntegralBlocks (integerRect)
-open RationalIntegralPlane (insertPositive insert_dimensions retractPositive constraint_kernel coordinates standardColumns)
+open RationalIntegralPlane (insertPositive insert_dimensions retractPositive jointProjection joint_kernel coordinates standardColumns)
 open RationalIntegralProjection (rank)
 open RationalMatrixAlgebra (matEq identityMat matMul)
 open RationalSymmetricFactorization (symmetric positivePivots)
@@ -43,7 +43,7 @@ def latticeFrames (z : MotionPair n) (mix : Bool) (r : PairRow n)
   let E := insertPositive r.N (monus d.g one*h) h (z.blocks*h+z.blocks*h)
   let a := z.u*h
   let k := z.blocks*h
-  let P := z.chart.constraint
+  let P := jointProjection z.chart k h a
   let X := FrameLift.atResidue z.X z.X r.M a
   let Y := FrameLift.atResidue z.Y z.X r.M a
   let F := X.project P d.width a
@@ -69,6 +69,15 @@ def attachments (z : MotionPair n) (mix : Bool)
   let lift := fun l X U => p.graphCorrections l (z.integralModel X h (identityMat a)) X U O z.u r.N r.f
   ⟨(z.latticeFrames mix r d B₀).pair z.X z.Y r.M (z.u*h),identityMat a,identityMat a,
     lift d.left z.X d.U,lift d.right z.Y V⟩
+
+def jointRanks (z : MotionPair n) (d : TraceDiagram n) (r : PairRow n) :=
+  let h := two*r.f
+  let a := z.u*h
+  let k := z.blocks*h
+  let S := standardColumns (d.g*h) h k a
+  let P := jointProjection z.chart k h a
+  let test := fun X m => le (rank (matMul (matMul P X d.width a a) S d.width a k) d.width k) m
+  test z.X d.left.m ⋏ test z.Y d.right.m
 
 def jointMaps (z : MotionPair n) (mix : Bool) (d : TraceDiagram n) (r : PairRow n)
     (B₀ X q D i : PTm n) :=
@@ -97,7 +106,7 @@ theorem joint_of_maps {z : MotionPair n} {mix : Bool} {d : TraceDiagram n} {r : 
     {B₀ X q D i : PTm n}
     (dim : Γ ⊢[PRAAx] z.u ≐ d.g+one+(z.blocks+z.blocks))
     (posG : Γ ⊢[PRAAx] le one d.g) (blocks : d.blocks = d.g)
-    (widthEq : d.width = z.blocks*(two*r.f))
+    (widthEq : d.width = z.blocks*(two*r.f)+two*r.f)
     (chartEq : z.chart = coordinates B₀ r.N d.g z.blocks (two*r.f))
     (images : z.hasImages d r)
     (ok : Γ ⊢[PRAAx] z.jointMaps mix d r B₀ X q D i) :
@@ -123,11 +132,11 @@ theorem joint_of_maps {z : MotionPair n} {mix : Bool} {d : TraceDiagram n} {r : 
   ipra_rcases RationalIntegralPlane.computed_images rg ry right as ⟨r',rtar⟩
   have width : Γ ⊢[PRAAx] z.u*h ≐ d.g*h+h+(z.blocks*h+z.blocks*h) := by
     ipra_rw [dim]; ipra_ring
-  have kill : Γ ⊢[PRAAx] matEq (matMul z.chart.constraint
+  have kill : Γ ⊢[PRAAx] matEq (matMul (jointProjection z.chart (z.blocks*h) h (z.u*h))
       (standardColumns (d.g*h) h (z.blocks*h) (z.u*h)) d.width (z.u*h) (z.blocks*h))
       (RationalBlockTriangular.zeroMat d.width (z.blocks*h)) d.width (z.blocks*h) := by
     rw [chartEq,widthEq]
-    exact constraint_kernel _ width
+    exact joint_kernel _ width
   let p := (z.installGraphs d h).atRow mix r
   let L := p.side p.left d.U r.N h
   let R := p.side p.right (if mix then d.V else d.U) r.N h

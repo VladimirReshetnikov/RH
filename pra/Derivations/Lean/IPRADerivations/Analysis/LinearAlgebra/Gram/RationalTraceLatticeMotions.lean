@@ -3,7 +3,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceFixedIndices
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceStoredSimilarity
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTracePlaneVolume
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSimilarityTests
-import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceJoint
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceLatticeTransitions
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceGraphMixed
 
 /-! # Mixed and diagonal motions on the distinguished plane lattice
@@ -16,7 +16,8 @@ so one volume test supplies both integral inverses. Use the two isotropic blocks
 themselves as the generators, with the identity coordinate matrix.
 Read the scaled negative rows on the exchanged columns. The graph of the integral generator map
 provides the level equation on each lift. The common kernel determines
-the remaining corrections.
+the remaining corrections. Both transitions use the joint projection
+and are computed from the two frame sections.
 The two lifts use the integral projection computed from the original
 negative kernel, with the final positive block inverted over the field.
 The index of their lattice in its saturation remains in the joint estimate.
@@ -77,7 +78,7 @@ def latticeDataAt (z : MotionPair n) (mix : Bool) (d : TraceDiagram n) (r : Pair
     unitVolume A (d.g*h) ⋏ sourceForms W z.transport z.X z.Y r.M (z.u*h) ⋏
     p.sourceTests (keys r).left w.firstModel d.U z.u r.N r.f z.X ⋏
     p.sourceTests (keys r).right w.secondModel V z.u r.N r.f z.Y ⋏
-    z.jointMaps mix d r P X q D i
+    z.jointRanks d r
 
 def latticeTests (z : MotionPair n) (d : TraceDiagram n) (r : PairRow n)
     (P A X q D i : PTm n) :=
@@ -90,15 +91,17 @@ theorem graph_data {mix : Bool} {z : MotionPair n} {d : TraceDiagram n} {r : Pai
     (chart : z.chart = coordinates P r.N d.g z.blocks (two*r.f))
     (transport : z.transport = positiveAction A r.N d.g z.blocks (two*r.f))
     (size : z.u = d.g+one+(z.blocks+z.blocks))
+    (hf : Γ ⊢[PRAAx] le one r.f)
     (hm : Γ ⊢[PRAAx] le one r.M) (hn : Γ ⊢[PRAAx] le one r.N)
     (ord : Γ ⊢[PRAAx] ((z.installGraphs d (two*r.f)).atRow mix r).orderData r.f X q D i)
+    (scale : Γ ⊢[PRAAx] (z.installGraphs d (two*r.f)).scales r.f)
     (norm : Γ ⊢[PRAAx] RationalCoupled.traceSimilarity d.E d.a d.C P r.N (two*r.f))
     (values : z.hasTests d r)
     (indices : Γ ⊢[PRAAx] fixedIndices r)
     (tests : Γ ⊢[PRAAx] z.latticeDataAt mix d r P A X q D i) :
     Γ ⊢[PRAAx] d.graphData mix r ((z.weightedFrame (two*r.f) (z.attachments mix r d P)).witness X q D i) z.X z.Y := by
   dsimp only [latticeDataAt] at tests
-  ipra_rcases tests as ⟨pos,lin,hx,hy,unit,src,left,right,joint⟩
+  ipra_rcases tests as ⟨pos,lin,hx,hy,unit,src,left,right,ranks⟩
   let w := (z.weightedFrame (two*r.f) (z.attachments mix r d P)).witness X q D i
   let p := (z.installGraphs d (two*r.f)).atRow mix r
   have field := (TraceProgram.of_order r.N ord).andE₁
@@ -138,6 +141,13 @@ theorem graph_data {mix : Bool} {z : MotionPair n} {d : TraceDiagram n} {r : Pai
     (B := A) (A := z.transport) (X := z.Y) (P := P) (f := r.f) (N := r.N) (u := z.u)
     metric chart size field pos hn norm rfl transport red.andE₂.andE₁ nw cols
     red.andE₂.andE₂.andE₁ (isBlockAlgMat_matMul alg ext hy) isoY rfl rfl rfl indices.andE₂ right.andE₁
+  have kept : Γ ⊢[PRAAx] w.firstModel.sharedProjection
+      (RationalIntegralPlane.retain (monus d.g one*h) h (z.blocks*h+z.blocks*h))
+      (p.metric r.N h) J O d.g z.u h (d.g*h) := by
+    rw [keep,blocks] at common
+    exact common
+  have joint := joint_of_ranks chart transport blocks widthEq pos dim hf hm hn
+    (nonzero_of_abs (le_refl one) vol) ord scale ranks kept red left right l.andE₁ m.andE₁
   have first := TraceProgram.graph_of_source (l := d.left) (x := (keys r).left) (U := d.U)
     (p := p) (O := O) (z := w.firstModel) (A := A) hn field sym blocks widthEq
     chart (moved z.X) pos dim src.andE₁ firstTest keep images.1.1 images.1.2 common joint.andE₁ left l

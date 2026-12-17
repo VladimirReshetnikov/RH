@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceGraphLift
-import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceMotionCoordinates
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceJointCoordinates
 
 /-! # The restricted equations of the graph lift for a weighted motion
 
@@ -27,8 +27,8 @@ variable {U N f u X P A O : PTm n}
 def generatorMap (z : FrameModel n) (X g u h m : PTm n) :=
   let r := z.blocks*h
   let d := u*h
-  let F := matMul z.chart.constraint X r d d
-  generatorRows F (standardColumns (g*h) h r d) z.chart.dual r d r m
+  let F := matMul (jointProjection z.chart r h d) X (r+h) d d
+  generatorRows F (standardColumns (g*h) h r d) z.chart.dual (r+h) d r m
 
 def graphLift (p : TraceProgram n) (l : TraceLift n) (z : FrameModel n) (X u h : PTm n) :=
   let T := basisTraceGram p.E p.C h
@@ -51,26 +51,26 @@ theorem graph_motion (hn : Γ ⊢[PRAAx] le one N) (field : Γ ⊢[PRAAx] p.fiel
     (kept : let h := two*f
             l.W = retain (monus p.g one*h) h (z.blocks*h+z.blocks*h))
     (image : let h := two*f
-             l.G = positiveImage z.chart.constraint X N p.g z.blocks h (u*h) (p.g*h) (z.blocks*h))
+             l.G = positiveImage (jointProjection z.chart (z.blocks*h) h (u*h)) X N p.g z.blocks h (u*h) (p.g*h) (z.blocks*h+h))
     (gens : let h := two*f
-            l.Y = frameImage z.chart.constraint X p.g z.blocks h (u*h) (z.blocks*h) l.m)
+            l.Y = frameImage (jointProjection z.chart (z.blocks*h) h (u*h)) X p.g z.blocks h (u*h) (z.blocks*h+h) l.m)
     (common : let h := two*f
               Γ ⊢[PRAAx] z.sharedProjection l.W (p.metric N h) (p.joint h) O p.g u h (p.g*h))
     (bound : let h := two*f
              let d := u*h
              let r := z.blocks*h
-             let F := matMul z.chart.constraint X r d d
-             Γ ⊢[PRAAx] le (rank (matMul F (standardColumns (p.g*h) h r d) r d r) r r) l.m) :
+             let F := matMul (jointProjection z.chart r h d) X (r+h) d d
+             Γ ⊢[PRAAx] le (rank (matMul F (standardColumns (p.g*h) h r d) (r+h) d r) (r+h) r) l.m) :
     let h := two*f
     let y := p.graphLift l z X u h
     Γ ⊢[PRAAx] integerRect (generatorMap z X p.g u h l.m) l.m (u*h) ⋏
-      y.restricted (p.moving U N h) (p.metric N h) (p.joint h) O (p.g*h) (z.blocks*h) f := by
+      y.restricted (p.moving U N h) (p.metric N h) (p.joint h) O (p.g*h) (z.blocks*h+h) f := by
   intro h y
   have rows := graph_tests hn field chart motion pos size ix act graph
   have tests := agreement_of_adjustment rows.andE₂
   have dim : Γ ⊢[PRAAx] (z.blocks+z.blocks)*h ≐ z.blocks*h+z.blocks*h := by unfold h; ipra_ring
   ipra_rw [dim] at tests using [subst_agrees]
-  have coords := FrameModel.common_coordinates chart motion pos hn size tests bound
+  have coords := FrameModel.joint_coordinates_of_rank chart motion pos hn size tests bound
   have proj := FrameModel.restrict_projection (z := z) (u := u) (g := p.g) hn
     (.eqRefl (u*h)) rfl tests (matEq_refl _ _ _) common
   refine .andI coords.andE₁ (TraceLift.graph_restricted _ _ ?_ ?_ ?_ proj)

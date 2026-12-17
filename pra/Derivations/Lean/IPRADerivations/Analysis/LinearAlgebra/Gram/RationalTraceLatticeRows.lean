@@ -30,7 +30,7 @@ theorem MotionPair.ranked_at {A : PTm n} (m : MotionPair n) (base t : TraceDiagr
   intro test
   subst t
   have graph := MotionPair.graph_data (mix := true) (d := base)
-    metric chart transport size good.andE₂.andE₁ good.andE₂.andE₂ data.andE₁ norm values indices test.andE₁
+    metric chart transport size good.andE₁ good.andE₂.andE₁ good.andE₂.andE₂ data.andE₁ data.andE₂.andE₁ norm values indices test.andE₁
   exact MotionPair.graph_ranked (z := m) (s := m.attachments true r base P)
     good fit graph data test.andE₂
 

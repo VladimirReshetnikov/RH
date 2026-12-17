@@ -53,7 +53,7 @@ theorem MotionPair.diagonal_at {A : PTm n} (m : MotionPair n) (base t : TraceDia
   subst t
   ipra_rcases data as ⟨order,scale,weights⟩
   have rows := MotionPair.graph_data (mix := false) (d := base)
-    metric chart transport size good.andE₂.andE₁ good.andE₂.andE₂ order norm values indices test.andE₁
+    metric chart transport size good.andE₁ good.andE₂.andE₁ good.andE₂.andE₂ order scale norm values indices test.andE₁
   have lifted := graph_lifts (w := a.toWitness) good fit rows order scale weights
   ipra_rcases lifted as ⟨_,_,left,right,both⟩
   have cmp := test.andE₂
