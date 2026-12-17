@@ -7984,3 +7984,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Recover each projection from the estimates
 
 [The origin acts by the identity](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalActionOrigin.lean) because its action is both isometric and idempotent. [Subtract the complementary weights](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalWeightedOrigin.lean) from the coefficient at zero. This gives a weighted expression for the projection itself from the existing moment test.
+
+## Multiply the regular kernels by convolution
+
+[Relative index permutations](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixRankDivision.lean) give [conjugation](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixRankConjugation.lean) on the simultaneous matrix ranks. [The product of two kernels](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalConvolutionKernel.lean) is the kernel of the convolution in that order. The product formula does not require centrality.
