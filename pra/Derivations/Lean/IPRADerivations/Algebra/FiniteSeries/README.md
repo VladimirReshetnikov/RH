@@ -1746,4 +1746,12 @@ to p·h(X) at every element of every packet whose modulus is a multiple of p.
 g = f₀^I. `tower_residue_generator`: the residue map sends the generator to
 the generator. `tower_residue_nilpotent`: f₀^I vanishes at the generator of
 (ℤ/p)[y]/(f₀(y)^I). `packed_eval_scalar_power`: the scalar power A^I
-evaluated at X is A(X)^I. `tower_eval_scalar`.
+evaluated at X is A(X)^I. `tower_eval_scalar`. `tower_kernel_lift_monic`:
+the same statement with f₀ monic of degree a given once, as a fact about
+its coefficient sequence modulo q.
+
+[MonicSequence](MonicSequence.lean): a sequence of numbers A with A_a ≡ 1 and
+A_i ≡ 0 modulo q for a < i < N has, in every monic packet whose modulus p
+divides q, a scalar image that vanishes above a (`scalar_image_vanish`), has
+the unit at a (`scalar_image_top`), and is a monic polynomial jet of degree a
+(`scalar_image_monic`). `scalar_image_reduced`.

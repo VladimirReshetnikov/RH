@@ -1,6 +1,7 @@
 import IPRADerivations.Algebra.FiniteSeries.ResidueKernel
 import IPRADerivations.Algebra.FiniteSeries.TowerResidueHom
 import IPRADerivations.Algebra.FiniteSeries.PolyQuotientRing
+import IPRADerivations.Algebra.FiniteSeries.MonicSequence
 
 /-! # The kernel lift of the tower packet
 
@@ -20,7 +21,10 @@ The general theorem gives `c = t(Y)·g(Y) + p·h(Y)`. Here `g(Y) = X^I`
 (`packed_eval_scalar_power`) and `p = X^D·V = X^I·X^E·V`, because
 `X^D = pU₀`. The two hypotheses of the general theorem on the residue map,
 `ρ(Y) = y` and `g(y) = 0`, are `tower_residue_generator` and
-`tower_residue_nilpotent`. -/
+`tower_residue_nilpotent`.
+
+`tower_kernel_lift_monic` is the same statement with the monicity of `f₀`
+given once, as a fact about its coefficient sequence modulo `q`. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 3200000
@@ -37,6 +41,7 @@ open LeanProofs.IPRA.Algebra.FiniteAlgebra.MonicBasis (basis subst_basis generat
 open LeanProofs.IPRA.Algebra.PolynomialWords (weightedRoot weighted_root_lt)
 open LeanProofs.IPRA.AnalyticNumberTheory.ModularArithmetic (scalarVector subst_scalarVector scalar_vector_at)
 open MonicCoefficients (monic_unit_action monic_eval_basis generator_power)
+open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_self')
 
 variable [Coefficients] [ModularCoefficients] [MonicCoefficients] [CoordinateCoefficients]
   {n : ℕ} {Γ : List (Fm PTm n)}
@@ -218,9 +223,49 @@ theorem tower_kernel_lift (p q F G N A D I E a S T U0 V S₂ c : PTm n)
   refine Prf.eqTrans (sum_congr q F ?_ low.eqSymm) (mul_add_vec q F R S XI tY _ posq).eqSymm
   exact (mul_pair_congr q F R S (.eqRefl tY) gY).eqTrans (coeff_mul_comm q F R S tY XI posq hF1)
 
+/-- The kernel lift, with `f₀` monic of degree `a` as a sequence of numbers modulo `q`. -/
+theorem tower_kernel_lift_monic (p q F G N A D I E a S T U0 V S₂ c : PTm n)
+    (hp : Γ ⊢[PRAAx] le two p) (hq : Γ ⊢[PRAAx] le two q) (hd : Γ ⊢[PRAAx] dvd p q)
+    (hpred : Γ ⊢[PRAAx] rem (pred q) p ≐ pred p)
+    (hF : Γ ⊢[PRAAx] le two F) (hFD : Γ ⊢[PRAAx] D * a ≐ F) (size : Γ ⊢[PRAAx] lt (succ F) N)
+    (hG : Γ ⊢[PRAAx] le two G) (hGI : Γ ⊢[PRAAx] I * a ≐ G) (hIE : Γ ⊢[PRAAx] I + E ≐ D)
+    (haN : Γ ⊢[PRAAx] lt a N) (lead : Γ ⊢[PRAAx] rem (entry A a) q ≐ one)
+    (high : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶ lt (Syn.shift a) (var 0) ⟶
+      dvd (Syn.shift q) (entry (Syn.shift A) (var 0))))
+    (inv : Γ ⊢[PRAAx] coeffMul q F
+      (generatorRelation q F (substitutionVector q F N A D (coeffScale q F p U0))) S U0 V ≐
+        coeffUnit q F (generatorRelation q F (substitutionVector q F N A D (coeffScale q F p U0))) S)
+    (hz : Γ ⊢[PRAAx] inst2 (composeBody projectBody packedEvalBody) c
+      (pairT (pairT p F) (packedEvalData p G
+        (generatorRelation p G (substitutionVector p G N A I (coeffZero p G))) T (basis p G one) F)) ≐
+          coeffZero p G) :
+    let R := generatorRelation q F (substitutionVector q F N A D (coeffScale q F p U0))
+    let X := packedEval q F R S (basis q F one) (succ a) A
+    Γ ⊢[PRAAx] coeffScale q F one c ≐
+      coeffMul q F R S (coeffPower q F R S X I) (towerCofactor p q F R S S₂ N A a I E G V c) := by
+  intro R X
+  have posq := le_trans Common.one_le_two hq
+  have posp := le_trans Common.one_le_two hp
+  have hF1 := le_trans Common.one_le_two hF
+  have hG1 := le_trans Common.one_le_two hG
+  have h12 : Γ ⊢[PRAAx] le one two := Common.one_le_two
+  have self : Γ ⊢[PRAAx] dvd q q := dvd_self' (Common.pos_of_one_le posq)
+  have hR : Γ ⊢[PRAAx] lt R (pw q F) := generator_relation_lt q F _ posq
+  have hr : Γ ⊢[PRAAx] lt (generatorRelation p G (substitutionVector p G N A I (coeffZero p G))) (pw p G) :=
+    generator_relation_lt p G _ posp
+  have hR₂ : Γ ⊢[PRAAx] lt (weightedRoot q zero zero) (pw q two) := weighted_root_lt q zero two zero posq h12
+  exact tower_kernel_lift p q F G N A D I E a S T U0 V S₂ c hp hq hd hpred hF hFD size hG hGI hIE haN
+    (scalar_image_vanish q q F N A a posq posq self high)
+    (scalar_image_top q q F R S N A a hq posq self hF1 hR haN lead)
+    (scalar_image_vanish p q G N A a posp posq hd high)
+    (scalar_image_top p q G _ T N A a hp posq hd hG1 hr haN lead)
+    (scalar_image_monic q q two (weightedRoot q zero zero) S₂ N A a hq posq self h12 hR₂ haN lead high)
+    inv hz
+
 #print axioms packed_eval_scalar_power
 #print axioms tower_residue_generator
 #print axioms tower_residue_nilpotent
 #print axioms tower_kernel_lift
+#print axioms tower_kernel_lift_monic
 
 end LeanProofs.IPRA.Algebra.FiniteSeries
