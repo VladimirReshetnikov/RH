@@ -1,11 +1,10 @@
 # `AnalyticNumberTheory/GRH/Terminal` module catalog
 
-Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../../README.md). Catalog of 175 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../../PROGRESS.md). For live obligation status, see [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+Back to [`README.md`](README.md) and [`pra/Derivations/README.md`](../../../../../README.md). Catalog of 174 modules extracted from the library index; newer additions are tracked in [`PROGRESS.md`](../../../../../PROGRESS.md). For live obligation status, see [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 | Module | Packet | Theorems |
 |---|---|---|
 | [`AnalyticNumberTheory/GRH/Terminal/FiniteAlgebra/TerminalRecursiveSourceProducts`](FiniteAlgebra/TerminalRecursiveSourceProducts.lean) | [GRH iPRA translation](../../../../../../docs/archived/grh_ipra_translation/) (A, B, C0–C2) | Identifies the actual recursively generated minor products and proves independence over every commutative ring, with spanning conditional on the source highest-coefficient reduction. |
-| [`AnalyticNumberTheory/GRH/Terminal/Source/Products/TerminalSourceHeightWords`](Source/Products/TerminalSourceHeightWords.lean) | [GRH iPRA translation](../../../../../../docs/archived/grh_ipra_translation/) (A, B, C0–C2) | Encodes and decodes the full bounded height addresses with matching live coordinates. |
 | [`AnalyticNumberTheory/GRH/Terminal/Source/Families/TerminalSourceFamilyTable`](Source/Families/TerminalSourceFamilyTable.lean) | [GRH iPRA translation](../../../../../../docs/archived/grh_ipra_translation/) (A, B, C0–C2) | Computes the entire height-indexed source-family table by one object recurrence on the row count. |
 | [`AnalyticNumberTheory/GRH/Terminal/Source/Families/TerminalSourceFamilyStageReading`](Source/Families/TerminalSourceFamilyStageReading.lean) | [GRH iPRA translation](../../../../../../docs/archived/grh_ipra_translation/) (A, B, C0–C2) | Reads membership in the actual stage in both directions using its computed branch offsets. |
 | [`AnalyticNumberTheory/GRH/Terminal/Source/Families/TerminalSourceFamilyTableReading`](Source/Families/TerminalSourceFamilyTableReading.lean) | [GRH iPRA translation](../../../../../../docs/archived/grh_ipra_translation/) (A, B, C0–C2) | Proves the compiled recurrence implements the exact packed family membership relation. |

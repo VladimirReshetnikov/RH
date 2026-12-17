@@ -7370,3 +7370,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Separate the general rank argument from the application
 
 [The compression argument](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/SpreadBasisCompression.lean) applies to any rectangular table and a fixed linear map. Its transpose and double-adjoint rank lemmas now live beside the general projection and basis selection results.
+
+## Share the digit calculations with other finite encodings
+
+[Mixed-radix tuples](../../../Derivations/Lean/IPRADerivations/Foundations/TerminalLiftTuple.lean) and [fixed-radix words](../../../Derivations/Lean/IPRADerivations/Foundations/TerminalSourceHeightWords.lean) now depend only on general arithmetic. The tuple count follows from the product bound and the word round trip follows from digit uniqueness.

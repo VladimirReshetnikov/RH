@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLiftTuple
+import IPRADerivations.Foundations.TerminalLiftTuple
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLiftProduct
 
 /-! The finite lift program applies a matrix at each pair of
 consecutive classes. The source and the dimensions are read from

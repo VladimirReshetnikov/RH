@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalSourceHeightWords
+import IPRADerivations.Foundations.TerminalSourceHeightWords
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Families.TerminalSourceFamilyStage
 
 /-!

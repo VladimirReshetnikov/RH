@@ -1,16 +1,20 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLiftProduct
+import IPRADerivations.Foundations.MixedRadix
+import IPRADerivations.Combinatorics.LegendreDigits
+import IPRADerivations.Core.RewriteTactics
+import IPRADerivations.Core.SelectedProductMargin
 
-/-! Enumerate ordered tuples of source classes with the original
-mixed-radix code. At the terminal index every valid word gives
-zero, so the terminal class is specified by the ambient input. -/
+/-! # Mixed-radix tuples and adjacent digit pairs
+
+Read a digit and its successor from a bounded code. The digit just
+past the end is zero, including for an empty tuple. A uniform bound
+on the radices bounds the number of tuples. -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 570000
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalLiftTuple
 
 open_ipra exports
-open LeanProofs.IPRA.Foundations.MixedRadix (Pl Cd prod_succ' pos_of_lt)
+open LeanProofs.IPRA.Foundations.MixedRadix (Pl Cd pos_of_lt)
 open LeanProofs.IPRA.Combinatorics.LegendreDigits (dm quo_small)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -49,13 +53,8 @@ theorem recover (r d : PTm 2) (x j l : PTm n)
   .andI (Foundations.MixedRadix.code_lt _ _ _ _ h) (Foundations.MixedRadix.decode h)
 
 theorem count_le (r : PTm 2) (x m S : PTm n) (h : Γ ⊢[PRAAx] small r x m S) :
-    Γ ⊢[PRAAx] le (count r x m) (pw S m) := by
-  ipra_induct_upto m (le_QF _ _) using [subst_count]
-  · exact le_congr (prod_zero r x).eqSymm (pw_zero S).eqSymm (le_refl one)
-  · ipra_step [ih,hj] with [h] using [subst_count]
-    ipra_scope j sh Δ shifting [x,S]
-    ipra_specialize h at j as current with [hj] using [small]
-    exact le_congr (prod_succ' r j x').eqSymm (pw_succ S' j).eqSymm (Common.mul_le_mul ih current)
+    Γ ⊢[PRAAx] le (count r x m) (pw S m) :=
+  prod_le_pow_of_bounded r x m S h
 
 #print axioms valid
 #print axioms terminal

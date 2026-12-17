@@ -3971,6 +3971,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientRedu
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionDiffer
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionDistinct
 import IPRADerivations.Foundations.RadixUniqueness
+import IPRADerivations.Foundations.TerminalSourceHeightWords
 import IPRADerivations.Foundations.RadixMismatch
 import IPRADerivations.Foundations.RadixInsert
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionSeparation
@@ -11540,7 +11541,6 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalSupportImages
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalSupportPower
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLiftResidual
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLiftProduct
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLiftTuple
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLiftKernel
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLiftIteration
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLiftGrid
@@ -12949,7 +12949,6 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedWeig
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedKernelBins
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedEulerLine
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.FiniteAlgebra.TerminalRecursiveSourceProducts
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalSourceHeightWords
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalGainRounding
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalGainFold
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalGainSupport
@@ -20410,6 +20409,7 @@ import IPRADerivations.Foundations.LexicographicRank
 import IPRADerivations.Foundations.StableCubicRoot
 import IPRADerivations.Foundations.MixedRadix
 import IPRADerivations.Foundations.MixedRadixExpansion
+import IPRADerivations.Foundations.TerminalLiftTuple
 import IPRADerivations.Foundations.RuntimePermutationWords
 import IPRADerivations.Foundations.RuntimePermutationInverse
 import IPRADerivations.Foundations.RuntimePermutationInverseParity

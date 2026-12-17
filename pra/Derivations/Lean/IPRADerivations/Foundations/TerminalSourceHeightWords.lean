@@ -1,13 +1,12 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Bordering.TerminalBorderingColumns
-import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Foundations.RadixUniqueness
 import IPRADerivations.Core.RewriteTactics
 
 /-!
 # Bounded height profiles as fixed-radix words
 
 A profile of `N` columns and height horizon `L` uses exactly `N` digits
-in radix `L + 1`. The recurrence can index its memoized child family
-directly by the height word.
+in radix `L + 1`. Packing preserves every entry, and unpacking then
+repacking recovers any ordinal below the size of the word space.
 -/
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalSourceHeightWords
@@ -49,8 +48,7 @@ ipra_subst boundedHeights [Syn.subst_shift, Syn.shift_subst, subst_entry]
 
 theorem bounded_height_at (L N H i : PTm n) (h : Γ ⊢[PRAAx] boundedHeights L N H)
     (hi : Γ ⊢[PRAAx] lt i N) : Γ ⊢[PRAAx] lt (entry H i) (heightRadix L) := by
-  unfold boundedHeights at h
-  exact .impE (by ipra_simpa_inst [Fm.subst_imp, subst_lt, subst_entry, subst_heightRadix] using h.allE i) hi
+  ipra_elim h at i with [hi] using [boundedHeights,subst_entry,subst_heightRadix]
 
 theorem decoded_height_length (L N c : PTm n) :
     Γ ⊢[PRAAx] length (decodedHeights L N c) ≐ N :=
@@ -111,20 +109,15 @@ theorem height_decode_canonical (L N H : PTm n) (h : Γ ⊢[PRAAx] boundedHeight
 /-- Repacking a valid height ordinal returns that exact ordinal. -/
 theorem height_pack_decode (L N c : PTm n) (hc : Γ ⊢[PRAAx] lt c (heightSpace L N)) :
     Γ ⊢[PRAAx] heightWord L N (decodedHeights L N c) ≐ c := by
-  let B := heightRadix L
-  have words : Γ ⊢[PRAAx] heightWord L N (decodedHeights L N c) ≐
-      MixedRadix.Cd radixBody (MixedRadixExpansion.dgB radixBody) N (data B c) := by
-    apply sum_congr_bounded
-    ipra_enter [hi] using [B, subst_data, subst_decodedHeights, subst_heightRadix, MixedRadix.inst2_dP]
-    refine congrMul ?_ ((places _ _ _).eqTrans (places _ _ _).eqSymm)
-    ipra_rw [vector_at, decoded_height_at _ _ _ _ hi, RuntimePermutationWords.decoded_digit]
-  have positive : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶
-      lt zero (inst2 radixBody (var 0) (Syn.shift (data B c)))) := by
-    ipra_enter [hi] using [subst_data]
-    ipra_rw [radix_at]
-    exact zero_lt_succ _
-  have range : Γ ⊢[PRAAx] lt (fstT (data B c)) (MixedRadix.Pl radixBody N (data B c)) :=
-    lt_congr (fst_pair _ _).eqSymm (places _ _ _).eqSymm hc
-  exact words.eqTrans ((MixedRadixExpansion.reencode positive range).eqTrans (fst_pair _ _))
+  have h := decoded_heights_bounded (Γ := Γ) L N c
+  refine SourceCoefficientReductionRadix.eq_of_digits (heightRadix L) N _ _ (zero_lt_succ _)
+    (height_word_bound _ _ _ h) hc ?_
+  simp only [Syn.shift,subst_heightRadix,subst_heightWord,subst_decodedHeights]
+  exact (decoded_height_at _ _ _ _ Prf.hyp0).eqSymm.eqTrans
+    ((height_decode_pack _ _ _ _ (decoded_heights_bounded _ _ _) Prf.hyp0).eqTrans
+      (decoded_height_at _ _ _ _ Prf.hyp0))
+
+#print axioms height_decode_canonical
+#print axioms height_pack_decode
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalSourceHeightWords
