@@ -7111,3 +7111,7 @@ Both modules elaborated alone against cached imports, exit 0, no warnings; `#pri
 So an action established at one long length and high precision gives the action at every shorter length and lower precision, in terms of the reduced packet, curve, multiplier and series. For the ramified criterion one more step is needed and is not written: identify the reduction of the weighted packet with unit −1/b² computed at precision k, and of its multiplier, with the ones the criterion forms at precision j (`residue_weighted_root` gives the relation; the inverse of b at two precisions must be compared).
 
 Both modules elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound` for the four theorems; no clash of names in the tree (`name_gate.py`).
+
+## Compute coordinates on the image of an idempotent
+
+[Select original columns of the idempotent E and compute the retraction L](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalIdempotentBasis.lean). With B the resulting basis, BL = E and LB = I. The selected rank equals the trace. [Apply restriction to every member of a commuting action](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalInvariantAction.lean). Its index permutations are unchanged.
