@@ -5505,3 +5505,7 @@ Both the joint discriminant and the divided complementary pairing use only the a
 ## Build bounded dual frames on tensor orders
 
 [Conjugation of the basis actions](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceTensorStar.lean) follows from the regular multiplication formula. [The product order](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceTensorOrder.lean) now inherits an integral basis, integral involution, unimodular top pairing and a bounded dual frame given the commutative algebra structure. The prime power case supplies the frame from the trace identity. That identity and the arithmetic of the factors still require proofs for the conductor.
+
+## Select the real columns in both orbit comparisons
+
+[The order calculation](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceBoundedOrder.lean) selects a basis of the fixed subspace from an imaginary unit and proves that the number of selected columns is the requested half dimension. The bounded dual frame implies positive pivots and the diagonal estimate for the inverse. [Both comparisons](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceDiagramLifts.lean) now take the order, its field proof and an imaginary unit in place of the separate metric and real column hypotheses. These are sufficient inputs. Their construction for the actual conductor and the geometric, counting and price estimates remain open.

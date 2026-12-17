@@ -46,9 +46,10 @@ theorem diagonal_checks {z : Diagonal n} {q : PTm n}
   unfold diagonal at ok
   ipra_rcases ok as ⟨geo,hx,hy,ix,iy⟩
   have both := (lifts pos geo).andE₂
-  have checks := geo.andE₂.andE₂.andE₂
-  have left := checks.andE₁.andE₂.andE₁
-  have right := checks.andE₂.andE₁.andE₂.andE₁
+  dsimp only [geometry] at geo
+  ipra_rcases geo as ⟨_,leftChart,rightChart,_⟩
+  have left := leftChart.andE₂.andE₁
+  have right := rightChart.andE₂.andE₁
   let s := (d.atRow false r).moving d.U r.N (two*r.f)
   let j := d.blocks*(two*r.f)
   have x := d.left.index (keys r).left s d.U d.U j pos.andE₂.andE₁ left ix
