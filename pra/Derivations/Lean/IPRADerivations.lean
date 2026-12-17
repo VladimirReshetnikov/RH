@@ -1189,6 +1189,7 @@ import IPRADerivations.Algebra.DividedPowers.SepticSquareResidue
 import IPRADerivations.Algebra.DividedPowers.TableMap
 import IPRADerivations.Algebra.DividedPowers.TableCoefficientMap
 import IPRADerivations.Algebra.DividedPowers.TableRingEquiv
+import IPRADerivations.Algebra.DividedPowers.TableExactness
 import IPRADerivations.Algebra.DividedPowers.TableMapFunctor
 import IPRADerivations.Algebra.DividedPowers.ReductionSameTables
 import IPRADerivations.Algebra.DividedPowers.ReductionKernel
@@ -1313,6 +1314,7 @@ import IPRADerivations.Algebra.DividedPowers.OrdinaryReductionUnits
 import IPRADerivations.Algebra.DividedPowers.OrdinaryUnitCriterion
 import IPRADerivations.Algebra.DividedPowers.OrdinaryUnitAnyPrecision
 import IPRADerivations.Algebra.DividedPowers.OrdinaryRingEquiv
+import IPRADerivations.Algebra.DividedPowers.OrdinaryExactness
 import IPRADerivations.Algebra.DividedPowers.OrdinaryFinite
 import IPRADerivations.Algebra.DividedPowers.OrdinaryRationalResidue
 import IPRADerivations.Algebra.DividedPowers.DescendedSepticResidue

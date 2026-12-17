@@ -1387,3 +1387,8 @@ inverse modulo q when q divides Q^k for a term k (`residue_unit_lift`).
 
 [OrdinaryUnitAnyPrecision](OrdinaryUnitAnyPrecision.lean): a series whose constant term is invertible modulo Q is
 a unit modulo q, with a term exponent (`jet_unit_of_residue_inverse_any`).
+
+[TableExactness](TableExactness.lean), [OrdinaryExactness](OrdinaryExactness.lean): a coefficient homomorphism
+with a section and a kernel cofactor on vectors induces maps of table rings and of series rings that are onto
+with a principal kernel, and the target is the quotient (`coefficientMap_ker_eq_span`,
+`coefficientQuotientEquiv`, `jetMapHom_ker_eq_span`, `jetQuotientEquiv`).

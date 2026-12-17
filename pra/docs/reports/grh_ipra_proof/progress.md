@@ -7879,3 +7879,12 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 ## Mixed products use just one evaluated row or column
 
 [The polynomial identities](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalMixedEvaluation.lean) require agreement on one row for the right product and one column for the left product. [The determinant application](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexMixedChange.lean) supplies these two agreements by evaluating the corresponding stacks.
+
+## Exactness passes from coefficient packets to table and series rings
+
+- [TableExactness](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/TableExactness.lean): for a `coeffHom f` with a section σ (`coeffLeftInverse σ f`: f(σ v) = 1·v) and a kernel cofactor κ for an element g (`coeffKernelLaw`: f v = 0 gives 1·v = g·κ(v)) with f g = 0: `coefficientMap_section`, `coefficientMap_surjective`, `coefficientMap_kernel`, `coefficientMap_ker_eq_span` (kernel = `Ideal.span {constantTable c g}`), `coefficientQuotientEquiv`.
+- [OrdinaryExactness](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/OrdinaryExactness.lean): `jetMapHom_section`, `jetMapHom_surjective`, `jetMapHom_ker_eq_span`, `jetQuotientEquiv` for the rings of ordinary truncated series.
+
+The reduction of the modulus is the instance g = Q·1 (proved directly in `ReductionKernel`). The residue map of a ramified tower packet has the two vector laws in `tower_residue_section` and `tower_kernel_lift`, with g = X^I; that instance is not written.
+
+Each module elaborated alone against cached imports, exit 0, no warnings; `#print axioms` shows no axiom beyond `propext`, `Classical.choice`, `Quot.sound`; no clash of names in the tree (`name_gate2.py`). Not cited in the blueprint sections.
