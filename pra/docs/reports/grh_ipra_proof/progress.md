@@ -5513,3 +5513,7 @@ Both the joint discriminant and the divided complementary pairing use only the a
 ## Carry one imaginary unit along the product of orders
 
 [Faithfulness of the regular action](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceImaginaryAction.lean) turns a square of minus the identity and anticommutation with conjugation into the two scalar identities. [The product construction](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceTensorImaginary.lean) tensors this action with the identity on each new factor. Only the first factor needs an imaginary unit. The individual orders, initial unit, commutative algebra structure and final field proof remain inputs.
+
+## Compute the signed shifts for the power of two factor
+
+[The multiplication table and conjugation](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNegacyclicTables.lean) encode Xʰ = −1 using quotient parity and the remainder modulo h. [Their actions](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNegacyclicActions.lean) on the first two periods of the power basis follow from the sign change after h steps. These formulas also work when h is not a power of two. The order and field conclusions are separate.
