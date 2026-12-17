@@ -6823,3 +6823,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Use the original projection in the ordinary index tests
 
 [indices_of_projected](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceScreenProjectionRows.lean) uses the source list and the query positivity to move both index checks to the integral negative projection on the original motions. [orbit_from_terms](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryScreenedOrbit.lean) now takes these simpler tests directly. Their factorization or row congruence still has to be proved.
+
+## Reuse a congruence on the whole matrix residue class
+
+[Changing the upper rows](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceRowDisplacement.lean) by multiples of q only changes the quotient. [Padding the change](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceRowPadding.lean) gives the correct split into three blocks of upper rows and one block of lower rows. [The residue quotient](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceRowResidue.lean) makes the displacement explicit for any integral projection. [at_motion](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceProjectionResidue.lean) specializes this to the negative projection for two integral motions with identical codes modulo q p. It still takes a row congruence on one representative.
