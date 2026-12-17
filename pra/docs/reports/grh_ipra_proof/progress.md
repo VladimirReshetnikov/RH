@@ -7470,3 +7470,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Test cyclic action conditions on smaller data
 
 [Commutation on the full space](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTaggedCommutation.lean) follows from equality of the destination tags and the small matrices after two steps in either order. [The orbit trace inequality](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCyclicTraceBound.lean) follows when all positive powers before the period have nonpositive trace.
+
+## Select with the computed class generators
+
+[The theorem `tested_actions`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadCyclicOrbitTests.lean) uses the tagged moves on both sides. [The target class test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisMeasurement.lean) gives integral translations, a left inverse and isometries in its class metric. The source test controls lengths and local gauges of the same generators. The measured metric is computed from the left inverse. Rank, length and clearing cost refer to one selection. The projection, orbit and cyclic conditions and the single projected cost remain hypotheses.

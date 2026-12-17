@@ -7,6 +7,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCyclicSpanning
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCyclicComparison
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadCyclicDirect
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrbitTests
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMeasuredMetric
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisMeasurement
 
 /-! # Direct selection from two restricted moments and finite orbit tests
 
@@ -282,6 +284,53 @@ theorem tested_source (Z ρ u : PTm 1)
     firstPlace otherPlace ref orbit Z ρ u eq inv sim pos primeℓ dim room inputs form
     (budget_before_translations primeℓ all.andE₂.andE₁ gauged translate cost)
 
+open SpreadColumnBasis (Measurement validActions classActions supportedFamily permutations_of_code
+  permutation_invariant permutation_gauges ranks_of_inputs)
+open RationalIndependentColumns (measuredMetric measured_scaled)
+
+omit iso in
+/-- The same class moves control the lengths and all local translates.
+One projected cost remains per prime. The chosen metric on the measured
+space agrees with the scaled target metric on the image. -/
+theorem tested_actions (Z ρ u : PTm 1) (target : Measurement 1)
+    (eq : Γ ⊢[PRAAx] matEq (scaleMat ρ Z m s) A m s)
+    (pos : Γ ⊢[PRAAx] rationalLE scalarZero u)
+    (primeℓ : Γ ⊢[PRAAx] prime ℓ)
+    {shape rows c r k₀ h a Y X C Q tags K : PTm 1}
+    (dim : Γ ⊢[PRAAx] s ≐ sumWidth shape rows c r)
+    (cell : Γ ⊢[PRAAx] lt c (tableSize shape))
+    (occupied : Γ ⊢[PRAAx] le one (length (familyAt shape rows c)))
+    (hk : Γ ⊢[PRAAx] le one k₀) (places : Γ ⊢[PRAAx] le one f) (hh : Γ ⊢[PRAAx] le one h)
+    (rowCount : Γ ⊢[PRAAx] le rows (f*k₀)) (boxes : Γ ⊢[PRAAx] boxesByColour shape c f a)
+    (inputs : Γ ⊢[PRAAx] listInputs ℓ shape rows c Y X C Q k₀ f (sourceBase k₀ f h) r)
+    (form : Γ ⊢[PRAAx] matEq (sumMetric shape rows c r) (metricGram G Z m s) s s)
+    (valid : Γ ⊢[PRAAx] validActions shape rows c k₀ f r tags K f)
+    (code : Γ ⊢[PRAAx] T ≐ classActions shape rows c k₀ f r tags K f)
+    (checks : Γ ⊢[PRAAx] supportedFamily ℓ shape rows c C Q k₀ f r tags K f)
+    (read : Γ ⊢[PRAAx] target.checks U ℓ R L m N y)
+    (metric : Γ ⊢[PRAAx] matEq
+      (sumMetric target.shape target.rows target.cell target.classes) G m m) :
+    let P := matMul E F m m m
+    let test := sumTest ℓ shape rows c C Q k₀ f r
+    let V := sumBasis shape rows c Y X k₀ f r
+    let pool := matMul (candidates P Z T m s f) V m s s
+    let price := bound (natCode (sourceBound k₀ f h a)) f
+    let J := measuredMetric (scaleMat u G m m) R L m
+    (Γ ⊢[PRAAx] le (clearCost ℓ (matMul R (localMap P Z test m s) L m s) L s) β) →
+    (Γ ⊢[PRAAx] selectionResult S n t M U G H E F T N m s v y f ℓ J R L
+      (multiply u price) β pool s) := by
+  intro P test V pool price J cost
+  have g := permutations_of_code valid code
+  have inv := permutation_invariant cell occupied dim g form
+  have gauged := permutation_gauges cell occupied dim g primeℓ (ranks_of_inputs inputs) checks
+  have iso := target.measured_isometries read metric
+  have hR := target.measured_translates primeℓ read
+  exact tested_source S n t M U p q D D' O G H E F A T N m s v y w z f ℓ J R L β
+    srcF srcG large hM width hf level gs gp hs hp pr tr hN iso comm action e per trace
+    firstPlace otherPlace ref orbit Z ρ u eq inv (measured_scaled u G hR.andE₁) pos primeℓ dim
+    cell occupied hk places hh rowCount boxes inputs form hR.andE₂ gauged cost
+
+#print axioms tested_actions
 #print axioms tested_source
 #print axioms tested_twisted
 #print axioms tested_pool

@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisClassActions
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTranslatedReadout
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalFullProduct
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalGreedyInducedMetric
 
 /-! # Local measurements of the translated target
 
@@ -18,7 +19,14 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open RationalCyclicAction (matchesEntries gaugeBody translates_of_gauges_eq)
+open LeanProofs.IPRA.Foundations.MasterCertificate (subst_entry)
+open LeanProofs.IPRA.Foundations.SequenceComposition (subst_length)
+open RationalMatrixAlgebra (matEq_symm subst_matEq)
+open RationalIndependentColumns (isometry_congr isometries subst_isometries)
+open RationalMetricTraceInequalities (subst_isMetricIsometry)
+open TerminalSourceFamilyTable (subst_tableSize)
+open TerminalSourceFamilyRowBounds (subst_familyAt)
+open RationalCyclicAction (matchesEntries subst_matchesEntries matchesEntries_at gaugeBody translates_of_gauges_eq)
 open RationalFullRankSolver (fullColumns full_of_recovery)
 open RationalLocalClearing (integralTranslates readoutBody readoutData integralTranslates_readout)
 open RationalMatrixAlgebra (integralRect matEq matMul)
@@ -85,6 +93,33 @@ theorem measured_translates (hp : Γ ⊢[PRAAx] prime p)
   have tr := translates_of_gauges_eq rank gauges same
   exact .andI (full_of_recovery rank rb) (integralTranslates_readout hp tr ra rb ha hb)
 
+theorem permutation_isometries {S q c k f r V tags K G : PTm n}
+    (hc : Γ ⊢[PRAAx] lt c (tableSize S))
+    (ht : Γ ⊢[PRAAx] le one (length (familyAt S q c)))
+    (dim : Γ ⊢[PRAAx] m ≐ sumWidth S q c r)
+    (g : Γ ⊢[PRAAx] permutationFamily S q c k f r V tags K N)
+    (same : Γ ⊢[PRAAx] matchesEntries U V m N y)
+    (form : Γ ⊢[PRAAx] matEq (sumMetric S q c r) G m m) :
+    Γ ⊢[PRAAx] isometries U G N m y := by
+  ipra_rw [dim] at form using [subst_matEq]
+  ipra_rw [dim] at same using [subst_matchesEntries]
+  ipra_rw [dim] using [subst_isometries]
+  unfold isometries
+  ipra_enter [hi] with [hc,ht,g,same,form] using [subst_tableSize,subst_length,subst_familyAt,
+    subst_permutationFamily,subst_sumWidth,subst_sumMetric,subst_matEq,subst_matchesEntries,
+    subst_isMetricIsometry,subst_inst2]
+  exact isometry_congr (matEq_symm form) (matchesEntries_at same hi)
+    (sum_isometric hc ht (permutation_at g hi))
+
+theorem measured_isometries {G : PTm n}
+    (h : Γ ⊢[PRAAx] a.checks U p R L m N y)
+    (form : Γ ⊢[PRAAx] matEq (sumMetric a.shape a.rows a.cell a.classes) G m m) :
+    Γ ⊢[PRAAx] isometries U G N m y := by
+  unfold checks at h
+  ipra_rcases h as ⟨hc,ht,dim,_,valid,_,same,_⟩
+  exact permutation_isometries hc ht dim (permutations_of_actions valid) same form
+
+#print axioms measured_isometries
 #print axioms measured_translates
 #print axioms permutations_of_code
 
