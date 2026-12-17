@@ -9860,6 +9860,7 @@ import IPRADerivations.Algebra.FiniteSeries.HenselQuotientCRT
 import IPRADerivations.Algebra.FiniteSeries.PolyAdicExpansion
 import IPRADerivations.Algebra.FiniteSeries.PolyDerivative
 import IPRADerivations.Algebra.FiniteSeries.PolyComposition
+import IPRADerivations.Algebra.FiniteSeries.PolyHenselRootLift
 import IPRADerivations.Algebra.FiniteSeries.ShiftedSquare
 import IPRADerivations.Algebra.FiniteSeries.ShiftedSquareRoot
 import IPRADerivations.Algebra.FiniteSeries.ScalarShift
