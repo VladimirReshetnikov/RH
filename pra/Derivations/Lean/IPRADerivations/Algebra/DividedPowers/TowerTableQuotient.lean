@@ -18,7 +18,7 @@ as a sequence of numbers that is monic of degree `a` modulo `q`:
 * `towerTableQuotientEquiv`: `Carrier 𝒜' ⧸ (X^I) ≃+* Carrier 𝒜̄`, with the
   computation rule `towerTableQuotientEquiv_mk`.
 
-The kernel uses an inverse `V` of `U₀` in `𝒜'` and `(q − 1) mod p = p − 1`. -/
+The kernel uses an inverse `V` of `U₀` in `𝒜'`. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 4000000
@@ -115,7 +115,6 @@ theorem tower_table_residue_ker (p q F G N A D I E a S T U0 V L : PTm n)
     (haN : Γ ⊢[PRAAx] lt a N) (lead : Γ ⊢[PRAAx] rem (entry A a) q ≐ one)
     (high : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶ lt (Syn.shift a) (var 0) ⟶
       dvd (Syn.shift q) (entry (Syn.shift A) (var 0))))
-    (hpred : Γ ⊢[PRAAx] rem (pred q) p ≐ pred p)
     (inv : Γ ⊢[PRAAx] coeffMul q F
       (generatorRelation q F (substitutionVector q F N A D (coeffScale q F p U0))) S U0 V ≐
         coeffUnit q F (generatorRelation q F (substitutionVector q F N A D (coeffScale q F p U0))) S) :
@@ -123,6 +122,7 @@ theorem tower_table_residue_ker (p q F G N A D I E a S T U0 V L : PTm n)
       Ideal.span {constantTable (towerTableContext p q F N A D S U0 L hq hF) (towerParameterPower p q F N A D S U0 a I)} := by
   have posq := le_trans Common.one_le_two hq
   have posp := le_trans Common.one_le_two hp
+  have hpred : Γ ⊢[PRAAx] rem (pred q) p ≐ pred p := pred_rem_of_dvd p q posp posq hd
   have hF1 := le_trans Common.one_le_two hF
   have hG1 := le_trans Common.one_le_two hG
   have h12 : Γ ⊢[PRAAx] le one two := Common.one_le_two
@@ -159,7 +159,6 @@ noncomputable def towerTableQuotientEquiv (p q F G N A D I E a S T U0 V L : PTm 
     (haN : Γ ⊢[PRAAx] lt a N) (lead : Γ ⊢[PRAAx] rem (entry A a) q ≐ one)
     (high : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶ lt (Syn.shift a) (var 0) ⟶
       dvd (Syn.shift q) (entry (Syn.shift A) (var 0))))
-    (hpred : Γ ⊢[PRAAx] rem (pred q) p ≐ pred p)
     (inv : Γ ⊢[PRAAx] coeffMul q F
       (generatorRelation q F (substitutionVector q F N A D (coeffScale q F p U0))) S U0 V ≐
         coeffUnit q F (generatorRelation q F (substitutionVector q F N A D (coeffScale q F p U0))) S) :
@@ -167,7 +166,7 @@ noncomputable def towerTableQuotientEquiv (p q F G N A D I E a S T U0 V L : PTm 
       Ideal.span {constantTable (towerTableContext p q F N A D S U0 L hq hF) (towerParameterPower p q F N A D S U0 a I)}) ≃+*
       Carrier (towerResidueTableContext p G N A I T L hp hG) :=
   (Ideal.quotEquivOfEq (tower_table_residue_ker p q F G N A D I E a S T U0 V L
-    hp hq hd hF hFD size hG hGI hIE haN lead high hpred inv).symm).trans
+    hp hq hd hF hFD size hG hGI hIE haN lead high inv).symm).trans
     (RingHom.quotientKerEquivOfSurjective
       (towerTableResidue_surjective p q F G N A D I E a S T U0 L hp hq hd hF hFD size hG hGI hIE haN lead high))
 
@@ -179,13 +178,12 @@ theorem towerTableQuotientEquiv_mk (p q F G N A D I E a S T U0 V L : PTm n)
     (haN : Γ ⊢[PRAAx] lt a N) (lead : Γ ⊢[PRAAx] rem (entry A a) q ≐ one)
     (high : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶ lt (Syn.shift a) (var 0) ⟶
       dvd (Syn.shift q) (entry (Syn.shift A) (var 0))))
-    (hpred : Γ ⊢[PRAAx] rem (pred q) p ≐ pred p)
     (inv : Γ ⊢[PRAAx] coeffMul q F
       (generatorRelation q F (substitutionVector q F N A D (coeffScale q F p U0))) S U0 V ≐
         coeffUnit q F (generatorRelation q F (substitutionVector q F N A D (coeffScale q F p U0))) S)
     (e : Carrier (towerTableContext p q F N A D S U0 L hq hF)) :
     towerTableQuotientEquiv p q F G N A D I E a S T U0 V L
-        hp hq hd hF hFD size hG hGI hIE haN lead high hpred inv (Ideal.Quotient.mk _ e) =
+        hp hq hd hF hFD size hG hGI hIE haN lead high inv (Ideal.Quotient.mk _ e) =
       towerTableResidue p q F G N A D I E a S T U0 L hp hq hd hF hFD size hG hGI hIE haN lead high e := rfl
 
 #print axioms towerTableResidue_surjective

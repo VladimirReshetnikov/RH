@@ -7945,7 +7945,7 @@ When the selected packets in each class share an action and a projection, [the t
 - Kernel: the constant X^I has zero residue, and the kernel is its principal ideal (`tower_table_residue_ker`, `tower_jet_residue_ker`).
 - Quotient: `towerTableQuotientEquiv : Carrier 𝒜′ ⧸ (X^I) ≃+* Carrier 𝒜̄` and `towerJetQuotientEquiv : Jet 𝒜′ ⧸ (X^I) ≃+* Jet 𝒜̄`, each with its rule `…_mk`.
 
-Hypotheses of the kernel and the isomorphisms beyond the sizes: p | q, (q − 1) mod p = p − 1, and an inverse V of U₀ in 𝒜′. Onto-ness and the vanishing of X^I need neither of the last two.
+Hypotheses of the kernel and the isomorphisms beyond the sizes: p | q and an inverse V of U₀ in 𝒜′. Onto-ness and the vanishing of X^I do not need V.
 
 Each module elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound`; no clash of names in the tree (`name_gate2.py`). Not cited in the blueprint sections.
 

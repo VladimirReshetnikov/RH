@@ -100,7 +100,6 @@ theorem tower_jet_residue_ker (p q F G N A D I E a S T U0 V L : PTm n)
     (haN : Γ ⊢[PRAAx] lt a N) (lead : Γ ⊢[PRAAx] rem (entry A a) q ≐ one)
     (high : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶ lt (Syn.shift a) (var 0) ⟶
       dvd (Syn.shift q) (entry (Syn.shift A) (var 0))))
-    (hpred : Γ ⊢[PRAAx] rem (pred q) p ≐ pred p)
     (inv : Γ ⊢[PRAAx] coeffMul q F
       (generatorRelation q F (substitutionVector q F N A D (coeffScale q F p U0))) S U0 V ≐
         coeffUnit q F (generatorRelation q F (substitutionVector q F N A D (coeffScale q F p U0))) S) :
@@ -108,6 +107,7 @@ theorem tower_jet_residue_ker (p q F G N A D I E a S T U0 V L : PTm n)
       Ideal.span {constant (towerTableContext p q F N A D S U0 L hq hF) (towerParameterPower p q F N A D S U0 a I)} := by
   have posq := le_trans Common.one_le_two hq
   have posp := le_trans Common.one_le_two hp
+  have hpred : Γ ⊢[PRAAx] rem (pred q) p ≐ pred p := pred_rem_of_dvd p q posp posq hd
   have hF1 := le_trans Common.one_le_two hF
   have hG1 := le_trans Common.one_le_two hG
   have h12 : Γ ⊢[PRAAx] le one two := Common.one_le_two
@@ -144,7 +144,6 @@ noncomputable def towerJetQuotientEquiv (p q F G N A D I E a S T U0 V L : PTm n)
     (haN : Γ ⊢[PRAAx] lt a N) (lead : Γ ⊢[PRAAx] rem (entry A a) q ≐ one)
     (high : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶ lt (Syn.shift a) (var 0) ⟶
       dvd (Syn.shift q) (entry (Syn.shift A) (var 0))))
-    (hpred : Γ ⊢[PRAAx] rem (pred q) p ≐ pred p)
     (inv : Γ ⊢[PRAAx] coeffMul q F
       (generatorRelation q F (substitutionVector q F N A D (coeffScale q F p U0))) S U0 V ≐
         coeffUnit q F (generatorRelation q F (substitutionVector q F N A D (coeffScale q F p U0))) S) :
@@ -152,7 +151,7 @@ noncomputable def towerJetQuotientEquiv (p q F G N A D I E a S T U0 V L : PTm n)
       Ideal.span {constant (towerTableContext p q F N A D S U0 L hq hF) (towerParameterPower p q F N A D S U0 a I)}) ≃+*
       Jet (towerResidueTableContext p G N A I T L hp hG) :=
   (Ideal.quotEquivOfEq (tower_jet_residue_ker p q F G N A D I E a S T U0 V L
-    hp hq hd hF hFD size hG hGI hIE haN lead high hpred inv).symm).trans
+    hp hq hd hF hFD size hG hGI hIE haN lead high inv).symm).trans
     (RingHom.quotientKerEquivOfSurjective
       (towerJetResidue_surjective p q F G N A D I E a S T U0 L hp hq hd hF hFD size hG hGI hIE haN lead high))
 
@@ -164,13 +163,12 @@ theorem towerJetQuotientEquiv_mk (p q F G N A D I E a S T U0 V L : PTm n)
     (haN : Γ ⊢[PRAAx] lt a N) (lead : Γ ⊢[PRAAx] rem (entry A a) q ≐ one)
     (high : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶ lt (Syn.shift a) (var 0) ⟶
       dvd (Syn.shift q) (entry (Syn.shift A) (var 0))))
-    (hpred : Γ ⊢[PRAAx] rem (pred q) p ≐ pred p)
     (inv : Γ ⊢[PRAAx] coeffMul q F
       (generatorRelation q F (substitutionVector q F N A D (coeffScale q F p U0))) S U0 V ≐
         coeffUnit q F (generatorRelation q F (substitutionVector q F N A D (coeffScale q F p U0))) S)
     (e : Jet (towerTableContext p q F N A D S U0 L hq hF)) :
     towerJetQuotientEquiv p q F G N A D I E a S T U0 V L
-        hp hq hd hF hFD size hG hGI hIE haN lead high hpred inv (Ideal.Quotient.mk _ e) =
+        hp hq hd hF hFD size hG hGI hIE haN lead high inv (Ideal.Quotient.mk _ e) =
       towerJetResidue p q F G N A D I E a S T U0 L hp hq hd hF hFD size hG hGI hIE haN lead high e := rfl
 
 #print axioms towerJetResidue_section
