@@ -6873,3 +6873,11 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Use the unscreened cutoff estimate in the ordinary query
 
 [Equal approximations](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFamilyAgreement.lean) have equal defect Gram codes, so [the cutoff inequality](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOrbitCutoffAgreement.lean) transfers with its exact denominator. [The grouped sign laws at every output](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceScreenCutoff.lean) allow [orbit_from_terms](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryScreenedOrbit.lean) to accept the original list's cutoff estimate. [The choice](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceScreenCutoffSource.lean) affects only this estimate. The screened estimate is still accepted directly. The two scans and the open diagonal use the screened pieces in both cases. Constructing the motion data, sign actions and actual cutoff bound remains open.
+
+## A square root of −δ in the packets at a split prime
+
+[split_speed](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/SplitSpeed.lean): for a prime p not dividing 2δ and a number x with p ∣ x² + δ, every coefficient packet modulo p^k (k ≥ 1, any degree and relation) contains α = `splitSpeed p k F R S δ x` with α·α = −δ, 1·α = α and α = x·1 + p·C. It is `padic_square_root` started at the scalar x; the inverses of 2 and x modulo p are the computed ones. This is the counterpart of `translated_speed`, which adjoins the root where X² + δ has none.
+
+`split_speed_of_residue` takes the root from `root_of_residue`: for a prime q ≡ 3 (mod 4) and an odd prime p ≠ q that is a square modulo q, every packet modulo p^k contains a square root of −q. Both primes are terms. The statement supplies the speed only; no curve action at a split prime is derived from it.
+
+Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound` for both theorems.

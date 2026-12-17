@@ -840,6 +840,7 @@ import IPRADerivations.Algebra.FiniteSeries.FourierRankObstruction
 import IPRADerivations.Algebra.FiniteSeries.ScalarAdicExpansion
 import IPRADerivations.Algebra.FiniteSeries.TowerRows
 import IPRADerivations.Algebra.FiniteSeries.TranslatedSpeed
+import IPRADerivations.Algebra.FiniteSeries.SplitSpeed
 import IPRADerivations.Algebra.FiniteSeries.ScalarSquareRoot
 import IPRADerivations.Algebra.FiniteSeries.FrobeniusConstant
 import IPRADerivations.Algebra.FiniteSeries.DivisibleDescent

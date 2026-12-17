@@ -1956,3 +1956,7 @@ across `tower_source_lift` (`tower_weighted_source_lift`,
 source lift in one statement (`tower_parameter_power_monic`, `tower_source_packet`), and
 the form with an inverse of the unit's residue (`towerParameterInverse`,
 `tower_source_packet_residue`).
+
+[SplitSpeed](SplitSpeed.lean): a square root of −δ in every packet modulo p^k from a root
+of X² + δ modulo p (`splitSpeed`, `split_speed`), and from quadratic reciprocity at a prime
+that is a square modulo q ≡ 3 mod 4 (`split_speed_of_residue`).
