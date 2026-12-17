@@ -18382,6 +18382,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalBorderedColum
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalBorderedIsometry
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBorderRestriction
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalRestrictedMinor
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalKernelColumns
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSharedFrameProducts
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceJoint
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceKernel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPaddedImage

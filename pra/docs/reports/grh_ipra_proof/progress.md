@@ -6281,3 +6281,7 @@ The reference [orthogonal lift](../../../../grh/Lean/grh/src/New/Spanning/Remain
 ## Restrict both rows and columns before computing the determinant
 
 [restrict_last and restrict_leading](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBorderRestriction.lean) extend any rectangular change of coordinates by the identity on the final block. [subframe_magnitude](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalRestrictedMinor.lean) computes the absolute determinant on the first j and last h coordinates from the j-square leading minor of the original integral matrix. The shared final columns currently require zero coefficients on the omitted k coordinates.
+
+## Remove the support condition on shared columns
+
+[adjust_middle](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKernelColumns.lean) eliminates any middle coordinates using kernel columns with identity middle block and vanishing last block. [shared_reduction](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSharedFrameProducts.lean) derives those kernel columns from a shared isotropic family. A second shared family with final block I on the moving side now gives the cleared equation with the negative scale on the reference side.
