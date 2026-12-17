@@ -1349,3 +1349,11 @@ lengths above j, agree through j (`table_mul_agree`).
 [TableRingEquiv](TableRingEquiv.lean): two coefficient homomorphisms that are inverse to each other on
 reduced vectors induce a ring isomorphism of the table rings (`coefficientMap_left_inverse`,
 `tableRingEquiv`).
+
+[TableMapFunctor](TableMapFunctor.lean): `coefficientMap` respects composition and identities
+(`coefficientMap_comp`, `coefficientMap_identity`).
+
+[ReductionSameTables](ReductionSameTables.lean): over a monic packet the reduction map is the identity on
+representatives (`reductionMap_table`, `reductionMap_slope`, `reductionMap_constant`) and surjective; the
+curve equation, the velocity equations, the theta motion and the rational map certificate hold modulo a
+divisor of the modulus for the same coded tables (`rational_map_data_reduce_same`).

@@ -1189,6 +1189,8 @@ import IPRADerivations.Algebra.DividedPowers.SepticSquareResidue
 import IPRADerivations.Algebra.DividedPowers.TableMap
 import IPRADerivations.Algebra.DividedPowers.TableCoefficientMap
 import IPRADerivations.Algebra.DividedPowers.TableRingEquiv
+import IPRADerivations.Algebra.DividedPowers.TableMapFunctor
+import IPRADerivations.Algebra.DividedPowers.ReductionSameTables
 import IPRADerivations.Algebra.DividedPowers.TableEvaluationMap
 import IPRADerivations.Algebra.DividedPowers.TableZero
 import IPRADerivations.Algebra.DividedPowers.TableLinear
