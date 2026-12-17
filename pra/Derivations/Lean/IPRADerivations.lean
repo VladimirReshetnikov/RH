@@ -18917,6 +18917,10 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTracePowerColumns
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTracePowerFactor
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceConductorFactor
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalBinaryFrobenius
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalAdditiveCongruence
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalPascalEvaluation
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalPascalPower
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalPascalFrobenius
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceBinaryOrbit
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceStrideMiss
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceStrideHit
