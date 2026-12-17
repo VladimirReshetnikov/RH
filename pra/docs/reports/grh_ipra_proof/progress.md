@@ -7717,3 +7717,7 @@ For a monic packet (q, F, R, S) and a divisor Q of q, with `reductionMap` the re
 With `reductionMap_surjective` this is the whole structure of the reduction: for q = p^k and Q = p^j the table ring at precision j is the table ring at precision k modulo p^j.
 
 Each module elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound` for the ten theorems and definitions reported; no clash of names in the tree (`name_gate.py`). The cofactor table was first named `kernelQuotient`, which exists with another meaning in `FiniteAlgebra/ResidueKernel`; renamed before the commit. Not cited in the blueprint sections.
+
+## Remove the integer matrix assumption from projected traces
+
+[Block selectors](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPermutedBlocks.lean) realize each left translation on [the list of all action matrices](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalActionColumns.lean) by an integer matrix. [Passing to the image of the projector](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalActionTrace.lean) shows that the trace of each projected action has denominator one. The proof uses only the action law, commutation and idempotence.
