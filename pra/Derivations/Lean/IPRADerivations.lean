@@ -18392,6 +18392,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSharedFrameTerm
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceLowerCell
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameBasisChange
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameIndexProduct
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalColumnIndexReader
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalImageDirectSum
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceJoint
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceKernel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPaddedImage

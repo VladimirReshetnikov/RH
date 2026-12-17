@@ -6301,3 +6301,7 @@ The reference [orthogonal lift](../../../../grh/Lean/grh/src/New/Spanning/Remain
 ## Split the retained index at an intermediate lattice
 
 [coordinate_magnitude](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameBasisChange.lean) compares two split integral bases using mutually inverse transition matrices. [index_of_selection](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameIndexProduct.lean) factors the index of independent integral columns B = P Q in their saturation into the index of P in its saturation and the index of B in P. The columns of P may be redundant. This supplies the first separation needed for the retracted isotropic lists. The two row indices still need to be compared with the column selection factor.
+
+## Read a column index with independent tests
+
+[column_index_read](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalColumnIndexReader.lean) permits a rational map on the ambient space whose restriction to the generating columns is integral with an integral section. If the image rank is at most the number of tests, that bound is tight and the resulting determinant computes the exact column index. [directSum_section and directSum_magnitude](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalImageDirectSum.lean) combine two rectangular sections and multiply the two determinant magnitudes.
