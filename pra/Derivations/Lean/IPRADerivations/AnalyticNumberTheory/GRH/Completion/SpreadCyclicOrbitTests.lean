@@ -133,6 +133,45 @@ open RationalGaussianEmbedding (scalarZero)
 open RationalArgmin (rationalLE)
 open RationalArithmetic (multiply)
 
+/-- Rank, length and local cost of the same greedy selection from Y. -/
+def selectionResult (S : Inputs) (n t M : PTm 1) (U : PTm 2)
+    (G H E F T N m s v y f ℓ J R L α β Y k : PTm 1) :=
+  let P := matMul E F m m m
+  let x := greedy199Param G zero Y m k y
+  let a := retained H T s f
+  let j := greedyStepCount199 v a (baseLogNum S n t M) (baseLogDen S n t M)
+  let r := greedyRank (translateBlockBody U) G N m k x j
+  let B := greedyBasis (translateBlockBody U) G N m k x j
+  let W := matMul R B L m r
+  rankFraction S n t r v ⋏ translateCount S n t M j s v ⋏
+    le one r ⋏ le r v ⋏ positivePivots (metricGram G B m r) r ⋏ matEq (matMul P B m m r) B m r ⋏
+    columnCap J W L r α ⋏ le (clearCost ℓ W L r) (j*β)
+
+/-- Once the actual pool satisfies the local budget, spanning and
+the metric bound alone suffice for the selection argument. -/
+theorem tested_pool (Z ρ V a u : PTm 1)
+    (eq : Γ ⊢[PRAAx] matEq (scaleMat ρ Z m s) A m s)
+    (span : Γ ⊢[PRAAx] fullColumns (transpose V s k) k s)
+    (cap : Γ ⊢[PRAAx] columnCap (metricGram G Z m s) V s k a)
+    (inv : Γ ⊢[PRAAx] invariantFamily G Z T m s f)
+    (sim : Γ ⊢[PRAAx] matEq (metricGram J R L m) (scaleMat u G m m) m m)
+    (pos : Γ ⊢[PRAAx] rationalLE scalarZero u)
+    (primeℓ : Γ ⊢[PRAAx] prime ℓ)
+    (cost : Γ ⊢[PRAAx] localBudget (translateBlockBody U) ℓ R L N m k
+      (greedy199Param G zero (matMul (candidates (matMul E F m m m) Z T m s f) V m s k) m k y) β) :
+    Γ ⊢[PRAAx] selectionResult S n t M U G H E F T N m s v y f ℓ J R L (multiply u (bound a f)) β
+      (matMul (candidates (matMul E F m m m) Z T m s f) V m s k) k := by
+  let P := matMul E F m m m
+  let pool := matMul (candidates P Z T m s f) V m s k
+  let change := matMul (rightInverse V s k)
+    (comparisonSection H T (scalarMat ρ s) s s (succ z) f) k s s
+  have sub := inside_right_mul V k (projected_inside U (matMul Z (product T s f) m s s) s pr comm)
+  have factor := spanning_factor P hs hp (Common.one_le_succ z) e per eq span
+  have caps := measured_isometries iso sim pos (projected_product_cap gs gp pr e inv cap)
+  exact tested_from_orbit S n t M U p q D D' O G H E F A T N m s v y w z f ℓ J R L
+    (multiply u (bound a f)) β pool change k srcF srcG large hM width hf level gs gp hs hp
+    pr tr hN iso comm action e per trace firstPlace otherPlace ref orbit sub factor primeℓ caps cost
+
 /-- Feed an arbitrary locally integral spanning list into the cyclic pool.
 Charge for the differences before projection, then apply a single scale
 for the measurement of all translates. The local budget is checked on
@@ -158,18 +197,12 @@ theorem tested_spanning (Z ρ V a u : PTm 1)
     Γ ⊢[PRAAx] rankFraction S n t r v ⋏ translateCount S n t M j s v ⋏
       le one r ⋏ le r v ⋏ positivePivots (metricGram G B m r) r ⋏ matEq (matMul P B m m r) B m r ⋏
       columnCap J W L r (multiply u (bound a f)) ⋏ le (clearCost ℓ W L r) (j*β) := by
-  let P := matMul E F m m m
-  let pool := matMul (candidates P Z T m s f) V m s k
-  let change := matMul (rightInverse V s k)
-    (comparisonSection H T (scalarMat ρ s) s s (succ z) f) k s s
-  have sub := inside_right_mul V k (projected_inside U (matMul Z (product T s f) m s s) s pr comm)
-  have factor := spanning_factor P hs hp (Common.one_le_succ z) e per eq span
-  have caps := measured_isometries iso sim pos (projected_product_cap gs gp pr e inv cap)
-  exact tested_from_orbit S n t M U p q D D' O G H E F A T N m s v y w z f ℓ J R L
-    (multiply u (bound a f)) β pool change k srcF srcG large hM width hf level gs gp hs hp
-    pr tr hN iso comm action e per trace firstPlace otherPlace ref orbit sub factor primeℓ caps
+  exact tested_pool S n t M U p q D D' O G H E F A T N m s v y w z f ℓ J R L β k
+    srcF srcG large hM width hf level gs gp hs hp pr tr hN iso comm action e per trace
+    firstPlace otherPlace ref orbit Z ρ V a u eq span cap inv sim pos primeℓ
     (localBudget_right_mul primeℓ int cost)
 
+#print axioms tested_pool
 #print axioms tested_spanning
 #print axioms tested_from_orbit
 #print axioms tested_scaled

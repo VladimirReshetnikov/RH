@@ -1,0 +1,34 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalFullRows
+
+/-! # Products of rational matrices with independent columns
+
+Compose the two left inverses in reverse order. Neither factor
+needs to be square. -/
+
+set_option autoImplicit false
+
+namespace LeanProofs.IPRA.Analysis.RationalFullRankSolver
+
+open_ipra
+open RationalMatrixAlgebra
+
+variable {n : ℕ} {Γ : List (Fm PTm n)} {A B U V m b k : PTm n}
+
+theorem left_inverse_mul
+    (ha : Γ ⊢[PRAAx] matEq (matMul U A b m b) (identityMat b) b b)
+    (hb : Γ ⊢[PRAAx] matEq (matMul V B k b k) (identityMat k) k k) :
+    Γ ⊢[PRAAx] matEq (matMul (matMul V U k b m) (matMul A B m b k) k m k)
+      (identityMat k) k k := by
+  have cancel := matEq_trans (matEq_symm (matMul_assoc U A B b m b k))
+    (matEq_trans (matMul_congr_left B b b k ha) (matMul_id_left B b k))
+  exact matEq_trans (matMul_assoc _ _ _ _ _ _ _)
+    (matEq_trans (matMul_congr_right V k b k cancel) hb)
+
+theorem full_columns_mul (ha : Γ ⊢[PRAAx] fullColumns A m b) (hb : Γ ⊢[PRAAx] fullColumns B b k) :
+    Γ ⊢[PRAAx] fullColumns (matMul A B m b k) m k :=
+  full_of_left_inverse (left_inverse_mul (left_inverse _ _ _ ha) (left_inverse _ _ _ hb))
+
+#print axioms left_inverse_mul
+#print axioms full_columns_mul
+
+end LeanProofs.IPRA.Analysis.RationalFullRankSolver

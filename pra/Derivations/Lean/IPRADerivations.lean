@@ -4136,6 +4136,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisColourColu
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisScaledAction
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisDeterminantTwist
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisTwistedBound
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisTwistedRank
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisShortUpper
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisAuxiliary
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisCell
@@ -19883,6 +19884,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalEmbeddedLength
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRegularDelta
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalIdentityTensorBounds
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalFullRows
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalFullProduct
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalGaussianProduct
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalGaussianProjection
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalColumnEvaluation
@@ -19893,6 +19895,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalImageSection
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalGridSubstitution
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSpanningBasis
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCyclicSpanning
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTestedBudget
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCyclicColumnBound
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCyclicImageCaps
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.RationalScaledTermBound
