@@ -819,6 +819,7 @@ import IPRADerivations.Algebra.DividedPowers.RamifiedMultiplier
 import IPRADerivations.Algebra.DividedPowers.RamifiedQuadratic
 import IPRADerivations.Algebra.DividedPowers.InertModelInputs
 import IPRADerivations.Algebra.DividedPowers.InertModelTests
+import IPRADerivations.Algebra.DividedPowers.LemniscaticInert
 import IPRADerivations.Algebra.FiniteSeries.AdditiveScale
 import IPRADerivations.Algebra.FiniteSeries.TowerPadding
 import IPRADerivations.Algebra.FiniteSeries.TowerProduct

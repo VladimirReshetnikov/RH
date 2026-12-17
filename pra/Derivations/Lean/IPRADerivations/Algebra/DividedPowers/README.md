@@ -1196,3 +1196,12 @@ realization of the model over the quadratic packet is pushed forward by
 realized over the quadratic packet at two precisions it returns every
 hypothesis of the action form of the inert criterion except the three
 scalar conditions of the theta data.
+
+[LemniscaticInert](LemniscaticInert.lean): an instance with no hypothesis on
+the curve. The automorphism (x, y) ↦ (−x, iy) of y² = x³ + x is the odd
+rational map with numerator −X, denominator 1 and velocity i
+(`gaussian_odd_identities`), realized over the quadratic packet w² = −1
+(`quadratic_generator_square`). `lemniscatic_inert_tests`: for every odd
+prime with x² + 1 rootless and every length, the hypotheses of the action
+form of the inert criterion other than the three scalar conditions of the
+theta data hold for a = 0 and δ = 1.
