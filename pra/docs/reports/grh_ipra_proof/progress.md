@@ -7798,3 +7798,7 @@ For a monic packet (q, F, R, S) and Q | q with q | Q^N for a numeral N (for exam
 The numeral N is needed because nilpotency has a fixed exponent; for a precision given by a term with no numeral bound these criteria do not apply. Before this the library had invertibility of 1 + V for V(0) = 0 (`one_add_unit`) and of some scalars.
 
 Each module elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound` for the thirteen declarations; no clash of names in the tree (`name_gate2.py`). Not cited in the blueprint sections.
+
+## Compute with congruent polynomial matrices
+
+[Monic residue arithmetic](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Horner/MonicDivision/RationalMonicResidueRing.lean) now includes [determinant actions](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Horner/MonicDivision/RationalMonicResidueDeterminant.lean) and [rectangular products](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Horner/MonicDivision/RationalMonicResidueTable.lean). [Padding and compression](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Horner/MonicDivision/RationalMonicResiduePadding.lean) respect congruence, and [quotient identities](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Horner/MonicDivision/RationalMonicResidueQuotient.lean) certify agreement on all entries. The general results use no trace input.

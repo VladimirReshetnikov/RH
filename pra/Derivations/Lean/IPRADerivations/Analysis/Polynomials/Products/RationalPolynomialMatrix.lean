@@ -24,16 +24,27 @@ def body : PTm 3 :=
   let b := sndT (var 2)
   dot (fstT a) (sndT a) (fstT b) (var 0) (var 1) (sndT b)
 
+/-- The first factor is stored by columns, as in a crossed Gram matrix. -/
+def cross (A B d h r t : PTm n) :=
+  table body r t (pairT (pairT A B) (pairT d h))
+
+ipra_subst cross
+
+theorem cross_lookup (A B d h r t i j : PTm n) (hi : Γ ⊢[PRAAx] lt i r) (hj : Γ ⊢[PRAAx] lt j t) :
+    Γ ⊢[PRAAx] cell (cross A B d h r t) i j ≐ dot A B d i j h := by
+  refine (table_lookup body r t (pairT (pairT A B) (pairT d h)) i j hi hj).eqTrans ?_
+  ipra_eval [body]
+
 def product (A B d r s t : PTm n) :=
-  table body r t (pairT (pairT (transpose A r s) B) (pairT d s))
+  cross (transpose A r s) B d s r t
 
 ipra_subst product
 
 theorem lookup (A B d r s t i j : PTm n) (hi : Γ ⊢[PRAAx] lt i r) (hj : Γ ⊢[PRAAx] lt j t) :
-    Γ ⊢[PRAAx] cell (product A B d r s t) i j ≐ dot (transpose A r s) B d i j s := by
-  refine (table_lookup body r t (pairT (pairT (transpose A r s) B) (pairT d s)) i j hi hj).eqTrans ?_
-  ipra_eval [body]
+    Γ ⊢[PRAAx] cell (product A B d r s t) i j ≐ dot (transpose A r s) B d i j s :=
+  cross_lookup _ _ _ _ _ _ _ _ hi hj
 
+#print axioms cross_lookup
 #print axioms lookup
 
 end LeanProofs.IPRA.Analysis.RationalPolynomialMatrix
