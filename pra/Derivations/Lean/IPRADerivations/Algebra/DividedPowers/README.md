@@ -1328,3 +1328,8 @@ certificate reduce modulo Q at every shorter length, with no homomorphism among 
 [CurveActionReduction](CurveActionReduction.lean): a curve action over a monic packet at length d + t
 and precision p^k gives the action of the reduced data at length d and precision p^j, with no
 homomorphism among the hypotheses (`curve_action_reduce`).
+
+[TableCertificateReduction](TableCertificateReduction.lean): the equation of the curve, the velocity
+equations and the rational map certificate `RationalMapData` pass along `coefficientMap` to any
+shorter table; over a monic packet the certificate reduces modulo a divisor of the modulus
+(`rational_map_data_coefficient_map`, `rational_map_data_reduce`).

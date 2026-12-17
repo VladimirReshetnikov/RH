@@ -7386,3 +7386,16 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Use one square test for each class
 
 [The square basis of the local row lattice](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSquareTest.lean) has full column rank for a full-rank rectangular test and preserves the integrality test in both directions. [Direct sums of square blocks](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBlockBases.lean) retain full column rank and [the corresponding local tests](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBlockTests.lean) use only the paired products at each index.
+
+## The curve equation, the velocity equations and a rational map certificate under a change of coefficients
+
+[TableCertificateReduction](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/TableCertificateReduction.lean). The library already transports `onCurve`, `motion` and `RationalMapData` along any ring homomorphism of table rings with known values on classes and slopes (`on_curve_map`, `motion_map`, `rational_map_data_map`); until now the only such homomorphisms were shifts of the context. `coefficientMap` is one, with σ = `jetMap f (succ c.N) x`:
+
+- `coefficient_map_value`: the class of Y goes to the class of σ Y;
+- `on_curve_coefficient_map`, `motion_coefficient_map`;
+- `rational_map_data_coefficient_map`: `RationalMapData c a u v X V A B C μ` gives `RationalMapData b (σ a) … (σ C) (coefficientMap … μ)` for b.N ≤ c.N;
+- `rational_map_data_reduce`: over a monic packet, for Q | q and i ≤ N, the certificate over `reducedContext c Q T i hQ` for the projected tables and `reductionMap … μ`, with no homomorphism among the hypotheses.
+
+`RationalMapData` is the certificate of the rational map on the inert side, as `RamifiedThetaData` is on the ramified side; both now pass to every lower precision and shorter length.
+
+Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound` for the five theorems; no clash of names in the tree (`name_gate.py`). Not yet cited in the blueprint sections.
