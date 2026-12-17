@@ -21,7 +21,7 @@ theorem slack_split (V D I t c W w : PTm n)
     (charge : Γ ⊢[PRAAx] le W w) :
     Γ ⊢[PRAAx] slack V D I t w (c+W) ≐
       monus (I*t) (V*D*c) + V*D*monus w W := by
-  have all := bill V D I c t W w cost charge
+  have all := GradedExponential.combined_bound V D I c t W w cost charge
   unfold slack
   ipra_lc -natEq (eq_add_of_le all) + natEq (eq_add_of_le cost) +
     𝔞 (V*D) * natEq (eq_add_of_le charge)
