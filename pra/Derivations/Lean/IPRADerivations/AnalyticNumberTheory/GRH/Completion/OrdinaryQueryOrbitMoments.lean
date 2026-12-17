@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryTraceDiscriminant
-import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceMotionRows
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceWeightedRows
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceDiagonalCharts
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMomentRankTable
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryMomentBounds
@@ -17,8 +17,9 @@ Each lift uses the exact square root of the trace discriminant raised
 to the number of blocks. Both scans recover the same algebra tables.
 The two selected indices supply the common clearing product.
 For mixed pairs a common change of coordinates transports the two
-frame matrices. The chart computes both sets of lift columns, the
-transition identity and the pairing corrections. On the diagonal
+frame matrices. The trace-weighted section supplies both the volume
+estimate and the field-linear graph action on the original rows.
+The chart computes the lifts, transition and pairing corrections. On the diagonal
 two independent charts present the same action and compute the lifts
 without changing the original test rows. Both scans limit each first
 block to the rank allowance before forming the lift.
@@ -103,7 +104,7 @@ theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
     let O := levelTables X
     let t₁ := d₁.limited cuts I motions.u
     let t₂ := d₂.limited cuts I' charts.u
-    let p₁ := (motions.program t₁).prepared cuts I
+    let p₁ := (motions.weightedProgram t₁).prepared cuts I
     let p₂ := (charts.program t₂).prepared cuts I'
     let extra₁ := TraceDiagram.storeOrder O.E O.a O.C x₁
     let extra₂ := TraceDiagram.storeOrder O.E O.a O.C x₂
@@ -128,7 +129,7 @@ theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
       adjointOn L P N q d f a ⟶
       OrbitTests.remaining C E U F Q G H A N m s v b y K w k q ρ f d z Z x (J₀*s) ⟶
       le one v ⟶
-      motions.rows t₁ cuts I J₁ u₁ O.frame O.rows O.scale (levelUnit X) lifts ⟶
+      motions.weightedRows t₁ cuts I J₁ u₁ O.frame O.rows O.scale (levelUnit X) lifts ⟶
       charts.rows t₂ cuts I' J₂ u₂ q O.frame O.rows O.scale (levelUnit X) frames ⟶
       le (R*classes*J) (J₀*s) ⟶ le J (pw (k+X*b) (k*f)) ⟶
       params.prices cuts X₀ mask mask' H N B w₀ μ ν ⟶
@@ -164,13 +165,12 @@ theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
       rw [places]
       exact coord)
   have positive := (p₁.build true cuts I).positive_row cuts I J₁ N B l w₀ μ c₁ extra₁ ready
-  have mixed := motions.mixed_rows d₁ cuts I J₁ u₁ O.frame O.rows O.scale (levelUnit X) lifts positive
-    ((motions.program t₁).stored_orders true cuts I J₁ N B H s l w₀ μ c₁ k (q*p) (fieldPrime σ j) x₁ ord sq) mix
+  have ranked := motions.weighted_ranked d₁ cuts I J₁ u₁ O.frame O.rows O.scale (levelUnit X) lifts positive
+    ((motions.weightedProgram t₁).stored_orders true cuts I J₁ N B H s l w₀ μ c₁ k (q*p) (fieldPrime σ j) x₁ ord sq) mix
   have positive' := (p₂.build false cuts I').positive_row cuts I' J₂ N B l w₀ ν c₂ extra₂ ready
   have diagonal := charts.diagonal_rows d₂ cuts I' J₂ u₂ q O.frame O.rows O.scale (levelUnit X) frames
     positive' ((charts.program t₂).stored_orders false cuts I' J₂ N B H s l w₀ ν c₂ k (q*p)
       (fieldPrime σ j) x₂ ord sq) same
-  have ranked := p₁.ranked_table cuts I J₁ N B l w₀ μ c₁ extra₁ _ ready mixed
   have hi := p₂.same_table cuts I' J₂ N B l w₀ ν c₂ extra₂ q _ ready diagonal
   change _ ⊢[PRAAx] high.sameTable J₂ u₂ (pw q params.f) at hi
   rw [show params.f = f from places] at hi

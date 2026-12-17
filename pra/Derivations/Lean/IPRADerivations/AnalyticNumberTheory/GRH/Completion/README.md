@@ -53,6 +53,7 @@ The [two lift diagrams](../../../Analysis/LinearAlgebra/Gram/RationalTraceDiagra
 [Both scans](OrdinaryQueryOrbitMoments.lean) compute the scale from that exact root for each row. The frame checks compare the two integral volumes directly with the appropriate discriminant powers.
 The same calculation assigns each side the index of the opposite cut. This supplies the common clearing product and its positivity from the lift volumes.
 [The orbit estimate](OrdinaryQueryOrbitMoments.lean) stores this order once per scan. Both conditions on retained pairs now take only the lattice data and the respective comparison.
+For mixed pairs, [the orbit calculation](OrdinaryQueryOrbitMoments.lean) now uses the same trace-weighted section to bound the volume and to compute the action on the original rows.
 The mixed scan uses [one chart per pair](../../../Analysis/LinearAlgebra/Gram/RationalTraceDiagramCommonRows.lean). Its two motions determine both correction matrices.
 [The mixed pair calculation](../../../Analysis/LinearAlgebra/Gram/RationalTraceMotionPair.lean) now derives the trace metric, transition equation, kernel and image matrices, and integral preimages from two transported lifts.
 [Diagonal pairs](../../../Analysis/LinearAlgebra/Gram/RationalTraceDiagonalCharts.lean) compute their lift columns separately for the same action.
