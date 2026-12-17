@@ -6835,3 +6835,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Allow cancellation across action labels for the total
 
 [Partitioning a matrix sum by labels](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalScreenTotal.lean) preserves its exact code. [The trace total](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceScreenTotal.lean) therefore equals the raw sum if the discarded amplitudes sum to zero at that output. A sign-reversing permutation of the discarded amplitudes suffices even when it changes labels. Constructing this cancellation remains open. This identifies only the total. A comparison of individual pieces would still require cancellation per label.
+
+## Redistribute the discarded amplitudes before cancellation
+
+[Finite redistribution](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMatrixRedistribution.lean) allows two arrays of matrices with the same column totals and different numbers of rows. If the original contributions are the first row sums, it suffices to [exclude nonzero rows](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMatrixVanish.lean) in the second array. The identity uses finite summation in iPRA. It still needs a choice of the two arrays and a proof of their column balances.
