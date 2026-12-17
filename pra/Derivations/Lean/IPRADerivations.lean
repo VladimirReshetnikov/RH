@@ -18661,6 +18661,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceScreenStoredDiag
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceScreenIndexRows
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceTests
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceProjectionIndex
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceScreenProjectionRows
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceJoint
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceKernel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPaddedImage

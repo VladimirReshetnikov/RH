@@ -6819,3 +6819,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Compute the index on the original negative projection
 
 [FrameModel.source_tests](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSourceTests.lean) identifies the scaled test rows with the vertical stack of B X and B for the integral negative projection B and original motion X. Neither the correction nor the similarity appears in the latter matrix. [projection_indices](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceProjectionIndex.lean) transfers both a direct factor and a congruence of rows from these matrices to the two original test values. This identity does not itself prove the index bounds.
+
+## Use the original projection in the ordinary index tests
+
+[indices_of_projected](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceScreenProjectionRows.lean) uses the source list and the query positivity to move both index checks to the integral negative projection on the original motions. [orbit_from_terms](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryScreenedOrbit.lean) now takes these simpler tests directly. Their factorization or row congruence still has to be proved.

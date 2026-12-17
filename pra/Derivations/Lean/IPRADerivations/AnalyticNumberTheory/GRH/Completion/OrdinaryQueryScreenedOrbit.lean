@@ -1,13 +1,13 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryOrbitMoments
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceScreenMixedTerms
-import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceScreenIndexRows
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceScreenProjectionRows
 
 /-! # The ordinary orbit check with computed trace actions
 
 Use one unpaired list of motions, raw amplitudes and output corrections.
 Both scans use the screened amplitudes and the same bounded action labels.
 The mixed scan has no pairwise geometric tests. The diagonal scan only
-needs the two original index checks. The common order and similarity,
+needs the two index checks on the integral projection and its image under each original motion. The common order and similarity,
 including positivity and the square discriminant, come from the query.
 
 The orbit conclusion concerns the screened output. Passing to an
@@ -135,7 +135,7 @@ theorem orbit_from_terms (r : Request) (t : PTm 1) (c : Charts)
       le one v ⟶
       TraceScreen.terms motion raw positive residue N B s g t₀ f₀ (pairT Ψ extra) (q*p)
         prime O.E O.a O.C ⟶
-      TraceScreen.indexChecks charts t₂ cuts I' J₂ u₂ q frames ⟶
+      TraceScreen.projected charts d₂.g J₂ u₂ q frames ⟶
       le (R*classes*J) (J₀*s) ⟶ le J (pw (k+X*b) (k*f)) ⟶
       params.prices cuts X₀ mask mask' H N B w₀ μ ν ⟶
       S.moments M₀ Y (succ ρ) (pw b (k*f)) cost classes ⟶
@@ -169,9 +169,11 @@ theorem orbit_from_terms (r : Request) (t : PTm 1) (c : Charts)
     firstWords,secondWords] with [target,ord,sq,norm,pos]
   have mix := TraceScreen.mixed_of_terms t₁ template motion raw mask positive residue
     N B H s g t₀ f₀ extra μ c₁ k (q*p) prime O.E O.a O.C Ψ x₁ items
+  have bounds := TraceScreen.indices_of_projected d' template motion raw mask' positive residue
+    N B H s g t₀ f₀ extra ν c₂ k (q*p) prime O.E O.a O.C Ψ x₂ q frames items pos indices
   have same := TraceScreen.diagonal_of_terms d' template motion raw mask' positive residue
     N B H s g t₀ f₀ extra ν c₂ k (q*p) prime O.E O.a O.C Ψ x₂ O.frame O.rows O.scale
-    (levelUnit X) q frames items pos ord sq norm indices
+    (levelUnit X) q frames items pos ord sq norm bounds
   have basis := (((((target.impE geom).impE counts).impE order).impE hs).impE hp)
   have actions := (((((basis.impE tr₁).impE tr₂).impE adj).impE other).impE hv)
   have sizes := ((((actions.impE mix).impE same).impE cap).impE coord).impE prices
