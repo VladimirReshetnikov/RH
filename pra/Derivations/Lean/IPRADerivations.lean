@@ -18415,6 +18415,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceTorsion
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTailKernel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalKernelSpanRank
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSharedListRank
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalRemovalGram
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalRemovalBorder
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceJoint
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceKernel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPaddedImage

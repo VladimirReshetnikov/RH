@@ -6341,3 +6341,7 @@ The reference [orthogonal lift](../../../../grh/Lean/grh/src/New/Spanning/Remain
 ## Determine the dimension removed from the two isotropic lists
 
 [kernel_tail](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTailKernel.lean) recovers all kernel vectors from their final coordinates if the initial columns have a left inverse. [kernel_span_rank](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalKernelSpanRank.lean) allows a list of additional generators. [shared_rank and shared_basis](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSharedListRank.lean) show that the two families of k shared columns together have rank k, and give an integral split basis of that width annihilated by both product maps. Only one leading minor needs to be nonsingular.
+
+## Preserve the bordered and reduced Gram matrices
+
+[remove_cross](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalRemovalGram.lean) permits independent changes by isotropic columns in each argument. [remove_bordered and remove_reduced](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalRemovalBorder.lean) show that for a symmetric ambient form both matrices used in the bordered determinant comparison are unchanged on removal of the common isotropic columns. The comparison still needs the extra pair of blocks accounting for the lost dimensions.
