@@ -21,7 +21,7 @@ open RationalScalarDeterminantGaussianEmbedding (determinant)
 open RationalSelectedTests (forms)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {z : FrameModel n}
-variable {J C p h d N cap B B' u u' F K coords : PTm n}
+variable {J C p h d N cap cap' B B' u u' F K coords : PTm n}
 
 def projected (z : FrameModel n) (p h d : PTm n) :=
   z.chart.exchangeWith (z.chart.compose z.motion p h d (z.blocks*h)) p h d
@@ -70,7 +70,7 @@ def secondCorrection (z t : FrameModel n) (H p h d : PTm n) :=
 
 theorem difference (nz : Γ ⊢[PRAAx] nonzero (determinant (blockDiagMat J C p h) (p+h)))
     (left : Γ ⊢[PRAAx] z.checksAt B J C p h d u N cap)
-    (right : Γ ⊢[PRAAx] (z.changeMotion F coords).checksAt B' J C p h d u' N cap)
+    (right : Γ ⊢[PRAAx] (z.changeMotion F coords).checksAt B' J C p h d u' N cap')
     (step : Γ ⊢[PRAAx] matEq (matMul z.motion K d d d) F d d) :
     let t := z.changeMotion F coords
     let H := blockDiagMat J C p h
