@@ -4123,6 +4123,8 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexThetaList
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexThetaBands
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexThetaUniform
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexThetaFixed
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexThetaCosts
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexThetaPlaces
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexPlaces
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexModulus
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexScalar
@@ -20279,6 +20281,7 @@ import IPRADerivations.Analysis.Polynomials.Products.RationalWeightedGraph
 import IPRADerivations.Analysis.Polynomials.Products.RationalCompressedWeights
 import IPRADerivations.Analysis.Polynomials.Products.RationalGraphSums
 import IPRADerivations.Analysis.Polynomials.Products.RationalFrameQuotient
+import IPRADerivations.Analysis.Polynomials.Products.RationalWeightComparison
 import IPRADerivations.Analysis.Polynomials.Products.RationalPolynomialDot
 import IPRADerivations.Analysis.Polynomials.Products.RationalPolynomialPadding
 import IPRADerivations.Analysis.Polynomials.Products.RationalPolynomialMatrix
