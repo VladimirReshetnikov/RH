@@ -17607,6 +17607,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSelectionMap
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMetricLeftInverse
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSpanningModulo
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSelectedFactorization
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalInnerInverse
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixDecomposition
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalFullImage
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalEqualizerComplement
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalEqualizerGain

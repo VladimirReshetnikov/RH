@@ -6141,3 +6141,7 @@ For the standard block S the pair has columns S and X⁻¹S. The [source image c
 ## Compute the integral coordinates of both projected frames
 
 [padded_image](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPaddedImage.lean) extends an integral section and its coordinate map by zero to the prescribed generator width. Both transitions now compute the expansion data from these maps. Each projection still needs the rank bound and equality to its prescribed target, and each transition needs the two corrected image equations.
+
+## Solve for the correction and the image coordinates together
+
+The [matrix decomposition](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMatrixDecomposition.lean) gives a necessary and sufficient image test for M = BW + KT in iPRA. The selected columns yield an [inner inverse](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalInnerInverse.lean) without a rank hypothesis. For M = QA and T = FA this gives a single correction K making (Q − KF)A take values in the image of B. Applying this test to both blocks of the frame transition still requires a common choice of A and verification of the test.
