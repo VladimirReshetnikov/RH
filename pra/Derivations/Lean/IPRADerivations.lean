@@ -18231,6 +18231,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalCyclotomicTables
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSymmetricProduct
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalCyclotomicRegular
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalCyclotomicAlgebra
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalCyclotomicInversion
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalCyclotomicStar
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalNegacyclicComposition
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalNegacyclicAlgebra
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalNegacyclicReflection

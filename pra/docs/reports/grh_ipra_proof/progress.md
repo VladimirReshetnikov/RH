@@ -5557,3 +5557,7 @@ For h = s m and s positive the [reference row](../../../Derivations/Lean/IPRADer
 ## Identify multiplication on the projected powers
 
 The [column rule](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSymmetricProduct.lean) only requires the chosen basis vector to commute with the others. It identifies [regular multiplication by every power](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalCyclotomicRegular.lean) with its shift. This gives the [power basis, unit, associativity and commutativity](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalCyclotomicAlgebra.lean) for h = s m, h and s positive. The proof of the algebra laws uses no irreducibility. Conjugation, trace estimates and the field property still need separate proofs.
+
+## Verify conjugation on the odd cyclotomic factors
+
+The [exponent identities](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalCyclotomicInversion.lean) handle all powers, including multiples of the period. The [conjugation matrix](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalCyclotomicStar.lean) squares to the identity and conjugates multiplication by Xᵗ to multiplication by X⁻ᵗ. This establishes the star algebra laws for h = s m with h and s positive. We still need to identify the trace form to obtain the bounded order.
