@@ -8020,3 +8020,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## A single witness for the regular action and the determinant
 
 [RegularWitness.checked](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexRegularWitness.lean) sets the trace width, runs selection, stores the resulting columns and builds both local programs. It requires the two moments and diagonal on the chosen span, the source and lift tests, and the trace, local price and rate bounds for the constructed determinant. These arithmetic inputs remain open.
+
+## Only coefficient and model tests for the two moments
+
+[The single projection test](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKernelMoments.lean) computes its regular matrix and its complementary projection from the coefficient family. [Both factors on the chosen span](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexRegularMoments.lean) now follow from central convolution idempotence, the bound at zero and the model and reference estimates.
