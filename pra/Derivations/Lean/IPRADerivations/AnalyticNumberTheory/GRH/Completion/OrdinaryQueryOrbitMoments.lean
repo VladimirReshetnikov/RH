@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryTraceDiscriminant
-import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceDiagramCommonRows
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceMotionRows
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMomentRankTable
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryMomentBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryFrameLists
@@ -15,8 +15,9 @@ Both lists use the same trace order and metric at the ordinary conductor.
 Each lift uses the exact square root of the trace discriminant raised
 to the number of blocks. Both scans recover the same algebra tables.
 The two selected indices supply the common clearing product.
-For mixed pairs the two motions share one chart. Their transition
-and image and kernel equations determine the pairing corrections.
+For mixed pairs a common change of coordinates transports the two
+frame matrices. The chart computes both sets of lift columns, the
+transition identity and the pairing corrections.
 The reference moments supply positivity of the class count and the
 computed ranges supply positivity of the mark count for empty masks too. -/
 
@@ -57,7 +58,8 @@ open OrdinaryTraceOrder (levelMetric level_metric level_square levelTables level
 
 theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
     (S : Fibers.Reference) (d₁ d₂ : TraceDiagram 2) (cuts : Cut 2)
-    (lifts : TraceDiagram.CommonFrame 2) (frames : TraceDiagram.Diagonal 2)
+    (motions : TraceDiagram.MotionPair 2) (lifts : TraceDiagram.Attachments 2)
+    (frames : TraceDiagram.Diagonal 2)
     (A₁ A₂ : PairScan.TermTable) (D₁ D₂ : FrameLattices)
     (C E C' E' L P U inv Q tag X₀ : PTm 2)
     (G H A N m s v y u K x h J z z' B l w₀ M₀ Y classes x₁ x₂ : PTm 1)
@@ -95,7 +97,7 @@ theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
     let c₁ := Rates.mixedData b (k*f) (q*p) (cost*(J₀*s)) (cost*A₀) v₀
     let c₂ := Rates.sameData (pw (pw q f) k) v (cost*(N*(s*s)))
     let O := levelTables X
-    let p₁ := d₁.prepared cuts I
+    let p₁ := (motions.program d₁).prepared cuts I
     let p₂ := d₂.prepared cuts I'
     let extra₁ := TraceDiagram.storeOrder O.E O.a O.C x₁
     let extra₂ := TraceDiagram.storeOrder O.E O.a O.C x₂
@@ -120,7 +122,7 @@ theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
       adjointOn L P N q d f a ⟶
       OrbitTests.remaining C E U F Q G H A N m s v b y K w k q ρ f d z Z x (J₀*s) ⟶
       le one v ⟶
-      p₁.commonRows cuts I J₁ u₁ O.frame O.rows O.scale (levelUnit X) lifts ⟶
+      motions.rows d₁ cuts I J₁ u₁ O.frame O.rows O.scale (levelUnit X) lifts ⟶
       p₂.diagonalLatticeRows cuts I' J₂ u₂ q frames ⟶
       le (R*classes*J) (J₀*s) ⟶ le J (pw (k+X*b) (k*f)) ⟶
       params.prices cuts X₀ mask mask' H N B w₀ μ ν ⟶
@@ -156,8 +158,8 @@ theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
       rw [places]
       exact coord)
   have positive := (p₁.build true cuts I).positive_row cuts I J₁ N B l w₀ μ c₁ extra₁ ready
-  have mixed := TraceDiagram.mixed_from_common positive
-    (d₁.stored_orders true cuts I J₁ N B H s l w₀ μ c₁ k (q*p) (fieldPrime σ j) x₁ ord sq) mix
+  have mixed := motions.mixed_rows d₁ cuts I J₁ u₁ O.frame O.rows O.scale (levelUnit X) lifts positive
+    ((motions.program d₁).stored_orders true cuts I J₁ N B H s l w₀ μ c₁ k (q*p) (fieldPrime σ j) x₁ ord sq) mix
   have diagonal := TraceDiagram.diagonal_from_lattices
     (d₂.stored_orders false cuts I' J₂ N B H s l w₀ ν c₂ k (q*p) (fieldPrime σ j) x₂ ord sq) same
   have ranked := p₁.ranked_table cuts I J₁ N B l w₀ μ c₁ extra₁ _ ready mixed
