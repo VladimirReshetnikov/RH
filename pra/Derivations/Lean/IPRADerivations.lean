@@ -4093,9 +4093,6 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalContextInterv
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.NearRowsRetiming
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSelectionFamily
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadGramOrbit
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisCompression
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisMap
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisIndependent
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisMinor
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisCoefficients
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisShortWord
@@ -19676,6 +19673,9 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadBasisAppend
 import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadBasisSpan
 import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadBasisChoice
 import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadBasisProjection
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadBasisCompression
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadBasisMap
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadBasisIndependent
 import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadBasisLift
 import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadPivotPrefix
 import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadPositiveDeterminant

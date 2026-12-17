@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisIndependent
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadBasisIndependent
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalReferenceGramMarking
 
 /-! The expansion certificate also certifies the marked polynomial

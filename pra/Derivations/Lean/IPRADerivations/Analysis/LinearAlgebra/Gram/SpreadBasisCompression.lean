@@ -1,9 +1,11 @@
 import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadBasisProjection
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianPullbackAdjoint
 import IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalWeylCoefficientSplit
 
 /-! Read a square basis from a rectangular table using any fixed
 linear map. Agreement is only on field values, so the two blocks
-can use different rational encodings. -/
+can use different rational encodings. The same agreement preserves
+transpose rank, in particular after taking two adjoints. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 460000
@@ -20,7 +22,12 @@ open GaussianRationalRightMapComposition (left_map_preserves_null)
 open GaussianRationalRightMapRank (rightMap subst_rightMap)
 open GaussianRationalRowElimination (shape rowDot dot_body_at subst_dotData)
 open GaussianRationalSyntheticCoefficientValues (qmul_recode_left)
-open TerminalWeylCoefficientSplit (coefficientAgreement agreement_at subst_coefficientAgreement)
+open GaussianPolynomialDeterminantTerms (subst_cell)
+open GaussianRationalRowIndependence (transpose subst_transpose transpose_lookup transpose_shape)
+open GaussianTranslatedNonconstant (recode_congr recode_eq recode_canonical subst_recode)
+open SpreadNeighborPullAdjoint (double_adjoint_at)
+open SpreadOrthogonalProjector (adjoint subst_adjoint)
+open TerminalWeylCoefficientSplit (coefficientAgreement agreement_at equalRow subst_coefficientAgreement)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -41,6 +48,23 @@ theorem matching_rank (A B R v : PTm n) (ha : Γ ⊢[PRAAx] shape A R v)
   ipra_enter with [h] using [subst_coefficientAgreement]
   exact null_iff_of_row_dots _ _ _ _ _ (matching_dots _ _ _ _ _ h)
 
+theorem transpose_rank (A B k s : PTm n) (h : Γ ⊢[PRAAx] coefficientAgreement A B k s) :
+    Γ ⊢[PRAAx] rank (transpose A k s) s k ≐ rank (transpose B k s) s k := by
+  refine matching_rank _ _ _ _ (transpose_shape _ _ _) (transpose_shape _ _ _) ?_
+  unfold coefficientAgreement equalRow
+  ipra_enter [hi,hj] with [h] using [subst_coefficientAgreement,subst_recode,subst_cell,subst_transpose]
+  exact (recode_congr (transpose_lookup _ _ _ _ _ hi hj)).eqTrans
+    ((agreement_at _ _ _ _ _ _ h hj hi).eqTrans (recode_congr (transpose_lookup _ _ _ _ _ hi hj)).eqSymm)
+
+theorem double_rank (B k s : PTm n) :
+    Γ ⊢[PRAAx] rank (transpose (adjoint (adjoint B k s) s k) k s) s k ≐
+      rank (transpose B k s) s k := by
+  refine transpose_rank _ _ _ _ ?_
+  unfold coefficientAgreement equalRow
+  ipra_enter [hi,hj] using [subst_recode,subst_cell,subst_adjoint]
+  exact (recode_congr (double_adjoint_at _ _ _ _ _ hi hj)).eqTrans
+    (recode_eq _ (recode_canonical _))
+
 theorem rank_of_compression (P Q Y R v : PTm n)
     (hy : Γ ⊢[PRAAx] shape Y R v) (hp : Γ ⊢[PRAAx] shape P v v ⋏ rank P v v ≐ v)
     (h : Γ ⊢[PRAAx] coefficientAgreement P (rightMap Q Y v R v) v v) :
@@ -53,6 +77,8 @@ theorem rank_of_compression (P Q Y R v : PTm n)
 
 #print axioms matching_dots
 #print axioms matching_rank
+#print axioms transpose_rank
+#print axioms double_rank
 #print axioms rank_of_compression
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadColumnBasis

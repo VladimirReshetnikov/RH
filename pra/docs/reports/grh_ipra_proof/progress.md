@@ -7366,3 +7366,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Use the common counts and dyadic estimates for the size calculations
 
 [The bound on the count of a filtered list](../../../Derivations/Lean/IPRADerivations/Foundations/FilteredEnumerationCode.lean) applies directly to the retained fillings and to the enumeration of neighbour classes. [The dyadic exponent bound](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/RootFinding/Adequacy/GaussianRootScheduleOrder.lean) now handles powers in any context, including the lift, support and filling estimates.
+
+## Separate the general rank argument from the application
+
+[The compression argument](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/SpreadBasisCompression.lean) applies to any rectangular table and a fixed linear map. Its transpose and double-adjoint rank lemmas now live beside the general projection and basis selection results.

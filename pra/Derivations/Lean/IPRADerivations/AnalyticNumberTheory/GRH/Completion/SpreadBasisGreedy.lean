@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadBasisLift
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisCompression
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadBasisCompression
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadGreedyScalar
 import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadGreedyStack
 

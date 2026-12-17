@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisMap
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadBasisMap
 
 /-! The lifted columns are independent as soon as their projections
 give the two target families and the second target family spans. -/
