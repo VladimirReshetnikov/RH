@@ -2321,6 +2321,7 @@ import IPRADerivations.Algebra.PolynomialWords.QuadraticSign
 import IPRADerivations.Algebra.PolynomialWords.QuadraticProgression
 import IPRADerivations.Algebra.PolynomialWords.RootlessNonresidue
 import IPRADerivations.Algebra.PolynomialWords.QuadraticSplitting
+import IPRADerivations.Algebra.PolynomialWords.NumeralSplitting
 import IPRADerivations.Algebra.DividedPowers.SepticSquareScale
 import IPRADerivations.Algebra.FractionLift
 import IPRADerivations.Algebra.DividedPowers.TableScalarUnits

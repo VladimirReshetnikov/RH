@@ -6885,3 +6885,11 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Restrict the index permutation to one group
 
 [Extend a permutation of a fiber](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalFiberPermutation.lean) by the identity outside the fiber. [A change of sign within the group](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalGroupReversal.lean) suffices for its sum. [At the first failed probe](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFlagFiberAction.lean) the index programs receive the matrices of the common motion. [The resulting tests](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceScreenGroupActions.lean) imply the partition hypothesis of the ordinary cutoff proof. The actual programs must still preserve the group, invert each other there and change the signs of the discarded contributions.
+
+## The splitting law at a numeral discriminant
+
+[noRoot_numeral, root_numeral, sign_numeral](../../../Derivations/Lean/IPRADerivations/Algebra/PolynomialWords/NumeralSplitting.lean) are the splitting law of X² + q for a numeral prime q with q % 4 = 3: the primality of `num q` and its two parities follow from the numeral (`numeral_class_three`), so the only hypotheses are on the prime p, which is a term: p is an odd prime, p ≠ q, and the sign of p modulo q. `nat_prime_9239` proves that 9239 is prime, and `noRoot_9239`, `root_9239` are the instances: X² + 9239 has no root modulo p when p is a nonsquare modulo 9239, and has an explicit root when p is a square.
+
+These are statements about the quadratic field only. The curve with this discriminant is not constructed.
+
+Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound` for the seven theorems.
