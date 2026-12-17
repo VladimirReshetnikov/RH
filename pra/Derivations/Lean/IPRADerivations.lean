@@ -4145,6 +4145,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexThetaSuppo
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexThetaInputs
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexThetaAssemble
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexSupportMeasurement
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexSupport
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexPlaces
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexModulus
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexScalar
@@ -14562,6 +14563,7 @@ import IPRADerivations.Foundations.MasterCertificate
 import IPRADerivations.Foundations.FixedSequence
 import IPRADerivations.Foundations.SequenceComposition
 import IPRADerivations.Foundations.SequenceEntries
+import IPRADerivations.Foundations.SequenceSegments
 import IPRADerivations.Foundations.SequenceHistory
 import IPRADerivations.Foundations.SequencePrefix
 import IPRADerivations.Foundations.SequencePrefixRules
@@ -18000,6 +18002,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Local.RationalGraphMap
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalGraphSlices
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalMeasuredSlices
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalMeasuredInverse
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.TableAddress
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalGraphDivisor
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalGraphRatio
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalGreedyDivisor
@@ -20318,6 +20321,7 @@ import IPRADerivations.Analysis.Polynomials.Products.RationalPolynomialDotRows
 import IPRADerivations.Analysis.Polynomials.Products.RationalChangedDot
 import IPRADerivations.Analysis.Polynomials.Products.RationalChangedFilling
 import IPRADerivations.Analysis.Polynomials.Products.RationalConstantChange
+import IPRADerivations.Analysis.Polynomials.Products.RationalConstantSegment
 import IPRADerivations.Analysis.Polynomials.Products.RationalFrameQuotient
 import IPRADerivations.Analysis.Polynomials.Products.RationalWeightComparison
 import IPRADerivations.Analysis.Polynomials.Products.RationalPolynomialDot
