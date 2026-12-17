@@ -6661,3 +6661,7 @@ The [shared case](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgeb
 ## Recover both mixed cell checks from the computed ranks and sizes
 
 [rank_of_search](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSearchCell.lean) uses the rank search, the stored term and size, and the flag comparisons in the shared case. [ranked_search](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSearchCells.lean) supplies both cell checks for a mixed row. It requires the original geometry, order and lift data and the equal-action exclusion. The comparisons and stored values still have to be proved for the actual motions.
+
+## Use the cut search in the ordinary orbit estimate
+
+[orbit_from_local_costs](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryOrbitMoments.lean) accepts `sections := .bySearch`. [search_ranked](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSearchRows.lean) checks both stored ranks, sizes and terms at every retained address. The source geometry, shared-case flag comparisons and equal-action exclusion, the diagonal calculation and the estimates still need to be supplied for the actual family.
