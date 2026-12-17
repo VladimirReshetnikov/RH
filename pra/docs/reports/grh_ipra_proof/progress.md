@@ -7623,3 +7623,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Constant changes of basis in the polynomial table
 
 [Pad the rational change](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Determinants/RationalEmbedding/RationalConstantMatrix.lean) to the prescribed entry width. [The raw determinant](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexConstantMatrix.lean) evaluates to the embedded scalar at every argument. For a scalar action, [division by that scalar](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexScalarUnit.lean) gives an explicit preimage of the requested prime power times the unit whenever the quotient is locally integral.
+
+## Use one change of basis for every coefficient
+
+[The same graph change clears rectangular images](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalGraphMap.lean) when the weighted coefficient map is integral at the test prime. [The selected graph divisor](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexValues.lean) meets the local budget at exponent one, as needed by the inverse tests before the final power.

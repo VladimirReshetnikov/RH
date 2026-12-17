@@ -4071,6 +4071,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexCofinal
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexFee
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexConstantMatrix
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexScalarUnit
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexValues
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.EffectiveIndexScan
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.EffectiveIndexBound
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.EffectiveIndexPositive
@@ -17913,6 +17914,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalProjectedCut
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalLiftedEstimates
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalGraphColumns
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalGraphIndex
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalGraphMap
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalGraphDivisor
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalGraphRatio
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalGreedyDivisor
