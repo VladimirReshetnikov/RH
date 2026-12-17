@@ -6569,3 +6569,7 @@ The reference [orthogonal lift](../../../../grh/Lean/grh/src/New/Spanning/Remain
 ## Read the leading determinant on the original source
 
 [source_minor](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSourceMinor.lean) gives equality of the determinant codes between the transported product at the split width and the original product at the full width. [shared_congr](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalMinorCongruence.lean) carries the two image tests under the same rational equality of columns.
+
+## Use the same source product at all ranks
+
+The [shared case](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSharedCell.lean) and the [full case](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceFullCell.lean) now use the same source product. The shared case reads the two image tests on the original columns. The [row conditions](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceRankRows.lean) need no separate chart parameter. The proof still uses the similarity to construct the actions and compare their lifts.

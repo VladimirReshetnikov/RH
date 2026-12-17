@@ -25,7 +25,7 @@ theorem MotionPair.selected_at {A : PTm n} (m : MotionPair n) (base t : TraceDia
     (fit : Γ ⊢[PRAAx] base.fits r m.u)
     (data : Γ ⊢[PRAAx] (t.atRow true r).orderData r.f X q D i ⋏ t.scales r.f ⋏ t.weights r)
     (norm : Γ ⊢[PRAAx] RationalCoupled.traceSimilarity t.E t.a t.C P r.N (two*r.f)) :
-    (Γ ⊢[PRAAx] m.selectedCells base r P A L R) →
+    (Γ ⊢[PRAAx] m.selectedCells base r A L R) →
     (Γ ⊢[PRAAx] ((t.atRow true r).normalized r).rankedEntry) := by
   intro test
   subst t
@@ -50,7 +50,7 @@ def rows (s : SelectedSections) (v : LatticePair 2) (d : TraceDiagram 2) (c : Cu
   Fm.all (lt (var 0) (Syn.shift J) ⟶
     let r := (p.output true c K).read (var 0) (Syn.shift u)
     let t := (d.prepared c K).read (var 0) (Syn.shift u)
-    (z.read (var 0) (Syn.shift u)).selectedCells t r (inst2 storedMatrix (var 0) (Syn.shift u))
+    (z.read (var 0) (Syn.shift u)).selectedCells t r
       (inst2 v.positive (var 0) (Syn.shift u))
       (inst2 s.left (var 0) (Syn.shift u)) (inst2 s.right (var 0) (Syn.shift u)))
 

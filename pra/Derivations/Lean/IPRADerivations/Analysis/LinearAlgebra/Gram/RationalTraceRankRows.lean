@@ -19,7 +19,7 @@ def rankRows (v : LatticePair 2) (d : TraceDiagram 2) (c : Cut 2) (K : PTm 2) (J
   Fm.all (lt (var 0) (Syn.shift J) ⟶
     let r := (p.output true c K).read (var 0) (Syn.shift u)
     let t := (d.prepared c K).read (var 0) (Syn.shift u)
-    (z.read (var 0) (Syn.shift u)).rankCells t r (inst2 storedMatrix (var 0) (Syn.shift u))
+    (z.read (var 0) (Syn.shift u)).rankCells t r
       (inst2 v.positive (var 0) (Syn.shift u)))
 
 theorem select_rows (v : LatticePair 2) (d : TraceDiagram 2) (c : Cut 2) (K : PTm 2) (J u : PTm n)

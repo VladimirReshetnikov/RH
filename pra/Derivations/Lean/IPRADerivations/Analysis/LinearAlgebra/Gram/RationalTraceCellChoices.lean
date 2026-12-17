@@ -28,13 +28,13 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 namespace TraceProgram
 
 def cellCase (p : TraceProgram n) (Γ : List (Fm PTm n)) (x : CutData n) (z : FrameModel n)
-    (P V u N f X : PTm n) : Prop :=
-  (Γ ⊢[PRAAx] p.fullCell x z V u N f X) ∨ (Γ ⊢[PRAAx] p.sharedCell x z P V u N f)
+    (V u N f X : PTm n) : Prop :=
+  (Γ ⊢[PRAAx] p.fullCell x z V u N f X) ∨ (Γ ⊢[PRAAx] p.sharedCell x z V u N f X)
 
 theorem CellSource.ready {p : TraceProgram n} {z : FrameModel n} {s : FrameInput n}
     {l : TraceLift n} {x : CutData n} {P A u N f X J i V : PTm n}
     (a : p.CellSource Γ l x z s P A u N f X J i)
-    (choice : p.cellCase Γ x z P V u N f X) :
+    (choice : p.cellCase Γ x z V u N f X) :
     let h := two*f
     let O := retractPositive P (monus p.g one*h) h
     p.sectionReady Γ l x z V O u N f X (sourceIndex X p.g z.blocks u h) :=
@@ -74,8 +74,8 @@ theorem ranked_of_choices (L R : PTm n)
     let left := p.fullCell (keys r).left y L z.u r.N r.f z.X
     let right := p.fullCell (keys r).right v R z.u r.N r.f z.Y
     (Γ ⊢[PRAAx] p.orderData r.f X q D i ⋏ t.scales r.f ⋏ t.weights r) →
-    p.cellCase Γ (keys r).left y P L z.u r.N r.f z.X →
-    p.cellCase Γ (keys r).right v P R z.u r.N r.f z.Y →
+    p.cellCase Γ (keys r).left y L z.u r.N r.f z.X →
+    p.cellCase Γ (keys r).right v R z.u r.N r.f z.Y →
     (Γ ⊢[PRAAx] left ⋏ right ⟶ matEq base.U base.V b b ⟶ (r.x.cut.term ≐ zero ⋎ r.y.cut.term ≐ zero)) →
     (Γ ⊢[PRAAx] (p.normalized r).rankedEntry) := by
   intro h b base t p y v left right data first second off

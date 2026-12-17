@@ -14,17 +14,17 @@ open RationalStarAlgebraTraceForm (basisTraceGram)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def rankCell (p : TraceProgram n) (x : CutData n) (z : FrameModel n) (P u N f X : PTm n) :=
+def rankCell (p : TraceProgram n) (x : CutData n) (z : FrameModel n) (u N f X : PTm n) :=
   (lt z.blocks x.rank ⋏ p.fullProduct x z u N f X) ⋎
-  (le x.rank z.blocks ⋏ p.sharedProducts x z P u N f)
+  (le x.rank z.blocks ⋏ p.sharedProducts x z u N f X)
 
-theorem select_cell {p : TraceProgram n} {x : CutData n} {z : FrameModel n} {P u N f X : PTm n}
+theorem select_cell {p : TraceProgram n} {x : CutData n} {z : FrameModel n} {u N f X : PTm n}
     (metric : z.metric = lattice N p.g z.blocks (two*f))
-    (ok : Γ ⊢[PRAAx] p.rankCell x z P u N f X) :
+    (ok : Γ ⊢[PRAAx] p.rankCell x z u N f X) :
     let h := two*f
     let T := basisTraceGram p.E p.C h
     let V := z.byRank T p.g u h x.rank
-    Γ ⊢[PRAAx] p.fullCell x z V u N f X ⋎ p.sharedCell x z P V u N f := by
+    Γ ⊢[PRAAx] p.fullCell x z V u N f X ⋎ p.sharedCell x z V u N f X := by
   intro h T V
   unfold rankCell at ok
   ipra_rcases ok as ⟨high,prod⟩ | ⟨low,prod⟩

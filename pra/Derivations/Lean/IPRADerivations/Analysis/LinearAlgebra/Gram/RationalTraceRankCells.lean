@@ -20,7 +20,7 @@ open RationalStarAlgebraTraceForm (basisTraceGram)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def rankCells (z : MotionPair n) (d : TraceDiagram n) (r : PairRow n) (P A : PTm n) :=
+def rankCells (z : MotionPair n) (d : TraceDiagram n) (r : PairRow n) (A : PTm n) :=
   let h := two*r.f
   let b := (d.g+one)*h
   let T := basisTraceGram d.E d.C h
@@ -31,18 +31,18 @@ def rankCells (z : MotionPair n) (d : TraceDiagram n) (r : PairRow n) (P A : PTm
   let base := z.selectActions d L R h
   let p := d.atRow true r
   z.sourceGeometry d r A ⋏
-    p.rankCell (keys r).left y P z.u r.N r.f z.X ⋏
-    p.rankCell (keys r).right v P z.u r.N r.f z.Y ⋏
+    p.rankCell (keys r).left y z.u r.N r.f z.X ⋏
+    p.rankCell (keys r).right v z.u r.N r.f z.Y ⋏
     (matEq base.U base.V b b ⟶ (r.x.cut.term ≐ zero ⋎ r.y.cut.term ≐ zero))
 
-theorem select_cells {z : MotionPair n} {d : TraceDiagram n} {r : PairRow n} {P A : PTm n}
+theorem select_cells {z : MotionPair n} {d : TraceDiagram n} {r : PairRow n} {A : PTm n}
     (metric : z.G = lattice r.N d.g z.blocks (two*r.f))
-    (ok : Γ ⊢[PRAAx] z.rankCells d r P A) :
+    (ok : Γ ⊢[PRAAx] z.rankCells d r A) :
     let h := two*r.f
     let T := basisTraceGram d.E d.C h
     let L := (z.sourceModel z.X h).byRank T d.g z.u h r.x.cut.rank
     let R := (z.sourceModel z.Y h).byRank T d.g z.u h r.y.cut.rank
-    Γ ⊢[PRAAx] z.selectedCells d r P A L R := by
+    Γ ⊢[PRAAx] z.selectedCells d r A L R := by
   intro h T L R
   dsimp only [rankCells] at ok
   ipra_rcases ok as ⟨geom,first,second,off⟩

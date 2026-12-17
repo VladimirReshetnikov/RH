@@ -1,13 +1,14 @@
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceFullCell
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceCellChecks
-import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSharedTails
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceMinor
 
 /-! # Cells with a common tail and a shared final block
 
 The cut rank fixes the leading width. Use all remaining standard
 columns in the two shared tails. Only one leading minor needs to
 be nonzero. The inner inverses compute both tails and the
-last block from two image tests and the leading minor. -/
+last block from two image tests and the leading minor. Read both
+tests and the minor on the source matrix before transport. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 850000
@@ -20,7 +21,8 @@ open RationalBorderedColumns (minorBlock)
 open RationalTailSystem (front prefixRows solve_tail solve_last)
 open RationalIntegralPlane
 open RationalMatrixAlgebra
-open RationalPrimeValuation (nonzero)
+open RationalMetricPairing (isometry_nonzero)
+open RationalPrimeValuation (nonzero subst_nonzero)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
 open RationalStarAlgebraTraceForm (basisTraceGram traceForm)
 
@@ -33,7 +35,7 @@ def sharedSection (G F B d m k : PTm n) :=
   cellSection G F B (prefixRows A C d m k w) (prefixRows C A d m k w) d m k
 
 def sharedProducts (p : TraceProgram n) (x : CutData n) (z : FrameModel n)
-    (P u N f : PTm n) :=
+    (u N f X : PTm n) :=
   let h := two*f
   let m := x.rank*h
   let k := monus (z.blocks*h) m
@@ -41,16 +43,15 @@ def sharedProducts (p : TraceProgram n) (x : CutData n) (z : FrameModel n)
   let d := u*h
   let j := p.g*h
   let F := inclusions j h w
-  let B := sourceColumns z.motion j h w d
-  let c := rows (middleChange P N (monus p.g one*h) h) j h w
-  let Z := c.products B N h w d
+  let B := sourceColumns X j h w d
+  let Z := sourceProducts X N p.g z.blocks h d
   let M := magnitude (determinant (minorBlock Z m k h) m)
   x.term ≐ zero ⋏ x.minor ≐ pw N h*M ⋏
     sharedTests B F d m k h ⋏
     nonzero (determinant (minorBlock Z m k h) m)
 
 def sharedCell (p : TraceProgram n) (x : CutData n) (z : FrameModel n)
-    (P V u N f : PTm n) :=
+    (V u N f X : PTm n) :=
   let h := two*f
   let m := x.rank*h
   let k := monus (z.blocks*h) m
@@ -58,13 +59,20 @@ def sharedCell (p : TraceProgram n) (x : CutData n) (z : FrameModel n)
   let G := traceForm T (lattice N p.g z.blocks h) u h
   let F := inclusions (p.g*h) h (m+k)
   let B := sourceColumns z.motion (p.g*h) h (m+k) (u*h)
-  le x.rank z.blocks ⋏ V ≐ sharedSection G F B (u*h) m k ⋏ p.sharedProducts x z P u N f
+  le x.rank z.blocks ⋏ V ≐ sharedSection G F B (u*h) m k ⋏ p.sharedProducts x z u N f X
 
 variable {p : TraceProgram n} {z : FrameModel n} {s : FrameInput n} {l : TraceLift n}
 variable {x : CutData n} {P A u N f X J i V : PTm n}
 
+private theorem transfer_minor {a b : PTm n} (eq : Γ ⊢[PRAAx] a ≐ b)
+    (nz : Γ ⊢[PRAAx] nonzero b)
+    (size : Γ ⊢[PRAAx] x.minor ≐ pw N (two*f)*magnitude b) :
+    Γ ⊢[PRAAx] nonzero a ⋏ x.minor ≐ pw N (two*f)*magnitude a := by
+  ipra_rw [eq] using [subst_nonzero,subst_magnitude]
+  exact .andI nz size
+
 theorem CellSource.shared_ready (a : p.CellSource Γ l x z s P A u N f X J i)
-    (ok : Γ ⊢[PRAAx] p.sharedCell x z P V u N f) :
+    (ok : Γ ⊢[PRAAx] p.sharedCell x z V u N f X) :
     let h := two*f
     let O := retractPositive P (monus p.g one*h) h
     p.sectionReady Γ l x z V O u N f X (sourceIndex X p.g z.blocks u h) := by
@@ -79,13 +87,16 @@ theorem CellSource.shared_ready (a : p.CellSource Γ l x z s P A u N f X J i)
   rw [a.metric] at iso
   have facts := ok.andE₂.andE₂
   have parts := facts.andE₂.andE₂
-  have lead := parts.andE₂
-  have systems := share_of_inclusions P N _ a.pos dim width lead parts.andE₁
+  have ny := isometry_nonzero (lattice_nonsingular a.metric a.field a.pos dim) a.iso
+  have pulled := source_minor P a.pos a.hn dim width a.motion a.nx ny
+  have tests := shared_congr pulled.andE₁ parts.andE₁
+  have minor := transfer_minor (x := x) pulled.andE₂ parts.andE₂ facts.andE₂.andE₁
+  have systems := share_of_inclusions P N _ a.pos dim width minor.andE₁ tests
   exact cell_checks a.hf a.hn a.field a.top a.nx a.inv a.chart a.motion a.pos dim a.ix a.sim.andE₁
     a.lin a.values a.kept image gens a.blocks a.rowWidth a.form width (.eqRefl _) a.clear facts.andE₁
-    a.count ok.andE₂.andE₁ a.sim.andE₂ iso a.real.andE₁ a.idx facts.andE₂.andE₁ a.scale
+    a.count ok.andE₂.andE₁ a.sim.andE₂ iso a.real.andE₁ a.idx minor.andE₂ a.scale
     (solve_tail h systems.andE₁) (solve_tail h systems.andE₂.andE₁) (solve_last systems.andE₂.andE₂)
-    lead
+    minor.andE₁
 
 #print axioms CellSource.shared_ready
 
