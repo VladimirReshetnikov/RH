@@ -5741,3 +5741,7 @@ For h = ms and s positive, the first column of the sum of the first m powers of 
 ## Prove the orbit relation for the odd conductor factors
 
 For h = ms ≥ 2 and positive s, [the power of degree h](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceCyclotomicLast.lean) projects to the negative of the reference coordinate. That coordinate equals the sum of the earlier powers with exponents divisible by s. Their sum therefore vanishes on the unit, and [regularity gives the zero matrix](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceCyclotomicSum.lean) in every column. This covers all four odd factors, including every ternary exponent. The remaining calculation is the Frobenius congruence at the four primes.
+
+## Share the polynomial bounds on report costs
+
+[Dyadic polynomial bounds](../../../Derivations/Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicPolynomialBound.lean) now live in the general inequalities library. The rules for raising a bound, addition, multiplication and fixed powers use the shared numeral lemmas. [Principal report costs](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Progressions/PrincipalReportCostBound.lean) retain the original type abbreviation and export the shared results for existing clients.
