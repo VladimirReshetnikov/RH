@@ -12,7 +12,7 @@ namespace LeanProofs.IPRA.Analysis.RationalMatrixValuation
 
 open_ipra
 
-open RationalBlockTriangular (zeroMat matMul_zero_right matAdd_assoc matAdd_comm matAdd_congr_matEq)
+open RationalBlockTriangular (zeroMat matMul_zero_left matMul_zero_right matAdd_assoc matAdd_comm matAdd_congr_matEq)
 open RationalCyclicAction (commutes commute_mul flip)
 open RationalIndependentColumns (idempotent complement complement_killed commute_complement)
 open RationalLocalTiltingDescent (matSub_common_right matSub_sub_cancel)
@@ -51,13 +51,12 @@ theorem congruent_complement (hp : Γ ⊢[PRAAx] prime p)
     subst_cell,subst_atLeast,RationalMatrixTraceAndProjectors.subst_matSub]
   exact floor_of_equal _ _ _ _ hp (matEq_at rev hi hj) (cell_bound sub hi hj)
 
-theorem separated (hp : Γ ⊢[PRAAx] prime p)
-    (near : Γ ⊢[PRAAx] bound p (matSub P A m m) m m (ZT.ofNat one))
+theorem separated_eq
     (comm : Γ ⊢[PRAAx] commutes A D m)
     (fix : Γ ⊢[PRAAx] matEq (matMul P D m m m) D m m)
     (kill : Γ ⊢[PRAAx] matEq (matMul D P m m m) (zeroMat m m) m m) :
-    Γ ⊢[PRAAx] matEq D (zeroMat m m) m m := by
-  apply contraction hp near near
+    Γ ⊢[PRAAx] matEq D (matSub (matMul (matSub P A m m) D m m m)
+      (matMul D (matSub P A m m) m m m) m m) m m := by
   apply matEq_symm
   refine matEq_trans (matSub_congr_matEq (matMul_sub_left _ _ _ _ _ _)
     (matMul_sub_right _ _ _ _ _ _)) ?_
@@ -65,19 +64,60 @@ theorem separated (hp : Γ ⊢[PRAAx] prime p)
     (matSub_congr_matEq kill (matEq_refl _ _ _))) ?_
   exact matEq_trans (matSub_common_right _ _ _ _ _) (matSub_zero_right _ _ _)
 
-theorem off_diagonal (hp : Γ ⊢[PRAAx] prime p)
-    (near : Γ ⊢[PRAAx] bound p (matSub P A m m) m m (ZT.ofNat one))
+theorem upper_eq
     (e : Γ ⊢[PRAAx] idempotent P m) (ap : Γ ⊢[PRAAx] commutes A P m)
     (am : Γ ⊢[PRAAx] commutes A M m) :
-    Γ ⊢[PRAAx] matEq (matMul (matMul P M m m m) (complement P m) m m m) (zeroMat m m) m m := by
+    let D := matMul (matMul P M m m m) (complement P m) m m m
+    let U := matSub P A m m
+    Γ ⊢[PRAAx] matEq D (matSub (matMul U D m m m) (matMul D U m m m) m m) m m := by
+  intro D U
   have comm := commute_mul (commute_mul ap am) (commute_complement ap)
-  apply separated hp near comm
+  apply separated_eq comm
   · exact RationalIndependentColumns.fixes_product _ (RationalIndependentColumns.fixes_product _ e)
   · have killed := matEq_trans (matEq_symm (commute_complement (matEq_refl (matMul P P m m m) m m)))
       (complement_killed e)
     exact matEq_trans (matMul_assoc _ _ _ _ _ _ _)
       (matEq_trans (matMul_congr_right _ _ _ _ killed) (matMul_zero_right _ _ _ _))
 
+theorem lower_eq
+    (e : Γ ⊢[PRAAx] idempotent P m) (ap : Γ ⊢[PRAAx] commutes A P m)
+    (am : Γ ⊢[PRAAx] commutes A M m) :
+    let D := matMul (matMul (complement P m) M m m m) P m m m
+    let U := matSub P A m m
+    Γ ⊢[PRAAx] matEq D (matSub (matMul D U m m m) (matMul U D m m m) m m) m m := by
+  intro D U
+  have comm := commute_mul (commute_mul (commute_complement ap) am) ap
+  have fix : Γ ⊢[PRAAx] matEq (matMul D P m m m) D m m :=
+    matEq_trans (matMul_assoc _ _ _ _ _ _ _) (matMul_congr_right _ _ _ _ e)
+  have kill : Γ ⊢[PRAAx] matEq (matMul P D m m m) (zeroMat m m) m m := by
+    refine matEq_trans (matEq_symm (matMul_assoc _ _ _ _ _ _ _))
+      (matEq_trans (matMul_congr_left _ _ _ _ ?_) (matMul_zero_left _ _ _ _))
+    exact matEq_trans (matEq_symm (matMul_assoc _ _ _ _ _ _ _))
+      (matEq_trans (matMul_congr_left _ _ _ _ (complement_killed e)) (matMul_zero_left _ _ _ _))
+  apply matEq_symm
+  refine matEq_trans (matSub_congr_matEq (matMul_sub_right _ _ _ _ _ _)
+    (matMul_sub_left _ _ _ _ _ _)) ?_
+  refine matEq_trans (matSub_congr_matEq (matSub_congr_matEq fix (matEq_refl _ _ _))
+    (matSub_congr_matEq kill comm)) ?_
+  exact matEq_trans (matSub_common_right _ _ _ _ _) (matSub_zero_right _ _ _)
+
+theorem separated (hp : Γ ⊢[PRAAx] prime p)
+    (near : Γ ⊢[PRAAx] bound p (matSub P A m m) m m (ZT.ofNat one))
+    (comm : Γ ⊢[PRAAx] commutes A D m)
+    (fix : Γ ⊢[PRAAx] matEq (matMul P D m m m) D m m)
+    (kill : Γ ⊢[PRAAx] matEq (matMul D P m m m) (zeroMat m m) m m) :
+    Γ ⊢[PRAAx] matEq D (zeroMat m m) m m :=
+  contraction hp near near (separated_eq comm fix kill)
+
+theorem off_diagonal (hp : Γ ⊢[PRAAx] prime p)
+    (near : Γ ⊢[PRAAx] bound p (matSub P A m m) m m (ZT.ofNat one))
+    (e : Γ ⊢[PRAAx] idempotent P m) (ap : Γ ⊢[PRAAx] commutes A P m)
+    (am : Γ ⊢[PRAAx] commutes A M m) :
+    Γ ⊢[PRAAx] matEq (matMul (matMul P M m m m) (complement P m) m m m) (zeroMat m m) m m :=
+  contraction hp near near (upper_eq e ap am)
+
+#print axioms upper_eq
+#print axioms lower_eq
 #print axioms congruent_complement
 #print axioms off_diagonal
 

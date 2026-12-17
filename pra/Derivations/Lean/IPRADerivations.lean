@@ -18881,6 +18881,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceTensorBlock
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceTensorIdempotent
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceTensorDescent
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceTensorField
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceNilpotentResidue
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryTraceField
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalQuadraticAdjugate
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalQuadraticFrame

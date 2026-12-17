@@ -1,4 +1,5 @@
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalIdempotentContraction
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalPowerContraction
 
 /-! # Commutation with an idempotent from one congruence modulo p -/
 
@@ -52,6 +53,15 @@ theorem commute_of_congruence (hp : Γ ⊢[PRAAx] prime p)
   apply commute_of_blocks (off_diagonal hp near e ap am)
   exact matEq_trans (matMul_congr_right _ _ _ _ (matEq_symm (matSub_sub_cancel _ _ _ _))) closed
 
+/-- A nilpotent error modulo p already forces exact commutation over the rationals. -/
+theorem commute_of_nilpotent {d : PTm n} (hp : Γ ⊢[PRAAx] prime p)
+    (near : Γ ⊢[PRAAx] nilpotentAt p (matSub P A m m) m d)
+    (e : Γ ⊢[PRAAx] idempotent P m) (ap : Γ ⊢[PRAAx] commutes A P m)
+    (am : Γ ⊢[PRAAx] commutes A M m) : Γ ⊢[PRAAx] commutes P M m :=
+  commute_of_blocks (power_contraction hp near near (.orI₁ (upper_eq e ap am)))
+    (power_contraction hp near near (.orI₂ (lower_eq e ap am)))
+
+#print axioms commute_of_nilpotent
 #print axioms commute_of_congruence
 
 end LeanProofs.IPRA.Analysis.RationalMatrixValuation
