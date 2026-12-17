@@ -6077,3 +6077,17 @@ Use a positive block with a correction into the negative coordinate, acting by t
 ## Compute the correction in the negative coordinate
 
 In plane coordinates the last row is [R followed by the identity](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTracePlaneCorrection.lean). Adding (R − RA)x to y preserves Rx + y when x changes to Ax. [positive_linear](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTracePositiveAction.lean) proves field linearity of the extended change and both scans now compute it from A. Linearity is checked on the positive block and individual lifts. The isometry condition and the actual construction of those inputs remain open.
+
+## The rows of an element of the tower packet: the two-level array with Y-digits
+
+[packet_adic_rows](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/ScalarAdicExpansion.lean): for a monic packet (q, F, R, S) with F = a·D and a monic scalar polynomial g of degree a, every element c satisfies
+
+    coeffScale q F one c = towerEval q F R S g(Y) D rows,   rows_j = d_j(Y),
+
+that is c = Σ_{j<D} g(Y)^j · d_j(Y), where the digits d_j = `adicDigits q S₂ N g a c D j` are sequences of numbers of length a computed from c. For the tower packet 𝒜′ = (ℤ/q)[Y]/(f₀(Y)^D − pU₀) with g = f₀ this is the expansion of an element in the basis Y^i·X^j, i < a, j < D, X = f₀(Y): the two-level array at address i + a·j, with digits in Y. `towerEval` at the parameter is the reading used by `TowerProduct.tower_eval_mul`, `TowerResidue.tower_residue_mul` and `TowerKernel.tower_kernel`, whose hypothesis was a list of rows in a packet that contains X; `packet_adic_rows` supplies the rows of an arbitrary element.
+
+The general statement is `scalar_adic_expansion`: c(X′) = Σ_{j<D} g(X′)^j · d_j(X′) at every element X′ of every monic packet of modulus q. The digits are those of `polyAdicPrefix` (the g-adic expansion of polynomial jets) over the dual numbers (ℤ/q)[ε]/(ε²), transported along evaluation at ε = 0, so they are sequences of numbers; the proof is an induction on the number of terms (`scalar_adic_step`, `scalar_adic_prefix`) with `poly_adic_complete` at the end.
+
+Not proved here: uniqueness of the digits, and the description of the residue map and of multiplication by X on the rows (the carry X^D = pU₀). The digits are in Y, not in the root W of f₀; the basis W^i·X^j of the E-module structure is a different array.
+
+Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound` for `adic_rows_at`, `scalar_image_eval_monic`, `scalar_image_eval_trunc`, `scalar_adic_step`, `scalar_adic_prefix`, `scalar_adic_expansion`, `packet_adic_rows`. `PolyAdicExpansion` was compiled into my cache for the import.

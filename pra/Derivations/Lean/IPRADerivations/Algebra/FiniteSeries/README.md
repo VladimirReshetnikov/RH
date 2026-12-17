@@ -1874,3 +1874,15 @@ vector U₀ of the tower relation f₀(Y)^D = pU₀, q = p^k, is a unit of the t
 packet as soon as its residue in k = (ℤ/p)[y]/(f₀) is invertible, with an
 explicit inverse. The proof uses `residue_kernel`, which needs no inverse of
 U₀, and `unit_lift_two_step`.
+
+[ScalarAdicExpansion](ScalarAdicExpansion.lean): the g-adic expansion of a
+scalar polynomial, valid after evaluation in any packet. For g monic of degree
+a and c read below degree a·D, `adicDigits` are sequences of numbers d_j,
+j < D, of length a, and `adicRows` is the jet of their values d_j(X).
+`scalar_adic_expansion`: c(X) = Σ_{j<D} g(X)^j·d_j(X) at every element X of
+every monic packet of modulus q, the right side being `towerEval` at the
+point g(X). `packet_adic_rows`: every element of a monic packet of degree a·D
+is Σ_j g(Y)^j·d_j(Y), its rows in the basis Y^i·g(Y)^j. `scalar_adic_step`,
+`scalar_adic_prefix`: the induction. `scalar_image_eval_monic`,
+`scalar_image_eval_trunc`: evaluation of transported scalar images. The
+expansion is `polyAdicPrefix`, carried out over the dual numbers.
