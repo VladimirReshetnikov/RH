@@ -18,17 +18,22 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 variable {p : TraceProgram n} {z : FrameModel n} {s : FrameInput n} {l : TraceLift n}
 variable {x : CutData n} {c : TraceLift.Corrections n} {u U O N f J i : PTm n}
 
-def liftGeometry (p : TraceProgram n) (l : TraceLift n) (x : CutData n) (c : TraceLift.Corrections n)
-    (z : FrameModel n) (s : FrameInput n) (U O u N f : PTm n) :=
+def liftGeometryAt (p : TraceProgram n) (l : TraceLift n) (x : CutData n) (c : TraceLift.Corrections n)
+    (z : FrameModel n) (s : FrameInput n) (U O u N f term minor : PTm n) :=
   let h := two*f
   let T := basisTraceGram p.E p.C h
   let d := u*h
   let H := p.metric N h
   let y := p.moving U N h
   let t := l.fromWeighted z T p.g u h
-  U ≐ z.traceAction T (p.g*h) h d ⋏ x.term ≐ pw N h * p.chartTerm z u N h ⋏
-    x.index ≐ z.clearedIndex s.columns d s.width N h ⋏ x.minor ≐ z.fullMinor (p.g*h) h d N ⋏
+  U ≐ z.traceAction T (p.g*h) h d ⋏ x.term ≐ pw N h * term ⋏
+    x.index ≐ z.clearedIndex s.columns d s.width N h ⋏ x.minor ≐ minor ⋏
     t.testEquation y H f c.test ⋏ t.projection y c H (p.joint h) O (p.blocks*h) p.width f
+
+def liftGeometry (p : TraceProgram n) (l : TraceLift n) (x : CutData n) (c : TraceLift.Corrections n)
+    (z : FrameModel n) (s : FrameInput n) (U O u N f : PTm n) :=
+  let h := two*f
+  p.liftGeometryAt l x c z s U O u N f (p.chartTerm z u N h) (z.fullMinor (p.g*h) h (u*h) N)
 
 def weightedTests (p : TraceProgram n) (l : TraceLift n) (x : CutData n) (c : TraceLift.Corrections n)
     (z : FrameModel n) (s : FrameInput n) (U O u N f : PTm n) :=
@@ -51,7 +56,7 @@ theorem weighted_checks (hf : Γ ⊢[PRAAx] le one f) (hn : Γ ⊢[PRAAx] le one
       t.checks x (p.moving U N h) c (p.metric N h) (p.joint h)
         O (p.blocks*h) p.width (s.index (u*h)) p.clearing N f := by
   intro h T t
-  dsimp only [weightedTests,liftGeometry] at ok
+  dsimp only [weightedTests,liftGeometry,liftGeometryAt] at ok
   ipra_rcases ok as ⟨frame,act,term,idx,minor,test,proj⟩
   have hh := Common.one_le_mul _ _ Common.one_le_two hf
   have both := weighted_section hh hn field pow ib scale.andE₂ frame

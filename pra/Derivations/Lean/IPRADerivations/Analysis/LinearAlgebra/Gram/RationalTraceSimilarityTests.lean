@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceSizes
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceProducts
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTracePositiveAction
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceImaginaryNorm
@@ -49,7 +50,8 @@ def sourceActive (p : TraceProgram n) (X : PTm n) (z : FrameModel n) (B u w N h 
 def motionTests (p : TraceProgram n) (l : TraceLift n) (x : CutData n) (c : TraceLift.Corrections n)
     (z : FrameModel n) (s : FrameInput n) (U O u N f X : PTm n) :=
   let h := two*f
-  p.sourceActive X z s.columns u s.width N h ⋏ p.liftGeometry l x c z s U O u N f
+  let M := sourceProducts X N p.g z.blocks h (u*h)
+  p.sourceActive X z s.columns u s.width N h ⋏ p.productGeometry l x c z s U O u N f M
 
 theorem lattice_nonsingular {G t h : PTm n} (metric : G = lattice N p.g t h)
     (field : Γ ⊢[PRAAx] p.fieldData h) (pos : Γ ⊢[PRAAx] le one p.g)
@@ -115,7 +117,7 @@ theorem weighted_of_similarity (metric : z.metric = lattice N p.g z.blocks (two*
     .andI coords (.andI ranked (.andI (matEq_trans src.andE₂ pair)
       (nonzero_of_rationalEq det (determinant_congr_matEq _ _ _ eq))))
   exact weighted_of_lattice metric field pos
-    (.andI (.andI dim (.andI rows lin)) (.andI (.andI iso (.andI gram (.andI active tests))) lift))
+    (.andI (.andI dim (.andI rows lin)) (.andI (.andI iso (.andI gram (.andI active tests))) (lift_of_product eq lift)))
 
 #print axioms lattice_nonsingular
 #print axioms weighted_of_similarity

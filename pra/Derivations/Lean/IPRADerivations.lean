@@ -18299,6 +18299,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTracePlaneVolume
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceColumns
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceProjection
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceProducts
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameCongruence
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceSizes
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTracePlaneLinear
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceLatticeLinear
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSimilarityTests
