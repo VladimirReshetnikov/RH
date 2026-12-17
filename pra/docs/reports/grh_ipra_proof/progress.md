@@ -6433,3 +6433,7 @@ The reference [orthogonal lift](../../../../grh/Lean/grh/src/New/Spanning/Remain
 ## Test the complementary columns against both complete lists
 
 [retracted_perp](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalRetractedPairing.lean) transports vanishing pairings through the explicit change of generators from the common and retained columns. [lattice_jacobi](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceLatticeJacobi.lean) now returns orthogonality against both original signed lists, even when the common columns have positive rank. The next step is to read the two constraints and the correction in the split coordinates.
+
+## Read both constraints and the correction on the complement
+
+[frame_evaluation](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameEvaluation.lean) evaluates the two parts of a frame pairing with their respective signs. [frame_correction](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameCorrection.lean) derives membership in the joint kernel and identifies the correction with the two stacked negative coordinates. It assumes the pairing rows of both frames, perpendicularity to the complete lists, and invertibility of the border.

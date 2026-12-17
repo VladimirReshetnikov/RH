@@ -18460,6 +18460,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSharedLastIsometry
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalJacobiLimit
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceLatticeJacobi
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalRetractedPairing
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameEvaluation
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameCorrection
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceJoint
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceKernel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPaddedImage
