@@ -7992,3 +7992,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Central coefficients give the two preservation laws
 
 [The weighted product](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalConvolutionAction.lean) uses exactly the convolution of the two regular kernels. [A central coefficient](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCentralConvolution.lean) commutes with every kernel and [its weighted action](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCentralAction.lean) commutes with translation. Hence each projection is preserved once its estimate and the centrality of its coefficients are known.
+
+## Complement both realizations of the same coefficients
+
+[The rank-zero coefficient](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRegularUnit.lean) is central and gives the identity kernel. [Taking its difference with a moment coefficient](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRegularComplement.lean) now produces an idempotent whenever the regular matrix in the estimate realizes that kernel.
