@@ -7871,3 +7871,7 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 ## Polynomial bases and mixed changes in Analysis
 
 [Scalar extensions](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalPolynomialBasis.lean), [mixed right changes](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalMixedColumns.lean) and [the resulting coefficient tests](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalWeightedMixedColumns.lean) are independent of the trace and prime schedules. The RH argument specializes them to its chosen graph and scalar factors.
+
+## One column carries the volume before the graph change
+
+[The coefficient difference](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalPolynomialCorrection.lean) vanishes off the modified interval of [a diagonal product](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalDiagonalCorrection.lean). [Both selected estimates](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexCanonicalCorrection.lean) can use the original stacks after the graph change. Only the first right column needs a separate direct estimate before that change. The two monic compressions preserve this conclusion.
