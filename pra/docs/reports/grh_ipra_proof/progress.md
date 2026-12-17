@@ -6625,3 +6625,7 @@ The [shared case](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgeb
 ## Supply field coefficients at the change in prefix independence
 
 [projection_nontrivial](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFieldKernelProjection.lean) transfers nontriviality from the rational kernel to the field projection. [field_collision](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFieldPrefixCollision.lean) splits that projection at the first dependent prefix and reads a whole field row without choosing a nonzero column.
+
+## Detect shared cells by consecutive kernel tests
+
+[CellSource.first_of_collision](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceCollisionRank.lean) applies the field projection to the standard columns and their images under the original action. [prefixRank](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPrefixSearch.lean) computes the number of independent blocks before the first dependence. The selected prefix is independent even when the search runs to its limit.
