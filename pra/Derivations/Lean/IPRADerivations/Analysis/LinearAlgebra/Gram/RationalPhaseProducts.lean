@@ -4,7 +4,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSignPermutation
 /-! # A finite sum of weighted phase correlations
 
 Each summand reads its own metric and its two column lists. A change
-of samples can depend on the index of the summand. -/
+of samples can depend on the index of the summand. The common phase may have any exponent. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1100000
@@ -46,7 +46,7 @@ def phaseMove (G X Y T i p : PTm 2) (b h m x z j : PTm n) :=
   let k := inst2 p j z
   let S := inst2 T j z
   let r := inst2 i j z
-  lt r h ⋏ matEq (metricGram (inst2 G k x) S b b) (inst2 G j x) b b ⋏
+  le one h ⋏ matEq (metricGram (inst2 G k x) S b b) (inst2 G j x) b b ⋏
     matEq (inst2 X k x) (translate S (inst2 X j x) b b h (r+h) m) (b*h) m ⋏
     matEq (inst2 Y k x) (translate S (inst2 Y j x) b b h r m) (b*h) m
 
@@ -60,9 +60,9 @@ theorem negative_product {j : PTm n} (step : Γ ⊢[PRAAx] phaseMove G X Y T i p
   ipra_rw [products_at G X Y (inst2 p j z) b h m x, products_at G X Y j b h m x]
     using [subst_matEq,subst_matNeg]
   dsimp only [phaseMove] at step
-  ipra_rcases step as ⟨hi,iso,left,right⟩
+  ipra_rcases step as ⟨hh,iso,left,right⟩
   exact matEq_trans (matMul_congr_matEq (matMul_congr_left _ _ _ _
-    (transpose_congr_matEq left)) right) (opposite_phase _ _ _ hi iso)
+    (transpose_congr_matEq left)) right) (opposite_phase (i := inst2 i j z) _ _ _ hh iso)
 
 def sampleMoves (G X Y T i p q : PTm 2) (N b h m x z : PTm n) :=
   permutes p q N z ⋏ Fm.all (lt (var 0) (Syn.shift N) ⟶

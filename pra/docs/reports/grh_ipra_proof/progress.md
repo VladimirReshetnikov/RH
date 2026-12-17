@@ -6957,3 +6957,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 `eval_jet_shorter` combines this with the previous entry: E(Z) at length N and degree bound d + t, and E(Z') at length M and degree bound d, agree through j whenever j < N, j < M, j ≤ d and Z, Z' agree through j. This is the restriction of an identity between evaluations to a shorter length. Its use for a curve action still needs the same statement for the translated coordinate and the reduction of the precision.
 
 Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound` for the four theorems; no clash of names in the tree (`name_gate.py`).
+
+## Allow arbitrary common phase exponents
+
+[Reduce shifts modulo the full period](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNegacyclicPeriod.lean) and compose them by addition. [All shifts preserve the phase metric](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNegacyclicRotations.lean). In particular [the phase comparison](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPhaseProducts.lean) now needs a positive half-period without a bound on the exponent. [Tensoring a base matrix with a signed basis column](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNegacyclicColumns.lean) reduces its transport equation to the base matrix equation and an exponent congruence. The actual base transport and increments remain to be supplied.

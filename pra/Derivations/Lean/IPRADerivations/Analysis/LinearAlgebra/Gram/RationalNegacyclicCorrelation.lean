@@ -1,10 +1,10 @@
-import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalNegacyclicIsometry
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalNegacyclicRotations
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalKroneckerProduct
 
 /-! # Correlations of phase columns on a weighted sample space
 
 The sample map can be rectangular. A common change of phase preserves
-the correlation. Adding half a period on the first side negates it. -/
+the correlation for every exponent. Adding half a period on the first side negates it. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 800000
@@ -39,25 +39,24 @@ theorem translate_wrap (T X a b i m : PTm n) (hh : Γ ⊢[PRAAx] le one h) :
     (matEq_trans (matKron_congr_matEq (matEq_refl T a b) (shift_wrap i hh))
       (matKron_neg_right _ _ _ _ _ _))) (matMul_neg_left _ _ _ _ _)
 
-theorem common_phase (X Y m : PTm n) (hi : Γ ⊢[PRAAx] lt i h)
+theorem common_phase (X Y m : PTm n) (hh : Γ ⊢[PRAAx] le one h)
     (iso : Γ ⊢[PRAAx] matEq (metricGram G T a b) H b b) :
     Γ ⊢[PRAAx] matEq (correlation G (translate T X a b h i m) (translate T Y a b h i m) a h m)
       (correlation H X Y b h m) m m :=
   matEq_symm (pairing_isometry _ _ _ _ _ _ _ _
     (matEq_trans (metricGram_matKron G (phaseMetric h) T (shiftMatrix h i) a b h h)
-      (matKron_congr_matEq iso (shift_isometry hi))))
+      (matKron_congr_matEq iso (rotation_isometry i hh))))
 
-theorem opposite_phase (X Y m : PTm n) (hi : Γ ⊢[PRAAx] lt i h)
+theorem opposite_phase (X Y m : PTm n) (hh : Γ ⊢[PRAAx] le one h)
     (iso : Γ ⊢[PRAAx] matEq (metricGram G T a b) H b b) :
     Γ ⊢[PRAAx] matEq (correlation G (translate T X a b h (i+h) m) (translate T Y a b h i m) a h m)
       (matNeg (correlation H X Y b h m) m m) m m := by
-  have hh : Γ ⊢[PRAAx] le one h := by ipra_le! with [hi]
   have adj := matEq_trans (transpose_congr_matEq (translate_wrap T X a b i m hh))
     (transpose_matNeg _ _ _)
   have neg := matEq_trans (matMul_congr_left (matKron G (phaseMetric h) a a h h) m (a*h) (a*h) adj)
     (matMul_neg_left _ _ _ _ _)
   exact matEq_trans (matMul_congr_left _ m (a*h) m neg)
-    (matEq_trans (matMul_neg_left _ _ _ _ _) (matNeg_congr_matEq (common_phase X Y m hi iso)))
+    (matEq_trans (matMul_neg_left _ _ _ _ _) (matNeg_congr_matEq (common_phase (i := i) X Y m hh iso)))
 
 #print axioms translate_wrap
 #print axioms common_phase
