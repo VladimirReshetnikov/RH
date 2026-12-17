@@ -26,7 +26,7 @@ open RationalMatrixAlgebra (matMul)
 open RationalPolynomialMatrix (selection)
 open RationalPrimeValuation (nonzero)
 open RationalScalarRows (scaledBuffer)
-open SpreadColumnBasis (Measurement)
+open RationalLocalClearing (Readout)
 open TerminalCorrectedGram (Data)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -62,35 +62,35 @@ def coordsRight (B m k d : PTm n) :=
 def original (B m k d : PTm n) :=
   coordinates a f.baseLeft f.baseRight (f.coordsLeft a B m k d) (f.coordsRight a B m k d) d
 
-def compile (t : Measurement n) (p B L m k d : PTm n) : MixedData n :=
+def compile (t : Readout n) (B L m k d : PTm n) : MixedData n :=
   let h := a.rowCount
   let l := a.columnCount
   ⟨d+d, left v.T (f.coordsLeft a B m k d) d h l, right v.V (f.coordsRight a B m k d) d h l,
     buffer v.c (d+d), scaledBuffer a.gamma a.degree (reciprocal v.c) (d+d),
-    coefficientMaps t p v.T f.D h l m L d, coefficientMaps t p v.V f.E h l m L d⟩
+    coefficientMaps t v.T f.D h l m L d, coefficientMaps t v.V f.E h l m L d⟩
 
-def bounds (t : Measurement n) (p q B m k d : PTm n) :=
+def bounds (t : Readout n) (p q B m k d : PTm n) :=
   let h := a.rowCount
   let l := a.columnCount
   nonzero v.c ⋏ multiply v.b v.g ≐ reciprocal v.c ⋏
   RationalWeightedLocal.coefficients p v.g a.gamma a.degree ⋏
-  inFrame p q v.T f.D (t.frame p) h l m d ⋏ inFrame p q v.V f.E (t.frame p) h l m d ⋏
+  inFrame p q v.T f.D t.F h l m d ⋏ inFrame p q v.V f.E t.F h l m d ⋏
   weightedTail p v.c (left v.T (f.coordsLeft a B m k d) d h l) h k l (d+d) ⋏
   weightedTail p v.b (right v.V (f.coordsRight a B m k d) d h l) h k l (d+d)
 
-def localChecks (t : Measurement n) (p q B m k d : PTm n) :=
+def localChecks (t : Readout n) (p q B m k d : PTm n) :=
   TerminalIndexSplit.paired a.F (frameGram a v.T v.V d).D
     (frameGram a f.baseLeft f.baseRight d).D a.Z a.degree ⋏
   f.bounds v a t p q B m k d
 
-theorem of_quotient {t : Measurement n} {p q B m k d W w : PTm n}
+theorem of_quotient {t : Readout n} {p q B m k d W w : PTm n}
     (hm : Γ ⊢[PRAAx] le one a.degree) (hw : Γ ⊢[PRAAx] length W ≐ succ w)
     (eq : Γ ⊢[PRAAx] comparison a f.baseLeft f.baseRight v.T v.V d W)
     (h : Γ ⊢[PRAAx] f.bounds v a t p q B m k d) :
     Γ ⊢[PRAAx] f.localChecks v a t p q B m k d :=
   .andI (frame_ratio a f.baseLeft f.baseRight v.T v.V d W w hm hw eq) h
 
-theorem checked {t : Measurement n} {U : PTm 2} {p q B R L m N y k d : PTm n}
+theorem checked {t : Readout n} {U : PTm 2} {p q B R L m N y k d : PTm n}
     (hp : Γ ⊢[PRAAx] prime p) (hk : Γ ⊢[PRAAx] le k a.columnCount)
     (hm : Γ ⊢[PRAAx] le one a.degree)
     (hw : Γ ⊢[PRAAx] a.entryDegree ≐ (d+d)+(d+d))
@@ -99,7 +99,7 @@ theorem checked {t : Measurement n} {U : PTm 2} {p q B R L m N y k d : PTm n}
     (modulus : Γ ⊢[PRAAx] TerminalLocalCoefficient.coefficients p a.modulus a.degree)
     (orig : Γ ⊢[PRAAx] f.original a B m k d)
     (checks : Γ ⊢[PRAAx] f.localChecks v a t p q B m k d) :
-    Γ ⊢[PRAAx] (f.compile v a t p B L m k d).checks a p q (matMul R B L m k) L k := by
+    Γ ⊢[PRAAx] (f.compile v a t B L m k d).checks a p q (matMul R B L m k) L k := by
   dsimp only [localChecks,bounds] at checks
   ipra_rcases checks as ⟨ratio,hc,inv,hg,wl,wr,yl,zr⟩
   have vol := volume a f.baseLeft f.baseRight v.T v.V (f.coordsLeft a B m k d)

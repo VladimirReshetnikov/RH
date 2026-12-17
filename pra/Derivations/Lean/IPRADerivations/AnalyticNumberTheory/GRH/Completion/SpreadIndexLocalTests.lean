@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMeasuredReadout
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexSelection
 
 /-! # Uniform budgets from the local tests
@@ -25,13 +26,14 @@ open RationalMatrixAlgebra (matMul subst_matMul)
 open SourceCoefficientReductionCellDiagram (cellDiagram subst_cellDiagram)
 open TerminalReferenceGram (count subst_count)
 open TerminalSourceFamilyTable (columns subst_columns)
-open SpreadColumnBasis (Measurement listInputs sumWidth degreeRoom scalarMoves scalarBasis scalarTest
+open RationalLocalClearing (Readout)
+open SpreadColumnBasis (listInputs sumWidth degreeRoom scalarMoves scalarBasis scalarTest
   scalar_gauges repeated_inputs tested_classes subst_sumWidth subst_sumBasis subst_degreeRoom)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 structure PrimeData (n : ℕ) where
-  target : Measurement n
+  target : Readout n
   C : PTm n
   Q : PTm n
   weights : PTm n
@@ -48,7 +50,7 @@ def localTests (I : Index n) (U : PTm 2) (p S q c Y X k f J z B R L m N y P Z s 
     a.target.checks U p R L m N y ⋏
     weightedProjection U p P a.weights a.factor m N y ⋏
     ramifiedScale Z T a.factor a.lift m s f ⋏
-    checks I a.level a.aug p (a.target.frame p) a.lift F T m s (succ z) f
+    checks I a.level a.aug p a.target.F a.lift F T m s (succ z) f
 
 def pool (S q c Y X k f z B P Z m s : PTm n) :=
   let T := scalarMoves S q c z f B

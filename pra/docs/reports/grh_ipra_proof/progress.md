@@ -7948,3 +7948,7 @@ When the selected packets in each class share an action and a projection, [the t
 Hypotheses of the kernel and the isomorphisms beyond the sizes: p | q, (q − 1) mod p = p − 1, and an inverse V of U₀ in 𝒜′. Onto-ness and the vanishing of X^I need neither of the last two.
 
 Each module elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound`; no clash of names in the tree (`name_gate2.py`). Not cited in the blueprint sections.
+
+## Restrict an integral action to selected columns
+
+[Local prime tests](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexLocalTests.lean) and all subsequent frame bounds now accept a square readout. [The restricted regular action](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRegularTranslates.lean) supplies integral translates of a measurement without an integrality assumption on the subspace basis. The prime estimates and the arithmetic identification of the representation remain separate obligations.

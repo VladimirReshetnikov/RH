@@ -28,12 +28,13 @@ open RationalLocalInversion (scaleMat)
 open RationalMatrixAlgebra (matMul)
 open RationalPrimeValuation (nonzero subst_nonzero)
 open RationalProjectedEnergy (preserves subst_preserves leftAction subst_leftAction ProjectionData OrbitTests)
-open SpreadColumnBasis (Measurement listInputs scalarMoves scalarTest)
+open RationalLocalClearing (Readout)
+open SpreadColumnBasis (listInputs scalarMoves scalarTest)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 structure LocalFrame (n : ℕ) where
-  target : Measurement n
+  target : Readout n
   C : PTm n
   Q : PTm n
   level : LevelMap n
@@ -46,7 +47,7 @@ def tests (a : LocalFrame n) (I : Index n) (U : PTm 2)
   let T := scalarMoves S q c z f B
   let F := scalarTest p S q c a.C a.Q k f z B
   listInputs p S q c Y X a.C a.Q k f J B ⋏ a.target.checks U p R L m N y ⋏
-    checks I a.level a.aug p (a.target.frame p) V F T m s (succ z) f
+    checks I a.level a.aug p a.target.F V F T m s (succ z) f
 
 def program (a : LocalFrame n) (D : PTm 2) (M d N x b Z m s : PTm n) : PrimeData n :=
   ⟨a.target,a.C,a.Q,traceWeights D M d N x,b,scaleMat (reciprocal b) Z m s,a.level,a.aug⟩

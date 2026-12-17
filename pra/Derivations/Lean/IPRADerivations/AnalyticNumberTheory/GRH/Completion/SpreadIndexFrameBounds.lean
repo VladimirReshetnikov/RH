@@ -23,7 +23,7 @@ open RationalIntegralColumns (weightedTail cancel_factor)
 open RationalNormalForm (normalize_fixed_point)
 open RationalPolynomialMatrix (selection_left selection_right)
 open RationalPrimeValuation (nonzero)
-open SpreadColumnBasis (Measurement)
+open RationalLocalClearing (Readout)
 open TerminalCorrectedGram (Data)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -46,14 +46,14 @@ def scalars (p : PTm n) :=
   nonzero u.left ⋏ nonzero u.right ⋏ nonzero u.split ⋏ nonzero u.gamma ⋏
     RationalWeightedLocal.coefficients p u.gamma a.gamma a.degree
 
-def coordinates (t : Measurement n) (p q m k d : PTm n) :=
+def coordinates (t : Readout n) (p q m k d : PTm n) :=
   let l := a.columnCount
-  onFrame p (divide q u.left) f.D (t.frame p) l m d ⋏
-  onFrame p (divide q u.right) f.E (t.frame p) l m d ⋏
+  onFrame p (divide q u.left) f.D t.F l m d ⋏
+  onFrame p (divide q u.right) f.E t.F l m d ⋏
   weightedTail p (divide u.split u.left) f.Y l zero (monus l k) d ⋏
   weightedTail p (divide u.remaining u.right) f.Z l zero (monus l k) d
 
-theorem bounds (B : PTm n) {t : Measurement n} {p q m k d T V : PTm n}
+theorem bounds (B : PTm n) {t : Readout n} {p q m k d T V : PTm n}
     (hp : Γ ⊢[PRAAx] prime p)
     (hs : Γ ⊢[PRAAx] u.scalars a p)
     (ht : Γ ⊢[PRAAx] weightedTail p u.left T a.rowCount zero a.columnCount d)

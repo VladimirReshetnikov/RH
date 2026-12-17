@@ -100,6 +100,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Collect shared packets](SpreadIndexThetaShared.lean) as [two row products](SpreadIndexThetaProducts.lean), [read the support matrix](SpreadIndexThetaAddresses.lean) and [move the change through both sums](SpreadIndexThetaTransport.lean) to [the original addresses](SpreadIndexThetaSupports.lean).
 [Test both support matrices](SpreadIndexThetaInputs.lean), [assemble the packet table](SpreadIndexThetaAssemble.lean) and [reuse the measurement for constant supports](SpreadIndexSupportMeasurement.lean).
 [Use a checked class measurement as a local readout](SpreadBasisReadout.lean) on a square frame.
+[Use a local readout in the prime tests](SpreadIndexLocalTests.lean) so that the action on measured rows can differ from the class action.
 [Read a support matrix](SpreadIndexSupport.lean) stored between two other segments of the common polynomial list.
 [Check one template per class](SpreadIndexSupportTemplate.lean) and [insert the measured basis on both sides](SpreadIndexSupportBasis.lean).
 [Recover the modulus test](SpreadIndexModulus.lean) at every prime from the original field input.

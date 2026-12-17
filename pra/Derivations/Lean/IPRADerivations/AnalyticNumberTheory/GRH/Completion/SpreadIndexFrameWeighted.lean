@@ -26,7 +26,7 @@ open RationalPrimeValuation (nonzero)
 open RationalScalarRows (weighted_compressed_tail)
 open RationalWeightedDot (product_tail)
 open RationalWeightedLocal (weighted coefficients)
-open SpreadColumnBasis (Measurement)
+open RationalLocalClearing (Readout)
 open TerminalCorrectedGram (Data)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -52,7 +52,7 @@ variable (u : FrameWeights n) (f : FramePlan n) (a : Data n)
 
 def corrected (d : PTm n) := u.place f.baseLeft (frameAdjusted a f.baseRight d)
 
-theorem corrected_checks (B : PTm n) {t : Measurement n} {p q m k d w : PTm n}
+theorem corrected_checks (B : PTm n) {t : Readout n} {p q m k d w : PTm n}
     (hp : Γ ⊢[PRAAx] prime p) (hm : Γ ⊢[PRAAx] le one a.degree)
     (hd : Γ ⊢[PRAAx] le a.degree (succ d))
     (width : Γ ⊢[PRAAx] a.entryDegree ≐ (d+d)+(d+d))

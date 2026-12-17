@@ -22,7 +22,7 @@ open Primes (prime)
 open RationalMatrixAlgebra (matMul subst_matMul)
 open RationalPolynomialMatrix (subst_selection)
 open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
-open SpreadColumnBasis (Measurement)
+open RationalLocalClearing (Readout)
 open SpreadRamifiedIndex (Index PrimeData everyPrime readings fixed_modulus)
 open TerminalIndexSplit (scalar)
 open TerminalLatticeSample (fixed fieldInput cutoff)
@@ -46,14 +46,14 @@ ipra_subst fixedOriginal [original,atPoint,coordsLeft,coordsRight,coordinates,fa
   subst_pad,subst_left,subst_right,Frames.width,TerminalCrossScalar.subst_rows,subst_scalarAt,
   subst_selection,subst_transpose]
 
-def change (t : Measurement 2) (L : PTm 1) :=
+def change (t : Readout 2) (L : PTm 1) :=
   let x := Syn.shift (var 0 : PTm 1)
-  (f.atPoint x).compile v (atInput (fixed a cut r) x) t (var 0) (Syn.shift B)
+  (f.atPoint x).compile v (atInput (fixed a cut r) x) t (Syn.shift B)
     (Syn.shift L) (Syn.shift m) (Syn.shift r) (Frames.width a x)
 
 variable (s : SourceData) (P τ h k : PTm 1) (G V : PTm 2)
 
-def exceptional (t : Measurement 2) :=
+def exceptional (t : Readout 2) :=
   let p := var 0
   let x := Syn.shift (var 0 : PTm 1)
   let b := fixed a cut r
