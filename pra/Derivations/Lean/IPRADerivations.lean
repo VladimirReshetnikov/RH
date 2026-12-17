@@ -18432,6 +18432,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalRetractedSection
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSectionIndex
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSaturationSpan
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSpanIndex
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalJacobiScale
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceJacobi
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceJoint
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceKernel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPaddedImage
