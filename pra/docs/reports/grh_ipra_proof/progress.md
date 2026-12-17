@@ -7502,3 +7502,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 - `theta_polynomial_test_reduce`: over a monic packet, for Q | q and i ≤ N, with no homomorphism among the hypotheses.
 
 Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound` for the five theorems; no clash of names in the tree (`name_gate.py`). Not cited in the blueprint sections.
+
+## Share the short data across a box of residue coordinates
+
+[Addition in a single digit](../../../Derivations/Lean/IPRADerivations/Foundations/RadixRotation.lean) commutes with addition in a different digit. [Repeating a finite table](../../../Derivations/Lean/IPRADerivations/Foundations/RepeatedTables.lean) allows all copies of a class to use the same input. [The short bounds and integrality tests](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisRepeated.lean) then require only one verification per base class.

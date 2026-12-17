@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **456 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **458 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Main themes
 - [Least witness search](BoundedSyntaxSearch.lean) and [minimum scores](BoundedScoreSearch.lean) compile bounded formulas with parameters to primitive-recursive choices.
@@ -43,6 +43,7 @@ This directory contains **456 Lean modules** providing cross-domain iPRA infrast
 - [Pack residue words](ResidueWords.lean) and recover all digits modulo the base, including exact readback on digits already in range.
 - [Compare residue lists](ResidueAgreement.lean) at every retained position by equality of the packed words.
 - [Digit insertion](RadixInsert.lean) overwrites a position of a bounded word while preserving every other retained digit.
+- [Rotate a radix digit](RadixRotation.lean) and [repeat each entry of a finite table](RepeatedTables.lean) on a consecutive block.
 
 - [Family composition](FamilyComposition.lean) evaluates one program on every member of an indexed family with separate parameters.
 - [Block complements](BlockComplement.lean) compute the remaining multiples of a block size after division with remainder.
