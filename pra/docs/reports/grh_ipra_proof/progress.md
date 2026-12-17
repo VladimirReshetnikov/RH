@@ -7506,3 +7506,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Share the short data across a box of residue coordinates
 
 [Addition in a single digit](../../../Derivations/Lean/IPRADerivations/Foundations/RadixRotation.lean) commutes with addition in a different digit. [Repeating a finite table](../../../Derivations/Lean/IPRADerivations/Foundations/RepeatedTables.lean) allows all copies of a class to use the same input. [The short bounds and integrality tests](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisRepeated.lean) then require only one verification per base class.
+
+## Construct the class permutations and their labels
+
+[Keep the base class fixed](../../../Derivations/Lean/IPRADerivations/Foundations/RadixBlocks.lean) and add one to a single digit of the packed residue word. [The resulting tables](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRotationTable.lean) give commuting permutations with a common period and a cyclic coordinate for each axis. The formula for any iterate shows that one full turn returns to the same index.

@@ -3982,6 +3982,7 @@ import IPRADerivations.Foundations.RadixMismatch
 import IPRADerivations.Foundations.FilteredWordCount
 import IPRADerivations.Foundations.RadixInsert
 import IPRADerivations.Foundations.RadixRotation
+import IPRADerivations.Foundations.RadixBlocks
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionSeparation
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionCount
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianTriangularSolve
@@ -17757,6 +17758,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTaggedLabels
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTaggedCycles
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPurePermutation
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPureBlocks
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRotationTable
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockTests
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockCaps
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTestedBlocks
