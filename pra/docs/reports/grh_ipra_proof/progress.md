@@ -6017,3 +6017,7 @@ The reference [minorNorm](../../../../grh/Lean/grh/src/New/Spanning/RemainingTer
 ## Use the full product determinant in the weighted scan
 
 [Weighted sizes](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceWeightedSizes.lean) and the weighted lift use the integral upper rows and the integral scaled lower rows. The column index and the term both carry N^h. This removes an extra divisibility requirement on the minor. The diagonal scan still needs the matching convention. The ordinary orbit theorem still requires row and counting hypotheses.
+
+## Use one normalization on both ordinary masks
+
+[The diagonal calculation](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceDiagonalCharts.lean) now uses the same weighted lifts as the mixed one. The index certificates on the original rows pass through the two changes of basis using [diagonal_of_lifts](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceDiagramDiagonal.lean). A term selected by both masks can use the full determinant and the same cleared term and column index. The [orbit estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryOrbitMoments.lean) still assumes the diagonal chart data and the actual row and counting estimates.

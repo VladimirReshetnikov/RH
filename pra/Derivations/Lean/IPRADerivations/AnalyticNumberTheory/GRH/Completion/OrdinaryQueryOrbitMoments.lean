@@ -26,7 +26,7 @@ and the imaginary unit supply the four coordinate maps for both motions.
 The trace-weighted section supplies both the volume estimate and the
 field-linear graph action on the original rows.
 The chart computes the lifts, transition and pairing corrections. On the diagonal
-two independent charts present the same action and compute the lifts
+two independent weighted charts present the same action and compute the lifts
 without changing the original test rows. Both scans limit each first
 block to the rank allowance before forming the lift.
 The reference moments supply positivity of the class count and the
@@ -183,7 +183,7 @@ theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
   have diagonal := charts.diagonal_rows d₂ cuts I' J₂ u₂ q O.frame O.rows O.scale (levelUnit X) frames
     positive' ((charts.program t₂).stored_orders false cuts I' J₂ N B H s l w₀ ν c₂ k (q*p)
       (fieldPrime σ j) x₂ ord sq) same
-  have hi := p₂.same_table cuts I' J₂ N B l w₀ ν c₂ extra₂ q _ ready diagonal
+  have hi := (p₂.build false cuts I').same_table cuts I' J₂ N B l w₀ ν c₂ extra₂ q _ ready diagonal
   change _ ⊢[PRAAx] high.sameTable J₂ u₂ (pw q params.f) at hi
   rw [show params.f = f from places] at hi
   have lo := PairRow.mixed_of_ranked ranked

@@ -46,7 +46,7 @@ theorem weighted_mixed {z : CommonFrame n} (pos : Γ ⊢[PRAAx] positive r)
     (Γ ⊢[PRAAx] p.mixed r (t.matrices r v)) := by
   intro h b a v t p K order scales weights step off
   have data := weighted_lifts (w := z.witness X q D i) pos fit ok order scales weights
-  ipra_rcases data as ⟨first,second,lifts⟩
+  ipra_rcases data as ⟨first,second,_,_,lifts⟩
   have field := (TraceProgram.of_order r.N order).andE₁
   have dl := fit.andE₁.andE₁
   have dr := fit.andE₂.andE₁

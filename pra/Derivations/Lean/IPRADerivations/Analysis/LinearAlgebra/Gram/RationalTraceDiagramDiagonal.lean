@@ -43,23 +43,34 @@ def diagonalComparison (d : TraceDiagram n) (r : PairRow n) (z : Diagonal n) (q 
 def diagonal (d : TraceDiagram n) (r : PairRow n) (z : Diagonal n) (q : PTm n) :=
   d.geometry false r z.toWitness ⋏ d.diagonalComparison r z q
 
-theorem diagonal_checks {z : Diagonal n} {q : PTm n}
-    (pos : Γ ⊢[PRAAx] positive r) (ok : Γ ⊢[PRAAx] d.diagonal r z q) :
-    Γ ⊢[PRAAx] (d.atRow false r).diagonal r (d.indices r z q) q := by
-  unfold diagonal diagonalComparison at ok
-  ipra_rcases ok as ⟨geo,hx,hy,ix,iy⟩
-  have both := (lifts pos geo).andE₂
-  dsimp only [geometry,latticeData] at geo
-  ipra_rcases geo as ⟨_,_,_,leftChart,rightChart,_⟩
-  have left := leftChart.andE₂.andE₁
-  have right := rightChart.andE₂.andE₁
-  let s := (d.atRow false r).moving d.U r.N (two*r.f)
+theorem diagonal_of_lifts {z : Diagonal n} {q : PTm n}
+    (pos : Γ ⊢[PRAAx] positive r) (lifts : Γ ⊢[PRAAx] d.bothLifted false r z.toWitness)
+    (ok : Γ ⊢[PRAAx] d.diagonalComparison r z q) :
+    let p := d.atRow false r
+    let H := p.metric r.N (two*r.f)
+    let s := p.moving d.U r.N (two*r.f)
+    (Γ ⊢[PRAAx] d.left.testRows s H r.f z.left.test) →
+    (Γ ⊢[PRAAx] d.right.testRows s H r.f z.right.test) →
+    (Γ ⊢[PRAAx] p.diagonal r (d.indices r z q) q) := by
+  intro p H s left right
+  unfold diagonalComparison at ok
+  ipra_rcases ok as ⟨hx,hy,ix,iy⟩
+  have both := lifts.andE₂
   let j := d.blocks*(two*r.f)
   have x := d.left.index (keys r).left s d.U d.U j pos.andE₂.andE₁ left ix
   have y := d.right.index (keys r).right s d.U d.U j pos.andE₂.andE₁ right iy
   exact .andI both.andE₁ (.andI hx (.andI hy (.andI both.andE₂.andE₁.andE₁
     (.andI both.andE₂.andE₂.andE₁ (.andI x y)))))
 
+theorem diagonal_checks {z : Diagonal n} {q : PTm n}
+    (pos : Γ ⊢[PRAAx] positive r) (ok : Γ ⊢[PRAAx] d.diagonal r z q) :
+    Γ ⊢[PRAAx] (d.atRow false r).diagonal r (d.indices r z q) q := by
+  have geo := ok.andE₁
+  refine diagonal_of_lifts pos (lifts pos geo) ok.andE₂ ?_ ?_
+  · exact geo.andE₂.andE₂.andE₂.andE₁.andE₂.andE₁
+  · exact geo.andE₂.andE₂.andE₂.andE₂.andE₁.andE₂.andE₁
+
+#print axioms diagonal_of_lifts
 #print axioms diagonal_checks
 
 end LeanProofs.IPRA.Analysis.PairedDiscriminants.TraceDiagram

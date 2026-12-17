@@ -40,6 +40,8 @@ theorem weighted_lifts {w : Witness n} {mix : Bool}
     (Γ ⊢[PRAAx] p.orderData r.f w.dualFrame w.dualRows w.dualScale w.imaginary) →
     (Γ ⊢[PRAAx] t.scales r.f) → (Γ ⊢[PRAAx] t.weights r) →
     (Γ ⊢[PRAAx] p.weightedGraph w.firstModel w.u r.N h ⋏ p.weightedGraph w.secondModel w.u r.N h ⋏
+      t.left.testRows (p.moving t.U r.N h) (p.metric r.N h) r.f w.left.test ⋏
+      t.right.testRows (p.moving (if mix then t.V else t.U) r.N h) (p.metric r.N h) r.f w.right.test ⋏
       t.bothLifted mix r w) := by
   intro h t p order scale weights
   dsimp only [weightedData] at ok
@@ -53,7 +55,8 @@ theorem weighted_lifts {w : Witness n} {mix : Bool}
   have right := TraceProgram.weighted_checks (x := (keys r).right) (l := d.right)
     pos.andE₁ hn field top real cols.andE₂ scale.andE₂ (right_clearing mix weights) fit.andE₂ gr
   exact .andI left.andE₁ (.andI right.andE₁
-    (lifts_of_checks pos weights joint field top left.andE₂ right.andE₂))
+    (.andI left.andE₂.andE₂.andE₂.andE₁ (.andI right.andE₂.andE₂.andE₂.andE₁
+      (lifts_of_checks pos weights joint field top left.andE₂ right.andE₂))))
 
 #print axioms weighted_lifts
 
