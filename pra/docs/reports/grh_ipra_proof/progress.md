@@ -5453,3 +5453,7 @@ The index and factor checks now take a rectangular matrix directly. [Column tran
 ## Calculate both changes of frame from the two individual lifts
 
 [FrameLift.change](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceFrameMoves.lean) uses the common reduction to compute the quotient of I − X⁻¹Y by the level, including its sign. The hypotheses follow from the existing matrix lift predicate. [FramePair.valid](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceFramePair.lean) applies the calculation twice to the same projection and embedding. Frame spans and index bounds still need geometric proofs.
+
+## Build the ordinary frame moves from the two reductions
+
+[The lift diagram](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceDiagramLifts.lean) now takes individual lifts with one common reduction, one projection, and the two residual span checks. Both changes of frame, their integral quotients and their action on the projected maps are computed inside the derivation. The mixed determinant comparison uses the very same reverse change. Existence of the lifts, the remaining span identities and the two index estimates are open.
