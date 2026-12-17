@@ -7443,3 +7443,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Use one supported transition per class
 
 [The indicated block permutation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisClassIsometry.lean) preserves the sum of the class metrics if its fibre and determinant matrices are orthogonal. [Only the block carrying the source class to its destination](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisSupportedTransitions.lean) needs local tests at each prime. Thus the number of local transition tests per generator is linear in the number of classes.
+
+## Construct the class generators from tagged transitions
+
+[Each class generator](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisClassGenerator.lean) is a primitive recursive matrix. Its supported block is the transfer from the small matrices, and every other block vanishes. [The generator list](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisClassActions.lean) satisfies the class permutation hypotheses from the distinct destination tags and orthogonality of the small matrices. The prime only enters when [checking the supported transitions](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisPermutationFamily.lean).
