@@ -6253,3 +6253,7 @@ The [first hyperbolic coordinate](../../../Derivations/Lean/IPRADerivations/Anal
 ## Read the original coordinates of the first moved column
 
 [reads_standard](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceStandardRead.lean) transfers the original coordinates from the second lift to any column differing by a standard combination. [read_motion](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceReadMotion.lean) then computes the original coordinates of its image from the first action when both the constraint and the negative row vanish there. This is automatic on the kernel of the joint projection after the motion. The comparison must still remove the common transport.
+
+## Recover both displacements for the joint projection
+
+[extension_standard and remove_transport](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceUntransport.lean) show that the common change fixes the signed standard columns and cancels from a standard displacement. [read_displacements](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceReadDisplacements.lean) obtains both required differences from the second frame read. It uses the kernel of the projection retaining the negative row. The ordinary scans still project only to the constraint.
