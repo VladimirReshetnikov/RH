@@ -1294,3 +1294,7 @@ and precision m below one long length and precision (`ramified_quadratic_action_
 [TableLength](TableLength.lean): the entries of index at most j of a table power, a table
 Taylor sum and a table evaluation are the same at every length above j and depend only on
 the argument through j (`table_power_agree`, `table_taylor_agree`, `eval_table_agree`).
+
+[CurveThetaRestriction](CurveThetaRestriction.lean): the theta test of a curve at table length N
+restricts to every length i ≤ N, with the constant replaced by its restriction
+(`curve_theta_restrict`).

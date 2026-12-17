@@ -7201,3 +7201,11 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Measure the same rectangular pool after cyclic differences
 
 [Transfer column lengths between an induced metric and the actual image](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCyclicColumnBound.lean), then apply the cyclic length estimate to each input column. [Measure the translates](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCyclicImageCaps.lean) at a price of four per difference in squared length. When the action preserves the measurement form, one test before translation suffices.
+
+## The theta test of a curve restricts to a shorter table
+
+[curve_theta_restrict](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/CurveThetaRestriction.lean): from `curveThetaTest c a b z k m P e` at the table length `c.N`, the test `curveThetaTest (atLength c i) a b z k m P (restrict c i hi e)` at every length i ≤ c.N, same modulus. The ring map `TableRing.restrict` is applied to the identity; each table of the test computed at the long length has the same entries below i as the one computed at the short length (the x column by `curve_history_through`, its rescaling entrywise, the three evaluations of P and its derivatives by `eval_table_agree`), so `of_table_prefix` identifies their classes.
+
+This is the theta counterpart of `curve_action_shorter`. Not done: the change of modulus for the theta test (the action has it in `curve_action_precision`), and the combination of the two into a restriction of the whole certificate of the inert criterion.
+
+Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound`; no clash of names in the tree (`name_gate.py`).
