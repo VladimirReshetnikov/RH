@@ -45,7 +45,7 @@ The [two lift diagrams](../../../Analysis/LinearAlgebra/Gram/RationalTraceDiagra
 [The combined trace order](OrdinaryTraceOrder.lean) includes the quadratic factor of discriminant −9239. Its dimension is 2φ(q) and its trace metric has positive pivots and inverse diagonal at most one.
 [The remaining field condition](OrdinaryTraceField.lean) is equivalent to excluding nontrivial regular idempotents for the combined tables.
 [Reduction at the next prime](OrdinaryTraceReduction.lean) rules out nonzero square-zero regular matrices modulo each of the five conductor primes in the smaller factor.
-[Five cyclic tests](OrdinaryTraceCycles.lean) reduce the field and order data to a geometric sum and a power bound on each individual generator.
+[The binary residue](OrdinaryTraceCycles.lean) is proved for every pair of exponents. The remaining field and order tests are the four odd cycles.
 The selection step uses the two size estimates per row, the equal-link flags and the locations of contributing pairs.
 [Compute both tables and their decoders](OrdinaryQueryFrameLists.lean) from the actual masks. The row tests use counts of individual terms over a reference lattice and mark.
 Matching lifts are moved to one selected representative by [explicit transformations](../../../Analysis/LinearAlgebra/Gram/RationalFrameMotionAction.lean) of the split metric.

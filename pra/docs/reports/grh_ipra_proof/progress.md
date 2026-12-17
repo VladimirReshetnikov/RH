@@ -5725,3 +5725,7 @@ For h = (p−1)s ≥ 2, the multiplication matrix U of the degree-one basis vect
 ## Derive the prime-power valuation test from one Frobenius step
 
 [Congruence of matrix powers](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPowerCongruence.lean) uses only integrality and a bound on the difference. When (I − U)^p ≡ I − U^p for integral U, [bounded induction](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalDifferenceFrobenius.lean) gives the analogous congruence for every power of p. For s = p^e the geometric relation on Uˢ then implies divisibility of (I − U)^(ps). This leaves the single Frobenius step and the geometric sum for the actual generators.
+
+## Close the ordinary residue test at two
+
+[Modulo two](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBinaryFrobenius.lean), I − U is congruent to the two-term sum I + U. The geometric identity gives Frobenius at exponent two. The [signed shift](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceBinaryOrbit.lean) has Uʰ = −I for h = 2^(a+1), so the orbit sum vanishes and iteration gives the bound at exponent 2h. [binary_residue](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryTraceCycles.lean) proves the actual residue condition for every a and b. The field and order implications now take only the four odd cycles, independent of a.
