@@ -18388,6 +18388,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSharedSubframe
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSubframeNormalization
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalCoupledKernel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSharedFrameTerm
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceLowerCell
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceJoint
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceKernel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPaddedImage

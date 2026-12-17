@@ -6293,3 +6293,7 @@ The reference [orthogonal lift](../../../../grh/Lean/grh/src/New/Spanning/Remain
 ## Show that the retained term vanishes in a lower cell
 
 [coupled_zero](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalCoupledKernel.lean) constructs a split kernel of a coupled matrix from two compatible image equations. [shared_term](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSharedFrameTerm.lean) clears the omitted coordinates on each side independently and supplies these equations for the two retained frame products. It needs a positive final width, shared isotropic columns in both directions, and a shared final family. The isometry and integrality needed for the minor are unnecessary here. It remains to realize both products as the source product and its adjoint on a reduced motion, and to compare the indices.
+
+## Apply the retained minor and zero term to the ordinary source tests
+
+[source_of_lower_cell](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceLowerCell.lean) proves the exact sourceTests used on either side of [latticeDataAt](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceLatticeMotions.lean). The input cut has zero term and minor N^h times the original leading magnitude. The action, shared columns, initial nonvanishing, isometry, integrality and the identification of the reduced product and its adjoint are hypotheses. The construction of the reduced motion and its index comparison are still needed.
