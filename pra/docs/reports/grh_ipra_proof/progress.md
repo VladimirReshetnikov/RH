@@ -7374,3 +7374,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Share the digit calculations with other finite encodings
 
 [Mixed-radix tuples](../../../Derivations/Lean/IPRADerivations/Foundations/TerminalLiftTuple.lean) and [fixed-radix words](../../../Derivations/Lean/IPRADerivations/Foundations/TerminalSourceHeightWords.lean) now depend only on general arithmetic. The tuple count follows from the product bound and the word round trip follows from digit uniqueness.
+
+## Recover the exponent 6M for the rational twisted basis
+
+[Repack filtered words](../../../Derivations/Lean/IPRADerivations/Foundations/FilteredWordCount.lean) in their actual digit ranges. [The number of retained fillings](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/FillingCountBound.lean) is then at most `q^a` for q rows and a boxes. [Grouping the row factors in pairs](../../../Derivations/Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/ProductPowerBound.lean) reduces the column cap to `U^(6M)` when `q² ≤ U`, `m ≤ U`, the common entry bound is at most U, `1 ≤ U`, and `mN + a ≤ M`. [The bound holds for the twisted basis itself](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisTwistedBound.lean) with the original local product tests. The estimate is conditional on the small rational matrices.

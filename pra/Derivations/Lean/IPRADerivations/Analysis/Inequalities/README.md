@@ -2,14 +2,14 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **28 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive analytic inequalities: nonnegative arithmetic, contraction, positive-radius, and weighted AM–GM / Cauchy–Schwarz comparisons.
+This directory contains **29 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive analytic inequalities: nonnegative arithmetic, contraction, positive-radius, and weighted AM–GM / Cauchy–Schwarz comparisons.
 
 ## Subdirectories
 
 | Subdirectory | Lean files | Focus |
 |---|---:|---|
 | `Contraction/` | 7 | Exact and inexact contraction inequalities. |
-| `NonnegativeArithmetic/` | 11 | Nonnegative arithmetic and [dyadic polynomial bounds](NonnegativeArithmetic/DyadicPolynomialBound.lean). |
+| `NonnegativeArithmetic/` | 12 | Nonnegative arithmetic, [dyadic polynomial bounds](NonnegativeArithmetic/DyadicPolynomialBound.lean) and [power bounds for weighted squares](NonnegativeArithmetic/ProductPowerBound.lean). |
 | `PositiveRadius/` | 2 | Positive-radius apartness and lower bounds. |
 | `Weighted/` | 3 | Weighted AM–GM and Cauchy–Schwarz inequalities. |
 | `WeightedComparison/` | 5 | Weighted comparison bounds. |
