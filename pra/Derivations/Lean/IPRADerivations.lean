@@ -20243,6 +20243,9 @@ import IPRADerivations.Analysis.Polynomials.Products.RationalSplitColumns
 import IPRADerivations.Analysis.Polynomials.Products.RationalWeightedDot
 import IPRADerivations.Analysis.Polynomials.Products.RationalSelectionWeights
 import IPRADerivations.Analysis.Polynomials.Products.RationalDiagonalColumns
+import IPRADerivations.Analysis.Polynomials.Products.RationalWeightedReduction
+import IPRADerivations.Analysis.Polynomials.Products.RationalIntegralReduction
+import IPRADerivations.Analysis.Polynomials.Products.RationalWeightedCompression
 import IPRADerivations.Analysis.Polynomials.Products.RationalFrameWeights
 import IPRADerivations.Analysis.Polynomials.Products.RationalFrameQuotient
 import IPRADerivations.Analysis.Polynomials.Products.RationalPolynomialDot

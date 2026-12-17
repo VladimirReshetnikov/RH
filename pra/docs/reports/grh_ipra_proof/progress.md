@@ -7778,3 +7778,7 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 ## Estimate the frame and coordinates separately
 
 [Quotient weights](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalFrameQuotient.lean) allow any nonzero weight on the outer matrix. [The remaining tests](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexFrameBounds.lean) bound the two frames, the two coordinate maps, the two auxiliary tables and the gamma coefficients before selection. Their proof computes the complementary gamma factor. The determinant comparison can be proved directly or by a polynomial quotient.
+
+## Preserve local weights through compression
+
+[Weighted Horner reduction](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalWeightedReduction.lean) for a monic integral modulus implies [ordinary reduction](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalIntegralReduction.lean) as a special case. [Compression](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalWeightedCompression.lean) preserves both kinds of estimates on every suffix at any output width. Preservation of the determinant still uses the separate width bound.
