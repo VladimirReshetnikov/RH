@@ -6185,3 +6185,7 @@ The [plane calculation](../../../Derivations/Lean/IPRADerivations/Analysis/Linea
 ## Embed the retained coordinates integrally
 
 The [section](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceKernelSection.lean) sends (u,v) to (u,Nv,−v,0). [insert_chart](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceKernelEmbedding.lean) proves integrality, recovery by the retained rows, vanishing of the negative coordinate and agreement with the positive inclusion at the dimensions of the original chart. Matching the projected images and the level conditions still requires a choice of frame data.
+
+## Use the integral section in the two frame transitions
+
+[Both transitions](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSourceJoint.lean) now compute the embedding from the positive rank and the level. [The common calculation](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceLatticeMotions.lean) supplies the rank and number of blocks. The caller supplies just three row blocks in LatticeInputs. The actual images, generator widths and compatibility of each transition with its frame span remain to be checked.

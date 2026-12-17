@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceKernelEmbedding
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceKernelProjection
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceMotionResidual
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceKernel
@@ -22,7 +23,7 @@ open_ipra
 open RationalBlockAlgebraDeterminant (isBlockAlgMat)
 open RationalDeterminantPrimeIntegral (integerMatrix)
 open RationalIntegralBlocks (integerRect)
-open RationalIntegralPlane (retractPositive projection projection_kernel standardColumns)
+open RationalIntegralPlane (insertPositive insert_dimensions retractPositive projection projection_kernel standardColumns)
 open RationalIntegralProjection (realizesTarget)
 open RationalMatrixAlgebra (matEq identityMat matMul)
 open RationalSymmetricFactorization (symmetric positivePivots)
@@ -30,7 +31,6 @@ open RationalSymmetricFactorization (symmetric positivePivots)
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 structure LatticeInputs (n : ℕ) where
-  E : PTm n
   positiveRows : PTm n
   negativeRows : PTm n
   constraintRows : PTm n
@@ -41,6 +41,7 @@ def LatticeInputs.frames (s : LatticeInputs n) (mix : Bool) (z : MotionPair n) (
     (d : TraceDiagram n) (B₀ : PTm n) : FrameInputs n :=
   let h := two*r.f
   let O := retractPositive B₀ (monus d.g one*h) h
+  let E := insertPositive r.N (monus d.g one*h) h (z.blocks*h+z.blocks*h)
   let a := z.u*h
   let k := z.blocks*h
   let P := projection s.positiveRows s.negativeRows s.constraintRows d.width (d.g*h) h k
@@ -53,10 +54,10 @@ def LatticeInputs.frames (s : LatticeInputs n) (mix : Bool) (z : MotionPair n) (
   let L := p.side p.left d.U r.N h
   let R := p.side p.right V r.N h
   let input := fun Z (x : Side n) y A B Q =>
-    let f := FrameMaps.compute Z (d.g*h) h k x s.E A Q O (p.metric r.N h) d.U V
+    let f := FrameMaps.compute Z (d.g*h) h k x E A Q O (p.metric r.N h) d.U V
       ((d.g+one)*h) (d.blocks*h) d.width (two*h) a
     f.input Z (d.g*h) h k a x.generators y A B d.width
-  ⟨O,s.E,P,input z.Y L R.generators F G (Y.quotient X a),
+  ⟨O,E,P,input z.Y L R.generators F G (Y.quotient X a),
     input z.X R L.generators G F (X.quotient Y a)⟩
 
 def LatticeInputs.attach (s : LatticeInputs n) (mix : Bool) (z : MotionPair n)
@@ -77,6 +78,7 @@ def jointMaps (z : MotionPair n) (mix : Bool) (d : TraceDiagram n) (r : PairRow 
   let h := two*r.f
   let O := retractPositive B₀ (monus d.g one*h) h
   let j := d.blocks*h
+  let E := insertPositive r.N (monus d.g one*h) h (z.blocks*h+z.blocks*h)
   let a := z.u*h
   let k := z.blocks*h
   let b := (d.g+one)*h
@@ -89,16 +91,17 @@ def jointMaps (z : MotionPair n) (mix : Bool) (d : TraceDiagram n) (r : PairRow 
   let S := standardColumns (d.g*h) h k a
   let L := p.side p.left d.U r.N h
   let R := p.side p.right V r.N h
-  integerRect s.E a j ⋏ matEq (matMul m.F s.E d.width a j) L.map d.width j ⋏
-    matEq (matMul m.F' s.E d.width a j) R.map d.width j ⋏
+  matEq (matMul m.F E d.width a j) L.map d.width j ⋏
+    matEq (matMul m.F' E d.width a j) R.map d.width j ⋏
     realizesTarget m.F S L.target d.width a k L.generators ⋏
     realizesTarget m.F' S R.target d.width a k R.generators ⋏
-    FrameMaps.fits z.Y (d.g*h) h k L s.E m.F m.forward.quotient O H d.U V b j d.width (two*h) a ⋏
-    FrameMaps.fits z.X (d.g*h) h k R s.E m.F' m.back.quotient O H d.U V b j d.width (two*h) a
+    FrameMaps.fits z.Y (d.g*h) h k L E m.F m.forward.quotient O H d.U V b j d.width (two*h) a ⋏
+    FrameMaps.fits z.X (d.g*h) h k R E m.F' m.back.quotient O H d.U V b j d.width (two*h) a
 
 theorem joint_of_maps {z : MotionPair n} {mix : Bool} {d : TraceDiagram n} {r : PairRow n}
     {s : LatticeInputs n} {B₀ X q D i : PTm n}
     (dim : Γ ⊢[PRAAx] z.u ≐ d.g+one+(z.blocks+z.blocks))
+    (posG : Γ ⊢[PRAAx] le one d.g) (blocks : d.blocks = d.g)
     (ok : Γ ⊢[PRAAx] z.jointMaps mix d r s B₀ X q D i) :
     let h := two*r.f
     let O := retractPositive B₀ (monus d.g one*h) h
@@ -112,7 +115,11 @@ theorem joint_of_maps {z : MotionPair n} {mix : Bool} {d : TraceDiagram n} {r : 
   intro h O w j J chart red
   ipra_rcases chart as ⟨lin,int,act,sym,pos⟩
   dsimp only [jointMaps] at ok
-  ipra_rcases ok as ⟨ie,l,r',ltar,rtar,fwd,bwd⟩
+  have ie : Γ ⊢[PRAAx] integerRect (insertPositive r.N (monus d.g one*h) h
+      (z.blocks*h+z.blocks*h)) (z.u*h) (d.blocks*h) := by
+    rw [blocks]
+    exact insert_dimensions r.N posG dim
+  ipra_rcases ok as ⟨l,r',ltar,rtar,fwd,bwd⟩
   have width : Γ ⊢[PRAAx] z.u*h ≐ d.g*h+h+(z.blocks*h+z.blocks*h) := by
     ipra_rw [dim]; ipra_ring
   have kill := projection_kernel s.positiveRows s.negativeRows s.constraintRows d.width width

@@ -41,7 +41,8 @@ the further kernel of those forms. Both negative rows vanish there.
 On the original negative kernel the two lifts keep the unchanged positive
 coordinates and the negative of the last plane input. The similarity gives
 the retained metric and a field-linear inverse on the positive block.
-Each lift retains its level image test.
+An integral section puts those coordinates back in the original lattice.
+Both transitions use this section. Each lift retains its level image test.
 The same product matrix supplies the full minor and, with the trace
 adjoint, the term. The positive rank and number of hyperbolic pairs
 determine the ambient dimension. A distinguished integral plane
