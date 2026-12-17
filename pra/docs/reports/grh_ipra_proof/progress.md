@@ -6617,3 +6617,7 @@ The [shared case](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgeb
 ## Normalize the first common family
 
 [row_right_inverse](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFieldRowInverse.lean) proves that the inner inverse of a nonzero field row is a right inverse, even for a rectangular row. [CellSource.rank_of_common](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceCommonRank.lean) uses the flag comparisons and positivity to rule out a zero on the first side only. The common family, its last occupied position, the comparisons and the nonzero leading minor must still be supplied at the actual cut.
+
+## Recover common columns at the first dependent prefix
+
+[zero_of_independent](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPrefixKernel.lean) tests independence of two prefixes by the kernel of their signed concatenation. [prefix_collision](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPrefixCollision.lean) extracts a common pair from a nonzero family of kernel columns after adjoining a block. If both last rows vanished, the relation would already lie on the shorter independent prefix.
