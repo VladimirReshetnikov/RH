@@ -18737,6 +18737,9 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPhaseDyadicClasses
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.RationalReindexValues
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalWeightAggregate
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOmittedPermutation
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPhaseRows
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPhaseDyadicExchange
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPhaseDyadicTable
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceJoint
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceKernel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPaddedImage

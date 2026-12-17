@@ -6981,3 +6981,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Transfer discarded rows between samples
 
 [Reindex a sum by rational value](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalReindexValues.lean) even when denominators change. [Sum the weights across all rows](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalWeightAggregate.lean) before applying a sample shift. [A left inverse on discarded indices](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOmittedPermutation.lean) suffices to preserve this total if the shifted weights agree after moving the row. This allows nonzero discarded row sums to cancel one another.
+
+## Cancel the whole discarded sum by one shift of the samples
+
+[The matrix sum](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPhaseDyadicExchange.lean) now vanishes under a row transfer and a phase shift where the total discarded weight is nonzero. [Compute all raw rows](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPhaseRows.lean) and [choose the dyadic grid for each output separately](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPhaseDyadicTable.lean). There is no common sample count to supply across outputs. The exchanges and unphased matrices are still inputs.

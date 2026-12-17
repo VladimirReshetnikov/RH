@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPhaseRows
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceScreenPhaseCutoff
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalWeightRepresentatives
 
@@ -16,8 +17,7 @@ namespace LeanProofs.IPRA.Analysis.PairedDiscriminants.TraceScreen
 
 open_ipra
 open RationalMatrixFamilies
-open RationalMatrixAlgebra (matEq_of_eq subst_matEq)
-open RationalNegacyclic (data subst_data)
+open RationalNegacyclic (data weightedSamples weighted_rows)
 open WeightRepresentatives (collected balanced)
 
 structure PhasePrograms where
@@ -55,12 +55,7 @@ def family (S : PhasePrograms) (X : PTm 2) : PhaseFamily where
   inverse := S.inverse
 
 def raw (S : PhasePrograms) : PTm 2 :=
-  let w := var 1
-  let read := fun F : PTm 2 => inst2 F zero w
-  let m := read width
-  let x := data (read S.dimension) (read S.halfPeriod) m w
-  let G := RationalNegacyclic.products S.metric S.left S.right
-  inst2 (rowTotals (distributed S.weight G)) (var 0) (totalsData (read S.length) m (weightsData m w x))
+  weightedSamples S.length S.dimension S.halfPeriod width S.weight S.metric S.left S.right
 
 def lengths (S : PhasePrograms) (B J b d z : PTm n) :=
   inst2 S.rows zero z ≐ B ⋏ inst2 S.length zero z ≐ J ⋏
@@ -80,17 +75,9 @@ theorem row_counts (sizes : Γ ⊢[PRAAx] S.lengths B J b d z) :
 theorem original_rows (X : PTm 2) (sizes : Γ ⊢[PRAAx] S.lengths B J b d z)
     (hm : Γ ⊢[PRAAx] inst2 width zero z ≐ m) :
     Γ ⊢[PRAAx] agrees S.raw (rowTotals (distributed S.weight (S.family X).samples)) B z
-      (totalsData J m (weightsData m z (data b d m z))) m := by
-  unfold agrees
-  ipra_enter [_hk] with [sizes,hm] using [subst_lengths,subst_inst2,subst_matEq,
-    subst_totalsData,subst_weightsData,subst_data]
-  apply matEq_of_eq
-  change _ ⊢[PRAAx] Syn.subst ![var 0,Syn.shift z] S.raw ≐ _
-  simp only [raw,subst_inst2,subst_totalsData,subst_weightsData,subst_data,Syn.subst_var,
-    Matrix.cons_val_zero,Matrix.cons_val_one,PTm.subst_zero,Syn.shift]
-  dsimp only [PhaseFamily.samples,family]
-  ipra_rw [hm,sizes.andE₂.andE₁,sizes.andE₂.andE₂.andE₁,sizes.andE₂.andE₂.andE₂]
-    using [subst_inst2,subst_totalsData,subst_weightsData,subst_data]
+      (totalsData J m (weightsData m z (data b d m z))) m :=
+  weighted_rows S.weight S.metric S.left S.right B sizes.andE₂.andE₁ sizes.andE₂.andE₂.andE₁
+    sizes.andE₂.andE₂.andE₂ hm
 
 def tests (S : PhasePrograms) (X A : PTm 2) (M B J b d m g t f y N E a C : PTm n) :=
   Fm.all (lt (var 0) (Syn.shift M) ⟶
