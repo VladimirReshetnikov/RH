@@ -7598,3 +7598,16 @@ Each new module elaborated alone against cached imports, exit 0, no warnings; `#
 ## Use the level chosen by the prime supply
 
 [The level proof](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateSelected.lean) retains the lower bound by the weight base raised to the near rank. [The selected parameters](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexCofinal.lean) give the ninth-power bound for the period and the full place count bound. The same cofinal source satisfies all five scalar charges for the full source dimension on both sides.
+
+## Mutually inverse coefficient homomorphisms give an isomorphism of table rings
+
+[TableRingEquiv](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/TableRingEquiv.lean).
+
+- `coeffLeftInverse f g q F x y`: the law g(f v) = 1·v for every vector v of the packet (q, F).
+- `of_table_reduced_entries`: a table whose entries are the reductions 1·Y_i of the entries of Y has the class of Y (`coeff_scalar_right`, `one_product`).
+- `coefficientMap_left_inverse`: for coefficient homomorphisms f from the packet of c to that of b and g back, with b.N = c.N in the form of two inequalities, `coefficientMap g (coefficientMap f e) = e`.
+- `tableRingEquiv : Carrier c ≃+* Carrier b` from both inverse laws, with `tableRingEquiv_apply`.
+
+The two laws are the last two conjuncts of `FiniteSeries.monic_presentation_iso` (another session's theorem; I compared the statement, the instance is not written because that module is not compiled here). So a statement of the table ring over one monic presentation is equivalent to the transported statement over another.
+
+Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound`; no clash of names in the tree (`name_gate.py`). Not cited in the blueprint sections.

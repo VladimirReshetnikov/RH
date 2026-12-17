@@ -1345,3 +1345,7 @@ the theta motion pass along `coefficientMap` to any shorter table; the value rul
 
 [TableProductLength](TableProductLength.lean): products of tables that agree through j, computed at two
 lengths above j, agree through j (`table_mul_agree`).
+
+[TableRingEquiv](TableRingEquiv.lean): two coefficient homomorphisms that are inverse to each other on
+reduced vectors induce a ring isomorphism of the table rings (`coefficientMap_left_inverse`,
+`tableRingEquiv`).
