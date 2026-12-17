@@ -7229,3 +7229,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Feed a short spanning list to cyclic orbit selection
 
 [Bound the cyclic differences in the unprojected metric, then project and translate](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalProjectedCyclicCaps.lean). Under a scaled isometric measurement the resulting price is the initial squared bound times four per difference and the measurement scale. [The orbit theorem now accepts any locally integral spanning list](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadCyclicOrbitTests.lean). The clearing budget is required on the original pool before inserting the list. This route still requires the moment and orbit hypotheses, the unprojected metric calculation and a bound on the clearing cost of the map.
+
+## Compute the class action from a substitution on generators
+
+[Restrict an injective endomorphism to a full column space](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalInvariantCoordinates.lean). Forward invariance suffices for the computed restriction to be invertible. [Verify the invariance on any spanning list](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalInvariantGenerators.lean). If W has an integral section R and the substitution on the list is M, the coordinate action is W M R. [Its clearing cost is at most that of M](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalInvariantCost.lean).
