@@ -5549,3 +5549,7 @@ Both the joint discriminant and the divided complementary pairing use only the a
 ## Share modular cancellation between characters and power tables
 
 [Additive cancellation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/AdditiveCancellation.lean) works for every translation on reduced residues. Reflection in an upper bound respects congruences modulo any positive divisor. Both follow from balanced sums. [Character digit cancellation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Characters/Tables/RetainedCharacterDigitCancellation.lean) now uses the first result without having to bound the translation.
+
+## Construct the shift and conjugation matrices for odd prime powers
+
+For h = s m and s positive the [reference row](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalCyclotomicIndices.lean) for i is h + (i mod s). [Rotation and reflection](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalCyclotomicPermutations.lean) respect this partition. Their [preimages](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalCyclotomicPreimages.lean) give [integral matrices](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalCyclotomicTables.lean) sending the projected power j to t+j and to −j modulo h+s. The first h powers are standard columns. Taking m = p−1 and s = pᵉ supplies these tables for every odd prime-power factor. The algebra laws and trace formula for these matrices remain to be proved.
