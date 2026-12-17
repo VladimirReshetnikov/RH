@@ -18703,6 +18703,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalWeightReversal
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalWeightSupport
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalWeightedPermutation
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPhaseWeightedMoves
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOmittedWeights
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOmittedRows
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceJoint
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceKernel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPaddedImage

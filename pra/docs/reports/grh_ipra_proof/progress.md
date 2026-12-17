@@ -6905,3 +6905,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 This covers three of the inert inputs (extension, speed, generator) for that discriminant. The action of the speed on a curve and the theta data are not touched.
 
 Elaborated alone against cached imports at the first attempt, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound` for both theorems; no declaration of either name elsewhere in the tree (`name_gate.py`).
+
+## Use the weights to discard rows
+
+[Apply a row test to each scalar weight](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOmittedWeights.lean). If the original rows agree entrywise with weighted sums, [the discarded part](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOmittedRows.lean) agrees with the sums using the filtered weights. Neither the samples nor the index bounds change. This removes the need for a separate representation of the discarded rows in the scalar balance argument. The representation of the original rows and the balance still need proofs.
