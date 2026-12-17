@@ -17799,6 +17799,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalCommonPrefix
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalProjectedCut
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalLiftedEstimates
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalGraphColumns
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalGraphIndex
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalGraphProduct
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalIndexDivisor
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLatticePreimage

@@ -7161,3 +7161,7 @@ Elaborated alone against cached imports at the first attempt, exit 0, no warning
 ## Read the integer represented by a Gaussian code
 
 [Extract the two normalized parts](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/Embeddings/GaussianIntegerReading.lean) and [bound their sum by the magnitude bound](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/GaussianIntegerParts.lean). These arithmetic operations now depend only on Gaussian and integer arithmetic and elementary projection bounds.
+
+## Attain all local denominator costs with one matrix
+
+[The first block of an integral basis of the graph](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalGraphIndex.lean) clears the rational map over the integers. Every local clearing factors through that same first block by an integral map at the prime. Comparing determinants in both directions gives the exact valuation `clearCost` for each prime. This eliminates a choice of a different basis for each prime in this step.
