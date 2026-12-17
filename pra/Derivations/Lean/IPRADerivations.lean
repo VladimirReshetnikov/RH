@@ -18442,6 +18442,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceListJacobi
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameRowTransport
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceField
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceJacobi
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalChartPairRows
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceFrameRows
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceJoint
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceKernel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPaddedImage
