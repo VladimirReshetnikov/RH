@@ -5645,3 +5645,7 @@ The [ordinary tables](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTh
 ## Pass entrywise valuation bounds through Smith reduction
 
 [Integral multipliers](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalValuationProduct.lean) on either side preserve any signed lower bound on the valuations of a rectangular matrix. The bound can be recovered for unimodular multipliers. Thus a locally integral matrix and its computed Smith diagonal have exactly the same entrywise lower bounds. This permits local changes of basis in the residue tests. The trace of a matrix whose square vanishes modulo the prime still needs a divisibility proof.
+
+## Trace vanishing modulo any prime for a square-zero reduction
+
+If A is locally integral and A² vanishes modulo p, [its trace vanishes modulo p](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSquareZeroTrace.lean). In Smith coordinates D = U A V and W = V⁻¹ U⁻¹ the matrix D W is similar to A while D W D is divisible by p. Each [diagonal entry](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSquareZeroDiagonal.lean) of D W therefore has square divisible by p and is itself divisible by p. This includes p = 2 and arbitrary dimensions. Applying this to regular products and inverting the trace pairing remain to be done.
