@@ -18831,6 +18831,10 @@ import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianSignedScal
 import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianPullback
 import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianSmallTables
 import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianSmallProducts
+import IPRADerivations.Analysis.RationalArithmetic.Representations.NaturalCodeTactic
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTwoByTwo
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTwoByTwoProduct
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalQuadraticTables
 import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianPullbackScale
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianBezout
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalEqualizerPrograms

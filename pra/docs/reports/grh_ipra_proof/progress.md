@@ -5585,3 +5585,7 @@ The [rotated reference rows](../../../Derivations/Lean/IPRADerivations/Analysis/
 ## Share the small matrix calculations used by the quadratic block
 
 The [four-entry equality test and three-row Gram formula](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/GaussianSmallTables.lean) and [integrality and multiplication tests](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/GaussianSmallProducts.lean) now live with the general linear algebra. The ordinary block and adjugate computations use them. These computations concern the target matrices. The multiplication table for the order still needs to produce that trace pairing.
+
+## Construct the two quadratic generators and check their products
+
+[Two-by-two tables](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTwoByTwo.lean) reduce [matrix products](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTwoByTwoProduct.lean) to four scalar identities. The [integer code tactic](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/Representations/NaturalCodeTactic.lean) proves those identities by normalizing representations. For the [quadratic companion](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalQuadraticTables.lean) with w² − w + c = 0 the involution sends multiplication by w to multiplication by 1 − w, and the product of the two matrices is cI. This includes c = 2310. The regular algebra, trace and dual bound remain.
