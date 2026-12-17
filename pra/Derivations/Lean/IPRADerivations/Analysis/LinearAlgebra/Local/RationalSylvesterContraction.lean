@@ -1,4 +1,4 @@
-import IPRADerivations.Analysis.LinearAlgebra.Local.RationalMatrixValuation
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalValuationProduct
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalIdempotentTrace
 
 /-! # A p-adic contraction for a rational Sylvester equation -/
@@ -49,10 +49,13 @@ theorem no_gain {φ : Fm PTm n} (e : Γ ⊢[PRAAx] zle (s+ZT.ofNat one) s) :
   change Γ ⊢[PRAAx] le (s.pos+one+s.neg) (s.pos+(s.neg+zero)) at e
   exact le_congr (by ipra_ring) (by ipra_ring) e
 
-theorem min_contradiction {φ : Fm PTm n} (hp : Γ ⊢[PRAAx] prime p)
-    (a : Γ ⊢[PRAAx] bound p A m m (ZT.ofNat one))
-    (b : Γ ⊢[PRAAx] bound p B k k (ZT.ofNat one))
-    (eq : Γ ⊢[PRAAx] matEq D (matSub (matMul A D m m k) (matMul D B m k k) m k) m k)
+def improves (p D m k : PTm n) :=
+  let v := value p (cell D (minValPivotRow D p m k) (minValPivotCol D p m k))
+  bound p D m k v ⟶ bound p D m k (v + ZT.ofNat one)
+
+ipra_subst improves [subst_value,subst_cell,subst_minValPivotRow,subst_minValPivotCol,subst_bound]
+
+theorem impossible_gain {φ : Fm PTm n} (gain : Γ ⊢[PRAAx] improves p D m k)
     (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRAAx] lt j k)
     (nz : Γ ⊢[PRAAx] nonzero (cell D i j)) : Γ ⊢[PRAAx] φ := by
   let x := minValPivotRow D p m k
@@ -65,11 +68,34 @@ theorem min_contradiction {φ : Fm PTm n} (hp : Γ ⊢[PRAAx] prime p)
       RationalPrimeValuation.subst_nonzero,subst_minValPivotRow,subst_minValPivotCol]
     ipra_scope [r,c] sh _
     exact (minValPivot_at _ (sh p) _ _ _ _ r c hi hj nz hr hc).andE₂.andE₂.andE₂
-  have gain := difference hp (swap_bounds (product hp a low)) (product hp low b)
-  have hx := pivot.andE₁
-  have hy := pivot.andE₂.andE₁
-  have higher := floor_of_equal _ _ _ _ hp (matEq_at eq hx hy) (cell_bound gain hx hy)
+  have higher := cell_bound (gain.impE low) pivot.andE₁ pivot.andE₂.andE₁
   exact no_gain (higher.impE pivot.andE₂.andE₂.andE₁)
+
+theorem zero_of_gain (gain : Γ ⊢[PRAAx] improves p D m k) :
+    Γ ⊢[PRAAx] matEq D (zeroMat m k) m k := by
+  unfold matEq matEqRow
+  ipra_enter [hi,hj] with [gain] using [subst_improves,subst_cell,subst_zeroMat,subst_rationalEq]
+  ipra_scope [i,j] sh _
+  ipra_rcases nonzero_or_rationalEq_zero (cell (sh D) i j) as nz | z with [gain,hi,hj]
+  · exact impossible_gain gain hi hj nz
+  · exact rationalEq_trans z (rationalEq_of_eq (zeroMat_at _ _ _ _ hi hj).eqSymm)
+
+theorem sylvester_gain (hp : Γ ⊢[PRAAx] prime p)
+    (a : Γ ⊢[PRAAx] bound p A m m (ZT.ofNat one))
+    (b : Γ ⊢[PRAAx] bound p B k k (ZT.ofNat one))
+    (eq : Γ ⊢[PRAAx] matEq D (matSub (matMul A D m m k) (matMul D B m k k) m k) m k) :
+    Γ ⊢[PRAAx] improves p D m k := by
+  refine .impI ?_
+  exact of_equal hp.wk eq.wk
+    (difference hp.wk (swap_bounds (product hp.wk a.wk .hyp0)) (product hp.wk .hyp0 b.wk))
+
+theorem min_contradiction {φ : Fm PTm n} (hp : Γ ⊢[PRAAx] prime p)
+    (a : Γ ⊢[PRAAx] bound p A m m (ZT.ofNat one))
+    (b : Γ ⊢[PRAAx] bound p B k k (ZT.ofNat one))
+    (eq : Γ ⊢[PRAAx] matEq D (matSub (matMul A D m m k) (matMul D B m k k) m k) m k)
+    (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRAAx] lt j k)
+    (nz : Γ ⊢[PRAAx] nonzero (cell D i j)) : Γ ⊢[PRAAx] φ :=
+  impossible_gain (sylvester_gain hp a b eq) hi hj nz
 
 /-- If both coefficients vanish modulo p, X = AX − XB has only the zero solution.
 The entries of X need no integrality hypothesis. -/
@@ -78,14 +104,9 @@ theorem contraction (hp : Γ ⊢[PRAAx] prime p)
     (b : Γ ⊢[PRAAx] bound p B k k (ZT.ofNat one))
     (eq : Γ ⊢[PRAAx] matEq D (matSub (matMul A D m m k) (matMul D B m k k) m k) m k) :
     Γ ⊢[PRAAx] matEq D (zeroMat m k) m k := by
-  unfold matEq matEqRow
-  ipra_enter [hi,hj] with [hp,a,b,eq] using [subst_prime,subst_bound,subst_matEq,subst_matSub,
-    subst_matMul,subst_cell,subst_zeroMat,subst_rationalEq]
-  ipra_scope [i,j] sh _
-  ipra_rcases nonzero_or_rationalEq_zero (cell (sh D) i j) as nz | z with [hp,a,b,eq,hi,hj]
-  · exact min_contradiction hp a b eq hi hj nz
-  · exact rationalEq_trans z (rationalEq_of_eq (zeroMat_at _ _ _ _ hi hj).eqSymm)
+  exact zero_of_gain (sylvester_gain hp a b eq)
 
+#print axioms zero_of_gain
 #print axioms contraction
 
 end LeanProofs.IPRA.Analysis.RationalMatrixValuation
