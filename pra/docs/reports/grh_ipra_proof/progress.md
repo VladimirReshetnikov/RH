@@ -8028,3 +8028,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Two ordinary queries on the actual simultaneous groups
 
 [OrdinaryInvolutionBounded.rh_of_regular](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryRegular.lean) applies the regular construction at the cutoff and twice the cutoff. The supply argument fixes the primes, group dimension, number of places and discriminant bounds. Each query still requires coefficient and model estimates, the diagonal test, the source and lift tests, and the determinant bounds. Neither witness is yet proved.
+
+## A one-sided rank bound for a discarded coefficient
+
+[The counting argument](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselRank.lean) needs only a lower bound for the retained dimension. [Add ranks across a zero product](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRankZeroProduct.lean) and [use the constant diagonal](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRegularRank.lean) to [bound the coefficient at the identity](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselCoefficient.lean). A sufficiently large family killed by the discarded projector now suffices. Its construction and the level and place sizes still need proof.

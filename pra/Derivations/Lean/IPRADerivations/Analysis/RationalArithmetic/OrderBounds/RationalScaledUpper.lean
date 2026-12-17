@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.RationalScaledLower
 
-/-! # Relaxing the scale in an upper bound with a nonnegative budget -/
+/-! # Changing the scale and budget in an upper bound -/
 
 set_option autoImplicit false
 
@@ -15,10 +15,10 @@ open RationalAlgebra (multiply_congr multiply_commutative multiply_associative)
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- The tested quantity can have either sign. Only the budget must be nonnegative. -/
-theorem relax_upper {d c s X : PTm n} (hd : Γ ⊢[PRAAx] le one d)
-    (hc : Γ ⊢[PRAAx] le c d)
+theorem rescale_upper {d c s t X : PTm n} (hd : Γ ⊢[PRAAx] le one d)
+    (hc : Γ ⊢[PRAAx] le (c*s) (d*t))
     (h : Γ ⊢[PRAAx] rationalLE (multiply (natCode d) X) (natCode s)) :
-    Γ ⊢[PRAAx] rationalLE (multiply (natCode c) X) (natCode s) := by
+    Γ ⊢[PRAAx] rationalLE (multiply (natCode c) X) (natCode t) := by
   let C := natCode c
   let D := natCode d
   have swap : Γ ⊢[PRAAx] multiply C (multiply D X) ≐ multiply D (multiply C X) :=
@@ -27,9 +27,16 @@ theorem relax_upper {d c s X : PTm n} (hd : Γ ⊢[PRAAx] le one d)
   apply cancel_scale hd
   refine transitive (rationalLE_congr swap (natCode_multiply c s)
     (multiply_monotone C _ _ (natCode_nonnegative c) h)) ?_
-  exact rationalLE_congr (.eqRefl _) (natCode_multiply d s).eqSymm
-    (natCode_order _ _ (mul_le_mul_right s hc))
+  exact rationalLE_congr (.eqRefl _) (natCode_multiply d t).eqSymm
+    (natCode_order _ _ hc)
 
+theorem relax_upper {d c s X : PTm n} (hd : Γ ⊢[PRAAx] le one d)
+    (hc : Γ ⊢[PRAAx] le c d)
+    (h : Γ ⊢[PRAAx] rationalLE (multiply (natCode d) X) (natCode s)) :
+    Γ ⊢[PRAAx] rationalLE (multiply (natCode c) X) (natCode s) := by
+  exact rescale_upper hd (mul_le_mul_right s hc) h
+
+#print axioms rescale_upper
 #print axioms relax_upper
 
 open RationalArithmetic (add)
