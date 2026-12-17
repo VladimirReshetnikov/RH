@@ -29,7 +29,7 @@ structure Mixed (n : ℕ) extends Witness n where
 
 def matrices (d : TraceDiagram n) (r : PairRow n) (z : Mixed n) : TraceProgram.Lifts n :=
   let b := (d.g+one)*(two*r.f)
-  ⟨z.pair.frames d.width (z.u*(two*r.f)), d.V, z.u, z.g, d.left.a, z.G, d.left.image b, d.right.image b,
+  ⟨d.frames true r z.toWitness (z.u*(two*r.f)), d.V, z.u, z.g, d.left.a, z.G, d.left.image b, d.right.image b,
     d.left.kernel, d.right.kernel, z.L, z.W⟩
 
 def mixed (d : TraceDiagram n) (r : PairRow n) (z : Mixed n) :=
@@ -38,7 +38,7 @@ def mixed (d : TraceDiagram n) (r : PairRow n) (z : Mixed n) :=
   let a := z.u*h
   let p := d.atRow true r
   let G := traceForm (basisTraceGram d.E d.C h) z.G z.u h
-  let T := (z.pair.frames d.width a).back.move
+  let T := (d.frames true r z.toWitness a).back.move
   d.geometry true r z.toWitness a ⋏ p.action r.N h d.V ⋏
     d.left.m+d.left.k ≐ a ⋏ d.right.m+d.right.k ≐ a ⋏ d.right.a ≐ z.g*h ⋏
     isBlockAlgMat d.E d.a z.u z.u h z.G ⋏ integerMatrix z.G a ⋏

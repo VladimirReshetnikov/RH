@@ -26,6 +26,12 @@ structure Witness (n : ℕ) where
   left : TraceLift.Corrections n
   right : TraceLift.Corrections n
 
+def frames (d : TraceDiagram n) (mix : Bool) (r : PairRow n) (w : Witness n) (a : PTm n) :=
+  let h := two*r.f
+  let V := if mix then d.V else d.U
+  let p := d.atRow mix r
+  w.pair.frames (p.side p.left d.U r.N h) (p.side p.right V r.N h) ((d.g+one)*h) d.width a
+
 def geometry (d : TraceDiagram n) (mix : Bool) (r : PairRow n) (w : Witness n) (a : PTm n) :=
   let h := two*r.f
   let j := d.blocks*h
@@ -33,7 +39,7 @@ def geometry (d : TraceDiagram n) (mix : Bool) (r : PairRow n) (w : Witness n) (
   let p := d.atRow mix r
   let H := p.metric r.N h
   let J := p.joint h
-  let z := w.pair.frames d.width a
+  let z := d.frames mix r w a
   let X := p.side p.left d.U r.N h
   let Y := p.side p.right V r.N h
   p.fieldData h ⋏ powerBasis d.E h ⋏ p.action r.N h d.U ⋏
@@ -41,7 +47,7 @@ def geometry (d : TraceDiagram n) (mix : Bool) (r : PairRow n) (w : Witness n) (
     d.right.checks (keys r).right (p.moving V r.N h) w.right H J z.O j d.width z.σ p.clearing r.N r.f ⋏
     isBlockAlgMat d.E d.a d.blocks d.blocks h d.form ⋏ integerMatrix d.form j ⋏
     isBlockAlgMat d.E d.a d.blocks (d.g+one) h z.O ⋏ symmetric J j ⋏ positivePivots J j ⋏
-    w.pair.checks X Y j d.width a r.M ⋏ le one d.left.weight
+    w.pair.checks X Y H d.U V ((d.g+one)*h) j d.width (two*h) a r.M ⋏ le one d.left.weight
 
 theorem lifts {w : Witness n} {a : PTm n} {mix : Bool}
     (pos : Γ ⊢[PRAAx] positive r) (ok : Γ ⊢[PRAAx] d.geometry mix r w a) :
@@ -49,7 +55,7 @@ theorem lifts {w : Witness n} {a : PTm n} {mix : Bool}
     let b := (d.g+one)*h
     let V := if mix then d.V else d.U
     let p := d.atRow mix r
-    let z := w.pair.frames d.width a
+    let z := d.frames mix r w a
     let lifted := fun (l : TraceLift n) (x : Side n) τ =>
       x.lifted (p.target r.N h) (p.metric r.N h) d.U V (p.joint h) z.O b (d.blocks*h)
         d.width (two*h) τ p.clearing r.M r.N r.f l.kernel (l.image b) l.a (l.m+l.k)
@@ -65,7 +71,8 @@ theorem lifts {w : Witness n} {a : PTm n} {mix : Bool}
     (TraceProgram.of_action hn field first).andE₁ first.andE₁ second.andE₁ left metric.andE₁ metric.andE₂
   have y := d.right.lifted (keys r).right (p.moving V r.N h) w.right pos.andE₁ pos.andE₂.andE₁
     (TraceProgram.of_action hn field second).andE₁ first.andE₁ second.andE₁ right metric.andE₁ metric.andE₂
-  have moves := FramePair.valid pair
+  have moves := FramePair.valid (x := p.side p.left d.U r.N h) (y := p.side p.right V r.N h)
+    (p := w.pair) x.andE₂.andE₁ y.andE₂.andE₁ pair
   have rest := Prf.andI alg (.andI int (.andI embed (.andI sym (.andI piv
     (.andI moves.andE₁ (.andI moves.andE₂ weight))))))
   exact .andI (.andI field (.andI pow (.andI first

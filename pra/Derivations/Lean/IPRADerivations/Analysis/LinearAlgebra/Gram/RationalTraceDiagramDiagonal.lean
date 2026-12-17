@@ -33,7 +33,7 @@ def indices (d : TraceDiagram n) (r : PairRow n) (z : Diagonal n) (q : PTm n) :
   let H := p.metric r.N h
   let s := p.moving d.U r.N h
   let j := d.blocks*h
-  ⟨z.pair.frames d.width z.dimension, z.dimension,
+  ⟨d.frames false r z.toWitness z.dimension, z.dimension,
     d.left.carry (keys r).left s H d.U d.U r.M r.f j q z.first,
     d.right.carry (keys r).right s H d.U d.U r.M r.f j q z.second⟩
 
