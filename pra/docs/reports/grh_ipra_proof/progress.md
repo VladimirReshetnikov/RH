@@ -7001,3 +7001,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 With `ramified_quadratic_action`, which needs a length of at least 2p² + 2p below the precision k, this gives the ramified action at every shorter length for the same k. The criteria take the precision 2d for the length d, so the lengths d with d ≤ p² + p are still not covered: they need a reduction of the precision as well.
 
 Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound` for the four theorems; no clash of names in the tree (`name_gate.py`).
+
+## Reduce the orbit cutoff to pointwise rational errors
+
+[Sum bounds on selected indices](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/UniformCutoff.lean) and [clear the matrix norms](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFamilyCutoff.lean) after the estimates. [The compression error](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOrbitPointwise.lean) needs a bound only at unlisted outputs. [At the ordinary query](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPointwiseCutoff.lean) any filtered list of matrix codes fits the count. It remains to realize the intended group and bound the squared error of one output times b^(k³f) by the identity amount.
