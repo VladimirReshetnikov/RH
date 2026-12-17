@@ -7013,3 +7013,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Compute dual transports from the original action
 
 [Pair the two proposed dual vectors with a preimage of each coordinate](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixDualTransport.lean). [Derive both the dual transport and the adjoint identity](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixDualAction.lean) when the original matrices are injective, the relative indices lie in range and the original transport holds. The primal matrices and their multiplication law remain to be constructed.
+
+## Remove the injectivity tests for a regular action
+
+When the origin is the identity and the action uses the same table, [each matrix has a right inverse in the list](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixRegularAction.lean). The inverse in turn has a right inverse. This gives a left inverse and proves injectivity at every slot. The original multiplication law, the identity and the range of relative indices now suffice for both transports and the adjoint test.
