@@ -38,8 +38,10 @@ matrices. The graph equation gives the test comparison on the initial
 kernel and the transport fixes the cleared negative row. The lift
 recovers the image, Gram and projection corrections by restricting to
 the further kernel of those forms. Both negative rows vanish there.
-The two lifts use the same integral projection, checked on the original
-middle space before either motion. Each lift retains its level image test.
+On the original negative kernel the two lifts keep the unchanged positive
+coordinates and the negative of the last plane input. The similarity gives
+the retained metric and a field-linear inverse on the positive block.
+Each lift retains its level image test.
 The same product matrix supplies the full minor and, with the trace
 adjoint, the term. The positive rank and number of hyperbolic pairs
 determine the ambient dimension. A distinguished integral plane

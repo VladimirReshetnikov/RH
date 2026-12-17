@@ -19,7 +19,8 @@ def rows (v : LatticePair 2) (d : TraceDiagram 2) (c : Cut 2) (K : PTm 2)
   Fm.all (lt (var 0) (Syn.shift J) ⟶
     let r := (p.output true c K).read (var 0) (Syn.shift u)
     let t := (d.prepared c K).read (var 0) (Syn.shift u)
-    (z.read (var 0) (Syn.shift u)).latticeTests t r s (inst2 v.positive (var 0) (Syn.shift u))
+    (z.read (var 0) (Syn.shift u)).latticeTests t r s (inst2 storedMatrix (var 0) (Syn.shift u))
+      (inst2 v.positive (var 0) (Syn.shift u))
       (Syn.shift X) (Syn.shift q) (Syn.shift D) (Syn.shift i))
 
 theorem ranked (v : LatticePair 2) (d : TraceDiagram 2) (c : Cut 2) (K : PTm 2)
@@ -37,7 +38,8 @@ theorem ranked (v : LatticePair 2) (d : TraceDiagram 2) (c : Cut 2) (K : PTm 2)
   intro z d' p pos ord sims indices checks
   let r := (p.output true c K).read (var 0) (Syn.shift u)
   let m := z.read (var 0) (Syn.shift u)
-  refine z.weighted_ranked (z.withTests d) c K J u X q D i (s.attach true m r ((d'.prepared c K).read (var 0) (Syn.shift u)))
+  refine z.weighted_ranked (z.withTests d) c K J u X q D i (s.attach true m r
+    ((d'.prepared c K).read (var 0) (Syn.shift u)) (inst2 storedMatrix (var 0) (Syn.shift u)))
     pos ord (.allI (.impI ?_))
   have row := checks.allOpen.wk.impE Prf.hyp0
   have norm := sims.allOpen.wk.impE Prf.hyp0
