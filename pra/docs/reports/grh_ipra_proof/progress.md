@@ -6737,3 +6737,7 @@ The [shared case](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgeb
 ## Use the sign law in the ordinary orbit estimate
 
 The `bySigns` option of [orbit_from_local_costs](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryOrbitMoments.lean) now accepts [sign cancellation on each side](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSignRows.lean) in the shared range. The filter supplies nonvanishing for the same two matrices as the moment estimates. The computed cuts and order checks are unchanged. The sign law on actual summands and the remaining geometry and cost estimates are open.
+
+## Compute both phase laws on a finite weighted sample
+
+[shift_isometry](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNegacyclicIsometry.lean) proves that a signed cyclic shift preserves the trace metric. [common_phase and opposite_phase](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNegacyclicCorrelation.lean) give exact rational correlation identities after the same rectangular isometry of samples. Adding half a period to the first phase negates the matrix. The sample representation and its transformation under the flag motions still have to be supplied for the orbit calculation.

@@ -18617,6 +18617,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPairContributions
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSignCell
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSignCells
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSignRows
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalNegacyclicIsometry
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalNegacyclicCorrelation
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceJoint
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceKernel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPaddedImage
