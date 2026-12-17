@@ -18,12 +18,13 @@ open_ipra
 open RationalBlockAlgebraDeterminant (isBlockAlgMat)
 open RationalIntegralPlane (coordinates coordinates_linear lattice lattice_chart)
 open RationalDeterminantPrimeIntegral (integerMatrix)
-open RationalIntegralBlocks (integer_basis_trace integerRect)
-open RationalIntegralProjection (rank)
+open RationalIntegralBlocks (integer_basis_trace integer_identity)
+open RationalIntegralProjection (rank_le)
 open RationalIntegralPlane (source_columns source_products sourcePair sourceProducts positiveAction)
 open RationalPrimeValuationOrder (nonzero_of_rationalEq)
 open RationalIntegralPlane (integralPreimage lattice_data transported_products)
-open RationalMatrixAlgebra (matEq matMul matEq_trans determinant_congr_matEq)
+open RationalMatrixAlgebra (matEq matMul matEq_trans determinant_congr_matEq
+  identityMat matMul_id_right matEq_symm)
 open RationalPrimeValuation (nonzero)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
 open RationalMetricPairing (isometry_nonzero)
@@ -39,19 +40,11 @@ variable {U O u N f P A B X : PTm n}
 def similarity (p : TraceProgram n) (P N h : PTm n) :=
   RationalCoupled.traceSimilarity p.E p.a p.C P N h
 
-def sourceActive (p : TraceProgram n) (X : PTm n) (z : FrameModel n) (B u w N h : PTm n) :=
-  let d := u*h
-  let r := z.blocks*h
-  let a := r+r
-  integerRect z.coords w a ⋏ le (rank B d w) a ⋏
-    matEq (sourcePair X (p.g*h) h r d) (matMul B z.coords d w a) d a ⋏
-    nonzero (determinant (sourceProducts X N p.g z.blocks h d) (r+h))
-
 def motionTests (p : TraceProgram n) (l : TraceLift n) (x : CutData n) (c : TraceLift.Corrections n)
     (z : FrameModel n) (s : FrameInput n) (U O u N f X : PTm n) :=
   let h := two*f
   let M := sourceProducts X N p.g z.blocks h (u*h)
-  p.sourceActive X z s.columns u s.width N h ⋏ p.productGeometry l x c z s U O u N f M
+  nonzero (determinant M (z.blocks*h+h)) ⋏ p.productGeometry l x c z s U O u N f M
 
 theorem lattice_nonsingular {G t h : PTm n} (metric : G = lattice N p.g t h)
     (field : Γ ⊢[PRAAx] p.fieldData h) (pos : Γ ⊢[PRAAx] le one p.g)
@@ -81,6 +74,9 @@ theorem weighted_of_similarity (metric : z.metric = lattice N p.g z.blocks (two*
            let W := traceForm (basisTraceGram p.E p.C h) z.metric u h
            let d := u*h
            Γ ⊢[PRAAx] matEq (metricGram W z.motion d d) W d d)
+    (basis : s.columns = sourcePair X (p.g*(two*f)) (two*f) (z.blocks*(two*f)) (u*(two*f)))
+    (count : s.width = z.blocks*(two*f)+z.blocks*(two*f))
+    (coords : z.coords = identityMat s.width)
     (ok : Γ ⊢[PRAAx] p.motionTests l x c z s U O u N f X) :
     Γ ⊢[PRAAx] p.weightedTests l x c z s U O u N f := by
   have dim : Γ ⊢[PRAAx] u ≐ p.g+one+(z.blocks+z.blocks) := by rw [size]; exact .eqRefl _
@@ -91,7 +87,7 @@ theorem weighted_of_similarity (metric : z.metric = lattice N p.g z.blocks (two*
   rw [← chart] at rows gram
   rw [← metric] at gram
   dsimp only [motionTests] at ok
-  ipra_rcases ok as ⟨cols,lift⟩
+  ipra_rcases ok as ⟨det,lift⟩
   let h := two*f
   let W := basisTraceGram p.E p.C h
   have width : Γ ⊢[PRAAx] u*h ≐ p.g*h+h+(z.blocks*h+z.blocks*h) := by
@@ -111,11 +107,14 @@ theorem weighted_of_similarity (metric : z.metric = lattice N p.g z.blocks (two*
   have eq := source_products P pos width hn src.andE₁
   dsimp only at eq
   rw [← chart] at eq
-  dsimp only [sourceActive] at cols
-  ipra_rcases cols as ⟨coords,ranked,pair,det⟩
-  have active : Γ ⊢[PRAAx] p.activeColumns z s.columns u s.width N h :=
-    .andI coords (.andI ranked (.andI (matEq_trans src.andE₂ pair)
-      (nonzero_of_rationalEq det (determinant_congr_matEq _ _ _ eq))))
+  have active : Γ ⊢[PRAAx] p.activeColumns z s.columns u s.width N h := by
+    unfold activeColumns
+    rw [coords,count,basis]
+    have span := matMul_id_right (Γ := Γ) (sourcePair X (p.g*h) h (z.blocks*h) (u*h))
+      (u*h) (z.blocks*h+z.blocks*h)
+    exact .andI (integer_identity _) (.andI (rank_le span)
+      (.andI (matEq_trans src.andE₂ (matEq_symm span))
+        (nonzero_of_rationalEq det (determinant_congr_matEq _ _ _ eq))))
   exact weighted_of_lattice metric field pos
     (.andI (.andI dim (.andI rows lin)) (.andI (.andI iso (.andI gram (.andI active tests))) (lift_of_product eq lift)))
 

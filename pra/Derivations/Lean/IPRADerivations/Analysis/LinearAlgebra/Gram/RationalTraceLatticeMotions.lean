@@ -9,8 +9,9 @@ The two matrices use a common chart computed from the stored similarity. The ran
 hyperbolic pairs and ordinary row values determine the metric. The transport
 extends a positive block with a computed correction in the negative coordinate.
 It fixes the inclusion columns. Its volume is that of the positive block,
-so one volume test supplies both integral inverses. Each source matrix
-determines the two isotropic blocks and the product determinant test.
+so one volume test supplies both integral inverses. Use the two isotropic blocks
+themselves as the generators, with the identity coordinate matrix.
+The index of their lattice in its saturation remains in the joint estimate.
 -/
 
 set_option autoImplicit false
@@ -20,14 +21,14 @@ set_option maxRecDepth 22000
 namespace LeanProofs.IPRA.Analysis.PairedDiscriminants.TraceDiagram
 
 open_ipra
-open RationalMatrixAlgebra (matEq subst_matMul subst_identityMat)
+open RationalMatrixAlgebra (matEq identityMat subst_matMul subst_identityMat)
 open RationalBlockPartitions (subst_upper subst_lower)
 open RationalBlockTriangular (subst_zeroMat)
 open RationalBlockMatrices (subst_hcatMat subst_blockDiagMat)
 open RationalBorderMetric (nonzero_of_abs)
 open RationalSplitColumn (unitVolume)
 open RationalIntegralPlane (positive_volume positiveAction subst_positiveAction positive_preimage positive_linear
-  lattice subst_ambient coordinates subst_change middleChange)
+  sourcePair lattice subst_ambient coordinates subst_change middleChange)
 open RationalBlockAlgebraDeterminant (isBlockAlgMat isBlockAlgMat_matMul)
 open RationalStarAlgebraTraceForm (traceForm basisTraceGram)
 open MomentParameters (shared)
@@ -46,21 +47,47 @@ def LatticePair.motions (v : LatticePair 2) (g : PTm 2) : MotionPair 2 :=
   ⟨g+one+(v.blocks+v.blocks),v.blocks,coordinates storedMatrix N g v.blocks h,
     lattice N g v.blocks h,positiveAction v.positive N g v.blocks h,v.X,v.Y⟩
 
-structure LatticeInputs (n : ℕ) extends FrameInputs n where
-  first : PTm n
-  second : PTm n
+structure FrameMaps (n : ℕ) where
+  inclusion : PTm n
+  values : PTm n
+  coords : PTm n
+  image : PTm n
+  correction : PTm n
+  ambient : PTm n
+  difference : PTm n
+  test : PTm n
+
+def FrameMaps.input (s : FrameMaps n) (X p h r d : PTm n) : FrameInput n :=
+  ⟨⟨s.inclusion,sourcePair X p h r d,r+r,s.values,s.coords,s.image,s.correction⟩,
+    s.ambient,s.difference,s.test⟩
+
+structure LatticeInputs (n : ℕ) where
+  O : PTm n
+  E : PTm n
+  projection : PTm n
+  forward : FrameMaps n
+  back : FrameMaps n
   left : TraceLift.Corrections n
   right : TraceLift.Corrections n
 
-def LatticeInputs.attach (s : LatticeInputs n) (z : MotionPair n) (r : PairRow n) : Attachments n :=
-  ⟨s.pair z.X z.Y r.M (z.u*(two*r.f)),s.first,s.second,s.left,s.right⟩
+/-- The forward transition pays the index of the second pair.
+The reverse transition pays that of the first. -/
+def LatticeInputs.frames (s : LatticeInputs n) (z : MotionPair n) (g h : PTm n) : FrameInputs n :=
+  let input := fun (f : FrameMaps n) X => f.input X (g*h) h (z.blocks*h) (z.u*h)
+  ⟨s.O,s.E,s.projection,input s.forward z.Y,input s.back z.X⟩
+
+def LatticeInputs.attach (s : LatticeInputs n) (z : MotionPair n) (r : PairRow n)
+    (g : PTm n) : Attachments n :=
+  let h := two*r.f
+  let a := z.blocks*h+z.blocks*h
+  ⟨(s.frames z g h).pair z.X z.Y r.M (z.u*h),identityMat a,identityMat a,s.left,s.right⟩
 
 namespace MotionPair
 
 def latticeDataAt (z : MotionPair n) (mix : Bool) (d : TraceDiagram n) (r : PairRow n)
     (s : LatticeInputs n) (A X q D i : PTm n) :=
   let h := two*r.f
-  let w := (z.weightedFrame h (s.attach z r)).witness X q D i
+  let w := (z.weightedFrame h (s.attach z r d.g)).witness X q D i
   let t := z.installWeighted d h
   let p := t.atRow mix r
   let O := (t.frames mix r w).O
@@ -88,10 +115,10 @@ theorem weighted_data {mix : Bool} {z : MotionPair n} {d : TraceDiagram n} {r : 
     (ord : Γ ⊢[PRAAx] ((z.installWeighted d (two*r.f)).atRow mix r).orderData r.f X q D i)
     (norm : Γ ⊢[PRAAx] RationalCoupled.traceSimilarity d.E d.a d.C P r.N (two*r.f))
     (tests : Γ ⊢[PRAAx] z.latticeDataAt mix d r s A X q D i) :
-    Γ ⊢[PRAAx] d.weightedData mix r ((z.weightedFrame (two*r.f) (s.attach z r)).witness X q D i) := by
+    Γ ⊢[PRAAx] d.weightedData mix r ((z.weightedFrame (two*r.f) (s.attach z r d.g)).witness X q D i) := by
   dsimp only [latticeDataAt] at tests
   ipra_rcases tests as ⟨pos,lin,hx,hy,unit,src,left,right,joint⟩
-  let w := (z.weightedFrame (two*r.f) (s.attach z r)).witness X q D i
+  let w := (z.weightedFrame (two*r.f) (s.attach z r d.g)).witness X q D i
   let p := (z.installWeighted d (two*r.f)).atRow mix r
   have field := (TraceProgram.of_order r.N ord).andE₁
   have dim : Γ ⊢[PRAAx] z.u ≐ d.g+one+(z.blocks+z.blocks) := by rw [size]; exact .eqRefl _
@@ -104,15 +131,15 @@ theorem weighted_data {mix : Bool} {z : MotionPair n} {d : TraceDiagram n} {r : 
   have nw := TraceProgram.lattice_nonsingular (p := p) (G := z.G) (N := r.N)
     (t := z.blocks) metric field pos dim
   have lifts := source_lifts nw vol src
-  ipra_rcases s.toFrameInputs.reductions hm lifts as ⟨red,isoX,isoY⟩
+  ipra_rcases (s.frames z d.g (two*r.f)).reductions hm lifts as ⟨red,isoX,isoY⟩
   have l := TraceProgram.weighted_of_similarity (p := p) (z := w.firstModel)
     (B := A) (A := z.transport) (X := z.X) (P := P) (f := r.f) (N := r.N) (u := z.u)
     metric chart size field pos hn norm rfl transport red.andE₁.andE₁ nw cols
-    red.andE₁.andE₂.andE₁ (isBlockAlgMat_matMul alg ext hx) isoX left
+    red.andE₁.andE₂.andE₁ (isBlockAlgMat_matMul alg ext hx) isoX rfl rfl rfl left
   have m := TraceProgram.weighted_of_similarity (p := p) (z := w.secondModel)
     (B := A) (A := z.transport) (X := z.Y) (P := P) (f := r.f) (N := r.N) (u := z.u)
     metric chart size field pos hn norm rfl transport red.andE₂.andE₁ nw cols
-    red.andE₂.andE₂.andE₁ (isBlockAlgMat_matMul alg ext hy) isoY right
+    red.andE₂.andE₂.andE₁ (isBlockAlgMat_matMul alg ext hy) isoY rfl rfl rfl right
   exact .andI l (.andI m (.andI red joint))
 
 theorem weighted_tests {z : MotionPair n} {d : TraceDiagram n} {r : PairRow n}
@@ -125,7 +152,7 @@ theorem weighted_tests {z : MotionPair n} {d : TraceDiagram n} {r : PairRow n}
     (ord : Γ ⊢[PRAAx] ((z.installWeighted d (two*r.f)).atRow true r).orderData r.f X q D i)
     (norm : Γ ⊢[PRAAx] RationalCoupled.traceSimilarity d.E d.a d.C P r.N (two*r.f))
     (tests : Γ ⊢[PRAAx] z.latticeTests d r s A X q D i) :
-    Γ ⊢[PRAAx] z.weightedTests d r (s.attach z r) X q D i := by
+    Γ ⊢[PRAAx] z.weightedTests d r (s.attach z r d.g) X q D i := by
   exact .andI (weighted_data metric chart transport size hm hn ord norm tests.andE₁) tests.andE₂
 
 end MotionPair
