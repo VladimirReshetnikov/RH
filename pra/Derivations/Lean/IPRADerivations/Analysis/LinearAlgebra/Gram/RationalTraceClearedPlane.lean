@@ -29,8 +29,6 @@ open RationalLocalJacobi (hcatMat_assoc hcatMat_zeroMat matEq_dim_congr)
 open RationalLocalLattice (matMul_hcat_blockDiag)
 open RationalMatrixAlgebra
 open RationalSelectedTests (scale_hcat)
-open private matEq_vcat_hcat_blockLowerTri from
-  IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalDefect
 open private positive_natCode_of_pos from
   IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMetricTraceInequalities
 
@@ -44,9 +42,8 @@ theorem change_lower (P h : PTm n) (hn : Γ ⊢[PRAAx] le one N) :
   intro I
   let s := reciprocal (natCode N)
   let Q := scaleMat s I h h
-  have row := matEq_trans (matMul_congr_right (Γ := Γ) (lower h h) h (h+h) (h+h)
-    (matEq_symm (matEq_vcat_hcat_blockLowerTri (scaleMat s P h h) Q I h h)))
-    (bot _ _ h h (h+h))
+  have row := bot (Γ := Γ) (hcatMat (scaleMat s P h h) (zeroMat h h) h h h)
+    (hcatMat Q I h h h) h h (h+h)
   have inv := multiply_reciprocal_right _ (positive_nonzero (positive_natCode_of_pos N hn))
   have cancel := matEq_trans (scaleMat_scaleMat (natCode N) s I h h)
     (matEq_trans (scaleMat_congr_matEq (rationalEq_of_eq inv) (matEq_refl I h h)) (scaleMat_one I h h))

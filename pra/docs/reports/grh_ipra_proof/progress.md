@@ -6047,3 +6047,7 @@ Both modules were elaborated alone against cached imports, exit 0, no warnings; 
 ## Derive both integrality tests from integral columns
 
 The [last coordinate of the plane change](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceClearedPlane.lean) has numerator x + Ny independently of the similarity. [integral_products](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceIntegralCoordinates.lean) proves the two integrality conclusions used by the frame determinant for any integral column matrix. It remains to relate the inverse chart columns to the transported lattice.
+
+## Identify the selected columns of the inverse chart
+
+[plane_seed](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTracePlaneSeed.lean) proves that the seed of the chart is the fixed inclusion of the dual and negative coordinates. [transported_products](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTracePlaneTransport.lean) deduces the two projected integrality tests from the preimage of that one matrix under the transport and the integral inverse of the frame lift. This works even if the transport inverse has denominators on other columns. The row program still needs to apply it to both lifts.
