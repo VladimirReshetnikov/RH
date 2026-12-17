@@ -18419,6 +18419,9 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalRemovalGram
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalRemovalBorder
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalBorderForm
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalStabilizedBorder
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalReaderDual
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalStabilizedRows
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalStabilizedPairing
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceJoint
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceKernel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPaddedImage

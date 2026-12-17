@@ -6349,3 +6349,7 @@ The reference [orthogonal lift](../../../../grh/Lean/grh/src/New/Spanning/Remain
 ## Stabilize a matrix border by a dual pair
 
 [det_wide_gram_matrix](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLocalJacobi.lean) extends the scalar stabilization argument to the [arbitrary matrix border](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalBorderForm.lean) needed for a trace form. The scalar statement follows by specialization. [stabilized_abs](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalStabilizedBorder.lean) eliminates the sign of the permutation, so adjoining the dual pair has no cost in the absolute determinant.
+
+## Allow rational dual columns in the stabilized pairing
+
+[dual_reader and stabilized_perp](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalReaderDual.lean) use the inverse of the ambient metric on the transpose of the reader. [stabilized_rows](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalStabilizedRows.lean) puts the reader first by a permutation. [stabilized_pairing](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalStabilizedPairing.lean) then computes the absolute determinant against the common columns followed by any section. It equals the pairing of the common and retained columns with that section. No integrality of the inverse metric is required, which matters for trace forms.
