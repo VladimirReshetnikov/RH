@@ -7025,3 +7025,7 @@ When the origin is the identity and the action uses the same table, [each matrix
 ## Compute the relative product at a single place
 
 [Look up the pair of products at the identity pair](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixCodeInverse.lean) to avoid storing a second matrix. [The accepted codes are closed under multiplication and inverse](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixCodeRelative.lean), and multiplying by A undoes the relative product A⁻¹B in both orders. The vector transport now holds at a single matrix slot. The simultaneous list and its indexing are still needed.
+
+## Translate the complete tuple at one modulus
+
+[The origin stores an identity matrix in every slot](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixCodeTuple.lean). [Pack the forward or inverse product at every place](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixCodeTranslation.lean) and recover each product by reading the corresponding digit. Either translation undoes the other on valid tuples. It remains to pair the two moduli and enumerate their simultaneous codes.
