@@ -17735,6 +17735,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSquareInverse
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockBases
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalProjectionChange
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalInducedIsometry
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMeasuredMetric
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockProjection
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockEntries
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockTransport
@@ -19934,6 +19935,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCyclicGauge
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTranslatedBudget
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCyclicBudget
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalGaugeTranslations
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTranslatedReadout
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCyclicColumnBound
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCyclicImageCaps
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.RationalScaledTermBound

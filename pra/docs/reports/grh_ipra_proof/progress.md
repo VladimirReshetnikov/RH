@@ -7447,3 +7447,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Construct the class generators from tagged transitions
 
 [Each class generator](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisClassGenerator.lean) is a primitive recursive matrix. Its supported block is the transfer from the small matrices, and every other block vanishes. [The generator list](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisClassActions.lean) satisfies the class permutation hypotheses from the distinct destination tags and orthogonality of the small matrices. The prime only enters when [checking the supported transitions](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisPermutationFamily.lean).
+
+## Transport a local measurement and its metric
+
+[Integral maps in both directions](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTranslatedReadout.lean) transport a list of translated measurements from a square test to a rectangular one. For the length estimate [a rational injection admits a metric with prescribed pullback](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMeasuredMetric.lean). The extension is symmetric for a symmetric input. Positive pivots are obtained in the square case.
