@@ -5805,3 +5805,7 @@ For a fixed prime q, [scalar congruence](../../../Derivations/Lean/IPRADerivatio
 ## Construct the lift columns from the kernel basis
 
 [chart_columns](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceChartColumns.lean) uses the frame product and the bordered trace metric to obtain an integral basis of the kernel. [The split](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSlice.lean) cuts both the projection and the constraints at the chosen column and divides that basis into matching row blocks. The resulting columns are integral, annihilated by the constraint matrix and mapped to the computed image. This works at every split of the ambient dimension.
+
+## Use computed preimages on both sides of a trace diagram
+
+[geometric_of_sliced](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSlicedGeometry.lean) supplies the integral preimages, lift equations, image and inverse. [lattice_of_slices](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceDiagramSlice.lean) combines these results with the data shared by both sides. This construction applies to both mixed and diagonal comparisons. Evaluating the chart and then splitting gives the same lift as splitting at the program level before evaluation.

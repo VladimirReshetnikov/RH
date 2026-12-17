@@ -39,7 +39,7 @@ def frames (d : TraceDiagram n) (mix : Bool) (r : PairRow n) (w : Witness n) :=
   let p := d.atRow mix r
   w.pair.frames (p.side p.left d.U r.N h) (p.side p.right V r.N h) ((d.g+one)*h) d.width (w.u*h)
 
-def latticeData (d : TraceDiagram n) (mix : Bool) (r : PairRow n) (w : Witness n) :=
+def jointData (d : TraceDiagram n) (mix : Bool) (r : PairRow n) (w : Witness n) :=
   let h := two*r.f
   let j := d.blocks*h
   let V := if mix then d.V else d.U
@@ -49,11 +49,17 @@ def latticeData (d : TraceDiagram n) (mix : Bool) (r : PairRow n) (w : Witness n
   let z := d.frames mix r w
   let X := p.side p.left d.U r.N h
   let Y := p.side p.right V r.N h
-  p.geometric d.left (keys r).left w.left w.firstModel w.pair.back d.U z.O w.u r.N r.f ⋏
-    p.geometric d.right (keys r).right w.right w.secondModel w.pair.forward V z.O w.u r.N r.f ⋏
-    isBlockAlgMat d.E d.a d.blocks d.blocks h d.form ⋏ integerMatrix d.form j ⋏
+  isBlockAlgMat d.E d.a d.blocks d.blocks h d.form ⋏ integerMatrix d.form j ⋏
     isBlockAlgMat d.E d.a d.blocks (d.g+one) h z.O ⋏ symmetric J j ⋏ positivePivots J j ⋏
     w.pair.checks X Y H d.U V ((d.g+one)*h) j d.width (two*h) (w.u*h) r.M
+
+def latticeData (d : TraceDiagram n) (mix : Bool) (r : PairRow n) (w : Witness n) :=
+  let V := if mix then d.V else d.U
+  let p := d.atRow mix r
+  let z := d.frames mix r w
+  p.geometric d.left (keys r).left w.left w.firstModel w.pair.back d.U z.O w.u r.N r.f ⋏
+    p.geometric d.right (keys r).right w.right w.secondModel w.pair.forward V z.O w.u r.N r.f ⋏
+    d.jointData mix r w
 
 def geometry (d : TraceDiagram n) (mix : Bool) (r : PairRow n) (w : Witness n) :=
   (d.atRow mix r).orderData r.f w.dualFrame w.dualRows w.dualScale w.imaginary ⋏
@@ -72,7 +78,7 @@ theorem lifts {w : Witness n} {mix : Bool}
     (Γ ⊢[PRAAx] p.action r.N h V ⋏ p.frames r z V (w.u*h) ⋏
       lifted d.left (p.side p.left d.U r.N h) z.τ ⋏ lifted d.right (p.side p.right V r.N h) z.σ) := by
   intro h b V p z lifted
-  dsimp only [geometry,latticeData] at ok
+  dsimp only [geometry,latticeData,jointData] at ok
   ipra_rcases ok as ⟨order,scale,weights,gl,gr,alg,int,embed,sym,piv,pair⟩
   have data := TraceProgram.of_order r.N order
   ipra_rcases data as ⟨field,top,real⟩
