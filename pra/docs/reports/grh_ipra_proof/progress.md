@@ -6361,3 +6361,7 @@ The reference [orthogonal lift](../../../../grh/Lean/grh/src/New/Spanning/Remain
 ## Complete an integral section with the border in the middle
 
 [rest_basis](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalSplitCompletion.lean) selects a basis of the complementary kernel while keeping a prescribed section and reader. [complete_section](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalBorderCompletion.lean) inserts the pure border between the section and the kernel and constructs both the integral matrix and its inverse. The application must choose the section so that the kernel obeys the two orthogonality conditions.
+
+## Compute the complement in the retracted Jacobi identity
+
+[joint_completion](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalJointComplement.lean) combines the integral retraction with the pairing rows. [completed_jacobi](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalRetractedJacobi.lean) constructs the integral complement and proves both orthogonality relations and the determinant identity. It uses the section determinant of the common and retained columns. The trace application still needs its positive value, the original bordered determinant and the concrete orthogonality data.
