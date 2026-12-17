@@ -572,6 +572,7 @@ structure used by the [graph determinant bounds](Gram/RationalGraphSizes.lean).
 [Diagonal lattice pairs](Gram/RationalTraceLatticeDiagonal.lean) use the stored trace similarity to compute the two frame models and keep the index tests on their original rows.
 [Plane projections](Gram/RationalTraceIntegralCoordinates.lean) send integral columns to integral constraint rows and integral scaled negative rows, without an integrality test on the similarity.
 [The inverse chart](Gram/RationalTracePlaneSeed.lean) selects the standard integral inclusions. [Transporting them](Gram/RationalTracePlaneTransport.lean) only needs integrality of their common preimage and of the inverse of each lift.
+[Each pair](Gram/RationalTraceLatticeMotions.lean) now supplies one integral preimage. The two frame lifts supply the inverse matrices for [both projection estimates](Gram/RationalTraceSimilarityTests.lean).
 [Positivity of sums](Gram/RationalBlockPositive.lean) yields
 [positivity of the bordered metric](Gram/RationalTraceBorderPositive.lean).
 [Pairing with half the trace rows](Gram/RationalHalfGram.lean),

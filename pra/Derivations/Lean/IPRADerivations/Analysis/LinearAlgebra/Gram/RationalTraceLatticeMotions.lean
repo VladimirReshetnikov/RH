@@ -5,7 +5,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceWeightedRows
 /-! # Mixed and diagonal motions on the distinguished plane lattice
 
 The two matrices use a common chart computed from the stored similarity. The rank, number of
-hyperbolic pairs and ordinary row values determine the metric.
+hyperbolic pairs and ordinary row values determine the metric. The transport
+only has to pull the fixed inclusion columns back to integral columns once per pair.
 -/
 
 set_option autoImplicit false
@@ -19,7 +20,7 @@ open RationalMatrixAlgebra (matEq subst_matMul subst_identityMat)
 open RationalBlockPartitions (subst_upper subst_lower)
 open RationalBlockTriangular (subst_zeroMat)
 open RationalBlockMatrices (subst_hcatMat subst_blockDiagMat)
-open RationalIntegralPlane (lattice subst_ambient coordinates subst_change middleChange)
+open RationalIntegralPlane (integralPreimage lattice subst_ambient coordinates subst_change middleChange)
 open MomentParameters (shared)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -46,7 +47,7 @@ def latticeDataAt (z : MotionPair n) (mix : Bool) (d : TraceDiagram n) (r : Pair
   let p := t.atRow mix r
   let O := (t.frames mix r w).O
   let V := if mix then d.V else d.U
-  le one d.g ⋏
+  le one d.g ⋏ integralPreimage z.transport d.g z.blocks z.u h ⋏
     p.motionTests d.left (keys r).left w.left w.firstModel w.pair.back d.U O z.u r.N r.f ⋏
     p.motionTests d.right (keys r).right w.right w.secondModel w.pair.forward V O z.u r.N r.f ⋏
     t.jointData mix r w
@@ -66,12 +67,19 @@ theorem weighted_data {mix : Bool} {z : MotionPair n} {d : TraceDiagram n} {r : 
     (tests : Γ ⊢[PRAAx] z.latticeDataAt mix d r s X q D i) :
     Γ ⊢[PRAAx] d.weightedData mix r ((z.weightedFrame (two*r.f) s).witness X q D i) := by
   dsimp only [latticeDataAt] at tests
-  ipra_rcases tests as ⟨pos,left,right,joint⟩
+  ipra_rcases tests as ⟨pos,pre,left,right,joint⟩
+  let w := (z.weightedFrame (two*r.f) s).witness X q D i
+  let p := (z.installWeighted d (two*r.f)).atRow mix r
+  have pair := joint.andE₂.andE₂.andE₂.andE₂.andE₂
   have field := (TraceProgram.of_order r.N ord).andE₁
-  have l := TraceProgram.weighted_of_similarity (z := _) (by exact metric) (by exact chart)
-    (by exact size) field pos hn norm left
-  have m := TraceProgram.weighted_of_similarity (z := _) (by exact metric) (by exact chart)
-    (by exact size) field pos hn norm right
+  have l := TraceProgram.weighted_of_similarity (p := p) (z := w.firstModel)
+    (A := z.transport) (X := z.X) (P := P) (f := r.f) (N := r.N) (u := z.u)
+    metric chart size field pos hn norm rfl pre
+    pair.andE₁.andE₂.andE₁ left
+  have m := TraceProgram.weighted_of_similarity (p := p) (z := w.secondModel)
+    (A := z.transport) (X := z.Y) (P := P) (f := r.f) (N := r.N) (u := z.u)
+    metric chart size field pos hn norm rfl pre
+    pair.andE₂.andE₁.andE₂.andE₁ right
   exact .andI l (.andI m joint)
 
 theorem weighted_tests {z : MotionPair n} {d : TraceDiagram n} {r : PairRow n}

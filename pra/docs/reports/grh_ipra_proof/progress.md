@@ -6065,3 +6065,7 @@ The kernel lift cannot produce this, since it assumes V. The proof uses `residue
 So for the unit U ∈ E^× of the trace calculation, which is in general not a scalar, the hypotheses of `tower_word_residual` reduce to an inverse of its residue in the residue field.
 
 The three modules were elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound` for `coeff_add_one_scaled_right`, `coeff_add_cancel_left`, `geometric_partial`, `unit_lift_two_step`, `tower_parameter_unit`.
+
+## Use one preimage for both lifts on each ordinary pair
+
+The [lattice data](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceLatticeMotions.lean) use the integral preimage of the fixed columns once per pair. The [motion proof](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSimilarityTests.lean) derives nonsingularity from the trace order and the isometry. Both masks now obtain all four projected integrality statements from the shared preimage and the inverses already required by the common reduction. The transport still needs to realize that preimage. Neither the rank lower bound nor the estimates for the actual family follow from the projection result alone.

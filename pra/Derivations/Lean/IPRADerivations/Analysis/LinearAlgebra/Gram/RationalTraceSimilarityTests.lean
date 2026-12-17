@@ -1,4 +1,5 @@
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceImaginaryNorm
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTracePlaneTransport
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceLatticeTests
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceLatticeLinear
 
@@ -13,13 +14,19 @@ namespace LeanProofs.IPRA.Analysis.PairedDiscriminants.TraceProgram
 open_ipra
 open RationalBlockAlgebraDeterminant (isBlockAlgMat)
 open RationalIntegralPlane (coordinates coordinates_linear lattice lattice_chart)
-open RationalMatrixAlgebra (matEq)
+open RationalDeterminantPrimeIntegral (integerMatrix)
+open RationalIntegralBlocks (integer_basis_trace)
+open RationalIntegralPlane (integralPreimage lattice_data transported_products)
+open RationalMatrixAlgebra (matEq matMul)
+open RationalMetricPairing (isometry_nonzero)
+open RationalPositiveDefiniteInverse (ratInv)
+open RationalSymmetricFactorization (symmetric_positive_nonzero)
 open RationalMatrixTraceAndProjectors (metricGram)
 open RationalStarAlgebraTraceForm (basisTraceGram basisTraceGram_symmetric traceForm)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {p : TraceProgram n} {z : FrameModel n}
 variable {l : TraceLift n} {x : CutData n} {c : TraceLift.Corrections n} {s : FrameInput n}
-variable {U O u N f P : PTm n}
+variable {U O u N f P A X : PTm n}
 
 def similarity (p : TraceProgram n) (P N h : PTm n) :=
   RationalCoupled.traceSimilarity p.E p.a p.C P N h
@@ -30,13 +37,16 @@ def motionTests (p : TraceProgram n) (l : TraceLift n) (x : CutData n) (c : Trac
   let W := traceForm (basisTraceGram p.E p.C h) z.metric u h
   let d := u*h
   isBlockAlgMat p.E p.a u u h z.motion ⋏ matEq (metricGram W z.motion d d) W d d ⋏
-    p.columnGeometry z s.columns u s.width N h ⋏ p.liftGeometry l x c z s U O u N f
+    p.activeColumns z s.columns u s.width N h ⋏ p.liftGeometry l x c z s U O u N f
 
 theorem weighted_of_similarity (metric : z.metric = lattice N p.g z.blocks (two*f))
     (chart : z.chart = coordinates P N p.g z.blocks (two*f))
     (size : u = p.g+one+(z.blocks+z.blocks))
     (field : Γ ⊢[PRAAx] p.fieldData (two*f)) (pos : Γ ⊢[PRAAx] le one p.g)
     (hn : Γ ⊢[PRAAx] le one N) (norm : Γ ⊢[PRAAx] p.similarity P N (two*f))
+    (motion : z.motion = matMul A X (u*(two*f)) (u*(two*f)) (u*(two*f)))
+    (pre : Γ ⊢[PRAAx] integralPreimage A p.g z.blocks u (two*f))
+    (inv : Γ ⊢[PRAAx] integerMatrix (ratInv X (u*(two*f))) (u*(two*f)))
     (ok : Γ ⊢[PRAAx] p.motionTests l x c z s U O u N f) :
     Γ ⊢[PRAAx] p.weightedTests l x c z s U O u N f := by
   have dim : Γ ⊢[PRAAx] u ≐ p.g+one+(z.blocks+z.blocks) := by rw [size]; exact .eqRefl _
@@ -48,8 +58,23 @@ theorem weighted_of_similarity (metric : z.metric = lattice N p.g z.blocks (two*
   rw [← metric] at gram
   dsimp only [motionTests] at ok
   ipra_rcases ok as ⟨lin,iso,cols,lift⟩
+  let h := two*f
+  let W := basisTraceGram p.E p.C h
+  have data := lattice_data N star.andE₁.andE₁ pos dim
+  rw [← metric] at data
+  have nt := symmetric_positive_nonzero W h T field.andE₂.andE₂.andE₂.andE₂
+  have nw := trace_nonsingular (integer_basis_trace star field.andE₂.andE₂.andE₂.andE₁
+    field.andE₂.andE₂.andE₁) data.andE₂.andE₁ nt data.andE₂.andE₂
+  have width : Γ ⊢[PRAAx] u*h ≐ p.g*h+h+(z.blocks*h+z.blocks*h) := by
+    ipra_rw [dim]; ipra_ring
+  have nz := (z.chart.weighted W z.blocks h (u*h)).chart_nonzero width gram nw
+  have move := isometry_nonzero nw iso
+  have prod := transported_products (P := P) (T := W) pos dim hn pre inv
+  dsimp only at prod
+  rw [← chart,← motion] at prod
+  have tests := prod nz move
   exact weighted_of_lattice metric field pos
-    (.andI (.andI dim (.andI rows lin)) (.andI (.andI iso (.andI gram cols)) lift))
+    (.andI (.andI dim (.andI rows lin)) (.andI (.andI iso (.andI gram (.andI cols tests))) lift))
 
 #print axioms weighted_of_similarity
 

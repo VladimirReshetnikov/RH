@@ -32,8 +32,8 @@ theorem weighted_section
   let d := u*h
   let k := p.g*h
   let X := z.traceHead T k h d
-  dsimp only [weightedFrame,frameGeometry,columnGeometry] at frame
-  ipra_rcases frame as ⟨lin,hg,ig,unit,sym,iso,gram,ic,upper,columns,prod,top,bot⟩
+  dsimp only [weightedFrame,frameGeometry,columnGeometry,activeColumns] at frame
+  ipra_rcases frame as ⟨lin,hg,ig,unit,sym,iso,gram,⟨ic,upper,columns,prod⟩,top,bot⟩
   unfold linear at lin
   ipra_rcases lin as ⟨size,rows,move⟩
   unfold fieldData at field

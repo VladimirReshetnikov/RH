@@ -84,7 +84,7 @@ end FrameModel
 
 namespace TraceProgram
 
-def columnGeometry (p : TraceProgram n) (z : FrameModel n) (B u w N h : PTm n) :=
+def activeColumns (p : TraceProgram n) (z : FrameModel n) (B u w N h : PTm n) :=
   let d := u*h
   let k := p.g*h
   let r := z.blocks*h
@@ -93,7 +93,13 @@ def columnGeometry (p : TraceProgram n) (z : FrameModel n) (B u w N h : PTm n) :
   let M := z.chart.products Y N h r d
   integerRect z.coords w a ⋏ le (rank B d w) a ⋏
     matEq (z.chart.isotropicPair z.motion k h d r) (matMul B z.coords d w a) d a ⋏
-    nonzero (determinant M (r+h)) ⋏ integerRect (matMul z.chart.constraint Y r d (r+h)) r (r+h) ⋏
+    nonzero (determinant M (r+h))
+
+def columnGeometry (p : TraceProgram n) (z : FrameModel n) (B u w N h : PTm n) :=
+  let d := u*h
+  let r := z.blocks*h
+  let Y := z.chart.pulled z.motion (p.g*h) h d r
+  p.activeColumns z B u w N h ⋏ integerRect (matMul z.chart.constraint Y r d (r+h)) r (r+h) ⋏
     integerRect (scaleMat (natCode N) (matMul z.chart.negPart Y h d (r+h)) h (r+h)) h (r+h)
 
 def frameGeometry (p : TraceProgram n) (z : FrameModel n) (B u w N h : PTm n) :=
