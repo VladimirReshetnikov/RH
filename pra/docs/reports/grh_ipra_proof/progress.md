@@ -7127,3 +7127,7 @@ Move [rectangular compression](../../../Derivations/Lean/IPRADerivations/Analysi
 ## Build rectangular kernels on the paired group
 
 [Simultaneous reindexing of a rectangular matrix gives both the forward and transpose identities](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPermutationIntertwining.lean). [Construct the matrix entry by entry](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRegularKernel.lean) from any function of the row copy, the column copy and the relative group element. All such matrices satisfy the identities, even with distinct numbers of copies. Square kernels commute with the group action.
+
+## Construct a representation from a list of generators
+
+[An operator and its transpose preserving a column span commute with the orthogonal projector onto it](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCommutingRange.lean). [Compute the metric and the restricted action on a selected basis](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSelectedAction.lean). [Apply both facts to the rectangular relative kernel of the paired matrix group](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRegularSpan.lean). The entries can be arbitrary and redundant. The two modulus bounds suffice for all four metric and action tests. This still leaves the identification of the required space and estimates for the specific input columns.
