@@ -10,6 +10,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrbitTests
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMeasuredMetric
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisMeasurement
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisRotations
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadRamifiedIndex
 
 /-! # Direct selection from two restricted moments and finite orbit tests
 
@@ -339,31 +340,37 @@ theorem tested_actions (Z ρ u : PTm 1) (target : Measurement 1)
 open SpreadColumnBasis (scalarMoves scalarTest scalarBasis scalar_laws scalar_gauges repeated_inputs)
 open RationalCyclicAction (weightedProjection ramifiedScale pricedRestriction onRamified)
 
-omit iso e per trace in
-/-- Selection with one box of scalar residues per enlarged-level class.
-All generator matrices, the short basis and the local tests are computed.
-The lift need only be integral on the restricted ramified subspace. -/
-theorem tested_residues (Z ρ u : PTm 1) (target : Measurement 1)
+section ScalarResidues
+
+variable (Z ρ u : PTm 1) (target : Measurement 1)
     (eq : Γ ⊢[PRAAx] matEq (scaleMat ρ Z m s) A m s)
     (pos : Γ ⊢[PRAAx] rationalLE scalarZero u)
     (primeℓ : Γ ⊢[PRAAx] prime ℓ)
-    {shape rows c B k₀ h a Y X C Q : PTm 1}
+    {shape rows c B k₀ h a Y₀ X C₀ Q : PTm 1}
     (dim : Γ ⊢[PRAAx] s ≐ sumWidth shape rows c (pw (succ z) f * B))
     (cell : Γ ⊢[PRAAx] lt c (tableSize shape))
     (occupied : Γ ⊢[PRAAx] le one (length (familyAt shape rows c)))
     (hk : Γ ⊢[PRAAx] le one k₀) (places : Γ ⊢[PRAAx] le one f) (hh : Γ ⊢[PRAAx] le one h)
     (rowCount : Γ ⊢[PRAAx] le rows (f*k₀)) (boxes : Γ ⊢[PRAAx] boxesByColour shape c f a)
-    (inputs : Γ ⊢[PRAAx] listInputs ℓ shape rows c Y X C Q k₀ f (sourceBase k₀ f h) B)
+    (inputs : Γ ⊢[PRAAx] listInputs ℓ shape rows c Y₀ X C₀ Q k₀ f (sourceBase k₀ f h) B)
     (form : Γ ⊢[PRAAx] matEq (sumMetric shape rows c (pw (succ z) f * B)) (metricGram G Z m s) s s)
     (read : Γ ⊢[PRAAx] target.checks U ℓ R L m N y)
     (metric : Γ ⊢[PRAAx] matEq
       (sumMetric target.shape target.rows target.cell target.classes) G m m)
-    {weights factor V K : PTm 1}
+    {weights factor V : PTm 1}
     (proj : Γ ⊢[PRAAx] weightedProjection U ℓ (matMul E F m m m) weights factor m N y)
+
+include eq pos primeℓ dim cell occupied hk places hh rowCount boxes inputs form read metric proj
+
+omit iso e per trace in
+/-- Selection with one box of scalar residues per enlarged-level class.
+All generator matrices, the short basis and the local tests are computed.
+The lift need only be integral on the restricted ramified subspace. -/
+theorem tested_residues {K : PTm 1}
     (price : Γ ⊢[PRAAx] pricedRestriction ℓ K s β) :
     let T := scalarMoves shape rows c z f B
-    let test := scalarTest ℓ shape rows c C Q k₀ f z B
-    let basis := scalarBasis shape rows c Y X k₀ f z B
+    let test := scalarTest ℓ shape rows c C₀ Q k₀ f z B
+    let basis := scalarBasis shape rows c Y₀ X k₀ f z B
     let pool := matMul (candidates (matMul E F m m m) Z T m s f) basis m s s
     let J := measuredMetric (scaleMat u G m m) R L m
     (Γ ⊢[PRAAx] ramifiedScale Z T factor V m s f) →
@@ -384,6 +391,34 @@ theorem tested_residues (Z ρ u : PTm 1) (target : Measurement 1)
     firstPlace otherPlace ref orbit Z ρ u eq inv (measured_scaled u G cost.andE₁) pos primeℓ dim
     room repeated form cost.andE₂
 
+open SpreadRamifiedIndex (Index LevelMap Augmentation allowance index_restriction)
+
+omit iso e per trace in
+/-- Pay exactly the exponent of the source index program as the allowance
+per translate. The level is one more than the period of the rotations. -/
+theorem tested_index (cutoff disc modulus steps height : PTm 1)
+    (levelData : LevelMap 1) (aug : Augmentation 1) :
+    let I : Index 1 := ⟨succ (succ z),cutoff,disc,modulus,steps,height,base S n t⟩
+    let β := allowance I ℓ f s
+    let T := scalarMoves shape rows c z f B
+    let test := scalarTest ℓ shape rows c C₀ Q k₀ f z B
+    let basis := scalarBasis shape rows c Y₀ X k₀ f z B
+    let pool := matMul (candidates (matMul E F m m m) Z T m s f) basis m s s
+    let J := measuredMetric (scaleMat u G m m) R L m
+    (Γ ⊢[PRAAx] ramifiedScale Z T factor V m s f) →
+    (Γ ⊢[PRAAx] SpreadRamifiedIndex.checks I levelData aug ℓ (target.frame ℓ) V test T m s (succ z) f) →
+    (Γ ⊢[PRAAx] selectionResult S n t M U G H E F T N m s v y f ℓ J R L
+      (multiply u (bound (natCode (sourceBound k₀ f h a)) f)) β pool s) := by
+  intro I β T test basis pool J scale localChecks
+  have data := index_restriction I levelData aug primeℓ localChecks
+  exact tested_residues S n t M U p q D D' O G H E F A N m s v y w z f ℓ R L β
+    srcF srcG large hM width hf level gs gp hs hp pr tr hN comm action firstPlace otherPlace
+    ref orbit Z ρ u target eq pos primeℓ dim cell occupied hk places hh rowCount boxes inputs
+    form read metric proj data.andE₁ scale data.andE₂
+
+end ScalarResidues
+
+#print axioms tested_index
 #print axioms tested_residues
 #print axioms tested_actions
 #print axioms tested_source

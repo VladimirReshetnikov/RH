@@ -56,6 +56,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Act by scalar rotations on the copied classes](SpreadBasisRotations.lean) with the same fibre at every point of a box.
 [Select from the residue boxes](SpreadCyclicOrbitTests.lean) using a [restricted ramified index bound](SpreadBasisMeasurement.lean).
 [Choose the restriction at each prime](SpreadRamifiedIndex.lean) with the exact exponent program used in the effective index product.
+[Use its computed allowance directly in selection](SpreadCyclicOrbitTests.lean) with level one greater than the scalar period.
 [Index the bases and local tests by class](SpreadBasisTwistedLists.lean), [verify the input matrices class by class](SpreadBasisTwistedInputs.lean) and [take direct sums](SpreadBasisTwistedBlocks.lean). The resulting basis enters [the orbit selection theorem](SpreadCyclicOrbitTests.lean) through `tested_twisted`.
 [Sum the box counts by colour and compute the explicit short basis constant](SpreadBasisSourceDegree.lean). The theorem `tested_source` in [the orbit test](SpreadCyclicOrbitTests.lean) takes one local cost bound before translations.
 [The cutoff budget](OrdinaryQueryCutoffBudget.lean) pays for every residue matrix code at the two chosen primes and the factor b^40.

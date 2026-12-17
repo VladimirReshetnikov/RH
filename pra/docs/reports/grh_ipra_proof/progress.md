@@ -7558,3 +7558,7 @@ Three small general modules. They state once what had been re-proved privately i
 `CurveThetaRestriction` and `ThetaPolynomialTestMap` now use the general rules in place of their private copies; their statements are unchanged, and the six modules above `CurveThetaRestriction` were recompiled (all OK).
 
 Each new module elaborated alone against cached imports, exit 0, no warnings; `#print axioms` shows no axiom beyond `propext`, `Classical.choice`, `Quot.sound`; no clash of names in the tree (`name_gate.py`, 19 names).
+
+## Use the source index allowance in selection
+
+[The theorem `tested_index`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadCyclicOrbitTests.lean) supplies the square source restriction and its price from the tests at the prime in question. The level is the successor of the scalar period. The local clearing bound of the selected columns is the number of selected translates times the corresponding exponent in the effective index product.
