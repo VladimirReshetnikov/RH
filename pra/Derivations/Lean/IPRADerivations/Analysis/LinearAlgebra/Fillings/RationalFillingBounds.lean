@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.LinearAlgebra.Fillings.RationalFillingAction
 import IPRADerivations.Analysis.LinearAlgebra.Fillings.GaussianFillingBounds
-import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalEmbeddedProduct
+import IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalDeterminantAction
 
 /-! Entry bounds for the rational action from the original rational
 tables, measured using the same embedding as the Gram estimates. -/
@@ -28,12 +28,12 @@ open TerminalRealPivotRows (subst_realMatrix)
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianCharacteristicFactorBounds (entryBounds rowBounds subst_entryBounds)
+open GaussianCharacteristicFactorBounds (subst_entryBounds)
 open GaussianFillingAction (heightSum subst_heightSum dimensions subst_dimensions
   entriesBounded subst_entriesBounded operator_bound)
 open GaussianRationalMetric (subst_bounded)
 open GaussianRationalReciprocal (bound_congr)
-open RationalEmbeddedLength (entries subst_entries entries_at column)
+open RationalEmbeddedLength (entries subst_entries column)
 open RationalGaussianEmbedding (subst_embed)
 open RationalGaussianProduct (at_cell)
 
@@ -48,12 +48,6 @@ theorem small_at {D A d J k : PTm n} (h : Γ ⊢[PRAAx] small D A d J)
     (hk : Γ ⊢[PRAAx] lt k d) :
     Γ ⊢[PRAAx] entries (entry A k) (size D k) (size D k) J := by
   ipra_elim h at k with [hk] using [small,subst_entries,subst_entry,subst_size]
-
-theorem matrix_bounds {A m J : PTm n} (h : Γ ⊢[PRAAx] entries A m m J) :
-    Γ ⊢[PRAAx] entryBounds (matrix A m m) m J := by
-  unfold entryBounds rowBounds
-  ipra_enter [hi,hj] with [h] using [subst_entries,subst_bounded,subst_cell,subst_matrix]
-  exact bound_congr (matrix_lookup _ _ _ _ _ hi hj).eqSymm (.eqRefl _) (.eqRefl _) (entries_at h hi hj)
 
 theorem lift_bounds {D A d J : PTm n} (h : Γ ⊢[PRAAx] small D A d J) :
     Γ ⊢[PRAAx] entriesBounded D (lift D A d) d J := by

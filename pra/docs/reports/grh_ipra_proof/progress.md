@@ -7348,3 +7348,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Scale the rational action and its local tests
 
 [Nonzero scalar multiples preserve column independence](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalActionScale.lean) and the entry bounds scale by an explicit factor. [The same scalar on both sides preserves a substitution](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalScaleTests.lean). At each prime the two scalars on a test and a basis may cancel denominators. Only their product and the original matrix product need to be integral.
+
+## Pass from square matrices to rational scalars
+
+[The rational determinant estimates](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalDeterminantAction.lean) use full column rank, a uniform entry bound and integrality of a matrix product at a prime. [Finite products](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteProducts/Estimates/RationalProductBounds.lean) preserve nonvanishing, raise a uniform bound to the number of factors, and permit cancellation within each pair before multiplying over the index.
