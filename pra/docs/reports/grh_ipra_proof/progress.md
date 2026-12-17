@@ -5569,3 +5569,7 @@ The power table enumerates exponents in increasing order, so the residue modulo 
 ## Compute a trace before eliminating redundant coordinates
 
 [Factor the induced row map](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRowFactor.lean) as row differences followed on the right by zero extension. In the reverse order, the product subtracts the reference row at every coordinate. [The cyclic trace identity](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRowTrace.lean) therefore gives the trace as the full trace less the reference trace. The formula only needs the reference and range conditions. The two terms still need to be evaluated on the cyclotomic rotations.
+
+## Reduce the trace on the odd power tables to two rotations
+
+The [rotated reference rows](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalCyclotomicReference.lean) factor through the s residue classes. In the reverse order these factors give rotation modulo s. Thus [the shift trace](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalCyclotomicReduction.lean) is the trace of the rotation on all h+s coordinates less that of the same rotation modulo s. Evaluating the rotations on differences of exponents remains.

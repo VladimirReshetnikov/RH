@@ -18237,6 +18237,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalCyclotomicInversion
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalCyclotomicStar
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalCyclotomicFrame
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalCyclotomicMetric
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalCyclotomicReference
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalCyclotomicReduction
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalNegacyclicComposition
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalNegacyclicAlgebra
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalNegacyclicReflection
