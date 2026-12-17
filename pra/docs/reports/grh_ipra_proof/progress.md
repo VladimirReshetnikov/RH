@@ -6577,3 +6577,7 @@ The [shared case](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgeb
 ## Derive the two shared images from flag equations
 
 [of_flag](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTailFlag.lean) normalizes an upper unitriangular matrix of leading coefficients. [shared_of_flags](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSourceFlags.lean) applies this to the standard tail and uses an invertible final coefficient on the other side. Both equalities concern the direct action. This is the matrix step of the flag argument in the reference proof. The occurrence of shared vectors on the actual terms remains open.
+
+## Prove the last coefficient is invertible
+
+[forward_last_isometry](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalForwardLastIsometry.lean) uses the inverse change of metric to handle a forward image with a prescribed identity block. [flag_last_nonzero](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceFlagLast.lean) moves an equation on the original action through the positive transport, which fixes the entire standard frame. The opposite final block preserves the scaled trace metric and is therefore invertible.
