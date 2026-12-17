@@ -6537,3 +6537,7 @@ The reference [orthogonal lift](../../../../grh/Lean/grh/src/New/Spanning/Remain
 ## Remove fourteen coefficient programs from the mixed scan
 
 [sharedCell](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSharedCell.lean) now asks for three image memberships. The rational tail solver computes the two prefixes, their opposite coefficients and all three final blocks. [SelectedSections](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSelectedRows.lean) now stores only the two section programs. Rechecked the ordinary orbit estimate with this interface. The section programs still need to agree with the formulas in the appropriate branch.
+
+## Select a section using the cut rank
+
+[byRank]( ../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceRankSection.lean) uses the shared tail at equality as well as at smaller ranks. The [substitution rules](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceCellSubstitution.lean) allow both branches to run on a row address. The selection rule alone does not prove the corresponding minor and image conditions.

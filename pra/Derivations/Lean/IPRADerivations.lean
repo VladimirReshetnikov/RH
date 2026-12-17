@@ -18511,6 +18511,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceCellChoices
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSelectedCells
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSelectedRows
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceMixedSections
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceCellSubstitution
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceRankSection
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceJoint
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceKernel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPaddedImage
