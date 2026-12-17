@@ -6673,3 +6673,7 @@ The [shared case](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgeb
 ## Recover the flag comparison from rational characters
 
 [agreement_of_character](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFlagCharacter.lean) requires equality modulo integers of adjacent traces on common rational shears. [One computed multiplier](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/Representations/RationalCharacterTest.lean) separates the two rational arguments. [Trace duality](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFlagTraceAgreement.lean) gives the matrix comparison. The restriction to field-linear transformations and the proof of character agreement on retained terms remain.
+
+## Separate two field-linear maps without rational matrix units
+
+[equal_of_field_trace](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFieldTraceTest.lean) pairs the difference with the retraction from field elimination. The resulting trace equals its rational rank. [left_projection_field](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFieldAnnihilator.lean) provides a field-linear annihilator that fixes rational annihilators on the right. These two facts allow restriction of the flag test to the coefficient field.
