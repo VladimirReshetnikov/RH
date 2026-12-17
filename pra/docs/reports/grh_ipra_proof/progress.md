@@ -7423,3 +7423,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Compare the local tests of two different classes
 
 [An integral change of test](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRowTransport.lean) gives an integral matrix between the two square row bases. This remains true on an invariant family of columns. [For a scaled action on fillings](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/RationalFillingTransport.lean) the change is computed by inverting only the source fibre matrices. The local tests are the products in these original dimensions and the ratio of the scalar weights.
+
+## Read the transition between two classes on the selected columns
+
+[The marked coordinate map](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisClassTransport.lean) comes from the colour substitution. Its expression in the local row bases of two classes is integral if the changes on the small fibres and the scalar ratio are integral. [The scalar ratio for a list of determinants](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalDeterminantTransport.lean) can itself be checked on the matrix products in each original dimension.
