@@ -7065,3 +7065,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Filter a proposed exceptional list by a test of the original matrices
 
 [Compute the putative scalar as digit zero of the inverse image](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixLineFilter.lean) and [replace failures with the identity rank](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixLineListing.lean). [Any scalar witness suffices to preserve membership](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixLineWitness.lean). The test is equivalent to the preservation of the first line at every place. The estimates on unlisted entries must still be proved for this filtered list.
+
+## Discharge the exceptional first-pairing test
+
+[For any list and length, the guarded list gives the required zero first pairings](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOrbitMatrixList.lean) on the actual simultaneous matrix enumeration. [Separate the open diagonal inequality](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOrbitPairBounds.lean) so it and the cutoff can be supplied independently. Guarding a list does not prove either estimate.

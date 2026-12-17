@@ -57,17 +57,20 @@ theorem above_of_highMeet {a : Fibers.Family n} {C E C' E' F : PTm 2}
   ipra_rw [← e]
   ipra_ring
 
-def remainingWith (cut : Fm PTm n) (C E U F L : PTm 2)
+def openDiagonal (C E U F L : PTm 2)
     (G H A N m s v b y K w k q ρ f d z R x : PTm n) :=
   let S := programs C E U F L G H A N m s b y K w k q ρ f d z R x
   let i := S.selected U G H A N m s b y
   let Q := denominator (diagonalBody F) N (pieceData H s K w)
   let P := multiplier S.rank b k S.fixerArg i v
   let O := diagonal F S.fixer (remainder S.closed) H N s K w (pairT i S.fixerArg) S.testArg
-  firstZeros C E L q d f z R N x ⋏
-  cut ⋏
   (lt (size (radix (pw q ρ)) f i) f ⟶
     le (pw b (num 4)*(P*O)) ((pw b (num 4)+one)*(Q*(N*(s*s)))))
+
+def remainingWith (cut : Fm PTm n) (C E U F L : PTm 2)
+    (G H A N m s v b y K w k q ρ f d z R x : PTm n) :=
+  firstZeros C E L q d f z R N x ⋏ cut ⋏
+    openDiagonal C E U F L G H A N m s v b y K w k q ρ f d z R x
 
 def remaining (C E U F L : PTm 2)
     (G H A N m s v b y K w k q ρ f d z R x I : PTm n) :=
