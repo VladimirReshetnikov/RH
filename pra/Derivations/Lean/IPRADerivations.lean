@@ -17759,6 +17759,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTaggedCycles
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPurePermutation
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPureBlocks
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRotationTable
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRotationFamily
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRotationBases
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockTests
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockCaps
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTestedBlocks

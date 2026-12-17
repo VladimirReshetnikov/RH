@@ -7510,3 +7510,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Construct the class permutations and their labels
 
 [Keep the base class fixed](../../../Derivations/Lean/IPRADerivations/Foundations/RadixBlocks.lean) and add one to a single digit of the packed residue word. [The resulting tables](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRotationTable.lean) give commuting permutations with a common period and a cyclic coordinate for each axis. The formula for any iterate shows that one full turn returns to the same index.
+
+## Compute the entire family of cyclic matrices
+
+[The rotation family](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRotationFamily.lean) computes one matrix per digit. From the dimension formula alone it has the required commutation, period and orbit trace bound. [The metric and local tests](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRotationBases.lean) need only agree within each box, so each base class can use its own basis.
