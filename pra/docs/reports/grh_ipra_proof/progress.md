@@ -6373,3 +6373,7 @@ The reference [orthogonal lift](../../../../grh/Lean/grh/src/New/Spanning/Remain
 ## Separate the retained lattice index in the section determinant
 
 [adjoin_index](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalRemovalIndex.lean) preserves the saturation index on adjoining an integral summand split off by a reader that kills the retained columns. [joined_section_index](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSectionIndex.lean) uses this to factor the section determinant and recover full column rank of the retained block. It leaves a positive pairing factor, for which the trace application needs a discriminant bound.
+
+## Compute the discriminant factor for redundant field generators
+
+[span_power](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSaturationPower.lean) allows two families of different widths that span the same rational subspace. [saturation_span](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSaturationSpan.lean) transports those equations to the saturated basis. [trace_section_index](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSpanIndex.lean) computes the field dimension and factors the section determinant into the lattice index, the discriminant power and a positive coefficient pairing. It requires the two spanning matrices and nonvanishing of the section determinant.
