@@ -7362,3 +7362,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Twist the common basis by a determinant for each index
 
 [The scalar product of determinants](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalDeterminantFamily.lean) is nonzero and bounded by `((m J)^m)^N` for N independent square matrices of size m with entries bounded by J. [Scaling the substitution](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisScaledAction.lean) now gives [a single twisted rational basis](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisDeterminantTwist.lean) with a prime-independent length bound. At a prime, only the original fibre products and the N products of paired small matrices have to be integral. A construction of the input matrices with these properties is still needed.
+
+## Use the common counts and dyadic estimates for the size calculations
+
+[The bound on the count of a filtered list](../../../Derivations/Lean/IPRADerivations/Foundations/FilteredEnumerationCode.lean) applies directly to the retained fillings and to the enumeration of neighbour classes. [The dyadic exponent bound](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/RootFinding/Adequacy/GaussianRootScheduleOrder.lean) now handles powers in any context, including the lift, support and filling estimates.

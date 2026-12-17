@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderObservedEntryFold
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.CharacterSamples.RawCharacterFractionalLogWeight
+import IPRADerivations.Analysis.Polynomials.RootFinding.Adequacy.GaussianRootScheduleOrder
 
 /-! Dyadic bounds for the sampled and rounding parts of the first-entry error. -/
 
@@ -12,6 +13,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit subst_unit)
 open GaussianRootSchedule (binaryLength subst_binaryLength)
+open GaussianRootScheduleOrder (binary_length_le_of_le_pow)
 open RawCharacterFractionalLogWeight (stride)
 open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (wt psi_le)
@@ -22,11 +24,6 @@ open PrimeRemainderHarmonicBound (SmoothingData twistedResidue twisted_residue_l
 open PrimeRemainderObservedEntryFold (Observation decayComponentBody decay_component_at)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem binary_length_le_of_le_pow (N B : PTm n) (h : Γ ⊢[PRAAx] le N (unit B)) :
-    Γ ⊢[PRAAx] le (binaryLength N) B := by
-  exact (lt_or_le B (binaryLength N)).orE
-    (.botE _ (.impE (GaussianRootSchedule.binary_length_minimal N B Prf.hyp0) h.wk)) Prf.hyp0
 
 /-- One dyadic block pays a logarithm of any requested order while
 retaining another geometric factor in the block number. -/

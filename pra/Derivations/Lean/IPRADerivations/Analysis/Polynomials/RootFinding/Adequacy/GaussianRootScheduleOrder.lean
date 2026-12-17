@@ -3,12 +3,9 @@ import IPRADerivations.Analysis.Polynomials.RootFinding.Adequacy.GaussianRootSch
 /-!
 # Order and power-of-two bounds for `GaussianRootSchedule.binaryLength`
 
-Collects the three elementary consequences of `binary_length_correct` and
-`binary_length_minimal`:
-
-* `binary_length_le_of_le_pow`: `x ≤ 2^b → binaryLength x ≤ b`;
-* `binary_length_mono`: `x ≤ y → binaryLength x ≤ binaryLength y`;
-* `unit_mul_bound`: `x ≤ 2^a → y ≤ 2^b → x * y ≤ 2^(a + b)`.
+The minimal dyadic exponent is monotone in its argument. The lemmas
+`binary_power` and `unit_mul_bound` give dyadic bounds for powers and
+products by multiplying or adding the exponents.
 -/
 
 set_option autoImplicit false
@@ -30,6 +27,11 @@ theorem binary_length_le_of_le_pow (x b : PTm n) (h : Γ ⊢[PRAAx] le x (pw two
 theorem binary_length_mono {x y : PTm n} (h : Γ ⊢[PRAAx] le x y) :
     Γ ⊢[PRAAx] le (binaryLength x) (binaryLength y) :=
   binary_length_le_of_le_pow x (binaryLength y) (le_trans h (binary_length_correct y).andE₁)
+
+/-- Raising a number to the power `j` multiplies its dyadic exponent bound by `j`. -/
+theorem binary_power (a j : PTm n) :
+    Γ ⊢[PRAAx] le (pw a j) (pw two (binaryLength a*j)) :=
+  le_congr (.eqRefl _) (pw_pow two (binaryLength a) j) (pw_le_pw j (binary_length_correct a).andE₁)
 
 /-- Product of two dyadic upper bounds: `x ≤ 2^a` and `y ≤ 2^b` give `x * y ≤ 2^(a + b)`. -/
 theorem unit_mul_bound {x y a b : PTm n}

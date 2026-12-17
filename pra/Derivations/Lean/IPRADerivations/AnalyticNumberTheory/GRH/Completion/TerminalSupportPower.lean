@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalSupportApproximation
+import IPRADerivations.Analysis.Polynomials.RootFinding.Adequacy.GaussianRootScheduleOrder
 
 /-! Specialize the logarithmic guard to the original untwisted
 chain coefficient budget M^(3 f m n_m²). -/
@@ -11,7 +12,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalSupportPower
 open_ipra exports
 open LeanProofs.IPRA.Analysis
 open EffectiveIndexLogarithm (log_le_of_le_two_pow)
-open GaussianRootSchedule (binaryLength binary_length_correct)
+open GaussianRootSchedule (binaryLength)
+open GaussianRootScheduleOrder (binary_power)
 open RationalArgmin (rationalLE)
 open TerminalRateCeiling (under)
 open TerminalRateMargin (cap)
@@ -29,8 +31,7 @@ theorem logarithm (M e J Y : PTm n) (hM : Γ ⊢[PRAAx] le one M)
     Γ ⊢[PRAAx] under (pw M e) one J (ZT.ofNat (J*Y)) := by
   have pos := pw_one_le hM e
   have upper : Γ ⊢[PRAAx] le (pw M e) (pw two Y) :=
-    le_trans (le_congr (.eqRefl _) (pw_pow two _ e) (pw_le_pw e (binary_length_correct M).andE₁))
-      (pw_le_pw_exp Common.one_le_two room)
+    le_trans (binary_power M e) (pw_le_pw_exp Common.one_le_two room)
   have start : Γ ⊢[PRAAx] under (pw M e) one one (ZT.ofNat Y*ZT.ofNat one) :=
     .andI (.andI pos (le_refl one)) (log_le_of_le_two_pow _ _ pos upper)
   exact change_scale (le_refl one) hJ start (by

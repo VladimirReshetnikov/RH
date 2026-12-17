@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborBoxReadback
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborOrdinaryDimension
+import IPRADerivations.Foundations.FilteredEnumerationCode
 
 /-! A primitive recursive Fourier counter. Its output is exactly
 the number of solutions of the modular system, with no extra
@@ -11,6 +12,7 @@ set_option maxHeartbeats 160000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborBox
 
 open_ipra
+open LeanProofs.IPRA.Foundations.FilteredEnumerationCode (count_le)
 open SpreadNeighborRankWeights (Program)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -36,7 +38,7 @@ theorem counter_exact (A : Program) (radius : PTm 1) (s y : PTm n) :
     le_congr (pw_base_one _) (.eqRefl _) (pw_le_pw _ (le_trans Common.one_le_two (le_add_right _ _)))
   refine read_count hv ?_ (fourier_count A radius _ _ _)
   rw [count_at]
-  exact Program.filter_bound _ _ _
+  exact count_le _ _ _
 
 #print axioms counter_exact
 

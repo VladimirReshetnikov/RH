@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborWidth
+import IPRADerivations.Foundations.FilteredEnumerationCode
 
 /-! A descending list need not know the number of distinct classes
 or shell marks before choosing its lengths. Multiply the previous
@@ -12,8 +13,7 @@ set_option maxHeartbeats 350000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborRankWeights.Program
 
 open_ipra
-open LeanProofs.IPRA.Foundations.FilteredEnumeration (rank)
-open LeanProofs.IPRA.Foundations.BoundedReflection (sgB inst2_sgB)
+open LeanProofs.IPRA.Foundations.FilteredEnumerationCode (count_le)
 open SpreadNeighborColumn (bound subst_bound)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -39,15 +39,8 @@ ipra_subst length [subst_inst1]
 
 variable {A : Program} {seed : PTm 1} {x y i t j : PTm n}
 
-theorem filter_bound (F : PTm 2) (N y : PTm n) :
-    Γ ⊢[PRAAx] le (rank F N y) N := by
-  refine le_congr (.eqRefl _) (Common.mul_one_right _) (sum_le_uniform_bound (sgB F) ?_)
-  ipra_enter [hi]
-  rw [inst2_sgB]
-  exact Common.sg_le_one _
-
 theorem classes_bound (A : Program) (x : PTm n) :
-    Γ ⊢[PRAAx] le (A.classesAt x) (inst1 A.counts x) := filter_bound _ _ _
+    Γ ⊢[PRAAx] le (A.classesAt x) (inst1 A.counts x) := count_le _ _ _
 
 theorem marks_bound (A : Program) (t y : PTm n) :
     Γ ⊢[PRAAx] le (inst2 A.install.atlas.atlas.marks t y) (A.capacity y) := by
@@ -55,7 +48,7 @@ theorem marks_bound (A : Program) (t y : PTm n) :
       (inst1 A.params.forms y) (inst1 A.base.size y) (inst1 A.params.limit y) y :=
     .andI (.eqRefl _) (.andI (.eqRefl _) (.eqRefl _))
   refine le_congr (SpreadNeighborShellProgram.marks_at A.install.base.forms t a).eqSymm (.eqRefl _) ?_
-  exact filter_bound _ _ _
+  exact count_le _ _ _
 
 theorem stride_at (A : Program) (j x : PTm n) :
     inst2 A.stride j x = A.capacity (pairT (monus (inst1 A.height x) (succ j)) x) := by

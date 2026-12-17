@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassSplitSmithSubstitution
+import IPRADerivations.Foundations.FilteredEnumerationCode
 
 /-! The class index is constant precisely on isometric Smith ranks.
 Its value on a retained rank recovers the original index. -/
@@ -10,6 +11,7 @@ set_option maxRecDepth 6500
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith
 
 open_ipra exports
+open LeanProofs.IPRA.Foundations.FilteredEnumerationCode (count_le)
 open SpreadNeighborSplitChart (halfRank)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.Foundations.FilteredEnumeration (rank sel eqK equalizer_unique)
@@ -34,7 +36,7 @@ theorem class_readback (s e : PTm n) (h : Γ ⊢[PRAAx] lt i (classCount s e p))
 
 theorem class_bound (s e p : PTm n) :
     Γ ⊢[PRAAx] le (classCount s e p) (succ (halfRank s e)) :=
-  SpreadNeighborRankWeights.Program.filter_bound _ _ _
+  count_le _ _ _
 
 variable (s e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
 include hp

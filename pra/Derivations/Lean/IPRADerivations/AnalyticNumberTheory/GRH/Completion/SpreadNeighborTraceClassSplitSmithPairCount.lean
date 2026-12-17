@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassSplitSmithPairTest
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborCapacity
+import IPRADerivations.Foundations.FilteredEnumerationCode
 
 /-! A primitive recursive count of maps preserving both trace forms
 between two neighbors. Every index yields a map. Every map has
@@ -12,6 +12,7 @@ set_option maxRecDepth 6500
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith
 
 open_ipra exports
+open LeanProofs.IPRA.Foundations.FilteredEnumerationCode (count_le)
 open SpreadCodedMatrixAlgebra (same_refl)
 open SpreadMatrixTrace (same chain subst_same)
 open SpreadNeighborSplitChart (halfRank)
@@ -20,7 +21,6 @@ open SpreadCodedTraceFamily (subst_codedRealify)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.Foundations.FilteredEnumeration
   (rank sel eqK equalizer_incl equalizer_factor equalizer_unique)
-open SpreadNeighborRankWeights.Program (filter_bound)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {p k q l X i j : PTm n}
 
@@ -38,11 +38,11 @@ def mapAt (s e p k q l i : PTm n) :=
 
 theorem unit_bound (s e : PTm n) :
     Γ ⊢[PRAAx] le (unitCount s e) (capacity two (halfRank s e)) :=
-  filter_bound _ _ _
+  count_le _ _ _
 
 theorem map_bound (s e p k q l : PTm n) :
     Γ ⊢[PRAAx] le (mapCount s e p k q l) (volume (p*q) (halfRank s e)) :=
-  filter_bound _ _ _
+  count_le _ _ _
 
 variable (s e : PTm n) (hp : Γ ⊢[PRAAx] prime p) (hk : Γ ⊢[PRAAx] le k (halfRank s e))
   (hq : Γ ⊢[PRAAx] prime q) (hl : Γ ⊢[PRAAx] le l (halfRank s e))
