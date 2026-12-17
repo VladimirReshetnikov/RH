@@ -6401,3 +6401,7 @@ The reference [orthogonal lift](../../../../grh/Lean/grh/src/New/Spanning/Remain
 ## Compute the first pairing equation on the trace lattice
 
 [chart_pair_rows](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalChartPairRows.lean) reads the constraint and weighted negative rows by pairing with a frame whose dual and negative coordinates give the identity. [source_frame_rows](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceFrameRows.lean) derives the first row equation of the source determinant calculation for the trace lattice, including the change from the field width to the sum of retained and shared widths. It assumes a symmetric trace matrix, a similarity of the prescribed positive scale and the dimension equations. The original bordered determinant, shared tails, leading minors, and motion and order data still have to be supplied.
+
+## Select the two halves of the bordered list
+
+[directSum_pairing](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalDirectPairing.lean) splits a bilinear pairing of two rectangular direct sums. [signed_halves](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSignedHalves.lean) selects each list together with its own final block, reversing the sign only on the list. The two selections have identity inner products and zero mixed inner product. The form on their images and the determinant of the mixed pairing still need to be calculated.
