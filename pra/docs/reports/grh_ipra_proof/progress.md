@@ -8012,3 +8012,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Generate each regular matrix from its coefficient function
 
 [A normal rational idempotent is symmetric](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalNormalIdempotent.lean). [The kernel and its transpose](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKernelProjection.lean) commute for central coefficients. [The regular matrix tests](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKernelEstimates.lean) therefore follow from centrality and the convolution equation, including symmetry and recovery of the row at the identity.
+
+## Orthogonality on the selected representation
+
+[Reindex a family by adjunction](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAdjointSums.lean) to prove its sum self-adjoint. [A central convolution idempotent](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalWeightedProjection.lean) now gives the desired complementary orthogonal projection directly in any isometric action on the simultaneous ranks.
