@@ -6073,3 +6073,7 @@ The [lattice data](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlge
 ## Construct the common transport so its preimage is automatic
 
 Use a positive block with a correction into the negative coordinate, acting by the identity on the remaining coordinates. [extension_preimage](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTracePlaneExtension.lean) proves the required integrality from nonsingularity. The isometry of the motion gives nonsingularity of its factors. [Both scans](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryOrbitMoments.lean) now build this transport and require no preimage or projected integrality tests. The blocks still have to be supplied with the lift, action, and span properties.
+
+## Compute the correction in the negative coordinate
+
+In plane coordinates the last row is [R followed by the identity](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTracePlaneCorrection.lean). Adding (R − RA)x to y preserves Rx + y when x changes to Ax. [positive_linear](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTracePositiveAction.lean) proves field linearity of the extended change and both scans now compute it from A. Linearity is checked on the positive block and individual lifts. The isometry condition and the actual construction of those inputs remain open.

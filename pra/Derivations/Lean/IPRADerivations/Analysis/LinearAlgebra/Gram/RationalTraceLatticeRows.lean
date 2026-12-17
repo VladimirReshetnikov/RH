@@ -19,7 +19,7 @@ def rows (v : LatticePair 2) (d : TraceDiagram 2) (c : Cut 2) (K : PTm 2)
   Fm.all (lt (var 0) (Syn.shift J) ⟶
     let r := (p.output true c K).read (var 0) (Syn.shift u)
     let t := (d.prepared c K).read (var 0) (Syn.shift u)
-    (z.read (var 0) (Syn.shift u)).latticeTests t r s
+    (z.read (var 0) (Syn.shift u)).latticeTests t r s (inst2 v.positive (var 0) (Syn.shift u))
       (Syn.shift X) (Syn.shift q) (Syn.shift D) (Syn.shift i))
 
 theorem ranked (v : LatticePair 2) (d : TraceDiagram 2) (c : Cut 2) (K : PTm 2)

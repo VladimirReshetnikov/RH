@@ -17,7 +17,7 @@ Each lift uses the exact square root of the trace discriminant raised
 to the number of blocks. Both scans recover the same algebra tables.
 The two selected indices supply the common clearing product.
 For each pair a common change of coordinates transports the two
-frame matrices. Extending the positive block by a negative correction
+frame matrices. Extending the positive block by the computed negative correction
 fixes the columns required in the product calculation. The positive rank and number of hyperbolic pairs
 determine the ambient dimension. A distinguished integral plane
 supplies the metric on the last positive coordinate and the negative
@@ -139,7 +139,7 @@ theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
       OrbitTests.remaining C E U F Q G H A N m s v b y K w k q ρ f d z Z x (J₀*s) ⟶
       le one v ⟶
       pairs.rows t₁ cuts I J₁ u₁ O.frame O.rows O.scale (levelUnit X) lifts ⟶
-      charts.sameRows t₂ cuts I' J₂ u₂ q O.frame O.rows O.scale (levelUnit X) frames ⟶
+      charts.sameRows diagonals.positive t₂ cuts I' J₂ u₂ q O.frame O.rows O.scale (levelUnit X) frames ⟶
       le (R*classes*J) (J₀*s) ⟶ le J (pw (k+X*b) (k*f)) ⟶
       params.prices cuts X₀ mask mask' H N B w₀ μ ν ⟶
       allLabels tag N B K l ⟶ S.moments M₀ Y (succ ρ) (pw b (k*f)) cost classes ⟶

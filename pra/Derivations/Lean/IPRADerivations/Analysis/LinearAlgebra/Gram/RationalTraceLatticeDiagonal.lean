@@ -25,12 +25,11 @@ def MotionPair.diagonal (z : MotionPair n) (r : PairRow n)
     (X q D i : PTm n) (s : DiagonalAttachments n) : Diagonal n :=
   ⟨(z.weightedFrame (two*r.f) s.lifts).witness X q D i, s.first, s.second⟩
 
-theorem MotionPair.diagonal_at {A B : PTm n} (m : MotionPair n) (base t : TraceDiagram n) (r : PairRow n)
+theorem MotionPair.diagonal_at {A : PTm n} (m : MotionPair n) (base t : TraceDiagram n) (r : PairRow n)
     (X q D i b P : PTm n) (s : DiagonalAttachments n)
     (metric : m.G = RationalIntegralPlane.lattice r.N base.g m.blocks (two*r.f))
     (chart : m.chart = RationalIntegralPlane.coordinates P r.N base.g m.blocks (two*r.f))
-    (transport : m.transport = RationalIntegralPlane.extendPositive A B
-      (base.g*(two*r.f)) (two*r.f) (m.blocks*(two*r.f)))
+    (transport : m.transport = RationalIntegralPlane.positiveAction A r.N base.g m.blocks (two*r.f))
     (size : m.u = base.g+one+(m.blocks+m.blocks))
     (eq : t = m.installWeighted base (two*r.f))
     (good : Γ ⊢[PRAAx] TraceProgram.positive r)
@@ -38,7 +37,7 @@ theorem MotionPair.diagonal_at {A B : PTm n} (m : MotionPair n) (base t : TraceD
     (data : Γ ⊢[PRAAx] (t.atRow false r).orderData r.f X q D i ⋏ t.scales r.f ⋏ t.weights r)
     (norm : Γ ⊢[PRAAx] RationalCoupled.traceSimilarity t.E t.a t.C P r.N (two*r.f)) :
     let a := m.diagonal r X q D i s
-    (Γ ⊢[PRAAx] m.latticeDataAt false base r s.lifts X q D i ⋏ t.diagonalComparison r a b) →
+    (Γ ⊢[PRAAx] m.latticeDataAt false base r s.lifts A X q D i ⋏ t.diagonalComparison r a b) →
     (Γ ⊢[PRAAx] (t.atRow false r).diagonal r (t.indices r a b) b) := by
   intro a test
   subst t
@@ -51,7 +50,7 @@ theorem MotionPair.diagonal_at {A B : PTm n} (m : MotionPair n) (base t : TraceD
 
 #print axioms MotionPair.diagonal_at
 
-def MotionPair.sameRows (z : MotionPair 2) (d : TraceDiagram 2) (c : Cut 2) (K : PTm 2)
+def MotionPair.sameRows (z : MotionPair 2) (A : PTm 2) (d : TraceDiagram 2) (c : Cut 2) (K : PTm 2)
     (J u b X q D i : PTm n) (s : DiagonalAttachments (n+1)) :=
   let p := (z.weightedProgram d).prepared c K
   Fm.all (lt (var 0) (Syn.shift J) ⟶
@@ -59,7 +58,8 @@ def MotionPair.sameRows (z : MotionPair 2) (d : TraceDiagram 2) (c : Cut 2) (K :
     let t := (d.prepared c K).read (var 0) (Syn.shift u)
     let m := z.read (var 0) (Syn.shift u)
     let a := m.diagonal r (Syn.shift X) (Syn.shift q) (Syn.shift D) (Syn.shift i) s
-    m.latticeDataAt false t r s.lifts (Syn.shift X) (Syn.shift q) (Syn.shift D) (Syn.shift i) ⋏
+    m.latticeDataAt false t r s.lifts (inst2 A (var 0) (Syn.shift u))
+      (Syn.shift X) (Syn.shift q) (Syn.shift D) (Syn.shift i) ⋏
       (p.read (var 0) (Syn.shift u)).diagonalComparison r a (Syn.shift b))
 
 namespace LatticePair
@@ -73,7 +73,7 @@ theorem diagonal (v : LatticePair 2) (d : TraceDiagram 2) (c : Cut 2) (K : PTm 2
       TraceProgram.positive ((p.output false c K).read (var 0) (Syn.shift u)))) →
     (Γ ⊢[PRAAx] p.orders false c K J u X q D i) →
     (Γ ⊢[PRAAx] p.similarities false c K J u) →
-    (Γ ⊢[PRAAx] z.sameRows d' c K J u b X q D i s) →
+    (Γ ⊢[PRAAx] z.sameRows v.positive d' c K J u b X q D i s) →
     let r := (p.output false c K).read (var 0) (Syn.shift u)
     let t := p.read (var 0) (Syn.shift u)
     let m := z.read (var 0) (Syn.shift u)

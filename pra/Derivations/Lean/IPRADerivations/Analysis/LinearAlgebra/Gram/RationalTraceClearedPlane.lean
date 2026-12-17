@@ -50,6 +50,23 @@ theorem change_lower (P h : PTm n) (hn : Γ ⊢[PRAAx] le one N) :
   exact matEq_trans (scaleMat_congr_matEq (rationalEq_refl _) row)
     (matEq_trans (scale_hcat _ Q I h h h) (matEq_hcatMat cancel (matEq_refl _ _ _)))
 
+theorem lower_projection (P N k h : PTm n) :
+    let b := k+(h+h)
+    let V := matMul (lower h h) (change P N h) h (h+h) (h+h)
+    Γ ⊢[PRAAx] matEq (matMul (lower (k+h) h) (middleChange P N k h) h b b)
+      (hcatMat (zeroMat h k) V h k (h+h)) h b := by
+  intro b V
+  let Z := zeroMat h k
+  let I := identityMat h
+  let B := change P N h
+  have split : Γ ⊢[PRAAx] matEq (lower (k+h) h) (hcatMat Z (lower h h) h k (h+h)) h b :=
+    matEq_dim_congr (.eqRefl _) (add_assoc k h h)
+      (matEq_trans (matEq_hcatMat (matEq_symm (hcatMat_zeroMat h k h)) (matEq_refl I h h))
+        (hcatMat_assoc Z (zeroMat h h) I h k h h))
+  exact matEq_trans (matMul_congr_left (middleChange P N k h) h b b split)
+    (matEq_trans (matMul_hcat_blockDiag Z (lower h h) (identityMat k) B h k (h+h))
+      (matEq_hcatMat (matMul_zero_left h k k (identityMat k)) (matEq_refl V h (h+h))))
+
 theorem middle_lower (P k h : PTm n) (hn : Γ ⊢[PRAAx] le one N) :
     let b := k+(h+h)
     Γ ⊢[PRAAx] integerRect
@@ -59,13 +76,7 @@ theorem middle_lower (P k h : PTm n) (hn : Γ ⊢[PRAAx] le one N) :
   let I := identityMat h
   let B := change P N h
   let V := matMul (lower h h) B h (h+h) (h+h)
-  have split : Γ ⊢[PRAAx] matEq (lower (k+h) h) (hcatMat Z (lower h h) h k (h+h)) h b :=
-    matEq_dim_congr (.eqRefl _) (add_assoc k h h)
-      (matEq_trans (matEq_hcatMat (matEq_symm (hcatMat_zeroMat h k h)) (matEq_refl I h h))
-        (hcatMat_assoc Z (zeroMat h h) I h k h h))
-  have row := matEq_trans (matMul_congr_left (middleChange P N k h) h b b split)
-    (matEq_trans (matMul_hcat_blockDiag Z (lower h h) (identityMat k) B h k (h+h))
-      (matEq_hcatMat (matMul_zero_left h k k (identityMat k)) (matEq_refl V h (h+h))))
+  have row := lower_projection (Γ := Γ) P N k h
   have scaled := matEq_trans (scaleMat_congr_matEq (rationalEq_refl (natCode N)) row)
     (scale_hcat _ Z V h k (h+h))
   refine integer_rect_of_matEq (wellFormedRect_scaleMat _ _ _ _) scaled

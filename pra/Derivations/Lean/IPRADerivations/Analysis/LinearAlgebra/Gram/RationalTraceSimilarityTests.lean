@@ -39,7 +39,7 @@ def motionTests (p : TraceProgram n) (l : TraceLift n) (x : CutData n) (c : Trac
   let h := two*f
   let W := traceForm (basisTraceGram p.E p.C h) z.metric u h
   let d := u*h
-  isBlockAlgMat p.E p.a u u h z.motion ⋏ matEq (metricGram W z.motion d d) W d d ⋏
+  matEq (metricGram W z.motion d d) W d d ⋏
     p.activeColumns z s.columns u s.width N h ⋏ p.liftGeometry l x c z s U O u N f
 
 theorem weighted_of_similarity (metric : z.metric = lattice N p.g z.blocks (two*f))
@@ -51,6 +51,7 @@ theorem weighted_of_similarity (metric : z.metric = lattice N p.g z.blocks (two*
     (pre : (Γ ⊢[PRAAx] nonzero (determinant A (u*(two*f)))) →
       (Γ ⊢[PRAAx] integralPreimage A p.g z.blocks u (two*f)))
     (inv : Γ ⊢[PRAAx] integerMatrix (ratInv X (u*(two*f))) (u*(two*f)))
+    (lin : Γ ⊢[PRAAx] isBlockAlgMat p.E p.a u u (two*f) z.motion)
     (ok : Γ ⊢[PRAAx] p.motionTests l x c z s U O u N f) :
     Γ ⊢[PRAAx] p.weightedTests l x c z s U O u N f := by
   have dim : Γ ⊢[PRAAx] u ≐ p.g+one+(z.blocks+z.blocks) := by rw [size]; exact .eqRefl _
@@ -61,7 +62,7 @@ theorem weighted_of_similarity (metric : z.metric = lattice N p.g z.blocks (two*
   rw [← chart] at rows gram
   rw [← metric] at gram
   dsimp only [motionTests] at ok
-  ipra_rcases ok as ⟨lin,iso,cols,lift⟩
+  ipra_rcases ok as ⟨iso,cols,lift⟩
   let h := two*f
   let W := basisTraceGram p.E p.C h
   have data := lattice_data N star.andE₁.andE₁ pos dim
