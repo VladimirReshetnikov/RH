@@ -18323,6 +18323,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceStoredTests
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalKernelIntersections
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceCommonNegative
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceCommonProjection
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceKernelRows
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceKernelChart
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceJoint
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceKernel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPaddedImage

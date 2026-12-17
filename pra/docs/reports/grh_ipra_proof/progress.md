@@ -6169,3 +6169,7 @@ The [matrix decomposition](../../../Derivations/Lean/IPRADerivations/Analysis/Li
 ## Compare the projection once on the original middle space
 
 On the intersection of the constraints and the selected tests, [both negative coordinates vanish](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceCommonNegative.lean). Thus the exchanged map agrees there with the original middle map. [restrict_projection](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceCommonProjection.lean) transports the metric and projection equations on the kernel of the original negative coordinate to either lift. Both scans use the left projection W on the two lifts. This sufficient condition asks for a shared integral representative and comparison on the full original kernel. Each lift still needs its own level image equality.
+
+## Give an integral projection on the original negative kernel
+
+The [plane calculation](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceKernelRows.lean) gives x/N = −y whenever the last row x/N + y vanishes. Thus one can retain the unchanged positive coordinates and −y. [retain_on_kernel](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceKernelChart.lean) proves integrality and factors the whole original chart on any columns killed by the negative coordinate. The inclusion applies P to the last retained coordinate and appends zero. The metric and left inverse must still be matched to this inclusion.
