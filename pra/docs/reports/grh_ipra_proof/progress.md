@@ -6605,3 +6605,7 @@ The [shared case](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgeb
 ## Move common columns to the next flag position
 
 [occurrence_columns](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFlagOccurrence.lean) solves for the free coordinates of a common column with prescribed coefficients on both sides. [advance_occurrence](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFlagAgreement.lean) propagates these same coefficients if two computed maps agree on the kernel of the joint prefix. It does not assume or establish character agreement on the actual family.
+
+## Obtain a shared rank from the first block
+
+[steps_of_first](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFlagClimb.lean) solves for the opposite leading coefficient at the initial position. The same pair occurs at every subsequent position by bounded induction. [rank_of_first](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceFlagRank.lean) supplies the mixed rank test from that first occurrence, the comparisons, the term and the nonzero minor with its value. Constructing the initial occurrence and proving the comparisons for the actual actions remain open.
