@@ -7403,3 +7403,9 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Preserve the common column bound when summing over classes
 
 [The quadratic column bound](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBlockCaps.lean) holds for a block sum with the same cap on every block, without a factor for the number of classes. [The rank and integrality conditions can be checked in the same blocks](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTestedBlocks.lean). [The resulting basis provides the three inputs to selection](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTestedPool.lean) once the measurement metric agrees and the map in test coordinates meets its local budget.
+
+## Select from the common twisted basis for all classes of one cell
+
+[The input formulas](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisTwistedInputs.lean) compare the degree with M and test original fibre matrices and determinant families in each class. [The assembled rational basis](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisTwistedBlocks.lean) has the same bound as one summand. Its metric and its columns are fixed before a prime or a local test is chosen.
+
+[`SpreadRamifiedOrbit.tested_twisted`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadCyclicOrbitTests.lean) derives rank, length and local clearing estimates for a single greedy selection from these lists. The hypotheses still include the existence of the small matrices, agreement with the measured metric, the orbit and projection estimates, and a bound on the cost of the map in the square local test coordinates. The result concerns rational inputs. A construction over the source CM field or a descent to these inputs remains open.

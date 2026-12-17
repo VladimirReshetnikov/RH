@@ -1,3 +1,5 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTestedPool
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisTwistedBlocks
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalProjectedCyclicCaps
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCyclicSpanning
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCyclicComparison
@@ -202,6 +204,40 @@ theorem tested_spanning (Z ρ V a u : PTm 1)
     firstPlace otherPlace ref orbit Z ρ V a u eq span cap inv sim pos primeℓ
     (localBudget_right_mul primeℓ int cost)
 
+open RationalFullRankSolver (leftInverse tested_pool_inputs)
+open SpreadColumnBasis (sumWidth sumTest sumMetric sumBasis degreeRoom listInputs tested_classes)
+
+/-- Select from all classes. The two input lists of small matrices determine
+the same pool at every prime. The budget is measured in the local row bases
+before the common short columns are inserted. -/
+theorem tested_twisted (Z ρ u : PTm 1)
+    (eq : Γ ⊢[PRAAx] matEq (scaleMat ρ Z m s) A m s)
+    (inv : Γ ⊢[PRAAx] invariantFamily G Z T m s f)
+    (sim : Γ ⊢[PRAAx] matEq (metricGram J R L m) (scaleMat u G m m) m m)
+    (pos : Γ ⊢[PRAAx] rationalLE scalarZero u)
+    (primeℓ : Γ ⊢[PRAAx] prime ℓ)
+    {shape rows c r h d boundY baseY degree B Y X C Q : PTm 1}
+    (dim : Γ ⊢[PRAAx] s ≐ sumWidth shape rows c r)
+    (room : Γ ⊢[PRAAx] degreeRoom shape rows c h d boundY baseY degree B)
+    (inputs : Γ ⊢[PRAAx] listInputs ℓ shape rows c Y X C Q h d boundY r)
+    (form : Γ ⊢[PRAAx] matEq (sumMetric shape rows c r) (metricGram G Z m s) s s) :
+    let P := matMul E F m m m
+    let pool := candidates P Z T m s f
+    let test := sumTest ℓ shape rows c C Q h d r
+    let V := sumBasis shape rows c Y X h d r
+    (Γ ⊢[PRAAx] localBudget (translateBlockBody U) ℓ R L N m s
+      (greedy199Param G zero (matMul pool (leftInverse test s s) m s s) m s y) β) →
+    (Γ ⊢[PRAAx] selectionResult S n t M U G H E F T N m s v y f ℓ J R L
+      (multiply u (bound (natCode B) f)) β (matMul pool V m s s) s) := by
+  intro P pool test V cost
+  have all := tested_classes primeℓ dim room inputs
+  have h := tested_pool_inputs primeℓ all form cost
+  exact tested_pool S n t M U p q D D' O G H E F A T N m s v y w z f ℓ J R L β s
+    srcF srcG large hM width hf level gs gp hs hp pr tr hN iso comm action e per trace
+    firstPlace otherPlace ref orbit Z ρ V (natCode B) u eq h.andE₁ h.andE₂.andE₁ inv sim
+    pos primeℓ h.andE₂.andE₂
+
+#print axioms tested_twisted
 #print axioms tested_pool
 #print axioms tested_spanning
 #print axioms tested_from_orbit
