@@ -6593,3 +6593,7 @@ The [shared case](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgeb
 ## Use a single determinant term across the mixed scan
 
 [source_term_zero](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSourceVanishing.lean) reads the shared final block at the cut width and transports the coupled determinant back to the original matrix. [The rank test](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceRankCell.lean) now uses a single term formula. The branches still require the leading minor and its nonvanishing, with flag tests at lower ranks. [The comparison](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceCellChoices.lean) uses the derived vanishing when either side has a shared final block. The actual family and joint count estimates remain open.
+
+## Combine successive column tests in iPRA
+
+[image_iff_annihilator](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalImageAnnihilator.lean) tests the image by the complementary projection of an inner inverse. [extend_kills and of_test](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTailAnnihilator.lean) let a fixed left annihilator follow a flag through different representations of shared columns. In particular the next block may use the earlier ones as free coordinates.
