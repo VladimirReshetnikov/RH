@@ -8016,3 +8016,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Orthogonality on the selected representation
 
 [Reindex a family by adjunction](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAdjointSums.lean) to prove its sum self-adjoint. [A central convolution idempotent](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalWeightedProjection.lean) now gives the desired complementary orthogonal projection directly in any isometric action on the simultaneous ranks.
+
+## A single witness for the regular action and the determinant
+
+[RegularWitness.checked](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexRegularWitness.lean) sets the trace width, runs selection, stores the resulting columns and builds both local programs. It requires the two moments and diagonal on the chosen span, the source and lift tests, and the trace, local price and rate bounds for the constructed determinant. These arithmetic inputs remain open.
