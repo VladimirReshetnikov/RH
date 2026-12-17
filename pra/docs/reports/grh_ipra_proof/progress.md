@@ -6709,3 +6709,7 @@ The [shared case](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgeb
 ## Obtain the scalar tests from character agreement on isometries
 
 [motion_of_shear](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFlagIsometry.lean) realizes each field shear by one field-linear isometry for two flags with perpendicular initial columns. [probes_of_motions](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFlagMotionCharacters.lean) deduces all the field probes used by the mixed search, assuming agreement of the two rational characters for common isometries. In the ordinary application the two perpendicularity conditions and character agreement still need to be supplied.
+
+## Obtain perpendicularity for both flag lists
+
+[lattice_flag](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFlagPerpendicular.lean) uses the product rows of the standard frame and the similarity at the chosen level. If DX is an isometry and D fixes the standard columns F, [perpendicular_pair](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPerpendicularTransport.lean) gives both required orthogonality statements for XF and F in the metric pulled back along D. This avoids assuming that X itself preserves the original metric.

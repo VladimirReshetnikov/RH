@@ -18601,6 +18601,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPerpendicularColumns
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalCayleyAction
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFlagIsometry
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFlagMotionCharacters
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFlagPerpendicular
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPerpendicularTransport
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceJoint
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceKernel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPaddedImage
