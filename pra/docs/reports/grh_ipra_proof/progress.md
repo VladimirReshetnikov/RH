@@ -6965,3 +6965,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Compute the increments of linear phases
 
 [Multiplication by a frequency](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/CyclicFrequency.lean) respects a cyclic change of sample if a full turn contributes zero. [For two phased matrices](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPhaseFrequencies.lean), it now suffices that their increments differ by half a period and that the base matrices transform under a common isometry. This still needs a suitable displacement preserving the scalar weights and the base equations.
+
+## Separate unequal frequencies by a computed shift
+
+[Stop one step before a residue first vanishes under doubling](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/DyadicDisplacement.lean). For a nonzero residue modulo twice the half-period that step gives the half-period, provided a power of two covers the modulus. [Apply this to the difference of two frequencies](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/DyadicFrequency.lean) to compute the shift with the required relative sign on a dyadic grid. Choosing the grid and proving the invariances for the actual samples remain open.
