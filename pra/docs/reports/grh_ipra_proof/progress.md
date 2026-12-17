@@ -7123,3 +7123,7 @@ Both modules elaborated alone against cached imports, exit 0, no warnings; `#pri
 ## Share the Gaussian compression and induced action lemmas
 
 Move [rectangular compression](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/SpreadRectangularCompression.lean), [the product identities](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/SpreadInducedIdentity.lean) and [the induced isometry](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/SpreadInducedProjection.lean) into linear algebra. These Gaussian calculations use the coisometry assumption. The rational construction uses an arbitrary basis and pulls the metric back instead.
+
+## Build rectangular kernels on the paired group
+
+[Simultaneous reindexing of a rectangular matrix gives both the forward and transpose identities](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPermutationIntertwining.lean). [Construct the matrix entry by entry](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRegularKernel.lean) from any function of the row copy, the column copy and the relative group element. All such matrices satisfy the identities, even with distinct numbers of copies. Square kernels commute with the group action.
