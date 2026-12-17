@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQuerySimilarity
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryTraceDiscriminant
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceLatticeRows
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceDiagonalCharts
@@ -20,9 +21,10 @@ For mixed pairs a common change of coordinates transports the two
 frame matrices. The positive rank and number of hyperbolic pairs
 determine the ambient dimension. A distinguished integral plane
 supplies the metric on the last positive coordinate and the negative
-line. A single norm similarity supplies the four coordinate maps
-for both motions. The trace-weighted section supplies both the volume
-estimate and the field-linear graph action on the original rows.
+line. The two-square representation of the selected prime
+and the imaginary unit supply the four coordinate maps for both motions.
+The trace-weighted section supplies both the volume estimate and the
+field-linear graph action on the original rows.
 The chart computes the lifts, transition and pairing corrections. On the diagonal
 two independent charts present the same action and compute the lifts
 without changing the original test rows. Both scans limit each first
@@ -111,7 +113,8 @@ theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
     let t₂ := d₂.limited cuts I' charts.u
     let p₁ := (motions.weightedProgram t₁).prepared cuts I
     let p₂ := (charts.program t₂).prepared cuts I'
-    let extra₁ := TraceDiagram.storeOrder O.E O.a O.C x₁
+    let Ψ := levelSimilarity X (fieldPrime σ j) (fullCount σ.leftModulus X)
+    let extra₁ := TraceDiagram.storeOrder O.E O.a O.C (pairT Ψ x₁)
     let extra₂ := TraceDiagram.storeOrder O.E O.a O.C x₂
     let low := p₁.output true cuts I
     let high := p₂.output false cuts I'
@@ -145,7 +148,8 @@ theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
         H s N B l w₀ ν (pairT c₂ e₂) M₀ Y W₀ b (succ ρ) f ⟶
       T.check U inv G H A N m s v b y u := by
   intro σ X W₀ j b M W q p f ρ k d D J₀ cost v₀ A₀ Z F w T a step
-    mask mask' I I' μ ν c₁ c₂ O motions t₁ t₂ p₁ p₂ extra₁ extra₂ low high pack e₁ e₂ J₁ J₂ u₁ u₂ R₁ R₂ R params err diag
+    mask mask' I I' μ ν c₁ c₂ O motions t₁ t₂ p₁ p₂ Ψ extra₁ extra₂ low high pack e₁ e₂ J₁ J₂ u₁ u₂
+    R₁ R₂ R params err diag
   have target := orbit_from_frame_lists r t c S low high A₁ A₂ D₁ D₂ W₀ C E C' E' L P U inv Q
     tag X₀ G H A N m s v y u K x h J z z' B l w₀ M₀ Y classes e₁ e₂ hN
   have bound := moment_ready_of_supply r t c hN N s v D J (R*classes) H
@@ -154,11 +158,12 @@ theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
   have ord : [r.supplyGuard t] ⊢[PRAAx] TraceDiagram.orderAt O.E O.a O.C
       (fullCount σ.leftModulus X) O.frame O.rows O.scale (levelUnit X) :=
     level_order_at X (by rw [places]; exact .eqRefl _)
+  have norm := field_similarity r t hN (f := fullCount σ.leftModulus X) (by rw [places]; exact .eqRefl _)
   have sq : [r.supplyGuard t] ⊢[PRAAx] TraceDiagram.squareTrace O.E O.C (fullCount σ.leftModulus X) := by
     rw [places]
     exact level_square X
   ipra_enter [geom,counts,order,hs,hp,tr₁,tr₂,adj,other,hv,mix,same,cap,coord,prices,labels,mom,
-    firstWords,secondWords] with [target,bound,ord,sq]
+    firstWords,secondWords] with [target,bound,ord,sq,norm]
   have pos := Common.one_le_mul R classes
     (le_trans (A₁.positive_size D₁ I J₁ u₁) (maximum_left R₁ R₂)) mom.andE₁
   have arithmetic := (((((bound.impE geom).impE counts).impE hs).impE hp).impE pos).impE hv
@@ -171,7 +176,9 @@ theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
       exact coord)
   have positive := (p₁.build true cuts I).positive_row cuts I J₁ N B l w₀ μ c₁ extra₁ ready
   have ranked := pairs.ranked d₁ cuts I J₁ u₁ O.frame O.rows O.scale (levelUnit X) lifts positive
-    ((motions.weightedProgram t₁).stored_orders true cuts I J₁ N B H s l w₀ μ c₁ k (q*p) (fieldPrime σ j) x₁ ord sq) mix
+    ((motions.weightedProgram t₁).stored_orders true cuts I J₁ N B H s l w₀ μ c₁ k (q*p) (fieldPrime σ j)
+      (pairT Ψ x₁) ord sq)
+    ((motions.weightedProgram t₁).stored_similarities cuts I J₁ N B H s l w₀ μ c₁ k (q*p) x₁ norm) mix
   have positive' := (p₂.build false cuts I').positive_row cuts I' J₂ N B l w₀ ν c₂ extra₂ ready
   have diagonal := charts.diagonal_rows d₂ cuts I' J₂ u₂ q O.frame O.rows O.scale (levelUnit X) frames
     positive' ((charts.program t₂).stored_orders false cuts I' J₂ N B H s l w₀ ν c₂ k (q*p)

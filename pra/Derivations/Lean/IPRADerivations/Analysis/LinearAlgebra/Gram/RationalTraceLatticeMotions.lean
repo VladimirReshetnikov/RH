@@ -1,9 +1,10 @@
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceStoredSimilarity
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSimilarityTests
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceWeightedRows
 
 /-! # Mixed motions on the distinguished plane lattice
 
-The two matrices use a common chart computed from a norm similarity. The rank, number of
+The two matrices use a common chart computed from the stored similarity. The rank, number of
 hyperbolic pairs and ordinary row values determine the metric.
 -/
 
@@ -25,7 +26,6 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 structure LatticePair (n : ℕ) where
   blocks : PTm n
-  P : PTm n
   transport : PTm n
   X : PTm n
   Y : PTm n
@@ -33,20 +33,20 @@ structure LatticePair (n : ℕ) where
 def LatticePair.motions (v : LatticePair 2) (g : PTm 2) : MotionPair 2 :=
   let h := two*sndT (fstT shared)
   let N := sndT (sndT shared)
-  ⟨g+one+(v.blocks+v.blocks),v.blocks,coordinates v.P N g v.blocks h,
+  ⟨g+one+(v.blocks+v.blocks),v.blocks,coordinates storedMatrix N g v.blocks h,
     lattice N g v.blocks h,v.transport,v.X,v.Y⟩
 
 namespace MotionPair
 
 def latticeTests (z : MotionPair n) (d : TraceDiagram n) (r : PairRow n)
-    (s : Attachments n) (P X q D i : PTm n) :=
+    (s : Attachments n) (X q D i : PTm n) :=
   let h := two*r.f
   let b := (d.g+one)*h
   let w := (z.weightedFrame h s).witness X q D i
   let t := z.installWeighted d h
   let p := t.atRow true r
   let O := (t.frames true r w).O
-  le one d.g ⋏ p.similarity P r.N h ⋏
+  le one d.g ⋏
     p.motionTests d.left (keys r).left w.left w.firstModel w.pair.back d.U O z.u r.N r.f ⋏
     p.motionTests d.right (keys r).right w.right w.secondModel w.pair.forward d.V O z.u r.N r.f ⋏
     t.jointData true r w ⋏ (matEq d.U d.V b b ⟶ (r.x.cut.term ≐ zero ⋎ r.y.cut.term ≐ zero))
@@ -57,10 +57,11 @@ theorem weighted_tests {z : MotionPair n} {d : TraceDiagram n} {r : PairRow n}
     (chart : z.chart = coordinates P r.N d.g z.blocks (two*r.f))
     (size : z.u = d.g+one+(z.blocks+z.blocks)) (hn : Γ ⊢[PRAAx] le one r.N)
     (ord : Γ ⊢[PRAAx] ((z.installWeighted d (two*r.f)).atRow true r).orderData r.f X q D i)
-    (tests : Γ ⊢[PRAAx] z.latticeTests d r s P X q D i) :
+    (norm : Γ ⊢[PRAAx] RationalCoupled.traceSimilarity d.E d.a d.C P r.N (two*r.f))
+    (tests : Γ ⊢[PRAAx] z.latticeTests d r s X q D i) :
     Γ ⊢[PRAAx] z.weightedTests d r s X q D i := by
   dsimp only [latticeTests] at tests
-  ipra_rcases tests as ⟨pos,norm,left,right,joint,off⟩
+  ipra_rcases tests as ⟨pos,left,right,joint,off⟩
   have field := (TraceProgram.of_order r.N ord).andE₁
   have l := TraceProgram.weighted_of_similarity (z := _) (by exact metric) (by exact chart)
     (by exact size) field pos hn norm left
@@ -85,9 +86,9 @@ theorem LatticePair.read_chart (v : LatticePair 2) (d t : TraceDiagram 2)
     (c : Cut 2) (K : PTm 2) (w u : PTm n) :
     let z := (v.motions d.g).read w u
     let r := (t.output true c K).read w u
-    z.chart = coordinates (inst2 v.P w u) r.N (d.read w u).g z.blocks (two*r.f) := by
+    z.chart = coordinates (inst2 storedMatrix w u) r.N (d.read w u).g z.blocks (two*r.f) := by
   intro z r
-  change z.chart = coordinates (inst2 v.P w u) (inst2 (sndT (sndT shared)) w u)
+  change z.chart = coordinates (inst2 storedMatrix w u) (inst2 (sndT (sndT shared)) w u)
     (inst2 d.g w u) (inst2 v.blocks w u) (two*inst2 (sndT (fstT shared)) w u)
   simp [z,MotionPair.read,motions,coordinates,RationalIntegralPlane.rows,RationalIntegralPlane.extend,
     middleChange,inst2,subst_matMul,subst_upper,subst_lower,subst_hcatMat,subst_zeroMat,

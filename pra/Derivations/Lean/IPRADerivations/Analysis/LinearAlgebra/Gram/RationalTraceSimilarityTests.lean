@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceImaginaryNorm
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceLatticeTests
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceLatticeLinear
 
@@ -10,10 +11,8 @@ set_option maxRecDepth 23000
 namespace LeanProofs.IPRA.Analysis.PairedDiscriminants.TraceProgram
 
 open_ipra
-open GaussianRationalSyntheticBounds (natCode)
 open RationalBlockAlgebraDeterminant (isBlockAlgMat)
 open RationalIntegralPlane (coordinates coordinates_linear lattice lattice_chart)
-open RationalLocalInversion (scaleMat)
 open RationalMatrixAlgebra (matEq)
 open RationalMatrixTraceAndProjectors (metricGram)
 open RationalStarAlgebraTraceForm (basisTraceGram basisTraceGram_symmetric traceForm)
@@ -23,9 +22,7 @@ variable {l : TraceLift n} {x : CutData n} {c : TraceLift.Corrections n} {s : Fr
 variable {U O u N f P : PTm n}
 
 def similarity (p : TraceProgram n) (P N h : PTm n) :=
-  let T := basisTraceGram p.E p.C h
-  isBlockAlgMat p.E p.a one one h P ⋏
-    matEq (metricGram T P h h) (scaleMat (natCode N) T h h) h h
+  RationalCoupled.traceSimilarity p.E p.a p.C P N h
 
 def motionTests (p : TraceProgram n) (l : TraceLift n) (x : CutData n) (c : TraceLift.Corrections n)
     (z : FrameModel n) (s : FrameInput n) (U O u N f : PTm n) :=
