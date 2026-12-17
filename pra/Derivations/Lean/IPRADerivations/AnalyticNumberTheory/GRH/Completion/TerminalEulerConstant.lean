@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Polynomials.Horner.MonicDivision.RationalScalarCompression
 import IPRADerivations.Analysis.Polynomials.RootFinding.Reconstruction.MonicReduction.GaussianRationalMonicSameDegree
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalEulerQuotient
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalQuotientDomain
@@ -16,7 +17,7 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open GaussianPolynomialDeterminantTerms (cell)
-open GaussianPolynomialMonicCompanion (monic_head monic_tail monic_length values_lookup row_shape_at)
+open GaussianPolynomialMonicCompanion (monic_head monic_tail monic_length values_lookup)
 open GaussianRationalEulerDerivative (eulerCoefficients euler_length euler_coefficient)
 open GaussianRationalHorner (qzero qmul qmul_canonical represents_congr zero_represents ofGaussian_canonical)
 open GaussianRationalLinearProduct (add_sub_right)
@@ -24,16 +25,12 @@ open GaussianRationalMetric (qsub)
 open GaussianRationalMonicSameDegree (coefficient)
 open GaussianRationalNaturalScale (naturalPoint natural_point_represents natScale_congr natScale_zero natScale_as_product)
 open GaussianRationalPolynomialProductDegree (multiply_nonzero)
-open GaussianRationalSyntheticCoefficientValues (singleton_evaluation)
 open GaussianRationalSyntheticDivision (qmul_congr qsub_congr qadd_congr qzero_canonical)
 open GaussianReciprocalHorner (qmul_one_right qadd_zero_right numerator_unique)
-open GaussianTranslatedNonconstant (recode_congr recode_eq)
-open RationalBivariateGaussianEmbedding (embedded_row_shape)
 open RationalGaussianEmbedding (embed embed_canonical scalarZero)
 open RationalIntegerNormalization (positive_form)
-open RationalMonicScalarRemainderSpecialization (scalarRows scalar_remainder)
+open RationalMonicScalarRemainderSpecialization (scalar_remainder)
 open RationalMonicVandermondeResidual (coefficientRows)
-open RationalRowSpanGaussianEmbedding (matrix_lookup)
 open TerminalCrossScalar (rows read)
 open TerminalEulerQuotient (original)
 open TerminalEulerRows (element euler ready)
@@ -56,13 +53,6 @@ theorem lead (P m : PTm n) :
     ((natScale_congr (monus_zero m) head).eqTrans ((natScale_as_product _ _).eqTrans
       (qmul_one_right _ (ofGaussian_canonical _ _ (le_refl one)))))
 
-private theorem read_at (G m i : PTm n) (hi : Γ ⊢[PRAAx] lt i m) :
-    Γ ⊢[PRAAx] embed (cell G i zero) ≐ entry (scalarRows G m) i := by
-  have len := row_shape_at _ _ _ i (embedded_row_shape G m zero) hi
-  exact ((values_lookup _ _ _ _ hi).eqTrans ((singleton_evaluation _ _ len).eqSymm.eqTrans
-    ((recode_congr (matrix_lookup G m one i zero hi (le_refl one))).eqTrans
-      (recode_eq _ (embed_canonical _))))).eqSymm
-
 theorem constant (P m : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
     Γ ⊢[PRAAx] embed (cell (element P m) (pred m) zero) ≐
       qsub qzero (qmul (naturalPoint m) (embed (entry P (pred m)))) := by
@@ -75,7 +65,7 @@ theorem constant (P m : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
   have step := coefficient C E m (pred m) hm (monic_length _ _ _) (monic_head _ _ _) (euler_length _ _) hi
   have tail := (euler_coefficient C m m (le_refl (succ m)) (Γ := Γ)).eqTrans
     ((natScale_congr (monus_self m) (.eqRefl _)).eqTrans (natScale_zero _))
-  exact (read_at (element P m) m (pred m) hi).eqTrans ((entry_congr rem (.eqRefl _)).eqTrans
+  exact (RationalScalarRows.row_value (element P m) m (pred m) hi).eqSymm.eqTrans ((entry_congr rem (.eqRefl _)).eqTrans
     (step.eqTrans (qsub_congr ((entry_congr (.eqRefl E) eq.eqSymm).eqTrans tail)
       (qmul_congr (lead P m) ((entry_congr (.eqRefl C) eq.eqSymm).eqTrans (last P m hm))))))
 

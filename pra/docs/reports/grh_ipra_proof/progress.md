@@ -7737,3 +7737,7 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 ## Fix the source coordinates before the local change of frame
 
 [The coordinate table](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalSelectionTable.lean) appends arbitrary auxiliary columns to a selected matrix and gives the required evaluations in either orientation. [The frame equations](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexFixedPair.lean) now use the fixed normalized trace field, without a separate sampled field.
+
+## Compute shorter representatives in the power basis
+
+[Reduction and padding](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Horner/MonicDivision/RationalScalarCompression.lean) preserve the class of a polynomial modulo the defining monic polynomial. [The table construction](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Horner/MonicDivision/RationalCompressedTable.lean) applies this to each entry. The Euler constant, sample evaluation and local factor proofs now share the scalar row calculation.
