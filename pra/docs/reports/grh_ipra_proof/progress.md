@@ -7654,3 +7654,7 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 ## Separate weighted coefficient algebra from the determinant proof
 
 [Weighted convolution](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalWeightedConvolution.lean) and [weighted companion steps](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalWeightedCompanion.lean) now live in the polynomial library. [Opposite weights](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalWeightedColumns.lean) on an auxiliary column and its scalar give integral coefficients after multiplication.
+
+## Obtain the power-basis test from the original column maps
+
+[Weighted integrality of a mixed stack](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexMixedColumns.lean) uses a single graph matrix for all its selected columns. [The local theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexMixedLocal.lean) applies to both stacks at once. The remaining column inputs are the integral modulus, the two weighted slice maps and integrality of the two families of auxiliary products. Volume, gamma and the single graph price are separate inputs.
