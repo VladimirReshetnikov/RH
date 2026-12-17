@@ -5717,3 +5717,7 @@ If the standard columns are successive powers of U applied to the first column, 
 ## Reduce the power-basis case to a geometric sum and a power bound
 
 For h = (p−1)s ≥ 2, the multiplication matrix U of the degree-one basis vector [has the cyclic columns needed above](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTracePowerColumns.lean). [The ramified factor and the residue test](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTracePowerFactor.lean) follow from two conditions. The sum of the first p powers of Uˢ must vanish, and (I − U)^(ps) must be divisible by p. The next step is to instantiate these tests at the five ordinary factors.
+
+## Apply the two generator tests at the five ordinary primes
+
+[The power-basis specializations](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceConductorFactor.lean) cover the odd cyclotomic and binary tables. [field_of_cycles and data_of_cycles](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryTraceCycles.lean) verify the unit bounds at all five stages and use the reducedness proofs for the smaller orders. For each p and stride s, the remaining computations are the sum of p successive powers of Uˢ starting with the identity and divisibility of (I − U)^(ps) by p. Both calculations must be uniform in the ternary and binary exponents.
