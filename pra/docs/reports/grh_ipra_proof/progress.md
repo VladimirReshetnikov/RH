@@ -7288,3 +7288,7 @@ The [entry lookup and product of determinants](../../../Derivations/Lean/IPRADer
 ## Transfer real action matrices and specialize arbitrary labels
 
 [Products of minors preserve real inputs](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingReal.lean). [Projection to rational tables](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalGaussianProjection.lean) recovers their entries after embedding and transports a left inverse to a full-column-rank proof. [Evaluation commutes with selecting minors](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingSpecialization.lean) for an arbitrary assignment to the shared labels.
+
+## Lift full rank from the individual matrices
+
+[Compute a left inverse in each original dimension](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/RationalFillingAction.lean) and use the composition law to prove full column rank for the projected rational action. [Bound each Gaussian entry](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingBounds.lean) by $(MJ)^H$ for dimension bound $M$, entry bound $J$ and total height $H$. This includes empty diagrams, and a column taller than its dimension leaves no retained ordinal to check.

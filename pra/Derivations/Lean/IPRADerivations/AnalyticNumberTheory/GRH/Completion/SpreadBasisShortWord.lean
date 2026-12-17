@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianScalarDeterminantBound
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisCoefficients
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionSemiMinorCells
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionPivotConvolution
@@ -63,12 +64,6 @@ theorem away (P N E b m e i t : PTm n) (h : Γ ⊢[PRAAx] neg (i ≐ place E b m
 theorem zero_bound (A : PTm n) : Γ ⊢[PRAAx] bounded qzero A one :=
   bounded_radius_mono_same (le_refl one) (zero_le A) MetricTactics.bounded_qzero
 
-theorem sign_bound (m w : PTm n) : Γ ⊢[PRAAx] bounded (signPoint m w) one one :=
-  .orE (Foundations.RuntimePermutationWords.parity_cases m w)
-    (bound_congr (sign_even m w Prf.hyp0).eqSymm (.eqRefl _) (.eqRefl _) qone_bounded)
-    (bound_congr (sign_odd m w Prf.hyp0).eqSymm (.eqRefl _) (.eqRefl _)
-      (bounded_negative _ _ _ (le_refl _) qone_bounded))
-
 theorem signed_bound (E b m t e : PTm n) : Γ ⊢[PRAAx] bounded (signedTermAtDegree E b m t e) one one :=
   .orE (eq_or_ne (termAddress E b m (wordCode m t) m) e)
     (bound_congr (signed_term_at_matching_degree _ _ _ _ _ Prf.hyp0).eqSymm (.eqRefl _) (.eqRefl _)
@@ -89,7 +84,6 @@ theorem piece_bound (P N E b m e i t A : PTm n)
 #print axioms cut_after
 #print axioms away
 #print axioms zero_bound
-#print axioms sign_bound
 #print axioms signed_bound
 #print axioms piece_bound
 

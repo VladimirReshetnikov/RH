@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.GaussianFillingHeights
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisShortFold
 
 /-! Convert the product of word counts to a power of a common
@@ -30,11 +31,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 def small (F d q : PTm n) : Fm PTm n :=
   .all (lt (var 0) (Syn.shift d) ⟶ le (sndT (entry (Syn.shift F) (var 0))) (Syn.shift q))
 
-def heights (D d q : PTm n) : Fm PTm n :=
-  .all (lt (var 0) (Syn.shift d) ⟶ le (height (entry (Syn.shift D) (var 0))) (Syn.shift q))
-
 ipra_subst small [subst_up_shift']
-ipra_subst heights [subst_up_shift']
 
 theorem small_at (F d q j : PTm n) (h : Γ ⊢[PRAAx] small F d q) (hj : Γ ⊢[PRAAx] lt j d) :
     Γ ⊢[PRAAx] le (sndT (entry F j)) q := by

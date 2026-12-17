@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.GaussianFillingHeights
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionSearch
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalSourceColourCoverage
@@ -136,26 +137,6 @@ theorem search_result_of_no_fillings (D d : PTm n)
     (Order.lt_succ_of_le (zero_le _)) (by unfold markedRowsValid; ipra_enter [hi]; exact lt_zero_absurd _ hi)
     (Order.lt_succ_of_le (zero_le _)) (Order.lt_succ_of_le (zero_le _))
     (certificate_of_no_rows D zero _ d zero zero zero hR (.eqRefl _))
-
-/-- A strictly increasing word is bounded below by its position. -/
-theorem increasing_entry_ge (P N m : PTm n) (h : Γ ⊢[PRAAx] increasingRows P N)
-    (hm : Γ ⊢[PRAAx] lt m N) : Γ ⊢[PRAAx] le m (entry P m) := by
-  ipra_qfind_upto m with (le (var 0) (entry (Syn.shift P) (var 0)))
-  · exact zero_le _
-  · ipra_step [ih, hlt] with [h, hm]
-    exact lt_of_le_of_lt ih (increasing_at _ _ h (Order.lt_succ_of_le (le_refl _)) (lt_of_le_of_lt hlt hm))
-
-/-- A valid diagram with a column taller than its dimension has no increasing filling. -/
-theorem no_fillings_of_tall_column (D d k : PTm n) (hv : Γ ⊢[PRAAx] fillingValid D d)
-    (hk : Γ ⊢[PRAAx] lt k d)
-    (tall : Γ ⊢[PRAAx] lt (dimension (entry D k)) (height (entry D k))) :
-    Γ ⊢[PRAAx] retainedFillingCount D d ≐ zero :=
-  .orE (zero_or_succ (retainedFillingCount D d)) Prf.hyp0
-    (let col := retained_filling_column D d zero k
-       (lt_congr (.eqRefl _) Prf.hyp0.eqSymm (Order.lt_succ_of_le (zero_le _))) hk.wk
-     lt_irrefl _ _ (lt_of_le_of_lt
-       (increasing_entry_ge _ _ _ ((increasing_word_bit_reflection _ _ _).andE₁.impE col.andE₂) tall.wk)
-       (selection_in_at (compact_rows_in_range D d zero k hv.wk hk.wk) tall.wk)))
 
 /-- A valid diagram with a column taller than its dimension: the original marking search succeeds,
 with the empty marking. -/
