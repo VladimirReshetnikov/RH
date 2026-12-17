@@ -7578,3 +7578,7 @@ Each new module elaborated alone against cached imports, exit 0, no warnings; `#
 ## Establish the block estimates under the prime binder
 
 [The local matrix tests](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexLocalTests.lean) suffice for the uniform budgets of the greedy selection. The frames, weighted projection identity, and lift and restriction witnesses may depend on the prime. The source list, action, projection, and measurement being estimated are fixed throughout.
+
+## Bound the factor changing the selected volume
+
+[The integral columns for the selected residue pool](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexVolume.lean) have Gram determinant equal to that of the measured selection times the square of the positive graph divisor. At the comparison denominator the exponent for that square is bounded by twice the terminal index charge. The hypotheses include the selection result, the prime tests and the bit rate comparison.
