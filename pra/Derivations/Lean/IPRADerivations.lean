@@ -18709,6 +18709,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFlagWeightedAction
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceScreenPhaseAction
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceScreenPhaseTotal
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceScreenPhaseCutoff
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.RationalFiberSum
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRoutedWeights
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceJoint
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceKernel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPaddedImage
