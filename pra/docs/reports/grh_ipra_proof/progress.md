@@ -7980,3 +7980,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## A separate regular character for the weights
 
 [Central coefficients](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRegularCentral.lean) give constant diagonals after regular translation. [Summing the diagonal](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalDiagonalCharacter.lean) and [dividing by the group order](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRegularCentralTrace.lean) recover the required weighted operator on any other representation. This avoids a multiplicity assumption on the selected span. Idempotence of the regular operator and the specific weighted identity are still needed.
+
+## Recover each projection from the estimates
+
+[The origin acts by the identity](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalActionOrigin.lean) because its action is both isometric and idempotent. [Subtract the complementary weights](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalWeightedOrigin.lean) from the coefficient at zero. This gives a weighted expression for the projection itself from the existing moment test.
