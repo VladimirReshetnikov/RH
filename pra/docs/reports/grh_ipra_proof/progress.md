@@ -7682,3 +7682,7 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 ## Read the common source and measurement from the prime tests
 
 [The common basis](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexBasis.lean) spans the source and satisfies the column bound. The target measurement is injective. Each fact follows inside the prime binder and survives specialization at two. [The general budget lemma](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalGreedyDivisor.lean) recovers the corresponding local estimate at any prime.
+
+## Derive the selection from the orbit estimates and prime tests
+
+[The orbit comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexOrbit.lean) works with a normalized map for the projected moments and the original map for the source columns. The common prime tests provide the spanning, length and local cost estimates. The comparison proves the rank fraction and translate count for the pool used by those tests.
