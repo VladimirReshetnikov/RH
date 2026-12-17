@@ -5509,3 +5509,7 @@ Both the joint discriminant and the divided complementary pairing use only the a
 ## Select the real columns in both orbit comparisons
 
 [The order calculation](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceBoundedOrder.lean) selects a basis of the fixed subspace from an imaginary unit and proves that the number of selected columns is the requested half dimension. The bounded dual frame implies positive pivots and the diagonal estimate for the inverse. [Both comparisons](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceDiagramLifts.lean) now take the order, its field proof and an imaginary unit in place of the separate metric and real column hypotheses. These are sufficient inputs. Their construction for the actual conductor and the geometric, counting and price estimates remain open.
+
+## Carry one imaginary unit along the product of orders
+
+[Faithfulness of the regular action](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceImaginaryAction.lean) turns a square of minus the identity and anticommutation with conjugation into the two scalar identities. [The product construction](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceTensorImaginary.lean) tensors this action with the identity on each new factor. Only the first factor needs an imaginary unit. The individual orders, initial unit, commutative algebra structure and final field proof remain inputs.
