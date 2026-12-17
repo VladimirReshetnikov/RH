@@ -18905,6 +18905,9 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceTensorPrime
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceRamifiedFactor
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceOrbitColumns
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceOrbitProjection
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCyclicStride
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceOrbitLeading
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceOrbitUnit
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryTraceField
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalQuadraticAdjugate
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalQuadraticFrame

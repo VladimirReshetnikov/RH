@@ -5709,3 +5709,7 @@ With V = Uˢ, let S be the geometric sum of U of length s times the sum of all p
 ## Force every column of the complementary factor to agree modulo p
 
 If the standard columns are successive powers of U applied to the first column, [subtracting the j-th column of S from the first](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceOrbitColumns.lean) applies S(I − Uʲ) to the first column. When S(I − U) = pI this is divisible by p because U is integral. Thus [the rank-one congruence](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceOrbitProjection.lean) holds for the row of ones. The concrete power action, orbit sum, unit entry and nilpotence remain.
+
+## Locate a unit entry in the complementary factor
+
+[Block regrouping](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCyclicStride.lean) expresses the new summand at step j as the geometric sum of length js. For h = ms and p = m+1, [its coefficient at degree h−1](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceOrbitLeading.lean) is zero for j < m and one for j = m. This proves [the bottom entry of the first column of S is one](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceOrbitUnit.lean) in every cyclic basis of this dimension. We still need to verify the power action, the orbit relation and nilpotence for the specific generators.
