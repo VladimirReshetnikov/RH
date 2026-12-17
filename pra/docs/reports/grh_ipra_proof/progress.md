@@ -6329,3 +6329,7 @@ The reference [orthogonal lift](../../../../grh/Lean/grh/src/New/Spanning/Remain
 ## Preserve the saturation index under removal of a split summand
 
 [joined_split and joined_recover](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSplitProjection.lean) combine the removed coordinates with those of the projected image. [removal_index](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalRemovalIndex.lean) proves that for integral L, U, R, Q with R U = I and L Q = U, the projection L − U R L has the same saturation index as L and loses precisely the width of U in rank. For the paired lists we still need integral lifts of the saturated shared columns.
+
+## Recover the original torsion factor for the retained lists
+
+[project_span_index](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSaturatedSpan.lean) constructs integral lifts when the rational family is in the span of the first block and that block has an integral left inverse. [original_list_index](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSharedListTorsion.lean) applies this to both shared tails. The retained index now equals the original saturation index times the two leading row indices. The application to actual motions still needs the frame hypotheses and the identification of the retained data with the reduced motion.
