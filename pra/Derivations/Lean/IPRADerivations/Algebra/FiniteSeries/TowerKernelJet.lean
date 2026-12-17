@@ -2,6 +2,7 @@ import IPRADerivations.Algebra.FiniteSeries.TowerKernelLift
 import IPRADerivations.Algebra.FiniteSeries.TowerDifference
 import IPRADerivations.Algebra.FiniteSeries.CoefficientPeriodic
 import IPRADerivations.Algebra.FiniteSeries.CoefficientSubtraction
+import IPRADerivations.Algebra.FiniteSeries.SumNormalization
 
 /-! # The kernel lift of the tower packet for pairs and for jets
 
@@ -52,39 +53,6 @@ ipra_subst towerCofactor [subst_coeffAdd, subst_packedEval, subst_basis, subst_s
 
 variable [Coefficients] [ModularCoefficients] [MonicCoefficients] [CoordinateCoefficients]
   {n : ℕ} {Γ : List (Fm PTm n)}
-
-/-! ## Sums without normalization hypotheses -/
-
-omit [ModularCoefficients] [MonicCoefficients] in
-/-- Addition does not see the normalization of its first argument. -/
-theorem coeff_add_one_scaled (q F A B : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
-    Γ ⊢[PRAAx] coeffAdd q F (coeffScale q F one A) B ≐ coeffAdd q F A B := by
-  simp only [CoordinateCoefficients.coordinate_add, CoordinateCoefficients.coordinate_scale]
-  refine packed_vectors_eq_of_entries F _ _ ⟨_,_,rfl⟩ ⟨_,_,rfl⟩ ?_
-  ipra_enter [hl] with [hq] using [subst_sumVector,subst_scalarVector]
-  have hM := Common.pos_of_one_le hq
-  refine (sum_vector_at _ _ _ _ _ hl).eqTrans (Prf.eqTrans ?_ (sum_vector_at _ _ _ _ _ hl).eqSymm)
-  exact rem_add_congr hM
-    ((congrAp2 remF (scalar_vector_at _ _ _ _ _ hl) (.eqRefl _)).eqTrans
-      ((Division.rem_idempotent hM).eqTrans (congrAp2 remF (one_mul _) (.eqRefl _))))
-    (.eqRefl _)
-
-omit [ModularCoefficients] [MonicCoefficients] in
-/-- `0 + A` is the normalization of `A`. -/
-theorem coeff_zero_add_any (q F A : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
-    Γ ⊢[PRAAx] coeffAdd q F (coeffZero q F) A ≐ coeffScale q F one A :=
-  (add_comm_vec q F _ A).eqTrans ((coeff_add_one_scaled q F A _ hq).eqSymm.eqTrans
-    ((add_comm_vec q F _ _).eqTrans (zero_scalar q F one A hq)))
-
-omit [MonicCoefficients] in
-/-- `A + (p − 1)A = 0`, with no normalization hypothesis on `A`. -/
-theorem coeff_add_inverse_any (p F Z : PTm n) (hp : Γ ⊢[PRAAx] le one p) :
-    Γ ⊢[PRAAx] coeffAdd p F Z (coeffScale p F (pred p) Z) ≐ coeffZero p F := by
-  have inv := coeff_add_inverse p F (coeffScale p F one Z) hp (coeff_scale_one_scale p F one Z hp)
-  have sc : Γ ⊢[PRAAx] coeffScale p F (pred p) (coeffScale p F one Z) ≐ coeffScale p F (pred p) Z := by
-    refine (scale_mul p F (pred p) one Z hp).eqTrans ?_
-    ipra_rw [Common.mul_one_right] using [subst_coeffScale]
-  exact (coeff_add_one_scaled p F Z _ hp).eqSymm.eqTrans ((sum_congr p F (.eqRefl _) sc.eqSymm).eqTrans inv)
 
 /-- A coefficient homomorphism to a packet of modulus `p`, with `q − 1 ≡ p − 1`
 modulo `p`, kills the difference of two elements with the same image. -/
@@ -284,8 +252,6 @@ theorem tower_kernel_jet_monic (p q F G N A D I E a S T U0 V S₂ M P Q : PTm n)
     (scalar_image_monic q q two (weightedRoot q zero zero) S₂ N A a hq posq self h12 hR₂ haN lead high)
     inv same
 
-#print axioms coeff_add_one_scaled
-#print axioms coeff_add_inverse_any
 #print axioms coeff_map_difference
 #print axioms tower_kernel_row
 #print axioms tower_kernel_jet

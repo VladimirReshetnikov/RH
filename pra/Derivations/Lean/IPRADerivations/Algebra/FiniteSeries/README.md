@@ -1762,9 +1762,9 @@ residue satisfy x = y + X^I·e, e = `towerCofactor` at x − y.
 `tower_kernel_jet`: two jets P, Q over the tower packet with the same residue
 jet satisfy 0 + P = Q + X^I·`towerCofactorJet`, the statement that `kernel_jet`
 gives for a residue field of degree one. `tower_kernel_jet_monic`: the same
-with f₀ monic as a sequence of numbers modulo q. General lemmas without
-normalization hypotheses: `coeff_add_one_scaled`, `coeff_zero_add_any`,
-`coeff_add_inverse_any`, `coeff_map_difference`. Substitution lemmas for
+with f₀ monic as a sequence of numbers modulo q. `coeff_map_difference`: a
+coefficient homomorphism to modulus p kills the difference of two elements
+with the same image. Substitution lemmas for
 `lowPower`, `substitutionVector`, `scalarQuotient`, `scalarRemainder`,
 `residueCofactor`, `towerCofactor`.
 
@@ -1804,7 +1804,7 @@ the kernel lift with I = 1. `tower_root_separable`, `tower_inclusion_separable`:
 the exact root of f₀ and the embedding of E = (ℤ/q)[w]/(f₀), for q = p^k and a
 scalar unit, with that inverse as the only hypothesis that is not a fact about
 numbers. `coeff_map_packed_deriv`: a coefficient homomorphism commutes with
-the evaluation of the formal derivative. `coeff_add_reduced_any`.
+the evaluation of the formal derivative.
 
 [TowerResidueExact](TowerResidueExact.lean): exactness of the residue sequence
 of the tower packet. `tower_residue_power_zero`: ρ(X^I·e) = 0.
@@ -1824,3 +1824,9 @@ give f₀′(y)·s(y) = 1 in the residue field (ℤ/p)[y]/(f₀).
 `tower_root_certificate`, `tower_inclusion_certificate`: the exact root of f₀
 and the embedding of E = (ℤ/q)[w]/(f₀) into the tower packet, for q = p^k and
 a scalar unit, with hypotheses on numbers only.
+
+[SumNormalization](SumNormalization.lean): sums of coefficient vectors with no
+normalization hypothesis on the summands. `coeff_add_one_scaled`:
+(1·A) + B = A + B. `coeff_zero_add_any`: 0 + A = 1·A.
+`coeff_add_reduced_any`: 1·(A + B) = A + B. `coeff_add_inverse_any`:
+A + (q − 1)·A = 0.

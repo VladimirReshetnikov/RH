@@ -55,14 +55,6 @@ theorem coeff_map_packed_deriv (f : PTm 2) (Q D R S p I r s x X M A : PTm n)
   exact (coeff_map_scale f Q' D' p' I' x' _ _ _ (hom_nat_scale_at f Q' D' p' I' x' _ nat)).eqTrans
     (scalar_right_congr p' I' _ (coeff_map_power f Q' D' R' S' p' I' r' s' x' X' (pred i) hom))
 
-omit [ModularCoefficients] in
-/-- A sum is a reduced vector, with no hypothesis on the summands. -/
-theorem coeff_add_reduced_any (q F A B : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
-    Γ ⊢[PRAAx] coeffScale q F one (coeffAdd q F A B) ≐ coeffAdd q F A B := by
-  refine (scalar_sum_vec q F one A B hq).eqTrans ?_
-  refine (coeff_add_one_scaled q F A _ hq).eqTrans ?_
-  exact (add_comm_vec q F A _).eqTrans ((coeff_add_one_scaled q F B A hq).eqTrans (add_comm_vec q F B A))
-
 variable [MonicCoefficients] [PackedMonicCoefficients]
 
 /-- From an inverse of `f₀′` in the residue field to the hypothesis of the Newton lift. -/
@@ -170,7 +162,7 @@ theorem tower_root_separable (p k F N A D E a S T u v S₂ s : PTm n)
   have hR : Γ ⊢[PRAAx] lt R (pw q F) := generator_relation_lt q F _ posq
   have self : Γ ⊢[PRAAx] dvd q q :=
     LeanProofs.IPRA.DiophantineNumberTheory.Coprime.dvd_self' (Common.pos_of_one_le posq)
-  have inv := scalar_unit_inverse q F R S u v hq hF1 hR huv
+  have inv := monic_scalar_unit_inverse q F R S u v hq hF1 hR huv
   have sep := tower_separable p q F N A D E a S T U0 (coeffScale q F v (basis q F zero)) S₂ s
     hp hq hd (pred_rem_of_dvd p q posp posq hd) hF hFD size ha hIE haN lead high inv sepk
   exact tower_root p k F N A D a S U0 u0 b0 hq hF hFD size haN
@@ -212,7 +204,7 @@ theorem tower_inclusion_separable (p k F N A D E a S S0 T u v S₂ s : PTm n)
     LeanProofs.IPRA.DiophantineNumberTheory.Coprime.dvd_self' (Common.pos_of_one_le posq)
   have lead : Γ ⊢[PRAAx] rem (entry A a) q ≐ one :=
     (congrAp2 remF hA1 (.eqRefl q)).eqTrans (Division.div_mod_of_lt (Common.pos_of_one_le posq) hq).andE₂
-  have inv := scalar_unit_inverse q F R S u v hq hF1 hR huv
+  have inv := monic_scalar_unit_inverse q F R S u v hq hF1 hR huv
   have sep := tower_separable p q F N A D E a S T U0 (coeffScale q F v (basis q F zero)) S₂ s
     hp hq hd (pred_rem_of_dvd p q posp posq hd) hF hFD size ha hIE haN lead high inv sepk
   exact tower_inclusion p k F N A D a S S0 U0 u0
@@ -225,7 +217,6 @@ theorem tower_inclusion_separable (p k F N A D E a S S0 T u v S₂ s : PTm n)
     hA1 (monic_eval_reduced q F R S (basis q F one) a s posq) sep
 
 #print axioms coeff_map_packed_deriv
-#print axioms coeff_add_reduced_any
 #print axioms tower_separable
 #print axioms tower_root_separable
 #print axioms tower_inclusion_separable

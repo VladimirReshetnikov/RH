@@ -805,6 +805,7 @@ import IPRADerivations.Algebra.FiniteSeries.ScalarDivision
 import IPRADerivations.Algebra.FiniteSeries.ResidueKernel
 import IPRADerivations.Algebra.FiniteSeries.MonicSequence
 import IPRADerivations.Algebra.FiniteSeries.TowerKernelLift
+import IPRADerivations.Algebra.FiniteSeries.SumNormalization
 import IPRADerivations.Algebra.FiniteSeries.TowerKernelJet
 import IPRADerivations.Algebra.FiniteSeries.TowerWordResidual
 import IPRADerivations.Algebra.FiniteSeries.TowerScalarUnit
