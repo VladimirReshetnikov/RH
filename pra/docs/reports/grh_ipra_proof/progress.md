@@ -5525,3 +5525,7 @@ Both the joint discriminant and the divided complementary pairing use only the a
 ## Construct the imaginary unit on the binary factor
 
 [Conjugation](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNegacyclicStar.lean) acts on the multiplication operators by reflecting their exponents. Both tables are integral. [The middle power](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNegacyclicImaginary.lean) squares to minus one and changes sign under conjugation in every positive even dimension. In particular the dimension 2^(e+1) case has an explicit unit for every e. The trace metric and field proof are separate.
+
+## Compute the trace order of the power of two factor
+
+[The trace calculation](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNegacyclicPairing.lean) gives h on the diagonal and zero off it. [The order theorem](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNegacyclicOrder.lean) uses the identity frame and scale h. For h = 2^(e+1), `binary_order` supplies both the bounded order and an imaginary unit with no hypotheses on e. This is the first input to the tensor construction. The odd factors, the quadratic order and the proof that the resulting algebra is a field remain separate.

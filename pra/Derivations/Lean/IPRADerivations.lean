@@ -18220,6 +18220,9 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalNegacyclicReflection
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalNegacyclicStar
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalNegacyclicImaginary
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalNegacyclicIntegral
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalNegacyclicTrace
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalNegacyclicPairing
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalNegacyclicOrder
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceBoundedOrder
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMomentOpen
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMomentCases
