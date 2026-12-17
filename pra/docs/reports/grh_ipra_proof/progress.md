@@ -7835,3 +7835,7 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 This corrects what the previous section says about `jet_unit_of_residue_inverse`: the numeral exponent is needed by the equivalences `reduction_isUnit_iff` and `jet_reduction_isUnit_iff`, which go through a nilpotent ideal, but not by the criterion from the constant term.
 
 Each module elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound`; no clash of names in the tree (`name_gate2.py`).
+
+## The volume has no cost on the auxiliary columns
+
+[A diagonal product](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalDiagonalTail.lean) with unit entries after a prefix preserves the local weight there. Apply this between the two monic reductions of [the adjusted right table](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexCanonicalTail.lean). For a positive selected rank, the auxiliary tests now require the two original tails, the gamma coefficients and a scalar split. Estimates for the selected columns are still separate.
