@@ -6217,3 +6217,7 @@ The [first hyperbolic coordinate](../../../Derivations/Lean/IPRADerivations/Anal
 ## Return the graph lift to the original comparison space
 
 [drop_graph](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceGraphTail.lean) keeps the lower block of the tail lift. It is integral, lies in the original kernel and has the prescribed last columns as image. [frame_of_similarity](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSimilarityTests.lean) separates the weighted frame, action graph, cleared index and product equality from the choice of presentation. The original weighted scan remains a consequence.
+
+## Keep the same volume bound on both graph lifts
+
+[graph_volume](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceGraphVolume.lean) applies the original weighted estimate to the enlarged integral columns. Only the first width enters the rank bound. [graph_checks](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceGraphChecks.lean) and [graph_lifts](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceGraphDiagram.lean) recover the two sides from the frame, size and correction identities. [read_install_graphs](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceGraphRead.lean) reads both stored graph presentations at the selected row. This still requires the joint data and the mixed or diagonal comparison.
