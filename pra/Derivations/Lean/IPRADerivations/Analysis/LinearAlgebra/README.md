@@ -680,7 +680,7 @@ The [transition image test](Gram/RationalTraceJointTransition.lean) follows from
 [Actions from the selected sections](Gram/RationalTraceSelectedActions.lean) determine the [mixed rank comparison at both source indices](Gram/RationalTraceSelectedRank.lean).
 [Full product cells](Gram/RationalTraceFullCell.lean) and [cells with shared columns](Gram/RationalTraceSharedCell.lean) supply the same section checks from the original frame data.
 [The four cell pairings](Gram/RationalTraceCellChoices.lean) give a [mixed rank estimate with both choices made inside iPRA](Gram/RationalTraceSelectedCells.lean).
-[The shared cell calculation](Gram/RationalTraceSharedCell.lean) computes both tails and the final block using two image tests on the original columns and the leading minor of the original product.
+[The shared cell calculation](Gram/RationalTraceSharedCell.lean) computes both tails and the final block using two image tests on the forward action and the leading minor of the original product.
 [The cut rank](Gram/RationalTraceRankSection.lean) selects the full section above the number of pairs and the complementary section at or below it.
 [Both section identities](Gram/RationalTraceRankCells.lean) follow from [the two product cases](Gram/RationalTraceRankCell.lean) and the common metric.
 [The two programs](Gram/RationalTraceRankPrograms.lean) and [their row proof](Gram/RationalTraceRankRows.lean) use the original term addresses, with no separate section inputs.

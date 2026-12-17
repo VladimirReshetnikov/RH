@@ -6581,3 +6581,7 @@ The [shared case](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgeb
 ## Prove the last coefficient is invertible
 
 [forward_last_isometry](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalForwardLastIsometry.lean) uses the inverse change of metric to handle a forward image with a prescribed identity block. [flag_last_nonzero](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceFlagLast.lean) moves an equation on the original action through the positive transport, which fixes the entire standard frame. The opposite final block preserves the scaled trace metric and is therefore invertible.
+
+## Use forward flag tests in the ordinary mixed scan
+
+[tests_of_flags](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSourceFlags.lean) proves both image conditions from the forward flag equations with unit leading coefficients. [shared_ready](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSharedCell.lean) recovers the required last block isometry and the reverse image conditions. These are now the hypotheses of the selected and rank-based scans. The actual occurrence of common columns, the leading minor, the stored values and the remaining orbit estimates are still required.

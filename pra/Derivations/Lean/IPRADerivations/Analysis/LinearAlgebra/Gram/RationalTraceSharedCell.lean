@@ -1,6 +1,8 @@
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceFullCell
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceCellChecks
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceMinor
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceFlags
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceFlagLast
 
 /-! # Cells with a common tail and a shared final block
 
@@ -8,7 +10,8 @@ The cut rank fixes the leading width. Use all remaining standard
 columns in the two shared tails. Only one leading minor needs to
 be nonzero. The inner inverses compute both tails and the
 last block from two image tests and the leading minor. Read both
-tests and the minor on the source matrix before transport. -/
+tests on the forward action. The isometry forces the opposite
+last coefficient to be invertible. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 850000
@@ -24,7 +27,8 @@ open RationalMatrixAlgebra
 open RationalMetricPairing (isometry_nonzero)
 open RationalPrimeValuation (nonzero subst_nonzero)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
-open RationalStarAlgebraTraceForm (basisTraceGram traceForm)
+open RationalStarAlgebraTraceForm (basisTraceGram basisTraceGram_symmetric traceForm)
+open RationalSymmetricFactorization (symmetric_positive_nonzero)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -39,15 +43,11 @@ def sharedProducts (p : TraceProgram n) (x : CutData n) (z : FrameModel n)
   let h := two*f
   let m := x.rank*h
   let k := monus (z.blocks*h) m
-  let w := m+k
   let d := u*h
-  let j := p.g*h
-  let F := inclusions j h w
-  let B := sourceColumns X j h w d
   let Z := sourceProducts X N p.g z.blocks h d
   let M := magnitude (determinant (minorBlock Z m k h) m)
   x.term ≐ zero ⋏ x.minor ≐ pw N h*M ⋏
-    sharedTests B F d m k h ⋏
+    flagTests X (p.g*h) d m k h ⋏
     nonzero (determinant (minorBlock Z m k h) m)
 
 def sharedCell (p : TraceProgram n) (x : CutData n) (z : FrameModel n)
@@ -89,7 +89,12 @@ theorem CellSource.shared_ready (a : p.CellSource Γ l x z s P A u N f X J i)
   have parts := facts.andE₂.andE₂
   have ny := isometry_nonzero (lattice_nonsingular a.metric a.field a.pos dim) a.iso
   have pulled := source_minor P a.pos a.hn dim width a.motion a.nx ny
-  have tests := shared_congr pulled.andE₁ parts.andE₁
+  have st := basisTraceGram_symmetric _ _ _ _ a.field.andE₂.andE₁
+  have nt := symmetric_positive_nonzero _ _ st a.field.andE₂.andE₂.andE₂.andE₂
+  have last := solve_last parts.andE₁.andE₂
+  have nz := flag_last_nonzero a.pos a.hn dim width st nt a.sim.andE₂ a.motion ny iso last
+  have tests := shared_congr pulled.andE₁
+    (shared_of_tail (p.g*h) a.nx nz parts.andE₁.andE₁ last)
   have minor := transfer_minor (x := x) pulled.andE₂ parts.andE₂ facts.andE₂.andE₁
   have systems := share_of_inclusions P N _ a.pos dim width minor.andE₁ tests
   exact cell_checks a.hf a.hn a.field a.top a.nx a.inv a.chart a.motion a.pos dim a.ix a.sim.andE₁
