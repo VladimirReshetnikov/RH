@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceScreenPhaseCutoff
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceScreenCutoff
 
 /-! # Choose which sum to use for the cutoff estimate
@@ -20,6 +21,7 @@ open TraceDiagram (orderAt)
 inductive CutoffSource (n : ℕ) where
   | direct
   | partition (tag : PTm 2) (count input : PTm n)
+  | phases (family : PhaseFamily) (rows samples dimension halfPeriod : PTm n)
 
 namespace CutoffSource
 
@@ -37,6 +39,9 @@ def checks (choice : CutoffSource n) (c : Cut 2) (X F A U L : PTm 2)
   | .partition tag K z =>
     partitions X F A tag M B m g t f y N E a C K z ⋏
     cutoffBound U F L G H Y M d m B v u Z x k I
+  | .phases S K J w h =>
+    S.checks X F A M B K J w h m g t f y N E a C ⋏
+    cutoffBound U F L G H Y M d m B v u Z x k I
 
 theorem cutoff (choice : CutoffSource n)
     (ord : Γ ⊢[PRAAx] orderAt E a C f D q b r)
@@ -51,6 +56,7 @@ theorem cutoff (choice : CutoffSource n)
   cases choice with
   | direct => exact h
   | partition _ _ _ => exact cutoff_of_partitions c ord sim hn data h.andE₁ h.andE₂
+  | phases _ _ _ _ _ => exact PhaseFamily.cutoff_of_phases c ord sim hn h.andE₁ h.andE₂
 
 #print axioms cutoff
 

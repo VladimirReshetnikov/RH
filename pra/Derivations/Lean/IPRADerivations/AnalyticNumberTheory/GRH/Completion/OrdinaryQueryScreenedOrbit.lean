@@ -13,9 +13,11 @@ Direct index witnesses on the projected motions are also accepted.
 The query supplies the common order and similarity, positivity and
 the square discriminant.
 
-The cutoff estimate may use the original sum if a partition of the
-discarded terms satisfies the grouped sign laws. The diagonal estimates
-and the orbit conclusion still concern the screened output. -/
+The cutoff estimate may use the original sum after cancellation by
+groups or by a reweighting of common phase samples. In the latter case,
+the adapted motions need only preserve the form and induce the phase
+actions. The diagonal estimates and the orbit conclusion still concern
+the screened output. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 5500000
