@@ -6409,3 +6409,7 @@ The reference [orthogonal lift](../../../../grh/Lean/grh/src/New/Spanning/Remain
 ## Reduce the bordered determinant to one mixed minor
 
 [signed_border](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalHalfBorder.lean) reads the added border on the first half and proves its mixed contribution vanishes. [paired_border_square](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPairedBorderSquare.lean) obtains the full determinant magnitude from one self-pairing cancelled by the border and one mixed determinant magnitude. [list_halves](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalListHalves.lean) identifies the selected columns with the restrictions used by the subframe minor. Both pairing calculations for those restrictions remain to be supplied.
+
+## Cancel the border on the retained first frame
+
+[retained_pairing](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalProductPairing.lean) expresses the mixed pairing as the negative of the restriction of the weighted product. [retained_self](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalRetainedSelf.lean) uses the frame equations to cancel the entire self-pairing with the final block. It allows an arbitrary weight on the first coordinates. To compute the mixed determinant we still need to restrict the trace weight and evaluate its determinant.
