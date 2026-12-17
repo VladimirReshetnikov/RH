@@ -96,8 +96,8 @@ def latticeDataAt (z : MotionPair n) (mix : Bool) (d : TraceDiagram n) (r : Pair
   le one d.g ⋏ isBlockAlgMat d.E d.a d.g d.g h A ⋏
     isBlockAlgMat d.E d.a z.u z.u h z.X ⋏ isBlockAlgMat d.E d.a z.u z.u h z.Y ⋏
     unitVolume A (d.g*h) ⋏ sourceForms W z.transport z.X z.Y r.M (z.u*h) ⋏
-    p.motionTests d.left (keys r).left w.left w.firstModel w.pair.back d.U O z.u r.N r.f z.X ⋏
-    p.motionTests d.right (keys r).right w.right w.secondModel w.pair.forward V O z.u r.N r.f z.Y ⋏
+    p.motionTests d.left (keys r).left w.left w.firstModel d.U O z.u r.N r.f z.X ⋏
+    p.motionTests d.right (keys r).right w.right w.secondModel V O z.u r.N r.f z.Y ⋏
     t.jointEquations mix r w
 
 def latticeTests (z : MotionPair n) (d : TraceDiagram n) (r : PairRow n)
@@ -132,11 +132,11 @@ theorem weighted_data {mix : Bool} {z : MotionPair n} {d : TraceDiagram n} {r : 
     (t := z.blocks) metric field pos dim
   have lifts := source_lifts nw vol src
   ipra_rcases (s.frames z d.g (two*r.f)).reductions hm lifts as ⟨red,isoX,isoY⟩
-  have l := TraceProgram.weighted_of_similarity (p := p) (z := w.firstModel)
+  have l := TraceProgram.weighted_of_similarity (p := p) (z := w.firstModel) (s := w.pair.back)
     (B := A) (A := z.transport) (X := z.X) (P := P) (f := r.f) (N := r.N) (u := z.u)
     metric chart size field pos hn norm rfl transport red.andE₁.andE₁ nw cols
     red.andE₁.andE₂.andE₁ (isBlockAlgMat_matMul alg ext hx) isoX rfl rfl rfl left
-  have m := TraceProgram.weighted_of_similarity (p := p) (z := w.secondModel)
+  have m := TraceProgram.weighted_of_similarity (p := p) (z := w.secondModel) (s := w.pair.forward)
     (B := A) (A := z.transport) (X := z.Y) (P := P) (f := r.f) (N := r.N) (u := z.u)
     metric chart size field pos hn norm rfl transport red.andE₂.andE₁ nw cols
     red.andE₂.andE₂.andE₁ (isBlockAlgMat_matMul alg ext hy) isoY rfl rfl rfl right

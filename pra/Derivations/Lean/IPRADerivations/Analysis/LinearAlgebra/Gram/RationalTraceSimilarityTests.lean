@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceRank
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceSizes
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceProducts
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTracePositiveAction
@@ -19,7 +20,6 @@ open RationalBlockAlgebraDeterminant (isBlockAlgMat)
 open RationalIntegralPlane (coordinates coordinates_linear lattice lattice_chart)
 open RationalDeterminantPrimeIntegral (integerMatrix)
 open RationalIntegralBlocks (integer_basis_trace integer_identity)
-open RationalIntegralProjection (rank_le)
 open RationalIntegralPlane (source_columns source_products sourcePair sourceProducts positiveAction)
 open RationalPrimeValuationOrder (nonzero_of_rationalEq)
 open RationalIntegralPlane (integralPreimage lattice_data transported_products)
@@ -41,10 +41,10 @@ def similarity (p : TraceProgram n) (P N h : PTm n) :=
   RationalCoupled.traceSimilarity p.E p.a p.C P N h
 
 def motionTests (p : TraceProgram n) (l : TraceLift n) (x : CutData n) (c : TraceLift.Corrections n)
-    (z : FrameModel n) (s : FrameInput n) (U O u N f X : PTm n) :=
+    (z : FrameModel n) (U O u N f X : PTm n) :=
   let h := two*f
   let M := sourceProducts X N p.g z.blocks h (u*h)
-  nonzero (determinant M (z.blocks*h+h)) ⋏ p.productGeometry l x c z s U O u N f M
+  nonzero (determinant M (z.blocks*h+h)) ⋏ p.productGeometry l x c z U O u N f M
 
 theorem lattice_nonsingular {G t h : PTm n} (metric : G = lattice N p.g t h)
     (field : Γ ⊢[PRAAx] p.fieldData h) (pos : Γ ⊢[PRAAx] le one p.g)
@@ -77,7 +77,7 @@ theorem weighted_of_similarity (metric : z.metric = lattice N p.g z.blocks (two*
     (basis : s.columns = sourcePair X (p.g*(two*f)) (two*f) (z.blocks*(two*f)) (u*(two*f)))
     (count : s.width = z.blocks*(two*f)+z.blocks*(two*f))
     (coords : z.coords = identityMat s.width)
-    (ok : Γ ⊢[PRAAx] p.motionTests l x c z s U O u N f X) :
+    (ok : Γ ⊢[PRAAx] p.motionTests l x c z U O u N f X) :
     Γ ⊢[PRAAx] p.weightedTests l x c z s U O u N f := by
   have dim : Γ ⊢[PRAAx] u ≐ p.g+one+(z.blocks+z.blocks) := by rw [size]; exact .eqRefl _
   have star := field.andE₂.andE₁
@@ -107,16 +107,24 @@ theorem weighted_of_similarity (metric : z.metric = lattice N p.g z.blocks (two*
   have eq := source_products P pos width hn src.andE₁
   dsimp only at eq
   rw [← chart] at eq
+  have good := nonzero_of_rationalEq det (determinant_congr_matEq _ _ _ eq)
+  have nt := symmetric_positive_nonzero W h T field.andE₂.andE₂.andE₂.andE₂
+  have rank := z.chart.weighted_pair_rank width nw iso nt gram good src.andE₂
+  have index : Γ ⊢[PRAAx] z.clearedIndex s.columns (u*h) s.width N h ≐ pw N h := by
+    unfold FrameModel.clearedIndex FrameModel.index
+    rw [coords,count,basis]
+    exact (congrMul (.eqRefl _) (RationalMetricGraph.identity_column_index rank)).eqTrans
+      (Common.mul_one_right _)
   have active : Γ ⊢[PRAAx] p.activeColumns z s.columns u s.width N h := by
     unfold activeColumns
     rw [coords,count,basis]
     have span := matMul_id_right (Γ := Γ) (sourcePair X (p.g*h) h (z.blocks*h) (u*h))
       (u*h) (z.blocks*h+z.blocks*h)
-    exact .andI (integer_identity _) (.andI (rank_le span)
-      (.andI (matEq_trans src.andE₂ (matEq_symm span))
-        (nonzero_of_rationalEq det (determinant_congr_matEq _ _ _ eq))))
+    exact .andI (integer_identity _) (.andI (le_congr rank.eqSymm (.eqRefl _) (le_refl _))
+      (.andI (matEq_trans src.andE₂ (matEq_symm span)) good))
   exact weighted_of_lattice metric field pos
-    (.andI (.andI dim (.andI rows lin)) (.andI (.andI iso (.andI gram (.andI active tests))) (lift_of_product eq lift)))
+    (.andI (.andI dim (.andI rows lin))
+      (.andI (.andI iso (.andI gram (.andI active tests))) (lift_of_product eq index lift)))
 
 #print axioms lattice_nonsingular
 #print axioms weighted_of_similarity

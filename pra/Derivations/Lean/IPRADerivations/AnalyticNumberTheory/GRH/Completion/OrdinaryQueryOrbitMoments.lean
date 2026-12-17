@@ -23,7 +23,9 @@ changes have the same residue. The first represents this residue in
 both frame equations and the increments are computed by division.
 Each source matrix determines the isotropic pair and the product matrix.
 The two isotropic blocks themselves generate the frame lattice, with
-identity coordinates. Each transition uses the opposite frame index.
+identity coordinates. Product nonvanishing forces full column rank,
+hence the cleared coordinate index is exactly N^h. Each transition
+still uses the opposite frame index.
 The same product matrix supplies the full minor and, with the trace
 adjoint, the term. The positive rank and number of hyperbolic pairs
 determine the ambient dimension. A distinguished integral plane

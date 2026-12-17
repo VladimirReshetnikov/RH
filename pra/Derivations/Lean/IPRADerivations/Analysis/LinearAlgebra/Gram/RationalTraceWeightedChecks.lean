@@ -19,7 +19,7 @@ variable {p : TraceProgram n} {z : FrameModel n} {s : FrameInput n} {l : TraceLi
 variable {x : CutData n} {c : TraceLift.Corrections n} {u U O N f J i : PTm n}
 
 def liftGeometryAt (p : TraceProgram n) (l : TraceLift n) (x : CutData n) (c : TraceLift.Corrections n)
-    (z : FrameModel n) (s : FrameInput n) (U O u N f term minor : PTm n) :=
+    (z : FrameModel n) (U O u N f term index minor : PTm n) :=
   let h := two*f
   let T := basisTraceGram p.E p.C h
   let d := u*h
@@ -27,13 +27,14 @@ def liftGeometryAt (p : TraceProgram n) (l : TraceLift n) (x : CutData n) (c : T
   let y := p.moving U N h
   let t := l.fromWeighted z T p.g u h
   U ≐ z.traceAction T (p.g*h) h d ⋏ x.term ≐ pw N h * term ⋏
-    x.index ≐ z.clearedIndex s.columns d s.width N h ⋏ x.minor ≐ minor ⋏
+    x.index ≐ index ⋏ x.minor ≐ minor ⋏
     t.testEquation y H f c.test ⋏ t.projection y c H (p.joint h) O (p.blocks*h) p.width f
 
 def liftGeometry (p : TraceProgram n) (l : TraceLift n) (x : CutData n) (c : TraceLift.Corrections n)
     (z : FrameModel n) (s : FrameInput n) (U O u N f : PTm n) :=
   let h := two*f
-  p.liftGeometryAt l x c z s U O u N f (p.chartTerm z u N h) (z.fullMinor (p.g*h) h (u*h) N)
+  p.liftGeometryAt l x c z U O u N f (p.chartTerm z u N h)
+    (z.clearedIndex s.columns (u*h) s.width N h) (z.fullMinor (p.g*h) h (u*h) N)
 
 def weightedTests (p : TraceProgram n) (l : TraceLift n) (x : CutData n) (c : TraceLift.Corrections n)
     (z : FrameModel n) (s : FrameInput n) (U O u N f : PTm n) :=
