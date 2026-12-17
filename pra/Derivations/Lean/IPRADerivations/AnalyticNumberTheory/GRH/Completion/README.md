@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,356 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,357 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -33,6 +33,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [The screened orbit proof](OrdinaryQueryScreenedOrbit.lean) derives both scans from a single unpaired list of motions and the two diagonal index checks. It computes the action labels, cut schedule and common correction for each output.
 [The matrix orbit proof](OrdinaryQueryMatrixOrbit.lean) supplies the group enumeration, both split frames, their transports and the zero first pairings on a guarded list.
 [The rational coefficient columns](SpreadBasisRationalColumns.lean) span and have [bounded images in the reference filling](SpreadBasisRationalBounds.lean). [A square selection](SpreadBasisRationalSquare.lean) has full rank, integer filled entries and the same squared-length bound.
+[The integral section in the marking certificate](SpreadBasisIntegralSection.lean) identifies the exact local denominator cost on the full list of generators.
 [The cutoff budget](OrdinaryQueryCutoffBudget.lean) pays for every residue matrix code at the two chosen primes and the factor b^40.
 [The pointwise cutoff test](OrdinaryQueryPointwiseCutoff.lean) applies to any filtered enumeration of the residue matrices. Only unlisted outputs need a Hilbert–Schmidt estimate.
 Its index bounds use the integral projection on the original motion matrices, before the positive corrections.
