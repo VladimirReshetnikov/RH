@@ -18236,6 +18236,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceDualWeight
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceWeightedKernel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceWeightedMap
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceWeightedProduct
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceWeightedInvertible
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceWeightedEstimate
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceFrameDifference
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceDifferenceCongr
