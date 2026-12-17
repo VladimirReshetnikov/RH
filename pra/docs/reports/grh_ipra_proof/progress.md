@@ -6881,3 +6881,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 `split_speed_of_residue` takes the root from `root_of_residue`: for a prime q ≡ 3 (mod 4) and an odd prime p ≠ q that is a square modulo q, every packet modulo p^k contains a square root of −q. Both primes are terms. The statement supplies the speed only; no curve action at a split prime is derived from it.
 
 Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound` for both theorems.
+
+## Restrict the index permutation to one group
+
+[Extend a permutation of a fiber](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalFiberPermutation.lean) by the identity outside the fiber. [A change of sign within the group](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalGroupReversal.lean) suffices for its sum. [At the first failed probe](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFlagFiberAction.lean) the index programs receive the matrices of the common motion. [The resulting tests](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceScreenGroupActions.lean) imply the partition hypothesis of the ordinary cutoff proof. The actual programs must still preserve the group, invert each other there and change the signs of the discarded contributions.
