@@ -1205,3 +1205,9 @@ rational map with numerator −X, denominator 1 and velocity i
 prime with x² + 1 rootless and every length, the hypotheses of the action
 form of the inert criterion other than the three scalar conditions of the
 theta data hold for a = 0 and δ = 1.
+
+[LemniscaticTheta](LemniscaticTheta.lean): `lemniscatic_inert_hypotheses`
+adds the three scalar conditions of the theta data (the theta constant of
+the automorphism is zero), so that all hypotheses of the action form of
+the inert criterion hold for a = 0, δ = 1 at every odd prime with x² + 1
+rootless and every length, with no hypothesis on the curve.
