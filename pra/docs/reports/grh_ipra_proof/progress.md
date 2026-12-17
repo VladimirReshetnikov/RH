@@ -7352,3 +7352,9 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Pass from square matrices to rational scalars
 
 [The rational determinant estimates](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalDeterminantAction.lean) use full column rank, a uniform entry bound and integrality of a matrix product at a prime. [Finite products](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteProducts/Estimates/RationalProductBounds.lean) preserve nonvanishing, raise a uniform bound to the number of factors, and permit cancellation within each pair before multiplying over the index.
+
+## Precision reduction of a curve action over a monic packet, without a homomorphism hypothesis
+
+[curve_action_reduce](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/CurveActionReduction.lean): for p prime, 1 ≤ j ≤ k, D ≥ 1, R < (p^k)^D, J ≤ D and d ≥ 1, from `projectedCurveAction p k D I J R S U T (d+t) a P b g` the action `projectedCurveAction p j D I J (residueRelation (p^k) (p^j) D R) s U T d` of the projected a, P and g. It is `curve_action_shorter_precision` with the homomorphism supplied by `full_hom` and the bound on the relation by `residue_relation_lt`. The action side and the theta side (`curve_theta_reduce`, `ramified_theta_data_reduce`) now have the same form.
+
+Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound`; no clash of names in the tree (`name_gate.py`). Not yet cited in the blueprint sections.

@@ -1324,3 +1324,7 @@ divides the source modulus (`ramified_theta_data_restrict`, `ramified_theta_data
 reduced table context and the ring homomorphism `reductionMap`; a theta test and a ramified theta
 certificate reduce modulo Q at every shorter length, with no homomorphism among the hypotheses
 (`curve_theta_reduce`, `ramified_theta_data_reduce`).
+
+[CurveActionReduction](CurveActionReduction.lean): a curve action over a monic packet at length d + t
+and precision p^k gives the action of the reduced data at length d and precision p^j, with no
+homomorphism among the hypotheses (`curve_action_reduce`).
