@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryOrbitMoments
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceScreenMixedTerms
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceScreenIndexSource
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceScreenCutoffSource
 
 /-! # The ordinary orbit check with computed trace actions
 
@@ -12,8 +13,9 @@ Direct index witnesses on the projected motions are also accepted.
 The query supplies the common order and similarity, positivity and
 the square discriminant.
 
-The orbit conclusion concerns the screened output. Passing to an
-unscreened sum requires cancellation of the discarded amplitudes. -/
+The cutoff estimate may use the original sum if a partition of the
+discarded terms satisfies the grouped sign laws. The diagonal estimates
+and the orbit conclusion still concern the screened output. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 5500000
@@ -56,7 +58,8 @@ theorem orbit_from_terms (r : Request) (t : PTm 1) (c : Charts)
     (A₁ A₂ : PairScan.TermTable) (D₁ D₂ : FrameLattices)
     (C E C' E' L P U inv Q motion raw positive residue : PTm 2)
     (G H A N m s v y u x h J z z' B g t₀ extra M₀ Y classes x₁ x₂ : PTm 1)
-    (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) r.N) :
+    (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) r.N)
+    (cutoffSource : TraceScreen.CutoffSource 1 := .direct) :
     let σ := r.movingInputs
     let X := cutoffCoordinate
     let W₀ := levelMetric X
@@ -133,7 +136,9 @@ theorem orbit_from_terms (r : Request) (t : PTm 1) (c : Charts)
       symmetric H s ⟶ positivePivots H s ⟶
       transports inv C L N q d f u a ⟶ transports inv E P N q d f u a ⟶
       adjointOn L P N q d f a ⟶
-      OrbitTests.remaining C E U F Q G H A N m s v b y K w k q ρ f d z Z x (J₀*s) ⟶
+      OrbitTests.remainingWith (cutoffSource.checks template motion raw positive U Q
+        N B s g t₀ f₀ (pairT Ψ extra) prime O.E O.a O.C G H A m y Z x b (J₀*s))
+        C E U F Q G H A N m s v b y K w k q ρ f d z Z x ⟶
       le one v ⟶
       TraceScreen.terms motion raw positive residue N B s g t₀ f₀ (pairT Ψ extra) (q*p)
         prime O.E O.a O.C ⟶
@@ -181,7 +186,9 @@ theorem orbit_from_terms (r : Request) (t : PTm 1) (c : Charts)
     N B H s g t₀ f₀ extra ν c₂ k (q*p) prime O.E O.a O.C Ψ x₂ O.frame O.rows O.scale
     (levelUnit X) q frames items pos ord sq norm bounds
   have basis := (((((target.impE geom).impE counts).impE order).impE hs).impE hp)
-  have actions := (((((basis.impE tr₁).impE tr₂).impE adj).impE other).impE hv)
+  have rest := OrbitTests.remaining_of_cutoff other
+    (cutoffSource.cutoff ord norm pos.andE₂.andE₂ items)
+  have actions := (((((basis.impE tr₁).impE tr₂).impE adj).impE rest).impE hv)
   have sizes := ((((actions.impE mix).impE same).impE cap).impE coord).impE prices
   have marked := sizes.impE (TraceScreen.label_bound template motion positive N B w₀)
   exact ((marked.impE mom).impE firstWords).impE secondWords

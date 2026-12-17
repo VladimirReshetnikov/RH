@@ -57,17 +57,29 @@ theorem above_of_highMeet {a : Fibers.Family n} {C E C' E' F : PTm 2}
   ipra_rw [← e]
   ipra_ring
 
-def remaining (C E U F L : PTm 2)
-    (G H A N m s v b y K w k q ρ f d z R x I : PTm n) :=
+def remainingWith (cut : Fm PTm n) (C E U F L : PTm 2)
+    (G H A N m s v b y K w k q ρ f d z R x : PTm n) :=
   let S := programs C E U F L G H A N m s b y K w k q ρ f d z R x
   let i := S.selected U G H A N m s b y
   let Q := denominator (diagonalBody F) N (pieceData H s K w)
   let P := multiplier S.rank b k S.fixerArg i v
   let O := diagonal F S.fixer (remainder S.closed) H N s K w (pairT i S.fixerArg) S.testArg
   firstZeros C E L q d f z R N x ⋏
-  cutoffBound U F L G H A N m s K y w R x b I ⋏
+  cut ⋏
   (lt (size (radix (pw q ρ)) f i) f ⟶
     le (pw b (num 4)*(P*O)) ((pw b (num 4)+one)*(Q*(N*(s*s)))))
+
+def remaining (C E U F L : PTm 2)
+    (G H A N m s v b y K w k q ρ f d z R x I : PTm n) :=
+  remainingWith (cutoffBound U F L G H A N m s K y w R x b I)
+    C E U F L G H A N m s v b y K w k q ρ f d z R x
+
+theorem remaining_of_cutoff {C E U F L : PTm 2}
+    {G H A N m s v b y K w k q ρ f d z R x I : PTm n} {cut : Fm PTm n}
+    (checks : Γ ⊢[PRAAx] remainingWith cut C E U F L G H A N m s v b y K w k q ρ f d z R x)
+    (transfer : (Γ ⊢[PRAAx] cut) → (Γ ⊢[PRAAx] cutoffBound U F L G H A N m s K y w R x b I)) :
+    Γ ⊢[PRAAx] remaining C E U F L G H A N m s v b y K w k q ρ f d z R x I :=
+  .andI checks.andE₁ (.andI (transfer checks.andE₂.andE₁) checks.andE₂.andE₂)
 
 theorem common_of_pairs {a c : Fibers.Family n} {C E C' E' U F L : PTm 2}
     {G H A N m s v b y K w k q r ρ f d z z' R x I : PTm n} (hb : Γ ⊢[PRAAx] le one b)
@@ -80,12 +92,13 @@ theorem common_of_pairs {a c : Fibers.Family n} {C E C' E' U F L : PTm 2}
         t t (denominator Z N u * I))
     (high : Γ ⊢[PRAAx] highMeet c C E C' E' F H N s v b K w k q r ρ f d z z') :
     Γ ⊢[PRAAx] commonBounds C E C' E' U F L G H A N m s v b y K w k q r ρ f d z z' R x I := by
-  unfold remaining at h
+  unfold remaining remainingWith at h
   ipra_rcases h as ⟨zeros,cut,partialBound⟩
   exact .andI zeros (.andI (.andI (Fibers.Family.bound (pw_one_le hb _) err) cut)
     (.andI (above_of_highMeet hb high) partialBound))
 
 #print axioms above_of_highMeet
+#print axioms remaining_of_cutoff
 #print axioms common_of_pairs
 
 end LeanProofs.IPRA.Analysis.RationalProjectedEnergy.OrbitTests
