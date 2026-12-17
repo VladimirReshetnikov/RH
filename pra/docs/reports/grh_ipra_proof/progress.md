@@ -7017,3 +7017,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Remove the injectivity tests for a regular action
 
 When the origin is the identity and the action uses the same table, [each matrix has a right inverse in the list](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixRegularAction.lean). The inverse in turn has a right inverse. This gives a left inverse and proves injectivity at every slot. The original multiplication law, the identity and the range of relative indices now suffice for both transports and the adjoint test.
+
+## Compute products within the single-matrix budget
+
+[Pack the rows in radix q^d](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixCodeAction.lean). Testing on basis vectors recovers every digit, so equal actions imply equal bounded codes. [Use the transpose pairing to compute matrix multiplication](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixCodeProduct.lean) within the same bound and prove associativity. These formulas work over composite moduli as well.
