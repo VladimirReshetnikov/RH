@@ -5801,3 +5801,7 @@ For a fixed prime q, [scalar congruence](../../../Derivations/Lean/IPRADerivatio
 ## Use a common chart at each mixed pair in the ordinary orbit calculation
 
 [orbit_from_local_costs](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryOrbitMoments.lean) uses [mixed_from_common](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceDiagramCommonRows.lean) to generate the comparison at every retained mixed pair. This specialization requires the two motions to use the same coordinates for the ambient space. The two sets of column coordinates may differ. The transition, trace metric, image and kernel equations together imply the required pairing identity and block linearity. The general theorem for independent charts is still available. Constructing the lattice maps and proving the count and cost bounds remain open.
+
+## Construct the lift columns from the kernel basis
+
+[chart_columns](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceChartColumns.lean) uses the frame product and the bordered trace metric to obtain an integral basis of the kernel. [The split](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSlice.lean) cuts both the projection and the constraints at the chosen column and divides that basis into matching row blocks. The resulting columns are integral, annihilated by the constraint matrix and mapped to the computed image. This works at every split of the ambient dimension.

@@ -18223,6 +18223,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceDifferenceCongr
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceFrameTransition
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceFrameComparison
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceChartComparison
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSlice
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceChartColumns
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceFrameVolume
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceFrameGeometry
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceChartRead
