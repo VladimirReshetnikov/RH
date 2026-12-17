@@ -7284,3 +7284,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Share labelled matrix evaluation
 
 The [entry lookup and product of determinants](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianLabelEvaluation.lean) take an arbitrary assignment of values to variable labels. The application to the particular slot encoding uses this common definition, so a general substitution theorem can apply to the existing polynomial evaluations.
+
+## Transfer real action matrices and specialize arbitrary labels
+
+[Products of minors preserve real inputs](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingReal.lean). [Projection to rational tables](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalGaussianProjection.lean) recovers their entries after embedding and transports a left inverse to a full-column-rank proof. [Evaluation commutes with selecting minors](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingSpecialization.lean) for an arbitrary assignment to the shared labels.

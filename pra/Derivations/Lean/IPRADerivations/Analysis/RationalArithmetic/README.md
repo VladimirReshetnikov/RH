@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **426 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Rational and Gaussian-rational arithmetic infrastructure: complex arguments/circles, covers, directions, distances, embeddings, fibers, finite sums/products, grids, intervals, norms, order bounds, powers, representations, scaling, row spans, and translations.
+This directory contains **427 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Rational and Gaussian-rational arithmetic infrastructure: complex arguments/circles, covers, directions, distances, embeddings, fibers, finite sums/products, grids, intervals, norms, order bounds, powers, representations, scaling, row spans, and translations.
 
 ## Subdirectories
 
@@ -12,7 +12,7 @@ This directory contains **426 Lean modules** (namespace `LeanProofs.IPRA.Analysi
 | `Covers/` | 11 | φ-covers, finite span covers, and subspace searches. |
 | `Directions/` | 7 | Unit/rational direction selections. |
 | `Distances/` | 18 | Scalar and Gaussian rational metrics and sup distances. |
-| `Embeddings/` | 10 | Natural/integer/rational/Gaussian embeddings and [reading integers from Gaussian scalars](Embeddings/GaussianIntegerReading.lean). |
+| `Embeddings/` | 11 | Natural/integer/rational/Gaussian embeddings and [reading integers from Gaussian scalars](Embeddings/GaussianIntegerReading.lean). |
 | `Fibers/` | 4 | Completed-fiber right inverses and fiber arithmetic. |
 | `FiniteProducts/` | 24 | Factor operations, polynomial factors, and product estimates. |
 | `FiniteSums/` | 97 | Rational identities, [single-term rational sums](FiniteSums/RationalIdentities/SingleTerm.lean), [single-term Gaussian sums](FiniteSums/GaussianRationalSingleTerm.lean), [vector scaling](FiniteSums/WeightedSums/RationalVectorScaling.lean), [rational permutations](FiniteSums/Reindexing/RationalPermutationSum.lean), [reindexing by value](FiniteSums/Reindexing/RationalReindexValues.lean), [copies of a permutation](FiniteSums/Reindexing/RationalBlockPermutation.lean), [relative positions in blocks](FiniteSums/Reindexing/RationalBlockDifference.lean), [permutations on one fiber](FiniteSums/Reindexing/RationalFiberPermutation.lean) and sums with [equivalent representatives](FiniteSums/Reindexing/RationalReindexedValues.lean), [invariant pairings](FiniteSums/Reindexing/RationalInvariantPairing.lean), [orbit sums](FiniteSums/Reindexing/RationalOrbitPairing.lean) and [means](FiniteSums/Reindexing/RationalMeanPairing.lean), [signed Cauchy–Schwarz](FiniteSums/RationalIdentities/RationalSignedPairing.lean), [paired budgets](FiniteSums/RationalIdentities/RationalDotBound.lean), [cleared averages](FiniteSums/RationalIdentities/RationalClearedAverage.lean) and [natural weights](FiniteSums/RationalIdentities/RationalNaturalWeights.lean), Gaussian reindexing/Fubini, weighted sums, [signed sums](FiniteSums/RationalSignedSize.lean) [absolute bounds](FiniteSums/RationalSignedBound.lean) and [clipped signed samples](FiniteSums/RationalPhaseClamp.lean). |
