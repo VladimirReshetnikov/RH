@@ -20,7 +20,7 @@ For live progress beyond the pinned revision, see [`pra/Derivations/GRH-CLAIMS.m
 
 ## Addendum of 12 to 15 December 2026
 
-The body of the report is still pinned to `22f696fb31ca`. The addendum, [`sections/addendum.tex`](sections/addendum.tex), is pinned to commit `cf225a17d` (15 December 2026). The thirteen sections on the ordinary Riemann hypothesis described below are revised more often and are pinned to commit `6c1760244` (16 December 2026). Each has its own links to its commit. The addendum records:
+The body of the report is still pinned to `22f696fb31ca`. The addendum, [`sections/addendum.tex`](sections/addendum.tex), is pinned to commit `cf225a17d` (15 December 2026). The thirteen sections on the ordinary Riemann hypothesis described below are revised more often and are pinned to commit `7797d5460` (16 December 2026). Each has its own links to its commit. The addendum records:
 
 - where the body is out of date (first target `RiemannIPRA.RH`, source census, later CM-jet and lattice modules);
 - the state of the RH milestone in one table (sentence, means of existence, exactness of the reduction, criteria, the open step of each route, truth in the natural numbers, the judgment), and what the sentence means: it is true in the natural numbers exactly when Mathlib's `RiemannHypothesis` holds (`SemanticEquivalenceOrdinary.literal_rh_iff_riemannHypothesis`), and the judgment holds exactly when that hypothesis holds and the matrix holds at every nonstandard element of every countable model (`OrdinaryHypothesisDerivability.derivable_iff_riemannHypothesis`);
