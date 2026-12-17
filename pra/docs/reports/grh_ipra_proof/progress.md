@@ -7766,3 +7766,7 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 - [OrdinaryRingEquiv](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/OrdinaryRingEquiv.lean): `jetMapHom_left_inverse`, `jetRingEquiv : Jet c ≃+* Jet (atLength b c.N)` from the two inverse laws of `monic_presentation_iso`.
 
 Each module elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound` for the eight declarations; no clash of names in the tree (`name_gate.py`). Not cited in the blueprint sections.
+
+## Recover the readings with the measurement already used for selection
+
+[The frame test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexFramePlaces.lean) reads the local measurement from the uniform prime tests. The fixed field input proves integrality of the modulus. It remains to give the common coordinates, rank bound and exceptional frame estimates. [Both orientations of a polynomial product](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalSelectionWeights.lean) respect a weighted bound on the auxiliary columns regardless of the selected prefix.
