@@ -6677,3 +6677,7 @@ The [shared case](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgeb
 ## Separate two field-linear maps without rational matrix units
 
 [equal_of_field_trace](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFieldTraceTest.lean) pairs the difference with the retraction from field elimination. The resulting trace equals its rational rank. [left_projection_field](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFieldAnnihilator.lean) provides a field-linear annihilator that fixes rational annihilators on the right. These two facts allow restriction of the flag test to the coefficient field.
+
+## Replace the two rational projections in the flag test
+
+[agreement_of_block_projections](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFlagProjectionChange.lean) recovers the rational kernel comparison using the two block elimination projections. [next_field and shear_field](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFieldFlagBlocks.lean) keep the adjacent columns and both shear matrices over the field. The trace test still has to be applied to these matrices.
