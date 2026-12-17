@@ -87,6 +87,9 @@ and handles addition and scalar multiplication.
 rational vectors to residue vectors using a common clearing factor.
 [RationalProducts](RationalProducts.lean) multiplies the two clearing
 factors at fixed prime-power precision.
+[RationalProductLinearity](RationalProductLinearity.lean) proves
+bilinearity, right zero annihilation, scalar homogeneity, and finite
+linear-combination intertwining for `rationalCoordinate` and `rationalProduct`.
 [RationalProductIntegral](RationalProductIntegral.lean) proves closure
 of prime-integral vectors under these products.
 [CyclicTensor](CyclicTensor.lean)
