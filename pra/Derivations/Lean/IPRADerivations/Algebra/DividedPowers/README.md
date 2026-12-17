@@ -1220,3 +1220,16 @@ dividing 3 with x² + 7 rootless and a number c with c⁴ ≡ 63 modulo the two
 precisions, `septic_scalar_inert_hypotheses` returns all hypotheses of the
 action form of the inert criterion for a = c·1 and δ = 7; the constant of
 the theta test is the scalar 4k·1.
+
+[SepticFourthRoot](SepticFourthRoot.lean): a fourth root of 63 modulo p^K
+for an odd prime p with (p−1)/2 odd, p ∤ 3 and x² + 7 rootless.
+`sixty_three_half_power`: 63^((p−1)/2) ≡ 1 modulo p, from Euler's criterion
+and the rootless hypothesis. `septic_fourth_root`: c = 63^((g+1)²),
+g = ⌊H/2⌋, H = ((p−1)/2)·p^(K−1), satisfies c⁴ ≡ 63 modulo p^K. The general
+steps are in `AnalyticNumberTheory/ModularArithmetic/OddOrderFourthRoot`.
+
+[SepticInertThreeModFour](SepticInertThreeModFour.lean):
+`septic_inert_three_mod_four`: all hypotheses of the action form of the
+inert criterion for the curve of discriminant −7 and δ = 7, at every odd
+prime p with (p−1)/2 odd, p ∤ 3 and x² + 7 rootless, at every length, with
+no hypothesis on the curve or on a root.

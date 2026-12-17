@@ -822,6 +822,8 @@ import IPRADerivations.Algebra.DividedPowers.InertModelTests
 import IPRADerivations.Algebra.DividedPowers.LemniscaticInert
 import IPRADerivations.Algebra.DividedPowers.LemniscaticTheta
 import IPRADerivations.Algebra.DividedPowers.SepticScalarInert
+import IPRADerivations.Algebra.DividedPowers.SepticFourthRoot
+import IPRADerivations.Algebra.DividedPowers.SepticInertThreeModFour
 import IPRADerivations.Algebra.FiniteSeries.AdditiveScale
 import IPRADerivations.Algebra.FiniteSeries.TowerPadding
 import IPRADerivations.Algebra.FiniteSeries.TowerProduct
@@ -1777,6 +1779,7 @@ import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.Euler
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.Order
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.Halving
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.OddPower
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.OddOrderFourthRoot
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.PrincipalUnits
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.ProjectedRecurrence
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.DivisorReduction
