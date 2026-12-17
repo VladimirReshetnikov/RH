@@ -7009,3 +7009,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Compute the dual action at each place
 
 [Rows solving the coordinate equations](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixDualBasis.lean) invert the transpose over packed residue vectors. [Search for these rows](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixDualSearch.lean) at each output and place. Injectivity of the original matrices then gives the adjoint test of the orbit argument. This works with the slot payload used for the first level prime.
+
+## Compute dual transports from the original action
+
+[Pair the two proposed dual vectors with a preimage of each coordinate](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixDualTransport.lean). [Derive both the dual transport and the adjoint identity](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixDualAction.lean) when the original matrices are injective, the relative indices lie in range and the original transport holds. The primal matrices and their multiplication law remain to be constructed.
