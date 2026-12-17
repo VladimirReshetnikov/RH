@@ -6051,3 +6051,17 @@ The [last coordinate of the plane change](../../../Derivations/Lean/IPRADerivati
 ## Identify the selected columns of the inverse chart
 
 [plane_seed](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTracePlaneSeed.lean) proves that the seed of the chart is the fixed inclusion of the dual and negative coordinates. [transported_products](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTracePlaneTransport.lean) deduces the two projected integrality tests from the preimage of that one matrix under the transport and the integral inverse of the frame lift. This works even if the transport inverse has denominators on other columns. The row program still needs to apply it to both lifts.
+
+## The inverse of a unit U₀ that is not a scalar
+
+[tower_parameter_unit](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/TowerParameterUnit.lean) removes the last hypothesis of the kernel lift that was a statement about the tower packet. The kernel lift and its forms for jets and words take an inverse V of the vector U₀ of the relation f₀(Y)^D = pU₀. For a scalar U₀ = u·1 this was `monic_scalar_unit_inverse`. For any U₀, with q = p^k: if w₀ is a vector whose residue in k = (ℤ/p)[y]/(f₀) is inverse to the residue of U₀, then
+
+    U₀ · ((w₀·G) · (1 + n + ⋯ + n^(k−1))) = 1,
+
+with G = 1 + m + ⋯ + m^(D−1), m = t(Y)·X, n = p·(h(Y)·G + t(Y)^D·U₀), and t, h the sequences of `residue_kernel` for 1 − U₀·w₀ and g = f₀.
+
+The kernel lift cannot produce this, since it assumes V. The proof uses `residue_kernel`, which needs no V and gives 1 − U₀·w₀ = t(Y)·X + p·h(Y); then m^D = t(Y)^D·X^D = p·t(Y)^D·U₀ by the relation itself, and [unit_lift_two_step](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/UnitLiftTwoStep.lean) inverts: a unit modulo an ideal (m, p), with m^D in (p) and q ∣ p^k, is a unit. That lemma removes the defect in two geometric sums and uses no binomial expansion; it rests on `coeff_add_cancel_left` and `geometric_partial` of [SumCancellation](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/SumCancellation.lean).
+
+So for the unit U ∈ E^× of the trace calculation, which is in general not a scalar, the hypotheses of `tower_word_residual` reduce to an inverse of its residue in the residue field.
+
+The three modules were elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound` for `coeff_add_one_scaled_right`, `coeff_add_cancel_left`, `geometric_partial`, `unit_lift_two_step`, `tower_parameter_unit`.

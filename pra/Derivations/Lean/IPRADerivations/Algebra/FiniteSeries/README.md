@@ -1857,3 +1857,20 @@ packet is a section of the residue field. `tower_root_residue`: the exact root
 W of f₀ has residue y in k = (ℤ/p)[y]/(f₀). `tower_inclusion_residue`: the
 residue of e(W) is the reduced vector of e modulo p, so the composite
 E → 𝒜′ → k is the reduction of coefficients.
+
+[SumCancellation](SumCancellation.lean): `coeff_add_cancel_left`: C + A = C + B
+gives A = B for reduced A, B, with nothing asked of C.
+`coeff_add_one_scaled_right`: A + (1·B) = A + B. `geometric_partial`:
+G_t + n^t = 1 + n·G_t for the geometric sum G_t = 1 + n + ⋯ + n^(t−1).
+
+[UnitLiftTwoStep](UnitLiftTwoStep.lean): `unit_lift_two_step`: in a monic
+packet with q ∣ p^k, if c·w + m + p·H = 1 and m^D = p·Z, then c is a unit,
+with inverse (w·G)·(1 + n + ⋯ + n^(k−1)), G = 1 + m + ⋯ + m^(D−1),
+n = p·(H·G + Z). A unit modulo an ideal (m, p) with m nilpotent modulo p; no
+binomial expansion is used.
+
+[TowerParameterUnit](TowerParameterUnit.lean): `tower_parameter_unit`: the
+vector U₀ of the tower relation f₀(Y)^D = pU₀, q = p^k, is a unit of the tower
+packet as soon as its residue in k = (ℤ/p)[y]/(f₀) is invertible, with an
+explicit inverse. The proof uses `residue_kernel`, which needs no inverse of
+U₀, and `unit_lift_two_step`.
