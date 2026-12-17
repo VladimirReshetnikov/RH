@@ -7863,3 +7863,7 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 ## The exceptional-prime readings from theta inputs alone
 
 [The direct test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexThetaCosts.lean) combines the weights of the filling and address tables, uses their auxiliary products to compute the gamma split, and allows [an integral ratio](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalWeightComparison.lean) between each selected product and its target. With positive selected rank, field input and dimensions, [the exceptional tests](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexThetaPlaces.lean) give the readings for any measured matrix. This is sufficient when direct bounds hold. Graph gains can still be needed to meet the target.
+
+## Reusable bounds on crossed Gram determinants
+
+[Permutation prefix counts](../../../Derivations/Lean/IPRADerivations/Foundations/RuntimePermutationPrefix.lean) now live in Foundations. The [crossed Gram matrix](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalWeightedGram.lean), [two ranges of column weights](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalWeightedShort.lean) and [weighted determinant](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Determinants/RationalEmbedding/RationalWeightedDeterminant.lean) are in Analysis. The existing terminal computations import these theorems.

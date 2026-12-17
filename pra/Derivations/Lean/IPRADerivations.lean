@@ -1612,6 +1612,7 @@ import IPRADerivations.Algebra.FiniteSeries.WordSums
 import IPRADerivations.Algebra.FiniteSeries.WordIndicator
 import IPRADerivations.Algebra.FiniteSeries.TupleProduct
 import IPRADerivations.Foundations.RuntimePermutationInvariant
+import IPRADerivations.Foundations.RuntimePermutationPrefix
 import IPRADerivations.Algebra.FiniteSeries.ProductSwap
 import IPRADerivations.Algebra.FiniteSeries.ProductPermutation
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.ResiduePermutation
@@ -20265,6 +20266,9 @@ import IPRADerivations.Analysis.Polynomials.Products.RationalIntegralConstant
 import IPRADerivations.Analysis.Polynomials.Products.RationalWeightedColumns
 import IPRADerivations.Analysis.Polynomials.Products.RationalSplitColumns
 import IPRADerivations.Analysis.Polynomials.Products.RationalWeightedDot
+import IPRADerivations.Analysis.Polynomials.Products.RationalWeightedGram
+import IPRADerivations.Analysis.Polynomials.Products.RationalWeightedShort
+import IPRADerivations.Analysis.Polynomials.Determinants.RationalEmbedding.RationalWeightedDeterminant
 import IPRADerivations.Analysis.Polynomials.Products.RationalConstantTranspose
 import IPRADerivations.Analysis.Polynomials.Products.RationalSelectionWeights
 import IPRADerivations.Analysis.Polynomials.Products.RationalDiagonalColumns

@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **459 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **461 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Main themes
 - [Least witness search](BoundedSyntaxSearch.lean) and [minimum scores](BoundedScoreSearch.lean) compile bounded formulas with parameters to primitive-recursive choices.
@@ -50,6 +50,7 @@ This directory contains **459 Lean modules** providing cross-domain iPRA infrast
 - [Single-index sums](SingleIndexSums.lean) select a weighted term (`sum_weight_at`), isolate the only possible nonzero term (`sum_supported_at`), compare a pair of sums that differ there, and evaluate a signed delta sum.
 - [Adjacent collapse](AdjacentCollapse.lean) identifies two consecutive indices and compares the powers attached to paired labels.
 - [Permutation invariance](RuntimePermutationInvariant.lean) extends a proof for adjacent swaps to every checked permutation word.
+- [Prefix counts](RuntimePermutationPrefix.lean) count positions in the first segment before and after applying a checked permutation.
 - [Iteration](Iteration.lean) reads the orbit of a two-argument program from a seed and a fixed parameter.
 - [Sequence histories](SequenceHistory.lean) allow an update to read all previous entries. [Prefix induction](SequencePrefix.lean) proves agreement through a variable cutoff. [Truncation](SequenceTruncation.lean) represents this agreement by a code equality.
 - [Paired words](PairedWords.lean) encode and recover two words of common length, their length and an auxiliary index. [Model bounds](MaximalContexts/WordBounds.lean) cover shorter words. [Sum padding](MaximalContexts/SumPadding.lean) extends a sum in a generated model when its tail vanishes.
