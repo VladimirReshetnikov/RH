@@ -5529,3 +5529,7 @@ Both the joint discriminant and the divided complementary pairing use only the a
 ## Compute the trace order of the power of two factor
 
 [The trace calculation](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNegacyclicPairing.lean) gives h on the diagonal and zero off it. [The order theorem](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNegacyclicOrder.lean) uses the identity frame and scale h. For h = 2^(e+1), `binary_order` supplies both the bounded order and an imaginary unit with no hypotheses on e. This is the first input to the tensor construction. The odd factors, the quadratic order and the proof that the resulting algebra is a field remain separate.
+
+## Derive the algebra structure at every tensor step
+
+[The unit](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceTensorUnit.lean) is the tensor of the two given units. [The product laws](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceTensorAlgebra.lean) use the individual regular representations. As a result [the order construction](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceTensorImaginary.lean) needs only two bounded orders and an imaginary unit on the first factor. It can start at the binary order, with no algebra hypothesis on the product. Nonvanishing of norms for the final field remains open.

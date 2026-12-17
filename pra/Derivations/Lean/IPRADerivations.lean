@@ -18205,6 +18205,9 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceTopUnit
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceTensorBasis
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceTensorPair
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceTensorRegular
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceTensorColumn
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceTensorUnit
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceTensorAlgebra
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceTensorGram
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceTensorStar
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceTensorOrder
