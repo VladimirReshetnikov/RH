@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalRetractedPairing
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceJacobi
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSharedListRows
 
@@ -89,7 +90,8 @@ theorem list_jacobi (x y : Coordinates n) (N : PTm n)
       (natCode (w*pw M two*pw Δ (t+t)))) →
     (Γ ⊢[PRAAx] integerRect V d (l*h) ⋏
       matEq (cross J U V d k (l*h)) (zeroMat k (l*h)) k (l*h) ⋏
-      matEq (cross J W V d (j+j) (l*h)) (zeroMat (j+j) (l*h)) (j+j) (l*h) ⋏ le one z ⋏
+      matEq (cross J W V d (j+j) (l*h)) (zeroMat (j+j) (l*h)) (j+j) (l*h) ⋏
+      matEq (cross J L V d (r+r) (l*h)) (zeroMat (r+r) (l*h)) (r+r) (l*h) ⋏ le one z ⋏
       pw (I*z) two*magnitude δ ≐ pw M two*pw Δ l*denominatorOf δ) := by
   intro d r T Δ J L S U R P W Y O V z X Z I δ front back tail rev ih inv il hl left right
     hd sj first second gram
@@ -98,15 +100,16 @@ theorem list_jacobi (x y : Coordinates n) (N : PTm n)
   ipra_rcases x.list_orthogonal y sj first second rank ker as ⟨uu,uw,up⟩
   ipra_rcases x.original_list_index y N front back tail rev ih inv il left right as ⟨full,idx⟩
   ipra_rcases projected_selection rank il (integral_selection j k) full as ⟨iw,_,same⟩
-  ipra_rcases list_field_width width (list_span tail inv rank) as ⟨ay,ya⟩
+  have span := list_span tail inv rank
+  ipra_rcases list_field_width width span as ⟨ay,ya⟩
   have count : Γ ⊢[PRAAx] j+j ≐ (t+t)*h := by ipra_rw [cols]; ipra_ring
   ipra_rcases trace_jacobi field star ic basis pow hh hg ig unit hl size count iw iu ir ru sk hw hm
     border hd sj uu uw up ay ya gram as ⟨iv,uv,wv,pos,eq⟩
   have mul := congrMul (same.eqTrans idx).eqSymm (.eqRefl z)
   have sq := (Common.pw_two (Γ := Γ) (I*z)).eqTrans
     ((congrMul mul mul).eqTrans (Common.pw_two _).eqSymm)
-  exact .andI iv (.andI uv (.andI wv (.andI pos
-    ((congrMul sq (.eqRefl (magnitude δ))).eqTrans eq))))
+  exact .andI iv (.andI uv (.andI wv (.andI (retracted_perp span.andE₂ uv wv) (.andI pos
+    ((congrMul sq (.eqRefl (magnitude δ))).eqTrans eq)))))
 
 #print axioms list_jacobi
 

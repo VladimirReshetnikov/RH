@@ -100,7 +100,8 @@ theorem lattice_jacobi (P₀ : PTm n) {N : PTm n}
     (Γ ⊢[PRAAx] nonzero (determinant (minorBlock Z j k h) j)) →
     (Γ ⊢[PRAAx] integerRect V d (l*h) ⋏
       matEq (cross J U V d k (l*h)) (zeroMat k (l*h)) k (l*h) ⋏
-      matEq (cross J W V d (j+j) (l*h)) (zeroMat (j+j) (l*h)) (j+j) (l*h) ⋏ le one z ⋏
+      matEq (cross J W V d (j+j) (l*h)) (zeroMat (j+j) (l*h)) (j+j) (l*h) ⋏
+      matEq (cross J L V d (r+r) (l*h)) (zeroMat (r+r) (l*h)) (r+r) (l*h) ⋏ le one z ⋏
       pw (I*z) two*magnitude δ ≐ pw M two*pw Δ l*denominatorOf δ ⋏
       le one I ⋏ nonzero δ ⋏ le (pw I two*magnitude δ) (pw M two*pw Δ l*denominatorOf δ)) := by
   intro d r T Δ b K G J p l x y F B L S U R P W Y O V z X Z M I δ hd norm iso tail rev last left right
@@ -122,8 +123,8 @@ theorem lattice_jacobi (P₀ : PTm n) {N : PTm n}
   have hw := pw_one_le (Common.one_le_mul _ _ (pw_one_le hn h) hd) two
   have result := source_jacobi P₀ N field star ic basis pow hh hg ig unit dim size width cols lin nz int
     sk hw right border iso tail rev left right hd sj row gram
-  ipra_rcases result as ⟨iv,uv,wv,hz,eq⟩
-  exact .andI iv (.andI uv (.andI wv (.andI hz (.andI eq (RationalJacobi.index_limit right hd hz eq)))))
+  ipra_rcases result as ⟨iv,uv,wv,lv,hz,eq⟩
+  exact .andI iv (.andI uv (.andI wv (.andI lv (.andI hz (.andI eq (RationalJacobi.index_limit right hd hz eq))))))
 
 #print axioms lattice_jacobi
 

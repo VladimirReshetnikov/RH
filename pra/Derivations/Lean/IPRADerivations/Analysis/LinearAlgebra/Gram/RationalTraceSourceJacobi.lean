@@ -101,7 +101,8 @@ theorem source_jacobi (P₀ N : PTm n)
       (natCode (w*pw M two*pw Δ (t+t)))) →
     (Γ ⊢[PRAAx] integerRect V d (l*h) ⋏
       matEq (cross J U V d k (l*h)) (zeroMat k (l*h)) k (l*h) ⋏
-      matEq (cross J W V d (j+j) (l*h)) (zeroMat (j+j) (l*h)) (j+j) (l*h) ⋏ le one z ⋏
+      matEq (cross J W V d (j+j) (l*h)) (zeroMat (j+j) (l*h)) (j+j) (l*h) ⋏
+      matEq (cross J L V d (r+r) (l*h)) (zeroMat (r+r) (l*h)) (r+r) (l*h) ⋏ le one z ⋏
       pw (I*z) two*magnitude δ ≐ pw M two*pw Δ l*denominatorOf δ) := by
   intro d r T Δ J p l x y F B L S U R P W Y O V z X Z I δ iso tail rev left right hd sj first gram
   have total : Γ ⊢[PRAAx] u*h ≐ g*h+h+(j+k+(j+k)) := by ipra_rw [dim,width]; ipra_ring
