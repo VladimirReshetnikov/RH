@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryTraceDiscriminant
-import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceWeightedRows
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceLatticeRows
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceDiagonalCharts
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMomentRankTable
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryMomentBounds
@@ -17,7 +17,10 @@ Each lift uses the exact square root of the trace discriminant raised
 to the number of blocks. Both scans recover the same algebra tables.
 The two selected indices supply the common clearing product.
 For mixed pairs a common change of coordinates transports the two
-frame matrices. The trace-weighted section supplies both the volume
+frame matrices. The positive rank and number of hyperbolic pairs
+determine the ambient dimension. A distinguished integral plane
+supplies the metric on the last positive coordinate and the negative
+line. The trace-weighted section supplies both the volume
 estimate and the field-linear graph action on the original rows.
 The chart computes the lifts, transition and pairing corrections. On the diagonal
 two independent charts present the same action and compute the lifts
@@ -63,7 +66,7 @@ open OrdinaryTraceOrder (levelMetric level_metric level_square levelTables level
 
 theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
     (S : Fibers.Reference) (d₁ d₂ : TraceDiagram 2) (cuts : Cut 2)
-    (motions : TraceDiagram.MotionPair 2) (lifts : TraceDiagram.Attachments 2)
+    (pairs : TraceDiagram.LatticePair 2) (lifts : TraceDiagram.Attachments 2)
     (charts : TraceDiagram.DiagonalCharts) (frames : TraceDiagram.DiagonalData 2)
     (A₁ A₂ : PairScan.TermTable) (D₁ D₂ : FrameLattices)
     (C E C' E' L P U inv Q tag X₀ : PTm 2)
@@ -102,6 +105,7 @@ theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
     let c₁ := Rates.mixedData b (k*f) (q*p) (cost*(J₀*s)) (cost*A₀) v₀
     let c₂ := Rates.sameData (pw (pw q f) k) v (cost*(N*(s*s)))
     let O := levelTables X
+    let motions := pairs.motions d₁.g
     let t₁ := d₁.limited cuts I motions.u
     let t₂ := d₂.limited cuts I' charts.u
     let p₁ := (motions.weightedProgram t₁).prepared cuts I
@@ -129,7 +133,7 @@ theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
       adjointOn L P N q d f a ⟶
       OrbitTests.remaining C E U F Q G H A N m s v b y K w k q ρ f d z Z x (J₀*s) ⟶
       le one v ⟶
-      motions.weightedRows t₁ cuts I J₁ u₁ O.frame O.rows O.scale (levelUnit X) lifts ⟶
+      pairs.rows t₁ cuts I J₁ u₁ O.frame O.rows O.scale (levelUnit X) lifts ⟶
       charts.rows t₂ cuts I' J₂ u₂ q O.frame O.rows O.scale (levelUnit X) frames ⟶
       le (R*classes*J) (J₀*s) ⟶ le J (pw (k+X*b) (k*f)) ⟶
       params.prices cuts X₀ mask mask' H N B w₀ μ ν ⟶
@@ -140,7 +144,7 @@ theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
         H s N B l w₀ ν (pairT c₂ e₂) M₀ Y W₀ b (succ ρ) f ⟶
       T.check U inv G H A N m s v b y u := by
   intro σ X W₀ j b M W q p f ρ k d D J₀ cost v₀ A₀ Z F w T a step
-    mask mask' I I' μ ν c₁ c₂ O t₁ t₂ p₁ p₂ extra₁ extra₂ low high pack e₁ e₂ J₁ J₂ u₁ u₂ R₁ R₂ R params err diag
+    mask mask' I I' μ ν c₁ c₂ O motions t₁ t₂ p₁ p₂ extra₁ extra₂ low high pack e₁ e₂ J₁ J₂ u₁ u₂ R₁ R₂ R params err diag
   have target := orbit_from_frame_lists r t c S low high A₁ A₂ D₁ D₂ W₀ C E C' E' L P U inv Q
     tag X₀ G H A N m s v y u K x h J z z' B l w₀ M₀ Y classes e₁ e₂ hN
   have bound := moment_ready_of_supply r t c hN N s v D J (R*classes) H
@@ -165,7 +169,7 @@ theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
       rw [places]
       exact coord)
   have positive := (p₁.build true cuts I).positive_row cuts I J₁ N B l w₀ μ c₁ extra₁ ready
-  have ranked := motions.weighted_ranked d₁ cuts I J₁ u₁ O.frame O.rows O.scale (levelUnit X) lifts positive
+  have ranked := pairs.ranked d₁ cuts I J₁ u₁ O.frame O.rows O.scale (levelUnit X) lifts positive
     ((motions.weightedProgram t₁).stored_orders true cuts I J₁ N B H s l w₀ μ c₁ k (q*p) (fieldPrime σ j) x₁ ord sq) mix
   have positive' := (p₂.build false cuts I').positive_row cuts I' J₂ N B l w₀ ν c₂ extra₂ ready
   have diagonal := charts.diagonal_rows d₂ cuts I' J₂ u₂ q O.frame O.rows O.scale (levelUnit X) frames

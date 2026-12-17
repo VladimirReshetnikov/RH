@@ -5935,3 +5935,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Derive the metric tests for the distinguished plane
 
 [Symmetry of the split model](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceModelSymmetry.lean) implies symmetry of the ambient trace pairing via the chart equation. [weighted_of_lattice](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceLatticeTests.lean) supplies that fact and the three integral metric tests from the ordinary field data and the choice of the plane basis. The remaining frame geometry includes the chart equation, the motion isometry, coordinates on the saturated columns and the frame product tests.
+
+## Compute the ambient matrix in the ordinary mixed scan
+
+[The two motions](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceLatticeMotions.lean) read the field degree and N from the common parameters. The resulting plane lattice computes the dimension and the integral metric used in the [ranked table](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceLatticeRows.lean). [orbit_from_local_costs](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryOrbitMoments.lean) uses this construction directly for mixed pairs. It still requires positive rank, the coordinate and motion equations and the remaining projection, count and moment conditions.

@@ -1,0 +1,46 @@
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceLatticeMotions
+
+/-! # Mixed rank tests with a computed ambient lattice -/
+
+set_option autoImplicit false
+set_option maxHeartbeats 950000
+set_option maxRecDepth 22000
+
+namespace LeanProofs.IPRA.Analysis.PairedDiscriminants.TraceDiagram.LatticePair
+
+open_ipra
+
+variable {n : ℕ} {Γ : List (Fm PTm n)}
+
+def rows (v : LatticePair 2) (d : TraceDiagram 2) (c : Cut 2) (K : PTm 2)
+    (J u X q D i : PTm n) (s : Attachments (n+1)) :=
+  let z := v.motions d.g
+  let p := (z.weightedProgram d).prepared c K
+  Fm.all (lt (var 0) (Syn.shift J) ⟶
+    let r := (p.output true c K).read (var 0) (Syn.shift u)
+    let t := (d.prepared c K).read (var 0) (Syn.shift u)
+    (z.read (var 0) (Syn.shift u)).latticeTests t r s
+      (Syn.shift X) (Syn.shift q) (Syn.shift D) (Syn.shift i))
+
+theorem ranked (v : LatticePair 2) (d : TraceDiagram 2) (c : Cut 2) (K : PTm 2)
+    (J u X q D i : PTm n) (s : Attachments (n+1)) :
+    let z := v.motions d.g
+    let d' := d.limited c K z.u
+    let p := (z.weightedProgram d').prepared c K
+    (Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift J) ⟶
+      TraceProgram.positive ((p.output true c K).read (var 0) (Syn.shift u)))) →
+    (Γ ⊢[PRAAx] p.orders true c K J u X q D i) →
+    (Γ ⊢[PRAAx] v.rows d' c K J u X q D i s) →
+    (Γ ⊢[PRAAx] (p.output true c K).rankedTable J u) := by
+  intro z d' p pos ord checks
+  refine z.weighted_ranked d c K J u X q D i s pos ord (.allI (.impI ?_))
+  have row := checks.allOpen.wk.impE Prf.hyp0
+  have data := ord.allOpen.wk.impE Prf.hyp0
+  have eq := z.read_weighted_program d' c K (var 0) (Syn.shift u)
+  dsimp only [p] at eq data
+  rw [eq] at data
+  exact MotionPair.weighted_tests (v.read_metric d p c K (var 0) (Syn.shift u)) data.andE₁ row
+
+#print axioms ranked
+
+end LeanProofs.IPRA.Analysis.PairedDiscriminants.TraceDiagram.LatticePair
