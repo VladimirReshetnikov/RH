@@ -6853,3 +6853,7 @@ For a numeral q the hypothesis is a residue class: `noRoot_of_class` (class of p
 [cubic_inert_class, septic_inert_class, lemniscatic_inert_class](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/InertResidueClasses.lean) restate the inert hypotheses of the curves of discriminant −3, −7 and −4 with these congruences in place of the hypothesis that X² + δ is rootless; the conclusions are unchanged. The prime remains a term. For the discriminant of the determinant proof the same reduction gives the inert primes as the nonsquares modulo that prime, but the curve and its map are not constructed.
 
 Both modules elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound` for all seventeen theorems.
+
+## Reduce matrix balance to scalar sums of weights
+
+[Distribute each sample](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMatrixWeights.lean) among rows by rational weights. [Equality of the scalar sums](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMatrixWeightBalance.lean) at each sample implies equality of the corresponding matrix totals. [The trace argument](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceScreenWeights.lean) now accepts these scalar identities. If each discarded term is itself a sample, weights summing to one and the adapted sign laws suffice, with no separate expansion of the original rows. The weights and sign actions remain to be constructed.
