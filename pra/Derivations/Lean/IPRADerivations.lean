@@ -18842,6 +18842,9 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalQuadraticTables
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCommutingBasis
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTwoByTwoAlgebra
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalQuadraticStar
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTwoByTwoIntegral
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalQuadraticTrace
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalQuadraticIntegral
 import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianPullbackScale
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianBezout
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalEqualizerPrograms
