@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **2,362 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Analytic linear algebra over rationals and Gaussian rationals: cofactors, scalar determinants, Gram/Hadamard estimates, `p`-local Smith normal form, lattices, and optimal carry, and matrix finite sums/estimates.
+This directory contains **2,363 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Analytic linear algebra over rationals and Gaussian rationals: cofactors, scalar determinants, Gram/Hadamard estimates, `p`-local Smith normal form, lattices, and optimal carry, and matrix finite sums/estimates.
 
 [Composition of rational matrices](Matrices/RationalSquareComposition.lean)
 preserves [equality of columns](Matrices/RationalColumnComposition.lean).
@@ -26,7 +26,7 @@ where this calculation is needed.
 | Subdirectory | Lean files | Focus |
 |---|---:|---|
 | `Cofactors/` | 13 | Minor determinants, clearing, bounds, and cofactor annihilator vectors. |
-| `Determinants/` | 89 | Laplace/last-row expansions, special matrices, and determinant sign transport. |
+| `Determinants/` | 90 | Laplace/last-row expansions, special matrices, and determinant sign transport. |
 | `DifferenceTensor/` | 44 | Signed tensor differences on finite grids, line sums, entry bounds, Gaussian denominator clearing and full column rank. |
 | `Fillings/` | 34 | Selected minors, their polynomial expansions and the Cauchy–Binet formula for products with varying column heights. |
 | `Gram/` | 1,450 | Gram determinants, Hadamard bounds, pivot schedules, weighted covolumes, universal rational inverse `H⁻¹ = L⁻¹ D⁻¹ (L⁻¹)ᵀ`, root-free weighted & metric Cauchy–Schwarz, dual-coordinate short-vector box bounds (`RationalPositiveDefiniteInverse`), and general logarithmic Gram determinant bounds (`RationalGramLogBound`). |
@@ -794,6 +794,7 @@ The [transition image test](Gram/RationalTraceJointTransition.lean) follows from
 [Specialize arbitrary labels before or after selecting minors](Fillings/GaussianFillingSpecialization.lean) and [preserve conjugation symmetry](Fillings/GaussianFillingReal.lean). [Transfer rectangular products and inverses](Matrices/RationalGaussianProduct.lean) and [recover rational matrices by projection](Matrices/RationalGaussianProjection.lean).
 [Bound a scalar determinant](Determinants/GaussianScalarDeterminantBound.lean), [bound products of minors by total height](Fillings/GaussianFillingBounds.lean) and [lift full rank of the original rational matrices to the action on increasing fillings](Fillings/RationalFillingAction.lean).
 [Rational determinants inherit nonvanishing, size and paired integrality from matrix tests](Determinants/RationalDeterminantAction.lean).
+[Multiply determinants of a family of square matrices](Determinants/RationalDeterminantFamily.lean) while retaining all three estimates.
 [Transfer the entry bound to rational matrices](Fillings/RationalFillingBounds.lean) with the same total height exponent.
 [Compose the rational actions](Fillings/RationalFillingProduct.lean), [prove local integrality of their entries](Fillings/RationalFillingIntegral.lean) and [test products in the original dimensions](Fillings/RationalFillingTests.lean).
 [Scale a full-rank matrix and its bounds](Matrices/RationalActionScale.lean) and [preserve the intertwining relation and paired integral tests](Matrices/RationalScaleTests.lean).
