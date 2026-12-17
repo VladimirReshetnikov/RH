@@ -7300,3 +7300,7 @@ The [entry lookup and product of determinants](../../../Derivations/Lean/IPRADer
 ## Evaluate all retained rows at once
 
 [One column of samples](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingSamples.lean) represents the evaluations of the increasing fillings. [A common assignment implementing the local row combinations](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingUpdate.lean) gives the same result as multiplying the column by the action. [The original coefficient table times a column of monomials](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisIncreasingValue.lean) gives those samples, including the padded high degrees.
+
+## Test local integrality before taking the minors
+
+[Composition of rational actions](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/RationalFillingProduct.lean) agrees with the action of the fibre products. [The rational product of selected determinants](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/RationalFillingIntegral.lean) is integral at a prime when its entries are. Thus [the test after an integral rectangular readout](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/RationalFillingTests.lean) only requires integrality of the small products. The separate factors may have denominators.
