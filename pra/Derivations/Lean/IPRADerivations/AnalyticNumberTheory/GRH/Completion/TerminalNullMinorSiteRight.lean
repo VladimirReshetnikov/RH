@@ -21,8 +21,6 @@ open TerminalFillingDiagramRows (decodedFilling subst_decodedFilling)
 open TerminalFillingProductAction (fillingValid subst_fillingValid dimension subst_dimension height subst_height
   retainedFillingCount subst_retainedFillingCount retainedFillingWord subst_retainedFillingWord
   fillingRadix subst_fillingRadix leftFillingTerm rightFillingTerm compact_right_minor_at)
-open private decoded_column_of_shape from
-  IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingDiagramFactors
 open TerminalFillingDiagramGrid (increasingPolynomials subst_increasingPolynomials)
 open TerminalFillingDiagramRows (diagram_row_at decoded_valid increasingFillings increasing_filling_at
   diagram_polynomial_at rowLabels subst_rowLabels label_matrix_at label_rows_at label_columns_at label_height_at)

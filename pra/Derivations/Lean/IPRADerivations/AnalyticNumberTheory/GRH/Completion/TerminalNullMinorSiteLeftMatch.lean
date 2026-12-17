@@ -21,8 +21,6 @@ open TerminalFillingPolynomialMinor (scalarTable subst_scalarTable)
 open TerminalFillingDiagramRows (decodedFilling subst_decodedFilling)
 open TerminalFillingProductAction (retainedFillingCount retained_count_of_shape sameColumnShape)
 open MinorSubst (shape_at wordCount rows_at selectedRows)
-open private decoded_column_of_shape from
-  IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingDiagramFactors
 open GaussianRationalTupleExpansion (subst_choiceData)
 open GaussianRationalFiniteProduct (product_congr_bounded)
 open TerminalFillingProductAction (subst_fillingRadix subst_retainedFillingWord)

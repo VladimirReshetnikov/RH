@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingDiagramFactors
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingDiagramFactors
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingGridReverse
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.CauchyBinet.RowSubspaceSupport
 

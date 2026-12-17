@@ -51,7 +51,7 @@ theorem diagram_shape (D P b d z : PTm n) :
     Γ ⊢[PRAAx] sameColumnShape (evaluatedDiagram D P b d z) D d :=
   same_shape_trans _ _ _ d (evaluated_labels_same_shape _ b d z) (row_label_shape D P d)
 
-private theorem decoded_column_of_shape (A D d u k : PTm n)
+theorem decoded_column_of_shape (A D d u k : PTm n)
     (hs : Γ ⊢[PRAAx] sameColumnShape A D d)
     (hu : Γ ⊢[PRAAx] lt u (retainedFillingCount A d)) (hk : Γ ⊢[PRAAx] lt k d) :
     Γ ⊢[PRAAx]

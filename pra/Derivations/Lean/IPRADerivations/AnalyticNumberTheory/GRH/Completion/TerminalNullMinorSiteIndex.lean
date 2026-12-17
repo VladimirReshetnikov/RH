@@ -21,8 +21,7 @@ open TerminalFillingPolynomialMinor (scalarTable subst_scalarTable)
 open TerminalFillingDiagramRows (decodedFilling subst_decodedFilling)
 open TerminalFillingProductAction (retainedFillingCount retained_count_of_shape sameColumnShape)
 open MinorSubst (shape_at wordCount rows_at selectedRows)
-open private decoded_column_of_shape from
-  IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingDiagramFactors
+open TerminalFillingDiagramFactors (decoded_column_of_shape)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

@@ -23,8 +23,7 @@ open MinorSubst (fitsSource subst_fitsSource shape_at subst_shape)
 open MinorSubst (wordCount subst_wordCount selectedRows rows_at)
 open TerminalFillingProductAction (retainedFillingCount subst_retainedFillingCount retained_count_of_shape)
 open TerminalFillingDiagramRows (decodedFilling subst_decodedFilling)
-open private decoded_column_of_shape from
-  IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingDiagramFactors
+open TerminalFillingDiagramFactors (decoded_column_of_shape)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

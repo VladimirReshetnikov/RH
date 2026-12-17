@@ -21,8 +21,7 @@ open TerminalFillingDiagramRows (decodedFilling subst_decodedFilling)
 open TerminalFillingProductAction (fillingValid subst_fillingValid dimension subst_dimension height subst_height
   retainedFillingCount subst_retainedFillingCount retainedFillingWord subst_retainedFillingWord
   fillingRadix subst_fillingRadix leftFillingTerm rightFillingTerm compact_right_minor_at)
-open private decoded_column_of_shape from
-  IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingDiagramFactors
+open TerminalFillingDiagramFactors (decoded_column_of_shape)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
