@@ -18589,6 +18589,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalFieldFlagBlocks
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalFlagFieldShear
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalFlagFieldTest
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalFlagFieldCharacter
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalFieldFlagComparisons
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceCharacterTests
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceJoint
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceKernel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPaddedImage

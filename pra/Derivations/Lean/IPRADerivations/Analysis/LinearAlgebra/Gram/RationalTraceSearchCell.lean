@@ -1,9 +1,10 @@
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceCharacterTests
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSharedDeterminant
 
 /-! # Read a trace cell from the computed cut and its determinant size
 
 Use the same choice as for the section. The source need only supply
-the flag comparisons in the shared range. Neither branch requires
+one adjacent character value per position in the shared range. Neither branch requires
 a separate nonvanishing or independence test. -/
 
 set_option autoImplicit false
@@ -42,7 +43,7 @@ def searchCell (p : TraceProgram n) (x : CutData n) (z : FrameModel n) (u N f X 
   let M := sourceProducts X N p.g z.blocks h d
   x.rank ≐ cutRank X (p.g*h) d z.blocks h ⋏
     p.termValue x z u N f X ⋏ x.minor ≐ cutSize M z.blocks h N x.rank ⋏
-    (le x.rank z.blocks ⟶ flagComparisons X (p.g*h) d z.blocks h)
+    (le x.rank z.blocks ⟶ flagCharacters X p.g u z.blocks h)
 
 theorem CellSource.rank_of_search (a : p.CellSource Γ l x z s P A u N f X J i)
     (lin : Γ ⊢[PRAAx] isBlockAlgMat p.E p.a u u (two*f) X)
@@ -53,7 +54,7 @@ theorem CellSource.rank_of_search (a : p.CellSource Γ l x z s P A u N f X J i)
   ipra_rcases lt_or_le z.blocks x.rank as high | low with [lin,rank,value,size,tests]
   · have nz := a.wk.full_determinant high rank
     exact .andI value (.orI₁ (.andI high (.andI nz (size.eqTrans (choose_high _ _ high)))))
-  have flags := tests.impE low
+  have flags := a.wk.comparisons_of_characters lin (tests.impE low)
   exact rank_of_first low value flags (a.wk.first_of_search lin low rank flags)
     (size.eqTrans (choose_low _ _ low)) (a.wk.shared_determinant lin low rank flags)
 

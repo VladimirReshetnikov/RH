@@ -55,8 +55,8 @@ In the rank-based scan both sections are computed from the cut
 ranks. A rank at most the number of hyperbolic pairs uses the shared
 columns, and a higher rank uses the full product. The search mode
 checks the stored ranks against the first dependent prefixes and
-computes the minor sizes. In the shared case it needs the flag
-comparisons. Neither case needs a separate nonvanishing test. Equal actions
+computes the minor sizes. In the shared case one scalar character
+test per position supplies the flag comparisons. Neither case needs a separate nonvanishing test. Equal actions
 must have at least one zero term, automatic for a shared cell.
 The positive rank and number of hyperbolic pairs
 determine the ambient dimension. A distinguished integral plane

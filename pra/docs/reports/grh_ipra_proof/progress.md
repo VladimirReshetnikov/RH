@@ -6685,3 +6685,7 @@ The [shared case](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgeb
 ## Use one field-linear shear at each flag position
 
 [probe_shear](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFlagFieldCharacter.lean) verifies the computed shear over the coefficient field. Its weight is the [retraction of the difference](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFlagFieldTest.lean), and the final scale separates the rational arguments modulo integers. `agreement_of_field_probe` derives the kernel comparison from one denominator equality. This does not yet prove the equality for retained terms or construct the corresponding unitary transformations.
+
+## Use scalar characters in the ordinary mixed scan
+
+[CellSource.comparisons_of_characters](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceCharacterTests.lean) derives every shared flag comparison from the [list of field tests](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFieldFlagComparisons.lean) on the original motion. The `bySearch` branch of [orbit_from_local_costs](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryOrbitMoments.lean) now takes these scalar tests. Constructing the corresponding isometries and proving the character values for actual retained terms remain open.
