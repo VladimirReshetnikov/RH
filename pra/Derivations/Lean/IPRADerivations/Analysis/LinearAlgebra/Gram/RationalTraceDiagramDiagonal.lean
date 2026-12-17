@@ -35,18 +35,21 @@ def indices (d : TraceDiagram n) (r : PairRow n) (z : Diagonal n) (q : PTm n) :
     d.left.carry (keys r).left s H d.U d.U r.M r.f j q z.first,
     d.right.carry (keys r).right s H d.U d.U r.M r.f j q z.second⟩
 
-def diagonal (d : TraceDiagram n) (r : PairRow n) (z : Diagonal n) (q : PTm n) :=
-  d.geometry false r z.toWitness ⋏ le one r.x.cut.term ⋏ le one r.y.cut.term ⋏
+def diagonalComparison (d : TraceDiagram n) (r : PairRow n) (z : Diagonal n) (q : PTm n) :=
+  le one r.x.cut.term ⋏ le one r.y.cut.term ⋏
     z.first.check d.left.R (d.left.m+d.left.k) r.f q ⋏
     z.second.check d.right.R (d.right.m+d.right.k) r.f q
+
+def diagonal (d : TraceDiagram n) (r : PairRow n) (z : Diagonal n) (q : PTm n) :=
+  d.geometry false r z.toWitness ⋏ d.diagonalComparison r z q
 
 theorem diagonal_checks {z : Diagonal n} {q : PTm n}
     (pos : Γ ⊢[PRAAx] positive r) (ok : Γ ⊢[PRAAx] d.diagonal r z q) :
     Γ ⊢[PRAAx] (d.atRow false r).diagonal r (d.indices r z q) q := by
-  unfold diagonal at ok
+  unfold diagonal diagonalComparison at ok
   ipra_rcases ok as ⟨geo,hx,hy,ix,iy⟩
   have both := (lifts pos geo).andE₂
-  dsimp only [geometry] at geo
+  dsimp only [geometry,latticeData] at geo
   ipra_rcases geo as ⟨_,leftChart,rightChart,_⟩
   have left := leftChart.andE₂.andE₁
   have right := rightChart.andE₂.andE₁

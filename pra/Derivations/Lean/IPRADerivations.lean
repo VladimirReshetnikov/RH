@@ -18204,6 +18204,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceDiagramDiagonal
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceDiagramTables
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceDiagramStorage
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceDiagramOrder
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceDiagramLatticeRows
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceFrameMoves
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceFrameSpan
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceFrameKernel

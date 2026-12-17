@@ -1,4 +1,4 @@
-import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceDiagramLifts
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceDiagramOrder
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryTraceRealization
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.FinalLevelPlaceCount
 
@@ -46,16 +46,22 @@ theorem level_sizes (x : PTm n) :
   exact .andI ((frame_rows _ _).eqTrans (congrMul (.eqRefl _) eq))
     ((scale _ _).eqTrans (congrMul (.eqRefl _) eq))
 
-theorem level_order (x : PTm n) (prog : TraceProgram n) {f : PTm n}
+theorem level_order_at (x : PTm n) {f : PTm n}
     (count : Γ ⊢[PRAAx] f ≐ fullCount (num 18480) x) :
     let A := levelTables x
-    Γ ⊢[PRAAx] (A.install prog).orderData f A.frame A.rows A.scale (levelUnit x) := by
+    Γ ⊢[PRAAx] TraceDiagram.orderAt A.E A.a A.C f A.frame A.rows A.scale (levelUnit x) := by
   have dim := (level_dimension x).eqTrans (congrMul (.eqRefl _) count.eqSymm)
   have field := tables_field (Γ := Γ) (binaryIndex x) (ternaryIndex x)
   change Γ ⊢[PRAAx] RationalBlockAlgebraDeterminant.isRatField (levelTables x).E
     (levelTables x).a (levelTables x).dim at field
   ipra_rw [dim] at field using [RationalBlockAlgebraDeterminant.subst_isRatField]
   exact .andI field (marked_at (marked_tables _ _) dim)
+
+theorem level_order (x : PTm n) (prog : TraceProgram n) {f : PTm n}
+    (count : Γ ⊢[PRAAx] f ≐ fullCount (num 18480) x) :
+    let A := levelTables x
+    Γ ⊢[PRAAx] (A.install prog).orderData f A.frame A.rows A.scale (levelUnit x) :=
+  level_order_at x count
 
 def diagram (x : PTm n) (d : TraceDiagram n) :=
   let A := levelTables x
@@ -73,6 +79,7 @@ theorem row_order (x : PTm n) (d : TraceDiagram n) (mix : Bool) (r : PairRow n)
     Γ ⊢[PRAAx] p.orderData r.f z.dualFrame z.dualRows z.dualScale z.imaginary :=
   level_order x ((diagram x d).atRow mix r) count
 
+#print axioms level_order_at
 #print axioms row_order
 #print axioms level_dimension
 #print axioms level_sizes

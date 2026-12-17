@@ -49,6 +49,7 @@ The [two lift diagrams](../../../Analysis/LinearAlgebra/Gram/RationalTraceDiagra
 [The ordinary trace tables](OrdinaryTraceRealization.lean) form a field and supply the marked order data for every pair of exponents.
 [At the ordinary level](OrdinaryTraceLevel.lean) the dimension equals twice the full place count. Both choices of row have the required order data when the row count matches.
 [The common trace metric](OrdinaryTraceMetric.lean) supplies symmetry, positive pivots and integrality for both frame lists in [the orbit estimate](OrdinaryQueryOrbitMoments.lean).
+[The orbit estimate](OrdinaryQueryOrbitMoments.lean) stores this order once per scan. Both conditions on retained pairs now take only the lattice data and the respective comparison.
 The selection step uses the two size estimates per row, the equal-link flags and the locations of contributing pairs.
 [Compute both tables and their decoders](OrdinaryQueryFrameLists.lean) from the actual masks. The row tests use counts of individual terms over a reference lattice and mark.
 Matching lifts are moved to one selected representative by [explicit transformations](../../../Analysis/LinearAlgebra/Gram/RationalFrameMotionAction.lean) of the split metric.

@@ -5765,3 +5765,7 @@ For a fixed prime q, [scalar congruence](../../../Derivations/Lean/IPRADerivatio
 ## Read one algebra and dimension in every selected pair
 
 [stored_fields and read_count](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceDiagramStorage.lean) recover the three algebra tables and the place count from the shared scan parameters. [stored_orders](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceDiagramOrder.lean) transports the order proof to all selected rows. The remaining input slot is free for row-specific computations, and neither scan needs a positive length.
+
+## Remove order hypotheses from the ordinary pair scans
+
+[The lattice tests](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceDiagramLatticeRows.lean) split the two comparisons into the shared order clause and the geometric conditions. [level_order_at](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryTraceLevel.lean) proves the shared clause directly at the count used by the ordinary query. [orbit_from_local_costs](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryOrbitMoments.lean) stores the algebra with both lists, reads it at each row and fills in the dual frame and imaginary unit. It still requires the geometric lifts, joint form and frame comparison in each row, the mixed difference identity and the diagonal index tests.
