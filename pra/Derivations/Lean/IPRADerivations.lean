@@ -4082,13 +4082,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalContextInterv
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.NearRowsRetiming
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSelectionFamily
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadGramOrbit
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisPivots
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisAppend
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisSpan
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisChoice
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisProjection
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisCompression
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisLift
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisMap
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisIndependent
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisMinor
@@ -19631,6 +19625,12 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadPairingFlat
 import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadPairingInteger
 import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadPivotExtension
 import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadPivotHistory
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadBasisPivots
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadBasisAppend
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadBasisSpan
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadBasisChoice
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadBasisProjection
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadBasisLift
 import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadPivotPrefix
 import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadPositiveDeterminant
 import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadPositiveInteger

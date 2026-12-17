@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisProjection
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadBasisProjection
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalWeylCoefficientSplit
 
 /-! Read a square basis from a rectangular table using any fixed

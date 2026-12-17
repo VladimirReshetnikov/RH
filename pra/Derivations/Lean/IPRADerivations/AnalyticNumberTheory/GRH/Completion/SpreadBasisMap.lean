@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisLift
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadBasisLift
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisCompression
 
 /-! Compression commutes with the column choice. Use the source
 index of each pivot to move a column through the matrix product. -/

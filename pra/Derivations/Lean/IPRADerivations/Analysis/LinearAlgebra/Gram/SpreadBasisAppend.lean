@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisPivots
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadBasisPivots
 import IPRADerivations.Core.EvalTactics
 import IPRADerivations.Analysis.RationalArithmetic.RationalArithmetic
 

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisAppend
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadBasisAppend
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianRationalFullRowInverse
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianRationalTransposeRank
 

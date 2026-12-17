@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisCompression
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadBasisChoice
 
 /-! Use the pivot history of the target space to select columns
 in a larger space. The lifted and projected families share both

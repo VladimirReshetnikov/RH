@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisChoice
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadBasisChoice
 
 /-! Select the square pivot basis in a full row rank matrix to
 prove that its columns span. Apply this to a family projected

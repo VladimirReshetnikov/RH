@@ -7169,3 +7169,7 @@ Elaborated alone against cached imports at the first attempt, exit 0, no warning
 ## Rational columns from Gaussian integer tables
 
 [Read a rational integer matrix](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalGaussianIntegerTable.lean) and [compare the two transpose kernels](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalGaussianIntegerSpan.lean). Recoding each Gaussian entry leaves row dot products unchanged. This proves that full row rank survives the conversion without requiring canonical input codes. For a rational map with b rows, [an entry bound H on its image gives squared length at most b H² in its induced metric](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalEmbeddedLength.lean).
+
+## Share the Gaussian pivot selection argument
+
+[Appending a spanning family preserves full row rank](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/SpreadBasisSpan.lean). The [basis selection](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/SpreadBasisChoice.lean), [projection](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/SpreadBasisProjection.lean) and [lift](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/SpreadBasisLift.lean) work with arbitrary input matrices. Move these results to linear algebra while retaining the specific coefficient comparison in the application.

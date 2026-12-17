@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisSpan
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadBasisSpan
 
 /-! Extend an independent selection from the first block to a
 square basis using only columns from the second. Each column has
