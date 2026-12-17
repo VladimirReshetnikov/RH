@@ -6513,3 +6513,7 @@ The reference [orthogonal lift](../../../../grh/Lean/grh/src/New/Spanning/Remain
 ## Supply the same lift facts from both section constructions
 
 [sectionReady](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSectionReady.lean) collects the section witness, projected rank bound, action and individual lift checks. The weighted graph supplies them via weighted_ready. The complementary branch [cell_checks](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceCellChecks.lean) transfers its volume bound to the selected matrix before computing the action. Both branches accept an iPRA equality between the section program and the calculated matrix. The scan must still establish the appropriate branch hypotheses at each address.
+
+## Compute the two actions before ranking a mixed row
+
+[read_selected](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSelectedActions.lean) reads both section programs at the selected address and calculates both actions. [ranked_of_ready](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSelectedRank.lean) combines the two individual section results at their original source indices. It recovers both cell bounds, both actions and both correction systems from these results. It still needs the source geometry, the individual constructions and the equal-action implication.
