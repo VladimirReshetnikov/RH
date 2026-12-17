@@ -7149,3 +7149,7 @@ Elaborated alone against cached imports at the first attempt, exit 0, no warning
 ## Transport a local condition on a column
 
 [Row selection preserves integrality](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPermutationEntries.lean) and the matrices of a permutation and its inverse form a unimodular pair at every prime. [A local map intertwining translation with an integral operator transports the original test](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPermutationIntegral.lean). [Check the resulting matrix one column at a time and select the basis over the rationals](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalIntegralBasis.lean).
+
+## Use one basis for the metric and every local map
+
+[Transfer the local image tests from the identity columns to the full selected basis](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRegularIntegral.lean) whenever translations act integrally on the output. [For a local map given by a second relative kernel the action is automatic](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRegularReadout.lean). The theorem `short_integral` derives a uniform squared length bound and integrality of the local image on exactly the same basis. Only the input kernel determines the basis. The tests on its original generators remain hypotheses.
