@@ -18472,6 +18472,9 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTracePlaneAction
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTracePlaneProgram
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceBoundGraph
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTracePlaneVolumeBound
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSharedAction
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPairDependence
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSharedSizes
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceJoint
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceKernel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPaddedImage
