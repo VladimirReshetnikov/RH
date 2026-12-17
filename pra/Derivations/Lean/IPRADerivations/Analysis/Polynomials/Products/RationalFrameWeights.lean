@@ -64,15 +64,20 @@ theorem onFrame_of_response (hp : Γ ⊢[PRAAx] prime p)
     (scaleMat_congr_matEq (rationalEq_refl _) (matEq_symm eq))
     (weighted_slice src hu)
 
-theorem product_onFrame (hp : Γ ⊢[PRAAx] prime p)
-    (outer : Γ ⊢[PRAAx] weightedTail p a T h zero l d)
-    (inner : Γ ⊢[PRAAx] onFrame p b D F l m d) :
-    Γ ⊢[PRAAx] onFrame p (multiply a b) (product T D d h l m) F h m (d+d) := by
+theorem product_of_inverse (hp : Γ ⊢[PRAAx] prime p)
+    (test : Γ ⊢[PRAAx] weightedTail p a (product T (changeTable D (leftInverse F m m) l m m d)
+      d h l m) h zero m (d+d)) :
+    Γ ⊢[PRAAx] onFrame p a (product T D d h l m) F h m (d+d) := by
   have same : Γ ⊢[PRAAx] responseValues (changeTable D (leftInverse F m m) l m m d)
       D (leftInverse F m m) l m m d :=
     .allI (.impI (.allI (.impI (.allI (.eqRefl _)))))
-  exact onFrame_of_response hp (product_response T h (le_refl m) same)
-    (product_tail hp outer (weighted_inverse inner))
+  exact onFrame_of_response hp (product_response T h (le_refl m) same) test
+
+theorem product_onFrame (hp : Γ ⊢[PRAAx] prime p)
+    (outer : Γ ⊢[PRAAx] weightedTail p a T h zero l d)
+    (inner : Γ ⊢[PRAAx] onFrame p b D F l m d) :
+    Γ ⊢[PRAAx] onFrame p (multiply a b) (product T D d h l m) F h m (d+d) :=
+  product_of_inverse hp (product_tail hp outer (weighted_inverse inner))
 
 #print axioms weighted_slice
 #print axioms weighted_inverse

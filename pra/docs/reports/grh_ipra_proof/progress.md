@@ -7774,3 +7774,7 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 ## Local tests before multiplying the coordinate tables
 
 [The polynomial map estimate](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalFrameWeights.lean) combines a coefficient weight on the outer matrix with a weight on the coordinate map applied to the inverse basis. [The diagonal change](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalDiagonalColumns.lean) needs a bound on the distinguished polynomial only if its prefix meets the columns being tested. The weighted row conversion now belongs to the [companion library](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalWeightedCompanion.lean).
+
+## Estimate the frame and coordinates separately
+
+[Quotient weights](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalFrameQuotient.lean) allow any nonzero weight on the outer matrix. [The remaining tests](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexFrameBounds.lean) bound the two frames, the two coordinate maps, the two auxiliary tables and the gamma coefficients before selection. Their proof computes the complementary gamma factor. The determinant comparison can be proved directly or by a polynomial quotient.
