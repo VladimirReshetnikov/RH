@@ -27,10 +27,10 @@ theorem prepare_weighted (z : MotionPair 2) (d : TraceDiagram 2) (c : Cut 2) (K 
   simp only [weightedProgram,installWeighted,prepared,crossWeights,storedOrder,withScale,
     withWeighted,TraceLift.fromWeighted,TraceLift.slice]
 
-theorem read_weighted_program (z : MotionPair 2) (d : TraceDiagram 2) (c : Cut 2)
+theorem read_weighted_program (z : MotionPair 2) (mix : Bool) (d : TraceDiagram 2) (c : Cut 2)
     (K : PTm 2) (w u : PTm n) :
     let p := (z.weightedProgram d).prepared c K
-    let r := (p.output true c K).read w u
+    let r := (p.output mix c K).read w u
     p.read w u = (z.read w u).installWeighted ((d.prepared c K).read w u) (two*r.f) := by
   intro p r
   unfold p
@@ -64,7 +64,7 @@ theorem weighted_ranked (z : MotionPair 2) (d : TraceDiagram 2) (c : Cut 2) (K :
   have data := ord.allOpen.wk.impE Prf.hyp0
   have fit := read_limits (Γ := lt (var 0) (Syn.shift J) :: Γ.map Fm.shift)
     d p true c K z.u (var 0) (Syn.shift u)
-  have eq := z.read_weighted_program d' c K (var 0) (Syn.shift u)
+  have eq := z.read_weighted_program true d' c K (var 0) (Syn.shift u)
   unfold output
   rw [TraceProgram.read_raw,read_source]
   dsimp only [p] at eq data ⊢

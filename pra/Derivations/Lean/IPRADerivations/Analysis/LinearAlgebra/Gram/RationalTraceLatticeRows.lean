@@ -30,7 +30,7 @@ theorem ranked (v : LatticePair 2) (d : TraceDiagram 2) (c : Cut 2) (K : PTm 2)
     (Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift J) ⟶
       TraceProgram.positive ((p.output true c K).read (var 0) (Syn.shift u)))) →
     (Γ ⊢[PRAAx] p.orders true c K J u X q D i) →
-    (Γ ⊢[PRAAx] p.similarities c K J u) →
+    (Γ ⊢[PRAAx] p.similarities true c K J u) →
     (Γ ⊢[PRAAx] v.rows d' c K J u X q D i s) →
     (Γ ⊢[PRAAx] (p.output true c K).rankedTable J u) := by
   intro z d' p pos ord sims checks
@@ -38,12 +38,12 @@ theorem ranked (v : LatticePair 2) (d : TraceDiagram 2) (c : Cut 2) (K : PTm 2)
   have row := checks.allOpen.wk.impE Prf.hyp0
   have norm := sims.allOpen.wk.impE Prf.hyp0
   have data := ord.allOpen.wk.impE Prf.hyp0
-  have eq := z.read_weighted_program d' c K (var 0) (Syn.shift u)
+  have eq := z.read_weighted_program true d' c K (var 0) (Syn.shift u)
   dsimp only [p] at eq data norm
   rw [eq] at data norm
   have hn := (pos.allOpen.wk.impE Prf.hyp0).andE₂.andE₂
-  exact MotionPair.weighted_tests (v.read_metric d p c K (var 0) (Syn.shift u))
-    (v.read_chart d p c K (var 0) (Syn.shift u)) (v.read_size d (var 0) (Syn.shift u)) hn data.andE₁ norm row
+  exact MotionPair.weighted_tests (v.read_metric true d p c K (var 0) (Syn.shift u))
+    (v.read_chart true d p c K (var 0) (Syn.shift u)) (v.read_size d (var 0) (Syn.shift u)) hn data.andE₁ norm row
 
 #print axioms ranked
 

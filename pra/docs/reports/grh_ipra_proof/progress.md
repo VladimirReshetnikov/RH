@@ -6031,3 +6031,7 @@ The general step is [unit_lift](../../../Derivations/Lean/IPRADerivations/Algebr
 The four lemmas on sums with no normalization hypothesis (`coeff_add_one_scaled`, `coeff_zero_add_any`, `coeff_add_reduced_any`, `coeff_add_inverse_any`) are now in [SumNormalization](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/SumNormalization.lean); they were in the tower modules.
 
 Both new modules were elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound` for `unit_lift`, `defect_of_difference`, `scaled_nilpotent`, `unit_lift_scaled`, `tower_unit_defect`, `tower_unit_lift`, and `propext`, `Quot.sound` for `unit_reduced`.
+
+## Compute the diagonal chart from the selected similarity
+
+[The diagonal lattice calculation](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceLatticeDiagonal.lean) derives the weighted checks for a common plane chart with two transported matrices. [The ordinary orbit estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryOrbitMoments.lean) now inserts the computed similarity in both lists. Each pair still needs the transport and both matrices with the required motion and index properties. The charts and metrics are computed from those data, and neither mask assumes its own trace similarity.

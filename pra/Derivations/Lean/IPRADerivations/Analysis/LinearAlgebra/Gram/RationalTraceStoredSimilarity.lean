@@ -28,17 +28,17 @@ theorem read_matrix (w M B H m z y v cfg k f level N E a C P x : PTm n) :
   unfold rowValues storeOrder
   ipra_pair_simp
 
-theorem read_similarity (d : TraceDiagram 2) (c : Cut 2) (K : PTm 2)
+theorem read_similarity (d : TraceDiagram 2) (mix : Bool) (c : Cut 2) (K : PTm 2)
     (w M B H m z y v cfg k level x : PTm n)
     (norm : Γ ⊢[PRAAx] traceSimilarity E a C P N (two*f)) :
     let u := parameters M B H m z y v cfg (rowValues k f level N (storeOrder E a C (pairT P x)))
     let p := (d.prepared c K).read w u
-    let r := ((d.prepared c K).output true c K).read w u
+    let r := ((d.prepared c K).output mix c K).read w u
     Γ ⊢[PRAAx] traceSimilarity p.E p.a p.C (inst2 storedMatrix w u) r.N (two*r.f) := by
   intro u p r
   let extra := storeOrder E a C (pairT P x)
   have dims : Γ ⊢[PRAAx] r.f ≐ f :=
-    read_count (d.prepared c K) true c K w M B H m z y v cfg k f level N extra
+    read_count (d.prepared c K) mix c K w M B H m z y v cfg k f level N extra
   have hn : Γ ⊢[PRAAx] r.N ≐ N := by
     change Γ ⊢[PRAAx] inst2 (sndT (sndT shared)) w u ≐ N
     have eq := shared_at (Γ := Γ) w M B H m z y v cfg k f level N extra
@@ -52,20 +52,20 @@ theorem read_similarity (d : TraceDiagram 2) (c : Cut 2) (K : PTm 2)
   ipra_rw [e,b,t,mat,hn,dims] using [subst_traceSimilarity]
   exact norm
 
-def similarities (d : TraceDiagram 2) (c : Cut 2) (K : PTm 2) (J u : PTm n) :=
+def similarities (d : TraceDiagram 2) (mix : Bool) (c : Cut 2) (K : PTm 2) (J u : PTm n) :=
   Fm.all (lt (var 0) (Syn.shift J) ⟶
     let p := d.read (var 0) (Syn.shift u)
-    let r := (d.output true c K).read (var 0) (Syn.shift u)
+    let r := (d.output mix c K).read (var 0) (Syn.shift u)
     traceSimilarity p.E p.a p.C (inst2 storedMatrix (var 0) (Syn.shift u)) r.N (two*r.f))
 
-theorem stored_similarities (d : TraceDiagram 2) (c : Cut 2) (K : PTm 2)
+theorem stored_similarities (d : TraceDiagram 2) (mix : Bool) (c : Cut 2) (K : PTm 2)
     (J M B H m z y v cfg k level x : PTm n)
     (norm : Γ ⊢[PRAAx] traceSimilarity E a C P N (two*f)) :
     let u := parameters M B H m z y v cfg (rowValues k f level N (storeOrder E a C (pairT P x)))
-    Γ ⊢[PRAAx] (d.prepared c K).similarities c K J u := by
+    Γ ⊢[PRAAx] (d.prepared c K).similarities mix c K J u := by
   dsimp only [similarities]
   ipra_enter [hw] with [norm] using [subst_traceSimilarity,rowValues,subst_storeOrder]
-  exact read_similarity d c K _ _ _ _ _ _ _ _ _ _ _ _ norm
+  exact read_similarity d mix c K _ _ _ _ _ _ _ _ _ _ _ _ norm
 
 #print axioms stored_similarities
 

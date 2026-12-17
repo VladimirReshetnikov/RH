@@ -59,6 +59,7 @@ For mixed pairs, [the orbit calculation](OrdinaryQueryOrbitMoments.lean) now use
 The mixed scan uses [one chart per pair](../../../Analysis/LinearAlgebra/Gram/RationalTraceDiagramCommonRows.lean). Its two motions determine both correction matrices.
 [The mixed pair calculation](../../../Analysis/LinearAlgebra/Gram/RationalTraceMotionPair.lean) now derives the trace metric, transition equation, kernel and image matrices, and integral preimages from two transported lifts.
 [Diagonal pairs](../../../Analysis/LinearAlgebra/Gram/RationalTraceDiagonalCharts.lean) compute their lift columns separately for the same action.
+The [computed diagonal chart](../../../Analysis/LinearAlgebra/Gram/RationalTraceLatticeDiagonal.lean) uses the same level similarity as the mixed calculation. Each pair has its own transport and two lift matrices.
 Both scans compute [admissible widths](../../../Analysis/LinearAlgebra/Gram/RationalTraceWidth.lean) before the column split. This proves the local upper bound on the rank of the first block.
 The selection step uses the two size estimates per row, the equal-link flags and the locations of contributing pairs.
 [Compute both tables and their decoders](OrdinaryQueryFrameLists.lean) from the actual masks. The row tests use counts of individual terms over a reference lattice and mark.

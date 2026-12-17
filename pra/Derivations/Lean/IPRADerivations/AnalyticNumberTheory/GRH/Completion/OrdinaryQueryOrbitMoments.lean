@@ -1,7 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQuerySimilarity
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryTraceDiscriminant
-import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceLatticeRows
-import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceDiagonalCharts
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceLatticeDiagonal
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMomentRankTable
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryMomentBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryFrameLists
@@ -17,7 +16,7 @@ Both lists use the same trace order and metric at the ordinary conductor.
 Each lift uses the exact square root of the trace discriminant raised
 to the number of blocks. Both scans recover the same algebra tables.
 The two selected indices supply the common clearing product.
-For mixed pairs a common change of coordinates transports the two
+For each pair a common change of coordinates transports the two
 frame matrices. The positive rank and number of hyperbolic pairs
 determine the ambient dimension. A distinguished integral plane
 supplies the metric on the last positive coordinate and the negative
@@ -26,7 +25,7 @@ and the imaginary unit supply the four coordinate maps for both motions.
 The trace-weighted section supplies both the volume estimate and the
 field-linear graph action on the original rows.
 The chart computes the lifts, transition and pairing corrections. On the diagonal
-two independent weighted charts present the same action and compute the lifts
+the two motions present the same action and compute the lifts
 without changing the original test rows. Both scans limit each first
 block to the rank allowance before forming the lift.
 The reference moments supply positivity of the class count and the
@@ -70,7 +69,7 @@ open OrdinaryTraceOrder (levelMetric level_metric level_square levelTables level
 theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
     (S : Fibers.Reference) (d₁ d₂ : TraceDiagram 2) (cuts : Cut 2)
     (pairs : TraceDiagram.LatticePair 2) (lifts : TraceDiagram.Attachments 2)
-    (charts : TraceDiagram.DiagonalCharts) (frames : TraceDiagram.DiagonalData 2)
+    (diagonals : TraceDiagram.LatticePair 2) (frames : TraceDiagram.DiagonalAttachments 2)
     (A₁ A₂ : PairScan.TermTable) (D₁ D₂ : FrameLattices)
     (C E C' E' L P U inv Q tag X₀ : PTm 2)
     (G H A N m s v y u K x h J z z' B l w₀ M₀ Y classes x₁ x₂ : PTm 1)
@@ -109,13 +108,14 @@ theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
     let c₂ := Rates.sameData (pw (pw q f) k) v (cost*(N*(s*s)))
     let O := levelTables X
     let motions := pairs.motions d₁.g
+    let charts := diagonals.motions d₂.g
     let t₁ := d₁.limited cuts I motions.u
     let t₂ := d₂.limited cuts I' charts.u
     let p₁ := (motions.weightedProgram t₁).prepared cuts I
-    let p₂ := (charts.program t₂).prepared cuts I'
+    let p₂ := (charts.weightedProgram t₂).prepared cuts I'
     let Ψ := levelSimilarity X (fieldPrime σ j) (fullCount σ.leftModulus X)
     let extra₁ := TraceDiagram.storeOrder O.E O.a O.C (pairT Ψ x₁)
-    let extra₂ := TraceDiagram.storeOrder O.E O.a O.C x₂
+    let extra₂ := TraceDiagram.storeOrder O.E O.a O.C (pairT Ψ x₂)
     let low := p₁.output true cuts I
     let high := p₂.output false cuts I'
     let pack := MomentParameters.rowValues k (fullCount σ.leftModulus X) (q*p) (fieldPrime σ j)
@@ -138,7 +138,7 @@ theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
       OrbitTests.remaining C E U F Q G H A N m s v b y K w k q ρ f d z Z x (J₀*s) ⟶
       le one v ⟶
       pairs.rows t₁ cuts I J₁ u₁ O.frame O.rows O.scale (levelUnit X) lifts ⟶
-      charts.rows t₂ cuts I' J₂ u₂ q O.frame O.rows O.scale (levelUnit X) frames ⟶
+      charts.sameRows t₂ cuts I' J₂ u₂ q O.frame O.rows O.scale (levelUnit X) frames ⟶
       le (R*classes*J) (J₀*s) ⟶ le J (pw (k+X*b) (k*f)) ⟶
       params.prices cuts X₀ mask mask' H N B w₀ μ ν ⟶
       allLabels tag N B K l ⟶ S.moments M₀ Y (succ ρ) (pw b (k*f)) cost classes ⟶
@@ -148,7 +148,7 @@ theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
         H s N B l w₀ ν (pairT c₂ e₂) M₀ Y W₀ b (succ ρ) f ⟶
       T.check U inv G H A N m s v b y u := by
   intro σ X W₀ j b M W q p f ρ k d D J₀ cost v₀ A₀ Z F w T a step
-    mask mask' I I' μ ν c₁ c₂ O motions t₁ t₂ p₁ p₂ Ψ extra₁ extra₂ low high pack e₁ e₂ J₁ J₂ u₁ u₂
+    mask mask' I I' μ ν c₁ c₂ O motions charts t₁ t₂ p₁ p₂ Ψ extra₁ extra₂ low high pack e₁ e₂ J₁ J₂ u₁ u₂
     R₁ R₂ R params err diag
   have target := orbit_from_frame_lists r t c S low high A₁ A₂ D₁ D₂ W₀ C E C' E' L P U inv Q
     tag X₀ G H A N m s v y u K x h J z z' B l w₀ M₀ Y classes e₁ e₂ hN
@@ -178,11 +178,12 @@ theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
   have ranked := pairs.ranked d₁ cuts I J₁ u₁ O.frame O.rows O.scale (levelUnit X) lifts positive
     ((motions.weightedProgram t₁).stored_orders true cuts I J₁ N B H s l w₀ μ c₁ k (q*p) (fieldPrime σ j)
       (pairT Ψ x₁) ord sq)
-    ((motions.weightedProgram t₁).stored_similarities cuts I J₁ N B H s l w₀ μ c₁ k (q*p) x₁ norm) mix
+    ((motions.weightedProgram t₁).stored_similarities true cuts I J₁ N B H s l w₀ μ c₁ k (q*p) x₁ norm) mix
   have positive' := (p₂.build false cuts I').positive_row cuts I' J₂ N B l w₀ ν c₂ extra₂ ready
-  have diagonal := charts.diagonal_rows d₂ cuts I' J₂ u₂ q O.frame O.rows O.scale (levelUnit X) frames
-    positive' ((charts.program t₂).stored_orders false cuts I' J₂ N B H s l w₀ ν c₂ k (q*p)
-      (fieldPrime σ j) x₂ ord sq) same
+  have diagonal := diagonals.diagonal d₂ cuts I' J₂ u₂ q O.frame O.rows O.scale (levelUnit X) frames
+    positive' ((charts.weightedProgram t₂).stored_orders false cuts I' J₂ N B H s l w₀ ν c₂ k (q*p)
+      (fieldPrime σ j) (pairT Ψ x₂) ord sq)
+    ((charts.weightedProgram t₂).stored_similarities false cuts I' J₂ N B H s l w₀ ν c₂ k (q*p) x₂ norm) same
   have hi := (p₂.build false cuts I').same_table cuts I' J₂ N B l w₀ ν c₂ extra₂ q _ ready diagonal
   change _ ⊢[PRAAx] high.sameTable J₂ u₂ (pw q params.f) at hi
   rw [show params.f = f from places] at hi
