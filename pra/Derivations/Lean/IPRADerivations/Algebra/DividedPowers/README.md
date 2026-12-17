@@ -1365,3 +1365,11 @@ the modulus is the set of tables that are Q times a table, with an explicit cofa
 [ReductionQuotient](ReductionQuotient.lean): `of_table_scale` for a term scalar; the kernel is the principal
 ideal of the scalar Q and the reduced table ring is the quotient (`reduction_ker_eq_span`,
 `reductionQuotientEquiv`).
+
+[OrdinaryReduction](OrdinaryReduction.lean): for the ring of ordinary truncated series, the reduction
+modulo a divisor of the modulus: identity on representatives, onto, kernel the principal ideal of the
+scalar Q, and the quotient isomorphism (`jetReductionMap`, `jet_reduction_ker_eq_span`,
+`jetReductionQuotientEquiv`).
+
+[OrdinaryRingEquiv](OrdinaryRingEquiv.lean): mutually inverse coefficient homomorphisms induce an isomorphism
+of the rings of ordinary truncated series (`jetMapHom_left_inverse`, `jetRingEquiv`).

@@ -7757,3 +7757,12 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 ## Assemble the mixed column tests
 
 [The single-column adjustment](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexCanonicalPlaces.lean) reduces the readings to column tests at exceptional primes. [The frame construction](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexFrameProgram.lean) instead computes both coefficient maps from one measurement. Its hypotheses separate the original coordinates, local determinant comparison, estimates on the full frames and auxiliary weights.
+
+## The same structure for the ring of ordinary truncated series
+
+`OrdinaryRing.Jet c` is the ring of ordinary truncated series over the packet of c (Cauchy product), in which the exponential and logarithm series are computed. It has the same classes of tables as the divided-power ring, so the results of the last sections carry over.
+
+- [OrdinaryReduction](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/OrdinaryReduction.lean): `jetReductionMap` (a monic packet, Q | q, same length), `jetReductionMap_ofJet`, `jetReductionMap_constant`, `jetReductionMap_surjective`, `jet_reduction_ker_eq_span` (kernel = `Ideal.span {scalar c Q}`), `jetReductionQuotientEquiv`.
+- [OrdinaryRingEquiv](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/OrdinaryRingEquiv.lean): `jetMapHom_left_inverse`, `jetRingEquiv : Jet c ≃+* Jet (atLength b c.N)` from the two inverse laws of `monic_presentation_iso`.
+
+Each module elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound` for the eight declarations; no clash of names in the tree (`name_gate.py`). Not cited in the blueprint sections.
