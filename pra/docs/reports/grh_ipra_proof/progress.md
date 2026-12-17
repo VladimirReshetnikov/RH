@@ -7806,3 +7806,7 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 ## Insert the prescribed volume before selection
 
 [Frame adjustment](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexFrameAdjustment.lean) realizes the determinant ratio on the original frames by changing one column and reducing the result modulo the monic equation. It needs positive degree, at least one column, and enough room for the field coefficients. The resulting columns still need local estimates. The terminal stack and quotient tests now use the shared residue library.
+
+## Bound the computed change before selection
+
+[The weighted adjustment](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexFrameWeighted.lean) proves the frame comparison and all local column tests for every selection matrix of the prescribed size. The volume weight must clear both one and the volume coefficients. The remaining bounds concern the original frames, coordinates, gamma coefficients and auxiliary tables.
