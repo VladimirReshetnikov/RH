@@ -6773,3 +6773,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Compute the three cut entries from one motion
 
 [read_character](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceScreenRead.lean) supplies the character tests on either side of a retained pair using the two original term indices. [evaluated](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceScreenCut.lean) calculates the rank, coupled term and minor size before pairing. The term payload now includes the level, multiplication table and conjugation. These values must agree with the common order of the scan.
+
+## Generate the two mixed cut certificates at every retained row
+
+[read_entries](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceScreenValues.lean) identifies the individual payload with the row's shared order and level. [search_cells](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceScreenCells.lean) combines these computations with the two character tests. [search_rows](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceScreenRows.lean) supplies the search predicate for the mixed scan from geometry and the equal-action comparison, using nonzero contributions derived from the scan. It still requires those two conditions, the other estimates, and a realization of the screened amplitudes.
