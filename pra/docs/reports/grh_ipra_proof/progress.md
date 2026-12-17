@@ -7698,3 +7698,7 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 ## Use one projected trace expansion at all primes
 
 [The reciprocal scale](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRamifiedScale.lean) removes the projection factor from the lift before taking cyclic differences. [The trace calculation](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTraceProjection.lean) proves both local tests at every prime given an integral action commuting with the idempotent and a normalized expansion. The action used for the weights can differ from the translations.
+
+## Compute the coefficient maps in measured coordinates
+
+[For a local basis F recovered by HR](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMeasuredSlices.lean), each coefficient matrix D acts on the measured columns through D F⁻¹ H. The weighted integrality test now concerns the full basis, independently of the selected columns. [Integrality of the normalized modulus](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexModulus.lean) already follows from the field input for every prime.

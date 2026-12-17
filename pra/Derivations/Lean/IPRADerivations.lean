@@ -4090,6 +4090,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexMixedColum
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexMixedLocal
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexExceptions
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexPlaces
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexModulus
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexScalar
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexGeometry
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexComparison
@@ -17938,6 +17939,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Local.RationalGraphColumns
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalGraphIndex
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalGraphMap
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalGraphSlices
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalMeasuredSlices
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalGraphDivisor
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalGraphRatio
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalGreedyDivisor
