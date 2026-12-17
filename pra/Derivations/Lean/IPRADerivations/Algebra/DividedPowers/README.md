@@ -1404,3 +1404,9 @@ residue packet is the quotient by X^I (`towerTableQuotientEquiv`, `towerJetQuoti
 
 [TowerJetUnit](TowerJetUnit.lean): a series over a ramified tower packet with a scalar unit whose
 constant term is invertible in the residue field is a unit (`tower_jet_unit`).
+
+[TablePowerRule](TablePowerRule.lean): the power rule `slope_table_power` with a term exponent, and
+`table_unit_of_constant_inverse`: a divided-power table whose constant term is invertible in the packet
+is a unit, at any length and modulus. [TableUnitAnyPrecision](TableUnitAnyPrecision.lean) and
+[TowerTableUnit](TowerTableUnit.lean) give the versions from a residue modulo a divisor and over a
+ramified tower packet.
