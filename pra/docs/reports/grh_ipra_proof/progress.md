@@ -7233,3 +7233,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Compute the class action from a substitution on generators
 
 [Restrict an injective endomorphism to a full column space](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalInvariantCoordinates.lean). Forward invariance suffices for the computed restriction to be invertible. [Verify the invariance on any spanning list](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalInvariantGenerators.lean). If W has an integral section R and the substitution on the list is M, the coordinate action is W M R. [Its clearing cost is at most that of M](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalInvariantCost.lean).
+
+## Derive the action on the marked rows
+
+[Compute the change on the coordinates of the actual marked table](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisSubstitution.lean). If the ambient action sends the polynomial image X to X M, its coordinate cost is bounded by that of M. For an injective ambient map the same substitution yields the required coordinate inverse. With entry bounds and an integral composite with the local test, this gives a short square basis. The underlying substitution identity and the bounds on the class-specific ambient matrices still have to be proved.

@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,357 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,358 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -35,6 +35,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [The rational coefficient columns](SpreadBasisRationalColumns.lean) span and have [bounded images in the reference filling](SpreadBasisRationalBounds.lean). [A square selection](SpreadBasisRationalSquare.lean) has full rank, integer filled entries and the same squared-length bound.
 [The integral section in the marking certificate](SpreadBasisIntegralSection.lean) identifies the exact local denominator cost on the full list of generators.
 [A class action on the generators](SpreadBasisClassAction.lean) gives one square selection for length and local lattice tests. The local map and the prime do not enter the selection.
+[Substitution on the filled coefficients](SpreadBasisSubstitution.lean) determines the coordinate map. The substitution cost bounds the cost of the restricted action.
 [The cyclic orbit test](SpreadCyclicOrbitTests.lean) accepts rectangular short spanning lists. For a scaled isometric measurement, one input length bound suffices for all translated images.
 [The cutoff budget](OrdinaryQueryCutoffBudget.lean) pays for every residue matrix code at the two chosen primes and the factor b^40.
 [The pointwise cutoff test](OrdinaryQueryPointwiseCutoff.lean) applies to any filtered enumeration of the residue matrices. Only unlisted outputs need a Hilbert–Schmidt estimate.
