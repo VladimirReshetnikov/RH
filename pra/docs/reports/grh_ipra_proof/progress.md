@@ -7141,3 +7141,7 @@ The proof reduces the action by `curve_action_shorter_precision` and identifies 
 The series f at precision m is the reduction of the one at precision k; the theorem gives its existence, which is what the criteria take. The action over the quadratic packet itself is still a hypothesis.
 
 Elaborated alone against cached imports at the first attempt, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound` for the five theorems; no clash of names in the tree (`name_gate.py`).
+
+## Transfer the bounds on the generators to a basis
+
+[The identity rank translates to each rank of the group](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixRankOrigin.lean). [An intertwining isometry preserves the length of the corresponding column](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPermutationLength.lean). [It therefore suffices to bound the identity column of each block of a relative kernel](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRegularLength.lean). The same squared length bound holds on every column of the basis used for the restricted action. This step does not bound the original generators.
