@@ -7538,3 +7538,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Construct the ordinary and augmented source restrictions
 
 [The identity restriction](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTrivialRestriction.lean) has zero price and tests the lift on the integral joint kernel. For the augmented matrix, [a rectangular selector](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalMinorColumns.lean) extracts [the square restriction](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMinorRestriction.lean) of valuation equal to the modular kernel length. [The mapping property](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRamifiedClearing.lean) descends from the entire generated module to its selected columns.
+
+## Compute the preimage restriction for a level operator
+
+[Clearing a power followed by a change of lattice](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPowerClearing.lean) costs at most the common single-step bound times one more than the exponent. [The column clearing matrix](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPreimageRestriction.lean) generates exactly the integral preimage. Thus the lift test on this preimage gives the required test on a square source restriction.
