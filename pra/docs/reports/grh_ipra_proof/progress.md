@@ -5561,3 +5561,7 @@ The [column rule](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgeb
 ## Verify conjugation on the odd cyclotomic factors
 
 The [exponent identities](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalCyclotomicInversion.lean) handle all powers, including multiples of the period. The [conjugation matrix](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalCyclotomicStar.lean) squares to the identity and conjugates multiplication by Xᵗ to multiplication by X⁻ᵗ. This establishes the star algebra laws for h = s m with h and s positive. We still need to identify the trace form to obtain the bounded order.
+
+## Align the prime-power dual frame with the actual power basis
+
+The power table enumerates exponents in increasing order, so the residue modulo s is the inner tensor coordinate. The [dual frame](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalCyclotomicFrame.lean) uses the prime block first and the scalar block second. For p = m+1 at least two and s positive, only the trace identification remains for the bounded order. The [target metric](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalCyclotomicMetric.lean) at i,j is p s times the indicator of equality minus s times the indicator of congruence modulo s. The trace identity and the field property are still open.
