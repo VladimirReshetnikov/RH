@@ -7115,3 +7115,7 @@ Both modules elaborated alone against cached imports, exit 0, no warnings; `#pri
 ## Compute coordinates on the image of an idempotent
 
 [Select original columns of the idempotent E and compute the retraction L](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalIdempotentBasis.lean). With B the resulting basis, BL = E and LB = I. The selected rank equals the trace. [Apply restriction to every member of a commuting action](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalInvariantAction.lean). Its index permutations are unchanged.
+
+## Reduce simultaneous translation to a relative index
+
+[Translating both arguments leaves their relative group element unchanged](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixRankDifference.lean). This holds for either direction of translation. [On repeated copies, use the two block numbers and the relative index as a key](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalBlockDifference.lean). Translating within each block leaves this key unchanged.
