@@ -17,6 +17,7 @@ namespace LeanProofs.IPRA.Analysis.RationalLocalClearing
 
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
+open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val)
 open LeanProofs.IPRA.AnalyticNumberTheory.FactorVector (subst_val)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_le')
@@ -39,6 +40,11 @@ def costsAt (W L r : PTm n) (a : PTm (n+1)) :=
 
 def valuesAt (d : PTm n) (a : PTm (n+1)) :=
   Fm.all (prime (var 0) ⟶ le (val (var 0) (Syn.shift d)) a)
+
+theorem allBudgets_at {U : PTm 2} {R L N m k y p : PTm n} {a : PTm (n+1)}
+    (hp : Γ ⊢[PRAAx] prime p) (tests : Γ ⊢[PRAAx] allBudgets U R L N m k y a) :
+    Γ ⊢[PRAAx] localBudget U p R L N m k y (Syn.subst (Syn.inst p) a) := by
+  ipra_elim tests at p with [hp] using [allBudgets,subst_prime,subst_localBudget]
 
 theorem greedy_costs (j : PTm n)
     (sym : Γ ⊢[PRAAx] symmetric G m) (piv : Γ ⊢[PRAAx] positivePivots G m)
@@ -85,6 +91,7 @@ theorem greedy_divisor (D j : PTm n)
     (le_congr (.eqRefl _) (val_power _ _ _ hp hD).eqSymm
       (mul_le_mul_left _ (cover.allOpen.wk.impE hp)))
 
+#print axioms allBudgets_at
 #print axioms power_values
 #print axioms greedy_divisor
 

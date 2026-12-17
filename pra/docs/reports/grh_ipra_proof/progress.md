@@ -7678,3 +7678,7 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 ## Reduce the rate input to three geometric inequalities
 
 [The selected chart](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexGeometry.lean) uses the graph fee at the measured translate count and the full source width. [The cutoff comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexComparison.lean) now needs bounds for the covolume, the volume and the short columns with their gamma contribution. Source, selection, frame and finite-place hypotheses are still required.
+
+## Read the common source and measurement from the prime tests
+
+[The common basis](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexBasis.lean) spans the source and satisfies the column bound. The target measurement is injective. Each fact follows inside the prime binder and survives specialization at two. [The general budget lemma](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalGreedyDivisor.lean) recovers the corresponding local estimate at any prime.
