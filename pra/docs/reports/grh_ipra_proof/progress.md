@@ -7570,3 +7570,7 @@ Each new module elaborated alone against cached imports, exit 0, no warnings; `#
 ## Read a single index from the integral graph
 
 [The determinant of the graph clearing matrix](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalGraphDivisor.lean) gives a positive natural number with valuations equal to the optimal local costs. It divides every positive integer meeting those costs. [The Gram determinant of the cleared columns](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGraphClearing.lean) is the original determinant times the square of that natural number, even when the metric has denominators.
+
+## Apply the terminal loss to the selected determinant
+
+[The determinant divisor of the measured greedy basis](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalGreedyDivisor.lean) divides the common multiplier raised to the step count. The block tests quantify over primes inside iPRA while keeping the selected columns fixed. [For the actual translate count](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexSelection.lean) this proves the power bounds at the index charge and at three losses per target dimension, assuming the uniform local tests and the comparison for the bit rate.
