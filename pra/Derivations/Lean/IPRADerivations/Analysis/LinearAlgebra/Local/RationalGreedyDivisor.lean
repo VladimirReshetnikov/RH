@@ -22,7 +22,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.FactorVector (subst_val)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_le')
 open RationalMatrixAlgebra (matMul subst_matMul)
 open RationalGreedySubspaceSelection (greedyBasis greedyRank subst_greedyBasis subst_greedyRank)
-open RationalGraphColumns (divisor divisor_dvd divisor_pos)
+open RationalGraphColumns (divisor divisor_dvd divisor_pos divisor_val subst_divisor)
 open RationalSymmetricFactorization (symmetric positivePivots subst_symmetric subst_positivePivots)
 open RationalScaleValuation (val_power)
 
@@ -33,6 +33,35 @@ def allBudgets :=
     (Syn.shift N) (Syn.shift m) (Syn.shift k) (Syn.shift y) a)
 
 def covers (a : PTm (n+1)) (D : PTm n) := Fm.all (prime (var 0) ⟶ le a (val (var 0) (Syn.shift D)))
+
+def costsAt (W L r : PTm n) (a : PTm (n+1)) :=
+  Fm.all (prime (var 0) ⟶ le (clearCost (var 0) (Syn.shift W) (Syn.shift L) (Syn.shift r)) a)
+
+def valuesAt (d : PTm n) (a : PTm (n+1)) :=
+  Fm.all (prime (var 0) ⟶ le (val (var 0) (Syn.shift d)) a)
+
+theorem greedy_costs (j : PTm n)
+    (sym : Γ ⊢[PRAAx] symmetric G m) (piv : Γ ⊢[PRAAx] positivePivots G m)
+    (hN : Γ ⊢[PRAAx] le one N)
+    (tests : Γ ⊢[PRAAx] allBudgets U R L N m k y a) :
+    let B := greedyBasis U G N m k y j
+    let r := greedyRank U G N m k y j
+    Γ ⊢[PRAAx] costsAt (matMul R B L m r) L r (Syn.shift j * a) := by
+  dsimp only [costsAt]
+  ipra_enter [hp] with [sym,piv,hN] using [subst_symmetric,subst_positivePivots,
+    subst_matMul,subst_greedyBasis,subst_greedyRank,subst_clearCost]
+  exact (greedy_cost U _ _ _ _ _ _ _ _ _ (Syn.shift j) hp sym piv hN
+    (tests.allOpen.wk.impE hp)).andE₂
+
+theorem power_values (W L r P j : PTm n)
+    (costs : Γ ⊢[PRAAx] costsAt W L r (Syn.shift j * a)) :
+    Γ ⊢[PRAAx] valuesAt (pw (divisor W L r) P) (Syn.shift P * Syn.shift j * a) := by
+  unfold valuesAt
+  ipra_enter [hp] using [subst_val,subst_divisor]
+  have e := val_power _ _ (Syn.shift P) hp
+    (divisor_pos (Syn.shift W) (Syn.shift L) (Syn.shift r))
+  exact le_congr (e.eqTrans (congrMul (.eqRefl _) (divisor_val _ _ _ hp))).eqSymm
+    (mul_assoc _ _ _).eqSymm (mul_le_mul_left _ (costs.allOpen.wk.impE hp))
 
 theorem greedy_divisor (D j : PTm n)
     (sym : Γ ⊢[PRAAx] symmetric G m) (piv : Γ ⊢[PRAAx] positivePivots G m)
@@ -48,15 +77,15 @@ theorem greedy_divisor (D j : PTm n)
   suffices div : Γ ⊢[PRAAx] dvd d (pw D j) from
     .andI div (dvd_le' (Common.pos_of_one_le (divisor_pos _ _ _)) div (Common.pos_of_one_le hd))
   apply divisor_dvd _ _ _ _ hd
-  dsimp only [B,r]
-  ipra_enter [hp] with [sym,piv,hN,hD] using [subst_symmetric,subst_positivePivots,subst_val,
-    subst_matMul,subst_greedyBasis,subst_greedyRank,subst_clearCost]
-  have cost := greedy_cost U _ _ _ _ _ _ _ _ _ (Syn.shift j) hp sym piv hN
-    (tests.allOpen.wk.impE hp)
-  exact le_trans cost.andE₂
+  have cost := greedy_costs U R G L N m k y a j sym piv hN tests
+  ipra_enter [hp] with [hD] using [subst_val]
+  have step := cost.allOpen.wk.impE hp
+  simp only [Syn.shift,subst_matMul] at step
+  exact le_trans step
     (le_congr (.eqRefl _) (val_power _ _ _ hp hD).eqSymm
       (mul_le_mul_left _ (cover.allOpen.wk.impE hp)))
 
+#print axioms power_values
 #print axioms greedy_divisor
 
 end LeanProofs.IPRA.Analysis.RationalLocalClearing

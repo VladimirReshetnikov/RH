@@ -7582,3 +7582,7 @@ Each new module elaborated alone against cached imports, exit 0, no warnings; `#
 ## Bound the factor changing the selected volume
 
 [The integral columns for the selected residue pool](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexVolume.lean) have Gram determinant equal to that of the measured selection times the square of the positive graph divisor. At the comparison denominator the exponent for that square is bounded by twice the terminal index charge. The hypotheses include the selection result, the prime tests and the bit rate comparison.
+
+## Price the same determinant in the original prime rows
+
+[The prime valuations along the greedy sequence](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalGreedyDivisor.lean) give [the effective request of the terminal lattice](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexRows.lean) for the powered graph divisor. Under the prime tests and the scalar conditions of `TerminalLatticeSample.charges`, every valuation fits in the assigned row. This local comparison needs no estimate of the bit cost of the full product.
