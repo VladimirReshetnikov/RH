@@ -6321,3 +6321,7 @@ The reference [orthogonal lift](../../../../grh/Lean/grh/src/New/Spanning/Remain
 ## Compute the projection from both sets of shared columns
 
 [shared_zero](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSharedListProjection.lean) proves that the two frame products vanish on the prescribed isotropic tails. [shared_list_index](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSharedListIndex.lean) builds the projection from their saturated span. It derives the spanning relation, the full rank of the retained lists and their exact index in terms of the two original row indices and the saturation index after projection. The remaining comparison must relate the latter index to the original torsion index.
+
+## Read the saturation index from a split presentation
+
+[join_section and join_reader](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSplitExtension.lean) combine two rectangular splittings when one cross product vanishes. [presentation_index](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalIndexPresentation.lean) computes the rank and index of K A J for an integral split injection K, an integral split surjection J and a nonsingular integral square matrix A. This allows a common summand to contribute an identity block to A.
