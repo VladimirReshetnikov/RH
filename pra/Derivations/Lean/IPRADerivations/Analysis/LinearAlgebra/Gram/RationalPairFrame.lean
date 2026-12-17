@@ -39,8 +39,9 @@ variable {h H N F Z W L c d M t R A : PTm n}
 def solvedDifference (s : TracePair n) (h N M t : PTm n) :=
   s.difference h N (full s.a M t h) (previous s.E s.a M t h)
 
-theorem of_frame (s : TracePair n)
-    (hh : Γ ⊢[PRAAx] le one h) (hn : Γ ⊢[PRAAx] le one N)
+theorem of_frame (s : TracePair n) {k b : PTm n}
+    (hh : Γ ⊢[PRAAx] le one h) (hk : Γ ⊢[PRAAx] le one k)
+    (size : Γ ⊢[PRAAx] k*b ≐ pw N h*c)
     (reg : Γ ⊢[PRAAx] s.regular H h)
     (herm : Γ ⊢[PRAAx] isBlockHermitian s.E s.a s.C s.v h s.G)
     (cap : Γ ⊢[PRAAx] diagLe (ratInv (s.trace h) h) (identityMat h) h)
@@ -55,15 +56,15 @@ theorem of_frame (s : TracePair n)
     (row : Γ ⊢[PRAAx] matEq (matMul L R h (s.v*h) (t*h+h))
       (scaleMat (natCode N) (subMat (identityMat (t*h+h)) (t*h) zero h (t*h+h))
         h (t*h+h)) h (t*h+h))
-    (minor : Γ ⊢[PRAAx] rationalEq (scalarAbs (determinant M ((t+one)*h))) (natCode (pw N h*d)))
+    (minor : Γ ⊢[PRAAx] rationalEq (scalarAbs (determinant M ((t+one)*h))) (natCode (k*d)))
     (term : Γ ⊢[PRAAx] rationalEq (scalarAbs (algNorm s.E h (s.solvedDifference h N M t)))
       (natCode (pw c two))) :
-    Γ ⊢[PRAAx] s.sizes h N c d := by
-  have inv := nonzero_of_abs (Common.one_le_mul _ _ (pw_one_le hn h) hd) minor
+    Γ ⊢[PRAAx] s.sizes h N b d := by
+  have inv := nonzero_of_abs (Common.one_le_mul _ _ hk hd) minor
   have sol := solve reg.andE₁ hh hm inv
   dsimp only at sol
   ipra_rcases sol as ⟨image,last,norm,_⟩
-  exact s.of_vector hh hn reg herm cap move hl nz (transfer_image action image)
+  exact s.of_vector hh hk size reg herm cap move hl nz (transfer_image action image)
     (transfer_coordinate row last) (rationalEq_trans (abs_congr norm) minor) term
 
 #print axioms of_frame

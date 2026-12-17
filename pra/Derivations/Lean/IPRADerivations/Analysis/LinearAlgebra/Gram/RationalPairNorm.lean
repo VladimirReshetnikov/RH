@@ -34,7 +34,7 @@ open RationalSelectedTests
 open RationalStarAlgebraTraceForm (algStar algMul algNorm regRep starAdjoint)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-variable {h H N u δ D k c d : PTm n}
+variable {h H N u δ D k b c d : PTm n}
 
 def entries (s : TracePair n) (h N u : PTm n) :=
   let B := s.pairing h
@@ -50,10 +50,10 @@ theorem of_entries (s : TracePair n) (hh : Γ ⊢[PRAAx] le one h)
     (eq : Γ ⊢[PRAAx] matEq (algMul s.E h (matSub s.a (algMul s.E h (algStar s.C h u) u) h one)
       (algMul s.E h δ (algStar s.C h δ))) D h one)
     (hk : Γ ⊢[PRAAx] le one k)
-    (size : Γ ⊢[PRAAx] k*c ≐ pw N h*c)
+    (size : Γ ⊢[PRAAx] k*b ≐ pw N h*c)
     (minor : Γ ⊢[PRAAx] rationalEq (scalarAbs (algNorm s.E h δ)) (natCode (k*d)))
     (term : Γ ⊢[PRAAx] rationalEq (scalarAbs (algNorm s.E h D)) (natCode (pw c two))) :
-    Γ ⊢[PRAAx] s.sizes h N c d := by
+    Γ ⊢[PRAAx] s.sizes h N b d := by
   unfold regular at reg
   ipra_rcases reg as ⟨field,star,nz,_,_,hy,_⟩
   have pull := isBlockHermitian_pullback _ _ _ _ _ _ _ _ star nz herm hy

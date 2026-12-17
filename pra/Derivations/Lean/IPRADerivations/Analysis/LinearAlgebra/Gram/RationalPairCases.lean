@@ -55,8 +55,9 @@ theorem coordinate (s : TracePair n)
   ipra_rcases reg as ⟨field,_,_,_,_,hy,_⟩
   exact pair_coordinate field.andE₁.andE₁ hy hl move.andE₁
 
-theorem of_vector (s : TracePair n)
-    (hh : Γ ⊢[PRAAx] le one h) (hn : Γ ⊢[PRAAx] le one N)
+theorem of_vector (s : TracePair n) {k b : PTm n}
+    (hh : Γ ⊢[PRAAx] le one h) (hk : Γ ⊢[PRAAx] le one k)
+    (size : Γ ⊢[PRAAx] k*b ≐ pw N h*c)
     (reg : Γ ⊢[PRAAx] s.regular H h)
     (herm : Γ ⊢[PRAAx] isBlockHermitian s.E s.a s.C s.v h s.G)
     (cap : Γ ⊢[PRAAx] diagLe (ratInv (s.trace h) h) (identityMat h) h)
@@ -66,14 +67,14 @@ theorem of_vector (s : TracePair n)
     (action : Γ ⊢[PRAAx] matEq (matMul F X (s.v*h) (s.v*h) one)
       (matNeg (matMul Z δ (s.v*h) h one) (s.v*h) one) (s.v*h) one)
     (last : Γ ⊢[PRAAx] matEq (matMul L X h (s.v*h) one) (scaleMat (natCode N) ε h one) h one)
-    (minor : Γ ⊢[PRAAx] rationalEq (scalarAbs (algNorm s.E h δ)) (natCode (pw N h*d)))
+    (minor : Γ ⊢[PRAAx] rationalEq (scalarAbs (algNorm s.E h δ)) (natCode (k*d)))
     (term : Γ ⊢[PRAAx] rationalEq (scalarAbs (algNorm s.E h (s.difference h N δ ε)))
       (natCode (pw c two))) :
-    Γ ⊢[PRAAx] s.sizes h N c d := by
+    Γ ⊢[PRAAx] s.sizes h N b d := by
   have coord := s.coordinate reg move hl
   have inv := isometry_nonzero nz move.andE₂.andE₁
   have eq := coordinate_cofactor inv move.andE₂.andE₂.andE₁ coord action last
-  exact s.of_consecutive hh hn reg herm cap (s.isometry_entries reg move coord) eq minor term
+  exact s.of_consecutive hh hk size reg herm cap (s.isometry_entries reg move coord) eq minor term
 
 theorem scale_nonsingular {T : PTm n} (hn : Γ ⊢[PRAAx] le one N)
     (nz : Γ ⊢[PRAAx] nonzero (determinant T h)) :

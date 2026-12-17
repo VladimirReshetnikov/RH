@@ -3,9 +3,9 @@ import IPRADerivations.Analysis.RationalArithmetic.Representations.RationalJacob
 
 /-! # Normalizing a two-block norm identity
 
-If the term c vanishes, the positive divisor k used to normalize
-the minor need not equal the scale r of the two blocks. The single
-compatibility equation kc = rc suffices in either case. -/
+The relation k b = r c allows either dividing the minor by k or
+clearing the denominator on the term. A zero term admits any
+positive divisor of the minor. -/
 
 set_option autoImplicit false
 
@@ -25,13 +25,11 @@ open RationalDivision (rationalEq_trans rationalEq_refl rationalEq_symm rational
 open RationalJacobiScalar (cancel_left)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-variable {k d r c x y z : PTm n}
+variable {k d r c b x y z : PTm n}
 
-private theorem pair_scale (h : Γ ⊢[PRAAx] k*c ≐ r*c) :
-    Γ ⊢[PRAAx] pw r two*pw c two ≐ pw k two*pw c two := by
-  ipra_rw [Common.pw_two r,Common.pw_two c,Common.pw_two k]
-  have swap (a : PTm n) : Γ ⊢[PRAAx] a*a*(c*c) ≐ a*c*(a*c) := by ipra_ring
-  exact (swap r).eqTrans ((congrMul h.eqSymm h.eqSymm).eqTrans (swap k).eqSymm)
+private theorem pair_scale (h : Γ ⊢[PRAAx] k*b ≐ r*c) :
+    Γ ⊢[PRAAx] pw r two*pw c two ≐ pw k two*pw b two := by
+  ipra_rw [← pw_mul_bases r c two,← pw_mul_bases k b two,h]
 
 private theorem shift_scale {u v w t : PTm n}
     (h : Γ ⊢[PRAAx] u*v ≐ w*t) (x : PTm n) :
@@ -43,11 +41,11 @@ private theorem shift_scale {u v w t : PTm n}
     (rationalEq_trans (rationalEq_multiply_congr (rationalEq_of_eq a) (rationalEq_refl x))
       (rationalEq_of_eq (multiply_associative _ _ _)))
 
-theorem normalize_pair (hk : Γ ⊢[PRAAx] le one k) (h : Γ ⊢[PRAAx] k*c ≐ r*c)
+theorem normalize_pair (hk : Γ ⊢[PRAAx] le one k) (h : Γ ⊢[PRAAx] k*b ≐ r*c)
     (minor : Γ ⊢[PRAAx] rationalEq x (natCode (k*d)))
     (val : Γ ⊢[PRAAx] rationalEq (multiply (multiply x x) (scalarAbs y)) (natCode (pw c two)))
     (gram : Γ ⊢[PRAAx] rationalEq z (multiply (natCode (pw r two)) y)) :
-    Γ ⊢[PRAAx] rationalEq (multiply (natCode (pw d two)) (scalarAbs z)) (natCode (pw c two)) := by
+    Γ ⊢[PRAAx] rationalEq (multiply (natCode (pw d two)) (scalarAbs z)) (natCode (pw b two)) := by
   have sq := rationalEq_trans (rationalEq_multiply_congr minor minor)
     (rationalEq_of_eq ((natCode_multiply _ _).eqTrans (natCode_congr (Common.pw_two _).eqSymm)))
   have val' := rationalEq_trans

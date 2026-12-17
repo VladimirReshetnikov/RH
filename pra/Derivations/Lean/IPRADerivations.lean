@@ -18239,6 +18239,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceAmbientBound
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceMinorBound
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSplitPower
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceFrameAllowance
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceClearedIndex
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceClearedVolume
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceConstraintWeight
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceWeightedSeed
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceWeightedColumns
