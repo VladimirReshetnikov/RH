@@ -6857,3 +6857,7 @@ Both modules elaborated alone against cached imports, exit 0, no warnings; `#pri
 ## Reduce matrix balance to scalar sums of weights
 
 [Distribute each sample](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMatrixWeights.lean) among rows by rational weights. [Equality of the scalar sums](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMatrixWeightBalance.lean) at each sample implies equality of the corresponding matrix totals. [The trace argument](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceScreenWeights.lean) now accepts these scalar identities. If each discarded term is itself a sample, weights summing to one and the adapted sign laws suffice, with no separate expansion of the original rows. The weights and sign actions remain to be constructed.
+
+## Use sign laws at the original indices without selecting representatives
+
+[Groups of matrices](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalGroupVanish.lean) vanish if each nonzero term forces its own group to vanish. [The trace specialization](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceScreenGroupSigns.lean) requires a sign law for the group sum at that term's first failed probe. Any bounded partition suffices for the total. Using the actual action labels gives equality on individual pieces as well. No representatives or extra geometry are needed. The sign law for the chosen groups remains an input.
