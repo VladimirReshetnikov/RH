@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Polynomials.CompanionMatrices.RationalMonicScalarAction
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalIndexCofactorPair
 
 /-! For a pure prime-power determinant the local preimage is scalar
@@ -20,14 +21,7 @@ open TerminalLocalConstant (constant)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem constant_action (F D m q : PTm n) (hm : Γ ⊢[PRAAx] le one m)
-    (e : Γ ⊢[PRAAx] D ≐ constant q m) :
-    Γ ⊢[PRAAx] same (action F D m) (scaleMatrix q m) m := by
-  have h := TerminalIndexedAction.start F D m q hm
-  unfold TerminalIndexedAction.power at h
-  ipra_rw [TerminalLocalRemainder.start F D m q] at h using [subst_same,subst_action]
-  ipra_rw [e] using [subst_same,subst_action]
-  exact h
+export RationalMonicAction (constant_action)
 
 def scalarPreimage (p a c m : PTm n) := dilate (slack p a c) (unit m) m
 

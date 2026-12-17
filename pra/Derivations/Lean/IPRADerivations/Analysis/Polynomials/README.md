@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **476 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive polynomial algebra and complex root finding (including the Fundamental Theorem of Algebra in iPRA): coefficients, companion matrices, determinants, division, elimination, evaluation, Horner, interpolation, products, root finding, special polynomials, Taylor estimates, translation, and valuations.
+This directory contains **478 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive polynomial algebra and complex root finding (including the Fundamental Theorem of Algebra in iPRA): coefficients, companion matrices, determinants, division, elimination, evaluation, Horner, interpolation, products, root finding, special polynomials, Taylor estimates, translation, and valuations.
 
 [Integer coefficients](Products/RationalIntegerCoefficients.lean) are preserved by convolution and Horner evaluation.
 [Integral buffers](Products/RationalIntegralBuffers.lean) reuse the
@@ -22,6 +22,9 @@ for the action of D · Gᵘ · Z.
 [Identify a monic remainder](RootFinding/Reconstruction/MonicReduction/RationalConstantRemainder.lean)
 by matching its evaluations and [recover a constant buffer](CompanionMatrices/RationalMonicConstantRows.lean)
 from the scalar rows.
+[The determinant of a constant matrix](CompanionMatrices/RationalMonicScalarAction.lean)
+acts by scalar multiplication after monic reduction. A [constant change of columns](Determinants/RationalEmbedding/RationalGraphEvaluation.lean)
+commutes with evaluation.
 
 The [power basis test](CompanionMatrices/RationalMonicBasisTest.lean)
 bounds signed valuations of a monic norm. An [index bound](CompanionMatrices/RationalMonicIndexBound.lean)
@@ -34,8 +37,8 @@ using [integer rounding](../../Foundations/SignedRounding.lean).
 |---|---:|---|
 | `Annihilators/` | 4 | Polynomial annihilator constructions. |
 | `Coefficients/` | 19 | Finite norms, named coefficients, and coefficient operations/recursions. |
-| `CompanionMatrices/` | 66 | Companion matrix constructions and bounds. |
-| `Determinants/` | 20 | Coefficient selection, error bounds, rational embeddings, and multilinearity. |
+| `CompanionMatrices/` | 67 | Companion matrix constructions and bounds. |
+| `Determinants/` | 21 | Coefficient selection, error bounds, rational embeddings, and multilinearity. |
 | `Division/` | 5 | Polynomial division with remainder. |
 | `Elimination/` | 45 | Bivariate Gaussian/rational elimination, Vandermonde, and superelliptic elimination. |
 | `Evaluation/` | 21 | Named polynomial evaluations, majorants, and Lipschitz bounds. |

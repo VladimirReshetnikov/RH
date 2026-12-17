@@ -7631,3 +7631,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Read constant remainders in the polynomial library
 
 [Monic remainder uniqueness](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/RootFinding/Reconstruction/MonicReduction/RationalConstantRemainder.lean) identifies a canonical candidate of the correct width from evaluation alone, using quotient zero. [Constructed sequences](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicConstantRows.lean) then give equality of codes for both the scalar rows and the computed remainder. The inverse column, cofactor identity and trace residue now share these proofs.
+
+## Evaluate a constant change of columns
+
+[The determinant action after monic reduction](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicScalarAction.lean) is scalar for every padding width. [Changing every coefficient slice](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalGraphSlices.lean) by the same matrix preserves the degree bound. [Evaluation of the resulting table](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Determinants/RationalEmbedding/RationalGraphEvaluation.lean) is the matrix product in either orientation, including when the inner dimension is zero.
