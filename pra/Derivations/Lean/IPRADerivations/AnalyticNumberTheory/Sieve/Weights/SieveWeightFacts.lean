@@ -22,7 +22,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.SieveWeightFacts
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis.Products (fact)
-open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi totBody inst2_tot)
+open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
 open LeanProofs.IPRA.AnalyticNumberTheory.CoprimeModulus (cop_of_mul pos_of_one_le)
 open LeanProofs.IPRA.DiophantineNumberTheory.QuarticStep (congrGcd)
 
@@ -30,13 +30,9 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-! ## The totient divides the factorial -/
 
-set_option linter.unusedVariables false in
 /-- `φ(r) ≤ r` for `r ≥ 1`. -/
-theorem phi_le {r : PTm n} (hr : Γ ⊢[PRAAx] r ≐ succ (pred r)) : Γ ⊢[PRAAx] le (phi r) r := by
-  refine le_congr (.eqRefl _) (Common.mul_one_right r)
-    (sum_le_uniform_bound (L := one) totBody (.allI (.impI ?_)))
-  rw [inst2_tot, show Syn.shift (one : PTm n) = one by simp [Syn.shift]]
-  exact Common.eqb_le_one _ _
+theorem phi_le {r : PTm n} (_hr : Γ ⊢[PRAAx] r ≐ succ (pred r)) : Γ ⊢[PRAAx] le (phi r) r :=
+  Totient.phi_le_self r
 
 /-- `φ(r) · (z! / φ(r)) = z!` for `1 ≤ r ≤ z`. -/
 theorem phi_quo {r z : PTm n} (hr : Γ ⊢[PRAAx] r ≐ succ (pred r)) (hrz : Γ ⊢[PRAAx] le r z) :

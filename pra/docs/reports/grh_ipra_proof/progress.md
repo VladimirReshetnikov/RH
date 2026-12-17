@@ -7586,3 +7586,7 @@ Each new module elaborated alone against cached imports, exit 0, no warnings; `#
 ## Price the same determinant in the original prime rows
 
 [The prime valuations along the greedy sequence](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalGreedyDivisor.lean) give [the effective request of the terminal lattice](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexRows.lean) for the powered graph divisor. Under the prime tests and the scalar conditions of `TerminalLatticeSample.charges`, every valuation fits in the assigned row. This local comparison needs no estimate of the bit cost of the full product.
+
+## Bound the number of unit classes by the modulus
+
+[The totient count](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Totient/Totient.lean) is bounded by the length of its defining sum, including at modulus zero. [The sieve bound](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/Sieve/Weights/SieveWeightFacts.lean) now uses the same general result. This gives the factor needed to compare the number of places with the conductor.

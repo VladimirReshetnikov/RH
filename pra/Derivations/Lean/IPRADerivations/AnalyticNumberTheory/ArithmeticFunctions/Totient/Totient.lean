@@ -40,6 +40,14 @@ theorem inst2_tot (a x : PTm n) : inst2 totBody a x = eqb (gcd a x) one := by
   ipra_ind_simp [inst2, subst_eqb, subst_ex2, Matrix.cons_val_zero, Matrix.cons_val_one]
 theorem inst2_mul (a x : PTm n) : inst2 mulBody a x = eqb (rem a x) zero := by simp [inst2]
 
+/-- The count of coprime residues cannot exceed the length of the
+interval. This includes the empty interval at modulus zero. -/
+theorem phi_le_self (q : PTm n) : Γ ⊢[PRAAx] le (phi q) q := by
+  refine le_congr (.eqRefl _) (Common.mul_one_right q)
+    (sum_le_uniform_bound (L := one) totBody (.allI (.impI ?_)))
+  rw [inst2_tot, show Syn.shift (one : PTm n) = one by simp [Syn.shift]]
+  exact Common.eqb_le_one _ _
+
 /-! ## Coprimality to powers -/
 
 theorem coprime_pow {j p : PTm n} (hj : Γ ⊢[PRAAx] j ≐ succ (pred j)) (h : Γ ⊢[PRAAx] gcd j p ≐ one)
