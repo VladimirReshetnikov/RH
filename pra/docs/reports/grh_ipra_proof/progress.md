@@ -5473,3 +5473,7 @@ The index and factor checks now take a rectangular matrix directly. [Column tran
 ## Recover the trace lift volume from the isotropic columns
 
 [FrameModel.estimate](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceFrameModel.lean) applies the geometric discriminant estimate to the actual saturation index and the coordinate index. [FrameModel.volume](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceFrameVolume.lean) derives the inverse equation, positivity of the selected index and the discriminant inequality for the lift. This requires the original metric and chart equations, isotropic column coordinates and identification of the selected image, index and minor. The rank estimate for the first block remains separate.
+
+## Supply both ordinary lift volumes from geometric data
+
+[The bordered calculation](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceFrameGeometry.lean) derives nonsingularity from positivity and reads integral frame columns from the span data. [Both lifts](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceDiagramLifts.lean) now use the resulting chart volume estimates in the mixed and diagonal comparisons. The metric, motion, chart and column equations still require actual witnesses. The size and scale estimates and the rank bound remain inputs.

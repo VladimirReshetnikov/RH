@@ -1,6 +1,5 @@
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceDiagramRows
-import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceFramePair
-import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceLiftChecks
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceFrameGeometry
 
 /-! # Construct the two frame sides from the original block matrices -/
 
@@ -23,6 +22,8 @@ variable {n : ℕ} {Γ : List (Fm PTm n)} {d : TraceDiagram n} {r : PairRow n}
 
 structure Witness (n : ℕ) where
   pair : FramePair n
+  firstModel : FrameModel n
+  secondModel : FrameModel n
   left : TraceLift.Corrections n
   right : TraceLift.Corrections n
 
@@ -43,8 +44,8 @@ def geometry (d : TraceDiagram n) (mix : Bool) (r : PairRow n) (w : Witness n) (
   let X := p.side p.left d.U r.N h
   let Y := p.side p.right V r.N h
   p.fieldData h ⋏ powerBasis d.E h ⋏ p.action r.N h d.U ⋏
-    d.left.checks (keys r).left (p.moving d.U r.N h) w.left H J z.O j d.width z.τ p.clearing r.N r.f ⋏
-    d.right.checks (keys r).right (p.moving V r.N h) w.right H J z.O j d.width z.σ p.clearing r.N r.f ⋏
+    p.geometric d.left (keys r).left w.left w.firstModel w.pair.back d.U z.O a r.N r.f ⋏
+    p.geometric d.right (keys r).right w.right w.secondModel w.pair.forward V z.O a r.N r.f ⋏
     isBlockAlgMat d.E d.a d.blocks d.blocks h d.form ⋏ integerMatrix d.form j ⋏
     isBlockAlgMat d.E d.a d.blocks (d.g+one) h z.O ⋏ symmetric J j ⋏ positivePivots J j ⋏
     w.pair.checks X Y H d.U V ((d.g+one)*h) j d.width (two*h) a r.M ⋏ le one d.left.weight
@@ -64,8 +65,11 @@ theorem lifts {w : Witness n} {a : PTm n} {mix : Bool}
       lifted d.left (p.side p.left d.U r.N h) z.τ ⋏ lifted d.right (p.side p.right V r.N h) z.σ) := by
   intro h b V p z lifted second
   dsimp only [geometry] at ok
-  ipra_rcases ok as ⟨field,pow,first,left,right,alg,int,embed,sym,piv,pair,weight⟩
+  ipra_rcases ok as ⟨field,pow,first,gl,gr,alg,int,embed,sym,piv,pair,weight⟩
   have hn := pos.andE₂.andE₂
+  have cols := TraceProgram.frame_columns pair
+  have left := TraceProgram.lift_checks hn field cols.andE₁ gl
+  have right := TraceProgram.lift_checks hn field cols.andE₂ gr
   have metric := (TraceProgram.metrics hn field).andE₂.andE₂
   have x := d.left.lifted (keys r).left (p.moving d.U r.N h) w.left pos.andE₁ pos.andE₂.andE₁
     (TraceProgram.of_action hn field first).andE₁ first.andE₁ second.andE₁ left metric.andE₁ metric.andE₂
