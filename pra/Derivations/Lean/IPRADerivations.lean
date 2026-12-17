@@ -4072,6 +4072,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexSelection
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexLocalTests
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexBasis
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexOrbit
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexProjection
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexOrbitComparison
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexWitness
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryOrbit

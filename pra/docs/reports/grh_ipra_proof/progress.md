@@ -7721,3 +7721,7 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 ## Remove the integer matrix assumption from projected traces
 
 [Block selectors](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPermutedBlocks.lean) realize each left translation on [the list of all action matrices](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalActionColumns.lean) by an integer matrix. [Passing to the image of the projector](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalActionTrace.lean) shows that the trace of each projected action has denominator one. The proof uses only the action law, commutation and idempotence.
+
+## Reuse the orbit action at every prime
+
+[The uniform local tests](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexProjection.lean) take a single expansion of the projector in translations weighted by their projected traces. The orbit hypotheses supply integrality for free. It remains to verify the expansion and to construct the basis, measurement and restricted lift at each prime.

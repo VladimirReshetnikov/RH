@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,399 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,400 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -62,6 +62,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Derive the uniform block estimates](SpreadIndexLocalTests.lean) from local tests on one shared source and projection.
 [Recover a common short basis](SpreadIndexBasis.lean) and an injective measurement from the same local tests.
 [Construct the greedy selection](SpreadIndexOrbit.lean) from two projected moments, orbit estimates and the local tests.
+[Derive the projection and scaling tests](SpreadIndexProjection.lean) from the same orbit using a single trace expansion.
 [Deduce the cutoff comparison from the orbit estimates](SpreadIndexOrbitComparison.lean) with the selected period and the full place count.
 [Test a proposed orbit and frame](SpreadIndexWitness.lean) and [reduce ordinary RH to two instances](OrdinaryQueryOrbit.lean) with explicit or model-dependent witnesses.
 [Clear the selected columns](SpreadIndexVolume.lean) and pay the exact Gram factor with twice the index charge.
