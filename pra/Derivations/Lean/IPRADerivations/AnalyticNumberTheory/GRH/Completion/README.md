@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,352 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,353 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -41,6 +41,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [The geometric hypotheses](../../../Analysis/LinearAlgebra/Gram/RationalTraceFrameGeometry.lean) now supply the action and norm of each selected term from its volume chart. The two comparisons share field data within each row.
 The discriminant calculations use [unimodularity of the last coefficient](../../../Analysis/LinearAlgebra/Gram/RationalTraceTopUnit.lean). [Tensor bases](../../../Analysis/LinearAlgebra/Gram/RationalTraceTensorPair.lean) preserve this condition.
 The [two lift diagrams](../../../Analysis/LinearAlgebra/Gram/RationalTraceDiagramLifts.lean) use a field proof, an integral order with bounded dual frame and an imaginary unit. They compute the real columns and obtain positivity and the inverse trace bound from those data.
+[The ordinary cyclotomic order](OrdinaryCyclotomicOrder.lean) combines all five prime-power factors, carries the imaginary unit and computes its dimension, dual-frame size and scale.
 The selection step uses the two size estimates per row, the equal-link flags and the locations of contributing pairs.
 [Compute both tables and their decoders](OrdinaryQueryFrameLists.lean) from the actual masks. The row tests use counts of individual terms over a reference lattice and mark.
 Matching lifts are moved to one selected representative by [explicit transformations](../../../Analysis/LinearAlgebra/Gram/RationalFrameMotionAction.lean) of the split metric.
