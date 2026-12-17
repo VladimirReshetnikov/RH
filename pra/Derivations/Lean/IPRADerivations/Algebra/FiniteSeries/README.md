@@ -1844,3 +1844,16 @@ the field k = (ℤ/p)[y]/(f₀) are inverse, then 1 − c·w = X·b with b the
 cofactor of the kernel lift for I = 1. `tower_unit_lift`: for q = p^k and a
 scalar unit, c·(w·(1 + n + ⋯ + n^(Dk−1))) = 1 with n = X·b; so an element
 whose residue in k is invertible is a unit, with an explicit inverse.
+
+[PacketUnitLift](PacketUnitLift.lean): units of a monic packet from units
+modulo p, for p ∣ q and q ∣ p^k. `vector_multiple_of_residue_zero`: a reduced
+vector that vanishes modulo p is p times its coordinatewise quotient.
+`packet_unit_lift`: if the reductions of c and w (`projectBody`, the
+homomorphism `full_hom`) are inverse modulo p, then
+c·(w·(1 + n + ⋯ + n^(k−1))) = 1 with n = p·h, h the quotient of 1 − c·w by p.
+
+[TowerRootResidue](TowerRootResidue.lean): the embedding of E into the tower
+packet is a section of the residue field. `tower_root_residue`: the exact root
+W of f₀ has residue y in k = (ℤ/p)[y]/(f₀). `tower_inclusion_residue`: the
+residue of e(W) is the reduced vector of e modulo p, so the composite
+E → 𝒜′ → k is the reduction of coefficients.
