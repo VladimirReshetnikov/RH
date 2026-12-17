@@ -6961,3 +6961,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Allow arbitrary common phase exponents
 
 [Reduce shifts modulo the full period](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNegacyclicPeriod.lean) and compose them by addition. [All shifts preserve the phase metric](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNegacyclicRotations.lean). In particular [the phase comparison](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPhaseProducts.lean) now needs a positive half-period without a bound on the exponent. [Tensoring a base matrix with a signed basis column](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalNegacyclicColumns.lean) reduces its transport equation to the base matrix equation and an exponent congruence. The actual base transport and increments remain to be supplied.
+
+## Compute the increments of linear phases
+
+[Multiplication by a frequency](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/CyclicFrequency.lean) respects a cyclic change of sample if a full turn contributes zero. [For two phased matrices](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPhaseFrequencies.lean), it now suffices that their increments differ by half a period and that the base matrices transform under a common isometry. This still needs a suitable displacement preserving the scalar weights and the base equations.

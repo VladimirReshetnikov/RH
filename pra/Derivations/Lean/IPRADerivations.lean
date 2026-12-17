@@ -18727,6 +18727,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPhaseClassMoves
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalNegacyclicPeriod
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalNegacyclicRotations
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalNegacyclicColumns
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.CyclicFrequency
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPhaseFrequencies
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceJoint
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceKernel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPaddedImage
