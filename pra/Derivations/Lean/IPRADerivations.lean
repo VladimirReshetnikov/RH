@@ -18209,6 +18209,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceDiagramStorage
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceDiagramScale
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceDiagramWeights
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceDiagramOrder
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceWidth
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceDiagramLatticeRows
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceDiagramCommon
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceDiagramCommonRows

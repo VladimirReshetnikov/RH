@@ -5817,3 +5817,7 @@ For a fixed prime q, [scalar congruence](../../../Derivations/Lean/IPRADerivatio
 ## Compute the diagonal lift columns in the ordinary orbit estimate
 
 [diagonal_rows](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceDiagonalCharts.lean) installs a separate chart for each side of a retained diagonal pair. The construction preserves the original test matrices and the widths used in their two index checks. [orbit_from_local_costs](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryOrbitMoments.lean) now obtains both scans from charts. Supplying the charts, their rank and projection estimates and the diagonal congruences remains open.
+
+## Limit the first block by the level rank allowance
+
+[read_limits](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceWidth.lean) computes both widths at each selected cut. The first block is bounded by the requested width, ambient dimension and twice the cut rank times the place count. The remaining columns form the second block. The identity factorization bounds the rank of the stacked submatrix by this first width. Both widths are unchanged if the original split meets the bounds. This is an upper bound for the local level index. The global rank lower bound remains open.
