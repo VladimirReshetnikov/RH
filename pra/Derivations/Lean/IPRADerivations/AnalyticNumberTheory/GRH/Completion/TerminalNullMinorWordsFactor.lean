@@ -36,7 +36,7 @@ open GaussianRationalSyntheticCoefficientValues (qmul_recode_left)
 open GaussianRationalValueEquality (value_equal_of_code equal_values_of_recode_equal)
 open TerminalFillingProductAction (subst_columnProductMinor)
 open private productMinorBody columnProductMinor column_product_read from
-  IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingProductAction
+  IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingProductAction
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

@@ -68,7 +68,7 @@ open TerminalFillingMinorSupport (coefficientWord minor_coefficient_word_support
 open TerminalFillingSupportTrace (coefficientSupported trace_addresses_recover_degree)
 open SourceCoefficientReductionPivotDigits (trace_labels_bound_of_columns)
 open private fold_zero fold_succ from
-  IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingPolynomialProduct
+  IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingPolynomialProduct
 open MinorSubst (fillingValue subst_fillingValue evaluate_at)
 open GaussianRationalPolynomialProduct (product subst_product)
 open SourceCoefficientReductionPivotLayout (subst_columnLabelRange)

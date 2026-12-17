@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadBasisProjection
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalWeylCoefficientSplit
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalWeylCoefficientSplit
 
 /-! Read a square basis from a rectangular table using any fixed
 linear map. Agreement is only on field values, so the two blocks

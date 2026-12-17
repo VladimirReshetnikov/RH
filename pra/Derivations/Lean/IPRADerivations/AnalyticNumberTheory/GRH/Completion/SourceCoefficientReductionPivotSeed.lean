@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingPolynomialProduct
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingPolynomialProduct
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Families.TerminalSourceFamilyRowBounds
 
 /-!
@@ -47,7 +47,7 @@ open TerminalSourceFamilyTable (tableSize columns familyAt family_at_zero seed_c
 open TerminalSourceHeightWords (heightRadix decoded_height_at)
 
 open private fold_zero coefficients degree from
-  IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingPolynomialProduct
+  IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingPolynomialProduct
 open private degreeBody degree_body_at term_inside from
   IPRADerivations.Analysis.Polynomials.Products.Convolution.GaussianRationalDegreeConvolution
 

@@ -20,7 +20,7 @@ open TerminalFillingPolynomialProduct (fillingPolynomial fillingHorizon subst_fi
 open TerminalFillingTraceLabelCounts (traceHeightSum subst_traceHeightSum)
 open SourceCoefficientReductionPivotLayout (columnsLabelRange subst_columnsLabelRange)
 open private fold_succ from
-  IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingPolynomialProduct
+  IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingPolynomialProduct
 open MinorSubst (fillingValue subst_fillingValue evaluateBody evaluate_at)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

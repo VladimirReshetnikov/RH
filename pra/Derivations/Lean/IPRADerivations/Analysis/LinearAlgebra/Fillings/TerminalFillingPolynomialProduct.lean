@@ -1,6 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingMinorSupport
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingMinorSupport
 import IPRADerivations.Analysis.Polynomials.Products.Convolution.GaussianRationalDegreeConvolution
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingPolynomialMinor
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingPolynomialMinor
 
 /-!
 # Coefficients of a whole filling polynomial

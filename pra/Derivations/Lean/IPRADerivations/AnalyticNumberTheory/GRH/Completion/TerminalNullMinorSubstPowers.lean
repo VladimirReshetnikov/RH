@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMinorSubstEvaluation
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingPolynomialProduct
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingPolynomialProduct
 
 /-! The vector of Kronecker powers evaluates an arbitrary label
 matrix in the same way as the polynomial minor specialization. -/

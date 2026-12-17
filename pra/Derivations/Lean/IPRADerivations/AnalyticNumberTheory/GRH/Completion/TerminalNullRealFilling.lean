@@ -22,7 +22,7 @@ open GaussianRationalMonicReduction (singleton singleton_lookup)
 open TerminalFillingPolynomialProduct (fillingPolynomial fillingHorizon
   subst_fillingPolynomial subst_fillingHorizon empty_filling_horizon filling_coefficient_succ)
 open private fold_zero from
-  IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingPolynomialProduct
+  IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingPolynomialProduct
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

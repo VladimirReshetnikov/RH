@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalReferenceGramInverse
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianScalarDeterminantDeficiency
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingMinorAction
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingMinorAction
 
 /-! A nonzero square row minor detects full column rank. A
 computed null vector of a deficient table still annihilates

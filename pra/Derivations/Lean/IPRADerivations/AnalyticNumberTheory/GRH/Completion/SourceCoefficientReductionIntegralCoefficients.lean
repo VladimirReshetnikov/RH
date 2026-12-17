@@ -61,7 +61,7 @@ open TerminalFillingPolynomialRows (coefficientTable coefficient_table_at)
 open private degreeBody degree_body_at from
   IPRADerivations.Analysis.Polynomials.Products.Convolution.GaussianRationalDegreeConvolution
 open private fold_zero from
-  IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingPolynomialProduct
+  IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingPolynomialProduct
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

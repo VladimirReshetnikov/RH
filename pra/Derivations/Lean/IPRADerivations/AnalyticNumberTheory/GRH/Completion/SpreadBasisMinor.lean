@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadBasisProjection
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Families.TerminalSourceRawRestrictedMinor
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingMinorAction
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingMinorAction
 
 /-! Read a nonzero row minor from an independent rectangular
 matrix. The search needs no supplied minor or determinant bound. -/

@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingMinorAction
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalWeylCoefficientSplit
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingMinorAction
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalWeylCoefficientSplit
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.SpecialMatrices.GaussianScalarIdentityDeterminant
 
 /-!

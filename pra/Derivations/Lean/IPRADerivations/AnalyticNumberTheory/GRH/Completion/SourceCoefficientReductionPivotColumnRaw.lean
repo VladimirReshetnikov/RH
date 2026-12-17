@@ -66,7 +66,7 @@ open TerminalFillingRowProjection
     word_row_projection_of_absent_row)
 
 open private bound_at from
-  IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingPolynomialMinor
+  IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingPolynomialMinor
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

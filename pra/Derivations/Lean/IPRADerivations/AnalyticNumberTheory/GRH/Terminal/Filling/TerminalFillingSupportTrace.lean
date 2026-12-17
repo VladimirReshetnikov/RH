@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingPolynomialProduct
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingPolynomialProduct
 
 /-!
 # A retained-word trace at a nonzero filling coefficient

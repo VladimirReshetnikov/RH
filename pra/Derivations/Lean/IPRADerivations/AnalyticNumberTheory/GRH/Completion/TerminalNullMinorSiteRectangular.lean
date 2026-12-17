@@ -21,7 +21,7 @@ open GaussianRationalMatrixFiniteSums (scalarData scalarFields subst_scalarField
 open TerminalFillingPolynomialMinor (scalarTable subst_scalarTable)
 open TerminalFillingProductAction (subst_columnProductMinor)
 open private productMinorBody columnProductMinor from
-  IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingProductAction
+  IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingProductAction
 open GaussianRationalHorner (qmul)
 open GaussianRationalSyntheticDivision (qmul_congr)
 

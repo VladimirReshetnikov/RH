@@ -7249,3 +7249,7 @@ Three general modules in `Algebra/DividedPowers`.
 With `curve_theta_restrict` this lowers both the precision and the length of a theta test, which is what `curve_action_shorter_precision` does for an action. Not done: the instance for the reduction `projectBody` between prime powers, and the combination of the two into a restriction of the whole certificate of the inert criterion.
 
 Each module elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound` for all eleven declarations; no clash of names in the tree (`name_gate.py`, 11 names).
+
+## Separate the algebra of selected minors from the arithmetic application
+
+The [product of minors formula](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/TerminalFillingProductAction.lean) and [diagram rows](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/TerminalFillingDiagramRows.lean) now live in the linear algebra library. Each column can have its own dimension and height. The nine modules use no GRH imports. The arithmetic applications keep the same statements.

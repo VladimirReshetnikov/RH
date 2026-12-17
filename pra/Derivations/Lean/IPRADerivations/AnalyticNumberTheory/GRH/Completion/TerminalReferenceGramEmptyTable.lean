@@ -21,7 +21,7 @@ open TerminalFillingProductAction (retainedFillingCount fillingRadix)
 open TerminalFillingPolynomialRows (coefficientTable coefficient_table_at)
 open SourceCoefficientReductionPivotSeed (zeroHeights zero_height_coefficient)
 open private wordMask word_mask_at retainedChoice from
-  IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingProductAction
+  IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingProductAction
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

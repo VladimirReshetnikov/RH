@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingPolynomialProduct
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalWeylCoefficientSplit
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingPolynomialProduct
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalWeylCoefficientSplit
 
 /-!
 # Aligned coefficients for terminal filling rows

@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingIdentityMinor
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingPolynomialMinor
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingIdentityMinor
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingPolynomialMinor
 
 /-!
 # Readback of the original grid specialization through selections

@@ -30,7 +30,7 @@ open TerminalFillingProductAction (columnData subst_columnData columnValid subst
   compactActionData subst_compactActionData compact_right_minor_at compact_rows_in_range)
 open GaussianRationalBlockSums (selectedBody selected_body_at maskBody mask_zero mask_kept filtered_sum)
 open private wordMask retainedTerm word_mask_at retained_at left_at retained_bit_one from
-  IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingProductAction
+  IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingProductAction
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

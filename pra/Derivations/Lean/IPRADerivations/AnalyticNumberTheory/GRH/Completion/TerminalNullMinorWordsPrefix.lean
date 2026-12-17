@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMinorSubstIdentity
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingProductAction
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingProductAction
 
 /-! For a rectangular left matrix first gather the selected target
 rows. Both minor index lists can then be the initial segment. -/

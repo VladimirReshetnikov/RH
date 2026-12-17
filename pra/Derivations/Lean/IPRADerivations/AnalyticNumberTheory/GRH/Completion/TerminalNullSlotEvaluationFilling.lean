@@ -24,7 +24,7 @@ open SourceCoefficientReductionPivotLayout (columnsLabelRange subst_columnsLabel
 open SourceCoefficientReductionPivotPrefix (columnMinor columnDegree subst_columnMinor subst_columnDegree)
 open TerminalBorderingCofactorCoefficient (retainedLabelRange subst_retainedLabelRange)
 open private fold_zero fold_succ from
-  IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingPolynomialProduct
+  IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingPolynomialProduct
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

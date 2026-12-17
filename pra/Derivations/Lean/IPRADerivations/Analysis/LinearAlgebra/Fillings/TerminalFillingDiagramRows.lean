@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingProductAction
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingProductAction
 
 /-!
 # Rows of the compact filling diagram

@@ -23,7 +23,7 @@ open SourceCoefficientReductionIntegerReading (integer_parts_of_reading)
 open TerminalFillingPolynomialProduct (fillingPolynomial
   fillingHorizon empty_filling_horizon)
 open private fold_zero from
-  IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingPolynomialProduct
+  IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingPolynomialProduct
 open HeckeColengthResidueAlgebra (packed_vectors_eq_of_entries)
 open HeckeColengthResidueUnitSearch (coordinateVector coordinate_vector_at subst_coordinateVector)
 open Primes (prime)

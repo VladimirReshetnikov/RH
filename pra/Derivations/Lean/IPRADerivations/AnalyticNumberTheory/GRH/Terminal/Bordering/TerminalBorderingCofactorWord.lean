@@ -1,5 +1,5 @@
 import IPRADerivations.Foundations.RuntimePermutationInsertionParity
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingPolynomialMinor
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingPolynomialMinor
 
 /-!
 # Transfer a final-position determinant word to the prefix cofactor

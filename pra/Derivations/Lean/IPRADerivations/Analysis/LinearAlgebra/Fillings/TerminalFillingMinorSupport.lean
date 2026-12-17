@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingPolynomialMinor
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingPolynomialMinor
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.GaussianRationalNonzeroSummand
 
 /-!

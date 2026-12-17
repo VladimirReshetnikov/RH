@@ -24,7 +24,7 @@ open TerminalFillingPolynomialProduct (fillingPolynomial fillingHorizon empty_fi
 open TerminalFillingPolynomialRows (coefficientTable coefficient_table_at)
 open SourceCoefficientReductionPivotConvolution (filling_coefficient_convolution)
 open private fold_zero from
-  IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingPolynomialProduct
+  IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingPolynomialProduct
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

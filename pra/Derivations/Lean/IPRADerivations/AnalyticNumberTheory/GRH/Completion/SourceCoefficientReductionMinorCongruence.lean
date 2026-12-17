@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.Polynomials.Elimination.Vandermonde.RationalTableRows
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingPolynomialProduct
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingPolynomialProduct
 
 /-!
 # A polynomial minor depends only on the cells of its label matrix
@@ -37,9 +37,9 @@ open TerminalFillingPolynomialProduct (fillingPolynomial)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 
 open private polynomialBody polynomialTable monomial rowHorizonBody rowHorizon horizonBody from
-  IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingPolynomialMinor
+  IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingPolynomialMinor
 open private coefficients degree fold_zero fold_succ from
-  IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingPolynomialProduct
+  IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingPolynomialProduct
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

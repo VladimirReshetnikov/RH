@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingDiagramRows
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalWeylCoefficientSplit
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingDiagramRows
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalWeylCoefficientSplit
 
 /-!
 # Literal factors of the compact expansion on a fixed diagram

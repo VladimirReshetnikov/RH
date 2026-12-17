@@ -1,8 +1,8 @@
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.GaussianRationalBlockSums
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.GaussianRationalZeroTail
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingSelectedSpecialization
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingPolynomialProduct
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingMinorAction
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingSelectedSpecialization
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingPolynomialProduct
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingMinorAction
 
 /-!
 # The product of column actions in a coded tensor filling

@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Bordering.TerminalBorderingProjectedExponent
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingPolynomialMinor
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingPolynomialMinor
 
 /-!
 # The restored-row choice in the actual determinant degree

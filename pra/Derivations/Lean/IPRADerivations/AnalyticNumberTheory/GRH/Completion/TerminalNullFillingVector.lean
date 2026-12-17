@@ -18,7 +18,7 @@ open TerminalFillingTraceLabelCounts (traceHeightSum subst_traceHeightSum)
 open TerminalFillingPolynomialProduct (fillingPolynomial subst_fillingPolynomial
   fillingHorizon subst_fillingHorizon filling_horizon_succ)
 open private fold_succ from
-  IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingPolynomialProduct
+  IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingPolynomialProduct
 open SourceCoefficientReductionIntegralCoefficients (filling_prefix_integral)
 open SourceCoefficientReductionPivotLayout (columnsLabelRange subst_columnsLabelRange)
 open Primes (prime)
