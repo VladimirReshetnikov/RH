@@ -18364,6 +18364,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSectionColumns
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceCommonTests
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSectionRead
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceCommonSection
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceReadRepresentative
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceJoint
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceKernel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPaddedImage

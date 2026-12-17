@@ -6245,3 +6245,7 @@ The [first hyperbolic coordinate](../../../Derivations/Lean/IPRADerivations/Anal
 ## Read the first action on a lift through the second frame
 
 [common_tests](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceCommonTests.lean) gives U Z = V Z and both scaled reader equations. [section_read](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSectionRead.lean) recovers the original coordinates from the two exchanged projections. [common_section](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceCommonSection.lean) constructs B through the second frame alone, with original coordinates Z before the motion and U Z afterwards. The remaining comparison must place both differences in the standard span.
+
+## Recover the representative modulo the standard columns
+
+[reads_representative](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceReadRepresentative.lean) computes the difference between an embedded original coordinate and any tested lift as standard columns times its dual coordinate. Applying add_representative gives the first displacement of the transition. Applying compare_representatives to the outputs still requires the original coordinates of the first moved column.
