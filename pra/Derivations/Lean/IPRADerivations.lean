@@ -1190,6 +1190,8 @@ import IPRADerivations.Algebra.DividedPowers.TableMap
 import IPRADerivations.Algebra.DividedPowers.TableCoefficientMap
 import IPRADerivations.Algebra.DividedPowers.TableRingEquiv
 import IPRADerivations.Algebra.DividedPowers.TableExactness
+import IPRADerivations.Algebra.DividedPowers.TowerTableKernel
+import IPRADerivations.Algebra.DividedPowers.TowerJetKernel
 import IPRADerivations.Algebra.DividedPowers.TableMapFunctor
 import IPRADerivations.Algebra.DividedPowers.ReductionSameTables
 import IPRADerivations.Algebra.DividedPowers.ReductionKernel

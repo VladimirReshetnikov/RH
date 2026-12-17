@@ -7896,3 +7896,11 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 ## Positive rank and the local readings of the selected orbit
 
 [Factor the witness](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexWitness.lean) into tests using a common step count, rank and measured matrix. [The orbit data alone](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexOrbitRank.lean) give both rank bounds under the supply hypotheses. [The theta criterion](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexOrbitTheta.lean) constructs the local mixed data and returns the original witness checks. The orbit, trace, coefficient and rate estimates for the two ordinary requests still have to be established.
+
+## The kernel of the tower residue map for tables and for series
+
+[TowerTableKernel](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/TowerTableKernel.lean) and [TowerJetKernel](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/TowerJetKernel.lean): for the tower packet (ℤ/q)[Y]/(f₀(Y)^D − pU₀) with X = f₀(Y) and its residue packet (ℤ/p)[y]/(f₀(y)^I), a class of divided-power tables (`tower_table_kernel`) or of ordinary truncated series (`tower_jet_kernel`) whose residue is zero is the constant X^I times the class of the cofactors `towerCofactorJet`. Hypotheses: those of `tower_kernel_jet`. Proof: `tower_kernel_jet` applied to the reduced representative and the zero series.
+
+This is the kernel half of `TableExactness` for the tower, proved directly. Surjectivity from `tower_residue_section` is not written.
+
+Each module elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound`; no clash of names in the tree (`name_gate2.py`). Not cited in the blueprint sections.

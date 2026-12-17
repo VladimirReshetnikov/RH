@@ -1392,3 +1392,7 @@ a unit modulo q, with a term exponent (`jet_unit_of_residue_inverse_any`).
 with a section and a kernel cofactor on vectors induces maps of table rings and of series rings that are onto
 with a principal kernel, and the target is the quotient (`coefficientMap_ker_eq_span`,
 `coefficientQuotientEquiv`, `jetMapHom_ker_eq_span`, `jetQuotientEquiv`).
+
+[TowerTableKernel](TowerTableKernel.lean), [TowerJetKernel](TowerJetKernel.lean): for the ramified tower
+packet, a class of tables or of ordinary series with zero residue is X^I times a class
+(`tower_table_kernel`, `tower_jet_kernel`).
