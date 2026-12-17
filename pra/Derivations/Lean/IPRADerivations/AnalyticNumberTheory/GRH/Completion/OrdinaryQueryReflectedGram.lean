@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryResidual
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeSampleOrbitReflection
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadInducedIdentity
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadInducedIdentity
 
 /-! Install signed prices and a conjugation certificate on a reflected sample. Its final projection has the required dimensions and Gram identities for every generator. -/
 

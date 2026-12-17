@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadInducedProjection
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadInducedProjection
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBundleCompression
 import IPRADerivations.Core.Descent
 

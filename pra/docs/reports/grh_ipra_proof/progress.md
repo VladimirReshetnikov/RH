@@ -7119,3 +7119,7 @@ Both modules elaborated alone against cached imports, exit 0, no warnings; `#pri
 ## Reduce simultaneous translation to a relative index
 
 [Translating both arguments leaves their relative group element unchanged](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixRankDifference.lean). This holds for either direction of translation. [On repeated copies, use the two block numbers and the relative index as a key](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalBlockDifference.lean). Translating within each block leaves this key unchanged.
+
+## Share the Gaussian compression and induced action lemmas
+
+Move [rectangular compression](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/SpreadRectangularCompression.lean), [the product identities](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/SpreadInducedIdentity.lean) and [the induced isometry](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/SpreadInducedProjection.lean) into linear algebra. These Gaussian calculations use the coisometry assumption. The rational construction uses an arbitrary basis and pulls the metric back instead.

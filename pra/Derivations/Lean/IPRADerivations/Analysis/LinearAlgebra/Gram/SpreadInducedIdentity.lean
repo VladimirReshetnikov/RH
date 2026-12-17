@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadRectangularCompression
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadRectangularCompression
 import IPRADerivations.Analysis.Polynomials.Elimination.Vandermonde.GaussianVandermondeCompletionElimination
 
 /-! Multiplication by an identity table on a rectangular product.

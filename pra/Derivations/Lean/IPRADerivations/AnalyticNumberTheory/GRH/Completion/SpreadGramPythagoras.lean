@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadGramResidual
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadGramCancellation
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadInducedProjection
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadInducedProjection
 
 /-! The Gram matrix of the full translate is the sum of the Gram
 matrices of the retained rows and the orthogonal residual. The

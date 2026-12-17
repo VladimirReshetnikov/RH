@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborIntegral
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadInducedIdentity
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadInducedIdentity
 
 /-! Relative integral isometries from split charts.
 

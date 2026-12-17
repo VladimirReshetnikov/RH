@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadGramNormalization
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadInducedIdentity
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadInducedIdentity
 
 /-! Apply the projection estimate to the entire source. A Hermitian
 table automatically has canonical entries on its rectangle. -/

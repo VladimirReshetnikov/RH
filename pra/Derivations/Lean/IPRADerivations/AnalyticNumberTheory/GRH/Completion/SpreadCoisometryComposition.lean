@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadInducedProjection
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadInducedProjection
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIsometryPairing
 
 /-! Tables with orthonormal rows are closed under composition, and so

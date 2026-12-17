@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadTranslateBundle
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadRectangularCompression
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadRectangularCompression
 
 /-! Compression of the full matrix follows by checking the individual
 translates. The two tables can use different parameters and row counts. -/
