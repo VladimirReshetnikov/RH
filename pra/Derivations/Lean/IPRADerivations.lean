@@ -18880,6 +18880,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Local.RationalRadicalTransfer
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalPrimeDivisibility
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalPrimeMultiple
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalRadicalApproximation
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalTensorValuation
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalTensorRadical
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalIdempotentContraction
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalIdempotentCommutation
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTwoByTwoFixedLine
