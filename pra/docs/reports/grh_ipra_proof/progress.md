@@ -6721,3 +6721,7 @@ The [shared case](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgeb
 ## Normalize a failing character test to a sign change
 
 [The rational dichotomy](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/Representations/RationalCharacterDichotomy.lean) scales any nonzero difference to a chosen target. [root_cases](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFlagSign.lean) applies this at one half to the two adjacent traces. A matrix equal to its own negative vanishes. The action on the contributing amplitudes remains to be proved.
+
+## Use half turns for nonzero contributions in the mixed rank calculation
+
+[probes_of_signs](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFlagSignTwist.lean) takes a nonzero rational matrix and the implication that a joint motion with trace difference one half sends that contribution to its negative while preserving its value. [CellSource.characters_of_signs](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceFlagMotion.lean) supplies the scalar tests under these hypotheses. The implication for the actual amplitude matrices remains open.

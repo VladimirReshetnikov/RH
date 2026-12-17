@@ -1,5 +1,6 @@
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFlagMotionCharacters
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPerpendicularTransport
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFlagSignTwist
 
 /-! # Pull the flag character criterion back along a frame correction
 
@@ -16,6 +17,7 @@ namespace LeanProofs.IPRA.Analysis.RationalTailSystem
 open_ipra
 open GaussianRationalRowIndependence (transpose)
 open RationalBlockAlgebraDeterminant
+open RationalBlockTriangular (zeroMat)
 open RationalCayley (perpendicular perpendicular_pair)
 open RationalDivision (rationalEq_symm)
 open RationalLiftChainExchange (metricGram_right_factor metricGram_congr_matEq)
@@ -67,6 +69,12 @@ theorem pullback_nonsingular (trace : Γ ⊢[PRAAx] nonzero (determinant T h))
   exact ((nonzero_multiply_iff _ _).iffMp (nonzero_of_rationalEq ok
     (rationalEq_symm (determinant_traceForm T (pulledForm T G D u h) u h)))).andE₂
 
+/-- Direct agreement and sign cancellation give the same probes. -/
+inductive MotionEvidence (Γ : List (Fm PTm n)) (E a H A B u s h : PTm n) : Prop where
+  | characters (agree : Γ ⊢[PRAAx] motionCharacters E a H A B u s h)
+  | signs {M m : PTm n} (kept : Γ ⊢[PRAAx] neg (matEq M (zeroMat m m) m m))
+      (laws : Γ ⊢[PRAAx] signTwists E a H A B u s h M m)
+
 theorem probes_of_pullback (field : Γ ⊢[PRAAx] isRatField E a h)
     (star : Γ ⊢[PRAAx] isStarAlg E a C h)
     (trace : Γ ⊢[PRAAx] nonzero (determinant (basisTraceGram E C h) h))
@@ -84,7 +92,7 @@ theorem probes_of_pullback (field : Γ ⊢[PRAAx] isRatField E a h)
     (Γ ⊢[PRAAx] matEq (metricGram H (matMul D X d d d) d d) H d d) →
     (Γ ⊢[PRAAx] matEq (matMul D F d d (s*h+h)) F d (s*h+h)) →
     (Γ ⊢[PRAAx] perpendicular H F F d (s*h) (s*h+h)) →
-    (Γ ⊢[PRAAx] motionCharacters E a R A F u s h) →
+    MotionEvidence Γ E a R A F u s h →
     (Γ ⊢[PRAAx] fieldProbes A F u s h) := by
   intro d T H A R move iso fix perp agree
   have corr := correction_linear star.andE₁ lin nx move
@@ -94,8 +102,10 @@ theorem probes_of_pullback (field : Γ ⊢[PRAAx] isRatField E a h)
     (.eqRefl d) (.eqRefl d) size
   have pair := perpendicular_pair (le_add_right (s*h) h) iso fix
     (traceForm_pullback_starAdjoint T G D u u h trace) perp
-  exact probes_of_motions field star trace herm (pullback_nonsingular trace nz iso)
-    image std pair.andE₁ pair.andE₂ agree
+  have det := pullback_nonsingular trace nz iso
+  cases agree with
+  | characters ok => exact probes_of_motions field star trace herm det image std pair.andE₁ pair.andE₂ ok
+  | signs kept laws => exact probes_of_signs field star trace herm det image std kept pair.andE₁ pair.andE₂ laws
 
 #print axioms correction_linear
 #print axioms pullback_nonsingular
