@@ -35,23 +35,34 @@ theorem inverse_intertwine (ha : Γ ⊢[PRAAx] fullColumns A r r)
     (matEq_trans (matMul_congr_right _ r b b (matEq_symm hk))
       (matEq_trans (matEq_symm (matMul_assoc _ U K r b b b)) (matMul_congr_left K r b b swap)))
 
-theorem project_change
-    (ha : Γ ⊢[PRAAx] matEq (matMul P A b r r) (matMul U P b b r) b r)
-    (hb : Γ ⊢[PRAAx] matEq (matMul B Q s s c) (matMul Q V s c c) s c)
-    (hx : Γ ⊢[PRAAx] matEq (matMul (matMul P X b r s) Q b s c) Y b c) :
+/-- The selected rows and columns may change when the two operators
+move through the selectors. -/
+theorem project_between {P' Q' : PTm n}
+    (ha : Γ ⊢[PRAAx] matEq (matMul P A b r r) (matMul U P' b b r) b r)
+    (hb : Γ ⊢[PRAAx] matEq (matMul B Q s s c) (matMul Q' V s c c) s c)
+    (hx : Γ ⊢[PRAAx] matEq (matMul (matMul P' X b r s) Q' b s c) Y b c) :
     Γ ⊢[PRAAx] matEq
       (matMul (matMul P (matMul (matMul A X r r s) B r s s) b r s) Q b s c)
       (matMul (matMul U Y b b c) V b c c) b c := by
   let Z := matMul A X r r s
   let W := matMul P Z b r s
   have move := matEq_trans (matEq_symm (matMul_assoc P A X b r r s))
-    (matEq_trans (matMul_congr_left X b r s ha) (matMul_assoc U P X b b r s))
-  have first := matEq_trans (matMul_congr_left Q b s c move)
-    (matEq_trans (matMul_assoc U _ Q b b s c) (matMul_congr_right U b b c hx))
+    (matEq_trans (matMul_congr_left X b r s ha) (matMul_assoc U P' X b b r s))
+  have first := matEq_trans (matMul_congr_left Q' b s c move)
+    (matEq_trans (matMul_assoc U _ Q' b b s c) (matMul_congr_right U b b c hx))
   exact matEq_trans (matMul_congr_left Q b s c (matEq_symm (matMul_assoc P Z B b r s s)))
     (matEq_trans (matMul_assoc W B Q b s s c)
       (matEq_trans (matMul_congr_right W b s c hb)
-        (matEq_trans (matEq_symm (matMul_assoc W Q V b s c c)) (matMul_congr_left V b c c first))))
+        (matEq_trans (matEq_symm (matMul_assoc W Q' V b s c c)) (matMul_congr_left V b c c first))))
+
+theorem project_change
+    (ha : Γ ⊢[PRAAx] matEq (matMul P A b r r) (matMul U P b b r) b r)
+    (hb : Γ ⊢[PRAAx] matEq (matMul B Q s s c) (matMul Q V s c c) s c)
+    (hx : Γ ⊢[PRAAx] matEq (matMul (matMul P X b r s) Q b s c) Y b c) :
+    Γ ⊢[PRAAx] matEq
+      (matMul (matMul P (matMul (matMul A X r r s) B r s s) b r s) Q b s c)
+      (matMul (matMul U Y b b c) V b c c) b c :=
+  project_between ha hb hx
 
 #print axioms inverse_intertwine
 #print axioms project_change
