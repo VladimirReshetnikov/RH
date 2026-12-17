@@ -1,8 +1,9 @@
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.RationalFiberInverse
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalWeightSupport
 
 /-! # Cancellation by a permutation on the support of a weighted row
 
-Each row may have a different support, inverse pair and sign law.
+Each row may have a different support, left inverse and sign law.
 The extension by the identity is computed from the weights. -/
 
 set_option autoImplicit false
@@ -17,7 +18,7 @@ open RationalBlockTriangular (matNeg subst_matNeg)
 open RationalDivision (rationalEq_refl)
 open RationalGaussianEmbedding (scalarZero subst_scalarZero)
 open RationalMatrixAlgebra
-open RationalPermutationSum (onFiber fiberData subst_fiberData permutes_fiber onFiber_hit onFiber_miss)
+open RationalPermutationSum (onFiber fiberData subst_fiberData permutes_of_forward onFiber_hit onFiber_miss)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 variable {W F p q : PTm 2} {N k i m z x u : PTm n}
@@ -55,12 +56,11 @@ theorem supported_sign (h : Γ ⊢[PRAAx] weightLaw W p q N k z u)
     subst_rationalEq,subst_scalarZero,subst_matEq,subst_matNeg]
 
 theorem reverses_weighted (h : Γ ⊢[PRAAx] weightLaw W p q N k z u)
-    (inv : Γ ⊢[PRAAx] weightLaw W q p N k z u)
     (signs : Γ ⊢[PRAAx] weightSigns W F p N k m z x u) :
     Γ ⊢[PRAAx] reverses (GaussianRationalFubini.rowBody (distributed W F))
       (onFiber (liveWeight W) p) (onFiber (liveWeight W) q)
       N (pairT k (weightsData m z x)) m (fiberData zero (pairT k z) u) := by
-  refine .andI (permutes_fiber (support_law h) (support_law inv)) ?_
+  refine .andI (permutes_of_forward (support_law h)) ?_
   ipra_enter [hi] with [h,signs] using [subst_weightLaw,subst_weightSigns,subst_inst2,
     subst_matEq,subst_matNeg,subst_weightsData,subst_fiberData]
   have step := supported_sign h signs hi

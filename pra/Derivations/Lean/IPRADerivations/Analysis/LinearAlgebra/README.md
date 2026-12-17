@@ -760,6 +760,7 @@ The [transition image test](Gram/RationalTraceJointTransition.lean) follows from
 [Balance the discarded weights](Gram/RationalTraceScreenPhaseTotal.lean) at each sample to [transfer the raw cutoff](Gram/RationalTraceScreenPhaseCutoff.lean) across different lists of motions.
 [Assigning each weight to a row](Matrices/RationalRoutedWeights.lean) proves scalar balance if all destinations are in range and the second screen drops only zero contributions.
 [Representatives of the key and test bit](Matrices/RationalWeightRepresentatives.lean) give [phase programs](Gram/RationalTraceScreenPhasePrograms.lean) with automatic balance.
+[The finite inverse argument](../RationalArithmetic/FiniteSums/Reindexing/RationalFiberInverse.lean) lets both cancellation proofs check just the forward map and a left inverse on the relevant indices.
 [Selected rows](Gram/RationalTraceSelectedRows.lean) and [weighted rows](Gram/RationalTraceMixedSections.lean) give a rank estimate on the entire mixed table.
 [Positivity of sums](Gram/RationalBlockPositive.lean) yields
 [positivity of the bordered metric](Gram/RationalTraceBorderPositive.lean).

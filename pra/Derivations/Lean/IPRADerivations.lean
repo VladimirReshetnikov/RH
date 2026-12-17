@@ -18713,6 +18713,7 @@ import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.Rationa
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRoutedWeights
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalWeightRepresentatives
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceScreenPhasePrograms
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.RationalFiberInverse
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceJoint
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceKernel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPaddedImage
