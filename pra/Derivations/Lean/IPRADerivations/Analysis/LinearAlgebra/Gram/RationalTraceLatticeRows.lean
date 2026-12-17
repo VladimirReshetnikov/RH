@@ -43,7 +43,9 @@ theorem ranked (v : LatticePair 2) (d : TraceDiagram 2) (c : Cut 2) (K : PTm 2)
   rw [eq] at data norm
   have hn := (pos.allOpen.wk.impE Prf.hyp0).andE₂.andE₂
   exact MotionPair.weighted_tests (v.read_metric true d p c K (var 0) (Syn.shift u))
-    (v.read_chart true d p c K (var 0) (Syn.shift u)) (v.read_size d (var 0) (Syn.shift u)) hn data.andE₁ norm row
+    (v.read_chart true d p c K (var 0) (Syn.shift u))
+    (v.read_transport true d p c K (var 0) (Syn.shift u)) (v.read_size d (var 0) (Syn.shift u))
+    hn data.andE₁ norm row
 
 #print axioms ranked
 

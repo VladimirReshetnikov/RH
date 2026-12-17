@@ -18,6 +18,9 @@ open RationalDeterminantPrimeIntegral (integerMatrix)
 open RationalIntegralBlocks (integer_basis_trace)
 open RationalIntegralPlane (integralPreimage lattice_data transported_products)
 open RationalMatrixAlgebra (matEq matMul)
+open RationalPrimeValuation (nonzero)
+open RationalPrimeValuationOrder (nonzero_of_rationalEq)
+open RationalScalarDeterminantGaussianEmbedding (determinant)
 open RationalMetricPairing (isometry_nonzero)
 open RationalPositiveDefiniteInverse (ratInv)
 open RationalSymmetricFactorization (symmetric_positive_nonzero)
@@ -45,7 +48,8 @@ theorem weighted_of_similarity (metric : z.metric = lattice N p.g z.blocks (two*
     (field : Γ ⊢[PRAAx] p.fieldData (two*f)) (pos : Γ ⊢[PRAAx] le one p.g)
     (hn : Γ ⊢[PRAAx] le one N) (norm : Γ ⊢[PRAAx] p.similarity P N (two*f))
     (motion : z.motion = matMul A X (u*(two*f)) (u*(two*f)) (u*(two*f)))
-    (pre : Γ ⊢[PRAAx] integralPreimage A p.g z.blocks u (two*f))
+    (pre : (Γ ⊢[PRAAx] nonzero (determinant A (u*(two*f)))) →
+      (Γ ⊢[PRAAx] integralPreimage A p.g z.blocks u (two*f)))
     (inv : Γ ⊢[PRAAx] integerMatrix (ratInv X (u*(two*f))) (u*(two*f)))
     (ok : Γ ⊢[PRAAx] p.motionTests l x c z s U O u N f) :
     Γ ⊢[PRAAx] p.weightedTests l x c z s U O u N f := by
@@ -69,7 +73,11 @@ theorem weighted_of_similarity (metric : z.metric = lattice N p.g z.blocks (two*
     ipra_rw [dim]; ipra_ring
   have nz := (z.chart.weighted W z.blocks h (u*h)).chart_nonzero width gram nw
   have move := isometry_nonzero nw iso
-  have prod := transported_products (P := P) (T := W) pos dim hn pre inv
+  have nzA : Γ ⊢[PRAAx] nonzero (determinant A (u*h)) := by
+    rw [motion] at move
+    exact ((RationalLocalSmith.nonzero_multiply_iff _ _).iffMp (nonzero_of_rationalEq move
+      (RationalDivision.rationalEq_symm (RationalMatrixAlgebra.determinant_matMul A X (u*h))))).andE₁
+  have prod := transported_products (P := P) (T := W) pos dim hn (pre nzA) inv
   dsimp only at prod
   rw [← chart,← motion] at prod
   have tests := prod nz move

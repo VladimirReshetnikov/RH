@@ -6069,3 +6069,7 @@ The three modules were elaborated alone against cached imports, exit 0, no warni
 ## Use one preimage for both lifts on each ordinary pair
 
 The [lattice data](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceLatticeMotions.lean) use the integral preimage of the fixed columns once per pair. The [motion proof](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSimilarityTests.lean) derives nonsingularity from the trace order and the isometry. Both masks now obtain all four projected integrality statements from the shared preimage and the inverses already required by the common reduction. The transport still needs to realize that preimage. Neither the rank lower bound nor the estimates for the actual family follow from the projection result alone.
+
+## Construct the common transport so its preimage is automatic
+
+Use a positive block with a correction into the negative coordinate, acting by the identity on the remaining coordinates. [extension_preimage](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTracePlaneExtension.lean) proves the required integrality from nonsingularity. The isometry of the motion gives nonsingularity of its factors. [Both scans](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryOrbitMoments.lean) now build this transport and require no preimage or projected integrality tests. The blocks still have to be supplied with the lift, action, and span properties.

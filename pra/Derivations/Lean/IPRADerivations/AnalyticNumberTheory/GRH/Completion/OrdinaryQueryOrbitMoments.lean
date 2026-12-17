@@ -17,7 +17,8 @@ Each lift uses the exact square root of the trace discriminant raised
 to the number of blocks. Both scans recover the same algebra tables.
 The two selected indices supply the common clearing product.
 For each pair a common change of coordinates transports the two
-frame matrices. The positive rank and number of hyperbolic pairs
+frame matrices. Extending the positive block by a negative correction
+fixes the columns required in the product calculation. The positive rank and number of hyperbolic pairs
 determine the ambient dimension. A distinguished integral plane
 supplies the metric on the last positive coordinate and the negative
 line. The two-square representation of the selected prime

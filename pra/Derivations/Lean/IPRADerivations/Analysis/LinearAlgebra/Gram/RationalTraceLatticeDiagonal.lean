@@ -25,10 +25,12 @@ def MotionPair.diagonal (z : MotionPair n) (r : PairRow n)
     (X q D i : PTm n) (s : DiagonalAttachments n) : Diagonal n :=
   ⟨(z.weightedFrame (two*r.f) s.lifts).witness X q D i, s.first, s.second⟩
 
-theorem MotionPair.diagonal_at (m : MotionPair n) (base t : TraceDiagram n) (r : PairRow n)
+theorem MotionPair.diagonal_at {A B : PTm n} (m : MotionPair n) (base t : TraceDiagram n) (r : PairRow n)
     (X q D i b P : PTm n) (s : DiagonalAttachments n)
     (metric : m.G = RationalIntegralPlane.lattice r.N base.g m.blocks (two*r.f))
     (chart : m.chart = RationalIntegralPlane.coordinates P r.N base.g m.blocks (two*r.f))
+    (transport : m.transport = RationalIntegralPlane.extendPositive A B
+      (base.g*(two*r.f)) (two*r.f) (m.blocks*(two*r.f)))
     (size : m.u = base.g+one+(m.blocks+m.blocks))
     (eq : t = m.installWeighted base (two*r.f))
     (good : Γ ⊢[PRAAx] TraceProgram.positive r)
@@ -42,7 +44,7 @@ theorem MotionPair.diagonal_at (m : MotionPair n) (base t : TraceDiagram n) (r :
   subst t
   ipra_rcases data as ⟨order,scale,weights⟩
   have rows := MotionPair.weighted_data (mix := false) (d := base)
-    metric chart size good.andE₂.andE₂ order norm test.andE₁
+    metric chart transport size good.andE₂.andE₂ order norm test.andE₁
   have lifted := weighted_lifts (w := a.toWitness) good fit rows order scale weights
   ipra_rcases lifted as ⟨_,_,left,right,both⟩
   exact diagonal_of_lifts (z := a) good both test.andE₂ left right
@@ -90,7 +92,8 @@ theorem diagonal (v : LatticePair 2) (d : TraceDiagram 2) (c : Cut 2) (K : PTm 2
   exact m.diagonal_at base t r (Syn.shift X) (Syn.shift q) (Syn.shift D) (Syn.shift i)
     (Syn.shift b) (inst2 storedMatrix (var 0) (Syn.shift u)) s
     (v.read_metric false d p c K (var 0) (Syn.shift u))
-    (v.read_chart false d p c K (var 0) (Syn.shift u)) (v.read_size d (var 0) (Syn.shift u))
+    (v.read_chart false d p c K (var 0) (Syn.shift u))
+    (v.read_transport false d p c K (var 0) (Syn.shift u)) (v.read_size d (var 0) (Syn.shift u))
     (z.read_weighted_program false d' c K (var 0) (Syn.shift u)) good fit data norm test
 
 #print axioms diagonal
