@@ -18218,6 +18218,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalNegacyclicPower
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalNegacyclicTables
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalNegacyclicActions
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBasisAction
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRowLookup
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRowDifference
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalNegacyclicComposition
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalNegacyclicAlgebra
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalNegacyclicReflection

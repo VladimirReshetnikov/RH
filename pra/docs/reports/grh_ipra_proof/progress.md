@@ -5537,3 +5537,7 @@ Both the joint discriminant and the divided complementary pairing use only the a
 ## The condition p ≡ 3 mod 4 in its usual form
 
 [three_mod_four](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/ThreeModFour.lean): from `rem p (num 4) ≐ num 3` it derives `rem p two ≐ one`, `lt two p` and `par (half p) ≐ one` (p = 4k+3 = 2(2k+1)+1, and half p = 2k+1 by `odd_of` and `two_mul_cancel`). `septic_inert_mod_four` in [SepticInertThreeModFour](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/SepticInertThreeModFour.lean) is `septic_inert_three_mod_four` with the hypotheses on the prime reduced to: p prime, `rem p (num 4) ≐ num 3`, `neg (rem (num 3) p ≐ zero)`, `noRoot p (num 7)`. Compiled alone against stored objects of its imports; axioms propext, Classical.choice, Quot.sound.
+
+## Read a pair of rows after extending the coordinates by zero
+
+[Row lookup](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRowLookup.lean) at an in-range index commutes with a matrix product. [The difference matrix](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRowDifference.lean) subtracts two such readings after extending the input by zero. This supplies integral matrices for taking differences from the omitted coordinates in the odd prime-power factors. The index maps still have to be constructed.
