@@ -7749,3 +7749,7 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 ## Distribute the weights before polynomial multiplication
 
 [Weighted polynomial products](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalWeightedDot.lean) preserve local coefficient bounds on a suffix of columns, in both ordinary and transposed orientation. The weights multiply, so a reciprocal pair gives an integral dot product. [The Gram test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalWeightedGram.lean) now uses the general dot product theorem. The input column estimates still require proof.
+
+## Realize an arbitrary volume in one column
+
+[Reduce the coefficient tables](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexCompressed.lean) modulo the field equation. [Apply a diagonal change](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexAdjusted.lean) to the right table and reduce again. With at least one column this [discharges both comparisons](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexCanonical.lean) without dividing by the volume. For this choice of tables the local column bounds remain open. Distributing the volume across a frame is also possible.
