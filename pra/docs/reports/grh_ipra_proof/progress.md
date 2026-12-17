@@ -7157,3 +7157,7 @@ Elaborated alone against cached imports at the first attempt, exit 0, no warning
 ## Transfer Gaussian size bounds to the general library
 
 [Bound the Gram diagonal of a column](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/SpreadBasisShortSquared.lean) and [pass from a Gaussian bound to a rational inequality](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/SpreadBasisShortScalar.lean) in the analysis library. Both proofs use only the entries of the matrix or the individual scalar.
+
+## Read the integer represented by a Gaussian code
+
+[Extract the two normalized parts](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/Embeddings/GaussianIntegerReading.lean) and [bound their sum by the magnitude bound](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/GaussianIntegerParts.lean). These arithmetic operations now depend only on Gaussian and integer arithmetic and elementary projection bounds.

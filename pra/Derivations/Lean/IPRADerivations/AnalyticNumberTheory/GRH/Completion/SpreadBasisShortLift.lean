@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisShortCopies
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisShortInteger
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianIntegerParts
 
 /-! The entries selected from the supplementary classes inherit their
 integrality and height bound. This includes the two integer parts in the

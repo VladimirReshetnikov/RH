@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeSampleLiteralTable
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisShortCopies
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisShortInteger
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianIntegerParts
 
 /-! Every auxiliary class column fits the common dictionary with one
 extra unit above the row count raised to the total height. The spare

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisShortInteger
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianIntegerParts
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBasisShortCell
 
 /-! The reference filling sends each supplementary column to a column

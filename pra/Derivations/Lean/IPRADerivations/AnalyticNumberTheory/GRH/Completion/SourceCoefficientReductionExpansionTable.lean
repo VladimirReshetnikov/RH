@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionIntegerReading
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianIntegerReading
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionBounds
 import IPRADerivations.Analysis.RationalArithmetic.Spans.RankAndAnnihilators.GaussianRationalRightMapRank
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.QSumTactics

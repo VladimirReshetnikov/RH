@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionIntegerReading
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianIntegerReading
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianRationalReciprocal
 import IPRADerivations.Foundations.GapDecision
 

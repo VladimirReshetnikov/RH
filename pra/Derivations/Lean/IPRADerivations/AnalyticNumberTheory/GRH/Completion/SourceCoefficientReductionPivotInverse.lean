@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionTriangularIdentity
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionIntegerReading
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianIntegerReading
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionExpansionTable
 
 /-!

@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionSignedScalar
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalDiagramRadix
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianSignedScalar
+import IPRADerivations.Foundations.SequenceBounds
 
 /-!
 # The integer read from a Gaussian scalar code, and its size
@@ -39,7 +39,7 @@ open LeanProofs.IPRA.Analysis.RationalIntegerNormalization (integerCode)
 open LeanProofs.IPRA.Analysis.RationalSupMetric (numeratorOf denominatorOf)
 open SourceCoefficientReductionSignedScalar
   (signed signed_congr signed_add signed_mul signed_zero signed_one code_numerator code_denominator recode_code)
-open TerminalDiagramRadix (first_projection_le second_projection_le)
+open LeanProofs.IPRA.Foundations.SequenceBounds (first_projection_le second_projection_le)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
