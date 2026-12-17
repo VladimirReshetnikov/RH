@@ -18,7 +18,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalIndexStack
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalFiberVandermonde (table_lookup)
 open Primes (prime)
 open RationalGraphColumns (S subst_S changeTable sliceMaps subst_sliceMaps weighted_change)
 open RationalWeightedConvolution (weighted_pad)
@@ -34,10 +33,7 @@ theorem mixed_short_weighted (X : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (ht : Γ ⊢[PRAAx] lt t h) (hi : Γ ⊢[PRAAx] lt i k) :
     Γ ⊢[PRAAx] coefficients p q
       (cell (mixed A (S W L k) X h k l d) t i) (succ (d+d)) := by
-  let C := changeTable A (S W L k) h k k d
-  have e : Γ ⊢[PRAAx] cell (pad C d h k) t i ≐ widen (cell C t i) d := by
-    refine (table_lookup padBody h k (pairT C d) t i ht hi).eqTrans ?_
-    ipra_eval [padBody]
+  have e := pad_cell (changeTable A (S W L k) h k k d) d h k t i ht hi
   ipra_rw [(mixed_short A (S W L k) X h k l d t i ht hi hk).eqTrans e] using [subst_coefficients]
   exact weighted_pad d hp (weighted_change hp maps ht hi)
 

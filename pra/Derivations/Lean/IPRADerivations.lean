@@ -20249,6 +20249,7 @@ import IPRADerivations.Analysis.Polynomials.Products.RationalWeightedCompression
 import IPRADerivations.Analysis.Polynomials.Products.RationalFrameWeights
 import IPRADerivations.Analysis.Polynomials.Products.RationalFrameQuotient
 import IPRADerivations.Analysis.Polynomials.Products.RationalPolynomialDot
+import IPRADerivations.Analysis.Polynomials.Products.RationalPolynomialPadding
 import IPRADerivations.Analysis.Polynomials.Products.RationalPolynomialMatrix
 import IPRADerivations.Analysis.Polynomials.Products.RationalProductEvaluation
 import IPRADerivations.Analysis.Polynomials.Products.RationalProductResponse

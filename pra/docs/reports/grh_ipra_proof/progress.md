@@ -7782,3 +7782,7 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 ## Preserve local weights through compression
 
 [Weighted Horner reduction](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalWeightedReduction.lean) for a monic integral modulus implies [ordinary reduction](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalIntegralReduction.lean) as a special case. [Compression](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalWeightedCompression.lean) preserves both kinds of estimates on every suffix at any output width. Preservation of the determinant still uses the separate width bound.
+
+## Share polynomial matrix padding
+
+[Padding by a constant one](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalPolynomialPadding.lean) doubles the declared degree while preserving all evaluations, even for raw input codes. The theta and mixed column calculations now reuse the same constant and lookup lemmas.
