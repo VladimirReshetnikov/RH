@@ -77,14 +77,18 @@ structure CellSource (p : TraceProgram n) (Γ : List (Fm PTm n)) (l : TraceLift 
   scale : Γ ⊢[PRAAx] le one l.scale ⋏
     pw l.scale two ≐ pw (TraceDiagram.traceMagnitude p.E p.C f) (p.g+one)
 
-def fullCell (p : TraceProgram n) (x : CutData n) (z : FrameModel n) (V u N f X : PTm n) :=
+def fullProduct (p : TraceProgram n) (x : CutData n) (z : FrameModel n) (u N f X : PTm n) :=
   let h := two*f
   let T := basisTraceGram p.E p.C h
   let M := sourceProducts X N p.g z.blocks h (u*h)
   let B := starAdjoint T M (z.blocks+one) (z.blocks+one) h
-  le z.blocks x.rank ⋏ V ≐ z.traceHead T (p.g*h) h (u*h) ⋏
-    nonzero (determinant M (z.blocks*h+h)) ⋏
+  nonzero (determinant M (z.blocks*h+h)) ⋏
     x.term ≐ pw N h * frameTerm M B N z.blocks h ⋏ x.minor ≐ productMinor M z.blocks h
+
+def fullCell (p : TraceProgram n) (x : CutData n) (z : FrameModel n) (V u N f X : PTm n) :=
+  let h := two*f
+  let T := basisTraceGram p.E p.C h
+  le z.blocks x.rank ⋏ V ≐ z.traceHead T (p.g*h) h (u*h) ⋏ p.fullProduct x z u N f X
 
 variable {p : TraceProgram n} {z : FrameModel n} {s : FrameInput n} {l : TraceLift n}
 variable {x : CutData n} {P A u N f X J i V : PTm n}

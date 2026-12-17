@@ -32,25 +32,34 @@ def sharedSection (G F B d m k : PTm n) :=
   let C := front F d w
   cellSection G F B (prefixRows A C d m k w) (prefixRows C A d m k w) d m k
 
-def sharedCell (p : TraceProgram n) (x : CutData n) (z : FrameModel n)
-    (P V u N f : PTm n) :=
+def sharedProducts (p : TraceProgram n) (x : CutData n) (z : FrameModel n)
+    (P u N f : PTm n) :=
   let h := two*f
   let m := x.rank*h
   let k := monus (z.blocks*h) m
   let w := m+k
   let d := u*h
   let j := p.g*h
-  let T := basisTraceGram p.E p.C h
-  let G := traceForm T (lattice N p.g z.blocks h) u h
   let F := inclusions j h w
   let B := sourceColumns z.motion j h w d
   let c := rows (middleChange P N (monus p.g one*h) h) j h w
   let W := (c.compose z.motion j h d w).products F N h w d
   let Z := c.products B N h w d
   let M := magnitude (determinant (minorBlock Z m k h) m)
-  le x.rank z.blocks ⋏ x.term ≐ zero ⋏ x.minor ≐ pw N h*M ⋏
-    V ≐ sharedSection G F B d m k ⋏ RationalTailSystem.shared B F d m k h ⋏
+  x.term ≐ zero ⋏ x.minor ≐ pw N h*M ⋏
+    RationalTailSystem.shared B F d m k h ⋏
     nonzero (determinant (minorBlock W m k h) m) ⋏ nonzero (determinant (minorBlock Z m k h) m)
+
+def sharedCell (p : TraceProgram n) (x : CutData n) (z : FrameModel n)
+    (P V u N f : PTm n) :=
+  let h := two*f
+  let m := x.rank*h
+  let k := monus (z.blocks*h) m
+  let T := basisTraceGram p.E p.C h
+  let G := traceForm T (lattice N p.g z.blocks h) u h
+  let F := inclusions (p.g*h) h (m+k)
+  let B := sourceColumns z.motion (p.g*h) h (m+k) (u*h)
+  le x.rank z.blocks ⋏ V ≐ sharedSection G F B (u*h) m k ⋏ p.sharedProducts x z P u N f
 
 variable {p : TraceProgram n} {z : FrameModel n} {s : FrameInput n} {l : TraceLift n}
 variable {x : CutData n} {P A u N f X J i V : PTm n}
@@ -69,13 +78,13 @@ theorem CellSource.shared_ready (a : p.CellSource Γ l x z s P A u N f X J i)
   rw [a.blocks,a.rowWidth] at image
   rw [a.rowWidth] at gens
   rw [a.metric] at iso
-  have facts := ok.andE₂
+  have facts := ok.andE₂.andE₂
   have parts := facts.andE₂.andE₂
-  have systems := parts.andE₂.andE₁
-  have ends := parts.andE₂.andE₂
+  have systems := parts.andE₁
+  have ends := parts.andE₂
   exact cell_checks a.hf a.hn a.field a.top a.nx a.inv a.chart a.motion a.pos dim a.ix a.sim.andE₁
     a.lin a.values a.kept image gens a.blocks a.rowWidth a.form width (.eqRefl _) a.clear facts.andE₁
-    a.count parts.andE₁ a.sim.andE₂ iso a.real.andE₁ a.idx facts.andE₂.andE₁ a.scale
+    a.count ok.andE₂.andE₁ a.sim.andE₂ iso a.real.andE₁ a.idx facts.andE₂.andE₁ a.scale
     (solve_tail h systems.andE₁) (solve_tail h systems.andE₂.andE₁) (solve_last systems.andE₂.andE₂)
     ends.andE₁ ends.andE₂
 

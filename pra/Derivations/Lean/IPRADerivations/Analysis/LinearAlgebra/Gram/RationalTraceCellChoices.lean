@@ -117,8 +117,8 @@ theorem ranked_of_choices (L R : PTm n)
   rcases first with f | f
   · rcases second with g | g
     · exact off.impE (.andI f g)
-    exact .impI (.orI₂ g.andE₂.andE₁.wk)
-  exact .impI (.orI₁ f.andE₂.andE₁.wk)
+    exact .impI (.orI₂ g.andE₂.andE₂.andE₁.wk)
+  exact .impI (.orI₁ f.andE₂.andE₂.andE₁.wk)
 
 #print axioms TraceProgram.CellSource.ready
 #print axioms ranked_of_choices

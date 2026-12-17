@@ -6540,4 +6540,8 @@ The reference [orthogonal lift](../../../../grh/Lean/grh/src/New/Spanning/Remain
 
 ## Select a section using the cut rank
 
-[byRank]( ../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceRankSection.lean) uses the shared tail at equality as well as at smaller ranks. The [substitution rules](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceCellSubstitution.lean) allow both branches to run on a row address. The selection rule alone does not prove the corresponding minor and image conditions.
+[byRank](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceRankSection.lean) uses the shared tail at equality as well as at smaller ranks. The [substitution rules](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceCellSubstitution.lean) allow both branches to run on a row address. The selection rule alone does not prove the corresponding minor and image conditions.
+
+## Derive both section identities for a mixed pair
+
+[select_cell](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceRankCell.lean) takes only the rank test and the data of the appropriate product. [select_cells](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceRankCells.lean) supplies both sections of the mixed row. The exclusion of equal actions with nonzero terms is a separate joint hypothesis. The product and source conditions remain to be proved on the actual frames.
