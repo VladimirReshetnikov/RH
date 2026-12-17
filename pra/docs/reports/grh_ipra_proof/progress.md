@@ -6437,3 +6437,7 @@ The reference [orthogonal lift](../../../../grh/Lean/grh/src/New/Spanning/Remain
 ## Read both constraints and the correction on the complement
 
 [frame_evaluation](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameEvaluation.lean) evaluates the two parts of a frame pairing with their respective signs. [frame_correction](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFrameCorrection.lean) derives membership in the joint kernel and identifies the correction with the two stacked negative coordinates. It assumes the pairing rows of both frames, perpendicularity to the complete lists, and invertibility of the border.
+
+## Recognize the reduced form on the lift
+
+[split_kernel](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSplitKernel.lean) removes the two hyperbolic terms on the constraint kernel. [exchange_lift](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalReducedExchange.lean) applies this to the correction from both frames. For every perpendicular column family V it derives both the joint constraint equation and the equality of the reduced matrix with the Gram matrix of the positive coordinates of the first frame stacked above the negative coordinates of the second. This uses the split and pairing rows, with a symmetric invertible border. The trace specialization and the conversion back to the original constraints are still needed.
