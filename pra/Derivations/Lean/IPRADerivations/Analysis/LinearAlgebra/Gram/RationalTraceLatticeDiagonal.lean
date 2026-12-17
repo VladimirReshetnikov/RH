@@ -22,8 +22,8 @@ structure DiagonalAttachments (n : ℕ) where
   second : EntryIndex n
 
 def MotionPair.diagonal (z : MotionPair n) (r : PairRow n)
-    (g X q D i : PTm n) (s : DiagonalAttachments n) : Diagonal n :=
-  ⟨(z.weightedFrame (two*r.f) (s.lifts.attach z r g)).witness X q D i, s.first, s.second⟩
+    (d : TraceDiagram n) (X q D i : PTm n) (s : DiagonalAttachments n) : Diagonal n :=
+  ⟨(z.weightedFrame (two*r.f) (s.lifts.attach z r d)).witness X q D i, s.first, s.second⟩
 
 theorem MotionPair.diagonal_at {A : PTm n} (m : MotionPair n) (base t : TraceDiagram n) (r : PairRow n)
     (X q D i b P : PTm n) (s : DiagonalAttachments n)
@@ -37,7 +37,7 @@ theorem MotionPair.diagonal_at {A : PTm n} (m : MotionPair n) (base t : TraceDia
     (fit : Γ ⊢[PRAAx] base.fits r m.u)
     (data : Γ ⊢[PRAAx] (t.atRow false r).orderData r.f X q D i ⋏ t.scales r.f ⋏ t.weights r)
     (norm : Γ ⊢[PRAAx] RationalCoupled.traceSimilarity t.E t.a t.C P r.N (two*r.f)) :
-    let a := m.diagonal r base.g X q D i s
+    let a := m.diagonal r base X q D i s
     (Γ ⊢[PRAAx] m.latticeDataAt false base r s.lifts A X q D i ⋏ t.diagonalComparison r a b) →
     (Γ ⊢[PRAAx] (t.atRow false r).diagonal r (t.indices r a b) b) := by
   intro a test
@@ -58,7 +58,7 @@ def MotionPair.sameRows (z : MotionPair 2) (A : PTm 2) (d : TraceDiagram 2) (c :
     let r := (p.output false c K).read (var 0) (Syn.shift u)
     let t := (d.prepared c K).read (var 0) (Syn.shift u)
     let m := z.read (var 0) (Syn.shift u)
-    let a := m.diagonal r t.g (Syn.shift X) (Syn.shift q) (Syn.shift D) (Syn.shift i) s
+    let a := m.diagonal r t (Syn.shift X) (Syn.shift q) (Syn.shift D) (Syn.shift i) s
     m.latticeDataAt false t r s.lifts (inst2 A (var 0) (Syn.shift u))
       (Syn.shift X) (Syn.shift q) (Syn.shift D) (Syn.shift i) ⋏
       (p.read (var 0) (Syn.shift u)).diagonalComparison r a (Syn.shift b))
@@ -79,7 +79,8 @@ theorem diagonal (v : LatticePair 2) (d : TraceDiagram 2) (c : Cut 2) (K : PTm 2
     let r := (p.output false c K).read (var 0) (Syn.shift u)
     let t := p.read (var 0) (Syn.shift u)
     let m := z.read (var 0) (Syn.shift u)
-    let a := m.diagonal r t.g (Syn.shift X) (Syn.shift q) (Syn.shift D) (Syn.shift i) s
+    let a := m.diagonal r ((d'.prepared c K).read (var 0) (Syn.shift u))
+      (Syn.shift X) (Syn.shift q) (Syn.shift D) (Syn.shift i) s
     (Γ ⊢[PRAAx] (p.build false c K).diagonalRows c K J u b (t.indices r a (Syn.shift b))) := by
   intro z d' p pos ord sims indices checks r t m a
   refine .allI (.impI ?_)
