@@ -7670,3 +7670,7 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 ## Use the measured selection all the way to the scalar inequality
 
 [The counted comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleSignedFrame.lean) accepts a proved rank fraction and translate count. [The selected graph](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexScalar.lean) supplies both from the same greedy run as the finite-place tests. The conclusion is `scalarAtCutoff11`, conditional on the source and selection inputs, frame estimates, exceptional-prime data and the rate reading.
+
+## Keep the translate count fixed in the harmonic estimates
+
+[The volume estimates](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateVolumeBalance.lean) take the actual number of translates in both the index charge and the residual allowance. [The chain comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateAccountChain.lean) and [the cofinal reading](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateAccountCofinal.lean) carry this same count through to the signed estimate. The original schedule is a specialization.

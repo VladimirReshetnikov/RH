@@ -48,13 +48,35 @@ theorem Tests.rank_bounds (u : Tests s t Ω p prime h k)
     sources.andE₁ sources.andE₂ places hB obs
   exact .andI b.andE₂.andE₁ b.andE₂.andE₂.andE₁
 
-def volumeBalance (s : Inputs) (t B D r v d : PTm 1) (z : Chart) (a : Arch) :=
+def countedVolumeBalance (s : Inputs) (t B D r v τ d : PTm 1) (z : Chart) (a : Arch) :=
   let x := cutoffCoordinate
   let P := level s x t D
   let o := data s x t B P
   let c := schedule s x t B P D r z
   let b := TerminalRateExactFees.budget a z o (denominator s x t B) c.mesh c.horizon
-  TerminalRateVolumeBalance.estimates s t B D c.mesh c.horizon r v d b z.auxiliary
+  TerminalRateVolumeBalance.countedEstimates s t B D c.mesh c.horizon r v τ d b z.auxiliary
+
+theorem chain_of_counted_volume (B D r v τ d : PTm 1) (z : Chart) (a : Arch)
+    (left : s.leftModulus = num 18480) (right : s.rightModulus = one)
+    (sources : Γ ⊢[PRAAx] source s.leftModulus s.twist ⋏ source s.rightModulus s.twist)
+    (large : Γ ⊢[PRAAx] le (cutoffWithSupply supplyThreshold s t) cutoffCoordinate)
+    (div : Γ ⊢[PRAAx] dvd s.leftModulus (two*(s.twist+one)))
+    (hB : Γ ⊢[PRAAx] le one B)
+    (bounds : Γ ⊢[PRAAx] le one D ⋏ le D (TerminalRateSelected.limit s cutoffCoordinate))
+    (rank : Γ ⊢[PRAAx] le one r ⋏ le r v)
+    (pay : Γ ⊢[PRAAx] countedVolumeBalance s t B D r v τ d z a) :
+    Γ ⊢[PRAAx] countedChainBalance s t B D r v τ d z a := by
+  let x := cutoffCoordinate
+  let P := level s x t D
+  let o := data s x t B P
+  let c := schedule s x t B P D r z
+  let b := TerminalRateExactFees.budget a z o (denominator s x t B) c.mesh c.horizon
+  apply TerminalRateChainBalance.test_of_zero
+  exact TerminalRateVolumeBalance.at_counted_discriminant s t B D (demand z o r (denominator s x t B))
+    (z.extent o) r v τ d b z.auxiliary left right sources large div hB bounds rank pay
+
+def volumeBalance (s : Inputs) (t B D r v d : PTm 1) (z : Chart) (a : Arch) :=
+  countedVolumeBalance s t B D r v (SpreadGreedyScalar.translates s cutoffCoordinate t B v d) d z a
 
 theorem chain_of_volume (B D r v d : PTm 1) (z : Chart) (a : Arch)
     (left : s.leftModulus = num 18480) (right : s.rightModulus = one)
@@ -65,16 +87,11 @@ theorem chain_of_volume (B D r v d : PTm 1) (z : Chart) (a : Arch)
     (bounds : Γ ⊢[PRAAx] le one D ⋏ le D (TerminalRateSelected.limit s cutoffCoordinate))
     (rank : Γ ⊢[PRAAx] le one r ⋏ le r v)
     (pay : Γ ⊢[PRAAx] volumeBalance s t B D r v d z a) :
-    Γ ⊢[PRAAx] chainBalance s t B D r v d z a := by
-  let x := cutoffCoordinate
-  let P := level s x t D
-  let o := data s x t B P
-  let c := schedule s x t B P D r z
-  let b := TerminalRateExactFees.budget a z o (denominator s x t B) c.mesh c.horizon
-  apply TerminalRateChainBalance.test_of_zero
-  exact TerminalRateVolumeBalance.at_discriminant s t B D (demand z o r (denominator s x t B))
-    (z.extent o) r v d b z.auxiliary left right sources large div hB bounds rank pay
+    Γ ⊢[PRAAx] chainBalance s t B D r v d z a :=
+  chain_of_counted_volume B D r v (SpreadGreedyScalar.translates s cutoffCoordinate t B v d) d z a
+    left right sources large div hB bounds rank pay
 
+#print axioms chain_of_counted_volume
 #print axioms Tests.rank_bounds
 #print axioms chain_of_volume
 

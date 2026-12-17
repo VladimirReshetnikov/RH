@@ -2,7 +2,9 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateVolumeLog
 
 /-! Replace the mesh balance by four geometric estimates evaluated
 at the same clocks. All rank, log, loss and arithmetic clearing factors
-in the comparison are the ones used by the ordinary endpoint. -/
+in the comparison are the ones used by the ordinary endpoint.
+The same translate count enters the index and the residual allowance.
+The scheduled count is a specialization. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1500000
@@ -50,6 +52,10 @@ open TerminalRateVolumeReserve (retained)
 
 variable {Γ : List (Fm PTm 1)}
 
+/-- Charge only the translates actually used by the selection. -/
+abbrev countedIndexAt (s : Inputs) (t B τ d : PTm 1) :=
+  charge s cutoffCoordinate t B τ d
+
 def indexAt (s : Inputs) (t B v d : PTm 1) :=
   let x := cutoffCoordinate
   charge s x t B (translates s x t B v d) d
@@ -57,21 +63,24 @@ def indexAt (s : Inputs) (t B v d : PTm 1) :=
 def index (s : Inputs) (t B : PTm 1) (a : Columns) :=
   indexAt s t B a.target (count a.blocks a.interior a.factors)
 
-def estimates (s : Inputs) (t B D M L : PTm 1) (r v d : PTm 1) (b : Budget) (u : PTm 1) :=
+def countedEstimates (s : Inputs) (t B D M L : PTm 1) (r v τ d : PTm 1) (b : Budget) (u : PTm 1) :=
   let x := cutoffCoordinate
   let p := TerminalGainArchCofinal.level s x t D
   let z := data s x t B p
   let E := levelPower (fullCount s.leftModulus x)
   let H := jet M L E (periodAt s x t D M L) (x*z.base)
   TerminalRateVolumeCancellation.tests b u r v z.far z.base
-    (level s x t B) (loss s x t B) (indexAt s t B v d) (denominator s x t B)
+    (level s x t B) (loss s x t B) (countedIndexAt s t B τ d) (denominator s x t B)
     E (fact L) (fact z.far) z.lifts (x*z.base) z.rank (totalPlaceCount x) H (jets s x t B D M L)
     (logNum M (fact L) p) (amount s x t B D M L)
+
+def estimates (s : Inputs) (t B D M L : PTm 1) (r v d : PTm 1) (b : Budget) (u : PTm 1) :=
+  countedEstimates s t B D M L r v (translates s cutoffCoordinate t B v d) d b u
 
 def tests (s : Inputs) (t B D M L : PTm 1) (a : Columns) (b : Budget) (u : PTm 1) :=
   estimates s t B D M L (selected s t B a) a.target (count a.blocks a.interior a.factors) b u
 
-theorem at_discriminant (s : Inputs) (t B D demand N : PTm 1) (r v d : PTm 1) (b : Budget) (u : PTm 1)
+theorem at_counted_discriminant (s : Inputs) (t B D demand N : PTm 1) (r v τ d : PTm 1) (b : Budget) (u : PTm 1)
     (left : s.leftModulus = num 18480) (right : s.rightModulus = one)
     (sources : Γ ⊢[PRAAx] source s.leftModulus s.twist ⋏ source s.rightModulus s.twist)
     (large : Γ ⊢[PRAAx] le (cutoffWithSupply supplyThreshold s t) cutoffCoordinate)
@@ -81,9 +90,9 @@ theorem at_discriminant (s : Inputs) (t B D demand N : PTm 1) (r v d : PTm 1) (b
     let x := cutoffCoordinate
     let p := TerminalGainArchCofinal.level s x t D
     let fee := price s x t B p D demand N
-    (Γ ⊢[PRAAx] estimates s t B D fee.mesh fee.horizon r v d b u) →
+    (Γ ⊢[PRAAx] countedEstimates s t B D fee.mesh fee.horizon r v τ d b u) →
     (Γ ⊢[PRAAx] TerminalRateChainBalance.test s t B D fee.mesh fee.horizon r ((padded b).total u)
-      (TerminalRateResidual.allowance s x t B r v (translates s x t B v d) d) zero) := by
+      (TerminalRateResidual.allowance s x t B r v τ d) zero) := by
   intro x p fee h
   let M := fee.mesh
   let L := fee.horizon
@@ -110,7 +119,7 @@ theorem at_discriminant (s : Inputs) (t B D demand N : PTm 1) (r v d : PTm 1) (b
   have gap := TerminalRateDirection.at_discriminant s x t B D M L left sources.andE₁ sources.andE₂
     large div hB bounds clock.andE₁ clock.andE₂.andE₁
   have meet := TerminalRateVolumeCancellation.cancel b u r v z.far z.base ℓ (loss s x t B)
-    (indexAt s t B v d) K E F (fact z.far) z.lifts (x*z.base) z.rank c H (jets s x t B D M L)
+    (countedIndexAt s t B τ d) K E F (fact z.far) z.lifts (x*z.base) z.rank c H (jets s x t B D M L)
     (logNum M F p) (amount s x t B D M L) U (common s x t)
     (keep (errorUnit (atNear s x t) (length z.places) c x z.baseLogNum)) rank.andE₂ gap.andE₁ h
   have reserve := TerminalRateVolumeReserve.cofinal s x t B r right sources.andE₁ sources.andE₂ places hB rank.andE₁
@@ -121,7 +130,24 @@ theorem at_discriminant (s : Inputs) (t B D demand N : PTm 1) (r v d : PTm 1) (b
   have pay := TerminalRateVolumeLog.cofinal s x t B p M L right sources.andE₁ sources.andE₂
     places six hB hM win fit
   exact TerminalRateVolumeFees.settle z r ℓ K (retained s x t B) E M L f c H U
-    ((padded b).total u) (TerminalRateResidual.allowance s x t B r v (translates s x t B v d) d) meet reserve pay.andE₁ pay.andE₂.andE₁ pay.andE₂.andE₂
+    ((padded b).total u) (TerminalRateResidual.allowance s x t B r v τ d)
+    meet reserve pay.andE₁ pay.andE₂.andE₁ pay.andE₂.andE₂
+
+theorem at_discriminant (s : Inputs) (t B D demand N : PTm 1) (r v d : PTm 1) (b : Budget) (u : PTm 1)
+    (left : s.leftModulus = num 18480) (right : s.rightModulus = one)
+    (sources : Γ ⊢[PRAAx] source s.leftModulus s.twist ⋏ source s.rightModulus s.twist)
+    (large : Γ ⊢[PRAAx] le (cutoffWithSupply supplyThreshold s t) cutoffCoordinate)
+    (div : Γ ⊢[PRAAx] dvd s.leftModulus (two*(s.twist+one))) (hB : Γ ⊢[PRAAx] le one B)
+    (bounds : Γ ⊢[PRAAx] le one D ⋏ le D (TerminalRateSelected.limit s cutoffCoordinate))
+    (rank : Γ ⊢[PRAAx] le one r ⋏ le r v) :
+    let x := cutoffCoordinate
+    let p := TerminalGainArchCofinal.level s x t D
+    let fee := price s x t B p D demand N
+    (Γ ⊢[PRAAx] estimates s t B D fee.mesh fee.horizon r v d b u) →
+    (Γ ⊢[PRAAx] TerminalRateChainBalance.test s t B D fee.mesh fee.horizon r ((padded b).total u)
+      (TerminalRateResidual.allowance s x t B r v (translates s x t B v d) d) zero) :=
+  at_counted_discriminant s t B D demand N r v (translates s cutoffCoordinate t B v d)
+    d b u left right sources large div hB bounds rank
 
 theorem at_price (s : Inputs) (t B seed demand N : PTm 1) (a : Columns) (b : Budget) (u : PTm 1)
     (left : s.leftModulus = num 18480) (right : s.rightModulus = one)
@@ -141,6 +167,7 @@ theorem at_price (s : Inputs) (t B seed demand N : PTm 1) (a : Columns) (b : Bud
   exact at_discriminant s t B D demand N (selected s t B a) a.target (count a.blocks a.interior a.factors)
     b u left right sources large div hB (TerminalRateLevel.bounds s x t seed sources.andE₁ sources.andE₂ places) rank
 
+#print axioms at_counted_discriminant
 #print axioms at_discriminant
 #print axioms at_price
 
