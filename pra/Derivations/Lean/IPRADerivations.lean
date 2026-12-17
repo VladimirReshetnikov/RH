@@ -18577,6 +18577,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSharedDeterminan
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSearchCell
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSearchCells
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSearchRows
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTraceTests
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalFlagShear
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceJoint
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceKernel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPaddedImage

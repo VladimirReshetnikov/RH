@@ -6665,3 +6665,7 @@ The [shared case](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgeb
 ## Use the cut search in the ordinary orbit estimate
 
 [orbit_from_local_costs](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryOrbitMoments.lean) accepts `sections := .bySearch`. [search_ranked](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSearchRows.lean) checks both stored ranks, sizes and terms at every retained address. The source geometry, shared-case flag comparisons and equal-action exclusion, the diagonal calculation and the estimates still need to be supplied for the actual family.
+
+## Realize the dual tests on successive flag blocks
+
+[matEq_of_trace_tests](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTraceTests.lean) recovers a rectangular matrix from its scalar traces against matrix units. [common_shear and shear_trace](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFlagShear.lean) turn each test on the joint kernel into the trace on an adjacent block of a common square-zero transformation. This calculation uses rational matrices. Character agreement for the actual family remains to be proved.
