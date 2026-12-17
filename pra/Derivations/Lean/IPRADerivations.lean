@@ -18307,6 +18307,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceFixedIndices
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceImages
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceMaps
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceJoint
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceKernel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTracePlaneLinear
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceLatticeLinear
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSimilarityTests

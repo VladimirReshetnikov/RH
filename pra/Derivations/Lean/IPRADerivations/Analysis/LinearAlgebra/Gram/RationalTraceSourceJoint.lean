@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceKernel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceLifts
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceMaps
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceWeightedRows
@@ -16,10 +17,9 @@ namespace LeanProofs.IPRA.Analysis.PairedDiscriminants.TraceDiagram
 
 open_ipra
 open RationalBlockAlgebraDeterminant (isBlockAlgMat)
-open RationalBlockTriangular (zeroMat)
 open RationalDeterminantPrimeIntegral (integerMatrix)
 open RationalIntegralBlocks (integerRect)
-open RationalIntegralPlane (standardColumns)
+open RationalIntegralPlane (projection projection_kernel)
 open RationalMatrixAlgebra (matEq identityMat matMul)
 open RationalSymmetricFactorization (symmetric positivePivots)
 
@@ -28,7 +28,9 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 structure LatticeInputs (n : ℕ) where
   O : PTm n
   E : PTm n
-  projection : PTm n
+  positiveRows : PTm n
+  negativeRows : PTm n
+  constraintRows : PTm n
   forward : FrameMaps n
   back : FrameMaps n
   left : TraceLift.Corrections n
@@ -39,7 +41,8 @@ The reverse transition pays that of the first. -/
 def LatticeInputs.frames (s : LatticeInputs n) (z : MotionPair n) (d : TraceDiagram n)
     (h : PTm n) : FrameInputs n :=
   let input := fun (f : FrameMaps n) X => f.input X (d.g*h) h (z.blocks*h) (z.u*h)
-  ⟨s.O,s.E,s.projection,input s.forward z.Y d.left.m d.right.m,
+  let P := projection s.positiveRows s.negativeRows s.constraintRows d.width (d.g*h) h (z.blocks*h)
+  ⟨s.O,s.E,P,input s.forward z.Y d.left.m d.right.m,
     input s.back z.X d.right.m d.left.m⟩
 
 def LatticeInputs.attach (s : LatticeInputs n) (z : MotionPair n) (r : PairRow n)
@@ -70,7 +73,6 @@ def jointMaps (z : MotionPair n) (mix : Bool) (d : TraceDiagram n) (r : PairRow 
     isBlockAlgMat d.E d.a d.blocks (d.g+one) h s.O ⋏ symmetric J j ⋏ positivePivots J j ⋏
     integerRect s.E a j ⋏ matEq (matMul m.F s.E d.width a j) L.map d.width j ⋏
     matEq (matMul m.F' s.E d.width a j) R.map d.width j ⋏
-    matEq (matMul s.projection (standardColumns (d.g*h) h k a) d.width a k) (zeroMat d.width k) d.width k ⋏
     s.forward.tests z.Y (d.g*h) h k L R s.E m.F m.F' m.forward.quotient s.O H d.U V b j d.width (two*h) a ⋏
     s.back.tests z.X (d.g*h) h k R L s.E m.F' m.F m.back.quotient s.O H d.U V b j d.width (two*h) a
 
@@ -84,9 +86,10 @@ theorem joint_of_maps {z : MotionPair n} {mix : Bool} {d : TraceDiagram n} {r : 
     (Γ ⊢[PRAAx] (z.installWeighted d h).jointEquations mix r w) := by
   intro h w red
   dsimp only [jointMaps] at ok
-  ipra_rcases ok as ⟨lin,int,act,sym,pos,ie,l,r',kill,fwd,bwd⟩
+  ipra_rcases ok as ⟨lin,int,act,sym,pos,ie,l,r',fwd,bwd⟩
   have width : Γ ⊢[PRAAx] z.u*h ≐ d.g*h+h+(z.blocks*h+z.blocks*h) := by
     ipra_rw [dim]; ipra_ring
+  have kill := projection_kernel s.positiveRows s.negativeRows s.constraintRows d.width width
   have first := FrameMaps.checks width red.andE₂.andE₁ red.andE₂.andE₂.andE₁ kill fwd
   have second := FrameMaps.checks width red.andE₁.andE₁ red.andE₁.andE₂.andE₁ kill bwd
   exact .andI lin (.andI int (.andI act (.andI sym (.andI pos
