@@ -7462,3 +7462,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 With the reductions of `curveThetaTest`, `RamifiedThetaData`, `RationalMapData`, `onCurve` and `motion`, every table-ring statement used by the local criteria now passes to a lower precision and a shorter length. This does not remove the numeral bound of the realization theorems (`PrincipalTableLift`), which comes from the nilpotency of p.
 
 Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound` for both theorems; no clash of names in the tree (`name_gate.py`). Not cited in the blueprint sections.
+
+## Recover the target measurement from class coordinates
+
+[A target measurement](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisMeasurement.lean) has its own cell, class set and two rectangular change matrices. The local rank and supported transition tests give integral translations on these coordinates. [Recovering the square test](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFullProduct.lean) from the measurement proves independence of its columns.

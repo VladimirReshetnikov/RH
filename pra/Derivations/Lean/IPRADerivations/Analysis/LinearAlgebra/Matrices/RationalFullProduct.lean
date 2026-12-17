@@ -3,7 +3,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalFullRows
 /-! # Products of rational matrices with independent columns
 
 Compose the two left inverses in reverse order. Neither factor
-needs to be square. -/
+needs to be square. Conversely, recovering any injection from the
+output of a matrix certifies independence of its columns. -/
 
 set_option autoImplicit false
 
@@ -28,6 +29,14 @@ theorem full_columns_mul (ha : Γ ⊢[PRAAx] fullColumns A m b) (hb : Γ ⊢[PRA
     Γ ⊢[PRAAx] fullColumns (matMul A B m b k) m k :=
   full_of_left_inverse (left_inverse_mul (left_inverse _ _ _ ha) (left_inverse _ _ _ hb))
 
+theorem full_of_recovery {F : PTm n} (hf : Γ ⊢[PRAAx] fullColumns F m k)
+    (he : Γ ⊢[PRAAx] matEq F (matMul A B m b k) m k) :
+    Γ ⊢[PRAAx] fullColumns B b k := by
+  have l := matEq_trans (matMul_congr_right (leftInverse F m k) k m k (matEq_symm he))
+    (left_inverse _ _ _ hf)
+  exact full_of_left_inverse (matEq_trans (matMul_assoc _ _ _ _ _ _ _) l)
+
+#print axioms full_of_recovery
 #print axioms left_inverse_mul
 #print axioms full_columns_mul
 
