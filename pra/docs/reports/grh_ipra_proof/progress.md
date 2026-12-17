@@ -6525,3 +6525,7 @@ The reference [orthogonal lift](../../../../grh/Lean/grh/src/New/Spanning/Remain
 ## Allow each retained mixed row to select two cell types in iPRA
 
 [ranked_of_choices](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceCellChoices.lean) derives both source records from the original metric changes and the stored order, scale and index facts. Equal actions require a separate implication only when both cells use full products. [ranked_selected](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSelectedCells.lean) eliminates both disjunctions in iPRA. The scan must supply the original source geometry and the disjunctions for each pair.
+
+## Install the selected mixed scan in the ordinary orbit estimate
+
+[SelectedSections.ranked](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceSelectedRows.lean) derives the rank estimate at every retained mixed address. [orbit_from_local_costs](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryOrbitMoments.lean) accepts this scan via MixedSections.selected. The default weighted mode and the diagonal scan retain their original inputs. The selected mode still requires the two section programs, source geometry and proofs of the cell conditions on the mask. The global count, moment and transport hypotheses remain.

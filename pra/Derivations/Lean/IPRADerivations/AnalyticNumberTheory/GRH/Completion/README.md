@@ -53,7 +53,7 @@ The [two lift diagrams](../../../Analysis/LinearAlgebra/Gram/RationalTraceDiagra
 [Both scans](OrdinaryQueryOrbitMoments.lean) compute the scale from that exact root for each row. The frame checks compare the two integral volumes directly with the appropriate discriminant powers.
 The same calculation assigns each side the index of the opposite cut. This supplies the common clearing product and its positivity from the lift volumes.
 [The orbit estimate](OrdinaryQueryOrbitMoments.lean) stores this order once per scan. Both conditions on retained pairs now take only the lattice data and the respective comparison.
-For mixed pairs, [the orbit calculation](OrdinaryQueryOrbitMoments.lean) now uses the same trace-weighted section to bound the volume and to compute the action on the original rows.
+For mixed pairs, [the orbit calculation](OrdinaryQueryOrbitMoments.lean) accepts either the weighted scan or [selected sections](../../../Analysis/LinearAlgebra/Gram/RationalTraceMixedSections.lean). The latter computes both actions and permits each side to use a full product or shared columns at every [retained address](../../../Analysis/LinearAlgebra/Gram/RationalTraceSelectedRows.lean).
 [The mixed scan](OrdinaryQueryOrbitMoments.lean) builds its integral ambient lattice from the positive rank, the number of hyperbolic pairs, the field degree and N.
 [The selected prime](OrdinaryQuerySimilarity.lean) supplies a trace similarity by multiplication by x + yi in the ordinary order. Both motions use the four chart matrices computed from this similarity.
 The mixed scan uses [one chart per pair](../../../Analysis/LinearAlgebra/Gram/RationalTraceDiagramCommonRows.lean). Its two motions determine both correction matrices.
@@ -61,7 +61,7 @@ The mixed scan uses [one chart per pair](../../../Analysis/LinearAlgebra/Gram/Ra
 [Diagonal pairs](../../../Analysis/LinearAlgebra/Gram/RationalTraceDiagonalCharts.lean) compute their lift columns separately for the same action.
 The [computed diagonal chart](../../../Analysis/LinearAlgebra/Gram/RationalTraceLatticeDiagonal.lean) uses the same level similarity as the mixed calculation. Each pair has its own transport and two lift matrices.
 [Both scans](OrdinaryQueryOrbitMoments.lean) adjoin the integral generator coordinates. The rank bounds on the standard images give the level comparisons, and the diagonal index tests still apply to the original rows.
-[Both ordinary transitions](OrdinaryQueryOrbitMoments.lean) are computed from the weighted frame sections. Each generator count must accommodate the rank after stacking the constraint and the negative coordinate.
+[Both ordinary transitions](OrdinaryQueryOrbitMoments.lean) are computed from the frame sections. The selected scan proves the projected rank bounds from the full width or the reverse shared tail.
 Both scans compute [admissible widths](../../../Analysis/LinearAlgebra/Gram/RationalTraceWidth.lean) before the column split. This proves the local upper bound on the rank of the first block.
 The selection step uses the two size estimates per row, the equal-link flags and the locations of contributing pairs.
 [Compute both tables and their decoders](OrdinaryQueryFrameLists.lean) from the actual masks. The row tests use counts of individual terms over a reference lattice and mark.

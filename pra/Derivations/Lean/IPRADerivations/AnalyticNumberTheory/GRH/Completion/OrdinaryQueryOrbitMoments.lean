@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQuerySimilarity
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryTraceDiscriminant
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceLatticeDiagonal
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceMixedSections
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMomentRankTable
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryMomentBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryFrameLists
@@ -30,7 +31,7 @@ term estimates read the fixed index from the shared input.
 Both scans project to the first hyperbolic coordinate and the negative
 row. Both vanish on the standard columns. The projected image rank sets the
 generator count on each side and must fit that side's cell rank allowance.
-The weighted sections give a common representative in either direction.
+The two sections give a common representative in either direction.
 The two standard displacements prove that the quotient maps the restricted
 kernel into the opposite frame span. This computes both transitions.
 The program reads the scaled negative coordinate on both exchanged
@@ -46,14 +47,18 @@ Both transitions use this section. Each lift adjoins the computed
 generator coordinates. The two rank bounds on the standard images
 now give the level equations. The last columns return to the original
 ambient space for the mixed comparison.
-The same product matrix supplies the full minor and, with the trace
-adjoint, the term. The positive rank and number of hyperbolic pairs
+A full product supplies the minor and, with the trace adjoint, the term.
+In a selected mixed scan each side can instead use two shared tails
+and a shared final block. In that case its term is zero and its
+minor comes from the leading block. The cut rank fixes the split.
+Only two full products require a separate test for equal actions. The positive rank and number of hyperbolic pairs
 determine the ambient dimension. A distinguished integral plane
 supplies the metric on the last positive coordinate and the negative
 line. The two-square representation of the selected prime
 and the imaginary unit supply the four coordinate maps for both motions.
-The trace-weighted section supplies both the volume estimate and the
-field-linear graph action on the original rows.
+The selected section supplies both the volume estimate and the
+field-linear graph action on the original rows. The diagonal scan
+continues to use trace-weighted sections.
 The chart computes the lifts, transition and pairing corrections. On the diagonal
 the two motions present the same action and compute the lifts
 with zero padding of the test rows. Both scans limit each first
@@ -103,7 +108,8 @@ theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
     (A₁ A₂ : PairScan.TermTable) (D₁ D₂ : FrameLattices)
     (C E C' E' L P U inv Q tag X₀ : PTm 2)
     (G H A N m s v y u K x h J z z' B l payload₀ M₀ Y classes x₁ x₂ : PTm 1)
-    (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) r.N) :
+    (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) r.N)
+    (sections : TraceDiagram.MixedSections := .weighted) :
     let σ := r.movingInputs
     let X := cutoffCoordinate
     let W₀ := levelMetric X
@@ -143,7 +149,7 @@ theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
     let charts := diagonals.motions d₂.g
     let t₁ := (motions.withTests d₁ cuts I).limited cuts I motions.u
     let t₂ := (charts.withTests d₂ cuts I').limited cuts I' charts.u
-    let p₁ := (motions.graphProgram t₁).prepared cuts I
+    let p₁ := (sections.program motions t₁).prepared cuts I
     let p₂ := (charts.graphProgram t₂).prepared cuts I'
     let Ψ := levelSimilarity X (fieldPrime σ j) (fullCount σ.leftModulus X)
     let extra₁ := TraceDiagram.storeOrder O.E O.a O.C (pairT Ψ x₁)
@@ -169,7 +175,7 @@ theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
       adjointOn L P N q d f a ⟶
       OrbitTests.remaining C E U F Q G H A N m s v b y K w k q ρ f d z Z x (J₀*s) ⟶
       le one v ⟶
-      pairs.rows t₁ cuts I J₁ u₁ O.frame O.rows O.scale (levelUnit X) ⟶
+      sections.rows pairs t₁ cuts I J₁ u₁ O.frame O.rows O.scale (levelUnit X) ⟶
       charts.sameRows diagonals.positive t₂ cuts I' J₂ u₂ q O.frame O.rows O.scale (levelUnit X) frames ⟶
       le (R*classes*J) (J₀*s) ⟶ le J (pw (k+X*b) (k*f)) ⟶
       params.prices cuts X₀ mask mask' H N B w₀ μ ν ⟶
@@ -207,10 +213,10 @@ theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
       rw [places]
       exact coord)
   have positive := (p₁.build true cuts I).positive_row cuts I J₁ N B l w₀ μ c₁ extra₁ ready
-  have ranked := pairs.ranked d₁ cuts I J₁ u₁ O.frame O.rows O.scale (levelUnit X) positive
-    ((motions.graphProgram t₁).stored_orders true cuts I J₁ N B H s l w₀ μ c₁ k (q*p) (fieldPrime σ j)
+  have ranked := sections.ranked pairs d₁ cuts I J₁ u₁ O.frame O.rows O.scale (levelUnit X) positive
+    ((sections.program motions t₁).stored_orders true cuts I J₁ N B H s l w₀ μ c₁ k (q*p) (fieldPrime σ j)
       (pairT Ψ x₁) ord sq)
-    ((motions.graphProgram t₁).stored_similarities true cuts I J₁ N B H s l w₀ μ c₁ k (q*p) x₁ norm)
+    ((sections.program motions t₁).stored_similarities true cuts I J₁ N B H s l w₀ μ c₁ k (q*p) x₁ norm)
     (p₁.fixed_indices true schedule I J₁ N B H s l payload₀ μ c₁ k (fullCount σ.leftModulus X)
       (q*p) (fieldPrime σ j) extra₁) mix
   have positive' := (p₂.build false cuts I').positive_row cuts I' J₂ N B l w₀ ν c₂ extra₂ ready
