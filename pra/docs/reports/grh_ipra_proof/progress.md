@@ -7988,3 +7988,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Multiply the regular kernels by convolution
 
 [Relative index permutations](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixRankDivision.lean) give [conjugation](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixRankConjugation.lean) on the simultaneous matrix ranks. [The product of two kernels](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalConvolutionKernel.lean) is the kernel of the convolution in that order. The product formula does not require centrality.
+
+## Central coefficients give the two preservation laws
+
+[The weighted product](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalConvolutionAction.lean) uses exactly the convolution of the two regular kernels. [A central coefficient](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCentralConvolution.lean) commutes with every kernel and [its weighted action](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCentralAction.lean) commutes with translation. Hence each projection is preserved once its estimate and the centrality of its coefficients are known.
