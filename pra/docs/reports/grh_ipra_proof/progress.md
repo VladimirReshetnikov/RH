@@ -6977,3 +6977,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Cancel a collected row on the dyadic grid
 
 [The collected matrix sum vanishes](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPhaseDyadicClasses.lean) when each original contributor passes the class and weight comparison, the frequency inequality, and the three base matrix tests. In particular an empty row needs no frequency inequality. The tests concern the chosen sample data and must still be verified for the ordinary query.
+
+## Transfer discarded rows between samples
+
+[Reindex a sum by rational value](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalReindexValues.lean) even when denominators change. [Sum the weights across all rows](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalWeightAggregate.lean) before applying a sample shift. [A left inverse on discarded indices](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOmittedPermutation.lean) suffices to preserve this total if the shifted weights agree after moving the row. This allows nonzero discarded row sums to cancel one another.
