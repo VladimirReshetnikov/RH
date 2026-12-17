@@ -5997,3 +5997,15 @@ This uses `coeff_map_packed_deriv` (new): a coefficient homomorphism commutes wi
 [tower_residue_power_zero, tower_residue_shift, tower_residue_section](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/TowerResidueExact.lean): the residue map ρ of `tower_residue_hom` kills every multiple of X^I, is unchanged by adding one, and sends b(Y) to the reduced vector of b for every sequence of numbers b of length G = I·a. With `tower_kernel_lift` this is the exact sequence 0 → (X^I) → 𝒜′ → k[X]/(X^I) → 0: ρ is onto and its kernel is exactly (X^I). These statements do not take `rem (pred q) p ≐ pred p`; `tower_residue_parameter` derives it from p ∣ q.
 
 Both modules were elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound` for `coeff_map_packed_deriv`, `coeff_add_reduced_any`, `tower_separable`, `tower_root_separable`, `tower_inclusion_separable`, `tower_residue_parameter`, `tower_residue_power_zero`, `tower_residue_shift`, `tower_residue_section`.
+
+## The embedding of E into the tower packet with hypotheses on numbers only
+
+[tower_inclusion_certificate](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/SeparableCertificate.lean) and `tower_root_certificate` are `tower_inclusion_separable` and `tower_root_separable` with the inverse of f₀′ in the residue field replaced by a certificate: two sequences of numbers s, t with
+
+    f₀′ · s ≡ f₀ · t + 1   modulo p,
+
+coefficient by coefficient below degree 2a. In the statement the products are `scalarPolyMul a a (derivativeSequence a A) s` and `scalarPolyMul (succ a) (pred a) A t`, and the constant 1 is `eqb k zero` at index k. `separable_of_certificate` turns the certificate into f₀′(y)·s(y) = 1 in k = (ℤ/p)[y]/(f₀): `packed_deriv_as_eval` reads the derivative as a sequence, `packed_eval_scalarPolyMul` evaluates the two products, `packed_eval_certificate` evaluates the congruence (through `packed_eval_entries`, since evaluation modulo p sees entries modulo p), and f₀(y) = 0 in k.
+
+So for q = p^k and U₀ = u·1, the tower packet 𝒜′ = (ℤ/q)[Y]/(f₀(Y)^D − pu) has an exact root W of f₀ with W ≡ Y modulo X, and evaluation at W embeds E = (ℤ/q)[w]/(f₀), under these hypotheses and no others: 2 ≤ p, 1 ≤ k, F = D·a ≥ 2, 2 ≤ a, 1 + E = D, `lt (succ F) N`, `lt a N`, the coefficient sequence A of f₀ with A_a = 1 and A_i ≡ 0 modulo q for a < i < N, uv ≡ 1 modulo q, and the certificate. For a given polynomial the certificate is a finite computation (the extended Euclidean algorithm modulo p); the library does not compute it.
+
+Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound` for `derivative_sequence_at`, `packed_deriv_as_eval`, `packed_eval_certificate`, `separable_of_certificate`, `tower_root_certificate`, `tower_inclusion_certificate`.

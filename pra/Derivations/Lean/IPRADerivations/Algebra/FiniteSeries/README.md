@@ -1812,3 +1812,15 @@ of the tower packet. `tower_residue_power_zero`: ρ(X^I·e) = 0.
 `tower_residue_section`: ρ(b(Y)) is the reduced vector of b, so ρ is onto.
 `tower_residue_parameter`: the homomorphism, ρ(Y) = y and f₀(y)^I = 0 in one
 statement, with q − 1 ≡ p − 1 derived from p ∣ q.
+
+[SeparableCertificate](SeparableCertificate.lean): separability of a monic
+polynomial from a certificate on numbers. `derivativeSequence`: the
+coefficient sequence of the formal derivative; `packed_deriv_as_eval`:
+`packedDeriv` is the evaluation of that sequence. `packed_eval_certificate`:
+if G ≡ P + 1 modulo p coefficient by coefficient, then G(X) = P(X) + 1 at
+every element of every monic packet of modulus p. `separable_of_certificate`:
+sequences s, t with f₀′·s ≡ f₀·t + 1 modulo p (products by `scalarPolyMul`)
+give f₀′(y)·s(y) = 1 in the residue field (ℤ/p)[y]/(f₀).
+`tower_root_certificate`, `tower_inclusion_certificate`: the exact root of f₀
+and the embedding of E = (ℤ/q)[w]/(f₀) into the tower packet, for q = p^k and
+a scalar unit, with hypotheses on numbers only.
