@@ -1342,3 +1342,6 @@ modulus (`polynomial_rows_coefficient_map`, `polynomial_rows_reduce`).
 the theta motion pass along `coefficientMap` to any shorter table; the value rule for evaluations
 (`coefficientMap_eval`, `of_table_eval_long`, `theta_polynomial_test_coefficient_map`,
 `theta_polynomial_test_reduce`).
+
+[TableProductLength](TableProductLength.lean): products of tables that agree through j, computed at two
+lengths above j, agree through j (`table_mul_agree`).

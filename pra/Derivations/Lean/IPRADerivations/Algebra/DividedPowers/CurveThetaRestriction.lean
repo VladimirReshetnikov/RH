@@ -3,6 +3,7 @@ import IPRADerivations.Algebra.DividedPowers.TableRestriction
 import IPRADerivations.Algebra.DividedPowers.TablePrefix
 import IPRADerivations.Algebra.DividedPowers.CurveHistoryPrefix
 import IPRADerivations.Algebra.DividedPowers.TableLength
+import IPRADerivations.Foundations.SequencePrefixRules
 
 /-! # Restriction of the theta test of a curve to a shorter table
 
@@ -30,25 +31,12 @@ open_ipra
 open LeanProofs.IPRA.Algebra.FiniteSeries
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open LeanProofs.IPRA.Foundations.SequencePrefix (sameThrough same_through_at)
+open LeanProofs.IPRA.Foundations.SequencePrefix (sameThrough same_through_at same_below_of_through
+  same_through_sequence)
 open Coefficients
 open RationalMap
 
 variable [Coefficients] {n : ℕ} {Γ : List (Fm PTm n)}
-
-omit [Coefficients] in
-private theorem below_of_through {X Y i : PTm n} (h : Γ ⊢[PRAAx] sameThrough X Y i) :
-    Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift i) ⟶
-      entry (Syn.shift X) (var 0) ≐ entry (Syn.shift Y) (var 0)) := by
-  ipra_enter [hl] with [h] using [Foundations.SequencePrefix.subst_sameThrough]
-  exact same_through_at h (le_of_lt hl)
-
-private theorem const_through (q F N i X : PTm n) (hi : Γ ⊢[PRAAx] le i N) :
-    Γ ⊢[PRAAx] sameThrough (jetConst q F (succ N) X) (jetConst q F (succ i) X) i := by
-  unfold sameThrough
-  ipra_enter [hl] with [hi] using [subst_jetConst]
-  exact (sequence_decode constantBody (Common.lt_succ_of_le (le_trans hl hi))).eqTrans
-    (sequence_decode constantBody (Common.lt_succ_of_le hl)).eqSymm
 
 /-- The `x` column of the curve history of length `N` agrees through `i ≤ N` with the column of
 the history of length `i`. -/
@@ -81,7 +69,7 @@ theorem of_table_curve_eval_long (c : TableContext Γ) (i : PTm n) (hi : Γ ⊢[
       (sequence readX (succ c.N) (curveHistory c.q c.F c.R c.S a b c.N)) Q) =
     ofTable (atLength c i) (evalTable c.q c.F c.R c.S d (succ i)
       (sequence readX (succ i) (curveHistory c.q c.F c.R c.S a b i)) Q) :=
-  of_table_prefix (atLength c i) _ _ (below_of_through
+  of_table_prefix (atLength c i) _ _ (same_below_of_through
     (eval_table_agree c.q c.F c.R c.S d (succ c.N) (succ i) _ _ Q i
       (Common.lt_succ_of_le hi) (Common.lt_succ_of_le (le_refl i))
       (curve_x_through c.q c.F c.R c.S a b c.N i hi)))
@@ -93,12 +81,14 @@ theorem curve_theta_restrict (c : TableContext Γ) (i : PTm n) (hi : Γ ⊢[PRAA
     (a b z k m P : PTm n) (e : Carrier c) (h : curveThetaTest c a b z k m P e) :
     curveThetaTest (atLength c i) a b z k m P (restrict c i hi e) := by
   have sx := curve_x_through c.q c.F c.R c.S a b c.N i hi
-  have eX := of_table_prefix (atLength c i) _ _ (below_of_through sx)
+  have eX := of_table_prefix (atLength c i) _ _ (same_below_of_through sx)
   have eRX := of_table_prefix (atLength c i) _ _
-    (below_of_through (rescale_through c.q c.F c.R c.S c.N i z _ _ hi sx))
+    (same_below_of_through (rescale_through c.q c.F c.R c.S c.N i z _ _ hi sx))
   have eC : ∀ Y : PTm n, ofTable (atLength c i) (jetConst c.q c.F (succ c.N) Y) =
       ofTable (atLength c i) (jetConst c.q c.F (succ i) Y) := fun Y =>
-    of_table_prefix (atLength c i) _ _ (below_of_through (const_through c.q c.F c.N i Y hi))
+    of_table_prefix (atLength c i) _ _ (same_below_of_through
+      (same_through_sequence constantBody (succ c.N) (succ i) _ i (Common.lt_succ_of_le hi)
+        (Common.lt_succ_of_le (le_refl i))))
   have eE := of_table_curve_eval_long c i hi a b
   have key := congrArg (restrict c i hi) h
   simp only [thetaExponent, H, K, map_add, map_mul, map_sub, map_pow, map_ofNat, restrict_table,

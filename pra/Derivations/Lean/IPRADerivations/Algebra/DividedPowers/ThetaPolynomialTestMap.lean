@@ -1,6 +1,7 @@
 import IPRADerivations.Algebra.DividedPowers.CurveThetaTestMap
 import IPRADerivations.Algebra.DividedPowers.TableCertificateReduction
 import IPRADerivations.Algebra.DividedPowers.TableLength
+import IPRADerivations.Foundations.SequencePrefixRules
 
 /-! # The polynomial theta test and the theta motion under a change of coefficients
 
@@ -32,7 +33,7 @@ open LeanProofs.IPRA.Algebra.FiniteSeries
 open LeanProofs.IPRA.Algebra.FiniteSeries.MonicCoefficients
 open LeanProofs.IPRA.Algebra.FiniteAlgebra (residueRelation residue_relation_lt)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequencePrefix (sameThrough same_through_at)
+open LeanProofs.IPRA.Foundations.SequencePrefix (same_below_of_through same_through_refl)
 open Coefficients CoordinateCoefficients PackedMonicCoefficients
 open RationalMap
 
@@ -45,16 +46,10 @@ private theorem derivative_congr' (q F M : PTm n) {U V : PTm n} (h : Γ ⊢[PRAA
 /-- The class of an evaluation does not depend on the table length used to compute it. -/
 theorem of_table_eval_long (b : TableContext Γ) (M d Z A : PTm n) (hM : Γ ⊢[PRAAx] le b.N M) :
     ofTable b (evalTable b.q b.F b.R b.S d (succ M) Z A) =
-      ofTable b (evalTable b.q b.F b.R b.S d (succ b.N) Z A) := by
-  have refl : Γ ⊢[PRAAx] sameThrough Z Z b.N := by
-    unfold sameThrough
-    ipra_enter [hl]
-    exact .eqRefl _
-  have agree := eval_table_agree b.q b.F b.R b.S d (succ M) (succ b.N) Z Z A b.N
-    (Common.lt_succ_of_le hM) (Common.lt_succ_of_le (le_refl b.N)) refl
-  apply of_table_prefix
-  ipra_enter [hl] with [agree] using [Foundations.SequencePrefix.subst_sameThrough,subst_evalTable]
-  exact same_through_at agree (le_of_lt hl)
+      ofTable b (evalTable b.q b.F b.R b.S d (succ b.N) Z A) :=
+  of_table_prefix b _ _ (same_below_of_through
+    (eval_table_agree b.q b.F b.R b.S d (succ M) (succ b.N) Z Z A b.N
+      (Common.lt_succ_of_le hM) (Common.lt_succ_of_le (le_refl b.N)) (same_through_refl Z b.N)))
 
 variable [ModularCoefficients]
 variable (c b : TableContext Γ) (f : PTm 2) (x : PTm n)

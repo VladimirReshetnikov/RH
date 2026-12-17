@@ -964,6 +964,7 @@ import IPRADerivations.Algebra.FiniteSeries.BinomialInitial
 import IPRADerivations.Algebra.DividedPowers.CurveInvariant
 import IPRADerivations.Algebra.DividedPowers.CurveCubic
 import IPRADerivations.Algebra.DividedPowers.TableProduct
+import IPRADerivations.Algebra.DividedPowers.TableProductLength
 import IPRADerivations.Algebra.DividedPowers.TableEvaluation
 import IPRADerivations.Algebra.DividedPowers.TableLength
 import IPRADerivations.Algebra.DividedPowers.TableEvaluationLinear
@@ -1771,6 +1772,7 @@ import IPRADerivations.Algebra.FiniteSeries.EvaluationFixed
 import IPRADerivations.Algebra.FiniteSeries.CubicCoefficients
 import IPRADerivations.Algebra.FiniteSeries.CubicSubstitution
 import IPRADerivations.Algebra.FiniteSeries.JetProductPrefix
+import IPRADerivations.Algebra.FiniteSeries.JetPrefixRules
 import IPRADerivations.Algebra.FiniteSeries.CubicPrefix
 import IPRADerivations.Algebra.FiniteSeries.CubicEvaluation
 import IPRADerivations.Algebra.FiniteSeries.InverseEvaluation
@@ -14471,6 +14473,7 @@ import IPRADerivations.Foundations.SequenceComposition
 import IPRADerivations.Foundations.SequenceEntries
 import IPRADerivations.Foundations.SequenceHistory
 import IPRADerivations.Foundations.SequencePrefix
+import IPRADerivations.Foundations.SequencePrefixRules
 import IPRADerivations.Foundations.SequenceTruncation
 import IPRADerivations.Foundations.FamilyComposition
 import IPRADerivations.Foundations.BlockComplement

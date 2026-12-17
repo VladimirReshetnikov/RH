@@ -7546,3 +7546,15 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Match the per-prime restriction to the effective index program
 
 [The local selector](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadRamifiedIndex.lean) uses the level preimage, the augmented minor or the identity according to the same tests as the effective index product. At the level, the degree and size inequalities convert the two single-step cost bounds into the level exponent. At a marked prime the input bound is on the modular kernel length. The remaining primes have zero allowance. The appropriate lift test is required in each branch.
+
+## Rules for agreement of sequences through an index, and the entrywise operations at two lengths
+
+Three small general modules. They state once what had been re-proved privately in each module that restricts a statement to a shorter length.
+
+- [Foundations/SequencePrefixRules](../../../Derivations/Lean/IPRADerivations/Foundations/SequencePrefixRules.lean): for `sameThrough A B m`, `same_through_refl`, `same_through_of_eq`, `same_through_symm`, `same_through_trans`, `same_through_mono`; the strict-bound forms `same_below_of_through`, `same_below_succ_of_through`, `same_through_of_below_succ` (the hypothesis shape of `of_table_prefix` and of the entrywise comparison lemmas); `same_through_sequence` (one sequence at two lengths) and `same_through_sequence_congr`.
+- [Algebra/FiniteSeries/JetPrefixRules](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/JetPrefixRules.lean): `jet_const_agree`, `jet_zero_agree`, `jet_add_agree`, `jet_scale_agree`, `jet_act_agree`, `jet_rescale_agree`, `jet_map_agree`: an entrywise operation computed at lengths N and M on arguments that agree through j < N, M agrees through j. `jet_entry_through` restates agreement for the reader `jetEntry`.
+- [Algebra/DividedPowers/TableProductLength](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/TableProductLength.lean): `table_mul_agree`, the same for the product of divided-power tables.
+
+`CurveThetaRestriction` and `ThetaPolynomialTestMap` now use the general rules in place of their private copies; their statements are unchanged, and the six modules above `CurveThetaRestriction` were recompiled (all OK).
+
+Each new module elaborated alone against cached imports, exit 0, no warnings; `#print axioms` shows no axiom beyond `propext`, `Classical.choice`, `Quot.sound`; no clash of names in the tree (`name_gate.py`, 19 names).
