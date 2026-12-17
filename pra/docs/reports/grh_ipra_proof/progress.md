@@ -6717,3 +6717,7 @@ The [shared case](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgeb
 ## Apply the common isometry criterion to the original trace cell
 
 [probes_of_pullback](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalFlagPullback.lean) recovers the correction's field linearity from X and DX and proves that the pulled-back Hermitian form is nonsingular. [CellSource.rank_of_motions](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceFlagMotion.lean) supplies the mixed rank cell from the computed rank, term and minor and agreement on isometries in the shared case. Both perpendicularity tests follow from existing source data. The agreement still has to be proved for contributing terms.
+
+## Normalize a failing character test to a sign change
+
+[The rational dichotomy](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/Representations/RationalCharacterDichotomy.lean) scales any nonzero difference to a chosen target. [root_cases](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFlagSign.lean) applies this at one half to the two adjacent traces. A matrix equal to its own negative vanishes. The action on the contributing amplitudes remains to be proved.
