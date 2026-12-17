@@ -7296,3 +7296,7 @@ The [entry lookup and product of determinants](../../../Derivations/Lean/IPRADer
 ## Reduce the class basis estimate to tests on the original fibres
 
 [The rational entry bound](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/RationalFillingBounds.lean) uses only the original entries. [For an occupied cell](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisFillingAction.lean), the ambient dimensions are at most $q$ and the exponent is the cell height. The class basis theorem now computes the action, full rank and size bound from the small matrices. Substitution on the coefficient table and local integrality of the acted test rows remain hypotheses.
+
+## Evaluate all retained rows at once
+
+[One column of samples](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingSamples.lean) represents the evaluations of the increasing fillings. [A common assignment implementing the local row combinations](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/GaussianFillingUpdate.lean) gives the same result as multiplying the column by the action. [The original coefficient table times a column of monomials](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisIncreasingValue.lean) gives those samples, including the padded high degrees.
