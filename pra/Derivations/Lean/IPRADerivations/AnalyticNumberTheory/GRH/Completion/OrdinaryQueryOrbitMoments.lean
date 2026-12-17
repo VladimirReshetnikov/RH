@@ -56,7 +56,10 @@ ranks. A rank at most the number of hyperbolic pairs uses the shared
 columns, and a higher rank uses the full product. The search mode
 checks the stored ranks against the first dependent prefixes and
 computes the minor sizes. In the shared case one scalar character
-test per position supplies the flag comparisons. Neither case needs a separate nonvanishing test. Equal actions
+test per position supplies the flag comparisons. The sign variant
+instead checks cancellation on the two individual matrices, which
+the pair filter proves are nonzero. Neither case needs a separate
+determinant nonvanishing test. Equal actions
 must have at least one zero term, automatic for a shared cell.
 The positive rank and number of hyperbolic pairs
 determine the ambient dimension. A distinguished integral plane
@@ -182,7 +185,7 @@ theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
       adjointOn L P N q d f a ⟶
       OrbitTests.remaining C E U F Q G H A N m s v b y K w k q ρ f d z Z x (J₀*s) ⟶
       le one v ⟶
-      sections.rows pairs t₁ cuts I J₁ u₁ O.frame O.rows O.scale (levelUnit X) ⟶
+      sections.rows pairs t₁ cuts I X₀ J₁ u₁ w₀ s O.frame O.rows O.scale (levelUnit X) ⟶
       charts.sameRows diagonals.positive t₂ cuts I' J₂ u₂ q O.frame O.rows O.scale (levelUnit X) frames ⟶
       le (R*classes*J) (J₀*s) ⟶ le J (pw (k+X*b) (k*f)) ⟶
       params.prices cuts X₀ mask mask' H N B w₀ μ ν ⟶
@@ -220,12 +223,13 @@ theorem orbit_from_local_costs (r : Request) (t : PTm 1) (c : Charts)
       rw [places]
       exact coord)
   have positive := (p₁.build true cuts I).positive_row cuts I J₁ N B l w₀ μ c₁ extra₁ ready
-  have ranked := sections.ranked pairs d₁ cuts I J₁ u₁ O.frame O.rows O.scale (levelUnit X) positive
+  have ranked := sections.ranked pairs d₁ cuts I X₀ J₁ u₁ w₀ s O.frame O.rows O.scale (levelUnit X) positive
     ((sections.program motions t₁ cuts I).stored_orders true cuts I J₁ N B H s l w₀ μ c₁ k (q*p) (fieldPrime σ j)
       (pairT Ψ x₁) ord sq)
     ((sections.program motions t₁ cuts I).stored_similarities true cuts I J₁ N B H s l w₀ μ c₁ k (q*p) x₁ norm)
     (p₁.fixed_indices true schedule I J₁ N B H s l payload₀ μ c₁ k (fullCount σ.leftModulus X)
-      (q*p) (fieldPrime σ j) extra₁) mix
+      (q*p) (fieldPrime σ j) extra₁)
+    (PairScan.nonzero_rows true tag X₀ mask N B H s l w₀ μ (pairT c₁ e₁)) mix
   have positive' := (p₂.build false cuts I').positive_row cuts I' J₂ N B l w₀ ν c₂ extra₂ ready
   have diagonal := diagonals.diagonal d₂ cuts I' J₂ u₂ q O.frame O.rows O.scale (levelUnit X) frames
     positive' ((charts.graphProgram t₂).stored_orders false cuts I' J₂ N B H s l w₀ ν c₂ k (q*p)
