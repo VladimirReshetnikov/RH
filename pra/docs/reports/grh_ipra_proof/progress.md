@@ -7619,3 +7619,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Integral traces and inverse determinants
 
 [Integral image coordinates](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalProjectedTrace.lean) turn the trace of an integer action on a commuting rational summand into the trace of an integer matrix. The projector itself may have denominators. [The graph index](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalGraphRatio.lean) controls division by the determinant of the lattice change and its transpose at a chosen prime.
+
+## Constant changes of basis in the polynomial table
+
+[Pad the rational change](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Determinants/RationalEmbedding/RationalConstantMatrix.lean) to the prescribed entry width. [The raw determinant](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexConstantMatrix.lean) evaluates to the embedded scalar at every argument. For a scalar action, [division by that scalar](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexScalarUnit.lean) gives an explicit preimage of the requested prime power times the unit whenever the quotient is locally integral.
