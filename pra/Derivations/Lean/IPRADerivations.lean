@@ -848,6 +848,7 @@ import IPRADerivations.Algebra.FiniteSeries.WeightedNilpotence
 import IPRADerivations.Algebra.DividedPowers.TranslatedInertData
 import IPRADerivations.Algebra.DividedPowers.ProjectedSpeedSquare
 import IPRADerivations.Algebra.DividedPowers.TranslatedInertSeeds
+import IPRADerivations.Algebra.DividedPowers.InertSeedsNonresidue
 import IPRADerivations.Algebra.DividedPowers.KummerHeightTwo
 import IPRADerivations.Algebra.DividedPowers.ReducedRowDescent
 import IPRADerivations.Algebra.DividedPowers.WeightedLeadingScalar

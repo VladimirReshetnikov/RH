@@ -6897,3 +6897,11 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Change the phases only on the support of an adapted row
 
 [A weight of rational value zero](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalWeightReversal.lean) allows arbitrary sample matrices. [Testing that value](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalWeightSupport.lean) instead of the raw code identifies the support. [Extend the inverse maps by the identity](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalWeightedPermutation.lean) to change variables in the row sum. [The weighted phase calculation](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPhaseWeightedMoves.lean) now needs metric transport, inverse changes of sample and a relative half turn of the two columns only at nonzero weights. These conditions still need a realization for the trace family.
+
+## The extension, speed and generator at the nonsquare primes of a numeral discriminant
+
+[inert_seeds_nonresidue](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/InertSeedsNonresidue.lean) is `translated_inert_seeds` with δ a numeral prime t ≡ 3 (mod 4) and the hypothesis that X² + δ is rootless replaced by: p is an odd prime, p ≠ t, and p is a nonsquare modulo t. The ten conclusions are unchanged: the two maps of the coefficient extension, the speed α with α² = −δ fixed by the unit, the generator with its inverse norm residue and its residue test of order p² − 1, and the conditions on its coordinates. `inert_seeds_9239` is the instance t = 9239. The prime p is a term.
+
+This covers three of the inert inputs (extension, speed, generator) for that discriminant. The action of the speed on a curve and the theta data are not touched.
+
+Elaborated alone against cached imports at the first attempt, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound` for both theorems; no declaration of either name elsewhere in the tree (`name_gate.py`).

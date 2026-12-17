@@ -1261,3 +1261,8 @@ from here.
 curves with a congruence on the prime in place of the rootlessness of X² + δ
 (`cubic_inert_class` for p ≡ 11 mod 12, `septic_inert_class` for p ≡ 3, 19, 27 mod 28,
 `lemniscatic_inert_class` for p ≡ 3 mod 4).
+
+[InertSeedsNonresidue](InertSeedsNonresidue.lean): the ten statements of
+`translated_inert_seeds` for δ a numeral prime t ≡ 3 mod 4, at every odd prime p ≠ t that is
+a nonsquare modulo t (`inert_seeds_nonresidue`), and the instance t = 9239
+(`inert_seeds_9239`).
