@@ -18884,6 +18884,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Local.RationalTensorValuation
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalTensorRadical
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalRegularValuation
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalProjectionValuation
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalDifferenceSymmetry
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalOrbitFactor
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalIdempotentContraction
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalIdempotentCommutation
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTwoByTwoFixedLine

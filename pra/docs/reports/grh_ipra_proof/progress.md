@@ -5701,3 +5701,7 @@ Take a left multiplier S and an integral row L with S ≡ S(aL) modulo p, where 
 ## Test ramification on one factor at a time
 
 [Tensoring with an identity matrix](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceTensorPrime.lean) preserves powers, the factorization ST = pI and nilpotence modulo p. For trace orders with the standard first unit on the left, [residues_of_factor](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceRamifiedFactor.lean) only requires a test on that order, plus reducedness and an integral unit on the right. Unit bounds compose under tensor products. The five factors can now be checked separately, without computing powers in the much larger product algebra.
+
+## Construct a complementary factor from the orbit identity
+
+With V = Uˢ, let S be the geometric sum of U of length s times the sum of all proper prefixes of the geometric sum of V of length p. [The two telescoping identities](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOrbitFactor.lean) give (I − U)S = pI whenever the latter geometric sum is zero. The construction preserves regularity and integrality. [Matrix difference symmetry](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalDifferenceSymmetry.lean) allows either sign in entrywise valuation estimates. The concrete orbit identity, a unit entry, the rank-one congruence and nilpotence are still required.
