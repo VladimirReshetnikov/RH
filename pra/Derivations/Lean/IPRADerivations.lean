@@ -18853,6 +18853,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRegularImage
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalConnectedField
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRegularIdempotent
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalScalarIdempotent
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalMatrixValuation
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalSylvesterContraction
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTwoByTwoFixedLine
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalQuadraticField
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceOrderField
