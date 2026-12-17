@@ -1737,3 +1737,13 @@ c = t(Y)·g(Y) + p·h(Y), with t = `scalarQuotient` and h = `residueCofactor`.
 `residue_zero_multiple`: a sequence that vanishes modulo p below G evaluates
 to p·h(X) at every element of every packet whose modulus is a multiple of p.
 `divisible_of_residue_zero`, `packed_eval_length_congr`.
+
+[TowerKernelLift](TowerKernelLift.lean): the kernel lift of the tower packet
+(ℤ/q)[Y]/(f₀(Y)^D − pU₀), p ∣ q, X = f₀(Y), U₀V = 1, I + E = D.
+`tower_kernel_lift`: every c whose image under the residue map of
+`tower_residue_hom` is zero is c = X^I·e with e = `towerCofactor`
+= t(Y) + X^E·V·h(Y), where t, h are the sequences of `residue_kernel` for
+g = f₀^I. `tower_residue_generator`: the residue map sends the generator to
+the generator. `tower_residue_nilpotent`: f₀^I vanishes at the generator of
+(ℤ/p)[y]/(f₀(y)^I). `packed_eval_scalar_power`: the scalar power A^I
+evaluated at X is A(X)^I. `tower_eval_scalar`.

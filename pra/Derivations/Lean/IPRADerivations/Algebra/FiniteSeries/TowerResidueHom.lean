@@ -152,11 +152,11 @@ theorem tower_residue_hom (p q F G N A D I E a S t T U0 : PTm n)
     (hA : Γ ⊢[PRAAx] jetVanishAbove p G N (scalarImage p G N A) a)
     (top : Γ ⊢[PRAAx] entry (scalarImage p G N A) a ≐ basis p G zero) :
     let R := generatorRelation q F (substitutionVector q F N A D (coeffScale q F p U0))
-    let R' := LeanProofs.IPRA.Algebra.FiniteAlgebra.residueRelation q p F R
     let r := generatorRelation p G (substitutionVector p G N A I (coeffZero p G))
     Γ ⊢[PRAAx] coeffHom (composeBody projectBody packedEvalBody) q F R S p G r T
       (pairT (pairT p F) (packedEvalData p G r T (basis p G one) F)) := by
-  intro R R' r
+  intro R r
+  let R' := LeanProofs.IPRA.Algebra.FiniteAlgebra.residueRelation q p F R
   have posp := le_trans Common.one_le_two hp
   have posq := le_trans Common.one_le_two hq
   have hF1 := le_trans Common.one_le_two hF

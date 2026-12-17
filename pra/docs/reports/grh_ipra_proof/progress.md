@@ -5852,7 +5852,7 @@ Multiplying the [constraint rows](../../../Derivations/Lean/IPRADerivations/Anal
 
     coeffScale q F one c = t(Y)·g(Y) + p·h(Y),
 
-where t = `scalarQuotient` and h = `residueCofactor` are explicit sequences of numbers (evaluated by `packedEval` at lengths m and G). So the kernel is the ideal (g(Y), p), with a computed witness. For the tower packet 𝒜′ = (ℤ/q)[Y]/(f₀(Y)^D − pU) and g = f₀^I this is the step before the kernel lift: there g(Y) = X^I and p = X^D·V, so the right side is X^I times an explicit element. That last substitution, and the two hypotheses ρ(Y) = y and g(y) = 0 for the map of `tower_residue_hom`, are not yet proved.
+where t = `scalarQuotient` and h = `residueCofactor` are explicit sequences of numbers (evaluated by `packedEval` at lengths m and G). So the kernel is the ideal (g(Y), p), with a computed witness. For the tower packet 𝒜′ = (ℤ/q)[Y]/(f₀(Y)^D − pU) and g = f₀^I this is the step before the kernel lift: there g(Y) = X^I and p = X^D·V, so the right side is X^I times an explicit element. That substitution and the two hypotheses ρ(Y) = y, g(y) = 0 for the map of `tower_residue_hom` are the next section.
 
 Two general modules carry the proof. [scalar_division](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/ScalarDivision.lean): for sequences of numbers g (monic of degree d) and c there are sequences t, a with c(X) = t(X)·g(X) + a(X) at every element X of every monic packet of modulus q. The division is `poly_div_spec` for jets over the dual numbers, transported by evaluation at ε = 0 ([scalar_hom](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/ScalarInclusion.lean)), whose image is the scalars; so the transported quotient and remainder are scalar images of sequences of numbers and no coordinate of a packet is computed. `residue_zero_multiple`: a sequence that vanishes modulo p below G evaluates to p·h(X), by `exact_vector_quotient`.
 
@@ -5865,3 +5865,19 @@ All three modules were elaborated alone against cached imports; `#print axioms` 
 ## Test only the original frame product and coordinates
 
 [weighted_invertible and weighted_pair](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceWeightedInvertible.lean) factor the weighted product through a nonsingular block diagonal matrix and compare the first columns of the two seeds and their transports. The [volume bound](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceWeightedEstimate.lean) now takes nonvanishing and the coordinates of the isotropic pair directly on the original chart. It uses nonsingularity of the trace matrix, which follows from its positive pivots. The ambient metric equation still concerns the weighted chart.
+
+## The kernel lift of the tower packet in the single presentation
+
+[tower_kernel_lift](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/TowerKernelLift.lean) is the kernel half of the operation "TowerResidue" for the single monic presentation 𝒜′ = (ℤ/q)[Y]/(f₀(Y)^D − pU₀): the kernel of the residue map onto k[X]/(X^I) is the ideal (X^I), with a computed quotient. Statement: with R the relation of 𝒜′, X = `packedEval q F R S (basis q F one) (succ a) A` (the element f₀(Y)), and ρ the map of `tower_residue_hom`, every c with ρ(c) = 0 satisfies
+
+    coeffScale q F one c = X^I · towerCofactor,   towerCofactor = t(Y) + X^E · V · h(Y),
+
+where t and h are the sequences of numbers of `residue_kernel` for g = f₀^I (`scalarPow N A I`). The left side is c itself when c is a reduced vector.
+
+Hypotheses: those of `tower_residue_hom` (2 ≤ p, 2 ≤ q, p ∣ q, `rem (pred q) p ≐ pred p`, F = D·a ≥ 2, `lt (succ F) N`, G = I·a ≥ 2, I + E = D); `le (succ a) N`; an inverse V of U₀ in 𝒜′; and that the coefficient sequence A of f₀ is monic of degree a in three readings: in 𝒜′ and in the residue packet (`jetVanishAbove` above a and the unit at a, for the scalar image in each packet), and over the dual numbers (ℤ/q)[ε]/(ε²) (`polyMonic` of the scalar image). The three readings follow from one fact about numbers (A_a ≡ 1 and A_i ≡ 0 modulo q for a < i < N); that derivation is not yet written.
+
+Proof. `residue_kernel` gives c = t(Y)·g(Y) + p·h(Y). Its two hypotheses on ρ hold: ρ(Y) = y (`tower_residue_generator`, from `project_basis` and `monic_eval_basis`) and g(y) = 0 (`tower_residue_nilpotent`, from `monic_substitution` with Z = 0). Then g(Y) = X^I by `packed_eval_scalar_power`, and p·H = X^I·(X^E·(V·H)) because X^D = pU₀ (`monic_substitution`) and U₀V = 1.
+
+What this does not yet give: the statement for jets (series with coefficients in 𝒜′) and for words, and the wrapper in `GRH/Completion` that would be the tower counterpart of `network_lift`. Those need a cofactor that is a term in the entry, which `towerCofactor` is.
+
+Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound` for `packed_eval_scalar_power`, `tower_residue_generator`, `tower_residue_nilpotent`, `tower_kernel_lift`. `TowerResidueHom` was recompiled after its unused binding moved from the statement into the proof.
