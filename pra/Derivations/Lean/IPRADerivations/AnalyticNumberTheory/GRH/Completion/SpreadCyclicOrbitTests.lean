@@ -1,3 +1,5 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalProjectedCyclicCaps
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCyclicSpanning
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCyclicComparison
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadCyclicDirect
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrbitTests
@@ -121,6 +123,54 @@ theorem tested_scaled (Z ρ : PTm 1)
     srcF srcG large hM width hf level gs gp hs hp pr tr hN iso comm action e per trace
     firstPlace otherPlace ref orbit sub factor primeℓ caps cost
 
+open GaussianRationalRowIndependence (transpose)
+open RationalFullRankSolver (fullColumns rightInverse)
+open RationalMatrixAlgebra (integralRect)
+open RationalCyclicAction (spanning_factor invariantFamily bound projected_product_cap measured_isometries)
+open RationalIndependentColumns (inside_right_mul)
+open RationalLocalClearing (localBudget_right_mul)
+open RationalGaussianEmbedding (scalarZero)
+open RationalArgmin (rationalLE)
+open RationalArithmetic (multiply)
+
+/-- Feed an arbitrary locally integral spanning list into the cyclic pool.
+Charge for the differences before projection, then apply a single scale
+for the measurement of all translates. The local budget is checked on
+the map before inserting the list. -/
+theorem tested_spanning (Z ρ V a u : PTm 1)
+    (eq : Γ ⊢[PRAAx] matEq (scaleMat ρ Z m s) A m s)
+    (span : Γ ⊢[PRAAx] fullColumns (transpose V s k) k s)
+    (cap : Γ ⊢[PRAAx] columnCap (metricGram G Z m s) V s k a)
+    (inv : Γ ⊢[PRAAx] invariantFamily G Z T m s f)
+    (sim : Γ ⊢[PRAAx] matEq (metricGram J R L m) (scaleMat u G m m) m m)
+    (pos : Γ ⊢[PRAAx] rationalLE scalarZero u)
+    (primeℓ : Γ ⊢[PRAAx] prime ℓ) (int : Γ ⊢[PRAAx] integralRect ℓ V s k)
+    (cost : Γ ⊢[PRAAx] localBudget (translateBlockBody U) ℓ R L N m s
+      (greedy199Param G zero (candidates (matMul E F m m m) Z T m s f) m s y) β) :
+    let P := matMul E F m m m
+    let Y := matMul (candidates P Z T m s f) V m s k
+    let x := greedy199Param G zero Y m k y
+    let d := retained H T s f
+    let j := greedyStepCount199 v d (baseLogNum S n t M) (baseLogDen S n t M)
+    let r := greedyRank (translateBlockBody U) G N m k x j
+    let B := greedyBasis (translateBlockBody U) G N m k x j
+    let W := matMul R B L m r
+    Γ ⊢[PRAAx] rankFraction S n t r v ⋏ translateCount S n t M j s v ⋏
+      le one r ⋏ le r v ⋏ positivePivots (metricGram G B m r) r ⋏ matEq (matMul P B m m r) B m r ⋏
+      columnCap J W L r (multiply u (bound a f)) ⋏ le (clearCost ℓ W L r) (j*β) := by
+  let P := matMul E F m m m
+  let pool := matMul (candidates P Z T m s f) V m s k
+  let change := matMul (rightInverse V s k)
+    (comparisonSection H T (scalarMat ρ s) s s (succ z) f) k s s
+  have sub := inside_right_mul V k (projected_inside U (matMul Z (product T s f) m s s) s pr comm)
+  have factor := spanning_factor P hs hp (Common.one_le_succ z) e per eq span
+  have caps := measured_isometries iso sim pos (projected_product_cap gs gp pr e inv cap)
+  exact tested_from_orbit S n t M U p q D D' O G H E F A T N m s v y w z f ℓ J R L
+    (multiply u (bound a f)) β pool change k srcF srcG large hM width hf level gs gp hs hp
+    pr tr hN iso comm action e per trace firstPlace otherPlace ref orbit sub factor primeℓ caps
+    (localBudget_right_mul primeℓ int cost)
+
+#print axioms tested_spanning
 #print axioms tested_from_orbit
 #print axioms tested_scaled
 

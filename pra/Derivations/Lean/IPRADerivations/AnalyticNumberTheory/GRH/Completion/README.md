@@ -35,6 +35,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [The rational coefficient columns](SpreadBasisRationalColumns.lean) span and have [bounded images in the reference filling](SpreadBasisRationalBounds.lean). [A square selection](SpreadBasisRationalSquare.lean) has full rank, integer filled entries and the same squared-length bound.
 [The integral section in the marking certificate](SpreadBasisIntegralSection.lean) identifies the exact local denominator cost on the full list of generators.
 [A class action on the generators](SpreadBasisClassAction.lean) gives one square selection for length and local lattice tests. The local map and the prime do not enter the selection.
+[The cyclic orbit test](SpreadCyclicOrbitTests.lean) accepts rectangular short spanning lists. For a scaled isometric measurement, one input length bound suffices for all translated images.
 [The cutoff budget](OrdinaryQueryCutoffBudget.lean) pays for every residue matrix code at the two chosen primes and the factor b^40.
 [The pointwise cutoff test](OrdinaryQueryPointwiseCutoff.lean) applies to any filtered enumeration of the residue matrices. Only unlisted outputs need a Hilbert–Schmidt estimate.
 Its index bounds use the integral projection on the original motion matrices, before the positive corrections.

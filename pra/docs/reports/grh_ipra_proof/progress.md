@@ -7225,3 +7225,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Share the signed table reader and its interpretation
 
 [Encode a finite table of signed integers and recover its entries in the standard model](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/StandardModel/StandardGaussianSignedTable.lean). [The relation between scalar and signed pair readings](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianSignedTable.lean) now lives beside the object-language table. The certificate construction stays in the filling application.
+
+## Feed a short spanning list to cyclic orbit selection
+
+[Bound the cyclic differences in the unprojected metric, then project and translate](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalProjectedCyclicCaps.lean). Under a scaled isometric measurement the resulting price is the initial squared bound times four per difference and the measurement scale. [The orbit theorem now accepts any locally integral spanning list](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadCyclicOrbitTests.lean). The clearing budget is required on the original pool before inserting the list. This route still requires the moment and orbit hypotheses, the unprojected metric calculation and a bound on the clearing cost of the map.
