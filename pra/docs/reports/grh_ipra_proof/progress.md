@@ -6649,3 +6649,7 @@ The [shared case](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgeb
 ## Prove nonvanishing of the full product at the upper cut
 
 [CellSource.full_determinant](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceFullDeterminant.lean) needs only the source geometry, equality with the computed rank and the strict upper branch. [The orthogonal expansion](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceProductSpan.lean) applied to the kernel projection yields a common family. Full independence kills its coefficients, giving a left inverse. The shared branch still needs the corresponding leading minor argument.
+
+## Extend the orthogonality test for shared frames
+
+[minor_perp](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceMinorOrthogonality.lean) restricts both sides of a weighted pairing. [tail_perp](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTailOrthogonality.lean) extends initial vanishing across a common tail. Applying this to the two trace frames remains.

@@ -18569,6 +18569,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalWeightedFrameExpansio
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceProductSpan
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalProductKernel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceFullDeterminant
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTailOrthogonality
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceMinorOrthogonality
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceJoint
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceKernel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPaddedImage
