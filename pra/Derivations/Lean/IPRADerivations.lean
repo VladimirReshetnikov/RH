@@ -19229,6 +19229,9 @@ import IPRADerivations.Combinatorics.WeightedTests.SpreadClearedGains
 import IPRADerivations.Combinatorics.WeightedTests.SpreadUpperMoment
 import IPRADerivations.Combinatorics.WeightedTests.SpreadCoordinatePrice
 import IPRADerivations.Foundations.EvenDifference
+import IPRADerivations.Foundations.ExactSquare
+import IPRADerivations.Foundations.PositiveSquareSum
+import IPRADerivations.Foundations.QuadraticSmoothing
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadPairCofinal
 import IPRADerivations.Combinatorics.WeightedTests.SpreadComputedAllowance
 import IPRADerivations.Combinatorics.WeightedTests.SpreadComputedRates

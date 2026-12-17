@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **448 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **451 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Main themes
 - [Least witness search](BoundedSyntaxSearch.lean) and [minimum scores](BoundedScoreSearch.lean) compile bounded formulas with parameters to primitive-recursive choices.
@@ -17,6 +17,7 @@ This directory contains **448 Lean modules** providing cross-domain iPRA infrast
 
 - [Row bounds](RowLabelBounds.lean) and [direction labels](DirectionLabels.lean) give disjoint intervals for bounded pairs in different blocks.
 - [Even differences](EvenDifference.lean) and half exponents allow exact squaring of powers.
+- [Exact integer roots](ExactSquare.lean) recover a square from its root. [Weighted sums over positive squares](PositiveSquareSum.lean) and [quadratic smoothing](QuadraticSmoothing.lean) use this equality to isolate square contributions.
 - [Exponent order](ExponentOrder.lean) recovers the order of exponents for any base at least two.
 
 - [Consistent contexts](MaximalContexts/Consistent.lean) admit maximal extensions. [Closure](MaximalContexts/Closure.lean) recovers quantifier-free derivations from all such extensions. [Search](MaximalContexts/Search.lean) and [bounded quantifiers](MaximalContexts/Bounded.lean) give term witnesses at internal bounds.
