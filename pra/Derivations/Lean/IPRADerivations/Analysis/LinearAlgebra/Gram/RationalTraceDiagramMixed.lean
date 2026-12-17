@@ -48,12 +48,11 @@ def mixedComparison (d : TraceDiagram n) (r : PairRow n) (z : Mixed n) :=
 def mixed (d : TraceDiagram n) (r : PairRow n) (z : Mixed n) :=
   d.geometry true r z.toWitness ⋏ d.mixedComparison r z
 
-theorem mixed_checks {z : Mixed n} (pos : Γ ⊢[PRAAx] positive r)
-    (ok : Γ ⊢[PRAAx] d.mixed r z) :
+theorem mixed_of_lifts {z : Mixed n} (calcData : Γ ⊢[PRAAx] d.bothLifted true r z.toWitness)
+    (ok : Γ ⊢[PRAAx] d.mixedComparison r z) :
     Γ ⊢[PRAAx] (d.atRow true r).mixed r (d.matrices r z) := by
-  dsimp only [mixed,mixedComparison] at ok
-  ipra_rcases ok as ⟨geo,dl,dr,kr,hg,ig,hB,hw,hs,link,off⟩
-  have calcData := lifts pos geo
+  dsimp only [mixedComparison] at ok
+  ipra_rcases ok as ⟨dl,dr,kr,hg,ig,hB,hw,hs,link,off⟩
   have second := calcData.andE₁
   have both := calcData.andE₂
   have x := TraceLift.change_dimensions both.andE₂.andE₁ (.eqRefl _) dl
@@ -67,6 +66,12 @@ theorem mixed_checks {z : Mixed n} (pos : Γ ⊢[PRAAx] positive r)
   · exact .orI₁ ((congrMul hx (.eqRefl _)).eqTrans (zero_mul _))
   · exact .orI₂ ((congrMul hy (.eqRefl _)).eqTrans (zero_mul _))
 
+theorem mixed_checks {z : Mixed n} (pos : Γ ⊢[PRAAx] positive r)
+    (ok : Γ ⊢[PRAAx] d.mixed r z) :
+    Γ ⊢[PRAAx] (d.atRow true r).mixed r (d.matrices r z) :=
+  mixed_of_lifts (lifts pos ok.andE₁) ok.andE₂
+
+#print axioms mixed_of_lifts
 #print axioms mixed_checks
 
 end LeanProofs.IPRA.Analysis.PairedDiscriminants.TraceDiagram
