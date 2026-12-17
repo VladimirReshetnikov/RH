@@ -5465,3 +5465,7 @@ The index and factor checks now take a rectangular matrix directly. [Column tran
 ## Derive the restricted span identity on both computed cuts
 
 [FrameInput.span](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceFrameInput.lean) reads the inclusion coordinates and ambient coordinates separately. The cut kills both the action difference and the test rows, so two corrections to the ambient identity disappear. [The matrix calculation](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceFrameKernel.lean) concatenates the resulting coordinates and restores the projection term. Both ordinary comparisons now take these equations on the original matrices. The frame columns, their integral values, ambient equations and volume estimates still need to be constructed.
+
+## Use the saturation indices of the supplied frames directly
+
+[FramePair.frames](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTraceFramePair.lean) computes the two costs from the actual columns. Each volume estimate must now cover its exact index. This removes the two free bounds and their comparison proofs, and matches the index used by the geometric frame estimate.

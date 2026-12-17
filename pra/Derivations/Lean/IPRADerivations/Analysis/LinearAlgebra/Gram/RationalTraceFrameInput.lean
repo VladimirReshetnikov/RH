@@ -34,7 +34,9 @@ def assemble (s : FrameInput n) (x : Side n) (b : PTm n) : FrameSpan n :=
   let W := matMul s.ambient x.cut.common s.width b x.cut.p
   {s.toFrameSpan with image := hcatMat s.image W s.width x.generators x.cut.p}
 
-def checks (s : FrameInput n) (x y : Side n) (E F G Q O H U V b j t e d I : PTm n) :=
+def index (s : FrameInput n) (d : PTm n) := frameIndex s.columns d s.width
+
+def checks (s : FrameInput n) (x y : Side n) (E F G Q O H U V b j t e d : PTm n) :=
   let m := x.generators
   let k := y.generators
   let w := s.width
@@ -45,20 +47,19 @@ def checks (s : FrameInput n) (x y : Side n) (E F G Q O H U V b j t e d I : PTm 
     matEq s.inclusion (matMul s.columns s.coords d w m) d m ⋏
     matEq (matMul D s.inclusion d d m) (matMul s.columns s.image d w m) d m ⋏
     FrameSpan.modulo D E O s.columns s.ambient s.difference s.test
-      (matSub U V b b) (forms H x.tests b e) d j b w e ⋏
-    le (frameIndex s.columns d w) I
+      (matSub U V b b) (forms H x.tests b e) d j b w e
 
 theorem span {s : FrameInput n}
     (side : Γ ⊢[PRAAx] x.valid P H U V J O b j t e τ T M N f)
-    (h : Γ ⊢[PRAAx] s.checks x y E F G Q O H U V b j t e d I) :
-    Γ ⊢[PRAAx] (s.assemble x b).checks x y E F G Q j t d I := by
+    (h : Γ ⊢[PRAAx] s.checks x y E F G Q O H U V b j t e d) :
+    Γ ⊢[PRAAx] (s.assemble x b).checks x y E F G Q j t d (s.index d) := by
   dsimp only [checks] at h
-  ipra_rcases h as ⟨iu,fu,ib,ic,gb,ul,first,src,cap⟩
+  ipra_rcases h as ⟨iu,fu,ib,ic,gb,ul,first,src⟩
   have prep := side.andE₁.andE₂.andE₂.andE₂
   have second := FrameSpan.restrict src side.andE₂.andE₂.andE₂.andE₁
     (x.cut.common_zero prep.andE₁) prep.andE₂.andE₁
   have eq := FrameSpan.restore (FrameSpan.combine first second)
-  exact .andI iu (.andI fu (.andI ib (.andI ic (.andI gb (.andI ul (.andI eq cap))))))
+  exact .andI iu (.andI fu (.andI ib (.andI ic (.andI gb (.andI ul (.andI eq (le_refl _)))))))
 
 #print axioms span
 
