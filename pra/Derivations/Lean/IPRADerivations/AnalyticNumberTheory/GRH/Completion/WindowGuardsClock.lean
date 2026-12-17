@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.WindowLogNode
-import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.SlackRemoval.RationalClosure
+import IPRADerivations.Analysis.Inequalities.NonnegativeArithmetic.DyadicBounds
 
 /-!
 # The log and kernel clock guards from one linear lower bound on each clock
@@ -12,9 +12,9 @@ Notation as in `WindowLogNode`: at the base datum `x` the base grid `g₀` has t
   `3^V · 7u · 2^(S+4) ≤ 2^P v'`;
   `3^V · 7u · 2^(S+4) ≤ 2^q v'`, `S + 4 ≤ q`, `8(B'+1) ≤ 2^q`, `2(B+1) · 2^(S+2) · 2B' ≤ 2^q`.
 
-All left sides are nondecreasing in `U` and `S`. Proved here, as object derivations for free terms:
+All left sides are nondecreasing in `U` and `S`. The clock guards use the following dyadic bounds.
 
-* `three_pow_le`, `le_unit_self`, `three_pow_mul_le`, `seven_le`: `3^a ≤ 2^(2a)`, `a ≤ 2^a`,
+* From `DyadicBounds`, `three_pow_le`, `le_unit_self`, `three_pow_mul_le`, `seven_le`: `3^a ≤ 2^(2a)`, `a ≤ 2^a`,
   `3^a a ≤ 2^(3a)`, `7u ≤ 2^(u+3)`;
 * `log_clock_guard`: for `U ≤ Ū`, `S ≤ S̄`, `1 ≤ v'` and
 
@@ -47,46 +47,8 @@ open WindowLogNode (logClockGuard kernelGuard)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-/-! ### Powers of two -/
-
-theorem unit_congr {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) : Γ ⊢[PRAAx] unit a ≐ unit b :=
-  congrAp2 powF h (.eqRefl _)
-
-theorem unit_add (a b : PTm n) : Γ ⊢[PRAAx] unit (a+b) ≐ unit a*unit b := pw_add two a b
-
-theorem unit_mono {a b : PTm n} (h : Γ ⊢[PRAAx] le a b) : Γ ⊢[PRAAx] le (unit a) (unit b) :=
-  pw_le_pw_exp Common.one_le_two h
-
-theorem unit_le_mul (a : PTm n) {v : PTm n} (hv : Γ ⊢[PRAAx] le one v) : Γ ⊢[PRAAx] le (unit a) (unit a*v) :=
-  le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left (unit a) hv)
-
-theorem unit_five : Γ ⊢[PRAAx] unit (num 5 : PTm n) ≐ num 32 := pw_numeral 2 5
-
-/-- `3^a ≤ 2^(2a)`. -/
-theorem three_pow_le (a : PTm n) : Γ ⊢[PRAAx] le (pw (num 3) a) (unit (two*a)) :=
-  le_congr (.eqRefl _) (pw_pow two two a)
-    (pw_le_pw a (le_congr (.eqRefl _) (Common.pw_two two).eqSymm (by ipra_le!)))
-
-/-- `a ≤ 2^a`. -/
-theorem le_unit_self (a : PTm n) : Γ ⊢[PRAAx] le a (unit a) :=
-  le_trans (le_succ_self a) (RationalClosure.succ_le_two_pow a)
-
-/-- `3^a · a ≤ 2^(3a)`. -/
-theorem three_pow_mul_le (a : PTm n) : Γ ⊢[PRAAx] le (pw (num 3) a*a) (unit (num 3*a)) :=
-  le_congr (.eqRefl _) ((unit_add (two*a) a).eqSymm.eqTrans (unit_congr (by ipra_ring)))
-    (Common.mul_le_mul (three_pow_le a) (le_unit_self a))
-
-/-- `7u ≤ 2^(u+3)`. -/
-theorem seven_le (u : PTm n) : Γ ⊢[PRAAx] le (num 7*u) (unit (u+num 3)) :=
-  le_congr (.eqRefl _) ((unit_add u (num 3)).eqTrans (congrMul (.eqRefl _) (pw_numeral 2 3))).eqSymm
-    (by ipra_le! with [le_unit_self (Γ := Γ) u] : Γ ⊢[PRAAx] le (num 7*u) (unit u*num 8))
-
-/-- `3^V · 7u · 2^(S+4) ≤ 2^(2V + (u+3) + (S+4))`. -/
-theorem base_le (V u S : PTm n) :
-    Γ ⊢[PRAAx] le (pw (num 3) V*(num 7*u)*unit (succ (succ (succ (succ S)))))
-      (unit (two*V+(u+num 3)+succ (succ (succ (succ S))))) :=
-  le_congr (.eqRefl _) ((unit_add _ _).eqTrans (congrMul (unit_add _ _) (.eqRefl _))).eqSymm
-    (Common.mul_le_mul (Common.mul_le_mul (three_pow_le V) (seven_le u)) (le_refl _))
+export DyadicBounds (unit_congr unit_add unit_mono unit_le_mul unit_five three_pow_le
+  le_unit_self three_pow_mul_le seven_le base_le)
 
 /-! ### The log clock guard -/
 

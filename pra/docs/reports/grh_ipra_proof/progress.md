@@ -7590,3 +7590,7 @@ Each new module elaborated alone against cached imports, exit 0, no warnings; `#
 ## Bound the number of unit classes by the modulus
 
 [The totient count](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Totient/Totient.lean) is bounded by the length of its defining sum, including at modulus zero. [The sieve bound](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/Sieve/Weights/SieveWeightFacts.lean) now uses the same general result. This gives the factor needed to compare the number of places with the conductor.
+
+## Share the elementary bounds for powers of two
+
+[Dyadic bounds](../../../Derivations/Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/DyadicBounds.lean) now supply the window clocks and the precision bound on a twisted source. The two copies of the bound of an integer by its own power of two use a single theorem. The source cutoff also uses the general totient bound.

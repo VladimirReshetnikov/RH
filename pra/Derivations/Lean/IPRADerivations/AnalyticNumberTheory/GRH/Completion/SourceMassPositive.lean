@@ -1,7 +1,7 @@
+import IPRADerivations.Analysis.Inequalities.NonnegativeArithmetic.DyadicBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceMassGrid
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.WideRightConcrete
-import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.TotientCorollaries
-import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.EulerProduct
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.Totient
 
 /-!
 # The concrete twisted sources have positive mass
@@ -17,9 +17,9 @@ source cutoff `N = E^b`, `E = decayCutoff q b b m = 2^{2K}`, `K = C₀ + t ≥ C
 
   `d^{φ(q)} ≤ d^q ≤ (2^d)^q = 2^{dq} ≤ 2^{2K·b} = N`   once `d·q ≤ 2^{m+3}`.
 
-* `phi_le_self`: `φ(q) ≤ q` for `q ≥ 1`.
+* `Totient.phi_le_self` gives `φ(q) ≤ q` for every `q`.
 * `cutoff_covers`: `d^{φ(q)} ≤ gridCutoff q b m` for `q, d, b ≥ 1` and `d·q ≤ 2^{m+3}`.
-* `precision_covers`: `d·q ≤ m` implies `d·q ≤ 2^{m+3}`.
+* `DyadicBounds.precision_covers` shows that `d·q ≤ m` implies `d·q ≤ 2^{m+3}`.
 * `mass_positive`: `1 ≤ mass (decayGrid q d a b j H m) x` at `x = var 0`.
 * `mass_positive_wide`: `1 ≤ mass (wideGrid S q d a b j H m) x` at `x = var 0`.
 
@@ -42,38 +42,31 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceMassPositive
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi totBody)
+open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open DecayGridConcrete (decayGrid decayPoint gridCutoff scalarAt_var)
-open DecayScheduleFeasible (decayConst decayExponent le_unit_self cutoff_power)
+open DecayScheduleFeasible (decayConst decayExponent cutoff_power)
+open DyadicBounds (le_unit_self)
 open PrimeRemainderMellinPrimePrimitive (mass)
 open SignedGammaWindowSelection.Grid (scalarAt)
 open SourceMassGrid (mass_positive_grid)
 open SourceMassRow (two_le_prime)
 open WideRightConcrete (wideGrid widePoint)
 
+export LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi_le_self)
+export DyadicBounds (precision_covers)
+
 section General
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-/-- `φ(q) ≤ q` for `q ≥ 1`. -/
-theorem phi_le_self {q : PTm n} (hq : Γ ⊢[PRAAx] le one q) : Γ ⊢[PRAAx] le (phi q) q := by
-  refine .orE (lt_or_le one q) (le_of_lt (TotientCorollaries.phi_lt Prf.hyp0)) ?_
-  have e : (le q one :: Γ) ⊢[PRAAx] q ≐ one := le_antisymm Prf.hyp0 hq.wk
-  exact le_congr ((congrAp2 (sumF totBody) e e).eqTrans EulerProduct.phi_one).eqSymm (.eqRefl _) hq.wk
-
-/-- `d·q ≤ m` implies `d·q ≤ 2^{m+3}`. -/
-theorem precision_covers {d q m : PTm n} (h : Γ ⊢[PRAAx] le (d*q) m) :
-    Γ ⊢[PRAAx] le (d*q) (unit (succ m+two)) := by
-  ipra_le! with [h, le_unit_self (Γ := Γ) (succ m+two)]
-
 /-- **The source cutoff of the schedule reaches `d^{φ(q)}`** once `d·q ≤ 2^{m+3}`. -/
-theorem cutoff_covers (q d b m : PTm n) (hq : Γ ⊢[PRAAx] le one q) (hd : Γ ⊢[PRAAx] le one d)
+theorem cutoff_covers (q d b m : PTm n) (_hq : Γ ⊢[PRAAx] le one q) (hd : Γ ⊢[PRAAx] le one d)
     (hb : Γ ⊢[PRAAx] le one b) (hdq : Γ ⊢[PRAAx] le (d*q) (unit (succ m+two))) :
     Γ ⊢[PRAAx] le (pw d (phi q)) (gridCutoff q b m) := by
   let K := decayExponent q b b m
   have hK : Γ ⊢[PRAAx] le (unit (succ m+two)) K := by dsimp only [K]; unfold decayExponent decayConst; ipra_le!
-  exact le_trans (pw_le_pw_exp hd (phi_le_self hq))
+  exact le_trans (pw_le_pw_exp hd (Totient.phi_le_self q))
     (le_trans (pw_le_pw q (le_unit_self d))
       (le_congr (pw_pow two d q).eqSymm (cutoff_power q b b m).eqSymm
         (pw_le_pw_exp Common.one_le_two (by ipra_le! with [hdq, hK, mul_le_mul_left (K+K) hb] : Γ ⊢[PRAAx] le (d*q) ((K+K)*b)))))

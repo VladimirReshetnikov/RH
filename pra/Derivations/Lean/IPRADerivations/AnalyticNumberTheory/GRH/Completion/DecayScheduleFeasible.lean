@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Inequalities.NonnegativeArithmetic.DyadicBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.DecayScheduleSmall
 
 /-!
@@ -82,8 +83,7 @@ def decayLog (q b W m : PTm n) : PTm n := (decayExponent q b W m+decayExponent q
 
 /-! ### The lower bounds hold -/
 
-theorem le_unit_self (K : PTm n) : Γ ⊢[PRAAx] le K (unit K) :=
-  le_trans (le_succ_self K) (RationalClosure.succ_le_two_pow K)
+export DyadicBounds (le_unit_self)
 
 theorem const_positive (q b W m : PTm n) : Γ ⊢[PRAAx] le one (decayConst q b W m) :=
   positive_product _ _ (positive_product _ _ (Common.one_le_succ _) (le_add_left one _)) (unit_positive _)
