@@ -10688,3 +10688,7 @@ None of the inputs is produced.
 ## Reindex a rectangular block by its companion shear
 
 [The permutation proof](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTwistPermutation.lean) recovers successive rows from the image using the invertible row companion. The quotient matrix can be arbitrary.
+
+## Canonical starting forms
+
+[The calibrated determinant calculation](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCalibratedDeterminants.lean) cancels the determinant of the starting form. [The scalar theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexTwistTarget.lean) consequently uses identity forms. The level operators and scalars still enter the direct comparison.
