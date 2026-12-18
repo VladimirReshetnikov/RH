@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,386 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,387 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -108,6 +108,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Bound a discarded coefficient by disjoint rank](SpreadSplitBesselCoefficient.lean) at either of the two levels.
 [Check the coefficient tests from the retained seed orbit](SpreadSplitBesselSeeds.lean) or any family annihilated by the complementary projector.
 [Pay the level cost](OrdinaryQueryBesselLevel.lean) and [supply enough places](OrdinaryQueryBesselPlaces.lean) at either window prime.
+[Compute the exact sample size and its index in the full pair of groups](OrdinaryQueryBesselCount.lean).
 [Check both sets of coefficients from seed ranks](OrdinaryQuerySeeds.lean) in the two ordinary windows.
 [Use only the two single-prime ranks](OrdinaryQueryLocalSeeds.lean) by lifting the seed families.
 [Control the discarded dimension by two one-place degree sums](SpreadSplitBesselAggregate.lean).

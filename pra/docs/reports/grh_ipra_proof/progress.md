@@ -8604,3 +8604,7 @@ Compiled alone against a cache built from the tree at `7fb623a1d` plus older obj
 ## Use the scheduled block allowance at each prime
 
 [The scheduled cost](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexScheduledAllowance.lean) bounds the extra valuation of the first selected column over the fixed reader. The multiplier comes from [the last invariant factor](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBudgetScale.lean) and works [throughout greedy selection](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalGreedyBudgetPrice.lean). The four remaining comparisons still need arithmetic estimates.
+
+## Factor the full order by the Bessel sample at the query
+
+[The index formula](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitBesselIndex.lean) separates the middle dimensions and the free entries from the full group order. [At both query primes](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryBesselCount.lean) this gives the equality of the full size with the sample size times the product of two explicit indices.
