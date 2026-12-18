@@ -9568,3 +9568,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Evaluate squarefree Green character degrees and parabolic flag stabilizers
 
 [Ceiling division](../../../Derivations/Lean/IPRADerivations/Foundations/CeilingDivision.lean) moves the upward quotient `ceilDiv` to Foundations. [Exact squarefree Green degrees](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSquarefreeDegree.lean) combine the factored tuple group order with squarefree quotient-unit divisibility to evaluate the ceiling-divided Green character degree across arbitrary `s`-place squarefree monic tuples. [Parabolic flag combinatorics](../../../Derivations/Lean/IPRADerivations/Combinatorics/ParabolicFlags.lean) prove multi-step parabolic orbit-stabilizer and `Q`-multinomial factorizations, the cleared cuspidal origin degree identity `m_n ∏_i τ_{b_i}(1) = |Stab(ℱ)| · D_c`, and the diagonal/off-diagonal square decomposition characterizing unsplit two-flag contingency rows.
+
+## Sum the single-lift inequalities without spending the reserve
+
+[The indexed lift estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeFactors.lean) works with a comparison and five inverse families under a single bounded index. The common parity, direction and reserve conditions are reused for all lifts. Each retains its full allowance for a later change of multiplier.

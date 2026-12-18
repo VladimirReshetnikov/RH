@@ -71,6 +71,22 @@ private theorem unshift (t : PTm 1) : Syn.subst coordinates (Syn.shift t) = atIn
   fin_cases i
   rfl
 
+theorem index_lt (m : PTm 1) : indexed Γ m ⊢[PRAAx] lt (fstT (var 0)) (atIndex m) := by
+  have h : indexed Γ m ⊢[PRAAx] (lt (var 0) (Syn.shift m)).subst coordinates := Prf.hyp0
+  rw [subst_lt,Syn.subst_var,unshift] at h
+  exact h
+
+theorem at_index (m : PTm 1) {A : Fm PTm 1} (h : Γ ⊢[PRAAx] A) :
+    indexed Γ m ⊢[PRAAx] A.subst (fun _ => sndT (var 0)) := by
+  have p := (h.shift.wk (ψ := lt (var 0) (Syn.shift m))).subst coordinates
+  have sub : (fun i : Fin 1 => Syn.subst coordinates (var i.succ)) =
+      fun _ => sndT (var 0 : PTm 1) := by
+    funext i
+    fin_cases i
+    rfl
+  rw [Fm.shift,Fm.subst_subst,sub] at p
+  exact p
+
 private theorem unshiftZ (t : ZT 1) :
     (t.subst (fun i => var i.succ)).subst coordinates = atIndexZ t := by
   exact congrArg₂ ZT.mk (unshift t.pos) (unshift t.neg)
@@ -93,6 +109,8 @@ theorem factors_of_indexed {s : Scale} {m : PTm 1} {a R : ZB} {u : PTm 2} {H : Z
   unfold indexed coordinates at h eq
   ipra_zle zsl h with -𝔞 (atIndex s.K*atIndex s.U)*ZT.toZ_eq eq
 
+#print axioms index_lt
+#print axioms at_index
 #print axioms read_row
 #print axioms index_column
 #print axioms factors_of_indexed
