@@ -11061,3 +11061,7 @@ The order condition and the slope check over the tower follow from the same stat
 ## No auxiliary pivot hypotheses on the scalar target
 
 [The dictionary target](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexDictionaryTarget.lean) accepts one template per class and an arbitrary list of dictionary indices. Positivity of the class count follows from the actual coefficient rank. Neither pivot test is needed. The list must still produce full coefficient rank, and the response and weighted height estimates remain open.
+
+## Invariance on the next enlarged frame
+
+[The shear extension](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearExtension.lean) carries invariance from a frame P to the concatenation of the initial frame and gP. It applies without any independence assumption on the enlarged family.
