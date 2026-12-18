@@ -10551,3 +10551,7 @@ The curve rows, the divisibility tests, the integrality bound and the entry equa
 ## Sum the clipped valuations
 
 [The total bound](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Valuations/CyclotomicAverage/Iteration.lean) controls the full cyclotomic grid by the number of samples times the Gauss allowance plus a charge for each step of deflation. The last minimizing index bounds the number of steps.
+
+## Compute the dyadic norm in the scalar comparison
+
+[The schedule](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeScheduledPrices.lean) first bounds the digits independently of the mesh. It then chooses the mesh and the least power of two covering the required ratio. [The scalar theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexTwistTarget.lean) uses the resulting single signed inequality.

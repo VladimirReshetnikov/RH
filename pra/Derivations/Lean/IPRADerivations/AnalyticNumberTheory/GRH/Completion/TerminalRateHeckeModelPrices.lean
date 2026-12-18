@@ -208,8 +208,8 @@ theorem prices_of_allowances
     (periodAt s x t D c.mesh c.horizon) E R sources.andE₁ sources.andE₂ high hq hp qwin pwin range norm
   exact measured_parts s x t B D r v z F F d.F.count d.H.count I.norm I.projection I.offset
     I.auxValue I.ramValue I.scaleLeft I.scaleRight I.imageBound H (succ R) (pred S.index.index.N) I.norm.mainNum
-    I.compare I.charges I.cost I.rows left right sources.andE₁ sources.andE₂ large div hB degree
-    bounds hq hp qwin pwin tests read price image scalar pair cmp real finite
+    (I.norm.size H) I.compare I.charges I.cost I.rows left right sources.andE₁ sources.andE₂ large div hB degree
+    bounds hq hp qwin pwin tests (le_refl _) read price image scalar pair cmp real finite
 
 theorem prices_supported
     (left : s.leftModulus = num 18480) (right : s.rightModulus = one)

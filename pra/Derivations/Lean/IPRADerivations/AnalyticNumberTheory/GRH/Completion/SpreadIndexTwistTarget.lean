@@ -3,7 +3,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexTwistPool
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexTwistPrimes
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexPairedGrid
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexTwistPrice
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateHeckePlaneBalance
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateHeckeScheduledPrices
 
 /-! # Compute the orbit grid and projection costs from the polynomial and local data -/
 
@@ -16,8 +16,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadRamifiedIndex
 open_ipra
 open TerminalIndexNorm (Stacks gammaRatio volumeRatio)
 open TerminalLatticeSample (fixed unitData unitArch withUnitEntry)
-open SignedPrimeHeight (indexed atIndex)
-open TerminalRateHeckeBudget (CyclicInputs LocalField PriceInputs FlatRows pairs localChart)
+open SignedPrimeHeight (indexed)
+open TerminalRateHeckeBudget (CyclicInputs LocalField PriceInputs pairs localChart)
 open PrimeRemainderAdmissibleRanks (auxiliaryRank)
 open PrimeRemainderCenterName (source)
 open PrimeRemainderCofinalPlaces (cutoffWithPlaces)
@@ -40,7 +40,7 @@ variable {Γ : List (Fm PTm 1)} (S : Inputs) (t seed : PTm 1)
 
 theorem scalar11_of_paired_orbit (O₀ : OrbitWitness)
     (T₀ : Stacks) (d : CyclicInputs) (E : LocalField)
-    (I₀ : PriceInputs) (B : FlatRows) (Z : PTm 2) (u w : ZB)
+    (I₀ : PriceInputs) (Z : PTm 2) (u w : ZB)
     (C i X Y₀ : PTm 1)
     (left : S.leftModulus = num 18480) (right : S.rightModulus = one)
     (sources : Γ ⊢[PRAAx] source S.leftModulus S.twist ⋏ source S.rightModulus S.twist)
@@ -80,10 +80,8 @@ theorem scalar11_of_paired_orbit (O₀ : OrbitWitness)
     let P := E.power N
     let R := (d.inputs E a₀ N).models N
     let z := localChart o P τ s r a₀ G Q
-    let X₀ := I₀.withBalance B S t M D z F.columns q₁ q₂ X Y₀
-    let J₀ := X₀.withPlane S t M D z q₁ q₂ X Y₀
-    let I₁ := J₀.withFlat B S t M D z q₁ q₂
-    let I := I₁.reserved S t M D q₁ q₂
+    let I₁ := I₀.withScheduled R S t M D r z F.columns q₁ q₂ X Y₀
+    let I := I₁.envelope S t M D q₁ q₂
     let W := R.extra S t M o z F.columns I
     let y := reserveChart z W
     let c := orbitAllowance S t M D r y
@@ -105,15 +103,12 @@ theorem scalar11_of_paired_orbit (O₀ : OrbitWitness)
     (Γ ⊢[PRAAx] d.U.L.energies Z u w I.cost o.lifts d.U.u K (var 0)) →
     (Γ ⊢[PRAAx] d.U.L.tailTests o.lifts d.U.u N) →
     (Γ ⊢[PRAAx] d.tests E a₀ G Q q₁ q₂ o.lifts N I.rows) →
-    let n := atIndex (quo o.rank two)
     let Δ := indexed Γ o.lifts
-    let Λ := indexed Δ n
-    (Δ ⊢[PRAAx] I₀.balanceTest B R S t M D r z F.columns q₁ q₂ X Y₀) →
-    (Λ ⊢[PRAAx] J₀.flatNormTests B R S t M D r z F.columns q₁ q₂) →
+    (Δ ⊢[PRAAx] I₀.scheduledTest R S t M D r z F.columns q₁ q₂ X Y₀) →
     (Γ ⊢[PRAAx] scalarAtCutoff11 S t M) := by
-  intro x q₁ q₂ D O M r τ s U H F L₀ tail p o K a L a₀ T G Q N P R z X₀ J₀ I₁ I W y c v A fill b f Y P₀ j U₀ u₀ orbit field
+  intro x q₁ q₂ D O M r τ s U H F L₀ tail p o K a L a₀ T G Q N P R z I₁ I W y c v A fill b f Y P₀ j U₀ u₀ orbit field
     sides regular cols
-    countF countH energy tailTests tests n Δ Λ comp norm
+    countF countH energy tailTests tests Δ comp
   have pairBounds := level_primes S x t left sources large div
   have hq : Γ ⊢[PRAAx] le two q₁ := pairBounds.andE₁.andE₁.andE₁
   have hp : Γ ⊢[PRAAx] le two q₂ := pairBounds.andE₁.andE₂.andE₁
@@ -129,9 +124,8 @@ theorem scalar11_of_paired_orbit (O₀ : OrbitWitness)
   have h := O₀.paired_grid S t D C r (O₀.paired_rank S t D C) f b i
     hi hn sizes.andE₁ sizes.andE₂ orbit rank field O.filling_cap conj regular
   have hM : Γ ⊢[PRAAx] le one M := orbit.andE₁.andE₁
-  have cmp := I₀.comparison_of_balance B R S t M D r z F.columns q₁ q₂ X Y₀ hq hp comp
-  have price := X₀.prices_of_plane B R S t M D r z F.columns q₁ q₂ X Y₀
-    left right sources large div hM field.andE₁ bounds hq hp qwin pwin odd classes cmp norm
+  have price := I₀.prices_of_scheduled R S t M D r z F.columns q₁ q₂ X Y₀
+    left right sources large div hM field.andE₁ bounds hq hp qwin pwin odd classes comp
   let W₁ := O.peakMass S t D
   let R₀ := O.response S t D K c
   have hK := (TerminalRateClearing.exact_scale S x t M sources.andE₁ sources.andE₂ places hM).andE₁

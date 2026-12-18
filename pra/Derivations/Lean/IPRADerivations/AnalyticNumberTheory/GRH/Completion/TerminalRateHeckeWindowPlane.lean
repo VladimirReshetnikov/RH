@@ -75,7 +75,7 @@ theorem window_reference_positive
   simpa only [atIndex,scalarAt,subst_le,one,PTm.subst_succ,PTm.subst_zero]
     using at_index o.lifts (paired_positive (num 4) hq hp)
 
-theorem allowanceTests_of_plane
+theorem tests_of_plane
     (right : s.rightModulus = one)
     (srcF : Γ ⊢[PRAAx] source s.leftModulus s.twist)
     (srcG : Γ ⊢[PRAAx] source s.rightModulus s.twist)
@@ -90,9 +90,14 @@ theorem allowanceTests_of_plane
     let o := data s x t B (level s x t D)
     let Δ := indexed Γ o.lifts
     let P := I.withPlane s t B D z q₁ q₂ O J
-    (Δ ⊢[PRAAx] P.comparisonTests d s t B D r z v q₁ q₂) →
-    (Δ ⊢[PRAAx] P.allowanceTests d s t B D r z v q₁ q₂) := by
-  intro x o Δ P comp
+    let n := quo o.rank two
+    let N := atIndex (z.extent o)
+    let c := atIndex z.clearing
+    Δ ⊢[PRAAx] twoAllowances (scale o z one one one one) P.auxValue P.ramValue
+      (pairedOrder q₁ q₂ (num 4)) o.lifts n ⋏
+      (le one P.imageBound ⋏ le P.imageBound (pw two (c*atIndex (digits s x t B (level s x t D))))) ⋏
+      P.projection.tests (atIndex n) N P.imageBound := by
+  intro x o Δ P _ _ _
   let a := auxiliaryRank x
   let L := defectFactor o.placeCount o.lifts
   let u := twistCount a
@@ -117,8 +122,30 @@ theorem allowanceTests_of_plane
     (window_reference_positive s t B D z q₁ q₂ hq hp)
   exact .andI (.andI (repeat_allowance n N c order)
     (repeat_allowance (num 5*atIndex o.lifts) N c order))
-    (.andI (.andI (mixed_pos _ _ _ _ _ _ _) price) (.andI tests comp))
+    (.andI (.andI (mixed_pos _ _ _ _ _ _ _) price) tests)
 
+theorem allowanceTests_of_plane
+    (right : s.rightModulus = one)
+    (srcF : Γ ⊢[PRAAx] source s.leftModulus s.twist)
+    (srcG : Γ ⊢[PRAAx] source s.rightModulus s.twist)
+    (large : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) cutoffCoordinate)
+    (hB : Γ ⊢[PRAAx] le one B)
+    (hq : Γ ⊢[PRAAx] le two q₁) (hp : Γ ⊢[PRAAx] le two q₂)
+    (qwin : Γ ⊢[PRAAx] le q₁ (pw (cofinalBase s cutoffCoordinate t) (num 11)))
+    (pwin : Γ ⊢[PRAAx] le q₂ (pw (cofinalBase s cutoffCoordinate t) (num 11)))
+    (odd : Γ ⊢[PRAAx] classBound O cutoffCoordinate)
+    (classes : Γ ⊢[PRAAx] classBound J cutoffCoordinate) :
+    let x := cutoffCoordinate
+    let o := data s x t B (level s x t D)
+    let Δ := indexed Γ o.lifts
+    let P := I.withPlane s t B D z q₁ q₂ O J
+    (Δ ⊢[PRAAx] P.comparisonTests d s t B D r z v q₁ q₂) →
+    (Δ ⊢[PRAAx] P.allowanceTests d s t B D r z v q₁ q₂) := by
+  intro x o Δ P comp
+  have h := I.tests_of_plane s t B D z q₁ q₂ O J right srcF srcG large hB hq hp qwin pwin odd classes
+  exact .andI h.andE₁ (.andI h.andE₂.andE₁ (.andI h.andE₂.andE₂ comp))
+
+#print axioms tests_of_plane
 #print axioms window_reference_positive
 #print axioms allowanceTests_of_plane
 

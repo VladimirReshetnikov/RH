@@ -4,7 +4,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateHeckeNorm
 
 /-! # A single schedule for the five inverse rows
 
-First compute a reserve independent of the mesh. It pays for both
+First compute a reserve from a norm size bound independent of the mesh. It pays for both
 test-form multipliers and for all the clearing multipliers of the
 main norms. The prime observations only see the signed charges,
 so they can be checked before adding this reserve. -/
@@ -54,7 +54,7 @@ def NormInput.reserve (A : NormInput) (m n H : PTm 1) := pairDigits m n (A.size 
 
 theorem measured_parts (s : Inputs) (x t B D r v : PTm 1) (z : Chart)
     (F G : Family) (i j : PTm 1) (A : NormInput) (P : Projection 2)
-    (a u w : PTm 2) (d g Q H U₀ b k : PTm 1)
+    (a u w : PTm 2) (d g Q H U₀ b k X : PTm 1)
     (h : ZT 1) (charges Y R : ZB)
     {q₁ q₂ : PTm 1}
     (left : s.leftModulus = num 18480) (right : s.rightModulus = one)
@@ -72,7 +72,7 @@ theorem measured_parts (s : Inputs) (x t B D r v : PTm 1) (z : Chart)
     let o := data s x t B p
     let n := quo o.rank two
     let Z := digits s x t B p
-    let Z₀ := A.reserve o.lifts n H
+    let Z₀ := pairDigits o.lifts n X
     let data₀ := readingsData F i A P u w h charges Y R
     let data₁ := data₀.padRows (Z+Z₀)
     let y := jointChart z (data₁.table o v) G j
@@ -88,6 +88,7 @@ theorem measured_parts (s : Inputs) (x t B D r v : PTm 1) (z : Chart)
     let Δ := indexed Γ o.lifts
     let Λ := indexed Δ (atIndex n)
     (Δ ⊢[PRAAx] twoAllowances S u w (pairedOrder q₁ q₂ (num 4)) o.lifts n) →
+    (Λ ⊢[PRAAx] le (A.size H) X) →
     (Λ ⊢[PRAAx] A.readings S (length o.places) f o.base (offWeight x o.far o.base)
       (auxiliaryRank x) (pw x (num 34)) (fact o.far) c.mesh c.horizon
       (periodAt s x t D c.mesh c.horizon) E H U₀ b k) →
@@ -105,7 +106,7 @@ theorem measured_parts (s : Inputs) (x t B D r v : PTm 1) (z : Chart)
       S.index.N) →
     (Δ ⊢[PRAAx] data₁.parts.tests S data₁.cost data₁.rows T o.placeCount o.lifts
       o.base o.far (auxiliaryRank x) β n J U v) := by
-  intro p o n Z Z₀ data₀ data₁ y c K f E T S β U J Δ Λ tests norm price image scalar pair cmp real finite
+  intro p o n Z Z₀ data₀ data₁ y c K f E T S β U J Δ Λ tests size norm price image scalar pair cmp real finite
   have places : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) x :=
     le_trans (le_add_right _ _) (le_trans (le_add_right _ _) large)
   have orig : Γ ⊢[PRAAx] dvd (num 18480) s.leftModulus := by
@@ -120,8 +121,9 @@ theorem measured_parts (s : Inputs) (x t B D r v : PTm 1) (z : Chart)
       (le_trans cut.andE₂.andE₂.andE₂.andE₁ hp)
   have hK := (TerminalRateClearing.exact_scale s x t B srcF srcG places hB).andE₁
   have room := padded_mesh s x t B p D r v (Z+Z₀) z data₀ G j hK degree primeSize
-  have mesh := digits_fit (m := o.lifts) (n := n) (M := c.mesh) (A.size H)
+  have cap := digits_fit (m := o.lifts) (n := n) (M := c.mesh) X
     (show Γ ⊢[PRAAx] le Z₀ c.mesh from le_trans (by ipra_le!) room)
+  have mesh := le_trans size cap
   have ht : Γ ⊢[PRAAx] le one (S.U*S.F) :=
     (norm_reserve s x t B p D r y left right srcF srcG places hB).andE₁
   have ti : Λ ⊢[PRAAx] le one (S.index.index.U*S.index.index.F) := by
