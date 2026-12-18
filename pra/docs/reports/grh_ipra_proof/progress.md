@@ -9492,3 +9492,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Compensate the inverse scalar ratio
 
 [The test-column bound](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalProjectedRatio.lean) separates the valuation of the common multiplier from the varying scalar. It keeps the power of the ramified term explicit.
+
+## Recover the volume inequality on the actual mesh
+
+[The signed chain height](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeHeight.lean) suffices for the volume clause of the rate test. This uses the actual degree, power, horizon and extent of the embedding table. The remaining height premise includes the full negative direction amount.
