@@ -16,7 +16,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRateHeckeBudget
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open RationalDivision (divide reciprocal subst_reciprocal)
+open RationalArgmin (rationalEq)
+open RationalDivision (divide reciprocal subst_reciprocal rationalEq_refl)
 open RationalFinitePart (family)
 open RationalGaussianEmbedding (scalarOne)
 open RationalLiftCompression (Lift)
@@ -48,14 +49,15 @@ def prices : PriceInputs :=
   let r := d.X.rows d.cyclic.U (a.degree*b.power N)
   { d.cyclic.finiteInputs b a N K with charges := r, rows := r }
 
-def tests :=
+def levelTests :=
   let D := a.degree
   let n := b.size D
   let ref := constant (divide d.X.scalar scalarOne) n
-  regular d.L.factor m d.u ⋏
   d.X.levels a.columnCount m N
     (b.reads D G V ⋏ coefficients (var 0) (reciprocal (divide (d.X.volume m) scalarOne)) b.volume n)
     (d.F.tests b D ref one q p ⋏ d.H.tests b D (b.A D) two q p)
+
+def tests := regular d.L.factor m d.u ⋏ d.levelTests b a G V q p m N
 
 private theorem lattice_of_eq {n : ℕ} {Δ : List (Fm PTm n)} {f : PTm 2}
     {ℓ F A B j k x t : PTm n} (e : Δ ⊢[PRAAx] A ≐ B)
@@ -64,13 +66,17 @@ private theorem lattice_of_eq {n : ℕ} {Δ : List (Fm PTm n)} {f : PTm 2}
   ipra_rw [e] using [subst_lattice,subst_comparison,subst_constant]
   exact h
 
-theorem tests_scalar (hv : Γ ⊢[PRAAx] le one a.columnCount)
-    (h : Γ ⊢[PRAAx] d.tests b a G V q p m N) :
-    Γ ⊢[PRAAx] d.cyclic.tests b a G V q p m N (d.prices b a N K).rows := by
-  apply d.X.charged d.cyclic.U (a.degree*b.power N) hv
+theorem tests_using (M : PTm 2)
+    (e : ∀ {Δ : List (Fm PTm 3)}, Δ ⊢[PRAAx] rationalEq
+      (inst2 d.L.factor (var 0) (Syn.shift (Syn.shift d.u)))
+      (inst2 M (var 0) (Syn.shift (Syn.shift d.u))))
+    (hv : Γ ⊢[PRAAx] le one a.columnCount)
+    (h : Γ ⊢[PRAAx] d.levelTests b a G V q p m N) :
+    Γ ⊢[PRAAx] d.cyclic.tests b a G V q p m N (d.X.directRows M d.u (a.degree*b.power N)) := by
+  apply d.X.charged_using d.cyclic.U M (a.degree*b.power N) e hv
   unfold ScalarLevel.levels
   ipra_enter [hi,hp] with [hv]
-  have t := (h.andE₂.allOpen.wk.wk.impE hi).impE hp
+  have t := (h.allOpen.wk.wk.impE hi).impE hp
   ipra_rcases t as ⟨req,read,slots⟩
   have hd := le_congr (.eqRefl _) req.andE₁.eqSymm hv
   refine .andI req (.andI (.andI read.andE₁ ?_) (.andI ?_ slots.andE₂))
@@ -82,10 +88,16 @@ theorem tests_scalar (hv : Γ ⊢[PRAAx] le one a.columnCount)
     refine .andI u.andE₁ (.andI u.andE₂.andE₁ (.andI u.andE₂.andE₂.andE₁ ?_))
     exact lattice_of_eq (d.X.scalar_ratio m) u.andE₂.andE₂.andE₂
 
+theorem tests_scalar (hv : Γ ⊢[PRAAx] le one a.columnCount)
+    (h : Γ ⊢[PRAAx] d.tests b a G V q p m N) :
+    Γ ⊢[PRAAx] d.cyclic.tests b a G V q p m N (d.prices b a N K).rows :=
+  d.tests_using b a G V q p m N d.L.factor (rationalEq_refl _) hv h.andE₂
+
 theorem log_scalar (hd : Γ ⊢[PRAAx] le one K) :
     Γ ⊢[PRAAx] scalarFactors (family d.L.factor) (d.prices b a N K).cost m (pairT N d.u) K (var 0) :=
   d.cyclic.log_finite b a m N K hd
 
+#print axioms tests_using
 #print axioms tests_scalar
 #print axioms log_scalar
 

@@ -10742,3 +10742,7 @@ Inputs left: reduced rows per form in the residue packet, the order condition, t
 ## Cancellation for both translates
 
 [The two-sided sum](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnProperLine.lean) now cancels in the presence of an adapted basis for the reversed product. Both column arguments use one componentwise summation lemma.
+
+## Rational corrections
+
+[The scalar theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexTwistTarget.lean) now asks for one rational correction per lift, shared across primes. The price uses its finite part. The signed row charges the valuation of the product with the local level factor.

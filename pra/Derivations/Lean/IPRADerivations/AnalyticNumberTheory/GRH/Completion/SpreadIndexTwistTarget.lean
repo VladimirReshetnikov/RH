@@ -3,7 +3,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexTwistPool
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexTwistPrimes
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexPairedGrid
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexTwistPrice
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateHeckeScalarPrices
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateHeckeRationalPrices
 
 /-! # Compute the orbit grid and projection costs from the polynomial and local data -/
 
@@ -17,7 +17,7 @@ open_ipra
 open TerminalIndexNorm (Stacks gammaRatio volumeRatio)
 open TerminalLatticeSample (fixed unitData unitArch withUnitEntry)
 open SignedPrimeHeight (indexed)
-open TerminalRateHeckeBudget (ScalarInputs LocalField pairs localChart)
+open TerminalRateHeckeBudget (RationalInputs LocalField pairs localChart)
 open PrimeRemainderAdmissibleRanks (auxiliaryRank)
 open PrimeRemainderCenterName (source)
 open PrimeRemainderCofinalPlaces (cutoffWithPlaces)
@@ -39,7 +39,7 @@ open ScalarElevenCofinal (scalarAtCutoff11)
 variable {Γ : List (Fm PTm 1)} (S : Inputs) (t seed : PTm 1)
 
 theorem scalar11_of_paired_orbit (O₀ : OrbitWitness)
-    (T₀ : Stacks) (d : ScalarInputs) (E : LocalField)
+    (T₀ : Stacks) (d : RationalInputs) (E : LocalField)
     (C i X Y₀ : PTm 1)
     (left : S.leftModulus = num 18480) (right : S.rightModulus = one)
     (sources : Γ ⊢[PRAAx] source S.leftModulus S.twist ⋏ source S.rightModulus S.twist)
@@ -133,7 +133,7 @@ theorem scalar11_of_paired_orbit (O₀ : OrbitWitness)
   exact scalar11_of_twists S t seed O c v T₀ d.cyclic E q₁ q₂ I
     fill J V u₀ i R₀ W₁ left right
     sources large div hq hp qwin pwin sizes orbit h.1 h.2.1 upper h.2.2 cols arch.1 arch.2.1
-    countF countH lift scalar.andE₁ tests price
+    countF countH lift (d.regular_scalar scalar.andE₁) tests price
 
 #print axioms scalar11_of_paired_orbit
 
