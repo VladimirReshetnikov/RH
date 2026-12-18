@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadColumnPairing
-import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.GaussianRationalPermutationSum
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.GaussianSummandLift
 
 /-! Conjugating the character by any permutation that fixes the
 coefficient function leaves the full principal pairing unchanged.
@@ -33,14 +33,6 @@ def orbit (Y p : PTm 2) : PTm 3 :=
 
 def term (X Y p : PTm 2) : PTm 3 :=
   qmul (point (inst2 X (var 1) (fstT (var 2)))) (orbit Y p)
-
-def liftBody (t : PTm 2) : PTm 2 := inst2 t (var 0) (sndT (var 1))
-
-theorem lift_at (t : PTm 2) (i g u : PTm n) :
-    Γ ⊢[PRAAx] inst2 (liftBody t) i (pairT g u) ≐ inst2 t i u := by
-  change Γ ⊢[PRAAx] Syn.subst ![i,pairT g u] (liftBody t) ≐ _
-  simp only [liftBody,subst_inst2,subst_sndT,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
-  exact congrInst2 t (.eqRefl _) (snd_pair _ _)
 
 theorem orbit_at (Y p : PTm 2) (g i x y : PTm n) :
     Γ ⊢[PRAAx] inst3 (orbit Y p) g i (pairT x y) ≐

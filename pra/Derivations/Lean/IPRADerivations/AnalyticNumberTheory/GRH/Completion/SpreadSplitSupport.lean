@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitRestriction
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitAction
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.SpreadSplitRestriction
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitAffine
 
 /-! Read the group indices of the matrices I+A. If the

@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitSlots
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.QSumTactics
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.SpreadSplitSlots
 
 /-! An inverse index outside the support interval costs nothing
 when the corresponding summand is zero. The forward map and
@@ -10,7 +11,6 @@ set_option maxHeartbeats 255000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadSplit
 
 open_ipra exports
-open SpreadSingular
 open LeanProofs.IPRA.Analysis.GaussianRationalPermutationSum
   (contract subst_contract boundedRange inverseLaw subst_boundedRange subst_inverseLaw)
 open LeanProofs.IPRA.Analysis

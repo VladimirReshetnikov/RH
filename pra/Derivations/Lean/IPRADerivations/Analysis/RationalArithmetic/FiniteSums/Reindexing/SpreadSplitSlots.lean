@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitAction
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.GaussianSummandLift
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.GaussianRationalPartialReindex
 
 /-! Restrict a sum to a list of selected slots. The reverse
@@ -11,7 +11,6 @@ set_option maxHeartbeats 230000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadSplit
 
 open_ipra exports
-open SpreadSingular
 open LeanProofs.IPRA.Analysis.GaussianRationalPermutationSum
   (contract subst_contract boundedRange inverseLaw subst_boundedRange subst_inverseLaw)
 open LeanProofs.IPRA.Analysis

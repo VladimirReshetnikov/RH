@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitRestriction
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitAction
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.SpreadSplitRestriction
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadClassCancellation
 
 /-! Average over permutations whose parameter is independent of

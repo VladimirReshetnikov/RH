@@ -8994,3 +8994,7 @@ Not constructed: the root, the network data, the equation with the gap family.
 ## Evaluate a translated unipotent phase product
 
 [The average kernel is symmetric](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselAverageSymmetry.lean). [At one place](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselPhaseProduct.lean), centering and the vanishing mean evaluate the product sum needed to square the kernel. Combining the two places is still required for idempotence.
+
+## Isolate the finite sum restriction argument
+
+[Reindexing a family of Gaussian sums on a shared support](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/SpreadSplitRestriction.lean) depends only on the inverse index laws and vanishing outside the support. The new location removes the dependency on the split group action.
