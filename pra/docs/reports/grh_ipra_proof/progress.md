@@ -10382,3 +10382,9 @@ Not yet joined to the tower theorems: that needs a lift of the curve table to th
 ## Use a rectangular dual in place of a determinant test
 
 [The dual estimate](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/CrossGramLower.lean) takes a bounded table X and a cross product X*Y sufficiently close to the identity. It gives a lower bound on the Gram determinant of Y from the dimensions and the bound on X alone.
+
+## The jet test over the tower from curve rows
+
+[TerminalNullCouplingThetaTowerCurveJet](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerCurveJet.lean): `tower_projected_jet_of_curve`, `original_jet_of_tower_curve`, `comparison_of_tower_curve`. The counterpart over the tower of the degree-one `comparison_of_curve_jet`: inputs are a curve row for every form in the residue packet, the read of the source, a coefficient array over the tower with the table of the branch as residues, sizes and the unit of the relation.
+
+The curve rows and the read carry the curve and are not produced. The array with the table as residues is a hypothesis still to be discharged.
