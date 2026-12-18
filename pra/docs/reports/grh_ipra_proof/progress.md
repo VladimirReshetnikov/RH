@@ -8363,7 +8363,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 
 ## First-order linear equations on divided-power tables
 
-[TableLinearSolve](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/TableLinearSolve.lean): `table_inhomogeneous_exists` (for tables a, b and a vector x₀ there is Z with Z′ = a·Z + b and constant term 1·x₀; variation of constants with the Picard solution and its inverse) and `table_inhomogeneous_unique` (two solutions with the same reduced constant term agree one row further). `slope_table_cons` gives the slope of a table with prescribed constant term and tail.
+[TableLinearSolve](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/TableLinearSolve.lean): `table_inhomogeneous_exists` (for tables a, b and a vector x₀ there is Z with Z′ = a·Z + b and constant term 1·x₀; variation of constants with the Picard solution and its inverse) and `table_inhomogeneous_unique` (two solutions with the same reduced constant term agree one row further). `slope_table_cons` gives the slope of a table with prescribed constant term and tail. `exists_log_derivative` and `exists_inhomogeneous` are the forms with classes of tables as coefficients.
 
 Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound`; no clash of names in the tree. Not cited in the blueprint sections.
 

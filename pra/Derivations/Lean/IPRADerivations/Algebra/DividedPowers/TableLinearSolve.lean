@@ -13,6 +13,10 @@ Variation of constants: with `E′ = a·E`, `E(0) = 1` from
 (`table_unit_of_constant_inverse`), take `Z = E·W` where `W` has constant
 term `x₀` and slope `b·G` (`slope_table_cons`). No entry is divided by an
 integer, and neither the length nor the modulus needs a numeral bound.
+`exists_log_derivative` and `exists_inhomogeneous` are the forms with classes
+of tables as coefficients, the shape in which theorems on theta quotients
+state their hypotheses (for example `Z′ = −W·Z`).
+
 Two solutions with the same reduced constant term agree one row beyond the
 length of the context (`table_inhomogeneous_unique`, from `table_linear_zero`
 applied to their difference). -/
@@ -103,7 +107,28 @@ theorem table_inhomogeneous_unique {Z₁ Z₂ a b x : PTm n}
   rw [of_table_add_long _ _ _ _ (le_refl _), of_table_neg_long _ _ _ (le_refl _)] at z
   exact sub_eq_zero.mp (by simpa [sub_eq_add_neg] using z)
 
+omit [ModularCoefficients] in
+/-- For every class `a` of tables there is a table `Z` with constant term one and `Z′ = a·Z`. -/
+theorem exists_log_derivative (a : Carrier c) :
+    ∃ Z : PTm n, (Γ ⊢[PRAAx] entry Z zero ≐ coeffUnit c.q c.F c.R c.S) ∧
+      slope c Z = a * ofTable c Z := by
+  induction a using table_ind c with
+  | _ A => exact table_log_derivative_exists c A
+
+/-- For classes `a`, `b` and a vector `x₀` there is a table `Z` with `Z′ = a·Z + b` and constant
+term `1·x₀`. -/
+theorem exists_inhomogeneous (a b : Carrier c) (x₀ : PTm n) :
+    ∃ Z : PTm n,
+      (Γ ⊢[PRAAx] entry Z zero ≐ coeffMul c.q c.F c.R c.S (coeffUnit c.q c.F c.R c.S) x₀) ∧
+      slope c Z = a * ofTable c Z + b := by
+  induction a using table_ind c with
+  | _ A =>
+    induction b using table_ind c with
+    | _ B => exact table_inhomogeneous_exists c A B x₀
+
 #print axioms table_diff_cons_at
+#print axioms exists_log_derivative
+#print axioms exists_inhomogeneous
 #print axioms table_inhomogeneous_unique
 #print axioms slope_table_cons
 #print axioms table_inhomogeneous_exists
