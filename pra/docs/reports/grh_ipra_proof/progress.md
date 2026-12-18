@@ -9120,3 +9120,7 @@ Remaining hypotheses, one object each: the root (field k), the labels and residu
 ## Add signed prices for products and powers
 
 [Logarithm enclosures](../../../Derivations/Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalLogarithmEnclosures.lean) carry an integer upper price and a reciprocal error through products and powers. [A strict bound](../../../Derivations/Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalLogarithmGap.lean) now applies to any positive ratio with a verified logarithmic upper bound. The original rate margin delegates to this general arithmetic.
+
+## Compute the squared norm of the primary weight
+
+For an invertible irreducible companion of degree `d` and positive multiplicity `r`, [the norm identity](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPrimaryNorm.lean) gives `(p^(d*r) − 1) * ∑ primary² = r * |GL(d*r,p)|`. The profile, support, cancellation and top-value inputs are now proved for this weight.
