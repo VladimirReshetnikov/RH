@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,485 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,486 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -177,6 +177,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Form the product of the unipotent averages](SpreadSplitBesselAverageKernel.lean), [transport the phase](SpreadSplitBesselAverageTransport.lean) and [verify stability](SpreadSplitBesselAverageStable.lean). [Read both traces at an ordinary query](OrdinaryQueryAverageKernel.lean) and [factor the correlation](SpreadSplitBesselAverageCorrelation.lean).
 [Verify symmetry](SpreadSplitBesselAverageSymmetry.lean) and [sum a translated phase product](SpreadSplitBesselPhaseProduct.lean) using [the zero mean](SpreadSplitBesselPhaseMean.lean).
 [Read each local phase product](SpreadSplitBesselPhaseReading.lean) and [prove that the product average squares to itself](SpreadSplitBesselAverageSquare.lean).
+[Check that all nonzero coefficients are retained](SpreadSplitBesselCutSupport.lean) and deduce orthogonality of the average.
 [Compute the full moment from the rank and the correlation](SpreadSplitBesselAverageMoment.lean) and [verify its bound at the ordinary query](OrdinaryQueryAverageMoment.lean).
 [Bound the moment of a restriction](SpreadSplitBesselRestrictedMoment.lean) from its rank and retained fraction.
 [Build the orbit from the two matrix equations](OrdinaryQueryAverageOrbit.lean) and [apply the uniform determinant checks at both RH requests](OrdinaryQueryAverageSource.lean).

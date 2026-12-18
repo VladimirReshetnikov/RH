@@ -9006,3 +9006,7 @@ Not constructed: the root, the network data, the equation with the gap family.
 ## Preserve normalized traces after a coordinate restriction
 
 [The cut projector](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCoordinateProjection.lean) lies in the original range when entries between distinct weight classes vanish. [Its weighted trace formula](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianCutKernel.lean) gives the restricted rank and every normalized trace from the same scalar. It also supplies the nesting hypothesis of the moment comparison.
+
+## Check support and stability for any invariant choice of coordinates
+
+[All nonzero coefficients come from retained translations](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselCutSupport.lean). [A weight fixed by those translations](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianInvariantCut.lean) gives both stability of the restricted range and vanishing between different weight classes. This leaves the weight itself and a basis to construct.
