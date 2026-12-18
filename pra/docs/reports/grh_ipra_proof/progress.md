@@ -9404,3 +9404,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Verify the four-copy frame for the full grid
 
 [The repeated frame](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalGridFrame.lean) has orthonormal columns and projects onto the centered grid in four copies. Its denominator includes the two contrast denominators and the repetition count. Separate middle components preserve the bound.
+
+## Verify the phase permutation
+
+[The packed rank](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitPhasePacking.lean) locates the two assembled factors and returns to the original grid index. [The two programs](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitPhasePermutation.lean) are inverse on the entire interval by finite injectivity and the size formula.
