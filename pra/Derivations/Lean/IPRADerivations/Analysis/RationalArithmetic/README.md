@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **477 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Rational and Gaussian-rational arithmetic infrastructure: complex arguments/circles, covers, directions, distances, embeddings, fibers, finite sums/products, grids, intervals, norms, order bounds, powers, representations, scaling, row spans, and translations.
+This directory contains **478 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Rational and Gaussian-rational arithmetic infrastructure: complex arguments/circles, covers, directions, distances, embeddings, fibers, finite sums/products, grids, intervals, norms, order bounds, powers, representations, scaling, row spans, and translations.
 
 ## Subdirectories
 
@@ -45,6 +45,8 @@ can be evaluated up to rational equality for arbitrary codes.
 [A nonzero sum](FiniteSums/RationalIdentities/RationalNonzeroSummand.lean) gives a computed index with rationally nonzero weight.
 [A scaled square comparison](FiniteSums/RationalIdentities/RationalScaledPairSquare.lean)
 clears two independent denominators in the pairing estimate.
+
+[Compare proportional products](ProportionalProducts.lean) while retaining a common multiplier.
 
 ## Catalog and related ledgers
 

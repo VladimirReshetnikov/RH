@@ -9452,3 +9452,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Separate multiplicity from the prime table
 
 [Linear combinations](../../../Derivations/Lean/IPRADerivations/Foundations/SignedWeightedSum.lean) commute with weighted summation for arbitrary weights and a parameter common to the rows. Both the place calculation and the embedding calculation now use this result.
+
+## Bound the finite contribution of a compressed operator
+
+[The ratio estimate](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalLiftValuation.lean) separates a common determinant multiplier from the scalar raised to the rank. The finite loss depends only on the restriction to the comparison lattice.
