@@ -8828,3 +8828,7 @@ Compiled alone against the cache built from the tree at `7fb623a1d` plus older o
 ## Apply the local basis test to the ordinary cut prices
 
 [Paired lists](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitBesselLists.lean) use the fixed basis data. [The ordinary trace scan](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySplitCharts.lean) obtains its chart width and cut prices without separate per-stabilizer encoders or decoders. The bases, the other list checks and the dimension, term and moment estimates remain necessary.
+
+## Scale an entire block of selected columns
+
+[Changing the columns](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalDiagonalGraph.lean) keeps a uniform weight on the selected block. [Monic compression](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalDiagonalCompression.lean) retains the auxiliary weights. [The determinant correction](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Determinants/RationalEmbedding/RationalDiagonalVolume.lean) for two prefixes of length $k$ scaled by $x,y$ is $x^k y^k$.
