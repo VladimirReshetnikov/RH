@@ -8504,3 +8504,7 @@ Compiled alone against a cache built from the tree at `7fb623a1d` plus older obj
 ## Share the kernel argument for rational monic quotients
 
 [Build a null column](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Cofactors/Vectors/RationalNullColumn.lean) and [use the quotient domain property](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicDomain.lean) to exclude a rank deficit. The original three import paths remain available.
+
+## Share inverse and Euler calculations for monic quotients
+
+[Verify the inverse coefficients](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicInverseCheck.lean), [recover a constant from the Euler rows](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicEulerConstant.lean) and [preserve nonzero products and powers](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicNonzero.lean) in the shared polynomial library. The corrected Gram specialization stays in GRH.

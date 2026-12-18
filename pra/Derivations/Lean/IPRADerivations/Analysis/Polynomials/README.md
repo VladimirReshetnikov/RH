@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **555 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive polynomial algebra and complex root finding (including the Fundamental Theorem of Algebra in iPRA): coefficients, companion matrices, determinants, division, elimination, evaluation, Horner, interpolation, products, root finding, special polynomials, Taylor estimates, translation, and valuations.
+This directory contains **561 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive polynomial algebra and complex root finding (including the Fundamental Theorem of Algebra in iPRA): coefficients, companion matrices, determinants, division, elimination, evaluation, Horner, interpolation, products, root finding, special polynomials, Taylor estimates, translation, and valuations.
 
 [Integer coefficients](Products/RationalIntegerCoefficients.lean) are preserved by convolution and Horner evaluation.
 [Integral buffers](Products/RationalIntegralBuffers.lean) reuse the
@@ -49,6 +49,8 @@ commutes with evaluation.
 
 [Construct a polynomial kernel from a rank deficit](CompanionMatrices/RationalMonicKernel.lean) and [derive full rank from the domain property](CompanionMatrices/RationalMonicDomain.lean).
 
+[Detect units](CompanionMatrices/RationalMonicUnit.lean) and [certify the computed inverse](CompanionMatrices/RationalMonicInverseCheck.lean). [Euler rows](CompanionMatrices/RationalMonicEulerRows.lean) and [their quotients](CompanionMatrices/RationalMonicEulerQuotient.lean) yield [a constant certificate](CompanionMatrices/RationalMonicEulerConstant.lean). [Propagate nonvanishing through products and powers](CompanionMatrices/RationalMonicNonzero.lean).
+
 [Extend a matrix by a scalar diagonal](Products/RationalPolynomialBasis.lean), [change a prefix of columns](Products/RationalMixedColumns.lean) and [bound the resulting coefficients](Products/RationalWeightedMixedColumns.lean).
 [Evaluate a mixed product on either side](Products/RationalMixedEvaluation.lean) from the given row or column alone.
 [Bound a correction](Products/RationalPolynomialCorrection.lean) separately and [limit its cost to the changed columns](Products/RationalDiagonalCorrection.lean) before an integral right change.
@@ -82,7 +84,7 @@ using [integer rounding](../../Foundations/SignedRounding.lean).
 |---|---:|---|
 | `Annihilators/` | 4 | Polynomial annihilator constructions. |
 | `Coefficients/` | 19 | Finite norms, named coefficients, and coefficient operations/recursions. |
-| `CompanionMatrices/` | 78 | Companion matrix constructions and bounds. |
+| `CompanionMatrices/` | 84 | Companion matrix constructions and bounds. |
 | `Determinants/` | 25 | Coefficient selection, error bounds, rational embeddings, and multilinearity. |
 | `Division/` | 5 | Polynomial division with remainder. |
 | `Elimination/` | 45 | Bivariate Gaussian/rational elimination, Vandermonde, and superelliptic elimination. |
