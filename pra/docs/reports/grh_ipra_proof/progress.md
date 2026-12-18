@@ -8664,3 +8664,7 @@ Compiled alone against a cache built from the tree at `7fb623a1d` plus older obj
 ## The cleared source over the tower packet
 
 [TerminalNullCouplingThetaTowerClearedRead](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerClearedRead.lean), `tower_cleared_source_read`: the counterpart of `cleared_source_read`. Inside a normalized read at a word of degree d, the extended source over the tower packet equals the homogeneously cleared product `towerClearedSource`. Compiled alone against the cache built from the tree at `7fb623a1d` plus older objects; exit 0, no warnings, standard axioms.
+
+## Compute the four pair lists from one reference
+
+[The ordinary translation estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryReferenceScans.lean) now computes each pair list, its charges and its output assignment from shared reference data. The reference bounds, retained pair identities, entrywise approximation and unitary action still require verification.
