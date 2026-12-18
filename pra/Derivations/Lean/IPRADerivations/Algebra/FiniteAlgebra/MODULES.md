@@ -55,3 +55,9 @@ Back to [finite algebras](README.md).
 | [`EvenVector`](Monic/EvenVector.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Select even coordinates, preserve addition and scalar multiplication and evaluate both parities of basis vectors. |
 | [`DivisionReduction`](Monic/DivisionReduction.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Reduce a monic relation and carry agreement through the bounded long-division loop. |
 | [`ProductReduction`](Monic/ProductReduction.lean) | [GRH iPRA translation](../../../../../docs/archived/grh_ipra_translation/) (C0–C2) | Reduce every coefficient of a packed product in a monic quotient at full width. |
+
+## Cyclic rational algebras
+
+| Module | Packet | Theorems |
+|---|---|---|
+| [`CyclicConvolution`](CyclicConvolution.lean) | [`grh_ipra_proof`](../../../../../docs/reports/grh_ipra_proof/single_place_packets.md) (§"Rational arithmetic for the packets", item 5) | Proves `wellFormed_eq_of_represents` (without `canonical_equal`), `normalize_congr_cross`, `normalize_cancel_left`, `cyclic_product_comm`, single-sum coordinate reduction `cyclic_product_at_conv`, signed-denominator bridge `cyclic_product_represented`, division-free rational vector clearing (`vectorDenominator`, `scaledNumeratorZB`, `vector_entry_represents`, `scaledNumerator_eq_of_rationalEq`), and the cyclic conjugation involution `cyclicConjugate`. |

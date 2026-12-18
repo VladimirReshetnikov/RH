@@ -22666,3 +22666,5 @@ import IPRADerivations.Foundations.SignedFiberSquares
 import IPRADerivations.Foundations.SignedFiberNorm
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.ShiftedDivisors
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Ramanujan.CyclicProjector
+import IPRADerivations.Algebra.FiniteAlgebra.CyclicConvolution
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Ramanujan.RationalProjector

@@ -105,6 +105,10 @@ encodes multiplication modulo Xᵐ − 1 independently of the precision.
  index formulas for multiplication by a power of X.
  [CyclicAction](CyclicAction.lean) proves invariance under simultaneous
  translation of the phase and the output coordinate.
+ [CyclicConvolution](CyclicConvolution.lean) evaluates `rationalProduct (cyclicTensor m) m`
+ as a single cyclic convolution sum, proves commutativity, clears arbitrary
+ rational vectors via cofactor products without division, and defines the
+ cyclic conjugation involution `cyclicConjugate`.
 
 [ResidueProjectionScale](ResidueProjectionScale.lean) compares a row
 modulo p with its multiple by t modulo tp. Scaling and cancellation work
