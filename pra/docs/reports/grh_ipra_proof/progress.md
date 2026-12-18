@@ -10808,3 +10808,7 @@ Curve inputs left over the tower, none depending on the form: the correction map
 ## A price for the entire supplement
 
 [The source dimension bound](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexSupplementPrice.lean) pays the uniform supplemental price for any source of size at most the weight base with box height per colour at most the far cutoff times the long order. The estimate is independent of the root label, precision and chosen basis.
+
+## A common tuple of roots
+
+[The evaluation theorem](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Valuations/CyclotomicMultivariate/Evaluation.lean) constructs one tuple of prime-power roots for the polynomial family with the prescribed exponents. It supplies root orders, radii and valuation bounds after all substitutions.
