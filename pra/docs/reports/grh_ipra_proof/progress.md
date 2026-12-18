@@ -9264,3 +9264,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Read the measured columns directly
 
 [The identity readout](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalIdentityReadout.lean) and [orbit checks](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexMeasuredOrbit.lean) avoid charging a left inverse when the stored columns are the measured basis. [The assembly](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexMeasuredAssembly.lean) realizes the local labels and prices. A global size estimate is still needed.
+
+## Test the estimated determinant against the price
+
+[The scaled price test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryGramPrice.lean) replaces the selected determinant by a bound divided by the positive metric determinant. This keeps the full signed volume correction. Either the automatic trace estimate or a supplied spectral bound suffices.
