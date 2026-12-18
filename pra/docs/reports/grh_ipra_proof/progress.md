@@ -8180,3 +8180,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Enumerate strict upper blocks independently of the application
 
 [Pair the outer rows and columns](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitBlockIndex.lean) to give uniform blocks of indices, with [an explicit inverse](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitBlockInverse.lean). The arithmetic of these indices only needs the modular matrix and block sum library.
+
+## Compute positions of the two-prime Bessel samples
+
+[Filter invertible tuples by a mask on the entries](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixTupleFixed.lean), then [combine the two filters](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixTupleSamples.lean). [Keep the strict upper blocks and the extra middle square free](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitBesselSamples.lean). The identity is retained and the sample interval embeds in the group ranks. Its identification with the intended image remains open.
