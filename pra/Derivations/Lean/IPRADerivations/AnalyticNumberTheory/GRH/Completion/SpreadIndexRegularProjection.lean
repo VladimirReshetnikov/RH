@@ -26,7 +26,7 @@ open PrimeRemainderPairedSourceConfiguration (Inputs)
 open RationalIndependentColumns (selectedRank)
 open RationalLocalInversion (scaleMat)
 open RationalNaturalScaling (nat_nonzero)
-open RationalProjectedEnergy (ProjectionData OrbitTests)
+open RationalProjectedEnergy (gramOp nearIdentity ProjectionData OrbitTests)
 open RationalProjectedEnergy.Regular (Span central_laws)
 open RationalSymmetricFactorization (symmetric positivePivots)
 open TerminalJoinNearBound (base)
@@ -62,7 +62,7 @@ def moments :=
     a.first.regularTest e.N e.args ⋏ a.second.regularTest e.N e.args ⋏
     a.first.estimates Span.actions e.metric a.H a.E a.normalized e.target a.width b e.N e.actionCode ⋏
     a.second.estimates Span.actions e.metric a.H a.F a.normalized e.target a.width b e.N e.actionCode ⋏
-    a.first.reference Span.actions e.metric a.H a.normalized e.target a.width e.actionCode
+    nearIdentity (gramOp e.metric a.H a.normalized e.target a.width) a.width b
 
 def diagonal :=
   let e := a.span
@@ -74,11 +74,11 @@ theorem estimates (hq : Γ ⊢[PRAAx] le two a.span.q) (hp : Γ ⊢[PRAAx] le tw
     Γ ⊢[PRAAx] a.maps.estimates S t a.columns := by
   ipra_rcases a.span.laws hq hp as ⟨_,gs,gp,iso,act⟩
   dsimp only [moments] at pair
-  ipra_rcases pair as ⟨hs,piv,r₁,r₂,one,two,ref⟩
+  ipra_rcases pair as ⟨hs,piv,r₁,r₂,one,two,near⟩
   have e := ProjectionData.preserves_of_estimates hq hp act r₁.andE₁ one
   have f := ProjectionData.preserves_of_estimates hq hp act r₂.andE₁ two
   exact orbitInputs_of_factors S cutoffCoordinate t gs gp hs piv (.eqRefl a.columns)
-    iso e f act one two ref diag
+    iso e f act one two near diag
 
 def tests (l : LocalLift 2) :=
   let e := a.span

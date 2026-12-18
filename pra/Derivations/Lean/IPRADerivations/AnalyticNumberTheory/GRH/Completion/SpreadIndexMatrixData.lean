@@ -68,8 +68,8 @@ theorem trace_bound
     le_trans (le_add_right _ _) (le_trans (le_add_right _ _) large)
   have size := (numerical_bounds S cutoffCoordinate t sources.andE₁ sources.andE₂ places).andE₁
   dsimp only [estimates,orbitInputs] at orbit
-  ipra_rcases orbit as ⟨hs,hp,pr,tr,_,_,_,first,second,ref,_⟩
-  have rate := ProjectionData.width_rate gs gp hs hp pr tr size first second ref
+  ipra_rcases orbit as ⟨hs,hp,pr,tr,_,_,_,first,second,near,_⟩
+  have rate := ProjectionData.width_rate gs gp hs hp pr tr size first second near
   exact .andI rate (ProjectionData.trace_nonzero width tr rate)
 
 end OrbitMatrices

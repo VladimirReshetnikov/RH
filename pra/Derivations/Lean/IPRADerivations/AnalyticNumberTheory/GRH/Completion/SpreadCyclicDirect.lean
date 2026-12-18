@@ -70,14 +70,14 @@ variable (U p q : PTm 2) (D D' : ProjectionData 1)
     (trace : Γ ⊢[PRAAx] traceBound T s (succ z) f s)
     (firstPlace : Γ ⊢[PRAAx] D.estimates U G H E A m s (base S n t) N y)
     (otherPlace : Γ ⊢[PRAAx] D'.estimates U G H F A m s (base S n t) N y)
-    (ref : Γ ⊢[PRAAx] D.reference U G H A m s y)
+    (near : Γ ⊢[PRAAx] nearIdentity (gramOp G H A m s) s (base S n t))
     (second : Γ ⊢[PRAAx] singleBound U G H A N m s v (base S n t) y)
     (sub : Γ ⊢[PRAAx] inside U (matMul E F m m m) Y N m k y)
     (factor : Γ ⊢[PRAAx] matEq (matMul Y C m k s)
       (matMul (matMul E F m m m) (matMul A (sourceProjection H T s f) m s s) m m s) m s)
 
 include srcF srcG large hM width hf level gs gp hs hp pr tr hN iso comm action e per trace
-  firstPlace otherPlace ref second sub factor
+  firstPlace otherPlace near second sub factor
 
 theorem ranked_direct :
     let P := matMul E F m m m
@@ -101,7 +101,6 @@ theorem ranked_direct :
     le_trans (le_congr (.eqRefl _) (pw_succ b (num 8)).eqSymm (mul_le_mul_left _ hf)) level
   have loss := retained_fraction H T s (succ z) f _ hs hp hi e per trace (pw_one_le pos _) wide
   have h := projection_rank H T s f hs hp
-  have near := ProjectionData.near gs hs hp firstPlace ref
   have left := ProjectionData.loss gs gp hs hp pos firstPlace
   have right := ProjectionData.loss gs gp hs hp pos otherPlace
   have first := retained_two gs gp hs hp left.andE₁ pr h.andE₁ h.andE₂.andE₁ h.andE₂.andE₂ pos near
@@ -127,7 +126,7 @@ theorem tested_direct
   intro P x a j r B W
   have sel := ranked_direct S n t M U p q D D' G H E F A T N m s v y w z f Y C k
     srcF srcG large hM width hf level gs gp hs hp pr tr hN iso comm action e per trace
-    firstPlace otherPlace ref second sub factor
+    firstPlace otherPlace near second sub factor
   have cap := greedy_cap _ _ _ _ _ _ _ _ _ _ j gs gp hN caps
   have localCost := greedy_cost _ _ _ _ _ _ _ _ _ _ j primeℓ gs gp hN cost
   ipra_rcases sel as ⟨reach,count,pos,dim,piv,fix⟩

@@ -15,8 +15,8 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadRamifiedIndex
 /-! # Direct selection from two restricted moments and finite orbit tests
 
 The same enumeration and inverse translations occur in the residue
-bounds and in the spanning argument. The first restricted estimate
-supplies the near-identity term used by the scalar count. The source
+bounds and in the spanning argument. The scalar count uses one
+near-identity estimate for the shared map. The source
 version charges once for the measured projected map before the
 cyclic differences and the translations. The residue version uses a
 restricted lift after the differences and charges the local index. -/
@@ -45,7 +45,7 @@ open RootFreeGreedyRank (greedyStepCount199)
 variable {Γ : List (Fm PTm 1)} (S : Inputs) (n t M : PTm 1)
 
 open RationalCyclicAction (sourceProjection retained traceBound commuting periodic)
-open RationalProjectedEnergy (leftAction preserves)
+open RationalProjectedEnergy (gramOp nearIdentity leftAction preserves)
 open Primes (prime)
 open RationalProjectedEnergy (ProjectionData)
 open RationalLocalClearing (clearCost localBudget)
@@ -75,11 +75,11 @@ variable (U p q : PTm 2) (D D' : ProjectionData 1) (O : OrbitTests 1)
     (trace : Γ ⊢[PRAAx] traceBound T s (succ z) f s)
     (firstPlace : Γ ⊢[PRAAx] D.estimates U G H E A m s (base S n t) N y)
     (otherPlace : Γ ⊢[PRAAx] D'.estimates U G H F A m s (base S n t) N y)
-    (ref : Γ ⊢[PRAAx] D.reference U G H A m s y)
+    (near : Γ ⊢[PRAAx] nearIdentity (gramOp G H A m s) s (base S n t))
     (orbit : Γ ⊢[PRAAx] O.check U q G H A N m s v (base S n t) y w)
 
 include srcF srcG large hM width hf level gs gp hs hp pr tr hN iso comm action e per trace
-  firstPlace otherPlace ref orbit
+  firstPlace otherPlace near orbit
 
 theorem tested_from_orbit
     (sub : Γ ⊢[PRAAx] inside U (matMul E F m m m) Y N m k y)
@@ -100,11 +100,10 @@ theorem tested_from_orbit
       columnCap J W L r α ⋏ le (clearCost ℓ W L r) (j*β) := by
   have hb := (numerical_bounds S n t srcF srcG large).andE₁
   have big : Γ ⊢[PRAAx] le (num 3) (base S n t) := by ipra_le! with [hb]
-  have near := ProjectionData.near gs hs hp firstPlace ref
   have second := OrbitTests.bound gs gp hs hp hN iso action big near orbit
   exact tested_direct S n t M U p q D D' G H E F A T N m s v y w z f ℓ J R L α β Y C k
     srcF srcG large hM width hf level gs gp hs hp pr tr hN iso comm action e per trace
-    firstPlace otherPlace ref second sub factor primeℓ caps cost
+    firstPlace otherPlace near second sub factor primeℓ caps cost
 
 /-- Take the translated differences of the unnormalized map Z as the actual pool. -/
 theorem tested_scaled (Z ρ : PTm 1)
@@ -132,7 +131,7 @@ theorem tested_scaled (Z ρ : PTm 1)
   have factor := comparison_span P hs hp (Common.one_le_succ z) e per (scaled_columns T f eq)
   exact tested_from_orbit S n t M U p q D D' O G H E F A T N m s v y w z f ℓ J R L α β pool change s
     srcF srcG large hM width hf level gs gp hs hp pr tr hN iso comm action e per trace
-    firstPlace otherPlace ref orbit sub factor primeℓ caps cost
+    firstPlace otherPlace near orbit sub factor primeℓ caps cost
 
 open GaussianRationalRowIndependence (transpose)
 open RationalFullRankSolver (fullColumns rightInverse)
@@ -181,7 +180,7 @@ theorem tested_pool (Z ρ V a u : PTm 1)
   have caps := measured_isometries iso sim pos (projected_product_cap gs gp pr e inv cap)
   exact tested_from_orbit S n t M U p q D D' O G H E F A T N m s v y w z f ℓ J R L
     (multiply u (bound a f)) β pool change k srcF srcG large hM width hf level gs gp hs hp
-    pr tr hN iso comm action e per trace firstPlace otherPlace ref orbit sub factor primeℓ caps cost
+    pr tr hN iso comm action e per trace firstPlace otherPlace near orbit sub factor primeℓ caps cost
 
 /-- Feed an arbitrary locally integral spanning list into the cyclic pool.
 Charge for the differences before projection, then apply a single scale
@@ -210,7 +209,7 @@ theorem tested_spanning (Z ρ V a u : PTm 1)
       columnCap J W L r (multiply u (bound a f)) ⋏ le (clearCost ℓ W L r) (j*β) := by
   exact tested_pool S n t M U p q D D' O G H E F A T N m s v y w z f ℓ J R L β k
     srcF srcG large hM width hf level gs gp hs hp pr tr hN iso comm action e per trace
-    firstPlace otherPlace ref orbit Z ρ V a u eq span cap inv sim pos primeℓ
+    firstPlace otherPlace near orbit Z ρ V a u eq span cap inv sim pos primeℓ
     (localBudget_right_mul primeℓ int cost)
 
 open RationalFullRankSolver (leftInverse tested_pool_inputs)
@@ -243,7 +242,7 @@ theorem tested_twisted (Z ρ u : PTm 1)
   have h := tested_pool_inputs primeℓ all form cost
   exact tested_pool S n t M U p q D D' O G H E F A T N m s v y w z f ℓ J R L β s
     srcF srcG large hM width hf level gs gp hs hp pr tr hN iso comm action e per trace
-    firstPlace otherPlace ref orbit Z ρ V (natCode B) u eq h.andE₁ h.andE₂.andE₁ inv sim
+    firstPlace otherPlace near orbit Z ρ V (natCode B) u eq h.andE₁ h.andE₂.andE₁ inv sim
     pos primeℓ h.andE₂.andE₂
 
 open RationalCyclicAction (integralGauges localMap budget_before_translations)
@@ -284,7 +283,7 @@ theorem tested_source (Z ρ u : PTm 1)
   have all := tested_classes primeℓ dim room inputs
   exact tested_twisted S n t M U p q D D' O G H E F A T N m s v y w z f ℓ J R L β
     srcF srcG large hM width hf level gs gp hs hp pr tr hN iso comm action e per trace
-    firstPlace otherPlace ref orbit Z ρ u eq inv sim pos primeℓ dim room inputs form
+    firstPlace otherPlace near orbit Z ρ u eq inv sim pos primeℓ dim room inputs form
     (budget_before_translations primeℓ all.andE₂.andE₁ gauged translate cost)
 
 open SpreadColumnBasis (Measurement validActions classActions actionCycles action_laws supportedFamily permutations_of_code
@@ -334,7 +333,7 @@ theorem tested_actions (Z ρ u : PTm 1) (target : Measurement 1)
   have hR := target.measured_translates primeℓ read
   exact tested_source S n t M U p q D D' O G H E F A T N m s v y w z f ℓ J R L β
     srcF srcG large hM width hf level gs gp hs hp pr tr hN iso comm action e per trace
-    firstPlace otherPlace ref orbit Z ρ u eq inv (measured_scaled u G hR.andE₁) pos primeℓ dim
+    firstPlace otherPlace near orbit Z ρ u eq inv (measured_scaled u G hR.andE₁) pos primeℓ dim
     cell occupied hk places hh rowCount boxes inputs form hR.andE₂ gauged cost
 
 open SpreadColumnBasis (scalarMoves scalarTest scalarBasis scalar_laws scalar_gauges repeated_inputs)
@@ -388,7 +387,7 @@ theorem tested_residues {K : PTm 1}
   have repeated := repeated_inputs (pw_one_le (Common.one_le_succ z) f) inputs
   exact tested_twisted S n t M U p q D D' O G H E F A T N m s v y w z f ℓ J R L β
     srcF srcG large hM width hf level gs gp hs hp pr tr hN iso comm action e per trace
-    firstPlace otherPlace ref orbit Z ρ u eq inv (measured_scaled u G cost.andE₁) pos primeℓ dim
+    firstPlace otherPlace near orbit Z ρ u eq inv (measured_scaled u G cost.andE₁) pos primeℓ dim
     room repeated form cost.andE₂
 
 open SpreadRamifiedIndex (Index LevelMap Augmentation allowance index_restriction)
@@ -413,7 +412,7 @@ theorem tested_index (cutoff disc modulus steps height : PTm 1)
   have data := index_restriction I levelData aug primeℓ localChecks
   exact tested_residues S n t M U p q D D' O G H E F A N m s v y w z f ℓ R L β
     srcF srcG large hM width hf level gs gp hs hp pr tr hN comm action firstPlace otherPlace
-    ref orbit Z ρ u target eq pos primeℓ dim cell occupied hk places hh rowCount boxes inputs
+    near orbit Z ρ u target eq pos primeℓ dim cell occupied hk places hh rowCount boxes inputs
     form read metric proj data.andE₁ scale data.andE₂
 
 end ScalarResidues

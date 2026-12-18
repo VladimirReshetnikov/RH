@@ -3,8 +3,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalProjectionMoments
 
 /-! # A tested ordinary basis from restricted moments and the full orbit
 
-The first place also supplies the near-identity estimate. The second
-place uses only the convolution estimate on its restricted family. -/
+Both places use the weighted error bound. The normalized map
+supplies a common near-identity estimate. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 2400000
@@ -65,7 +65,7 @@ theorem tested_from_moments (U p q Z : PTm 2) (D D' : ProjectionData 1)
     (trace : Γ ⊢[PRAAx] traceBound T s (succ z) f s)
     (firstPlace : Γ ⊢[PRAAx] D.estimates U G H E A m s (base S n t) N y)
     (otherPlace : Γ ⊢[PRAAx] D'.estimates U G H F A m s (base S n t) N y)
-    (ref : Γ ⊢[PRAAx] D.reference U G H A m s y)
+    (near : Γ ⊢[PRAAx] nearIdentity (gramOp G H A m s) s (base S n t))
     (second : Γ ⊢[PRAAx] singleBound U G H A N m s v (base S n t) y)
     (primeℓ : Γ ⊢[PRAAx] prime ℓ)
     (js : Γ ⊢[PRAAx] symmetric J L) (jp : Γ ⊢[PRAAx] positivePivots J L)
@@ -84,7 +84,6 @@ theorem tested_from_moments (U p q Z : PTm 2) (D D' : ProjectionData 1)
       le one r ⋏ le r v ⋏ positivePivots (metricGram G B m r) r ⋏ matEq (matMul P B m m r) B m r ⋏
       columnCap J W L r (bound α f) ⋏ le (clearCost ℓ W L r) (j*β) := by
   have hb := le_trans Common.one_le_two (at_base S n t srcF srcG large)
-  have near := ProjectionData.near gs hs hp firstPlace ref
   have left := ProjectionData.loss gs gp hs hp hb firstPlace
   have right := ProjectionData.loss gs gp hs hp hb otherPlace
   exact tested_two_places S n t M U p q Z G H E F A T N m s v y w z f ℓ J R L α β u

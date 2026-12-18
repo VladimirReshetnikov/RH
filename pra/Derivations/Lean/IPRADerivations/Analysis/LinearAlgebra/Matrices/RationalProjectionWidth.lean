@@ -37,12 +37,11 @@ theorem width_rate
     (hb : Γ ⊢[PRAAx] le (num 1000) b)
     (first : Γ ⊢[PRAAx] D.estimates U G H E A m s b N x)
     (second : Γ ⊢[PRAAx] D'.estimates U G H F A m s b N x)
-    (ref : Γ ⊢[PRAAx] D.reference U G H A m s x) :
+    (near : Γ ⊢[PRAAx] nearIdentity (gramOp G H A m s) s b) :
     Γ ⊢[PRAAx] le (num 199*s) (num 200*v) := by
   have pos : Γ ⊢[PRAAx] le one b := le_trans (by ipra_le!) hb
   have id : Γ ⊢[PRAAx] orthProjector H (identityMat s) s :=
     .andI (matMul_id_left _ _ _) (selfAdjoint_id _ _)
-  have near := ProjectionData.near gs hs hp first ref
   have left := loss gs gp hs hp pos first
   have right := loss gs gp hs hp pos second
   have full := retained_two gs gp hs hp left.andE₁ prod id (matTrace_id s) (le_refl _) pos near

@@ -22,7 +22,7 @@ open RationalIndependentColumns (isometries selectedRank)
 open RationalLocalInversion (scaleMat)
 open RationalMatrixAlgebra (matEq matMul)
 open RationalMetricTraceInequalities (orthProjector_product_trace)
-open RationalProjectedEnergy (leftAction preserves preserves_product ProjectionData OrbitTests)
+open RationalProjectedEnergy (gramOp nearIdentity leftAction preserves preserves_product ProjectionData OrbitTests)
 open RationalSymmetricFactorization (symmetric positivePivots)
 open TerminalJoinNearBound (base)
 
@@ -39,7 +39,7 @@ theorem orbitInputs_of_commuting (S : Inputs) (n t : PTm 1) {U p q : PTm 2}
     (act : Γ ⊢[PRAAx] leftAction U p q N m y w)
     (first : Γ ⊢[PRAAx] D.estimates U G H E (scaleMat ρ Z m s) m s (base S n t) N y)
     (second : Γ ⊢[PRAAx] D'.estimates U G H F (scaleMat ρ Z m s) m s (base S n t) N y)
-    (ref : Γ ⊢[PRAAx] D.reference U G H (scaleMat ρ Z m s) m s y)
+    (near : Γ ⊢[PRAAx] nearIdentity (gramOp G H (scaleMat ρ Z m s) m s) s (base S n t))
     (check : Γ ⊢[PRAAx] O.check U q G H (scaleMat ρ Z m s) N m s v (base S n t) y w) :
     Γ ⊢[PRAAx] orbitInputs S n t U p q D D' O G H E F Z ρ N m s v y w := by
   have proj := orthProjector_product_trace gs gp first.andE₁ second.andE₁ commute
@@ -55,7 +55,7 @@ theorem orbitInputs_of_commuting (S : Inputs) (n t : PTm 1) {U p q : PTm 2}
   · exact act
   · exact first
   · exact second
-  · exact ref
+  · exact near
   · exact check
 
 theorem orbitInputs_of_factors (S : Inputs) (n t : PTm 1) {U p q : PTm 2}
@@ -69,11 +69,11 @@ theorem orbitInputs_of_factors (S : Inputs) (n t : PTm 1) {U p q : PTm 2}
     (act : Γ ⊢[PRAAx] leftAction U p q N m y w)
     (first : Γ ⊢[PRAAx] D.estimates U G H E (scaleMat ρ Z m s) m s (base S n t) N y)
     (second : Γ ⊢[PRAAx] D'.estimates U G H F (scaleMat ρ Z m s) m s (base S n t) N y)
-    (ref : Γ ⊢[PRAAx] D.reference U G H (scaleMat ρ Z m s) m s y)
+    (near : Γ ⊢[PRAAx] nearIdentity (gramOp G H (scaleMat ρ Z m s) m s) s (base S n t))
     (check : Γ ⊢[PRAAx] O.check U q G H (scaleMat ρ Z m s) N m s v (base S n t) y w) :
     Γ ⊢[PRAAx] orbitInputs S n t U p q D D' O G H E F Z ρ N m s v y w :=
   orbitInputs_of_commuting S n t gs gp hs hp (ProjectionData.commute_of_estimates keepE second)
-    width iso (preserves_product keepE keepF) act first second ref check
+    width iso (preserves_product keepE keepF) act first second near check
 
 #print axioms orbitInputs_of_commuting
 #print axioms orbitInputs_of_factors

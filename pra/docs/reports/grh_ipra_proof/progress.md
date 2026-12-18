@@ -8256,3 +8256,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Local theta tests after the Gram simplification
 
 [The basis calculation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexOrbitBasis.lean) reads its prime tests directly from the shortened orbit data.
+
+## Use weighted error and a separate Gram estimate in the determinant proof
+
+[The projection loss](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalProjectionMoments.lean) uses a bound on the weighted matrix error. [The convolution projector](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKernelMoments.lean) accepts this bound directly or derives it from exact equivariance. [The ordinary orbit](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexOrbit.lean) takes one near-identity bound for the common Gram operator. The original sampled models supply it via their reference rows.

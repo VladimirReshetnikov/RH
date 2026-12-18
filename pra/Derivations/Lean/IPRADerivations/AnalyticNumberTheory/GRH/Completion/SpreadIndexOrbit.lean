@@ -32,7 +32,7 @@ open RationalLocalInversion (scaleMat)
 open RationalMatrixAlgebra (matEq matEq_refl matMul)
 open RationalMatrixTraceAndProjectors (metricGram matTrace)
 open RationalMetricTraceInequalities (orthProjector)
-open RationalProjectedEnergy (leftAction preserves ProjectionData OrbitTests projected_inside)
+open RationalProjectedEnergy (gramOp nearIdentity leftAction preserves ProjectionData OrbitTests projected_inside)
 open RationalSymmetricFactorization (symmetric positivePivots)
 open SpreadColumnBasis (scalarMoves scalarBasis sumWidth sumMetric degreeRoom scalar_laws)
 open SpreadRamifiedOrbit (selectionResult tested_pool selectionRanks ranked_direct)
@@ -51,7 +51,7 @@ def orbitInputs (S : Inputs) (n t : PTm 1) (U p q : PTm 2)
   symmetric H s ⋏ positivePivots H s ⋏ orthProjector G P m ⋏ (matTrace P m ≐ natCode v) ⋏
   isometries U G N m y ⋏ preserves U P N m y ⋏ leftAction U p q N m y w ⋏
   D.estimates U G H E A m s b N y ⋏ D'.estimates U G H F A m s b N y ⋏
-  D.reference U G H A m s y ⋏ O.check U q G H A N m s v b y w
+  nearIdentity (gramOp G H A m s) s b ⋏ O.check U q G H A N m s v b y w
 
 theorem ranks_of_orbit (U p q : PTm 2) (D D' : ProjectionData 1) (O : OrbitTests 1)
     (G H E F Z ρ N m s v y w R L : PTm 1)
@@ -75,7 +75,7 @@ theorem ranks_of_orbit (U p q : PTm 2) (D D' : ProjectionData 1) (O : OrbitTests
     Γ ⊢[PRAAx] selectionRanks S n t M r v j s := by
   intro T Y₀ x j r
   dsimp only [orbitInputs] at orbit
-  ipra_rcases orbit as ⟨hs,hpiv,pr,tr,iso,comm,act,first,second,ref,check⟩
+  ipra_rcases orbit as ⟨hs,hpiv,pr,tr,iso,comm,act,first,second,near,check⟩
   have laws := rotation_laws z f B _ dim
   ipra_rcases laws as ⟨e,per,trace⟩
   let P := matMul E F m m m
@@ -85,11 +85,10 @@ theorem ranks_of_orbit (U p q : PTm 2) (D D' : ProjectionData 1) (O : OrbitTests
   have factor := spanning_factor P hs hpiv (Common.one_le_succ z) e per
     (matEq_refl (scaleMat ρ Z m s) m s) span
   have hb := (SpreadRamifiedOrbit.numerical_bounds S n t sources.andE₁ sources.andE₂ large).andE₁
-  have near := ProjectionData.near gs hs hpiv first ref
   have orbitBound := OrbitTests.bound gs gp hs hpiv hN iso act (by ipra_le! with [hb]) near check
   have sel := ranked_direct S n t M U p q D D' G H E F (scaleMat ρ Z m s) T N m s v y w z f Y₀ _ s
     sources.andE₁ sources.andE₂ large hM width hf level gs gp hs hpiv pr tr hN iso comm act e per
-    trace first second ref orbitBound sub factor
+    trace first second near orbitBound sub factor
   ipra_rcases sel as ⟨frac,taken,pos,fit,_⟩
   exact .andI frac (.andI taken (.andI pos fit))
 
@@ -117,14 +116,14 @@ theorem selection_of_orbit (U p q : PTm 2) (D D' : ProjectionData 1) (O : OrbitT
     Γ ⊢[PRAAx] selectionResult S n t M U G H E F T N m s v y f ℓ J R L α β Y₀ s := by
   intro T Y₀ J α β
   dsimp only [orbitInputs] at orbit
-  ipra_rcases orbit as ⟨hs,hpiv,pr,tr,iso,comm,act,first,second,ref,check⟩
+  ipra_rcases orbit as ⟨hs,hpiv,pr,tr,iso,comm,act,first,second,near,check⟩
   have laws := scalar_laws dim (.eqRefl T) form
   ipra_rcases laws as ⟨e,per,trace,inv⟩
   have common := common_basis dim room tests form
   have cost := allBudgets_at hp (all_budgets G dim room tests)
   exact tested_pool S n t M U p q D D' O G H E F (scaleMat ρ Z m s) T N m s v y w z f ℓ J R L β s
     sources.andE₁ sources.andE₂ large hM width hf level gs gp hs hpiv pr tr hN iso comm act
-    e per trace first second ref check Z ρ (scalarBasis shape rows c Y X k f z B) (natCode W) u
+    e per trace first second near check Z ρ (scalarBasis shape rows c Y X k f z B) (natCode W) u
     (matEq_refl _ _ _) common.andE₂.andE₁ common.andE₂.andE₂ inv (measured_scaled u G common.andE₁)
     pos hp cost
 

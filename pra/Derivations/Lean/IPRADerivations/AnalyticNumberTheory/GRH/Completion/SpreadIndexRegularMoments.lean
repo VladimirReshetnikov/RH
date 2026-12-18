@@ -48,13 +48,14 @@ theorem moments_of_coefficients
     (hq : Γ ⊢[PRAAx] le two a.span.q) (hp : Γ ⊢[PRAAx] le two a.span.p)
     (c : Γ ⊢[PRAAx] a.coefficients S t) (h : Γ ⊢[PRAAx] a.models S t) :
     Γ ⊢[PRAAx] a.fromKernels.moments S t := by
-  ipra_rcases a.span.laws hq hp as ⟨_,_,_,iso,act⟩
+  ipra_rcases a.span.laws hq hp as ⟨_,gs,_,iso,act⟩
   dsimp only [models] at h
   ipra_rcases h as ⟨hs,hpiv,m₁,m₂,ref⟩
-  have first := a.first.kernel_estimates hq hp iso act c.andE₁ m₁
-  have second := a.second.kernel_estimates hq hp iso act c.andE₂ m₂
+  have first := a.first.kernel_estimates hq hp hs hpiv iso act c.andE₁ m₁
+  have second := a.second.kernel_estimates hq hp hs hpiv iso act c.andE₂ m₂
+  have near := RationalProjectedEnergy.ProjectionData.near_of_model gs hs hpiv m₁ ref
   exact .andI hs (.andI hpiv (.andI first.andE₁ (.andI second.andE₁
-    (.andI first.andE₂ (.andI second.andE₂ ref)))))
+    (.andI first.andE₂ (.andI second.andE₂ near)))))
 
 #print axioms moments_of_coefficients
 
