@@ -9296,3 +9296,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Sum the actual source price
 
 [The measured source rate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexSourceRate.lean) evaluates the signed floor against its original divisor and uses transposition to remove the square of the base logarithm denominator. The two copies of the source exponent cancel the factor of two. This leaves only the two finite place sums and a harmonic mesh error.
+
+## Install the measured estimates on the final assembly
+
+[The actual measured assembly](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexMeasuredBounds.lean) uses the measured matrix to choose its height, radii, precision and mesh. [The mirror estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexMeasuredControl.lean) uses that same matrix. The geometric comparison still assumes the product test.
