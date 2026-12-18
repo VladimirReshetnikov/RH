@@ -10555,3 +10555,7 @@ The curve rows, the divisibility tests, the integrality bound and the entry equa
 ## Compute the dyadic norm in the scalar comparison
 
 [The schedule](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeScheduledPrices.lean) first bounds the digits independently of the mesh. It then chooses the mesh and the least power of two covering the required ratio. [The scalar theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexTwistTarget.lean) uses the resulting single signed inequality.
+
+## Compute the supported companion corner
+
+[The corner recurrence](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCompanionCorners.lean) identifies the lower left entry modulo the prime by applying the spliced matrix to a vector supported on the first coordinate of each block.
