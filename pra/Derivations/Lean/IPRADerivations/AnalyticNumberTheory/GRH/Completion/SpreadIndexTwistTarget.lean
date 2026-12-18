@@ -1,7 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexTwistModels
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexPairedGrid
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexTwistPrice
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateHeckeWindowAmbient
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateHeckeWindowTotal
 
 /-! # Use the computed allowances on the reflected orbit -/
 
@@ -105,7 +105,7 @@ theorem scalar11_of_paired_orbit (O₀ : OrbitWitness)
     let k := atIndex z.clearing
     let Δ := indexed Γ o.lifts
     let Λ := indexed Δ n
-    (Λ ⊢[PRAAx] I₁.windowAmbient S t M D z q₁ q₂ X Y₀ flag coordinates) →
+    (Λ ⊢[PRAAx] I₁.windowTotal S t M D z q₁ q₂ X Y₀ flag coordinates) →
     (Δ ⊢[PRAAx] I₁.aux.observations I₁.auxMatrix I₁.auxExponent (reciprocal I₁.auxValue)
       (atIndex q₁) (atIndex q₂) n H₀ k) →
     (Δ ⊢[PRAAx] I₁.ram.observations I₁.ramMatrix I₁.ramExponent I₁.ramValue
@@ -128,7 +128,7 @@ theorem scalar11_of_paired_orbit (O₀ : OrbitWitness)
   have hM : Γ ⊢[PRAAx] le one M := orbit.andE₁.andE₁
   have pair := I₀.supportedPairs_of_flat B R S t M D r z F.columns q₁ q₂
     left right sources places hM hq hp pairTests
-  have lifts := I₁.liftTests_of_ambient R S t M D r z F.columns q₁ q₂ X Y₀ flag coordinates
+  have lifts := I₁.liftTests_of_total R S t M D r z F.columns q₁ q₂ X Y₀ flag coordinates
     right sources.andE₁ sources.andE₂ places hM hq hp qwin pwin odd classes flags pair aux ram comp
   exact scalar11_of_twists S t seed O c v T₀ d E q₁ q₂ (I₀.withMinimum S t M D z)
     B Z u w fill J V u₀ i R₀ W₀ left right

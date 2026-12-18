@@ -10230,3 +10230,7 @@ Seven modules under `TowerPrescribedPoly` were compiled into the local cache for
 ## Use a Gram factor instead of a sharp rank estimate
 
 [The trace formula](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalGramCancellation.lean) computes the squared norm after averaging a matrix over isometries. [For the primary table](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalGram.lean) a Gram factor of any width suffices for the radical identity and its translations.
+
+## Remove the dimension restriction on the projection estimate
+
+[The signed sum](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeWindowTotal.lean) controls the projection cost even when the number of rows exceeds the clearing weight. [Individual bounds with different weights](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/ProductWeightedBound.lean) can provide that estimate. The scalar comparison now uses the total directly.
