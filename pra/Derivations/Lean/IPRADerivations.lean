@@ -20408,6 +20408,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianRightKernel
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalKernelCorrelation
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianRightMoment
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianSubrangeMoment
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianCutKernel
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianMomentApproximation
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianMomentYoung
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianMomentBudget
@@ -20787,6 +20788,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrbitEmbedding
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSpanOrbit
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRegularCoefficients
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalDiagonalCharacter
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalWeightedDiagonalTrace
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRegularCharacter
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRegularCentral
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCentralCharacter
@@ -20835,6 +20837,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalModelRestriction
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalWeightedRestriction
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTupleCharacter
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalFiberProjector
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCoordinateProjection
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrbitSupport
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalLiftSupport
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSupportedTranslation

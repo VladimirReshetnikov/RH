@@ -9002,3 +9002,7 @@ Not constructed: the root, the network data, the equation with the gap family.
 ## Prove that the average matrix is idempotent
 
 [The two-place sum](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselAverageSquare.lean) reproduces each coefficient exactly. With the symmetry theorem, this supplies both algebraic properties of the full projector for positive chain length and tuple multiplicity. No column isometry is assumed in this calculation.
+
+## Preserve normalized traces after a coordinate restriction
+
+[The cut projector](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCoordinateProjection.lean) lies in the original range when entries between distinct weight classes vanish. [Its weighted trace formula](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianCutKernel.lean) gives the restricted rank and every normalized trace from the same scalar. It also supplies the nesting hypothesis of the moment comparison.
