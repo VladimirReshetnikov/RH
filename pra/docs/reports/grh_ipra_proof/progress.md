@@ -8378,3 +8378,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Estimate the sampled residuals by Gaussian entries
 
 [Total squared entry bounds](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianRotationTests.lean) imply both rotation tests with identity metrics. [A uniform radius](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianMatrixEntryBounds.lean) on a residual matrix is sufficient after accounting for the number of entries. The raw second moment can still be bounded in aggregate.
+
+## Compute both normalized multipliers as ratios
+
+[Solving for a quotient](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicQuotient.lean) gives the multiplication identity for a full-rank denominator. [Appending two such ratios](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleRatios.lean) fixes their addresses through later basis extensions. [Nonzero values or Gram lower bounds](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleRatioTests.lean) supply the nonvanishing tests. The size and integrality conditions remain separate.
