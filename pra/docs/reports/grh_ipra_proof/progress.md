@@ -9388,3 +9388,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Pay for the prescribed clearing
 
 [The finite group estimate](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixTupleGridBound.lean) counts the digits needed for a matrix tuple and the repetitions of the centered factors. [The scheduled logarithm bound](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryIntegralRate.lean) fits the product of the group order and the prescribed denominator into the clearing allowance under the ordinary supply guard.
+
+## Eliminate the separate clearing hypothesis for the grid
+
+[The integral orbit](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryIntegralOrbit.lean) accepts a replacement basis on the original cosets. [The two-query reduction](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryGridPrice.lean) now requires the basis equations, integrality at the specified denominator and the scheduled prime remainder.
