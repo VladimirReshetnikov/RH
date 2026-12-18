@@ -8600,3 +8600,7 @@ Compiled alone against a cache built from the tree at `7fb623a1d` plus older obj
 ## Extend an independent prefix to a full basis
 
 [Count full completions](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCompletions.lean) from a fixed prefix and [choose one at a specified rank](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnBases.lean). [Recover the input coordinates](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCoordinates.lean) by inverting a completion. This supplies the left inverse needed for the block cancellation in [primary norms](primary_frames.md).
+
+## Use the scheduled block allowance at each prime
+
+[The scheduled cost](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexScheduledAllowance.lean) bounds the extra valuation of the first selected column over the fixed reader. The multiplier comes from [the last invariant factor](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBudgetScale.lean) and works [throughout greedy selection](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalGreedyBudgetPrice.lean). The four remaining comparisons still need arithmetic estimates.
