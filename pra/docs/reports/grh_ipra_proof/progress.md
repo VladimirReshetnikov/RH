@@ -9888,3 +9888,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Obtain the two logarithmic prices from binary size tests
 
 [Adding the same padding to both sides](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeRowReserve.lean) preserves the signed comparisons and ensures the mesh has enough precision. [The two size tests](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeDyadic.lean) now suffice for the projection and multiplier prices.
+
+## Obtain the signed bounds directly from the three field norms
+
+[Summing over the embeddings](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexNormTotal.lean) before the comparison lets the auxiliary and volume entries vary. [At one prime](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexNormPrime.lean) only the Gram determinant needs the original gain estimate. The two remaining charges pay for the valuations of the corresponding field norms. [This gives the whole signed table](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexNormPlaces.lean) using the denominator cutoff. The Gram comparison and identification of the two arithmetic norms remain open.
