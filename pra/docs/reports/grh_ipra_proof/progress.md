@@ -8314,3 +8314,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Compute the projector for tuples containing a marked place
 
 [Iterate the Kronecker product](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTensorPower.lean), starting with the one-dimensional empty product. For [nested projectors](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalNestedProjectors.lean) C inside A, the [first marked place](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFirstHit.lean) gives a projector of rank rank(A)^f − (rank(A) − rank(C))^f. The identity holds for arbitrary rational idempotents with both nesting identities.
+
+## Fix the determinant precision after basis selection
+
+[The regular witness](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexRegularWitness.lean) computes both coefficient indices and adds the two required grid sizes on the extended trace table. It needs nonvanishing of the normalized volume and, only for positive complementary dimension, the auxiliary multiplier. The estimates and the independent sample comparison still have to hold at that precision.

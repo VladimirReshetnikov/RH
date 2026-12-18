@@ -2,13 +2,14 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRankZeroProduct
 import IPRADerivations.Analysis.RationalArithmetic.Spans.RankAndAnnihilators.GaussianRationalRankRowBound
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexRegularProjection
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexOrbitBasis
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeSampleLive
 
 /-! # The regular span and the determinant use the same selected columns
 
 Set the trace width before running the greedy selection. Its output
-then fixes the support matrix and both address tables. Neither the
-prime program nor the measured matrix of the new witness is supplied
-as an independent parameter. -/
+then fixes the support matrix and both address tables. The resulting
+coefficient lists determine the two multiplier indices and the mesh
+used for the estimates and the reference frame. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 2500000
@@ -20,7 +21,9 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianRationalRankRowBound (rank_le_rows)
 open RationalIndependentColumns (rank_dimensions)
-open TerminalLatticeSample (fieldInput liveEntries grid estimates frameChecks dimensions)
+open TerminalLatticeSample (fieldInput fixed gammaIndex volumeIndex live_of_nonzero grid advanceGrid
+  estimates independentAt comparisonAt dimensions)
+open TerminalQuotientKernel (zeroAt)
 open TerminalRateAccount (rates)
 open TerminalRateClearing (denominator exact_scale)
 open GaussianRationalSyntheticBounds (natCode)
@@ -53,7 +56,21 @@ def orbit : OrbitWitness :=
   ⟨w.M, a.maps, { w.src with tests := a.tests w.lift },
     { w.frame with trace := { w.frame.trace with columns := a.columns } }⟩
 
-def selected := w.orbit.withBasis S t D
+/-- Read the multiplier indices and both precision requirements after
+extending the coefficient list by the selected basis. These three fields
+do not enter the basis selection. -/
+def prepared : OrbitWitness :=
+  let a := w.orbit.withBasis S t D
+  let e := a.frame
+  let r := a.selectedRank S t D
+  let rate := rates e.arch (denominator S cutoffCoordinate t w.M) e.trace.columns
+  { w.orbit with frame := { w.orbit.frame with
+      j := gammaIndex e.trace e.cut
+      l := volumeIndex e.trace e.cut
+      u := grid e.trace e.cut r rate e.margin +
+        advanceGrid e.trace e.cut e.margin.filling e.J e.V } }
+
+def selected := (w.prepared S t D).withBasis S t D
 def assembled := (w.selected S t D).withTheta S t D w.prices
 
 def sourceTests :=
@@ -75,9 +92,12 @@ def traceTests :=
   let e := a.frame
   let r := a.selectedRank S t D
   let rate := rates e.arch (denominator S cutoffCoordinate t w.M) e.trace.columns
-  fieldInput e.trace e.cut r ⋏ liveEntries e.trace e.cut r e.j e.l ⋏
-    le (grid e.trace e.cut r rate e.margin) e.u ⋏ estimates e.trace e.cut r rate e.margin e.u ⋏
-    frameChecks e.trace e.cut r e.margin e.J e.V e.u e.i
+  let f := fixed e.trace e.cut r
+  fieldInput e.trace e.cut r ⋏
+    (monus e.trace.columns r ≐ zero ⋎ neg (zeroAt f.G e.trace.degree)) ⋏
+    neg (zeroAt f.Z e.trace.degree) ⋏ estimates e.trace e.cut r rate e.margin e.u ⋏
+    lt e.i e.trace.degree ⋏ independentAt e.trace e.cut r e.u e.i ⋏
+    comparisonAt e.trace e.cut r e.margin.filling e.J e.V e.u e.i
 
 def determinantTests :=
   let a := w.selected S t D
@@ -112,10 +132,10 @@ theorem trace_of_tests
   let r := a.selectedRank S t D
   let rate := rates e.arch (denominator S cutoffCoordinate t w.M) e.trace.columns
   dsimp only [traceTests] at h
-  ipra_rcases h as ⟨field,live,mesh,est,frame⟩
+  ipra_rcases h as ⟨field,gamma,volume,est,hi,full,comparison⟩
+  have live := live_of_nonzero e.trace e.cut r gamma volume
   have ranks := w.orbit.rank_bounds S t D left sources large div bounds orbit
   have cols : Γ ⊢[PRAAx] le one e.trace.columns := le_trans ranks.andE₁ ranks.andE₂
-  have full := frame.andE₂.andE₂.andE₁
   have rows : Γ ⊢[PRAAx] le one (e.trace.rows*e.trace.classes) :=
     le_trans cols (le_congr full (.eqRefl _) (rank_le_rows _ _ _))
   ipra_rcases p.span.laws hq hp as ⟨_,gs,gp,_⟩
@@ -126,7 +146,8 @@ theorem trace_of_tests
     .andI (OrderTactics.one_le_of_mul_left rows) (.andI (OrderTactics.one_le_of_mul_right rows)
       (.andI (le_trans cols fit) (.andI ranks.andE₂
         (TerminalRateBudget.positive _ _ _ scale))))
-  exact .andI field (.andI live (.andI shape (.andI mesh (.andI est frame))))
+  exact .andI field (.andI live (.andI shape (.andI (le_add_right _ _) (.andI est
+    (.andI hi (.andI (le_add_left _ _) (.andI full comparison)))))))
 
 theorem checked
     (left : S.leftModulus = num 18480)
@@ -142,7 +163,7 @@ theorem checked
     Γ ⊢[PRAAx] (w.assembled S t D).checks S t D := by
   have orbit := w.orbit_data S t D hq hp moments diag src
   have frame := w.trace_of_tests S t D left sources large div bounds hq hp orbit det.andE₁
-  exact w.orbit.basis_checked S t D w.prices w.inverseWeight left sources large div bounds
+  exact (w.prepared S t D).basis_checked S t D w.prices w.inverseWeight left sources large div bounds
     (.andI orbit (.andI frame det.andE₂))
 
 #print axioms trace_of_tests
