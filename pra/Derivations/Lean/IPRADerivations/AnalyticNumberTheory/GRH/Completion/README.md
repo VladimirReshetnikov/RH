@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,545 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,547 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -171,6 +171,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Compute both squared radii](SpreadIndexComputedRadii.lean) and [reduce each query to the rank and product tests](OrdinaryQueryComputedCosets.lean). [Alternatively estimate packets before support](SpreadIndexFixedPacketsPrice.lean).
 [Encode coordinate rows with two constants](SpreadIndexUnitDictionary.lean), [route the basis and auxiliary packets](SpreadIndexUnitPackets.lean) and [read the identity filling](SpreadIndexUnitFilling.lean).
 [Keep the two addresses through coefficient extensions](SpreadIndexUnitCut.lean), [read the response and group](SpreadIndexUnitRead.lean), and [compute every selected coordinate](SpreadIndexUnitColumn.lean).
+[Route the coordinate packets through both dictionaries](SpreadIndexUnitTable.lean) and [verify the rank of the reference table](SpreadIndexUnitRank.lean).
 [Certify the quadratic field](SpreadIndexQuadraticField.lean) and [both conjugate labels](SpreadIndexQuadraticPair.lean). [Track an exact root on every mesh](TerminalLatticeSourceExactLabel.lean).
 [Read a Gaussian coefficient at the chosen label](SpreadIndexQuadraticReadback.lean) and [install the quadratic frame](SpreadIndexQuadraticFrame.lean).
 [Use a lower bound for the reference Gram determinant](TerminalLatticeSampleGramFloor.lean) to [control the inverse and independence](SpreadIndexGramControl.lean).

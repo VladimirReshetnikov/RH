@@ -9212,3 +9212,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Evaluate the two parts of the padded table
 
 [The coordinate projection](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexUnitColumn.lean) is exactly the selected rational basis entry on the initial rows and zero beyond them. [The direct columns](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexUnitRead.lean) are unit columns on fresh rows. [The general block construction](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPaddedBasis.lean) preserves full rank via an explicit left inverse.
+
+## Prove full column rank of the sampled coordinate matrix
+
+[The entry theorem and rank transfer](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexUnitRank.lean) identify the reference at every mesh with the padded rational matrix. This uses full rank of the stored support, 1 ≤ r ≤ v, and the two unit lookups. It requires no search for a nonvanishing minor of the sampled matrix.
