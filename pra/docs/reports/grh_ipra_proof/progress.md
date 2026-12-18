@@ -8776,3 +8776,7 @@ Compiled alone against the cache built from the tree at `7fb623a1d` plus older o
 ## Obtain proper cancellation from the kernel counts and sections
 
 [The stages](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLiftStages.lean) now follow from kernel counts, the count recurrence and a section annihilating the previous components and inverting the new ones. [The cancellation test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnKernelTests.lean) allows these data to depend on the block and the prefix. The support condition, kernel data and sections still need to be established for the actual columns.
+
+## Meet the two primary inequalities by rescaling the filling
+
+[One multiplier](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexAdjustFilling.lean) pays both deficits. [The adjusted frame](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexAdjustedFrame.lean) satisfies the primary inequalities at all primes given the standard tail and a nonzero entry of the original filling. Its new size bound is computed before pricing. The matrix estimates and rate comparison must hold with that bound.
