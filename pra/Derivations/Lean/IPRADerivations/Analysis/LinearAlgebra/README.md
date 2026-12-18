@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **2,572 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Analytic linear algebra over rationals and Gaussian rationals: cofactors, scalar determinants, Gram/Hadamard estimates, `p`-local Smith normal form, lattices, and optimal carry, and matrix finite sums/estimates.
+This directory contains **2,573 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Analytic linear algebra over rationals and Gaussian rationals: cofactors, scalar determinants, Gram/Hadamard estimates, `p`-local Smith normal form, lattices, and optimal carry, and matrix finite sums/estimates.
 
 [Composition of rational matrices](Matrices/RationalSquareComposition.lean)
 preserves [equality of columns](Matrices/RationalColumnComposition.lean).
@@ -26,7 +26,7 @@ where this calculation is needed.
 | Subdirectory | Lean files | Focus |
 |---|---:|---|
 | `Cofactors/` | 13 | Minor determinants, clearing, bounds, and cofactor annihilator vectors. |
-| `Determinants/` | 92 | Laplace/last-row expansions, special matrices, and determinant sign transport. |
+| `Determinants/` | 93 | Laplace/last-row expansions, special matrices, and determinant sign transport. |
 | `DifferenceTensor/` | 44 | Signed tensor differences on finite grids, line sums, entry bounds, Gaussian denominator clearing and full column rank. |
 | `Fillings/` | 38 | Selected minors, their polynomial expansions and the Cauchy–Binet formula for products with varying column heights. |
 | `Gram/` | 1,454 | Gram determinants, Hadamard bounds, pivot schedules, weighted covolumes, universal rational inverse `H⁻¹ = L⁻¹ D⁻¹ (L⁻¹)ᵀ`, root-free weighted & metric Cauchy–Schwarz, dual-coordinate short-vector box bounds (`RationalPositiveDefiniteInverse`), and general logarithmic Gram determinant bounds (`RationalGramLogBound`). |
@@ -397,6 +397,7 @@ The [rotated reference rows](Gram/RationalCyclotomicReference.lean) factor throu
 [A diagonal divisibility test](Local/RationalSquareZeroDiagonal.lean) in Smith coordinates proves [trace vanishing for square-zero reductions](Local/RationalSquareZeroTrace.lean).
 [Control the local weight of solutions to a rational linear system](Local/RationalScaledSolve.lean).
 [Bound the valuation of the final Smith factor](Local/RationalLastFactor.lean) by the determinant valuation.
+[Pass an entrywise multiplier through a scalar determinant](Determinants/RationalWeightedScalar.lean).
 [Commuting integral factors](Local/RationalSquareZeroProduct.lean) put each square-zero regular reduction in the [radical of the trace pairing](Local/RationalGramReduction.lean).
 [Unit cancellation](Local/RationalUnitScale.lean) and [integral dual frames](Local/RationalDualReduction.lean) prove [reducedness away from the dual scale](Local/RationalReducedOrder.lean).
 [Integral dual frames](Gram/RationalTraceIntegralFrame.lean) and [good primes](Gram/RationalTraceGoodPrime.lean) for quadratic and cyclotomic tables pass to tensor products.

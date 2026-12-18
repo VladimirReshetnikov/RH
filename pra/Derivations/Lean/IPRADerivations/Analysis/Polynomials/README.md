@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **544 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive polynomial algebra and complex root finding (including the Fundamental Theorem of Algebra in iPRA): coefficients, companion matrices, determinants, division, elimination, evaluation, Horner, interpolation, products, root finding, special polynomials, Taylor estimates, translation, and valuations.
+This directory contains **552 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive polynomial algebra and complex root finding (including the Fundamental Theorem of Algebra in iPRA): coefficients, companion matrices, determinants, division, elimination, evaluation, Horner, interpolation, products, root finding, special polynomials, Taylor estimates, translation, and valuations.
 
 [Integer coefficients](Products/RationalIntegerCoefficients.lean) are preserved by convolution and Horner evaluation.
 [Integral buffers](Products/RationalIntegralBuffers.lean) reuse the
@@ -44,6 +44,9 @@ commutes with evaluation.
 [Split a prescribed weight](Products/RationalFrameQuotient.lean) using the quotient by a nonzero frame weight.
 [Weaken a coefficient bound](Products/RationalWeightComparison.lean) by a ratio integral at the prime.
 [Test two ranges of columns](Products/RationalWeightedShort.lean) and bound their [crossed Gram matrix](Products/RationalWeightedGram.lean) and [determinant](Determinants/RationalEmbedding/RationalWeightedDeterminant.lean).
+[Form the polynomial Gram matrix](Products/RationalPolynomialGram.lean), [propagate local integrality](Products/RationalIntegralGram.lean) and [bound its denominators](Products/RationalGramDenominators.lean). [The determinant calculation](Determinants/RationalEmbedding/RationalIntegralDeterminant.lean) gives [the monic Gram tests](CompanionMatrices/RationalMonicGram.lean) and [the prime estimates](CompanionMatrices/RationalMonicGramPrime.lean).
+[Weight a multiplication matrix](CompanionMatrices/RationalWeightedMultiplicationMatrix.lean) to [estimate the valuation for a crossed Gram determinant](CompanionMatrices/RationalWeightedGramPrice.lean).
+
 [Extend a matrix by a scalar diagonal](Products/RationalPolynomialBasis.lean), [change a prefix of columns](Products/RationalMixedColumns.lean) and [bound the resulting coefficients](Products/RationalWeightedMixedColumns.lean).
 [Evaluate a mixed product on either side](Products/RationalMixedEvaluation.lean) from the given row or column alone.
 [Bound a correction](Products/RationalPolynomialCorrection.lean) separately and [limit its cost to the changed columns](Products/RationalDiagonalCorrection.lean) before an integral right change.
@@ -77,8 +80,8 @@ using [integer rounding](../../Foundations/SignedRounding.lean).
 |---|---:|---|
 | `Annihilators/` | 4 | Polynomial annihilator constructions. |
 | `Coefficients/` | 19 | Finite norms, named coefficients, and coefficient operations/recursions. |
-| `CompanionMatrices/` | 72 | Companion matrix constructions and bounds. |
-| `Determinants/` | 24 | Coefficient selection, error bounds, rational embeddings, and multilinearity. |
+| `CompanionMatrices/` | 76 | Companion matrix constructions and bounds. |
+| `Determinants/` | 25 | Coefficient selection, error bounds, rational embeddings, and multilinearity. |
 | `Division/` | 5 | Polynomial division with remainder. |
 | `Elimination/` | 45 | Bivariate Gaussian/rational elimination, Vandermonde, and superelliptic elimination. |
 | `Evaluation/` | 23 | Named polynomial evaluations, majorants, Lipschitz bounds and [search for a nonzero coefficient](Evaluation/RationalCoefficientSearch.lean) from [a nonzero evaluation](Evaluation/RationalCoefficientEvaluation.lean). |
@@ -86,7 +89,7 @@ using [integer rounding](../../Foundations/SignedRounding.lean).
 | `GridSums/` | 5 | Polynomial sums over finite grids. |
 | `Horner/` | 43 | Monic division, perturbation, and Lipschitz bounds via Horner evaluation. |
 | `Interpolation/` | 5 | Lagrange cardinal polynomials and interpolation. |
-| `Products/` | 90 | Coefficient convolution, [weighted sums of products](Products/RationalConvolutionLinear.lean), [rescaling weights](Products/RationalWeightScaling.lean), [prime-integral combinations](Products/RationalWeightedPolynomial.lean), linear factors, and polynomial powers. |
+| `Products/` | 93 | Coefficient convolution, [weighted sums of products](Products/RationalConvolutionLinear.lean), [rescaling weights](Products/RationalWeightScaling.lean), [prime-integral combinations](Products/RationalWeightedPolynomial.lean), linear factors, and polynomial powers. |
 | `Representation/` | 15 | Polynomial representations and Gaussian embeddings. |
 | `RootFinding/` | 155 | Adequacy, deflation, residual descent, dominant terms, Fundamental Theorem of Algebra (trajectory & root names), and reconstruction. |
 | `SpecialPolynomials/` | 4 | Chebyshev and other classical special polynomials. |

@@ -1,6 +1,7 @@
 import IPRADerivations.Analysis.Polynomials.Products.RationalPolynomialMatrix
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalCrossStack
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalCrossEntries
+import IPRADerivations.Analysis.Polynomials.Products.RationalPolynomialGram
 
 /-! A fixed rational polynomial matrix for all observations of the
 paired completion. Evaluation commutes exactly with the crossed Gram
@@ -26,15 +27,6 @@ open TerminalRowMinorGram (crossGram)
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 export RationalPolynomialMatrix (body)
-
-def gram (P Q d h k : PTm n) :=
-  RationalPolynomialMatrix.cross P Q d h k k
-
-ipra_subst gram [RationalPolynomialMatrix.subst_cross]
-
-theorem lookup (P Q d h k i j : PTm n) (hi : Γ ⊢[PRAAx] lt i k) (hj : Γ ⊢[PRAAx] lt j k) :
-    Γ ⊢[PRAAx] cell (gram P Q d h k) i j ≐ dot P Q d i j h :=
-  RationalPolynomialMatrix.cross_lookup _ _ _ _ _ _ _ _ hi hj
 
 theorem at_dot (P Q d h k i j z : PTm n) (hi : Γ ⊢[PRAAx] lt i k) (hj : Γ ⊢[PRAAx] lt j k) :
     Γ ⊢[PRAAx] value (dot P Q d i j h) (d+d) z ≐

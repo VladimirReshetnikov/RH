@@ -8466,3 +8466,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Remove the separate column and trace hypotheses
 
 [The generated-source reduction](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryGeneratedSource.lean) uses the raw Gaussian matrix to construct the regular span and the selected coordinates. The normalized matrix supplies the samples and the full orbit bound. Set the two real diagonals before measuring errors and read the sampled width bound from the source test. The conclusion is conditional on the two prime ranks, the estimates for the generated matrices, the arithmetic source test and the determinant tests at both queries.
+
+## Share polynomial Gram and signed determinant calculations
+
+The [polynomial Gram construction](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalPolynomialGram.lean), [local tests](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicGram.lean) and [signed valuation bound](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalWeightedGramPrice.lean) are now in Analysis. The original module paths continue to import them. The extraction retains the original declaration names and also exports the results in Analysis namespaces.
