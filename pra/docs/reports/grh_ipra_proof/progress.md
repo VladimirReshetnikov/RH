@@ -10310,3 +10310,7 @@ The equations for the single forms and the read of the source carry the curve an
 ## Cancel each primary value on arbitrary triangular blocks
 
 [The lift count](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTriangularCancellation.lean) supports [primary cancellation](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteFields/Words/PrimaryTriangular.lean) for two diagonal blocks of positive size. The proof no longer requires either block to be a companion or invertible.
+
+## Sum the losses from consecutive shifts
+
+[The sum of the p-parts](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Factorization/PrimePartSum.lean) up to N is at most HN when N < p^H. This bounds the cumulative denominator cost in consecutive divided differences.
