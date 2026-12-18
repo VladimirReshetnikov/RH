@@ -10832,3 +10832,7 @@ Curve inputs left over the tower, none depending on the form: the correction map
 ## One cyclotomic tuple for all powers
 
 [Uniform specialization](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Valuations/CyclotomicMultivariate/Uniform.lean) fixes the level bound before the polynomial family and controls every power from one to the prescribed maximum. [The norm calculation](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Valuations/CyclotomicMultivariate/Norm.lean) proves nonvanishing and bounds the normalized determinant valuations under the coefficient commutation hypothesis.
+
+## Dual block shears
+
+[The block dual](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedBlockDual.lean) reverses products, preserves invertibility and exchanges the two block sizes in an upper shear. [The frame lookup](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleFrame.lean) reads an invertible packed matrix back as a tuple rank.
