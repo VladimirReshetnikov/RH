@@ -8644,3 +8644,7 @@ Compiled alone against a cache built from the tree at `7fb623a1d` plus older obj
 ## Obtain the norm from two frame counts and a profile
 
 [The weighted double count](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnIncidence.lean) includes the number of completions of each prefix. [The resulting formula](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnIncidenceNorm.lean) clears the norm by `p^(dr) − 1` and uses the actual list of invertible matrices. The profile, accepted-prefix counts and signed sum for each basis remain to be supplied for [the primary weight](primary_frames.md).
+
+## Clear denominators optimally at all primes at once
+
+[Prescribe signed valuations](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/PrescribedValuations.lean) by a ratio of finite prime-power products. [One global scale](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalGlobalScale.lean) works for every prime of the matrix, with optimal valuation whenever a nonzero entry exists. The zero matrix has a separate totalized bound.
