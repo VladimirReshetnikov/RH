@@ -9808,3 +9808,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Isolate the short estimates after the two heights
 
 [The geometry implication](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeGeometry.lean) applies the projected diagram comparison and the exact number of missing columns. Given the volume and auxiliary inequalities, it leaves the projected covolume and the short-vector bound on the same chart.
+
+## Cover all individual ratios by the same integer
+
+[The constant family](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeConstantRatios.lean) uses a single positive integer with enough valuation at each prime. The finite charges vanish, and a dyadic bound on the integer gives the required real price for every slot.
