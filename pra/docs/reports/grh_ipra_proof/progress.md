@@ -9792,3 +9792,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Connect the signed geometry to the scalar cutoff
 
 [The signed implication](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexSignedGeometry.lean) carries the actual signed rows from the local action tests through the reserved schedule and into the cutoff comparison. It requires the rank, translate, archimedean and local hypotheses as well as the geometric bound.
+
+## Remove a fractional loss from the evaluation comparison
+
+[The rational valuation bound](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/EvaluationRatios.lean) cancels the common ramification scale and uses discreteness for the last fractional error. An integral multiplier with enough valuation then pays for each ratio.
