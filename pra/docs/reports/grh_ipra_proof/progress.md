@@ -10489,3 +10489,7 @@ The curve rows and the read of the cleared source are not produced.
 ## One inequality for the local comparisons
 
 [Balance the charges](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeBalancedRows.lean) by subtracting the realized projection fees from the original rows. [The scalar theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexTwistTarget.lean) now asks for one weighted inequality and the norm tests. The converse proves the weighted inequality is necessary for such a comparison.
+
+## Detect a companion using its intertwiner support
+
+[An intertwiner](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedHessenbergIntertwiner.lean) constrains the last row of a Hessenberg perturbation. [At the label degree](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCompanionSupport.lean), nonzero support is equivalent to equality of companion rows.
