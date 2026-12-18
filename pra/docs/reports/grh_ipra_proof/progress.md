@@ -11021,3 +11021,7 @@ The order condition and the slope check over the tower follow from the same stat
 ## Exact valuation of products in residue dimension one
 
 [Exact additivity](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLatticeGaugeExact.lean) applies when the determinant of the uniformizer has valuation one and the right factor commutes with it. [The ordered version](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLatticeGaugeList.lean) handles the whole product of local factors.
+
+## Intersections for two different frames
+
+[The asymmetric decomposition](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMixedMeet.lean) realizes the perturbations at an intersection by a pair of shears. The two frames may have different widths.
