@@ -8278,3 +8278,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Compute the approximation loss from the rotation matrices
 
 [The positive part of the norm loss is controlled by the defect of the rotation](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRotationCharge.lean). [Combine it with the squared discrepancies from the sampled output](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRotationAllowance.lean). [The Gram and weighted comparisons follow from the resulting cost bounds](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRotationSamples.lean).
+
+## Sample the rotation costs at both ordinary primes
+
+[Evaluate the two model matrices at the computed sample positions](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryRotationTests.lean) and form the two cuts. The ordinary windows supply the embedding, positivity and numerical scale. The two raw masses and three computed costs suffice for the numerical error hypotheses of `rh_of_weighted`.
