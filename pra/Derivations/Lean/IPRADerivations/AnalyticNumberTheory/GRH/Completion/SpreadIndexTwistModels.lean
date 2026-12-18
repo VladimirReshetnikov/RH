@@ -1,9 +1,10 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexComputedTwists
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateHeckeTwists
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateHeckeFlatPrices
 
 /-! # One scalar comparison using the same twists at all stages
 
-Use one selected graph, prime-dependent twists and the cyclic model
+Use one selected graph, prime-dependent stacks and the cyclic model
 for their relative norms. The same two ratios enter the product
 formula, the volume comparison and the auxiliary height. -/
 
@@ -17,7 +18,7 @@ open_ipra
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_self')
 open LeanProofs.IPRA.Analysis.RationalGraphColumns (divisor)
 open LeanProofs.IPRA.Analysis.RationalValuationColumn (chargesAt)
-open TerminalIndexNorm (Twists gammaRatio volumeRatio)
+open TerminalIndexNorm (Stacks gammaRatio volumeRatio)
 open TerminalIndexStack (powerBasis)
 open TerminalIndexSplit (graphPrice)
 open TerminalLatticeSample (fixed)
@@ -48,7 +49,7 @@ open ScalarElevenCofinal (scalarAtCutoff11)
 variable {Γ : List (Fm PTm 1)} (S : Inputs) (t M seed : PTm 1)
 
 theorem scalar11_of_twists (a : Data 1) (L r τ s : PTm 1) (A : Arch)
-    (T : Twists) (U H : PTm 1) (d : CyclicInputs) (E : LocalField) (q₁ q₂ : PTm 1)
+    (T₀ : Stacks) (U H : PTm 1) (d : CyclicInputs) (E : LocalField) (q₁ q₂ : PTm 1)
     (I₀ : PriceInputs) (B : FlatRows) (Z : PTm 2) (u w : ZB)
     (b : Margins) (J V u₀ i j l : PTm 1)
     (left : S.leftModulus = num 18480) (right : S.rightModulus = one)
@@ -69,6 +70,7 @@ theorem scalar11_of_twists (a : Data 1) (L r τ s : PTm 1) (A : Arch)
     let o := data S x t M p
     let K := denominator S x t M
     let a₀ := fixed a L r
+    let T := T₀.build a₀
     let G := gammaRatio a₀ T.gamma
     let Q := volumeRatio a₀ T.volume
     let N := (localChart o one τ s r a₀ G Q).extent o
@@ -84,7 +86,7 @@ theorem scalar11_of_twists (a : Data 1) (L r τ s : PTm 1) (A : Arch)
     (Γ ⊢[PRAAx] dimensions a r f) → (Γ ⊢[PRAAx] le (grid a L r f b) u₀) →
     (Γ ⊢[PRAAx] estimates a L r f b u₀) → (Γ ⊢[PRAAx] frameChecks a L r b J V u₀ i) →
     (Γ ⊢[PRAAx] graphPrice o τ s (divisor U H r) (var 0)) →
-    (Γ ⊢[PRAAx] T.tests o r a₀ U H N) →
+    (Γ ⊢[PRAAx] T₀.tests a₀ o r U H N) →
     (Γ ⊢[PRAAx] projectedCost S t M D r y A) →
     (Γ ⊢[PRAAx] zle A.short (ZT.ofNat (rankFactor o.far o.base*TerminalAmountReserve.level S x t M))) →
     (Γ ⊢[PRAAx] le d.F.count (pairs o.lifts (auxiliaryRank x))) →
@@ -96,7 +98,7 @@ theorem scalar11_of_twists (a : Data 1) (L r τ s : PTm 1) (A : Arch)
     (indexed (indexed Γ o.lifts) (atIndex (quo o.rank two)) ⊢[PRAAx]
       I₀.flatSupportedPairs B R S t M D r z a.columns q₁ q₂) →
     (Γ ⊢[PRAAx] scalarAtCutoff11 S t M) := by
-  intro x D p o K a₀ G Q N P R z I₁ I W y f field live dims hu upper frame graph cols cov short
+  intro x D p o K a₀ T G Q N P R z I₁ I W y f field live dims hu upper frame graph cols cov short
     countF countH energy tail tests lifts pairTests
   have places : Γ ⊢[PRAAx] le (cutoffWithPlaces S t) x :=
     le_trans (le_add_right _ _) (le_trans (le_add_right _ _) large)
@@ -123,7 +125,7 @@ theorem scalar11_of_twists (a : Data 1) (L r τ s : PTm 1) (A : Arch)
   have cap := TerminalIndexEffective.bound o P τ s s digits width far len pos
   have ratios := d.ratios E a₀ T q₁ q₂ o.lifts N I.rows tests
   have localProof := T.places o P τ s r a₀ U H (powerBasis a.degree) degree rank.andE₂ cap
-    graph ratios cols
+    graph ratios (T₀.tested a₀ o r U H N degree cols)
   exact scalar11_of_signed_heights S t M seed a L r P τ s (powerBasis a.degree)
     (chargesAt G P) (chargesAt Q P) A W b J V u₀ i j l left right sources large div hM
     power rank frac count field live dims hu upper frame localProof cov short paid

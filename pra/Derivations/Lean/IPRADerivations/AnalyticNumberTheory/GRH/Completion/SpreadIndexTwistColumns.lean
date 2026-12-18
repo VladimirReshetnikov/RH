@@ -47,7 +47,7 @@ def point :=
   let x : PTm 2 := var 1
   let z := b.model a
   z.entryDegree ≐ b.degree+b.degree ⋏
-  comparisons z b.degree b.left b.right b.leftAux b.rightAux ⋏
+  (nonzero (z.q (Syn.shift r)) ⟶ comparisons z b.degree b.left b.right b.leftAux b.rightAux) ⋏
   graphTests z p (scalar p (-s.rounded.val p x)) (Syn.shift W) (Syn.shift L)
     (Syn.shift r) b.degree b.left b.right b.leftAux b.rightAux
 
@@ -82,7 +82,7 @@ theorem checks (N : PTm 1) (hm : Γ ⊢[PRAAx] le one a.degree)
     exact hk
   refine .andI ratios.andE₁ (.andI ratios.andE₂ (.impI ?_))
   exact gain_of_mixed (b.model a) _ _ _ _ _ _ _ _ _ _ _ hp.wk deg.wk rank.wk Prf.hyp0
-    hw.wk cost.wk cmp.wk cols.wk
+    hw.wk cost.wk (cmp.wk.impE Prf.hyp0) cols.wk
 
 theorem places (B : PTm 2) (hm : Γ ⊢[PRAAx] le one a.degree)
     (hk : Γ ⊢[PRAAx] le r a.columnCount)

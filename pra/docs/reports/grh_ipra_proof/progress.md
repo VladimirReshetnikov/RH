@@ -10064,3 +10064,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Compare determinants by origin sums of powers
 
 [The power test](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSpanPowerTrace.lean) obtains equality of ranks from the two projector traces. It then compares the powers only through that rank. The operators need no common multiplication table.
+
+## Remove the local gamma and volume identities from the input
+
+[The two stack programs](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexComputedTwists.lean) multiply the auxiliary residues and divide the changed Gram determinant by the original one. The comparison is only needed under nonvanishing of the corrected determinant. That suffices to justify the division. [The scalar theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexTwistModels.lean) now uses these computed factors for both its finite and height tests.
