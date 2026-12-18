@@ -9424,3 +9424,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Determine the two axis values on assembled ranks
 
 [The relative rank](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitPhaseDifference.lean) is pure exactly on matching middle components. [The axis calculation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselGridFactor.lean) then tests equality of phases in the orientation of the sample kernel.
+
+## Discharge the basis and denominator tests
+
+[The phase order](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselPhaseGrid.lean) matches the original coset block with the repeated centered grid at every entry. [The explicit table](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPhaseTable.lean) consequently needs only the scheduled prime remainder to supply the orbit check.
