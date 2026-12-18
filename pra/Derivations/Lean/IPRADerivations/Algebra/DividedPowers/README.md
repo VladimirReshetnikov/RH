@@ -1454,3 +1454,6 @@ constant term, unique one row further (`table_inhomogeneous_exists`, `table_inho
 
 [TableScaleTerm](TableScaleTerm.lean): scaling a table by a term in any coefficient packet
 (`of_table_scale_term`, `slope_scale`), and the logarithm of a power (`table_log_power`).
+
+[InternalPowerNumeral](InternalPowerNumeral.lean): `tablePow` and `jetPow` at a numeral exponent are the
+natural powers of the rings (`tablePow_num`, `jetPow_num`).

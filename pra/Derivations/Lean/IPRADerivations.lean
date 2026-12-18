@@ -1364,6 +1364,7 @@ import IPRADerivations.Algebra.DividedPowers.TableScaleTerm
 import IPRADerivations.Algebra.DividedPowers.TablePowerConstant
 import IPRADerivations.Algebra.DividedPowers.TableInternalPower
 import IPRADerivations.Algebra.DividedPowers.TableInternalPowerMap
+import IPRADerivations.Algebra.DividedPowers.InternalPowerNumeral
 import IPRADerivations.Algebra.DividedPowers.TableUnitAnyPrecision
 import IPRADerivations.Algebra.DividedPowers.TableUnitIff
 import IPRADerivations.Algebra.DividedPowers.ReductionUnitsAnyPrecision

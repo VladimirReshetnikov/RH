@@ -8412,3 +8412,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Interleave the copies of the regular representation
 
 [Transposing the two indices](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalInterleave.lean) exchanges the order of copies and group elements. [Tensoring a row selection with the identity](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBlockTensor.lean) permutes whole blocks. [The isometric shuffle](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalInterleaveMatrix.lean) therefore [intertwines the regular and tensor actions](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalInterleaveAction.lean) for any positive copy count.
+
+## Internal powers at numeral exponents
+
+[InternalPowerNumeral](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/InternalPowerNumeral.lean): `tablePow_num` and `jetPow_num`, the internal powers at a numeral exponent are the natural powers of the table ring and of the series ring. Elaborated alone, exit 0, no warnings, standard axioms, no clash of names.
