@@ -9160,3 +9160,7 @@ For an invertible irreducible companion of degree `d` and positive multiplicity 
 ## Use individual support masses in the matrix bounds
 
 [The selected columns](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexBasisSide.lean) can use a product of individual mass bounds or a uniform bound raised to the selected rank. [The frame estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexQuoteSides.lean) derives both sampled sides given the untransformed response and group estimates, auxiliary lengths and support price.
+
+## Admit the Gaussian quadratic as a second concrete quotient
+
+[The arithmetic of X² + 1](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalGaussianQuadratic.lean) gives conjugation by sign reversal, with a residual bound at approximate roots. [Evaluation at i](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicQuadraticDomain.lean) proves the quotient domain property for the actual remainder code. Nonzero detection by evaluation now lives with the companion matrix library.
