@@ -10196,3 +10196,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Remove the prime-length congruence hypothesis
 
 [Matrix binomial expansion](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBinomialPower.lean) and the divisibility of interior binomial coefficients give [the orbit congruence](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimeOrbitPrefix.lean) for any prime in iPRA. The two determinant bounds now require only primality, local integrality and the vanishing orbit sum.
+
+## Compute the allowances and sample the reflected orbit
+
+[The paired orbit](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexPairedOrbit.lean) keeps the greedy basis fixed. [The scalar comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexTwistTarget.lean) uses one generator observation, a Gram lower bound, the maximal signed diagram allowance, and the flag bounds for the two level primes. The packet estimates, finite column tests, and arithmetic inputs for the local models are still hypotheses.

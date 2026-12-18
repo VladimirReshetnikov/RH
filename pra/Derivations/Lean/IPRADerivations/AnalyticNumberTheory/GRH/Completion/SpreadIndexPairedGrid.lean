@@ -1,0 +1,66 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexPairedOrbit
+
+/-! # Pay the frame and the mesh together for the orbit with partners -/
+
+set_option maxHeartbeats 780000
+set_option maxRecDepth 34000
+set_option autoImplicit false
+
+namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadRamifiedIndex.OrbitWitness
+
+open_ipra
+open PrimeRemainderPairedSourceConfiguration (Inputs)
+open TerminalGramProducer (Rates)
+open TerminalLatticeSample (Margins grid pairedBasis pairedCut unitData withUnitEntry unitLoss
+  unitHeight unitMesh gramFloor frameChecks fieldInput)
+
+variable {Γ : List (Fm PTm 1)} (w : OrbitWitness) (S : Inputs) (t D C : PTm 1)
+
+private theorem field_eq (a d : TerminalTraceGram.Data 1) (L M r : PTm 1)
+    (gen : a.generator = d.generator) (deg : a.degree = d.degree) :
+    fieldInput a L r = fieldInput d M r := by
+  simp only [fieldInput, TerminalCorrectedGram.Data.fieldTest, TerminalCorrectedGram.Data.F,
+    TerminalLatticeSample.fixed, gen, deg]
+
+private theorem has_grid (a : TerminalTraceGram.Data 1) (L r Y : PTm 1)
+    (b : Margins) (U : PTm 1) (z : Rates) :
+    Γ ⊢[PRAAx] le (grid (pairedBasis a L C r) (pairedCut a L C r Y) r z b)
+      (unitMesh a L C r Y b U z) :=
+  le_trans (le_add_right _ _) (le_add_right _ _)
+
+theorem paired_grid (r : PTm 1) (er : r = w.selectedRank S t D)
+    (z : Rates) (b : Margins) (U i j : PTm 1)
+    (hi : Γ ⊢[PRAAx] lt i w.profile.degree)
+    (hn : Γ ⊢[PRAAx] le one w.profile.coordinates)
+    (hb : Γ ⊢[PRAAx] le one w.profile.rows)
+    (orbit : Γ ⊢[PRAAx] w.orbitData S t D)
+    (rank : Γ ⊢[PRAAx] le one r ⋏ le r w.profile.columns)
+    (field : Γ ⊢[PRAAx] fieldInput w.profile w.frame.cut r)
+    (fill : Γ ⊢[PRAAx] TerminalGeneratorFilling.filling w.profile.filling
+      w.profile.rows w.profile.coordinates b.filling)
+    (conj : Γ ⊢[PRAAx] TerminalLatticeSample.Pairing.witness
+      w.profile.generator C w.profile.degree i j) :
+    let O := w.pairedOrbit S t D C
+    let Y := w.selectedBasis S t D
+    let F := O.twistBasis S t D
+    let a := unitData F O.frame.cut
+    let L := withUnitEntry F O.frame.cut (O.twistSegment S t D)
+    let u := unitMesh w.profile w.frame.cut C r Y b U z
+    let V := unitHeight w.profile w.frame.cut C r Y b U
+    (Γ ⊢[PRAAx] gramFloor a L r u i U) →
+    (Γ ⊢[PRAAx] fieldInput a L r) ∧
+    (Γ ⊢[PRAAx] le (grid a L r z b) u) ∧
+    (Γ ⊢[PRAAx] frameChecks a L r b (unitLoss w.profile b) V u i) := by
+  subst r
+  intro O Y F a L u V floor
+  have ea : a = _ := paired_data w S t D C
+  have eL : L = _ := paired_segment w S t D C
+  refine ⟨?_,?_,paired_frame w S t D C z b U i j hi hn hb orbit rank field fill conj floor⟩
+  · rw [field_eq a w.profile L w.frame.cut _ rfl rfl]
+    exact field
+  · rw [ea,eL]
+    exact has_grid C w.profile w.frame.cut _ Y b U z
+
+#print axioms paired_grid
+
+end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadRamifiedIndex.OrbitWitness
