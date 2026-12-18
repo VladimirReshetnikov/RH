@@ -33,6 +33,14 @@ namespace Regular
 def covers (D N r : PTm n) := le (D*N) (D*r+N)
 ipra_subst covers
 
+theorem covers_identity (D N : PTm n) :
+    Γ ⊢[PRAAx] covers D N (selectedRank (identityMat N) (identityMat N) N N) := by
+  unfold covers
+  ipra_rw [RationalIndependentColumns.rank_identity]
+  exact le_add_right _ _
+
+#print axioms covers_identity
+
 theorem covers_of_fraction (hm : Γ ⊢[PRAAx] le one M)
     (h : Γ ⊢[PRAAx] covers D M r) (lift : Γ ⊢[PRAAx] le (N*r) (M*t)) :
     Γ ⊢[PRAAx] covers D N t := by

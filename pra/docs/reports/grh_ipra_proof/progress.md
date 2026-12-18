@@ -8732,3 +8732,7 @@ Both elaborated alone, exit 0, no warnings, standard axioms; the completion modu
 ## Compute the signed logarithmic allowances
 
 [Round finite rational logarithm bounds upward](../../../Derivations/Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalLogarithmCeiling.lean) with either sign. [The scheduled determinant](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexPricedConstants.lean) now supplies both scalar estimates, retaining a possible negative contribution from the volume term. It still requires the field data, address bounds, primary comparisons, matrix estimates, independence, comparison and rate geometry for those allowances.
+
+## Supply both local ranks and recover the Gram test
+
+[The full coordinate bases](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryLocalSeeds.lean) have the required ranks. [Setting the identity rows](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryIdentityRows.lean) obtains the Gram test from the first translation estimate. [The coordinate criterion](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCoordinateSource.lean) still needs two translation tests, a Gaussian orbit estimate and the determinant tests at each request. These must hold for the resulting projection.

@@ -42,6 +42,21 @@ def localRanks :=
   covers (seedScale r) A (selectedRank (identityMat A) v.W A v.j) ⋏
     covers (seedScale r) B (selectedRank (identityMat B) v.Y B v.k)
 
+/-- The full coordinate basis at each prime. Neither basis uses the
+Gaussian source, and the second prime enters only in the extension. -/
+def coordinateSeeds : SeedPair :=
+  let e := querySpan r w.projection.span
+  let A := Tuple.total e.q e.d e.f
+  let B := Tuple.total e.p e.d e.f
+  ⟨identityMat A, A, identityMat B, B⟩
+
+theorem coordinate_ranks {Γ : List (Fm PTm 1)} :
+    Γ ⊢[PRAAx] localRanks r w (coordinateSeeds r w) :=
+  .andI (RationalProjectedEnergy.Regular.covers_identity _ _)
+    (RationalProjectedEnergy.Regular.covers_identity _ _)
+
+#print axioms coordinate_ranks
+
 theorem query_fields (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) r.N) :
     let e := querySpan r w.projection.span
     [r.supplyGuard r.tailOrder] ⊢[PRAAx] field e.q e.d ⋏ field e.p e.d := by

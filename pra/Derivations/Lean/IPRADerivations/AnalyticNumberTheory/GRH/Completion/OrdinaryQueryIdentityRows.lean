@@ -40,10 +40,10 @@ def identityTests :=
   let tests := translationLevel r w W s B u true ⋏ translationLevel r w W s B u false
   if reference then tests else le one (s*two) ⋏ tests
 
-theorem gram_of_identity (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) r.N)
+theorem retained_of_identity (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) r.N)
     (h : [r.supplyGuard r.tailOrder] ⊢[PRAAx] translationLevel r w W s (identityModels reference T)
       (identityArgs r w a s t) true) :
-    [r.supplyGuard r.tailOrder] ⊢[PRAAx] gaussianGramBounds r w v W s (identityModels reference T)
+    [r.supplyGuard r.tailOrder] ⊢[PRAAx] retainedGramTest r w W s (identityModels reference T)
       (identityArgs r w a s t) := by
   let e := querySpan r w.projection.span
   have fields := bessel_fields r w false hN
@@ -52,8 +52,16 @@ theorem gram_of_identity (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) r.
   have U := pointAction_origin e.d e.f hq hp
   have V := axisModel_origin (r := rank (nearRank cutoffCoordinate)) (k := sourceRank cutoffCoordinate)
     false reference (T true) e.f s (t true) a fields.andE₁ fields.andE₂.andE₁
-  exact gram_of_retained r w v W s (identityModels reference T) (identityArgs r w a s t) hN
-    (gram_of_translations hq hp U V h.andE₂.andE₂)
+  exact gram_of_translations hq hp U V h.andE₂.andE₂
+
+#print axioms retained_of_identity
+
+theorem gram_of_identity (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) r.N)
+    (h : [r.supplyGuard r.tailOrder] ⊢[PRAAx] translationLevel r w W s (identityModels reference T)
+      (identityArgs r w a s t) true) :
+    [r.supplyGuard r.tailOrder] ⊢[PRAAx] gaussianGramBounds r w v W s (identityModels reference T)
+      (identityArgs r w a s t) :=
+  gram_of_retained r w v W s _ _ hN (retained_of_identity r w reference a W s T t hN h)
 
 theorem gaussian_of_identity (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) r.N)
     (h : [r.supplyGuard r.tailOrder] ⊢[PRAAx] identityTests r w reference a W s T t) :
