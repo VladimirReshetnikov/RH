@@ -5000,6 +5000,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexThetaRows
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexThetaAuxiliary
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexThetaWeights
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexThetaStored
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexResponsePolynomial
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexThetaList
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexThetaBands
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexThetaUniform
@@ -14740,6 +14741,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadGaussianFour
 import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadProjectorTrace
 import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadMatrixTrace
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramDiagonal
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianColumnEnergy
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramPivotDeterminant
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianFirstBlockDeterminant
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramPivotBlock

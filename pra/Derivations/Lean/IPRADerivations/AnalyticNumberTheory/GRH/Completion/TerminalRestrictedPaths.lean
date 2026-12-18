@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianColumnEnergy
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRestrictedEvaluator
 
 /-! Expand one restricted chain at the actual generator label. The
@@ -15,18 +16,15 @@ open LeanProofs.IPRA.Analysis
 open GaussianPolynomialDeterminantTerms (cell)
 open GaussianRationalFiberVandermonde (table table_lookup)
 open GaussianRationalMatrixFiniteSums (scalarDot scalar_body_at)
-open GaussianRationalProductWitness (qnormSq_congr)
 open GaussianRationalRightMapRank (rightMap right_map_cell)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianScalarColumnSelection (cell_congr)
-open RationalAlgebra (multiply_congr)
-open RationalArgmin (rationalEq_congr)
 open TerminalFillingGramTransport (right_map_compose)
 open TerminalFillingValueRows (valueRows)
 open TerminalGeneratorProjection (target)
 open TerminalGeneratorTranslate (at_body)
+open TerminalRowGramDiagonal (diagonalValue)
 open TerminalRestrictedEvaluator (chains chain_at)
-open TerminalRowGramDiagonal (diagonalValue norm_body_at)
 open TerminalThetaPolynomial (support response)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -94,15 +92,10 @@ theorem filled (A U m i b N G X t u : PTm n)
 theorem energy (A U m i b N G X t : PTm n) (ht : Γ ⊢[PRAAx] lt t G) :
     Γ ⊢[PRAAx] diagonalValue w (valueRows A (chains U m i N G X) b N G) b zero t ≐
       diagonalValue w (rightMap (paths A U m i b N X t) (weights U m i X) b X one) b zero zero := by
-  apply RationalFiniteSum.sum_ext
-  ipra_enter [hu] with [ht]
-  ipra_scope u sh Δ shifting [A,U,m,i,b,N,G,X,t]
-  let S := valueRows A' (chains U' m' i' N' G' X') b' N' G'
-  let T := rightMap (paths A' U' m' i' b' N' X' t') (weights U' m' i' X') b' X' one
-  have a := filled A' U' m' i' b' N' G' X' t' u ht hu
-  have e := (norm_body_at w S zero t' u).eqTrans
-    ((multiply_congr (.eqRefl _) (qnormSq_congr a)).eqTrans (norm_body_at w T zero zero u).eqSymm)
-  exact rationalEq_congr e.eqSymm (.eqRefl _) (.eqRefl _)
+  refine GaussianColumnEnergy.of_cells w zero ?_
+  ipra_enter [hu] with [ht] using [subst_paths,subst_weights,TerminalFillingValueRows.subst_valueRows,
+    TerminalRestrictedEvaluator.subst_chains,GaussianRationalRightMapRank.subst_rightMap]
+  exact filled _ _ _ _ _ _ _ _ _ _ ht hu
 
 #print axioms filled
 #print axioms energy

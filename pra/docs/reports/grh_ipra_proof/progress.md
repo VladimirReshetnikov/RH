@@ -10543,3 +10543,7 @@ The curve rows, the factor equations, the integrality bound and the entry equali
 [TerminalNullCouplingThetaTowerComputedJet](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerComputedJet.lean): `factor_inputs_of_hom_computed`, `tower_projected_jet_of_computed_rows`, `original_jet_of_computed_rows`, `comparison_of_computed_rows`. The counterpart over the tower of `comparison_of_computed_jet`: the factor at a form is the curve program at the form. `tower_projected_jet_of_rescaled_core` (in `…TowerRescaledJet`) takes the factor equations only for 1 ≤ d.
 
 The curve rows, the divisibility tests, the integrality bound and the entry equality are not produced.
+
+## One polynomial for a filled response
+
+[The polynomial response](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexResponsePolynomial.lean) has the local weighted coefficient bound after clearing the filling. Its sampled columns have exactly the squared norms used in the path tests. Bounding those norms still requires an estimate for the actual columns.
