@@ -8230,3 +8230,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Ordinary projection moments from a shared translation family
 
 [Apply a common translation law on the retained ranks](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFilteredPair.lean) and [compute the filters, models and kernels at the ordinary window](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFilteredModels.lean). The remaining moment hypotheses are the two local ranks, a positive metric, the two active traces, the action equations and the single-axis error estimates.
+
+## Recover the action from translated amplitudes
+
+[Two compressed matrix identities suffice for intertwining](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAmplitudeIntertwining.lean) by positive definiteness applied to the defect and its adjoint. [Read the two identities at the identity and inverse](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAmplitudeRows.lean). [Both level estimates transfer from the raw amplitude differences](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAmplitudeMass.lean).
