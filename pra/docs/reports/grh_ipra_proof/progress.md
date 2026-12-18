@@ -10559,3 +10559,7 @@ The curve rows, the divisibility tests, the integrality bound and the entry equa
 ## Compute the supported companion corner
 
 [The corner recurrence](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCompanionCorners.lean) identifies the lower left entry modulo the prime by applying the spliced matrix to a vector supported on the first coordinate of each block.
+
+## Recover the primary constant coefficient
+
+[The primary indicator](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteFields/Words/PrimaryCompanionConstant.lean) singles out one bounded companion. Its coefficient agrees with the field power used in the signed fiber sum.
