@@ -8454,3 +8454,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Coefficient homomorphisms and the calculus of tables
 
 [TableCalculusMap](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/TableCalculusMap.lean): `coefficientMap_linear_solution` and `coefficientMap_log` (the image of a solution of Z′ = a·Z, or of a logarithm, is one for the images), with `jet_map_initial_unit` and `jet_map_initial_zero` for the constant terms. Elaborated alone, exit 0, no warnings, standard axioms, no clash of names.
+
+## Construct the regular span from its generators
+
+[Select the initial column in each block](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBlockOrigins.lean) and [use the inverse relative index in the kernel](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalGeneratingKernel.lean). This recovers the starting matrix after interleaving the rows. [The computed coordinates](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalGeneratedSpan.lean) give the same columns after basis selection, even with a scalar normalization. The proof works with linearly dependent columns.
