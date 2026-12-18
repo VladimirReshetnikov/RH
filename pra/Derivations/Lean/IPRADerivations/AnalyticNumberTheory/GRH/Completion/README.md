@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,802 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,804 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -211,6 +211,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Use the source filling and derive positive dimensions from rank](SpreadIndexSourceTarget.lean).
 [Use one weighted comparison and a canonical first frame](SpreadIndexSourceWeighted.lean).
 [Specify only a template and a list of short columns](SpreadIndexDictionaryTarget.lean).
+[Test the templates directly and bound one finite product](SpreadIndexProductTarget.lean).
 [Exclude an empty coordinate set and an empty group from full rank](TerminalReferenceGramDimensions.lean).
 [Derive all four positive dimensions from the coefficient test](TerminalLatticeSampleDimensions.lean).
 [Plan the first rank grid from a bounded dual](TerminalLatticeSampleDualGrid.lean) of the polynomial table at a single root.

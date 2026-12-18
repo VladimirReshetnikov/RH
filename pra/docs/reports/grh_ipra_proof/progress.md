@@ -11073,3 +11073,7 @@ The order condition and the slope check over the tower follow from the same stat
 ## One product at the retained primes
 
 [The aggregate volume comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeProductClock.lean) uses the unit multiplier. The remaining condition is an upper bound on a finite rational product. It retains the dyadic contribution, both allowances for the auxiliary slots and the original prime contribution.
+
+## Direct tests at the scalar target
+
+[The scalar product theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexProductTarget.lean) now uses one upper bound on a finite product of prime powers and [direct tests](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexTemplateTests.lean) on a template per class and its reflection. At a fixed precision and price the tests are independent of the choice of supplemental indices. The arithmetic witnesses, coefficient rank, template bounds, local conditions and numerical product bound remain open.
