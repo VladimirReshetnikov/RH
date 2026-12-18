@@ -9596,3 +9596,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Price the product at the chosen mesh
 
 [The combined estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeProduct.lean) uses the scalar count and the indexed lift estimate at the computed clocks. It leaves one full height unit per target dimension for a single rational transfer.
+
+## Share the valuation proof used in lift exchanges
+
+[The exchange identities](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalLiftChainExchange.lean) now use the same rational product and valuation lemmas as the comparison of chain determinants.

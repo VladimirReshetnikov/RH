@@ -1,4 +1,5 @@
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalKroneckerProduct
+import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.ProductRatios
 import IPRADerivations.Foundations.BoundedInductTactic
 import IPRADerivations.Core.SumLemmas
 import IPRADerivations.Core.MultiSums
@@ -570,24 +571,20 @@ theorem squareAdjoint_of_operator_adj
 /-- Primitive-recursive rational finite product `∏_{k < N} f(k, x)`.
 In `rec2 (scalarOne) step`, `var 0 = k`, `var 1 = acc`, `var 2 = x`. -/
 def ratProdF (f : PTm 2) : PR 2 :=
-  rec2 (scalarOne : PTm 1) (multiply (var 1) (inst2 f (var 0) (var 2)))
+  RationalScalarDeterminantGaussianEmbedding.productF f
 
 def ratProd (f : PTm 2) (N x : PTm n) : PTm n :=
-  ap2 (ratProdF f) N x
+  RationalScalarDeterminantGaussianEmbedding.product f N x
 
-ipra_subst ratProd
+ipra_subst ratProd [RationalScalarDeterminantGaussianEmbedding.subst_product]
 
 theorem ratProd_zero (f : PTm 2) (x : PTm n) :
-    Γ ⊢[PRAAx] ratProd f zero x ≐ scalarOne := by
-  simpa only [ratProd, ratProdF, subst_scalarOne] using
-    rec2_zero (Γ := Γ) (scalarOne : PTm 1) (multiply (var 1) (inst2 f (var 0) (var 2))) x
+    Γ ⊢[PRAAx] ratProd f zero x ≐ scalarOne :=
+  RationalScalarDeterminantGaussianEmbedding.product_zero f x
 
 theorem ratProd_succ (f : PTm 2) (k x : PTm n) :
-    Γ ⊢[PRAAx] ratProd f (succ k) x ≐ multiply (ratProd f k x) (inst2 f k x) := by
-  simpa only [ratProd, ratProdF, subst_multiply, subst_inst2, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-    Matrix.head_cons, Matrix.tail_cons] using
-    rec2_succ (Γ := Γ) (scalarOne : PTm 1) (multiply (var 1) (inst2 f (var 0) (var 2))) k x
+    Γ ⊢[PRAAx] ratProd f (succ k) x ≐ multiply (ratProd f k x) (inst2 f k x) :=
+  RationalScalarDeterminantGaussianEmbedding.product_succ f k x
 
 theorem ratProd_congr {f : PTm 2} {N N' x x' : PTm n}
     (hN : Γ ⊢[PRAAx] N ≐ N') (hx : Γ ⊢[PRAAx] x ≐ x') :
@@ -744,181 +741,35 @@ theorem ratProd_const (c : PTm 1) (N x : PTm n) :
 
 /-! ### Signed Prime Valuation Sum of a Rational Finite Product -/
 
-private def valPosBody (f : PTm 2) : PTm 2 :=
-  (value (fstT (var 1)) (inst2 f (var 0) (sndT (var 1)))).pos
-
-private def valNegBody (f : PTm 2) : PTm 2 :=
-  (value (fstT (var 1)) (inst2 f (var 0) (sndT (var 1)))).neg
-
-private theorem inst2_valPosBody (f : PTm 2) (k p x : PTm n) :
-    Γ ⊢[PRAAx] inst2 (valPosBody f) k (pairT p x) ≐ (value p (inst2 f k x)).pos := by
-  have hsub : inst2 (valPosBody f) k (pairT p x) =
-      (value (fstT (pairT p x)) (inst2 f k (sndT (pairT p x)))).pos := by
-    change Syn.subst ![k, pairT p x]
-      (value (fstT (var 1)) (inst2 f (var 0) (sndT (var 1)))).pos = _
-    have hs := subst_value ![k, pairT p x] (fstT (var 1)) (inst2 f (var 0) (sndT (var 1)))
-    have hp := congrArg ZT.pos hs
-    simpa only [ZT.subst, subst_fstT, subst_inst2, subst_sndT, Syn.subst_var,
-      Matrix.cons_val_zero, Matrix.cons_val_one] using hp
-  rw [hsub]
-  let t : PTm 2 := (value (var 0) (var 1)).pos
-  have hc := Prf.eqCongr (Γ := Γ) t (σ := ![fstT (pairT p x), inst2 f k (sndT (pairT p x))])
-    (σ' := ![p, inst2 f k x]) (fun j => by
-      fin_cases j
-      · exact fst_pair p x
-      · exact congrInst2 f (.eqRefl k) (snd_pair p x))
-  have hs1 : Syn.subst ![fstT (pairT p x), inst2 f k (sndT (pairT p x))] t =
-      (value (fstT (pairT p x)) (inst2 f k (sndT (pairT p x)))).pos := by
-    have hs := subst_value ![fstT (pairT p x), inst2 f k (sndT (pairT p x))] (var 0) (var 1)
-    have hp := congrArg ZT.pos hs
-    simpa only [ZT.subst, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one] using hp
-  have hs2 : Syn.subst ![p, inst2 f k x] t = (value p (inst2 f k x)).pos := by
-    have hs := subst_value ![p, inst2 f k x] (var 0) (var 1)
-    have hp := congrArg ZT.pos hs
-    simpa only [ZT.subst, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one] using hp
-  rwa [hs1, hs2] at hc
-
-private theorem inst2_valNegBody (f : PTm 2) (k p x : PTm n) :
-    Γ ⊢[PRAAx] inst2 (valNegBody f) k (pairT p x) ≐ (value p (inst2 f k x)).neg := by
-  have hsub : inst2 (valNegBody f) k (pairT p x) =
-      (value (fstT (pairT p x)) (inst2 f k (sndT (pairT p x)))).neg := by
-    change Syn.subst ![k, pairT p x]
-      (value (fstT (var 1)) (inst2 f (var 0) (sndT (var 1)))).neg = _
-    have hs := subst_value ![k, pairT p x] (fstT (var 1)) (inst2 f (var 0) (sndT (var 1)))
-    have hn := congrArg ZT.neg hs
-    simpa only [ZT.subst, subst_fstT, subst_inst2, subst_sndT, Syn.subst_var,
-      Matrix.cons_val_zero, Matrix.cons_val_one] using hn
-  rw [hsub]
-  let t : PTm 2 := (value (var 0) (var 1)).neg
-  have hc := Prf.eqCongr (Γ := Γ) t (σ := ![fstT (pairT p x), inst2 f k (sndT (pairT p x))])
-    (σ' := ![p, inst2 f k x]) (fun j => by
-      fin_cases j
-      · exact fst_pair p x
-      · exact congrInst2 f (.eqRefl k) (snd_pair p x))
-  have hs1 : Syn.subst ![fstT (pairT p x), inst2 f k (sndT (pairT p x))] t =
-      (value (fstT (pairT p x)) (inst2 f k (sndT (pairT p x)))).neg := by
-    have hs := subst_value ![fstT (pairT p x), inst2 f k (sndT (pairT p x))] (var 0) (var 1)
-    have hn := congrArg ZT.neg hs
-    simpa only [ZT.subst, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one] using hn
-  have hs2 : Syn.subst ![p, inst2 f k x] t = (value p (inst2 f k x)).neg := by
-    have hs := subst_value ![p, inst2 f k x] (var 0) (var 1)
-    have hn := congrArg ZT.neg hs
-    simpa only [ZT.subst, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one] using hn
-  rwa [hs1, hs2] at hc
-
-/-- Signed finite sum `∑_{k < N} v_p(f(k, x))` represented as a `ZT n` pair of PRA finite sums. -/
+/-- Signed finite sum `∑_{k < N} v_p(f(k, x))`. -/
 def valSum (f : PTm 2) (p N x : PTm n) : ZT n :=
-  ⟨ap2 (sumF (valPosBody f)) N (pairT p x), ap2 (sumF (valNegBody f)) N (pairT p x)⟩
+  RationalProductValues.total f p N x
 
 @[simp] theorem subst_valSum {m : ℕ} (σ : Fin n → PTm m) (f : PTm 2) (p N x : PTm n) :
-    ZT.subst σ (valSum f p N x) = valSum f (Syn.subst σ p) (Syn.subst σ N) (Syn.subst σ x) := by
-  change (⟨Syn.subst σ (ap2 (sumF (valPosBody f)) N (pairT p x)),
-    Syn.subst σ (ap2 (sumF (valNegBody f)) N (pairT p x))⟩ : ZT m) = _
-  simp only [subst_ap2, subst_pairT]; rfl
+    ZT.subst σ (valSum f p N x) = valSum f (Syn.subst σ p) (Syn.subst σ N) (Syn.subst σ x) :=
+  RationalProductValues.subst_total σ f p N x
 
 theorem valSum_zero (f : PTm 2) (p x : PTm n) :
-    Γ ⊢[PRAAx] ZT.eq (valSum f p zero x) (ZT.ofNat zero) := by
-  have hp0 := sum_zero (Γ := Γ) (valPosBody f) (pairT p x)
-  have hn0 := sum_zero (Γ := Γ) (valNegBody f) (pairT p x)
-  exact ZT.derive (by
-    simp only [ZT.toZ, valSum, ZT.ofNat, natEq hp0, natEq hn0, Q.mk_zero, map_zero, sub_self])
+    Γ ⊢[PRAAx] ZT.eq (valSum f p zero x) (ZT.ofNat zero) :=
+  RationalProductValues.total_zero f p x
 
 theorem valSum_succ (f : PTm 2) (p k x : PTm n) :
-    Γ ⊢[PRAAx] ZT.eq (valSum f p (succ k) x) (valSum f p k x + value p (inst2 f k x)) := by
-  have hp := (sum_succ' (Γ := Γ) (valPosBody f) k (pairT p x)).eqTrans
-    (congrAdd (.eqRefl _) (inst2_valPosBody f k p x))
-  have hn := (sum_succ' (Γ := Γ) (valNegBody f) k (pairT p x)).eqTrans
-    (congrAdd (.eqRefl _) (inst2_valNegBody f k p x))
-  exact ZT.derive (by
-    rw [ZT.toZ_add]
-    simp only [ZT.toZ, valSum, natEq hp, natEq hn, Q.mk_add, map_add]
-    ring)
+    Γ ⊢[PRAAx] ZT.eq (valSum f p (succ k) x) (valSum f p k x + value p (inst2 f k x)) :=
+  RationalProductValues.total_succ f p k x
 
 theorem valSum_congr_bounded (f g : PTm 2) (p N x y : PTm n)
     (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
       ZT.eq (value (Syn.shift p) (inst2 f (var 0) (Syn.shift x)))
         (value (Syn.shift p) (inst2 g (var 0) (Syn.shift y))))) :
-    Γ ⊢[PRAAx] ZT.eq (valSum f p N x) (valSum g p N y) := by
-  let P : Fm PTm (n + 1) :=
-    le (var 0) (Syn.shift N) ⟶ ZT.eq (valSum f (Syn.shift p) (var 0) (Syn.shift x))
-      (valSum g (Syn.shift p) (var 0) (Syn.shift y))
-  have hqf : P.QF := ⟨trivial, trivial⟩
-  have hall : Γ ⊢[PRAAx] Fm.all P := by
-    ipra_qfind (hqf) [P, Fm.subst_imp, subst_le, ZT.subst_eq, subst_valSum]
-    · refine .impI ?_
-      have z1 := ZT.toZ_eq (valSum_zero (Γ := le zero N :: Γ) f p x)
-      have z2 := ZT.toZ_eq (valSum_zero (Γ := le zero N :: Γ) g p y)
-      exact ZT.derive (z1.trans z2.symm)
-    · refine .impI ?_
-      let p₁ := Syn.shift p
-      let N₁ := Syn.shift N
-      let x₁ := Syn.shift x
-      let y₁ := Syn.shift y
-      let j : PTm (n + 1) := var 0
-      let Δ := le (succ j) N₁ :: P :: Γ.map Fm.shift
-      have hlt : Δ ⊢[PRAAx] lt j N₁ := Prf.hyp0
-      have hih : Δ ⊢[PRAAx] ZT.eq (valSum f p₁ j x₁) (valSum g p₁ j y₁) :=
-        Prf.impE (Prf.hyp1 : Δ ⊢[PRAAx] _) (le_of_lt hlt)
-      have hstep : Δ ⊢[PRAAx] ZT.eq (value p₁ (inst2 f j x₁)) (value p₁ (inst2 g j y₁)) := by
-        have ha : Δ ⊢[PRAAx] _ := h.shift.wk.wk.allE j
-        simp only [Fm.shift, Fm.subst_all, Fm.subst_imp, subst_lt, ZT.subst_eq, subst_value,
-          subst_inst2, Syn.subst_var, up_var_zero, subst_up_shift'', Syn.inst_zero,
-          Syn.subst_inst_shift] at ha
-        exact ha.impE hlt
-      exact ZT.derive (by
-        rw [ZT.toZ_eq (valSum_succ f p₁ j x₁), ZT.toZ_eq (valSum_succ g p₁ j y₁),
-          ZT.toZ_add, ZT.toZ_add, ZT.toZ_eq hih, ZT.toZ_eq hstep])
-  have hAt := hall.allE N
-  simp only [P, Fm.subst_imp, subst_le, ZT.subst_eq, subst_valSum, Syn.subst_var,
-    Syn.inst_zero, Syn.subst_inst_shift] at hAt
-  exact hAt.impE (le_refl N)
+    Γ ⊢[PRAAx] ZT.eq (valSum f p N x) (valSum g p N y) :=
+  RationalProductValues.total_congr h
 
-/-- Exact prime-valuation additivity for a nonzero rational finite product `ratProd f N x`. -/
 theorem value_ratProd (f : PTm 2) (p N x : PTm n)
     (hp : Γ ⊢[PRAAx] prime p)
     (hnz : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
       nonzero (inst2 f (var 0) (Syn.shift x)))) :
-    Γ ⊢[PRAAx] nonzero (ratProd f N x) ⋏ ZT.eq (value p (ratProd f N x)) (valSum f p N x) := by
-  let P : Fm PTm (n + 1) :=
-    le (var 0) (Syn.shift N) ⟶
-      (nonzero (ratProd f (var 0) (Syn.shift x)) ⋏
-        ZT.eq (value (Syn.shift p) (ratProd f (var 0) (Syn.shift x)))
-          (valSum f (Syn.shift p) (var 0) (Syn.shift x)))
-  have hqf : P.QF := ⟨trivial, ⟨trivial, trivial⟩⟩
-  have hall : Γ ⊢[PRAAx] Fm.all P := by
-    ipra_qfind (hqf) [P, Fm.subst_imp, Fm.subst_and, subst_le, subst_nonzero, subst_ratProd,
-      ZT.subst_eq, subst_value, subst_valSum]
-    · refine .impI ?_
-      have h1 := scalarOne_value (Γ := le zero N :: Γ) p hp.wk
-      have e := ratProd_zero (Γ := le zero N :: Γ) f x
-      have hz := valSum_zero (Γ := le zero N :: Γ) f p x
-      refine .andI (nonzero_of_code_eq e h1.andE₁) (ZT.derive ?_)
-      rw [ZT.toZ_eq (value_of_code_eq (p := p) e), ZT.toZ_eq h1.andE₂, ← ZT.toZ_eq hz]
-    · refine .impI ?_
-      let p₁ := Syn.shift p
-      let N₁ := Syn.shift N
-      let x₁ := Syn.shift x
-      let j : PTm (n + 1) := var 0
-      let Δ := le (succ j) N₁ :: P :: Γ.map Fm.shift
-      have hp₁ : Δ ⊢[PRAAx] prime p₁ := by
-        simpa only [Δ, p₁, Fm.shift, subst_prime, Syn.shift] using hp.shift.wk.wk
-      have hlt : Δ ⊢[PRAAx] lt j N₁ := Prf.hyp0
-      have ih := Prf.impE (Prf.hyp1 : Δ ⊢[PRAAx] _) (le_of_lt hlt)
-      have hfnz : Δ ⊢[PRAAx] nonzero (inst2 f j x₁) := by
-        have ha : Δ ⊢[PRAAx] _ := hnz.shift.wk.wk.allE j
-        simp only [Fm.shift, Fm.subst_all, Fm.subst_imp, subst_lt, subst_nonzero, subst_inst2,
-          Syn.subst_var, up_var_zero, subst_up_shift'', Syn.inst_zero,
-          Syn.subst_inst_shift] at ha
-        exact ha.impE hlt
-      have hm := value_multiply p₁ (ratProd f j x₁) (inst2 f j x₁) hp₁ ih.andE₁ hfnz
-      have e := ratProd_succ (Γ := Δ) f j x₁
-      refine .andI (nonzero_of_code_eq e hm.andE₁) (ZT.derive ?_)
-      rw [ZT.toZ_eq (value_of_code_eq (p := p₁) e), ZT.toZ_eq hm.andE₂, ZT.toZ_add,
-        ZT.toZ_eq ih.andE₂, ← ZT.toZ_add, ← ZT.toZ_eq (valSum_succ f p₁ j x₁)]
-  have hAt := hall.allE N
-  simp only [P, Fm.subst_imp, subst_le, Fm.subst_and, subst_nonzero, subst_ratProd, ZT.subst_eq,
-    subst_value, subst_valSum, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] at hAt
-  exact hAt.impE (le_refl N)
+    Γ ⊢[PRAAx] nonzero (ratProd f N x) ⋏ ZT.eq (value p (ratProd f N x)) (valSum f p N x) :=
+  RationalProductValues.value_product hp hnz
 
 theorem nonzero_ratProd (f : PTm 2) (N x : PTm n)
     (hnz : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
