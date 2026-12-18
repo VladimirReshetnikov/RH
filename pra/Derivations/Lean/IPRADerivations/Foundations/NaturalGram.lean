@@ -55,7 +55,7 @@ theorem col_at (A : PTm 3) (i j x : PTm n) :
   rw [inst2_colB]
   exact congrInst3 _ (.eqRefl _) (fst_pair _ _) (snd_pair _ _)
 
-private def against (f : PTm 2) (A : PTm 3) : PTm 3 :=
+def against (f : PTm 2) (A : PTm 3) : PTm 3 :=
   inst2 f (var 0) (fstT (var 2)) * inst3 A (var 0) (var 1) (sndT (var 2))
 
 private theorem against_at (f : PTm 2) (A : PTm 3) (i j x y : PTm n) :
@@ -66,7 +66,7 @@ private theorem against_at (f : PTm 2) (A : PTm 3) (i j x y : PTm n) :
   exact congrMul (congrInst2 _ (.eqRefl _) (fst_pair _ _))
     (congrInst3 _ (.eqRefl _) (.eqRefl _) (snd_pair _ _))
 
-private theorem sum_columns (f : PTm 2) (A : PTm 3) (N M x y : PTm n) :
+theorem sum_columns (f : PTm 2) (A : PTm 3) (N M x y : PTm n) :
     Γ ⊢[PRAAx] dot f (oB A) N x (pairT M y) ≐
       ap2 (sumF (pB (against f A))) M (pairT N (pairT x y)) := by
   unfold dot
@@ -78,7 +78,7 @@ private theorem sum_columns (f : PTm 2) (A : PTm 3) (N M x y : PTm n) :
   exact (row_at _ _ _ _).eqTrans ((against_at _ _ _ _ _ _).eqTrans
     (congrMul (.eqRefl _) (row_at _ _ _ _).eqSymm))
 
-private theorem column_dot (f : PTm 2) (A : PTm 3) (N j x y : PTm n) :
+theorem column_dot (f : PTm 2) (A : PTm 3) (N j x y : PTm n) :
     Γ ⊢[PRAAx] inst2 (pB (against f A)) j (pairT N (pairT x y)) ≐
       dot f (colB A) N x (pairT j y) := by
   unfold dot

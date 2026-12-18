@@ -8622,3 +8622,7 @@ Compiled alone against a cache built from the tree at `7fb623a1d` plus older obj
 ## Derive the sampled error from an entrywise precision
 
 [The second moment](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianMomentRadius.lean) is controlled by the radius of each entry. [The sample index](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryBesselMoments.lean) sets the precision denominator to `b^20 (1 + index · s)`. [The translation estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryBesselCutoff.lean) uses the actual middle group order. The approximating family and its link and mixed bounds remain to be constructed.
+
+## Count prefix tests on the selected bases
+
+[Filtered sums](../../../Derivations/Lean/IPRADerivations/Foundations/FilteredSum.lean) allow distinct arguments for the original and reindexed terms. [The sum over ordered bases](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSelectedSums.lean) of a prefix test is the frame sum times its number of completions. [Signed double counting](../../../Derivations/Lean/IPRADerivations/Foundations/SignedIncidence.lean) supplies the corresponding general identity for weighted rows and columns.
