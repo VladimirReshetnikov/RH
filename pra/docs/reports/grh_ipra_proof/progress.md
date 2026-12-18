@@ -10804,3 +10804,7 @@ Inputs left: reduced rows per form in the residue packet, the order condition, t
 [MapTaylorForm](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/MapTaylorForm.lean): `map_taylor_network_form`. [TerminalNullCouplingThetaTowerMatchedJet](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerMatchedJet.lean): `liftedForms`, `reducedCorrection`, `hom_reduced_rows_of_matched`, `tower_projected_jet_of_matched_rows`, `original_jet_of_matched_rows`, `comparison_of_matched_rows`. The reduced rows at the forms are replaced by a matrix that lifts the forms and one statement on the correction. The cores of the rescaled, computed, Euler and matrix stages take their curve rows only for 1 ≤ d (the residue homomorphism needs a positive precision exponent).
 
 Curve inputs left over the tower, none depending on the form: the correction maps to the reduced series, the slope check, the test on the curve series. Not constructed: a matrix that lifts the forms. Not produced: any of the inputs.
+
+## A price for the entire supplement
+
+[The source dimension bound](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexSupplementPrice.lean) pays the uniform supplemental price for any source of size at most the weight base with box height per colour at most the far cutoff times the long order. The estimate is independent of the root label, precision and chosen basis.
