@@ -8736,3 +8736,11 @@ Both elaborated alone, exit 0, no warnings, standard axioms; the completion modu
 ## Supply both local ranks and recover the Gram test
 
 [The full coordinate bases](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryLocalSeeds.lean) have the required ranks. [Setting the identity rows](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryIdentityRows.lean) obtains the Gram test from the first translation estimate. [The coordinate criterion](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCoordinateSource.lean) still needs two translation tests, a Gaussian orbit estimate and the determinant tests at each request. These must hold for the resulting projection.
+
+## A coupling atom under any coefficient homomorphism
+
+[TerminalNullCouplingThetaHomAtom](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaHomAtom.lean): `degree_list_hom` (a coefficient homomorphism maps a packed occurrence list to the list with the image coefficient) and `coupling_atom_hom` (for a homomorphism f to a packet (p, G, r, T) of prime modulus, the image of a coupling atom with coefficient Z is the action of f Z on the p^j-th power of the routed sum in that packet). `project_atom` is the case of the degree-one projection; the residue map of a ramified tower is another, with a residue field of any degree.
+
+Not written: the rows, the whole coupling exponent, and a tower counterpart of `projection_of_routed_sum`.
+
+Compiled alone against the cache built from the tree at `7fb623a1d` plus older objects; exit 0, no warnings, standard axioms.
