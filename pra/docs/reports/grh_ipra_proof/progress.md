@@ -10204,3 +10204,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Cancel between arbitrary translations of the primary packet
 
 [The scaling argument](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalScaledCosetCancellation.lean) uses the normalized operator while retaining the original coefficients. [For the primary packet](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalCancellation.lean) cancellation follows for any pair of tuple ranks assuming idempotence after normalization.
+
+## Recover idempotence from a sharp rank bound
+
+[The equality case](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTraceRankEquality.lean) detects a zero Hilbert–Schmidt norm entry by entry. [Normalization of the translate table](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTranslateProjector.lean) then gives the projector onto its span whenever the rank upper bound matches the trace estimate.
