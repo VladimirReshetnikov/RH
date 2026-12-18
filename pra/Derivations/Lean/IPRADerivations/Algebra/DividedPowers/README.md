@@ -1431,3 +1431,6 @@ tower packet is a unit exactly when its residue is (`tower_table_residue_isUnit_
 
 [TableInternalPower](TableInternalPower.lean): `tablePow`, the power of a class of tables with a term
 exponent, with its laws, and its values for an exponent divisible by the modulus.
+
+[TableInternalPowerMap](TableInternalPowerMap.lean): `tablePow` commutes with restriction, with the map
+induced by a coefficient homomorphism, and with reduction of the modulus.

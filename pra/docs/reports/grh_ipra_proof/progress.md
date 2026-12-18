@@ -8242,3 +8242,9 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Identify the strict upper block subgroup in the sample
 
 [Fix the middle square as well as the lower blocks](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitUnipotent.lean). [The resulting subgroup is recognized directly on the cells of its tuple word](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitUnipotentCells.lean) and is contained in the Bessel filter.
+
+## The internal table power commutes with the maps of table rings
+
+[TableInternalPowerMap](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/TableInternalPowerMap.lean): `restrict_tablePow`, `coefficientMap_tablePow`, `reductionMap_tablePow`. The residue map of a ramified tower is an instance of the second, not stated separately.
+
+Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound`; no clash of names in the tree. Not cited in the blueprint sections.
