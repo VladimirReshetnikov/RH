@@ -10901,3 +10901,7 @@ Inputs of `comparison_of_section_rows` that concern the curve: the correction ma
 ## The source diagram supplies the supplement
 
 [The source orbit](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexSourceOrbit.lean) installs the filling, its dimensions and the signed entries without changing the orbit matrices or the selected rank. Given the two pivot ranks and source size bounds, only the projected responses at the samples need to be bounded.
+
+## A factorization for intersections
+
+[The prefix factorization](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPrefixMeet.lean) writes an action on the intersection as two actions on the larger prefix. [The line case](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPrefixMeet.lean) transfers cancellation when the intersection witnesses are provided.
