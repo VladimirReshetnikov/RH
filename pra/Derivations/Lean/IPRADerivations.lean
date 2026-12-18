@@ -19785,6 +19785,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSectionExtension
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSectionResidual
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSectionAdjoint
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalProjectedRows
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalProjectedQuotient
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSaturationSpan
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSpanIndex
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalJacobiScale
@@ -23195,6 +23196,9 @@ import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalFlagSupport
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalFlagResidual
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalFlagAdjoint
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalFlagRowSpan
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalSectionIndex
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalProjectedCoordinates
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalProjectedIndex
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalComplementPowers
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalComplementValuation
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalPrimePowerOrbit

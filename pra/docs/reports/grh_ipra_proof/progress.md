@@ -10370,3 +10370,7 @@ Not yet joined to the tower theorems: that needs a lift of the curve table to th
 ## Reduce the moving-subspace case to a single correlation sum
 
 [The squared orbit identity](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalCorrelation.lean) applies to the actual packet on the radical. Proving that the restricted correlation sum vanishes would give every remaining translate.
+
+## Compute the cost on the restricted target
+
+[The quotient by the excluded rows](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalProjectedQuotient.lean) gives an integral map U. [The exact cost](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalProjectedIndex.lean) is the row lattice valuation of UV minus that of V. This uses a nonsingular target Gram matrix and vanishing of the excluded rows on the target.
