@@ -8086,3 +8086,7 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 ## The order and row permutation for the product group
 
 [Prove the order formula and a permutation between the two enumerations](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixTupleCardinality.lean) by inverse maps on intervals. [Multiplication and relative position](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixTuplePermutation.lean) also give permutations in each single factor.
+
+## Tensor ranks after reindexing
+
+[A left inverse preserves the selected rank](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRankTransport.lean), even with different ambient metrics. [Read the entries and rank after a row permutation](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKroneckerLift.lean). In particular the multiplicities for extension by the identity hold in the joint enumeration.

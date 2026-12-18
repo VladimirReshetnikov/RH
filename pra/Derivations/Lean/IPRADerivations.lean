@@ -20146,6 +20146,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRegularUnit
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRegularRank
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRankZeroProduct
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalKroneckerRank
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRankTransport
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalKroneckerLift
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRegularComplement
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalProjectionCharacter
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalNormalIdempotent
