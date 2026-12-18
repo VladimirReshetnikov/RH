@@ -10700,3 +10700,7 @@ None of the inputs is produced.
 ## Conjugate the corrected rectangular family
 
 [The block shear identity](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTwistConjugation.lean) transforms each corrected rectangle into a block matrix whose variation comes from a single row.
+
+## One root for a family of prescribed powers
+
+[The specialization theorem](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Valuations/CyclotomicPowers/Specialization.lean) uses the concrete cyclotomic generator. For a list of exponents between one and M, one computed root meets the individual and summed cost bounds at the prescribed powers with a shared error. The height bound depends on M and the total allowance, independently of the family size.
