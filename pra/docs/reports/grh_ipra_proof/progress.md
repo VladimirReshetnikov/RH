@@ -10467,3 +10467,7 @@ The curve rows and the read of the source carry the curve and are not produced.
 ## A cyclic basis from a Hessenberg presentation
 
 [Lower unitriangular matrices](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedUnitLower.lean) are invertible. [The Krylov matrix](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedHessenbergKrylov.lean) of a lower Hessenberg matrix with unit superdiagonal is lower unitriangular.
+
+## Matrix divided differences by one Horner recurrence
+
+[One table](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Horner/MatrixTables/Program.lean) performs right Horner evaluation. [Its slices](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Horner/MatrixTables/Slices.lean) give successive synthetic quotients and divided differences at commuting matrix nodes. The coefficient matrices need not commute with the nodes.
