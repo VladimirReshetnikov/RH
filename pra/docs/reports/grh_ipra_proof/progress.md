@@ -10885,3 +10885,7 @@ Inputs of `comparison_of_section_rows` that concern the curve: the correction ma
 ## The scalar comparison with uniform local charges
 
 [The uniform theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexUniformTarget.lean) fixes the clearing power and both slot counts. The remaining local inequalities are the unscaled auxiliary test and an indexed price comparison on the enlarged mesh. Liveness of both ratios and the stack tests remain separate.
+
+## Transfer between two radicals
+
+[The transfer argument](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalTransfer.lean) uses invariance on double cosets. If the smaller radical preserves the current double coset by left translation, its cancellation implies cancellation of the current sum.
