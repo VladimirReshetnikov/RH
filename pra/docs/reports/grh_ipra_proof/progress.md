@@ -9352,3 +9352,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Express the coset log price in terms of clearing
 
 [The dyadic estimate](../../../Derivations/Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalLogarithmDyadic.lean) is available outside GRH. [The coset price](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryClearingPrice.lean) uses twice the clearing log bound plus twice the place count. This replaces evaluation of the column maximum.
+
+## Remove the selected rank from the sufficient prime estimate
+
+[The centered calculation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateCenteredPayment.lean) pays for columns, rounding and the complementary jet gap, leaving an inequality independent of the rank at fixed mesh and horizon. [The two-query reduction](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPrimeRemainder.lean) requires this inequality at the scheduled precision together with a bound on each clearing logarithm. These remain hypotheses.

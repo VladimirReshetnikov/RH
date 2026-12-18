@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,596 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,598 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -190,6 +190,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Convert the cubic allowance to an integer budget per column](TerminalRateColumnReserve.lean).
 [Express the class-one comparison as a centered prime remainder](TerminalRateCenteredTest.lean).
 [Pay for columns and rounding](TerminalRateColumnPayment.lean) and [charge the complementary jet gap to completion](TerminalRateGapPayment.lean).
+[Isolate the remaining prime inequality](TerminalRateCenteredPayment.lean) and [pair it with a clearing bound at the two ordinary queries](OrdinaryQueryPrimeRemainder.lean).
 [Bound the source volume by a weighted prime sum](SpreadIndexSourceRate.lean).
 [Separate the prime observation errors from the gain](SpreadIndexSourceSplit.lean).
 [Bound their total by the scheduled mesh](SpreadIndexSourceMesh.lean).
