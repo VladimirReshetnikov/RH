@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.PrimeLogarithmColumn
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGainTable
 import IPRADerivations.Foundations.SignedWeightedRounding
 
@@ -12,11 +13,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalGainWeight
 
 open_ipra
 open LeanProofs.IPRA.SumTactics (inst2_mul)
-open Harmonic (S)
 open FactorVector (subst_isP)
 open LeanProofs.IPRA.Analysis.Products (fact)
-open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
-open PrimeRemainderHarmonicBound (logNum)
 open TerminalGainFold (weighted)
 open TerminalGainTable (table subst_table initial padding)
 open TerminalHarmonicProduct (amount mass body body_at)
@@ -24,22 +22,6 @@ open TerminalPlaceLog (weight total positive negative subst_up subst_down)
 open Valuation (isP)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-def mask : PTm 2 := isP (var 0)
-def log (M L i : PTm n) := isP i*logNum M (fact L) i
-ipra_subst log [subst_isP,logNum,S]
-
-def reads (w : PTm 2) (M L N x : PTm n) : Fm PTm n := .all
-  (lt (var 0) (Syn.shift N) ⟶ inst2 w (var 0) (Syn.shift x) ≐ log (Syn.shift M) (Syn.shift L) (var 0))
-
-def column (M L : PTm 1) : PTm 2 := log (scalarAt M (var 1)) (scalarAt L (var 1)) (var 0)
-
-theorem column_reads (M L : PTm 1) (N x : PTm n) :
-    Γ ⊢[PRAAx] reads (column M L) (scalarAt M x) (scalarAt L x) N x := by
-  unfold reads
-  ipra_enter [_hi] using [subst_scalarAt]
-  simp only [column,inst2,subst_log,subst_scalarAt,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
-  exact .eqRefl _
 
 def profile (e f : PTm 2) (N C y x : PTm n) : Fm PTm n :=
   .all (lt (var 0) (Syn.shift N) ⟶

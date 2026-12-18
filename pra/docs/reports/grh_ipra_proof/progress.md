@@ -9476,3 +9476,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Use the product formula on the multiplier
 
 [The height inequality](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalLiftHeight.lean) combines a Gram metric energy bound with signed finite caps. The local estimate uses the determinant ratio and does not require separately clearing the multiplier at every prime.
+
+## Compare signed rows on their prime support
+
+[The prime column comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/PrimeLogarithmColumn.lean) only needs the two signed rows ordered on primes below the common cutoff. Its harmonic mesh and horizon do not depend on either row.

@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.PrimeLogarithmColumn
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mangoldt.HarmonicLambda
 import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Moduli.HarmonicChebyshev
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.QuadraticCharacter
@@ -19,13 +20,6 @@ open LeanProofs.IPRA.AnalyticNumberTheory.FactorialLambda (lw_fact_zero lw_fact_
 open LeanProofs.IPRA.Analysis.Products (fact)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-/-- The numerator of the harmonic logarithm at the mesh `M` and denominator `F`. -/
-def logNum (M F N : PTm n) : PTm n := monus (S (M*N) F) (S M F)
-
-private theorem subst_logNum {m : ℕ} (σ : Fin n → PTm m) (M F N : PTm n) :
-    Syn.subst σ (logNum M F N) = logNum (Syn.subst σ M) (Syn.subst σ F) (Syn.subst σ N) := by
-  simp only [logNum, PTm.subst_monus, subst_ap2, PTm.subst_mul]
 
 private theorem factorial_weight_bound (N M L : PTm n)
     (hN : Γ ⊢[PRAAx] le one N) (hM : Γ ⊢[PRAAx] le one M)
