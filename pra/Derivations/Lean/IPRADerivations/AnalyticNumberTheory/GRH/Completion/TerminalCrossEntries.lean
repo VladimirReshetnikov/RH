@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalCrossEntryBound
+import IPRADerivations.Analysis.Polynomials.Evaluation.GaussianPolynomialTableBounds
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalCrossRemainder
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalCrossSamples
 
 /-! The monic multiplication norm from one polynomial matrix.

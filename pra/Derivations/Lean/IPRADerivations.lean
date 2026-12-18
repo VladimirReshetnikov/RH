@@ -13320,7 +13320,6 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalCrossLower
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalCrossEmbeddings
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalCrossSamples
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalCrossRemainder
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalCrossEntryBound
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalCrossEntries
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalCrossScalar
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalCrossCoprime
@@ -21979,6 +21978,7 @@ import IPRADerivations.Analysis.Polynomials.Products.RationalPolynomialDot
 import IPRADerivations.Analysis.Polynomials.Products.RationalPolynomialPadding
 import IPRADerivations.Analysis.Polynomials.Products.RationalPolynomialMatrix
 import IPRADerivations.Analysis.Polynomials.Products.RationalPolynomialGram
+import IPRADerivations.Analysis.Polynomials.Evaluation.GaussianPolynomialTableBounds
 import IPRADerivations.Analysis.Polynomials.Products.RationalIntegralGram
 import IPRADerivations.Analysis.Polynomials.Products.RationalGramDenominators
 import IPRADerivations.Analysis.Polynomials.Products.RationalProductEvaluation

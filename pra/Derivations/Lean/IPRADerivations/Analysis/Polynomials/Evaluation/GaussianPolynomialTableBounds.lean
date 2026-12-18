@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalCrossRemainder
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Analysis.Polynomials.Horner.MonicDivision.RationalDeterminantRemainder
 
 /-! Compute one radius for both matrices in the determinant variation
 bound by taking the finite maximum of cell Horner bounds over a
@@ -21,7 +22,7 @@ open GaussianRationalMetric (bounded subst_bounded)
 open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalVariableHornerBudget (size subst_size)
 open GaussianScalarDeterminant (evaluatedTable evaluated_lookup subst_evaluatedTable)
-open TerminalCrossRemainder (horner)
+open RationalDeterminantRemainder (horner)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "length" => Foundations.SequenceComposition.length
@@ -76,3 +77,10 @@ theorem both (A k R w X E t : PTm n) (hw : Γ ⊢[PRAAx] bounded w R one)
 #print axioms both
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalCrossEntryBound
+
+namespace LeanProofs.IPRA.Analysis.GaussianPolynomialTableBounds
+
+export LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalCrossEntryBound
+  (cellCost cost subst_cellCost subst_cost below at_cell both)
+
+end LeanProofs.IPRA.Analysis.GaussianPolynomialTableBounds

@@ -10400,3 +10400,7 @@ The curve rows and the read carry the curve and are not produced. The array with
 ## Measure torsion shifts by lattice containment
 
 [The cyclotomic lattice identity](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclotomicLattice.lean) identifies the d-th power of the difference lattice with multiplication by p. [An explicit cutoff](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLatticeCutoff.lean) handles singular inputs. [The resulting gauge](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclotomicGauge.lean) gives the ultrametric estimates for the node and gap operations even when the algebra splits.
+
+## Share the uniform polynomial table bound
+
+[The maximum of the cell Horner estimates](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Evaluation/GaussianPolynomialTableBounds.lean) depends only on the input polynomials and the radius of the disk. Both the crossed determinant and the quotients from monic division can use this estimate.
