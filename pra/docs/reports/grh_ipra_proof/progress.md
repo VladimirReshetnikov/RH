@@ -9744,3 +9744,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Sum the four contributions for each inverse Gram ratio
 
 [The lift comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeRatio.lean) uses the actual ratio row along with the ramified contribution. The auxiliary reciprocal occurs twice. The comparison bound and the arithmetic family tests remain explicit.
+
+## Control the valuation of the twist normalization
+
+[The twist factor](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/RationalTwistFactor.lean) is nonzero for place norms at least two. At primes dividing none of those norms its valuation is nonnegative. The empty twist has value one.
