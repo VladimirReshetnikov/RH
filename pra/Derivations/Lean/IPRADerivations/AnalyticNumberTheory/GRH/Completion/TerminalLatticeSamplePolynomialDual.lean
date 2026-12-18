@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Polynomials.Products.RationalPolynomialDualSolver
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalCrossDual
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeSampleDualGrid
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeSamplePairObservation
@@ -31,6 +32,18 @@ variable (a : Data 1) (L r K P C i : PTm 1)
 def polynomialDual :=
   let f := fixed a L r
   dual (original a.generator a.degree) a.degree P f.right f.entryDegree f.rowCount f.columnCount
+
+def coefficientRank :=
+  let f := fixed a L r
+  RationalPolynomialSystem.regular a.generator a.degree f.right f.entryDegree f.rowCount f.columnCount
+
+def computedDual :=
+  let f := fixed a L r
+  RationalPolynomialSystem.solve a.generator a.degree f.right f.entryDegree f.rowCount f.columnCount
+
+theorem computed_dual (hm : Γ ⊢[PRAAx] le one a.degree) (h : Γ ⊢[PRAAx] coefficientRank a L r) :
+    Γ ⊢[PRAAx] polynomialDual a L r (computedDual a L r) :=
+  RationalPolynomialSystem.dual_of_rank hm h
 
 def polynomialHeight :=
   let f := fixed a L r
@@ -71,6 +84,7 @@ theorem preliminary_witness (ha : Γ ⊢[PRAAx] admissible a)
   exact .andI cert.andE₁ (.andI (le_trans (le_add_right _ _) (le_add_left _ _))
     (Pairing.arbitrary_precision _ _ _ _ _ _ hi ha.andE₂.andE₂ cert h (le_add_left _ _)))
 
+#print axioms computed_dual
 #print axioms earlier_of_polynomial
 #print axioms preliminary_witness
 

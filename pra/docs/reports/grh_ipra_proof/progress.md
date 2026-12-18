@@ -10507,3 +10507,7 @@ The curve rows, the equation for each factor and the read of the product are not
 ## Construct the polynomial left inverse from rational rank
 
 [The two finite inductions](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalPolynomialSystemDot.lean) identify each reduced product coefficient with a rational matrix entry. [The constant slots](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalPolynomialSystemIdentity.lean) of the identity give exactly the delta polynomials. [The solver](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalPolynomialDualSolver.lean) constructs a dual from full column rank of the coefficient system. This rank remains to be established on the arithmetic data.
+
+## Compute the dual in the paired scalar theorem
+
+[The paired grid](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexPairedGrid.lean) uses the rational solver directly. [The scalar theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexTwistTarget.lean) takes a rank assertion about the original polynomial columns. The polynomial dual and both grids are computed internally.

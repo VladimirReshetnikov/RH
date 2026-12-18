@@ -13,7 +13,8 @@ open_ipra
 open PrimeRemainderPairedSourceConfiguration (Inputs)
 open TerminalGramProducer (Rates)
 open TerminalLatticeSample (Margins grid pairedBasis pairedCut unitData withUnitEntry unitLoss
-  unitHeight unitMesh earlierDenominator preliminary polynomialDual frameChecks fieldInput gram_floor_of_earlier
+  unitHeight unitMesh earlierDenominator preliminary coefficientRank
+  computedDual computed_dual frameChecks fieldInput gram_floor_of_earlier
   source_of_field earlier_of_polynomial preliminary_witness)
 
 variable {Γ : List (Fm PTm 1)} (w : OrbitWitness) (S : Inputs) (t D C : PTm 1)
@@ -31,7 +32,7 @@ private theorem has_grid (a : TerminalTraceGram.Data 1) (L r Y : PTm 1)
   le_trans (le_add_right _ _) (le_add_right _ _)
 
 theorem paired_grid (r : PTm 1) (er : r = w.selectedRank S t D)
-    (z : Rates) (b : Margins) (i P : PTm 1)
+    (z : Rates) (b : Margins) (i : PTm 1)
     (hi : Γ ⊢[PRAAx] lt i w.profile.degree)
     (hn : Γ ⊢[PRAAx] le one w.profile.coordinates)
     (hb : Γ ⊢[PRAAx] le one w.profile.rows)
@@ -48,21 +49,23 @@ theorem paired_grid (r : PTm 1) (er : r = w.selectedRank S t D)
     let F := O.twistBasis S t D
     let a := unitData F O.frame.cut
     let L := withUnitEntry F O.frame.cut (O.twistSegment S t D)
+    let P := computedDual a L r
     let j := preliminary a L r b.filling P C
     let U := earlierDenominator a L r j i
     let u := unitMesh w.profile w.frame.cut C r Y b U z + j
     let V := unitHeight w.profile w.frame.cut C r Y b U
-    (Γ ⊢[PRAAx] polynomialDual a L r P) →
+    (Γ ⊢[PRAAx] coefficientRank a L r) →
     (Γ ⊢[PRAAx] fieldInput a L r) ∧
     (Γ ⊢[PRAAx] le (grid a L r z b) u) ∧
     (Γ ⊢[PRAAx] frameChecks a L r b (unitLoss w.profile b) V u i) := by
   subst r
-  intro O Y F a L j U u V test
+  intro O Y F a L P j U u V test
   have late : Γ ⊢[PRAAx] le (unitMesh w.profile w.frame.cut C (w.selectedRank S t D) Y b U z) u :=
     le_add_right _ _
   have ha := source_of_field w.profile w.frame.cut _ field
   have hx := w.support_positive S t D orbit rank.andE₁
-  have early := earlier_of_polynomial a L _ b.filling P C i ha hb hc hx rank.andE₂ fill hi test
+  have dual := computed_dual a L _ ha.andE₁ test
+  have early := earlier_of_polynomial a L _ b.filling P C i ha hb hc hx rank.andE₂ fill hi dual
   have obs := preliminary_witness a L (w.selectedRank S t D) b.filling P C i ha hi conj
   have floor := gram_floor_of_earlier a L _ b.filling u j i ha hb hx rank.andE₂ fill hi
     (le_add_left _ _) early
