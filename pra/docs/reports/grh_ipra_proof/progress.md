@@ -10696,3 +10696,7 @@ None of the inputs is produced.
 ## Compute the threshold before sampling
 
 [The signed calculation](../../../Derivations/Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalLogarithmBoxRate.lean) chooses the largest integer rate satisfying this box comparison. [The orbit theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexComputedSides.lean) uses the integer square-root bracket and the rate at the actual logarithm scale. It still needs the polynomial estimates at the computed threshold and the auxiliary column bounds.
+
+## Conjugate the corrected rectangular family
+
+[The block shear identity](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTwistConjugation.lean) transforms each corrected rectangle into a block matrix whose variation comes from a single row.
