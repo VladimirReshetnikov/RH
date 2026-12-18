@@ -10754,3 +10754,7 @@ Inputs left: reduced rows per form in the residue packet, the order condition, t
 ## Separate the rank and upper estimate grids
 
 [The preliminary sample](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexPairedGrid.lean) proves full rank of the fixed multiplication matrix from coefficient rank and a conjugation certificate. [The cutoff theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexTwistTarget.lean) now asks for the initial polynomial estimates only at the upper bound grid. No approximation of the dual enters that grid.
+
+## Completing an independent prefix
+
+[The first dependent column](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnDependentColumn.lean) has no coordinates beyond the independent prefix in a completed basis. The prefix search works on an arbitrary packed matrix.
