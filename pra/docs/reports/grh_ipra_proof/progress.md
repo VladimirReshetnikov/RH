@@ -9248,3 +9248,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Construct the marked one-place projectors for ordinary queries
 
 [The exponent census](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteFields/Orbits/OrbitExponentLabels.lean) supplies [canonical primary labels](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPrimaryLabels.lean). Taking the full ambient space for the allowed function, [both marked rank tests](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryMarkedSeeds.lean) follow from the ordinary size hypothesis. This result does not bound the determinant price.
+
+## Bound the change of metric on a selected basis
+
+[Schur complement comparison](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSchurCompression.lean) gives a [Euclidean determinant bound](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSchurEuclidean.lean) with the scalar cap raised only to the codimension. The trace supplies an automatic cap. Applying the bound to the selected pool still requires a bound on its metric Gram determinant.
