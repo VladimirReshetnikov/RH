@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,401 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,403 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -149,6 +149,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Reduce the determinant test to five signed comparisons at each exceptional prime](SpreadIndexNumericRatios.lean).
 [Use the original input pool](SpreadIndexPoolPrices.lean) and [the fixed reader of the regular span](SpreadIndexUniformPool.lean) for a sufficient test with four comparisons.
 [Read the allowance directly from the schedule](SpreadIndexScheduledAllowance.lean) in the four exceptional-prime comparisons.
+[Choose a single auxiliary multiplier](SpreadIndexGammaScale.lean) and [verify its coefficient bound](SpreadIndexGammaTests.lean) for addresses in the original list.
 [Pass the character estimate to its rational real part](SpreadClassRealEnergy.lean).
 [Convert the real estimate to a scaled rational correlation bound](SpreadClassRationalCorrelation.lean).
 [Apply the sampled or reference Bessel character bound](SpreadSplitBesselCharacterTest.lean).

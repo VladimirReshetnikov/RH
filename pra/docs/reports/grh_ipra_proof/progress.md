@@ -8668,3 +8668,7 @@ Compiled alone against a cache built from the tree at `7fb623a1d` plus older obj
 ## Compute the four pair lists from one reference
 
 [The ordinary translation estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryReferenceScans.lean) now computes each pair list, its charges and its output assignment from shared reference data. The reference bounds, retained pair identities, entrywise approximation and unitary action still require verification.
+
+## Supply a common auxiliary multiplier for the coefficient test
+
+[Build the multiplier](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexGammaScale.lean) from the two auxiliary address tables in the original prefix. [Its local estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexGammaTests.lean) survives adjoining the other ratios and the support. This choice removes the gamma comparison under the range and field guards. Its suitability for the archimedean estimates remains open.
