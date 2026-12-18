@@ -10567,3 +10567,7 @@ The curve rows, the divisibility tests, the integrality bound and the entry equa
 ## One level for all the valuation lists
 
 [The level search](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Valuations/TropicalProduct/Level.lean) operates on the min-plus convolution. The upper bound depends on the combined initial Gauss value, prime, slope and cost, independently of the number and lengths of the lists.
+
+## Read the two comparison rows from the operators
+
+[The exact lift prices](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeLiftPrices.lean) are sufficient under the energy and geometric tests. The scheduled comparison discards the initial window and norm choices.
