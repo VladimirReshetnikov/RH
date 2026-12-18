@@ -8532,3 +8532,7 @@ The [Möbius expansion of the coprimality mask](../../../Derivations/Lean/IPRADe
 ## Determine the eight packet exponents from their coefficient tables
 
 [Compute the signed costs](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalAddressScale.lean) for a whole family of addressed polynomials. [The determinant test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexComputedRatios.lean) now uses those costs on both sides of the selected basis. At each exceptional prime three numerical comparisons and two ratio bounds remain.
+
+## Carry the Ramanujan norm to coded rational functions
+
+[Unit invariance](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/Invariance.lean) includes multiplication by any power of `p` modulo `p^N − 1` for `p ≥ 2` and `N ≥ 1`. The [rational coefficients](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/Rational.lean) satisfy the budget used for the rank bound with equality in the square sum.
