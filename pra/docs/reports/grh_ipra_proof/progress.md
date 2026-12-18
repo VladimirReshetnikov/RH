@@ -10222,3 +10222,7 @@ Seven modules under `TowerPrescribedPoly` were compiled into the local cache for
 ## Control the small shifts of a prime power root
 
 [The generator calculation](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimePowerShifts.lean) accounts for the p-part of each shift. [In a monic domain](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicPrimePowerShifts.lean) a primitive root of order p^(h+1) has nonzero differences for shifts 1 through J when T·J ≤ p^h and T is positive. Their norm valuations are at most the degree divided by T.
+
+## Apply the flag tests to ambient vectors
+
+[Restriction to the saturated target](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeProjectionAmbient.lean) recovers a full flag and the integral image from the ambient tests. [The scalar comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexTwistTarget.lean) now uses these tests at every paired index. The dimension and valuation bounds on the flag are still required.
