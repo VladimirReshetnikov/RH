@@ -10889,3 +10889,7 @@ Inputs of `comparison_of_section_rows` that concern the curve: the correction ma
 ## Transfer between two radicals
 
 [The transfer argument](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalTransfer.lean) uses invariance on double cosets. If the smaller radical preserves the current double coset by left translation, its cancellation implies cancellation of the current sum.
+
+## The two supplemental families on one grid
+
+[The paired bound](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexLiteralPair.lean) proves both supplemental inequalities for the same polynomial table and sample. Additional entries after the two blocks do not affect either price.

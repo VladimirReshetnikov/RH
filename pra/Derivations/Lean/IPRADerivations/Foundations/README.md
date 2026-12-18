@@ -9,6 +9,7 @@ This directory contains **532 Lean modules** providing cross-domain iPRA infrast
 
 - [Split a signed sum into independent coordinates](SignedSplit.lean).
 - [Count the fibers of an incidence matrix](FiniteImageIndicators.lean).
+- [Add segment offsets when reading nested sequences](SequenceSegments.lean).
 - [Decode defaults in finite sequences](SequenceDefaults.lean).
 - [Reindex signed sums by mutually inverse maps](SignedReindex.lean).
 - [Sum sampled signed columns with repetitions](SignedSampledColumns.lean).
