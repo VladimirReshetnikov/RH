@@ -8106,3 +8106,7 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 ## Where the lifted coefficients vanish
 
 [A projector respects a decomposition by row labels](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFiberProjector.lean) when each column is supported on a single label. [Translation preserves this property](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOrbitSupport.lean) for the two group coordinates. [The complementary coefficients of a lifted seed family](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalLiftSupport.lean) therefore vanish unless the opposite coordinate is the identity.
+
+## Rank hypotheses at each prime separately
+
+[Construct the two full seed families](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryLocalSeeds.lean) by extending the smaller matrices. In the ordinary window the two matrix sizes agree after adding the blocks in the opposite order. Each coefficient test follows from the corresponding local rank being at least the required mass. These bounds and the model estimates still need a common choice of seeds.
