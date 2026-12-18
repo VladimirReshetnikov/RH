@@ -10264,3 +10264,7 @@ The equations for the single forms carry the curve and are not produced.
 ## Charge a shift by its p-part
 
 [The exact orbit calculation](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimePowerRadius.lean) gives (p−1)p^h times the valuation equal to the dimension. [For a positive shift j](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicPrimePowerShifts.lean) with vₚ(j) ≤ h the right side gains the factor p^vₚ(j). This improves the criterion for the cyclic slots even when j exceeds the period.
+
+## Fix the two primes in the scalar comparison
+
+[The two principal primes](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexTwistPrimes.lean) are the entries of the class collision used for the norm identity. The tower supply gives primality and both individual windows for those very entries. [The paired comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexTwistTarget.lean) computes them from its source and cutoff.

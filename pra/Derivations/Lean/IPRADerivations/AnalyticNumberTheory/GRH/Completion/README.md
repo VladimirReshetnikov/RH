@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,726 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,727 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -265,6 +265,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Install the same greedy basis in both theta tables](SpreadIndexTwistBasis.lean).
 [Compute the largest diagram allowance](SpreadIndexTwistPrice.lean) and [use the paired sample and flag estimates in the scalar comparison](SpreadIndexTwistTarget.lean).
 [Price the selected columns from the original pool](SpreadIndexTwistPool.lean).
+[Compute the two primes from the principal norm pair](SpreadIndexTwistPrimes.lean).
 [Use one unit for the two global corrections](SpreadIndexUnitSample.lean).
 [Extend the conjugation dictionary over the unit and the basis](SpreadIndexUnitPartners.lean).
 [Compute the conjugate table and observation precision](SpreadIndexUnitFrameChecks.lean).

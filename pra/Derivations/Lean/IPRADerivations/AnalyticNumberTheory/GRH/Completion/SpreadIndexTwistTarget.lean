@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexTwistModels
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexTwistPool
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexTwistPrimes
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexPairedGrid
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexTwistPrice
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateHeckeWindowKernel
@@ -18,7 +19,6 @@ open TerminalIndexNorm (Stacks gammaRatio volumeRatio)
 open TerminalLatticeSample (fixed unitData unitArch withUnitEntry)
 open SignedPrimeHeight (Projection indexed atIndex)
 open TerminalRateHeckeBudget (CyclicInputs LocalField PriceInputs FlatRows pairs localChart)
-open PrimeRemainderCofinalPrincipalLevel (cofinalBase)
 open PrimeRemainderAdmissibleRanks (auxiliaryRank)
 open PrimeRemainderCenterName (source)
 open PrimeRemainderCofinalPlaces (cutoffWithPlaces)
@@ -39,7 +39,7 @@ open ScalarElevenCofinal (scalarAtCutoff11)
 variable {Γ : List (Fm PTm 1)} (S : Inputs) (t seed : PTm 1)
 
 theorem scalar11_of_paired_orbit (O₀ : OrbitWitness)
-    (T₀ : Stacks) (d : CyclicInputs) (E : LocalField) (q₁ q₂ : PTm 1)
+    (T₀ : Stacks) (d : CyclicInputs) (E : LocalField)
     (I₀ : PriceInputs) (B : FlatRows) (Z : PTm 2) (u w : ZB)
     (fill C U₀ i j R₀ W₀ X Y₀ : PTm 1) (flag : Projection.FlagData 2)
     (excluded width coordinates : PTm 2)
@@ -47,9 +47,6 @@ theorem scalar11_of_paired_orbit (O₀ : OrbitWitness)
     (sources : Γ ⊢[PRAAx] source S.leftModulus S.twist ⋏ source S.rightModulus S.twist)
     (large : Γ ⊢[PRAAx] le (cutoffWithSupply supplyThreshold S t) cutoffCoordinate)
     (div : Γ ⊢[PRAAx] dvd S.leftModulus (two*(S.twist+one)))
-    (hq : Γ ⊢[PRAAx] le two q₁) (hp : Γ ⊢[PRAAx] le two q₂)
-    (qwin : Γ ⊢[PRAAx] le q₁ (pw (cofinalBase S cutoffCoordinate t) (num 11)))
-    (pwin : Γ ⊢[PRAAx] le q₂ (pw (cofinalBase S cutoffCoordinate t) (num 11)))
     (odd : Γ ⊢[PRAAx] classBound X cutoffCoordinate)
     (classes : Γ ⊢[PRAAx] classBound Y₀ cutoffCoordinate)
     (sizes : Γ ⊢[PRAAx] le one O₀.profile.rows ⋏ le one O₀.profile.classes)
@@ -58,6 +55,8 @@ theorem scalar11_of_paired_orbit (O₀ : OrbitWitness)
     (conj : Γ ⊢[PRAAx] TerminalLatticeSample.Pairing.witness O₀.profile.generator C
       O₀.profile.degree i j) :
     let x := cutoffCoordinate
+    let q₁ := firstLevelPrime S x t
+    let q₂ := secondLevelPrime S x t
     let D := normalize S x seed
     let O := O₀.pairedOrbit S t D C
     let M := O.M
@@ -114,9 +113,14 @@ theorem scalar11_of_paired_orbit (O₀ : OrbitWitness)
     (Δ ⊢[PRAAx] I₁.comparisonTests R S t M D r z F.columns q₁ q₂) →
     (Λ ⊢[PRAAx] I₀.flatSupportedPairs B R S t M D r z F.columns q₁ q₂) →
     (Γ ⊢[PRAAx] scalarAtCutoff11 S t M) := by
-  intro x D O M r τ s U H F L₀ tail p o K a L a₀ T G Q N P R z I₁ I W y c v A b f Y u₀ orbit field
+  intro x q₁ q₂ D O M r τ s U H F L₀ tail p o K a L a₀ T G Q N P R z I₁ I W y c v A b f Y u₀ orbit field
     sides floor cols
     countF countH energy tailTests tests n H₀ k Δ Λ flags aux ram comp pairTests
+  have pairBounds := level_primes S x t left sources large div
+  have hq : Γ ⊢[PRAAx] le two q₁ := pairBounds.andE₁.andE₁.andE₁
+  have hp : Γ ⊢[PRAAx] le two q₂ := pairBounds.andE₁.andE₂.andE₁
+  have qwin := pairBounds.andE₂.andE₁.andE₁.andE₂
+  have pwin := pairBounds.andE₂.andE₁.andE₂.andE₂
   have places : Γ ⊢[PRAAx] le (cutoffWithPlaces S t) x :=
     le_trans (le_add_right _ _) (le_trans (le_add_right _ _) large)
   let J := unitLoss O₀.profile b
