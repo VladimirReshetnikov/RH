@@ -8630,3 +8630,9 @@ Compiled alone against a cache built from the tree at `7fb623a1d` plus older obj
 ## Recover a single rectangular map from local square frames
 
 [Assemble rectangular blocks](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRectangularBlocks.lean) and compute the Gram matrix as a sum of blocks. [Factor the same map through the local row bases](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBlockReadout.lean) by an explicit integral map at each prime. This preserves integrality even on columns with denominators.
+
+## The original jet test from projection data over the tower packet
+
+[TerminalNullCouplingThetaTowerJet](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerJet.lean): `towerProjectedJet` (the counterpart of `projectedJet` over (ℤ/q)[Y]/(f(Y)^D − pU), q = p^(2d), X = f(Y)), `original_jet_of_tower` (it implies `originalJet`; the existential clause is witnessed by the tower packet, its parameter and the word residual), and `comparison_of_tower_jet`. First statement giving `originalJet` with a residue field of degree greater than one. Conditional: `towerProjection` and the read of the source, which carry the curve, are hypotheses; no network is constructed.
+
+Compiled alone against a cache built from the tree at `7fb623a1d` plus older objects (not a build at the current head); exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound`.
