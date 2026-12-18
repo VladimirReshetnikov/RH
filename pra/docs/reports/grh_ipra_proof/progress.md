@@ -8552,3 +8552,7 @@ The [Möbius expansion of the coprimality mask](../../../Derivations/Lean/IPRADe
 ## Test each computed quotient at one coefficient
 
 [Detect integrality after scaling](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalCoefficientValuation.lean) at one least-valuation coefficient, accounting for the zero polynomial. [The numeric criterion](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexNumericRatios.lean) uses three basis comparisons and two quotient comparisons at each exceptional prime. The field, nonvanishing and archimedean obligations remain.
+
+## Compute both local inverse families uniformly in the prime
+
+[Full-rank matrices](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalInverseFamily.lean) and [filling columns of varying widths](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/RationalFillingInverse.lean) pair integrally with their inverses. [Use those same partners for each class](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisPairedInputs.lean) to derive the local list conditions from one short input list.

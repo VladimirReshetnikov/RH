@@ -1,8 +1,7 @@
 import IPRADerivations.Core.LogicTactics
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalColumnProbe
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCyclicGenerators
-import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPairingRetraction
-import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalDefect
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSquareInverse
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalIntegralProduct
 
 /-! # Exact finite test for the cyclically restricted source
@@ -52,8 +51,7 @@ theorem probe_image (hp : Γ ⊢[PRAAx] prime p) (comm : Γ ⊢[PRAAx] commuting
   let R := RationalFixedColumns.matrix P A s k
   have ir := RationalIntegralBlocks.integral_of_integer hp (RationalFixedColumns.integer P A s k)
   have left := left_inverse F s s full
-  have right := RationalLocalDefect.matMul_left_inv_right p J F s hp
-    (RationalMetricPairing.nonzero_det_of_left_inverse J F s left) left
+  have right := RationalIndependentColumns.right_of_equal_width (.eqRefl _) left
   have fixed := RationalFixedColumns.fixed (Γ := Γ) P A s k
   have prod : Γ ⊢[PRAAx] matEq (matMul P (matMul Y B s k s) s s s) (matMul Y B s k s) s s :=
     matEq_trans (matEq_symm (matMul_assoc P Y B s s k s)) (matMul_congr_left B s k s fixed)
