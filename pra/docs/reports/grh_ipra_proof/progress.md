@@ -9344,3 +9344,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Identify the exact signed remainder in the class-one comparison
 
 [The change of variables](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateClassChange.lean) keeps the actual place count. [The discriminant calculation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateClassLedger.lean) tracks the mean discrepancy and the slack from the level estimate. [The resulting equivalence](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateCenteredTest.lean) isolates the signed near and far remainders without dropping either correction.
+
+## Separate column, rounding and completion costs
+
+[The cubic budget](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateColumnPayment.lean) covers the harmonic and rounding terms together with any admissible column cost. [The completion estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateGapPayment.lean) covers the jet debit on the complementary rank. Both estimates preserve the entire loss term for the signed prime contribution.
