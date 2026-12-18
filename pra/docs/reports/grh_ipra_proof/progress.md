@@ -9952,3 +9952,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Compute the clearing power and both lists of signed valuations
 
 [The common multiple](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeCommonPower.lean) covers both extension degrees throughout the finite range. [The sample test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeCommonPower.lean) constructs the powers and the individual signed values. It uses the same prime extent before and after the choice.
+
+## Contract a replacement column against its original matrix
+
+[Column linearity](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/GaussianColumnLinearity.lean) gives the [single term in the trace sum](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/GaussianColumnContraction.lean). Replacing column j of A by column j of AB contributes det(A) times the j-th diagonal entry of B.
