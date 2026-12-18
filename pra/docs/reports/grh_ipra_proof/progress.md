@@ -10592,3 +10592,7 @@ The curve rows, the divisibility tests, the integrality bound and the entry equa
 [TerminalNullCouplingThetaTowerEulerJet](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerEulerJet.lean): `computed_of_hom_euler`, `tower_projected_jet_of_euler_rows`, `original_jet_of_euler_rows`, `comparison_of_euler_rows`. The counterpart over the tower of `computed_of_euler_inputs`: two Euler equations and one integral twist at each form in place of the divisibility test. `tower_projected_jet_of_computed_core` takes the tests only for 1 ≤ d.
 
 The curve rows, the Euler tests, the integrality bound and the entry equality are not produced.
+
+## From old evaluations to a common root
+
+[The family theorem](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Valuations/CyclotomicAverage/OldPoint.lean) allows each polynomial its own starting point. The old point commutes with the filtration operator. The coefficients need no such condition.
