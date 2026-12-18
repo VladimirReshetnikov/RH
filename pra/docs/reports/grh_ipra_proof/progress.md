@@ -10238,3 +10238,7 @@ Seven modules under `TowerPrescribedPoly` were compiled into the local cache for
 ## Keep the quotient exponents independent of precision
 
 [One shifted quotient](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicShiftDivisor.lean) suffices for the cyclic divisor at the desired precision. [The Hecke slot test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeShiftSlots.lean) allows separate shifts of a common primitive root. Existence of the root and local integrality of the shifted quotients remain to be proved.
+
+## Bound selected support masses before translating
+
+[The dual box estimate](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalColumnBox.lean) compares the squared column length and the inverse metric diagonal to a single squared radius. [The orbit estimate](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalOrbitMass.lean) needs this comparison only for the initial block. Isometries preserve each length, and independent column selection introduces no extra loss.
