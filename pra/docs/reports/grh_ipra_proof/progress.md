@@ -9046,3 +9046,7 @@ The invariant reference projection uses `selectedAverageTests`. This distinguish
 [TerminalNullCouplingThetaTowerFormSum](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerFormSum.lean): `tower_projection_of_form_sums`, `tower_projection_of_mapped_forms`. For the exponent given as a weighted sum of form series, the tower hypothesis follows from the equations of the single forms (`homFormInputs`), the Gram routes and the ten conditions on the tower; support, vanishing and normalization are conclusions of `hom_form_sum`.
 
 Twelve modules under `TowerMatrixBridge` were compiled into the local cache for this (12 of 12, none failed); they were not reviewed.
+
+## Enumerate classes at variable bounds
+
+[Bounded search](../../../Derivations/Lean/IPRADerivations/Foundations/BoundedClasses.lean) selects a least representative using only the laws on the interval in question. [Indexing those representatives](../../../Derivations/Lean/IPRADerivations/Foundations/BoundedClassIndices.lean) identifies equivalent entries exactly. Both the relation and its bound can depend on the query.
