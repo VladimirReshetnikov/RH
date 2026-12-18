@@ -27,7 +27,7 @@ theorem initial_of_computed (hd : Γ ⊢[PRAAx] le one K)
     (orbit : Γ ⊢[PRAAx] w.orbitData S t D)
     (rank : Γ ⊢[PRAAx] le one (w.selectedRank S t D) ⋏ le (w.selectedRank S t D) w.profile.columns)
     (hc : Γ ⊢[PRAAx] le one w.profile.classes) (hg : Γ ⊢[PRAAx] le one w.profile.group)
-    (h : Γ ⊢[PRAAx] w.polynomialSides S t D u K c v (w.responseRate S t D K c)) :
+    (h : Γ ⊢[PRAAx] w.polynomialSides S t D u K v (w.responseRate S t D K c)) :
     Γ ⊢[PRAAx] w.initialSides S t D u K c v := by
   let x := w.poolBox S t D
   have hm := w.support_positive S t D orbit rank.andE₁

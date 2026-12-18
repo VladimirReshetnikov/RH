@@ -27,11 +27,11 @@ open TerminalRateAccount (margins)
 
 variable {Γ : List (Fm PTm 1)} (w : OrbitWitness) (S : Inputs) (t D u : PTm 1)
 
-def polynomialSides (K : PTm 1) (c v h : ZT 1) :=
+def polynomialSides (K : PTm 1) (v h : ZT 1) :=
   let a := w.profile
   let r := w.selectedRank S t D
   let L := withUnitEntry a w.frame.cut (w.twistSegment S t D)
-  let b := margins (unitArch c v) K a.columns w.fillingCap
+  let b := margins (unitArch (ZT.ofNat zero) v) K a.columns w.fillingCap
   let test := fun P => polynomialPacket a.filling a.generator L P a.degree u a.classes a.rows
     a.coordinates a.columns a.group a.support r (ceiling K h) b.short
   test a.conjugate ⋏ test a.original
@@ -46,7 +46,7 @@ theorem initial_of_polynomial {x K A B : PTm 1} {a g c v r : ZT 1}
     (size : Γ ⊢[PRAAx] under w.projectionSize one K g)
     (fit : Γ ⊢[PRAAx] zle (ZT.ofNat (w.selectedRank S t D) *
       (g + (a+a) + r + ZT.ofNat one) + ZT.ofNat one) c)
-    (h : Γ ⊢[PRAAx] w.polynomialSides S t D u K c v r) :
+    (h : Γ ⊢[PRAAx] w.polynomialSides S t D u K v r) :
     Γ ⊢[PRAAx] w.initialSides S t D u K c v := by
   have e := w.response_lower S t D hd orbit rank cap bound ge rate size fit
   exact .andI (packet_of_polynomial h.andE₁ e) (packet_of_polynomial h.andE₂ e)
