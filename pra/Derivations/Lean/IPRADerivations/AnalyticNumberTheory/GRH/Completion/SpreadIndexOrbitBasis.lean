@@ -70,7 +70,7 @@ theorem localTheta_of_basis
   have shape := frame.andE₂.andE₂.andE₁
   have hh : Γ ⊢[PRAAx] le one w.profile.rows := shape.andE₁
   have hr : Γ ⊢[PRAAx] le (w.selectedRank S t D) w.profile.columns := shape.andE₂.andE₂.andE₂.andE₁
-  have primes := orbit.andE₂.andE₂.andE₂.andE₂
+  have primes := orbit.andE₂.andE₂.andE₂
   unfold localTheta ThetaCosts.alternatives atExceptions
   ipra_enter [hi,hp,bad] with [hm,hh,rank,hr]
   have target := (primes.allOpen.wk.wk.wk.impE hp).andE₂.andE₁

@@ -8252,3 +8252,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Allow an error in the convolution copies
 
 [Account separately for an additive error and a multiplicative loss](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalAverageAllowance.lean). [The convolution bound](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalApproximateConvolution.lean) permits a factor of two on the averaged lower estimate and additive error at the raw $b^{-30}$ scale, keeping the required $b^{-12}$ bound.
+
+## Local theta tests after the Gram simplification
+
+[The basis calculation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexOrbitBasis.lean) reads its prime tests directly from the shortened orbit data.
