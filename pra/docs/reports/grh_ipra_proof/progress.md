@@ -9416,3 +9416,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Match the scalar normalization of the grid
 
 [The grid entry](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselGridEntry.lean) is the density times the two normalized phase values under their axis classifications. Different middle components give a zero entry.
+
+## Apply a verified grid permutation to the ordinary basis
+
+[The integral packing](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPermutedFrame.lean) preserves the denominator when reordering rows and taking copies. [The query table](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryGridTable.lean) passes the required basis tests given the common permutation.
