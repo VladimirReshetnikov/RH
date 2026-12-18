@@ -21990,6 +21990,7 @@ import IPRADerivations.Analysis.Polynomials.Products.RationalCompressedChange
 import IPRADerivations.Analysis.Polynomials.Products.RationalCompressedResponse
 import IPRADerivations.Analysis.Polynomials.Products.RationalCompressedSlices
 import IPRADerivations.Analysis.Polynomials.Products.RationalWeightedGraph
+import IPRADerivations.Analysis.Polynomials.Products.RationalWeightedChange
 import IPRADerivations.Analysis.Polynomials.Products.RationalCompressedWeights
 import IPRADerivations.Analysis.Polynomials.Products.RationalGraphSums
 import IPRADerivations.Analysis.Polynomials.Products.RationalPolynomialCorrection
@@ -22016,6 +22017,7 @@ import IPRADerivations.Analysis.Polynomials.Products.RationalDecoderPrefix
 import IPRADerivations.Analysis.Polynomials.Products.RationalAddressComposition
 import IPRADerivations.Analysis.Polynomials.Products.RationalUnitContent
 import IPRADerivations.Analysis.Polynomials.Products.RationalAddressBounds
+import IPRADerivations.Analysis.Polynomials.Products.RationalAddressFilling
 import IPRADerivations.Analysis.Polynomials.Products.RationalCoefficientValuation
 import IPRADerivations.Analysis.Polynomials.Products.RationalPolynomialDot
 import IPRADerivations.Analysis.Polynomials.Products.RationalPolynomialPadding

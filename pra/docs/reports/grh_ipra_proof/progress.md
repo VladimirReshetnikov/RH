@@ -10525,3 +10525,7 @@ The curve rows, the equation for each factor and the read of the product are not
 [TerminalNullCouplingThetaTowerRescaledJet](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerRescaledJet.lean): `tower_rescaled_read`, `tower_projected_jet_of_rescaled_rows`, `original_jet_of_rescaled_rows`, `comparison_of_rescaled_rows`. The counterpart over the tower of `comparison_of_rescaled_jet`: one entry equality at each top word in place of the normalized read, with the integrality of p^(d+⌊d/D⌋) G_j.
 
 The curve rows, the factor equations, the integrality bound and the entry equality are not produced.
+
+## The same polynomial vectors for both estimates
+
+[A right change by the transpose](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalAddressFilling.lean) applies the filling matrix without increasing degree. The stored polynomial coefficients satisfy the product of the two local weight bounds. At any Gaussian input the product evaluates to the ordinary filled vectors.
