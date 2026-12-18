@@ -11069,3 +11069,7 @@ The order condition and the slope check over the tower follow from the same stat
 ## Common twist selection from the line hypotheses
 
 [The two-stage selector](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Valuations/CyclotomicLine/Selection.lean) uses the initial axis point for each row before choosing a common tuple. The nonvanishing and normalized determinant bounds hold simultaneously. The input norm relations and arithmetic coefficient conditions still need witnesses.
+
+## One product at the retained primes
+
+[The aggregate volume comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeProductClock.lean) uses the unit multiplier. The remaining condition is an upper bound on a finite rational product. It retains the dyadic contribution, both allowances for the auxiliary slots and the original prime contribution.
