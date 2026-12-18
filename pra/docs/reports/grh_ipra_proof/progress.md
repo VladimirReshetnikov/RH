@@ -9176,3 +9176,7 @@ For an invertible irreducible companion of degree `d` and positive multiplicity 
 ## Finish the Gram import migration
 
 The restricted energy and mass arguments and the filling lower bound now import the relocated Gram modules directly.
+
+## Fix the degree-one Gram determinant before the precision is chosen
+
+[The entire pool](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexLinearPool.lean) is equal at every precision in degree one. Thus [a rank proof at mesh zero](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexLinearGram.lean) suffices for the determinant bound at the working mesh. [The reciprocal bound](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/GaussianGramDenominator.lean) is computed from the Gram determinant itself.
