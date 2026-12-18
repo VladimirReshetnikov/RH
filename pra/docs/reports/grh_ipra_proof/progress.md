@@ -8844,3 +8844,7 @@ Compiled alone against the cache built from the tree at `7fb623a1d` plus older o
 ## Cancel a common scalar in the joint determinant price
 
 [Signed weights](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalPrescribedWeight.lean) can move a prescribed local valuation into a scalar correction. [Scaling both prefixes](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Determinants/RationalEmbedding/RationalDiagonalPrice.lean) by the reciprocal of a shared nonzero factor cancels its full power in the product of the two determinants. The joint price still needs to be compared with the available geometric bound.
+
+## Construct all coset steps from the two matrix blocks
+
+[The lower output](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLower.lean) sums the fixed matrices times the coefficient matrices read from the packed candidate. [All comparison steps](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMapSteps.lean) follow from the scalar action, one initial intertwiner count and splitting rows. These three inputs, the final kernel identification and the support test remain to be constructed.
