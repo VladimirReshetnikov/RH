@@ -10718,3 +10718,7 @@ Inputs left: reduced rows per form in the residue packet, the order condition, t
 ## From cyclotomic distances to determinant costs
 
 [The power estimates](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Valuations/CyclotomicPowers/Norm.lean) now apply to the matrix valuation of the chosen root. For commuting coefficients each selected determinant is nonzero and its normalized valuation is at most the prescribed row cost plus the reciprocal precision.
+
+## Transport of the line radical
+
+[The shear transport identities](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearTransportProduct.lean) apply to a basis change fixing the initial vector. This permits cancellation on a cyclic subspace smaller than the ambient space.
