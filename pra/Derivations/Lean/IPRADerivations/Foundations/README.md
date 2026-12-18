@@ -2,9 +2,10 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **497 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **500 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Main themes
+- [Balance signed sums](SignedBalancedSums.lean) and [compute squared norms on disjoint fibers](SignedFiberNorm.lean).
 - [Least witness search](BoundedSyntaxSearch.lean) and [minimum scores](BoundedScoreSearch.lean) compile bounded formulas with parameters to primitive-recursive choices.
   [Pair selection](BoundedPairSelection.lean) minimizes along either coordinate while fixing the other parameters.
   [Pair minima](BoundedPairMinima.lean) and [filtered rows](BoundedRowPairs.lean) turn checks at single rows into comparisons between rows.

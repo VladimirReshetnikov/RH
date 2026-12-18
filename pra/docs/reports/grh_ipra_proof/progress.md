@@ -9168,3 +9168,7 @@ For an invertible irreducible companion of degree `d` and positive multiplicity 
 ## Share the weighted norm and Gram extension arguments
 
 [Weighted matrix comparisons](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/GaussianWeightedWeyl.lean) and [row completion](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RowGramCompletion.lean) are now available independently of GRH, together with projection and filling transport. The original theorem names remain available.
+
+## Compute the primary packet budget in tuple order
+
+[Disjoint fibers](../../../Derivations/Lean/IPRADerivations/Foundations/SignedFiberNorm.lean) preserve signed square sums. With the primary label tests and φ(size) = NK, [the reindexed rational packet](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPrimaryTuple.lean) has the prescribed budget. This supplies the arithmetic calculation for split classes conditional on those tests.
