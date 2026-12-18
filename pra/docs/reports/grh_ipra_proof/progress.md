@@ -10571,3 +10571,7 @@ The curve rows, the divisibility tests, the integrality bound and the entry equa
 ## Read the two comparison rows from the operators
 
 [The exact lift prices](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeLiftPrices.lean) are sufficient under the energy and geometric tests. The scheduled comparison discards the initial window and norm choices.
+
+## Simultaneous specialization on the cyclotomic grid
+
+[The specialization theorem](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Valuations/CyclotomicAverage/Specialization.lean) chooses a single root with bounded period. Given a sufficiently tall cyclotomic action and target bounds, the individual evaluations and their sum fit the requested error. The period estimate is independent of the family size and polynomial degrees.

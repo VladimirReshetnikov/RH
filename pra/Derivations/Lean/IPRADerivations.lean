@@ -23251,6 +23251,11 @@ import IPRADerivations.Analysis.Polynomials.Valuations.CyclotomicAverage.Iterati
 import IPRADerivations.Analysis.Polynomials.Valuations.TropicalProduct.Convolution
 import IPRADerivations.Analysis.Polynomials.Valuations.TropicalProduct.Family
 import IPRADerivations.Analysis.Polynomials.Valuations.TropicalProduct.Level
+import IPRADerivations.Analysis.Polynomials.Valuations.CyclotomicAverage.Profiles
+import IPRADerivations.Analysis.Polynomials.Valuations.CyclotomicAverage.Array
+import IPRADerivations.Analysis.Polynomials.Valuations.CyclotomicAverage.Aggregate
+import IPRADerivations.Analysis.Polynomials.Valuations.CyclotomicAverage.Unclip
+import IPRADerivations.Analysis.Polynomials.Valuations.CyclotomicAverage.Specialization
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.GaussianRationalAbel
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.WeightedSums.GaussianMonotoneDropSum
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.WeightedSums.GaussianCenteredProduct
