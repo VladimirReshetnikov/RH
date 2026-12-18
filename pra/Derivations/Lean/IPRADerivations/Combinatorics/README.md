@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **454 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
+This directory contains **457 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
 
 ## Main themes
 
@@ -33,6 +33,7 @@ the tested matrix directly from the two action tables.
 [Exchange two indices](IndexSwap.lean) to [put the identity first](WeightedTests/MatrixCodeFilter.lean) and [test the matrix tuples](WeightedTests/MatrixCodeTest.lean).
 [Rank and select the accepted tuples](WeightedTests/MatrixCodeEnumeration.lean) and [compute the two inverse permutations of their ranks](WeightedTests/MatrixCodeRanks.lean).
 [Flatten a matrix tuple into digits](WeightedTests/MatrixTupleDigits.lean).
+[Identify the one-place enumeration](WeightedTests/MatrixTuplePlace.lean), [pack one-place ranks in a new radix](WeightedTests/MatrixTuplePacking.lean) and [permute tuple ranks into tensor order](WeightedTests/MatrixTuplePower.lean).
 [Enumerate a single tuple](WeightedTests/MatrixTupleEnumeration.lean) and [split and recombine simultaneous ranks](WeightedTests/MatrixTupleRanks.lean).
 [Compute the product order](WeightedTests/MatrixTupleCardinality.lean) and [translate ranks in one factor](WeightedTests/MatrixTuplePermutation.lean).
 [Project translations to each factor](WeightedTests/MatrixTupleFactors.lean) and [recover their Cartesian action](WeightedTests/MatrixTupleCartesian.lean).

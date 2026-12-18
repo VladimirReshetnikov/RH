@@ -8318,3 +8318,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Fix the determinant precision after basis selection
 
 [The regular witness](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexRegularWitness.lean) computes both coefficient indices and adds the two required grid sizes on the extended trace table. It needs nonvanishing of the normalized volume and, only for positive complementary dimension, the auxiliary multiplier. The estimates and the independent sample comparison still have to hold at that precision.
+
+## Put the tuple enumeration in tensor order
+
+[Single matrices](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixTuplePlace.lean) are the valid words of length one. [Switching each digit to its filtered rank](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixTuplePacking.lean) produces [inverse reindexings](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixTuplePower.lean) and proves the tuple count is the power of the single count. This accounts for the initial swap of the identity in the actual enumeration.
