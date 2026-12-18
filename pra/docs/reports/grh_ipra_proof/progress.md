@@ -10680,3 +10680,7 @@ None of the inputs is produced.
 ## A common prefix for the powers of one root
 
 [The power rows](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Valuations/CyclotomicPowers/Rows.lean) use the unit part of each exponent at a lower level. The power rows retain a common prefix of columns, with a bound on the excess on that prefix.
+
+## Pass the original-scale bound to both packet tests
+
+[One comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexPolynomialSides.lean) suffices for the two sampled polynomial tables. It applies at every label and changes only the response allowance. The auxiliary squared lengths retain their independent short threshold.
