@@ -9260,3 +9260,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Bound the Gram determinant from the input pool
 
 [Metric Hadamard and compression](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGreedyGram.lean) give [two bounds for the selected Gram determinant](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexSelectedGram.lean). The automatic one uses the trace and maximum input squared length. A sharper metric cap or column bound can be substituted separately.
+
+## Read the measured columns directly
+
+[The identity readout](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalIdentityReadout.lean) and [orbit checks](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexMeasuredOrbit.lean) avoid charging a left inverse when the stored columns are the measured basis. [The assembly](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexMeasuredAssembly.lean) realizes the local labels and prices. A global size estimate is still needed.
