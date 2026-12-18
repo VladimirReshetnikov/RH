@@ -2,7 +2,7 @@ import IPRADerivations.Core.SpecializeTactic
 import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianColumnEnergy
 import IPRADerivations.Analysis.Polynomials.Products.RationalAddressFilling
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexThetaStored
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeSamplePairPool
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeSamplePairMirror
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRestrictedResponse
 
 /-! # A common polynomial for translated responses
@@ -22,7 +22,6 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalRowIndependence (transpose transpose_lookup)
-open GaussianScalarColumnSelection (cell_congr)
 open Primes (prime)
 open RationalAddressScale (applyRows weighted_apply sample_apply subst_applyRows)
 open RationalArithmetic (multiply)
@@ -71,9 +70,16 @@ theorem sampled_response (F L U u : PTm n) (hi : Γ ⊢[PRAAx] lt i m)
     (ht : Γ ⊢[PRAAx] lt t G) (hx : Γ ⊢[PRAAx] lt x X) (hy : Γ ⊢[PRAAx] lt y N) :
     Γ ⊢[PRAAx] cell (values (selected (pool F m L u) U N G X) m i N X t) y x ≐
       value (RationalAddressScale.read L (cell (response U t) x y)) (pred m) (entry (observed F m u) i) := by
-  have e := (cell_congr (response_at (pool F m L u) U N G X t ht) (.eqRefl x) (.eqRefl y)).eqTrans
-    (matrix_at _ _ _ _ _ _ hx hy)
+  have e := read_response (pool F m L u) U N G X t x _ ht hx hy
   exact (value_at _ _ _ _ _ _ _ _ hy hx).eqTrans ((target_congr _ _ e).eqTrans (sampled_address _ _ _ _ hi))
+
+theorem sampled_group (F L U u N X : PTm n) (hi : Γ ⊢[PRAAx] lt i m)
+    (ht : Γ ⊢[PRAAx] lt t G) :
+    Γ ⊢[PRAAx] TerminalGeneratorProjection.target
+      (cell (TerminalThetaPolynomial.group (selected (pool F m L u) U N G X)) t zero) m i ≐
+      value (RationalAddressScale.read L (cell (TerminalThetaPolynomial.group U) t zero)) (pred m)
+        (entry (observed F m u) i) :=
+  (target_congr m i (read_group _ _ N G X t ht)).eqTrans (sampled_address F L u _ hi)
 
 theorem path_entry (F E L U u : PTm n) (hi : Γ ⊢[PRAAx] lt i m)
     (ht : Γ ⊢[PRAAx] lt t G) (hx : Γ ⊢[PRAAx] lt x X) (hr : Γ ⊢[PRAAx] lt r b) (N : PTm n) :
@@ -130,6 +136,7 @@ theorem tests_of_energy {F u R : PTm n} (hi : Γ ⊢[PRAAx] lt i m)
 #print axioms local_response
 #print axioms sampled_address
 #print axioms sampled_response
+#print axioms sampled_group
 #print axioms path_entry
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalLatticeSample

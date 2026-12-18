@@ -10618,3 +10618,7 @@ The curve rows, the Euler tests, the integrality bound and the entry equality ar
 [TerminalNullCouplingThetaTowerMatrixJet](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerMatrixJet.lean): `euler_of_hom_slope`, `homReducedRows`, `hom_curve_inputs_of_reduced`, `slope_inputs_of_packet_matrix`, `tower_projected_jet_of_matrix_rows`, `original_jet_of_matrix_rows`, `comparison_of_matrix_rows`. For the forms of a matrix over the tower packet: reduced rows in the residue packet, one slope check for the whole matrix, a twist relation at each form, the integrality bound and the entry equality give the comparison. `tower_projected_jet_of_euler_core` takes the Euler tests only for 1 ≤ d.
 
 None of the inputs is produced. The seed and twist-cycle stages are not written over the tower.
+
+## Read the group coefficients at the same sample
+
+[The address identities](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexResponsePolynomial.lean) read group and response coefficients at one observed root. The group weight estimate can therefore be made directly on the addressed polynomial.
