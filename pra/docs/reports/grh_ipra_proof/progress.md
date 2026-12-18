@@ -9948,3 +9948,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Specialize both heights to the chart used in the cutoff proof
 
 [The two heights](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeNormHeights.lean) use the sample's actual norm columns. They follow from the model, energy, tail, prime window and scheduled price tests. [The clearing factor](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeFlatSize.lean) for the empty row fits the binary bound using a tighter estimate on the count of places.
+
+## Compute the clearing power and both lists of signed valuations
+
+[The common multiple](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeCommonPower.lean) covers both extension degrees throughout the finite range. [The sample test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeCommonPower.lean) constructs the powers and the individual signed values. It uses the same prime extent before and after the choice.
