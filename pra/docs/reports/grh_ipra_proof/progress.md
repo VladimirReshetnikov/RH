@@ -8238,3 +8238,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Drop the exact Gram equality for the initial source
 
 [Separate the rank and count output of greedy selection](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalGreedyPoolDirect.lean) from the column bounds. [The comparison needs just the ranks and translate count](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexScalar.lean). It checks the measured columns directly at the prime places. [The regular source](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexRegularWitness.lean) no longer has to be an exact isometry for the prescribed block metric. The separate positive metric and local lift tests remain.
+
+## Identify the strict upper block subgroup in the sample
+
+[Fix the middle square as well as the lower blocks](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitUnipotent.lean). [The resulting subgroup is recognized directly on the cells of its tuple word](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitUnipotentCells.lean) and is contained in the Bessel filter.
