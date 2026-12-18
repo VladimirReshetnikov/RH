@@ -9636,3 +9636,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Share the local comparison predicate
 
 [Signed prime differences](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeDifference.lean) now define the local bounds used both by the original determinant norm proof and by the tail transfer.
+
+## Read the local rows from two factored chains
+
+[The chain comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeChain.lean) derives the exact local condition used by the product transfer. The factorizations may vary with the prime. The compensating factors must be fixed across primes.
