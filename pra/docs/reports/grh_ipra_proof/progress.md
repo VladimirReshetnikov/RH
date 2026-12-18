@@ -10909,3 +10909,7 @@ Inputs of `comparison_of_section_rows` that concern the curve: the correction ma
 ## The unit correction
 
 [The finite logarithm](../../../Derivations/Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalFiniteUnitRows.lean) of the unit has nonpositive rounded charge. [The weighted comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeUnitResidual.lean) therefore requires only a bound on the residual volume column.
+
+## Evaluation at the cyclotomic increments
+
+[The group ring calculation](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Valuations/CyclotomicMultivariate/GroupRing.lean) identifies the sum of the coefficients times character powers with the evaluation at the identity plus the increments. Each increment is the corresponding root power minus the identity.
