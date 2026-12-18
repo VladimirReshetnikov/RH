@@ -9544,3 +9544,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Choose two factors simultaneously
 
 [The permuted pair estimate](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/PermutedPair.lean) constructs a pair whose valuation is at most the average. Clearing the length of the list avoids any need to take a rational root.
+
+## Reuse a single height estimate at every lift
+
+[Paired specialization](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeSpecialization.lean) reindexes the scale, the row, the logarithm column and the whole proof context. The pointwise premise of the family bound now has the same interface as an individual height.
