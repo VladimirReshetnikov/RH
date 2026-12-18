@@ -4702,6 +4702,8 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexUnitRead
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexUnitColumn
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexUnitTable
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexUnitRank
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexUnitFrame
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexPaddedRank
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexBoundedAddresses
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryCalibratedInput
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryReflectedCaps
@@ -18459,6 +18461,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramPivotStep
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramExtension
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramCompletion
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramAuxiliaryMaximum
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramCoordinateColumn
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPaddedNorm
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGramDifference
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMetricPairing
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalWeightedPairing
@@ -18511,6 +18515,7 @@ import IPRADerivations.Analysis.RationalArithmetic.Representations.RationalSplit
 import IPRADerivations.Combinatorics.WeightedTests.SpreadGaugeFactors
 import IPRADerivations.Analysis.RationalArithmetic.Representations.RationalAbsoluteProduct
 import IPRADerivations.Analysis.RationalArithmetic.Representations.RationalPositiveCover
+import IPRADerivations.Analysis.RationalArithmetic.Representations.RationalCoverUnits
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalResidualBlock
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalColumnShear
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGramFactors

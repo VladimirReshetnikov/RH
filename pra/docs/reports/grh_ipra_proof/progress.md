@@ -9216,3 +9216,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Prove full column rank of the sampled coordinate matrix
 
 [The entry theorem and rank transfer](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexUnitRank.lean) identify the reference at every mesh with the padded rational matrix. This uses full rank of the stored support, 1 ≤ r ≤ v, and the two unit lookups. It requires no search for a nonvanishing minor of the sampled matrix.
+
+## Construct the selected reference matrix with no separate rank hypothesis
+
+[The coordinate frame](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexUnitFrame.lean) leaves the orbit and selected basis unchanged. [Its fixed table has full column rank](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexPaddedRank.lean) from orbit data and the selected dimension bounds. [The auxiliary price of the padded matrix](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPaddedNorm.lean) is exactly 1/1 even for an empty tail. The selected determinant and the scalar corrections still have to fit the geometric allowance.
