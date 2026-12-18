@@ -10497,3 +10497,9 @@ The curve rows and the read of the cleared source are not produced.
 ## Compute the specialization tableau
 
 [Horner specialization](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Valuations/CyclotomicMatrixEvaluation.lean) now constructs every required quotient and divided difference from the integral matrix coefficients and the high-order action. Only the action, coefficients and numerical bounds must be supplied.
+
+## The product-of-factors stage over the tower
+
+[TerminalNullCouplingThetaTowerFactorJet](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerFactorJet.lean): `tower_factor_source_eq`, `word_orders_of_hom_curve_inputs`, `tower_projected_jet_of_factor_rows`, `original_jet_of_factor_rows`, `comparison_of_factor_rows`. The counterpart over the tower of `comparison_of_factor_jet`. The chain over the tower now has every stage of the degree-one chain from the product of factors to the comparison.
+
+The curve rows, the equation for each factor and the read of the product are not produced.
