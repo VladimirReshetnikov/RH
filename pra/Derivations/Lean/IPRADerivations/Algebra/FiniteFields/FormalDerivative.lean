@@ -307,7 +307,7 @@ theorem pderiv_cyc {p N g : PTm k} (hp2 : Γ ⊢[PRAAx] le (num 2) p)
 
 /-! ## Squarefreeness of `X^g − 1` -/
 
-private theorem psmul_rem_left {p N g y : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p) :
+theorem psmul_rem_left {p N g y : PTm k} (hp : Γ ⊢[PRAAx] le (succ zero) p) :
     Γ ⊢[PRAAx] psmul p N g y ≐ psmul p N (rem g p) y := by
   refine word_ext hp (psmul_lt _ _ _ _ hp) (psmul_lt _ _ _ _ hp) ?_
   simp only [shift_four smulProg, shf_rem]

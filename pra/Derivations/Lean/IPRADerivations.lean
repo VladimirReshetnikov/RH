@@ -6562,6 +6562,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitTupleSingl
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitFieldSingle
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitGreenPrimitive
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitGreenOrder
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitPrimaryPacket
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitGreenStaircase
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitGreenWeight
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitGreenSum
@@ -15598,6 +15599,11 @@ import IPRADerivations.Algebra.FiniteFields.Annihilators.AnnihilatorLower
 import IPRADerivations.Algebra.FiniteFields.Orbits.OrbitUnique
 import IPRADerivations.Algebra.FiniteFields.Annihilators.Existence
 import IPRADerivations.Algebra.FiniteFields.Orbits.OrbitConjugate
+import IPRADerivations.Algebra.FiniteFields.Orbits.OrbitWordEvaluation
+import IPRADerivations.Algebra.FiniteFields.Orbits.OrbitWordProduct
+import IPRADerivations.Algebra.FiniteFields.Orbits.OrbitMinimalWord
+import IPRADerivations.Algebra.FiniteFields.Orbits.OrbitMinimalRelation
+import IPRADerivations.Algebra.FiniteFields.Orbits.OrbitMinimalField
 import IPRADerivations.Algebra.FiniteFields.FormalDerivative
 import IPRADerivations.Algebra.FiniteFields.FrobeniusDegree
 import IPRADerivations.Algebra.PolynomialWords.MonicProjection
