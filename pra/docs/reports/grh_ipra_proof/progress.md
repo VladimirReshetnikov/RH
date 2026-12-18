@@ -9816,3 +9816,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Reach the scalar comparison from the two heights and short estimates
 
 [The signed cutoff theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexSignedHeights.lean) uses the two inequalities from the diagram calculation along with the projected covolume, short columns, local action, rank and sample tests. All estimates use the same normalized level.
+
+## Pay a fractional error at each prime
+
+[The finite valuation estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeValuationBound.lean) permits an additional dyadic remainder. Its weighted sum costs at most two units uniformly in the table horizon.
