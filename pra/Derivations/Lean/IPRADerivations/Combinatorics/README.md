@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **493 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
+This directory contains **494 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
 
 ## Main themes
 
@@ -34,7 +34,7 @@ the tested matrix directly from the two action tables.
 [Compare interval sizes by retractions](FiniteRetraction.lean). [Pack classes of the same size](UniformClasses.lean) and [count the members of an initial set of classes](UniformClassSelection.lean). [Reindex signed sums](SignedReindex.lean) using a computed bijection. [Compare fibers by translation](FiberTranslations.lean) and [count uniform blocks](UniformBlocks.lean). [Average over permutations](PermutationAverage.lean) and [propagate the first vanishing total](PermutationRecurrence.lean). [Reflect forward invariance along a finite permutation](PermutationFilter.lean).
 [Exchange two indices](IndexSwap.lean) to [put the identity first](WeightedTests/MatrixCodeFilter.lean) and [test the matrix tuples](WeightedTests/MatrixCodeTest.lean).
 [Rank and select the accepted tuples](WeightedTests/MatrixCodeEnumeration.lean) and [compute the two inverse permutations of their ranks](WeightedTests/MatrixCodeRanks.lean).
-[Flatten a matrix tuple into digits](WeightedTests/MatrixTupleDigits.lean).
+[Flatten a matrix tuple into digits](WeightedTests/MatrixTupleDigits.lean). [Bound the simultaneous order times the grid denominator](WeightedTests/MatrixTupleGridBound.lean).
 [Identify the one-place enumeration](WeightedTests/MatrixTuplePlace.lean), [pack one-place ranks in a new radix](WeightedTests/MatrixTuplePacking.lean) and [permute tuple ranks into tensor order](WeightedTests/MatrixTuplePower.lean). [Read translations and inverse translations digit by digit](WeightedTests/MatrixTuplePowerAction.lean).
 [Enumerate a single tuple](WeightedTests/MatrixTupleEnumeration.lean) and [split and recombine simultaneous ranks](WeightedTests/MatrixTupleRanks.lean).
 [Compute the product order](WeightedTests/MatrixTupleCardinality.lean) and [translate ranks in one factor](WeightedTests/MatrixTuplePermutation.lean).

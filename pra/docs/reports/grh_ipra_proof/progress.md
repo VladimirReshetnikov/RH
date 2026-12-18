@@ -9384,3 +9384,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Bound a four-copy centered factor
 
 [The quaternion construction](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalQuaternionCenter.lean) gives the projection onto the zero-sum coordinates in four copies. [Its denominator](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCenteredDenominator.lean) divides the product of the number of rows in one copy and its predecessor.
+
+## Pay for the prescribed clearing
+
+[The finite group estimate](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixTupleGridBound.lean) counts the digits needed for a matrix tuple and the repetitions of the centered factors. [The scheduled logarithm bound](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryIntegralRate.lean) fits the product of the group order and the prescribed denominator into the clearing allowance under the ordinary supply guard.
