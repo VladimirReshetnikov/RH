@@ -10939,3 +10939,7 @@ Plan it belongs to: derive the three curve hypotheses of `comparison_of_section_
 ## Distinct matrix sum names
 
 [The block expansion predicate](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMatrixSumBlocks.lean) is named `blockExpansion` so that block sums and partition sums can be imported together.
+
+## Null vectors under a full column map
+
+[Gaussian kernel transport](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianKernelTransport.lean) moves the reflection of null vectors to the general matrix library, proves all vectors are null for a zero matrix and excludes the first coordinate vector at full positive rank.
