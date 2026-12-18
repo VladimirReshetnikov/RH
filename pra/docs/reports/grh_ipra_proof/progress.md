@@ -10226,3 +10226,7 @@ Seven modules under `TowerPrescribedPoly` were compiled into the local cache for
 ## Apply the flag tests to ambient vectors
 
 [Restriction to the saturated target](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeProjectionAmbient.lean) recovers a full flag and the integral image from the ambient tests. [The scalar comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexTwistTarget.lean) now uses these tests at every paired index. The dimension and valuation bounds on the flag are still required.
+
+## Use a Gram factor instead of a sharp rank estimate
+
+[The trace formula](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalGramCancellation.lean) computes the squared norm after averaging a matrix over isometries. [For the primary table](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalGram.lean) a Gram factor of any width suffices for the radical identity and its translations.
