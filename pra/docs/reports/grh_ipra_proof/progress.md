@@ -9752,3 +9752,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Compare squared norms up to a signed conductor power
 
 [The ratio identity](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/NormPowerRatios.lean) cancels a nonzero proportionality constant and a signed power of a positive integer prime to the tested prime. Cancellation of two recovers the valuation of the unsquared ratio.
+
+## Use the norm identities in the chain's finite comparison
+
+[The squared comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeChainNorm.lean) derives the same scalar price from two proportional squared norms. It permits a signed conductor exponent and obtains nonvanishing from the lift diagrams.
