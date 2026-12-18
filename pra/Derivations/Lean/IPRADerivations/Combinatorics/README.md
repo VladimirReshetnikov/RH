@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **492 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
+This directory contains **493 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
 
 ## Main themes
 
@@ -176,3 +176,4 @@ are bounded by the complement of the list when every entry fails that block.
 ## Catalog
 
 - [`MODULES.md`](MODULES.md) — module-by-module catalog (112 entries) linking each file to its source packet and proved theorems.
+- **Gaussian `Q`-binomials** ([`GaussianBinomial.lean`](GaussianBinomial.lean)) prove exact integrality and Pascal recurrence of `[m choose k]_Q = ∏_{i=1}^m (Q^i - 1) / (∏_{i=1}^k (Q^i - 1) ∏_{i=1}^{m-k} (Q^i - 1))` for `Q ≥ 2` together with exact divisibility `qFactorial Q d * qFactorial Q e * qBinom Q (d + e) d ≐ qFactorial Q (d + e)` for `Q ≥ 1`.

@@ -22762,3 +22762,6 @@ import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.Sh
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Ramanujan.CyclicProjector
 import IPRADerivations.Algebra.FiniteAlgebra.CyclicConvolution
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Ramanujan.RationalProjector
+import IPRADerivations.Combinatorics.GaussianBinomial
+import IPRADerivations.Algebra.PolynomialWords.QuotientUnits
+import IPRADerivations.Algebra.PolynomialWords.ChineseRemainder
