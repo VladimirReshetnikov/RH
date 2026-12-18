@@ -8544,3 +8544,7 @@ The [Möbius expansion of the coprimality mask](../../../Derivations/Lean/IPRADe
 ## Reduce the ordinary raw second moment to bounds at the cutoff
 
 [Combine the three contributions](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianMomentCutoff.lean) after [preserving the actual sample multiplicity](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadLinkMeet.lean) in the frame bound. [The ordinary estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryAxisCutoff.lean) derives the required mass allowance from the link, mixed and approximation conditions.
+
+## Give a frame calculation of primary norms
+
+[The ordered frame calculation](primary_frames.md) averages a single rectangular block for cancellation and counts full bases in two orders. A division-free signed recurrence recovers the norm. The [small examples](scripts/check_primary.py) now test all 56 frame moments in addition to 39 norms and 199 cancellations. The general calculation is a paper proof.

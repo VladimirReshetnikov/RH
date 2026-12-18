@@ -4,7 +4,7 @@ Back to the [proof roadmap](README.md) and [progress log](progress.md).
 
 ## Scope and Lean status
 
-This note proposes a finite calculation of the two rational functions needed at one split prime. It uses matrices over finite fields, weighted sums over flags and cyclic Fourier sums. The argument below is a mathematical derivation. **Its primary-matrix, flag and Fourier steps have not yet been formalized in iPRA.**
+This note proposes a finite calculation of the two rational functions needed at one split prime. It uses matrices over finite fields, weighted sums over flags and cyclic Fourier sums. The argument below is a mathematical derivation. **The primary-matrix and flag steps and the full Fourier calculation remain open in iPRA.** The cyclic Ramanujan norm and its invariance are proved. [Primary norms by ordered frames](primary_frames.md) gives a shorter argument for cancellation and the primary norm using only matrices over the prime field.
 
 The following Lean results connect the calculation to the existing proof.
 
