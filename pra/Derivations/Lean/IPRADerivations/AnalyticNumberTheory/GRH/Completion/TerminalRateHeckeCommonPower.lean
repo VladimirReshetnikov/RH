@@ -58,19 +58,19 @@ theorem power_positive (N : PTm 1) : Γ ⊢[PRAAx] le one (d.power N) :=
 def models (N : PTm 1) : NormModels :=
   ⟨d.X,d.Y,d.U,d.T,d.T',d.F.slots (d.power N),d.H.slots (d.power N),d.F.norms,d.H.norms⟩
 
-def tests (a : Data 1) (q p m N : PTm 1) (R : ZB) :=
+def testsAt (a : Data 1) (G V : PTm 2) (q p m N : PTm 1) (R : ZB) :=
   let D := a.degree
   let P := d.power N
-  let read := NormList.amountBound d.X d.Y m D (volumeNorm a)
+  let read := NormList.amountBoundAt d.X d.Y m D V
   let steps := d.F.check q p D P (divide (d.X.scalar m) (d.Y.scalar m)) (Syn.shift D) one
   d.U.rawLevels d.X d.Y d.T d.T' R a.columnCount m (D*P) N read steps ⋏
     Fm.all (lt (var 0) (Syn.shift N) ⟶ prime (var 0) ⟶
-      d.H.check q p D P (Syn.shift (auxiliaryNorm a)) one two)
+      d.H.check q p D P G one two)
 
-theorem comparisons (a : Data 1) (q p m N : PTm 1) (R : ZB)
-    (h : Γ ⊢[PRAAx] d.tests a q p m N R) :
-    Γ ⊢[PRAAx] (d.models N).comparisons a (d.power N) q p m N R := by
-  dsimp only [NormModels.comparisons,models,NormSlotData.slots]
+theorem comparisonsAt (a : Data 1) (G V : PTm 2) (q p m N : PTm 1) (R : ZB)
+    (h : Γ ⊢[PRAAx] d.testsAt a G V q p m N R) :
+    Γ ⊢[PRAAx] (d.models N).comparisonsAt a (d.power N) q p m N G V R := by
+  dsimp only [NormModels.comparisonsAt,models,NormSlotData.slots]
   refine .andI ?_ ?_
   · dsimp only [LiftComparison.rawLevels]
     ipra_enter [hi,hp]
@@ -78,10 +78,18 @@ theorem comparisons (a : Data 1) (q p m N : PTm 1) (R : ZB)
     ipra_rcases z as ⟨hx,hy,same,read,data,images⟩
     have cost := NormList.compare_left d.F.norms d.H.norms hi data.andE₂
     exact .andI hx (.andI hy (.andI same (.andI read (.andI (.andI data.andE₁ cost) images))))
-  · unfold NormList.squares
+  · unfold NormList.squaresAt
     ipra_enter [hi,hp]
     have data := (h.andE₂.allOpen.wk.wk.impE hi).impE hp
     exact .andI data.andE₁ (NormList.compare_right d.F.norms d.H.norms hi data.andE₂)
+
+def tests (a : Data 1) (q p m N : PTm 1) (R : ZB) :=
+  d.testsAt a (Syn.shift (auxiliaryNorm a)) (Syn.shift (volumeNorm a)) q p m N R
+
+theorem comparisons (a : Data 1) (q p m N : PTm 1) (R : ZB)
+    (h : Γ ⊢[PRAAx] d.tests a q p m N R) :
+    Γ ⊢[PRAAx] (d.models N).comparisons a (d.power N) q p m N R := by
+  exact d.comparisonsAt a (Syn.shift (auxiliaryNorm a)) (Syn.shift (volumeNorm a)) q p m N R h
 
 theorem on_chart (a : Data 1) (o : SourceData) (τ h r q p : PTm 1) (R : ZB) :
     let N := (normChart o one τ h r a).extent o
@@ -93,6 +101,7 @@ theorem on_chart (a : Data 1) (o : SourceData) (τ h r q p : PTm 1) (R : ZB) :
   exact d.comparisons a q p o.lifts N R
 
 #print axioms power_positive
+#print axioms comparisonsAt
 #print axioms comparisons
 #print axioms on_chart
 

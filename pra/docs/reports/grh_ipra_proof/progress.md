@@ -9976,3 +9976,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Specialize the price inputs to the norm models
 
 [The two indexed price tests](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeModelPrices.lean) compute their reserve from the same readings used for the level comparison. [An adjacent-ratio power](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeNormComparison.lean) suffices for the analytic comparison, including its rounding errors. [The level images](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeLevelNonzero.lean) ensure both quotients are nonzero.
+
+## Allow the twist to vary at each prime
+
+[The level and square comparisons](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeLevelProducts.lean) accept rational readings indexed by the prime. [Both height bounds](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeNormHeights.lean) now apply to those readings on one global chart. The fixed-norm results specialize the new estimates. The local ratios still need to agree with the changed Gram determinants.

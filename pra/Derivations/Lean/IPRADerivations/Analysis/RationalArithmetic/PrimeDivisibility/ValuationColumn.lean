@@ -19,26 +19,45 @@ open RationalPrimeValuation (value subst_value)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def cost (q : PTm 1) : ZB :=
-  let y := value (var 0 : PTm 2) (scalarAt q (var 1))
+/-- The code can depend on both the prime and the outer input. -/
+def costAt (q : PTm 2) : ZB :=
+  let y := value (var 0 : PTm 2) q
   ⟨y.neg,y.pos⟩
+
+theorem costAt_val (q : PTm 2) (p x : PTm n) :
+    (costAt q).val p x = -value p (inst2 q p x) := by
+  change ZT.subst ![p,x] (-(value (var 0 : PTm 2) q)) = _
+  simp only [inst2,ZT.subst_neg,subst_value,Syn.subst_var,Matrix.cons_val_zero]
+
+def chargesAt (q : PTm 2) (P : PTm 1) := column (costAt q) P
+
+theorem totalAt (q : PTm 2) (P m : PTm 1) (p x : PTm n)
+    (hm : Γ ⊢[PRAAx] le one (scalarAt m x)) :
+    Γ ⊢[PRAAx] ZT.eq ((fees (chargesAt q P) one m).val p x)
+      (-(ZT.ofNat (scalarAt P x)*value p (inst2 q p x))) := by
+  apply ZT.derive
+  unfold chargesAt
+  rw [ZT.toZ_eq (Foundations.SignedColumnEntry.total _ _ _ _ _ hm),costAt_val,
+    ZT.toZ_mul,ZT.toZ_neg,ZT.toZ_neg,ZT.toZ_mul]
+  ring
+
+def cost (q : PTm 1) := costAt (Syn.shift q)
+def charges (q P : PTm 1) := chargesAt (Syn.shift q) P
+
+private theorem fixed (q : PTm 1) (p x : PTm n) : inst2 (Syn.shift q) p x = scalarAt q x := by
+  rw [← TerminalGainPrice.at_shift]
+  simp only [inst2,subst_scalarAt,Syn.subst_var,Matrix.cons_val_one,Matrix.cons_val_zero]
 
 theorem cost_at (q : PTm 1) (p x : PTm n) :
     (cost q).val p x = -value p (scalarAt q x) := by
-  change ZT.subst ![p,x] (-(value (var 0 : PTm 2) (scalarAt q (var 1)))) = _
-  simp only [ZT.subst_neg,subst_value,subst_scalarAt,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
-
-def charges (q P : PTm 1) := column (cost q) P
+  rw [cost,costAt_val,fixed]
 
 theorem total (q P m : PTm 1) (p x : PTm n) (hm : Γ ⊢[PRAAx] le one (scalarAt m x)) :
     Γ ⊢[PRAAx] ZT.eq ((fees (charges q P) one m).val p x)
       (-(ZT.ofNat (scalarAt P x)*value p (scalarAt q x))) := by
-  apply ZT.derive
-  unfold charges
-  rw [ZT.toZ_eq (Foundations.SignedColumnEntry.total _ _ _ _ _ hm),cost_at,
-    ZT.toZ_mul,ZT.toZ_neg,ZT.toZ_neg,ZT.toZ_mul]
-  ring
+  simpa only [fixed,charges] using totalAt (Syn.shift q) P m p x hm
 
+#print axioms totalAt
 #print axioms cost_at
 #print axioms total
 

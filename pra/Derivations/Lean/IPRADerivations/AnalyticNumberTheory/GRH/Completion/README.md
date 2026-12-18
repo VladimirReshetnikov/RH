@@ -306,6 +306,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Use one schedule for all five inverse rows](TerminalRateHeckeMeasuredRows.lean).
 [Read both model comparisons on the sample norm chart](TerminalRateHeckeNormModels.lean).
 [Obtain both heights on this chart](TerminalRateHeckeNormHeights.lean) and [bound the empty-row clearing factor](TerminalRateHeckeFlatSize.lean).
+[Allow the two norm ratios to vary with the prime](TerminalRateHeckeNormHeights.lean) while fixing the determinant used by the product formula.
 [Select the power and read the individual valuations](TerminalRateHeckeCommonPower.lean).
 [Pay both height bounds with cleared algebraic valuations](TerminalRateHeckeAlgebraic.lean).
 [Bound denominator primes before multiplying the factors](TerminalRateHeckeTail.lean).
