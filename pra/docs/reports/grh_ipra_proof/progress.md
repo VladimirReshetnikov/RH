@@ -10579,3 +10579,10 @@ The curve rows, the divisibility tests, the integrality bound and the entry equa
 ## Sum a primary value over a companion slice
 
 [The slice formula](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteFields/Words/PrimaryCompanionSlice.lean) holds for any full injective enumeration. The sum tests equality of the prescribed coefficient with the constant of the unique supported companion.
+
+## Prime-independent adjugate projector denominator test and decidable regular-twist menu compiler
+
+[RationalProjectorDenominatorTest](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalProjectorDenominatorTest.lean) embeds the metric projector denominator criteria and bounded-menu regular-twist selection of `sections/rh_reference.tex` (§§40–73) in `Prf PRAAx`:
+- Prime-independent signed cofactor adjugate `signedAdj` and integer projector numerator `adjProjectorNum(G, B) = B · signedAdj(Bᵀ G B) · Bᵀ G` (`ratInv_eq_ratSmithInv`, `signedAdj_eq_adjMat`, `signedAdj_mul_both`, `integralRect_signedAdj`), proving exact `det(Bᵀ G B) · Π_G(B) = adjProjectorNum(G, B)` and equivalence `p^e · Π_G(B) integral ↔ v_p(adjProjectorNum) ≥ v_p(det(Bᵀ G B)) - e` (`metricProjector_scaled_integral_iff`, `metricProjector_denom_iff_adjProjectorNum`).
+- Integral-input exhibited-precision nonvanishing and complementary-projector denominator transfer (`det_nonzero_and_val_le_of_not_atLeast_succ`, `metricProjector_denom_of_exhibited_precision`, `metricProjector_and_complement_denom_of_exhibited_le`).
+- Conjugate-place `∗`-Hermitian number-field projector test (`traceForm_metricProjector_denom_iff_algNorm`, `traceForm_metricProjector_denom_unramified_iff`), scalar rank-one line-pairing specialization (`metricProjector_one_eq_lineProjector`, `lineProjector_denom_iff_quadForm`), auxiliary `3 v U` threshold budget (`auxiliary_threshold_budget`), and decidable `0/1` entry-failure counters feeding bounded-menu regular-twist survivor selection (`metricProjector_denom_iff_failCount_zero`, `regularTwistFailureSum_eq_zero_certifies`, `regular_twist_menu_survivor`).
