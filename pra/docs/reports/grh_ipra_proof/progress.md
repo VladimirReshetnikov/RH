@@ -10824,3 +10824,7 @@ Curve inputs left over the tower, none depending on the form: the correction map
 ## Direct bounds on the local rows
 
 [The aggregate inputs](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeAggregateInputs.lean) retain the clearing power, two slot counts and a common row of charges. [The scalar reduction](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexTwistModels.lean) accepts local bounds on these data, and derives them from the previous cyclic comparisons as a special case.
+
+## Invariance under transpose
+
+[The primary weight](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteFields/Words/PrimaryTranspose.lean) is unchanged by transpose. The argument constructs an explicit change of basis from a Hankel matrix and handles the dimension one label separately.

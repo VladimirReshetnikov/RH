@@ -8,6 +8,7 @@ The field is represented by base-`p` coefficient words modulo a monic irreducibl
 
 - [Identify the constant coefficient of the supported primary companion](Words/PrimaryCompanionConstant.lean).
 - [Evaluate the primary sum at a prescribed constant coefficient](Words/PrimaryCompanionSlice.lean).
+- [Preserve primary weights under transpose](Words/PrimaryTranspose.lean).
 - [Transport a primary test by a change of basis](Words/PrimaryConjugation.lean).
 - [Cancel the first-row average with a proper companion block](Words/PrimaryLine.lean).
 - [Cancel along the line radical in an adapted basis](Words/PrimaryProperLine.lean).
