@@ -8114,3 +8114,9 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 ## Distinguish the rank criterion from local sampling
 
 The ordinary coefficient theorem for seed matrices is named `coefficients_of_local_ranks` in [OrdinaryQueryLocalSeeds](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryLocalSeeds.lean). This leaves the existing name for the sampling result.
+
+## The units of the table ring and of the series ring
+
+[TableUnitIff](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/TableUnitIff.lean): for a table context of positive length, a divided-power table is a unit exactly when its constant term has an inverse in the coefficient packet (`TableRing.table_isUnit_iff`), and the same for an ordinary truncated series (`OrdinaryRing.jet_isUnit_iff`). The new direction (`table_constant_inverse_of_unit`, `jet_constant_inverse_of_unit`) reads the constant term of a product. No numeral bound on the length or the modulus.
+
+Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives at most `propext`, `Classical.choice`, `Quot.sound`; no clash of names in the tree.

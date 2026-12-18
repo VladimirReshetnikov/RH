@@ -1413,3 +1413,6 @@ ramified tower packet.
 
 [TowerUnitsOfResidues](TowerUnitsOfResidues.lean): tables and series over a ramified tower packet are
 units as soon as the residues in the field of U₀ and of their constant term are invertible.
+
+[TableUnitIff](TableUnitIff.lean): a table or a series of positive length is a unit exactly when its
+constant term is invertible in the packet (`table_isUnit_iff`, `jet_isUnit_iff`).
