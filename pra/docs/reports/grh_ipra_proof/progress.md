@@ -10132,3 +10132,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Fix the stack width from the sample
 
 [The local program](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexComputedTwists.lean) uses the degree of the theta polynomial at the predecessor of the field degree. This determines the width before selecting a prime, so the caller supplies just the two stacks and their auxiliary coefficients.
+
+## Charge the measured graph and the selected theta columns together
+
+[The selected basis](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexTwistBasis.lean) is stored immediately after the shared unit. [The scalar theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexTwistModels.lean) obtains the rank fraction, translation count, support size and graph price from the orbit. Its size tests concern the original packets and one price for the basis.

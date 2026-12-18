@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,710 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,711 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -262,6 +262,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Keep the graph fixed across the prime tests](SpreadIndexTwistColumns.lean), [recover nonvanishing from the local fields](TerminalRateHeckeTwists.lean) and [use the same twists at the cutoff](SpreadIndexTwistModels.lean).
 [Compute both twist factors from the local stacks](SpreadIndexComputedTwists.lean).
 [Derive the graph price together with the rank and translation bounds](SpreadIndexOrbitRank.lean).
+[Install the same greedy basis in both theta tables](SpreadIndexTwistBasis.lean).
 [Use one unit for the two global corrections](SpreadIndexUnitSample.lean).
 [Compute the ratios inside the sample field](TerminalRateHeckeTwistField.lean) and [supply the cyclic readings](TerminalRateHeckeSampleTwists.lean).
 [Use the uncorrected Gram comparison at the cutoff](SpreadIndexNormHeights.lean).
