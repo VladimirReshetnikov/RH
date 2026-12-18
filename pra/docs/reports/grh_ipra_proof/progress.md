@@ -8058,3 +8058,7 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 ## From retained seeds to the two coefficient tests
 
 [The complementary projector](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSeedProjection.lean) kills the seed columns and their two-sided orbit. [Their rank](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselSeeds.lean), together with the level and place estimates, gives the full coefficient test. The seed columns can be dependent and need not already span the orbit.
+
+## Two rank bounds suffice for both sets of coefficients
+
+[OrdinaryInvolutionBounded.coefficients_of_ranks](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySeeds.lean) uses the actual primes in the ordinary query. The level modulus, place count and both ends of the windows are derived under the supply guard. Only the relative ranks of the two retained seed orbits remain in this part of the argument. The same seeds must also pass the model and determinant tests.
