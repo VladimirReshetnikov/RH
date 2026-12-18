@@ -9880,3 +9880,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Separate the product formula from the choice of local proof
 
 [PlaceProof](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleSigned.lean) asks for the signed valuation bounds once full rank is known. [The cutoff implication](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexSignedHeights.lean) uses this criterion. The existing local matrix tests still imply it.
+
+## Read the terminal pullback volume
+
+[The determinant quotient](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPulledVolume.lean) computes the volume ratio from the initial and final metric. [Rescaled steps](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPulledForm.lean) recover the common scalar power in the terminal form. The [unit case](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeUnitNorms.lean) gives a separate check when the comparison has no scalar slots.
