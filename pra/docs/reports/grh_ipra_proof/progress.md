@@ -9548,3 +9548,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Reuse a single height estimate at every lift
 
 [Paired specialization](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeSpecialization.lean) reindexes the scale, the row, the logarithm column and the whole proof context. The pointwise premise of the family bound now has the same interface as an individual height.
+
+## Use the two averaging bounds in a factored test
+
+[The valuation calculation](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/FactoredTest.lean) takes a selected Fourier sample and an averaged pair. It still needs the identity for the test pairing and an upper bound for the scaled coefficient.
