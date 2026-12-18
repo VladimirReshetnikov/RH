@@ -9096,3 +9096,7 @@ Remaining hypotheses, one object each: the root (field k), the labels and residu
 ## Calibrate the conjugate frame at a single generator
 
 [The prefix comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexMirrorOriginal.lean) handles the real suffix automatically. [A certified generator](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexMirrorCalibration.lean) gives all partners on the doubled list under a mesh condition. The generator certificate, resolution and reference Gram floor are still premises.
+
+## Compute the intertwiner dimension and the split basis
+
+[A maximal companion frame](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteFields/Words/CompanionDimension.lean) determines the cardinality of the space of intertwiners. [Its basis](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteFields/Words/CompanionBasis.lean) removes the basis hypothesis from [the column cancellation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCompanionCancellation.lean). This step still requires positive dimension and the block weight identity.
