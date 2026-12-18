@@ -10929,3 +10929,9 @@ Inputs of `comparison_of_section_rows` that concern the curve: the correction ma
 ## A common window for the binomial sums
 
 [Block summation](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMatrixSumBlocks.lean) replaces each matrix term by a block of fixed size. [The binomial window](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBinomialWindow.lean) uses one length for all exponents below the window.
+
+## Base change of the curve statements: the slope rows
+
+[SlopeRowsMap](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/SlopeRowsMap.lean): `map_select_eqb`, `cleared_curve_v_map`, `slope_body_map`, `slope_rows_map`. The slope rows pass along a coefficient homomorphism of the same modulus to the program of the image coefficients.
+
+Plan it belongs to: derive the three curve hypotheses of `comparison_of_section_rows` over the tower packet from statements over the parameter packet of degree one, along the homomorphism that sends the generator to the tower parameter. Not done: the instantiation at the tower packet; the same for the test on the curve series (the inert branch needs an extension of the tower packet) and for the reduced correction.

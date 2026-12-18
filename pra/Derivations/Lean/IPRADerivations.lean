@@ -1758,6 +1758,7 @@ import IPRADerivations.Algebra.FiniteSeries.QuadraticMap
 import IPRADerivations.Algebra.DividedPowers.CurveScalarTwist
 import IPRADerivations.Algebra.DividedPowers.CurveIndexMap
 import IPRADerivations.Algebra.DividedPowers.CurveSeriesMap
+import IPRADerivations.Algebra.DividedPowers.SlopeRowsMap
 import IPRADerivations.Algebra.FiniteSeries.ExponentialMap
 import IPRADerivations.Algebra.FiniteSeries.ExponentialDegree
 import IPRADerivations.Algebra.FiniteSeries.ExponentialLayers

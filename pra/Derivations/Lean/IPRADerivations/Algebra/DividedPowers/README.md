@@ -1470,3 +1470,8 @@ natural powers of the rings (`tablePow_num`, `jetPow_num`).
 
 [TableCalculusMap](TableCalculusMap.lean): coefficient homomorphisms carry solutions of `Z′ = a·Z` and
 logarithms to solutions and logarithms (`coefficientMap_linear_solution`, `coefficientMap_log`).
+
+[SlopeRowsMap](SlopeRowsMap.lean) transports the slope rows of a correction
+program along a coefficient homomorphism of the same modulus
+(`slope_rows_map`), through the velocity coordinate of the cleared curve
+(`cleared_curve_v_map`) and its slope (`slope_body_map`).
