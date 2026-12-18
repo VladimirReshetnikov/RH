@@ -8796,3 +8796,7 @@ Compiled alone against the cache built from the tree at `7fb623a1d` plus older o
 ## Compute the successive kernel heights from coset counts
 
 [Prefix counting](../../../Derivations/Lean/IPRADerivations/Combinatorics/FrameMoments/LiftHistory.lean) recovers the powers and their recurrence from one initial power and the empty or occupied cases. [The column test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCosetCertificate.lean) now needs coset comparisons, sections and the terminal weight rule. The initial count and the reindexings for the actual equations must be supplied.
+
+## Combine the three input scans and the adjusted determinant at both requests
+
+[The input tests](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryInputScans.lean) use two sampled approximations and one full orbit approximation on the same normalized table. [The conditional result](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryAdjustedScans.lean) also uses a nonzero entry of the original filling and the remaining estimates on the selected determinant after scaling. The data, approximation bounds, unitary and translation tests and the adjusted determinant estimates remain to be supplied.
