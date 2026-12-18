@@ -17877,6 +17877,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCyclicImage
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCyclicKernel
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalFixedColumns
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCyclicGenerators
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCyclicProbes
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCyclicIntegral
 import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.RationalScaleValuation
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCyclicDenominator
@@ -17951,6 +17952,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPairingImage
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPairingNondegenerate
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalIsometryComplements
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSelectionMap
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalColumnProbe
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMetricLeftInverse
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSpanningModulo
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSelectedFactorization

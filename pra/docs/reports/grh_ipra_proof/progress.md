@@ -8516,3 +8516,7 @@ The [Möbius expansion of the coprimality mask](../../../Derivations/Lean/IPRADe
 ## Generate the cyclically restricted source over the integers
 
 [Project the coefficients onto a rational kernel](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIntegralKernelProjector.lean). For a full source frame and commuting actions of positive common period, [the resulting columns](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCyclicGenerators.lean) recover every joint input using its original integral coefficients. Checking just their images implies the universal local test.
+
+## Prove the converse of the cyclic generator test
+
+[Repeat a chosen unit column](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalColumnProbe.lean) to test a wide matrix through narrower products. [The equivalence](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCyclicProbes.lean) covers every source dimension. At dimension zero the product vanishes, so no probe is needed.
