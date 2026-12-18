@@ -10684,3 +10684,7 @@ None of the inputs is produced.
 ## Pass the original-scale bound to both packet tests
 
 [One comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexPolynomialSides.lean) suffices for the two sampled polynomial tables. It applies at every label and changes only the response allowance. The auxiliary squared lengths retain their independent short threshold.
+
+## Reindex a rectangular block by its companion shear
+
+[The permutation proof](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTwistPermutation.lean) recovers successive rows from the image using the invertible row companion. The quotient matrix can be arbitrary.
