@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **463 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **464 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Main themes
 - [Least witness search](BoundedSyntaxSearch.lean) and [minimum scores](BoundedScoreSearch.lean) compile bounded formulas with parameters to primitive-recursive choices.
@@ -10,7 +10,7 @@ This directory contains **463 Lean modules** providing cross-domain iPRA infrast
   [Pair minima](BoundedPairMinima.lean) and [filtered rows](BoundedRowPairs.lean) turn checks at single rows into comparisons between rows.
   Conversely, a [lower bound](BoundedScoreOptimality.lean) certifies a [pair of searches](BoundedPairOptimality.lean). [Exchanging indices](BoundedRowReversal.lean) gives [equivalence with pairwise comparisons](BoundedRowOptimality.lean) and the [equal score criterion](BoundedScoreEquality.lean).
   [Rank transport](FilteredRankTransport.lean) compares positions in lists with different predicates and parameters using inclusions of their prefixes.
-  [Filtered words](FilteredWordCount.lean) can be counted using separate digit bounds.
+  [Filtered words](FilteredWordCount.lean) can be counted using separate digit bounds. [Retaining every index](FilteredAll.lean) makes both rank and selection the identity.
   [Bounded height profiles](TerminalSourceHeightWords.lean) use a fixed radix. [Tuples with variable radices](TerminalLiftTuple.lean) support adjacent pairs and a final zero digit.
   [Retention tests](BoundedRetention.lean) reflect a nonzero compiled bit and distinguish positive scaled indices.
   [Filter refinement](BoundedRowFilter.lean) retains exactly those previously active rows satisfying a bounded test.

@@ -8370,3 +8370,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Build both ordinary seed matrices from one-place projectors
 
 [The ordinary windows supply the level and place inequalities](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySinglePlace.lean). At each prime it suffices to give two nested idempotents with ranks at least the one-place allowed and marked masses. [The resulting seeds](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPlaceRows.lean) enter both the sampled row tests and the determinant assembly. The concrete idempotents and the estimates on these same seeds are still needed.
+
+## Compute the two nested projectors from column spans
+
+[Keeping every index](../../../Derivations/Lean/IPRADerivations/Foundations/FilteredAll.lean) makes the filtered selection the identity and [recovers the one-place list of allowed labels](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitSingleLabels.lean). [The projections onto a concatenation and its second block](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalNestedSpans.lean) satisfy both nesting laws, including when either block has dependent columns.
