@@ -8168,3 +8168,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Compute conjugation correlations on a single factor
 
 [Restriction to the identity of the second coordinate](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixTupleCorrelations.lean) reduces the full correlation sum to the corresponding sum on the other coordinate times the size of the inactive group. [Apply this formula to the trace](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTupleCharacter.lean) and [read the trace in survivor order](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSingularCodeCharacter.lean).
+
+## The ordinary moment tests from local seed data
+
+[Compute the two supported models and the conjugation averages](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryLocalModels.lean). The local rank estimates control the complementary coefficients. The character estimates only use the active subgroups. The translation error estimates may use the original unrestricted models, and one reference estimate suffices.
