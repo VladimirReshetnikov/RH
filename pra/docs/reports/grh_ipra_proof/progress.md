@@ -10722,3 +10722,7 @@ Inputs left: reduced rows per form in the residue packet, the order condition, t
 ## Transport of the line radical
 
 [The shear transport identities](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearTransportProduct.lean) apply to a basis change fixing the initial vector. This permits cancellation on a cyclic subspace smaller than the ambient space.
+
+## Shears on a proper cyclic subspace
+
+[The line shear formula](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedShearLine.lean) gives independent coordinates for the cyclic block and its complement. Right multiplication keeps the first block in invertible companion form.
