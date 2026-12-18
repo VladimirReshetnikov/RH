@@ -8164,3 +8164,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Pass the averaged character bound to real parts
 
 [Real parts commute with the uniform weight](../../../Derivations/Lean/IPRADerivations/Analysis/Integration/RiemannSums/GaussianRealMeans.lean). [Splitting the norm into two squares](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianRealEnergy.lean) then [transfers the same upper bound to the real character](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadClassRealEnergy.lean) for any averaging map and any positive averaging length.
+
+## Compute conjugation correlations on a single factor
+
+[Restriction to the identity of the second coordinate](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixTupleCorrelations.lean) reduces the full correlation sum to the corresponding sum on the other coordinate times the size of the inactive group. [Apply this formula to the trace](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTupleCharacter.lean) and [read the trace in survivor order](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSingularCodeCharacter.lean).
