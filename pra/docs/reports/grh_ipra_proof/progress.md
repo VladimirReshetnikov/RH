@@ -9916,3 +9916,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Reduce the local proof to the uncorrected Gram
 
 [The norm rows](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexNormRows.lean) use the two field norms computed from the chosen sample. The final rank proof supplies the nonzero product. Given the index allowance, only the uncorrected Gram estimate remains in this local proof. The global height estimates must still account for these same rows.
+
+## Read the matrix comparison from explicit level products
+
+[The level models](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeLevelModel.lean) build the two fibers from operators, initial metrics and normalizations. [The matrix comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeLevelComparison.lean) now accepts a degree times the valuation of a ratio of explicit products bounded by the valuation of the volume norm.
