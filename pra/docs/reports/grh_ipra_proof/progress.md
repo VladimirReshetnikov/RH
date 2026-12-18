@@ -10622,3 +10622,7 @@ None of the inputs is produced. The seed and twist-cycle stages are not written 
 ## Read the group coefficients at the same sample
 
 [The address identities](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexResponsePolynomial.lean) read group and response coefficients at one observed root. The group weight estimate can therefore be made directly on the addressed polynomial.
+
+## Radical translates at a companion basis
+
+[The coset proof](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCompanionCoset.lean) gives two-sided cancellation for a single row when the reversed product admits a companion basis fixing the first basis vector. It checks that the shears preserve the fixed coefficient and give distinct companions.
