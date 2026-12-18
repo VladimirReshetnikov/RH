@@ -9840,3 +9840,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Share the matrix power and quotient action proofs
 
 [Weighted matrix powers](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalWeightedPower.lean) preserve integrality after raising the multiplier to the same power. [Power actions in a monic quotient](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicPowerAction.lean) identify the resulting operator without any arithmetic height assumptions.
+
+## Use the pulled-back metrics on a common space
+
+[Metric iteration](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPulledMetric.lean) retains a general initial Gram and the individual square factors. [Commutation implies the triangle laws](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPulledTriangle.lean). Identifying the operators with the actual arithmetic forms remains necessary.

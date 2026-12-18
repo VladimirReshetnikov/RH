@@ -18580,6 +18580,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCommutingTriangle
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalKernelTriangle
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalEuclideanDiagram
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalKernelDiagram
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPulledMetric
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPulledTriangle
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalChainVolume
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalChainNormalized
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalChainTriangle
