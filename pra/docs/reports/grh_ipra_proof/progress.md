@@ -8950,3 +8950,7 @@ All three modules elaborated alone, exit 0, no warnings, standard axioms.
 ## Reduce the two ordinary requests to the average range and uniform determinant tests
 
 [The orbit construction](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryAverageOrbit.lean) uses the normalized input for the reference model. [The conditional theorem `rh_of_average`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryAverageSource.lean) needs a compatible source shape, positive frame power, the column Gram and range equations and the uniform determinant tests at each request. The source width must agree with the trace of the proposed projector. Neither that compatibility nor the determinant estimates have been established for an actual pair of witnesses.
+
+## Derive the initial count for a sum of companion blocks
+
+[Each block](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteFields/Words/CompanionBlocks.lean) contributes one arbitrary field element to the intertwiner space. [The primary norm reduction](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCompanionNorm.lean) now constructs the invertible matrix, the prefix stability and the lower stages of the count from the polynomial data and split maps. Class and weight profiles, frame counts, the last lift and top weight remain inputs.
