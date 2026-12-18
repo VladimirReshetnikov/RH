@@ -10672,3 +10672,7 @@ None of the inputs is produced.
 ## One global unit for the refined rounding
 
 [The original-scale comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexResponseBudget.lean) uses the fact that the selected rank does not exceed the column count. The scheduled refinement absorbs three ticks per selected column in one unit of the original total allowance. One original-scale ceiling tick per column remains.
+
+## Reindex signed sums and cancel repeated blocks
+
+[The injection lemma](../../../Derivations/Lean/IPRADerivations/Foundations/SignedInjection.lean) allows separate parameters for both summands and the index map. [The block lemma](../../../Derivations/Lean/IPRADerivations/Foundations/SignedBlocks.lean) removes uniform repetition in a vanishing sum.
