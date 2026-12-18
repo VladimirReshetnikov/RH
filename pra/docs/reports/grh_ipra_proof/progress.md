@@ -8578,3 +8578,7 @@ Compiled alone against a cache built from the tree at `7fb623a1d` plus older obj
 ## Construct a common short spanning list in the ramified source
 
 For an occupied cell with the row and colour budgets, [short_source_at](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisShortSource.lean) gives joint columns with squared lengths bounded by `4^f` times the original source bound. Their product with the computed test frame is integral at every prime. `short_source_span` supplies coordinates for every joint input. The bound is in the [intrinsic source metric](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisSourceMetric.lean). Estimates for the lifted columns remain open.
+
+## Compute the exact Bessel sample size
+
+[Split a tuple](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitBesselFactorization.lean) into its middle invertible block and a pure upper tuple. [The exact count](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitBesselCount.lean) is the middle group size times the number of assignments to the free upper entries. The product at the two primes is the Bessel quantity used in the link estimate.
