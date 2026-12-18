@@ -9960,3 +9960,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Use the model tests at the cutoff
 
 [The scalar comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexNormModels.lean) now takes the two operator lists and computes their common power. It still requires the uncorrected Gram estimate, the model and source data, and their size bounds. [The empty-row multiplier](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeFlatInputs.lean) follows from the bound on the numerator and the two prime windows.
+
+## Permit poles in the individual factors
+
+[Integrality of a reduced product](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicFamilyIntegral.lean) gives the required product comparison for [a list of norms](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeMonicProducts.lean). The scalar and same-field versions test the final remainder.
