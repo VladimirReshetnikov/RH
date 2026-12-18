@@ -9184,3 +9184,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Reduce the rational tests to one label and a fixed rank calculation
 
 [The identity dictionary](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexFixedPackets.lean) fixes the decoded table even for out-of-range codes. This reduces both estimates to [one bound at the original label](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexLinearSide.lean). [The selected basis](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexLinearRank.lean) is fixed before prices are installed. Full rank there, with positive dimensions, suffices for the working Gram test.
+
+## Certify both labels of the Gaussian quadratic
+
+[The quadratic field test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexQuadraticField.lean) and [conjugation test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexQuadraticPair.lean) hold for X² + 1. [An exact root](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSourceExactLabel.lean) determines a label on the initial grid that remains valid at every later precision.

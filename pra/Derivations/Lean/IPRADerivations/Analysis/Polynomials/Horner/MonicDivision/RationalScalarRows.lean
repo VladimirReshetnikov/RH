@@ -22,6 +22,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory
 open LeanProofs.IPRA.Foundations.MasterCertificate
   (entry sequence sequence_length sequence_decode subst_entry subst_sequence)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length entry_congr)
+open GaussianPolynomialDeterminantTerms (cell)
 open GaussianPolynomialMonicCompanion (rowShape row_shape_at values_lookup)
 open GaussianPolynomialMonicNorm (input)
 open GaussianRationalHorner (hornerF horner_succ horner_zero)
@@ -54,6 +55,10 @@ theorem row_at (F m i : PTm n) (hi : Γ ⊢[PRAAx] lt i m) :
   simpa only [rows,body,inst2,subst_singleton,subst_entry,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
     using sequence_decode body (x := F) hi
 
+theorem cell_at (F m i : PTm n) (hi : Γ ⊢[PRAAx] lt i m) :
+    Γ ⊢[PRAAx] cell (rows F m) i zero ≐ entry F i :=
+  (entry_congr (row_at F m i hi) (.eqRefl zero)).eqTrans (singleton_lookup _)
+
 theorem shaped (F m : PTm n) : Γ ⊢[PRAAx] rowShape (rows F m) m zero := by
   unfold rowShape
   ipra_enter [hi] using [subst_length,subst_entry,subst_rows]
@@ -67,7 +72,7 @@ theorem read (F m i : PTm n) (hi : Γ ⊢[PRAAx] lt i m) :
   have start := (qmul_congr (horner_zero (entry M i) z (Γ := Γ)) (.eqRefl z)).eqTrans (qmul_zero_left _)
   have head : Γ ⊢[PRAAx] entry (entry M i) zero ≐ embed (entry F i) :=
     (matrix_lookup (rows F m) m one i zero hi (le_refl one)).eqTrans
-      (embed_congr ((entry_congr (row_at F m i hi) (.eqRefl zero)).eqTrans (singleton_lookup _)))
+      (embed_congr (cell_at F m i hi))
   exact (values_lookup M m z i hi).eqTrans
     ((congrAp3 hornerF h (.eqRefl _) (.eqRefl _)).eqTrans
       ((horner_succ _ _ _).eqTrans ((qadd_congr start head).eqTrans (qzero_add _ (embed_canonical _)))))

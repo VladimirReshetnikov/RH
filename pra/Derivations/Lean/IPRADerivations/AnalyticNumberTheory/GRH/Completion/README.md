@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,525 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,528 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -166,6 +166,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Install the radii in degree one](SpreadIndexLinearRadii.lean) and [apply the rational criterion to both requests](OrdinaryQueryLinearCosets.lean).
 [Reuse the sample table at every precision](SpreadIndexLinearPool.lean) and [obtain a Gram floor from rank at mesh zero](SpreadIndexLinearGram.lean).
 [Show the identity dictionary fixes the decoded packets](SpreadIndexFixedPackets.lean), [reduce the two sides to one label](SpreadIndexLinearSide.lean) and [compute the reciprocal bound on the fixed basis](SpreadIndexLinearRank.lean).
+[Certify the quadratic field](SpreadIndexQuadraticField.lean) and [both conjugate labels](SpreadIndexQuadraticPair.lean). [Track an exact root on every mesh](TerminalLatticeSourceExactLabel.lean).
 [Use a lower bound for the reference Gram determinant](TerminalLatticeSampleGramFloor.lean) to [control the inverse and independence](SpreadIndexGramControl.lean).
 [Keep rational support fixed under conjugation](SpreadIndexMirrorBasis.lean), [pair the packet addresses](SpreadIndexMirrorGrid.lean) and [install the comparison on the chosen frame](SpreadIndexMirrorControl.lean).
 [Extend the mirror by the identity](SpreadIndexMirrorPrefix.lean), [verify the rational suffix](SpreadIndexMirrorSuffix.lean) and [compute the calibration from a generator](SpreadIndexMirrorCalibration.lean).

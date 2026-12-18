@@ -19,7 +19,7 @@ open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalReciprocal (power bound_congr)
 open TerminalLatticeMixed (scalarRead rootTests coefficientPacket)
 open TerminalLatticeBlocks (ascending ascending_at subst_ascending)
-open TerminalCrossScalar (rows row_at subst_rows)
+open TerminalCrossScalar (rows subst_rows)
 open TerminalEulerQuotient (original subst_original)
 open RationalGaussianEmbedding (embed embed_congr)
 
@@ -27,7 +27,6 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 open GaussianPolynomialDeterminantTerms (cell one_mul_canonical)
 open GaussianPolynomialMultiplicationMatrix (slot slot_range slot_complement)
-open GaussianRationalMonicReduction (singleton_lookup)
 open GaussianRationalMetric (qnegative qsub)
 open GaussianRationalHorner (evaluate horner hornerF horner_zero horner_succ qadd qmul qzero)
 open GaussianRationalSyntheticDivision (qmul_congr qadd_congr)
@@ -43,7 +42,7 @@ ipra_subst flipped [subst_read,subst_rows,subst_ascending]
 
 theorem singleton (F m i : PTm n) (hi : Γ ⊢[PRAAx] lt i m) :
     Γ ⊢[PRAAx] cell (rows F m) i zero ≐ entry F i :=
-  (entry_congr (row_at F m i hi) (.eqRefl zero)).eqTrans (singleton_lookup _)
+  RationalScalarRows.cell_at F m i hi
 
 theorem negated (F m i : PTm n) (hi : Γ ⊢[PRAAx] lt i m) :
     Γ ⊢[PRAAx] embed (entry (ascending F m) i) ≐ qnegative (embed (entry F (slot m i))) :=

@@ -17,7 +17,6 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence_length)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open GaussianArctangentCayleyValues (imaginaryPoint)
 open GaussianInverseBinomialRows (negative_product negative_congr)
-open GaussianPolynomialDeterminantTerms (cell)
 open GaussianPolynomialMonicRemainderSpecialization (sequences_equal_of_entries)
 open GaussianRationalCartesian (pair_zero square residual_conjugation)
 open GaussianRationalConjugation (point point_congr)
@@ -26,7 +25,6 @@ open GaussianRationalFiniteProduct (raw_one_left)
 open GaussianRationalHorner (qzero qadd qmul evaluate)
 open GaussianRationalMatrixFiniteSums (negative_recode)
 open GaussianRationalMetric (qnegative bounded distanceBounded qnegative_canonical)
-open GaussianRationalMonicReduction (singleton_lookup)
 open GaussianRationalPolynomialBuffers (zeros zeros_lookup subst_zeros)
 open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalSyntheticDivision (qone qadd_congr qmul_congr)
@@ -38,7 +36,7 @@ open RationalGaussianEmbedding (scalarZero scalarOne embed embed_congr embed_zer
 open RationalMonicDomain (quadratic_value)
 open RationalMonicEulerQuotient (original)
 open RationalPolynomialGaussianEmbedding (coefficients coefficient_lookup subst_coefficients)
-open RationalScalarRows (rows row_at)
+open RationalScalarRows (rows cell_at)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -49,13 +47,10 @@ ipra_subst modulus [RationalCartesianPolynomial.subst_linear]
 ipra_subst reflection [RationalCartesianPolynomial.subst_linear]
 
 theorem original_value (z : PTm n) :
-    Γ ⊢[PRAAx] evaluate (original modulus two) z ≐ qadd (qmul z z) qone := by
-  have e (j : PTm n) (h : Γ ⊢[PRAAx] lt j two) :
-      Γ ⊢[PRAAx] cell (rows modulus two) j zero ≐ entry modulus j :=
-    (entry_congr (row_at _ _ _ h) (.eqRefl _)).eqTrans (singleton_lookup _)
-  exact quadratic_value z
-    ((embed_congr ((e zero Common.one_le_two).eqTrans (leading _ _))).eqTrans embed_zero)
-    ((embed_congr ((e one (le_refl _)).eqTrans (constant _ _))).eqTrans embed_one)
+    Γ ⊢[PRAAx] evaluate (original modulus two) z ≐ qadd (qmul z z) qone :=
+  quadratic_value z
+    ((embed_congr ((cell_at modulus two zero Common.one_le_two).eqTrans (leading _ _))).eqTrans embed_zero)
+    ((embed_congr ((cell_at modulus two one (le_refl _)).eqTrans (constant _ _))).eqTrans embed_one)
 
 theorem root : Γ ⊢[PRAAx] evaluate (original (modulus : PTm n) two) imaginaryPoint ≐ qzero :=
   (original_value _).eqTrans square

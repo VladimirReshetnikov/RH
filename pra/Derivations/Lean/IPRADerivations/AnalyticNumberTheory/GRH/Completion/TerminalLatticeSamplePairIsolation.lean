@@ -13,40 +13,15 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalLatticeSample.Pairing
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
-open GaussianRationalDistanceOrder (distance_symmetric distance_triangle_same distance_radius_mono
-  distance_radius_mono_den distance_congr)
+open GaussianRationalDistanceOrder (distance_radius_mono)
 open GaussianRationalHorner (evaluate)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalProductWitness (selected_range selected_distance)
-open GaussianRationalSeparatedDeflation (separation)
 open TerminalEulerQuotient (original)
 open TerminalLatticeSource (points resolution clock count gap gap_positive distinct anchor small)
-open private nearby from IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeSourceConsistency
+export LeanProofs.IPRA.Analysis.GaussianRationalSeparatedDeflation (same_slot)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-theorem same_slot (A m Q R D j k x y : PTm n)
-    (ha : Γ ⊢[PRAAx] length A ≐ m) (hq : Γ ⊢[PRAAx] le one Q)
-    (sep : Γ ⊢[PRAAx] separation A Q)
-    (late : Γ ⊢[PRAAx] lt ((one+one+one)*Q) R)
-    (deep : Γ ⊢[PRAAx] le R D)
-    (hj : Γ ⊢[PRAAx] lt j m) (hk : Γ ⊢[PRAAx] lt k m)
-    (a : Γ ⊢[PRAAx] distanceBounded x (entry A j) one D)
-    (b : Γ ⊢[PRAAx] distanceBounded y (entry A k) one D)
-    (near : Γ ⊢[PRAAx] distanceBounded x y one R) :
-    Γ ⊢[PRAAx] distanceBounded x y (one+one) D := by
-  have hr := le_trans (Common.one_le_succ _) late
-  have hd := le_trans hr deep
-  have c := distance_triangle_same _ _ _ _ _ _ hr
-    (distance_symmetric _ _ _ _ hr (distance_radius_mono_den hr deep a)) near
-  have u := distance_triangle_same _ _ _ _ _ _ hr c (distance_radius_mono_den hr deep b)
-  have eq := le_antisymm (nearby _ _ _ _ _ _ ha hq hr sep late hj u)
-    (nearby _ _ _ _ _ _ ha hq hr sep late hk (distance_symmetric _ _ _ _ hr u))
-  exact distance_triangle_same _ _ _ _ _ _ hd
-    (distance_congr (.eqRefl _) (entry_congr (.eqRefl _) eq) (.eqRefl _) (.eqRefl _) a)
-    (distance_symmetric _ _ _ _ hd b)
 
 def testDepth (F m H D : PTm n) := resolution m H (anchor F m + (D+D))
 
@@ -74,7 +49,6 @@ theorem isolate (F m H D x y : PTm n)
     (selected_distance _ _ _ _ _ hm hr px) (selected_distance _ _ _ _ _ hm hr py) near
   exact distance_radius_mono _ _ _ _ _ _ hr hd (by unfold R; ipra_le sl (zero_le (anchor F m))) b
 
-#print axioms same_slot
 #print axioms isolate
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalLatticeSample.Pairing
