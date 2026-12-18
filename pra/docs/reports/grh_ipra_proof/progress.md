@@ -10056,3 +10056,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Minimize the price of the common image
 
 [The primewise maximum](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Factorization/PrimePowerMaximum.lean) divides every bound with sufficient multiplicity at each tested prime. [Apply this choice to the lift tests](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeModelPrices.lean) using the projection sources and the remaining pair tests.
+
+## Detect a fixed point from a single coefficient
+
+[The cyclic action test](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicTorsion.lean) uses powers in a monic quotient. Over a domain, a coefficient differing from the unit rules out a nonzero fixed vector for multiplication.
