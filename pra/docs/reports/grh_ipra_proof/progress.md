@@ -9320,3 +9320,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Reduce RH to the two measured source-volume comparisons
 
 [The frame comparisons](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexMeasuredFrame.lean) and [complete assembly checks](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexMeasuredChecks.lean) use the same measured basis and chart. [The conditional RH theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryMeasuredCosets.lean) takes only the two volume hypotheses at the ordinary and doubled cutoffs. Neither inequality is discharged here.
+
+## Pay for the error on every prime at the scheduled mesh
+
+[The floor mass inequality](../../../Derivations/Lean/IPRADerivations/Foundations/SignedFloorMass.lean) bounds the positive numerator before division by the translated quotient and a unit. [The resulting mass](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexSourceMass.lean) is covered by [the actual mesh](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexSourceMesh.lean) at the selected discriminant.
