@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **482 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
+This directory contains **483 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
 
 ## Main themes
 
@@ -50,7 +50,7 @@ the tested matrix directly from the two action tables.
 [Associate the tuple products](WeightedTests/MatrixTupleAssociativity.lean) and [compose inverse translations on ranks](WeightedTests/MatrixRankAssociativity.lean).
 [Relative ranks are unchanged by simultaneous translation](WeightedTests/MatrixRankDifference.lean).
 [Translation sends rank zero to the translating rank](WeightedTests/MatrixRankOrigin.lean).
-[Divide with a fixed right argument](WeightedTests/MatrixRankDivision.lean), [conjugate the ranks](WeightedTests/MatrixRankConjugation.lean), [average over conjugation](WeightedTests/MatrixRankConjugationMean.lean) and [detect the identity](WeightedTests/MatrixRankUnit.lean) in products and differences.
+[Divide with a fixed right argument](WeightedTests/MatrixRankDivision.lean), [conjugate the ranks](WeightedTests/MatrixRankConjugation.lean), [form the right difference](WeightedTests/MatrixRankRightDifference.lean), [average over conjugation](WeightedTests/MatrixRankConjugationMean.lean) and [detect the identity](WeightedTests/MatrixRankUnit.lean) in products and differences.
 [Full assignments](WeightedTests/SpreadAssignmentFull.lean) fix every
 reading. [Bounded search](WeightedTests/SpreadImageSearch.lean) supplies
 [labels](WeightedTests/SpreadImageLabels.lean) for a list with repetitions.

@@ -8886,3 +8886,7 @@ Both elaborated alone, exit 0, no warnings, standard axioms; the completion modu
 ## Keep the exact loss from singular tuples
 
 [The singular count](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSingularDensity.lean) implies that the ratio of all tuples to invertible ones is at most `(L + 1)/L` whenever `(L + 1)s ≤ p − 1` and `L ≥ 1`. [The same factor](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSingularCounts.lean) bounds the sum of basis counts, with repetitions allowed.
+
+## Read compressed translations from a single kernel
+
+[Right differences](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixRankRightDifference.lean) transform by conjugation. If the real range projector has entries given by the right difference times the two-dimensional identity, [the trace of each compression](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianRightKernel.lean) is the group size times the coefficient at the translating element. Invariance of the coefficients under retained conjugations gives stability.
