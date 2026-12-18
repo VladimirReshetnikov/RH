@@ -10563,3 +10563,7 @@ The curve rows, the divisibility tests, the integrality bound and the entry equa
 ## Recover the primary constant coefficient
 
 [The primary indicator](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteFields/Words/PrimaryCompanionConstant.lean) singles out one bounded companion. Its coefficient agrees with the field power used in the signed fiber sum.
+
+## One level for all the valuation lists
+
+[The level search](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Valuations/TropicalProduct/Level.lean) operates on the min-plus convolution. The upper bound depends on the combined initial Gauss value, prime, slope and cost, independently of the number and lengths of the lists.
