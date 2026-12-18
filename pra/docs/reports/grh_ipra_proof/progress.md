@@ -10048,3 +10048,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Return coefficient lists for products and quotients
 
 [The quotient program](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicQuotientAction.lean) solves the multiplication equation with a regular denominator and returns a flat coefficient list. Reading it back recovers the exact multiplication action.
+
+## Compare projected characters at the identity
+
+[The regular trace formula](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRegularOriginTrace.lean) reads one diagonal entry per copy and multiplies by the group order. [The span version](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSpanTrace.lean) applies this reduction to both sides of a projected character comparison.
