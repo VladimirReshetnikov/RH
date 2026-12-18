@@ -9292,3 +9292,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Apply Hadamard directly to measured columns
 
 [The measured Gram estimate](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalMeasuredGramBound.lean) uses the measurement identity for the orbit metric. [The resulting price test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexMeasuredGram.lean) needs only the input peak raised to the selected rank and the volume correction. It avoids the determinant ratio arising from a change of metric.
+
+## Sum the actual source price
+
+[The measured source rate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexSourceRate.lean) evaluates the signed floor against its original divisor and uses transposition to remove the square of the base logarithm denominator. The two copies of the source exponent cancel the factor of two. This leaves only the two finite place sums and a harmonic mesh error.
