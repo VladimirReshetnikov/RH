@@ -185,7 +185,7 @@ theorem tower_projected_jet_of_seed_rows (s : CurveBranch) (a₀ v : FamilyNetwo
           (inst2 Gt j (var 0))) ∈ theory M x) :
     towerProjectedJet v (theory M x) b D I d Gt := by
   refine tower_projected_jet_of_computed_core s a₀ v gen l g Gt b F G₀ N₀ D I E c S T U V d S₀ μ H
-    e B k y Cc Xc Cr r hh z hv hp valid hF hFD size hG hGI hIE hcN hI hc hμ inv hdiv sq hB hk rows hD (fun hd => ?_) ints top
+    e B k y Cc Xc Cr r hh z hv hp valid hF hFD size hG hGI hIE hcN hI hc hμ inv hdiv sq hB hk (fun _ => rows) hD (fun hd => ?_) ints top
   have ctx := prepend hp (prepend hd (prepend hF (by simp [Uses] : Uses (theory M x) [])))
   have hq := le_trans (item ctx 0).andE₁ (le_base_pw (le_trans (item ctx 1) (le_add_right d d)))
   exact computed_of_hom_seed _ s l g v.p F _ S _ d _ _ r hh z y _ _ _ _ _ _ Cc Xc hp hd
@@ -370,7 +370,7 @@ theorem tower_projected_jet_of_twisted_rows (s : CurveBranch) (a₀ v : FamilyNe
           (inst2 Gt j (var 0))) ∈ theory M x) :
     towerProjectedJet v (theory M x) b D I d Gt := by
   refine tower_projected_jet_of_computed_core s a₀ v gen l g Gt b F G₀ N₀ D I E c S T U V d S₀ μ H
-    e B k y Cc Xc Cr r hh z hv hp valid hF hFD size hG hGI hIE hcN hI hc hμ inv hdiv sq hB hk rows hD (fun hd => ?_) ints top
+    e B k y Cc Xc Cr r hh z hv hp valid hF hFD size hG hGI hIE hcN hI hc hμ inv hdiv sq hB hk (fun _ => rows) hD (fun hd => ?_) ints top
   have ctx := prepend hp (prepend hd (prepend hF (by simp [Uses] : Uses (theory M x) [])))
   have hq := le_trans (item ctx 0).andE₁ (le_base_pw (le_trans (item ctx 1) (le_add_right d d)))
   exact computed_of_hom_twisted _ s l g v.p F _ S _ d _ _ r hh z y _ _ _ _ _ _ Cc Xc hp hd

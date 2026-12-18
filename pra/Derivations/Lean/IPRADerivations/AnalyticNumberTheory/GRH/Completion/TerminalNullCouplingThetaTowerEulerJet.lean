@@ -122,7 +122,7 @@ theorem tower_projected_jet_of_euler_core (s : CurveBranch) (a₀ v : FamilyNetw
         (substitutionVector (pw v.p (d+d)) F N₀ (fieldSequence v.p c N₀) D (coeffScale (pw v.p (d+d)) F v.p U))) S) ∈ theory M x)
     (hdiv : dvd H (WordField.size v.p c) ∈ theory M x)
     (sq : (H*e ≐ B*B) ∈ theory M x) (hB : neg (dvd v.p B) ∈ theory M x) (hk : neg (dvd v.p k) ∈ theory M x)
-    (rows : homCurveInputs (composeBody projectBody packedEvalBody) s (theory M x) g (pw v.p (d+d)) F v.p G₀
+    (rows : le one d ∈ theory M x → homCurveInputs (composeBody projectBody packedEvalBody) s (theory M x) g (pw v.p (d+d)) F v.p G₀
       (generatorRelation v.p G₀ (substitutionVector v.p G₀ N₀ (fieldSequence v.p c N₀) I (coeffZero v.p G₀))) T
       (pairT (pairT v.p F) (packedEvalData v.p G₀
         (generatorRelation v.p G₀ (substitutionVector v.p G₀ N₀ (fieldSequence v.p c N₀) I (coeffZero v.p G₀))) T
@@ -164,7 +164,7 @@ theorem tower_projected_jet_of_euler_core (s : CurveBranch) (a₀ v : FamilyNetw
   exact computed_of_hom_euler _ s l g v.p F _ S _ d _ _ r hh z y _ _ _ _ _ _ Cc Xc hp valid hd
     (close (maximal M x) ctx (le_trans Common.one_le_two (item ctx 2)))
     (close (maximal M x) ctx (generator_relation_lt _ F _ (le_trans Common.one_le_two hq)))
-    rows (tests hd)
+    (rows hd) (tests hd)
 
 /-- The projection data over the tower from curve rows and the Euler tests. -/
 theorem tower_projected_jet_of_euler_rows (s : CurveBranch) (a₀ v : FamilyNetwork 1) (gen : Generated M x)
@@ -220,7 +220,7 @@ theorem tower_projected_jet_of_euler_rows (s : CurveBranch) (a₀ v : FamilyNetw
           (inst2 Gt j (var 0))) ∈ theory M x) :
     towerProjectedJet v (theory M x) b D I d Gt :=
   tower_projected_jet_of_euler_core s a₀ v gen l g Gt b F G₀ N₀ D I E c S T U V d S₀ μ H e B k y
-    Cc Xc Cr r hh z hv hp valid hF hFD size hG hGI hIE hcN hI hc hμ inv hdiv sq hB hk rows hD
+    Cc Xc Cr r hh z hv hp valid hF hFD size hG hGI hIE hcN hI hc hμ inv hdiv sq hB hk (fun _ => rows) hD
     (fun _ => tests) ints top
 
 /-- The original jet test from curve rows and the Euler tests. -/

@@ -114,7 +114,7 @@ theorem tower_projected_jet_of_rescaled_core (s : CurveBranch) (a₀ v : FamilyN
         (substitutionVector (pw v.p (d+d)) F N₀ (fieldSequence v.p c N₀) D (coeffScale (pw v.p (d+d)) F v.p U))) S) ∈ theory M x)
     (hdiv : dvd H (WordField.size v.p c) ∈ theory M x)
     (sq : (H*e ≐ B*B) ∈ theory M x) (hB : neg (dvd v.p B) ∈ theory M x) (hk : neg (dvd v.p k) ∈ theory M x)
-    (rows : homCurveInputs (composeBody projectBody packedEvalBody) s (theory M x) g (pw v.p (d+d)) F v.p G₀
+    (rows : le one d ∈ theory M x → homCurveInputs (composeBody projectBody packedEvalBody) s (theory M x) g (pw v.p (d+d)) F v.p G₀
       (generatorRelation v.p G₀ (substitutionVector v.p G₀ N₀ (fieldSequence v.p c N₀) I (coeffZero v.p G₀))) T
       (pairT (pairT v.p F) (packedEvalData v.p G₀
         (generatorRelation v.p G₀ (substitutionVector v.p G₀ N₀ (fieldSequence v.p c N₀) I (coeffZero v.p G₀))) T
@@ -151,8 +151,8 @@ theorem tower_projected_jet_of_rescaled_core (s : CurveBranch) (a₀ v : FamilyN
     have ht := (block_complement_div_mod D d (item ctx 2)).andE₁
     exact close (maximal M x) ctx (scalar_drop _ _ _ _ (item ctx 1) ht (item ctx 0)).andE₁
   · have proj := tower_projection_of_curve_rows s a₀ v gen g b F G₀ N₀ D I E c S T U V d S₀ μ H e
-      B k y Cc Xc hv hd hp valid hF hFD size hG hGI hIE hcN hI hc hμ inv hdiv sq hB hk rows
-    have ord := word_orders_of_hom_curve_inputs _ s gen g _ _ _ _ _ _ _ _ _ _ _ _ _ y rows
+      B k y Cc Xc hv hd hp valid hF hFD size hG hGI hIE hcN hI hc hμ inv hdiv sq hB hk (rows hd)
+    have ord := word_orders_of_hom_curve_inputs _ s gen g _ _ _ _ _ _ _ _ _ _ _ _ _ y (rows hd)
     have eqs := matches_of_factor_inputs gen h g gp _ _ _ _ _ _ _ _ _ z y yp (factors hd)
     refine ⟨F, G₀, N₀, _, E, c, S, T, U, V,
       (totalPrefactor gp (pw v.p (d+d)) F
@@ -232,7 +232,7 @@ theorem tower_projected_jet_of_rescaled_rows (s : CurveBranch) (a₀ v : FamilyN
           (inst2 Gt j (var 0))) ∈ theory M x) :
     towerProjectedJet v (theory M x) b D I d Gt :=
   tower_projected_jet_of_rescaled_core s a₀ v gen h g gp Gt b F G₀ N₀ D I E c S T U V d S₀ μ H e B
-    k y Cc Xc Cr z yp hv hp valid hF hFD size hG hGI hIE hcN hI hc hμ inv hdiv sq hB hk rows hD
+    k y Cc Xc Cr z yp hv hp valid hF hFD size hG hGI hIE hcN hI hc hμ inv hdiv sq hB hk (fun _ => rows) hD
     (fun _ => factors) ints top
 
 /-- The original jet test from curve rows, factor equations and the entry equality. -/

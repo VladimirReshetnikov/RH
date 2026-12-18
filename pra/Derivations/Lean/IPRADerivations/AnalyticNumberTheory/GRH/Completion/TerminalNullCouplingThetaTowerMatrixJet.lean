@@ -162,7 +162,7 @@ theorem tower_projected_jet_of_matrix_core (s : CurveBranch) (a₀ v : FamilyNet
     (hdiv : dvd H (WordField.size v.p c) ∈ theory M x)
     (sq : (H*e ≐ B*B) ∈ theory M x) (hB : neg (dvd v.p B) ∈ theory M x) (hk : neg (dvd v.p k) ∈ theory M x)
     (low : correctionOrder f (pw v.p (d+d)) F u ∈ theory M x)
-    (rrows : homReducedRows (composeBody projectBody packedEvalBody) s (theory M x) f (pw v.p (d+d)) F
+    (rrows : le one d ∈ theory M x → homReducedRows (composeBody projectBody packedEvalBody) s (theory M x) f (pw v.p (d+d)) F
       (towerRelation v d F N₀ (fieldSequence v.p c N₀) D U) S v.p G₀
       (generatorRelation v.p G₀ (substitutionVector v.p G₀ N₀ (fieldSequence v.p c N₀) I (coeffZero v.p G₀))) T
       (pairT (pairT v.p F) (packedEvalData v.p G₀
@@ -204,14 +204,15 @@ theorem tower_projected_jet_of_matrix_core (s : CurveBranch) (a₀ v : FamilyNet
           (towerParameter v d F N₀ (fieldSequence v.p c N₀) D c S U) U d (quo d D) (rem d D)
           (inst2 Gt j (var 0))) ∈ theory M x) :
     towerProjectedJet v (theory M x) b D I d Gt := by
-  have rows := hom_curve_inputs_of_reduced _ s f _ F _ S v.p G₀ _ T _ d _ _ _ Cc Xc Pm u low rrows
   refine tower_projected_jet_of_euler_core s a₀ v gen
     (matrixProgram (pw v.p (d+d)) F
               (towerRelation v d F N₀ (fieldSequence v.p c N₀) D U) S d (volume v.Q b v.m) Pm)
     (correctionProgram f (pw v.p (d+d)) F
               (towerRelation v d F N₀ (fieldSequence v.p c N₀) D U) S d (volume v.Q b v.m) Pm u)
     Gt b F G₀ N₀ D I E c S T U V d S₀ μ H e B k (var 0) Cc Xc Cr r hh (var 0) hv
-    hp valid hF hFD size hG hGI hIE hcN hI hc hμ inv hdiv sq hB hk rows hD (fun hd => ?_) ints top
+    hp valid hF hFD size hG hGI hIE hcN hI hc hμ inv hdiv sq hB hk
+    (fun hd => (hom_curve_inputs_of_reduced _ s f _ F _ S v.p G₀ _ T _ d _ _ _ Cc Xc Pm u low
+      (rrows hd))) hD (fun hd => ?_) ints top
   have ctx := prepend hp (prepend hd (prepend hF (by simp [Uses] : Uses (theory M x) [])))
   have hq := le_trans (item ctx 0).andE₁ (le_base_pw (le_trans (item ctx 1) (le_add_right d d)))
   have hF1 := close (maximal M x) ctx (le_trans Common.one_le_two (item ctx 2))
@@ -220,7 +221,8 @@ theorem tower_projected_jet_of_matrix_core (s : CurveBranch) (a₀ v : FamilyNet
       (substitutionVector (pw v.p (d+d)) F N₀ (fieldSequence v.p c N₀) D (coeffScale (pw v.p (d+d)) F v.p U))
       (le_trans Common.one_le_two hq))
   exact euler_of_hom_slope _ s _ _ v.p F _ S _ d _ _ r hh (var 0) (var 0) _ _ _ _ _ _ Cc Xc
-    hp hd hF1 hR rows
+    hp hd hF1 hR (hom_curve_inputs_of_reduced _ s f _ F _ S v.p G₀ _ T _ d _ _ _ Cc Xc Pm u low
+      (rrows hd))
     (slope_inputs_of_packet_matrix s f v.p F _ S _ d _ _ r hh Pm u hp hd hF1 hR slopes (twists hd))
 
 /-- The projection data over the tower for the forms of a matrix. -/
@@ -285,7 +287,7 @@ theorem tower_projected_jet_of_matrix_rows (s : CurveBranch) (a₀ v : FamilyNet
           (inst2 Gt j (var 0))) ∈ theory M x) :
     towerProjectedJet v (theory M x) b D I d Gt :=
   tower_projected_jet_of_matrix_core s a₀ v gen f Gt b F G₀ N₀ D I E c S T U V d S₀ μ H e B k Cc Xc
-    Cr r hh Pm u hv hp valid hF hFD size hG hGI hIE hcN hI hc hμ inv hdiv sq hB hk low rrows hD
+    Cr r hh Pm u hv hp valid hF hFD size hG hGI hIE hcN hI hc hμ inv hdiv sq hB hk low (fun _ => rrows) hD
     slopes (fun _ => twists) ints top
 
 /-- The original jet test over the tower for the forms of a matrix. -/
