@@ -8566,3 +8566,7 @@ Compiled alone against a cache built from the tree at `7fb623a1d` plus older obj
 ## Formalize division-free interpolation of the primary weight
 
 [The frame recurrence](../../../Derivations/Lean/IPRADerivations/Combinatorics/FrameMoments/FrameProducts.lean) includes the case where the frame is longer than the dimension. [The two signed moments](../../../Derivations/Lean/IPRADerivations/Combinatorics/FrameMoments/Interpolation.lean) recover the primary weight multiplied by the common denominator. The geometric counts in [the frame argument](primary_frames.md) remain to be constructed.
+
+## Supply short inputs for every colour and class
+
+[The identity lists](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisIdentityInputs.lean) handle arbitrary row colours, including empty fibres. [Cyclic differences](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCyclicShortBasis.lean) of an integral short basis span the joint kernel. The local tests use only integral gauges, and each difference increases the squared length bound by a factor of four.
