@@ -9956,3 +9956,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Contract a replacement column against its original matrix
 
 [Column linearity](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/GaussianColumnLinearity.lean) gives the [single term in the trace sum](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/GaussianColumnContraction.lean). Replacing column j of A by column j of AB contributes det(A) times the j-th diagonal entry of B.
+
+## Use the model tests at the cutoff
+
+[The scalar comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexNormModels.lean) now takes the two operator lists and computes their common power. It still requires the uncorrected Gram estimate, the model and source data, and their size bounds. [The empty-row multiplier](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeFlatInputs.lean) follows from the bound on the numerator and the two prime windows.
