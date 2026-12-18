@@ -9908,3 +9908,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Allow a level factor in the terminal metric
 
 [The corner calculation](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTriangleCorner.lean) and [the level comparison](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCalibratedLevel.lean) include a single extra nonzero scalar in the terminal metric for chains of length at least two. The step comparisons retain their original factors.
+
+## Only the prime support of the multiplier matters
+
+[Factorial divisibility](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/RationalFactorialTail.lean) gives the required tail estimate even for a very large denominator. [The local comparisons](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeValueReadings.lean) can vary at the primes. A [norm identity](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/ClearedNormProducts.lean) against a local unit yields the aggregate of the cleared factor valuations.

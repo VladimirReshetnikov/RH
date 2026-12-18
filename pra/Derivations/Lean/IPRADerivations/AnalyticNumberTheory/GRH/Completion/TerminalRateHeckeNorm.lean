@@ -21,7 +21,7 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open Products (fact)
 open RationalLogarithmRate (under under_comparison)
-open RationalPrimeValuation (nonzero)
+open RationalPrimeValuation (nonzero nonnegativeTail)
 open RationalSupMetric (numeratorOf denominatorOf)
 open SignedGammaWindowSelection.Grid (scalarAt)
 open SignedPrimeHeight (Scale atIndex atIndexZ at_index indexed finiteValues clearedValues clearingMesh
@@ -50,7 +50,7 @@ theorem norm_family (hw : s.w = column M L) (hf : s.F = fact L)
       (atIndex X) (atIndex f)
       (atIndex Y*mainJets c d (atIndex u) (atIndex f) (var 0) z
         (atIndex M) (atIndex L) (atIndex E) (atIndex V)) a)
-    (cover : indexed Γ n ⊢[PRAAx] lt (denominatorOf q) s.index.N)
+    (cover : indexed Γ n ⊢[PRAAx] nonnegativeTail q s.index.N)
     (tests : indexed Γ n ⊢[PRAAx] clearedValues s.index t q)
     (mesh : indexed Γ n ⊢[PRAAx] clearingMesh s.index t q (atIndex M)) :
     Γ ⊢[PRAAx] (finiteValues t).each s n

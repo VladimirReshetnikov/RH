@@ -26,7 +26,7 @@ open Products (fact)
 open RationalArithmetic (multiply)
 open RationalDeterminantPrimeIntegral (integral denominator_valuation_zero)
 open RationalLogarithmRate (under)
-open RationalPrimeValuation (nonzero value value_power value_multiply subst_nonzero)
+open RationalPrimeValuation (nonnegativeTail nonzero value value_power value_multiply subst_nonzero)
 open RationalScalarPowerGaussianEmbedding (power)
 open RationalSupMetric (numeratorOf denominatorOf)
 open private component from IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.SignedPrimeSpecialization
@@ -78,7 +78,7 @@ theorem cleared_family (hw : s.w = column M L) (hf : s.F = fact L)
     (hl : Γ ⊢[PRAAx] le (M*s.N) L)
     (arch : indexed Γ m ⊢[PRAAx] under (zabs (numeratorOf q)) (denominatorOf q)
       (s.index.U*s.index.F) ζ)
-    (cover : indexed Γ m ⊢[PRAAx] lt (denominatorOf q) s.index.N)
+    (cover : indexed Γ m ⊢[PRAAx] nonnegativeTail q s.index.N)
     (tests : indexed Γ m ⊢[PRAAx] clearedValues s.index t q)
     (mesh : indexed Γ m ⊢[PRAAx] clearingMesh s.index t q (atIndex M))
     (pay : indexed Γ m ⊢[PRAAx] zle (ζ+ZT.ofNat (s.index.U*s.index.F)) (atIndexZ H)) :
@@ -109,9 +109,9 @@ theorem cleared_family (hw : s.w = column M L) (hf : s.F = fact L)
       (ZT.ofNat (s.index.K*(s.index.U*s.index.F))*atIndexZ H) := by
     ipra_zle 𝔞 (s.index.K*s.index.U*s.index.F)*zsl pay
   refine .orE mesh ?_ ?_
-  · exact integral_transfer col idx hi.wk mi.wk li.wk arch.wk cover.wk localCap.wk .hyp0 fee.wk
+  · exact integral_transfer_tail col idx hi.wk mi.wk li.wk arch.wk cover.wk localCap.wk .hyp0 fee.wk
   refine of_primes col ?_ (zle_refl _) (clears_le localCap.wk) (zle_refl _)
-  exact integral_transfer col idx hi.wk mi.wk li.wk arch.wk cover.wk
+  exact integral_transfer_tail col idx hi.wk mi.wk li.wk arch.wk cover.wk
     (multiplier_clears _ _) (multiplier_mesh _ _ arch.andE₁.andE₁.wk .hyp0) fee.wk
 
 #print axioms value_after_clearing

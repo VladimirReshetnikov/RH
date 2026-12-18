@@ -16,7 +16,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRateHeckeBudget
 
 open_ipra
 open LeanProofs.IPRA.Analysis.Products (fact)
-open LeanProofs.IPRA.Analysis.RationalSupMetric (denominatorOf)
+open LeanProofs.IPRA.Analysis.RationalPrimeValuation (nonnegativeTail)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open FinalLevelPlaceCount (fullCount)
 open FinalLevelTargetPower (levelPower)
@@ -62,7 +62,7 @@ def NormInput.checks (p : NormInput) (s : Scale) (u f b w r X Y M L V E : PTm 1)
     normComparison q p.emptyNum p.emptyDen p.mainNum p.mainDen (S.U*S.F) (idx X) (idx f)
       (idx Y*mainJets p.marked p.rest (idx u) (idx f) (var 0) z
         (idx M) (idx L) (idx E) (idx V)) p.common ⋏
-    lt (denominatorOf q) S.N ⋏ clearedValues S p.values q ⋏ clearingMesh S p.values q (idx M)
+    nonnegativeTail q S.N ⋏ clearedValues S p.values q ⋏ clearingMesh S p.values q (idx M)
 
 theorem norm_at_lift (p : NormInput) (s : Scale) (m n u f b w r X Y M L V E β : PTm 1)
     (hw : s.w = column M L) (hf : s.F = fact L)
