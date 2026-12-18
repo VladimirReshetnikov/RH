@@ -10328,3 +10328,7 @@ The equations for the single forms and the read of the source carry the curve an
 ## Obtain the local tests from ranges of adjoints
 
 [Residual decomposition](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSectionResidual.lean) recovers the two pieces of each row from an integral operator. [The range test](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLocalFlagAdjoint.lean) uses stable images under the actions and their adjoints to prove commutation with the projection.
+
+## Pass from primary values to the entire packet on stable translates
+
+[Summing repeated column samples](../../../Derivations/Lean/IPRADerivations/Foundations/SignedSampledColumns.lean) and [reindexing by the upper block](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnParabolicCoset.lean) give the two-sided cancellation. [A single stability test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnStableCoset.lean) suffices to recover both diagonal blocks. The case in which the reversed product moves the subspace remains open.
