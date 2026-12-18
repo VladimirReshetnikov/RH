@@ -3,7 +3,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexTwistPool
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexTwistPrimes
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexPairedGrid
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexTwistPrice
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateHeckeWindowKernel
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateHeckeWindowSections
 
 /-! # Use the computed allowances on the reflected orbit -/
 
@@ -42,7 +42,7 @@ theorem scalar11_of_paired_orbit (O₀ : OrbitWitness)
     (T₀ : Stacks) (d : CyclicInputs) (E : LocalField)
     (I₀ : PriceInputs) (B : FlatRows) (Z : PTm 2) (u w : ZB)
     (fill C U₀ i j R₀ W₀ X Y₀ : PTm 1) (flag : Projection.FlagData 2)
-    (excluded width coordinates : PTm 2)
+    (image operators count coordinates : PTm 2)
     (left : S.leftModulus = num 18480) (right : S.rightModulus = one)
     (sources : Γ ⊢[PRAAx] source S.leftModulus S.twist ⋏ source S.rightModulus S.twist)
     (large : Γ ⊢[PRAAx] le (cutoffWithSupply supplyThreshold S t) cutoffCoordinate)
@@ -105,7 +105,7 @@ theorem scalar11_of_paired_orbit (O₀ : OrbitWitness)
     let k := atIndex z.clearing
     let Δ := indexed Γ o.lifts
     let Λ := indexed Δ n
-    (Λ ⊢[PRAAx] I₁.windowKernel S t M D z q₁ q₂ X Y₀ excluded width flag coordinates) →
+    (Λ ⊢[PRAAx] I₁.windowSections S t M D z q₁ q₂ X Y₀ image operators count flag coordinates) →
     (Δ ⊢[PRAAx] I₁.aux.observations I₁.auxMatrix I₁.auxExponent (reciprocal I₁.auxValue)
       (atIndex q₁) (atIndex q₂) n H₀ k) →
     (Δ ⊢[PRAAx] I₁.ram.observations I₁.ramMatrix I₁.ramExponent I₁.ramValue
@@ -133,8 +133,11 @@ theorem scalar11_of_paired_orbit (O₀ : OrbitWitness)
   have hM : Γ ⊢[PRAAx] le one M := orbit.andE₁.andE₁
   have pair := I₀.supportedPairs_of_flat B R S t M D r z F.columns q₁ q₂
     left right sources places hM hq hp pairTests
+  let excluded := I₁.projection.excluded image operators count
+  let width := count*I₁.projection.b
+  have kernel := I₁.windowKernel_of_sections S t M D z q₁ q₂ X Y₀ image operators count flag coordinates flags
   have lifts := I₁.liftTests_of_kernel R S t M D r z F.columns q₁ q₂ X Y₀ excluded width flag coordinates
-    right sources.andE₁ sources.andE₂ places hM hq hp qwin pwin odd classes flags pair aux ram comp
+    right sources.andE₁ sources.andE₂ places hM hq hp qwin pwin odd classes kernel pair aux ram comp
   let W₁ := LeanProofs.IPRA.Analysis.RationalColumnMass.radius O.maps.target W₀
   have upper := O.sides_of_initial S t D u₀ K fill R₀ W₀ c v orbit sides
   exact scalar11_of_twists S t seed O c v T₀ d E q₁ q₂ ((I₀.withKernel excluded width).withMinimum S t M D z)

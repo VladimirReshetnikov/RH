@@ -10268,3 +10268,7 @@ The equations for the single forms carry the curve and are not produced.
 ## Fix the two primes in the scalar comparison
 
 [The two principal primes](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexTwistPrimes.lean) are the entries of the class collision used for the norm identity. The tower supply gives primality and both individual windows for those very entries. [The paired comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexTwistTarget.lean) computes them from its source and cutoff.
+
+## Recover the excluded space from the place tests
+
+[Kernel intersections](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKernelSections.lean) give a family of blocks for the forbidden directions. [The window test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeWindowSections.lean) checks orthogonality on the individual blocks and supplies the concatenated matrix to the scalar comparison.
