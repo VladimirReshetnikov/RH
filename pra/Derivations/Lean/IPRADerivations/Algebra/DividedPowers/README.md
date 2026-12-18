@@ -1416,3 +1416,7 @@ units as soon as the residues in the field of U₀ and of their constant term ar
 
 [TableUnitIff](TableUnitIff.lean): a table or a series of positive length is a unit exactly when its
 constant term is invertible in the packet (`table_isUnit_iff`, `jet_isUnit_iff`).
+
+[ReductionUnitsAnyPrecision](ReductionUnitsAnyPrecision.lean): a table or a series is a unit exactly
+when its reduction modulo a divisor Q is, for q | Q^k with k a term (`reduction_isUnit_iff_any`,
+`jet_reduction_isUnit_iff_any`).
