@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **493 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **494 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Main themes
 - [Least witness search](BoundedSyntaxSearch.lean) and [minimum scores](BoundedScoreSearch.lean) compile bounded formulas with parameters to primitive-recursive choices.
@@ -61,6 +61,7 @@ This directory contains **493 Lean modules** providing cross-domain iPRA infrast
 - [Sequence bounds](SequenceBounds.lean) bound both pair projections and every decoded entry by the code.
 - [Sequence products](SequenceProducts.lean) multiply decoded entries and detect nonzero factors. [Power blocks](PowerBlocks.lean) split blocks of length pʲ into a prefix and a last entry for any positive base.
 - [Sequence equality](SequenceEntries.lean) compares two equal-length sequences built by the sequence constructor through their decoded entries. The same criterion works for packed vectors whose entry programs are given by existence proofs.
+- [Extend an index table](SequenceIdentityExtension.lean) by fixing every position beyond its prefix.
 - [Stored segments](SequenceSegments.lean) retain their entries under appending and prepending.
 - [Weighted counts](WeightedCounts.lean) compute weighted degrees of exponent vectors and their values on sums and single coordinates.
 - [Kronecker substitution](KroneckerSubstitution.lean), [degree recovery](KroneckerDegrees.lean) and [single letters](KroneckerLetters.lean) encode exponent vectors as integers and recover their digits under an explicit degree bound. [Coordinate vectors](KroneckerCoordinates.lean) represent single powers and give the digit rule for adding a place value. [Common weights](KroneckerWeights.lean) scale the exponents by a power. [Digit recovery](KroneckerDigits.lean) proves injectivity under coordinate bounds and recovers every index in the radix box. [Decrement](KroneckerDecrement.lean) subtracts an occupied place value and [word predecessors](KroneckerPredecessor.lean) lower the degree by one.

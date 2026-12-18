@@ -9092,3 +9092,7 @@ Remaining hypotheses, one object each: the root (field k), the labels and residu
 ## Construct both ordinary projections under the supply guard
 
 [The query selection](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCosetSelection.lean) and [the paired source](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCosetSource.lean) give `GaussianWitness.coset_orbit_data`. [The conditional theorem `rh_of_coset_caps`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCosetCaps.lean) requires only `uniformCaps` for these constructions at the cutoff and twice the cutoff. This still includes field and address tests, size bounds, independence, comparison and the signed geometric inequality.
+
+## Calibrate the conjugate frame at a single generator
+
+[The prefix comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexMirrorOriginal.lean) handles the real suffix automatically. [A certified generator](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexMirrorCalibration.lean) gives all partners on the doubled list under a mesh condition. The generator certificate, resolution and reference Gram floor are still premises.

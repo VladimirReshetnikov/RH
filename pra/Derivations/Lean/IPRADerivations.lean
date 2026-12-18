@@ -4616,6 +4616,11 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexMirrorPack
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexMirrorGrid
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexMirrorFrame
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexMirrorControl
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexMirrorPrefix
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexMirrorSuffix
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexMirrorOriginal
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexMirrorCertified
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexMirrorCalibration
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryUniformCaps
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryQuotedOrbit
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryAverageCaps
@@ -15037,6 +15042,7 @@ import IPRADerivations.Foundations.StrongMinimizer
 import IPRADerivations.Foundations.MasterCertificate
 import IPRADerivations.Foundations.FixedSequence
 import IPRADerivations.Foundations.SequenceComposition
+import IPRADerivations.Foundations.SequenceIdentityExtension
 import IPRADerivations.Foundations.SequenceEntries
 import IPRADerivations.Foundations.SequenceSegments
 import IPRADerivations.Foundations.SequenceHistory
@@ -18539,6 +18545,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Local.RationalGraphSlices
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalMeasuredSlices
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalMeasuredInverse
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.TableAddress
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.TableAddressRange
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalGraphDivisor
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalGraphRatio
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalGreedyDivisor
