@@ -4385,6 +4385,8 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryBesselPa
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryReferenceScans
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryCutPairs
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryTraceLists
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQuerySampleTarget
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryChartBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryLocalCharacter
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryFilteredModels
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryWeightedModels
@@ -18988,6 +18990,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMomentLocalReady
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTracePairedRows
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMomentTraceList
 import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianTraceLists
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianChartBounds
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSignedHalves
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalHalfBorder
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPairedBorderSquare
@@ -19800,6 +19803,10 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameMarkBit
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameMarkProgram
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalLatticeRectUniqueness
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalLatticeRectEnumeration
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalLatticeRectCRT
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalLatticeSublevel
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalLatticePairedCount
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFramePairedChart
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalLatticeRelativeInjection
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameCosetImage
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameCosetCount
@@ -19828,6 +19835,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPairScanSupport
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPairTermLists
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPairTermSelection
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPairChartRange
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPairChartRanks
 import IPRADerivations.Foundations.BoundedSyntaxSearch
 import IPRADerivations.Foundations.BoundedScoreSearch
 import IPRADerivations.Foundations.BoundedPairSelection
@@ -19849,6 +19857,7 @@ import IPRADerivations.Foundations.HighDigitSum
 import IPRADerivations.Foundations.BoundedRetention
 import IPRADerivations.Foundations.BoundedRowFilter
 import IPRADerivations.Foundations.FilteredImageBound
+import IPRADerivations.Foundations.FilteredProductBound
 import IPRADerivations.Foundations.FilteredRetraction
 import IPRADerivations.Foundations.PowerStaircase
 import IPRADerivations.Foundations.PowerStaircaseShift
