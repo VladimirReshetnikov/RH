@@ -9824,3 +9824,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Bound the paired multiplier in the chosen windows
 
 [The paired order estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckePaired.lean) puts the fourth power of the two residue orders below the dyadic budget with two units to spare. The local comparison can use either of the two orders.
+
+## Verify the diagram tests on a generated ideal
+
+[Euclidean compression](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalEuclideanDiagram.lean) supplies the Gram and projection identities from stability and a nondegenerate starting basis. For [central convolutions on a generated two-sided ideal](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKernelDiagram.lean) these conditions follow from the orbit construction. The arithmetic comparison of the resulting metrics is still needed.
