@@ -10955,3 +10955,7 @@ Plan it belongs to: derive the three curve hypotheses of `comparison_of_section_
 ## Nonempty input dimensions
 
 [The reference rank lemma](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalReferenceGramDimensions.lean) rules out an empty group or coordinate set whenever a filled reference table with positive width has full column rank. No injectivity hypothesis on the filling is needed.
+
+## Cost of increasing the binary exponent
+
+[The dyadic comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeDyadicPlane.lean) computes the change in the weighted plane bound when replacing the exponent by an upper bound. Only the prime two contributes to this change.

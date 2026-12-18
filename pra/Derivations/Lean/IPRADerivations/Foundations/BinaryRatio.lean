@@ -82,6 +82,14 @@ theorem power_le (ht : Γ ⊢[PRAAx] le one t) (size : Γ ⊢[PRAAx] le e (t*k))
   exact le_congr (pw_pow _ _ _) ((pw_mul_bases _ _ _).eqTrans
     (congrMul (pw_pow _ _ _) (.eqRefl _))) (pw_le_pw k (half_block ht))
 
+theorem power_mono (ht : Γ ⊢[PRAAx] le one t) (h : Γ ⊢[PRAAx] le e k) :
+    Γ ⊢[PRAAx] le (powerDigits t e) (powerDigits t k) := by
+  have pos := Common.one_le_mul _ _ Common.one_le_two ht
+  apply least (pw_one_le pos e) (pw_one_le (base_pos ht) e)
+  exact restrict_exponent pos (le_of_lt (Common.pred_lt (Common.pos_of_one_le pos))) h
+    (power_covers k ht)
+
+#print axioms power_mono
 #print axioms covers
 #print axioms least
 #print axioms half_block
