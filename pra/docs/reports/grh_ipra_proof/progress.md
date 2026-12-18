@@ -9022,3 +9022,7 @@ Not constructed: the root, the network data, the equation with the gap family.
 ## Allow separate selections for the ordinary queries
 
 [The ordinary supply guard](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCutKernel.lean) proves the parameter conditions for the cut kernel, including the place count. [The conditional two-query theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCutCaps.lean) accepts an invariant test retaining enough coordinates at each query. Constructing the tests, bases and source shapes and verifying the determinant estimates remain open.
+
+## Supply a rational orthonormal basis in four copies
+
+[The quaternion matrix](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalQuaternionGram.lean) realizes a scalar Gram matrix from four squares. [Applying the construction to the pivots](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFourSquareFrame.lean) factors any positive rational form in four copies. [An arbitrary symmetric idempotent matrix](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianFourCopyBasis.lean) now has a constructed basis for its fourfold range. The selected cosets still have to be arranged in this form.
