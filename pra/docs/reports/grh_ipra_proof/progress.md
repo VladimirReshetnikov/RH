@@ -8062,3 +8062,11 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 ## Two rank bounds suffice for both sets of coefficients
 
 [OrdinaryInvolutionBounded.coefficients_of_ranks](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySeeds.lean) uses the actual primes in the ordinary query. The level modulus, place count and both ends of the windows are derived under the supply guard. Only the relative ranks of the two retained seed orbits remain in this part of the argument. The same seeds must also pass the model and determinant tests.
+
+## Units of the tower packet for any unit in the relation
+
+[TowerUnitLiftUnit](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/TowerUnitLiftUnit.lean), `tower_unit_lift_unit`: an element of (ℤ/p^k)[Y]/(f₀(Y)^D − pU₀) whose residue in the field is invertible is a unit, for any U₀ with a given inverse V in the packet; `tower_unit_lift` had it for a scalar U₀ only. Consequences: `tower_jet_unit_of_inverse` and `tower_table_unit_of_inverse` in [TowerJetUnit](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/TowerJetUnit.lean) and [TowerTableUnit](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/TowerTableUnit.lean), for truncated series and divided-power tables whose constant term is invertible in the residue field.
+
+Not written as one statement: the composition with `tower_parameter_unit`, which constructs V from an inverse of the residue of U₀.
+
+Each module elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound`; no clash of names in the tree.
