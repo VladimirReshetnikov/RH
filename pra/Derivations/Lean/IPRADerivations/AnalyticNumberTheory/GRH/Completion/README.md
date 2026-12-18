@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,572 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,575 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -187,6 +187,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Install the measured radii](SpreadIndexMeasuredBounds.lean) and [prove the mirror bound](SpreadIndexMeasuredControl.lean).
 [Bound the source volume by a weighted prime sum](SpreadIndexSourceRate.lean).
 [Separate the prime observation errors from the gain](SpreadIndexSourceSplit.lean).
+[Cancel the shared all-unit sum](TerminalRatePrimeCancellation.lean) and [apply the reduced inequality to the measured chart](SpreadIndexMeasuredRate.lean).
 [Certify the quadratic field](SpreadIndexQuadraticField.lean) and [both conjugate labels](SpreadIndexQuadraticPair.lean). [Track an exact root on every mesh](TerminalLatticeSourceExactLabel.lean).
 [Read a Gaussian coefficient at the chosen label](SpreadIndexQuadraticReadback.lean) and [install the quadratic frame](SpreadIndexQuadraticFrame.lean).
 [Use a lower bound for the reference Gram determinant](TerminalLatticeSampleGramFloor.lean) to [control the inverse and independence](SpreadIndexGramControl.lean).

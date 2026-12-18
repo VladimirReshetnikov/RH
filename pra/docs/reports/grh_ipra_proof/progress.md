@@ -9308,3 +9308,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Isolate the harmonic error and the cost of rounding the target
 
 [The split prime sum](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexSourceSplit.lean) separates the mesh-weighted main term from the prime indicator sum. [The rounded target bound](../../../Derivations/Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalLogarithmFloorBound.lean) allows a new scale and charges a single extra unit for the floor.
+
+## Cancel the common all-unit term
+
+[The arithmetic balance](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRatePrimeCancellation.lean) contains the class-one sum and the mesh error. [Its logarithm comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRatePrimeTest.lean) directly implies the scaled product test. [The measured specialization](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexMeasuredRate.lean) supplies the scheduled horizon and accepts a bound for one input column. The resulting balance remains to be proved.
