@@ -10306,3 +10306,7 @@ The equations for the single forms and the read of the source carry the curve an
 ## Compute the packet allowance in the paired comparison
 
 [The common response](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexTwistPool.lean) charges the squared mass and projection factor at the refined scale. The [paired scalar theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexTwistTarget.lean) now proves the sign and the determinant price internally. The packet energy and auxiliary column bounds still have to hold at these computed values.
+
+## Cancel each primary value on arbitrary triangular blocks
+
+[The lift count](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTriangularCancellation.lean) supports [primary cancellation](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteFields/Words/PrimaryTriangular.lean) for two diagonal blocks of positive size. The proof no longer requires either block to be a companion or invertible.
