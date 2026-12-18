@@ -17273,6 +17273,7 @@ import IPRADerivations.Analysis.Logarithm.PositiveAxis.Bounds.RationalLogarithmD
 import IPRADerivations.Analysis.Logarithm.PositiveAxis.Bounds.RationalCyclicLogarithm
 import IPRADerivations.Analysis.Logarithm.PositiveAxis.Bounds.RationalLogarithmPower
 import IPRADerivations.Analysis.Logarithm.PositiveAxis.Bounds.RationalLogarithmProductSum
+import IPRADerivations.Analysis.Logarithm.PositiveAxis.Bounds.RationalLogarithmFactors
 import IPRADerivations.Analysis.Logarithm.PositiveAxis.Bounds.RationalNaturalLogarithm
 import IPRADerivations.Analysis.Euler.PositiveAxis.UnitTime.Logarithms.GaussianEulerUnitLogarithmicMargin
 import IPRADerivations.Analysis.Euler.PositiveAxis.UnitTime.Logarithms.GaussianEulerUnitLogarithmicComposition
@@ -18543,6 +18544,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalChainVolume
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalChainValuation
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalChainMultiplier
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalChainCharges
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalChainLogarithm
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockSchur
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalStarAlgebraTraceForm
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockAlgebraDeterminant

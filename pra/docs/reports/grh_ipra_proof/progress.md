@@ -9628,3 +9628,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Keep the cutoff independent of the product denominator
 
 [The support estimate](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/IntegralTail.lean) only requires integrality beyond the table for each factor. [The product payment](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckePayment.lean) now accepts the resulting nonnegative valuations even if the assembled denominator exceeds the cutoff.
+
+## Sum the real bounds for the same correction
+
+[The logarithm estimate](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalChainLogarithm.lean) adds bounds on the individual rational factors and multiplies the scalar price by the target rank. Normalization of the fractions is allowed at every multiplication.
