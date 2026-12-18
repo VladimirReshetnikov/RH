@@ -10451,3 +10451,11 @@ The curve rows and the read carry the curve and are not produced. The array with
 ## Fewer independent inputs to the scalar theorem
 
 [The paired scalar theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexTwistTarget.lean) computes its preliminary grid from the polynomial dual and a calibrated conjugation test. It constructs the projection plane and derives both auxiliary allowances. The local hypotheses now ask for comparison inequalities and norms. The polynomial dual, the energy estimates and the arithmetic input still require proofs.
+
+## The curve theorems over the tower, without a coefficient array
+
+[SequenceImageCompose](../../../Derivations/Lean/IPRADerivations/Foundations/SequenceImageCompose.lean) (general): `composedAs`, `array_image_compose`. [GapSeriesReduced](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/GapSeriesReduced.lean) (general): `gap_series_of_reduced`, `hom_form_inputs_of_reduced`.
+
+[TerminalNullCouplingThetaTowerCurveLift](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerCurveLift.lean): `computed_field_section`, `tower_projected_jet_of_curve_rows`, `original_jet_of_curve_rows`, `comparison_of_curve_rows`. The coefficient array over the tower is the entrywise section of the table of the branch; no hypothesis on it remains. The inputs are those of the degree-one `comparison_of_curve_jet`, over the tower.
+
+The curve rows and the read of the source carry the curve and are not produced.
