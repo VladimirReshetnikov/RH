@@ -23606,6 +23606,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLatticeSimple
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLatticeIteration
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLatticeResidue
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLatticeGaugeDeterminant
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLatticeGaugeExact
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLatticeGaugeList
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLatticeTransfer
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalCyclotomicDeterminant
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalCyclotomicGenerator

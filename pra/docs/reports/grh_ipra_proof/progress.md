@@ -11017,3 +11017,7 @@ Plan it belongs to: derive the three curve hypotheses of `comparison_of_section_
 [ParameterTowerHom](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/ParameterTowerHom.lean): `parameter_tower_hom`, `parameter_tower_generator`, `parameter_tower_hom_of_lead`. `SlopeRowsMap`: `slope_rows_map_at`, `slope_rows_compose`, `correction_order_compose`. [TerminalNullCouplingThetaTowerParameterSlopes](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerParameterSlopes.lean): `towerScalarUnit`, `towerParameterData`, `tower_slopes_of_parameter`.
 
 The order condition and the slope check over the tower follow from the same statements over the parameter packet of degree one, when its unit is a scalar. Left over the tower: the test on the curve series and the statement that the correction maps to the reduced series.
+
+## Exact valuation of products in residue dimension one
+
+[Exact additivity](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLatticeGaugeExact.lean) applies when the determinant of the uniformizer has valuation one and the right factor commutes with it. [The ordered version](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLatticeGaugeList.lean) handles the whole product of local factors.
