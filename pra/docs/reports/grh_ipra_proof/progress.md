@@ -8968,3 +8968,7 @@ Both elaborated alone at the first attempt, exit 0, no warnings, standard axioms
 ## Compute the signed scalar allowances
 
 [The local readings](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexUniformQuote.lean) hold at every prime. Thus the two local correction rows may be zero. [Their ceiling terms](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateZeroCorrections.lean) then vanish exactly. [The remaining checks](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexUniformCaps.lean) keep the actual signed scalar costs in a single Archimedean inequality along with the field, address, matrix and independence conditions.
+
+## Combine the computed allowances with the average construction
+
+[The quoted determinant criterion](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryQuotedOrbit.lean) accepts any verified orbit. [The resulting conditional RH theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryAverageCaps.lean) allows separate widths, source shapes and precision parameters for the two queries. The matrix and geometric estimates still need proofs for actual inputs.
