@@ -261,6 +261,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Prove the twisted gain using the original graph and the two mixed stacks](SpreadIndexTwistGain.lean).
 [Keep the graph fixed across the prime tests](SpreadIndexTwistColumns.lean), [recover nonvanishing from the local fields](TerminalRateHeckeTwists.lean) and [use the same twists at the cutoff](SpreadIndexTwistModels.lean).
 [Compute both twist factors from the local stacks](SpreadIndexComputedTwists.lean).
+[Derive the graph price together with the rank and translation bounds](SpreadIndexOrbitRank.lean).
 [Use one unit for the two global corrections](SpreadIndexUnitSample.lean).
 [Compute the ratios inside the sample field](TerminalRateHeckeTwistField.lean) and [supply the cyclic readings](TerminalRateHeckeSampleTwists.lean).
 [Use the uncorrected Gram comparison at the cutoff](SpreadIndexNormHeights.lean).

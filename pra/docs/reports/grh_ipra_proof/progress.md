@@ -10124,3 +10124,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Allow any invariant lattice in the local comparisons
 
 [An integral conjugate](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIntegralLattice.lean) gives determinant integrality. [The monic application](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicLattice.lean) lets the quotient and comparison tests use this criterion, including at primes where the chosen power basis is unsuitable.
+
+## Keep the price of the measured basis in the orbit theorem
+
+[The selection theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexOrbitRank.lean) obtains the rank fraction, translation count, nonempty rank interval and graph price from the same orbit data. The earlier rank bound is a projection.

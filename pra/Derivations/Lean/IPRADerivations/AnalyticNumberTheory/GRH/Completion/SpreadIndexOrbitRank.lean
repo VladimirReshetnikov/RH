@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexValues
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexWitness
 
 /-! # Rank bounds before the local coefficient tests
@@ -7,7 +8,7 @@ step count of the scalar comparison. The orbit estimates already force
 a nonempty selection before the trace or local coefficient tests. -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 2600000
+set_option maxHeartbeats 1300000
 set_option maxRecDepth 13500
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadRamifiedIndex.OrbitWitness
@@ -22,6 +23,10 @@ open PrimeRemainderCofinalPlaces (cutoffWithPlaces)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
 open PrimeWindowSupplyCofinal (cutoffWithSupply)
 open PrimeWindowTowerFinalSubstitution (supplyThreshold)
+open RationalGraphColumns (divisor)
+open TerminalIndexSplit (graphPrice)
+open SpreadRamifiedOrbit (selectionRanks)
+open private selectedParam from IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexWitness
 open RationalCyclicAction (retained)
 open RationalGreedySubspaceSelection (greedyRank greedyBasis greedy199Param translateBlockBody)
 open RationalMatrixAlgebra (matMul)
@@ -40,14 +45,19 @@ theorem orbitData_of_checks (h : Γ ⊢[PRAAx] w.checks S t D) :
     Γ ⊢[PRAAx] w.orbitData S t D :=
   .andI h.andE₁ (.andI h.andE₂.andE₁ h.andE₂.andE₂.andE₁)
 
-theorem rank_bounds
+theorem selection_with_graph
     (left : S.leftModulus = num 18480)
     (sources : Γ ⊢[PRAAx] source S.leftModulus S.twist ⋏ source S.rightModulus S.twist)
     (large : Γ ⊢[PRAAx] le (cutoffWithSupply supplyThreshold S t) cutoffCoordinate)
     (div : Γ ⊢[PRAAx] dvd S.leftModulus (two*(S.twist+one)))
     (bounds : Γ ⊢[PRAAx] le one D ⋏ le D (limit S cutoffCoordinate))
     (h : Γ ⊢[PRAAx] w.orbitData S t D) :
-    Γ ⊢[PRAAx] le one (w.selectedRank S t D) ⋏ le (w.selectedRank S t D) w.frame.trace.columns := by
+    let o := data S cutoffCoordinate t w.M (level S cutoffCoordinate t D)
+    let r := w.selectedRank S t D
+    let τ := w.scheduledSteps S t D
+    Γ ⊢[PRAAx] selectionRanks S cutoffCoordinate t w.M r w.frame.trace.columns τ w.maps.width ⋏
+      graphPrice o τ w.maps.width (divisor (w.selectedW S t D) w.maps.rows r) (var 0) := by
+  intro o r τ
   let b := w.maps
   let n := cutoffCoordinate
   dsimp only [orbitData,basicData,sourceShape,matrixData] at h
@@ -67,8 +77,21 @@ theorem rank_bounds
     b.G b.H b.E b.F b.Z b.scale b.order b.target b.width w.frame.trace.columns b.actionCode
     b.groupCode b.measurement b.rows sources places hM width fit period sym piv hN
     orbit dim room tests
-  exact sel.andE₂.andE₂
+  exact .andI sel (selected_values o τ b.width (translateBlockBody b.translations)
+    b.measurement b.G b.rows b.order b.target b.width (selectedParam w S t D)
+    sym piv hN (all_budgets b.G dim room tests))
 
+theorem rank_bounds
+    (left : S.leftModulus = num 18480)
+    (sources : Γ ⊢[PRAAx] source S.leftModulus S.twist ⋏ source S.rightModulus S.twist)
+    (large : Γ ⊢[PRAAx] le (cutoffWithSupply supplyThreshold S t) cutoffCoordinate)
+    (div : Γ ⊢[PRAAx] dvd S.leftModulus (two*(S.twist+one)))
+    (bounds : Γ ⊢[PRAAx] le one D ⋏ le D (limit S cutoffCoordinate))
+    (h : Γ ⊢[PRAAx] w.orbitData S t D) :
+    Γ ⊢[PRAAx] le one (w.selectedRank S t D) ⋏ le (w.selectedRank S t D) w.frame.trace.columns :=
+  (w.selection_with_graph S t D left sources large div bounds h).andE₁.andE₂.andE₂
+
+#print axioms selection_with_graph
 #print axioms rank_bounds
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadRamifiedIndex.OrbitWitness
