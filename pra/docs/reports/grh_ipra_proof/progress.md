@@ -8128,3 +8128,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Compare nonconsecutive samples with the full family
 
 [Group nonnegative terms by their decoded indices](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalEmbeddedSum.lean) to bound any nonempty subfamily admitting a left inverse. [The same bound holds for squared matrix norms](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalEmbeddedMass.lean). This permits subgroup elements at arbitrary positions in the regular representation.
+
+## Reducing local character and covariance calculations
+
+[Sum over one matrix factor](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixTupleSums.lean) with the other coordinate either unrestricted or fixed at zero. [The adjoint of an intertwining map](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalIntertwiningAdjoint.lean) intertwines the same isometries in reverse order, so covariance can be checked on the original amplitude map.
