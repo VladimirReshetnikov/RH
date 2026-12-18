@@ -23184,3 +23184,4 @@ import IPRADerivations.Algebra.DividedPowers.ThetaTruncationSharpness
 import IPRADerivations.Algebra.FiniteSeries.IsogenyPrecisionLoss
 import IPRADerivations.Algebra.FiniteSeries.TowerLosslessRead
 import IPRADerivations.Foundations.SignedPriceAccounting
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGramTransformFee
