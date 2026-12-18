@@ -9672,3 +9672,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Control prime support by integrality of an ambient action
 
 [The family support bound](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalLiftFamilyTail.lean) uses local integrality of the scaled projector times the operator. Restriction to the stable image introduces no new denominator primes.
+
+## Compute the products on the triangle of squares
+
+[The triangular product rules](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTriangleProduct.lean) lift multiplication, equality of rational values and nonvanishing from individual squares to the triangle. Row i uses exactly the first m − i − 1 entries.
