@@ -10485,3 +10485,7 @@ The curve rows and the read of the cleared source are not produced.
 ## One basis for a family of last-row changes
 
 [The Krylov basis](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedHessenbergCompanion.lean) identifies the family of last-row perturbations of a Hessenberg matrix with the companion family. [Conjugation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedConjugation.lean) preserves the intertwiner counts and support.
+
+## One inequality for the local comparisons
+
+[Balance the charges](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeBalancedRows.lean) by subtracting the realized projection fees from the original rows. [The scalar theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexTwistTarget.lean) now asks for one weighted inequality and the norm tests. The converse proves the weighted inequality is necessary for such a comparison.
