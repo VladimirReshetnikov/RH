@@ -22177,6 +22177,10 @@ import IPRADerivations.Analysis.Polynomials.Horner.SparseMatrices.Monomial
 import IPRADerivations.Analysis.Polynomials.Horner.SparseMatrices.Addition
 import IPRADerivations.Analysis.Polynomials.Horner.SparseMatrices.Coefficients
 import IPRADerivations.Analysis.Polynomials.Horner.SparseMatrices.Evaluation
+import IPRADerivations.Analysis.Polynomials.Horner.MultivariateMatrices.Monomial
+import IPRADerivations.Analysis.Polynomials.Horner.MultivariateMatrices.Isolation
+import IPRADerivations.Analysis.Polynomials.Horner.MultivariateMatrices.Slices
+import IPRADerivations.Analysis.Polynomials.Horner.MultivariateMatrices.Integral
 import IPRADerivations.Analysis.Polynomials.Horner.MonicDivision.RationalMonicResidueDeterminant
 import IPRADerivations.Analysis.Polynomials.Horner.MonicDivision.RationalMonicResidueTable
 import IPRADerivations.Analysis.Polynomials.Horner.MonicDivision.RationalMonicResiduePadding
@@ -23366,6 +23370,8 @@ import IPRADerivations.Analysis.Polynomials.Valuations.CyclotomicPowers.Evaluati
 import IPRADerivations.Analysis.Polynomials.Valuations.CyclotomicPowers.Transfer
 import IPRADerivations.Analysis.Polynomials.Valuations.CyclotomicPowers.Specialization
 import IPRADerivations.Analysis.Polynomials.Valuations.CyclotomicPowers.Norm
+import IPRADerivations.Analysis.Polynomials.Valuations.CyclotomicMultivariate.Points
+import IPRADerivations.Analysis.Polynomials.Valuations.CyclotomicMultivariate.Update
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.GaussianRationalAbel
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.WeightedSums.GaussianMonotoneDropSum
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.WeightedSums.GaussianCenteredProduct

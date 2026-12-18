@@ -10762,3 +10762,7 @@ Inputs left: reduced rows per form in the residue packet, the order condition, t
 ## Signed splitting with a fixed charge
 
 [The scaled floor identity](../../../Derivations/Lean/IPRADerivations/Foundations/SignedFloorOffset.lean) computes the exact cost of subtracting a fixed charge before splitting an integer budget into equal shares. For a unit charge, the per-share loss is at most one, even for negative budgets.
+
+## Coordinatewise evaluation
+
+[The sparse polynomial identities](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Horner/MultivariateMatrices/Slices.lean) pass to a univariate Horner calculation when the selected input commutes with the later ones. [The point calculation](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Valuations/CyclotomicMultivariate/Update.lean) changes just the selected coordinate.
