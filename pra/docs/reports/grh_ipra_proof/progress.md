@@ -8676,3 +8676,7 @@ Compiled alone against a cache built from the tree at `7fb623a1d` plus older obj
 ## Verify all prime tests by one equality on the short basis
 
 [Agreement on the pivot columns](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalImageAgreement.lean) suffices to compare the lift with an integer linear map on the measured values. [The resulting test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisIntegralLift.lean) allows rational pivot coordinates. [The computed local lift](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexReadoutLift.lean) passes all raw prime tests with a zero extra clearing cost in this case. This condition is sufficient and may cost more in the archimedean estimates than using a proper restriction.
+
+## Calculate both scalar ratios from the initial lists
+
+[The primary prices](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexPrimaryPrices.lean) are independent of the appended ratios when the addresses are in range. At primes below a chosen cutoff, the [volume denominator](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexVolumeTests.lean) spends the available right-hand allowance. [The determinant reduction](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexRegularConstants.lean) requires the address test, two primary inequalities and the geometric and size estimates with those ratios.
