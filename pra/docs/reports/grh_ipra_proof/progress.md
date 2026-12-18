@@ -8720,3 +8720,7 @@ Both elaborated alone, exit 0, no warnings, standard axioms; the completion modu
 ## Reduce prefix cancellation to permutations and lift counts
 
 [The block sum](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnBlockSum.lean) ranges over a square block and a rectangular block. [Successive permutation averages](../../../Derivations/Lean/IPRADerivations/Combinatorics/PermutationRecurrence.lean) make the first total zero and keep it zero. [The block criterion](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnBlockLifts.lean) applies this when the counts, invariance and perturbation maps are given, and covers empty support separately. Constructing those maps and counts for the actual weight remains open.
+
+## Remove the local source assumptions from the paired criterion for RH
+
+[The generated witness](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryGeneratedSource.lean) now separates the local tests from the global conditions. [The paired construction](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySeededSource.lean) proves the former at each request, using an arbitrary positive copy count. The conditional theorem `rh_of_paired_sources` still needs the seed ranks, both Gaussian measurements, the retained Gram test, the Gaussian bound and the determinant tests at both queries. No choice satisfying those hypotheses has yet been proved to exist.

@@ -79,10 +79,9 @@ theorem source_of_raw (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) r.N)
   simp only [span_eq,cols_eq,width_eq]
   exact g.lift.tests_of_raw a fields.andE₁.andE₁ fields.andE₂.andE₁ Common.one_le_two lift
 
-/-- The source, determinant and error bounds are all tested on the
-constructed data. Positivity of the sampled width is part of the
-source test. -/
-def generatedTests :=
+/-- The conditions left once the source tests have been constructed.
+All bounds use the actual generated columns. -/
+def globalTests :=
   let v := u.generated r
   let e := v.data.projection.span
   let g := projected r (v.weighted.model r)
@@ -94,7 +93,10 @@ def generatedTests :=
     gaussianMeasurements r v.data v.seeds v.W v.s v.models v.args false ⋏
     retainedGramTest r v.data v.W v.s v.models v.args ⋏
     gaussianBound v.W e.N v.s g.projection.columns (base S cutoffCoordinate t) e.args ⋏
-    u.rawSource r ⋏ g.determinantTests S t D
+    g.determinantTests S t D
+
+/-- Positivity of the sampled width is part of the source test. -/
+def generatedTests := u.rawSource r ⋏ u.globalTests r
 
 theorem generated_tests (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) r.N)
     (h : [r.supplyGuard r.tailOrder] ⊢[PRAAx] u.generatedTests r) :
@@ -103,8 +105,8 @@ theorem generated_tests (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) r.N
   let a := querySpan r u.data.projection.span
   have fields := query_fields r u.data hN
   have read := a.reads_source u.data.projection.scale u.W u.s fields.andE₁.andE₁ fields.andE₂.andE₁
-  dsimp only [generatedTests] at h
-  ipra_rcases h as ⟨ranks,left,right,residual,bound,raw,det⟩
+  dsimp only [generatedTests,globalTests] at h
+  ipra_rcases h as ⟨raw,ranks,left,right,residual,bound,det⟩
   have src := u.source_of_raw r hN raw
   have gram := gram_of_retained r v.data v.seeds v.W v.s v.models v.args hN residual
   refine .andI ranks (.andI read (.andI ?_ (.andI bound (.andI src det))))
