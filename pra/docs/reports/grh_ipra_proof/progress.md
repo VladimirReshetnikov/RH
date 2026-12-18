@@ -8976,3 +8976,9 @@ Both elaborated alone at the first attempt, exit 0, no warnings, standard axioms
 ## Allow a subspace of the average range
 
 [The unnormalized moment on a smaller range](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianSubrangeMoment.lean) is at most the original correlation times the group order. [The squared loss from reducing the rank](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalRestrictedDensity.lean) fits the allowance if the retained support size M satisfies `(L + 3) N ≤ (L + 4) M`, with `L = b^4`. This makes it possible to consider widths divisible by a prescribed factor. The subspace and its isometry must still be constructed.
+
+## Gram routes of the tower from a root in the residue packet
+
+`tower_projection_of_fourier` (in `TerminalNullCouplingThetaTowerProjected`): the tower hypothesis from a root of order H with separated powers in the residue packet, the labels and residues of the network, the scale condition, and the equation with the gap family of the Fourier forms. It composes `tower_projection_of_gap_family` with `gram_routes_of_fourier`, which holds for any monic relation; in degree one an auxiliary field had to be adjoined (`field_routes`).
+
+Not constructed: the root, the network data, the equation with the gap family.
