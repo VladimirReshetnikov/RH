@@ -9680,3 +9680,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Reserve the comparison table before choosing the mesh
 
 [The reserve](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckePadding.lean) inserts equal positive and negative parts into the volume row. The schedule then pays for the prescribed table while all signed prices stay unchanged. [The reading theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexReservedGeometry.lean) recovers the original chart at its original precision.
+
+## Use the divisor logarithm at the actual precision
+
+[The exact divisor estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeExactDivisor.lean) uses the harmonic lower estimate and a reciprocal product over prime factors. It takes a bound on the logarithm of the divisor directly, with the existing mesh condition.
