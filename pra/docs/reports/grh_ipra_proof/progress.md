@@ -10708,3 +10708,9 @@ None of the inputs is produced.
 ## A single row of a proper companion block
 
 [The primary line theorem](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteFields/Words/PrimaryLine.lean) cancels the first-row average for an invertible companion block with a nonempty quotient. The proof passes through the full rectangle, reindexes it and cancels the uniform repeats.
+
+## One test on the curve series, over the tower
+
+[TerminalNullCouplingThetaTowerSeriesJet](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerSeriesJet.lean): `matrix_twists_of_packet_series`, `tower_projected_jet_of_series_rows`, `original_jet_of_series_rows`, `comparison_of_series_rows`. The twist relation at each form is replaced by one `seriesTest` on the curve series over the tower packet. `tower_projected_jet_of_matrix_core` takes the twist relations only for 1 ≤ d.
+
+Inputs left: reduced rows per form in the residue packet, the order condition, the slope check, the test on the curve series, the entry equality with its integrality bound. The criteria prove the integral twist over their own packets; transporting it to the tower packet is not done.
