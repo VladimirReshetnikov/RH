@@ -8954,3 +8954,13 @@ All three modules elaborated alone, exit 0, no warnings, standard axioms.
 ## Derive the initial count for a sum of companion blocks
 
 [Each block](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteFields/Words/CompanionBlocks.lean) contributes one arbitrary field element to the intertwiner space. [The primary norm reduction](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCompanionNorm.lean) now constructs the invertible matrix, the prefix stability and the lower stages of the count from the polynomial data and split maps. Class and weight profiles, frame counts, the last lift and top weight remain inputs.
+
+## The tower projection reaches the projected coupling and the gap family
+
+[TerminalNullCouplingThetaPrimeExponent](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaPrimeExponent.lean), `prime_exponent_projected`: in any packet of modulus p and width I, the word table of the coupling exponent is `projectedCoupling` at width I. No projection is involved.
+
+[TerminalNullCouplingThetaTowerProjected](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerProjected.lean): `tower_projection_of_projected` (the tower hypothesis from the equation of the residue jet of the exponent with `projectedCoupling` at the width of the residue packet) and `tower_projection_of_gap_family` (from the equation with a gap family and the Gram routes of `network_resolution`, over any monic relation of that width).
+
+The equation with the gap family and the Gram routes stay hypotheses; no network is constructed.
+
+Both elaborated alone at the first attempt, exit 0, no warnings, standard axioms, against the cache built from the tree at `7fb623a1d` plus older objects.
