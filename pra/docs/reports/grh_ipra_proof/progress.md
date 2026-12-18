@@ -8840,3 +8840,7 @@ Compiled alone against the cache built from the tree at `7fb623a1d` plus older o
 ## Derive the retained isometries from stability
 
 [The range projector](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianStableColumns.lean) intertwines the compressed action and the original one when the Gram equation holds and the projector commutes with the action. [At an ordinary request](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCompressionTests.lean) this supplies the Gaussian tests given the axis traces. The full orbit and determinant inequalities still have to be proved.
+
+## Cancel a common scalar in the joint determinant price
+
+[Signed weights](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalPrescribedWeight.lean) can move a prescribed local valuation into a scalar correction. [Scaling both prefixes](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Determinants/RationalEmbedding/RationalDiagonalPrice.lean) by the reciprocal of a shared nonzero factor cancels its full power in the product of the two determinants. The joint price still needs to be compared with the available geometric bound.
