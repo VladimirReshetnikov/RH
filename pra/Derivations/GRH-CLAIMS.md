@@ -10523,7 +10523,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/SpreadSplitFieldCatalog`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFieldCatalog.lean) | `catalog_hit` locates each accepted word at the position of its first unit root in the ordered leader list. |
 | [`GRH/Completion/SpreadSplitFieldCount`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFieldCount.lean) | `word_count` proves that the degree times the root test count is exactly Euler’s totient of the group order. |
 | [`GRH/Completion/SpreadSplitFieldCensus`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFieldCensus.lean) | `census_closed` proves the exact size and primitivity of the bounded selection for every prime and every positive degree in iPRA. |
-| [`GRH/Completion/SpreadSplitGreenDensity`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitGreenDensity.lean) | `Green.density` uses the normalized singular count to bound the fraction of invertible tuples from below by `(1 − N/p)^s` for `N ≥ 2` and `2s ≤ p−1`. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitGreenDensity`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitGreenDensity.lean) | `Green.density` uses the normalized singular count to bound the fraction of invertible tuples from below by `(1 − N/p)^s` for `N ≥ 2` and `2s ≤ p−1`. |
 | [`GRH/Completion/SpreadSplitGreenStaircase`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitGreenStaircase.lean) | `Green.matrix_volume` recovers the ambient matrix volume by squaring the staircase product and adjoining the diagonal. |
 | [`GRH/Completion/SpreadSplitGreenWeight`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitGreenWeight.lean) | `Green.weight` bounds the identity contribution from below using only a lower bound on the degree. |
 | [`GRH/Completion/SpreadSplitGreenSum`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitGreenSum.lean) | `Green.contribution` sums the lower bounds for the squared degrees over the good tuples. |
@@ -14283,7 +14283,7 @@ determinant argument.
   at its root. The [exact count](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFieldCount.lean)
   identifies the number of accepted words with the number of
   unit-orbit leaders. In dimension at least two, the
-  [density bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitGreenDensity.lean)
+  [density bound](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitGreenDensity.lean)
   controls the [sum of squared degrees](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitGreenSum.lean)
   computed from [unit counts](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitGreenDenominator.lean).
   The [one-prime theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselLevel.lean)

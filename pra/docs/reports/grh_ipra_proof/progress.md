@@ -8882,3 +8882,7 @@ Both elaborated alone, exit 0, no warnings, standard axioms; the completion modu
 ## Charge the two selected blocks separately
 
 [The signed costs](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexUniformPrices.lean) give a scalar on each block. Their product raised to the selected rank supplies the volume correction. [The graph estimates](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexUniformBasis.lean) use the same basis on both sides. [The projected weights](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexUniformCosts.lean) only need bounds on the original reader.
+
+## Keep the exact loss from singular tuples
+
+[The singular count](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSingularDensity.lean) implies that the ratio of all tuples to invertible ones is at most `(L + 1)/L` whenever `(L + 1)s ≤ p − 1` and `L ≥ 1`. [The same factor](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSingularCounts.lean) bounds the sum of basis counts, with repetitions allowed.

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitFieldPrime
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.SpreadSingularDetection
 
 /-! The normalized kernel count gives a lower bound on the
 proportion of invertible tuples. For N ≥ 2 and 2s ≤ p−1 its
@@ -55,7 +55,7 @@ theorem combine (G D V : PTm n) (hp : Γ ⊢[PRAAx] le two p)
       exact hp
     · ipra_le! with [eq_add_of_le high,hn]
   have a := decay hp hw hs
-  refine Common.mul_cancel_le (SpreadClassMass.pred_pos hp) ?_
+  refine Common.mul_cancel_le (Order.le_of_lt_succ (le_congr (.eqRefl _) (Common.pos_of_two_le hp) hp)) ?_
   ipra_rw [← part] at loss
   ipra_rw [← part]
   ipra_le 𝔞 (G+D)*sl a + 𝔞 (pw p s)*sl loss

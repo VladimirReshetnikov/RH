@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitGreenDensity
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitFieldPrime
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.SpreadSplitGreenDensity
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitGreenStaircase
 
 /-! Bound the identity coefficient of each tuple from its

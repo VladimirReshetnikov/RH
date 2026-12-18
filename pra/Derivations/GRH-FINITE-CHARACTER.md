@@ -869,7 +869,7 @@ applies for $N ≥ 2$. Write $B=p^N$, $F=B^s$ and
 $U=(∏_{0≤i<N}p^i)^s$. The [staircase identity](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitGreenStaircase.lean)
 gives the number of all matrix tuples as $V=U^2 F$. Let $G$
 count the invertible tuples. For $2s ≤ p-1$ and $w=(p-N)^s$
-with truncated subtraction, [the singular count implies](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitGreenDensity.lean)
+with truncated subtraction, [the singular count implies](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitGreenDensity.lean)
 $Vw ≤ G p^s$. This follows by multiplying the loss estimate
 $(p-1)(V-G) ≤ sV$ by $p^s$ and using
 $(p-1)w+s p^s ≤ (p-1)p^s$. This argument avoids an exact
