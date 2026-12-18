@@ -10511,3 +10511,7 @@ The curve rows, the equation for each factor and the read of the product are not
 ## Compute the dual in the paired scalar theorem
 
 [The paired grid](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexPairedGrid.lean) uses the rational solver directly. [The scalar theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexTwistTarget.lean) takes a rank assertion about the original polynomial columns. The polynomial dual and both grids are computed internally.
+
+## Synthetic division at two commuting matrices
+
+[Deflation](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Horner/MatrixTables/Synthetic.lean) stores the padded quotient for a later division. [The two-point formula](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Horner/MatrixTables/TwoPoints.lean) gives Q(B)(A − B) = P(A) − P(B) for commuting nodes A and B and arbitrary coefficient matrices.

@@ -22046,6 +22046,8 @@ import IPRADerivations.Analysis.Polynomials.Horner.MatrixTables.Adjacent
 import IPRADerivations.Analysis.Polynomials.Horner.MatrixTables.Columns
 import IPRADerivations.Analysis.Polynomials.Horner.MatrixTables.Integral
 import IPRADerivations.Analysis.Polynomials.Horner.MatrixTables.Slices
+import IPRADerivations.Analysis.Polynomials.Horner.MatrixTables.Synthetic
+import IPRADerivations.Analysis.Polynomials.Horner.MatrixTables.TwoPoints
 import IPRADerivations.Analysis.Polynomials.Horner.MonicDivision.RationalMonicResidueDeterminant
 import IPRADerivations.Analysis.Polynomials.Horner.MonicDivision.RationalMonicResidueTable
 import IPRADerivations.Analysis.Polynomials.Horner.MonicDivision.RationalMonicResiduePadding
