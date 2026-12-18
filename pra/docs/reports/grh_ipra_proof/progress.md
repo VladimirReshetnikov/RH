@@ -10668,3 +10668,7 @@ None of the inputs is produced. The seed and twist-cycle stages are not written 
 [TerminalNullCouplingThetaTowerSeedJet](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerSeedJet.lean): `computed_of_hom_seed`, `computed_of_hom_twisted`, `comparison_of_seed_rows`, `comparison_of_twisted_rows` (with the statements for the projection data and the original jet). Every stage of the degree-one chain between the curve rows and the comparison now has a counterpart over the tower.
 
 None of the inputs is produced.
+
+## One global unit for the refined rounding
+
+[The original-scale comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexResponseBudget.lean) uses the fact that the selected rank does not exceed the column count. The scheduled refinement absorbs three ticks per selected column in one unit of the original total allowance. One original-scale ceiling tick per column remains.
