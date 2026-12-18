@@ -9700,3 +9700,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Remove powers of local units from a product comparison
 
 [The valuation rule](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/UnitRatios.lean) compares two rational products divided by powers of local units. Both the multiplier and the ratios can be given by equal rational values.
+
+## Derive the chain comparison from the two diagrams
+
+[The comparison by images](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeDiagram.lean) computes both normalized products and verifies the charges on every individual lift using the same reference compression. The scalar comparison and the identification of the original row still enter separately.
