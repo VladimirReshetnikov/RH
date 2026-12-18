@@ -8848,3 +8848,7 @@ Compiled alone against the cache built from the tree at `7fb623a1d` plus older o
 ## Construct all coset steps from the two matrix blocks
 
 [The lower output](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLower.lean) sums the fixed matrices times the coefficient matrices read from the packed candidate. [All comparison steps](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMapSteps.lean) follow from the scalar action, one initial intertwiner count and splitting rows. These three inputs, the final kernel identification and the support test remain to be constructed.
+
+## Express the two trace tests on the ambient kernel
+
+[Cyclically permuting the factors](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianCompressionTrace.lean) expresses the real trace using the real part of the ambient kernel. [The ordinary trace conditions](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCompressionTrace.lean) are equivalent to two sums along single-factor translations. An explicit kernel with the required values and an orthonormal factorization still have to be constructed.
