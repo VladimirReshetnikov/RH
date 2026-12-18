@@ -8914,3 +8914,7 @@ Both elaborated alone at the first attempt, exit 0, no warnings, standard axioms
 ## Apply the ratio at both ordinary primes
 
 [The ordinary query](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryReferenceRatio.lean) supplies both precision inequalities at `L = b^4`. The product bound has loss `3/L`. Separately, [the squared norm of a compression](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianRangeEnergy.lean) is the trace of `Kᵀ U K Uᵀ` when the range projector equals `K ⊗ I₂`.
+
+## Remove the exceptional column from the ordinary determinant criterion
+
+[The two scalar multipliers](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexUniformOrbit.lean) give the local readings on the entire selected basis. [The resulting ordinary check](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryUniformSource.lean) requires the raw source, global inputs and uniform tests. This route dispenses with the live filling entry and its separate first-column price.
