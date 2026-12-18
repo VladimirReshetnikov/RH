@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,661 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,662 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -291,6 +291,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Bound a common multiplier from two residue orders](TerminalRateHeckePaired.lean).
 [Combine all five finite rows on the prescribed schedule](TerminalRateHeckeRatioRows.lean).
 [Read the two cyclic observations](TerminalRateHeckeEvaluation.lean) and [assemble the product tests](TerminalRateHeckeRatioParts.lean).
+[Supply the paired constant at the scheduled level](TerminalRateHeckeConstant.lean).
 [Bound denominator primes before multiplying the factors](TerminalRateHeckeTail.lean).
 [Bound the squared logarithm in the single-lift cost](TerminalRateHeckeLog.lean).
 [Bound the original coset input columns](OrdinaryQueryCosetGram.lean) using the clearing multiplier and place count.

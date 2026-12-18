@@ -9852,3 +9852,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Obtain both local allowances from cyclic actions
 
 [Paired evaluations](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimePairedEvaluation.lean) track a common ramification index. [Cyclic difference observations](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeCyclicEvaluation.lean) give the valuation bounds. The [scheduled product tests](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeRatioParts.lean) use those observations together with the norm, projection and pairing estimates. The action and comparison data are hypotheses.
+
+## Pass the observations to the two norm comparisons
+
+[Evaluation ratios](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeEvaluationRatios.lean) now produce both chain and auxiliary norm tests under the proportionality hypotheses. [Paired inputs](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeConstant.lean) supply the common scalar factors. The [pullback diagram](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPulledDiagram.lean) accepts general comparison matrices. These results still require the arithmetic operators and their norm identities.
