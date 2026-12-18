@@ -10060,3 +10060,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Detect a fixed point from a single coefficient
 
 [The cyclic action test](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicTorsion.lean) uses powers in a monic quotient. Over a domain, a coefficient differing from the unit rules out a nonzero fixed vector for multiplication.
+
+## Compare determinants by origin sums of powers
+
+[The power test](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSpanPowerTrace.lean) obtains equality of ranks from the two projector traces. It then compares the powers only through that rank. The operators need no common multiplication table.
