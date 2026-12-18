@@ -10840,3 +10840,9 @@ Curve inputs left over the tower, none depending on the form: the correction map
 ## Aggregate valuations at the paired grid
 
 [The paired scalar comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexAggregateTarget.lean) uses the computed single response rate and allows the local rows and power to depend on the extent of the two ratios. The coefficient rank, polynomial bounds, local tests and indexed price comparison remain hypotheses.
+
+## The lifted matrix of the Fourier forms over the tower
+
+[SectionTaylorForm](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/SectionTaylorForm.lean): `linear_form_of_reduction`, `network_form_of_reduction`, `map_taylor_section_form`. [TerminalNullCouplingThetaTowerSectionJet](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerSectionJet.lean): `towerFormMatrix`, `hom_reduced_rows_of_section`, `tower_projected_jet_of_section_rows`, `original_jet_of_section_rows`, `comparison_of_section_rows`. The matrix assumed by `comparison_of_matched_rows` is constructed, so the theorems have no matrix parameter.
+
+Inputs of `comparison_of_section_rows` that concern the curve: the correction maps to the reduced series, the slope check, the test on the curve series. Also assumed: the order condition on the correction, the entry equality with its integrality bound. None is produced.

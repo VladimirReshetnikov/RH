@@ -1395,6 +1395,13 @@ homomorphism sends the Taylor value of a family of coefficients at a linear
 form in the packed variables to the evaluation of the image coefficients at
 the image form (`map_taylor_network_form`).
 
+[SectionTaylorForm](SectionTaylorForm.lean) shows that a linear form depends on
+its coefficients only through their reductions (`linear_form_of_reduction`,
+`network_form_of_reduction`) and, for a map `ψ` with `g ∘ ψ` the reduction,
+computes the image under `g` of a Taylor value at the form whose row is the
+image under `ψ` of a row of a matrix over the target
+(`map_taylor_section_form`). The entries of the matrix need not be reduced.
+
 [FourierProduct](FourierProduct.lean) transports the product over an
 entire orbit when the input series is given by a scalar program.
 
