@@ -22754,6 +22754,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Local.RationalGramDefect
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalSelectedColumns
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalCompletionGain
 import IPRADerivations.Analysis.FiniteOperations.FiniteSums.SignedBlocks
+import IPRADerivations.Analysis.FiniteOperations.FiniteSums.SignedUniform
 import IPRADerivations.Analysis.FiniteOperations.FiniteSums.SignedRuns
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalShortBlock
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalDeterminantMenu

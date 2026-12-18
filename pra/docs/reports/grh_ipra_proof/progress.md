@@ -9504,3 +9504,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Use the same compensation on both sides of the product formula
 
 [The compensated multiplier](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalLiftCompensation.lean) has an archimedean cost from three scalar bounds. Its finite cap follows from a test pairing, the restricted projection and the Gram gain.
+
+## Add a uniform estimate over a rectangle
+
+[Paired signed sums](../../../Derivations/Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/SignedUniform.lean) allow the scalar and the row of an array to offset each other separately at each index. The resulting bound holds with the array summed by columns.
