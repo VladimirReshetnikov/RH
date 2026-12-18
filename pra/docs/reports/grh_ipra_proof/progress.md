@@ -8894,3 +8894,11 @@ Both elaborated alone, exit 0, no warnings, standard axioms; the completion modu
 ## Bound the reference energy by 1 + 1/L
 
 [The normalized chain phase](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitNormalizedMass.lean) has correlation exactly `basisSum / basisDen`, with positive denominator. [The sharpened estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitCorrelationRatio.lean) proves `L × meanEnergy ≤ L + 1` whenever `(L + 1)s ≤ p − 1` for prime p. It uses the original computed charts and counts.
+
+## The tower projection from the residue packet
+
+[TowerResidueHomLead](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/TowerResidueHomLead.lean) (general): `tower_residue_hom_of_lead` and `tower_residue_hom_prime_power`, the residue map of the tower packet as a coefficient homomorphism from the two conditions on the coefficients of the defining polynomial.
+
+[TerminalNullCouplingThetaTowerExponent](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerExponent.lean), `tower_projection_of_residue`: `towerProjection` from the equation, in the residue packet, of the residue jet of the exponent with the coupling exponent of the residue packet with the residues of the coefficients. The counterpart of `projection_of_routed_sum` for a residue field of any degree. The equation itself stays a hypothesis.
+
+Both elaborated alone at the first attempt, exit 0, no warnings, standard axioms; the completion module against the cache built from the tree at `7fb623a1d` plus older objects.

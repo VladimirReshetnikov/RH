@@ -2003,3 +2003,8 @@ image of the image (`jet_map_compose`); series that agree modulo p have the same
 [JetMapWordSums](JetMapWordSums.lean): a coefficient homomorphism maps the word table of a packed sum
 to the word table of the sum with the same body in the target packet, when it does so for every
 summand (`jet_map_word_sum`).
+
+[TowerResidueHomLead](TowerResidueHomLead.lean): the residue map of a ramified tower is a coefficient
+homomorphism when the defining polynomial has leading coefficient one modulo q and coefficients
+divisible by q above its degree (`tower_residue_hom_of_lead`); the form at q = p^k
+(`tower_residue_hom_prime_power`).
