@@ -9708,3 +9708,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Address the factors by an ordinary square index
 
 [The flat product](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTriangleFlat.lean) stores the entry at i m + j when i + j + 1 < m. The remaining positions are rational units. The product agrees with the triangular program, including at size zero.
+
+## Combine the scheduled norm and projection estimates
+
+[The main rows](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeProjection.lean) now use the scheduled comparison and projection hypotheses, leaving three other family bounds. [The four-factor inequality](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeProjectionRatio.lean) separates the local inverse Gram ratio into the projection term and the remaining factors.
