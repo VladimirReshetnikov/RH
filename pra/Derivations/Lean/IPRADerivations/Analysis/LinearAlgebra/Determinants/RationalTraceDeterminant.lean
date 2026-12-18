@@ -76,7 +76,7 @@ def sameTraces (A B m : PTm n) := Fm.all (lt (var 0) (Syn.shift m) ⟶
     (matTrace (power (Syn.shift B) (Syn.shift m) (succ (var 0))) (Syn.shift m)))
 ipra_subst sameTraces [Syn.subst_shift,Syn.shift_subst,subst_rationalEq,subst_matTrace,subst_power]
 
-theorem trace_at {j : PTm n} (h : Γ ⊢[PRAAx] sameTraces A B m) (hj : Γ ⊢[PRAAx] lt j m) :
+theorem power_trace_at {j : PTm n} (h : Γ ⊢[PRAAx] sameTraces A B m) (hj : Γ ⊢[PRAAx] lt j m) :
     Γ ⊢[PRAAx] rationalEq (matTrace (power A m (succ j)) m) (matTrace (power B m (succ j)) m) := by
   unfold sameTraces at h
   ipra_specialize h at j as e with [hj] using [subst_rationalEq,subst_matTrace,subst_power]
@@ -89,7 +89,7 @@ theorem embedded_traces (h : Γ ⊢[PRAAx] sameTraces A B m) :
   ipra_scope j sh Δ shifting [A,B,m]
   have f (X : PTm (n+1)) := RationalGaussianProduct.trace_embedding
     (RationalGaussianProduct.powers (Γ := Δ) (succ j) (RationalGaussianProduct.standard X m' m'))
-  exact (f A').eqSymm.eqTrans ((embed_equal _ _ (trace_at h hj)).eqTrans (f B'))
+  exact (f A').eqSymm.eqTrans ((embed_equal _ _ (power_trace_at h hj)).eqTrans (f B'))
 
 theorem determinant_of_traces (h : Γ ⊢[PRAAx] sameTraces A B m) :
     Γ ⊢[PRAAx] rationalEq (determinant A m) (determinant B m) :=

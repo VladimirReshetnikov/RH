@@ -10008,3 +10008,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Require support of a quotient instead of a small numerator
 
 [The factorial criterion](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Factorization/FactorialPrimeRange.lean) tests whether every prime at or above the cutoff divides the numerator to at most its multiplicity in the denominator. [The price comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeFlatPrices.lean) now accepts this condition even for arbitrarily large numerators.
+
+## Compute the norm of a rational change of basis
+
+[The padded action](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicScalarIndex.lean) gives the determinant raised to the degree. Its valuation therefore scales the original index by exactly that degree.
