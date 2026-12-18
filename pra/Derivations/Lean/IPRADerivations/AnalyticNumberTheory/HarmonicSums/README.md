@@ -2,14 +2,14 @@
 
 Back to [`AnalyticNumberTheory/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **23 Lean modules** across 2 subdirectories. Elementary harmonic-sum bounds and the constructive divergence of prime reciprocals.
+This directory contains **24 Lean modules** across 2 subdirectories. Elementary harmonic-sum bounds and the constructive divergence of prime reciprocals.
 
 ## Subdirectories
 
 | Subdirectory | Lean files | Focus |
 |---|---:|---|
 | `Elementary/` | 12 | Harmonic sum identities, Abel summation, and logarithmic power-of-two bounds. |
-| `PrimeReciprocals/` | 11 | [Signed prime columns](PrimeReciprocals/PrimeLogarithmColumn.lean). [Signed logarithmic heights](PrimeReciprocals/RationalPrimeProductLogarithm.lean). Factor-vector reconstruction, local factors, and Euler domination proving ∑_{p ≤ N} 1/p diverges quantitatively. |
+| `PrimeReciprocals/` | 12 | [Combine signed heights before rounding](PrimeReciprocals/SignedPrimeHeight.lean). [Signed prime columns](PrimeReciprocals/PrimeLogarithmColumn.lean). [Signed logarithmic heights](PrimeReciprocals/RationalPrimeProductLogarithm.lean). Factor-vector reconstruction, local factors, and Euler domination proving ∑_{p ≤ N} 1/p diverges quantitatively. |
 
 ## Catalog
 

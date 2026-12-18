@@ -9484,3 +9484,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Control an inverse Gram factor by two test pairings
 
 [The projected pairing formula](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalProjectedPairing.lean) works in arbitrary rank. The valuation cost for the projection can be restricted to the span of the right test columns.
+
+## Combine local heights before rounding
+
+[Signed height bounds](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeHeight.lean) compose under products with arbitrary natural powers. Both components can be signed. A primewise comparison and an archimedean comparison suffice to transfer the result to the original table.

@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.SignedWeightedSum
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGainWeight
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalPlaceTransfer
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalGainCommonScale
@@ -66,10 +67,6 @@ theorem from_column (g l d w : PTm 2) (N x D Q U V : PTm n) (b : ZT n)
   have paid := zle_trans required (zle_scale D (cleared_column_gain g l d w N x Q U V hQ hd loss rounding))
   apply zle_scale_cancel hQ
   ipra_zle zsl paid
-
-theorem at_variable (f : PTm 1) : scalarAt f (var 0) = f := by
-  have η : (fun _ : Fin 1 => (var 0 : PTm 1)) = var := by funext i; fin_cases i; rfl
-  simp only [scalarAt,η,Syn.subst_id]
 
 def harmonic (a : ZB) (N D : PTm 1) :=
   let M := charge a N (var 0) D

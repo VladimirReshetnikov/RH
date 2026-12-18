@@ -32,6 +32,14 @@ end SignedGammaWindowSelection.Grid
 open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 open TerminalGainFold (weighted)
 
+namespace TerminalGainPrice
+
+theorem at_variable (f : PTm 1) : scalarAt f (var 0) = f := by
+  have η : (fun _ : Fin 1 => (var 0 : PTm 1)) = var := by funext i; fin_cases i; rfl
+  simp only [scalarAt,η,Syn.subst_id]
+
+end TerminalGainPrice
+
 namespace TerminalGainCopies
 
 def copies (a : ZB) (c : PTm 1) := weighted a (scalarAt c (var 1))
