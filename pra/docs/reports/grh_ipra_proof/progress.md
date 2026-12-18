@@ -10396,3 +10396,7 @@ The curve rows and the read carry the curve and are not produced. The array with
 ## Sum the Ramanujan weights on proper residue fibers
 
 [Signed reindexing](../../../Derivations/Lean/IPRADerivations/Foundations/SignedReindex.lean) and [shifted residues](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Factorization/ShiftedResidue.lean) give [cancellation within every class modulo a proper divisor](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ResidueSum.lean). The intended application is to norm fibers of a cyclic field action.
+
+## Measure torsion shifts by lattice containment
+
+[The cyclotomic lattice identity](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclotomicLattice.lean) identifies the d-th power of the difference lattice with multiplication by p. [An explicit cutoff](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLatticeCutoff.lean) handles singular inputs. [The resulting gauge](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclotomicGauge.lean) gives the ultrametric estimates for the node and gap operations even when the algebra splits.
