@@ -9972,3 +9972,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Obtain the derivative and the trace recurrence
 
 [The sum of replaced columns](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/GaussianCharacteristicVariation.lean) satisfies the trace recurrence. [Inserting the identity](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/GaussianCharacteristicDerivative.lean) gives the derivative of the characteristic polynomial.
+
+## Specialize the price inputs to the norm models
+
+[The two indexed price tests](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeModelPrices.lean) compute their reserve from the same readings used for the level comparison. [An adjacent-ratio power](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeNormComparison.lean) suffices for the analytic comparison, including its rounding errors. [The level images](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeLevelNonzero.lean) ensure both quotients are nonzero.
