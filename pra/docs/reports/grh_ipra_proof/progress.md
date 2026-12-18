@@ -9408,3 +9408,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Verify the phase permutation
 
 [The packed rank](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitPhasePacking.lean) locates the two assembled factors and returns to the original grid index. [The two programs](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitPhasePermutation.lean) are inverse on the entire interval by finite injectivity and the size formula.
+
+## Evaluate the sample kernel in phase order
+
+[The common origin cancels](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalLocatedSample.lean) in a relative permutation. [In the phase ordering](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselPhaseBlock.lean), each matrix entry is the density times the two axis coefficients on the located factors.
