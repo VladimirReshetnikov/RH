@@ -11081,3 +11081,7 @@ The order condition and the slope check over the tower follow from the same stat
 ## First dependence in a block Krylov matrix
 
 [Bounded search](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedBlockKrylovSearch.lean) selects a positive number of independent blocks such that appending the next block causes dependence. The prefix and append identities are proved for the coded frames.
+
+## Split the product comparison into four contributions
+
+[The factor comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeProductFactors.lean) uses a natural cross multiplication and four logarithmic bounds. The trivial determinant pays the reserve once. The other three bounds concern the finite comparison, ramification and the main Hecke factors.
