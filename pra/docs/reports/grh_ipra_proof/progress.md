@@ -8512,3 +8512,7 @@ Compiled alone against a cache built from the tree at `7fb623a1d` plus older obj
 ## Compare simultaneous multiples of complementary divisors
 
 The [Möbius expansion of the coprimality mask](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Mobius/CoprimeMask.lean) and the [Ramanujan coefficients](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/Trace.lean) are shared arithmetic. For `P = ax = by > 0`, [duality](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Factorization/ComplementaryDivisors.lean) gives `xy count(P,x,y) = P count(P,a,b)` for simultaneous multiples in one period.
+
+## Generate the cyclically restricted source over the integers
+
+[Project the coefficients onto a rational kernel](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIntegralKernelProjector.lean). For a full source frame and commuting actions of positive common period, [the resulting columns](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCyclicGenerators.lean) recover every joint input using its original integral coefficients. Checking just their images implies the universal local test.
