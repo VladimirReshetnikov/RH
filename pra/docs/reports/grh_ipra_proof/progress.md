@@ -9220,3 +9220,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Construct the selected reference matrix with no separate rank hypothesis
 
 [The coordinate frame](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexUnitFrame.lean) leaves the orbit and selected basis unchanged. [Its fixed table has full column rank](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexPaddedRank.lean) from orbit data and the selected dimension bounds. [The auxiliary price of the padded matrix](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPaddedNorm.lean) is exactly 1/1 even for an empty tail. The selected determinant and the scalar corrections still have to fit the geometric allowance.
+
+## Identify the minimal polynomial fibers
+
+[Evaluation from the minimal quotient](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteFields/Orbits/OrbitMinimalEmbedding.lean) gives the Frobenius period in the ambient field. [The label comparison](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteFields/Orbits/OrbitMinimalFrobenius.lean) identifies elements with the same minimal relation as a single Frobenius orbit. This supplies the equivalence used for the primary census.

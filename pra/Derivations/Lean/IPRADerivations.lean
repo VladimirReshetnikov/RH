@@ -15604,6 +15604,7 @@ import IPRADerivations.Algebra.FiniteFields.Monic.MonicDescent
 import IPRADerivations.Algebra.FiniteFields.Orbits.OrbitPrimitive
 import IPRADerivations.Algebra.FiniteFields.Annihilators.AnnihilatorDisjoint
 import IPRADerivations.Algebra.FiniteFields.Monic.MonicCompare
+import IPRADerivations.Algebra.FiniteFields.Monic.MonicCycles
 import IPRADerivations.Algebra.FiniteFields.Orbits.OrbitFaithful
 import IPRADerivations.Algebra.FiniteFields.Annihilators.AnnihilatorLower
 import IPRADerivations.Algebra.FiniteFields.Orbits.OrbitUnique
@@ -15614,6 +15615,11 @@ import IPRADerivations.Algebra.FiniteFields.Orbits.OrbitWordProduct
 import IPRADerivations.Algebra.FiniteFields.Orbits.OrbitMinimalWord
 import IPRADerivations.Algebra.FiniteFields.Orbits.OrbitMinimalRelation
 import IPRADerivations.Algebra.FiniteFields.Orbits.OrbitMinimalField
+import IPRADerivations.Algebra.FiniteFields.Orbits.OrbitMinimalEmbedding
+import IPRADerivations.Algebra.FiniteFields.Orbits.OrbitMinimalUnique
+import IPRADerivations.Algebra.FiniteFields.Orbits.OrbitCycleEvaluation
+import IPRADerivations.Algebra.FiniteFields.Orbits.OrbitMinimalFrobenius
+import IPRADerivations.Algebra.FiniteFields.Orbits.OrbitMinimalDistinct
 import IPRADerivations.Algebra.FiniteFields.FormalDerivative
 import IPRADerivations.Algebra.FiniteFields.FrobeniusDegree
 import IPRADerivations.Algebra.PolynomialWords.MonicProjection
@@ -15621,6 +15627,7 @@ import IPRADerivations.Algebra.PolynomialWords.MonicProjectionProduct
 import IPRADerivations.Algebra.PolynomialWords.BinomialReduction
 import IPRADerivations.Algebra.PolynomialWords.BinomialProjection
 import IPRADerivations.Algebra.PolynomialWords.MonicRemainder
+import IPRADerivations.Algebra.PolynomialWords.MonicAddition
 import IPRADerivations.Algebra.FiniteFields.RootDegreeBridge
 import IPRADerivations.Algebra.FiniteFields.RootDegreeUpper
 import IPRADerivations.Algebra.FiniteFields.RootDegreeLower
