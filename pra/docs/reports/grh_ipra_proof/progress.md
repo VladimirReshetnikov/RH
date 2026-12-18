@@ -10016,3 +10016,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Pay both sides of the local change with the selected graph
 
 [The cost for two changes](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicPairedIndex.lean) is twice the degree times the valuation of the graph determinant. [The mixed-column gain](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexTwistGain.lean) follows from the price of that graph, the two factor comparisons and the column integrality tests.
+
+## Generate local evaluation data at the common clearing power
+
+[Replication of a cyclic operator](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCyclicCopies.lean) preserves its period and raises the difference determinant to the required power. [The local model](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeCyclic.lean) takes the base operators and divisibility tests. [The sample field](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeFixedMonic.lean) gives a special case using nonzero coefficients.
