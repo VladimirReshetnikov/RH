@@ -9704,3 +9704,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Derive the chain comparison from the two diagrams
 
 [The comparison by images](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeDiagram.lean) computes both normalized products and verifies the charges on every individual lift using the same reference compression. The scalar comparison and the identification of the original row still enter separately.
+
+## Address the factors by an ordinary square index
+
+[The flat product](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTriangleFlat.lean) stores the entry at i m + j when i + j + 1 < m. The remaining positions are rational units. The product agrees with the triangular program, including at size zero.
