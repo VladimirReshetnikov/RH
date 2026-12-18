@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.PrimeLogarithmTable
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderHarmonicEntryReadback
 import IPRADerivations.Analysis.Euler.Integration.Decay.Damping.GaussianEulerWeightedHalfDecay
 import IPRADerivations.Analysis.Euler.Integration.Incomplete.IntegerValues.GaussianEulerIncompleteFactorialDenominator
@@ -38,15 +39,12 @@ open RationalHarmonicIntervalProduct (finite_product_error)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def weight (M L i e : PTm n) := e*logNum M (fact L) i
-
 def covered (M L i e : PTm n) : Fm PTm n :=
   le one e ⟶ le one i ⋏ le (horizon i one M) L
 
 def close (M L P A E : PTm n) : Fm PTm n :=
   le one P ⋏ distanceBounded (embed (interval P one M)) (radiusPoint A (fact L)) (num 4*E) M
 
-ipra_subst weight [logNum, S]
 ipra_subst covered
 ipra_subst close
 

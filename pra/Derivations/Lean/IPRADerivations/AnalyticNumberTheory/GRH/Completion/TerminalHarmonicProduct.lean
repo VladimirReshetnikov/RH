@@ -16,33 +16,14 @@ open LeanProofs.IPRA.Analysis
 open GaussianDominantPairAlgebra (radius_congr)
 open GaussianHarmonicIntervalPower (interval_index_congr)
 open GaussianRationalDistanceOrder (distance_congr)
-open TerminalHarmonicRow (close covered weight subst_close subst_covered subst_weight)
+open TerminalHarmonicRow (close covered weight subst_close subst_covered)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-def body (e : PTm 2) : PTm 2 :=
-  weight (fstT (sndT (var 1))) (sndT (sndT (var 1))) (var 0) (inst2 e (var 0) (fstT (var 1)))
-
-def amount (e : PTm 2) (M L N z : PTm n) :=
-  ap2 (sumF (body e)) N (pairT z (pairT M L))
-
-def mass (e : PTm 2) (N z : PTm n) := ap2 (sumF e) N z
 
 def rows (f e : PTm 2) (M L m N x z : PTm n) : Fm PTm n := .all
   (lt (var 0) (Syn.shift N) ⟶
     inst2 f (var 0) (Syn.shift x) ≐ pw (var 0) (Syn.shift m*inst2 e (var 0) (Syn.shift z)) ⋏
     covered (Syn.shift M) (Syn.shift L) (var 0) (Syn.shift m*inst2 e (var 0) (Syn.shift z)))
-
-ipra_subst amount
-ipra_subst mass
-
-theorem body_at (e : PTm 2) (M L i z : PTm n) :
-    Γ ⊢[PRAAx] inst2 (body e) i (pairT z (pairT M L)) ≐ weight M L i (inst2 e i z) := by
-  change Γ ⊢[PRAAx] Syn.subst ![i, pairT z (pairT M L)] (body e) ≐ _
-  have read := snd_pair (Γ := Γ) z (pairT M L)
-  ipra_congr (weight (var 0) (var 1) (var 2) (var 3) : PTm 4)
-    with [read.fstE, read.sndE, .eqRefl i,
-      congrInst2 e (.eqRefl i) (fst_pair z (pairT M L))] using [body,subst_weight,subst_inst2]
 
 private theorem change_terms {M L P A E P' A' E' : PTm n}
     (hp : Γ ⊢[PRAAx] P' ≐ P) (ha : Γ ⊢[PRAAx] A' ≐ A) (he : Γ ⊢[PRAAx] E' ≐ E)

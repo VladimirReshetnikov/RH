@@ -15,34 +15,13 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence_decode)
 open FactorVector (f_pos subst_isP)
-open Primes (prime)
 open Valuation (isP isP_01 prime_of_isP)
 open RationalPrimeProductHeight (signedCap capNumerator capDenominator powerCaps
   numeratorProduct denominatorProduct subst_capNumerator subst_capDenominator)
-open RationalHarmonicInterval (horizon)
 open TerminalHarmonicRow (close covered)
-open TerminalHarmonicProduct (amount mass product)
+open TerminalHarmonicProduct (mass product)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-def up (T i : PTm n) := isP i*(signedCap T i).pos
-def down (T i : PTm n) := isP i*(signedCap T i).neg
-def positive : PTm 2 := up (var 1) (var 0)
-def negative : PTm 2 := down (var 1) (var 0)
-
-ipra_subst up [subst_isP, signedCap]
-ipra_subst down [subst_isP, signedCap]
-
-def ready (T M L i : PTm n) := prime i ⟶
-  le one ((signedCap T i).pos+(signedCap T i).neg) ⟶ le (horizon i one M) L
-
-def support (T C M L : PTm n) := Fm.all (lt (var 0) (Syn.shift C) ⟶
-  ready (Syn.shift T) (Syn.shift M) (Syn.shift L) (var 0))
-
-def weight (T C M L : PTm n) : ZT n :=
-  ⟨amount positive M L C T, amount negative M L C T⟩
-
-def total (T C : PTm n) := mass positive C T+mass negative C T
 
 private def powerPair (T i m : PTm n) :=
   pairT (pw i (isP i*(m*(signedCap T i).pos))) (pred (pw i (isP i*(m*(signedCap T i).neg))))
