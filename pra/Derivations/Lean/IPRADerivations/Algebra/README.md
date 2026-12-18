@@ -44,4 +44,4 @@ on W and W′ and a degree bound on D.
 
 ## Catalog
 
-- [`MODULES.md`](MODULES.md) — 154-module catalog linking each Lean file to its source packet and proved theorems.
+- [`MODULES.md`](MODULES.md) — 156-module catalog linking each Lean file to its source packet and proved theorems.

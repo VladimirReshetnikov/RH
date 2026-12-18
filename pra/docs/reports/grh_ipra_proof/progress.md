@@ -9464,3 +9464,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Keep the full direction term in the volume estimate
 
 [The chain estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeVolume.lean) charges the scalar and one final rounding to the level allowance. The positive lift terms fit in the loss. This still requires a signed height estimate for the chain.
+
+## Prove squarefree monic quotient unit divisibility into the Q-factorial
+
+[Squarefree monic quotient unit divisibility](../../../Derivations/Lean/IPRADerivations/Algebra/PolynomialWords/SquarefreeUnits.lean) reflects squarefree monic polynomials over `𝔽_p[X]` into a bounded Boolean test, extracts a least-degree monic irreducible divisor of any reducible monic polynomial, proves cofactor squarefreeness and coprimality, and concludes by strong induction on degree that `QuotientUnits.units p N H` divides `GaussianBinomial.qFactorial p N` (and across `s` squarefree factors divides `pw (qFactorial p N) s`) with zero `GRH/` imports.
