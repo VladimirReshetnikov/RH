@@ -10951,3 +10951,7 @@ Plan it belongs to: derive the three curve hypotheses of `comparison_of_section_
 ## Translation in all coordinates
 
 [The evaluation identity](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Horner/MultivariateMatrices/Translation/Evaluation.lean) converts evaluation at the identity plus each matrix into evaluation of the translated list. Starting from d rows of exponents below N, there are exactly d times N to the power s rows after s coordinates.
+
+## Nonempty input dimensions
+
+[The reference rank lemma](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalReferenceGramDimensions.lean) rules out an empty group or coordinate set whenever a filled reference table with positive width has full column rank. No injectivity hypothesis on the filling is needed.
