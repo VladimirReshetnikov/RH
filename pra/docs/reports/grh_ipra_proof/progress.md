@@ -10881,3 +10881,7 @@ Inputs of `comparison_of_section_rows` that concern the curve: the correction ma
 ## Character products
 
 [The character laws](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Horner/MultivariateMatrices/CharacterLaws.lean) express products and powers by arithmetic on exponent vectors. [Coordinate extraction](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Horner/MultivariateMatrices/CharacterExtraction.lean) recovers an individual generator when a multiple of the vector agrees with its basis vector modulo the period.
+
+## The scalar comparison with uniform local charges
+
+[The uniform theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexUniformTarget.lean) fixes the clearing power and both slot counts. The remaining local inequalities are the unscaled auxiliary test and an indexed price comparison on the enlarged mesh. Liveness of both ratios and the stack tests remain separate.

@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,778 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,781 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -205,6 +205,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Evaluate two grids at one labelled root](TerminalLatticeSampleCompareGrid.lean) to [recover the Gram floor from an earlier rank test](TerminalLatticeSampleEarlierRank.lean).
 [Derive exact rank on a separate preliminary grid](SpreadIndexPairedGrid.lean) and [use just the precision for the upper estimates](SpreadIndexTwistTarget.lean).
 [Compare one polynomial response and the actual aggregate valuations](SpreadIndexAggregateTarget.lean).
+[Use equal local rows and the resulting sampling schedule](SpreadIndexUniformTarget.lean).
 [Plan the first rank grid from a bounded dual](TerminalLatticeSampleDualGrid.lean) of the polynomial table at a single root.
 [Read a polynomial left inverse on the stacked blocks](TerminalCrossDual.lean) and [compute a common preliminary grid for rank and conjugation](TerminalLatticeSamplePolynomialDual.lean).
 [Keep rational support fixed under conjugation](SpreadIndexMirrorBasis.lean), [pair the packet addresses](SpreadIndexMirrorGrid.lean) and [install the comparison on the chosen frame](SpreadIndexMirrorControl.lean).
