@@ -9208,3 +9208,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Start the coordinate realization of the selected columns
 
 [The greedy basis has full rank](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalGreedyFullRank.lean) by positivity of the metric, independently of the menu. [Coordinate packets](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexUnitPackets.lean) use just two addresses and [an identity filling](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexUnitFilling.lean). A column outside the selected block has its own row at X+j. The product comparison for this realization remains to be established.
+
+## Evaluate the two parts of the padded table
+
+[The coordinate projection](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexUnitColumn.lean) is exactly the selected rational basis entry on the initial rows and zero beyond them. [The direct columns](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexUnitRead.lean) are unit columns on fresh rows. [The general block construction](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPaddedBasis.lean) preserves full rank via an explicit left inverse.
