@@ -10366,3 +10366,7 @@ Not yet joined to the tower theorems: that needs a lift of the curve table to th
 ## Compute the cost of each gap on the torsion grid
 
 [Shift differences](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTorsionDistances.lean) and [the consecutive grid](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTorsionGrid.lean) give the normalized determinant valuation of each gap. A gap of k steps costs p times the p-part of k divided by (p−1)pʰ. Separate ultrametric comparisons are needed for the divided differences.
+
+## Reduce the moving-subspace case to a single correlation sum
+
+[The squared orbit identity](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalCorrelation.lean) applies to the actual packet on the radical. Proving that the restricted correlation sum vanishes would give every remaining translate.
