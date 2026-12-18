@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **524 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **526 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Main themes
 - [Count the fibers of an incidence matrix](FiniteImageIndicators.lean).
@@ -10,6 +10,7 @@ This directory contains **524 Lean modules** providing cross-domain iPRA infrast
 - [Reindex signed sums by mutually inverse maps](SignedReindex.lean).
 - [Sum sampled signed columns with repetitions](SignedSampledColumns.lean).
 - [Balance signed sums](SignedBalancedSums.lean) and [compute squared norms on disjoint fibers](SignedFiberNorm.lean).
+- [Choose the unique bounded witness by quantifier-free induction](BoundedSingleton.lean).
 - [Least witness search](BoundedSyntaxSearch.lean) and [minimum scores](BoundedScoreSearch.lean) compile bounded formulas with parameters to primitive-recursive choices.
   [Pair selection](BoundedPairSelection.lean) minimizes along either coordinate while fixing the other parameters.
   [Pair minima](BoundedPairMinima.lean) and [filtered rows](BoundedRowPairs.lean) turn checks at single rows into comparisons between rows.

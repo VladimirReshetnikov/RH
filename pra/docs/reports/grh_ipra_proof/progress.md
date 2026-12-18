@@ -10533,3 +10533,7 @@ The curve rows, the factor equations, the integrality bound and the entry equali
 ## Control the loss at a maximal valuation
 
 [The pivot](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Valuations/CyclotomicAverage/Pivot.lean) allows a synthetic division step to reduce the final Gauss index. [Summing both sides](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Valuations/SymmetricLoss.lean) controls the distance terms for the later averaging argument.
+
+## Uniqueness of the supported companion in higher dimensions
+
+[Unique bounded search](../../../Derivations/Lean/IPRADerivations/Foundations/BoundedSingleton.lean) permits induction with the same target bound throughout. [The companion theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCompanionPowers.lean) gives exactly one supported companion in each positive multiple of the label degree under the field and unit hypotheses.
