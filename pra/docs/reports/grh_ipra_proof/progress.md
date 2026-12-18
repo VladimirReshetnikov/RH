@@ -8990,3 +8990,7 @@ Not constructed: the root, the network data, the equation with the gap family.
 ## Count the possible lower blocks from a split basis
 
 [Triangular lifts](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTriangularCount.lean) can now be counted using the coordinates of the lower intertwiner space. [Bounded search](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLowerSearch.lean) recovers the coordinates. [For a companion block](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCompanionBasis.lean) this gives the count `(p^d)^K` from a split spanning list. The list and the weight comparison remain inputs.
+
+## Evaluate a translated unipotent phase product
+
+[The average kernel is symmetric](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselAverageSymmetry.lean). [At one place](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselPhaseProduct.lean), centering and the vanishing mean evaluate the product sum needed to square the kernel. Combining the two places is still required for idempotence.
