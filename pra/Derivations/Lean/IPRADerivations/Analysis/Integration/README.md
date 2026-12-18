@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **135 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive quadrature and integration: Riemann sums, compact grids, Gaussian moments, partitions, and quadrature substitutions.
+This directory contains **136 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive quadrature and integration: Riemann sums, compact grids, Gaussian moments, partitions, and quadrature substitutions.
 
 ## Subdirectories
 
@@ -12,7 +12,7 @@ This directory contains **135 Lean modules** (namespace `LeanProofs.IPRA.Analysi
 | `Moments/` | 79 | Even/odd Gaussian moments and monomial decay. |
 | `Partitions/` | 8 | Partitioned finite sums and distance bounds. |
 | `Quadrature/` | 22 | Quadrature rules including square substitution. |
-| `RiemannSums/` | 5 | Riemann sum constructions and error estimates. |
+| `RiemannSums/` | 6 | Riemann sum constructions, error estimates and [real parts of uniform averages](RiemannSums/GaussianRealMeans.lean). |
 
 ## Catalog and related ledgers
 

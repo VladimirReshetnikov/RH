@@ -8160,3 +8160,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Compute the sampled defects and reference matrices
 
 [Read the row isometries from the model](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSampledDefect.lean) at the embedded indices. [For each lifted family](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSampledModels.lean), use the restricted defect, the two translations and conjugation to construct the input to the projection estimates. Local character, covariance and mass estimates are still required.
+
+## Pass the averaged character bound to real parts
+
+[Real parts commute with the uniform weight](../../../Derivations/Lean/IPRADerivations/Analysis/Integration/RiemannSums/GaussianRealMeans.lean). [Splitting the norm into two squares](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/Norms/GaussianBounds/GaussianRealEnergy.lean) then [transfers the same upper bound to the real character](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadClassRealEnergy.lean) for any averaging map and any positive averaging length.

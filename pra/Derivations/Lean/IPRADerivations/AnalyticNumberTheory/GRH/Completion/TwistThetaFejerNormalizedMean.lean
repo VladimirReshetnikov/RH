@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Integration.RiemannSums.GaussianRealMeans
 import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Analysis.Exponential.Names.Identities.GaussianExponentialRealPart
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaFejerMean
@@ -54,20 +55,7 @@ theorem mode_as_prefix (p P M k : PTm n) : Γ ⊢[PRAAx] modeSum p P M k ≐ pre
     exact (mode_at (sh p) (sh P) (sh M) (sh k) a).eqTrans (commute.eqTrans (row_at (sh p) (sh P) (sh k) a).eqSymm)
   exact .allI (.impI (by simpa only [Δ, a, sh, Syn.shift, subst_pairT, CharacterAdditiveCycleCancellation.subst_data] using rows))
 
-theorem unit_weight (M : PTm n) (hM : Γ ⊢[PRAAx] le one M) :
-    Γ ⊢[PRAAx] embed (fraction one M) ≐ weight one one M := by
-  unfold weight
-  have rep := GaussianRationalHorner.ofGaussian_represents (Γ := Γ)
-    (ComplexLogarithmRemainder.scale one ComplexLogarithmRemainder.oneCode) (one*M)
-    (positive_product _ _ (le_refl one) hM)
-  refine GaussianRationalHorner.canonical_unique _ _ _ M (embed_canonical _)
-    (GaussianRationalHorner.ofGaussian_canonical _ _ (positive_product _ _ (le_refl one) hM)) hM
-    (embed_from_representation _ _ _ (fraction_represents one M hM))
-    (GaussianRationalHorner.represents_congr (.eqRefl _) ?_ (one_mul M) rep)
-  apply GaussianRootAlgebra.equal_of_values <;>
-    simp only [RationalGaussianEmbedding.native, GaussianRootAlgebra.re_scale, GaussianRootAlgebra.im_scale,
-      GaussianRootAlgebra.re_one, GaussianRootAlgebra.im_one, ComplexLogarithmRemainder.eval_re_code,
-      ComplexLogarithmRemainder.eval_im_code, ZT.toZ_ofNat] <;> ipra_simps <;> ring
+export GaussianRealMeans (unit_weight)
 
 private theorem normalize_diagonal (M P : PTm n) (hM : Γ ⊢[PRAAx] le one M) (hP : Γ ⊢[PRAAx] le one P) :
     Γ ⊢[PRAAx] qmul (weight one one (M*P))

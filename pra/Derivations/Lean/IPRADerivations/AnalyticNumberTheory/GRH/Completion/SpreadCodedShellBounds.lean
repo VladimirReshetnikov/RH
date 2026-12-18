@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianRealEnergy
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadCodedSplitNeighborDeterminant
 
 /-!
@@ -93,13 +94,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 section ColumnCauchySchwarz
 
-theorem norm_positive (q : PTm n) :
-    Γ ⊢[PRAAx] positive (qmul (point q) q) := by
-  have hd := raw_den_positive (Γ := Γ) q
-  have hpos := positive_embed (qnormSq q)
-    (GaussianRationalL1.nonnegative_of_representation _ _ _ (Common.one_le_mul _ _ hd hd)
-      (qnormSq_represents q (rawGaussian q) (rawDen q) hd (raw_represents q)))
-  exact positive_congr ((actual_squared_norm q).eqSymm.eqTrans (qmul_commutative q (point q))) hpos
+export GaussianRealEnergy (norm_positive)
 
 theorem point_eq_of_positive {q : PTm n}
     (hq : Γ ⊢[PRAAx] canonical q)
