@@ -9540,3 +9540,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Specialize an open derivation to a pair
 
 [The retraction rule](../../../Derivations/Lean/IPRADerivations/Foundations/SubstitutionRetraction.lean) transports both hypotheses and conclusion. It allows a bound with free variables for a lift index and a parameter to be proved over the two projections of one input.
+
+## Choose two factors simultaneously
+
+[The permuted pair estimate](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/PermutedPair.lean) constructs a pair whose valuation is at most the average. Clearing the length of the list avoids any need to take a rational root.
