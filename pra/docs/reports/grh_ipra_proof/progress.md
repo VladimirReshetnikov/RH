@@ -9736,3 +9736,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Share the shifted-column rule
 
 [The variable rule](../../../Derivations/Lean/IPRADerivations/Foundations/SignedWeightedSum.lean) now also covers the common parameter under a prime binder. Both the chain comparison and the auxiliary square comparison use it.
+
+## Use one list of scalar corrections at every place
+
+[The chain ratio tests](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeChainRatios.lean) produce the real, tail and prime bounds for one fixed product. The finite estimate reads the two triangular products at each prime and allows different normalization bases with ordered valuations.
