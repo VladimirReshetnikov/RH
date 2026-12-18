@@ -15792,6 +15792,8 @@ import IPRADerivations.Algebra.FiniteFields.Words.Horner
 import IPRADerivations.Algebra.FiniteFields.Words.Maximum
 import IPRADerivations.Algebra.FiniteFields.Orbits.OrbitIndices
 import IPRADerivations.Algebra.FiniteFields.Words.Orders
+import IPRADerivations.Algebra.FiniteFields.Words.NormIndex
+import IPRADerivations.Algebra.FiniteFields.Words.NormResidue
 import IPRADerivations.Algebra.FiniteFields.Annihilators.AnnihilatorPoint
 import IPRADerivations.Algebra.FiniteFields.Words.ConjugateShift
 import IPRADerivations.Algebra.FiniteFields.Words.CoprimeOrder
@@ -23334,6 +23336,8 @@ import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.Sh
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.ShiftedResidue
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Ramanujan.CyclicProjector
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Ramanujan.ResidueSum
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Ramanujan.ResidueFibers
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Ramanujan.NormFibers
 import IPRADerivations.Algebra.FiniteAlgebra.CyclicConvolution
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Ramanujan.RationalProjector
 import IPRADerivations.Combinatorics.GaussianBinomial

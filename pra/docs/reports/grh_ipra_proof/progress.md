@@ -10408,3 +10408,7 @@ The curve rows and the read carry the curve and are not produced. The array with
 ## Polynomial identities at approximate roots
 
 [Monic reduction](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Horner/MonicDivision/GaussianIdentityRemainder.lean) gives a computable residual requirement for the whole matrix. It suffices to check its remainder against the identity once. A second bound controls the size of a rectangular rational polynomial table at all points in the disk.
+
+## Cancellation at a prescribed finite-field norm
+
+[Norm fibers](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NormFibers.lean) in extensions of degree greater than one have total Ramanujan weight zero. The target may be arbitrary. The same argument works for every power map of proper order.
