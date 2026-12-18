@@ -9660,3 +9660,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Normalize each individual Gram determinant
 
 [The normalized factorization](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalChainNormalized.lean) derives both the individual determinant identity and the starting metric correction from a matrix equality.
+
+## Cancel a common power in a cleared product identity
+
+[The cancellation theorem](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteProducts/FactorOperations/RationalClearedProducts.lean) recovers the product normalized by the initial determinant. Only the divided factors must be nonzero. The numerator and individual outputs may vanish.
