@@ -10160,3 +10160,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Use periodicity to choose a lattice for each torsion operator
 
 [The rows of the powers](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPowerRows.lean) generate a full invariant lattice. [The cyclic slots](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeTorsion.lean) use this basis and the product of the two periods, preserving the difference determinant without a separate integrality hypothesis on the coefficients of the roots.
+
+## Combine the local tests one row at a time
+
+[A locally invertible row change](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLocalFlagBasis.lean) makes the chosen columns triangular. [The row construction](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLocalFlagRows.lean) preserves a common projection clearing condition and reads the entries in an eigenbasis.
