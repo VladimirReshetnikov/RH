@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **462 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **463 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Main themes
 - [Least witness search](BoundedSyntaxSearch.lean) and [minimum scores](BoundedScoreSearch.lean) compile bounded formulas with parameters to primitive-recursive choices.
@@ -30,6 +30,7 @@ This directory contains **462 Lean modules** providing cross-domain iPRA infrast
 - [Numeral parity](NumeralParity.lean) certifies oddness from a numeral or its square using the [remainder calculation](NumeralArithmetic.lean).
 - [Permutation tables](PermutationTables.lean) check mutual inverses on a bounded domain for a family of permutations.
 
+- [Read a digit inside a fixed-width block](BlockDigit.lean).
 - [Digits of powers](PowerDigit.lean) identifies the single nonzero digit of a power of the radix.
 - [Grid digits](GridDigit.lean) and [one-coordinate sums](GridStep.lean) separate [coordinate weights](GridFactors.lean). The [sum over the grid](GridProduct.lean) factors into individual sums, yielding [scaled product bounds](GridTotals.lean).
 - [Two-block products](TwoBlockProduct.lean) allow one change of value at a variable cutoff, including empty blocks.
