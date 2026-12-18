@@ -10774,3 +10774,7 @@ Inputs left: reduced rows per form in the residue packet, the order condition, t
 ## One column at the original precision
 
 [The scaled comparison](../../../Derivations/Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalLogarithmBoxScale.lean) pays the logarithmic cost of the box with a bound independent of the number of columns. The resulting rate is within one unit of the largest rate from the joint calculation.
+
+## Compatibility with the geometric comparison
+
+[The reduction to rational inputs](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeScalarReduction.lean) preserves each logarithmic cost and each signed prime entry. The original comparisons therefore transfer at a fixed mesh without new local hypotheses.
