@@ -17,7 +17,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open PrimeRemainderPairedSourceConfiguration (Inputs)
 open TerminalLatticeSample (comparisonAt fieldInput gramFloor independentAt paired_positive source_of_field)
-open TerminalLatticeSample.Pairing (dictionary expanded certified certified_prefix requiredMesh)
+open TerminalLatticeSample.Pairing (dictionary expanded certified certified_prefix fullCost)
 open private OrbitWitness.selectedParam from
   IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexWitness
 
@@ -30,7 +30,7 @@ def withPartners : RegularWitness :=
 def calibrated := (w.withPartners C).withPrefix S t D U (dictionary w.frame.cut)
 
 def partnerMesh (L C : PTm 1) (e : OrbitFrame) :=
-  requiredMesh e.trace.generator C L e.trace.degree (partnerPrecision e)
+  fullCost e.trace.generator C L e.trace.degree (partnerPrecision e)
 
 def calibratedChecks :=
   let b := (w.calibrated S t D U C).quotedSelection S t D K

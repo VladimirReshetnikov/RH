@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexMirrorPrefix
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeSamplePairAddress
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeSamplePairCalibration
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeSamplePairClosed
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeSamplePairObservation
 
 /-! # A fixed generator test gives all partners on a doubled list
 
@@ -31,12 +32,7 @@ private def exchange : PTm 2 := mate (var 1) (var 0)
 
 def dictionary (L : PTm n) := sequence exchange (length L+length L) L
 
-def requiredMesh (F C L m R : PTm n) :=
-  let D := budget F C L m R
-  D + mesh F C m D
-
 ipra_subst dictionary
-ipra_subst requiredMesh [subst_budget,subst_mesh]
 
 theorem dictionary_entry (ha : Γ ⊢[PRAAx] A ≐ expanded F C L m) (hj : Γ ⊢[PRAAx] lt j (length A)) :
     Γ ⊢[PRAAx] entry (dictionary L) j ≐ mate L j ⋏ lt (mate L j) (length A) := by
@@ -67,12 +63,12 @@ theorem matched_expanded (hi : Γ ⊢[PRAAx] lt i m) (rank : Γ ⊢[PRAAx] Termi
   exact .andI (lt_congr e.andE₁.eqSymm (.eqRefl _) e.andE₂)
     (distance_congr (point_congr b) a (.eqRefl _) (.eqRefl _) h.andE₂)
 
-theorem certified_prefix (hi : Γ ⊢[PRAAx] lt i m) (rank : Γ ⊢[PRAAx] TerminalEulerRank.test F m)
-    (hR : Γ ⊢[PRAAx] le one R) (hu : Γ ⊢[PRAAx] le (requiredMesh F C L m R) u)
-    (hc : Γ ⊢[PRAAx] certified F C m i)
+theorem observed_prefix {v : PTm n} (hi : Γ ⊢[PRAAx] lt i m) (rank : Γ ⊢[PRAAx] TerminalEulerRank.test F m)
+    (hR : Γ ⊢[PRAAx] le one R) (hu : Γ ⊢[PRAAx] le (fullCost F C L m R) u)
+    (hc : Γ ⊢[PRAAx] witness F C m i v)
     (ha : Γ ⊢[PRAAx] A ≐ expanded F C L m) :
     Γ ⊢[PRAAx] prefixPartners F m A u i (dictionary L) R := by
-  have hm := arbitrary_precision F C m u i (budget F C L m R) hi rank hc
+  have hm := from_observation F C m u i (budget F C L m R) v hi rank hc
     (Common.one_le_succ _) (le_trans (le_add_left _ _) hu)
   have late : Γ ⊢[PRAAx] le (budget F C L m R) u := le_trans (le_add_right _ _) hu
   unfold prefixPartners
@@ -80,6 +76,15 @@ theorem certified_prefix (hi : Γ ⊢[PRAAx] lt i m) (rank : Γ ⊢[PRAAx] Termi
     subst_expanded,subst_length,subst_budget,subst_conjugates,TerminalEulerRank.subst_test]
   exact matched_expanded hi rank hR late hm ha hj
 
+theorem certified_prefix (hi : Γ ⊢[PRAAx] lt i m) (rank : Γ ⊢[PRAAx] TerminalEulerRank.test F m)
+    (hR : Γ ⊢[PRAAx] le one R) (hu : Γ ⊢[PRAAx] le (fullCost F C L m R) u)
+    (hc : Γ ⊢[PRAAx] certified F C m i)
+    (ha : Γ ⊢[PRAAx] A ≐ expanded F C L m) :
+    Γ ⊢[PRAAx] prefixPartners F m A u i (dictionary L) R :=
+  observed_prefix (v := calibration F C m) hi rank hR hu
+    (.andI hc.andE₁ (.andI (le_refl _) hc.andE₂)) ha
+
+#print axioms observed_prefix
 #print axioms dictionary_entry
 #print axioms certified_prefix
 

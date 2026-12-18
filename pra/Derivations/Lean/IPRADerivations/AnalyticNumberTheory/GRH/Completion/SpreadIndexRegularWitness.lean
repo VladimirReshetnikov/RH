@@ -9,7 +9,8 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeSample
 Set the trace width before running the greedy selection. Its output
 then fixes the support matrix and both address tables. The resulting
 coefficient lists determine the two multiplier indices and the mesh
-used for the estimates and the reference frame. -/
+needed by the estimates and the reference frame. Add the supplied
+reserve for any further precision tests. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 2500000
@@ -57,8 +58,9 @@ def orbit : OrbitWitness :=
     { w.frame with trace := { w.frame.trace with columns := a.columns } }⟩
 
 /-- Read the multiplier indices and both precision requirements after
-extending the coefficient list by the selected basis. These three fields
-do not enter the basis selection. -/
+extending the coefficient list by the selected basis. The input
+`frame.u` reserves precision for additional tests such as conjugation.
+The three computed fields do not enter the basis selection. -/
 def prepared : OrbitWitness :=
   let a := w.orbit.withBasis S t D
   let e := a.frame
@@ -67,11 +69,15 @@ def prepared : OrbitWitness :=
   { w.orbit with frame := { w.orbit.frame with
       j := gammaIndex e.trace e.cut
       l := volumeIndex e.trace e.cut
-      u := grid e.trace e.cut r rate e.margin +
+      u := w.frame.u + grid e.trace e.cut r rate e.margin +
         advanceGrid e.trace e.cut e.margin.filling e.J e.V } }
 
 def selected := (w.prepared S t D).withBasis S t D
 def assembled := (w.selected S t D).withTheta S t D w.prices
+
+theorem selected_reserve :
+    Γ ⊢[PRAAx] le w.frame.u (w.selected S t D).frame.u :=
+  le_trans (le_add_right _ _) (le_add_right _ _)
 
 def sourceTests :=
   let a := w.projection
@@ -146,7 +152,9 @@ theorem trace_of_tests
     .andI (OrderTactics.one_le_of_mul_left rows) (.andI (OrderTactics.one_le_of_mul_right rows)
       (.andI (le_trans cols fit) (.andI ranks.andE₂
         (TerminalRateBudget.positive _ _ _ scale))))
-  exact .andI field (.andI live (.andI shape (.andI (le_add_right _ _) (.andI est
+  have fine : Γ ⊢[PRAAx] le (grid e.trace e.cut r rate e.margin) e.u :=
+    le_trans (le_add_left _ _) (le_add_right _ _)
+  exact .andI field (.andI live (.andI shape (.andI fine (.andI est
     (.andI hi (.andI (le_add_left _ _) (.andI full comparison)))))))
 
 theorem checked
@@ -166,6 +174,7 @@ theorem checked
   exact (w.prepared S t D).basis_checked S t D w.prices w.inverseWeight left sources large div bounds
     (.andI orbit (.andI frame det.andE₂))
 
+#print axioms selected_reserve
 #print axioms trace_of_tests
 #print axioms orbit_data
 #print axioms checked
