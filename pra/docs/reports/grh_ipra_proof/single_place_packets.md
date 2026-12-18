@@ -1,0 +1,245 @@
+# Single-place character packets by elementary matrix counts
+
+Back to the [proof roadmap](README.md) and [progress log](progress.md).
+
+## Scope and Lean status
+
+This note proposes a finite calculation of the two rational functions needed at one split prime. It uses matrices over finite fields, weighted sums over flags and cyclic Fourier sums. The argument below is a mathematical derivation. **Its primary-matrix, flag and Fourier steps have not yet been formalized in iPRA.**
+
+The following Lean results connect the calculation to the existing proof.
+
+* `SpreadSplitFieldCensus` proves `Labels.Primitive.census_at` and `primitive_at` for the bounded root test. `SpreadSplitLabelCriterion.allowed_of_free` turns the intrinsic exclusion tests into acceptance by the computed list. [Primitive.allowed_of_selected](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFieldAllowed.lean) proves inclusion for degree at least two and positive exclusion exponent.
+* `SpreadSplitGreenDegree` defines `Green.table` using a rounded quotient. `Green.degree_formula` gives the exact value once a natural quotient witness is supplied.
+* `Analysis.RationalTranslatedRank.budget` tests the identity value and an upper bound on the sum of squares. `Analysis.RationalOrthogonalPackets.budget_of_grouping` derives this budget for a sum of rational rows with prescribed weights and diagonal Gram matrix.
+* `SpreadSplit.LabelPackets` and `OrdinaryInvolutionBounded.PlacePackets` specialize this result to the two lists of labels. `PlacePackets.function_tests` supplies `PlaceFunctions.tests`. The translate and tensor arguments use these budgets to build nested projectors with the required rank bounds.
+
+The list and packet files are in `AnalyticNumberTheory/GRH/Completion`, and the rational matrix files in `Analysis/LinearAlgebra/Matrices`, relative to `pra/Derivations/Lean/IPRADerivations`.
+
+The target here is the **rank estimate**. The proposed calculation also identifies the functions with the class functions used in the reference argument, given compatible finite-field choices. Other uses of the label types, including the Galois and base-level conclusions, require separate proofs.
+
+## Inputs and normalization
+
+Let $k=\mathbf F_p$, $p$ prime, and let $G_n=\mathrm{GL}_n(k)$ have order $m_n$. Use positive dimensions $n$, with $n\ge 2$ for the primitive selector. Write
+
+$$
+ m_n=p^{\binom n2}\prod_{i=1}^n(p^i-1),\qquad
+ \langle f,h\rangle_n=\frac{1}{m_n}\sum_{g\in G_n}f(g)\overline{h(g)}.
+$$
+
+The order formula follows by choosing independent columns in order. The group enumeration used by the translate test puts the identity at index zero.
+
+A label $c$ is a monic squarefree polynomial of degree $n$ with nonzero constant term. The **allowed** list excludes roots $x\in k^\times$ with $x^M=1$, for a positive integer $M$. The **marked** list further requires a root generating $\mathbf F_{p^n}^\times$. Such a root has full Frobenius orbit, so its monic degree-$n$ polynomial is irreducible. When $n\ge2$, it has no linear factor and hence every primitive label is allowed. The two selectors correspond to `one` and `Labels.Primitive.rootTest WordField.evaluation`.
+
+For a label $c=\prod_i P_i$ with distinct irreducibles of degrees $n_i$, put
+
+$$
+ D_c=\frac{m_n}{p^{\binom n2}\prod_i(p^{n_i}-1)}.
+$$
+
+For either list $\mathcal S$ the desired identity value is $u=\sum_{c\in\mathcal S}D_c^2$. We seek the **unnormalized** rational function
+
+$$
+ F_\mathcal S(g)=\sum_{c\in\mathcal S}D_c\,\overline{\Xi_c(g)},\qquad
+ F_\mathcal S(1)=u,\qquad \sum_{g\in G_n}F_\mathcal S(g)^2=m_nu.
+$$
+
+The reference group-algebra coefficient is $F_\mathcal S(g)/m_n$. The budget uses $F_\mathcal S$ itself. Each list may use just one packet, even when empty. Alternatively any partition stable under the unit actions described below gives orthogonal rational packet rows.
+
+## A function supported on primary matrices
+
+Fix a monic irreducible $P\ne X$ of degree $d\mid n$. Write $Q=p^d$ and $r=n/d$. A matrix is $P$-primary if $P(g)^n=0$. On this support $E_g=\ker P(g)$ is a nonzero vector space over $K=k[X]/P$, with $X$ acting by $g$. Define
+
+$$
+ a_b(Q)=\prod_{i=1}^{b-1}(1-Q^i)\quad(b\ge1),\qquad
+ A_P(g)=
+ \begin{cases}
+ a_{\dim_K E_g}(Q)&g\text{ is }P\text{-primary},\\
+ 0&\text{otherwise}.
+ \end{cases}
+$$
+
+In particular $a_1=1$. Distinct primary supports are disjoint by the polynomial Bézout identity. A matrix is $P$-primary exactly when its characteristic polynomial is a power of $P$, by Cayley–Hamilton and the fact that the characteristic and minimal polynomials have the same irreducible divisors. The direct kernel tests suffice for the count below.
+
+### Cancellation on strict upper blocks
+
+For invertible diagonal blocks $S,T$ of positive size summing to $n$, we claim
+
+$$
+ \sum_X A_P\begin{pmatrix}S&X\\0&T\end{pmatrix}=0.
+$$
+
+Both diagonal blocks must be $P$-primary, or every term vanishes. Conversely, when both are primary the whole block matrix is primary. Nilpotence of a block triangular matrix with nilpotent diagonal blocks follows by adding their nilpotence bounds.
+
+Write $U=\ker P(T)$, $V=\ker P(S)$, of respective $K$-dimensions $c,j\ge1$. If $P(X)=\sum_i p_i X^i$, the upper-right block of $P(g)$ is
+
+$$
+ B_X=\sum_{i\ge 1}p_i\sum_{h=0}^{i-1}S^hXT^{i-1-h}.
+$$
+
+Projection of $\ker P(g)$ to the second coordinate has kernel $V$ and image the kernel of
+
+$$
+ D_X:U\longrightarrow \operatorname{coker}P(S),\qquad
+ y\longmapsto B_Xy\bmod\operatorname{im}P(S).
+$$
+
+The cokernel is a $K$-space of dimension $j$ by rank-nullity. **The target is a cokernel** for general $S$. It is the first block itself if $P(S)=0$. The relation $SB_X-B_XT=P(S)X-XP(T)$ makes $D_X$ $K$-linear. Given an arbitrary $K$-linear $D$ to this cokernel, lift $P'(\alpha)^{-1}D$ on $U$ and extend it to a $k$-linear map $X$ on the entire second block, where $\alpha=X\bmod P$ denotes the field generator. Then $D_X=D$ by the displayed polynomial formula, since the projected restriction of $X$ intertwines the actions. The inverse exists by separability. The map $X\mapsto D_X$ is $k$-linear and onto, hence has equal fibers.
+
+It remains to average $a_{j+c-\operatorname{rank}D}$ over $j\times c$ matrices over $K$. Fix the first $c-1$ columns $D'$ of rank $t$ and set $s=j+c-1-t$. Exactly $Q^t$ last columns lie in their span. Their total contribution together with the others is
+
+$$
+ Q^t a_{s+1}+(Q^j-Q^t)a_s
+ =Q^j(1-Q^{c-1})a_s.
+$$
+
+Iterate this identity down to $c=1$, where the factor is zero. This proves cancellation, including the case when the diagonal blocks have arbitrary nilpotent parts.
+
+### Norm of a primary function
+
+Write ${b\brack j}_Q$ for the number of $j$-dimensional subspaces of $K^b$. Separating subspaces contained in a hyperplane from the others gives the recursion ${b\brack j}_Q={b-1\brack j}_Q+Q^{b-j}{b-1\brack j-1}_Q$. Thus by induction
+
+$$
+ \prod_{i=0}^{b-1}(1-Q^i z)=
+ \sum_{j=0}^b(-1)^jQ^{\binom j2}{b\brack j}_Qz^j.
+$$
+
+Taking minus the derivative at $z=1$ gives $a_b=\sum_{j=1}^b(-1)^{j-1}j Q^{\binom j2}{b\brack j}_Q$. This uses only the ordinary product rule for finite polynomials.
+
+Expand one copy of $A_P$ in $\sum_g A_P(g)^2$ by this formula. A subspace counted by the Gaussian binomial is precisely a $g$-stable $k$-subspace $W$ of dimension $dj$ on which $P(g)$ vanishes. When summing the other copy, one may include nonprimary $g$ with zero weight. For fixed $W$, fix a complement. Sum over matrices with diagonal blocks $S,T$ and $P(S)=0$. Every $j<r$ contributes zero by strict-block cancellation. At $j=r$, only $W=k^n$ occurs, and $P(g)=0$. Such matrices constitute one conjugacy class with centralizer $\mathrm{GL}_r(K)$, since they are exactly the actions of $\alpha$ on a $K$-space of dimension $r$. Consequently
+
+$$
+ \frac{1}{m_n}\sum_g A_P(g)^2
+ =\frac{(-1)^{r-1}rQ^{\binom r2}a_r}{|\mathrm{GL}_r(K)|}
+ =\frac r{Q^r-1}=\frac{n/d}{p^n-1}.
+$$
+
+No classification or count of the possible nilpotent parts occurs here.
+
+## Irreducible factors and cyclic sums
+
+Put $L_n=p^n-1$, choose $\gamma_n$ generating $\mathbf F_{p^n}^\times$, and write $\zeta_n$ for a primitive $L_n$-th root of unity. Frobenius acts on exponents modulo $L_n$ by multiplication by $p$. Its orbits are the nonzero irreducible root sets of degrees dividing $n$. For each such $P$, choose $e_P$ with $P(\gamma_n^{e_P})=0$.
+
+For an exponent $b$ of full orbit length $n$, define
+
+$$
+ S_b(P)=\sum_{i=0}^{d-1}\zeta_n^{b e_P p^i},
+ \qquad \tau_b=(-1)^{n-1}\sum_{P}S_b(P)A_P.
+$$
+
+These quantities depend only on the orbits of the two exponents. The factors $b$ index monic irreducibles of degree $n$ with nonzero constant term. Strict-block cancellation holds for every $\tau_b$. At the identity only $P=X-1$ contributes, with $d=1$ and $e_P=0$. Hence $\tau_b(1)=\prod_{i=1}^{n-1}(p^i-1)$.
+
+For another exponent $b'$ of full orbit length, disjoint support and the primary norm give
+
+$$
+ \langle\tau_b,\tau_{b'}\rangle_n
+ =\frac1{L_n}\sum_P\frac nd S_b(P)\overline{S_{b'}(P)}
+ =\frac1{L_n}\sum_{e=0}^{L_n-1}\sum_{h=0}^{n-1}
+   \zeta_n^{e(b-b'p^h)}.
+$$
+
+For the second equality group $e$ by its orbit, then in the $h$-sum the $d$ orbit elements each occur $n/d$ times. Cyclic orthogonality makes the answer the number of $h<n$ with $b=b'p^h\bmod L_n$. This is one for the same orbit and zero otherwise.
+
+### Primitive packet alone
+
+Unit exponents have full length since $0<p^i-1<L_n$ for $0<i<n$. Their orbits number $\varphi(L_n)/n$. Let $C_L(e)=\sum_{u\in(\mathbf Z/L)^\times}\exp(2\pi iue/L)$ denote the Ramanujan sum and set $D=\prod_{i=1}^{n-1}(p^i-1)$. Summing over unit exponents and dividing by $n$ gives the direct rational formula
+
+$$
+ F_{\mathrm{marked}}(g)=
+ (-1)^{n-1}D\sum_{P}\frac d n C_{L_n}(e_P) A_P(g).
+$$
+
+The sum is real since negation permutes the units. Its identity value and normalized squared norm are both $D^2\varphi(L_n)/n$. For the norm one can also use the primary norm directly and $\sum_{e\bmod L}C_L(e)^2=L\varphi(L)$. The latter follows by summing the character of $u+v$ over $e$ and counting the unit pairs with $v=-u$. This version bypasses the entire flag calculation for the marked list.
+
+## Squarefree labels by pairs of flags
+
+For each factor $P_i$ of $c$ choose its degree $n_i$ and exponent orbit $b_i$ over $\mathbf F_{p^{n_i}}$. In this section $\tau_{b_i}$ means the preceding construction in dimension $n_i$. In any chosen order define
+
+$$
+ \Xi_c(g)=\sum_{\mathcal F:\,g\mathcal F=\mathcal F}
+  \prod_{i=1}^s\tau_{b_i}(g\mid F_i/F_{i-1}),
+ \quad
+ 0=F_0<F_1<\cdots<F_s=k^n,\quad \dim F_i/F_{i-1}=n_i.
+$$
+
+Every $\tau$ is a class function by its kernel definition, so the quotient bases do not matter. At the identity, the flag stabilizer has order $p^{\sum_{i<j}n_i n_j}\prod_i m_{n_i}$, by counting diagonal and upper blocks. Transitivity on flags gives
+
+$$
+ \Xi_c(1)=
+ \frac{m_n\prod_i\tau_{b_i}(1)}
+ {p^{\sum_{i<j}n_i n_j}\prod_i m_{n_i}}
+ =D_c.
+$$
+
+This also proves that $D_c$ is integral. For squarefree $c$, the polynomial Chinese remainder theorem gives $|(k[X]/c)^\times|=\prod_i(p^{n_i}-1)$, exactly the denominator counted by `Green.units`. Applying `Green.degree_formula` then recovers the integer computed by `Green.table`.
+
+To pair $\Xi_c,\Xi_{c'}$, expand both sums. Two flags $F_i,F'_j$ admit a common splitting into cells $V_{ij}$, obtained by choosing a complement to
+
+$$
+ (F_{i-1}\cap F'_j)+(F_i\cap F'_{j-1})\quad\text{in }F_i\cap F'_j
+$$
+
+in increasing order of $i+j$. Induction gives $F_i\cap F'_j=\bigoplus_{h\le i,\,l\le j}V_{hl}$. The dimensions $a_{ij}=\dim V_{ij}$ have row and column sums $n_i,n'_j$. These arrays classify ordered pairs of flags up to change of basis, since one can match cell bases. Conversely any array with the specified sums yields such a pair by taking coordinate subspaces.
+
+For a fixed array the orbit size is $m_n$ divided by the order of its stabilizer, so the contribution to the **normalized** pairing is the average of the products over that stabilizer. Its block from $V_{ij}$ to $V_{hl}$ can be nonzero only for $h\le i$ and $l\le j$. The diagonal blocks range independently over the invertible matrices of each cell, and the other permitted blocks are arbitrary and independent. Invertibility follows by linearly ordering the cells compatibly with the partial order.
+
+If a row has two or more nonempty cells, split that row into an initial and a final nonempty segment of columns. The row quotient contains an arbitrary rectangular block mapping the final segment into the initial segment. Its entries occur in no other row quotient and in no column quotient, because they change column index strictly. Holding all other entries fixed, summing over this block gives zero by strict-block cancellation. A split column gives zero by the same calculation with the roles interchanged.
+
+Thus every contributing array is a matching of rows to columns of equal size. Its average factors as the product of the pairings of the matched $\tau$'s. Each pairing is one precisely for the same irreducible and zero otherwise. Squarefreeness makes a successful matching unique. We obtain
+
+$$
+ \langle\Xi_c,\Xi_{c'}\rangle_n=[c=c']
+$$
+
+for **any two orders**. In particular changing the order has no effect on the function, by the squared norm of the difference. For the rational implementation one can instead average over the $s!$ orders of each factor list, avoiding the need to formalize this last positivity argument.
+
+## Rational arithmetic for the packets
+
+Take $L$ to be any common multiple of $p^i-1$ for $1\le i\le n$, for example their product. Fix the phases $\zeta_i=\exp(2\pi i/(p^i-1))$. Multiplication by $u\in(\mathbf Z/L)^\times$ on the phase exponents permutes the label factors by $b_i\mapsto u b_i$. It preserves equality, degrees, the condition on linear roots, and the generating condition. Thus it permutes each whole list. The order-averaged version of $F_\mathcal S$ is invariant even before evaluating the phases.
+
+One can do the calculation over rational vectors of length $L$. Write $[a]$ for the basis element at $a\bmod L$, with $[a][b]=[a+b]$, conjugation $\overline{[a]}=[-a]$, and unit action $\sigma_u[a]=[ua]$. Embed an exponent $a\bmod(p^i-1)$ as $[aL/(p^i-1)]$. For each divisor $d$ of $L$ set
+
+$$
+ H_d=\frac1d\sum_{j=0}^{d-1}[jL/d],\qquad
+ E=\prod_{\ell\ \mathrm{prime},\ \ell\mid L}([0]-H_\ell).
+$$
+
+These are ordinary cyclic convolutions. The identities $H_dH_e=H_{\operatorname{lcm}(d,e)}$ give $E^2=E$ and $EH_d=0$ for $d>1$. The coefficient at zero of $E$ is $\prod_{\ell\mid L,\ \ell\ \mathrm{prime}}(1-1/\ell)=\varphi(L)/L>0$, by expanding the product. Work after multiplication by $E$, taking $E$ as the identity. Every cyclic orthogonality sum above now follows by averaging over the cyclic subgroup generated by the exponent, with no need to adjoin a root of unity. For order $1$ the product is empty and $E=[0]$.
+
+For a basis exponent $a$ of additive order $d$, the unit average of $[a]$ is the uniform average of elements of order $d$. Indeed the units modulo $L$ map onto the units modulo $d$ by the Chinese remainder theorem and have equal fibers. Inclusion-exclusion writes this average as $\sum_{e\mid d}\mu(d/e)eH_e/\varphi(d)$. Multiplying by $E$ leaves exactly $\mu(d)E/\varphi(d)$. Therefore, for a unit-invariant rational vector $Y=\sum y_a[a]$,
+
+$$
+ EY=\left(\sum_{a\bmod L}y_a
+  \frac{\mu(L/\gcd(a,L))}{\varphi(L/\gcd(a,L))}\right)E.
+$$
+
+The scalar is the computational value of the packet. Equivalently, it is the zero coefficient of $EY$ divided by that of $E$, so a program may use convolution and coefficient extraction without evaluating the Möbius function. It is important to apply this reduction to an invariant sum. Replacing each phase by its unit average **before** multiplying would in general give an incorrect result.
+
+The flag pairing holds after multiplication by $E$. For unit-invariant packet functions, each $EF(g)$ is rational times $E$ and conjugation fixes it. Since $E^2=E$ and its zero coefficient is nonzero, the pairing gives precisely the stated rational Gram matrix, with entries multiplied by $m_n$ when passing from normalized pairings to raw sums. The identity values are sums of the squares of the degrees. This is the `grouped` condition for the packet rows.
+
+## Comparison with the reference class functions
+
+The definitions used here are in `grh/Lean/grh/src/Lib/LocalGL/Green`, in particular `HallAlgebra.lean` (`Hall.mul_simClassOf`, `brauerLift` and `greenCuspidal`) and `TauFunctions.lean` (`greenTau`, `labelChar` and `labelIdem`). There is a direct comparison with the stable-subspace formula, under a choice of phases that realizes the reference multiplicative characters.
+
+For an invertible $g$, let $\mu_g(W)$ be the Möbius function from zero to $W$ on the finite lattice of $g$-stable subspaces. The Hall inverse of the constant function has this value on $g|W$, by the defining sum over subspaces. The reference `greenCuspidal` at $g$ is
+
+$$
+ \sum_{W\text{ stable}}\mu_g(W)
+       \sum_{\lambda\text{ eigenvalue of }g|W}\eta(\lambda)
+$$
+
+with eigenvalues counted with multiplicity. Its nonzero terms lie in the socle $\bigoplus_P\ker P(g)$, summed over irreducibles. To see this, every nonzero stable space contains a minimal nonzero subspace, which is a simple $k[X]$-module and lies in this socle. A stable $W$ outside the socle has a nonzero proper intersection with it. By induction the proper subspaces of $W$ with nonzero Möbius value all lie in that intersection. Their Möbius sum there is zero, so $\mu_g(W)=0$.
+
+In the socle, polynomial projections from Bézout split every stable subspace into its components for $P$. Each component is a $K_P=k[X]/P$-subspace. The lattice is a product, with Möbius factor $(-1)^jQ^{\binom j2}$ in dimension $j$, by the Gaussian binomial identity at $1$. The eigenvalue sum is additive over the components. If two primary types occur, each summand has a zero Möbius sum in at least one other component. With just one type $P$, the eigenvalue sum on dimension $j$ over $K_P$ is $jS_b(P)$ for $\eta(\gamma_n^e)=\zeta_n^{be}$. The derivative identity above gives $-S_b(P)a_{\dim_{K_P}\ker P(g)}$. Multiplication by the sign $(-1)^n$ in `greenTau` yields precisely $\tau_b$. Iterating the stable-subspace product gives the stable-flag formula for `labelChar`.
+
+For an exact comparison of an individual label, one must align the exponent convention with `thetaChar` and the chosen embeddings. For the two *whole* lists, changing the primitive character convention in a fixed dimension merely permutes the exponent orbits by a unit in that dimension. It preserves the linear exclusion and the primitive selector. This comparison alone does not prove that the class functions are irreducible characters or that their kernels implement all required local representation-theoretic operations.
+
+## Remaining formalization
+
+1. Compute the one-factor denominator using `Green.units` on a field and identify the single selected mass using `census_at`. For general labels the product-of-units identity still needs the squarefree Chinese remainder argument.
+2. Provide finite-field subspace counts and kernel/cokernel coordinates. Use canonical row-reduced bases or quotient by the explicitly counted changes of basis. Establish equal fibers of linear surjections, the Gaussian binomial recurrence, and the last-column cancellation recurrence.
+3. Implement `A_P` by bounded polynomial matrix evaluation and rank. Prove the primary norm by counting stable subspaces, and strict-block cancellation using the induced map to the cokernel. Produce the field-to-orbit indexing of irreducibles in each divisor degree.
+4. First construct the marked packet via the Ramanujan formula. Its norm requires only a cyclic mean square and the disjoint primary norms. This gives a useful intermediate result independent of the flag step.
+5. For the allowed packet, formalize the common splitting of two flags, the stabilizer count, and the factorization of the surviving averages. Implement the cyclic projector and rational readout, then verify the selected functions against `PlacePackets.tests`. Check conjugation and inverse conventions separately for uses beyond the budget.
+6. The determinant argument still needs its representation-theoretic and arithmetic inputs. In particular, `Spanning/Multiplicities/EqualMultiplicities.lean` uses local cuspidal cancellation, `UpperBound/Objects/LabelsAndIndexTypes.lean` uses annihilation by specified hyperplane sums, and `Congruences/GaloisRepresentations/BaseLevelOfLabel.lean` uses genuine label types. A rank estimate alone cannot discharge those obligations.
+
+As a numerical check, [exhaustive enumeration](scripts/check_primary.py) verified the primary norm for every nonzero-constant monic irreducible of degree dividing $n$ for $(p,n)=(2,2),(2,3),(2,4),(3,2),(3,3),(5,2)$. These are 39 polynomial and dimension pairs. The same run checked the vanishing of all 199 block sums with nonempty primary support. Run [check_primary.py](scripts/check_primary.py) with Python 3.8 or newer to reproduce both calculations. The script uses only the Python standard library. The Lean proofs of the primary and flag calculations remain to be written.

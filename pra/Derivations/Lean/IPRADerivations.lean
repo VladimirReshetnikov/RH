@@ -6083,6 +6083,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitFieldLeade
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitFieldCatalog
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitFieldCount
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitFieldCensus
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitFieldAllowed
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitGreenDensity
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitGreenStaircase
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitGreenWeight
@@ -14986,6 +14987,7 @@ import IPRADerivations.Topology.CarrierComposition
 import IPRADerivations.Algebra.PolynomialFiniteRoots
 import IPRADerivations.Algebra.FiniteFields.CyclotomicRoots
 import IPRADerivations.Algebra.FiniteFields.Words.Product
+import IPRADerivations.Algebra.FiniteFields.Words.ProperFactor
 import IPRADerivations.Algebra.FiniteFields.Words.Additive
 import IPRADerivations.Algebra.FiniteFields.Words.Power
 import IPRADerivations.Algebra.FiniteFields.Words.SumLaws

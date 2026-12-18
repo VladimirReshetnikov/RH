@@ -6,6 +6,8 @@ Back to [`pra/docs/reports/README.md`](../README.md).
 
 ## What this report covers
 
+For the ordinary RH specialization, see the [single-place packet calculation](single_place_packets.md) and [its finite checks](scripts/check_primary.py).
+
 This unified document describes both the existing Lean formalization under [`pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/README.md) and the remaining work needed to prove the existence of a closed, unconditional derivation `Prf PRAAx [] RiemannIPRA.GRH` (since `Prf` is a Lean `Prop`, proving existence in Lean's classical metatheory suffices without necessarily constructing an explicit proof term, though it remains distinct from truth in `ℕ` alone). Each mathematical subsystem is covered once — presenting what is proved, by which methods, and what remains open — so new Lean commits update a single place.
 
 - **Pinned revision:** `22f696fb31ca` (8 December 2026; 2,928 Lean files in the GRH subtree, including 313 in `GRH/Completion`).

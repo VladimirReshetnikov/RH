@@ -7,6 +7,7 @@ Back to the [proof guide](README.md).
 | Module | Result |
 |---|---|
 | [`Product`](Words/Product.lean) | `WordField.cancel` and `closed` use the monic inverse search to multiply nonzero residues at a common working width. |
+| [`ProperFactor`](Words/ProperFactor.lean) | `WordField.no_proper_product` excludes a bounded monic factorization of a field modulus. |
 | [`Additive`](Words/Additive.lean) | `WordField.minus_mem` distinguishes different reduced words. `distribute` proves the distributive law at the common width. |
 | [`Power`](Words/Power.lean) | `WordField.power_mem` and `power_add` iterate the reduced polynomial product at arbitrary exponents. |
 | [`SumLaws`](Words/SumLaws.lean) | `cancel_plus` and `plus_one` give additive cancellation and the constant increment at the field width. |

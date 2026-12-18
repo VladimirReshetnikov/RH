@@ -8432,3 +8432,9 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Transfer a Gaussian estimate to the selected regular span
 
 [The interleaved source columns](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSpanGaussian.lean) determine [the diagonal estimate for the regular witness](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexGaussianProjection.lean). The estimate uses the rank in the selected space. [Pointwise compression comparisons](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianCompressionRows.lean) and [restriction to a sample](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianSampledCuts.lean) also transport [the three kinds of rotation error](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianSampledRotationTests.lean), assuming bounds on the Gaussian rows.
+
+## Primitive labels pass the allowed-list filter
+
+[Rule out a proper factor](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteFields/Words/ProperFactor.lean) at the width of the monic word. [Every selected field label](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFieldAllowed.lean) of degree at least two passes the linear and repeated-factor tests for positive exclusion exponent.
+
+[The single-place packet calculation](single_place_packets.md) proposes how to prove the two moment identities using primary matrices and pairs of flags. Its [finite checks](scripts/check_primary.py) cover norms and block cancellation. The general packet calculation still needs an iPRA proof.
