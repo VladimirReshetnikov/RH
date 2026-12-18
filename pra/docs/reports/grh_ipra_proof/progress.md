@@ -8482,3 +8482,9 @@ The [polynomial Gram construction](../../../Derivations/Lean/IPRADerivations/Ana
 ## Compute the order of the enumerated general linear group
 
 [The decoder comparison](../../../Derivations/Lean/IPRADerivations/Foundations/FilteredRetraction.lean) works in both directions. [The surviving one-place tuples](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSurvivors.lean) therefore have the computed order equal to the product of the independent column choices over a prime field in positive dimension.
+
+## The tower packet and the residue field in the completion's representation
+
+[TerminalNullCouplingThetaTowerPacket](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerPacket.lean), `tower_packet`: the four packet conditions of the existential clause of `originalJet` for (ℤ/q)[Y]/(f₀(Y)^D − pU) with X = f₀(Y) and scalar units, from `monic_substitution`. [TerminalNullCouplingThetaResiduePacket](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaResiduePacket.lean), `residue_packet`: `residue_inclusion` in the same representation. Both are the general statements read with the scoped instances of the completion; neither instantiates `originalJet`.
+
+Compiled alone against a cache built from the tree at `7fb623a1d` plus older objects (not a build at the current head); exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound`.
