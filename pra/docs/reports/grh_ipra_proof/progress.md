@@ -9620,3 +9620,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Recover the local bound on the whole volume ratio
 
 [The signed chain comparison](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalChainCharges.lean) bounds the negative valuation of a volume ratio by the individual signed charges, the scalar charge times the rank and the valuation of one fixed multiplier.
+
+## Price the clearing scalars at the output precision
+
+[The family estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeClearedFamily.lean) uses one common scalar per index. Its power clears the local values. The mesh only pays for the original row, and the cost of the scalar enters through its real logarithm.
