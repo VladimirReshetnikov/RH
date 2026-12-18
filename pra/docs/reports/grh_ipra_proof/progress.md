@@ -9084,3 +9084,7 @@ Remaining hypotheses, one object each: the root (field k), the labels and residu
 ## Verify the rounding threshold at the actual query
 
 [The index formula](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselCosetCount.lean) identifies the computed class count. [The ordinary prime and rank bounds](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCosetRoom.lean) ensure room for `b^4 + 4` periods of `4*(level−1)^f` cosets. Thus simultaneous divisibility by the source period and the four-copy factor is affordable.
+
+## Choose the cosets and compute the multiplicity
+
+[The rounded construction](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselRoundedCosets.lean) takes `P * floor(cosetCount / (4*P))` groups of four. It proves the width is exactly `P * sourceCopies` with positive multiplicity and gives the Gram, range, invariance and retained fraction tests together.
