@@ -9788,3 +9788,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Pay the two residual pairing bounds
 
 [The residual comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimePairings.lean) combines two local half estimates. [The multiplier mesh bound](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeMultiplierMesh.lean) uses the size of its absolute numerator times its denominator.
+
+## Connect the signed geometry to the scalar cutoff
+
+[The signed implication](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexSignedGeometry.lean) carries the actual signed rows from the local action tests through the reserved schedule and into the cutoff comparison. It requires the rank, translate, archimedean and local hypotheses as well as the geometric bound.
