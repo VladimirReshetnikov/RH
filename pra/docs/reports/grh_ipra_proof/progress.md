@@ -8972,3 +8972,7 @@ Both elaborated alone at the first attempt, exit 0, no warnings, standard axioms
 ## Combine the computed allowances with the average construction
 
 [The quoted determinant criterion](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryQuotedOrbit.lean) accepts any verified orbit. [The resulting conditional RH theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryAverageCaps.lean) allows separate widths, source shapes and precision parameters for the two queries. The matrix and geometric estimates still need proofs for actual inputs.
+
+## Allow a subspace of the average range
+
+[The unnormalized moment on a smaller range](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianSubrangeMoment.lean) is at most the original correlation times the group order. [The squared loss from reducing the rank](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalRestrictedDensity.lean) fits the allowance if the retained support size M satisfies `(L + 3) N ≤ (L + 4) M`, with `L = b^4`. This makes it possible to consider widths divisible by a prescribed factor. The subspace and its isometry must still be constructed.
