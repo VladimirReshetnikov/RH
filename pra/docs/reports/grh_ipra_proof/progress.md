@@ -8290,3 +8290,11 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Recognize the unipotent support and compute its phase
 
 [The slot lookup succeeds exactly on the unipotent subgroup](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitUnipotentSlot.lean). [Grading the block entries](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitChainGrading.lean) makes the chain phase [additive under multiplication and subtractive under relative products](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitUnipotentPhase.lean). The block and phase arithmetic now lives with the modular matrix tuples.
+
+## The antiderivative and the logarithm of a divided-power table
+
+[TableAntiderivative](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/TableAntiderivative.lean): `tableAntiderivative q F N A` has constant term zero and entry i+1 equal to entry i of A; its slope is the class of A (`slope_table_antiderivative`), so every class is a slope (`slope_surjective`). A logarithm of f, a table h with h(0) = 0 and h′·f = f′, exists when the class of f is a unit (`table_log_of_inverse`, `table_log_of_unit`), in particular when the constant term of f is one (`table_log`), and two logarithms agree one row further (`table_log_unique`). No numeral bound and no division by an integer.
+
+This is the logarithm in the divided-power variable. It is not the finite logarithm of ordinary series with quotient witnesses of the inert and ramified tests.
+
+Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound`; no clash of names in the tree. Not cited in the blueprint sections.

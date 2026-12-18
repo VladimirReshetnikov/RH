@@ -1437,3 +1437,7 @@ induced by a coefficient homomorphism, and with reduction of the modulus.
 
 [OrdinaryPowerMap](OrdinaryPowerMap.lean): `jetPow` commutes with restriction, with the map induced by
 a coefficient homomorphism, and with reduction of the modulus.
+
+[TableAntiderivative](TableAntiderivative.lean): `tableAntiderivative`, with slope the given table
+(`slope_table_antiderivative`, `slope_surjective`), and the logarithm of a table whose class is a unit:
+`h` with `h(0) = 0` and `h′·f = f′` (`table_log`, `table_log_of_unit`, `table_log_unique`).
