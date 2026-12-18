@@ -8640,3 +8640,7 @@ Compiled alone against a cache built from the tree at `7fb623a1d` plus older obj
 ## Generalize the Newton run argument
 
 [Constant runs of decreasing signed sequences](../../../Derivations/Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/SignedRuns.lean) now have a general proof outside GRH. [Signed substitution under a binder](../../../Derivations/Lean/IPRADerivations/Core/SignedShift.lean) is also available to the frame counts.
+
+## Obtain the norm from two frame counts and a profile
+
+[The weighted double count](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnIncidence.lean) includes the number of completions of each prefix. [The resulting formula](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnIncidenceNorm.lean) clears the norm by `p^(dr) − 1` and uses the actual list of invertible matrices. The profile, accepted-prefix counts and signed sum for each basis remain to be supplied for [the primary weight](primary_frames.md).

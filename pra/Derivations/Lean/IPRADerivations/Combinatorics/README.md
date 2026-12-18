@@ -2,11 +2,11 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **468 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
+This directory contains **469 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
 
 ## Main themes
 
-- **Ordered frames** give [a two-term recurrence](FrameMoments/FrameProducts.lean) for [scaled frame counts](FrameMoments/ScaledFrames.lean). [Alternating terms](FrameMoments/AlternatingTerms.lean) give [the two moment recurrences](FrameMoments/AlternatingSums.lean) and [division-free interpolation](FrameMoments/Interpolation.lean). [Weight the frame counts](FrameMoments/WeightedFrames.lean) and [reduce to the final moment](FrameMoments/Vanishing.lean) to [evaluate the norm](FrameMoments/Norm.lean) under the [specified values on the support](FrameMoments/Profile.lean).
+- **Ordered frames** give [a two-term recurrence](FrameMoments/FrameProducts.lean) for [scaled frame counts](FrameMoments/ScaledFrames.lean). [Alternating terms](FrameMoments/AlternatingTerms.lean) give [the two moment recurrences](FrameMoments/AlternatingSums.lean) and [division-free interpolation](FrameMoments/Interpolation.lean). [Weight the frame counts](FrameMoments/WeightedFrames.lean) and [reduce to the final moment](FrameMoments/Vanishing.lean) to [evaluate the norm](FrameMoments/Norm.lean) under the [specified values on the support](FrameMoments/Profile.lean). [Compute the weighted moments by counting rows and columns](FrameMoments/Incidence.lean).
 - **Finite weighted tests** include [score maximization](WeightedTests/SpreadFixerChoice.lean), [absorption](WeightedTests/SpreadFixerScore.lean) and [counting a labelled subset](WeightedTests/SpreadFixerSplit.lean).
   The [minor mask](WeightedTests/SpreadMinorMask.lean) selects rows passing every test at a place.
   The [single-prime bound](WeightedTests/SpreadLinkMeet.lean) keeps an arbitrary multiplicity in the frame estimate.
