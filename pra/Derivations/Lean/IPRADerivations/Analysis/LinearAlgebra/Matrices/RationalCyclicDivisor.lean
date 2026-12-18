@@ -24,7 +24,7 @@ open RationalDivision (divide subst_divide)
 open RationalMatrixAlgebra (integralRect integralMatrix_of_integralRect)
 open RationalPrimeValuation (nonzero value ratio subst_ratio value_ratio value_power value_multiply
   value_nonnegative_of_integral)
-open RationalPrimeValuationOrder (value_divide)
+open RationalPrimeValuationOrder (value_divide integral_divide_of_le)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
 open RationalScalarPowerGaussianEmbedding renaming power → raiseTo
 
@@ -54,6 +54,24 @@ theorem divisor_cost (hp : Γ ⊢[PRAAx] prime p)
     -(ZT.toZ_eq f.andE₂ + ZT.toZ_eq c.andE₂ + ZT.toZ_eq unit +
       ZT.toZ_eq b.andE₂ - ZT.toZ_eq d.andE₂)
 
+theorem divisor_of_cost (hp : Γ ⊢[PRAAx] prime p)
+    (free : Γ ⊢[PRAAx] nonzero (determinant (difference U m) m))
+    (hx : Γ ⊢[PRAAx] nonzero x)
+    (h : Γ ⊢[PRAAx] zle (ZT.ofNat (T*i)*value p x)
+      (ZT.ofNat m+ZT.ofNat (T*two*e)*value p (determinant (difference U m) m))) :
+    Γ ⊢[PRAAx] integral p (divisor p U m x T e i) := by
+  have c := value_ratio p m zero hp
+  have d := value_power p _ (T*two*e) hp free
+  have f := value_multiply _ _ _ hp c.andE₁ d.andE₁
+  have g := value_power p x (T*i) hp hx
+  have unit : Γ ⊢[PRAAx] ZT.eq (value p (ratio p m zero)) (ZT.ofNat m) := c.andE₂
+  have cmp : Γ ⊢[PRAAx] zle (value p (raiseTo x (T*i)))
+      (value p (multiply (ratio p m zero)
+        (raiseTo (determinant (difference U m) m) (T*two*e)))) := by
+    ipra_zle zsl h with ZT.toZ_eq f.andE₂ + ZT.toZ_eq unit + ZT.toZ_eq d.andE₂ - ZT.toZ_eq g.andE₂
+  unfold divisor
+  exact integral_divide_of_le hp g.andE₁ (.impI cmp.wk)
+
 theorem single_cost (hp : Γ ⊢[PRAAx] prime p)
     (int : Γ ⊢[PRAAx] integralRect p U m m)
     (free : Γ ⊢[PRAAx] nonzero (determinant (difference U m) m))
@@ -82,6 +100,7 @@ theorem copied_cost (P : PTm n) (hp : Γ ⊢[PRAAx] prime p)
   ipra_zle 𝔞 P*zsl cost with 𝔞 (T*two*e)*ZT.toZ_eq hP.andE₂
 
 #print axioms divisor_cost
+#print axioms divisor_of_cost
 #print axioms single_cost
 #print axioms copied_cost
 

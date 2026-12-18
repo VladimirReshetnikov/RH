@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,722 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,723 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -331,6 +331,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Use the original sample field](TerminalRateHeckeFixedMonic.lean) or [generate the local model from a cyclic operator](TerminalRateHeckeCyclic.lean).
 [Use coefficient lists of roots of unity in the cyclic slots](TerminalRateHeckeTorsion.lean).
 [Test the computed quotient for each slot](TerminalRateHeckeQuotientSlots.lean).
+[Share an auxiliary root of unity across the slots](TerminalRateHeckeShiftSlots.lean).
 [Remove the integrality hypothesis on the roots](TerminalRateHeckeTorsion.lean) by using the periods at the two levels.
 [Select the power and read the individual valuations](TerminalRateHeckeCommonPower.lean).
 [Pay both height bounds with cleared algebraic valuations](TerminalRateHeckeAlgebraic.lean).

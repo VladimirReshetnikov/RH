@@ -28,8 +28,7 @@ open RationalMonicIteration (iterate shape valuations invariant)
 open RationalMonicScalarNorm (norm multiplicationMatrix)
 open RationalMonicScalarRemainderSpecialization (scalarRows)
 open RationalMonicSplitProduct (productRemainder)
-open RationalPrimeValuation (nonzero value ratio congr_value value_ratio value_power value_multiply)
-open RationalPrimeValuationOrder (integral_divide_of_le)
+open RationalPrimeValuation (nonzero value ratio congr_value)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {p F G R Q m x T e i : PTm n}
@@ -48,18 +47,8 @@ private theorem divide {U A B : PTm n}
     (b : Γ ⊢[PRAAx] ZT.eq (value p B) (ZT.ofNat m*ZT.ofNat zero+ZT.ofNat (T*i)*value p x))
     (h : Γ ⊢[PRAAx] zle (value p B) (value p A)) :
     Γ ⊢[PRAAx] atPrime p (divisor p U m x T e i) := by
-  have c := value_ratio p m zero hp
-  have d := value_power p _ (T*two*e) hp free
-  have f := value_multiply _ _ _ hp c.andE₁ d.andE₁
-  have g := value_power p x (T*i) hp hx
-  have unit : Γ ⊢[PRAAx] ZT.eq (value p (ratio p m zero)) (ZT.ofNat m) := c.andE₂
-  have cmp : Γ ⊢[PRAAx] zle (value p (RationalScalarPowerGaussianEmbedding.power x (T*i)))
-      (value p (RationalArithmetic.multiply (ratio p m zero)
-        (RationalScalarPowerGaussianEmbedding.power (determinant (difference U m) m) (T*two*e)))) := by
-    ipra_zle [one] zsl h with ZT.toZ_eq f.andE₂ + ZT.toZ_eq unit + ZT.toZ_eq d.andE₂ -
-      ZT.toZ_eq g.andE₂ - ZT.toZ_eq a + ZT.toZ_eq b
-  unfold divisor
-  exact integral_divide_of_le hp g.andE₁ (.impI cmp.wk)
+  refine RationalCyclicAction.divisor_of_cost hp free hx ?_
+  ipra_zle [one] zsl h with -ZT.toZ_eq a + ZT.toZ_eq b
 
 private theorem norm_comparison
     (hp : Γ ⊢[PRAAx] prime p) (hm : Γ ⊢[PRAAx] le one m)

@@ -10234,3 +10234,7 @@ Seven modules under `TowerPrescribedPoly` were compiled into the local cache for
 ## Remove the dimension restriction on the projection estimate
 
 [The signed sum](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeWindowTotal.lean) controls the projection cost even when the number of rows exceeds the clearing weight. [Individual bounds with different weights](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/ProductWeightedBound.lean) can provide that estimate. The scalar comparison now uses the total directly.
+
+## Keep the quotient exponents independent of precision
+
+[One shifted quotient](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicShiftDivisor.lean) suffices for the cyclic divisor at the desired precision. [The Hecke slot test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeShiftSlots.lean) allows separate shifts of a common primitive root. Existence of the root and local integrality of the shifted quotients remain to be proved.
