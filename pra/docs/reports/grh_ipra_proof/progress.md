@@ -10246,3 +10246,9 @@ Seven modules under `TowerPrescribedPoly` were compiled into the local cache for
 ## Cancel directly on an invariant companion block
 
 [Restriction of support](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSupportRestriction.lean) uses a Sylvester equation. [A nonempty proper companion prefix](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPrefixPacket.lean) then gives cancellation over the upper right block for every fixed lower right block. This step needs no hypothesis on the rank or positivity of the translate table.
+
+## The cyclotomic network over the computed field, reduced to the single forms
+
+[TerminalNullCouplingThetaTowerCyclotomicForms](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerCyclotomicForms.lean): `tower_form_sums_of_computed_field`, `tower_form_sums_of_cyclotomic_field`. Hypotheses of the second: conditions on sizes, an inverse of the unit of the relation, and the equations for the single forms (`homFormInputs`). `computed_field_routes` and `field_sequence_lead` were factored out of `tower_projection_of_computed_field`.
+
+The equations for the single forms carry the curve and are not produced.
