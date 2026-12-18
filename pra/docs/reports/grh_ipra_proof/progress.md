@@ -9144,3 +9144,7 @@ For an invertible irreducible companion of degree `d` and positive multiplicity 
 ## Separate the primary supports
 
 [The overlap theorem](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteFields/Words/PrimarySeparation.lean) recovers the same field polynomial from either support on a positive-dimensional matrix. [The identity value](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPrimaryIdentity.lean) vanishes except for the companion of `X−1`, where it is the alternating product.
+
+## Specialize the field test to rational tables
+
+[The linear quotient](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicLinearDomain.lean) reduces multiplication to a single entry. [Installing the polynomial X+1](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexLinearFrame.lean) supplies the field and label. In this specialization the identity dictionary works without a separate generator certificate. The Gram lower bound is still required.
