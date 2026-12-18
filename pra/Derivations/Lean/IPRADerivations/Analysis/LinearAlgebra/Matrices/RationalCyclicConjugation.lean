@@ -17,7 +17,8 @@ namespace LeanProofs.IPRA.Analysis.RationalCyclicAction
 
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
-open RationalDivision (rationalEq_symm rationalEq_trans recode_eq_of_rationalEq)
+open RationalArgmin (rationalEq)
+open RationalDivision (rationalEq_of_eq rationalEq_symm rationalEq_trans recode_eq_of_rationalEq)
 open RationalFullRankSolver (fullColumns leftInverse left_inverse)
 open RationalIndependentColumns (right_of_equal_width)
 open RationalLocalLattice (conjugate determinant_conjugate)
@@ -48,23 +49,29 @@ theorem common_period
     exact period_multiple s a
   · exact period_multiple r b
 
-theorem period_conjugate (rank : Γ ⊢[PRAAx] fullColumns B m m)
-    (per : Γ ⊢[PRAAx] matEq (power U m N) (identityMat m) m m) :
-    Γ ⊢[PRAAx] matEq (power (conjugate B U m) m N) (identityMat m) m m := by
-  let L := leftInverse B m m
+theorem power_conjugate (U j : PTm n) (rank : Γ ⊢[PRAAx] fullColumns B m m) :
+    Γ ⊢[PRAAx] matEq (power (conjugate B U m) m j) (conjugate B (power U m j) m) m m := by
   let V := conjugate B U m
-  let Y := power V m N
+  let Y := power V m j
+  let L := leftInverse B m m
   have inv := left_inverse B m m rank
   have rev := right_of_equal_width (.eqRefl m) inv
   have move : Γ ⊢[PRAAx] matEq (matMul V B m m m) (matMul B U m m m) m m :=
     matEq_trans (matMul_assoc _ _ _ _ _ _ _)
       (matEq_trans (matMul_congr_right _ _ _ _ inv) (matMul_id_right _ _ _))
-  have fix := matEq_trans (power_intertwine N move)
-    (matEq_trans (matMul_congr_right B m m m per) (matMul_id_right B m m))
   exact matEq_trans (matEq_symm (matMul_id_right Y m m))
     (matEq_trans (matMul_congr_right Y m m m (matEq_symm rev))
       (matEq_trans (matEq_symm (matMul_assoc Y B L m m m m))
-        (matEq_trans (matMul_congr_left L m m m fix) rev)))
+        (matMul_congr_left L m m m (power_intertwine j move))))
+
+theorem period_conjugate (rank : Γ ⊢[PRAAx] fullColumns B m m)
+    (per : Γ ⊢[PRAAx] matEq (power U m N) (identityMat m) m m) :
+    Γ ⊢[PRAAx] matEq (power (conjugate B U m) m N) (identityMat m) m m := by
+  let L := leftInverse B m m
+  have rev := right_of_equal_width (.eqRefl m) (left_inverse B m m rank)
+  refine matEq_trans (power_conjugate U N rank) ?_
+  exact matEq_trans (matMul_congr_left L m m m
+    (matEq_trans (matMul_congr_right B m m m per) (matMul_id_right B m m))) rev
 
 theorem difference_conjugate (U : PTm n) (rank : Γ ⊢[PRAAx] fullColumns B m m) :
     Γ ⊢[PRAAx] matEq (conjugate B (difference U m) m)
@@ -82,6 +89,13 @@ theorem determinant_difference_conjugate (U : PTm n) (rank : Γ ⊢[PRAAx] fullC
   exact (normalize_fixed_point _ (determinant_well_formed _ _)).eqSymm.eqTrans
     ((recode_eq_of_rationalEq eq).eqTrans (normalize_fixed_point _ (determinant_well_formed _ _)))
 
+theorem shift_conjugate (U j : PTm n) (rank : Γ ⊢[PRAAx] fullColumns B m m) :
+    Γ ⊢[PRAAx] rationalEq (determinant (difference (power (conjugate B U m) m j) m) m)
+      (determinant (difference (power U m j) m) m) :=
+  rationalEq_trans (determinant_congr_matEq _ _ _
+    (matSub_congr_matEq (matEq_refl _ _ _) (power_conjugate U j rank)))
+    (rationalEq_of_eq (determinant_difference_conjugate _ rank))
+
 theorem integral_of_two_periods (hp : Γ ⊢[PRAAx] prime p)
     (hr : Γ ⊢[PRAAx] le one r) (hs : Γ ⊢[PRAAx] le one s)
     (per : Γ ⊢[PRAAx] matEq (power U m r) (identityMat m) m m ⋎
@@ -98,6 +112,8 @@ theorem integral_of_two_periods (hp : Γ ⊢[PRAAx] prime p)
   · exact .orI₁ (period_conjugate rank a)
   · exact .orI₂ (period_conjugate rank b)
 
+#print axioms power_conjugate
+#print axioms shift_conjugate
 #print axioms period_conjugate
 #print axioms determinant_difference_conjugate
 #print axioms integral_of_two_periods

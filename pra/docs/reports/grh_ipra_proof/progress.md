@@ -10218,3 +10218,7 @@ Seven modules under `TowerPrescribedPoly` were compiled into the local cache for
 ## Transfer the radical identity to the chosen projector
 
 [The tuple span](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTupleSpan.lean) is invariant under all shifts. [The primary projector](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalProjector.lean) is annihilated by the radical sum under the totient count and matching rank upper bound.
+
+## Control the small shifts of a prime power root
+
+[The generator calculation](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimePowerShifts.lean) accounts for the p-part of each shift. [In a monic domain](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicPrimePowerShifts.lean) a primitive root of order p^(h+1) has nonzero differences for shifts 1 through J when T·J ≤ p^h and T is positive. Their norm valuations are at most the degree divided by T.
