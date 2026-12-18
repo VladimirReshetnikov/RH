@@ -18922,6 +18922,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalNaturalScaling
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalDensityDimension
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCyclicPrimitive
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBinomialPower
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixSumBlocks
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBinomialWindow
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCyclicFamily
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCyclicPrefix
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCyclicImage

@@ -10925,3 +10925,7 @@ Inputs of `comparison_of_section_rows` that concern the curve: the correction ma
 ## The paired source target
 
 [The scalar theorem for the source](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexSourceTarget.lean) combines the two selected response tests and the residual comparison on the resulting chart. It gets positivity of both the retained row count and the class count from full column rank of the coefficient system. The place bound follows from the cofinal inputs.
+
+## A common window for the binomial sums
+
+[Block summation](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMatrixSumBlocks.lean) replaces each matrix term by a block of fixed size. [The binomial window](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBinomialWindow.lean) uses one length for all exponents below the window.
