@@ -10292,3 +10292,7 @@ The equations for the single forms carry the curve and are not produced.
 ## Search for a level with a short Newton segment
 
 [One drop of the Gauss valuation](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Valuations/PrimePowerGaussDrop.lean) and [a bounded search](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Valuations/PrimePowerGaussSearch.lean) select a prime-power radius from a bound at the initial slope. The bound on the level is independent of the polynomial degree and the denominators of the coefficient valuations.
+
+## Divide the determinant budget before choosing the response
+
+[The power comparison](../../../Derivations/Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalLogarithmCappedPower.lean) uses a positive majorant even if the multiplier vanishes. [The computed allowance](../../../Derivations/Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalLogarithmColumnBudget.lean) fits after multiplication and raising to the rank. Signed floor division covers a negative total budget.
