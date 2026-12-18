@@ -9768,3 +9768,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Prove the volume and auxiliary inequalities on one chart
 
 [The joint estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeDiagrams.lean) takes the two restricted diagrams, image and energy tests, proportional squared norms, and the individual arithmetic prices. It constructs the correction terms and pays their errors on a shared schedule. These are two clauses of the geometric comparison. The hypotheses still require a realization.
+
+## Use proportional auxiliary norms and separate natural prime costs
+
+[The auxiliary comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeAuxiliaryNorm.lean) converts the two proportional norm identities to the square-ratio test. [The multiplier estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeMultiplier.lean) allows an additional natural row and puts the mesh condition on the multiplier alone.
