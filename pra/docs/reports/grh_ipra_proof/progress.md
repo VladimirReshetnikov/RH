@@ -8054,3 +8054,7 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 ## Both numerical conditions for the regular coefficient bound
 
 [The root modulus and its square](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Primes/Windows/PrimeRemainderCofinalModulus.lean) fit the cofinal base. The lower prime endpoint [pays for the level](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryBesselLevel.lean) while the upper endpoint gives [the place count](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryBesselPlaces.lean). These results use the original supply guard. The remaining rank estimate concerns the retained columns.
+
+## From retained seeds to the two coefficient tests
+
+[The complementary projector](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSeedProjection.lean) kills the seed columns and their two-sided orbit. [Their rank](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselSeeds.lean), together with the level and place estimates, gives the full coefficient test. The seed columns can be dependent and need not already span the orbit.
