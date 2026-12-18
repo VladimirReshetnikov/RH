@@ -10416,3 +10416,7 @@ The curve rows and the read carry the curve and are not produced. The array with
 ## One cyclotomic lattice for all lower levels
 
 [Restriction](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclotomicTower.lean) realizes the lower nodes and gaps by a power of the top generator. The resulting valuation shifts compare consecutive polynomial rows and synthetic quotients in the same gauge.
+
+## A two-dimensional projection with prescribed valuation cost
+
+[The test plane](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTestPlane.lean) uses the symmetric form with entries N, 1, 1, 0. The first coordinate line and the second coordinate test vector give [exact cost equal to the valuation of N](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTestPlaneCost.lean), even after rescaling the basis. [Apply this computation over a window of primes](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeProjectionPlaneWindow.lean).
