@@ -10869,3 +10869,7 @@ Inputs of `comparison_of_section_rows` that concern the curve: the correction ma
 ## Integer packets after two lookups
 
 [The group sum](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexLiteralSum.lean) gives the exact recoded coefficient whenever the dictionary preserves the signed labels. [The column calculation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexLiteralColumns.lean) handles fixed and reflected addresses without assumptions on the selected templates.
+
+## An exact share for each lift
+
+[The uniform row calculation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeAggregateUniform.lean) chooses the lift count times a power of two as the common multiplier. The sum of the adjusted rows absorbs the volume residual exactly. A single auxiliary valuation test independent of this multiplier remains.
