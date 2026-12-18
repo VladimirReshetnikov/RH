@@ -9692,3 +9692,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Read the restricted product from its matrix data
 
 [Diagram.factorization](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalChainDiagram.lean) computes the scalar and the individual normalized determinants from one lift triangle and the given invariant space. It needs the square identities, the initial determinants and the single-step matrix equations.
+
+## Price a family of projected determinants on operator images
+
+[Projection.height](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeProjectedHeight.lean) accepts either direct column tests or an image of the form UV with U integral. A single common divisor with the prescribed logarithm bound suffices.
