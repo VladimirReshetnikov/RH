@@ -18060,6 +18060,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalBlockLeftInverse
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalResidualEqualizer
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSquareInverse
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockBases
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRectangularBlocks
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPositiveBlocks
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalProjectionChange
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalInducedIsometry
@@ -21925,6 +21926,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalWeightedScala
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalClearing
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalLattice
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalSquareTest
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalBlockReadout
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalRowTransport
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalOptimalCarry
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalBlockTriangular

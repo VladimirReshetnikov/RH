@@ -8626,3 +8626,7 @@ Compiled alone against a cache built from the tree at `7fb623a1d` plus older obj
 ## Count prefix tests on the selected bases
 
 [Filtered sums](../../../Derivations/Lean/IPRADerivations/Foundations/FilteredSum.lean) allow distinct arguments for the original and reindexed terms. [The sum over ordered bases](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSelectedSums.lean) of a prefix test is the frame sum times its number of completions. [Signed double counting](../../../Derivations/Lean/IPRADerivations/Foundations/SignedIncidence.lean) supplies the corresponding general identity for weighted rows and columns.
+
+## Recover a single rectangular map from local square frames
+
+[Assemble rectangular blocks](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRectangularBlocks.lean) and compute the Gram matrix as a sum of blocks. [Factor the same map through the local row bases](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalBlockReadout.lean) by an explicit integral map at each prime. This preserves integrality even on columns with denominators.
