@@ -9640,3 +9640,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Read the local rows from two factored chains
 
 [The chain comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeChain.lean) derives the exact local condition used by the product transfer. The factorizations may vary with the prime. The compensating factors must be fixed across primes.
+
+## Compare the main-pair norm with an empty row
+
+[The norm family estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeNorm.lean) cancels the common real term. The lower weight bounds at marked and unmarked places give the jet savings. It requires the actual archimedean comparisons, local clearing tests and a reserve for rounding.
