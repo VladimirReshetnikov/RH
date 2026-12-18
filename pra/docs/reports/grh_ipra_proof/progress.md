@@ -10790,3 +10790,7 @@ Inputs left: reduced rows per form in the residue packet, the order condition, t
 ## Dyadic cost of the supplemental bound
 
 [The integer comparison](../../../Derivations/Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalDyadicCeiling.lean) bounds a product of three powers by the rational exponential ceiling at the chosen precision. Only the positive dyadic majorant enters a logarithm, so the integer being bounded can vanish.
+
+## Kernel counts and the transpose
+
+[Residue incidence](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/ResidueIncidence.lean) gives an equality criterion for two kernel counts. [Adjoints of packed matrix multiplication](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrobeniusAdjoint.lean) are available for applying this criterion to the two Sylvester equations.
