@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,458 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,460 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -169,6 +169,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Convert the real estimate to a scaled rational correlation bound](SpreadClassRationalCorrelation.lean).
 [Apply the sampled or reference Bessel character bound](SpreadSplitBesselCharacterTest.lean).
 [Recover the exact integer numerator](SpreadSplitNormalizedMass.lean) and [retain the adjustable error in the reference energy](SpreadSplitCorrelationRatio.lean).
+[Read the same count in rational coordinates](SpreadSplitBesselCorrelationCount.lean) and [multiply the two reference bounds](SpreadSplitBesselProductRatio.lean).
 [Compare the vector actions](../../ModularArithmetic/MatrixTuples/SpreadSingularCode.lean) to [equate the tests for invertibility](../../ModularArithmetic/MatrixTuples/SpreadSingularTupleValid.lean) and [identify their finite counts](../../ModularArithmetic/MatrixTuples/SpreadSingularCodeRank.lean).
 [Transport translations to the survivor enumeration](../../ModularArithmetic/MatrixTuples/SpreadSingularCodeMove.lean).
 [Project simultaneous conjugation to the local group](../../ModularArithmetic/MatrixTuples/SpreadSingularCodeFactor.lean).

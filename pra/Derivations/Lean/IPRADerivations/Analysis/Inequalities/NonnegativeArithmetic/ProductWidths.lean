@@ -27,6 +27,21 @@ theorem bounds (ha : Γ ⊢[PRAAx] le one a) (hs : Γ ⊢[PRAAx] le one s)
   have e := Common.pos_of_one_le (le_trans hd high)
   exact .andI high (by ipra_le! with [wide,e])
 
+/-- A squared multiplicity pays for one extra entry per place.
+This also covers an empty set of places. -/
+theorem square_room {L K : PTm n}
+    (hp : Γ ⊢[PRAAx] le two p) (hl : Γ ⊢[PRAAx] le one L)
+    (hk : Γ ⊢[PRAAx] le (two*L) K) (level : Γ ⊢[PRAAx] le (K*K*s*(one+m)) p) :
+    Γ ⊢[PRAAx] le ((L+one)*s) (pred p) := by
+  have twoK : Γ ⊢[PRAAx] le two K := by ipra_le! with [hl,hk]
+  have cap : Γ ⊢[PRAAx] le (two*(L+one)) (K*K) := by
+    ipra_le! with [Common.mul_le_mul twoK hk,hl]
+  have step : Γ ⊢[PRAAx] le (two*((L+one)*s)) p := by
+    ipra_le sl level + 𝔞 s*sl cap + 𝔞 K*𝔞 K*𝔞 s*𝔞 m
+  apply Common.mul_cancel_le Common.one_le_two
+  ipra_le! with [step,hp,Common.pos_of_two_le hp]
+
+#print axioms square_room
 #print axioms bounds
 
 end LeanProofs.IPRA.Analysis.ProductWidths

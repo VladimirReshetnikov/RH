@@ -8906,3 +8906,7 @@ Both elaborated alone at the first attempt, exit 0, no warnings, standard axioms
 ## Construct the field action on the packed rows
 
 [Multiplication by a field element](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteFields/Words/MultiplicationMatrix.lean) has row i given by multiplying that element by X to the power i. [The first row parametrizes all matrices commuting with the companion](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteFields/Words/MatrixChart.lean), yielding the count `p^d` from field validity. [Repeated diagonal blocks](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCopiesProduct.lean) act independently on the corresponding row blocks.
+
+## Combine the two prime losses
+
+[The rational correlation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselCorrelationCount.lean) of the reference samples has the same integer numerator as the Gaussian identity. [The product](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselProductRatio.lean) is bounded by `N (1 + 3/L)` for total group size N once both primes meet the precision condition and L is positive. This estimate still needs the identification of the full compression moment with the scaled product.
