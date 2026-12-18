@@ -9624,3 +9624,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Price the clearing scalars at the output precision
 
 [The family estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeClearedFamily.lean) uses one common scalar per index. Its power clears the local values. The mesh only pays for the original row, and the cost of the scalar enters through its real logarithm.
+
+## Keep the cutoff independent of the product denominator
+
+[The support estimate](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/IntegralTail.lean) only requires integrality beyond the table for each factor. [The product payment](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckePayment.lean) now accepts the resulting nonnegative valuations even if the assembled denominator exceeds the cutoff.

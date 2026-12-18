@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateHeckeProduct
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateHeckeTransfer
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateHeckeTail
 
 /-! # Pay for the chain on the scheduled chart
 
@@ -17,6 +17,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open RationalLogarithmRate (under)
+open RationalPrimeValuation (nonnegativeTail)
 open RationalSupMetric (numeratorOf denominatorOf)
 open TerminalDeterminantProduct (localBounds)
 open TerminalGainWeight (size)
@@ -79,12 +80,12 @@ theorem volume_of_product (s : Inputs) (x t B D r v : PTm 1) (z : Chart)
       (auxiliaryRank x) β n J P v) →
     (Γ ⊢[PRAAx] zle (a.volume+ζ) (A.arch o v)) →
     (Γ ⊢[PRAAx] under (zabs (numeratorOf q)) (denominatorOf q) K ζ) →
-    (Γ ⊢[PRAAx] lt (denominatorOf q) (z.extent o)) →
+    (Γ ⊢[PRAAx] nonnegativeTail q (z.extent o)) →
     (Γ ⊢[PRAAx] localBounds (volumeRow z) W q z.clearing (z.extent o) (var 0)) →
     (Γ ⊢[PRAAx] le (two*size W (z.extent o) (var 0)) (z.clearing*c.mesh*v)) →
     (Γ ⊢[PRAAx] zle (ZT.ofNat T*b.volume+ZT.ofNat (K*v*o.lifts*k*Δ))
       (ZT.ofNat (T*v*(TerminalAmountReserve.level s x t B+loss s x t B)))) := by
-  intro p o c K E T V k n β J P Δ b W scalar lifted real arch cover places mass
+  intro p o c K E T V k n β J P Δ b W scalar lifted real arch tail places mass
   have high : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) x :=
     le_trans (le_add_right _ _) (le_trans (le_add_right _ _) large)
   have hd := (TerminalRateClearing.exact_scale s x t B srcF srcG high hB).andE₁
@@ -92,7 +93,7 @@ theorem volume_of_product (s : Inputs) (x t B D r v : PTm 1) (z : Chart)
   have cost := product_price s x t B D r v z A (a.volume+ζ)
     left right srcF srcG large div hB bounds scalar lifted real
   have paid := scheduled_allowance s x t B p D r z E v (W := W) hd hc hv mass
-  have combined := scheduled_transfer s x t B p D r z E v hd arch cover places paid cost
+  have combined := scheduled_tail s x t B p D r z E v hd arch tail places paid cost
   apply volume_of_height s x t B D c.mesh c.horizon v z a right srcF srcG high hB hv degree power
   exact SignedPrimeHeight.mono combined (le_refl _) (le_refl _) (by
     unfold target
