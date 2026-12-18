@@ -261,6 +261,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Compute the power and derive the scalar comparison from the model tests](SpreadIndexNormModels.lean). [Apply the empty-row multiplier at each half-rank](TerminalRateHeckeFlatInputs.lean).
 [Compute the common reserve from the two primes and the norm readings](TerminalRateHeckeModelPrices.lean). [Pay the norm comparison by an integer power inequality](TerminalRateHeckeNormComparison.lean).
 [Build the main rows](TerminalRateHeckeFlatRows.lean) and [check two integer comparisons per pair](TerminalRateHeckeFlatPrices.lean).
+[Allow cancellation in the main norm above the prime cutoff](TerminalRateHeckeFlatPrices.lean).
 [Index the bases and local tests by class](SpreadBasisTwistedLists.lean), [verify the input matrices class by class](SpreadBasisTwistedInputs.lean) and [take direct sums](SpreadBasisTwistedBlocks.lean). The resulting basis enters [the orbit selection theorem](SpreadCyclicOrbitTests.lean) through `tested_twisted`.
 [Compute both inverse lists](SpreadBasisPairedInputs.lean) from a short class basis. They pass the local input tests at all primes.
 [Use an identity in each colour and determinant position](SpreadBasisIdentityInputs.lean) to supply a short input list of any length.

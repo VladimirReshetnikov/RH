@@ -18,6 +18,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRateHeckeBudget
 open_ipra
 open LeanProofs.IPRA.Combinatorics.WeightedTests.ResiduePivot.Coded.Simultaneous (total_pos)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_of_eq')
+open FactorialSupport (ratioBelow)
 open FinalLevelPlaceCount (fullCount)
 open PrimeRemainderAdmissibleRanks (auxiliaryRank)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
@@ -67,21 +68,28 @@ def input (b w c : PTm 1) : NormInput :=
     weights (idx b) r d.marked, weights (idx w) r d.rest, z,
     one, succ d.cleared, H, atPair (succ d.numerator), atPair (succ d.denominator), ZT.ofNat zero⟩
 
-def comparison (S : Scale) (u b w Y M L V E : PTm 1) :=
+def comparisonWith (S : Scale) (u b w Y M L V E : PTm 1) (support : Fm PTm 1) :=
   let A := d.input s x q p b w S.c
   let f := idx (fullCount s.leftModulus x)
   let T := S.index.index.U*S.index.index.F
   let J := idx Y*mainJets A.marked A.rest (idx u) f (var 0) A.halfRank (idx M) (idx L) (idx E) (idx V)
   let e := normExponent T f J
   le (A.emptyNum*A.mainDen*pw (two*T) e) (A.emptyDen*A.mainNum*pw (pred (two*T)) e) ⋏
-    lt A.mainNum S.index.index.N
+    support
 
-theorem tested (S : Scale) (u b w Y M L V E : PTm 1)
+def comparison (S : Scale) (u b w Y M L V E : PTm 1) :=
+  d.comparisonWith s x q p S u b w Y M L V E (lt (atPair (succ d.numerator)) S.index.index.N)
+
+def supportedComparison (S : Scale) (u b w Y M L V E : PTm 1) :=
+  d.comparisonWith s x q p S u b w Y M L V E
+    (ratioBelow (atPair (succ d.numerator)) (atPair (succ d.denominator)) S.index.index.N)
+
+theorem tested_with {support : Fm PTm 1} (S : Scale) (u b w Y M L V E : PTm 1)
     (hq : Γ ⊢[PRAAx] le two (idx q)) (hp : Γ ⊢[PRAAx] le two (idx p))
     (ht : Γ ⊢[PRAAx] le one (S.index.index.U*S.index.index.F))
-    (test : Γ ⊢[PRAAx] d.comparison s x q p S u b w Y M L V E) :
-    Γ ⊢[PRAAx] (d.input s x q p b w S.c).flatTests s x q p S u b w Y M L V E
-      (two*(S.index.index.U*S.index.index.F)) := by
+    (test : Γ ⊢[PRAAx] d.comparisonWith s x q p S u b w Y M L V E support) :
+    Γ ⊢[PRAAx] (d.input s x q p b w S.c).flatTestsWith s x q p S u b w Y M L V E
+      (two*(S.index.index.U*S.index.index.F)) support := by
   let A := d.input s x q p b w S.c
   let r := idx (auxiliaryRank x)
   let f := idx (fullCount s.leftModulus x)
@@ -99,6 +107,23 @@ theorem tested (S : Scale) (u b w Y M L V E : PTm 1)
       (.andI (weights_floor (idx w) r (monus f (idx u)) d.rest)
         (.andI cost (.andI div (.andI read test.andE₂)))))
 
+theorem tested (S : Scale) (u b w Y M L V E : PTm 1)
+    (hq : Γ ⊢[PRAAx] le two (idx q)) (hp : Γ ⊢[PRAAx] le two (idx p))
+    (ht : Γ ⊢[PRAAx] le one (S.index.index.U*S.index.index.F))
+    (test : Γ ⊢[PRAAx] d.comparison s x q p S u b w Y M L V E) :
+    Γ ⊢[PRAAx] (d.input s x q p b w S.c).flatTests s x q p S u b w Y M L V E
+      (two*(S.index.index.U*S.index.index.F)) :=
+  d.tested_with s x q p S u b w Y M L V E hq hp ht test
+
+theorem supported_tested (S : Scale) (u b w Y M L V E : PTm 1)
+    (hq : Γ ⊢[PRAAx] le two (idx q)) (hp : Γ ⊢[PRAAx] le two (idx p))
+    (ht : Γ ⊢[PRAAx] le one (S.index.index.U*S.index.index.F))
+    (test : Γ ⊢[PRAAx] d.supportedComparison s x q p S u b w Y M L V E) :
+    Γ ⊢[PRAAx] (d.input s x q p b w S.c).supportedTests s x q p S u b w Y M L V E
+      (two*(S.index.index.U*S.index.index.F)) :=
+  d.tested_with s x q p S u b w Y M L V E hq hp ht test
+
+#print axioms supported_tested
 #print axioms weights_floor
 #print axioms tested
 

@@ -10004,3 +10004,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Use traces on projected spaces in the Gram comparison
 
 [Restricted traces](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRestrictedTraces.lean) in two ambient spaces of different sizes determine the determinants on the selected spaces. [The metric construction](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMetricRestriction.lean) gives the projections for [the Gram comparison](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalLiftTraceGram.lean).
+
+## Require support of a quotient instead of a small numerator
+
+[The factorial criterion](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Factorization/FactorialPrimeRange.lean) tests whether every prime at or above the cutoff divides the numerator to at most its multiplicity in the denominator. [The price comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeFlatPrices.lean) now accepts this condition even for arbitrarily large numerators.

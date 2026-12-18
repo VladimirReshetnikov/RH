@@ -20,6 +20,7 @@ open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.Analysis.RationalArithmetic (multiply)
 open LeanProofs.IPRA.Analysis.RationalDivision (reciprocal)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
+open FactorialSupport (ratioBelow below_of_lt ratio_of_below)
 open FinalLevelPlaceCount (fullCount)
 open FinalLevelTargetPower (levelPower)
 open NearRowsCofinal (cutoffCoordinate)
@@ -31,7 +32,8 @@ open PrimeRemainderPairedSourceConfiguration (Inputs)
 open PrimeRemainderPlaceWeights (offWeight)
 open PrimeWindowSupplyCofinal (cutoffWithSupply)
 open PrimeWindowTowerFinalSubstitution (supplyThreshold)
-open SignedPrimeHeight (Evaluation Projection atIndex indexed binaryPrice bound realAt combine row)
+open SignedGammaWindowSelection.Grid (scalarAt)
+open SignedPrimeHeight (Evaluation Projection Scale atIndex at_index indexed binaryPrice bound realAt combine row)
 open TerminalDeterminantProduct (units primeMajorant)
 open TerminalGainArchCofinal (level)
 open TerminalGainCofinalSource (data)
@@ -101,7 +103,7 @@ def liftTests :=
     (ratioFees I.norm I.projection (succ I.offset) I.ramValue (atIndex n) (atIndex o.lifts))
     (atIndex v)) S.N
 
-def pairTests :=
+def pairTestsWith (support : Fm PTm 1) :=
   let x := cutoffCoordinate
   let p := level s x t D
   let o := data s x t B p
@@ -111,11 +113,77 @@ def pairTests :=
   let S := scale o z (denominator s x t B) E c.mesh c.horizon
   let S' := S.index.index
   let Z := digits s x t B p
-  I.norm.flatTests s x q₁ q₂ S (length o.places) o.base (offWeight x o.far o.base)
-    (fact o.far) c.mesh c.horizon (periodAt s x t D c.mesh c.horizon) E (two*(S'.U*S'.F)) ⋏
+  I.norm.flatTestsWith s x q₁ q₂ S (length o.places) o.base (offWeight x o.far o.base)
+    (fact o.far) c.mesh c.horizon (periodAt s x t D c.mesh c.horizon) E (two*(S'.U*S'.F)) support ⋏
   binaryPrice S' (multiply I.scaleLeft I.scaleRight) (atIndex (pred (two*atIndex Z))) ⋏
   Projection.pairedTests S' I.projection I.auxValue (sndB (sndB (units o)))
     I.scaleLeft I.scaleRight (atIndex (atIndex (fact o.far)))
+
+def pairTests :=
+  let o := data s cutoffCoordinate t B (level s cutoffCoordinate t D)
+  I.pairTestsWith d s t B D r z v q₁ q₂ (lt I.norm.mainNum (atIndex (atIndex (z.extent o))))
+
+def supportedPairs :=
+  let o := data s cutoffCoordinate t B (level s cutoffCoordinate t D)
+  I.pairTestsWith d s t B D r z v q₁ q₂
+    (ratioBelow I.norm.mainNum I.norm.mainDen (atIndex (atIndex (z.extent o))))
+
+theorem supported_of_pairs (h : Γ ⊢[PRAAx] I.pairTests d s t B D r z v q₁ q₂) :
+    Γ ⊢[PRAAx] I.supportedPairs d s t B D r z v q₁ q₂ := by
+  have h₀ := h.andE₁
+  have h₁ := h₀.andE₂.andE₂.andE₂
+  have h₂ := h₁.andE₂
+  have pos := h₁.andE₁.andE₂.andE₂.andE₁
+  have range := ratio_of_below I.norm.mainDen pos (below_of_lt pos h₂.andE₂.andE₂)
+  exact .andI (.andI h₀.andE₁ (.andI h₀.andE₂.andE₁ (.andI h₀.andE₂.andE₂.andE₁
+    (.andI h₁.andE₁ (.andI h₂.andE₁ (.andI h₂.andE₂.andE₁ range)))))) h.andE₂
+
+theorem prices_supported
+    (left : s.leftModulus = num 18480) (right : s.rightModulus = one)
+    (sources : Γ ⊢[PRAAx] source s.leftModulus s.twist ⋏ source s.rightModulus s.twist)
+    (large : Γ ⊢[PRAAx] le (cutoffWithSupply supplyThreshold s t) cutoffCoordinate)
+    (div : Γ ⊢[PRAAx] dvd s.leftModulus (two*(s.twist+one)))
+    (hB : Γ ⊢[PRAAx] le one B)
+    (degree : Γ ⊢[PRAAx] le one z.degree)
+    (bounds : Γ ⊢[PRAAx] le one D ⋏ le D (TerminalRateSelected.limit s cutoffCoordinate))
+    (hq : Γ ⊢[PRAAx] le two q₁) (hp : Γ ⊢[PRAAx] le two q₂)
+    (qwin : Γ ⊢[PRAAx] le q₁ (pw (cofinalBase s cutoffCoordinate t) (num 11)))
+    (pwin : Γ ⊢[PRAAx] le q₂ (pw (cofinalBase s cutoffCoordinate t) (num 11))) :
+    let x := cutoffCoordinate
+    let o := data s x t B (level s x t D)
+    let Δ := indexed Γ o.lifts
+    let Λ := indexed Δ (atIndex (quo o.rank two))
+    (Δ ⊢[PRAAx] I.liftTests d s t B D r z v q₁ q₂) →
+    (Λ ⊢[PRAAx] I.supportedPairs d s t B D r z v q₁ q₂) →
+    (Δ ⊢[PRAAx] d.prices s t B D r z v (I.reserved s t B D q₁ q₂)) := by
+  intro x o Δ Λ lifts pairs
+  dsimp only [liftTests] at lifts
+  dsimp only [supportedPairs,pairTestsWith] at pairs
+  ipra_rcases lifts as ⟨aux,ram,price,image,cmp,real,finite⟩
+  have norm := pairs.andE₁
+  have scalar := pairs.andE₂.andE₁
+  have pair := pairs.andE₂.andE₂
+  let y := reserveChart z (d.extra s t B o z v (I.reserved s t B D q₁ q₂))
+  let c := schedule s x t B (level s x t D) D r y
+  let E := levelPower (fullCount s.leftModulus x)
+  let S := scale o z (denominator s x t B) E c.mesh c.horizon
+  let H := I.norm.flat s x q₁ q₂
+  let R := two*(S.index.index.U*S.index.index.F)
+  let F := algebraicFamily s x t B z
+  have high : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) x :=
+    le_trans (le_add_right _ _) (le_trans (le_add_right _ _) large)
+  have hn : Γ ⊢[PRAAx] le one S.N :=
+    le_trans (Common.one_le_succ _) (le_add_right _ _)
+  have range : Λ ⊢[PRAAx] le one S.index.index.N := by
+    simpa only [Λ,Δ,Scale.index,atIndex,scalarAt,subst_le,one,PTm.subst_succ,
+      PTm.subst_zero] using at_index (atIndex (quo o.rank two)) (at_index o.lifts hn)
+  have read := I.norm.supported_readings s x t q₁ q₂ o.lifts (quo o.rank two) S
+    (length o.places) o.base (offWeight x o.far o.base) (fact o.far) c.mesh c.horizon
+    (periodAt s x t D c.mesh c.horizon) E R sources.andE₁ sources.andE₂ high hq hp qwin pwin range norm
+  exact measured_parts s x t B D r v z F F d.F.count d.H.count I.norm I.projection I.offset
+    I.auxValue I.ramValue I.scaleLeft I.scaleRight I.imageBound H (succ R) (pred S.index.index.N) I.norm.mainNum
+    I.compare I.charges I.cost I.rows left right sources.andE₁ sources.andE₂ large div hB degree
+    bounds hq hp qwin pwin aux ram read price image scalar pair cmp real finite
 
 theorem prices
     (left : s.leftModulus = num 18480) (right : s.rightModulus = one)
@@ -136,29 +204,10 @@ theorem prices
     (Λ ⊢[PRAAx] I.pairTests d s t B D r z v q₁ q₂) →
     (Δ ⊢[PRAAx] d.prices s t B D r z v (I.reserved s t B D q₁ q₂)) := by
   intro x o Δ Λ lifts pairs
-  dsimp only [liftTests] at lifts
-  dsimp only [pairTests] at pairs
-  ipra_rcases lifts as ⟨aux,ram,price,image,cmp,real,finite⟩
-  have norm := pairs.andE₁
-  have scalar := pairs.andE₂.andE₁
-  have pair := pairs.andE₂.andE₂
-  let y := reserveChart z (d.extra s t B o z v (I.reserved s t B D q₁ q₂))
-  let c := schedule s x t B (level s x t D) D r y
-  let E := levelPower (fullCount s.leftModulus x)
-  let S := scale o z (denominator s x t B) E c.mesh c.horizon
-  let H := I.norm.flat s x q₁ q₂
-  let R := two*(S.index.index.U*S.index.index.F)
-  let F := algebraicFamily s x t B z
-  have high : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) x :=
-    le_trans (le_add_right _ _) (le_trans (le_add_right _ _) large)
-  have read := I.norm.flat_readings s x t q₁ q₂ o.lifts (quo o.rank two) S
-    (length o.places) o.base (offWeight x o.far o.base) (fact o.far) c.mesh c.horizon
-    (periodAt s x t D c.mesh c.horizon) E R sources.andE₁ sources.andE₂ high hq hp qwin pwin norm
-  exact measured_parts s x t B D r v z F F d.F.count d.H.count I.norm I.projection I.offset
-    I.auxValue I.ramValue I.scaleLeft I.scaleRight I.imageBound H (succ R) I.norm.mainNum one
-    I.compare I.charges I.cost I.rows left right sources.andE₁ sources.andE₂ large div hB degree
-    bounds hq hp qwin pwin aux ram read price image scalar pair cmp real finite
+  exact I.prices_supported d s t B D r z v q₁ q₂ left right sources large div hB degree bounds
+    hq hp qwin pwin lifts (I.supported_of_pairs d s t B D r z v q₁ q₂ pairs)
 
+#print axioms prices_supported
 #print axioms prices
 
 end PriceInputs
