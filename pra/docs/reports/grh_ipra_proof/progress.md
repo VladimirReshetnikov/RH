@@ -8870,3 +8870,11 @@ Compiled alone against a cache built from the tree at `7fb623a1d` plus older obj
 ## Derive a two-query criterion for the direct compression
 
 [The compressed action](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCompressionOrbit.lean) supplies both measurements and the Gram estimate. [The conditional result](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCompressionSource.lean) needs the following at each request. The normalized input has orthonormal columns, its range projector commutes with the retained translations, the two single-factor trace sums have the prescribed values and the full orbit moment meets the bound. A nonzero filling entry and the adjusted determinant estimates are also required. No approximating tables for the two sampled differences are needed on this route.
+
+## The coupling exponent under any coefficient homomorphism
+
+[JetMapWordSums](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/JetMapWordSums.lean) (general), `jet_map_word_sum`: a coefficient homomorphism maps the word table of a packed sum to the word table of the sum with the same body in the target packet, when it does so for every summand.
+
+[TerminalNullCouplingThetaHomExponent](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaHomExponent.lean): `xi_word_row_hom`, `xi_words_hom`, `coupling_exponent_hom`. A coefficient homomorphism to a packet of prime modulus p maps the coupling exponent with coefficients Λ to the coupling exponent of the target packet with the image coefficients (`arrayImage`). `project_xi_words` is the case of the degree-one projection. The application to `towerProjection` is not written.
+
+Both elaborated alone, exit 0, no warnings, standard axioms; the completion module against the cache built from the tree at `7fb623a1d` plus older objects.

@@ -1999,3 +1999,7 @@ from a residue at any level I, not only from the residue field.
 [JetMapCompose](JetMapCompose.lean): the image of a series under a composite coefficient map is the
 image of the image (`jet_map_compose`); series that agree modulo p have the same tower residue jet
 (`tower_residue_of_projection`).
+
+[JetMapWordSums](JetMapWordSums.lean): a coefficient homomorphism maps the word table of a packed sum
+to the word table of the sum with the same body in the target packet, when it does so for every
+summand (`jet_map_word_sum`).
