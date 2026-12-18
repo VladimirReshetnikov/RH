@@ -8724,3 +8724,7 @@ Both elaborated alone, exit 0, no warnings, standard axioms; the completion modu
 ## Remove the local source assumptions from the paired criterion for RH
 
 [The generated witness](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryGeneratedSource.lean) now separates the local tests from the global conditions. [The paired construction](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySeededSource.lean) proves the former at each request, using an arbitrary positive copy count. The conditional theorem `rh_of_paired_sources` still needs the seed ranks, both Gaussian measurements, the retained Gram test, the Gaussian bound and the determinant tests at both queries. No choice satisfying those hypotheses has yet been proved to exist.
+
+## Eliminate the two scalar radii
+
+[The exact intermediate radii](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleExactRadii.lean) yield two strict comparisons with the scheduled rates. [Both are necessary](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexExactRates.lean) at any allowed margins. Conversely, if they hold, only the matrix estimates on the recomputed grid are needed for the full estimates. Other determinant conditions are unchanged.
