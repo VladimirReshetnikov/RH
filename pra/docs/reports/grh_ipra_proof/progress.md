@@ -8074,3 +8074,7 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 ## Extending matrices to a second group factor
 
 [The selected rank of a Kronecker product](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKroneckerRank.lean) is the product of the two selected ranks. One may choose independent positive definite metrics on both factors and on the product. Taking one factor to be an identity matrix multiplies the rank by its dimension.
+
+## Estimate a conjugation mean by correlations
+
+[Average over simultaneous conjugations](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixRankConjugationMean.lean). The sum of correlations with all conjugates equals the group order times the squared norm of the mean. [Apply this identity to a seed model](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKernelConjugation.lean), using invariance of the complementary coefficients. The character and approximation bounds are still hypotheses.
