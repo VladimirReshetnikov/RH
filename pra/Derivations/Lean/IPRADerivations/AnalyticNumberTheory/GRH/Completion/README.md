@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,443 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,445 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -83,6 +83,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Use the normalized trace coefficients directly](SpreadIndexFixedPair.lean) for the frame and gamma equations.
 [Compute both families of coefficient maps](SpreadIndexFrameMaps.lean) from one recovery map and the two frame responses.
 [Compress the stacks](SpreadIndexCompressed.lean), [insert the volume](SpreadIndexAdjusted.lean) in one column and [compute both determinant comparisons](SpreadIndexCanonical.lean) when a column is available.
+[Scale both selected prefixes uniformly](SpreadIndexUniformComparison.lean) and [carry their weights through the graph](SpreadIndexUniformGraph.lean).
 [Test just the exceptional primes](SpreadIndexCanonicalPlaces.lean) for the single-column adjustment, or [compute the local change from two frames](SpreadIndexFrameProgram.lean).
 [Reuse the selection measurement](SpreadIndexFramePlaces.lean) and the fixed field input when proving the local tests for the measured graph.
 [Bound frames and coordinate tables separately](SpreadIndexFrameBounds.lean) before forming the selected columns.

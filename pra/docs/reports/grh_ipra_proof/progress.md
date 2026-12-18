@@ -8832,3 +8832,7 @@ Compiled alone against the cache built from the tree at `7fb623a1d` plus older o
 ## Scale an entire block of selected columns
 
 [Changing the columns](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalDiagonalGraph.lean) keeps a uniform weight on the selected block. [Monic compression](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalDiagonalCompression.lean) retains the auxiliary weights. [The determinant correction](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Determinants/RationalEmbedding/RationalDiagonalVolume.lean) for two prefixes of length $k$ scaled by $x,y$ is $x^k y^k$.
+
+## Allow a correction on both selected blocks
+
+[The mixed comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexUniformComparison.lean) now permits a scalar on every column of each selected prefix. [Both scalar factors survive the graph change](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexUniformGraph.lean) without a separate first-column condition. It remains to choose the two scalars and control their combined price.
