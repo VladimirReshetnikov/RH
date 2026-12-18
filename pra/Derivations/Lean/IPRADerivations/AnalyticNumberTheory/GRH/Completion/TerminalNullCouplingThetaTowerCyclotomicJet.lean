@@ -16,6 +16,8 @@ together in the theory of a model.
   and the read of the extended source.
 * `original_jet_of_cyclotomic_forms`: `originalJet` under the same
   hypotheses.
+* `comparison_of_cyclotomic_forms`: the comparison with the jet, in the theory
+  of a generated model, with the scale conditions.
 
 The witnesses are explicit: the tower over `fieldSequence`, and the exponent
 `weightedSum g q F N ((b·m)·H) (fourierWeights …) y`. The equations for the
@@ -177,7 +179,70 @@ theorem original_jet_of_cyclotomic_forms (a z : FamilyNetwork 1) (g Gt : PTm 2)
     (cyclotomic_routes a H e B (item ctx 0) (item ctx 1) (item ctx 2)).andE₁
   exact original_jet_of_tower (cyclotomicNetwork a H) b D I d Gt hp perm jet
 
+/-- The comparison with the jet for the cyclotomic network over the computed field, in the
+theory of a generated model. -/
+theorem comparison_of_cyclotomic_forms (a z : FamilyNetwork 1) (gen : Generated M x)
+    (g Gt : PTm 2)
+    (b F G₀ N₀ D I C E c S T U V d W Λ S₀ μ H e B k y : PTm 1)
+    (hz : z = cyclotomicNetwork a H)
+    (hs : scales z.p D I C ∈ theory M x)
+    (hp : prime z.p ∈ theory M x)
+    (hF : le two F ∈ theory M x) (hFD : (D * c ≐ F) ∈ theory M x) (size : lt (succ F) N₀ ∈ theory M x)
+    (hG : le two G₀ ∈ theory M x) (hGI : (I * c ≐ G₀) ∈ theory M x) (hIE : (I + E ≐ D) ∈ theory M x)
+    (hcN : lt c N₀ ∈ theory M x) (hI : le one I ∈ theory M x) (hc : le two c ∈ theory M x)
+    (hμ : le I (pw z.p μ) ∈ theory M x)
+    (inv : (coeffMul (pw z.p (d+d)) F
+      (generatorRelation (pw z.p (d+d)) F
+        (substitutionVector (pw z.p (d+d)) F N₀ (fieldSequence z.p c N₀) D (coeffScale (pw z.p (d+d)) F z.p U))) S U V ≐
+      coeffUnit (pw z.p (d+d)) F
+        (generatorRelation (pw z.p (d+d)) F
+        (substitutionVector (pw z.p (d+d)) F N₀ (fieldSequence z.p c N₀) D (coeffScale (pw z.p (d+d)) F z.p U))) S) ∈ theory M x)
+    (hdiv : dvd H (WordField.size z.p c) ∈ theory M x)
+    (sq : (H*e ≐ B*B) ∈ theory M x) (hB : neg (dvd z.p B) ∈ theory M x) (hk : neg (dvd z.p k) ∈ theory M x)
+    (inputs : homFormInputs (composeBody projectBody packedEvalBody) g (pw z.p (d+d)) F z.p G₀
+      (generatorRelation z.p G₀ (substitutionVector z.p G₀ N₀ (fieldSequence z.p c N₀) I (coeffZero z.p G₀))) T
+      (pairT (pairT z.p F) (packedEvalData z.p G₀
+        (generatorRelation z.p G₀ (substitutionVector z.p G₀ N₀ (fieldSequence z.p c N₀) I (coeffZero z.p G₀))) T
+        (MonicBasis.basis z.p G₀ one) F))
+      d (volume z.Q b z.m) (volume z.Q b z.m)
+        (fourierForms z.p G₀
+          (generatorRelation z.p G₀ (substitutionVector z.p G₀ N₀ (fieldSequence z.p c N₀) I (coeffZero z.p G₀))) T
+          (packedEval z.p G₀
+          (generatorRelation z.p G₀ (substitutionVector z.p G₀ N₀ (fieldSequence z.p c N₀) I (coeffZero z.p G₀))) T
+          (coeffPower z.p G₀
+            (generatorRelation z.p G₀ (substitutionVector z.p G₀ N₀ (fieldSequence z.p c N₀) I (coeffZero z.p G₀))) T
+            (MonicBasis.basis z.p G₀ one) (pw z.p μ)) c (fieldRoot z.p c S₀ H))
+          H z.Q b z.m (ReducedResidues.labels H) (frameInverse z.p B k))
+        (variableTable z.p G₀ d (volume z.Q b z.m)) z.edges
+        (imageArray (composeBody projectBody packedEvalBody) Λ
+          (pairT (pairT z.p F) (packedEvalData z.p G₀
+        (generatorRelation z.p G₀ (substitutionVector z.p G₀ N₀ (fieldSequence z.p c N₀) I (coeffZero z.p G₀))) T
+        (MonicBasis.basis z.p G₀ one) F)) z.r d) z.r ((b*z.m)*H) y ∈ theory M x)
+    (coeffs : ∀ j : PTm 1, degreeWord d (volume z.Q b z.m) j d ∈ theory M x →
+      integral z.p (multiply (natCode (pw z.p (d+d))) (inst2 Gt j (var 0))) ∈ theory M x)
+    (read : ∀ j l : PTm 1, degreeWord d (volume z.Q b z.m) j d ∈ theory M x → lt l F ∈ theory M x →
+      (normalizedRead z.p D d (volume z.Q b z.m) F
+          (towerRelation z d F N₀ (fieldSequence z.p c N₀) D U) S
+          (towerParameter z d F N₀ (fieldSequence z.p c N₀) D c S U) V
+          (extendedSource z.p d (volume z.Q b z.m) F
+            (towerRelation z d F N₀ (fieldSequence z.p c N₀) D U) S
+            (towerParameter z d F N₀ (fieldSequence z.p c N₀) D c S U)
+            (wordTable d (volume z.Q b z.m) (pw z.p (d+d)) F W)
+            (weightedSum g (pw z.p (d+d)) F (wordLength d (volume z.Q b z.m)) ((b*z.m)*H)
+        (fourierWeights H b z.m (e*(k*k))) y)) j l ≐
+        entry (target z.p d F
+          (towerRelation z d F N₀ (fieldSequence z.p c N₀) D U) S (inst2 Gt j (var 0))) l) ∈ theory M x) :
+    comparison z (theory M x) b D d Gt := by
+  have jet := tower_projected_jet_of_cyclotomic_forms a z g Gt b F G₀ N₀ D I E c S T U V d W Λ
+    S₀ μ H e B k y hz hp hF hFD size hG hGI hIE hcN hI hc hμ inv hdiv sq hB hk inputs coeffs read
+  subst hz
+  have ctx := prepend hp (prepend sq (prepend hB (by simp [Uses] : Uses (theory M x) [])))
+  have perm := close (maximal M x) ctx
+    (cyclotomic_routes a H e B (item ctx 0) (item ctx 1) (item ctx 2)).andE₁
+  exact comparison_of_tower_jet (cyclotomicNetwork a H) gen b D I C d Gt hp perm hs jet
+
 #print axioms tower_projected_jet_of_cyclotomic_forms
 #print axioms original_jet_of_cyclotomic_forms
+#print axioms comparison_of_cyclotomic_forms
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta

@@ -10322,3 +10322,5 @@ The equations for the single forms and the read of the source carry the curve an
 ## Supply the filling bound to the mesh and both packets
 
 [An integer entry bound](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalEntryHeight.lean) works for every rational rectangle. The [paired scalar comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexTwistTarget.lean) uses this bound for the mesh and the packet checks. Only the two packet tests remain in the initial side condition.
+
+`comparison_of_cyclotomic_forms` (same module): the comparison with the jet for the cyclotomic network over the computed field, in a generated model, from the same hypotheses and the scale conditions.
