@@ -9940,3 +9940,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Recover both Gram comparisons from the pairing
 
 [The nonsingular pairing](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalLiftPairingRank.lean) gives both column ranks. [The level images](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeLevelImages.lean) follow from Gram identities, determinant agreement and positive metrics. [The five inverse rows](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeMeasuredRows.lean) use one reserve based on the local input size.
+
+## Compare the raw operators on the sample chart
+
+[The unnormalized local data](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeRawLevels.lean) give the two diagram tests. [Their specialization to the sample](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeNormModels.lean) constructs the two prescribed row comparisons, allowing a precision reserve on the lift rows.
