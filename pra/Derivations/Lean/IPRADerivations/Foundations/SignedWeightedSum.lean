@@ -38,6 +38,11 @@ theorem at_variable (f : PTm 1) : scalarAt f (var 0) = f := by
   have η : (fun _ : Fin 1 => (var 0 : PTm 1)) = var := by funext i; fin_cases i; rfl
   simp only [scalarAt,η,Syn.subst_id]
 
+theorem at_shift (f : PTm 1) : scalarAt f (var 1 : PTm 2) = Syn.shift f := by
+  have h := congrArg Syn.shift (at_variable f)
+  simp only [Syn.shift,SignedGammaWindowSelection.Grid.subst_scalarAt,Syn.subst_var] at h
+  exact h
+
 end TerminalGainPrice
 
 namespace TerminalGainCopies

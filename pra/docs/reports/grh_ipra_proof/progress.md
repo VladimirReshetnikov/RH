@@ -9732,3 +9732,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Expand the scalar into individual prices
 
 [The block estimate](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalChainBlockPrice.lean) replaces each square coefficient by b entries and sums over m²b positions. The normalization contribution drops out whenever the two valuations are ordered.
+
+## Share the shifted-column rule
+
+[The variable rule](../../../Derivations/Lean/IPRADerivations/Foundations/SignedWeightedSum.lean) now also covers the common parameter under a prime binder. Both the chain comparison and the auxiliary square comparison use it.

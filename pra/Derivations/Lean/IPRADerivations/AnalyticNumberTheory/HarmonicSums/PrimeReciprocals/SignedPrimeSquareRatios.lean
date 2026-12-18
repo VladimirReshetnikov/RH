@@ -23,7 +23,7 @@ open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open GRH.TerminalDeterminantProduct (localBounds)
 open GRH.TerminalEmbeddingSource (fees_at)
 open GRH.TerminalGainFold (weighted)
-open GRH.TerminalGainPrice (at_variable)
+open GRH.TerminalGainPrice (at_shift)
 open Primes (prime)
 open RationalArgmin (rationalEq)
 open RationalArithmetic (multiply)
@@ -93,12 +93,8 @@ theorem local_bounds (hh : Γ ⊢[PRAAx] regular d.h n d.u)
   ipra_rcases t as ⟨hx,hy,hq,unit,eq,read,cost⟩
   have cap := charge_unit_power two hp hx hy hh cost hq unit eq
   have price := combine_at (Δ := Δ) (A.feeSum n) (A.feeSum n) one p (var 1)
-  have shn : GRH.SignedGammaWindowSelection.Grid.scalarAt n (var 1 : PTm 2) = Syn.shift n := by
-    have e := congrArg Syn.shift (at_variable n)
-    simp only [Syn.shift,GRH.SignedGammaWindowSelection.Grid.subst_scalarAt,Syn.subst_var] at e
-    exact e
   unfold Family.feeSum at price
-  rw [fees_at,shn] at price
+  rw [fees_at,at_shift] at price
   unfold GRH.TerminalEmbeddingMean.total at price
   simp only [squareRow,Family.feeSum,multiplier,subst_power,subst_product,two,one,
     PTm.subst_succ,PTm.subst_zero]

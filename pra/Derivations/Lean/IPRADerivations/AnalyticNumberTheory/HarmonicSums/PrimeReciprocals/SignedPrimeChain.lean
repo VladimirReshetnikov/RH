@@ -17,11 +17,10 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.SignedPrimeHeight
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GRH.SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 open GRH.TerminalDeterminantProduct (localBounds)
 open GRH.TerminalEmbeddingSource (fees fees_at)
 open GRH.TerminalGainFold (weighted)
-open GRH.TerminalGainPrice (at_variable)
+open GRH.TerminalGainPrice (at_shift)
 open Primes (prime)
 open RationalArgmin (rationalEq)
 open RationalArithmetic (multiply)
@@ -61,11 +60,6 @@ def chainTests (X Y : Chain) (d : Correction) (a R b : ZB) (v m S N : PTm 1) :=
       zle (a.val p x) (-(ZT.ofNat s*value p (divide X.Z Y.Z))) ⋏
       zle (-(ZT.ofNat s*value p (multiply (divide X.c Y.c) (Syn.shift d.base)))) (b.val p x) ⋏
       charges X.D Y.D d.h (weighted R one) p n s X.key Y.key (Syn.shift d.u) (pairT p x)))
-
-private theorem at_shift (f : PTm 1) : scalarAt f (var 1 : PTm 2) = Syn.shift f := by
-  have h := congrArg Syn.shift (at_variable f)
-  simp only [Syn.shift,subst_scalarAt,Syn.subst_var] at h
-  exact h
 
 theorem local_of_chains {Γ : List (Fm PTm 1)} {X Y : Chain} {d : Correction}
     {a R b : ZB} {v m S N : PTm 1}
