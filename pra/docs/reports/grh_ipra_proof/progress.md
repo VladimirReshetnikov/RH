@@ -8808,3 +8808,7 @@ Compiled alone against the cache built from the tree at `7fb623a1d` plus older o
 ## Track the change of filling in the determinant estimates
 
 [The auxiliary multiplier](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexAdjustmentCost.lean) changes by the inverse square of the common scale in absolute value. [The volume divisor](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexAdjustmentReserve.lean) is determined by the original right reserve and the difference of the original prices. The effect on the size of the selected matrix still needs to be paid.
+
+## Eliminate the two families of sampled differences for a specific model
+
+[Use the compressed action as its own comparison model](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianSelfComparison.lean). Every sampled difference vanishes. [Every translated difference](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianSelfTranslation.lean) also vanishes, for any multiplier. This choice still requires the trace and unitarity conditions on that same compression, together with control at the identity and on the full orbit.
