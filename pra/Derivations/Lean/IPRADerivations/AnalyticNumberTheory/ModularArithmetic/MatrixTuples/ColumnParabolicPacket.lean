@@ -1,7 +1,5 @@
 import IPRADerivations.Algebra.FiniteFields.Words.PrimaryTriangular
-import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.ColumnPrimaryPacket
-import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.RationalSignedSample
-import IPRADerivations.Foundations.SignedSampledColumns
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.ColumnPacketCancellation
 
 /-! # Cancellation of the full packet for arbitrary diagonal blocks
 
@@ -24,7 +22,6 @@ open RationalGaussianEmbedding (scalarZero)
 open RationalSignedPairing (moved)
 open LeanProofs.IPRA.Foundations.SignedSampledColumns
 open PackedRectangle (size subst_size triangular subst_triangular)
-open Ramanujan (samples)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {p N m t A T d H y z i X : PTm n} {D W s : PTm 2}
 
@@ -64,18 +61,7 @@ theorem sample_row_zero (c : ZB) (hn : Γ ⊢[PRAAx] N ≐ m+t)
     (v : Γ ⊢[PRAAx] components D W p N z) (hi : Γ ⊢[PRAAx] lt i (GRH.WordField.size p N)) :
     Γ ⊢[PRAAx] ZT.eq ((sampled s (table D W c)).rowBody.sum (size p m t)
       (pairT i (pairT y (data p N z)))) (ZT.ofNat zero) := by
-  have eq := sample_primary_zero (components_at v hi).andE₁ hn hm ht a b e
-  apply ZT.derive
-  refine (ZB.toZ_sum_scale _ (sample s primary) (c.val i (GRH.WordField.size p N))
-    _ _ (pairT y (primaryData p N (inst2 D i (data p N z)) (inst2 W i (data p N z)))) ?_).trans ?_
-  · ipra_enter [_hx] using [subst_size,subst_data,subst_primaryData,subst_inst2,
-      GRH.WordField.subst_size,ZT.subst_eq,ZT.subst_mul,ZB.subst_val]
-    apply ZT.derive
-    rw [ZT.toZ_eq (sampled_row _ _ _ _ _ _),ZT.toZ_eq (table_at _ _ _ _ _ _ _ _),ZT.toZ_mul,
-      ZT.toZ_eq (Foundations.SignedSampledColumns.sample_at _ _ _ _ _)]
-    exact ZT.toZ_mul _ _
-  rw [ZT.toZ_eq eq]
-  simp
+  exact sampled_row_of_primary_zero c (sample_primary_zero (components_at v hi).andE₁ hn hm ht a b e)
 
 theorem parabolic_packet_zero (hn : Γ ⊢[PRAAx] N ≐ m+t)
     (hm : Γ ⊢[PRAAx] le one m) (ht : Γ ⊢[PRAAx] le one t)
@@ -83,19 +69,10 @@ theorem parabolic_packet_zero (hn : Γ ⊢[PRAAx] N ≐ m+t)
     (e : Γ ⊢[PRAAx] readsBlock s p N m t A T y)
     (v : Γ ⊢[PRAAx] components D W p N z) :
     Γ ⊢[PRAAx] sum (moved s (packet D W)) (size p m t) (pairT y (packetData p N z)) ≐ scalarZero := by
-  have l := le_trans hm (le_of_eq_add hn)
-  refine RationalSignedScale.sample_sum_zero (a := ZT.ofNat one)
-    (g := (sampled s (table D W samples)).cols)
-    (y := pairT (GRH.WordField.size p N) (pairT y (data p N z))) _ l ?_ (cancel_columns ?_)
-  · ipra_enter [_hx] using [subst_arguments,subst_size,GRH.WordField.subst_size,subst_data,
-      subst_inst2,ZT.subst_eq,ZB.subst_val,ZT.subst_mul,ZT.subst_ofNat]
-    apply ZT.derive
-    unfold transform arguments
-    rw [ZT.toZ_mul,ZT.toZ_eq (sampled_cols _ _ _ _ _ _)]
-    simp
-  ipra_enter [hi] with [hn,hm,ht,a,b,e,v] using [subst_size,GRH.WordField.subst_size,subst_data,
+  refine sampled_packet_zero (le_trans hm (le_of_eq_add hn)) ?_
+  ipra_enter [hi] with [hn,hm,ht,a,b,e,v] using [subst_size,subst_data,subst_primaryData,subst_inst2,
     subst_readsBlock,subst_components,ZT.subst_eq,ZB.subst_sum,ZT.subst_ofNat]
-  exact sample_row_zero samples hn hm ht a b e v hi
+  exact sample_primary_zero (components_at v hi).andE₁ hn hm ht a b e
 
 #print axioms sample_primary_zero
 #print axioms sample_row_zero

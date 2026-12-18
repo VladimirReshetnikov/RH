@@ -10738,3 +10738,7 @@ Inputs left: reduced rows per form in the residue packet, the order condition, t
 ## Line cancellation in an adapted basis
 
 [The primary line sum](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteFields/Words/PrimaryProperLine.lean) vanishes for each primary label when a basis fixing the first vector exhibits a proper companion block.
+
+## Cancellation for both translates
+
+[The two-sided sum](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnProperLine.lean) now cancels in the presence of an adapted basis for the reversed product. Both column arguments use one componentwise summation lemma.
