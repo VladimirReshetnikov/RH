@@ -52,17 +52,37 @@ def projected : RegularWitness :=
   let a := onGroup r w
   { a with projection := a.projection.fromKernels }
 
-def regularTests :=
+def assemblyTests :=
   let s := r.movingInputs
   let t := movingOrder r.tailOrder
   let D := fieldDiscriminant s
-  let a := (onGroup r w).projection
   let v := projected r w
-  a.coefficients s t ⋏ a.models s t ⋏ v.projection.diagonal s t ⋏
-    v.sourceTests s t D ⋏ v.determinantTests s t D
+  v.projection.diagonal s t ⋏ v.sourceTests s t D ⋏ v.determinantTests s t D
+
+def regularTests :=
+  let s := r.movingInputs
+  let t := movingOrder r.tailOrder
+  let a := (onGroup r w).projection
+  a.coefficients s t ⋏ a.models s t ⋏ assemblyTests r w
 
 def regularOrbit :=
   (projected r w).assembled r.movingInputs (movingOrder r.tailOrder) (fieldDiscriminant r.movingInputs)
+
+theorem orbit_of_moments (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) r.N)
+    (moments : [r.supplyGuard r.tailOrder] ⊢[PRAAx] (projected r w).projection.moments
+      r.movingInputs (movingOrder r.tailOrder))
+    (rest : [r.supplyGuard r.tailOrder] ⊢[PRAAx] assemblyTests r w) :
+    [r.supplyGuard r.tailOrder] ⊢[PRAAx] orbitCheck r (regularOrbit r w) := by
+  let a := (onGroup r w).projection
+  have fields := fields_of_supply r r.tailOrder hN
+  have hq : [r.supplyGuard r.tailOrder] ⊢[PRAAx] le two a.span.q := fields.andE₁.andE₁
+  have hp : [r.supplyGuard r.tailOrder] ⊢[PRAAx] le two a.span.p := fields.andE₂.andE₁
+  have disc := field_of_supply r r.tailOrder hN
+  dsimp only [assemblyTests] at rest
+  ipra_rcases rest as ⟨diag,src,det⟩
+  exact (projected r w).checked _ _ _ (query_modulus r) (r.supply_sources r.tailOrder)
+    Prf.hyp0.andE₂.andE₂ Prf.hyp0.andE₂.andE₁ (.andI disc.andE₁ disc.andE₂.andE₁)
+    hq hp moments diag src det
 
 theorem orbit_of_regular (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) r.N)
     (h : [r.supplyGuard r.tailOrder] ⊢[PRAAx] regularTests r w) :
@@ -71,13 +91,9 @@ theorem orbit_of_regular (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) r.
   have fields := fields_of_supply r r.tailOrder hN
   have hq : [r.supplyGuard r.tailOrder] ⊢[PRAAx] le two a.span.q := fields.andE₁.andE₁
   have hp : [r.supplyGuard r.tailOrder] ⊢[PRAAx] le two a.span.p := fields.andE₂.andE₁
-  have disc := field_of_supply r r.tailOrder hN
   dsimp only [regularTests] at h
-  ipra_rcases h as ⟨coeff,models,diag,src,det⟩
-  have moments := a.moments_of_coefficients _ _ hq hp coeff models
-  exact (projected r w).checked _ _ _ (query_modulus r) (r.supply_sources r.tailOrder)
-    Prf.hyp0.andE₂.andE₂ Prf.hyp0.andE₂.andE₁ (.andI disc.andE₁ disc.andE₂.andE₁)
-    hq hp moments diag src det
+  ipra_rcases h as ⟨coeff,models,rest⟩
+  exact orbit_of_moments r w hN (a.moments_of_coefficients _ _ hq hp coeff models) rest
 
 def suppliedRegular (y : PTm 1) (v : RegularWitness) : Prop :=
   let a := (supplied y).actual cutoff y
@@ -90,6 +106,7 @@ theorem rh_of_regular (a b : RegularWitness)
     (regularOrbit ((supplied (two*cutoff)).actual cutoff (two*cutoff)) b)
     (orbit_of_regular _ a (le_add_left _ _) h) (orbit_of_regular _ b (le_add_left _ _) k)
 
+#print axioms orbit_of_moments
 #print axioms orbit_of_regular
 #print axioms rh_of_regular
 

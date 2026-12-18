@@ -8266,3 +8266,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 [OrdinaryPowerMap](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/OrdinaryPowerMap.lean): `restrictJet_jetPow`, `jetMapHom_jetPow`, `jetReductionMap_jetPow`, with `of_jet_power_long` (the class of a power does not depend on the length used to compute it).
 
 Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound`; no clash of names in the tree.
+
+## An ordinary RH reduction allowing approximate translations
+
+[Restriction to the supporting fiber leaves the weighted error unchanged](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalWeightedRestriction.lean). In [the weighted ordinary reduction](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryWeightedModels.lean), `rh_of_weighted` takes one witness at each of the two cutoffs. Each requires the two local ranks, a positive metric, a near-identity Gram estimate, the active traces, and two weighted error bounds, together with the diagonal, source and determinant tests. Constructing these witnesses remains open.
