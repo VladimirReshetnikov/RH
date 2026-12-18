@@ -10272,3 +10272,7 @@ The equations for the single forms carry the curve and are not produced.
 ## Recover the excluded space from the place tests
 
 [Kernel intersections](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKernelSections.lean) give a family of blocks for the forbidden directions. [The window test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeWindowSections.lean) checks orthogonality on the individual blocks and supplies the concatenated matrix to the scalar comparison.
+
+## Pass from the block sum to a radical coset
+
+[Affine reindexing](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAffinePermutation.lean) transports the upper right block through an invertible companion prefix. [The translated sum](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPrefixCoset.lean) vanishes for these block triangular matrices with arbitrary remaining blocks.
