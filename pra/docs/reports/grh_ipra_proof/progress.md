@@ -10112,3 +10112,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Use the actual norm factors in the cyclic divisibility test
 
 [The slot tests](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeQuotientSlots.lean) use a torsion coefficient list and integrality of the quotient derived from the given norm factor. The comparison and the divisor now refer to the same factor.
+
+## Estimate the level and class terms in the image price
+
+[The factorial interval bound](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/Powers/PochhammerBounds.lean) controls the weight part of the level loss. [The window estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeWindowImages.lean) absorbs the level primes and the group order exponent, leaving the local operator and class bounds as inputs.
