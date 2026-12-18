@@ -8764,3 +8764,7 @@ Compiled alone against the cache built from the tree at `7fb623a1d` plus older o
 ## Restrict the two primary inequalities to finitely many primes
 
 [Simultaneous rescaling](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/PairedValuations.lean) uses the least nonnegative exponent dominating both prices at each prime in the range. [The two inequalities beyond the range](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexOutsideRange.lean) follow from the original data. Using the multiplier in the determinant argument requires tracking its effect on the other estimates.
+
+## Decode a stabilizer by bounded search
+
+[Search a filtered interval](../../../Derivations/Lean/IPRADerivations/Foundations/FilteredPreimage.lean) for the first preimage. [For the split Bessel filter](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitBesselLocalRanks.lean), a faithful map to invertible tuples fixing the specified columns and dual rows now suffices to obtain local ranks and decoders. Constructing that map on the integral chart remains necessary.
