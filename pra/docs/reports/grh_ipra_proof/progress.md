@@ -10020,3 +10020,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Generate local evaluation data at the common clearing power
 
 [Replication of a cyclic operator](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCyclicCopies.lean) preserves its period and raises the difference determinant to the required power. [The local model](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeCyclic.lean) takes the base operators and divisibility tests. [The sample field](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeFixedMonic.lean) gives a special case using nonzero coefficients.
+
+## Reduce the restricted trace comparison to characters
+
+[The common multiplication table](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCharacterMoments.lean) propagates projected character agreement to the moments of any common weighted sum. [The sum rule](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCharacterSum.lean) permits a separate comparison for each contributing label.
