@@ -8760,3 +8760,7 @@ Compiled alone against the cache built from the tree at `7fb623a1d` plus older o
 ## Average perturbations of the rectangular block
 
 [Packed rectangular products](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAssociativity.lean) are associative. [Translation by a product](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTranslations.lean) is a permutation. When the section condition holds, [the correction equation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCorrection.lean) determines the unique perturbation for each candidate. [The lift average](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLiftAverage.lean) follows by counting these fibers. Constructing the section and enumerating the candidate equations remain necessary.
+
+## Restrict the two primary inequalities to finitely many primes
+
+[Simultaneous rescaling](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/PairedValuations.lean) uses the least nonnegative exponent dominating both prices at each prime in the range. [The two inequalities beyond the range](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexOutsideRange.lean) follow from the original data. Using the multiplier in the determinant argument requires tracking its effect on the other estimates.

@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,431 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,433 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -154,6 +154,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Read the allowance directly from the schedule](SpreadIndexScheduledAllowance.lean) in the four exceptional-prime comparisons.
 [Choose a single auxiliary multiplier](SpreadIndexGammaScale.lean) and [verify its coefficient bound](SpreadIndexGammaTests.lean) for addresses in the original list.
 [Evaluate primary costs](SpreadIndexPrimaryPrices.lean) and [compute the volume denominator](SpreadIndexVolumeTests.lean) to [verify the local price schedule](SpreadIndexScheduledConstants.lean) for [both constructed ratios](SpreadIndexRegularConstants.lean).
+[Bound the support of primary costs](SpreadIndexPrimaryRange.lean) and [derive both inequalities beyond the cutoff](SpreadIndexOutsideRange.lean).
 [Evaluate constant quotients at every mesh](TerminalLatticeSampleConstantQuotient.lean) and [reduce the two sampled scalar bounds to integer inequalities and margin gaps](SpreadIndexScalarEstimates.lean).
 [Choose exact intermediate radii](TerminalLatticeSampleExactRadii.lean) and [characterize the two strict scalar bounds](SpreadIndexExactRates.lean).
 [Calculate both signed logarithmic allowances](SpreadIndexScalarQuote.lean) and [derive the scalar estimates at the chosen grid](SpreadIndexPricedConstants.lean).
