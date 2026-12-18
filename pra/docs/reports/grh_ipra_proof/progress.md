@@ -9572,3 +9572,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Sum the single-lift inequalities without spending the reserve
 
 [The indexed lift estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeFactors.lean) works with a comparison and five inverse families under a single bounded index. The common parity, direction and reserve conditions are reused for all lifts. Each retains its full allowance for a later change of multiplier.
+
+## Leave at least one height unit per target dimension
+
+[The scheduled comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeIndexed.lean) uses the chosen counts, jet and prime sum. The combined margin of the individual lifts covers at least one full height unit per target dimension.

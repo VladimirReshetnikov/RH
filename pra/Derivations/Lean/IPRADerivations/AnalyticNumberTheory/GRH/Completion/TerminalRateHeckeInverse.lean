@@ -49,6 +49,49 @@ private theorem slack (k β N T : PTm 1) (h : Γ ⊢[PRAAx] le (num 10*N*T) β) 
   have eq := eq_add_of_le room
   ipra_split! <;> ipra_le! with [eq,mul_le_mul_left k h] using [η,inverseSlack]
 
+theorem scheduled_terms (s : Inputs) (x t B D M L : PTm 1)
+    (left : s.leftModulus = num 18480) (right : s.rightModulus = one)
+    (srcF : Γ ⊢[PRAAx] source s.leftModulus s.twist)
+    (srcG : Γ ⊢[PRAAx] source s.rightModulus s.twist)
+    (large : Γ ⊢[PRAAx] le (cutoffWithSupply supplyThreshold s t) x)
+    (div : Γ ⊢[PRAAx] dvd s.leftModulus (two*(s.twist+one)))
+    (hB : Γ ⊢[PRAAx] le one B)
+    (bounds : Γ ⊢[PRAAx] le one D ⋏ le D (TerminalRateSelected.limit s x))
+    (mesh : Γ ⊢[PRAAx] le (meshFloor s x t) M)
+    (horizon : Γ ⊢[PRAAx] le (M*horizonDemand s x t D) L) :
+    let p := level s x t D
+    let o := data s x t B p
+    let K := denominator s x t B
+    let E := levelPower (fullCount s.leftModulus x)
+    let T := fact o.far*E*fact L
+    let k := o.rank
+    let n := quo k two
+    let β := budget K T o.lifts k (TerminalAmountReserve.level s x t B)
+    let J := fact o.far*jets s x t B D M L
+    let P := E*allUnits o (column M L) o.far (var 0)
+    let Δ := amount s x t B D M L
+    let η := inverseSlack k β o.far T
+    Γ ⊢[PRAAx] (k ≐ two*n) ⋏ P+Δ ≐ J ⋏ le (η+two*k*o.far*T) (two*k*β) ⋏
+      le T (k*β) ⋏ le (k*β) η := by
+  intro p o K E T k n β J P Δ η
+  have places : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) x :=
+    le_trans (le_add_right _ _) (le_trans (le_add_right _ _) large)
+  have six : Γ ⊢[PRAAx] dvd (num 6) s.leftModulus := by
+    rw [left]
+    exact dvd_of_eq' (w := num 3080) (Common.succ_pos (num 5)) (by ipra_ring)
+  have count := cofinal_count_bounds s x t places srcF.andE₁ six
+  have hE : Γ ⊢[PRAAx] le one E := Common.one_le_mul _ _ Common.one_le_two count.andE₁
+  have hT : Γ ⊢[PRAAx] le one T := Common.one_le_mul _ _
+    (Common.one_le_mul _ _ (factorial_positive o.far) hE) (factorial_positive L)
+  have reserve := inverse_reserve s x t B p T right srcF srcG places hB hT
+  have saved := slack k β o.far T reserve.andE₂.andE₁
+  have gap := (TerminalRateDirection.at_discriminant s x t B D M L left srcF srcG large div
+    hB bounds mesh horizon).andE₁
+  exact .andI reserve.andE₁ (.andI gap
+    (.andI saved.andE₂ (.andI reserve.andE₂.andE₂.andE₁ saved.andE₁)))
+
+#print axioms scheduled_terms
+
 theorem inverse_height (s : Inputs) (x t B D M L : PTm 1) (z : Chart)
     (A : InverseRows) (a : ZT 1) (R : ZB)
     (left : s.leftModulus = num 18480) (right : s.rightModulus = one)
@@ -78,21 +121,10 @@ theorem inverse_height (s : Inputs) (x t B D M L : PTm 1) (z : Chart)
     (Γ ⊢[PRAAx] primeMajorant R (A.fees n o.lifts) V.N) →
     (Γ ⊢[PRAAx] le (k*β) η ⋏ bound V a R (inversePrice o.lifts o.far T k β Δ-ZT.ofNat η)) := by
   intro p o K E T V k n β J P Δ η rows real finite
-  have places : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) x :=
-    le_trans (le_add_right _ _) (le_trans (le_add_right _ _) large)
-  have six : Γ ⊢[PRAAx] dvd (num 6) s.leftModulus := by
-    rw [left]
-    exact dvd_of_eq' (w := num 3080) (Common.succ_pos (num 5)) (by ipra_ring)
-  have count := cofinal_count_bounds s x t places srcF.andE₁ six
-  have hE : Γ ⊢[PRAAx] le one E := Common.one_le_mul _ _ Common.one_le_two count.andE₁
-  have hT : Γ ⊢[PRAAx] le one T := Common.one_le_mul _ _
-    (Common.one_le_mul _ _ (factorial_positive o.far) hE) (factorial_positive L)
-  have reserve := inverse_reserve s x t B p T right srcF srcG places hB hT
-  have saved := slack k β o.far T reserve.andE₂.andE₁
-  have gap := (TerminalRateDirection.at_discriminant s x t B D M L left srcF srcG large div
-    hB bounds mesh horizon).andE₁
-  exact .andI saved.andE₁ (inverse_of_rows (s := V) (M := M) (L := L) rfl
-    A n o.lifts o.far T k β J P Δ η reserve.andE₁ gap saved.andE₂ rows real finite)
+  ipra_rcases scheduled_terms s x t B D M L left right srcF srcG large div hB bounds mesh horizon as
+    ⟨even,gap,room,_,saved⟩
+  exact .andI saved (inverse_of_rows (s := V) (M := M) (L := L) rfl
+    A n o.lifts o.far T k β J P Δ η even gap room rows real finite)
 
 #print axioms inverse_height
 

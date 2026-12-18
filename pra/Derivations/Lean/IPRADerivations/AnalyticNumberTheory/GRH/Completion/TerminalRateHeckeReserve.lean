@@ -74,7 +74,7 @@ theorem inverse_reserve (s : Inputs) (x t B p T : PTm 1)
     let o := data s x t B p
     let k := o.rank
     let β := budget (denominator s x t B) T o.lifts k (TerminalAmountReserve.level s x t B)
-    Λ ⊢[PRAAx] (k ≐ two*quo k two) ⋏ le (num 10*o.far*T) β ⋏
+    Λ ⊢[PRAAx] (k ≐ two*quo k two) ⋏ le (num 10*o.far*T) β ⋏ le T (k*β) ⋏
       le (T*o.placeCount*o.lifts*o.base+k*(num 3*pw x (num 34)*T+one)) (k*β) := by
   intro o k β
   ipra_rcases TerminalGainArchRowReserve.geometry s x t B p srcF srcG large hB as
@@ -98,10 +98,18 @@ theorem inverse_reserve (s : Inputs) (x t B p T : PTm 1)
   have hf : Λ ⊢[PRAAx] le one o.placeCount := by
     change Λ ⊢[PRAAx] le one (totalPlaceCount x*LeanProofs.IPRA.AnalyticNumberTheory.Totient.phi s.leftModulus)
     ipra_pos [totient_positive _ srcF.andE₁] using [totalPlaceCount,BehrendOriginalPlaces.coefficient,BehrendOriginalPlaces.l0]
-  exact cover _ _ _ _ _ _ _ _ _ (Common.one_le_mul _ _ hK (pw_one_le Common.one_le_two _))
+  have paid := cover _ _ _ _ _ _ _ _ _ (Common.one_le_mul _ _ hK (pw_one_le Common.one_le_two _))
     (rank_bounds x o.lifts (auxiliaryRank x) hx4 m high).andE₁ hf ht hn hx m hm
     (rank_far x (auxiliaryRank x) k o.far o.base hx hr hk xn hb)
     (TerminalRateColumnReserve.cofinal s x t B p right srcF srcG large hB)
+
+  have ht' : Λ ⊢[PRAAx] le T (k*β) := by
+    have hprice : Λ ⊢[PRAAx] le (T*o.placeCount*o.lifts*o.base+k*(num 3*pw x (num 34)*T+one)) (k*β) := paid.andE₂
+    have lower : Λ ⊢[PRAAx] le one (o.placeCount*o.lifts*o.base) := Common.one_le_mul _ _
+      (Common.one_le_mul _ _ hf (show Λ ⊢[PRAAx] le one o.lifts from pw_one_le Common.one_le_two _))
+      (le_trans (pw_one_le (le_trans hx xn) _) hb)
+    ipra_le 𝔞 T*sl lower + sl hprice + sl (zero_le (k*(num 3*pw x (num 34)*T+one)))
+  exact .andI paid.andE₁ (.andI ht' paid.andE₂)
 
 #print axioms inverse_reserve
 
