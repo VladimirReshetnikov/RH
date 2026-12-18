@@ -9188,3 +9188,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Certify both labels of the Gaussian quadratic
 
 [The quadratic field test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexQuadraticField.lean) and [conjugation test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexQuadraticPair.lean) hold for X² + 1. [An exact root](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSourceExactLabel.lean) determines a label on the initial grid that remains valid at every later precision.
+
+## Test each ordinary request on a single fixed rational table
+
+[The conditional result `rh_of_fixed_cosets`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFixedCosets.lean) eliminates the reciprocal bounds as parameters. At each of the two requests, [the remaining tests](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexFixedEstimates.lean) are positivity of the two prices and the dimensions, full column rank, one norm estimate, and the product comparison. Both matrix tests use exactly the same zero-mesh table. The existence of choices passing the tests remains open.
