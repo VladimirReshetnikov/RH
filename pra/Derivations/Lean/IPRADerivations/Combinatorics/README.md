@@ -2,10 +2,11 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **459 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
+This directory contains **464 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
 
 ## Main themes
 
+- **Ordered frames** give [a two-term recurrence](FrameMoments/FrameProducts.lean) for [scaled frame counts](FrameMoments/ScaledFrames.lean). [Alternating terms](FrameMoments/AlternatingTerms.lean) give [the two moment recurrences](FrameMoments/AlternatingSums.lean) and [division-free interpolation](FrameMoments/Interpolation.lean).
 - **Finite weighted tests** include [score maximization](WeightedTests/SpreadFixerChoice.lean), [absorption](WeightedTests/SpreadFixerScore.lean) and [counting a labelled subset](WeightedTests/SpreadFixerSplit.lean).
   The [minor mask](WeightedTests/SpreadMinorMask.lean) selects rows passing every test at a place.
   The [single-prime bound](WeightedTests/SpreadLinkMeet.lean) keeps an arbitrary multiplicity in the frame estimate.

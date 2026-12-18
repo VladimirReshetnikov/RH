@@ -148,7 +148,7 @@ This includes $r=1$, with empty products equal to one.
 
 ## Suggested formalization order
 
-1. Prove the natural frame recurrence and the two signed moment identities for a general $Q\ge2$. Keep the products explicit to avoid integer quotients.
+1. [The frame recurrence](../../../Derivations/Lean/IPRADerivations/Combinatorics/FrameMoments/FrameProducts.lean) and [both signed interpolation identities](../../../Derivations/Lean/IPRADerivations/Combinatorics/FrameMoments/Interpolation.lean) are proved in iPRA for $Q\ge2$. The products remain explicit throughout.
 2. Count extensions from a fixed independent prefix, including full completions and a bounded witness for one. Extract the left inverse for a rectangular frame from the inverse of a completion.
 3. Implement the rectangular intertwining equations and the first-column identification for a simple companion action. Establish the frame extension count and the coset lift count by explicit retractions.
 4. For the cancellation, enumerate $X,Z,F,V'$ by packed columns and reindex addition of $ZR$ by subtraction. Prove the primary predicate for upper block matrices and its invariance under conjugation.

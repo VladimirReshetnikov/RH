@@ -8562,3 +8562,7 @@ The [Möbius expansion of the coprimality mask](../../../Derivations/Lean/IPRADe
 [TerminalNullCouplingThetaTowerLift](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerLift.lean), `tower_network_lift`: the six conjuncts of `network_lift` for the packet (ℤ/q)[Y]/(f(Y)^D − pU), q = p^(2d), with X = f(Y), so with a residue field of any degree. Hypothesis `towerProjection` (packet conditions on numbers, one inverse of U, three conditions on the exponent jet, equal residue jets with the coupling exponent). It is `tower_source_packet` at k = 2d. The projection hypothesis is not derived for any network.
 
 Compiled alone against a cache built from the tree at `7fb623a1d` plus older objects (not a build at the current head); exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound`.
+
+## Formalize division-free interpolation of the primary weight
+
+[The frame recurrence](../../../Derivations/Lean/IPRADerivations/Combinatorics/FrameMoments/FrameProducts.lean) includes the case where the frame is longer than the dimension. [The two signed moments](../../../Derivations/Lean/IPRADerivations/Combinatorics/FrameMoments/Interpolation.lean) recover the primary weight multiplied by the common denominator. The geometric counts in [the frame argument](primary_frames.md) remain to be constructed.

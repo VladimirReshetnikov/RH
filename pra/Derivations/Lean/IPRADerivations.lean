@@ -93,6 +93,11 @@ import IPRADerivations.Analysis.SpecialFunctions.Hypergeometric.DifferentialEqua
 import IPRADerivations.Analysis.SpecialFunctions.Hypergeometric.HypergeometricSpecialCases
 import IPRADerivations.Analysis.Geometry.GeometricBounds.GeometricSquareSum
 import IPRADerivations.Combinatorics.BinomialSigned
+import IPRADerivations.Combinatorics.FrameMoments.FrameProducts
+import IPRADerivations.Combinatorics.FrameMoments.ScaledFrames
+import IPRADerivations.Combinatorics.FrameMoments.AlternatingTerms
+import IPRADerivations.Combinatorics.FrameMoments.AlternatingSums
+import IPRADerivations.Combinatorics.FrameMoments.Interpolation
 import IPRADerivations.Analysis.Beta.IntegerValues.BetaIntegers
 import IPRADerivations.Analysis.Beta.IntegerValues.BetaAssociativity
 import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.BinomialCdf
