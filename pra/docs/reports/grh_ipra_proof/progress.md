@@ -10963,3 +10963,7 @@ Plan it belongs to: derive the three curve hypotheses of `comparison_of_section_
 ## Dimension checks on the preliminary grid
 
 [Coefficient rank](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleDimensions.lean) gives positive row and class counts. The polynomial dual evaluated at the first label then gives the other two dimensions. [The source comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexSourceTarget.lean) now derives all four facts.
+
+## A variable basis for intersections
+
+[Kernel complements](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnKernelComplement.lean) extend a rectangular frame to a basis. [The radical transfer](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalTransfer.lean) accepts an extra left factor so that the two radicals can be compared in different bases.
