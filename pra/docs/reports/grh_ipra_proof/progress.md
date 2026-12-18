@@ -10975,3 +10975,7 @@ Plan it belongs to: derive the three curve hypotheses of `comparison_of_section_
 ## A common twist for group ring determinants
 
 [The uniform generator](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Valuations/CyclotomicMultivariate/GroupUniform.lean) controls the character sums for every exponent in the prescribed range using a level bound independent of the term counts. [Determinant readout](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Valuations/CyclotomicMultivariate/GroupNorm.lean) gives nonvanishing and a normalized valuation bound.
+
+## The last lift as an upper bound
+
+[The last lift comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexLastTarget.lean) replaces the indexed residual inequality by a sufficient bound at the largest dyadic exponent. The numerical bound at that exponent remains a hypothesis.
