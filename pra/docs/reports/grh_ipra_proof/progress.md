@@ -9588,3 +9588,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Charge the difference of the two prime rows
 
 [The transfer estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeDifference.lean) can use the mass of the two tables. [The chosen mesh](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeMass.lean) already covers the original volume row. The comparison row still needs its own estimate.
+
+## Cancel fixed factors at each prime
+
+[The ratio formula](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalChainValuation.lean) reads the valuation of two chain determinants as the dimension times the scalar valuation and the sum of individual ratio valuations. Equality of the two products of normalizations suffices.
