@@ -96,7 +96,7 @@ theorem at_price (s : Inputs) (t B seed demand N : PTm 1) (a : Columns) (b : Bud
   have cov := TerminalRateVolumeDiagram.at_price s t B seed demand N r b.covolume
     left right sources large div hB short
   have aux := auxiliary b A z.far z.base (TerminalAmountReserve.level s x t B) r a.target width norm height
-  exact .andI cov (.andI long (.andI idx aux))
+  exact .andI (TerminalRateVolumeCancellation.of_separate cov long aux) idx
 
 theorem projected_at_price (s : Inputs) (t B seed demand N : PTm 1) (a : Columns) (b : Budget) (A : PTm 1)
     (left : s.leftModulus = num 18480) (right : s.rightModulus = one)
@@ -117,7 +117,7 @@ theorem projected_at_price (s : Inputs) (t B seed demand N : PTm 1) (a : Columns
   have cov := TerminalRateVolumeDiagram.projected_at_price s t B seed demand N r b.covolume
     left right sources large div hB short
   have aux := auxiliary b A z.far z.base (TerminalAmountReserve.level s x t B) r a.target width norm height
-  exact .andI cov (.andI long (.andI idx aux))
+  exact .andI (TerminalRateVolumeCancellation.of_separate cov long aux) idx
 
 #print axioms projected_at_price
 #print axioms at_price

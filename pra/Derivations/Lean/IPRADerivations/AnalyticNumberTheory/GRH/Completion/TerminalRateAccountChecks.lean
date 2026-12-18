@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateAccountCorrections
 
-/-! A covolume estimate, a natural-number inequality for the volume ratio, a filling size bound and local prime bounds suffice for the three geometric inequalities. -/
+/-! A covolume estimate, a natural-number inequality for the volume ratio, a filling size bound and local prime bounds suffice for the combined geometric estimate. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1900000
@@ -87,7 +87,8 @@ theorem geometry_of_checks (s : Inputs) (t B D r v : PTm 1) (z : Chart)
   ipra_rcases h as ⟨cov,credit,width⟩
   have finite := corrections_paid s t B D r v z left right sources large div hB bounds hz localRows
   have room := level_room s x t B p right sources.andE₁ sources.andE₂ places hB
-  refine .andI cov (.andI ?_ ?_)
+  unfold geometry
+  refine TerminalRateVolumeCancellation.of_separate cov ?_ ?_
   · exact long_of_decay (fact o.far) (levelPower (fullCount s.leftModulus x)) (fact c.horizon)
       K v o.lifts o.rank (amount s x t B D c.mesh c.horizon) ℓ (loss s x t B)
       w _ credit finite.andE₂

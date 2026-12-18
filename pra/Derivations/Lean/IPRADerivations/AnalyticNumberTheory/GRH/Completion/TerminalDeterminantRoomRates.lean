@@ -15,7 +15,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open TerminalLocalHeight (Budget)
 open TerminalLongFormBudget (rankFactor completionCost completion_budget)
-open TerminalRateVolumeCancellation (tests)
+open TerminalRateVolumeCancellation (tests joint combined)
 
 variable {Γ : List (Fm PTm 1)}
 
@@ -41,13 +41,13 @@ theorem original_of_rates (b : Budget) (u r v N base ℓ U idx D E F S m a k c H
     (rates : Γ ⊢[PRAAx] tests b u r v N base ℓ U idx D E F S m a k c H J p Δ)
     (pay : Γ ⊢[PRAAx] measured D F S P₀ r m k units u b arch W) :
     Γ ⊢[PRAAx] originalNet E F D m c H a p (S*P₀) r v ℓ U arch W := by
-  unfold tests at rates
-  ipra_rcases rates as ⟨cov,vol,index,aux⟩
+  unfold tests joint combined at rates
+  ipra_rcases rates as ⟨price,index⟩
   have paid := completion_budget N base ℓ r v rv fit
   unfold measured Budget.total at pay
   unfold originalNet perCopy
-  ipra_zle 𝔞 E*zsl pay + 𝔞 (S*P₀)*zsl cov + 𝔞 P₀*zsl vol +
-    𝔞 (S*P₀*E*F*two)*(zsl index + sl count) + 𝔞 (S*P₀*E*F)*(zsl aux + sl paid) +
+  ipra_zle 𝔞 E*zsl pay + 𝔞 P₀*zsl price +
+    𝔞 (S*P₀*E*F*two)*(zsl index + sl count) + 𝔞 (S*P₀*E*F)*sl paid +
     𝔞 (D*P₀*m*k*Δ)*sl rv with 𝔞 (D*P₀*r*m*k)*natEq gap
 
 #print axioms measured_of_split

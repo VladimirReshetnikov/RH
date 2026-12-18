@@ -2,7 +2,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateAccountCh
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateVolumeBalance
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateChainSurplus
 
-/-! The orbit requirements imply both rank inequalities. Four estimates for the exact local bill suffice for the chain balance at the full margin. -/
+/-! The orbit requirements imply both rank inequalities. The combined charge and the index bound suffice for the chain balance at the full margin. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1630000

@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateVolumeLog
 
-/-! Replace the mesh balance by four geometric estimates evaluated
+/-! Replace the mesh balance by a combined charge and an index bound evaluated
 at the same clocks. All rank, log, loss and arithmetic clearing factors
 in the comparison are the ones used by the ordinary endpoint.
 The same translate count enters the index and the residual allowance.

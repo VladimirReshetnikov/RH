@@ -8930,3 +8930,7 @@ All three modules elaborated alone, exit 0, no warnings, standard axioms.
 ## Evaluate the traces and correlation of the product kernel
 
 [The coefficient](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselAverageKernel.lean) is the product of the two reference values times the density. [For a column isometry with this range](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryAverageKernel.lean), the trace tests and stability hold at the query. [The simultaneous correlation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselAverageCorrelation.lean) is the density squared times the product of the two reference correlations.
+
+## Use one signed estimate for the determinant costs
+
+[Combine the three charges](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateVolumeCancellation.lean) over their common denominator before comparing with the combined allowance. This permits a saving in one term to pay for a larger cost in another. The previous three separate estimates suffice by `of_separate`. [The geometry test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexGeometry.lean) now uses this combined inequality.

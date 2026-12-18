@@ -1,7 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryChainSamples
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateAccountVolume
 
-/-! Discharge the rank, timing, source and discriminant guards for the four volume estimates in the theory of the actual query. -/
+/-! Discharge the rank, timing, source and discriminant guards for the combined volume estimate and index bound in the theory of the actual query. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1790000

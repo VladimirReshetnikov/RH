@@ -13,7 +13,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalDeterminantProduct
 open_ipra
 open LeanProofs.IPRA.Analysis
 open TerminalLocalHeight (Budget)
-open TerminalRateVolumeCancellation (tests)
+open TerminalRateVolumeCancellation (tests joint combined)
 open TerminalRateBudget (padded)
 open TerminalLongFormBudget (rankFactor)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
@@ -43,13 +43,13 @@ theorem original_with_padding (b : Budget)
     (rates : Γ ⊢[PRAAx] tests b u r v N base ℓ U idx D E F S m a k c H J p Δ)
     (pay : Γ ⊢[PRAAx] withPadding D F S P₀ r m k units u e b arch W) :
     Γ ⊢[PRAAx] originalNet E F D m c H a p (S*P₀) r v ℓ U arch W := by
-  unfold tests at rates
-  ipra_rcases rates as ⟨cov,vol,index,aux⟩
+  unfold tests joint combined at rates
+  ipra_rcases rates as ⟨price,index⟩
   unfold withPadding Budget.total at pay
   unfold room at available
   unfold originalNet
-  ipra_zle 𝔞 E*zsl pay + 𝔞 (S*P₀)*zsl cov + 𝔞 P₀*zsl vol +
-    𝔞 (S*P₀*E*F*two)*zsl index + 𝔞 (S*P₀*E*F)*zsl aux +
+  ipra_zle 𝔞 E*zsl pay + 𝔞 P₀*zsl price +
+    𝔞 (S*P₀*E*F*two)*zsl index +
     𝔞 (D*P₀*m*k*Δ)*sl rv with 𝔞 (D*P₀*r*m*k)*natEq gap - 𝔞 (S*P₀*E*F)*natEq available
 
 theorem small_rank_full (K r v : PTm 1) (rv : Γ ⊢[PRAAx] le r v)

@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryVolume
 
-/-! A sufficient condition for derivability of ordinary RH with the local balance split into four geometric estimates. Each pointed model can use its own witnesses. -/
+/-! A sufficient condition for derivability of ordinary RH with a combined volume estimate and index bound. Each pointed model can use its own witnesses. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1590000

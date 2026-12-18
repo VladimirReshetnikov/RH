@@ -4,7 +4,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexGeometry
 /-! # Scalar comparison from one cyclic selection and its geometry
 
 The chosen level fixes the period and local price table. Use the
-three geometric inequalities on this chart to obtain the signed
+combined geometric estimate on this chart to obtain the signed
 reading with the count of the selected translates. -/
 
 set_option autoImplicit false

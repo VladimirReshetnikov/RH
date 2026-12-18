@@ -1,9 +1,9 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexFee
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateAccountGeometry
 
-/-! # Read the three geometric estimates at the selected count
+/-! # Read the signed geometric estimate at the selected count
 
-The actual graph fee fills the fourth slot of the volume comparison.
+The actual graph fee pays the separate index term.
 Use the full source width as the assigned width throughout. -/
 
 set_option autoImplicit false
@@ -63,7 +63,7 @@ theorem reading_of_geometry (a : Data 1) (L r P τ s : PTm 1) (g u : PTm 2) (A :
   have idx := counted_fee S t M D a L r P τ s a.columns g u left right sources large div
     hM bounds hm hp count
   have volume : Γ ⊢[PRAAx] countedVolumeBalance S t M D r a.columns τ s z A :=
-    .andI pay.andE₁ (.andI pay.andE₂.andE₁ (.andI idx.andE₂.andE₁ pay.andE₂.andE₂))
+    .andI pay idx.andE₂.andE₁
   have chain := chain_of_counted_volume M D r a.columns τ s z A
     left right sources large div hM bounds rank volume
   have paid := of_counted_chain S t M D r a.columns τ s z A left sources large div hM bounds chain
