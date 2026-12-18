@@ -10604,3 +10604,7 @@ The curve rows, the Euler tests, the integrality bound and the entry equality ar
 ## Column estimates for all linear combinations at once
 
 [The combination theorem](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/GaussianColumnCombination.lean) extracts each coefficient column, transfers the product column and uses the sum of its Gaussian coefficient sizes. The squared norm estimate incurs no further factor depending on the matrix dimensions.
+
+## Cancel over conjugate companion families
+
+[The packet theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCompanionPacket.lean) combines the fixed-coefficient companion sum with the norm fiber vanishing. It needs a common change of basis and a full sample at the prescribed coefficient.
