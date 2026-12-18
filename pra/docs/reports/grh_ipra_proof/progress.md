@@ -10575,3 +10575,7 @@ The curve rows, the divisibility tests, the integrality bound and the entry equa
 ## Simultaneous specialization on the cyclotomic grid
 
 [The specialization theorem](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Valuations/CyclotomicAverage/Specialization.lean) chooses a single root with bounded period. Given a sufficiently tall cyclotomic action and target bounds, the individual evaluations and their sum fit the requested error. The period estimate is independent of the family size and polynomial degrees.
+
+## Sum a primary value over a companion slice
+
+[The slice formula](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteFields/Words/PrimaryCompanionSlice.lean) holds for any full injective enumeration. The sum tests equality of the prescribed coefficient with the constant of the unique supported companion.
