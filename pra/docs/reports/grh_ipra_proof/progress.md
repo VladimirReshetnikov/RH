@@ -10120,3 +10120,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Cancel the canonical packet on the unipotent radical
 
 [The radical table](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadical.lean) computes the rank and primary support of the block matrices with identity diagonal. [The signed sum](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalPacket.lean) is zero for the actual canonical packet at every nontrivial split.
+
+## Allow any invariant lattice in the local comparisons
+
+[An integral conjugate](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIntegralLattice.lean) gives determinant integrality. [The monic application](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicLattice.lean) lets the quotient and comparison tests use this criterion, including at primes where the chosen power basis is unsuitable.

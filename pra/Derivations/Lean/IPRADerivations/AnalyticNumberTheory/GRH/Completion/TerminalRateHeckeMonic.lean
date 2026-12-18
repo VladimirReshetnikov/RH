@@ -108,12 +108,11 @@ theorem at_prime (hp : Δ ⊢[PRAAx] prime (var 0))
   ipra_rcases data as ⟨hd,field,modulus,aux,vol⟩
   have size := Common.one_le_mul _ _ hd hD
   have hf := shaped (Γ := Δ) b.modulus (b.size a.degree)
-  have f := RationalMonicBasisTest.field _ _ _ modulus
   refine .andI (relative_lower hp hD hd nz.andE₂ vol modulus read.andE₂) (.andI ?_ ?_)
-  · exact d.F.check hp size (sequence_length _ _ _) hf field f hd (le_refl _)
+  · exact d.F.check hp size (sequence_length _ _ _) hf field hd (le_refl _)
       (RationalMonicConstant.shape _ _) (nonzero_constant hp size hf nz.andE₁)
       (RationalMonicConstant.scalar _ _ _ size hf) slots.andE₁
-  · refine d.H.check hp size (sequence_length _ _ _) hf field f hd Common.one_le_two
+  · refine d.H.check hp size (sequence_length _ _ _) hf field hd Common.one_le_two
       (shaped _ _) aux.andE₁ ?_ slots.andE₂
     ipra_rw [mul_comm b.degree one,one_mul b.degree] using [subst_rationalEq,subst_power]
     exact aux.andE₂

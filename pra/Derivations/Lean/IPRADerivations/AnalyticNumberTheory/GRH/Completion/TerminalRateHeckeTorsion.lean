@@ -13,7 +13,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (sequence_length)
 open Primes (prime)
-open RationalIntegralCompanion (rows)
+open RationalMonicLattice (lattice)
 open RationalMonicFamilyProduct (arg norms comparison shapes liveFactors)
 open SignedPrimeHeight.CyclicProgram (torsionOperator torsionTests tests_of_torsion)
 
@@ -29,7 +29,7 @@ def rootTests (A t : PTm 2) (q p : PTm 1) :=
   let F := b.F D
   torsionTests (norms f) (arg F m x) b.degree F T k i q p D n ⋏
   shapes f m (Syn.shift n) x ⋏ liveFactors f m (Syn.shift n) x ⋏
-  rows (var 0) (comparison f F A m (Syn.shift n) x t) m
+  lattice (var 0) F (comparison f F A m (Syn.shift n) x t) m
 
 theorem tests_of_roots (hp : Δ ⊢[PRAAx] prime (var 0))
     (hd : Δ ⊢[PRAAx] le one (Syn.shift D)) (field : Δ ⊢[PRAAx] b.reads D G V)

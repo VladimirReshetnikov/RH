@@ -25,6 +25,7 @@ open RationalGaussianEmbedding (scalarOne)
 open RationalIntegralBuffers (coefficients)
 open RationalMonicCyclicAction (isOne free_of_residue dividend factorPower divisor_of_quotient)
 open RationalMonicDivisibility (quotient)
+open RationalMonicLattice (lattice)
 open RationalMonicDomain (domain subst_domain)
 open RationalMonicFamilyProduct (norms arg subst_arg norms_at nonzero_norm shapes liveFactors)
 open RationalMonicIteration (iterate)
@@ -40,11 +41,11 @@ def quotientData (ℓ q p F m T R i e : PTm n) :=
   let L := pw two ℓ
   le one i ⋏ le e two ⋏ coefficients ℓ T m ⋏ neg (isOne G m) ⋏
   (isOne (iterate F G m scalarOne (pred q)) m ⋎ isOne (iterate F G m scalarOne (pred p)) m) ⋏
-  RationalIntegralCompanion.rows ℓ (quotient F (dividend ℓ F G m L e) (factorPower ℓ F R m L i) m) m
+  lattice ℓ F (quotient F (dividend ℓ F G m L e) (factorPower ℓ F R m L i) m) m
 
 theorem torsion_of_quotient (hl : Γ ⊢[PRAAx] prime ℓ) (hm : Γ ⊢[PRAAx] le one m)
     (len : Γ ⊢[PRAAx] length F ≐ m) (hf : Γ ⊢[PRAAx] rowShape F m zero)
-    (field : Γ ⊢[PRAAx] domain F m) (int : Γ ⊢[PRAAx] RationalIntegralCompanion.rows ℓ F m)
+    (field : Γ ⊢[PRAAx] domain F m)
     (hr : Γ ⊢[PRAAx] rowShape R m zero) (nz : Γ ⊢[PRAAx] live R m)
     (eq : Γ ⊢[PRAAx] x ≐ norm F R m)
     (h : Γ ⊢[PRAAx] quotientData ℓ q p F m T R i e) :
@@ -57,7 +58,7 @@ theorem torsion_of_quotient (hl : Γ ⊢[PRAAx] prime ℓ) (hm : Γ ⊢[PRAAx] l
     ipra_rw [eq] using [subst_nonzero]
     exact nonzero_norm F R m hm len hf hr field nz
   have div := divisor_of_quotient (T := pw two ℓ) (e := e) (i := i)
-    hl hm len hf hg hr free hx (rationalEq_of_eq eq.eqSymm) int test
+    hl hm len hf hg hr free hx (rationalEq_of_eq eq.eqSymm) test
   exact .andI hi (.andI he (.andI g (.andI ne (.andI period div))))
 
 section Family
@@ -77,21 +78,19 @@ theorem torsion_tests_of_quotients (hl : Δ ⊢[PRAAx] prime (var 0))
     (hm : Δ ⊢[PRAAx] le one (d*Syn.shift D))
     (len : Δ ⊢[PRAAx] length B ≐ d*Syn.shift D) (hf : Δ ⊢[PRAAx] rowShape B (d*Syn.shift D) zero)
     (field : Δ ⊢[PRAAx] domain B (d*Syn.shift D))
-    (int : Δ ⊢[PRAAx] RationalIntegralCompanion.rows (var 0) B (d*Syn.shift D))
     (hs : Δ ⊢[PRAAx] shapes f (d*Syn.shift D) (Syn.shift N) a)
     (nz : Δ ⊢[PRAAx] liveFactors f (d*Syn.shift D) (Syn.shift N) a)
     (h : Δ ⊢[PRAAx] quotientTests f a d B t k w u v D N) :
     Δ ⊢[PRAAx] torsionTests (norms f) (arg B (d*Syn.shift D) a) d B t k w u v D N := by
   dsimp only [torsionTests]
-  ipra_enter [hj] with [hl,hm,len,hf,field,int] using
-    [Fermat.subst_prime,subst_length,subst_rowShape,subst_domain,RationalIntegralCompanion.subst_rows,
-      subst_arg]
+  ipra_enter [hj] with [hl,hm,len,hf,field] using
+    [Fermat.subst_prime,subst_length,subst_rowShape,subst_domain,subst_arg]
   ipra_scope j sh Ω shifting [B,d,a]
   have eq := norms_at (Γ := Ω) f j B' (d'*sh (Syn.shift D)) a'
   have shape := hs.allOpen.wk.impE hj
   have live := nz.allOpen.wk.impE hj
   simp only [Syn.shift,PTm.subst_mul] at shape live
-  exact torsion_of_quotient hl hm len hf field int shape live eq (h.allOpen.wk.impE hj)
+  exact torsion_of_quotient hl hm len hf field shape live eq (h.allOpen.wk.impE hj)
 
 end Family
 

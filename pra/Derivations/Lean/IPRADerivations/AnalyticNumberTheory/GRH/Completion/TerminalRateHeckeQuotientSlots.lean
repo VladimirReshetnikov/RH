@@ -13,7 +13,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (sequence_length)
 open Primes (prime)
-open RationalIntegralCompanion (rows)
+open RationalMonicLattice (lattice)
 open RationalMonicFamilyProduct (comparison shapes liveFactors)
 open SignedPrimeHeight.CyclicProgram (quotientTests torsion_tests_of_quotients)
 
@@ -25,16 +25,15 @@ def polynomialTests (A t : PTm 2) (q p : PTm 1) :=
   let F := b.F D
   quotientTests f x b.degree F T k i q p D n ⋏
   shapes f m (Syn.shift n) x ⋏ liveFactors f m (Syn.shift n) x ⋏
-  rows (var 0) (comparison f F A m (Syn.shift n) x t) m
+  lattice (var 0) F (comparison f F A m (Syn.shift n) x t) m
 
 theorem tests_of_quotients (hp : Δ ⊢[PRAAx] prime (var 0))
     (hd : Δ ⊢[PRAAx] le one (Syn.shift D)) (field : Δ ⊢[PRAAx] b.reads D G V)
     (h : Δ ⊢[PRAAx] polynomialTests b D n f x T k i A t q p) :
     Δ ⊢[PRAAx] (fromTorsion b D n f x T k i).tests b D A t q p := by
   have size := Common.one_le_mul _ _ field.andE₁ hd
-  have int := RationalMonicBasisTest.field _ _ _ field.andE₂.andE₂.andE₁
   have roots := torsion_tests_of_quotients hp size (sequence_length _ _ _)
-    (RationalScalarRows.shaped _ _) field.andE₂.andE₁ int h.andE₂.andE₁ h.andE₂.andE₂.andE₁ h.andE₁
+    (RationalScalarRows.shaped _ _) field.andE₂.andE₁ h.andE₂.andE₁ h.andE₂.andE₂.andE₁ h.andE₁
   exact tests_of_roots b D n f x T k i hp hd field (.andI roots h.andE₂)
 
 #print axioms tests_of_quotients

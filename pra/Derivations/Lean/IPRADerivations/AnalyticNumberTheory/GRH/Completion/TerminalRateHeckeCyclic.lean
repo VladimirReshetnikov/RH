@@ -19,7 +19,7 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (sequence_length)
 open Primes (prime)
 open RationalDivision (divide)
-open RationalIntegralCompanion (rows)
+open RationalMonicLattice (lattice)
 open RationalMonicConstant (constant)
 open RationalMonicFamilyProduct (arg norms comparison shapes liveFactors regular_of_live)
 open SignedPrimeHeight (LevelModel LiftComparison)
@@ -51,7 +51,7 @@ def tests (A t : PTm 2) (q p : PTm 1) :=
   let B := comparison s.factors (b.F D) A n k s.key t
   SignedPrimeHeight.CyclicProgram.tests (norms s.factors) (s.keyAt b D) b.degree
     s.operator s.exponents s.indices q p D s.count ⋏
-  shapes s.factors n k s.key ⋏ liveFactors s.factors n k s.key ⋏ rows (var 0) B n
+  shapes s.factors n k s.key ⋏ liveFactors s.factors n k s.key ⋏ lattice (var 0) (b.F D) B n
 
 theorem slots (P : PTm 1) (hp : Δ ⊢[PRAAx] prime (var 0))
     (hd : Δ ⊢[PRAAx] le one (Syn.shift D)) (field : Δ ⊢[PRAAx] b.reads D G V)

@@ -6,7 +6,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateHeckeComm
 
 A nonzero element in the field has nonzero norm. To compare the
 product with a reference scalar it therefore suffices to test the
-coefficients of the single reduced product after multiplication.
+action of the reduced product on a single local lattice.
 -/
 
 set_option autoImplicit false
@@ -22,7 +22,7 @@ open GaussianPolynomialMonicCompanion (rowShape)
 open Primes (prime)
 open RationalArgmin (rationalEq subst_rationalEq)
 open RationalDivision (rationalEq_refl)
-open RationalIntegralCompanion (rows)
+open RationalMonicLattice (lattice)
 open RationalMonicConstant (constant)
 open RationalMonicDomain (domain)
 open RationalMonicFamilyProduct (comparison shapes liveFactors regular_of_live nonzero_comparison
@@ -51,12 +51,11 @@ def tests (F m d A t : PTm 2) (q p D P : PTm 1) :=
   let B := comparison s.factors F A m (Syn.shift s.count) s.key t
   s.evaluation.slots s.action s.exponents ((s.over F m d).norms.readings P) q p s.count (D*P) ⋏
     shapes s.factors m (Syn.shift s.count) s.key ⋏
-    liveFactors s.factors m (Syn.shift s.count) s.key ⋏ rows (var 0) B m
+    liveFactors s.factors m (Syn.shift s.count) s.key ⋏ lattice (var 0) F B m
 
 theorem check (hp : Δ ⊢[PRAAx] prime (var 0))
     (hm : Δ ⊢[PRAAx] le one m) (len : Δ ⊢[PRAAx] length F ≐ m)
     (hf : Δ ⊢[PRAAx] rowShape F m zero) (field : Δ ⊢[PRAAx] domain F m)
-    (modulus : Δ ⊢[PRAAx] rows (var 0) F m)
     {d h t : PTm 2} (hd : Δ ⊢[PRAAx] le one d) (ht : Δ ⊢[PRAAx] le one t)
     (ha : Δ ⊢[PRAAx] rowShape A m zero) (nz : Δ ⊢[PRAAx] nonzero (norm F A m))
     (base : Δ ⊢[PRAAx] rationalEq (norm F A m) (RationalScalarPowerGaussianEmbedding.power G (d*h)))
@@ -66,16 +65,15 @@ theorem check (hp : Δ ⊢[PRAAx] prime (var 0))
   ipra_rcases z as ⟨obs,hs,live,red⟩
   have reg := regular_of_live hm len hf field hs live
   have hn := nonzero_comparison t hp hm len hf ha hs nz reg
-  exact .andI obs (NormList.monic_test hp hd ht hm len hf ha hs base modulus red hn)
+  exact .andI obs (NormList.monic_test hp hd ht hm len hf ha hs base red hn)
 
 theorem scalar (hp : Δ ⊢[PRAAx] prime (var 0))
     (hm : Δ ⊢[PRAAx] le one m) (len : Δ ⊢[PRAAx] length F ≐ m)
     (hf : Δ ⊢[PRAAx] rowShape F m zero) (field : Δ ⊢[PRAAx] domain F m)
-    (modulus : Δ ⊢[PRAAx] rows (var 0) F m)
     (hg : Δ ⊢[PRAAx] nonzero G)
     (z : Δ ⊢[PRAAx] s.tests F m one (constant G m) one q p D P) :
     Δ ⊢[PRAAx] (s.over F m one).check q p D P G m one := by
-  refine s.check hp hm len hf field modulus (le_refl _) (le_refl _)
+  refine s.check hp hm len hf field (le_refl _) (le_refl _)
     (RationalMonicConstant.shape _ _) (nonzero_constant hp hm hf hg) ?_ z
   ipra_rw [one_mul m] using [subst_rationalEq,subst_power]
   exact RationalMonicConstant.scalar _ _ _ hm hf
@@ -83,7 +81,6 @@ theorem scalar (hp : Δ ⊢[PRAAx] prime (var 0))
 theorem auxiliary (hp : Δ ⊢[PRAAx] prime (var 0))
     (hm : Δ ⊢[PRAAx] le one m) (len : Δ ⊢[PRAAx] length F ≐ m)
     (hf : Δ ⊢[PRAAx] rowShape F m zero) (field : Δ ⊢[PRAAx] domain F m)
-    (modulus : Δ ⊢[PRAAx] rows (var 0) F m)
     (ha : Δ ⊢[PRAAx] rowShape A m zero) (nz : Δ ⊢[PRAAx] nonzero (norm F A m))
     (z : Δ ⊢[PRAAx] s.tests F m one A two q p D P) :
     Δ ⊢[PRAAx] (s.over F m one).check q p D P (norm F A m) one two := by
@@ -92,7 +89,7 @@ theorem auxiliary (hp : Δ ⊢[PRAAx] prime (var 0))
   have reg := regular_of_live hm len hf field hs live
   have hn := nonzero_comparison two hp hm len hf ha hs nz reg
   exact .andI obs (NormList.same_field_test hp Common.one_le_two hm len hf ha hs
-    (rationalEq_refl _) modulus red hn)
+    (rationalEq_refl _) red hn)
 
 #print axioms check
 #print axioms scalar

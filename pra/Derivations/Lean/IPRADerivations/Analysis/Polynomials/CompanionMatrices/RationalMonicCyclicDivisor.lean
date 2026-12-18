@@ -22,7 +22,7 @@ open GaussianPolynomialMonicCompanion (rowShape)
 open RationalArgmin (rationalEq)
 open RationalCyclicAction (difference divisor)
 open RationalDeterminantPrimeIntegral renaming integral → atPrime
-open RationalIntegralCompanion (rows)
+open RationalMonicLattice (lattice)
 open RationalMonicDivisibility (quotient of_remainder of_quotient)
 open RationalMonicIteration (iterate shape valuations invariant)
 open RationalMonicScalarNorm (norm multiplicationMatrix)
@@ -97,14 +97,14 @@ theorem divisor_of_remainder
     (hr : Γ ⊢[PRAAx] rowShape R m zero) (hq : Γ ⊢[PRAAx] rowShape Q m zero)
     (free : Γ ⊢[PRAAx] nonzero (determinant (difference (multiplicationMatrix F G m) m) m))
     (hx : Γ ⊢[PRAAx] nonzero x) (eq : Γ ⊢[PRAAx] rationalEq (norm F R m) x)
-    (f : Γ ⊢[PRAAx] rows p F m) (q : Γ ⊢[PRAAx] rows p Q m)
+    (q : Γ ⊢[PRAAx] lattice p F Q m)
     (id : Γ ⊢[PRAAx] scalarRows (dividend p F G m T e) m ≐
       scalarRows (productRemainder F (factorPower p F R m T i) Q m) m) :
     Γ ⊢[PRAAx] atPrime p (divisor p (multiplicationMatrix F G m) m x T e i) := by
   refine norm_comparison hp hm len hf hg hr free hx eq ?_
   intro a _
   exact of_remainder (A := dividend p F G m T e) (B := factorPower p F R m T i)
-    hp hm len hf (shape _ _ _ _ _) (shape _ _ _ _ _) hq f q a id
+    hp hm len hf (shape _ _ _ _ _) (shape _ _ _ _ _) hq q a id
 
 theorem divisor_of_quotient
     (hp : Γ ⊢[PRAAx] prime p) (hm : Γ ⊢[PRAAx] le one m)
@@ -113,13 +113,12 @@ theorem divisor_of_quotient
     (hr : Γ ⊢[PRAAx] rowShape R m zero)
     (free : Γ ⊢[PRAAx] nonzero (determinant (difference (multiplicationMatrix F G m) m) m))
     (hx : Γ ⊢[PRAAx] nonzero x) (eq : Γ ⊢[PRAAx] rationalEq (norm F R m) x)
-    (f : Γ ⊢[PRAAx] rows p F m)
-    (q : Γ ⊢[PRAAx] rows p (quotient F (dividend p F G m T e) (factorPower p F R m T i) m) m) :
+    (q : Γ ⊢[PRAAx] lattice p F (quotient F (dividend p F G m T e) (factorPower p F R m T i) m) m) :
     Γ ⊢[PRAAx] atPrime p (divisor p (multiplicationMatrix F G m) m x T e i) := by
   refine norm_comparison hp hm len hf hg hr free hx eq ?_
   intro a b
   exact of_quotient (A := dividend p F G m T e) (B := factorPower p F R m T i)
-    hp hm len hf (shape _ _ _ _ _) (shape _ _ _ _ _) f q a b
+    hp hm len hf (shape _ _ _ _ _) (shape _ _ _ _ _) q a b
 
 #print axioms divisor_of_remainder
 #print axioms divisor_of_quotient

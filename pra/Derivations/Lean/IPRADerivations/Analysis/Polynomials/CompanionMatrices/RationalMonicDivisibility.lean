@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.Polynomials.CompanionMatrices.RationalMonicActionNorm
 import IPRADerivations.Analysis.Polynomials.CompanionMatrices.RationalMonicQuotientAction
-import IPRADerivations.Analysis.Polynomials.CompanionMatrices.RationalIntegralMultiplicationMatrix
+import IPRADerivations.Analysis.Polynomials.CompanionMatrices.RationalMonicLattice
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalFullRank
 import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.IntegralTail
 
@@ -26,8 +26,7 @@ open RationalArgmin (rationalEq)
 open RationalArithmetic (multiply)
 open RationalFullRank (full_of_nonzero)
 open RationalGaussianEmbedding (embed_eq_iff embed_multiply)
-open RationalIntegralCompanion (rows)
-open RationalIntegralMultiplicationMatrix (integral_norm)
+open RationalMonicLattice (lattice integral_norm)
 open RationalMonicAction (action actions quotientList)
 open RationalMonicRepresentation (norm_action)
 open RationalMonicScalarNorm (norm multiplicationMatrix)
@@ -52,26 +51,26 @@ theorem norm_of_equation (hm : Γ ⊢[PRAAx] le one m)
 theorem value_le (hp : Γ ⊢[PRAAx] prime p) (hm : Γ ⊢[PRAAx] le one m)
     (hf : Γ ⊢[PRAAx] rowShape F m zero) (ha : Γ ⊢[PRAAx] rowShape A m zero)
     (hb : Γ ⊢[PRAAx] rowShape B m zero) (hq : Γ ⊢[PRAAx] rowShape Q m zero)
-    (f : Γ ⊢[PRAAx] rows p F m) (q : Γ ⊢[PRAAx] rows p Q m)
+    (q : Γ ⊢[PRAAx] lattice p F Q m)
     (nz : Γ ⊢[PRAAx] nonzero (norm F A m))
     (id : Γ ⊢[PRAAx] same (action F A m) (mul (action F B m) (action F Q m) m) m) :
     Γ ⊢[PRAAx] zle (value p (norm F B m)) (value p (norm F A m)) := by
   have eq := norm_of_equation hm hf ha hb hq id
   have h := RationalPrimeFactors.values p _ _ _ hp nz eq
-  have pos := value_nonnegative_of_integral hp (integral_norm _ _ _ _ hp hm hf hq f q)
+  have pos := value_nonnegative_of_integral hp (integral_norm hp q)
   ipra_zle zsl pos with ZT.toZ_eq h.andE₂.andE₂
 
 theorem of_remainder (hp : Γ ⊢[PRAAx] prime p) (hm : Γ ⊢[PRAAx] le one m)
     (len : Γ ⊢[PRAAx] length F ≐ m)
     (hf : Γ ⊢[PRAAx] rowShape F m zero) (ha : Γ ⊢[PRAAx] rowShape A m zero)
     (hb : Γ ⊢[PRAAx] rowShape B m zero) (hq : Γ ⊢[PRAAx] rowShape Q m zero)
-    (f : Γ ⊢[PRAAx] rows p F m) (q : Γ ⊢[PRAAx] rows p Q m)
+    (q : Γ ⊢[PRAAx] lattice p F Q m)
     (nz : Γ ⊢[PRAAx] nonzero (norm F A m))
     (id : Γ ⊢[PRAAx] scalarRows A m ≐ scalarRows (productRemainder F B Q m) m) :
     Γ ⊢[PRAAx] zle (value p (norm F B m)) (value p (norm F A m)) := by
   have a := actions F m A (productRemainder F B Q m) hm id
   have b := RationalMonicAction.product F B Q m hm len hf
-  exact value_le hp hm hf ha hb hq f q nz (RationalSquareComposition.trans a b)
+  exact value_le hp hm hf ha hb hq q nz (RationalSquareComposition.trans a b)
 
 def quotient (F A B m : PTm n) := RationalScalarRows.rows (quotientList F A B m) m
 
@@ -79,13 +78,13 @@ theorem of_quotient (hp : Γ ⊢[PRAAx] prime p) (hm : Γ ⊢[PRAAx] le one m)
     (len : Γ ⊢[PRAAx] length F ≐ m)
     (hf : Γ ⊢[PRAAx] rowShape F m zero) (ha : Γ ⊢[PRAAx] rowShape A m zero)
     (hb : Γ ⊢[PRAAx] rowShape B m zero)
-    (f : Γ ⊢[PRAAx] rows p F m) (q : Γ ⊢[PRAAx] rows p (quotient F A B m) m)
+    (q : Γ ⊢[PRAAx] lattice p F (quotient F A B m) m)
     (a : Γ ⊢[PRAAx] nonzero (norm F A m)) (b : Γ ⊢[PRAAx] nonzero (norm F B m)) :
     Γ ⊢[PRAAx] zle (value p (norm F B m)) (value p (norm F A m)) := by
   have reg := full_of_nonzero (multiplicationMatrix F B m) m b
   have h := RationalMonicAction.quotient_list F A B m hm len hf ha hb reg
   exact value_le (Q := quotient F A B m) hp hm hf ha hb
-    (RationalScalarRows.shaped (quotientList F A B m) m) f q a h
+    (RationalScalarRows.shaped (quotientList F A B m) m) q a h
 
 #print axioms of_remainder
 #print axioms of_quotient
