@@ -8478,3 +8478,7 @@ The [polynomial Gram construction](../../../Derivations/Lean/IPRADerivations/Ana
 ## Count ordered independent columns over a prime field
 
 [Independence of a prefix](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPrefix.lean) is tested on coefficient words below the corresponding power of the prime. [An extra column succeeds precisely outside the current span](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnExtension.lean). [Count those choices](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnChoices.lean) and [multiply them](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCounts.lean). The packed enumeration still has to be identified with the matrix list used for Green degrees.
+
+## Compute the order of the enumerated general linear group
+
+[The decoder comparison](../../../Derivations/Lean/IPRADerivations/Foundations/FilteredRetraction.lean) works in both directions. [The surviving one-place tuples](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnSurvivors.lean) therefore have the computed order equal to the product of the independent column choices over a prime field in positive dimension.

@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **467 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **468 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Main themes
 - [Least witness search](BoundedSyntaxSearch.lean) and [minimum scores](BoundedScoreSearch.lean) compile bounded formulas with parameters to primitive-recursive choices.
@@ -15,7 +15,7 @@ This directory contains **467 Lean modules** providing cross-domain iPRA infrast
   [Bounded height profiles](TerminalSourceHeightWords.lean) use a fixed radix. [Tuples with variable radices](TerminalLiftTuple.lean) support adjacent pairs and a final zero digit.
   [Retention tests](BoundedRetention.lean) reflect a nonzero compiled bit and distinguish positive scaled indices.
   [Filter refinement](BoundedRowFilter.lean) retains exactly those previously active rows satisfying a bounded test.
-[Filtered image bounds](FilteredImageBound.lean) compare two counts by an injection defined on retained rows.
+[Filtered image bounds](FilteredImageBound.lean) compare two counts by an injection defined on retained rows. [A decoder](FilteredRetraction.lean) proves the required injectivity.
 [Finite label ranges](LabelRange.lean) give the least positive size admitting every label of a table, including the empty table.
 
 - [Row bounds](RowLabelBounds.lean) and [direction labels](DirectionLabels.lean) give disjoint intervals for bounded pairs in different blocks.
