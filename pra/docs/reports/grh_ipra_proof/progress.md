@@ -9644,3 +9644,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Compare the main-pair norm with an empty row
 
 [The norm family estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeNorm.lean) cancels the common real term. The lower weight bounds at marked and unmarked places give the jet savings. It requires the actual archimedean comparisons, local clearing tests and a reserve for rounding.
+
+## Apply the chart estimate to the two chain factorizations
+
+[The volume inequality for chains](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeFactored.lean) forms the multiplier from the chosen factors. It derives the three product tests from the individual bounds. The two factorizations, per-lift arithmetic tests, real comparison and table size still require witnesses.
