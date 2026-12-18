@@ -10481,3 +10481,7 @@ The curve rows and the read of the cleared source are not produced.
 ## Read the coefficient matrix of the dual equations
 
 [The system](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalPolynomialSystem.lean) has one row per source row and monomial, and one column per output column and remainder coordinate. [Adding one monomial](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalPolynomialAssembly.lean) has exactly the effect of adding one term of the associated rational matrix product.
+
+## One basis for a family of last-row changes
+
+[The Krylov basis](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedHessenbergCompanion.lean) identifies the family of last-row perturbations of a Hessenberg matrix with the companion family. [Conjugation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedConjugation.lean) preserves the intertwiner counts and support.
