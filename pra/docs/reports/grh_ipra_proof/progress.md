@@ -10180,3 +10180,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Price the rows selected along a common flag
 
 [The determinant factorization](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLocalFlagDeterminant.lean) cancels the flag basis. [The assembled operator](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLocalFlagOperator.lean) clears the same projection as its source operators and has determinant valuation equal to the sum of the chosen diagonal valuations.
+
+## Bound the difference determinant of a prime power action
+
+[The orbit complement](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimePowerOrbit.lean) gives an integral factor of the scalar matrix pI. [The determinant bounds](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimePowerGap.lean) use a prime-length congruence and the vanishing orbit sum of U raised to a power s of p. In dimension m the valuation lies between m/(ps) and m/s.
