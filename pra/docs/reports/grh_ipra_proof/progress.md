@@ -11057,3 +11057,7 @@ The order condition and the slope check over the tower follow from the same stat
 ## The supplemental price only needs membership in the table
 
 [The comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexSourceOrbit.lean) now accepts any suffix whose columns come from the specified integer table. The same in-range index works for all entries of a column and survives reflection. The old pivot-based result is recovered by specialization.
+
+## No auxiliary pivot hypotheses on the scalar target
+
+[The dictionary target](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexDictionaryTarget.lean) accepts one template per class and an arbitrary list of dictionary indices. Positivity of the class count follows from the actual coefficient rank. Neither pivot test is needed. The list must still produce full coefficient rank, and the response and weighted height estimates remain open.
