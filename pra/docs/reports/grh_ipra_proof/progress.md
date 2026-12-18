@@ -8215,9 +8215,7 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 
 ## Internal exponents on divided-power tables
 
-[TableInternalPower](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/TableInternalPower.lean): `tablePow c A j`, the power of a class of tables with a term exponent (the counterpart of `OrdinaryRing.jetPow`). It is well defined on classes (`table_power_of_eq`) and independent of the length used to compute it (`of_table_power_long`). Laws: `tablePow_zero`, `tablePow_succ`, `tablePow_add`, `tablePow_one`, `tablePow_congr`. For an exponent k+1 divisible by the modulus: `tablePow_constant`, `tablePow_nilpotent`, `tablePow_initial_unit`, `tablePow_inverse`.
-
-Not done: the laws for a product of two classes and for iterated powers.
+[TableInternalPower](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/TableInternalPower.lean): `tablePow c A j`, the power of a class of tables with a term exponent (the counterpart of `OrdinaryRing.jetPow`). It is well defined on classes (`table_power_of_eq`) and independent of the length used to compute it (`of_table_power_long`). Laws: `tablePow_zero`, `tablePow_succ`, `tablePow_add`, `tablePow_one`, `tablePow_congr`, `tablePow_mul` (product of two classes), `tablePow_pow` (iterated powers). For an exponent k+1 divisible by the modulus: `tablePow_constant`, `tablePow_nilpotent`, `tablePow_initial_unit`, `tablePow_inverse`.
 
 Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound`; no clash of names in the tree. Not cited in the blueprint sections.
 

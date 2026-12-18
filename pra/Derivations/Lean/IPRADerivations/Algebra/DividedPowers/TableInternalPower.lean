@@ -15,7 +15,8 @@ with a term exponent, the counterpart of `OrdinaryRing.jetPow`:
 * `of_table_power_long`: the class of a power does not depend on the table
   length used to compute it;
 * `tablePow`, with `tablePow_ofTable`, `tablePow_congr`, `tablePow_zero`,
-  `tablePow_succ`, `tablePow_add`, `tablePow_one`;
+  `tablePow_succ`, `tablePow_add`, `tablePow_one`, `tablePow_mul` (product of
+  two classes) and `tablePow_pow` (iterated powers);
 * for an exponent `k+1` divisible by the modulus: `tablePow_constant` (the
   power is the constant given by the constant term), `tablePow_nilpotent`,
   `tablePow_initial_unit` and `tablePow_inverse` (`A^k·A = 1` when the
@@ -119,6 +120,91 @@ theorem tablePow_add (A : Carrier c) (i j : PTm n) :
 theorem tablePow_one (A : Carrier c) : tablePow c A one = A := by
   rw [show (one : PTm n) = succ zero from rfl, tablePow_succ, tablePow_zero, _root_.one_mul]
 
+private def powerMulRule (X Y j : PTm n) : Prop :=
+  ofTable c (tablePower c.q c.F c.R c.S c.N (tableMul c.q c.F c.R c.S c.N X Y) j) =
+    ofTable c (tablePower c.q c.F c.R c.S c.N X j) * ofTable c (tablePower c.q c.F c.R c.S c.N Y j)
+
+private theorem power_mul_base (X Y : PTm n) : powerMulRule c X Y zero := by
+  unfold powerMulRule
+  rw [of_table_congr c (table_power_zero _ _ _ _ _ (tableMul c.q c.F c.R c.S c.N X Y)),
+    of_table_congr c (table_power_zero _ _ _ _ _ X), of_table_congr c (table_power_zero _ _ _ _ _ Y),
+    of_table_one, _root_.one_mul]
+
+private theorem power_mul_step (X Y j : PTm n) (ih : powerMulRule c X Y j) :
+    powerMulRule c X Y (succ j) := by
+  unfold powerMulRule at ih ⊢
+  have e1 : ofTable c (tablePower c.q c.F c.R c.S c.N (tableMul c.q c.F c.R c.S c.N X Y) (succ j)) =
+      ofTable c (tablePower c.q c.F c.R c.S c.N (tableMul c.q c.F c.R c.S c.N X Y) j) *
+        (ofTable c X * ofTable c Y) := of_table_congr c (table_power_succ _ _ _ _ _ _ _)
+  have e2 : ofTable c (tablePower c.q c.F c.R c.S c.N X (succ j)) =
+      ofTable c (tablePower c.q c.F c.R c.S c.N X j) * ofTable c X :=
+    of_table_congr c (table_power_succ _ _ _ _ _ _ _)
+  have e3 : ofTable c (tablePower c.q c.F c.R c.S c.N Y (succ j)) =
+      ofTable c (tablePower c.q c.F c.R c.S c.N Y j) * ofTable c Y :=
+    of_table_congr c (table_power_succ _ _ _ _ _ _ _)
+  rw [e1, ih, e2, e3]
+  ring
+
+/-- The power of a product of two classes is the product of the powers. -/
+theorem tablePow_mul (A B : Carrier c) (j : PTm n) :
+    tablePow c (A * B) j = tablePow c A j * tablePow c B j := by
+  induction A using table_ind c with
+  | _ X =>
+    induction B using table_ind c with
+    | _ Y =>
+      show ofTable c (tablePower c.q c.F c.R c.S c.N (tableMul c.q c.F c.R c.S c.N X Y) j) =
+        ofTable c (tablePower c.q c.F c.R c.S c.N X j) *
+          ofTable c (tablePower c.q c.F c.R c.S c.N Y j)
+      rw [← of_table_mul, of_table_eq]
+      unfold reduceTable
+      ipra_induct_upto j using [subst_jetAct,subst_coeffUnit,subst_tablePower,subst_tableMul]
+      · exact (of_table_eq c).1 (power_mul_base c X Y)
+      · ipra_step [ih,_hi] using [subst_jetAct,subst_coeffUnit,subst_tablePower,subst_tableMul,
+          Syn.shift]
+        exact (of_table_eq (shifted c _ _)).1 (power_mul_step _ (Syn.shift X) (Syn.shift Y) (var 0)
+          ((of_table_eq _).2 ih))
+
+private def powerPowRule (X i j : PTm n) : Prop :=
+  ofTable c (tablePower c.q c.F c.R c.S c.N (tablePower c.q c.F c.R c.S c.N X i) j) =
+    ofTable c (tablePower c.q c.F c.R c.S c.N X (i * j))
+
+omit [ModularCoefficients] in
+private theorem power_pow_base (X i : PTm n) : powerPowRule c X i zero := by
+  unfold powerPowRule
+  rw [of_table_congr c (table_power_zero _ _ _ _ _ (tablePower c.q c.F c.R c.S c.N X i)),
+    of_table_congr c (table_power_congr c.q c.F c.R c.S c.N (.eqRefl X) (mul_zero i)),
+    of_table_congr c (table_power_zero _ _ _ _ _ X)]
+
+omit [ModularCoefficients] in
+private theorem power_pow_step (X i j : PTm n) (ih : powerPowRule c X i j) :
+    powerPowRule c X i (succ j) := by
+  unfold powerPowRule at ih ⊢
+  have e1 : ofTable c (tablePower c.q c.F c.R c.S c.N (tablePower c.q c.F c.R c.S c.N X i) (succ j)) =
+      ofTable c (tablePower c.q c.F c.R c.S c.N (tablePower c.q c.F c.R c.S c.N X i) j) *
+        ofTable c (tablePower c.q c.F c.R c.S c.N X i) :=
+    of_table_congr c (table_power_succ _ _ _ _ _ _ _)
+  have e2 : ofTable c (tablePower c.q c.F c.R c.S c.N X (i * succ j)) =
+      ofTable c (tablePower c.q c.F c.R c.S c.N X (i * j)) *
+        ofTable c (tablePower c.q c.F c.R c.S c.N X i) :=
+    (of_table_congr c (table_power_congr c.q c.F c.R c.S c.N (.eqRefl X) (mul_succ i j))).trans
+      (of_table_congr c (table_power_add _ _ _ _ _ _ _ _ c.hq c.hF c.hR))
+  rw [e1, ih, e2]
+
+/-- An iterated power is the power with the product of the exponents. -/
+theorem tablePow_pow (A : Carrier c) (i j : PTm n) :
+    tablePow c (tablePow c A i) j = tablePow c A (i * j) := by
+  induction A using table_ind c with
+  | _ X =>
+    show ofTable c (tablePower c.q c.F c.R c.S c.N (tablePower c.q c.F c.R c.S c.N X i) j) =
+      ofTable c (tablePower c.q c.F c.R c.S c.N X (i * j))
+    rw [of_table_eq]
+    unfold reduceTable
+    ipra_induct_upto j using [subst_jetAct,subst_coeffUnit,subst_tablePower]
+    · exact (of_table_eq c).1 (power_pow_base c X i)
+    · ipra_step [ih,_hi] using [subst_jetAct,subst_coeffUnit,subst_tablePower,Syn.shift]
+      exact (of_table_eq (shifted c _ _)).1 (power_pow_step _ (Syn.shift X) (Syn.shift i) (var 0)
+        ((of_table_eq _).2 ih))
+
 /-- For an exponent divisible by the modulus, the power of a class is the constant given by the
 constant term of a representative. -/
 theorem tablePow_constant (f k : PTm n) (hk : Γ ⊢[PRAAx] dvd c.q (succ k)) :
@@ -158,6 +244,8 @@ theorem tablePow_inverse (f k : PTm n) (hk : Γ ⊢[PRAAx] dvd c.q (succ k))
 #print axioms tablePow_succ
 #print axioms tablePow_add
 #print axioms tablePow_one
+#print axioms tablePow_mul
+#print axioms tablePow_pow
 #print axioms tablePow_constant
 #print axioms tablePow_nilpotent
 #print axioms tablePow_initial_unit
