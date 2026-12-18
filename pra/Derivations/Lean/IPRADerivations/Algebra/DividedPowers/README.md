@@ -1424,3 +1424,7 @@ when its reduction modulo a divisor Q is, for q | Q^k with k a term (`reduction_
 [TablePowerConstant](TablePowerConstant.lean): for an exponent divisible by the modulus, the power of a
 table is the constant given by its constant term (`table_power_constant`); tables with zero constant
 term are nilpotent (`table_power_nilpotent`).
+
+[TowerResidueUnits](TowerResidueUnits.lean): at positive length, a table or a series over a ramified
+tower packet is a unit exactly when its residue is (`tower_table_residue_isUnit_iff`,
+`tower_jet_residue_isUnit_iff`).

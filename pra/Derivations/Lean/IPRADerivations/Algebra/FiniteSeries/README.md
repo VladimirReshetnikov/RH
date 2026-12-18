@@ -1992,3 +1992,6 @@ not change its reduction modulo p (`shrink_scalar_modulus`, `project_jet_modulus
 
 [TowerUnitLiftUnit](TowerUnitLiftUnit.lean): `tower_unit_lift_unit`, the unit lift of the tower packet
 for any unit U₀ of the relation with a given inverse, not only a scalar.
+
+[TowerUnitLiftLevel](TowerUnitLiftLevel.lean): `tower_unit_lift_level`, the unit lift of the tower packet
+from a residue at any level I, not only from the residue field.

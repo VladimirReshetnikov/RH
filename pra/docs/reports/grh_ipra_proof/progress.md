@@ -8184,3 +8184,11 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Compute positions of the two-prime Bessel samples
 
 [Filter invertible tuples by a mask on the entries](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixTupleFixed.lean), then [combine the two filters](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixTupleSamples.lean). [Keep the strict upper blocks and the extra middle square free](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitBesselSamples.lean). The identity is retained and the sample interval embeds in the group ranks. Its identification with the intended image remains open.
+
+## The residue map of a ramified tower detects units
+
+[TowerUnitLiftLevel](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/TowerUnitLiftLevel.lean): `tower_unit_defect_level` and `tower_unit_lift_level` invert an element of (ℤ/p^k)[Y]/(f₀(Y)^D − pU₀) whose residue in (ℤ/p)[y]/(f₀(y)^I) is invertible, for any level 1 ≤ I ≤ D; the lift existed for I = 1 only.
+
+[TowerResidueUnits](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/TowerResidueUnits.lean): at positive length, a divided-power table or a truncated series over the tower packet is a unit exactly when its residue is (`TableRing.tower_table_residue_isUnit_iff`, `OrdinaryRing.tower_jet_residue_isUnit_iff`). Hypotheses: the sizes, 1 ≤ I, and an inverse V of U₀. All exponents and the length are terms.
+
+Each module elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound`; no clash of names in the tree. Not cited in the blueprint sections.

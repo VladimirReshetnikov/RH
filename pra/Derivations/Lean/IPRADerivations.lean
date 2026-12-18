@@ -936,6 +936,7 @@ import IPRADerivations.Algebra.FiniteSeries.SeparableCertificate
 import IPRADerivations.Algebra.FiniteSeries.UnitLift
 import IPRADerivations.Algebra.FiniteSeries.TowerUnitLift
 import IPRADerivations.Algebra.FiniteSeries.TowerUnitLiftUnit
+import IPRADerivations.Algebra.FiniteSeries.TowerUnitLiftLevel
 import IPRADerivations.Algebra.FiniteSeries.PacketUnitLift
 import IPRADerivations.Algebra.FiniteSeries.TowerRootResidue
 import IPRADerivations.Algebra.FiniteSeries.SumCancellation
@@ -1320,6 +1321,7 @@ import IPRADerivations.Algebra.DividedPowers.TableUnitIff
 import IPRADerivations.Algebra.DividedPowers.ReductionUnitsAnyPrecision
 import IPRADerivations.Algebra.DividedPowers.TowerTableUnit
 import IPRADerivations.Algebra.DividedPowers.TowerUnitsOfResidues
+import IPRADerivations.Algebra.DividedPowers.TowerResidueUnits
 import IPRADerivations.Algebra.DividedPowers.TableMapFunctor
 import IPRADerivations.Algebra.DividedPowers.ReductionSameTables
 import IPRADerivations.Algebra.DividedPowers.ReductionKernel
