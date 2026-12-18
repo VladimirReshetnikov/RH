@@ -58,7 +58,10 @@ and a projection that kills the factor,
 [IsogenyCoefficient](IsogenyCoefficient.lean) recovers each quotient
 modulo the residue characteristic. [IsogenyStep](IsogenyStep.lean)
 proves the exact dilation identity by induction on prefixes.
-The projected relation may be nonzero.
+The projected relation may be nonzero. [IsogenyPrecisionLoss](IsogenyPrecisionLoss.lean)
+proves invariance of `isogenyEquation` under final-digit `P`-kernel shifts,
+the exact one-digit precision loss on `dividedParameter` at `q = p^(2d)`, and
+sharpness of `lt (succ d) k` when reduced to `q = p^(d+1)`.
 
 [IsogenyLinear](IsogenyLinear.lean) recovers the tangent of the
 divided parameter. [IsogenyProjection](IsogenyProjection.lean)

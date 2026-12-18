@@ -266,7 +266,10 @@ a cleared second derivative identity by two uses of
 uses this argument with D = 1 − x(rz)x(sz). For a computed
 history use [CurveThetaAddition](CurveThetaAddition.lean), then
 [WeightedThetaAddition](WeightedThetaAddition.lean) for any
-multiplicative weights that preserve the constant term.
+multiplicative weights that preserve the constant term. [ThetaTruncationSharpness](ThetaTruncationSharpness.lean)
+proves last-row perturbation sharpness (`den[-1] += Δ`) for divided-power
+and ordinary Cauchy products and specializes to both
+`curve_theta_addition` and `weighted_theta_addition`.
 
 ## Polynomial theta quotients
 
