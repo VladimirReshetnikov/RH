@@ -13,7 +13,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit)
 open GaussianExponentialReference (unit_monotone)
-open GaussianRootSchedule (binaryLength binary_length_correct binary_length_minimal)
+open GaussianRootSchedule (binaryLength)
 open OneSidedReportScaleTerms (reportHT reportJT reportLT)
 open QuarticTaylorBudgets (strictBinaryLength)
 open RetainedCrossedRootReportScale (report_dyadic_guards)
@@ -33,10 +33,8 @@ theorem report_unsmoothing_scale (N y : PTm n)
     Γ ⊢[PRAAx] le (h*binaryLength (y+h)) (two*(succ (isqrt y)*(L*L))) := by
   intro h L
   ipra_rcases report_dyadic_guards N y hy hyn as ⟨hL1, _, hZ⟩
-  have hb : Γ ⊢[PRAAx] le (binaryLength (y+h)) (two*L) := by
-    ipra_rcases lt_or_le (two*L) (binaryLength (y+h)) as hlt | hle with [hZ]
-    · exact .botE _ ((binary_length_minimal (y+h) _ hlt).impE hZ)
-    · exact hle
+  have hb : Γ ⊢[PRAAx] le (binaryLength (y+h)) (two*L) :=
+    GaussianRootScheduleOrder.binary_length_le_of_le_pow _ _ hZ
   have hs : Γ ⊢[PRAAx] le h (succ (isqrt y)) := by
     dsimp only [h, reportHT]
     ipra_le! with [GaussianRationalMonicReconstruction.monus_le_left one (eqb (isqrt y*isqrt y) y)]
@@ -74,9 +72,8 @@ theorem nonprincipal_report_log_mesh (v q y H : PTm n) (hH : Γ ⊢[PRAAx] le on
   have grow : Γ ⊢[PRAAx] le y b := by
     dsimp only [b, weightNumerator, phaseBudget]
     ipra_le! with [hH, hpow]
-  have logBound : Γ ⊢[PRAAx] le b (unit d) := by
-    dsimp only [d, strictBinaryLength, unit]
-    ipra_le! with [Common.le_add_monus b (succ zero), (binary_length_correct (two+monus b (succ zero))).andE₁]
+  have logBound : Γ ⊢[PRAAx] le b (unit d) :=
+    Foundations.StrictBinaryLength.le_two_pow_strictBinaryLength b
   have fit : Γ ⊢[PRAAx] le d (clock s) := by
     dsimp only [s, clock, observationPrecision, valueClock]
     ipra_le!

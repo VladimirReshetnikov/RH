@@ -144,9 +144,8 @@ theorem height_window_precision (v t y h S H U : PTm n)
   let A := two*H*phaseBudget y h
   let p := phaseClock v y h H
   have hbox : Γ ⊢[PRAAx] le (a+M) (rowCount S H) := by ipra_le! with [eq_add_of_le hU] using [a, M, rowCount]
-  have hbin : Γ ⊢[PRAAx] le A (unit (strictBinaryLength A)) := by
-    ipra_le! with [Common.le_add_monus (Γ := Γ) A one, (GaussianRootSchedule.binary_length_correct (two+monus A one)).andE₁]
-      using [strictBinaryLength, unit]
+  have hbin : Γ ⊢[PRAAx] le A (unit (strictBinaryLength A)) :=
+    Foundations.StrictBinaryLength.le_two_pow_strictBinaryLength A
   have hp : Γ ⊢[PRAAx] le (A*unit v) (unit p) :=
     le_congr (.eqRefl _) (by ipra_pow_eq using [p, phaseClock, A, unit]) (mul_le_mul_right (unit v) hbin)
   have hspan : Γ ⊢[PRAAx] le (M*phaseBudget y h*unit v) (S*unit p) :=

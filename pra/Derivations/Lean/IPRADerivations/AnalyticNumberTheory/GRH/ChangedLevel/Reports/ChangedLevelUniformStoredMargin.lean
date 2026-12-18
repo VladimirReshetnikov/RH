@@ -14,7 +14,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open GaussianCoefficientNameBounds (unit)
-open GaussianRootSchedule (binaryLength binary_length_correct)
+open GaussianRootSchedule (binaryLength)
 open RationalArgmin (rationalLE)
 open RationalIntegerNormalization (normalize)
 open GeneratedExponentTables (count)
@@ -47,8 +47,7 @@ theorem stage_paid (q Q J B P : PTm n) :
   let D := resolution q Q J B P
   have power : Γ ⊢[PRAAx] le (unit k) D := le_add_right _ _
   have paid : Γ ⊢[PRAAx] le D (unit (strictBinaryLength D)) :=
-    le_trans (le_trans (Common.le_add_monus D one) (add_le_add_right _ le_one_two))
-      (binary_length_correct _).andE₁
+    Foundations.StrictBinaryLength.le_two_pow_strictBinaryLength D
   exact le_trans (LeanProofs.IPRA.Geometry.HypercubeSplit.exp_le_of_pw_le (le_trans power paid))
     (le_add_left (strictBinaryLength D) two)
 

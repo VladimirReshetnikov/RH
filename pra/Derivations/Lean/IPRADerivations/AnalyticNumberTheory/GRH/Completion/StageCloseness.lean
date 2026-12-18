@@ -63,7 +63,7 @@ open GaussianExponentialReference (unit_monotone)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric)
 open GaussianRationalHorner (evaluate)
 open GaussianRationalMetric (bounded distanceBounded)
-open GaussianRootSchedule (binaryLength binary_length_correct binary_length_minimal)
+open GaussianRootSchedule (binaryLength binary_length_correct)
 open PrincipalTaylorSharedObservation (rawCorrected)
 open PrincipalRegularizedCofinalTail (subst_rawCorrected)
 open PrincipalTaylorPrescribedBudget (offset suffixPrecision WindowGuards window_guards)
@@ -89,12 +89,10 @@ private theorem product {x y a b : PTm n} (hx : Γ ⊢[PRAAx] le x (unit a))
 
 private theorem length_paid {x b : PTm n} (h : Γ ⊢[PRAAx] le x (unit b)) :
     Γ ⊢[PRAAx] le (binaryLength x) b :=
-  (lt_or_le b (binaryLength x)).orE
-    (.botE _ (.impE (binary_length_minimal x b Prf.hyp0) h.wk)) Prf.hyp0
+  Analysis.GaussianRootScheduleOrder.binary_length_le_of_le_pow _ _ h
 
 private theorem strict_bound (x : PTm n) : Γ ⊢[PRAAx] le x (unit (strictBinaryLength x)) :=
-  le_trans (le_trans (Common.le_add_monus x one) (add_le_add_right _ Common.one_le_two))
-    (binary_length_correct _).andE₁
+  Foundations.StrictBinaryLength.le_two_pow_strictBinaryLength x
 
 private theorem le_mul_left {U V : PTm n} (hU : Γ ⊢[PRAAx] le one U) : Γ ⊢[PRAAx] le V (U*V) :=
   le_congr (one_mul V) (.eqRefl _) (mul_le_mul_right V hU)

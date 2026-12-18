@@ -39,8 +39,7 @@ theorem precision_pays (Q B V : PTm n) :
     Γ ⊢[PRAAx] le (V * weight Q B) (pw two (precision Q B V)) := by
   let W := V * weight Q B
   have binary : Γ ⊢[PRAAx] le W (pw two (strictBinaryLength W)) :=
-    le_trans (le_trans (Common.le_add_monus W one) (add_le_add_right _ le_one_two))
-      (GaussianRootSchedule.binary_length_correct _).andE₁
+    Foundations.StrictBinaryLength.le_two_pow_strictBinaryLength W
   have stage : Γ ⊢[PRAAx] le (strictBinaryLength W) (precision Q B V) :=
     le_congr (.eqRefl _) (add_comm _ _) (le_add_right (strictBinaryLength W) (num 4))
   exact le_trans binary (pw_le_pw_exp le_one_two stage)

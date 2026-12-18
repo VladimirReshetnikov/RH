@@ -27,7 +27,7 @@ open CharacterRootQuarterProduct (fourthPowerBudget)
 open CharacterRootQuarterSeparation (halfTurnDenominator)
 open CharacterRootSeparation (separationDenominator)
 open GaussianFactorBudget (power_positive)
-open GaussianRootSchedule (binaryLength binary_length_correct binary_length_minimal)
+open GaussianRootSchedule (binaryLength)
 open GaussianRationalHorner (positive_product)
 open QuarticTaylorBudgets
   (anchor_positive coefficientPrecisionFor strictBinaryLength strictBinaryLength_positive termCountFor)
@@ -71,14 +71,12 @@ private theorem exponent_cancel {a b : PTm n} (h : Γ ⊢[PRAAx] le (pw two a) (
   exact le_lt_absurd _ h.wk (pw_two_lt Prf.hyp0)
 
 private theorem length_le (x b : PTm n) (h : Γ ⊢[PRAAx] le x (pw two b)) :
-    Γ ⊢[PRAAx] le (binaryLength x) b := by
-  refine .orE (lt_or_le b (binaryLength x)) ?_ Prf.hyp0
-  exact .botE _ (.impE (binary_length_minimal x b Prf.hyp0) h.wk)
+    Γ ⊢[PRAAx] le (binaryLength x) b :=
+  GaussianRootScheduleOrder.binary_length_le_of_le_pow x b h
 
 private theorem strict_length_success (x : PTm n) :
     Γ ⊢[PRAAx] le x (pw two (strictBinaryLength x)) :=
-  le_trans (le_trans (Common.le_add_monus x one) (add_le_add_right _ Common.one_le_two))
-    (binary_length_correct _).andE₁
+  Foundations.StrictBinaryLength.le_two_pow_strictBinaryLength x
 
 /-- The literal coefficient precision leaves the whole observation
 stage available after paying the number of live Taylor degrees. -/

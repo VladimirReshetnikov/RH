@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.StrictBinaryLength
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.EffectiveIndexScan
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.SourceIndexEffectiveProduct
 
@@ -35,7 +36,6 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (S_mono)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicUpper (harmonic_upper)
-open GaussianRootSchedule (binary_length_correct)
 open QuarticTaylorBudgets (strictBinaryLength)
 open SourceIndexProduct (levelExponent indexProduct)
 open SourceIndexEffectiveProduct (numerator effectiveProduct)
@@ -59,15 +59,8 @@ theorem index_product_le_two_pow (N X d q m U E K T : PTm k)
 
 /-- The strict binary length is a strict binary bound: `x + 1 ≤ 2 ^ λ(x)`. -/
 theorem succ_le_two_pow_strictBinaryLength (x : PTm k) :
-    Γ ⊢[PRAAx] le (succ x) (pw two (strictBinaryLength x)) := by
-  refine le_trans (.orE (zero_or_succ x) ?_ ?_) (binary_length_correct _).andE₁
-  · have h0 := natEq (Prf.hyp0 : ((x ≐ zero) :: Γ) ⊢[PRAAx] _)
-    ipra_le 1 + 𝔞 (monus x (succ zero)) with h0
-  · have hp := (Prf.hyp0 : ((x ≐ succ (pred x)) :: Γ) ⊢[PRAAx] _)
-    have h1 := natEq hp
-    have h2 := natEq ((congrMonus hp (.eqRefl _)).eqTrans
-      ((succ_monus_succ (pred x) zero).eqTrans (monus_zero _)))
-    ipra_le 0 with h2 - h1
+    Γ ⊢[PRAAx] le (succ x) (pw two (strictBinaryLength x)) :=
+  Foundations.StrictBinaryLength.succ_le_two_pow_strictBinaryLength x
 
 /-- The number of bits of the effective index product:
 `λ(N) · (m f b dim) + λ(X) · ((λ(X) + 1) · (f a dim λ(b)²))`. -/

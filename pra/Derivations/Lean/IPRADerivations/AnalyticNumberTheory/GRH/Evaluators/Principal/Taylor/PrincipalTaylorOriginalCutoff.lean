@@ -182,9 +182,8 @@ theorem required_cutoff_le_original (q J k V : PTm n)
   let G := succ d*degreeCost A V d*unit (succ k)
   have hm : Γ ⊢[PRAAx] M ≐ succ d := Common.pos_of_one_le (termCountFor_positive q J k)
   have wBound : Γ ⊢[PRAAx] le (succ d*pw V d) W := by ipra_pow_le with [hm, hV] using [W]
-  have bin : Γ ⊢[PRAAx] le W (unit (strictBinaryLength W)) := by
-    ipra_le! with [Common.le_add_monus (Γ := Γ) W one, (GaussianRootSchedule.binary_length_correct (two+monus W one)).andE₁]
-      using [strictBinaryLength, unit]
+  have bin : Γ ⊢[PRAAx] le W (unit (strictBinaryLength W)) :=
+    Foundations.StrictBinaryLength.le_two_pow_strictBinaryLength W
   have scaled : Γ ⊢[PRAAx] le (succ d*pw V d*unit (succ k)) (unit s) :=
     le_congr (.eqRefl _) (by ipra_pow_eq using [s, coefficientPrecisionFor, W, unit])
       (mul_le_mul_right (unit (succ k)) (le_trans wBound bin))

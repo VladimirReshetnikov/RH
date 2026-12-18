@@ -15,7 +15,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedTaylorDegreeBudget
 open_ipra
 open QuarticTaylorCoefficientProgram (anchor)
 open QuarticTaylorBudgets (termCountFor strictBinaryLength anchor_positive)
-open LeanProofs.IPRA.Analysis.GaussianRootSchedule (binary_length_correct)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -78,10 +77,8 @@ theorem half_precision (q J k : PTm n) :
   let l := strictBinaryLength (two*M*V)
   let t := k+l
   have hb : Γ ⊢[PRAAx] le b V := (radius_numerators J).andE₂.andE₁
-  have hm : Γ ⊢[PRAAx] le (two * M * b) (pw two l) := by
-    ipra_le! with [mul_le_mul_left (two * M) hb, Common.le_add_monus (two * M * V) one,
-      (binary_length_correct (two + monus (two * M * V) one)).andE₁]
-      using [l, strictBinaryLength, LeanProofs.IPRA.Analysis.GaussianCoefficientNameBounds.unit]
+  have hm : Γ ⊢[PRAAx] le (two * M * b) (pw two l) :=
+    le_trans (mul_le_mul_left (two*M) hb) (Foundations.StrictBinaryLength.le_two_pow_strictBinaryLength _)
   have hpay : Γ ⊢[PRAAx] le (M * b * pw two (succ k)) (pw two t) := by
     ipra_rw [pw_succ two k, pw_add two k l]
     ipra_le! with [mul_le_mul_left (pw two k) hm]

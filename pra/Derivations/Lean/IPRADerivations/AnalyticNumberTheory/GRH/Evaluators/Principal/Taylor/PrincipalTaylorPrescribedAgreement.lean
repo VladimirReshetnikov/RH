@@ -18,7 +18,7 @@ open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianExponentialReference (unit_monotone)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
 open GaussianRationalMetric (bounded distanceBounded)
-open GaussianRootSchedule (binaryLength binary_length_correct binary_length_minimal)
+open GaussianRootSchedule (binaryLength binary_length_correct)
 open GeneratedVertexNormSamples (principalValue subst_principalValue)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 open OneSidedReportScaleTerms (reportJT reportLT)
@@ -71,8 +71,7 @@ theorem cost_bits (q J : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
       le_trans (le_of_eq_add (d := num 5) (by ipra_ring)) cap.andE₁
     ipra_le sl h
   have paid := le_trans numerical (le_trans power (unit_monotone exponent))
-  exact (lt_or_le (num 4*B) (binaryLength C)).orE
-    (.botE _ (.impE (binary_length_minimal C (num 4*B) Prf.hyp0) paid.wk)) Prf.hyp0
+  exact GaussianRootScheduleOrder.binary_length_le_of_le_pow _ _ paid
 
 /-- Extra prefix precision pays the explicit finite comparison cost. -/
 def workingPrecision (q J s : PTm n) : PTm n := s+binaryLength (comparisonCost q (anchor J))
@@ -161,8 +160,7 @@ theorem report_length_paid (N : PTm n) (hN : Γ ⊢[PRAAx] le (num 100) N) :
   let L := reportLT N
   refine (lt_or_le (num 7) L).orE Prf.hyp0 ?_
   have cap : (le L (num 7) :: Γ) ⊢[PRAAx] le X (unit L) :=
-    le_trans (le_trans (Common.le_add_monus X one) (add_le_add_right _ Common.one_le_two))
-      (binary_length_correct (two+monus X one)).andE₁
+    Foundations.StrictBinaryLength.le_two_pow_strictBinaryLength X
   have h200 : Γ ⊢[PRAAx] le (num 200) X :=
     le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_left two hN)
   have low : Γ ⊢[PRAAx] le (num 129) X :=

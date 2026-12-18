@@ -16,7 +16,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedLocalTermCountBound
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianRootSchedule (binary_length_correct)
 open QuarticTaylorBudgets (strictBinaryLength termCountFor)
 open QuarticTaylorCoefficientProgram (anchor)
 open RetainedTaylorDegreeBudget (blockSize magnitude)
@@ -84,11 +83,8 @@ private theorem strict_length_upper (q J u : PTm n) (hbig : Γ ⊢[PRAAx] le (nu
       (product_bound (product_bound (le_trans ht (unit_self u))
         (le_trans (magnitude_upper q J u hbig hq hJ) (unit_mono (by ipra_le! : Γ ⊢[PRAAx] le (num 8*u) (num 10*u)))))
         (stride_upper J u hbig hJ))
-  have c := le_trans (le_trans ht (unit_self u)) (unit_mono (by ipra_le! : Γ ⊢[PRAAx] le u (num 15*u)))
-  have d := le_trans (Common.monus_le_self X (succ zero)) a
-  have total := le_trans (add_le_add₂ c d) (double_bound (num 15*u) u hu)
-  exact le_trans (binary_length_correct (two+monus X (succ zero))).andE₂
-    (le_congr (.eqRefl _) (congrAp2 powF (by ipra_ring) (.eqRefl _)) total)
+  exact le_trans (Foundations.StrictBinaryLength.le_succ_of_pow a)
+    (le_trans (by ipra_le! with [hu]) (unit_self (num 16*u)))
 
 theorem term_count_upper (q J u : PTm n)
     (hbig : Γ ⊢[PRAAx] le (num 1024) u) (hq : Γ ⊢[PRAAx] le (succ q) u) (hJ : Γ ⊢[PRAAx] le (J+num 12) u) :

@@ -19,7 +19,7 @@ open QuarticTaylorBudgets (termCountFor termCountFor_positive coefficientPrecisi
 open NonprincipalTaylorCoefficientProgram (cutoff)
 open NonprincipalExponentTaylorTable (scheduledTable)
 open CharacterRootPhaseCutoffs (phasePrecisionFloor)
-open GaussianRootSchedule (binaryLength binary_length_correct binary_length_minimal)
+open GaussianRootSchedule (binaryLength binary_length_correct)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRationalHorner (evaluate)
 open GaussianRationalMetric (distanceBounded bounded)
@@ -44,11 +44,12 @@ private theorem length_fits_schedule (q J k v : PTm n)
   let W := succ M*pw (succ (anchor J)) M
   let B := strictBinaryLength W
   have hpow : Γ ⊢[PRAAx] le one (pw (succ (anchor J)) M) := by ipra_pos
-  have mb : Γ ⊢[PRAAx] le M (unit B) := by
-    ipra_le! with [mul_le_mul_left (succ M) hpow, Common.le_add_monus W one,
-      (binary_length_correct (two + monus W one)).andE₁] using [B, strictBinaryLength, unit, W]
+  have mb : Γ ⊢[PRAAx] le M (unit B) :=
+    le_trans (le_succ_self _) (le_trans
+      (le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left (succ M) hpow))
+      (Foundations.StrictBinaryLength.le_two_pow_strictBinaryLength W))
   have leB : Γ ⊢[PRAAx] le (binaryLength M) B :=
-    .orE (lt_or_le B (binaryLength M)) (.botE _ (.impE (binary_length_minimal M B Prf.hyp0) mb.wk)) Prf.hyp0
+    GaussianRootScheduleOrder.binary_length_le_of_le_pow M B mb
   ipra_le! with [hk, leB] using [coefficientPrecisionFor, phasePrecisionFloor, B, M]
 
 /-- Any shorter cutoff can be used if it pays the original degree

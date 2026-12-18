@@ -17,7 +17,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianExponentialReference (unit_monotone)
-open GaussianRootSchedule (binaryLength binary_length_correct binary_length_minimal)
+open GaussianRootSchedule (binaryLength binary_length_correct)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 open PrincipalTaylorCommonPoleTable (commonClock)
 open QuarticTaylorBudgets (termCountFor termCountFor_positive coefficientPrecisionFor strictBinaryLength anchor_positive)
@@ -75,11 +75,10 @@ private theorem product {x y a b : PTm n} (hx : Γ ⊢[PRAAx] le x (unit a)) (hy
 
 private theorem length_paid {x b : PTm n} (h : Γ ⊢[PRAAx] le x (unit b)) :
     Γ ⊢[PRAAx] le (binaryLength x) b :=
-  (lt_or_le b (binaryLength x)).orE (.botE _ (.impE (binary_length_minimal x b Prf.hyp0) h.wk)) Prf.hyp0
+  Analysis.GaussianRootScheduleOrder.binary_length_le_of_le_pow _ _ h
 
-private theorem strict_bound (x : PTm n) : Γ ⊢[PRAAx] le x (unit (strictBinaryLength x)) := by
-  ipra_le! with [Common.le_add_monus (Γ := Γ) x one, (binary_length_correct (two+monus x one)).andE₁]
-    using [strictBinaryLength, unit]
+private theorem strict_bound (x : PTm n) : Γ ⊢[PRAAx] le x (unit (strictBinaryLength x)) :=
+  Foundations.StrictBinaryLength.le_two_pow_strictBinaryLength x
 
 private theorem anchor_two (J : PTm n) : Γ ⊢[PRAAx] le two (anchor J) := by
   have e10 : Γ ⊢[PRAAx] pw two (num 10) ≐ num 1024 := pw_numeral 2 10
@@ -165,19 +164,8 @@ def prescribedStage (q J L : PTm n) : PTm n := samplingPrecisionT (resolutionT q
 private theorem double_unit (b : PTm n) : Γ ⊢[PRAAx] unit (succ b) ≐ unit b+unit b :=
   (pw_succ two b).eqTrans (by unfold unit; ipra_ring)
 
-private theorem strict_at_unit (b : PTm n) : Γ ⊢[PRAAx] strictBinaryLength (unit b) ≐ succ b := by
-  let U := unit b
-  let V := two+monus U one
-  let d := binaryLength V
-  have eq : Γ ⊢[PRAAx] V ≐ succ U := by
-    ipra_rw [eq_add_of_le (unit_positive (Γ := Γ) b)]
-    dsimp only [V]
-    ipra_ring
-  have h : Γ ⊢[PRAAx] le V (unit (succ b)) := by ipra_le! with [eq, double_unit (Γ := Γ) b, unit_positive (Γ := Γ) b]
-  have small : Γ ⊢[PRAAx] le (succ b) d := (lt_or_le b d).orE Prf.hyp0 (by
-    have over : (le d b :: Γ) ⊢[PRAAx] le V U := le_trans (binary_length_correct V).andE₁ (unit_monotone Prf.hyp0)
-    exact not_succ_le_self U _ (le_congr eq.wk (.eqRefl _) over))
-  exact le_antisymm (length_paid h) small
+private theorem strict_at_unit (b : PTm n) : Γ ⊢[PRAAx] strictBinaryLength (unit b) ≐ succ b :=
+  Foundations.StrictBinaryLength.at_power b
 
 /-- The original grid stage is the actual counted-grid exponent plus
 four. This is an object equality of the unchanged scorer terms. -/
@@ -188,9 +176,8 @@ theorem prescribed_stage_eq (q J L : PTm n) :
     (by change Γ ⊢[PRAAx] two+succ (succ E) ≐ E+num 4; ipra_ring)
 
 private theorem strict_cap {x b : PTm n} (h : Γ ⊢[PRAAx] le x (unit b)) :
-    Γ ⊢[PRAAx] le (strictBinaryLength x) (b+two) := by
-  have grow : Γ ⊢[PRAAx] unit (b+two) ≐ num 4*unit b := by ipra_pow_eq using [unit]
-  exact length_paid (by ipra_le! with [grow, unit_positive (Γ := Γ) b, h, Common.monus_le_self (Γ := Γ) x one])
+    Γ ⊢[PRAAx] le (strictBinaryLength x) (b+two) :=
+  le_trans (Foundations.StrictBinaryLength.le_succ_of_pow h) (by ipra_le!)
 
 /-- The original report magnitude controls both the anchor and modulus. -/
 theorem majorant_caps (q J : PTm n) (hq : Γ ⊢[PRAAx] le one q) :

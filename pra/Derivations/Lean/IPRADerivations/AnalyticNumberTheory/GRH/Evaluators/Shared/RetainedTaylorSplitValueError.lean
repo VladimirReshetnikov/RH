@@ -162,9 +162,7 @@ theorem scheduled_budget (q b J k : PTm n)
   have base : Γ ⊢[PRAAx] le (pw R (succ d) * numerator c) (G * denominatorOf c) := by
     ipra_le! with [le_mul_mono (pw_le_pw_exp (by ipra_pos : Γ ⊢[PRAAx] le one R) hD) hC,
       mul_le_mul_right (denominatorOf c) cap]
-  have hbl : Γ ⊢[PRAAx] le (two + monus G one) (unit u) :=
-    (GaussianRootSchedule.binary_length_correct (two + monus G one)).andE₁
-  have hbin : Γ ⊢[PRAAx] le G (unit u) := by ipra_le! with [Common.le_add_monus G one, hbl]
+  have hbin : Γ ⊢[PRAAx] le G (unit u) := Foundations.StrictBinaryLength.le_two_pow_strictBinaryLength G
   change Γ ⊢[PRAAx] le (pw R (succ d) * numerator c * unit (succ k))
     (one * (denominatorOf c * pw two (succ k + u)))
   ipra_rw [pw_add two (succ k) u]

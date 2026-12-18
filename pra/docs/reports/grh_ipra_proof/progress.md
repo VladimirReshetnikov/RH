@@ -9508,3 +9508,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Add a uniform estimate over a rectangle
 
 [Paired signed sums](../../../Derivations/Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/SignedUniform.lean) allow the scalar and the row of an array to offset each other separately at each index. The resulting bound holds with the array summed by columns.
+
+## Bound the real logarithm cost on the chosen mesh
+
+[Binary length](../../../Derivations/Lean/IPRADerivations/Foundations/StrictBinaryLength.lean) bounds [the harmonic numerator](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/PrimeNumberTheorem/Moduli/HarmonicBinaryLength.lean) on every mesh. The [single-lift estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeLog.lean) uses this to pay for the squared logarithm without affecting the signed direction term.

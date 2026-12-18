@@ -64,9 +64,7 @@ private theorem refinement_payment (H Q Rheight B T F : PTm n)
 private theorem turn_payment (C T t : PTm n) (ht : Γ ⊢[PRAAx] le (turnClock C T) t) :
     Γ ⊢[PRAAx] le (num 30*residueCap C*T) (unit t) := by
   let B := num 30*residueCap C*T
-  ipra_le! with [Common.le_add_monus B one,
-    (GaussianRootSchedule.binary_length_correct (two+monus B (succ zero))).andE₁,
-    pw_le_pw_exp Common.one_le_two ht] using [B, turnClock, strictBinaryLength, unit]
+  exact le_trans (Foundations.StrictBinaryLength.le_two_pow_strictBinaryLength B) (pw_le_pw_exp Common.one_le_two ht)
 
 /-- Interior winding for the two exact residues, with explicit
 cofinal refinement and full-turn phase clocks. -/

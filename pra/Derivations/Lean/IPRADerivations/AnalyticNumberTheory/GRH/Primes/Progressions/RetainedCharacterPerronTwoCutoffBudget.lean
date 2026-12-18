@@ -177,9 +177,7 @@ private theorem report_character_clock_lower (v q y₀ y H : PTm n)
   have hphase : Γ ⊢[PRAAx] le (pw y two) (phaseBudget y h) :=
     le_trans (pw_le_pw_exp (le_trans hy₀ hy) (le_succ_self two)) (le_add_left _ _)
   have wcap : Γ ⊢[PRAAx] le (phaseBudget y h) W := by ipra_le! with [hH] using [W, weightNumerator]
-  have bits : Γ ⊢[PRAAx] le W (unit t) := le_trans
-    (by ipra_le! with [Common.le_add_monus (Γ := Γ) W one] : Γ ⊢[PRAAx] le W (two+monus W one))
-    (binary_length_correct (two+monus W one)).andE₁
+  have bits : Γ ⊢[PRAAx] le W (unit t) := Foundations.StrictBinaryLength.le_two_pow_strictBinaryLength W
   have hr : Γ ⊢[PRAAx] le (two*b) r := le_trans
     (LeanProofs.IPRA.Geometry.HypercubeSplit.exp_le_of_pw_le (le_trans ycap (le_trans hphase (le_trans wcap bits))))
     (le_add_left _ _)

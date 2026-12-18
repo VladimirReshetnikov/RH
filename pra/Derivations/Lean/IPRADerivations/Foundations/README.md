@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **508 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **510 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Main themes
 - [Count the fibers of an incidence matrix](FiniteImageIndicators.lean).
@@ -81,7 +81,7 @@ This directory contains **508 Lean modules** providing cross-domain iPRA infrast
 | `FiniteObservations/` | 4 | Complex/metric/topological finite-observation objects and uniform minima. |
 | `MaximalContexts/` | 8 | Consistency, closure, bounded search and model truth sets. |
 | `ObservationCut/` | 4 | Observation-cut closure, merging, nerve polarity, and path derivations. |
-| `StandardModel/` | 6 | Natural-number semantics and the standard initial segment in PRA models. |
+| `StandardModel/` | 7 | [Strict binary length](StrictBinaryLength.lean) and its [interpretation](StandardModel/StandardBinaryLength.lean). Natural-number semantics and the standard initial segment in PRA models. |
 | `Transport/` | 4 | Affine carry, object rewriting, pair bounds, and resonance transport. |
 
 ## Catalog and ledgers

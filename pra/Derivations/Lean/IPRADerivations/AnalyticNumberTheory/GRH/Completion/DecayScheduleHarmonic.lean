@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Moduli.HarmonicBinaryLength
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.EndpointDecayHarmonic
 import IPRADerivations.Foundations.PowerTactics
 
@@ -36,7 +37,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.DecayScheduleHarmonic
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Analysis.Products (fact)
-open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (S_mono)
 open GaussianCoefficientNameBounds (unit)
 open GaussianExponentialReference (unit_monotone)
 open GaussianRootSchedule (binaryLength binary_length_correct)
@@ -52,15 +52,13 @@ open EndpointDecayHarmonic (harmonic_le_sw)
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- `a ≤ b + c → a ∸ b ≤ c`. -/
-theorem monus_le_of_le_add {a b c : PTm n} (h : Γ ⊢[PRAAx] le a (b+c)) : Γ ⊢[PRAAx] le (monus a b) c := by
-  ipra_rcases le_total a b as hle | hge with [h]
-  · exact le_congr (hle : _ ⊢[PRAAx] monus a b ≐ zero).eqSymm (.eqRefl _) (zero_le _)
-  · ipra_le! with [h, eq_add_of_le hge]
+theorem monus_le_of_le_add {a b c : PTm n} (h : Γ ⊢[PRAAx] le a (b+c)) : Γ ⊢[PRAAx] le (monus a b) c :=
+  Order.monus_le_of_le_add h
 
 /-- **The log numerator in the cutoff alone.** `N ≤ 2^k → S_harm(M·N, F) − S_harm(M, F) ≤ k·F`. -/
 theorem log_num_le_cutoff (M F N k : PTm n) (hk : Γ ⊢[PRAAx] le N (pw two k)) :
     Γ ⊢[PRAAx] le (logNum M F N) (k*F) :=
-  monus_le_of_le_add (le_trans (S_mono F (mul_le_mul_left M hk)) (HarmonicUpper.scaled_dyadic_bounds M F k).andE₁)
+  HarmonicBinaryLength.log_num_le_cutoff M F N k hk
 
 /-- **The harmonic mass is logarithmic in the cutoff.** With the horizon conditions of
 `harmonic_mangoldt_le` and `N ≤ 2^k`, `harmonicMass ≤ 2·(k + 4)·S`. -/

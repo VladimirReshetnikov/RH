@@ -31,8 +31,7 @@ reciprocal error budget. -/
 theorem sampling_precision_payment (D : PTm n) :
     Γ ⊢[PRAAx] le ((two * two) * D) (pw two (samplingPrecisionT D)) := by
   have h : Γ ⊢[PRAAx] le D (pw two (QuarticTaylorBudgets.strictBinaryLength D)) :=
-    le_trans (le_trans (Common.le_add_monus D one) (add_le_add_right _ le_one_two))
-      (GaussianRootSchedule.binary_length_correct _).andE₁
+    Foundations.StrictBinaryLength.le_two_pow_strictBinaryLength D
   have hp :=
     (pw_add (Γ := Γ) two two (QuarticTaylorBudgets.strictBinaryLength D)).eqTrans
       (congrMul (Common.pw_two two) (.eqRefl _))
