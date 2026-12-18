@@ -9576,3 +9576,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Leave at least one height unit per target dimension
 
 [The scheduled comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeIndexed.lean) uses the chosen counts, jet and prime sum. The combined margin of the individual lifts covers at least one full height unit per target dimension.
+
+## Factor the Gram determinant of the chain
+
+[The chain formula](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalChainVolume.lean) cancels the common scalar factors and divides out the initial metric. The matrix factors can be noncommuting.
