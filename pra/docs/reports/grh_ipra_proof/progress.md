@@ -9432,3 +9432,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Fix the ordinary table and remove the witness parameters
 
 [The default data](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDefaultGrid.lean) set the seeded power to one. [The resulting implication](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPhaseRemainder.lean) takes only two guarded prime comparisons at the schedule determined by the explicit table and the original logarithm precisions. No matrix, rank, integrality or clearing assumptions remain. The prime comparisons are still open.
+
+## Share both sides of the factorial comparison
+
+[Factorial bounds](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/PrimeNumberTheorem/Moduli/HarmonicLogFactorial.lean) and [power-product estimates](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/PrimeNumberTheorem/Moduli/HarmonicPowerPair.lean) now cover both directions on the same harmonic mesh. The old level estimate uses the general comparison.

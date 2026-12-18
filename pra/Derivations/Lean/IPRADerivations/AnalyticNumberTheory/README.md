@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **12,163 Lean modules** on 14 December 2026, covering analytic number theory in `Prf PRAAx`, including the **work-in-progress formalization of Dirichlet GRH in iPRA** ([`GRH/`](GRH/README.md), about 11,000 modules).
+This directory contains **12,169 Lean modules** on 14 December 2026, covering analytic number theory in `Prf PRAAx`, including the **work-in-progress formalization of Dirichlet GRH in iPRA** ([`GRH/`](GRH/README.md), about 11,000 modules).
 
 ## Subdirectories
 
@@ -11,7 +11,7 @@ This directory contains **12,163 Lean modules** on 14 December 2026, covering an
 | **[`GRH/`](GRH/README.md)** | **11,132** | **WIP proof of Dirichlet GRH embedded in iPRA**, targeting `Prf PRAAx [] RiemannIPRA.GRH`. Tracked live in [`GRH-CLAIMS.md`](../../../GRH-CLAIMS.md) and documented in [`grh_ipra_proof`](../../../../docs/reports/grh_ipra_proof/README.md). |
 | [`Riemann/`](Riemann/README.md) | 95 | Literal iPRA statements `RiemannIPRA.RH`, `GRH`, `ERH` (`Hypotheses.lean`), `StandardReading.lean`, internal equivalences, and prime criteria. |
 | [`ArithmeticFunctions/`](ArithmeticFunctions/README.md) | 110 | Dirichlet convolution, divisor sums (`τ`, `σ`, `σ_r`), prime-power factorization/valuations, von Mangoldt `Λ`, Möbius `μ` / Mertens / Liouville, Ramanujan sums and cyclic projector, and Euler's totient `φ`. |
-| [`PrimeNumberTheorem/`](PrimeNumberTheorem/README.md) | 76 | Effective elementary Prime Number Theorem in iPRA: Selberg's symmetry formula, contraction blocks, and explicit moduli (`Moduli/FinalPNT.lean`). |
+| [`PrimeNumberTheorem/`](PrimeNumberTheorem/README.md) | 78 | Effective elementary Prime Number Theorem in iPRA: Selberg's symmetry formula, contraction blocks, and explicit moduli (`Moduli/FinalPNT.lean`). |
 | [`Sieve/`](Sieve/README.md) | 39 | Finite/Legendre sieve counting, denominator smoothness bounds, quadratic-form bilinear expansions, and sieve weight bounds. |
 | [`Robin/`](Robin/README.md) | 30 | Robin's inequality estimates, lcm-bridge bounds, and regular-name infrastructure for $\exp/\gamma$. |
 | [`Primes/`](Primes/README.md) | 26 | Elementary prime theorems (Euclid, least prime factor), Bertrand's postulate, Chebyshev counting bounds, and Brun/Vaughan progression identities. |
