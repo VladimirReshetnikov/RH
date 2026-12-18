@@ -8696,3 +8696,7 @@ Compiled alone against a cache built from the tree at `7fb623a1d` plus older obj
 [TerminalNullCouplingThetaTowerProjection](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerProjection.lean), `tower_projection_of_full`: `towerProjection` from its other conjuncts and agreement of all coordinates modulo p, the hypothesis of `full_network_lift`. So the tower chain applies under that hypothesis. The converse is not claimed.
 
 Both elaborated alone, exit 0, no warnings, standard axioms; the completion module against the cache built from the tree at `7fb623a1d` plus older objects.
+
+## Reduce the column tests to a single prefix at each length
+
+[Intertwining on a basis](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnIntertwinerTest.lean) determines the corresponding conjugate at full length. [The norm formula](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnIntertwinerNorm.lean) now uses only fixed prefixes for a class function. [Eliminating the prescribed columns](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnFixedSuffix.lean) leaves a sum over the free suffix. The proof of cancellation for the actual primary weight is still needed.
