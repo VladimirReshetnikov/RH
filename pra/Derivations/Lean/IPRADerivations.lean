@@ -18954,6 +18954,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRegularCancellati
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMetricRestriction
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalLiftTraceGram
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCyclicCommutation
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCyclicInverse
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCyclicIteration
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCyclicFixedColumn
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPowerRows
@@ -23643,6 +23644,11 @@ import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLatticeOrder
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLatticeGauge
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLatticeGaugeProduct
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLatticePowerDistance
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLatticeDistance
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLatticeUnitDistance
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalEulerFactors
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalEulerProduct
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalEulerEstimate
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLatticeSimple
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLatticeIteration
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLatticeResidue

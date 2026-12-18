@@ -11085,3 +11085,7 @@ The order condition and the slope check over the tower follow from the same stat
 ## Split the product comparison into four contributions
 
 [The factor comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeProductFactors.lean) uses a natural cross multiplication and four logarithmic bounds. The trivial determinant pays the reserve once. The other three bounds concern the finite comparison, ramification and the main Hecke factors.
+
+## Distinguished constant term for paired Euler factors
+
+[The transfer estimate](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalEulerEstimate.lean) computes the valuation of the complete product from its constant term and the paired factors. It allows signed powers and uses precision assumptions on the matrices and a norm relation.
