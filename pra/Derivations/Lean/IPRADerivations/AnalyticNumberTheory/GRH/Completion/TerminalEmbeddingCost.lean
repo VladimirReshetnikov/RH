@@ -17,9 +17,8 @@ open LeanProofs.IPRA.SumTactics (inst2_mul)
 open PolynomialBisection (zle_congr)
 open Products (fact)
 open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
-open TerminalCorrectedGain (net aggregate)
+open TerminalCorrectedGain (net aggregate net_at)
 open TerminalCorrectedPrice (cost)
-open private at_row from IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalCorrectedGain
 open TerminalEmbeddingMean (total)
 open TerminalEmbeddingSource (fees fees_at)
 open TerminalGainFold (weighted)
@@ -44,7 +43,7 @@ private theorem read_lift (u : PTm 1) (p x : PTm n) :
 private theorem net_value (a E : ZB) (u : PTm 1) (p x : PTm n) :
     ZT.toZ Γ ((net a E u).val p x) =
       ZT.toZ Γ (ZT.ofNat (scalarAt u x)*a.val p x-E.val p x) :=
-  ZT.toZ_eq (at_row a E u p x)
+  ZT.toZ_eq (net_at a E u p x)
 
 private theorem neg_value (a : ZB) (p x : PTm n) :
     ZT.toZ Γ ((-a).val p x) = -ZT.toZ Γ (a.val p x) := by

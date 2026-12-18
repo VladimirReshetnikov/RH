@@ -2397,6 +2397,7 @@ import IPRADerivations.Foundations.SignedRounding
 import IPRADerivations.Foundations.SignedCeilings
 import IPRADerivations.Foundations.SignedFloor
 import IPRADerivations.Foundations.SignedWeightedRounding
+import IPRADerivations.Foundations.SignedWeightedSum
 import IPRADerivations.Foundations.SignedFloorComparison
 import IPRADerivations.Foundations.SignedFloorQuotient
 import IPRADerivations.Foundations.SignedFloorMass

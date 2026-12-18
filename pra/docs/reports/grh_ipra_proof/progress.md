@@ -9448,3 +9448,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Separate the signed prime comparison from the level error
 
 [The cubic bound](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRatePrimeSuffices.lean) reserves one two-thousandth of the loss for the choice of level. [The conditional implication](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySignedPrime.lean) takes the two signed prime estimates at the computed precision with the remaining 1999/2000. These stronger prime estimates remain unproved.
+
+## Separate multiplicity from the prime table
+
+[Linear combinations](../../../Derivations/Lean/IPRADerivations/Foundations/SignedWeightedSum.lean) commute with weighted summation for arbitrary weights and a parameter common to the rows. Both the place calculation and the embedding calculation now use this result.

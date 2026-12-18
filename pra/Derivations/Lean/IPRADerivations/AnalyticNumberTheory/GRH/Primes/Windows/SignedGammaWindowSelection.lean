@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.SignedWeightedSum
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.SignedGammaWindow
 import IPRADerivations.Core.Search
 import IPRADerivations.Core.BinderTactics
@@ -139,13 +140,6 @@ structure Grid where
   gneg : PTm 2
 
 namespace Grid
-
-/-- Evaluate a scalar body at the parameter common to all grid rows. -/
-def scalarAt (t : PTm 1) (x : PTm n) := Syn.subst (fun _ => x) t
-
-theorem subst_scalarAt {m : ℕ} (σ : Fin n → PTm m) (t : PTm 1) (x : PTm n) :
-    Syn.subst σ (scalarAt t x) = scalarAt t (Syn.subst σ x) := by
-  simp only [scalarAt, Syn.subst_subst]
 
 /-- The positive column and the allowance for the two tails. -/
 def paidColumn (grid : Grid) : PTm 2 :=
