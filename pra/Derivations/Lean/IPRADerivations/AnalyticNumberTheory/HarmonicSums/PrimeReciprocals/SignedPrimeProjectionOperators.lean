@@ -38,18 +38,29 @@ theorem geometry_of_pair (hp : Γ ⊢[PRAAx] prime p)
     pairs.andE₂.andE₂.andE₂.andE₁
   exact .andI src.andE₁ (.andI prod.andE₁ src.andE₂)
 
-def clears (A : Projection n) (p D C W : PTm n) :=
+def clearsAt (A : Projection n) (p limit C W : PTm n) :=
   let P := projectedTarget p A.H A.V A.F A.b A.k A.d
   nonzero (determinant C A.k) ⋏
     integralRect p (matMul C P A.k A.k A.d) A.k A.d ⋏
-    zle (value p (determinant C A.k)) (ZT.ofNat (val p D)) ⋏
+    zle (value p (determinant C A.k)) (ZT.ofNat limit) ⋏
     (integralRect p C A.k A.k ⋎ matEq (matMul A.F W A.b A.d A.k) A.V A.b A.k)
+
+def clears (A : Projection n) (p D C W : PTm n) :=
+  A.clearsAt p (val p D) C W
+
+theorem clears_of_limit {L : PTm n}
+    (op : Γ ⊢[PRAAx] A.clearsAt p L C W) (eq : Γ ⊢[PRAAx] val p D ≐ L) :
+    Γ ⊢[PRAAx] A.clears p D C W := by
+  unfold clearsAt at op
+  ipra_rcases op as ⟨nz,clear,paid,choice⟩
+  refine .andI nz (.andI clear (.andI ?_ choice))
+  exact PolynomialBisection.zle_congr rfl (by rw [ZT.toZ_ofNat,ZT.toZ_ofNat,natEq eq]) paid
 
 theorem checks_of_operator (hp : Γ ⊢[PRAAx] prime p)
     (geo : Γ ⊢[PRAAx] A.geometry p) (op : Γ ⊢[PRAAx] A.clears p D C W) :
     Γ ⊢[PRAAx] A.checks p D := by
   refine checks_of_cost hp geo ?_
-  dsimp only [clears] at op
+  dsimp only [clears,clearsAt] at op
   ipra_rcases op as ⟨nz,clear,paid,choice⟩
   have gram := geo.andE₁
   have wid := width_le geo.andE₂.andE₂.andE₁
@@ -68,6 +79,7 @@ theorem checks_of_gram (hp : Γ ⊢[PRAAx] prime p)
     (PolynomialBisection.zle_trans low price))
 
 #print axioms geometry_of_pair
+#print axioms clears_of_limit
 #print axioms checks_of_operator
 #print axioms checks_of_gram
 

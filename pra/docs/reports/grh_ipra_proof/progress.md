@@ -10080,3 +10080,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Specialize the origin comparison to the two selected spans
 
 [The regular projection](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexRegularCharacters.lean) turns the moment equations into idempotence and commutation. Agreement of origin sums for the projection and the powers of the test gives equality of the restricted determinants.
+
+## Round the joint allowance once at each prime
+
+[The power divisor](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Factorization/PrimePowerRoot.lean) uses the quotient of each valuation by the common denominator. [The projection comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeProjectionAllowance.lean) combines the ordinary and dyadic terms before rounding, then bounds the size of the least common image bound.
