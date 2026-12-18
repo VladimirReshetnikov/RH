@@ -9820,3 +9820,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Pay a fractional error at each prime
 
 [The finite valuation estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeValuationBound.lean) permits an additional dyadic remainder. Its weighted sum costs at most two units uniformly in the table horizon.
+
+## Bound the paired multiplier in the chosen windows
+
+[The paired order estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckePaired.lean) puts the fourth power of the two residue orders below the dyadic budget with two units to spare. The local comparison can use either of the two orders.
