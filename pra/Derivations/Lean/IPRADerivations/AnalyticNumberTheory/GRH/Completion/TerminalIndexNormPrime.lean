@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Polynomials.CompanionMatrices.RationalMonicNormValuation
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalIndexNormTotal
 
 /-! # Corrected norm at a single prime
@@ -35,17 +36,14 @@ def gram (p k c : PTm n) (a : ZT n) (z : Data n) :=
   zle (-(value p (norm z.F z.D z.degree)))
     (ZT.ofNat z.degree*(ZT.ofNat (two*c)-ZT.ofNat (two*k)*a))
 
-def regular (z : Data n) :=
-  nonzero (norm z.F z.D z.degree) ⋏ nonzero (norm z.F z.G z.degree) ⋏ nonzero (norm z.F z.Z z.degree)
-
 theorem valuation (z : Data n) (p k : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hm : Γ ⊢[PRAAx] le one z.degree)
-    (h : Γ ⊢[PRAAx] regular z) :
+    (h : Γ ⊢[PRAAx] nonzero (z.q k)) :
     Γ ⊢[PRAAx] ZT.eq (value p (z.q k)) (value p (norm z.F z.D z.degree) +
       ZT.ofNat (z.auxiliary k)*value p (norm z.F z.G z.degree)+value p (norm z.F z.Z z.degree)) :=
-  (TerminalCorrectedElement.valuation p z.F z.D z.G z.Z z.degree (z.auxiliary k) hp hm
+  RationalMonicPowerProduct.valuation_of_product p z.F z.D z.G z.Z z.degree (z.auxiliary k) hp hm
     (sequence_length _ _ _) (shaped _ _) (ready _ _ _ _ _ hm).andE₂.andE₂ (shaped _ _) (shaped _ _)
-    h.andE₁ h.andE₂.andE₁ h.andE₂.andE₂).andE₂
+    h
 
 variable (s : SourceData) (P τ h r : PTm 1) (G V : ZB) (a : Data 1)
 
@@ -56,7 +54,6 @@ def correction (p x : PTm n) :=
   zle (-(S*value p (norm z.F z.Z z.degree))) ((fees V one a.degree).val p x)
 
 def test (p x : PTm n) :=
-  regular (atInput a x) ⋏
   gram p (scalarAt r x) (request s one τ h p x) (s.rounded.val p x) (atInput a x) ⋏
   correction P G V a p x
 
@@ -74,12 +71,14 @@ def combined := fees (blend (table s P (τ*h)) G V (lift (a.auxiliary r))) one a
 
 theorem at_prime (p x : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hm : Γ ⊢[PRAAx] le one (scalarAt a.degree x))
+    (hn : Γ ⊢[PRAAx] nonzero (scalarAt (a.q r) x))
     (cap : Γ ⊢[PRAAx] le (request s P τ h p x) (row s P (τ*h) p x))
     (t : Γ ⊢[PRAAx] test s P τ h r G V a p x) :
     let C := ZT.ofNat (scalarAt (a.degree*P) x)
     Γ ⊢[PRAAx] zle (-(C*value p (scalarAt (a.q r) x)))
       (ZT.ofNat (scalarAt a.degree x)*((combined s P τ h r G V a).val p x-C*(copiesAt s r).val p x)) := by
-  have e := valuation (atInput a x) p (scalarAt r x) hp hm t.andE₁
+  rw [read_q] at hn
+  have e := valuation (atInput a x) p (scalarAt r x) hp hm hn
   rw [read_aux] at e
   have f := sum_at (Γ := Γ) s P (τ*h) a.degree (a.auxiliary r) G V p x
   have cap' := le_congr (TerminalIndexSplit.request_scale s P τ h p x).eqSymm (.eqRefl _) cap
@@ -88,7 +87,7 @@ theorem at_prime (p x : PTm n) (hp : Γ ⊢[PRAAx] prime p)
   dsimp only
   rw [read_q,step]
   exact combine _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ e f (TerminalEffectivePrice.copied s r p x)
-    cap' t.andE₂.andE₁ t.andE₂.andE₂.andE₁ t.andE₂.andE₂.andE₂
+    cap' t.andE₁ t.andE₂.andE₁ t.andE₂.andE₂
 
 #print axioms valuation
 #print axioms at_prime

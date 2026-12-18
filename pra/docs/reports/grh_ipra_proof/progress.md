@@ -9912,3 +9912,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Only the prime support of the multiplier matters
 
 [Factorial divisibility](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/RationalFactorialTail.lean) gives the required tail estimate even for a very large denominator. [The local comparisons](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeValueReadings.lean) can vary at the primes. A [norm identity](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/ClearedNormProducts.lean) against a local unit yields the aggregate of the cleared factor valuations.
+
+## Reduce the local proof to the uncorrected Gram
+
+[The norm rows](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexNormRows.lean) use the two field norms computed from the chosen sample. The final rank proof supplies the nonzero product. Given the index allowance, only the uncorrected Gram estimate remains in this local proof. The global height estimates must still account for these same rows.

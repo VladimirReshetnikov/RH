@@ -16,6 +16,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalIndexNorm
 open_ipra
 open LeanProofs.IPRA.Analysis
 open Primes (prime)
+open RationalPrimeValuation (nonzero subst_nonzero)
 open RationalSupMetric (denominatorOf subst_denominatorOf)
 open SignedGammaWindowSelection.Grid (scalarAt)
 open TerminalCorrectedGram (Data)
@@ -34,19 +35,20 @@ def checks (N : PTm 1) :=
     test s P τ h r G V a (var 0) (var 1))
 
 theorem finite (N C : PTm 1) (hm : Γ ⊢[PRAAx] le one a.degree)
+    (hn : Γ ⊢[PRAAx] nonzero (a.q r))
     (cover : Γ ⊢[PRAAx] lt (denominatorOf (a.q r)) N)
     (cap : Γ ⊢[PRAAx] allPrimes s P τ h h)
     (t : Γ ⊢[PRAAx] checks s P τ h r G V a N) :
     Γ ⊢[PRAAx] TerminalCorrectedGain.tests (copiesAt s r) (combined s P τ h r G V a)
       (a.degree*P) (a.q r) (a.degree*P) a.degree N C (var 0) := by
   unfold TerminalCorrectedGain.tests
-  ipra_enter [_hi,hp] with [hm,cover] using [subst_denominatorOf]
+  ipra_enter [_hi,hp] with [hm,hn,cover] using [subst_denominatorOf,subst_nonzero]
   ipra_split
   · refine .impI ?_
     have f := (t.allOpen.wk.wk.wk.impE Prf.hyp0).impE hp.wk
     have bound := cap.allOpen.wk.wk.impE hp
     have h := at_prime s P τ h r G V a (var 0) (var 1) hp.wk
-      (by rw [at_shift]; exact hm.wk) bound.wk f
+      (by rw [at_shift]; exact hm.wk) (by rw [at_shift]; exact hn.wk) bound.wk f
     simp only [at_shift,Syn.shift,PTm.subst_mul] at h ⊢
     exact h
   · exact .impI (outside _ _ hp.wk (le_trans cover.wk Prf.hyp0))
@@ -58,10 +60,12 @@ theorem places (B : PTm 2) (hm : Γ ⊢[PRAAx] le one a.degree)
     (cap : Γ ⊢[PRAAx] allPrimes s P τ h h) :
     let b := input s P τ h G V a B
     (Γ ⊢[PRAAx] checks s P τ h r G V a ((b.chart r).extent s)) → PlaceProof Γ s b r := by
-  intro b t _full
+  intro b t full
+  have hn := TerminalSignedCeiling.nonzero_of_rank a.F (a.H r) a.degree
+    (TerminalLatticeSample.scalar_rank a r full)
   let z := b.chart r
   have bounds := finite s P τ h r G V a (z.extent s) (signedCutoff z s)
-    hm (TerminalNewtonSource.cover _ _) cap t
+    hm hn (TerminalNewtonSource.cover _ _) cap t
   exact TerminalCorrectedGain.signed (copiesAt s r) z.combined z.clearing z.q z.clearing
     z.degree (z.extent s) (signedCutoff z s) (var 0) (le_add_left _ _) bounds
 
