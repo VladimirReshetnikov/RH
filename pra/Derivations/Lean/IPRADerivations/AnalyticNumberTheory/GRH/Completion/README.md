@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,358 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,361 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -114,6 +114,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Identify the allowed sum with the full list at one place](SpreadSplitSingleLabels.lean).
 [Every primitive label of degree at least two is allowed](SpreadSplitFieldAllowed.lean) for positive exclusion exponent.
 [Compose the two filters on one-place tuples](SpreadSplitTupleSingle.lean) to [count exactly the primitive labels](SpreadSplitFieldSingle.lean) and [evaluate their mass using one common degree](SpreadSplitGreenPrimitive.lean).
+[Evaluate the primitive degree and marked mass](SpreadSplitGreenOrder.lean) from the computed order of the group.
 [Form the tensor seeds at both ordinary primes](OrdinaryQuerySinglePlace.lean) and [use them for the row and assembly tests](OrdinaryQueryPlaceRows.lean).
 [Build both projectors at each prime from scalar functions](OrdinaryQueryPlaceFunctions.lean).
 [Group Green labels into orthogonal rows](SpreadSplitGreenPackets.lean) and [use those rows at both primes](OrdinaryQueryPlacePackets.lean).

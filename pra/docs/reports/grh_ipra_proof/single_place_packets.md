@@ -235,7 +235,7 @@ For an exact comparison of an individual label, one must align the exponent conv
 
 ## Remaining formalization
 
-1. Compute the one-factor denominator using `Green.units` on a field and identify the single selected mass using `census_at`. For general labels the product-of-units identity still needs the squarefree Chinese remainder argument.
+1. The [primitive degree and marked mass](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitGreenOrder.lean) are now exact in iPRA. The calculation uses the [factored group order](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnFactors.lean). For general labels the product-of-units identity still needs the squarefree Chinese remainder argument.
 2. Provide finite-field subspace counts and kernel/cokernel coordinates. Use canonical row-reduced bases or quotient by the explicitly counted changes of basis. Establish equal fibers of linear surjections, the Gaussian binomial recurrence, and the last-column cancellation recurrence.
 3. Implement `A_P` by bounded polynomial matrix evaluation and rank. Prove the primary norm by counting stable subspaces, and strict-block cancellation using the induced map to the cokernel. Produce the field-to-orbit indexing of irreducibles in each divisor degree.
 4. First construct the marked packet via the Ramanujan formula. Its norm requires only a cyclic mean square and the disjoint primary norms. This gives a useful intermediate result independent of the flag step.
