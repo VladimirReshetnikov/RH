@@ -2,11 +2,11 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **477 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
+This directory contains **481 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
 
 ## Main themes
 
-- **Ordered frames** give [a two-term recurrence](FrameMoments/FrameProducts.lean) for [scaled frame counts](FrameMoments/ScaledFrames.lean). [Alternating terms](FrameMoments/AlternatingTerms.lean) give [the two moment recurrences](FrameMoments/AlternatingSums.lean) and [division-free interpolation](FrameMoments/Interpolation.lean). [Weight the frame counts](FrameMoments/WeightedFrames.lean) and [reduce to the final moment](FrameMoments/Vanishing.lean) to [evaluate the norm](FrameMoments/Norm.lean) under the [specified values on the support](FrameMoments/Profile.lean). [Compute the weighted moments by counting rows and columns](FrameMoments/Incidence.lean). [Derive the update from lift counts](FrameMoments/LiftCounts.lean) and [average successive weights](FrameMoments/LiftAveraging.lean).
+- **Ordered frames** give [a two-term recurrence](FrameMoments/FrameProducts.lean) for [scaled frame counts](FrameMoments/ScaledFrames.lean). [Alternating terms](FrameMoments/AlternatingTerms.lean) give [the two moment recurrences](FrameMoments/AlternatingSums.lean) and [division-free interpolation](FrameMoments/Interpolation.lean). [Weight the frame counts](FrameMoments/WeightedFrames.lean) and [reduce to the final moment](FrameMoments/Vanishing.lean) to [evaluate the norm](FrameMoments/Norm.lean) under the [specified values on the support](FrameMoments/Profile.lean). [Compute the weighted moments by counting rows and columns](FrameMoments/Incidence.lean). [Derive the update from lift counts](FrameMoments/LiftCounts.lean) and [average successive weights](FrameMoments/LiftAveraging.lean). [Compute the height](FrameMoments/LiftSequence.lean) from occupied cosets and [derive the power counts](FrameMoments/LiftHistory.lean).
 - **Finite weighted tests** include [score maximization](WeightedTests/SpreadFixerChoice.lean), [absorption](WeightedTests/SpreadFixerScore.lean) and [counting a labelled subset](WeightedTests/SpreadFixerSplit.lean).
   The [minor mask](WeightedTests/SpreadMinorMask.lean) selects rows passing every test at a place.
   The [single-prime bound](WeightedTests/SpreadLinkMeet.lean) keeps an arbitrary multiplicity in the frame estimate.
@@ -31,7 +31,7 @@ the tested matrix directly from the two action tables.
 [Search for both inverse identities](WeightedTests/MatrixCodeInverse.lean) to [compute relative products](WeightedTests/MatrixCodeRelative.lean) on invertible codes.
 [Store a tuple of matrices](WeightedTests/MatrixCodeTuple.lean) and [translate all places at once](WeightedTests/MatrixCodeTranslation.lean).
 [Combine the two tuple codes](WeightedTests/MatrixCodePair.lean) and [translate both with a single index](WeightedTests/MatrixCodeSimultaneous.lean).
-[Compare interval sizes by retractions](FiniteRetraction.lean). [Reindex signed sums](SignedReindex.lean) using a computed bijection. [Average over permutations](PermutationAverage.lean) and [propagate the first vanishing total](PermutationRecurrence.lean). [Reflect forward invariance along a finite permutation](PermutationFilter.lean).
+[Compare interval sizes by retractions](FiniteRetraction.lean). [Reindex signed sums](SignedReindex.lean) using a computed bijection. [Compare fibers by translation](FiberTranslations.lean) and [count uniform blocks](UniformBlocks.lean). [Average over permutations](PermutationAverage.lean) and [propagate the first vanishing total](PermutationRecurrence.lean). [Reflect forward invariance along a finite permutation](PermutationFilter.lean).
 [Exchange two indices](IndexSwap.lean) to [put the identity first](WeightedTests/MatrixCodeFilter.lean) and [test the matrix tuples](WeightedTests/MatrixCodeTest.lean).
 [Rank and select the accepted tuples](WeightedTests/MatrixCodeEnumeration.lean) and [compute the two inverse permutations of their ranks](WeightedTests/MatrixCodeRanks.lean).
 [Flatten a matrix tuple into digits](WeightedTests/MatrixTupleDigits.lean).

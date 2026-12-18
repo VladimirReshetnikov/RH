@@ -8792,3 +8792,7 @@ Compiled alone against the cache built from the tree at `7fb623a1d` plus older o
 ## Apply the adjusted prices at a Gaussian source
 
 [The ordinary query](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryAdjustedSource.lean) can now use one nonzero entry of its original filling to discharge the primary inequalities and the new size bound. The adjustment preserves the raw source and input tests. [The remaining tests](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexAdjustedPrices.lean) are on the adjusted frame.
+
+## Compute the successive kernel heights from coset counts
+
+[Prefix counting](../../../Derivations/Lean/IPRADerivations/Combinatorics/FrameMoments/LiftHistory.lean) recovers the powers and their recurrence from one initial power and the empty or occupied cases. [The column test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCosetCertificate.lean) now needs coset comparisons, sections and the terminal weight rule. The initial count and the reindexings for the actual equations must be supplied.
