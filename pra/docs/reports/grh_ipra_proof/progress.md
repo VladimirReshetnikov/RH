@@ -10088,3 +10088,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Set both global corrections to one
 
 [One address](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexUnitSample.lean) supplies the two multipliers at every precision. Their logarithmic charges are zero. [The scalar comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexTwistModels.lean) computes all four strict margins, the live entries and rate positivity. The matrix estimates and frame still need the arithmetic family.
+
+## Detect cancellation by the trace of an average
+
+[The average of the action](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalActionAverage.lean) is idempotent. For a commuting idempotent, [zero trace of the product](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalActionCancellation.lean) forces the entire sum to vanish on its image.
