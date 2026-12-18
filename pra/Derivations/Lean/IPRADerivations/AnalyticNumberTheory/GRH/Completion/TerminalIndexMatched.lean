@@ -1,11 +1,11 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalIndexStatic
 
-/-! When all extra fees are nonnegative, assign the full effective
-index separately to the original and conjugate changes. Both tests
-can then use the unpowered coefficients of the two inverses. -/
+/-! The inverse determinants may have different signed costs. Only their
+sum must fit the allowance at each embedding. For nonnegative rows
+one can also assign the full effective index to each inverse. -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 125000
+set_option maxHeartbeats 450000
 set_option maxRecDepth 7500
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalIndexSplit
@@ -23,6 +23,35 @@ open TerminalIndexEffective (request)
 open TerminalOriginalPrimeExponent (SourceData)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} (s : SourceData) (P τ h r u : PTm 1)
+
+def scaled (j : PTm n) (v : ZT n) : ZT n := ⟨j*v.pos,j*v.neg⟩
+
+theorem matched_signed (G V : ZB) (a : Data n) (p x L R U W : PTm n) (l b : ZT n)
+    (hp : Γ ⊢[PRAAx] prime p) (hm : Γ ⊢[PRAAx] le one a.degree)
+    (cols : Γ ⊢[PRAAx] TerminalWeightedPrice.pair p (scalar p (-s.rounded.val p x))
+      (scalarAt r x) a.modulus a.degree L R a.rowCount a.columnCount a.entryDegree)
+    (left : Γ ⊢[PRAAx] TerminalWeightedCompanion.rows p (scalar p l)
+      (rows U a.degree) a.degree)
+    (right : Γ ⊢[PRAAx] TerminalWeightedCompanion.rows p (scalar p b)
+      (rows W a.degree) a.degree)
+    (paid : Γ ⊢[PRAAx] fees s P τ h u G V p x a.degree (scaled (scalarAt P x) l) (scaled (scalarAt P x) b))
+    (eqs :
+      let m := a.degree
+      let Y := (changed a L R).D
+      let Z := productRemainder a.F (rows W m) Y m
+      let X := a.H (scalarAt r x)
+      Γ ⊢[PRAAx] X ≐ productRemainder a.F (rows U m) Z m ⋏
+        X ≐ productRemainder a.F Z (rows U m) m ⋏ Z ≐ productRemainder a.F Y (rows W m) m) :
+    Γ ⊢[PRAAx] tests s P τ h r u G V a p x L R U W (scaled (scalarAt P x) l) (scaled (scalarAt P x) b) := by
+  have f := TerminalLocalBasis.field _ _ _ cols.andE₁
+  have pl := weighted_iteration p a.F (rows U a.degree) a.degree l.pos l.neg (scalarAt P x)
+    hp hm (sequence_length _ _ _) (shaped _ _) (shaped _ _) f left
+  have pb := weighted_iteration p a.F (rows W a.degree) a.degree b.pos b.neg (scalarAt P x)
+    hp hm (sequence_length _ _ _) (shaped _ _) (shaped _ _) f right
+  dsimp only at eqs
+  dsimp only [tests,restore,scalar,scaled]
+  exact .andI cols (.andI (.andI eqs.andE₁ (.andI eqs.andE₂.andE₁ pl))
+    (.andI (.andI (.eqRefl _) (.andI eqs.andE₂.andE₂ pb)) paid))
 
 private theorem covers (a u g v : PTm n) :
     Γ ⊢[PRAAx] zle (ZT.ofNat a+ZT.ofNat a)
@@ -70,6 +99,7 @@ theorem matched (G V : PTm 2) (a : Data n) (p x L R U W : PTm n)
   exact .andI cols (.andI (.andI eqs.andE₁ (.andI eqs.andE₂.andE₁ l))
     (.andI (.andI (.eqRefl _) (.andI eqs.andE₂.andE₂ b)) (both_fees s P τ h u G V p x a.degree)))
 
+#print axioms matched_signed
 #print axioms both_fees
 #print axioms matched
 

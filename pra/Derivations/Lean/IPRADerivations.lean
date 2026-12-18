@@ -2401,6 +2401,7 @@ import IPRADerivations.Foundations.SignedWeightedRounding
 import IPRADerivations.Foundations.SignedWeightedNatural
 import IPRADerivations.Foundations.SignedWeightedSum
 import IPRADerivations.Foundations.SignedWeightedColumns
+import IPRADerivations.Foundations.SignedUniformColumns
 import IPRADerivations.Foundations.StrictBinaryLength
 import IPRADerivations.Foundations.SignedScaledCeiling
 import IPRADerivations.Foundations.SignedFloorComparison
@@ -12474,6 +12475,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalIndexTables
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalIndexChoice
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalIndexStatic
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalIndexMatched
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalIndexUniform
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalIndexOrbitGrid
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalIndexCommutation
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalIndexRemainderCode

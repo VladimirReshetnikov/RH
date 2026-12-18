@@ -9860,3 +9860,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Put a class sum in the starting metric
 
 [The rational class sum](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalClassMetric.lean) weights each Gram block by the reciprocal of the level index, block dimension and class order. [The lift diagram](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalClassDiagram.lean) takes its restriction to independent columns. The identification with the actual forms over their coefficient field is open.
+
+## Let each inverse contribute to the signed allowance
+
+[Separate inverse costs](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexMatched.lean) suffice when their sum is covered at every embedding. For a [uniform signed column](../../../Derivations/Lean/IPRADerivations/Foundations/SignedUniformColumns.lean), the sum is exactly the degree times the powered charge. [The fee bound](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexUniform.lean) only needs the corresponding unpowered comparison.
