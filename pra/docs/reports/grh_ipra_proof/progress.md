@@ -10921,3 +10921,7 @@ Inputs of `comparison_of_section_rows` that concern the curve: the correction ma
 ## Kernel frames for rectangular blocks
 
 [The kernel argument](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKernelSpan.lean) computes nullity by bounded search and shows that a maximal independent frame spans every kernel vector. This provides the linear algebra for finding a prefix intersection.
+
+## The paired source target
+
+[The scalar theorem for the source](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexSourceTarget.lean) combines the two selected response tests and the residual comparison on the resulting chart. It gets positivity of both the retained row count and the class count from full column rank of the coefficient system. The place bound follows from the cofinal inputs.
