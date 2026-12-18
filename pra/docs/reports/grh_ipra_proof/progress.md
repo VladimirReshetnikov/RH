@@ -8327,7 +8327,13 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 
 [TablePicard](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/TablePicard.lean): for every divided-power table a there is a table Z with Z(0) = 1 and Z′ = a·Z (`table_log_derivative_exists`); with a = h′ it is an exponential of h (`table_exp_exists`). Built by Picard iteration `tablePicard` (Z₀ = 1, Z_(m+1) = 1 + ∫ a·Z_m, the integral being the shift `tableCons`), with `table_picard_stable`: Z_(m+1) and Z_m have the same entries of index at most m (induction in iPRA on m). No numeral bound, no division.
 
-Not done: uniqueness of the solution as a statement in this module.
+Uniqueness of the solution is the existing `table_linear_eq` (TableLinearUniqueness); see TableExpLog below.
+
+Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound`; no clash of names in the tree. Not cited in the blueprint sections.
+
+## The exponential and the logarithm of tables are inverse
+
+[TableExpLog](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/TableExpLog.lean): `table_exp_log` (an exponential of a logarithm of f is f, for f(0) = 1), `table_log_exp` (a logarithm of an exponential of h is h), `table_log_mul` (the sum of logarithms is a logarithm of the product). Each equality holds one row beyond the length of the context.
 
 Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound`; no clash of names in the tree. Not cited in the blueprint sections.
 

@@ -1445,3 +1445,6 @@ a coefficient homomorphism, and with reduction of the modulus.
 [TablePicard](TablePicard.lean): for every table `a` a table `Z` with `Z(0) = 1` and `Z′ = a·Z`
 (`table_log_derivative_exists`, `table_exp_exists`), built by Picard iteration (`tablePicard`,
 `table_picard_stable`).
+
+[TableExpLog](TableExpLog.lean): the exponential and the logarithm of tables are inverse
+(`table_exp_log`, `table_log_exp`), and the logarithm is additive (`table_log_mul`).
