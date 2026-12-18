@@ -20044,6 +20044,7 @@ import IPRADerivations.Combinatorics.WeightedTests.MatrixTuplePower
 import IPRADerivations.Combinatorics.WeightedTests.MatrixTupleRanks
 import IPRADerivations.Combinatorics.WeightedTests.MatrixTupleCardinality
 import IPRADerivations.Combinatorics.WeightedTests.MatrixTuplePermutation
+import IPRADerivations.Combinatorics.WeightedTests.MatrixTuplePowerAction
 import IPRADerivations.Combinatorics.WeightedTests.MatrixTupleFactors
 import IPRADerivations.Combinatorics.WeightedTests.MatrixTupleFixed
 import IPRADerivations.Combinatorics.WeightedTests.MatrixTuplePaths
@@ -20246,6 +20247,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRegularOrbit
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrbitIdeal
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrbitRank
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrbitLift
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSeedCoverage
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSeedProjection
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRegularInvariance
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalKernelConjugation

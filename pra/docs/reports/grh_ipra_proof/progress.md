@@ -8344,3 +8344,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Use per-row error bounds in the ordinary query
 
 [Pointwise rotation and discrepancy estimates](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRotationRowCosts.lean) now suffice for the three rotation allowances. [The ordinary witness](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryRotationRows.lean) uses the first set of rotation bounds for both the Gram comparison and the first weighted test.
+
+## Read tensor translations and use the rank fraction directly
+
+[The permutation into tensor order](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixTuplePowerAction.lean) intertwines both directions of translation with the one-place action on every digit. [A retained rank fraction on the two-sided orbit](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSeedCoverage.lean) suffices for the identity coefficient, and lifting from one factor preserves the bound.
