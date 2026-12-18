@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalReferenceGramMinorValue
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianReferenceMinorValue
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianPositiveRealArithmetic
 import IPRADerivations.Analysis.Polynomials.RootFinding.DominantTerms.DirectionSelection.GaussianDominantPairAlgebra
 
@@ -54,3 +54,10 @@ theorem gram_of_minor (Y b m u D : PTm n) (hb : Γ ⊢[PRAAx] le one b)
 #print axioms gram_of_minor
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalReferenceGram
+
+namespace LeanProofs.IPRA.Analysis.GaussianReferenceGram
+
+export LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalReferenceGram
+  (embed_lower gram_of_minor)
+
+end LeanProofs.IPRA.Analysis.GaussianReferenceGram

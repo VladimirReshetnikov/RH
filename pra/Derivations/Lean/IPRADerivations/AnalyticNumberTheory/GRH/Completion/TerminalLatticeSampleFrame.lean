@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeSampleCrossError
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalReferenceGramInverse
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianReferenceInverse
 
 /-! Supply both the approximate inverse and its height from a
 full-column-rank rectangular matrix. The two stacked samples

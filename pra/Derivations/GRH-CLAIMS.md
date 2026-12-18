@@ -7295,8 +7295,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalLatticeSampleFloor`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleFloor.lean) | Use a strict error comparison to transfer one lower bound at binary precision. |
 | [`GRH/Completion/TerminalLatticeSampleGram`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleGram.lean) | A lower bound on one unreduced crossed Gram determinant detects the reduced element. |
 | [`GRH/Completion/TerminalLatticeSampleSize`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleSize.lean) | Derive both size estimates from the single Gram floor and either local criterion. |
-| [`GRH/Completion/TerminalLatticeSampleIdentity`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleIdentity.lean) | Bound an arbitrary square determinant by comparison with the identity. |
-| [`GRH/Completion/TerminalLatticeSampleInverse`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleInverse.lean) | Prove a determinant lower bound from the entry bounds and residual of an approximate right inverse. |
+| [`Analysis/LinearAlgebra/Gram/GaussianGramIdentityBounds`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/GaussianGramIdentityBounds.lean) | Bound an arbitrary square determinant by comparison with the identity. |
+| [`Analysis/LinearAlgebra/Gram/GaussianGramApproximateInverse`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/GaussianGramApproximateInverse.lean) | Prove a determinant lower bound from the entry bounds and residual of an approximate right inverse. |
 | [`GRH/Completion/TerminalLatticeSamplePairedInverse`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSamplePairedInverse.lean) | Detect the Gram remainder by one bounded approximate inverse at a computed solver precision. |
 | [`GRH/Completion/TerminalLatticeSampleProductError`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleProductError.lean) | Propagate entrywise errors through multiplication by the bounded reference inverse. |
 | [`GRH/Completion/TerminalLatticeSampleReferenceInverse`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleReferenceInverse.lean) | Compute a precision at which the original right inverse passes the approximate test. |
@@ -7323,17 +7323,17 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalLatticeSampleFilling`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleFilling.lean) | Recover positive row, class and coordinate counts from the chosen rank, the coordinate minor and the output of a filling search. |
 | [`GRH/Completion/TerminalLatticeSampleMarked`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleMarked.lean) | Set both dimensions and the coefficient bound from the computed marking and obtain the frame tests on one mesh. |
 | [`GRH/Completion/TerminalLatticeSampleCell`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleCell.lean) | Supply the greedy product formula's rank and archimedean hypotheses using an occupied source cell and a minor in its unfilled coordinates. |
-| [`GRH/Completion/TerminalReferenceGramHeight`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalReferenceGramHeight.lean) | Compute a positive entry bound for a rational matrix by taking finite maxima of its row bounds. |
-| [`GRH/Completion/TerminalReferenceGramInverse`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalReferenceGramInverse.lean) | Construct both inverse identities and an explicit bound for the Gram matrix of an independent frame. |
-| [`GRH/Completion/TerminalReferenceGramCeiling`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalReferenceGramCeiling.lean) | Bound the computed row ceilings and maximum by twice a uniform entry radius plus one. |
-| [`GRH/Completion/TerminalReferenceGramCramer`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalReferenceGramCramer.lean) | Bound the actual Gram inverse height from the determinant floor by Cramer's rule. |
-| [`GRH/Completion/TerminalReferenceGramSummand`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalReferenceGramSummand.lean) | Place each term of weighted Cauchy–Binet below the whole real Gram determinant. |
-| [`GRH/Completion/TerminalReferenceGramMinorValue`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalReferenceGramMinorValue.lean) | Recover the squared magnitude of any increasing minor at unit weights. |
-| [`GRH/Completion/TerminalReferenceGramApart`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalReferenceGramApart.lean) | Convert a minor lower bound of 1/D into a determinant lower bound of 1/D². |
+| [`Analysis/LinearAlgebra/Gram/GaussianReferenceHeight`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/GaussianReferenceHeight.lean) | Compute a positive entry bound for a rational matrix by taking finite maxima of its row bounds. |
+| [`Analysis/LinearAlgebra/Gram/GaussianReferenceInverse`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/GaussianReferenceInverse.lean) | Construct both inverse identities and an explicit bound for the Gram matrix of an independent frame. |
+| [`Analysis/LinearAlgebra/Gram/GaussianReferenceCeiling`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/GaussianReferenceCeiling.lean) | Bound the computed row ceilings and maximum by twice a uniform entry radius plus one. |
+| [`Analysis/LinearAlgebra/Gram/GaussianReferenceCramer`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/GaussianReferenceCramer.lean) | Bound the actual Gram inverse height from the determinant floor by Cramer's rule. |
+| [`Analysis/LinearAlgebra/Gram/GaussianReferenceSummand`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/GaussianReferenceSummand.lean) | Place each term of weighted Cauchy–Binet below the whole real Gram determinant. |
+| [`Analysis/LinearAlgebra/Gram/GaussianReferenceMinorValue`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/GaussianReferenceMinorValue.lean) | Recover the squared magnitude of any increasing minor at unit weights. |
+| [`Analysis/LinearAlgebra/Gram/GaussianReferenceApart`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/GaussianReferenceApart.lean) | Convert a minor lower bound of 1/D into a determinant lower bound of 1/D². |
 | [`GRH/Completion/TerminalLatticeSampleRadius`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleRadius.lean) | Control every entry of the reference table at its own sample label before the inverse test. |
-| [`GRH/Completion/TerminalLatticeSampleGramPrice`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleGramPrice.lean) | Give a sufficient height price from a Gram determinant floor or a bounded approximate inverse. |
-| [`GRH/Completion/TerminalReferenceGramStability`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalReferenceGramStability.lean) | Stabilize a nonzero rational determinant at a precision computed from the initial matrix. |
-| [`GRH/Completion/TerminalLatticeSamplePilot`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSamplePilot.lean) | Obtain an inverse-height bound from a nearby square block alone. |
+| [`Analysis/LinearAlgebra/Gram/GaussianGramInverseBounds`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/GaussianGramInverseBounds.lean) | Give a sufficient height price from a Gram determinant floor or a bounded approximate inverse. |
+| [`Analysis/LinearAlgebra/Gram/GaussianReferenceStability`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/GaussianReferenceStability.lean) | Stabilize a nonzero rational determinant at a precision computed from the initial matrix. |
+| [`Analysis/LinearAlgebra/Gram/GaussianGramPilot`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/GaussianGramPilot.lean) | Obtain an inverse-height bound from a nearby square block alone. |
 | [`GRH/Completion/TerminalLatticeSampleDistances`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleDistances.lean) | Assemble an entrywise Gaussian distance bound from individual checks in the maximal extension. |
 | [`GRH/Completion/TerminalLatticeSampleDigits`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleDigits.lean) | Compare the pilot to entries of the original table at the selected word digits. |
 | [`GRH/Completion/TerminalLatticeSampleOrbitPilot`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleOrbitPilot.lean) | Derive the grid height test for the actual marked and pivoted orbit using this block. |
@@ -7382,7 +7382,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalModelFieldFirstLabel`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalModelFieldFirstLabel.lean) | Test the field using only the raw first label on refinements, without a Cauchy premise. |
 | [`GRH/Completion/OrdinaryNumeralSamples`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryNumeralSamples.lean) | Separate the sample conditions for numeral and nonstandard generators. |
 | [`GRH/Completion/OrdinaryGeneratedSamples`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryGeneratedSamples.lean) | Reduce the existence of an ordinary RH derivation to calibrated samples at generators, with a separate criterion for standard and nonstandard inputs. |
-| [`GRH/Completion/TerminalReferenceGramMinor`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalReferenceGramMinor.lean) | Prove full column rank from one nonzero selected row minor. |
+| [`Analysis/LinearAlgebra/Gram/GaussianReferenceMinor`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/GaussianReferenceMinor.lean) | Prove full column rank from one nonzero selected row minor. |
 | [`GRH/Completion/TerminalReferenceGramFilled`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalReferenceGramFilled.lean) | Construct a bounded inverse on a labelled filled table from one nonzero row minor. |
 | [`GRH/Completion/TerminalReferenceGramBlocks`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalReferenceGramBlocks.lean) | Reflect null vectors through a full-column-rank filling block. |
 | [`GRH/Completion/TerminalReferenceGramCoordinates`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalReferenceGramCoordinates.lean) | Pack the original class coordinates and read their row products. |
@@ -7402,8 +7402,8 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalReferenceGramSingle`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalReferenceGramSingle.lean) | Evaluate the one-dimensional marked filling on the first retained coordinate. |
 | [`GRH/Completion/OrdinaryQueryUnitValue`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryUnitValue.lean) | Evaluate the unit packet's retained reference at the arithmetic accuracy. |
 | [`GRH/Completion/OrdinaryQueryUnitGram`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryUnitGram.lean) | Compute the actual one-dimensional reference Gram as the square of the accuracy. |
-| [`GRH/Completion/TerminalLatticeSampleUnitPilot`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleUnitPilot.lean) | Construct a diagonal pilot for the one-dimensional natural point and compute its determinant and regularity. |
-| [`GRH/Completion/TerminalLatticeSampleUnitMinor`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleUnitMinor.lean) | Check exact agreement of the recoded singleton minor and pilot at every precision. |
+| [`Analysis/LinearAlgebra/Gram/GaussianGramUnitPilot`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/GaussianGramUnitPilot.lean) | Construct a diagonal pilot for the one-dimensional natural point and compute its determinant and regularity. |
+| [`Analysis/LinearAlgebra/Gram/GaussianGramUnitMinor`](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/GaussianGramUnitMinor.lean) | Check exact agreement of the recoded singleton minor and pilot at every precision. |
 | [`GRH/Completion/OrdinaryQueryUnitRank`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryUnitRank.lean) | Derive exact greedy rank one for the unit packet at each dominating ordinary query. |
 | [`GRH/Completion/OrdinaryQueryUnitPilot`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryUnitPilot.lean) | Prove tracking at word zero for the computed pilot at the ordinary near base. |
 | [`GRH/Completion/OrdinaryQueryUnitPlans`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryUnitPlans.lean) | Reduce the literal-plan sufficient condition to unit packets with computed rank, pilot and live word. |
@@ -13940,13 +13940,13 @@ The four tasks below describe what is needed for a determinant proof.
    size `m`. Construct a matrix `X` with entry norms at most
    `H` and show that each entry of `A X − I` has norm at most
    `1/(1 + 2s)`, where `s` is the determinant sensitivity at
-   size `m` and radius two. The [inverse estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleInverse.lean)
+   size `m` and radius two. The [inverse estimate](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/GaussianGramApproximateInverse.lean)
    yields `B = 2 detCap(m,H)`.
 
    The [frame construction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleFrameSizes.lean)
    computes this inverse witness from one nonzero row minor
    of the original sampled table at one root label. It uses
-   the [exact inverse of its Gram matrix](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalReferenceGramInverse.lean)
+   the [exact inverse of its Gram matrix](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/GaussianReferenceInverse.lean)
    for the perturbed product. Choose an [advance bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleAdvance.lean)
    on the inverse height, then take one mesh fine enough for
    the frame, the upper estimates and any sparse probes.
@@ -13960,11 +13960,11 @@ The four tasks below describe what is needed for a determinant proof.
    determinant. Let `D` be the raw denominator of its determinant.
    In the final reference table, check the [selected entries](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleDigits.lean)
    against `X` with error at most `1 / minorPrecision(X,m)`.
-   [Determinant stability](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalReferenceGramStability.lean)
+   [Determinant stability](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/GaussianReferenceStability.lean)
    gives a minor of norm at least `1/(2D)`. By
-   [weighted Cauchy–Binet](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalReferenceGramApart.lean)
+   [weighted Cauchy–Binet](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/GaussianReferenceApart.lean)
    the Gram determinant has norm at least `1/(2D)²`.
-   The [Cramer bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalReferenceGramCramer.lean)
+   The [Cramer bound](Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/GaussianReferenceCramer.lean)
    and the [reference radius](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleRadius.lean)
    give the [inverse height allowance](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleOrbitPilot.lean)
    independently of the eventual sample denominators.

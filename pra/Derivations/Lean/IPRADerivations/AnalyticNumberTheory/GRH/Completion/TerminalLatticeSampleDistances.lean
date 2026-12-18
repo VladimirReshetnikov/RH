@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeSamplePilot
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianGramPilot
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeSamplePairInstances
 
 /-! Read a matrix error estimate one cell at a time in a maximal extension. Both indices run over all terms below the internal size. -/

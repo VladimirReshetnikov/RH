@@ -52,3 +52,10 @@ theorem square_cap (A m : PTm n) :
 #print axioms square_cap
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalReferenceGram
+
+namespace LeanProofs.IPRA.Analysis.GaussianReferenceGram
+
+export LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalReferenceGram
+  (reader rowBody cap subst_cap cap_at square_cap)
+
+end LeanProofs.IPRA.Analysis.GaussianReferenceGram

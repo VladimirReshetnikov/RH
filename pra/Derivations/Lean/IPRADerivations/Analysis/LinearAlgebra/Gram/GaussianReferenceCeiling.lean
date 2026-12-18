@@ -1,7 +1,7 @@
 import IPRADerivations.Core.InductTactics
 import IPRADerivations.Core.LogicTactics
 import IPRADerivations.Core.BinderTactics
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalReferenceGramHeight
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianReferenceHeight
 import IPRADerivations.Foundations.FiniteHausdorff
 import IPRADerivations.Analysis.RationalArithmetic.Distances.GaussianRationalL1Algebra
 
@@ -68,3 +68,10 @@ theorem cap_le (A m B : PTm n) (h : Γ ⊢[PRAAx] entryBounds A m B) :
 #print axioms cap_le
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalReferenceGram
+
+namespace LeanProofs.IPRA.Analysis.GaussianReferenceGram
+
+export LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalReferenceGram
+  (row_max row_ceiling cap_le)
+
+end LeanProofs.IPRA.Analysis.GaussianReferenceGram

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalReferenceGramMinor
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianReferenceMinor
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGeneratorSide
 
 /-! The filled class table has its stated shape independently

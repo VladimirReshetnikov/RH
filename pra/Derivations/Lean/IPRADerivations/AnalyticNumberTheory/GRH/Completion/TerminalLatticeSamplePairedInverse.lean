@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeSampleInverse
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeSampleSize
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianGramApproximateInverse
 
 /-! A single bounded approximate inverse on the paired table
 supplies the Gram floor. The mesh is fixed before the inverse

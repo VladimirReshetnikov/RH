@@ -1,5 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeSamplePilot
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadCodedTowerBoxes
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianGramPilot
+import IPRADerivations.Analysis.RationalArithmetic.Scaling.GaussianRationalNaturalPoint
+import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianPowers.GaussianRationalPowerDifference
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.SpecialMatrices.GaussianScalarDiagonalDeterminant
 
 /-! Use a one-dimensional diagonal pilot for a known positive scalar.
@@ -24,7 +25,7 @@ open GaussianTranslatedNonconstant (recode_eq)
 open GaussianCharacteristicFactorBounds (entryDistances rowDistances)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
 open GaussianRationalPowerDifference (distance_refl_zero)
-open SpreadCodedTowerBoxes (naturalPoint_ne_qzero)
+open GaussianRationalNaturalScale (natural_point_ne_zero)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -46,7 +47,7 @@ theorem pilot_determinant (B m : PTm n) (hm : Γ ⊢[PRAAx] m ≐ one) :
 theorem pilot_regular (B m : PTm n) (hm : Γ ⊢[PRAAx] m ≐ one)
     (pos : Γ ⊢[PRAAx] le one B) :
     Γ ⊢[PRAAx] neg (scalarDet (unitPilot B) m ≐ qzero) :=
-  .impI ((naturalPoint_ne_qzero pos).wk.impE ((pilot_determinant B m hm).wk.eqSymm.eqTrans Prf.hyp0))
+  .impI ((natural_point_ne_zero pos).wk.impE ((pilot_determinant B m hm).wk.eqSymm.eqTrans Prf.hyp0))
 
 theorem single_distance (U X m Q : PTm n) (hm : Γ ⊢[PRAAx] m ≐ one)
     (hq : Γ ⊢[PRAAx] le one Q)
@@ -68,3 +69,10 @@ theorem single_distance (U X m Q : PTm n) (hm : Γ ⊢[PRAAx] m ≐ one)
 #print axioms single_distance
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalLatticeSample
+
+namespace LeanProofs.IPRA.Analysis.GaussianGramEstimates
+
+export LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalLatticeSample
+  (unitPilot pilot_entry pilot_determinant pilot_regular single_distance)
+
+end LeanProofs.IPRA.Analysis.GaussianGramEstimates

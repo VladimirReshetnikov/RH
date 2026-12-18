@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalReferenceGramStability
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeSampleGramPrice
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianReferenceStability
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianGramInverseBounds
 
 /-! Use a nonsingular pilot matrix to choose the height allowance before sampling. Only the indicated square block needs to follow the pilot. -/
 
@@ -45,3 +45,10 @@ theorem height_of_pilot (Y b m u X R : PTm n) (hb : Γ ⊢[PRAAx] le one b)
 #print axioms height_of_pilot
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalLatticeSample
+
+namespace LeanProofs.IPRA.Analysis.GaussianGramEstimates
+
+export LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalLatticeSample
+  (pilotPrice follows height_of_pilot)
+
+end LeanProofs.IPRA.Analysis.GaussianGramEstimates

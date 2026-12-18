@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalReferenceGramHeight
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianReferenceHeight
 import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadGramRank
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianRationalTransposeRank
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianRationalSquareInverse
@@ -52,3 +52,10 @@ theorem bounded_inverse (Y b m : PTm n) (s : Γ ⊢[PRAAx] shape Y b m)
 #print axioms bounded_inverse
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalReferenceGram
+
+namespace LeanProofs.IPRA.Analysis.GaussianReferenceGram
+
+export LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalReferenceGram
+  (inverse height subst_inverse subst_height two_sided bounded_inverse)
+
+end LeanProofs.IPRA.Analysis.GaussianReferenceGram

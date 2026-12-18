@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeSampleIdentity
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianGramIdentityBounds
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianScalarDeterminantMultiplication
 import IPRADerivations.Analysis.Names.Arithmetic.GaussianBoundedInverseApartness
 
@@ -73,3 +73,10 @@ theorem inverse_floor (A X m H : PTm n) (h : Γ ⊢[PRAAx] rightInverseTest A X 
 #print axioms inverse_floor
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalLatticeSample
+
+namespace LeanProofs.IPRA.Analysis.GaussianGramEstimates
+
+export LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalLatticeSample
+  (tolerance det_near_one rightInverseTest inverse_floor)
+
+end LeanProofs.IPRA.Analysis.GaussianGramEstimates

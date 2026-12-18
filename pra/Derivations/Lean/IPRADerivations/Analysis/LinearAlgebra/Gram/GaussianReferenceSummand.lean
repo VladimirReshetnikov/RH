@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalReferenceGramCramer
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianReferenceCramer
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramHadamardReal
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.RationalNonnegativeFiniteSums
 
@@ -46,3 +46,10 @@ theorem summand_le (w : PTm 2) (A b m x u : PTm n)
 #print axioms summand_le
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalReferenceGram
+
+namespace LeanProofs.IPRA.Analysis.GaussianReferenceGram
+
+export LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalReferenceGram
+  (summand_le)
+
+end LeanProofs.IPRA.Analysis.GaussianReferenceGram

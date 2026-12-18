@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalReferenceGramSummand
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianReferenceSummand
 
 /-! A single increasing row selection contributes its full squared minor, with unit weight and without a factorial loss. -/
 
@@ -59,3 +59,10 @@ theorem minor_le_gram (A b m u : PTm n) (hb : Γ ⊢[PRAAx] le one b)
 #print axioms minor_le_gram
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalReferenceGram
+
+namespace LeanProofs.IPRA.Analysis.GaussianReferenceGram
+
+export LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalReferenceGram
+  (row_product_one minorDet minor_le_gram)
+
+end LeanProofs.IPRA.Analysis.GaussianReferenceGram

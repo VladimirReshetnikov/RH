@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeSampleUnitPilot
+import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianScalarColumnSelection
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianGramUnitPilot
 
 /-! The zero word is increasing at width one. At a singleton source the
 minor follows the scalar pilot exactly, at every precision. -/
@@ -62,3 +63,10 @@ theorem pilot_follows (Y b m B : PTm n)
 #print axioms pilot_follows
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalLatticeSample
+
+namespace LeanProofs.IPRA.Analysis.GaussianGramEstimates
+
+export LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalLatticeSample
+  (word_increasing read_minor pilot_follows)
+
+end LeanProofs.IPRA.Analysis.GaussianGramEstimates

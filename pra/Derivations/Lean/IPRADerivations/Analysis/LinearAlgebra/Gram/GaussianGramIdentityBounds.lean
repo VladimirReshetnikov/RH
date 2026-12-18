@@ -1,4 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeSampleSize
+import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianScalarDeterminantVariation
+import IPRADerivations.Analysis.LinearAlgebra.Determinants.SpecialMatrices.GaussianScalarIdentityDeterminant
+import IPRADerivations.Analysis.Polynomials.RootFinding.Reconstruction.RootProducts.GaussianReconstructionRoots
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianRationalSquareInverse
 
 /-! Compare with the identity to bound a determinant directly
@@ -60,3 +62,10 @@ theorem det_bound (A m H : PTm n) (hh : Γ ⊢[PRAAx] le one H)
 #print axioms det_bound
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalLatticeSample
+
+namespace LeanProofs.IPRA.Analysis.GaussianGramEstimates
+
+export LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalLatticeSample
+  (identity_bounds detCap det_bound)
+
+end LeanProofs.IPRA.Analysis.GaussianGramEstimates

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalReferenceGramInverse
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianReferenceInverse
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianScalarDeterminantDeficiency
 import IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingMinorAction
 
@@ -60,3 +60,10 @@ theorem rank_of_minor (Y P b m : PTm n) (s : Γ ⊢[PRAAx] shape Y b m)
 #print axioms rank_of_minor
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalReferenceGram
+
+namespace LeanProofs.IPRA.Analysis.GaussianReferenceGram
+
+export LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalReferenceGram
+  (minor_dot minor_null rank_of_minor)
+
+end LeanProofs.IPRA.Analysis.GaussianReferenceGram

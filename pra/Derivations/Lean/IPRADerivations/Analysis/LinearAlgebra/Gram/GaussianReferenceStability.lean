@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalReferenceGramApart
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeSampleInverse
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianReferenceApart
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianGramApproximateInverse
 import IPRADerivations.Analysis.Polynomials.RootFinding.Reconstruction.RootProducts.GaussianRationalFiniteRoots
 
 /-! Stabilize a nonzero square determinant. The comparison precision and denominator depend only on the proposed rational matrix X, before reading the later matrix. -/
@@ -70,3 +70,10 @@ theorem stable_minor (A X m : PTm n) (h : Γ ⊢[PRAAx] neg (scalarDet X m ≐ q
 #print axioms stable_minor
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalReferenceGram
+
+namespace LeanProofs.IPRA.Analysis.GaussianReferenceGram
+
+export LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalReferenceGram
+  (minorDen minorPrecision denominator_floor stable_minor)
+
+end LeanProofs.IPRA.Analysis.GaussianReferenceGram

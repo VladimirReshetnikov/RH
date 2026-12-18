@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryUnitGram
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryUnitRank
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeSampleUnitMinor
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianGramUnitMinor
 
 /-! The prescribed pilot depends only on the near base. Install it before
 the final mesh and prove its tracking test in each dominating theory. -/

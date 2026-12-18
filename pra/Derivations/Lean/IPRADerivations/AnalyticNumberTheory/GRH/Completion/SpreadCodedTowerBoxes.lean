@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Scaling.GaussianRationalNaturalPoint
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadCodedShellBounds
 
 /-!
@@ -29,7 +30,6 @@ open LeanProofs.IPRA.Foundations.GuardedTotalization (sel_one)
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
 open ComplexLogarithmRemainder
   (oneCode code scale mul eval_re_code eval_im_code)
-open GaussianDominantPairAlgebra (scalar_representation_cross)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianPositiveRealArithmetic
   (positive positive_congr positive_zero positive_one positive_add positive_multiply
@@ -44,7 +44,7 @@ open GaussianRationalHorner
 open GaussianRationalLagrangeCardinals (delta_equal delta_unequal)
 open GaussianRationalMetric (qsub qsub_canonical)
 open GaussianRationalNaturalScale
-  (naturalPoint natural_point_zero natural_point_one natural_point_add natural_point_mul
+  (naturalPoint natural_point_one natural_point_add natural_point_mul
    natural_point_represents subst_naturalPoint)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalRightMapRank (rightMap subst_rightMap)
@@ -124,16 +124,8 @@ theorem positive_ofGaussian_oneCode {p : PTm n} (hp : Γ ⊢[PRAAx] le one p) :
 
 theorem naturalPoint_inj {a b : PTm n}
     (h : Γ ⊢[PRAAx] naturalPoint a ≐ naturalPoint b) :
-    Γ ⊢[PRAAx] a ≐ b := by
-  have hRa := natural_point_represents (Γ := Γ) a
-  have hRb := represents_congr h.eqSymm (equal_refl _) (.eqRefl one) (natural_point_represents (Γ := Γ) b)
-  have hCross := scalar_representation_cross (fstT (naturalPoint a))
-    (ComplexLogarithmRemainder.re (scale a oneCode))
-    (ComplexLogarithmRemainder.re (scale b oneCode)) one one hRa.andE₁ hRb.andE₁
-  apply deriveNat
-  have e := ZT.toZ_eq hCross
-  simp only [re_scale, re_one, ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_one, map_one] at e
-  linear_combination e
+    Γ ⊢[PRAAx] a ≐ b :=
+  GaussianRationalNaturalScale.natural_point_injective h
 
 theorem natVal_naturalPoint (a : PTm n) : Γ ⊢[PRAAx] natVal (naturalPoint a) ≐ a :=
   naturalPoint_inj
@@ -633,11 +625,8 @@ theorem scalarDet_matScale_id (d N : PTm n) :
   exact hTri.eqTrans (hCong.eqTrans hPow)
 
 theorem naturalPoint_ne_qzero {a : PTm n} (ha : Γ ⊢[PRAAx] le one a) :
-    Γ ⊢[PRAAx] neg (naturalPoint a ≐ qzero) := by
-  refine .impI ?_
-  have ha0 : ((naturalPoint a ≐ qzero) :: Γ) ⊢[PRAAx] a ≐ zero :=
-    naturalPoint_inj (Prf.hyp0.eqTrans natural_point_zero.eqSymm)
-  exact lt_irrefl zero _ (le_congr (.eqRefl one) ha0 ha.wk)
+    Γ ⊢[PRAAx] neg (naturalPoint a ≐ qzero) :=
+  GaussianRationalNaturalScale.natural_point_ne_zero ha
 
 theorem coded_det_nonzero_of_scaled_inv {G A d N : PTm n}
     (hd : Γ ⊢[PRAAx] le one d)

@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Scaling.GaussianRationalNaturalPoint
 import IPRADerivations.Analysis.Polynomials.Horner.MonicDivision.RationalScalarCompression
 import IPRADerivations.Analysis.Polynomials.RootFinding.Reconstruction.MonicReduction.GaussianRationalMonicSameDegree
 import IPRADerivations.Analysis.Polynomials.CompanionMatrices.RationalMonicEulerQuotient
@@ -19,14 +20,14 @@ open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open GaussianPolynomialDeterminantTerms (cell)
 open GaussianPolynomialMonicCompanion (monic_head monic_tail monic_length values_lookup)
 open GaussianRationalEulerDerivative (eulerCoefficients euler_length euler_coefficient)
-open GaussianRationalHorner (qzero qmul qmul_canonical represents_congr zero_represents ofGaussian_canonical)
+open GaussianRationalHorner (qzero qmul qmul_canonical ofGaussian_canonical)
 open GaussianRationalLinearProduct (add_sub_right)
 open GaussianRationalMetric (qsub)
 open GaussianRationalMonicSameDegree (coefficient)
-open GaussianRationalNaturalScale (naturalPoint natural_point_represents natScale_congr natScale_zero natScale_as_product)
+open GaussianRationalNaturalScale (naturalPoint natural_point_ne_zero natScale_congr natScale_zero natScale_as_product)
 open GaussianRationalPolynomialProductDegree (multiply_nonzero)
 open GaussianRationalSyntheticDivision (qmul_congr qsub_congr qadd_congr qzero_canonical)
-open GaussianReciprocalHorner (qmul_one_right qadd_zero_right numerator_unique)
+open GaussianReciprocalHorner (qmul_one_right qadd_zero_right)
 open RationalGaussianEmbedding (embed embed_canonical scalarZero)
 open RationalIntegerNormalization (positive_form)
 open RationalMonicScalarRemainderSpecialization (scalar_remainder)
@@ -69,24 +70,12 @@ theorem constant (P m : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
     (step.eqTrans (qsub_congr ((entry_congr (.eqRefl E) eq.eqSymm).eqTrans tail)
       (qmul_congr (lead P m) ((entry_congr (.eqRefl C) eq.eqSymm).eqTrans (last P m hm))))))
 
-private theorem natural_ne (m : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
-    Γ ⊢[PRAAx] neg (naturalPoint m ≐ qzero) := by
-  refine .impI ?_
-  let Δ := (naturalPoint m ≐ qzero) :: Γ
-  have eq := numerator_unique qzero _ _ one
-    (represents_congr (Prf.hyp0 : Δ ⊢[PRAAx] _) (GaussianRootAlgebra.equal_refl _)
-      (.eqRefl _) (natural_point_represents m)) (zero_represents _)
-  have re := GaussianRootAlgebra.equal_re eq
-  have h : Δ ⊢[PRAAx] m ≐ zero := by
-    ipra_lc [GaussianRootAlgebra.re_scale,GaussianRootAlgebra.re_one,GaussianRootAlgebra.re_zero] re
-  exact (Common.ne_of_lt hm.wk).impE h.eqSymm
-
 theorem nonzero (P m : PTm n) (hm : Γ ⊢[PRAAx] le one m)
     (h : Γ ⊢[PRAAx] neg (embed (entry P (pred m)) ≐ qzero)) :
     Γ ⊢[PRAAx] neg (zeroAt (element P m) m) := by
   let x := qmul (naturalPoint m) (embed (entry P (pred m)))
   have prod := multiply_nonzero _ _ (ofGaussian_canonical _ _ (le_refl one))
-    (embed_canonical _) (natural_ne m hm) h
+    (embed_canonical _) (natural_point_ne_zero hm) h
   have hi : Γ ⊢[PRAAx] lt (pred m) m := le_congr (positive_form hm) (.eqRefl _) (le_refl m)
   refine .impI (prod.wk.impE ?_)
   have e := (constant P m hm).eqSymm.wk.eqTrans (at_cell _ _ _ Prf.hyp0 hi.wk)

@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeSamplePilot
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeSampleRadius
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianGramPilot
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeSampleOrbitChecks
 
 /-! Recover the grid's inverse-height check from one fixed comparison matrix. No entry bound, marking proof or dimension test needs to be added to the orbit. -/

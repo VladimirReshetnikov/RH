@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,489 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,476 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -160,6 +160,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Compute the two selected block multipliers](SpreadIndexUniformPrices.lean) and [read back their determinant contribution](SpreadIndexUniformReadback.lean). [Compare the measured bases](SpreadIndexUniformBasis.lean) at the [cost of the reader](SpreadIndexUniformCosts.lean).
 [Verify the local correction](SpreadIndexUniformLocal.lean) [at every prime](SpreadIndexUniformPrime.lean), [assemble the readings](SpreadIndexUniformOrbit.lean) and [derive the regular checks](SpreadIndexUniformWitness.lean) for [the ordinary Gaussian source](OrdinaryQueryUniformSource.lean).
 [Compute the signed radii](SpreadIndexSignedRadii.lean) and [both scalar labels](SpreadIndexUniformQuote.lean). [Zero local correction rows](TerminalRateZeroCorrections.lean) leave [one geometric estimate](SpreadIndexUniformCaps.lean) in [the ordinary criterion](OrdinaryQueryUniformCaps.lean).
+[Use a lower bound for the reference Gram determinant](TerminalLatticeSampleGramFloor.lean) to [control the inverse and independence](SpreadIndexGramControl.lean).
 [Pass the computed allowances to an arbitrary verified orbit](OrdinaryQueryQuotedOrbit.lean) and [apply them to the two average ranges](OrdinaryQueryAverageCaps.lean).
 [Use the ordinary window for selected orbits](OrdinaryQueryCutKernel.lean) and [allow both queries to restrict their supports](OrdinaryQueryCutCaps.lean).
 [Scale the filling to pay both deficits](SpreadIndexAdjustFilling.lean) and [recompute its size bound before pricing the determinant](SpreadIndexAdjustedFrame.lean).

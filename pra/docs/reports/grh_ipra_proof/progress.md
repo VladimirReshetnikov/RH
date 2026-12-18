@@ -9034,3 +9034,7 @@ The invariant reference projection uses `selectedAverageTests`. This distinguish
 ## Make the reserve estimate import its payment lemma
 
 [The reserve calculation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadPacketBudgetReserve.lean) uses `SpreadLinkPayment.main` directly. It now imports the defining module explicitly.
+
+## Use one Gram determinant estimate for independence and the inverse
+
+[The Gram criterion](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexGramControl.lean) uses a lower bound on the determinant of the right table at the selected mesh. It supplies independence and the inverse estimate with a height chosen independently of logarithm precision. The lower bound and the conjugate comparison remain inputs. The [general inverse bounds](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/GaussianGramInverseBounds.lean) and fourteen related modules are now independent of the GRH import tree.

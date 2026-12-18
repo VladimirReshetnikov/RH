@@ -1,5 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeSampleRadius
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalReferenceGramCramer
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramVariation
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianGramApproximateInverse
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianReferenceCramer
 
 /-! Give the inverse a price using only the dimensions, a radius for the original table, and a reciprocal bound for its Gram determinant. -/
 
@@ -57,3 +58,10 @@ theorem height_from_test (Y b m R X H : PTm n) (a : Γ ⊢[PRAAx] entriesBounded
 #print axioms height_from_test
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalLatticeSample
+
+namespace LeanProofs.IPRA.Analysis.GaussianGramEstimates
+
+export LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalLatticeSample
+  (gramRadius subst_gramRadius gram_radius framePrice height_from_determinant height_from_test)
+
+end LeanProofs.IPRA.Analysis.GaussianGramEstimates

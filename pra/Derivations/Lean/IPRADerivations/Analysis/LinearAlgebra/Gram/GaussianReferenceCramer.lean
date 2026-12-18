@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRationalLowerBounds
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalReferenceGramCeiling
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalReferenceGramInverse
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianReferenceCeiling
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianReferenceInverse
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianScalarDeterminantDeficiency
 import IPRADerivations.Analysis.Polynomials.RootFinding.Reconstruction.RootProducts.GaussianRationalRootLogDerivative
 
@@ -59,3 +59,10 @@ theorem height_of_lower (Y b m B U : PTm n) (hb : Γ ⊢[PRAAx] le one B)
 #print axioms height_of_lower
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalReferenceGram
+
+namespace LeanProofs.IPRA.Analysis.GaussianReferenceGram
+
+export LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalReferenceGram
+  (inverse_entries inversePrice subst_inversePrice height_of_lower)
+
+end LeanProofs.IPRA.Analysis.GaussianReferenceGram

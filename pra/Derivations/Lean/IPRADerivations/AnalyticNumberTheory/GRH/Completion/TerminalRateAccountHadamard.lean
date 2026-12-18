@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateAccountMargins
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeSampleGramPrice
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianGramInverseBounds
 
 /-! An a priori bound for the selected Gram determinant which is independent of the greedy rank. The same exponent works on both sides of the determinant. -/
 
