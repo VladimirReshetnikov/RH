@@ -8708,3 +8708,7 @@ Both elaborated alone, exit 0, no warnings, standard axioms; the completion modu
 ## Realize the source dimensions for paired copies
 
 [The seed cell](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisSeedSource.lean) has one marking and no boxes. Each Gaussian copy contributes the full cyclic width and requires two real copies. The source conditions now follow from positivity of the place count. Choosing this cell alone gives no moment or determinant estimates.
+
+## Obtain the local index from two blocks of congruences
+
+[Two blocks of rows modulo the same prime](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTracePairedRows.lean) supply the doubled exponent. [The ordinary trace lists](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryTraceLists.lean) compute the decoder and reduce the pair geometry to the trace diagrams and lattice tests. The counts against the sample size, reference moments, diagrams and individual estimates are still required.
