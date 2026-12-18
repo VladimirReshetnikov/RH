@@ -9812,3 +9812,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Cover all individual ratios by the same integer
 
 [The constant family](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeConstantRatios.lean) uses a single positive integer with enough valuation at each prime. The finite charges vanish, and a dyadic bound on the integer gives the required real price for every slot.
+
+## Reach the scalar comparison from the two heights and short estimates
+
+[The signed cutoff theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexSignedHeights.lean) uses the two inequalities from the diagram calculation along with the projected covolume, short columns, local action, rank and sample tests. All estimates use the same normalized level.
