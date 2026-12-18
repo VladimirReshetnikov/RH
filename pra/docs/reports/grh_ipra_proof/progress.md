@@ -8306,3 +8306,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Control approximate rotations without knowing the target norm
 
 [The operator estimate](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalHilbertSchmidtOperator.lean) bounds the loss when a rotation has Hilbert–Schmidt defect at most one eighth. [Absorbing the unknown norm](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRotationControl.lean) reduces the computed rotation allowance to a sampled mass bound and the sum of squared discrepancies. [Pointwise bounds](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRotationRows.lean) suffice for this sum.
+
+## Locate both determinant coefficients by bounded search
+
+[A nonzero evaluation finds a nonzero coefficient](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Evaluation/RationalCoefficientEvaluation.lean). [The search applies to the volume and auxiliary factors](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleLive.lean), including the case of zero auxiliary multiplicity. [Positive lower bounds at one compiled sample](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleLiveTargets.lean) suffice for the two witnesses.
