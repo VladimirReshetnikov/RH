@@ -9140,3 +9140,7 @@ For an invertible irreducible companion of degree `d` and positive multiplicity 
 ## Use the geometric allowance in the product test
 
 [The geometric comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateGeometryProduct.lean) shares its four allowance terms and three common denominators with the original joint test. [The selected frame](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexRadii.lean) preserves orbit data and uses the two matrix radii and both computed scalar corrections.
+
+## Separate the primary supports
+
+[The overlap theorem](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteFields/Words/PrimarySeparation.lean) recovers the same field polynomial from either support on a positive-dimensional matrix. [The identity value](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPrimaryIdentity.lean) vanishes except for the companion of `X−1`, where it is the alternating product.
