@@ -9756,3 +9756,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Use the norm identities in the chain's finite comparison
 
 [The squared comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeChainNorm.lean) derives the same scalar price from two proportional squared norms. It permits a signed conductor exponent and obtains nonvanishing from the lift diagrams.
+
+## Share the natural weight formula
+
+[The natural weight formula](../../../Derivations/Lean/IPRADerivations/Foundations/SignedWeightedNatural.lean) identifies the signed sum of weighted natural values with the ordinary natural sum. It is now available independently of the determinant unit fee.

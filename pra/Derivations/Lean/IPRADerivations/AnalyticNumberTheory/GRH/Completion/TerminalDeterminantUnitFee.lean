@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.SignedWeightedNatural
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalDeterminantUnitSum
 
 /-! Insert the full unit correction at a clearing denominator divisible by the far factorial. Its contribution to the price can be evaluated before the residual row is chosen. -/
@@ -10,7 +11,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalDeterminantProduct
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.SumTactics (inst2_mul inst2_zero)
+open LeanProofs.IPRA.Foundations.SignedWeightedNatural (natural_weight)
 open Products (fact)
 open SignedGammaWindowSelection.Grid (scalarAt)
 open TerminalOriginalGainTranspose (allUnits)
@@ -25,16 +26,6 @@ def clearing (z : SourceData) (A : PTm 1) := fact z.far*A
 
 def correction (z : SourceData) (A r : PTm 1) (R : ZB) :=
   copies (ZB.ofNat (units z)) (A*r*z.lifts*z.rank) + R
-
-private theorem natural_weight (f w : PTm 2) (N y : PTm 1) :
-    ZT.toZ Γ ((weighted (ZB.ofNat f) w).sum N y) =
-      Groth.ι (Q.mk Γ (ap2 (sumF (f*w)) N y)) := by
-  rw [← ZB.toZ_sum_ofNat]
-  apply ZB.toZ_sum_congr
-  ipra_enter [_hi]
-  apply ZT.derive
-  simp only [weighted,ZB.ofNat,ZB.toZ_val,inst2_mul,inst2_zero,Q.mk_mul,Q.mk_zero,map_mul,map_zero]
-  ring
 
 theorem correction_sum (z : SourceData) (A r : PTm 1) (R : ZB) (w : PTm 2) (N : PTm 1)
     (hQ : Γ ⊢[PRAAx] le one z.conductor)
