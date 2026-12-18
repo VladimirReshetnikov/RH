@@ -10746,3 +10746,7 @@ Inputs left: reduced rows per form in the residue packet, the order condition, t
 ## Rational corrections
 
 [The scalar theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexTwistTarget.lean) now asks for one rational correction per lift, shared across primes. The price uses its finite part. The signed row charges the valuation of the product with the local level factor.
+
+## Exact volume comparison
+
+[The quotient identity](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCalibratedRatio.lean) reduces two calibrated volumes to the scalar ratio raised to the common dimension times the product of step ratios. This calculation takes place before passing to valuations.
