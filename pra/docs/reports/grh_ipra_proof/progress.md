@@ -9304,3 +9304,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Compare both volume estimates with the graph divisor
 
 [The measured Gram lower bound](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMeasuredGramFloor.lean) clears the measured matrix by its graph divisor. [The measured cap](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMeasuredCap.lean) and [the reader cap](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Determinants/RationalEmbedding/RationalReaderProduct.lean) give a necessary comparison with the source volume divided by the square of that divisor.
+
+## Isolate the harmonic error and the cost of rounding the target
+
+[The split prime sum](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexSourceSplit.lean) separates the mesh-weighted main term from the prime indicator sum. [The rounded target bound](../../../Derivations/Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalLogarithmFloorBound.lean) allows a new scale and charges a single extra unit for the floor.
