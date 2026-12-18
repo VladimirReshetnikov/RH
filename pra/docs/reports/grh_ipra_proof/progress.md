@@ -9312,3 +9312,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Cancel the common all-unit term
 
 [The arithmetic balance](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRatePrimeCancellation.lean) contains the class-one sum and the mesh error. [Its logarithm comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRatePrimeTest.lean) directly implies the scaled product test. [The measured specialization](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexMeasuredRate.lean) supplies the scheduled horizon and accepts a bound for one input column. The resulting balance remains to be proved.
+
+## Verify necessary tests for both measured and fixed-reader products
+
+[The measured lower estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexMeasuredFloor.lean) applies to the exact product and its source-volume variant. [The reader variant](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexReaderFloor.lean) uses its own horizon. These tests can rule out proposed estimates when the graph divisor is too small.
