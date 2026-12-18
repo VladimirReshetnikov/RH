@@ -10704,3 +10704,7 @@ None of the inputs is produced.
 ## One root for a family of prescribed powers
 
 [The specialization theorem](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Valuations/CyclotomicPowers/Specialization.lean) uses the concrete cyclotomic generator. For a list of exponents between one and M, one computed root meets the individual and summed cost bounds at the prescribed powers with a shared error. The height bound depends on M and the total allowance, independently of the family size.
+
+## A single row of a proper companion block
+
+[The primary line theorem](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteFields/Words/PrimaryLine.lean) cancels the first-row average for an invertible companion block with a nonempty quotient. The proof passes through the full rectangle, reindexes it and cancels the uniform repeats.

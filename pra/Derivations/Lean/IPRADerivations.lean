@@ -15963,6 +15963,8 @@ import IPRADerivations.Algebra.FiniteFields.Words.PrimaryTriangular
 import IPRADerivations.Algebra.FiniteFields.Words.PrimaryCompanion
 import IPRADerivations.Algebra.FiniteFields.Words.PrimaryCompanionConstant
 import IPRADerivations.Algebra.FiniteFields.Words.PrimaryCompanionSlice
+import IPRADerivations.Algebra.FiniteFields.Words.PrimaryTwist
+import IPRADerivations.Algebra.FiniteFields.Words.PrimaryLine
 import IPRADerivations.Algebra.FiniteFields.Words.PrimaryConjugation
 import IPRADerivations.Algebra.FiniteFields.Words.CompanionOne
 import IPRADerivations.Algebra.FiniteFields.Orbits.OrbitReduction
