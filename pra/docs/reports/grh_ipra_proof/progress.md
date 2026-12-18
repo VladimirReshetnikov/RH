@@ -8101,7 +8101,7 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 
 ## Relative ranks and translations on the product group
 
-[Both translations and relative position split](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixTupleCartesian.lean) under the row permutation. [Recoding each factor](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSingularCodeMove.lean) gives the same two actions used in the local estimates. [Extending the seeds by an identity matrix](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOrbitLift.lean) preserves the lower bound for rank divided by group order after taking the two-sided orbit.
+[Both translations and relative position split](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixTupleCartesian.lean) under the row permutation. [Recoding each factor](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSingularCodeMove.lean) gives the same two actions used in the local estimates. [Extending the seeds by an identity matrix](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOrbitLift.lean) preserves the lower bound for rank divided by group order after taking the two-sided orbit.
 
 ## Where the lifted coefficients vanish
 
@@ -8123,7 +8123,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 
 ## Translation at a specified group element
 
-[Translate on the active fiber](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSupportedTranslation.lean) and [derive the defect and reference identities](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSupportedDefect.lean) at any index satisfying the local covariance assumptions. [The group projection](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSingularCodeFactor.lean) carries conjugation to the corresponding single-level operation.
+[Translate on the active fiber](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSupportedTranslation.lean) and [derive the defect and reference identities](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSupportedDefect.lean) at any index satisfying the local covariance assumptions. [The group projection](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSingularCodeFactor.lean) carries conjugation to the corresponding single-level operation.
 
 ## Compare nonconsecutive samples with the full family
 
@@ -8152,3 +8152,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Extract the finite matrix calculations
 
 [The block and Krylov arguments](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/Krylov/SpreadKrylovPlaces.lean) and [the singularity filter for matrix tuples](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSingularCodeRank.lean) now depend only on general arithmetic. The group construction previously imported 1,045 modules from the GRH directory. Its new import closure contains 461 modules and no GRH dependency.
+
+## Complete the extraction of the matrix actions
+
+[Multiplication and its inverse](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitBesselMultiply.lean) and [projection to one factor](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSingularCodeFactor.lean) now live with the tuple operations. Only the applications import the Bessel address and character estimates.

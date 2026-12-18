@@ -10325,9 +10325,9 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/SpreadSplitPrice`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitPrice.lean) | Prove the exact scaled correlation identity under the character and cancellation inputs, and derive the comparison from upper bounds for individual tallies. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSingularOrigin`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSingularOrigin.lean) | Translate the raw enumeration so the first word is the identity, with explicit inverse rank and selection maps. |
 | [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSingularReindex`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSingularReindex.lean) | Transport two-sided multiplication through survivor rank and selection and prove composition and cancellation. |
-| [`GRH/Completion/SpreadSplitContract`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitContract.lean) | Certify both ranges and inverse identities for the permutations used to average over the split group. |
-| [`GRH/Completion/SpreadSplitPrograms`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitPrograms.lean) | Compile the conjugation, translation and inverse programs in the parameter layout of the class mean. |
-| [`GRH/Completion/SpreadSplitPermutations`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitPermutations.lean) | Prove the two permutation tests and read the translated survivor as the original product. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitContract`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitContract.lean) | Certify both ranges and inverse identities for the permutations used to average over the split group. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitPrograms`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitPrograms.lean) | Compile the conjugation, translation and inverse programs in the parameter layout of the class mean. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitPermutations`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitPermutations.lean) | Prove the two permutation tests and read the translated survivor as the original product. |
 | [`GRH/Completion/SpreadSplitAction`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitAction.lean) | Verify the conjugation action and class invariance of the mean on the actual group. |
 | [`GRH/Completion/SpreadSplitSlots`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitSlots.lean) | Read a list of group indices and its partial inverse as a bounded partial bijection. |
 | [`GRH/Completion/SpreadSplitRestriction`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitRestriction.lean) | Restrict any Gaussian sum to a shared list of indices when its terms vanish outside the list. |
@@ -10581,7 +10581,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/SpreadSplitBesselRows`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselRows.lean) | `SpreadSplit.Bessel.correlation_gram` identifies the double sum with the Gram matrix of the combined operator. |
 | [`GRH/Completion/SpreadSplitBesselCorrelation`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselCorrelation.lean) | `SpreadSplit.Bessel.regular_gram` collapses the other summation order using idempotence of the regular projection. |
 | [`GRH/Completion/SpreadSplitBesselInduced`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselInduced.lean) | `SpreadSplit.Bessel.regular_projection` transfers orthogonality to the weighted action. |
-| [`GRH/Completion/SpreadSplitBesselMultiply`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselMultiply.lean) | `SpreadSplit.Bessel.multiply_perm` constructs left multiplication and its inverse on the nonsingular words. |
+| [`AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitBesselMultiply`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitBesselMultiply.lean) | `SpreadSplit.Bessel.multiply_perm` constructs left multiplication and its inverse on the nonsingular words. |
 | [`GRH/Completion/SpreadSplitBesselAddresses`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselAddresses.lean) | `SpreadSplit.Bessel.multiply_agrees` identifies the two address computations for the same product. |
 | [`GRH/Completion/SpreadSplitBesselIdealRows`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselIdealRows.lean) | `SpreadSplit.Bessel.ideal_match` and `ideal_inverse` prove the coefficient identities for the computed ideal. |
 | [`GRH/Completion/SpreadSplitBesselUnitary`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselUnitary.lean) | `SpreadSplit.Bessel.unitary_canonical` recovers canonical entries of the representation matrices from their multiplication law. |
@@ -14207,7 +14207,7 @@ determinant argument.
   finds these witnesses and leaves at least half the words when
   `2s ≤ p−1`. At a prime the [survivor list](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSingularEnumeration.lean)
   enumerates exactly the tuples acting by permutations at every place.
-  The [split action](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitPermutations.lean)
+  The [split action](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitPermutations.lean)
   computes conjugation and right translation on these indices, with
   the identity at zero. The [level theorem](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitLevel.lean)
   uses the correlation formula and basis counts. Given the Fourier

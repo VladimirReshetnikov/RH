@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.SpreadSingularCodeRank
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitBesselMultiply
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.SpreadSplitBesselMultiply
 import IPRADerivations.Combinatorics.WeightedTests.MatrixTuplePermutation
 
 /-! # Transporting left multiplication through the change of enumeration

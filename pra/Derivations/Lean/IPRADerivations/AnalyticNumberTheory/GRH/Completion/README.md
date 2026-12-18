@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,359 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,353 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -111,8 +111,8 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Check both sets of coefficients from seed ranks](OrdinaryQuerySeeds.lean) in the two ordinary windows.
 [Use only the two single-prime ranks](OrdinaryQueryLocalSeeds.lean) by lifting the seed families.
 [Compare the vector actions](../../ModularArithmetic/MatrixTuples/SpreadSingularCode.lean) to [equate the tests for invertibility](../../ModularArithmetic/MatrixTuples/SpreadSingularTupleValid.lean) and [identify their finite counts](../../ModularArithmetic/MatrixTuples/SpreadSingularCodeRank.lean).
-[Transport translations to the survivor enumeration](SpreadSingularCodeMove.lean).
-[Project simultaneous conjugation to the local group](SpreadSingularCodeFactor.lean).
+[Transport translations to the survivor enumeration](../../ModularArithmetic/MatrixTuples/SpreadSingularCodeMove.lean).
+[Project simultaneous conjugation to the local group](../../ModularArithmetic/MatrixTuples/SpreadSingularCodeFactor.lean).
 [Assemble the orbit and determinant witness](SpreadIndexRegularWitness.lean) using the computed rank and greedy columns.
 [Read a support matrix](SpreadIndexSupport.lean) stored between two other segments of the common polynomial list.
 [Check one template per class](SpreadIndexSupportTemplate.lean) and [insert the measured basis on both sides](SpreadIndexSupportBasis.lean).

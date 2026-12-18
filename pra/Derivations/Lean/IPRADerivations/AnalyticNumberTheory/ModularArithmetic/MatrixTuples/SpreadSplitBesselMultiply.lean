@@ -1,5 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitBesselInduced
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitFrameOrigin
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.SpreadSplitPrograms
 
 /-! Left multiplication on the actual list of nonsingular words.
 Both directions use the same lookup and transport operations
@@ -11,21 +10,8 @@ set_option maxHeartbeats 315000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadSplit.Bessel
 
 open_ipra exports
-open SpreadSingular (survivors subst_survivors)
-open SpreadDualVolume (dimension matrices subst_dimension subst_matrices)
-open LeanProofs.IPRA.Analysis
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalPermutationSum (contract subst_contract range_at inverse_at)
-open GaussianScalarColumnSelection (cell_congr)
-open SpreadSingular (field subst_field groupWord subst_groupWord groupRank subst_groupRank
-  product subst_product identity subst_identity reciprocal subst_reciprocal transportIndex
-  subst_transportIndex word_belongs unit_belongs inverse_belongs rank_word product_congr
-  rank_congr nonempty left_identity right_identity left_inverse right_inverse)
-open SpreadClassPairing (combination)
-open SpreadMatrixTrace (same subst_same read)
-open SpreadProjectionPairing (orthogonal)
-open GaussianRationalRightMapRank (rightMap subst_rightMap)
-open SpreadOrthogonalProjector (adjoint subst_adjoint)
+open SpreadSingular
+open LeanProofs.IPRA.Analysis.GaussianRationalPermutationSum (contract)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

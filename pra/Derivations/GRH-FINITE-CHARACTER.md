@@ -352,7 +352,7 @@ index zero now represents the identity. The
 reads the original matrix table in this order. The conjugation
 program fixes zero and reads the conjugated word at every index.
 
-[Conjugation and right translation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitPermutations.lean)
+[Conjugation and right translation](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitPermutations.lean)
 permute this interval. Applying conjugation by $g$ and then by
 $j$ gives conjugation by $jg$. The
 [class mean](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitAction.lean)

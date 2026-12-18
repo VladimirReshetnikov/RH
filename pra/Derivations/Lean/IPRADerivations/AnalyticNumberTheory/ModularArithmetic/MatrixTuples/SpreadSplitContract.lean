@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.SpreadSingularReindex
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadClassAction
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.GaussianRationalPermutationSum
 
 /-! A pair of inverse multipliers permutes the actual survivor
 indices. The programs may store the multiplier data with any

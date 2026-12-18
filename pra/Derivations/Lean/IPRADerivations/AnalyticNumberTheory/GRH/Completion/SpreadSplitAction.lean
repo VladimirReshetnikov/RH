@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitPermutations
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadClassAction
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.SpreadSplitPermutations
 
 /-! Conjugating first by g and then by j gives conjugation by jg.
 Right translation therefore supplies the permutation required

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitContract
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.SpreadSplitContract
 
 /-! Use the parameter layout of the class action. The conjugation
 program reads the group parameters from x, leaving y available
@@ -59,15 +59,15 @@ theorem reverse_program (p N s g y : PTm n) :
 
 theorem translate_program (p N s g i y : PTm n) :
     Γ ⊢[PRAAx] realizes translate p N s (identity p N s) (groupWord p N s g)
-      (SpreadClassMass.key g i (parameters p N s) y) := by
-  unfold realizes SpreadClassMass.key parameters
+      (pairT g (pairT i (pairT (parameters p N s) y))) := by
+  unfold realizes parameters
   ipra_enter [] using [subst_transportIndex,subst_identity,subst_groupWord]
   ipra_eval [translate,program,subst_transportIndex,subst_groupWord,subst_identity]
 
 theorem undo_program (p N s g i y : PTm n) :
     Γ ⊢[PRAAx] realizes reverseTranslate p N s (identity p N s) (reciprocal p N s (groupWord p N s g))
-      (SpreadClassMass.key g i (parameters p N s) y) := by
-  unfold realizes SpreadClassMass.key parameters
+      (pairT g (pairT i (pairT (parameters p N s) y))) := by
+  unfold realizes parameters
   ipra_enter [] using [subst_transportIndex,subst_identity,subst_groupWord,subst_reciprocal]
   ipra_eval [reverseTranslate,program,subst_transportIndex,subst_groupWord,subst_identity,subst_reciprocal]
 

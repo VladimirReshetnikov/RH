@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitPrograms
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.SpreadSplitPrograms
 
 /-! Right translation and conjugation both permute the full
 survivor interval. Reading a translated index recovers the
@@ -30,7 +30,7 @@ theorem conjugation_perm (p N s g y : PTm n) (f : Γ ⊢[PRAAx] field p N)
 theorem translation_perm (p N s g i y : PTm n) (f : Γ ⊢[PRAAx] field p N)
     (hg : Γ ⊢[PRAAx] lt g (survivors p N s)) :
     Γ ⊢[PRAAx] contract translate reverseTranslate (survivors p N s)
-      (SpreadClassMass.key g i (parameters p N s) y) := by
+      (pairT g (pairT i (pairT (parameters p N s) y))) := by
   have h := word_belongs _ _ _ _ f hg
   have k := inverse_belongs _ _ _ _ f h
   have u := unit_belongs _ _ s f
@@ -46,7 +46,7 @@ theorem word_congr (p N s : PTm n) {i j : PTm n} (h : Γ ⊢[PRAAx] i ≐ j) :
 
 theorem translate_read (p N s g i y j : PTm n) (f : Γ ⊢[PRAAx] field p N)
     (hg : Γ ⊢[PRAAx] lt g (survivors p N s)) (hj : Γ ⊢[PRAAx] lt j (survivors p N s)) :
-    let t := inst2 translate j (SpreadClassMass.key g i (parameters p N s) y)
+    let t := inst2 translate j (pairT g (pairT i (pairT (parameters p N s) y)))
     Γ ⊢[PRAAx] groupWord p N s t ≐ product p N s (groupWord p N s j) (groupWord p N s g) := by
   have h := word_belongs _ _ _ _ f hg
   have k := word_belongs _ _ _ _ f hj
