@@ -8248,3 +8248,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 [TableInternalPowerMap](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/TableInternalPowerMap.lean): `restrict_tablePow`, `coefficientMap_tablePow`, `reductionMap_tablePow`. The residue map of a ramified tower is an instance of the second, not stated separately.
 
 Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound`; no clash of names in the tree. Not cited in the blueprint sections.
+
+## Allow an error in the convolution copies
+
+[Account separately for an additive error and a multiplicative loss](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/OrderBounds/RationalAverageAllowance.lean). [The convolution bound](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalApproximateConvolution.lean) permits a factor of two on the averaged lower estimate and additive error at the raw $b^{-30}$ scale, keeping the required $b^{-12}$ bound.
