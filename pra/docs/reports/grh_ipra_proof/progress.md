@@ -9616,3 +9616,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Form one multiplier for the whole chain
 
 [The multiplier](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalChainMultiplier.lean) is the product of the individual factors and the target-dimension power of the scalar. The valuation formula is additive.
+
+## Recover the local bound on the whole volume ratio
+
+[The signed chain comparison](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalChainCharges.lean) bounds the negative valuation of a volume ratio by the individual signed charges, the scalar charge times the rank and the valuation of one fixed multiplier.
