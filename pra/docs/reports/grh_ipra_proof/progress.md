@@ -9038,3 +9038,11 @@ The invariant reference projection uses `selectedAverageTests`. This distinguish
 ## Use one Gram determinant estimate for independence and the inverse
 
 [The Gram criterion](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexGramControl.lean) uses a lower bound on the determinant of the right table at the selected mesh. It supplies independence and the inverse estimate with a height chosen independently of logarithm precision. The lower bound and the conjugate comparison remain inputs. The [general inverse bounds](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/GaussianGramInverseBounds.lean) and fourteen related modules are now independent of the GRH import tree.
+
+## Weighted form sums as the exponent of the tower projection
+
+[MappedMatrixImage](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/MappedMatrixImage.lean) (general): `array_image_mapped_matrix`, `mapped_matrix_image_entry`. `mappedMatrix` (`TowerMatrixBridge`) and `imageArray` (`Foundations/SequenceImageArray`) are two independent constructions of the entrywise image of a coded matrix; this module relates them. Neither is removed.
+
+[TerminalNullCouplingThetaTowerFormSum](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerFormSum.lean): `tower_projection_of_form_sums`, `tower_projection_of_mapped_forms`. For the exponent given as a weighted sum of form series, the tower hypothesis follows from the equations of the single forms (`homFormInputs`), the Gram routes and the ten conditions on the tower; support, vanishing and normalization are conclusions of `hom_form_sum`.
+
+Twelve modules under `TowerMatrixBridge` were compiled into the local cache for this (12 of 12, none failed); they were not reviewed.

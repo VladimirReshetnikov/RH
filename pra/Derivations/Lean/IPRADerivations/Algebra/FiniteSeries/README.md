@@ -2008,3 +2008,7 @@ summand (`jet_map_word_sum`).
 homomorphism when the defining polynomial has leading coefficient one modulo q and coefficients
 divisible by q above its degree (`tower_residue_hom_of_lead`); the form at q = p^k
 (`tower_residue_hom_prime_power`).
+
+[MappedMatrixImage](MappedMatrixImage.lean): the mapped matrix of `TowerMatrixBridge` is an array of
+images in the sense of `Foundations/SequenceImageArray` (`array_image_mapped_matrix`) and has the
+same entries as `imageArray` (`mapped_matrix_image_entry`).
