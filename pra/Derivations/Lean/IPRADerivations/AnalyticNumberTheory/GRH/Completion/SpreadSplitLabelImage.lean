@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSingularEnumeration
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.SpreadSingularEnumeration
 
 /-! Test membership in a list by bounded search. The
 first position of a listed word gives a short code for it

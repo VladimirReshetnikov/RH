@@ -125,21 +125,21 @@ Evaluating two equal outputs on $X^j v$, in increasing order of $j$,
 recovers $b_{2r},\ldots,b_0$, then $w$. Hence the size of the fibre
 times $p^{2r+1}$ is at most $p^n$.
 
-The [covector bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadKrylovCount.lean)
+The [covector bound](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/Krylov/SpreadKrylovCount.lean)
 `SpreadKrylov.count` is checked in iPRA. In dimension $L+1+k$ it
 bounds the size of a labelled family by $p^k$. The hypotheses require
 distinct covectors modulo $p$ at distinct list positions, common evaluations
 of the covectors, and the prescribed pairings between the probe rows
-and test vectors. The [injection](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadKrylovInject.lean)
+and test vectors. The [injection](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/Krylov/SpreadKrylovInject.lean)
 uses the probe rows in reverse order. For the application above take
-$L=2r$. The [basis version](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadKrylovBases.lean)
+$L=2r$. The [basis version](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/Krylov/SpreadKrylovBases.lean)
 `SpreadKrylov.count_bases` now derives the bound from the matrix
 conditions. Write $U$ for the coordinate reader (the inverse basis
 matrix) and $Y$ for the matrix of $X$ in this basis. The
-[coordinate calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadKrylovCoordinates.lean)
+[coordinate calculation](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/Krylov/SpreadKrylovCoordinates.lean)
 uses $UX=YU$ and a starting vector with coordinates $(1,0,\ldots,0)$.
 Number the chain from $0$ to $L$, placing the extra $K$ coordinates
-at level $r$. The [cut condition](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadKrylovCut.lean)
+at level $r$. The [cut condition](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/Krylov/SpreadKrylovCut.lean)
 requires that from levels $≤j$ to levels $>j$ the only possible
 entry of $Y$ is the chain entry in row $j+1$, column $j$.
 The proof uses a common orbit, its coordinates in each basis, and
@@ -180,17 +180,17 @@ descent, so the latter vanishes too. This includes $t=r$ since
 the cut at $r$ has no entry from $K$ into the next level.
 Consequently $Ub$ needs only $r+k$ scalars.
 
-The [auxiliary vector calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadKrylovAuxiliary.lean)
+The [auxiliary vector calculation](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/Krylov/SpreadKrylovAuxiliary.lean)
 `SpreadKrylov.auxiliary` is checked in iPRA. It uses a single orbit
 and its coordinates in both bases. The
-[forward calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadKrylovSilent.lean)
+[forward calculation](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/Krylov/SpreadKrylovSilent.lean)
 uses only support through level $r$ and vanishing of the chain
 coordinate there at time zero in the reference basis. The
-[descending induction](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadKrylovWedge.lean)
+[descending induction](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/Krylov/SpreadKrylovWedge.lean)
 works for $L=r+R$ with any $R$, provided each level above $r$
 has just its chain coordinate and the chain entries are units.
 
-**Checked fixed-endpoint count.** [`SpreadKrylov.count_fixed`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadKrylovFixedCount.lean)
+**Checked fixed-endpoint count.** [`SpreadKrylov.count_fixed`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/Krylov/SpreadKrylovFixedCount.lean)
 bounds a list of distinct relative coordinate matrices modulo $p$ by
 $p^{a+k^2}$. The common reference frame supplies $X$, its orbit
 columns, the levels and unit chain coefficients. Each member supplies
@@ -199,7 +199,7 @@ chain vector, the same levels and the same chain coefficients modulo
 $p$. Its last row must vanish off the last chain position. These
 hypotheses even allow singular readers and composite $p≥2$.
 
-The proof [descends directly through the matrix equation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadKrylovVanishing.lean).
+The proof [descends directly through the matrix equation](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/Krylov/SpreadKrylovVanishing.lean).
 For $t$ from $L$ down to $r$, the chain rows $t$ through $L$ of $U$
 vanish on every column $j$ of level at most $t$ except $j=t$.
 At $L$ this follows from the last row. For the induction step the
@@ -210,28 +210,28 @@ $Y_{t+1,t}U_{t,j}$ can survive. The chain coefficient is a unit.
 Thus $U_{t,j}=0$ as required. The case $t=r$ gives the omitted
 block for all $k$ auxiliary columns at once.
 
-The [record](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadKrylovRecord.lean)
+The [record](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/Krylov/SpreadKrylovRecord.lean)
 packs exactly
 
 $$
 r(2r+1)+k(2r+k) = a+k^2
 $$
 
-residues. [Pairing columns](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadKrylovFold.lean)
+residues. [Pairing columns](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/Krylov/SpreadKrylovFold.lean)
 of lengths $j$ and $2r+1-j$ for $1≤j≤r$ gives the first rectangle.
-[Each extra coordinate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadKrylovPanel.lean)
+[Each extra coordinate](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/Krylov/SpreadKrylovPanel.lean)
 contributes $r$ early entries of its column of $U$, its values
 at the $r$ late orbit columns and $k$ extra entries of its column
 of $U$. Equal records give equal orbit columns and complementary
-columns. [Row recovery](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadKrylovUnique.lean)
+columns. [Row recovery](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/Krylov/SpreadKrylovUnique.lean)
 uses the leading units successively, so the two coordinate readers
 agree everywhere. Bounded pigeonhole proves the count.
 
 ### Count the entire list
 
-The [joint injection](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadKrylovJointInject.lean)
+The [joint injection](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/Krylov/SpreadKrylovJointInject.lean)
 pairs the short record with the displaced covector. When the first
-vector is fixed, the [resulting bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadKrylovJointCount.lean)
+vector is fixed, the [resulting bound](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/Krylov/SpreadKrylovJointCount.lean)
 is $p^{k+a+k^2}$. The list may contain the same last covector many
 times. The short record distinguishes its occurrences.
 
@@ -247,7 +247,7 @@ $$
 p^{L+1} B ≤ p^n p^n p^{a+k^2}, \qquad p^a B ≤ p^{n^2}.
 $$
 
-[**`SpreadKrylov.count_matrices`**](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadKrylovPlaceMatrices.lean)
+[**`SpreadKrylov.count_matrices`**](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/Krylov/SpreadKrylovPlaceMatrices.lean)
 proves the latter inequality in iPRA. It uses the following data.
 
 * The first-vector word indexes the original orbit, the reference
@@ -263,7 +263,7 @@ proves the latter inequality in iPRA. It uses the following data.
 
 ## Recover the bound
 
-[**`SpreadKrylov.count_places`**](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadKrylovPlaces.lean)
+[**`SpreadKrylov.count_places`**](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/Krylov/SpreadKrylovPlaces.lean)
 multiplies the local estimates for lists of lengths $B_j$, giving
 $p^{sa}\prod_j B_j ≤ p^{sn^2}$. For a global count $H$ at fixed
 $X,t$, the theorem `level_bound` gives $|V|H ≤ 2|G|$ assuming
@@ -274,7 +274,7 @@ $$
 p^{sn^2} ≤ |G|+D, \qquad (p-1)D ≤ s p^{sn^2}.
 $$
 
-[**`SpreadSingular.count`**](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSingularCount.lean)
+[**`SpreadSingular.count`**](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSingularCount.lean)
 proves the second inequality for a list of distinct tuples. For each
 tuple, supply a place with a kernel vector whose first nonzero entry
 modulo $p$ equals one. No uniqueness of the place or vector is needed.
@@ -283,20 +283,20 @@ Pair the tuple with a free digit $0 ≤ a < p-1$. At the designated
 place, replace the first unit of the kernel vector by $a+1$. Store
 this vector instead of the column at that position. Its first nonzero
 entry identifies the omitted column and recovers $a$. Restore the
-unit and use the [kernel equation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSingularKernel.lean)
+unit and use the [kernel equation](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSingularKernel.lean)
 in each row to recover the missing entry. The other matrices are
 unchanged. Recording the designated place costs the factor $s$.
 This injection works for every $p ≥ 2$, since a normalized pivot
 needs no division. When $s=0$, the list is necessarily empty.
 
-[**`SpreadSingular.level_of_badList`**](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSingularLevel.lean)
+[**`SpreadSingular.level_of_badList`**](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSingularLevel.lean)
 combines this with the product bound and the first inequality.
 
-[**`SpreadSingular.level_of_filter`**](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSingularFilter.lean)
+[**`SpreadSingular.level_of_filter`**](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSingularFilter.lean)
 also discharges the covering inequality when the two lists are
 computed by a test and its complement. The ambient words below
 $p^{sn^2}$ each contain $s$ matrix digits in base $p^{n^2}$. The
-[entry comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSingularWords.lean)
+[entry comparison](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSingularWords.lean)
 shows that the matrices determine their word. Selecting the words
 where the test is nonzero thus gives a list of distinct tuples.
 If each selected tuple supplies a normalized kernel vector at one
@@ -304,7 +304,7 @@ place and $2s ≤ p-1$, at least half the words have test value zero.
 
 ## Which tuples survive the test?
 
-[**`SpreadSingular.volume_bound`**](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSingularDetection.lean)
+[**`SpreadSingular.volume_bound`**](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSingularDetection.lean)
 uses a concrete bounded search. It rejects a word if some matrix
 has a kernel vector whose first nonzero digit is one. The search
 itself returns the place and vector used in the injection. For
@@ -314,37 +314,37 @@ $$
 p^{sn^2} ≤ 2\,\mathrm{survivors}(p,n,s).
 $$
 
-At a prime, [**`SpreadSingular.criterion`**](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSingularCriterion.lean)
+At a prime, [**`SpreadSingular.criterion`**](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSingularCriterion.lean)
 shows that a word passes exactly when every kernel is trivial.
 Here primality matters because normalizing a nonzero vector uses
 the inverse of its first nonzero digit.
 
-To [compute an inverse image](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSingularPreimage.lean)
+To [compute an inverse image](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSingularPreimage.lean)
 under a surviving matrix, prepend the desired target to the list
 of images of the $p^n$ vector words. Two of the $p^n+1$ entries
 agree. Injectivity rules out a collision between two images, so
 the later index gives the desired preimage. The
-[permutation laws](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSingularPermutation.lean)
+[permutation laws](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSingularPermutation.lean)
 include both inverse identities on the vector words.
 
-Finally, [**`enumerate` and `locate_tuple`**](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSingularEnumeration.lean)
+Finally, [**`enumerate` and `locate_tuple`**](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSingularEnumeration.lean)
 show that selection and rank are inverse maps between the survivor
 indices and all bounded tuples acting by permutations at each place.
 Thus the count in the volume bound uses exactly these tuples.
 
 ## From the tuple list to the level test
 
-[Multiplication](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSingularProduct.lean)
+[Multiplication](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSingularProduct.lean)
 acts on each column of the right operand. The
-[composition law](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSingularComposition.lean)
+[composition law](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSingularComposition.lean)
 uses the finite adjoint identity to exchange the two sums.
-To [compute the inverse tuple](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSingularReciprocal.lean),
+To [compute the inverse tuple](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSingularReciprocal.lean),
 use the preimages of the coordinate vectors as columns.
 Both inverse products are the identity.
 
 The first row of a projection is reserved for the identity.
 Let $A$ be the first tuple in the filtered list. The
-[group enumeration](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSingularOrigin.lean)
+[group enumeration](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSingularOrigin.lean)
 sends the tuple $B$ at each index to $BA^{-1}$ and recovers the
 index of $C$ by ranking $CA$. The list size is unchanged and
 index zero now represents the identity. The
@@ -364,10 +364,10 @@ $$
 C=\sum_{g,h\in G}\overline{F(h)} F(ghg^{-1}).
 $$
 
-The [trace pairing](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSingularPairing.lean)
+The [trace pairing](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSingularPairing.lean)
 satisfies $\langle X,AYB\rangle=\langle BXA,Y\rangle$ on all
 matrix tuples. In particular $X$ may be singular. The
-[affine calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSingularAffine.lean)
+[affine calculation](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSingularAffine.lean)
 shows that conjugation sends $I+A$ to $I+gAg^{-1}$. Fix $A$
 on the support and a group element $g$. The
 [scalar calculation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitDual.lean)
@@ -502,10 +502,10 @@ contains the $k$ extra coordinates. All the edges use the
 [same nonzero scalar](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitChainUnits.lean)
 for a given dual test.
 
-For an original orbit $v_t$, the [new columns](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadKrylovOrbit.lean)
+For an original orbit $v_t$, the [new columns](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/Krylov/SpreadKrylovOrbit.lean)
 are computed as $U_i v_t$. The first vector and a matrix intertwining
 identity suffice to transfer the recurrence. Given a reference
-index $b$, the [relative coordinates](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadKrylovOrbitChange.lean)
+index $b$, the [relative coordinates](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/Krylov/SpreadKrylovOrbitChange.lean)
 follow for every column from $U_i=R_i U_b$ modulo $p$.
 The [list test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitChainItem.lean)
 uses one reference selected by the first vector and another by

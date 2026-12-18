@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSingularCodeRank
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.SpreadSingularCodeRank
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitBesselMultiply
 import IPRADerivations.Combinatorics.WeightedTests.MatrixTuplePermutation
 

@@ -8097,7 +8097,7 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 
 ## Match the two local counts of invertible tuples
 
-[The nested and flat matrix codes act alike](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSingularCode.lean). [The two-sided inverse test and the singularity filter agree](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSingularTupleValid.lean). [Recoding via the common tuple word](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSingularCodeRank.lean) identifies the cardinalities and fixes the index of the identity, even though the two orders differ.
+[The nested and flat matrix codes act alike](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSingularCode.lean). [The two-sided inverse test and the singularity filter agree](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSingularTupleValid.lean). [Recoding via the common tuple word](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSingularCodeRank.lean) identifies the cardinalities and fixes the index of the identity, even though the two orders differ.
 
 ## Relative ranks and translations on the product group
 
@@ -8148,3 +8148,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 [TablePowerConstant](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/TablePowerConstant.lean): for a table context modulo q and a term k with q | k+1, f^(k+1) is the constant table f(0)^(k+1) (`table_power_constant`), so a table with zero constant term has f^(k+1) = 0 (`table_power_nilpotent`). `table_power_at_zero` gives the constant term of any power. Same method as `table_power_one`: zero slope by the power rule, then uniqueness from the constant term.
 
 Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives at most `propext`, `Classical.choice`, `Quot.sound`; no clash of names in the tree. Not cited in the blueprint sections.
+
+## Extract the finite matrix calculations
+
+[The block and Krylov arguments](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/Krylov/SpreadKrylovPlaces.lean) and [the singularity filter for matrix tuples](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSingularCodeRank.lean) now depend only on general arithmetic. The group construction previously imported 1,045 modules from the GRH directory. Its new import closure contains 461 modules and no GRH dependency.

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSingularPairing
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.SpreadSingularPairing
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadDualProduct
 
 /-! At a fixed group element g and dual matrix X, move

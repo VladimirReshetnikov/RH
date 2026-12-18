@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBesselCofinal
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadDualVolume
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.Krylov.SpreadDualVolume
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadLevelScale
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborOrdinaryRank
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitLabelTotient

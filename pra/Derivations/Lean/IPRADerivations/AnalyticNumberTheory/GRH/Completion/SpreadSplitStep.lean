@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitOrbit
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSingularAffine
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.SpreadSingularAffine
 
 /-! Encode a translation by a scalar multiple of a support word.
 Read the formula on every digit, including indices outside the

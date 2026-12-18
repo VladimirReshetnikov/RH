@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitStep
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSingularPairing
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.SpreadSingularPairing
 
 /-! Pass affine changes of vector words through a row and a
 finite sum. The row takes its scalar on the left, and the

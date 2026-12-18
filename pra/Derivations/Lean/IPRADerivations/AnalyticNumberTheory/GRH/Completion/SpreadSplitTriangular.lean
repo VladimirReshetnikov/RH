@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitLayout
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSingularAffine
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.SpreadSingularAffine
 
 /-! A strictly upper triangular perturbation of the identity
 acts by a permutation. At the last nonzero digit of a kernel

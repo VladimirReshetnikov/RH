@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrbitLift
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQuerySeeds
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSingularCodeRank
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.SpreadSingularCodeRank
 
 /-! # Two single-prime rank bounds for the ordinary coefficient tests
 

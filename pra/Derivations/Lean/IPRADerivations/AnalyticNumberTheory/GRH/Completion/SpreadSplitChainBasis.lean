@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadKrylovOrbitChange
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.Krylov.SpreadKrylovOrbitChange
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitChainUnits
 
 /-! For an accepted basis, test only the change of matrix and the

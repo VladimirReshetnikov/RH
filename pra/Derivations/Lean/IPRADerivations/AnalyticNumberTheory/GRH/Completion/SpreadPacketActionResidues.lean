@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadPacketActionAmbient
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSingularReindex
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.SpreadSingularReindex
 
 /-! Implement class translation and left division on the actual residual matrix group. The row addresses are the ranks in the survivor enumeration normalized to put the identity at zero. -/
 

@@ -1,5 +1,5 @@
 import IPRADerivations.Algebra.PolynomialWords.RootCount
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSingularEnumeration
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.SpreadSingularEnumeration
 
 /-! Enumerate the linear factors of X^M - 1 by their constant
 terms. The filtered size is the existing root count, so at most

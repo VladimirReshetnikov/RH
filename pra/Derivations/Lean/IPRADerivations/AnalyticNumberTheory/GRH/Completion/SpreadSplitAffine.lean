@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitFourier
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSingularAffine
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.SpreadSingularAffine
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitAction
 
 /-! Evaluate the conjugation program on the index of I+A.

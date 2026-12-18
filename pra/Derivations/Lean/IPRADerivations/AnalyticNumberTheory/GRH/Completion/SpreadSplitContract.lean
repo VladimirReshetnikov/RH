@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSingularReindex
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.SpreadSingularReindex
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadClassAction
 
 /-! A pair of inverse multipliers permutes the actual survivor
