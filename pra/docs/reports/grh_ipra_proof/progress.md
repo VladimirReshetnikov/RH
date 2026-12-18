@@ -10734,3 +10734,7 @@ Inputs left: reduced rows per form in the residue packet, the order condition, t
 ## Sparse matrix polynomials
 
 [Collecting matrix monomials](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Horner/SparseMatrices/Evaluation.lean) into a coefficient table preserves integrality and evaluation. This includes repeated powers and an empty list, as needed when treating one coordinate at a time.
+
+## Line cancellation in an adapted basis
+
+[The primary line sum](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteFields/Words/PrimaryProperLine.lean) vanishes for each primary label when a basis fixing the first vector exhibits a proper companion block.

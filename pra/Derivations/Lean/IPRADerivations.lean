@@ -714,6 +714,8 @@ import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.Packe
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.PackedShearSplit
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.PackedShearFrame
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.PackedShearLine
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.PackedShearIndices
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.PackedShearBasis
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.ColumnCompanionCoset
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.PackedKrylovColumns
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.PackedKrylovPair
@@ -15974,6 +15976,7 @@ import IPRADerivations.Algebra.FiniteFields.Words.PrimaryCompanionConstant
 import IPRADerivations.Algebra.FiniteFields.Words.PrimaryCompanionSlice
 import IPRADerivations.Algebra.FiniteFields.Words.PrimaryTwist
 import IPRADerivations.Algebra.FiniteFields.Words.PrimaryLine
+import IPRADerivations.Algebra.FiniteFields.Words.PrimaryProperLine
 import IPRADerivations.Algebra.FiniteFields.Words.PrimaryConjugation
 import IPRADerivations.Algebra.FiniteFields.Words.CompanionOne
 import IPRADerivations.Algebra.FiniteFields.Orbits.OrbitReduction
@@ -23548,6 +23551,7 @@ import IPRADerivations.Foundations.SignedSampledColumns
 import IPRADerivations.Foundations.SignedReindex
 import IPRADerivations.Foundations.SignedInjection
 import IPRADerivations.Foundations.SignedBlocks
+import IPRADerivations.Foundations.SignedSplit
 import IPRADerivations.Foundations.SignedBalancedSums
 import IPRADerivations.Foundations.SignedFiberSquares
 import IPRADerivations.Foundations.SignedFiberNorm
