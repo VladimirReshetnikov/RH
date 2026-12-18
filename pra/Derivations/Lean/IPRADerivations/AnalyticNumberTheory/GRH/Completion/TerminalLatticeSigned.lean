@@ -20,7 +20,7 @@ open Primes (prime)
 open RationalGaussianEmbedding (embed embed_one)
 open RationalMonicScalarNorm (multiplicationMatrix)
 open RationalPrimeValuation (ratio)
-open RationalScalarPowerGaussianEmbedding (power power_zero power_succ subst_power)
+open RationalScalarPowerGaussianEmbedding (power)
 open SignedGammaWindowSelection.Grid (scalarAt)
 open TerminalIndexedAction (action)
 open TerminalIndexedMatrix (same lift mul trans symm compose refl subst_same subst_mul)
@@ -32,15 +32,8 @@ open TerminalOriginalPrimeExponent (SourceData)
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem ratio_signed (p a b j : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
-    Γ ⊢[PRAAx] power (ratio p a b) j ≐ ratio p (j*a) (j*b) := by
-  ipra_induct_upto j (by trivial) using [subst_power]
-  · refine (power_zero _).eqTrans ?_
-    ipra_rw [zero_mul a,zero_mul b]
-    exact (ratio_one _).eqSymm
-  · ipra_step [ih,_hi] with [hp] using [Fermat.subst_prime,subst_power]
-    refine (power_succ _ _).eqTrans ((RationalAlgebra.multiply_congr ih (.eqRefl _)).eqTrans
-      ((TerminalIndexedRatio.add _ _ _ _ _ hp).eqTrans ?_))
-    ipra_rw [succ_mul (var 0 : PTm (n+1)) (Syn.shift a),succ_mul (var 0 : PTm (n+1)) (Syn.shift b)]
+    Γ ⊢[PRAAx] power (ratio p a b) j ≐ ratio p (j*a) (j*b) :=
+  RationalRatioPowers.raise_ratio p a b j hp
 
 def gainPos (s : SourceData) (r : PTm 1) (p x : PTm n) :=
   (scalarAt r x + scalarAt r x) * (s.rounded.val p x).neg

@@ -9832,3 +9832,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Assemble the five rows on the lift schedule
 
 [Indexed valuation bounds](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeIndexedValuation.lean) pay for the two local errors from one small multiplier. [The scheduled estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeRatioRows.lean) combines them with the norm and pairing estimates. A [cyclic difference determinant](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCyclicValuation.lean) costs at most the dimension times the order valuation, assuming local integrality and no fixed vectors. The comparison with the arithmetic evaluations still has to be supplied.
+
+## Share the signed prime ratio calculation
+
+[Prime ratios](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/RatioPowers.lean) now supply one induction for both the reciprocal and lattice calculations. Raising the normalized code to a natural power scales both exponents, including a possible denominator.
