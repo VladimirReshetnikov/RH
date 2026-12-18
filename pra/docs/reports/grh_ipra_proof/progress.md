@@ -9124,3 +9124,7 @@ Remaining hypotheses, one object each: the root (field k), the labels and residu
 ## Compute the squared norm of the primary weight
 
 For an invertible irreducible companion of degree `d` and positive multiplicity `r`, [the norm identity](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPrimaryNorm.lean) gives `(p^(d*r) − 1) * ∑ primary² = r * |GL(d*r,p)|`. The profile, support, cancellation and top-value inputs are now proved for this weight.
+
+## Separate the ordinary frame conditions
+
+[The calibrated input](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCalibratedInput.lean) uses the orbit for the rank inequalities and checks addresses on the original list. [An identity dictionary](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexBoundedAddresses.lean) bounds all addresses when that list is nonempty. [The remaining estimates](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexQuoteRemainder.lean) are the two strict margins, two sampled sides and geometry once input and frame have been established.

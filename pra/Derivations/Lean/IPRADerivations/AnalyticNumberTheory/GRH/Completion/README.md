@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,503 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,506 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -165,6 +165,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Extend the mirror by the identity](SpreadIndexMirrorPrefix.lean), [verify the rational suffix](SpreadIndexMirrorSuffix.lean) and [compute the calibration from a generator](SpreadIndexMirrorCalibration.lean).
 [Reserve the calibration mesh](SpreadIndexMirrorReserve.lean) and [choose a conjugating image from the split list](SpreadIndexMirrorSplit.lean).
 [Transport the packet addresses](SpreadIndexMirrorAddresses.lean) and [derive the calibrated tests from the original side](SpreadIndexCalibratedAddresses.lean).
+[Bound the original addresses](SpreadIndexBoundedAddresses.lean), [apply the rank and field checks](OrdinaryQueryCalibratedInput.lean) and [separate the remaining estimates](SpreadIndexQuoteRemainder.lean).
 [Pass the computed allowances to an arbitrary verified orbit](OrdinaryQueryQuotedOrbit.lean) and [apply them to the two average ranges](OrdinaryQueryAverageCaps.lean).
 [Use the ordinary window for selected orbits](OrdinaryQueryCutKernel.lean) and [allow both queries to restrict their supports](OrdinaryQueryCutCaps.lean).
 [Scale the filling to pay both deficits](SpreadIndexAdjustFilling.lean) and [recompute its size bound before pricing the determinant](SpreadIndexAdjustedFrame.lean).
