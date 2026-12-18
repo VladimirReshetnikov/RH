@@ -9828,3 +9828,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Verify the diagram tests on a generated ideal
 
 [Euclidean compression](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalEuclideanDiagram.lean) supplies the Gram and projection identities from stability and a nondegenerate starting basis. For [central convolutions on a generated two-sided ideal](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKernelDiagram.lean) these conditions follow from the orbit construction. The arithmetic comparison of the resulting metrics is still needed.
+
+## Assemble the five rows on the lift schedule
+
+[Indexed valuation bounds](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeIndexedValuation.lean) pay for the two local errors from one small multiplier. [The scheduled estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeRatioRows.lean) combines them with the norm and pairing estimates. A [cyclic difference determinant](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCyclicValuation.lean) costs at most the dimension times the order valuation, assuming local integrality and no fixed vectors. The comparison with the arithmetic evaluations still has to be supplied.
