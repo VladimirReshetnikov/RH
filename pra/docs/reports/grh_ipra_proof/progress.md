@@ -10378,3 +10378,7 @@ Not yet joined to the tower theorems: that needs a lift of the curve table to th
 ## Replace flag and coordinate data with the index comparison
 
 [The window index criterion](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeWindowIndex.lean) removes the supplied flag and coordinates from [the paired theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexTwistTarget.lean). The row span tests still imply the new criterion. The index bound itself remains to be discharged.
+
+## Use a rectangular dual in place of a determinant test
+
+[The dual estimate](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/CrossGramLower.lean) takes a bounded table X and a cross product X*Y sufficiently close to the identity. It gives a lower bound on the Gram determinant of Y from the dimensions and the bound on X alone.
