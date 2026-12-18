@@ -9944,3 +9944,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Compare the raw operators on the sample chart
 
 [The unnormalized local data](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeRawLevels.lean) give the two diagram tests. [Their specialization to the sample](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeNormModels.lean) constructs the two prescribed row comparisons, allowing a precision reserve on the lift rows.
+
+## Specialize both heights to the chart used in the cutoff proof
+
+[The two heights](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeNormHeights.lean) use the sample's actual norm columns. They follow from the model, energy, tail, prime window and scheduled price tests. [The clearing factor](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeFlatSize.lean) for the empty row fits the binary bound using a tighter estimate on the count of places.
