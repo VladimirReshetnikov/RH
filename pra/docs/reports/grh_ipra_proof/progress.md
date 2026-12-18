@@ -10778,3 +10778,7 @@ Inputs left: reduced rows per form in the residue packet, the order condition, t
 ## Compatibility with the geometric comparison
 
 [The reduction to rational inputs](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeScalarReduction.lean) preserves each logarithmic cost and each signed prime entry. The original comparisons therefore transfer at a fixed mesh without new local hypotheses.
+
+## Unconditional line cancellation
+
+[The line radical theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnLineRadical.lean) proves two-sided translated cancellation in every dimension at least two for both tuple ranks. The Krylov prefix construction supplies the adapted basis even when the initial line is unstable.
