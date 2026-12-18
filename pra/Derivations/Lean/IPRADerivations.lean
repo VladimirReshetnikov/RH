@@ -14793,6 +14793,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalColumnMassMaximum
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSelectedMass
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGreedyMass
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalColumnBox
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalColumnMassBound
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalColumnMassRate
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalOrbitMass
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalDualPeak
 import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianColumnTransfer
@@ -17537,6 +17539,7 @@ import IPRADerivations.Analysis.Logarithm.PositiveAxis.Bounds.RationalCyclicLoga
 import IPRADerivations.Analysis.Logarithm.PositiveAxis.Bounds.RationalLogarithmPower
 import IPRADerivations.Analysis.Logarithm.PositiveAxis.Bounds.RationalLogarithmCappedPower
 import IPRADerivations.Analysis.Logarithm.PositiveAxis.Bounds.RationalLogarithmColumnBudget
+import IPRADerivations.Analysis.Logarithm.PositiveAxis.Bounds.RationalLogarithmSquaredCharge
 import IPRADerivations.Analysis.Logarithm.PositiveAxis.Bounds.RationalLogarithmFactorRows
 import IPRADerivations.Analysis.Logarithm.PositiveAxis.Bounds.RationalFinitePartLog
 import IPRADerivations.Analysis.Logarithm.PositiveAxis.Bounds.RationalFinitePartSupport

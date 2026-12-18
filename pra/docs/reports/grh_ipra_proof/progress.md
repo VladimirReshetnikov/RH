@@ -10650,3 +10650,7 @@ None of the inputs is produced. The seed and twist-cycle stages are not written 
 ## Precision for the multiplier in the column budget
 
 [The allowance](../../../Derivations/Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalLogarithmColumnBudget.lean) now uses the precision from the two-sided logarithm enclosure. Any valid upper logarithm for the multiplier can be substituted at a cost of two ticks. One further tick pays for the exponential ceiling.
+
+## Estimate the multiplier from a coordinate radius
+
+[The signed column bound](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalColumnMassRate.lean) charges the dimension together with the fixed factor and twice the logarithmic radius. Four ticks per column cover both conversions. A single signed comparison then suffices for all the required columns.
