@@ -9968,3 +9968,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Reduce the uncorrected Gram bound to a joint index
 
 [The change of norm](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicActionNorm.lean) follows from entrywise equal multiplication actions. [The local comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexNormStacks.lean) uses two changes of columns and one upper bound on the sum of their determinant valuations. It still needs weighted integrality of the changed columns and nonvanishing of the new Gram norm.
+
+## Obtain the derivative and the trace recurrence
+
+[The sum of replaced columns](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/GaussianCharacteristicVariation.lean) satisfies the trace recurrence. [Inserting the identity](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/GaussianCharacteristicDerivative.lean) gives the derivative of the characteristic polynomial.
