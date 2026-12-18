@@ -49,6 +49,25 @@ def cosetCap :=
   let c := (u.cosetSource r).clearing r
   multiply (multiply c c) (bound (natCode one) o.placeCount)
 
+theorem clearedWith_gram (c : PTm 1) {Γ : List (Fm PTm 1)}
+    (hq : Γ ⊢[PRAAx] le two (querySpan r u.data.projection.span).q)
+    (hp : Γ ⊢[PRAAx] le two (querySpan r u.data.projection.span).p)
+    (cols : Γ ⊢[PRAAx] columnGram u.W (querySpan r u.data.projection.span).N u.s) :
+    let a := ((u.clearedWith r c).compressedProjection r).orbit.maps
+    Γ ⊢[PRAAx] matEq (metricGram a.G a.Z a.target a.width)
+      (scaleMat (multiply c c) (identityMat a.width) a.width a.width) a.width a.width := by
+  intro a
+  let e := querySpan r u.data.projection.span
+  let X := realified (Span.normalizedSource c u.W e.N u.s) e.N u.s
+  let g := e.generated X two (u.s*two)
+  have width : a.width = u.s*two := rfl
+  have span : ((u.clearedWith r c).compressedProjection r).projection.span = g := rfl
+  have metric : a.G = g.metric := congrArg Span.metric span
+  have target : a.target = g.target := congrArg Span.target span
+  have cols_eq : a.Z = g.originalColumns := rfl
+  rw [width,metric,target,cols_eq]
+  exact e.normalized_gram c hq hp cols
+
 theorem average_gram {Γ : List (Fm PTm 1)}
     (hq : Γ ⊢[PRAAx] le two (querySpan r u.data.projection.span).q)
     (hp : Γ ⊢[PRAAx] le two (querySpan r u.data.projection.span).p)
@@ -56,18 +75,8 @@ theorem average_gram {Γ : List (Fm PTm 1)}
     let a := (u.averageProjection r).orbit.maps
     let c := u.clearing r
     Γ ⊢[PRAAx] matEq (metricGram a.G a.Z a.target a.width)
-      (scaleMat (multiply c c) (identityMat a.width) a.width a.width) a.width a.width := by
-  intro a c
-  let e := querySpan r u.data.projection.span
-  let X := realified (Span.normalizedSource c u.W e.N u.s) e.N u.s
-  let g := e.generated X two (u.s*two)
-  have width : a.width = u.s*two := rfl
-  have span : (u.averageProjection r).projection.span = g := rfl
-  have metric : a.G = g.metric := congrArg Span.metric span
-  have target : a.target = g.target := congrArg Span.target span
-  have cols_eq : a.Z = g.originalColumns := rfl
-  rw [width,metric,target,cols_eq]
-  exact e.normalized_gram c hq hp cols
+      (scaleMat (multiply c c) (identityMat a.width) a.width a.width) a.width a.width :=
+  u.clearedWith_gram r (u.clearing r) hq hp cols
 
 theorem coset_gram (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) r.N) :
     let a := (u.cosetProjection r).orbit.maps
@@ -83,7 +92,7 @@ theorem coset_gram (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) r.N) :
   have cols := selectedAverageTests_congr_basis eq.eqSymm src.andE₂.andE₂
   exact v.average_gram r fields.andE₁.andE₁ fields.andE₂.andE₁ cols.andE₁
 
-private theorem blank_cap {Γ : List (Fm PTm 1)} {s z f B G Z c P m : PTm 1}
+theorem blank_cap {Γ : List (Fm PTm 1)} {s z f B G Z c P m : PTm 1}
     (gs : Γ ⊢[PRAAx] symmetric G m) (gp : Γ ⊢[PRAAx] positivePivots G m)
     (pr : Γ ⊢[PRAAx] orthProjector G P m)
     (sim : Γ ⊢[PRAAx] matEq (metricGram G Z m s)
@@ -117,6 +126,7 @@ theorem coset_direct {v : PTm 1} (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num
       r.movingInputs (movingOrder r.tailOrder) (fieldDiscriminant r.movingInputs) v :=
   (u.cosetProjection r).direct_of_cap _ _ _ (u.coset_orbit_data r hN) (u.coset_input_cap r hN) test
 
+#print axioms clearedWith_gram
 #print axioms average_gram
 #print axioms coset_gram
 #print axioms coset_input_cap

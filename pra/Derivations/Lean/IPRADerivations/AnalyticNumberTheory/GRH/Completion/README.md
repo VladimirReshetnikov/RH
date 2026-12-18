@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,598 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,600 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -251,6 +251,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Compute both inverse lists](SpreadBasisPairedInputs.lean) from a short class basis. They pass the local input tests at all primes.
 [Use an identity in each colour and determinant position](SpreadBasisIdentityInputs.lean) to supply a short input list of any length.
 [Compute the seed metric and unit bound](SpreadBasisSeedMetric.lean).
+[Read the full seed integrally](SpreadBasisSeedReadout.lean) and [clear the source using the group order times a known denominator](OrdinaryQueryIntegralSource.lean).
 [Bound the original coset input columns](OrdinaryQueryCosetGram.lean) using the clearing multiplier and place count.
 [Price the scaled columns from the clearing logarithm](OrdinaryQueryClearingPrice.lean).
 [Prove positivity in the source metric](SpreadBasisSourceMetric.lean). [Construct a spanning family of short ramified columns integral in the computed frames at every prime](SpreadBasisShortSource.lean).

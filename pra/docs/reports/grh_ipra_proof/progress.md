@@ -9356,3 +9356,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Remove the selected rank from the sufficient prime estimate
 
 [The centered calculation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateCenteredPayment.lean) pays for columns, rounding and the complementary jet gap, leaving an inequality independent of the rank at fixed mesh and horizon. [The two-query reduction](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPrimeRemainder.lean) requires this inequality at the scheduled precision together with a bound on each clearing logarithm. These remain hypotheses.
+
+## Control the scale of an integral source
+
+[Isometric extension](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIntegralIsometry.lean) allows the transpose of the full seed to replace a rational left inverse of a selected subset. [The integral source](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryIntegralSource.lean) now needs only the group order times a denominator of the given matrix.

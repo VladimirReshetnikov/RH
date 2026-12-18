@@ -43,7 +43,7 @@ def clearing :=
   LocalLift.readoutScale h.shape h.rows h.cell h.size o.placeCount
     (interior S cutoffCoordinate t D) h.classes (u.s*two) (natCode e.N) (realified u.W e.N u.s) (e.N*two)
 
-def cleared : GaussianWitness :=
+def clearedWith (c : PTm 1) : GaussianWitness :=
   let a := u.data
   let e := querySpan r a.projection.span
   let S := r.movingInputs
@@ -51,7 +51,6 @@ def cleared : GaussianWitness :=
   let D := fieldDiscriminant S
   let o := TerminalGainCofinalSource.data S cutoffCoordinate t a.M (level S cutoffCoordinate t D)
   let h := a.src
-  let c := u.clearing r
   let src := { h with Y := unitClasses h.shape h.rows h.classes
                       X := unitFactors h.size o.placeCount h.classes }
   let lift := LocalLift.fromReadout (sourceIndex o) h.shape h.rows h.cell h.size o.placeCount
@@ -59,6 +58,8 @@ def cleared : GaussianWitness :=
   let p := { a.projection with scale := multiply a.projection.scale (reciprocal c) }
   { u with W := Span.normalizedSource c u.W e.N u.s
            data := { a with src := src, projection := p, lift := lift } }
+
+def cleared := u.clearedWith r (u.clearing r)
 
 theorem clearing_nonzero {Γ : List (Fm PTm 1)} :
     Γ ⊢[PRAAx] nonzero (u.clearing r) := by
@@ -103,16 +104,33 @@ theorem raw_formula :
            (SpreadColumnBasis.sourceBase h.size f h.height) z h.classes (natCode e.N)
            (realified u.W e.N u.s) (e.N*two) (u.s*two)) := rfl
 
-theorem raw_of_shape
+theorem raw_of_lift (c : PTm 1)
     (h : [r.supplyGuard r.tailOrder] ⊢[PRAAx] u.sourceShape r)
-    (power : [r.supplyGuard r.tailOrder] ⊢[PRAAx] le one u.data.frame.power) :
-    [r.supplyGuard r.tailOrder] ⊢[PRAAx] (u.cleared r).rawSource r := by
+    (power : [r.supplyGuard r.tailOrder] ⊢[PRAAx] le one u.data.frame.power)
+    (lift : let e := querySpan r u.data.projection.span
+            let S := r.movingInputs
+            let t := movingOrder r.tailOrder
+            let D := fieldDiscriminant S
+            let a := u.data.src
+            let o := TerminalGainCofinalSource.data S cutoffCoordinate t u.data.M (level S cutoffCoordinate t D)
+            let f := o.placeCount
+            let z := interior S cutoffCoordinate t D
+            let I := sourceIndex o
+            let X := Span.normalizedSource c u.W e.N u.s
+            let Γ := [r.supplyGuard r.tailOrder]
+            (Γ ⊢[PRAAx] le one (I.steps*I.b)) →
+            (Γ ⊢[PRAAx] SpreadColumnBasis.sourceConditions a.shape a.rows a.cell a.size f a.height
+              a.box z a.classes (u.s*two)) →
+            (Γ ⊢[PRAAx] (LocalLift.fromReadout I a.shape a.rows a.cell a.size f a.classes (u.s*two)).rawTests
+              I a.shape a.rows a.cell (unitClasses a.shape a.rows a.classes)
+              (unitFactors a.size f a.classes) a.size f (SpreadColumnBasis.sourceBase a.size f a.height)
+              z a.classes (natCode e.N) (realified X e.N u.s) (e.N*two) (u.s*two))) :
+    [r.supplyGuard r.tailOrder] ⊢[PRAAx] (u.clearedWith r c).rawSource r := by
   let S := r.movingInputs
   let t := movingOrder r.tailOrder
   let D := fieldDiscriminant S
   let w := (projected r ((u.generated r).weighted.model r)).orbit
   let o := TerminalGainCofinalSource.data S cutoffCoordinate t u.data.M (level S cutoffCoordinate t D)
-  let e := querySpan r u.data.projection.span
   dsimp only [sourceShape] at h
   ipra_rcases h as ⟨hm,width,shape⟩
   have large := r.supply_large r.tailOrder
@@ -123,14 +141,22 @@ theorem raw_of_shape
   have steps : [r.supplyGuard r.tailOrder] ⊢[PRAAx] le one ((sourceIndex o).steps*(sourceIndex o).b) :=
     Common.one_le_mul _ _ (le_trans (Common.one_le_succ (num 9)) (lifts_large S cutoffCoordinate t large))
       (le_trans hf.andE₁ hf.andE₂)
-  have raw := LocalLift.raw_of_scaled (sourceIndex o) (b := natCode e.N)
-    (Z := realified u.W e.N u.s) (m := e.N*two) steps cond
-    (Span.realified_normalized (u.clearing r) u.W e.N u.s)
+  have raw := lift steps cond
   have shape' : [r.supplyGuard r.tailOrder] ⊢[PRAAx] u.inputShape r := shape
   rw [raw_formula]
   have hm' : [r.supplyGuard r.tailOrder] ⊢[PRAAx] le one u.data.M := hm
   have hw : [r.supplyGuard r.tailOrder] ⊢[PRAAx] le one (u.s*two) := width
   exact .andI hm' (.andI power (.andI hw (.andI shape' raw)))
+
+theorem raw_of_shape
+    (h : [r.supplyGuard r.tailOrder] ⊢[PRAAx] u.sourceShape r)
+    (power : [r.supplyGuard r.tailOrder] ⊢[PRAAx] le one u.data.frame.power) :
+    [r.supplyGuard r.tailOrder] ⊢[PRAAx] (u.cleared r).rawSource r := by
+  apply u.raw_of_lift r _ h power
+  intro e S t D a o f z I X Γ steps cond
+  exact LocalLift.raw_of_scaled I (b := natCode e.N)
+    (Z := realified u.W e.N u.s) (m := e.N*two) steps cond
+    (Span.realified_normalized (u.clearing r) u.W e.N u.s)
 
 theorem source_of_shape (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) r.N)
     (h : [r.supplyGuard r.tailOrder] ⊢[PRAAx] u.sourceShape r)
@@ -142,6 +168,7 @@ theorem source_of_shape (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) r.N
 
 #print axioms clearing_nonzero
 #print axioms normalized_cleared
+#print axioms raw_of_lift
 #print axioms raw_of_shape
 #print axioms source_of_shape
 

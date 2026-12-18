@@ -17,7 +17,8 @@ open LeanProofs.IPRA.Analysis
 open GaussianMatrixEnergy (subst_columnGram subst_stableTranslations subst_ambientKernel)
 open OrdinaryInvolutionQueryRule (Request)
 open OrdinaryInvolutionQueryRule.Request (movingOrder)
-open RationalProjectedEnergy.Regular (ambient_congr)
+open RationalPrimeValuation (nonzero)
+open RationalProjectedEnergy.Regular (Span ambient_congr)
 open RHEndpointUnit (cutoff)
 open SpreadSplit.Bessel (subst_axisSums)
 
@@ -25,10 +26,14 @@ namespace GaussianWitness
 
 variable (u : GaussianWitness) (r : Request)
 
-theorem cleared_compression
+theorem clearedWith_compression {c : PTm 1}
+    (hc : [r.supplyGuard r.tailOrder] ⊢[PRAAx] nonzero c)
     (h : [r.supplyGuard r.tailOrder] ⊢[PRAAx] u.compressionConditions r (u.generated r).W) :
-    [r.supplyGuard r.tailOrder] ⊢[PRAAx] (u.cleared r).compressionConditions r ((u.cleared r).generated r).W := by
-  have eq := (u.cleared_code (Γ := [r.supplyGuard r.tailOrder]) r).eqSymm
+    [r.supplyGuard r.tailOrder] ⊢[PRAAx] (u.clearedWith r c).compressionConditions r ((u.clearedWith r c).generated r).W := by
+  have eq : [r.supplyGuard r.tailOrder] ⊢[PRAAx]
+      (u.generated r).W ≐ ((u.clearedWith r c).generated r).W :=
+    (Span.normalized_compensate u.data.projection.scale u.W
+      (querySpan r u.data.projection.span).N u.s hc).eqSymm
   dsimp only [compressionConditions] at h ⊢
   ipra_rcases h as ⟨gram,stable,traces,moment⟩
   refine .andI ?_ (.andI ?_ (.andI ?_ (ambient_congr eq moment)))
@@ -37,7 +42,7 @@ theorem cleared_compression
   · ipra_rw [eq] at stable using [subst_stableTranslations]
     exact stable
   · dsimp only [compressionSums] at traces ⊢
-    have same : (u.cleared r).reference = u.reference := rfl
+    have same : (u.clearedWith r c).reference = u.reference := rfl
     rw [same]
     split <;> rename_i hcase
     · rw [if_pos hcase] at traces
@@ -46,6 +51,11 @@ theorem cleared_compression
     · rw [if_neg hcase] at traces
       ipra_rw [eq] at traces using [subst_axisSums,subst_ambientKernel]
       exact traces
+
+theorem cleared_compression
+    (h : [r.supplyGuard r.tailOrder] ⊢[PRAAx] u.compressionConditions r (u.generated r).W) :
+    [r.supplyGuard r.tailOrder] ⊢[PRAAx] (u.cleared r).compressionConditions r ((u.cleared r).generated r).W :=
+  u.clearedWith_compression r (u.clearing_nonzero r) h
 
 structure CompressionPlan extends Parameters where
   row : PTm 1
@@ -75,6 +85,7 @@ theorem at_compression (h : u.compressionAt p y) :
   exact check_adjusted_orbit R g p.limit p.precision hN fields.andE₁.andE₁ fields.andE₂.andE₁
     orbit h.andE₂.andE₁ h.andE₂.andE₂
 
+#print axioms clearedWith_compression
 #print axioms cleared_compression
 #print axioms at_compression
 
