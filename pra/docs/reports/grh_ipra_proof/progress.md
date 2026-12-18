@@ -9014,3 +9014,7 @@ Not constructed: the root, the network data, the equation with the gap family.
 ## The tower projection theorems, for any array of residues
 
 `tower_projection_of_projected`, `tower_projection_of_gap_family` and `tower_projection_of_fourier` now take any array Λ' with the hypothesis `arrayImage`, instead of the fixed term `imageArray`. `TowerMatrixBridge` (another session) has its own entrywise image `mappedMatrix`; with the relation as the hypothesis the theorems apply to either term.
+
+## Restrict the average by a numerical test
+
+[The trace of a sign mask](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMaskCount.lean) is the filtered count of its nonzero entries. [A test preserved by the retained translations](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselCutKernel.lean) now gives the moment estimate and normalized traces on any orthonormal basis of the cut whose support meets the threshold. This calculation has no separate rank or projector hypotheses.
