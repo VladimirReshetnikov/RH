@@ -9904,3 +9904,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Recover the factor valuations from a single nonzero product
 
 [One column entry](../../../Derivations/Lean/IPRADerivations/Foundations/SignedColumnEntry.lean) realizes a prescribed sum and hence [the signed price of a rational norm](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/ValuationColumn.lean). [The valuation identity](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicNormValuation.lean) only requires that the final norm be nonzero. It includes a zero middle factor with exponent zero.
+
+## Allow a level factor in the terminal metric
+
+[The corner calculation](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTriangleCorner.lean) and [the level comparison](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCalibratedLevel.lean) include a single extra nonzero scalar in the terminal metric for chains of length at least two. The step comparisons retain their original factors.
