@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **520 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **521 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Main themes
 - [Count the fibers of an incidence matrix](FiniteImageIndicators.lean).
@@ -95,3 +95,4 @@ This directory contains **520 Lean modules** providing cross-domain iPRA infrast
 - [Ceiling division](CeilingDivision.lean) proves `G ≤ D * ceilDiv G D < G + D`, Galois upper/lower bounds, exact division agreement `ceilDiv_exact`, and factored denominator bounds for `ceilDiv G D = quo (G + pred D) D`.
 - [Bounded inverse and cardinality](BoundedInverse.lean) proves via `Core/Pigeonhole` that every bounded injection on `[0, N)` has a primitive-recursive preimage (`bounded_preimage_spec`), every left inverse on `[0, N)` to a self-map of `[0, N)` maps `[0, N)` into `[0, N)` and is a right inverse (`bounded_right_of_left_inv`), and mutually left-inverse maps between `[0, M)` and `[0, N)` force `M = N` (`bounded_injection_le`, `bounded_bijection_card_eq`).
 - [Signed price accounting and tariff selection](SignedPriceAccounting.lean) embeds strict signed order trichotomy and positive multiplier cancellation (`zlt`, `zle_or_zlt`, `zle_cancel_pos_left`, `zle_cancel_pos_right`), determinant basis-change fee invariance (`fee_invariance`, `change_of_basis`, `stack_fee_invariance`, `principal_accounting_fee_invariance`), stack-fee and mesh accounting (`principal_of_stack`, `bound_of_minor`, `fee_mono`, `optimal_stack`, `scalar_eleven`, `net_of_split`), and filtered tariff selection (`filtered_mono`, `filtered_quotient`, `defect_nonneg`, `tariff_le`) in `Prf PRAAx`.
+- [Unsplit net budget, interval enclosures, and defect budget](SignedNetBudget.lean) embeds arbitrary-arity unsplit net budget and enclosure slack tests (`original_netT_iff_maximum`, `original_net_iff_maximum`, `archMaximumT_enclosure_bounds`, `original_net_of_enclosure_maximum`, `enclosure_slack_refinement_terminates`), normalized signed-coefficient interval-sum bounds (`znorm`, `normZB`, `signed_interval_sum_bounds`), the half-unit unsplit-vs-split acceptance separation (`split_witnesses_upper_bound`, `half_unit_unsplit_accepts_split_rejects`), and the cleared schedule defect budget and falsification test (`optimal_row_eq_valuation_plus_defect`, `stack_fee_eq_valuation_plus_defect`, `weighted_defect_sum_decomposition`, `defect_budget_iff_originalNet`, `defect_lower_bound_falsifies_schedule`) in `Prf PRAAx`.
