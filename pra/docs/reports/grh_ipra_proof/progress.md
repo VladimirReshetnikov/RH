@@ -9560,3 +9560,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Retain a reserve in each inverse Hecke estimate
 
 [The inverse calculation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeInverse.lean) keeps twice the unused ramified cost for each rank. [One lift](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeLift.lean) can use this for multiplier transfers. The five families of arithmetic estimates remain premises.
+
+## Cover the squared auxiliary product
+
+[The two scalar heights](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeScalars.lean) follow from an estimate at each lower point of the ramified pairs. The squared product pays the rounded auxiliary fee on the prescribed chart, provided the local and archimedean comparisons hold.

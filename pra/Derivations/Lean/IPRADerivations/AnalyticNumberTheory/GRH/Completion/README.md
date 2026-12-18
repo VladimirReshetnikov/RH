@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,633 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,634 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -269,6 +269,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Reduce the chain volume to one scalar and the individual lifts](TerminalRateHeckeChain.lean).
 [Count the ramified ratios in both scalar estimates](TerminalRateHeckeScalarSize.lean).
 [Reserve the cost of the inverse ratios](TerminalRateHeckeReserve.lean), [combine five families of terms](TerminalRateHeckeValues.lean), [read their signed price at the chosen parameters](TerminalRateHeckeInverse.lean) and [bound one lift](TerminalRateHeckeLift.lean).
+[Bound both the chain scalar and the squared auxiliary scalar](TerminalRateHeckeScalars.lean).
 [Bound the squared logarithm in the single-lift cost](TerminalRateHeckeLog.lean).
 [Bound the original coset input columns](OrdinaryQueryCosetGram.lean) using the clearing multiplier and place count.
 [Price the scaled columns from the clearing logarithm](OrdinaryQueryClearingPrice.lean).
