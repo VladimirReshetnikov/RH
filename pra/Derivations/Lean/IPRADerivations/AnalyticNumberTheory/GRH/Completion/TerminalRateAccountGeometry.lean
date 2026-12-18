@@ -38,7 +38,21 @@ open TerminalRateDirection (amount)
 
 variable {Γ : List (Fm PTm 1)}
 
-def geometryUsing (s : Inputs) (t B D r v : PTm 1) (z : Chart) (b : TerminalLocalHeight.Budget) :=
+/-- The common denominators and the four terms of the joint allowance. -/
+structure Geometry where
+  farFactor : PTm 1
+  levelFactor : PTm 1
+  logFactor : PTm 1
+  covolume : ZT 1
+  debit : PTm 1
+  volume : PTm 1
+  completion : PTm 1
+
+def Geometry.joint (g : Geometry) (b : TerminalLocalHeight.Budget) (u : PTm 1) :=
+  TerminalRateVolumeCancellation.joint b u g.farFactor g.levelFactor g.logFactor
+    g.covolume g.debit g.volume g.completion
+
+def geometryAllowance (s : Inputs) (t B D r v : PTm 1) (z : Chart) : Geometry :=
   let x := cutoffCoordinate
   let p := level s x t D
   let o := data s x t B p
@@ -51,10 +65,13 @@ def geometryUsing (s : Inputs) (t B D r v : PTm 1) (z : Chart) (b : TerminalLoca
   let F := fact L
   let S := fact o.far
   let debit := E*(x*o.base)*totalPlaceCount x*logNum M F p
-  TerminalRateVolumeCancellation.joint b z.auxiliary S E F
-    (ZT.ofNat (K*r)*(ZT.ofNat (main s x t B D M L)-ZT.ofNat debit)+ZT.ofNat (E*F*(two*(r*ℓ))))
-    (K*v*o.lifts*o.rank*amount s x t B D M L) (S*E*F*v*(ℓ+loss s x t B))
-    (completionCost o.far o.base ℓ r v)
+  ⟨S, E, F,
+    (ZT.ofNat (K*r)*(ZT.ofNat (main s x t B D M L)-ZT.ofNat debit)+ZT.ofNat (E*F*(two*(r*ℓ)))),
+    (K*v*o.lifts*o.rank*amount s x t B D M L), (S*E*F*v*(ℓ+loss s x t B)),
+    completionCost o.far o.base ℓ r v⟩
+
+def geometryUsing (s : Inputs) (t B D r v : PTm 1) (z : Chart) (b : TerminalLocalHeight.Budget) :=
+  (geometryAllowance s t B D r v z).joint b z.auxiliary
 
 def geometry (s : Inputs) (t B D r v : PTm 1) (z : Chart) (a : Arch) :=
   let x := cutoffCoordinate

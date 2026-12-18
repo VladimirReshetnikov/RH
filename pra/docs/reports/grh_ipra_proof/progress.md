@@ -9136,3 +9136,7 @@ For an invertible irreducible companion of degree `d` and positive multiplicity 
 ## Price the two radii with the scalar corrections
 
 [The four-factor product](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateRadiiProduct.lean) has total rounding error bounded by `4*(u+1)` for `u` auxiliary columns. [The integer budget test](../../../Derivations/Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalLogarithmBudget.lean) gives sufficient and necessary natural inequalities, separated by the accumulated error and one extra ceiling unit. The inequalities for the actual samples still need proofs.
+
+## Use the geometric allowance in the product test
+
+[The geometric comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateGeometryProduct.lean) shares its four allowance terms and three common denominators with the original joint test. [The selected frame](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexRadii.lean) preserves orbit data and uses the two matrix radii and both computed scalar corrections.
