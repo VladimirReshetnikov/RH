@@ -9340,3 +9340,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Extract the integer budget per column
 
 [The cubic level identity](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateColumnReserve.lean) pays for a column log cost up to one hundred times the place count times the cutoff times the base. The proof uses the ratio between the numerator and denominator of the computed base logarithm.
+
+## Identify the exact signed remainder in the class-one comparison
+
+[The change of variables](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateClassChange.lean) keeps the actual place count. [The discriminant calculation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateClassLedger.lean) tracks the mean discrepancy and the slack from the level estimate. [The resulting equivalence](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateCenteredTest.lean) isolates the signed near and far remainders without dropping either correction.
