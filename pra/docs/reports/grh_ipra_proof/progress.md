@@ -8704,3 +8704,7 @@ Both elaborated alone, exit 0, no warnings, standard axioms; the completion modu
 ## Evaluate the two constants exactly at every precision
 
 [A constant quotient by one](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleConstantQuotient.lean) is independent of the approximate root. [The selected estimates](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexScalarEstimates.lean) are equivalent to the matrix estimates and the two scalar comparisons with their margin gaps. The scalar inequalities still have to be proved for the constructed coefficients.
+
+## Realize the source dimensions for paired copies
+
+[The seed cell](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisSeedSource.lean) has one marking and no boxes. Each Gaussian copy contributes the full cyclic width and requires two real copies. The source conditions now follow from positivity of the place count. Choosing this cell alone gives no moment or determinant estimates.

@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,415 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,416 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -173,6 +173,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Use an identity in each colour and determinant position](SpreadBasisIdentityInputs.lean) to supply a short input list of any length.
 [Prove positivity in the source metric](SpreadBasisSourceMetric.lean). [Construct a spanning family of short ramified columns integral in the computed frames at every prime](SpreadBasisShortSource.lean).
 [Select a short basis at once for all primes](SpreadBasisSourcePivots.lean) and bound the dimension loss.
+[Construct a paired source from the singleton cell](SpreadBasisSeedSource.lean) with arbitrary copy count and full cyclic width.
 [Quantify over primes inside iPRA](SpreadBasisSimultaneous.lean) and [bound the rank at the scheduled level](SpreadIndexSourceBasis.lean).
 [Recover the twisted rectangular measurements from each local frame](SpreadBasisFillingReadout.lean). [Identify their Gram matrix under orthogonal inputs](SpreadBasisFillingGram.lean).
 [Check the actual inverse lists](SpreadBasisOrthogonalUnits.lean) and [obtain independent short integer columns](SpreadBasisIntegerReadout.lean). [Retain at least the Gaussian width at the ordinary query](OrdinaryQueryShortColumns.lean).
