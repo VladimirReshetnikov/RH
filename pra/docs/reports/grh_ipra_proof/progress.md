@@ -9276,3 +9276,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Price a rational logarithm at an arbitrary harmonic mesh
 
 [Common refinement](../../../Derivations/Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalLogarithmHarmonic.lean) gives a logarithm upper bound from a signed harmonic difference with error at most `1/M`. The natural specialization reads the same truncated numerator used in the prime sums. [Scalar pair estimates](../../../Derivations/Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalLogarithmPair.lean) transport rates through normalization and repeated powers.
+
+## Price a finite prime product with signed exponents
+
+[The prime product rule](../../../Derivations/Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalPrimeProductRate.lean) sums the individual logarithm costs. Its harmonic version charges the error on primes only. [Valuation comparison](../../../Derivations/Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalPrescribedRate.lean) permits an upper bound for each signed exponent and carries the logarithm estimate to both scalar multipliers.
