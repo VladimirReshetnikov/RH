@@ -10242,3 +10242,7 @@ Seven modules under `TowerPrescribedPoly` were compiled into the local cache for
 ## Bound selected support masses before translating
 
 [The dual box estimate](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalColumnBox.lean) compares the squared column length and the inverse metric diagonal to a single squared radius. [The orbit estimate](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalOrbitMass.lean) needs this comparison only for the initial block. Isometries preserve each length, and independent column selection introduces no extra loss.
+
+## Cancel directly on an invariant companion block
+
+[Restriction of support](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSupportRestriction.lean) uses a Sylvester equation. [A nonempty proper companion prefix](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPrefixPacket.lean) then gives cancellation over the upper right block for every fixed lower right block. This step needs no hypothesis on the rank or positivity of the translate table.
