@@ -14,56 +14,16 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.SignedPrimeHeight
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.GapDecision (zabs)
-open GRH.SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
-open GRH.TerminalDeterminantProduct (weighted_value)
-open GRH.TerminalGainFold (weighted)
-open GRH.TerminalGainCopies (copies constant_at)
+open GRH.SignedGammaWindowSelection.Grid (scalarAt)
+open GRH.TerminalGainCopies (copies)
 open GRH.TerminalGainPrice (at_shift)
-open GRH.TerminalGainWeight (column size)
+open GRH.TerminalGainWeight (column)
 open PolynomialBisection (zle_congr zle_refl)
 open Primes (prime)
 open Products (fact)
-open RationalLogarithmRate (under)
-open RationalPrimeValuation (value subst_value)
-open RationalSupMetric (numeratorOf denominatorOf)
-
-variable {n : ℕ} {Δ : List (Fm PTm n)}
-
-def multiplierRow (q : PTm 1) : ZB :=
-  let y := value (var 0) (scalarAt q (var 1))
-  ⟨y.pos,y.neg⟩
-
-theorem multiplier_at (q c : PTm 1) (p x : PTm n) :
-    ZT.toZ Δ ((copies (multiplierRow q) c).val p x) =
-      ZT.toZ Δ (ZT.ofNat (scalarAt c x)*value p (scalarAt q x)) := by
-  have h : (multiplierRow q).val p x = value p (scalarAt q x) := by
-    change (value (var 0) (scalarAt q (var 1))).subst ![p,x] = _
-    simp only [subst_value,subst_scalarAt,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
-  rw [copies,weighted_value,constant_at,h]
+open RationalPrimeValuation (value)
 
 variable {Γ : List (Fm PTm 1)} {s : Scale} {M L q X m S E T : PTm 1} {ζ : ZT 1}
-
-def multiplierPrice (s : Scale) (q M X : PTm 1) (ζ : ZT 1) :=
-  under (zabs (numeratorOf q)) (denominatorOf q) (s.U*s.F) ζ ⋏
-  lt (denominatorOf q) s.N ⋏
-  le (size (copies (multiplierRow q) s.c) s.N (var 0)) (s.c*M) ⋏
-  zle (ζ+ZT.ofNat (s.U*s.F)) (ZT.ofNat X)
-
-theorem multiplier_price (hw : s.w = column M L) (hf : s.F = fact L)
-    (ht : Γ ⊢[PRAAx] le one (s.U*s.F)) (hm : Γ ⊢[PRAAx] le one M)
-    (hl : Γ ⊢[PRAAx] le (M*s.N) L)
-    (h : Γ ⊢[PRAAx] multiplierPrice s q M X ζ) :
-    Γ ⊢[PRAAx] bound s (ZT.ofNat zero) (copies (multiplierRow q) s.c) (ZT.ofNat X) := by
-  unfold multiplierPrice at h
-  ipra_rcases h as ⟨arch,cover,mesh,pay⟩
-  refine integral_transfer hw hf ht hm hl arch cover ?_ mesh ?_
-  · unfold clears
-    ipra_enter [_hi,_hp]
-    refine zle_congr ?_ rfl (zle_refl _)
-    rw [multiplier_at,at_shift,at_shift]
-    rfl
-  ipra_zle 𝔞 (s.K*s.U*s.F)*zsl pay
 
 def multiplied (s : Scale) (t f : PTm 2) (q S : PTm 1) :=
   Fm.all (lt (var 0) (Syn.shift s.N) ⟶ prime (var 0) ⟶
@@ -131,7 +91,6 @@ theorem multiplied_family {t f : PTm 2} (hw : s.w = column M L) (hf : s.F = fact
     simpa only [Scale.index,atIndex,scalarAt,subst_le,PTm.subst_mul] using at_index m hl
   exact priced_family hw hu units (multiplier_price col idx hi mi li price) (multiplied_excess cmp)
 
-#print axioms multiplier_price
 #print axioms multiplied_excess
 #print axioms priced_family
 #print axioms multiplied_family

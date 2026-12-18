@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.SignedPrimeIntegral
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.SignedPrimeMultiplierMesh
 import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.SignedPrimeSpecialization
 import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.SignedPrimeProjection
 
@@ -20,7 +20,7 @@ open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open GRH.SignedGammaWindowSelection.Grid (scalarAt)
 open GRH.TerminalGainFold (weighted)
 open GRH.TerminalGainWeight (column size)
-open PolynomialBisection (zle_congr)
+open PolynomialBisection (zle_congr zle_refl)
 open Primes (prime)
 open Products (fact)
 open RationalArithmetic (multiply)
@@ -68,6 +68,11 @@ theorem clears_values (hq : Γ ⊢[PRAAx] nonzero q)
 def mass (s : Scale) (t : PTm 2) :=
   size (row (finiteValues t).finite (finiteValues t).weight) s.N (var 0 : PTm 1)
 
+/-- The mesh may charge either the prime-dependent row or the single
+rational clearing scalar. These options can vary with the index. -/
+def clearingMesh (s : Scale) (t : PTm 2) (q M : PTm 1) :=
+  le (mass s t) (s.c*M) ⋎ le (zabs (numeratorOf q)*denominatorOf q) (pw two M)
+
 theorem cleared_family (hw : s.w = column M L) (hf : s.F = fact L)
     (ht : Γ ⊢[PRAAx] le one (s.U*s.F)) (hm : Γ ⊢[PRAAx] le one M)
     (hl : Γ ⊢[PRAAx] le (M*s.N) L)
@@ -75,7 +80,7 @@ theorem cleared_family (hw : s.w = column M L) (hf : s.F = fact L)
       (s.index.U*s.index.F) ζ)
     (cover : indexed Γ m ⊢[PRAAx] lt (denominatorOf q) s.index.N)
     (tests : indexed Γ m ⊢[PRAAx] clearedValues s.index t q)
-    (mesh : indexed Γ m ⊢[PRAAx] le (mass s.index t) (s.index.c*atIndex M))
+    (mesh : indexed Γ m ⊢[PRAAx] clearingMesh s.index t q (atIndex M))
     (pay : indexed Γ m ⊢[PRAAx] zle (ζ+ZT.ofNat (s.index.U*s.index.F)) (atIndexZ H)) :
     Γ ⊢[PRAAx] (finiteValues t).each s m H := by
   apply factors_of_indexed
@@ -97,8 +102,17 @@ theorem cleared_family (hw : s.w = column M L) (hf : s.F = fact L)
     simpa only [atIndex,scalarAt,subst_le,one,PTm.subst_succ,PTm.subst_zero] using at_index m hm
   have li : indexed Γ m ⊢[PRAAx] le (atIndex M*s.index.N) (atIndex L) := by
     simpa only [Scale.index,atIndex,scalarAt,subst_le,PTm.subst_mul] using at_index m hl
-  refine integral_transfer col idx hi mi li arch cover (clears_values arch.andE₁.andE₁ tests) mesh ?_
-  ipra_zle 𝔞 (s.index.K*s.index.U*s.index.F)*zsl pay
+  have localCap := clears_values arch.andE₁.andE₁ tests
+  have fee : indexed Γ m ⊢[PRAAx] zle
+      (ZT.ofNat (s.index.U*s.index.F)*(ZT.ofNat (s.index.U*s.index.F)*ZT.ofNat zero+
+        ZT.ofNat s.index.K*ζ)+ZT.ofNat (s.index.K*(s.index.U*s.index.F)*s.index.U*s.index.F))
+      (ZT.ofNat (s.index.K*(s.index.U*s.index.F))*atIndexZ H) := by
+    ipra_zle 𝔞 (s.index.K*s.index.U*s.index.F)*zsl pay
+  refine .orE mesh ?_ ?_
+  · exact integral_transfer col idx hi.wk mi.wk li.wk arch.wk cover.wk localCap.wk .hyp0 fee.wk
+  refine of_primes col ?_ (zle_refl _) (clears_le localCap.wk) (zle_refl _)
+  exact integral_transfer col idx hi.wk mi.wk li.wk arch.wk cover.wk
+    (multiplier_clears _ _) (multiplier_mesh _ _ arch.andE₁.andE₁.wk .hyp0) fee.wk
 
 #print axioms value_after_clearing
 #print axioms clears_values

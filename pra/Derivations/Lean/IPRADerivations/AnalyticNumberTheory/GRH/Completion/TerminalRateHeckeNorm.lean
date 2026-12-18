@@ -24,7 +24,7 @@ open RationalLogarithmRate (under under_comparison)
 open RationalPrimeValuation (nonzero)
 open RationalSupMetric (numeratorOf denominatorOf)
 open SignedGammaWindowSelection.Grid (scalarAt)
-open SignedPrimeHeight (Scale atIndex atIndexZ at_index indexed finiteValues clearedValues mass
+open SignedPrimeHeight (Scale atIndex atIndexZ at_index indexed finiteValues clearedValues clearingMesh
   cleared_family)
 open TerminalGainArchJetRowFold (subst_jet)
 open TerminalGainArchScaledJet (jet)
@@ -52,7 +52,7 @@ theorem norm_family (hw : s.w = column M L) (hf : s.F = fact L)
         (atIndex M) (atIndex L) (atIndex E) (atIndex V)) a)
     (cover : indexed Γ n ⊢[PRAAx] lt (denominatorOf q) s.index.N)
     (tests : indexed Γ n ⊢[PRAAx] clearedValues s.index t q)
-    (mesh : indexed Γ n ⊢[PRAAx] le (mass s.index t) (s.index.c*atIndex M)) :
+    (mesh : indexed Γ n ⊢[PRAAx] clearingMesh s.index t q (atIndex M)) :
     Γ ⊢[PRAAx] (finiteValues t).each s n
       (ZT.ofNat β-ZT.ofNat (Y*(u*jet M L E V b+monus f u*jet M L E V w))) := by
   have ri : indexed Γ n ⊢[PRAAx] le (num 5) (atIndex r) := by
