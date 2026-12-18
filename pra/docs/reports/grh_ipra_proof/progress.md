@@ -9668,3 +9668,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Obtain the full and restricted volume factorizations from lift triangles
 
 [The triangle theorem](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalChainTriangle.lean) uses the existing exchange proof. On an invariant subspace it divides by the corresponding starting Gram determinant, and the exponent is the subspace dimension. The local square equations, invariance and single-lift identities are still needed.
+
+## Control prime support by integrality of an ambient action
+
+[The family support bound](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalLiftFamilyTail.lean) uses local integrality of the scaled projector times the operator. Restriction to the stable image introduces no new denominator primes.
