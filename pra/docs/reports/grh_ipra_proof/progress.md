@@ -9716,3 +9716,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Read nonvanishing back from a product
 
 [The product criterion](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/WeightedProductRatio.lean) recovers nonvanishing for every factor of a nonzero rational product. This lets the signed ratio estimate use the nonzero values in the original factorization.
+
+## Retain the contribution of both normalizations
+
+[The scalar price](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalChainScalarPrice.lean) accounts for the signed difference of the two normalization valuations. For a unit on the left and an integral value on the right, the contribution is nonpositive.
