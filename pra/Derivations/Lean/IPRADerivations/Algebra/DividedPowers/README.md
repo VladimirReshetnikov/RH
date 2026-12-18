@@ -1441,3 +1441,7 @@ a coefficient homomorphism, and with reduction of the modulus.
 [TableAntiderivative](TableAntiderivative.lean): `tableAntiderivative`, with slope the given table
 (`slope_table_antiderivative`, `slope_surjective`), and the logarithm of a table whose class is a unit:
 `h` with `h(0) = 0` and `h′·f = f′` (`table_log`, `table_log_of_unit`, `table_log_unique`).
+
+[TablePicard](TablePicard.lean): for every table `a` a table `Z` with `Z(0) = 1` and `Z′ = a·Z`
+(`table_log_derivative_exists`, `table_exp_exists`), built by Picard iteration (`tablePicard`,
+`table_picard_stable`).
