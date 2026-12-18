@@ -9058,3 +9058,7 @@ Twelve modules under `TowerMatrixBridge` were compiled into the local cache for 
 ## Pack the first R classes of a uniform partition
 
 [The common-size class coordinates](../../../Derivations/Lean/IPRADerivations/Foundations/BoundedClassRows.lean) supply [a rectangular packing with an inverse](../../../Derivations/Lean/IPRADerivations/Combinatorics/UniformClasses.lean). [The filtered count](../../../Derivations/Lean/IPRADerivations/Combinatorics/UniformClassSelection.lean) is exactly `h*R` for classes of size h. The test depends only on the class number.
+
+## Embed the fourfold basis back in the original space
+
+[An enumeration of the selected coordinates](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMaskEnumeration.lean) gives [an isometric packing](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalIsometricPacking.lean). For a cut projector whose retained entries are repeated blocks, [the constructed columns](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianPackedBasis.lean) have the required Gram and range. Identifying the entries on the chosen cosets is still needed.
