@@ -9684,3 +9684,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Use the divisor logarithm at the actual precision
 
 [The exact divisor estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeExactDivisor.lean) uses the harmonic lower estimate and a reciprocal product over prime factors. It takes a bound on the logarithm of the divisor directly, with the existing mesh condition.
+
+## Compute the scalar from the square relations
+
+[The coefficient theorem](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalChainSquares.lean) multiplies λκ = αμ C over the strict triangle, then divides the triangular product of C by the common power used in the single-lift identities.

@@ -18555,6 +18555,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTriangleProduct
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalChainVolume
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalChainNormalized
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalChainTriangle
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalChainSquares
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalChainValuation
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalChainMultiplier
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalChainCharges
