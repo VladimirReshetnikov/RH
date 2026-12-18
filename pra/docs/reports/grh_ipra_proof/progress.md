@@ -9848,3 +9848,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Carry signed coefficient prices through every power
 
 [Weighted iteration](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalWeightedIteration.lean) proves that if p^(a−b) clears U in an integral monic quotient, then p^(j·a−j·b) clears the reduced coefficients of U^j. The effective index uses the case b = 0.
+
+## Obtain both local allowances from cyclic actions
+
+[Paired evaluations](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimePairedEvaluation.lean) track a common ramification index. [Cyclic difference observations](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeCyclicEvaluation.lean) give the valuation bounds. The [scheduled product tests](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeRatioParts.lean) use those observations together with the norm, projection and pairing estimates. The action and comparison data are hypotheses.
