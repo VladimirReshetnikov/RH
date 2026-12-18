@@ -8982,3 +8982,7 @@ Both elaborated alone at the first attempt, exit 0, no warnings, standard axioms
 `tower_projection_of_fourier` (in `TerminalNullCouplingThetaTowerProjected`): the tower hypothesis from a root of order H with separated powers in the residue packet, the labels and residues of the network, the scale condition, and the equation with the gap family of the Fourier forms. It composes `tower_projection_of_gap_family` with `gram_routes_of_fourier`, which holds for any monic relation; in degree one an auxiliary field had to be adjoined (`field_routes`).
 
 Not constructed: the root, the network data, the equation with the gap family.
+
+## Quantify the number of whole blocks needed
+
+[Discarding the last partial period](../../../Derivations/Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/RetainedBlocks.lean) keeps enough of the support if at least `b^4 + 4` periods fit. [The full reference correlation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselRestrictedMoment.lean) then bounds the restricted moment given the subprojection and the rank formula. A suitable supply of blocks and the projector realizing them are still needed.
