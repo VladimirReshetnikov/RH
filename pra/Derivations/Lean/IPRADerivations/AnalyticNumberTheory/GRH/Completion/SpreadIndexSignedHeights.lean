@@ -60,7 +60,7 @@ theorem scalar11_of_signed_heights (a : Data 1) (L r P τ s : PTm 1) (basis : PT
     (Γ ⊢[PRAAx] fieldInput a L r) → (Γ ⊢[PRAAx] liveEntries a L r j l) →
     (Γ ⊢[PRAAx] dimensions a r f) → (Γ ⊢[PRAAx] le (grid a L r f b) u₀) →
     (Γ ⊢[PRAAx] estimates a L r f b u₀) → (Γ ⊢[PRAAx] frameChecks a L r b J V u₀ i) →
-    (Γ ⊢[PRAAx] (rows.input a L r).localTests r o) →
+    TerminalLatticeSample.PlaceProof Γ o (rows.input a L r) r →
     (Γ ⊢[PRAAx] projectedCost S t M D r y A) →
     (Γ ⊢[PRAAx] zle A.short (ZT.ofNat (rankFactor o.far o.base*TerminalAmountReserve.level S x t M))) →
     (Γ ⊢[PRAAx] heights S t M D r a.columns y A) →

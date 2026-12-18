@@ -9876,3 +9876,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Test the signed inverse determinants at the exceptional primes
 
 [Signed factors](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexSignedFactors.lean) use two change determinants, the actual inverse solver and one combined cost bound. [The local consequence](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexSignedPlaces.lean) needs these data only where the direct bounded test fails. It uses uniform correction values across the embeddings.
+
+## Separate the product formula from the choice of local proof
+
+[PlaceProof](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleSigned.lean) asks for the signed valuation bounds once full rank is known. [The cutoff implication](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexSignedHeights.lean) uses this criterion. The existing local matrix tests still imply it.

@@ -40,6 +40,15 @@ theorem signed_of_chart (r : PTm 1) (hn : Γ ⊢[PRAAx] nonzero z.q)
   exact TerminalCorrectedGain.signed (copiesAt s r) z.combined z.clearing z.q z.clearing
     z.degree (z.extent s) (signedCutoff z s) (var 0) (le_add_left _ _) t
 
+/-- A derivation of the signed valuation bounds may use the full-rank
+conclusion of the sample argument. Only the signed bounds enter the
+product formula, so this interface also accepts a direct norm proof. -/
+def PlaceProof (Δ : List (Fm PTm 1)) (s : SourceData) (a : TerminalCorrectedProducer.Input)
+    (r : PTm 1) : Prop :=
+  let b := a.chart r
+  (Δ ⊢[PRAAx] a.field.full r) →
+  (Δ ⊢[PRAAx] signedBounds (signedTable b s r) (signedCutoff b s) b.q b.clearing b.degree)
+
 theorem signed_of_local (a : TerminalCorrectedProducer.Input) (r : PTm 1)
     (full : Γ ⊢[PRAAx] a.field.full r) (p : Γ ⊢[PRAAx] a.localTests r s) :
     let b := a.chart r
@@ -48,6 +57,10 @@ theorem signed_of_local (a : TerminalCorrectedProducer.Input) (r : PTm 1)
   have hn := TerminalSignedCeiling.nonzero_of_rank a.field.F (a.field.H r) a.field.degree
     (scalar_rank a.field r full)
   exact signed_of_chart b s r hn (TerminalLocalConjugation.checked _ _ _ _ _ _ _ _ (a.finite_of_tests r s p))
+
+theorem places_of_local (a : TerminalCorrectedProducer.Input) (r : PTm 1)
+    (p : Γ ⊢[PRAAx] a.localTests r s) : PlaceProof Γ s a r :=
+  fun full => signed_of_local s a r full p
 
 #print axioms signed_of_chart
 #print axioms signed_of_local

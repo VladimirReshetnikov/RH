@@ -57,7 +57,7 @@ theorem scalar11_of_signed_geometry (a : Data 1) (L r P τ s : PTm 1) (basis : P
     (Γ ⊢[PRAAx] fieldInput a L r) → (Γ ⊢[PRAAx] liveEntries a L r j l) →
     (Γ ⊢[PRAAx] dimensions a r f) → (Γ ⊢[PRAAx] le (grid a L r f b) u₀) →
     (Γ ⊢[PRAAx] estimates a L r f b u₀) → (Γ ⊢[PRAAx] frameChecks a L r b J V u₀ i) →
-    (Γ ⊢[PRAAx] (rows.input a L r).localTests r o) →
+    TerminalLatticeSample.PlaceProof Γ o (rows.input a L r) r →
     (Γ ⊢[PRAAx] geometry S t M D r a.columns (reserveChart z W) A) →
     (Γ ⊢[PRAAx] scalarAtCutoff11 S t M) := by
   intro x p o K rows z f field live dims hu upper frame localData geom

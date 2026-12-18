@@ -81,7 +81,7 @@ theorem scalar11_of_signed_rows (s : Inputs) (t M r dim dimR count height gp gm 
     (Γ ⊢[PRAAx] fieldInput a L r) → (Γ ⊢[PRAAx] liveEntries a L r j l) →
     (Γ ⊢[PRAAx] dimensions a r z) → (Γ ⊢[PRAAx] le (grid a L r z b) u) →
     (Γ ⊢[PRAAx] estimates a L r z b u) → (Γ ⊢[PRAAx] frameChecks a L r b J V u i) →
-    (Γ ⊢[PRAAx] (f.input a L r).localTests r o) →
+    PlaceProof Γ o (f.input a L r) r →
     (Γ ⊢[PRAAx] f.observation a L r z o D extra (countedAllowance s n t M r dim dimR count height gp gm)) →
     (Γ ⊢[PRAAx] scalarAtCutoff11 s t M) := by
   intro n hr fit frac taken field live dims hu upper frame places budget
@@ -101,7 +101,7 @@ theorem scalar11_of_signed_rows (s : Inputs) (t M r dim dimR count height gp gm 
     srcF srcG large hM hr fit frac taken reserve lev
     (TerminalSignedProducer.long_budget s n t M r dim height _ _ gp gm count dimR
       (x.q r) (signedTable c o r) (c.extent o) c.clearing a.degree _ _ D extra
-      hd (Common.one_le_mul _ _ hd hF) hv hD he nz (signed_of_local o p r v.andE₂ places) arch budget)
+      hd (Common.one_le_mul _ _ hd hF) hv hD he nz (places v.andE₂) arch budget)
 
 /-- Use the rank and translate count certified by a single selection. -/
 theorem scalar11_of_counted_basis (s : Inputs) (t M r dim dimR count height gp gm : PTm 1)
@@ -121,9 +121,11 @@ theorem scalar11_of_counted_basis (s : Inputs) (t M r dim dimR count height gp g
     (Γ ⊢[PRAAx] (withBasis o F τ h k r (fixed a L r) g w basis).localTests r o) →
     (Γ ⊢[PRAAx] rateReading a L r z o F τ h k g w D extra (countedAllowance s n t M r dim dimR count height gp gm)) →
     (Γ ⊢[PRAAx] scalarAtCutoff11 s t M) := by
+  intro n hr fit frac taken field live dims hu upper frame localData
   let f : SignedRows := ⟨F,basis,TerminalIndexTable.table o F (τ*k),ZB.ofNat g,ZB.ofNat w⟩
   exact scalar11_of_signed_rows s t M r dim dimR count height gp gm a L z b J V u i j l o f
-    D extra srcF srcG large hM hF hD
+    D extra srcF srcG large hM hF hD hr fit frac taken field live dims hu upper frame
+    (places_of_local o (f.input a L r) r localData)
 
 theorem scalar11_of_signed_basis (s : Inputs) (t M : PTm 1) (q R P : PTm 2)
     (dim d dimR f Z A B y height gp gm : PTm 1)
