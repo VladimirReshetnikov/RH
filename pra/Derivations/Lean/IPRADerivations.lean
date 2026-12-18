@@ -18549,6 +18549,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalKroneckerProduct
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalLiftChainExchange
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalChainVolume
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalChainNormalized
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalChainTriangle
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalChainValuation
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalChainMultiplier
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalChainCharges

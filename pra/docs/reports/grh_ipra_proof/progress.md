@@ -9664,3 +9664,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Cancel a common power in a cleared product identity
 
 [The cancellation theorem](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteProducts/FactorOperations/RationalClearedProducts.lean) recovers the product normalized by the initial determinant. Only the divided factors must be nonzero. The numerator and individual outputs may vanish.
+
+## Obtain the full and restricted volume factorizations from lift triangles
+
+[The triangle theorem](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalChainTriangle.lean) uses the existing exchange proof. On an invariant subspace it divides by the corresponding starting Gram determinant, and the exponent is the subspace dimension. The local square equations, invariance and single-lift identities are still needed.
