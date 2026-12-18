@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **442 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
+This directory contains **444 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
 
 ## Main themes
 
@@ -35,6 +35,7 @@ the tested matrix directly from the two action tables.
 [Flatten a matrix tuple into digits](WeightedTests/MatrixTupleDigits.lean).
 [Enumerate a single tuple](WeightedTests/MatrixTupleEnumeration.lean) and [split and recombine simultaneous ranks](WeightedTests/MatrixTupleRanks.lean).
 [Compute the product order](WeightedTests/MatrixTupleCardinality.lean) and [translate ranks in one factor](WeightedTests/MatrixTuplePermutation.lean).
+[Project translations to each factor](WeightedTests/MatrixTupleFactors.lean) and [recover their Cartesian action](WeightedTests/MatrixTupleCartesian.lean).
 [Verify the rank permutations](WeightedTests/MatrixCodePermutation.lean), [read the two actions](WeightedTests/MatrixCodeRows.lean), [recover the dual identity](WeightedTests/MatrixDualNeutral.lean) and [change either starting frame](WeightedTests/MatrixSeedTransport.lean).
 [Transport at both moduli](WeightedTests/MatrixCodeTransport.lean), [carry the frame parameters](WeightedTests/MatrixRowPayload.lean), [pair the split frame at the origin](WeightedTests/MatrixSplitFrame.lean) and [propagate the zero on a preserved line](WeightedTests/MatrixFirstLine.lean).
 [Verify the origin preserves the line](WeightedTests/MatrixOriginLine.lean) and [derive the frame laws](WeightedTests/MatrixFrameLaws.lean) on [both residue tables](WeightedTests/MatrixCodeFrames.lean).

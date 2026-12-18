@@ -8098,3 +8098,7 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 ## Match the two local counts of invertible tuples
 
 [The nested and flat matrix codes act alike](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSingularCode.lean). [The two-sided inverse test and the singularity filter agree](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSingularTupleValid.lean). [Recoding via the common tuple word](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSingularCodeRank.lean) identifies the cardinalities and fixes the index of the identity, even though the two orders differ.
+
+## Relative ranks and translations on the product group
+
+[Both translations and relative position split](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixTupleCartesian.lean) under the row permutation. [Recoding each factor](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSingularCodeMove.lean) gives the same two actions used in the local estimates. [Extending the seeds by an identity matrix](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOrbitLift.lean) preserves the lower bound for rank divided by group order after taking the two-sided orbit.
