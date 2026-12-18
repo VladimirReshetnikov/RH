@@ -9652,3 +9652,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Use the compression determinants as the correction factors
 
 [The energy test](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalLiftFamily.lean) and [the image test](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalLiftFamilyImage.lean) imply the two individual price conditions for the same family. The difference of the valuations of the starting determinants is retained.
+
+## Fund the norm comparison on the chosen schedule
+
+[The scheduled norm theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeNormSchedule.lean) pays for the dyadic term, both rounding errors and the finite mesh. Given the individual comparisons and clearing data, it produces the norm-family bound with the full negative jet term.
