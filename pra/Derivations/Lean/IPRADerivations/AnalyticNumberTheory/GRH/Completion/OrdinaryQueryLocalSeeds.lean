@@ -85,7 +85,7 @@ theorem seedRanks_of_local (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) 
   exact .andI (retained_of_fraction r fld.andE₁ (add_comm _ _) (fraction_left hq hp h.andE₁))
     (retained_of_fraction r fld.andE₂ (add_comm _ _) (fraction_right hq hp h.andE₂))
 
-theorem coefficients_of_local (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) r.N)
+theorem coefficients_of_local_ranks (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) r.N)
     (h : [r.supplyGuard r.tailOrder] ⊢[PRAAx] localRanks r w v) :
     let a := withSeeds r w (v.extend (querySpan r w.projection.span))
     [r.supplyGuard r.tailOrder] ⊢[PRAAx] (onGroup r a).projection.coefficients r.movingInputs
@@ -94,6 +94,6 @@ theorem coefficients_of_local (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 10
 
 #print axioms query_fields
 #print axioms seedRanks_of_local
-#print axioms coefficients_of_local
+#print axioms coefficients_of_local_ranks
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryInvolutionBounded

@@ -8110,3 +8110,7 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 ## Rank hypotheses at each prime separately
 
 [Construct the two full seed families](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryLocalSeeds.lean) by extending the smaller matrices. In the ordinary window the two matrix sizes agree after adding the blocks in the opposite order. Each coefficient test follows from the corresponding local rank being at least the required mass. These bounds and the model estimates still need a common choice of seeds.
+
+## Distinguish the rank criterion from local sampling
+
+The ordinary coefficient theorem for seed matrices is named `coefficients_of_local_ranks` in [OrdinaryQueryLocalSeeds](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryLocalSeeds.lean). This leaves the existing name for the sampling result.
