@@ -9412,3 +9412,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Evaluate the sample kernel in phase order
 
 [The common origin cancels](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalLocatedSample.lean) in a relative permutation. [In the phase ordering](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselPhaseBlock.lean), each matrix entry is the density times the two axis coefficients on the located factors.
+
+## Match the scalar normalization of the grid
+
+[The grid entry](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselGridEntry.lean) is the density times the two normalized phase values under their axis classifications. Different middle components give a zero entry.

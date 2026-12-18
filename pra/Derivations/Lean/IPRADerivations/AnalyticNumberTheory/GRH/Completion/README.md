@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,611 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,614 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -257,6 +257,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Lift a basis of prescribed denominator](OrdinaryQueryIntegralOrbit.lean) from [real basis tests](OrdinaryQueryIntegralBasis.lean). [Use the integral price](OrdinaryQueryIntegralPrice.lean) and [eliminate the clearing hypothesis for the centered grid](OrdinaryQueryGridPrice.lean).
 [State the row permutation matching the coset kernel to the centered grid](SpreadSplitBesselGridPermutation.lean).
 [Read the original average on the phase ordering](SpreadSplitBesselPhaseBlock.lean).
+[Classify an axis by middle and phase](SpreadSplitBesselGridAxis.lean), [normalize the two factors](SpreadSplitBesselGridRead.lean) and [compute the grid entry](SpreadSplitBesselGridEntry.lean).
 [Bound the original coset input columns](OrdinaryQueryCosetGram.lean) using the clearing multiplier and place count.
 [Price the scaled columns from the clearing logarithm](OrdinaryQueryClearingPrice.lean).
 [Prove positivity in the source metric](SpreadBasisSourceMetric.lean). [Construct a spanning family of short ramified columns integral in the computed frames at every prime](SpreadBasisShortSource.lean).
