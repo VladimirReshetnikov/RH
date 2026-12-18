@@ -11029,3 +11029,7 @@ The order condition and the slope check over the tower follow from the same stat
 ## Source columns with the full weighted comparison
 
 [The weighted source target](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexSourceWeighted.lean) chooses a coordinate inclusion at the selected rank. It uses the actual signed rows and allows general correction factors. The class bounds, the individual lift bounds and the first pivot rank are absent. The supplemental rank, response tests, coefficient rank, arithmetic and aggregate height estimates are still required.
+
+## Correct the local charges before dividing by the degree
+
+[The norm comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeNormPricing.lean) accepts the rational norm of a multiplier. It retains the denominator cost at primes beyond the truncation unless integrality there is known. The signed estimate uses one extra unit for rounding.
