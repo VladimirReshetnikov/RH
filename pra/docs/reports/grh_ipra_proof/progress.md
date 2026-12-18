@@ -9920,3 +9920,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Read the matrix comparison from explicit level products
 
 [The level models](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeLevelModel.lean) build the two fibers from operators, initial metrics and normalizations. [The matrix comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeLevelComparison.lean) now accepts a degree times the valuation of a ratio of explicit products bounded by the valuation of the volume norm.
+
+## Pass the Gram comparison to the cutoff
+
+[The cutoff theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexNormHeights.lean) now fixes the local rows from the sample, takes the index bound from the selected level and uses the uncorrected Gram test. The field, sample, selection, short-vector and height hypotheses are still needed.
