@@ -8524,3 +8524,7 @@ The [Möbius expansion of the coprimality mask](../../../Derivations/Lean/IPRADe
 ## Remove the separate Gram condition for the normalized identity row
 
 [Both Bessel axes preserve the identity](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselAxisOrigin.lean) because the origin has zero phase. [The translation tests](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryIdentityRows.lean) now supply the Gram comparison at the origin. They retain the mass, unitarity and translation obligations.
+
+## Evaluate the cyclic mean square for the marked packet
+
+[Ramanujan.signed_zero and Ramanujan.sum_squares](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/Norm.lean) prove `C_P(0) = φ(P)` and `∑ C_P(i)^2 = P φ(P)` over a full period for every positive `P`. The [signed Gram argument](../../../Derivations/Lean/IPRADerivations/Foundations/SignedGram.lean) transfers the count of coprime residues to the divisor expansion. The primary norms still have to be supplied.
