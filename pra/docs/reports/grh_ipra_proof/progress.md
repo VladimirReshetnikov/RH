@@ -9204,3 +9204,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Construct minimal polynomials for arbitrary elements
 
 [A least relation](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteFields/Orbits/OrbitMinimalRelation.lean) supplies [a quotient field](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteFields/Orbits/OrbitMinimalField.lean) without assuming that the chosen element generates the entire field. [The primary packet calculation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitPrimaryPacket.lean) now has the marked mass, conditional on the label tests.
+
+## Start the coordinate realization of the selected columns
+
+[The greedy basis has full rank](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalGreedyFullRank.lean) by positivity of the metric, independently of the menu. [Coordinate packets](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexUnitPackets.lean) use just two addresses and [an identity filling](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexUnitFilling.lean). A column outside the selected block has its own row at X+j. The product comparison for this realization remains to be established.
