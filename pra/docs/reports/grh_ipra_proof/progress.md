@@ -10493,3 +10493,7 @@ The curve rows and the read of the cleared source are not produced.
 ## Detect a companion using its intertwiner support
 
 [An intertwiner](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedHessenbergIntertwiner.lean) constrains the last row of a Hessenberg perturbation. [At the label degree](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCompanionSupport.lean), nonzero support is equivalent to equality of companion rows.
+
+## Compute the specialization tableau
+
+[Horner specialization](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Valuations/CyclotomicMatrixEvaluation.lean) now constructs every required quotient and divided difference from the integral matrix coefficients and the high-order action. Only the action, coefficients and numerical bounds must be supplied.
