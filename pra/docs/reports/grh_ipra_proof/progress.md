@@ -8402,3 +8402,9 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Allow rational groups of complex character terms
 
 [The orthogonal row test](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOrthogonalPackets.lean) gives the identity value and square bound from grouped natural weights. [The Green application](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitGreenPackets.lean) groups the squared degrees of selected one-place labels. [Both ordinary primes](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPlacePackets.lean) can now use rational sums even when individual character entries are complex. The actual rows and their orthogonality remain to be proved.
+
+## Scaling a divided-power table by a term
+
+[TableScaleTerm](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/TableScaleTerm.lean): `of_table_scale_term` (the class of m·X is the scalar m times the class of X, for a term m, in any coefficient packet; previously numerals or monic packets only), `slope_scale`, and `table_log_power` ((k+1)·h is a logarithm of f^(k+1)).
+
+Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives at most `propext`, `Classical.choice`, `Quot.sound`; no clash of names in the tree. Not cited in the blueprint sections.

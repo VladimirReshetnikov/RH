@@ -1451,3 +1451,6 @@ a coefficient homomorphism, and with reduction of the modulus.
 
 [TableLinearSolve](TableLinearSolve.lean): the equation `Z′ = a·Z + b` has a solution with any
 constant term, unique one row further (`table_inhomogeneous_exists`, `table_inhomogeneous_unique`).
+
+[TableScaleTerm](TableScaleTerm.lean): scaling a table by a term in any coefficient packet
+(`of_table_scale_term`, `slope_scale`), and the logarithm of a power (`table_log_power`).
