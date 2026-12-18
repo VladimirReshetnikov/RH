@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,519 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,521 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -163,6 +163,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Make both rate margins strict](TerminalRateRadii.lean) and [express all four prices by one product](TerminalRateRadiiProduct.lean).
 [Apply the product test to the actual geometry](TerminalRateGeometryProduct.lean) and [install the two prices without changing the orbit](SpreadIndexRadii.lean).
 [Choose the logarithm order before sampling](SpreadIndexReflectedRadii.lean), [check the reflected ordinary orbit](OrdinaryQueryRadii.lean) and [apply it at both cutoffs](OrdinaryQueryPricedCosets.lean).
+[Install the radii in degree one](SpreadIndexLinearRadii.lean) and [apply the rational criterion to both requests](OrdinaryQueryLinearCosets.lean).
 [Use a lower bound for the reference Gram determinant](TerminalLatticeSampleGramFloor.lean) to [control the inverse and independence](SpreadIndexGramControl.lean).
 [Keep rational support fixed under conjugation](SpreadIndexMirrorBasis.lean), [pair the packet addresses](SpreadIndexMirrorGrid.lean) and [install the comparison on the chosen frame](SpreadIndexMirrorControl.lean).
 [Extend the mirror by the identity](SpreadIndexMirrorPrefix.lean), [verify the rational suffix](SpreadIndexMirrorSuffix.lean) and [compute the calibration from a generator](SpreadIndexMirrorCalibration.lean).

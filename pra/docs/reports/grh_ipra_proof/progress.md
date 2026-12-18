@@ -9152,3 +9152,7 @@ For an invertible irreducible companion of degree `d` and positive multiplicity 
 ## Apply the product test to both ordinary requests
 
 [Pricing commutes with reflection](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexReflectedRadii.lean). [The ordinary orbit](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryRadii.lean) now uses this computed order, the decoded addresses and the two chosen radii. [The conditional RH theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPricedCosets.lean) needs the field, frame, sampled side and product estimates at both requests.
+
+## Specialize both queries to rational coefficient tables
+
+[The degree-one frame](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexLinearRadii.lean) supplies the field, label, and conjugate comparisons. [The conditional theorem `rh_of_linear_cosets`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryLinearCosets.lean) has no separate field, address, generator, projection or strict-margin hypotheses. It still requires positive radii and dimensions, the reference Gram floor, both sampled side estimates and the product test for each request. No existence claim for such tables is made here.
