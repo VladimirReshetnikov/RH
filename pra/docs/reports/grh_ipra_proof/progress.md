@@ -11045,3 +11045,7 @@ The order condition and the slope check over the tower follow from the same stat
 ## The least correction at retained primes
 
 [The finite product](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeLeastCorrection.lean) prescribes the smallest permitted valuation at each retained prime. [The pricing theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeLeastPricing.lean) leaves a single inequality for the chosen scaled cost and degree. Any omitted denominator primes are accounted for in the comparison with a supplied correction.
+
+## Rotate a prefix stabilizer past the average
+
+[The normalizer identity](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPrefixNormalizer.lean) uses the permutation on packed rectangles induced by multiplication on the right. This gives a change of variables for any invertible matrix fixing the initial frame pointwise.
