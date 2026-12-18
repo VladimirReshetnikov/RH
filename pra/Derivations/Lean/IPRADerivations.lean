@@ -4339,6 +4339,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexProjection
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexRegularFrame
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexGeneratedLift
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexReadoutLift
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexScaledReadout
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexSourceColumns
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexColumnLift
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexRegularProjection
@@ -19906,6 +19907,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalScalarIdempotent
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalMatrixValuation
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalOptimalScale
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalGlobalScale
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalIntegerExtension
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalScaleProduct
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalFullPivot
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalBudgetScale

@@ -8684,3 +8684,7 @@ Compiled alone against a cache built from the tree at `7fb623a1d` plus older obj
 ## Fill the pair tests from individual norm estimates
 
 [The row construction](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/GaussianFilledScans.lean) uses one real list and one imaginary list for both the mixed and diagonal terms. [The ordinary query](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCutPairs.lean) supplies the frame estimate and uses the actual sample count. The individual bounds, reference projection, retained pair identities, entrywise approximation and action data remain inputs.
+
+## Clear all local tests with a single computed multiplier
+
+[The integer extension](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIntegerExtension.lean) composes prescribed values with a left inverse of the measured columns and clears the denominators of the resulting map. [The local lift](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexScaledReadout.lean) now passes at every prime for any rational input after scaling, assuming the source shape conditions and positive step budget. The size of this scale in the determinant bound is still open.
