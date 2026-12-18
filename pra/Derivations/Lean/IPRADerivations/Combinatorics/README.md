@@ -2,12 +2,13 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **458 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
+This directory contains **459 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
 
 ## Main themes
 
 - **Finite weighted tests** include [score maximization](WeightedTests/SpreadFixerChoice.lean), [absorption](WeightedTests/SpreadFixerScore.lean) and [counting a labelled subset](WeightedTests/SpreadFixerSplit.lean).
   The [minor mask](WeightedTests/SpreadMinorMask.lean) selects rows passing every test at a place.
+  The [single-prime bound](WeightedTests/SpreadLinkMeet.lean) keeps an arbitrary multiplicity in the frame estimate.
   The [local product](WeightedTests/SpreadMassLocalDensity.lean) and [neighbor label count](WeightedTests/SpreadMassNeighbors.lean) bound finite density losses.
 [Prime kernel tests](WeightedTests/SpreadPrimeBlocks.lean) certify that
 every leading block has trivial kernel when a row passes the mask.

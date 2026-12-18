@@ -8540,3 +8540,7 @@ The [Möbius expansion of the coprimality mask](../../../Derivations/Lean/IPRADe
 ## Reduce the local lift to one integral product per prime
 
 [Use preimage columns at the level, the full augmentation at marked primes, and the identity elsewhere](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexSourceColumns.lean). The [raw source criterion](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexColumnLift.lean) is equivalent to the list and cost conditions and integrality of `Z` times a computed matrix independent of `Z`. The source shape and lists supply all required rank and action hypotheses.
+
+## Reduce the ordinary raw second moment to bounds at the cutoff
+
+[Combine the three contributions](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianMomentCutoff.lean) after [preserving the actual sample multiplicity](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/SpreadLinkMeet.lean) in the frame bound. [The ordinary estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryAxisCutoff.lean) derives the required mass allowance from the link, mixed and approximation conditions.
