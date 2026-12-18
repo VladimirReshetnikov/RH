@@ -11025,3 +11025,7 @@ The order condition and the slope check over the tower follow from the same stat
 ## Intersections for two different frames
 
 [The asymmetric decomposition](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedMixedMeet.lean) realizes the perturbations at an intersection by a pair of shears. The two frames may have different widths.
+
+## Source columns with the full weighted comparison
+
+[The weighted source target](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexSourceWeighted.lean) chooses a coordinate inclusion at the selected rank. It uses the actual signed rows and allows general correction factors. The class bounds, the individual lift bounds and the first pivot rank are absent. The supplemental rank, response tests, coefficient rank, arithmetic and aggregate height estimates are still required.
