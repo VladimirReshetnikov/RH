@@ -9804,3 +9804,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Construct a triangle from finite convolution kernels
 
 [Commuting adjoints](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCommutingTriangle.lean) give a valid diagram on a common metric space. [Central convolution kernels](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKernelTriangle.lean) realize it on the regular representation. Its square weights are one. Matching the arithmetic towers and obtaining their gains remain separate problems.
+
+## Isolate the short estimates after the two heights
+
+[The geometry implication](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeGeometry.lean) applies the projected diagram comparison and the exact number of missing columns. Given the volume and auxiliary inequalities, it leaves the projected covolume and the short-vector bound on the same chart.
