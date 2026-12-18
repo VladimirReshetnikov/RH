@@ -1428,3 +1428,6 @@ term are nilpotent (`table_power_nilpotent`).
 [TowerResidueUnits](TowerResidueUnits.lean): at positive length, a table or a series over a ramified
 tower packet is a unit exactly when its residue is (`tower_table_residue_isUnit_iff`,
 `tower_jet_residue_isUnit_iff`).
+
+[TableInternalPower](TableInternalPower.lean): `tablePow`, the power of a class of tables with a term
+exponent, with its laws, and its values for an exponent divisible by the modulus.
