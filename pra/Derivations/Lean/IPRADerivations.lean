@@ -4227,6 +4227,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQuerySeeds
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryLocalSeeds
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryLocalModels
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryBesselWindow
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryLocalCharacter
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexOrbitComparison
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexWitness
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexOrbitRank
@@ -20211,6 +20212,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSampledModels
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCutMass
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSampledMass
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalFilteredModels
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalFilteredAction
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalAdjointSums
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalWeightedProjection
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalKernelMoments

@@ -8208,3 +8208,7 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 ## The ordinary window meets the Bessel character thresholds
 
 [Both ordinary levels meet the exact bound on twice the place count](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryBesselWindow.lean) in the Bessel block order. [An active diagonal formula](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselDiagonalTest.lean) suffices for the trace premise in the sampled and rational versions.
+
+## Use a single translation action on the two identity slices
+
+[Derive the sampled row equations on both factors](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFilteredAction.lean) from isometries, intertwining and the translation law at retained ranks. [Apply the character bound in the ordinary enumeration](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryLocalCharacter.lean) by changing only the order of the dimension sum. The active trace may use a sampled or normalized phase.
