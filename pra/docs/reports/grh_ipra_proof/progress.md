@@ -10816,3 +10816,7 @@ Curve inputs left over the tower, none depending on the form: the correction map
 ## Constant polynomials in the conjugate table
 
 [Reduced polynomial composition](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Horner/MonicDivision/RationalReducedComposition.lean) fixes every constant at every evaluation point, including approximate roots. Thus conjugating the supplemental integer labels does not require a finer grid.
+
+## Symmetric intertwiner counts
+
+[Duality of packed matrices](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedHomDual.lean) gives the same number of intertwiners in both directions. Both the count and the support conditions admit a transpose calculation.
