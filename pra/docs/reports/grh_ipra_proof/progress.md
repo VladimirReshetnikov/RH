@@ -9128,3 +9128,7 @@ For an invertible irreducible companion of degree `d` and positive multiplicity 
 ## Separate the ordinary frame conditions
 
 [The calibrated input](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCalibratedInput.lean) uses the orbit for the rank inequalities and checks addresses on the original list. [An identity dictionary](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexBoundedAddresses.lean) bounds all addresses when that list is nonempty. [The remaining estimates](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexQuoteRemainder.lean) are the two strict margins, two sampled sides and geometry once input and frame have been established.
+
+## Remove the separate address hypotheses
+
+[The total decoder](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalAddressDecoder.lean) extends the list through its last decoder position. [The ordinary query](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryBoundedInput.lean) obtains all addresses from the field and orbit without a length hypothesis. [Reflection](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryReflectedCaps.lean) still requires the reference Gram floor, generator and rate inputs.

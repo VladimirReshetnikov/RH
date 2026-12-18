@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **576 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive polynomial algebra and complex root finding (including the Fundamental Theorem of Algebra in iPRA): coefficients, companion matrices, determinants, division, elimination, evaluation, Horner, interpolation, products, root finding, special polynomials, Taylor estimates, translation, and valuations.
+This directory contains **577 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive polynomial algebra and complex root finding (including the Fundamental Theorem of Algebra in iPRA): coefficients, companion matrices, determinants, division, elimination, evaluation, Horner, interpolation, products, root finding, special polynomials, Taylor estimates, translation, and valuations.
 
 [Integer coefficients](Products/RationalIntegerCoefficients.lean) are preserved by convolution and Horner evaluation.
 [Integral buffers](Products/RationalIntegralBuffers.lean) reuse the
@@ -71,7 +71,7 @@ Columns scaled by a polynomial retain integral coefficients for
 [Normalize and pad coefficient lists](Products/RationalWeightedNormalization.lean) without increasing their local weights.
 [Right diagonal changes](Products/RationalDiagonalTail.lean) preserve local weights on untouched columns.
 [Split the weight on a selected interval](Products/RationalDiagonalPrefix.lean) between the original matrix and a diagonal change. [Preserve that factor through rectangular changes](Products/RationalDiagonalGraph.lean) and [monic compression](Products/RationalDiagonalCompression.lean). [Compute the product of two prefix determinants](Determinants/RationalEmbedding/RationalDiagonalVolume.lean). [Cancel a common scale and evaluate the two valuations](Determinants/RationalEmbedding/RationalDiagonalPrice.lean) using [prescribed signed weights](Products/RationalPrescribedWeight.lean).
-[Bound stacked coefficient addresses](Products/RationalAddressRanges.lean) and [transport them across dictionaries](Products/RationalAddressMap.lean). [Bound lookups by an identity dictionary](Products/RationalIdentityLookup.lean).
+[Bound stacked coefficient addresses](Products/RationalAddressRanges.lean) and [transport them across dictionaries](Products/RationalAddressMap.lean). [Bound lookups by an identity dictionary](Products/RationalIdentityLookup.lean). [Preserve every decoded coefficient](Products/RationalAddressDecoder.lean).
 [Bound every entry of a nonempty polynomial list](Products/RationalWeightedList.lean), including indices beyond the end.
 
 The [power basis test](CompanionMatrices/RationalMonicBasisTest.lean)
@@ -94,7 +94,7 @@ using [integer rounding](../../Foundations/SignedRounding.lean).
 | `GridSums/` | 5 | Polynomial sums over finite grids. |
 | `Horner/` | 44 | Monic division, perturbation, and Lipschitz bounds via Horner evaluation. |
 | `Interpolation/` | 5 | Lagrange cardinal polynomials and interpolation. |
-| `Products/` | 104 | Coefficient convolution, [weighted sums of products](Products/RationalConvolutionLinear.lean), [rescaling weights](Products/RationalWeightScaling.lean), [prime-integral combinations](Products/RationalWeightedPolynomial.lean), linear factors, and polynomial powers. |
+| `Products/` | 105 | Coefficient convolution, [weighted sums of products](Products/RationalConvolutionLinear.lean), [rescaling weights](Products/RationalWeightScaling.lean), [prime-integral combinations](Products/RationalWeightedPolynomial.lean), linear factors, and polynomial powers. |
 | `Representation/` | 15 | Polynomial representations and Gaussian embeddings. |
 | `RootFinding/` | 155 | Adequacy, deflation, residual descent, dominant terms, Fundamental Theorem of Algebra (trajectory & root names), and reconstruction. |
 | `SpecialPolynomials/` | 4 | Chebyshev and other classical special polynomials. |
