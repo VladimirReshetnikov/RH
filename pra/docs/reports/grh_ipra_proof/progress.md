@@ -10503,3 +10503,7 @@ The curve rows and the read of the cleared source are not produced.
 [TerminalNullCouplingThetaTowerFactorJet](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerFactorJet.lean): `tower_factor_source_eq`, `word_orders_of_hom_curve_inputs`, `tower_projected_jet_of_factor_rows`, `original_jet_of_factor_rows`, `comparison_of_factor_rows`. The counterpart over the tower of `comparison_of_factor_jet`. The chain over the tower now has every stage of the degree-one chain from the product of factors to the comparison.
 
 The curve rows, the equation for each factor and the read of the product are not produced.
+
+## Construct the polynomial left inverse from rational rank
+
+[The two finite inductions](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalPolynomialSystemDot.lean) identify each reduced product coefficient with a rational matrix entry. [The constant slots](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalPolynomialSystemIdentity.lean) of the identity give exactly the delta polynomials. [The solver](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalPolynomialDualSolver.lean) constructs a dual from full column rank of the coefficient system. This rank remains to be established on the arithmetic data.
