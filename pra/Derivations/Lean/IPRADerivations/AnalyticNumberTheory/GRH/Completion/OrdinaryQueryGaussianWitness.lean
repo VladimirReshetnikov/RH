@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSpanCompression
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryGaussianModels
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryGaussianTrace
 
 /-! # Ordinary RH from a Gaussian source and two families of rotations
 
@@ -49,7 +49,7 @@ def tests :=
   let D := fieldDiscriminant S
   localRanks r u.data u.seeds ⋏
     e.reads p.normalized u.W u.s ⋏
-    gaussianModelTests r u.data u.seeds u.reference u.clock u.W u.s u.models u.args ⋏
+    gaussianTests r u.data u.seeds u.reference u.clock u.W u.s u.models u.args ⋏
     gaussianBound u.W e.N u.s g.projection.columns (base S cutoffCoordinate t) e.args ⋏
     g.sourceTests S t D ⋏ g.determinantTests S t D
 
@@ -65,7 +65,8 @@ theorem weighted_tests (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) r.N)
   have comparisons := p.span.gaussian_compressions hq hp cols
   have rows := rows_of_gaussian r (u.data.gaussianModels u.s u.models u.args) u.seeds
     u.reference u.clock u.W u.s u.models u.args hN comparisons.andE₁ comparisons.andE₂
-    (rows_of_models r u.data u.seeds u.reference u.clock u.W u.s u.models u.args models)
+    (rows_of_models r u.data u.seeds u.reference u.clock u.W u.s u.models u.args
+      (models_of_gaussian r u.data u.seeds u.reference u.clock u.W u.s u.models u.args models))
   refine u.weighted.of_rotation_rows r hN ranks rows (.andI ?_ rest)
   exact p.span.gaussian_orbit hq hp cols bound
 
