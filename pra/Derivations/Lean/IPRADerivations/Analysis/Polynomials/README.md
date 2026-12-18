@@ -2,14 +2,14 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **572 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive polynomial algebra and complex root finding (including the Fundamental Theorem of Algebra in iPRA): coefficients, companion matrices, determinants, division, elimination, evaluation, Horner, interpolation, products, root finding, special polynomials, Taylor estimates, translation, and valuations.
+This directory contains **573 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive polynomial algebra and complex root finding (including the Fundamental Theorem of Algebra in iPRA): coefficients, companion matrices, determinants, division, elimination, evaluation, Horner, interpolation, products, root finding, special polynomials, Taylor estimates, translation, and valuations.
 
 [Integer coefficients](Products/RationalIntegerCoefficients.lean) are preserved by convolution and Horner evaluation.
 [Integral buffers](Products/RationalIntegralBuffers.lean) reuse the
 coefficient test for polynomial powers. [Scalar rows](Horner/MonicDivision/RationalScalarRows.lean)
 give the rational representation of the
 [determinant remainder](Horner/MonicDivision/RationalDeterminantRemainder.lean)
-used to bound evaluation errors at approximate roots.
+used to bound evaluation errors at approximate roots. [Read the coefficients after normalization](Horner/MonicDivision/RationalScalarRowReading.lean), including a rational constant written over one.
 
 In a monic quotient, [companion steps](CompanionMatrices/RationalIntegralCompanion.lean)
 give [integral multiplication matrices](CompanionMatrices/RationalIntegralMultiplicationMatrix.lean). [Solve for a quotient](CompanionMatrices/RationalMonicQuotient.lean) using a full-rank denominator. [Compute a monic quotient by one exactly](CompanionMatrices/RationalMonicUnitQuotient.lean). [Transfer a constant weight to the computed quotient](CompanionMatrices/RationalMonicConstantWeight.lean) and [preserve addresses on a prefix](Products/RationalAddressPrefix.lean). [Track its local weight](CompanionMatrices/RationalWeightedQuotient.lean) using a scaled inverse. [Compare signed valuations](CompanionMatrices/RationalQuotientBudget.lean) to account for the denominator. [Use unreduced scalar lists](CompanionMatrices/RationalQuotientInputs.lean) with the reciprocal of two factors. [Use signed valuations](Products/RationalSignedWeights.lean) for products and ratios. [Read coefficient lists by address](Products/RationalAddressScale.lean) and [bound a whole table by one local multiplier](Products/RationalAddressBounds.lean). [Test a polynomial at one coefficient of minimum valuation](Products/RationalCoefficientValuation.lean).
@@ -91,7 +91,7 @@ using [integer rounding](../../Foundations/SignedRounding.lean).
 | `Evaluation/` | 23 | Named polynomial evaluations, majorants, Lipschitz bounds and [search for a nonzero coefficient](Evaluation/RationalCoefficientSearch.lean) from [a nonzero evaluation](Evaluation/RationalCoefficientEvaluation.lean). |
 | `FiniteDifferences/` | 12 | Forward differences of polynomials on grids. |
 | `GridSums/` | 5 | Polynomial sums over finite grids. |
-| `Horner/` | 43 | Monic division, perturbation, and Lipschitz bounds via Horner evaluation. |
+| `Horner/` | 44 | Monic division, perturbation, and Lipschitz bounds via Horner evaluation. |
 | `Interpolation/` | 5 | Lagrange cardinal polynomials and interpolation. |
 | `Products/` | 101 | Coefficient convolution, [weighted sums of products](Products/RationalConvolutionLinear.lean), [rescaling weights](Products/RationalWeightScaling.lean), [prime-integral combinations](Products/RationalWeightedPolynomial.lean), linear factors, and polynomial powers. |
 | `Representation/` | 15 | Polynomial representations and Gaussian embeddings. |

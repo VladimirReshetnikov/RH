@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Polynomials.Horner.MonicDivision.RationalScalarRowReading
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalModelFieldProduct
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeSamplePairReduction
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGeneratorMonic
@@ -18,14 +19,11 @@ open GaussianRationalMetric (bounded)
 open GaussianRationalMonicReduction (evaluate_congr)
 open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalSyntheticDivision (qadd_congr)
-open GaussianPolynomialMonicRemainderSpecialization (sequences_equal_of_entries)
-open RationalGaussianEmbedding (embed_congr embed_recode)
 open RationalMonicSplitProduct (productRemainder)
-open RationalPolynomialGaussianEmbedding (coefficients coefficient_lookup subst_coefficients)
 open TerminalCrossScalar (rows)
 open TerminalEulerQuotient (original)
 open TerminalGeneratorMonic (evaluation)
-open TerminalLatticeCyclic (normalized normalized_at subst_normalized)
+open TerminalLatticeCyclic (normalized)
 open TerminalLatticeSample.Pairing (strip strip_coeffs)
 open TerminalQuotientKernel (zeroAt)
 
@@ -33,11 +31,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem unchanged (P m z : PTm n) :
     Γ ⊢[PRAAx] evaluate (original (normalized P m) m) z ≐ evaluate (original P m) z := by
-  have h : Γ ⊢[PRAAx] coefficients (normalized P m) m ≐ coefficients P m := by
-    apply sequences_equal_of_entries
-    ipra_enter [hi] using [subst_coefficients,subst_normalized]
-    exact (coefficient_lookup _ _ _ hi).eqTrans ((embed_congr (normalized_at _ _ _ hi)).eqTrans
-      ((embed_recode _).eqTrans (coefficient_lookup _ _ _ hi).eqSymm))
+  have h := RationalScalarRows.coefficients_normalized (Γ := Γ) P m
   exact (evaluation _ _ _).eqTrans ((qadd_congr (evaluate_congr h (.eqRefl z)) (.eqRefl _)).eqTrans
     (evaluation P m z).eqSymm)
 

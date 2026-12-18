@@ -8856,3 +8856,7 @@ Compiled alone against the cache built from the tree at `7fb623a1d` plus older o
 ## Separate the choice of Gaussian model from the determinant adjustment
 
 [The orbit calculation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryGlobalInputs.lean) now accepts any Gaussian comparison model satisfying the trace, measurement and Gram tests. [A regular witness with orbit data](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryAdjustedOrbit.lean) produces the checked orbit from a live filling and the adjusted determinant estimates. This permits a choice between the direct compression and the separate axis models.
+
+## Share the normalized coefficient calculation
+
+[Scalar row reading](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Horner/MonicDivision/RationalScalarRowReading.lean) now supplies coefficient recovery and the evaluation of a constant over one. The field coefficient and cofactor calculations both use this general polynomial result.

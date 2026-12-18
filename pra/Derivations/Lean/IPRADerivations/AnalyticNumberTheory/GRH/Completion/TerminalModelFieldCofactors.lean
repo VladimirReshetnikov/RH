@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Polynomials.Horner.MonicDivision.RationalScalarRowReading
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalModelFieldAlgebraic
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalCrossInverse
 
@@ -14,7 +15,6 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (sequence_length)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianCoefficientL1 (subCoefficients)
-open GaussianPolynomialMonicRemainderSpecialization (sequences_equal_of_entries)
 open GaussianRationalHorner (evaluate qadd qmul qzero)
 open GaussianRationalMetric (qsub)
 open GaussianRationalMonicCompanion (difference_evaluation)
@@ -22,9 +22,9 @@ open GaussianRationalMonicReduction (constant_evaluation evaluate_congr)
 open GaussianRationalPolynomialBuffers (zeros zeros_length zeros_evaluation)
 open GaussianRationalSyntheticDivision (qone qone_canonical qmul_congr qadd_congr qsub_congr)
 open GaussianTranslatedNonconstant (recode_eq)
-open RationalMonicScalarRemainderSpecialization (scalarRows subst_scalarRows)
-open RationalPolynomialGaussianEmbedding (coefficients subst_coefficients coefficient_lookup)
-open TerminalCrossScalar (rows shaped read subst_rows)
+open RationalMonicScalarRemainderSpecialization (scalarRows)
+open RationalPolynomialGaussianEmbedding (coefficients)
+open TerminalCrossScalar (rows shaped)
 open TerminalEulerQuotient (original productQuotient)
 open TerminalLatticeCyclic (normalized)
 open TerminalQuotientDomain (domain full)
@@ -38,11 +38,7 @@ def offset (P A m : PTm n) :=
   let Q := productQuotient (rows (normalized P m) m) (rows A m) (inverseRows P A m) m
   subCoefficients (zeros (length Q)) Q (length Q)
 
-theorem read_rows (A m : PTm n) :
-    Γ ⊢[PRAAx] coefficients A m ≐ scalarRows (rows A m) m := by
-  apply sequences_equal_of_entries
-  ipra_enter [hi] using [subst_coefficients,subst_rows,subst_scalarRows]
-  exact (coefficient_lookup _ _ _ hi).eqTrans (read _ _ _ hi).eqSymm
+export RationalScalarRows (read_rows)
 
 private theorem cancel (x y : PTm n) :
     Γ ⊢[PRAAx] qadd (qmul (qsub qzero y) x) (qadd (qmul x y) qone) ≐ qone := by

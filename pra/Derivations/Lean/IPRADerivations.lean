@@ -21004,6 +21004,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSquareComposition
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalColumnComposition
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalScalarComposition
 import IPRADerivations.Analysis.Polynomials.Horner.MonicDivision.RationalScalarRows
+import IPRADerivations.Analysis.Polynomials.Horner.MonicDivision.RationalScalarRowReading
 import IPRADerivations.Analysis.Polynomials.Horner.MonicDivision.RationalScalarSplit
 import IPRADerivations.Analysis.Polynomials.Horner.MonicDivision.RationalScalarCompression
 import IPRADerivations.Analysis.Polynomials.Horner.MonicDivision.RationalCompressedTable
