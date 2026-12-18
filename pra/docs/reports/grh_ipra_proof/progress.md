@@ -9380,3 +9380,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Read a phase as an independent coordinate
 
 [The digit calculation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitPhaseDigit.lean) solves for the first digit when the trace pairing has unit coefficient there. [The central chain arrow](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitPhaseCoordinate.lean) supplies this coefficient. The phase and the remaining digits are recovered from the resulting upper slot.
+
+## Bound a four-copy centered factor
+
+[The quaternion construction](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalQuaternionCenter.lean) gives the projection onto the zero-sum coordinates in four copies. [Its denominator](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCenteredDenominator.lean) divides the product of the number of rows in one copy and its predecessor.
