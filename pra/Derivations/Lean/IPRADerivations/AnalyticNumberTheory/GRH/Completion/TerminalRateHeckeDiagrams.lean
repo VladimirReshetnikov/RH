@@ -1,3 +1,5 @@
+import IPRADerivations.Analysis.Logarithm.PositiveAxis.Bounds.RationalFinitePartSupport
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.SignedPrimeFiniteCorrection
 import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.SignedPrimeLiftComparison
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateHeckeReservedSample
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateHeckeGamma
@@ -15,6 +17,8 @@ set_option maxRecDepth 46000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRateHeckeBudget
 
 open_ipra
+open LeanProofs.IPRA.Analysis.RationalFinitePart (family factors_of_integral integral_family)
+open LeanProofs.IPRA.Analysis.RationalProductValues (regular)
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_of_eq')
 open RationalLiftCompression (Lift)
@@ -79,8 +83,8 @@ theorem joint_of_local (s : Inputs) (x t B D r v : PTm 1) (z : Chart)
       (auxiliaryRank x) β n J P v) →
     (Γ ⊢[PRAAx] scalarFactors U.ratios.h A.scalar.arch A.count U.ratios.u K (var 0)) →
     (Γ ⊢[PRAAx] integralFactors U.ratios.h A.count U.ratios.u (z.extent o)) →
-    (Γ ⊢[PRAAx] scalarFactors U.L.factor A.cost o.lifts U.u K (var 0)) →
-    (Γ ⊢[PRAAx] integralFactors U.L.factor o.lifts U.u (z.extent o)) →
+    (Γ ⊢[PRAAx] scalarFactors (family U.L.factor) A.cost o.lifts (pairT (z.extent o) U.u) K (var 0)) →
+    (Γ ⊢[PRAAx] regular U.L.factor o.lifts U.u) →
     (Γ ⊢[PRAAx] chainTests (U.X.chain o.lifts) (U.Y.chain o.lifts) (U.correction A.count)
       (volumeRow z) A.rows (A.scalar.feeSum A.count) v o.lifts z.clearing (z.extent o)) →
     (Γ ⊢[PRAAx] ramified V G j o.lifts (auxiliaryRank x) o.far T) →
@@ -91,7 +95,7 @@ theorem joint_of_local (s : Inputs) (x t B D r v : PTm 1) (z : Chart)
     (Γ ⊢[PRAAx] zle (ZT.ofNat T*b.volume+ZT.ofNat (K*v*o.lifts*k*Δ))
       (ZT.ofNat (T*v*(TerminalAmountReserve.level s x t B+loss s x t B))) ⋏
       zle b.gamma (ZT.ofNat (TerminalAmountReserve.level s x t B))) := by
-  intro p o W y c K E T V k n β J P Δ b scalar lifted cost tail lift integral places
+  intro p o W y c K E T V k n β J P Δ b scalar lifted cost tail lift live places
     rows real support tests
   have high : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) x :=
     le_trans (le_add_right _ _) (le_trans (le_add_right _ _) large)
@@ -106,9 +110,9 @@ theorem joint_of_local (s : Inputs) (x t B D r v : PTm 1) (z : Chart)
   refine .andI ?_ (gamma_of_local s x t B p D r E z a W G j g right srcF srcG high hB
     hE degree power norm.andE₂ rows real support tests)
   refine volume_of_chains s x t B D r v y A a (U.X.chain o.lifts) (U.Y.chain o.lifts)
-    (U.correction A.count) (A.scalar.archSum A.count) A.cost left right srcF srcG large div hB
+    ((U.correction A.count).restrict (z.extent o)) (A.scalar.archSum A.count) A.cost left right srcF srcG large div hB
     bounds hv degree power scalar lifted ?_ (U.ratios.real hd cost)
-    lift (U.ratios.tail tail) integral chains mass
+    lift (U.ratios.tail tail) (integral_family _ _ _ _) (SignedPrimeHeight.restrict_chains live chains) mass
   unfold ProductData.arch
   ipra_zle zsl norm.andE₁
 
@@ -162,9 +166,11 @@ theorem joint_of_diagrams (s : Inputs) (x t B D r v : PTm 1) (z : Chart)
   have high : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) x :=
     le_trans (le_add_right _ _) (le_trans (le_add_right _ _) large)
   have hd := (TerminalRateClearing.exact_scale s x t B srcF srcG high hB).andE₁
+  have realLift := Lift.scalarFactors_of_energy hd energy
   exact joint_of_local s x t B D r v z A a U G j g left right srcF srcG large div hB
-    bounds hv degree power norm scalar lifted cost tail (Lift.scalarFactors_of_energy hd energy)
-    (Lift.integralFactors_of_energy energy integral)
+    bounds hv degree power norm scalar lifted cost tail
+    (factors_of_integral realLift (Lift.integralFactors_of_energy energy integral))
+    (regular_of_scalarFactors realLift)
     (U.chain_of_norms cost places) rows real support
     (g.local_bounds (regular_of_scalarFactors real) tests)
 

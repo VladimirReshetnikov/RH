@@ -16,7 +16,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRateHeckeBudget
 
 open_ipra
 open LeanProofs.IPRA.Analysis.RationalLogarithmRate (scalarFactors)
-open LeanProofs.IPRA.Analysis.RationalPrimeValuation (integralFactors)
+open LeanProofs.IPRA.Analysis.RationalFinitePart (family)
+open LeanProofs.IPRA.Analysis.RationalProductValues (regular)
 open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.Analysis.RationalProductValues (pairedOrder)
 open SignedPrimeHeight (Evaluation LiftComparison indexed)
@@ -86,8 +87,8 @@ theorem joint_of_slots (s : Inputs) (x t B D r v q₁ q₂ : PTm 1) (z : Chart)
     (Γ ⊢[PRAAx] le H.count (pairs o.lifts (auxiliaryRank x))) →
     (indexed Γ o.lifts ⊢[PRAAx] parts.tests V cost rows T o.placeCount o.lifts o.base o.far
       (auxiliaryRank x) β n J P v) →
-    (Γ ⊢[PRAAx] scalarFactors U.L.factor cost o.lifts U.u K (var 0)) →
-    (Γ ⊢[PRAAx] integralFactors U.L.factor o.lifts U.u (z.extent o)) →
+    (Γ ⊢[PRAAx] scalarFactors (family U.L.factor) cost o.lifts (pairT (z.extent o) U.u) K (var 0)) →
+    (Γ ⊢[PRAAx] regular U.L.factor o.lifts U.u) →
     (Γ ⊢[PRAAx] U.matrices (volumeRow z) rows v o.lifts z.clearing (z.extent o)
       (F.evaluation.chainSlots F.action F.exponents F.values U.X U.Y q₁ q₂ o.lifts F.count z.clearing)) →
     (Γ ⊢[PRAAx] H.evaluation.squareSlots H.action H.exponents (gammaRow z) H.values
@@ -95,7 +96,7 @@ theorem joint_of_slots (s : Inputs) (x t B D r v q₁ q₂ : PTm 1) (z : Chart)
     (Γ ⊢[PRAAx] zle (ZT.ofNat T*b.volume+ZT.ofNat (K*v*o.lifts*k*Δ))
       (ZT.ofNat (T*v*(TerminalAmountReserve.level s x t B+loss s x t B))) ⋏
       zle b.gamma (ZT.ofNat (TerminalAmountReserve.level s x t B))) := by
-  intro p o G A W y c K E T V k n β J P Δ b fsize hsize lifted lift integral places square
+  intro p o G A W y c K E T V k n β J P Δ b fsize hsize lifted lift live places square
   have high : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) x :=
     le_trans (le_add_right _ _) (le_trans (le_add_right _ _) large)
   have first := slot_inputs s x t B p E c.mesh c.horizon F.count q₁ q₂ z U.ratios
@@ -110,7 +111,7 @@ theorem joint_of_slots (s : Inputs) (x t B D r v q₁ q₂ : PTm 1) (z : Chart)
     (monus (farCutoff s x t) two) hq hp square
   exact joint_of_local s x t B D r v z A a R G H.count g left right srcF srcG large div hB
     bounds hv degree power norm first.andE₁ lifted first.andE₂.andE₁ first.andE₂.andE₂ lift
-    integral chain second.andE₁ second.andE₂.andE₁ second.andE₂.andE₂ aux
+    live chain second.andE₁ second.andE₂.andE₁ second.andE₂.andE₂ aux
 
 #print axioms joint_of_slots
 

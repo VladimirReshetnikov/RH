@@ -13,8 +13,9 @@ set_option maxRecDepth 42000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRateHeckeBudget
 
 open_ipra
-open LeanProofs.IPRA.Analysis.RationalLogarithmRate (scalarFactors)
-open LeanProofs.IPRA.Analysis.RationalPrimeValuation (integralFactors)
+open LeanProofs.IPRA.Analysis.RationalLogarithmRate (scalarFactors regular_of_scalarFactors)
+open LeanProofs.IPRA.Analysis.RationalFinitePart (family factors_of_integral)
+open LeanProofs.IPRA.Analysis.RationalProductValues (regular)
 open LeanProofs.IPRA.Analysis.RationalLiftCompression (Lift)
 open SpreadRamifiedIndex (normChart lifts_large)
 open NearRowsCofinal (cutoffCoordinate)
@@ -87,8 +88,8 @@ def measurementsAt (a : Data 1) (G V : PTm 2) (P τ h q₁ q₂ : PTm 1) (I : Re
   let K := denominator s x t B
   le d.F.count (pairs o.lifts (auxiliaryRank x)) ⋏
   le d.H.count (pairs o.lifts (auxiliaryRank x)) ⋏
-  scalarFactors d.U.L.factor I.cost o.lifts d.U.u K (var 0) ⋏
-  integralFactors d.U.L.factor o.lifts d.U.u (z.extent o) ⋏
+  scalarFactors (family d.U.L.factor) I.cost o.lifts (pairT (z.extent o) d.U.u) K (var 0) ⋏
+  regular d.U.L.factor o.lifts d.U.u ⋏
   d.comparisonsAt a P q₁ q₂ o.lifts (z.extent o) G V I.rows
 
 theorem heights_at (a : Data 1) (G V : PTm 2) (P τ h q₁ q₂ : PTm 1) (I : ReservedParts)
@@ -114,7 +115,7 @@ theorem heights_at (a : Data 1) (G V : PTm 2) (P τ h q₁ q₂ : PTm 1) (I : Re
     (Γ ⊢[PRAAx] heights s t B D r a.columnCount y A) := by
   intro x o z y prices
   dsimp only [measurementsAt] at obs
-  ipra_rcases obs as ⟨fsize,hsize,lift,tail,tests⟩
+  ipra_rcases obs as ⟨fsize,hsize,lift,live,tests⟩
   have high : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) x :=
     le_trans (le_add_right _ _) (le_trans (le_add_right _ _) large)
   have hm : Γ ⊢[PRAAx] le two o.lifts := le_trans (by ipra_le!) (lifts_large s x t high)
@@ -122,7 +123,7 @@ theorem heights_at (a : Data 1) (G V : PTm 2) (P τ h q₁ q₂ : PTm 1) (I : Re
   have both := d.on_local_chart a P q₁ q₂ G V o τ h r I.reserve R degree hm hq hp tests
   exact joint_of_slots s x t B D r a.columnCount q₁ q₂ z d.F d.H I.parts I.cost
     (R.padRows I.reserve).rows A (d.U.forLevels d.X d.Y) left right sources.andE₁ sources.andE₂
-    large div hB bounds hv degree power hq hp qwin pwin norm fsize hsize prices lift tail
+    large div hB bounds hv degree power hq hp qwin pwin norm fsize hsize prices lift live
     both.andE₁ both.andE₂
 
 def measurements (a : Data 1) (P τ h q₁ q₂ : PTm 1) (I : ReservedParts) (Z : PTm 2) (u w : ZB) :=
@@ -166,11 +167,12 @@ theorem heights_of_models (a : Data 1) (P τ h q₁ q₂ : PTm 1) (I : ReservedP
   intro x o z y prices
   dsimp only [measurements] at obs
   ipra_rcases obs as ⟨fsize,hsize,energy,tail,tests⟩
+  have lift := Lift.scalarFactors_of_energy hd energy
+  have cut := factors_of_integral lift (Lift.integralFactors_of_energy energy tail)
   exact d.heights_at s t B D r a (Syn.shift (TerminalIndexNorm.auxiliaryNorm a))
     (Syn.shift (TerminalIndexNorm.volumeNorm a)) P τ h q₁ q₂ I A left right sources large div
     hB bounds hv degree power hq hp qwin pwin norm
-    (.andI fsize (.andI hsize (.andI (Lift.scalarFactors_of_energy hd energy)
-      (.andI (Lift.integralFactors_of_energy energy tail) tests)))) prices
+    (.andI fsize (.andI hsize (.andI cut (.andI (regular_of_scalarFactors lift) tests)))) prices
 
 #print axioms heights_at
 #print axioms heights_of_models

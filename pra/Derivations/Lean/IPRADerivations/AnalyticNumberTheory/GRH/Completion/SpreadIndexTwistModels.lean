@@ -19,7 +19,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadRamifiedIndex
 
 open_ipra
 open LeanProofs.IPRA.Analysis.RationalLogarithmRate (scalarFactors)
-open LeanProofs.IPRA.Analysis.RationalPrimeValuation (integralFactors)
+open LeanProofs.IPRA.Analysis.RationalFinitePart (family)
+open LeanProofs.IPRA.Analysis.RationalProductValues (regular)
 open LeanProofs.IPRA.Analysis.PolynomialBisection (zle_refl)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_self')
 open LeanProofs.IPRA.Analysis.RationalValuationColumn (chargesAt)
@@ -98,14 +99,14 @@ theorem scalar11_of_twists (O : OrbitWitness) (c v : ZT 1)
     (Γ ⊢[PRAAx] zle A.short (ZT.ofNat (rankFactor o.far o.base*TerminalAmountReserve.level S x t M))) →
     (Γ ⊢[PRAAx] le d.F.count (pairs o.lifts (auxiliaryRank x))) →
     (Γ ⊢[PRAAx] le d.H.count (pairs o.lifts (auxiliaryRank x))) →
-    (Γ ⊢[PRAAx] scalarFactors d.U.L.factor I.cost o.lifts d.U.u K (var 0)) →
-    (Γ ⊢[PRAAx] integralFactors d.U.L.factor o.lifts d.U.u N) →
+    (Γ ⊢[PRAAx] scalarFactors (family d.U.L.factor) I.cost o.lifts (pairT N d.U.u) K (var 0)) →
+    (Γ ⊢[PRAAx] regular d.U.L.factor o.lifts d.U.u) →
     (Γ ⊢[PRAAx] d.tests E a₀ G Q q₁ q₂ o.lifts N I.rows) →
     (SignedPrimeHeight.indexed Γ o.lifts ⊢[PRAAx] R.prices S t M D r z F.columns I) →
     (Γ ⊢[PRAAx] scalarAtCutoff11 S t M) := by
   intro x D M r τ s U H F L₀ tail p o K A a L b a₀ T G Q N P R z W y f orbit field
     hu sides frame cols cov short
-    countF countH lift integral tests price
+    countF countH lift factors tests price
   have hM : Γ ⊢[PRAAx] le one M := orbit.andE₁.andE₁
   have places : Γ ⊢[PRAAx] le (cutoffWithPlaces S t) x :=
     le_trans (le_add_right _ _) (le_trans (le_add_right _ _) large)
@@ -123,7 +124,7 @@ theorem scalar11_of_twists (O : OrbitWitness) (c v : ZT 1)
   have high : Γ ⊢[PRAAx] le two o.lifts := le_trans (by ipra_le!) (lifts_large S x t places)
   have tests' := d.to_tests E a₀ G Q q₁ q₂ o.lifts N I.rows high degree tests
   have obs : Γ ⊢[PRAAx] R.measurementsAt S t M D r a₀ G Q P τ s q₁ q₂ I :=
-    .andI countF (.andI countH (.andI lift (.andI integral
+    .andI countF (.andI countH (.andI lift (.andI factors
       ((d.inputs E a₀ N).comparisonsAt a₀ G Q q₁ q₂ o.lifts N I.rows tests'))))
   have paid := R.heights_at S t M D r a₀ G Q P τ s q₁ q₂ I A left right sources large div hM
     bounds (le_trans rank.andE₁ rank.andE₂) degree power hq hp qwin pwin norm obs price

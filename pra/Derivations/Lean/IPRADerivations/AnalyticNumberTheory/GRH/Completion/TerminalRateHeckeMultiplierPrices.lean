@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Logarithm.PositiveAxis.Bounds.RationalFiniteRows
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateHeckeLiftPrices
 import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.SignedPrimeLiftFactors
 
@@ -5,8 +6,9 @@ import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.Signed
 
 Read the local pairings at two, which is in every chart.
 This gives the archimedean price without an additional estimate
-on the operator norm. The integral tail and the final signed
-comparison remain separate conditions. -/
+on the operator norm. A finite representative
+for each factor preserves every tested valuation and supplies the
+integral tail. The signed comparison charges its actual logarithm. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1400000
@@ -16,6 +18,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH
 
 open_ipra
 open LeanProofs.IPRA.Analysis
+open RationalFinitePart (family finiteRow)
+open RationalProductValues (regular)
 open RationalLogarithmRate (factorRow scalarFactors)
 open TerminalCorrectedGram (Data)
 open TerminalLocalHeight (Chart)
@@ -44,6 +48,25 @@ theorem log_multiplier (hd : Γ ⊢[PRAAx] le one K) (hn : Γ ⊢[PRAAx] lt two 
     Γ ⊢[PRAAx] scalarFactors d.U.L.factor (d.multiplierInputs b a N K).cost m d.U.u K (var 0) :=
   d.U.scalarFactors_of_levelData d.X d.Y hd hn h
 
+def finiteInputs : PriceInputs := d.withLiftCost b a N (finiteRow d.U.L.factor d.U.u N K)
+
+theorem tests_finite (h : Γ ⊢[PRAAx] d.geometricTests b a G V q p m N) :
+    Γ ⊢[PRAAx] d.tests b a G V q p m N (d.finiteInputs b a N K).rows :=
+  d.U.rawLevels_exact d.X d.Y (a.degree*b.power N) h
+
+theorem regular_factors (hn : Γ ⊢[PRAAx] lt two N)
+    (h : Γ ⊢[PRAAx] d.geometricTests b a G V q p m N) :
+    Γ ⊢[PRAAx] regular d.U.L.factor m d.U.u :=
+  d.U.regular_of_levelData d.X d.Y hn h
+
+theorem log_finite (hd : Γ ⊢[PRAAx] le one K) :
+    Γ ⊢[PRAAx] scalarFactors (family d.U.L.factor) (d.finiteInputs b a N K).cost m
+      (pairT N d.U.u) K (var 0) :=
+  RationalFinitePart.factors _ _ _ _ _ hd
+
+#print axioms regular_factors
+#print axioms tests_finite
+#print axioms log_finite
 #print axioms tests_multiplier
 #print axioms log_multiplier
 #print axioms TerminalLocalHeight.Chart.includes_two
