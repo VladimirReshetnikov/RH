@@ -2012,3 +2012,6 @@ divisible by q above its degree (`tower_residue_hom_of_lead`); the form at q = p
 [MappedMatrixImage](MappedMatrixImage.lean): the mapped matrix of `TowerMatrixBridge` is an array of
 images in the sense of `Foundations/SequenceImageArray` (`array_image_mapped_matrix`) and has the
 same entries as `imageArray` (`mapped_matrix_image_entry`).
+
+[HighDivisibility](HighDivisibility.lean): divisibility of the entries above an index by q gives
+divisibility by a divisor p of q (`high_dvd_of_dvd`).

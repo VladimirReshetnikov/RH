@@ -9066,3 +9066,9 @@ Twelve modules under `TowerMatrixBridge` were compiled into the local cache for 
 ## Compare the conjugate table with a prescribed dictionary
 
 [The rational support](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexMirrorBasis.lean) is fixed under conjugation. [Mirroring the other addresses](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexMirrorGrid.lean) gives a comparison for [the installed frame](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexMirrorControl.lean). The determinant floor and scalar distance bounds at the selected label remain to prove.
+
+## The root of the tower's Fourier resolution, in the residue field
+
+[TerminalNullCouplingThetaTowerFieldRoot](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerFieldRoot.lean), `tower_projection_of_field_root`: the tower hypothesis from a root with separated powers in the residue field k, lifted to the residue packet by `tower_residue_separated_powers`, then `tower_projection_of_fourier`. General helper: [HighDivisibility](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/HighDivisibility.lean), `high_dvd_of_dvd`.
+
+Remaining hypotheses, one object each: the root (field k), the labels and residues (network), the equation with the gap family (curve). None is constructed.
