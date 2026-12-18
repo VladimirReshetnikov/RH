@@ -1475,3 +1475,5 @@ logarithms to solutions and logarithms (`coefficientMap_linear_solution`, `coeff
 program along a coefficient homomorphism of the same modulus
 (`slope_rows_map`), through the velocity coordinate of the cleared curve
 (`cleared_curve_v_map`) and its slope (`slope_body_map`).
+`slope_rows_compose` and `correction_order_compose` state it for the composite
+program, first the correction and then the homomorphism.

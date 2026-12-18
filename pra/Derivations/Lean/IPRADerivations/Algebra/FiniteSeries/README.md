@@ -1402,6 +1402,12 @@ computes the image under `g` of a Taylor value at the form whose row is the
 image under `ψ` of a row of a matrix over the target
 (`map_taylor_section_form`). The entries of the matrix need not be reduced.
 
+[ParameterTowerHom](ParameterTowerHom.lean) maps a packet whose generator has
+`D`-th power `p·u`, for a scalar `u`, into the tower packet built with the same
+scalar, by evaluation at the tower parameter (`parameter_tower_hom`,
+`parameter_tower_hom_of_lead`); the generator goes to the tower parameter
+(`parameter_tower_generator`).
+
 [FourierProduct](FourierProduct.lean) transports the product over an
 entire orbit when the input series is given by a scalar program.
 
