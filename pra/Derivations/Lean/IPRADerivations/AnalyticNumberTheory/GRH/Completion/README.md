@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,342 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,343 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -116,6 +116,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Build both projectors at each prime from scalar functions](OrdinaryQueryPlaceFunctions.lean).
 [Group Green labels into orthogonal rows](SpreadSplitGreenPackets.lean) and [use those rows at both primes](OrdinaryQueryPlacePackets.lean).
 [Check the orbit sum before changing to the selected basis](SpreadIndexRegularDiagonal.lean).
+[Use the Gaussian source width and the selected real rank](SpreadIndexGaussianProjection.lean).
 [Construct the ordinary models on the two identity fibers](OrdinaryQueryLocalModels.lean).
 [Read a constant diagonal on the active factor](SpreadSplitBesselDiagonalTest.lean) and [derive the character size conditions at the window primes](OrdinaryQueryBesselWindow.lean).
 [Deduce the ordinary character bound from the trace in Bessel coordinates](OrdinaryQueryLocalCharacter.lean).
