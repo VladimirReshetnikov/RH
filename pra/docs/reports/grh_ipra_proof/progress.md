@@ -10439,3 +10439,7 @@ The curve rows and the read carry the curve and are not produced. The array with
 ## Cyclotomic specialization by matrix identities
 
 [Select a level and node](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Valuations/CyclotomicMatrixSpecialization.lean) from one high-order integral matrix action and a tableau satisfying the adjacent identities. The row-zero evaluation lies within the reciprocal of the requested precision of the rational-slope Gauss bound. Constructing that tableau is the next step.
+
+## Primary weights for companions
+
+[First-row uniqueness](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCompanionBound.lean) bounds the number of rectangular intertwiners from a companion matrix. [For a row companion](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteFields/Words/PrimaryCompanion.lean) the primary weight consequently equals its support indicator.

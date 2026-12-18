@@ -561,6 +561,7 @@ import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.Packe
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.PackedMapSteps
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.PackedRows
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.PackedCompanion
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.PackedCompanionBound
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.PackedCommutant
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.PackedCyclicChart
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.PackedChartCount
@@ -15864,6 +15865,7 @@ import IPRADerivations.Algebra.FiniteFields.Words.PrimaryWeight
 import IPRADerivations.Algebra.FiniteFields.Words.CompanionRelation
 import IPRADerivations.Algebra.FiniteFields.Words.PrimarySeparation
 import IPRADerivations.Algebra.FiniteFields.Words.PrimaryTriangular
+import IPRADerivations.Algebra.FiniteFields.Words.PrimaryCompanion
 import IPRADerivations.Algebra.FiniteFields.Words.CompanionOne
 import IPRADerivations.Algebra.FiniteFields.Orbits.OrbitReduction
 import IPRADerivations.Algebra.FiniteFields.Annihilators.AnnihilatorSpan

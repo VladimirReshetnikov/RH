@@ -1,10 +1,10 @@
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.PackedRows
 import IPRADerivations.Core.InductTactics
 
-/-! # First-row uniqueness in the commutant of a companion matrix
+/-! # First-row uniqueness for a rectangular companion intertwiner
 
 The rows before the last are the shifted coordinate rows. For a
-commuting matrix, multiplying one row by the companion produces the
+rectangular intertwiner, multiplying one row by the right matrix gives the
 next. No restriction on the last row or the modulus is needed. -/
 
 set_option autoImplicit false
@@ -51,9 +51,9 @@ theorem companion_dot (A j : PTm n) (h : Γ ⊢[PRAAx] companion p d B)
   exact (congrMul ((companion_at h hi hi).eqTrans (eqb_of_eq (.eqRefl _))) (.eqRefl _)).eqTrans
     (one_mul _)
 
-theorem companion_shift (A : PTm n) (hp : Γ ⊢[PRAAx] le one p)
+theorem companion_shift_rect (t A : PTm n) (hp : Γ ⊢[PRAAx] le one p)
     (h : Γ ⊢[PRAAx] companion p d B) (hi : Γ ⊢[PRAAx] lt (succ i) d) :
-    Γ ⊢[PRAAx] row p d d (mul p d d d B A) i ≐ row p d d A (succ i) := by
+    Γ ⊢[PRAAx] row p d t (mul p d d t B A) i ≐ row p d t A (succ i) := by
   refine ext hp (column_size _ _ _ hp) (column_size _ _ _ hp) ?_
   unfold agree sameColumn
   ipra_enter [hc,hj] with [hp,hi,h] using [subst_entry,subst_row,subst_mul,subst_companion]
@@ -63,33 +63,59 @@ theorem companion_shift (A : PTm n) (hp : Γ ⊢[PRAAx] le one p)
   exact (congrAp2 remF (companion_dot _ _ h hi) (.eqRefl _)).eqTrans
     ((rem_of_lt (Common.pos_of_one_le hp) (entry_lt _ _ _ _ hp)).eqTrans (row_at _ hp hi hj).eqSymm)
 
+theorem companion_shift (A : PTm n) (hp : Γ ⊢[PRAAx] le one p)
+    (h : Γ ⊢[PRAAx] companion p d B) (hi : Γ ⊢[PRAAx] lt (succ i) d) :
+    Γ ⊢[PRAAx] row p d d (mul p d d d B A) i ≐ row p d d A (succ i) :=
+  companion_shift_rect _ _ hp h hi
+
+variable {t T : PTm n}
+
+theorem companion_next (hp : Γ ⊢[PRAAx] le one p) (h : Γ ⊢[PRAAx] companion p d B)
+    (ha : Γ ⊢[PRAAx] mul p d d t B A ≐ mul p d t t A T) (hi : Γ ⊢[PRAAx] lt (succ i) d) :
+    Γ ⊢[PRAAx] row p d t A (succ i) ≐ mul p t t one (transpose p t t T) (row p d t A i) :=
+  (companion_shift_rect _ _ hp h hi).eqSymm.eqTrans ((row_eq _ _ _ _ ha).eqTrans
+    (row_mul _ _ _ _ hp (le_of_lt hi)))
+
 theorem commutes_next (hp : Γ ⊢[PRAAx] le one p) (h : Γ ⊢[PRAAx] companion p d B)
     (ha : Γ ⊢[PRAAx] commutes p d B A) (hi : Γ ⊢[PRAAx] lt (succ i) d) :
     Γ ⊢[PRAAx] row p d d A (succ i) ≐ mul p d d one (transpose p d d B) (row p d d A i) :=
-  (companion_shift _ hp h hi).eqSymm.eqTrans ((row_eq _ _ _ _ ha.eqSymm).eqTrans
-    (row_mul _ _ _ _ hp (le_of_lt hi)))
+  companion_next hp h ha.eqSymm hi
+
+theorem companion_rect_row (hp : Γ ⊢[PRAAx] le one p) (h : Γ ⊢[PRAAx] companion p d B)
+    (ha : Γ ⊢[PRAAx] mul p d d t B A ≐ mul p d t t A T) (hc : Γ ⊢[PRAAx] mul p d d t B C ≐ mul p d t t C T)
+    (e : Γ ⊢[PRAAx] row p d t A zero ≐ row p d t C zero) (hi : Γ ⊢[PRAAx] lt i d) :
+    Γ ⊢[PRAAx] row p d t A i ≐ row p d t C i := by
+  ipra_induct_upto i using [subst_row]
+  · exact e
+  ipra_step [ih,hj] with [hp,h,ha,hc,hi] using [subst_row,subst_companion,subst_mul]
+  have a := lt_of_le_of_lt hj hi
+  exact (companion_next hp h ha a).eqTrans
+    ((mul_eq _ _ _ _ (.eqRefl _) ih).eqTrans (companion_next hp h hc a).eqSymm)
+
+theorem companion_rect_unique (hp : Γ ⊢[PRAAx] le one p) (h : Γ ⊢[PRAAx] companion p d B)
+    (ha : Γ ⊢[PRAAx] lt A (size p d t)) (hc : Γ ⊢[PRAAx] lt C (size p d t))
+    (ea : Γ ⊢[PRAAx] mul p d d t B A ≐ mul p d t t A T) (ec : Γ ⊢[PRAAx] mul p d d t B C ≐ mul p d t t C T)
+    (e : Γ ⊢[PRAAx] row p d t A zero ≐ row p d t C zero) :
+    Γ ⊢[PRAAx] A ≐ C := by
+  refine ext_rows hp ha hc ?_
+  unfold agreeRows
+  ipra_enter [hi] with [hp,h,ea,ec,e] using [subst_row,subst_companion,subst_mul]
+  exact companion_rect_row hp h ea ec e hi
 
 theorem commutes_row (hp : Γ ⊢[PRAAx] le one p) (h : Γ ⊢[PRAAx] companion p d B)
     (ha : Γ ⊢[PRAAx] commutes p d B A) (hc : Γ ⊢[PRAAx] commutes p d B C)
     (e : Γ ⊢[PRAAx] row p d d A zero ≐ row p d d C zero) (hi : Γ ⊢[PRAAx] lt i d) :
-    Γ ⊢[PRAAx] row p d d A i ≐ row p d d C i := by
-  ipra_induct_upto i using [subst_row]
-  · exact e
-  ipra_step [ih,hj] with [hp,h,ha,hc,hi] using [subst_row,subst_companion,subst_commutes]
-  have a := lt_of_le_of_lt hj hi
-  exact (commutes_next hp h ha a).eqTrans
-    ((mul_eq _ _ _ _ (.eqRefl _) ih).eqTrans (commutes_next hp h hc a).eqSymm)
+    Γ ⊢[PRAAx] row p d d A i ≐ row p d d C i :=
+  companion_rect_row hp h ha.eqSymm hc.eqSymm e hi
 
 theorem companion_unique (hp : Γ ⊢[PRAAx] le one p) (h : Γ ⊢[PRAAx] companion p d B)
     (ha : Γ ⊢[PRAAx] lt A (size p d d)) (hc : Γ ⊢[PRAAx] lt C (size p d d))
     (ea : Γ ⊢[PRAAx] commutes p d B A) (ec : Γ ⊢[PRAAx] commutes p d B C)
     (e : Γ ⊢[PRAAx] row p d d A zero ≐ row p d d C zero) :
-    Γ ⊢[PRAAx] A ≐ C := by
-  refine ext_rows hp ha hc ?_
-  unfold agreeRows
-  ipra_enter [hi] with [hp,h,ea,ec,e] using [subst_row,subst_companion,subst_commutes]
-  exact commutes_row hp h ea ec e hi
+    Γ ⊢[PRAAx] A ≐ C :=
+  companion_rect_unique hp h ha hc ea.eqSymm ec.eqSymm e
 
+#print axioms companion_rect_unique
 #print axioms companion_unique
 
 end LeanProofs.IPRA.AnalyticNumberTheory.ModularArithmetic.PackedRectangle
