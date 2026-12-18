@@ -8860,3 +8860,9 @@ Compiled alone against the cache built from the tree at `7fb623a1d` plus older o
 ## Share the normalized coefficient calculation
 
 [Scalar row reading](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Horner/MonicDivision/RationalScalarRowReading.lean) now supplies coefficient recovery and the evaluation of a constant over one. The field coefficient and cofactor calculations both use this general polynomial result.
+
+## The inert criterion applied to three curves
+
+[TerminalNullCouplingThetaInertCurveInstances](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaInertCurveInstances.lean): `septic_inert_criterion` (discriminant −7, p ≡ 3, 19, 27 mod 28, p ≠ 3), `cubic_inert_criterion` (discriminant −3, p ≡ 11 mod 12) and `lemniscatic_inert_criterion` (discriminant −4, p ≡ 3 mod 4): `inert_action_tests` applied with no hypothesis on the curve, for a prime that is a term and every d ≥ 1. Examples only: none is the curve of the intended family.
+
+Compiled alone against a cache built from the tree at `7fb623a1d` plus older objects (not a build at the current head); exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound`.
