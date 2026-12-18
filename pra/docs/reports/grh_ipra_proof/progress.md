@@ -10820,3 +10820,7 @@ Curve inputs left over the tower, none depending on the form: the correction map
 ## Symmetric intertwiner counts
 
 [Duality of packed matrices](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedHomDual.lean) gives the same number of intertwiners in both directions. Both the count and the support conditions admit a transpose calculation.
+
+## Direct bounds on the local rows
+
+[The aggregate inputs](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeAggregateInputs.lean) retain the clearing power, two slot counts and a common row of charges. [The scalar reduction](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexTwistModels.lean) accepts local bounds on these data, and derives them from the previous cyclic comparisons as a special case.
