@@ -10431,3 +10431,7 @@ The curve rows and the read carry the curve and are not produced. The array with
 ## From field norms to constant coefficients
 
 [The Frobenius product](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteFields/Orbits/OrbitMinimalConstant.lean) identifies the signed norm and a power of the constant coefficient of the minimal polynomial. The [canonical packet](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPrimaryConstants.lean) now has zero total weight at every prescribed full orbit constant coefficient.
+
+## Derive rank and the conjugation grid from a polynomial dual
+
+[The polynomial dual criterion](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalPolynomialDual.lean) asks for a left inverse modulo the monic generator. [At the computed preliminary grid](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSamplePolynomialDual.lean), the rank and inverse height tests follow from that identity. A conjugation certificate at its own calibration suffices for the same grid. Constructing the dual for the selected columns remains open.
