@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Inequalities.NonnegativeArithmetic.ProductWidths
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitLabelRank
 
 /-! Give the level criterion with the actual count of
@@ -19,23 +20,16 @@ open Totient (phi)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem room (p K N M s : PTm n)
-    (hp : Γ ⊢[PRAAx] le two p) (hk : Γ ⊢[PRAAx] le one K)
-    (hn : Γ ⊢[PRAAx] le one N) (hm : Γ ⊢[PRAAx] le one M)
+theorem room_of_level_places (p K N M s : PTm n)
+    (hk : Γ ⊢[PRAAx] le one K)
+    (hn : Γ ⊢[PRAAx] le one N)
     (level : Γ ⊢[PRAAx] le (K*K*s*(one+M+two*N)) p)
     (places : Γ ⊢[PRAAx] le (block p N*bits (K*K)) s) :
     Γ ⊢[PRAAx] le N p ⋏ le (two*s) (pred p) := by
   have hs : Γ ⊢[PRAAx] le one s :=
     le_trans (by ipra_pos with [hn] using [block,bits]) places
-  have paid : Γ ⊢[PRAAx] le (s*(one+M+two*N)) p := by
-    have sq := Common.one_le_mul K K hk hk
-    ipra_le sl level+𝔞 s*(1+𝔞 M+2*𝔞 N)*sl sq
-  have high : Γ ⊢[PRAAx] le (one+M+two*N) p := by
-    ipra_le sl paid+(1+𝔞 M+2*𝔞 N)*sl hs
-  have wide : Γ ⊢[PRAAx] le (succ (two*s)) p := by
-    ipra_le sl paid+𝔞 s*sl hm+2*𝔞 s*sl hn+2*sl hs+1
-  have e := Common.pos_of_one_le (le_trans Common.one_le_two hp)
-  exact .andI (by ipra_le! with [high]) (by ipra_le! with [wide,e])
+  exact LeanProofs.IPRA.Analysis.ProductWidths.bounds
+    (Common.one_le_mul K K hk hk) hs Common.one_le_two hn level
 
 theorem level_of_labels (T Z J : PTm 2) (p r k s A m b d M z : PTm n)
     (hp : Γ ⊢[PRAAx] Primes.prime p) (hb : Γ ⊢[PRAAx] le one b)
@@ -58,7 +52,7 @@ theorem level_of_labels (T Z J : PTm 2) (p r k s A m b d M z : PTm n)
   intro N B G u K R j y prim mass level places law h
   have hk : Γ ⊢[PRAAx] le one K := by ipra_pos with [hb] using [K,coefficient]
   have hn : Γ ⊢[PRAAx] le one N := by ipra_le! using [N,dimension]
-  have fit := room p K N M s hp.andE₁ hk hn hm level places
+  have fit := room_of_level_places p K N M s hk hn level places
   have dims : Γ ⊢[PRAAx] N ≐ succ (two*r+k) := by unfold N dimension; ipra_ring
   have width := fit.andE₁
   unfold B at prim mass

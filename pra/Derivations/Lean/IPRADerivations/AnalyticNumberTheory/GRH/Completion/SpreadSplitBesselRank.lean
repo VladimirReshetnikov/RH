@@ -18,7 +18,6 @@ open SpreadLevelScale (coefficient)
 open Labels.PrimeFactors (block bits bits_bound)
 open Labels.Primitive (rootTest census_at)
 open HeckeColengthIrreducibleSearch (firstMonicIrreducibleWord)
-open private room from IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitLabelLevel
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -63,7 +62,7 @@ theorem rank_of_disjoint (p r k s R b M : PTm n)
   let j := Labels.goodCount J p (two*r+k) M s z
   have hk : Γ ⊢[PRAAx] le one K := by ipra_pos with [hb] using [K,coefficient]
   have n1 := le_trans Common.one_le_two hn
-  have fit := room p K N M s hp.andE₁ hk n1 hm level places
+  have fit := room_of_level_places p K N M s hk n1 level places
   have prim : Γ ⊢[PRAAx] le (Totient.phi (monus B one)) (N*SpreadSingular.size J B z) :=
     le_congr (.eqRefl _) (census_at hp n1).andE₁ (le_refl _)
   have cost := Green.contribution (Green.table J) p r k s j (Green.args p N s a) hp hn fit.andE₂

@@ -8196,3 +8196,7 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 ## Character tests from the single-level diagonal trace
 
 [The sampled and reference Bessel characters](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselCharacterTest.lean) satisfy the required bound on the simultaneous group once their real parts give the trace divided by the width on the active factor. The proof uses the one-level energy estimate with its original constant two.
+
+## Isolate the arithmetic of the window estimates
+
+[Separate the available dimension and number of places](../../../Derivations/Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/ProductWidths.lean) with arbitrary positive multiplicities. [Specialize at the label level](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitLabelLevel.lean) independently of primality and positivity of the modulus.
