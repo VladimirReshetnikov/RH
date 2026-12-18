@@ -10630,3 +10630,7 @@ None of the inputs is produced. The seed and twist-cycle stages are not written 
 ## Remove the separate integral tail test
 
 [The finite part](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/RationalFinitePart.lean) retains the signed values at the tested primes. [The scalar route](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexTwistTarget.lean) charges the new representative. The weighted cost can increase if the discarded denominator is large, so the comparison still needs proof for these prices.
+
+## Recover determinant valuations from lattice depth
+
+[The lattice theorem](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLatticeGaugeDeterminant.lean) treats a filtration operator with determinant valuation one. A commuting integral operator with finite gauge is nonsingular, and its gauge equals its determinant valuation divided by the period.

@@ -23367,6 +23367,10 @@ import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLatticeCutoff
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLatticeOrder
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLatticeGauge
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLatticeGaugeProduct
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLatticeSimple
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLatticeIteration
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLatticeResidue
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLatticeGaugeDeterminant
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalCyclotomicGauge
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalCyclotomicTower
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalExceptional
