@@ -9772,3 +9772,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Use proportional auxiliary norms and separate natural prime costs
 
 [The auxiliary comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeAuxiliaryNorm.lean) converts the two proportional norm identities to the square-ratio test. [The multiplier estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeMultiplier.lean) allows an additional natural row and puts the mesh condition on the multiplier alone.
+
+## Match the inverse-power formula for the twist factor
+
+[The expansion](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/RationalTwistExpansion.lean) identifies the normalized rational code with the product of one minus the inverse powers over the specified places and rank interval.
