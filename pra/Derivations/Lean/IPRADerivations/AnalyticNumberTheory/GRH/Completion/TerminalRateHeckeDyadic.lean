@@ -65,7 +65,7 @@ theorem digits_paid (s : Inputs) (x t B p T : PTm 1)
   exact le_congr (by ipra_ring) (by ipra_ring) h
 
 theorem dyadic_prices (s : Inputs) (x t B p D r v : PTm 1) (z : Chart)
-    (A : ProductData) (G : Family) (j Q q : PTm 1)
+    (A : ProductData) (G : Family) (j Q q Z₀ : PTm 1)
     (left : s.leftModulus = num 18480) (right : s.rightModulus = one)
     (srcF : Γ ⊢[PRAAx] source s.leftModulus s.twist)
     (srcG : Γ ⊢[PRAAx] source s.rightModulus s.twist)
@@ -73,7 +73,7 @@ theorem dyadic_prices (s : Inputs) (x t B p D r v : PTm 1) (z : Chart)
     (degree : Γ ⊢[PRAAx] le one z.degree) (hp : Γ ⊢[PRAAx] le two p) :
     let o := data s x t B p
     let Z := digits s x t B p
-    let y := jointChart z ((A.padRows Z).table o v) G j
+    let y := jointChart z ((A.padRows (Z+Z₀)).table o v) G j
     let c := schedule s x t B p D r y
     let K := denominator s x t B
     let E := levelPower (fullCount s.leftModulus x)
@@ -92,7 +92,7 @@ theorem dyadic_prices (s : Inputs) (x t B p D r v : PTm 1) (z : Chart)
   intro o Z y c K E T S n β H Δ Λ image pair
   have hK := (TerminalRateClearing.exact_scale s x t B srcF srcG large hB).andE₁
   have room := digits_paid s x t B p T right srcF srcG large hB
-  have mesh := padded_mesh s x t B p D r v Z z A G j hK degree hp
+  have mesh := padded_mesh s x t B p D r v (Z+Z₀) z A G j hK degree hp
   have ht : Γ ⊢[PRAAx] le one T := (norm_reserve s x t B p D r y left right srcF srcG large hB).andE₁
   have pos : Δ ⊢[PRAAx] le one (atIndex T) := by
     simpa only [atIndex,scalarAt,subst_le,one,PTm.subst_succ,PTm.subst_zero] using at_index o.lifts ht
@@ -105,7 +105,7 @@ theorem dyadic_prices (s : Inputs) (x t B p D r v : PTm 1) (z : Chart)
   refine indexed_binary_price (atIndex n) pos ?_ ?_ cap pair
   · have h : Γ ⊢[PRAAx] le one Z := room.andE₁
     simpa only [atIndex,scalarAt,subst_le,one,PTm.subst_succ,PTm.subst_zero] using at_index o.lifts h
-  · have h : Γ ⊢[PRAAx] le (two*Z) c.mesh := mesh
+  · have h : Γ ⊢[PRAAx] le (two*Z) c.mesh := le_trans (mul_le_mul_left _ (le_add_right _ _)) mesh
     simpa only [atIndex,scalarAt,subst_le,PTm.subst_mul,two,one,PTm.subst_succ,PTm.subst_zero]
       using at_index o.lifts h
 

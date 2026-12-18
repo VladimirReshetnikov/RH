@@ -9928,3 +9928,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Use a single product calculation for the algebraic factors
 
 [Products in a monic extension](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicFamilyProduct.lean) have the expected norm. [One modular inverse](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicFamilyPlaces.lean) for the resulting reduced product suffices for its aggregate valuation comparison. [The level test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeLevelSlots.lean) uses the explicit scalar on each side.
+
+## Compute the multiplier from two rational norm readings
+
+[The harmonic estimate](../../../Derivations/Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalHarmonicCancellation.lean) cancels the common term. [The norm test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeNormInputs.lean) computes the multiplier from the empty and main squared norms. [A bound on paired inputs](../../../Derivations/Lean/IPRADerivations/Foundations/PairingEnvelope.lean) is shared with the finite atlas.

@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.PairingEnvelope
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborAtlas
 
 /-! The chart search bound also covers noncanonical record codes.
@@ -14,15 +15,7 @@ open SpreadNeighborAtlas
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem repack (z : PTm n) :
-    Γ ⊢[PRAAx] le z (pairT (fstT z) (sndT z)) := by
-  have r : Γ ⊢[PRAAx] le (isqrt z) (fstT z+sndT z) := by
-    have e := monus_max (Γ := Γ) (isqrt z) (fstT z)
-    exact le_congr (.eqRefl _) (e.eqSymm.eqTrans (add_comm _ _)) (le_add_left _ _)
-  have a : Γ ⊢[PRAAx] z ≐ isqrt z * isqrt z + fstT z := eq_add_of_le (isqrt_le z)
-  unfold pairT
-  refine le_congr a.eqSymm (.eqRefl _) ?_
-  ipra_le 𝔞 (isqrt z+fstT z+sndT z)*sl r
+export LeanProofs.IPRA.Foundations.PairingEnvelope (repack)
 
 theorem bounded (A : Atlas) (d x : PTm n) (h : Γ ⊢[PRAAx] live A d x) :
     Γ ⊢[PRAAx] lt d (bound A x) := by
