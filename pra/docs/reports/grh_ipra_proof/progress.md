@@ -9468,3 +9468,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Prove squarefree monic quotient unit divisibility into the Q-factorial
 
 [Squarefree monic quotient unit divisibility](../../../Derivations/Lean/IPRADerivations/Algebra/PolynomialWords/SquarefreeUnits.lean) reflects squarefree monic polynomials over `𝔽_p[X]` into a bounded Boolean test, extracts a least-degree monic irreducible divisor of any reducible monic polynomial, proves cofactor squarefreeness and coprimality, and concludes by strong induction on degree that `QuotientUnits.units p N H` divides `GaussianBinomial.qFactorial p N` (and across `s` squarefree factors divides `pw (qFactorial p N) s`) with zero `GRH/` imports.
+
+## Round a combined signed payment once
+
+[The scaled ceiling bound](../../../Derivations/Lean/IPRADerivations/Foundations/SignedScaledCeiling.lean) lets the two charges have opposite signs. It applies to arbitrary positive clearing factors, including the product of the extension degree and the power used in the finite tests.

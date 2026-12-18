@@ -3246,7 +3246,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalDeterminantVolume`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantVolume.lean) | Compute the aggregate signed volume exponent with one floor and verify its cleared comparison. |
 | [`GRH/Completion/TerminalDeterminantSchedule`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantSchedule.lean) | Pay the scheduled aggregate price and derive the scalar bound from the single product test at a selected level. |
 | [`GRH/Completion/TerminalDeterminantCorrections`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantCorrections.lean) | Pay a single signed correction for the full determinant at the price computed from the corrected table. |
-| [`GRH/Completion/TerminalDeterminantRounding`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantRounding.lean) | Prove the signed floor comparison and pay both roundings with the one available numerator unit. |
+| [`Foundations/SignedScaledCeiling`](Lean/IPRADerivations/Foundations/SignedScaledCeiling.lean) | Prove the signed floor comparison and pay both roundings with the one available numerator unit. |
 | [`GRH/Completion/TerminalDeterminantCancellation`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantCancellation.lean) | Cancel the full unit contribution from the aggregate finite fee before the logarithmic price is rounded. |
 | [`GRH/Completion/TerminalDeterminantNetTest`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantNetTest.lean) | At the actual corrected mesh, pass from the unrounded residual inequality and logarithmic norm estimate to the powered comparison. |
 | [`GRH/Completion/TerminalDeterminantUnits`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantUnits.lean) | Split the local positive gain into principal and full unit terms, and prove that both vanish beyond the far cutoff. |
@@ -11183,7 +11183,7 @@ of the far cutoff, `r*` for the repeated rank, `m` for the number of
 lifts, `d` for the source rank and `U` for the full unit column.
 Prove `S W ≤ r* m d U + S W′` and the [residual inequality
 `netBound`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantCancellation.lean) for `arch` and `W′`.
-The unit term cancels. [One numerator unit](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantRounding.lean)
+The unit term cancels. [One numerator unit](Lean/IPRADerivations/Foundations/SignedScaledCeiling.lean)
 covers both roundings, and the [logarithm comparison](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalDeterminantLog.lean)
 gives the required rational ceiling. The theorem
 [`rh_of_combined_norms`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryNormEstimates.lean) also requires

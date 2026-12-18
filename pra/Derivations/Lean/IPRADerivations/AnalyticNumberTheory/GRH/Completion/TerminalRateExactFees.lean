@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.SignedScaledCeiling
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateArchSchedule
 
 /-! Compute the three finite fees by signed ceiling at the mesh and
@@ -16,7 +17,6 @@ open LeanProofs.IPRA.Analysis.PolynomialBisection (zle_refl)
 open LeanProofs.IPRA.Analysis.Products (fact)
 open TerminalEmbeddingSource (fees)
 open TerminalGainFold (weighted)
-open TerminalGainRounding (floor floor_bounds)
 open TerminalGainWeight (column)
 open TerminalLocalHeight (Chart Budget)
 open TerminalOriginalPrimeExponent (SourceData)
@@ -28,15 +28,6 @@ structure Arch where
   short : ZT 1
   gamma : ZT 1
   volume : ZT 1
-
-def ceil (a : ZT 1) (d : PTm 1) := -floor (-a) d
-
-theorem bounds (a : ZT 1) (d : PTm 1) (hd : Γ ⊢[PRAAx] le one d) :
-    Γ ⊢[PRAAx] zle a (ZT.ofNat d*ceil a d) ⋏
-      zle (ZT.ofNat d*ceil a d) (a+ZT.ofNat d) := by
-  have h := floor_bounds (-a) d hd
-  unfold ceil
-  exact .andI (by ipra_zle zsl h.andE₁) (by ipra_zle zsl h.andE₂)
 
 def fee (z : Chart) (s : SourceData) (D M L : PTm 1) (R : ZB) :=
   ceil (ZT.ofNat D*(weighted (fees R one z.degree) (column M L)).sum (z.extent s) (var 0))
@@ -62,7 +53,6 @@ theorem paid (a : Arch) (z : Chart) (s : SourceData) (D M L : PTm 1)
   exact .andI (.andI (zle_refl _) (zle_refl _))
     (.andI (each z.index) (.andI (each z.gamma) (each z.volume)))
 
-#print axioms bounds
 #print axioms paid
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRateExactFees

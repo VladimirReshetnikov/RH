@@ -2398,6 +2398,7 @@ import IPRADerivations.Foundations.SignedCeilings
 import IPRADerivations.Foundations.SignedFloor
 import IPRADerivations.Foundations.SignedWeightedRounding
 import IPRADerivations.Foundations.SignedWeightedSum
+import IPRADerivations.Foundations.SignedScaledCeiling
 import IPRADerivations.Foundations.SignedFloorComparison
 import IPRADerivations.Foundations.SignedFloorQuotient
 import IPRADerivations.Foundations.SignedFloorMass
@@ -8786,7 +8787,6 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalDeterminantSo
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalDeterminantVolume
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalDeterminantSchedule
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalDeterminantCorrections
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalDeterminantRounding
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalDeterminantCancellation
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalDeterminantNetTest
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalDeterminantUnits

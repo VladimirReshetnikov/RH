@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalDeterminantRoomPower
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalDeterminantRounding
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalDeterminantCorrections
 
 /-! # Maximum archimedean numerator at a fixed determinant price
 

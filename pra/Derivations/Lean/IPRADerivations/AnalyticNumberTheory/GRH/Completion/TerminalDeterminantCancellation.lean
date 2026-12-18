@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalDeterminantRounding
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalDeterminantCorrections
 
 /-! Cancel the full unit column against its contribution to the finite row before either rounding. The residual row can have either sign. -/
 
