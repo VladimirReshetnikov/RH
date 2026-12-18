@@ -9864,3 +9864,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Let each inverse contribute to the signed allowance
 
 [Separate inverse costs](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexMatched.lean) suffice when their sum is covered at every embedding. For a [uniform signed column](../../../Derivations/Lean/IPRADerivations/Foundations/SignedUniformColumns.lean), the sum is exactly the degree times the powered charge. [The fee bound](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexUniform.lean) only needs the corresponding unpowered comparison.
+
+## Read signed valuations from modular residues and run the concrete four-site selector
+
+[Modular residue valuations](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/ScalarResidueValuation.lean) recover exact signed prime valuations and lower bounds of `p^k`-cleared rationals directly from divisibility of `scalarResidue` without canonical normal-form equality. [The concrete four-site network](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/TowerFourSiteNetwork.lean) constructs the unconditional degree-4 packed series over `(ℤ/3^8)[Y]/(Φ₅(Y)^8 − 3)`, reads all 35 words across all 32 coordinates, extracts the `-1` routed and nonnegative nonrouted `3`-adic valuations, and verifies `ShiftPrice.recover_price` and `ValuationFloor` at negative price `-2` and sharp floor `-1`.
