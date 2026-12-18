@@ -10284,3 +10284,7 @@ The equations for the single forms carry the curve and are not produced.
 ## Rotate the two outer factors of a radical sum
 
 [Rotation on tuple ranks](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixTupleRotation.lean) reduces the two-sided translate to a single product. [Cancellation with a fixed prefix](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnFixedPrefix.lean) follows when this product fixes the first block pointwise.
+
+## Test local operators by extending their rows
+
+[The extension argument](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSectionExtension.lean) allows each of two summands to have denominators. [Only the sum of the rows needs to be integral](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLocalFlagSupport.lean), provided the rows agree on the image and the correction has the required support.

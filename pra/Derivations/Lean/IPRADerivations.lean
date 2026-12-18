@@ -19758,6 +19758,9 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalRetractedJacobi
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalBorderReader
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalRetractedSection
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSectionIndex
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSectionAgreement
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSectionInvariant
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSectionExtension
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSaturationSpan
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSpanIndex
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalJacobiScale
@@ -23151,6 +23154,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalFlagOperator
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalFlagRestriction
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalFlagAmbient
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalFlagKernel
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalFlagSupport
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalComplementPowers
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalComplementValuation
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalPrimePowerOrbit
