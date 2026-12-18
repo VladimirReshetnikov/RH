@@ -14778,6 +14778,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalColumnBox
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalOrbitMass
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalDualPeak
 import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianColumnTransfer
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianColumnCombination
 import IPRADerivations.Analysis.LinearAlgebra.Gram.CrossGramCauchySchwarz
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramChange
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramProjection

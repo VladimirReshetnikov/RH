@@ -10600,3 +10600,7 @@ The curve rows, the Euler tests, the integrality bound and the entry equality ar
 ## Compute the scalar costs directly from the multipliers
 
 [The scalar comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexTwistTarget.lean) computes its initial rows from the lift operators. Local geometry at two supplies nonsingularity. A logarithm enclosure replaces separate energy estimates, and only the multiplier denominators need control outside the prime range. The signed comparison and geometric tests still need proofs.
+
+## Column estimates for all linear combinations at once
+
+[The combination theorem](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/GaussianColumnCombination.lean) extracts each coefficient column, transfers the product column and uses the sum of its Gaussian coefficient sizes. The squared norm estimate incurs no further factor depending on the matrix dimensions.

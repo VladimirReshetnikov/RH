@@ -1,6 +1,6 @@
 import IPRADerivations.Core.SpecializeTactic
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramMixedHadamard
-import IPRADerivations.Analysis.RationalArithmetic.FiniteProducts.Estimates.GaussianRationalProductWitness
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianColumnEnergy
 import IPRADerivations.Analysis.RationalArithmetic.Spans.RankAndAnnihilators.GaussianRationalRightMapRank
 
 /-! # Transfer a Gaussian column through a common left multiplication
@@ -18,12 +18,10 @@ open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.GRH
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalMatrixFiniteSums (scalarDot scalar_body_at subst_scalarData)
-open GaussianRationalProductWitness (qnormSq_congr)
 open GaussianRationalRightMapRank (rightMap right_map_cell)
 open GaussianRationalSyntheticDivision (qmul_congr)
-open RationalAlgebra (multiply_congr)
-open RationalArgmin (rationalEq_congr rationalLE_congr)
-open TerminalRowGramDiagonal (diagonalValue norm_body_at)
+open RationalArgmin (rationalLE_congr)
+open TerminalRowGramDiagonal (diagonalValue)
 open TerminalRowGramMixedHadamard (auxiliaryColumns subst_auxiliaryColumns)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -49,13 +47,8 @@ theorem mapped (F : PTm n) (h : Γ ⊢[PRAAx] agrees A B N j t)
     ((qmul_congr (.eqRefl _) e).eqTrans (scalar_body_at _ _ _ _ _).eqSymm)
 
 theorem diagonal (w : PTm 2) (x : PTm n) (h : Γ ⊢[PRAAx] agrees A B b j t) :
-    Γ ⊢[PRAAx] diagonalValue w A b x j ≐ diagonalValue w B b x t := by
-  apply RationalFiniteSum.sum_ext
-  ipra_enter [hi] with [h] using [subst_agrees]
-  ipra_specialize h at (var 0) as e with [hi] using [agrees]
-  have d := (norm_body_at w _ (Syn.shift x) _ (var 0)).eqTrans
-    ((multiply_congr (.eqRefl _) (qnormSq_congr e)).eqTrans (norm_body_at w _ _ _ _).eqSymm)
-  exact rationalEq_congr d.eqSymm (.eqRefl _) (.eqRefl _)
+    Γ ⊢[PRAAx] diagonalValue w A b x j ≐ diagonalValue w B b x t :=
+  GaussianColumnEnergy.of_cells w x h
 
 theorem auxiliary {w : PTm 2}
     (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift k) ⟶ le (Syn.shift r) (var 0) ⟶
