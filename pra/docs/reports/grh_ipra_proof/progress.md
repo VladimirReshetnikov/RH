@@ -9992,3 +9992,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Read each main norm from positive integer coordinates
 
 [The row construction](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeFlatRows.lean) calculates the valuations and weights from input numerator and denominator programs. [The pair tests](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeFlatPrices.lean) reduce to a power inequality and a numerator cutoff.
+
+## Compare determinants by traces of powers
+
+[Matching traces](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/GaussianCharacteristicTraces.lean) through the matrix dimension determine all characteristic coefficients. This yields [determinant equality](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/GaussianCharacteristicTraceDeterminant.lean) for Gaussian rational matrices, including dimension zero.

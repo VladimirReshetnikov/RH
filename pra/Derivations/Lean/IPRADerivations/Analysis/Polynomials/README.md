@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **610 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive polynomial algebra and complex root finding (including the Fundamental Theorem of Algebra in iPRA): coefficients, companion matrices, determinants, division, elimination, evaluation, Horner, interpolation, products, root finding, special polynomials, Taylor estimates, translation, and valuations.
+This directory contains **612 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive polynomial algebra and complex root finding (including the Fundamental Theorem of Algebra in iPRA): coefficients, companion matrices, determinants, division, elimination, evaluation, Horner, interpolation, products, root finding, special polynomials, Taylor estimates, translation, and valuations.
 
 [Integer coefficients](Products/RationalIntegerCoefficients.lean) are preserved by convolution and Horner evaluation.
 [Integral buffers](Products/RationalIntegralBuffers.lean) reuse the
@@ -18,7 +18,7 @@ and [first column](CompanionMatrices/RationalMonicReadback.lean) recover
 [products modulo the relation](CompanionMatrices/RationalIntegralRemainder.lean). [Read the valuation after two changes of action](CompanionMatrices/RationalMonicActionNorm.lean). [Lower-bound the valuation by coefficient divisibility](CompanionMatrices/RationalMonicNormLower.lean). [Detect a nonzero product from its factors](CompanionMatrices/RationalMonicFamilyNonzero.lean) and [cancel a relative degree](CompanionMatrices/RationalMonicRelativeNorm.lean).
 [Power actions](CompanionMatrices/RationalMonicPowerAction.lean) agree with matrix powers.
 [Replace one characteristic column at a time](CompanionMatrices/GaussianCharacteristicVariation.lean) to obtain the trace recurrence and [differentiate each term](CompanionMatrices/GaussianCharacteristicWordDerivative.lean) for [the derivative formula](CompanionMatrices/GaussianCharacteristicDerivative.lean).
-[Replace a column](CompanionMatrices/GaussianCharacteristicReplacement.lean) in the [polynomial table](CompanionMatrices/GaussianCharacteristicVariationBuffer.lean), [read its coefficients](CompanionMatrices/GaussianCharacteristicCoefficients.lean) and [apply the Newton recurrence](CompanionMatrices/GaussianCharacteristicNewton.lean).
+[Replace a column](CompanionMatrices/GaussianCharacteristicReplacement.lean) in the [polynomial table](CompanionMatrices/GaussianCharacteristicVariationBuffer.lean), [read its coefficients](CompanionMatrices/GaussianCharacteristicCoefficients.lean) and [apply the Newton recurrence](CompanionMatrices/GaussianCharacteristicNewton.lean). [Recover the characteristic coefficients](CompanionMatrices/GaussianCharacteristicTraces.lean) and [the determinant from traces of powers](CompanionMatrices/GaussianCharacteristicTraceDeterminant.lean).
 [Propagate a signed coefficient bound through every power](CompanionMatrices/RationalWeightedIteration.lean). [Extract the norm valuations from a nonzero product](CompanionMatrices/RationalMonicNormValuation.lean). [Fold monic products](CompanionMatrices/RationalMonicFamilyProduct.lean) and [read their cleared valuations](CompanionMatrices/RationalMonicFamilyPlaces.lean). [Test integrality after the final reduction](CompanionMatrices/RationalMonicFamilyIntegral.lean).
 [Iteration](CompanionMatrices/RationalMonicIteration.lean) gives the norm
 of a power and [prime integrality](CompanionMatrices/RationalIntegralPowerProduct.lean)
@@ -91,7 +91,7 @@ using [integer rounding](../../Foundations/SignedRounding.lean).
 |---|---:|---|
 | `Annihilators/` | 4 | Polynomial annihilator constructions. |
 | `Coefficients/` | 19 | Finite norms, named coefficients, and coefficient operations/recursions. |
-| `CompanionMatrices/` | 108 | Companion matrix constructions and bounds. |
+| `CompanionMatrices/` | 110 | Companion matrix constructions and bounds. |
 | `Determinants/` | 29 | Coefficient selection, error bounds, rational embeddings, and multilinearity. |
 | `Division/` | 5 | Polynomial division with remainder. |
 | `Elimination/` | 45 | Bivariate Gaussian/rational elimination, Vandermonde, and superelliptic elimination. |
