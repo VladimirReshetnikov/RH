@@ -10388,3 +10388,7 @@ Not yet joined to the tower theorems: that needs a lift of the curve table to th
 [TerminalNullCouplingThetaTowerCurveJet](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerCurveJet.lean): `tower_projected_jet_of_curve`, `original_jet_of_tower_curve`, `comparison_of_tower_curve`. The counterpart over the tower of the degree-one `comparison_of_curve_jet`: inputs are a curve row for every form in the residue packet, the read of the source, a coefficient array over the tower with the table of the branch as residues, sizes and the unit of the relation.
 
 The curve rows and the read carry the curve and are not produced. The array with the table as residues is a hypothesis still to be discharged.
+
+## Choose a rank grid before reading any reference table
+
+[A bounded dual survives an entrywise perturbation](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/CrossGramDualTransfer.lean). For [the fixed polynomial block](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleDualGrid.lean), the dimensions and a dual bound determine a grid on which the rank and resolution tests both hold. This requires a dual acting sufficiently close to the identity at one observed root.
