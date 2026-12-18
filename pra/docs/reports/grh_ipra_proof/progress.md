@@ -8416,3 +8416,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Internal powers at numeral exponents
 
 [InternalPowerNumeral](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/InternalPowerNumeral.lean): `tablePow_num` and `jetPow_num`, the internal powers at a numeral exponent are the natural powers of the table ring and of the series ring. Elaborated alone, exit 0, no warnings, standard axioms, no clash of names.
+
+## Track local weights for the determinant ratios
+
+[The scaled linear solve](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalScaledSolve.lean) gives [local integrality of a polynomial quotient](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalWeightedQuotient.lean). A unit denominator preserves the weight. A nonunit integral denominator may be priced by the last Smith factor. [The two ratio tests](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexThetaRatios.lean) use the same stored addresses as the nonvanishing proof.

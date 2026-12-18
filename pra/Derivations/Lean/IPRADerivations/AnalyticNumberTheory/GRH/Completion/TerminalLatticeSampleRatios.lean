@@ -54,21 +54,39 @@ theorem ratio_equation (F A B m : PTm n) (hm : Γ ⊢[PRAAx] le one m)
     equation F A B m hm len hf sa sb reg
   exact .andI eq (live_of_pair F A B (rows (quotient F A B m) m) m eq ha)
 
+theorem stored_polynomial {Q L i : PTm n} (store : Γ ⊢[PRAAx] stores L i (singleton Q)) :
+    Γ ⊢[PRAAx] polynomial L i ≐ Q := by
+  have hi : Γ ⊢[PRAAx] lt zero (length (singleton Q)) :=
+    le_congr (.eqRefl _) (singleton_length _).eqSymm (le_refl one)
+  exact (for_index L i (lt_congr (add_zero i) (.eqRefl _) (stored_lt store hi))).eqTrans
+    ((entry_congr (.eqRefl _) (add_zero i).eqSymm).eqTrans
+      ((stored_at store hi).eqTrans (singleton_lookup Q)))
+
+private theorem stored_pair (L G Z tail : PTm n) :
+    let T := append (append (append L (singleton G)) (singleton Z)) tail
+    Γ ⊢[PRAAx] stores T (length L) (singleton G) ⋏ stores T (succ (length L)) (singleton Z) := by
+  intro T
+  refine .andI (stores_append tail (stores_append (singleton Z) (stores_right L (singleton G)))) ?_
+  have e : Γ ⊢[PRAAx] length (append L (singleton G)) ≐ succ (length L) :=
+    (append_length _ _).eqTrans ((congrAdd (.eqRefl _) (singleton_length _)).eqTrans
+      (succ_eq_add_one _).eqSymm)
+  ipra_rw [← e] using [subst_stores]
+  exact stores_append tail (stores_right (append L (singleton G)) (singleton Z))
+
+theorem ratio_addresses (L G Z tail : PTm n) :
+    let T := append (append (append L (singleton G)) (singleton Z)) tail
+    Γ ⊢[PRAAx] polynomial T (length L) ≐ G ⋏ polynomial T (succ (length L)) ≐ Z := by
+  have s := stored_pair (Γ := Γ) L G Z tail
+  exact .andI (stored_polynomial s.andE₁) (stored_polynomial s.andE₂)
+
 theorem stored_ratio (F A B m L i : PTm n) (hm : Γ ⊢[PRAAx] le one m)
     (len : Γ ⊢[PRAAx] length F ≐ m) (hf : Γ ⊢[PRAAx] rowShape F m zero)
     (field : Γ ⊢[PRAAx] domain F m) (live : Γ ⊢[PRAAx] liveRatio A B m)
     (store : Γ ⊢[PRAAx] stores L i (singleton (quotient F A B m))) :
     let R := rows (normalized (polynomial L i) m) m
     Γ ⊢[PRAAx] paired F A B R m ⋏ neg (zeroAt R m) := by
-  let Q := quotient F A B m
-  have hi : Γ ⊢[PRAAx] lt zero (length (singleton Q)) :=
-    le_congr (.eqRefl _) (singleton_length _).eqSymm (le_refl one)
-  have e : Γ ⊢[PRAAx] polynomial L i ≐ Q :=
-    (for_index L i (lt_congr (add_zero i) (.eqRefl _) (stored_lt store hi))).eqTrans
-      ((entry_congr (.eqRefl _) (add_zero i).eqSymm).eqTrans
-        ((stored_at store hi).eqTrans (singleton_lookup Q)))
   dsimp only
-  ipra_rw [e,show Γ ⊢[PRAAx] normalized Q m ≐ Q from RationalMonicQuotient.fixed F A B m] using
+  ipra_rw [stored_polynomial store,RationalMonicQuotient.fixed F A B m] using
     [subst_paired,subst_rows,subst_normalized,subst_zeroAt,neg]
   exact ratio_equation F A B m hm len hf field live
 
@@ -93,29 +111,22 @@ theorem ratio_factors (h : Γ ⊢[PRAAx] fieldInput a L r)
   intro f
   let P := normalized a.generator a.degree
   let F := rows P a.degree
-  let G := singleton (quotient F A B a.degree)
-  let Z := singleton (quotient F X Y a.degree)
   let T := append (ratioList a L A B X Y) tail
-  have vol : Γ ⊢[PRAAx] stores T (succ (length L)) Z := by
-    have e : Γ ⊢[PRAAx] length (append L G) ≐ succ (length L) :=
-      (append_length _ _).eqTrans ((congrAdd (.eqRefl _) (singleton_length _)).eqTrans
-        (succ_eq_add_one _).eqSymm)
-    ipra_rw [← e] using [subst_stores]
-    exact stores_append tail (stores_right (append L G) Z)
+  have stored := stored_pair (Γ := Γ) L (quotient F A B a.degree) (quotient F X Y a.degree) tail
   have hm : Γ ⊢[PRAAx] le one a.degree := h.andE₁
   have field : Γ ⊢[PRAAx] domain F a.degree := h.andE₂.andE₂.andE₁
   have len : Γ ⊢[PRAAx] length F ≐ a.degree := sequence_length TerminalCrossScalar.body a.degree P
   have shape := shaped (Γ := Γ) P a.degree
-  have vz := stored_ratio F X Y a.degree T (succ (length L)) hm len shape field z vol
+  have vz := stored_ratio F X Y a.degree T (succ (length L)) hm len shape field z stored.andE₂
   refine .andI ?_ vz
-  ipra_cases g as [empty,active] with [hm,field,len,shape]
+  ipra_cases g as [empty,active] with [hm,field,len,shape,stored]
   · exact .orI₁ empty
-  · have vg := stored_ratio F A B a.degree T (length L) hm len shape field active
-      (stores_append tail (stores_append Z (stores_right L G)))
+  · have vg := stored_ratio F A B a.degree T (length L) hm len shape field active stored.andE₁
     exact .orI₂ vg
 
 #print axioms live_of_pair
 #print axioms ratio_equation
+#print axioms ratio_addresses
 #print axioms stored_ratio
 #print axioms ratio_factors
 

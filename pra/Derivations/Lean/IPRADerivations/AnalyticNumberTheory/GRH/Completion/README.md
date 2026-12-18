@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,340 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,341 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -125,6 +125,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Use bounds for each rotation and sampled row separately](OrdinaryQueryRotationRows.lean).
 [Choose the coefficient indices by bounded search](TerminalLatticeSampleLive.lean) from [nonzero observations at a sample](TerminalLatticeSampleLiveTargets.lean).
 [Compute the two normalized ratios](TerminalLatticeSampleRatios.lean) and [check nonvanishing by evaluations or Gram lower bounds](TerminalLatticeSampleRatioTests.lean).
+[Transfer local weights on the ratios to the common theta test](SpreadIndexThetaRatios.lean).
 [Pass the character estimate to its rational real part](SpreadClassRealEnergy.lean).
 [Convert the real estimate to a scaled rational correlation bound](SpreadClassRationalCorrelation.lean).
 [Apply the sampled or reference Bessel character bound](SpreadSplitBesselCharacterTest.lean).
