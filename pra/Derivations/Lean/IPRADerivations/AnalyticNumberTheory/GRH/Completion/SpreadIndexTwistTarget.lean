@@ -41,7 +41,7 @@ variable {Γ : List (Fm PTm 1)} (S : Inputs) (t seed : PTm 1)
 theorem scalar11_of_paired_orbit (O₀ : OrbitWitness)
     (T₀ : Stacks) (d : CyclicInputs) (E : LocalField)
     (I₀ : PriceInputs) (B : FlatRows) (Z : PTm 2) (u w : ZB)
-    (fill C U₀ i j R₀ W₀ X Y₀ : PTm 1) (flag : Projection.FlagData 2)
+    (fill C U₀ i j W₀ X Y₀ : PTm 1) (flag : Projection.FlagData 2)
     (image operators count coordinates : PTm 2)
     (left : S.leftModulus = num 18480) (right : S.rightModulus = one)
     (sources : Γ ⊢[PRAAx] source S.leftModulus S.twist ⋏ source S.rightModulus S.twist)
@@ -93,7 +93,7 @@ theorem scalar11_of_paired_orbit (O₀ : OrbitWitness)
     let Y := O₀.selectedBasis S t D
     let u₀ := unitMesh O₀.profile O₀.frame.cut C r Y b U₀ f
     (Γ ⊢[PRAAx] O₀.orbitData S t D) → (Γ ⊢[PRAAx] fieldInput O₀.profile O₀.frame.cut r) →
-    (Γ ⊢[PRAAx] O.initialSides S t D u₀ K fill R₀ W₀ c v) → (Γ ⊢[PRAAx] gramFloor a L r u₀ i U₀) →
+    (Γ ⊢[PRAAx] O.initialSides S t D u₀ K fill W₀ c v) → (Γ ⊢[PRAAx] gramFloor a L r u₀ i U₀) →
     (Γ ⊢[PRAAx] T₀.tests a₀ o r U H N) →
     (Γ ⊢[PRAAx] le d.F.count (pairs o.lifts (auxiliaryRank x))) →
     (Γ ⊢[PRAAx] le d.H.count (pairs o.lifts (auxiliaryRank x))) →
@@ -139,7 +139,9 @@ theorem scalar11_of_paired_orbit (O₀ : OrbitWitness)
   have lifts := I₁.liftTests_of_kernel R S t M D r z F.columns q₁ q₂ X Y₀ excluded width flag coordinates
     right sources.andE₁ sources.andE₂ places hM hq hp qwin pwin odd classes kernel pair aux ram comp
   let W₁ := LeanProofs.IPRA.Analysis.RationalColumnMass.radius O.maps.target W₀
-  have upper := O.sides_of_initial S t D u₀ K fill R₀ W₀ c v orbit sides
+  let R₀ := O.response S t D K W₀ c
+  have hK := (TerminalRateClearing.exact_scale S x t M sources.andE₁ sources.andE₂ places hM).andE₁
+  have upper := O.sides_of_initial S t D u₀ K fill W₀ c v orbit hK rank.andE₁ sides
   exact scalar11_of_twists S t seed O c v T₀ d E q₁ q₂ ((I₀.withKernel excluded width).withMinimum S t M D z)
     B Z u w fill J V u₀ i R₀ W₁ left right
     sources large div hq hp qwin pwin sizes orbit h.1 h.2.1 upper h.2.2 cols arch.1 arch.2.1

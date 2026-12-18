@@ -10302,3 +10302,7 @@ The equations for the single forms carry the curve and are not produced.
 [TerminalNullCouplingThetaTowerCyclotomicJet](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerCyclotomicJet.lean): `tower_projected_jet_of_cyclotomic_forms`, `original_jet_of_cyclotomic_forms`. `originalJet` with a residue field of degree c ≥ 2, with `towerProjection` derived. Hypotheses: sizes, an inverse of the unit of the relation, the equations for the single forms, integrality of the target's coefficients, the read of the source.
 
 The equations for the single forms and the read of the source carry the curve and are not produced.
+
+## Compute the packet allowance in the paired comparison
+
+[The common response](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexTwistPool.lean) charges the squared mass and projection factor at the refined scale. The [paired scalar theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexTwistTarget.lean) now proves the sign and the determinant price internally. The packet energy and auxiliary column bounds still have to hold at these computed values.
