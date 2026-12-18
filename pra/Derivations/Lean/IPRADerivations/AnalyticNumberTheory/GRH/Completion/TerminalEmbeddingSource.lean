@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.DenominatorExponent
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalEmbeddingMean
 
 /-! Compute one correction row by summing the embedding charges at
@@ -11,15 +12,11 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalEmbeddingSource
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_le')
-open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open Primes (prime)
-open RationalPrimeValuation (value)
-open RationalSupMetric (numeratorOf denominatorOf subst_denominatorOf)
+open RationalPrimeValuation (value value_nonnegative_of_lt)
+open RationalSupMetric (denominatorOf subst_denominatorOf)
 open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
-open TerminalEmbeddingMean (total packet local_bound)
-open Valuation (val)
-open ValuationMul (val_zero_of_not_dvd)
+open TerminalEmbeddingMean (packet local_bound)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -30,13 +27,8 @@ def packets (a A E : ZB) (w : PTm 2) (m F : PTm 1) (q N x : PTm n) : Fm PTm n :=
 
 theorem outside (p q : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (late : Γ ⊢[PRAAx] lt (denominatorOf q) p) :
-    Γ ⊢[PRAAx] zle (ZT.ofNat zero) (value p q) := by
-  let D := denominatorOf q
-  have pos := Common.pos_of_one_le (RationalArgmin.denominator_positive (Γ := Γ) q)
-  have no : Γ ⊢[PRAAx] neg (dvd p D) :=
-    .impI (le_lt_absurd _ (dvd_le' (prime_eq_succ_pred hp.wk) Prf.hyp0 pos.wk) late.wk)
-  have z := val_zero_of_not_dvd hp.andE₁ pos no
-  exact le_congr ((zero_add _).eqTrans z).eqSymm (add_zero _).eqSymm (zero_le _)
+    Γ ⊢[PRAAx] zle (ZT.ofNat zero) (value p q) :=
+  value_nonnegative_of_lt hp late
 
 theorem tests (a A E : ZB) (w : PTm 2) (m F : PTm 1) (q N C x : PTm n)
     (cover : Γ ⊢[PRAAx] lt (denominatorOf q) N)

@@ -9552,3 +9552,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Use the two averaging bounds in a factored test
 
 [The valuation calculation](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/FactoredTest.lean) takes a selected Fourier sample and an averaged pair. It still needs the identity for the test pairing and an upper bound for the scaled coefficient.
+
+## Apply a common multiplier once
+
+[Signed transfer](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeTransfer.lean) charges the finite error only for the added row. [The compression criterion](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalLiftTransfer.lean) allows the comparison matrix and lattice to vary with the prime below a cutoff covering the multiplier denominator.

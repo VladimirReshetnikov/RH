@@ -56,6 +56,11 @@ private theorem outside (hp : Γ ⊢[PRAAx] prime p) (hx : Γ ⊢[PRAAx] le one 
     (.impI (lt_irrefl _ _ (le_trans small.wk (dvd_le' (Common.pos_of_two_le hp.wk.andE₁)
       Prf.hyp0 pos.wk))))
 
+theorem value_nonnegative_of_lt (hp : Γ ⊢[PRAAx] prime p) (h : Γ ⊢[PRAAx] lt (denominatorOf x) p) :
+    Γ ⊢[PRAAx] zle (ZT.ofNat zero) (value p x) := by
+  have z := outside hp (Common.one_le_succ (sndT x)) h
+  exact le_congr ((zero_add _).eqTrans z).eqSymm (add_zero _).eqSymm (zero_le _)
+
 theorem denominator_outside (hp : Γ ⊢[PRAAx] prime p) (hx : Γ ⊢[PRAAx] le x M)
     (big : Γ ⊢[PRAAx] le (supportBound M) p) :
     Γ ⊢[PRAAx] ZT.eq (denominatorExponent p x) (ZT.ofNat zero) := by
@@ -78,6 +83,7 @@ theorem denominator_outside (hp : Γ ⊢[PRAAx] prime p) (hx : Γ ⊢[PRAAx] le 
 
 #print axioms denominator_le
 #print axioms denominator_exact
+#print axioms value_nonnegative_of_lt
 #print axioms denominator_outside
 
 end LeanProofs.IPRA.Analysis.RationalPrimeValuation

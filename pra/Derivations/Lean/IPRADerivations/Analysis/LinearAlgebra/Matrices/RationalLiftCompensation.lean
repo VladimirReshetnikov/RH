@@ -15,7 +15,6 @@ namespace LeanProofs.IPRA.Analysis.RationalLiftCompression
 
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
-open LeanProofs.IPRA.AnalyticNumberTheory.RationalPrimeProductHeight (signedCap)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open RationalArithmetic (multiply)
 open RationalDivision (divide)
@@ -31,8 +30,8 @@ open RationalScalarDeterminantGaussianEmbedding (determinant)
 open RationalSupMetric (numeratorOf denominatorOf)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-  {H V U m k H' V' U' m' F X d p ρ a b c u R r D S l T : PTm n}
-  {α γ δ t θ g : ZT n}
+  {H V U m k H' V' U' m' F X d p ρ a b c u R r D S : PTm n}
+  {α γ δ t θ g cap : ZT n}
 
 theorem under_compensation (r : PTm n) (hd : Γ ⊢[PRAAx] le one D)
     (ha : Γ ⊢[PRAAx] under (zabs (numeratorOf a)) (denominatorOf a) D α)
@@ -63,10 +62,10 @@ theorem signed_cap_of_compensation (hp : Γ ⊢[PRAAx] prime p)
     (cost : let β := restrictionCost p (metricProjector H' V' m' k) F m' m' d
       Γ ⊢[PRAAx] zle
         (ZT.ofNat S * (ZT.ofNat β + ZT.ofNat k * (t + θ - α - ZT.ofNat r * δ) - g))
-        (ZT.ofNat l * signedCap T p)) :
+        cap) :
     let M := compensation a c R r
     Γ ⊢[PRAAx] zle (-(ZT.ofNat S * value p (multiplier H V U m k M)))
-      (ZT.ofNat l * signedCap T p) := by
+      cap := by
   refine signed_cap_of_image hp h h' test.andE₁ e ha test.andE₂.andE₁ hf hu image gain ?_
   ipra_zle zsl cost + 𝔞 (S*k) * zsl test.andE₂.andE₂ + 𝔞 (S*k) * zsl base +
     𝔞 (S*k*r) * zsl other

@@ -17,7 +17,7 @@ namespace LeanProofs.IPRA.Analysis.RationalLiftCompression
 
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
-open LeanProofs.IPRA.AnalyticNumberTheory.RationalPrimeProductHeight (signedCap signedBounds
+open LeanProofs.IPRA.AnalyticNumberTheory.RationalPrimeProductHeight (signedBounds
   finitePrice remove_factor signed_log_height)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open RationalArithmetic (multiply)
@@ -36,7 +36,7 @@ open RationalSupMetric (numeratorOf denominatorOf)
 open RationalSymmetricFactorization (symmetric positivePivots)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {H V U m k H' V' U' m' F X d p ρ M x D S r T N : PTm n}
-  {a b c g : ZT n}
+  {a b c g cap : ZT n}
 
 theorem signed_cap_of_image (hp : Γ ⊢[PRAAx] prime p)
     (h : Γ ⊢[PRAAx] nonzero (determinant (metricGram H V m k) k))
@@ -51,9 +51,9 @@ theorem signed_cap_of_image (hp : Γ ⊢[PRAAx] prime p)
     (gain : Γ ⊢[PRAAx] zle (value p (gramRatio H V m H' V' m' k)) (-g))
     (cost : let β := restrictionCost p (metricProjector H' V' m' k) F m' m' d
       Γ ⊢[PRAAx] zle (ZT.ofNat S*(ZT.ofNat β - ZT.ofNat k*value p (divide M ρ) - g))
-        (ZT.ofNat r*signedCap T p)) :
+        cap) :
     Γ ⊢[PRAAx] zle (-(ZT.ofNat S*value p (multiplier H V U m k M)))
-      (ZT.ofNat r*signedCap T p) := by
+      cap := by
   refine remove_factor hp (ratio_of_image hp h h' hr e ha hm hf hu image) ?_
   ipra_zle 𝔞 S*zsl gain + zsl cost
 

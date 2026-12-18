@@ -2,14 +2,14 @@
 
 Back to [`AnalyticNumberTheory/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **30 Lean modules** across 2 subdirectories. Elementary harmonic-sum bounds and the constructive divergence of prime reciprocals.
+This directory contains **31 Lean modules** across 2 subdirectories. Elementary harmonic-sum bounds and the constructive divergence of prime reciprocals.
 
 ## Subdirectories
 
 | Subdirectory | Lean files | Focus |
 |---|---:|---|
 | `Elementary/` | 12 | Harmonic sum identities, Abel summation, and logarithmic power-of-two bounds. |
-| `PrimeReciprocals/` | 18 | [Specialize one estimate to each factor](PrimeReciprocals/SignedPrimeSpecialization.lean). [Products of arbitrary length](PrimeReciprocals/SignedPrimeFamily.lean). [Price a signed product](PrimeReciprocals/PrimeLogarithmRate.lean) from [a finite table](PrimeReciprocals/SignedPrimeTable.lean) and [bound the rounding error](PrimeReciprocals/SignedPrimeTableRate.lean). [Prime exponents and their logarithmic weights](PrimeReciprocals/PrimeLogarithmTable.lean). [Combine signed heights before rounding](PrimeReciprocals/SignedPrimeHeight.lean). [Signed prime columns](PrimeReciprocals/PrimeLogarithmColumn.lean). [Signed logarithmic heights](PrimeReciprocals/RationalPrimeProductLogarithm.lean). Factor-vector reconstruction, local factors, and Euler domination proving ∑_{p ≤ N} 1/p diverges quantitatively. |
+| `PrimeReciprocals/` | 19 | [Transfer a height along a rational multiplier](PrimeReciprocals/SignedPrimeTransfer.lean). [Specialize one estimate to each factor](PrimeReciprocals/SignedPrimeSpecialization.lean). [Products of arbitrary length](PrimeReciprocals/SignedPrimeFamily.lean). [Price a signed product](PrimeReciprocals/PrimeLogarithmRate.lean) from [a finite table](PrimeReciprocals/SignedPrimeTable.lean) and [bound the rounding error](PrimeReciprocals/SignedPrimeTableRate.lean). [Prime exponents and their logarithmic weights](PrimeReciprocals/PrimeLogarithmTable.lean). [Combine signed heights before rounding](PrimeReciprocals/SignedPrimeHeight.lean). [Signed prime columns](PrimeReciprocals/PrimeLogarithmColumn.lean). [Signed logarithmic heights](PrimeReciprocals/RationalPrimeProductLogarithm.lean). Factor-vector reconstruction, local factors, and Euler domination proving ∑_{p ≤ N} 1/p diverges quantitatively. |
 
 ## Catalog
 
