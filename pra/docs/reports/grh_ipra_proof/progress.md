@@ -10352,3 +10352,9 @@ The equations for the single forms and the read of the source carry the curve an
 ## Use the conjugation grid to choose the determinant floor
 
 [The paired orbit](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexPairedGrid.lean) takes the earlier rank and precision check at the grid used for conjugation. [The scalar comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexTwistTarget.lean) computes the reciprocal determinant bound and extends the working mesh past that grid. Existence of an initial sample passing the rank and precision checks remains open.
+
+## Per-form equations from curve rows, under any coefficient map
+
+[TerminalNullCouplingThetaHomCurveInputs](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaHomCurveInputs.lean): `homCurveRow`, `hom_form_input_of_curve_row`, `homCurveInputs`, `hom_form_inputs_of_curve`. The counterpart of `shrink_of_curve_inputs` for a coefficient map in place of the projection: the curve equation of the branch, in the packet of modulus p that the map targets, gives `homFormInputs`.
+
+Not yet joined to the tower theorems: that needs a lift of the curve table to the tower packet. The curve equations are hypotheses.
