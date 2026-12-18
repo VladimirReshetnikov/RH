@@ -1390,6 +1390,11 @@ transports a product over powers by checking one factor.
 [FourierOrbit](FourierOrbit.lean) supplies that check for a series
 evaluated on a copied Fourier row.
 
+[MapTaylorForm](MapTaylorForm.lean) composes the two: a coefficient
+homomorphism sends the Taylor value of a family of coefficients at a linear
+form in the packed variables to the evaluation of the image coefficients at
+the image form (`map_taylor_network_form`).
+
 [FourierProduct](FourierProduct.lean) transports the product over an
 entire orbit when the input series is given by a scalar program.
 
