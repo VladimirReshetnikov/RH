@@ -8608,3 +8608,9 @@ Compiled alone against a cache built from the tree at `7fb623a1d` plus older obj
 ## Factor the full order by the Bessel sample at the query
 
 [The index formula](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitBesselIndex.lean) separates the middle dimensions and the free entries from the full group order. [At both query primes](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryBesselCount.lean) this gives the equality of the full size with the sample size times the product of two explicit indices.
+
+## The coefficient read of a routed network over the tower packet
+
+[TerminalNullCouplingThetaTowerCoefficient](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerCoefficient.lean), `tower_network_coefficient`: the counterpart of `network_coefficient`. In the theory of a generated model the normalized read of the extended source over (ℤ/q)[Y]/(f(Y)^D − pU) at a word and a coordinate is the explicit coefficient of the exponential jet with the corrected words. It composes `tower_network_read` with `word_exponential_read`. The lift, the read and the coefficient of the degree-one chain now have tower counterparts; all assume `towerProjection`.
+
+Compiled alone against a cache built from the tree at `7fb623a1d` plus older objects (not a build at the current head); exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound`.
