@@ -10214,3 +10214,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 [TerminalNullCouplingThetaTowerComputedField](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerComputedField.lean): `fieldSequence`, `field_sequence_root`, `tower_projection_of_computed_field`, `tower_projection_of_cyclotomic_field`. With the tower built on the computed irreducible polynomial of degree c, the root of unity in the residue field (`field_root`) and the conditions on f0 are theorems; for the cyclotomic network so are the routes and labels. Left as hypotheses: sizes, the unit of the relation, the three conditions on the exponent, and the equation with the gap family (the curve).
 
 Seven modules under `TowerPrescribedPoly` were compiled into the local cache for this (7 of 7); they were not reviewed.
+
+## Transfer the radical identity to the chosen projector
+
+[The tuple span](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTupleSpan.lean) is invariant under all shifts. [The primary projector](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalProjector.lean) is annihilated by the radical sum under the totient count and matching rank upper bound.
