@@ -9076,3 +9076,7 @@ Remaining hypotheses, one object each: the root (field k), the labels and residu
 ## Construct the invariant selection test
 
 [Right differences and the filtered matrix tuple lists](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixSampleCoordinates.lean) supply both coordinate maps. [The actual split block patterns](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselCosetMask.lean) satisfy the equivalence and uniformity laws. Taking the first R classes now gives an invariant selection and an orthogonal projector for any R. Its size must still meet the rounding threshold.
+
+## Construct the basis on the actual cosets
+
+[Comparing two origins](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixSampleOrigins.lean) establishes [the same block on every selected coset](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSampleBlocks.lean). [The packed basis](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselCosetBasis.lean) has a proved Gram equation, range and width for every `4*C` up to the class count. This removes the choice of orthonormal columns for such a cut.

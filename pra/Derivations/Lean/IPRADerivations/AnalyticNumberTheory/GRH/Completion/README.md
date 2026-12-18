@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,485 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,486 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -183,6 +183,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Check that all nonzero coefficients are retained](SpreadSplitBesselCutSupport.lean) and deduce orthogonality of the average.
 [Recover the rank, stability, axis traces and moment bound](SpreadSplitBesselCutKernel.lean) for a large enough union of retained orbits.
 [Select a concrete interval of cosets](SpreadSplitBesselCosetMask.lean) of the retained subgroups.
+[Construct an orthonormal basis and compute its width](SpreadSplitBesselCosetBasis.lean) for four times C cosets.
 [Compute the full moment from the rank and the correlation](SpreadSplitBesselAverageMoment.lean) and [verify its bound at the ordinary query](OrdinaryQueryAverageMoment.lean).
 [Bound the moment of a restriction](SpreadSplitBesselRestrictedMoment.lean) from its rank and retained fraction.
 [Build the orbit from the two matrix equations](OrdinaryQueryAverageOrbit.lean) and [apply the uniform determinant checks at both RH requests](OrdinaryQueryAverageSource.lean).
