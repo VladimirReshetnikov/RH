@@ -9252,3 +9252,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Bound the change of metric on a selected basis
 
 [Schur complement comparison](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSchurCompression.lean) gives a [Euclidean determinant bound](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSchurEuclidean.lean) with the scalar cap raised only to the codimension. The trace supplies an automatic cap. Applying the bound to the selected pool still requires a bound on its metric Gram determinant.
+
+## Separate the selected and complementary jet terms
+
+[The residual allowance](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateComplement.lean) uses the exact gap at the scheduled mesh. Only the complement of the selected rank pays the jet gap. The selected rank retains the unit sum. A [shifted floor comparison](../../../Derivations/Lean/IPRADerivations/Foundations/SignedFloorComparison.lean) then gives an exact test for every proposed lower bound on the signed threshold.
