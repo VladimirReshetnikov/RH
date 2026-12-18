@@ -9688,3 +9688,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Compute the scalar from the square relations
 
 [The coefficient theorem](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalChainSquares.lean) multiplies λκ = αμ C over the strict triangle, then divides the triangular product of C by the common power used in the single-lift identities.
+
+## Read the restricted product from its matrix data
+
+[Diagram.factorization](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalChainDiagram.lean) computes the scalar and the individual normalized determinants from one lift triangle and the given invariant space. It needs the square identities, the initial determinants and the single-step matrix equations.
