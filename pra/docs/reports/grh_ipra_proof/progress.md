@@ -10893,3 +10893,7 @@ Inputs of `comparison_of_section_rows` that concern the curve: the correction ma
 ## The two supplemental families on one grid
 
 [The paired bound](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexLiteralPair.lean) proves both supplemental inequalities for the same polynomial table and sample. Additional entries after the two blocks do not affect either price.
+
+## Cyclotomic twists
+
+[The twist](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Valuations/CyclotomicMultivariate/Twist.lean) multiplies the selected root powers. [The generator estimates](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Valuations/CyclotomicMultivariate/TwistGenerators.lean) prove nontriviality and a sum bound when congruences isolate the required coordinates.
