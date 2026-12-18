@@ -16,7 +16,6 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_self')
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open GaussianRationalSyntheticBounds (natCode)
 open NearRowsCofinal (cutoffCoordinate)
 open PrimeRemainderCenterName (source)
 open PrimeRemainderCofinalPlaces (cutoffWithPlaces)
@@ -25,18 +24,15 @@ open PrimeWindowSupplyCofinal (cutoffWithSupply)
 open PrimeWindowTowerFinalSubstitution (supplyThreshold)
 open RationalCyclicAction (retained)
 open RationalGreedySubspaceSelection (greedyRank greedyBasis greedy199Param translateBlockBody)
-open RationalMatrixAlgebra (matMul matEq)
-open RationalMatrixTraceAndProjectors (metricGram)
+open RationalMatrixAlgebra (matMul)
 open RationalSymmetricFactorization (symmetric positivePivots)
 open RootFreeGreedyRank (greedyStepCount199)
-open SpreadColumnBasis (scalarMoves sumWidth sumMetric boxesByColour sourceBase source_room)
+open SpreadColumnBasis (scalarMoves sumWidth boxesByColour sourceBase source_room)
 open TerminalGainArchCofinal (level)
 open TerminalGainCofinalSource (data)
 open TerminalJoinNearBound (baseLogNum baseLogDen)
 open TerminalRateSelected (limit)
 open TerminalSourceFamilyTable (familyAt tableSize)
-open private natCode_nonneg_rat from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMetricTraceInequalities
 
 variable {Γ : List (Fm PTm 1)} (w : OrbitWitness) (S : Inputs) (t D : PTm 1)
 
@@ -58,7 +54,7 @@ theorem rank_bounds
   ipra_rcases h as ⟨basic,shape,maps⟩
   ipra_rcases basic as ⟨hM,_,sym,piv,hN,width⟩
   ipra_rcases shape as ⟨cell,occupied,hk,hh,dim,rows,boxes⟩
-  ipra_rcases maps as ⟨form,orbit,tests⟩
+  ipra_rcases maps as ⟨orbit,tests⟩
   have orig : Γ ⊢[PRAAx] dvd (num 18480) S.leftModulus := by
     rw [left]
     exact dvd_self' (Common.succ_pos (num 18479))
@@ -67,12 +63,11 @@ theorem rank_bounds
   have hsel := selected_parameters S n t w.M D b.width sources.andE₁ sources.andE₂ large orig div hM bounds
   ipra_rcases hsel as ⟨_,period,hf,fit,_⟩
   have room := source_room cell occupied hk hf hh rows boxes
-  have sel := selection_of_orbit S n t w.M b.translations b.product b.inverse b.first b.second b.orbit
+  have sel := ranks_of_orbit S n t w.M b.translations b.product b.inverse b.first b.second b.orbit
     b.G b.H b.E b.F b.Z b.scale b.order b.target b.width w.frame.trace.columns b.actionCode
-    b.groupCode b.measurement b.rows two (natCode one) sources places hM width fit period sym piv hN
-    orbit dim room form tests PhiLower.prime_two (natCode_nonneg_rat one)
-  have rank := sel.andE₂.andE₂
-  exact .andI rank.andE₁ rank.andE₂.andE₁
+    b.groupCode b.measurement b.rows sources places hM width fit period sym piv hN
+    orbit dim room tests
+  exact sel.andE₂.andE₂
 
 #print axioms rank_bounds
 

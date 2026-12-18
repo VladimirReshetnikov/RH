@@ -37,7 +37,7 @@ open GeometricSequenceDecay (one_le_rank)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem pool_direct (U p q : PTm 2) (G H P Q A Y C N m s k v a b K y w l d ℓ J R L α β : PTm n)
+variable (U p q : PTm 2) (G H P Q A Y C N m s k v a b K y w l d ℓ J R L α β : PTm n)
     (gs : Γ ⊢[PRAAx] symmetric G m) (gp : Γ ⊢[PRAAx] positivePivots G m)
     (hs : Γ ⊢[PRAAx] symmetric H s) (hp : Γ ⊢[PRAAx] positivePivots H s)
     (pr : Γ ⊢[PRAAx] orthProjector G P m) (hq : Γ ⊢[PRAAx] orthProjector H Q s)
@@ -55,18 +55,20 @@ theorem pool_direct (U p q : PTm 2) (G H P Q A Y C N m s k v a b K y w l d ℓ J
     (second : Γ ⊢[PRAAx] singleBound U G H A N m s v b y)
     (sub : Γ ⊢[PRAAx] inside U P Y N m k y)
     (factor : Γ ⊢[PRAAx] matEq (matMul Y C m k s) (matMul P (matMul A Q m s s) m m s) m s)
-    (primeℓ : Γ ⊢[PRAAx] prime ℓ)
-    (caps : Γ ⊢[PRAAx] imageCaps (translateBlockBody U) J R L N m k (greedy199Param G zero Y m k y) α)
-    (cost : Γ ⊢[PRAAx] localBudget (translateBlockBody U) ℓ R L N m k (greedy199Param G zero Y m k y) β) :
+
+include gs gp hs hp pr hq tr hN iso comm action hb width size loss hk room hd log near first second
+  sub factor
+
+/-- The selected rank and number of translates use only the factorization
+and the moments. Neither column lengths nor local clearing enter here. -/
+theorem pool_rank :
     let z := greedy199Param G zero Y m k y
     let j := greedyStepCount199 v a l d
     let r := greedyRank (translateBlockBody U) G N m k z j
     let B := greedyBasis (translateBlockBody U) G N m k z j
-    let W := matMul R B L m r
     Γ ⊢[PRAAx] le (K*v) ((K+one)*r) ⋏ le (j*s*d) (num 3*v*l) ⋏
-      le one r ⋏ le r v ⋏ positivePivots (metricGram G B m r) r ⋏ matEq (matMul P B m m r) B m r ⋏
-      columnCap J W L r α ⋏ le (clearCost ℓ W L r) (j*β) := by
-  intro z j r B W
+      le one r ⋏ le r v ⋏ positivePivots (metricGram G B m r) r ⋏ matEq (matMul P B m m r) B m r := by
+  intro z j r B
   have big : Γ ⊢[PRAAx] le two (pw b (num 8)) :=
     le_trans (le_trans (by ipra_le!) hb) (le_base_pw (by ipra_le!))
   have pos := Common.one_le_monus_of_lt one _ big
@@ -80,12 +82,30 @@ theorem pool_direct (U p q : PTm 2) (G H P Q A Y C N m s k v a b K y w l d ℓ J
     first (second_of_single gs gp hs hp hN iso action second) sub factor hd rate log
   have reached := le_congr (congrMul (add_monus K one) (.eqRefl v)) (.eqRefl _) sel.andE₁
   have basis := translated_basis_with U G zero P Y N m k v y j gs gp pr tr hN sub
+  exact .andI reached (.andI bill.andE₂ (.andI (one_le_rank _ _ _ _ hk hv reached) basis))
+
+theorem pool_direct
+    (primeℓ : Γ ⊢[PRAAx] prime ℓ)
+    (caps : Γ ⊢[PRAAx] imageCaps (translateBlockBody U) J R L N m k (greedy199Param G zero Y m k y) α)
+    (cost : Γ ⊢[PRAAx] localBudget (translateBlockBody U) ℓ R L N m k (greedy199Param G zero Y m k y) β) :
+    let z := greedy199Param G zero Y m k y
+    let j := greedyStepCount199 v a l d
+    let r := greedyRank (translateBlockBody U) G N m k z j
+    let B := greedyBasis (translateBlockBody U) G N m k z j
+    let W := matMul R B L m r
+    Γ ⊢[PRAAx] le (K*v) ((K+one)*r) ⋏ le (j*s*d) (num 3*v*l) ⋏
+      le one r ⋏ le r v ⋏ positivePivots (metricGram G B m r) r ⋏ matEq (matMul P B m m r) B m r ⋏
+      columnCap J W L r α ⋏ le (clearCost ℓ W L r) (j*β) := by
+  intro z j r B W
+  have sel := pool_rank U p q G H P Q A Y C N m s k v a b K y w l d
+    gs gp hs hp pr hq tr hN iso comm action hb width size loss hk room hd log near first second sub factor
   have cap := greedy_cap _ _ _ _ _ _ _ _ _ _ j gs gp hN caps
   have localCost := greedy_cost _ _ _ _ _ _ _ _ _ _ j primeℓ gs gp hN cost
-  ipra_rcases basis as ⟨dim,piv,fix⟩
-  exact .andI reached (.andI bill.andE₂ (.andI (one_le_rank _ _ _ _ hk hv reached)
+  ipra_rcases sel as ⟨reach,count,pos,dim,piv,fix⟩
+  exact .andI reach (.andI count (.andI pos
     (.andI dim (.andI piv (.andI fix (.andI cap.andE₂ localCost.andE₂))))))
 
+#print axioms pool_rank
 #print axioms pool_direct
 
 end LeanProofs.IPRA.Analysis.RationalIndependentColumns

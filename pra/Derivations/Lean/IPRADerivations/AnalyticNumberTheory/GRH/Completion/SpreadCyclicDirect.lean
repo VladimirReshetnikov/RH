@@ -44,11 +44,15 @@ open RationalProjectedEnergy (gramOp nearIdentity projected_rate retainedEnergy 
 
 open Primes (prime)
 open RationalProjectedEnergy (ProjectionData)
-open RationalLocalClearing (clearCost localBudget)
-open RationalIndependentColumns (columnCap imageCaps inside pool_direct)
+open RationalLocalClearing (clearCost localBudget greedy_cost)
+open RationalIndependentColumns (columnCap imageCaps inside pool_rank greedy_cap)
 open RationalProjectedEnergy (retained_two)
 
-theorem tested_direct (U p q : PTm 2) (D D' : ProjectionData 1)
+/-- The four numerical conclusions used by the determinant argument. -/
+def selectionRanks (S : Inputs) (n t M r v j s : PTm 1) :=
+  rankFraction S n t r v ⋏ translateCount S n t M j s v ⋏ le one r ⋏ le r v
+
+variable (U p q : PTm 2) (D D' : ProjectionData 1)
     (G H E F A T N m s v y w z f ℓ J R L α β Y C k : PTm 1)
     (srcF : Γ ⊢[PRAAx] source S.leftModulus S.twist)
     (srcG : Γ ⊢[PRAAx] source S.rightModulus S.twist)
@@ -71,20 +75,20 @@ theorem tested_direct (U p q : PTm 2) (D D' : ProjectionData 1)
     (sub : Γ ⊢[PRAAx] inside U (matMul E F m m m) Y N m k y)
     (factor : Γ ⊢[PRAAx] matEq (matMul Y C m k s)
       (matMul (matMul E F m m m) (matMul A (sourceProjection H T s f) m s s) m m s) m s)
-    (primeℓ : Γ ⊢[PRAAx] prime ℓ)
-    (caps : Γ ⊢[PRAAx] imageCaps (translateBlockBody U) J R L N m k (greedy199Param G zero Y m k y) α)
-    (cost : Γ ⊢[PRAAx] localBudget (translateBlockBody U) ℓ R L N m k (greedy199Param G zero Y m k y) β) :
+
+include srcF srcG large hM width hf level gs gp hs hp pr tr hN iso comm action e per trace
+  firstPlace otherPlace ref second sub factor
+
+theorem ranked_direct :
     let P := matMul E F m m m
     let x := greedy199Param G zero Y m k y
     let a := retained H T s f
     let j := greedyStepCount199 v a (baseLogNum S n t M) (baseLogDen S n t M)
     let r := greedyRank (translateBlockBody U) G N m k x j
     let B := greedyBasis (translateBlockBody U) G N m k x j
-    let W := matMul R B L m r
     Γ ⊢[PRAAx] rankFraction S n t r v ⋏ translateCount S n t M j s v ⋏
-      le one r ⋏ le r v ⋏ positivePivots (metricGram G B m r) r ⋏ matEq (matMul P B m m r) B m r ⋏
-      columnCap J W L r α ⋏ le (clearCost ℓ W L r) (j*β) := by
-  intro P x a j r B W
+      le one r ⋏ le r v ⋏ positivePivots (metricGram G B m r) r ⋏ matEq (matMul P B m m r) B m r := by
+  intro P x a j r B
   let b := base S n t
   let K := rankFactor (farCutoff S n t) b
   let l := baseLogNum S n t M
@@ -102,10 +106,35 @@ theorem tested_direct (U p q : PTm 2) (D D' : ProjectionData 1)
   have right := ProjectionData.loss gs gp hs hp pos otherPlace
   have first := retained_two gs gp hs hp left.andE₁ pr h.andE₁ h.andE₂.andE₁ h.andE₂.andE₂ pos near
     left.andE₂ right.andE₂
-  exact pool_direct U p q G H P (sourceProjection H T s f) A Y C N m s k v a b K y w l d ℓ J R L α β
+  exact pool_rank U p q G H P (sourceProjection H T s f) A Y C N m s k v a b K y w l d
     gs gp hs hp pr h.andE₁ tr hN iso comm action hb width h.andE₂.andE₂ loss hk size hd
-    (near_log_enough S n t M srcF srcG large hM) near first second sub factor primeℓ caps cost
+    (near_log_enough S n t M srcF srcG large hM) near first second sub factor
 
+theorem tested_direct
+    (primeℓ : Γ ⊢[PRAAx] prime ℓ)
+    (caps : Γ ⊢[PRAAx] imageCaps (translateBlockBody U) J R L N m k (greedy199Param G zero Y m k y) α)
+    (cost : Γ ⊢[PRAAx] localBudget (translateBlockBody U) ℓ R L N m k (greedy199Param G zero Y m k y) β) :
+    let P := matMul E F m m m
+    let x := greedy199Param G zero Y m k y
+    let a := retained H T s f
+    let j := greedyStepCount199 v a (baseLogNum S n t M) (baseLogDen S n t M)
+    let r := greedyRank (translateBlockBody U) G N m k x j
+    let B := greedyBasis (translateBlockBody U) G N m k x j
+    let W := matMul R B L m r
+    Γ ⊢[PRAAx] rankFraction S n t r v ⋏ translateCount S n t M j s v ⋏
+      le one r ⋏ le r v ⋏ positivePivots (metricGram G B m r) r ⋏ matEq (matMul P B m m r) B m r ⋏
+      columnCap J W L r α ⋏ le (clearCost ℓ W L r) (j*β) := by
+  intro P x a j r B W
+  have sel := ranked_direct S n t M U p q D D' G H E F A T N m s v y w z f Y C k
+    srcF srcG large hM width hf level gs gp hs hp pr tr hN iso comm action e per trace
+    firstPlace otherPlace ref second sub factor
+  have cap := greedy_cap _ _ _ _ _ _ _ _ _ _ j gs gp hN caps
+  have localCost := greedy_cost _ _ _ _ _ _ _ _ _ _ j primeℓ gs gp hN cost
+  ipra_rcases sel as ⟨reach,count,pos,dim,piv,fix⟩
+  exact .andI reach (.andI count (.andI pos
+    (.andI dim (.andI piv (.andI fix (.andI cap.andE₂ localCost.andE₂))))))
+
+#print axioms ranked_direct
 #print axioms tested_direct
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadRamifiedOrbit

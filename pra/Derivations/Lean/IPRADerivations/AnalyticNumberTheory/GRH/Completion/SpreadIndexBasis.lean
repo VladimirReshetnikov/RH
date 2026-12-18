@@ -28,15 +28,14 @@ open SpreadColumnBasis (sumWidth sumMetric scalarBasis degreeRoom tested_classes
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem common_basis {I : Index n} {U : PTm 2} {a : PrimeData (n+1)}
-    {S q c Y X k f J z B R L m N y P G Z s A W H : PTm n}
+theorem source_basis {I : Index n} {U : PTm 2} {a : PrimeData (n+1)}
+    {S q c Y X k f J z B R L m N y P Z s A W H : PTm n}
     (dim : Γ ⊢[PRAAx] s ≐ sumWidth S q c (pw (succ z) f * B))
     (room : Γ ⊢[PRAAx] degreeRoom S q c k f J A W H)
-    (tests : Γ ⊢[PRAAx] everyPrime I U S q c Y X k f J z B R L m N y P Z s a)
-    (form : Γ ⊢[PRAAx] matEq (sumMetric S q c (pw (succ z) f * B)) (metricGram G Z m s) s s) :
+    (tests : Γ ⊢[PRAAx] everyPrime I U S q c Y X k f J z B R L m N y P Z s a) :
     let V := scalarBasis S q c Y X k f z B
     Γ ⊢[PRAAx] fullColumns R L m ⋏ fullColumns (transpose V s s) s s ⋏
-      columnCap (metricGram G Z m s) V s s (natCode H) := by
+      columnCap (sumMetric S q c (pw (succ z) f * B)) V s s (natCode H) := by
   intro V
   let M := sumMetric S q c (pw (succ z) f * B)
   have h : Γ ⊢[PRAAx] Fm.all (prime (var 0) ⟶
@@ -53,9 +52,21 @@ theorem common_basis {I : Index n} {U : PTm 2} {a : PrimeData (n+1)}
     exact .andI measured.andE₁ (.andI basis.andE₁ basis.andE₂.andE₂.andE₁)
   have ht : Γ ⊢[PRAAx] fullColumns R L m ⋏ fullColumns V s s ⋏ columnCap M V s s (natCode H) := by
     ipra_elim h at two with [PhiLower.prime_two] using [Fermat.subst_prime,subst_fullColumns,subst_columnCap]
-  exact .andI ht.andE₁ (.andI (full_transpose ht.andE₂.andE₁)
-    (cap_metric_congr form ht.andE₂.andE₂))
+  exact .andI ht.andE₁ (.andI (full_transpose ht.andE₂.andE₁) ht.andE₂.andE₂)
 
+theorem common_basis {I : Index n} {U : PTm 2} {a : PrimeData (n+1)}
+    {S q c Y X k f J z B R L m N y P G Z s A W H : PTm n}
+    (dim : Γ ⊢[PRAAx] s ≐ sumWidth S q c (pw (succ z) f * B))
+    (room : Γ ⊢[PRAAx] degreeRoom S q c k f J A W H)
+    (tests : Γ ⊢[PRAAx] everyPrime I U S q c Y X k f J z B R L m N y P Z s a)
+    (form : Γ ⊢[PRAAx] matEq (sumMetric S q c (pw (succ z) f * B)) (metricGram G Z m s) s s) :
+    let V := scalarBasis S q c Y X k f z B
+    Γ ⊢[PRAAx] fullColumns R L m ⋏ fullColumns (transpose V s s) s s ⋏
+      columnCap (metricGram G Z m s) V s s (natCode H) := by
+  have h := source_basis dim room tests
+  exact .andI h.andE₁ (.andI h.andE₂.andE₁ (cap_metric_congr form h.andE₂.andE₂))
+
+#print axioms source_basis
 #print axioms common_basis
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadRamifiedIndex

@@ -19,13 +19,12 @@ open PrimeRemainderCenterName (source)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
 open RationalCyclicAction (retained)
 open RationalGreedySubspaceSelection (greedyRank greedyBasis greedy199Param translateBlockBody)
-open RationalMatrixAlgebra (matMul matEq)
+open RationalMatrixAlgebra (matMul)
 open RationalSymmetricFactorization (symmetric positivePivots)
 open RootFreeGreedyRank (greedyStepCount199)
 open ScalarElevenCofinal (scalarAtCutoff11)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open SpreadColumnBasis (scalarMoves sumWidth sumMetric boxesByColour sourceBase)
-open RationalMatrixTraceAndProjectors (metricGram)
+open SpreadColumnBasis (scalarMoves sumWidth boxesByColour sourceBase)
 open RationalProjectedEnergy (ProjectionData OrbitTests)
 open TerminalSourceFamilyTable (familyAt tableSize)
 open TerminalIndexStack (MixedData)
@@ -154,13 +153,11 @@ def matrixData :=
   let f := o.placeCount
   let v := w.frame.trace.columns
   let proj := matMul b.E b.F b.target b.target b.target
-  (matEq (sumMetric a.shape a.rows a.cell (pw (succ z) f * a.classes))
-      (metricGram b.G b.Z b.target b.width) b.width b.width ⋏
-    orbitInputs S n t b.translations b.product b.inverse b.first b.second b.orbit b.G b.H b.E b.F b.Z
+  orbitInputs S n t b.translations b.product b.inverse b.first b.second b.orbit b.G b.H b.E b.F b.Z
       b.scale b.order b.target b.width v b.actionCode b.groupCode ⋏
     everyPrime (sourceIndex o) b.translations a.shape a.rows a.cell a.Y a.X a.size f
       (sourceBase a.size f a.height) z a.classes b.measurement b.rows b.target b.order b.actionCode
-      proj b.Z b.width a.tests)
+      proj b.Z b.width a.tests
 
 def orbitData := w.basicData ⋏ w.sourceShape S t D ⋏ w.matrixData S t D
 
@@ -207,14 +204,14 @@ theorem scalar {Γ : List (Fm PTm 1)} (w : OrbitWitness) (S : Inputs) (t D : PTm
   ipra_rcases h as ⟨basic,shape,maps,frame,localData,pay⟩
   ipra_rcases basic as ⟨hM,hP,sym,piv,hN,width⟩
   ipra_rcases shape as ⟨cell,occupied,hk,hh,dim,rows,boxes⟩
-  ipra_rcases maps as ⟨form,orbit,tests⟩
+  ipra_rcases maps as ⟨orbit,tests⟩
   ipra_rcases frame as ⟨field,live,dims,hu,upper,valid⟩
   refine .andI hM ?_
   exact scalar11_of_orbit S t w.M D b.translations b.product b.inverse b.first b.second b.orbit
     b.G b.H b.E b.F b.Z b.scale b.order b.target b.width b.actionCode b.groupCode b.measurement b.rows
     a.shape a.rows a.cell a.Y a.X a.size a.classes a.height a.box e.trace e.cut e.arch e.margin
     e.J e.V e.u e.i e.j e.l e.power e.gamma e.volume e.change left right sources large div hM hP
-    bounds sym piv hN width cell occupied hk hh dim rows boxes form orbit tests field live dims hu
+    bounds sym piv hN width cell occupied hk hh dim rows boxes orbit tests field live dims hu
     upper valid localData pay
 
 #print axioms scalar

@@ -25,7 +25,7 @@ open RationalSymmetricFactorization (symmetric positivePivots)
 open RootFreeGreedyRank (greedyStepCount199)
 open ScalarElevenCofinal (scalarAtCutoff11)
 open SpreadColumnBasis (scalarMoves sumWidth degreeRoom)
-open SpreadRamifiedOrbit (selectionResult)
+open SpreadRamifiedOrbit (selectionRanks)
 open TerminalGramProducer (Rates)
 open TerminalIndexStack (MixedData powerBasis)
 open TerminalJoinNearBound (baseLogNum baseLogDen)
@@ -37,7 +37,7 @@ open TerminalTraceGram (Data)
 variable {Γ : List (Fm PTm 1)}
 
 theorem scalar11_of_selected_graph (S : Inputs) (t M : PTm 1) (U : PTm 2)
-    (G H E F Z N m s v y ℓ J R L α β : PTm 1) (shape q c Y X k z B : PTm 1)
+    (G H E F Z N m s v y R L : PTm 1) (shape q c Y X k z B : PTm 1)
     {b h degree bound : PTm 1} {p : PrimeData 2}
     (a : Data 1) (precision : PTm 1) (rates : Rates) (margin : Margins) (J₀ V u i j l : PTm 1)
     (o : SourceData) (P : PTm 1) (g w : PTm 2) (D extra height gp gm : PTm 1) (change : MixedData 2)
@@ -58,7 +58,7 @@ theorem scalar11_of_selected_graph (S : Inputs) (t M : PTm 1) (U : PTm 2)
     let τ := greedyStepCount199 v (retained H T s f) (baseLogNum S n t M) (baseLogDen S n t M)
     let r := greedyRank (translateBlockBody U) G N m s x τ
     let W := matMul R (greedyBasis (translateBlockBody U) G N m s x τ) L m r
-    (Γ ⊢[PRAAx] selectionResult S n t M U G H E F T N m s v y f ℓ J R L α β poolData s) →
+    (Γ ⊢[PRAAx] selectionRanks S n t M r v τ s) →
     (Γ ⊢[PRAAx] everyPrime (sourceIndex o) U shape q c Y X k f b z B R L m N y A Z s p) →
     (Γ ⊢[PRAAx] fieldInput a precision r) → (Γ ⊢[PRAAx] liveEntries a precision r j l) →
     (Γ ⊢[PRAAx] dimensions a r rates) → (Γ ⊢[PRAAx] le (grid a precision r rates margin) u) →
@@ -72,8 +72,8 @@ theorem scalar11_of_selected_graph (S : Inputs) (t M : PTm 1) (U : PTm 2)
   have localData := selected_places o P τ s s g w (fixed a precision r) (translateBlockBody U)
     R G L N m s x change sym piv hN (all_budgets G dim room tests) field.andE₁ hc
     dims.andE₂.andE₂.andE₂.andE₁ src
-  dsimp only [selectionResult] at sel
-  ipra_rcases sel as ⟨frac,taken,hr,fit,_⟩
+  dsimp only [selectionRanks] at sel
+  ipra_rcases sel as ⟨frac,taken,hr,fit⟩
   exact scalar11_of_counted_basis S t M r v s τ height gp gm a precision rates margin J₀ V u i j l
     o P τ s s g w D extra (powerBasis a.degree) left right large hM hP hD
     hr fit frac taken field live dims hu upper frame localData budget

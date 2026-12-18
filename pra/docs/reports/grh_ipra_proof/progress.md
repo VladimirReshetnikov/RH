@@ -8234,3 +8234,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Recover the action from translated amplitudes
 
 [Two compressed matrix identities suffice for intertwining](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAmplitudeIntertwining.lean) by positive definiteness applied to the defect and its adjoint. [Read the two identities at the identity and inverse](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAmplitudeRows.lean). [Both level estimates transfer from the raw amplitude differences](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalAmplitudeMass.lean).
+
+## Drop the exact Gram equality for the initial source
+
+[Separate the rank and count output of greedy selection](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalGreedyPoolDirect.lean) from the column bounds. [The comparison needs just the ranks and translate count](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexScalar.lean). It checks the measured columns directly at the prime places. [The regular source](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexRegularWitness.lean) no longer has to be an exact isometry for the prescribed block metric. The separate positive metric and local lift tests remain.

@@ -26,7 +26,7 @@ open RationalSymmetricFactorization (symmetric positivePivots)
 open RootFreeGreedyRank (greedyStepCount199)
 open ScalarElevenCofinal (scalarAtCutoff11)
 open SpreadColumnBasis (scalarMoves sumWidth degreeRoom)
-open SpreadRamifiedOrbit (selectionResult)
+open SpreadRamifiedOrbit (selectionRanks)
 open TerminalGramProducer (Rates)
 open TerminalIndexStack (MixedData)
 open TerminalGainArchCofinal (level)
@@ -44,7 +44,7 @@ open TerminalTraceGram (Data)
 variable {Γ : List (Fm PTm 1)}
 
 theorem scalar11_of_selected_geometry (S : Inputs) (t M D : PTm 1) (U : PTm 2)
-    (G H E F Z N m s y ℓ J R L α β : PTm 1) (shape q c Y X k z B : PTm 1)
+    (G H E F Z N m s y R L : PTm 1) (shape q c Y X k z B : PTm 1)
     {b h degree bound : PTm 1} {p : PrimeData 2}
     (a : Data 1) (cut : PTm 1) (A : Arch) (margin : Margins) (J₀ V u i j l : PTm 1)
     (P : PTm 1) (g w : PTm 2) (change : MixedData 2)
@@ -72,7 +72,7 @@ theorem scalar11_of_selected_geometry (S : Inputs) (t M D : PTm 1) (U : PTm 2)
     let C := chart a cut r o P τ s s g w
     (Γ ⊢[PRAAx] s ≐ sumWidth shape q c (pw (succ z) f * B)) →
     (Γ ⊢[PRAAx] degreeRoom shape q c k f b h degree bound) →
-    (Γ ⊢[PRAAx] selectionResult S n t M U G H E F T N m s v y f ℓ J R L α β poolData s) →
+    (Γ ⊢[PRAAx] selectionRanks S n t M r v τ s) →
     (Γ ⊢[PRAAx] everyPrime (sourceIndex o) U shape q c Y X k f b z B R L m N y proj Z s p) →
     (Γ ⊢[PRAAx] fieldInput a cut r) → (Γ ⊢[PRAAx] liveEntries a cut r j l) →
     (Γ ⊢[PRAAx] dimensions a r rate) → (Γ ⊢[PRAAx] le (grid a cut r rate margin) u) →
@@ -86,8 +86,8 @@ theorem scalar11_of_selected_geometry (S : Inputs) (t M D : PTm 1) (U : PTm 2)
     le_trans (le_add_right _ _) (le_trans (le_add_right _ _) large)
   have rank := sel.andE₂.andE₂
   have read := reading_of_geometry S t M D a cut r P τ s g w A left right sources large div
-    hM bounds field.andE₁ hP (.andI rank.andE₁ rank.andE₂.andE₁) sel.andE₂.andE₁ pay
-  exact scalar11_of_selected_graph S t M U G H E F Z N m s v y ℓ J R L α β shape q c Y X k z B
+    hM bounds field.andE₁ hP rank sel.andE₂.andE₁ pay
+  exact scalar11_of_selected_graph S t M U G H E F Z N m s v y R L shape q c Y X k z B
     a cut rate margin J₀ V u i j l o P g w K (precision C o r K) zero zero zero change
     sources.andE₁ sources.andE₂ places hM hP read.andE₁ sym piv hN read.andE₂.andE₁ dim room
     sel tests field live dims hu upper frame src read.andE₂.andE₂

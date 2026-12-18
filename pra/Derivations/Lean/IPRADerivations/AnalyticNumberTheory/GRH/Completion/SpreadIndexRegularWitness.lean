@@ -22,9 +22,7 @@ open PrimeRemainderCenterName (source)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
 open PrimeWindowSupplyCofinal (cutoffWithSupply)
 open PrimeWindowTowerFinalSubstitution (supplyThreshold)
-open RationalMatrixAlgebra (matEq)
-open RationalMatrixTraceAndProjectors (metricGram)
-open SpreadColumnBasis (sumMetric sourceBase)
+open SpreadColumnBasis (sourceBase)
 open TerminalGainArchCofinal (level)
 open TerminalGainCofinalSource (data)
 open TerminalIndexStack (ThetaCosts)
@@ -60,8 +58,6 @@ def sourceTests :=
   let f := o.placeCount
   le one w.M ⋏ le one w.frame.power ⋏ le one a.width ⋏
     w.orbit.sourceShape S t D ⋏
-    matEq (sumMetric u.shape u.rows u.cell (pw (succ z) f * u.classes))
-      (metricGram e.metric a.Z e.target a.width) a.width a.width ⋏
     w.lift.tests e (sourceIndex o) u.shape u.rows u.cell u.Y u.X u.size f
       (sourceBase u.size f u.height) z u.classes (natCode e.N) a.Z a.width
 
@@ -76,11 +72,11 @@ theorem orbit_data
     (src : Γ ⊢[PRAAx] w.sourceTests S t D) :
     Γ ⊢[PRAAx] w.orbit.orbitData S t D := by
   dsimp only [sourceTests] at src
-  ipra_rcases src as ⟨hM,power,width,shape,form,lift⟩
+  ipra_rcases src as ⟨hM,power,width,shape,lift⟩
   ipra_rcases w.projection.span.laws hq hp as ⟨hn,gs,gp,_⟩
   refine .andI (.andI hM (.andI power (.andI gs (.andI gp (.andI hn width))))) ?_
-  exact .andI shape (.andI form (.andI (w.projection.estimates S t hq hp moments diag)
-    (w.projection.every_prime S t w.lift hq hp moments lift)))
+  exact .andI shape (.andI (w.projection.estimates S t hq hp moments diag)
+    (w.projection.every_prime S t w.lift hq hp moments lift))
 
 theorem checked
     (left : S.leftModulus = num 18480)

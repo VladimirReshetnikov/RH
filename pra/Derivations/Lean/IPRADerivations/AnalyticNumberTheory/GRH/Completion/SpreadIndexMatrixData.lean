@@ -27,12 +27,12 @@ open PrimeWindowTowerFinalSubstitution (supplyThreshold)
 open RationalCyclicAction (traceExpansion traceFactor normalize_trace_expansion)
 open RationalIntegralProjection (traceWeights)
 open RationalLocalClearing (weightedSum)
-open RationalMatrixAlgebra (matEq matMul)
-open RationalMatrixTraceAndProjectors (matTrace metricGram)
+open RationalMatrixAlgebra (matMul)
+open RationalMatrixTraceAndProjectors (matTrace)
 open RationalPrimeValuation (nonzero)
 open RationalProjectedEnergy (ProjectionData)
 open RationalSymmetricFactorization (symmetric positivePivots)
-open SpreadColumnBasis (sumMetric sourceBase)
+open SpreadColumnBasis (sourceBase)
 open SpreadRamifiedOrbit (numerical_bounds)
 open TerminalGainArchCofinal (level)
 open TerminalGainCofinalSource (data)
@@ -90,8 +90,6 @@ def projectionData :=
   let o := data S cutoffCoordinate t w.M (level S cutoffCoordinate t D)
   let z := interior S cutoffCoordinate t D
   let f := o.placeCount
-  matEq (sumMetric u.shape u.rows u.cell (pw (succ z) f * u.classes))
-    (metricGram b.G b.Z b.target b.width) b.width b.width ⋏
   b.estimates S t w.frame.trace.columns ⋏
   a.uniform (sourceIndex o) b.translations u.shape u.rows u.cell u.Y u.X u.size f
     (sourceBase u.size f u.height) z u.classes b.measurement b.rows b.target b.order b.actionCode
@@ -105,12 +103,12 @@ theorem matrixData_of_projection (c : PTm 1)
     (expansion : Γ ⊢[PRAAx] w.maps.characterExpansion c) :
     Γ ⊢[PRAAx] (w.withProjection a).matrixData S t D := by
   dsimp only [projectionData] at tests
-  ipra_rcases tests as ⟨form,orbit,localData⟩
+  ipra_rcases tests as ⟨orbit,localData⟩
   dsimp only [basicData] at basic
   ipra_rcases basic as ⟨_,_,gs,gp,_,width⟩
   have bound := w.maps.trace_bound S t _ sources large gs gp width orbit
   have scale := normalize_trace_expansion bound.andE₂ expansion
-  exact .andI form (.andI orbit (everyPrime_of_orbit orbit scale.andE₁ scale.andE₂ localData))
+  exact .andI orbit (everyPrime_of_orbit orbit scale.andE₁ scale.andE₂ localData)
 
 #print axioms OrbitMatrices.trace_bound
 #print axioms matrixData_of_projection

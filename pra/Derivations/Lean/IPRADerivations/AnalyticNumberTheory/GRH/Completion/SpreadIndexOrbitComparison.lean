@@ -27,14 +27,9 @@ open RootFreeGreedyRank (greedyStepCount199)
 open ScalarElevenCofinal (scalarAtCutoff11)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_self')
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open GaussianRationalSyntheticBounds (natCode)
-open RationalMatrixAlgebra (matEq)
-open RationalMatrixTraceAndProjectors (metricGram)
 open RationalProjectedEnergy (ProjectionData OrbitTests)
-open SpreadColumnBasis (scalarMoves sumWidth sumMetric boxesByColour sourceBase source_room)
+open SpreadColumnBasis (scalarMoves sumWidth boxesByColour sourceBase source_room)
 open TerminalSourceFamilyTable (familyAt tableSize)
-open private natCode_nonneg_rat from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMetricTraceInequalities
 open TerminalIndexStack (MixedData)
 open TerminalGainArchCofinal (level)
 open TerminalGainCofinalSource (data)
@@ -83,7 +78,6 @@ theorem scalar11_of_orbit (S : Inputs) (t M D : PTm 1) (U σ δ : PTm 2)
     let C := chart a cut r o P τ s s g w
     (Γ ⊢[PRAAx] s ≐ sumWidth shape q c (pw (succ z) f * B)) →
     (Γ ⊢[PRAAx] le q (f*k)) → (Γ ⊢[PRAAx] boxesByColour shape c f box) →
-    (Γ ⊢[PRAAx] matEq (sumMetric shape q c (pw (succ z) f * B)) (metricGram G Z m s) s s) →
     (Γ ⊢[PRAAx] orbitInputs S n t U σ δ d d' O G H E F Z ρ N m s v y η) →
     (Γ ⊢[PRAAx] everyPrime (sourceIndex o) U shape q c Y X k f (sourceBase k f h) z B R L m N y proj Z s p) →
     (Γ ⊢[PRAAx] fieldInput a cut r) → (Γ ⊢[PRAAx] liveEntries a cut r j l) →
@@ -93,7 +87,7 @@ theorem scalar11_of_orbit (S : Inputs) (t M D : PTm 1) (U σ δ : PTm 2)
     (Γ ⊢[PRAAx] readings o P τ s s g w (fixed a cut r) W L r change) →
     (Γ ⊢[PRAAx] geometry S t M D r v C A) →
     (Γ ⊢[PRAAx] scalarAtCutoff11 S t M) := by
-  intro n o z f v T proj poolData x τ r W K rate C dim rows boxes form orbit tests
+  intro n o z f v T proj poolData x τ r W K rate C dim rows boxes orbit tests
     field live dims hu upper frame src pay
   have orig : Γ ⊢[PRAAx] dvd (num 18480) S.leftModulus := by
     rw [left]
@@ -103,10 +97,9 @@ theorem scalar11_of_orbit (S : Inputs) (t M D : PTm 1) (U σ δ : PTm 2)
   have hsel := selected_parameters S n t M D s sources.andE₁ sources.andE₂ large orig div hM bounds
   ipra_rcases hsel as ⟨_,period,hf,fit,_⟩
   have room := source_room cell occupied hk hf hh rows boxes
-  have sel := selection_of_orbit S n t M U σ δ d d' O G H E F Z ρ N m s v y η R L two (natCode one)
-    sources places hM width fit period sym piv hN orbit dim room form tests
-    PhiLower.prime_two (natCode_nonneg_rat one)
-  exact scalar11_of_selected_geometry S t M D U G H E F Z N m s y two _ R L _ _ shape q c Y X k z B
+  have sel := ranks_of_orbit S n t M U σ δ d d' O G H E F Z ρ N m s v y η R L
+    sources places hM width fit period sym piv hN orbit dim room tests
+  exact scalar11_of_selected_geometry S t M D U G H E F Z N m s y R L shape q c Y X k z B
     a cut A margin J₀ V u i j l P g w change left right sources large div hM hP bounds sym piv hN
     dim room sel tests field live dims hu upper frame src pay
 
