@@ -18497,6 +18497,7 @@ import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.AbsoluteCom
 import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.PairedMinimum
 import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.PairedReserve
 import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.AllowanceDenominator
+import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.ProportionalRatios
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCyclicDenominator
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalScalarClearing
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCyclicCost
@@ -22714,6 +22715,7 @@ import IPRADerivations.Analysis.RationalArithmetic.Embeddings.RationalOrderCeili
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGramDiagonalCeiling
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalProjectedPairing
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalProjectedValuation
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalProjectedRatio
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalPrimeValuationOrder
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalMatrixAlgebra
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalElementaryMatrices

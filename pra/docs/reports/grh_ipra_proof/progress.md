@@ -9488,3 +9488,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Combine local heights before rounding
 
 [Signed height bounds](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeHeight.lean) compose under products with arbitrary natural powers. Both components can be signed. A primewise comparison and an archimedean comparison suffice to transfer the result to the original table.
+
+## Compensate the inverse scalar ratio
+
+[The test-column bound](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalProjectedRatio.lean) separates the valuation of the common multiplier from the varying scalar. It keeps the power of the ramified term explicit.
