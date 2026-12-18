@@ -10260,3 +10260,7 @@ The equations for the single forms carry the curve and are not produced.
 ## Construct the saturated source from orthogonality
 
 [An integral kernel basis](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelInputs.lean) works at all primes. [The two level tests](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeWindowKernel.lean) compute the source and its coordinates from the excluded columns. The scalar comparison now requires orthogonality and the restricted operator tests.
+
+## Charge a shift by its p-part
+
+[The exact orbit calculation](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimePowerRadius.lean) gives (p−1)p^h times the valuation equal to the dimension. [For a positive shift j](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicPrimePowerShifts.lean) with vₚ(j) ≤ h the right side gains the factor p^vₚ(j). This improves the criterion for the cyclic slots even when j exceeds the period.

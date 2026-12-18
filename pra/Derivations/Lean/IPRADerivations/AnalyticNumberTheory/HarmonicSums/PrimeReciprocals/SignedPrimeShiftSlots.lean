@@ -6,7 +6,8 @@ import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.Signed
 
 The slots may use different powers of the same auxiliary root.
 Their quotient tests use the original exponents 2e and i. The
-precision 2^ℓ enters only in the lower bound on the root order.
+precision 2^ℓ enters only in the size test for the chosen power.
+Only the ℓ-part of j affects that test.
 -/
 
 set_option autoImplicit false
@@ -20,11 +21,12 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
 open GaussianPolynomialMonicCompanion (rowShape subst_rowShape)
 open Primes (prime)
+open Valuation (val)
 open RationalCyclicAction (subst_divisor)
 open RationalDeterminantPrimeIntegral (subst_integral)
 open RationalGaussianEmbedding (scalarOne)
 open RationalMonicCyclicAction (isOne primitiveAt subst_primitiveAt rootShift shiftedQuotient
-  divisor_of_primitive_shift)
+  divisor_of_radius)
 open RationalMonicLattice (lattice)
 open RationalMonicDomain (domain subst_domain)
 open RationalMonicFamilyProduct (norms arg subst_arg norms_at nonzero_norm shapes liveFactors)
@@ -39,7 +41,7 @@ def shiftData (ℓ q p F m T W R i e h j : PTm n) :=
   let G := rows T m
   le one i ⋏ le e two ⋏ neg (isOne G m) ⋏
   (isOne (iterate F G m scalarOne (pred q)) m ⋎ isOne (iterate F G m scalarOne (pred p)) m) ⋏
-  le one j ⋏ le (pw two ℓ*j) (pw ℓ h) ⋏
+  le one j ⋏ le (pw two ℓ*pw ℓ (val ℓ j)) (pred ℓ*pw ℓ h) ⋏
   lattice ℓ F (shiftedQuotient F G R (rootShift F (rows W m) m j) m i e) m
 
 theorem torsion_of_shift (hl : Γ ⊢[PRAAx] prime ℓ) (hm : Γ ⊢[PRAAx] le one m)
@@ -55,7 +57,7 @@ theorem torsion_of_shift (hl : Γ ⊢[PRAAx] prime ℓ) (hm : Γ ⊢[PRAAx] le o
   dsimp only [torsionData]
   refine .andI hi (.andI he (.andI ne (.andI period ?_)))
   ipra_rw [eq] using [subst_integral,subst_divisor]
-  exact divisor_of_primitive_shift hl hm len hf (shaped T m) hr (shaped W m) field ne
+  exact divisor_of_radius hl hm len hf (shaped T m) hr (shaped W m) field ne
     (nonzero_norm F R m hm len hf hr field nz) root (pw_one_le Common.one_le_two ℓ) hj level test
 
 section Family

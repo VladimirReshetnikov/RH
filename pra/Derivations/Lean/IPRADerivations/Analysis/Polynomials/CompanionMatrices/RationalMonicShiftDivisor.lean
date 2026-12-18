@@ -6,7 +6,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCyclicDivisor
 
 An integral quotient (1−ζ^j)(1−g)^(2e) / r^i suffices for the
 cyclic divisor test at precision T, provided ζ has order p^(h+1)
-and T·j ≤ p^h. The quotient does not use powers depending on T.
+and T·p^vₚ(j) ≤ (p−1)p^h. In particular T·j ≤ p^h suffices. The
+quotient does not use powers depending on T.
 -/
 
 set_option autoImplicit false
@@ -18,6 +19,7 @@ namespace LeanProofs.IPRA.Analysis.RationalMonicCyclicAction
 open_ipra
 
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
+open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianPolynomialMonicCompanion (rowShape)
 open RationalCyclicAction (difference divisor divisor_of_cost)
@@ -25,7 +27,8 @@ open RationalDeterminantPrimeIntegral renaming integral → atPrime
 open RationalDivision (rationalEq_trans)
 open RationalGaussianEmbedding (scalarOne)
 open RationalMatrixAlgebra (determinant_congr_matEq)
-open RationalMatrixValuation (determinant_cyclic_power)
+open RationalMatrixValuation (determinant_cyclic_power exponent_of_radius_level radius_bound
+  uniform_radius_level)
 open RationalMonicConvolutionPlace (remainder_valuation)
 open RationalMonicDivisibility (quotient of_quotient)
 open RationalMonicDomain (domain)
@@ -73,6 +76,21 @@ theorem divisor_of_shift (hp : Γ ⊢[PRAAx] prime p) (hm : Γ ⊢[PRAAx] le one
     𝔞 T*(ZT.toZ_eq b.andE₂ - ZT.toZ_eq d.andE₂ - ZT.toZ_eq a.andE₂) -
       𝔞 (T*two*e)*ZT.toZ_eq g.andE₂
 
+theorem divisor_of_radius (hp : Γ ⊢[PRAAx] prime p) (hm : Γ ⊢[PRAAx] le one m)
+    (len : Γ ⊢[PRAAx] length F ≐ m) (hf : Γ ⊢[PRAAx] rowShape F m zero)
+    (hg : Γ ⊢[PRAAx] rowShape G m zero) (hr : Γ ⊢[PRAAx] rowShape R m zero)
+    (hw : Γ ⊢[PRAAx] rowShape W m zero) (field : Γ ⊢[PRAAx] domain F m)
+    (ne : Γ ⊢[PRAAx] neg (isOne G m)) (r : Γ ⊢[PRAAx] nonzero (norm F R m))
+    (root : Γ ⊢[PRAAx] primitiveAt p F W m h)
+    (hT : Γ ⊢[PRAAx] le one T) (hj : Γ ⊢[PRAAx] le one j)
+    (level : Γ ⊢[PRAAx] le (T*pw p (val p j)) (pred p*pw p h))
+    (test : Γ ⊢[PRAAx] lattice p F (shiftedQuotient F G R (rootShift F W m j) m i e) m) :
+    Γ ⊢[PRAAx] atPrime p (divisor p (multiplicationMatrix F G m) m (norm F R m) T e i) := by
+  have order := exponent_of_radius_level h hp hT level
+  have shift := primitive_radius hp hm len hf hw field root hj order
+  exact divisor_of_shift hp hm len hf hg hr (oneMinus_shape _ _ _)
+    (free_of_residue hm len hf hg field ne) r shift.andE₁ (radius_bound h hp level shift.andE₂) test
+
 theorem divisor_of_primitive_shift (hp : Γ ⊢[PRAAx] prime p) (hm : Γ ⊢[PRAAx] le one m)
     (len : Γ ⊢[PRAAx] length F ≐ m) (hf : Γ ⊢[PRAAx] rowShape F m zero)
     (hg : Γ ⊢[PRAAx] rowShape G m zero) (hr : Γ ⊢[PRAAx] rowShape R m zero)
@@ -83,10 +101,10 @@ theorem divisor_of_primitive_shift (hp : Γ ⊢[PRAAx] prime p) (hm : Γ ⊢[PRA
     (level : Γ ⊢[PRAAx] le (T*j) (pw p h))
     (test : Γ ⊢[PRAAx] lattice p F (shiftedQuotient F G R (rootShift F W m j) m i e) m) :
     Γ ⊢[PRAAx] atPrime p (divisor p (multiplicationMatrix F G m) m (norm F R m) T e i) := by
-  have shift := primitive_shifts hp hm len hf hw field root hT level hj (le_refl _)
-  exact divisor_of_shift hp hm len hf hg hr (oneMinus_shape _ _ _)
-    (free_of_residue hm len hf hg field ne) r shift.andE₁ shift.andE₂ test
+  exact divisor_of_radius hp hm len hf hg hr hw field ne r root hT hj
+    (uniform_radius_level h hp level hj (le_refl _)) test
 
+#print axioms divisor_of_radius
 #print axioms norm_power
 #print axioms divisor_of_shift
 #print axioms divisor_of_primitive_shift

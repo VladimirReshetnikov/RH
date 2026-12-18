@@ -23141,6 +23141,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Local.RationalComplementValuation
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalPrimePowerOrbit
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalPrimeOrbitPrefix
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalPrimePowerGap
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalPrimitivePascal
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalPrimePowerRadius
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalOrbitOrder
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalPrimePowerShifts
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalTorsionShifts

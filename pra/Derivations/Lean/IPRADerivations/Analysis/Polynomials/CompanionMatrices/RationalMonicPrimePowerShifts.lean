@@ -18,10 +18,12 @@ namespace LeanProofs.IPRA.Analysis.RationalMonicCyclicAction
 open_ipra
 
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
+open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianPolynomialMonicCompanion (rowShape)
 open RationalArgmin (rationalEq)
-open RationalCyclicAction (difference power torsion_shifts)
+open RationalCyclicAction (difference power torsion_radius)
+open RationalMatrixValuation (radius_bound exponent_of_radius_level uniform_radius_level)
 open RationalDivision (rationalEq_symm rationalEq_trans)
 open RationalGaussianEmbedding (scalarOne subst_scalarOne)
 open RationalMatrixAlgebra (identityMat matEq_refl determinant_congr_matEq)
@@ -52,6 +54,25 @@ theorem shift_norm (j : PTm n) (hm : Γ ⊢[PRAAx] le one m)
     (determinant_congr_matEq _ _ _
       (matSub_congr_matEq (matEq_refl (identityMat m) m m) (power_action j hm len hf hw)))
 
+theorem primitive_radius (hp : Γ ⊢[PRAAx] prime p) (hm : Γ ⊢[PRAAx] le one m)
+    (len : Γ ⊢[PRAAx] length F ≐ m) (hf : Γ ⊢[PRAAx] rowShape F m zero)
+    (hw : Γ ⊢[PRAAx] rowShape W m zero) (field : Γ ⊢[PRAAx] domain F m)
+    (root : Γ ⊢[PRAAx] primitiveAt p F W m h)
+    (hj : Γ ⊢[PRAAx] le one j) (order : Γ ⊢[PRAAx] le (val p j) h) :
+    let x := norm F (rootShift F W m j) m
+    Γ ⊢[PRAAx] nonzero x ⋏
+      ZT.eq (ZT.ofNat (pred p*pw p h) * value p x) (ZT.ofNat (m*pw p (val p j))) := by
+  have per := period_of_residue hm len hf hw root.andE₁
+  have free := free_of_residue hm len hf (shape _ _ _ _ _) field root.andE₂
+  have act := power_action (pw p h) hm len hf hw
+  have eq := determinant_congr_matEq _ _ _
+    (matSub_congr_matEq (matEq_refl (identityMat m) m m) act)
+  have nz := (congr_value _ _ _ hp free (rationalEq_symm eq)).andE₁
+  have s := torsion_radius h hp per nz hj order
+  have a := congr_value _ _ _ hp s.andE₁ (shift_norm j hm len hf hw)
+  refine .andI a.andE₁ (ZT.derive ?_)
+  rw [ZT.toZ_mul,ZT.toZ_eq a.andE₂,← ZT.toZ_mul,ZT.toZ_eq s.andE₂]
+
 theorem primitive_shifts (hp : Γ ⊢[PRAAx] prime p) (hm : Γ ⊢[PRAAx] le one m)
     (len : Γ ⊢[PRAAx] length F ≐ m) (hf : Γ ⊢[PRAAx] rowShape F m zero)
     (hw : Γ ⊢[PRAAx] rowShape W m zero) (field : Γ ⊢[PRAAx] domain F m)
@@ -60,17 +81,11 @@ theorem primitive_shifts (hp : Γ ⊢[PRAAx] prime p) (hm : Γ ⊢[PRAAx] le one
     (hj : Γ ⊢[PRAAx] le one j) (hJ : Γ ⊢[PRAAx] le j J) :
     let x := norm F (rootShift F W m j) m
     Γ ⊢[PRAAx] nonzero x ⋏ zle (ZT.ofNat T * value p x) (ZT.ofNat m) := by
-  have per := period_of_residue hm len hf hw root.andE₁
-  have free := free_of_residue hm len hf (shape _ _ _ _ _) field root.andE₂
-  have act := power_action (pw p h) hm len hf hw
-  have eq := determinant_congr_matEq _ _ _
-    (matSub_congr_matEq (matEq_refl (identityMat m) m m) act)
-  have nz := (congr_value _ _ _ hp free (rationalEq_symm eq)).andE₁
-  have s := torsion_shifts h hp per nz hT level hj hJ
-  have a := congr_value _ _ _ hp s.andE₁ (shift_norm j hm len hf hw)
-  refine .andI a.andE₁ ?_
-  ipra_zle zsl s.andE₂ with -𝔞 T * ZT.toZ_eq a.andE₂
+  have size := uniform_radius_level h hp level hj hJ
+  have a := primitive_radius hp hm len hf hw field root hj (exponent_of_radius_level h hp hT size)
+  exact .andI a.andE₁ (radius_bound h hp size a.andE₂)
 
+#print axioms primitive_radius
 #print axioms shift_norm
 #print axioms primitive_shifts
 
