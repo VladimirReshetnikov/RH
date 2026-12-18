@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalWeightedPrice
+import IPRADerivations.Analysis.Polynomials.CompanionMatrices.RationalWeightedIteration
 
 /-! At an exceptional prime we may use different short columns.
 Compare the two computed norms after clearing an index p^v in the
@@ -12,15 +13,11 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalWeightedChange
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianRationalSyntheticDivision (qmul_congr)
 open PolynomialBisection (zle_congr)
 open Primes (prime)
 open RationalArgmin (rationalEq)
-open RationalArithmetic (multiply product_denominator_positive)
+open RationalArithmetic (multiply)
 open RationalDeterminantPrimeIntegral (integral)
-open RationalGaussianEmbedding (embed_equal embed_multiply)
-open RationalNormalForm (normalize_well_formed)
-open RationalPolynomialBuffersGaussianEmbedding (canonical_equal_of_embedding)
 open RationalPrimeValuation (nonzero value ratio value_ratio value_power value_multiply)
 open RationalScalarPowerGaussianEmbedding (power)
 open TerminalLocalPrime (rational)
@@ -36,13 +33,6 @@ def test (p r F m P Q h k d S X T : PTm n) (u v e : ZT n) :=
   TerminalWeightedPrice.pair p (ratio p u.pos u.neg) r F m P Q h k d ⋏
   cleared p m X (rational F m P Q h k d) T v ⋏
   zle (ZT.ofNat S*(ZT.ofNat (r+r)*u+v)) e
-
-theorem transfer (p c X Y : PTm n) (e : Γ ⊢[PRAAx] rationalEq X Y)
-    (h : Γ ⊢[PRAAx] weighted p c Y) : Γ ⊢[PRAAx] weighted p c X := by
-  refine TerminalLocalCoefficient.transfer _ ?_ h
-  exact canonical_equal_of_embedding _ _ (normalize_well_formed _ _ (product_denominator_positive _ _))
-    (normalize_well_formed _ _ (product_denominator_positive _ _)) ((embed_multiply _ _).eqTrans
-      ((qmul_congr (.eqRefl _) (embed_equal _ _ e)).eqTrans (embed_multiply _ _).eqSymm))
 
 theorem charge (p m t X Y T : PTm n) (u v : ZT n)
     (hp : Γ ⊢[PRAAx] prime p) (hn : Γ ⊢[PRAAx] nonzero X)

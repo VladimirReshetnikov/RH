@@ -9844,3 +9844,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Use the pulled-back metrics on a common space
 
 [Metric iteration](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPulledMetric.lean) retains a general initial Gram and the individual square factors. [Commutation implies the triangle laws](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPulledTriangle.lean). Identifying the operators with the actual arithmetic forms remains necessary.
+
+## Carry signed coefficient prices through every power
+
+[Weighted iteration](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalWeightedIteration.lean) proves that if p^(a−b) clears U in an integral monic quotient, then p^(j·a−j·b) clears the reduced coefficients of U^j. The effective index uses the case b = 0.
