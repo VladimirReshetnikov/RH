@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMomentCoordinates
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianKeyedMoment
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianCoordinateCutoff
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryBesselMoments
@@ -39,7 +40,7 @@ def keyedPrices (side : Bool) (s C : PTm 1) (p : KeyedTerms 1) (v : KeyedScans 1
   let ℓ := factorModulus side a.q a.p
   let m := a.k*a.f
   le C (pw (a.k+cutoffCoordinate*a.b) m) ⋏
-    p.checks v e.N s (a.divisor*pw ℓ (two*m)) (pw a.b (two*m)*a.amount)
+    p.checks v e.N s (a.upperDivisor*pw ℓ (two*m)) (pw a.b (two*m)*a.upperAmount)
       (pw a.b m) a.identityAmount
 
 theorem mass_of_scans (side : Bool) (X : PTm 2) (s x C : PTm 1)
@@ -56,8 +57,9 @@ theorem mass_of_scans (side : Bool) (X : PTm 2) (s x C : PTm 1)
   have costs := p.costs h.andE₂
   have gap := sample_gap r w X p.family s x (p.arg s) hN approx
   have eq := natCode_congr (sample_identity r w one s one C one hN)
-  have bounds := (clocks_of_supply r r.tailOrder hN).andE₁.andE₁
-  have frame := (frame_bound_of_supply r r.tailOrder hN a.B s C).impE h.andE₁
+  have clocks := moment_clocks_of_supply r r.tailOrder hN one s one a.B C one
+  have bounds := clocks.andE₁.andE₁
+  have frame := a.upper_price clocks
   ipra_rcases meet_price side bounds frame.andE₁ frame.andE₂ as ⟨hb,wide,hℓ,_,hm,_⟩
   exact rationalLE_congr (.eqRefl _) eq.eqSymm
     (coordinate_cutoff hb wide hℓ frame.andE₁ hm frame.andE₂

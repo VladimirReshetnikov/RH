@@ -39,14 +39,14 @@ def checks :=
   test u.realDiagonal false p.real p.realArg ⋏ test u.imagDiagonal false p.imag p.imagArg ⋏
     test u.realMixed true p.real p.realArg ⋏ test u.imagMixed true p.imag p.imagArg
 
-theorem costs (h : Γ ⊢[PRAAx] a.clocks) (price : Γ ⊢[PRAAx] a.paid)
+theorem costs (h : Γ ⊢[PRAAx] a.clocks)
     (hl : Γ ⊢[PRAAx] le one ℓ) (ref : Γ ⊢[PRAAx] S.valid a)
     (ok : Γ ⊢[PRAAx] u.checks S a ℓ M p) :
     Γ ⊢[PRAAx] p.checks (u.scans S a ℓ M p) M a.m
-      (a.divisor*pw ℓ (two*(a.k*a.f))) (pw a.b (two*(a.k*a.f))*a.amount)
+      (a.upperDivisor*pw ℓ (two*(a.k*a.f))) (pw a.b (two*(a.k*a.f))*a.upperAmount)
       (pw a.b (a.k*a.f)) a.identityAmount := by
   have run (t : CoordinateRows n) (mix : Bool) (Y : PTm 2) (y : PTm n) :=
-    t.full S a ℓ mix p.labels Y p.length M p.labelArg y (succ p.length) h price hl ref
+    t.full S a ℓ mix p.labels Y p.length M p.labelArg y (succ p.length) h hl ref
   exact .andI (run _ _ _ _ ok.andE₁) (.andI (run _ _ _ _ ok.andE₂.andE₁)
     (.andI (run _ _ _ _ ok.andE₂.andE₂.andE₁) (run _ _ _ _ ok.andE₂.andE₂.andE₂)))
 

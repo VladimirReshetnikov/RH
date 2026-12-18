@@ -47,9 +47,9 @@ theorem keyed_of_reference (side : Bool) (s C : PTm 1) (p : KeyedTerms 1)
     [r.supplyGuard r.tailOrder] ⊢[PRAAx] keyedPrices r w side s C p (u.scans S a ℓ e.N p) := by
   intro e a ℓ
   have clocks := moment_clocks_of_supply r r.tailOrder hN one s one a.B C one
-  have frame := (frame_bound_of_supply r r.tailOrder hN a.B s C).impE h.andE₁
+  have frame := a.upper_price clocks
   have hl := (meet_price side clocks.andE₁.andE₁ frame.andE₁ frame.andE₂).andE₂.andE₂.andE₁
-  exact .andI h.andE₁ (u.costs S a ℓ e.N p clocks frame hl h.andE₂.andE₁ h.andE₂.andE₂)
+  exact .andI h.andE₁ (u.costs S a ℓ e.N p clocks hl h.andE₂.andE₁ h.andE₂.andE₂)
 
 variable (W s : PTm 1) (T : Bool → PTm 2) (t : Bool → PTm 1)
 

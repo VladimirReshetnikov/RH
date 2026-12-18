@@ -74,7 +74,7 @@ def checks :=
     validRows mixed u.d u.size u.rank u.label p.rows p.input ⋏
     p.program.verified X (identityMat a.m) a.m p.rows p.size p.scale p.input y
 
-theorem full (K : PTm n) (h : Γ ⊢[PRAAx] a.clocks) (price : Γ ⊢[PRAAx] a.paid)
+theorem full (K : PTm n) (h : Γ ⊢[PRAAx] a.clocks)
     (hl : Γ ⊢[PRAAx] le one ℓ) (ref : Γ ⊢[PRAAx] S.valid a)
     (ok : Γ ⊢[PRAAx] u.checks S a ℓ mixed tag X N M z y) :
     Γ ⊢[PRAAx] (u.scan S a ℓ mixed tag X N M z y).full mixed tag X a.m N M K z y
@@ -83,7 +83,7 @@ theorem full (K : PTm n) (h : Γ ⊢[PRAAx] a.clocks) (price : Γ ⊢[PRAAx] a.p
   let c := a.comparisonData mixed ℓ S.normalizer
   let t := PairScan.payload (identityMat a.m) a.m z y zero (pairT c u.extra)
   have cfg := PairScan.config_at (Γ := Γ) M N (identityMat a.m) a.m z y zero c u.extra
-  have costs := a.coordinate_costs (mixed := mixed) (W := S.normalizer) h price hl cfg ok.andE₂.andE₁
+  have costs := a.coordinate_costs (mixed := mixed) (W := S.normalizer) h hl cfg ok.andE₂.andE₁
   have range := h.andE₁.andE₁
   have hb := (a.base_room h).andE₁
   let p := u.scan S a ℓ mixed tag X N M z y

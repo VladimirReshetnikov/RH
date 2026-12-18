@@ -8680,3 +8680,7 @@ Compiled alone against a cache built from the tree at `7fb623a1d` plus older obj
 ## Calculate both scalar ratios from the initial lists
 
 [The primary prices](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexPrimaryPrices.lean) are independent of the appended ratios when the addresses are in range. At primes below a chosen cutoff, the [volume denominator](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexVolumeTests.lean) spends the available right-hand allowance. [The determinant reduction](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexRegularConstants.lean) requires the address test, two primary inequalities and the geometric and size estimates with those ratios.
+
+## Fill the pair tests from individual norm estimates
+
+[The row construction](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/GaussianFilledScans.lean) uses one real list and one imaginary list for both the mixed and diagonal terms. [The ordinary query](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCutPairs.lean) supplies the frame estimate and uses the actual sample count. The individual bounds, reference projection, retained pair identities, entrywise approximation and action data remain inputs.
