@@ -9988,3 +9988,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Evaluate local twists in finite monic extensions
 
 [The relative norm bound](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicRelativeNorm.lean) cancels the relative degree in the amount comparison. [The local model](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeMonic.lean) can change the field and representatives with the prime. It still requires coefficient divisibility and integral product tests.
+
+## Read each main norm from positive integer coordinates
+
+[The row construction](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeFlatRows.lean) calculates the valuations and weights from input numerator and denominator programs. [The pair tests](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeFlatPrices.lean) reduce to a power inequality and a numerator cutoff.
