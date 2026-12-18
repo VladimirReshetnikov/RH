@@ -10296,3 +10296,9 @@ The equations for the single forms carry the curve and are not produced.
 ## Divide the determinant budget before choosing the response
 
 [The power comparison](../../../Derivations/Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalLogarithmCappedPower.lean) uses a positive majorant even if the multiplier vanishes. [The computed allowance](../../../Derivations/Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalLogarithmColumnBudget.lean) fits after multiplication and raising to the rank. Signed floor division covers a negative total budget.
+
+## The original jet test for the cyclotomic network over the computed field
+
+[TerminalNullCouplingThetaTowerCyclotomicJet](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerCyclotomicJet.lean): `tower_projected_jet_of_cyclotomic_forms`, `original_jet_of_cyclotomic_forms`. `originalJet` with a residue field of degree c ≥ 2, with `towerProjection` derived. Hypotheses: sizes, an inverse of the unit of the relation, the equations for the single forms, integrality of the target's coefficients, the read of the source.
+
+The equations for the single forms and the read of the source carry the curve and are not produced.
