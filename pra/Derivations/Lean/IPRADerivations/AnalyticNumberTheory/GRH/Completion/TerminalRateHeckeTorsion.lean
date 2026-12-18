@@ -21,8 +21,8 @@ variable {Δ : List (Fm PTm 2)} (b : LocalField) (D n : PTm 1)
   (f x T k i : PTm 2) {q p : PTm 1} {G V A t : PTm 2}
 
 /-- T supplies flat lists of local torsion coefficients. -/
-def fromTorsion : CyclicSlots :=
-  ⟨n,f,x,torsionOperator (b.F D) (b.size D) T,k,i⟩
+def fromTorsion (q p : PTm 1) : CyclicSlots :=
+  ⟨n,f,x,torsionOperator (b.F D) (b.size D) T (Syn.shift q) (Syn.shift p),k,i⟩
 
 def rootTests (A t : PTm 2) (q p : PTm 1) :=
   let m := b.size D
@@ -33,12 +33,12 @@ def rootTests (A t : PTm 2) (q p : PTm 1) :=
 
 theorem tests_of_roots (hp : Δ ⊢[PRAAx] prime (var 0))
     (hd : Δ ⊢[PRAAx] le one (Syn.shift D)) (field : Δ ⊢[PRAAx] b.reads D G V)
+    (hq : Δ ⊢[PRAAx] le two (Syn.shift q)) (hr : Δ ⊢[PRAAx] le two (Syn.shift p))
     (h : Δ ⊢[PRAAx] rootTests b D n f x T k i A t q p) :
-    Δ ⊢[PRAAx] (fromTorsion b D n f x T k i).tests b D A t q p := by
+    Δ ⊢[PRAAx] (fromTorsion b D n f x T k i q p).tests b D A t q p := by
   have size := Common.one_le_mul _ _ field.andE₁ hd
-  have int := RationalMonicBasisTest.field _ _ _ field.andE₂.andE₂.andE₁
   exact .andI (tests_of_torsion hp size (sequence_length _ _ _)
-    (RationalScalarRows.shaped _ _) field.andE₂.andE₁ int h.andE₁) h.andE₂
+    (RationalScalarRows.shaped _ _) field.andE₂.andE₁ hq hr h.andE₁) h.andE₂
 
 #print axioms tests_of_roots
 

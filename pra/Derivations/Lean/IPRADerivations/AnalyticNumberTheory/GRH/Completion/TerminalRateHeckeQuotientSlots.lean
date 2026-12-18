@@ -29,12 +29,13 @@ def polynomialTests (A t : PTm 2) (q p : PTm 1) :=
 
 theorem tests_of_quotients (hp : Δ ⊢[PRAAx] prime (var 0))
     (hd : Δ ⊢[PRAAx] le one (Syn.shift D)) (field : Δ ⊢[PRAAx] b.reads D G V)
+    (hq : Δ ⊢[PRAAx] le two (Syn.shift q)) (hr : Δ ⊢[PRAAx] le two (Syn.shift p))
     (h : Δ ⊢[PRAAx] polynomialTests b D n f x T k i A t q p) :
-    Δ ⊢[PRAAx] (fromTorsion b D n f x T k i).tests b D A t q p := by
+    Δ ⊢[PRAAx] (fromTorsion b D n f x T k i q p).tests b D A t q p := by
   have size := Common.one_le_mul _ _ field.andE₁ hd
   have roots := torsion_tests_of_quotients hp size (sequence_length _ _ _)
     (RationalScalarRows.shaped _ _) field.andE₂.andE₁ h.andE₂.andE₁ h.andE₂.andE₂.andE₁ h.andE₁
-  exact tests_of_roots b D n f x T k i hp hd field (.andI roots h.andE₂)
+  exact tests_of_roots b D n f x T k i hp hd field hq hr (.andI roots h.andE₂)
 
 #print axioms tests_of_quotients
 

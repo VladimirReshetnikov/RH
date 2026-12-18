@@ -325,6 +325,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Use the original sample field](TerminalRateHeckeFixedMonic.lean) or [generate the local model from a cyclic operator](TerminalRateHeckeCyclic.lean).
 [Use coefficient lists of roots of unity in the cyclic slots](TerminalRateHeckeTorsion.lean).
 [Test the computed quotient for each slot](TerminalRateHeckeQuotientSlots.lean).
+[Remove the integrality hypothesis on the roots](TerminalRateHeckeTorsion.lean) by using the periods at the two levels.
 [Select the power and read the individual valuations](TerminalRateHeckeCommonPower.lean).
 [Pay both height bounds with cleared algebraic valuations](TerminalRateHeckeAlgebraic.lean).
 [Bound denominator primes before multiplying the factors](TerminalRateHeckeTail.lean).

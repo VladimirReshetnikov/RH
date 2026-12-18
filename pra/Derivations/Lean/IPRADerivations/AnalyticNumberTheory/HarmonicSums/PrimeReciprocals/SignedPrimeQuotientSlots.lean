@@ -22,7 +22,6 @@ open GaussianPolynomialMonicCompanion (rowShape subst_rowShape)
 open Primes (prime)
 open RationalDivision (rationalEq_of_eq)
 open RationalGaussianEmbedding (scalarOne)
-open RationalIntegralBuffers (coefficients)
 open RationalMonicCyclicAction (isOne free_of_residue dividend factorPower divisor_of_quotient)
 open RationalMonicDivisibility (quotient)
 open RationalMonicLattice (lattice)
@@ -39,7 +38,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)} {ℓ q p F m T R x i e : PTm n}
 def quotientData (ℓ q p F m T R i e : PTm n) :=
   let G := rows T m
   let L := pw two ℓ
-  le one i ⋏ le e two ⋏ coefficients ℓ T m ⋏ neg (isOne G m) ⋏
+  le one i ⋏ le e two ⋏ neg (isOne G m) ⋏
   (isOne (iterate F G m scalarOne (pred q)) m ⋎ isOne (iterate F G m scalarOne (pred p)) m) ⋏
   lattice ℓ F (quotient F (dividend ℓ F G m L e) (factorPower ℓ F R m L i) m) m
 
@@ -51,7 +50,7 @@ theorem torsion_of_quotient (hl : Γ ⊢[PRAAx] prime ℓ) (hm : Γ ⊢[PRAAx] l
     (h : Γ ⊢[PRAAx] quotientData ℓ q p F m T R i e) :
     Γ ⊢[PRAAx] torsionData ℓ q p F m T x i e := by
   dsimp only [quotientData] at h
-  ipra_rcases h as ⟨hi,he,g,ne,period,test⟩
+  ipra_rcases h as ⟨hi,he,ne,period,test⟩
   have hg := shaped (Γ := Γ) T m
   have free := free_of_residue hm len hf hg field ne
   have hx : Γ ⊢[PRAAx] nonzero x := by
@@ -59,7 +58,7 @@ theorem torsion_of_quotient (hl : Γ ⊢[PRAAx] prime ℓ) (hm : Γ ⊢[PRAAx] l
     exact nonzero_norm F R m hm len hf hr field nz
   have div := divisor_of_quotient (T := pw two ℓ) (e := e) (i := i)
     hl hm len hf hg hr free hx (rationalEq_of_eq eq.eqSymm) test
-  exact .andI hi (.andI he (.andI g (.andI ne (.andI period div))))
+  exact .andI hi (.andI he (.andI ne (.andI period div)))
 
 section Family
 
