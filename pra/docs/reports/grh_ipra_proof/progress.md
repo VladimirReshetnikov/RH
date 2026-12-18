@@ -11065,3 +11065,7 @@ The order condition and the slope check over the tower follow from the same stat
 ## Invariance on the next enlarged frame
 
 [The shear extension](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnShearExtension.lean) carries invariance from a frame P to the concatenation of the initial frame and gP. It applies without any independence assumption on the enlarged family.
+
+## Common twist selection from the line hypotheses
+
+[The two-stage selector](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Valuations/CyclotomicLine/Selection.lean) uses the initial axis point for each row before choosing a common tuple. The nonvanishing and normalized determinant bounds hold simultaneously. The input norm relations and arithmetic coefficient conditions still need witnesses.
