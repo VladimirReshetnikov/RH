@@ -9900,3 +9900,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Compute the normalized volume and use the cleared prices
 
 [The normalized diagram](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCalibratedDiagram.lean) scales the operators once. [Its volume ratio](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCalibratedVolume.lean) is determined by the step determinants, square factors and common power. [Both height bounds](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeAlgebraic.lean) accept the aggregate comparisons from cleared valuations. Identifying these with the arithmetic steps is still required.
+
+## Recover the factor valuations from a single nonzero product
+
+[One column entry](../../../Derivations/Lean/IPRADerivations/Foundations/SignedColumnEntry.lean) realizes a prescribed sum and hence [the signed price of a rational norm](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/ValuationColumn.lean). [The valuation identity](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicNormValuation.lean) only requires that the final norm be nonzero. It includes a zero middle factor with exponent zero.
