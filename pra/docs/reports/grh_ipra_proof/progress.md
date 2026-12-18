@@ -9712,3 +9712,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Combine the scheduled norm and projection estimates
 
 [The main rows](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeProjection.lean) now use the scheduled comparison and projection hypotheses, leaving three other family bounds. [The four-factor inequality](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeProjectionRatio.lean) separates the local inverse Gram ratio into the projection term and the remaining factors.
+
+## Read nonvanishing back from a product
+
+[The product criterion](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/WeightedProductRatio.lean) recovers nonvanishing for every factor of a nonzero rational product. This lets the signed ratio estimate use the nonzero values in the original factorization.
