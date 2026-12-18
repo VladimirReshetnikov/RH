@@ -1995,3 +1995,7 @@ for any unit U₀ of the relation with a given inverse, not only a scalar.
 
 [TowerUnitLiftLevel](TowerUnitLiftLevel.lean): `tower_unit_lift_level`, the unit lift of the tower packet
 from a residue at any level I, not only from the residue field.
+
+[JetMapCompose](JetMapCompose.lean): the image of a series under a composite coefficient map is the
+image of the image (`jet_map_compose`); series that agree modulo p have the same tower residue jet
+(`tower_residue_of_projection`).

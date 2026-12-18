@@ -8688,3 +8688,11 @@ Compiled alone against a cache built from the tree at `7fb623a1d` plus older obj
 ## Clear all local tests with a single computed multiplier
 
 [The integer extension](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIntegerExtension.lean) composes prescribed values with a left inverse of the measured columns and clears the denominators of the resulting map. [The local lift](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexScaledReadout.lean) now passes at every prime for any rational input after scaling, assuming the source shape conditions and positive step budget. The size of this scale in the determinant bound is still open.
+
+## The tower projection from agreement modulo p
+
+[JetMapCompose](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/JetMapCompose.lean) (general): `jet_map_compose` (the image of a series under `composeBody f g` is the image under g of the image under f), `jet_map_compose_congr`, and `tower_residue_of_projection` (series that agree in all coordinates modulo p have the same residue jet in the residue packet of a ramified tower).
+
+[TerminalNullCouplingThetaTowerProjection](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerProjection.lean), `tower_projection_of_full`: `towerProjection` from its other conjuncts and agreement of all coordinates modulo p, the hypothesis of `full_network_lift`. So the tower chain applies under that hypothesis. The converse is not claimed.
+
+Both elaborated alone, exit 0, no warnings, standard axioms; the completion module against the cache built from the tree at `7fb623a1d` plus older objects.
