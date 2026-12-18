@@ -17596,6 +17596,7 @@ import IPRADerivations.Analysis.Logarithm.PositiveAxis.Bounds.RationalFiniteRows
 import IPRADerivations.Analysis.Logarithm.PositiveAxis.Bounds.RationalLogarithmProductSum
 import IPRADerivations.Analysis.Logarithm.PositiveAxis.Bounds.RationalLogarithmFactors
 import IPRADerivations.Analysis.Logarithm.PositiveAxis.Bounds.RationalNaturalLogarithm
+import IPRADerivations.Analysis.Logarithm.PositiveAxis.Bounds.RationalDyadicCeiling
 import IPRADerivations.Analysis.Logarithm.PositiveAxis.Bounds.RationalLogarithmCancellation
 import IPRADerivations.Analysis.Logarithm.PositiveAxis.Bounds.RationalLogarithmTest
 import IPRADerivations.Analysis.Logarithm.PositiveAxis.Bounds.RationalHarmonicCancellation

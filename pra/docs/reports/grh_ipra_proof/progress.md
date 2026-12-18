@@ -10786,3 +10786,7 @@ Inputs left: reduced rows per form in the residue packet, the order condition, t
 ## Comparing a single response to the diagram
 
 [The diagram bound](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexDiagramSides.lean) compares the log price of one response plus the box cost and two rounding units with the diagram numerator at the original scale. The column count drops out of this inequality. The local chart and its precision still depend on the selection. The previous joint rate is also available.
+
+## Dyadic cost of the supplemental bound
+
+[The integer comparison](../../../Derivations/Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalDyadicCeiling.lean) bounds a product of three powers by the rational exponential ceiling at the chosen precision. Only the positive dyadic majorant enters a logarithm, so the integer being bounded can vanish.
