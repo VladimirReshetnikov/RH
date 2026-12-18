@@ -1,22 +1,43 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitFrameDecay
+import IPRADerivations.Analysis.Inequalities.NonnegativeArithmetic.TupleCoverage
 
-/-! Convert unweighted polynomial counts into a rank bound.
-The lower weight per label is (p-N)/p^(N+1). The loss from
-this weight adds N to the exclusion count. -/
+/-! # Weighted coverage for words with a marked letter
+
+Give every allowed letter lower weight w/D. An upper bound on the
+number of excluded letters and a lower bound on the number of marked
+letters then suffice to bound the total discarded weight. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 440000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadSplit
+namespace LeanProofs.IPRA.Analysis.TupleCoverage
 
-open_ipra exports
-open SpreadSingular
-open LeanProofs.IPRA.Analysis.GaussianRationalPermutationSum
-  (contract subst_contract boundedRange inverseLaw subst_boundedRange subst_inverseLaw)
+open_ipra
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-namespace RegularFrame
+theorem good_mass (p D w a c j E s : PTm n)
+    (upper : Γ ⊢[PRAAx] le (a*w) D)
+    (lower : Γ ⊢[PRAAx] le (p*D) (p*(a*w)+E*D))
+    (cover : Γ ⊢[PRAAx] le (pw a s) (j+pw c s)) :
+    Γ ⊢[PRAAx] le (p*pw D s) (p*(j*pw w s)+p*pw (c*w) s+s*E*pw D s) := by
+  have h := shortfall p D (a*w) E s upper lower
+  ipra_rw [pw_mul_bases] at h
+  ipra_rw [pw_mul_bases]
+  ipra_le sl h + 𝔞 p*𝔞 (pw w s)*sl cover
+
+theorem share (p D G R K w a c j E s : PTm n)
+    (hp : Γ ⊢[PRAAx] le one p) (hd : Γ ⊢[PRAAx] le one D)
+    (upper : Γ ⊢[PRAAx] le (a*w) D)
+    (lower : Γ ⊢[PRAAx] le (p*D) (p*(a*w)+E*D))
+    (cover : Γ ⊢[PRAAx] le (pw a s) (j+pw c s))
+    (mass : Γ ⊢[PRAAx] le (R*pw D s+G*(j*pw w s)) (G*pw D s))
+    (rare : Γ ⊢[PRAAx] le (K*K*pw (c*w) s) (pw D s))
+    (level : Γ ⊢[PRAAx] le (K*K*s*E) p) :
+    Γ ⊢[PRAAx] le (K*K*R) (G*two) := by
+  have h := good_mass _ _ _ _ _ _ _ _ upper lower cover
+  refine Common.mul_cancel_le hp (Common.mul_cancel_le (pw_one_le hd s) ?_)
+  ipra_le 𝔞 p*𝔞 K*𝔞 K*sl mass + 𝔞 G*𝔞 K*𝔞 K*sl h +
+    𝔞 p*𝔞 G*sl rare + 𝔞 G*𝔞 (pw D s)*sl level
 
 theorem allowed (p N M a B w : PTm n)
     (hw : Γ ⊢[PRAAx] w+N ≐ p)
@@ -53,9 +74,9 @@ theorem labels_bound (p N M a c j G R K t u s : PTm n)
   unfold D
   ipra_le 𝔞 p*sl gap + 𝔞 t*𝔞 c*sl small
 
+#print axioms good_mass
+#print axioms share
 #print axioms allowed
 #print axioms labels_bound
 
-end RegularFrame
-
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadSplit
+end LeanProofs.IPRA.Analysis.TupleCoverage

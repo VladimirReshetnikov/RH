@@ -683,7 +683,7 @@ Use $b_2(x)=1+⌊\log_2 x⌋$ for positive $x$. For $m=p^N-1$, the
 [block length](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitLabelTotient.lean)
 $t=2N(Nb_2(p)+1)$ gives $B≤tg$ under the realization condition.
 
-The [block estimate](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFrameDecay.lean) then halves
+The [block estimate](Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/TupleCoverage.lean) then halves
 the relative weight of nonprimitive tuples every $t$ places.
 For $u=b_2(K^2)$, $tu≤s$ and $K^2s(1+M+2N)≤p$,
 [the rank bound](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitLabelRank.lean) follows from

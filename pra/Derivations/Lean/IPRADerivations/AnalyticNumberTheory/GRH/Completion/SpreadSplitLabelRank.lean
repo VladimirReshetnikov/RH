@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitLabelTupleBound
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitLabelTotient
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitFrameLabels
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitFrameLevel
+import IPRADerivations.Analysis.Inequalities.NonnegativeArithmetic.TupleWeights
 
 /-! Use the actual allowed list and good tuple count
 in the discarded rank criterion. The remaining primitive
@@ -68,7 +69,7 @@ theorem rank_bound (T : PTm 2) (p r M s y G R K u : PTm n)
   have gap := primitive_rate p N (size T B y) hp.andE₁ (Common.one_le_succ r) prim
   have b := complement _ _ _ _ (partition T B y) gap
   have ht : Γ ⊢[PRAAx] le one (block p N) := by ipra_pos using [block,N]
-  exact RegularFrame.labels_bound p N M (amount p r M) (size (opposite T) B y) j G R K _ u s
+  exact Analysis.TupleCoverage.labels_bound p N M (amount p r M) (size (opposite T) B y) j G R K _ u s
     (le_trans Common.one_le_two hp.andE₁) hn ht (count _ _ _ hp hm).andE₁ b.andE₁
     (weighted p r M hp hm) b.andE₂ (coverage _ _ _ _ _ _) mass level scale places
 

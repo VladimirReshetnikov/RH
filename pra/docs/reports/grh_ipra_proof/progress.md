@@ -8330,3 +8330,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 Not done: uniqueness of the solution as a statement in this module.
 
 Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound`; no clash of names in the tree. Not cited in the blueprint sections.
+
+## Bound the loss from the tensor projector
+
+[The shortfall and block-halving estimates](../../../Derivations/Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/TupleCoverage.lean) apply to arbitrary scales. [The weighted form](../../../Derivations/Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/TupleWeights.lean) supplies the polynomial label count. [The matrix form](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFirstHitLoss.lean) bounds the discarded dimension from a single allowed rank and a single marked rank.
