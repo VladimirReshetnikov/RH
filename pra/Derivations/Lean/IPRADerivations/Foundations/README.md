@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **511 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **512 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Main themes
 - [Count the fibers of an incidence matrix](FiniteImageIndicators.lean).
@@ -26,6 +26,7 @@ This directory contains **511 Lean modules** providing cross-domain iPRA infrast
 - [Exact integer roots](ExactSquare.lean) recover a square from its root. [Weighted sums over positive squares](PositiveSquareSum.lean) and [quadratic smoothing](QuadraticSmoothing.lean) use this equality to isolate square contributions.
 - [Exponent order](ExponentOrder.lean) recovers the order of exponents for any base at least two.
 
+- [Reversible specialization](SubstitutionRetraction.lean) reflects derivability when a second substitution provably recovers each variable. This includes two projections of a single code.
 - [Consistent contexts](MaximalContexts/Consistent.lean) admit maximal extensions. [Closure](MaximalContexts/Closure.lean) recovers quantifier-free derivations from all such extensions. [Search](MaximalContexts/Search.lean) and [bounded quantifiers](MaximalContexts/Bounded.lean) give term witnesses at internal bounds.
 - [Model truth sets](MaximalContexts/Model.lean) are maximal. At a generator, [term instances](MaximalContexts/Instances.lean) suffice for arbitrary quantifiers.
 - [The initial segment](StandardModel/InitialSegment.lean) embeds standard numerals in every PRA model. A [numeral generator](StandardModel/NumeralGenerators.lean) gives agreement on all formulas.

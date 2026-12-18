@@ -9536,3 +9536,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Pay for all pairs of lifts
 
 [The size estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeScalarSize.lean) proves four times the product of the pair count, the number of lower points and the far cutoff is bounded by the weight base. It covers squaring the product while preserving half the allowance.
+
+## Specialize an open derivation to a pair
+
+[The retraction rule](../../../Derivations/Lean/IPRADerivations/Foundations/SubstitutionRetraction.lean) transports both hypotheses and conclusion. It allows a bound with free variables for a lift index and a parameter to be proved over the two projections of one input.
