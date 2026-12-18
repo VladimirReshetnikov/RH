@@ -10374,3 +10374,7 @@ Not yet joined to the tower theorems: that needs a lift of the curve table to th
 ## Compute the cost on the restricted target
 
 [The quotient by the excluded rows](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalProjectedQuotient.lean) gives an integral map U. [The exact cost](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalProjectedIndex.lean) is the row lattice valuation of UV minus that of V. This uses a nonsingular target Gram matrix and vanishing of the excluded rows on the target.
+
+## Replace flag and coordinate data with the index comparison
+
+[The window index criterion](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeWindowIndex.lean) removes the supplied flag and coordinates from [the paired theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexTwistTarget.lean). The row span tests still imply the new criterion. The index bound itself remains to be discharged.

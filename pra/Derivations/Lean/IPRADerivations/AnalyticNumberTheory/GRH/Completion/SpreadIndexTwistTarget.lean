@@ -3,7 +3,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexTwistPool
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexTwistPrimes
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexPairedGrid
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexTwistPrice
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateHeckeWindowRowSpan
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateHeckeWindowIndex
 
 /-! # Use the computed allowances on the reflected orbit -/
 
@@ -17,7 +17,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis.RationalDivision (reciprocal)
 open TerminalIndexNorm (Stacks gammaRatio volumeRatio)
 open TerminalLatticeSample (fixed unitData unitArch withUnitEntry)
-open SignedPrimeHeight (Projection indexed atIndex)
+open SignedPrimeHeight (indexed atIndex)
 open TerminalRateHeckeBudget (CyclicInputs LocalField PriceInputs FlatRows pairs localChart)
 open PrimeRemainderAdmissibleRanks (auxiliaryRank)
 open PrimeRemainderCenterName (source)
@@ -42,8 +42,8 @@ variable {Γ : List (Fm PTm 1)} (S : Inputs) (t seed : PTm 1)
 theorem scalar11_of_paired_orbit (O₀ : OrbitWitness)
     (T₀ : Stacks) (d : CyclicInputs) (E : LocalField)
     (I₀ : PriceInputs) (B : FlatRows) (Z : PTm 2) (u w : ZB)
-    (C i j X Y₀ : PTm 1) (flag : Projection.FlagData 2)
-    (image operators count coordinates : PTm 2)
+    (C i j X Y₀ : PTm 1)
+    (image operators count : PTm 2)
     (left : S.leftModulus = num 18480) (right : S.rightModulus = one)
     (sources : Γ ⊢[PRAAx] source S.leftModulus S.twist ⋏ source S.rightModulus S.twist)
     (large : Γ ⊢[PRAAx] le (cutoffWithSupply supplyThreshold S t) cutoffCoordinate)
@@ -108,7 +108,7 @@ theorem scalar11_of_paired_orbit (O₀ : OrbitWitness)
     let k := atIndex z.clearing
     let Δ := indexed Γ o.lifts
     let Λ := indexed Δ n
-    (Λ ⊢[PRAAx] I₁.windowRowSpan S t M D z q₁ q₂ X Y₀ image operators count flag coordinates) →
+    (Λ ⊢[PRAAx] I₁.windowIndex S t M D z q₁ q₂ X Y₀ image operators count) →
     (Δ ⊢[PRAAx] I₁.aux.observations I₁.auxMatrix I₁.auxExponent (reciprocal I₁.auxValue)
       (atIndex q₁) (atIndex q₂) n H₀ k) →
     (Δ ⊢[PRAAx] I₁.ram.observations I₁.ramMatrix I₁.ramExponent I₁.ramValue
@@ -118,7 +118,7 @@ theorem scalar11_of_paired_orbit (O₀ : OrbitWitness)
     (Γ ⊢[PRAAx] scalarAtCutoff11 S t M) := by
   intro x q₁ q₂ D O M r τ s U H F L₀ tail p o K a L a₀ T G Q N P R z I₁ I W y c v A fill b f Y U₀ u₀ orbit field
     sides early cols
-    countF countH energy tailTests tests n H₀ k Δ Λ flags aux ram comp pairTests
+    countF countH energy tailTests tests n H₀ k Δ Λ index aux ram comp pairTests
   have pairBounds := level_primes S x t left sources large div
   have hq : Γ ⊢[PRAAx] le two q₁ := pairBounds.andE₁.andE₁.andE₁
   have hp : Γ ⊢[PRAAx] le two q₂ := pairBounds.andE₁.andE₂.andE₁
@@ -138,9 +138,8 @@ theorem scalar11_of_paired_orbit (O₀ : OrbitWitness)
     left right sources places hM hq hp pairTests
   let excluded := I₁.projection.excluded image operators count
   let width := count*I₁.projection.b
-  have kernel := I₁.windowKernel_of_rowSpan S t M D z q₁ q₂ X Y₀ image operators count flag coordinates flags
-  have lifts := I₁.liftTests_of_kernel R S t M D r z F.columns q₁ q₂ X Y₀ excluded width flag coordinates
-    right sources.andE₁ sources.andE₂ places hM hq hp qwin pwin odd classes kernel pair aux ram comp
+  have lifts := I₁.liftTests_of_index R S t M D r z F.columns q₁ q₂ X Y₀ image operators count
+    right sources.andE₁ sources.andE₂ places hM hq hp qwin pwin odd classes index pair aux ram comp
   let W₁ := O.peakMass S t D
   let R₀ := O.response S t D K c
   have hK := (TerminalRateClearing.exact_scale S x t M sources.andE₁ sources.andE₂ places hM).andE₁
