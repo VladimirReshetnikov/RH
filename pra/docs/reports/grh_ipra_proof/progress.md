@@ -11007,3 +11007,7 @@ Plan it belongs to: derive the three curve hypotheses of `comparison_of_section_
 ## Direct aggregate inputs
 
 [The bare data](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeBareInputs.lean) use the actual signed rows, the cost of the multiplier and an optional reserve. The weighted comparison reads the mesh and horizon from the resulting schedule.
+
+## A canonical first frame
+
+[Coordinate inclusion](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianRectangularIdentity.lean) has the required pivot count for any width up to the ambient dimension. Its shape and the shape of the filled reference matrix use the same table lemma.

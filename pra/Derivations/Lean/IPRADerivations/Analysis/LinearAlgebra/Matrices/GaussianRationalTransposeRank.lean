@@ -29,16 +29,21 @@ open RationalRowSpanGaussianEmbedding (matrix matrix_lookup matrix_shape subst_m
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem identity_rank (A m : PTm n) (ha : Γ ⊢[PRAAx] shape A m m)
-    (h : Γ ⊢[PRAAx] identityCells A m) : Γ ⊢[PRAAx] rank A m m ≐ m := by
-  ipra_cases (lt_or_eq_of_le (rank_bound A m m)) as [bad,eq] with [ha,h]
-  · have witness := returned_certificate A m m (.andI ha bad)
+/-- An identity block in the first rows witnesses full column rank. -/
+theorem identity_prefix_rank (A b m : PTm n) (ha : Γ ⊢[PRAAx] shape A b m)
+    (hm : Γ ⊢[PRAAx] le m b) (h : Γ ⊢[PRAAx] identityCells A m) : Γ ⊢[PRAAx] rank A b m ≐ m := by
+  ipra_cases (lt_or_eq_of_le (rank_bound A b m)) as [bad,eq] with [ha,h,hm]
+  · have witness := returned_certificate A b m (.andI ha bad)
     refine .botE _ (zero_nonzero_absurd _ _ ?_ witness.andE₂.andE₁)
     have vanishes := witness.andE₂.andE₂
     unfold zeroVector
-    ipra_enter [hi] with [h,vanishes] using [subst_identityCells,subst_nullRows]
-    exact (identity_dot _ _ _ _ h hi).eqSymm.eqTrans (null_at _ _ _ _ _ vanishes hi)
+    ipra_enter [hi] with [h,vanishes,hm] using [subst_identityCells,subst_nullRows]
+    exact (identity_dot _ _ _ _ h hi).eqSymm.eqTrans (null_at _ _ _ _ _ vanishes (lt_of_lt_of_le hi hm))
   · exact eq
+
+theorem identity_rank (A m : PTm n) (ha : Γ ⊢[PRAAx] shape A m m)
+    (h : Γ ⊢[PRAAx] identityCells A m) : Γ ⊢[PRAAx] rank A m m ≐ m :=
+  identity_prefix_rank A m m ha (le_refl _) h
 
 theorem full (A m : PTm n) (ha : Γ ⊢[PRAAx] shape A m m)
     (h : Γ ⊢[PRAAx] rank A m m ≐ m) : Γ ⊢[PRAAx] rank (transpose A m m) m m ≐ m := by
@@ -73,6 +78,7 @@ theorem embedded (B m : PTm n) (h : Γ ⊢[PRAAx] rank (matrix B m m) m m ≐ m)
   simp only [Syn.shift,subst_matrix,subst_transpose]
   exact null_iff_of_row_dots _ _ _ _ _ (embedded_rows (Syn.shift B) (Syn.shift m) (var 0))
 
+#print axioms identity_prefix_rank
 #print axioms full
 #print axioms embedded
 

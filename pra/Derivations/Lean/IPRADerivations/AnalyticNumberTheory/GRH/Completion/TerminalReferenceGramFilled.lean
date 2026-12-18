@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianRectangularIdentity
 import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianReferenceMinor
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGeneratorSide
 
@@ -14,7 +15,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalReferenceGram
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianCharacteristicFactorBounds (entryBounds)
-open GaussianRationalFiberVandermonde (table table_length table_row_length subst_table)
+open GaussianRationalFiberVandermonde (table_shape)
 open GaussianRationalHorner (qzero)
 open GaussianRationalMatrixFiniteSums (matrixProduct)
 open GaussianRationalRankNullityCriterion (rank)
@@ -29,15 +30,10 @@ open TerminalRowMinor (rowMinor)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem dimensions (f : PTm 3) (b k x : PTm n) : Γ ⊢[PRAAx] shape (table f b k x) b k := by
-  refine .andI (table_length _ _ _ _) (.allI (.impI ?_))
-  simp only [Syn.shift,subst_table]
-  exact table_row_length _ _ _ _ _ Prf.hyp0
-
 theorem filled_shape (F X c b N k : PTm n) :
     Γ ⊢[PRAAx] shape (filled F X c b N k) (b*c) k := by
   unfold filled TerminalSourceShortNorm.stackedRows
-  exact dimensions _ _ _ _
+  exact table_shape _ _ _ _
 
 theorem reference_shape (F P m i c b N k G X r : PTm n) :
     Γ ⊢[PRAAx] shape (reference F P m i c b N k G X r) (b*c) k :=
