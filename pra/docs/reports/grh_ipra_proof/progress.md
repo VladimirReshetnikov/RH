@@ -9720,3 +9720,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Retain the contribution of both normalizations
 
 [The scalar price](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalChainScalarPrice.lean) accounts for the signed difference of the two normalization valuations. For a unit on the left and an integral value on the right, the contribution is nonpositive.
+
+## Expand each coefficient into a block of individual values
+
+[The product over blocks](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteProducts/FactorOperations/RationalProductBlocks.lean) has the same rational value as the product over all consecutive entries. Both dimensions may vanish.
