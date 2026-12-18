@@ -9030,3 +9030,7 @@ Not constructed: the root, the network data, the equation with the gap family.
 ## Distinguish the two ordinary selection tests
 
 The invariant reference projection uses `selectedAverageTests`. This distinguishes it from the earlier `cutTests` in the paired comparison and allows both modules to be imported together.
+
+## Make the reserve estimate import its payment lemma
+
+[The reserve calculation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadPacketBudgetReserve.lean) uses `SpreadLinkPayment.main` directly. It now imports the defining module explicitly.
