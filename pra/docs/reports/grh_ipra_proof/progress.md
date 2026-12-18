@@ -10828,3 +10828,7 @@ Curve inputs left over the tower, none depending on the form: the correction map
 ## Invariance under transpose
 
 [The primary weight](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteFields/Words/PrimaryTranspose.lean) is unchanged by transpose. The argument constructs an explicit change of basis from a Hankel matrix and handles the dimension one label separately.
+
+## One cyclotomic tuple for all powers
+
+[Uniform specialization](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Valuations/CyclotomicMultivariate/Uniform.lean) fixes the level bound before the polynomial family and controls every power from one to the prescribed maximum. [The norm calculation](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Valuations/CyclotomicMultivariate/Norm.lean) proves nonvanishing and bounds the normalized determinant valuations under the coefficient commutation hypothesis.
