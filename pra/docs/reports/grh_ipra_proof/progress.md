@@ -10459,3 +10459,7 @@ The curve rows and the read carry the curve and are not produced. The array with
 [TerminalNullCouplingThetaTowerCurveLift](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerCurveLift.lean): `computed_field_section`, `tower_projected_jet_of_curve_rows`, `original_jet_of_curve_rows`, `comparison_of_curve_rows`. The coefficient array over the tower is the entrywise section of the table of the branch; no hypothesis on it remains. The inputs are those of the degree-one `comparison_of_curve_jet`, over the tower.
 
 The curve rows and the read of the source carry the curve and are not produced.
+
+## Linear equations for a polynomial dual
+
+[Read one rational remainder coordinate](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Horner/MonicDivision/RationalResidueCoordinates.lean) and [compute the change from one basis coefficient](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Horner/MonicDivision/RationalResidueUpdate.lean) of an inner product. These are the entries of the rational linear system for the dual.
