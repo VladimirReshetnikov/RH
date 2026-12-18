@@ -10794,3 +10794,7 @@ Inputs left: reduced rows per form in the residue packet, the order condition, t
 ## Kernel counts and the transpose
 
 [Residue incidence](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/ResidueIncidence.lean) gives an equality criterion for two kernel counts. [Adjoints of packed matrix multiplication](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedFrobeniusAdjoint.lean) are available for applying this criterion to the two Sylvester equations.
+
+## Simultaneous multivariate specialization
+
+[The primitive recursive iteration](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Valuations/CyclotomicMultivariate/Iteration.lean) selects roots coordinate by coordinate. After t of s steps the increase in valuation is at most t/((s+2)C) for each member of the family and its sum, with a common level bound.
