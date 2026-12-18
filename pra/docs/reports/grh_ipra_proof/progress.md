@@ -8348,3 +8348,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Read tensor translations and use the rank fraction directly
 
 [The permutation into tensor order](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixTuplePowerAction.lean) intertwines both directions of translation with the one-place action on every digit. [A retained rank fraction on the two-sided orbit](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSeedCoverage.lean) suffices for the identity coefficient, and lifting from one factor preserves the bound.
+
+## Use the numerical codimension at the ordinary primes
+
+[Each orbit](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySeeds.lean) now needs only the retained fraction at the query scale. [Each single-prime seed matrix](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryLocalSeeds.lean) passes its bound to the orbit by tensoring with the identity. The Green mass calculation can be done separately on a single place.
