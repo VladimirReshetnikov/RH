@@ -10943,3 +10943,7 @@ Plan it belongs to: derive the three curve hypotheses of `comparison_of_section_
 ## Null vectors under a full column map
 
 [Gaussian kernel transport](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianKernelTransport.lean) moves the reflection of null vectors to the general matrix library, proves all vectors are null for a zero matrix and excludes the first coordinate vector at full positive rank.
+
+## Translating a sparse polynomial
+
+[The translation calculation](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Horner/MultivariateMatrices/Translation/Coordinate.lean) expands each sparse row into a common number of binomial terms and evaluates the new polynomial with one variable shifted by the identity. It preserves integrality and commutation with the specified matrix.
