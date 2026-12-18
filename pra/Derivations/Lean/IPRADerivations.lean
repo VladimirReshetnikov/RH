@@ -22197,6 +22197,9 @@ import IPRADerivations.Analysis.Polynomials.Horner.SparseMatrices.Monomial
 import IPRADerivations.Analysis.Polynomials.Horner.SparseMatrices.Addition
 import IPRADerivations.Analysis.Polynomials.Horner.SparseMatrices.Coefficients
 import IPRADerivations.Analysis.Polynomials.Horner.SparseMatrices.Evaluation
+import IPRADerivations.Analysis.Polynomials.Horner.RationalConstantEvaluation
+import IPRADerivations.Analysis.Polynomials.Horner.RationalPolynomialComposition
+import IPRADerivations.Analysis.Polynomials.Horner.MonicDivision.RationalReducedComposition
 import IPRADerivations.Analysis.Polynomials.Horner.MultivariateMatrices.Monomial
 import IPRADerivations.Analysis.Polynomials.Horner.MultivariateMatrices.Isolation
 import IPRADerivations.Analysis.Polynomials.Horner.MultivariateMatrices.Slices

@@ -10812,3 +10812,7 @@ Curve inputs left over the tower, none depending on the form: the correction map
 ## A common tuple of roots
 
 [The evaluation theorem](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Valuations/CyclotomicMultivariate/Evaluation.lean) constructs one tuple of prime-power roots for the polynomial family with the prescribed exponents. It supplies root orders, radii and valuation bounds after all substitutions.
+
+## Constant polynomials in the conjugate table
+
+[Reduced polynomial composition](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Horner/MonicDivision/RationalReducedComposition.lean) fixes every constant at every evaluation point, including approximate roots. Thus conjugating the supplemental integer labels does not require a finer grid.

@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Polynomials.Horner.RationalConstantEvaluation
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGeneratorResidual
 import IPRADerivations.Analysis.Polynomials.Elimination.Bivariate.Gaussian.GaussianBivariatePowerExpansion
 import IPRADerivations.Analysis.Polynomials.Horner.Perturbation.GaussianRationalHornerLipschitz
@@ -44,10 +45,10 @@ open TerminalGeneratorResidual (prediction at_image loss)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def value (P m z : PTm n) := evaluate (coefficients P m) z
+def value (P m z : PTm n) := RationalConstantEvaluation.value P m z
 def charge (m H Q B : PTm n) := constant (pred m) (one+H) (cap m H Q B) + loss m H Q B
 
-ipra_subst value
+ipra_subst value [RationalConstantEvaluation.subst_value]
 ipra_subst charge
 
 theorem readback (A P m i : PTm n) (ha : Γ ⊢[PRAAx] length A ≐ m)
