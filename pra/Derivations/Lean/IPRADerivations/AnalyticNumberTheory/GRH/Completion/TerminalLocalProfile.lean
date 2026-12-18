@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLocalDirections
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLocalLattice
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalWeightedPower
 
 /-! A nonsplit test for the norm q = det A. In a full local basis B
 let Y represent the same prime-independent operator A^F. Dividing
@@ -18,7 +19,6 @@ open PolynomialBisection (zle_congr)
 open Primes (prime)
 open RationalArgmin (rationalEq_congr)
 open RationalDeterminantPrimeIntegral (determinant_integral denominator_valuation_zero)
-open RationalGaussianEmbedding (scalarOne)
 open RationalMatrixProductDeterminant (product determinant_product)
 open RationalMonicPlaceIntegralCertificate (denominatorBit denominator_bit_sound)
 open RationalPrimeValuation (ratio value nonzero value_multiply congr_value)
@@ -29,8 +29,6 @@ open TerminalLocalLattice (action determinant_eq)
 open TerminalLocalPower (iterate valuations subst_iterate)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-def operator (A m F : PTm n) := iterate A m scalarOne F
 
 def test (D : ZB) (p A m F B Y y : PTm n) :=
   action (operator A m F) B Y m ⋏ denominatorBit p (product (diagonal D p m y) Y m) m ≐ one

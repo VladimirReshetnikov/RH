@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalStandardChoice
+import IPRADerivations.Analysis.Polynomials.CompanionMatrices.RationalMonicPowerAction
 
 /-! Maps between two local lattices are witnessed by rational integral
 coordinate matrices. The ambient action can be a Gaussian matrix,
@@ -31,10 +32,6 @@ def carries (p X B L U m : PTm n) :=
 
 ipra_subst carries [subst_integralMatrix,subst_same,subst_mul,subst_lift]
 
-def cells (A B m : PTm n) : BFm n := .all m (.all (Syn.shift m)
-  (.eq (cell (Syn.shift (Syn.shift A)) (Syn.shift (var 0 : PTm (n+1))) (var 0))
-    (cell (Syn.shift (Syn.shift B)) (Syn.shift (var 0 : PTm (n+1))) (var 0))))
-
 def check (p X B L U m : PTm n) := BFm.and (denominatorSyntax p U m)
   (cells (mul X (lift B m) m) (mul (lift L m) (lift U m) m) m)
 
@@ -55,13 +52,6 @@ theorem then_map {p X Y B L K U V m : PTm n} (hp : Γ ⊢[PRAAx] prime p)
   have c := trans (assoc (lift K m) (lift V m) (lift U m) m)
     (compose (refl (lift K m) m) (symm (lift_product V U m (Γ := Γ))))
   exact trans (trans a b) c
-
-theorem unit_matrix (m : PTm n) :
-    Γ ⊢[PRAAx] same (lift (unit m) m) (diagonal qone m m) m := by
-  unfold same sameRow
-  ipra_enter [hi,hj] using [TerminalIndexedCompanion.subst_unit,
-    GaussianScalarDiagonalDeterminant.subst_diagonal]
-  exact TerminalIndexedColumn.get (unit_column _ _ hj) hi
 
 theorem identity (p B m : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
     Γ ⊢[PRAAx] carries p (lift (unit m) m) B B (unit m) m := by

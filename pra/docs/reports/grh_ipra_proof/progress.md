@@ -9836,3 +9836,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Share the signed prime ratio calculation
 
 [Prime ratios](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/RatioPowers.lean) now supply one induction for both the reciprocal and lattice calculations. Raising the normalized code to a natural power scales both exponents, including a possible denominator.
+
+## Share the matrix power and quotient action proofs
+
+[Weighted matrix powers](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalWeightedPower.lean) preserve integrality after raising the multiplier to the same power. [Power actions in a monic quotient](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicPowerAction.lean) identify the resulting operator without any arithmetic height assumptions.

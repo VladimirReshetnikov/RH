@@ -36,7 +36,6 @@ def embedded (X B m : PTm n) := matrixProduct (matrix X m m) (matrix B m m) m
 ipra_subst basis
 ipra_subst conjugate
 ipra_subst embedded
-ipra_subst operator [TerminalLocalPower.subst_iterate,RationalGaussianEmbedding.subst_scalarOne]
 
 theorem cell_eq (X B m i j : PTm n) (h : Γ ⊢[PRAAx] full B m)
     (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRAAx] lt j m) :
