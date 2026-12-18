@@ -10873,3 +10873,7 @@ Inputs of `comparison_of_section_rows` that concern the curve: the correction ma
 ## An exact share for each lift
 
 [The uniform row calculation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeAggregateUniform.lean) chooses the lift count times a power of two as the common multiplier. The sum of the adjusted rows absorbs the volume residual exactly. A single auxiliary valuation test independent of this multiplier remains.
+
+## The column bound after reflection
+
+[The column identification](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexLiteralMatch.lean) follows the pivot back to the original integral column. [The resulting bound](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexLiteralBounds.lean) charges the same short price after any dictionary that reads the signed labels correctly.
