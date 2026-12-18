@@ -8446,3 +8446,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Count the marked labels and collapse the one-place mass
 
 [Composition of filtered enumerations](../../../Derivations/Lean/IPRADerivations/Foundations/FilteredComposition.lean) preserves selection order. [Apply this to one-place tuples](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitTupleSingle.lean) to [recover the direct primitive count](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitFieldSingle.lean) after screening. [The mass](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitGreenPrimitive.lean) is this count times the square of a single computed degree. Replacing that degree by a product still requires a group order identity.
+
+## Charge both auxiliary factors in the scalar quotient
+
+[Normalize the scalar rows](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalQuotientInputs.lean) while preserving their local weights. [The auxiliary price](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexGammaRatios.lean) compares the numerator and denominator cost to the negative sum of the two extra valuations. It accepts the same last-factor or norm comparison as the Gram estimate.
