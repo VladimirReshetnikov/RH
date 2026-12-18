@@ -8556,3 +8556,9 @@ The [Möbius expansion of the coprimality mask](../../../Derivations/Lean/IPRADe
 ## Compute both local inverse families uniformly in the prime
 
 [Full-rank matrices](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Determinants/RationalInverseFamily.lean) and [filling columns of varying widths](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Fillings/RationalFillingInverse.lean) pair integrally with their inverses. [Use those same partners for each class](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisPairedInputs.lean) to derive the local list conditions from one short input list.
+
+## The exponent correction of a routed network over the tower packet
+
+[TerminalNullCouplingThetaTowerLift](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerLift.lean), `tower_network_lift`: the six conjuncts of `network_lift` for the packet (ℤ/q)[Y]/(f(Y)^D − pU), q = p^(2d), with X = f(Y), so with a residue field of any degree. Hypothesis `towerProjection` (packet conditions on numbers, one inverse of U, three conditions on the exponent jet, equal residue jets with the coupling exponent). It is `tower_source_packet` at k = 2d. The projection hypothesis is not derived for any network.
+
+Compiled alone against a cache built from the tree at `7fb623a1d` plus older objects (not a build at the current head); exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound`.
