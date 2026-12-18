@@ -696,6 +696,7 @@ import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.Colum
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.ColumnPrimaryPacket
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.ColumnPrimaryTuple
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.ColumnPrimaryLabels
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.ColumnPrimaryConstants
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.ColumnBases
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.ColumnBasisExtension
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.ColumnCoordinates
@@ -15890,6 +15891,8 @@ import IPRADerivations.Algebra.FiniteFields.Monic.MonicDescent
 import IPRADerivations.Algebra.FiniteFields.Orbits.OrbitPrimitive
 import IPRADerivations.Algebra.FiniteFields.Annihilators.AnnihilatorDisjoint
 import IPRADerivations.Algebra.FiniteFields.Monic.MonicCompare
+import IPRADerivations.Algebra.FiniteFields.Monic.MonicNormProduct
+import IPRADerivations.Algebra.FiniteFields.Monic.MonicConstant
 import IPRADerivations.Algebra.FiniteFields.Monic.MonicCycles
 import IPRADerivations.Algebra.FiniteFields.Orbits.OrbitFaithful
 import IPRADerivations.Algebra.FiniteFields.Annihilators.AnnihilatorLower
@@ -15906,6 +15909,8 @@ import IPRADerivations.Algebra.FiniteFields.Orbits.OrbitMinimalUnique
 import IPRADerivations.Algebra.FiniteFields.Orbits.OrbitCycleEvaluation
 import IPRADerivations.Algebra.FiniteFields.Orbits.OrbitMinimalFrobenius
 import IPRADerivations.Algebra.FiniteFields.Orbits.OrbitMinimalDistinct
+import IPRADerivations.Algebra.FiniteFields.Orbits.OrbitProductSplit
+import IPRADerivations.Algebra.FiniteFields.Orbits.OrbitMinimalConstant
 import IPRADerivations.Algebra.FiniteFields.Orbits.OrbitExponentCycle
 import IPRADerivations.Algebra.FiniteFields.Orbits.OrbitExponentLabels
 import IPRADerivations.Algebra.FiniteFields.FormalDerivative
