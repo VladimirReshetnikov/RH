@@ -10172,3 +10172,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Transfer the radical sum to tuple order
 
 [The homomorphism](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalAction.lean) maps addition of a rectangular block to multiplication of ranks in the tuple encoding. [The canonical packet sum](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalSum.lean) is zero in this order as well.
+
+## Recover the full frame comparison at the computed precision
+
+[The frame construction](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexUnitFrameChecks.lean) uses one conjugating polynomial at one label. It computes the comparison loss, inverse height and observation mesh. A Gram determinant lower bound gives independence and the required height estimate at that mesh.
