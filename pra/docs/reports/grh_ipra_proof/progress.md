@@ -8496,3 +8496,7 @@ Compiled alone against a cache built from the tree at `7fb623a1d` plus older obj
 ## Compute the local basis costs for the scalar and volume ratios
 
 [Choose a multiplier from a least-valuation entry](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOptimalScale.lean). Apply it to the filling, first selected column and inverse frame. [The regular witness](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexRegularRatios.lean) now obtains its determinant tests from the remaining packet, ratio and budget conditions.
+
+## Bound both seed projections from translation estimates on one axis
+
+[The entrywise comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryAxisEntries.lean) bounds the Gram discrepancy at retained indices. [The translation test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryAxisTranslations.lean) is independent of the retained seeds and implies the Gaussian tests for either choice. It still requires the entry bounds and the mass estimate.

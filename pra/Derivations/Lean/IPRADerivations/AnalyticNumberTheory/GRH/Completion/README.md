@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,365 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,367 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -131,6 +131,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Read the Bessel trace](SpreadSplitBesselGaussianTrace.lean) by [setting the diagonal on the active axis](SpreadSplitBesselAxisModel.lean). [The two trace conditions](OrdinaryQueryGaussianTrace.lean) then [follow from the construction](OrdinaryQueryAxisModel.lean).
 [Construct the span, coordinates and both traces from a Gaussian source](OrdinaryQueryGeneratedSource.lean).
 [Check local integrality before basis selection](SpreadIndexGeneratedLift.lean) and [compare the Gram matrix directly at retained ranks](OrdinaryQueryRetainedGram.lean).
+[Estimate the retained Gram errors entrywise](OrdinaryQueryAxisEntries.lean) and [check translated rows on the active axis](OrdinaryQueryAxisTranslations.lean) independently of the seed choice.
 [Choose the coefficient indices by bounded search](TerminalLatticeSampleLive.lean) from [nonzero observations at a sample](TerminalLatticeSampleLiveTargets.lean).
 [Compute the two normalized ratios](TerminalLatticeSampleRatios.lean) and [check nonvanishing by evaluations or Gram lower bounds](TerminalLatticeSampleRatioTests.lean).
 [Transfer local weights on the ratios to the common theta test](SpreadIndexThetaRatios.lean).
