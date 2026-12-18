@@ -24,7 +24,7 @@ open LeanProofs.IPRA.Analysis.RationalValuationColumn (chargesAt)
 open TerminalIndexNorm (Stacks gammaRatio volumeRatio)
 open TerminalIndexStack (powerBasis)
 open TerminalIndexSplit (graphPrice)
-open TerminalLatticeSample (fixed unitData unitArch unitList unitChecks unit_estimates unit_live
+open TerminalLatticeSample (fixed unitData unitArch withUnitEntry unitChecks unit_estimates unit_live
   gammaIndex volumeIndex)
 open SignedPrimeHeight (indexed atIndex)
 open TerminalRateHeckeBudget (CyclicInputs LocalField PriceInputs FlatRows pairs localChart)
@@ -74,7 +74,7 @@ theorem scalar11_of_twists (F : Data 1) (L₀ tail r τ s : PTm 1) (c v : ZT 1)
     let K := denominator S x t M
     let A := unitArch c v
     let a := unitData F L₀
-    let L := unitList F L₀ tail
+    let L := withUnitEntry F L₀ tail
     let b := margins A K F.columns fill
     let a₀ := fixed a L r
     let T := T₀.build a₀

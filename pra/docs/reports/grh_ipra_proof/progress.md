@@ -10104,3 +10104,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Charge the projected images at the chosen level
 
 [The size calculation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeImageBits.lean) accounts for the dyadic product and rounding on the chosen schedule. [The lift test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeImageAllowance.lean) now follows from the local bounds on the same operators that occur in the pairs.
+
+## Read the twists without an extension field
+
+[Two coefficient divisions](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeTwistField.lean) give the required ratios with relative degree one. [The cyclic test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeSampleTwists.lean) retains the two local denominator tests and obtains both nonzero numerators from the global unit.
