@@ -33,6 +33,38 @@ def globalInputs :=
     retainedGramTest r v.data v.W v.s v.models v.args ⋏
     gaussianBound v.W e.N v.s g.projection.columns (base S cutoffCoordinate t) e.args
 
+theorem orbit_of_gaussian (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) r.N)
+    (ranks : [r.supplyGuard r.tailOrder] ⊢[PRAAx] localRanks r u.data u.seeds)
+    (cols : let p := (onGroup r u.weighted.data).projection
+      [r.supplyGuard r.tailOrder] ⊢[PRAAx] p.span.reads p.normalized u.W u.s)
+    (models : [r.supplyGuard r.tailOrder] ⊢[PRAAx] gaussianTests r u.data u.seeds
+      u.reference u.clock u.W u.s u.models u.args)
+    (bound : let g := projected r (u.weighted.model r)
+      let e := g.projection.span
+      [r.supplyGuard r.tailOrder] ⊢[PRAAx] gaussianBound u.W e.N u.s g.projection.columns
+        (base r.movingInputs cutoffCoordinate (movingOrder r.tailOrder)) e.args)
+    (src : [r.supplyGuard r.tailOrder] ⊢[PRAAx] (projected r (u.weighted.model r)).sourceTests
+      r.movingInputs (movingOrder r.tailOrder) (fieldDiscriminant r.movingInputs)) :
+    let g := projected r (u.weighted.model r)
+    [r.supplyGuard r.tailOrder] ⊢[PRAAx] g.orbit.orbitData r.movingInputs (movingOrder r.tailOrder)
+      (fieldDiscriminant r.movingInputs) := by
+  intro g
+  let w := u.weighted
+  have fields := query_fields r u.data hN
+  have hq := fields.andE₁.andE₁
+  have hp := fields.andE₂.andE₁
+  let e := (onGroup r w.data).projection.span
+  have comparisons := e.gaussian_compressions hq hp cols
+  have rows := rows_of_gaussian r (u.data.gaussianModels u.s u.models u.args) u.seeds
+    u.reference u.clock u.W u.s u.models u.args hN comparisons.andE₁ comparisons.andE₂
+    (rows_of_models r u.data u.seeds u.reference u.clock u.W u.s u.models u.args
+      (models_of_gaussian r u.data u.seeds u.reference u.clock u.W u.s u.models u.args models))
+  have errors := weighted_of_rows r w.data w.seeds w.reference w.clock hN ranks rows
+  have moments := moments_of_weighted r w.data w.seeds w.reference w.clock hN ranks errors
+  exact g.orbit_data _ _ _ hq hp moments (e.gaussian_orbit hq hp cols bound) src
+
+#print axioms orbit_of_gaussian
+
 theorem orbit_of_inputs (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) r.N)
     (raw : [r.supplyGuard r.tailOrder] ⊢[PRAAx] u.rawSource r)
     (h : [r.supplyGuard r.tailOrder] ⊢[PRAAx] u.globalInputs r) :
@@ -42,7 +74,6 @@ theorem orbit_of_inputs (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) r.N
   intro g
   let v := u.generated r
   let a := querySpan r u.data.projection.span
-  let w := v.weighted
   have fields := query_fields r u.data hN
   have hq := fields.andE₁.andE₁
   have hp := fields.andE₂.andE₁
@@ -58,15 +89,7 @@ theorem orbit_of_inputs (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) r.N
     · exact .andI left (.andI right gram)
     · exact .andI src.andE₂.andE₂.andE₁ (.andI left (.andI right gram))
   have models := gaussian_of_axes r v.data u.seeds u.reference u.clock v.W u.s u.models u.args axes
-  let e := (onGroup r w.data).projection.span
-  have comparisons := e.gaussian_compressions hq hp cols
-  have rows := rows_of_gaussian r (v.data.gaussianModels v.s v.models v.args) v.seeds
-    v.reference v.clock v.W v.s v.models v.args hN comparisons.andE₁ comparisons.andE₂
-    (rows_of_models r v.data v.seeds v.reference v.clock v.W v.s v.models v.args
-      (models_of_gaussian r v.data v.seeds v.reference v.clock v.W v.s v.models v.args models))
-  have errors := weighted_of_rows r w.data w.seeds w.reference w.clock hN ranks rows
-  have moments := moments_of_weighted r w.data w.seeds w.reference w.clock hN ranks errors
-  exact g.orbit_data _ _ _ hq hp moments (e.gaussian_orbit hq hp cols bound) src
+  exact v.orbit_of_gaussian r hN ranks cols models bound src
 
 #print axioms orbit_of_inputs
 

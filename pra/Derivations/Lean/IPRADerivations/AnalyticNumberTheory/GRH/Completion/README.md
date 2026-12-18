@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,448 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,449 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -159,6 +159,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Bound the support of primary costs](SpreadIndexPrimaryRange.lean) and [derive both inequalities beyond the cutoff](SpreadIndexOutsideRange.lean).
 [Scale the filling to pay both deficits](SpreadIndexAdjustFilling.lean) and [recompute its size bound before pricing the determinant](SpreadIndexAdjustedFrame.lean).
 [Keep the remaining determinant estimates on the adjusted data](SpreadIndexAdjustedPrices.lean) and [apply the transformation to a Gaussian source](OrdinaryQueryAdjustedSource.lean).
+[Apply the filling and price corrections to a verified regular orbit](OrdinaryQueryAdjustedOrbit.lean) independently of the comparison model.
 [Calculate the change in the auxiliary multiplier](SpreadIndexAdjustmentCost.lean) and [the exact volume divisor](SpreadIndexAdjustmentReserve.lean) from the original costs.
 [Evaluate constant quotients at every mesh](TerminalLatticeSampleConstantQuotient.lean) and [reduce the two sampled scalar bounds to integer inequalities and margin gaps](SpreadIndexScalarEstimates.lean).
 [Choose exact intermediate radii](TerminalLatticeSampleExactRadii.lean) and [characterize the two strict scalar bounds](SpreadIndexExactRates.lean).

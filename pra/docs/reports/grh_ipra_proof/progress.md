@@ -8852,3 +8852,7 @@ Compiled alone against the cache built from the tree at `7fb623a1d` plus older o
 ## Express the two trace tests on the ambient kernel
 
 [Cyclically permuting the factors](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianCompressionTrace.lean) expresses the real trace using the real part of the ambient kernel. [The ordinary trace conditions](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCompressionTrace.lean) are equivalent to two sums along single-factor translations. An explicit kernel with the required values and an orthonormal factorization still have to be constructed.
+
+## Separate the choice of Gaussian model from the determinant adjustment
+
+[The orbit calculation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryGlobalInputs.lean) now accepts any Gaussian comparison model satisfying the trace, measurement and Gram tests. [A regular witness with orbit data](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryAdjustedOrbit.lean) produces the checked orbit from a live filling and the adjusted determinant estimates. This permits a choice between the direct compression and the separate axis models.
