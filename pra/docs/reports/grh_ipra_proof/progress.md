@@ -9256,3 +9256,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Separate the selected and complementary jet terms
 
 [The residual allowance](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateComplement.lean) uses the exact gap at the scheduled mesh. Only the complement of the selected rank pays the jet gap. The selected rank retains the unit sum. A [shifted floor comparison](../../../Derivations/Lean/IPRADerivations/Foundations/SignedFloorComparison.lean) then gives an exact test for every proposed lower bound on the signed threshold.
+
+## Bound the Gram determinant from the input pool
+
+[Metric Hadamard and compression](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalGreedyGram.lean) give [two bounds for the selected Gram determinant](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexSelectedGram.lean). The automatic one uses the trace and maximum input squared length. A sharper metric cap or column bound can be substituted separately.
