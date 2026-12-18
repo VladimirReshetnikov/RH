@@ -9108,3 +9108,7 @@ Remaining hypotheses, one object each: the root (field k), the labels and residu
 ## Control the signed error of logarithm ceilings
 
 [Common precision](../../../Derivations/Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalLogarithmPrecision.lean) makes the scaled Robin interval at most one unit wide. [The reciprocal estimate](../../../Derivations/Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalLogarithmReciprocal.lean) accounts for the integer ceiling with one more unit. [Logarithm comparison](../../../Derivations/Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalLogarithmComparison.lean) can now bound a sum of rounded prices from a product inequality.
+
+## Transport addresses through calibration
+
+[Address transport](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalAddressMap.lean) applies to a stack of rectangular coefficient tables. [The calibrated frame](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexCalibratedAddresses.lean) needs only the original address bounds and the rank inequalities to check both sides.

@@ -31,11 +31,9 @@ open TerminalThetaPolynomial (response support group)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def matrixBody : PTm 3 :=
-  get (fstT (var 2)) (cell (sndT (var 2)) (var 0) (var 1))
+def matrixBody : PTm 3 := RationalAddressMap.matrixBody
 
-def matrix (W U h k : PTm n) :=
-  table matrixBody h k (pairT W U)
+def matrix (W U h k : PTm n) := RationalAddressMap.matrix W U h k
 
 def responseBody : PTm 2 :=
   let a := fstT (var 1)
@@ -51,15 +49,14 @@ def selected (W U N G X : PTm n) :=
 def direct (W U N G : PTm n) :=
   pairT (matrix W (fstT U) G N) (matrix W (sndT U) G one)
 
-ipra_subst matrix
+ipra_subst matrix [RationalAddressMap.subst_matrix]
 ipra_subst translations
 ipra_subst selected
 ipra_subst direct
 
 theorem matrix_at (W U h k i j : PTm n) (hi : Γ ⊢[PRAAx] lt i h) (hj : Γ ⊢[PRAAx] lt j k) :
-    Γ ⊢[PRAAx] cell (matrix W U h k) i j ≐ get W (cell U i j) := by
-  refine (table_lookup matrixBody h k (pairT W U) i j hi hj).eqTrans ?_
-  ipra_eval [matrixBody]
+    Γ ⊢[PRAAx] cell (matrix W U h k) i j ≐ get W (cell U i j) :=
+  RationalAddressMap.matrix_at W U h k i j hi hj
 
 theorem response_at (W U N G X t : PTm n) (ht : Γ ⊢[PRAAx] lt t G) :
     Γ ⊢[PRAAx] response (selected W U N G X) t ≐ matrix W (response U t) X N := by

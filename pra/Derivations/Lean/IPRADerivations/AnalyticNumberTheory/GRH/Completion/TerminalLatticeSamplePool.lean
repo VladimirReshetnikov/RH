@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Polynomials.Products.RationalAddressMap
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeSampleList
 
 /-! Compute a common pool of labelled samples. The address
@@ -39,13 +40,13 @@ def poolBody : PTm 2 :=
 def pool (F m L u : PTm n) :=
   pairT (length L) (sequence poolBody (succ (length L)) (pairT (pairT F m) (pairT u L)))
 
-def get (W i : PTm n) := entry (sndT W) (rem i (succ (fstT W)))
+def get (W i : PTm n) := RationalAddressMap.get W i
 
 def ready (A W m D B : PTm n) :=
   Fm.all (source (Syn.shift A) (Syn.shift m) (Syn.shift D) (Syn.shift B) (get (Syn.shift W) (var 0)))
 
 ipra_subst pool
-ipra_subst get
+ipra_subst get [RationalAddressMap.subst_get]
 ipra_subst ready [Syn.subst_shift,Syn.shift_subst]
 
 theorem pool_at (F m L u i : PTm n) :
@@ -54,8 +55,7 @@ theorem pool_at (F m L u i : PTm n) :
   let k := succ (length L)
   have hi := (div_mod_at (Γ := Γ) (x := i) (.eqRefl k)).andE₂
   have a : Γ ⊢[PRAAx] get (pool F m L u) i ≐ entry (sequence poolBody k x) (rem i k) := by
-    unfold get pool
-    ipra_rw [snd_pair (length L) (sequence poolBody k x),fst_pair (length L) (sequence poolBody k x)]
+    exact RationalAddressMap.get_pair _ _ _
   refine a.eqTrans ((sequence_decode poolBody (x := x) hi).eqTrans ?_)
   ipra_eval [poolBody,x,k]
 

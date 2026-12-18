@@ -37,9 +37,7 @@ theorem companion_at (hj : Γ ⊢[PRAAx] lt j (succ (fstT W))) :
     Γ ⊢[PRAAx] get (redirect W (companions W m i E R)) j ≐ companion W m i E R j := by
   let D := companions W m i E R
   have e : Γ ⊢[PRAAx] get (redirect W D) j ≐ entry D j := by
-    unfold get redirect
-    ipra_rw [fst_pair (fstT W) D,snd_pair (fstT W) D]
-    exact entry_congr (.eqRefl _) (Division.div_mod_of_lt (.eqRefl _) hj).andE₂
+    exact RationalAddressMap.read_dictionary D hj
   refine e.eqTrans ((sequence_decode companionBody (x := searchData W m i E R) hj).eqTrans ?_)
   simp only [inst2,companionBody,searchData,subst_companion,subst_fstT,subst_sndT,Syn.subst_var,
     Matrix.cons_val_zero,Matrix.cons_val_one]

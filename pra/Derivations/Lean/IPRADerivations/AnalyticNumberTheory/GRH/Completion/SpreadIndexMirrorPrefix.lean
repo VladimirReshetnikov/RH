@@ -49,10 +49,8 @@ ipra_subst realAt [subst_point,subst_evaluation]
 ipra_subst realSuffix [Syn.subst_shift,Syn.shift_subst,subst_realAt]
 
 theorem read_dictionary (D : PTm n) (hj : Γ ⊢[PRAAx] lt j (succ (fstT W))) :
-    Γ ⊢[PRAAx] get (redirect W D) j ≐ entry D j := by
-  unfold get redirect
-  ipra_rw [fst_pair (fstT W) D,snd_pair (fstT W) D]
-  exact entry_congr (.eqRefl _) (Division.div_mod_of_lt (.eqRefl _) hj).andE₂
+    Γ ⊢[PRAAx] get (redirect W D) j ≐ entry D j :=
+  RationalAddressMap.read_dictionary D hj
 
 theorem evaluation_congr (W m i : PTm n) (e : Γ ⊢[PRAAx] j ≐ k) :
     Γ ⊢[PRAAx] evaluation W m i j ≐ evaluation W m i k :=

@@ -22,7 +22,7 @@ open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def redirect (W D : PTm n) := pairT (fstT W) D
+def redirect (W D : PTm n) := RationalAddressMap.redirect W D
 
 def mirror (W D U N G X : PTm n) := selected (redirect W D) U N G X
 
@@ -33,14 +33,14 @@ def pairedPool (W D m i E B R : PTm n) :=
   Fm.all (lt (var 0) (succ (fstT (Syn.shift W))) ⟶ pairedSample (Syn.shift W) (Syn.shift D)
     (Syn.shift m) (Syn.shift i) (Syn.shift E) (Syn.shift B) (Syn.shift R) (var 0))
 
-ipra_subst redirect
+ipra_subst redirect [RationalAddressMap.subst_redirect]
 ipra_subst mirror [subst_selected,subst_redirect]
 ipra_subst pairedSample [subst_approx,subst_point,subst_target,subst_get,subst_redirect]
 ipra_subst pairedPool [Syn.subst_shift,Syn.shift_subst,subst_pairedSample]
 
 theorem get_congr (W : PTm n) {i j : PTm n} (h : Γ ⊢[PRAAx] i ≐ j) :
-    Γ ⊢[PRAAx] get W i ≐ get W j := by
-  ipra_rw [h] using [subst_get]
+    Γ ⊢[PRAAx] get W i ≐ get W j :=
+  RationalAddressMap.get_congr W h
 
 theorem target_congr (m i : PTm n) {U V : PTm n} (h : Γ ⊢[PRAAx] U ≐ V) :
     Γ ⊢[PRAAx] TerminalGeneratorProjection.target U m i ≐ TerminalGeneratorProjection.target V m i := by
@@ -55,11 +55,9 @@ theorem paired_sample (j : PTm n) (p : Γ ⊢[PRAAx] pairedPool W D m i E B R) :
   have a : Γ ⊢[PRAAx] pairedSample W D m i E B R (rem j N) := by
     ipra_elim p at (rem j N) with [hj] using [pairedPool,subst_pairedSample]
   have b : Γ ⊢[PRAAx] get W j ≐ get W (rem j N) :=
-    entry_congr (.eqRefl _) (Division.rem_idempotent (x := j) (.eqRefl N)).eqSymm
-  have c : Γ ⊢[PRAAx] get (redirect W D) j ≐ get (redirect W D) (rem j N) := by
-    unfold get redirect
-    ipra_rw [fst_pair (fstT W) D]
-    exact entry_congr (.eqRefl _) (Division.rem_idempotent (x := j) (.eqRefl N)).eqSymm
+    RationalAddressMap.get_periodic W j
+  have c : Γ ⊢[PRAAx] get (redirect W D) j ≐ get (redirect W D) (rem j N) :=
+    RationalAddressMap.redirect_periodic W D j
   exact transport (point_congr (target_congr _ _ (get_congr W c))) (target_congr _ _ b) a
 
 theorem paired_factor (j z z' : PTm n) (p : Γ ⊢[PRAAx] pairedPool W D m i E B R)

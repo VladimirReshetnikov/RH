@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeSampleSelection
+import IPRADerivations.Foundations.DivisionBounds
 
 /-! Read one address of the compiled sample directly. The quotient
 selects the class and the remainder selects a coordinate. Only
@@ -12,6 +13,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalLatticeSample
 
 open_ipra
 open LeanProofs.IPRA.Analysis
+open LeanProofs.IPRA.Foundations.DivisionBounds (rectangle_bounds)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open RationalArithmetic (select_one select_zero)
 open TerminalGeneratorCoordinate (projected subst_projected)
@@ -29,13 +31,11 @@ ipra_subst addressTable [subst_coordinates,subst_referenceClasses,subst_family]
 
 theorem class_lt {k c t : PTm n} (ht : Γ ⊢[PRAAx] lt t (k*c)) :
     Γ ⊢[PRAAx] lt (quo t k) c :=
-  Division.quo_lt_of_lt_mul (Common.pos_of_one_le
-    (OrderTactics.one_le_of_mul_left (le_trans (Common.one_le_succ _) ht))) ht
+  (rectangle_bounds c k t (lt_congr (.eqRefl _) (mul_comm _ _) ht)).andE₁
 
 theorem slot_lt {k c t : PTm n} (ht : Γ ⊢[PRAAx] lt t (k*c)) :
     Γ ⊢[PRAAx] lt (rem t k) k :=
-  (div_mod_at (Common.pos_of_one_le
-    (OrderTactics.one_le_of_mul_left (le_trans (Common.one_le_succ _) ht)))).andE₂
+  (rectangle_bounds c k t (lt_congr (.eqRefl _) (mul_comm _ _) ht)).andE₂
 
 theorem address_at (t j : PTm n) (ht : Γ ⊢[PRAAx] lt t (k*c)) (hj : Γ ⊢[PRAAx] lt j v) :
     Γ ⊢[PRAAx] cell (addressTable W P d i c k v G X r) t j ≐
