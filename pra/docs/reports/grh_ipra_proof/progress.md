@@ -8700,3 +8700,7 @@ Both elaborated alone, exit 0, no warnings, standard axioms; the completion modu
 ## Reduce the column tests to a single prefix at each length
 
 [Intertwining on a basis](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnIntertwinerTest.lean) determines the corresponding conjugate at full length. [The norm formula](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnIntertwinerNorm.lean) now uses only fixed prefixes for a class function. [Eliminating the prescribed columns](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnFixedSuffix.lean) leaves a sum over the free suffix. The proof of cancellation for the actual primary weight is still needed.
+
+## Evaluate the two constants exactly at every precision
+
+[A constant quotient by one](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleConstantQuotient.lean) is independent of the approximate root. [The selected estimates](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexScalarEstimates.lean) are equivalent to the matrix estimates and the two scalar comparisons with their margin gaps. The scalar inequalities still have to be proved for the constructed coefficients.
