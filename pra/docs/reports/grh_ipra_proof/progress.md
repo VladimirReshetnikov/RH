@@ -10168,3 +10168,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Use one real suffix for the rational entries
 
 [The unit and the selected basis](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexUnitPartners.lean) are fixed by conjugation at every label. Their dictionary extends the calculated partners on the original prefix by the identity. The same proof also handles the earlier construction with two rational corrections.
+
+## Transfer the radical sum to tuple order
+
+[The homomorphism](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalAction.lean) maps addition of a rectangular block to multiplication of ranks in the tuple encoding. [The canonical packet sum](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalSum.lean) is zero in this order as well.
