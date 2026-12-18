@@ -1,10 +1,11 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeSampleDimensions
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexSourceOrbit
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexResidualTarget
 
 /-! # The scalar target with the filling and supplemental packets installed
 
-A full coefficient system of positive width forces both row factors
-to be positive. Only the two projected response estimates remain
+Full coefficient rank forces positive row, class, coordinate
+and group sizes. Only the two projected response estimates remain
 from the polynomial tables once the pivot ranks and sizes are supplied. -/
 
 set_option autoImplicit false
@@ -45,6 +46,23 @@ open ScalarElevenCofinal (scalarAtCutoff11)
 
 variable {Γ : List (Fm PTm 1)} (S : Inputs) (t seed : PTm 1)
 
+theorem OrbitWitness.paired_dimensions (w : OrbitWitness) (D C : PTm 1)
+    (orbit : Γ ⊢[PRAAx] w.orbitData S t D) :
+    let O := w.pairedOrbit S t D C
+    let r := w.selectedRank S t D
+    let a := unitData (O.twistBasis S t D) O.frame.cut
+    let L := withUnitEntry (O.twistBasis S t D) O.frame.cut (O.twistSegment S t D)
+    (Γ ⊢[PRAAx] le one r ⋏ le r w.profile.columns) →
+    (Γ ⊢[PRAAx] fieldInput w.profile w.frame.cut r) →
+    (Γ ⊢[PRAAx] coefficientRank a L r) →
+    (Γ ⊢[PRAAx] (le one w.profile.rows ⋏ le one w.profile.classes) ⋏
+      le one w.profile.coordinates ⋏ le one w.profile.group) := by
+  intro O r a L hr field regular
+  have src := TerminalLatticeSample.source_of_field w.profile w.frame.cut r field
+  have support := w.support_positive S t D orbit hr.andE₁
+  exact TerminalLatticeSample.coefficient_dimensions a L r _ src support hr
+    (RationalEntryHeight.all_entries a.filling a.rows a.coordinates) regular
+
 theorem scalar11_of_source (w : OrbitWitness) (L₁ A₁ B₁ P₁ m : PTm 1)
     (T₀ : Stacks)
     (C i X Y₀ : PTm 1)
@@ -54,8 +72,6 @@ theorem scalar11_of_source (w : OrbitWitness) (L₁ A₁ B₁ P₁ m : PTm 1)
     (div : Γ ⊢[PRAAx] dvd S.leftModulus (two*(S.twist+one)))
     (odd : Γ ⊢[PRAAx] classBound X cutoffCoordinate)
     (classes : Γ ⊢[PRAAx] classBound Y₀ cutoffCoordinate)
-    (hg : Γ ⊢[PRAAx] le one w.profile.group)
-    (hn : Γ ⊢[PRAAx] le one (w.sourceOrbit L₁ A₁ B₁ P₁ m).profile.coordinates)
     (hi : Γ ⊢[PRAAx] lt i w.profile.degree)
     (conj : Γ ⊢[PRAAx] TerminalLatticeSample.Pairing.certified w.profile.generator C
       w.profile.degree i) :
@@ -125,18 +141,15 @@ theorem scalar11_of_source (w : OrbitWitness) (L₁ A₁ B₁ P₁ m : PTm 1)
   have places : Γ ⊢[PRAAx] le (cutoffWithPlaces S t) x :=
     le_trans (le_add_right _ _) (le_trans (le_add_right _ _) large)
   have placeBound := (places_at S x t M p sources.andE₁ sources.andE₂ places).andE₂
-  have sides := w.source_sides L₁ A₁ B₁ P₁ m S t D u₀ C _ right sources places orbit hg first
-    placeBound size box full responses
   have bounds := TerminalRateLevel.bounds S x t seed sources.andE₁ sources.andE₂ places
   have hr := (w.selection_with_graph S t D left sources large div bounds orbit).andE₁.andE₂.andE₂
-  have positive : Γ ⊢[PRAAx] le one (a₀.columnCount*a.degree) :=
-    Common.one_le_mul _ _ (le_trans hr.andE₁ hr.andE₂) field.andE₁
-  have rows : Γ ⊢[PRAAx] le one (O₀.profile.rows*O₀.profile.classes) :=
-    OrderTactics.one_le_of_mul_left (le_trans positive (RationalLocalLattice.width_le regular))
-  have sizes := Prf.andI (OrderTactics.one_le_of_mul_left rows) (OrderTactics.one_le_of_mul_right rows)
+  have dims := O₀.paired_dimensions S t D C orbit hr field regular
+  have sides := w.source_sides L₁ A₁ B₁ P₁ m S t D u₀ C _ right sources places orbit dims.andE₂.andE₂ first
+    placeBound size box full responses
   exact scalar11_of_residual S t seed O₀ T₀ C i X Y₀ left right sources large div
-    odd classes sizes hg hn hi conj orbit field sides regular cols ratios aux comp
+    odd classes dims.andE₁ dims.andE₂.andE₂ dims.andE₂.andE₁ hi conj orbit field sides regular cols ratios aux comp
 
+#print axioms OrbitWitness.paired_dimensions
 #print axioms scalar11_of_source
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadRamifiedIndex

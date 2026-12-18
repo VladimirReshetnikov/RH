@@ -10959,3 +10959,7 @@ Plan it belongs to: derive the three curve hypotheses of `comparison_of_section_
 ## Cost of increasing the binary exponent
 
 [The dyadic comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeDyadicPlane.lean) computes the change in the weighted plane bound when replacing the exponent by an upper bound. Only the prime two contributes to this change.
+
+## Dimension checks on the preliminary grid
+
+[Coefficient rank](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleDimensions.lean) gives positive row and class counts. The polynomial dual evaluated at the first label then gives the other two dimensions. [The source comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexSourceTarget.lean) now derives all four facts.
