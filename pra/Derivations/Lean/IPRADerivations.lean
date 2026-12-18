@@ -23203,6 +23203,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Local.RationalPrimePowerRadius
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalOrbitOrder
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalPrimePowerShifts
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalTorsionShifts
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalTorsionDistances
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalTorsionGrid
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalExceptional
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalLifting
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalGramBridge

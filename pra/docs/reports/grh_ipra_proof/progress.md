@@ -10362,3 +10362,7 @@ Not yet joined to the tower theorems: that needs a lift of the curve table to th
 ## Express all orbit sums through a single scalar test
 
 [Sum the squares of invariant orbit sums](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalOrbitCancellation.lean) and [identify the resulting correlations for subgroup samples](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalSampledOrbit.lean). A vanishing sum of the sampled correlations suffices for every translate.
+
+## Compute the cost of each gap on the torsion grid
+
+[Shift differences](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTorsionDistances.lean) and [the consecutive grid](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalTorsionGrid.lean) give the normalized determinant valuation of each gap. A gap of k steps costs p times the p-part of k divided by (p−1)pʰ. Separate ultrametric comparisons are needed for the divided differences.
