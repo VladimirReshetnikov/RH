@@ -10999,3 +10999,7 @@ Plan it belongs to: derive the three curve hypotheses of `comparison_of_section_
 ## A common precision for the twists
 
 [The generator selection](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Valuations/CyclotomicTwists/Selection.lean) spends half the error on the starting valuations and half on specialization. [The action laws](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Valuations/CyclotomicTwists/Actions.lean) give multiplicativity, nontriviality and the distance estimate subject to the hypotheses on the exponent rows.
+
+## Disjoint subspaces suffice for the cancellation
+
+[Bounded rank induction](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnDisjointInduction.lean) leaves only the cases with a full column rank lower left block and rank at most half the dimension. Transposition and a change of coordinates cover both orientations.
