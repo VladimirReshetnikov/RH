@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,463 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,464 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -112,6 +112,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Use only the two single-prime ranks](OrdinaryQueryLocalSeeds.lean) by lifting the seed families.
 [Compare the vector actions](SpreadSingularCode.lean) to [equate the tests for invertibility](SpreadSingularTupleValid.lean) and [identify their finite counts](SpreadSingularCodeRank.lean).
 [Transport translations to the survivor enumeration](SpreadSingularCodeMove.lean).
+[Project simultaneous conjugation to the local group](SpreadSingularCodeFactor.lean).
 [Assemble the orbit and determinant witness](SpreadIndexRegularWitness.lean) using the computed rank and greedy columns.
 [Read a support matrix](SpreadIndexSupport.lean) stored between two other segments of the common polynomial list.
 [Check one template per class](SpreadIndexSupportTemplate.lean) and [insert the measured basis on both sides](SpreadIndexSupportBasis.lean).

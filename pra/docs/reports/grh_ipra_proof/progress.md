@@ -8120,3 +8120,7 @@ The ordinary coefficient theorem for seed matrices is named `coefficients_of_loc
 [TableUnitIff](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/TableUnitIff.lean): for a table context of positive length, a divided-power table is a unit exactly when its constant term has an inverse in the coefficient packet (`TableRing.table_isUnit_iff`), and the same for an ordinary truncated series (`OrdinaryRing.jet_isUnit_iff`). The new direction (`table_constant_inverse_of_unit`, `jet_constant_inverse_of_unit`) reads the constant term of a product. No numeral bound on the length or the modulus.
 
 Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives at most `propext`, `Classical.choice`, `Quot.sound`; no clash of names in the tree.
+
+## Translation at a specified group element
+
+[Translate on the active fiber](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSupportedTranslation.lean) and [derive the defect and reference identities](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSupportedDefect.lean) at any index satisfying the local covariance assumptions. [The group projection](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSingularCodeFactor.lean) carries conjugation to the corresponding single-level operation.
