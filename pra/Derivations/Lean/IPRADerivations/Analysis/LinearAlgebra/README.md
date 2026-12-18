@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **2,851 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Analytic linear algebra over rationals and Gaussian rationals: cofactors, scalar determinants, Gram/Hadamard estimates, `p`-local Smith normal form, lattices, and optimal carry, and matrix finite sums/estimates.
+This directory contains **2,852 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Analytic linear algebra over rationals and Gaussian rationals: cofactors, scalar determinants, Gram/Hadamard estimates, `p`-local Smith normal form, lattices, and optimal carry, and matrix finite sums/estimates.
 
 [Composition of rational matrices](Matrices/RationalSquareComposition.lean)
 preserves [equality of columns](Matrices/RationalColumnComposition.lean).
@@ -27,7 +27,7 @@ where this calculation is needed.
 | Subdirectory | Lean files | Focus |
 |---|---:|---|
 | `Cofactors/` | 14 | Minor determinants, clearing, bounds, and cofactor annihilator vectors. |
-| `Determinants/` | 98 | Laplace/last-row expansions, special matrices, and determinant sign transport. |
+| `Determinants/` | 99 | Laplace/last-row expansions, special matrices, and determinant sign transport. |
 | `DifferenceTensor/` | 44 | Signed tensor differences on finite grids, line sums, entry bounds, Gaussian denominator clearing and full column rank. |
 | `Fillings/` | 40 | Selected minors, their polynomial expansions and the Cauchy–Binet formula for products with varying column heights. |
 | `Gram/` | 1,529 | Gram determinants, Hadamard bounds, pivot schedules, weighted covolumes, universal rational inverse `H⁻¹ = L⁻¹ D⁻¹ (L⁻¹)ᵀ`, root-free weighted & metric Cauchy–Schwarz, dual-coordinate short-vector box bounds (`RationalPositiveDefiniteInverse`), and general logarithmic Gram determinant bounds (`RationalGramLogBound`). |
@@ -949,6 +949,7 @@ The [transition image test](Gram/RationalTraceJointTransition.lean) follows from
 [Change the first square](Matrices/RationalTriangleCorner.lean) and [account for a separate level factor](Matrices/RationalCalibratedLevel.lean).
 [Recover rank from the pairing](Matrices/RationalLiftPairingRank.lean), [identify the Gram determinant](Matrices/RationalLiftComparisonGram.lean) and [obtain the image test](Matrices/RationalLiftRawImage.lean).
 [Expand a determinant in one column](Determinants/GaussianColumnLinearity.lean) and [insert the corresponding product column](Determinants/GaussianColumnContraction.lean).
+[Take determinants of equal and composed square actions](Determinants/GaussianSquareComposition.lean).
 [Form the common multiplier and evaluate its prime valuations](Matrices/RationalChainMultiplier.lean).
 [Accumulate the signed charges of the individual ratios](Matrices/RationalChainCharges.lean).
 [Price a family of compressions by energy](Matrices/RationalLiftFamily.lean) and [use its image bounds at the finite places](Matrices/RationalLiftFamilyImage.lean).

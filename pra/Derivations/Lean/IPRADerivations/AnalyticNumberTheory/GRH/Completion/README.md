@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,682 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,683 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -255,6 +255,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Test the two computed inverse determinants](TerminalIndexSignedFactors.lean) [only where the direct test fails](SpreadIndexSignedPlaces.lean).
 [Sum the index over embeddings](TerminalIndexNormTotal.lean), [combine three norms](TerminalIndexNormPrime.lean) and [obtain the signed bounds directly](TerminalIndexNormPlaces.lean).
 [Generate both norm rows from the sample](TerminalIndexNormRows.lean).
+[Obtain the original Gram gain from changed stacks and their joint index](TerminalIndexNormStacks.lean).
 [Use the uncorrected Gram comparison at the cutoff](SpreadIndexNormHeights.lean).
 [Compute the power and derive the scalar comparison from the model tests](SpreadIndexNormModels.lean). [Apply the empty-row multiplier at each half-rank](TerminalRateHeckeFlatInputs.lean).
 [Index the bases and local tests by class](SpreadBasisTwistedLists.lean), [verify the input matrices class by class](SpreadBasisTwistedInputs.lean) and [take direct sums](SpreadBasisTwistedBlocks.lean). The resulting basis enters [the orbit selection theorem](SpreadCyclicOrbitTests.lean) through `tested_twisted`.

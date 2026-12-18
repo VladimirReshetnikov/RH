@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **599 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive polynomial algebra and complex root finding (including the Fundamental Theorem of Algebra in iPRA): coefficients, companion matrices, determinants, division, elimination, evaluation, Horner, interpolation, products, root finding, special polynomials, Taylor estimates, translation, and valuations.
+This directory contains **600 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive polynomial algebra and complex root finding (including the Fundamental Theorem of Algebra in iPRA): coefficients, companion matrices, determinants, division, elimination, evaluation, Horner, interpolation, products, root finding, special polynomials, Taylor estimates, translation, and valuations.
 
 [Integer coefficients](Products/RationalIntegerCoefficients.lean) are preserved by convolution and Horner evaluation.
 [Integral buffers](Products/RationalIntegralBuffers.lean) reuse the
@@ -15,7 +15,7 @@ In a monic quotient, [companion steps](CompanionMatrices/RationalIntegralCompani
 give [integral multiplication matrices](CompanionMatrices/RationalIntegralMultiplicationMatrix.lean). [Solve for a quotient](CompanionMatrices/RationalMonicQuotient.lean) using a full-rank denominator. [Compute a monic quotient by one exactly](CompanionMatrices/RationalMonicUnitQuotient.lean). [Transfer a constant weight to the computed quotient](CompanionMatrices/RationalMonicConstantWeight.lean) and [preserve addresses on a prefix](Products/RationalAddressPrefix.lean). [Track its local weight](CompanionMatrices/RationalWeightedQuotient.lean) using a scaled inverse. [Compare signed valuations](CompanionMatrices/RationalQuotientBudget.lean) to account for the denominator. [Use unreduced scalar lists](CompanionMatrices/RationalQuotientInputs.lean) with the reciprocal of two factors. [Use signed valuations](Products/RationalSignedWeights.lean) for products and ratios. [Read coefficient lists by address](Products/RationalAddressScale.lean) and [bound a whole table by one local multiplier](Products/RationalAddressBounds.lean). [Test a polynomial at one coefficient of minimum valuation](Products/RationalCoefficientValuation.lean).
 The [matrix representation](CompanionMatrices/RationalMonicRepresentation.lean)
 and [first column](CompanionMatrices/RationalMonicReadback.lean) recover
-[products modulo the relation](CompanionMatrices/RationalIntegralRemainder.lean).
+[products modulo the relation](CompanionMatrices/RationalIntegralRemainder.lean). [Read the valuation after two changes of action](CompanionMatrices/RationalMonicActionNorm.lean).
 [Power actions](CompanionMatrices/RationalMonicPowerAction.lean) agree with matrix powers.
 [Propagate a signed coefficient bound through every power](CompanionMatrices/RationalWeightedIteration.lean). [Extract the norm valuations from a nonzero product](CompanionMatrices/RationalMonicNormValuation.lean). [Fold monic products](CompanionMatrices/RationalMonicFamilyProduct.lean) and [read their cleared valuations](CompanionMatrices/RationalMonicFamilyPlaces.lean). [Test integrality after the final reduction](CompanionMatrices/RationalMonicFamilyIntegral.lean).
 [Iteration](CompanionMatrices/RationalMonicIteration.lean) gives the norm
@@ -89,7 +89,7 @@ using [integer rounding](../../Foundations/SignedRounding.lean).
 |---|---:|---|
 | `Annihilators/` | 4 | Polynomial annihilator constructions. |
 | `Coefficients/` | 19 | Finite norms, named coefficients, and coefficient operations/recursions. |
-| `CompanionMatrices/` | 97 | Companion matrix constructions and bounds. |
+| `CompanionMatrices/` | 98 | Companion matrix constructions and bounds. |
 | `Determinants/` | 29 | Coefficient selection, error bounds, rational embeddings, and multilinearity. |
 | `Division/` | 5 | Polynomial division with remainder. |
 | `Elimination/` | 45 | Bivariate Gaussian/rational elimination, Vandermonde, and superelliptic elimination. |

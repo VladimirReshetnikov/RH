@@ -9964,3 +9964,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Permit poles in the individual factors
 
 [Integrality of a reduced product](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicFamilyIntegral.lean) gives the required product comparison for [a list of norms](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeMonicProducts.lean). The scalar and same-field versions test the final remainder.
+
+## Reduce the uncorrected Gram bound to a joint index
+
+[The change of norm](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicActionNorm.lean) follows from entrywise equal multiplication actions. [The local comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexNormStacks.lean) uses two changes of columns and one upper bound on the sum of their determinant valuations. It still needs weighted integrality of the changed columns and nonvanishing of the new Gram norm.
