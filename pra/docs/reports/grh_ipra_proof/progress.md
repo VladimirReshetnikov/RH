@@ -9444,3 +9444,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Bound the error in the choice of level
 
 [The upper readback](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateUpperReadback.lean) uses the same mesh and horizon as the lower endpoint. [The resulting level error](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateLevelPayment.lean) costs at most one twentieth of the cubic allowance after scaling.
+
+## Separate the signed prime comparison from the level error
+
+[The cubic bound](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRatePrimeSuffices.lean) reserves one two-thousandth of the loss for the choice of level. [The conditional implication](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySignedPrime.lean) takes the two signed prime estimates at the computed precision with the remaining 1999/2000. These stronger prime estimates remain unproved.
