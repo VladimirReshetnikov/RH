@@ -8274,3 +8274,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Gram and weighted errors from a common sample budget
 
 [Sum the squared discrepancies and norm losses of the comparison matrices](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalApproximateRows.lean). [The same numerical estimate](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalApproximateMoments.lean) gives the Gram bound using the identity projector and the weighted error using the central projector computed from the coefficients.
+
+## Compute the approximation loss from the rotation matrices
+
+[The positive part of the norm loss is controlled by the defect of the rotation](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRotationCharge.lean). [Combine it with the squared discrepancies from the sampled output](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRotationAllowance.lean). [The Gram and weighted comparisons follow from the resulting cost bounds](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRotationSamples.lean).
