@@ -8772,3 +8772,7 @@ Compiled alone against the cache built from the tree at `7fb623a1d` plus older o
 ## Retain the leading constant in the orbit estimate
 
 [Weighted Young inequalities](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianMomentYoung.lean) apply before and after summing the squared matrix norms. [For $d$ positive](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianMomentBudget.lean), an approximating moment at most $(1+3/d)K$ and a squared error at most $K/d^2$ give the required $(1+9/d)K$. For $K=s^2$ the radius $1/(d(N+1))$ suffices over $N$ matrices of size $s$. The actual approximant and its estimates remain to be constructed.
+
+## Obtain proper cancellation from the kernel counts and sections
+
+[The stages](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLiftStages.lean) now follow from kernel counts, the count recurrence and a section annihilating the previous components and inverting the new ones. [The cancellation test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnKernelTests.lean) allows these data to depend on the block and the prefix. The support condition, kernel data and sections still need to be established for the actual columns.
