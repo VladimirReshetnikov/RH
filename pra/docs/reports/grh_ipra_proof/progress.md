@@ -10412,3 +10412,7 @@ The curve rows and the read carry the curve and are not produced. The array with
 ## Cancellation at a prescribed finite-field norm
 
 [Norm fibers](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/NormFibers.lean) in extensions of degree greater than one have total Ramanujan weight zero. The target may be arbitrary. The same argument works for every power map of proper order.
+
+## One cyclotomic lattice for all lower levels
+
+[Restriction](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclotomicTower.lean) realizes the lower nodes and gaps by a power of the top generator. The resulting valuation shifts compare consecutive polynomial rows and synthetic quotients in the same gauge.

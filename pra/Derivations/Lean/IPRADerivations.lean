@@ -23149,6 +23149,7 @@ import IPRADerivations.Analysis.Polynomials.Valuations.NewtonDeflation
 import IPRADerivations.Analysis.Polynomials.Valuations.NewtonCoefficientBound
 import IPRADerivations.Analysis.Polynomials.Valuations.DividedDifferenceComparison
 import IPRADerivations.Analysis.Polynomials.Valuations.PrimePowerDividedDifferences
+import IPRADerivations.Analysis.Polynomials.Valuations.CyclotomicMatrixComparison
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.GaussianRationalAbel
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.WeightedSums.GaussianMonotoneDropSum
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.WeightedSums.GaussianCenteredProduct
@@ -23230,6 +23231,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLatticeCutoff
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLatticeOrder
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLatticeGauge
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalCyclotomicGauge
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalCyclotomicTower
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalExceptional
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalLifting
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalGramBridge
