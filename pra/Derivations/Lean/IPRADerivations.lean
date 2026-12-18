@@ -17582,6 +17582,7 @@ import IPRADerivations.Analysis.Logarithm.PositiveAxis.Bounds.RationalLogarithmC
 import IPRADerivations.Analysis.Logarithm.PositiveAxis.Bounds.RationalLogarithmColumnBudget
 import IPRADerivations.Analysis.Logarithm.PositiveAxis.Bounds.RationalLogarithmSquaredCharge
 import IPRADerivations.Analysis.Logarithm.PositiveAxis.Bounds.RationalLogarithmBoxRate
+import IPRADerivations.Analysis.Logarithm.PositiveAxis.Bounds.RationalLogarithmBoxScale
 import IPRADerivations.Analysis.Logarithm.PositiveAxis.Bounds.RationalLogarithmFactorRows
 import IPRADerivations.Analysis.Logarithm.PositiveAxis.Bounds.RationalFinitePartLog
 import IPRADerivations.Analysis.Logarithm.PositiveAxis.Bounds.RationalFinitePartSupport

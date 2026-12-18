@@ -52,6 +52,17 @@ theorem unit_offset_bounds (x : ZT n) (hd : Γ ⊢[PRAAx] le one d)
   exact .andI (le_zfloor _ _ _ hk (by ipra_zle zsl (scaled_reserve x hd hk)))
     (zfloor_le_of_lt_succ _ _ _ hk (by ipra_zle zsl upper + 1))
 
+/-- A floor taken after scaling twice maximizes the payment for the product of the scales. -/
+theorem scaled_maximum (K k d : PTm n) (v : ZT n) (hd : Γ ⊢[PRAAx] le one d) :
+    let A := zfloor (ZT.ofNat k * (ZT.ofNat K * v)) d
+    (Γ ⊢[PRAAx] zle (ZT.ofNat d * A) (ZT.ofNat (K*k) * v)) ∧
+    ∀ a, (Γ ⊢[PRAAx] zle (ZT.ofNat d * a) (ZT.ofNat (K*k) * v)) → (Γ ⊢[PRAAx] zle a A) := by
+  intro A
+  have low := (zfloor_bounds (ZT.ofNat k * (ZT.ofNat K * v)) d hd).andE₁
+  refine ⟨by ipra_zle zsl low, fun a ha => le_zfloor _ _ _ hd ?_⟩
+  ipra_zle zsl ha
+
+#print axioms scaled_maximum
 #print axioms scaled_offset
 #print axioms scaled_reserve
 #print axioms unit_offset_bounds

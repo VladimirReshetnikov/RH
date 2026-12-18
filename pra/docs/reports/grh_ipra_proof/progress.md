@@ -10770,3 +10770,7 @@ Inputs left: reduced rows per form in the residue packet, the order condition, t
 ## The cyclic block
 
 [Completing the independent Krylov columns](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnKrylovSpan.lean) produces a stable initial block. The transposed companion is cyclic on the first coordinate, and a basis change of this block extends to the full space.
+
+## One column at the original precision
+
+[The scaled comparison](../../../Derivations/Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalLogarithmBoxScale.lean) pays the logarithmic cost of the box with a bound independent of the number of columns. The resulting rate is within one unit of the largest rate from the joint calculation.
