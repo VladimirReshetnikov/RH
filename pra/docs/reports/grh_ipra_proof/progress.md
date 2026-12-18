@@ -9228,3 +9228,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Eliminate the independent rank test for both ordinary requests
 
 [The theorem `rh_of_padded_cosets`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPaddedCosets.lean) derives ordinary RH from the two product comparisons for the coordinate construction. The existing projection supplies the orbit and dimension tests. The unit frame supplies rank, the Gram bound and both norm prices. The weighted product inequality for these particular choices is still open and could require a different realization or sharper local pricing.
+
+## Read the chosen prices in the original rational coordinates
+
+[The selected Gram identity](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPaddedGram.lean) removes the embedding and the zero padding. For the actual ordinary frame, [both computed prices](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexPaddedRadii.lean) are given by the positive cover of det(BᵀB) and the unit fraction.

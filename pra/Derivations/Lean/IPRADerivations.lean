@@ -4704,6 +4704,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexUnitTable
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexUnitRank
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexUnitFrame
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexPaddedRank
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexPaddedRadii
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexBoundedAddresses
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryCalibratedInput
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryReflectedCaps
@@ -18471,6 +18472,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramCompletion
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramAuxiliaryMaximum
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramCoordinateColumn
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPaddedNorm
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalEmbeddedGram
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPaddedGram
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGramDifference
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMetricPairing
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalWeightedPairing
