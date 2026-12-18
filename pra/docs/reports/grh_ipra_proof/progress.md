@@ -8492,3 +8492,7 @@ Compiled alone against a cache built from the tree at `7fb623a1d` plus older obj
 ## Evaluate the primitive degree and marked mass
 
 [Factor the enumerated group order](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnFactors.lean) using a [general identity for powers](../../../Derivations/Lean/IPRADerivations/Foundations/PowerStaircase.lean). [The primitive degree](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitGreenOrder.lean) is the product of `p^j − 1` for `1 ≤ j < N`. Its square times `φ(p^N − 1) / N` gives the marked mass for `N ≥ 2` and a positive cutoff. The norm of the packet is still open.
+
+## Compute the local basis costs for the scalar and volume ratios
+
+[Choose a multiplier from a least-valuation entry](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalOptimalScale.lean). Apply it to the filling, first selected column and inverse frame. [The regular witness](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexRegularRatios.lean) now obtains its determinant tests from the remaining packet, ratio and budget conditions.
