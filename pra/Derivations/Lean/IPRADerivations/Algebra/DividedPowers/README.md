@@ -1434,3 +1434,6 @@ exponent, with its laws, and its values for an exponent divisible by the modulus
 
 [TableInternalPowerMap](TableInternalPowerMap.lean): `tablePow` commutes with restriction, with the map
 induced by a coefficient homomorphism, and with reduction of the modulus.
+
+[OrdinaryPowerMap](OrdinaryPowerMap.lean): `jetPow` commutes with restriction, with the map induced by
+a coefficient homomorphism, and with reduction of the modulus.

@@ -8260,3 +8260,9 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Use weighted error and a separate Gram estimate in the determinant proof
 
 [The projection loss](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalProjectionMoments.lean) uses a bound on the weighted matrix error. [The convolution projector](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKernelMoments.lean) accepts this bound directly or derives it from exact equivariance. [The ordinary orbit](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexOrbit.lean) takes one near-identity bound for the common Gram operator. The original sampled models supply it via their reference rows.
+
+## The internal power of series commutes with the maps of series rings
+
+[OrdinaryPowerMap](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/OrdinaryPowerMap.lean): `restrictJet_jetPow`, `jetMapHom_jetPow`, `jetReductionMap_jetPow`, with `of_jet_power_long` (the class of a power does not depend on the length used to compute it).
+
+Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound`; no clash of names in the tree.
