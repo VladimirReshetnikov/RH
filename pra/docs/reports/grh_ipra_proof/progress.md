@@ -8078,3 +8078,7 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 ## Estimate a conjugation mean by correlations
 
 [Average over simultaneous conjugations](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixRankConjugationMean.lean). The sum of correlations with all conjugates equals the group order times the squared norm of the mean. [Apply this identity to a seed model](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKernelConjugation.lean), using invariance of the complementary coefficients. The character and approximation bounds are still hypotheses.
+
+## Numbering matrices at one prime
+
+[Enumerate a single tuple of invertible matrices](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixTupleEnumeration.lean), assigning the identity index zero. [Pair and unpair the indices](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixTupleRanks.lean) to compare the two separate lists with the existing simultaneous enumeration. The changes of indexing preserve the identity.
