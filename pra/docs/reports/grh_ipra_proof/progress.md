@@ -8648,3 +8648,7 @@ Compiled alone against a cache built from the tree at `7fb623a1d` plus older obj
 ## Clear denominators optimally at all primes at once
 
 [Prescribe signed valuations](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/PrescribedValuations.lean) by a ratio of finite prime-power products. [One global scale](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalGlobalScale.lean) works for every prime of the matrix, with optimal valuation whenever a nonzero entry exists. The zero matrix has a separate totalized bound.
+
+## Identify the Gram matrix of the same measurements at every prime
+
+[Use the rectangular filling tests](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisFillingReadout.lean) before the local changes of basis. [For orthogonal input lists](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisFillingGram.lean) this gives exactly the intrinsic source metric. The computed inverses of the individual input matrices preserve orthogonality.
