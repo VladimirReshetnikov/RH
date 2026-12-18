@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeSampleProductError
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianGramProductError
 
 /-! Reuse the right inverse of an exact reference matrix at
 a nearby sample. The mesh demand is linear in the inverse
@@ -50,3 +50,10 @@ theorem reference_inverse (A C X m E R H : PTm n)
 #print axioms reference_inverse
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalLatticeSample
+
+namespace LeanProofs.IPRA.Analysis.GaussianGramEstimates
+
+export LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalLatticeSample
+  (dot_error residual_of_inverse inverseDemand reference_inverse)
+
+end LeanProofs.IPRA.Analysis.GaussianGramEstimates

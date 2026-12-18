@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeSamplePairedInverse
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianGramApproximateInverse
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.QSumTactics
 import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianPowers.GaussianRationalRoundedPower
 
 /-! Control the residual of an inverse of a nearby matrix. Only

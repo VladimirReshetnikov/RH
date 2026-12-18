@@ -10340,3 +10340,7 @@ The equations for the single forms and the read of the source carry the curve an
 ## Test the projection on integral extensions of rows
 
 [The row span criterion](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLocalFlagRowSpan.lean) is equivalent to the restriction condition. [The two-prime comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeWindowRowSpan.lean) can use rows in the combined span of the target and the excluded dual rows. Both directions are available, so earlier section estimates still apply.
+
+## Read a Gram determinant floor from a nearby independent table
+
+[The perturbation theorem](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/GaussianGramSampleFloor.lean) takes two bounded rectangular tables and an entrywise error estimate. It computes the required precision and the determinant denominator from the inverse of the reference Gram matrix. Only the reference table needs a rank test.

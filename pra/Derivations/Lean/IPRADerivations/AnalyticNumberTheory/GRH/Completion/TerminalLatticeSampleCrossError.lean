@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeSampleReferenceInverse
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianGramReferenceInverse
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeSamplePairedInverse
 
 /-! The two sampled blocks can be different. If each is
 close to the reference frame, their crossed Gram matrix is
