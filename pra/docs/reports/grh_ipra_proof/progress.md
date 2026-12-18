@@ -10084,3 +10084,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Round the joint allowance once at each prime
 
 [The power divisor](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Factorization/PrimePowerRoot.lean) uses the quotient of each valuation by the common denominator. [The projection comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeProjectionAllowance.lean) combines the ordinary and dyadic terms before rounding, then bounds the size of the least common image bound.
+
+## Set both global corrections to one
+
+[One address](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexUnitSample.lean) supplies the two multipliers at every precision. Their logarithmic charges are zero. [The scalar comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexTwistModels.lean) computes all four strict margins, the live entries and rate positivity. The matrix estimates and frame still need the arithmetic family.
