@@ -9272,3 +9272,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Lower bound the local Gram charge
 
 [A valuation inequality](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalReaderGramFloor.lean) bounds the combined price of the Gram determinant and the reader using any clearing matrix for the measured basis. The greedy specialization uses the local step budget. This supplies a necessary estimate for testing proposed readers.
+
+## Price a rational logarithm at an arbitrary harmonic mesh
+
+[Common refinement](../../../Derivations/Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalLogarithmHarmonic.lean) gives a logarithm upper bound from a signed harmonic difference with error at most `1/M`. The natural specialization reads the same truncated numerator used in the prime sums. [Scalar pair estimates](../../../Derivations/Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalLogarithmPair.lean) transport rates through normalization and repeated powers.
