@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,702 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,704 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -268,6 +268,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Build the main rows](TerminalRateHeckeFlatRows.lean) and [check two integer comparisons per pair](TerminalRateHeckeFlatPrices.lean).
 [Allow cancellation in the main norm above the prime cutoff](TerminalRateHeckeFlatPrices.lean).
 [Choose the smallest admissible image bound](TerminalRateHeckeImagePrice.lean).
+[Bound the scheduled image allowance](TerminalRateHeckeImageBits.lean) and [use it on the paired operators](TerminalRateHeckeImageAllowance.lean).
 [Index the bases and local tests by class](SpreadBasisTwistedLists.lean), [verify the input matrices class by class](SpreadBasisTwistedInputs.lean) and [take direct sums](SpreadBasisTwistedBlocks.lean). The resulting basis enters [the orbit selection theorem](SpreadCyclicOrbitTests.lean) through `tested_twisted`.
 [Compute both inverse lists](SpreadBasisPairedInputs.lean) from a short class basis. They pass the local input tests at all primes.
 [Use an identity in each colour and determinant position](SpreadBasisIdentityInputs.lean) to supply a short input list of any length.

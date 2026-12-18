@@ -10100,3 +10100,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Lift an identity sum to all translated sums
 
 [Coset cancellation](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCosetCancellation.lean) transfers the zero coefficient sum over a homomorphism to every pair of translates for a central idempotent. [Both projections](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRegularCancellation.lean) can use this with their existing tests.
+
+## Charge the projected images at the chosen level
+
+[The size calculation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeImageBits.lean) accounts for the dyadic product and rounding on the chosen schedule. [The lift test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeImageAllowance.lean) now follows from the local bounds on the same operators that occur in the pairs.
