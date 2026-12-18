@@ -11053,3 +11053,7 @@ The order condition and the slope check over the tower follow from the same stat
 ## Initial valuation estimate on a cyclotomic line
 
 [The first specialization](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Valuations/CyclotomicLine/Source.lean) controls the distinguished constant term and the linear factors together. It uses a norm relation at torsion points. [Level comparison](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Valuations/CyclotomicLine/Levels.lean) covers the auxiliary root order by the final one.
+
+## The supplemental price only needs membership in the table
+
+[The comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexSourceOrbit.lean) now accepts any suffix whose columns come from the specified integer table. The same in-range index works for all entries of a column and survives reflection. The old pivot-based result is recovered by specialization.
