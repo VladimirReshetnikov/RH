@@ -9872,3 +9872,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Bound the mesh by the multiplier alone
 
 [The signed price of a multiplier](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeMultiplierPrice.lean) lets the [norm estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeNorm.lean) use a bound on its numerator and denominator. This removes the need for a size bound on the entire prime-dependent array when the multiplier is small.
+
+## Test the signed inverse determinants at the exceptional primes
+
+[Signed factors](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexSignedFactors.lean) use two change determinants, the actual inverse solver and one combined cost bound. [The local consequence](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexSignedPlaces.lean) needs these data only where the direct bounded test fails. It uses uniform correction values across the embeddings.
