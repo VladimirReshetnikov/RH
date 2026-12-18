@@ -10200,3 +10200,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Compute the allowances and sample the reflected orbit
 
 [The paired orbit](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexPairedOrbit.lean) keeps the greedy basis fixed. [The scalar comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexTwistTarget.lean) uses one generator observation, a Gram lower bound, the maximal signed diagram allowance, and the flag bounds for the two level primes. The packet estimates, finite column tests, and arithmetic inputs for the local models are still hypotheses.
+
+## Cancel between arbitrary translations of the primary packet
+
+[The scaling argument](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalScaledCosetCancellation.lean) uses the normalized operator while retaining the original coefficients. [For the primary packet](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalCancellation.lean) cancellation follows for any pair of tuple ranks assuming idempotence after normalization.
