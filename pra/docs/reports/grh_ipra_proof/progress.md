@@ -9104,3 +9104,7 @@ Remaining hypotheses, one object each: the root (field k), the labels and residu
 ## Supply the extra resolution for mirror calibration
 
 [The reflected frame](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexMirrorReserve.lean) includes a computed reserve for the generator test. [The split construction](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexMirrorSplit.lean) can choose the image from a separated list. This leaves the split certificate and the reference Gram floor among the required inputs.
+
+## Control the signed error of logarithm ceilings
+
+[Common precision](../../../Derivations/Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalLogarithmPrecision.lean) makes the scaled Robin interval at most one unit wide. [The reciprocal estimate](../../../Derivations/Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalLogarithmReciprocal.lean) accounts for the integer ceiling with one more unit. [Logarithm comparison](../../../Derivations/Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalLogarithmComparison.lean) can now bound a sum of rounded prices from a product inequality.
