@@ -9648,3 +9648,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Apply the chart estimate to the two chain factorizations
 
 [The volume inequality for chains](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeFactored.lean) forms the multiplier from the chosen factors. It derives the three product tests from the individual bounds. The two factorizations, per-lift arithmetic tests, real comparison and table size still require witnesses.
+
+## Use the compression determinants as the correction factors
+
+[The energy test](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalLiftFamily.lean) and [the image test](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalLiftFamilyImage.lean) imply the two individual price conditions for the same family. The difference of the valuations of the starting determinants is retained.
