@@ -8998,3 +8998,7 @@ Not constructed: the root, the network data, the equation with the gap family.
 ## Isolate the finite sum restriction argument
 
 [Reindexing a family of Gaussian sums on a shared support](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/SpreadSplitRestriction.lean) depends only on the inverse index laws and vanishing outside the support. The new location removes the dependency on the split group action.
+
+## Prove that the average matrix is idempotent
+
+[The two-place sum](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselAverageSquare.lean) reproduces each coefficient exactly. With the symmetry theorem, this supplies both algebraic properties of the full projector for positive chain length and tuple multiplicity. No column isometry is assumed in this calculation.
