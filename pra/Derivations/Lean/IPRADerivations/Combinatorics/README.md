@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **450 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
+This directory contains **453 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
 
 ## Main themes
 
@@ -29,7 +29,7 @@ the tested matrix directly from the two action tables.
 [Search for both inverse identities](WeightedTests/MatrixCodeInverse.lean) to [compute relative products](WeightedTests/MatrixCodeRelative.lean) on invertible codes.
 [Store a tuple of matrices](WeightedTests/MatrixCodeTuple.lean) and [translate all places at once](WeightedTests/MatrixCodeTranslation.lean).
 [Combine the two tuple codes](WeightedTests/MatrixCodePair.lean) and [translate both with a single index](WeightedTests/MatrixCodeSimultaneous.lean).
-[Compare interval sizes by retractions](FiniteRetraction.lean).
+[Compare interval sizes by retractions](FiniteRetraction.lean). [Reflect forward invariance along a finite permutation](PermutationFilter.lean).
 [Exchange two indices](IndexSwap.lean) to [put the identity first](WeightedTests/MatrixCodeFilter.lean) and [test the matrix tuples](WeightedTests/MatrixCodeTest.lean).
 [Rank and select the accepted tuples](WeightedTests/MatrixCodeEnumeration.lean) and [compute the two inverse permutations of their ranks](WeightedTests/MatrixCodeRanks.lean).
 [Flatten a matrix tuple into digits](WeightedTests/MatrixTupleDigits.lean).
@@ -39,6 +39,7 @@ the tested matrix directly from the two action tables.
 [Sum over either factor or its identity fiber](WeightedTests/MatrixTupleSums.lean).
 [Sum a slice in either direction](WeightedTests/MatrixTupleSlices.lean) and [reduce conjugation correlations to one factor](WeightedTests/MatrixTupleCorrelations.lean).
 [Fix entries of invertible tuples](WeightedTests/MatrixTupleFixed.lean) and [sample the two filters jointly](WeightedTests/MatrixTupleSamples.lean). [Split a rank along the two axes](WeightedTests/MatrixTupleAxes.lean).
+[Compare product entries term by term](WeightedTests/MatrixCodePaths.lean) and [preserve a transitive mask](WeightedTests/MatrixTuplePaths.lean).
 [Verify the rank permutations](WeightedTests/MatrixCodePermutation.lean), [read the two actions](WeightedTests/MatrixCodeRows.lean), [recover the dual identity](WeightedTests/MatrixDualNeutral.lean) and [change either starting frame](WeightedTests/MatrixSeedTransport.lean).
 [Transport at both moduli](WeightedTests/MatrixCodeTransport.lean), [carry the frame parameters](WeightedTests/MatrixRowPayload.lean), [pair the split frame at the origin](WeightedTests/MatrixSplitFrame.lean) and [propagate the zero on a preserved line](WeightedTests/MatrixFirstLine.lean).
 [Verify the origin preserves the line](WeightedTests/MatrixOriginLine.lean) and [derive the frame laws](WeightedTests/MatrixFrameLaws.lean) on [both residue tables](WeightedTests/MatrixCodeFrames.lean).

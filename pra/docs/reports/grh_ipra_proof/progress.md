@@ -8220,3 +8220,7 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 Not done: the laws for a product of two classes and for iterated powers.
 
 Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound`; no clash of names in the tree. Not cited in the blueprint sections.
+
+## The free entries form a transitive relation
+
+[Compare the contributions of intermediate indices](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixCodePaths.lean) to [preserve identity entries in a product](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixTuplePaths.lean) whenever free positions form a transitive relation. [The Bessel mask has this property](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitBesselPattern.lean), including paths through the unconstrained middle square.
