@@ -9748,3 +9748,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Control the valuation of the twist normalization
 
 [The twist factor](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/RationalTwistFactor.lean) is nonzero for place norms at least two. At primes dividing none of those norms its valuation is nonnegative. The empty twist has value one.
+
+## Compare squared norms up to a signed conductor power
+
+[The ratio identity](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/NormPowerRatios.lean) cancels a nonzero proportionality constant and a signed power of a positive integer prime to the tested prime. Cancellation of two recovers the valuation of the unsquared ratio.
