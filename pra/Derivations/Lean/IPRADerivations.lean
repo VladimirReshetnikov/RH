@@ -2150,6 +2150,8 @@ import IPRADerivations.Analysis.Polynomials.CompanionMatrices.RationalMonicBasis
 import IPRADerivations.Analysis.Polynomials.CompanionMatrices.RationalMonicIndexBound
 import IPRADerivations.Analysis.Polynomials.CompanionMatrices.RationalMonicGram
 import IPRADerivations.Analysis.Polynomials.CompanionMatrices.RationalMonicGramPrime
+import IPRADerivations.Analysis.Polynomials.CompanionMatrices.RationalMonicKernel
+import IPRADerivations.Analysis.Polynomials.CompanionMatrices.RationalMonicDomain
 import IPRADerivations.Foundations.SignedCone
 import IPRADerivations.Foundations.SignedNorms
 import IPRADerivations.Foundations.TupleRecursion
@@ -15158,6 +15160,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Cofactors.Minors.RationalCofactorC
 import IPRADerivations.Analysis.LinearAlgebra.Cofactors.Vectors.RationalCofactorSupport
 import IPRADerivations.Analysis.Polynomials.Determinants.Coefficients.RationalCofactorCoefficientValues
 import IPRADerivations.Analysis.LinearAlgebra.Cofactors.Vectors.RationalCofactorVector
+import IPRADerivations.Analysis.LinearAlgebra.Cofactors.Vectors.RationalNullColumn
 import IPRADerivations.Analysis.RationalArithmetic.Spans.Minors.RationalMinorOrderTransport
 import IPRADerivations.Analysis.LinearAlgebra.Cofactors.Minors.RationalIntegerMinorDeterminants
 import IPRADerivations.Foundations.FiniteHausdorff

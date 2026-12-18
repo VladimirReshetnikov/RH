@@ -8500,3 +8500,7 @@ Compiled alone against a cache built from the tree at `7fb623a1d` plus older obj
 ## Bound both seed projections from translation estimates on one axis
 
 [The entrywise comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryAxisEntries.lean) bounds the Gram discrepancy at retained indices. [The translation test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryAxisTranslations.lean) is independent of the retained seeds and implies the Gaussian tests for either choice. It still requires the entry bounds and the mass estimate.
+
+## Share the kernel argument for rational monic quotients
+
+[Build a null column](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Cofactors/Vectors/RationalNullColumn.lean) and [use the quotient domain property](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicDomain.lean) to exclude a rank deficit. The original three import paths remain available.

@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **2,589 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Analytic linear algebra over rationals and Gaussian rationals: cofactors, scalar determinants, Gram/Hadamard estimates, `p`-local Smith normal form, lattices, and optimal carry, and matrix finite sums/estimates.
+This directory contains **2,590 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Analytic linear algebra over rationals and Gaussian rationals: cofactors, scalar determinants, Gram/Hadamard estimates, `p`-local Smith normal form, lattices, and optimal carry, and matrix finite sums/estimates.
 
 [Composition of rational matrices](Matrices/RationalSquareComposition.lean)
 preserves [equality of columns](Matrices/RationalColumnComposition.lean).
@@ -399,6 +399,7 @@ The [rotated reference rows](Gram/RationalCyclotomicReference.lean) factor throu
 [Bound the valuation of the final Smith factor](Local/RationalLastFactor.lean) by the determinant valuation.
 [Pass an entrywise multiplier through a scalar determinant](Determinants/RationalWeightedScalar.lean).
 [Find an optimal local multiplier for a nonzero rectangular matrix](Local/RationalOptimalScale.lean) and clear empty and zero matrices as well.
+[Find a nonzero null column](Cofactors/Vectors/RationalNullColumn.lean) for a singular rational matrix.
 [Commuting integral factors](Local/RationalSquareZeroProduct.lean) put each square-zero regular reduction in the [radical of the trace pairing](Local/RationalGramReduction.lean).
 [Unit cancellation](Local/RationalUnitScale.lean) and [integral dual frames](Local/RationalDualReduction.lean) prove [reducedness away from the dual scale](Local/RationalReducedOrder.lean).
 [Integral dual frames](Gram/RationalTraceIntegralFrame.lean) and [good primes](Gram/RationalTraceGoodPrime.lean) for quadratic and cyclotomic tables pass to tensor products.
