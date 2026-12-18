@@ -10000,3 +10000,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Derive signed place bounds with one twist per prime
 
 [The change of factors](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicNormValuation.lean) gives the exact valuation difference and nonvanishing of the changed norm from the original and two nonzero ratios. [Each local Gram gain](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexNormTwist.lean) is charged against those two ratios with their actual multiplicities. [The finite test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexNormTwistPlaces.lean) uses only the original determinant to bound denominator support.
+
+## Use traces on projected spaces in the Gram comparison
+
+[Restricted traces](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRestrictedTraces.lean) in two ambient spaces of different sizes determine the determinants on the selected spaces. [The metric construction](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMetricRestriction.lean) gives the projections for [the Gram comparison](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalLiftTraceGram.lean).
