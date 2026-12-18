@@ -9396,3 +9396,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Specify the connection between the grid and the coset kernel
 
 [The permutation test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselGridPermutation.lean) matches the two kernels entry by entry on an interval of common size. [The matrix lemmas](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPermutedCells.lean) handle reindexing of both coordinates.
+
+## Recover the labels of a retained row
+
+[The sample rank](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitPhaseSamples.lean) recovers the prescribed middle component, upper tail and phase. [The combined index](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitPhaseLabels.lean) orders both components by middle, tail and phase, with the second modulus varying fastest.
