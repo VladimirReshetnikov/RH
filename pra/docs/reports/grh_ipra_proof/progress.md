@@ -8386,3 +8386,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Accept the single orbit inequality directly
 
 [The projected selector](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexOrbit.lean) and [the cyclic selection estimates](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadCyclicOrbitTests.lean) now use the same single orbit bound. [The regular projection](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexRegularProjection.lean) can still derive this inequality from the finite approximation tests through `diagonal_of_check`. Neither the orbit matrices nor the regular projection stores that choice of proof.
+
+## Estimate the orbit in permutation coordinates
+
+[Rectangular isometries preserve the adjoint pairing](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalIsometricCompression.lean) and [equivariant ones preserve the full orbit sum](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOrbitEmbedding.lean). [The regular span basis](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSpanOrbit.lean) has both properties. [The diagonal test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexRegularDiagonal.lean) can therefore use the permutation action on the original columns with the identity metric.
