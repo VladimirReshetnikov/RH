@@ -8408,3 +8408,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 [TableScaleTerm](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/TableScaleTerm.lean): `of_table_scale_term` (the class of m·X is the scalar m times the class of X, for a term m, in any coefficient packet; previously numerals or monic packets only), `slope_scale`, and `table_log_power` ((k+1)·h is a logarithm of f^(k+1)).
 
 Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives at most `propext`, `Classical.choice`, `Quot.sound`; no clash of names in the tree. Not cited in the blueprint sections.
+
+## Interleave the copies of the regular representation
+
+[Transposing the two indices](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalInterleave.lean) exchanges the order of copies and group elements. [Tensoring a row selection with the identity](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBlockTensor.lean) permutes whole blocks. [The isometric shuffle](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalInterleaveMatrix.lean) therefore [intertwines the regular and tensor actions](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalInterleaveAction.lean) for any positive copy count.
