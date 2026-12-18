@@ -9080,3 +9080,7 @@ Remaining hypotheses, one object each: the root (field k), the labels and residu
 ## Construct the basis on the actual cosets
 
 [Comparing two origins](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixSampleOrigins.lean) establishes [the same block on every selected coset](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSampleBlocks.lean). [The packed basis](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselCosetBasis.lean) has a proved Gram equation, range and width for every `4*C` up to the class count. This removes the choice of orthonormal columns for such a cut.
+
+## Verify the rounding threshold at the actual query
+
+[The index formula](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselCosetCount.lean) identifies the computed class count. [The ordinary prime and rank bounds](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCosetRoom.lean) ensure room for `b^4 + 4` periods of `4*(level−1)^f` cosets. Thus simultaneous divisibility by the source period and the four-copy factor is affordable.
