@@ -3,9 +3,9 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexTwistPool
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexTwistPrimes
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexPairedGrid
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexTwistPrice
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateHeckeWindowIndex
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateHeckePlanePrices
 
-/-! # Use the computed allowances on the reflected orbit -/
+/-! # Compute the orbit grid and projection costs from the polynomial and local data -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 4200000
@@ -14,7 +14,6 @@ set_option maxRecDepth 46000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadRamifiedIndex
 
 open_ipra
-open LeanProofs.IPRA.Analysis.RationalDivision (reciprocal)
 open TerminalIndexNorm (Stacks gammaRatio volumeRatio)
 open TerminalLatticeSample (fixed unitData unitArch withUnitEntry)
 open SignedPrimeHeight (indexed atIndex)
@@ -29,7 +28,7 @@ open NearRowsCofinal (cutoffCoordinate)
 open TerminalGainArchCofinal (level)
 open TerminalGainCofinalSource (data)
 open TerminalLatticeSample (fieldInput unitLoss unitHeight unitMesh earlierDenominator
-  earlierRank)
+  polynomialDual preliminary)
 open TerminalRateAccount (rates margins)
 open TerminalRateHeckeBudget (reserveChart)
 open TerminalRateClearing (denominator)
@@ -42,8 +41,7 @@ variable {Γ : List (Fm PTm 1)} (S : Inputs) (t seed : PTm 1)
 theorem scalar11_of_paired_orbit (O₀ : OrbitWitness)
     (T₀ : Stacks) (d : CyclicInputs) (E : LocalField)
     (I₀ : PriceInputs) (B : FlatRows) (Z : PTm 2) (u w : ZB)
-    (C i j X Y₀ : PTm 1)
-    (image operators count : PTm 2)
+    (C i P₀ X Y₀ : PTm 1)
     (left : S.leftModulus = num 18480) (right : S.rightModulus = one)
     (sources : Γ ⊢[PRAAx] source S.leftModulus S.twist ⋏ source S.rightModulus S.twist)
     (large : Γ ⊢[PRAAx] le (cutoffWithSupply supplyThreshold S t) cutoffCoordinate)
@@ -53,8 +51,8 @@ theorem scalar11_of_paired_orbit (O₀ : OrbitWitness)
     (sizes : Γ ⊢[PRAAx] le one O₀.profile.rows ⋏ le one O₀.profile.classes)
     (hn : Γ ⊢[PRAAx] le one O₀.profile.coordinates)
     (hi : Γ ⊢[PRAAx] lt i O₀.profile.degree)
-    (conj : Γ ⊢[PRAAx] TerminalLatticeSample.Pairing.witness O₀.profile.generator C
-      O₀.profile.degree i j) :
+    (conj : Γ ⊢[PRAAx] TerminalLatticeSample.Pairing.certified O₀.profile.generator C
+      O₀.profile.degree i) :
     let x := cutoffCoordinate
     let q₁ := firstLevelPrime S x t
     let q₂ := secondLevelPrime S x t
@@ -82,7 +80,8 @@ theorem scalar11_of_paired_orbit (O₀ : OrbitWitness)
     let P := E.power N
     let R := (d.inputs E a₀ N).models N
     let z := localChart o P τ s r a₀ G Q
-    let I₁ := I₀.withFlat B S t M D z q₁ q₂
+    let J₀ := I₀.withPlane S t M D z q₁ q₂ X Y₀
+    let I₁ := J₀.withFlat B S t M D z q₁ q₂
     let I := I₁.reserved S t M D q₁ q₂
     let W := R.extra S t M o z F.columns I
     let y := reserveChart z W
@@ -93,10 +92,11 @@ theorem scalar11_of_paired_orbit (O₀ : OrbitWitness)
     let b := margins A K F.columns fill
     let f := rates A K F.columns
     let Y := O₀.selectedBasis S t D
+    let j := preliminary a L r fill P₀ C
     let U₀ := earlierDenominator a L r j i
     let u₀ := unitMesh O₀.profile O₀.frame.cut C r Y b U₀ f + j
     (Γ ⊢[PRAAx] O₀.orbitData S t D) → (Γ ⊢[PRAAx] fieldInput O₀.profile O₀.frame.cut r) →
-    (Γ ⊢[PRAAx] O.initialSides S t D u₀ K c v) → (Γ ⊢[PRAAx] earlierRank a L r fill j i) →
+    (Γ ⊢[PRAAx] O.initialSides S t D u₀ K c v) → (Γ ⊢[PRAAx] polynomialDual a L r P₀) →
     (Γ ⊢[PRAAx] T₀.tests a₀ o r U H N) →
     (Γ ⊢[PRAAx] le d.F.count (pairs o.lifts (auxiliaryRank x))) →
     (Γ ⊢[PRAAx] le d.H.count (pairs o.lifts (auxiliaryRank x))) →
@@ -104,21 +104,14 @@ theorem scalar11_of_paired_orbit (O₀ : OrbitWitness)
     (Γ ⊢[PRAAx] d.U.L.tailTests o.lifts d.U.u N) →
     (Γ ⊢[PRAAx] d.tests E a₀ G Q q₁ q₂ o.lifts N I.rows) →
     let n := atIndex (quo o.rank two)
-    let H₀ := atIndex (z.extent o)
-    let k := atIndex z.clearing
     let Δ := indexed Γ o.lifts
     let Λ := indexed Δ n
-    (Λ ⊢[PRAAx] I₁.windowIndex S t M D z q₁ q₂ X Y₀ image operators count) →
-    (Δ ⊢[PRAAx] I₁.aux.observations I₁.auxMatrix I₁.auxExponent (reciprocal I₁.auxValue)
-      (atIndex q₁) (atIndex q₂) n H₀ k) →
-    (Δ ⊢[PRAAx] I₁.ram.observations I₁.ramMatrix I₁.ramExponent I₁.ramValue
-      (atIndex q₁) (atIndex q₂) (num 5*atIndex o.lifts) H₀ k) →
     (Δ ⊢[PRAAx] I₁.comparisonTests R S t M D r z F.columns q₁ q₂) →
-    (Λ ⊢[PRAAx] I₀.flatSupportedPairs B R S t M D r z F.columns q₁ q₂) →
+    (Λ ⊢[PRAAx] J₀.flatNormTests B R S t M D r z F.columns q₁ q₂) →
     (Γ ⊢[PRAAx] scalarAtCutoff11 S t M) := by
-  intro x q₁ q₂ D O M r τ s U H F L₀ tail p o K a L a₀ T G Q N P R z I₁ I W y c v A fill b f Y U₀ u₀ orbit field
-    sides early cols
-    countF countH energy tailTests tests n H₀ k Δ Λ index aux ram comp pairTests
+  intro x q₁ q₂ D O M r τ s U H F L₀ tail p o K a L a₀ T G Q N P R z J₀ I₁ I W y c v A fill b f Y j U₀ u₀ orbit field
+    sides dual cols
+    countF countH energy tailTests tests n Δ Λ comp norm
   have pairBounds := level_primes S x t left sources large div
   have hq : Γ ⊢[PRAAx] le two q₁ := pairBounds.andE₁.andE₁.andE₁
   have hp : Γ ⊢[PRAAx] le two q₂ := pairBounds.andE₁.andE₂.andE₁
@@ -131,23 +124,19 @@ theorem scalar11_of_paired_orbit (O₀ : OrbitWitness)
   have bounds := TerminalRateLevel.bounds S x t seed sources.andE₁ sources.andE₂ places
   have rank := (O.selection_with_graph S t D left sources large div bounds orbit).andE₁.andE₂.andE₂
   have arch := allowances S t M D r y left sources.andE₁ places
-  have h := O₀.paired_grid S t D C r (O₀.paired_rank S t D C) f b i j
-    hi hn sizes.andE₁ orbit rank field O.filling_cap conj early
+  have h := O₀.paired_grid S t D C r (O₀.paired_rank S t D C) f b i P₀
+    hi hn sizes.andE₁ sizes.andE₂ orbit rank field O.filling_cap conj dual
   have hM : Γ ⊢[PRAAx] le one M := orbit.andE₁.andE₁
-  have pair := I₀.supportedPairs_of_flat B R S t M D r z F.columns q₁ q₂
-    left right sources places hM hq hp pairTests
-  let excluded := I₁.projection.excluded image operators count
-  let width := count*I₁.projection.b
-  have lifts := I₁.liftTests_of_index R S t M D r z F.columns q₁ q₂ X Y₀ image operators count
-    right sources.andE₁ sources.andE₂ places hM hq hp qwin pwin odd classes index pair aux ram comp
+  have price := I₀.prices_of_plane B R S t M D r z F.columns q₁ q₂ X Y₀
+    left right sources large div hM field.andE₁ bounds hq hp qwin pwin odd classes comp norm
   let W₁ := O.peakMass S t D
   let R₀ := O.response S t D K c
   have hK := (TerminalRateClearing.exact_scale S x t M sources.andE₁ sources.andE₂ places hM).andE₁
   have upper := O.sides_of_initial S t D u₀ K c v hK rank.andE₁ sides
-  exact scalar11_of_twists S t seed O c v T₀ d E q₁ q₂ ((I₀.withKernel excluded width).withMinimum S t M D z)
-    B Z u w fill J V u₀ i R₀ W₁ left right
+  exact scalar11_of_twists S t seed O c v T₀ d E q₁ q₂ I
+    Z u w fill J V u₀ i R₀ W₁ left right
     sources large div hq hp qwin pwin sizes orbit h.1 h.2.1 upper h.2.2 cols arch.1 arch.2.1
-    countF countH energy tailTests tests lifts pairTests
+    countF countH energy tailTests tests price
 
 #print axioms scalar11_of_paired_orbit
 

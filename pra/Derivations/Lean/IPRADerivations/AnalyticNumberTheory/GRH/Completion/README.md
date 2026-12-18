@@ -203,7 +203,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Read a Gaussian coefficient at the chosen label](SpreadIndexQuadraticReadback.lean) and [install the quadratic frame](SpreadIndexQuadraticFrame.lean).
 [Use a lower bound for the reference Gram determinant](TerminalLatticeSampleGramFloor.lean) to [control the inverse and independence](SpreadIndexGramControl.lean).
 [Evaluate two grids at one labelled root](TerminalLatticeSampleCompareGrid.lean) to [recover the Gram floor from an earlier rank test](TerminalLatticeSampleEarlierRank.lean).
-[Use the conjugation grid as the preliminary rank sample](SpreadIndexPairedGrid.lean) and [compute the working precision afterwards](SpreadIndexTwistTarget.lean).
+[Compute a preliminary grid from the polynomial dual and conjugation certificate](SpreadIndexPairedGrid.lean) and [compute the working precision afterwards](SpreadIndexTwistTarget.lean).
 [Plan the first rank grid from a bounded dual](TerminalLatticeSampleDualGrid.lean) of the polynomial table at a single root.
 [Read a polynomial left inverse on the stacked blocks](TerminalCrossDual.lean) and [compute a common preliminary grid for rank and conjugation](TerminalLatticeSamplePolynomialDual.lean).
 [Keep rational support fixed under conjugation](SpreadIndexMirrorBasis.lean), [pair the packet addresses](SpreadIndexMirrorGrid.lean) and [install the comparison on the chosen frame](SpreadIndexMirrorControl.lean).
@@ -267,7 +267,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Compute both twist factors from the local stacks](SpreadIndexComputedTwists.lean).
 [Derive the graph price together with the rank and translation bounds](SpreadIndexOrbitRank.lean).
 [Install the same greedy basis in both theta tables](SpreadIndexTwistBasis.lean).
-[Compute the largest diagram allowance](SpreadIndexTwistPrice.lean) and [use the paired sample and flag estimates in the scalar comparison](SpreadIndexTwistTarget.lean).
+[Compute the largest diagram allowance](SpreadIndexTwistPrice.lean) and [use the paired sample and explicit projection plane in the scalar comparison](SpreadIndexTwistTarget.lean).
 [Price the selected columns from the original pool](SpreadIndexTwistPool.lean).
 [Compute the common packet allowance](SpreadIndexTwistPool.lean) from the selected rank and the refined covolume budget.
 [Use the exact maximum mass in the response](SpreadIndexTwistPool.lean), retaining a separate pool estimate for it.

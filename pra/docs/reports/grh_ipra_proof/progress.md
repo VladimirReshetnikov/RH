@@ -10447,3 +10447,7 @@ The curve rows and the read carry the curve and are not produced. The array with
 ## Realize the projection and both auxiliary allowances
 
 [The plane construction](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckePlanePrices.lean) supplies the prime-window projection and the two valuation allowances. Its inputs are the remaining comparisons and the norms of the selected rows. These still have to be proved for the actual data.
+
+## Fewer independent inputs to the scalar theorem
+
+[The paired scalar theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexTwistTarget.lean) computes its preliminary grid from the polynomial dual and a calibrated conjugation test. It constructs the projection plane and derives both auxiliary allowances. The local hypotheses now ask for comparison inequalities and norms. The polynomial dual, the energy estimates and the arithmetic input still require proofs.

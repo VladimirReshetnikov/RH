@@ -2,7 +2,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexTwistBasis
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexUnitSample
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexComputedTwists
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateHeckeTwists
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateHeckeFlatPrices
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateHeckeNormHeights
 
 /-! # One scalar comparison using the same twists at all stages
 
@@ -25,8 +25,7 @@ open TerminalIndexNorm (Stacks gammaRatio volumeRatio)
 open TerminalIndexStack (powerBasis)
 open TerminalLatticeSample (fixed unitData unitArch withUnitEntry unit_estimates unit_live
   gammaIndex volumeIndex)
-open SignedPrimeHeight (indexed atIndex)
-open TerminalRateHeckeBudget (CyclicInputs LocalField PriceInputs FlatRows pairs localChart)
+open TerminalRateHeckeBudget (CyclicInputs LocalField ReservedParts pairs localChart)
 open PrimeRemainderCofinalPrincipalLevel (cofinalBase)
 open PrimeRemainderAdmissibleRanks (auxiliaryRank)
 open PrimeRemainderCenterName (source)
@@ -50,7 +49,7 @@ variable {Γ : List (Fm PTm 1)} (S : Inputs) (t seed : PTm 1)
 
 theorem scalar11_of_twists (O : OrbitWitness) (c v : ZT 1)
     (T₀ : Stacks) (d : CyclicInputs) (E : LocalField) (q₁ q₂ : PTm 1)
-    (I₀ : PriceInputs) (B : FlatRows) (Z : PTm 2) (u w : ZB)
+    (I : ReservedParts) (Z : PTm 2) (u w : ZB)
     (fill J V u₀ i R₀ W₀ : PTm 1)
     (left : S.leftModulus = num 18480) (right : S.rightModulus = one)
     (sources : Γ ⊢[PRAAx] source S.leftModulus S.twist ⋏ source S.rightModulus S.twist)
@@ -86,8 +85,6 @@ theorem scalar11_of_twists (O : OrbitWitness) (c v : ZT 1)
     let P := E.power N
     let R := (d.inputs E a₀ N).models N
     let z := localChart o P τ s r a₀ G Q
-    let I₁ := I₀.withFlat B S t M D z q₁ q₂
-    let I := I₁.reserved S t M D q₁ q₂
     let W := R.extra S t M o z F.columns I
     let y := reserveChart z W
     let f := rates A K F.columns
@@ -102,13 +99,11 @@ theorem scalar11_of_twists (O : OrbitWitness) (c v : ZT 1)
     (Γ ⊢[PRAAx] d.U.L.energies Z u w I.cost o.lifts d.U.u K (var 0)) →
     (Γ ⊢[PRAAx] d.U.L.tailTests o.lifts d.U.u N) →
     (Γ ⊢[PRAAx] d.tests E a₀ G Q q₁ q₂ o.lifts N I.rows) →
-    (indexed Γ o.lifts ⊢[PRAAx] I₁.liftTests R S t M D r z F.columns q₁ q₂) →
-    (indexed (indexed Γ o.lifts) (atIndex (quo o.rank two)) ⊢[PRAAx]
-      I₀.flatSupportedPairs B R S t M D r z F.columns q₁ q₂) →
+    (SignedPrimeHeight.indexed Γ o.lifts ⊢[PRAAx] R.prices S t M D r z F.columns I) →
     (Γ ⊢[PRAAx] scalarAtCutoff11 S t M) := by
-  intro x D M r τ s U H F L₀ tail p o K A a L b a₀ T G Q N P R z I₁ I W y f orbit field
+  intro x D M r τ s U H F L₀ tail p o K A a L b a₀ T G Q N P R z W y f orbit field
     hu sides frame cols cov short
-    countF countH energy tailTests tests lifts pairTests
+    countF countH energy tailTests tests price
   have hM : Γ ⊢[PRAAx] le one M := orbit.andE₁.andE₁
   have places : Γ ⊢[PRAAx] le (cutoffWithPlaces S t) x :=
     le_trans (le_add_right _ _) (le_trans (le_add_right _ _) large)
@@ -128,9 +123,6 @@ theorem scalar11_of_twists (O : OrbitWitness) (c v : ZT 1)
   have obs : Γ ⊢[PRAAx] R.measurementsAt S t M D r a₀ G Q P τ s q₁ q₂ I Z u w :=
     .andI countF (.andI countH (.andI energy (.andI tailTests
       ((d.inputs E a₀ N).comparisonsAt a₀ G Q q₁ q₂ o.lifts N I.rows tests'))))
-  have price := I₁.prices_supported R S t M D r z F.columns q₁ q₂ left right sources large div hM
-    degree bounds hq hp qwin pwin lifts (I₀.supportedPairs_of_flat B R S t M D r z F.columns q₁ q₂
-      left right sources places hM hq hp pairTests)
   have paid := R.heights_at S t M D r a₀ G Q P τ s q₁ q₂ I Z u w A left right sources large div hM
     bounds (le_trans rank.andE₁ rank.andE₂) degree power hq hp qwin pwin norm obs price
   have orig : Γ ⊢[PRAAx] dvd (num 18480) S.leftModulus := by
