@@ -9336,3 +9336,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Bound the actual coset columns
 
 [Recovery of generated columns](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalGeneratedGram.lean) identifies the Gram matrix needed for [the coset estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCosetGram.lean). The column bound is the squared clearing multiplier times four to the number of places. Its logarithm still needs a bound on the clearing scale.
+
+## Extract the integer budget per column
+
+[The cubic level identity](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateColumnReserve.lean) pays for a column log cost up to one hundred times the place count times the cutoff times the base. The proof uses the ratio between the numerator and denominator of the computed base logarithm.
