@@ -28,8 +28,7 @@ open TerminalGainWeight (column)
 open TerminalOriginalGainTranspose (allUnits)
 open private log_lower from
   IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGainArchLoss
-open private far_le_base from
-  IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateSelected
+open TerminalRateSelected (far_le_base)
 
 variable {Γ : List (Fm PTm 1)}
 

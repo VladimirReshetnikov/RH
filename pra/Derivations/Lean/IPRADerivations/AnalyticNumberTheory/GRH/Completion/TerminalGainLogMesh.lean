@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.NodeCoefficientsMesh
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGainWeight
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.PrimeLogarithmColumn
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalGainMeshFold
 
 /-! Compare literal gain log columns at independent mesh and factorial

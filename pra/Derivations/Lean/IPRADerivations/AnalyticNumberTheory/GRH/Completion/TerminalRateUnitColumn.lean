@@ -28,7 +28,7 @@ open TerminalOriginalGainTranspose (allUnits)
 open TerminalOriginalPrimeExponent (SourceData)
 open TerminalOriginalPrimeGain (selected)
 open TerminalOriginalPrimeGainSum (unitMask)
-open private at_variable from IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGainCofinalReadback
+open TerminalGainPrice (at_variable)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

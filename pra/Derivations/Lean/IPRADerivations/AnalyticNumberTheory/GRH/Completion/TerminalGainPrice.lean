@@ -1,5 +1,5 @@
 import IPRADerivations.Foundations.SignedWeightedSum
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGainWeight
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.SignedPrimeTable
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalPlaceTransfer
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalGainCommonScale
 

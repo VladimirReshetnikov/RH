@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGainWeight
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.PrimeLogarithmColumn
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalGainCofinalSource
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalGainClassCentered
 
@@ -23,14 +23,8 @@ open TerminalGainClassSmooth (smoothing)
 open TerminalGainCofinalSource (data ready)
 open TerminalOriginalGainTranspose (classOne)
 open TerminalGainWeight (column column_reads)
+open TerminalGainPrice (at_variable)
 open TerminalGainPlaceColumn (weights)
-
-private theorem at_variable (f : PTm 1) : scalarAt f (var 0) = f := by
-  have η : (fun _ : Fin 1 => (var 0 : PTm 1)) = var := by
-    funext i
-    fin_cases i
-    rfl
-  simp only [scalarAt,η,Syn.subst_id]
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

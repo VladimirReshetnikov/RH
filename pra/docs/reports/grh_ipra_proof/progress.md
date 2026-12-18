@@ -9516,3 +9516,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Read a doubly weighted array by columns
 
 [The transposition identity](../../../Derivations/Lean/IPRADerivations/Foundations/SignedWeightedColumns.lean) allows one weight per entry and a second weight per column. The embedding sum and the family of lift costs can use the same representation.
+
+## Estimate a finite signed prime table directly
+
+[The signed product estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeTableRate.lean) uses only the primes on the support for the horizon condition. The error is proportional to the unsigned mass of the chosen table.

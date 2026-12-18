@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGainWeight
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.SignedPrimeTable
 import IPRADerivations.Foundations.SignedWeightedSum
 
 /-! Repeat each rounded gain by a common multiplicity, for instance
