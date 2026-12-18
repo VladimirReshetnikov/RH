@@ -10877,3 +10877,7 @@ Inputs of `comparison_of_section_rows` that concern the curve: the correction ma
 ## The column bound after reflection
 
 [The column identification](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexLiteralMatch.lean) follows the pivot back to the original integral column. [The resulting bound](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexLiteralBounds.lean) charges the same short price after any dictionary that reads the signed labels correctly.
+
+## Character products
+
+[The character laws](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Horner/MultivariateMatrices/CharacterLaws.lean) express products and powers by arithmetic on exponent vectors. [Coordinate extraction](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Horner/MultivariateMatrices/CharacterExtraction.lean) recovers an individual generator when a multiple of the vector agrees with its basis vector modulo the period.

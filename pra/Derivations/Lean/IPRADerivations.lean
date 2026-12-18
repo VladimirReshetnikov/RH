@@ -22239,6 +22239,9 @@ import IPRADerivations.Analysis.Polynomials.Horner.MultivariateMatrices.Slices
 import IPRADerivations.Analysis.Polynomials.Horner.MultivariateMatrices.Integral
 import IPRADerivations.Analysis.Polynomials.Horner.MultivariateMatrices.Congruence
 import IPRADerivations.Analysis.Polynomials.Horner.MultivariateMatrices.Commutation
+import IPRADerivations.Analysis.Polynomials.Horner.MultivariateMatrices.Characters
+import IPRADerivations.Analysis.Polynomials.Horner.MultivariateMatrices.CharacterLaws
+import IPRADerivations.Analysis.Polynomials.Horner.MultivariateMatrices.CharacterExtraction
 import IPRADerivations.Analysis.Polynomials.Horner.MonicDivision.RationalMonicResidueDeterminant
 import IPRADerivations.Analysis.Polynomials.Horner.MonicDivision.RationalMonicResidueTable
 import IPRADerivations.Analysis.Polynomials.Horner.MonicDivision.RationalMonicResiduePadding
