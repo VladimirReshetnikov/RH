@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,577 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,582 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -185,6 +185,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Reduce its product to the measured Gram determinant and the source volume](SpreadIndexMeasuredPrice.lean).
 [Use the input column maximum for the measured Gram determinant](SpreadIndexMeasuredGram.lean).
 [Install the measured radii](SpreadIndexMeasuredBounds.lean) and [prove the mirror bound](SpreadIndexMeasuredControl.lean).
+[Verify the measured assembly](SpreadIndexMeasuredChecks.lean) and [reduce RH to two source-volume tests](OrdinaryQueryMeasuredCosets.lean).
 [Bound the source volume by a weighted prime sum](SpreadIndexSourceRate.lean).
 [Separate the prime observation errors from the gain](SpreadIndexSourceSplit.lean).
 [Cancel the shared all-unit sum](TerminalRatePrimeCancellation.lean) and [apply the reduced inequality to the measured chart](SpreadIndexMeasuredRate.lean).

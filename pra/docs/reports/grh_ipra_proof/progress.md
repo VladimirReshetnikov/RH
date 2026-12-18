@@ -9316,3 +9316,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Verify necessary tests for both measured and fixed-reader products
 
 [The measured lower estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexMeasuredFloor.lean) applies to the exact product and its source-volume variant. [The reader variant](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexReaderFloor.lean) uses its own horizon. These tests can rule out proposed estimates when the graph divisor is too small.
+
+## Reduce RH to the two measured source-volume comparisons
+
+[The frame comparisons](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexMeasuredFrame.lean) and [complete assembly checks](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexMeasuredChecks.lean) use the same measured basis and chart. [The conditional RH theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryMeasuredCosets.lean) takes only the two volume hypotheses at the ordinary and doubled cutoffs. Neither inequality is discharged here.
