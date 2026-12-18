@@ -9062,3 +9062,7 @@ Twelve modules under `TowerMatrixBridge` were compiled into the local cache for 
 ## Embed the fourfold basis back in the original space
 
 [An enumeration of the selected coordinates](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMaskEnumeration.lean) gives [an isometric packing](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalIsometricPacking.lean). For a cut projector whose retained entries are repeated blocks, [the constructed columns](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianPackedBasis.lean) have the required Gram and range. Identifying the entries on the chosen cosets is still needed.
+
+## Compare the conjugate table with a prescribed dictionary
+
+[The rational support](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexMirrorBasis.lean) is fixed under conjugation. [Mirroring the other addresses](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexMirrorGrid.lean) gives a comparison for [the installed frame](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexMirrorControl.lean). The determinant floor and scalar distance bounds at the selected label remain to prove.
