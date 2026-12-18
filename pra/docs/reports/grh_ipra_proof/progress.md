@@ -10092,3 +10092,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Detect cancellation by the trace of an average
 
 [The average of the action](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalActionAverage.lean) is idempotent. For a commuting idempotent, [zero trace of the product](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalActionCancellation.lean) forces the entire sum to vanish on its image.
+
+## Transfer local division to norms
+
+[The quotient norm](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicQuotientNorm.lean) reads a rational division using the computed coefficient list. [Cyclic divisibility](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicCyclicDivisor.lean) now follows from local integrality of the coefficients of a single quotient in the monic algebra.
