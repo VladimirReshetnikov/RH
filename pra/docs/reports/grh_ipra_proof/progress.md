@@ -10096,3 +10096,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Transfer local division to norms
 
 [The quotient norm](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicQuotientNorm.lean) reads a rational division using the computed coefficient list. [Cyclic divisibility](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicCyclicDivisor.lean) now follows from local integrality of the coefficients of a single quotient in the monic algebra.
+
+## Lift an identity sum to all translated sums
+
+[Coset cancellation](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCosetCancellation.lean) transfers the zero coefficient sum over a homomorphism to every pair of translates for a central idempotent. [Both projections](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRegularCancellation.lean) can use this with their existing tests.
