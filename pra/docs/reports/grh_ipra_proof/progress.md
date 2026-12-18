@@ -11099,3 +11099,7 @@ The order condition and the slope check over the tower follow from the same stat
 [PackedEvalNilpotent](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/PackedEvalNilpotent.lean): `packed_eval_nilpotent`. [TowerResidueFactor](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/TowerResidueFactor.lean): `tower_residue_eval_parameter`, `tower_residue_factor_at`, `nilpotent_eval_hom`, `reduced_coefficient_factor`. [TerminalNullCouplingThetaTowerParameterReduced](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerParameterReduced.lean): `tower_reduced_correction_of_parameter` (inert branch).
 
 Three hypotheses of `comparison_of_section_rows` for the inert branch now follow from statements over the parameter packet of degree one: the order condition, the slope check, the reduced correction. Assumed and not derived: `2 ≤ I`; the generator of the residue packet of degree one has `I`-th power zero. Not done: the ramified branch; `seriesTest` over the tower; the combined comparison.
+
+## The comparison over the tower from curve data of degree one
+
+[TerminalNullCouplingThetaTowerParameterJet](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerParameterJet.lean): `comparison_of_parameter_rows` (inert branch). Curve inputs: `correctionOrder`, `slopeRows`, `projectedTable` over the parameter packet of degree one. Left over the tower packet: `seriesTest`, the inverse of the unit, the integrality bound, the entry equality.
