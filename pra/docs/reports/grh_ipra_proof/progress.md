@@ -10854,3 +10854,7 @@ Inputs of `comparison_of_section_rows` that concern the curve: the correction ma
 ## Hyperplane cancellation
 
 [The hyperplane radical](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnHyperplaneRadical.lean) has zero translated sum on either side in every dimension at least two. For a general split, [the block swap](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnDualCoset.lean) reduces the question to a prefix of at most half the dimension.
+
+## Sums over generators
+
+[The generator bound](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Valuations/CyclotomicMultivariate/Generators.lean) transfers the radius estimate for the chosen tuple to the sum over the integral generators. The proof uses the geometric sum factorization of a matrix power minus the identity.

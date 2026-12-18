@@ -21027,6 +21027,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Local.RationalSylvesterStep
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalSylvesterPowers
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalPowerContraction
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCyclicPowers
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCyclicPowerReduction
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalValuationClearing
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalNilpotentClearing
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalRadicalStep
@@ -23437,6 +23438,7 @@ import IPRADerivations.Analysis.Polynomials.Valuations.CyclotomicMultivariate.Ex
 import IPRADerivations.Analysis.Polynomials.Valuations.CyclotomicMultivariate.AllPowers
 import IPRADerivations.Analysis.Polynomials.Valuations.CyclotomicMultivariate.Uniform
 import IPRADerivations.Analysis.Polynomials.Valuations.CyclotomicMultivariate.Norm
+import IPRADerivations.Analysis.Polynomials.Valuations.CyclotomicMultivariate.Generators
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.GaussianRationalAbel
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.WeightedSums.GaussianMonotoneDropSum
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.WeightedSums.GaussianCenteredProduct
@@ -23518,6 +23520,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLatticeCutoff
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLatticeOrder
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLatticeGauge
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLatticeGaugeProduct
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLatticePowerDistance
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLatticeSimple
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLatticeIteration
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLatticeResidue
