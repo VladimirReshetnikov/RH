@@ -9332,3 +9332,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Compute the seed column bound
 
 [The seed metric](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisSeedMetric.lean) on the empty diagram is the identity. Its initial columns have squared length at most one. [Scaled isometries](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalScaledCandidates.lean) transport that estimate.
+
+## Bound the actual coset columns
+
+[Recovery of generated columns](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalGeneratedGram.lean) identifies the Gram matrix needed for [the coset estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCosetGram.lean). The column bound is the squared clearing multiplier times four to the number of places. Its logarithm still needs a bound on the clearing scale.
