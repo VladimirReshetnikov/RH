@@ -10766,3 +10766,7 @@ Inputs left: reduced rows per form in the residue packet, the order condition, t
 ## Coordinatewise evaluation
 
 [The sparse polynomial identities](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Horner/MultivariateMatrices/Slices.lean) pass to a univariate Horner calculation when the selected input commutes with the later ones. [The point calculation](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Valuations/CyclotomicMultivariate/Update.lean) changes just the selected coordinate.
+
+## The cyclic block
+
+[Completing the independent Krylov columns](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnKrylovSpan.lean) produces a stable initial block. The transposed companion is cyclic on the first coordinate, and a basis change of this block extends to the full space.
