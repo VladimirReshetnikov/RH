@@ -10971,3 +10971,7 @@ Plan it belongs to: derive the three curve hypotheses of `comparison_of_section_
 ## A quotient factorization
 
 [The common kernel calculation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnKernelQuotient.lean) constructs matrices Y and Z with D = YM + ZQ when D vanishes on the intersection of the kernels of M and the coordinate projection Q.
+
+## A common twist for group ring determinants
+
+[The uniform generator](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Valuations/CyclotomicMultivariate/GroupUniform.lean) controls the character sums for every exponent in the prescribed range using a level bound independent of the term counts. [Determinant readout](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Valuations/CyclotomicMultivariate/GroupNorm.lean) gives nonvanishing and a normalized valuation bound.
