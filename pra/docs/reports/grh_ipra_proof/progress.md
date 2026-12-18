@@ -10344,3 +10344,7 @@ The equations for the single forms and the read of the source carry the curve an
 ## Read a Gram determinant floor from a nearby independent table
 
 [The perturbation theorem](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/GaussianGramSampleFloor.lean) takes two bounded rectangular tables and an entrywise error estimate. It computes the required precision and the determinant denominator from the inverse of the reference Gram matrix. Only the reference table needs a rank test.
+
+## Transfer rank from an earlier observation
+
+[Both samples recover the same polynomial block](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleCompareGrid.lean) and can use the same root label. [Rank and sufficient resolution at one grid](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleEarlierRank.lean) therefore give an explicit determinant floor at every later grid. Finding such an initial grid for the actual input is still required.
