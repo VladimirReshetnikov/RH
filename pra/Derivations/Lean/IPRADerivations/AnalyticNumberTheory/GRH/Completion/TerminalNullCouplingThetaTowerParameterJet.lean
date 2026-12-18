@@ -3,14 +3,14 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingT
 /-! # The comparison over the tower from curve data of degree one
 
 `comparison_of_section_rows` takes three curve hypotheses over the tower
-packet besides the test on the curve series. For the inert branch they follow
+packet besides the test on the curve series. For both branches they follow
 from statements over the parameter packet of degree one
-(`tower_slopes_of_parameter`, `tower_reduced_correction_of_parameter`).
+(`tower_slopes_of_parameter`, `tower_reduced_correction_of_table`).
 
 `comparison_of_parameter_rows` states the comparison with those inputs: the
 order condition and the slope rows of a program `f₁` over a packet of degree
 `D` whose generator has `D`-th power `p·u₀`, and the projected table of `f₁`
-over its residue packet of degree `I`. The correction program over the tower,
+over its residue packet of degree `I`, with relation code zero. The correction program over the tower,
 its data and the constants of the reduced series no longer appear: they are
 the composite program and the images. The unit and the two curve constants of
 the tower still occur in the remaining hypotheses, and enter as equalities
@@ -18,9 +18,8 @@ with the images of those of degree one.
 
 Still hypotheses over the tower: the test on the curve series, the inverse of
 the unit, the integrality bound and the entry equality. Assumed for the
-transport: `1 ≤ d`, `2 ≤ I`, and that the generator of the residue packet of
-degree one has `I`-th power zero. None of the inputs is produced for a family
-of curves. -/
+transport: `1 ≤ d` and `2 ≤ I`. None of the inputs is produced for a family of
+curves. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 4000000
@@ -69,15 +68,14 @@ open LeanProofs.IPRA.Foundations.BlockComplement
 
 variable {M : PRAModel} {x : M.V}
 
-/-- The comparison for the curve network of the inert branch over the tower, from the order
-condition, the slope rows and the projected table of a program over the parameter packet of
-degree one. -/
+/-- The comparison for the curve network of a branch over the tower, from the order condition, the
+slope rows and the projected table of a program over the parameter packet of degree one and its
+residue packet. -/
 theorem comparison_of_parameter_rows (s : CurveBranch) (a₀ v : FamilyNetwork 1) (gen : Generated M x)
     (f₁ Gt : PTm 2)
     (b F G₀ N₀ D I C E c S T U V d S₀ μ H e B k Cr r hh : PTm 1)
-    (R₁ S₁ R₂ S₂ u₀ a₁ h₁ w C₁ X₁ : PTm 1)
+    (R₁ S₁ S₂ u₀ a₁ h₁ w C₁ X₁ : PTm 1)
     (hv : v = curveNetwork s a₀ H d)
-    (hs₀ : s = CurveBranch.inert)
     (hU : U = towerScalarUnit v d F u₀)
     (hr : r = inst2 packedEvalBody a₁ (towerParameterData v d F N₀ D c S u₀))
     (hhh : hh = inst2 packedEvalBody h₁ (towerParameterData v d F N₀ D c S u₀))
@@ -89,9 +87,8 @@ theorem comparison_of_parameter_rows (s : CurveBranch) (a₀ v : FamilyNetwork 1
     (low₁ : correctionOrder f₁ (pw v.p (d+d)) D w ∈ theory M x)
     (rows₁ : slopeRows f₁ v.p (d+d) D R₁ S₁ (MonicBasis.basis (pw v.p (d+d)) D one) d a₁ h₁
       (s.period v.p) w ∈ theory M x)
-    (hI2 : le two I ∈ theory M x) (hR₂ : lt R₂ (pw v.p I) ∈ theory M x)
-    (rel₂ : (generatorPower v.p I R₂ S₂ I ≐ coeffZero v.p I) ∈ theory M x)
-    (table : projectedTable f₁ v.p I d w (inertSeries v.p I R₂ S₂ d C₁ X₁) ∈ theory M x)
+    (hI2 : le two I ∈ theory M x)
+    (table : projectedTable f₁ v.p I d w (s.reducedSeries v.p I zero S₂ d C₁ X₁) ∈ theory M x)
     (hs : scales v.p D I C ∈ theory M x)
     (hp : prime v.p ∈ theory M x) (valid : s.guard v.p ∈ theory M x)
     (hF : le two F ∈ theory M x) (hFD : (D * c ≐ F) ∈ theory M x) (size : lt (succ F) N₀ ∈ theory M x)
@@ -131,15 +128,15 @@ theorem comparison_of_parameter_rows (s : CurveBranch) (a₀ v : FamilyNetwork 1
           (towerParameter v d F N₀ (fieldSequence v.p c N₀) D c S U) U d (quo d D) (rem d D)
           (inst2 Gt j (var 0))) ∈ theory M x) :
     comparison v (theory M x) b D d Gt := by
-  subst hs₀ hU hr hhh
+  subst hU hr hhh
   have sl := tower_slopes_of_parameter v f₁ D R₁ S₁ F N₀ c S u₀ d a₁ h₁
-    (CurveBranch.inert.period v.p) w hp hd hD2 hR₁ rel hF hFD size hcN low₁ rows₁
-  have red := tower_reduced_correction_of_parameter v gen f₁ D I E R₂ S₂ F G₀ N₀ c S T u₀ d C₁ X₁
-    w hp hd hF hFD size hG hGI hIE hcN hI2 hR₂ rel₂ table
+    (s.period v.p) w hp hd hD2 hR₁ rel hF hFD size hcN low₁ rows₁
+  have red := tower_reduced_correction_of_table s v gen f₁ D I E S₂ F G₀ N₀ c S T u₀ d C₁ X₁
+    w hp hd hF hFD size hG hGI hIE hcN hI2 table
   have c1 := prepend hD2 (prepend hI2 (by simp [Uses] : Uses (theory M x) []))
   have hD := close (maximal M x) c1 (le_trans Common.one_le_two (item c1 0))
   have hI := close (maximal M x) c1 (le_trans Common.one_le_two (item c1 1))
-  exact comparison_of_section_rows CurveBranch.inert a₀ v gen (composeBody f₁ packedEvalBody) Gt
+  exact comparison_of_section_rows s a₀ v gen (composeBody f₁ packedEvalBody) Gt
     b F G₀ N₀ D I C E c S T _ V d S₀ μ H e B k _ _ Cr _ _ _ hv hs hp valid hF hFD size hG hGI hIE
     hcN hI hc hμ inv hdiv sq hB hk sl.1 red hD sl.2 test ints top
 

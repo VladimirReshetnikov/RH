@@ -2487,6 +2487,7 @@ import IPRADerivations.Algebra.FiniteSeries.SectionTaylorForm
 import IPRADerivations.Algebra.FiniteSeries.ParameterTowerHom
 import IPRADerivations.Algebra.FiniteSeries.PackedEvalNilpotent
 import IPRADerivations.Algebra.FiniteSeries.TowerResidueFactor
+import IPRADerivations.Algebra.FiniteSeries.HalfPrefixMap
 import IPRADerivations.Algebra.FiniteSeries.JetMapOccurrences
 import IPRADerivations.Algebra.FiniteSeries.JetMapWords
 import IPRADerivations.Algebra.FiniteSeries.JetMapScale

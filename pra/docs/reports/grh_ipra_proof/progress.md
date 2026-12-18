@@ -11103,3 +11103,7 @@ Three hypotheses of `comparison_of_section_rows` for the inert branch now follow
 ## The comparison over the tower from curve data of degree one
 
 [TerminalNullCouplingThetaTowerParameterJet](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerParameterJet.lean): `comparison_of_parameter_rows` (inert branch). Curve inputs: `correctionOrder`, `slopeRows`, `projectedTable` over the parameter packet of degree one. Left over the tower packet: `seriesTest`, the inverse of the unit, the integrality bound, the entry equality.
+
+## Base change: both branches, relation code zero
+
+`HalfPrefixMap.jet_map_half_prefix`; `map_ramified_series`, `map_reduced_series`, `tower_reduced_correction_of_table` in `TerminalNullCouplingThetaTowerParameterReduced`; `comparison_of_parameter_rows` now for any branch and the residue packet with relation code zero. Removed assumptions: inert branch only; zero power of the generator of the residue packet. Left over the tower packet: the test on the curve series, the inverse of the unit, the integrality bound, the entry equality.

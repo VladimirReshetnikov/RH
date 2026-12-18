@@ -1,5 +1,9 @@
 import IPRADerivations.Algebra.FiniteSeries.TowerResidueFactor
 import IPRADerivations.Algebra.FiniteSeries.QuadraticFrobenius
+import IPRADerivations.Algebra.FiniteSeries.HalfPrefixMap
+import IPRADerivations.Algebra.FiniteSeries.MapFrobenius
+import IPRADerivations.Algebra.FiniteSeries.FourierVisibleRank
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaReducedRamified
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaTowerParameterSlopes
 
 /-! # The reduced correction over the tower from the parameter packet
@@ -16,16 +20,17 @@ of the reduced series over the residue packet of degree one
 Evaluation at the tower parameter followed by the residue map of the tower
 factors through that reduction (`tower_residue_factor_at`), and the second
 factor is a coefficient homomorphism (`nilpotent_eval_hom`), under which the
-reduced series of the inert branch is natural (`map_inert_series`).
+reduced series of either branch is natural (`map_reduced_series`: the inert
+one by `map_inert_series`, the ramified one by `jet_map_half_prefix`).
 
-* `tower_reduced_correction_of_parameter`: `reducedCorrection` for the inert
-  branch over the tower packet of the computed field, for the composite
-  program, from the projected table of degree one.
+* `tower_reduced_correction_of_parameter`: `reducedCorrection` over the tower
+  packet of the computed field, for the composite program, from the projected
+  table over a packet of degree `I` whose generator has `I`-th power zero.
+* `tower_reduced_correction_of_table`: the same for the relation code zero,
+  the residue packet of degree one, where that power is zero by
+  `r0_generator_nilpotent`.
 
-Hypotheses beyond the table: `2 ≤ I`, and that the generator of the residue
-packet of degree one has `I`-th power zero. The second is not derived here for
-the relation code zero. The ramified branch is not treated: naturality of its
-reduced series is not in the library. -/
+The remaining hypothesis beyond the table is `2 ≤ I`. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 4000000
@@ -74,9 +79,47 @@ open LeanProofs.IPRA.Foundations.BlockComplement
 
 variable {M : PRAModel} {x : M.V}
 
-/-- The reduced correction of the inert branch over the tower, from the projected table over a
-packet of degree `I` whose generator has `I`-th power zero. -/
-theorem tower_reduced_correction_of_parameter (v : FamilyNetwork 1) (gen : Generated M x)
+section Series
+
+variable {n : ℕ} {Γ : List (Fm PTm n)}
+
+/-- The reduced series of the ramified branch under a coefficient homomorphism of prime modulus. -/
+theorem map_ramified_series (f : PTm 2) (p F R S J r t x d C X : PTm n)
+    (hp : Γ ⊢[PRAAx] le two p) (hF : Γ ⊢[PRAAx] le one F) (hR : Γ ⊢[PRAAx] lt R (pw p F))
+    (hJ : Γ ⊢[PRAAx] le one J) (hr : Γ ⊢[PRAAx] lt r (pw p J))
+    (hom : Γ ⊢[PRAAx] coeffHom f p F R S p J r t x) :
+    Γ ⊢[PRAAx] jetMap f (succ d) x (ramifiedExponentSeries p F R S d C X) ≐
+      ramifiedExponentSeries p J r t d (inst2 f C x) (inst2 f X x) := by
+  letI : UnitalCoefficients :=
+    ⟨fun q F R S A hq hF hR => MonicCoefficients.monic_unit_action q F R S A hq hF hR⟩
+  have inner := (jet_map_act f _ _ _ _ _ _ _ _ _ (succ d) C
+      (jetMul p F R S (succ d) (linearFrobeniusSeries p F R S d X one)
+        (linearFrobeniusSeries p F R S d X one)) hom).eqTrans
+    (jet_act_congr _ _ _ _ _ (.eqRefl _) ((jet_map_mul f _ _ _ _ _ _ _ _ _ _ _ _ hom).eqTrans
+      (jet_mul_congr _ _ _ _ _ (map_linear_frobenius f p F R S J r t x d X one hom)
+        (map_linear_frobenius f p F R S J r t x d X one hom))))
+  unfold ramifiedExponentSeries
+  dsimp only
+  refine (jet_map_half_prefix f p F R S J r t x _ _ _ hp hF hR hJ hr hom).eqTrans ?_
+  ipra_rw [inner] using [subst_halfPrefix]
+
+/-- The reduced series of a branch under a coefficient homomorphism of prime modulus. -/
+theorem map_reduced_series (s : CurveBranch) (f : PTm 2) (p F R S J r t x d C X : PTm n)
+    (hp : Γ ⊢[PRAAx] le two p) (hF : Γ ⊢[PRAAx] le one F) (hR : Γ ⊢[PRAAx] lt R (pw p F))
+    (hJ : Γ ⊢[PRAAx] le one J) (hr : Γ ⊢[PRAAx] lt r (pw p J))
+    (hom : Γ ⊢[PRAAx] coeffHom f p F R S p J r t x) :
+    Γ ⊢[PRAAx] jetMap f (succ d) x (s.reducedSeries p F R S d C X) ≐
+      s.reducedSeries p J r t d (inst2 f C x) (inst2 f X x) := by
+  cases s with
+  | inert => exact map_inert_series f p F R S J r t x d C X hom
+  | ramified => exact map_ramified_series f p F R S J r t x d C X hp hF hR hJ hr hom
+
+end Series
+
+/-- The reduced correction of a branch over the tower, from the projected table over a packet of
+degree `I` whose generator has `I`-th power zero. -/
+theorem tower_reduced_correction_of_parameter (s : CurveBranch) (v : FamilyNetwork 1)
+    (gen : Generated M x)
     (f : PTm 2) (D I E R₀ S₀ F G₀ N₀ c S T u d C₁ X₁ w : PTm 1)
     (hp : prime v.p ∈ theory M x) (hd : le one d ∈ theory M x)
     (hF : le two F ∈ theory M x) (hFD : (D * c ≐ F) ∈ theory M x)
@@ -85,7 +128,7 @@ theorem tower_reduced_correction_of_parameter (v : FamilyNetwork 1) (gen : Gener
     (hIE : (I + E ≐ D) ∈ theory M x) (hcN : lt c N₀ ∈ theory M x)
     (hI : le two I ∈ theory M x) (hR₀ : lt R₀ (pw v.p I) ∈ theory M x)
     (rel₀ : (generatorPower v.p I R₀ S₀ I ≐ coeffZero v.p I) ∈ theory M x)
-    (table : projectedTable f v.p I d w (inertSeries v.p I R₀ S₀ d C₁ X₁) ∈ theory M x) :
+    (table : projectedTable f v.p I d w (s.reducedSeries v.p I R₀ S₀ d C₁ X₁) ∈ theory M x) :
     let y := towerParameterData v d F N₀ D c S u
     let r := generatorRelation v.p G₀
       (substitutionVector v.p G₀ N₀ (fieldSequence v.p c N₀) I (coeffZero v.p G₀))
@@ -93,7 +136,7 @@ theorem tower_reduced_correction_of_parameter (v : FamilyNetwork 1) (gen : Gener
     let z := packedEvalData v.p G₀ r T
       (packedEval v.p G₀ r T (MonicBasis.basis v.p G₀ one) (succ c) (fieldSequence v.p c N₀)) I
     reducedCorrection (composeBody projectBody packedEvalBody) (composeBody f packedEvalBody)
-      CurveBranch.inert v.p G₀ r T x' d (inst2 packedEvalBody C₁ z) (inst2 packedEvalBody X₁ z)
+      s v.p G₀ r T x' d (inst2 packedEvalBody C₁ z) (inst2 packedEvalBody X₁ z)
       (pairT w y) ∈ theory M x := by
   intro y r x' z
   unfold reducedCorrection
@@ -130,8 +173,39 @@ theorem tower_reduced_correction_of_parameter (v : FamilyNetwork 1) (gen : Gener
   exact close (maximal M x) ctx (MonicCoefficients.reduced_coefficient_factor
     (composeBody projectBody packedEvalBody) packedEvalBody packedEvalBody f v.p I d w _ _ _ _ _ j
     factor (item ctx 12) (item ctx 13)
-    (map_inert_series packedEvalBody v.p I R₀ S₀ G₀ _ T _ d C₁ X₁ μhom))
+    (map_reduced_series s packedEvalBody v.p I R₀ S₀ G₀ _ T _ d C₁ X₁ (item ctx 0).andE₁
+      (le_trans Common.one_le_two (item ctx 9)) (item ctx 10) hG1 hr μhom))
 
+/-- The reduced correction of a branch over the tower from the projected table over the residue
+packet of degree one, whose relation code is zero. -/
+theorem tower_reduced_correction_of_table (s : CurveBranch) (v : FamilyNetwork 1)
+    (gen : Generated M x)
+    (f : PTm 2) (D I E S₀ F G₀ N₀ c S T u d C₁ X₁ w : PTm 1)
+    (hp : prime v.p ∈ theory M x) (hd : le one d ∈ theory M x)
+    (hF : le two F ∈ theory M x) (hFD : (D * c ≐ F) ∈ theory M x)
+    (size : lt (succ F) N₀ ∈ theory M x)
+    (hG : le two G₀ ∈ theory M x) (hGI : (I * c ≐ G₀) ∈ theory M x)
+    (hIE : (I + E ≐ D) ∈ theory M x) (hcN : lt c N₀ ∈ theory M x)
+    (hI : le two I ∈ theory M x)
+    (table : projectedTable f v.p I d w (s.reducedSeries v.p I zero S₀ d C₁ X₁) ∈ theory M x) :
+    let y := towerParameterData v d F N₀ D c S u
+    let r := generatorRelation v.p G₀
+      (substitutionVector v.p G₀ N₀ (fieldSequence v.p c N₀) I (coeffZero v.p G₀))
+    let x' := pairT (pairT v.p F) (packedEvalData v.p G₀ r T (MonicBasis.basis v.p G₀ one) F)
+    let z := packedEvalData v.p G₀ r T
+      (packedEval v.p G₀ r T (MonicBasis.basis v.p G₀ one) (succ c) (fieldSequence v.p c N₀)) I
+    reducedCorrection (composeBody projectBody packedEvalBody) (composeBody f packedEvalBody)
+      s v.p G₀ r T x' d (inst2 packedEvalBody C₁ z) (inst2 packedEvalBody X₁ z)
+      (pairT w y) ∈ theory M x := by
+  have c0 := prepend hp (prepend hI (by simp [Uses] : Uses (theory M x) []))
+  have pos := le_trans Common.one_le_two (item c0 0).andE₁
+  exact tower_reduced_correction_of_parameter s v gen f D I E zero S₀ F G₀ N₀ c S T u d C₁ X₁ w
+    hp hd hF hFD size hG hGI hIE hcN hI (close (maximal M x) c0 (pw_one_le pos I))
+    (close (maximal M x) c0 (r0_generator_nilpotent v.p I S₀ (item c0 0).andE₁ (item c0 1))) table
+
+#print axioms map_ramified_series
+#print axioms map_reduced_series
 #print axioms tower_reduced_correction_of_parameter
+#print axioms tower_reduced_correction_of_table
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta

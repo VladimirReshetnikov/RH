@@ -1416,6 +1416,9 @@ coordinates modulo `p` (`tower_residue_factor_at`); the second factor is a
 coefficient homomorphism (`nilpotent_eval_hom`); `reduced_coefficient_factor`
 carries a projected table through such a factorization.
 
+[HalfPrefixMap](HalfPrefixMap.lean): a coefficient homomorphism of the same
+modulus commutes with the halved prefix of a series (`jet_map_half_prefix`).
+
 [FourierProduct](FourierProduct.lean) transports the product over an
 entire orbit when the input series is given by a scalar program.
 
