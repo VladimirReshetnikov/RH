@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,650 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,651 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -278,6 +278,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Derive the volume clause by a single transfer after taking the product](TerminalRateHeckePayment.lean).
 [Use the same individual factors for the real bound and the prime comparisons](TerminalRateHeckeFactored.lean).
 [Reserve room for a fixed comparison table](TerminalRateHeckePadding.lean) and [recover the original observation](TerminalRateHeckeReservedSample.lean).
+[Pay the auxiliary scalar and the chain at a common mesh](TerminalRateHeckeGamma.lean).
 [Accumulate the main-pair jet terms](TerminalRateHeckeJets.lean) and [bound the norm by comparison with an empty row](TerminalRateHeckeNorm.lean).
 [Fund the main-pair comparison](TerminalRateHeckeNormReserve.lean) and [derive the scheduled norm estimate](TerminalRateHeckeNormSchedule.lean).
 [Combine the norm and projected families at the same price](TerminalRateHeckeProjection.lean).

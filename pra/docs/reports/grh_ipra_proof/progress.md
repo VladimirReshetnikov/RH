@@ -9724,3 +9724,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Expand each coefficient into a block of individual values
 
 [The product over blocks](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteProducts/FactorOperations/RationalProductBlocks.lean) has the same rational value as the product over all consecutive entries. Both dimensions may vanish.
+
+## Pay the auxiliary scalar on the chain schedule
+
+[The auxiliary price](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeGamma.lean) uses a local unit times a square of individual ratios. The joint chart reserves room for both the chain and the auxiliary errors. The ramified comparison must be supplied for each factor.
