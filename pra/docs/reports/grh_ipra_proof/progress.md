@@ -9348,3 +9348,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Separate column, rounding and completion costs
 
 [The cubic budget](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateColumnPayment.lean) covers the harmonic and rounding terms together with any admissible column cost. [The completion estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateGapPayment.lean) covers the jet debit on the complementary rank. Both estimates preserve the entire loss term for the signed prime contribution.
+
+## Express the coset log price in terms of clearing
+
+[The dyadic estimate](../../../Derivations/Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalLogarithmDyadic.lean) is available outside GRH. [The coset price](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryClearingPrice.lean) uses twice the clearing log bound plus twice the place count. This replaces evaluation of the column maximum.
