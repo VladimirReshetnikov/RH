@@ -10692,3 +10692,7 @@ None of the inputs is produced.
 ## Canonical starting forms
 
 [The calibrated determinant calculation](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCalibratedDeterminants.lean) cancels the determinant of the starting form. [The scalar theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexTwistTarget.lean) consequently uses identity forms. The level operators and scalars still enter the direct comparison.
+
+## Compute the threshold before sampling
+
+[The signed calculation](../../../Derivations/Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalLogarithmBoxRate.lean) chooses the largest integer rate satisfying this box comparison. [The orbit theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexComputedSides.lean) uses the integer square-root bracket and the rate at the actual logarithm scale. It still needs the polynomial estimates at the computed threshold and the auxiliary column bounds.
