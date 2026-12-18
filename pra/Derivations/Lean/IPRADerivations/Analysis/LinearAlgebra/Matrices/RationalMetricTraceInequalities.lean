@@ -682,11 +682,11 @@ private theorem weight_at_positive (H m k : PTm n) (hPos : Γ ⊢[PRAAx] positiv
     positive_natCode_of_pos _ hkPW
   exact positive_congr (weight_read pivotWeight m (pairT H m) k hk).eqSymm hPosNC
 
-/-- **Root-free nonnegativity of rectangular Hilbert–Schmidt norm (`0 ≤ ‖A‖²_{G₁,G₂}`)**:
-for symmetric positive-pivot metrics `G₁` (`M × M`) and `G₂` (`N × N`),
-`0 ≤ hsNormSq G₁ G₂ A M N`. -/
-theorem hsNormSq_nonneg (G₁ G₂ A M N : PTm n)
-    (hG₁sym : Γ ⊢[PRAAx] symmetric G₁ M) (hG₁pos : Γ ⊢[PRAAx] positivePivots G₁ M)
+/-- Nonnegativity of the squared Hilbert–Schmidt norm uses only positive
+semidefiniteness of the target form. The inverse of the source metric still
+requires positive pivots. The displayed hypothesis is `posSemiDef G₁ M`. -/
+theorem hsNormSq_nonneg_of_psd (G₁ G₂ A M N : PTm n)
+    (hQ : Γ ⊢[PRAAx] Fm.all (rationalLE scalarZero (quadForm (Syn.shift G₁) (var 0) (Syn.shift M))))
     (hG₂sym : Γ ⊢[PRAAx] symmetric G₂ N) (hG₂pos : Γ ⊢[PRAAx] positivePivots G₂ N) :
     Γ ⊢[PRAAx] rationalLE scalarZero (hsNormSq G₁ G₂ A M N) := by
   let L₂ := scaledFactor G₂ N
@@ -751,12 +751,6 @@ theorem hsNormSq_nonneg (G₁ G₂ A M N : PTm n)
     let j : PTm (n + 1) := var 0
     let Δ := lt j Ns :: Γ.map Fm.shift
     have hj : Δ ⊢[PRAAx] lt j Ns := Prf.hyp0
-    have hG₁symS : Δ ⊢[PRAAx] symmetric G₁s Ms := by
-      simpa only [Δ, G₁s, Ms, Fm.shift, Syn.shift, RationalSymmetricFactorization.subst_symmetric]
-        using hG₁sym.shift.wk
-    have hG₁posS : Δ ⊢[PRAAx] positivePivots G₁s Ms := by
-      simpa only [Δ, G₁s, Ms, Fm.shift, Syn.shift, RationalSymmetricFactorization.subst_positivePivots]
-        using hG₁pos.shift.wk
     have hG₂posS : Δ ⊢[PRAAx] positivePivots G₂s Ns := by
       simpa only [Δ, G₂s, Ns, Fm.shift, Syn.shift, RationalSymmetricFactorization.subst_positivePivots]
         using hG₂pos.shift.wk
@@ -805,13 +799,41 @@ theorem hsNormSq_nonneg (G₁ G₂ A M N : PTm n)
           (matMul_assoc (transpose ej Ns one) (matMul (transpose Cs Ms Ns) G₁s Ns Ms Ms) Cs one Ns Ms Ns)
         exact matEq_trans q1 (matEq_trans (matEq_symm q2) q3)
       exact matEq_at p2 zero_lt_one zero_lt_one
+    have hv : Δ ⊢[PRAAx] rationalLE scalarZero (quadForm G₁s vj Ms) := by
+      have q : Δ ⊢[PRAAx] Fm.all (rationalLE scalarZero
+          (quadForm (Syn.shift G₁s) (var 0) (Syn.shift Ms))) := by
+        have up (t : PTm n) :
+            Syn.subst (Syn.up (fun i : Fin n => (var i.succ : PTm (n+1)))) (Syn.shift t) =
+              Syn.shift (Syn.shift t) := by
+          change _ = Syn.shift (Syn.subst (fun i : Fin n => (var i.succ : PTm (n+1))) t)
+          rw [Syn.subst_shift, Syn.shift_subst]
+          simp
+        simpa only [G₁s, Ms, Fm.shift, Fm.subst_all, subst_rationalLE, subst_scalarZero,
+          RationalPositiveDefiniteInverse.subst_quadForm, Syn.subst_var, Syn.up_zero,
+          up] using hQ.shift.wk
+      simpa only [subst_rationalLE, subst_scalarZero, RationalPositiveDefiniteInverse.subst_quadForm,
+        Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using q.allE vj
     have hKjjNN : Δ ⊢[PRAAx] rationalLE scalarZero (cell Ks j j) :=
-      rationalLE_of_rationalEq_right (rationalEq_trans hQuadEq hDiagK)
-        (quadForm_nonneg G₁s vj Ms hG₁symS hG₁posS)
+      rationalLE_of_rationalEq_right (rationalEq_trans hQuadEq hDiagK) hv
     have hCellNN : Δ ⊢[PRAAx] rationalLE scalarZero (cell (matMul D₂invs Ks Ns Ns Ns) j j) :=
       rationalLE_of_rationalEq_right (rationalEq_symm hDiagCell) (product_nonneg' hInvNN hKjjNN)
     exact rationalLE_of_rationalEq_right (rationalEq_of_eq hs.eqSymm) hCellNN
   exact rationalLE_of_rationalEq_right (rationalEq_of_eq hTrEq.eqSymm) hNN
+
+/-- **Root-free nonnegativity of rectangular Hilbert–Schmidt norm (`0 ≤ ‖A‖²_{G₁,G₂}`)**:
+for symmetric positive-pivot metrics `G₁` (`M × M`) and `G₂` (`N × N`),
+`0 ≤ hsNormSq G₁ G₂ A M N`. -/
+theorem hsNormSq_nonneg (G₁ G₂ A M N : PTm n)
+    (hG₁sym : Γ ⊢[PRAAx] symmetric G₁ M) (hG₁pos : Γ ⊢[PRAAx] positivePivots G₁ M)
+    (hG₂sym : Γ ⊢[PRAAx] symmetric G₂ N) (hG₂pos : Γ ⊢[PRAAx] positivePivots G₂ N) :
+    Γ ⊢[PRAAx] rationalLE scalarZero (hsNormSq G₁ G₂ A M N) := by
+  refine hsNormSq_nonneg_of_psd G₁ G₂ A M N (.allI ?_) hG₂sym hG₂pos
+  apply quadForm_nonneg
+  · simpa only [Fm.shift, Syn.shift, RationalSymmetricFactorization.subst_symmetric]
+      using hG₁sym.shift
+  · simpa only [Fm.shift, Syn.shift, RationalSymmetricFactorization.subst_positivePivots]
+      using hG₁pos.shift
+
 theorem hsNormSq_unitary_left (G₁ G₂ U A M N : PTm n)
     (hU : Γ ⊢[PRAAx] isMetricIsometry G₁ U M) :
     Γ ⊢[PRAAx] hsNormSq G₁ G₂ (matMul U A M M N) M N ≐ hsNormSq G₁ G₂ A M N := by
@@ -2599,6 +2621,7 @@ theorem matrix_greedy_step_199_200
 end LeanProofs.IPRA.Analysis.RationalMetricTraceInequalities
 
 -- Axiom audits
+#print axioms LeanProofs.IPRA.Analysis.RationalMetricTraceInequalities.hsNormSq_nonneg_of_psd
 #print axioms LeanProofs.IPRA.Analysis.RationalMetricTraceInequalities.hsNormSq_nonneg
 #print axioms LeanProofs.IPRA.Analysis.RationalMetricTraceInequalities.hsNormSq_unitary_left
 #print axioms LeanProofs.IPRA.Analysis.RationalMetricTraceInequalities.hsNormSq_left_projector_le

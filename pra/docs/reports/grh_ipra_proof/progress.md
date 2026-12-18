@@ -8302,3 +8302,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Derive all terminal dimension tests from the selected ranks
 
 [The rank for a positive definite metric fits both dimensions](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRankZeroProduct.lean). [The ordinary determinant witness](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexRegularWitness.lean) now gets the support bounds from the orbit and the projector, positivity of both row factors from the full reference rank, and positivity of the rates from the supply scale.
+
+## Control approximate rotations without knowing the target norm
+
+[The operator estimate](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalHilbertSchmidtOperator.lean) bounds the loss when a rotation has Hilbert–Schmidt defect at most one eighth. [Absorbing the unknown norm](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRotationControl.lean) reduces the computed rotation allowance to a sampled mass bound and the sum of squared discrepancies. [Pointwise bounds](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRotationRows.lean) suffice for this sum.
