@@ -9288,3 +9288,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Control the prime factors at a common exponent denominator
 
 [The signed floor bound](../../../Derivations/Lean/IPRADerivations/Foundations/SignedFloorQuotient.lean) and [the weighted quotient calculation](../../../Derivations/Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalRoundedPrimeRate.lean) give an upper estimate for two identical products raised to a common power. The estimate drops losses and charges the positive numerator on the harmonic mesh.
+
+## Apply Hadamard directly to measured columns
+
+[The measured Gram estimate](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalMeasuredGramBound.lean) uses the measurement identity for the orbit metric. [The resulting price test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexMeasuredGram.lean) needs only the input peak raised to the selected rank and the volume correction. It avoids the determinant ratio arising from a change of metric.
