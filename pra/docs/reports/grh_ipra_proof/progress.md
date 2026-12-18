@@ -10846,3 +10846,7 @@ Curve inputs left over the tower, none depending on the form: the correction map
 [SectionTaylorForm](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/SectionTaylorForm.lean): `linear_form_of_reduction`, `network_form_of_reduction`, `map_taylor_section_form`. [TerminalNullCouplingThetaTowerSectionJet](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerSectionJet.lean): `towerFormMatrix`, `hom_reduced_rows_of_section`, `tower_projected_jet_of_section_rows`, `original_jet_of_section_rows`, `comparison_of_section_rows`. The matrix assumed by `comparison_of_matched_rows` is constructed, so the theorems have no matrix parameter.
 
 Inputs of `comparison_of_section_rows` that concern the curve: the correction maps to the reduced series, the slope check, the test on the curve series. Also assumed: the order condition on the correction, the entry equality with its integrality bound. None is produced.
+
+## Signed labels in the doubled list
+
+[The literal lookup](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexLiteralLabels.lean) verifies that the extended dictionary reads the same integer from a polynomial and its partner. This holds at every sample and uses only the list layout and the bounds on the integer parts.

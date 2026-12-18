@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,772 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,774 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -283,6 +283,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Compute the two primes from the principal norm pair](SpreadIndexTwistPrimes.lean).
 [Use one unit for the two global corrections](SpreadIndexUnitSample.lean).
 [Extend the conjugation dictionary over the unit and the basis](SpreadIndexUnitPartners.lean).
+[Read the same signed constants in the original and reflected blocks](SpreadIndexLiteralLabels.lean).
 [Compute the conjugate table and observation precision](SpreadIndexUnitFrameChecks.lean).
 [Compute the ratios inside the sample field](TerminalRateHeckeTwistField.lean) and [supply the cyclic readings](TerminalRateHeckeSampleTwists.lean).
 [Use the uncorrected Gram comparison at the cutoff](SpreadIndexNormHeights.lean).
