@@ -8536,3 +8536,7 @@ The [Möbius expansion of the coprimality mask](../../../Derivations/Lean/IPRADe
 ## Carry the Ramanujan norm to coded rational functions
 
 [Unit invariance](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/Invariance.lean) includes multiplication by any power of `p` modulo `p^N − 1` for `p ≥ 2` and `N ≥ 1`. The [rational coefficients](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/Rational.lean) satisfy the budget used for the rank bound with equality in the square sum.
+
+## Reduce the local lift to one integral product per prime
+
+[Use preimage columns at the level, the full augmentation at marked primes, and the identity elsewhere](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexSourceColumns.lean). The [raw source criterion](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexColumnLift.lean) is equivalent to the list and cost conditions and integrality of `Z` times a computed matrix independent of `Z`. The source shape and lists supply all required rank and action hypotheses.
