@@ -8192,3 +8192,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 [TowerResidueUnits](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/TowerResidueUnits.lean): at positive length, a divided-power table or a truncated series over the tower packet is a unit exactly when its residue is (`TableRing.tower_table_residue_isUnit_iff`, `OrdinaryRing.tower_jet_residue_isUnit_iff`). Hypotheses: the sizes, 1 ≤ I, and an inverse V of U₀. All exponents and the length are terms.
 
 Each module elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound`; no clash of names in the tree. Not cited in the blueprint sections.
+
+## Character tests from the single-level diagonal trace
+
+[The sampled and reference Bessel characters](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselCharacterTest.lean) satisfy the required bound on the simultaneous group once their real parts give the trace divided by the width on the active factor. The proof uses the one-level energy estimate with its original constant two.
