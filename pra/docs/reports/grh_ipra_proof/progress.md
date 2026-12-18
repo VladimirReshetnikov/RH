@@ -10072,3 +10072,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Bound the product of dyadic prime allowances
 
 [The product estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/PrimePowerDyadic.lean) assigns multiplicity ⌊c/2ᵖ⌋ at each prime and bounds the total by 2²ᶜ. [Finite power estimates](../../../Derivations/Lean/IPRADerivations/Analysis/FiniteOperations/FiniteProducts/PowerProducts.lean) and [the arithmetic packet version](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/Riemann/AggregatePowers.lean) are now shared outside GRH.
+
+## Compute the cyclic operators from torsion elements
+
+[The slot constructor](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeTorsion.lean) uses multiplication by the supplied coefficient lists. Nonidentity, periodicity and local divisibility give the operator tests in the chosen monic field.

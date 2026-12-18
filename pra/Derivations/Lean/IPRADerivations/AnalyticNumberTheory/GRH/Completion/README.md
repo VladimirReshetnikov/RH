@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,699 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,700 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -316,6 +316,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Allow the two norm ratios to vary with the prime](TerminalRateHeckeNormHeights.lean) while fixing the determinant used by the product formula.
 [Evaluate the slots](TerminalRateHeckeMonicSlots.lean) in [a monic extension chosen at each prime](TerminalRateHeckeMonic.lean).
 [Use the original sample field](TerminalRateHeckeFixedMonic.lean) or [generate the local model from a cyclic operator](TerminalRateHeckeCyclic.lean).
+[Use coefficient lists of roots of unity in the cyclic slots](TerminalRateHeckeTorsion.lean).
 [Select the power and read the individual valuations](TerminalRateHeckeCommonPower.lean).
 [Pay both height bounds with cleared algebraic valuations](TerminalRateHeckeAlgebraic.lean).
 [Bound denominator primes before multiplying the factors](TerminalRateHeckeTail.lean).
