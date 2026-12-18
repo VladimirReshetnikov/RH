@@ -9524,3 +9524,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Choose a frequency with a controlled valuation
 
 [The sum witness](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/SumWitness.lean) handles an integral linear combination and a common denominator divisible by the prime. [Fourier inversion](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/RationalFourierWitness.lean) applies it to a shifted trace.
+
+## Bound a product with a varying number of factors
+
+[The family bound](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeFamily.lean) accepts a common height estimate for each factor and an independent estimate for a scalar raised to a power. It collects finite charges by prime and allows a final comparison on the prime support.
