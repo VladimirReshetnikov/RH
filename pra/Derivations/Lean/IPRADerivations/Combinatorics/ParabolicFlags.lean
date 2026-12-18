@@ -564,16 +564,4 @@ theorem unique_nonempty_cell_of_unsplit (A : PTm 2) {c x : PTm n}
     exact Common.mul_cancel_le hpos (le_congr hsq_eq.eqSymm (.eqRefl _) hsq_le)
   exact .andI hj₀_lt (.andI hsingle.eqSymm hother)
 
-#print axioms staircase_add
-#print axioms glOrder_add
-#print axioms staircase_comp
-#print axioms qFactorial_comp
-#print axioms compProdGLOrder_split
-#print axioms glOrder_parabolic
-#print axioms compProdQFactorial_split
-#print axioms flag_cuspidal_identity_degree
-#print axioms sq_vecSum_decomp
-#print axioms vecOffDiag_ge_of_pair
-#print axioms unique_nonempty_cell_of_unsplit
-
 end LeanProofs.IPRA.Combinatorics.ParabolicFlags

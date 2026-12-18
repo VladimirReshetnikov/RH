@@ -10036,3 +10036,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Compute the exact clearing cost of the restricted projection
 
 [The target operator](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRestrictedTarget.lean) only needs to clear the restricted matrix. [The optimal cost](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalProjectionClearing.lean) gives a local criterion, allowing independent witnesses at each prime.
+
+## Pair unsplit two-flag contingency arrays and identify squarefree matchings
+
+[Two-flag contingency matchings](../../../Derivations/Lean/IPRADerivations/Combinatorics/TwoFlagMatching.lean) prove double-sum Fubini conservation on `r × c` cell arrays, show that positive row and column sums with vanishing strict off-diagonal block areas induce mutually left-inverse bijections between `[0, r)` and `[0, c)` with `r = c` and equal matched step sizes, and deduce uniqueness of label-compatible matchings and contingency arrays across arbitrary orders of squarefree factor lists, collapsing self-pairings to the diagonal identity array.
