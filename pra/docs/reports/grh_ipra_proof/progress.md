@@ -8816,3 +8816,7 @@ Compiled alone against the cache built from the tree at `7fb623a1d` plus older o
 ## Compute the two rank maps from fixed bases
 
 [The restriction of a lattice stabilizer](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalLatticeRestrictedTuples.lean) gives an invertible tuple on each scalar summand. A basis among the primal and dual rows separates stabilizers. [For the Bessel axes](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitBesselChartBasis.lean) the local basis conditions now suffice for both chart ranks. The required bases must still be supplied.
+
+## Verify the two changes of variables in the coset count
+
+[Subtraction of a solution](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPivotComparison.lean) and [multiplication by a unit](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScaleComparison.lean) give the two comparisons from equations on the output matrices. [The two upper products](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedUpperLaws.lean) read the low columns of each packed candidate. The lower output, initial counts and sections still require constructions.
