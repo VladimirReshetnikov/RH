@@ -34,23 +34,30 @@ theorem real_of_embedded (e : Γ ⊢[PRAAx] evaluation W m i j ≐ embed g) :
     Γ ⊢[PRAAx] realAt W m i j :=
   (point_congr e).eqTrans ((point_embed _).eqTrans e.eqSymm)
 
-private theorem suffix_entry
+theorem real_segment_suffix
     (hi : Γ ⊢[PRAAx] lt i m)
-    (gap : Γ ⊢[PRAAx] o ≐ succ (succ k))
     (size : Γ ⊢[PRAAx] length L ≐ o + X*r)
-    (stored : Γ ⊢[PRAAx] stores L o (segment Y X r (pred m)))
-    (a : Γ ⊢[PRAAx] evaluation (pool F m L u) m i k ≐ embed g)
-    (b : Γ ⊢[PRAAx] evaluation (pool F m L u) m i (succ k) ≐ embed v)
-    (lo : Γ ⊢[PRAAx] le k j) (hj : Γ ⊢[PRAAx] lt j (length L)) :
-    Γ ⊢[PRAAx] realAt (pool F m L u) m i j := by
-  ipra_cases (lt_or_eq_of_le lo) as [after,first] with [hi,gap,size,stored,a,b,hj]
-  · ipra_cases (lt_or_eq_of_le after) as [tail,second] with [hi,gap,size,stored,b,hj]
-    · have start := le_congr gap.eqSymm (.eqRefl _) tail
-      have h := TableAddress.decode_address start (lt_congr (.eqRefl _) size hj)
-      have e := evaluation_congr (pool F m L u) m i h.andE₂.andE₂
-      exact real_of_embedded (e.eqSymm.eqTrans (support_target F u hi stored h.andE₁ h.andE₂.andE₁))
-    · exact real_of_embedded ((evaluation_congr (pool F m L u) m i second.eqSymm).eqTrans b)
-  · exact real_of_embedded ((evaluation_congr (pool F m L u) m i first.eqSymm).eqTrans a)
+    (stored : Γ ⊢[PRAAx] stores L o (segment Y X r (pred m))) :
+    Γ ⊢[PRAAx] realSuffix (pool F m L u) m i o := by
+  unfold realSuffix
+  ipra_enter [lo,hj] with [hi,size,stored] using [subst_realAt,subst_pool,
+    subst_length,subst_stores,subst_segment]
+  ipra_scope j sh Δ shifting [F,m,L,u,i]
+  have h := TableAddress.decode_address lo
+    (lt_congr (.eqRefl _) ((pool_size F' m' L' u').eqTrans size) hj)
+  have e := evaluation_congr (pool F' m' L' u') m' i' h.andE₂.andE₂
+  exact real_of_embedded (e.eqSymm.eqTrans (support_target F' u' hi stored h.andE₁ h.andE₂.andE₁))
+
+theorem real_suffix_step
+    (a : Γ ⊢[PRAAx] evaluation W m i k ≐ embed g)
+    (h : Γ ⊢[PRAAx] realSuffix W m i (succ k)) :
+    Γ ⊢[PRAAx] realSuffix W m i k := by
+  unfold realSuffix
+  ipra_enter [lo,hj] with [a] using [subst_realAt,subst_evaluation,RationalGaussianEmbedding.subst_embed]
+  ipra_cases (lt_or_eq_of_le lo) as [after,first] with [a,hj]
+  · exact (h.allOpen.wk.wk.wk.impE after).impE hj
+  · ipra_rw [← first] using [subst_realAt]
+    exact real_of_embedded a
 
 theorem real_basis_suffix
     (hi : Γ ⊢[PRAAx] lt i m)
@@ -60,11 +67,12 @@ theorem real_basis_suffix
     (a : Γ ⊢[PRAAx] evaluation (pool F m L u) m i k ≐ embed g)
     (b : Γ ⊢[PRAAx] evaluation (pool F m L u) m i (succ k) ≐ embed v) :
     Γ ⊢[PRAAx] realSuffix (pool F m L u) m i k := by
-  unfold realSuffix
-  ipra_enter [lo,hj] with [hi,gap,size,stored,a,b] using [subst_realAt,subst_evaluation,subst_pool,
-    subst_length,subst_stores,subst_segment,RationalGaussianEmbedding.subst_embed]
-  exact suffix_entry hi gap size stored a b lo (lt_congr (.eqRefl _) (pool_size _ _ _ _) hj)
+  refine real_suffix_step a (real_suffix_step b ?_)
+  ipra_rw [← gap] using [subst_realSuffix]
+  exact real_segment_suffix hi size stored
 
+#print axioms real_segment_suffix
+#print axioms real_suffix_step
 #print axioms real_basis_suffix
 
 end

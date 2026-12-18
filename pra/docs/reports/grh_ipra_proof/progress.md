@@ -10164,3 +10164,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Combine the local tests one row at a time
 
 [A locally invertible row change](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLocalFlagBasis.lean) makes the chosen columns triangular. [The row construction](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLocalFlagRows.lean) preserves a common projection clearing condition and reads the entries in an eigenbasis.
+
+## Use one real suffix for the rational entries
+
+[The unit and the selected basis](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexUnitPartners.lean) are fixed by conjugation at every label. Their dictionary extends the calculated partners on the original prefix by the identity. The same proof also handles the earlier construction with two rational corrections.
