@@ -9500,3 +9500,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Price products with separate numerator and denominator codes
 
 [The product logarithm bound](../../../Derivations/Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalLogarithmProductSum.lean) uses independent parameters for the three tables. The [signed prime table](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/PrimeLogarithmTable.lean) now has a common definition for computing costs of both signs.
+
+## Use the same compensation on both sides of the product formula
+
+[The compensated multiplier](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalLiftCompensation.lean) has an archimedean cost from three scalar bounds. Its finite cap follows from a test pairing, the restricted projection and the Gram gain.

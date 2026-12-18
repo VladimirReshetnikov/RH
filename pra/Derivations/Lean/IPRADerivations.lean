@@ -20769,6 +20769,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMetricDeterminant
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCompressionEnergy
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalLiftLogarithm
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalLiftHeight
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalLiftCompensation
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPermutedCells
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalIntegralPacking
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPermutedFrame
