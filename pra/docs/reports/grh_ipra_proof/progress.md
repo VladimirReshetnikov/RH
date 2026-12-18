@@ -8926,3 +8926,7 @@ Both elaborated alone at the first attempt, exit 0, no warnings, standard axioms
 Corollaries without a hypothesis on the coefficients: `coupling_exponent_hom_array` and `tower_projection_of_residue_array`. For the tower, one equation in the residue packet remains as a hypothesis.
 
 All three modules elaborated alone, exit 0, no warnings, standard axioms.
+
+## Evaluate the traces and correlation of the product kernel
+
+[The coefficient](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselAverageKernel.lean) is the product of the two reference values times the density. [For a column isometry with this range](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryAverageKernel.lean), the trace tests and stability hold at the query. [The simultaneous correlation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselAverageCorrelation.lean) is the density squared times the product of the two reference correlations.
