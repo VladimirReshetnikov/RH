@@ -9528,3 +9528,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Bound a product with a varying number of factors
 
 [The family bound](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeFamily.lean) accepts a common height estimate for each factor and an independent estimate for a scalar raised to a power. It collects finite charges by prime and allows a final comparison on the prime support.
+
+## Separate the scalar and all lift factors in the chain height
+
+[The factor estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeChain.lean) raises the scalar to the target dimension and sums the individual heights over the actual lift count. The hypotheses still require the individual estimates and their comparison with the chart.
