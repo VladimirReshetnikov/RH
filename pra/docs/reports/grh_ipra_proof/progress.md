@@ -9180,3 +9180,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Fix the degree-one Gram determinant before the precision is chosen
 
 [The entire pool](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexLinearPool.lean) is equal at every precision in degree one. Thus [a rank proof at mesh zero](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexLinearGram.lean) suffices for the determinant bound at the working mesh. [The reciprocal bound](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/GaussianGramDenominator.lean) is computed from the Gram determinant itself.
+
+## Reduce the rational tests to one label and a fixed rank calculation
+
+[The identity dictionary](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexFixedPackets.lean) fixes the decoded table even for out-of-range codes. This reduces both estimates to [one bound at the original label](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexLinearSide.lean). [The selected basis](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexLinearRank.lean) is fixed before prices are installed. Full rank there, with positive dimensions, suffices for the working Gram test.
