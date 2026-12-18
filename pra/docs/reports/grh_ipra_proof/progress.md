@@ -9148,3 +9148,7 @@ For an invertible irreducible companion of degree `d` and positive multiplicity 
 ## Specialize the field test to rational tables
 
 [The linear quotient](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicLinearDomain.lean) reduces multiplication to a single entry. [Installing the polynomial X+1](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexLinearFrame.lean) supplies the field and label. In this specialization the identity dictionary works without a separate generator certificate. The Gram lower bound is still required.
+
+## Apply the product test to both ordinary requests
+
+[Pricing commutes with reflection](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexReflectedRadii.lean). [The ordinary orbit](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryRadii.lean) now uses this computed order, the decoded addresses and the two chosen radii. [The conditional RH theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPricedCosets.lean) needs the field, frame, sampled side and product estimates at both requests.
