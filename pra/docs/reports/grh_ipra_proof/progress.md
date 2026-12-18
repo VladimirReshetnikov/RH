@@ -8548,3 +8548,7 @@ The [Möbius expansion of the coprimality mask](../../../Derivations/Lean/IPRADe
 ## Give a frame calculation of primary norms
 
 [The ordered frame calculation](primary_frames.md) averages a single rectangular block for cancellation and counts full bases in two orders. A division-free signed recurrence recovers the norm. The [small examples](scripts/check_primary.py) now test all 56 frame moments in addition to 39 norms and 199 cancellations. The general calculation is a paper proof.
+
+## Test each computed quotient at one coefficient
+
+[Detect integrality after scaling](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalCoefficientValuation.lean) at one least-valuation coefficient, accounting for the zero polynomial. [The numeric criterion](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexNumericRatios.lean) uses three basis comparisons and two quotient comparisons at each exceptional prime. The field, nonvanishing and archimedean obligations remain.

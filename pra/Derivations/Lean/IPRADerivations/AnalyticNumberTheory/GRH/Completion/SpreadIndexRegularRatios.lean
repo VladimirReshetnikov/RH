@@ -38,7 +38,7 @@ def withRatios : RegularWitness :=
     prices := w.orbit.basisCosts S t D u
     inverseWeight := w.orbit.basisInverse }
 
-def ratioTests :=
+def ratioTestsAt (places : Fm PTm 1) :=
   let o := w.orbit
   let a := (w.withRatios S t D A B X Y u).selected S t D
   let e := a.frame
@@ -47,7 +47,7 @@ def ratioTests :=
   let rate := rates e.arch (denominator S cutoffCoordinate t w.M) e.trace.columns
   fieldInput o.profile o.frame.cut r ⋏
     (monus o.profile.columns r ≐ zero ⋎ liveRatio A B o.profile.degree) ⋏
-    liveRatio X Y o.profile.degree ⋏ o.ratioTests S t D A B X Y u ⋏
+    liveRatio X Y o.profile.degree ⋏ places ⋏
     estimates e.trace e.cut k rate e.margin e.u ⋏ lt e.i e.trace.degree ⋏
     independentAt e.trace e.cut k e.u e.i ⋏
     comparisonAt e.trace e.cut k e.margin.filling e.J e.V e.u e.i ⋏ a.rateGeometry S t D
@@ -55,14 +55,8 @@ def ratioTests :=
 theorem orbit_withRatios :
     (w.withRatios S t D A B X Y u).orbit = w.orbit.withRatios A B X Y := rfl
 
-private theorem local_of_ratios
-    (field : Γ ⊢[PRAAx] fieldInput w.orbit.profile w.orbit.frame.cut (w.orbit.selectedRank S t D))
-    (h : Γ ⊢[PRAAx] w.orbit.ratioTests S t D A B X Y u) :
-    let v := w.withRatios S t D A B X Y u
-    Γ ⊢[PRAAx] v.orbit.localBasis S t D v.prices v.inverseWeight := by
-  dsimp only
-  rw [orbit_withRatios]
-  exact w.orbit.localBasis_of_ratios S t D A B X Y u field h
+def ratioTests :=
+  w.ratioTestsAt S t D A B X Y u (w.orbit.ratioTests S t D A B X Y u)
 
 private def live (a : Data 1) (L r : PTm 1) :=
   let f := fixed a L r
@@ -104,17 +98,28 @@ private theorem live_of_ratios
   rw [tr,cut,rank]
   exact live_on_basis A B X Y o.profile o.frame.cut r (o.selectedBasis S t D) field gamma volume
 
-theorem determinant_of_ratios
-    (h : Γ ⊢[PRAAx] w.ratioTests S t D A B X Y u) :
+theorem determinant_of_places {places : Fm PTm 1}
+    (h : Γ ⊢[PRAAx] w.ratioTestsAt S t D A B X Y u places)
+    (localProof : (Γ ⊢[PRAAx] fieldInput w.orbit.profile w.orbit.frame.cut (w.orbit.selectedRank S t D)) →
+      (Γ ⊢[PRAAx] places) → (Γ ⊢[PRAAx] (w.orbit.withRatios A B X Y).localBasis S t D
+        (w.orbit.basisCosts S t D u) w.orbit.basisInverse)) :
     Γ ⊢[PRAAx] (w.withRatios S t D A B X Y u).determinantTests S t D := by
-  dsimp only [ratioTests] at h
+  dsimp only [ratioTestsAt] at h
   ipra_rcases h as ⟨field,gamma,volume,prices,est,hi,full,comp,rate⟩
   have live := w.live_of_ratios S t D A B X Y u field gamma volume
-  have localTests := w.local_of_ratios S t D A B X Y u field prices
-  refine .andI ?_ (.andI localTests rate)
+  refine .andI ?_ (.andI ?costs rate)
+  case costs =>
+    rw [orbit_withRatios]
+    exact localProof field prices
   exact .andI live.andE₁ (.andI live.andE₂.andE₁ (.andI live.andE₂.andE₂
     (.andI est (.andI hi (.andI full comp)))))
 
+theorem determinant_of_ratios
+    (h : Γ ⊢[PRAAx] w.ratioTests S t D A B X Y u) :
+    Γ ⊢[PRAAx] (w.withRatios S t D A B X Y u).determinantTests S t D :=
+  w.determinant_of_places S t D A B X Y u h (w.orbit.localBasis_of_ratios S t D A B X Y u)
+
+#print axioms determinant_of_places
 #print axioms determinant_of_ratios
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadRamifiedIndex.RegularWitness

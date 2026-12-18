@@ -44,13 +44,17 @@ def basisCosts : ThetaCosts 2 :=
 
 def basisInverse := BasisExponents.inverse w.profile w.src.tests.target (var 0) (var 1)
 
-def ratioTests :=
+def atRatios (test : Fm PTm 2) :=
   let e := ((w.withRatios A B X Y).withBasis S t D).frame
   let r := w.selectedRank S t D
   let s := data S cutoffCoordinate t w.M (level S cutoffCoordinate t D)
   atExceptions e.trace e.cut r s e.power (w.scheduledSteps S t D) w.maps.width w.maps.width
-    e.gamma e.volume (u.tests w.profile w.frame.cut A B X Y r (w.selectedBasis S t D)
-      w.src.tests.target (var 0) (var 1) (w.basisAllowance S t D))
+    e.gamma e.volume test
+
+def ratioTests :=
+  w.atRatios S t D A B X Y (u.tests w.profile w.frame.cut A B X Y
+    (w.selectedRank S t D) (w.selectedBasis S t D) w.src.tests.target (var 0) (var 1)
+    (w.basisAllowance S t D))
 
 private theorem shifted (F : PTm 1) : scalarAt F (var 1 : PTm 2) = Syn.shift F :=
   TerminalWeightedWitness.read F

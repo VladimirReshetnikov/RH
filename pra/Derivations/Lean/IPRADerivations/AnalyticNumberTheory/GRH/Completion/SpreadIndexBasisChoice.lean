@@ -21,12 +21,13 @@ open RationalConstantMatrix (segment)
 open RationalLocalClearing (Readout)
 open RationalMatrixValuation (integral_optimalScale optimalScale_value)
 open RationalPrimeValuation (value nonzero value_ratio)
-open RationalWeightedLocal (one_of_value)
+open RationalWeightedLocal (one_of_value coefficients)
 open SignedGammaWindowSelection.Grid (scalarAt)
 open TerminalCrossScalar (rows)
 open TerminalIndexSplit (scalar)
+open ThetaCosts (factor)
 open TerminalLatticeCyclic (normalized)
-open TerminalLatticeSample (ratioData ratioList ratioPrice auxiliaryBand)
+open TerminalLatticeSample (ratioData ratioList ratioPrice weighted_ratio auxiliaryBand)
 open TerminalQuotientDomain (domain)
 open TerminalTraceGram (Data)
 
@@ -57,12 +58,15 @@ def tests (p x : PTm n) (z : ZT n) :=
     ratioPrice p w.gamma F (scalarAt A x) (scalarAt B x) m ⋏
     ratioPrice p w.volume F (scalarAt X x) (scalarAt Y x) m
 
-theorem choice (hp : Γ ⊢[PRAAx] prime p) (hm : Γ ⊢[PRAAx] le one (scalarAt a.degree x))
-    (field : Γ ⊢[PRAAx] domain
-      (rows (scalarAt (normalized a.generator a.degree) x) (scalarAt a.degree x)) (scalarAt a.degree x))
-    (f : Γ ⊢[PRAAx] RationalIntegralBuffers.coefficients p
-      (scalarAt (normalized a.generator a.degree) x) (scalarAt a.degree x))
-    (src : Γ ⊢[PRAAx] u.tests a L A B X Y r C t p x z) :
+theorem choice_of_factors (hp : Γ ⊢[PRAAx] prime p)
+    (cost : Γ ⊢[PRAAx] u.budget a t p x (scalarAt C x) z)
+    (actions : let T := a.basisCut (ratioList a L A B X Y) r C
+               Γ ⊢[PRAAx] u.actions a T p x ⋏ auxiliary u.left a T r a.conjugate p x ⋏
+                 auxiliary u.right a T r a.original p x)
+    (g : Γ ⊢[PRAAx] coefficients p (u.costs a p x (scalarAt C x) z).gamma (factor a A B x)
+      (scalarAt a.degree x))
+    (d : Γ ⊢[PRAAx] coefficients p (u.costs a p x (scalarAt C x) z).volume (factor a X Y x)
+      (scalarAt a.degree x)) :
     let w := u.costs a p x (scalarAt C x) z
     Γ ⊢[PRAAx] w.basisChoice (ratioData a L) (ratioList a L A B X Y) r C t
       p (scalar p z) x (inverse a t p x) := by
@@ -70,8 +74,7 @@ theorem choice (hp : Γ ⊢[PRAAx] prime p) (hm : Γ ⊢[PRAAx] le one (scalarAt
   let T := a.basisCut (ratioList a L A B X Y) r C
   let b := first a p x (scalarAt C x)
   let v := z - u.initial a p x (scalarAt C x)
-  dsimp only [tests] at src
-  ipra_rcases src as ⟨cost,act,la,ra,g,d⟩
+  ipra_rcases actions as ⟨act,la,ra⟩
   have left := extra_of_auxiliary a T r u.left a.conjugate b hp la
   have right := extra_of_auxiliary a T r u.right a.original b hp ra
   have vol : Γ ⊢[PRAAx] nonzero w.volume ⋏ ZT.eq (value p w.volume) v :=
@@ -81,9 +84,24 @@ theorem choice (hp : Γ ⊢[PRAAx] prime p) (hm : Γ ⊢[PRAAx] le one (scalarAt
     unfold v
     ipra_zle zsl low
   refine .andI ?_ (.orI₂ (u.basis_prices a T t hp act cost))
-  exact w.common_of_ratios a L A B X Y (segment C a.support r (pred a.degree)) r p x hp hm
-    field f left.andE₁ right.andE₁ left.andE₂ right.andE₂ vol.andE₁ (one_of_value hp vol pos) g d
+  exact w.common_of_factors a L A B X Y (segment C a.support r (pred a.degree)) r p x
+    left.andE₁ right.andE₁ left.andE₂ right.andE₂ vol.andE₁ (one_of_value hp vol pos) g d
 
+theorem choice (hp : Γ ⊢[PRAAx] prime p) (hm : Γ ⊢[PRAAx] le one (scalarAt a.degree x))
+    (field : Γ ⊢[PRAAx] domain
+      (rows (scalarAt (normalized a.generator a.degree) x) (scalarAt a.degree x)) (scalarAt a.degree x))
+    (f : Γ ⊢[PRAAx] RationalIntegralBuffers.coefficients p
+      (scalarAt (normalized a.generator a.degree) x) (scalarAt a.degree x))
+    (src : Γ ⊢[PRAAx] u.tests a L A B X Y r C t p x z) :
+    let w := u.costs a p x (scalarAt C x) z
+    Γ ⊢[PRAAx] w.basisChoice (ratioData a L) (ratioList a L A B X Y) r C t
+      p (scalar p z) x (inverse a t p x) := by
+  dsimp only [tests] at src
+  ipra_rcases src as ⟨cost,act,la,ra,g,d⟩
+  exact u.choice_of_factors a L A B X Y r C t hp cost (.andI act (.andI la ra))
+    (weighted_ratio hp hm field f g) (weighted_ratio hp hm field f d)
+
+#print axioms choice_of_factors
 #print axioms extra_of_auxiliary
 #print axioms choice
 
