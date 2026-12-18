@@ -76,7 +76,7 @@ def reserved : ReservedParts :=
   let Z := digits s x t B p + I.norm.reserve o.lifts (quo o.rank two) H
   ⟨ratioParts I.norm I.projection I.auxValue I.ramValue I.compare I.charges, I.cost, I.rows, Z⟩
 
-def liftTests :=
+def comparisonTests :=
   let x := cutoffCoordinate
   let p := level s x t D
   let o := data s x t B p
@@ -88,13 +88,6 @@ def liftTests :=
   let T := fact o.far*E*fact c.horizon
   let S := (scale o z K E c.mesh c.horizon).index
   let β := budget K T o.lifts o.rank (TerminalAmountReserve.level s x t B)
-  let Q := I.imageBound
-  I.aux.observations I.auxMatrix I.auxExponent (reciprocal I.auxValue)
-    (atIndex q₁) (atIndex q₂) (atIndex n) S.N S.c ⋏
-  I.ram.observations I.ramMatrix I.ramExponent I.ramValue
-    (atIndex q₁) (atIndex q₂) (num 5*atIndex o.lifts) S.N S.c ⋏
-  (le one Q ⋏ le Q (pw two (S.c*atIndex (digits s x t B p)))) ⋏
-  I.projection.tests (atIndex n) S.N Q ⋏
   bound S I.compare I.charges (ZT.ofNat (atIndex v*(num 3*
     arch (atIndex T) (atIndex o.placeCount) (atIndex o.lifts) (atIndex o.base)+
     atIndex (auxiliaryRank x)*atIndex β))) ⋏
@@ -102,6 +95,22 @@ def liftTests :=
   primeMajorant (row I.rows one) (combine I.charges
     (ratioFees I.norm I.projection (succ I.offset) I.ramValue (atIndex n) (atIndex o.lifts))
     (atIndex v)) S.N
+
+def liftTests :=
+  let x := cutoffCoordinate
+  let p := level s x t D
+  let o := data s x t B p
+  let n := quo o.rank two
+  let Q := I.imageBound
+  let N := atIndex (z.extent o)
+  let c := atIndex z.clearing
+  I.aux.observations I.auxMatrix I.auxExponent (reciprocal I.auxValue)
+    (atIndex q₁) (atIndex q₂) (atIndex n) N c ⋏
+  I.ram.observations I.ramMatrix I.ramExponent I.ramValue
+    (atIndex q₁) (atIndex q₂) (num 5*atIndex o.lifts) N c ⋏
+  (le one Q ⋏ le Q (pw two (c*atIndex (digits s x t B p)))) ⋏
+  I.projection.tests (atIndex n) N Q ⋏
+  I.comparisonTests d s t B D r z v q₁ q₂
 
 def pairTestsWith (support : Fm PTm 1) :=
   let x := cutoffCoordinate
@@ -157,7 +166,7 @@ theorem prices_supported
     (Λ ⊢[PRAAx] I.supportedPairs d s t B D r z v q₁ q₂) →
     (Δ ⊢[PRAAx] d.prices s t B D r z v (I.reserved s t B D q₁ q₂)) := by
   intro x o Δ Λ lifts pairs
-  dsimp only [liftTests] at lifts
+  dsimp only [liftTests,comparisonTests] at lifts
   dsimp only [supportedPairs,pairTestsWith] at pairs
   ipra_rcases lifts as ⟨aux,ram,price,image,cmp,real,finite⟩
   have norm := pairs.andE₁

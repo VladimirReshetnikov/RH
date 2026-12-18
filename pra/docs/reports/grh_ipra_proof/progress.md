@@ -10052,3 +10052,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Compare projected characters at the identity
 
 [The regular trace formula](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRegularOriginTrace.lean) reads one diagonal entry per copy and multiplies by the group order. [The span version](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSpanTrace.lean) applies this reduction to both sides of a projected character comparison.
+
+## Minimize the price of the common image
+
+[The primewise maximum](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Factorization/PrimePowerMaximum.lean) divides every bound with sufficient multiplicity at each tested prime. [Apply this choice to the lift tests](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeModelPrices.lean) using the projection sources and the remaining pair tests.
