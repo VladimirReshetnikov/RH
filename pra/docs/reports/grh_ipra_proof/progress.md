@@ -10463,3 +10463,7 @@ The curve rows and the read of the source carry the curve and are not produced.
 ## Linear equations for a polynomial dual
 
 [Read one rational remainder coordinate](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Horner/MonicDivision/RationalResidueCoordinates.lean) and [compute the change from one basis coefficient](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Horner/MonicDivision/RationalResidueUpdate.lean) of an inner product. These are the entries of the rational linear system for the dual.
+
+## A cyclic basis from a Hessenberg presentation
+
+[Lower unitriangular matrices](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedUnitLower.lean) are invertible. [The Krylov matrix](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedHessenbergKrylov.lean) of a lower Hessenberg matrix with unit superdiagonal is lower unitriangular.
