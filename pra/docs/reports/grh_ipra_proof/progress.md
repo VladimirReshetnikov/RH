@@ -8228,3 +8228,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## The Bessel sample is a subgroup
 
 [Invertible tuples respecting a transitive pattern form a subgroup](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixTupleSubgroup.lean). [The Bessel filter contains the identity and is closed under products, quotients and inverses](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitBesselSubgroup.lean) for every modulus at least two.
+
+## Ordinary projection moments from a shared translation family
+
+[Apply a common translation law on the retained ranks](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFilteredPair.lean) and [compute the filters, models and kernels at the ordinary window](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFilteredModels.lean). The remaining moment hypotheses are the two local ranks, a positive metric, the two active traces, the action equations and the single-axis error estimates.
