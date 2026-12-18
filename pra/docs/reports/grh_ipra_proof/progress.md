@@ -10987,3 +10987,11 @@ Plan it belongs to: derive the three curve hypotheses of `comparison_of_section_
 ## Retain the prime contribution in the aggregate inequality
 
 [The weighted comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexTwistModels.lean) accepts one inequality for the whole lift schedule. It preserves the positive contribution of the original primes and charges the rounding loss once. The earlier individual price tests still suffice.
+
+## Coprime multiplicative band separation, pigeonhole power proximity, and phase windows outside GRH
+
+[PrimePowerProximity](../../../Derivations/Lean/IPRADerivations/DiophantineNumberTheory/PrimePowerProximity.lean) lifts and generalizes the multiplicative prime-band separation, discrete base-`q` logarithm, pigeonhole power-proximity, log-gap, two-frequency interval-transform floor, and dilation phase-window derivations out of `GRH/Primes/Progressions/` into `DiophantineNumberTheory` (zero `GRH` imports), generalizing distinct primes `p < q` to arbitrary coprime integers `2 ≤ u, v` with `gcd(u, v) = 1`:
+- Coprime power distinctness and `B/(B+1)` multiplicative band separation (`coprime_pow_right`, `unequal_coprime_powers`, `coprime_of_primes_lt`, `unequal_powers`, `multiple_coprime`, `separate_coprime`, `separate`, `unique_in_band`).
+- Cross-product integer-bin bounds (`bins_both`, `bins`), discrete base-`q` logarithm search (`exponent`, `exponent_bounds`, `exponent_mono`), and pigeonhole multiplicative power proximity (`nearby_coprime`, `nearby`) producing `1 ≤ a ≤ H v` and `b ≤ H v` with `u^a ≠ v^b`, `H u^a < (H + 1) v^b`, and `H v^b < (H + 1) u^a`.
+- Cleared log-gap bounds (`delta_bounds_coprime`, `delta_bounds_pair`), two-frequency interval-transform floors (`transform_floor_of_coprime`, `transform_floor_of_primes`), and `[2πk - 1/2, 2πk + 1/2]` dilation phase-window geometry (`window_width_bounds`, `window_gap_bounds`, `cosine_floor_three_quarters`, `phase_window_count_lower`).
+- The six foundational `GRH/Primes/Progressions/` modules (`OrdinaryPrimeBands`, `OrdinaryPrimePowerBins`, `OrdinaryPrimePowerScale`, `OrdinaryPrimePowerColors`, `OrdinaryPrimePowerCancel`, and `OrdinaryPrimePowerGap`, dropping the latter's `ComparatorProgressionCount` import) now delegate directly to `PrimePowerProximity`.
