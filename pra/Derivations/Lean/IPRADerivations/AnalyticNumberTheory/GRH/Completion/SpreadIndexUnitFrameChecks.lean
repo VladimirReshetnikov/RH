@@ -81,7 +81,7 @@ theorem unit_comparison (u v : PTm 1)
     Y b.filling R (unit_basis_size a P r Y) hi hr hx hb hn rank
     (stores_right B (segment Y a.support r (pred a.degree))) hf p hR
 
-theorem unit_frame (z : Rates) (v : PTm 1)
+theorem unit_frame (z : Rates) (v u : PTm 1)
     (hi : Γ ⊢[PRAAx] lt i a.degree) (pos : Γ ⊢[PRAAx] le one r)
     (hr : Γ ⊢[PRAAx] le r a.columns) (hx : Γ ⊢[PRAAx] le one a.support)
     (hb : Γ ⊢[PRAAx] le one a.rows) (hn : Γ ⊢[PRAAx] le one a.coordinates)
@@ -90,16 +90,17 @@ theorem unit_frame (z : Rates) (v : PTm 1)
     (conj : Γ ⊢[PRAAx] Pairing.witness a.generator C a.degree i v) :
     let M := pairedCut a L C r Y
     let f := pairedBasis a L C r
-    let u := unitMesh a L C r Y b U z
+    (Γ ⊢[PRAAx] le (unitMesh a L C r Y b U z) u) →
     (Γ ⊢[PRAAx] gramFloor f M r u i U) →
     (Γ ⊢[PRAAx] frameChecks f M r b (unitLoss a b) (unitHeight a L C r Y b U) u i) := by
-  intro M f u floor
+  intro M f late floor
   have ha := source_of_field a L r field
   have hu : Γ ⊢[PRAAx] le (advanceGrid a M b.filling (unitLoss a b)
-      (unitHeight a L C r Y b U)) u := le_trans (le_add_left _ _) (le_add_right _ _)
+      (unitHeight a L C r Y b U)) u := le_trans (le_add_left _ _) (le_trans (le_add_right _ _) late)
   have h := frame_of_gram f M r b.filling (unitLoss a b) (unitHeight a L C r Y b U)
     u i U ha (le_trans pos hr) hx hr hf hi hu (le_refl _) floor
-  have cmp := unit_comparison a L C r Y b U i u v hi hr hx hb hn ha.andE₂.andE₂ hf conj (le_add_left _ _)
+  have cmp := unit_comparison a L C r Y b U i u v hi hr hx hb hn ha.andE₂.andE₂ hf conj
+    (le_trans (le_add_left _ _) late)
   exact .andI hi (.andI hu (.andI h.andE₁ (.andI h.andE₂ cmp)))
 
 #print axioms unit_comparison

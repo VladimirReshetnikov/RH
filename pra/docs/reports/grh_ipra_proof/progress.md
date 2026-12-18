@@ -10348,3 +10348,7 @@ The equations for the single forms and the read of the source carry the curve an
 ## Transfer rank from an earlier observation
 
 [Both samples recover the same polynomial block](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleCompareGrid.lean) and can use the same root label. [Rank and sufficient resolution at one grid](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleEarlierRank.lean) therefore give an explicit determinant floor at every later grid. Finding such an initial grid for the actual input is still required.
+
+## Use the conjugation grid to choose the determinant floor
+
+[The paired orbit](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexPairedGrid.lean) takes the earlier rank and precision check at the grid used for conjugation. [The scalar comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexTwistTarget.lean) computes the reciprocal determinant bound and extends the working mesh past that grid. Existence of an initial sample passing the rank and precision checks remains open.

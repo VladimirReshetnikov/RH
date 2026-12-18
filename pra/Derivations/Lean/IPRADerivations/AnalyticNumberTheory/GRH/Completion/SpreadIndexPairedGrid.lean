@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeSampleEarlierRank
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexPairedOrbit
 
 /-! # Pay the frame and the mesh together for the orbit with partners -/
@@ -12,7 +13,8 @@ open_ipra
 open PrimeRemainderPairedSourceConfiguration (Inputs)
 open TerminalGramProducer (Rates)
 open TerminalLatticeSample (Margins grid pairedBasis pairedCut unitData withUnitEntry unitLoss
-  unitHeight unitMesh gramFloor frameChecks fieldInput)
+  unitHeight unitMesh earlierDenominator earlierRank frameChecks fieldInput gram_floor_of_earlier
+  source_of_field)
 
 variable {Γ : List (Fm PTm 1)} (w : OrbitWitness) (S : Inputs) (t D C : PTm 1)
 
@@ -29,7 +31,7 @@ private theorem has_grid (a : TerminalTraceGram.Data 1) (L r Y : PTm 1)
   le_trans (le_add_right _ _) (le_add_right _ _)
 
 theorem paired_grid (r : PTm 1) (er : r = w.selectedRank S t D)
-    (z : Rates) (b : Margins) (U i j : PTm 1)
+    (z : Rates) (b : Margins) (i j : PTm 1)
     (hi : Γ ⊢[PRAAx] lt i w.profile.degree)
     (hn : Γ ⊢[PRAAx] le one w.profile.coordinates)
     (hb : Γ ⊢[PRAAx] le one w.profile.rows)
@@ -45,21 +47,28 @@ theorem paired_grid (r : PTm 1) (er : r = w.selectedRank S t D)
     let F := O.twistBasis S t D
     let a := unitData F O.frame.cut
     let L := withUnitEntry F O.frame.cut (O.twistSegment S t D)
-    let u := unitMesh w.profile w.frame.cut C r Y b U z
+    let U := earlierDenominator a L r j i
+    let u := unitMesh w.profile w.frame.cut C r Y b U z + j
     let V := unitHeight w.profile w.frame.cut C r Y b U
-    (Γ ⊢[PRAAx] gramFloor a L r u i U) →
+    (Γ ⊢[PRAAx] earlierRank a L r b.filling j i) →
     (Γ ⊢[PRAAx] fieldInput a L r) ∧
     (Γ ⊢[PRAAx] le (grid a L r z b) u) ∧
     (Γ ⊢[PRAAx] frameChecks a L r b (unitLoss w.profile b) V u i) := by
   subst r
-  intro O Y F a L u V floor
+  intro O Y F a L U u V early
+  have late : Γ ⊢[PRAAx] le (unitMesh w.profile w.frame.cut C (w.selectedRank S t D) Y b U z) u :=
+    le_add_right _ _
+  have ha := source_of_field w.profile w.frame.cut _ field
+  have hx := w.support_positive S t D orbit rank.andE₁
+  have floor := gram_floor_of_earlier a L _ b.filling u j i ha hb hx rank.andE₂ fill hi
+    (le_add_left _ _) early
   have ea : a = _ := paired_data w S t D C
   have eL : L = _ := paired_segment w S t D C
-  refine ⟨?_,?_,paired_frame w S t D C z b U i j hi hn hb orbit rank field fill conj floor⟩
+  refine ⟨?_,?_,paired_frame w S t D C z b U i j u hi hn hb orbit rank field fill conj late floor⟩
   · rw [field_eq a w.profile L w.frame.cut _ rfl rfl]
     exact field
   · rw [ea,eL]
-    exact has_grid C w.profile w.frame.cut _ Y b U z
+    exact le_trans (has_grid C w.profile w.frame.cut _ Y b U z) late
 
 #print axioms paired_grid
 

@@ -50,7 +50,7 @@ theorem paired_segment :
   rw [paired_rank, paired_columns]
   rfl
 
-theorem paired_frame (z : Rates) (b : Margins) (U i j : PTm 1)
+theorem paired_frame (z : Rates) (b : Margins) (U i j u : PTm 1)
     (hi : Γ ⊢[PRAAx] lt i w.profile.degree)
     (hn : Γ ⊢[PRAAx] le one w.profile.coordinates)
     (hb : Γ ⊢[PRAAx] le one w.profile.rows)
@@ -68,16 +68,16 @@ theorem paired_frame (z : Rates) (b : Margins) (U i j : PTm 1)
     let F := O.twistBasis S t D
     let a := unitData F O.frame.cut
     let L := withUnitEntry F O.frame.cut (O.twistSegment S t D)
-    let u := unitMesh w.profile w.frame.cut C r Y b U z
     let V := unitHeight w.profile w.frame.cut C r Y b U
+    (Γ ⊢[PRAAx] le (unitMesh w.profile w.frame.cut C r Y b U z) u) →
     (Γ ⊢[PRAAx] gramFloor a L r u i U) →
     (Γ ⊢[PRAAx] frameChecks a L r b (unitLoss w.profile b) V u i) := by
-  intro O Y r F a L u V floor
+  intro O Y r F a L V late floor
   have ea : a = pairedBasis w.profile w.frame.cut C r := paired_data w S t D C
   have eL : L = pairedCut w.profile w.frame.cut C r Y := paired_segment w S t D C
   rw [ea, eL] at floor ⊢
-  exact unit_frame w.profile w.frame.cut C r Y b U i z j hi rank.andE₁ rank.andE₂
-    (w.support_positive S t D orbit rank.andE₁) hb hn field fill conj floor
+  exact unit_frame w.profile w.frame.cut C r Y b U i z j u hi rank.andE₁ rank.andE₂
+    (w.support_positive S t D orbit rank.andE₁) hb hn field fill conj late floor
 
 #print axioms paired_frame
 
