@@ -9268,3 +9268,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Test the estimated determinant against the price
 
 [The scaled price test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryGramPrice.lean) replaces the selected determinant by a bound divided by the positive metric determinant. This keeps the full signed volume correction. Either the automatic trace estimate or a supplied spectral bound suffices.
+
+## Lower bound the local Gram charge
+
+[A valuation inequality](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalReaderGramFloor.lean) bounds the combined price of the Gram determinant and the reader using any clearing matrix for the measured basis. The greedy specialization uses the local step budget. This supplies a necessary estimate for testing proposed readers.
