@@ -10252,3 +10252,7 @@ Seven modules under `TowerPrescribedPoly` were compiled into the local cache for
 [TerminalNullCouplingThetaTowerCyclotomicForms](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerCyclotomicForms.lean): `tower_form_sums_of_computed_field`, `tower_form_sums_of_cyclotomic_field`. Hypotheses of the second: conditions on sizes, an inverse of the unit of the relation, and the equations for the single forms (`homFormInputs`). `computed_field_routes` and `field_sequence_lead` were factored out of `tower_projection_of_computed_field`.
 
 The equations for the single forms carry the curve and are not produced.
+
+## Test two maxima on the original pool
+
+[The two maxima](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalDualPeak.lean) give a necessary and sufficient test for the dual coordinate bounds when the dimensions are positive. [The scalar comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexTwistTarget.lean) uses this product and the resulting uniform Gram price. The original pool must still satisfy the numerical bounds.

@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexTwistModels
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexTwistPool
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexPairedGrid
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexTwistPrice
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateHeckeWindowTotal
@@ -93,7 +94,7 @@ theorem scalar11_of_paired_orbit (O₀ : OrbitWitness)
     let Y := O₀.selectedBasis S t D
     let u₀ := unitMesh O₀.profile O₀.frame.cut C r Y b U₀ f
     (Γ ⊢[PRAAx] O₀.orbitData S t D) → (Γ ⊢[PRAAx] fieldInput O₀.profile O₀.frame.cut r) →
-    (Γ ⊢[PRAAx] O.twistSides S t D u₀ K fill R₀ W₀ c v) → (Γ ⊢[PRAAx] gramFloor a L r u₀ i U₀) →
+    (Γ ⊢[PRAAx] O.initialSides S t D u₀ K fill R₀ W₀ c v) → (Γ ⊢[PRAAx] gramFloor a L r u₀ i U₀) →
     (Γ ⊢[PRAAx] T₀.tests a₀ o r U H N) →
     (Γ ⊢[PRAAx] le d.F.count (pairs o.lifts (auxiliaryRank x))) →
     (Γ ⊢[PRAAx] le d.H.count (pairs o.lifts (auxiliaryRank x))) →
@@ -130,9 +131,11 @@ theorem scalar11_of_paired_orbit (O₀ : OrbitWitness)
     left right sources places hM hq hp pairTests
   have lifts := I₁.liftTests_of_total R S t M D r z F.columns q₁ q₂ X Y₀ flag coordinates
     right sources.andE₁ sources.andE₂ places hM hq hp qwin pwin odd classes flags pair aux ram comp
+  let W₁ := LeanProofs.IPRA.Analysis.RationalColumnMass.radius O.maps.target W₀
+  have upper := O.sides_of_initial S t D u₀ K fill R₀ W₀ c v orbit sides
   exact scalar11_of_twists S t seed O c v T₀ d E q₁ q₂ (I₀.withMinimum S t M D z)
-    B Z u w fill J V u₀ i R₀ W₀ left right
-    sources large div hq hp qwin pwin sizes orbit h.1 h.2.1 sides h.2.2 cols arch.1 arch.2.1
+    B Z u w fill J V u₀ i R₀ W₁ left right
+    sources large div hq hp qwin pwin sizes orbit h.1 h.2.1 upper h.2.2 cols arch.1 arch.2.1
     countF countH energy tailTests tests lifts pairTests
 
 #print axioms scalar11_of_paired_orbit

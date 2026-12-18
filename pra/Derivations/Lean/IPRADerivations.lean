@@ -5010,6 +5010,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexTwistModel
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexPairedOrbit
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexPairedGrid
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexTwistPrice
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexTwistPool
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexTwistTarget
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexComparison
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.EffectiveIndexScan
@@ -14680,6 +14681,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSelectedMass
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGreedyMass
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalColumnBox
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalOrbitMass
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalDualPeak
 import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianColumnTransfer
 import IPRADerivations.Analysis.LinearAlgebra.Gram.CrossGramCauchySchwarz
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramChange
