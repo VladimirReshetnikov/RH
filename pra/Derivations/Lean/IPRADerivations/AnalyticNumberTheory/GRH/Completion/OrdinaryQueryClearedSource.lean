@@ -87,7 +87,7 @@ def inputShape :=
     (u.s*two ≐ SpreadColumnBasis.sumWidth a.shape a.rows a.cell (pw (succ z) f * a.classes)) ⋏
     le a.rows (f*a.size) ⋏ SpreadColumnBasis.boxesByColour a.shape a.cell f a.box
 
-private theorem raw_formula :
+theorem raw_formula :
     u.rawSource r =
       (let e := querySpan r u.data.projection.span
        let S := r.movingInputs

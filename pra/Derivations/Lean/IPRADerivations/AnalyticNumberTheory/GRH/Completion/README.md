@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,427 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,429 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -186,6 +186,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Discharge the source tests at both ordinary queries](OrdinaryQuerySeededSource.lean) using paired copies of the singleton cell. The global estimates remain hypotheses.
 [Choose the full coordinate bases and impose the identity rows](OrdinaryQueryCoordinateSource.lean). Two translation tests now supply the measurements and the retained Gram test.
 [Derive the orbit before setting determinant prices](OrdinaryQueryGlobalInputs.lean), then [install the computed prices without changing the source or the moments](OrdinaryQueryPricedSource.lean).
+[Transfer the three moment tests from the original input](OrdinaryQueryAmbientSource.lean) and [apply the selected determinant prices at both requests](OrdinaryQueryAmbientPrices.lean).
 [Sum the box counts by colour and compute the explicit short basis constant](SpreadBasisSourceDegree.lean). The theorem `tested_source` in [the orbit test](SpreadCyclicOrbitTests.lean) takes one local cost bound before translations.
 [The cutoff budget](OrdinaryQueryCutoffBudget.lean) pays for every residue matrix code at the two chosen primes and the factor b^40.
 [The pointwise cutoff test](OrdinaryQueryPointwiseCutoff.lean) applies to any filtered enumeration of the residue matrices. Only unlisted outputs need a Hilbert–Schmidt estimate.

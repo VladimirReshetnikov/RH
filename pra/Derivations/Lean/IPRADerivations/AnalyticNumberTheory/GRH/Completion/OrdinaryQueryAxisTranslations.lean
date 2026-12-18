@@ -51,6 +51,17 @@ def translationLevel (side : Bool) :=
     unitaryEntries (T side) keep s e.q e.p e.d e.f (t side) x y ⋏
     retainedTranslations side U (T side) keep W e.N s e.q e.p e.d e.f b u (t side) x y
 
+theorem translation_congr (side : Bool) {Γ : List (Fm PTm 1)} {Z : PTm 1}
+    (eq : Γ ⊢[PRAAx] W ≐ Z) (h : Γ ⊢[PRAAx] translationLevel r w W s T t side) :
+    Γ ⊢[PRAAx] translationLevel r w Z s T t side := by
+  dsimp only [translationLevel] at h ⊢
+  ipra_rw [eq] at h using [RationalArgmin.subst_rationalLE,RationalArithmetic.subst_multiply,
+    GaussianMatrixEnergy.subst_secondMoment,RationalProjectedEnergy.ProjectionData.subst_rawData,
+    GaussianMatrixEnergy.subst_retainedTranslations]
+  exact h
+
+#print axioms translation_congr
+
 theorem errors_of_translations (side : Bool)
     (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) r.N)
     (h : [r.supplyGuard r.tailOrder] ⊢[PRAAx] translationLevel r w W s T t side) :
