@@ -2,7 +2,7 @@
 
 Back to [`AnalyticNumberTheory/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **96 Lean modules** across 6 subdirectories. Classical arithmetic functions in iPRA: Dirichlet convolution algebra, divisor sums, prime-power factorization and valuations, von Mangoldt's function, Möbius/Mertens/Liouville identities, and Euler's totient.
+This directory contains **100 Lean modules** across 7 subdirectories. Classical arithmetic functions in iPRA: Dirichlet convolution algebra, divisor sums, prime-power factorization and valuations, von Mangoldt's function, Möbius/Mertens/Liouville identities, and Euler's totient.
 
 ## Subdirectories
 
@@ -10,9 +10,10 @@ This directory contains **96 Lean modules** across 6 subdirectories. Classical a
 |---|---:|---|
 | `Convolution/` | 9 | Dirichlet convolution commutativity, associativity, multiplicativity, signed algebra, and summatory identities. |
 | `DivisorSums/` | 15 | Divisor hyperbola identities, multiplicativity and prime-power formulas for τ, σ, and σ_r, and parity of τ. |
-| `Factorization/` | 28 | [Factorial prime support](Factorization/FactorialSupport.lean), prime-power valuations, [cancellation modulo a prime power](Factorization/PrimePowerCancellation.lean), gcd/lcm valuation laws, radical, binomial lcm, and factor traces. |
+| `Factorization/` | 30 | [Factorial prime support](Factorization/FactorialSupport.lean), prime-power valuations, [cancellation modulo a prime power](Factorization/PrimePowerCancellation.lean), gcd/lcm valuation laws, radical, binomial lcm, factor traces, [scaling a gcd](Factorization/ScaledGcd.lean) and [counting simultaneous multiples](Factorization/ComplementaryDivisors.lean). |
 | `Mangoldt/` | 6 | Von Mangoldt Λ identities, factorial/harmonic Λ sums, and Möbius–Mangoldt relations. |
-| `Mobius/` | 14 | Möbius cancellation and inversion, multiplicativity, Mertens recursions/bounds, and Liouville λ. |
+| `Mobius/` | 15 | Möbius cancellation and inversion, multiplicativity, Mertens recursions/bounds, Liouville λ and the [coprimality mask](Mobius/CoprimeMask.lean). |
+| `Ramanujan/` | 1 | [Divisor coefficients for a periodic Ramanujan sum](Ramanujan/Trace.lean). |
 | `Totient/` | 24 | Euler's totient φ: Euler product, divisor sum ∑ φ(d) = n, totatives, and gcd-fiber sums. |
 
 ## Catalog

@@ -8508,3 +8508,7 @@ Compiled alone against a cache built from the tree at `7fb623a1d` plus older obj
 ## Share inverse and Euler calculations for monic quotients
 
 [Verify the inverse coefficients](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicInverseCheck.lean), [recover a constant from the Euler rows](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicEulerConstant.lean) and [preserve nonzero products and powers](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicNonzero.lean) in the shared polynomial library. The corrected Gram specialization stays in GRH.
+
+## Compare simultaneous multiples of complementary divisors
+
+The [Möbius expansion of the coprimality mask](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Mobius/CoprimeMask.lean) and the [Ramanujan coefficients](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/Trace.lean) are shared arithmetic. For `P = ax = by > 0`, [duality](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Factorization/ComplementaryDivisors.lean) gives `xy count(P,x,y) = P count(P,a,b)` for simultaneous multiples in one period.

@@ -25,7 +25,7 @@ where this calculation is needed.
 
 | Subdirectory | Lean files | Focus |
 |---|---:|---|
-| `Cofactors/` | 13 | Minor determinants, clearing, bounds, and cofactor annihilator vectors. |
+| `Cofactors/` | 14 | Minor determinants, clearing, bounds, and cofactor annihilator vectors. |
 | `Determinants/` | 93 | Laplace/last-row expansions, special matrices, and determinant sign transport. |
 | `DifferenceTensor/` | 44 | Signed tensor differences on finite grids, line sums, entry bounds, Gaussian denominator clearing and full column rank. |
 | `Fillings/` | 38 | Selected minors, their polynomial expansions and the Cauchy–Binet formula for products with varying column heights. |

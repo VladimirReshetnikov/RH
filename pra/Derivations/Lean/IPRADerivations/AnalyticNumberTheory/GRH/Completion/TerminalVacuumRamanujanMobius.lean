@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.JacobiCoprimeMobius
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mobius.CoprimeMask
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadClassPrice
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterRootObservation
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.QSumTactics

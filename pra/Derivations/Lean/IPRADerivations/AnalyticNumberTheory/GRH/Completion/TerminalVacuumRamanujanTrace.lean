@@ -15,8 +15,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalVacuumRamanujanTrace
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (muP muN mu_parts_le_one)
-open LeanProofs.IPRA.Signum (sg sg_zero)
 open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono_one)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_radius_mono_same)
 open GaussianRationalFubini (column columnFirst)
@@ -27,61 +25,12 @@ open GaussianRationalPowerDifference (distance_refl_zero)
 open GaussianRationalRoundedPower (distance_mul_left_one)
 open GaussianRationalFiniteSum (sum)
 open GaussianFastValueCut (distance_difference_same)
-open JacobiCoprimeMobius (coefficient subst_coefficient positiveMobius negativeMobius)
+open JacobiCoprimeMobius (coefficient subst_coefficient)
 open TerminalVacuumRamanujanMobius (matrix trace data subst_data divisor_expansion)
 open TerminalVacuumRamanujanCycle (amount subst_amount fitting_divisor comparison)
 open TerminalVacuumRamanujanSchedule (charge charge_mono errorBits phase paid)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-def mobius (positive : Bool) : PTm 2 := if positive then positiveMobius else negativeMobius
-
-def contribution (positive : Bool) (P k d : PTm n) := coefficient (mobius positive) P d * amount (quo P d) k
-
-def partBody (positive : Bool) : PTm 2 :=
-  contribution positive (fstT (var 1)) (sndT (var 1)) (var 0)
-
-def part (positive : Bool) (P k : PTm n) := ap2 (sumF (partBody positive)) (succ P) (pairT P k)
-
-def signed (P k : PTm n) : ZT n := ⟨part true P k,part false P k⟩
-
-ipra_subst contribution [subst_coefficient,subst_amount]
-ipra_subst part
-ipra_subst signed [ZT.subst,subst_part]
-
-/-- Read the exact integer term of either Möbius fold. -/
-theorem part_at (side : Bool) (P k d : PTm n) :
-    Γ ⊢[PRAAx] inst2 (partBody side) d (pairT P k) ≐ contribution side P k d := by
-  ipra_eval [partBody,subst_contribution]
-
-private theorem coefficient_cap (side : Bool) (P d : PTm n) :
-    Γ ⊢[PRAAx] le (coefficient (mobius side) P d) one := by
-  have cap := mu_parts_le_one (Γ := Γ) (succ P) d
-  have mask := Common.mul_le_mul (Γ := Γ) (Common.sg_le_one d) (Common.eqb_le_one (rem P d) zero)
-  have bound : Γ ⊢[PRAAx] le (inst2 (mobius side) d (succ P)) one := by
-    cases side
-    · have read : Γ ⊢[PRAAx] inst2 (mobius false) d (succ P) ≐ muN (succ P) d := by
-        simpa [mobius,negativeMobius,inst2] using (Prf.eqRefl (Γ := Γ) (Ax := PRAAx) (muN (succ P) d))
-      exact le_congr read.eqSymm (.eqRefl one) (le_trans (le_add_left _ _) cap)
-    · have read : Γ ⊢[PRAAx] inst2 (mobius true) d (succ P) ≐ muP (succ P) d := by
-        simpa [mobius,positiveMobius,inst2] using (Prf.eqRefl (Γ := Γ) (Ax := PRAAx) (muP (succ P) d))
-      exact le_congr read.eqSymm (.eqRefl one) (le_trans (le_add_right _ _) cap)
-  unfold coefficient
-  exact le_congr (.eqRefl _) ((Common.mul_one_right (one*one)).eqTrans (one_mul one))
-    (Common.mul_le_mul mask bound)
-
-theorem coefficient_zero_index (side : Bool) (P d : PTm n) (hd : Γ ⊢[PRAAx] d ≐ zero) :
-    Γ ⊢[PRAAx] coefficient (mobius side) P d ≐ zero := by
-  unfold coefficient
-  have zeroMask := (congrMul ((Common.congrSg hd).eqTrans sg_zero) (.eqRefl (eqb (rem P d) zero))).eqTrans
-    (zero_mul _)
-  exact (congrMul zeroMask (.eqRefl _)).eqTrans (zero_mul _)
-
-theorem coefficient_nondivisor (side : Bool) (P d : PTm n) (hd : Γ ⊢[PRAAx] neg (rem P d ≐ zero)) :
-    Γ ⊢[PRAAx] coefficient (mobius side) P d ≐ zero := by
-  unfold coefficient
-  have zeroMask := (congrMul (.eqRefl (LeanProofs.IPRA.Signum.sg d)) (eqb_of_ne hd)).eqTrans (mul_zero _)
-  exact (congrMul zeroMask (.eqRefl _)).eqTrans (zero_mul _)
 
 private theorem column_error (side : Bool) (p P k d t : PTm n)
     (hP : Γ ⊢[PRAAx] le one P) (late : Γ ⊢[PRAAx] le (phase P t) p) :

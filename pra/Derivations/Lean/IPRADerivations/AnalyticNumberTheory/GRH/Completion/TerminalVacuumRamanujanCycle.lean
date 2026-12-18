@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Ramanujan.Trace
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterAdditiveCycleCancellation
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterRootPhaseArithmetic
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RetainedCyclicCharacter
@@ -47,11 +48,8 @@ def body : PTm 2 :=
 
 def divisorCycle (p P F d k : PTm n) := sum body F (data p P d k)
 
-def amount (F k : PTm n) := F*eqb (rem k F) zero
-
 ipra_subst data
 ipra_subst divisorCycle [GaussianRationalFiniteSum.subst_sum]
-ipra_subst amount
 
 private theorem root_congr {p P P' r r' : PTm n} (hP : Γ ⊢[PRAAx] P ≐ P')
     (hr : Γ ⊢[PRAAx] r ≐ r') : Γ ⊢[PRAAx] rootSample p P r ≐ rootSample p P' r' := by
@@ -86,21 +84,6 @@ theorem cycle_row_at (p F k i : PTm n) :
     subst_ap2,PTm.subst_mul,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
   ipra_congr (rootSample (var 0) (var 1) (var 2) : PTm 3)
     with [hp,hP,congrAp2 remF (congrMul hk (.eqRefl i)) hP] using [subst_rootSample]
-
-theorem fitting_divisor (P d : PTm n) (hP : Γ ⊢[PRAAx] le one P)
-    (hd : Γ ⊢[PRAAx] le one d) (divides : Γ ⊢[PRAAx] rem P d ≐ zero) :
-    let F := quo P d
-    Γ ⊢[PRAAx] le one F ⋏ le F P ⋏ P ≐ d*F := by
-  intro F
-  have pos := Common.pos_of_one_le hd
-  have size := (div_mod_at (x := P) pos).andE₁.eqTrans
-    ((congrAdd (.eqRefl (d*F)) divides).eqTrans (add_zero (d*F)))
-  have small := Division.quo_le_self (x := P) pos
-  have nonzero : Γ ⊢[PRAAx] le one F := by
-    refine .orE (zero_or_succ F) ?_ (Order.zero_lt_of_eq_succ Prf.hyp0)
-    have empty := size.wk.eqTrans ((congrMul (.eqRefl d) Prf.hyp0).eqTrans (mul_zero d))
-    exact .botE _ (lt_zero_absurd _ (le_congr (.eqRefl _) empty hP.wk))
-  exact .andI nonzero (.andI small size)
 
 /-- Rescaling the modulus and argument together gives an exact
 finite-sample identity, without taking a complex limit. -/
