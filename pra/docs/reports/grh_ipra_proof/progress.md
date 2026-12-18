@@ -9556,3 +9556,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Apply a common multiplier once
 
 [Signed transfer](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeTransfer.lean) charges the finite error only for the added row. [The compression criterion](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalLiftTransfer.lean) allows the comparison matrix and lattice to vary with the prime below a cutoff covering the multiplier denominator.
+
+## Retain a reserve in each inverse Hecke estimate
+
+[The inverse calculation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeInverse.lean) keeps twice the unused ramified cost for each rank. [One lift](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeLift.lean) can use this for multiplier transfers. The five families of arithmetic estimates remain premises.
