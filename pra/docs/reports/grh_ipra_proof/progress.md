@@ -9132,3 +9132,7 @@ For an invertible irreducible companion of degree `d` and positive multiplicity 
 ## Remove the separate address hypotheses
 
 [The total decoder](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalAddressDecoder.lean) extends the list through its last decoder position. [The ordinary query](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryBoundedInput.lean) obtains all addresses from the field and orbit without a length hypothesis. [Reflection](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryReflectedCaps.lean) still requires the reference Gram floor, generator and rate inputs.
+
+## Price the two radii with the scalar corrections
+
+[The four-factor product](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateRadiiProduct.lean) has total rounding error bounded by `4*(u+1)` for `u` auxiliary columns. [The integer budget test](../../../Derivations/Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalLogarithmBudget.lean) gives sufficient and necessary natural inequalities, separated by the accumulated error and one extra ceiling unit. The inequalities for the actual samples still need proofs.

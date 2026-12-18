@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,508 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,510 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -160,6 +160,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Compute the two selected block multipliers](SpreadIndexUniformPrices.lean) and [read back their determinant contribution](SpreadIndexUniformReadback.lean). [Compare the measured bases](SpreadIndexUniformBasis.lean) at the [cost of the reader](SpreadIndexUniformCosts.lean).
 [Verify the local correction](SpreadIndexUniformLocal.lean) [at every prime](SpreadIndexUniformPrime.lean), [assemble the readings](SpreadIndexUniformOrbit.lean) and [derive the regular checks](SpreadIndexUniformWitness.lean) for [the ordinary Gaussian source](OrdinaryQueryUniformSource.lean).
 [Compute the signed radii](SpreadIndexSignedRadii.lean) and [both scalar labels](SpreadIndexUniformQuote.lean). [Zero local correction rows](TerminalRateZeroCorrections.lean) leave [one geometric estimate](SpreadIndexUniformCaps.lean) in [the ordinary criterion](OrdinaryQueryUniformCaps.lean).
+[Make both rate margins strict](TerminalRateRadii.lean) and [express all four prices by one product](TerminalRateRadiiProduct.lean).
 [Use a lower bound for the reference Gram determinant](TerminalLatticeSampleGramFloor.lean) to [control the inverse and independence](SpreadIndexGramControl.lean).
 [Keep rational support fixed under conjugation](SpreadIndexMirrorBasis.lean), [pair the packet addresses](SpreadIndexMirrorGrid.lean) and [install the comparison on the chosen frame](SpreadIndexMirrorControl.lean).
 [Extend the mirror by the identity](SpreadIndexMirrorPrefix.lean), [verify the rational suffix](SpreadIndexMirrorSuffix.lean) and [compute the calibration from a generator](SpreadIndexMirrorCalibration.lean).

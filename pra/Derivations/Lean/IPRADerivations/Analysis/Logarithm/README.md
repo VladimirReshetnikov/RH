@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **70 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive logarithm: finite series, local/near-one Mercator comparisons, positive-axis values/increments/bounds (including rational-rate `under` calculus and Robin artanh bounds in `RationalLogarithmRate`), right-half-plane charts, and Robin logarithm estimates.
+This directory contains **71 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive logarithm: finite series, local/near-one Mercator comparisons, positive-axis values/increments/bounds (including rational-rate `under` calculus and Robin artanh bounds in `RationalLogarithmRate`), right-half-plane charts, and Robin logarithm estimates.
 
 ## Subdirectories
 
@@ -10,7 +10,7 @@ This directory contains **70 Lean modules** (namespace `LeanProofs.IPRA.Analysis
 |---|---:|---|
 | `FiniteSeries/` | 19 | Exponential composition and finite-series remainders. |
 | `Local/` | 9 | Local logarithm estimates. |
-| `PositiveAxis/` | 18 | Named values, increments, and bounds on the positive real axis including [signed logarithm ceilings](PositiveAxis/Bounds/RationalLogarithmCeiling.lean), [common precision](PositiveAxis/Bounds/RationalLogarithmPrecision.lean), [reciprocal error](PositiveAxis/Bounds/RationalLogarithmReciprocal.lean) and [signed comparisons](PositiveAxis/Bounds/RationalLogarithmComparison.lean). [Combine prices and errors](PositiveAxis/Bounds/RationalLogarithmEnclosures.lean) and [obtain strict rational bounds](PositiveAxis/Bounds/RationalLogarithmGap.lean). |
+| `PositiveAxis/` | 18 | Named values, increments, and bounds on the positive real axis including [signed logarithm ceilings](PositiveAxis/Bounds/RationalLogarithmCeiling.lean), [common precision](PositiveAxis/Bounds/RationalLogarithmPrecision.lean), [reciprocal error](PositiveAxis/Bounds/RationalLogarithmReciprocal.lean) and [signed comparisons](PositiveAxis/Bounds/RationalLogarithmComparison.lean). [Combine prices and errors](PositiveAxis/Bounds/RationalLogarithmEnclosures.lean), [test a signed budget](PositiveAxis/Bounds/RationalLogarithmBudget.lean) and [obtain strict rational bounds](PositiveAxis/Bounds/RationalLogarithmGap.lean). |
 | `RightHalfPlane/` | 15 | Right-half-plane increments, continuity, and Mercator comparisons near one. |
 | `Robin/` | 3 | Logarithm estimates used by the Robin inequality development. |
 
