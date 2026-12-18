@@ -18,7 +18,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRateHeckeBudget
 open_ipra
 open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.Analysis.RationalArithmetic (multiply)
-open LeanProofs.IPRA.Analysis.RationalDivision (reciprocal)
+open LeanProofs.IPRA.Analysis.RationalProductValues (pairedOrder)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open FinalLevelPlaceCount (fullCount)
 open FinalLevelTargetPower (levelPower)
@@ -29,7 +29,7 @@ open PrimeRemainderCofinalPrincipalLevel (cofinalBase cofinal_cutoff_bounds)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
 open PrimeRemainderPlaceWeights (offWeight)
 open SignedGammaWindowSelection.Grid (scalarAt)
-open SignedPrimeHeight (Evaluation Family Projection Scale atIndex at_index indexed binaryPrice
+open SignedPrimeHeight (Family Projection Scale atIndex at_index indexed binaryPrice
   pairDigits digits_fit bound realAt combine row)
 open TerminalDeterminantProduct (units)
 open TerminalGainArchCofinal (level)
@@ -56,7 +56,7 @@ theorem measured_parts (s : Inputs) (x t B D r v : PTm 1) (z : Chart)
     (F G : Family) (i j : PTm 1) (A : NormInput) (P : Projection 2)
     (a u w : PTm 2) (d g Q H U₀ b k : PTm 1)
     (h : ZT 1) (charges Y R : ZB)
-    {q₁ q₂ : PTm 1} {A₁ A₂ : Evaluation} {M₁ M₂ e₁ e₂ : PTm 2}
+    {q₁ q₂ : PTm 1}
     (left : s.leftModulus = num 18480) (right : s.rightModulus = one)
     (srcF : Γ ⊢[PRAAx] source s.leftModulus s.twist)
     (srcG : Γ ⊢[PRAAx] source s.rightModulus s.twist)
@@ -87,10 +87,7 @@ theorem measured_parts (s : Inputs) (x t B D r v : PTm 1) (z : Chart)
     let J := fact o.far*jets s x t B D c.mesh c.horizon
     let Δ := indexed Γ o.lifts
     let Λ := indexed Δ (atIndex n)
-    (Δ ⊢[PRAAx] A₁.observations M₁ e₁ (reciprocal u) (atIndex q₁) (atIndex q₂)
-      (atIndex n) S.index.N S.index.c) →
-    (Δ ⊢[PRAAx] A₂.observations M₂ e₂ w (atIndex q₁) (atIndex q₂)
-      (num 5*atIndex o.lifts) S.index.N S.index.c) →
+    (Δ ⊢[PRAAx] twoAllowances S u w (pairedOrder q₁ q₂ (num 4)) o.lifts n) →
     (Λ ⊢[PRAAx] A.readings S (length o.places) f o.base (offWeight x o.far o.base)
       (auxiliaryRank x) (pw x (num 34)) (fact o.far) c.mesh c.horizon
       (periodAt s x t D c.mesh c.horizon) E H U₀ b k) →
@@ -108,7 +105,7 @@ theorem measured_parts (s : Inputs) (x t B D r v : PTm 1) (z : Chart)
       S.index.N) →
     (Δ ⊢[PRAAx] data₁.parts.tests S data₁.cost data₁.rows T o.placeCount o.lifts
       o.base o.far (auxiliaryRank x) β n J U v) := by
-  intro p o n Z Z₀ data₀ data₁ y c K f E T S β U J Δ Λ aux ram norm price image scalar pair cmp real finite
+  intro p o n Z Z₀ data₀ data₁ y c K f E T S β U J Δ Λ tests norm price image scalar pair cmp real finite
   have places : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) x :=
     le_trans (le_add_right _ _) (le_trans (le_add_right _ _) large)
   have orig : Γ ⊢[PRAAx] dvd (num 18480) s.leftModulus := by
@@ -139,7 +136,7 @@ theorem measured_parts (s : Inputs) (x t B D r v : PTm 1) (z : Chart)
   apply data₀.pad_parts (Z+Z₀)
   exact scheduled_ratio_parts s x t B D r v y (A.calibrated S f H U₀) P a u w d g Q ζ
     h charges Y R left right srcF srcG large div hB bounds hq₁ hq₂ qwin pwin
-    aux ram checked pay.1 image pay.2 pair cmp real finite
+    tests checked pay.1 image pay.2 pair cmp real finite
 
 #print axioms measured_parts
 

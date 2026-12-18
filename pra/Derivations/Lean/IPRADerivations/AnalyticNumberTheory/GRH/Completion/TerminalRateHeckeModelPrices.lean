@@ -19,6 +19,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.Analysis.RationalArithmetic (multiply)
 open LeanProofs.IPRA.Analysis.RationalDivision (reciprocal)
+open LeanProofs.IPRA.Analysis.RationalProductValues (pairedOrder)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open FactorialSupport (ratioBelow below_of_lt ratio_of_below)
 open FinalLevelPlaceCount (fullCount)
@@ -96,6 +97,22 @@ def comparisonTests :=
     (ratioFees I.norm I.projection (succ I.offset) I.ramValue (atIndex n) (atIndex o.lifts))
     (atIndex v)) S.N
 
+/-- Only the two local allowances are used from the ramified families.
+They can be checked directly or derived from the matrix observations. -/
+def allowanceTests :=
+  let x := cutoffCoordinate
+  let p := level s x t D
+  let o := data s x t B p
+  let n := quo o.rank two
+  let Q := I.imageBound
+  let N := atIndex (z.extent o)
+  let c := atIndex z.clearing
+  twoAllowances (scale o z one one one one) I.auxValue I.ramValue
+    (pairedOrder q₁ q₂ (num 4)) o.lifts n ⋏
+  (le one Q ⋏ le Q (pw two (c*atIndex (digits s x t B p)))) ⋏
+  I.projection.tests (atIndex n) N Q ⋏
+  I.comparisonTests d s t B D r z v q₁ q₂
+
 def liftTests :=
   let x := cutoffCoordinate
   let p := level s x t D
@@ -147,7 +164,7 @@ theorem supported_of_pairs (h : Γ ⊢[PRAAx] I.pairTests d s t B D r z v q₁ q
   exact .andI (.andI h₀.andE₁ (.andI h₀.andE₂.andE₁ (.andI h₀.andE₂.andE₂.andE₁
     (.andI h₁.andE₁ (.andI h₂.andE₁ (.andI h₂.andE₂.andE₁ range)))))) h.andE₂
 
-theorem prices_supported
+theorem prices_of_allowances
     (left : s.leftModulus = num 18480) (right : s.rightModulus = one)
     (sources : Γ ⊢[PRAAx] source s.leftModulus s.twist ⋏ source s.rightModulus s.twist)
     (large : Γ ⊢[PRAAx] le (cutoffWithSupply supplyThreshold s t) cutoffCoordinate)
@@ -162,13 +179,13 @@ theorem prices_supported
     let o := data s x t B (level s x t D)
     let Δ := indexed Γ o.lifts
     let Λ := indexed Δ (atIndex (quo o.rank two))
-    (Δ ⊢[PRAAx] I.liftTests d s t B D r z v q₁ q₂) →
+    (Δ ⊢[PRAAx] I.allowanceTests d s t B D r z v q₁ q₂) →
     (Λ ⊢[PRAAx] I.supportedPairs d s t B D r z v q₁ q₂) →
     (Δ ⊢[PRAAx] d.prices s t B D r z v (I.reserved s t B D q₁ q₂)) := by
   intro x o Δ Λ lifts pairs
-  dsimp only [liftTests,comparisonTests] at lifts
+  dsimp only [allowanceTests,comparisonTests] at lifts
   dsimp only [supportedPairs,pairTestsWith] at pairs
-  ipra_rcases lifts as ⟨aux,ram,price,image,cmp,real,finite⟩
+  ipra_rcases lifts as ⟨tests,price,image,cmp,real,finite⟩
   have norm := pairs.andE₁
   have scalar := pairs.andE₂.andE₁
   have pair := pairs.andE₂.andE₂
@@ -192,7 +209,31 @@ theorem prices_supported
   exact measured_parts s x t B D r v z F F d.F.count d.H.count I.norm I.projection I.offset
     I.auxValue I.ramValue I.scaleLeft I.scaleRight I.imageBound H (succ R) (pred S.index.index.N) I.norm.mainNum
     I.compare I.charges I.cost I.rows left right sources.andE₁ sources.andE₂ large div hB degree
-    bounds hq hp qwin pwin aux ram read price image scalar pair cmp real finite
+    bounds hq hp qwin pwin tests read price image scalar pair cmp real finite
+
+theorem prices_supported
+    (left : s.leftModulus = num 18480) (right : s.rightModulus = one)
+    (sources : Γ ⊢[PRAAx] source s.leftModulus s.twist ⋏ source s.rightModulus s.twist)
+    (large : Γ ⊢[PRAAx] le (cutoffWithSupply supplyThreshold s t) cutoffCoordinate)
+    (div : Γ ⊢[PRAAx] dvd s.leftModulus (two*(s.twist+one)))
+    (hB : Γ ⊢[PRAAx] le one B)
+    (degree : Γ ⊢[PRAAx] le one z.degree)
+    (bounds : Γ ⊢[PRAAx] le one D ⋏ le D (TerminalRateSelected.limit s cutoffCoordinate))
+    (hq : Γ ⊢[PRAAx] le two q₁) (hp : Γ ⊢[PRAAx] le two q₂)
+    (qwin : Γ ⊢[PRAAx] le q₁ (pw (cofinalBase s cutoffCoordinate t) (num 11)))
+    (pwin : Γ ⊢[PRAAx] le q₂ (pw (cofinalBase s cutoffCoordinate t) (num 11))) :
+    let x := cutoffCoordinate
+    let o := data s x t B (level s x t D)
+    let Δ := indexed Γ o.lifts
+    let Λ := indexed Δ (atIndex (quo o.rank two))
+    (Δ ⊢[PRAAx] I.liftTests d s t B D r z v q₁ q₂) →
+    (Λ ⊢[PRAAx] I.supportedPairs d s t B D r z v q₁ q₂) →
+    (Δ ⊢[PRAAx] d.prices s t B D r z v (I.reserved s t B D q₁ q₂)) := by
+  intro x o Δ Λ lifts pairs
+  have tests := two_of_observations (m := o.lifts) (n := quo o.rank two)
+    (scale o z one one one one) hq hp lifts.andE₁ lifts.andE₂.andE₁
+  exact I.prices_of_allowances d s t B D r z v q₁ q₂ left right sources large div hB degree bounds
+    hq hp qwin pwin (.andI tests lifts.andE₂.andE₂) pairs
 
 theorem prices
     (left : s.leftModulus = num 18480) (right : s.rightModulus = one)
@@ -216,6 +257,7 @@ theorem prices
   exact I.prices_supported d s t B D r z v q₁ q₂ left right sources large div hB degree bounds
     hq hp qwin pwin lifts (I.supported_of_pairs d s t B D r z v q₁ q₂ pairs)
 
+#print axioms prices_of_allowances
 #print axioms prices_supported
 #print axioms prices
 

@@ -10443,3 +10443,7 @@ The curve rows and the read carry the curve and are not produced. The array with
 ## Primary weights for companions
 
 [First-row uniqueness](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCompanionBound.lean) bounds the number of rectangular intertwiners from a companion matrix. [For a row companion](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteFields/Words/PrimaryCompanion.lean) the primary weight consequently equals its support indicator.
+
+## Realize the projection and both auxiliary allowances
+
+[The plane construction](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckePlanePrices.lean) supplies the prime-window projection and the two valuation allowances. Its inputs are the remaining comparisons and the norms of the selected rows. These still have to be proved for the actual data.
