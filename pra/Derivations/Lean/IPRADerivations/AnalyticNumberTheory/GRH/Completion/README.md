@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,452 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,457 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -157,6 +157,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Choose a single auxiliary multiplier](SpreadIndexGammaScale.lean) and [verify its coefficient bound](SpreadIndexGammaTests.lean) for addresses in the original list.
 [Evaluate primary costs](SpreadIndexPrimaryPrices.lean) and [compute the volume denominator](SpreadIndexVolumeTests.lean) to [verify the local price schedule](SpreadIndexScheduledConstants.lean) for [both constructed ratios](SpreadIndexRegularConstants.lean).
 [Bound the support of primary costs](SpreadIndexPrimaryRange.lean) and [derive both inequalities beyond the cutoff](SpreadIndexOutsideRange.lean).
+[Compute the two selected block multipliers](SpreadIndexUniformPrices.lean) and [read back their determinant contribution](SpreadIndexUniformReadback.lean). [Compare the measured bases](SpreadIndexUniformBasis.lean) at the [cost of the reader](SpreadIndexUniformCosts.lean).
 [Scale the filling to pay both deficits](SpreadIndexAdjustFilling.lean) and [recompute its size bound before pricing the determinant](SpreadIndexAdjustedFrame.lean).
 [Keep the remaining determinant estimates on the adjusted data](SpreadIndexAdjustedPrices.lean) and [apply the transformation to a Gaussian source](OrdinaryQueryAdjustedSource.lean).
 [Apply the filling and price corrections to a verified regular orbit](OrdinaryQueryAdjustedOrbit.lean) independently of the comparison model.

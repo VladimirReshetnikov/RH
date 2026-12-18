@@ -8878,3 +8878,7 @@ Compiled alone against a cache built from the tree at `7fb623a1d` plus older obj
 [TerminalNullCouplingThetaHomExponent](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaHomExponent.lean): `xi_word_row_hom`, `xi_words_hom`, `coupling_exponent_hom`. A coefficient homomorphism to a packet of prime modulus p maps the coupling exponent with coefficients Λ to the coupling exponent of the target packet with the image coefficients (`arrayImage`). `project_xi_words` is the case of the degree-one projection. The application to `towerProjection` is not written.
 
 Both elaborated alone, exit 0, no warnings, standard axioms; the completion module against the cache built from the tree at `7fb623a1d` plus older objects.
+
+## Charge the two selected blocks separately
+
+[The signed costs](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexUniformPrices.lean) give a scalar on each block. Their product raised to the selected rank supplies the volume correction. [The graph estimates](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexUniformBasis.lean) use the same basis on both sides. [The projected weights](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexUniformCosts.lean) only need bounds on the original reader.
