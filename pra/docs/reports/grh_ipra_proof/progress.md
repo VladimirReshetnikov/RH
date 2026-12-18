@@ -10332,3 +10332,7 @@ The equations for the single forms and the read of the source carry the curve an
 ## Pass from primary values to the entire packet on stable translates
 
 [Summing repeated column samples](../../../Derivations/Lean/IPRADerivations/Foundations/SignedSampledColumns.lean) and [reindexing by the upper block](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnParabolicCoset.lean) give the two-sided cancellation. [A single stability test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnStableCoset.lean) suffices to recover both diagonal blocks. The case in which the reversed product moves the subspace remains open.
+
+## Bound specialization loss without factoring a polynomial
+
+[Deflation](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Valuations/NewtonDeflation.lean) forces one Newton coefficient to have small valuation. [Consecutive divided differences](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Valuations/PrimePowerDividedDifferences.lean) pay the summed p-parts of the shifts at the chosen level. The specialization loss is at most 1/C given the local inequalities on the two arrays. Verification of those inequalities for the actual evaluations remains.

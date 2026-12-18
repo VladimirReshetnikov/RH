@@ -2,9 +2,12 @@
 
 Back to [`Analysis/Polynomials/README.md`](../README.md) and [`Analysis/README.md`](../../README.md).
 
-This directory contains **5 Lean modules** (`LeanProofs.IPRA.Analysis.Polynomials.Valuations`). It provides constructive valuation theory inside iPRA (`Prf PRAAx`), outside `GRH/` with zero `GRH` imports.
+This directory contains **9 Lean modules** (`LeanProofs.IPRA.Analysis.Polynomials.Valuations`). It provides constructive valuation theory inside iPRA (`Prf PRAAx`), outside `GRH/` with zero `GRH` imports.
 
 ## Modules
+
+- [Synthetic division](NewtonDeflation.lean) with a high remainder lowers the last minimizing index. [A Newton coefficient](NewtonCoefficientBound.lean) must therefore have small valuation.
+- [Consecutive divided differences](DividedDifferenceComparison.lean) transfer the bound to an evaluation. [At a prime-power radius](PrimePowerDividedDifferences.lean) the summed denominator cost can be made at most 1/C under the local grid conditions.
 
 - [One valuation drop](PrimePowerGaussDrop.lean) bounds the loss from a large last minimizing index when the denominator doubles.
 - [Dyadic blocks](PrimePowerGaussBlocks.lean) make the total loss exceed the initial bound if every level fails.
