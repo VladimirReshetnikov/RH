@@ -9192,3 +9192,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Test each ordinary request on a single fixed rational table
 
 [The conditional result `rh_of_fixed_cosets`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryFixedCosets.lean) eliminates the reciprocal bounds as parameters. At each of the two requests, [the remaining tests](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexFixedEstimates.lean) are positivity of the two prices and the dimensions, full column rank, one norm estimate, and the product comparison. Both matrix tests use exactly the same zero-mesh table. The existence of choices passing the tests remains open.
+
+## Read Gaussian coefficients at a fixed label
+
+[The label of i](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexQuadraticReadback.lean) gives the requested precision for a Gaussian rational and its conjugate at an explicit cost. [The quadratic frame](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexQuadraticFrame.lean) computes the field, substitution and label, leaving the row and coordinate tests and the Gram bound for the frame comparison.

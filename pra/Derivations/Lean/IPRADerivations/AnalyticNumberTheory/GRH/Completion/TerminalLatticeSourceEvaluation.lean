@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Polynomials.Horner.Perturbation.GaussianRationalHornerAccuracy
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeSourceShared
 
 /-! The variation of a polynomial on the fixed root disk controls
@@ -13,37 +14,26 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalLatticeSource
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence_length)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open GaussianRationalHorner (evaluate qmul)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open GaussianRationalHorner (evaluate)
 open GaussianRationalMetric (bounded distanceBounded)
-open GaussianRationalDistanceOrder (distance_radius_mono distance_congr distance_radius_mono_den)
-open GaussianRationalVariableHornerBudget (variation variation_prefix denominator denominator_positive)
-open RationalGaussianEmbedding (embed)
-open TerminalLatticeMixed (scalar bound multiply_error polynomial cap coordinates coordinate_at
-  conjugateValue value_bound)
 open TerminalGeneratorHankel (images)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def accuracy (C H d : PTm n) := succ (variation C H (length C)) * d
+def accuracy (C H d : PTm n) := GaussianRationalVariableHornerBudget.accuracy C H d
 
-ipra_subst accuracy
+ipra_subst accuracy [GaussianRationalVariableHornerBudget.subst_accuracy]
 
 theorem accuracy_positive (C H d : PTm n) (hd : Γ ⊢[PRAAx] le one d) :
     Γ ⊢[PRAAx] le one (accuracy C H d) :=
-  Common.one_le_mul _ _ (Common.one_le_succ _) hd
+  GaussianRationalVariableHornerBudget.accuracy_positive C H d hd
 
 theorem evaluation (C H d x y : PTm n) (hd : Γ ⊢[PRAAx] le one d)
     (hx : Γ ⊢[PRAAx] bounded x H one) (hy : Γ ⊢[PRAAx] bounded y H one)
     (u : Γ ⊢[PRAAx] distanceBounded x y one (accuracy C H d)) :
-    Γ ⊢[PRAAx] distanceBounded (evaluate C x) (evaluate C y) one d := by
-  have h := accuracy_positive C H d hd
-  have t := variation_prefix C H x y one _ (length C) hx hy h u (le_refl _)
-  have j : Γ ⊢[PRAAx] le (accuracy C H d) (denominator C * accuracy C H d) :=
-    le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right _ (denominator_positive _))
-  exact distance_radius_mono _ _ _ _ _ _ h hd (by unfold accuracy; ipra_le sl (zero_le d))
-    (distance_radius_mono_den h j t)
+    Γ ⊢[PRAAx] distanceBounded (evaluate C x) (evaluate C y) one d :=
+  GaussianRationalVariableHornerBudget.evaluation C H d x y hd hx hy u
 
 theorem at_label (F m C d r s i : PTm n)
     (hm : Γ ⊢[PRAAx] le one m) (rank : Γ ⊢[PRAAx] TerminalEulerRank.test F m)

@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Polynomials.Representation.GaussianEmbedding.RationalPolynomialConjugation
 import IPRADerivations.Analysis.Polynomials.CompanionMatrices.RationalMonicQuadraticDomain
 
 /-! Two rational coefficients encode a Gaussian number in the basis
@@ -17,7 +18,7 @@ open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr append 
 open GaussianArctangentCayleyValues (imaginaryPoint)
 open GaussianInverseBinomialRows (negative_product negative_congr)
 open GaussianRationalCartesian (coordinates conjugate)
-open GaussianRationalConjugation (point point_congr point_add point_mul point_embed)
+open GaussianRationalConjugation (point)
 open GaussianRationalHorner (evaluate qadd qmul)
 open GaussianRationalMetric (qnegative)
 open GaussianRationalMonicReduction (singleton singleton_length singleton_lookup)
@@ -82,9 +83,7 @@ theorem opposite_value (P z : PTm n) :
 
 theorem conjugate_value (P z : PTm n) :
     Γ ⊢[PRAAx] point (evaluate (coefficients P two) z) ≐ evaluate (coefficients P two) (point z) :=
-  (point_congr (value _ _)).eqTrans ((point_add _ _).eqTrans ((qadd_congr
-    ((point_mul _ _).eqTrans (qmul_congr (point_embed _) (.eqRefl _))) (point_embed _)).eqTrans
-    (value _ _).eqSymm))
+  RationalPolynomialConjugation.point_value P two z
 
 theorem exact_conjugate (P : PTm n) :
     Γ ⊢[PRAAx] point (evaluate (coefficients P two) imaginaryPoint) ≐
