@@ -8124,3 +8124,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Translation at a specified group element
 
 [Translate on the active fiber](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSupportedTranslation.lean) and [derive the defect and reference identities](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSupportedDefect.lean) at any index satisfying the local covariance assumptions. [The group projection](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSingularCodeFactor.lean) carries conjugation to the corresponding single-level operation.
+
+## Compare nonconsecutive samples with the full family
+
+[Group nonnegative terms by their decoded indices](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalEmbeddedSum.lean) to bound any nonempty subfamily admitting a left inverse. [The same bound holds for squared matrix norms](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalEmbeddedMass.lean). This permits subgroup elements at arbitrary positions in the regular representation.
