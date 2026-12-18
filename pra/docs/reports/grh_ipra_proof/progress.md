@@ -11077,3 +11077,7 @@ The order condition and the slope check over the tower follow from the same stat
 ## Direct tests at the scalar target
 
 [The scalar product theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexProductTarget.lean) now uses one upper bound on a finite product of prime powers and [direct tests](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexTemplateTests.lean) on a template per class and its reflection. At a fixed precision and price the tests are independent of the choice of supplemental indices. The arithmetic witnesses, coefficient rank, template bounds, local conditions and numerical product bound remain open.
+
+## First dependence in a block Krylov matrix
+
+[Bounded search](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedBlockKrylovSearch.lean) selects a positive number of independent blocks such that appending the next block causes dependence. The prefix and append identities are proved for the coded frames.
