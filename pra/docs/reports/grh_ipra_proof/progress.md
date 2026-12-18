@@ -8176,3 +8176,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Recover the correlation bound at the trace scale
 
 [Pass a rational correlation through the Gaussian embedding](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalEmbeddedCorrelation.lean) and [clear the group order in the average](../../../Derivations/Lean/IPRADerivations/Analysis/Integration/RiemannSums/GaussianAverageOrder.lean). [The one-factor estimate scales by the square of the trace dimension](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadClassRationalCorrelation.lean).
+
+## Enumerate strict upper blocks independently of the application
+
+[Pair the outer rows and columns](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitBlockIndex.lean) to give uniform blocks of indices, with [an explicit inverse](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitBlockInverse.lean). The arithmetic of these indices only needs the modular matrix and block sum library.

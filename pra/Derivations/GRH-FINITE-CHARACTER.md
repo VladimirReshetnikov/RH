@@ -474,7 +474,7 @@ of the strict upper blocks.
 * In row $b$, take columns $b+1,\ldots,n-1$.
 
 The two lengths add to $n+k$ independently of $b$. These disjoint
-sets exhaust the allowed entries, so the [index](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBlockIndex.lean)
+sets exhaust the allowed entries, so the [index](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitBlockIndex.lean)
 has $r(n+k)=a$ positions. Interleave the $s$ places at each
 position. Lean checks the addresses [from digits to entries](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBlockAddresses.lean)
 and [back](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBlockReturn.lean).

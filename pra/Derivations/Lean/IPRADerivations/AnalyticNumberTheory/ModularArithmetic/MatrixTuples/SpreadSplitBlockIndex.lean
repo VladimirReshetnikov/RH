@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitDetection
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.Krylov.SpreadKrylovRectangle
+import IPRADerivations.Core.BlockSum
 
 /-! Number the strict upper blocks of sizes 1,…,1,k+1,1,…,1.
 Pair row a of the first r rows with the part of column r+k+1+a
@@ -11,9 +12,6 @@ set_option maxHeartbeats 230000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadSplit
 
 open_ipra exports
-open SpreadSingular
-open LeanProofs.IPRA.Analysis.GaussianRationalPermutationSum
-  (contract subst_contract boundedRange inverseLaw subst_boundedRange subst_inverseLaw)
 open SpreadKrylov (cut cut_before cut_after subst_cut)
 open SpreadDualVolume (upper dimension subst_upper subst_dimension)
 

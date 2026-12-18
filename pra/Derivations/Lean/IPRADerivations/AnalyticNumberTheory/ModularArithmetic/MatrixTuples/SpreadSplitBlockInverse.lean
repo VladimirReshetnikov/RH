@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitBlockEntry
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.SpreadSplitBlockEntry
 
 /-! Read back both kinds of allowed position. In the first r
 rows the inner digit is j+k. For the remaining rows it is i−r.
@@ -10,9 +10,6 @@ set_option maxHeartbeats 355000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadSplit
 
 open_ipra exports
-open SpreadSingular
-open LeanProofs.IPRA.Analysis.GaussianRationalPermutationSum
-  (contract subst_contract boundedRange inverseLaw subst_boundedRange subst_inverseLaw)
 open SpreadKrylov (cut cut_before cut_after subst_cut)
 open SpreadDualVolume (upper dimension subst_upper subst_dimension)
 

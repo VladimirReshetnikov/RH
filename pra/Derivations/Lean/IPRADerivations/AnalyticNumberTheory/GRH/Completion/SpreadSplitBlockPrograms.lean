@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitBlockInverse
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitDetection
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.SpreadSplitBlockInverse
 
 /-! Interleave the s places at every local index. A forbidden
 entry maps past the end of the resulting word. The place,

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitBlockIndex
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.SpreadSplitBlockIndex
 
 /-! Every digit in the rectangular indexing gives a valid strict
 upper block entry and the index of this entry is the original
@@ -10,9 +10,6 @@ set_option maxHeartbeats 310000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadSplit
 
 open_ipra exports
-open SpreadSingular
-open LeanProofs.IPRA.Analysis.GaussianRationalPermutationSum
-  (contract subst_contract boundedRange inverseLaw subst_boundedRange subst_inverseLaw)
 open SpreadKrylov (cut cut_before cut_after subst_cut)
 open SpreadDualVolume (upper dimension subst_upper subst_dimension)
 
