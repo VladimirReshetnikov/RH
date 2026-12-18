@@ -10519,3 +10519,9 @@ The curve rows, the equation for each factor and the read of the product are not
 ## Split a supported Hessenberg splice
 
 [Join the label block and a smaller companion](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSplice.lean) by one superdiagonal entry. [Characterize support](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSpliceSupport.lean) by preservation of the initial block and support of the final companion.
+
+## The entry criterion over the tower
+
+[TerminalNullCouplingThetaTowerRescaledJet](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerRescaledJet.lean): `tower_rescaled_read`, `tower_projected_jet_of_rescaled_rows`, `original_jet_of_rescaled_rows`, `comparison_of_rescaled_rows`. The counterpart over the tower of `comparison_of_rescaled_jet`: one entry equality at each top word in place of the normalized read, with the integrality of p^(d+⌊d/D⌋) G_j.
+
+The curve rows, the factor equations, the integrality bound and the entry equality are not produced.
