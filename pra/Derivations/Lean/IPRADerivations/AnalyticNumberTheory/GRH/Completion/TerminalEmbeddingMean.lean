@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.SignedWeightedColumns
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalCorrectedGain
 
 /-! Average the local bounds over embeddings above a single prime.
@@ -20,8 +21,6 @@ open RationalPrimeValuation (value)
 open TerminalGainFold (weighted)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-def total (A : ZB) (w : PTm 2) (m y : PTm n) := (weighted A w).sum m y
 
 def rows (A E : ZB) (w : PTm 2) (m y : PTm n) (K : ZT n) : Fm PTm n :=
   .all (lt (var 0) (Syn.shift m) ⟶ le one (inst2 w (var 0) (Syn.shift y)) ⟶

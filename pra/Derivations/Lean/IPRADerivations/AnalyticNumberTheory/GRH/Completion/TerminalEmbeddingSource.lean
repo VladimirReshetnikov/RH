@@ -23,19 +23,10 @@ open ValuationMul (val_zero_of_not_dvd)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def fees (E : ZB) (w : PTm 2) (m : PTm 1) : ZB :=
-  let T := total E w (scalarAt m (var 1)) (pairT (var 0) (var 1))
-  ⟨T.pos,T.neg⟩
-
 def packets (a A E : ZB) (w : PTm 2) (m F : PTm 1) (q N x : PTm n) : Fm PTm n :=
   .all (lt (var 0) (Syn.shift N) ⟶ prime (var 0) ⟶
     packet A E w (Syn.shift q) (scalarAt F (Syn.shift x)) (scalarAt m (Syn.shift x))
       (var 0) (pairT (var 0) (Syn.shift x)) (a.val (var 0) (Syn.shift x)))
-
-theorem fees_at (E : ZB) (w : PTm 2) (m : PTm 1) (p x : PTm n) :
-    (fees E w m).val p x = total E w (scalarAt m x) (pairT p x) := by
-  simp only [fees,total,ZB.sum,ZB.val,inst2,subst_ap2,subst_scalarAt,subst_pairT,
-    Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
 
 theorem outside (p q : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (late : Γ ⊢[PRAAx] lt (denominatorOf q) p) :

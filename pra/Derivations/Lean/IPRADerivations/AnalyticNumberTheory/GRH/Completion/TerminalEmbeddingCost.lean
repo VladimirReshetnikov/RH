@@ -83,18 +83,6 @@ theorem at_prime (I G Z : ZB) (u m : PTm 1) (w : PTm 2) (p x : PTm n) :
     ZT.toZ_eq (combined _ _ _ _ _ _ _)]
   simp only [amount,ZT.toZ_add,ZT.toZ_mul,ZT.toZ_ofNat,natEq (read_lift (Γ := Γ) u p x)]
 
-private theorem exchange (A B : ZB) (w : PTm 2) (m x : PTm n)
-    (eq : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift m) ⟶
-      ZT.eq (A.val (var 0) (Syn.shift x)) (B.val (var 0) (Syn.shift x)))) :
-    ZT.toZ Γ (total A w m x) = ZT.toZ Γ (total B w m x) := by
-  apply ZB.toZ_sum_congr
-  ipra_enter [hi]
-  have h := ZT.toZ_eq (eq.allOpen.wk.impE hi)
-  apply ZT.derive
-  simp only [weighted,ZB.toZ_val,inst2_mul,Q.mk_mul,map_mul] at h ⊢
-  rw [← sub_mul,← sub_mul]
-  exact congrArg (· * _) h
-
 variable {Δ : List (Fm PTm 1)}
 
 theorem paid (I G Z : ZB) (u m : PTm 1) (w : PTm 2) (N S D M L : PTm 1) (i g z δ : ZT 1)

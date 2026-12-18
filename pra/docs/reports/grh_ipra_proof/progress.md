@@ -9512,3 +9512,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Bound the real logarithm cost on the chosen mesh
 
 [Binary length](../../../Derivations/Lean/IPRADerivations/Foundations/StrictBinaryLength.lean) bounds [the harmonic numerator](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/PrimeNumberTheorem/Moduli/HarmonicBinaryLength.lean) on every mesh. The [single-lift estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeLog.lean) uses this to pay for the squared logarithm without affecting the signed direction term.
+
+## Read a doubly weighted array by columns
+
+[The transposition identity](../../../Derivations/Lean/IPRADerivations/Foundations/SignedWeightedColumns.lean) allows one weight per entry and a second weight per column. The embedding sum and the family of lift costs can use the same representation.
