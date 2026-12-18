@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **592 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive polynomial algebra and complex root finding (including the Fundamental Theorem of Algebra in iPRA): coefficients, companion matrices, determinants, division, elimination, evaluation, Horner, interpolation, products, root finding, special polynomials, Taylor estimates, translation, and valuations.
+This directory contains **593 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive polynomial algebra and complex root finding (including the Fundamental Theorem of Algebra in iPRA): coefficients, companion matrices, determinants, division, elimination, evaluation, Horner, interpolation, products, root finding, special polynomials, Taylor estimates, translation, and valuations.
 
 [Integer coefficients](Products/RationalIntegerCoefficients.lean) are preserved by convolution and Horner evaluation.
 [Integral buffers](Products/RationalIntegralBuffers.lean) reuse the
@@ -73,7 +73,7 @@ Columns scaled by a polynomial retain integral coefficients for
 [Split the weight on a selected interval](Products/RationalDiagonalPrefix.lean) between the original matrix and a diagonal change. [Preserve that factor through rectangular changes](Products/RationalDiagonalGraph.lean) and [monic compression](Products/RationalDiagonalCompression.lean). [Compute the product of two prefix determinants](Determinants/RationalEmbedding/RationalDiagonalVolume.lean). [Cancel a common scale and evaluate the two valuations](Determinants/RationalEmbedding/RationalDiagonalPrice.lean) using [prescribed signed weights](Products/RationalPrescribedWeight.lean).
 [Prove the quotient domain law in degree one](CompanionMatrices/RationalMonicLinearDomain.lean) and [read constant polynomials on the real axis](Representation/GaussianEmbedding/RationalConstantReadback.lean).
 [Detect nonzero remainders by evaluation](CompanionMatrices/RationalMonicEvaluation.lean) and [derive the domain law from separation](CompanionMatrices/RationalMonicSeparation.lean). [Evaluating at i](Representation/GaussianEmbedding/RationalCartesianPolynomial.lean) gives the [quadratic domain](CompanionMatrices/RationalMonicQuadraticDomain.lean) and [conjugation estimate](CompanionMatrices/RationalGaussianQuadratic.lean). [Identify labels by separation](RootFinding/Deflation/GaussianSeparatedLabels.lean). [Track Horner evaluation errors](Horner/Perturbation/GaussianRationalHornerAccuracy.lean) and [commute evaluation with conjugation](Representation/GaussianEmbedding/RationalPolynomialConjugation.lean).
-[Bound stacked coefficient addresses](Products/RationalAddressRanges.lean) and [transport them across dictionaries](Products/RationalAddressMap.lean). [Bound lookups by an identity dictionary](Products/RationalIdentityLookup.lean). [Preserve initial addresses in an extended list](Products/RationalIdentityAddress.lean). [Preserve every decoded coefficient](Products/RationalAddressDecoder.lean). [Preserve the decoder prefix](Products/RationalDecoderPrefix.lean). [Compose address tables with a dictionary](Products/RationalAddressComposition.lean). [Evaluate binary content](Products/RationalUnitContent.lean) and [compare the prescribed products](Determinants/RationalEmbedding/RationalDiagonalComparison.lean).
+[Bound stacked coefficient addresses](Products/RationalAddressRanges.lean) and [transport them across dictionaries](Products/RationalAddressMap.lean). [Bound lookups by an identity dictionary](Products/RationalIdentityLookup.lean). [Preserve initial addresses in an extended list](Products/RationalIdentityAddress.lean). [Preserve every decoded coefficient](Products/RationalAddressDecoder.lean). [Preserve the decoder prefix](Products/RationalDecoderPrefix.lean). [Compose address tables with a dictionary](Products/RationalAddressComposition.lean). [Evaluate binary content](Products/RationalUnitContent.lean) and [compare the prescribed products](Determinants/RationalEmbedding/RationalDiagonalComparison.lean). [Bound the reader product from below](Determinants/RationalEmbedding/RationalReaderProduct.lean).
 [Bound every entry of a nonempty polynomial list](Products/RationalWeightedList.lean), including indices beyond the end.
 
 The [power basis test](CompanionMatrices/RationalMonicBasisTest.lean)
@@ -88,7 +88,7 @@ using [integer rounding](../../Foundations/SignedRounding.lean).
 | `Annihilators/` | 4 | Polynomial annihilator constructions. |
 | `Coefficients/` | 19 | Finite norms, named coefficients, and coefficient operations/recursions. |
 | `CompanionMatrices/` | 91 | Companion matrix constructions and bounds. |
-| `Determinants/` | 28 | Coefficient selection, error bounds, rational embeddings, and multilinearity. |
+| `Determinants/` | 29 | Coefficient selection, error bounds, rational embeddings, and multilinearity. |
 | `Division/` | 5 | Polynomial division with remainder. |
 | `Elimination/` | 45 | Bivariate Gaussian/rational elimination, Vandermonde, and superelliptic elimination. |
 | `Evaluation/` | 23 | Named polynomial evaluations, majorants, Lipschitz bounds and [search for a nonzero coefficient](Evaluation/RationalCoefficientSearch.lean) from [a nonzero evaluation](Evaluation/RationalCoefficientEvaluation.lean). |

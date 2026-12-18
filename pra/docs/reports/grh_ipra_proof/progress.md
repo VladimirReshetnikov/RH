@@ -9300,3 +9300,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Install the measured estimates on the final assembly
 
 [The actual measured assembly](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexMeasuredBounds.lean) uses the measured matrix to choose its height, radii, precision and mesh. [The mirror estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexMeasuredControl.lean) uses that same matrix. The geometric comparison still assumes the product test.
+
+## Compare both volume estimates with the graph divisor
+
+[The measured Gram lower bound](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMeasuredGramFloor.lean) clears the measured matrix by its graph divisor. [The measured cap](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMeasuredCap.lean) and [the reader cap](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Determinants/RationalEmbedding/RationalReaderProduct.lean) give a necessary comparison with the source volume divided by the square of that divisor.
