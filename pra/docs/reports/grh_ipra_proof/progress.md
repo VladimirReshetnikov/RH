@@ -10730,3 +10730,7 @@ Inputs left: reduced rows per form in the residue packet, the order condition, t
 ## Scalar level comparisons
 
 [The paired orbit theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexTwistTarget.lean) now accepts a single scalar and a list of rational level factors at each prime. The volume test divides by the scalar raised to the column count times the product of the factors. The charges use the valuation of the factor times its correction. Construction of the factors and the cyclic comparison tests remain open.
+
+## Sparse matrix polynomials
+
+[Collecting matrix monomials](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Horner/SparseMatrices/Evaluation.lean) into a coefficient table preserves integrality and evaluation. This includes repeated powers and an empty list, as needed when treating one coordinate at a time.

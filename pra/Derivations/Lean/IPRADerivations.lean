@@ -22160,6 +22160,10 @@ import IPRADerivations.Analysis.Polynomials.Horner.MatrixTables.Lattice
 import IPRADerivations.Analysis.Polynomials.Horner.MatrixTables.Commutation
 import IPRADerivations.Analysis.Polynomials.Horner.MatrixTables.PointTransfer
 import IPRADerivations.Analysis.Polynomials.Horner.MatrixTables.TwoPoints
+import IPRADerivations.Analysis.Polynomials.Horner.SparseMatrices.Monomial
+import IPRADerivations.Analysis.Polynomials.Horner.SparseMatrices.Addition
+import IPRADerivations.Analysis.Polynomials.Horner.SparseMatrices.Coefficients
+import IPRADerivations.Analysis.Polynomials.Horner.SparseMatrices.Evaluation
 import IPRADerivations.Analysis.Polynomials.Horner.MonicDivision.RationalMonicResidueDeterminant
 import IPRADerivations.Analysis.Polynomials.Horner.MonicDivision.RationalMonicResidueTable
 import IPRADerivations.Analysis.Polynomials.Horner.MonicDivision.RationalMonicResiduePadding
