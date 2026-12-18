@@ -11033,3 +11033,7 @@ The order condition and the slope check over the tower follow from the same stat
 ## Correct the local charges before dividing by the degree
 
 [The norm comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeNormPricing.lean) accepts the rational norm of a multiplier. It retains the denominator cost at primes beyond the truncation unless integrality there is known. The signed estimate uses one extra unit for rounding.
+
+## Mixed intersections in the radical sums
+
+[The mixed transfer](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnMixedTransfer.lean) uses invariance under shears along the right frame. It reduces cancellation to a smaller rank when the intersection with the left frame is nonzero and proper.

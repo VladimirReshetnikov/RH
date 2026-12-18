@@ -12,17 +12,22 @@ open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadSingular (field subst_field)
 open PackedRectangle
 
-variable {n : ℕ} {Γ : List (Fm PTm n)} {p N a s b t A V K H J : PTm n}
+variable {n : ℕ} {Γ : List (Fm PTm n)} {p N a s b t A V K H J P : PTm n}
 
 def lowerLeft (p N b t A : PTm n) :=
   restrictHead p N b t t (PackedRectangle.mul p t N N (tailOut p b t) A)
 
 ipra_subst lowerLeft [subst_restrictHead,subst_mul,subst_tailOut]
 
-def meetFrame (p N a b t A V : PTm n) :=
-  PackedRectangle.mul p N b a (restrictHead p N b t N A) V
+def commonFrame (p N a k A P V : PTm n) :=
+  PackedRectangle.mul p N k a (PackedRectangle.mul p N N k A P) V
 
-ipra_subst meetFrame [subst_mul,subst_restrictHead]
+ipra_subst commonFrame [subst_mul]
+
+def meetFrame (p N a b t A V : PTm n) :=
+  commonFrame p N a b A (headIn p b t) V
+
+ipra_subst meetFrame [subst_commonFrame,subst_headIn]
 
 theorem meetFrame_frame (hp : Γ ⊢[PRAAx] le two p) (hb : Γ ⊢[PRAAx] N ≐ b+t)
     (g : Γ ⊢[PRAAx] frameTest p N N A ≐ one) (h : Γ ⊢[PRAAx] kernelFrame p t b a (lowerLeft p N b t A) V) :
@@ -43,11 +48,11 @@ def projectedRows (p N s a A H : PTm n) :=
 
 ipra_subst projectedRows [subst_mul,subst_tailOut]
 
-theorem projectedRows_kill (hp : Γ ⊢[PRAAx] le two p) (ha : Γ ⊢[PRAAx] N ≐ a+s)
+theorem projectedRows_kill_frame (hp : Γ ⊢[PRAAx] le two p) (ha : Γ ⊢[PRAAx] N ≐ a+s)
     (k : Γ ⊢[PRAAx] basisChange p N K H)
-    (j : Γ ⊢[PRAAx] PackedRectangle.mul p N N a K (headIn p a s) ≐ meetFrame p N a b t A V) :
+    (j : Γ ⊢[PRAAx] PackedRectangle.mul p N N a K (headIn p a s) ≐ commonFrame p N a b A P V) :
     Γ ⊢[PRAAx] PackedRectangle.mul p s b a
-      (restrictHead p N b t s (projectedRows p N s a A H)) V ≐ zero := by
+      (PackedRectangle.mul p s N b (projectedRows p N s a A H) P) V ≐ zero := by
   have u := le_trans Common.one_le_two hp
   refine (mul_eq _ _ _ _ (PackedRectangle.mul_assoc _ _ _ _ _ _ _ u) (.eqRefl _)).eqTrans
     ((PackedRectangle.mul_assoc _ _ _ _ _ _ _ u).eqTrans (Prf.eqTrans
@@ -55,6 +60,13 @@ theorem projectedRows_kill (hp : Γ ⊢[PRAAx] le two p) (ha : Γ ⊢[PRAAx] N �
   exact (mul_eq _ _ _ _ (PackedRectangle.mul_assoc _ _ _ _ _ _ _ u) (.eqRefl _)).eqTrans
     ((PackedRectangle.mul_assoc _ _ _ _ _ _ _ u).eqTrans ((mul_eq _ _ _ _ (.eqRefl _) j.eqSymm).eqTrans
       (frame_recovers hp k.andE₂.andE₂ (headIn_lt u ha))))
+
+theorem projectedRows_kill (hp : Γ ⊢[PRAAx] le two p) (ha : Γ ⊢[PRAAx] N ≐ a+s)
+    (k : Γ ⊢[PRAAx] basisChange p N K H)
+    (j : Γ ⊢[PRAAx] PackedRectangle.mul p N N a K (headIn p a s) ≐ meetFrame p N a b t A V) :
+    Γ ⊢[PRAAx] PackedRectangle.mul p s b a
+      (restrictHead p N b t s (projectedRows p N s a A H)) V ≐ zero :=
+  projectedRows_kill_frame hp ha k j
 
 theorem intersection_data (ht : Γ ⊢[PRAAx] field p t) (hd : Γ ⊢[PRAAx] field p b)
     (hl : Γ ⊢[PRAAx] le (monus b a) t) (ha : Γ ⊢[PRAAx] N ≐ a+s) (hb : Γ ⊢[PRAAx] N ≐ b+t)
@@ -77,6 +89,7 @@ theorem intersection_data (ht : Γ ⊢[PRAAx] field p t) (hd : Γ ⊢[PRAAx] fie
 #print axioms intersection_data
 #print axioms meetFrame_frame
 #print axioms meetFrame_inclusion
+#print axioms projectedRows_kill_frame
 #print axioms projectedRows_kill
 
 end LeanProofs.IPRA.AnalyticNumberTheory.ModularArithmetic.ColumnFrames
