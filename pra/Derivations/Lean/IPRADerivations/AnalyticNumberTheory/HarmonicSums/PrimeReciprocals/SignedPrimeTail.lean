@@ -20,13 +20,12 @@ open Products (fact)
 open RationalPrimeValuation (value nonnegativeTail)
 open RationalLogarithmRate (under)
 open RationalSupMetric (numeratorOf denominatorOf)
+open GRH.TerminalDeterminantProduct (localBounds)
 open GRH.TerminalGainWeight (column upperBounds)
 
 theorem difference_of_tail {n : ℕ} {Δ : List (Fm PTm n)} {N x q S : PTm n} {A B : ZB}
     (tail : Δ ⊢[PRAAx] nonnegativeTail q N)
-    (h : Δ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶ prime (var 0) ⟶
-      zle (A.val (var 0) (Syn.shift x))
-        (B.val (var 0) (Syn.shift x)+ZT.ofNat (Syn.shift S)*value (var 0) (Syn.shift q)))) :
+    (h : Δ ⊢[PRAAx] localBounds A B q S N x) :
     Δ ⊢[PRAAx] upperBounds (B + -A) N x q S one := by
   unfold GRH.TerminalGainWeight.upperBounds
   ipra_enter [hp]
@@ -42,9 +41,7 @@ theorem transfer_tail (hw : s.w = column M L) (hf : s.F = fact L)
     (hd : Γ ⊢[PRAAx] le one s.K) (hm : Γ ⊢[PRAAx] le one M) (hl : Γ ⊢[PRAAx] le (M*s.N) L)
     (arch : Γ ⊢[PRAAx] under (zabs (numeratorOf q)) (denominatorOf q) s.K ζ)
     (tail : Γ ⊢[PRAAx] nonnegativeTail q s.N)
-    (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift s.N) ⟶ prime (var 0) ⟶
-      zle (A.val (var 0) (var 1))
-        (B.val (var 0) (var 1)+ZT.ofNat (Syn.shift s.c)*value (var 0) (Syn.shift q))))
+    (h : Γ ⊢[PRAAx] localBounds A B q s.c s.N (var 0))
     (pay : Γ ⊢[PRAAx] allowance s (B + -A) one M E)
     (price : Γ ⊢[PRAAx] bound s (a+ζ) B H) :
     Γ ⊢[PRAAx] bound s a A (H+ZT.ofNat E) :=

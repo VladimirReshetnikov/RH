@@ -9632,3 +9632,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Sum the real bounds for the same correction
 
 [The logarithm estimate](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalChainLogarithm.lean) adds bounds on the individual rational factors and multiplies the scalar price by the target rank. Normalization of the fractions is allowed at every multiplication.
+
+## Share the local comparison predicate
+
+[Signed prime differences](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeDifference.lean) now define the local bounds used both by the original determinant norm proof and by the tail transfer.

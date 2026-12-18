@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.SignedPrimeDifference
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalDeterminantCorrections
 
 /-! Use a rational norm raised to any power. Local tests stop after the original denominator, even though the product formula is applied at the larger support of the power. -/
@@ -26,11 +27,6 @@ open TerminalSignedHeight (support)
 open TerminalSourceGain (copiesAt)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-def localBounds (a R : ZB) (q S N x : PTm n) : Fm PTm n := .all
-  (lt (var 0) (Syn.shift N) ⟶ prime (var 0) ⟶
-    zle (a.val (var 0) (Syn.shift x))
-      (R.val (var 0) (Syn.shift x)+ZT.ofNat (Syn.shift S)*value (var 0) (Syn.shift q)))
 
 theorem extend (a R : ZB) (q S N C x : PTm n)
     (cover : Γ ⊢[PRAAx] lt (denominatorOf q) N)

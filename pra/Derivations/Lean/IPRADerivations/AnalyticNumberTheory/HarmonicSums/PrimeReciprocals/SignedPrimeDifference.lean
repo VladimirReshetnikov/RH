@@ -12,20 +12,34 @@ No bound on the digits of the common multiplier enters this allowance.
 set_option autoImplicit false
 set_option maxHeartbeats 860000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.SignedPrimeHeight
+namespace LeanProofs.IPRA.AnalyticNumberTheory
 
 open_ipra
+open LeanProofs.IPRA.Analysis.RationalPrimeValuation (value)
+open Primes (prime)
+
+namespace GRH.TerminalDeterminantProduct
+
+variable {n : ℕ}
+
+def localBounds (a R : ZB) (q S N x : PTm n) : Fm PTm n := .all
+  (lt (var 0) (Syn.shift N) ⟶ prime (var 0) ⟶
+    zle (a.val (var 0) (Syn.shift x))
+      (R.val (var 0) (Syn.shift x)+ZT.ofNat (Syn.shift S)*value (var 0) (Syn.shift q)))
+
+end GRH.TerminalDeterminantProduct
+
+namespace SignedPrimeHeight
+
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.GapDecision (zabs)
-open Primes (prime)
 open Products (fact)
-open RationalPrimeValuation (value)
 open RationalLogarithmRate (under)
 open RationalSupMetric (numeratorOf denominatorOf)
 open GRH.TerminalGainWeight (column column_reads upperBounds size size_add size_neg
   unsignedRows mass_of_unsigned)
 open GRH.TerminalGainPrice (at_variable)
-open GRH.TerminalDeterminantProduct (primeMajorant)
+open GRH.TerminalDeterminantProduct (primeMajorant localBounds)
 open GRH.SignedGammaWindowSelection.Grid (scalarAt)
 
 theorem difference_at {n : ℕ} {Δ : List (Fm PTm n)} (A B : ZB) (p x : PTm n) :
@@ -38,9 +52,7 @@ theorem difference_at {n : ℕ} {Δ : List (Fm PTm n)} (A B : ZB) (p x : PTm n) 
 
 theorem difference_upper {n : ℕ} {Δ : List (Fm PTm n)} {N x q S : PTm n} {A B : ZB}
     (cover : Δ ⊢[PRAAx] lt (denominatorOf q) N)
-    (h : Δ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶ prime (var 0) ⟶
-      zle (A.val (var 0) (Syn.shift x))
-        (B.val (var 0) (Syn.shift x)+ZT.ofNat (Syn.shift S)*value (var 0) (Syn.shift q)))) :
+    (h : Δ ⊢[PRAAx] localBounds A B q S N x) :
     Δ ⊢[PRAAx] upperBounds (B + -A) N x q S one := by
   apply upper_of_cover cover
   ipra_enter [hi,hp]
@@ -93,9 +105,7 @@ theorem transfer_difference (hw : s.w = column M L) (hf : s.F = fact L)
     (hd : Γ ⊢[PRAAx] le one s.K) (hm : Γ ⊢[PRAAx] le one M) (hl : Γ ⊢[PRAAx] le (M*s.N) L)
     (arch : Γ ⊢[PRAAx] under (zabs (numeratorOf q)) (denominatorOf q) s.K ζ)
     (cover : Γ ⊢[PRAAx] lt (denominatorOf q) s.N)
-    (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift s.N) ⟶ prime (var 0) ⟶
-      zle (A.val (var 0) (var 1))
-        (B.val (var 0) (var 1)+ZT.ofNat (Syn.shift s.c)*value (var 0) (Syn.shift q))))
+    (h : Γ ⊢[PRAAx] localBounds A B q s.c s.N (var 0))
     (pay : Γ ⊢[PRAAx] allowance s (B + -A) one M E)
     (price : Γ ⊢[PRAAx] bound s (a+ζ) B H) :
     Γ ⊢[PRAAx] bound s a A (H+ZT.ofNat E) :=
@@ -107,4 +117,5 @@ theorem transfer_difference (hw : s.w = column M L) (hf : s.F = fact L)
 #print axioms difference_combine
 #print axioms allowance_of_total
 
-end LeanProofs.IPRA.AnalyticNumberTheory.SignedPrimeHeight
+end SignedPrimeHeight
+end LeanProofs.IPRA.AnalyticNumberTheory
