@@ -10392,3 +10392,7 @@ The curve rows and the read carry the curve and are not produced. The array with
 ## Choose a rank grid before reading any reference table
 
 [A bounded dual survives an entrywise perturbation](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/CrossGramDualTransfer.lean). For [the fixed polynomial block](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleDualGrid.lean), the dimensions and a dual bound determine a grid on which the rank and resolution tests both hold. This requires a dual acting sufficiently close to the identity at one observed root.
+
+## Sum the Ramanujan weights on proper residue fibers
+
+[Signed reindexing](../../../Derivations/Lean/IPRADerivations/Foundations/SignedReindex.lean) and [shifted residues](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Factorization/ShiftedResidue.lean) give [cancellation within every class modulo a proper divisor](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/ResidueSum.lean). The intended application is to norm fibers of a cyclic field action.
