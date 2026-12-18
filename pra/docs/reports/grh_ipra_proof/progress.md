@@ -8800,3 +8800,7 @@ Compiled alone against the cache built from the tree at `7fb623a1d` plus older o
 ## Combine the three input scans and the adjusted determinant at both requests
 
 [The input tests](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryInputScans.lean) use two sampled approximations and one full orbit approximation on the same normalized table. [The conditional result](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryAdjustedScans.lean) also uses a nonzero entry of the original filling and the remaining estimates on the selected determinant after scaling. The data, approximation bounds, unitary and translation tests and the adjusted determinant estimates remain to be supplied.
+
+## Prove minimality of the simultaneous integral multiplier
+
+[Compare absolute values by prime valuations](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/AbsoluteComparison.lean) and [deduce minimality among integral adjustments](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/PairedMinimum.lean). [For a matrix with a live entry](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalGlobalShift.lean), the change in the global multiplier cancels the change of scale in absolute value.
