@@ -6092,6 +6092,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitBesselMatr
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitBesselProgram
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitBesselCharacter
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitBesselRank
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitBesselAggregate
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitBesselCoefficient
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitBesselSeeds
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitBesselLevel
@@ -20235,6 +20236,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTensorPower
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalNestedProjectors
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalFirstHit
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalFirstHitLoss
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalFirstHitWeights
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRankTransport
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalKroneckerLift
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRegularComplement
@@ -20248,6 +20250,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrbitIdeal
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrbitRank
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrbitLift
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSeedCoverage
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTensorSeeds
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSeedProjection
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRegularInvariance
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalKernelConjugation
@@ -20896,6 +20899,7 @@ import IPRADerivations.Analysis.Inequalities.NonnegativeArithmetic.GeometricDeca
 import IPRADerivations.Analysis.Inequalities.NonnegativeArithmetic.GeometricSequenceDecay
 import IPRADerivations.Analysis.Inequalities.NonnegativeArithmetic.TupleCoverage
 import IPRADerivations.Analysis.Inequalities.NonnegativeArithmetic.TupleWeights
+import IPRADerivations.Analysis.Inequalities.NonnegativeArithmetic.TupleMonotonicity
 import IPRADerivations.Analysis.Inequalities.NonnegativeArithmetic.RootFreeGreedyRank
 import IPRADerivations.Analysis.Polynomials.Translation.GaussianTranslationCoefficientBound
 

@@ -8352,3 +8352,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Use the numerical codimension at the ordinary primes
 
 [Each orbit](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySeeds.lean) now needs only the retained fraction at the query scale. [Each single-prime seed matrix](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryLocalSeeds.lean) passes its bound to the orbit by tensoring with the identity. The Green mass calculation can be done separately on a single place.
+
+## Reduce both rank bounds to single-place data
+
+[Monotonicity of marked word counts](../../../Derivations/Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/TupleMonotonicity.lean) lets us apply [lower weights](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFirstHitWeights.lean) even when some primitive labels are excluded. [Two ranks at one place](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselAggregate.lean) suffice for the split-prime allowance. [Reordering the rows of the tensor projector](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTensorSeeds.lean) produces seeds in the required enumeration.
