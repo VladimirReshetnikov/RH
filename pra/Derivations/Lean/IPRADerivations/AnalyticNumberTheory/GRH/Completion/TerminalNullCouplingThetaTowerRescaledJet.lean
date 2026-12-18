@@ -95,6 +95,92 @@ theorem tower_rescaled_read (a : FamilyNetwork n) (b F N₀ f D c S U V d Y j l 
 
 variable {M : PRAModel} {x : M.V}
 
+/-- The same with the factor equations required only for `1 ≤ d`, the case in which they are
+used. -/
+theorem tower_projected_jet_of_rescaled_core (s : CurveBranch) (a₀ v : FamilyNetwork 1) (gen : Generated M x)
+    (h g gp Gt : PTm 2)
+    (b F G₀ N₀ D I E c S T U V d S₀ μ H e B k y Cc Xc Cr z yp : PTm 1)
+    (hv : v = curveNetwork s a₀ H d)
+    (hp : prime v.p ∈ theory M x) (valid : s.guard v.p ∈ theory M x)
+    (hF : le two F ∈ theory M x) (hFD : (D * c ≐ F) ∈ theory M x) (size : lt (succ F) N₀ ∈ theory M x)
+    (hG : le two G₀ ∈ theory M x) (hGI : (I * c ≐ G₀) ∈ theory M x) (hIE : (I + E ≐ D) ∈ theory M x)
+    (hcN : lt c N₀ ∈ theory M x) (hI : le one I ∈ theory M x) (hc : le two c ∈ theory M x)
+    (hμ : le I (pw v.p μ) ∈ theory M x)
+    (inv : (coeffMul (pw v.p (d+d)) F
+      (generatorRelation (pw v.p (d+d)) F
+        (substitutionVector (pw v.p (d+d)) F N₀ (fieldSequence v.p c N₀) D (coeffScale (pw v.p (d+d)) F v.p U))) S U V ≐
+      coeffUnit (pw v.p (d+d)) F
+        (generatorRelation (pw v.p (d+d)) F
+        (substitutionVector (pw v.p (d+d)) F N₀ (fieldSequence v.p c N₀) D (coeffScale (pw v.p (d+d)) F v.p U))) S) ∈ theory M x)
+    (hdiv : dvd H (WordField.size v.p c) ∈ theory M x)
+    (sq : (H*e ≐ B*B) ∈ theory M x) (hB : neg (dvd v.p B) ∈ theory M x) (hk : neg (dvd v.p k) ∈ theory M x)
+    (rows : homCurveInputs (composeBody projectBody packedEvalBody) s (theory M x) g (pw v.p (d+d)) F v.p G₀
+      (generatorRelation v.p G₀ (substitutionVector v.p G₀ N₀ (fieldSequence v.p c N₀) I (coeffZero v.p G₀))) T
+      (pairT (pairT v.p F) (packedEvalData v.p G₀
+        (generatorRelation v.p G₀ (substitutionVector v.p G₀ N₀ (fieldSequence v.p c N₀) I (coeffZero v.p G₀))) T
+        (MonicBasis.basis v.p G₀ one) F))
+      d (volume v.Q b v.m)
+        (fourierForms v.p G₀
+          (generatorRelation v.p G₀ (substitutionVector v.p G₀ N₀ (fieldSequence v.p c N₀) I (coeffZero v.p G₀))) T
+          (packedEval v.p G₀
+          (generatorRelation v.p G₀ (substitutionVector v.p G₀ N₀ (fieldSequence v.p c N₀) I (coeffZero v.p G₀))) T
+          (coeffPower v.p G₀
+            (generatorRelation v.p G₀ (substitutionVector v.p G₀ N₀ (fieldSequence v.p c N₀) I (coeffZero v.p G₀))) T
+            (MonicBasis.basis v.p G₀ one) (pw v.p μ)) c (fieldRoot v.p c S₀ H))
+          H v.Q b v.m (ReducedResidues.labels H) (frameInverse v.p B k))
+        ((b*v.m)*H) Cc Xc y)
+    (hD : le one D ∈ theory M x)
+    (factors : le one d ∈ theory M x → factorInputs (theory M x) h g gp v.p (d+d) F
+      (towerRelation v d F N₀ (fieldSequence v.p c N₀) D U) S
+      (towerParameter v d F N₀ (fieldSequence v.p c N₀) D c S U) d (volume v.Q b v.m) ((b*v.m)*H) z y yp)
+    (ints : ∀ j : PTm 1, degreeWord d (volume v.Q b v.m) j d ∈ theory M x →
+      integral v.p (multiply (natCode (pw v.p (d+quo d D))) (inst2 Gt j (var 0))) ∈ theory M x)
+    (top : ∀ j : PTm 1, degreeWord d (volume v.Q b v.m) j d ∈ theory M x →
+      (entry (residualProduct h (pw v.p (d+d)) F
+            (towerRelation v d F N₀ (fieldSequence v.p c N₀) D U) S v.p d (volume v.Q b v.m) Cr ((b*v.m)*H)
+            (fourierWeights H b v.m (e*(k*k))) z)
+          (FiniteSeries.wordIndex d (volume v.Q b v.m) j d) ≐
+        blockCoefficient v.p (d+d) F
+          (towerRelation v d F N₀ (fieldSequence v.p c N₀) D U) S
+          (towerParameter v d F N₀ (fieldSequence v.p c N₀) D c S U) U d (quo d D) (rem d D)
+          (inst2 Gt j (var 0))) ∈ theory M x) :
+    towerProjectedJet v (theory M x) b D I d Gt := by
+  refine ⟨fun j w => ?_, fun hd => ?_⟩
+  · have ctx := prepend (ints j w) (prepend hp (prepend hD
+      (by simp [Uses] : Uses (theory M x) [])))
+    have ht := (block_complement_div_mod D d (item ctx 2)).andE₁
+    exact close (maximal M x) ctx (scalar_drop _ _ _ _ (item ctx 1) ht (item ctx 0)).andE₁
+  · have proj := tower_projection_of_curve_rows s a₀ v gen g b F G₀ N₀ D I E c S T U V d S₀ μ H e
+      B k y Cc Xc hv hd hp valid hF hFD size hG hGI hIE hcN hI hc hμ inv hdiv sq hB hk rows
+    have ord := word_orders_of_hom_curve_inputs _ s gen g _ _ _ _ _ _ _ _ _ _ _ _ _ y rows
+    have eqs := matches_of_factor_inputs gen h g gp _ _ _ _ _ _ _ _ _ z y yp (factors hd)
+    refine ⟨F, G₀, N₀, _, E, c, S, T, U, V,
+      (totalPrefactor gp (pw v.p (d+d)) F
+            (towerRelation v d F N₀ (fieldSequence v.p c N₀) D U) S d (volume v.Q b v.m) Cr ((b*v.m)*H)
+            (fourierWeights H b v.m (e*(k*k))) yp), _, _, proj, ?_⟩
+    intro j l w _hl
+    have ctx := prepend hp (prepend hd (prepend hF (prepend proj (prepend w (prepend ord
+      (prepend eqs (prepend hD (prepend hFD (prepend size (prepend hcN (prepend inv
+      (prepend (ints j w) (prepend (top j w)
+      (by simp [Uses] : Uses (theory M x) []))))))))))))))
+    have clr := tower_cleared_source_read v b F G₀ N₀ (fieldSequence v.p c N₀) D I E c S T U V d _
+      (totalPrefactor gp (pw v.p (d+d)) F
+            (towerRelation v d F N₀ (fieldSequence v.p c N₀) D U) S d (volume v.Q b v.m) Cr ((b*v.m)*H)
+            (fourierWeights H b v.m (e*(k*k))) yp) _ j l (item ctx 0) (item ctx 3) (item ctx 4)
+    have src := tower_factor_source_eq h g gp v b F N₀ (fieldSequence v.p c N₀) D c S U d Cr ((b*v.m)*H)
+      (fourierWeights H b v.m (e*(k*k))) z y yp (item ctx 0) (item ctx 1)
+      (le_trans Common.one_le_two (item ctx 2)) (item ctx 5) (item ctx 6)
+    have rd := tower_rescaled_read v b F N₀ (fieldSequence v.p c N₀) D c S U V d
+      (residualProduct h (pw v.p (d+d)) F
+            (towerRelation v d F N₀ (fieldSequence v.p c N₀) D U) S v.p d (volume v.Q b v.m) Cr ((b*v.m)*H)
+            (fourierWeights H b v.m (e*(k*k))) z) j l (inst2 Gt j (var 0))
+      (item ctx 0) (item ctx 1) (item ctx 2) (item ctx 7) (item ctx 8) (item ctx 9)
+      (monic_word_seq_top v.p c (polynomial v.p c) N₀ (item ctx 10))
+      (monic_word_seq_high_dvd v.p c (polynomial v.p c) N₀ (pw v.p (d+d)))
+      (item ctx 11) (item ctx 12) (item ctx 13)
+    exact close (maximal M x) ctx (clr.eqTrans ((normalized_read_congr v.p D d (volume v.Q b v.m) F
+      _ S _ V _ _ j l src.eqSymm).eqTrans rd))
+
 /-- The projection data over the tower from curve rows, factor equations and the entry equality
 at each top word. -/
 theorem tower_projected_jet_of_rescaled_rows (s : CurveBranch) (a₀ v : FamilyNetwork 1) (gen : Generated M x)
@@ -144,42 +230,10 @@ theorem tower_projected_jet_of_rescaled_rows (s : CurveBranch) (a₀ v : FamilyN
           (towerRelation v d F N₀ (fieldSequence v.p c N₀) D U) S
           (towerParameter v d F N₀ (fieldSequence v.p c N₀) D c S U) U d (quo d D) (rem d D)
           (inst2 Gt j (var 0))) ∈ theory M x) :
-    towerProjectedJet v (theory M x) b D I d Gt := by
-  refine ⟨fun j w => ?_, fun hd => ?_⟩
-  · have ctx := prepend (ints j w) (prepend hp (prepend hD
-      (by simp [Uses] : Uses (theory M x) [])))
-    have ht := (block_complement_div_mod D d (item ctx 2)).andE₁
-    exact close (maximal M x) ctx (scalar_drop _ _ _ _ (item ctx 1) ht (item ctx 0)).andE₁
-  · have proj := tower_projection_of_curve_rows s a₀ v gen g b F G₀ N₀ D I E c S T U V d S₀ μ H e
-      B k y Cc Xc hv hd hp valid hF hFD size hG hGI hIE hcN hI hc hμ inv hdiv sq hB hk rows
-    have ord := word_orders_of_hom_curve_inputs _ s gen g _ _ _ _ _ _ _ _ _ _ _ _ _ y rows
-    have eqs := matches_of_factor_inputs gen h g gp _ _ _ _ _ _ _ _ _ z y yp factors
-    refine ⟨F, G₀, N₀, _, E, c, S, T, U, V,
-      (totalPrefactor gp (pw v.p (d+d)) F
-            (towerRelation v d F N₀ (fieldSequence v.p c N₀) D U) S d (volume v.Q b v.m) Cr ((b*v.m)*H)
-            (fourierWeights H b v.m (e*(k*k))) yp), _, _, proj, ?_⟩
-    intro j l w _hl
-    have ctx := prepend hp (prepend hd (prepend hF (prepend proj (prepend w (prepend ord
-      (prepend eqs (prepend hD (prepend hFD (prepend size (prepend hcN (prepend inv
-      (prepend (ints j w) (prepend (top j w)
-      (by simp [Uses] : Uses (theory M x) []))))))))))))))
-    have clr := tower_cleared_source_read v b F G₀ N₀ (fieldSequence v.p c N₀) D I E c S T U V d _
-      (totalPrefactor gp (pw v.p (d+d)) F
-            (towerRelation v d F N₀ (fieldSequence v.p c N₀) D U) S d (volume v.Q b v.m) Cr ((b*v.m)*H)
-            (fourierWeights H b v.m (e*(k*k))) yp) _ j l (item ctx 0) (item ctx 3) (item ctx 4)
-    have src := tower_factor_source_eq h g gp v b F N₀ (fieldSequence v.p c N₀) D c S U d Cr ((b*v.m)*H)
-      (fourierWeights H b v.m (e*(k*k))) z y yp (item ctx 0) (item ctx 1)
-      (le_trans Common.one_le_two (item ctx 2)) (item ctx 5) (item ctx 6)
-    have rd := tower_rescaled_read v b F N₀ (fieldSequence v.p c N₀) D c S U V d
-      (residualProduct h (pw v.p (d+d)) F
-            (towerRelation v d F N₀ (fieldSequence v.p c N₀) D U) S v.p d (volume v.Q b v.m) Cr ((b*v.m)*H)
-            (fourierWeights H b v.m (e*(k*k))) z) j l (inst2 Gt j (var 0))
-      (item ctx 0) (item ctx 1) (item ctx 2) (item ctx 7) (item ctx 8) (item ctx 9)
-      (monic_word_seq_top v.p c (polynomial v.p c) N₀ (item ctx 10))
-      (monic_word_seq_high_dvd v.p c (polynomial v.p c) N₀ (pw v.p (d+d)))
-      (item ctx 11) (item ctx 12) (item ctx 13)
-    exact close (maximal M x) ctx (clr.eqTrans ((normalized_read_congr v.p D d (volume v.Q b v.m) F
-      _ S _ V _ _ j l src.eqSymm).eqTrans rd))
+    towerProjectedJet v (theory M x) b D I d Gt :=
+  tower_projected_jet_of_rescaled_core s a₀ v gen h g gp Gt b F G₀ N₀ D I E c S T U V d S₀ μ H e B
+    k y Cc Xc Cr z yp hv hp valid hF hFD size hG hGI hIE hcN hI hc hμ inv hdiv sq hB hk rows hD
+    (fun _ => factors) ints top
 
 /-- The original jet test from curve rows, factor equations and the entry equality. -/
 theorem original_jet_of_rescaled_rows (s : CurveBranch) (a₀ v : FamilyNetwork 1) (gen : Generated M x)
@@ -297,6 +351,7 @@ theorem comparison_of_rescaled_rows (s : CurveBranch) (a₀ v : FamilyNetwork 1)
   exact comparison_of_tower_jet (curveNetwork s a₀ H d) gen b D I C d Gt hp perm hs jet
 
 #print axioms tower_rescaled_read
+#print axioms tower_projected_jet_of_rescaled_core
 #print axioms tower_projected_jet_of_rescaled_rows
 #print axioms original_jet_of_rescaled_rows
 #print axioms comparison_of_rescaled_rows

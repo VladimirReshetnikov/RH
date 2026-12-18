@@ -10537,3 +10537,9 @@ The curve rows, the factor equations, the integrality bound and the entry equali
 ## Uniqueness of the supported companion in higher dimensions
 
 [Unique bounded search](../../../Derivations/Lean/IPRADerivations/Foundations/BoundedSingleton.lean) permits induction with the same target bound throughout. [The companion theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCompanionPowers.lean) gives exactly one supported companion in each positive multiple of the label degree under the field and unit hypotheses.
+
+## The computed factor family over the tower
+
+[TerminalNullCouplingThetaTowerComputedJet](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerComputedJet.lean): `factor_inputs_of_hom_computed`, `tower_projected_jet_of_computed_rows`, `original_jet_of_computed_rows`, `comparison_of_computed_rows`. The counterpart over the tower of `comparison_of_computed_jet`: the factor at a form is the curve program at the form. `tower_projected_jet_of_rescaled_core` (in `…TowerRescaledJet`) takes the factor equations only for 1 ≤ d.
+
+The curve rows, the divisibility tests, the integrality bound and the entry equality are not produced.
