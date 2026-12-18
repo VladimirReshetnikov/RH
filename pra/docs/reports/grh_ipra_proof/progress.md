@@ -8570,3 +8570,7 @@ Compiled alone against a cache built from the tree at `7fb623a1d` plus older obj
 ## Supply short inputs for every colour and class
 
 [The identity lists](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisIdentityInputs.lean) handle arbitrary row colours, including empty fibres. [Cyclic differences](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCyclicShortBasis.lean) of an integral short basis span the joint kernel. The local tests use only integral gauges, and each difference increases the squared length bound by a factor of four.
+
+## Deduce a square norm from weighted frame moments
+
+[FrameMoments.norm_of_moments](../../../Derivations/Lean/IPRADerivations/Combinatorics/FrameMoments/Norm.lean) derives `(q^r − 1) ∑ f² = r m` for a signed table with the indicated primary weights, vanishing lower moments and the prescribed final moment. The [geometric realization](primary_frames.md) of those hypotheses is still open.

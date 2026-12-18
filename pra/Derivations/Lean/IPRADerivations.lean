@@ -98,6 +98,10 @@ import IPRADerivations.Combinatorics.FrameMoments.ScaledFrames
 import IPRADerivations.Combinatorics.FrameMoments.AlternatingTerms
 import IPRADerivations.Combinatorics.FrameMoments.AlternatingSums
 import IPRADerivations.Combinatorics.FrameMoments.Interpolation
+import IPRADerivations.Combinatorics.FrameMoments.WeightedFrames
+import IPRADerivations.Combinatorics.FrameMoments.Vanishing
+import IPRADerivations.Combinatorics.FrameMoments.Profile
+import IPRADerivations.Combinatorics.FrameMoments.Norm
 import IPRADerivations.Analysis.Beta.IntegerValues.BetaIntegers
 import IPRADerivations.Analysis.Beta.IntegerValues.BetaAssociativity
 import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.BinomialCdf
@@ -2147,6 +2151,7 @@ import IPRADerivations.AnalyticNumberTheory.Primes.Bertrand.BertrandPostulate
 import IPRADerivations.Foundations.SignedSums
 import IPRADerivations.Foundations.NaturalGram
 import IPRADerivations.Foundations.SignedGram
+import IPRADerivations.Foundations.SignedSumDifference
 import IPRADerivations.Foundations.SingleIndexSums
 import IPRADerivations.Foundations.AdjacentCollapse
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.GaussianRationalSingleTerm
