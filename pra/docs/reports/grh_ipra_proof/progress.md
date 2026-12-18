@@ -8156,3 +8156,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Complete the extraction of the matrix actions
 
 [Multiplication and its inverse](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitBesselMultiply.lean) and [projection to one factor](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSingularCodeFactor.lean) now live with the tuple operations. Only the applications import the Bessel address and character estimates.
+
+## Compute the sampled defects and reference matrices
+
+[Read the row isometries from the model](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSampledDefect.lean) at the embedded indices. [For each lifted family](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalSampledModels.lean), use the restricted defect, the two translations and conjugation to construct the input to the projection estimates. Local character, covariance and mass estimates are still required.
