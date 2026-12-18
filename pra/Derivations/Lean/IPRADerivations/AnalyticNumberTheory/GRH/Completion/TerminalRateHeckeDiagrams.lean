@@ -58,6 +58,68 @@ theorem reserve_volume_bounds (z : Chart) (W : ZB) {R : ZB} {q N : PTm 1}
     (ZT.toZ_eq (SignedPrimePadding.reserve_fees z.volume W one z.degree _ _)).symm rfl
     ((h.allOpen.wk.wk.impE hi).impE hp)
 
+theorem joint_of_weighted (s : Inputs) (x t B D r v : PTm 1) (z : Chart)
+    (A : ProductData) (a : Arch) (U : SignedPrimeHeight.ChainRatios) (M : PTm 2) (u : PTm 1)
+    (G : Family) (j : PTm 1) (g : SquareRatios)
+    (left : s.leftModulus = num 18480) (right : s.rightModulus = one)
+    (srcF : Γ ⊢[PRAAx] source s.leftModulus s.twist)
+    (srcG : Γ ⊢[PRAAx] source s.rightModulus s.twist)
+    (large : Γ ⊢[PRAAx] le (cutoffWithSupply supplyThreshold s t) x)
+    (hB : Γ ⊢[PRAAx] le one B)
+    (hv : Γ ⊢[PRAAx] le one v) (degree : Γ ⊢[PRAAx] le one z.degree)
+    (power : Γ ⊢[PRAAx] le one z.power)
+    (norm : Γ ⊢[PRAAx] zle a.volume (ZT.ofNat zero) ⋏ zle a.gamma (ZT.ofNat zero)) :
+    let p := level s x t D
+    let o := data s x t B p
+    let W := A.table o v
+    let y := jointChart z W G j
+    let c := schedule s x t B p D r y
+    let K := denominator s x t B
+    let E := levelPower (fullCount s.leftModulus x)
+    let T := fact o.far*E*fact c.horizon
+    let V := scale o z K E c.mesh c.horizon
+    let k := o.rank
+    let Δ := amount s x t B D c.mesh c.horizon
+    let b := TerminalRateExactFees.budget a y o K c.mesh c.horizon
+    (Γ ⊢[PRAAx] ramified V A.scalar A.count o.lifts (auxiliaryRank x) o.far T) →
+    (Γ ⊢[PRAAx] A.weighted s x t B D r v y) →
+    (Γ ⊢[PRAAx] scalarFactors U.h A.scalar.arch A.count U.u K (var 0)) →
+    (Γ ⊢[PRAAx] integralFactors U.h A.count U.u (z.extent o)) →
+    (Γ ⊢[PRAAx] scalarFactors (family M) A.cost o.lifts (pairT (z.extent o) u) K (var 0)) →
+    (Γ ⊢[PRAAx] localBounds (volumeRow z) W
+      (RationalChainVolume.multiplier (family M) (U.base A.count) v o.lifts (pairT (z.extent o) u))
+      z.clearing (z.extent o) (var 0)) →
+    (Γ ⊢[PRAAx] ramified V G j o.lifts (auxiliaryRank x) o.far T) →
+    (Γ ⊢[PRAAx] scalarFactors g.h G.arch j g.u K (var 0)) →
+    (Γ ⊢[PRAAx] integralFactors g.h j g.u (z.extent o)) →
+    (Γ ⊢[PRAAx] localBounds (gammaRow z) (squareRow G j) (g.multiplier j)
+      z.clearing (z.extent o) (var 0)) →
+    (Γ ⊢[PRAAx] zle (ZT.ofNat T*b.volume+ZT.ofNat (K*v*o.lifts*k*Δ))
+      (ZT.ofNat (T*v*(TerminalAmountReserve.level s x t B+loss s x t B))) ⋏
+      zle b.gamma (ZT.ofNat (TerminalAmountReserve.level s x t B))) := by
+  intro p o W y c K E T V k Δ b scalar lifted cost tail lift places
+    rows real support tests
+  have high : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) x :=
+    le_trans (le_add_right _ _) (le_trans (le_add_right _ _) large)
+  have hd := (TerminalRateClearing.exact_scale s x t B srcF srcG high hB).andE₁
+  have six : Γ ⊢[PRAAx] dvd (num 6) s.leftModulus := by
+    rw [left]
+    exact dvd_of_eq' (w := num 3080) (Common.succ_pos (num 5)) (by ipra_ring)
+  have count := cofinal_count_bounds s x t high srcF.andE₁ six
+  have hE : Γ ⊢[PRAAx] le one E := Common.one_le_mul _ _ Common.one_le_two count.andE₁
+  have mass := (joint_mass s x t B p D r v E z W G j hd degree power hv).andE₁
+  refine .andI ?_ (gamma_of_local s x t B p D r E z a W G j g right srcF srcG high hB
+    hE degree power norm.andE₂ rows real support tests)
+  have localVolume := reserve_volume_bounds z (W+gammaError z G j) places
+  refine volume_of_weighted s x t B D r v y A a
+    (RationalChainVolume.multiplier (family M) (U.base A.count) v o.lifts (pairT (z.extent o) u))
+    (ZT.ofNat v*A.scalar.archSum A.count + A.cost.sum o.lifts (var 0)) right srcF srcG high hB
+    hv degree power scalar lifted ?_ (RationalChainVolume.under_multiplier v hd (U.real (A := A.scalar) hd cost) lift)
+    (RationalPrimeValuation.nonnegativeTail_product v (U.tail tail) (integral_family M o.lifts (z.extent o) u))
+    localVolume mass
+  unfold ProductData.arch
+  ipra_zle zsl norm.andE₁
+
 theorem joint_of_bounds (s : Inputs) (x t B D r v : PTm 1) (z : Chart)
     (A : ProductData) (a : Arch) (U : SignedPrimeHeight.ChainRatios) (M : PTm 2) (u : PTm 1)
     (G : Family) (j : PTm 1) (g : SquareRatios)
@@ -106,26 +168,9 @@ theorem joint_of_bounds (s : Inputs) (x t B D r v : PTm 1) (z : Chart)
       zle b.gamma (ZT.ofNat (TerminalAmountReserve.level s x t B))) := by
   intro p o W y c K E T V k n β J P Δ b scalar lifted cost tail lift places
     rows real support tests
-  have high : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) x :=
-    le_trans (le_add_right _ _) (le_trans (le_add_right _ _) large)
-  have hd := (TerminalRateClearing.exact_scale s x t B srcF srcG high hB).andE₁
-  have six : Γ ⊢[PRAAx] dvd (num 6) s.leftModulus := by
-    rw [left]
-    exact dvd_of_eq' (w := num 3080) (Common.succ_pos (num 5)) (by ipra_ring)
-  have count := cofinal_count_bounds s x t high srcF.andE₁ six
-  have hE : Γ ⊢[PRAAx] le one E := Common.one_le_mul _ _ Common.one_le_two count.andE₁
-  have mass := (joint_mass s x t B p D r v E z W G j hd degree power hv).andE₁
-  refine .andI ?_ (gamma_of_local s x t B p D r E z a W G j g right srcF srcG high hB
-    hE degree power norm.andE₂ rows real support tests)
-  have localVolume := reserve_volume_bounds z (W+gammaError z G j) places
-  refine volume_of_product s x t B D r v y A a
-    (RationalChainVolume.multiplier (family M) (U.base A.count) v o.lifts (pairT (z.extent o) u))
-    (ZT.ofNat v*A.scalar.archSum A.count + A.cost.sum o.lifts (var 0)) left right srcF srcG large div hB
-    bounds hv degree power scalar lifted ?_ (RationalChainVolume.under_multiplier v hd (U.real (A := A.scalar) hd cost) lift)
-    (RationalPrimeValuation.nonnegativeTail_product v (U.tail tail) (integral_family M o.lifts (z.extent o) u))
-    localVolume mass
-  unfold ProductData.arch
-  ipra_zle zsl norm.andE₁
+  have paid := weighted_of_parts s x t B D r v y A left right srcF srcG large div hB bounds lifted
+  exact joint_of_weighted s x t B D r v z A a U M u G j g left right srcF srcG large hB
+    hv degree power norm scalar paid cost tail lift places rows real support tests
 
 theorem joint_of_local (s : Inputs) (x t B D r v : PTm 1) (z : Chart)
     (A : ProductData) (a : Arch) (U : LiftComparison)
@@ -241,6 +286,7 @@ theorem joint_of_diagrams (s : Inputs) (x t B D r v : PTm 1) (z : Chart)
     (U.chain_of_norms cost places) rows real support
     (g.local_bounds (regular_of_scalarFactors real) tests)
 
+#print axioms joint_of_weighted
 #print axioms joint_of_bounds
 #print axioms joint_of_local
 #print axioms joint_of_diagrams

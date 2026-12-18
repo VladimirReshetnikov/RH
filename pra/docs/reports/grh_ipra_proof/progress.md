@@ -10983,3 +10983,7 @@ Plan it belongs to: derive the three curve hypotheses of `comparison_of_section_
 ## Intersections in arbitrary coordinates
 
 [The basis construction](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnIntersection.lean) finds an adapted frame from the rectangular kernel. [The transfer](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnMeetTransfer.lean) uses cancellation at the intersection dimension. In particular the line case now works in every orientation.
+
+## Retain the prime contribution in the aggregate inequality
+
+[The weighted comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexTwistModels.lean) accepts one inequality for the whole lift schedule. It preserves the positive contribution of the original primes and charges the rounding loss once. The earlier individual price tests still suffice.
