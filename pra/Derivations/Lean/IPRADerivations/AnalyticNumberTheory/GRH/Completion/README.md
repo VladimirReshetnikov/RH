@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,616 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,617 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -258,6 +258,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [State the row permutation matching the coset kernel to the centered grid](SpreadSplitBesselGridPermutation.lean).
 [Read the original average on the phase ordering](SpreadSplitBesselPhaseBlock.lean).
 [Classify an axis by middle and phase](SpreadSplitBesselGridAxis.lean), [normalize the two factors](SpreadSplitBesselGridRead.lean) and [compute the grid entry](SpreadSplitBesselGridEntry.lean).
+[Prove both classifications on assembled ranks](SpreadSplitBesselGridFactor.lean).
 [Pack the four-copy basis on the selected cosets](SpreadSplitBesselGridBasis.lean) and [verify the ordinary basis tests given the permutation](OrdinaryQueryGridTable.lean).
 [Bound the original coset input columns](OrdinaryQueryCosetGram.lean) using the clearing multiplier and place count.
 [Price the scaled columns from the clearing logarithm](OrdinaryQueryClearingPrice.lean).

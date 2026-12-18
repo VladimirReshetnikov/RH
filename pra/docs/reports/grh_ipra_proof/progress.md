@@ -9420,3 +9420,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Apply a verified grid permutation to the ordinary basis
 
 [The integral packing](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPermutedFrame.lean) preserves the denominator when reordering rows and taking copies. [The query table](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryGridTable.lean) passes the required basis tests given the common permutation.
+
+## Determine the two axis values on assembled ranks
+
+[The relative rank](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitPhaseDifference.lean) is pure exactly on matching middle components. [The axis calculation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselGridFactor.lean) then tests equality of phases in the orientation of the sample kernel.
