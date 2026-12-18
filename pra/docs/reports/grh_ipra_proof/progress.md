@@ -10515,3 +10515,7 @@ The curve rows, the equation for each factor and the read of the product are not
 ## Synthetic division at two commuting matrices
 
 [Deflation](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Horner/MatrixTables/Synthetic.lean) stores the padded quotient for a later division. [The two-point formula](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Horner/MatrixTables/TwoPoints.lean) gives Q(B)(A − B) = P(A) − P(B) for commuting nodes A and B and arbitrary coefficient matrices.
+
+## Split a supported Hessenberg splice
+
+[Join the label block and a smaller companion](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSplice.lean) by one superdiagonal entry. [Characterize support](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedSpliceSupport.lean) by preservation of the initial block and support of the final companion.
