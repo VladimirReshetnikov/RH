@@ -22275,6 +22275,8 @@ import IPRADerivations.Analysis.Polynomials.Horner.MultivariateMatrices.Translat
 import IPRADerivations.Analysis.Polynomials.Horner.MultivariateMatrices.Translation.Prefix
 import IPRADerivations.Analysis.Polynomials.Horner.MultivariateMatrices.Translation.Blocks
 import IPRADerivations.Analysis.Polynomials.Horner.MultivariateMatrices.Translation.Coordinate
+import IPRADerivations.Analysis.Polynomials.Horner.MultivariateMatrices.Translation.Iteration
+import IPRADerivations.Analysis.Polynomials.Horner.MultivariateMatrices.Translation.Evaluation
 import IPRADerivations.Analysis.Polynomials.Horner.MonicDivision.RationalMonicResidueDeterminant
 import IPRADerivations.Analysis.Polynomials.Horner.MonicDivision.RationalMonicResidueTable
 import IPRADerivations.Analysis.Polynomials.Horner.MonicDivision.RationalMonicResiduePadding

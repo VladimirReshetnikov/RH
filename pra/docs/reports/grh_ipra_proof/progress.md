@@ -10947,3 +10947,7 @@ Plan it belongs to: derive the three curve hypotheses of `comparison_of_section_
 ## Translating a sparse polynomial
 
 [The translation calculation](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Horner/MultivariateMatrices/Translation/Coordinate.lean) expands each sparse row into a common number of binomial terms and evaluates the new polynomial with one variable shifted by the identity. It preserves integrality and commutation with the specified matrix.
+
+## Translation in all coordinates
+
+[The evaluation identity](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Horner/MultivariateMatrices/Translation/Evaluation.lean) converts evaluation at the identity plus each matrix into evaluation of the translated list. Starting from d rows of exponents below N, there are exactly d times N to the power s rows after s coordinates.
