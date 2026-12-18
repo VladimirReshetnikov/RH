@@ -10324,3 +10324,7 @@ The equations for the single forms and the read of the source carry the curve an
 [An integer entry bound](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalEntryHeight.lean) works for every rational rectangle. The [paired scalar comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexTwistTarget.lean) uses this bound for the mesh and the packet checks. Only the two packet tests remain in the initial side condition.
 
 `comparison_of_cyclotomic_forms` (same module): the comparison with the jet for the cyclotomic network over the computed field, in a generated model, from the same hypotheses and the scale conditions.
+
+## Obtain the local tests from ranges of adjoints
+
+[Residual decomposition](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSectionResidual.lean) recovers the two pieces of each row from an integral operator. [The range test](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLocalFlagAdjoint.lean) uses stable images under the actions and their adjoints to prove commutation with the projection.

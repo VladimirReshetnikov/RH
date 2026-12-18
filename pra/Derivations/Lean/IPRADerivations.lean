@@ -19768,6 +19768,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSectionIndex
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSectionAgreement
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSectionInvariant
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSectionExtension
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSectionResidual
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSectionAdjoint
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSaturationSpan
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSpanIndex
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalJacobiScale
@@ -20778,6 +20780,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalQuadraticIntegral
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTwoByTwoGram
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalImageProjector
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalImageCommutation
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalImageStability
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalReducingImage
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRegularImage
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalConnectedField
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRegularIdempotent
@@ -23166,6 +23170,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalFlagRestriction
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalFlagAmbient
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalFlagKernel
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalFlagSupport
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalFlagResidual
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalFlagAdjoint
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalComplementPowers
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalComplementValuation
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalPrimePowerOrbit
