@@ -20226,6 +20226,9 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRegularUnit
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRegularRank
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRankZeroProduct
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalKroneckerRank
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTensorPower
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalNestedProjectors
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalFirstHit
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRankTransport
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalKroneckerLift
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRegularComplement

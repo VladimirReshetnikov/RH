@@ -8310,3 +8310,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Locate both determinant coefficients by bounded search
 
 [A nonzero evaluation finds a nonzero coefficient](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Evaluation/RationalCoefficientEvaluation.lean). [The search applies to the volume and auxiliary factors](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleLive.lean), including the case of zero auxiliary multiplicity. [Positive lower bounds at one compiled sample](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleLiveTargets.lean) suffice for the two witnesses.
+
+## Compute the projector for tuples containing a marked place
+
+[Iterate the Kronecker product](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTensorPower.lean), starting with the one-dimensional empty product. For [nested projectors](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalNestedProjectors.lean) C inside A, the [first marked place](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFirstHit.lean) gives a projector of rank rank(A)^f − (rank(A) − rank(C))^f. The identity holds for arbitrary rational idempotents with both nesting identities.
