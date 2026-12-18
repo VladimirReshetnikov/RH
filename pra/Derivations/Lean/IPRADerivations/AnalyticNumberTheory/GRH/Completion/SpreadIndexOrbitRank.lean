@@ -63,7 +63,7 @@ theorem rank_bounds
   have hsel := selected_parameters S n t w.M D b.width sources.andE₁ sources.andE₂ large orig div hM bounds
   ipra_rcases hsel as ⟨_,period,hf,fit,_⟩
   have room := source_room cell occupied hk hf hh rows boxes
-  have sel := ranks_of_orbit S n t w.M b.translations b.product b.inverse b.first b.second b.orbit
+  have sel := ranks_of_orbit S n t w.M b.translations b.product b.inverse b.first b.second
     b.G b.H b.E b.F b.Z b.scale b.order b.target b.width w.frame.trace.columns b.actionCode
     b.groupCode b.measurement b.rows sources places hM width fit period sym piv hN
     orbit dim room tests

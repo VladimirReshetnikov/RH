@@ -22,14 +22,14 @@ open RationalIndependentColumns (isometries selectedRank)
 open RationalLocalInversion (scaleMat)
 open RationalMatrixAlgebra (matEq matMul)
 open RationalMetricTraceInequalities (orthProjector_product_trace)
-open RationalProjectedEnergy (gramOp nearIdentity leftAction preserves preserves_product ProjectionData OrbitTests)
+open RationalProjectedEnergy (gramOp nearIdentity singleBound leftAction preserves preserves_product ProjectionData)
 open RationalSymmetricFactorization (symmetric positivePivots)
 open TerminalJoinNearBound (base)
 
 variable {Γ : List (Fm PTm 1)}
 
 theorem orbitInputs_of_commuting (S : Inputs) (n t : PTm 1) {U p q : PTm 2}
-    {D D' : ProjectionData 1} {O : OrbitTests 1} {G H E F Z ρ N m s v y w : PTm 1}
+    {D D' : ProjectionData 1} {G H E F Z ρ N m s v y w : PTm 1}
     (gs : Γ ⊢[PRAAx] symmetric G m) (gp : Γ ⊢[PRAAx] positivePivots G m)
     (hs : Γ ⊢[PRAAx] symmetric H s) (hp : Γ ⊢[PRAAx] positivePivots H s)
     (commute : Γ ⊢[PRAAx] matEq (matMul E F m m m) (matMul F E m m m) m m)
@@ -40,8 +40,8 @@ theorem orbitInputs_of_commuting (S : Inputs) (n t : PTm 1) {U p q : PTm 2}
     (first : Γ ⊢[PRAAx] D.estimates U G H E (scaleMat ρ Z m s) m s (base S n t) N y)
     (second : Γ ⊢[PRAAx] D'.estimates U G H F (scaleMat ρ Z m s) m s (base S n t) N y)
     (near : Γ ⊢[PRAAx] nearIdentity (gramOp G H (scaleMat ρ Z m s) m s) s (base S n t))
-    (check : Γ ⊢[PRAAx] O.check U q G H (scaleMat ρ Z m s) N m s v (base S n t) y w) :
-    Γ ⊢[PRAAx] orbitInputs S n t U p q D D' O G H E F Z ρ N m s v y w := by
+    (check : Γ ⊢[PRAAx] singleBound U G H (scaleMat ρ Z m s) N m s v (base S n t) y) :
+    Γ ⊢[PRAAx] orbitInputs S n t U p q D D' G H E F Z ρ N m s v y w := by
   have proj := orthProjector_product_trace gs gp first.andE₁ second.andE₁ commute
   have trace := proj.andE₂.eqTrans (natCode_congr width.eqSymm)
   dsimp only [orbitInputs]
@@ -59,7 +59,7 @@ theorem orbitInputs_of_commuting (S : Inputs) (n t : PTm 1) {U p q : PTm 2}
   · exact check
 
 theorem orbitInputs_of_factors (S : Inputs) (n t : PTm 1) {U p q : PTm 2}
-    {D D' : ProjectionData 1} {O : OrbitTests 1} {G H E F Z ρ N m s v y w : PTm 1}
+    {D D' : ProjectionData 1} {G H E F Z ρ N m s v y w : PTm 1}
     (gs : Γ ⊢[PRAAx] symmetric G m) (gp : Γ ⊢[PRAAx] positivePivots G m)
     (hs : Γ ⊢[PRAAx] symmetric H s) (hp : Γ ⊢[PRAAx] positivePivots H s)
     (width : Γ ⊢[PRAAx] v ≐ selectedRank G (matMul E F m m m) m m)
@@ -70,8 +70,8 @@ theorem orbitInputs_of_factors (S : Inputs) (n t : PTm 1) {U p q : PTm 2}
     (first : Γ ⊢[PRAAx] D.estimates U G H E (scaleMat ρ Z m s) m s (base S n t) N y)
     (second : Γ ⊢[PRAAx] D'.estimates U G H F (scaleMat ρ Z m s) m s (base S n t) N y)
     (near : Γ ⊢[PRAAx] nearIdentity (gramOp G H (scaleMat ρ Z m s) m s) s (base S n t))
-    (check : Γ ⊢[PRAAx] O.check U q G H (scaleMat ρ Z m s) N m s v (base S n t) y w) :
-    Γ ⊢[PRAAx] orbitInputs S n t U p q D D' O G H E F Z ρ N m s v y w :=
+    (check : Γ ⊢[PRAAx] singleBound U G H (scaleMat ρ Z m s) N m s v (base S n t) y) :
+    Γ ⊢[PRAAx] orbitInputs S n t U p q D D' G H E F Z ρ N m s v y w :=
   orbitInputs_of_commuting S n t gs gp hs hp (ProjectionData.commute_of_estimates keepE second)
     width iso (preserves_product keepE keepF) act first second near check
 

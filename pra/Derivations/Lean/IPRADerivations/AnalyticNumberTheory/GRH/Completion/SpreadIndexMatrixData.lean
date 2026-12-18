@@ -54,7 +54,7 @@ def characterExpansion (c : PTm 1) :=
     b.order b.actionCode b.actionCode
 
 def estimates :=
-  orbitInputs S cutoffCoordinate t b.translations b.product b.inverse b.first b.second b.orbit
+  orbitInputs S cutoffCoordinate t b.translations b.product b.inverse b.first b.second
     b.G b.H b.E b.F b.Z b.scale b.order b.target b.width v b.actionCode b.groupCode
 
 theorem trace_bound

@@ -27,7 +27,7 @@ open RationalIntegralProjection (traceWeights traceWeights_action)
 open RationalLocalInversion (scaleMat)
 open RationalMatrixAlgebra (matMul)
 open RationalPrimeValuation (nonzero subst_nonzero)
-open RationalProjectedEnergy (preserves subst_preserves leftAction subst_leftAction ProjectionData OrbitTests)
+open RationalProjectedEnergy (preserves subst_preserves leftAction subst_leftAction ProjectionData)
 open RationalLocalClearing (Readout)
 open SpreadColumnBasis (listInputs scalarMoves scalarTest)
 
@@ -94,9 +94,9 @@ theorem everyPrime_of_projection {a : LocalFrame (n+1)}
 
 /-- Reuse the action and commutation laws already present in the orbit test. -/
 theorem everyPrime_of_orbit {Γ : List (Fm PTm 1)} {A : Inputs} {I : Index 1} {a : LocalFrame 2}
-    {D₁ D₂ : ProjectionData 1} {O : OrbitTests 1}
+    {D₁ D₂ : ProjectionData 1}
     {r t G H E F ρ l S q c Y X k f J z B R L m N y Z s w b : PTm 1}
-    (orbit : Γ ⊢[PRAAx] orbitInputs A r t U u v D₁ D₂ O G H E F Z ρ N m s l y w)
+    (orbit : Γ ⊢[PRAAx] orbitInputs A r t U u v D₁ D₂ G H E F Z ρ N m s l y w)
     (hb : Γ ⊢[PRAAx] nonzero b)
     (expansion : Γ ⊢[PRAAx] traceExpansion U U (matMul E F m m m) (matMul E F m m m) b m m N y y)
     (h : Γ ⊢[PRAAx] a.uniform I U S q c Y X k f J z B R L m N y b Z s) :

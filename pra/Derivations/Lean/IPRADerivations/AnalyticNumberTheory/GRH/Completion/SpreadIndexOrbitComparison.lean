@@ -27,7 +27,7 @@ open RootFreeGreedyRank (greedyStepCount199)
 open ScalarElevenCofinal (scalarAtCutoff11)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_self')
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open RationalProjectedEnergy (ProjectionData OrbitTests)
+open RationalProjectedEnergy (ProjectionData)
 open SpreadColumnBasis (scalarMoves sumWidth boxesByColour sourceBase source_room)
 open TerminalSourceFamilyTable (familyAt tableSize)
 open TerminalIndexStack (MixedData)
@@ -46,7 +46,7 @@ open TerminalTraceGram (Data)
 variable {Γ : List (Fm PTm 1)}
 
 theorem scalar11_of_orbit (S : Inputs) (t M D : PTm 1) (U σ δ : PTm 2)
-    (d d' : ProjectionData 1) (O : OrbitTests 1)
+    (d d' : ProjectionData 1)
     (G H E F Z ρ N m s y η R L : PTm 1) (shape q c Y X k B h box : PTm 1) {p : PrimeData 2}
     (a : Data 1) (cut : PTm 1) (A : Arch) (margin : Margins) (J₀ V u i j l : PTm 1)
     (P : PTm 1) (g w : PTm 2) (change : MixedData 2)
@@ -78,7 +78,7 @@ theorem scalar11_of_orbit (S : Inputs) (t M D : PTm 1) (U σ δ : PTm 2)
     let C := chart a cut r o P τ s s g w
     (Γ ⊢[PRAAx] s ≐ sumWidth shape q c (pw (succ z) f * B)) →
     (Γ ⊢[PRAAx] le q (f*k)) → (Γ ⊢[PRAAx] boxesByColour shape c f box) →
-    (Γ ⊢[PRAAx] orbitInputs S n t U σ δ d d' O G H E F Z ρ N m s v y η) →
+    (Γ ⊢[PRAAx] orbitInputs S n t U σ δ d d' G H E F Z ρ N m s v y η) →
     (Γ ⊢[PRAAx] everyPrime (sourceIndex o) U shape q c Y X k f (sourceBase k f h) z B R L m N y proj Z s p) →
     (Γ ⊢[PRAAx] fieldInput a cut r) → (Γ ⊢[PRAAx] liveEntries a cut r j l) →
     (Γ ⊢[PRAAx] dimensions a r rate) → (Γ ⊢[PRAAx] le (grid a cut r rate margin) u) →
@@ -97,7 +97,7 @@ theorem scalar11_of_orbit (S : Inputs) (t M D : PTm 1) (U σ δ : PTm 2)
   have hsel := selected_parameters S n t M D s sources.andE₁ sources.andE₂ large orig div hM bounds
   ipra_rcases hsel as ⟨_,period,hf,fit,_⟩
   have room := source_room cell occupied hk hf hh rows boxes
-  have sel := ranks_of_orbit S n t M U σ δ d d' O G H E F Z ρ N m s v y η R L
+  have sel := ranks_of_orbit S n t M U σ δ d d' G H E F Z ρ N m s v y η R L
     sources places hM width fit period sym piv hN orbit dim room tests
   exact scalar11_of_selected_geometry S t M D U G H E F Z N m s y R L shape q c Y X k z B
     a cut A margin J₀ V u i j l P g w change left right sources large div hM hP bounds sym piv hN

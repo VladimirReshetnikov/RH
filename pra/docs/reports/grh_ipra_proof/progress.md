@@ -8382,3 +8382,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Compute both normalized multipliers as ratios
 
 [Solving for a quotient](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicQuotient.lean) gives the multiplication identity for a full-rank denominator. [Appending two such ratios](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleRatios.lean) fixes their addresses through later basis extensions. [Nonzero values or Gram lower bounds](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleRatioTests.lean) supply the nonvanishing tests. The size and integrality conditions remain separate.
+
+## Accept the single orbit inequality directly
+
+[The projected selector](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexOrbit.lean) and [the cyclic selection estimates](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadCyclicOrbitTests.lean) now use the same single orbit bound. [The regular projection](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexRegularProjection.lean) can still derive this inequality from the finite approximation tests through `diagonal_of_check`. Neither the orbit matrices nor the regular projection stores that choice of proof.

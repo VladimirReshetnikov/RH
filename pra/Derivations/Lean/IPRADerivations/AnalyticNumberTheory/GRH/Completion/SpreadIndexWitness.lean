@@ -25,7 +25,7 @@ open RootFreeGreedyRank (greedyStepCount199)
 open ScalarElevenCofinal (scalarAtCutoff11)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open SpreadColumnBasis (scalarMoves sumWidth boxesByColour sourceBase)
-open RationalProjectedEnergy (ProjectionData OrbitTests)
+open RationalProjectedEnergy (ProjectionData)
 open TerminalSourceFamilyTable (familyAt tableSize)
 open TerminalIndexStack (MixedData)
 open TerminalGainArchCofinal (level)
@@ -46,7 +46,6 @@ structure OrbitMatrices where
   inverse : PTm 2
   first : ProjectionData 1
   second : ProjectionData 1
-  orbit : OrbitTests 1
   G : PTm 1
   H : PTm 1
   E : PTm 1
@@ -153,7 +152,7 @@ def matrixData :=
   let f := o.placeCount
   let v := w.frame.trace.columns
   let proj := matMul b.E b.F b.target b.target b.target
-  orbitInputs S n t b.translations b.product b.inverse b.first b.second b.orbit b.G b.H b.E b.F b.Z
+  orbitInputs S n t b.translations b.product b.inverse b.first b.second b.G b.H b.E b.F b.Z
       b.scale b.order b.target b.width v b.actionCode b.groupCode ⋏
     everyPrime (sourceIndex o) b.translations a.shape a.rows a.cell a.Y a.X a.size f
       (sourceBase a.size f a.height) z a.classes b.measurement b.rows b.target b.order b.actionCode
@@ -207,7 +206,7 @@ theorem scalar {Γ : List (Fm PTm 1)} (w : OrbitWitness) (S : Inputs) (t D : PTm
   ipra_rcases maps as ⟨orbit,tests⟩
   ipra_rcases frame as ⟨field,live,dims,hu,upper,valid⟩
   refine .andI hM ?_
-  exact scalar11_of_orbit S t w.M D b.translations b.product b.inverse b.first b.second b.orbit
+  exact scalar11_of_orbit S t w.M D b.translations b.product b.inverse b.first b.second
     b.G b.H b.E b.F b.Z b.scale b.order b.target b.width b.actionCode b.groupCode b.measurement b.rows
     a.shape a.rows a.cell a.Y a.X a.size a.classes a.height a.box e.trace e.cut e.arch e.margin
     e.J e.V e.u e.i e.j e.l e.power e.gamma e.volume e.change left right sources large div hM hP

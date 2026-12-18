@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrbitTests
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCentralAction
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalProjectionCharacter
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexMatrixData
@@ -26,7 +27,7 @@ open PrimeRemainderPairedSourceConfiguration (Inputs)
 open RationalIndependentColumns (selectedRank)
 open RationalLocalInversion (scaleMat)
 open RationalNaturalScaling (nat_nonzero)
-open RationalProjectedEnergy (gramOp nearIdentity ProjectionData OrbitTests)
+open RationalProjectedEnergy (gramOp nearIdentity ProjectionData OrbitTests singleBound)
 open RationalProjectedEnergy.Regular (Span central_laws)
 open RationalSymmetricFactorization (symmetric positivePivots)
 open TerminalJoinNearBound (base)
@@ -35,7 +36,6 @@ structure RegularProjection where
   span : Span 1
   first : ProjectionData 1
   second : ProjectionData 1
-  orbit : OrbitTests 1
   H : PTm 1
   E : PTm 1
   F : PTm 1
@@ -49,7 +49,7 @@ variable {Γ : List (Fm PTm 1)} (a : RegularProjection) (S : Inputs) (t : PTm 1)
 
 def maps : OrbitMatrices :=
   let e := a.span
-  ⟨Span.actions, permutation false, permutation true, a.first, a.second, a.orbit, e.metric,
+  ⟨Span.actions, permutation false, permutation true, a.first, a.second, e.metric,
     a.H, a.E, a.F, a.Z, a.scale, e.N, e.target, a.width, e.actionCode, e.args, e.basis, e.rows⟩
 
 def columns := selectedRank a.span.metric a.maps.projector a.span.target a.span.target
@@ -66,8 +66,24 @@ def moments :=
 
 def diagonal :=
   let e := a.span
-  a.orbit.check Span.actions (permutation true) e.metric a.H a.normalized e.N e.target
-    a.width a.columns (base S cutoffCoordinate t) e.actionCode e.args
+  singleBound Span.actions e.metric a.H a.normalized e.N e.target
+    a.width a.columns (base S cutoffCoordinate t) e.actionCode
+
+/-- Use the finite rank and approximation tests when they are available.
+The direct orbit bound also admits realified complex estimates. -/
+theorem diagonal_of_check (O : OrbitTests 1)
+    (hq : Γ ⊢[PRAAx] le two a.span.q) (hp : Γ ⊢[PRAAx] le two a.span.p)
+    (big : Γ ⊢[PRAAx] le (num 3) (base S cutoffCoordinate t))
+    (pair : Γ ⊢[PRAAx] a.moments S t) :
+    let e := a.span
+    (Γ ⊢[PRAAx] O.check Span.actions (permutation true) e.metric a.H a.normalized e.N e.target
+      a.width a.columns (base S cutoffCoordinate t) e.actionCode e.args) →
+    (Γ ⊢[PRAAx] a.diagonal S t) := by
+  intro e h
+  ipra_rcases a.span.laws hq hp as ⟨hn,gs,gp,iso,act⟩
+  dsimp only [moments] at pair
+  ipra_rcases pair as ⟨hs,piv,_,_,_,_,near⟩
+  exact OrbitTests.bound gs gp hs piv hn iso act big near h
 
 theorem estimates (hq : Γ ⊢[PRAAx] le two a.span.q) (hp : Γ ⊢[PRAAx] le two a.span.p)
     (pair : Γ ⊢[PRAAx] a.moments S t) (diag : Γ ⊢[PRAAx] a.diagonal S t) :
@@ -104,6 +120,7 @@ theorem every_prime (l : LocalLift 2) {I : Index 1} {A q c Y X k f J z B : PTm 1
   exact everyPrime_of_projection (nat_nonzero _ hn) idem reg.andE₁ reg.andE₂ expansion
     (l.uniform e hq hp lift)
 
+#print axioms diagonal_of_check
 #print axioms estimates
 #print axioms every_prime
 
