@@ -10208,3 +10208,9 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Recover idempotence from a sharp rank bound
 
 [The equality case](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTraceRankEquality.lean) detects a zero Hilbert–Schmidt norm entry by entry. [Normalization of the translate table](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTranslateProjector.lean) then gives the projector onto its span whenever the rank upper bound matches the trace estimate.
+
+## The tower over the computed field
+
+[TerminalNullCouplingThetaTowerComputedField](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerComputedField.lean): `fieldSequence`, `field_sequence_root`, `tower_projection_of_computed_field`, `tower_projection_of_cyclotomic_field`. With the tower built on the computed irreducible polynomial of degree c, the root of unity in the residue field (`field_root`) and the conditions on f0 are theorems; for the cyclotomic network so are the routes and labels. Left as hypotheses: sizes, the unit of the relation, the three conditions on the exponent, and the equation with the gap family (the curve).
+
+Seven modules under `TowerPrescribedPoly` were compiled into the local cache for this (7 of 7); they were not reviewed.
