@@ -10646,3 +10646,7 @@ None of the inputs is produced. The seed and twist-cycle stages are not written 
 ## The specialized determinant cost
 
 [In primitive cyclotomic degree](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclotomicDeterminant.lean) the difference operator has determinant valuation one. For commuting integral evaluations of finite gauge, [the sum of the normalized determinant valuations](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Valuations/CyclotomicAverage/Norm.lean) agrees with the cost used in simultaneous specialization.
+
+## Precision for the multiplier in the column budget
+
+[The allowance](../../../Derivations/Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalLogarithmColumnBudget.lean) now uses the precision from the two-sided logarithm enclosure. Any valid upper logarithm for the multiplier can be substituted at a cost of two ticks. One further tick pays for the exponential ceiling.

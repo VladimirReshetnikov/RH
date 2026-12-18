@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.Logarithm.PositiveAxis.Bounds.RationalLogarithmCappedPower
-import IPRADerivations.Analysis.Logarithm.PositiveAxis.Bounds.RationalLogarithmCeiling
+import IPRADerivations.Analysis.Logarithm.PositiveAxis.Bounds.RationalLogarithmEnclosures
 import IPRADerivations.Analysis.RationalArithmetic.Representations.RationalPositiveCover
 
 /-! # Allocate a signed logarithm budget across equal factors
@@ -17,7 +17,7 @@ namespace LeanProofs.IPRA.Analysis.RationalLogarithmRate
 
 open_ipra
 open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_ofNat)
-open LeanProofs.IPRA.Foundations.SignedFloor (zfloor zfloor_bounds)
+open LeanProofs.IPRA.Foundations.SignedFloor (zfloor zfloor_bounds le_zfloor)
 open GaussianPositiveRealArithmetic (sign)
 open GaussianRationalL1 (nonnegative_of_representation)
 open GaussianRationalMetric (bounded subst_bounded)
@@ -40,10 +40,31 @@ private theorem cover (x : PTm n) :
   · ipra_rw [le_antisymm absent (zero_le _),zero_mul _]
     exact zero_le _
 
-def remaining (x D r : PTm n) (c : ZT n) :=
+def multiplier (x D : PTm n) :=
   let A := RationalPositiveCover.top x
   let B := RationalPositiveCover.bottom x
-  zfloor c r - rounded A B (D*(A+B)) D - ZT.ofNat one
+  Enclosure.atPrecision A B D (exponentBound A B)
+
+def remaining (x D r : PTm n) (c : ZT n) :=
+  zfloor c r - (multiplier x D).price - ZT.ofNat one
+
+theorem multiplier_valid (x : PTm n) (hd : Γ ⊢[PRAAx] le one D) :
+    Γ ⊢[PRAAx] (multiplier x D).valid D :=
+  Enclosure.of_ratio hd (RationalPositiveCover.positive x).andE₁
+    (RationalPositiveCover.positive x).andE₂ (le_refl _)
+
+/-- Two ticks for enclosing the fixed multiplier and one for the
+exponential ceiling suffice to pay any certified logarithmic bound. -/
+theorem remaining_of_rate {x : PTm n} {a b c : ZT n}
+    (hd : Γ ⊢[PRAAx] le one D) (hr : Γ ⊢[PRAAx] le one r)
+    (h : Γ ⊢[PRAAx] under (RationalPositiveCover.top x) (RationalPositiveCover.bottom x) D a)
+    (cost : Γ ⊢[PRAAx] zle (ZT.ofNat r * (a + b + ZT.ofNat (succ two))) c) :
+    Γ ⊢[PRAAx] zle b (remaining x D r c) := by
+  have e : Γ ⊢[PRAAx] zle (multiplier x D).price (a + ZT.ofNat two) :=
+    Enclosure.price_bound hd (multiplier_valid x hd) h
+  have f := le_zfloor _ _ _ hr cost
+  unfold remaining
+  ipra_zle zsl f + zsl e
 
 def allowance (x D r : PTm n) (c : ZT n) :=
   let a := remaining x D r c
@@ -55,11 +76,9 @@ theorem allowance_spec (x : PTm n) (c : ZT n) (hd : Γ ⊢[PRAAx] le one D)
     Γ ⊢[PRAAx] sign R ⋏ rationalLE (RationalScalarPowerGaussianEmbedding.power (multiply x R) r)
       (normalize (ZT.ofNat (top D c)) (bottom D c)) := by
   intro R
-  let A := RationalPositiveCover.top x
-  let B := RationalPositiveCover.bottom x
   let a := remaining x D r c
   have pos := RationalPositiveCover.positive (Γ := Γ) x
-  have hx := under_rounded (D*(A+B)) pos.andE₁ pos.andE₂ hd
+  have hx := (multiplier_valid x hd).andE₁
   have hy := paid D a hd
   have hb := hy.andE₁.andE₂
   have rep : Γ ⊢[PRAAx] RationalArithmetic.represents R (ZT.ofNat (top D a)) (bottom D a) :=
@@ -71,9 +90,11 @@ theorem allowance_spec (x : PTm n) (c : ZT n) (hd : Γ ⊢[PRAAx] le one D)
     have h := exact_bound hb rep
     ipra_rw [← zabs_ofNat (top D a)] using [subst_bounded]
     exact h
-  · dsimp only [a,remaining,A,B]
+  · dsimp only [a,remaining]
     ipra_zle zsl (zfloor_bounds c r hr).andE₁
 
+#print axioms multiplier_valid
+#print axioms remaining_of_rate
 #print axioms allowance_spec
 
 end LeanProofs.IPRA.Analysis.RationalLogarithmRate
