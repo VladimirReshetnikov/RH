@@ -11049,3 +11049,7 @@ The order condition and the slope check over the tower follow from the same stat
 ## Rotate a prefix stabilizer past the average
 
 [The normalizer identity](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPrefixNormalizer.lean) uses the permutation on packed rectangles induced by multiplication on the right. This gives a change of variables for any invertible matrix fixing the initial frame pointwise.
+
+## Initial valuation estimate on a cyclotomic line
+
+[The first specialization](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Valuations/CyclotomicLine/Source.lean) controls the distinguished constant term and the linear factors together. It uses a norm relation at torsion points. [Level comparison](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Valuations/CyclotomicLine/Levels.lean) covers the auxiliary root order by the final one.

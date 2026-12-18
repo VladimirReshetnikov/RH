@@ -23537,6 +23537,13 @@ import IPRADerivations.Analysis.Polynomials.Valuations.UniformError
 import IPRADerivations.Analysis.Polynomials.Valuations.CyclotomicTwists.Precision
 import IPRADerivations.Analysis.Polynomials.Valuations.CyclotomicTwists.Selection
 import IPRADerivations.Analysis.Polynomials.Valuations.CyclotomicTwists.Actions
+import IPRADerivations.Analysis.Polynomials.Valuations.CyclotomicLine.Product
+import IPRADerivations.Analysis.Polynomials.Valuations.CyclotomicLine.Factors
+import IPRADerivations.Analysis.Polynomials.Valuations.CyclotomicLine.Axis
+import IPRADerivations.Analysis.Polynomials.Valuations.CyclotomicLine.Specialization
+import IPRADerivations.Analysis.Polynomials.Valuations.CyclotomicLine.Levels
+import IPRADerivations.Analysis.Polynomials.Valuations.CyclotomicLine.Relation
+import IPRADerivations.Analysis.Polynomials.Valuations.CyclotomicLine.Source
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.GaussianRationalAbel
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.WeightedSums.GaussianMonotoneDropSum
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.WeightedSums.GaussianCenteredProduct
