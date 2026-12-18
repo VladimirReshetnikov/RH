@@ -8298,3 +8298,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 This is the logarithm in the divided-power variable. It is not the finite logarithm of ordinary series with quotient witnesses of the inert and ramified tests.
 
 Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound`; no clash of names in the tree. Not cited in the blueprint sections.
+
+## Derive all terminal dimension tests from the selected ranks
+
+[The rank for a positive definite metric fits both dimensions](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRankZeroProduct.lean). [The ordinary determinant witness](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexRegularWitness.lean) now gets the support bounds from the orbit and the projector, positivity of both row factors from the full reference rank, and positivity of the rates from the supply scale.

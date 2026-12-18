@@ -1,3 +1,5 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRankZeroProduct
+import IPRADerivations.Analysis.RationalArithmetic.Spans.RankAndAnnihilators.GaussianRationalRankRowBound
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexRegularProjection
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexOrbitBasis
 
@@ -16,6 +18,11 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadRamifiedIndex
 
 open_ipra
 open LeanProofs.IPRA.Analysis
+open GaussianRationalRankRowBound (rank_le_rows)
+open RationalIndependentColumns (rank_dimensions)
+open TerminalLatticeSample (fieldInput liveEntries grid estimates frameChecks dimensions)
+open TerminalRateAccount (rates)
+open TerminalRateClearing (denominator exact_scale)
 open GaussianRationalSyntheticBounds (natCode)
 open NearRowsCofinal (cutoffCoordinate)
 open PrimeRemainderCenterName (source)
@@ -61,9 +68,20 @@ def sourceTests :=
     w.lift.tests e (sourceIndex o) u.shape u.rows u.cell u.Y u.X u.size f
       (sourceBase u.size f u.height) z u.classes (natCode e.N) a.Z a.width
 
+/-- The orbit supplies the column count. Full rank of the reference
+table supplies nonempty rows and classes. -/
+def traceTests :=
+  let a := w.selected S t D
+  let e := a.frame
+  let r := a.selectedRank S t D
+  let rate := rates e.arch (denominator S cutoffCoordinate t w.M) e.trace.columns
+  fieldInput e.trace e.cut r ⋏ liveEntries e.trace e.cut r e.j e.l ⋏
+    le (grid e.trace e.cut r rate e.margin) e.u ⋏ estimates e.trace e.cut r rate e.margin e.u ⋏
+    frameChecks e.trace e.cut r e.margin e.J e.V e.u e.i
+
 def determinantTests :=
   let a := w.selected S t D
-  a.traceData S t D ⋏ w.orbit.localBasis S t D w.prices w.inverseWeight ⋏ a.rateGeometry S t D
+  w.traceTests S t D ⋏ w.orbit.localBasis S t D w.prices w.inverseWeight ⋏ a.rateGeometry S t D
 
 theorem orbit_data
     (hq : Γ ⊢[PRAAx] le two w.projection.span.q) (hp : Γ ⊢[PRAAx] le two w.projection.span.p)
@@ -78,6 +96,38 @@ theorem orbit_data
   exact .andI shape (.andI (w.projection.estimates S t hq hp moments diag)
     (w.projection.every_prime S t w.lift hq hp moments lift))
 
+theorem trace_of_tests
+    (left : S.leftModulus = num 18480)
+    (sources : Γ ⊢[PRAAx] source S.leftModulus S.twist ⋏ source S.rightModulus S.twist)
+    (large : Γ ⊢[PRAAx] le (cutoffWithSupply supplyThreshold S t) cutoffCoordinate)
+    (div : Γ ⊢[PRAAx] dvd S.leftModulus (two*(S.twist+one)))
+    (bounds : Γ ⊢[PRAAx] le one D ⋏ le D (limit S cutoffCoordinate))
+    (hq : Γ ⊢[PRAAx] le two w.projection.span.q) (hp : Γ ⊢[PRAAx] le two w.projection.span.p)
+    (orbit : Γ ⊢[PRAAx] w.orbit.orbitData S t D)
+    (h : Γ ⊢[PRAAx] w.traceTests S t D) :
+    Γ ⊢[PRAAx] (w.selected S t D).traceData S t D := by
+  let a := w.selected S t D
+  let e := a.frame
+  let p := w.projection
+  let r := a.selectedRank S t D
+  let rate := rates e.arch (denominator S cutoffCoordinate t w.M) e.trace.columns
+  dsimp only [traceTests] at h
+  ipra_rcases h as ⟨field,live,mesh,est,frame⟩
+  have ranks := w.orbit.rank_bounds S t D left sources large div bounds orbit
+  have cols : Γ ⊢[PRAAx] le one e.trace.columns := le_trans ranks.andE₁ ranks.andE₂
+  have full := frame.andE₂.andE₂.andE₁
+  have rows : Γ ⊢[PRAAx] le one (e.trace.rows*e.trace.classes) :=
+    le_trans cols (le_congr full (.eqRefl _) (rank_le_rows _ _ _))
+  ipra_rcases p.span.laws hq hp as ⟨_,gs,gp,_⟩
+  have fit := (rank_dimensions p.maps.projector p.span.target gs gp).andE₁
+  have scale := (exact_scale S cutoffCoordinate t w.M sources.andE₁ sources.andE₂
+    (le_trans (le_add_right _ _) (le_trans (le_add_right _ _) large)) orbit.andE₁.andE₁).andE₁
+  have shape : Γ ⊢[PRAAx] dimensions e.trace r rate :=
+    .andI (OrderTactics.one_le_of_mul_left rows) (.andI (OrderTactics.one_le_of_mul_right rows)
+      (.andI (le_trans cols fit) (.andI ranks.andE₂
+        (TerminalRateBudget.positive _ _ _ scale))))
+  exact .andI field (.andI live (.andI shape (.andI mesh (.andI est frame))))
+
 theorem checked
     (left : S.leftModulus = num 18480)
     (sources : Γ ⊢[PRAAx] source S.leftModulus S.twist ⋏ source S.rightModulus S.twist)
@@ -89,10 +139,13 @@ theorem checked
     (diag : Γ ⊢[PRAAx] w.projection.diagonal S t)
     (src : Γ ⊢[PRAAx] w.sourceTests S t D)
     (det : Γ ⊢[PRAAx] w.determinantTests S t D) :
-    Γ ⊢[PRAAx] (w.assembled S t D).checks S t D :=
-  w.orbit.basis_checked S t D w.prices w.inverseWeight left sources large div bounds
-    (.andI (w.orbit_data S t D hq hp moments diag src) det)
+    Γ ⊢[PRAAx] (w.assembled S t D).checks S t D := by
+  have orbit := w.orbit_data S t D hq hp moments diag src
+  have frame := w.trace_of_tests S t D left sources large div bounds hq hp orbit det.andE₁
+  exact w.orbit.basis_checked S t D w.prices w.inverseWeight left sources large div bounds
+    (.andI orbit (.andI frame det.andE₂))
 
+#print axioms trace_of_tests
 #print axioms orbit_data
 #print axioms checked
 

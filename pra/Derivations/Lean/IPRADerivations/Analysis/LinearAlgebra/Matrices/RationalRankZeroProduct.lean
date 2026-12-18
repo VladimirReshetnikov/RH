@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalIdentityMetric
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalIdempotentLoss
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRankRestriction
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSelectedFactorization
@@ -15,7 +16,8 @@ set_option maxRecDepth 9500
 namespace LeanProofs.IPRA.Analysis.RationalIndependentColumns
 
 open_ipra
-open RationalBlockTriangular (zeroMat matMul_zero_right)
+open RationalBlockTriangular (zeroMat matMul_zero_left matMul_zero_right)
+open RationalIdentityMetric (sym pivots)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (matMul_sub_left matSub_congr_matEq matSub_zero_right
   matTrace_mul_cyclic matTrace_congr_matEq matTrace_id)
@@ -58,6 +60,16 @@ theorem rank_add_of_zero_product
   exact split_kernel hs hp read (matEq_trans (matMul_assoc L A W r b m k)
     (matEq_trans (matMul_congr_right L r b k kill) (matMul_zero_right r b k L)))
 
+/-- Multiply by a zero matrix on each side to recover the two dimension bounds. -/
+theorem rank_dimensions (W k : PTm n)
+    (hs : Γ ⊢[PRAAx] symmetric H m) (hp : Γ ⊢[PRAAx] positivePivots H m) :
+    Γ ⊢[PRAAx] le (selectedRank H W m k) m ⋏ le (selectedRank H W m k) k :=
+  .andI (le_trans (le_add_left _ _) (rank_add_of_zero_product (sym m) (pivots m) hs hp
+    (matMul_zero_left m m k W)))
+    (le_trans (le_add_right _ _) (rank_add_of_zero_product hs hp (sym k) (pivots k)
+      (matMul_zero_right m k k W)))
+
 #print axioms rank_add_of_zero_product
+#print axioms rank_dimensions
 
 end LeanProofs.IPRA.Analysis.RationalIndependentColumns
