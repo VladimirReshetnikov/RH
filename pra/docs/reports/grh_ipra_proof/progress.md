@@ -8910,3 +8910,7 @@ Both elaborated alone at the first attempt, exit 0, no warnings, standard axioms
 ## Combine the two prime losses
 
 [The rational correlation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselCorrelationCount.lean) of the reference samples has the same integer numerator as the Gaussian identity. [The product](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselProductRatio.lean) is bounded by `N (1 + 3/L)` for total group size N once both primes meet the precision condition and L is positive. This estimate still needs the identification of the full compression moment with the scaled product.
+
+## Apply the ratio at both ordinary primes
+
+[The ordinary query](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryReferenceRatio.lean) supplies both precision inequalities at `L = b^4`. The product bound has loss `3/L`. Separately, [the squared norm of a compression](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianRangeEnergy.lean) is the trace of `Kᵀ U K Uᵀ` when the range projector equals `K ⊗ I₂`.
