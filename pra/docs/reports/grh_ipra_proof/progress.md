@@ -8636,3 +8636,7 @@ Compiled alone against a cache built from the tree at `7fb623a1d` plus older obj
 [TerminalNullCouplingThetaTowerJet](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerJet.lean): `towerProjectedJet` (the counterpart of `projectedJet` over (ℤ/q)[Y]/(f(Y)^D − pU), q = p^(2d), X = f(Y)), `original_jet_of_tower` (it implies `originalJet`; the existential clause is witnessed by the tower packet, its parameter and the word residual), and `comparison_of_tower_jet`. First statement giving `originalJet` with a residue field of degree greater than one. Conditional: `towerProjection` and the read of the source, which carry the curve, are hypotheses; no network is constructed.
 
 Compiled alone against a cache built from the tree at `7fb623a1d` plus older objects (not a build at the current head); exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound`.
+
+## Generalize the Newton run argument
+
+[Constant runs of decreasing signed sequences](../../../Derivations/Lean/IPRADerivations/Analysis/FiniteOperations/FiniteSums/SignedRuns.lean) now have a general proof outside GRH. [Signed substitution under a binder](../../../Derivations/Lean/IPRADerivations/Core/SignedShift.lean) is also available to the frame counts.
