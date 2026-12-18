@@ -8728,3 +8728,7 @@ Both elaborated alone, exit 0, no warnings, standard axioms; the completion modu
 ## Eliminate the two scalar radii
 
 [The exact intermediate radii](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleExactRadii.lean) yield two strict comparisons with the scheduled rates. [Both are necessary](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexExactRates.lean) at any allowed margins. Conversely, if they hold, only the matrix estimates on the recomputed grid are needed for the full estimates. Other determinant conditions are unchanged.
+
+## Compute the signed logarithmic allowances
+
+[Round finite rational logarithm bounds upward](../../../Derivations/Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalLogarithmCeiling.lean) with either sign. [The scheduled determinant](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexPricedConstants.lean) now supplies both scalar estimates, retaining a possible negative contribution from the volume term. It still requires the field data, address bounds, primary comparisons, matrix estimates, independence, comparison and rate geometry for those allowances.
