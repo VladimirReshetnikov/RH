@@ -9364,3 +9364,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Construct centered frames without general elimination
 
 [The rectangular correction](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCenteredFrame.lean) gives orthonormal columns in the kernel of a block row. [The complementary projection](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCenteredProjection.lean) computes their row Gram matrix, a step toward an explicit denominator.
+
+## Measure what a positive class price would imply
+
+[The necessary estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateClassNecessary.lean) discards nonnegative costs. [Transferring it back](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateClassScalar.lean) gives a scalar bound with 3/2 loss units under the rank fraction hypothesis. This identifies the strength required of this approach.
