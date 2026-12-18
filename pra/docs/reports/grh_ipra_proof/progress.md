@@ -9776,3 +9776,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Match the inverse-power formula for the twist factor
 
 [The expansion](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/RationalTwistExpansion.lean) identifies the normalized rational code with the product of one minus the inverse powers over the specified places and rank interval.
+
+## Preserve the signs through the cutoff sample
+
+[SignedRows](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSampleSignedFrame.lean) allows negative entries in the auxiliary and volume rows, as required by the local gains. [The cofinal reading](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateAccountCofinal.lean) and the implication to the cutoff inequality work for these signed rows. The natural-row versions are special cases.

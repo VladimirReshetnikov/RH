@@ -48,6 +48,61 @@ def withBasis (s : SourceData) (P τ h k r : PTm 1) (f : TerminalCorrectedGram.D
     (g w basis : PTm 2) : TerminalCorrectedProducer.Input :=
   {localProducer s P τ h k r f g w with basis := basis}
 
+/-- The two correction rows may have either sign. The index and the
+local basis are the ones used to check the action on this sample. -/
+structure SignedRows where
+  power : PTm 1
+  basis : PTm 2
+  index : ZB
+  gamma : ZB
+  volume : ZB
+
+def SignedRows.input (f : SignedRows) (a : Data 1) (L r : PTm 1) : TerminalCorrectedProducer.Input :=
+  ⟨fixed a L r,f.power,f.basis,f.index,f.gamma,f.volume⟩
+
+def SignedRows.observation (f : SignedRows) (a : Data 1) (L r : PTm 1) (z : Rates)
+    (s : SourceData) (D extra : PTm 1) (v : ZT 1) :=
+  let c := (f.input a L r).chart r
+  reading (signedTable c s r) (signedCutoff c s) c.clearing a.degree
+    (pw (z.numerator a.columns r) a.degree) (pw (z.denominator a.columns r) a.degree) D extra v
+
+/-- Use the rank and translate count certified by a single selection. -/
+theorem scalar11_of_signed_rows (s : Inputs) (t M r dim dimR count height gp gm : PTm 1)
+    (a : Data 1) (L : PTm 1) (z : Rates) (b : Margins) (J V u i j l : PTm 1)
+    (o : SourceData) (f : SignedRows) (D extra : PTm 1)
+    (srcF : Γ ⊢[PRAAx] source s.leftModulus s.twist)
+    (srcG : Γ ⊢[PRAAx] source s.rightModulus s.twist)
+    (large : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) cutoffCoordinate)
+    (hM : Γ ⊢[PRAAx] le one M)
+    (hF : Γ ⊢[PRAAx] le one f.power) (hD : Γ ⊢[PRAAx] le one D) :
+    let n := cutoffCoordinate
+    (Γ ⊢[PRAAx] le one r) → (Γ ⊢[PRAAx] le r dim) →
+    (Γ ⊢[PRAAx] rankFraction s n t r dim) → (Γ ⊢[PRAAx] translateCount s n t M count dimR dim) →
+    (Γ ⊢[PRAAx] fieldInput a L r) → (Γ ⊢[PRAAx] liveEntries a L r j l) →
+    (Γ ⊢[PRAAx] dimensions a r z) → (Γ ⊢[PRAAx] le (grid a L r z b) u) →
+    (Γ ⊢[PRAAx] estimates a L r z b u) → (Γ ⊢[PRAAx] frameChecks a L r b J V u i) →
+    (Γ ⊢[PRAAx] (f.input a L r).localTests r o) →
+    (Γ ⊢[PRAAx] f.observation a L r z o D extra (countedAllowance s n t M r dim dimR count height gp gm)) →
+    (Γ ⊢[PRAAx] scalarAtCutoff11 s t M) := by
+  intro n hr fit frac taken field live dims hu upper frame places budget
+  let x := fixed a L r
+  let p := f.input a L r
+  let c := p.chart r
+  have v := ranks_on_grid a L r z b J V u i j l field live dims upper frame
+  have norms := fixed_norms a L r z b u v.andE₁ dims hu upper
+  have pos := dims.andE₂.andE₂.andE₂.andE₂
+  have hd := field.andE₁
+  have hv := pw_one_le (denominator_positive z a.columns r pos) a.degree
+  have nz := TerminalSignedCeiling.nonzero_of_rank x.F (x.H r) a.degree (scalar_rank x r v.andE₂)
+  have arch := TerminalSignedCeiling.archimedean_of_roots x.F (x.H r) a.degree c.clearing _ _ one
+    hd hv (roots_at_rates x r z hd pos norms)
+  ipra_rcases TerminalAmountReserve.allowances s n t M r srcF srcG large hM hr as ⟨he,reserve,lev⟩
+  exact near_scalar_at_short_halves s n t M r dim height gp gm _ _ _ count dimR
+    srcF srcG large hM hr fit frac taken reserve lev
+    (TerminalSignedProducer.long_budget s n t M r dim height _ _ gp gm count dimR
+      (x.q r) (signedTable c o r) (c.extent o) c.clearing a.degree _ _ D extra
+      hd (Common.one_le_mul _ _ hd hF) hv hD he nz (signed_of_local o p r v.andE₂ places) arch budget)
+
 /-- Use the rank and translate count certified by a single selection. -/
 theorem scalar11_of_counted_basis (s : Inputs) (t M r dim dimR count height gp gm : PTm 1)
     (a : Data 1) (L : PTm 1) (z : Rates) (b : Margins) (J V u i j l : PTm 1)
@@ -66,24 +121,9 @@ theorem scalar11_of_counted_basis (s : Inputs) (t M r dim dimR count height gp g
     (Γ ⊢[PRAAx] (withBasis o F τ h k r (fixed a L r) g w basis).localTests r o) →
     (Γ ⊢[PRAAx] rateReading a L r z o F τ h k g w D extra (countedAllowance s n t M r dim dimR count height gp gm)) →
     (Γ ⊢[PRAAx] scalarAtCutoff11 s t M) := by
-  intro n hr fit frac taken field live dims hu upper frame places budget
-  let x := fixed a L r
-  let p := withBasis o F τ h k r x g w basis
-  let c := p.chart r
-  have v := ranks_on_grid a L r z b J V u i j l field live dims upper frame
-  have norms := fixed_norms a L r z b u v.andE₁ dims hu upper
-  have pos := dims.andE₂.andE₂.andE₂.andE₂
-  have hd := field.andE₁
-  have hv := pw_one_le (denominator_positive z a.columns r pos) a.degree
-  have nz := TerminalSignedCeiling.nonzero_of_rank x.F (x.H r) a.degree (scalar_rank x r v.andE₂)
-  have arch := TerminalSignedCeiling.archimedean_of_roots x.F (x.H r) a.degree c.clearing _ _ one
-    hd hv (roots_at_rates x r z hd pos norms)
-  ipra_rcases TerminalAmountReserve.allowances s n t M r srcF srcG large hM hr as ⟨he,reserve,lev⟩
-  exact near_scalar_at_short_halves s n t M r dim height gp gm _ _ _ count dimR
-    srcF srcG large hM hr fit frac taken reserve lev
-    (TerminalSignedProducer.long_budget s n t M r dim height _ _ gp gm count dimR
-      (x.q r) (signedTable c o r) (c.extent o) c.clearing a.degree _ _ D extra
-      hd (Common.one_le_mul _ _ hd hF) hv hD he nz (signed_of_local o p r v.andE₂ places) arch budget)
+  let f : SignedRows := ⟨F,basis,TerminalIndexTable.table o F (τ*k),ZB.ofNat g,ZB.ofNat w⟩
+  exact scalar11_of_signed_rows s t M r dim dimR count height gp gm a L z b J V u i j l o f
+    D extra srcF srcG large hM hF hD
 
 theorem scalar11_of_signed_basis (s : Inputs) (t M : PTm 1) (q R P : PTm 2)
     (dim d dimR f Z A B y height gp gm : PTm 1)
@@ -135,6 +175,7 @@ theorem scalar11_of_signed_frame (s : Inputs) (t M : PTm 1) (q R P : PTm 2)
     (localProducer o F τ h k r (fixed a L r) g w).basis
     srcF srcG large hM obs hF hD field live dims hu upper frame places budget
 
+#print axioms scalar11_of_signed_rows
 #print axioms scalar11_of_counted_basis
 #print axioms scalar11_of_signed_basis
 #print axioms scalar11_of_signed_frame
