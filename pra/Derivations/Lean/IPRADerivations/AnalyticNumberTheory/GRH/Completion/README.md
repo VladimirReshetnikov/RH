@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,675 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,676 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -300,6 +300,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Reserve a mesh without changing the signed rows](TerminalRateHeckeRowReserve.lean) and [pay for two dyadic bounds](TerminalRateHeckeDyadic.lean).
 [Use valuations with a common clearing factor](TerminalRateHeckeSlots.lean).
 [Compute the multiplier from two squared norms](TerminalRateHeckeNormInputs.lean).
+[Use one schedule for all five inverse rows](TerminalRateHeckeMeasuredRows.lean).
 [Pay both height bounds with cleared algebraic valuations](TerminalRateHeckeAlgebraic.lean).
 [Bound denominator primes before multiplying the factors](TerminalRateHeckeTail.lean).
 [Bound the squared logarithm in the single-lift cost](TerminalRateHeckeLog.lean).
