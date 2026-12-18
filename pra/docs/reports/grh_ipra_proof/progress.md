@@ -9472,3 +9472,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Round a combined signed payment once
 
 [The scaled ceiling bound](../../../Derivations/Lean/IPRADerivations/Foundations/SignedScaledCeiling.lean) lets the two charges have opposite signs. It applies to arbitrary positive clearing factors, including the product of the extension degree and the power used in the finite tests.
+
+## Use the product formula on the multiplier
+
+[The height inequality](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalLiftHeight.lean) combines a Gram metric energy bound with signed finite caps. The local estimate uses the determinant ratio and does not require separately clearing the multiplier at every prime.
