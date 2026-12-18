@@ -11089,3 +11089,7 @@ The order condition and the slope check over the tower follow from the same stat
 ## Distinguished constant term for paired Euler factors
 
 [The transfer estimate](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalEulerEstimate.lean) computes the valuation of the complete product from its constant term and the paired factors. It allows signed powers and uses precision assumptions on the matrices and a norm relation.
+
+## The first overlap
+
+[The Krylov argument](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnKrylovFixed.lean) propagates invariance to every prefix. The first dependence produces a nonzero intersection, and maximal intersection forces the prefix to be invariant under the action.
