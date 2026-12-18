@@ -9456,3 +9456,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Bound the finite contribution of a compressed operator
 
 [The ratio estimate](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalLiftValuation.lean) separates a common determinant multiplier from the scalar raised to the rank. The finite loss depends only on the restriction to the comparison lattice.
+
+## Charge the common multiplier at infinity
+
+[The energy estimate](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalLiftLogarithm.lean) gives a logarithmic bound for the absolute value of the multiplier used in the finite comparison. The cost is linear in the rank.

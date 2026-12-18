@@ -1,3 +1,5 @@
+import IPRADerivations.Analysis.Logarithm.PositiveAxis.Bounds.RationalLogarithmRate
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.RationalEmbeddedRadius
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalDeterminantFactorsPrices
 
 /-! Read the absolute value of the rational determinant itself.
@@ -12,13 +14,10 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalDeterminantProduct
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_sq)
-open ComplexLogarithmRemainder (normSq normSq_code)
-open GaussianEulerPowerChartTimeOrder (order_trans)
-open GaussianPositiveRationalLogarithm (source)
-open GaussianPositiveRationalLogarithmOrder (logarithm_order)
-open GaussianRationalMetric (bounded bounded_of_same_denominator)
-open RationalGaussianEmbedding (embed embed_represents native)
+open LeanProofs.IPRA.Foundations.GapDecision (zabs)
+open GaussianRationalMetric (bounded)
+open RationalGaussianEmbedding (embed exact_bound)
+open RationalRepresentations (represents_self)
 open RationalMonicSplitPlaceComparison (diagonal nonzeroEntries diagonal_determinant_valuation)
 open RationalPrimeValuation (nonzero)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
@@ -28,24 +27,14 @@ open TerminalRateCeiling (under)
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem absolute_cap (q : PTm n) :
-    Γ ⊢[PRAAx] bounded (embed q) (zabs (numeratorOf q)) (denominatorOf q) := by
-  have e : Γ ⊢[PRAAx] normSq (native (numeratorOf q)) ≐
-      zabs (numeratorOf q)*zabs (numeratorOf q) := by
-    apply deriveNat
-    rw [native,normSq_code,zabs_sq]
-    simp [ZT.toZ_ofNat,pow_two]
-  exact bounded_of_same_denominator (RationalArgmin.denominator_positive q) (embed_represents q)
-    (le_congr e.eqSymm (.eqRefl _) (le_refl _))
+    Γ ⊢[PRAAx] bounded (embed q) (zabs (numeratorOf q)) (denominatorOf q) :=
+  exact_bound (RationalArgmin.denominator_positive q) (represents_self q)
 
 theorem absolute_under (q U V D : PTm n) (b : ZT n)
     (hq : Γ ⊢[PRAAx] nonzero q) (cap : Γ ⊢[PRAAx] bounded (embed q) U V)
     (rate : Γ ⊢[PRAAx] under U V D b) :
-    Γ ⊢[PRAAx] under (zabs (numeratorOf q)) (denominatorOf q) D b := by
-  have src : Γ ⊢[PRAAx] source (zabs (numeratorOf q)) (denominatorOf q) :=
-    .andI hq (RationalArgmin.denominator_positive q)
-  have e := DeterminantTenRootCap.cleared_bound q U V rate.andE₁.andE₂ cap
-  have cmp := logarithm_order _ _ _ _ src rate.andE₁ (le_congr (mul_comm _ _) (mul_comm _ _) e)
-  exact .andI src (order_trans _ _ _ _ _ _ cmp rate.andE₂)
+    Γ ⊢[PRAAx] under (zabs (numeratorOf q)) (denominatorOf q) D b :=
+  RationalLogarithmRate.rational_under q U V D b hq cap rate
 
 theorem rational_of_factor_prices (b : ZB) (q U V y m D : PTm n)
     (hd : Γ ⊢[PRAAx] le one D) (hs : Γ ⊢[PRAAx] nonzeroEntries q m)
