@@ -21,7 +21,7 @@ open GaussianRationalProductWitness (qnormSq_congr)
 open RationalArgmin (rationalEq_congr)
 open TerminalLiftTuple (count)
 open TerminalLiftResidual (norm)
-open private unit_norm_at from IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalGoodProjectionNorm
+open private unit_norm_at from IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianProjectionNorm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} (s : Program)
 local notation "w" => (one : PTm 2)

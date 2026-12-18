@@ -141,3 +141,11 @@ theorem restricted_value_gram_det_closed (w : PTm 2) : ([] : List (Fm PTm 0)) ‚ä
   closeUniv 8 (restricted_value_gram_det w _ _ _ _ _ _ _ _)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalFillingGramTransport
+
+namespace LeanProofs.IPRA.Analysis.GaussianFillingGramTransport
+
+export LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalFillingGramTransport
+  (adjoint subst_adjoint coordinateGram subst_coordinateGram value_gram_at value_gram_det
+    right_map_compose restricted_value_gram_det restricted_value_gram_det_closed)
+
+end LeanProofs.IPRA.Analysis.GaussianFillingGramTransport

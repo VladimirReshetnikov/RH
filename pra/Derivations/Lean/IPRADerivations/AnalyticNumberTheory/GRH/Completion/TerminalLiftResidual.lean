@@ -1,5 +1,5 @@
 import IPRADerivations.Core.SpecializeTactic
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalWeightedRow
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianWeightedRow
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.RationalSumAdditivity
 
 /-! Transfer a bound on a filled Weyl column to a nearby observation.
@@ -32,7 +32,7 @@ open RationalSumAdditivity (addedBody added_term sum_additive)
 open RationalSumConstants (sum_constant constantBody term_constant multiply_one_right)
 open RationalSumLinearity (scaledBody scaled_term sum_homogeneous)
 open TerminalRowGramDiagonal (diagonalValue normBody)
-open private unit_norm_at from IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalGoodProjectionNorm
+open private unit_norm_at from IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianProjectionNorm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "w" => (one : PTm 2)

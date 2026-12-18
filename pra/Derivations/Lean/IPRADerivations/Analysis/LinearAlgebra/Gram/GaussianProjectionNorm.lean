@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingGramTransport
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianFillingGramTransport
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramHadamardSchedule
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramVariation
 import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianGridSumSquaredNorm
@@ -177,3 +177,10 @@ theorem good_projection_filling_norm_bound (F X C b N q L : PTm n)
   exact rationalLE_congr energy (.eqRefl _) (good_projection_norm_bound (valueRows F X b N q) C b q L coeff chain)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalGoodProjectionNorm
+
+namespace LeanProofs.IPRA.Analysis.GaussianProjectionNorm
+
+export LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalGoodProjectionNorm
+  (groupEntry good_projection_norm_bound good_projection_filling_norm_bound)
+
+end LeanProofs.IPRA.Analysis.GaussianProjectionNorm

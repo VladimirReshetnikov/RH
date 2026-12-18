@@ -1,6 +1,6 @@
 import IPRADerivations.Core.InductTactics
 import IPRADerivations.Core.RewriteTactics
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGramPivot
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramPivotStep
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramTrackedColumn
 
 /-! Adjoining a single column raises the weighted Gram determinant
@@ -88,3 +88,10 @@ theorem extension (w : PTm 2) (A b k x : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
 #print axioms extension
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalGramExtension
+
+namespace LeanProofs.IPRA.Analysis.RowGramExtension
+
+export LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalGramExtension
+  (empty first stage bound subst_stage subst_bound project backward extension)
+
+end LeanProofs.IPRA.Analysis.RowGramExtension

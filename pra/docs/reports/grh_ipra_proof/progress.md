@@ -9164,3 +9164,7 @@ For an invertible irreducible companion of degree `d` and positive multiplicity 
 ## Admit the Gaussian quadratic as a second concrete quotient
 
 [The arithmetic of X² + 1](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalGaussianQuadratic.lean) gives conjugation by sign reversal, with a residual bound at approximate roots. [Evaluation at i](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicQuadraticDomain.lean) proves the quotient domain property for the actual remainder code. Nonzero detection by evaluation now lives with the companion matrix library.
+
+## Share the weighted norm and Gram extension arguments
+
+[Weighted matrix comparisons](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/GaussianWeightedWeyl.lean) and [row completion](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RowGramCompletion.lean) are now available independently of GRH, together with projection and filling transport. The original theorem names remain available.

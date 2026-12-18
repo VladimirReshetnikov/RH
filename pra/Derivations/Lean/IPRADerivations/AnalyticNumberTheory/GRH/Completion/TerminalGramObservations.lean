@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGramCompletion
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramCompletion
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalCrossEmbeddings
 
 /-! Transfer the aggregate bounds on the paired completion tables

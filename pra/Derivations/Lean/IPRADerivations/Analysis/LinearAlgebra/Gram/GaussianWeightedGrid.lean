@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalWeightedRow
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianWeightedRow
 
 /-! Commute the weighted response sums before estimating them.
 A column of the resulting grid is exactly its own squared Weyl
@@ -30,7 +30,7 @@ open TerminalRowGramDiagonal (diagonalValue)
 open TerminalWeightedRow (mass energy cost cost_at row_bound)
 open private embedded_sum_real from IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianGridSumSquaredNorm
 open private unit_norm_at row_energy_read from
-  IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalGoodProjectionNorm
+  IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianProjectionNorm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "rsum" => RationalFiniteSum.sum
@@ -98,3 +98,10 @@ theorem weighted (A C b X : PTm n) :
 #print axioms weighted
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalWeightedGrid
+
+namespace LeanProofs.IPRA.Analysis.GaussianWeightedGrid
+
+export LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalWeightedGrid
+  (grid total subst_total row_cost column_cost weighted)
+
+end LeanProofs.IPRA.Analysis.GaussianWeightedGrid

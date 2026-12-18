@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGramConjugation
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGramCompletion
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramCompletion
 
 /-! Conjugating one sampled table changes neither the squared
 covolume of its selected prefix nor the squared lengths of its

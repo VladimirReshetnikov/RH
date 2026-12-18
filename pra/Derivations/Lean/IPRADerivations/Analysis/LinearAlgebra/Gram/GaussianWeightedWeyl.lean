@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalWeightedGrid
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianWeightedGrid
 
 /-! Bound a linear combination of Weyl columns by the square of
 the sum of its actual coefficient sizes. Empty support and zero
@@ -72,3 +72,10 @@ theorem bounded (A C b X W R : PTm n)
 #print axioms bounded
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalWeightedWeyl
+
+namespace LeanProofs.IPRA.Analysis.GaussianWeightedWeyl
+
+export LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalWeightedWeyl
+  (total_bound actual bounded)
+
+end LeanProofs.IPRA.Analysis.GaussianWeightedWeyl

@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Families.TerminalSourceShortNorm
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalGoodProjectionNorm
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianProjectionNorm
 
 /-!
 # The actual projected source coordinates in the common filling table

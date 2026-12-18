@@ -98,3 +98,10 @@ theorem step (u v A B S T : PTm n)
 #print axioms step
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalWeightedTriangle
+
+namespace LeanProofs.IPRA.Analysis.GaussianWeightedTriangle
+
+export LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalWeightedTriangle
+  (native step)
+
+end LeanProofs.IPRA.Analysis.GaussianWeightedTriangle

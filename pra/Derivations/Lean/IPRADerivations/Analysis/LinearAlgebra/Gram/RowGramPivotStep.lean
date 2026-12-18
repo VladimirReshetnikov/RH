@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGramPrefix
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramPrefix
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramHadamardReal
 
 /-! Cancel a common leading pivot of two successive principal minors.
@@ -118,3 +118,10 @@ theorem step (w : PTm 2) (A b k x : PTm n) (hb : Γ ⊢[PRAAx] le one b)
 #print axioms step
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalGramPivot
+
+namespace LeanProofs.IPRA.Analysis.RowGramPivotStep
+
+export LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalGramPivot
+  (sign_det sign_diag extendsBy subst_extendsBy step)
+
+end LeanProofs.IPRA.Analysis.RowGramPivotStep

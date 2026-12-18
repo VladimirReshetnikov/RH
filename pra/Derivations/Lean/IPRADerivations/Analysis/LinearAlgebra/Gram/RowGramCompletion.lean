@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGramExtension
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramExtension
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramMixedHadamard
 import IPRADerivations.Analysis.LinearAlgebra.Gram.CrossGramCauchySchwarz
 import IPRADerivations.Core.SpecializeTactic
@@ -105,3 +105,10 @@ theorem paired (w : PTm 2) (A B b N r x L M U V : PTm n)
 #print axioms paired
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalGramCompletion
+
+namespace LeanProofs.IPRA.Analysis.RowGramCompletion
+
+export LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalGramCompletion
+  (budget subst_budget start advance aggregate side subst_side paired)
+
+end LeanProofs.IPRA.Analysis.RowGramCompletion

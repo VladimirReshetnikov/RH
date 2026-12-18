@@ -24,7 +24,7 @@ open RationalFiniteSum (canonical_equal)
 open RationalIntegerNormalization (normalize_preserves_value)
 open RationalNormalForm (normalize_well_formed)
 open TerminalGramProducer (ratio)
-open private product from IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalWeightedTriangle
+open private product from IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianWeightedTriangle
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

@@ -22,7 +22,7 @@ open TerminalGramProducer (ratio)
 open TerminalLiftProduct (upper lower)
 open TerminalLiftResidual (norm)
 open TerminalLiftTuple (count)
-open private product from IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalWeightedTriangle
+open private product from IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianWeightedTriangle
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} (s : Program)
 

@@ -82,3 +82,10 @@ theorem determinant (w : PTm 2) (A b k x : PTm n) :
 #print axioms determinant
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalGramPrefix
+
+namespace LeanProofs.IPRA.Analysis.RowGramPrefix
+
+export LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalGramPrefix
+  (residual cell_eq determinant)
+
+end LeanProofs.IPRA.Analysis.RowGramPrefix

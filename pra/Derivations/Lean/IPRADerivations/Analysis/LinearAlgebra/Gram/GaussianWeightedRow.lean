@@ -1,8 +1,8 @@
 import IPRADerivations.Core.EvalTactics
 import IPRADerivations.Core.LogicTactics
 import IPRADerivations.Core.BinderTactics
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalWeightedTriangle
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalGoodProjectionNorm
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianWeightedTriangle
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianProjectionNorm
 
 /-! The actual projected row satisfies Cauchy's inequality with
 weights computed from the two absolute rational coordinates of
@@ -31,7 +31,7 @@ open RationalAlgebra (multiply_monotone_right multiply_associative multiply_comm
 open RationalArgmin (rationalLE rationalLE_congr reflexive)
 open RationalArithmetic (multiply)
 open TerminalGoodProjectionNorm (groupEntry)
-open private group_entry_at from IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalGoodProjectionNorm
+open private group_entry_at from IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianProjectionNorm
 open private squared_norm_zero from IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianFiniteSumSquaredNorm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -104,3 +104,11 @@ theorem row_bound (A C i k : PTm n) : Γ ⊢[PRAAx] estimate A C i k := by
 #print axioms row_bound
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalWeightedRow
+
+namespace LeanProofs.IPRA.Analysis.GaussianWeightedRow
+
+export LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalWeightedRow
+  (massBody cost mass energy estimate subst_mass subst_energy subst_estimate mass_at cost_at
+    single more row_bound)
+
+end LeanProofs.IPRA.Analysis.GaussianWeightedRow

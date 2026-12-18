@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingGramTransport
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianFillingGramTransport
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.FiniteAlgebra.TerminalIntegralCertificateSearch
 import IPRADerivations.Analysis.LinearAlgebra.Gram.WeightedGramNamedCovolume
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.GaussianRationalBlockSums
