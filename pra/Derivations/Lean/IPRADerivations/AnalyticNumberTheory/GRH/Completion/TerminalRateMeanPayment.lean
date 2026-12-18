@@ -57,22 +57,42 @@ theorem linear (B q N M F : PTm 1) (hB : Γ ⊢[PRAAx] le one B)
   have act : Γ ⊢[PRAAx] le G (succ J*F) := actual
   ipra_le! with [mul_le_mul_left (num 32*U) act,mul_le_mul_left F bound]
 
-private theorem reserve (K f a m d G F M U L ℓ : PTm 1)
-    (hm : Γ ⊢[PRAAx] le m M) (hM : Γ ⊢[PRAAx] le one M)
-    (mean : Γ ⊢[PRAAx] le d (f*quo F M))
+private theorem reserve (K f a G F U L ℓ : PTm 1)
     (hu : Γ ⊢[PRAAx] le one U) (hl : Γ ⊢[PRAAx] le (num 100*U) L)
     (log : Γ ⊢[PRAAx] le (U*(F+num 32*G)) (num 100*F*L))
     (scale : Γ ⊢[PRAAx] K*f*a*(L*L*L) ≐ ℓ*(U*U*U)) :
-    Γ ⊢[PRAAx] le (num 100*(K*a*(m*d+num 32*f*G))) (F*ℓ) := by
-  have small : Γ ⊢[PRAAx] le (m*d) (f*F) := by
-    have quoBound : Γ ⊢[PRAAx] le (M*quo F M) F := Division.mul_quo_le (Common.pos_of_one_le hM)
-    ipra_le! with [Common.mul_le_mul hm mean,mul_le_mul_left f quoBound]
-  have low : Γ ⊢[PRAAx] le (m*d+num 32*f*G) (f*(F+num 32*G)) := by ipra_le! with [small]
+    Γ ⊢[PRAAx] le (num 100*(K*f*a*(F+num 32*G))) (F*ℓ) := by
   have paid := mul_le_mul_left (K*f*a) (Common.mul_le_mul (Common.mul_le_mul hl hl) log)
   apply Common.mul_cancel_le (Common.one_le_mul _ _ (Common.one_le_mul _ _ hu hu) hu)
   have cube := congrMul (Prf.eqRefl (Γ := Γ) (num 100*F)) scale
   apply Common.mul_cancel_le (Common.one_le_succ (Γ := Γ) (num 99))
-  ipra_le! with [paid,cube,mul_le_mul_left (num 100*num 100*(U*U*U)*K*a) low]
+  ipra_le! with [paid,cube]
+
+/-- This price covers the mesh unit and the linear logarithm together.
+It applies to either endpoint of the exceptional prime window. -/
+theorem linear_price (s : Inputs) (x t B p M F : PTm 1)
+    (left : s.leftModulus = num 18480) (right : s.rightModulus = one)
+    (srcF : Γ ⊢[PRAAx] source s.leftModulus s.twist)
+    (srcG : Γ ⊢[PRAAx] source s.rightModulus s.twist)
+    (large : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) x) (hB : Γ ⊢[PRAAx] le one B) :
+    let o := data s x t B p
+    let K := denominator s x t B
+    let f := fullCount s.leftModulus x
+    let ℓ := TerminalAmountReserve.level s x t B
+    let G := logNum M F o.base
+    Γ ⊢[PRAAx] le (num 100*(K*f*(x*o.base)*(F+num 32*G))) (F*ℓ) := by
+  intro o K f ℓ G
+  have far := far_cutoff_guards s x t srcF srcG large
+  have log := linear B o.conductor o.far M F hB far.andE₂.andE₁ far.andE₁ far.andE₂.andE₂
+  have logs := TerminalLogReserve.log_reserve B o.conductor o.far hB far.andE₂.andE₁ far.andE₁ far.andE₂.andE₂
+  have hL := le_trans (Common.one_le_mul _ _ (Common.one_le_succ (num 99)) logs.andE₁) logs.andE₂
+  have eq := TerminalRateVolumeScale.cofinal s x t B p right srcF srcG large hB hL
+  have six : Γ ⊢[PRAAx] dvd (num 6) s.leftModulus := by
+    rw [left]
+    exact dvd_of_eq' (w := num 3080) (Common.succ_pos (num 5)) (by ipra_ring)
+  have read : Γ ⊢[PRAAx] f ≐ o.placeCount := full_count_eq _ _ srcF.andE₁ six
+  exact reserve K f (x*o.base) G F o.baseLogDen o.baseLogNum ℓ logs.andE₁ logs.andE₂ log
+    ((congrMul (congrMul (congrMul (.eqRefl K) read) (.eqRefl _)) (.eqRefl _)).eqTrans eq)
 
 theorem cofinal (s : Inputs) (x t B p M F d : PTm 1)
     (left : s.leftModulus = num 18480) (right : s.rightModulus = one)
@@ -88,25 +108,21 @@ theorem cofinal (s : Inputs) (x t B p M F d : PTm 1)
     let G := logNum M F o.base
     Γ ⊢[PRAAx] le (num 100*(K*(x*o.base)*(o.lifts*d+num 32*f*G))) (F*ℓ) := by
   intro o K f ℓ G
-  have far := far_cutoff_guards s x t srcF srcG large
-  have log := linear B o.conductor o.far M F hB far.andE₂.andE₁ far.andE₁ far.andE₂.andE₂
-  have logs := TerminalLogReserve.log_reserve B o.conductor o.far hB far.andE₂.andE₁ far.andE₁ far.andE₂.andE₂
-  have hL := le_trans (Common.one_le_mul _ _ (Common.one_le_succ (num 99)) logs.andE₁) logs.andE₂
-  have eq := TerminalRateVolumeScale.cofinal s x t B p right srcF srcG large hB hL
-  have six : Γ ⊢[PRAAx] dvd (num 6) s.leftModulus := by
-    rw [left]
-    exact dvd_of_eq' (w := num 3080) (Common.succ_pos (num 5)) (by ipra_ring)
-  have read : Γ ⊢[PRAAx] f ≐ o.placeCount := full_count_eq _ _ srcF.andE₁ six
+  have price := linear_price s x t B p M F left right srcF srcG large hB
   ipra_rcases TerminalGainArchRowReserve.geometry s x t B p srcF srcG large hB as
     ⟨hx4,hr,hm,hk,_,_,hb,_⟩
   have lift := (size x o.lifts (auxiliaryRank x) o.rank hx4 hr hm hk).andE₁
   have base := le_trans (pw_one_le Common.one_le_two _) hb
   have xM := le_trans (le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left x base)) mesh
   have hM := le_trans (le_trans (Common.one_le_succ (num 3)) hx4) xM
-  exact reserve K f (x*o.base) o.lifts d G F M o.baseLogDen o.baseLogNum ℓ
-    (le_trans lift xM) hM mean logs.andE₁ logs.andE₂ log
-    ((congrMul (congrMul (congrMul (.eqRefl K) read) (.eqRefl _)) (.eqRefl _)).eqTrans eq)
+  have small : Γ ⊢[PRAAx] le (o.lifts*d) (f*F) := by
+    have quoBound : Γ ⊢[PRAAx] le (M*quo F M) F := Division.mul_quo_le (Common.pos_of_one_le hM)
+    ipra_le! with [Common.mul_le_mul (le_trans lift xM) mean,mul_le_mul_left f quoBound] using [f]
+  have high : Γ ⊢[PRAAx] le (o.lifts*d+num 32*f*G) (f*(F+num 32*G)) := by ipra_le! with [small]
+  exact le_trans (le_congr (mul_assoc _ _ _) (by ipra_ring)
+    (mul_le_mul_left (num 100*(K*(x*o.base))) high)) price
 
+#print axioms linear_price
 #print axioms linear
 #print axioms cofinal
 

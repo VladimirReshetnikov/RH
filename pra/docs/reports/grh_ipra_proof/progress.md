@@ -9440,3 +9440,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Share the signed rounding estimate
 
 [Weighted rounding](../../../Derivations/Lean/IPRADerivations/Foundations/SignedWeightedRounding.lean) now uses the existing floor operation in Foundations. This also removes a second implementation of signed division from the terminal proof.
+
+## Bound the error in the choice of level
+
+[The upper readback](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateUpperReadback.lean) uses the same mesh and horizon as the lower endpoint. [The resulting level error](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateLevelPayment.lean) costs at most one twentieth of the cubic allowance after scaling.
