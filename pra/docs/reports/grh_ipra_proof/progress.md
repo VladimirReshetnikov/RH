@@ -10967,3 +10967,7 @@ Plan it belongs to: derive the three curve hypotheses of `comparison_of_section_
 ## A variable basis for intersections
 
 [Kernel complements](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnKernelComplement.lean) extend a rectangular frame to a basis. [The radical transfer](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalTransfer.lean) accepts an extra left factor so that the two radicals can be compared in different bases.
+
+## A quotient factorization
+
+[The common kernel calculation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnKernelQuotient.lean) constructs matrices Y and Z with D = YM + ZQ when D vanishes on the intersection of the kernels of M and the coordinate projection Q.
