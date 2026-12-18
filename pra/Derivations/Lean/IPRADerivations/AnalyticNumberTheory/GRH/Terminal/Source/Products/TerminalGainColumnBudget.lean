@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalGainFold
+import IPRADerivations.Foundations.SignedWeightedRounding
 
 /-! The weighted local integer exponents give the signed gain
 numerator used by the short-column comparison. -/

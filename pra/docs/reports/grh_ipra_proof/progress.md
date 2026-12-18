@@ -9436,3 +9436,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Share both sides of the factorial comparison
 
 [Factorial bounds](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/PrimeNumberTheorem/Moduli/HarmonicLogFactorial.lean) and [power-product estimates](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/PrimeNumberTheorem/Moduli/HarmonicPowerPair.lean) now cover both directions on the same harmonic mesh. The old level estimate uses the general comparison.
+
+## Share the signed rounding estimate
+
+[Weighted rounding](../../../Derivations/Lean/IPRADerivations/Foundations/SignedWeightedRounding.lean) now uses the existing floor operation in Foundations. This also removes a second implementation of signed division from the terminal proof.

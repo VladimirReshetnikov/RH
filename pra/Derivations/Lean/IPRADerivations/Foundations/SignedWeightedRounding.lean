@@ -1,12 +1,43 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalGainRounding
+import IPRADerivations.Foundations.SignedFloor
 import IPRADerivations.Foundations.SignedSums
 import IPRADerivations.Core.SumTactics
 import IPRADerivations.Core.BinderTactics
 
-/-! Aggregate the losses from rounding local prime gains. The weight is
-the computed nonnegative logarithm numerator of each row. -/
+/-! # Aggregate the errors from rounding a signed sum with natural weights -/
 
 set_option autoImplicit false
+
+namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalGainRounding
+
+open_ipra
+open LeanProofs.IPRA.Foundations.SignedFloor (zfloor subst_zfloor zfloor_bounds)
+
+variable {n : ℕ} {Γ : List (Fm PTm n)}
+
+def floor (a : ZT n) (D : PTm n) := zfloor a D
+
+theorem subst_floor {m : ℕ} (σ : Fin n → PTm m) (a : ZT n) (D : PTm n) :
+    (floor a D).subst σ = floor (a.subst σ) (Syn.subst σ D) :=
+  subst_zfloor σ a D
+
+theorem floor_bounds (a : ZT n) (D : PTm n) (hD : Γ ⊢[PRAAx] le one D) :
+    Γ ⊢[PRAAx] zle (ZT.ofNat D*floor a D) a ⋏
+      zle a (ZT.ofNat D*(floor a D+ZT.ofNat one)) := by
+  have h := zfloor_bounds a D hD
+  unfold floor
+  exact .andI h.andE₁ (by ipra_zle zsl h.andE₂ + sl (zero_le one))
+
+/-- The exact signed exponent gives a lower bound for the local gain
+after one unit of rounding, with both sides weighted by the same natural number. -/
+theorem weighted_lower (a : ZT n) (D w : PTm n) (hD : Γ ⊢[PRAAx] le one D) :
+    Γ ⊢[PRAAx] zle ((a-ZT.ofNat D)*ZT.ofNat w) (ZT.ofNat D*floor a D*ZT.ofNat w) := by
+  have bound := (floor_bounds a D hD).andE₂
+  ipra_zle 𝔞 w*zsl bound
+
+#print axioms floor_bounds
+#print axioms weighted_lower
+
+end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalGainRounding
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalGainFold
 

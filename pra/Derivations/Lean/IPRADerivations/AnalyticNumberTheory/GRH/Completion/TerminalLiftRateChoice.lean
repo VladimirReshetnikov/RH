@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLiftDiagramPrice
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalGainRounding
+import IPRADerivations.Foundations.SignedWeightedRounding
 
 /-! Select the largest integral column rate below the signed
 diagram and restriction budget. Its opposite rounding inequality

@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGainTable
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalGainFold
+import IPRADerivations.Foundations.SignedWeightedRounding
 
 /-! Read the sign-reversed prime table as a weighted gain sum over
 the original range. Both the harmonic weight and the unsigned total

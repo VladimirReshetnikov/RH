@@ -2396,6 +2396,7 @@ import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.GaussianRationalSi
 import IPRADerivations.Foundations.SignedRounding
 import IPRADerivations.Foundations.SignedCeilings
 import IPRADerivations.Foundations.SignedFloor
+import IPRADerivations.Foundations.SignedWeightedRounding
 import IPRADerivations.Foundations.SignedFloorComparison
 import IPRADerivations.Foundations.SignedFloorQuotient
 import IPRADerivations.Foundations.SignedFloorMass
@@ -13732,8 +13733,6 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedWeig
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedKernelBins
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedEulerLine
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.FiniteAlgebra.TerminalRecursiveSourceProducts
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalGainRounding
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalGainFold
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalGainSupport
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalGainLogBudget
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalGainColumnBudget
