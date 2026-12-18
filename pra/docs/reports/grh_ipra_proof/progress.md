@@ -9368,3 +9368,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Measure what a positive class price would imply
 
 [The necessary estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateClassNecessary.lean) discards nonnegative costs. [Transferring it back](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateClassScalar.lean) gives a scalar bound with 3/2 loss units under the rank fraction hypothesis. This identifies the strength required of this approach.
+
+## Share translation of trace pairings
+
+[The layout step](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitLayoutStep.lean) needs only the layout and the finite trace calculations. It can be used to construct phase coordinates without importing the orbit average.

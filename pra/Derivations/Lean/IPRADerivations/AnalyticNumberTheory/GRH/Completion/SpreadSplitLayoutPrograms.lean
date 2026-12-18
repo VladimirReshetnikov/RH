@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitLayoutStep
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitWordMotion
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.SpreadSplitLayoutStep
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitDisagreement
 
 /-! Encode the support matrix and its linear functional with a

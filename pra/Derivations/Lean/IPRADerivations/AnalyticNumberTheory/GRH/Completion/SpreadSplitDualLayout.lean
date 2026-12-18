@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.SpreadSplitPairSum
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitLayoutStep
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.SpreadSplitLayoutStep
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitLayoutPrograms
 
 /-! Parametrize the dual list by adding a variable matrix to the
