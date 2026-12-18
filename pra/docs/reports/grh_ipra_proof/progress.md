@@ -10608,3 +10608,7 @@ The curve rows, the Euler tests, the integrality bound and the entry equality ar
 ## Cancel over conjugate companion families
 
 [The packet theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCompanionPacket.lean) combines the fixed-coefficient companion sum with the norm fiber vanishing. It needs a common change of basis and a full sample at the prescribed coefficient.
+
+## Iterate a squared column estimate at a common scale
+
+[The chain theorem](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/GaussianColumnChain.lean) uses quantifier-free induction on a Boolean test for all current columns. A transition adds the input squared-length cost, twice the coefficient cost, and three ticks for exponential rounding. The final table may use an initial part of the output.
