@@ -9924,3 +9924,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Pass the Gram comparison to the cutoff
 
 [The cutoff theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexNormHeights.lean) now fixes the local rows from the sample, takes the index bound from the selected level and uses the uncorrected Gram test. The field, sample, selection, short-vector and height hypotheses are still needed.
+
+## Use a single product calculation for the algebraic factors
+
+[Products in a monic extension](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicFamilyProduct.lean) have the expected norm. [One modular inverse](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicFamilyPlaces.lean) for the resulting reduced product suffices for its aggregate valuation comparison. [The level test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeLevelSlots.lean) uses the explicit scalar on each side.
