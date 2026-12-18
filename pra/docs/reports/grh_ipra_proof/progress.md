@@ -9996,3 +9996,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Compare determinants by traces of powers
 
 [Matching traces](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/GaussianCharacteristicTraces.lean) through the matrix dimension determine all characteristic coefficients. This yields [determinant equality](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/GaussianCharacteristicTraceDeterminant.lean) for Gaussian rational matrices, including dimension zero.
+
+## Derive signed place bounds with one twist per prime
+
+[The change of factors](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicNormValuation.lean) gives the exact valuation difference and nonvanishing of the changed norm from the original and two nonzero ratios. [Each local Gram gain](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexNormTwist.lean) is charged against those two ratios with their actual multiplicities. [The finite test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexNormTwistPlaces.lean) uses only the original determinant to bound denominator support.
