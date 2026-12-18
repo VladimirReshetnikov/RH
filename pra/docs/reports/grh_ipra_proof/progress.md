@@ -8890,3 +8890,7 @@ Both elaborated alone, exit 0, no warnings, standard axioms; the completion modu
 ## Read compressed translations from a single kernel
 
 [Right differences](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixRankRightDifference.lean) transform by conjugation. If the real range projector has entries given by the right difference times the two-dimensional identity, [the trace of each compression](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianRightKernel.lean) is the group size times the coefficient at the translating element. Invariance of the coefficients under retained conjugations gives stability.
+
+## Bound the reference energy by 1 + 1/L
+
+[The normalized chain phase](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitNormalizedMass.lean) has correlation exactly `basisSum / basisDen`, with positive denominator. [The sharpened estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitCorrelationRatio.lean) proves `L × meanEnergy ≤ L + 1` whenever `(L + 1)s ≤ p − 1` for prime p. It uses the original computed charts and counts.

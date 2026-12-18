@@ -19,6 +19,8 @@ open GaussianRationalNaturalScale (naturalPoint)
 open GaussianRationalMetric (qsub)
 open GaussianPositiveRealArithmetic (positive)
 open SpreadClassPairing (meanEnergy)
+open GaussianRationalHorner (qmul)
+open SpreadClassMass (correlations)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -38,6 +40,41 @@ theorem normalized_tally (p r k s D : PTm n) (pr : Γ ⊢[PRAAx] Primes.prime p)
   computed.install.counts.aggregate _ _ _ _ _ _ pr.andE₁ hs
     (computed.counts _ _ _ _ _ pr (computed_tests p r k s D pr))
 
+def basisDen (p r k s : PTm n) := pred p * dualLength p r k s
+
+def basisSum (p r k s : PTm n) :=
+  let T := tally (matrixCode blockDigits) (formCode blockDigits) blockDual
+  support p r k s * ap2 (sumF T) (basisDen p r k s) (chainInput p r k s)
+
+theorem basisDen_pos (p r k s : PTm n) (hp : Γ ⊢[PRAAx] le two p) :
+    Γ ⊢[PRAAx] le one (basisDen p r k s) :=
+  Common.one_le_mul _ _ (SpreadClassMass.pred_pos hp)
+    (pw_one_le (le_trans Common.one_le_two hp) (capacity (dimension r k) s))
+
+theorem normalized_count (p r k s d : PTm n) (pr : Γ ⊢[PRAAx] Primes.prime p) :
+    let N := dimension r k
+    let G := survivors p N s
+    let y := pairT d (input p N s (normalizedInput p r k s))
+    Γ ⊢[PRAAx] qmul (naturalPoint (basisDen p r k s))
+      (correlations normalizedPhase conjugate G G (parameters p N s) y) ≐
+      naturalPoint (basisSum p r k s) := by
+  intro N G y
+  let B := chainForm p r k s
+  let H := dualLength p r k s
+  let D := pred p * H
+  let V := support p r k s
+  let u := normalizedInput p r k s
+  have hn : Γ ⊢[PRAAx] le one N := by ipra_le! using [N,dimension]
+  have f : Γ ⊢[PRAAx] field p N := .andI pr.andE₁ (.andI hn pr)
+  have e := layout_restrictions blockDigits blockReader blockDual p N s (upper r k*s) B
+    (blockParams r k s) H d f (blocks_triangular _ _ _) (block_addresses _ _ _)
+    (block_inversion p r k s B d pr)
+  have size : Γ ⊢[PRAAx] pw p (upper r k*s) ≐ V := (pw_pow p (upper r k) s).eqSymm
+  ipra_rw [size] at e using [subst_restrictions]
+  exact correlation_count (matrixCode blockDigits) (formCode blockDigits) blockDual normalizedPhase
+    (reverseIndex blockDigits blockReader) p N s V H u y f e
+    (support_complete blockDigits blockDual p r k s B (blockParams r k s) D G pr)
+
 theorem normalized_mass (p r k s d : PTm n) (pr : Γ ⊢[PRAAx] Primes.prime p)
     (hs : Γ ⊢[PRAAx] le (two*s) (pred p)) :
     let N := dimension r k
@@ -46,28 +83,16 @@ theorem normalized_mass (p r k s d : PTm n) (pr : Γ ⊢[PRAAx] Primes.prime p)
     Γ ⊢[PRAAx] positive (qsub (naturalPoint two)
       (meanEnergy normalizedPhase conjugate G G (parameters p N s) y)) := by
   intro N G y
-  let B := chainForm p r k s
-  let H := dualLength p r k s
-  let D := pred p * H
-  let V := support p r k s
-  let u := normalizedInput p r k s
-  let c := computed.install.counts
-  have hn : Γ ⊢[PRAAx] le one N := by ipra_le! using [N,dimension]
-  have f : Γ ⊢[PRAAx] field p N := .andI pr.andE₁ (.andI hn pr)
-  have hd : Γ ⊢[PRAAx] le one D := Common.one_le_mul _ _ (SpreadClassMass.pred_pos pr.andE₁)
-    (pw_one_le (le_trans Common.one_le_two pr.andE₁) (capacity N s))
+  let D := basisDen p r k s
   have h := computed.counts _ _ _ _ _ pr (computed_tests p r k s D pr)
-  refine mass c normalizedPhase p r k s D (chainInput p r k s) y pr.andE₁ pr hs hd h ?_
-  have e := layout_restrictions blockDigits blockReader blockDual p N s (upper r k*s) B
-    (blockParams r k s) H d f (blocks_triangular _ _ _) (block_addresses _ _ _)
-    (block_inversion p r k s B d pr)
-  have size : Γ ⊢[PRAAx] pw p (upper r k*s) ≐ V := (pw_pow p (upper r k) s).eqSymm
-  ipra_rw [size] at e using [subst_restrictions]
-  exact correlation_price (matrixCode blockDigits) (formCode blockDigits) blockDual normalizedPhase
-    (reverseIndex blockDigits blockReader) c.size p N s V H u y (chainInput p r k s) f e
-    (support_complete blockDigits blockDual p r k s B (blockParams r k s) D G pr)
-    (reflexive _ _ _ _ _ _)
+  refine mass computed.install.counts normalizedPhase p r k s D (chainInput p r k s) y
+    pr.andE₁ pr hs (basisDen_pos _ _ _ _ pr.andE₁) h ?_
+  exact GaussianPositiveRealArithmetic.positive_congr
+    (GaussianRationalSyntheticDivision.qsub_congr (.eqRefl _) (normalized_count p r k s d pr).eqSymm)
+    (SpreadGramError.natural_order _ _ (le_refl _))
 
+#print axioms basisDen_pos
+#print axioms normalized_count
 #print axioms normalized_tally
 #print axioms normalized_mass
 
