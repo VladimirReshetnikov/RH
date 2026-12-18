@@ -10184,3 +10184,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Bound the difference determinant of a prime power action
 
 [The orbit complement](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimePowerOrbit.lean) gives an integral factor of the scalar matrix pI. [The determinant bounds](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimePowerGap.lean) use a prime-length congruence and the vanishing orbit sum of U raised to a power s of p. In dimension m the valuation lies between m/(ps) and m/s.
+
+## Read the primary packet as a translated trace
+
+[The action on tuple ranks](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTupleAction.lean) commutes with the translate table. [The primary packet](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPrimaryCharacter.lean) is constant under cyclic interchange, so all diagonal entries of the translated table have the required value.

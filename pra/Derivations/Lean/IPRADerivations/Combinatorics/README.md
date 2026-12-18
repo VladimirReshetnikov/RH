@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **496 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
+This directory contains **498 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
 
 ## Main themes
 
@@ -38,7 +38,7 @@ the tested matrix directly from the two action tables.
 [Identify the one-place enumeration](WeightedTests/MatrixTuplePlace.lean), [pack one-place ranks in a new radix](WeightedTests/MatrixTuplePacking.lean) and [permute tuple ranks into tensor order](WeightedTests/MatrixTuplePower.lean). [Read translations and inverse translations digit by digit](WeightedTests/MatrixTuplePowerAction.lean).
 [Enumerate a single tuple](WeightedTests/MatrixTupleEnumeration.lean) and [split and recombine simultaneous ranks](WeightedTests/MatrixTupleRanks.lean).
 [Compute the product order](WeightedTests/MatrixTupleCardinality.lean) and [translate ranks in one factor](WeightedTests/MatrixTuplePermutation.lean).
-[Project translations to each factor](WeightedTests/MatrixTupleFactors.lean) and [recover their Cartesian action](WeightedTests/MatrixTupleCartesian.lean).
+[Project translations to each factor](WeightedTests/MatrixTupleFactors.lean) and [recover their Cartesian action](WeightedTests/MatrixTupleCartesian.lean). [Project the product to one tuple factor](WeightedTests/MatrixTupleRankProduct.lean).
 [Sum over either factor or its identity fiber](WeightedTests/MatrixTupleSums.lean).
 [Sum a slice in either direction](WeightedTests/MatrixTupleSlices.lean) and [reduce conjugation correlations to one factor](WeightedTests/MatrixTupleCorrelations.lean).
 [Fix entries of invertible tuples](WeightedTests/MatrixTupleFixed.lean) and [sample the two filters jointly](WeightedTests/MatrixTupleSamples.lean). [Recognize cosets](WeightedTests/MatrixSampleCosets.lean), [enumerate their entries](WeightedTests/MatrixSampleCoordinates.lean), [compare origins](WeightedTests/MatrixSampleOrigins.lean) and [verify uniformity for transitive patterns](WeightedTests/MatrixSamplePattern.lean). [Split a rank along the two axes](WeightedTests/MatrixTupleAxes.lean). [Insert a single coordinate and recover its rank](WeightedTests/MatrixTupleAxisSection.lean). [Transport entries by conjugation](WeightedTests/MatrixTupleTransport.lean). [Reverse the tuple](WeightedTests/MatrixTupleReversal.lean) and [compose right differences](WeightedTests/MatrixRankDifferenceChain.lean).
