@@ -8070,3 +8070,7 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 Not written as one statement: the composition with `tower_parameter_unit`, which constructs V from an inverse of the residue of U₀.
 
 Each module elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound`; no clash of names in the tree.
+
+## Extending matrices to a second group factor
+
+[The selected rank of a Kronecker product](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKroneckerRank.lean) is the product of the two selected ranks. One may choose independent positive definite metrics on both factors and on the product. Taking one factor to be an identity matrix multiplies the rank by its dimension.
