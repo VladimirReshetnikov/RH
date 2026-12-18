@@ -8672,3 +8672,7 @@ Compiled alone against a cache built from the tree at `7fb623a1d` plus older obj
 ## Supply a common auxiliary multiplier for the coefficient test
 
 [Build the multiplier](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexGammaScale.lean) from the two auxiliary address tables in the original prefix. [Its local estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexGammaTests.lean) survives adjoining the other ratios and the support. This choice removes the gamma comparison under the range and field guards. Its suitability for the archimedean estimates remains open.
+
+## Verify all prime tests by one equality on the short basis
+
+[Agreement on the pivot columns](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalImageAgreement.lean) suffices to compare the lift with an integer linear map on the measured values. [The resulting test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisIntegralLift.lean) allows rational pivot coordinates. [The computed local lift](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexReadoutLift.lean) passes all raw prime tests with a zero extra clearing cost in this case. This condition is sufficient and may cost more in the archimedean estimates than using a proper restriction.
