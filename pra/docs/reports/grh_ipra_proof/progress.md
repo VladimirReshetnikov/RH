@@ -8282,3 +8282,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Sample the rotation costs at both ordinary primes
 
 [Evaluate the two model matrices at the computed sample positions](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryRotationTests.lean) and form the two cuts. The ordinary windows supply the embedding, positivity and numerical scale. The two raw masses and three computed costs suffice for the numerical error hypotheses of `rh_of_weighted`.
+
+## Realification preserves the numerical orbit bound
+
+[Compute adjoint products and the Hilbert–Schmidt norm in paired real coordinates](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRealification.lean). [Repeat a real orbit with fixed group order](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRepeatedOrbit.lean). [The orbit inequality for a complex map supplies the real inequality at twice the dimensions](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRealOrbit.lean), with the same group order and error scale. The estimate on the original complex sum and the witness construction remain open.
