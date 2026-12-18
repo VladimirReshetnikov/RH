@@ -8528,3 +8528,7 @@ The [Möbius expansion of the coprimality mask](../../../Derivations/Lean/IPRADe
 ## Evaluate the cyclic mean square for the marked packet
 
 [Ramanujan.signed_zero and Ramanujan.sum_squares](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Ramanujan/Norm.lean) prove `C_P(0) = φ(P)` and `∑ C_P(i)^2 = P φ(P)` over a full period for every positive `P`. The [signed Gram argument](../../../Derivations/Lean/IPRADerivations/Foundations/SignedGram.lean) transfers the count of coprime residues to the divisor expansion. The primary norms still have to be supplied.
+
+## Determine the eight packet exponents from their coefficient tables
+
+[Compute the signed costs](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalAddressScale.lean) for a whole family of addressed polynomials. [The determinant test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexComputedRatios.lean) now uses those costs on both sides of the selected basis. At each exceptional prime three numerical comparisons and two ratio bounds remain.

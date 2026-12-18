@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **561 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive polynomial algebra and complex root finding (including the Fundamental Theorem of Algebra in iPRA): coefficients, companion matrices, determinants, division, elimination, evaluation, Horner, interpolation, products, root finding, special polynomials, Taylor estimates, translation, and valuations.
+This directory contains **563 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive polynomial algebra and complex root finding (including the Fundamental Theorem of Algebra in iPRA): coefficients, companion matrices, determinants, division, elimination, evaluation, Horner, interpolation, products, root finding, special polynomials, Taylor estimates, translation, and valuations.
 
 [Integer coefficients](Products/RationalIntegerCoefficients.lean) are preserved by convolution and Horner evaluation.
 [Integral buffers](Products/RationalIntegralBuffers.lean) reuse the
@@ -12,7 +12,7 @@ give the rational representation of the
 used to bound evaluation errors at approximate roots.
 
 In a monic quotient, [companion steps](CompanionMatrices/RationalIntegralCompanion.lean)
-give [integral multiplication matrices](CompanionMatrices/RationalIntegralMultiplicationMatrix.lean). [Solve for a quotient](CompanionMatrices/RationalMonicQuotient.lean) using a full-rank denominator. [Track its local weight](CompanionMatrices/RationalWeightedQuotient.lean) using a scaled inverse. [Compare signed valuations](CompanionMatrices/RationalQuotientBudget.lean) to account for the denominator. [Use unreduced scalar lists](CompanionMatrices/RationalQuotientInputs.lean) with the reciprocal of two factors. [Use signed valuations](Products/RationalSignedWeights.lean) for products and ratios.
+give [integral multiplication matrices](CompanionMatrices/RationalIntegralMultiplicationMatrix.lean). [Solve for a quotient](CompanionMatrices/RationalMonicQuotient.lean) using a full-rank denominator. [Track its local weight](CompanionMatrices/RationalWeightedQuotient.lean) using a scaled inverse. [Compare signed valuations](CompanionMatrices/RationalQuotientBudget.lean) to account for the denominator. [Use unreduced scalar lists](CompanionMatrices/RationalQuotientInputs.lean) with the reciprocal of two factors. [Use signed valuations](Products/RationalSignedWeights.lean) for products and ratios. [Read coefficient lists by address](Products/RationalAddressScale.lean) and [bound a whole table by one local multiplier](Products/RationalAddressBounds.lean).
 The [matrix representation](CompanionMatrices/RationalMonicRepresentation.lean)
 and [first column](CompanionMatrices/RationalMonicReadback.lean) recover
 [products modulo the relation](CompanionMatrices/RationalIntegralRemainder.lean).
@@ -93,7 +93,7 @@ using [integer rounding](../../Foundations/SignedRounding.lean).
 | `GridSums/` | 5 | Polynomial sums over finite grids. |
 | `Horner/` | 43 | Monic division, perturbation, and Lipschitz bounds via Horner evaluation. |
 | `Interpolation/` | 5 | Lagrange cardinal polynomials and interpolation. |
-| `Products/` | 94 | Coefficient convolution, [weighted sums of products](Products/RationalConvolutionLinear.lean), [rescaling weights](Products/RationalWeightScaling.lean), [prime-integral combinations](Products/RationalWeightedPolynomial.lean), linear factors, and polynomial powers. |
+| `Products/` | 96 | Coefficient convolution, [weighted sums of products](Products/RationalConvolutionLinear.lean), [rescaling weights](Products/RationalWeightScaling.lean), [prime-integral combinations](Products/RationalWeightedPolynomial.lean), linear factors, and polynomial powers. |
 | `Representation/` | 15 | Polynomial representations and Gaussian embeddings. |
 | `RootFinding/` | 155 | Adequacy, deflation, residual descent, dominant terms, Fundamental Theorem of Algebra (trajectory & root names), and reconstruction. |
 | `SpecialPolynomials/` | 4 | Chebyshev and other classical special polynomials. |
