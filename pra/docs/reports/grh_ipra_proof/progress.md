@@ -10288,3 +10288,7 @@ The equations for the single forms carry the curve and are not produced.
 ## Test local operators by extending their rows
 
 [The extension argument](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalSectionExtension.lean) allows each of two summands to have denominators. [Only the sum of the rows needs to be integral](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLocalFlagSupport.lean), provided the rows agree on the image and the correction has the required support.
+
+## Search for a level with a short Newton segment
+
+[One drop of the Gauss valuation](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Valuations/PrimePowerGaussDrop.lean) and [a bounded search](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Valuations/PrimePowerGaussSearch.lean) select a prime-power radius from a bound at the initial slope. The bound on the level is independent of the polynomial degree and the denominators of the coefficient valuations.

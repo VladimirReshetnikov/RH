@@ -2,9 +2,13 @@
 
 Back to [`Analysis/Polynomials/README.md`](../README.md) and [`Analysis/README.md`](../../README.md).
 
-This directory contains **2 Lean modules** (`LeanProofs.IPRA.Analysis.Polynomials.Valuations`). It provides constructive valuation theory inside iPRA (`Prf PRAAx`), outside `GRH/` with zero `GRH` imports.
+This directory contains **5 Lean modules** (`LeanProofs.IPRA.Analysis.Polynomials.Valuations`). It provides constructive valuation theory inside iPRA (`Prf PRAAx`), outside `GRH/` with zero `GRH` imports.
 
 ## Modules
+
+- [One valuation drop](PrimePowerGaussDrop.lean) bounds the loss from a large last minimizing index when the denominator doubles.
+- [Dyadic blocks](PrimePowerGaussBlocks.lean) make the total loss exceed the initial bound if every level fails.
+- [Bounded search](PrimePowerGaussSearch.lean) selects a level with a small last minimizing index and a short Newton segment.
 
 - [`ExtendedRationalValuation.lean`](ExtendedRationalValuation.lean) — extended nonnegative rational valuations $\mathbb{Q}_{\ge 0} \cup \{\infty\}$ represented inside iPRA via `pairT flag (pairT num denPred)`:
   - **Section 0 (`valIte`)**: Primitive-recursive conditional branch helper on natural flags.
