@@ -266,6 +266,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Compute the largest diagram allowance](SpreadIndexTwistPrice.lean) and [use the paired sample and flag estimates in the scalar comparison](SpreadIndexTwistTarget.lean).
 [Price the selected columns from the original pool](SpreadIndexTwistPool.lean).
 [Compute the common packet allowance](SpreadIndexTwistPool.lean) from the selected rank and the refined covolume budget.
+[Use the exact maximum mass in the response](SpreadIndexTwistPool.lean), retaining a separate pool estimate for it.
 [Compute the two primes from the principal norm pair](SpreadIndexTwistPrimes.lean).
 [Use one unit for the two global corrections](SpreadIndexUnitSample.lean).
 [Extend the conjugation dictionary over the unit and the basis](SpreadIndexUnitPartners.lean).

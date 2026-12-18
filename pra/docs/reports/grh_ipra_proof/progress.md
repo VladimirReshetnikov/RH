@@ -10314,3 +10314,7 @@ The equations for the single forms and the read of the source carry the curve an
 ## Sum the losses from consecutive shifts
 
 [The sum of the p-parts](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Factorization/PrimePartSum.lean) up to N is at most HN when N < p^H. This bounds the cumulative denominator cost in consecutive divided differences.
+
+## Eliminate the free radius for selected columns
+
+[The exact maximum of the column masses](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalColumnMassMaximum.lean) controls every selected column. [The paired comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexTwistTarget.lean) now computes the common packet response without any external radius or pool inequality. The original pool estimate bounds this maximum when needed.

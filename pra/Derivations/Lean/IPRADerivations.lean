@@ -14693,6 +14693,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramPivot
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramMixedHadamard
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramColumnHadamard
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalColumnMass
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalColumnMassMaximum
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSelectedMass
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGreedyMass
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalColumnBox
