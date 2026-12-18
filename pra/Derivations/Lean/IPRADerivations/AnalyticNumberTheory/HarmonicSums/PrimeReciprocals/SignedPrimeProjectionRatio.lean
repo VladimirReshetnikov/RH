@@ -55,11 +55,11 @@ theorem four_factors (hp : Γ ⊢[PRAAx] prime p) (h : Γ ⊢[PRAAx] A.checks p 
           -value p (A.residual u)) := by
   have det := (valuation hp h).andE₂
   have int := value_natCode _ _ hp ha
-  have quot := value_divide _ _ _ hp hx h.andE₁
+  have quot := value_divide _ _ _ hp hx h.andE₁.andE₁
   have scaled := value_multiply _ _ _ hp int.andE₁ quot.andE₁
   have sq := value_power _ _ two hp hu
   have aux := value_reciprocal _ _ hp hu
-  have pair := value_divide _ _ _ hp sq.andE₁ h.andE₂.andE₁
+  have pair := value_divide _ _ _ hp sq.andE₁ h.andE₁.andE₂.andE₁
   refine .andI scaled.andE₁ (.andI pair.andE₁ ?_)
   unfold ratio residual
   ipra_zle 𝔞 (val p a) with ZT.toZ_eq scaled.andE₂ + ZT.toZ_eq int.andE₂ +

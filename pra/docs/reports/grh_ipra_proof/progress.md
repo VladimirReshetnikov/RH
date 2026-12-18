@@ -10032,3 +10032,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Use the same prime-dependent twists for the local gain and the height bounds
 
 [The scalar comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexTwistModels.lean) takes one selected graph and two stacks at each prime. The two ratios in the signed place proof are precisely the ratios tested against the cyclic level data. [The local field readings](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeTwists.lean) supply their nonvanishing. The column comparisons, arithmetic realizations and size estimates remain inputs.
+
+## Compute the exact clearing cost of the restricted projection
+
+[The target operator](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRestrictedTarget.lean) only needs to clear the restricted matrix. [The optimal cost](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalProjectionClearing.lean) gives a local criterion, allowing independent witnesses at each prime.

@@ -8,8 +8,9 @@ import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.Signed
 
 Generate the scalar code directly from the tests. At each prime one
 can use integral columns and dual rows, or an integral operator on the
-image of V. The global hypothesis concerns a common multiple of the
-restricted projection divisors, with no rounding of its logarithm. -/
+image of V. Only the local part of each restricted projection
+divisor must divide the common integer, since the projection
+itself may depend on the prime. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 970000
@@ -38,7 +39,7 @@ open RationalMetricPairing (pairing testProduct projected subst_projected subst_
 open RationalPrimeValuation (nonzero value)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
 open Valuation (val)
-open ValuationAdd (val_mono)
+open ValuationAdd (dvd_of_le_val le_val_of_dvd val_mono)
 
 structure Projection (n : ℕ) where
   H : PTm n
@@ -82,36 +83,53 @@ def inputs (A : Projection n) (p : PTm n) :=
   (integral p (determinant (pairing A.H A.X A.V A.b A.k) A.k) ⋏
     integralRect p A.U A.b A.b ⋏ matEq A.Y (matMul A.U A.V A.b A.b A.k) A.b A.k)
 
-def checks (A : Projection n) (p D : PTm n) :=
+def geometry (A : Projection n) (p : PTm n) :=
   nonzero A.gram ⋏ nonzero A.cross ⋏ fullColumns A.F A.b A.d ⋏
-    matEq (matMul A.F A.B A.b A.d A.k) A.Y A.b A.k ⋏ A.inputs p ⋏
-    dvd (restrictedDivisor (metricProjector A.H A.V A.b A.k) A.F A.b A.b A.d) D
+    matEq (matMul A.F A.B A.b A.d A.k) A.Y A.b A.k ⋏ A.inputs p
+
+def cost (A : Projection n) (p : PTm n) :=
+  restrictionCost p (metricProjector A.H A.V A.b A.k) A.F A.b A.b A.d
+
+def checks (A : Projection n) (p D : PTm n) :=
+  A.geometry p ⋏ dvd (pw p (A.cost p)) D
 
 variable {A : Projection n} {p D : PTm n}
+
+theorem checks_of_cost (hp : Γ ⊢[PRAAx] prime p)
+    (g : Γ ⊢[PRAAx] A.geometry p) (price : Γ ⊢[PRAAx] le (A.cost p) (val p D)) :
+    Γ ⊢[PRAAx] A.checks p D :=
+  .andI g (dvd_of_le_val hp.andE₁ price)
+
+theorem checks_of_divisor (hp : Γ ⊢[PRAAx] prime p) (hd : Γ ⊢[PRAAx] le one D)
+    (g : Γ ⊢[PRAAx] A.geometry p)
+    (div : Γ ⊢[PRAAx] dvd (restrictedDivisor (metricProjector A.H A.V A.b A.k) A.F A.b A.b A.d) D) :
+    Γ ⊢[PRAAx] A.checks p D := by
+  have cap := val_mono hp.andE₁ (Common.pos_of_one_le (restrictedDivisor_pos _ _ _ _ _))
+    (Common.pos_of_one_le hd) div
+  exact checks_of_cost hp g (le_congr
+    (restrictedDivisor_val _ A.b hp g.andE₂.andE₂.andE₁) (.eqRefl _) cap)
 
 theorem valuation (hp : Γ ⊢[PRAAx] prime p) (h : Γ ⊢[PRAAx] A.checks p D) :
     Γ ⊢[PRAAx] nonzero A.scalar ⋏
       ZT.eq (value p A.gram+value p A.scalar) (value p A.cross) :=
-  value_projected hp h.andE₁ h.andE₂.andE₁
+  value_projected hp h.andE₁.andE₁ h.andE₁.andE₂.andE₁
 
 theorem floor (hp : Γ ⊢[PRAAx] prime p) (hd : Γ ⊢[PRAAx] le one D)
     (h : Γ ⊢[PRAAx] A.checks p D) :
     Γ ⊢[PRAAx] zle (-value p A.scalar) (ZT.ofNat (val p D)) := by
   have nz := (valuation hp h).andE₁
-  unfold checks at h
-  ipra_rcases h as ⟨g,t,f,span,test,div⟩
-  let P := metricProjector A.H A.V A.b A.k
+  have price := le_val_of_dvd hp.andE₁ (Common.pos_of_one_le hd) h.andE₂
+  have geo := h.andE₁
+  unfold geometry at geo
+  ipra_rcases geo as ⟨g,t,f,span,test⟩
   have bound : Γ ⊢[PRAAx] zle (-value p A.scalar)
-      (ZT.ofNat (restrictionCost p P A.F A.b A.b A.d)) := by
+      (ZT.ofNat (A.cost p)) := by
     unfold inputs at test
     ipra_cases test as [cols,act] with [hp,nz,g,t,f,span]
     · have small := projected_cost A.V hp (width_le f) span cols.andE₁ cols.andE₂
-      unfold P scalar
+      unfold cost scalar
       ipra_zle zsl (det_floor hp nz) + sl small
     exact projected_image_floor hp g t f span act.andE₁ act.andE₂.andE₁ act.andE₂.andE₂
-  have cap := val_mono hp.andE₁ (Common.pos_of_one_le (restrictedDivisor_pos _ _ _ _ _))
-    (Common.pos_of_one_le hd) div
-  have price := le_congr (restrictedDivisor_val P A.b hp f) (.eqRefl _) cap
   ipra_zle zsl bound + sl price
 
 def tests (A : Projection 2) (m N D : PTm 1) :=
@@ -148,6 +166,8 @@ theorem height (A : Projection 2) {d : PTm 1} (hw : s.w = column M L)
   rw [scalar_at]
   exact floor Prf.hyp0 positive.wk.wk ((t.allOpen.wk.wk.impE Prf.hyp1).impE Prf.hyp0)
 
+#print axioms checks_of_cost
+#print axioms checks_of_divisor
 #print axioms valuation
 #print axioms floor
 #print axioms height
