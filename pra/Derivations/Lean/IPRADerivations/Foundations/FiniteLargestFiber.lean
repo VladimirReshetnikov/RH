@@ -39,9 +39,9 @@ theorem count_at (f : PTm 2) (M x j : PTm n) :
     Γ ⊢[PRAAx] count f M x j ≐ ap2 (sumF (colB (indicatorMatrix f))) M (pairT j x) :=
   pB_at (indicatorMatrix f) j M x
 
-private def classBody (f : PTm 2) : PTm 2 := colB (indicatorMatrix f)
+def classBody (f : PTm 2) : PTm 2 := colB (indicatorMatrix f)
 
-private theorem class_body_at (f : PTm 2) (i j x : PTm n) :
+theorem class_body_at (f : PTm 2) (i j x : PTm n) :
     Γ ⊢[PRAAx] inst2 (classBody f) i (pairT j x) ≐ eqb (inst2 f i x) j := by
   rw [classBody,inst2_colB,indicator_at]
   exact Common.congrEqb (congrInst2 f (.eqRefl i) (snd_pair j x)) (fst_pair j x)

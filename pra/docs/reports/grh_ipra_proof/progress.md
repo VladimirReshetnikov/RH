@@ -8756,3 +8756,7 @@ Compiled alone against the cache built from the tree at `7fb623a1d` plus older o
 ## Compare chart widths with the actual sample count
 
 [Reduction at two coprime levels](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalLatticePairedCount.lean) separates the stabilizer matrices. [At an ordinary query](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryChartBounds.lean) the product of the two local target sizes is the sample count. It remains to encode each reduced stabilizer in its target with a decoder, bound the remaining multiplicity and supply the moment and diagram estimates.
+
+## Average perturbations of the rectangular block
+
+[Packed rectangular products](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedAssociativity.lean) are associative. [Translation by a product](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTranslations.lean) is a permutation. When the section condition holds, [the correction equation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCorrection.lean) determines the unique perturbation for each candidate. [The lift average](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLiftAverage.lean) follows by counting these fibers. Constructing the section and enumerating the candidate equations remain necessary.
