@@ -10529,3 +10529,7 @@ The curve rows, the factor equations, the integrality bound and the entry equali
 ## The same polynomial vectors for both estimates
 
 [A right change by the transpose](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalAddressFilling.lean) applies the filling matrix without increasing degree. The stored polynomial coefficients satisfy the product of the two local weight bounds. At any Gaussian input the product evaluates to the ordinary filled vectors.
+
+## Control the loss at a maximal valuation
+
+[The pivot](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Valuations/CyclotomicAverage/Pivot.lean) allows a synthetic division step to reduce the final Gauss index. [Summing both sides](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Valuations/SymmetricLoss.lean) controls the distance terms for the later averaging argument.
