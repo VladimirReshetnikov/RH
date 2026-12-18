@@ -9892,3 +9892,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Obtain the signed bounds directly from the three field norms
 
 [Summing over the embeddings](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexNormTotal.lean) before the comparison lets the auxiliary and volume entries vary. [At one prime](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexNormPrime.lean) only the Gram determinant needs the original gain estimate. The two remaining charges pay for the valuations of the corresponding field norms. [This gives the whole signed table](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalIndexNormPlaces.lean) using the denominator cutoff. The Gram comparison and identification of the two arithmetic norms remain open.
+
+## Allow algebraic factors in the local comparison
+
+[The slot comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeAlgebraicSlots.lean) uses signed integers representing valuations after a common clearing. It only compares their sum to the rational norm. [The same schedule](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeSlots.lean) covers both errors. The local evaluation data still have to be identified with the arithmetic factors.

@@ -18,9 +18,10 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_of_eq')
 open RationalLiftCompression (Lift)
-open RationalLogarithmRate (scalarFactors)
+open RationalLogarithmRate (scalarFactors regular_of_scalarFactors)
 open RationalPrimeValuation (integralFactors)
-open SignedPrimeHeight (Family LiftComparison SquareRatios)
+open SignedPrimeHeight (Family LiftComparison SquareRatios chainTests squareRow)
+open TerminalDeterminantProduct (localBounds)
 open TerminalJoinNearBound (loss)
 open TerminalRateExactFees (Arch)
 open LeanProofs.IPRA.Analysis.Products (fact)
@@ -43,6 +44,74 @@ open TerminalRateClearing (denominator)
 open TerminalRateDirection (amount jets)
 
 variable {Γ : List (Fm PTm 1)}
+
+theorem joint_of_local (s : Inputs) (x t B D r v : PTm 1) (z : Chart)
+    (A : ProductData) (a : Arch) (U : LiftComparison)
+    (Z : PTm 2) (u w : ZB) (G : Family) (j : PTm 1) (g : SquareRatios)
+    (left : s.leftModulus = num 18480) (right : s.rightModulus = one)
+    (srcF : Γ ⊢[PRAAx] source s.leftModulus s.twist)
+    (srcG : Γ ⊢[PRAAx] source s.rightModulus s.twist)
+    (large : Γ ⊢[PRAAx] le (cutoffWithSupply supplyThreshold s t) x)
+    (div : Γ ⊢[PRAAx] dvd s.leftModulus (two*(s.twist+one)))
+    (hB : Γ ⊢[PRAAx] le one B)
+    (bounds : Γ ⊢[PRAAx] le one D ⋏ le D (TerminalRateSelected.limit s x))
+    (hv : Γ ⊢[PRAAx] le one v) (degree : Γ ⊢[PRAAx] le one z.degree)
+    (power : Γ ⊢[PRAAx] le one z.power)
+    (norm : Γ ⊢[PRAAx] zle a.volume (ZT.ofNat zero) ⋏ zle a.gamma (ZT.ofNat zero)) :
+    let p := level s x t D
+    let o := data s x t B p
+    let W := A.table o v
+    let y := jointChart z W G j
+    let c := schedule s x t B p D r y
+    let K := denominator s x t B
+    let E := levelPower (fullCount s.leftModulus x)
+    let T := fact o.far*E*fact c.horizon
+    let V := scale o z K E c.mesh c.horizon
+    let k := o.rank
+    let n := quo k two
+    let β := budget K T o.lifts k (TerminalAmountReserve.level s x t B)
+    let J := fact o.far*jets s x t B D c.mesh c.horizon
+    let P := E*allUnits o (column c.mesh c.horizon) o.far (var 0)
+    let Δ := amount s x t B D c.mesh c.horizon
+    let b := TerminalRateExactFees.budget a y o K c.mesh c.horizon
+    (Γ ⊢[PRAAx] ramified V A.scalar A.count o.lifts (auxiliaryRank x) o.far T) →
+    (indexed Γ o.lifts ⊢[PRAAx] A.parts.tests V A.cost A.rows T o.placeCount o.lifts o.base o.far
+      (auxiliaryRank x) β n J P v) →
+    (Γ ⊢[PRAAx] scalarFactors U.ratios.h A.scalar.arch A.count U.ratios.u K (var 0)) →
+    (Γ ⊢[PRAAx] integralFactors U.ratios.h A.count U.ratios.u (z.extent o)) →
+    (Γ ⊢[PRAAx] U.L.energies Z u w A.cost o.lifts U.u K (var 0)) →
+    (Γ ⊢[PRAAx] U.L.tailTests o.lifts U.u (z.extent o)) →
+    (Γ ⊢[PRAAx] chainTests (U.X.chain o.lifts) (U.Y.chain o.lifts) (U.correction A.count)
+      (volumeRow z) A.rows (A.scalar.feeSum A.count) v o.lifts z.clearing (z.extent o)) →
+    (Γ ⊢[PRAAx] ramified V G j o.lifts (auxiliaryRank x) o.far T) →
+    (Γ ⊢[PRAAx] scalarFactors g.h G.arch j g.u K (var 0)) →
+    (Γ ⊢[PRAAx] integralFactors g.h j g.u (z.extent o)) →
+    (Γ ⊢[PRAAx] localBounds (gammaRow z) (squareRow G j) (g.multiplier j)
+      z.clearing (z.extent o) (var 0)) →
+    (Γ ⊢[PRAAx] zle (ZT.ofNat T*b.volume+ZT.ofNat (K*v*o.lifts*k*Δ))
+      (ZT.ofNat (T*v*(TerminalAmountReserve.level s x t B+loss s x t B))) ⋏
+      zle b.gamma (ZT.ofNat (TerminalAmountReserve.level s x t B))) := by
+  intro p o W y c K E T V k n β J P Δ b scalar lifted cost tail energy integral places
+    rows real support tests
+  have high : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) x :=
+    le_trans (le_add_right _ _) (le_trans (le_add_right _ _) large)
+  have hd := (TerminalRateClearing.exact_scale s x t B srcF srcG high hB).andE₁
+  have six : Γ ⊢[PRAAx] dvd (num 6) s.leftModulus := by
+    rw [left]
+    exact dvd_of_eq' (w := num 3080) (Common.succ_pos (num 5)) (by ipra_ring)
+  have count := cofinal_count_bounds s x t high srcF.andE₁ six
+  have hE : Γ ⊢[PRAAx] le one E := Common.one_le_mul _ _ Common.one_le_two count.andE₁
+  have mass := (joint_mass s x t B p D r v E z W G j hd degree power hv).andE₁
+  have chains := reserved_chains z (W+gammaError z G j) places
+  refine .andI ?_ (gamma_of_local s x t B p D r E z a W G j g right srcF srcG high hB
+    hE degree power norm.andE₂ rows real support tests)
+  refine volume_of_chains s x t B D r v y A a (U.X.chain o.lifts) (U.Y.chain o.lifts)
+    (U.correction A.count) (A.scalar.archSum A.count) A.cost left right srcF srcG large div hB
+    bounds hv degree power scalar lifted ?_ (U.ratios.real hd cost)
+    (Lift.scalarFactors_of_energy hd energy) (U.ratios.tail tail)
+    (Lift.integralFactors_of_energy energy integral) chains mass
+  unfold ProductData.arch
+  ipra_zle zsl norm.andE₁
 
 theorem joint_of_diagrams (s : Inputs) (x t B D r v : PTm 1) (z : Chart)
     (A : ProductData) (a : Arch) (U : LiftComparison) (C Q : PTm 2) (l : ZT 2)
@@ -91,26 +160,12 @@ theorem joint_of_diagrams (s : Inputs) (x t B D r v : PTm 1) (z : Chart)
       zle b.gamma (ZT.ofNat (TerminalAmountReserve.level s x t B))) := by
   intro p o W y c K E T V k n β J P Δ b scalar lifted cost tail energy integral places
     rows real support tests
-  have high : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) x :=
-    le_trans (le_add_right _ _) (le_trans (le_add_right _ _) large)
-  have hd := (TerminalRateClearing.exact_scale s x t B srcF srcG high hB).andE₁
-  have six : Γ ⊢[PRAAx] dvd (num 6) s.leftModulus := by
-    rw [left]
-    exact dvd_of_eq' (w := num 3080) (Common.succ_pos (num 5)) (by ipra_ring)
-  have count := cofinal_count_bounds s x t high srcF.andE₁ six
-  have hE : Γ ⊢[PRAAx] le one E := Common.one_le_mul _ _ Common.one_le_two count.andE₁
-  have mass := (joint_mass s x t B p D r v E z W G j hd degree power hv).andE₁
-  have chains := reserved_chains z (W+gammaError z G j) (U.chain_of_norms cost places)
-  refine .andI ?_ (gamma_of_ratios s x t B p D r E z a W G j g right srcF srcG high hB
-    hE degree power norm.andE₂ rows real support tests)
-  refine volume_of_chains s x t B D r v y A a (U.X.chain o.lifts) (U.Y.chain o.lifts)
-    (U.correction A.count) (A.scalar.archSum A.count) A.cost left right srcF srcG large div hB
-    bounds hv degree power scalar lifted ?_ (U.ratios.real hd cost)
-    (Lift.scalarFactors_of_energy hd energy) (U.ratios.tail tail)
-    (Lift.integralFactors_of_energy energy integral) chains mass
-  unfold ProductData.arch
-  ipra_zle zsl norm.andE₁
+  exact joint_of_local s x t B D r v z A a U Z u w G j g left right srcF srcG large div hB
+    bounds hv degree power norm scalar lifted cost tail energy integral
+    (U.chain_of_norms cost places) rows real support
+    (g.local_bounds (regular_of_scalarFactors real) tests)
 
+#print axioms joint_of_local
 #print axioms joint_of_diagrams
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRateHeckeBudget

@@ -28,6 +28,7 @@ open RationalPrimeValuation (integralFactors)
 open TerminalGainCofinalSource (data)
 open TerminalGainWeight (size size_add)
 open TerminalEmbeddingSource (fees)
+open TerminalDeterminantProduct (localBounds)
 open TerminalLocalHeight (Chart)
 open TerminalRateAccount (schedule)
 open TerminalRateClearing (denominator)
@@ -79,6 +80,45 @@ private theorem price_square {s : Scale} {A : Family} {n m r N T b : PTm 1} {a :
   unfold squareRow
   ipra_zle zsl paid + 𝔞 (s.U*s.F*s.c)*zsl norm + 𝔞 (s.K*s.c*T)*sl spare
 
+theorem gamma_of_local (s : Inputs) (x t B p I r E : PTm 1) (z : Chart) (a : Arch) (W : ZB)
+    (A : Family) (n : PTm 1) (d : SquareRatios)
+    (right : s.rightModulus = one)
+    (srcF : Γ ⊢[PRAAx] source s.leftModulus s.twist)
+    (srcG : Γ ⊢[PRAAx] source s.rightModulus s.twist)
+    (large : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) x)
+    (hB : Γ ⊢[PRAAx] le one B) (hE : Γ ⊢[PRAAx] le one E)
+    (degree : Γ ⊢[PRAAx] le one z.degree) (power : Γ ⊢[PRAAx] le one z.power)
+    (normalized : Γ ⊢[PRAAx] zle a.gamma (ZT.ofNat zero)) :
+    let o := data s x t B p
+    let K := denominator s x t B
+    let y := jointChart z W A n
+    let c := schedule s x t B p I r y
+    let T := fact o.far*E*fact c.horizon
+    let P := scale o z K E c.mesh c.horizon
+    let b := TerminalRateExactFees.budget a y o K c.mesh c.horizon
+    (Γ ⊢[PRAAx] ramified P A n o.lifts (auxiliaryRank x) o.far T) →
+    (Γ ⊢[PRAAx] scalarFactors d.h A.arch n d.u K (var 0)) →
+    (Γ ⊢[PRAAx] integralFactors d.h n d.u (z.extent o)) →
+    (Γ ⊢[PRAAx] localBounds (gammaRow z) (squareRow A n) (d.multiplier n)
+      z.clearing (z.extent o) (var 0)) →
+    (Γ ⊢[PRAAx] zle b.gamma (ZT.ofNat (TerminalAmountReserve.level s x t B))) := by
+  intro o K y c T P b rows real tail localTest
+  have hd := (TerminalRateClearing.exact_scale s x t B srcF srcG large hB).andE₁
+  have mass := (joint_mass s x t B p I r one E z W A n hd degree power (le_refl _)).andE₂
+  have schedule := scheduled_mass (Γ := Γ) s x t B p I r y
+  have hm : Γ ⊢[PRAAx] le one c.mesh :=
+    le_trans hd (le_trans (le_congr (Common.mul_one_right _)
+      (.eqRefl _) (mul_le_mul_left _ (by ipra_le!))) schedule.andE₁)
+  have geometry := TerminalGainArchRowReserve.geometry s x t B p srcF srcG large hB
+  have hb : Γ ⊢[PRAAx] le two o.base := le_trans (le_base_pw (Common.one_le_succ (num 33)))
+    geometry.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁
+  have price := price_square (scalar_size s x t B p srcF srcG large hB) hb rows normalized
+  have pay := transfer_tail (s := P) (M := c.mesh) (L := c.horizon) rfl rfl hd hm schedule.andE₂
+    (d.under_multiplier hd real) (d.tail tail) localTest mass price
+  have level := (cofinal s x t B p T right srcF srcG large hB).andE₁
+  apply auxiliary_price o z a K E c.mesh c.horizon _ degree power hE level
+  exact SignedPrimeHeight.mono pay (le_refl _) (le_refl _) (by ipra_zle 0)
+
 theorem gamma_of_ratios (s : Inputs) (x t B p I r E : PTm 1) (z : Chart) (a : Arch) (W : ZB)
     (A : Family) (n : PTm 1) (d : SquareRatios)
     (right : s.rightModulus = one)
@@ -101,24 +141,11 @@ theorem gamma_of_ratios (s : Inputs) (x t B p I r E : PTm 1) (z : Chart) (a : Ar
     (Γ ⊢[PRAAx] d.tests A (gammaRow z) n z.clearing (z.extent o)) →
     (Γ ⊢[PRAAx] zle b.gamma (ZT.ofNat (TerminalAmountReserve.level s x t B))) := by
   intro o K y c T P b rows real tail tests
-  have hd := (TerminalRateClearing.exact_scale s x t B srcF srcG large hB).andE₁
-  have mass := (joint_mass s x t B p I r one E z W A n hd degree power (le_refl _)).andE₂
-  have schedule := scheduled_mass (Γ := Γ) s x t B p I r y
-  have hm : Γ ⊢[PRAAx] le one c.mesh :=
-    le_trans hd (le_trans (le_congr (Common.mul_one_right _)
-      (.eqRefl _) (mul_le_mul_left _ (by ipra_le!))) schedule.andE₁)
-  have geometry := TerminalGainArchRowReserve.geometry s x t B p srcF srcG large hB
-  have hb : Γ ⊢[PRAAx] le two o.base := le_trans (le_base_pw (Common.one_le_succ (num 33)))
-    geometry.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁
-  have price := price_square (scalar_size s x t B p srcF srcG large hB) hb rows normalized
-  have pay := transfer_tail (s := P) (M := c.mesh) (L := c.horizon) rfl rfl hd hm schedule.andE₂
-    (d.under_multiplier hd real) (d.tail tail) (d.local_bounds (regular_of_scalarFactors real) tests)
-    mass price
-  have level := (cofinal s x t B p T right srcF srcG large hB).andE₁
-  apply auxiliary_price o z a K E c.mesh c.horizon _ degree power hE level
-  exact SignedPrimeHeight.mono pay (le_refl _) (le_refl _) (by ipra_zle 0)
+  exact gamma_of_local s x t B p I r E z a W A n d right srcF srcG large hB hE degree power
+    normalized rows real tail (d.local_bounds (regular_of_scalarFactors real) tests)
 
 #print axioms joint_mass
+#print axioms gamma_of_local
 #print axioms gamma_of_ratios
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRateHeckeBudget
