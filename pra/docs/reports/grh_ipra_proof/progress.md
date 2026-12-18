@@ -8744,3 +8744,7 @@ Both elaborated alone, exit 0, no warnings, standard axioms; the completion modu
 Not written: the rows, the whole coupling exponent, and a tower counterpart of `projection_of_routed_sum`.
 
 Compiled alone against the cache built from the tree at `7fb623a1d` plus older objects; exit 0, no warnings, standard axioms.
+
+## Compute prices after proving the orbit conditions
+
+[The global input test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryGlobalInputs.lean) needs no determinant data. The two translation estimates and orbit moment suffice for this test with coordinate seeds. [Installing determinant prices](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPricedSource.lean) preserves the local and global inputs. The price tests still require estimates and geometry on the scheduled frame.
