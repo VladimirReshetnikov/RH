@@ -9532,3 +9532,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Separate the scalar and all lift factors in the chain height
 
 [The factor estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeChain.lean) raises the scalar to the target dimension and sums the individual heights over the actual lift count. The hypotheses still require the individual estimates and their comparison with the chart.
+
+## Pay for all pairs of lifts
+
+[The size estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeScalarSize.lean) proves four times the product of the pair count, the number of lower points and the far cutoff is bounded by the weight base. It covers squaring the product while preserving half the allowance.
