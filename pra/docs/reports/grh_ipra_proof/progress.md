@@ -11037,3 +11037,7 @@ The order condition and the slope check over the tower follow from the same stat
 ## Mixed intersections in the radical sums
 
 [The mixed transfer](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnMixedTransfer.lean) uses invariance under shears along the right frame. It reduces cancellation to a smaller rank when the intersection with the left frame is nonzero and proper.
+
+## Column selection without a rank test
+
+[Whole column selection](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/ColumnDictionary.lean) repeats a template in the initial block. In the remaining block a list of indices selects columns from a nonempty table. The earlier pivot construction satisfies the same specification.

@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.ColumnDictionary
 import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadBasisChoice
 
 /-! Use the pivot history of the target space to select columns
@@ -61,6 +62,19 @@ theorem lifted_secondary (i j : PTm n) (h : Γ ⊢[PRAAx] rank (transpose B v s)
   ipra_rw [b.andE₁] using [subst_cell]
   exact second_at _ _ _ _ _ _ _ hi b.andE₂
 
+theorem lifted_suffix (r : PTm n) (h : Γ ⊢[PRAAx] rank (transpose B v s) s v ≐ v)
+    (e : Γ ⊢[PRAAx] r ≐ rank A v m) :
+    Γ ⊢[PRAAx] ColumnDictionary.suffix (lifted A B X Z R v m s) Z R v r s := by
+  unfold ColumnDictionary.suffix
+  ipra_enter [hj,late] with [h,e] using [ColumnDictionary.subst_member,subst_lifted,subst_rank,subst_transpose]
+  ipra_scope j sh Δ shifting [A,B,v,m,s]
+  have lo := le_congr e (.eqRefl _) late
+  refine ColumnDictionary.member_of_column (secondary_column A' B' v' m' s' j h lo hj).andE₂ ?_
+  unfold ColumnDictionary.equalColumn
+  ipra_enter [hi] with [hj,lo,h] using [subst_cell,subst_lifted,subst_rank,subst_transpose,subst_secondary]
+  exact lifted_secondary _ _ _ _ _ _ _ _ _ _ h hi lo hj
+
+#print axioms lifted_suffix
 #print axioms lifted_shape
 #print axioms lifted_at
 #print axioms lifted_primary
