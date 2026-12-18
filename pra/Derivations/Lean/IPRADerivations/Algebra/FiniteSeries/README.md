@@ -1408,6 +1408,14 @@ scalar, by evaluation at the tower parameter (`parameter_tower_hom`,
 `parameter_tower_hom_of_lead`); the generator goes to the tower parameter
 (`parameter_tower_generator`).
 
+[PackedEvalNilpotent](PackedEvalNilpotent.lean): evaluation at an element whose
+`I`-th power is zero ignores the entries from `I` on (`packed_eval_nilpotent`).
+[TowerResidueFactor](TowerResidueFactor.lean): evaluation at the tower parameter
+followed by the residue map of the tower factors through the first `I`
+coordinates modulo `p` (`tower_residue_factor_at`); the second factor is a
+coefficient homomorphism (`nilpotent_eval_hom`); `reduced_coefficient_factor`
+carries a projected table through such a factorization.
+
 [FourierProduct](FourierProduct.lean) transports the product over an
 entire orbit when the input series is given by a scalar program.
 
