@@ -23384,6 +23384,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLatticeIteration
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLatticeResidue
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLatticeGaugeDeterminant
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalCyclotomicDeterminant
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalCyclotomicGenerator
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalCyclotomicGauge
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalCyclotomicTower
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalExceptional

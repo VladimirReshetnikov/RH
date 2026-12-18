@@ -10654,3 +10654,7 @@ None of the inputs is produced. The seed and twist-cycle stages are not written 
 ## Estimate the multiplier from a coordinate radius
 
 [The signed column bound](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalColumnMassRate.lean) charges the dimension together with the fixed factor and twice the logarithmic radius. Four ticks per column cover both conversions. A single signed comparison then suffices for all the required columns.
+
+## A concrete cyclotomic action
+
+[The first shift](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclotomicGenerator.lean) of the integral cyclotomic basis supplies the action in primitive degree at every positive level. The geometric sum supplies both the period and the required vanishing.
