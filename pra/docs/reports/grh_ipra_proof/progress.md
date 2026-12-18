@@ -8450,3 +8450,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Charge both auxiliary factors in the scalar quotient
 
 [Normalize the scalar rows](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalQuotientInputs.lean) while preserving their local weights. [The auxiliary price](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexGammaRatios.lean) compares the numerator and denominator cost to the negative sum of the two extra valuations. It accepts the same last-factor or norm comparison as the Gram estimate.
+
+## Coefficient homomorphisms and the calculus of tables
+
+[TableCalculusMap](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/TableCalculusMap.lean): `coefficientMap_linear_solution` and `coefficientMap_log` (the image of a solution of Z′ = a·Z, or of a logarithm, is one for the images), with `jet_map_initial_unit` and `jet_map_initial_zero` for the constant terms. Elaborated alone, exit 0, no warnings, standard axioms, no clash of names.

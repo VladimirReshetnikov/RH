@@ -1457,3 +1457,6 @@ constant term, unique one row further (`table_inhomogeneous_exists`, `table_inho
 
 [InternalPowerNumeral](InternalPowerNumeral.lean): `tablePow` and `jetPow` at a numeral exponent are the
 natural powers of the rings (`tablePow_num`, `jetPow_num`).
+
+[TableCalculusMap](TableCalculusMap.lean): coefficient homomorphisms carry solutions of `Z′ = a·Z` and
+logarithms to solutions and logarithms (`coefficientMap_linear_solution`, `coefficientMap_log`).
