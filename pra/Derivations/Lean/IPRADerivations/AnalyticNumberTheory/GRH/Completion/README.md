@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,435 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,437 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -156,6 +156,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Evaluate primary costs](SpreadIndexPrimaryPrices.lean) and [compute the volume denominator](SpreadIndexVolumeTests.lean) to [verify the local price schedule](SpreadIndexScheduledConstants.lean) for [both constructed ratios](SpreadIndexRegularConstants.lean).
 [Bound the support of primary costs](SpreadIndexPrimaryRange.lean) and [derive both inequalities beyond the cutoff](SpreadIndexOutsideRange.lean).
 [Scale the filling to pay both deficits](SpreadIndexAdjustFilling.lean) and [recompute its size bound before pricing the determinant](SpreadIndexAdjustedFrame.lean).
+[Keep the remaining determinant estimates on the adjusted data](SpreadIndexAdjustedPrices.lean) and [apply the transformation to a Gaussian source](OrdinaryQueryAdjustedSource.lean).
 [Evaluate constant quotients at every mesh](TerminalLatticeSampleConstantQuotient.lean) and [reduce the two sampled scalar bounds to integer inequalities and margin gaps](SpreadIndexScalarEstimates.lean).
 [Choose exact intermediate radii](TerminalLatticeSampleExactRadii.lean) and [characterize the two strict scalar bounds](SpreadIndexExactRates.lean).
 [Calculate both signed logarithmic allowances](SpreadIndexScalarQuote.lean) and [derive the scalar estimates at the chosen grid](SpreadIndexPricedConstants.lean).
