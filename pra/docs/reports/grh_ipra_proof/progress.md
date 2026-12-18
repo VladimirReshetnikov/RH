@@ -10897,3 +10897,7 @@ Inputs of `comparison_of_section_rows` that concern the curve: the correction ma
 ## Cyclotomic twists
 
 [The twist](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Valuations/CyclotomicMultivariate/Twist.lean) multiplies the selected root powers. [The generator estimates](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Valuations/CyclotomicMultivariate/TwistGenerators.lean) prove nontriviality and a sum bound when congruences isolate the required coordinates.
+
+## The source diagram supplies the supplement
+
+[The source orbit](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexSourceOrbit.lean) installs the filling, its dimensions and the signed entries without changing the orbit matrices or the selected rank. Given the two pivot ranks and source size bounds, only the projected responses at the samples need to be bounded.
