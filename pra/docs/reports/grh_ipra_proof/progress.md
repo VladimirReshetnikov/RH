@@ -8660,3 +8660,7 @@ Compiled alone against a cache built from the tree at `7fb623a1d` plus older obj
 ## Construct short integer columns in the ordinary filling space
 
 [The inverse lists of the unit inputs](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisOrthogonalUnits.lean) make the common measurement isometric. [Its value on every pivot column](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisIntegerReadout.lean) has denominator one by the local tests. [At the ordinary query](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryShortColumns.lean), given the source shape, the measured columns are independent and retain at least the Gaussian width. The Euclidean cap on squared lengths is the original cap for cyclic differences. This realizes the source in the filling space. The target lift, source shape itself and arithmetic comparison still require construction.
+
+## The cleared source over the tower packet
+
+[TerminalNullCouplingThetaTowerClearedRead](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerClearedRead.lean), `tower_cleared_source_read`: the counterpart of `cleared_source_read`. Inside a normalized read at a word of degree d, the extended source over the tower packet equals the homogeneously cleared product `towerClearedSource`. Compiled alone against the cache built from the tree at `7fb623a1d` plus older objects; exit 0, no warnings, standard axioms.
