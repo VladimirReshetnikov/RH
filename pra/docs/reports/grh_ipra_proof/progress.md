@@ -8586,3 +8586,9 @@ For an occupied cell with the row and colour budgets, [short_source_at](../../..
 ## Bound the local denominator of the entire selection at once
 
 [One multiplier for a measured pool](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalGreedyValuation.lean) clears the greedy selection independently of its number of steps. [The regular witness](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexUniformPool.lean) uses a fixed rational reader and the original pool for four sufficient comparisons at each exceptional prime. The prices of the packet families can still depend on the final selected list.
+
+## The read of an observed exponent over the tower packet
+
+[TerminalNullCouplingThetaTowerRead](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerRead.lean), `tower_network_read`: the counterpart of `network_read` over (ℤ/q)[Y]/(f(Y)^D − pU), q = p^(2d), X = f(Y). Under `towerProjection` and the scale conditions, the normalized read of the extended source equals the read of the exponential jet with the corrected words `towerWords`. It composes `tower_network_lift` with `word_transfer_read`. The claims row of the tower lift now compares it with `full_network_lift` (agreement of all coordinates modulo p there, of residue jets here).
+
+Compiled alone against a cache built from the tree at `7fb623a1d` plus older objects (not a build at the current head); exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound`.
