@@ -4703,6 +4703,8 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexUnitColumn
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexUnitTable
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexUnitRank
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexUnitFrame
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexUnitScale
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexUnitPrices
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexPaddedRank
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexPaddedRadii
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexBoundedAddresses
@@ -15145,6 +15147,7 @@ import IPRADerivations.Foundations.SequenceComposition
 import IPRADerivations.Foundations.SequenceIdentityExtension
 import IPRADerivations.Foundations.SequenceEntries
 import IPRADerivations.Foundations.SequenceSegments
+import IPRADerivations.Foundations.SequenceDefaults
 import IPRADerivations.Foundations.SequenceHistory
 import IPRADerivations.Foundations.SequencePrefix
 import IPRADerivations.Foundations.SequenceImageArray
@@ -18354,6 +18357,7 @@ import IPRADerivations.Analysis.Polynomials.Determinants.RationalEmbedding.Ratio
 import IPRADerivations.Analysis.Polynomials.Determinants.RationalEmbedding.RationalGraphEvaluation
 import IPRADerivations.Analysis.Polynomials.Determinants.RationalEmbedding.RationalGraphResponse
 import IPRADerivations.Analysis.Polynomials.Determinants.RationalEmbedding.RationalPolynomialDiagonal
+import IPRADerivations.Analysis.Polynomials.Determinants.RationalEmbedding.RationalDiagonalComparison
 import IPRADerivations.Analysis.Polynomials.Determinants.RationalEmbedding.RationalDiagonalVolume
 import IPRADerivations.Analysis.Polynomials.Determinants.RationalEmbedding.RationalDiagonalPrice
 import IPRADerivations.Analysis.Optimization.Aggregates.AggregateApproximateImage
@@ -18382,6 +18386,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCyclicProbes
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCyclicIntegral
 import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.RationalScaleValuation
 import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.PrescribedValuations
+import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.PrescribedUnits
 import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.PairedValuations
 import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.AbsoluteComparison
 import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.PairedMinimum
@@ -20382,6 +20387,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalScalarIdempotent
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalMatrixValuation
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalOptimalScale
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalGlobalScale
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalBinaryScale
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalScaleShift
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalGlobalShift
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalIntegerExtension
@@ -21371,6 +21377,7 @@ import IPRADerivations.Analysis.Polynomials.Products.RationalIdentityLookup
 import IPRADerivations.Analysis.Polynomials.Products.RationalAddressDecoder
 import IPRADerivations.Analysis.Polynomials.Products.RationalDecoderPrefix
 import IPRADerivations.Analysis.Polynomials.Products.RationalAddressComposition
+import IPRADerivations.Analysis.Polynomials.Products.RationalUnitContent
 import IPRADerivations.Analysis.Polynomials.Products.RationalAddressBounds
 import IPRADerivations.Analysis.Polynomials.Products.RationalCoefficientValuation
 import IPRADerivations.Analysis.Polynomials.Products.RationalPolynomialDot

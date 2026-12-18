@@ -9232,3 +9232,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Read the chosen prices in the original rational coordinates
 
 [The selected Gram identity](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalPaddedGram.lean) removes the embedding and the zero padding. For the actual ordinary frame, [both computed prices](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexPaddedRadii.lean) are given by the positive cover of det(BᵀB) and the unit fraction.
+
+## Bound local corrections on the coordinate table
+
+[The binary coefficient list](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalUnitContent.lean) has unit content, including empty bands. Thus [the auxiliary correction](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexUnitScale.lean) equals one. [The primary correction](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexUnitPrices.lean) is bounded using the reader and the signed basis allowance with the original horizon.
