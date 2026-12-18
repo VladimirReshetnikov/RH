@@ -1399,6 +1399,7 @@ permutations satisfying the label congruences.
 permutations by multiplication by −pᵉ on the reduced residues.
 [FourierEntries](FourierEntries.lean) reduces a row and column to a single
 exponent and constructs its rational vector for the cyclic algebra.
+[A Fourier witness](RationalFourierWitness.lean) selects a nonzero normalized trace whose valuation is at most the valuation of a specified coefficient.
 [RationalFourierCopies](RationalFourierCopies.lean) constructs the full matrix of copies using the same rational basis.
 [FourierRows](FourierRows.lean) identifies the resulting linear forms.
 [ProductSplit](ProductSplit.lean) cuts an indexed product at any offset.

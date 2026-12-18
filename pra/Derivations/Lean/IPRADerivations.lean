@@ -1150,6 +1150,7 @@ import IPRADerivations.Algebra.FiniteSeries.PrimitiveLift
 import IPRADerivations.Algebra.FiniteSeries.FourierFrame
 import IPRADerivations.Algebra.FiniteSeries.FourierEntries
 import IPRADerivations.Algebra.FiniteSeries.RationalFourierCopies
+import IPRADerivations.Algebra.FiniteSeries.RationalFourierWitness
 import IPRADerivations.Algebra.FiniteSeries.MapFourier
 import IPRADerivations.Algebra.FiniteSeries.FourierSpecialize
 import IPRADerivations.Algebra.FiniteSeries.Convolution
@@ -18502,6 +18503,7 @@ import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.PairedMinim
 import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.PairedReserve
 import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.AllowanceDenominator
 import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.ProportionalRatios
+import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.SumWitness
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCyclicDenominator
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalScalarClearing
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCyclicCost

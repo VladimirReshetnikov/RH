@@ -9520,3 +9520,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Estimate a finite signed prime table directly
 
 [The signed product estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeTableRate.lean) uses only the primes on the support for the horizon condition. The error is proportional to the unsigned mass of the chosen table.
+
+## Choose a frequency with a controlled valuation
+
+[The sum witness](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/SumWitness.lean) handles an integral linear combination and a common denominator divisible by the prime. [Fourier inversion](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/RationalFourierWitness.lean) applies it to a shifted trace.
