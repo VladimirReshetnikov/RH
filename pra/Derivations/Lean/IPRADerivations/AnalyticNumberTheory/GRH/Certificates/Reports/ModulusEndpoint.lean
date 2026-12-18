@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.ProgressionEndpoint
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.GcdPhiSum
-import IPRADerivations.Core.ProdLemmas
+import IPRADerivations.Analysis.FiniteOperations.FiniteProducts.PowerProducts
 
 /-!
 # GRH in iPRA, step 52: GRH from one dyadic bound per modulus `r ∣ m`
@@ -64,17 +64,7 @@ theorem sum_phi_div (m : PTm k) (hm : Γ ⊢[PRAAx] le (succ zero) m) :
 
 /-! ## Target 2: products of per-index bounds -/
 
-/-- If `f(i, x) ≤ g(i, y) · C^{e(i, w)}` for `i < N`, then `Π_{i<N} f ≤ (Π_{i<N} g) · C^{Σ_{i<N} e}`. -/
-theorem prod_le_prod_pw (f g e : PTm 2) (x y w C N : PTm k)
-    (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
-      le (inst2 f (var 0) (Syn.shift x))
-        (inst2 g (var 0) (Syn.shift y) * pw (Syn.shift C) (inst2 e (var 0) (Syn.shift w))))) :
-    Γ ⊢[PRAAx] le (ap2 (prodF f) N x) (ap2 (prodF g) N y * pw C (ap2 (sumF e) N w)) := by
-  refine le_congr (Common.pw_one _) (congrMul (Common.pw_one _) (.eqRefl _))
-    (prod_pow_le_bound f g e x y w C (succ zero) N (.allI (.impI ?_)))
-  rw [show Syn.shift (succ (zero : PTm k)) = succ zero by simp [Syn.shift]]
-  exact le_congr (Common.pw_one _).eqSymm (congrMul (Common.pw_one _).eqSymm (.eqRefl _))
-    (.impE h.allOpen.wk Prf.hyp0)
+alias prod_le_prod_pw := LeanProofs.IPRA.Analysis.PowerProducts.prod_le_prod_pw
 
 /-- `r ∣ m → X ≤ Y·C` gives `X^e ≤ Y^e · C^e` for `e = [r ∣ m] φ(r)` (for `r ∤ m` both sides are `1`). -/
 theorem pow_div_le {m r X Y C : PTm k} (h : Γ ⊢[PRAAx] dvd r m ⟶ le X (Y * C)) :
@@ -96,29 +86,16 @@ theorem ppB_pow (r m x : PTm k) :
 
 /-! ## Small facts -/
 
-theorem pw_three_eq (a : PTm k) : Γ ⊢[PRAAx] pw a (num 3) ≐ a * a * a :=
-  (pw_succ a (num 2)).eqTrans (congrMul (pw_two_eq a) (.eqRefl a))
-
-theorem shift_pw_num (a : ℕ) (B : PTm k) : Syn.shift (pw (num a) B) = pw (num a) (Syn.shift B) := by
-  simp only [Syn.shift, pw, subst_ap2, PTm.subst_num]
-
-theorem rearr_two (c L A B : PTm k) : Γ ⊢[PRAAx] c * (L * A) * B ≐ L * (A * B * c) := by
-  ipra_ring
+alias pw_three_eq := LeanProofs.IPRA.Analysis.PowerProducts.pw_three_eq
+alias shift_pw_num := LeanProofs.IPRA.Analysis.PowerProducts.shift_pw_num
+alias rearr_two := LeanProofs.IPRA.Analysis.PowerProducts.rearr_two
+alias root_double_le := LeanProofs.IPRA.Analysis.PowerProducts.root_double_le
 
 /-- For `x ≥ 1`: `((x^m)^{b(x)})^{⌊√x⌋+1} ≤ 2^{(b(x)+1)·m·b(x)·(⌊√x⌋+1)}`. -/
 theorem err_le_pw (x m : PTm k) (hx : Γ ⊢[PRAAx] le (succ zero) x) :
     Γ ⊢[PRAAx] le (pw (pw (pw x m) (blog x)) (succ (isqrt x)))
       (pw (num 2) (succ (blog x) * m * blog x * succ (isqrt x))) :=
   nested_pw_le_dyadic hx m (succ (isqrt x))
-
-/-- `⌊√(2x)⌋ ≤ 2⌊√x⌋ + 1`. -/
-theorem root_double_le (x : PTm k) : Γ ⊢[PRAAx] le (isqrt (num 2 * x)) (num 2 * isqrt x + num 1) := by
-  have h1 : Γ ⊢[PRAAx] le (isqrt (num 2 * x) * isqrt (num 2 * x)) (num 2 * x) := isqrt_le _
-  have h2 : Γ ⊢[PRAAx] lt x ((isqrt x + succ zero) * (isqrt x + succ zero)) := lt_isqrt_succ_sq x
-  have h3 : Γ ⊢[PRAAx] le (isqrt (num 2 * x) * isqrt (num 2 * x))
-      ((num 2 * isqrt x + num 1) * (num 2 * isqrt x + num 1)) := by
-    ipra_le sl h1 + 2 * sl h2 + 2 * 𝔞 (isqrt x) ^ 2 + 1
-  exact Common.le_of_sq_le h3
 
 /-! ## The two polynomial certificates -/
 

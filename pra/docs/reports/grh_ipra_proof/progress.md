@@ -10068,3 +10068,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Remove the local gamma and volume identities from the input
 
 [The two stack programs](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexComputedTwists.lean) multiply the auxiliary residues and divide the changed Gram determinant by the original one. The comparison is only needed under nonvanishing of the corrected determinant. That suffices to justify the division. [The scalar theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexTwistModels.lean) now uses these computed factors for both its finite and height tests.
+
+## Bound the product of dyadic prime allowances
+
+[The product estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/PrimePowerDyadic.lean) assigns multiplicity ⌊c/2ᵖ⌋ at each prime and bounds the total by 2²ᶜ. [Finite power estimates](../../../Derivations/Lean/IPRADerivations/Analysis/FiniteOperations/FiniteProducts/PowerProducts.lean) and [the arithmetic packet version](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/Riemann/AggregatePowers.lean) are now shared outside GRH.

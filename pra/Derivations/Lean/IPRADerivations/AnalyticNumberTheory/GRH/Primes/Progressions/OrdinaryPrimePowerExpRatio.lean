@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.FiniteOperations.FiniteProducts.PowerProducts
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Bounds.PrincipalWeightRatioError
 import IPRADerivations.Analysis.Euler.HarmonicLogarithms.Algebra.GaussianHarmonicIntegerExponential
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
@@ -742,20 +743,8 @@ private theorem rationalPower_eq_radiusPoint (k m : PTm n) (hk : Γ ⊢[PRAAx] l
   exact canonical_unique _ _ _ (pw k m) hc1 hc2 hden
     (represents_congr (.eqRefl _) heq (.eqRefl _) rep1) (radius_represents _ _ hden)
 
-theorem pw_three_eq (a : PTm n) :
-    Γ ⊢[PRAAx] pw a (num 3) ≐ a * a * a := by
-  have e3 : Γ ⊢[PRAAx] (num 3 : PTm n) ≐ succ two := by
-    apply deriveNat; ipra_simps; ring
-  have p0 := natEq (pw_zero (Γ := Γ) a)
-  have p1 := natEq (pw_succ (Γ := Γ) a zero)
-  have p2 := natEq (pw_succ (Γ := Γ) a one)
-  have p3 := natEq ((congrAp2 powF e3 (.eqRefl a)).eqTrans (pw_succ a two))
-  apply deriveNat; ipra_simps; rw [p3, p2, p1, p0]; ring
-
-private theorem pw_succ_three_expand (a : PTm n) :
-    Γ ⊢[PRAAx] pw (succ a) (num 3) ≐ a * a * a + num 3 * a * a + num 3 * a + one := by
-  have p := natEq (pw_three_eq (Γ := Γ) (succ a))
-  apply deriveNat; ipra_simps; rw [p]; ring
+alias pw_three_eq := LeanProofs.IPRA.Analysis.PowerProducts.pw_three_eq
+open LeanProofs.IPRA.Analysis.PowerProducts (pw_succ_three_expand)
 
 theorem sharp_ratio_error (k s A₁ B₁ A₂ B₂ p : PTm n)
     (hk : Γ ⊢[PRAAx] le one k)

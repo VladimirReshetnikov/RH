@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.FiniteOperations.FiniteProducts.PowerProducts
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHLevelChangeMultiple
 import IPRADerivations.Foundations.NumeralPrimes
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
@@ -103,10 +104,7 @@ theorem not_dvd_level (p j : ℕ) (x : PTm n) (hj : 1 ≤ j) (hr : p % j ≠ 0)
   .impI (not_dvd_num p j hj hr (.eqRefl _)
     ((congrAp2 remF hx.wk (.eqRefl _)).eqSymm.eqTrans Prf.hyp0))
 
-/-- `x^3 = (x·x)·x`. -/
-theorem pw_three (x : PTm n) : Γ ⊢[PRAAx] pw x (num 3) ≐ (x*x)*x :=
-  (pw_succ x two).eqTrans
-    (congrMul ((pw_succ x one).eqTrans (congrMul (pw_one x) (.eqRefl x))) (.eqRefl x))
+alias pw_three := LeanProofs.IPRA.Analysis.PowerProducts.pw_three_eq
 
 /-- `8 ∣ 2310^3`. -/
 theorem eight_dvd : Γ ⊢[PRAAx] dvd (num 8) (pw (level2310 : PTm n) (num 3)) :=
