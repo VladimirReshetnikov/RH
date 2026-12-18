@@ -10256,3 +10256,7 @@ The equations for the single forms carry the curve and are not produced.
 ## Test two maxima on the original pool
 
 [The two maxima](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalDualPeak.lean) give a necessary and sufficient test for the dual coordinate bounds when the dimensions are positive. [The scalar comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexTwistTarget.lean) uses this product and the resulting uniform Gram price. The original pool must still satisfy the numerical bounds.
+
+## Construct the saturated source from orthogonality
+
+[An integral kernel basis](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalKernelInputs.lean) works at all primes. [The two level tests](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeWindowKernel.lean) compute the source and its coordinates from the excluded columns. The scalar comparison now requires orthogonality and the restricted operator tests.
