@@ -10979,3 +10979,7 @@ Plan it belongs to: derive the three curve hypotheses of `comparison_of_section_
 ## The last lift as an upper bound
 
 [The last lift comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexLastTarget.lean) replaces the indexed residual inequality by a sufficient bound at the largest dyadic exponent. The numerical bound at that exponent remains a hypothesis.
+
+## Intersections in arbitrary coordinates
+
+[The basis construction](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnIntersection.lean) finds an adapted frame from the rectangular kernel. [The transfer](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnMeetTransfer.lean) uses cancellation at the intersection dimension. In particular the line case now works in every orientation.
