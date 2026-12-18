@@ -15280,6 +15280,7 @@ import IPRADerivations.Foundations.FiniteCoverSkeleton
 import IPRADerivations.Foundations.FiniteQuotient
 import IPRADerivations.Foundations.BoundedClasses
 import IPRADerivations.Foundations.BoundedClassIndices
+import IPRADerivations.Foundations.BoundedClassRows
 import IPRADerivations.Foundations.FiniteCoequalizer
 import IPRADerivations.Foundations.ContractProducts
 import IPRADerivations.Foundations.CoherentPresentations
@@ -20624,6 +20625,8 @@ import IPRADerivations.Combinatorics.WeightedTests.MatrixCodePair
 import IPRADerivations.Combinatorics.WeightedTests.MatrixCodeSimultaneous
 import IPRADerivations.Combinatorics.IndexSwap
 import IPRADerivations.Combinatorics.FiniteRetraction
+import IPRADerivations.Combinatorics.UniformClasses
+import IPRADerivations.Combinatorics.UniformClassSelection
 import IPRADerivations.Combinatorics.SignedReindex
 import IPRADerivations.Combinatorics.FiberTranslations
 import IPRADerivations.Combinatorics.UniformBlocks

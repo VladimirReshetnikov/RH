@@ -9054,3 +9054,7 @@ Twelve modules under `TowerMatrixBridge` were compiled into the local cache for 
 ## Count the independent intertwiners for a companion matrix
 
 [A separating row](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteFields/Words/CompanionSplitting.lean) gives a left inverse killing the earlier maps. [The frame recurrence](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteFields/Words/CompanionFrameStep.lean) now yields [the exact count for every length](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteFields/Words/CompanionFrameCount.lean) given the dimension of the space of intertwiners. Matching the frame test to the weighted column sum is a separate step.
+
+## Pack the first R classes of a uniform partition
+
+[The common-size class coordinates](../../../Derivations/Lean/IPRADerivations/Foundations/BoundedClassRows.lean) supply [a rectangular packing with an inverse](../../../Derivations/Lean/IPRADerivations/Combinatorics/UniformClasses.lean). [The filtered count](../../../Derivations/Lean/IPRADerivations/Combinatorics/UniformClassSelection.lean) is exactly `h*R` for classes of size h. The test depends only on the class number.

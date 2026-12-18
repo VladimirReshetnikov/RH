@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **486 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
+This directory contains **488 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
 
 ## Main themes
 
@@ -31,7 +31,7 @@ the tested matrix directly from the two action tables.
 [Search for both inverse identities](WeightedTests/MatrixCodeInverse.lean) to [compute relative products](WeightedTests/MatrixCodeRelative.lean) on invertible codes.
 [Store a tuple of matrices](WeightedTests/MatrixCodeTuple.lean) and [translate all places at once](WeightedTests/MatrixCodeTranslation.lean).
 [Combine the two tuple codes](WeightedTests/MatrixCodePair.lean) and [translate both with a single index](WeightedTests/MatrixCodeSimultaneous.lean).
-[Compare interval sizes by retractions](FiniteRetraction.lean). [Reindex signed sums](SignedReindex.lean) using a computed bijection. [Compare fibers by translation](FiberTranslations.lean) and [count uniform blocks](UniformBlocks.lean). [Average over permutations](PermutationAverage.lean) and [propagate the first vanishing total](PermutationRecurrence.lean). [Reflect forward invariance along a finite permutation](PermutationFilter.lean).
+[Compare interval sizes by retractions](FiniteRetraction.lean). [Pack classes of the same size](UniformClasses.lean) and [count the members of an initial set of classes](UniformClassSelection.lean). [Reindex signed sums](SignedReindex.lean) using a computed bijection. [Compare fibers by translation](FiberTranslations.lean) and [count uniform blocks](UniformBlocks.lean). [Average over permutations](PermutationAverage.lean) and [propagate the first vanishing total](PermutationRecurrence.lean). [Reflect forward invariance along a finite permutation](PermutationFilter.lean).
 [Exchange two indices](IndexSwap.lean) to [put the identity first](WeightedTests/MatrixCodeFilter.lean) and [test the matrix tuples](WeightedTests/MatrixCodeTest.lean).
 [Rank and select the accepted tuples](WeightedTests/MatrixCodeEnumeration.lean) and [compute the two inverse permutations of their ranks](WeightedTests/MatrixCodeRanks.lean).
 [Flatten a matrix tuple into digits](WeightedTests/MatrixTupleDigits.lean).
