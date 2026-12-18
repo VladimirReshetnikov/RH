@@ -10917,3 +10917,7 @@ Inputs of `comparison_of_section_rows` that concern the curve: the correction ma
 ## One remaining weighted cost comparison
 
 [The residual target](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexResidualTarget.lean) takes the correction factors to be units and computes the schedule on those actual data. Its cost premise compares a residual volume column with the plane at that schedule.
+
+## Kernel frames for rectangular blocks
+
+[The kernel argument](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedKernelSpan.lean) computes nullity by bounded search and shows that a maximal independent frame spans every kernel vector. This provides the linear algebra for finding a prefix intersection.
