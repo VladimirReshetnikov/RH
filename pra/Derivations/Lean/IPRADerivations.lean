@@ -4346,6 +4346,8 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryPlacePac
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryLocalModels
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryBesselWindow
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryBesselCount
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryBesselMoments
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryBesselCutoff
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryLocalCharacter
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryFilteredModels
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryWeightedModels
@@ -18894,6 +18896,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceSourceJacobi
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalChartPairRows
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceFrameRows
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalDirectPairing
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMomentScales
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSignedHalves
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalHalfBorder
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPairedBorderSquare
@@ -20067,6 +20070,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianTranslationBound
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianFilteredTranslation
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianTranslationOrigin
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianMomentApproximation
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianMomentRadius
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianMomentCutoff
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianIdentityRow
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRepeatedOrbit

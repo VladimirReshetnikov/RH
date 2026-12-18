@@ -8618,3 +8618,7 @@ Compiled alone against a cache built from the tree at `7fb623a1d` plus older obj
 ## Bound the rank of the common basis at the scheduled level
 
 [The prime quantifier](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisSimultaneous.lean) binds only the local frame. [At the selected level](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexSourceBasis.lean) the basis has positive rank `r` with `s ≤ 2r` and `b⁸s ≤ b⁸r + s` for width `s` and base `b`. This uses the shape and numerical guards, independently of any target matrices. A bound for the lifted columns remains open.
+
+## Derive the sampled error from an entrywise precision
+
+[The second moment](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianMomentRadius.lean) is controlled by the radius of each entry. [The sample index](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryBesselMoments.lean) sets the precision denominator to `b^20 (1 + index · s)`. [The translation estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryBesselCutoff.lean) uses the actual middle group order. The approximating family and its link and mixed bounds remain to be constructed.
