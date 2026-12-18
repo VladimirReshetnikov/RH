@@ -10547,3 +10547,7 @@ The curve rows, the divisibility tests, the integrality bound and the entry equa
 ## One polynomial for a filled response
 
 [The polynomial response](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexResponsePolynomial.lean) has the local weighted coefficient bound after clearing the filling. Its sampled columns have exactly the squared norms used in the path tests. Bounding those norms still requires an estimate for the actual columns.
+
+## Sum the clipped valuations
+
+[The total bound](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Valuations/CyclotomicAverage/Iteration.lean) controls the full cyclotomic grid by the number of samples times the Gauss allowance plus a charge for each step of deflation. The last minimizing index bounds the number of steps.

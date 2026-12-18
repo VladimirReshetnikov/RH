@@ -23226,6 +23226,9 @@ import IPRADerivations.Analysis.Polynomials.Valuations.SymmetricLoss
 import IPRADerivations.Analysis.Polynomials.Valuations.CyclotomicAverage.Grid
 import IPRADerivations.Analysis.Polynomials.Valuations.CyclotomicAverage.Step
 import IPRADerivations.Analysis.Polynomials.Valuations.CyclotomicAverage.Pivot
+import IPRADerivations.Analysis.Polynomials.Valuations.CyclotomicAverage.Charge
+import IPRADerivations.Analysis.Polynomials.Valuations.CyclotomicAverage.Total
+import IPRADerivations.Analysis.Polynomials.Valuations.CyclotomicAverage.Iteration
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.GaussianRationalAbel
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.WeightedSums.GaussianMonotoneDropSum
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.WeightedSums.GaussianCenteredProduct
