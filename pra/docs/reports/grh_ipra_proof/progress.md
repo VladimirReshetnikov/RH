@@ -9324,3 +9324,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Pay for the error on every prime at the scheduled mesh
 
 [The floor mass inequality](../../../Derivations/Lean/IPRADerivations/Foundations/SignedFloorMass.lean) bounds the positive numerator before division by the translated quotient and a unit. [The resulting mass](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexSourceMass.lean) is covered by [the actual mesh](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexSourceMesh.lean) at the selected discriminant.
+
+## Reduce the two determinant tests to signed class-one comparisons
+
+[The scheduled mesh](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateClassBalance.lean) absorbs the prime error. [An integer log bound on one squared length](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexClassRate.lean) suffices. [The conditional RH theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryClassPrice.lean) takes two signed comparisons using the original column maxima. Both comparisons remain open and are sufficient conditions only.
