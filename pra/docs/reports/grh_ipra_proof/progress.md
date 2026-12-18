@@ -9696,3 +9696,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Price a family of projected determinants on operator images
 
 [Projection.height](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeProjectedHeight.lean) accepts either direct column tests or an image of the form UV with U integral. A single common divisor with the prescribed logarithm bound suffices.
+
+## Remove powers of local units from a product comparison
+
+[The valuation rule](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/UnitRatios.lean) compares two rational products divided by powers of local units. Both the multiplier and the ratios can be given by equal rational values.
