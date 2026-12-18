@@ -10336,3 +10336,7 @@ The equations for the single forms and the read of the source carry the curve an
 ## Bound specialization loss without factoring a polynomial
 
 [Deflation](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Valuations/NewtonDeflation.lean) forces one Newton coefficient to have small valuation. [Consecutive divided differences](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Valuations/PrimePowerDividedDifferences.lean) pay the summed p-parts of the shifts at the chosen level. The specialization loss is at most 1/C given the local inequalities on the two arrays. Verification of those inequalities for the actual evaluations remains.
+
+## Test the projection on integral extensions of rows
+
+[The row span criterion](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLocalFlagRowSpan.lean) is equivalent to the restriction condition. [The two-prime comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeWindowRowSpan.lean) can use rows in the combined span of the target and the excluded dual rows. Both directions are available, so earlier section estimates still apply.

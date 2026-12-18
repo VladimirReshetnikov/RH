@@ -3,7 +3,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexTwistPool
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexTwistPrimes
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexPairedGrid
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexTwistPrice
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateHeckeWindowSections
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateHeckeWindowRowSpan
 
 /-! # Use the computed allowances on the reflected orbit -/
 
@@ -106,7 +106,7 @@ theorem scalar11_of_paired_orbit (O₀ : OrbitWitness)
     let k := atIndex z.clearing
     let Δ := indexed Γ o.lifts
     let Λ := indexed Δ n
-    (Λ ⊢[PRAAx] I₁.windowSections S t M D z q₁ q₂ X Y₀ image operators count flag coordinates) →
+    (Λ ⊢[PRAAx] I₁.windowRowSpan S t M D z q₁ q₂ X Y₀ image operators count flag coordinates) →
     (Δ ⊢[PRAAx] I₁.aux.observations I₁.auxMatrix I₁.auxExponent (reciprocal I₁.auxValue)
       (atIndex q₁) (atIndex q₂) n H₀ k) →
     (Δ ⊢[PRAAx] I₁.ram.observations I₁.ramMatrix I₁.ramExponent I₁.ramValue
@@ -136,7 +136,7 @@ theorem scalar11_of_paired_orbit (O₀ : OrbitWitness)
     left right sources places hM hq hp pairTests
   let excluded := I₁.projection.excluded image operators count
   let width := count*I₁.projection.b
-  have kernel := I₁.windowKernel_of_sections S t M D z q₁ q₂ X Y₀ image operators count flag coordinates flags
+  have kernel := I₁.windowKernel_of_rowSpan S t M D z q₁ q₂ X Y₀ image operators count flag coordinates flags
   have lifts := I₁.liftTests_of_kernel R S t M D r z F.columns q₁ q₂ X Y₀ excluded width flag coordinates
     right sources.andE₁ sources.andE₂ places hM hq hp qwin pwin odd classes kernel pair aux ram comp
   let W₁ := O.peakMass S t D
