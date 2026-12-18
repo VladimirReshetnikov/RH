@@ -8172,3 +8172,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## The ordinary moment tests from local seed data
 
 [Compute the two supported models and the conjugation averages](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryLocalModels.lean). The local rank estimates control the complementary coefficients. The character estimates only use the active subgroups. The translation error estimates may use the original unrestricted models, and one reference estimate suffices.
+
+## Recover the correlation bound at the trace scale
+
+[Pass a rational correlation through the Gaussian embedding](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalEmbeddedCorrelation.lean) and [clear the group order in the average](../../../Derivations/Lean/IPRADerivations/Analysis/Integration/RiemannSums/GaussianAverageOrder.lean). [The one-factor estimate scales by the square of the trace dimension](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadClassRationalCorrelation.lean).
