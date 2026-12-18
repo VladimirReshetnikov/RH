@@ -3,7 +3,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexTwistPool
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexTwistPrimes
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexPairedGrid
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexTwistPrice
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateHeckeScheduledPrices
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateHeckeMultiplierPrices
 
 /-! # Compute the orbit grid and projection costs from the polynomial and local data -/
 
@@ -14,10 +14,11 @@ set_option maxRecDepth 46000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadRamifiedIndex
 
 open_ipra
+open LeanProofs.IPRA.Analysis.RationalPrimeValuation (integralFactors)
 open TerminalIndexNorm (Stacks gammaRatio volumeRatio)
 open TerminalLatticeSample (fixed unitData unitArch withUnitEntry)
 open SignedPrimeHeight (indexed)
-open TerminalRateHeckeBudget (CyclicInputs LocalField PriceInputs pairs localChart)
+open TerminalRateHeckeBudget (CyclicInputs LocalField pairs localChart)
 open PrimeRemainderAdmissibleRanks (auxiliaryRank)
 open PrimeRemainderCenterName (source)
 open PrimeRemainderCofinalPlaces (cutoffWithPlaces)
@@ -40,7 +41,6 @@ variable {Γ : List (Fm PTm 1)} (S : Inputs) (t seed : PTm 1)
 
 theorem scalar11_of_paired_orbit (O₀ : OrbitWitness)
     (T₀ : Stacks) (d : CyclicInputs) (E : LocalField)
-    (I₀ : PriceInputs) (Z : PTm 2) (u w : ZB)
     (C i X Y₀ : PTm 1)
     (left : S.leftModulus = num 18480) (right : S.rightModulus = one)
     (sources : Γ ⊢[PRAAx] source S.leftModulus S.twist ⋏ source S.rightModulus S.twist)
@@ -80,6 +80,7 @@ theorem scalar11_of_paired_orbit (O₀ : OrbitWitness)
     let P := E.power N
     let R := (d.inputs E a₀ N).models N
     let z := localChart o P τ s r a₀ G Q
+    let I₀ := d.multiplierInputs E a₀ N K
     let I₁ := I₀.withScheduled R S t M D r z F.columns q₁ q₂ X Y₀
     let I := I₁.envelope S t M D q₁ q₂
     let W := R.extra S t M o z F.columns I
@@ -100,15 +101,14 @@ theorem scalar11_of_paired_orbit (O₀ : OrbitWitness)
     (Γ ⊢[PRAAx] T₀.tests a₀ o r U H N) →
     (Γ ⊢[PRAAx] le d.F.count (pairs o.lifts (auxiliaryRank x))) →
     (Γ ⊢[PRAAx] le d.H.count (pairs o.lifts (auxiliaryRank x))) →
-    (Γ ⊢[PRAAx] d.U.L.energies Z u w I.cost o.lifts d.U.u K (var 0)) →
-    (Γ ⊢[PRAAx] d.U.L.tailTests o.lifts d.U.u N) →
-    (Γ ⊢[PRAAx] d.tests E a₀ G Q q₁ q₂ o.lifts N I.rows) →
+    (Γ ⊢[PRAAx] integralFactors d.U.L.factor o.lifts d.U.u N) →
+    (Γ ⊢[PRAAx] d.geometricTests E a₀ G Q q₁ q₂ o.lifts N) →
     let Δ := indexed Γ o.lifts
     (Δ ⊢[PRAAx] I₀.scheduledTest R S t M D r z F.columns q₁ q₂ X Y₀) →
     (Γ ⊢[PRAAx] scalarAtCutoff11 S t M) := by
-  intro x q₁ q₂ D O M r τ s U H F L₀ tail p o K a L a₀ T G Q N P R z I₁ I W y c v A fill b f Y P₀ j U₀ u₀ orbit field
+  intro x q₁ q₂ D O M r τ s U H F L₀ tail p o K a L a₀ T G Q N P R z I₀ I₁ I W y c v A fill b f Y P₀ j U₀ u₀ orbit field
     sides regular cols
-    countF countH energy tailTests tests Δ comp
+    countF countH tailTests geom Δ comp
   have pairBounds := level_primes S x t left sources large div
   have hq : Γ ⊢[PRAAx] le two q₁ := pairBounds.andE₁.andE₁.andE₁
   have hp : Γ ⊢[PRAAx] le two q₂ := pairBounds.andE₁.andE₂.andE₁
@@ -130,10 +130,12 @@ theorem scalar11_of_paired_orbit (O₀ : OrbitWitness)
   let R₀ := O.response S t D K c
   have hK := (TerminalRateClearing.exact_scale S x t M sources.andE₁ sources.andE₂ places hM).andE₁
   have upper := O.sides_of_initial S t D u₀ K c v hK rank.andE₁ sides
+  have lift := d.log_multiplier E a₀ G Q q₁ q₂ o.lifts N K hK (z.includes_two o) geom
+  have tests := d.tests_multiplier E a₀ G Q q₁ q₂ o.lifts N K geom
   exact scalar11_of_twists S t seed O c v T₀ d E q₁ q₂ I
-    Z u w fill J V u₀ i R₀ W₁ left right
+    fill J V u₀ i R₀ W₁ left right
     sources large div hq hp qwin pwin sizes orbit h.1 h.2.1 upper h.2.2 cols arch.1 arch.2.1
-    countF countH energy tailTests tests price
+    countF countH lift tailTests tests price
 
 #print axioms scalar11_of_paired_orbit
 

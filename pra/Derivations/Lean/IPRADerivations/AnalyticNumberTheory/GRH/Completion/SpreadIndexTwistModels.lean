@@ -18,6 +18,8 @@ set_option maxRecDepth 46000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadRamifiedIndex
 
 open_ipra
+open LeanProofs.IPRA.Analysis.RationalLogarithmRate (scalarFactors)
+open LeanProofs.IPRA.Analysis.RationalPrimeValuation (integralFactors)
 open LeanProofs.IPRA.Analysis.PolynomialBisection (zle_refl)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_self')
 open LeanProofs.IPRA.Analysis.RationalValuationColumn (chargesAt)
@@ -49,7 +51,7 @@ variable {Γ : List (Fm PTm 1)} (S : Inputs) (t seed : PTm 1)
 
 theorem scalar11_of_twists (O : OrbitWitness) (c v : ZT 1)
     (T₀ : Stacks) (d : CyclicInputs) (E : LocalField) (q₁ q₂ : PTm 1)
-    (I : ReservedParts) (Z : PTm 2) (u w : ZB)
+    (I : ReservedParts)
     (fill J V u₀ i R₀ W₀ : PTm 1)
     (left : S.leftModulus = num 18480) (right : S.rightModulus = one)
     (sources : Γ ⊢[PRAAx] source S.leftModulus S.twist ⋏ source S.rightModulus S.twist)
@@ -96,14 +98,14 @@ theorem scalar11_of_twists (O : OrbitWitness) (c v : ZT 1)
     (Γ ⊢[PRAAx] zle A.short (ZT.ofNat (rankFactor o.far o.base*TerminalAmountReserve.level S x t M))) →
     (Γ ⊢[PRAAx] le d.F.count (pairs o.lifts (auxiliaryRank x))) →
     (Γ ⊢[PRAAx] le d.H.count (pairs o.lifts (auxiliaryRank x))) →
-    (Γ ⊢[PRAAx] d.U.L.energies Z u w I.cost o.lifts d.U.u K (var 0)) →
-    (Γ ⊢[PRAAx] d.U.L.tailTests o.lifts d.U.u N) →
+    (Γ ⊢[PRAAx] scalarFactors d.U.L.factor I.cost o.lifts d.U.u K (var 0)) →
+    (Γ ⊢[PRAAx] integralFactors d.U.L.factor o.lifts d.U.u N) →
     (Γ ⊢[PRAAx] d.tests E a₀ G Q q₁ q₂ o.lifts N I.rows) →
     (SignedPrimeHeight.indexed Γ o.lifts ⊢[PRAAx] R.prices S t M D r z F.columns I) →
     (Γ ⊢[PRAAx] scalarAtCutoff11 S t M) := by
   intro x D M r τ s U H F L₀ tail p o K A a L b a₀ T G Q N P R z W y f orbit field
     hu sides frame cols cov short
-    countF countH energy tailTests tests price
+    countF countH lift integral tests price
   have hM : Γ ⊢[PRAAx] le one M := orbit.andE₁.andE₁
   have places : Γ ⊢[PRAAx] le (cutoffWithPlaces S t) x :=
     le_trans (le_add_right _ _) (le_trans (le_add_right _ _) large)
@@ -120,10 +122,10 @@ theorem scalar11_of_twists (O : OrbitWitness) (c v : ZT 1)
   have degree := field.andE₁
   have high : Γ ⊢[PRAAx] le two o.lifts := le_trans (by ipra_le!) (lifts_large S x t places)
   have tests' := d.to_tests E a₀ G Q q₁ q₂ o.lifts N I.rows high degree tests
-  have obs : Γ ⊢[PRAAx] R.measurementsAt S t M D r a₀ G Q P τ s q₁ q₂ I Z u w :=
-    .andI countF (.andI countH (.andI energy (.andI tailTests
+  have obs : Γ ⊢[PRAAx] R.measurementsAt S t M D r a₀ G Q P τ s q₁ q₂ I :=
+    .andI countF (.andI countH (.andI lift (.andI integral
       ((d.inputs E a₀ N).comparisonsAt a₀ G Q q₁ q₂ o.lifts N I.rows tests'))))
-  have paid := R.heights_at S t M D r a₀ G Q P τ s q₁ q₂ I Z u w A left right sources large div hM
+  have paid := R.heights_at S t M D r a₀ G Q P τ s q₁ q₂ I A left right sources large div hM
     bounds (le_trans rank.andE₁ rank.andE₂) degree power hq hp qwin pwin norm obs price
   have orig : Γ ⊢[PRAAx] dvd (num 18480) S.leftModulus := by
     rw [left]

@@ -10596,3 +10596,7 @@ The curve rows, the Euler tests, the integrality bound and the entry equality ar
 ## From old evaluations to a common root
 
 [The family theorem](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Valuations/CyclotomicAverage/OldPoint.lean) allows each polynomial its own starting point. The old point commutes with the filtration operator. The coefficients need no such condition.
+
+## Compute the scalar costs directly from the multipliers
+
+[The scalar comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexTwistTarget.lean) computes its initial rows from the lift operators. Local geometry at two supplies nonsingularity. A logarithm enclosure replaces separate energy estimates, and only the multiplier denominators need control outside the prime range. The signed comparison and geometric tests still need proofs.

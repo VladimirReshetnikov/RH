@@ -47,7 +47,7 @@ variable {Γ : List (Fm PTm 1)}
 
 theorem joint_of_local (s : Inputs) (x t B D r v : PTm 1) (z : Chart)
     (A : ProductData) (a : Arch) (U : LiftComparison)
-    (Z : PTm 2) (u w : ZB) (G : Family) (j : PTm 1) (g : SquareRatios)
+    (G : Family) (j : PTm 1) (g : SquareRatios)
     (left : s.leftModulus = num 18480) (right : s.rightModulus = one)
     (srcF : Γ ⊢[PRAAx] source s.leftModulus s.twist)
     (srcG : Γ ⊢[PRAAx] source s.rightModulus s.twist)
@@ -79,8 +79,8 @@ theorem joint_of_local (s : Inputs) (x t B D r v : PTm 1) (z : Chart)
       (auxiliaryRank x) β n J P v) →
     (Γ ⊢[PRAAx] scalarFactors U.ratios.h A.scalar.arch A.count U.ratios.u K (var 0)) →
     (Γ ⊢[PRAAx] integralFactors U.ratios.h A.count U.ratios.u (z.extent o)) →
-    (Γ ⊢[PRAAx] U.L.energies Z u w A.cost o.lifts U.u K (var 0)) →
-    (Γ ⊢[PRAAx] U.L.tailTests o.lifts U.u (z.extent o)) →
+    (Γ ⊢[PRAAx] scalarFactors U.L.factor A.cost o.lifts U.u K (var 0)) →
+    (Γ ⊢[PRAAx] integralFactors U.L.factor o.lifts U.u (z.extent o)) →
     (Γ ⊢[PRAAx] chainTests (U.X.chain o.lifts) (U.Y.chain o.lifts) (U.correction A.count)
       (volumeRow z) A.rows (A.scalar.feeSum A.count) v o.lifts z.clearing (z.extent o)) →
     (Γ ⊢[PRAAx] ramified V G j o.lifts (auxiliaryRank x) o.far T) →
@@ -91,7 +91,7 @@ theorem joint_of_local (s : Inputs) (x t B D r v : PTm 1) (z : Chart)
     (Γ ⊢[PRAAx] zle (ZT.ofNat T*b.volume+ZT.ofNat (K*v*o.lifts*k*Δ))
       (ZT.ofNat (T*v*(TerminalAmountReserve.level s x t B+loss s x t B))) ⋏
       zle b.gamma (ZT.ofNat (TerminalAmountReserve.level s x t B))) := by
-  intro p o W y c K E T V k n β J P Δ b scalar lifted cost tail energy integral places
+  intro p o W y c K E T V k n β J P Δ b scalar lifted cost tail lift integral places
     rows real support tests
   have high : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) x :=
     le_trans (le_add_right _ _) (le_trans (le_add_right _ _) large)
@@ -108,8 +108,7 @@ theorem joint_of_local (s : Inputs) (x t B D r v : PTm 1) (z : Chart)
   refine volume_of_chains s x t B D r v y A a (U.X.chain o.lifts) (U.Y.chain o.lifts)
     (U.correction A.count) (A.scalar.archSum A.count) A.cost left right srcF srcG large div hB
     bounds hv degree power scalar lifted ?_ (U.ratios.real hd cost)
-    (Lift.scalarFactors_of_energy hd energy) (U.ratios.tail tail)
-    (Lift.integralFactors_of_energy energy integral) chains mass
+    lift (U.ratios.tail tail) integral chains mass
   unfold ProductData.arch
   ipra_zle zsl norm.andE₁
 
@@ -160,8 +159,12 @@ theorem joint_of_diagrams (s : Inputs) (x t B D r v : PTm 1) (z : Chart)
       zle b.gamma (ZT.ofNat (TerminalAmountReserve.level s x t B))) := by
   intro p o W y c K E T V k n β J P Δ b scalar lifted cost tail energy integral places
     rows real support tests
-  exact joint_of_local s x t B D r v z A a U Z u w G j g left right srcF srcG large div hB
-    bounds hv degree power norm scalar lifted cost tail energy integral
+  have high : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) x :=
+    le_trans (le_add_right _ _) (le_trans (le_add_right _ _) large)
+  have hd := (TerminalRateClearing.exact_scale s x t B srcF srcG high hB).andE₁
+  exact joint_of_local s x t B D r v z A a U G j g left right srcF srcG large div hB
+    bounds hv degree power norm scalar lifted cost tail (Lift.scalarFactors_of_energy hd energy)
+    (Lift.integralFactors_of_energy energy integral)
     (U.chain_of_norms cost places) rows real support
     (g.local_bounds (regular_of_scalarFactors real) tests)
 

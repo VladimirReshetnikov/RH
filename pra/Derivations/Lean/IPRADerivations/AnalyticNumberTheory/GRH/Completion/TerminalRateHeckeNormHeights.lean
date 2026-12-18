@@ -13,6 +13,9 @@ set_option maxRecDepth 42000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRateHeckeBudget
 
 open_ipra
+open LeanProofs.IPRA.Analysis.RationalLogarithmRate (scalarFactors)
+open LeanProofs.IPRA.Analysis.RationalPrimeValuation (integralFactors)
+open LeanProofs.IPRA.Analysis.RationalLiftCompression (Lift)
 open SpreadRamifiedIndex (normChart lifts_large)
 open NearRowsCofinal (cutoffCoordinate)
 open TerminalCorrectedGram (Data)
@@ -77,19 +80,19 @@ def prices (z : Chart) (v : PTm 1) (I : ReservedParts) :=
   A.parts.tests V A.cost A.rows T o.placeCount o.lifts o.base o.far
     (auxiliaryRank x) β (quo o.rank two) J U v
 
-def measurementsAt (a : Data 1) (G V : PTm 2) (P τ h q₁ q₂ : PTm 1) (I : ReservedParts) (Z : PTm 2) (u w : ZB) :=
+def measurementsAt (a : Data 1) (G V : PTm 2) (P τ h q₁ q₂ : PTm 1) (I : ReservedParts) :=
   let x := cutoffCoordinate
   let o := data s x t B (level s x t D)
   let z := localChart o P τ h r a G V
   let K := denominator s x t B
   le d.F.count (pairs o.lifts (auxiliaryRank x)) ⋏
   le d.H.count (pairs o.lifts (auxiliaryRank x)) ⋏
-  d.U.L.energies Z u w I.cost o.lifts d.U.u K (var 0) ⋏
-  d.U.L.tailTests o.lifts d.U.u (z.extent o) ⋏
+  scalarFactors d.U.L.factor I.cost o.lifts d.U.u K (var 0) ⋏
+  integralFactors d.U.L.factor o.lifts d.U.u (z.extent o) ⋏
   d.comparisonsAt a P q₁ q₂ o.lifts (z.extent o) G V I.rows
 
 theorem heights_at (a : Data 1) (G V : PTm 2) (P τ h q₁ q₂ : PTm 1) (I : ReservedParts)
-    (Z : PTm 2) (u w : ZB) (A : Arch)
+    (A : Arch)
     (left : s.leftModulus = num 18480) (right : s.rightModulus = one)
     (sources : Γ ⊢[PRAAx] source s.leftModulus s.twist ⋏ source s.rightModulus s.twist)
     (large : Γ ⊢[PRAAx] le (cutoffWithSupply supplyThreshold s t) cutoffCoordinate)
@@ -102,7 +105,7 @@ theorem heights_at (a : Data 1) (G V : PTm 2) (P τ h q₁ q₂ : PTm 1) (I : Re
     (qwin : Γ ⊢[PRAAx] le q₁ (pw (cofinalBase s cutoffCoordinate t) (num 11)))
     (pwin : Γ ⊢[PRAAx] le q₂ (pw (cofinalBase s cutoffCoordinate t) (num 11)))
     (norm : Γ ⊢[PRAAx] zle A.volume (ZT.ofNat zero) ⋏ zle A.gamma (ZT.ofNat zero))
-    (obs : Γ ⊢[PRAAx] d.measurementsAt s t B D r a G V P τ h q₁ q₂ I Z u w) :
+    (obs : Γ ⊢[PRAAx] d.measurementsAt s t B D r a G V P τ h q₁ q₂ I) :
     let x := cutoffCoordinate
     let o := data s x t B (level s x t D)
     let z := localChart o P τ h r a G V
@@ -111,20 +114,29 @@ theorem heights_at (a : Data 1) (G V : PTm 2) (P τ h q₁ q₂ : PTm 1) (I : Re
     (Γ ⊢[PRAAx] heights s t B D r a.columnCount y A) := by
   intro x o z y prices
   dsimp only [measurementsAt] at obs
-  ipra_rcases obs as ⟨fsize,hsize,energy,tail,tests⟩
+  ipra_rcases obs as ⟨fsize,hsize,lift,tail,tests⟩
   have high : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) x :=
     le_trans (le_add_right _ _) (le_trans (le_add_right _ _) large)
   have hm : Γ ⊢[PRAAx] le two o.lifts := le_trans (by ipra_le!) (lifts_large s x t high)
   let R := d.inverse s t B z I
   have both := d.on_local_chart a P q₁ q₂ G V o τ h r I.reserve R degree hm hq hp tests
   exact joint_of_slots s x t B D r a.columnCount q₁ q₂ z d.F d.H I.parts I.cost
-    (R.padRows I.reserve).rows A (d.U.forLevels d.X d.Y) Z u w left right sources.andE₁ sources.andE₂
-    large div hB bounds hv degree power hq hp qwin pwin norm fsize hsize prices energy tail
+    (R.padRows I.reserve).rows A (d.U.forLevels d.X d.Y) left right sources.andE₁ sources.andE₂
+    large div hB bounds hv degree power hq hp qwin pwin norm fsize hsize prices lift tail
     both.andE₁ both.andE₂
 
 def measurements (a : Data 1) (P τ h q₁ q₂ : PTm 1) (I : ReservedParts) (Z : PTm 2) (u w : ZB) :=
-  d.measurementsAt s t B D r a (Syn.shift (TerminalIndexNorm.auxiliaryNorm a))
-    (Syn.shift (TerminalIndexNorm.volumeNorm a)) P τ h q₁ q₂ I Z u w
+  let x := cutoffCoordinate
+  let o := data s x t B (level s x t D)
+  let G := Syn.shift (TerminalIndexNorm.auxiliaryNorm a)
+  let V := Syn.shift (TerminalIndexNorm.volumeNorm a)
+  let z := localChart o P τ h r a G V
+  let K := denominator s x t B
+  le d.F.count (pairs o.lifts (auxiliaryRank x)) ⋏
+  le d.H.count (pairs o.lifts (auxiliaryRank x)) ⋏
+  d.U.L.energies Z u w I.cost o.lifts d.U.u K (var 0) ⋏
+  d.U.L.tailTests o.lifts d.U.u (z.extent o) ⋏
+  d.comparisonsAt a P q₁ q₂ o.lifts (z.extent o) G V I.rows
 
 theorem heights_of_models (a : Data 1) (P τ h q₁ q₂ : PTm 1) (I : ReservedParts)
     (Z : PTm 2) (u w : ZB) (A : Arch)
@@ -147,9 +159,18 @@ theorem heights_of_models (a : Data 1) (P τ h q₁ q₂ : PTm 1) (I : ReservedP
     let y := reserveChart z (d.extra s t B o z a.columnCount I)
     (indexed Γ o.lifts ⊢[PRAAx] d.prices s t B D r z a.columnCount I) →
     (Γ ⊢[PRAAx] heights s t B D r a.columnCount y A) := by
+  have high : Γ ⊢[PRAAx] le (cutoffWithPlaces s t) cutoffCoordinate :=
+    le_trans (le_add_right _ _) (le_trans (le_add_right _ _) large)
+  have hd := (TerminalRateClearing.exact_scale s cutoffCoordinate t B
+    sources.andE₁ sources.andE₂ high hB).andE₁
+  intro x o z y prices
+  dsimp only [measurements] at obs
+  ipra_rcases obs as ⟨fsize,hsize,energy,tail,tests⟩
   exact d.heights_at s t B D r a (Syn.shift (TerminalIndexNorm.auxiliaryNorm a))
-    (Syn.shift (TerminalIndexNorm.volumeNorm a)) P τ h q₁ q₂ I Z u w A left right sources large div
-    hB bounds hv degree power hq hp qwin pwin norm obs
+    (Syn.shift (TerminalIndexNorm.volumeNorm a)) P τ h q₁ q₂ I A left right sources large div
+    hB bounds hv degree power hq hp qwin pwin norm
+    (.andI fsize (.andI hsize (.andI (Lift.scalarFactors_of_energy hd energy)
+      (.andI (Lift.integralFactors_of_energy energy tail) tests)))) prices
 
 #print axioms heights_at
 #print axioms heights_of_models

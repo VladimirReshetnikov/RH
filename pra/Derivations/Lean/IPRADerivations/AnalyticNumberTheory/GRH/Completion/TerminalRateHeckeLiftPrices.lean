@@ -30,14 +30,15 @@ namespace CyclicInputs
 variable {Γ : List (Fm PTm 1)} (d : CyclicInputs) (b : LocalField) (a : Data 1)
   (G V : PTm 2) (q p m N : PTm 1) (u w : ZB)
 
-def priceInputs : PriceInputs :=
+def withLiftCost (cost : ZB) : PriceInputs :=
   let l := d.inputs b a N
-  let cost := d.U.L.energyRow u w d.U.u
   let rows := d.U.pairingRows d.X d.Y (a.degree*b.power N)
   let unit : NormInput := ⟨one,zero,zero,one,one,one,one,one,one,ZT.ofNat zero⟩
   ⟨unit,Projection.repeatedPlane one one,l.F.evaluation,l.H.evaluation,
     l.F.action,l.F.exponents,l.H.action,l.H.exponents,one,one,zero,one,one,one,ZT.ofNat zero,
     rows,cost,rows⟩
+
+def priceInputs : PriceInputs := d.withLiftCost b a N (d.U.L.energyRow u w d.U.u)
 
 def geometricTests :=
   let D := a.degree
