@@ -10662,3 +10662,9 @@ None of the inputs is produced. The seed and twist-cycle stages are not written 
 ## Use the level determinants directly
 
 [The direct tests](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeDeterminantPrices.lean) use the determinants and the same rational multiplier. The older geometric data imply the direct tests and dominate the resulting charges at each fixed mesh. The main theorem uses the exact rows and still requires the signed comparison at its computed mesh.
+
+## The seed and twist-cycle tests over the tower
+
+[TerminalNullCouplingThetaTowerSeedJet](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerSeedJet.lean): `computed_of_hom_seed`, `computed_of_hom_twisted`, `comparison_of_seed_rows`, `comparison_of_twisted_rows` (with the statements for the projection data and the original jet). Every stage of the degree-one chain between the curve rows and the comparison now has a counterpart over the tower.
+
+None of the inputs is produced.
