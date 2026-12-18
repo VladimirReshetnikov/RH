@@ -8366,3 +8366,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 [TableLinearSolve](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/TableLinearSolve.lean): `table_inhomogeneous_exists` (for tables a, b and a vector x₀ there is Z with Z′ = a·Z + b and constant term 1·x₀; variation of constants with the Picard solution and its inverse) and `table_inhomogeneous_unique` (two solutions with the same reduced constant term agree one row further). `slope_table_cons` gives the slope of a table with prescribed constant term and tail.
 
 Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound`; no clash of names in the tree. Not cited in the blueprint sections.
+
+## Build both ordinary seed matrices from one-place projectors
+
+[The ordinary windows supply the level and place inequalities](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySinglePlace.lean). At each prime it suffices to give two nested idempotents with ranks at least the one-place allowed and marked masses. [The resulting seeds](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPlaceRows.lean) enter both the sampled row tests and the determinant assembly. The concrete idempotents and the estimates on these same seeds are still needed.
