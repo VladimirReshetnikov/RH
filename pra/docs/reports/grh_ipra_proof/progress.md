@@ -10676,3 +10676,7 @@ None of the inputs is produced.
 ## Reindex signed sums and cancel repeated blocks
 
 [The injection lemma](../../../Derivations/Lean/IPRADerivations/Foundations/SignedInjection.lean) allows separate parameters for both summands and the index map. [The block lemma](../../../Derivations/Lean/IPRADerivations/Foundations/SignedBlocks.lean) removes uniform repetition in a vanishing sum.
+
+## A common prefix for the powers of one root
+
+[The power rows](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Valuations/CyclotomicPowers/Rows.lean) use the unit part of each exponent at a lower level. The power rows retain a common prefix of columns, with a bound on the excess on that prefix.
