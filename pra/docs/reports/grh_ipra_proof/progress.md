@@ -9156,3 +9156,7 @@ For an invertible irreducible companion of degree `d` and positive multiplicity 
 ## Specialize both queries to rational coefficient tables
 
 [The degree-one frame](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexLinearRadii.lean) supplies the field, label, and conjugate comparisons. [The conditional theorem `rh_of_linear_cosets`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryLinearCosets.lean) has no separate field, address, generator, projection or strict-margin hypotheses. It still requires positive radii and dimensions, the reference Gram floor, both sampled side estimates and the product test for each request. No existence claim for such tables is made here.
+
+## Use individual support masses in the matrix bounds
+
+[The selected columns](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexBasisSide.lean) can use a product of individual mass bounds or a uniform bound raised to the selected rank. [The frame estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexQuoteSides.lean) derives both sampled sides given the untransformed response and group estimates, auxiliary lengths and support price.

@@ -4668,6 +4668,11 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryCalibrat
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryReflectedCaps
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryBoundedInput
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexQuoteRemainder
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexBasisMass
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexBasisEnergy
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexBasisAuxiliary
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexBasisSide
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexQuoteSides
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexRadii
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexRadiiProduct
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexReflectedRadii
@@ -14402,6 +14407,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramPivotBlock
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramPivot
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramMixedHadamard
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramColumnHadamard
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalColumnMass
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianColumnTransfer
 import IPRADerivations.Analysis.LinearAlgebra.Gram.CrossGramCauchySchwarz
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramChange
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramProjection
