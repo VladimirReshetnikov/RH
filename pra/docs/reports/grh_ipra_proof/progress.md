@@ -9856,3 +9856,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Pass the observations to the two norm comparisons
 
 [Evaluation ratios](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeEvaluationRatios.lean) now produce both chain and auxiliary norm tests under the proportionality hypotheses. [Paired inputs](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeConstant.lean) supply the common scalar factors. The [pullback diagram](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPulledDiagram.lean) accepts general comparison matrices. These results still require the arithmetic operators and their norm identities.
+
+## Put a class sum in the starting metric
+
+[The rational class sum](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalClassMetric.lean) weights each Gram block by the reciprocal of the level index, block dimension and class order. [The lift diagram](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalClassDiagram.lean) takes its restriction to independent columns. The identification with the actual forms over their coefficient field is open.

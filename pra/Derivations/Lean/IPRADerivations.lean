@@ -18586,6 +18586,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalKernelDiagram
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPulledMetric
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPulledTriangle
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPulledDiagram
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalClassDiagram
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalChainVolume
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalChainNormalized
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalChainTriangle
@@ -22853,6 +22854,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGramCeiling
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGramColumnBound
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSymmetricFactorization
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPositiveDefiniteInverse
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalClassMetric
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPositiveDefiniteHadamard
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGramLogBound
 import IPRADerivations.Analysis.RationalArithmetic.Embeddings.RationalOrderCeiling
