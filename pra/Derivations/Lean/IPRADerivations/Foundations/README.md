@@ -86,3 +86,4 @@ This directory contains **486 Lean modules** providing cross-domain iPRA infrast
 - [`FIBER-CLAIMS.md`](../../../FIBER-CLAIMS.md) — claim-by-claim audit for the FIBER packet.
 - [`FINITE-DEMAND-CLAIMS.md`](../../../FINITE-DEMAND-CLAIMS.md) — claim-by-claim audit for the finite-demand packet.
 - [Prefix rules](SequencePrefixRules.lean) collect what every use of agreement through an index needs: it is reflexive, symmetric, transitive and monotone in the index; the two forms with a strict bound; a sequence computed at two lengths.
+- [Arrays of images](SequenceImageArray.lean): the relation that the entries of one coded array are the images `inst2 f a x` of the entries of another (`columnImage`, `arrayImage`, read by `array_image_at`), and the array of images as a term (`imageArray`, `image_array_entry`, `array_image_map`).

@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.SequenceImageArray
 import IPRADerivations.Algebra.FiniteSeries.JetMapWordSums
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaHomAtom
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaCouplingTransfer
@@ -10,11 +11,15 @@ coefficient homomorphism `f` to a packet `(p, G, ρ, σ)` of prime modulus `p`
 maps it to the same construction in the target packet, with the image
 coefficients.
 
-* `columnImage`, `arrayImage`: the entries of `Λ'` are the images under `f` of
-  the entries of `Λ`, for the routes `i < r` and the indices `j < d`.
+* `columnImage`, `arrayImage` (`Foundations/SequenceImageArray`): the entries of
+  `Λ'` are the images under `f` of the entries of `Λ`, for the routes `i < r`
+  and the indices `j < d`.
 * `xi_word_row_hom`, `xi_words_hom`: the image of one row and of the whole
   double sum.
 * `coupling_exponent_hom`: the statement for a routed network.
+* `coupling_exponent_hom_array`: the same with the array of images
+  `imageArray f Λ x r d` as the coefficients of the target, with no hypothesis
+  on the coefficients.
 
 `project_xi_words` is the case of the degree-one projection, where it reads
 the image as an explicit double sum. Here no new sum is defined: the image is
@@ -36,21 +41,10 @@ open Fermat (subst_prime)
 open MinorSubst (volume subst_volume)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open HeckeColengthResidueSums (scalarVector subst_scalarVector)
+open LeanProofs.IPRA.Foundations.SequenceImageArray (columnImage arrayImage imageArray
+  array_image_map)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-/-- In column `j`, the entries of `Λ'` on the routes `i < r` are the images of those of `Λ`. -/
-def columnImage (f : PTm 2) (Λ Λ' x r j : PTm n) : Fm PTm n :=
-  Fm.all (lt (var 0) (Syn.shift r) ⟶
-    entry (entry (Syn.shift Λ') (var 0)) (Syn.shift j) ≐
-      inst2 f (entry (entry (Syn.shift Λ) (var 0)) (Syn.shift j)) (Syn.shift x))
-ipra_subst columnImage [subst_entry,subst_inst2,Syn.subst_shift,Syn.shift_subst]
-
-/-- The entries of `Λ'` are the images of those of `Λ`, for `i < r` and `j < d`. -/
-def arrayImage (f : PTm 2) (Λ Λ' x r d : PTm n) : Fm PTm n :=
-  Fm.all (lt (var 0) (Syn.shift d) ⟶
-    columnImage f (Syn.shift Λ) (Syn.shift Λ') (Syn.shift x) (Syn.shift r) (var 0))
-ipra_subst arrayImage [subst_columnImage,Syn.subst_shift,Syn.shift_subst]
 
 /-- The image of one row of the coupling exponent. -/
 theorem xi_word_row_hom (f : PTm 2) (p d Q b m E T B Λ Λ' q F R S G ρ σ x r j : PTm n)
@@ -115,7 +109,22 @@ theorem coupling_exponent_hom (a : FamilyNetwork n) (f : PTm 2)
   xi_words_hom f a.p d a.Q b a.m a.edges a.forward a.inverse Λ Λ' q F R S G ρ σ x a.r
     hp perm hq hF hR hG hρ hom image
 
+/-- The image of the coupling exponent, with the array of images as the coefficients. -/
+theorem coupling_exponent_hom_array (a : FamilyNetwork n) (f : PTm 2)
+    (b d q F R S G ρ σ x Λ : PTm n)
+    (hp : Γ ⊢[PRAAx] prime a.p) (perm : Γ ⊢[PRAAx] a.permutation)
+    (hq : Γ ⊢[PRAAx] le two q) (hF : Γ ⊢[PRAAx] le one F) (hR : Γ ⊢[PRAAx] lt R (pw q F))
+    (hG : Γ ⊢[PRAAx] le one G) (hρ : Γ ⊢[PRAAx] lt ρ (pw a.p G))
+    (hom : Γ ⊢[PRAAx] coeffHom f q F R S a.p G ρ σ x) :
+    let L := volume a.Q b a.m
+    Γ ⊢[PRAAx] jetMap f (wordLength d L) x
+        (wordTable d L q F (couplingExponent a b d q F Λ)) ≐
+      wordTable d L a.p G (couplingExponent a b d a.p G (imageArray f Λ x a.r d)) :=
+  coupling_exponent_hom a f b d q F R S G ρ σ x Λ _ hp perm hq hF hR hG hρ hom
+    (array_image_map f Λ x a.r d)
+
 #print axioms xi_word_row_hom
+#print axioms coupling_exponent_hom_array
 #print axioms xi_words_hom
 #print axioms coupling_exponent_hom
 

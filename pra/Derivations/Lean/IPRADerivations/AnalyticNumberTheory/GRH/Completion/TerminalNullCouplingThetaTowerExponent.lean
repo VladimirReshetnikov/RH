@@ -16,6 +16,8 @@ right side is the coupling exponent of the residue packet
   an array `Λ'` of residues of the coefficients `Λ` (`arrayImage`), and the
   equation, in the residue packet, of the residue jet of `P` with the coupling
   exponent with coefficients `Λ'`.
+* `tower_projection_of_residue_array`: the same with `Λ'` the array of
+  residues `imageArray`, so that only the equation remains as a hypothesis.
 
 This is the counterpart of `projection_of_routed_sum` for a residue field of
 any degree. There the right side is written as the explicit double sum
@@ -37,6 +39,7 @@ open MinorSubst (volume)
 open HeckeColengthResidueSums (scalarVector)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Algebra.FiniteAlgebra.MonicBasis (generatorRelation)
+open LeanProofs.IPRA.Foundations.SequenceImageArray (arrayImage imageArray array_image_map)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -86,6 +89,43 @@ theorem tower_projection_of_residue (a : FamilyNetwork n)
     (.andI high (.andI inv (.andI supp (.andI low (.andI norm
       (residue.eqTrans nat.eqSymm)))))))))))))
 
+/-- The same with the array of residues of the coefficients, so that no hypothesis on the
+coefficients remains. -/
+theorem tower_projection_of_residue_array (a : FamilyNetwork n)
+    (b F G M f D I E c S T U V d Λ P : PTm n)
+    (hp : Γ ⊢[PRAAx] prime a.p) (perm : Γ ⊢[PRAAx] a.permutation) (hd : Γ ⊢[PRAAx] le one d)
+    (hF : Γ ⊢[PRAAx] le two F) (hFD : Γ ⊢[PRAAx] D * c ≐ F) (size : Γ ⊢[PRAAx] lt (succ F) M)
+    (hG : Γ ⊢[PRAAx] le two G) (hGI : Γ ⊢[PRAAx] I * c ≐ G) (hIE : Γ ⊢[PRAAx] I + E ≐ D)
+    (hcM : Γ ⊢[PRAAx] lt c M) (lead : Γ ⊢[PRAAx] rem (entry f c) (pw a.p (d+d)) ≐ one)
+    (high : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift M) ⟶ lt (Syn.shift c) (var 0) ⟶
+      dvd (Syn.shift (pw a.p (d+d))) (entry (Syn.shift f) (var 0))))
+    (inv : Γ ⊢[PRAAx] coeffMul (pw a.p (d+d)) F
+      (generatorRelation (pw a.p (d+d)) F
+        (substitutionVector (pw a.p (d+d)) F M f D (coeffScale (pw a.p (d+d)) F a.p U))) S U V ≐
+      coeffUnit (pw a.p (d+d)) F
+        (generatorRelation (pw a.p (d+d)) F
+          (substitutionVector (pw a.p (d+d)) F M f D (coeffScale (pw a.p (d+d)) F a.p U))) S)
+    (supp : Γ ⊢[PRAAx] jetSupport wordMask (pairT d (volume a.Q b a.m)) (pw a.p (d+d)) F
+      (wordLength d (volume a.Q b a.m)) P)
+    (low : Γ ⊢[PRAAx] jetVanish (pw a.p (d+d)) F (wordLength d (volume a.Q b a.m)) P
+      (FiniteSeries.wordBlock d (volume a.Q b a.m) * two))
+    (norm : Γ ⊢[PRAAx] jetAdd (pw a.p (d+d)) F (wordLength d (volume a.Q b a.m))
+      (jetZero (pw a.p (d+d)) F (wordLength d (volume a.Q b a.m))) P ≐ P)
+    (residue : Γ ⊢[PRAAx] jetMap (composeBody projectBody packedEvalBody)
+        (wordLength d (volume a.Q b a.m))
+      (pairT (pairT a.p F) (packedEvalData a.p G
+        (generatorRelation a.p G (substitutionVector a.p G M f I (coeffZero a.p G))) T
+        (MonicBasis.basis a.p G one) F)) P ≐
+      wordTable d (volume a.Q b a.m) a.p G (couplingExponent a b d a.p G
+        (imageArray (composeBody projectBody packedEvalBody) Λ
+      (pairT (pairT a.p F) (packedEvalData a.p G
+        (generatorRelation a.p G (substitutionVector a.p G M f I (coeffZero a.p G))) T
+        (MonicBasis.basis a.p G one) F)) a.r d))) :
+    Γ ⊢[PRAAx] towerProjection a b F G M f D I E c S T U V d Λ P :=
+  tower_projection_of_residue a b F G M f D I E c S T U V d Λ _ P hp perm hd hF hFD size hG hGI hIE
+    hcM lead high inv supp low norm (array_image_map _ Λ _ a.r d) residue
+
 #print axioms tower_projection_of_residue
+#print axioms tower_projection_of_residue_array
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst.Theta

@@ -8918,3 +8918,11 @@ Both elaborated alone at the first attempt, exit 0, no warnings, standard axioms
 ## Remove the exceptional column from the ordinary determinant criterion
 
 [The two scalar multipliers](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexUniformOrbit.lean) give the local readings on the entire selected basis. [The resulting ordinary check](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryUniformSource.lean) requires the raw source, global inputs and uniform tests. This route dispenses with the live filling entry and its separate first-column price.
+
+## Arrays of images, moved out of GRH
+
+[SequenceImageArray](../../../Derivations/Lean/IPRADerivations/Foundations/SequenceImageArray.lean) (general): `columnImage`, `arrayImage` (moved from `TerminalNullCouplingThetaHomExponent`), `array_image_at`, and the constructed array `imageArray` with `image_array_entry` and `array_image_map`.
+
+Corollaries without a hypothesis on the coefficients: `coupling_exponent_hom_array` and `tower_projection_of_residue_array`. For the tower, one equation in the residue packet remains as a hypothesis.
+
+All three modules elaborated alone, exit 0, no warnings, standard axioms.

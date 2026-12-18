@@ -14946,6 +14946,7 @@ import IPRADerivations.Foundations.SequenceEntries
 import IPRADerivations.Foundations.SequenceSegments
 import IPRADerivations.Foundations.SequenceHistory
 import IPRADerivations.Foundations.SequencePrefix
+import IPRADerivations.Foundations.SequenceImageArray
 import IPRADerivations.Foundations.SequencePrefixRules
 import IPRADerivations.Foundations.SequenceTruncation
 import IPRADerivations.Foundations.FamilyComposition
