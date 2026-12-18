@@ -26,8 +26,7 @@ open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_self')
 open LeanProofs.IPRA.Analysis.RationalValuationColumn (chargesAt)
 open TerminalIndexNorm (Stacks gammaRatio volumeRatio)
 open TerminalIndexStack (powerBasis)
-open TerminalLatticeSample (fixed unitData unitArch withUnitEntry unit_estimates unit_live
-  gammaIndex volumeIndex)
+open TerminalLatticeSample (fixed unitData unitArch withUnitEntry unit_estimates)
 open TerminalRateHeckeBudget (CyclicInputs LocalField ReservedParts pairs localChart)
 open PrimeRemainderCofinalPrincipalLevel (cofinalBase)
 open PrimeRemainderAdmissibleRanks (auxiliaryRank)
@@ -39,7 +38,7 @@ open PrimeWindowTowerFinalSubstitution (supplyThreshold)
 open NearRowsCofinal (cutoffCoordinate)
 open TerminalGainArchCofinal (level)
 open TerminalGainCofinalSource (data)
-open TerminalLatticeSample (fieldInput grid frameChecks)
+open TerminalLatticeSample (admissible grid)
 open TerminalRateAccount (rates margins)
 open TerminalRateHeckeBudget (reserveChart)
 open TerminalRateClearing (denominator)
@@ -53,7 +52,7 @@ variable {Γ : List (Fm PTm 1)} (S : Inputs) (t seed : PTm 1)
 theorem scalar11_of_twists (O : OrbitWitness) (c v : ZT 1)
     (T₀ : Stacks) (d : CyclicInputs) (E : LocalField) (q₁ q₂ : PTm 1)
     (I : ReservedParts)
-    (fill J V u₀ i R₀ W₀ : PTm 1)
+    (fill u₀ R₀ W₀ : PTm 1)
     (left : S.leftModulus = num 18480) (right : S.rightModulus = one)
     (sources : Γ ⊢[PRAAx] source S.leftModulus S.twist ⋏ source S.rightModulus S.twist)
     (large : Γ ⊢[PRAAx] le (cutoffWithSupply supplyThreshold S t) cutoffCoordinate)
@@ -91,9 +90,9 @@ theorem scalar11_of_twists (O : OrbitWitness) (c v : ZT 1)
     let W := R.extra S t M o z F.columns I
     let y := reserveChart z W
     let f := rates A K F.columns
-    (Γ ⊢[PRAAx] O.orbitData S t D) → (Γ ⊢[PRAAx] fieldInput a L r) →
+    (Γ ⊢[PRAAx] O.orbitData S t D) → (Γ ⊢[PRAAx] admissible a) →
     (Γ ⊢[PRAAx] le (grid a L r f b) u₀) →
-    (Γ ⊢[PRAAx] O.twistSides S t D u₀ K fill R₀ W₀ c v) → (Γ ⊢[PRAAx] frameChecks a L r b J V u₀ i) →
+    (Γ ⊢[PRAAx] O.twistSides S t D u₀ K fill R₀ W₀ c v) → (Γ ⊢[PRAAx] a₀.full r) →
     (Γ ⊢[PRAAx] T₀.tests a₀ o r U H N) →
     (Γ ⊢[PRAAx] projectedCost S t M D r y A) →
     (Γ ⊢[PRAAx] zle A.short (ZT.ofNat (rankFactor o.far o.base*TerminalAmountReserve.level S x t M))) →
@@ -105,7 +104,7 @@ theorem scalar11_of_twists (O : OrbitWitness) (c v : ZT 1)
     (SignedPrimeHeight.indexed Γ o.lifts ⊢[PRAAx] R.prices S t M D r z F.columns I) →
     (Γ ⊢[PRAAx] scalarAtCutoff11 S t M) := by
   intro x D M r τ s U H F L₀ tail p o K A a L b a₀ T G Q N P R z W y f orbit field
-    hu sides frame cols cov short
+    hu sides full cols cov short
     countF countH lift factors tests price
   have hM : Γ ⊢[PRAAx] le one M := orbit.andE₁.andE₁
   have places : Γ ⊢[PRAAx] le (cutoffWithPlaces S t) x :=
@@ -139,14 +138,13 @@ theorem scalar11_of_twists (O : OrbitWitness) (c v : ZT 1)
   have ratios := d.ratios E a₀ T q₁ q₂ o.lifts N I.rows tests
   have localProof := T.places o P τ s r a₀ U H (powerBasis a.degree) degree rank.andE₂ cap
     selected.andE₂ ratios (T₀.tested a₀ o r U H N rfl degree cols)
-  have live := unit_live F L₀ tail r degree
   have dims : Γ ⊢[PRAAx] TerminalLatticeSample.dimensions a r f :=
     .andI sizes.andE₁ (.andI sizes.andE₂ (.andI support
       (.andI rank.andE₂ (TerminalRateAccount.positive A K F.columns hK))))
   have upper := unit_estimates F L₀ tail r u₀ K fill c v degree hK shape
-  exact scalar11_of_signed_heights S t M seed a L r P τ s (powerBasis a.degree)
-    (chargesAt G P) (chargesAt Q P) A W b J V u₀ i (gammaIndex a L) (volumeIndex a L) left right sources large div hM
-    power rank selected.andE₁.andE₁ selected.andE₁.andE₂.andE₁ field live dims hu upper frame localProof cov short paid
+  exact scalar11_of_ranked_heights S t M seed a L r P τ s (powerBasis a.degree)
+    (chargesAt G P) (chargesAt Q P) A W b u₀ left right sources large div hM
+    power rank selected.andE₁.andE₁ selected.andE₁.andE₂.andE₁ field full dims hu upper localProof cov short paid
 
 #print axioms scalar11_of_twists
 

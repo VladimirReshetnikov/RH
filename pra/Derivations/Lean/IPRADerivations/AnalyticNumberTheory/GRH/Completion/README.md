@@ -203,7 +203,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Read a Gaussian coefficient at the chosen label](SpreadIndexQuadraticReadback.lean) and [install the quadratic frame](SpreadIndexQuadraticFrame.lean).
 [Use a lower bound for the reference Gram determinant](TerminalLatticeSampleGramFloor.lean) to [control the inverse and independence](SpreadIndexGramControl.lean).
 [Evaluate two grids at one labelled root](TerminalLatticeSampleCompareGrid.lean) to [recover the Gram floor from an earlier rank test](TerminalLatticeSampleEarlierRank.lean).
-[Compute the dual and preliminary grid from rational rank and a conjugation certificate](SpreadIndexPairedGrid.lean) and [compute the working precision afterwards](SpreadIndexTwistTarget.lean).
+[Derive exact rank on a separate preliminary grid](SpreadIndexPairedGrid.lean) and [use just the precision for the upper estimates](SpreadIndexTwistTarget.lean).
 [Plan the first rank grid from a bounded dual](TerminalLatticeSampleDualGrid.lean) of the polynomial table at a single root.
 [Read a polynomial left inverse on the stacked blocks](TerminalCrossDual.lean) and [compute a common preliminary grid for rank and conjugation](TerminalLatticeSamplePolynomialDual.lean).
 [Keep rational support fixed under conjugation](SpreadIndexMirrorBasis.lean), [pair the packet addresses](SpreadIndexMirrorGrid.lean) and [install the comparison on the chosen frame](SpreadIndexMirrorControl.lean).

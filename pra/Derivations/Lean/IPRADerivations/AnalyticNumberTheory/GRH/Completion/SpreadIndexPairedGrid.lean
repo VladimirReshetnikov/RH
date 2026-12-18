@@ -15,7 +15,7 @@ open TerminalGramProducer (Rates)
 open TerminalLatticeSample (Margins grid pairedBasis pairedCut unitData withUnitEntry unitLoss
   unitHeight unitMesh earlierDenominator preliminary coefficientRank
   computedDual computed_dual frameChecks fieldInput gram_floor_of_earlier
-  source_of_field earlier_of_polynomial preliminary_witness)
+  admissible fixed floor_at_right ranks_of_floor unit_live source_of_field earlier_of_polynomial preliminary_witness)
 
 variable {Γ : List (Fm PTm 1)} (w : OrbitWitness) (S : Inputs) (t D C : PTm 1)
 
@@ -77,6 +77,41 @@ theorem paired_grid (r : PTm 1) (er : r = w.selectedRank S t D)
   · rw [ea,eL]
     exact le_trans (has_grid C w.profile w.frame.cut _ Y b U z) late
 
+/-- Use the preliminary observations only to certify the exact multiplication
+matrix. The later upper estimates can use a different grid. -/
+theorem paired_full (r : PTm 1) (er : r = w.selectedRank S t D)
+    (z : Rates) (b : Margins) (i : PTm 1)
+    (hi : Γ ⊢[PRAAx] lt i w.profile.degree)
+    (hn : Γ ⊢[PRAAx] le one w.profile.coordinates)
+    (hb : Γ ⊢[PRAAx] le one w.profile.rows)
+    (hc : Γ ⊢[PRAAx] le one w.profile.classes)
+    (orbit : Γ ⊢[PRAAx] w.orbitData S t D)
+    (rank : Γ ⊢[PRAAx] le one r ⋏ le r w.profile.columns)
+    (field : Γ ⊢[PRAAx] fieldInput w.profile w.frame.cut r)
+    (fill : Γ ⊢[PRAAx] TerminalGeneratorFilling.filling w.profile.filling
+      w.profile.rows w.profile.coordinates b.filling)
+    (conj : Γ ⊢[PRAAx] TerminalLatticeSample.Pairing.certified
+      w.profile.generator C w.profile.degree i) :
+    let O := w.pairedOrbit S t D C
+    let F := O.twistBasis S t D
+    let a := unitData F O.frame.cut
+    let L := withUnitEntry F O.frame.cut (O.twistSegment S t D)
+    (Γ ⊢[PRAAx] coefficientRank a L r) →
+    (Γ ⊢[PRAAx] admissible a ⋏ (fixed a L r).full r) := by
+  intro O F a L test
+  have h := w.paired_grid S t D C r er z b i hi hn hb hc orbit rank field fill conj test
+  have frame := h.2.2
+  unfold frameChecks at frame
+  ipra_rcases frame as ⟨label,late,independent,close⟩
+  have src := source_of_field a L r h.1
+  have hx : Γ ⊢[PRAAx] le one a.support :=
+    w.support_positive S t D orbit (er ▸ rank.andE₁)
+  have low := floor_at_right a L r b.filling (unitLoss w.profile b) _ _ i src
+    hb hx rank.andE₂ fill label late independent close
+  have live := unit_live F O.frame.cut (O.twistSegment S t D) r src.andE₁
+  exact ranks_of_floor a L r _ _ _ _ _ (.andI h.1 (.andI low live))
+
+#print axioms paired_full
 #print axioms paired_grid
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadRamifiedIndex.OrbitWitness

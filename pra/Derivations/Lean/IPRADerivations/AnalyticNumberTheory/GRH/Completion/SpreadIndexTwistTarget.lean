@@ -27,8 +27,7 @@ open PrimeWindowTowerFinalSubstitution (supplyThreshold)
 open NearRowsCofinal (cutoffCoordinate)
 open TerminalGainArchCofinal (level)
 open TerminalGainCofinalSource (data)
-open TerminalLatticeSample (fieldInput unitLoss unitHeight unitMesh earlierDenominator
-  coefficientRank computedDual preliminary)
+open TerminalLatticeSample (fieldInput coefficientRank grid)
 open TerminalRateAccount (rates margins)
 open TerminalRateHeckeBudget (reserveChart)
 open TerminalRateClearing (denominator)
@@ -90,11 +89,7 @@ theorem scalar11_of_paired_orbit (O₀ : OrbitWitness)
     let fill := O.fillingCap
     let b := margins A K F.columns fill
     let f := rates A K F.columns
-    let Y := O₀.selectedBasis S t D
-    let P₀ := computedDual a L r
-    let j := preliminary a L r fill P₀ C
-    let U₀ := earlierDenominator a L r j i
-    let u₀ := unitMesh O₀.profile O₀.frame.cut C r Y b U₀ f + j
+    let u₀ := grid a L r f b
     (Γ ⊢[PRAAx] O₀.orbitData S t D) → (Γ ⊢[PRAAx] fieldInput O₀.profile O₀.frame.cut r) →
     (Γ ⊢[PRAAx] O.initialSides S t D u₀ K c v) → (Γ ⊢[PRAAx] coefficientRank a L r) →
     (Γ ⊢[PRAAx] T₀.tests a₀ o r U H N) →
@@ -104,7 +99,7 @@ theorem scalar11_of_paired_orbit (O₀ : OrbitWitness)
     let Δ := indexed Γ o.lifts
     (Δ ⊢[PRAAx] I₀.scheduledTest R S t M D r z F.columns q₁ q₂ X Y₀) →
     (Γ ⊢[PRAAx] scalarAtCutoff11 S t M) := by
-  intro x q₁ q₂ D O M r τ s U H F L₀ tail p o K a L a₀ T G Q N P R z I₀ I₁ I W y c v A fill b f Y P₀ j U₀ u₀ orbit field
+  intro x q₁ q₂ D O M r τ s U H F L₀ tail p o K a L a₀ T G Q N P R z I₀ I₁ I W y c v A fill b f u₀ orbit field
     sides regular cols
     countF countH scalar Δ comp
   have pairBounds := level_primes S x t left sources large div
@@ -114,12 +109,10 @@ theorem scalar11_of_paired_orbit (O₀ : OrbitWitness)
   have pwin := pairBounds.andE₂.andE₁.andE₂.andE₂
   have places : Γ ⊢[PRAAx] le (cutoffWithPlaces S t) x :=
     le_trans (le_add_right _ _) (le_trans (le_add_right _ _) large)
-  let J := unitLoss O₀.profile b
-  let V := unitHeight O₀.profile O₀.frame.cut C r Y b U₀
   have bounds := TerminalRateLevel.bounds S x t seed sources.andE₁ sources.andE₂ places
   have rank := (O.selection_with_graph S t D left sources large div bounds orbit).andE₁.andE₂.andE₂
   have arch := allowances S t M D r y left sources.andE₁ places
-  have h := O₀.paired_grid S t D C r (O₀.paired_rank S t D C) f b i
+  have h := O₀.paired_full S t D C r (O₀.paired_rank S t D C) f b i
     hi hn sizes.andE₁ sizes.andE₂ orbit rank field O.filling_cap conj regular
   have hM : Γ ⊢[PRAAx] le one M := orbit.andE₁.andE₁
   have price := I₀.prices_of_scheduled R S t M D r z F.columns q₁ q₂ X Y₀
@@ -131,8 +124,8 @@ theorem scalar11_of_paired_orbit (O₀ : OrbitWitness)
   have lift := d.log_scalar E a₀ o.lifts N K hK
   have tests := d.tests_scalar E a₀ G Q q₁ q₂ o.lifts N K (le_trans rank.andE₁ rank.andE₂) scalar
   exact scalar11_of_twists S t seed O c v T₀ d.cyclic E q₁ q₂ I
-    fill J V u₀ i R₀ W₁ left right
-    sources large div hq hp qwin pwin sizes orbit h.1 h.2.1 upper h.2.2 cols arch.1 arch.2.1
+    fill u₀ R₀ W₁ left right
+    sources large div hq hp qwin pwin sizes orbit h.andE₁ (le_refl _) upper h.andE₂ cols arch.1 arch.2.1
     countF countH lift (d.regular_scalar scalar.andE₁) tests price
 
 #print axioms scalar11_of_paired_orbit

@@ -10750,3 +10750,7 @@ Inputs left: reduced rows per form in the residue packet, the order condition, t
 ## Exact volume comparison
 
 [The quotient identity](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCalibratedRatio.lean) reduces two calibrated volumes to the scalar ratio raised to the common dimension times the product of step ratios. This calculation takes place before passing to valuations.
+
+## Separate the rank and upper estimate grids
+
+[The preliminary sample](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexPairedGrid.lean) proves full rank of the fixed multiplication matrix from coefficient rank and a conjugation certificate. [The cutoff theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexTwistTarget.lean) now asks for the initial polynomial estimates only at the upper bound grid. No approximation of the dual enters that grid.
