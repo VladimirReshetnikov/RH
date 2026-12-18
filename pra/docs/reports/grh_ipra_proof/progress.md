@@ -9072,3 +9072,7 @@ Twelve modules under `TowerMatrixBridge` were compiled into the local cache for 
 [TerminalNullCouplingThetaTowerFieldRoot](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerFieldRoot.lean), `tower_projection_of_field_root`: the tower hypothesis from a root with separated powers in the residue field k, lifted to the residue packet by `tower_residue_separated_powers`, then `tower_projection_of_fourier`. General helper: [HighDivisibility](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/HighDivisibility.lean), `high_dvd_of_dvd`.
 
 Remaining hypotheses, one object each: the root (field k), the labels and residues (network), the equation with the gap family (curve). None is constructed.
+
+## Construct the invariant selection test
+
+[Right differences and the filtered matrix tuple lists](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixSampleCoordinates.lean) supply both coordinate maps. [The actual split block patterns](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselCosetMask.lean) satisfy the equivalence and uniformity laws. Taking the first R classes now gives an invariant selection and an orthogonal projector for any R. Its size must still meet the rounding threshold.
