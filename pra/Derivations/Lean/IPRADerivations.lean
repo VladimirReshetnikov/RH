@@ -1198,6 +1198,7 @@ import IPRADerivations.Algebra.DividedPowers.TowerTableQuotient
 import IPRADerivations.Algebra.DividedPowers.TowerJetQuotient
 import IPRADerivations.Algebra.DividedPowers.TowerJetUnit
 import IPRADerivations.Algebra.DividedPowers.TablePowerRule
+import IPRADerivations.Algebra.DividedPowers.TablePowerConstant
 import IPRADerivations.Algebra.DividedPowers.TableUnitAnyPrecision
 import IPRADerivations.Algebra.DividedPowers.TableUnitIff
 import IPRADerivations.Algebra.DividedPowers.ReductionUnitsAnyPrecision

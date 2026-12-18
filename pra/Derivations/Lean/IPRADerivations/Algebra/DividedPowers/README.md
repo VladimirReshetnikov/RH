@@ -1420,3 +1420,7 @@ constant term is invertible in the packet (`table_isUnit_iff`, `jet_isUnit_iff`)
 [ReductionUnitsAnyPrecision](ReductionUnitsAnyPrecision.lean): a table or a series is a unit exactly
 when its reduction modulo a divisor Q is, for q | Q^k with k a term (`reduction_isUnit_iff_any`,
 `jet_reduction_isUnit_iff_any`).
+
+[TablePowerConstant](TablePowerConstant.lean): for an exponent divisible by the modulus, the power of a
+table is the constant given by its constant term (`table_power_constant`); tables with zero constant
+term are nilpotent (`table_power_nilpotent`).

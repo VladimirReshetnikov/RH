@@ -8142,3 +8142,9 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Allow subgroup samples at their actual group ranks
 
 [The translation test](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalEquivariantFamily.lean) now reads each group row at the supplied embedding. [The reference test](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalProjectionMoments.lean) uses the same row positions. The decoder certifies distinctness and range, and both mass arguments apply to these positions in the unchanged group order.
+
+## The q-th power of a divided-power table is a constant
+
+[TablePowerConstant](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/TablePowerConstant.lean): for a table context modulo q and a term k with q | k+1, f^(k+1) is the constant table f(0)^(k+1) (`table_power_constant`), so a table with zero constant term has f^(k+1) = 0 (`table_power_nilpotent`). `table_power_at_zero` gives the constant term of any power. Same method as `table_power_one`: zero slope by the power rule, then uniqueness from the constant term.
+
+Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives at most `propext`, `Classical.choice`, `Quot.sound`; no clash of names in the tree. Not cited in the blueprint sections.
