@@ -9360,3 +9360,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Control the scale of an integral source
 
 [Isometric extension](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalIntegralIsometry.lean) allows the transpose of the full seed to replace a rational left inverse of a selected subset. [The integral source](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryIntegralSource.lean) now needs only the group order times a denominator of the given matrix.
+
+## Construct centered frames without general elimination
+
+[The rectangular correction](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCenteredFrame.lean) gives orthonormal columns in the kernel of a block row. [The complementary projection](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCenteredProjection.lean) computes their row Gram matrix, a step toward an explicit denominator.
