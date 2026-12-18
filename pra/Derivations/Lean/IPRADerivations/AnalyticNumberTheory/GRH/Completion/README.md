@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,691 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,692 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -257,6 +257,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Generate both norm rows from the sample](TerminalIndexNormRows.lean).
 [Obtain the original Gram gain from changed stacks and their joint index](TerminalIndexNormStacks.lean).
 [Compare a local twist to the fixed determinant](TerminalIndexNormTwist.lean) and [derive the global place bounds](TerminalIndexNormTwistPlaces.lean).
+[Prove the twisted gain using the original graph and the two mixed stacks](SpreadIndexTwistGain.lean).
 [Use the uncorrected Gram comparison at the cutoff](SpreadIndexNormHeights.lean).
 [Compute the power and derive the scalar comparison from the model tests](SpreadIndexNormModels.lean). [Apply the empty-row multiplier at each half-rank](TerminalRateHeckeFlatInputs.lean).
 [Compute the common reserve from the two primes and the norm readings](TerminalRateHeckeModelPrices.lean). [Pay the norm comparison by an integer power inequality](TerminalRateHeckeNormComparison.lean).

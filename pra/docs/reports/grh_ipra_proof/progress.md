@@ -10012,3 +10012,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Compute the norm of a rational change of basis
 
 [The padded action](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicScalarIndex.lean) gives the determinant raised to the degree. Its valuation therefore scales the original index by exactly that degree.
+
+## Pay both sides of the local change with the selected graph
+
+[The cost for two changes](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicPairedIndex.lean) is twice the degree times the valuation of the graph determinant. [The mixed-column gain](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexTwistGain.lean) follows from the price of that graph, the two factor comparisons and the column integrality tests.
