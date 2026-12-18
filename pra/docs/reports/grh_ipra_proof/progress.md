@@ -9796,3 +9796,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Remove a fractional loss from the evaluation comparison
 
 [The rational valuation bound](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/EvaluationRatios.lean) cancels the common ramification scale and uses discreteness for the last fractional error. An integral multiplier with enough valuation then pays for each ratio.
+
+## Derive the residual pairing estimate on the actual schedule
+
+[The scheduled family](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckePairings.lean) combines the two half comparisons and the rational multiplier. The additional natural row matches the original prime sum.
