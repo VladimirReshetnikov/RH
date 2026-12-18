@@ -10419,7 +10419,7 @@ The curve rows and the read carry the curve and are not produced. The array with
 
 ## A two-dimensional projection with prescribed valuation cost
 
-[The test plane](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTestPlane.lean) uses the symmetric form with entries N, 1, 1, 0. The first coordinate line and the second coordinate test vector give [exact cost equal to the valuation of N](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTestPlaneCost.lean), even after rescaling the basis. [Apply this computation over a window of primes](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeProjectionPlaneWindow.lean).
+[The test plane](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTestPlane.lean) uses the positive definite symmetric form with entries N, 1, 1, 2 for N ≥ 1. The first coordinate line and the second coordinate test vector give [exact cost equal to the valuation of N](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTestPlaneCost.lean), even after rescaling the basis. [Apply this computation over a window of primes](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeProjectionPlaneWindow.lean).
 
 ## Bounded menu survivor cascade, general split-witness dichotomy, and joint-gain budget
 
@@ -10435,3 +10435,7 @@ The curve rows and the read carry the curve and are not produced. The array with
 ## Derive rank and the conjugation grid from a polynomial dual
 
 [The polynomial dual criterion](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalPolynomialDual.lean) asks for a left inverse modulo the monic generator. [At the computed preliminary grid](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalLatticeSamplePolynomialDual.lean), the rank and inverse height tests follow from that identity. A conjugation certificate at its own calibration suffices for the same grid. Constructing the dual for the selected columns remains open.
+
+## Cyclotomic specialization by matrix identities
+
+[Select a level and node](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Valuations/CyclotomicMatrixSpecialization.lean) from one high-order integral matrix action and a tableau satisfying the adjacent identities. The row-zero evaluation lies within the reciprocal of the requested precision of the rational-slope Gauss bound. Constructing that tableau is the next step.
