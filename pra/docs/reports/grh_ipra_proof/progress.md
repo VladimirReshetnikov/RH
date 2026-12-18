@@ -9280,3 +9280,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Price a finite prime product with signed exponents
 
 [The prime product rule](../../../Derivations/Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalPrimeProductRate.lean) sums the individual logarithm costs. Its harmonic version charges the error on primes only. [Valuation comparison](../../../Derivations/Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalPrescribedRate.lean) permits an upper bound for each signed exponent and carries the logarithm estimate to both scalar multipliers.
+
+## Reduce the direct measured product
+
+[Unit packet readings](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexMeasuredUnits.lean) and [the measured rank](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexMeasuredRank.lean) identify the data needed for [the direct product test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexMeasuredPrice.lean). A sufficient condition uses the source volume at the original prime cutoff with no reader charge.
