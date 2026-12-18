@@ -9088,3 +9088,7 @@ Remaining hypotheses, one object each: the root (field k), the labels and residu
 ## Choose the cosets and compute the multiplicity
 
 [The rounded construction](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselRoundedCosets.lean) takes `P * floor(cosetCount / (4*P))` groups of four. It proves the width is exactly `P * sourceCopies` with positive multiplicity and gives the Gram, range, invariance and retained fraction tests together.
+
+## Construct both ordinary projections under the supply guard
+
+[The query selection](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCosetSelection.lean) and [the paired source](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCosetSource.lean) give `GaussianWitness.coset_orbit_data`. [The conditional theorem `rh_of_coset_caps`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCosetCaps.lean) requires only `uniformCaps` for these constructions at the cutoff and twice the cutoff. This still includes field and address tests, size bounds, independence, comparison and the signed geometric inequality.

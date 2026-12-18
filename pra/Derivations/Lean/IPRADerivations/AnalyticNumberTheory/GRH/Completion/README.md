@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,490 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,494 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -186,6 +186,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Construct an orthonormal basis and compute its width](SpreadSplitBesselCosetBasis.lean) for four times C cosets.
 [Compute the coset count](SpreadSplitBesselCosetCount.lean) and [prove room to round by the source period](OrdinaryQueryCosetRoom.lean).
 [Compute the exact width](SpreadSplitBesselCosetWidth.lean) and [round the number of groups](SpreadSplitBesselRoundedCosets.lean).
+[Install the basis](OrdinaryQueryGeneratedBasis.lean), [check the selection](OrdinaryQueryCosetSelection.lean) and [match the source](OrdinaryQueryCosetSource.lean). [Reduce both RH queries to the uniform estimates on these projections](OrdinaryQueryCosetCaps.lean).
 [Compute the full moment from the rank and the correlation](SpreadSplitBesselAverageMoment.lean) and [verify its bound at the ordinary query](OrdinaryQueryAverageMoment.lean).
 [Bound the moment of a restriction](SpreadSplitBesselRestrictedMoment.lean) from its rank and retained fraction.
 [Build the orbit from the two matrix equations](OrdinaryQueryAverageOrbit.lean) and [apply the uniform determinant checks at both RH requests](OrdinaryQueryAverageSource.lean).
