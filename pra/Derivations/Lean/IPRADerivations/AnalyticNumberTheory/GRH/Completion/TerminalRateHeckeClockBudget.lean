@@ -21,7 +21,7 @@ open NearRowsCofinal (cutoffCoordinate)
 open PrimeRemainderAdmissibleRanks (auxiliaryRank)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
 open PrimeRemainderPlaceWeights (offWeight)
-open SignedPrimeHeight (atIndex balancedBudget realAt row)
+open SignedPrimeHeight (Scale atIndex balancedBudget realAt row)
 open TerminalCorrectedPrice (corrected)
 open TerminalGainArchCofinal (level)
 open TerminalGainArchSharedClock (meshAt horizonAt)
@@ -39,7 +39,7 @@ def clockInput (y : Chart) (o : SourceData) (r K : PTm 1) :=
   let C := corrected o y.combined r y.clearing
   succ ((num 10+num 4*size C (y.extent o) (var 0))*K)
 
-def clockBudget (M L : PTm 1) :=
+def atClock (M L : PTm 1) (check : Scale → ZB → PTm 1 → ZT 1 → Fm PTm 1) :=
   let x := cutoffCoordinate
   let o := data s x t B (level s x t D)
   let K := denominator s x t B
@@ -50,9 +50,12 @@ def clockBudget (M L : PTm 1) :=
     (fact o.far) M L (periodAt s x t D M L) E
   let β := budget K T o.lifts o.rank (TerminalAmountReserve.level s x t B)
   let f := planeColumns A s t B D z q₁ q₂ O J
-  balancedBudget S.index (realAt I.cost) (row I.rows one) f (atIndex v)
+  check S.index f (atIndex v)
     (ZT.ofNat (atIndex v*(num 3*arch (atIndex T) (atIndex o.placeCount)
       (atIndex o.lifts) (atIndex o.base)+atIndex (auxiliaryRank x)*atIndex β)))
+
+def clockBudget (M L : PTm 1) :=
+  atClock s t B D z v q₁ q₂ O J M L fun S => balancedBudget S (realAt I.cost) (row I.rows one)
 
 theorem scheduled_at_clock :
     let x := cutoffCoordinate

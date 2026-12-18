@@ -10913,3 +10913,7 @@ Inputs of `comparison_of_section_rows` that concern the curve: the correction ma
 ## Evaluation at the cyclotomic increments
 
 [The group ring calculation](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Valuations/CyclotomicMultivariate/GroupRing.lean) identifies the sum of the coefficients times character powers with the evaluation at the identity plus the increments. Each increment is the corresponding root power minus the identity.
+
+## One remaining weighted cost comparison
+
+[The residual target](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexResidualTarget.lean) takes the correction factors to be units and computes the schedule on those actual data. Its cost premise compares a residual volume column with the plane at that schedule.
