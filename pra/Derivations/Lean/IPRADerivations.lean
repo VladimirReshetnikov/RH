@@ -4690,8 +4690,10 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexLinearSide
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexLinearRank
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexFixedOrigin
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexFixedSide
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexFixedPacketsPrice
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexLinearProduct
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexFixedEstimates
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexComputedRadii
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexBoundedAddresses
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryCalibratedInput
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryReflectedCaps
@@ -4717,6 +4719,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryRadii
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryPricedCosets
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryLinearCosets
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryFixedCosets
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryComputedCosets
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryCutCaps
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryUniformSource
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexCanonicalPlaces
@@ -18137,6 +18140,7 @@ import IPRADerivations.Analysis.Gamma.EulerProducts.CanonicalProducts.Coefficien
 import IPRADerivations.Analysis.Polynomials.Evaluation.GaussianPolynomialAxialMean
 import IPRADerivations.Analysis.Geometry.Distances.GaussianAxialEnergy
 import IPRADerivations.Analysis.Optimization.RationalBoundaryMaximum
+import IPRADerivations.Analysis.Optimization.RationalIntervalMaximum
 import IPRADerivations.Analysis.Polynomials.Evaluation.GaussianPolynomialAxialGrowth
 import IPRADerivations.Analysis.Geometry.Grids.RectangularGridIndex
 import IPRADerivations.Analysis.Geometry.Grids.GaussianSquareGrid
@@ -18440,6 +18444,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramPrefix
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramPivotStep
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramExtension
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramCompletion
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramAuxiliaryMaximum
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGramDifference
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMetricPairing
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalWeightedPairing
@@ -18491,6 +18496,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGramShear
 import IPRADerivations.Analysis.RationalArithmetic.Representations.RationalSplitFractions
 import IPRADerivations.Combinatorics.WeightedTests.SpreadGaugeFactors
 import IPRADerivations.Analysis.RationalArithmetic.Representations.RationalAbsoluteProduct
+import IPRADerivations.Analysis.RationalArithmetic.Representations.RationalPositiveCover
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalResidualBlock
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalColumnShear
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGramFactors

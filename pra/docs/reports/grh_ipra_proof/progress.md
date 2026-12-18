@@ -9196,3 +9196,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Read Gaussian coefficients at a fixed label
 
 [The label of i](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexQuadraticReadback.lean) gives the requested precision for a Gaussian rational and its conjugate at an explicit cost. [The quadratic frame](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexQuadraticFrame.lean) computes the field, substitution and label, leaving the row and coordinate tests and the Gram bound for the frame comparison.
+
+## Remove both rational radii as inputs
+
+[Compute the prices](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexComputedRadii.lean) from the selected Gram determinant and the maximum auxiliary squared length. The positive cover replaces a zero by one. [The theorem `rh_of_computed_cosets`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryComputedCosets.lean) requires only the rank test with positive dimensions and the product comparison at each request. These are still substantive hypotheses.
