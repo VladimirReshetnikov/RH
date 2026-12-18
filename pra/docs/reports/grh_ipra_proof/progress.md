@@ -10358,3 +10358,7 @@ The equations for the single forms and the read of the source carry the curve an
 [TerminalNullCouplingThetaHomCurveInputs](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaHomCurveInputs.lean): `homCurveRow`, `hom_form_input_of_curve_row`, `homCurveInputs`, `hom_form_inputs_of_curve`. The counterpart of `shrink_of_curve_inputs` for a coefficient map in place of the projection: the curve equation of the branch, in the packet of modulus p that the map targets, gives `homFormInputs`.
 
 Not yet joined to the tower theorems: that needs a lift of the curve table to the tower packet. The curve equations are hypotheses.
+
+## Express all orbit sums through a single scalar test
+
+[Sum the squares of invariant orbit sums](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalOrbitCancellation.lean) and [identify the resulting correlations for subgroup samples](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/FiniteSums/Reindexing/RationalSampledOrbit.lean). A vanishing sum of the sampled correlations suffices for every translate.
