@@ -45,29 +45,29 @@ theorem split_sum (F : PTm 2) (m x b N : PTm n) :
     exact matEq_trans (matAdd_assoc _ _ _ _ _) (matAdd_congr_matEq (matEq_refl _ _ _)
       (matEq_symm (matSum_succ _ _ _ _)))
 
-def grouped (F G : PTm 2) (m x y d N : PTm n) :=
+def blockExpansion (F G : PTm 2) (m x y d N : PTm n) :=
   Fm.all (lt (var 0) (Syn.shift d) ⟶
     matEq (chunk F (Syn.shift m) (Syn.shift x) (Syn.shift N * var 0) (Syn.shift N))
       (inst2 G (var 0) (Syn.shift y)) (Syn.shift m) (Syn.shift m))
-ipra_subst grouped [subst_matEq,subst_chunk,subst_inst2,Syn.subst_shift,Syn.shift_subst]
+ipra_subst blockExpansion [subst_matEq,subst_chunk,subst_inst2,Syn.subst_shift,Syn.shift_subst]
 
-theorem grouped_at (h : Γ ⊢[PRAAx] grouped F G m x y d N) (hi : Γ ⊢[PRAAx] lt i d) :
+theorem block_expansion_at (h : Γ ⊢[PRAAx] blockExpansion F G m x y d N) (hi : Γ ⊢[PRAAx] lt i d) :
     Γ ⊢[PRAAx] matEq (chunk F m x (N*i) N) (inst2 G i y) m m := by
-  ipra_elim h at i with [hi] using [grouped,subst_matEq,subst_chunk,subst_inst2]
+  ipra_elim h at i with [hi] using [blockExpansion,subst_matEq,subst_chunk,subst_inst2]
 
-theorem sum_blocks (h : Γ ⊢[PRAAx] grouped F G m x y d N) :
+theorem sum_blocks (h : Γ ⊢[PRAAx] blockExpansion F G m x y d N) :
     Γ ⊢[PRAAx] matEq (matSum F (N*d) x m) (matSum G d y m) m m := by
   ipra_binduct_upto d using [subst_matEq,subst_matSum]
   · ipra_rw [mul_zero] using [subst_matEq,subst_matSum]
     exact matEq_trans (matSum_zero _ _ _) (matEq_symm (matSum_zero _ _ _))
-  · ipra_step [ih,hi] with [h] using [subst_matEq,subst_matSum,subst_grouped]
+  · ipra_step [ih,hi] with [h] using [subst_matEq,subst_matSum,subst_blockExpansion]
     ipra_rw [mul_succ] using [subst_matEq,subst_matSum]
     exact matEq_trans (split_sum _ _ _ _ _) (matEq_trans
-      (matAdd_congr_matEq ih (grouped_at h hi)) (matEq_symm (matSum_succ _ _ _ _)))
+      (matAdd_congr_matEq ih (block_expansion_at h hi)) (matEq_symm (matSum_succ _ _ _ _)))
 
 #print axioms shifted_at
 #print axioms split_sum
-#print axioms grouped_at
+#print axioms block_expansion_at
 #print axioms sum_blocks
 
 end LeanProofs.IPRA.Analysis.RationalMatrixFamilies
