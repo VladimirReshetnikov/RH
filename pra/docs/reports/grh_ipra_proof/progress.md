@@ -8270,3 +8270,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## An ordinary RH reduction allowing approximate translations
 
 [Restriction to the supporting fiber leaves the weighted error unchanged](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalWeightedRestriction.lean). In [the weighted ordinary reduction](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryWeightedModels.lean), `rh_of_weighted` takes one witness at each of the two cutoffs. Each requires the two local ranks, a positive metric, a near-identity Gram estimate, the active traces, and two weighted error bounds, together with the diagonal, source and determinant tests. Constructing these witnesses remains open.
+
+## Gram and weighted errors from a common sample budget
+
+[Sum the squared discrepancies and norm losses of the comparison matrices](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalApproximateRows.lean). [The same numerical estimate](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalApproximateMoments.lean) gives the Gram bound using the identity projector and the weighted error using the central projector computed from the coefficients.
