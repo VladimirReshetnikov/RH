@@ -11041,3 +11041,7 @@ The order condition and the slope check over the tower follow from the same stat
 ## Column selection without a rank test
 
 [Whole column selection](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/ColumnDictionary.lean) repeats a template in the initial block. In the remaining block a list of indices selects columns from a nonempty table. The earlier pivot construction satisfies the same specification.
+
+## The least correction at retained primes
+
+[The finite product](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeLeastCorrection.lean) prescribes the smallest permitted valuation at each retained prime. [The pricing theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeLeastPricing.lean) leaves a single inequality for the chosen scaled cost and degree. Any omitted denominator primes are accounted for in the comparison with a supplied correction.
