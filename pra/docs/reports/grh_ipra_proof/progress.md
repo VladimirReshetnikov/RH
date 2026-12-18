@@ -10642,3 +10642,7 @@ None of the inputs is produced. The seed and twist-cycle stages are not written 
 ## One class estimate at a common polynomial sample
 
 [The response test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexResponseColumns.lean) uses the actual polynomial values of the group terms and filled columns. It accepts a chain of linear combinations for each translated response. Constructing the chains and fitting their costs into the allowance are separate obligations.
+
+## The specialized determinant cost
+
+[In primitive cyclotomic degree](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclotomicDeterminant.lean) the difference operator has determinant valuation one. For commuting integral evaluations of finite gauge, [the sum of the normalized determinant valuations](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Valuations/CyclotomicAverage/Norm.lean) agrees with the cost used in simultaneous specialization.
