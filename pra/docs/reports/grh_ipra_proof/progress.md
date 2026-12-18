@@ -9656,3 +9656,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Fund the norm comparison on the chosen schedule
 
 [The scheduled norm theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeNormSchedule.lean) pays for the dyadic term, both rounding errors and the finite mesh. Given the individual comparisons and clearing data, it produces the norm-family bound with the full negative jet term.
+
+## Normalize each individual Gram determinant
+
+[The normalized factorization](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalChainNormalized.lean) derives both the individual determinant identity and the starting metric correction from a matrix equality.
