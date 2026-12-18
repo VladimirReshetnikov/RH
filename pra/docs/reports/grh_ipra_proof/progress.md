@@ -10836,3 +10836,7 @@ Curve inputs left over the tower, none depending on the form: the correction map
 ## Dual block shears
 
 [The block dual](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedBlockDual.lean) reverses products, preserves invertibility and exchanges the two block sizes in an upper shear. [The frame lookup](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnTupleFrame.lean) reads an invertible packed matrix back as a tuple rank.
+
+## Aggregate valuations at the paired grid
+
+[The paired scalar comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexAggregateTarget.lean) uses the computed single response rate and allows the local rows and power to depend on the extent of the two ratios. The coefficient rank, polynomial bounds, local tests and indexed price comparison remain hypotheses.
