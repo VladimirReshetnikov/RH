@@ -8574,3 +8574,7 @@ Compiled alone against a cache built from the tree at `7fb623a1d` plus older obj
 ## Deduce a square norm from weighted frame moments
 
 [FrameMoments.norm_of_moments](../../../Derivations/Lean/IPRADerivations/Combinatorics/FrameMoments/Norm.lean) derives `(q^r − 1) ∑ f² = r m` for a signed table with the indicated primary weights, vanishing lower moments and the prescribed final moment. The [geometric realization](primary_frames.md) of those hypotheses is still open.
+
+## Construct a common short spanning list in the ramified source
+
+For an occupied cell with the row and colour budgets, [short_source_at](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisShortSource.lean) gives joint columns with squared lengths bounded by `4^f` times the original source bound. Their product with the computed test frame is integral at every prime. `short_source_span` supplies coordinates for every joint input. The bound is in the [intrinsic source metric](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisSourceMetric.lean). Estimates for the lifted columns remain open.
