@@ -8082,3 +8082,7 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 ## Numbering matrices at one prime
 
 [Enumerate a single tuple of invertible matrices](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixTupleEnumeration.lean), assigning the identity index zero. [Pair and unpair the indices](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixTupleRanks.lean) to compare the two separate lists with the existing simultaneous enumeration. The changes of indexing preserve the identity.
+
+## The order and row permutation for the product group
+
+[Prove the order formula and a permutation between the two enumerations](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixTupleCardinality.lean) by inverse maps on intervals. [Multiplication and relative position](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixTuplePermutation.lean) also give permutations in each single factor.
