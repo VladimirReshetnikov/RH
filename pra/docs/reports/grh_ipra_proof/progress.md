@@ -9784,3 +9784,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Read the signed chart on its reserved schedule
 
 [The signed geometry implication](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexReservedGeometry.lean) handles the two signed rows and an arbitrary basis. The translate count still pays for the index because the index cost is independent of those rows.
+
+## Pay the two residual pairing bounds
+
+[The residual comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimePairings.lean) combines two local half estimates. [The multiplier mesh bound](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeMultiplierMesh.lean) uses the size of its absolute numerator times its denominator.
