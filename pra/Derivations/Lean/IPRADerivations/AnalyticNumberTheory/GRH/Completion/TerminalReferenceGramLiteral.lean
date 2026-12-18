@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalEntryHeight
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSignedTable
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalReferenceGramTransfer
 
@@ -11,10 +12,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalReferenceGram
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianPolynomialDeterminantTerms (subst_cell)
-open GaussianRationalReciprocal (bound_congr)
-open RationalRowSpanGaussianEmbedding (matrix matrix_lookup subst_matrix)
-open TerminalGeneratorFilling (filling line)
+open RationalRowSpanGaussianEmbedding (matrix subst_matrix)
+open TerminalGeneratorFilling (filling)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -23,11 +22,8 @@ def budget (F b N : PTm n) := cap (matrix F b N) b N
 ipra_subst budget [subst_cap,subst_matrix]
 
 theorem filling_bound (F b N : PTm n) :
-    Γ ⊢[PRAAx] filling F b N (budget F b N) := by
-  unfold filling line
-  ipra_enter [hi,hj] using [subst_budget,subst_cell]
-  exact bound_congr (matrix_lookup _ _ _ _ _ hi hj) (.eqRefl _) (.eqRefl _)
-    (cap_at _ _ _ _ _ hi hj)
+    Γ ⊢[PRAAx] filling F b N (budget F b N) :=
+  RationalEntryHeight.all_entries F b N
 
 #print axioms filling_bound
 

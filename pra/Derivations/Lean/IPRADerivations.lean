@@ -21418,6 +21418,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRegularReadout
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalGaussianIntegerTable
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalGaussianIntegerSpan
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSignedTable
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalEntryHeight
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianLeftRank
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalGaussianIntegerProduct
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianSignedTable

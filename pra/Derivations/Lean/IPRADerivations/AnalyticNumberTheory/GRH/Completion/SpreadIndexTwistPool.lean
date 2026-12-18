@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalEntryHeight
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalColumnMassMaximum
 import IPRADerivations.Analysis.Logarithm.PositiveAxis.Bounds.RationalLogarithmColumnBudget
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalDualPeak
@@ -84,30 +85,38 @@ theorem response_spec (hd : Γ ⊢[PRAAx] le one K)
     [RationalArgmin.subst_rationalLE,RationalScalarPowerGaussianEmbedding.subst_power]
   exact h.andE₂
 
+def fillingCap :=
+  let a := w.profile
+  RationalEntryHeight.height a.filling a.rows a.coordinates
+
+theorem filling_cap :
+    Γ ⊢[PRAAx] TerminalGeneratorFilling.filling w.profile.filling w.profile.rows w.profile.coordinates
+      w.fillingCap :=
+  RationalEntryHeight.all_entries _ _ _
+
 def initialSides :=
   let a := w.profile
   let r := w.selectedRank S t D
   let L := withUnitEntry a w.frame.cut (w.twistSegment S t D)
-  let b := margins (unitArch c v) K a.columns fill
+  let b := margins (unitArch c v) K a.columns w.fillingCap
   let A := TerminalLatticeSample.pool a.generator a.degree L u
   let R := w.response S t D K c
   let test := fun P => packetTests a.filling A P a.degree a.classes a.rows a.coordinates
     a.columns a.group a.support r R b.short
-  TerminalGeneratorFilling.filling a.filling a.rows a.coordinates fill ⋏
-    test a.conjugate ⋏ test a.original
+  test a.conjugate ⋏ test a.original
 
 theorem sides_of_initial
     (hd : Γ ⊢[PRAAx] le one K) (hr : Γ ⊢[PRAAx] le one (w.selectedRank S t D))
-    (h : Γ ⊢[PRAAx] w.initialSides S t D u K fill c v) :
-    Γ ⊢[PRAAx] w.twistSides S t D u K fill (w.response S t D K c) (w.peakMass S t D) c v := by
-  unfold initialSides at h
-  ipra_rcases h as ⟨f,packets⟩
-  ipra_rcases w.response_spec S t D K fill c v hd hr as ⟨pos,price⟩
-  exact .andI f (.andI pos (.andI (.orI₂ (.andI (RationalColumnMass.bounded_maximum _ _ _) price)) packets))
+    (h : Γ ⊢[PRAAx] w.initialSides S t D u K c v) :
+    Γ ⊢[PRAAx] w.twistSides S t D u K w.fillingCap (w.response S t D K c) (w.peakMass S t D) c v := by
+  ipra_rcases w.response_spec S t D K w.fillingCap c v hd hr as ⟨pos,price⟩
+  exact .andI w.filling_cap (.andI pos (.andI
+    (.orI₂ (.andI (RationalColumnMass.bounded_maximum _ _ _) price)) h))
 
 #print axioms selected_mass
 #print axioms peakMass_le
 #print axioms response_spec
+#print axioms filling_cap
 #print axioms sides_of_initial
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadRamifiedIndex.OrbitWitness

@@ -10318,3 +10318,7 @@ The equations for the single forms and the read of the source carry the curve an
 ## Eliminate the free radius for selected columns
 
 [The exact maximum of the column masses](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalColumnMassMaximum.lean) controls every selected column. [The paired comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexTwistTarget.lean) now computes the common packet response without any external radius or pool inequality. The original pool estimate bounds this maximum when needed.
+
+## Supply the filling bound to the mesh and both packets
+
+[An integer entry bound](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalEntryHeight.lean) works for every rational rectangle. The [paired scalar comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexTwistTarget.lean) uses this bound for the mesh and the packet checks. Only the two packet tests remain in the initial side condition.
