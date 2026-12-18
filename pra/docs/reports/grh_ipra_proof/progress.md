@@ -8804,3 +8804,7 @@ Compiled alone against the cache built from the tree at `7fb623a1d` plus older o
 ## Prove minimality of the simultaneous integral multiplier
 
 [Compare absolute values by prime valuations](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/AbsoluteComparison.lean) and [deduce minimality among integral adjustments](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/PairedMinimum.lean). [For a matrix with a live entry](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalGlobalShift.lean), the change in the global multiplier cancels the change of scale in absolute value.
+
+## Track the change of filling in the determinant estimates
+
+[The auxiliary multiplier](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexAdjustmentCost.lean) changes by the inverse square of the common scale in absolute value. [The volume divisor](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexAdjustmentReserve.lean) is determined by the original right reserve and the difference of the original prices. The effect on the size of the selected matrix still needs to be paid.
