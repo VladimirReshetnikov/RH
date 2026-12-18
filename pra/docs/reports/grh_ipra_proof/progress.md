@@ -10758,3 +10758,7 @@ Inputs left: reduced rows per form in the residue packet, the order condition, t
 ## Completing an independent prefix
 
 [The first dependent column](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnDependentColumn.lean) has no coordinates beyond the independent prefix in a completed basis. The prefix search works on an arbitrary packed matrix.
+
+## Signed splitting with a fixed charge
+
+[The scaled floor identity](../../../Derivations/Lean/IPRADerivations/Foundations/SignedFloorOffset.lean) computes the exact cost of subtracting a fixed charge before splitting an integer budget into equal shares. For a unit charge, the per-share loss is at most one, even for negative budgets.

@@ -2,9 +2,11 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **531 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **532 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Main themes
+- [Divide a scaled signed amount after a fixed charge](SignedFloorOffset.lean).
+
 - [Split a signed sum into independent coordinates](SignedSplit.lean).
 - [Count the fibers of an incidence matrix](FiniteImageIndicators.lean).
 - [Decode defaults in finite sequences](SequenceDefaults.lean).

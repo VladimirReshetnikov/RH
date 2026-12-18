@@ -2558,6 +2558,7 @@ import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.GaussianRationalSi
 import IPRADerivations.Foundations.SignedRounding
 import IPRADerivations.Foundations.SignedCeilings
 import IPRADerivations.Foundations.SignedFloor
+import IPRADerivations.Foundations.SignedFloorOffset
 import IPRADerivations.Foundations.SignedWeightedRounding
 import IPRADerivations.Foundations.SignedWeightedNatural
 import IPRADerivations.Foundations.SignedWeightedSum
