@@ -8102,3 +8102,7 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 ## Relative ranks and translations on the product group
 
 [Both translations and relative position split](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixTupleCartesian.lean) under the row permutation. [Recoding each factor](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSingularCodeMove.lean) gives the same two actions used in the local estimates. [Extending the seeds by an identity matrix](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOrbitLift.lean) preserves the lower bound for rank divided by group order after taking the two-sided orbit.
+
+## Where the lifted coefficients vanish
+
+[A projector respects a decomposition by row labels](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFiberProjector.lean) when each column is supported on a single label. [Translation preserves this property](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalOrbitSupport.lean) for the two group coordinates. [The complementary coefficients of a lifted seed family](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalLiftSupport.lean) therefore vanish unless the opposite coordinate is the identity.
