@@ -9600,3 +9600,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Share the valuation proof used in lift exchanges
 
 [The exchange identities](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalLiftChainExchange.lean) now use the same rational product and valuation lemmas as the comparison of chain determinants.
+
+## Use the original mesh for a common multiplier
+
+[The scheduled transfer](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeTransfer.lean) costs one height unit per target dimension. It accepts either an unsigned mass bound on the signed table or a logarithmic estimate on a nonnegative majorant. The denominator still needs coverage.
