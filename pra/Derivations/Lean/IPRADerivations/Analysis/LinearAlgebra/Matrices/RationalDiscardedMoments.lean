@@ -15,6 +15,7 @@ set_option maxRecDepth 6700
 namespace LeanProofs.IPRA.Analysis.RationalProjectedEnergy
 
 open_ipra
+open LeanProofs.IPRA.Combinatorics.FiniteRetraction (embeds)
 open RationalMatrixAlgebra (matEq matMul identityMat)
 open RationalMatrixTraceAndProjectors (matSub)
 open RationalMetricTraceInequalities (orthProjector rectMetricAdjoint)
@@ -28,8 +29,8 @@ open GaussianRationalSyntheticBounds (natCode)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem discarded_of_moments (c U B : PTm 2) {p q X l r V : PTm 2}
-    {G H P A m s b N w x y M i K z J t a v : PTm n}
+theorem discarded_of_moments (c U B : PTm 2) {p q X l r V F R : PTm 2}
+    {G H P A m s b N w x y M i K z J t a v α : PTm n}
     (gs : Γ ⊢[PRAAx] symmetric G m) (gp : Γ ⊢[PRAAx] positivePivots G m)
     (hs : Γ ⊢[PRAAx] symmetric H s) (hp : Γ ⊢[PRAAx] positivePivots H s)
     (pr : Γ ⊢[PRAAx] orthProjector G P m) (hb : Γ ⊢[PRAAx] le one b)
@@ -41,9 +42,9 @@ theorem discarded_of_moments (c U B : PTm 2) {p q X l r V : PTm 2}
     (hK : Γ ⊢[PRAAx] le one K) (inv : Γ ⊢[PRAAx] invariant p q c N K w z)
     (chars : Γ ⊢[PRAAx] rationalLE (squares (mean p (character B)) N (meanData K z (pairT y s)))
       (natCode (two*(s*s))))
-    (pos : Γ ⊢[PRAAx] le one J) (hj : Γ ⊢[PRAAx] le J N)
-    (eq : Γ ⊢[PRAAx] equivariant X (defectBody U B) c l r V M H s N J t
-      (defectData (rectMetricAdjoint G H A m s) A s m x y) w a v)
+    (pos : Γ ⊢[PRAAx] le one J) (hj : Γ ⊢[PRAAx] embeds F R J N α)
+    (eq : Γ ⊢[PRAAx] equivariant X (defectBody U B) c l r V F M H s N J t
+      (defectData (rectMetricAdjoint G H A m s) A s m x y) w a v α)
     (bound : Γ ⊢[PRAAx] rationalLE (multiply (natCode (pw b (num 12))) (mass X H H s N t))
       (natCode (J*s))) :
     Γ ⊢[PRAAx] discardedBound G H P A m s (pw b (num 4)) (two*s) :=

@@ -13,6 +13,7 @@ set_option maxRecDepth 6400
 namespace LeanProofs.IPRA.Analysis.RationalProjectedEnergy
 
 open_ipra
+open LeanProofs.IPRA.Combinatorics.FiniteRetraction (embeds)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (matSub subst_matSub matMul_sub_right matSub_congr_matEq)
 open RationalMetricTraceInequalities (isMetricIsometry subst_isMetricIsometry
@@ -51,6 +52,9 @@ structure ProjectionData (n : ℕ) where
   unitaryArg : PTm n
   conjArg : PTm n
   shiftArg : PTm n
+  locate : PTm 2 := var 0
+  decode : PTm 2 := var 0
+  indexArg : PTm n := zero
 
 def ProjectionData.estimates (D : ProjectionData n) (U : PTm 2) (G H P A m s b N x : PTm n) :=
   let M := D.regular
@@ -64,13 +68,15 @@ def ProjectionData.estimates (D : ProjectionData n) (U : PTm 2) (G H P A m s b N
   le one D.meanSize ⋏ invariant D.conj D.conjInv D.coeff N D.meanSize w D.conjArg ⋏
   rationalLE (squares (mean D.conj (character D.model)) N
     (meanData D.meanSize D.conjArg (pairT D.modelArg s))) (natCode (two*(s*s))) ⋏
-  le one J ⋏ le J N ⋏
-  equivariant D.error (defectBody U D.model) D.coeff D.shift D.shiftInv D.unitary M H s N J
-    D.errorArg (defectData (rectMetricAdjoint G H A m s) A s m x D.modelArg) w D.shiftArg D.unitaryArg ⋏
+  le one J ⋏ embeds D.locate D.decode J N D.indexArg ⋏
+  equivariant D.error (defectBody U D.model) D.coeff D.shift D.shiftInv D.unitary D.locate M H s N J
+    D.errorArg (defectData (rectMetricAdjoint G H A m s) A s m x D.modelArg) w D.shiftArg D.unitaryArg D.indexArg ⋏
   rationalLE (multiply (natCode (pw b (num 12))) (mass D.error H H s N D.errorArg)) (natCode (J*s))
 
 def ProjectionData.reference (D : ProjectionData n) (U : PTm 2) (G H A m s x : PTm n) :=
-  referenceRows D.error D.unitary U G H A m s D.subgroupSize D.errorArg D.unitaryArg x
+  referenceRows (RationalSignedPairing.moved D.locate D.error) D.unitary
+    (RationalSignedPairing.moved D.locate U) G H A m s D.subgroupSize
+    (pairT D.indexArg D.errorArg) D.unitaryArg (pairT D.indexArg x)
 
 theorem ProjectionData.loss {D : ProjectionData n} {U : PTm 2} {G H P A m s b N x : PTm n}
     (gs : Γ ⊢[PRAAx] symmetric G m) (gp : Γ ⊢[PRAAx] positivePivots G m)
@@ -91,7 +97,8 @@ theorem ProjectionData.near {D : ProjectionData n} {U : PTm 2} {G H P A m s b N 
     Γ ⊢[PRAAx] nearIdentity (gramOp G H A m s) s b := by
   unfold estimates at h
   ipra_rcases h as ⟨_,_,_,_,_,_,_,_,_,_,pos,hj,eq,bound⟩
-  exact near_of_copies gs hs hp pos hj (reference_copies ref eq) bound
+  exact near_of_copies gs hs hp pos (le_refl _) (reference_copies ref eq)
+    (RationalMatrixFamilies.bound_embedded hs hp hs hp pos hj bound)
 
 #print axioms ProjectionData.loss
 #print axioms ProjectionData.near

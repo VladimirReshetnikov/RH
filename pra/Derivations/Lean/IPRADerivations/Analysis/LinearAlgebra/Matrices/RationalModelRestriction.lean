@@ -45,10 +45,10 @@ theorem supportedOn_at (h : Γ ⊢[PRAAx] supportedOn c tag N w z j)
   ipra_elim h at i with [hi,miss] using [supportedOn,subst_rationalEq,subst_inst2,
     GaussianRationalSyntheticBounds.subst_natCode]
 
-theorem equivariant_of_agrees {X E F l r V : PTm 2} {M G J x e f u v : PTm n}
-    (src : Γ ⊢[PRAAx] equivariant X E c l r V M G s N J x e w u v)
+theorem equivariant_of_agrees {X E F l r V L : PTm 2} {M G J x e f u v t : PTm n}
+    (src : Γ ⊢[PRAAx] equivariant X E c l r V L M G s N J x e w u v t)
     (eq : Γ ⊢[PRAAx] agrees (weightedBody c E) (weightedBody c F) N (data w e s) (data w f s) s) :
-    Γ ⊢[PRAAx] equivariant X F c l r V M G s N J x f w u v := by
+    Γ ⊢[PRAAx] equivariant X F c l r V L M G s N J x f w u v t := by
   unfold equivariant
   ipra_enter [hi] with [src,eq] using [subst_equivariant,subst_agrees,subst_data,
     subst_isMetricIsometry,subst_inst2,subst_permutes,subst_translates]

@@ -8138,3 +8138,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 [ReductionUnitsAnyPrecision](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/ReductionUnitsAnyPrecision.lean): for a monic packet modulo q, a divisor Q with q | Q^k for a term k, and positive length, a divided-power table is a unit exactly when its reduction modulo Q is (`TableRing.reduction_isUnit_iff_any`), and the same for a truncated series (`OrdinaryRing.jet_reduction_isUnit_iff_any`). The earlier equivalences `reduction_isUnit_iff`, `jet_reduction_isUnit_iff` needed a numeral exponent because they used a nilpotent ideal; these use the constant term instead.
 
 Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound`; no clash of names in the tree.
+
+## Allow subgroup samples at their actual group ranks
+
+[The translation test](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalEquivariantFamily.lean) now reads each group row at the supplied embedding. [The reference test](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalProjectionMoments.lean) uses the same row positions. The decoder certifies distinctness and range, and both mass arguments apply to these positions in the unchanged group order.

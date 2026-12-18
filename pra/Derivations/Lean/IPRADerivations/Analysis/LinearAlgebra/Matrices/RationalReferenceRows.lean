@@ -1,7 +1,7 @@
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRepeatedGram
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalDiscardedMoments
 
-/-! # The first rows of the restricted error are translates of the Gram error -/
+/-! # The sampled rows of the restricted error are translates of the Gram error -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1300000
@@ -10,6 +10,7 @@ set_option maxRecDepth 6400
 namespace LeanProofs.IPRA.Analysis.RationalProjectedEnergy
 
 open_ipra
+open RationalSignedPairing (moved)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (matSub subst_matSub matMul_sub_right matSub_congr_matEq)
 open RationalMetricTraceInequalities (isMetricIsometry subst_isMetricIsometry
@@ -54,12 +55,12 @@ theorem reference_at {X V U : PTm 2} {G H A m s J t v x i : PTm n}
   ipra_elim h at i with [hi] using [referenceRows,subst_sandwich,subst_matEq,subst_matSub,
     subst_matMul,subst_inst2,subst_gramOp]
 
-theorem reference_copies {X V U E c l r : PTm 2} {G H A m s J t v x M N e w a : PTm n}
-    (h : Γ ⊢[PRAAx] referenceRows X V U G H A m s J t v x)
-    (eq : Γ ⊢[PRAAx] equivariant X E c l r V M H s N J t e w a v) :
-    Γ ⊢[PRAAx] copies X V H (matSub (gramOp G H A m s) (identityMat s) s s) s J t v := by
+theorem reference_copies {X V U E c l r F : PTm 2} {G H A m s J t v x M N e w a z : PTm n}
+    (h : Γ ⊢[PRAAx] referenceRows (moved F X) V (moved F U) G H A m s J (pairT z t) v (pairT z x))
+    (eq : Γ ⊢[PRAAx] equivariant X E c l r V F M H s N J t e w a v z) :
+    Γ ⊢[PRAAx] copies (moved F X) V H (matSub (gramOp G H A m s) (identityMat s) s s) s J (pairT z t) v := by
   unfold copies
-  ipra_enter [hi] with [h,eq] using [subst_referenceRows,subst_equivariant,subst_isMetricIsometry,
+  ipra_enter [hi] with [h,eq] using [subst_pairT,subst_referenceRows,subst_equivariant,subst_isMetricIsometry,
     subst_matEq,subst_matMul,subst_matSub,subst_inst2,subst_gramOp,subst_identityMat]
   have d := reference_at h hi
   exact .andI (equivariant_at eq hi).andE₁ (difference_copy d.andE₁ (matEq_refl _ _ _) d.andE₂)

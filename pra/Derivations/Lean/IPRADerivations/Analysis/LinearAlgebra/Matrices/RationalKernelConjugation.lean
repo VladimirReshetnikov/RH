@@ -16,6 +16,7 @@ set_option maxRecDepth 14500
 namespace LeanProofs.IPRA.Analysis.RationalProjectedEnergy.ProjectionData
 
 open_ipra
+open LeanProofs.IPRA.Combinatorics.FiniteRetraction (embeds)
 open LeanProofs.IPRA.Combinatorics.WeightedTests.ResiduePivot.Coded.Simultaneous
   (total args total_pos conjugation undoConjugation mean_bound)
 open GaussianRationalSyntheticBounds (natCode)
@@ -39,10 +40,10 @@ def characterTest (D : ProjectionData n) (s N u : PTm n) :=
 def errorTests (D : ProjectionData n) (U : PTm 2) (G H A m s b N u x : PTm n) :=
   let M := centralKernel D.coeff N u D.coeffArg
   let J := D.subgroupSize
-  le one J ⋏ le J N ⋏
-  equivariant D.error (defectBody U D.model) D.coeff D.shift D.shiftInv D.unitary M H s N J
+  le one J ⋏ embeds D.locate D.decode J N D.indexArg ⋏
+  equivariant D.error (defectBody U D.model) D.coeff D.shift D.shiftInv D.unitary D.locate M H s N J
     D.errorArg (defectData (rectMetricAdjoint G H A m s) A s m x D.modelArg) D.coeffArg
-    D.shiftArg D.unitaryArg ⋏
+    D.shiftArg D.unitaryArg D.indexArg ⋏
   rationalLE (multiply (natCode (pw b (num 12))) (mass D.error H H s N D.errorArg)) (natCode (J*s))
 
 def conjugationTests (D : ProjectionData n) (U : PTm 2) (G H A m s b N u x : PTm n) :=
