@@ -9392,3 +9392,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Eliminate the separate clearing hypothesis for the grid
 
 [The integral orbit](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryIntegralOrbit.lean) accepts a replacement basis on the original cosets. [The two-query reduction](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryGridPrice.lean) now requires the basis equations, integrality at the specified denominator and the scheduled prime remainder.
+
+## Specify the connection between the grid and the coset kernel
+
+[The permutation test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselGridPermutation.lean) matches the two kernels entry by entry on an interval of common size. [The matrix lemmas](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPermutedCells.lean) handle reindexing of both coordinates.
