@@ -8520,3 +8520,7 @@ The [Möbius expansion of the coprimality mask](../../../Derivations/Lean/IPRADe
 ## Prove the converse of the cyclic generator test
 
 [Repeat a chosen unit column](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalColumnProbe.lean) to test a wide matrix through narrower products. [The equivalence](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCyclicProbes.lean) covers every source dimension. At dimension zero the product vanishes, so no probe is needed.
+
+## Remove the separate Gram condition for the normalized identity row
+
+[Both Bessel axes preserve the identity](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselAxisOrigin.lean) because the origin has zero phase. [The translation tests](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryIdentityRows.lean) now supply the Gram comparison at the origin. They retain the mass, unitarity and translation obligations.
