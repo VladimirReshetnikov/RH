@@ -8200,3 +8200,7 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 ## Isolate the arithmetic of the window estimates
 
 [Separate the available dimension and number of places](../../../Derivations/Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/ProductWidths.lean) with arbitrary positive multiplicities. [Specialize at the label level](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitLabelLevel.lean) independently of primality and positivity of the modulus.
+
+## Reduce the sampled error bound to one factor
+
+[Factor simultaneous ranks along the axes](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixTupleAxes.lean). [The mass on each retained fiber is the mass at the identity](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCutMass.lean) under the isometry and covariance hypotheses. [The single-axis estimate then pays for the joint sample](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFilteredModels.lean).

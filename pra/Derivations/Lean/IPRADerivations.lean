@@ -20000,6 +20000,7 @@ import IPRADerivations.Combinatorics.WeightedTests.MatrixTuplePermutation
 import IPRADerivations.Combinatorics.WeightedTests.MatrixTupleFactors
 import IPRADerivations.Combinatorics.WeightedTests.MatrixTupleFixed
 import IPRADerivations.Combinatorics.WeightedTests.MatrixTupleSamples
+import IPRADerivations.Combinatorics.WeightedTests.MatrixTupleAxes
 import IPRADerivations.Combinatorics.WeightedTests.MatrixTupleCartesian
 import IPRADerivations.Combinatorics.WeightedTests.MatrixTupleSums
 import IPRADerivations.Combinatorics.WeightedTests.MatrixTupleSlices
@@ -20205,6 +20206,9 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSupportedDefect
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalIntertwiningAdjoint
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSampledDefect
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSampledModels
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCutMass
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSampledMass
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalFilteredModels
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalAdjointSums
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalWeightedProjection
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalKernelMoments
