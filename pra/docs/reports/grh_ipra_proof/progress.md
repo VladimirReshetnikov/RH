@@ -10471,3 +10471,9 @@ The curve rows and the read of the source carry the curve and are not produced.
 ## Matrix divided differences by one Horner recurrence
 
 [One table](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Horner/MatrixTables/Program.lean) performs right Horner evaluation. [Its slices](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Horner/MatrixTables/Slices.lean) give successive synthetic quotients and divided differences at commuting matrix nodes. The coefficient matrices need not commute with the nodes.
+
+## The cleared-source stage over the tower
+
+[TerminalNullCouplingThetaTowerClearedJet](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerClearedJet.lean): `tower_projection_of_curve_rows` (explicit witnesses), `tower_projected_jet_of_cleared_rows`, `original_jet_of_cleared_rows`, `comparison_of_cleared_rows`. The counterpart over the tower of `comparison_of_cleared_jet`: the read is that of `towerClearedSource`.
+
+The curve rows and the read of the cleared source are not produced.
