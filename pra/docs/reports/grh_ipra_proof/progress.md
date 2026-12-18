@@ -10116,3 +10116,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Estimate the level and class terms in the image price
 
 [The factorial interval bound](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/Powers/PochhammerBounds.lean) controls the weight part of the level loss. [The window estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeWindowImages.lean) absorbs the level primes and the group order exponent, leaving the local operator and class bounds as inputs.
+
+## Cancel the canonical packet on the unipotent radical
+
+[The radical table](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadical.lean) computes the rank and primary support of the block matrices with identity diagonal. [The signed sum](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnRadicalPacket.lean) is zero for the actual canonical packet at every nontrivial split.
