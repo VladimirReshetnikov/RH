@@ -9608,3 +9608,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Recover the scheduled volume clause from the product
 
 [The volume payment](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckePayment.lean) takes a scalar family and an indexed lift test. A single logarithmic comparison, denominator cutoff, valuation comparison and table size bound suffice for the whole product. These data still have to be supplied for the actual chain.
+
+## Price the projected determinants by one divisor
+
+[The restricted graph divisor](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRestrictedDivisor.lean) has exactly the required local valuations. A single integer of bounded length divisible by the relevant divisors [covers the family](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeProjectedDivisor.lean) at every horizon.
