@@ -9612,3 +9612,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Price the projected determinants by one divisor
 
 [The restricted graph divisor](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalRestrictedDivisor.lean) has exactly the required local valuations. A single integer of bounded length divisible by the relevant divisors [covers the family](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeProjectedDivisor.lean) at every horizon.
+
+## Form one multiplier for the whole chain
+
+[The multiplier](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalChainMultiplier.lean) is the product of the individual factors and the target-dimension power of the scalar. The valuation formula is additive.
