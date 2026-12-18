@@ -10404,3 +10404,7 @@ The curve rows and the read carry the curve and are not produced. The array with
 ## Share the uniform polynomial table bound
 
 [The maximum of the cell Horner estimates](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Evaluation/GaussianPolynomialTableBounds.lean) depends only on the input polynomials and the radius of the disk. Both the crossed determinant and the quotients from monic division can use this estimate.
+
+## Polynomial identities at approximate roots
+
+[Monic reduction](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Horner/MonicDivision/GaussianIdentityRemainder.lean) gives a computable residual requirement for the whole matrix. It suffices to check its remainder against the identity once. A second bound controls the size of a rectangular rational polynomial table at all points in the disk.
