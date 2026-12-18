@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **485 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **486 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Main themes
 - [Least witness search](BoundedSyntaxSearch.lean) and [minimum scores](BoundedScoreSearch.lean) compile bounded formulas with parameters to primitive-recursive choices.
@@ -40,7 +40,7 @@ This directory contains **485 Lean modules** providing cross-domain iPRA infrast
 - [The first matching index](FiniteKeyFiber.lean) depends only on membership in the chosen fiber.
 - [Filtered lookup](FilteredKeyLookup.lean) chooses a common enabled row for all enabled indices with the same key.
 - [Packed row terms](PackedRowTerms.lean) and [key lookup](PackedRowLookup.lean) give a [decoder](PackedRowSelection.lean) for filtered tables with any number of parameters. [Row properties](PackedRowAgreement.lean) hold at the selected index.
-- [Decode a pair of terms](FilteredTripleTerms.lean) into its unique row of a filtered array.
+- [Decode a pair of terms](FilteredTripleTerms.lean) into its unique row of a filtered array. [Count by a parametrization](FilteredParameters.lean) with inverse on the filtered range.
 - [Bound a filtered count by an injection](FilteredInjection.lean) using range and uniqueness only on the retained rows.
 - [Pack residue words](ResidueWords.lean) and recover all digits modulo the base, including exact readback on digits already in range. [Combine digit pairs](WordZip.lean) and [reindex](WordZipReindex.lean) the resulting [signed sums](WordZipSum.lean).
 - [Compare residue lists](ResidueAgreement.lean) at every retained position by equality of the packed words.

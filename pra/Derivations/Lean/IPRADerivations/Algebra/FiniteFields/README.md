@@ -7,7 +7,7 @@ The field is represented by base-`p` coefficient words modulo a monic irreducibl
 ## Proof guide
 
 - [Words](Words/Product.lean) gives the field operations. The [period](Words/Period.lean) and [order arithmetic](Words/Orders.lean) lead to a [generator](Words/Generator.lean), [roots of given order](Words/OrderRoot.lean), [the prime subfield](Words/PrimeField.lean) and [additive Frobenius](Words/FrobeniusAdd.lean).
-- The [scalar action](Words/ScalarAction.lean) is computed digitwise.
+- The [scalar action](Words/ScalarAction.lean) is computed digitwise. [Build the matrix of multiplication](Words/MultiplicationMatrix.lean) and [count the matrices commuting with the companion](Words/MatrixChart.lean).
 - [Orbits](Orbits/OrbitColumns.lean) gives the row and column counts for cyclicity. [Reading an orbit](Orbits/OrbitRead.lean) uses the coefficient representation.
 - [Monic polynomials](Monic/MonicCode.lean) encode the product over a Frobenius orbit and [descend to the prime field](Monic/MonicDescent.lean).
 - [Annihilators](Annihilators/AnnihilatorLeast.lean) give [irreducibility](Annihilators/AnnihilatorIrreducible.lean) and [existence of a field in every positive degree](Annihilators/Existence.lean).

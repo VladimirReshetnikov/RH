@@ -8902,3 +8902,7 @@ Both elaborated alone, exit 0, no warnings, standard axioms; the completion modu
 [TerminalNullCouplingThetaTowerExponent](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerExponent.lean), `tower_projection_of_residue`: `towerProjection` from the equation, in the residue packet, of the residue jet of the exponent with the coupling exponent of the residue packet with the residues of the coefficients. The counterpart of `projection_of_routed_sum` for a residue field of any degree. The equation itself stays a hypothesis.
 
 Both elaborated alone at the first attempt, exit 0, no warnings, standard axioms; the completion module against the cache built from the tree at `7fb623a1d` plus older objects.
+
+## Construct the field action on the packed rows
+
+[Multiplication by a field element](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteFields/Words/MultiplicationMatrix.lean) has row i given by multiplying that element by X to the power i. [The first row parametrizes all matrices commuting with the companion](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteFields/Words/MatrixChart.lean), yielding the count `p^d` from field validity. [Repeated diagonal blocks](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedCopiesProduct.lean) act independently on the corresponding row blocks.
