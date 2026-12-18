@@ -8374,3 +8374,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Compute the two nested projectors from column spans
 
 [Keeping every index](../../../Derivations/Lean/IPRADerivations/Foundations/FilteredAll.lean) makes the filtered selection the identity and [recovers the one-place list of allowed labels](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitSingleLabels.lean). [The projections onto a concatenation and its second block](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalNestedSpans.lean) satisfy both nesting laws, including when either block has dependent columns.
+
+## Estimate the sampled residuals by Gaussian entries
+
+[Total squared entry bounds](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianRotationTests.lean) imply both rotation tests with identity metrics. [A uniform radius](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianMatrixEntryBounds.lean) on a residual matrix is sufficient after accounting for the number of entries. The raw second moment can still be bounded in aggregate.
