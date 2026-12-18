@@ -11003,3 +11003,7 @@ Plan it belongs to: derive the three curve hypotheses of `comparison_of_section_
 ## Disjoint subspaces suffice for the cancellation
 
 [Bounded rank induction](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnDisjointInduction.lean) leaves only the cases with a full column rank lower left block and rank at most half the dimension. Transposition and a change of coordinates cover both orientations.
+
+## Direct aggregate inputs
+
+[The bare data](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeBareInputs.lean) use the actual signed rows, the cost of the multiplier and an optional reserve. The weighted comparison reads the mesh and horizon from the resulting schedule.
