@@ -38,7 +38,7 @@ open TerminalRateDirection (amount)
 
 variable {Γ : List (Fm PTm 1)}
 
-def geometry (s : Inputs) (t B D r v : PTm 1) (z : Chart) (a : Arch) :=
+def geometryUsing (s : Inputs) (t B D r v : PTm 1) (z : Chart) (b : TerminalLocalHeight.Budget) :=
   let x := cutoffCoordinate
   let p := level s x t D
   let o := data s x t B p
@@ -46,7 +46,6 @@ def geometry (s : Inputs) (t B D r v : PTm 1) (z : Chart) (a : Arch) :=
   let M := c.mesh
   let L := c.horizon
   let K := denominator s x t B
-  let b := TerminalRateExactFees.budget a z o K M L
   let ℓ := TerminalAmountReserve.level s x t B
   let E := levelPower (fullCount s.leftModulus x)
   let F := fact L
@@ -56,6 +55,14 @@ def geometry (s : Inputs) (t B D r v : PTm 1) (z : Chart) (a : Arch) :=
     (ZT.ofNat (K*r)*(ZT.ofNat (main s x t B D M L)-ZT.ofNat debit)+ZT.ofNat (E*F*(two*(r*ℓ))))
     (K*v*o.lifts*o.rank*amount s x t B D M L) (S*E*F*v*(ℓ+loss s x t B))
     (completionCost o.far o.base ℓ r v)
+
+def geometry (s : Inputs) (t B D r v : PTm 1) (z : Chart) (a : Arch) :=
+  let x := cutoffCoordinate
+  let p := level s x t D
+  let o := data s x t B p
+  let c := schedule s x t B p D r z
+  let b := TerminalRateExactFees.budget a z o (denominator s x t B) c.mesh c.horizon
+  geometryUsing s t B D r v z b
 
 theorem volume_of_geometry (s : Inputs) (t B D r v d : PTm 1) (a : Data 1)
     (L P τ h k : PTm 1) (g w : PTm 2) (A : Arch)

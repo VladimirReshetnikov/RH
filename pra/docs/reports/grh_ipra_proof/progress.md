@@ -8964,3 +8964,7 @@ All three modules elaborated alone, exit 0, no warnings, standard axioms.
 The equation with the gap family and the Gram routes stay hypotheses; no network is constructed.
 
 Both elaborated alone at the first attempt, exit 0, no warnings, standard axioms, against the cache built from the tree at `7fb623a1d` plus older objects.
+
+## Compute the signed scalar allowances
+
+[The local readings](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexUniformQuote.lean) hold at every prime. Thus the two local correction rows may be zero. [Their ceiling terms](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateZeroCorrections.lean) then vanish exactly. [The remaining checks](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexUniformCaps.lean) keep the actual signed scalar costs in a single Archimedean inequality along with the field, address, matrix and independence conditions.

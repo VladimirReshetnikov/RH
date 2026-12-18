@@ -100,26 +100,35 @@ def volumeAmount :=
   volumeScale o.profile o.frame.cut (o.selectedRank S t D) N
     (o.basisAllowance S t D) (o.readerPrice w.projection.span.reader) (o.blockPrice S t D)
 
+theorem constant_pair_labels (g v : PTm 1) :
+    let o := w.orbit
+    let m := o.profile.degree
+    let A := constant g m
+    let V := constant v m
+    let a := (w.computedRatios S t D A o.unitDenominator V o.unitDenominator).selected S t D
+    let e := a.frame
+    let d := compile e.trace e.cut (a.selectedRank S t D) e.u
+    Γ ⊢[PRAAx] constantLabels d.gamma e.trace.degree g ⋏ constantLabels d.volume e.trace.degree v := by
+  intro o m A V a e d
+  let r := o.selectedRank S t D
+  let T := ratioList o.profile o.frame.cut A o.unitDenominator V o.unitDenominator
+  have tr : e.trace = (ratioData o.profile o.frame.cut).withBasis r (length T) := rfl
+  have cut : e.cut = o.profile.basisCut T r (o.selectedBasis S t D) := by
+    simp only [a,e,o,T,r,computedRatios,selected,prepared,orbit,withRatios,
+      OrbitWitness.withRatios,OrbitWitness.profile,OrbitWitness.withBasis,OrbitWitness.selectedBasis,
+      OrbitWitness.selectedRank,OrbitWitness.scheduledSteps,selectedParam,ratioData,Data.basisCut]
+  unfold d
+  rw [tr,cut]
+  exact TerminalLatticeSample.basis_labels o.profile o.frame.cut g v r
+    (o.selectedBasis S t D) (a.selectedRank S t D) e.u
+
 theorem selected_labels :
     let a := (w.computedConstants S t D N).selected S t D
     let e := a.frame
     let d := compile e.trace e.cut (a.selectedRank S t D) e.u
     Γ ⊢[PRAAx] constantLabels d.gamma e.trace.degree (w.gammaAmount S t D) ⋏
-      constantLabels d.volume e.trace.degree (w.volumeAmount S t D N) := by
-  intro a e d
-  let o := w.orbit
-  let r := o.selectedRank S t D
-  let T := ratioList o.profile o.frame.cut (o.auxiliaryNumerator S t D) o.unitDenominator
-    (o.volumeNumerator S t D w.projection.span.reader N) o.unitDenominator
-  have tr : e.trace = (ratioData o.profile o.frame.cut).withBasis r (length T) := rfl
-  have cut : e.cut = o.profile.basisCut T r (o.selectedBasis S t D) := by
-    simp only [a,e,o,T,r,computedConstants,computedRatios,selected,prepared,orbit,withRatios,
-      OrbitWitness.withRatios,OrbitWitness.profile,OrbitWitness.withBasis,OrbitWitness.selectedBasis,
-      OrbitWitness.selectedRank,OrbitWitness.scheduledSteps,selectedParam,ratioData,Data.basisCut]
-  unfold d
-  rw [tr,cut]
-  exact TerminalLatticeSample.basis_labels o.profile o.frame.cut (w.gammaAmount S t D)
-    (w.volumeAmount S t D N) r (o.selectedBasis S t D) (a.selectedRank S t D) e.u
+      constantLabels d.volume e.trace.degree (w.volumeAmount S t D N) :=
+  w.constant_pair_labels S t D (w.gammaAmount S t D) (w.volumeAmount S t D N)
 
 theorem selected_estimates_iff (hm : Γ ⊢[PRAAx] le one w.orbit.profile.degree) :
     let a := (w.computedConstants S t D N).selected S t D
@@ -133,6 +142,7 @@ theorem selected_estimates_iff (hm : Γ ⊢[PRAAx] le one w.orbit.profile.degree
   exact TerminalLatticeSample.estimates_iff e.trace e.cut k rate e.margin e.u
     (w.gammaAmount S t D) (w.volumeAmount S t D N) hm (w.selected_labels S t D N)
 
+#print axioms constant_pair_labels
 #print axioms selected_labels
 #print axioms selected_estimates_iff
 
