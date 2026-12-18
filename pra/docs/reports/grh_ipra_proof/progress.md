@@ -10477,3 +10477,7 @@ The curve rows and the read of the source carry the curve and are not produced.
 [TerminalNullCouplingThetaTowerClearedJet](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerClearedJet.lean): `tower_projection_of_curve_rows` (explicit witnesses), `tower_projected_jet_of_cleared_rows`, `original_jet_of_cleared_rows`, `comparison_of_cleared_rows`. The counterpart over the tower of `comparison_of_cleared_jet`: the read is that of `towerClearedSource`.
 
 The curve rows and the read of the cleared source are not produced.
+
+## Read the coefficient matrix of the dual equations
+
+[The system](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalPolynomialSystem.lean) has one row per source row and monomial, and one column per output column and remainder coordinate. [Adding one monomial](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Products/RationalPolynomialAssembly.lean) has exactly the effect of adding one term of the associated rational matrix product.
