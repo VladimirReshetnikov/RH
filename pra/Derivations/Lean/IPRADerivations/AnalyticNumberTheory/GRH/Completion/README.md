@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,549 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,550 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -173,6 +173,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Keep the two addresses through coefficient extensions](SpreadIndexUnitCut.lean), [read the response and group](SpreadIndexUnitRead.lean), and [compute every selected coordinate](SpreadIndexUnitColumn.lean).
 [Route the coordinate packets through both dictionaries](SpreadIndexUnitTable.lean) and [verify the rank of the reference table](SpreadIndexUnitRank.lean).
 [Install the coordinate frame](SpreadIndexUnitFrame.lean) and [prove full rank of the resulting fixed table](SpreadIndexPaddedRank.lean).
+[Reduce ordinary RH to a product comparison on each padded query](OrdinaryQueryPaddedCosets.lean).
 [Certify the quadratic field](SpreadIndexQuadraticField.lean) and [both conjugate labels](SpreadIndexQuadraticPair.lean). [Track an exact root on every mesh](TerminalLatticeSourceExactLabel.lean).
 [Read a Gaussian coefficient at the chosen label](SpreadIndexQuadraticReadback.lean) and [install the quadratic frame](SpreadIndexQuadraticFrame.lean).
 [Use a lower bound for the reference Gram determinant](TerminalLatticeSampleGramFloor.lean) to [control the inverse and independence](SpreadIndexGramControl.lean).

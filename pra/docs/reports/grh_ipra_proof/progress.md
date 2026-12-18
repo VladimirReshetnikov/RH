@@ -9224,3 +9224,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Identify the minimal polynomial fibers
 
 [Evaluation from the minimal quotient](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteFields/Orbits/OrbitMinimalEmbedding.lean) gives the Frobenius period in the ambient field. [The label comparison](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteFields/Orbits/OrbitMinimalFrobenius.lean) identifies elements with the same minimal relation as a single Frobenius orbit. This supplies the equivalence used for the primary census.
+
+## Eliminate the independent rank test for both ordinary requests
+
+[The theorem `rh_of_padded_cosets`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPaddedCosets.lean) derives ordinary RH from the two product comparisons for the coordinate construction. The existing projection supplies the orbit and dimension tests. The unit frame supplies rank, the Gram bound and both norm prices. The weighted product inequality for these particular choices is still open and could require a different realization or sharper local pricing.
