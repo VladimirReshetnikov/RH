@@ -10634,3 +10634,7 @@ None of the inputs is produced. The seed and twist-cycle stages are not written 
 ## Recover determinant valuations from lattice depth
 
 [The lattice theorem](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLatticeGaugeDeterminant.lean) treats a filtration operator with determinant valuation one. A commuting integral operator with finite gauge is nonsingular, and its gauge equals its determinant valuation divided by the period.
+
+## From a cyclic vector to line cancellation
+
+[The Krylov argument](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCyclicLine.lean) builds the required row companion basis from the cyclic columns of the reversed product. This discharges the change-of-basis premise for the cyclic case of a single row.
