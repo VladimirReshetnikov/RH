@@ -8224,3 +8224,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## The free entries form a transitive relation
 
 [Compare the contributions of intermediate indices](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixCodePaths.lean) to [preserve identity entries in a product](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixTuplePaths.lean) whenever free positions form a transitive relation. [The Bessel mask has this property](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitBesselPattern.lean), including paths through the unconstrained middle square.
+
+## The Bessel sample is a subgroup
+
+[Invertible tuples respecting a transitive pattern form a subgroup](../../../Derivations/Lean/IPRADerivations/Combinatorics/WeightedTests/MatrixTupleSubgroup.lean). [The Bessel filter contains the identity and is closed under products, quotients and inverses](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitBesselSubgroup.lean) for every modulus at least two.

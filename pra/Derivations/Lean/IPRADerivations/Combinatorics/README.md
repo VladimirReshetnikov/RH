@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **453 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
+This directory contains **454 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
 
 ## Main themes
 
@@ -39,7 +39,7 @@ the tested matrix directly from the two action tables.
 [Sum over either factor or its identity fiber](WeightedTests/MatrixTupleSums.lean).
 [Sum a slice in either direction](WeightedTests/MatrixTupleSlices.lean) and [reduce conjugation correlations to one factor](WeightedTests/MatrixTupleCorrelations.lean).
 [Fix entries of invertible tuples](WeightedTests/MatrixTupleFixed.lean) and [sample the two filters jointly](WeightedTests/MatrixTupleSamples.lean). [Split a rank along the two axes](WeightedTests/MatrixTupleAxes.lean).
-[Compare product entries term by term](WeightedTests/MatrixCodePaths.lean) and [preserve a transitive mask](WeightedTests/MatrixTuplePaths.lean).
+[Compare product entries term by term](WeightedTests/MatrixCodePaths.lean) and [preserve a transitive mask](WeightedTests/MatrixTuplePaths.lean). [Obtain a subgroup of invertible tuples](WeightedTests/MatrixTupleSubgroup.lean).
 [Verify the rank permutations](WeightedTests/MatrixCodePermutation.lean), [read the two actions](WeightedTests/MatrixCodeRows.lean), [recover the dual identity](WeightedTests/MatrixDualNeutral.lean) and [change either starting frame](WeightedTests/MatrixSeedTransport.lean).
 [Transport at both moduli](WeightedTests/MatrixCodeTransport.lean), [carry the frame parameters](WeightedTests/MatrixRowPayload.lean), [pair the split frame at the origin](WeightedTests/MatrixSplitFrame.lean) and [propagate the zero on a preserved line](WeightedTests/MatrixFirstLine.lean).
 [Verify the origin preserves the line](WeightedTests/MatrixOriginLine.lean) and [derive the frame laws](WeightedTests/MatrixFrameLaws.lean) on [both residue tables](WeightedTests/MatrixCodeFrames.lean).
