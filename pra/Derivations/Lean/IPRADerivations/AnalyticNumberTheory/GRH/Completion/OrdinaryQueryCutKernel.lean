@@ -75,7 +75,7 @@ private theorem cut_moment {n : ℕ} {Γ : List (Fm PTm n)} {w : PTm 2} {q p d f
 
 variable (r : Request) (v : RegularWitness) (w : PTm 2) (t W s : PTm 1)
 
-def cutTests :=
+def selectedAverageTests :=
   let e := querySpan r v.projection.span
   let ρ := rank (nearRank cutoffCoordinate)
   let k := sourceRank cutoffCoordinate
@@ -85,7 +85,7 @@ def cutTests :=
 
 theorem compressionTests_of_cut (a : PTm 1)
     (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) r.N)
-    (h : [r.supplyGuard r.tailOrder] ⊢[PRAAx] cutTests r v w t W s) :
+    (h : [r.supplyGuard r.tailOrder] ⊢[PRAAx] selectedAverageTests r v w t W s) :
     [r.supplyGuard r.tailOrder] ⊢[PRAAx] compressionTests r v true a W s := by
   let ρ := rank (nearRank cutoffCoordinate)
   let k := sourceRank cutoffCoordinate
@@ -100,7 +100,7 @@ theorem query_place_positive (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100
   exact (moment_clocks_of_supply r r.tailOrder hN one one one one one one).andE₂.andE₁.andE₂.andE₂.andE₁
 
 theorem moment_of_cut (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) r.N)
-    (h : [r.supplyGuard r.tailOrder] ⊢[PRAAx] cutTests r v w t W s) :
+    (h : [r.supplyGuard r.tailOrder] ⊢[PRAAx] selectedAverageTests r v w t W s) :
     let e := querySpan r v.projection.span
     let b := base r.movingInputs cutoffCoordinate (movingOrder r.tailOrder)
     [r.supplyGuard r.tailOrder] ⊢[PRAAx] ambientBound W e.N s b e.args := by
@@ -108,7 +108,7 @@ theorem moment_of_cut (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) r.N)
   let a := rank (nearRank cutoffCoordinate)
   let k := sourceRank cutoffCoordinate
   have fields := bessel_fields r v false hN
-  dsimp only [cutTests] at h
+  dsimp only [selectedAverageTests] at h
   ipra_rcases h as ⟨gram,range,inv,fit⟩
   exact cut_moment (q := e.q) (p := e.p) (d := e.d) (r := a) (k := k) (f := e.f)
     (W := W) (s := s) (b := b) (add_comm k (two*a+one)) fields.andE₁ fields.andE₂.andE₁

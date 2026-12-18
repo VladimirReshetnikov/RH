@@ -9026,3 +9026,7 @@ Not constructed: the root, the network data, the equation with the gap family.
 ## Supply a rational orthonormal basis in four copies
 
 [The quaternion matrix](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalQuaternionGram.lean) realizes a scalar Gram matrix from four squares. [Applying the construction to the pivots](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalFourSquareFrame.lean) factors any positive rational form in four copies. [An arbitrary symmetric idempotent matrix](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianFourCopyBasis.lean) now has a constructed basis for its fourfold range. The selected cosets still have to be arranged in this form.
+
+## Distinguish the two ordinary selection tests
+
+The invariant reference projection uses `selectedAverageTests`. This distinguishes it from the earlier `cutTests` in the paired comparison and allows both modules to be imported together.

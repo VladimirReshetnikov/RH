@@ -24,7 +24,7 @@ variable (u : GaussianWitness) (r : Request) (w : PTm 2) (t K : PTm 1)
 
 theorem conditions_of_cut (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) r.N)
     (ref : u.reference = true)
-    (h : [r.supplyGuard r.tailOrder] ⊢[PRAAx] cutTests r u.data w t (u.generated r).W u.s) :
+    (h : [r.supplyGuard r.tailOrder] ⊢[PRAAx] selectedAverageTests r u.data w t (u.generated r).W u.s) :
     [r.supplyGuard r.tailOrder] ⊢[PRAAx] u.compressionConditions r (u.generated r).W := by
   dsimp only [compressionConditions]
   rw [ref]
@@ -39,7 +39,7 @@ theorem orbit_of_cut (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) r.N)
     (shape : [r.supplyGuard r.tailOrder] ⊢[PRAAx] u.sourceShape r)
     (power : [r.supplyGuard r.tailOrder] ⊢[PRAAx] le one u.data.frame.power)
     (ref : u.reference = true)
-    (h : [r.supplyGuard r.tailOrder] ⊢[PRAAx] cutTests r u.data w t (u.generated r).W u.s) :
+    (h : [r.supplyGuard r.tailOrder] ⊢[PRAAx] selectedAverageTests r u.data w t (u.generated r).W u.s) :
     [r.supplyGuard r.tailOrder] ⊢[PRAAx] (u.averageProjection r).orbit.orbitData r.movingInputs
       (movingOrder r.tailOrder) (fieldDiscriminant r.movingInputs) :=
   (u.cleared r).orbit_of_compression r hN (u.raw_of_shape r shape power)
@@ -47,7 +47,7 @@ theorem orbit_of_cut (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) r.N)
 
 def cutCaps :=
   let S := r.movingInputs
-  u.sourceShape r ⋏ le one u.data.frame.power ⋏ cutTests r u.data w t (u.generated r).W u.s ⋏
+  u.sourceShape r ⋏ le one u.data.frame.power ⋏ selectedAverageTests r u.data w t (u.generated r).W u.s ⋏
     (u.averageProjection r).uniformCaps S (movingOrder r.tailOrder) (fieldDiscriminant S) K
 
 theorem check_cut_caps (hN : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num 100) r.N)
