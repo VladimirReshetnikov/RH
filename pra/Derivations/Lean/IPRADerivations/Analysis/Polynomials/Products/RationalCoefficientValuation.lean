@@ -84,6 +84,13 @@ theorem coefficients_iff_fits (C m : PTm n)
     ipra_rw [← read_at] using [subst_atLeast]
     exact scanTest_at h hi
 
+theorem fits_mono {t : ZT n} (e : Γ ⊢[PRAAx] zle z t)
+    (src : Γ ⊢[PRAAx] fits p C m z) : Γ ⊢[PRAAx] fits p C m t := by
+  unfold fits scanTest
+  ipra_enter [hj] with [e,src]
+  exact RationalPrimeValuationOrder.atLeast_mono
+    (RationalPrimeValuationOrder.zle_neg e) (src.impE hj)
+
 theorem fits_congr {t : ZT n} (e : Γ ⊢[PRAAx] ZT.eq z t)
     (src : Γ ⊢[PRAAx] fits p C m z) : Γ ⊢[PRAAx] fits p C m t := by
   unfold fits scanTest
@@ -101,6 +108,7 @@ theorem coefficients_iff_exponent (C m : PTm n) (hp : Γ ⊢[PRAAx] prime p)
 #print axioms RationalPrimeValuationOrder.scanTest_at
 #print axioms weighted_iff_floor
 #print axioms coefficients_iff_fits
+#print axioms fits_mono
 #print axioms coefficients_iff_exponent
 
 end RationalWeightedLocal

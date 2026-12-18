@@ -8582,3 +8582,7 @@ For an occupied cell with the row and colour budgets, [short_source_at](../../..
 ## Compute the exact Bessel sample size
 
 [Split a tuple](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitBesselFactorization.lean) into its middle invertible block and a pure upper tuple. [The exact count](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitBesselCount.lean) is the middle group size times the number of assignments to the free upper entries. The product at the two primes is the Bessel quantity used in the link estimate.
+
+## Bound the local denominator of the entire selection at once
+
+[One multiplier for a measured pool](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalGreedyValuation.lean) clears the greedy selection independently of its number of steps. [The regular witness](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexUniformPool.lean) uses a fixed rational reader and the original pool for four sufficient comparisons at each exceptional prime. The prices of the packet families can still depend on the final selected list.
