@@ -9764,3 +9764,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Use either scalar comparison with the same lift matrices
 
 [The combined diagram test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeLiftComparison.lean) accepts the norm identities or the block factorizations. Each supplies the scalar charge of the normalized volume ratio at the given prime.
+
+## Prove the volume and auxiliary inequalities on one chart
+
+[The joint estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeDiagrams.lean) takes the two restricted diagrams, image and energy tests, proportional squared norms, and the individual arithmetic prices. It constructs the correction terms and pays their errors on a shared schedule. These are two clauses of the geometric comparison. The hypotheses still require a realization.
