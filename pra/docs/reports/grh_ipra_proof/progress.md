@@ -10905,3 +10905,7 @@ Inputs of `comparison_of_section_rows` that concern the curve: the correction ma
 ## A factorization for intersections
 
 [The prefix factorization](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPrefixMeet.lean) writes an action on the intersection as two actions on the larger prefix. [The line case](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPrefixMeet.lean) transfers cancellation when the intersection witnesses are provided.
+
+## The unit correction
+
+[The finite logarithm](../../../Derivations/Lean/IPRADerivations/Analysis/Logarithm/PositiveAxis/Bounds/RationalFiniteUnitRows.lean) of the unit has nonpositive rounded charge. [The weighted comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeUnitResidual.lean) therefore requires only a bound on the residual volume column.
