@@ -4,7 +4,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalFullPairTests
 
 Use a common labeling of the original terms for the real and
 imaginary entries. The two sets of denominators and the two scans
-can be different. Each coordinate may spend the full comparison budget. -/
+can be different. The two coordinate budgets add. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 720000
@@ -19,12 +19,20 @@ variable {n : ℕ} {Γ : List (Fm PTm n)} {X Y : PTm 2} {s N M K x y A B : PTm n
 
 namespace RationalClearedSums
 
-theorem pair_of_bounds (a : Γ ⊢[PRAAx] le (A*weightSum X M x) (denominator X M x*B))
-    (b : Γ ⊢[PRAAx] le (A*weightSum Y M y) (denominator Y M y*B)) :
-    Γ ⊢[PRAAx] pairBound X Y M x y A (two*B) := by
+theorem pair_of_budgets {C : PTm n} (a : Γ ⊢[PRAAx] le (A*weightSum X M x) (denominator X M x*B))
+    (b : Γ ⊢[PRAAx] le (A*weightSum Y M y) (denominator Y M y*C)) :
+    Γ ⊢[PRAAx] pairBound X Y M x y A (B+C) := by
   unfold pairBound pairWeight
   exact le_congr (by ipra_ring) (by ipra_ring)
     (Common.add_le_add (mul_le_mul_left (denominator Y M y) a) (mul_le_mul_left (denominator X M x) b))
+
+theorem pair_of_bounds (a : Γ ⊢[PRAAx] le (A*weightSum X M x) (denominator X M x*B))
+    (b : Γ ⊢[PRAAx] le (A*weightSum Y M y) (denominator Y M y*B)) :
+    Γ ⊢[PRAAx] pairBound X Y M x y A (two*B) := by
+  unfold pairBound
+  exact le_congr (.eqRefl _) (by ipra_ring) (pair_of_budgets a b)
+
+#print axioms pair_of_budgets
 
 end RationalClearedSums
 

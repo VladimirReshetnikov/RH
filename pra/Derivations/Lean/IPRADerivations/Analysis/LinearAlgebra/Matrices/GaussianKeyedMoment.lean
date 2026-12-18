@@ -58,11 +58,33 @@ theorem split (M s : PTm n) :
     Γ ⊢[PRAAx] rationalLE (secondMoment a.family s M (a.arg s)) (add (a.diagonal M s) (a.mixed M s)) :=
   output_moment a.real a.imag s a.realArg a.imagArg (all_labels a.key a.weight M a.length a.keyArg)
 
+structure Allocation (n : ℕ) where
+  re : PTm n
+  im : PTm n
+  rePairs : PTm n
+  imPairs : PTm n
+
+def allocated (v : KeyedScans n) (M s A D : PTm n) (p : Allocation n) :=
+  let test := fun (q : Scan n) side X x L R =>
+    q.full side a.labels X s a.length M (succ a.length) a.labelArg x L R
+  test v.realDiagonal false a.real a.realArg A p.re ⋏
+    test v.imagDiagonal false a.imag a.imagArg A p.im ⋏
+    test v.realMixed true a.real a.realArg D p.rePairs ⋏
+    test v.imagMixed true a.imag a.imagArg D p.imPairs
+
 def checks (v : KeyedScans n) (M s A B D E : PTm n) :=
-  let test := fun (p : Scan n) side X x L R =>
-    p.full side a.labels X s a.length M (succ a.length) a.labelArg x L R
-  test v.realDiagonal false a.real a.realArg A B ⋏ test v.imagDiagonal false a.imag a.imagArg A B ⋏
-    test v.realMixed true a.real a.realArg D E ⋏ test v.imagMixed true a.imag a.imagArg D E
+  a.allocated v M s A D ⟨B,B,E,E⟩
+
+theorem allocated_costs {v : KeyedScans n} {M s A D : PTm n} {p : Allocation n}
+    (h : Γ ⊢[PRAAx] a.allocated v M s A D p) :
+    Γ ⊢[PRAAx] rationalLE (multiply (natCode A) (a.diagonal M s)) (natCode (p.re+p.im)) ⋏
+      rationalLE (multiply (natCode D) (a.mixed M s)) (natCode (p.rePairs+p.imPairs)) := by
+  have cover := all_labels (Γ := Γ) a.key a.weight M a.length a.keyArg
+  dsimp only [allocated] at h
+  ipra_rcases h as ⟨r,i,u,w⟩
+  exact .andI (diagonal_price (RationalClearedSums.pair_of_budgets
+    (Scan.diagonal r) (Scan.diagonal i))) (mixed_price (RationalClearedSums.pair_of_budgets
+      (Scan.mixed cover u) (Scan.mixed cover w)))
 
 theorem costs {v : KeyedScans n} {M s A B D E : PTm n} (h : Γ ⊢[PRAAx] a.checks v M s A B D E) :
     Γ ⊢[PRAAx] rationalLE (multiply (natCode A) (a.diagonal M s)) (natCode (two*B)) ⋏
@@ -72,6 +94,7 @@ theorem costs {v : KeyedScans n} {M s A B D E : PTm n} (h : Γ ⊢[PRAAx] a.chec
       h.andE₂.andE₂.andE₁ h.andE₂.andE₂.andE₂))
 
 #print axioms split
+#print axioms allocated_costs
 #print axioms costs
 
 end KeyedTerms

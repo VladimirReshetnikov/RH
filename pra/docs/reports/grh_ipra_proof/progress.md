@@ -8780,3 +8780,7 @@ Compiled alone against the cache built from the tree at `7fb623a1d` plus older o
 ## Meet the two primary inequalities by rescaling the filling
 
 [One multiplier](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexAdjustFilling.lean) pays both deficits. [The adjusted frame](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexAdjustedFrame.lean) satisfies the primary inequalities at all primes given the standard tail and a nonzero entry of the original filling. Its new size bound is computed before pricing. The matrix estimates and rate comparison must hold with that bound.
+
+## Let all four scans share one moment allowance
+
+[Real and imaginary contributions](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianKeyedMoment.lean) can use different bounds for diagonal terms and for pairs. [The weighted comparison](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianKeyedBudget.lean) only needs the sum of those four bounds to fit within $(d+3)s^2$, along with an entrywise approximation. The equal allocations used for the existing sampled estimates remain available.
