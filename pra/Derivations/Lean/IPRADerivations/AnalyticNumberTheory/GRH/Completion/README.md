@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,417 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,418 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -180,6 +180,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Check the actual inverse lists](SpreadBasisOrthogonalUnits.lean) and [obtain independent short integer columns](SpreadBasisIntegerReadout.lean). [Retain at least the Gaussian width at the ordinary query](OrdinaryQueryShortColumns.lean).
 [Use the identity level and augmentation](SpreadIndexIntegralChecks.lean) when [the lift agrees with an integer map on the short basis](SpreadBasisIntegralLift.lean). [Construct the local lift and prove all raw prime tests](SpreadIndexReadoutLift.lean).
 [Scale any rational input matrix to satisfy every raw local test](SpreadIndexScaledReadout.lean) using its restriction to the short basis.
+[Construct the local lift of the ordinary Gaussian witness](OrdinaryQueryClearedSource.lean) and preserve its normalized realification.
 [Sum the box counts by colour and compute the explicit short basis constant](SpreadBasisSourceDegree.lean). The theorem `tested_source` in [the orbit test](SpreadCyclicOrbitTests.lean) takes one local cost bound before translations.
 [The cutoff budget](OrdinaryQueryCutoffBudget.lean) pays for every residue matrix code at the two chosen primes and the factor b^40.
 [The pointwise cutoff test](OrdinaryQueryPointwiseCutoff.lean) applies to any filtered enumeration of the residue matrices. Only unlisted outputs need a Hilbert–Schmidt estimate.

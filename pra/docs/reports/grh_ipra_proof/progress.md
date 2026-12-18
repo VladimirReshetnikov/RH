@@ -8712,3 +8712,7 @@ Both elaborated alone, exit 0, no warnings, standard axioms; the completion modu
 ## Obtain the local index from two blocks of congruences
 
 [Two blocks of rows modulo the same prime](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalTracePairedRows.lean) supply the doubled exponent. [The ordinary trace lists](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryTraceLists.lean) compute the decoder and reduce the pair geometry to the trace diagrams and lattice tests. The counts against the sample size, reference moments, diagrams and individual estimates are still required.
+
+## Construct the local lift at the ordinary query
+
+[The cleared Gaussian witness](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryClearedSource.lean) uses the computed multiplier, paired input lists and local maps. The source tests now follow from the cell shape and positive frame power at an admissible query. [Compensating the projection scale](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianSourceScale.lean) preserves the normalized realification. The selected determinant still uses the unnormalized columns and requires a size estimate.
