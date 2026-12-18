@@ -9010,3 +9010,7 @@ Not constructed: the root, the network data, the equation with the gap family.
 ## Check support and stability for any invariant choice of coordinates
 
 [All nonzero coefficients come from retained translations](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselCutSupport.lean). [A weight fixed by those translations](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianInvariantCut.lean) gives both stability of the restricted range and vanishing between different weight classes. This leaves the weight itself and a basis to construct.
+
+## The tower projection theorems, for any array of residues
+
+`tower_projection_of_projected`, `tower_projection_of_gap_family` and `tower_projection_of_fourier` now take any array Λ' with the hypothesis `arrayImage`, instead of the fixed term `imageArray`. `TowerMatrixBridge` (another session) has its own entrywise image `mappedMatrix`; with the relation as the hypothesis the theorems apply to either term.
