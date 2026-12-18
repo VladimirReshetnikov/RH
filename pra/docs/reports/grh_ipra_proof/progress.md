@@ -8812,3 +8812,7 @@ Compiled alone against the cache built from the tree at `7fb623a1d` plus older o
 ## Eliminate the two families of sampled differences for a specific model
 
 [Use the compressed action as its own comparison model](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianSelfComparison.lean). Every sampled difference vanishes. [Every translated difference](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianSelfTranslation.lean) also vanishes, for any multiplier. This choice still requires the trace and unitarity conditions on that same compression, together with control at the identity and on the full orbit.
+
+## Compute the two rank maps from fixed bases
+
+[The restriction of a lattice stabilizer](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalLatticeRestrictedTuples.lean) gives an invertible tuple on each scalar summand. A basis among the primal and dual rows separates stabilizers. [For the Bessel axes](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitBesselChartBasis.lean) the local basis conditions now suffice for both chart ranks. The required bases must still be supplied.
