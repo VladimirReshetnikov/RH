@@ -9400,3 +9400,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Recover the labels of a retained row
 
 [The sample rank](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitPhaseSamples.lean) recovers the prescribed middle component, upper tail and phase. [The combined index](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitPhaseLabels.lean) orders both components by middle, tail and phase, with the second modulus varying fastest.
+
+## Verify the four-copy frame for the full grid
+
+[The repeated frame](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalGridFrame.lean) has orthonormal columns and projects onto the centered grid in four copies. Its denominator includes the two contrast denominators and the repetition count. Separate middle components preserve the bound.
