@@ -8592,3 +8592,7 @@ For an occupied cell with the row and colour budgets, [short_source_at](../../..
 [TerminalNullCouplingThetaTowerRead](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerRead.lean), `tower_network_read`: the counterpart of `network_read` over (ℤ/q)[Y]/(f(Y)^D − pU), q = p^(2d), X = f(Y). Under `towerProjection` and the scale conditions, the normalized read of the extended source equals the read of the exponential jet with the corrected words `towerWords`. It composes `tower_network_lift` with `word_transfer_read`. The claims row of the tower lift now compares it with `full_network_lift` (agreement of all coordinates modulo p there, of residue jets here).
 
 Compiled alone against a cache built from the tree at `7fb623a1d` plus older objects (not a build at the current head); exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound`.
+
+## Select a short basis in the source
+
+[Pivot columns](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCyclicPivots.lean) retain the bounds on the original columns. [The same independent list](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisSourcePivots.lean) passes the source tests at every prime. It spans the joint space with explicit coordinates and its codimension times the period is at most the number of places times the source dimension. This applies before lifting.
