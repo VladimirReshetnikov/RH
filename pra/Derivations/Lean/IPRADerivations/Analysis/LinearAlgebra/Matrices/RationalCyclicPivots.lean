@@ -31,6 +31,9 @@ def pivotCount (G T W s f : PTm n) := selectedRank G (differences T W s f) s s
 
 def pivotBasis (G T W s f : PTm n) := absorbBasis G zero (differences T W s f) s zero s
 
+ipra_subst pivotCount [selectedRank,RationalOrthogonalBasis.subst_absorbRank,subst_differences]
+ipra_subst pivotBasis [RationalOrthogonalBasis.subst_absorbBasis,subst_differences]
+
 def pivotCoordinates (G T W s d f X l : PTm n) :=
   let r := pivotCount G T W s f
   matMul (RationalIndependentColumns.coordinates G (differences T W s f) s s r)

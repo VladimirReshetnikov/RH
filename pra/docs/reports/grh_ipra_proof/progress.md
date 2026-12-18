@@ -8614,3 +8614,7 @@ Compiled alone against a cache built from the tree at `7fb623a1d` plus older obj
 [TerminalNullCouplingThetaTowerCoefficient](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerCoefficient.lean), `tower_network_coefficient`: the counterpart of `network_coefficient`. In the theory of a generated model the normalized read of the extended source over (ℤ/q)[Y]/(f(Y)^D − pU) at a word and a coordinate is the explicit coefficient of the exponential jet with the corrected words. It composes `tower_network_read` with `word_exponential_read`. The lift, the read and the coefficient of the degree-one chain now have tower counterparts; all assume `towerProjection`.
 
 Compiled alone against a cache built from the tree at `7fb623a1d` plus older objects (not a build at the current head); exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound`.
+
+## Bound the rank of the common basis at the scheduled level
+
+[The prime quantifier](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisSimultaneous.lean) binds only the local frame. [At the selected level](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexSourceBasis.lean) the basis has positive rank `r` with `s ≤ 2r` and `b⁸s ≤ b⁸r + s` for width `s` and base `b`. This uses the shape and numerical guards, independently of any target matrices. A bound for the lifted columns remains open.
