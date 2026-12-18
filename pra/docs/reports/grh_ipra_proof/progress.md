@@ -8946,3 +8946,7 @@ All three modules elaborated alone, exit 0, no warnings, standard axioms.
 ## Separate the coordinate probes from Fourier inversion
 
 [Single-entry trace pairings](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitPointPair.lean) and [unit-vector probes](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitUnitProbe.lean) use only the tuple arithmetic. Their proofs are now available without importing the GRH argument.
+
+## Reduce the two ordinary requests to the average range and uniform determinant tests
+
+[The orbit construction](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryAverageOrbit.lean) uses the normalized input for the reference model. [The conditional theorem `rh_of_average`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryAverageSource.lean) needs a compatible source shape, positive frame power, the column Gram and range equations and the uniform determinant tests at each request. The source width must agree with the trace of the proposed projector. Neither that compatibility nor the determinant estimates have been established for an actual pair of witnesses.
