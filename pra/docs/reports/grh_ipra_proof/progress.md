@@ -9740,3 +9740,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Use one list of scalar corrections at every place
 
 [The chain ratio tests](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeChainRatios.lean) produce the real, tail and prime bounds for one fixed product. The finite estimate reads the two triangular products at each prime and allows different normalization bases with ordered valuations.
+
+## Sum the four contributions for each inverse Gram ratio
+
+[The lift comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeRatio.lean) uses the actual ratio row along with the ramified contribution. The auxiliary reciprocal occurs twice. The comparison bound and the arithmetic family tests remain explicit.
