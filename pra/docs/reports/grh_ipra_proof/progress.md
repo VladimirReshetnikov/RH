@@ -10044,3 +10044,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Share the monic action and cancellation proofs
 
 [Commutation](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicCommutation.lean), [equality of product remainders](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicProductIdentity.lean) and [cancellation](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicCancellation.lean) now live in the polynomial library. Existing determinant proofs can continue importing the old modules.
+
+## Return coefficient lists for products and quotients
+
+[The quotient program](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicQuotientAction.lean) solves the multiplication equation with a regular denominator and returns a flat coefficient list. Reading it back recovers the exact multiplication action.

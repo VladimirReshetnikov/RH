@@ -64,18 +64,23 @@ theorem shaped (F m : PTm n) : Γ ⊢[PRAAx] rowShape (rows F m) m zero := by
   ipra_enter [hi] using [subst_length,subst_entry,subst_rows]
   exact (congrFst (row_at _ _ _ hi)).eqTrans (singleton_length _)
 
-theorem read (F m i : PTm n) (hi : Γ ⊢[PRAAx] lt i m) :
-    Γ ⊢[PRAAx] entry (scalarRows (rows F m) m) i ≐ embed (entry F i) := by
-  let M := matrix (rows F m) m one
+theorem read_cell (F m i : PTm n) (hi : Γ ⊢[PRAAx] lt i m) :
+    Γ ⊢[PRAAx] entry (scalarRows F m) i ≐ embed (cell F i zero) := by
+  let M := matrix F m one
   let z : PTm n := embed scalarZero
-  have h := embedded_row_length (rows F m) m one i hi
+  have h := embedded_row_length F m one i hi
   have start := (qmul_congr (horner_zero (entry M i) z (Γ := Γ)) (.eqRefl z)).eqTrans (qmul_zero_left _)
-  have head : Γ ⊢[PRAAx] entry (entry M i) zero ≐ embed (entry F i) :=
-    (matrix_lookup (rows F m) m one i zero hi (le_refl one)).eqTrans
-      (embed_congr (cell_at F m i hi))
+  have head : Γ ⊢[PRAAx] entry (entry M i) zero ≐ embed (cell F i zero) :=
+    matrix_lookup F m one i zero hi (le_refl one)
   exact (values_lookup M m z i hi).eqTrans
     ((congrAp3 hornerF h (.eqRefl _) (.eqRefl _)).eqTrans
       ((horner_succ _ _ _).eqTrans ((qadd_congr start head).eqTrans (qzero_add _ (embed_canonical _)))))
+
+theorem read (F m i : PTm n) (hi : Γ ⊢[PRAAx] lt i m) :
+    Γ ⊢[PRAAx] entry (scalarRows (rows F m) m) i ≐ embed (entry F i) :=
+  (read_cell _ _ _ hi).eqTrans (embed_congr (cell_at _ _ _ hi))
+
+#print axioms read_cell
 
 theorem same_remainders (P S T m N : PTm n)
     (h : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶
