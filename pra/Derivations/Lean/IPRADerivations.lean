@@ -20340,6 +20340,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRightKernel
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianRangeKernel
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianRangeEnergy
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianRightKernel
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalKernelCorrelation
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianRightMoment
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianMomentApproximation
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianMomentYoung
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianMomentBudget

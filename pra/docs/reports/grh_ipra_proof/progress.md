@@ -8934,3 +8934,7 @@ All three modules elaborated alone, exit 0, no warnings, standard axioms.
 ## Use one signed estimate for the determinant costs
 
 [Combine the three charges](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateVolumeCancellation.lean) over their common denominator before comparing with the combined allowance. This permits a saving in one term to pay for a larger cost in another. The previous three separate estimates suffice by `of_separate`. [The geometry test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexGeometry.lean) now uses this combined inequality.
+
+## Identify the full orbit moment with a conjugation correlation
+
+[Each column of a right invariant kernel](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKernelCorrelation.lean) enumerates every group rank once. Under translation the rank is conjugated. [The full moment](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianRightMoment.lean) is therefore exactly the group order times the correlation of the coefficients.
