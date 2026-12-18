@@ -8716,3 +8716,7 @@ Both elaborated alone, exit 0, no warnings, standard axioms; the completion modu
 ## Construct the local lift at the ordinary query
 
 [The cleared Gaussian witness](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryClearedSource.lean) uses the computed multiplier, paired input lists and local maps. The source tests now follow from the cell shape and positive frame power at an admissible query. [Compensating the projection scale](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianSourceScale.lean) preserves the normalized realification. The selected determinant still uses the unnormalized columns and requires a size estimate.
+
+## Reduce prefix cancellation to permutations and lift counts
+
+[The block sum](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnBlockSum.lean) ranges over a square block and a rectangular block. [Successive permutation averages](../../../Derivations/Lean/IPRADerivations/Combinatorics/PermutationRecurrence.lean) make the first total zero and keep it zero. [The block criterion](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnBlockLifts.lean) applies this when the counts, invariance and perturbation maps are given, and covers empty support separately. Constructing those maps and counts for the actual weight remains open.

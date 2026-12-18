@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **480 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **483 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Main themes
 - [Least witness search](BoundedSyntaxSearch.lean) and [minimum scores](BoundedScoreSearch.lean) compile bounded formulas with parameters to primitive-recursive choices.
@@ -42,7 +42,7 @@ This directory contains **480 Lean modules** providing cross-domain iPRA infrast
 - [Packed row terms](PackedRowTerms.lean) and [key lookup](PackedRowLookup.lean) give a [decoder](PackedRowSelection.lean) for filtered tables with any number of parameters. [Row properties](PackedRowAgreement.lean) hold at the selected index.
 - [Decode a pair of terms](FilteredTripleTerms.lean) into its unique row of a filtered array.
 - [Bound a filtered count by an injection](FilteredInjection.lean) using range and uniqueness only on the retained rows.
-- [Pack residue words](ResidueWords.lean) and recover all digits modulo the base, including exact readback on digits already in range.
+- [Pack residue words](ResidueWords.lean) and recover all digits modulo the base, including exact readback on digits already in range. [Combine digit pairs](WordZip.lean) and [reindex](WordZipReindex.lean) the resulting [signed sums](WordZipSum.lean).
 - [Compare residue lists](ResidueAgreement.lean) at every retained position by equality of the packed words.
 - [Digit insertion](RadixInsert.lean) overwrites a position of a bounded word while preserving every other retained digit.
 - [Rotate a radix digit](RadixRotation.lean) in [a disjoint union of radix boxes](RadixBlocks.lean) and [repeat each entry of a finite table](RepeatedTables.lean) on a consecutive block.
