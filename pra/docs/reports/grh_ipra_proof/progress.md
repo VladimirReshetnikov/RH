@@ -9480,3 +9480,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Compare signed rows on their prime support
 
 [The prime column comparison](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/PrimeLogarithmColumn.lean) only needs the two signed rows ordered on primes below the common cutoff. Its harmonic mesh and horizon do not depend on either row.
+
+## Control an inverse Gram factor by two test pairings
+
+[The projected pairing formula](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/RationalProjectedPairing.lean) works in arbitrary rank. The valuation cost for the projection can be restricted to the span of the right test columns.
