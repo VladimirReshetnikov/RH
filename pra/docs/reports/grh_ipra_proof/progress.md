@@ -9584,3 +9584,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Bound a family of projected determinants
 
 [The projection estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeProjection.lean) uses the cost on the span of the test columns. A common bound at the primes applies to the entire family of negative valuations.
+
+## Charge the difference of the two prime rows
+
+[The transfer estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeDifference.lean) can use the mass of the two tables. [The chosen mesh](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeMass.lean) already covers the original volume row. The comparison row still needs its own estimate.
