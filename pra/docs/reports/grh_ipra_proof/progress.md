@@ -9580,3 +9580,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Factor the Gram determinant of the chain
 
 [The chain formula](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalChainVolume.lean) cancels the common scalar factors and divides out the initial metric. The matrix factors can be noncommuting.
+
+## Bound a family of projected determinants
+
+[The projection estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeProjection.lean) uses the cost on the span of the test columns. A common bound at the primes applies to the entire family of negative valuations.
