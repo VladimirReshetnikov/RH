@@ -1200,6 +1200,7 @@ import IPRADerivations.Algebra.DividedPowers.TowerJetUnit
 import IPRADerivations.Algebra.DividedPowers.TablePowerRule
 import IPRADerivations.Algebra.DividedPowers.TableUnitAnyPrecision
 import IPRADerivations.Algebra.DividedPowers.TowerTableUnit
+import IPRADerivations.Algebra.DividedPowers.TowerUnitsOfResidues
 import IPRADerivations.Algebra.DividedPowers.TableMapFunctor
 import IPRADerivations.Algebra.DividedPowers.ReductionSameTables
 import IPRADerivations.Algebra.DividedPowers.ReductionKernel

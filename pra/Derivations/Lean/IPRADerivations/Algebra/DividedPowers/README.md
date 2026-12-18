@@ -1410,3 +1410,6 @@ constant term is invertible in the residue field is a unit (`tower_jet_unit`).
 is a unit, at any length and modulus. [TableUnitAnyPrecision](TableUnitAnyPrecision.lean) and
 [TowerTableUnit](TowerTableUnit.lean) give the versions from a residue modulo a divisor and over a
 ramified tower packet.
+
+[TowerUnitsOfResidues](TowerUnitsOfResidues.lean): tables and series over a ramified tower packet are
+units as soon as the residues in the field of U₀ and of their constant term are invertible.

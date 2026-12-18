@@ -8067,7 +8067,7 @@ Each module elaborated alone against cached imports, exit 0, no warnings; `#prin
 
 [TowerUnitLiftUnit](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteSeries/TowerUnitLiftUnit.lean), `tower_unit_lift_unit`: an element of (ℤ/p^k)[Y]/(f₀(Y)^D − pU₀) whose residue in the field is invertible is a unit, for any U₀ with a given inverse V in the packet; `tower_unit_lift` had it for a scalar U₀ only. Consequences: `tower_jet_unit_of_inverse` and `tower_table_unit_of_inverse` in [TowerJetUnit](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/TowerJetUnit.lean) and [TowerTableUnit](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/TowerTableUnit.lean), for truncated series and divided-power tables whose constant term is invertible in the residue field.
 
-Not written as one statement: the composition with `tower_parameter_unit`, which constructs V from an inverse of the residue of U₀.
+The composition with `tower_parameter_unit`, which constructs V from an inverse of the residue of U₀, is [TowerUnitsOfResidues](../../../Derivations/Lean/IPRADerivations/Algebra/DividedPowers/TowerUnitsOfResidues.lean): `tower_table_unit_of_residues` and `tower_jet_unit_of_residues` have hypotheses on residues in the field only.
 
 Each module elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gives `propext`, `Classical.choice`, `Quot.sound`; no clash of names in the tree.
 
