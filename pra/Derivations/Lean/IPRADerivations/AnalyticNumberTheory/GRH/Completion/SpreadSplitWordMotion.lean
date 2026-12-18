@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitStep
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitOrbit
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.SpreadSplitStep
 
 /-! The translations used in the correlation sum permute exactly
 the interval of p-ary words. Their inverses and the word length

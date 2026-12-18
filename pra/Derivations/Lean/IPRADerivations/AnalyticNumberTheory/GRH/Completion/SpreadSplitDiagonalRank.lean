@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitDiagonalUnit
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitPhaseLevel
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.SpreadSplitDiagonalUnit
 
 /-! Read the scalar index from the actual character data.
 The lookup uses the chain dimensions already present in the

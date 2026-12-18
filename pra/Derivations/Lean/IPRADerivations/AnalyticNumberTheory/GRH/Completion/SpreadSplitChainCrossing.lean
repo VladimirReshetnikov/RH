@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitChainForm
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitBlockRestriction
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.SpreadSplitChainForm
 
 /-! Across a cut of the chain there is just one possible edge.
 The acceptance equations therefore force all entries crossing

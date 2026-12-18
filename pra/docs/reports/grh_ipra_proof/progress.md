@@ -8286,3 +8286,7 @@ Elaborated alone against cached imports, exit 0, no warnings; `#print axioms` gi
 ## Realification preserves the numerical orbit bound
 
 [Compute adjoint products and the Hilbert–Schmidt norm in paired real coordinates](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRealification.lean). [Repeat a real orbit with fixed group order](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRepeatedOrbit.lean). [The orbit inequality for a complex map supplies the real inequality at twice the dimensions](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalRealOrbit.lean), with the same group order and error scale. The estimate on the original complex sum and the witness construction remain open.
+
+## Recognize the unipotent support and compute its phase
+
+[The slot lookup succeeds exactly on the unipotent subgroup](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitUnipotentSlot.lean). [Grading the block entries](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitChainGrading.lean) makes the chain phase [additive under multiplication and subtractive under relative products](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitUnipotentPhase.lean). The block and phase arithmetic now lives with the modular matrix tuples.

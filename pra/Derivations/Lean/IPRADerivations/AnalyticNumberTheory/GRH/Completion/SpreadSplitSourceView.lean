@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitConjugation
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitViewChange
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.SpreadSplitConjugation
 
 /-! Both matrices in the intertwining identity use the same
 dual test. The original matrix is independent of the chosen

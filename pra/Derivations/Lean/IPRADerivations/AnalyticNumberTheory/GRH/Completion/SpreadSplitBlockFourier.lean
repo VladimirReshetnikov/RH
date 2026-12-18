@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitBlockReturn
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitDetection
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.SpreadSplitBlockReturn
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitLayoutLevel
 
 /-! Fourier inversion for the strict upper block support. Both

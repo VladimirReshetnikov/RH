@@ -439,7 +439,7 @@ on these words satisfy the permutation and affine laws in the
 counting argument for any address table.
 
 If entries on and below the diagonal read zero by construction,
-[$I+A(i)$ belongs to the group](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitUpperLayout.lean).
+[$I+A(i)$ belongs to the group](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitUpperLayout.lean).
 A second table names an entry reading each digit. With these
 two checks the [reverse lookup](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitLayoutSlots.lean)
 recovers the index on the list. It reconstructs the matrix before
@@ -476,10 +476,10 @@ of the strict upper blocks.
 The two lengths add to $n+k$ independently of $b$. These disjoint
 sets exhaust the allowed entries, so the [index](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitBlockIndex.lean)
 has $r(n+k)=a$ positions. Interleave the $s$ places at each
-position. Lean checks the addresses [from digits to entries](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBlockAddresses.lean)
-and [back](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBlockReturn.lean).
+position. Lean checks the addresses [from digits to entries](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitBlockAddresses.lean)
+and [back](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitBlockReturn.lean).
 
-Give the [dual layout](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitComplement.lean)
+Give the [dual layout](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitComplement.lean)
 a digit for every matrix position at every place, $q=sn^2$ in all.
 At $(j,i)$ use zero if $(i,j)$ belongs to the support, and the
 corresponding free digit otherwise. This transpose is required by
@@ -492,7 +492,7 @@ proves the Fourier formula with these layouts.
 
 ## From an accepted basis to the local count
 
-The [chain functional](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitChainForm.lean)
+The [chain functional](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitChainForm.lean)
 has coefficient one along each consecutive chain edge in each
 place. For this normalization the [acceptance test](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBlockRestriction.lean)
 forces the lower blocks of the transformed matrix, one entry at
@@ -532,7 +532,7 @@ in range. In a fibre with the same first vector and last row,
 the pair reference $b$ is common. Use the relative matrix
 $R_i=g_i^{-1}g_b$ in [chain order](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitTurnTable.lean).
 If two such matrices agree at the selected place, then
-[cancellation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitLocalCancel.lean)
+[cancellation](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitLocalCancel.lean)
 recovers equal projections of $g_i$ and $g_j$. Equal projections
 have equal ranks. This [proves separation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitTurnSeparation.lean)
 without requiring the two global representatives to agree elsewhere.
@@ -571,22 +571,22 @@ $$
 
 ## Scalar conjugations
 
-For a nonzero scalar $t$ put the [diagonal](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitDiagonal.lean)
+For a nonzero scalar $t$ put the [diagonal](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitDiagonal.lean)
 entry $t^{2r-j}$ at chain position $j$, numbered from zero.
 All extra coordinates in $K$ use the middle weight $t^r$.
 The same diagonal $D_t$ works at each place. Its powers are units,
-so the [kernel is trivial](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitDiagonalUnit.lean).
+so the [kernel is trivial](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitDiagonalUnit.lean).
 The [selector](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitDiagonalRank.lean) computes its index
 from the parameters already stored with the character.
 
 If $Y=D_t X D_t^{-1}$, the equation $D_t X=Y D_t$ gives
 $w_i X_{ij}=w_j Y_{ij}$ for the diagonal weights $w_i$.
 Zeros are preserved in both directions. We
-[recover the new support code](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitDiagonalSupport.lean)
-from the free entries and [exclude a hit from outside](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitDiagonalOutside.lean)
+[recover the new support code](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitDiagonalSupport.lean)
+from the free entries and [exclude a hit from outside](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitDiagonalOutside.lean)
 by applying the inverse change. Along each chain edge the weights
 differ by one factor of $t$. Summing over the diagonal entries
-and all places gives the [trace identity](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitDiagonalTrace.lean)
+and all places gives the [trace identity](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitDiagonalTrace.lean)
 
 $$
 L(D_t A D_t^{-1})=tL(A)\pmod p.

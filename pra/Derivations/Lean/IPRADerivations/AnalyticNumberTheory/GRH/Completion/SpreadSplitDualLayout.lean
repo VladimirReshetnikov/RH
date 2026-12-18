@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitPairSum
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.SpreadSplitPairSum
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitLayoutStep
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitLayoutPrograms
 

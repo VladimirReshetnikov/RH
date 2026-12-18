@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitDiagonalTrace
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitDiagonalRank
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.SpreadSplitDiagonalTrace
 
 /-! A single trace rule on the original tuple determines
 every sample. It reads one residue on the support and
@@ -26,13 +27,9 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 namespace Dilation
 
-def phase (p r k s x : PTm n) :=
-  tracePair p (dimension r k) s (chainForm p r k s) (block p r k s (slot p r k s x))
-
 def response (Z : PTm 2) (p r k s z x : PTm n) :=
   cut (slot p r k s x) (pw p (upper r k*s)) (inst2 Z (phase p r k s x) z) qzero
 
-ipra_subst phase
 ipra_subst response [pw,subst_ap2]
 
 private theorem at_residue (Z : PTm 2) (z : PTm n) {u v : PTm n} (e : Γ ⊢[PRAAx] u ≐ v) :

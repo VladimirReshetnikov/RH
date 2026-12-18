@@ -1,5 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitPairSum
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitLayoutInverse
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitWordMotion
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.SpreadSplitPairSum
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.SpreadSplitLayoutInverse
 
 /-! Cancel the identity tuple from equal affine images. The
 bounds on both inputs are needed because the stored columns

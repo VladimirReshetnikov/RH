@@ -1,5 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitLayout
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitStepTrace
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitWordMotion
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.SpreadSplitLayout
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.SpreadSplitStepTrace
 
 /-! Translating the word translates every matrix column. There
 is no injectivity hypothesis on the address program, and any

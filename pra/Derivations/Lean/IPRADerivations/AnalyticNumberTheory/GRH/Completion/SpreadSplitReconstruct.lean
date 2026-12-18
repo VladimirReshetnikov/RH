@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitProbePair
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitReturnAddress
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.SpreadSplitReturnAddress
 
 /-! Reconstruct an annihilating tuple from its own entries. At
 a used digit the reverse address supplies the original entry.

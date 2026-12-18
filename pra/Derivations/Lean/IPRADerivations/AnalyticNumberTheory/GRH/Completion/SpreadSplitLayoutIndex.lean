@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitLayoutInverse
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.SpreadSplitLayoutInverse
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitLayoutPrograms
 
 /-! Read the forward and reverse indices on the normalized list

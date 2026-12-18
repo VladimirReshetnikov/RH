@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitComplement
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitPointPair
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.SpreadSplitComplement
 
 /-! Decode equality of two digit positions into equality of their
 places, rows and columns. The indicator version supplies the

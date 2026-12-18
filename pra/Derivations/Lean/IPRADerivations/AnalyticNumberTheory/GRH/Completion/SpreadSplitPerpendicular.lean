@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitComplement
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitPointPair
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.SpreadSplitComplement
 
 /-! The support layout and its computed complement are perpendicular.
 At every transposed pair of positions either the support digit
