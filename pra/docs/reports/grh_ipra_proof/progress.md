@@ -9018,3 +9018,7 @@ Not constructed: the root, the network data, the equation with the gap family.
 ## Restrict the average by a numerical test
 
 [The trace of a sign mask](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalMaskCount.lean) is the filtered count of its nonzero entries. [A test preserved by the retained translations](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselCutKernel.lean) now gives the moment estimate and normalized traces on any orthonormal basis of the cut whose support meets the threshold. This calculation has no separate rank or projector hypotheses.
+
+## Allow separate selections for the ordinary queries
+
+[The ordinary supply guard](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCutKernel.lean) proves the parameter conditions for the cut kernel, including the place count. [The conditional two-query theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCutCaps.lean) accepts an invariant test retaining enough coordinates at each query. Constructing the tests, bases and source shapes and verifying the determinant estimates remain open.
