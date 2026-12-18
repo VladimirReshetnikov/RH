@@ -9984,3 +9984,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Recover the coefficient in the trace recurrence
 
 [The finite grid comparison](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/GaussianCharacteristicCoefficients.lean) reads off the coefficients of the derivative and variation polynomials. [Cancellation by the positive index](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/GaussianCharacteristicNewton.lean) recovers each next coefficient.
+
+## Evaluate local twists in finite monic extensions
+
+[The relative norm bound](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicRelativeNorm.lean) cancels the relative degree in the amount comparison. [The local model](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeMonic.lean) can change the field and representatives with the prime. It still requires coefficient divisibility and integral product tests.

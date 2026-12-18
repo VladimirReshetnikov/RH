@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Polynomials.CompanionMatrices.RationalMonicFamilyNonzero
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeSampleEvaluation
 
 /-! One nonzero value of each of the three reduced factors
@@ -13,33 +14,15 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalLatticeSample
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence_length)
-open GaussianRationalHorner (hornerF horner_succ horner_zero horner_congr_entries qzero evaluate)
-open GaussianRationalPolynomialBuffers (zeros zeros_lookup zeros_prefix)
-open GaussianPolynomialMonicCompanion (rowShape values_lookup values_length)
-open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qmul_zero_left qzero_add)
-open RationalGaussianEmbedding (embed scalarZero embed_canonical)
-open RationalBivariateGaussianEmbedding (embedded_row_length)
-open RationalRowSpanGaussianEmbedding (matrix_lookup)
-open RationalMonicScalarRemainderSpecialization (scalarRows subst_scalarRows)
-open RationalMonicEmbeddingDiagonal (sampledValues sampled_value_at)
-open TerminalQuotientKernel (zeroAt subst_zeroAt at_cell)
+open GaussianRationalHorner (qzero)
+open RationalMonicEmbeddingDiagonal (sampledValues)
+open TerminalQuotientKernel (zeroAt)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open TerminalQuotientDomain (domain)
 open TerminalCrossScalar (shaped)
-open RationalMonicScalarNorm (norm multiplicationMatrix norm_nonzero_of_full_rank)
-open RationalDeterminantPrimeProduct (determinant_numerator_positive)
-open RationalPrimeValuation (nonzero)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem nonzero_norm (F G m : PTm n) (hm : Γ ⊢[PRAAx] le one m)
-    (len : Γ ⊢[PRAAx] length F ≐ m) (hf : Γ ⊢[PRAAx] rowShape F m zero)
-    (hg : Γ ⊢[PRAAx] rowShape G m zero)
-    (d : Γ ⊢[PRAAx] domain F m) (h : Γ ⊢[PRAAx] neg (zeroAt G m)) :
-    Γ ⊢[PRAAx] nonzero (norm F G m) := by
-  have full := TerminalQuotientDomain.full F G m hm len hf hg d h
-  exact determinant_numerator_positive (multiplicationMatrix F G m) m
-    (norm_nonzero_of_full_rank F G m full)
+export LeanProofs.IPRA.Analysis.RationalMonicFamilyProduct (nonzero_norm)
 
 variable (f : TerminalCorrectedGram.Data n)
 
@@ -71,7 +54,6 @@ theorem full_of_three (r B i j k : PTm n) (hm : Γ ⊢[PRAAx] le one f.degree)
   exact full_of_live_factors f r hm d (sample_detects _ _ _ _ hi x)
     (sample_detects _ _ _ _ hj y) (sample_detects _ _ _ _ hk z)
 
-#print axioms nonzero_norm
 #print axioms full_of_live_factors
 #print axioms full_of_three
 

@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **608 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive polynomial algebra and complex root finding (including the Fundamental Theorem of Algebra in iPRA): coefficients, companion matrices, determinants, division, elimination, evaluation, Horner, interpolation, products, root finding, special polynomials, Taylor estimates, translation, and valuations.
+This directory contains **610 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive polynomial algebra and complex root finding (including the Fundamental Theorem of Algebra in iPRA): coefficients, companion matrices, determinants, division, elimination, evaluation, Horner, interpolation, products, root finding, special polynomials, Taylor estimates, translation, and valuations.
 
 [Integer coefficients](Products/RationalIntegerCoefficients.lean) are preserved by convolution and Horner evaluation.
 [Integral buffers](Products/RationalIntegralBuffers.lean) reuse the
@@ -15,7 +15,7 @@ In a monic quotient, [companion steps](CompanionMatrices/RationalIntegralCompani
 give [integral multiplication matrices](CompanionMatrices/RationalIntegralMultiplicationMatrix.lean). [Solve for a quotient](CompanionMatrices/RationalMonicQuotient.lean) using a full-rank denominator. [Compute a monic quotient by one exactly](CompanionMatrices/RationalMonicUnitQuotient.lean). [Transfer a constant weight to the computed quotient](CompanionMatrices/RationalMonicConstantWeight.lean) and [preserve addresses on a prefix](Products/RationalAddressPrefix.lean). [Track its local weight](CompanionMatrices/RationalWeightedQuotient.lean) using a scaled inverse. [Compare signed valuations](CompanionMatrices/RationalQuotientBudget.lean) to account for the denominator. [Use unreduced scalar lists](CompanionMatrices/RationalQuotientInputs.lean) with the reciprocal of two factors. [Use signed valuations](Products/RationalSignedWeights.lean) for products and ratios. [Read coefficient lists by address](Products/RationalAddressScale.lean) and [bound a whole table by one local multiplier](Products/RationalAddressBounds.lean). [Test a polynomial at one coefficient of minimum valuation](Products/RationalCoefficientValuation.lean).
 The [matrix representation](CompanionMatrices/RationalMonicRepresentation.lean)
 and [first column](CompanionMatrices/RationalMonicReadback.lean) recover
-[products modulo the relation](CompanionMatrices/RationalIntegralRemainder.lean). [Read the valuation after two changes of action](CompanionMatrices/RationalMonicActionNorm.lean). [Lower-bound the valuation by coefficient divisibility](CompanionMatrices/RationalMonicNormLower.lean).
+[products modulo the relation](CompanionMatrices/RationalIntegralRemainder.lean). [Read the valuation after two changes of action](CompanionMatrices/RationalMonicActionNorm.lean). [Lower-bound the valuation by coefficient divisibility](CompanionMatrices/RationalMonicNormLower.lean). [Detect a nonzero product from its factors](CompanionMatrices/RationalMonicFamilyNonzero.lean) and [cancel a relative degree](CompanionMatrices/RationalMonicRelativeNorm.lean).
 [Power actions](CompanionMatrices/RationalMonicPowerAction.lean) agree with matrix powers.
 [Replace one characteristic column at a time](CompanionMatrices/GaussianCharacteristicVariation.lean) to obtain the trace recurrence and [differentiate each term](CompanionMatrices/GaussianCharacteristicWordDerivative.lean) for [the derivative formula](CompanionMatrices/GaussianCharacteristicDerivative.lean).
 [Replace a column](CompanionMatrices/GaussianCharacteristicReplacement.lean) in the [polynomial table](CompanionMatrices/GaussianCharacteristicVariationBuffer.lean), [read its coefficients](CompanionMatrices/GaussianCharacteristicCoefficients.lean) and [apply the Newton recurrence](CompanionMatrices/GaussianCharacteristicNewton.lean).
@@ -91,7 +91,7 @@ using [integer rounding](../../Foundations/SignedRounding.lean).
 |---|---:|---|
 | `Annihilators/` | 4 | Polynomial annihilator constructions. |
 | `Coefficients/` | 19 | Finite norms, named coefficients, and coefficient operations/recursions. |
-| `CompanionMatrices/` | 106 | Companion matrix constructions and bounds. |
+| `CompanionMatrices/` | 108 | Companion matrix constructions and bounds. |
 | `Determinants/` | 29 | Coefficient selection, error bounds, rational embeddings, and multilinearity. |
 | `Division/` | 5 | Polynomial division with remainder. |
 | `Elimination/` | 45 | Bivariate Gaussian/rational elimination, Vandermonde, and superelliptic elimination. |
