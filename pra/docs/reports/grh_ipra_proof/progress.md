@@ -10714,3 +10714,7 @@ None of the inputs is produced.
 [TerminalNullCouplingThetaTowerSeriesJet](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerSeriesJet.lean): `matrix_twists_of_packet_series`, `tower_projected_jet_of_series_rows`, `original_jet_of_series_rows`, `comparison_of_series_rows`. The twist relation at each form is replaced by one `seriesTest` on the curve series over the tower packet. `tower_projected_jet_of_matrix_core` takes the twist relations only for 1 ≤ d.
 
 Inputs left: reduced rows per form in the residue packet, the order condition, the slope check, the test on the curve series, the entry equality with its integrality bound. The criteria prove the integral twist over their own packets; transporting it to the tower packet is not done.
+
+## From cyclotomic distances to determinant costs
+
+[The power estimates](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/Valuations/CyclotomicPowers/Norm.lean) now apply to the matrix valuation of the chosen root. For commuting coefficients each selected determinant is nonzero and its normalized valuation is at most the prescribed row cost plus the reciprocal precision.

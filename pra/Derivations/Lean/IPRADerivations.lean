@@ -23334,6 +23334,7 @@ import IPRADerivations.Analysis.Polynomials.Valuations.CyclotomicPowers.Aggregat
 import IPRADerivations.Analysis.Polynomials.Valuations.CyclotomicPowers.Evaluation
 import IPRADerivations.Analysis.Polynomials.Valuations.CyclotomicPowers.Transfer
 import IPRADerivations.Analysis.Polynomials.Valuations.CyclotomicPowers.Specialization
+import IPRADerivations.Analysis.Polynomials.Valuations.CyclotomicPowers.Norm
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.GaussianRationalAbel
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.WeightedSums.GaussianMonotoneDropSum
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.WeightedSums.GaussianCenteredProduct
@@ -23422,6 +23423,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLatticeGaugeDetermin
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLatticeTransfer
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalCyclotomicDeterminant
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalCyclotomicGenerator
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalCyclotomicRadius
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalCyclotomicUnits
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalCyclotomicGauge
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalCyclotomicTower
