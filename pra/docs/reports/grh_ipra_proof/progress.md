@@ -9592,3 +9592,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Cancel fixed factors at each prime
 
 [The ratio formula](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalChainValuation.lean) reads the valuation of two chain determinants as the dimension times the scalar valuation and the sum of individual ratio valuations. Equality of the two products of normalizations suffices.
+
+## Price the product at the chosen mesh
+
+[The combined estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeProduct.lean) uses the scalar count and the indexed lift estimate at the computed clocks. It leaves one full height unit per target dimension for a single rational transfer.
