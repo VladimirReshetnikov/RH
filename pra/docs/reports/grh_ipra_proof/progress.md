@@ -10850,3 +10850,7 @@ Inputs of `comparison_of_section_rows` that concern the curve: the correction ma
 ## Signed labels in the doubled list
 
 [The literal lookup](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexLiteralLabels.lean) verifies that the extended dictionary reads the same integer from a polynomial and its partner. This holds at every sample and uses only the list layout and the bounds on the integer parts.
+
+## Hyperplane cancellation
+
+[The hyperplane radical](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnHyperplaneRadical.lean) has zero translated sum on either side in every dimension at least two. For a general split, [the block swap](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnDualCoset.lean) reduces the question to a prefix of at most half the dimension.
