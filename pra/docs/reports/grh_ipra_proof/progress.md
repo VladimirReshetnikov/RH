@@ -9328,3 +9328,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Reduce the two determinant tests to signed class-one comparisons
 
 [The scheduled mesh](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateClassBalance.lean) absorbs the prime error. [An integer log bound on one squared length](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexClassRate.lean) suffices. [The conditional RH theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryClassPrice.lean) takes two signed comparisons using the original column maxima. Both comparisons remain open and are sufficient conditions only.
+
+## Compute the seed column bound
+
+[The seed metric](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisSeedMetric.lean) on the empty diagram is the identity. Its initial columns have squared length at most one. [Scaled isometries](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalScaledCandidates.lean) transport that estimate.
