@@ -8596,3 +8596,7 @@ Compiled alone against a cache built from the tree at `7fb623a1d` plus older obj
 ## Select a short basis in the source
 
 [Pivot columns](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalCyclicPivots.lean) retain the bounds on the original columns. [The same independent list](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisSourcePivots.lean) passes the source tests at every prime. It spans the joint space with explicit coordinates and its codimension times the period is at most the number of places times the source dimension. This applies before lifting.
+
+## Extend an independent prefix to a full basis
+
+[Count full completions](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCompletions.lean) from a fixed prefix and [choose one at a specified rank](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnBases.lean). [Recover the input coordinates](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCoordinates.lean) by inverting a completion. This supplies the left inverse needed for the block cancellation in [primary norms](primary_frames.md).
