@@ -104,6 +104,68 @@ theorem computed_of_hom_euler (φ₀ : PTm 2) (s : CurveBranch) (l f : PTm 2)
       (item ctx 3) corr.andE₁ corr.andE₂.andE₁ (item ctx 5) (item ctx 6) (item ctx 7)
       (item ctx 8) (item ctx 9) (item ctx 10))
 
+/-- The same with the Euler tests required only for `1 ≤ d`, the case in which they are used. -/
+theorem tower_projected_jet_of_euler_core (s : CurveBranch) (a₀ v : FamilyNetwork 1) (gen : Generated M x)
+    (l g Gt : PTm 2)
+    (b F G₀ N₀ D I E c S T U V d S₀ μ H e B k y Cc Xc Cr r hh z : PTm 1)
+    (hv : v = curveNetwork s a₀ H d)
+    (hp : prime v.p ∈ theory M x) (valid : s.guard v.p ∈ theory M x)
+    (hF : le two F ∈ theory M x) (hFD : (D * c ≐ F) ∈ theory M x) (size : lt (succ F) N₀ ∈ theory M x)
+    (hG : le two G₀ ∈ theory M x) (hGI : (I * c ≐ G₀) ∈ theory M x) (hIE : (I + E ≐ D) ∈ theory M x)
+    (hcN : lt c N₀ ∈ theory M x) (hI : le one I ∈ theory M x) (hc : le two c ∈ theory M x)
+    (hμ : le I (pw v.p μ) ∈ theory M x)
+    (inv : (coeffMul (pw v.p (d+d)) F
+      (generatorRelation (pw v.p (d+d)) F
+        (substitutionVector (pw v.p (d+d)) F N₀ (fieldSequence v.p c N₀) D (coeffScale (pw v.p (d+d)) F v.p U))) S U V ≐
+      coeffUnit (pw v.p (d+d)) F
+        (generatorRelation (pw v.p (d+d)) F
+        (substitutionVector (pw v.p (d+d)) F N₀ (fieldSequence v.p c N₀) D (coeffScale (pw v.p (d+d)) F v.p U))) S) ∈ theory M x)
+    (hdiv : dvd H (WordField.size v.p c) ∈ theory M x)
+    (sq : (H*e ≐ B*B) ∈ theory M x) (hB : neg (dvd v.p B) ∈ theory M x) (hk : neg (dvd v.p k) ∈ theory M x)
+    (rows : homCurveInputs (composeBody projectBody packedEvalBody) s (theory M x) g (pw v.p (d+d)) F v.p G₀
+      (generatorRelation v.p G₀ (substitutionVector v.p G₀ N₀ (fieldSequence v.p c N₀) I (coeffZero v.p G₀))) T
+      (pairT (pairT v.p F) (packedEvalData v.p G₀
+        (generatorRelation v.p G₀ (substitutionVector v.p G₀ N₀ (fieldSequence v.p c N₀) I (coeffZero v.p G₀))) T
+        (MonicBasis.basis v.p G₀ one) F))
+      d (volume v.Q b v.m)
+        (fourierForms v.p G₀
+          (generatorRelation v.p G₀ (substitutionVector v.p G₀ N₀ (fieldSequence v.p c N₀) I (coeffZero v.p G₀))) T
+          (packedEval v.p G₀
+          (generatorRelation v.p G₀ (substitutionVector v.p G₀ N₀ (fieldSequence v.p c N₀) I (coeffZero v.p G₀))) T
+          (coeffPower v.p G₀
+            (generatorRelation v.p G₀ (substitutionVector v.p G₀ N₀ (fieldSequence v.p c N₀) I (coeffZero v.p G₀))) T
+            (MonicBasis.basis v.p G₀ one) (pw v.p μ)) c (fieldRoot v.p c S₀ H))
+          H v.Q b v.m (ReducedResidues.labels H) (frameInverse v.p B k))
+        ((b*v.m)*H) Cc Xc y)
+    (hD : le one D ∈ theory M x)
+    (tests : le one d ∈ theory M x → eulerInputs s (theory M x) l g v.p (d+d) F
+      (towerRelation v d F N₀ (fieldSequence v.p c N₀) D U) S
+      (towerParameter v d F N₀ (fieldSequence v.p c N₀) D c S U) d (volume v.Q b v.m) ((b*v.m)*H) r hh z y)
+    (ints : ∀ j : PTm 1, degreeWord d (volume v.Q b v.m) j d ∈ theory M x →
+      integral v.p (multiply (natCode (pw v.p (d+quo d D))) (inst2 Gt j (var 0))) ∈ theory M x)
+    (top : ∀ j : PTm 1, degreeWord d (volume v.Q b v.m) j d ∈ theory M x →
+      (entry (residualProduct
+            (curveProgram l v.p (d+d) F
+              (towerRelation v d F N₀ (fieldSequence v.p c N₀) D U) S
+              (towerParameter v d F N₀ (fieldSequence v.p c N₀) D c S U) d (volume v.Q b v.m) r hh z)
+            (pw v.p (d+d)) F
+            (towerRelation v d F N₀ (fieldSequence v.p c N₀) D U) S v.p d (volume v.Q b v.m) Cr ((b*v.m)*H)
+            (fourierWeights H b v.m (e*(k*k))) (var 0))
+          (FiniteSeries.wordIndex d (volume v.Q b v.m) j d) ≐
+        blockCoefficient v.p (d+d) F
+          (towerRelation v d F N₀ (fieldSequence v.p c N₀) D U) S
+          (towerParameter v d F N₀ (fieldSequence v.p c N₀) D c S U) U d (quo d D) (rem d D)
+          (inst2 Gt j (var 0))) ∈ theory M x) :
+    towerProjectedJet v (theory M x) b D I d Gt := by
+  refine tower_projected_jet_of_computed_core s a₀ v gen l g Gt b F G₀ N₀ D I E c S T U V d S₀ μ H
+    e B k y Cc Xc Cr r hh z hv hp valid hF hFD size hG hGI hIE hcN hI hc hμ inv hdiv sq hB hk rows hD (fun hd => ?_) ints top
+  have ctx := prepend hp (prepend hd (prepend hF (by simp [Uses] : Uses (theory M x) [])))
+  have hq := le_trans (item ctx 0).andE₁ (le_base_pw (le_trans (item ctx 1) (le_add_right d d)))
+  exact computed_of_hom_euler _ s l g v.p F _ S _ d _ _ r hh z y _ _ _ _ _ _ Cc Xc hp valid hd
+    (close (maximal M x) ctx (le_trans Common.one_le_two (item ctx 2)))
+    (close (maximal M x) ctx (generator_relation_lt _ F _ (le_trans Common.one_le_two hq)))
+    rows (tests hd)
+
 /-- The projection data over the tower from curve rows and the Euler tests. -/
 theorem tower_projected_jet_of_euler_rows (s : CurveBranch) (a₀ v : FamilyNetwork 1) (gen : Generated M x)
     (l g Gt : PTm 2)
@@ -156,15 +218,10 @@ theorem tower_projected_jet_of_euler_rows (s : CurveBranch) (a₀ v : FamilyNetw
           (towerRelation v d F N₀ (fieldSequence v.p c N₀) D U) S
           (towerParameter v d F N₀ (fieldSequence v.p c N₀) D c S U) U d (quo d D) (rem d D)
           (inst2 Gt j (var 0))) ∈ theory M x) :
-    towerProjectedJet v (theory M x) b D I d Gt := by
-  refine tower_projected_jet_of_computed_core s a₀ v gen l g Gt b F G₀ N₀ D I E c S T U V d S₀ μ H
-    e B k y Cc Xc Cr r hh z hv hp valid hF hFD size hG hGI hIE hcN hI hc hμ inv hdiv sq hB hk rows hD (fun hd => ?_) ints top
-  have ctx := prepend hp (prepend hd (prepend hF (by simp [Uses] : Uses (theory M x) [])))
-  have hq := le_trans (item ctx 0).andE₁ (le_base_pw (le_trans (item ctx 1) (le_add_right d d)))
-  exact computed_of_hom_euler _ s l g v.p F _ S _ d _ _ r hh z y _ _ _ _ _ _ Cc Xc hp valid hd
-    (close (maximal M x) ctx (le_trans Common.one_le_two (item ctx 2)))
-    (close (maximal M x) ctx (generator_relation_lt _ F _ (le_trans Common.one_le_two hq)))
-    rows tests
+    towerProjectedJet v (theory M x) b D I d Gt :=
+  tower_projected_jet_of_euler_core s a₀ v gen l g Gt b F G₀ N₀ D I E c S T U V d S₀ μ H e B k y
+    Cc Xc Cr r hh z hv hp valid hF hFD size hG hGI hIE hcN hI hc hμ inv hdiv sq hB hk rows hD
+    (fun _ => tests) ints top
 
 /-- The original jet test from curve rows and the Euler tests. -/
 theorem original_jet_of_euler_rows (s : CurveBranch) (a₀ v : FamilyNetwork 1) (gen : Generated M x)
@@ -290,6 +347,7 @@ theorem comparison_of_euler_rows (s : CurveBranch) (a₀ v : FamilyNetwork 1) (g
   exact comparison_of_tower_jet (curveNetwork s a₀ H d) gen b D I C d Gt hp perm hs jet
 
 #print axioms computed_of_hom_euler
+#print axioms tower_projected_jet_of_euler_core
 #print axioms tower_projected_jet_of_euler_rows
 #print axioms original_jet_of_euler_rows
 #print axioms comparison_of_euler_rows

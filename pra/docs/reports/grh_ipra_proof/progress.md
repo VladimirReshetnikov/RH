@@ -10612,3 +10612,9 @@ The curve rows, the Euler tests, the integrality bound and the entry equality ar
 ## Iterate a squared column estimate at a common scale
 
 [The chain theorem](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Gram/GaussianColumnChain.lean) uses quantifier-free induction on a Boolean test for all current columns. A transition adds the input squared-length cost, twice the coefficient cost, and three ticks for exponential rounding. The final table may use an initial part of the output.
+
+## The slope and matrix stages over the tower
+
+[TerminalNullCouplingThetaTowerMatrixJet](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullCouplingThetaTowerMatrixJet.lean): `euler_of_hom_slope`, `homReducedRows`, `hom_curve_inputs_of_reduced`, `slope_inputs_of_packet_matrix`, `tower_projected_jet_of_matrix_rows`, `original_jet_of_matrix_rows`, `comparison_of_matrix_rows`. For the forms of a matrix over the tower packet: reduced rows in the residue packet, one slope check for the whole matrix, a twist relation at each form, the integrality bound and the entry equality give the comparison. `tower_projected_jet_of_euler_core` takes the Euler tests only for 1 ≤ d.
+
+None of the inputs is produced. The seed and twist-cycle stages are not written over the tower.
