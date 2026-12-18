@@ -9604,3 +9604,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Use the original mesh for a common multiplier
 
 [The scheduled transfer](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeTransfer.lean) costs one height unit per target dimension. It accepts either an unsigned mass bound on the signed table or a logarithmic estimate on a nonnegative majorant. The denominator still needs coverage.
+
+## Recover the scheduled volume clause from the product
+
+[The volume payment](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckePayment.lean) takes a scalar family and an indexed lift test. A single logarithmic comparison, denominator cutoff, valuation comparison and table size bound suffice for the whole product. These data still have to be supplied for the actual chain.
