@@ -88,7 +88,7 @@ variable (d : MonicInputs) (f : Data 1) (q p m N : PTm 1) (R : ZB)
 def fixedTests :=
   let b := LocalField.same f
   let P := (d.inputs b f).power N
-  d.U.rawLevels d.X d.Y d.T d.T' R f.columnCount m (f.degree*P) N
+  d.U.chargedLevels d.X d.Y R f.columnCount m (f.degree*P) N
     (d.volumeTest b f m) (d.pairs b f q p m N)
 
 theorem fixed_tests (hm : Γ ⊢[PRAAx] le two m) (hd : Γ ⊢[PRAAx] le one f.degree)
@@ -97,7 +97,7 @@ theorem fixed_tests (hm : Γ ⊢[PRAAx] le two m) (hd : Γ ⊢[PRAAx] le one f.d
     (h : Γ ⊢[PRAAx] d.fixedTests f q p m N R) :
     Γ ⊢[PRAAx] (d.inputs (LocalField.same f) f).tests f q p m N R := by
   apply d.to_tests (LocalField.same f) f _ _ q p m N R hm hd
-  dsimp only [tests,SignedPrimeHeight.LiftComparison.rawLevels]
+  dsimp only [tests,SignedPrimeHeight.LiftComparison.chargedLevels]
   ipra_enter [hi,hp]
   have t := (h.allOpen.wk.wk.impE hi).impE hp
   ipra_rcases t as ⟨hx,hy,same,weight,steps,images⟩

@@ -116,7 +116,8 @@ theorem matrices_of_units (A : Family)
   have t := (h.allOpen.wk.wk.impE hi).impE hp
   ipra_rcases t as ⟨left,right,read,images⟩
   exact .andI left (.andI right (.andI (Fiber.initial_units m aX aY) (.andI read
-    (.andI (W.ratios.norms_of_units A m S hp cX qX cY qY) images))))
+    (.andI (W.ratios.norms_of_units A m S hp cX qX cY qY)
+      (RationalLiftCompression.Lift.charges_of_image hp images)))))
 
 theorem chain_of_units (A : Family)
     (aX : W.X.diagram.A = scalarOne) (cX : W.X.diagram.C = scalarOne) (qX : W.X.q = scalarOne)

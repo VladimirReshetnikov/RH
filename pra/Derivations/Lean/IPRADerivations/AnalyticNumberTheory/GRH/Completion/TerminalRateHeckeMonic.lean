@@ -86,7 +86,7 @@ def pairs :=
 
 def tests :=
   let P := (d.inputs b a).power N
-  d.U.rawLevels d.X d.Y d.T d.T' R a.columnCount m (a.degree*P) N
+  d.U.chargedLevels d.X d.Y R a.columnCount m (a.degree*P) N
     (b.reads a.degree G V ⋏ d.volumeTest b a m) (d.pairs b a q p m N)
 
 theorem at_prime (hp : Δ ⊢[PRAAx] prime (var 0))
@@ -95,14 +95,14 @@ theorem at_prime (hp : Δ ⊢[PRAAx] prime (var 0))
     (hy : Δ ⊢[PRAAx] d.Y.conditions a.columnCount m)
     (read : Δ ⊢[PRAAx] b.reads a.degree G V ⋏ d.volumeTest b a m)
     (slots : Δ ⊢[PRAAx] d.pairs b a q p m N)
-    (images : Δ ⊢[PRAAx] d.U.rawImages d.X d.Y d.T d.T' R m (a.degree*(d.inputs b a).power N)) :
+    (images : Δ ⊢[PRAAx] d.U.charged d.X.fiber d.Y.fiber R m (a.degree*(d.inputs b a).power N)) :
     let x := d.inputs b a
     let P := x.power N
     let D := a.degree
     Δ ⊢[PRAAx] NormList.amountBoundAt d.X d.Y m D V ⋏
       x.F.check q p D P (divide (d.X.scalar m) (d.Y.scalar m)) (Syn.shift D) one ⋏
       x.H.check q p D P G one two := by
-  have nz := d.U.nonzero_ratios d.X d.Y hp hm hx hy images
+  have nz := d.U.nonzero_charged d.X d.Y hp hm hx hy images
   have data := read.andE₁
   dsimp only [LocalField.reads] at data
   ipra_rcases data as ⟨hd,field,modulus,aux,vol⟩
@@ -120,7 +120,7 @@ theorem at_prime (hp : Δ ⊢[PRAAx] prime (var 0))
 theorem to_tests (hm : Γ ⊢[PRAAx] le two m) (hD : Γ ⊢[PRAAx] le one a.degree)
     (h : Γ ⊢[PRAAx] d.tests b a G V q p m N R) :
     Γ ⊢[PRAAx] (d.inputs b a).testsAt a G V q p m N R := by
-  dsimp only [NormInputs.testsAt,LiftComparison.rawLevels]
+  dsimp only [NormInputs.testsAt,LiftComparison.chargedLevels]
   refine .andI ?_ ?_
   all_goals
     ipra_enter [hi,hp] with [hm,hD]

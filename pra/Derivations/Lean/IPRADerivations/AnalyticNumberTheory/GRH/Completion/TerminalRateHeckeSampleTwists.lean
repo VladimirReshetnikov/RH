@@ -28,7 +28,7 @@ def twistTests :=
   let b := LocalField.fromTwist a z
   let D := a.degree
   let ref := constant (divide (d.X.scalar m) (d.Y.scalar m)) (b.size D)
-  d.U.rawLevels d.X d.Y d.T d.T' R a.columnCount m (D*b.power N) N
+  d.U.chargedLevels d.X d.Y R a.columnCount m (D*b.power N) N
     (LocalField.denominators a z ⋏ (d.monic b a N).volumeTest b a m)
     (d.F.tests b D ref one q p ⋏ d.H.tests b D (b.A D) two q p)
 
@@ -42,7 +42,7 @@ theorem sample_tests (f : TerminalTraceGram.Data 1) (L tail r : PTm 1)
   have hd : Γ ⊢[PRAAx] le one y.degree := field.andE₁
   have live := (unit_live f L tail r hd).andE₂
   have base := LocalField.sample_reads (unitData f L) (withUnitEntry f L tail) r _ _ field live live
-  dsimp only [tests,LiftComparison.rawLevels]
+  dsimp only [tests,LiftComparison.chargedLevels]
   ipra_enter [hi,hp] with [hd]
   have t := (h.allOpen.wk.wk.impE hi).impE hp
   ipra_rcases t as ⟨hx,hy,same,read,slots,images⟩

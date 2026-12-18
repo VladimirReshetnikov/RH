@@ -65,7 +65,14 @@ theorem images_of_raw (hx : Δ ⊢[PRAAx] X.conditions v m) (hy : Δ ⊢[PRAAx] 
   exact Lift.image_of_raw ((X.initial_regular hx).allOpen.wk.impE Prf.hyp0)
     ((Y.initial_regular hy).allOpen.wk.impE Prf.hyp0) a.andE₁ a.andE₂.andE₁ a.andE₂.andE₂
 
-theorem level_point_of_raw (hm : Δ ⊢[PRAAx] le two (Syn.shift m))
+theorem charged_of_images (hp : Δ ⊢[PRAAx] Primes.prime (var 0))
+    (hx : Δ ⊢[PRAAx] X.conditions v m) (hy : Δ ⊢[PRAAx] Y.conditions v m)
+    (h : Δ ⊢[PRAAx] W.rawImages X Y T T' R m S) :
+    Δ ⊢[PRAAx] W.charged X.fiber Y.fiber R m S :=
+  Lift.charges_of_image hp (W.images_of_raw X Y hx hy h)
+
+theorem level_point_of_raw (hp : Δ ⊢[PRAAx] Primes.prime (var 0))
+    (hm : Δ ⊢[PRAAx] le two (Syn.shift m))
     (hx : Δ ⊢[PRAAx] X.conditions v m) (hy : Δ ⊢[PRAAx] Y.conditions v m)
     (same : Δ ⊢[PRAAx] rationalEq (scalarProduct X.A (Syn.shift m) X.key)
       (scalarProduct Y.A (Syn.shift m) Y.key))
@@ -73,10 +80,11 @@ theorem level_point_of_raw (hm : Δ ⊢[PRAAx] le two (Syn.shift m))
     (h : Δ ⊢[PRAAx] W.rawImages X Y T T' R m S) :
     Δ ⊢[PRAAx] W.levelPoint X Y R v m S read test :=
   .andI hm (.andI hx (.andI hy (.andI same
-    (.andI volume (.andI slots (W.images_of_raw X Y hx hy h))))))
+    (.andI volume (.andI slots (W.charged_of_images X Y hp hx hy h))))))
 
 #print axioms LevelModel.initial_regular
 #print axioms images_of_raw
+#print axioms charged_of_images
 #print axioms level_point_of_raw
 
 end LiftComparison

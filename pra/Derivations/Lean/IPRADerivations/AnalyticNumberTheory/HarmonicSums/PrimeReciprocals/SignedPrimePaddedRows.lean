@@ -77,16 +77,25 @@ theorem reserve_images {L : Lift 2} {P : Partner 2} {D D' t t' : PTm 2}
   exact .andI g (.andI g' (.andI ρ (.andI M (.andI a (.andI b (.andI c
     (.andI q (.andI f (.andI v (.andI pair (zle_congr rfl (weighted_reserve _ _ _ _ _).symm cost)))))))))))
 
+theorem reserve_charged {U : LiftComparison} {X Y : SignedPrimeHeight.Fiber}
+    {D : List (Fm PTm 2)} {m S : PTm 1} (W : ZB)
+    (h : D ⊢[PRAAx] U.charged X Y R m S) :
+    D ⊢[PRAAx] U.charged X Y (reserve R W) m S := by
+  refine .andI h.andE₁ (.andI h.andE₂.andE₁ (.allI (.impI ?_)))
+  have cost := h.andE₂.andE₂.allOpen.wk.impE Prf.hyp0
+  exact zle_congr rfl (weighted_reserve _ _ _ _ _).symm cost
+
 theorem reserve_matrices {U : LiftComparison} {m v S : PTm 1} {test : Fm PTm 2} (W : ZB)
     (h : Γ ⊢[PRAAx] U.matrices V R v m S N test) :
     Γ ⊢[PRAAx] U.matrices V (reserve R W) v m S N test := by
   refine .allI (.impI (.impI ?_))
   have e := (h.allOpen.wk.wk.impE Prf.hyp1).impE Prf.hyp0
   ipra_rcases e as ⟨a,b,c,d,t,i⟩
-  exact .andI a (.andI b (.andI c (.andI d (.andI t (reserve_images W i)))))
+  exact .andI a (.andI b (.andI c (.andI d (.andI t (reserve_charged W i)))))
 
 #print axioms padded_size
 #print axioms reserve_majorant
+#print axioms reserve_charged
 #print axioms reserve_matrices
 
 end LeanProofs.IPRA.AnalyticNumberTheory.SignedPrimePadding

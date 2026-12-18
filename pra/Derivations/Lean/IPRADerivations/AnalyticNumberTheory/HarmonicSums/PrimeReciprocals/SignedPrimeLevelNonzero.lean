@@ -34,19 +34,27 @@ theorem LevelModel.nonzero_values (X : LevelModel) (hp : Δ ⊢[PRAAx] prime (va
   exact .andI (congr_value _ _ _ hp t.andE₂.andE₂.andE₁ (rationalEq_symm (X.scalar_read hm))).andE₁
     (congr_value _ _ _ hp b.andE₁ (rationalEq_symm (X.amount_read hm hx))).andE₁
 
+theorem LiftComparison.nonzero_charged (W : LiftComparison) (X Y : LevelModel)
+    (hp : Δ ⊢[PRAAx] prime (var 0)) (hm : Δ ⊢[PRAAx] le two (Syn.shift m))
+    (hx : Δ ⊢[PRAAx] X.conditions v m) (hy : Δ ⊢[PRAAx] Y.conditions v m)
+    (h : Δ ⊢[PRAAx] W.charged X.fiber Y.fiber R m S) :
+    Δ ⊢[PRAAx] nonzero (divide (X.scalar m) (Y.scalar m)) ⋏
+      nonzero (divide (X.amount m) (Y.amount m)) := by
+  have x := X.nonzero_values hp hm hx h.andE₁
+  have y := Y.nonzero_values hp hm hy h.andE₂.andE₁
+  exact .andI (value_divide _ _ _ hp x.andE₁ y.andE₁).andE₁
+    (value_divide _ _ _ hp x.andE₂ y.andE₂).andE₁
+
 theorem LiftComparison.nonzero_ratios (W : LiftComparison) (X Y : LevelModel)
     (hp : Δ ⊢[PRAAx] prime (var 0)) (hm : Δ ⊢[PRAAx] le two (Syn.shift m))
     (hx : Δ ⊢[PRAAx] X.conditions v m) (hy : Δ ⊢[PRAAx] Y.conditions v m)
     (h : Δ ⊢[PRAAx] W.rawImages X Y T T' R m S) :
     Δ ⊢[PRAAx] nonzero (divide (X.scalar m) (Y.scalar m)) ⋏
-      nonzero (divide (X.amount m) (Y.amount m)) := by
-  have reg := Lift.charges_of_image hp (W.images_of_raw X Y hx hy h)
-  have x := X.nonzero_values hp hm hx reg.andE₁
-  have y := Y.nonzero_values hp hm hy reg.andE₂.andE₁
-  exact .andI (value_divide _ _ _ hp x.andE₁ y.andE₁).andE₁
-    (value_divide _ _ _ hp x.andE₂ y.andE₂).andE₁
+      nonzero (divide (X.amount m) (Y.amount m)) :=
+  W.nonzero_charged X Y hp hm hx hy (W.charged_of_images X Y hp hx hy h)
 
-#print axioms LevelModel.nonzero_values
 #print axioms LiftComparison.nonzero_ratios
+#print axioms LevelModel.nonzero_values
+#print axioms LiftComparison.nonzero_charged
 
 end LeanProofs.IPRA.AnalyticNumberTheory.SignedPrimeHeight

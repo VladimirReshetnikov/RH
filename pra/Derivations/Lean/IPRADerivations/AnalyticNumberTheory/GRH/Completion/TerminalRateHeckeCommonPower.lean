@@ -63,7 +63,7 @@ def testsAt (a : Data 1) (G V : PTm 2) (q p m N : PTm 1) (R : ZB) :=
   let P := d.power N
   let read := NormList.amountBoundAt d.X d.Y m D V
   let steps := d.F.check q p D P (divide (d.X.scalar m) (d.Y.scalar m)) (Syn.shift D) one
-  d.U.rawLevels d.X d.Y d.T d.T' R a.columnCount m (D*P) N read steps ⋏
+  d.U.chargedLevels d.X d.Y R a.columnCount m (D*P) N read steps ⋏
     Fm.all (lt (var 0) (Syn.shift N) ⟶ prime (var 0) ⟶
       d.H.check q p D P G one two)
 
@@ -72,7 +72,7 @@ theorem comparisonsAt (a : Data 1) (G V : PTm 2) (q p m N : PTm 1) (R : ZB)
     Γ ⊢[PRAAx] (d.models N).comparisonsAt a (d.power N) q p m N G V R := by
   dsimp only [NormModels.comparisonsAt,models,NormSlotData.slots]
   refine .andI ?_ ?_
-  · dsimp only [LiftComparison.rawLevels]
+  · dsimp only [LiftComparison.chargedLevels]
     ipra_enter [hi,hp]
     have z := (h.andE₁.allOpen.wk.wk.impE hi).impE hp
     ipra_rcases z as ⟨hx,hy,same,read,data,images⟩

@@ -10658,3 +10658,7 @@ None of the inputs is produced. The seed and twist-cycle stages are not written 
 ## A concrete cyclotomic action
 
 [The first shift](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalCyclotomicGenerator.lean) of the integral cyclotomic basis supplies the action in primitive degree at every positive level. The geometric sum supplies both the period and the required vanishing.
+
+## Use the level determinants directly
+
+[The direct tests](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeDeterminantPrices.lean) use the determinants and the same rational multiplier. The older geometric data imply the direct tests and dominate the resulting charges at each fixed mesh. The main theorem uses the exact rows and still requires the signed comparison at its computed mesh.

@@ -92,7 +92,7 @@ def inputs := (d.monic b a N).inputs b a
 def tests :=
   let D := a.degree
   let ref := constant (divide (d.X.scalar m) (d.Y.scalar m)) (b.size D)
-  d.U.rawLevels d.X d.Y d.T d.T' R a.columnCount m (D*b.power N) N
+  d.U.chargedLevels d.X d.Y R a.columnCount m (D*b.power N) N
     (b.reads D G V ⋏ (d.monic b a N).volumeTest b a m)
     (d.F.tests b D ref one q p ⋏ d.H.tests b D (b.A D) two q p)
 
@@ -100,7 +100,7 @@ theorem to_tests (hm : Γ ⊢[PRAAx] le two m) (hd : Γ ⊢[PRAAx] le one a.degr
     (h : Γ ⊢[PRAAx] d.tests b a G V q p m N R) :
     Γ ⊢[PRAAx] (d.inputs b a N).testsAt a G V q p m N R := by
   apply (d.monic b a N).to_tests b a G V q p m N R hm hd
-  dsimp only [MonicInputs.tests,LiftComparison.rawLevels]
+  dsimp only [MonicInputs.tests,LiftComparison.chargedLevels]
   ipra_enter [hi,hp] with [hd]
   have t := (h.allOpen.wk.wk.impE hi).impE hp
   ipra_rcases t as ⟨hx,hy,same,read,slots,images⟩

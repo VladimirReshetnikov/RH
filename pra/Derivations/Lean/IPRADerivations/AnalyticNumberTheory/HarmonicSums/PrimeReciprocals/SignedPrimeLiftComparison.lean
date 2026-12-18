@@ -24,7 +24,7 @@ open RationalDivision (divide)
 open RationalLiftCompression (Lift Partner)
 open RationalLogarithmRate (scalarFactors regular_of_scalarFactors)
 open RationalPrimeValuation (value)
-open RationalProductValues (regular subst_regular)
+open RationalProductValues (charges regular subst_regular)
 open RationalScalarDeterminantGaussianEmbedding renaming product → scalarProduct
 
 structure LiftComparison where
@@ -43,6 +43,15 @@ variable {Γ : List (Fm PTm 1)} {v m k S K N b : PTm 1}
 
 def correction (k : PTm 1) : Correction := ⟨W.L.factor,W.ratios.base k,W.u⟩
 
+/-- The chain argument needs only live local determinants and an upper
+bound on the charge of their quotient with the common multiplier. -/
+def charged (X Y : Fiber) (R : ZB) (m S : PTm 1) :=
+  let n := Syn.shift m
+  let p : PTm 2 := var 0
+  regular X.diagram.D n X.key ⋏ regular Y.diagram.D n Y.key ⋏
+  charges X.diagram.D Y.diagram.D W.L.factor (weighted R one) p n (Syn.shift S)
+    X.key Y.key (Syn.shift W.u) (pairT p (var 1))
+
 def matrices (a R : ZB) (v m S N : PTm 1) (test : Fm PTm 2) :=
   let p : PTm 2 := var 0
   let x : PTm 2 := var 1
@@ -54,8 +63,7 @@ def matrices (a R : ZB) (v m S N : PTm 1) (test : Fm PTm 2) :=
     (W.X.tests v m ⋏ W.Y.tests v m ⋏
       rationalEq (scalarProduct X.A n X.key) (scalarProduct Y.A n Y.key) ⋏
       zle (a.val p x) (-(ZT.ofNat s*value p (divide X.Z Y.Z))) ⋏ test ⋏
-      W.L.images W.P X.D Y.D W.X.diagram.initial W.Y.diagram.initial (weighted R one)
-        p n s X.key Y.key (Syn.shift W.u) W.r (pairT p x)))
+      W.charged W.X W.Y R m S))
 
 theorem chain (cost : Γ ⊢[PRAAx] scalarFactors W.ratios.h A.arch k W.ratios.u K (var 0))
     (h : Γ ⊢[PRAAx] W.matrices a R v m S N test)
@@ -66,13 +74,12 @@ theorem chain (cost : Γ ⊢[PRAAx] scalarFactors W.ratios.h A.arch k W.ratios.u
     Γ ⊢[PRAAx] chainTests (W.X.chain m) (W.Y.chain m) (W.correction k) a R
       (A.feeSum k) v m S N := by
   have nz := regular_of_scalarFactors cost
-  apply chains_of_images (P := W.P) (r := W.r)
-  dsimp only [imageTests]
+  dsimp only [chainTests]
   ipra_enter [hi,hp] with [nz] using [subst_regular]
   have t := (h.allOpen.wk.wk.impE hi).impE hp
   ipra_rcases t as ⟨left,right,same,read,check,images⟩
-  exact .andI left (.andI right (.andI same (.andI read
-    (.andI (pay hp left right nz check) images))))
+  exact .andI (Fiber.reads left images.andE₁) (.andI (Fiber.reads right images.andE₂.andE₁)
+    (.andI same (.andI read (.andI (pay hp left right nz check) images.andE₂.andE₂))))
 
 theorem chain_of_norms {C Q : PTm 2} {l : ZT 2}
     (cost : Γ ⊢[PRAAx] scalarFactors W.ratios.h A.arch k W.ratios.u K (var 0))

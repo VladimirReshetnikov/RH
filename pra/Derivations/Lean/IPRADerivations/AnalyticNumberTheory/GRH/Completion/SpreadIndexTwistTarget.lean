@@ -3,7 +3,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexTwistPool
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexTwistPrimes
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexPairedGrid
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadIndexTwistPrice
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateHeckeMultiplierPrices
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateHeckeDeterminantPrices
 
 /-! # Compute the orbit grid and projection costs from the polynomial and local data -/
 
@@ -79,7 +79,7 @@ theorem scalar11_of_paired_orbit (O₀ : OrbitWitness)
     let P := E.power N
     let R := (d.inputs E a₀ N).models N
     let z := localChart o P τ s r a₀ G Q
-    let I₀ := d.finiteInputs E a₀ N K
+    let I₀ := d.determinantInputs E a₀ N K
     let I₁ := I₀.withScheduled R S t M D r z F.columns q₁ q₂ X Y₀
     let I := I₁.envelope S t M D q₁ q₂
     let W := R.extra S t M o z F.columns I
@@ -100,13 +100,13 @@ theorem scalar11_of_paired_orbit (O₀ : OrbitWitness)
     (Γ ⊢[PRAAx] T₀.tests a₀ o r U H N) →
     (Γ ⊢[PRAAx] le d.F.count (pairs o.lifts (auxiliaryRank x))) →
     (Γ ⊢[PRAAx] le d.H.count (pairs o.lifts (auxiliaryRank x))) →
-    (Γ ⊢[PRAAx] d.geometricTests E a₀ G Q q₁ q₂ o.lifts N) →
+    (Γ ⊢[PRAAx] d.directTests E a₀ G Q q₁ q₂ o.lifts N) →
     let Δ := indexed Γ o.lifts
     (Δ ⊢[PRAAx] I₀.scheduledTest R S t M D r z F.columns q₁ q₂ X Y₀) →
     (Γ ⊢[PRAAx] scalarAtCutoff11 S t M) := by
   intro x q₁ q₂ D O M r τ s U H F L₀ tail p o K a L a₀ T G Q N P R z I₀ I₁ I W y c v A fill b f Y P₀ j U₀ u₀ orbit field
     sides regular cols
-    countF countH geom Δ comp
+    countF countH direct Δ comp
   have pairBounds := level_primes S x t left sources large div
   have hq : Γ ⊢[PRAAx] le two q₁ := pairBounds.andE₁.andE₁.andE₁
   have hp : Γ ⊢[PRAAx] le two q₂ := pairBounds.andE₁.andE₂.andE₁
@@ -128,13 +128,12 @@ theorem scalar11_of_paired_orbit (O₀ : OrbitWitness)
   let R₀ := O.response S t D K c
   have hK := (TerminalRateClearing.exact_scale S x t M sources.andE₁ sources.andE₂ places hM).andE₁
   have upper := O.sides_of_initial S t D u₀ K c v hK rank.andE₁ sides
-  have lift := d.log_finite E a₀ o.lifts N K hK
-  have factors := d.regular_factors E a₀ G Q q₁ q₂ o.lifts N (z.includes_two o) geom
-  have tests := d.tests_finite E a₀ G Q q₁ q₂ o.lifts N K geom
+  have lift := d.log_determinant E a₀ o.lifts N K hK
+  have tests := d.tests_determinant E a₀ G Q q₁ q₂ o.lifts N K direct
   exact scalar11_of_twists S t seed O c v T₀ d E q₁ q₂ I
     fill J V u₀ i R₀ W₁ left right
     sources large div hq hp qwin pwin sizes orbit h.1 h.2.1 upper h.2.2 cols arch.1 arch.2.1
-    countF countH lift factors tests price
+    countF countH lift direct.andE₁ tests price
 
 #print axioms scalar11_of_paired_orbit
 

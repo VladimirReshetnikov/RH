@@ -64,12 +64,9 @@ def forLevels : LiftComparison := { W with X := X.fiber, Y := Y.fiber }
 
 def levelPoint (R : ZB) (v m S : PTm 1) (read test : Fm PTm 2) :=
   let n := Syn.shift m
-  let p : PTm 2 := var 0
   le two n ⋏ X.conditions v m ⋏ Y.conditions v m ⋏
     rationalEq (scalarProduct X.A n X.key) (scalarProduct Y.A n Y.key) ⋏ read ⋏ test ⋏
-    W.L.images W.P X.fiber.diagram.D Y.fiber.diagram.D X.fiber.diagram.initial
-      Y.fiber.diagram.initial (weighted R one) p n (Syn.shift S) X.key Y.key
-      (Syn.shift W.u) W.r (pairT p (var 1))
+    W.charged X.fiber Y.fiber R m S
 
 def levelTests (R : ZB) (v m S N : PTm 1) (read test : Fm PTm 2) :=
   Fm.all (lt (var 0) (Syn.shift N) ⟶ prime (var 0) ⟶ W.levelPoint X Y R v m S read test)
@@ -82,7 +79,7 @@ theorem matrices_of_level_tests
   have t := (h.allOpen.wk.wk.impE hi).impE hp
   dsimp only [levelPoint] at t
   ipra_rcases t as ⟨hm,hx,hy,same,read,check,images⟩
-  have reg := (Lift.charges_of_image hp images).andE₂.andE₁
+  have reg := images.andE₂.andE₁
   have eq := LevelModel.amount_ratio hp hm hx hy reg
   exact .andI (X.tests hx) (.andI (Y.tests hy) (.andI same
     (.andI (LevelModel.read_at eq read) (.andI check images))))

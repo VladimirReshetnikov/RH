@@ -41,7 +41,7 @@ def multiplierInputs : PriceInputs :=
 
 theorem tests_multiplier (h : Γ ⊢[PRAAx] d.geometricTests b a G V q p m N) :
     Γ ⊢[PRAAx] d.tests b a G V q p m N (d.multiplierInputs b a N K).rows :=
-  d.U.rawLevels_exact d.X d.Y (a.degree*b.power N) h
+  d.U.charged_of_raw d.X d.Y (d.U.rawLevels_exact d.X d.Y (a.degree*b.power N) h)
 
 theorem log_multiplier (hd : Γ ⊢[PRAAx] le one K) (hn : Γ ⊢[PRAAx] lt two N)
     (h : Γ ⊢[PRAAx] d.geometricTests b a G V q p m N) :
@@ -52,7 +52,7 @@ def finiteInputs : PriceInputs := d.withLiftCost b a N (finiteRow d.U.L.factor d
 
 theorem tests_finite (h : Γ ⊢[PRAAx] d.geometricTests b a G V q p m N) :
     Γ ⊢[PRAAx] d.tests b a G V q p m N (d.finiteInputs b a N K).rows :=
-  d.U.rawLevels_exact d.X d.Y (a.degree*b.power N) h
+  d.U.charged_of_raw d.X d.Y (d.U.rawLevels_exact d.X d.Y (a.degree*b.power N) h)
 
 theorem regular_factors (hn : Γ ⊢[PRAAx] lt two N)
     (h : Γ ⊢[PRAAx] d.geometricTests b a G V q p m N) :
