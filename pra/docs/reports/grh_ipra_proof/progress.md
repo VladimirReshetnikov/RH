@@ -10128,3 +10128,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Keep the price of the measured basis in the orbit theorem
 
 [The selection theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexOrbitRank.lean) obtains the rank fraction, translation count, nonempty rank interval and graph price from the same orbit data. The earlier rank bound is a projection.
+
+## Fix the stack width from the sample
+
+[The local program](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexComputedTwists.lean) uses the degree of the theta polynomial at the predecessor of the field degree. This determines the width before selecting a prime, so the caller supplies just the two stacks and their auxiliary coefficients.

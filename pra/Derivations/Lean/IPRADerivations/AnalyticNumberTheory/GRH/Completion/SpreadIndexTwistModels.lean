@@ -136,7 +136,7 @@ theorem scalar11_of_twists (F : Data 1) (L₀ tail r τ s : PTm 1) (c v : ZT 1)
   have cap := TerminalIndexEffective.bound o P τ s s digits width far len pos
   have ratios := d.ratios E a₀ T q₁ q₂ o.lifts N I.rows tests
   have localProof := T.places o P τ s r a₀ U H (powerBasis a.degree) degree rank.andE₂ cap
-    graph ratios (T₀.tested a₀ o r U H N degree cols)
+    graph ratios (T₀.tested a₀ o r U H N rfl degree cols)
   have live := unit_live F L₀ tail r degree
   have dims : Γ ⊢[PRAAx] TerminalLatticeSample.dimensions a r f :=
     .andI sizes.andE₁ (.andI sizes.andE₂.andE₁ (.andI sizes.andE₂.andE₂
