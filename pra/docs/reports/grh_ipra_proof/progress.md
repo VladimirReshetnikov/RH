@@ -10040,3 +10040,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Pair unsplit two-flag contingency arrays and identify squarefree matchings
 
 [Two-flag contingency matchings](../../../Derivations/Lean/IPRADerivations/Combinatorics/TwoFlagMatching.lean) prove double-sum Fubini conservation on `r × c` cell arrays, show that positive row and column sums with vanishing strict off-diagonal block areas induce mutually left-inverse bijections between `[0, r)` and `[0, c)` with `r = c` and equal matched step sizes, and deduce uniqueness of label-compatible matchings and contingency arrays across arbitrary orders of squarefree factor lists, collapsing self-pairings to the diagonal identity array.
+
+## Share the monic action and cancellation proofs
+
+[Commutation](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicCommutation.lean), [equality of product remainders](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicProductIdentity.lean) and [cancellation](../../../Derivations/Lean/IPRADerivations/Analysis/Polynomials/CompanionMatrices/RationalMonicCancellation.lean) now live in the polynomial library. Existing determinant proofs can continue importing the old modules.

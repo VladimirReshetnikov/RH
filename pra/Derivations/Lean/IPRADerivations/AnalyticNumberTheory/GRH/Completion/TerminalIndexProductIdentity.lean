@@ -1,60 +1,11 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalIndexRemainderCode
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalIndexCommutation
+import IPRADerivations.Analysis.Polynomials.CompanionMatrices.RationalMonicProductIdentity
 
-/-! Recover exact product-remainder identities from equal actions.
-Read the first column in reverse order and use the canonical rational
-representatives produced by the remainder program. -/
-
-set_option autoImplicit false
-set_option maxHeartbeats 410000
+/-! Compatibility import for RationalMonicProductIdentity. -/
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalIndexSplit
 
-open_ipra
-open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open GaussianPolynomialDeterminantTerms (cell)
-open GaussianPolynomialMonicCompanion (rowShape)
-open GaussianPolynomialMultiplicationMatrix (slot_range)
-open RationalMonicSplitProduct (productRemainder subst_productRemainder)
-open RationalNormalForm (wellFormed)
-open RationalPolynomialBuffersGaussianEmbedding (canonical_equal_of_embedding)
-open RationalPolynomialMonicHornerReductionGaussianEmbedding (remainder_coefficient_well_formed)
-open TerminalIndexCode (cells)
-open TerminalIndexedAction (action subst_action)
-open TerminalIndexedMatrix (same symm trans subst_same)
-open TerminalIndexedReadback (first_cell)
-
-variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem canonical (F G H m i : PTm n) (hi : Γ ⊢[PRAAx] lt i m) :
-    Γ ⊢[PRAAx] wellFormed (cell (productRemainder F G H m) i zero) :=
-  remainder_coefficient_well_formed _ _ _ _ _ _ _ _ hi (zero_le _)
-
-private theorem read (F G H J K m i : PTm n) (hi : Γ ⊢[PRAAx] lt i m)
-    (e : Γ ⊢[PRAAx] same (action F (productRemainder F G H m) m)
-      (action F (productRemainder F J K m) m) m) :
-    Γ ⊢[PRAAx] cell (productRemainder F G H m) i zero ≐ cell (productRemainder F J K m) i zero := by
-  have b := TerminalIndexedMatrix.get e (slot_range m i hi) (le_trans (Common.one_le_succ i) hi)
-  exact canonical_equal_of_embedding _ _ (canonical F G H m i hi) (canonical F J K m i hi)
-    ((first_cell F _ m i hi).eqSymm.eqTrans (b.eqTrans (first_cell F _ m i hi)))
-
-theorem equal_products (F G H J K m : PTm n)
-    (e : Γ ⊢[PRAAx] same (action F (productRemainder F G H m) m)
-      (action F (productRemainder F J K m) m) m) :
-    Γ ⊢[PRAAx] productRemainder F G H m ≐ productRemainder F J K m := by
-  apply TerminalIndexCode.product
-  unfold cells
-  ipra_enter [hi] with [e] using [subst_same,subst_action,subst_productRemainder]
-  exact read _ _ _ _ _ _ _ hi e
-
-theorem swap (F G H m : PTm n) (hm : Γ ⊢[PRAAx] le one m)
-    (len : Γ ⊢[PRAAx] length F ≐ m) (hf : Γ ⊢[PRAAx] rowShape F m zero) :
-    Γ ⊢[PRAAx] productRemainder F G H m ≐ productRemainder F H G m :=
-  equal_products F G H H G m (trans (TerminalIndexedAction.product F G H m hm len hf)
-    (trans (commute F G H m) (symm (TerminalIndexedAction.product F H G m hm len hf))))
-
-#print axioms equal_products
-#print axioms swap
+export LeanProofs.IPRA.Analysis.RationalMonicProductIdentity (equal_products swap)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalIndexSplit
