@@ -1448,3 +1448,6 @@ a coefficient homomorphism, and with reduction of the modulus.
 
 [TableExpLog](TableExpLog.lean): the exponential and the logarithm of tables are inverse
 (`table_exp_log`, `table_log_exp`), and the logarithm is additive (`table_log_mul`).
+
+[TableLinearSolve](TableLinearSolve.lean): the equation `Z′ = a·Z + b` has a solution with any
+constant term, unique one row further (`table_inhomogeneous_exists`, `table_inhomogeneous_unique`).
