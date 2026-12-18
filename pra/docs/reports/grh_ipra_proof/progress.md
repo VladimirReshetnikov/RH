@@ -8986,3 +8986,7 @@ Not constructed: the root, the network data, the equation with the gap family.
 ## Quantify the number of whole blocks needed
 
 [Discarding the last partial period](../../../Derivations/Lean/IPRADerivations/Analysis/Inequalities/NonnegativeArithmetic/RetainedBlocks.lean) keeps enough of the support if at least `b^4 + 4` periods fit. [The full reference correlation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselRestrictedMoment.lean) then bounds the restricted moment given the subprojection and the rank formula. A suitable supply of blocks and the projector realizing them are still needed.
+
+## Count the possible lower blocks from a split basis
+
+[Triangular lifts](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedTriangularCount.lean) can now be counted using the coordinates of the lower intertwiner space. [Bounded search](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedLowerSearch.lean) recovers the coordinates. [For a companion block](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCompanionBasis.lean) this gives the count `(p^d)^K` from a split spanning list. The list and the weight comparison remain inputs.
