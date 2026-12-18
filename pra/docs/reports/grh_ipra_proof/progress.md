@@ -9460,3 +9460,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Charge the common multiplier at infinity
 
 [The energy estimate](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalLiftLogarithm.lean) gives a logarithmic bound for the absolute value of the multiplier used in the finite comparison. The cost is linear in the rank.
+
+## Keep the full direction term in the volume estimate
+
+[The chain estimate](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeVolume.lean) charges the scalar and one final rounding to the level allowance. The positive lift terms fit in the loss. This still requires a signed height estimate for the chain.
