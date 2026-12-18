@@ -10108,3 +10108,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Read the twists without an extension field
 
 [Two coefficient divisions](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeTwistField.lean) give the required ratios with relative degree one. [The cyclic test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeSampleTwists.lean) retains the two local denominator tests and obtains both nonzero numerators from the global unit.
+
+## Use the actual norm factors in the cyclic divisibility test
+
+[The slot tests](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeQuotientSlots.lean) use a torsion coefficient list and integrality of the quotient derived from the given norm factor. The comparison and the divisor now refer to the same factor.
