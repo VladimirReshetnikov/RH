@@ -33,6 +33,9 @@ def ambientMoment (U : PTm 2) (G W N m s b u : PTm n) :=
     (secondMoment (compressions U) s N (orbitData G W m s u)))
     (natCode ((pw b (num 4) + num 9)*s*s))
 
+ipra_subst ambientMoment [RationalArgmin.subst_rationalLE,RationalArithmetic.subst_multiply,
+  GaussianRationalSyntheticBounds.subst_natCode,subst_secondMoment,subst_orbitData,pw,subst_ap2]
+
 theorem rankBound_of_ambient {U : PTm 2} {G W N m s v b u : PTm n}
     (hv : Γ ⊢[PRAAx] le v (N*two))
     (h : Γ ⊢[PRAAx] ambientMoment U G W N m s b u) :
@@ -63,12 +66,12 @@ theorem Span.operator_rank_le (A : PTm n)
 def ambientBound (W N s b w : PTm n) :=
   ambientMoment (pointAction (permutation true)) (identityMat N) W N N s b (pairT N w)
 
+ipra_subst ambientBound [GaussianMatrixEnergy.subst_ambientMoment,RationalMatrixAlgebra.subst_identityMat]
+
 theorem ambient_congr {W W' N s b w : PTm n} (eq : Γ ⊢[PRAAx] W ≐ W')
     (h : Γ ⊢[PRAAx] ambientBound W N s b w) :
     Γ ⊢[PRAAx] ambientBound W' N s b w := by
-  unfold ambientBound ambientMoment at h ⊢
-  ipra_rw [eq] at h using [RationalArgmin.subst_rationalLE,RationalArithmetic.subst_multiply,
-    GaussianMatrixEnergy.subst_secondMoment,GaussianMatrixEnergy.subst_orbitData]
+  ipra_rw [eq] at h using [subst_ambientBound]
   exact h
 
 theorem Span.gaussian_of_ambient (A : PTm n) {W s b : PTm n}

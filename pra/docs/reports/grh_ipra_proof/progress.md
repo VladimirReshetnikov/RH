@@ -8938,3 +8938,7 @@ All three modules elaborated alone, exit 0, no warnings, standard axioms.
 ## Identify the full orbit moment with a conjugation correlation
 
 [Each column of a right invariant kernel](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalKernelCorrelation.lean) enumerates every group rank once. Under translation the rank is conjugated. [The full moment](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianRightMoment.lean) is therefore exactly the group order times the correlation of the coefficients.
+
+## Discharge the full orbit moment for the proposed range
+
+[The width equation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselAverageMoment.lean) gives `s = N × density`. The two-prime bound and the moment identity then give `b^4 × moment ≤ (b^4 + 3) × s²`. [At the ordinary query](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryAverageMoment.lean) only the Gram and range tests are needed for this estimate. Constructing such columns with an admissible source width remains open.
