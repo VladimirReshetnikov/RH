@@ -9244,3 +9244,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Reduce the padded price to a single corrected determinant
 
 [The exact equivalence `padded_price_iff`](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPaddedPrice.lean) uses the positive cover of det(BᵀB) times the absolute volume correction. [The unit factors disappear](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateUnitProduct.lean), retaining the original rounding reserve 4(u+1)+1 for u auxiliary columns. A comparison with the reader product suffices. Neither comparison has yet been proved for the two requests.
+
+## Construct the marked one-place projectors for ordinary queries
+
+[The exponent census](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteFields/Orbits/OrbitExponentLabels.lean) supplies [canonical primary labels](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPrimaryLabels.lean). Taking the full ambient space for the allowed function, [both marked rank tests](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryMarkedSeeds.lean) follow from the ordinary size hypothesis. This result does not bound the determinant price.

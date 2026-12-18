@@ -86,12 +86,15 @@ private theorem aggregate_bound (T : PTm 2) (p x N M s z A C m R K u : PTm n)
       unfold c B
       ipra_rw [dims] using [SpreadSingular.subst_size])) cover
 
-theorem rank_of_single (p r k s A C m R b M : PTm n)
+/-- A full ambient projector automatically meets the weighted estimate
+for allowed labels, even before their total degree mass is bounded. -/
+theorem rank_of_coverage (p r k s A C m R b M : PTm n)
     (hp : Γ ⊢[PRAAx] Primes.prime p) (hb : Γ ⊢[PRAAx] le one b)
     (hm : Γ ⊢[PRAAx] le one M) (hn : Γ ⊢[PRAAx] le two (dimension r k))
     (size : Γ ⊢[PRAAx] m ≐ survivors p (dimension r k) one)
     (h : Γ ⊢[PRAAx] nested A C m)
-    (all : Γ ⊢[PRAAx] le (allowedMass p r k M) (matrixRank A m))
+    (all : (Γ ⊢[PRAAx] le (allowedMass p r k M) (matrixRank A m)) ∨
+      (Γ ⊢[PRAAx] matrixRank A m ≐ m))
     (marked : Γ ⊢[PRAAx] le (goodMass p r k one M) (matrixRank C m))
     (total : Γ ⊢[PRAAx] le (R+matrixRank (aggregate A C m s) (pw m s)) (pw m s)) :
     let N := dimension r k
@@ -111,10 +114,32 @@ theorem rank_of_single (p r k s A C m R b M : PTm n)
   refine .andI fit.andE₂ (aggregate_bound T p (two*r+k) N M s z A C m R K _ hp hm dims fit.andE₁ h
     ?_ ?_ ?_ total level (bits_bound _ (Common.one_le_mul _ _ hk hk)) places)
   · exact le_congr (.eqRefl _) (census_at hp n1).andE₁ (le_refl _)
-  · exact single_weight one p r k M _ m _ hp hn onePlace size all
+  · rcases all with mass | full
+    · exact single_weight one p r k M _ m _ hp hn onePlace size mass
+    have count := (Labels.count p (two*r+k) M hp hm).andE₁
+    have upper := le_congr (.eqRefl _) (congrAp2 powF dims.eqSymm (.eqRefl p)) count
+    refine le_congr (.eqRefl _) (congrMul full.eqSymm (.eqRefl _)) (mul_le_mul_left m ?_)
+    exact le_congr (.eqRefl _) (mul_comm _ _)
+      (Common.mul_le_mul upper (Common.monus_le_self p N))
   · exact single_weight T p r k M _ m _ hp hn onePlace size marked
 
+theorem rank_of_single (p r k s A C m R b M : PTm n)
+    (hp : Γ ⊢[PRAAx] Primes.prime p) (hb : Γ ⊢[PRAAx] le one b)
+    (hm : Γ ⊢[PRAAx] le one M) (hn : Γ ⊢[PRAAx] le two (dimension r k))
+    (size : Γ ⊢[PRAAx] m ≐ survivors p (dimension r k) one)
+    (h : Γ ⊢[PRAAx] nested A C m)
+    (all : Γ ⊢[PRAAx] le (allowedMass p r k M) (matrixRank A m))
+    (marked : Γ ⊢[PRAAx] le (goodMass p r k one M) (matrixRank C m))
+    (total : Γ ⊢[PRAAx] le (R+matrixRank (aggregate A C m s) (pw m s)) (pw m s)) :
+    let N := dimension r k
+    let K := coefficient b
+    (Γ ⊢[PRAAx] le (K*K*s*(one+M+two*N)) p) →
+    (Γ ⊢[PRAAx] le (block p N*bits (K*K)) s) →
+    (Γ ⊢[PRAAx] le (two*s) (pred p) ⋏ le (K*K*R) (pw m s*two)) := by
+  exact rank_of_coverage p r k s A C m R b M hp hb hm hn size h (.inl all) marked total
+
 #print axioms single_weight
+#print axioms rank_of_coverage
 #print axioms rank_of_single
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadSplit.Bessel

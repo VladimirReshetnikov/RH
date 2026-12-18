@@ -34,7 +34,7 @@ open SpreadLinkChosenPrime (rank)
 open SpreadLinkFilling (interval)
 open SpreadRamifiedIndex (RegularWitness)
 open SpreadSingular (field tuple_total subst_survivors)
-open SpreadSplit.Bessel (allowedMass goodMass rank_of_single)
+open SpreadSplit.Bessel (allowedMass goodMass rank_of_coverage)
 
 variable (r : Request)
 
@@ -47,6 +47,41 @@ def singlePlace (p d A C : PTm 1) :=
   nested A C m ⋏ le (allowedMass p ρ k M) (matrixRank A m) ⋏
     le (goodMass p ρ k one M) (matrixRank C m)
 
+theorem coverage_of_bounds {p d A C : PTm 1}
+    (hp : [r.supplyGuard r.tailOrder] ⊢[PRAAx] prime p)
+    (window : [r.supplyGuard r.tailOrder] ⊢[PRAAx]
+      interval (cofinalBase r.movingInputs cutoffCoordinate (movingOrder r.tailOrder)) p)
+    (eq : [r.supplyGuard r.tailOrder] ⊢[PRAAx]
+      d ≐ dimension (rank (nearRank cutoffCoordinate)) (sourceRank cutoffCoordinate)) :
+    let Γ := [r.supplyGuard r.tailOrder]
+    let x := cutoffCoordinate
+    let ρ := rank (nearRank x)
+    let k := sourceRank x
+    let M := rootModulus r.movingInputs x
+    let m := Tuple.total p d one
+    (Γ ⊢[PRAAx] nested A C m) →
+    ((Γ ⊢[PRAAx] le (allowedMass p ρ k M) (matrixRank A m)) ∨ (Γ ⊢[PRAAx] matrixRank A m ≐ m)) →
+    (Γ ⊢[PRAAx] le (goodMass p ρ k one M) (matrixRank C m)) →
+    let f := fullCount (num 18480) cutoffCoordinate
+    let N := Tuple.total p d f
+    Γ ⊢[PRAAx] covers (seedScale r) N (matrixRank (tensorSeeds p d f A C) N) := by
+  intro Γ x ρ k M m sub all marked f N
+  let b := cofinalBase r.movingInputs x (movingOrder r.tailOrder)
+  let R := matrixRank (complement (aggregate A C m f) (pw m f)) (pw m f)
+  ipra_rcases bessel_level_of_supply r _ window.andE₁ as ⟨hb,hm,hd,level⟩
+  have hd' := le_congr (.eqRefl _) eq.eqSymm (le_trans Common.one_le_two hd)
+  have fld : Γ ⊢[PRAAx] field p d := .andI hp.andE₁ (.andI hd' hp)
+  have size : Γ ⊢[PRAAx] m ≐ SpreadSingular.survivors p (dimension ρ k) one := by
+    refine (tuple_total one fld).eqTrans ?_
+    ipra_rw [eq] using [subst_survivors]
+  have total := aggregate_count f sub
+  have rate := rank_of_coverage p ρ k f A C m R b M hp hb hm hd size sub all marked
+    (le_congr (.eqRefl _) total (le_refl _)) level (places_of_supply r _ window.andE₂)
+  refine tensorSeeds_cover hp.andE₁ sub ?_
+  apply Common.mul_cancel_le Common.one_le_two
+  change Γ ⊢[PRAAx] le (two*(two*pw b (num 8)*R)) (two*pw m f)
+  exact le_congr (by unfold coefficient; ipra_pow_eq) (mul_comm _ _) rate.andE₂
+
 theorem coverage_at_window {p d A C : PTm 1}
     (hp : [r.supplyGuard r.tailOrder] ⊢[PRAAx] prime p)
     (window : [r.supplyGuard r.tailOrder] ⊢[PRAAx]
@@ -57,30 +92,7 @@ theorem coverage_at_window {p d A C : PTm 1}
     let f := fullCount (num 18480) cutoffCoordinate
     let N := Tuple.total p d f
     [r.supplyGuard r.tailOrder] ⊢[PRAAx] covers (seedScale r) N (matrixRank (tensorSeeds p d f A C) N) := by
-  intro f N
-  let Γ := [r.supplyGuard r.tailOrder]
-  let x := cutoffCoordinate
-  let b := cofinalBase r.movingInputs x (movingOrder r.tailOrder)
-  let ρ := rank (nearRank x)
-  let k := sourceRank x
-  let M := rootModulus r.movingInputs x
-  let m := Tuple.total p d one
-  let R := matrixRank (complement (aggregate A C m f) (pw m f)) (pw m f)
-  ipra_rcases bessel_level_of_supply r _ window.andE₁ as ⟨hb,hm,hd,level⟩
-  have hd' := le_congr (.eqRefl _) eq.eqSymm (le_trans Common.one_le_two hd)
-  have fld : Γ ⊢[PRAAx] field p d := .andI hp.andE₁ (.andI hd' hp)
-  have size : Γ ⊢[PRAAx] m ≐ SpreadSingular.survivors p (dimension ρ k) one := by
-    refine (tuple_total one fld).eqTrans ?_
-    ipra_rw [eq] using [subst_survivors]
-  dsimp only [singlePlace] at h
-  ipra_rcases h as ⟨sub,all,marked⟩
-  have total := aggregate_count f sub
-  have rate := rank_of_single p ρ k f A C m R b M hp hb hm hd size sub all marked
-    (le_congr (.eqRefl _) total (le_refl _)) level (places_of_supply r _ window.andE₂)
-  refine tensorSeeds_cover hp.andE₁ sub ?_
-  apply Common.mul_cancel_le Common.one_le_two
-  change Γ ⊢[PRAAx] le (two*(two*pw b (num 8)*R)) (two*pw m f)
-  exact le_congr (by unfold coefficient; ipra_pow_eq) (mul_comm _ _) rate.andE₂
+  exact coverage_of_bounds r hp window eq h.andE₁ (.inl h.andE₂.andE₁) h.andE₂.andE₂
 
 /-- The two allowed projectors and their primitive parts. -/
 structure PlacePair where

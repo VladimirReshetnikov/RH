@@ -76,6 +76,22 @@ theorem tuple_projectors {c e : PTm 2} {x y a b : PTm n} (hp : Γ ⊢[PRAAx] le 
     (le_trans (tuple_rank hp all) (combined_rank _ _ _ _ _))
     (le_congr (.eqRefl _) (span_rank _ _ _).eqSymm (tuple_rank hp marked)))
 
+/-- Keep the entire ambient space and mark the span of translates
+of a single function. Only the marked function requires a budget. -/
+theorem full_part {c : PTm 2} {x b : PTm n} (hp : Γ ⊢[PRAAx] le two p)
+    (h : Γ ⊢[PRAAx] budget c (Tuple.total p d f) x b) :
+    let m := Tuple.total p d f
+    let C := part c p d f x
+    Γ ⊢[PRAAx] nested (RationalMatrixAlgebra.identityMat m) C m ⋏ le b (rank C m) := by
+  intro m C
+  have sub : Γ ⊢[PRAAx] RationalIndependentColumns.idempotent C m :=
+    (RationalTensorPower.span_projector _ m m).andE₁
+  exact .andI (.andI (RationalMatrixAlgebra.matMul_id_left _ _ _)
+    (.andI sub (.andI (RationalMatrixAlgebra.matMul_id_left _ _ _)
+      (RationalMatrixAlgebra.matMul_id_right _ _ _))))
+    (le_congr (.eqRefl _) (span_rank _ _ _).eqSymm (tuple_rank hp h))
+
+#print axioms full_part
 #print axioms tuple_regular
 #print axioms tuple_projectors
 
