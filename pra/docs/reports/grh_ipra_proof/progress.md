@@ -9884,3 +9884,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Read the terminal pullback volume
 
 [The determinant quotient](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPulledVolume.lean) computes the volume ratio from the initial and final metric. [Rescaled steps](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalPulledForm.lean) recover the common scalar power in the terminal form. The [unit case](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeUnitNorms.lean) gives a separate check when the comparison has no scalar slots.
+
+## Obtain the two logarithmic prices from binary size tests
+
+[Adding the same padding to both sides](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeRowReserve.lean) preserves the signed comparisons and ensures the mesh has enough precision. [The two size tests](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeDyadic.lean) now suffice for the projection and multiplier prices.
