@@ -8652,3 +8652,7 @@ Compiled alone against a cache built from the tree at `7fb623a1d` plus older obj
 ## Identify the Gram matrix of the same measurements at every prime
 
 [Use the rectangular filling tests](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisFillingReadout.lean) before the local changes of basis. [For orthogonal input lists](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadBasisFillingGram.lean) this gives exactly the intrinsic source metric. The computed inverses of the individual input matrices preserve orthogonality.
+
+## Estimate the sampled translations by counting pairs
+
+[Group real and imaginary terms](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianGroupedMoment.lean) and [count diagonal and mixed contributions](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianPairScans.lean) for each. [The resulting bound](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryBesselPairs.lean) uses the full allowance on each coordinate. Supplying the actual counts, approximation and action data is still required.

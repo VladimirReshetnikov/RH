@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,395 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,396 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -110,6 +110,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Pay the level cost](OrdinaryQueryBesselLevel.lean) and [supply enough places](OrdinaryQueryBesselPlaces.lean) at either window prime.
 [Compute the exact sample size and its index in the full pair of groups](OrdinaryQueryBesselCount.lean).
 [Use the true sample size in the moment estimates](OrdinaryQueryBesselMoments.lean) and [set an entrywise precision for the translation bound](OrdinaryQueryBesselCutoff.lean).
+[Prove the sampled translation estimate from four finite pair counts](OrdinaryQueryBesselPairs.lean) and the entrywise approximation.
 [Check both sets of coefficients from seed ranks](OrdinaryQuerySeeds.lean) in the two ordinary windows.
 [Use only the two single-prime ranks](OrdinaryQueryLocalSeeds.lean) by lifting the seed families.
 [Control the discarded dimension by two one-place degree sums](SpreadSplitBesselAggregate.lean).
