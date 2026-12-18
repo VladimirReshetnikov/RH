@@ -10188,3 +10188,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Read the primary packet as a translated trace
 
 [The action on tuple ranks](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTupleAction.lean) commutes with the translate table. [The primary packet](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPrimaryCharacter.lean) is constant under cyclic interchange, so all diagonal entries of the translated table have the required value.
+
+## Deduce the projection estimate from diagonal valuations
+
+[The product bound](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/ProductUpperBound.lean) rounds once after summing. [The projection proof](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeProjectionUniform.lean) combines a dyadic and a class contribution. [At the two level primes](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeWindowFlags.lean) it gives the lift estimates under a common flag, image integrality and the separate diagonal bounds.
