@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,646 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,649 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -248,7 +248,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Append the selected columns to the common list](SpreadIndexThetaBasisPlaces.lean) and [use them in the orbit witness](SpreadIndexOrbitBasis.lean).
 [Recover the modulus test](SpreadIndexModulus.lean) at every prime from the original field input.
 [Derive the eleven-loss inequality for the same selection](SpreadIndexScalar.lean) from the source, frame, local coefficients and rate bounds.
-[Combine covolume, volume and auxiliary costs](TerminalRateVolumeCancellation.lean), [recover the rate reading from their joint bound](SpreadIndexGeometry.lean) and [use the same columns in the cutoff inequality](SpreadIndexComparison.lean).
+[Combine covolume, volume and auxiliary costs](TerminalRateVolumeCancellation.lean), [recover the rate reading from their joint bound](SpreadIndexGeometry.lean), [allow a reserved schedule](SpreadIndexReservedGeometry.lean) and [use the same columns in the cutoff inequality](SpreadIndexComparison.lean).
 [Index the bases and local tests by class](SpreadBasisTwistedLists.lean), [verify the input matrices class by class](SpreadBasisTwistedInputs.lean) and [take direct sums](SpreadBasisTwistedBlocks.lean). The resulting basis enters [the orbit selection theorem](SpreadCyclicOrbitTests.lean) through `tested_twisted`.
 [Compute both inverse lists](SpreadBasisPairedInputs.lean) from a short class basis. They pass the local input tests at all primes.
 [Use an identity in each colour and determinant position](SpreadBasisIdentityInputs.lean) to supply a short input list of any length.
@@ -277,6 +277,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Transfer to the actual chart at the scheduled precision](TerminalRateHeckeTransfer.lean).
 [Derive the volume clause by a single transfer after taking the product](TerminalRateHeckePayment.lean).
 [Use the same individual factors for the real bound and the prime comparisons](TerminalRateHeckeFactored.lean).
+[Reserve room for a fixed comparison table](TerminalRateHeckePadding.lean) and [recover the original observation](TerminalRateHeckeReservedSample.lean).
 [Accumulate the main-pair jet terms](TerminalRateHeckeJets.lean) and [bound the norm by comparison with an empty row](TerminalRateHeckeNorm.lean).
 [Fund the main-pair comparison](TerminalRateHeckeNormReserve.lean) and [derive the scheduled norm estimate](TerminalRateHeckeNormSchedule.lean).
 [Bound denominator primes before multiplying the factors](TerminalRateHeckeTail.lean).

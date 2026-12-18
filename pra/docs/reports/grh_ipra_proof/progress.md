@@ -9676,3 +9676,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Compute the products on the triangle of squares
 
 [The triangular product rules](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalTriangleProduct.lean) lift multiplication, equality of rational values and nonvanishing from individual squares to the triangle. Row i uses exactly the first m − i − 1 entries.
+
+## Reserve the comparison table before choosing the mesh
+
+[The reserve](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckePadding.lean) inserts equal positive and negative parts into the volume row. The schedule then pays for the prescribed table while all signed prices stay unchanged. [The reading theorem](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexReservedGeometry.lean) recovers the original chart at its original precision.
