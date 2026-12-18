@@ -10192,3 +10192,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Deduce the projection estimate from diagonal valuations
 
 [The product bound](../../../Derivations/Lean/IPRADerivations/Analysis/RationalArithmetic/PrimeDivisibility/ProductUpperBound.lean) rounds once after summing. [The projection proof](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/HarmonicSums/PrimeReciprocals/SignedPrimeProjectionUniform.lean) combines a dyadic and a class contribution. [At the two level primes](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeWindowFlags.lean) it gives the lift estimates under a common flag, image integrality and the separate diagonal bounds.
+
+## Remove the prime-length congruence hypothesis
+
+[Matrix binomial expansion](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalBinomialPower.lean) and the divisibility of interior binomial coefficients give [the orbit congruence](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimeOrbitPrefix.lean) for any prime in iPRA. The two determinant bounds now require only primality, local integrality and the vanishing orbit sum.

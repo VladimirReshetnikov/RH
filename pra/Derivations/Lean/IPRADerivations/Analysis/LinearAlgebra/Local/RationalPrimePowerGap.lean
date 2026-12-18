@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalComplementValuation
-import IPRADerivations.Analysis.LinearAlgebra.Local.RationalPrimePowerOrbit
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalPrimeOrbitPrefix
 
 /-! # A quantitative gap for p-power roots of unity
 
@@ -50,15 +50,15 @@ theorem gap_upper (hp : Γ ⊢[PRAAx] prime p)
     (orbit_complement_commutes _ _ _ _) (prime_complement sum) f
 
 theorem prime_power_gap (e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
-    (f : Γ ⊢[PRAAx] prefixAt p m) (u : Γ ⊢[PRAAx] integralRect p U m m)
+    (u : Γ ⊢[PRAAx] integralRect p U m m)
     (sum : Γ ⊢[PRAAx] matEq (orbitSum (power U m (pw p e)) m p) (zeroMat m m) m m) :
     Γ ⊢[PRAAx] nonzero (determinant (δ U m) m) ⋏
       zle (ZT.ofNat m) (ZT.ofNat (p*pw p e) * value p (determinant (δ U m) m)) ⋏
       zle (ZT.ofNat (pw p e) * value p (determinant (δ U m) m)) (ZT.ofNat m) := by
   have hi := gap_upper hp u (Common.pos_pw (Common.pos_of_two_le hp.andE₁) e) sum
-    (prefix_iterate e hp f u)
+    (prefix_iterate e hp (prime_prefix m hp) u)
   have lo := determinant_power_floor hp hi.andE₁
-    (bound_of_orbit e hp (prefix_frobenius hp f) u sum)
+    (bound_of_orbit e hp (prime_frobenius m hp) u sum)
   refine .andI hi.andE₁ (.andI ?_ hi.andE₂)
   ipra_zle zsl lo
 
