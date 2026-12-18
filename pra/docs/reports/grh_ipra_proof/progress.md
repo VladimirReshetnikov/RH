@@ -8824,3 +8824,7 @@ Compiled alone against the cache built from the tree at `7fb623a1d` plus older o
 ## Use the actual compression in both measurements
 
 [The Gram equation](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianOrthonormal.lean) gives the identity compression at the origin. [For both ordinary measurements](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCompressionMeasurements.lean), exact isometries on retained rows give the unitary estimates and all the error terms vanish. This route needs an orthonormal source, retained isometries, two axis trace identities, a full orbit estimate and the determinant estimates.
+
+## Apply the local basis test to the ordinary cut prices
+
+[Paired lists](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitBesselLists.lean) use the fixed basis data. [The ordinary trace scan](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQuerySplitCharts.lean) obtains its chart width and cut prices without separate per-stabilizer encoders or decoders. The bases, the other list checks and the dimension, term and moment estimates remain necessary.
