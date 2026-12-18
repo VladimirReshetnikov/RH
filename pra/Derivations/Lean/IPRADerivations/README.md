@@ -24,11 +24,11 @@ When reading any theorem, inspect its Lean type to distinguish four roles (expla
 | Directory | Lean files | Scope |
 |---|---:|---|
 | [`Core/`](Core/README.md) | 68 | Basic arithmetic, `Q Γ` / `Groth`, order, pairing, search, gcd/Bézout, descent, bounded sums/products, and certificate/binder/induction tactics. |
-| [`Foundations/`](Foundations/README.md) | 512 | Bounded Boolean reflection, strong induction, negative translation, CRT, finite-demand/FIBER/contract frameworks, and 5 subdirectories. |
+| [`Foundations/`](Foundations/README.md) | 513 | Bounded Boolean reflection, strong induction, negative translation, CRT, finite-demand/FIBER/contract frameworks, and 5 subdirectories. |
 | [`Algebra/`](Algebra/README.md) | 2,043 | [Finite series](Algebra/FiniteSeries/README.md), [divided powers](Algebra/DividedPowers/README.md), Cayley–Hamilton (fixed & arbitrary size), determinants/adjugates, Lagrange inversion, irrationality/impossibility, Bring radicals, stable spectral observables. |
 | [`Analysis/`](Analysis/README.md) | 7,008 | Represented analysis across 23 topic subdirectories: Gamma, Barnes G, Beta, Euler, Stirling/Binet, polynomials & FTA, quadrature, exp/log/trig, regular names, quantum. |
-| [`AnalyticNumberTheory/`](AnalyticNumberTheory/README.md) | 12,192 | Arithmetic functions, PNT, primes & Bertrand, sieves, Robin/Riemann criteria, zeta contracts, and **WIP Dirichlet GRH** in [`AnalyticNumberTheory/GRH/`](AnalyticNumberTheory/GRH/README.md) (about 11,000 files). |
-| [`Combinatorics/`](Combinatorics/README.md) | 495 | Binomial, Catalan, Fibonacci/Lucas, Bell identities; Legendre/Lucas/Kummer/Touchard congruences; finite Ramsey (`R(3,3)=6`, `R(3,3,3)=17`); finite graphs. |
+| [`AnalyticNumberTheory/`](AnalyticNumberTheory/README.md) | 12,193 | Arithmetic functions, PNT, primes & Bertrand, sieves, Robin/Riemann criteria, zeta contracts, and **WIP Dirichlet GRH** in [`AnalyticNumberTheory/GRH/`](AnalyticNumberTheory/GRH/README.md) (about 11,000 files). |
+| [`Combinatorics/`](Combinatorics/README.md) | 496 | Binomial, Catalan, Fibonacci/Lucas, Bell identities; Legendre/Lucas/Kummer/Touchard congruences; finite Ramsey (`R(3,3)=6`, `R(3,3,3)=17`); finite graphs. |
 | [`DiophantineNumberTheory/`](DiophantineNumberTheory/README.md) | 231 | Quadratic reciprocity, two/four squares, FLT (small exponents), Pell, Diophantine approximation, Wilson, and Minkowski certificates. |
 | [`Geometry/`](Geometry/README.md) | 155 | Desargues, Pascal, Heron, Brahmagupta, Euler–Rodrigues, spherical trig, Platonic solids, isoperimetric/cuboid/oloid extrema, tilings. |
 | [`Probability/`](Probability/README.md) | 97 | Finite probability, independence, LOTUS, moments, concentration, CLT/normal bounds, medians, optional stopping, Kolmogorov iid gluing. |
