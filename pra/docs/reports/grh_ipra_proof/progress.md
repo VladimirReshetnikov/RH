@@ -10638,3 +10638,7 @@ None of the inputs is produced. The seed and twist-cycle stages are not written 
 ## From a cyclic vector to line cancellation
 
 [The Krylov argument](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnCyclicLine.lean) builds the required row companion basis from the cyclic columns of the reversed product. This discharges the change-of-basis premise for the cyclic case of a single row.
+
+## One class estimate at a common polynomial sample
+
+[The response test](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexResponseColumns.lean) uses the actual polynomial values of the group terms and filled columns. It accepts a chain of linear combinations for each translated response. Constructing the chains and fitting their costs into the allowance are separate obligations.

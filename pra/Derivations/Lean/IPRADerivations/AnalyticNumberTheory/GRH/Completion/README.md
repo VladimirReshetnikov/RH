@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,754 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,755 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -273,6 +273,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Use the exact maximum mass in the response](SpreadIndexTwistPool.lean), retaining a separate pool estimate for it.
 [Bound the filling entries directly](SpreadIndexTwistPool.lean), leaving just the two packet tests in the initial comparison.
 [Read the same filled polynomial at the primes and the archimedean labels](SpreadIndexResponsePolynomial.lean).
+[Check the projected class bound by sampling both parts at one point](SpreadIndexResponseColumns.lean).
 [Compute the two primes from the principal norm pair](SpreadIndexTwistPrimes.lean).
 [Use one unit for the two global corrections](SpreadIndexUnitSample.lean).
 [Extend the conjugation dictionary over the unit and the basis](SpreadIndexUnitPartners.lean).
