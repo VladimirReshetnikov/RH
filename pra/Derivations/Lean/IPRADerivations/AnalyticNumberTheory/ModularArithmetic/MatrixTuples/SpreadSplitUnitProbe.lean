@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitPosition
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.SpreadSplitPosition
 
 /-! A unit word at an omitted coordinate gives exactly the
 transposed matrix unit. Slots masked by the support cannot
@@ -11,8 +11,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadSplit
 
 open_ipra exports
 open SpreadSingular
-open LeanProofs.IPRA.Analysis.GaussianRationalPermutationSum
-  (contract subst_contract boundedRange inverseLaw subst_boundedRange subst_inverseLaw)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit subst_digit)
 open SpreadKrylov (cut subst_cut cut_before cut_after)
 

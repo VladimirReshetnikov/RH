@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitPointPair
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.SpreadSplitPointPair
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.SpreadSplitComplement
 
 /-! Decode equality of two digit positions into equality of their
@@ -12,8 +12,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadSplit
 
 open_ipra exports
 open SpreadSingular
-open LeanProofs.IPRA.Analysis.GaussianRationalPermutationSum
-  (contract subst_contract boundedRange inverseLaw subst_boundedRange subst_inverseLaw)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

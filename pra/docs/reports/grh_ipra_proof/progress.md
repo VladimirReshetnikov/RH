@@ -8942,3 +8942,7 @@ All three modules elaborated alone, exit 0, no warnings, standard axioms.
 ## Discharge the full orbit moment for the proposed range
 
 [The width equation](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselAverageMoment.lean) gives `s = N × density`. The two-prime bound and the moment identity then give `b^4 × moment ≤ (b^4 + 3) × s²`. [At the ordinary query](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryAverageMoment.lean) only the Gram and range tests are needed for this estimate. Constructing such columns with an admissible source width remains open.
+
+## Separate the coordinate probes from Fourier inversion
+
+[Single-entry trace pairings](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitPointPair.lean) and [unit-vector probes](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/SpreadSplitUnitProbe.lean) use only the tuple arithmetic. Their proofs are now available without importing the GRH argument.

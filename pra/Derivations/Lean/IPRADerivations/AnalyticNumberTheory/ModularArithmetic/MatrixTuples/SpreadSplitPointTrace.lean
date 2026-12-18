@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitDualInversion
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.SpreadSingularPairing
 
 /-! If the products Aᵢⱼ Bⱼᵢ are concentrated at one column
 of one row, the trace at that place reads the surviving value
@@ -11,8 +11,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadSplit
 
 open_ipra exports
 open SpreadSingular
-open LeanProofs.IPRA.Analysis.GaussianRationalPermutationSum
-  (contract subst_contract boundedRange inverseLaw subst_boundedRange subst_inverseLaw)
 open SpreadKrylov (args subst_args indicator)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit subst_digit)
 

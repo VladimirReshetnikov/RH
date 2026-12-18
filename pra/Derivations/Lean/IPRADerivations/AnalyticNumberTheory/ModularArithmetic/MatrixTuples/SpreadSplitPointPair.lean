@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitPointTrace
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.SpreadSplitPointTrace
 
 /-! Sum the traces over the split places. A single nonzero
 coordinate gives its residue. If all places have disjoint
@@ -11,8 +11,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadSplit
 
 open_ipra exports
 open SpreadSingular
-open LeanProofs.IPRA.Analysis.GaussianRationalPermutationSum
-  (contract subst_contract boundedRange inverseLaw subst_boundedRange subst_inverseLaw)
 open SpreadKrylov (args subst_args indicator)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit subst_digit)
 

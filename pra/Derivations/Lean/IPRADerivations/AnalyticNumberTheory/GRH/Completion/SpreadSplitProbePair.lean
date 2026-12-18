@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitUnitProbe
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadSplitDualInversion
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.MatrixTuples.SpreadSplitUnitProbe
 
 /-! Testing the Fourier pairing on a single free digit recovers
 the corresponding entry of an arbitrary tuple. Thus every
