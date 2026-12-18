@@ -23077,6 +23077,9 @@ import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalDefect
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalFlagPivot
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalFlagBasis
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalFlagRows
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalFlagTriangular
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalFlagDeterminant
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalFlagOperator
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalExceptional
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalLifting
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalGramBridge

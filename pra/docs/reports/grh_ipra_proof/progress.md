@@ -10176,3 +10176,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Recover the full frame comparison at the computed precision
 
 [The frame construction](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexUnitFrameChecks.lean) uses one conjugating polynomial at one label. It computes the comparison loss, inverse height and observation mesh. A Gram determinant lower bound gives independence and the required height estimate at that mesh.
+
+## Price the rows selected along a common flag
+
+[The determinant factorization](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLocalFlagDeterminant.lean) cancels the flag basis. [The assembled operator](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLocalFlagOperator.lean) clears the same projection as its source operators and has determinant valuation equal to the sum of the chosen diagonal valuations.
