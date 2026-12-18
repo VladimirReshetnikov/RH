@@ -8820,3 +8820,7 @@ Compiled alone against the cache built from the tree at `7fb623a1d` plus older o
 ## Verify the two changes of variables in the coset count
 
 [Subtraction of a solution](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedPivotComparison.lean) and [multiplication by a unit](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedScaleComparison.lean) give the two comparisons from equations on the output matrices. [The two upper products](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/PackedUpperLaws.lean) read the low columns of each packed candidate. The lower output, initial counts and sections still require constructions.
+
+## Use the actual compression in both measurements
+
+[The Gram equation](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianOrthonormal.lean) gives the identity compression at the origin. [For both ordinary measurements](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryCompressionMeasurements.lean), exact isometries on retained rows give the unitary estimates and all the error terms vanish. This route needs an orthonormal source, retained isometries, two axis trace identities, a full orbit estimate and the determinant estimates.
