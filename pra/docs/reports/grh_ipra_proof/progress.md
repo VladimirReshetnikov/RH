@@ -10076,3 +10076,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Compute the cyclic operators from torsion elements
 
 [The slot constructor](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeTorsion.lean) uses multiplication by the supplied coefficient lists. Nonidentity, periodicity and local divisibility give the operator tests in the chosen monic field.
+
+## Specialize the origin comparison to the two selected spans
+
+[The regular projection](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadIndexRegularCharacters.lean) turns the moment equations into idempotence and commutation. Agreement of origin sums for the projection and the powers of the test gives equality of the restricted determinants.

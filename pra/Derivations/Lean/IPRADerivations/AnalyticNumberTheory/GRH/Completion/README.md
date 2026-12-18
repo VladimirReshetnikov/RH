@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,700 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,701 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -105,6 +105,7 @@ The [conductor estimate](OrdinaryQueryOpenClock.lean) pays for the fourth power 
 [Use a local readout in the prime tests](SpreadIndexLocalTests.lean) so that the action on measured rows can differ from the class action.
 [Derive the readout at every prime](SpreadIndexRegularFrame.lean) from the span of a regular kernel.
 [Compute the trace width and the prime programs](SpreadIndexRegularProjection.lean) from the selected span and the two projection estimates.
+[Compare projected characters and determinants at the group identity](SpreadIndexRegularCharacters.lean).
 [Compute both projection matrices](SpreadIndexRegularMoments.lean) from the two coefficient families.
 [Bound a discarded coefficient by disjoint rank](SpreadSplitBesselCoefficient.lean) at either of the two levels.
 [Check the coefficient tests from the retained seed orbit](SpreadSplitBesselSeeds.lean) or any family annihilated by the complementary projector.
