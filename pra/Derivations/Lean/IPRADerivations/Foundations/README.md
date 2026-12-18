@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **491 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **492 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Main themes
 - [Least witness search](BoundedSyntaxSearch.lean) and [minimum scores](BoundedScoreSearch.lean) compile bounded formulas with parameters to primitive-recursive choices.
@@ -65,7 +65,7 @@ This directory contains **491 Lean modules** providing cross-domain iPRA infrast
 - [Weighted counts](WeightedCounts.lean) compute weighted degrees of exponent vectors and their values on sums and single coordinates.
 - [Kronecker substitution](KroneckerSubstitution.lean), [degree recovery](KroneckerDegrees.lean) and [single letters](KroneckerLetters.lean) encode exponent vectors as integers and recover their digits under an explicit degree bound. [Coordinate vectors](KroneckerCoordinates.lean) represent single powers and give the digit rule for adding a place value. [Common weights](KroneckerWeights.lean) scale the exponents by a power. [Digit recovery](KroneckerDigits.lean) proves injectivity under coordinate bounds and recovers every index in the radix box. [Decrement](KroneckerDecrement.lean) subtracts an occupied place value and [word predecessors](KroneckerPredecessor.lean) lower the degree by one.
 - **Bounded logic and induction:** bounded Boolean reflection (`BoundedReflection`, `BoundedSyntax`, `BoundedSyntaxInduction`), strong induction (`StrongInduction`), bounded descent (`BoundedDescent`, `LeastBoundedWitness`), guarded loops (`GuardedLoop`), and negative translation (`NegativeTranslation`).
-- **Signed sums, products, and arithmetic infrastructure:** [`BlockedSum`](BlockedSum.lean), [quotient coordinates](QuotientCoordinates.lean), [least representatives](BoundedClasses.lean), [consecutive class numbers](BoundedClassIndices.lean), [opposite residues](OppositeResidues.lean), [integer rounding](SignedRounding.lean), [exact signed ceilings](SignedCeilings.lean), [signed floor/ceil and split gap](SignedFloor.lean), [two-precision descent and dyadic harmonic blocks](TwoPrecisionDescent.lean), `SignedSums`, `DoubleSumScale`, `ProductPowers`, `InvolutionPairing`, `NumeralPrimes`, and general Chinese Remainder Theorem (`ChineseRemainder`, `CrtGeneral`, `CrtLcm`, `CrtCoprime`).
+- **Signed sums, products, and arithmetic infrastructure:** [`BlockedSum`](BlockedSum.lean), [quotient coordinates](QuotientCoordinates.lean), [least representatives](BoundedClasses.lean), [consecutive class numbers](BoundedClassIndices.lean), [partition a filtered set](FilteredPartition.lean), [opposite residues](OppositeResidues.lean), [integer rounding](SignedRounding.lean), [exact signed ceilings](SignedCeilings.lean), [signed floor/ceil and split gap](SignedFloor.lean), [two-precision descent and dyadic harmonic blocks](TwoPrecisionDescent.lean), `SignedSums`, `DoubleSumScale`, `ProductPowers`, `InvolutionPairing`, `NumeralPrimes`, and general Chinese Remainder Theorem (`ChineseRemainder`, `CrtGeneral`, `CrtLcm`, `CrtCoprime`).
 - **Proof frameworks & compilers:** finite-demand scheduling and backward demand (`BackwardDemand`), FIBER/contract/module calculi (`FiberCompiler`, `TermCompiler`), setoid interpretations (`SetoidInterpretation`), and realizer graphs (`RealizerGraph`).
 - **Representation obstructions (metatheorems):** e.g., `UniversalEvaluatorObstruction`, `FiniteUseSignObstruction`.
 

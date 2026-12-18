@@ -9050,3 +9050,7 @@ Twelve modules under `TowerMatrixBridge` were compiled into the local cache for 
 ## Enumerate classes at variable bounds
 
 [Bounded search](../../../Derivations/Lean/IPRADerivations/Foundations/BoundedClasses.lean) selects a least representative using only the laws on the interval in question. [Indexing those representatives](../../../Derivations/Lean/IPRADerivations/Foundations/BoundedClassIndices.lean) identifies equivalent entries exactly. Both the relation and its bound can depend on the query.
+
+## Count the independent intertwiners for a companion matrix
+
+[A separating row](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteFields/Words/CompanionSplitting.lean) gives a left inverse killing the earlier maps. [The frame recurrence](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteFields/Words/CompanionFrameStep.lean) now yields [the exact count for every length](../../../Derivations/Lean/IPRADerivations/Algebra/FiniteFields/Words/CompanionFrameCount.lean) given the dimension of the space of intertwiners. Matching the frame test to the weighted column sum is a separate step.
