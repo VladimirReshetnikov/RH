@@ -9428,3 +9428,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Discharge the basis and denominator tests
 
 [The phase order](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/SpreadSplitBesselPhaseGrid.lean) matches the original coset block with the repeated centered grid at every entry. [The explicit table](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPhaseTable.lean) consequently needs only the scheduled prime remainder to supply the orbit check.
+
+## Fix the ordinary table and remove the witness parameters
+
+[The default data](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryDefaultGrid.lean) set the seeded power to one. [The resulting implication](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/OrdinaryQueryPhaseRemainder.lean) takes only two guarded prime comparisons at the schedule determined by the explicit table and the original logarithm precisions. No matrix, rank, integrality or clearing assumptions remain. The prime comparisons are still open.
