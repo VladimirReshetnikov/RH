@@ -281,7 +281,14 @@ uses the numerator of the map when its denominator is the square
 of the proposed theta polynomial. For a concrete degree-seven
 example see [SepticCertificate](SepticCertificate.lean),
 [SepticThetaValues](SepticThetaValues.lean) and
-[SepticThetaTest](SepticThetaTest.lean).
+[SepticThetaTest](SepticThetaTest.lean). For integer speeds `2` and `3`,
+the characteristic-three Frobenius reduction, and the mixed discriminant `−7`
+seeds `ω = (1 + τ)/2`, `1 + τ = 2 ω`, and `2 + τ = 1 + 2 ω` together with
+their numerical Euler grid steps in the divided-power table ring, see
+[IntegerRowThree](IntegerRowThree.lean),
+[IntegerRowThreeCertificate](IntegerRowThreeCertificate.lean),
+[MixedSepticSeeds](MixedSepticSeeds.lean) and
+[MixedSepticCertificate](MixedSepticCertificate.lean).
 
 [TableMonomial](TableMonomial.lean) gives the index multiplier
 needed to prove G′ = −e t G in [TableGaussian](TableGaussian.lean).

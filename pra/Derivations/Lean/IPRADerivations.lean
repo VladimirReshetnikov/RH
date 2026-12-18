@@ -1627,6 +1627,8 @@ import IPRADerivations.Algebra.DividedPowers.KummerRecursion
 import IPRADerivations.Algebra.DividedPowers.KummerCoordinate
 import IPRADerivations.Algebra.DividedPowers.QuadraticMap
 import IPRADerivations.Algebra.DividedPowers.SepticMap
+import IPRADerivations.Algebra.DividedPowers.IntegerRowThree
+import IPRADerivations.Algebra.DividedPowers.MixedSepticSeeds
 import IPRADerivations.Algebra.DividedPowers.SepticTangent
 import IPRADerivations.Algebra.DividedPowers.DescendedSepticMap
 import IPRADerivations.Algebra.DividedPowers.DescendedSepticCertificate
@@ -1676,6 +1678,8 @@ import IPRADerivations.Algebra.DividedPowers.DescendedSepticData
 import IPRADerivations.Algebra.DividedPowers.SepticCertificate
 import IPRADerivations.Algebra.DividedPowers.SepticThetaValues
 import IPRADerivations.Algebra.DividedPowers.SepticThetaTest
+import IPRADerivations.Algebra.DividedPowers.IntegerRowThreeCertificate
+import IPRADerivations.Algebra.DividedPowers.MixedSepticCertificate
 import IPRADerivations.Algebra.DividedPowers.TableQuadratic
 import IPRADerivations.Algebra.DividedPowers.QuadraticCertificate
 import IPRADerivations.Algebra.DividedPowers.RationalMapExpressions
