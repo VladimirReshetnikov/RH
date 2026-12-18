@@ -18563,6 +18563,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalChainNormalized
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalChainTriangle
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalChainSquares
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalChainScalarPrice
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalChainBlockPrice
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalChainDiagram
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalChainValuation
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalChainMultiplier

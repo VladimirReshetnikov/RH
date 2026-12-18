@@ -9728,3 +9728,7 @@ The restricted energy and mass arguments and the filling lower bound now import 
 ## Pay the auxiliary scalar on the chain schedule
 
 [The auxiliary price](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalRateHeckeGamma.lean) uses a local unit times a square of individual ratios. The joint chart reserves room for both the chain and the auxiliary errors. The ramified comparison must be supplied for each factor.
+
+## Expand the scalar into individual prices
+
+[The block estimate](../../../Derivations/Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/RationalChainBlockPrice.lean) replaces each square coefficient by b entries and sums over m²b positions. The normalization contribution drops out whenever the two valuations are ordered.
