@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalWeightedWeyl
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianWeightedWeyl
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRestrictedResponse
 
 /-! Apply the weighted estimate to the original support table of

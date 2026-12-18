@@ -9172,3 +9172,7 @@ For an invertible irreducible companion of degree `d` and positive multiplicity 
 ## Compute the primary packet budget in tuple order
 
 [Disjoint fibers](../../../Derivations/Lean/IPRADerivations/Foundations/SignedFiberNorm.lean) preserve signed square sums. With the primary label tests and φ(size) = NK, [the reindexed rational packet](../../../Derivations/Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/MatrixTuples/ColumnPrimaryTuple.lean) has the prescribed budget. This supplies the arithmetic calculation for split classes conditional on those tests.
+
+## Finish the Gram import migration
+
+The restricted energy and mass arguments and the filling lower bound now import the relocated Gram modules directly.

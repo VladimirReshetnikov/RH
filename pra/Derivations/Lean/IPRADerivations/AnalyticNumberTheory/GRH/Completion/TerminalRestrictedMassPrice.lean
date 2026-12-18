@@ -22,7 +22,7 @@ open TerminalRateMargin (cap)
 open TerminalRateProduct (change_scale)
 open TerminalRestrictedMass (ready)
 open TerminalRestrictedPayment (limit)
-open private product from IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalWeightedTriangle
+open private product from IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianWeightedTriangle
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

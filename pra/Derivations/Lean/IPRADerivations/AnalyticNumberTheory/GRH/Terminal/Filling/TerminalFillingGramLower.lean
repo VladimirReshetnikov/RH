@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingGramTransport
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianFillingGramTransport
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RowMinorDenominator
 
 /-!

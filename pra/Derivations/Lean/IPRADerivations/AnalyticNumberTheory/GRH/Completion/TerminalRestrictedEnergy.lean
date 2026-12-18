@@ -32,7 +32,7 @@ open TerminalRowGramDiagonal (diagonalValue)
 open TerminalRowGramHadamardSchedule (columnCaps)
 open TerminalThetaPolynomial (support)
 open private unit_norm_at group_entry_at row_energy_read from
-  IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalGoodProjectionNorm
+  IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianProjectionNorm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "w" => (one : PTm 2)
