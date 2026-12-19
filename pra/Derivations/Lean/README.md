@@ -16,4 +16,4 @@ lake +leanprover/lean4:v4.36.0 build +IPRADerivations.Checks.Axioms          # f
 | Path | Role |
 |---|---|
 | [`IPRADerivations.lean`](IPRADerivations.lean) | Root umbrella file importing all mathematical modules in the library. |
-| [`IPRADerivations/`](IPRADerivations/README.md) | About 16,600 Lean modules (13 December 2026) organized across 11 mathematical and foundational areas, including the WIP GRH proof under `AnalyticNumberTheory/GRH/`. |
+| [`IPRADerivations/`](IPRADerivations/README.md) | [Subject areas and module counts](IPRADerivations/README.md#areas), including the ongoing GRH formalization under `AnalyticNumberTheory/GRH/`. |
