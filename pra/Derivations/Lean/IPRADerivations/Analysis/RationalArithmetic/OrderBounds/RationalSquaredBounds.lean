@@ -1,4 +1,5 @@
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMetricTraceInequalities
+import IPRADerivations.Analysis.RationalArithmetic.Representations.RationalRepresentationOrder
 import IPRADerivations.Geometry.CircleChords
 
 /-! # Rational magnitude bounds without extracting square roots
@@ -23,8 +24,7 @@ open RationalGaussianEmbedding (scalarZero)
 open RationalRepresentations (represents_self represents_multiply)
 open RationalPositiveDefiniteInverse (rationalLE_mul_nonneg rationalLE_add_nonneg sq_nonneg)
 open RationalNonnegativeFiniteSums (product_nonnegative)
-open private nonneg_part_represents zle_of_rationalLE_repr from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMetricTraceInequalities
+open RationalRepresentationOrder (nonneg_part_represents zle_of_rationalLE_repr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -36,8 +36,7 @@ theorem le_of_squares {x a : PTm n} (ha : Γ ⊢[PRAAx] rationalLE scalarZero a)
   have dx := denominator_positive (Γ := Γ) x
   have da := denominator_positive (Γ := Γ) a
   have bound := zle_of_rationalLE_repr (represents_multiply _ _ _ _ _ _ rx rx)
-    (represents_multiply _ _ _ _ _ _ ra ra)
-    (Common.one_le_mul _ _ dx dx) (Common.one_le_mul _ _ da da) h
+    (represents_multiply _ _ _ _ _ _ ra ra) h
   apply order_of_representations _ _ _ _ _ _ rx ra dx da
   apply zle_of_sq_le
   · ipra_zle 𝔞 (monus (numeratorOf a).pos (numeratorOf a).neg) * 𝔞 (denominatorOf x)
