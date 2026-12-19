@@ -19,7 +19,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianRationalRowIndependence (subst_transpose)
 open Primes (prime)
-open RationalMatrixAlgebra (matMul subst_matMul)
+open RationalMatrixAlgebra (matMul)
 open RationalPolynomialMatrix (subst_selection)
 open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 open TerminalGainPrice (at_shift)

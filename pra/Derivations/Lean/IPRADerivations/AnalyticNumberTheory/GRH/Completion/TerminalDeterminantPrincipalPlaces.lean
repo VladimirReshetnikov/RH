@@ -12,13 +12,10 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalDeterminantProduct
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.SumTactics (inst2_mul inst2_zero)
-open PolynomialBisection (zle_congr zle_scale_cancel)
+open PolynomialBisection (zle_congr)
 open Products (fact)
-open GammaEulerMesh (factorial_positive)
 open SignedGammaWindowSelection.Grid (scalarAt)
-open TerminalGainRounding (floor floor_bounds subst_floor)
-open TerminalGainCopies (copies constant_at copies_at)
-open TerminalGainFold (weighted)
+open TerminalGainCopies (constant_at copies_at)
 open TerminalOriginalPrimeExponent (SourceData)
 open TerminalSourceGain (copiesAt)
 open Primes (prime)
