@@ -22,6 +22,7 @@ open Primes (prime)
 open RationalMatrixAlgebra (matMul subst_matMul)
 open RationalPolynomialMatrix (subst_selection)
 open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
+open TerminalGainPrice (at_shift)
 open RationalLocalClearing (Readout)
 open SpreadRamifiedIndex (Index PrimeData everyPrime readings fixed_modulus)
 open TerminalIndexSplit (scalar)
@@ -64,9 +65,6 @@ def exceptional (t : Readout 2) :=
     (f.atPoint x).localChecks v (atInput b x) t p (scalar p (-s.rounded.val p x))
       (Syn.shift B) (Syn.shift m) (Syn.shift r) (Frames.width a x))
 
-private theorem shifted (X : PTm 1) : scalarAt X (var 1 : PTm 2) = Syn.shift X :=
-  TerminalWeightedWitness.read X
-
 theorem readings_of_tests {Γ : List (Fm PTm 1)} {I : Index 1} {U : PTm 2} {t : PrimeData 2}
     {S q c Y X K j J z A R L N y Q Z u : PTm 1}
     (tests : Γ ⊢[PRAAx] everyPrime I U S q c Y X K j J z A R L m N y Q Z u t)
@@ -85,19 +83,19 @@ theorem readings_of_tests {Γ : List (Fm PTm 1)} {I : Index 1} {U : PTm 2} {t : 
   have modp := modulus.allOpen.wk.wk.wk.impE hp
   have src := ((localData.allOpen.wk.wk.wk.impE hi).impE hp).impE bad
   have pos : Δ ⊢[PRAAx] le one (scalarAt a.degree x) := by
-    rw [shifted a.degree]
+    rw [at_shift a.degree]
     exact hm
   have fit := Frames.fits a (var 0) x pos
   have hw := Frames.fixed_width (Γ := Δ) a cut r (var 0) x
   rw [Frames.degree_at] at fit hw
   unfold fixedOriginal at orig
-  rw [shifted B,shifted m,shifted r] at orig
-  rw [shifted r]
+  rw [at_shift B,at_shift m,at_shift r] at orig
+  rw [at_shift r]
   apply MixedData.clears_of_checks hp
   exact (f.atPoint x).checked v (atInput (fixed a cut r) x) hp
     (by
       change Δ ⊢[PRAAx] le (Syn.shift r) (scalarAt a.columns x)
-      rw [shifted a.columns]
+      rw [at_shift a.columns]
       exact hr) pos hw fit target modp orig src
 
 #print axioms readings_of_tests

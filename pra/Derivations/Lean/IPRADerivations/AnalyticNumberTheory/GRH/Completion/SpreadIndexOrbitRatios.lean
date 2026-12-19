@@ -17,6 +17,7 @@ open_ipra
 open NearRowsCofinal (cutoffCoordinate)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
 open SignedGammaWindowSelection.Grid (scalarAt)
+open TerminalGainPrice (at_shift)
 open TerminalCrossScalar (rows subst_rows)
 open TerminalGainArchCofinal (level)
 open TerminalGainCofinalSource (data)
@@ -56,19 +57,16 @@ def ratioTests :=
     (w.selectedRank S t D) (w.selectedBasis S t D) w.src.tests.target (var 0) (var 1)
     (w.basisAllowance S t D))
 
-private theorem shifted (F : PTm 1) : scalarAt F (var 1 : PTm 2) = Syn.shift F :=
-  TerminalWeightedWitness.read F
-
 private theorem degree_at {Δ : List (Fm PTm 2)} {m : PTm 1}
     (h : Δ ⊢[PRAAx] le one (Syn.shift m)) :
     Δ ⊢[PRAAx] le one (scalarAt m (var 1)) := by
-  rw [shifted]
+  rw [at_shift]
   exact h
 
 private theorem domain_at {Δ : List (Fm PTm 2)} {F m : PTm 1}
     (h : Δ ⊢[PRAAx] domain (rows (normalized (Syn.shift F) (Syn.shift m)) (Syn.shift m)) (Syn.shift m)) :
     Δ ⊢[PRAAx] domain (rows (scalarAt (normalized F m) (var 1)) (scalarAt m (var 1))) (scalarAt m (var 1)) := by
-  rw [shifted,shifted]
+  rw [at_shift,at_shift]
   simp only [Syn.shift,subst_normalized]
   exact h
 

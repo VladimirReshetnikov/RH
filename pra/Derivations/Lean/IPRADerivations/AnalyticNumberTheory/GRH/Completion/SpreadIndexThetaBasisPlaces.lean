@@ -21,6 +21,7 @@ open RationalConstantMatrix (segment subst_segment)
 open RationalLocalClearing (Readout)
 open RationalMatrixAlgebra (matMul subst_matMul)
 open SignedGammaWindowSelection.Grid (scalarAt)
+open TerminalGainPrice (at_shift)
 open TerminalTraceGram (Data)
 
 def TerminalTraceGram.Data.basisCut (a : Data 1) (cut r B : PTm 1) :=
@@ -65,9 +66,6 @@ theorem choice_of_basis (hp : Γ ⊢[PRAAx] prime p)
   · exact .orI₂ (u.measured_of_basis a M r (length cut) hp hm hh hk hr target graph.andE₁
       base (u.appended_tests a cut r B graph.andE₂))
 
-private theorem at_one (F : PTm 1) : scalarAt F (var 1 : PTm 2) = Syn.shift F :=
-  TerminalWeightedWitness.read F
-
 theorem choice_at_prime {Γ : List (Fm PTm 2)} (u : ThetaCosts 2) (R L : PTm 1)
     {t : Readout 2} {N y q b : PTm 2}
     (hp : Γ ⊢[PRAAx] prime (var 0))
@@ -88,11 +86,11 @@ theorem choice_at_prime {Γ : List (Fm PTm 2)} (u : ThetaCosts 2) (R L : PTm 1)
     simp only [W,Syn.shift,subst_matMul]
   rw [e]
   have h := u.choice_of_basis a cut r B (x := var 1) (U := U) (R := Syn.shift R)
-    (L := Syn.shift L) (N := N) (y := y) hp (by rw [at_one]; exact hm)
-    (by rw [at_one]; exact hh) (by rw [at_one]; exact hk) (by rw [at_one,at_one]; exact hr)
-    (by rw [at_one]; exact target) src
+    (L := Syn.shift L) (N := N) (y := y) hp (by rw [at_shift]; exact hm)
+    (by rw [at_shift]; exact hh) (by rw [at_shift]; exact hk) (by rw [at_shift,at_shift]; exact hr)
+    (by rw [at_shift]; exact target) src
   dsimp only at h
-  rw [at_one B,at_one a.support,at_one r] at h
+  rw [at_shift B,at_shift a.support,at_shift r] at h
   exact h
 
 #print axioms choice_at_prime

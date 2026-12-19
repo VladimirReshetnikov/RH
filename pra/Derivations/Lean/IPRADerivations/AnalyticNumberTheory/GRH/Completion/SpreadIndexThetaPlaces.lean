@@ -17,6 +17,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalIndexStack.ThetaCosts
 open_ipra
 open Primes (prime)
 open SignedGammaWindowSelection.Grid (scalarAt)
+open TerminalGainPrice (at_shift)
 open SpreadRamifiedIndex (readings fixed_modulus)
 open TerminalGramProducer (Rates)
 open TerminalIndexSplit (scalar)
@@ -51,9 +52,6 @@ def alternatives (W L : PTm 1) :=
     (u.common a cut r p x ⋏
       (u.direct a cut r p q x ⋎ u.measured a cut r p q (Syn.shift W) (Syn.shift L) x))
 
-private theorem shifted (F : PTm 1) : scalarAt F (var 1 : PTm 2) = Syn.shift F :=
-  TerminalWeightedWitness.read F
-
 theorem readings_of_alternatives {Γ : List (Fm PTm 1)} {z : Rates} (W L : PTm 1)
     (field : Γ ⊢[PRAAx] fieldInput a cut r)
     (shape : Γ ⊢[PRAAx] dimensions a r z) (rank : Γ ⊢[PRAAx] le one r)
@@ -67,13 +65,13 @@ theorem readings_of_alternatives {Γ : List (Fm PTm 1)} {z : Rates} (W L : PTm 1
   ipra_enter [hi,hp,bad] with [hm,hh,rank,hr]
   have t := ((src.allOpen.wk.wk.wk.impE hi).impE hp).impE bad
   refine u.clears_either a cut r (var 0) _ _ _ (var 1) hp ?_ (modp.allOpen.wk.wk.wk.impE hp) ?_ ?_ ?_ t.andE₁ t.andE₂
-  · rw [shifted a.degree]
+  · rw [at_shift a.degree]
     exact hm
-  · rw [shifted a.rows]
+  · rw [at_shift a.rows]
     exact hh
-  · rw [shifted r]
+  · rw [at_shift r]
     exact rank
-  · rw [shifted r,shifted a.columns]
+  · rw [at_shift r,at_shift a.columns]
     exact hr
 
 theorem readings_of_coefficients {Γ : List (Fm PTm 1)} {z : Rates} (W L : PTm 1)

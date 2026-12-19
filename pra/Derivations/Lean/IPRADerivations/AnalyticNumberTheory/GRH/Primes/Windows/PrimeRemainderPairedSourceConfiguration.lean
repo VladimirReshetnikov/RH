@@ -37,6 +37,7 @@ open SignedGammaMomentBudget (order)
 open SignedGammaPhysicalWindowClock (splitCost)
 open SignedGammaWindowSelection (Grid)
 open SignedGammaWindowSelection.Grid (scalarAt)
+open TerminalGainPrice (at_variable)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -103,13 +104,6 @@ def configuredSource (s : Inputs) (q : PTm 1) : Data :=
 def originalSource (s : Inputs) (q : PTm 1) : Data :=
   withOriginalCenter (configuredSource s q) (centerStage s q) s.length
 
-private theorem scalar_at_variable (f : PTm 1) : scalarAt f (var 0) = f := by
-  have η : (fun _ : Fin 1 => (var 0 : PTm 1)) = var := by
-    funext i
-    fin_cases i
-    rfl
-  simp only [scalarAt,η,Syn.subst_id]
-
 /-- Read the exact fine denominator, shared cutoff demand and center
 cap as the scalar terms used in the original one-input proof. -/
 theorem fine_programs_at_variable (s : Inputs) :
@@ -121,7 +115,7 @@ theorem fine_programs_at_variable (s : Inputs) :
     scalarAt (fineDenominator s) x = Q ∧
       scalarAt (centerBound s) x = cap s.leftModulus s.twist s.length+cap s.rightModulus s.twist s.length ∧
       scalarAt (scanDemand s) x = cutoffDemand s.leftModulus s.rightModulus a Q K s.externalCutoff := by
-  simp only [scalar_at_variable,fineDenominator,centerBound,scanDemand,orderedGrid,and_self]
+  simp only [at_variable,fineDenominator,centerBound,scanDemand,orderedGrid,and_self]
 
 /-- The two signed moment budgets and the physical step floor use the
 fine denominator of this exact configuration. -/

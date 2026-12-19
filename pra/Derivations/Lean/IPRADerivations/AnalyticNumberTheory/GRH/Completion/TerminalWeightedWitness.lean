@@ -60,12 +60,8 @@ theorem at_prime (w : Tables) (a : ZB) (r F m : PTm 1) (p P Q h k d N x : PTm n)
   · exact .orI₁ (.andI (.impI (le_lt_absurd _ late.wk Prf.hyp0)) (.impI
       (TerminalLocalPrime.automatic _ _ _ _ _ _ _ _ _ _ _ (a₀.andE₂.impE late).wk (le_refl _))))
 
-theorem read (F : PTm 1) : scalarAt F (Syn.shift (var 0 : PTm 1)) = Syn.shift F := by
-  unfold scalarAt Syn.shift
-  congr 1
-  funext i
-  fin_cases i
-  rfl
+theorem read (F : PTm 1) : scalarAt F (Syn.shift (var 0 : PTm 1)) = Syn.shift F :=
+  TerminalGainPrice.at_shift F
 
 end TerminalWeightedWitness
 

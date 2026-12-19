@@ -22,8 +22,7 @@ open Primes (prime)
 open Valuation (isP isP_01 isP_of_prime prime_of_isP)
 open FactorVector (subst_isP)
 open RationalPrimeValuation (value subst_value)
-open TerminalGainPrice (at_variable)
-open private shifted from IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalDeterminantReplication
+open TerminalGainPrice (at_variable at_shift)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -95,7 +94,7 @@ theorem principal_places_valuation (z : SourceData) (Q h r N : PTm 1) :
     Δ ⊢[PRAAx] principalPlaces z (valuationRow z Q h r) (valuationClearing z h) h r Q N := by
   unfold principalPlaces
   ipra_enter [_hi,hp]
-  simpa only [shifted,Syn.shift] using principal_at_valuation z Q h r (var 0) (var 1) hp
+  simpa only [at_shift,Syn.shift] using principal_at_valuation z Q h r (var 0) (var 1) hp
 
 theorem valuation_row_le_stack (z : SourceData) (Q h r p : PTm 1) (k e t g : ZT 1)
     (hp : Δ ⊢[PRAAx] prime p)

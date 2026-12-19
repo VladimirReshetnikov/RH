@@ -36,6 +36,7 @@ open SignedGammaGeometricPowerSeries
   (nodeScale powerSeries power_series_add power_series_coefficients_congr power_series_scale scaledColumn)
 open SignedGammaGeometricRowPayment (modelValue)
 open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
+open TerminalGainPrice (at_variable)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -50,9 +51,6 @@ private theorem common_at (data : Data) (x : PTm n) : scalarAt (common data (var
 
 private theorem totient_at (data : Data) (x : PTm n) : scalarAt (totient data (var 0)) x = totient data x := by
   simp only [totient,phi,scalarAt,subst_ap2,Syn.subst_subst,Syn.subst_var]
-
-private theorem scalar_read (f : PTm 1) (x : PTm n) : scalarAt (scalarAt f (var 0)) x = scalarAt f x := by
-  simp only [scalarAt,Syn.subst_subst,Syn.subst_var]
 
 private theorem scalar_product (s t : PTm 1) (x : PTm n) : scalarAt (s*t) x = scalarAt s x*scalarAt t x :=
   PTm.subst_mul (fun _ => x) s t
@@ -77,7 +75,7 @@ theorem source_positive_series (data : Data) (x z : PTm n) :
   let f := primeBody data
   let g : PTm 2 := one
   have read {k : ℕ} (y : PTm k) : scalarAt t y = common data y*totient data y*scalarAt data.centerNeg y := by
-    simp only [t,s,scalar_product,common_at,totient_at,scalar_read]
+    simp only [t,s,scalar_product,common_at,totient_at,at_variable]
   have source : Γ ⊢[PRAAx] powerSeries (sourcePos data) N x z ≐
       powerSeries (scaledColumn s f+scaledColumn t g) N x z := by
     apply power_series_coefficients_congr
@@ -106,9 +104,9 @@ theorem source_negative_series (data : Data) (x z : PTm n) :
   let f : PTm 2 := var 0
   let g : PTm 2 := one
   have read {k : ℕ} (y : PTm k) : scalarAt s y = common data y*scalarAt data.logSlope y := by
-    simp only [s,scalar_product,common_at,scalar_read]
+    simp only [s,scalar_product,common_at,at_variable]
   have carry {k : ℕ} (y : PTm k) : scalarAt t y = common data y*totient data y*scalarAt data.centerPos y := by
-    simp only [t,scalar_product,common_at,totient_at,scalar_read]
+    simp only [t,scalar_product,common_at,totient_at,at_variable]
   have source : Γ ⊢[PRAAx] powerSeries (sourceNeg data) N x z ≐
       powerSeries (scaledColumn s f+scaledColumn t g) N x z := by
     apply power_series_coefficients_congr

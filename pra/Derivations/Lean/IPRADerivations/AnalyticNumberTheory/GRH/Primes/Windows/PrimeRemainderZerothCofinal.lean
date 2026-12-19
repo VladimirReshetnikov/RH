@@ -52,11 +52,9 @@ open PrimeRemainderZerothProjectedEulerName (finite_against_centered_euler_name 
 open RetainedMobiusRightStripLower (denominatorLinear)
 open SignedGammaWindowSelection (Grid)
 open SignedGammaWindowSelection.Grid (scalarAt)
+open TerminalGainPrice (at_variable)
 
 variable {Γ : List (Fm PTm 1)}
-
-private theorem at_input (z : PTm 1) : scalarAt z (var 0) = z := by
-  rw [scalarAt, show (fun _ : Fin 1 => (var 0 : PTm 1)) = var from funext fun i => by fin_cases i; rfl, Syn.subst_id]
 
 structure Plan where
   observation : Observation
@@ -168,7 +166,7 @@ theorem computed_first_node (grid : Grid) (q d J r cutoffRequest gridRequest nam
       succ (succ r) = w ∧ observationPrecision w a = v ∧ meanPrecision (succ h) q d b = s ∧
       s + principalPrecision (succ v) q b = t ∧ center c q d J (table q d) = z ∧
       withCenterObservation base z = G ∧ G.logSlope = harmonicSlope a S (mesh j) L :=
-    ⟨at_input, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, at_input _, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl,
+    ⟨at_variable, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, at_variable _, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl,
       rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
   have cuts := literal_cutoffs (Γ := Γ) g R x (by simpa only [eqs] using ha)
     (by simpa only [eqs] using hS) target (by simpa only [eqs] using hTarget)

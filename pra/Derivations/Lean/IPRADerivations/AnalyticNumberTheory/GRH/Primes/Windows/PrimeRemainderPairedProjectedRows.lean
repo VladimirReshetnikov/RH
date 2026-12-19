@@ -26,15 +26,9 @@ open PrimeRemainderPairedSourceConfiguration
 open PrimeRemainderUniformCenterCap (cap)
 open SignedGammaComputedMesh (meshPairAt)
 open SignedGammaWindowSelection.Grid (scalarAt)
+open TerminalGainPrice (at_variable)
 
 variable {Γ : List (Fm PTm 1)}
-
-private theorem scalar_variable (f : PTm 1) : scalarAt f (var 0) = f := by
-  have η : (fun _ : Fin 1 => (var 0 : PTm 1)) = var := by
-    funext i
-    fin_cases i
-    rfl
-  simp only [scalarAt,η,Syn.subst_id]
 
 /-- The exact projected rows consumed by the chosen moment comparison. -/
 def chosenRows (s : Inputs) (q : PTm 1) : Fm PTm 1 :=
@@ -68,17 +62,17 @@ private theorem source_rows (s : Inputs) (q : PTm 1)
   let l := (sourceStages s q).log
   let z := centerStage s q
   have hSrc : Γ ⊢[PRAAx] source (scalarAt data.arithmetic.modulus x) (scalarAt data.arithmetic.twist x) := by
-    rw [show x = (var 0 : PTm 1) from rfl, scalar_variable, scalar_variable]
+    rw [show x = (var 0 : PTm 1) from rfl, at_variable, at_variable]
     exact hq
   have ha' : Γ ⊢[PRAAx] le one (scalarAt data.grid.scale x) := by
-    rw [show x = (var 0 : PTm 1) from rfl, scalar_variable]
+    rw [show x = (var 0 : PTm 1) from rfl, at_variable]
     exact ha
   have hQ' : Γ ⊢[PRAAx] le one (scalarAt Q x) := by
-    simpa only [x,scalar_variable] using hQ
+    simpa only [x,at_variable] using hQ
   have coarse := coarse_grid_paid (Γ := Γ) s x
   have paid := paid_projected_rows data Q W (scanDemand s) u (logMinimum s) s.rootMin s.harmonicMin
     (harmonicHorizon s) l z s.length x hSrc ha' coarse.andE₁ hQ'
-  simp only [x,scalar_variable] at paid coarse
+  simp only [x,at_variable] at paid coarse
   exact paid hW rfl rfl hA hChart hFine hDemand coarse.andE₂.andE₂ hLater
 
 /-- The same shared grid, cutoff and later arithmetic horizon pay both
@@ -110,7 +104,7 @@ theorem paired_projected_rows (s : Inputs)
   have rightDemand : Γ ⊢[PRAAx] le Y (scanDemand s) :=
     le_trans (le_add_left Y X) demand
   have later := harmonic_horizons_paid (Γ := Γ) s (var 0)
-  simp only [scalar_variable] at later
+  simp only [at_variable] at later
   exact .andI
     (source_rows s s.leftModulus hleft ha fine.andE₁ (le_add_right _ _) hA leftChart leftFine leftDemand later.andE₁)
     (source_rows s s.rightModulus hright ha fine.andE₁ (le_add_left _ _) hA rightChart rightFine rightDemand later.andE₂)
