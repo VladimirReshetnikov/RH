@@ -15,7 +15,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.SumTactics (inst2_mul)
 open Harmonic (S)
 open FactorVector (subst_isP)
 open Products (fact)
@@ -69,11 +68,6 @@ open TerminalGainWeight (column column_reads)
 def primeMajorant (R U : ZB) (N : PTm 1) := Fm.all
   (lt (var 0) (Syn.shift N) ⟶ prime (var 0) ⟶
     zle (R.val (var 0) (var 1)) (U.val (var 0) (var 1)))
-
-theorem weighted_value (R : ZB) (w : PTm 2) (p y : PTm n) :
-    ZT.toZ Γ ((weighted R w).val p y) = ZT.toZ Γ (ZT.ofNat (inst2 w p y)*R.val p y) := by
-  simp only [ZT.toZ_mul,ZT.toZ_ofNat,weighted,ZB.toZ_val,inst2_mul,Q.mk_mul,map_mul]
-  ring
 
 variable {Δ : List (Fm PTm 1)}
 
