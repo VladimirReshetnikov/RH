@@ -1,6 +1,5 @@
 import IPRADerivations.Algebra.FiniteSeries.PolyRamifiedTowerCRT
 import IPRADerivations.Algebra.FiniteSeries.PrimeScalar
-import IPRADerivations.Algebra.FiniteSeries.TaylorDilation
 import IPRADerivations.Algebra.FiniteSeries.SumActionScale
 import IPRADerivations.Algebra.FiniteSeries.SumLinear
 
@@ -2323,7 +2322,6 @@ theorem poly_primElem_recover_W [ModularCoefficients] [UnitalCoefficients]
   let zp := polyMod q F R S N G d (jetScale q F N p (jetUnit q F R S N))
   let C1 := jetAdd q F N C0 (jetAdd q F N V (polyModPrimeBaseWit q F R S N G d p W X e))
   have haN : Γ ⊢[PRAAx] le a N := le_trans (le_succ_self a) hsa
-  have hma : Γ ⊢[PRAAx] monus (succ a) one ≐ a := (succ_monus_succ a zero).eqTrans (monus_zero a)
   have hzp_k : Γ ⊢[PRAAx] polyModPow q F R S N G d zp k ≐ jetZero q F N :=
     (poly_modPow_mod_arg q F R S N G d _ k hq hF hR hG).eqTrans
       ((poly_modPow_scale q F R S N G d p (jetUnit q F R S N) k hq hF hR hG hd).eqTrans
@@ -2358,7 +2356,7 @@ theorem poly_primElem_recover_W [ModularCoefficients] [UnitalCoefficients]
         jetScale q F N p (polyModMul q F R S N G d
           (polyCompMod q F R S N G d (polyDeriv q F N f0) W a) C1) :=
       (poly_modMul_congr q F R S N G d
-        (poly_compMod_congr q F R S N G d (.eqRefl _) (.eqRefl W) hma) (.eqRefl _)).eqTrans
+        (poly_compMod_congr q F R S N G d (.eqRefl _) (.eqRefl W) (monus_succ_one a)) (.eqRefl _)).eqTrans
         (prtf_modMul_scale_right q F R S N G d p _ C1 hq hF hR hG)
     have hquad : Γ ⊢[PRAAx]
         polyModMul q F R S N G d (polyModPow q F R S N G d (jetScale q F N p C1) two) Q1 ≐
@@ -2393,7 +2391,7 @@ theorem poly_primElem_recover_W [ModularCoefficients] [UnitalCoefficients]
       (poly_modMul_congr q F R S N G d hp2_sq (.eqRefl Q2)).eqTrans
         ((poly_modMul_scale_left q F R S N G d p _ Q2 hq hF hR hG).eqTrans
           (jet_scale_congr q F N (.eqRefl p) (poly_modMul_scale_left q F R S N G d p _ Q2 hq hF hR hG)))
-    exact (poly_compMod_congr q F R S N G d (.eqRefl _) hw0_eq hma).eqTrans
+    exact (poly_compMod_congr q F R S N G d (.eqRefl _) hw0_eq (monus_succ_one a)).eqTrans
       ((poly_compMod_taylor q F R S N G d (polyDeriv q F N f0) W (jetScale q F N p C1) a hq hF hR hG h2d haN).eqTrans
         (poly_mod_congr q F R S N G d
           (jet_add_congr q F N (.eqRefl _)

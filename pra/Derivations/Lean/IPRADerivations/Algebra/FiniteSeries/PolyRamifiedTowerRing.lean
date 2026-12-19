@@ -75,19 +75,6 @@ private theorem prtr_le_two_mul_of_mono (a I D : PTm n) (hID : Γ ⊢[PRAAx] le 
     Γ ⊢[PRAAx] le (two * (a * I)) (two * (a * D)) :=
   mul_le_mul_left two (mul_le_mul_left a hID)
 
-private theorem prtr_modPow_zero_ge [ModularCoefficients] [UnitalCoefficients]
-    (q F R S N G d P m k : PTm n)
-    (hq : Γ ⊢[PRAAx] le two q) (hF : Γ ⊢[PRAAx] le one F) (hR : Γ ⊢[PRAAx] lt R (pw q F))
-    (hG : Γ ⊢[PRAAx] polyMonic q F R S N G d) (hd : Γ ⊢[PRAAx] le one d)
-    (h2d : Γ ⊢[PRAAx] le (two * d) N)
-    (hz : Γ ⊢[PRAAx] polyModPow q F R S N G d P m ≐ jetZero q F N)
-    (hmk : Γ ⊢[PRAAx] le m k) :
-    Γ ⊢[PRAAx] polyModPow q F R S N G d P k ≐ jetZero q F N :=
-  (poly_modPow_congr q F R S N G d (.eqRefl P) (eq_add_of_le hmk)).eqTrans
-    ((poly_modPow_add q F R S N G d P m (monus k m) hq hF hR hG hd h2d).eqTrans
-      ((poly_modMul_congr q F R S N G d hz (.eqRefl _)).eqTrans
-        (poly_modMul_zero_left q F R S N G d _ hq hF hR hG)))
-
 private theorem prtr_polyMod_eq_of_mod_eq [ModularCoefficients] [UnitalCoefficients]
     (q F R S N G1 G2 d A : PTm n)
     (hq : Γ ⊢[PRAAx] le two q) (hF : Γ ⊢[PRAAx] le one F) (hR : Γ ⊢[PRAAx] lt R (pw q F))
@@ -1534,7 +1521,7 @@ theorem poly_ramifiedResProj_param_pow_ge [ModularCoefficients] [UnitalCoefficie
       (polyRamifiedResProj φ q₂ F₂ R₂ S₂ x N f0 a I f0) I ≐ jetZero q₂ F₂ N :=
     (poly_modPow_mod_arg q₂ F₂ R₂ S₂ N G_I (a * I) f0' I hq₂ hF₂ hR₂ hGI).eqTrans
       (poly_modPow_power_self_zero q₂ F₂ R₂ S₂ N f0' a I hq₂ hF₂ hR₂ hf0' ha hI h2dI)
-  exact hpow.eqTrans (prtr_modPow_zero_ge q₂ F₂ R₂ S₂ N G_I (a * I)
+  exact hpow.eqTrans (poly_modPow_zero_of_le q₂ F₂ R₂ S₂ N G_I (a * I)
     (polyRamifiedResProj φ q₂ F₂ R₂ S₂ x N f0 a I f0) I m
     hq₂ hF₂ hR₂ hGI haI_ge h2dI hpow_I_zero hIm)
 

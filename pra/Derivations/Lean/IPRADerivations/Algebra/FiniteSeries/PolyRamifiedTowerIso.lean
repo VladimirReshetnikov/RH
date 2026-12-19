@@ -69,24 +69,6 @@ private theorem prti_le_dd_of_two_mul (d N : PTm n)
     Γ ⊢[PRAAx] le ((d + zero) + (d + zero)) N :=
   le_congr (by ipra_ring : Γ ⊢[PRAAx] two * d ≐ (d + zero) + (d + zero)) (.eqRefl N) h
 
-private theorem prti_eq_of_sub_zero [ModularCoefficients]
-    (q F N A B : PTm n) (pos : Γ ⊢[PRAAx] le one q)
-    (hA : Γ ⊢[PRAAx] jetScale q F N one A ≐ A)
-    (hB : Γ ⊢[PRAAx] jetScale q F N one B ≐ B)
-    (hsub : Γ ⊢[PRAAx] polySub q F N A B ≐ jetZero q F N) :
-    Γ ⊢[PRAAx] A ≐ B :=
-  poly_eq_of_sub_zero q F N A B pos hA hB hsub
-
-private theorem prti_modMul_assoc_swap12 [ModularCoefficients] [UnitalCoefficients]
-    (q F R S N G d A B C : PTm n)
-    (hq : Γ ⊢[PRAAx] le two q) (hF : Γ ⊢[PRAAx] le one F) (hR : Γ ⊢[PRAAx] lt R (pw q F))
-    (hG : Γ ⊢[PRAAx] polyMonic q F R S N G d) (h2d : Γ ⊢[PRAAx] le (two * d) N) :
-    Γ ⊢[PRAAx] polyModMul q F R S N G d A (polyModMul q F R S N G d B C) ≐
-      polyModMul q F R S N G d B (polyModMul q F R S N G d A C) :=
-  (poly_modMul_assoc q F R S N G d A B C hq hF hR hG h2d).eqSymm.eqTrans
-    ((poly_modMul_congr q F R S N G d (poly_modMul_comm q F R S N G d A B hq hF) (.eqRefl C)).eqTrans
-      (poly_modMul_assoc q F R S N G d B A C hq hF hR hG h2d))
-
 omit [Coefficients] in
 private theorem prti_eq_of_eqb_ne_zero {a b : PTm n} (h : Γ ⊢[PRAAx] neg (eqb a b ≐ zero)) :
     Γ ⊢[PRAAx] a ≐ b :=
@@ -311,7 +293,7 @@ theorem poly_towerEncode_mul_pow_trunc [ModularCoefficients] [UnitalCoefficients
                 (polyTowerEmbed q' F' R' S' N' G' d' W' a' (entry c' r'))
                 (polyModPow q' F' R' S' N' G' d' f0' (r' + monus D' (succ m'))) ≐ jetZero q' F' N' := by
             refine (poly_modMul_congr q' F' R' S' N' G' d' (.eqRefl _) hXpow).eqTrans ?_
-            refine (prti_modMul_assoc_swap12 q' F' R' S' N' G' d' _
+            refine (poly_modMul_left_comm q' F' R' S' N' G' d' _
               (jetAct q' F' R' S' N' z' U0') _ hq.wk.wk hF.wk.wk hR.wk.wk hG.wk.wk h2d.wk.wk).eqTrans ?_
             refine (poly_modMul_act_left q' F' R' S' N' G' d' z' U0' _
               hq.wk.wk hF.wk.wk hR.wk.wk hG.wk.wk).eqTrans ?_
@@ -708,7 +690,7 @@ theorem poly_towerEncode_injective [ModularCoefficients] [UnitalCoefficients]
   have hsub0 : Δ ⊢[PRAAx] polySub q' F' N' (entry c1' j) (entry c2' j) ≐ jetZero q' F' N' :=
     (poly_towerVecSub_at q' F' N' D' c1' c2' j hj).eqSymm.eqTrans
       (poly_towerVecZero_of_fm q' F' N' D' (polyTowerVecSub q' F' N' D' c1' c2') j hvec0 hj)
-  exact prti_eq_of_sub_zero q' F' N' (entry c1' j) (entry c2' j) pos h1_red h2_red hsub0
+  exact poly_eq_of_sub_zero q' F' N' (entry c1' j) (entry c2' j) pos h1_red h2_red hsub0
 
 /-- **Exact Left-Inverse Theorem (`Ψ ∘ Φ = id`)**:
 Decoding `Φ(c)` recovers `c` entrywise for every truncated vector `c ∈ E^D`. -/
@@ -1525,7 +1507,7 @@ theorem poly_ramified_kernel_lift [ModularCoefficients] [UnitalCoefficients]
           polyModMul q' F' R' S' N' G' d'
             (polyTowerEmbed q' F' R' S' N' G' d' W' a' (entry w' (I' + t')))
             (polyModPow q' F' R' S' N' G' d' f0' (I' + t')) :=
-        (prti_modMul_assoc_swap12 q' F' R' S' N' G' d' XI' _ _ hq hF hR hG h2d).eqTrans
+        (poly_modMul_left_comm q' F' R' S' N' G' d' XI' _ _ hq hF hR hG h2d).eqTrans
           (poly_modMul_congr q' F' R' S' N' G' d' (.eqRefl _)
             (poly_modPow_add q' F' R' S' N' G' d' f0' I' t' hq hF hR hG hd h2d).eqSymm)
       refine (jet_add_congr q' F' N' (.eqRefl _)
