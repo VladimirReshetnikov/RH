@@ -32,6 +32,7 @@ import IPRADerivations.Core.BlockSum
 import IPRADerivations.Core.BlockRepeat
 import IPRADerivations.Core.ProdLemmas
 import IPRADerivations.Core.SumOrder
+import IPRADerivations.Core.ScaledSumOrder
 import IPRADerivations.Core.OrderCertificates
 import IPRADerivations.Core.ParityArith
 import IPRADerivations.Core.Telescoping
