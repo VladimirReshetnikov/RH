@@ -1,10 +1,12 @@
+import IPRADerivations.Core.Conjunction
 import IPRADerivations.Core.LogicTactics
 
 /-!
-# Regression suite for `Core/LogicTactics`
+# Regression suite for `Core/LogicTactics` and `Core/Conjunction`
 
-Standalone positive and negative regression checks covering all seven tactics in
-`Core/LogicTactics`:
+Standalone positive and negative regression checks cover the following forms.
+
+* `ipra_and` with two entries, a nested conjunct, proof holes and out-of-order terms
 * `ipra_tauto`: intuitionistic tautologies, nested `⋏`/`⋎`/`⟶`/`neg`/`⊥` destructuring,
   sequent harvesting, `[]` and 1–2 `Fm.shift` weakening, equality-graph BFS (`eqRefl`/
   `eqSymm`/`eqTrans`), `using [...]` def unfolding, meta `∧`, and `fail_if_success` checks;
@@ -141,6 +143,15 @@ private example {n : ℕ} {Γ : List (Fm PTm n)} (a b c : PTm n) (A B : Fm PTm n
   · ipra_rcases hExOne as hp with [hUse]
     have _ := hp
     exact hUse
+
+/-! ## `ipra_and` preserves each supplied proof as a single conjunct. -/
+
+private example {n : ℕ} {Γ : List (Fm PTm n)} (A B C D : Fm PTm n)
+    (ha : Γ ⊢[PRAAx] A) (hb : Γ ⊢[PRAAx] B) (hc : Γ ⊢[PRAAx] C) (hd : Γ ⊢[PRAAx] D) :
+    Γ ⊢[PRAAx] (A ⋏ B) ⋏ C ⋏ D := by
+  fail_if_success exact ipra_and [ipra_and [ha, hb], hd, hc]
+  refine ipra_and [ipra_and [ha, hb], ?_, hd]
+  exact hc
 
 /-! ## `ipra_split` and `ipra_split!` -/
 
