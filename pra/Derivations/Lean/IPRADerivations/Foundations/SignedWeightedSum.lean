@@ -53,6 +53,13 @@ theorem constant_at (c : PTm 1) (i x : PTm n) :
     inst2 (scalarAt c (var 1)) i x = scalarAt c x := by
   simp only [inst2,subst_scalarAt,Syn.subst_var,Matrix.cons_val_one,Matrix.cons_val_zero]
 
+/-- Read one entry after multiplying every row by the same scalar body. -/
+theorem copies_at (a : ZB) (c : PTm 1) (p x : PTm n) :
+    ZT.toZ Γ ((copies a c).val p x) =
+      ZT.toZ Γ (ZT.ofNat (scalarAt c x)*a.val p x) := by
+  simp only [copies,weighted,ZB.toZ_val,inst2_mul,constant_at,ZT.toZ_mul,ZT.toZ_ofNat,Q.mk_mul,map_mul]
+  ring
+
 theorem repeated (a : ZB) (w : PTm 2) (c : PTm 1) (N x : PTm n) :
     Γ ⊢[PRAAx] ZT.eq ((weighted (copies a c) w).sum N x)
       (ZT.ofNat (scalarAt c x)*(weighted a w).sum N x) := by
@@ -64,6 +71,7 @@ theorem repeated (a : ZB) (w : PTm 2) (c : PTm 1) (N x : PTm n) :
   simp only [copies,weighted,ZB.toZ_val,inst2_mul,constant_at,ZT.toZ_mul,ZT.toZ_ofNat,Q.mk_mul,map_mul]
   ring
 
+#print axioms copies_at
 #print axioms repeated
 
 end TerminalGainCopies

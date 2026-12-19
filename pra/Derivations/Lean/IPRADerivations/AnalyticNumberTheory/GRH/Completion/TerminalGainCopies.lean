@@ -11,9 +11,8 @@ set_option maxHeartbeats 550000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalGainCopies
 
 open_ipra
-open LeanProofs.IPRA.SumTactics (inst2_mul)
 open RationalPrimeProductHeight (signedCap)
-open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
+open SignedGammaWindowSelection.Grid (scalarAt)
 open TerminalGainFold (weighted)
 open TerminalGainTable (table initial)
 open TerminalGainWeight (reads weight_eq)
@@ -27,11 +26,9 @@ theorem local_gain (a : ZB) (c : PTm 1) (N C i x : PTm n)
       (-(ZT.ofNat (scalarAt c x)*a.val i x)) := by
   have r := initial (copies a c) N C i x hi h
   apply ZT.derive
-  rw [ZT.toZ_neg,ZT.toZ_mul,ZT.toZ_ofNat,ZB.toZ_val]
+  rw [ZT.toZ_neg, ← copies_at, ZB.toZ_val]
   unfold ZT.toZ
-  rw [natEq r.andE₁,natEq r.andE₂]
-  simp only [copies,weighted,inst2_mul,constant_at,Q.mk_mul,map_mul]
-  ring
+  rw [natEq r.andE₁,natEq r.andE₂,neg_sub]
 
 theorem price_gain (a : ZB) (w : PTm 2) (c : PTm 1) (N C x M L : PTm n)
     (h : Γ ⊢[PRAAx] le N C) (logs : Γ ⊢[PRAAx] reads w M L N x) :
