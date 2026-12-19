@@ -235,77 +235,6 @@ theorem four_site_concrete_packet [Coefficients] [ModularCoefficients] [MonicCoe
     hsize hinv
   exact .andI hpkt.andE₁ (.andI hpkt.andE₂.andE₁ hinv)
 
-private theorem four_site_routed_not_balanced {j : PTm n}
-    (hr : Γ ⊢[PRAAx] fourSiteRouted j) :
-    Γ ⊢[PRAAx] neg (j ≐ num 60) ⋏ neg (j ≐ c252) ⋏ neg (j ≐ c156) := by
-  have check_ne (a b : PTm n)
-      (hlt : ∀ {Ξ : List (Fm PTm n)}, Ξ ⊢[PRAAx] lt a b ⋎ lt b a) :
-      ∀ {Δ : List (Fm PTm n)}, (Δ ⊢[PRAAx] j ≐ a) → (Δ ⊢[PRAAx] neg (j ≐ b)) := by
-    intro Δ hja
-    refine .impI ?_
-    have hab : ((j ≐ b) :: Δ) ⊢[PRAAx] a ≐ b := hja.wk.eqSymm.eqTrans Prf.hyp0
-    exact .orE (hlt (Ξ := (j ≐ b) :: Δ))
-      (lt_irrefl b _ (lt_congr hab.wk (.eqRefl b) Prf.hyp0))
-      (lt_irrefl b _ (lt_congr (.eqRefl b) hab.wk Prf.hyp0))
-  have e140 : ∀ {Ξ : List (Fm PTm n)}, Ξ ⊢[PRAAx] (num 140 : PTm n) ≐ c140 := by
-    intro Ξ; unfold c140; apply deriveNat; ipra_simps; norm_num
-  have e400 : ∀ {Ξ : List (Fm PTm n)}, Ξ ⊢[PRAAx] (num 400 : PTm n) ≐ c400 := by
-    intro Ξ; unfold c400; apply deriveNat; ipra_simps; norm_num
-  have e252 : ∀ {Ξ : List (Fm PTm n)}, Ξ ⊢[PRAAx] (num 252 : PTm n) ≐ c252 := by
-    intro Ξ; unfold c252; apply deriveNat; ipra_simps; norm_num
-  have e156 : ∀ {Ξ : List (Fm PTm n)}, Ξ ⊢[PRAAx] (num 156 : PTm n) ≐ c156 := by
-    intro Ξ; unfold c156; apply deriveNat; ipra_simps; norm_num
-  have h60 : Γ ⊢[PRAAx] neg (j ≐ num 60) :=
-    .orE hr (check_ne (num 8) (num 60) (.orI₁ (num_lt_of_lt 8 60 (by omega))) Prf.hyp0)
-      (.orE Prf.hyp0 (check_ne (num 76) (num 60) (.orI₂ (num_lt_of_lt 60 76 (by omega))) Prf.hyp0)
-        (.orE Prf.hyp0 (check_ne c140 (num 60) (.orI₂ (lt_congr (.eqRefl _) e140 (num_lt_of_lt 60 140 (by omega)))) Prf.hyp0)
-          (check_ne c400 (num 60) (.orI₂ (lt_congr (.eqRefl _) e400 (num_lt_of_lt 60 400 (by omega)))) Prf.hyp0)))
-  have h252 : Γ ⊢[PRAAx] neg (j ≐ c252) :=
-    .orE hr (check_ne (num 8) c252 (.orI₁ (lt_congr (.eqRefl _) e252 (num_lt_of_lt 8 252 (by omega)))) Prf.hyp0)
-      (.orE Prf.hyp0 (check_ne (num 76) c252 (.orI₁ (lt_congr (.eqRefl _) e252 (num_lt_of_lt 76 252 (by omega)))) Prf.hyp0)
-        (.orE Prf.hyp0 (check_ne c140 c252 (.orI₁ (lt_congr e140 e252 (num_lt_of_lt 140 252 (by omega)))) Prf.hyp0)
-          (check_ne c400 c252 (.orI₂ (lt_congr e252 e400 (num_lt_of_lt 252 400 (by omega)))) Prf.hyp0)))
-  have h156 : Γ ⊢[PRAAx] neg (j ≐ c156) :=
-    .orE hr (check_ne (num 8) c156 (.orI₁ (lt_congr (.eqRefl _) e156 (num_lt_of_lt 8 156 (by omega)))) Prf.hyp0)
-      (.orE Prf.hyp0 (check_ne (num 76) c156 (.orI₁ (lt_congr (.eqRefl _) e156 (num_lt_of_lt 76 156 (by omega)))) Prf.hyp0)
-        (.orE Prf.hyp0 (check_ne c140 c156 (.orI₁ (lt_congr e140 e156 (num_lt_of_lt 140 156 (by omega)))) Prf.hyp0)
-          (check_ne c400 c156 (.orI₂ (lt_congr e156 e400 (num_lt_of_lt 156 400 (by omega)))) Prf.hyp0)))
-  exact .andI h60 (.andI h252 h156)
-
-private theorem four_site_edge_cases (j : PTm n) :
-    Γ ⊢[PRAAx]
-      (fourSiteRouted j ⟶ fourSiteEdge j ≐ one) ⋏
-      (neg (fourSiteRouted j) ⟶ fourSiteEdge j ≐ zero) := by
-  refine .andI (.impI ?_) (.impI ?_)
-  · let Δr : List (Fm PTm n) := fourSiteRouted j :: Γ
-    have hr : Δr ⊢[PRAAx] fourSiteRouted j := Prf.hyp0
-    unfold fourSiteEdge
-    ipra_cases (eq_or_ne j (num 8)) as [h8, hne8] with [hr]
-    · exact select_one _ _ _ (eqb_of_eq h8)
-    · ipra_rw [select_zero _ _ _ (eqb_of_ne hne8)] using [subst_select]
-      ipra_cases (eq_or_ne j (num 76)) as [h76, hne76] with [hr, hne8]
-      · exact select_one _ _ _ (eqb_of_eq h76)
-      · ipra_rw [select_zero _ _ _ (eqb_of_ne hne76)] using [subst_select]
-        ipra_cases (eq_or_ne j c140) as [h140, hne140] with [hr, hne8, hne76]
-        · exact select_one _ _ _ (eqb_of_eq h140)
-        · ipra_rw [select_zero _ _ _ (eqb_of_ne hne140)] using [subst_select]
-          ipra_cases (eq_or_ne j c400) as [h400, hne400] with [hr, hne8, hne76, hne140]
-          · exact select_one _ _ _ (eqb_of_eq h400)
-          · have h1 := Prf.orE hr (Prf.botE _ (hne8.wk.impE Prf.hyp0)) Prf.hyp0
-            have h2 := Prf.orE h1 (Prf.botE _ (hne76.wk.impE Prf.hyp0)) Prf.hyp0
-            have h3 := Prf.orE h2 (Prf.botE _ (hne140.wk.impE Prf.hyp0)) Prf.hyp0
-            exact Prf.botE _ (hne400.impE h3)
-  · let Δn : List (Fm PTm n) := neg (fourSiteRouted j) :: Γ
-    have hne8 : Δn ⊢[PRAAx] neg (j ≐ num 8) := .impI (Prf.hyp0.wk.impE (.orI₁ Prf.hyp0))
-    have hne76 : Δn ⊢[PRAAx] neg (j ≐ num 76) := .impI (Prf.hyp0.wk.impE (.orI₂ (.orI₁ Prf.hyp0)))
-    have hne140 : Δn ⊢[PRAAx] neg (j ≐ c140) := .impI (Prf.hyp0.wk.impE (.orI₂ (.orI₂ (.orI₁ Prf.hyp0))))
-    have hne400 : Δn ⊢[PRAAx] neg (j ≐ c400) := .impI (Prf.hyp0.wk.impE (.orI₂ (.orI₂ (.orI₂ Prf.hyp0))))
-    unfold fourSiteEdge
-    ipra_rw [select_zero _ _ _ (eqb_of_ne hne8)] using [subst_select]
-    ipra_rw [select_zero _ _ _ (eqb_of_ne hne76)] using [subst_select]
-    ipra_rw [select_zero _ _ _ (eqb_of_ne hne140)] using [subst_select]
-    exact select_zero _ _ _ (eqb_of_ne hne400)
-
 private theorem four_site_wc_ac_specs (j : PTm n) (hw : Γ ⊢[PRAAx] word four four j four) :
     let q := fourSiteModulus
     Γ ⊢[PRAAx]
@@ -321,12 +250,7 @@ private theorem four_site_wc_ac_specs (j : PTm n) (hw : Γ ⊢[PRAAx] word four 
   refine .andI (.impI ?_) (.impI ?_)
   · let Δr : List (Fm PTm n) := fourSiteRouted j :: Γ
     have hr : Δr ⊢[PRAAx] fourSiteRouted j := Prf.hyp0
-    have hnb := four_site_routed_not_balanced hr
-    have hpre0 : Δr ⊢[PRAAx] fourSitePrefactor j ≐ natCode zero := by
-      unfold fourSitePrefactor
-      ipra_rw [select_zero _ _ _ (eqb_of_ne hnb.andE₁)] using [subst_select]
-      ipra_rw [select_zero _ _ _ (eqb_of_ne hnb.andE₂.andE₁)] using [subst_select]
-      exact select_zero _ _ _ (eqb_of_ne hnb.andE₂.andE₂)
+    have hpre0 := four_site_prefactor_of_routed hr
     have hwc0 : Δr ⊢[PRAAx] fourSiteWc j ≐ zero := by
       unfold fourSiteWc
       ipra_rw [hpre0] using [subst_scalarResidue]
