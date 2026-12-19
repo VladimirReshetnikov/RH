@@ -19,13 +19,20 @@ def factorialIntervalValuation (p i d : ℕ) : ℕ :=
 
 private theorem factorialIntervalValuation_le_factorial (p i d : ℕ) [Fact p.Prime] :
     factorialIntervalValuation p i d ≤ padicValNat p (i + d).factorial := by
-  rw [factorialIntervalValuation,
-    padicValNat.div_of_dvd (Nat.factorial_dvd_factorial (Nat.le_add_right i d))]
+  simp only [factorialIntervalValuation, Nat.padicValNat_def]
+  rw [Nat.multiplicity_div_of_dvd (Nat.factorial_dvd_factorial (Nat.le_add_right i d))]
   exact Nat.sub_le _ _
 
 private theorem factorialValuation_eq_zero_of_lt {p n : ℕ} [hp : Fact p.Prime] (h : n < p) :
-    padicValNat p n.factorial = 0 :=
-  padicValNat.eq_zero_of_not_dvd fun hdiv => (not_le_of_gt h) (hp.out.dvd_factorial.mp hdiv)
+    padicValNat p n.factorial = 0 := by
+  rw [Nat.padicValNat_def]
+  exact multiplicity_eq_zero_of_not_dvd fun hdiv => (not_le_of_gt h) (hp.out.dvd_factorial.mp hdiv)
+
+private theorem factorialIntervalValuation_mul_lt (p i : ℕ) [Fact p.Prime] {d : ℕ} (hd : 0 < d) :
+    (p - 1) * factorialIntervalValuation p i d < i + d := by
+  apply lt_of_le_of_lt (Nat.mul_le_mul_left _ (factorialIntervalValuation_le_factorial p i d))
+  rw [Nat.padicValNat_def]
+  exact sub_one_mul_multiplicity_factorial_lt_of_ne_zero p (by omega)
 
 /-- The factorial interval bound in the depth-threshold criterion for `p ≥ t`. -/
 theorem factorialIntervalValuation_mul_le {p t i d : ℕ} [hp : Fact p.Prime]
@@ -33,10 +40,7 @@ theorem factorialIntervalValuation_mul_le {p t i d : ℕ} [hp : Fact p.Prime]
     (p - t + 1) * factorialIntervalValuation p i d ≤ d := by
   let v := factorialIntervalValuation p i d
   have hp₁ : 0 < p - 1 := by omega
-  have hval : (p - 1) * v < i + d :=
-    lt_of_le_of_lt
-      (Nat.mul_le_mul_left (p - 1) (factorialIntervalValuation_le_factorial p i d))
-      (sub_one_mul_padicValNat_factorial_lt_of_ne_zero p (by omega))
+  have hval : (p - 1) * v < i + d := factorialIntervalValuation_mul_lt p i hd
   change (p - t + 1) * v ≤ d
   by_cases hi₀ : i = 0
   · have hcoef : p - t + 1 ≤ p - 1 := by omega
@@ -62,18 +66,16 @@ theorem factorialIntervalValuation_mul_le {p t i d : ℕ} [hp : Fact p.Prime]
   exact (Nat.mul_le_mul_right v (by omega)).trans hstrong
 
 private theorem padicValNat_le_of_not_dvd_succ {p m k : ℕ} (h : ¬p ^ (k + 1) ∣ m) :
-    padicValNat p m ≤ k :=
-  le_of_not_gt fun hk => h ((pow_dvd_pow p hk).trans pow_padicValNat_dvd)
+    padicValNat p m ≤ k := by
+  rw [Nat.padicValNat_def]
+  exact le_of_not_gt fun hk => h ((pow_dvd_pow p hk).trans (pow_multiplicity_dvd p m))
 
 /-- The small-prime factorial interval bound at `p = 2` and `t ≤ 5`. -/
 theorem factorialIntervalValuation_two_le {i d : ℕ} (hi : i < 5) (hd : 0 < d) :
     factorialIntervalValuation 2 i d ≤ 2 * d := by
-  letI : Fact (Nat.Prime 2) := ⟨by decide⟩
+  let : Fact (Nat.Prime 2) := ⟨by decide⟩
   by_cases h : 3 ≤ d
-  · have hv : (2 - 1) * factorialIntervalValuation 2 i d < i + d :=
-      lt_of_le_of_lt
-        (Nat.mul_le_mul_left _ (factorialIntervalValuation_le_factorial 2 i d))
-        (sub_one_mul_padicValNat_factorial_lt_of_ne_zero 2 (by omega))
+  · have hv := factorialIntervalValuation_mul_lt 2 i hd
     omega
   interval_cases i <;> interval_cases d <;>
     exact padicValNat_le_of_not_dvd_succ (by decide)
@@ -81,12 +83,9 @@ theorem factorialIntervalValuation_two_le {i d : ℕ} (hi : i < 5) (hd : 0 < d) 
 /-- The small-prime factorial interval bound at `p = 3` and `t ≤ 5`. -/
 theorem factorialIntervalValuation_three_le {i d : ℕ} (hi : i < 5) (hd : 0 < d) :
     factorialIntervalValuation 3 i d ≤ d := by
-  letI : Fact (Nat.Prime 3) := ⟨by decide⟩
+  let : Fact (Nat.Prime 3) := ⟨by decide⟩
   by_cases h : 3 ≤ d
-  · have hv : (3 - 1) * factorialIntervalValuation 3 i d < i + d :=
-      lt_of_le_of_lt
-        (Nat.mul_le_mul_left _ (factorialIntervalValuation_le_factorial 3 i d))
-        (sub_one_mul_padicValNat_factorial_lt_of_ne_zero 3 (by omega))
+  · have hv := factorialIntervalValuation_mul_lt 3 i hd
     omega
   interval_cases i <;> interval_cases d <;>
     exact padicValNat_le_of_not_dvd_succ (by decide)
@@ -103,7 +102,8 @@ private theorem factorialValuation_add {p i d : ℕ} [Fact p.Prime] :
   have hquot : (i + d).factorial / i.factorial ≠ 0 := by
     intro hz
     exact Nat.factorial_ne_zero (i + d) (by simpa [hz] using hprod.symm)
-  rw [factorialIntervalValuation, ← padicValNat.mul hquot (Nat.factorial_ne_zero i), hprod]
+  simp only [factorialIntervalValuation, Nat.padicValNat_def]
+  rw [← Nat.multiplicity_mul hquot (Nat.factorial_ne_zero i), hprod]
 
 /-- Any admissible factorial interval bound gives a strict weight gap at greater depth. -/
 theorem factorialWeight_lt_add_of_bound {p i d : ℕ} [Fact p.Prime] {κ r : ℚ}
@@ -128,7 +128,7 @@ theorem factorialWeight_lt_add_of_prime_ge_terms {p t i d : ℕ} [Fact p.Prime] 
 theorem factorialWeight_two_lt_add {i d : ℕ} {r : ℚ}
     (hi : i < 5) (hd : 0 < d) (hr : 2 < r) :
     factorialWeight 2 r i < factorialWeight 2 r (i + d) := by
-  letI : Fact (Nat.Prime 2) := ⟨by decide⟩
+  let : Fact (Nat.Prime 2) := ⟨by decide⟩
   refine factorialWeight_lt_add_of_bound ?_ hr hd
   rw [mul_comm]
   exact_mod_cast factorialIntervalValuation_two_le hi hd
@@ -137,7 +137,7 @@ theorem factorialWeight_two_lt_add {i d : ℕ} {r : ℚ}
 theorem factorialWeight_three_lt_add {i d : ℕ} {r : ℚ}
     (hi : i < 5) (hd : 0 < d) (hr : 1 < r) :
     factorialWeight 3 r i < factorialWeight 3 r (i + d) := by
-  letI : Fact (Nat.Prime 3) := ⟨by decide⟩
+  let : Fact (Nat.Prime 3) := ⟨by decide⟩
   refine factorialWeight_lt_add_of_bound ?_ hr hd
   rw [mul_one]
   exact_mod_cast factorialIntervalValuation_three_le hi hd

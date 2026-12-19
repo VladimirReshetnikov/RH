@@ -543,8 +543,9 @@ lemma DescentPair.heckePolyOnForms_liftHeckeRoot_eq_zero {O : DescentPair E r n}
   obtain ⟨k, hk⟩ := Nat.exists_eq_add_of_lt O.rank_lt
   have h_zero : SiegelWeil.qPochhammer w.q O.rankDiff (O.charW.frobValue r w * O.liftHeckeRoot w) =
     0 := by
+    have hq : 0 < w.q := zero_lt_one.trans w.one_lt_q
     simp [liftHeckeRoot, rankDiff, hk, Finset.prod_range_succ, add_assoc, AutChar.frobValue,
-      HeckeChar.atUniformizer, field]
+      HeckeChar.atUniformizer, w.ne_bot, field]
   rw [O.heckePolyOnForms_eq_smul _ _ (h_lifts w hw hw_level), h_zero, zero_mul, zero_smul]
 
 end DescentPairHecke

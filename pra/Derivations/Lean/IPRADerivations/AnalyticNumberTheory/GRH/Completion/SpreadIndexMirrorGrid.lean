@@ -59,7 +59,7 @@ theorem mirror_shape (F m L u D P c k N G X r T : PTm n)
     Γ ⊢[PRAAx] reflectedPackets (pool F m L u) D P c k N G X r ≐
       reflectedPackets (pairT T zero) D P c k N G X r := by
   have h : Γ ⊢[PRAAx] fstT (pool F m L u) ≐ length L := fst_pair _ _
-  unfold reflectedPackets redirect
+  unfold reflectedPackets redirect RationalAddressMap.redirect
   ipra_rw [h.eqTrans size,fst_pair T zero] using [GaussianRationalFiberVandermonde.subst_table]
 
 private theorem fit_swap {W A A' o m i c N k G X r T J R : PTm n}

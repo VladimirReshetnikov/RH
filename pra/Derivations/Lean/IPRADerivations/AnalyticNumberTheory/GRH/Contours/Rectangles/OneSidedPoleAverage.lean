@@ -132,7 +132,7 @@ theorem integral_truncatedPole_le (E : Set ℂ) (hE : volume E ≠ ∞) (a : ℂ
 
 /-- The unit-height strip used to average the left abscissa. Either sign
 uses this strip, with bottom ordinate (j) or (-j-1). -/
-def leftStrip (u : ℝ) : Set ℂ :=
+noncomputable def leftStrip (u : ℝ) : Set ℂ :=
   Complex.reProdIm (Icc (1/4) (3/8)) (Icc u (u+1))
 
 private theorem left_strip_volume (u : ℝ) :

@@ -100,6 +100,7 @@ theorem read_grid_point (J j R N a i : PTm n) (top : Bool) (e : Fin n → ℕ)
       (termValue j e : ℝ)+(termValue i e : ℝ)/termValue Q e := by
     simp only [U, S, F, eval_mul, eval_add, eval_numeral,
       Nat.cast_mul, Nat.cast_add, Nat.cast_ofNat]
+    clear_value Q
     field_simp [Nr.ne', Qr.ne']
   change readGaussian (centered J ((two*N+a)*Q) S (if top then U else zero) (if top then zero else U)) e = _
   rw [read_centered_point _ _ _ _ _ e hS]

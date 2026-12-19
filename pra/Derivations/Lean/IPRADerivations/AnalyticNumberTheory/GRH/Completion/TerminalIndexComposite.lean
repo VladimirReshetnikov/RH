@@ -34,15 +34,12 @@ private theorem factor_right (p c E B V U m : PTm n)
     (h : Γ ⊢[PRAAx] inside p c E B V m) :
     Γ ⊢[PRAAx] same (mul E (mul (lift B m) (lift (product V U m) m) m) m)
       (mul (scaleMatrix c m) (mul (lift B m) (lift U m) m) m) m := by
-  let b := lift B m
-  let v := lift V m
-  let u := lift U m
-  have a := compose (refl b m) (lift_product (Γ := Γ) V U m)
-  have j := trans a (symm (assoc b v u m))
+  have a := compose (refl (lift B m) m) (lift_product (Γ := Γ) V U m)
+  have j := trans a (symm (assoc (lift B m) (lift V m) (lift U m) m))
   have k := compose (refl E m) j
-  have r := symm (assoc (Γ := Γ) E (mul b v m) u m)
-  have t := compose h.andE₂ (refl u m)
-  have z := assoc (Γ := Γ) (scaleMatrix c m) b u m
+  have r := symm (assoc (Γ := Γ) E (mul (lift B m) (lift V m) m) (lift U m) m)
+  have t := compose h.andE₂ (refl (lift U m) m)
+  have z := assoc (Γ := Γ) (scaleMatrix c m) (lift B m) (lift U m) m
   exact trans (trans k r) (trans t z)
 
 private theorem scales (p a b m : PTm n) (hp : Γ ⊢[PRAAx] prime p) :

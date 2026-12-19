@@ -4,11 +4,12 @@ defaultTargets = ["ConciseIPRA", "IPRADerivations", "GRHArticle"]
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "v4.32.0"
+rev = "v4.36.0"
 
 [[lean_lib]]
 name = "ConciseIPRA"
 srcDir = "pra/ConciseIPRA/Lean"
+globs = ["ConciseIPRA.+"]
 
 [[lean_lib]]
 name = "IPRADerivations"

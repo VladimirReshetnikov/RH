@@ -287,7 +287,16 @@ lemma New.hasNoSmallRelations_of_lacunary {n : ℕ} (y : Fin n → ℕ)
   -- each of the `α i` summands `y i + 1` is at most `y j / (n + 1) ^ 2`.
   have h_term (i : Fin n) : α i * y i + α i + (if i = j then y j + 1 else 0) ≤
       β i * y i + β i + α i * (y j / (n + 1) ^ 2) := by
-    grind [mt (Nat.mul_le_mul_left (α i) ∘ h_gap j i), mul_le_mul_left h_lt (y j)]
+    rcases lt_trichotomy i j with hij | hij | hji
+    · rw [if_neg hij.ne, h_eq i hij, Nat.add_zero]
+      exact Nat.le_add_right _ _
+    · subst i
+      rw [if_pos rfl]
+      have hmul := Nat.mul_le_mul_right (y j) (show α j + 1 ≤ β j from h_lt)
+      rw [Nat.add_mul, Nat.one_mul] at hmul
+      omega
+    · rw [if_neg hji.ne', Nat.add_zero, ← Nat.mul_succ]
+      exact (Nat.mul_le_mul_left _ (h_gap j i hji)).trans (Nat.le_add_left _ _)
   have h_sum : ∑ i : Fin n, α i * y i + d + (y j + 1) ≤
       ∑ i : Fin n, β i * y i + d + d * (y j / (n + 1) ^ 2) := by
     have hα_sum : ∑ i, α i = d := by simpa [Finsupp.degree_eq_sum] using hα

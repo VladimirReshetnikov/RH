@@ -136,10 +136,10 @@ theorem compiled_letter_entry_reads_prod {K : Type*} [CommRing K] {P : PTm k} {e
     (hMatrix : ∀ s r c,
       readResidueVector φ (cell (entry M (num s.val)) (num r.val) (num c.val)) (width P) basis = matrix s r c) :
     readResidueVector φ (compiledLetterEntry P C Q M A B) (width P) basis =
-      ∏ s : Fin (termValue (letterCount Q) e), MvPolynomial.coeff (letterIndex α s)
+      ∏ s : Fin (termValue (letterCount Q) e),
         (∏ c : Fin (termValue (variableCount Q) e),
           (∑ r : Fin (termValue (variableCount Q) e),
-            MvPolynomial.C (matrix s r c) * MvPolynomial.X r)^β.val s c) := by
+            MvPolynomial.C (matrix s r c) * MvPolynomial.X r)^β.val s c).coeff (letterIndex α s) := by
   unfold compiledLetterEntry
   rw [product_fold_reads_prod φ _ _ _ _ _ _ hq basis hTable hUnit, ← Fin.prod_univ_eq_prod_range]
   refine Finset.prod_congr rfl fun s _ => ?_

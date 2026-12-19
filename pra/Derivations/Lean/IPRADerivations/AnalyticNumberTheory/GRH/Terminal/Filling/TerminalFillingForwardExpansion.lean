@@ -49,8 +49,9 @@ theorem integer_expansion (F B b d r s H : PTm k) (e : Fin k → ℕ) {L : ℕ}
   ext i j
   have coeff := congrArg (fun P : MvPolynomial (Fin L) ℤ =>
     (specialize (termValue b e) P).coeff j.val) (expansion i)
-  simpa only [Matrix.mul_apply, coefficientIntegers, map_sum, specialize_smul,
-    Polynomial.finsetSum_coeff, Polynomial.coeff_smul, smul_eq_mul] using coeff
+  change ∑ x, Z i x * coefficientIntegers B b d s H e labelsB x j = _
+  simpa only [coefficientIntegers, map_sum, specialize_smul, Polynomial.finsetSum_coeff,
+    AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul] using coeff
 
 private theorem increasing_labels_in (D d : PTm k) (e : Fin k → ℕ)
     (i : Fin (termValue (retainedFillingCount D d) e)) :

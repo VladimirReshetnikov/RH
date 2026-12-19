@@ -188,7 +188,7 @@ lemma differentiableAt_sectionMatrix_uncurry {Z W : 𝔰.FrameMatrix} (hZ : Z �
   have h_diag := differentiable_diagLast_apply (𝔰 := 𝔰)
   refine differentiableAt_pi.2 fun i ↦ differentiableAt_pi.2 fun j ↦ ?_
   simp only [uncurry_def, sectionMatrix, sectionFrame, sectionCoeff, invCorner,
-    nonsing_inv_eq_ringInverse, mul_apply, Matrix.add_apply, Matrix.sub_apply] at h_slit hs_ne ⊢
+    nonsing_inv_eq_ringInverse, Matrix.mul_apply, Matrix.add_apply, Matrix.sub_apply] at h_slit hs_ne ⊢
   fun_prop (disch := assumption)
 
 /-- The matrix `sectionMatrix Y Yᴴ` of the section γ_Y (`gramSection`) is a real differentiable
@@ -207,7 +207,6 @@ lemma norm_complex_sqrt_eq_sqrt_norm (z : ℂ) : ‖z.sqrt‖ = √‖z‖ := by
 
 lemma norm_diagLast_le (s : ℂ) : ‖diagLast (𝔰 := 𝔰) s‖ ≤ max 1 ‖s‖ := by
   simp [pi_norm_le_iff_of_nonempty, diagLast, forall_fin_succ']
-  exact (le_total ‖s‖ 1).imp_right fun h _ ↦ h
 
 /-- The two diagonal differences in `sectionCoeff` have norms at most one and one half.
 Together with the last factor of norm at most two this bounds the quadratic term by `P²`. -/

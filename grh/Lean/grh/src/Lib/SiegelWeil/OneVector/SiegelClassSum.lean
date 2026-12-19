@@ -305,7 +305,7 @@ lemma New.exists_isAddFundamentalDomain_realAdele (E : Type) [Field E] [CMType E
       fun x ↦ s.existsUnique_congr_right.1 (h_unique x)
   refine ⟨ι, Ω, h_inj, fun a z ↦ realAdele_add _ z, h_bdd, h_fund, fun β hβ ↦ ?_⟩
   split_ifs with hβ0
-  · simpa [hβ0, μ, measureReal_def] using congrArg ((↑) : ℝ → ℂ) h_vol
+  · simpa [hβ0, μ, measureReal_def, Set.univ_inter] using congrArg ((↑) : ℝ → ℂ) h_vol
   -- Translating `z` by `t + star t` multiplies the integral by `stdAddChar(βt)`. If the integral
   -- is not zero, then `stdAddChar(βt) = 1` for all adeles `t`, so `β = 0`.
   contrapose hβ0
@@ -828,7 +828,7 @@ lemma New.norm_sub_one_le_of_normDensity_eq {E n : Type} [Field E] [CMType E] [W
       have ht : (star y ⬝ᵥ y - 1) * traceOneAdele ∈ Ô E :=
         mul_mem (sub_mem (star_dotProduct_mem hy hy) (one_mem _)) traceOneAdele_mem
       simpa [← mul_add, ← star_dotProduct] using (ψf_inv_two_mul_add_star _).trans (hz _ ht)
-    simpa [C, coe_stdLattice, volume_pi_pi, Measure.real] using
+    simpa [C, coe_stdLattice, volume_pi_pi, Measure.real, Set.univ_inter] using
       setIntegral_congr_fun (μ := volume) meas F_eq
   -- The part of `∫ F` off `C` is `(x - 1) vol L`; in `gauss` the part on `C` uses up `vol L`.
   have h_compl : ∫ z in Cᶜ, F z = (x - 1) * volÔ E ^ Fintype.card n := by

@@ -1,9 +1,10 @@
 import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
-import Mathlib.Data.Real.Basic
+import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
 # A uniform lower bound for finite squarefree Euler factors
@@ -43,7 +44,7 @@ theorem le_prod_one_sub_inv_sq_of_lt (Y : ℕ) (hY : 0 < Y) (T : Finset ℕ)
       linarith
     _ = _ := (prod_one_sub_inv_sq_interval Y M hY).symm
     _ ≤ _ := by
-      apply Finset.prod_le_prod_of_subset_of_le_one hsub
+      apply Finset.prod_le_prod_of_subset_of_le_one₀ hsub
       · intro p hp
         have h : 2 ≤ p := by have := (Finset.mem_Icc.mp hp).1; omega
         have hr : (2 : ℝ) ≤ p := by exact_mod_cast h

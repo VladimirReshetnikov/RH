@@ -71,7 +71,7 @@ theorem prescribed_monic_word_polynomial (p h d : PTm k) (e : Fin k → ℕ)
   ext i
   rw [residue_word_polynomial_coeff]
   classical
-  simp only [Polynomial.finsetSum_coeff, Polynomial.coeff_monomial, Finset.sum_ite_eq',
+  simp only [Polynomial.finsetSum_coeff, Polynomial.coeff_monomial, Finsupp.single_apply, Finset.sum_ite_eq',
     Finset.mem_range]
   by_cases hi : i < termValue d e
   · have iLive := (holds_lt (num i) d e).2 (by simpa only [eval_numeral] using hi)

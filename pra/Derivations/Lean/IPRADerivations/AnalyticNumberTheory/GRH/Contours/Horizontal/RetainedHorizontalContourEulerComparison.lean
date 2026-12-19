@@ -51,7 +51,7 @@ theorem split_lower_of_clearance {ι : Type*} (s : Finset ι) (α : ι → ℂ)
   rw [eval_splitPolynomial,norm_mul,Complex.norm_prod]
   apply mul_le_mul_of_nonneg_left _ (norm_nonneg _)
   rw [← Finset.prod_const]
-  exact Finset.prod_le_prod (fun _ _ => hη) (fun i hi =>
+  exact Finset.prod_le_prod₀ (fun _ _ => hη) (fun i hi =>
     (hsep i hi).trans (Complex.abs_im_le_norm ((⟨x,t⟩ : ℂ)-α i)))
 
 /-- On an edge inside the value/derivative domain, combine the actual
@@ -221,6 +221,8 @@ theorem retained_horizontal_comparison_of_margin (q ordinal J k : PTm n) (e : Fi
     (fun i hi => by simpa only [α,Complex.add_im,Complex.natCast_im,_root_.add_zero] using hsep i (Finset.mem_range.1 hi))
     hμ hsmall hF (retained_split_disk_error q ordinal J k e χ hχ hrows hk)
 
+-- The constructor-name linter exceeds its recursion limit while reducing the payment bound.
+set_option linter.constructorNameAsVariable false in
 /-- Clearance of the actual returned root list supplies an analytic
 margin after payment by the exact scheduled Taylor disk precision. -/
 theorem retained_horizontal_comparison_of_clearance_payment (q ordinal J k : PTm n) (e : Fin n → ℕ)
@@ -248,11 +250,16 @@ theorem retained_horizontal_comparison_of_clearance_payment (q ordinal J k : PTm
       horizontalIntegral y h c t (horizontalLogDerivative χ t)‖ ≤
       (2-c)*kernelCap y h t*(512*ε/μ+2*(derivativeCap (termValue q e) (termValue J e) : ℝ)*ε/μ^2) := by
   intro T R s α lead ε
-  simpa only [s,Finset.card_range] using
-    horizontal_comparison_of_clearance_payment χ hχ (termValue J e) y h s α lead
-      hy hh c t η ε hc₀ hc₂ ht₀ htJ hη
-      (fun i hi => by simpa only [α,Complex.add_im,Complex.natCast_im,_root_.add_zero] using hsep i (Finset.mem_range.1 hi))
-      (by positivity) (by simpa only [s,Finset.card_range] using hpay)
-      (retained_split_disk_error q ordinal J k e χ hχ hrows hk)
+  have card : s.card = termValue (length R) e := Finset.card_range _
+  have sep : ∀ i ∈ s, η ≤ |t-(α i).im| := fun i hi => by
+    simpa only [α,Complex.add_im,Complex.natCast_im,_root_.add_zero] using hsep i (Finset.mem_range.1 hi)
+  have approx : ∀ z, ‖z-(anchor (termValue J e) : ℂ)‖ ≤ innerRadius (termValue J e) →
+      ‖(splitPolynomial s α lead).eval z-χ.LFunction z‖ ≤ ε :=
+    retained_split_disk_error q ordinal J k e χ hχ hrows hk
+  change ε < ‖lead‖*η^(termValue (length R) e) at hpay
+  clear_value s α lead
+  rw [← card] at hpay ⊢
+  exact horizontal_comparison_of_clearance_payment χ hχ (termValue J e) y h s α lead
+    hy hh c t η ε hc₀ hc₂ ht₀ htJ hη sep (by positivity) hpay approx
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedHorizontalContourEulerComparison

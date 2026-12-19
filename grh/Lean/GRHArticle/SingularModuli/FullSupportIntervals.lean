@@ -20,8 +20,9 @@ theorem factorialWeight_add_sub_eq_intervalSum (u d : ℕ) :
   | zero => simp
   | succ d ih =>
     rw [Finset.sum_range_succ]
-    simp only [factorialWeight] at ih ⊢
-    rw [Nat.add_succ, Nat.factorial_succ, padicValNat.mul (Nat.succ_ne_zero _) (Nat.factorial_ne_zero _)]
+    simp only [factorialWeight, Nat.padicValNat_def] at ih ⊢
+    rw [Nat.add_succ, Nat.factorial_succ,
+      Nat.multiplicity_mul (Nat.succ_ne_zero _) (Nat.factorial_ne_zero _)]
     push_cast at ih ⊢
     linarith only [ih]
 

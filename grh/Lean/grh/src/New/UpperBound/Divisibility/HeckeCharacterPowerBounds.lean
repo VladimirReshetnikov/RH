@@ -143,7 +143,7 @@ theorem chainChar_atUniformizer_exists_monic (ϑ : D.TameChar) (j : ℕ) (l : Fi
     ⟨χ ^ n, D.chainChar_atUniformizer_pow_mem_normalClosure ϑ j l⟩
   refine ⟨Polynomial.X ^ n - Polynomial.C c,
     Polynomial.monic_X_pow_sub_C c (D.chainHeckeCharacterExponent_pos ϑ).ne',
-    Polynomial.natDegree_X_pow_sub_C, ?_⟩
+    Polynomial.natDegree_X_pow_sub_C c, ?_⟩
   simp [χ, n, c]
 
 end New.Data

@@ -46,12 +46,12 @@ theorem OddCoordinate.velocity_action (h : OddCoordinate a z V P d) (k : Tangent
     exact k.jacobian_constant
   · rw [map_mul, map_pow, xl, one_pow, mul_one, constant_aeval_origin constantCoeff_X]
     exact k.jacobian_constant
-  have left : derivative R m * L^3 = C z * (aeval X D * aeval f J) := by
+  have left : derivative m * L^3 = C z * (aeval X D * aeval f J) := by
     unfold L
     rw [mul_pow, mul_comm (aeval X P ^ 3), ← mul_assoc, series_chain hm, mul_right_comm,
       series_chain hf, derivative_X, one_mul, jac, map_mul, Polynomial.aeval_C, mul_assoc]
     rfl
-  have right : derivative R m * T^3 = C z * (aeval g D * aeval X J) := by
+  have right : derivative m * T^3 = C z * (aeval g D * aeval X J) := by
     unfold T
     rw [mul_pow, mul_comm (aeval X Q ^ 3), ← mul_assoc, series_chain hn, mul_right_comm,
       series_chain hg, derivative_X, one_mul, jac, map_mul, Polynomial.aeval_C, mul_comm,

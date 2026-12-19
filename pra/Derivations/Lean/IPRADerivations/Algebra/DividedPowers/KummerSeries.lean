@@ -1,3 +1,4 @@
+import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
 import IPRADerivations.Algebra.DividedPowers.KummerSpeeds
 import IPRADerivations.Algebra.DividedPowers.OddMapSeries
 
@@ -17,10 +18,10 @@ open PowerSeries
 variable {R : Type*} [CommRing R] {a m n t : R} {f g w : PowerSeries R}
 
 theorem differentiate (h : relation (C a) f g w = 0) :
-    partialZ (C a) g w f * derivative R f + partialZ (C a) w f g * derivative R g +
-      partialZ (C a) f g w * derivative R w = 0 := by
-  have two : derivative R 2 = 0 := by rw [← one_add_one_eq_two, map_add]; simp
-  have eq := congrArg (derivative R) h
+    partialZ (C a) g w f * derivative f + partialZ (C a) w f g * derivative g +
+      partialZ (C a) f g w * derivative w = 0 := by
+  have two : derivative (R := R) 2 = 0 := by rw [← one_add_one_eq_two, map_add]; simp
+  have eq := congrArg (derivative (R := R)) h
   unfold relation middle at eq
   simp only [map_zero, map_sub, map_add, Derivation.leibniz, smul_eq_mul,
     derivative_pow, derivative_C, Derivation.map_one_eq_zero, two] at eq
@@ -29,22 +30,22 @@ theorem differentiate (h : relation (C a) f g w = 0) :
   linear_combination eq
 
 theorem origin_derivative (zero : constantCoeff f = 0) :
-    constantCoeff (derivative R (H (C a) f)) = 4 * constantCoeff (derivative R f) := by
+    constantCoeff (derivative (H (C a) f)) = 4 * constantCoeff (derivative f) := by
   simp [H, Derivation.leibniz, zero, map_ofNat]
 
 variable [IsDomain R] [CharZero R]
 
-theorem cubic_ne_zero (zero : constantCoeff f = 0) (nz : constantCoeff (derivative R f) ≠ 0) :
+theorem cubic_ne_zero (zero : constantCoeff f = 0) (nz : constantCoeff (derivative f) ≠ 0) :
     H (C a) f ≠ 0 := by
   intro h
   have eq := origin_derivative (a := a) zero
   rw [h, map_zero, map_zero] at eq
   exact mul_ne_zero (by norm_num : (4 : R) ≠ 0) nz eq.symm
 
-theorem multiplier (zero : constantCoeff f = 0) (nz : constantCoeff (derivative R f) ≠ 0)
-    (pull : H (C a) X * (derivative R f)^2 = C t * H (C a) f) :
-    constantCoeff (derivative R f) = t := by
-  have eq := congrArg constantCoeff (congrArg (derivative R) pull)
+theorem multiplier (zero : constantCoeff f = 0) (nz : constantCoeff (derivative f) ≠ 0)
+    (pull : H (C a) X * (derivative f)^2 = C t * H (C a) f) :
+    constantCoeff (derivative f) = t := by
+  have eq := congrArg constantCoeff (congrArg (derivative (R := R)) pull)
   rw [Derivation.leibniz, Derivation.leibniz, smul_eq_mul, smul_eq_mul, smul_eq_mul, smul_eq_mul,
     map_add, map_mul, map_mul, map_add, map_mul, map_mul, origin_derivative zero,
     origin_derivative constantCoeff_X] at eq
@@ -55,7 +56,7 @@ theorem multiplier (zero : constantCoeff f = 0) (nz : constantCoeff (derivative 
 theorem horizontal_sum (hf : HorizontalSeries a (m^2) f) (hg : HorizontalSeries a (n^2) g)
     (hm : m ≠ 0) (hn : n ≠ 0) (sum : m+n ≠ 0)
     (rel : relation (C a) f g w = 0) (zero : constantCoeff w = 0)
-    (tangent : constantCoeff (derivative R w) = (m+n)^2) :
+    (tangent : constantCoeff (derivative w) = (m+n)^2) :
     HorizontalSeries a ((m+n)^2) w := by
   refine ⟨zero, tangent, ?_⟩
   have sx := cubic_ne_zero (a := a) constantCoeff_X (by simp)

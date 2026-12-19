@@ -33,8 +33,9 @@ theorem baseChange_finPart_pow_eq_one_of_ideleUnit (h : μ.HasWeight e ψ)
   let S := h.finite_ramification.toFinset
   have hS (w : FinPlace E) (hw : w ∉ S) : ψ w = 1 := by
     simpa [S] using hw
-  have hInt : (U : 𝔸 E).snd ∈ Ô E :=
-    snd_mem_Ô_of_mem_integralU1 (divStar_mem_integralU1_empty hy)
+  have hInt : (U : 𝔸 E).snd ∈ Ô E := by
+    have hy' := idelesUnitOff_empty.le hy
+    exact mul_mem hy'.1 (star_mem_Ô hy'.2)
   have hArch : (U : 𝔸 E).fst = 1 := (unitary _).one_mem.2
   have hRead : (μ.baseChange.finPart y : ℂ) = μ.val U := by
     simp [HeckeChar.finPart, baseChange_apply_coe_toFun, U]

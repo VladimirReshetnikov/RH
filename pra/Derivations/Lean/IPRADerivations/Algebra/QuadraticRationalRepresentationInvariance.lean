@@ -33,9 +33,8 @@ local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)
 
 theorem positive_nonnegative (d : PTm n) (hd : Γ ⊢[PRAAx] isPositive d) : Γ ⊢[PRAAx] nonnegative d := by
   apply QuadraticSignCertificates.nonnegative_of_value
-  have hn : Nonneg Γ (ZT.toZ Γ (numeratorOf d)-1) := by
-    simpa only [zsl_def,ZT.toZ_ofNat,Q.mk_one,map_one] using nn_zsl hd
-  convert nn_add nn_one hn using 1 <;> ring
+  rw [QuadraticRationalRadicand.numerator_value d hd]
+  exact nn_term _
 
 theorem zero_nonnegative (d : PTm n) (hd : Γ ⊢[PRAAx] radicandZero d) : Γ ⊢[PRAAx] nonnegative d :=
   zle_of_comb 0 (by rw [ZT.toZ_eq hd]; ring) nn_zero

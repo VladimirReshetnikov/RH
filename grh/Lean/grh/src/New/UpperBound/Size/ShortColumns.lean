@@ -252,7 +252,7 @@ lemma norm_weylRep_mulVec_det_smul_weylEval_le_one {p : ℕ} [Fact p.Prime] [Pad
     exact norm_adeleExtension_le_one _ (hY τ).det_mem
   have h_entry (τ : InfinitePlace E) (i j : n) : ‖((gInv τ).val * (Y₀p τ).val) i j‖ ≤ 1 := by
     -- Without `map_inv` the inverse of `g` stays inside the image under the embedding.
-    simpa [gInv, Y₀p, mul_apply, -map_inv] using
+    simpa [gInv, Y₀p, Matrix.mul_apply, -map_inv] using
       norm_adeleExtension_le_one (weightEmbedding ιₚ τ) (hY₀ i j)
   have h_prod : ∏ τ, ‖(d τ).val‖ ≤ 1 :=
     Finset.prod_le_one₀ (fun τ _ ↦ norm_nonneg _) fun τ _ ↦ h_det τ
@@ -988,8 +988,15 @@ lemma span_isShort_eq_top {P : Parameters} (D : Data P) :
       6 * (D.q₁ * P.d) * (D.f * D.k) ^ 2 := by
     simp [n]
   have h_bound : 4 ^ D.f * (6 * (D.q₁ * P.d) * (D.f * D.k) ^ 2 : ℝ) ^
-      (6 * (D.k * D.f + D.f * D.a)) ≤ D.errorUnit.exp :=
-    Real.le_exp_of_log_le D.le_of_hasLogBound
+      (6 * (D.k * D.f + D.f * D.a)) ≤ D.errorUnit.exp := by
+    -- Bound both bases by b before comparing the exponents.
+    have hb : 0 < D.b := Real.exp_pos _
+    calc
+      _ ≤ D.b ^ D.f * D.b ^ (6 * (D.k * D.f + D.f * D.a)) := by
+        gcongr ?_ ^ _ * ?_ ^ _ <;> exact D.le_of_hasLogBound
+      _ ≤ D.errorUnit.exp := by
+        rw [← pow_add, Data.b, ← Real.exp_nat_mul, Real.exp_le_exp]
+        exact D.le_of_hasLogBound
   have h_rank : Fintype.card (D.X 0) = D.k := by rw [card_X, n, zero_mul, add_zero]
   refine New.span_isShort_eq_top D.classAut_levelX_zero_eq_bot P.conductor_mem_differentIdeal
     (Nat.add_le_add_left h_boxes _) ?_

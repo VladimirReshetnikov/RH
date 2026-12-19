@@ -15,11 +15,12 @@ local instance primeSevenForReciprocalIntervals : Fact (Nat.Prime 7) := ⟨by de
 
 private theorem sum_range_valuations_eq_factorial (N : ℕ) :
     (∑ i ∈ Finset.range (N+1), padicValNat 7 i) = padicValNat 7 N.factorial := by
+  simp only [Nat.padicValNat_def]
   induction N with
   | zero => simp
   | succ N ih =>
     rw [Finset.sum_range_succ, ih, Nat.factorial_succ,
-      padicValNat.mul (Nat.succ_ne_zero _) (Nat.factorial_ne_zero _)]
+      Nat.multiplicity_mul (Nat.succ_ne_zero _) (Nat.factorial_ne_zero _)]
     exact Nat.add_comm _ _
 
 private theorem sum_valuations_le_factorial_of_injection {r N : ℕ} (f g : ℕ → ℕ)
@@ -35,17 +36,19 @@ private theorem sum_valuations_le_factorial_of_injection {r N : ℕ} (f g : ℕ 
 
 private theorem valuation_le_of_transferred_divisors {x y m : ℕ} (hy : 0 < y) (hM : y < 7^m)
     (hdiv : ∀ d : ℕ, d ∣ 7^m → d ∣ x → d ∣ y) : padicValNat 7 x ≤ padicValNat 7 y := by
-  let v := padicValNat 7 y
+  simp only [Nat.padicValNat_def]
+  let v := multiplicity 7 y
   have hvm : v < m := by
-    have h := Nat.le_of_dvd hy (pow_padicValNat_dvd (p := 7) (n := y))
+    have h := Nat.le_of_dvd hy (pow_multiplicity_dvd 7 y)
     exact (Nat.pow_lt_pow_iff_right (by decide : 1 < 7)).mp (h.trans_lt hM)
   by_contra! h
-  exact pow_succ_padicValNat_not_dvd hy.ne' (hdiv (7^(v+1))
-    (pow_dvd_pow 7 hvm) ((pow_dvd_pow 7 h).trans pow_padicValNat_dvd))
+  exact pow_succ_multiplicity_not_dvd hy.ne' (hdiv (7^(v+1))
+    (pow_dvd_pow 7 hvm) ((pow_dvd_pow 7 h).trans (pow_multiplicity_dvd 7 x)))
 
 private theorem seven_factorial_valuation_lt {c r : ℕ} (hc : c ≤ 4) (hr : 0 < r) :
     padicValNat 7 (c*r+1).factorial < r := by
-  have h := sub_one_mul_padicValNat_factorial_lt_of_ne_zero 7 (Nat.succ_ne_zero (c*r))
+  rw [Nat.padicValNat_def]
+  have h := sub_one_mul_multiplicity_factorial_lt_of_ne_zero 7 (Nat.succ_ne_zero (c*r))
   have hc' := Nat.mul_le_mul_right r hc
   norm_num at h
   omega
@@ -90,7 +93,7 @@ theorem seven_inverse_left_short {c h r m : ℕ} (hc₀ : 2 ≤ c) (hc₁ : c �
         refine valuation_le_of_transferred_divisors (m := m) (by decide) (by omega) ?_
         intro d hd hdiv
         exact (hc.dvd_iff hd).mp (hdiv.trans (dvd_mul_left _ _))
-      simpa [hx] using (hz.trans (by simp))
+      simpa [hx] using (hz.trans (by simp [Nat.padicValNat_def]))
     · have hdist : 0 < r-1-i := by omega
       have htop := Nat.mul_le_mul_left c (show r-1-i ≤ r by omega)
       have hbot := Nat.mul_le_mul_left c hdist

@@ -41,7 +41,7 @@ end LeanProofs.IPRA
 finite sums of integer terms. -/
 macro_rules
   | `(tactic| ipra_norm) => `(tactic| simp only [ipra_defs,
-      LeanProofs.IPRA.zsl_def, LeanProofs.IPRA.sl_def,
+      LeanProofs.IPRA.zsl, LeanProofs.IPRA.sl,
       LeanProofs.IPRA.Q.mk_add, LeanProofs.IPRA.Q.mk_mul, LeanProofs.IPRA.Q.mk_succ,
       LeanProofs.IPRA.Q.mk_zero, LeanProofs.IPRA.Q.mk_one, LeanProofs.IPRA.Q.mk_num,
       map_add, map_mul, map_one, map_zero, map_natCast, map_ofNat,
@@ -50,7 +50,7 @@ macro_rules
       LeanProofs.IPRA.ZT.toZ_natLit, LeanProofs.IPRA.ZT.toZ_var2, LeanProofs.IPRA.ZT.toZ_sumFin,
       Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one])
   | `(tactic| ipra_norm [$ls,*]) => `(tactic| simp only [$ls,*, ipra_defs,
-      LeanProofs.IPRA.zsl_def, LeanProofs.IPRA.sl_def,
+      LeanProofs.IPRA.zsl, LeanProofs.IPRA.sl,
       LeanProofs.IPRA.Q.mk_add, LeanProofs.IPRA.Q.mk_mul, LeanProofs.IPRA.Q.mk_succ,
       LeanProofs.IPRA.Q.mk_zero, LeanProofs.IPRA.Q.mk_one, LeanProofs.IPRA.Q.mk_num,
       map_add, map_mul, map_one, map_zero, map_natCast, map_ofNat,

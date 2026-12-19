@@ -142,7 +142,7 @@ theorem greedyPrimeAvoidingDensity_ge_exclusion_product (S : Finset F[X])
   have hq : 1 < (Fintype.card F : ℝ) := by
     exact_mod_cast (Fintype.one_lt_card : 1 < Fintype.card F)
   have hz₁ : z < 1 := inv_lt_one_of_one_lt₀ hq
-  refine (mul_le_mul_of_nonneg_left (Finset.prod_le_prod ?_ ?_) (sub_nonneg.mpr hz₁.le)).trans
+  refine (mul_le_mul_of_nonneg_left (Finset.prod_le_prod₀ ?_ ?_) (sub_nonneg.mpr hz₁.le)).trans
     (greedyPrimeAvoidingDensity_ge_squarefree S hS)
   · intro p _
     exact sub_nonneg.mpr (pow_le_one₀ hz hz₁.le)

@@ -37,7 +37,7 @@ theorem polynomial_residue_one_factor [IsDomain R] (ρ : R →+* S)
     rw [← coeff_map, Polynomial.map_sub, den, Polynomial.map_one, sub_self, coeff_zero]
   obtain ⟨Q, eq⟩ := div
   have zero := congrArg (fun F : R[X] => F.coeff 0) eq
-  simp only [coeff_sub, initial, coeff_one_zero, sub_self, coeff_C_mul] at zero
+  simp only [coeff_sub, initial, AddMonoidAlgebra.coeff_one_zero, sub_self, coeff_C_mul] at zero
   exact ⟨Q, (mul_eq_zero.mp zero.symm).resolve_left nz,
     (sub_eq_iff_eq_add.mp eq).trans (add_comm _ _)⟩
 

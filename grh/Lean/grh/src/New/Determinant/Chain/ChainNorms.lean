@@ -835,14 +835,17 @@ lemma exists_stdLevelIndex_lastLevel_eq {P : Parameters} (D : Data P) :
   -- `GL (D.GridIndex false 0 1)` and `GL (D.GridIndex false 0 D.m)` at `w ∈ TwistIndex` by the flag
   -- count, and clear denominators. The index that enters `DescentPair.gramFactor` is that of the
   -- flag group of `D.GridIndex false 0 1`.
+  have hq : (∏ i : (D.levelPlaces ϑ).TwistIndex,
+      (((D.levelPlaces ϑ).twistPlace i).q : ℂ)) ≠ 0 :=
+    prod_ne_zero_iff.2 fun i _ ↦ Nat.cast_ne_zero.2 ((D.levelPlaces ϑ).twistPlace i).q_ne_zero
   let := Prop.linearOrder
   simp +instances [κ, index_rangeParabolic_inl_eq, no_places, ← card_GL_eq 1, ← card_GL_eq D.m,
     DescentPair.gramFactor, descentPair, DescentPair.rankDiff, descentResidueLevel,
     card_levelModulus_residueRing, card_ResField, relIndex_levelOf, Nat.card_pi,
       Seesaw.index_pi_univ,
-    div_pow, prod_eq_zero_iff, zpow_sub₀, zpow_add₀, zpow_mul, prod_pow,
+    div_pow, zpow_sub₀ hq, zpow_add₀ (pow_ne_zero D.t hq), zpow_mul, prod_pow,
     -Nat.card_eq_fintype_card, prod_mul_distrib]
-  field_simp [prod_eq_zero_iff, NeZero.ne, index_ne_zero_of_finite]
+  field_simp [hq, prod_eq_zero_iff, NeZero.ne, index_ne_zero_of_finite]
   -- The factors at the chosen places for `ϑ` and for the trivial twist agree by definition.
   ring!
 

@@ -504,11 +504,15 @@ lemma PairingSide.add_add_padicValNat_factorial_le {p : ℕ} [Fact p.Prime]
   have hp_two : 2 ≤ p := (Fact.out : p.Prime).two_le
   have h_legendre : (padicValNat p ω'.factorial : ℝ) ≤ ω' / (p - 1) := by
     rw [le_div_iff₀' (sub_pos.2 (mod_cast hp_two)), ← Nat.cast_pred (by omega)]
-    exact_mod_cast (sub_one_mul_padicValNat_factorial ω').trans_le (Nat.sub_le _ _)
+    rw [Nat.padicValNat_def]
+    exact_mod_cast ((Fact.out : p.Prime).sub_one_mul_multiplicity_factorial
+      (n := ω')).trans_le (Nat.sub_le _ _)
   have h_steps : (c : ℝ) ≤ J * (d * ω' + ω' / (p - 1)) := by
     grw [← h_legendre]
     exact_mod_cast hc_le
-  have h_removal : (padicValNat p n.factorial : ℝ) ≤ n := mod_cast padicValNat_factorial_le p n
+  have h_removal : (padicValNat p n.factorial : ℝ) ≤ n := by
+    rw [Nat.padicValNat_def]
+    exact_mod_cast multiplicity_factorial_le p n
   have h_double : p * a ≤ 2 * e * (ω + κ) :=
     calc p * a ≤ 2 * (p - 1) * a := Nat.mul_le_mul_right a (by omega)
       _ ≤ 2 * e * (ω + κ) := by linarith
@@ -870,6 +874,11 @@ lemma mem_liftIdeal_of_eq_mul_smul_sub {S : PairingSide O} {r : ℕ} {i : Letter
 
 /-! ### Monomials in p, z and E that lie in the ideals -/
 
+private lemma padicValNat_factorial_succ {p : ℕ} [Fact p.Prime] (n : ℕ) :
+    padicValNat p (n + 1).factorial = padicValNat p (n + 1) + padicValNat p n.factorial := by
+  simp only [Nat.padicValNat_def, Nat.factorial_succ]
+  exact Nat.multiplicity_mul n.add_one_ne_zero n.factorial_ne_zero
+
 /-- Going down a level, on a Kummer chart `k` with ring `k.S ⊂ A_inf` and coordinate `z = k.z`: if
 `p^c z^n` lies in `S.liftIdeal r 1 (σ i)`, where `σ i = i^p` is `k.letterFrob i` for the letter `i`
 (a unit of the field with `p ^ k.f` elements), if `p a ≤ n` and `c + v_p(n!) ≤ κ + v_p((p a)!)`,
@@ -904,7 +913,7 @@ lemma mem_liftIdeal_zero_of_mem_liftIdeal_one_letterFrob {S : PairingSide O} {r 
       push_cast
       linear_combination ↑p ^ c * k.z.1 ^ (n + 1) * h_lift
     -- The cost of the step is `v(n + 1)`, and `v((n + 1)!) = v(n + 1) + v(n!)`.
-    rw [Nat.factorial_succ, padicValNat.mul n.add_one_ne_zero n.factorial_ne_zero] at h_cost
+    rw [padicValNat_factorial_succ] at h_cost
     exact ih _ (mem_liftIdeal_of_eq_mul_smul_sub α β ⟨_, t, rfl⟩ h_mem h_der) (by omega)
 
 /-- Trading `E` for `z` at level one, on a Kummer chart `k` with ring `k.S ⊂ A_inf`, coordinate
@@ -960,9 +969,9 @@ lemma mem_liftIdeal_of_mul_E_pow {S : PairingSide O} {r : ℕ} {i : Letter} {a c
         ↑(p ^ (c + cost 0 (n + 1)) * k.z ^ (a + 1) * k.E ^ n : k.S) ∈ S.liftIdeal r 1 i :=
       mem_liftIdeal_of_eq_mul_smul_sub _ β g h_mem h_der
     -- The cost of the step is `v(n + 1) + d`, and `v((n + 1)!) = v(n + 1) + v(n!)`.
-    have h_step_cost : cost 0 (n + 1) = padicValNat p (n + 1) + k.differentBound := by norm_cast
-    rw [mul_add, mul_one, Nat.factorial_succ,
-      padicValNat.mul n.add_one_ne_zero n.factorial_ne_zero] at h_cost
+    have h_step_cost : cost 0 (n + 1) = padicValNat p (n + 1) + k.differentBound := by
+      rw [Nat.padicValNat_def] <;> norm_cast
+    rw [mul_add, mul_one, padicValNat_factorial_succ] at h_cost
     exact ih h_step (by omega) (by omega)
 
 /-- Let `S : PairingSide O` be a pairing side and `i` a letter. This lemma repeatedly lowers the
@@ -978,7 +987,7 @@ lemma p_pow_mul_z_pow_mem_liftIdeal_of_le {S : PairingSide O} {r c κ m n : ℕ}
   refine mem_liftIdeal_zero_of_mem_liftIdeal_one_letterFrob c κ
     (Nat.mul_le_mul_left p h_exponent) ?_ ?_
   · simpa using p_pow_mul_z_pow_mem_liftIdeal_iff.2 h_mem
-  · simp only [padicValNat_factorial_mul]
+  · simp only [Nat.padicValNat_def, multiplicity_factorial_mul] at h_cost ⊢
     omega
 
 /-- Lowering by one the power of the coordinate `z = k.z` of the Kummer chart `k`: for a side `S`
@@ -990,7 +999,7 @@ lemma p_pow_mul_z_pow_pred_mem_liftIdeal {S : PairingSide O} {r c n : ℕ} {i : 
   obtain ⟨m, rfl⟩ : ∃ m : ℕ, n = m + 1 := Nat.exists_eq_add_of_le' hn_pos
   rw [Nat.add_sub_cancel]
   refine p_pow_mul_z_pow_mem_liftIdeal_of_le m.le_succ h_mem ?_
-  rw [Nat.factorial_succ, padicValNat.mul m.add_one_ne_zero m.factorial_ne_zero]
+  rw [padicValNat_factorial_succ]
   omega
 
 /-- Passing to the letter before, on a Kummer chart `k` with coordinate `z = k.z` in `Ainf`, the
@@ -1013,7 +1022,7 @@ lemma p_pow_mul_z_pow_div_mem_liftIdeal {S : PairingSide O} {r c n ω : ℕ} {j 
     mem_liftIdeal_of_mul_E_pow h_one le_rfl le_rfl
   exact mem_liftIdeal_zero_of_mem_liftIdeal_one_letterFrob _ _ (Nat.mul_div_le (n + ω) p)
     (by simpa using h_traded)
-    (by rw [padicValNat_mul_div_factorial])
+    (by simp only [Nat.padicValNat_def, multiplicity_mul_div_factorial, le_refl])
 
 /-- Let `k` be a Kummer chart with coordinate `z = k.z`, an element of `Ainf`, the ring A_inf. Let
 `S` be a pairing side (`PairingSide O`). For each `κ`, some power of `z` lies in
@@ -1058,7 +1067,8 @@ lemma z_pow_div_mem_liftIdeal_of_jumps_le {S : PairingSide O} {a κ ω : ℕ} {i
     exact mul_add_pow_mem_of_mul_pow_mem
       (mul_E_pow_mem_liftIdeal_one h_mem h_jumps) p_pow_mem_liftIdeal_self
   simpa using mem_liftIdeal_zero_of_mem_liftIdeal_one_letterFrob 0 0 (Nat.mul_div_le _ p)
-    (by simpa using h_up) (by rw [padicValNat_mul_div_factorial])
+    (by simpa using h_up)
+    (by simp only [Nat.padicValNat_def, multiplicity_mul_div_factorial, le_refl])
 
 /-- Let `S` be a side, and for every letter `i` let every element of `S.jumpSet i`, the jump set of
 `S` at `i`, be at most `ω`. Then some power `z ^ a` of the coordinate `z = k.z` of the Kummer chart
@@ -1126,7 +1136,9 @@ lemma killsCokernel_of_isUnramified {S : PairingSide O} {i : Letter} (s t : ℕ)
     (hp : 5 ≤ p) : S.KillsCokernel i s t := by
   obtain ⟨b, hb, hbound⟩ := exists_z_pow_mem_liftIdeal h_jumps (s + t)
   apply killsCokernel_of_z_pow_mem_of_isUnramified h_unram (hb i)
-  have hv := (sub_one_mul_padicValNat_factorial (p := p) b).trans_le (Nat.sub_le _ _)
+  have hv : (p - 1) * padicValNat p b.factorial ≤ b := by
+    rw [Nat.padicValNat_def, (Fact.out : p.Prime).sub_one_mul_multiplicity_factorial]
+    exact Nat.sub_le _ _
   rw [h_unram.2.1, one_mul] at hbound
   apply Nat.le_of_mul_le_mul_left (c := p - 2) _ (by omega)
   zify [show 1 ≤ p by omega, show 2 ≤ p by omega, show 3 ≤ p by omega] at hv hbound ⊢

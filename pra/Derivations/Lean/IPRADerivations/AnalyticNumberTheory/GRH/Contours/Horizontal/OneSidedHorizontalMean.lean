@@ -17,7 +17,7 @@ open OneSidedSplitPolynomial
 open scoped ENNReal Interval BigOperators
 
 /-- The original horizontal end strip of width (7/4) and height one. -/
-def strip (u : ℝ) : Set ℂ := Complex.reProdIm (Icc (1/4) 2) (Icc u (u+1))
+noncomputable def strip (u : ℝ) : Set ℂ := Complex.reProdIm (Icc (1/4) 2) (Icc u (u+1))
 
 private theorem strip_volume (u : ℝ) :
     (volume : Measure ℂ) (strip u) = ENNReal.ofReal (7/4) := by

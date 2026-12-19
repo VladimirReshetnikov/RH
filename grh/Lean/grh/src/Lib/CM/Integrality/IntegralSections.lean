@@ -100,9 +100,9 @@ lemma exists_eq_theta_pow_mul_eval (hf : f ∈ C.sections m) :
     obtain ⟨he, rfl⟩ : e ≤ 1 ∧ monomialDeg (j, k, e) = m := mk_mem_spanningExponents.1 h_mem
     -- The monomial of `(j, k, e)` contributes `c x ^ k` to `P₀` if `e = 0`, and to `P₁` if `e = 1`.
     obtain rfl | rfl : e = 0 ∨ e = 1 := Nat.le_one_iff_eq_zero_or_eq_one.1 he
-    · refine ⟨.monomial k c, 0, by grind [Polynomial.coeff_monomial], by simp, fun z hz ↦ ?_⟩
+    · refine ⟨.monomial k c, 0, by grind [Polynomial.coeff_monomial_apply], by simp, fun z hz ↦ ?_⟩
       simp [C.monomialSection_eq _ z hz, mul_left_comm]
-    · refine ⟨0, .monomial k c, by simp, by grind [Polynomial.coeff_monomial], fun z hz ↦ ?_⟩
+    · refine ⟨0, .monomial k c, by simp, by grind [Polynomial.coeff_monomial_apply], fun z hz ↦ ?_⟩
       simp [C.monomialSection_eq _ z hz, mul_comm, mul_assoc]
 
 /-- An even section of degree `m` is `θ ^ m P(x)` off `t + Λ`, with `x = translatedX` and

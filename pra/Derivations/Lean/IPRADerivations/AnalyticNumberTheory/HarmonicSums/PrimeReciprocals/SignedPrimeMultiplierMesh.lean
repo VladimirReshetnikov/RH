@@ -76,7 +76,7 @@ variable {Γ : List (Fm PTm 1)} {s : Scale} {q M X : PTm 1} {ζ : ZT 1}
 theorem multiplier_size (q c N : PTm 1) :
     Γ ⊢[PRAAx] size (copies (multiplierRow q) c) N (var 0) ≐ c*
       (multiplicity N (denominatorOf q)+multiplicity N (zabs (numeratorOf q))) := by
-  unfold size copies weighted ZB.sum multiplicity
+  unfold size copies weighted ZB.sum FactorVector.multiplicity
   ipra_sum_lin on N [_hi]
   simp only [multiplicityBody,inst2,mask,multiplierRow,value]
   repeat' first | rw [subst_isP] | rw [subst_val] | rw [PTm.subst_mul]

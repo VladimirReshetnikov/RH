@@ -37,12 +37,13 @@ theorem of_product (F D E X Y m : PTm n)
   have t := compose (refl (action F E m) m) (TerminalIndexedAction.product F D X m hm len hf)
   exact trans (TerminalIndexedAction.product F E _ m hm len hf) t
 
-private theorem apply_left (F W Y T m : PTm n)
+private theorem apply_left (F W Y T m : PTm n) {A : PTm n}
     (hm : Γ ⊢[PRAAx] le one m) (len : Γ ⊢[PRAAx] length F ≐ m)
     (hf : Γ ⊢[PRAAx] rowShape F m zero)
-    (e : Γ ⊢[PRAAx] same (action F Y m) (action F T m) m) :
+    (left : Γ ⊢[PRAAx] same (action F Y m) A m) (right : Γ ⊢[PRAAx] same (action F T m) A m) :
     Γ ⊢[PRAAx] same (action F (productRemainder F W Y m) m)
       (action F (productRemainder F W T m) m) m := by
+  have e := trans left (symm right)
   have a := compose (refl (action F W m) m) e
   have b := TerminalIndexedAction.product F W Y m hm len hf
   have c := TerminalIndexedAction.product F W T m hm len hf
@@ -62,7 +63,7 @@ private theorem reverse_outer (F D E X Y m : PTm n)
   let T := productRemainder F E Z m
   have t := of_product F D E X T m hm len hf (.eqRefl _)
   unfold forward at t f
-  have b := apply_left F W Y T m hm len hf (trans f (symm t))
+  have b := apply_left F W Y T m hm len hf f t
   unfold T at b
   unfold W at b
   have c := undo_action F E Z m hm len hf he (product_remainder_shape F D X m) re

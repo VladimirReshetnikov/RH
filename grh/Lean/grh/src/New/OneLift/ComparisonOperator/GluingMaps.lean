@@ -671,8 +671,13 @@ lemma M_pow_denominatorExponent_sq_mul_le_exp :
   have h_size : 2 * (e * log D.M) + (D.b + 2 * (a + (D.b +
       card D.Φ * (D.halfGap * ((2 * D.m : ℕ) * (card D.FlatIndex : ℝ)))) + D.b +
       (D.b + log D.chosenGroupOrder))) ≤ D.f * D.m * D.b * D.logB ^ 2 := by
-    simpa [ha, he, hL, D.t_eq_five_mul_r, card_firstFactorIndex j, add_assoc] using
-      D.le_of_hasLogBound
+    simp [ha, he, hL, D.t_eq_five_mul_r, card_firstFactorIndex j, add_assoc]
+    exact D.le_of_hasLogBound (by
+      norm_num
+      have hc := (New.Data.le_constantBound (P := P)).1
+      obtain ⟨h₁, h₂, h₃, h₄, _⟩ := D.scale_inequalities
+      simp (disch := linarith only [hc, h₁, h₂, h₃, h₄]) only [max_def, ite_eq_right]
+      split_ifs <;> linarith only [hc, h₁, h₂, h₃, h₄])
   have h_flat_pos : 0 < card D.FlatIndex := Fintype.card_pos
   grw [h_exponent, h_card, h_ring]
   refine le_exp_of_log_le ?_

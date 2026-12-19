@@ -282,8 +282,12 @@ lemma New.GaloisRep.exists_isLevel_of_localCongruence_hom {E : Type} {a : ℕ} [
     simp [K, offPartComap, and_assoc]
   let χ : K.1 →* ℂ :=
     ϑ.comp (.mk' (fun k ↦ ⟨atPlace v k, ((mem_K k).1 k.2).left⟩) (by simp))
-  have χ_near : χ =ᶠ[nhds 1] 1 :=
-    .mono (isOpen_localCongruence.preimage_of_continuous.mem_nhds (by simp)) fun _ ↦ ϑ_one _
+  have χ_near : χ =ᶠ[nhds 1] 1 := by
+    have h_open : (localCongruence (Fin a) v 1).IsOpen := isOpen_localCongruence
+    have h_cont : Continuous fun k : K.1 ↦ atPlace v k.val :=
+      (continuous_atPlace v).comp continuous_subtype_val
+    filter_upwards [(h_open.preimage h_cont).mem_nhds (x := (1 : K.1)) (by simp)] with k hk
+    exact ϑ_one ⟨atPlace v k, ((mem_K k).1 k.2).left⟩ hk
   have K_off (k : Gf E (Fin a)) (k_int : k ∈ stdLevel E (Fin a)) (k_v : atPlace v k = 1) :
       k ∈ K.1 ↔ k ∈ V := by simp [mem_K, k_v, k_int]
   have χ_off (k : K.1) (k_v : atPlace v k.val = 1) : χ k = 1 := by simp [χ, k_v, ϑ_one]

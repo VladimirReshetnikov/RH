@@ -59,7 +59,7 @@ theorem exists_better_smooth_cutoff (S : Finset (HeightOneSpectrum (𝓞 K))) (p
     le_of_not_gt fun h ↦ hNo ⟨k,hk,hkM,E,hE,hEf,h⟩
   have layers (k : ℕ) : k ≤ M → idealNormCutoff D k = idealNormCutoff G k := by
     induction k using Nat.strong_induction_on with
-    | h k ih =>
+    | ind k ih =>
       intro hk
       have hsub : idealNormCutoff D k ⊆ idealNormCutoff G k := by
         intro I hI

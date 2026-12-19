@@ -79,16 +79,15 @@ theorem cubic_tangent (a k u : R) (hk : k ^ 2 = 3) (ha : a ^ 2 = 4 * k) (hu : 2 
   · rw [cubic_V_square _ _ h, neg_mul, coeff_neg, coeff_X_mul_zero, neg_zero]
   · rw [cubic_V_square _ _ h, neg_mul, coeff_neg, coeff_X_mul]
     change -constantCoeff _ = _
-    simp
-    exact (sq k).symm.trans hk
+    simp only [map_pow, map_add]
+    simp [hk]
   · unfold cubicP
     compute_degree
   · unfold cubicV
     compute_degree
   · have top : (cubicV (C k) X).coeff (2 * 1 + 1) = -1 := by
       unfold cubicV
-      compute_degree
-      norm_num [coeff_mul_X_pow', coeff_X]
+      compute_degree <;> norm_num [coeff_mul_X_pow', coeff_X]
     rw [top]
     exact isUnit_one.neg
   · rw [cubic_jacobian k hk, map_neg, map_ofNat]

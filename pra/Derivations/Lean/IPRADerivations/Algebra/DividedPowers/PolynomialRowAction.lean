@@ -50,7 +50,7 @@ theorem PolynomialRows.unit_add_act {Q : PTm n} {d : ℕ} {P : Polynomial (Carri
       (1 : Polynomial (Carrier c)).coeff j := by
     cases j with
     | zero =>
-      rw [Polynomial.coeff_one_zero]
+      rw [AddMonoidAlgebra.coeff_one_zero]
       exact (constant_table_congr c (jet_unit_at_zero _ _ _ _ _ live)).trans (constant_table_one c)
     | succ j =>
       rw [Polynomial.coeff_one, if_neg (Nat.succ_ne_zero j)]

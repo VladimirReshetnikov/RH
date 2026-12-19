@@ -57,7 +57,8 @@ theorem exists_integerNearOptimalFiniteTemplates (integral : Bool) :
   refine ⟨Y,A,e,?_,?_⟩
   · intro j
     refine ⟨hS j,hA j,?_⟩
-    have hd := hasNaturalDensity_integerRoughTemplateProducts (fun _ h ↦ h.1) (hS j)
+    have hd := hasNaturalDensity_integerRoughTemplateProducts
+      (Q := integerSquarefreeRoughNumbers (Y j)) (fun _ h ↦ h.1) (hS j)
       (hasNaturalDensity_integerSquarefreeRoughNumbers (Y j))
     dsimp only [e,integerNaturalDensityApprox]
     rw [hw j]

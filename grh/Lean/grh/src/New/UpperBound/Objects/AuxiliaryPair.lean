@@ -1116,7 +1116,7 @@ lemma card_levelModulus_residueRing (X : LevelPlaces E) (e : ℕ) :
       (∏ i : X.ChosenIndex, (X.chosenPlace i).q) ^ e * ∏ i : X.TwistIndex, (X.twistPlace i).q := by
   -- The cardinality of the residue ring is the absolute norm of the ideal, which is multiplicative.
   rw [card_eq_nat_card]
-  change Ideal.absNorm (X.levelModulus e).ideal = _
+  refine (Ideal.absNorm_eq_natCard (X.levelModulus e).ideal).symm.trans ?_
   simp [levelModulus]
 
 variable (N)

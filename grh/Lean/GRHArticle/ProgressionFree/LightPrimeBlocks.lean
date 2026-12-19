@@ -42,7 +42,7 @@ theorem sum_reciprocalExponentWeight_le {ι : Type*} [Fintype ι] {u : ι → �
   refine (sum_le_sum_of_subset_of_nonneg hs (fun v _ _ ↦ reciprocalExponentWeight_nonneg hu v)).trans ?_
   unfold reciprocalExponentWeight
   rw [← Finset.prod_univ_sum]
-  refine prod_le_prod (fun p _ ↦ sum_nonneg fun a _ ↦ pow_nonneg (hu p) _) (fun p _ ↦ ?_)
+  refine prod_le_prod₀ (fun p _ ↦ sum_nonneg fun a _ ↦ pow_nonneg (hu p) _) (fun p _ ↦ ?_)
   have h := hasSum_geometric_of_lt_one (hu p) (hu' p)
   exact (h.summable.sum_le_tsum _ (fun _ _ ↦ pow_nonneg (hu p) _)).trans_eq h.tsum_eq
 

@@ -44,8 +44,8 @@ private theorem weight_partition (A D : Set ℕ) (hA : A ⊆ Nat.smoothNumbers 6
     integerExchangeReciprocalWeight (A ∩ D) + integerExchangeReciprocalWeight (A \ D) =
       integerExchangeReciprocalWeight A := by
   simp only [weight_indicator]
-  rw [← (weight_summable (fun _ h ↦ hA h.1)).tsum_add
-    (weight_summable (fun _ h ↦ hA h.1))]
+  rw [← (weight_summable (A := A ∩ D) (fun _ h ↦ hA h.1)).tsum_add
+    (weight_summable (A := A \ D) (fun _ h ↦ hA h.1))]
   apply tsum_congr
   intro n
   by_cases ha : n ∈ A <;> by_cases hd : n ∈ D <;> simp [ha, hd]

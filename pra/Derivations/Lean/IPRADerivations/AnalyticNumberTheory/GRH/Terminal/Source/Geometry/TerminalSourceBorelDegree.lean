@@ -28,9 +28,6 @@ set_option synthInstance.maxSize 256
 
 private abbrev MatrixPoly (m R : Type) [CommRing R] := MvPolynomial (m × ℕ) R
 
-private abbrev CoefficientPolynomials (Row R : Type) [CommRing R] (x : Row) :=
-  Polynomial (Polynomial (MatrixPoly {a : Row // a ≠ x} R))
-
 private lemma columnOrder_lt_of_eq_above {γ : ℕ →₀ ℕ} (i : ℕ) (δ : ℕ →₀ ℕ)
     (h_eq : ∀ j > i, γ j = δ j) (h_lt : γ i < δ i) : γ ≺[columnOrder] δ :=
   ⟨OrderDual.toDual i, h_eq, h_lt⟩
@@ -82,37 +79,37 @@ theorem degree_rowExpansion_le_difference (hf : f ∈ nabla R c l) (i : ℕ) :
   by_contra! h_lt : l (c x, i) - l (c x, i + 1) < γ i
   -- As `γ ≠ 0`, the polynomial `rowExpansion x f` is not zero, nor is its leading coefficient `G`.
   have hG : (rowExpansion x f).coeff γ ≠ 0 := by grind [MonomialOrder.degree_zero, coeff_degree_eq_zero_iff]
-  -- Coefficients lie in `(CoefficientPolynomials m R x)`, polynomials in `s` and `T`: `T` is `Polynomial.X` and `s` is `.C .X`.
+  -- Coefficients lie in `P`, polynomials in `s` and `T`: `T` is `Polynomial.X` and `s` is `.C .X`.
   -- `θ` replaces `v` by `v + T v'` in the rows other than `x`.
-  let θ : MatrixPoly {a // a ≠ x} R →ₐ[R] (CoefficientPolynomials m R x) :=
-    aeval fun (y : {a : m // a ≠ x} × ℕ) ↦ Polynomial.CC (X y) + (Polynomial.X : (CoefficientPolynomials m R x)) * Polynomial.CC (single (c x, i) (X (y.1, i + 1)) (c y.1, y.2))
+  let P : Type _ := Polynomial (Polynomial (MatrixPoly {a // a ≠ x} R))
+  let θ : MatrixPoly {a // a ≠ x} R →ₐ[R] P :=
+    aeval (R := R) (S₁ := P) fun y ↦
+      .CC (X y) + .X * .CC (single (c x, i) (X (y.1, i + 1)) (c y.1, y.2))
   have hθ (p : MatrixPoly {a // a ≠ x} R) : (θ p).coeff 0 = .C p := by
     induction p using MvPolynomial.induction_on with
-    | C r => simp [CoefficientPolynomials, θ, Polynomial.algebraMap_apply]
+    | C r => simp [P, θ, Polynomial.algebraMap_apply]
     | add p q hp hq => rw [map_add, Polynomial.coeff_add, hp, hq, map_add]
     | mul_X p y hp =>
-      have h_X : (θ (X y)).coeff 0 = .C (X y) := by simp [CoefficientPolynomials, θ]
+      have h_X : (θ (X y)).coeff 0 = .C (X y) := by simp [P, θ]
       rw [map_mul, Polynomial.mul_coeff_zero, hp, h_X, map_mul]
   -- `Ψ` does the same in row `x`, at `v = 0` and `v' = X i * X (i + 1)`.
-  let Ψ : MatrixPoly m R →ₐ[R] MvPolynomial ℕ (CoefficientPolynomials m R x) :=
+  let Ψ : MatrixPoly m R →ₐ[R] MvPolynomial ℕ P :=
     (aevalTower ((mapAlgHom θ).comp
         (algHom R (MatrixPoly {a // a ≠ x} R) (MvPolynomial ℕ (MatrixPoly {a // a ≠ x} R)))) fun j ↦
         (C Polynomial.X * X (i + 1)) ^ single i 1 j * X i ^ single (i + 1) 1 j * X j).comp
       (rowExpansion x).toAlgHom
-  letI : CommRing (CoefficientPolynomials m R x) := Polynomial.commRing
-  letI : CommRing (MvPolynomial ℕ (CoefficientPolynomials m R x)) :=
-    inferInstanceAs (CommRing (AddMonoidAlgebra (CoefficientPolynomials m R x) (ℕ →₀ ℕ)))
+  letI : CommRing P := AddMonoidAlgebra.commRing
+  letI : CommRing (MvPolynomial ℕ P) := AddMonoidAlgebra.commRing
   -- `b` is the identity matrix but for the block `!![s, -1; 0, T]`.
-  let b : Φ × ℕ × ℕ → MvPolynomial ℕ (CoefficientPolynomials m R x) := fun (τ, j, k) ↦
-    single j (C (σ := ℕ) (R := (CoefficientPolynomials m R x))
-      (Polynomial.C Polynomial.X ^ single (c x, i) 1 (τ, j) *
-        (Polynomial.X : (CoefficientPolynomials m R x)) ^ single (c x, i + 1) 1 (τ, j))) k -
-      single (c x, i) (single (j + 1) (1 : MvPolynomial ℕ (CoefficientPolynomials m R x)) k) (τ, j)
+  let b : Φ × ℕ × ℕ → MvPolynomial ℕ P := fun (τ, j, k) ↦
+    single j (C ((Polynomial.C Polynomial.X : P) ^ single (c x, i) (1 : ℕ) (τ, j) *
+      (Polynomial.X : P) ^ single (c x, i + 1) (1 : ℕ) (τ, j)) : MvPolynomial ℕ P) k -
+      single (c x, i) (single (j + 1) (1 : MvPolynomial ℕ P) k) (τ, j)
   -- `Ψ` sends `X_x ^ γ` to `T ^ γ i` times the monomial of exponent `δ`.
   let δ : ℕ →₀ ℕ := single (i + 1) (γ i) + (single i (γ (i + 1)) + γ)
   -- Left side: the substitution factors through `scale : T ↦ s T`. An entry of `y b` (`y = Ψ ∘ X`)
   -- is `scale` of the entry of `y` plus the value at `T = 0` of the entry of `y b - y`.
-  let scale : (CoefficientPolynomials m R x) →ₐ[R] (CoefficientPolynomials m R x) :=
+  let scale : P →ₐ[R] P :=
     .restrictScalars R (Polynomial.aeval (R := Polynomial (MatrixPoly {a // a ≠ x} R)) (.C .X * .X))
   have h_factor : aeval (borelMul c b (Ψ ∘ X)) = (mapAlgHom scale).comp
       (aeval (mapAlgHom (Polynomial.aeval 0) ∘ (borelMul c b (Ψ ∘ X) - Ψ ∘ X) + Ψ ∘ X)) := by
@@ -128,8 +125,8 @@ theorem degree_rowExpansion_le_difference (hf : f ∈ nabla R c l) (i : ℕ) :
       split_ifs <;> subst_vars <;> simp_all
       ring
   -- After `T ↦ s T` the coefficient of `T ^ a` is divisible by `s ^ a`.
-  have h_scale (p : (CoefficientPolynomials m R x)) {a k : ℕ} (hk : k < a) : ((scale p).coeff a).coeff k = 0 := by
-    simp [CoefficientPolynomials, scale, ← Polynomial.comp_eq_aeval, Polynomial.coeff_mul_X_pow', hk.not_ge]
+  have h_scale (p : P) {a k : ℕ} (hk : k < a) : ((scale p).coeff a).coeff k = 0 := by
+    simp [P, scale, ← Polynomial.comp_eq_aeval, Polynomial.coeff_mul_X_pow', hk.not_ge]
   have h_left : (((aeval (borelMul c b (Ψ ∘ X)) f).coeff δ).coeff (l (c x, i + 1) + γ i)).coeff
       (l (c x, i)) = 0 := by
     have h_deg_lt : l (c x, i) < l (c x, i + 1) + γ i := by omega
@@ -146,7 +143,7 @@ theorem degree_rowExpansion_le_difference (hf : f ∈ nabla R c l) (i : ℕ) :
     -- Expand `f` along row `x` and apply `Ψ` term by term; only the term of `γ` contributes.
     have h_expand : (Ψ f).coeff δ = ∑ n ∈ (rowExpansion x f).support,
         θ ((rowExpansion x f).coeff n) *
-          (.X ^ n i * (X (i + 1) ^ n i * (X i ^ n (i + 1) * monomial n 1) : MvPolynomial ℕ (CoefficientPolynomials m R x)).coeff
+          (.X ^ n i * (X (i + 1) ^ n i * (X i ^ n (i + 1) * monomial n 1) : MvPolynomial ℕ P).coeff
             δ) := by
       rw [AlgHom.comp_apply, local_aevalTower_apply, eval₂_eq]
       -- Flags as in `h_weight`; `-map_aeval` keeps `θ` applied to the coefficients.
@@ -154,7 +151,7 @@ theorem degree_rowExpansion_le_difference (hf : f ∈ nabla R c l) (i : ℕ) :
         algHom, single_apply, mul_pow, ← map_pow, mul_assoc, ← pow_mul, ← map_prod, -C_pow,
         MvPolynomial.coeff_sum]
     rw [h_expand, Polynomial.finsetSum_coeff, Polynomial.finsetSum_coeff, Finset.sum_eq_single γ]
-    · simp [CoefficientPolynomials, δ, hθ, X_pow_eq_monomial, Polynomial.coeff_mul_X_pow']
+    · simp [P, δ, hθ, X_pow_eq_monomial, Polynomial.coeff_mul_X_pow']
     · -- Another exponent `n` reaching `δ` with `n i ≤ γ i` has `n i < γ i`, hence
       -- `γ (i + 1) < n (i + 1)` and equal entries beyond: it exceeds the leading exponent `γ`.
       intro n hn hne
@@ -165,17 +162,18 @@ theorem degree_rowExpansion_le_difference (hf : f ∈ nabla R c l) (i : ℕ) :
           (if i + 1 = a then n i else 0) + ((if i = a then n (i + 1) else 0) + n a) =
             (if i + 1 = a then γ i else 0) + ((if i = a then γ (i + 1) else 0) + γ a)) →
           n i ≤ γ i → ((θ ((rowExpansion x f).coeff n)).coeff (γ i - n i)).coeff 0 = 0 by
-        simpa [CoefficientPolynomials, δ, X_pow_eq_monomial, Polynomial.coeff_mul_X_pow', Finsupp.ext_iff,
-          apply_ite Polynomial.coeff, DFunLike.ite_apply, single_apply, ite_apply] using h_vanish
+        simpa [P, δ, X_pow_eq_monomial, Polynomial.coeff_mul_X_pow', Finsupp.ext_iff,
+          apply_ite AddMonoidAlgebra.coeff, DFunLike.ite_apply, single_apply, ite_apply]
+          using h_vanish
       intro h_shape h_le
       exact absurd (columnOrder_lt_of_forall_add_ite_eq h_shape h_le hne) h_not_lt
     · intro hγ
       exact absurd (MvPolynomial.mem_support_iff.mpr hG) hγ
   -- By semi-invariance the coefficient in `h_left` is the one in `h_top`, so `G = 0`.
   apply hG
-  rw [← h_top, ← h_left, mem_nabla.mp hf (MvPolynomial ℕ (CoefficientPolynomials m R x)) b (Ψ ∘ X), h_weight, ← aeval_unique]
+  rw [← h_top, ← h_left, mem_nabla.mp hf (MvPolynomial ℕ P) b (Ψ ∘ X), h_weight, ← aeval_unique]
   -- `← map_pow` gathers powers inside `C`, which `C_pow` would undo.
-  simp [CoefficientPolynomials, Polynomial.coeff_X_pow_mul', ← map_pow, mul_assoc, -C_pow]
+  simp [P, Polynomial.coeff_X_pow_mul', ← map_pow, mul_assoc, -C_pow]
 
 
 end

@@ -62,16 +62,15 @@ theorem septic_tangent (a k : R) (hk : k^2 = 7) (ha : a^2 = 3*k) :
   · rw [septic_A_square _ _ h, neg_mul, coeff_neg, coeff_X_mul_zero, neg_zero]
   · rw [septic_A_square _ _ h, neg_mul, coeff_neg, coeff_X_mul]
     change -constantCoeff _ = _
-    simp
-    exact (sq k).symm.trans hk
+    simp only [map_pow, map_add, map_mul]
+    simp [hk]
   · unfold septicP
     compute_degree
   · unfold septicA
     compute_degree
   · have top : (septicA (C k) X).coeff (2*3+1) = -1 := by
       unfold septicA
-      compute_degree
-      norm_num [coeff_mul_X_pow', coeff_X]
+      compute_degree <;> norm_num [coeff_mul_X_pow', coeff_X]
     rw [top]
     exact isUnit_one.neg
   · rw [septic_jacobian k hk, map_neg, map_ofNat]

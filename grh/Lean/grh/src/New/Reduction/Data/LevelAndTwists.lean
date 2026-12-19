@@ -63,7 +63,10 @@ lemma weight_mem_Icc : (D.weight σ : ℝ) ∈ Icc (D.a / D.x₁) (D.a / D.x) :=
 /-- The size of the weight: `b / x₁ ≤ κ ≤ b` (upper bound for `u` true, lower for `u` false). -/
 instance {u : Bool} : D.HasLogBound u (D.weight σ) (D.logB + if u then 0 else -D.logX₁) :=
   .of_mem_Icc (D.a / D.x₁) (D.a / D.x) (D.weight_mem_Icc σ)
-    (by cases u <;> grind [D.scale_inequalities])
+    (by
+      have hx : 0 ≤ D.logX := by
+        linarith only [(le_constantBound (P := P)).1, D.constantBound_le, D.mul_log_logB_le_logX]
+      cases u <;> norm_num <;> linarith only [hx])
 
 /-- The weight `κ = D.weight σ` of an infinite place is at most the scale `b`. -/
 lemma weight_le_b : (D.weight σ : ℝ) ≤ D.b :=
@@ -185,9 +188,20 @@ instance {u : Bool} : D.HasLogBound u (P.bigOmega D.towerExp) (if u then 0 else 
   -- instance search finds `1 ≤ 2 π ≤ exp 6` and `x ^ 10 ≤ rd_E ≤ x ^ 12`; it remains to
   -- compare exponents, and the constants are small against `log x`
   have h_small : |chowlaSelbergConst P.d| + 6 ≤ D.logX := by
-    grind [constantBound, Finset.sum_nonneg, D.scale_inequalities]
+    calc
+      _ ≤ (2 * (P.d : ℝ) + 6) + (P.q₀ + |chowlaSelbergConst P.d|) := by
+        rw [add_comm]
+        exact add_le_add (le_add_of_nonneg_left (by positivity)) (le_add_of_nonneg_left (by positivity))
+      _ ≤ P.constantBound := by
+        rw [constantBound]
+        exact add_le_add (le_add_of_nonneg_left (by positivity))
+          (le_add_of_nonneg_right (Finset.sum_nonneg fun _ _ ↦ abs_nonneg _))
+      _ ≤ D.logX := by
+        linarith only [(le_constantBound (P := P)).1, D.constantBound_le, D.mul_log_logB_le_logX]
   unfold bigOmega
-  exact .of_lower_of_upper (by grind)
+  exact .of_lower_of_upper (by
+    cases u <;> norm_num <;>
+      linarith only [h_small, le_abs_self (chowlaSelbergConst P.d), neg_le_abs (chowlaSelbergConst P.d)])
 
 /-! ### The size and the residue class of the level `N` -/
 

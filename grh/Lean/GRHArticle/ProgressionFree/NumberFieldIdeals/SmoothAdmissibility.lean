@@ -123,7 +123,7 @@ theorem profileNorm_strict_of_le (S : Finset (HeightOneSpectrum (𝓞 K))) {a b 
     by_contra! hn
     exact hne (funext fun p ↦ le_antisymm (h p) (hn p))
   rw [profileNorm_eq_prod, profileNorm_eq_prod]
-  apply Finset.prod_lt_prod
+  apply Finset.prod_lt_prod₀
   · exact fun q _ ↦ pow_pos (zero_lt_one.trans (primeIdeal_norm_gt_one q.val)) _
   · exact fun q _ ↦ Nat.pow_le_pow_right (zero_lt_one.trans (primeIdeal_norm_gt_one q.val)) (h q)
   · exact ⟨p, Finset.mem_univ _, Nat.pow_lt_pow_right (primeIdeal_norm_gt_one p.val) hp⟩

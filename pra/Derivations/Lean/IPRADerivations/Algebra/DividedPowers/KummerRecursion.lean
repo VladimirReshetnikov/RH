@@ -43,7 +43,7 @@ theorem Multiple.adjacent (h : Multiple a r P V) (k : Multiple a (r+1) Q U)
 theorem multiples (good : IsUnit (a^4 - 64)) (r : ℕ) (pos : 0 < r) :
     ∃ P V : R[X], Multiple a r P V := by
   induction r using Nat.strong_induction_on with
-  | h r ih =>
+  | ind r ih =>
     by_cases one : r = 1
     · subst r
       exact ⟨_, _, identity a⟩

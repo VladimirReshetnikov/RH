@@ -121,7 +121,7 @@ end LeanProofs.IPRA
 
 /-- Push `ZT.toZ` through sums, products, squares and numerals, and unfold integer slacks. -/
 macro "zsimp" : tactic =>
-  `(tactic| simp only [LeanProofs.IPRA.zsl_def, LeanProofs.IPRA.sl_def, LeanProofs.IPRA.ZT.toZ_add,
+  `(tactic| simp only [LeanProofs.IPRA.zsl, LeanProofs.IPRA.sl, LeanProofs.IPRA.ZT.toZ_add,
     LeanProofs.IPRA.ZT.toZ_sub, LeanProofs.IPRA.ZT.toZ_mul, LeanProofs.IPRA.ZT.toZ_neg,
     LeanProofs.IPRA.ZT.toZ_sq, LeanProofs.IPRA.ZT.toZ_natLit, LeanProofs.IPRA.ZT.toZ_ofNat,
     LeanProofs.IPRA.ZT.toZ_sumFin, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one])
@@ -129,23 +129,24 @@ macro "zsimp" : tactic =>
 /-- Prove `Nonneg Γ z` for `z` built from integer and natural slacks, squares of integer values, values of
 terms and numerals (and `Nonneg` hypotheses) by `+`, `*` and powers. -/
 macro "znn" : tactic =>
-  `(tactic| repeat (with_reducible first
+  `(tactic| repeat (first
+      | with_reducible first
+          | exact LeanProofs.IPRA.nn_zsq _
+          | exact LeanProofs.IPRA.nn_term _
+          | exact LeanProofs.IPRA.nn_one
+          | exact LeanProofs.IPRA.nn_zero
+          | exact LeanProofs.IPRA.nn_ofNat _
+          | exact LeanProofs.IPRA.nn_natCast _
+          | assumption
+          | apply LeanProofs.IPRA.nn_add
+          | apply LeanProofs.IPRA.nn_mul
+          | apply LeanProofs.IPRA.nn_pow
       | exact LeanProofs.IPRA.nn_zsl _
-      | exact LeanProofs.IPRA.nn_sl _
-      | exact LeanProofs.IPRA.nn_zsq _
-      | exact LeanProofs.IPRA.nn_term _
-      | exact LeanProofs.IPRA.nn_one
-      | exact LeanProofs.IPRA.nn_zero
-      | exact LeanProofs.IPRA.nn_ofNat _
-      | exact LeanProofs.IPRA.nn_natCast _
-      | assumption
-      | apply LeanProofs.IPRA.nn_add
-      | apply LeanProofs.IPRA.nn_mul
-      | apply LeanProofs.IPRA.nn_pow))
+      | exact LeanProofs.IPRA.nn_sl _))
 
 /-- `ipra_zle z` derives `Γ ⊢ zle u v` from the certificate `z` (`toZ v − toZ u = z` by `ring`). -/
 macro "ipra_zle " z:term : tactic =>
   `(tactic| (
       refine LeanProofs.IPRA.zle_of_comb $z ?_ ?_
-      · zsimp; ring
+      · zsimp <;> ring
       · znn))

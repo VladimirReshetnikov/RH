@@ -47,7 +47,7 @@ theorem integerSquarefreeRoughFactor_mem_unitInterval (Y : ℕ) :
   exact ⟨ge_of_tendsto' (tendsto_squarefreeRoughFactorPrefix Y)
     (fun _ ↦ Finset.prod_nonneg fun p _ ↦ h₀ p),
     le_of_tendsto' (tendsto_squarefreeRoughFactorPrefix Y)
-      (fun _ ↦ Finset.prod_le_one (fun p _ ↦ h₀ p) (fun p _ ↦ h₁ p))⟩
+      (fun _ ↦ Finset.prod_le_one₀ (fun p _ ↦ h₀ p) (fun p _ ↦ h₁ p))⟩
 
 /-- Removing large prime squares loses at most the sum of their reciprocal squares. -/
 theorem one_sub_integerSquarefreeRoughFactor_le_primeSquareTail (Y : ℕ) :
@@ -63,7 +63,7 @@ theorem one_sub_integerSquarefreeRoughFactor_le_primeSquareTail (Y : ℕ) :
     | @insert p S hp ih =>
       rw [prod_insert hp, sum_insert hp]
       let P := ∏ q ∈ S, (1 - integerPrimeSquareTerm Y q)
-      have hP : P ≤ 1 := Finset.prod_le_one (fun q _ ↦ h₀ q) (fun q _ ↦ h₁ q)
+      have hP : P ≤ 1 := Finset.prod_le_one₀ (fun q _ ↦ h₀ q) (fun q _ ↦ h₁ q)
       calc
         _ = (1-P) + integerPrimeSquareTerm Y p * P := by dsimp only [P]; ring
         _ ≤ (∑ q ∈ S, integerPrimeSquareTerm Y q) + integerPrimeSquareTerm Y p :=

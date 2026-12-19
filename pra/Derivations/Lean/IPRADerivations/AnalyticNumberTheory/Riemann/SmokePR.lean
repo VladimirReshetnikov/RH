@@ -23,7 +23,7 @@ def vecEval : {k : Nat} → PR k → Vector Nat k → Nat
 
 @[simp] theorem get_ofFn_eq {n} (a : Fin n → Nat) : (Vector.ofFn a).get = a := by
   funext i
-  simp [Vector.get]
+  simp [Vector.get, Fin.cast]
 
 theorem vecEval_eq {n} (f : PR n) (e : Vector Nat n) :
     vecEval f e = value f e.get := by

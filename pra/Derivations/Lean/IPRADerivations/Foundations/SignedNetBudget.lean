@@ -702,7 +702,7 @@ theorem half_unit_unsplit_accepts_split_rejects (A B G : ZT n) :
         (nn_add (nn_zsl hB0) (nn_zsl hB0)))
         (nn_add (nn_zsl hbud₁) (nn_zsl hbud₁))) (nn_zsl hper₁)) _
     unfold perCopy
-    simp only [zsl_def, ZT.toZ_mul, ZT.toZ_add, ZT.toZ_sub, ZT.toZ_neg, ZT.toZ_ofNat,
+    simp only [zsl, ZT.toZ_mul, ZT.toZ_add, ZT.toZ_sub, ZT.toZ_neg, ZT.toZ_ofNat,
       two, one, Q.mk_mul, Q.mk_add, Q.mk_succ, Q.mk_zero,
       map_mul, map_add, map_one, map_zero]
     ring

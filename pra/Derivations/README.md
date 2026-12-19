@@ -16,11 +16,7 @@ for an explicit iPRA sentence `φ`, checked by Lean's kernel. Crucially, `Prf` i
 
 The audit file [`Checks/Axioms.lean`](Lean/IPRADerivations/Checks/Axioms.lean) checks every declaration of every module in the library (nothing is registered by hand): the build fails unless each depends only on Lean's standard `propext`, `Quot.sound`, and `Classical.choice` in the metatheory. That audit needs the whole library. [`Checks/ExistenceMeans.lean`](Lean/IPRADerivations/Checks/ExistenceMeans.lean) runs the same audit on the modules, about fifty, that state the non-constructive means named above and can be built on its own in minutes.
 
-Build the Lake library `IPRADerivations` (namespace `LeanProofs.IPRA`) from the repository root with:
-
-```bash
-lake build IPRADerivations
-```
+Build `IPRADerivations` (namespace `LeanProofs.IPRA`) from the RH repository root with `leap build IPRADerivations` or `lake build IPRADerivations`. See the [Lean build instructions](Lean/README.md) for the separate audit commands.
 
 ## Ledgers and companion reports
 

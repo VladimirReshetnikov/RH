@@ -98,7 +98,7 @@ lemma IntegralPlace.exists_hyperbolic_basis (h : 2 ≤ card κ) :
   let C : Matrix (Fin 2) (Fin 2) A := !![1, star P.element; c, -(P.element * c)]
   have hC : Cᴴ * C = !![0, 1; 1, 0] := by
     ext i j
-    fin_cases i <;> fin_cases j <;> simp [C, mul_apply] <;> grind
+    fin_cases i <;> fin_cases j <;> simp [C, Matrix.mul_apply] <;> grind
   -- The basis is `C` on the first two vectors and the identity on the rest.
   let D : Matrix (Fin 2 ⊕ Fin (card κ - 2)) (Fin 2 ⊕ Fin (card κ - 2)) A := fromBlocks C 0 0 1
   have hD : Dᴴ * D = planeSumGram 1 := by

@@ -56,7 +56,8 @@ theorem accumulate (t : PTm 2) (a b : ZB) (N x y z D : PTm n)
     refine represents_congr (GaussianRationalFiniteSum.sum_succ _ _ _).eqSymm ?_ (.eqRefl _)
       (qadd_represents _ _ _ _ _ hd ih now)
     apply equal_of_values <;>
-      simp only [sums,re_add,im_add,eval_re_code,eval_im_code,ZB.toZ_sum_succ,Syn.shift]
+      simp only [sums,re_add,im_add,eval_re_code,eval_im_code] <;>
+      exact (ZB.toZ_sum_succ _ _ _).symm
 
 theorem zero_sums (t : PTm 2) (a b : ZB) (N x y z D : PTm n)
     (hd : Γ ⊢[PRAAx] le one D)

@@ -19,9 +19,21 @@ open RationalAddressMap (fixesLookup subst_fixesLookup identity_fixes)
 open RationalArithmetic (select_one select_zero)
 open RationalTableExt (sameList table_ext sameCells)
 open TableAddress (addresses)
-open TerminalThetaPolynomial (subst_withSupport assemble_selected assemble_auxiliary)
+open TerminalThetaPolynomial (withSupport subst_withSupport assemble_selected assemble_auxiliary)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {W A D p c j k r T : PTm n}
+
+private theorem selected_input (W N G X : PTm n) {U V : PTm n} (e : Γ ⊢[PRAAx] U ≐ V) :
+    Γ ⊢[PRAAx] selected W U N G X ≐ selected W V N G X := by
+  ipra_rw [e] using [subst_selected]
+
+private theorem support_input (T X j : PTm n) {U V : PTm n} (e : Γ ⊢[PRAAx] U ≐ V) :
+    Γ ⊢[PRAAx] withSupport U T X j ≐ withSupport V T X j := by
+  ipra_rw [e] using [subst_withSupport]
+
+private theorem direct_input (W N G : PTm n) {U V : PTm n} (e : Γ ⊢[PRAAx] U ≐ V) :
+    Γ ⊢[PRAAx] direct W U N G ≐ direct W V N G := by
+  ipra_rw [e] using [subst_direct]
 
 theorem fixed_packet (P N G X o : PTm n)
     (ok : Γ ⊢[PRAAx] fixesLookup W (redirect A D))
@@ -38,19 +50,18 @@ theorem fixed_packet (P N G X o : PTm n)
     have e := (reflected_at A D P N G X r hp (lt_of_le_of_lt (zero_le _) hj)).eqTrans
       (select_one _ _ _ (short _ _ (lt_of_le_of_lt (zero_le _) early)))
     refine (select_one _ _ _ h).eqTrans (Prf.eqTrans ?_ (select_one _ _ _ h).eqSymm)
-    ipra_rw [assemble_selected M (addresses o X r) X hp hr early,
-      assemble_selected P (addresses o X r) X hp hr early] using [subst_selected]
-    unfold M
-    ipra_rw [e] using [subst_selected,subst_withSupport]
-    exact attached_after _ _ _ _ _ _ ok
+    have left := (assemble_selected M (addresses o X r) X hp hr early).eqTrans
+      (support_input (addresses o X r) X j e)
+    have right := assemble_selected P (addresses o X r) X hp hr early
+    exact (selected_input W N G X left).eqTrans ((attached_after _ _ _ _ _ _ ok).eqTrans
+      (selected_input W N G X right).eqSymm)
   · have h := long _ _ late
     have e := (reflected_at A D P N G X r hp hj).eqTrans (select_zero _ _ _ h)
     refine (select_zero _ _ _ h).eqTrans (Prf.eqTrans ?_ (select_zero _ _ _ h).eqSymm)
-    ipra_rw [assemble_auxiliary M (addresses o X r) X hp hj late,
-      assemble_auxiliary P (addresses o X r) X hp hj late] using [subst_direct]
-    unfold M
-    ipra_rw [e] using [subst_direct]
-    exact direct_after _ _ _ ok
+    have left := (assemble_auxiliary M (addresses o X r) X hp hj late).eqTrans e
+    have right := assemble_auxiliary P (addresses o X r) X hp hj late
+    exact (direct_input W N G left).eqTrans ((direct_after _ _ _ ok).eqTrans
+      (direct_input W N G right).eqSymm)
 
 theorem fixed_packets (P c N G X o : PTm n)
     (ok : Γ ⊢[PRAAx] fixesLookup W (redirect A D)) (hr : Γ ⊢[PRAAx] le r k) :

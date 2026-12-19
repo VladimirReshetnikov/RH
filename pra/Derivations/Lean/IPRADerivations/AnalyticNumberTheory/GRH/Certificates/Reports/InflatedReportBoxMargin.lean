@@ -77,7 +77,7 @@ private theorem norm_levelFactors_le (Q : ℕ) [NeZero Q] (χ : DirichletCharact
     Nat.le_of_dvd (Nat.pos_of_ne_zero (NeZero.ne Q)) (Nat.prod_primeFactors_dvd Q)
   have hfac : (∏ p ∈ Q.primeFactors, ‖1 - χ (p : ZMod q) * (p : ℂ)^(-z)‖) ≤
       ∏ p ∈ Q.primeFactors, (p : ℝ) := by
-    refine Finset.prod_le_prod (fun _ _ => norm_nonneg _) ?_
+    refine Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _) ?_
     intro p hp
     have hprime := Nat.prime_of_mem_primeFactors hp
     have hp₁ : (1 : ℝ) < p := by exact_mod_cast hprime.one_lt
@@ -115,7 +115,7 @@ private theorem product_le_factor_mul_majorant (χ : DirichletCharacter ℂ Q) {
   apply mul_le_mul_of_nonneg_left _ (norm_nonneg _)
   calc
     _ ≤ ∏ ψ ∈ (Finset.univ : Finset (DirichletCharacter ℂ Q)).erase χ, (majorant Q H : ℝ) :=
-      Finset.prod_le_prod (fun _ _ => norm_nonneg _) (fun ψ _ => norm_regularizedFactor_le ψ hz)
+      Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _) (fun ψ _ => norm_regularizedFactor_le ψ hz)
     _ = _ := by
       rw [Finset.prod_const, Finset.card_erase_of_mem hMem, Finset.card_univ, ← Nat.card_eq_fintype_card,
         DirichletCharacter.card_eq_totient_of_hasEnoughRootsOfUnity ℂ Q]

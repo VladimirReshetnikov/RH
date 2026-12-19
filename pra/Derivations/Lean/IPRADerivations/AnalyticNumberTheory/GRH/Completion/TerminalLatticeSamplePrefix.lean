@@ -58,7 +58,7 @@ theorem original_rows (H m : PTm n) :
 
 theorem original_value (H m z : PTm n) :
     Γ ⊢[PRAAx] value (read (vector H m) m) m z ≐ value H m z := by
-  unfold value
+  unfold value RationalConstantEvaluation.value
   ipra_rw [original_rows H m]
 
 #print axioms short_comparison

@@ -30,7 +30,7 @@ private theorem exists_bounded_rootField (K : Type) [Field K] [Algebra K ℂ] (n
   let L := K⟮u⟯
   refine ⟨L, IntermediateField.adjoin.finiteDimensional hInt, ?_, fun z hz => ?_⟩
   · rw [IntermediateField.adjoin.finrank hInt]
-    exact (natDegree_le_of_dvd (minpoly.dvd K _ he) hf.ne_zero).trans_eq natDegree_X_pow_sub_C
+    exact (natDegree_le_of_dvd (minpoly.dvd K _ he) hf.ne_zero).trans_eq (natDegree_X_pow_sub_C (1 : K))
   · let : NeZero n := ⟨hn⟩
     obtain ⟨k, _, rfl⟩ := hu.eq_pow_of_pow_eq_one hz
     exact _root_.pow_mem (IntermediateField.subset_adjoin _ _ (Set.mem_singleton _)) k

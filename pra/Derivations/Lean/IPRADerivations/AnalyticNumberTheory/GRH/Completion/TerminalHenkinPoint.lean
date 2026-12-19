@@ -50,15 +50,15 @@ theorem realized (mx : Maximal ConsistentC S)
       (embedFm φ).subst σ ∈ S := by
   induction φ with
   | eq s t =>
-    rw [TermModel.Holds, eval_closed mx hwit, eval_closed mx hwit, embedFm, Fm.subst_eq]
+    erw [TermModel.Holds, eval_closed mx hwit, eval_closed mx hwit, embedFm, Fm.subst_eq]
     exact Quotient.eq (r := termSetoid mx)
   | bot => exact ⟨False.elim, fun h => max_not_botC mx.1 h⟩
   | and φ ψ a b =>
-    rw [TermModel.Holds, a, b, embedFm, Fm.subst_and, max_and_iff mx]
+    erw [TermModel.Holds, a, b, embedFm, Fm.subst_and, max_and_iff mx]
   | or φ ψ a b =>
-    rw [TermModel.Holds, a, b, embedFm, Fm.subst_or, max_or_iff mx]
+    erw [TermModel.Holds, a, b, embedFm, Fm.subst_or, max_or_iff mx]
   | imp φ ψ a b =>
-    rw [TermModel.Holds, a, b, embedFm, Fm.subst_imp, max_imp_iff mx]
+    erw [TermModel.Holds, a, b, embedFm, Fm.subst_imp, max_imp_iff mx]
   | all φ ih =>
     erw [TermModel.Holds, all_classes (r := termSetoid mx), embedFm, Fm.subst_all,
       max_all_of_ex mx hwit]

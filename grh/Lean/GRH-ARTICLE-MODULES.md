@@ -2,7 +2,7 @@
 
 Back to [grh/Lean/README.md](README.md).
 
-Build these Lean results from the repository root with `lake build GRHArticle`.
+Build these Lean results from the repository root with `leap build GRHArticle` or `lake build GRHArticle`.
 The priorities come from [remarkable-results.tex](../Article/remarkable-results.tex).
 Each entry below identifies the part of the article covered by the Lean statements.
 
@@ -253,10 +253,11 @@ For the explicit margins, [PolynomialIrreducibleDegrees.lean](GRHArticle/Progres
 ## RH and Dirichlet GRH input
 
 The article uses the five theorems in [grh/src/Main.lean](grh/src/Main.lean).
-The [standalone package](grh/README.md) pins Lean 4.35.0 and Mathlib revision `56a005855e`.
-Andrew Sutherland reports kernel replay, axiom checks, and statement comparisons for that
-exact vendored revision. [Independent verification](https://math.mit.edu/~drew/shortgrh/)
+Andrew Sutherland [reports kernel replay, axiom checks, and statement comparisons](https://math.mit.edu/~drew/shortgrh/)
+for the [original readable edition](https://github.com/lsernau/grh-lean/tree/72fead102f663d5c7a407964a13dc0cf9d977207/grh)
+on Lean 4.35.0 and Mathlib revision `56a005855e`.
 
-The `GRHArticle` target uses the repository's Lean 4.32.0 and Mathlib pin.
+The [standalone package](grh/README.md) and the root `GRHArticle` target now use
+Lean and Mathlib `v4.36.0` in separate Lake projects.
 The hypotheses for each result appear in the index. The build connection for
 future Dirichlet GRH applications remains open.

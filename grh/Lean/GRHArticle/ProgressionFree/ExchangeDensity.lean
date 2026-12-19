@@ -62,14 +62,14 @@ private theorem common_weight_lower {marker Y L : ℕ} {S : Finset ℕ}
     sub_nonneg.mpr (prime_reciprocal_lt_one (exchangeAffected_prime hm hS o)).le
   have hA : (∏ o, (1 - 1 / (a o : ℝ))) ≤ ∏ o, (1 - 1 / (a o : ℝ)) *
       ∑ h ∈ greedyExponentsBelow L, (1 / (a o : ℝ)) ^ (3 * h) := by
-    refine Finset.prod_le_prod (fun o _ => ha o) fun o _ => ?_
+    refine Finset.prod_le_prod₀ (fun o _ => ha o) fun o _ => ?_
     simpa only [mul_one] using mul_le_mul_of_nonneg_left (high_weight_sum_ge_one (a o) L hL) (ha o)
   have hR₀ : (1 / 2 : ℝ) ≤ ∏ q : ↥R, (1 - 1 / (q.val : ℝ) ^ 2) := by
     rw [Finset.univ_eq_attach, Finset.prod_attach R (fun q : ℕ => 1 - 1 / (q : ℝ) ^ 2)]
     exact one_half_le_prod_one_sub_inv_sq R fun q hq => (exchangeRough_prime ⟨q, hq⟩).two_le
   have hR : (1 / 2 : ℝ) ≤ ∏ q : ↥R, (1 - 1 / (q.val : ℝ)) *
       ∑ n ∈ greedyExponentsBelow (3 * L), (1 / (q.val : ℝ)) ^ n :=
-    hR₀.trans (Finset.prod_le_prod (fun q _ => one_sub_prime_inv_sq_nonneg (exchangeRough_prime q))
+    hR₀.trans (Finset.prod_le_prod₀ (fun q _ => one_sub_prime_inv_sq_nonneg (exchangeRough_prime q))
       (fun q _ => rough_factor_ge_one_sub_square q.val L (exchangeRough_prime q) hL))
   exact mul_le_mul hA hR (by norm_num) ((Finset.prod_nonneg fun o _ => ha o).trans hA)
 

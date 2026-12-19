@@ -178,7 +178,7 @@ theorem polynomialDensityUpperApproximation_truncation_error (T L : ℕ)
   have hp₁ (p : Polynomial F) : 1-z^p.natDegree ≤ 1 := sub_le_self _ (pow_nonneg hz _)
   have hw₀ : 0 ≤ w := mul_nonneg (sub_nonneg.mpr hz₁) (Finset.prod_nonneg fun p _ ↦ hp₀ p)
   have hw₁ : w ≤ 1 := mul_le_one₀ (sub_le_self _ hz) (Finset.prod_nonneg fun p _ ↦ hp₀ p)
-    (Finset.prod_le_one (fun p _ ↦ hp₀ p) (fun p _ ↦ hp₁ p))
+    (Finset.prod_le_one₀ (fun p _ ↦ hp₀ p) (fun p _ ↦ hp₁ p))
   let D := (∑' t : ℕ, (polynomialSmoothMaximum F T t : ℝ) * z^t) -
     (∑ t ∈ Finset.range (L+1), (polynomialSmoothMaximum F T t : ℝ) * z^t)
   have hD : 0 ≤ D := sub_nonneg.mpr

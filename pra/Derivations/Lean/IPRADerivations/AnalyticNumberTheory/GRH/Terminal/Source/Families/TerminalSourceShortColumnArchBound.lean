@@ -44,7 +44,7 @@ private theorem norm_det_le_of_entries {s : ℕ} (A : Matrix (Fin s) (Fin s) K)
         rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with hs | hs <;> simp [hs]
       rw [Units.smul_def, zsmul_eq_mul, norm_mul, signNorm, _root_.one_mul, norm_prod]
       have bound : (∏ j : Fin s, ‖A (σ j) j‖) ≤ ∏ _ : Fin s, C :=
-        Finset.prod_le_prod (fun _ _ => norm_nonneg _) fun j _ => h (σ j) j
+        Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _) fun j _ => h (σ j) j
       simpa using bound
     _ = _ := by simp [Fintype.card_perm, nsmul_eq_mul]
 
@@ -89,9 +89,9 @@ theorem joint_source_short_column_norm_le
   have read := read_joint_source_short_column A F B ι ζ M hM hζ Y place twisted f b z
   rw [read, norm_mul, norm_prod, norm_prod]
   apply mul_le_mul
-  · refine Finset.prod_le_prod (fun _ _ => norm_nonneg _) fun i _ => ?_
+  · refine Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _) fun i _ => ?_
     exact norm_det_le_of_entries ((twisted i).map (fun x => f (ι (place i) x))) R (htwist i)
-  · refine Finset.prod_le_prod (fun _ _ => norm_nonneg _) fun j _ => ?_
+  · refine Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _) fun j _ => ?_
     refine norm_det_le_of_entries _ _ fun r c => ?_
     change ‖∑ a : Fin (A.dimensions j),
       f (ι (colourAt j) (Y j ((A.fibre j).symm (F j r)) a)) *

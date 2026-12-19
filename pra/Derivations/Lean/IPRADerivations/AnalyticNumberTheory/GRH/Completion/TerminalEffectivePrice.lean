@@ -18,8 +18,7 @@ open QuarticTaylorBudgets (subst_strictBinaryLength)
 open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 open TerminalEmbeddingCost (blend at_embedding amount lift)
 open private read_lift from IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalEmbeddingCost
-open TerminalGainCopies (copies)
-open private constant_at from IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGainCopies
+open TerminalGainCopies (copies constant_at)
 open TerminalGainFold (weighted)
 open TerminalIndexEffective (request exponentAt)
 open TerminalIndexTable (row table at_prime)

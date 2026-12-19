@@ -39,7 +39,7 @@ theorem HorizontalSeries.fraction_pullback (hf : HorizontalSeries a (z^2) f)
     have pull := hf.pullback
     rw [map_pow] at pull
     unfold H at pull
-    change (4 * X + 4 * X^3 + C a ^ 2 * X ^ 2) * (derivative R f * aeval X P ^ 3)^2 =
+    change (4 * X + 4 * X^3 + C a ^ 2 * X ^ 2) * (derivative f * aeval X P ^ 3)^2 =
       C z ^ 2 * oddCubic (C a) (f * aeval X P ^ 2) (aeval X P)
     unfold oddCubic
     linear_combination (aeval X P)^6 * pull

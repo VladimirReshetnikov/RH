@@ -78,16 +78,16 @@ theorem exists_packed_selected_source_matrix (φ : ZMod (termValue (modulus P) �
   rw [eval_numeral, digit]
   cases h : select j with
   | inl c =>
-    simp only [h, columnAddress, Sum.elim_inl, if_pos c.isLt,
+    simp only [h, columnAddress, Sum.elim_inl, c.isLt, ite_true,
       Matrix.submatrix_apply, id_eq, Matrix.fromCols, Matrix.of_apply]
     simpa only [readRawRow, eval_add, eval_mul, eval_numeral] using rows i c
   | inr c =>
     have right : ¬termValue (order P) ν+c.val < termValue (order P) ν := Nat.not_lt.mpr (Nat.le_add_right _ _)
-    simp only [h, columnAddress, Sum.elim_inr, if_neg right, Nat.add_sub_cancel_left,
+    simp only [h, columnAddress, Sum.elim_inr, ite_eq_right right, Nat.add_sub_cancel_left,
       Matrix.submatrix_apply, id_eq, Matrix.fromCols, Matrix.of_apply, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul]
     by_cases same : i = c
     · subst c
-      simp only [if_true, _root_.mul_one]
+      simp only [ite_true, _root_.mul_one]
       have unitDigits : ∑ l : Fin (termValue d ν),
           φ (((termValue (unitWord P) ν / q^l.val) % q : ℕ) : ZMod q) * basis l = 1 := by
         simpa only [readResidueVector, read_residue_word_vector_at _ _ _ ν hq] using unit

@@ -111,7 +111,7 @@ theorem equal_of_cross_zero (q r : PTm n) (h : Γ ⊢[PRAAx] ZT.eq (QuadraticRat
 
 theorem positive_cross_of_less (q r : PTm n) (h : Γ ⊢[PRAAx] rationalLess q r) : Γ ⊢[PRAAx]
     zle (ZT.ofNat one) (QuadraticRationalEmbedding.crossNumerator r q) :=
-  zle_of_comb (sl h) (by rw [cross_value,ZT.toZ_ofNat]; simp only [sl_def]; ipra_simps; ring) (nn_sl h)
+  zle_of_comb (sl h) (by rw [cross_value,ZT.toZ_ofNat]; simp only [sl]; ipra_simps; ring) (nn_sl h)
 theorem less_of_positive_cross (q r : PTm n)
     (h : Γ ⊢[PRAAx] zle (ZT.ofNat one) (QuadraticRationalEmbedding.crossNumerator r q)) : Γ ⊢[PRAAx] rationalLess q r :=
   le_of_nonneg (by have hz := nn_zsl h; rw [zsl_def,cross_value,ZT.toZ_ofNat] at hz; convert hz using 1; ipra_simps; ring)

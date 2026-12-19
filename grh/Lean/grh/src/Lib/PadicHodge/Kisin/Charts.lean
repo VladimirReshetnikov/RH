@@ -220,7 +220,7 @@ lemma WittFq.exists_smul_algebraMap_eq {f : ℕ+} (m : FrobGal) (c : WittFq f) :
   -- keeps the relation `t ^ p ^ f = t` that defines `flatFq f`.
   have h_mem (n : ℕ) : m • (c.coeff n : OFlat) ∈ flatFq f :=
     (smul_pow' m (c.coeff n : OFlat) (p ^ (f : ℕ))).symm.trans (congrArg _ (c.coeff n).prop)
-  exact ⟨⟨fun n ↦ ⟨m • (c.coeff n : OFlat), h_mem n⟩⟩, rfl⟩
+  exact ⟨WittVector.mk p (fun n ↦ ⟨m • (c.coeff n : OFlat), h_mem n⟩), rfl⟩
 
 /-- Reduction of the coordinates from `flatFq f` to the residue field of `OFlat` is injective on
 Witt vectors. -/

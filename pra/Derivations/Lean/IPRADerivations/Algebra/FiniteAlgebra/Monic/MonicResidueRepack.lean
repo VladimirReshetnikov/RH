@@ -35,7 +35,7 @@ private def entryBody : PTm 2 := entry (var 1) (var 0)
 /-- Pack the residues of the live entries as a single base-`q` word. -/
 def packResidueVector (q D A : PTm k) : PTm k := code entryBody D q A
 
-ipra_subst packResidueVector [code, subst_ap2, subst_pairT]
+ipra_subst packResidueVector [Foundations.FiniteSetExponential.code, subst_ap2, subst_pairT]
 
 theorem pack_residue_vector_lt (q D A : PTm k) (hq : Γ ⊢[PRAAx] le one q) :
     Γ ⊢[PRAAx] lt (packResidueVector q D A) (pw q D) :=

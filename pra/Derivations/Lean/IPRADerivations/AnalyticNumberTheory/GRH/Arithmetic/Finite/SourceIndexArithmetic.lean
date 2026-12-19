@@ -139,7 +139,7 @@ theorem read_support (p N cutoff d q m : PTm k) (e : Fin k → ℕ)
         read_prime, prime, if_true, read_strict, read_quad_negative p d e hd, inert,
         read_notDivides _ _ e hm, eval_rem _ _ e hTwo,
         eval_pw, hOrder, true_and, false_or, Nat.odd_iff]
-      split_ifs <;> simp_all
+      split_ifs <;> simp_all <;> by_cases ho : orderOf U % 2 = 1 <;> simp [ho]
     · simp [supportBit, exceptionalBit, eval_eqb, level, read_quad_negative p d e hd, inert]
   · simp [supportBit, exceptionalBit, eval_eqb, level, read_prime, prime]
 

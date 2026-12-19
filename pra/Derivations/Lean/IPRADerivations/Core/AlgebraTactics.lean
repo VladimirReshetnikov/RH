@@ -666,7 +666,7 @@ private def normAlgGoalAndEqs (isGroth : Bool) (eqNames : Array Name)
         try
           evalTactic (← `(tactic| simp only [
             ipra_defs,
-            LeanProofs.IPRA.zsl_def, LeanProofs.IPRA.sl_def,
+            LeanProofs.IPRA.zsl, LeanProofs.IPRA.sl,
             LeanProofs.IPRA.Q.mk_add, LeanProofs.IPRA.Q.mk_mul, LeanProofs.IPRA.Q.mk_succ,
             LeanProofs.IPRA.Q.mk_zero, LeanProofs.IPRA.Q.mk_one, LeanProofs.IPRA.Q.mk_num,
             map_add, map_mul, map_one, map_zero, map_natCast, map_ofNat,
@@ -681,7 +681,7 @@ private def normAlgGoalAndEqs (isGroth : Bool) (eqNames : Array Name)
         try
           evalTactic (← `(tactic| simp only [
             ipra_defs,
-            LeanProofs.IPRA.zsl_def, LeanProofs.IPRA.sl_def,
+            LeanProofs.IPRA.zsl, LeanProofs.IPRA.sl,
             LeanProofs.IPRA.Q.mk_add, LeanProofs.IPRA.Q.mk_mul, LeanProofs.IPRA.Q.mk_succ,
             LeanProofs.IPRA.Q.mk_zero, LeanProofs.IPRA.Q.mk_one, LeanProofs.IPRA.Q.mk_num,
             map_add, map_mul, map_one, map_zero, map_natCast, map_ofNat,

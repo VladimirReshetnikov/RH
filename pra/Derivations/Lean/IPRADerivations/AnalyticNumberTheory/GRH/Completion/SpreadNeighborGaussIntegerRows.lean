@@ -19,7 +19,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 def imaginary (Q W : PTm 1) := weighted W (imagBody Q W)
 def signed (p r m : PTm n) := code ⟨p,m⟩ ⟨r,m⟩
-ipra_subst signed [code]
+ipra_subst signed [ComplexLogarithmRemainder.code]
 
 local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)
 

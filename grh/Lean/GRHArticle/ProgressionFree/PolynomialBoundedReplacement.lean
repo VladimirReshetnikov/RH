@@ -13,6 +13,7 @@ namespace GRHArticle.ProgressionFree
 
 open scoped BigOperators
 
+set_option maxRecDepth 16384 in
 /-- Specialize the concentration estimate to the finite 74-point polynomial
 and the full greedy series. The conclusion counts the actual smooth polynomials. -/
 theorem polynomialReplacementCoefficient_positive_of_moment_bounds

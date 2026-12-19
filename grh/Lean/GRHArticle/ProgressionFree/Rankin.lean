@@ -4,7 +4,7 @@ import Mathlib.Combinatorics.Additive.AP.Three.Defs
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Data.Nat.Digits.Defs
 import Mathlib.Data.Nat.Factorization.Defs
-import Mathlib.Data.Real.Basic
+import Mathlib.Basic.Real.Basic
 import Mathlib.Data.ZMod.Basic
 import Mathlib.NumberTheory.SumPrimeReciprocals
 import Mathlib.Tactic.FieldSimp
@@ -46,7 +46,7 @@ theorem threeAPFree_greedyExponents : ThreeAPFree greedyExponents := by
         a ∈ greedyExponents → b ∈ greedyExponents → c ∈ greedyExponents →
         a + c = b + b → a = b := by
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
       intro a b c hn ha hb hc h
       by_cases hz : n = 0
       · omega

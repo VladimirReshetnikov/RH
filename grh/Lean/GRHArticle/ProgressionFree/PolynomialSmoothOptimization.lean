@@ -231,6 +231,8 @@ theorem mem_polynomialSmoothBall {T t : ℕ} {f : Polynomial F} :
     obtain ⟨v, rfl⟩ := exists_vectorPolynomial hdeg
     exact ⟨v, mem_smoothVectors.mpr ⟨hm, hs⟩, rfl⟩
 
+-- The four bounded searches and two product tests share a single Decidable instance.
+set_option synthInstance.maxSize 512 in
 private def vectorRatioTest (B : Finset (Coefficients F n)) : Bool :=
   decide (∀ a ∈ B, ∀ b ∈ B, ∀ c ∈ B, ∀ r ∈ (Finset.univ : Finset (Coefficients F n)),
     a ≠ 0 → 0 < vectorNatDegree r → ¬ (vectorProductEq a r b ∧ vectorProductEq b r c))
@@ -239,6 +241,7 @@ omit [Fintype F] [DecidableEq F] in
 theorem vectorPolynomial_zero : vectorPolynomial n (0 : Coefficients F n) = 0 :=
   congrArg Subtype.val ((degreeLTEquiv F n).symm.map_zero)
 
+set_option synthInstance.maxSize 512 in
 private theorem vectorRatioTest_eq_true_iff (B : Finset (Coefficients F n)) :
     vectorRatioTest B = true ↔
       PolynomialRatioThreeGPFree (B.map (vectorPolynomial n) : Set (Polynomial F)) := by

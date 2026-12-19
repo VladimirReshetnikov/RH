@@ -218,7 +218,16 @@ lemma isAnalyticFamily_of_continuousAt_of_differentiableAt [R1Space K] {f : E �
       have hy : ((q.2 : ℂ), x) ∈ closedBall (e p) r := max_le q.2.prop.le hx
       have h_cont : ContinuousAt f.uncurry (e.symm (q.2, x), q.1) := h_cont_at _ hy q.1
       have h_diff : DifferentiableAt ℂ (fun z : E ↦ f z q.1) _ := h_diff_at _ hy q.1
-      exact ⟨by fun_prop, by fun_prop⟩
+      constructor
+      · have hc := h_cont.comp (x := (x, q))
+          (f := fun y : (ULift (Fin n) → ℂ) × K × sphere (e p).1 r ↦
+            (e.symm (y.2.2, y.1), y.2.1)) (by fun_prop)
+        have hu : ContinuousAt (fun y : (ULift (Fin n) → ℂ) × K × sphere (e p).1 r ↦
+            u (e p).1 y.2) (x, q) := ((u (e p).1).continuous.comp continuous_snd).continuousAt
+        exact ((hu.mul hc).div_const _).div_const _
+      · have hd := h_diff.comp x (f := fun y ↦ e.symm (q.2, y)) (by fun_prop)
+        simp only [G, div_eq_mul_inv]
+        exact ((hd.const_mul (u (e p).1 q)).mul_const _).mul_const _
     obtain ⟨H, hH_an, hH_eq⟩ : DiscreteSeries.IsAnalyticFamily G (e p).2 :=
       ih (hG.mono fun _ hx q ↦ (hx q).1) (hG.mono fun _ hx q ↦ (hx q).2) (by simp)
     -- The Cauchy integrand `(u w)⁻¹ * H x` is analytic in `(w, x)`, because inversion is
@@ -638,7 +647,7 @@ lemma New.lintegral_comp_mul_add {ι κ : Type} [Fintype ι] [DecidableEq ι] [F
     e.toLinearMap ∘ₗ (kroneckerMap (· * ·) S (1 : Matrix κ κ ℂ)).toLin' ∘ₗ e.symm.toLinearMap
   have hf (A : ι → κ → ℂ) : f A = S * of A := by
     ext a b
-    simp [f, e, mulVec, dotProduct, mul_apply, sum_prod_type, one_apply]
+    simp [f, e, mulVec, dotProduct, Matrix.mul_apply, sum_prod_type, Matrix.one_apply]
   have h_det : LinearMap.det (f.restrictScalars ℝ) = ‖S.det‖ ^ (2 * card κ) := by
     rw [LinearMap.det_restrictScalars, LinearMap.det_conj]
     simp [det_kronecker, Algebra.norm_complex_apply, Complex.normSq_eq_norm_sq, ← pow_mul, mul_comm]
@@ -676,7 +685,7 @@ lemma New.lintegral_norm_det_add_inv_pow_le {ι κ : Type} [Fintype ι] [Decidab
   have hg : Measurable g := by fun_prop
   have h_rows (v : ι → κ → ℂ) : (of v)ᴴ * of v = ∑ i, vecMulVec (star (v i)) (v i) := by
     ext a b
-    simp [mul_apply, Matrix.sum_apply, vecMulVec_apply]
+    simp [Matrix.mul_apply, Matrix.sum_apply, vecMulVec_apply]
   -- `hua_integral_le`, applied with the identity matrix and no shift, over all the rows
   have h_hua : ∫⁻ v, g v ≤ .ofReal (C * ‖G.det‖⁻¹ ^ card κ) := calc
     _ = (∫⋯∫⁻_Finset.univ, g) 0 := lintegral_eq_lmarginal_univ 0

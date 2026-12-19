@@ -57,7 +57,8 @@ theorem minimumSupport_eq_of_threshold_disk {p : ℕ} [Fact p.Prime]
     (hval : ∀ i < H.natDegree, ∀ d > 0, (factorialIntervalValuation p i d : ℚ) ≤ (d : ℚ) * κ)
     (hdisk : ∀ y : ℂ_[p], aeval y H = 0 → ‖y / a - 1‖ < (p : ℝ) ^ (-(κ : ℝ))) :
     minimumSupport (K := ℚ) (x := x) ⟨H, hmonic, hx⟩ = H.natDegree + 1 := by
-  apply minimumSupport_eq_of_rootSet_bound H hmonic hirr x hx _ hdisk
+  apply minimumSupport_eq_of_rootSet_bound H hmonic hirr x hx
+    {y : ℂ_[p] | ‖y / a - 1‖ < (p : ℝ) ^ (-(κ : ℝ))} hdisk
   exact fun Q hQ hs => encard_polynomialDiskRoots_lt_of_interval_bound Q hQ a ha hs hκ hval
 
 end GRHArticle.SingularModuli

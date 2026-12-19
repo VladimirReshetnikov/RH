@@ -22,7 +22,7 @@ theorem exists_greedy_digitCharge (n : ℕ) :
     ∃ a d : ℕ, a+2*d = n ∧ a ∈ greedyExponents ∧ a+d ∈ greedyExponents ∧ d ∈ greedyExponents ∧
       ∀ k : ℕ, (n/3^k ∉ greedyExponents ↔ 0 < d/3^k) := by
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     by_cases h₀ : n = 0
     · subst n
       refine ⟨0,0,rfl,zero_mem_greedyExponents,zero_mem_greedyExponents,zero_mem_greedyExponents,?_⟩

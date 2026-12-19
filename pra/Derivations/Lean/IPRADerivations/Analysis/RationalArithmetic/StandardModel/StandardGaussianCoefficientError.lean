@@ -172,7 +172,8 @@ private theorem read_prefixNorm (C : PTm n) (j : ℕ) (e : Fin n → ℕ) :
       rw [readRational_congr e he.eqSymm]
       rw [read_represented _ _ _ e (RationalIntegerNormalization.normalize_preserves_value _ _ (le_refl one))
         (show 0 < termValue (one : PTm n) e by change 0 < 1; decide)]
-      have hz : readInteger zeroZ e = 0 := by simp [zeroZ,readInteger,ZT.natLit]
+      have hz : readInteger zeroZ e = 0 := by
+        simp only [zeroZ, ZT.natLit, readInteger_nat, eval_numeral, Nat.cast_zero]
       rw [hz,_root_.zero_div]
   | succ j ih =>
       rw [num,readRational_congr e (GaussianCoefficientL1.prefix_succ C (num j)),

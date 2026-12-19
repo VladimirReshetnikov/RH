@@ -15,10 +15,10 @@ namespace LeanProofs.IPRA.Analysis.RationalCenteredFrame
 
 open_ipra
 open GaussianRationalRowIndependence (transpose subst_transpose)
-open GaussianRationalSyntheticBounds (natCode subst_natCode)
+open GaussianRationalSyntheticBounds (natCode subst_natCode natCode_congr)
 open RationalBlockMatrices (hcatMat)
 open RationalDeterminantOrder (allOnes)
-open RationalDivision (reciprocal subst_reciprocal rationalEq_refl)
+open RationalDivision (reciprocal subst_reciprocal rationalEq_refl rationalEq_of_eq)
 open RationalKroneckerProduct (matKron subst_matKron matMul_congr_matEq matKron_scale_left
   matKron_sub_left matKron_id)
 open RationalLocalInversion (scaleMat subst_scaleMat scaleMat_mul_left scaleMat_mul_right
@@ -93,6 +93,21 @@ theorem centered_row (d : PTm n) (e : Γ ⊢[PRAAx] q ≐ succ s) :
     (matEq_trans (matMul_congr_matEq (transpose_congr_matEq h) h) (row_gram q d)))
       (matEq_symm (matKron_scale_left _ _ _ _ _ _ _))
 
+-- Change the width in the Gram identities before forming the complementary projector.
+private theorem frame_at_width {F R b : PTm n}
+    (width : Γ ⊢[PRAAx] d+m ≐ b) (hq : Γ ⊢[PRAAx] le one q)
+    (rr : Γ ⊢[PRAAx] matEq (matMul R (transpose R d (d+m)) d (d+m) d)
+      (scaleMat (natCode q) (identityMat d) d d) d d)
+    (hf : Γ ⊢[PRAAx] matEq (matMul R F d (d+m) m) (RationalBlockTriangular.zeroMat d m) d m ⋏
+      matEq (matMul (transpose F (d+m) m) F m (d+m) m) (identityMat m) m m) :
+    Γ ⊢[PRAAx] matEq (matMul (transpose F b m) F m b m) (identityMat m) m m ⋏
+      matEq (matMul F (transpose F b m) b m b)
+        (matSub (identityMat b) (scaleMat (reciprocal (natCode q))
+          (matMul (transpose R d b) R b d b) b b) b b) b b := by
+  ipra_rw [width] at rr using [subst_matEq,subst_matMul,subst_transpose]
+  ipra_rw [width] at hf using [subst_matEq,subst_matMul,subst_transpose]
+  exact .andI hf.andE₂ (complement width.eqSymm hq rr hf.andE₁ hf.andE₂)
+
 theorem contrast_laws (hq : Γ ⊢[PRAAx] le two q) :
     let d := num 4
     let k := pred q*d
@@ -106,18 +121,16 @@ theorem contrast_laws (hq : Γ ⊢[PRAAx] le two q) :
   let X := top U q k
   have e := Common.pos_of_two_le hq
   have hs := pred_positive hq
+  have hq1 := le_trans Common.one_le_two hq
+  have scalar := rationalEq_of_eq (natCode_congr e.eqSymm)
   have hu := row_norm (Γ := Γ) s d
   have hx : Γ ⊢[PRAAx] matEq (scaleMat (natCode (succ s))
-      (matMul (transpose X d k) X k d k) k k) (matMul (transpose U d k) U k d k) k k := by
-    ipra_rw [← e] using [subst_matEq,subst_scaleMat,subst_natCode]
-    exact top_gram U k (le_trans Common.one_le_two hq)
-  have orth := (centered_gram hs hu hx).andE₂
-  have proj := projector hs hu hx
-  have width := row_width d e
-  ipra_rw [width] at orth using [subst_matEq,subst_matMul,subst_transpose]
-  ipra_rw [width,← e] at proj using [subst_matEq,subst_matMul,subst_transpose,subst_matSub,
-    subst_identityMat,subst_scaleMat,subst_reciprocal,subst_natCode]
-  exact .andI orth (matEq_trans proj (centered_row d e))
+      (matMul (transpose X d k) X k d k) k k) (matMul (transpose U d k) U k d k) k k :=
+    matEq_trans (scaleMat_congr_matEq scalar (matEq_refl _ _ _)) (top_gram U k hq1)
+  have rr := matEq_trans (full_row hu)
+    (scaleMat_congr_matEq scalar (matEq_refl (identityMat d) d d))
+  have laws := frame_at_width (F := F) (row_width d e) hq1 rr (centered_gram hs hu hx)
+  exact .andI laws.andE₁ (matEq_trans laws.andE₂ (centered_row d e))
 
 #print axioms top_gram
 #print axioms centered_row

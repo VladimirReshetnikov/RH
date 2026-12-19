@@ -61,6 +61,11 @@ open NonprincipalExponentTaylorSplit (status)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
+private theorem continuous_eval (P : Polynomial ℂ) (a : ℂ) :
+    Continuous (fun t : ℝ => ‖P.eval (eulerPoint t - a)‖) :=
+  (P.continuous.comp ((continuous_const.add (Complex.continuous_ofReal.mul continuous_const)).sub
+    continuous_const)).norm
+
 /-- The successful returned split is a single fixed polynomial
 independent of mesh denominator. Its exact object lower bounds give
 the same standard-model margin everywhere on the right segment. -/
@@ -75,8 +80,7 @@ theorem split_continuous_margin (q ordinal J k H : PTm n) (e : Fin n → ℕ)
     ∀ t ∈ Icc (-(termValue H e : ℝ)) (termValue H e), (1/8 : ℝ) ≤ ‖P.eval (eulerPoint t-a)‖ := by
   intro P a
   let f := fun t => ‖P.eval (eulerPoint t-a)‖
-  apply lower_of_mesh (termValue H e) f
-    ((P.continuous.comp ((continuous_const.add (Complex.continuous_ofReal.mul continuous_const)).sub continuous_const)).norm)
+  apply lower_of_mesh (termValue H e) f (continuous_eval P a)
   intro S j hS hj
   let d : PTm n := num S; let r : PTm n := num j
   let Δ := le one d :: le r (two*(d*H)) :: Γ
@@ -143,7 +147,7 @@ theorem individual_of_product_margin {ι : Type*} [DecidableEq ι] (s : Finset �
     (hm : (1/8 : ℝ) ≤ ‖b*(∏ i ∈ s, (z-α i))‖) (i : ι) (hi : i ∈ s) :
     1/(8*M^(s.card+1)) ≤ ‖z-α i‖ := by
   have hothers : (∏ j ∈ s.erase i, ‖z-α j‖) ≤ M^s.card :=
-    (Finset.prod_le_prod (fun _ _ => norm_nonneg _) (fun j hj => hcap j (Finset.mem_of_mem_erase hj))).trans
+    (Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _) (fun j hj => hcap j (Finset.mem_of_mem_erase hj))).trans
       (by simpa using pow_le_pow_right₀ hM (Finset.card_le_card (Finset.erase_subset i s)))
   have hb' : ‖b‖*(∏ j ∈ s.erase i, ‖z-α j‖) ≤ M^(s.card+1) := by
     rw [pow_succ, _root_.mul_comm (M^s.card) M]
@@ -230,16 +234,23 @@ theorem split_root_quadrature (p y h q ordinal J k S H U : PTm n) (e : Fin n →
         B*((Y : ℝ)^3+(termValue y e : ℝ)^3)/
           (6*(termValue h e : ℝ)*s*(2 : ℝ)^(termValue p e))) := by
   intro T R ids a α b M η
-  have hM : 0 < M := by
-    dsimp only [M]
-    linarith [Finset.sum_nonneg (s := ids) fun j _ => norm_nonneg (α j), norm_nonneg b,
-      Nat.cast_nonneg (α := ℝ) (termValue H e)]
   have hheight : (termValue U e : ℝ)/termValue S e ≤ termValue H e :=
     (div_le_iff₀ (by exact_mod_cast hS)).2 (by rw [_root_.mul_comm]; exact_mod_cast hU)
-  refine sampled_window_poles_error p y h S H U e ids α η hy hh hS hU
-    (one_div_pos.2 (mul_pos (by norm_num : (0 : ℝ) < 8) (pow_pos hM _))) fun t ht => ?_
-  rw [neg_div] at ht
-  exact split_root_clearance q ordinal J k H e valid hq ho hH hk hs t
-    ⟨(neg_le_neg hheight).trans ht.1, ht.2.trans hheight⟩
+  have hclear : ∀ t ∈ Icc (-(termValue U e : ℝ)/termValue S e) ((termValue U e : ℝ)/termValue S e),
+      ∀ i ∈ ids, η ≤ ‖eulerPoint t-α i‖ := by
+    intro t ht
+    rw [neg_div] at ht
+    exact split_root_clearance q ordinal J k H e valid hq ho hH hk hs t
+      ⟨(neg_le_neg hheight).trans ht.1, ht.2.trans hheight⟩
+  clear_value ids α b
+  have hM : 0 < M := by
+    have hsum : 0 ≤ ∑ j ∈ ids, ‖α j‖ := Finset.sum_nonneg fun _ _ => norm_nonneg _
+    unfold M
+    positivity
+  have hη : 0 < η := by
+    unfold η
+    positivity
+  clear_value η
+  exact sampled_window_poles_error p y h S H U e ids α η hy hh hS hU hη hclear
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedRightContourContinuousMargin

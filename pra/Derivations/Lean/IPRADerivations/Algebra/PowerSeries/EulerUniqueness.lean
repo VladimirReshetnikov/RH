@@ -29,23 +29,23 @@ theorem coeff_mul_of_lower_zero (a f : PowerSeries R) (n : ℕ)
   · simp
 
 theorem coeff_euler (f : PowerSeries R) (n : ℕ) :
-    coeff n (derivative R f * X) = coeff n f * n := by
+    coeff n (derivative f * X) = coeff n f * n := by
   cases n with
   | zero => simp
   | succ n =>
-    have h := coeff_mul_X_pow (derivative R f) 1 n
+    have h := coeff_mul_X_pow (derivative f) 1 n
     rw [pow_one, coeff_derivative] at h
     simpa only [Nat.cast_succ] using h
 
 theorem euler_eq_zero [IsDomain R] {a b f : PowerSeries R}
     (sep : ∀ n : ℕ, constantCoeff a * n ≠ constantCoeff b)
-    (eq : a * (derivative R f * X) = b * f) : f = 0 := by
+    (eq : a * (derivative f * X) = b * f) : f = 0 := by
   ext n
   rw [map_zero]
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     have h := congrArg (coeff n) eq
-    have low (k : ℕ) (hk : k < n) : coeff k (derivative R f * X) = 0 := by
+    have low (k : ℕ) (hk : k < n) : coeff k (derivative f * X) = 0 := by
       rw [coeff_euler, ih k hk, zero_mul]
     rw [coeff_mul_of_lower_zero _ _ n low, coeff_euler, coeff_mul_of_lower_zero _ _ n ih,
       mul_comm (coeff n f), ← mul_assoc] at h

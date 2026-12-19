@@ -31,7 +31,7 @@ def packBody : PTm 2 :=
 
 def pack (R N A : PTm n) := code packBody (N*N) (base R) (pairT R (pairT N A))
 
-ipra_subst pack [code,subst_ap2,subst_base]
+ipra_subst pack [Foundations.FiniteSetExponential.code,subst_ap2,subst_base]
 
 theorem pack_lt (R N A : PTm n) :
     Γ ⊢[PRAAx] lt (pack R N A) (capacity R N) :=

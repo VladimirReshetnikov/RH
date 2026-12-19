@@ -54,7 +54,7 @@ theorem coefficient_unit_sample_ultrametric {K : Type*} [NormedField K] [IsUltra
   rw [mapped_coefficient_unit_sample f F B b d r s e labels i j]
   change ‖∑ a, z a‖ ≤ 1
   have nonempty : (Finset.univ : Finset (Fin (H+1))).Nonempty := ⟨0, Finset.mem_univ _⟩
-  refine (IsNonarchimedean.apply_sum_le_sup (IsUltrametricDist.isNonarchimedean_norm (R := K)) nonempty (l := z)).trans ?_
+  refine (IsNonarchimedean.apply_sum_le_sup (IsUltrametricDist.isNonarchimedean_norm (R := K)) nonempty (g := z)).trans ?_
   apply Finset.sup'_le
   intro a _
   simpa only [z, norm_mul, mapped_unit_node_power_norm, mul_one] using

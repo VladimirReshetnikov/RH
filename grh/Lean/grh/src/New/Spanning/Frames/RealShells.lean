@@ -380,15 +380,21 @@ lemma floorMassLe (hF : IsCutBessel F rep ρ s b F₀ f) (hj : j ≤ 𝔰.ϱ) :
         gcongr
         lia
   grw [(hF.gauge le_rfl).floorMassLe_one ⟨j, by lia⟩ g, volume_ofSize_le]
-  simpa (disch := finiteness) [RealPlaceSizes.gauge, ← toReal_le_toReal, PlaceData.blockRank,
-    Nat.sub_sub] using h_real
+  have h_loss := (hF.gauge le_rfl).loss_ne_top
+  refine (toReal_le_toReal (ENNReal.mul_ne_top (ENNReal.pow_ne_top h_loss)
+    (ENNReal.pow_ne_top (ENNReal.pow_ne_top h_loss))) ofReal_ne_top).mp ?_
+  rw [toReal_ofReal (by positivity)]
+  simpa [RealPlaceSizes.gauge, zero_le_one.trans one_le_ρ, PlaceData.blockRank, Nat.sub_sub]
+    using h_real
 
 /-- The bound `(π ρ ^ 24) ^ k ρ ^ (9999 n)` for the mass of a floor is at least 1. -/
 lemma one_le_massBound (hF : IsCutBessel F rep ρ s b F₀ f) :
     1 ≤ ENNReal.ofReal ((π * ρ ^ 24) ^ 𝔰.k * ρ ^ (9999 * 𝔰.n)) := by
   have one_le_ρ : 1 ≤ ρ := by linarith [hF.four_le]
   have one_le_π : 1 ≤ π := one_le_two.trans two_le_pi
-  exact one_le_ofReal.2 (by bound)
+  exact one_le_ofReal.2 (one_le_mul_of_one_le_of_one_le
+    (one_le_pow₀ (one_le_mul_of_one_le_of_one_le one_le_π (one_le_pow₀ one_le_ρ)))
+    (one_le_pow₀ one_le_ρ))
 
 /-- If `2 ≤ L`, `0 < τ ≤ 1`, `n ≠ 0` and `L ^ (2400 n²) ≤ τ ^ (400 n²) H`, then at the scale
 `T = L ^ (11 n + 1) / τ` the number `T ^ (99 n)` is at most half of `H`. -/
@@ -435,7 +441,10 @@ lemma isShell_dyadicShell [Nonempty I]
   have h_real : L ^ (2400 * 𝔰.n ^ 2) ≤ (τ : ℝ) ^ (400 * 𝔰.n ^ 2) * 2 ^ i :=
     calc L ^ (2400 * 𝔰.n ^ 2) = ((hF.gauge hL).loss ^ (1200 * 𝔰.n ^ 2)).toReal := by
           simp [RealPlaceSizes.gauge, ← pow_mul, zero_le_one.trans one_le_L, ← mul_assoc]
-      _ ≤ ((τ : ℝ≥0∞) ^ (400 * 𝔰.n ^ 2) * 2 ^ i).toReal := toReal_mono (by finiteness) hσ
+      _ ≤ ((τ : ℝ≥0∞) ^ (400 * 𝔰.n ^ 2) * 2 ^ i).toReal := by
+        set_option maxRecDepth 4096 in
+          exact toReal_mono (ENNReal.mul_ne_top (ENNReal.pow_ne_top ENNReal.coe_ne_top)
+            (ENNReal.pow_ne_top ENNReal.ofNat_ne_top)) hσ
       _ = (τ : ℝ) ^ (400 * 𝔰.n ^ 2) * 2 ^ i := by simp
   have τ_pos : (0 : ℝ) < τ := τ.coe_nonneg.lt_of_ne fun h_zero ↦ by
     rw [← h_zero, zero_pow (by positivity), zero_mul] at h_real
@@ -455,6 +464,34 @@ lemma isShell_dyadicShell [Nonempty I]
 
 /-! ### Summation over the shells -/
 
+-- Cancel the Haar ratio and the dimension before specializing the large shell exponents.
+private lemma normalize_shell_bound {a : ℝ} {c : ℕ} {h : ℝ≥0∞} {k e m p d N : ℕ} (z r : ℕ)
+    (ha : 0 < a) (hc : 0 < c) (hh : h ≠ 0) (hfin : h ≠ ∞)
+    (hρ : 0 < ρ) (hL : 0 < L) (ht : 0 < t)
+    (hpow : π ^ k * ρ ^ e * L ^ (2 * m) * π ^ p ≤ π ^ d * L ^ N) :
+    c * (‖((a / (h.toReal * c) ^ 2 : ℝ) : ℂ)‖ₑ *
+      (.ofReal ((π * ρ ^ 24) ^ k * ρ ^ e) * .ofReal t⁻¹ ^ r * (.ofReal L ^ 2) ^ m *
+        (.ofReal (π ^ p) * (h ^ 2 * c)))) ≤
+      .ofReal (a * π ^ d * L ^ N * ρ ^ (24 * k) * t ^ z / (t ^ z * t ^ r)) := by
+  refine (toReal_le_toReal ?_ ofReal_ne_top).mp ?_
+  · exact ENNReal.mul_ne_top (ENNReal.natCast_ne_top _) (ENNReal.mul_ne_top (by finiteness)
+      (ENNReal.mul_ne_top (ENNReal.mul_ne_top
+        (ENNReal.mul_ne_top ofReal_ne_top (ENNReal.pow_ne_top ofReal_ne_top))
+        (ENNReal.pow_ne_top (ENNReal.pow_ne_top ofReal_ne_top)))
+        (ENNReal.mul_ne_top ofReal_ne_top (ENNReal.mul_ne_top
+          (ENNReal.pow_ne_top hfin) (ENNReal.natCast_ne_top _)))))
+  have hh' := ENNReal.toReal_pos hh hfin
+  have hc' : (0 : ℝ) < c := by exact_mod_cast hc
+  simp (disch := positivity) only [toReal_mul, toReal_pow, toReal_natCast, toReal_ofReal,
+    toReal_eNorm, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg]
+  rw [mul_pow π, ← pow_mul ρ, ← pow_mul L, inv_pow]
+  calc
+    _ = π ^ k * ρ ^ e * L ^ (2 * m) * π ^ p * (a * ρ ^ (24 * k) / t ^ r) := by
+      field_simp <;> ring
+    _ ≤ π ^ d * L ^ N * (a * ρ ^ (24 * k) / t ^ r) :=
+      mul_le_mul_of_nonneg_right hpow (by positivity)
+    _ = _ := by field_simp <;> ring
+
 /-- Let `F` be a cut Bessel function, `p`, `q` heads of length `j ≤ ϱ` for the gauge of size `L`,
 and `1 ≤ t`. Let `φ` lie below the majorant of the form of floor `j` and, if `1 < t`, have a square
 at most `((π ρ ^ 24) ^ k ρ ^ (9999 n) / t ^ s) ^ 2` times the product of norms. Then the normalised
@@ -472,7 +509,8 @@ lemma formConst_mul_lintegral_le [Nonempty I]
       .ofReal (𝔰.scaledVolumeRatio * L ^ (10 ^ 9 * 𝔰.n ^ 4) * ρ ^ (24 * 𝔰.k) *
         t ^ (10 ^ 8 * 𝔰.n ^ 4) / t ^ s) := by
   -- Sum over the dyadic shells with the mass bound `V`, the gain `t⁻¹` and `r = s - 10 ^ 8 n ^ 4`.
-  obtain ⟨one_le_ρ, one_le_L⟩ : 1 ≤ ρ ∧ 1 ≤ L := by grind [hF.four_le]
+  have one_le_ρ : 1 ≤ ρ := le_trans (by norm_num) hF.four_le
+  have one_le_L := one_le_ρ.trans hL
   have one_le_π : 1 ≤ π := one_le_two.trans two_le_pi
   obtain ⟨⟨ratio_ne_zero : hF.haarRatio ≠ 0, ratio_ne_top : hF.haarRatio ≠ ∞⟩, -⟩ :=
     hF.haarRatio_ne_zero_and_groupMeasure_eq_smul
@@ -484,8 +522,9 @@ lemma formConst_mul_lintegral_le [Nonempty I]
   have h_gain (h_lt : ENNReal.ofReal t⁻¹ < 1) (x : 𝔰.G₁) (_ : x ∈ hF.complexData.positions) :
       φ x ^ 2 ≤ (.ofReal V * .ofReal t⁻¹ ^ hF.complexData.volumeExponent) ^ 2 *
         (hF.gauge hL).weightedSquareProduct j p q F x := by
-    rw [hF.volumeExponent_eq, ← ofReal_pow (by positivity), ← ofReal_mul (by positivity), inv_pow]
-    exact hφ_gain ((inv_lt_one₀ (by positivity)).1 (ofReal_lt_one.1 h_lt)) x
+    rw [hF.volumeExponent_eq, ← ofReal_pow (by positivity), ← ofReal_mul (by positivity),
+      inv_pow, ← div_eq_mul_inv]
+    exact hφ_gain ((inv_lt_one₀ (zero_lt_one.trans_le ht)).1 (ofReal_lt_one.1 h_lt)) x
   have r_le : 9 * 10 ^ 7 * 𝔰.n ^ 4 + r ≤ hF.complexData.volumeExponent := by
     rw [hF.volumeExponent_eq]
     lia
@@ -516,9 +555,10 @@ lemma formConst_mul_lintegral_le [Nonempty I]
         π ^ ((2 * 𝔰.ϱ + 1) * 𝔰.k) * L ^ (1000000000 * 𝔰.n ^ 4) by
     have t_pow : t ^ s = t ^ (10 ^ 8 * 𝔰.n ^ 4) * t ^ r := by rw [← pow_add, ← hr]
     rw [t_pow]
-    simpa (disch := finiteness) [V, ← toReal_le_toReal, toReal_ne_zero, ratio_ne_zero,
-      ratio_ne_top, formConst, scaledVolumeRatio, volU, field, mul_pow, ← pow_mul, abs_of_nonneg]
-      using h_powers
+    exact normalize_shell_bound (10 ^ 8 * 𝔰.n ^ 4) r
+      (div_pos (volU_pos 𝔰.k) (volU_pos 𝔰.r)) (Fintype.card_pos (α := I)) ratio_ne_zero
+      ratio_ne_top (zero_lt_one.trans_le one_le_ρ) (zero_lt_one.trans_le one_le_L)
+      (zero_lt_one.trans_le ht) h_powers
   calc
     _ ≤ π ^ 𝔰.k * L ^ (9999 * 𝔰.n) * L ^ (2 * (400000000 * 𝔰.n ^ 4)) *
         π ^ (2 * (𝔰.k * 𝔰.ϱ)) := by
@@ -598,7 +638,7 @@ lemma shell_bound_le_dampedPower (hF : IsCutBessel F rep ρ s b F₀ f) {r H : �
     𝔰.scaledVolumeRatio * L ^ (10 ^ 9 * 𝔰.n ^ 4) * ρ ^ (24 * 𝔰.k) *
         max 1 (ρ ^ 24 * r) ^ (10 ^ 8 * 𝔰.n ^ 4) / max 1 (ρ ^ 24 * r) ^ s ≤
       𝔰.scaledVolumeRatio * b ^ (2000 * 𝔰.n ^ 9) * dampedPower (𝔰.k - 𝔰.n ^ 7) r⁻¹ * H := by
-  have one_le_ρ : 1 ≤ ρ := by linarith [hF.four_le]
+  have one_le_ρ : 1 ≤ ρ := le_trans (by norm_num) hF.four_le
   have one_le_b : 1 ≤ b := one_le_two.trans hF.two_le_b
   have const_pos : 0 < 𝔰.scaledVolumeRatio := by
     unfold scaledVolumeRatio volU
@@ -619,8 +659,8 @@ lemma shell_bound_le_dampedPower (hF : IsCutBessel F rep ρ s b F₀ f) {r H : �
     -- Both sides are powers of `b`, as `ρ = b ^ (6 * 𝔰.n + 2)`: compare exponents.
     simp only [hF.rho_eq, ← pow_mul, ← pow_add]
     exact pow_le_pow_right₀ one_le_b (by lia)
-  have div_le : ρ ^ 24 / t ≤ r⁻¹ := by
-    rwa [div_le_iff₀ (by positivity), le_inv_mul_iff₀' r_pos]
+  have div_le : ρ ^ 24 / t ≤ r⁻¹ :=
+    (div_le_iff₀ (zero_lt_one.trans_le one_le_t)).2 ((le_inv_mul_iff₀' r_pos).2 mul_le_t)
   have inv_le : t⁻¹ ≤ min 1 r⁻¹ :=
     le_min (inv_le_one_of_one_le₀ one_le_t) (inv_anti₀ r_pos
       ((le_mul_of_one_le_left r_pos.le (one_le_pow₀ one_le_ρ)).trans mul_le_t))
@@ -671,7 +711,7 @@ lemma norm_floorForm_le [Nonempty I] (hF : IsCutBessel F rep ρ s b F₀ f) (hj 
   -- Apply `formConst_mul_lintegral_le` with `t = max 1 (ρ ^ 24 * ‖y‖)` in a gauge for both heads.
   -- The weights of the heads pay the size `L` of the gauge if their partial products are at most
   -- `R`; if not, the form is `0` (`floorForm_eq_zero_of_lt`).
-  have one_le_ρ : 1 ≤ ρ := by linarith [hF.four_le]
+  have one_le_ρ : 1 ≤ ρ := le_trans (by norm_num) hF.four_le
   have one_le_b : 1 ≤ b := one_le_two.trans hF.two_le_b
   have y_pos : 0 < ‖(y : ℂ)‖ := y.norm_pos
   set R : ℝ := b ^ (60 * 𝔰.n ^ 2)
@@ -687,10 +727,11 @@ lemma norm_floorForm_le [Nonempty I] (hF : IsCutBessel F rep ρ s b F₀ f) (hj 
     have pow_le_R : ρ ^ (9 * 𝔰.n) ≤ R := by
       have three_le_n : 3 ≤ 𝔰.n := Nat.succ_le_succ (le_trans (by norm_num) hF.ten_pow_le_varrho)
       rw [hF.rho_eq, ← pow_mul]
-      exact pow_le_pow_right₀ one_le_b (by nlinarith)
+      exact pow_le_pow_right₀ one_le_b (by nlinarith only [Nat.mul_le_mul_right 𝔰.n three_le_n])
     have form_eq : hF.complexData.floorForm j p q F ω = 0 :=
       hF.floorForm_eq_zero_of_lt hj hl (h_big.imp pow_le_R.trans_lt pow_le_R.trans_lt) hω
-    rwa [form_eq, mul_zero, norm_zero, mul_zero]
+    rw [form_eq, mul_zero, norm_zero, mul_zero]
+    exact bound_nonneg
   obtain ⟨L, hL, hp, hq, h_pay⟩ : ∃ L : ℝ, ∃ hL : ρ ≤ L, (hF.gauge hL).IsHead j p ∧
       (hF.gauge hL).IsHead j q ∧
       ∀ R : ℝ, (∀ l ≤ j, ‖(∏ a ∈ range l, p a).val‖ ≤ R ∧ ‖(∏ a ∈ range l, q a).val‖ ≤ R) →
@@ -718,8 +759,14 @@ lemma norm_floorForm_le [Nonempty I] (hF : IsCutBessel F rep ρ s b F₀ f) (hj 
     grw [h_local (hF.gauge hL) hp, t_eq]
     gcongr 1
     -- At the place ℂ, `kernelBound` is `π ^ 2` and the modulus of `y` is `‖y‖ ^ 2`.
-    simpa (disch := finiteness) [← ofReal_norm, ← toReal_le_toReal, div_pow, field,
-      PlaceData.blockRank, Nat.sub_sub] using h_real
+    have h_card : card hF.complexData.FreeIndex = 𝔰.k - 5 := by
+      simp [PlaceData.blockRank, Nat.sub_sub]
+    have h_ratio : complexPlace.kernelBound / complexPlace.modulus y =
+        ENNReal.ofReal (π ^ 2 / ‖(y : ℂ)‖ ^ 2) := by
+      change ENNReal.ofReal (π ^ 2) / ‖(y : ℂ)‖ₑ ^ 2 = _
+      rw [ofReal_div_of_pos (pow_pos y_pos 2), ofReal_pow y_pos.le, ofReal_norm]
+    rw [h_card, h_ratio, ← ofReal_pow (by positivity), ← ofReal_pow (by positivity)]
+    exact ofReal_le_ofReal h_real
   rw [← ofReal_le_ofReal_iff bound_nonneg]
   calc
     _ = card I * (‖(hF.formConst : ℂ)‖ₑ * ‖hF.complexData.floorForm j p q F ω‖ₑ) := by

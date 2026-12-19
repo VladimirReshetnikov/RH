@@ -18,15 +18,15 @@ variable {R : Type*} [CommRing R]
 
 structure HorizontalSeries (a t : R) (f : PowerSeries R) : Prop where
   origin : constantCoeff f = 0
-  tangent : constantCoeff (derivative R f) = t
-  pullback : H (C a) X * (derivative R f)^2 = C t * H (C a) f
+  tangent : constantCoeff (derivative f) = t
+  pullback : H (C a) X * (derivative f)^2 = C t * H (C a) f
 
 theorem horizontal_identity (a : R) : HorizontalSeries a 1 X := by
   constructor <;> simp
 
 theorem HorizontalSeries.unique [IsDomain R] [CharZero R] {a t : R} {f g : PowerSeries R}
     (hf : HorizontalSeries a t f) (hg : HorizontalSeries a t g) (ht : t ≠ 0) : f = g := by
-  let A := (4 + 4 * X ^ 2 + C a ^ 2 * X) * (derivative R f + derivative R g)
+  let A := (4 + 4 * X ^ 2 + C a ^ 2 * X) * (derivative f + derivative g)
   let B := C t * (4 + 4 * (f ^ 2 + f * g + g ^ 2) + C a ^ 2 * (f + g))
   apply sub_eq_zero.mp
   refine FormalSeries.euler_eq_zero (a := A) (b := B) ?_ ?_

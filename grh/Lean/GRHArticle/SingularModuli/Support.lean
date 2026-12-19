@@ -130,7 +130,7 @@ theorem linearIndepOn_powers_iff (x : L) (s : Finset ℕ) :
   · intro h c hsum n hn
     let p : K[X] := ∑ i ∈ s, monomial i (c i)
     have hcoeff (i : ℕ) : p.coeff i = if i ∈ s then c i else 0 := by
-      simp [p, coeff_monomial]
+      simp only [p, finsetSum_coeff, coeff_monomial_apply, Finset.sum_ite_eq']
     have hs : p.support ⊆ s := by
       intro i hi
       by_contra hni

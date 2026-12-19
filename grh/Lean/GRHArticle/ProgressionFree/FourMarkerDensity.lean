@@ -68,6 +68,13 @@ private theorem bounded_rough_factor_lower {p K : ℕ} (hp : p.Prime) (hK : 1 < 
     _ = (1 - 1 / (p : ℝ)) * (1 + 1 / (p : ℝ)) := by rw [← one_div_pow]; ring
     _ ≤ _ := mul_le_mul_of_nonneg_left hone (positive_local_normalization hp).le
 
+private theorem cast_roughFactor_gt {S : Finset ℕ}
+    (h : (1 : ℚ) / 15 < (1427 / 1428 : ℚ) * ∏ p ∈ S, (1 - 1 / (p : ℚ))) :
+    (1 : ℝ) / 15 < (1427 / 1428 : ℝ) * ∏ p ∈ S, (1 - 1 / (p : ℝ)) := by
+  simpa only [Rat.cast_div, Rat.cast_mul, Rat.cast_prod, Rat.cast_sub, Rat.cast_one,
+    Rat.cast_ofNat, Rat.cast_natCast] using (Rat.cast_lt (K := ℝ)).mpr h
+
+set_option maxRecDepth 8192 in
 private theorem commonWeight_gt_one_fifteenth (Y K : ℕ) (hK : 1 < K) :
     (1 : ℝ) / 15 < exactRuleCommonWeight (exchangeAffected 2 explicitOddPrimes)
       (Subtype.val : ↥(exchangeRough 2 explicitOddPrimes Y) → ℕ) K := by
@@ -95,7 +102,7 @@ private theorem commonWeight_gt_one_fifteenth (Y K : ℕ) (hK : 1 < K) :
     exact h
   have hR : (1427 / 1428 : ℝ) ≤ ∏ p : ↥R, (1 - 1 / (p.val : ℝ)) *
       ∑ a ∈ greedyExponentsBelow K, (1 / (p.val : ℝ)) ^ a := by
-    refine hR₀.trans (Finset.prod_le_prod ?_ ?_)
+    refine hR₀.trans (Finset.prod_le_prod₀ ?_ ?_)
     · intro p _
       have hp := exchangeRough_prime p
       have h₀ : 0 ≤ 1 / (p.val : ℝ) := one_div_nonneg.mpr (Nat.cast_nonneg _)
@@ -104,35 +111,35 @@ private theorem commonWeight_gt_one_fifteenth (Y K : ℕ) (hK : 1 < K) :
       exact sub_nonneg.mpr (by simpa using pow_le_pow_left₀ h₀ h₁ 2)
     · intro p _
       exact bounded_rough_factor_lower (exchangeRough_prime p) hK
-  have hcert : (1 : ℝ) / 15 < (1427 / 1428 : ℝ) *
-      ∏ p ∈ explicitPrimes, (1 - 1 / (p : ℝ)) := by
-    simpa only [Rat.cast_div, Rat.cast_mul, Rat.cast_prod, Rat.cast_sub, Rat.cast_one,
-      Rat.cast_ofNat, Rat.cast_natCast] using (Rat.cast_lt (K := ℝ)).mpr explicit_roughFactor_gt
   calc
-    _ < A * (1427 / 1428) := by rw [hA, mul_comm]; exact hcert
+    _ < A * (1427 / 1428) := by
+      rw [hA, mul_comm]
+      exact cast_roughFactor_gt (S := explicitPrimes) explicit_roughFactor_gt
     _ ≤ _ := mul_le_mul_of_nonneg_left hR hA₀
 
 private noncomputable def uniformDensityGap : ℝ :=
   ((9 : ℝ) / 100000 / (3 * (10 : ℝ) ^ 590)) * (1 / 15)
 
+set_option maxRecDepth 8192 in
 private theorem one_div_ten_pow_lt_uniformGap : 1 / (10 : ℝ) ^ 596 < uniformDensityGap := by
-  have hp : (10 : ℝ) ^ 596 = (10 : ℝ) ^ 6 * (10 : ℝ) ^ 590 := by rw [← pow_add]
-  rw [hp]
+  have scale (x : ℝ) (hx : 0 < x) :
+      1 / (10 ^ 6 * x) < 9 / 100000 / (3 * x) * (1 / 15) := by
+    rw [← div_div, ← div_div (9 / 100000 : ℝ) 3 x, div_mul_eq_mul_div]
+    exact div_lt_div_of_pos_right (by norm_num) hx
+  rw [show (10 : ℝ) ^ 596 = 10 ^ 6 * 10 ^ 590 by rw [← pow_add]]
   unfold uniformDensityGap
-  calc
-    _ = (1 / (10 : ℝ) ^ 6) / (10 : ℝ) ^ 590 := (div_div (1 : ℝ) ((10 : ℝ) ^ 6) ((10 : ℝ) ^ 590)).symm
-    _ < ((9 : ℝ) / 100000 / 3 * (1 / 15)) / (10 : ℝ) ^ 590 :=
-      div_lt_div_of_pos_right (by norm_num) (pow_pos (by norm_num) _)
-    _ = _ := by simp only [div_eq_mul_inv, mul_inv_rev, mul_assoc, mul_comm, mul_left_comm]
+  exact scale (10 ^ 590) (pow_pos (by norm_num : (0 : ℝ) < 10) 590)
 
+set_option maxRecDepth 8192 in
 private theorem bounded_exactDensityGap_gt (Y K : ℕ) (hK : 14 < K) :
     uniformDensityGap <
       (exactPatternMass (1 / 2) explicitSatelliteWeight (fourMarkerExponentSet ↥explicitOddPrimes) K -
         exactPatternMass (1 / 2) explicitSatelliteWeight (rankinExactExponentSet ↥explicitOddPrimes) K) *
       exactRuleCommonWeight (exchangeAffected 2 explicitOddPrimes)
         (Subtype.val : ↥(exchangeRough 2 explicitOddPrimes Y) → ℕ) K := by
-  have hQ : (explicitOddPrimeProduct : ℝ) < 3 * (10 : ℝ) ^ 590 := by
-    exact_mod_cast explicitOddPrimeProduct_lt
+  have cast_bound {m n : ℕ} (h : m < 3 * 10 ^ n) : (m : ℝ) < 3 * (10 : ℝ) ^ n := by
+    exact_mod_cast h
+  have hQ := cast_bound explicitOddPrimeProduct_lt
   have hB : (9 : ℝ) / 100000 / (3 * (10 : ℝ) ^ 590) <
       (9 : ℝ) / 100000 / (explicitOddPrimeProduct : ℝ) :=
     div_lt_div_of_pos_left (by norm_num) explicitPrimeProduct_pos hQ
@@ -148,6 +155,7 @@ private theorem gap_gt_of_two_errors {dR dE r e target bound : ℝ}
     target < dE - dR := by
   linarith only [hpos, hgap, (abs_le.mp hR).2, (abs_le.mp hE).1]
 
+set_option maxRecDepth 8192 in
 /-- The article's specified 225-prime counterexample. It avoids all nontrivial
 rational-ratio triples and its true density gain exceeds `10⁻⁵⁹⁶`. -/
 theorem fourMarkerExchange1427_strictNaturalDensityGain :

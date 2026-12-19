@@ -18,7 +18,7 @@ open MeasureTheory Set OneSidedPoleAverage
 open scoped ENNReal NNReal Interval BigOperators
 
 /-- The permitted interval for the original left abscissa. -/
-def window : Set ℝ := Icc (1/4) (3/8)
+noncomputable def window : Set ℝ := Icc (1/4) (3/8)
 
 /-- A common pole separation radius determined by the number of all roots. -/
 noncomputable def safetyRadius (n : ℕ) : ℝ := (1024*((n : ℝ)+1))⁻¹
@@ -27,7 +27,7 @@ theorem safetyRadius_pos (n : ℕ) : 0 < safetyRadius n := by
   unfold safetyRadius
   positivity
 
-private def excluded {ι : Type*} (s : Finset ι) (α : ι → ℂ) : Set ℝ :=
+private noncomputable def excluded {ι : Type*} (s : Finset ι) (α : ι → ℂ) : Set ℝ :=
   ⋃ i ∈ s, Icc ((α i).re-2*safetyRadius s.card) ((α i).re+2*safetyRadius s.card)
 
 private theorem excluded_volume {ι : Type*} (s : Finset ι) (α : ι → ℂ) :

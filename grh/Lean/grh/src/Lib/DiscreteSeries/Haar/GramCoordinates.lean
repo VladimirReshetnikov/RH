@@ -69,7 +69,7 @@ theorem measurePreserving_fromRows {l m k : Type} [Fintype l] [Fintype m] [Finty
 theorem mul_joinCols {l : Type} [Fintype ι] (e : n₁ ⊕ n₂ ≃ n) (A : Matrix l ι ℂ)
     (x : Matrix ι n₁ ℂ) (y : Matrix ι n₂ ℂ) :
     A * joinCols e (x, y) = joinCols e (A * x, A * y) := by
-  simp [← ext_iff, e.surjective.forall, joinCols, mul_apply]
+  simp [← ext_iff, e.surjective.forall, joinCols, Matrix.mul_apply]
 
 /-- A vector as a matrix with one column. -/
 def toCol (κ R : Type) [TopologicalSpace R] : (κ → R) ≃ₜ Matrix κ Unit R :=
@@ -158,15 +158,6 @@ theorem _root_.Measurable.matrix_mul [Fintype n] {X : Type} [MeasurableSpace X] 
     {A : X → Matrix ι n₁ ℂ} {B : X → Matrix n₁ n ℂ} (hA : Measurable A) (hB : Measurable B) :
     Measurable fun x : X ↦ A x * B x :=
   (continuous_fst.matrix_mul continuous_snd).measurable.comp (hA.prodMk hB)
-
-@[fun_prop]
-theorem measurable_matrix_det [Fintype n] : Measurable fun Z : Matrix n n ℂ ↦ Z.det :=
-  continuous_id.matrix_det.measurable
-
-@[fun_prop]
-theorem measurable_matrix_inv [Fintype n] : Measurable fun Z : Matrix n n ℂ ↦ Z⁻¹ := by
-  simp only [Matrix.inv_def, Ring.inverse_eq_inv']
-  fun_prop
 
 /-- Substitution by an invertible real linear map `T` in an integral against an additive Haar
 measure: the Jacobian is `|det T|`. -/

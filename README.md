@@ -2,7 +2,7 @@
 
 This repository combines two related Lean 4 formalization efforts around the Generalized Riemann Hypothesis (GRH) and intuitionistic primitive recursive arithmetic (iPRA):
 
-- **[`grh/Lean/grh/`](grh/Lean/grh/README.md)** contains a **complete proof of RH and Dirichlet GRH** in Lean 4 + Mathlib (unrestricted, not limited to iPRA), provided here as a **read-only reference** (separate Lake project on Lean `v4.35.0`).
+- **[`grh/Lean/grh/`](grh/Lean/grh/README.md)** contains a **complete proof of RH and Dirichlet GRH** in Lean 4 + Mathlib (unrestricted, not limited to iPRA), provided here as a **read-only reference** (separate Lake project on Lean `v4.36.0`).
 - **[`pra/Derivations/Lean/IPRADerivations/`](pra/Derivations/Lean/IPRADerivations/README.md)** proves a large body of mathematics across 11 areas inside the embedded iPRA proof calculus `Prf PRAAx` (about 16,600 Lean modules on 13 December 2026).
 - **[`pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/`](pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/README.md)** contains the **work-in-progress proof of Dirichlet GRH embedded in iPRA** (about 11,000 Lean modules on 13 December 2026), targeting `Prf PRAAx [] RiemannIPRA.GRH` (and `RiemannIPRA.RH`). Because `Prf` is a Lean `Prop`, proving either target only requires proving in Lean that an iPRA derivation exists, without needing to construct an explicit or computable proof term.
 
@@ -29,7 +29,37 @@ This repository combines two related Lean 4 formalization efforts around the Gen
 
 ## Building and toolchains
 
-- **Root Lake workspace** ([`lakefile.toml`](lakefile.toml), Lean `v4.32.0`): `lake build` builds `ConciseIPRA`, `IPRADerivations`, and `GRHArticle` (or build a single target such as `lake build IPRADerivations`).
-- **Standalone GRH proof** ([`grh/Lean/grh/`](grh/Lean/grh/README.md)): separate Lake project pinning Lean `v4.35.0` and its own Mathlib revision; treat as a read-only reference.
-- **Foundation bridge** ([`pra/Bridge/`](pra/Bridge/README.md)): opt-in library `IPRABridge`, built inside the [ProveIt workspace](https://github.com/VladimirReshetnikov/ProveIt).
-- **Sparse checkouts**: working trees configured for the iPRA GRH work (`grh/Lean/grh` and `pra`) may omit `grh/Article/`, `grh/Lean/GRHArticle/`, and `grh/docs/` on disk even though they remain tracked in git history.
+Both projects use Lean and Mathlib **v4.36.0**. The [root manifest](lake-manifest.json) and [standalone manifest](grh/Lean/grh/lake-manifest.json) pin the same dependencies. Each project has its own build outputs.
+
+With [Leap](https://github.com/zksecurity/leap) installed, run these commands from the repository root.
+
+```sh
+leap cache get
+leap build                         # ConciseIPRA, IPRADerivations and GRHArticle
+(cd grh/Lean/grh && leap cache get && leap build)
+```
+
+For a focused build, pass a single library or module, e.g. `leap build ConciseIPRA` or `leap build IPRADerivations.Core.BinderTactics`. The [standalone proof](grh/Lean/grh/README.md) has separate instructions for checking its axioms.
+
+The checked-in toolchain files also work with stock Lean. Run `lake exe cache get` and `lake build` in each project directory. An explicit `lake +leanprover/lean4:v4.36.0` selects stock Lean even with a local Elan override.
+
+If Leap aborts on [MixedSepticSeeds](https://github.com/zksecurity/leap/issues/44) or [GaussSums](https://github.com/zksecurity/leap/issues/48), use the corresponding pair of commands below. Stock Lean builds the affected module and its imports. Leap can then reuse the compiled module.
+
+```sh
+lake +leanprover/lean4:v4.36.0 build +IPRADerivations.Algebra.DividedPowers.MixedSepticSeeds
+leap build
+
+cd grh/Lean/grh
+lake +leanprover/lean4:v4.36.0 build +Lib.Shimura.GoodReduction.GaussSums
+leap build
+```
+
+If an import changed during a build, use `leap build -R` to [refresh the build plan](https://github.com/zksecurity/leap/issues/67).
+
+### Axiom checks
+
+Use stock Lean for the [iPRA audits](pra/Derivations/Lean/README.md) and the standalone proof’s [axiom report](grh/Lean/grh/README.md#build). On Leap revision `5bb8207736`, `#print axioms repeatM` [reports an extra dependency](https://github.com/zksecurity/leap/issues/43) on `dite.congr_simp`. Stock Lean 4.36 reports only `propext`, `Classical.choice` and `Quot.sound`. This difference makes the focused iPRA audit fail on Leap.
+
+### Other workspaces and sparse checkouts
+
+The [Foundation bridge](pra/Bridge/README.md) is an opt-in library built in the [ProveIt workspace](https://github.com/VladimirReshetnikov/ProveIt). In a sparse checkout that omits `grh/Lean/GRHArticle/`, build the two iPRA libraries explicitly with `leap build ConciseIPRA IPRADerivations`.

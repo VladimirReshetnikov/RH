@@ -55,6 +55,19 @@ open Real Matrix Fintype Submodule LevelPlaces.LevelForm Space Rows Finset Funct
 
 variable {P : Parameters} (D : Data P)
 
+-- These exponents have many nested maxima. Use the scale bounds to discard dominated
+-- terms before splitting the remaining cases.
+private lemma lastPathSize_le {F G l l' : ℝ} [D.HasLogUpper F l] [D.HasLogLower G l']
+    (h : l < l' := by
+      clear_aux_decl
+      clear * - D
+      norm_num
+      obtain ⟨hc, hq, hd, _⟩ := le_constantBound (P := P)
+      obtain ⟨h₁, h₂, h₃, h₄, h₅⟩ := D.scale_inequalities
+      simp (disch := linarith only [hc, hq, hd, h₁, h₂, h₃, h₄, h₅]) only [max_def, ite_eq_right]
+      split_ifs <;> linarith only [hc, hq, hd, h₁, h₂, h₃, h₄, h₅]) :
+    F ≤ G := D.le_of_hasLogBound h
+
 variable {D} in
 /-- The first-path bound multiplied by the number of columns in the diagonal Fourier
 transforms. Their ranks sum to `m * (r + m * t)`. -/
@@ -182,7 +195,7 @@ lemma exists_norm_mul_lastPathPairing_le_one : ∃ N ≠ (0 : ℕ),
           simp [N, log_prod, log_mul, NeZero.ne, -Nat.cast_natAbs]
       _ ≤ _ := by
           grw [hL_le]
-          simpa using D.le_of_hasLogBound
+          simpa using D.lastPathSize_le
   refine ⟨∏ τ, N τ, by simp [N, NeZero.ne, prod_eq_zero_iff], h_log,
     fun {ϑ p _ _} hp g v' v hv' hv ↦ ?_⟩
   let f (τ : D.Φ) : 𝔸f D.E →+* ℂ_[p] := adeleExtension (weightEmbedding ιₚ τ)
@@ -313,7 +326,7 @@ lemma sqrt_weylNormSq_lastPathKernel_le (σ : ℂ ≃+* ℂ) (S : EdgeTuple (1 :
   -- 'le_of_hasLogBound' uses these two bounds for the ranks as local instances.
   have := D.hasLogUpper_of_le (card_lastPathIndex_le z hj)
   have := D.hasLogUpper_of_le (card_lastPathIndex_le z hj.le)
-  simpa using D.le_of_hasLogBound
+  simpa using D.lastPathSize_le
 
 /-- Conjugates of `Ξ = lastPathPeriod Ψ y` for the trivial twist. Let `Ψ` be a path datum on the
 last path and `y` a pair of forms fixed by the levels at the outer ends of the two halves, whose
@@ -375,7 +388,7 @@ lemma norm_lastPathPeriod_le {Ψ : EdgeTuple (1 : D.MFoldTwist) → ℂ}
     grw [hL, ← le_exp_of_log_le]
     simpa [C, log_mul, G, NeZero.ne, card_residueRing_twistModulus, prod_q_chosenPlace,
       toAutChar_one_and_toTwist_one_and_Q_one] using
-      D.le_of_hasLogBound
+      D.lastPathSize_le
   obtain ⟨a, ha, ha_sum⟩ := Set.mem_nsmul_iff_sum.1 h_sum
   calc _ = ‖∑ i, σ (a i)‖ := by rw [← ha_sum, map_sum]
     _ ≤ n * R := by

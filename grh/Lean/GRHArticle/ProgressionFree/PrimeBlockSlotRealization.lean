@@ -240,7 +240,7 @@ theorem exists_primeBlockRule_realizing_slotScore {k m d : ℕ} (hk : 3 ≤ k) (
     exact (hPick (P i) hQ).choose_spec.2 i hi rfl
   rw [hAct]
   have hLe : ∏ i ∈ (univ : Finset (Fin m)) \ I, primeBlockSlotRowScore k x i ≤ 1 := by
-    apply prod_le_one (fun i _ ↦ slotRowScore_nonneg (by omega) x i)
+    apply prod_le_one₀ (fun i _ ↦ slotRowScore_nonneg (by omega) x i)
     intro i hi
     apply slotRowScore_le_one_of_empty (by omega) hx i
     apply not_nonempty_iff_eq_empty.mp

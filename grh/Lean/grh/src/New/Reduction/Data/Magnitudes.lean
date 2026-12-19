@@ -17,7 +17,7 @@ to the data `D`. A table of the sizes is in `New.Reduction.Data.Sizes`.
   `New.Data.nat_le_of_hasLogBound`: an upper exponent of `F` below a lower exponent of `G` gives
   `F < G`, and so also `F ≤ G`. The comparison of exponents is a default argument, a linear problem
   in `log x`, `log x₁`, `log b`, `log log b`, `log log x₁` and `New.Parameters.constantBound` that
-  `grind` decides from `New.Data.scale_inequalities`. So `D.le_of_hasLogBound` or
+  `linarith` decides from `New.Data.scale_inequalities`. So `D.le_of_hasLogBound` or
   `D.nat_le_of_hasLogBound` alone proves such an inequality.
 * `New.Data.k_add_t_add_one_le_halfGap`: at the end, inequalities and parities of the ranks `m`,
   `k`, `r`, `t`, `n j` and of `halfGap`.
@@ -82,6 +82,19 @@ lemma scale_inequalities :
     6 * log D.logX₁ ≤ log D.logB :=
   ⟨D.constantBound_le, D.mul_log_logB_le_logX, D.logX_le_logX₁, D.logX₁_le_logB,
     D.log_logX₁_le_log_logB⟩
+
+-- Record the coarse bounds once so comparisons of ranks need no large scale factors.
+private lemma log_logB_large : 10000 ≤ log D.logB := by
+  linarith only [D.constantBound_le, (le_constantBound (P := P)).1]
+
+private lemma logX_large : 1000000 ≤ D.logX := by
+  linarith only [D.log_logB_large, D.mul_log_logB_le_logX]
+
+private lemma logX₁_pos : 0 < D.logX₁ := by
+  linarith only [D.logX_large, D.logX_le_logX₁]
+
+private lemma logB_pos : 0 < D.logB := by
+  linarith only [D.logX₁_pos, D.logX₁_le_logB]
 
 /-- As a real number, `D.a` is the product of the scales `D.x` and `D.b`. -/
 lemma cast_a : (D.a : ℝ) = D.x * D.b := by
@@ -307,7 +320,9 @@ instance [D.HasLogUpper F l] [D.HasLogLower F l'] : D.HasLogLower F⁻¹ (-l) :=
   exact inv_anti₀ (HasLogBound.pos D) ((le_abs_self F).trans (D.hasLogUpper_iff.1 inferInstance))
 
 /-- An exponent of `F` plus one of `G⁻¹` is one of `F / G`. -/
-instance [HasLogBound D u G⁻¹ l'] : HasLogBound D u (F / G) (l + l') := hasLogBound_mul
+instance [HasLogBound D u G⁻¹ l'] : HasLogBound D u (F / G) (l + l') := by
+  rw [div_eq_mul_inv]
+  exact hasLogBound_mul (F := F) (G := G⁻¹)
 
 /-- An exponent of the real product of `A` and `B` is one of the cast of `A * B`. -/
 instance [HasLogBound D u (A * B) l] : HasLogBound D u ↑(A * B) l := by simpa
@@ -324,18 +339,25 @@ variables) and `c` an upper exponent of `|F| + 1`. Then `⌈F⌉₊` has the upp
 instance [D.HasLogUpper (|F| + 1) c] : HasLogBound D u ⌈F⌉₊ (if u then c else l) := by
   grind [HasLogBound, one_le_cast, ceil_lt_add_one, le_ceil, ceil_eq_zero]
 
+private lemma hasLogBound_log_of_pos (hF : 0 < F) : HasLogBound D u F (Real.log F) := by
+  cases u
+  · exact D.hasLogLower_iff.2 (exp_log hF).le
+  · exact D.hasLogUpper_iff.2 ((abs_of_pos hF).trans_le (exp_log hF).ge)
+
 /-- `log b` has the exponent `log log b`, in both directions. -/
-instance : HasLogBound D u D.logB (Real.log D.logB) := by
-  grind [D.scale_inequalities, HasLogBound, exp_log]
+instance : HasLogBound D u D.logB (Real.log D.logB) :=
+  hasLogBound_log_of_pos D.logB_pos
 
 /-- `log x₁` has the exponent `log log x₁`, in both directions. -/
-instance : HasLogBound D u D.logX₁ (Real.log D.logX₁) := by
-  grind [D.scale_inequalities, HasLogBound, exp_log]
+instance : HasLogBound D u D.logX₁ (Real.log D.logX₁) :=
+  hasLogBound_log_of_pos D.logX₁_pos
 
 /-- The exponent `s = D.towerExp`, which satisfies `2 ^ s = m ^ 22`, is at most `log x₁`, since
 `s ≤ 32 log x` and `10⁶ log x ≤ log x₁`. -/
 instance : D.HasLogUpper D.towerExp (Real.log D.logX₁) := by
-  grind [D.scale_inequalities, HasLogBound, exp_log, towerExp_le]
+  refine D.hasLogUpper_iff.2 ?_
+  rw [abs_of_nonneg D.towerExp.cast_nonneg, exp_log D.logX₁_pos]
+  linarith only [D.towerExp_le, D.logX_large, D.logX_le_logX₁]
 
 /-- If `|F| ≤ exp l` and `|G| ≤ F`, then `|G| ≤ exp l`: an upper exponent of `F` is one of `G`. -/
 lemma hasLogUpper_of_abs_le [D.HasLogUpper F l] (hGF : |G| ≤ F) : D.HasLogUpper G l :=
@@ -385,13 +407,16 @@ lemma hasLogLower_of_le [D.HasLogLower G l'] (hGF : G ≤ F) : D.HasLogLower F l
 
 section
 
--- The default proof of `l < l'` first clears all hypotheses but `D`, which keeps `grind` fast.
+-- Compare exponents using only the scale bounds, splitting maxima before linear arithmetic.
 variable [D.HasLogUpper F l] [D.HasLogLower G l'] [D.HasLogUpper A l] [D.HasLogLower B l']
   (h_exp : l < l' := by
     clear_aux_decl
     clear * - D
     repeat clear ‹_›
-    grind (splits := 99) [D.scale_inequalities])
+    first
+    | norm_num [max_def] <;> (try split_ifs) <;>
+        linarith [D.scale_inequalities, New.Data.le_constantBound (P := P)]
+    | grind (splits := 99) [D.scale_inequalities])
 
 include D h_exp
 /-- If `|F| ≤ exp l`, `exp l' ≤ G` and `l < l'`, then `F < G`. -/
@@ -428,17 +453,22 @@ instance : HasLogBound D u D.r (5 * D.logX + (if u then 3 else 0)) :=
 
 /-- The constant `P.constantBound` is at most `log b`, since `10¹² P.constantBound ≤ log log b`. -/
 instance : D.HasLogUpper P.constantBound (Real.log D.logB) := by
-  grind [scale_inequalities, HasLogBound, exp_log]
+  have h : 64 ≤ P.constantBound := (le_constantBound (P := P)).1
+  refine D.hasLogUpper_iff.2 ?_
+  rw [abs_of_nonneg (by linarith only [h] : 0 ≤ P.constantBound), exp_log D.logB_pos]
+  exact le_trans (by linarith only [h, D.constantBound_le]) (Real.log_le_self D.logB_pos.le)
 
 /-! ### Sizes of the derived parameters -/
 
 /-- The rank `m` is at least `10000`. -/
-lemma ten_thousand_le_m : 10000 ≤ D.m := D.nat_le_of_hasLogBound
+lemma ten_thousand_le_m : 10000 ≤ D.m :=
+  D.nat_le_of_hasLogBound (by norm_num; linarith only [D.logX_large])
 
 /-- `r + 1 = k + m`, as the subtraction in `k = r + 1 - m` is exact. -/
 @[grind! .]
 lemma r_add_one : D.r + 1 = D.k + D.m := by
-  have h_le : D.m ≤ D.r + 1 := D.nat_le_of_hasLogBound
+  have h_le : D.m ≤ D.r + 1 := Nat.le_succ_of_le
+    (D.nat_le_of_hasLogBound (by norm_num; linarith only [D.logX_large]))
   rw [k, Nat.sub_add_cancel h_le]
 
 /-- The rank `k = r + 1 - m` is at most the rank `r`. -/
@@ -447,7 +477,8 @@ lemma k_le_r : D.k ≤ D.r := by grind [ten_thousand_le_m]
 /-- The rank `k` lies between `e⁻² x⁵` and `e³ x⁵`. -/
 instance : HasLogBound D u D.k (5 * D.logX + (if u then 3 else -2)) := by
   -- `k = r + 1 - m` lies between `r / 2` and `r`, since `1 ≤ m ≤ r / 2`
-  have m_le : D.m ≤ (D.r / 2 : ℝ) := D.le_of_hasLogBound
+  have m_le : D.m ≤ (D.r / 2 : ℝ) :=
+    D.le_of_hasLogBound (by norm_num; linarith only [D.logX_large])
   have h_mem : (D.k : ℝ) ∈ Set.Icc (D.r / 2 : ℝ) D.r := by
     grind [ten_thousand_le_m, k, cast_sub, one_le_cast]
   exact .of_mem_Icc (D.r / 2) D.r h_mem (by cases u <;> grind [D.scale_inequalities])
@@ -480,7 +511,10 @@ instance :
     D.hasLogUpper_of_le (pow_log_le_add_one 3 D.towerExp)
   -- so instance search has an exponent for each factor of `3 ^ (Nat.log 3 s + 5) * 2 ^ s`
   rw [towerDeg, pow_add]
-  exact .of_lower_of_upper (by cases u <;> grind [D.scale_inequalities])
+  exact .of_lower_of_upper (by
+    have h : max (Real.log D.logX₁) 1 ≤ Real.log D.logB / 6 :=
+      max_le (by linarith only [D.log_logX₁_le_log_logB]) (by linarith only [D.log_logB_large])
+    cases u <;> norm_num <;> linarith only [h, D.log_logB_large])
 
 /-- `x¹¹ ≤ f ≤ exp P.constantBound * x¹¹ (log b)^{1/5}` for the number `f` of infinite places of
 the number field `E = P.E D.towerExp` of the data. -/
@@ -497,7 +531,8 @@ instance {S : Finset D.Φ} [D.HasLogUpper D.f l] : D.HasLogUpper #S l :=
 /-- The last rank `n m = k + m (t + 1)` lies between `x^{5.5}` and `e^{12} x^{5.5}`. -/
 instance : HasLogBound D u (D.n D.m) (5.5 * D.logX + (if u then 12 else 0)) := by
   rw [n]
-  exact .of_lower_of_upper (by cases u <;> grind [D.scale_inequalities])
+  exact .of_lower_of_upper (by
+    cases u <;> norm_num [max_def] <;> split_ifs <;> linarith [D.logX_large])
 
 /-- The primes `p₀`, `p₁` lie between `b¹⁰` and `b¹¹`. -/
 instance (i : Fin 2) : HasLogBound D u (D.levelPrime i) ((if u then 11 else 10) * D.logB) :=
@@ -569,13 +604,15 @@ instance [D.HasLogUpper (A * Real.log A) l] : D.HasLogUpper (Real.log A !) l := 
 /-! ### Inequalities and parities of the ranks -/
 
 /-- The rank `k = r + 1 - m` is at least `100 m`, for the number `m` of lifts. -/
-lemma hundred_mul_m_le_k : 100 * D.m ≤ D.k := D.nat_le_of_hasLogBound
+lemma hundred_mul_m_le_k : 100 * D.m ≤ D.k :=
+  D.nat_le_of_hasLogBound (by norm_num; linarith only [D.logX_large])
 
 /-- The rank `k = r + 1 - m` is positive. -/
 @[simp]
 lemma k_pos : 0 < D.k := by
-  have h_one : 1 ≤ D.k := D.nat_le_of_hasLogBound
-  exact h_one
+  have := D.ten_thousand_le_m
+  have := D.hundred_mul_m_le_k
+  omega
 
 /-- The ranks `n j = k + j (t + 1)` increase with `j`. -/
 lemma n_mono : Monotone D.n := fun i j hij ↦ by

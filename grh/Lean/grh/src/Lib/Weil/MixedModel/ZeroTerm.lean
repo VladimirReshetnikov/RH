@@ -568,8 +568,9 @@ lemma IsAdapted.exists_omega_vacElem_of_isMixedLaw {E : Type u_1} {n : Type u_3}
   -- Finite part: `omega_projOn_of_isMixedLaw` at all finite places gives the indicator of
   -- integrality.
   have h_fin : T (t.1⁻¹ᴴ *ᵥ finVec z) u =
-      boxIndicator p (⊤ : Set (FinPlace E)).conjClosure z • V₀.projOn ⊤ (T 0 u) := by
-    simpa [u, ↓idem_compl] using h_adapted.omega_projOn_of_isMixedLaw hT z V.vacElem (S := ⊤)
+      boxIndicator p Set.univ z • V₀.projOn Set.univ (T 0 u) := by
+    simpa [u, Set.conjClosure, ↓idem_compl] using
+      h_adapted.omega_projOn_of_isMixedLaw hT z V.vacElem (S := Set.univ)
   -- The two projections together land on the line of the vacuum; the vacuum function at
   -- `t.1ᴴ *ᵥ x` is the product of its real and finite factors.
   have h_line : V₀.projReal (V₀.projOn Set.univ (T 0 u)) =

@@ -96,7 +96,8 @@ def PlaceAboveLevel : Type := {B : ClosurePlace // B N < 1} ⊕ InfinitePlace Ω
 instance : MulAction G (PlaceAboveLevel N) :=
   @Sum.instMulAction G {B : ClosurePlace // B N < 1} (InfinitePlace Ω) _
     -- the places above `N` form a set that is stable under `G`, as `G` fixes `N`
-    (SubMulAction.mk _ fun g _ hB ↦ by simpa using! (smul_apply_smul_lt_one_iff g).mpr hB).mulAction
+    (SubMulAction.mk (R := G) {B : ClosurePlace | B N < 1} fun g _ hB ↦ by
+      simpa using! (smul_apply_smul_lt_one_iff g).mpr hB).mulAction
     -- on the infinite places `G` acts through the automorphisms of `Ω` over `ℚ`
     (.compHom _ (toAlgAut G ℚ Ω))
 
@@ -603,7 +604,8 @@ lemma IsLargeLevel.dirichlet_fixedSUnits (Q : OpenNormalSubgroup G) :
   let S : Set (FinPlace F) := {v : FinPlace F | ↑N ∈ v.1}
   have : Fintype S := (finite_natCast_mem N).fintype
   let e : S ⊕ InfinitePlace F ≃ X :=
-    .ofBijective _ (PlaceAboveLevel.bijective_orbits _ N FinPlace.isPlaceOver_placeOver)
+    .ofBijective _ (PlaceAboveLevel.bijective_orbits Q.1.1 (K := F) N
+      FinPlace.isPlaceOver_placeOver)
   -- `fixedSUnits N Q` is the image of the `S`-units of `F`, to which Dirichlet's theorem applies.
   obtain ⟨S_units_finite, rank_eq⟩ : Module.Finite ℤ (Additive (S.unit F)) ∧
       finrank ℤ (Additive (S.unit F)) + 1 = S.ncard + Fintype.card (InfinitePlace F) :=

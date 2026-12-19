@@ -49,7 +49,6 @@ noncomputable def prefixMinorProduct (R : Type) [CommRing R]
 theorem prefixFillingEquiv_apply (A : PrefixDiagram Row Colour n m colour colourAt)
     (T : PrefixFilling A) (j : CodeColumns m) (r : Height (sourceDiagramCode A) (num m) Assignment j) :
     prefixFillingEquiv A T j r = T (sourceColumn j) (r.cast (box_height A j)) := by
-  rw [prefixFillingEquiv, Equiv.piCongr_symm_apply]
   rfl
 
 private theorem minor_cast (R : Type) [CommRing R] {h H : ℕ} (e : h = H) (T : Fin H → Row) :

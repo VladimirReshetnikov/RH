@@ -73,7 +73,7 @@ theorem padic_monic_relation_word_polynomial (F : ℤ_[p][X]) (h : ℕ) (hF : F.
   classical
   ext n
   rw [coeff_map, coeff_add, coeff_X_pow]
-  simp_rw [finsetSum_coeff, coeff_monomial]
+  simp_rw [finsetSum_coeff, coeff_monomial_apply]
   rcases lt_trichotomy n F.natDegree with hn | rfl | hn
   · let i : Fin F.natDegree := ⟨n, hn⟩
     have read : (padicMonicRelationWord F h / (p^h)^n) % p^h = (PadicInt.toZModPow h (F.coeff n)).val := by

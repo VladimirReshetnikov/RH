@@ -19,8 +19,9 @@ variable {p : ℕ} [hp : Fact (Nat.Prime p)]
 private theorem norm_inv_factorial_succ_le (k : ℕ) :
     ‖((k + 1).factorial : ℂ_[p])⁻¹‖ ≤ factorialGrowthBound p ^ k := by
   have hp1 : (1 : ℝ) < p := by exact_mod_cast hp.out.one_lt
-  have hnat : (p - 1) * padicValNat p (k + 1).factorial ≤ k :=
-    Nat.lt_succ_iff.mp (sub_one_mul_padicValNat_factorial_lt_of_ne_zero p (by omega))
+  have hnat : (p - 1) * padicValNat p (k + 1).factorial ≤ k := by
+    rw [Nat.padicValNat_def]
+    exact Nat.lt_succ_iff.mp (sub_one_mul_multiplicity_factorial_lt_of_ne_zero p (Nat.succ_ne_zero k))
   have hreal : ((p - 1 : ℕ) : ℝ) * (padicValNat p (k + 1).factorial : ℝ) ≤ (k : ℝ) := by
     exact_mod_cast hnat
   rw [Nat.cast_sub hp.out.one_lt.le, Nat.cast_one, mul_comm] at hreal

@@ -51,7 +51,8 @@ theorem constant_each (s : Scale) (J m : PTm 1) :
     Syn.shift,PTm.subst_mul,ZT.subst_ofNat,ZT.subst_mul,ZT.toZ_add,ZT.toZ_mul,
     ZT.toZ_ofNat,Q.mk_mul,map_mul]
   ring_nf
-  exact sub_self _
+  have cancel (Δ : List (Fm PTm 2)) (a : Groth (Q Δ)) : a - a = 0 := sub_self a
+  exact cancel _ _
 
 namespace ChainRatios
 

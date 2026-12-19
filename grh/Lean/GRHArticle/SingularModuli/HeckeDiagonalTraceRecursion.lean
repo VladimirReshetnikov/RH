@@ -59,7 +59,7 @@ private theorem expand_heckeElementarySeries_eq_esymm (p : ℕ) [hp : Fact (Nat.
     expand p hp.out.ne_zero (mapQC (heckeElementarySeries p F k)) =
       ((Finset.univ : Finset (ZMod p)).val.map (heckeShiftSeries F)).esymm k := by
   induction k using Nat.strong_induction_on with
-  | h k ih =>
+  | ind k ih =>
     cases k with
     | zero => simp [heckeElementarySeries, Multiset.esymm]
     | succ n =>

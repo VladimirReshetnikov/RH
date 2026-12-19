@@ -54,7 +54,7 @@ def quotientData (a c b W : PTm n) : PTm n :=
     (gammaData (centerNumerator a c W) (centerDenominator b W))
     (gammaData a b) (increment a c) (centerDenominator b W)
 
-ipra_subst increment [code, ZT.ofNat]
+ipra_subst increment [ComplexLogarithmRemainder.code, ZT.ofNat]
 
 ipra_subst centerNumerator
 

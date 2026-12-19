@@ -370,7 +370,7 @@ theorem menu_stage_survivor_step (bad : PTm 2) (i M x : PTm n) :
         refine le_of_comb (sl hIHle + sl hTerm.andE₂) ?_ (nn_add (nn_sl hIHle) (nn_sl hTerm.andE₂))
         have es3 := natEq s3; have es4 := natEq s4
         dsimp only [menuConditionedFailCount, menuTestFailCount]
-        simp only [sl_def, LeanProofs.IPRA.Q.mk_add, map_add] at es3 es4 ⊢
+        simp only [sl, menuConditionedFailCount, menuTestFailCount, LeanProofs.IPRA.Q.mk_add, map_add] at es3 es4 ⊢
         linear_combination es4 - es3
       exact .andI hNextEq hNextLe
   simpa [P] using atM
@@ -525,7 +525,7 @@ theorem sequential_menu_survivor_cascade (bad C : PTm 2) (K M x y : PTm n)
   have h1leMonus : Δ ⊢[PRAAx] le one (monus M totalDrop) := by
     refine le_of_comb (sl hLt) ?_ (nn_sl hLt)
     have ed := natEq hDecomp
-    simp only [sl_def, one, LeanProofs.IPRA.Q.mk_add, LeanProofs.IPRA.Q.mk_succ,
+    simp only [sl, one, LeanProofs.IPRA.Q.mk_add, LeanProofs.IPRA.Q.mk_succ,
       LeanProofs.IPRA.Q.mk_zero, map_add, map_one, map_zero] at ed ⊢
     rw [ed]; ring
   have h1leSurv : Δ ⊢[PRAAx] le one surv := le_trans h1leMonus hMonusLe
@@ -597,7 +597,7 @@ theorem zfloor_scale_common (X : ZT n) (K D : PTm n)
   have hKrLt : Γ ⊢[PRAAx] lt (K * zrem X D) (K * D) := by
     refine le_of_comb (sl hK * sl hrLt + sl hK + sl hrLt) ?_
       (nn_add (nn_add (nn_mul (nn_sl hK) (nn_sl hrLt)) (nn_sl hK)) (nn_sl hrLt))
-    simp only [sl_def, one, LeanProofs.IPRA.Q.mk_mul, LeanProofs.IPRA.Q.mk_succ,
+    simp only [sl, one, LeanProofs.IPRA.Q.mk_mul, LeanProofs.IPRA.Q.mk_succ,
       LeanProofs.IPRA.Q.mk_zero, map_mul, map_add, map_one, map_zero]
     ring
   have hlo : Γ ⊢[PRAAx] zle (ZT.ofNat (K * D) * zfloor X D) (ZT.ofNat K * X) := by
@@ -607,7 +607,7 @@ theorem zfloor_scale_common (X : ZT n) (K D : PTm n)
   have hhi : Γ ⊢[PRAAx] zle (ZT.ofNat K * X + ZT.ofNat one)
       (ZT.ofNat (K * D) * (zfloor X D + ZT.ofNat one)) := by
     refine zle_of_comb (sl hKrLt) ?_ (nn_sl hKrLt)
-    simp only [sl_def, ZT.toZ_add, ZT.toZ_mul, ZT.toZ_ofNat, one,
+    simp only [sl, ZT.toZ_add, ZT.toZ_mul, ZT.toZ_ofNat, one,
       LeanProofs.IPRA.Q.mk_mul, LeanProofs.IPRA.Q.mk_succ, LeanProofs.IPRA.Q.mk_zero,
       map_mul, map_add, map_one, map_zero] at eX ⊢
     linear_combination - 𝔞(K) * eX

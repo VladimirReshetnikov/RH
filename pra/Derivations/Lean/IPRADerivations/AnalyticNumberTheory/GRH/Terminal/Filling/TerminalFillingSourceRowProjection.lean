@@ -105,7 +105,8 @@ theorem source_row_layout_from_numerals (F R p w u : PTm 0) (d : ℕ)
     ([] : List (Fm PTm 0)) ⊢[PRAAx] sourceRowLayout F R p w u := by
   unfold sourceRowLayout
   refine .allI (.impI ?_)
-  dsimp only [List.map_nil]
+  change [lt (var 0) (columnCount (Syn.shift p))] ⊢[PRAAx]
+    factorLayout (Syn.shift F) (Syn.shift R) (Syn.shift p) (Syn.shift w) (Syn.shift u) (var 0)
   have width' : [lt (var 0) (columnCount (Syn.shift p))] ⊢[PRAAx] columnCount (Syn.shift p) ≐ num d := by
     simpa [Fm.shift, Syn.shift] using width.shift.wk
   have ltWidth := lt_congr (.eqRefl _) width' Prf.hyp0

@@ -195,7 +195,7 @@ private theorem intervalIntegral_step {y Y n : ℝ} (hyY : y ≤ Y) (hnY : n ≤
       a * ((Y-n-max 0 (y-n) : ℝ) : ℂ) := by
   rw [intervalIntegral.integral_of_le hyY,integral_indicator_const _ measurableSet_Ici,
     measureReal_restrict_apply measurableSet_Ici,measureReal_def,
-    measure_congr (Ioi_ae_eq_Ici.symm.inter Filter.EventuallyEq.rfl),Set.inter_comm,Set.Ioc_inter_Ioi,
+    measure_congr (Ioi_ae_eq_Ici.symm.inter .rfl),Set.inter_comm,Set.Ioc_inter_Ioi,
     Real.volume_Ioc,ENNReal.toReal_ofReal (sub_nonneg.2 (max_le hyY hnY)),Complex.real_smul,
     show Y-max y n = Y-n-max 0 (y-n) by
       by_cases h : y ≤ n

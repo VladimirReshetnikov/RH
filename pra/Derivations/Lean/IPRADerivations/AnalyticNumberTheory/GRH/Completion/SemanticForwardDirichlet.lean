@@ -133,12 +133,12 @@ theorem LSeries_coeff {m : ℕ} (hm : 1 ≤ m) {s : ℂ} (hs : 1 < s.re) :
     fun χ => LSeriesSummable_twist_vonMangoldt χ hs
   have hlog : logDeriv (lProduct m) s =
       ∑ k ∈ divisorIndex m, ∑ χ : DirichletCharacter ℂ (k + 1), logDeriv (LFunction χ) s :=
-    (logDeriv_prod (s := divisorIndex m)
+    (logDeriv_fun_prod (s := divisorIndex m)
       (f := fun k z => ∏ χ : DirichletCharacter ℂ (k + 1), LFunction χ z) (x := s)
       (fun _ _ => Finset.prod_ne_zero_iff.2 fun χ _ => LFunction_ne_zero_of_one_lt_re χ hs)
       (fun _ _ => DifferentiableAt.fun_finsetProd fun χ _ =>
         differentiableAt_LFunction χ s (Or.inl hs1))).trans <|
-      Finset.sum_congr rfl fun k _ => logDeriv_prod
+      Finset.sum_congr rfl fun k _ => logDeriv_fun_prod
         (s := (Finset.univ : Finset (DirichletCharacter ℂ (k + 1))))
         (f := fun χ z => LFunction χ z) (x := s)
         (fun χ _ => LFunction_ne_zero_of_one_lt_re χ hs)

@@ -14,11 +14,10 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalFiberVandermonde (table table_lookup subst_table)
+open GaussianRationalFiberVandermonde (table table_shape table_lookup subst_table)
 open GaussianRationalRowElimination (shape rowDot nullRows null_at subst_shape subst_nullRows subst_dotData dot_body_at)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianScalarColumnSelection (cell_congr)
-open private dimensions from IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalReferenceGramFilled
 open private row_index_lt from IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Families.TerminalSourceShortNorm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -32,7 +31,7 @@ ipra_subst coordinates [subst_table]
 
 theorem coordinate_shape (X c N k : PTm n) :
     Γ ⊢[PRAAx] shape (coordinates X c N k) (N*c) k :=
-  dimensions _ _ _ _
+  table_shape readBody (N*c) k (pairT X N)
 
 theorem coordinate_at (X c N k t j : PTm n) (ht : Γ ⊢[PRAAx] lt t (N*c)) (hj : Γ ⊢[PRAAx] lt j k) :
     Γ ⊢[PRAAx] cell (coordinates X c N k) t j ≐ readCell X N t j := by

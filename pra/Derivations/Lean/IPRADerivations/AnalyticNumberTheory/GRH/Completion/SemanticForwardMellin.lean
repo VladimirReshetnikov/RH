@@ -120,7 +120,8 @@ theorem lProduct_ne_zero_of_dyadic_isBigO {m : ℕ} (hm : 1 ≤ m)
       (((differentiableAt_const _).sub differentiableAt_id).const_cpow
         (Or.inl two_ne_zero))).differentiableWithinAt)
     hz₀ (lProduct_ne_zero m hz₀re) ?_ (Or.inl ⟨h1, h2⟩) (multiplier_ne_zero h2)
-  filter_upwards [(isOpen_lt continuous_const Complex.continuous_re).mem_nhds hz₀re] with z (hz : 1 < z.re)
+  have hU : IsOpen {z : ℂ | 1 < z.re} := isOpen_lt continuous_const Complex.continuous_re
+  filter_upwards [hU.mem_nhds hz₀re] with z (hz : 1 < z.re)
   have hS := LSeriesSummable_coeff hm hz
   have e1 := LSeries_dyadic hS
   rw [LSeries_eq_mul_transform (by simp [dyadic, coeff]) (r := 3 / 4) (by norm_num) (by linarith)

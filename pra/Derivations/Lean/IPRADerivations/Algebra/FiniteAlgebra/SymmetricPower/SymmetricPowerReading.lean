@@ -26,7 +26,6 @@ open HeckeColengthSymmetricAssignment (rowHistogram coefficient_eq_assignment_su
 open HeckeColengthSymmetricPowerCode (symmetricPowerCell symmetric_power_cell_reads_word_sum)
 open RuntimeDeterminantPermutationReading (digits_of_list eval_entry)
 open StandardGaussianFiniteFolds (eval_numeral)
-open MvPolynomial
 
 open scoped BigOperators
 
@@ -77,7 +76,8 @@ theorem symmetric_power_cell_reads_coefficient {K : Type*} [CommRing K] {P : PTm
     (hColumns : ∀ i, termValue (digit d J (num i.val)) e = (columns i).val)
     (hAlpha : ∀ r : Fin (termValue d e), termValue (entry A (num r.val)) e = α r) :
     readResidueVector φ (symmetricPowerCell P C M d N J A) (width P) basis =
-      coeff α (∏ i : Fin (termValue N e), ∑ r : Fin (termValue d e), MvPolynomial.C (matrix r (columns i)) * MvPolynomial.X r) := by
+      (∏ i : Fin (termValue N e), ∑ r : Fin (termValue d e),
+        MvPolynomial.C (matrix r (columns i)) * MvPolynomial.X r).coeff α := by
   classical
   rw [symmetric_power_cell_reads_word_sum φ _ _ _ _ _ _ hq basis hTable hUnit,
     ← Fin.sum_univ_eq_sum_range, coefficient_eq_assignment_sum]

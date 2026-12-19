@@ -23,7 +23,7 @@ private theorem one_sub_prod_le_sum_loss {ι : Type*} (s : Finset ι) (f : ι �
   | empty => simp
   | insert i s hi ih =>
     rw [prod_insert hi, sum_insert hi]
-    have hprod : ∏ j ∈ s, f j ≤ 1 := prod_le_one (fun j _ ↦ (hf j).1) (fun j _ ↦ (hf j).2)
+    have hprod : ∏ j ∈ s, f j ≤ 1 := prod_le_one₀ (fun j _ ↦ (hf j).1) (fun j _ ↦ (hf j).2)
     nlinarith only [ih, mul_nonneg (sub_nonneg.mpr (hf i).2) (sub_nonneg.mpr hprod)]
 
 /-- The loss is bounded by the sum of the inverse squared norms over the

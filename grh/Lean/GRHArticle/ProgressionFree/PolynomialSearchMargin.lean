@@ -50,6 +50,12 @@ theorem polynomialRatioDensitySupremum_searchCutoff_lower
   exact (add_le_add_right (mul_le_mul_of_nonneg_left hscaled hfactor.le) _).trans
     ((polynomialReplacementUnion_density_lower F R).trans (le_polynomialRatioDensitySupremum hfree))
 
+-- Keep the exponents symbolic when comparing the two margins.
+private theorem binary_margin_lt {m n : ℕ} (h : m < n) (x : ℝ) :
+    x + 1 / 2 ^ n < x + 1 / 2 ^ m := by
+  have hp := pow_lt_pow_right₀ (by norm_num : (1 : ℝ) < 2) h
+  exact add_lt_add_right (one_div_lt_one_div_of_lt (by positivity) hp) _
+
 /-- At field size two, the explicit search margin is strictly larger than both
 binary lower bounds from the article. -/
 theorem binary_polynomialRatioDensitySupremum_searchCutoff
@@ -71,8 +77,6 @@ theorem binary_polynomialRatioDensitySupremum_searchCutoff
   · apply lt_of_lt_of_le _ hbase
     rw [heq]
     exact add_lt_add_right (mul_lt_mul_of_pos_right hc hp) _
-  · have hpower : (2 : ℝ) ^ (polynomialSearchCutoff F + 13) < (2 : ℝ) ^ (2 ^ 476 : ℕ) :=
-      pow_lt_pow_right₀ (by norm_num) hcut
-    exact add_lt_add_right (one_div_lt_one_div_of_lt (by positivity) hpower) _
+  · with_reducible exact binary_margin_lt hcut _
 
 end GRHArticle.ProgressionFree

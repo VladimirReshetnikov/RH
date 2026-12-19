@@ -58,8 +58,7 @@ theorem analyticClassPolynomial_sixtyEight_coeff_isIntegral (i : ℕ) :
 private theorem exists_int_of_isIntegral_of_ratCast {z : ℂ}
     (h : IsIntegral ℤ z) (hr : ∃ r : ℚ, z = (r : ℂ)) : ∃ k : ℤ, z = (k : ℂ) := by
   obtain ⟨r, rfl⟩ := hr
-  change IsIntegral ℤ (algebraMap ℚ ℂ r) at h
-  have h' := (isIntegral_algebraMap_iff (R := ℤ) (algebraMap ℚ ℂ).injective).mp h
+  have h' : IsIntegral ℤ r := isIntegral_ratCast_iff.mp h
   obtain ⟨k, hk⟩ := IsIntegrallyClosed.isIntegral_iff.mp h'
   change (k : ℚ) = r at hk
   exact ⟨k, by rw [← hk, Rat.cast_intCast]⟩

@@ -79,7 +79,7 @@ noncomputable def residueWordPolynomial (q N A : ℕ) : (ZMod q)[X] :=
 theorem residue_word_polynomial_coeff (q N A i : ℕ) :
     (residueWordPolynomial q N A).coeff i = if i < N then ((A / q^i) % q : ℕ) else 0 := by
   classical
-  simp [residueWordPolynomial, coeff_monomial, Finset.sum_ite_eq']
+  simp [residueWordPolynomial, coeff_monomial, Finsupp.single_apply, Finset.sum_ite_eq']
 
 theorem residue_word_polynomial_coeff_of_bound (q N A i : ℕ)
     (hq : 0 < q) (hA : A < q^N) :

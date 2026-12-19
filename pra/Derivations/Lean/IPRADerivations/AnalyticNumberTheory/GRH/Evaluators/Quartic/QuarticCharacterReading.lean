@@ -2,7 +2,7 @@ import IPRADerivations.Foundations.StandardModel.StandardArithmetic
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.QuarticTail
 import Mathlib.NumberTheory.DirichletCharacter.Basic
 import Mathlib.Algebra.Field.ZMod
-import Mathlib.Data.Complex.Basic
+import Mathlib.Basic.Complex.Basic
 
 /-!
 # The standard-model Dirichlet character of the compiled quartic table

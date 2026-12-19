@@ -17,7 +17,7 @@ private theorem weight_one_digits (n : ℕ) :
     ((p : ℝ) - 1) * (n - (padicValNat p n.factorial : ℝ)) =
       ((p : ℝ) - 2) * n + (p.digits n).sum := by
   have h := Nat.sub_add_cancel (Nat.digit_sum_le p n)
-  rw [← sub_one_mul_padicValNat_factorial] at h
+  rw [← hp.out.sub_one_mul_multiplicity_factorial, ← Nat.padicValNat_def] at h
   have h' : ((p : ℝ) - 1) * (padicValNat p n.factorial : ℝ) + (p.digits n).sum = n := by
     rw [← Nat.cast_one, ← Nat.cast_sub hp.out.one_le]
     exact_mod_cast h

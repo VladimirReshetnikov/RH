@@ -64,7 +64,7 @@ theorem det_mulLeft_mulRight_real {m : Type _} [Fintype m] [DecidableEq m] (P : 
   set T : Matrix m n ℂ →ₗ[ℂ] Matrix m n ℂ :=
     mulRightLinearMap m ℂ Q ∘ₗ mulLeftLinearMap n ℂ P
   have h_matrix : toMatrix (stdBasis ℂ m n) (stdBasis ℂ m n) T = kronecker P Qᵀ := by
-    simp [T, ← ext_iff, toMatrix_apply, stdBasis, mul_apply, Pi.single_apply, ite_apply]
+    simp [T, ← ext_iff, toMatrix_apply, stdBasis, Matrix.mul_apply, Pi.single_apply, ite_apply]
   have h_det : T.det = P.det ^ card n * Q.det ^ card m := by
     rw [← det_toMatrix (stdBasis ℂ m n), h_matrix, kronecker, det_kronecker, det_transpose]
   exact T.det_restrictScalars.trans (by simp [h_det, norm_complex_eq, pow_mul, Complex.sq_norm])
@@ -306,6 +306,20 @@ open Matrix MeasureTheory Measure Set IsHermitianInvolution Norms.L2Operator Com
   Haar
 
 section
+variable {n : Type} [DecidableEq n]
+
+@[fun_prop]
+theorem measurable_matrix_det [Fintype n] : Measurable fun Z : Matrix n n ℂ ↦ Z.det :=
+  continuous_id.matrix_det.measurable
+
+@[fun_prop]
+theorem measurable_matrix_inv [Fintype n] : Measurable fun Z : Matrix n n ℂ ↦ Z⁻¹ := by
+  simp only [Matrix.inv_def, Ring.inverse_eq_inv']
+  fun_prop
+
+end
+
+section
 
 variable {n : Type} [Fintype n] [DecidableEq n] (J J' : Matrix n n ℂ) [IsHermitianInvolution J]
   (y : Matrix n n ℝ)
@@ -394,16 +408,18 @@ section
 variable {J J' y} [IsHermitianInvolution J']
   {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
 
-@[fun_prop]
-theorem measurable_cayleyChart : Measurable (cayleyChart J) := by
-  suffices h : Measurable fun y : Matrix n n ℝ ↦ (cayleyChart J y : Matrix n n ℂ) by
-    simpa [measurable_comap_iff, Function.comp_def] using h
-  simp only [val_cayleyChart_coe, Matrix.inv_def, Ring.inverse_eq_inv']
-  fun_prop
-
 omit [IsHermitianInvolution J] in
 @[fun_prop]
 theorem continuous_cayleyDenom : Continuous (cayleyDenom J) := by fun_prop [cayleyDenom]
+
+@[fun_prop]
+theorem measurable_cayleyChart : Measurable (cayleyChart J) := by
+  apply measurable_comap_iff.mpr
+  apply measurable_comap_iff.mpr
+  change Measurable fun y : Matrix n n ℝ ↦ (2 : ℂ) • (cayleyDenom J y)⁻¹ - 1
+  have h : Measurable fun y : Matrix n n ℝ ↦ (cayleyDenom J y)⁻¹ :=
+    (measurable_matrix_inv (n := n)).comp (continuous_cayleyDenom (J := J)).measurable
+  exact (h.const_smul (2 : ℂ)).sub measurable_const
 
 omit [IsHermitianInvolution J] in
 /-- The domain of the Cayley chart is measurable, being open. -/
@@ -611,6 +627,7 @@ theorem differentiableAt_cayleyChartInv_mul {Φ : V → U J} {p : V} (hΦ : Diff
   -- `Ring.inverse` is differentiable at the unit `c * Φ p + 1`
   fun_prop (disch := assumption)
 
+open scoped Pointwise in
 /-- For any complex matrix x, the matrix e^{it} x + 1 is invertible for almost every real t; here
 the scalar e^{it} is taken as the element `New.circleScalar` t of U(J). -/
 theorem ae_isUnit_circleScalar_mul_add_one (x : Matrix n n ℂ) :
@@ -649,7 +666,11 @@ theorem Haar.lintegral_chart_rotate_le [FiniteDimensional ℝ V] [MeasureSpace V
   have h_meas : MeasurableSet {z : Matrix n n ℂ × ℝ |
       IsUnit (((circleScalar z.2 : U J) : Matrix n n ℂ) * z.1 + 1)} := by
     simp only [isUnit_iff_isUnit_det, isUnit_iff_ne_zero]
-    measurability
+    have hc : Continuous fun z : Matrix n n ℂ × ℝ ↦
+        ((circleScalar z.2 : U J) : Matrix n n ℂ) := by
+      change Continuous fun z : Matrix n n ℂ × ℝ ↦ Complex.exp (z.2 * Complex.I) • (1 : Matrix n n ℂ)
+      fun_prop
+    exact ((hc.matrix_mul continuous_fst).add continuous_const).matrix_det.isOpen_support.measurableSet
   have h_swap : ∀ᵐ t, ∀ᵐ x ∂(volume.restrict A).map fun p ↦ (Φ p : Matrix n n ℂ),
       IsUnit (((circleScalar t : U J) : Matrix n n ℂ) * x + 1) :=
     (ae_ae_comm h_meas).1 (.of_forall ae_isUnit_circleScalar_mul_add_one)

@@ -63,7 +63,7 @@ theorem lower_bound_of_multiplicities {ι : Type*} (S : Finset ι) (m : ι → �
   have hp : a^(11*β) ≤ ∏ i ∈ S, ‖b i‖^m i := calc
     _ ≤ a^(∑ i ∈ S, m i) := pow_le_pow_of_le_one ha₀ (inv_le_one_of_one_le₀ (one_le_pow₀ (by norm_num))) hc
     _ = ∏ i ∈ S, a^m i := by rw [Finset.prod_pow_eq_pow_sum]
-    _ ≤ _ := Finset.prod_le_prod (fun _ _ => pow_nonneg ha₀ _) (fun i hi => pow_le_pow_left₀ ha₀ (hb i hi) _)
+    _ ≤ _ := Finset.prod_le_prod₀ (fun _ _ => pow_nonneg ha₀ _) (fun i hi => pow_le_pow_left₀ ha₀ (hb i hi) _)
   rw [he, norm_mul, norm_prod]; simp_rw [norm_pow]
   refine (mul_le_mul hp hg (by positivity) (Finset.prod_nonneg fun i _ => pow_nonneg (norm_nonneg _) _)).trans_eq' ?_
   dsimp [a]; rw [inv_pow, ← pow_mul, ← mul_inv, ← pow_add]; congr 2; ring
@@ -97,7 +97,7 @@ theorem disk_margin (f : ℂ → ℂ) {M : ℝ} (β γ : ℕ)
     rw [he 0 (mem_closedBall_self (by norm_num)), norm_mul, norm_prod] at hcenter
     simp_rw [norm_pow] at hcenter
     exact hcenter.trans (mul_le_of_le_one_left (norm_nonneg _)
-      (Finset.prod_le_one (fun a _ => pow_nonneg (norm_nonneg _) _) fun a hm =>
+      (Finset.prod_le_one₀ (fun a _ => pow_nonneg (norm_nonneg _) _) fun a hm =>
         pow_le_one₀ (norm_nonneg _) (norm_factor_at_zero_le_one (by norm_num) (mem_ball_zero_iff.1 (ha hm)).le)))
   refine lower_bound_of_multiplicities (roots f (7/4)) (BlaschkeDiskFactorization.multiplicity f (7/4))
     (fun a => factor (15/8) a z) (g z) (f z) β γ hc (fun a hm =>

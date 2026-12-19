@@ -17,7 +17,7 @@ theorem exists_greedyPredecessors (m : ℕ) :
     ∃ a b : ℕ, a ∈ greedyExponents ∧ b ∈ greedyExponents ∧
       a ≤ b ∧ b ≤ m ∧ a + m = b + b ∧ (m ∉ greedyExponents → a < b ∧ b < m) := by
   induction m using Nat.strong_induction_on with
-  | h m ih =>
+  | ind m ih =>
     by_cases hzero : m = 0
     · subst m
       exact ⟨0, 0, zero_mem_greedyExponents, zero_mem_greedyExponents,

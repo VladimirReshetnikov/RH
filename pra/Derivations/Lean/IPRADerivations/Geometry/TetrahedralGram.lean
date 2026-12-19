@@ -105,12 +105,12 @@ def rows (Γ : List (Fm PTm n)) (N : Fin k → Vec d n) : Matrix (Fin k) (Fin d)
 
 theorem toZ_gram (N : Fin k → Vec d n) : Mat.toZ Γ (gram N) = rows Γ N * (rows Γ N)ᵀ := by
   ext i j
-  simp [gram, rows, Matrix.mul_apply, dotProduct]
+  simp [gram, rows, Matrix.mul_apply, dotProduct, Function.swap]
 
 theorem toZ_vsum (N : Fin k → Vec d n) :
     Vec.toZ Γ (vsum N) = (rows Γ N)ᵀ *ᵥ (fun _ => (1 : Groth (Q Γ))) := by
   funext l
-  simp [vsum, rows, Vec.toZ, Matrix.mulVec, dotProduct]
+  simp [vsum, rows, Vec.toZ, Matrix.mulVec, dotProduct, Function.swap]
 
 theorem toZ_ones : Vec.toZ Γ (fun _ : Fin k => (ZT.natLit 1 : ZT n)) = fun _ => 1 := by
   funext i

@@ -237,7 +237,10 @@ lemma exists_colengthDvd_upIntegralForms_pow :
   refine ⟨l * (D.ϱ + 1 + 1), ?_, D.colengthDvd_comap_upOperator_pow (D.ϱ + 1)⟩
   have hl : (D.k * l : ℝ) ≤ Module.finrank ℂ D.SourceForm * (D.f * D.a) :=
     mod_cast D.mul_sumDegreeOf_le (.inr ())
-  have h_size : (D.ϱ + 1 + 1 : ℝ) * D.a ≤ D.m * D.b * D.k := D.le_of_hasLogBound
+  have h_size : (D.ϱ + 1 + 1 : ℝ) * D.a ≤ D.m * D.b * D.k := by
+    have hm : D.ϱ + 1 + 1 ≤ D.m := by rw [D.m_eq_two_mul_varrho_add_two]; omega
+    rw [mul_assoc (D.m : ℝ)]
+    exact mul_le_mul (by exact_mod_cast hm) D.le_of_hasLogBound (by positivity) (by positivity)
   refine le_of_mul_le_mul_left (a := (D.k : ℝ)) ?_ (by simp)
   push_cast
   calc

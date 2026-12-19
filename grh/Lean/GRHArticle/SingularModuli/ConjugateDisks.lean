@@ -41,7 +41,7 @@ theorem not_hasSparseAnnihilator_of_padic_conjugates {m t : ℕ} (ht : 0 < t)
     refine ⟨hdisk i, ?_⟩
     simp [f, Polynomial.aeval_algHom_apply, hzero]
   have hm : (m : ℕ∞) ≤ S.encard := by
-    simpa using hdistinct.encard_range.trans (Set.encard_mono hsub)
+    simpa [hdistinct.encard_range] using Set.encard_mono hsub
   have hs : 0 < (P.map f).support.card := Finset.card_pos.mpr (Polynomial.support_nonempty.mpr hmap)
   have hst : (P.map f).support.card ≤ t := hcard ▸ hterms
   have impossible := (hm.trans hroots).trans (Nat.cast_le.mpr (sparseDiskRootBound_mono hs hst hr))

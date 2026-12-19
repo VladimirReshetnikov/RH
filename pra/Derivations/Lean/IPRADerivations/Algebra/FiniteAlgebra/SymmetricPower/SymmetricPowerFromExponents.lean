@@ -24,7 +24,6 @@ open HeckeColengthColumnReading (readColumns read_columns_digit read_columns_his
 open HeckeColengthSymmetricAssignment (rowHistogram)
 open HeckeColengthSymmetricPowerCode (symmetricPowerCell subst_symmetricPowerCell)
 open HeckeColengthSymmetricPowerReading (symmetric_power_cell_reads_coefficient)
-open MvPolynomial (coeff)
 
 open scoped BigOperators
 
@@ -55,8 +54,8 @@ theorem symmetric_power_from_exponents_reads_coeff {K : Type*} [CommRing K] {P :
     (hBeta : ∀ c : Fin (termValue d e), termValue (entry B (num c.val)) e = β c)
     (hDegree : (∑ c : Fin (termValue d e), β c) = termValue N e) :
     readResidueVector φ (symmetricPowerFromExponents P C M d N A B) (width P) basis =
-      coeff α (∏ c : Fin (termValue d e),
-        (∑ r : Fin (termValue d e), MvPolynomial.C (matrix r c) * MvPolynomial.X r)^β c) := by
+      (∏ c : Fin (termValue d e),
+        (∑ r : Fin (termValue d e), MvPolynomial.C (matrix r c) * MvPolynomial.X r)^β c).coeff α := by
   classical
   let columns := readColumns d N B e (Nat.zero_lt_of_lt hd)
   let linear (c : Fin (termValue d e)) : MvPolynomial (Fin (termValue d e)) K :=
@@ -78,6 +77,7 @@ theorem symmetric_power_from_exponents_reads_coeff {K : Type*} [CommRing K] {P :
         rw [Finset.prod_const, card]
   unfold symmetricPowerFromExponents
   exact (symmetric_power_cell_reads_coefficient φ _ _ _ _ _ _ hq hd basis hTable hUnit matrix columns α
-    hMatrix (read_columns_digit d N B e (Nat.zero_lt_of_lt hd)) hAlpha).trans (congrArg (coeff α) grouped)
+    hMatrix (read_columns_digit d N B e (Nat.zero_lt_of_lt hd)) hAlpha).trans
+      (congrArg (fun p : MvPolynomial _ _ => p.coeff α) grouped)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthSymmetricPowerFromExponents

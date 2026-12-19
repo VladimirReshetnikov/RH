@@ -401,7 +401,7 @@ lemma exists_matrix_elim_mem_lattice {n n' : ℕ} {y : Fin n → V} {z : Fin n' 
       Matrix.zero_apply, zero_smul, sum_const_zero, add_zero, Matrix.smul_apply, Matrix.map_apply, smul_eq_mul]
     simpa [smul_sum, smul_comm t, ← ValuationSubring.algebraMap_apply, ← smul_assoc,
       Algebra.smul_def, mul_comm t] using h_lift
-  · simpa [one_apply] using hz i
+  · simpa [Matrix.one_apply] using hz i
 
 /-- Let `L` be a twisted lattice with maps `Θ_ξ = L.lift ξ`. Let `l = ι.prime`, so that
 `‖ι x‖ = ‖ι.iso x‖` is the `l`-adic absolute value of `x` under `ι.iso : ℂ ≃ ℚ̄_l`, and let

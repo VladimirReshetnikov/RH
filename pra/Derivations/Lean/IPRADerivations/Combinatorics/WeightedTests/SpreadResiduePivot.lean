@@ -125,7 +125,7 @@ theorem pivot_line {W K bad : PTm 2} {q k s z : PTm n}
   rw [reverse_at,forward_at,inst2_colB,kernel_at]
   ipra_rw [modulus,width] using [subst_digit,subst_scaled,subst_inst2]
   refine .andI (scaled_lt _ _ _ hq) (.andI (recover hq hj unit ha) ?_)
-  unfold code
+  unfold AnalyticNumberTheory.GRH.SpreadResidueLine.code
   ipra_rw [fst_pair _ _,snd_pair _ _] using [subst_inst2,subst_scaled]
   exact le_trans hk (closed st hv ha)
 

@@ -120,7 +120,7 @@ theorem leadingCoeff_kept [DecidableEq Row] (keep : Row → Prop) [DecidablePred
       columnOrder.leadingCoeff (rowExpansion x f) := by
   have eq := DFunLike.congr_fun (expansion_erase (R := R) keep x hx) f
   simp only [AlgHom.comp_apply, AlgEquiv.toAlgHom_apply, fixed, mapAlgHom_apply] at eq
-  have h := congrArg (coeff (columnOrder.degree (rowExpansion x f))) eq
+  have h := congrArg (fun p : MvPolynomial _ _ => p.coeff (columnOrder.degree (rowExpansion x f))) eq
   rw [coeff_map] at h
   change columnOrder.leadingCoeff (rowExpansion x f) =
     eraseRows R (fun a : {z : Row // z ≠ x} => keep a.val) (columnOrder.leadingCoeff (rowExpansion x f)) at h

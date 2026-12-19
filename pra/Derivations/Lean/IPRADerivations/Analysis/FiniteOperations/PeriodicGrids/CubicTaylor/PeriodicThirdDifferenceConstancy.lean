@@ -224,11 +224,11 @@ theorem band_steps (b : ZB) (x N D : PTm n) (h : Γ ⊢[PRAAx] derivativeBand b 
   have raw : Δ ⊢[PRAAx] band ((difference b).val i X) (Syn.shift D) := .impE h.allOpen.wk Prf.hyp0
   refine .andI (.allI (.impI ?_)) (.allI (.impI ?_))
   · exact zle_congr
-      (by simp only [i,X,lift_is_subst,ZT.subst_neg,ZT.subst_ofNat,Syn.shift])
+      (by simp only [i,X,lift_is_subst,ZT.subst_neg,ZT.subst_ofNat,Syn.shift] <;> rfl)
       (add_difference (Γ := Δ) b i X)
       (zle_add (zle_refl (b.val i X)) raw.andE₁)
   · exact zle_congr (add_difference (Γ := Δ) b i X)
-      (by simp only [i,X,lift_is_subst,ZT.subst_ofNat,Syn.shift])
+      (by simp only [i,X,lift_is_subst,ZT.subst_ofNat,Syn.shift] <;> rfl)
       (zle_add (zle_refl (b.val i X)) raw.andE₂)
 
 def cubicBudget (N E : PTm n) : PTm n := N*(two*(N*(two*(N*E))))

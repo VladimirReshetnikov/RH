@@ -20,6 +20,7 @@ theorem integerBoundedPrimeBlockDensitySupremum_three_one_eq_rankin :
   rw [integerGreedyLengthSet_three_eq_rankinSet] at he
   exact hOne.trans (integerUpperDensity_eq_of_hasNaturalDensity he).symm
 
+set_option maxRecDepth 8192 in
 /-- There is a least positive width improving on Rankin, and it is at most
 225. The singleton theorem excludes width one. -/
 theorem exists_least_improving_primeBlockWidth_three :

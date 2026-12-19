@@ -17,7 +17,7 @@ theorem charZero_of_residue_map {R K : Type*} [CommRing R] [IsDomain R]
   apply charZero_of_inj_zero
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     intro hn
     by_cases pos : n = 0
     · exact pos

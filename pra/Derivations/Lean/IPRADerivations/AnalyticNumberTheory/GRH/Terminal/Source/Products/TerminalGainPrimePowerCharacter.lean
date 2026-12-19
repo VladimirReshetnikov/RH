@@ -99,7 +99,7 @@ theorem coefficient (d p e : PTm n)
     have negZero : Δ ⊢[PRAAx] inst2 quadM (pw p e) d ≐ zero := by
       rw [inst2_quadM]
       exact mul_eq_zero_of_left unit
-    dsimp only [multiplicity]
+    dsimp only [TerminalLocalPrimeGain.multiplicity]
     ipra_rw [se,matchPrime,monus_self,posZero,negZero,monus_zero]
     ipra_ring
   · ipra_branch distinct with [hd,odd,hp,se]
@@ -110,7 +110,7 @@ theorem coefficient (d p e : PTm n)
     have complement := (congrMonus split.eqSymm (.eqRefl _)).eqTrans (add_monus' _ _)
     have negPower := power_negative d p e hd odd primePositive cop
     have other := eqb_of_ne distinct
-    dsimp only [multiplicity]
+    dsimp only [TerminalLocalPrimeGain.multiplicity]
     ipra_rw [se,other,monus_zero,complement,negPower]
     ipra_ring
 

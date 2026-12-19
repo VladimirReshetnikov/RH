@@ -197,11 +197,6 @@ theorem read_retained_perRootFold (p y h q ordinal J k S H U : PTm n) (e : Fin n
   let α := fun i => readGaussian (entry R (num i)) e+(anchor : ℂ)
   let b := readGaussian (leading (sndT T) q (fstT T) J k) e
   let M : ℝ := 1+‖b‖+(2+termValue H e)+(∑ i ∈ ids, ‖α i‖)
-  have hM : 0 < M := by
-    have hsum : 0 ≤ ∑ i ∈ ids, ‖α i‖ := Finset.sum_nonneg fun _ _ => norm_nonneg _
-    dsimp only [M]
-    linarith [norm_nonneg b,Nat.cast_nonneg (α := ℝ) (termValue H e)]
-  have hep : 0 < 1/(8*M^(ids.card+1)) := one_div_pos.2 (mul_pos (by norm_num) (pow_pos hM _))
   have rows : termValue N e = 2*termValue U e := by rw [eval_mul,eval_two]
   have diff (j i : ℕ) (hj : j < 2*termValue U e) :
       readGaussian (entry V (num j)) e-readGaussian (entry R (num i)) e =
@@ -215,8 +210,14 @@ theorem read_retained_perRootFold (p y h q ordinal J k S H U : PTm n) (e : Fin n
     apply sub_ne_zero.1
     rw [diff j i hj]
     have ht := window_node_mem S H U e j hS hU hj
-    have clear := split_root_clearance q ordinal J k H e valid hq ho hH hk hs _ ht i (Finset.mem_range.2 hi)
-    exact norm_pos_iff.1 (hep.trans_le clear)
+    have lower : 1/(8*M^(ids.card+1)) ≤
+        ‖eulerPoint (windowNode (termValue S e) (termValue U e) j)-α i‖ :=
+      split_root_clearance q ordinal J k H e valid hq ho hH hk hs _ ht i (Finset.mem_range.2 hi)
+    clear_value ids α b
+    refine norm_pos_iff.1 (_root_.lt_of_lt_of_le ?_ lower)
+    have hsum : 0 ≤ ∑ l ∈ ids, ‖α l‖ := Finset.sum_nonneg fun _ _ => norm_nonneg _
+    unfold M
+    positivity
   change readGaussian (perRootFold R V W N) e = _
   rw [read_perRootFold R V W N e hne,Finset.sum_comm,rows]
   refine Finset.sum_congr rfl fun j hj => ?_

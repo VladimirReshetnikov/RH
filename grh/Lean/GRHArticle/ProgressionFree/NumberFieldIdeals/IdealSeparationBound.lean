@@ -21,7 +21,7 @@ theorem idealSquarefreeExteriorFactor_le_one (S : Finset (HeightOneSpectrum (�
   have h := (exteriorRuleProduct_pos S (fun _ ↦ ({0,1} : Set ℕ)) (by simp)).1.hasProd
   have he : (∏' p : {p // p ∉ S}, localRuleMass p.val ({0,1} : Set ℕ)) ≤ 1 := by
     apply le_of_tendsto h
-    exact Eventually.of_forall fun s ↦ prod_le_one
+    exact Eventually.of_forall fun s ↦ prod_le_one₀
       (fun j _ ↦ (localRuleMass_mem_unitInterval j.val _).1)
       (fun j _ ↦ (localRuleMass_mem_unitInterval j.val _).2)
   simpa only [idealSquarefreeExteriorFactor, localRuleMass_zero_one] using he

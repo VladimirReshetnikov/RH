@@ -141,8 +141,12 @@ lemma New.AutChar.exists_pair_heckeCoeff_ne {E : Type} [Field E] [CMType E] [Wei
       (AutChar.baseChange (μ i)).val (finIdeleIncl (locIdele w (uniformizer w))) = (μ i).val u :=
     rfl
   have h_val_u : ((μ 0).val u : ℂ) = (μ 1).val u := by
+    have hq : (√w.q : ℂ) ≠ 0 :=
+      Complex.ofReal_ne_zero.2 (Real.sqrt_pos.2 (Nat.cast_pos.2 w.q_pos)).ne'
+    have cancel (a : ℂ) (l : ℤ) : a * (√w.q : ℂ) ^ l / (√w.q : ℂ) ^ l = a :=
+      mul_div_cancel_right₀ a (zpow_ne_zero l hq)
     simpa [h_base, heckeCoeff, HasWeight.toAlgebraic, HeckeChar.finPart, abs_of_nonneg,
-      Real.sqrt_eq_zero', Circle.norm_coe, zpow_ne_zero] using
+      Circle.norm_coe, cancel] using
       congrArg (fun a : ℂ ↦ a / ‖a‖) h_val
   have h_triv : (μ 0 * (μ 1)⁻¹).val u = 1 := mul_inv_eq_one.mpr (Circle.ext h_val_u)
   -- There are `n > 0` and `γ` with `u ^ n * γ` a unit at all finite places; the `n`-th power of the

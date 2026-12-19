@@ -34,7 +34,7 @@ theorem map_heckeScaledElementarySeries (p : ℕ) (F : ℤ⟦X⟧) (n : ℕ) :
     mapIntQ (heckeScaledElementarySeries p F n) = C (n.factorial : ℚ) *
       heckeElementarySeries p F n := by
   induction n using Nat.strong_induction_on with
-  | h k ih =>
+  | ind k ih =>
     cases k with
     | zero =>
       simp [heckeScaledElementarySeries, heckeElementarySeries]

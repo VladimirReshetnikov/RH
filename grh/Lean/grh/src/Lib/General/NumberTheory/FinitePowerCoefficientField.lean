@@ -44,7 +44,7 @@ theorem exists_finiteExtension_of_bounded_powers (L : IntermediateField A Ω)
     · change Module.finrank A M ≤ _
       rw [← Module.finrank_mul_finrank A K M, pow_succ]
       have hDegreeRel : Module.finrank K M ≤ N := by
-        rw [adjoin.finrank hInt, ← show f.natDegree = N from Polynomial.natDegree_X_pow_sub_C]
+        rw [adjoin.finrank hInt, ← show f.natDegree = N from Polynomial.natDegree_X_pow_sub_C c]
         exact Polynomial.natDegree_le_of_dvd (minpoly.dvd K a hEval) hMonic.ne_zero
       exact (Nat.mul_le_mul hDegreeK hDegreeRel).trans_eq (mul_assoc _ _ _)
     · intro i

@@ -66,8 +66,10 @@ private theorem taylor_reciprocal (a b K : PTm n) (hb : Γ ⊢[PRAAx] le one b) 
   let v := radiusPoint D N
   have hD := RationalArgmin.denominator_positive (Γ := Γ) (fstT s)
   have product : Γ ⊢[PRAAx] qmul v s ≐ qone := by
-    ipra_rw [taylor_as_radius a b K hb, radius_multiply D N N D hN hD, mul_comm D N,
-      radius_diagonal (N*D) (positive_product N D hN hD)]
+    refine (qmul_congr (.eqRefl v) (taylor_as_radius a b K hb)).eqTrans ?_
+    refine (radius_multiply D N N D hN hD).eqTrans ?_
+    exact (GaussianDominantPairAlgebra.radius_congr (mul_comm D N) (.eqRefl (N*D))).eqTrans
+      (radius_diagonal (N*D) (positive_product N D hN hD))
   have factAtZero : Γ ⊢[PRAAx] fact zero*pw b zero ≐ one := by
     ipra_rw [fact_zero, pw_zero, one_mul]
   have low : Γ ⊢[PRAAx] lower s one one :=

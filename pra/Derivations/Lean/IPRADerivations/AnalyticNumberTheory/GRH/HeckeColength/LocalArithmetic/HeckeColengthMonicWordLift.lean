@@ -33,7 +33,7 @@ private theorem lift_body_at (p W i : PTm k) :
 /-- Repack the first `d` digits from base `p` in the larger base. -/
 def liftMonicWord (p q d W : PTm k) : PTm k := code liftBody d q (pairT p W)
 
-ipra_subst liftMonicWord [code, subst_ap2, subst_pairT]
+ipra_subst liftMonicWord [Foundations.FiniteSetExponential.code, subst_ap2, subst_pairT]
 
 theorem lift_monic_word_lt (p q d W : PTm k) (hq : Γ ⊢[PRAAx] le one q) :
     Γ ⊢[PRAAx] lt (liftMonicWord p q d W) (pw q d) :=

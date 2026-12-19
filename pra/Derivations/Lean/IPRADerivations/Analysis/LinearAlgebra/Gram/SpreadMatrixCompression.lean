@@ -10,12 +10,13 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadMatrixCompression
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianRationalMetric (qsub subst_qsub)
+open GaussianRationalMetric (qsub)
+open GaussianRationalSyntheticDivision (qadd_congr qsub_congr)
 open GaussianRationalRightMapRank (rightMap subst_rightMap)
 open GaussianPositiveRealArithmetic (positive positive_congr)
 open SpreadMatrixTrace (same chain pre post flip trace_eq assoc star)
 open SpreadOrthogonalProjector (adjoint)
-open SpreadProjectionPairing (orthogonal pairing left right difference gap gap_cancel subst_gap)
+open SpreadProjectionPairing (orthogonal pairing left right difference gap gap_cancel)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -56,9 +57,10 @@ theorem contraction (P Q A M N : PTm n)
       (trace_eq (pre (adjoint A M N) N (fixed P Q A M N hp hq)))
   have f : Γ ⊢[PRAAx] pairing B A M N ≐ pairing B B M N :=
     (self_adjoint P Q A A M N hp hq).eqTrans e.eqSymm
-  refine positive_congr (Prf.eqTrans ?_ (gap_cancel _ _)) (difference A B M N)
-  unfold energy
-  ipra_rw [e.eqSymm,f] using [subst_gap]
+  refine positive_congr (Prf.eqTrans ?_ (gap_cancel (pairing A A M N) (pairing B B M N)))
+    (difference A B M N)
+  unfold gap
+  exact qsub_congr (.eqRefl _) (qadd_congr e.eqSymm f)
 
 #print axioms contraction
 

@@ -2,14 +2,14 @@
 
 Back to [repository root README](../README.md).
 
-This subtree holds two related pieces: the **standalone complete Lean 4 + Mathlib proof of RH and Dirichlet GRH** in [`Lean/grh/`](Lean/grh/README.md) (provided as a **read-only reference**), and a research article on what lies beyond Dirichlet GRH together with its Lean formalization (`GRHArticle`).
+This subtree contains a [standalone Lean proof of RH and Dirichlet GRH](Lean/grh/README.md) and a research article on what lies beyond Dirichlet GRH, with its Lean formalization (`GRHArticle`). Both use Lean and Mathlib `v4.36.0` in [separate Lake projects](Lean/README.md).
 
 ## Directory layout
 
 | Path | Contents |
 |---|---|
 | [`Lean/`](Lean/README.md) | Index of both Lean developments under `grh/`: the standalone `grh/` proof and the `GRHArticle` formalization. |
-| [`Lean/grh/`](Lean/grh/README.md) | **Read-only reference:** complete standalone Lean 4 (`v4.35.0`) + Mathlib proof of RH and Dirichlet GRH (own Lake project; start with [`Lean/grh/GUIDE.md`](Lean/grh/GUIDE.md)). |
+| [`Lean/grh/`](Lean/grh/README.md) | Read-only reference for the complete Lean 4 + Mathlib proof of RH and Dirichlet GRH. Start with [`Lean/grh/GUIDE.md`](Lean/grh/GUIDE.md). |
 | [`Article/`](Article/README.md) | Unified research article ([`Article/article.pdf`](Article/article.pdf)) merged from 242 delivered reports, with [`Article/provenance/`](Article/provenance/README.md) tables. *(May be omitted in sparse checkouts.)* |
 | [`docs/`](docs/guide/README.md) | Expository guide (`docs/guide/`), simplification reports (`docs/reports/`), proposals (`docs/proposals/`), and incoming archives (`docs/incoming/`). *(May be omitted in sparse checkouts.)* |
 

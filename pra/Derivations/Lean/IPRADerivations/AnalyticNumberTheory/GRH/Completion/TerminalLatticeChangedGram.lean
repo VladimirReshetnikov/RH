@@ -23,7 +23,7 @@ open TerminalCorrectedGram (Data)
 open TerminalCrossScalar (ready shaped)
 open TerminalIndexEffective (request)
 open TerminalInverseCheck (witness)
-open TerminalLatticeSpan (scaled firstMap secondMap thirdMap localBasis allowance from_allowance
+open TerminalLatticeSpan (firstMap secondMap thirdMap localBasis allowance from_allowance
   inside_of_inverse digitsAt gainPos gainNeg gain_at)
 open TerminalOriginalPrimeExponent (SourceData)
 open TerminalStandardBasis (localAt)
@@ -59,9 +59,9 @@ theorem local_from_allowance (g v : PTm 2) (a : Data 1) (p x L R C G d : PTm n)
   let B := basisFor s τ h r b p x L R C G d
   let c := gainFactor s r p x
   let e := ratio p t zero
-  let X := scaled b.F A c m
-  let Y := scaled b.F (witness b.F D m) e m
-  let Z := scaled b.F (witness b.F E m) e m
+  let X := TerminalLatticeSpan.scaled b.F A c m
+  let Y := TerminalLatticeSpan.scaled b.F (witness b.F D m) e m
+  let Z := TerminalLatticeSpan.scaled b.F (witness b.F E m) e m
   let T := firstMap p X Y Z m (digitsAt p b.F A m (gainPos s r p x) (gainNeg s r p x))
   let U := secondMap p X Y Z m (digitsAt p b.F (witness b.F D m) m t zero)
   let W := thirdMap p X Y Z m (digitsAt p b.F (witness b.F E m) m t zero)

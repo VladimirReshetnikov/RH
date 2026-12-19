@@ -35,7 +35,7 @@ def polynomialSquarefreeTemplateBall {F : Type*} [Field F] (T N : ℕ)
     polynomialSmoothPart T f ∈ H (N - (polynomialRoughPart T f).natDegree)}
 
 /-- Use a finite optimizer for each remaining degree. -/
-def polynomialSquarefreeOptimalBall (F : Type*) [Field F] [Fintype F] [DecidableEq F]
+noncomputable def polynomialSquarefreeOptimalBall (F : Type*) [Field F] [Fintype F] [DecidableEq F]
     (T N : ℕ) : Set (Polynomial F) :=
   polynomialSquarefreeTemplateBall T N (polynomialSmoothOptimizer F T)
 
@@ -190,7 +190,7 @@ theorem card_polynomialSquarefreeOptimalBall (T N : ℕ) :
     ((polynomialDegreeLTFinset F (N + 1)).filter (· ∈ polynomialSquarefreeOptimalBall F T N)).card =
       ∑ t ∈ Finset.range (N + 1), (Fintype.card F - 1) *
         (polynomialSquarefreeRoughLayer F T (N - t)).card * polynomialSmoothMaximum F T t := by
-  simpa only [polynomialSquarefreeOptimalBall, (polynomialSmoothOptimizer_properties F T _).2.2] using
+  simpa only [polynomialSquarefreeOptimalBall, (polynomialSmoothOptimizer_properties F T _).2.2] using!
     card_polynomialSquarefreeTemplateBall (polynomialSmoothOptimizer F T) T N
       (fun j ↦ (polynomialSmoothOptimizer_properties F T j).1)
 

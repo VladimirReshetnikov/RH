@@ -171,8 +171,9 @@ lemma exists_finset_coverMultiplicity_dvd_pow {S A J : Subgroup (Gf E ι)} [hA :
   -- `T` is finite: it lies in the image of the compact set `A * D` modulo the open subgroup `J`.
   obtain ⟨T, mem_T⟩ : ∃ T : Finset (Gf E ι ⧸ J),
       ∀ t : Gf E ι ⧸ J, t ∈ T ↔ ∃ p : S, ↑p ∈ A ∧ p⁻¹ • t ∈ C := by
-    refine Finite.exists_finset
-      ((finite_quotient_image_of_isCompact hJ.isOpen (hA.isCompact.mul hD_compact)).subset ?_)
+    refine Finite.exists_finset (show Set.Finite
+      {t : Gf E ι ⧸ J | ∃ p : S, ↑p ∈ A ∧ p⁻¹ • t ∈ C} from
+      (finite_quotient_image_of_isCompact hJ.isOpen (hA.isCompact.mul hD_compact)).subset ?_)
     intro t ⟨p, hp, hpt⟩
     obtain ⟨d, hd, hd_eq⟩ := hC hpt
     exact ⟨p * d, mul_mem_mul hp hd, eq_inv_smul_iff.1 hd_eq⟩

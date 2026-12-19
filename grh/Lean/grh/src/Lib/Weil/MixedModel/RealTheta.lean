@@ -353,7 +353,7 @@ lemma IsAdapted.omega_projReal_of_isMixedLaw (hT : D.IsMixedLaw T) {g : G E s}
   have h_frame : MeasurePreserving (realMatrix (D.frameAt g t) *ᵥ ·) (normalizedVolume _)
       (normalizedVolume _) :=
     measurePreserving_equiv (realHeisenberg 1) (realHeisenberg 1)
-      (φ := {toLin'OfInv h_orth h_orth' with}) h_vac
+      (φ := (toLin'OfInv h_orth h_orth').toContinuousLinearEquiv.toContinuousAddEquiv) h_vac
   -- Splitting the coordinates as ((c, b), w), and then as (c, b), preserves the measure too.
   let outer : (realHeisenberg (realSigns E ((1 : p ⊕ p → ℤˣ) ⊕ᵥ s₀))).OrthogonalSum
       (realHeisenberg (realSigns E (1 : p ⊕ p → ℤˣ))) (realHeisenberg (realSigns E s₀)) realVac :=
@@ -383,9 +383,15 @@ lemma IsAdapted.omega_projReal_of_isMixedLaw (hT : D.IsMixedLaw T) {g : G E s}
       N x (V.ϱ (realVec (coord c b w)) f) =
         (realHeisenberg 1).β (x + (x + c)) b • V₀.ϱ (realVec w) (N (x + c) f) := by
     rw [← h_char]
-    simp [hT, N, coord, outer, inner, realVec_realMatrix_mulVec, frameAt, ← g.adeleMatrix.mul_assoc,
+    have h_outer : realVec (outer.equiv (inner.equiv (c, b), w)) =
+        realVec (inner.equiv (c, b)) ⊕ᵥ realVec w :=
+      realVec_realCoordSum (s := 1) (s₀ := s₀) (inner.equiv (c, b), w)
+    have h_inner : realVec (inner.equiv (c, b)) = realVec c ⊕ᵥ realVec b :=
+      realVec_realCoordSum (s := 1) (s₀ := 1) (c, b)
+    simp only [coord, realVec_realMatrix_mulVec, h_outer, h_inner]
+    simp [hT, N, frameAt, ← g.adeleMatrix.mul_assoc,
       adelicHeisenberg, ← G.adeleMatrix_mul, star_mulVec_dotProduct, ← conjTranspose_mul, mul_add,
-      realVec_realCoordSum, omega_rho, mulVec_add, AddChar.map_add_eq_mul]
+      omega_rho, mulVec_add, AddChar.map_add_eq_mul]
   have h_vac_coord (c b : InfinitePlace E × p → ℂ) (w : InfinitePlace E × n₀ → ℂ) :
       realVac (coord c b w) = realVac c * realVac b * realVac w := by
     simp only [coord, h_vac, OrthogonalSum.vac_equiv]

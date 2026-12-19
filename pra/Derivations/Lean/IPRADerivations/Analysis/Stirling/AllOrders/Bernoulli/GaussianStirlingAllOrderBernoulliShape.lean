@@ -14,6 +14,7 @@ set_option maxHeartbeats 850000
 namespace LeanProofs.IPRA.Analysis.GaussianStirlingAllOrderBernoulliShape
 
 open Polynomial Finset
+open AddMonoidAlgebra (coeff_smul_apply)
 open GaussianStirlingAllOrderBernoulliCoefficients (normalized normalized_derivative)
 open GaussianStirlingAllOrderBernoulliGreen (atom lift green beta alpha_positive green_nonnegative solve)
 open GaussianStirlingAllOrderBernoulliPositive (halfCoordinate oddProfile coefficients coefficients_nonnegative odd_profile_value)
@@ -49,9 +50,9 @@ theorem green_linear_positive (j : ℕ) : 0 < (green j).coeff 1 := by
   induction j with
   | zero =>
       have h := alpha_positive 0
-      simpa [green,coeff_smul,coeff_X,smul_eq_mul] using inv_pos.mpr h
+      simpa [green, coeff_X, smul_eq_mul] using inv_pos.mpr h
   | succ j ih =>
-      simp only [green,coeff_smul,smul_eq_mul,coeff_add,coeff_X_pow]
+      simp only [green,coeff_smul_apply,smul_eq_mul,coeff_add,coeff_X_pow]
       have ha := alpha_positive (j+1)
       have hb : 0 < beta (j+1) := by unfold beta; positivity
       split_ifs with h1
@@ -65,7 +66,7 @@ private theorem solve_linear_positive (p : Polynomial ℚ) (h : ∀ i, 0 ≤ p.c
     by_contra! h'
     rw [coeff_eq_zero_of_natDegree_lt h'] at hi
     linarith only [hi]
-  simp only [solve,finsetSum_coeff,coeff_smul,smul_eq_mul]
+  simp only [solve,finsetSum_coeff,coeff_smul_apply,smul_eq_mul]
   have pos := mul_pos hi (green_linear_positive i)
   apply pos.trans_le
   exact single_le_sum (fun j _ => mul_nonneg (h j) (green_nonnegative j 1)) (mem_range.mpr (Nat.lt_succ_iff.mpr hd))
@@ -75,7 +76,7 @@ theorem coefficients_have_positive (m : ℕ) : ∃ i, 0 < (coefficients m).coeff
   | zero => exact ⟨0, by norm_num [coefficients,coeff_C]⟩
   | succ m ih =>
       refine ⟨1,?_⟩
-      simp only [coefficients,coeff_smul,smul_eq_mul]
+      simp only [coefficients,coeff_smul_apply,smul_eq_mul]
       exact mul_pos (by norm_num) (solve_linear_positive _ (coefficients_nonnegative m) ih)
 
 noncomputable def centeredShape (m : ℕ) : Polynomial ℚ :=
@@ -86,16 +87,16 @@ noncomputable def centeredProfile (m : ℕ) : Polynomial ℚ :=
     ((normalized (2*m+2)).comp halfCoordinate-C ((normalized (2*m+2)).eval 0))
 
 theorem centered_shape_constant (m : ℕ) : (centeredShape m).coeff 0 = 0 := by
-  simp [centeredShape,coeff_smul,primitive_constant]
+  simp [centeredShape, primitive_constant]
 
 theorem centered_shape_nonnegative (m i : ℕ) : 0 ≤ (centeredShape m).coeff i := by
-  simp only [centeredShape,coeff_smul,smul_eq_mul]
+  simp only [centeredShape,coeff_smul_apply,smul_eq_mul]
   exact mul_nonneg (by positivity) (primitive_nonnegative _ (coefficients_nonnegative m) i)
 
 theorem centered_shape_has_positive (m : ℕ) : ∃ i, i ≠ 0 ∧ 0 < (centeredShape m).coeff i := by
   obtain ⟨j,hj⟩ := coefficients_have_positive m
   refine ⟨j+1, by omega,?_⟩
-  simp only [centeredShape,coeff_smul,smul_eq_mul,primitive,finsetSum_coeff,coeff_C_mul_X_pow]
+  simp only [centeredShape,coeff_smul_apply,smul_eq_mul,primitive,finsetSum_coeff,coeff_C_mul_X_pow]
   apply mul_pos (by positivity)
   rw [sum_eq_single j]
   · simp [hj]
@@ -139,7 +140,7 @@ theorem centered_profile (m : ℕ) : centeredProfile m = (centeredShape m).comp 
   have h0 : (f-g).coeff 0=0 := by
     have ee := congrArg (Polynomial.eval 1) e
     simpa [hf,hg] using ee.symm
-  exact sub_eq_zero.mp (by simpa [h0] using e)
+  exact sub_eq_zero.mp (e.trans (by rw [h0, map_zero]))
 
 theorem centered_at_rational (m : ℕ) (t : ℚ) :
     (-1 : ℚ)^(m+1)*(Nat.factorial (2*m+2) : ℚ)*

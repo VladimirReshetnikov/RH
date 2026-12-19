@@ -276,8 +276,9 @@ lemma hasSum_adelicTent_mul_range
     exact ⟨⟨_, .mk0 y hy_ne_zero, rfl⟩, rfl⟩
   -- Only finitely many points of the discrete `j.range` lie in the compact support of `f`.
   have h_fin_supp : Function.HasFiniteSupport fun y : j.range ↦ f y :=
-    tendsto_coe_cofinite_of_isDiscrete _ ⟨h_disc⟩ <|
-      Filter.mem_cocompact'.mpr ⟨_, hasCompactSupport_adelicTent_mul ρ d (b * γ), subset_closure⟩
+    tendsto_coe_cofinite_of_isDiscrete j.range ⟨h_disc⟩ <|
+      (Filter.mem_cocompact' (s := {x | f x = 0})).mpr
+        ⟨_, hasCompactSupport_adelicTent_mul ρ d (b * γ), subset_tsupport f⟩
   rw [(summable_of_hasFiniteSupport h_fin_supp).hasSum_iff]
   calc ∑' y : j.range, f y
       = ∑' γ' : principalIdeles K, f (g γ') :=
@@ -296,7 +297,7 @@ lemma volume_preimage_idele_mul_adelicBox {t ρ : ℝ} (ht : 0 < t) (b : (mixedS
     volume ((b.map val val * ·) ⁻¹' adelicBox d (t * ρ)) =
       ENNReal.ofReal ((ideleModule b)⁻¹ * t ^ finrank ℚ K) * volume (adelicBox d ρ) := by
   rw [(measurePreserving_idele_mul b).measure_preimage (isOpen_adelicBox d _).nullMeasurableSet,
-    Measure.smul_apply, _root_.smul_eq_mul, ENNReal.ofReal_mul (by simp [le_of_lt]), mul_assoc]
+    _root_.smul_apply, _root_.smul_eq_mul, ENNReal.ofReal_mul (by simp [le_of_lt]), mul_assoc]
   simp only [adelicBox, Measure.volume_eq_prod (mixedSpace K) (𝔸f K), Measure.prod_prod,
     addHaar_ball_mul_of_pos volume (0 : mixedSpace K) ht ρ, mixedEmbedding.finrank, mul_assoc]
 

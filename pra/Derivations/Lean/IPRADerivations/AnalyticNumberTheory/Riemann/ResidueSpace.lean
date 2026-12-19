@@ -2,7 +2,7 @@ import IPRADerivations.AnalyticNumberTheory.Riemann.ArithmeticReading
 import IPRADerivations.AnalyticNumberTheory.Riemann.DivisorMatrices
 import IPRADerivations.AnalyticNumberTheory.Riemann.DiscreteForms
 import IPRADerivations.AnalyticNumberTheory.Riemann.EnergyInequality
-import Mathlib.Data.Nat.SuccPred
+import Mathlib.Order.SuccPred.Nat
 
 /-! Imported from the packet `analytic-number-theory/riemann_ipra_formalization_2026-11-20`,
 `ResidueSpace.lean`: the namespace is placed under `LeanProofs.IPRA.AnalyticNumberTheory.Riemann`, the imports

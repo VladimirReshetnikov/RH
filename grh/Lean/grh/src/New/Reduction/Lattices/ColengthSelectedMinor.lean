@@ -19,7 +19,7 @@ private theorem det_rectangular_product_expansion (A : Matrix ι κ O) (B : Matr
     (A * B).det = ∑ s : ι → κ, (∏ j, B (s j) j) * (A.submatrix id s).det := by
   classical
   let rows (i : ι) (j : κ) : ι → O := B j i • Aᵀ j
-  let d : MultilinearMap O (fun _ : ι ↦ ι → O) O := Matrix.detRowAlternating.toMultilinearMap
+  let d : MultilinearMap (RingHom.id O) (fun _ : ι ↦ ι → O) O := Matrix.detRowAlternating.toMultilinearMap
   have hRows : (A * B)ᵀ = fun i ↦ ∑ j, rows i j := by
     ext i k
     simp [rows, Matrix.mul_apply, Finset.sum_apply, mul_comm]

@@ -201,7 +201,8 @@ private noncomputable def regularizedPrimeHeckeModularForm (p : ℕ+) [Fact (Nat
       (tendsto_regularizedPrimeHeckeDiagonal p) (Metric.ball_mem_nhds _ zero_lt_one)
     obtain ⟨A, hA⟩ := (atImInfty_mem _).mp hmem
     refine ⟨2, A, fun z hz ↦ ?_⟩
-    have hb := (Metric.mem_ball.mp (hA z hz)).le
+    have hzball : regularizedPrimeHeckeDiagonal p z ∈ Metric.ball (-1) 1 := hA z hz
+    have hb := (Metric.mem_ball.mp hzball).le
     rw [dist_eq_norm] at hb
     calc
       ‖regularizedPrimeHeckeDiagonal p z‖ =

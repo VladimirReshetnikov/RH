@@ -118,8 +118,9 @@ theorem correctedZeta_eq_regularized_character {z : ℂ} (hz : 0 < z.re) :
   have hconn : IsPreconnected U :=
     ((convex_Ioi (0 : ℝ)).linear_preimage (Complex.reCLM : ℂ →ₗ[ℝ] ℝ)).isPreconnected
   have ht : (2 : ℂ) ∈ U := by change 0 < (2 : ℂ).re; norm_num
+  have hV : IsOpen {w : ℂ | 1 < w.re} := isOpen_lt continuous_const continuous_re
   have hfg : correctedZeta =ᶠ[nhds (2 : ℂ)] LFunctionTrivChar₁ 1 :=
-    eventually_of_mem ((isOpen_lt continuous_const continuous_re).mem_nhds
+    eventually_of_mem (hV.mem_nhds
       (show (1 : ℝ) < (2 : ℂ).re by norm_num))
       (fun _ hw => correctedZeta_eq_regularized_character_of_one_lt_re hw)
   exact (differentiableOn_correctedZeta.analyticOnNhd hU).eqOn_of_preconnected_of_eventuallyEq

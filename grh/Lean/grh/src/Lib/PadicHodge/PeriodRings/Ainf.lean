@@ -53,7 +53,10 @@ open MulSemiringAction Variety Polynomial PreTilt IsOfFinOrder nonZeroDivisors W
 lemma _root_.New.mk_complex_eq_mk_padicAlgCl {p : ℕ} [Fact p.Prime] : #ℂ = #(PadicAlgCl p) := by
   -- `PadicAlgCl p` is algebraic over `ℚ_[p]`, a quotient of a set of rational sequences, so it has
   -- at most continuum many elements
-  have h_padic : #ℚ_[p] ≤ continuum := mk_quotient_le.trans ((mk_set_le _).trans (by simp))
+  have h_seq : #(ℕ → ℚ) = continuum := by
+    rw [← Cardinal.power_def, mk_eq_aleph0 ℚ, mk_eq_aleph0 ℕ, aleph0_power_aleph0]
+  have h_padic : #ℚ_[p] ≤ continuum :=
+    mk_quotient_le.trans ((mk_subtype_le (IsCauSeq (padicNorm p))).trans h_seq.le)
   refine mk_complex.trans ((continuum_le_cardinal_of_module ℚ_[p] _).antisymm ?_)
   exact (Algebra.IsAlgebraic.cardinalMk_le_max ℚ_[p] (PadicAlgCl p)).trans
     (max_le h_padic aleph0_le_continuum)
@@ -594,14 +597,14 @@ lemma exists_algebraMap_eq_of_frobenius_eq {k : Type*} [CommRing k] [IsDomain k]
   -- coordinate comes from `ZMod p`.
   have h_coeff_mem (n : ℕ) : ∃ z : ZMod p, castHom dvd_rfl k z = a.coeff n := by
     have h_root : a.coeff n ^ p = a.coeff n := by rw [← coeff_frobenius_charP, h_frobenius]
-    exact (GaloisField.splits_zmod_X_pow_sub_X p).mem_range_of_isRoot
-      (FiniteField.X_pow_card_sub_X_ne_zero _ (Fact.out : p.Prime).one_lt)
+    exact (Polynomial.splits_X_pow_char_sub_X (ZMod p) p).mem_range_of_isRoot
+      (Polynomial.X_pow_sub_X_ne_zero (Fact.out : p.Prime).one_lt)
       (by simpa [sub_eq_zero] using h_root)
   choose z hz using h_coeff_mem
   -- The Witt vector over `ZMod p` with coordinates `z` is a `p`-adic integer.
-  refine ⟨equiv p ⟨z⟩, ?_⟩
+  refine ⟨equiv p (WittVector.mk p z), ?_⟩
   ext n
-  simp [algebraMap_toAlgebra, hz]
+  simpa [algebraMap_toAlgebra] using hz n
 
 /-- The Frobenius `φ` is bijective on `A_inf`, because `O^♭` is a perfect ring. -/
 lemma frobEnd_bijective : Bijective (frobEnd : Ainf → Ainf) := by
@@ -685,7 +688,7 @@ lemma associated_p_xi_sub_teichmuller : Associated ↑p (xi - teichmuller p (con
   -- so the reduction of `hu` reads `p = p * toWittResidue u`
   have h_red : (p : WittVector p (ResidueField OFlat)) = p * toWittResidue u := by
     simpa [h_res, ← h_xi, toWittResidue] using congrArg toWittResidue hu
-  have h_one : toWittResidue u = 1 := (left_eq_mul₀ (p_nonzero p _)).mp h_red
+  have h_one : toWittResidue u = 1 := (left_eq_mul₀ (p_ne_zero p _)).mp h_red
   -- so `u` has a unit as reduction, and is a unit
   have h_unit : IsUnit (toWittResidue u) := by simp [h_one]
   have h_u : IsUnit u := isUnit_iff_isUnit_constantCoeff.mpr
@@ -899,7 +902,7 @@ lemma tau_dvd_of_theta_frobEnd (h_theta : ∀ j : ℕ, theta (frobEnd^[j + 1] a)
 /-- `p` is a prime element of `A_inf`, because `A_inf / p = O^♭` is a domain. -/
 lemma Ainf.prime_p : Prime (p : Ainf) := by
   -- `p ∣ x` means that the constant coefficient of `x` in the domain `O^♭` is zero
-  refine ⟨p_nonzero p OFlat, fun h_unit ↦ ?_,
+  refine ⟨p_ne_zero p OFlat, fun h_unit ↦ ?_,
     fun x y h_dvd ↦ by simpa [p_dvd_iff, -constantCoeff_apply] using h_dvd⟩
   -- `p` does not divide `1`, whose constant coefficient is not zero
   simpa [p_dvd_iff] using isUnit_iff_dvd_one.mp h_unit
@@ -967,7 +970,7 @@ lemma Ainf.shiftDiff_surjective (h : ¬IsUnit a) : Surjective (shiftDiff Ainf a)
   have h_mod_p : Surjective (shiftDiff OFlat (constantCoeff a)) :=
     OFlat.shiftDiff_surjective_of_not_isUnit (mt isUnit_iff_isUnit_constantCoeff.mpr h)
   -- the Witt vector over `ℕ → O^♭` whose `i`-th coordinate is `n ↦ (b n).coeff i`
-  let B : WittVector p (ℕ → OFlat) := ⟨fun i n ↦ (b n).coeff i⟩
+  let B : WittVector p (ℕ → OFlat) := WittVector.mk p fun i n ↦ (b n).coeff i
   obtain ⟨y, hy⟩ := exists_map_sub_mul_map_eq (a := B) 1 shift
     (algebraMap Ainf (WittVector p (ℕ → OFlat)) a) h_mod_p
   -- the components of the solution `y` form the required sequence

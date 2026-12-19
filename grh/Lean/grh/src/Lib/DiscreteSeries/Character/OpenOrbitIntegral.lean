@@ -116,7 +116,7 @@ lemma norm_principalMinor_mul_gain_le (h : ℕ) (u : GL n ℂ) (l f : n → ℤ)
       -- and `m ≤ f c - g i` because `i` lies inside the minor
       have h_entry : principalMinor (twoPowDiagConj u (-g)) (· = j) =
           ((∑ k : n, ‖u k j‖ ^ 2 * 2 ^ (-g k) : ℝ) : ℂ) := by
-        simp [principalMinor, default, toSquareBlockProp, mul_apply, diagonal, ← conj_mul',
+        simp [principalMinor, default, toSquareBlockProp, Matrix.mul_apply, diagonal, ← conj_mul',
           mul_right_comm]
       have h_exp : m ≤ f c + -g i := by grind [Pi.inf_apply, inside i]
       simp only [q, hsep, true_and, Fintype.prod_ite_eq', h_entry, ofReal_re]
@@ -312,8 +312,12 @@ lemma kTypeNormSq_mul_kTypeChar_eq_integral (hg : l.HasGap h) (x : n → Circle)
     weightMinors Λ (z.1⁻¹ * (signMatrix ε)⁻¹ * z.1 * z.2) * starRingEnd ℂ (weightMinors Λ z.2) /
       weightMinors (-paramAddRho l) ((z.2 : Matrix n n ℂ)ᴴ * (z.1⁻¹ * A * z.1) * z.2)
   have Φ_int : Integrable Φ ((haarK 1).prod (haarK 1)) := integrable_of_compactSpace <| by
-    fun_prop (disch := simp (disch := simp [*, GeneralLinearGroup.det_ne_zero]) [A,
-      maxCompactU.coe_inv, GeneralLinearGroup.det_ne_zero, IsHermitianInvolution.det_ne_zero])
+    have hden (z : K × K) : weightMinors (-paramAddRho l)
+        ((z.2 : Matrix n n ℂ)ᴴ * (z.1⁻¹ * A * z.1) * z.2) ≠ 0 := by
+      apply Matrix.IsAccretive.weightMinors_ne_zero
+      simp [maxCompactU.coe_inv, hA, GeneralLinearGroup.det_ne_zero]
+    fun_prop (disch := first | exact hden | simp (disch := simp [*, GeneralLinearGroup.det_ne_zero])
+      [A, maxCompactU.coe_inv, GeneralLinearGroup.det_ne_zero, IsHermitianInvolution.det_ne_zero])
   have expand (y : K) :
       weightMinors Λ (y⁻¹ * diagTorusK x * y).1 = (∫ k, Φ (y, k) ∂haarK 1) / Λ.kTypeNormSq := by
     -- split `y⁻¹ x y = a * z` with `a = y⁻¹ J⁻¹ y` and `z = y⁻¹ A y` accretive

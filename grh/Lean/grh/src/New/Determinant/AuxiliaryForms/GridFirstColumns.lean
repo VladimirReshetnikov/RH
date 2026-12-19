@@ -110,8 +110,11 @@ lemma exists_triangleGLCard_eq_mul_levelIndex (D : Data P) (j : ℕ) :
   -- In the ratio of the norms of `𝔪₀` and `𝔪` the factor from the primes of `ϑ` cancels.
   have h_ratio : (card (D.triangleModulus false 1).ResidueRing / card
     (D.gridModulus 1).ResidueRing : ℂ) =
-      card R₀ / card R := by simp [R₀, R, card_residueRing_twistModulus, mul_div_mul_right,
-        prod_eq_zero_iff]
+      card R₀ / card R := by
+    have hq (ψ : D.MFoldTwist) : (∏ w ∈ ψ.Q, (w.q : ℂ)) ≠ 0 :=
+      prod_ne_zero_iff.2 fun w _ ↦ Nat.cast_ne_zero.2 w.q_ne_zero
+    simp [R₀, R, card_residueRing_twistModulus, triangleTwist]
+    rw [mul_div_mul_right _ _ (hq 1), mul_div_mul_right _ _ (hq ϑ)]
   rw [h_index, h_ratio, div_pow, div_mul_comm, ← h_share, div_mul_cancel₀ _ (by simp)]
 
 /-- The period of a conjugate form `y` on `Y^j_j` (grid `false`) and a form `φ` on `Ỹ^j_j` (grid

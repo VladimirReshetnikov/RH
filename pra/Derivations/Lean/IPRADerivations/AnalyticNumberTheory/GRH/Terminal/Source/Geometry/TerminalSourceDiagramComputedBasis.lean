@@ -112,7 +112,8 @@ theorem computed_prefix_basis (B : CertifiedProfile A) :
     apply LinearIndependent.of_comp (MvPolynomial.rename (globalLabel A)).toLinearMap
     have independent := (compiled_family_independent R B.shape n B.heights B.valid).comp
       (computedIndices B) (computedIndices B).injective
-    simpa only [Function.comp_def, AlgHom.toLinearMap_apply, computed_product_read] using independent
+    simp only [Function.comp_def, AlgHom.toLinearMap_apply, computed_product_read]
+    exact independent
   · intro V
     let Q := sourcePrefixWord B V
     let products (i : Fin (computedCodes B).card) :=

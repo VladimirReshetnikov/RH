@@ -88,6 +88,7 @@ theorem integerBoundedPrimeBlockSet_fourMarkerExchange1427 :
   · have h₂ : 2 ∈ explicitPrimes := Nat.mem_primesLE.mpr ⟨by decide,Nat.prime_two⟩
     rw [explicitOddPrimes,insert_erase h₂,explicitPrimes_card]
 
+set_option maxRecDepth 8192 in
 /-- The bounded three-term extremum at width 225 exceeds the Rankin density
 by more than the article's explicit amount. -/
 theorem one_div_ten_pow_lt_width225_sub_rankin :

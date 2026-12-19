@@ -57,12 +57,15 @@ theorem projected_velocity_residue (p d D R S a C E : PTm n)
   have step := projected_velocity_step p k D I R S d a E I hp hq hD hR hd hI he change hi
   have lead := velocity_leading q D R S p d I T B hq hD hR hI (le_of_lt hi) init.andE₁ init.andE₂
     (congruence_part_support _ _ _ _ _ _) step
-  ipra_rw [UnitReduction.unit_action q D R S (entry B I) hq hD hR, scale_mul q D (pw p (succ I)) one (entry B I) pos,
-    Common.mul_one_right] at lead using [subst_coeffScale]
-  rw [coordinate_scale, coordinate_scale] at lead
-  refine velocity_residue p d D I R S a C _ hp hi test (lead.eqTrans ?_)
-  have exp := (inert_square p hp).eqTrans (Common.pw_two p).eqSymm
-  exact scalar_residue_congr _ _ _ _ _ pos (congrAp2 remF exp (.eqRefl _))
+  have action := scalar_right_congr q D (pw p (succ I))
+    (UnitReduction.unit_action q D R S (entry B I) hq hD hR)
+  have row := (action.eqTrans (scale_mul q D (pw p (succ I)) one (entry B I) pos)).eqSymm.eqTrans lead
+  rw [coordinate_scale, coordinate_scale] at row
+  refine velocity_residue p d D I R S a C (entry B I) hp hi test (Prf.eqTrans ?_ (row.eqTrans ?_))
+  · exact scalar_residue_congr _ _ _ _ _ pos
+      (congrAp2 remF (Common.mul_one_right (pw p (succ I))).eqSymm (.eqRefl q))
+  · have exp := (inert_square p hp).eqTrans (Common.pw_two p).eqSymm
+    exact scalar_residue_congr _ _ _ _ _ pos (congrAp2 remF exp (.eqRefl q))
 
 #print axioms projected_velocity_residue
 

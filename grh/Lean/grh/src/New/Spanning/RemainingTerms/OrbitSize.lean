@@ -237,8 +237,10 @@ lemma pairingBoundConst_le_mul [S.IsAdmissible] :
       _ ≤ 2 ^ 𝔰.k * (S.b ^ (453 * 𝔰.n ^ 2)) ^ (10 ^ 5 * 𝔰.n ^ 4) * (S.b ^ (46 * 𝔰.n ^ 2)) ^ 2 *
           (card (S.besselSystem v).Index ^ 2 /
             ((S.besselSystem v).deg * 𝔰.openCellConst * (s ^ 𝔰.k) ^ 2)) := by
-        gcongr
-        exacts [one_le_two, k₀.le_succ.trans_eq hk₀.symm]
+        refine mul_le_mul_of_nonneg_right ?_ (by positivity)
+        refine mul_le_mul ?_ (pow_le_pow_left₀ hs.le h_upper 2) (sq_nonneg _) (by positivity)
+        exact mul_le_mul_of_nonneg_right
+          (pow_le_pow_right₀ one_le_two (k₀.le_succ.trans_eq hk₀.symm)) (by positivity)
       _ = _ := by
         simp only [e, pow_add, ← pow_mul]
         field_simp

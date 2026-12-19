@@ -100,8 +100,10 @@ lemma isCompact_setOf_le_ideleAbs_det {M : Set (Matrix n n (𝔸 E))} (hM : IsCo
   let K : Set (Matrix n n (𝔸 E) × (Matrix n n (𝔸 E))ᵐᵒᵖ) :=
     (fun (A, b) ↦ (A, MulOpposite.op ((t * b) • A.adjugate))) '' M ×ˢ T
   have hK : IsCompact K := (hM.prod (hB.mul (hF.image _).isCompact)).image_of_continuous _
+  have h_cont : Continuous fun A : GL n (𝔸 E) ↦ ideleAbs A.det :=
+    continuous_ideleAbs.comp GeneralLinearGroup.continuous_det
   refine (Units.isClosedEmbedding_embedProduct.isCompact_preimage hK).of_isClosed_subset
-    (.and hM.isClosed.preimage_of_continuous (.preimage_of_continuous isClosed_Ici)) ?_
+    (.and (hM.isClosed.preimage Units.continuous_val) (isClosed_le continuous_const h_cont)) ?_
   rintro (A : GL n (𝔸 E)) ⟨hA, hdet⟩
   have h_lt : (2 * NumberField.rootDiscr E) ^ numInfPlaces E <
       ideleAbs A.det * (2 ^ (2 * numInfPlaces E)) ^ N := by grw [← hdet, ← div_lt_iff₀' hc, hN]
@@ -488,7 +490,7 @@ lemma Core.two_pow_sq_le_encard_profileBases {M : Set (GL n (𝔸 E))} {x : n �
   -- So `1 + uᵀ` is unitriangular for the order of the `x i`.
   have h_det : (1 + (of u.curry)ᵀ).det = 1 :=
     det_eq_one_of_unitriangular fun i j (h_le : x j ≤ x i) ↦ by simp [u_zero (j, i) h_le]
-  let Z : GL n E := .mk'' (1 + (of u.curry)ᵀ) (by simp [h_det])
+  let Z : GL n E := .mk'' (1 + (of u.curry)ᵀ) (h_det.symm ▸ isUnit_one)
   -- The conjugate of `Z` by the diagonal matrix of `x` has its entries in the unit box.
   have h_conj : dyadicDiag x * Z.map toAdele * (dyadicDiag x)⁻¹ ∈ unitBoxGL E n := by
     refine ⟨fun i j ↦ ?_, by simp [Z, field]⟩
@@ -502,7 +504,8 @@ lemma Core.two_pow_sq_le_encard_profileBases {M : Set (GL n (𝔸 E))} {x : n �
     simpa [h_ne, h_le, Z, D, Core.dyadicDiag, ← map_inv diagGL, -map_inv, mul_comm,
       _root_.zpow_sub, mul_assoc, mulVec_diagonal] using h_box
   -- The basis `Y * Z` has profile `x` for `M * unitBoxGL E n`, and `Y⁻¹ * (Y * Z) - 1 = uᵀ`.
-  exact ⟨Y * Z, mem_mul.2 ⟨_, hY, _, h_conj, by simp [mul_assoc]⟩, by simp [Z, funext_iff]⟩
+  exact ⟨Y * Z, mem_mul.2 ⟨_, hY, _, h_conj, by simp [mul_assoc]⟩, by
+    simp [Z, funext_iff, flip, Function.swap]⟩
 
 /-- For a compact `M` there is a compact set `S` of adeles that holds the Gram entries
 `(Yᴴ V.J Y) i j`, divided by `2 ^ (x i + x j)` at the infinite places, for every space `V` with
@@ -608,7 +611,7 @@ lemma Space.encard_profileBases_mul_le_lintegral {N : Set (GL n (𝔸 E))} {x : 
     _ ≤ ∑' q : 𝒯 × V.Γ, F q.1 (q.2 • g) :=
       tsum_comp_le_tsum_of_injective h_inj fun q ↦ F q.1 (q.2 • g)
     _ = ∫⁻ γ : V.Γ, ∑' T, F T (γ • g) ∂.count := by
-      rw [lintegral_count, ENNReal.tsum_comm, ENNReal.tsum_prod']
+      rw [lintegral_count, tsum_comm, tsum_prod']
 
 open Pointwise in
 /-- Unfolding over the rational points `V.Γ` of the adelic unitary group `G E s`, for a hermitian
@@ -650,10 +653,14 @@ lemma Space.lintegral_ne_top_of_le_encard_profileBases {N : Set (GL n (𝔸 E))}
   have bases_le (g : G E s) (x : n → ℤ) :
       (profileBases N x (V.move g).x).encard * ω x ≤ ∫⁻ γ : V.Γ, ∑' p, F p (γ • g) ∂.count := by
     calc
-      _ ≤ ∫⁻ γ : V.Γ, ∑' T : gram x, F ⟨x, T⟩ (γ • g) ∂.count :=
-        V.encard_profileBases_mul_le_lintegral (𝒯 := gram x) subset_rfl
-          (fun h Z hZ ↦ ⟨IsSelfAdjoint.conjugate' V.conjTranspose_J _, gram_mem (V.move h) hZ⟩)
-          (fun h Z hZ ↦ hr x _ ⟨h, Z, hZ, rfl⟩) (fun h Z hZ ↦ gram_r x _ ⟨h, Z, hZ, rfl⟩) _ g
+      _ ≤ ∫⁻ γ : V.Γ, ∑' T : gram x, F ⟨x, T⟩ (γ • g) ∂.count := by
+        refine V.encard_profileBases_mul_le_lintegral (N := N) (x := x) (𝒯 := gram x)
+          (A := A x) (r := r x) (B := B) subset_rfl ?_ ?_ ?_ (ω x) g
+        · intro h Z hZ
+          exact ⟨IsSelfAdjoint.conjugate' (x := V.J) V.conjTranspose_J Z.val,
+            gram_mem (V.move h) (x := x) (Y := Z) hZ⟩
+        · exact fun h Z hZ ↦ hr x (Z.valᴴ * V.J * Z.val) ⟨h, Z, hZ, rfl⟩
+        · exact fun h Z hZ ↦ gram_r x (Z.valᴴ * V.J * Z.val) ⟨h, Z, hZ, rfl⟩
       _ ≤ ∫⁻ γ : V.Γ, ∑' p, F p (γ • g) ∂.count :=
         lintegral_mono fun γ ↦ tsum_comp_le_tsum_of_injective sigma_mk_injective fun p ↦ F p (γ • g)
   refine ne_top_of_le_ne_top (mul_ne_top (mul_ne_top hC hω) (hB.measure_ne_top (μ := volume))) ?_
@@ -687,8 +694,13 @@ lemma Space.exists_encard_le_of_mem_profileBases {t : Type*} [Fintype t] {M : Se
   classical
   -- Row `i` of `Y⁻¹ ξ` is `2 ^ (-x i)` times row `i` of some `A⁻¹ * V.x⁻¹ * η` with `A ∈ M` and
   -- `η ∈ Ω`; these products lie in a compact set `B`.
-  let B : Set (t × n → 𝔸 E) := (fun (A, η) (j, i) ↦ (A.inv * V.x.inv * η) i j) '' M ×ˢ Ω
-  have hB : IsCompact B := (hM.prod hΩ).image_of_continuous _
+  let B : Set (t × n → 𝔸 E) := (fun p q ↦ (p.1.inv * V.x.inv * p.2) q.2 q.1) '' M ×ˢ Ω
+  have h_inv : Continuous fun p : GL n (𝔸 E) × Matrix n t (𝔸 E) ↦ p.1.inv :=
+    Units.continuous_coe_inv.comp continuous_fst
+  have h_mul : Continuous fun p : GL n (𝔸 E) × Matrix n t (𝔸 E) ↦ p.1.inv * V.x.inv * p.2 :=
+    (h_inv.mul continuous_const).matrix_mul continuous_snd
+  have hB : IsCompact B :=
+    (hM.prod hΩ).image (continuous_pi fun q : t × n ↦ h_mul.matrix_elem q.2 q.1)
   obtain ⟨C, hC, h_count⟩ := encard_le_of_dyadic_box (α := Matrix n t E) hB
   refine ⟨C, hC, fun {g x Y} hY ↦ ?_⟩
   have h_inj : Injective fun ξ : Matrix n t E ↦ (Y⁻¹.val * ξ).vec :=
@@ -725,8 +737,8 @@ lemma Space.lintegral_encard_ne_top {t : Type*} [Fintype t] {Ω : Set (Matrix n 
   let P (x : n → ℤ) : ℝ≥0∞ := 2 ^ (numInfPlaces E * ∑ i, ∑ j, (x i + x j).toNat)
   let ω (x : n → ℤ) : ℝ≥0∞ := (∏ i, q⁻¹ ^ (x i).natAbs) * (C₂ * R) / P x
   have h_geometric : ∑' k : ℤ, q⁻¹ ^ k.natAbs < ∞ :=
-    lt_of_le_of_lt (le_of_add_le_left (tsum_nat_add_neg ENNReal.summable).ge)
-      (by simp [ENNReal.tsum_add, one_lt_q])
+    lt_of_le_of_lt (le_of_add_le_left (tsum_nat_add_neg CompleteLattice.summable).ge)
+      (by simp [tsum_add, one_lt_q])
   -- `P x` cancels the denominator of `ω x`; a product of geometric series in `q⁻¹ < 1` remains.
   have hω : ∑' x : n → ℤ, P x * ω x < ∞ :=
     calc

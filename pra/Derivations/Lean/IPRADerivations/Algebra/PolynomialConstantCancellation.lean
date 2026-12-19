@@ -18,7 +18,7 @@ theorem zero_of_mul_of_unit_constant (unit : IsUnit (P.coeff 0)) (eq : P * Q = 0
   ext n
   rw [coeff_zero]
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     have row : (P * Q).coeff n = P.coeff 0 * Q.coeff n := by
       rw [coeff_mul, Finset.sum_eq_single_of_mem (0, n)]
       · simp

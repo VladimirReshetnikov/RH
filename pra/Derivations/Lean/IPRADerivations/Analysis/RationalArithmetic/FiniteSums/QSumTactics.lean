@@ -1684,22 +1684,21 @@ private def enterAndSimplifyShift (innerGoal : MVarId) (numImps : Nat)
   setGoals [curGoal]
   let locTerms : Array (TSyntax [`term, ``Lean.Parser.Tactic.locationType]) :=
     (pIdents.take numImps ++ carried.map Prod.fst).map fun id => ⟨id.raw⟩
+  -- Splice names so that simp erases these rules even in a quoted tactic (zksecurity/leap#65).
+  let rowBody := Lean.mkIdent ``LeanProofs.IPRA.Analysis.GaussianRationalFubini.row_body_at
+  let columnBody := Lean.mkIdent ``LeanProofs.IPRA.Analysis.GaussianRationalFubini.column_body_at
+  let rowSumBody := Lean.mkIdent ``LeanProofs.IPRA.Analysis.GaussianRationalFubini.row_sum_body_at
+  let columnSumBody := Lean.mkIdent ``LeanProofs.IPRA.Analysis.GaussianRationalFubini.column_sum_body_at
   withOptions (fun o => o.setBool `linter.unusedSimpArgs false) do
     if locTerms.isEmpty then
       evalTactic (← `(tactic| simp (config := { failIfUnchanged := false })
         [LeanProofs.ConciseIPRA.Fm.shift, LeanProofs.ConciseIPRA.Syn.shift,
-          -LeanProofs.IPRA.Analysis.GaussianRationalFubini.row_body_at,
-          -LeanProofs.IPRA.Analysis.GaussianRationalFubini.column_body_at,
-          -LeanProofs.IPRA.Analysis.GaussianRationalFubini.row_sum_body_at,
-          -LeanProofs.IPRA.Analysis.GaussianRationalFubini.column_sum_body_at,
+          - $rowBody:ident, - $columnBody:ident, - $rowSumBody:ident, - $columnSumBody:ident,
           $simpLs,*]))
     else
       evalTactic (← `(tactic| simp (config := { failIfUnchanged := false })
         [LeanProofs.ConciseIPRA.Fm.shift, LeanProofs.ConciseIPRA.Syn.shift,
-          -LeanProofs.IPRA.Analysis.GaussianRationalFubini.row_body_at,
-          -LeanProofs.IPRA.Analysis.GaussianRationalFubini.column_body_at,
-          -LeanProofs.IPRA.Analysis.GaussianRationalFubini.row_sum_body_at,
-          -LeanProofs.IPRA.Analysis.GaussianRationalFubini.column_sum_body_at,
+          - $rowBody:ident, - $columnBody:ident, - $rowSumBody:ident, - $columnSumBody:ident,
           $simpLs,*] at $[$locTerms]* ⊢))
   let outGoal ← getMainGoal
   setGoals origGoals

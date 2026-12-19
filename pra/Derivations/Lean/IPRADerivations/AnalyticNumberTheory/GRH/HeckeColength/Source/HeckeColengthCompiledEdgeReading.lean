@@ -43,8 +43,8 @@ variable {k : ℕ}
 /-- The product of the actual raw-letter symmetric coefficients. -/
 noncomputable def letterValue {K : Type*} [CommRing K] {N d n : ℕ}
     (M : Fin N → Fin d → Fin d → K) (α β : HomogeneousExponents N d n) : K :=
-  ∏ s : Fin N, MvPolynomial.coeff (letterIndex α s)
-    (∏ c : Fin d, (∑ r : Fin d, MvPolynomial.C (M s r c) * MvPolynomial.X r)^β.val s c)
+  ∏ s : Fin N,
+    (∏ c : Fin d, (∑ r : Fin d, MvPolynomial.C (M s r c) * MvPolynomial.X r)^β.val s c).coeff (letterIndex α s)
 
 /-- Read the actual compiled edge entry from the lower residue input.
 The native left factor has indices `(column exponent, contracted)`

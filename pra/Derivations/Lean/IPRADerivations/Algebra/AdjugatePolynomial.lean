@@ -82,7 +82,8 @@ theorem adj_poly (A : Matrix (Fin m) (Fin m) R) (hm : 1 ≤ m) :
   · simp
   · refine Finset.sum_congr rfl fun k _ => ?_
     rw [mapMatrix_smul, _root_.map_pow, hA, ← Polynomial.coeff_map, ← Matrix.charpoly_map]
-    congr 3
+    rw [RingHom.mapMatrix_apply] at hA
+    rw [hA]
 
 end Ring
 

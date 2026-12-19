@@ -104,7 +104,7 @@ lemma star_matrixToVec_dotProduct_matrixToVec [Semiring R] [StarRing R] [Fintype
     (x y : Matrix m' m R) :
     star (matrixToVec x) ⬝ᵥ matrixToVec y = trace (xᴴ * y) := by
   -- both sides are `∑ j, ∑ i, star (x i j) * y i j`
-  simp only [dotProduct, trace, diag_apply, mul_apply, conjTranspose_apply, Pi.star_apply,
+  simp only [dotProduct, trace, diag_apply, Matrix.mul_apply, conjTranspose_apply, Pi.star_apply,
     matrixToVec]
   exact Fintype.sum_prod_type_right _
 
@@ -348,7 +348,10 @@ lemma continuous_realPairWeil :
     Continuous fun q : (GInf E s × GInf E s') × PairFock E s s' ↦ realPairWeil γ γ' q.1 q.2 := by
   have h_pairHomInf : Continuous (pairHomInf : GInf E s × GInf E s' →
       USign fun (p : NumberField.InfinitePlace E × n' × n) ↦ homSigns s s' p.2) := by
-    simp [continuous_U_iff_matrix, pairHomInf]
+    rw [continuous_U_iff_matrix]
+    change Continuous fun x : GInf E s × GInf E s' ↦
+      (blockDiagonal fun τ ↦ (x.2 τ : Matrix n' n' ℂ) ⊗ₖ
+        (((x.1 τ)⁻¹ : USign s) : Matrix n n ℂ)ᵀ).submatrix Prod.swap Prod.swap
     fun_prop [kroneckerMap]
   simp [realPairWeil]
   fun_prop (disch := simp [GeneralLinearGroup.det_ne_zero, zpow_ne_zero])
@@ -708,7 +711,7 @@ lemma finCoord_homAtPoint :
     finCoord (V.homAtPoint V' x) =
       matrixToVec (A.α⁻¹.val • (V'.xFin⁻¹.val * x.map snd * V.xFin.val)) := by
   funext c
-  simp [homAtPoint, matrixToVec, xFin, mul_apply, snd_sum, ← map_inv]
+  simp [homAtPoint, matrixToVec, xFin, Matrix.mul_apply, snd_sum, ← map_inv]
 
 /-- The Heisenberg operator ϱ on 𝒮(Hom(V, V′)) at `New.Space.homAtPoint` of an adelic matrix x :
 V → V′ given in rational coordinates. -/

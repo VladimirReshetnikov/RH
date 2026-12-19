@@ -15,6 +15,7 @@ set_option maxHeartbeats 850000
 namespace LeanProofs.IPRA.Analysis.GaussianStirlingAllOrderBernoulliGreen
 
 open Polynomial Finset
+open AddMonoidAlgebra (coeff_smul_apply)
 
 local notation "𝕏" => (Polynomial.X : Polynomial ℚ)
 
@@ -77,10 +78,10 @@ theorem green_nonnegative (j i : ℕ) : 0 ≤ (green j).coeff i := by
   induction j with
   | zero =>
       have ha := alpha_positive 0
-      simp only [green,coeff_smul,smul_eq_mul,coeff_X]
+      simp only [green,coeff_smul_apply,smul_eq_mul,coeff_X]
       split_ifs <;> positivity
   | succ j ih =>
-      simp only [green,coeff_smul,smul_eq_mul,coeff_add,coeff_X_pow]
+      simp only [green,coeff_smul_apply,smul_eq_mul,coeff_add,coeff_X_pow]
       have ha := alpha_positive (j+1)
       have hb := beta_nonnegative (j+1)
       split_ifs <;> positivity
@@ -115,11 +116,11 @@ noncomputable def solve (p : Polynomial ℚ) : Polynomial ℚ :=
 
 theorem solve_nonnegative (p : Polynomial ℚ) (h : ∀ i, 0 ≤ p.coeff i) (i : ℕ) :
     0 ≤ (solve p).coeff i := by
-  simp only [solve, finsetSum_coeff,coeff_smul,smul_eq_mul]
+  simp only [solve, finsetSum_coeff,coeff_smul_apply,smul_eq_mul]
   exact sum_nonneg fun j _ => mul_nonneg (h j) (green_nonnegative j i)
 
 theorem solve_constant (p : Polynomial ℚ) : (solve p).coeff 0 = 0 := by
-  simp [solve,finsetSum_coeff,coeff_smul,green_constant]
+  simp [solve, green_constant]
 
 theorem solve_inverse (p : Polynomial ℚ) : laplacian (lift (solve p)) = lift p := by
   have h := congrArg (liftLinear : Polynomial ℚ →ₗ[ℚ] Polynomial ℚ) p.as_sum_range_C_mul_X_pow

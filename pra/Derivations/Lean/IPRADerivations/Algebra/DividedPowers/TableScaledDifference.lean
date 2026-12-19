@@ -42,8 +42,9 @@ theorem scaled_constant_difference (c : TableContext Γ) (p ρ X Y : PTm n)
   induction Z using table_ind c
   rename_i T
   have h := congrArg (row c zero hd) hZ
-  rw [row_add, _root_.mul_assoc (tableScalar c p) (constantTable c ρ), row_scalar,
-    row_scalar, row_scalar, row_act, row_constant, row_constant, row_table] at h
+  rw [row_add c zero hd, _root_.mul_assoc (tableScalar c p) (constantTable c ρ),
+    row_scalar c zero hd p, row_scalar c zero hd p, row_scalar c zero hd p,
+    row_act c zero hd ρ, row_constant c hd X, row_constant c hd Y, row_table c zero hd T] at h
   let W := coeffAdd c.q c.F Y (coeffMul c.q c.F c.R c.S ρ (entry T zero))
   refine ⟨entry T zero, exact_scaled_constant c p X W hd ?_⟩
   unfold W

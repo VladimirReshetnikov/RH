@@ -195,7 +195,7 @@ theorem det_pow_ne_zero_of_depth_threshold {t : ℕ} {κ : ℚ}
       rw [Polynomial.finsetSum_coeff, Finset.sum_eq_single j]
       · exact Polynomial.coeff_monomial_same (n j) (e j)
       · intro k _ hkj
-        simp [Polynomial.coeff_monomial, hn.ne hkj]
+        exact Polynomial.coeff_monomial_of_ne _ (hn.ne hkj).symm
       · simp
     have hP : P ≠ 0 := by
       intro h
@@ -211,7 +211,7 @@ theorem det_pow_ne_zero_of_depth_threshold {t : ℕ} {κ : ℚ}
         apply Finset.sum_eq_zero
         intro j hj
         have hnj : n j ≠ k := fun h ↦ hkn (Finset.mem_image.mpr ⟨j, hj, h⟩)
-        simp [Polynomial.coeff_monomial, hnj]
+        exact Polynomial.coeff_monomial_of_ne _ hnj.symm
       exact (Polynomial.mem_support_iff.mp hk) hk₀
     have hs : P.support.card ≤ t :=
       (Finset.card_le_card hsub).trans (Finset.card_image_le.trans (Fintype.card_fin t).le)

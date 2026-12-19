@@ -65,8 +65,8 @@ theorem twoColorable_iff : G.Colorable 2 ↔ ∀ u (p : G.Walk u u), Even p.leng
 /-- The odd-cycle certificate: a graph that is not two-colourable has a closed walk of odd length. -/
 theorem odd_certificate (h : ¬ G.Colorable 2) : ∃ u, ∃ p : G.Walk u u, Odd p.length := by
   by_contra hno
-  push_neg at hno
-  exact h ((twoColorable_iff G).mpr fun u p => Nat.not_odd_iff_even.mp (hno u p))
+  push Not at hno
+  exact h ((twoColorable_iff G).mpr hno)
 
 /-! ## A09: greedy colouring with `Δ + 1` colours -/
 
@@ -86,7 +86,7 @@ theorem greedy {n Δ : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
       (Finset.card_image_le).trans ((Finset.card_filter_le _ _).trans (hdeg w))
     obtain ⟨col, hcol⟩ : ∃ col : Fin (Δ + 1), col ∉ forbidden := by
       by_contra hall
-      push_neg at hall
+      push Not at hall
       have : (Finset.univ : Finset (Fin (Δ + 1))).card ≤ forbidden.card :=
         Finset.card_le_card fun x _ => hall x
       simp at this

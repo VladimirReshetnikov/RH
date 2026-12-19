@@ -400,7 +400,9 @@ theorem sum_termSize_mul_not_inSameLinkClass_le {E : Type} [Field E] [CMType E]
         grw [pow_le_pow_right₀ hτ (by norm_num : 4 ≤ 9)]
       _ = _ := by rw [tailScale_pow_four]
   have hB : 0 ≤ S.identitySecondMoment / S.tailScale ^ 10 := by positivity
-  refine (sum_termSize_mul_le _ (fun c c' q hq ↦ hq.left) hB ?_).trans (ofReal_le_ofReal h_const)
+  refine (sum_termSize_mul_le (S := S)
+    (fun c c' ↦ {q | S.IsNearPairOverAgreeingBlock c c' q ∧ ¬S.InSameLinkClass q.1 q.2})
+    (fun _ _ _ hq ↦ hq.left) hB ?_).trans (ofReal_le_ofReal h_const)
   rintro c c' γ γ' ⟨hq, h_class : ¬S.InSameLinkClass γ γ'⟩
   set j : Fin (𝔰.ϱ + 2) := S.cellRank γ
   set j' : Fin (𝔰.ϱ + 2) := S.cellRank γ'
@@ -465,7 +467,10 @@ theorem sum_termSize_mul_inSameLinkClass_le {E : Type} [Field E] [CMType E]
     rw [div_pow, ← pow_mul, mul_assoc, mul_comm _ 𝔰.k, pow_mul', ← tailScale_pow_four]
     ring
   rw [← h_const]
-  refine sum_termSize_mul_le _ (fun c c' q hq ↦ hq.left) (by positivity) ?_
+  refine sum_termSize_mul_le (S := S)
+    (fun c c' ↦ {q | S.IsNearPairOverAgreeingBlock c c' q ∧ S.InSameLinkClass q.1 q.2 ∧
+      ∃ s : S.ResidueGL, z ≤ S.meetNorm s ∧ q.1 ∈ S.termsOver c s c'})
+    (fun _ _ _ hq ↦ hq.left) (by positivity) ?_
   rintro c c' γ γ' ⟨⟨⟨-, h_cell⟩, ⟨-, h_cell'⟩, s, h_agrees, h_over, h_over'⟩,
     ⟨h_disc, -, h_link⟩, s', h_meet, h_over_s'⟩
   obtain rfl : s' = s := eq_of_mem_termsOver h_over_s' h_over

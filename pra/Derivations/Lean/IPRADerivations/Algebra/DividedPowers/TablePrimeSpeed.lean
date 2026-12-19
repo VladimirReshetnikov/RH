@@ -105,7 +105,8 @@ theorem speed_factor (p ρ α e v : PTm n) (hn : Γ ⊢[PRAAx] le one c.N)
     ring
   · have hz := row_initial_zero c (X := Z) hn (linear_initial _ _ _ _ (Common.one_le_succ _))
     unfold t V
-    rw [row_add, row_sub, row_zero_mul, row_zero_mul, row_zero_mul, hz, row_rescale, hv]
+    rw [row_add c zero hn, row_sub c zero hn, row_zero_mul c hn, row_zero_mul c hn,
+      row_zero_mul c hn, hz, row_rescale c zero α v hn, hv]
     ring
 
 #print axioms constant_table_power_succ
