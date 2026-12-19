@@ -1,3 +1,4 @@
+import IPRADerivations.Core.Conjunction
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.OrdinaryInvolutionIndexSupport
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalEffectiveColumns
 
@@ -62,7 +63,7 @@ theorem covered_tests {Γ : List (Fm PTm 1)}
   ipra_rcases h as ⟨hB,levels,rows,hp,full,cols,width⟩
   have cap := g.covers S t left sources large div hB levels
   have places := TerminalEffectiveColumns.checked _ _ _ _ _ _ _ _ _ _ _ _ _ cap cols
-  exact .andI hB (.andI levels (.andI rows (.andI hp (.andI full (.andI places width)))))
+  exact ipra_and [hB, levels, rows, hp, full, places, width]
 
 end IndexProgram
 

@@ -1,3 +1,4 @@
+import IPRADerivations.Core.Conjunction
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.OrdinaryInvolutionRestrictedColumnEndpoint
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRestrictedReadings
 
@@ -52,7 +53,7 @@ theorem column_tests {Γ : List (Fm PTm 1)}
   have read := TerminalRestrictedReadings.observations a.traces (a.rank S t) a.heights
     (a.fromColumn S t C).prior (denominator S cutoffCoordinate t a.logScale) a.extra
     (pw cutoffCoordinate (num 99)) C rfl hd rows
-  exact .andI hB (.andI levels (.andI read (.andI hp (.andI full (.andI localRows money)))))
+  exact ipra_and [hB, levels, read, hp, full, localRows, money]
 
 end ArchProgram
 

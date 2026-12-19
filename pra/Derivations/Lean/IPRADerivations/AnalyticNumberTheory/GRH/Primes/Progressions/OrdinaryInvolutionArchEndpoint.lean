@@ -1,3 +1,4 @@
+import IPRADerivations.Core.Conjunction
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.OrdinaryInvolutionLevelEndpoint
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateExactFees
 
@@ -104,8 +105,7 @@ theorem level_tests {Γ : List (Fm PTm 1)}
   have fees := paid a.arch z s d p.mesh p.horizon read.andE₁ hp
   have ask := at_price S t a.logScale a.discriminant (a.demand S t) (z.extent s) (a.columns S t)
     cost left right sources large div hB money
-  exact .andI hB (.andI levels (.andI read (.andI hp (.andI ask.andE₁ (.andI full
-    (.andI localRows (.andI fees.andE₁ (.andI ask.andE₂ fees.andE₂))))))))
+  exact ipra_and [hB, levels, read, hp, ask.andE₁, full, localRows, fees.andE₁, ask.andE₂, fees.andE₂]
 
 end ArchProgram
 

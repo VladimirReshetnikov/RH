@@ -1,3 +1,4 @@
+import IPRADerivations.Core.Conjunction
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.OrdinaryInvolutionChainEndpoint
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateVolumeBalance
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalSelectedRange
@@ -60,7 +61,7 @@ theorem chain_tests {Γ : List (Fm PTm 1)}
   have rank := selected_range S t a.logScale scaled.action sources places hB act
   have ask := at_price S t a.logScale a.discriminant (a.demand S t) (z.extent (a.weights S t))
     (a.columns S t) (a.program S t).budget z.auxiliary left right sources large div hB rank money
-  exact .andI hB (.andI levels (.andI read (.andI hp (.andI full (.andI localRows ask)))))
+  exact ipra_and [hB, levels, read, hp, full, localRows, ask]
 
 end ArchProgram
 

@@ -1,3 +1,4 @@
+import IPRADerivations.Core.Conjunction
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.OrdinaryInvolutionArchEndpoint
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateDirectionBalance
 
@@ -51,7 +52,7 @@ theorem arch_tests {Γ : List (Fm PTm 1)}
   let cost := (padded (a.program S t).budget).total z.auxiliary
   have ask := at_price S t a.logScale a.discriminant (a.demand S t) (z.extent (a.weights S t))
     (a.columns S t) cost left sources large div hB money
-  exact .andI hB (.andI levels (.andI read (.andI hp (.andI full (.andI localRows ask)))))
+  exact ipra_and [hB, levels, read, hp, full, localRows, ask]
 
 end ArchProgram
 

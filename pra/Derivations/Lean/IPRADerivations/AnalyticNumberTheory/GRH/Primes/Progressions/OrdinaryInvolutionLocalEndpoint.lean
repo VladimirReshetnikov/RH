@@ -1,3 +1,4 @@
+import IPRADerivations.Core.Conjunction
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.OrdinaryInvolutionEffectiveEndpoint
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalStandardChoice
 
@@ -53,7 +54,7 @@ theorem complete_bases {Γ : List (Fm PTm 1)}
   dsimp only [residualTests] at h
   ipra_rcases h as ⟨hB,levels,rows,hp,full,ex,width⟩
   have cols := reduce _ _ _ _ _ _ _ _ _ _ _ _ _ ex
-  exact .andI hB (.andI levels (.andI rows (.andI hp (.andI full (.andI cols width)))))
+  exact ipra_and [hB, levels, rows, hp, full, cols, width]
 
 end IndexProgram
 

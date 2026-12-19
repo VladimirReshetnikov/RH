@@ -1,3 +1,4 @@
+import IPRADerivations.Core.Conjunction
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.OrdinaryInvolutionRateEndpoint
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.OrdinaryInvolutionSupplyEndpoint
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateLevel
@@ -76,7 +77,7 @@ theorem rate_tests {Γ : List (Fm PTm 1)}
   have chosen := TerminalRateLevel.choose S cutoffCoordinate t a.logScale a.discriminant
     sources.andE₁ sources.andE₂ large orig div
   have window := chosen.andE₂.andE₂.andE₂
-  exact .andI h.andE₁ (.andI h.andE₂.andE₁ (.andI window h.andE₂.andE₂))
+  exact ipra_and [h.andE₁, h.andE₂.andE₁, window, h.andE₂.andE₂]
 
 theorem at_request (r : Request) (u : PTm 1)
     (h : [r.supplyGuard u] ⊢[PRAAx] a.tests r.movingInputs (movingOrder u)) :

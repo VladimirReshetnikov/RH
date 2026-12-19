@@ -1,3 +1,4 @@
+import IPRADerivations.Core.Conjunction
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.OrdinaryInvolutionProjectedFormEndpoint
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateProjectedColumn
 
@@ -48,7 +49,7 @@ theorem projected_tests {Γ : List (Fm PTm 1)} (h : Γ ⊢[PRAAx] a.columnTests 
   let p := a.schedule S t
   have pay := projected S t a.logScale (a.disc S) p.mesh p.horizon (a.columns S t)
     (a.program S t).budget a.traces.columns C money
-  exact .andI hB (.andI levels (.andI read (.andI hp (.andI full (.andI localRows pay)))))
+  exact ipra_and [hB, levels, read, hp, full, localRows, pay]
 
 end ArchProgram
 

@@ -1,3 +1,4 @@
+import IPRADerivations.Core.Conjunction
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.OrdinaryInvolutionGeneratorEndpoint
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateObservations
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateSchedule
@@ -113,8 +114,7 @@ theorem requirements
     (demandAt s z.combined r z.clearing a.denominator (z.extent s)) (z.extent s)
     left right sources large hm range
   have paid := payments z s a.budget r a.denominator goal (a.plan S t).price fee money
-  exact .andI hm (.andI levels (.andI range.andE₁ (.andI rows (.andI hp (.andI hD
-    (.andI full (.andI fits (.andI localRows paid))))))))
+  exact ipra_and [hm, levels, range.andE₁, rows, hp, hD, full, fits, localRows, paid]
 
 end RateProgram
 

@@ -1,3 +1,4 @@
+import IPRADerivations.Core.Conjunction
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.OrdinaryInvolutionVolumeEndpoint
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateVolumeForms
 
@@ -65,7 +66,7 @@ def ProjectedFormWitness.volume {y : PTm 1} (w : ProjectedFormWitness y) : Volum
   have ask := projected_at_price S t a.logScale a.discriminant (a.demand S t) (z.extent (a.weights S t))
     (a.columns S t) (a.program S t).budget a.traces.columns left right (r.supply_sources r.tailOrder)
     Prf.hyp0.andE₂.andE₂ Prf.hyp0.andE₂.andE₁ hB money
-  exact .andI hB (.andI levels (.andI read (.andI hp (.andI full (.andI localRows ask)))))
+  exact ipra_and [hB, levels, read, hp, full, localRows, ask]
 
 theorem rh_of_projected_forms (a : ProjectedFormWitness cutoff) (b : ProjectedFormWitness (two*cutoff)) :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.RH :=

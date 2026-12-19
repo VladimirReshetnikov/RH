@@ -1,3 +1,4 @@
+import IPRADerivations.Core.Conjunction
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.OrdinaryInvolutionLocalPair
 
 /-! Use the two original theta packets with unit global correction
@@ -63,7 +64,7 @@ theorem residual_of_pair {Γ : List (Fm PTm 1)}
   have hr : Γ ⊢[PRAAx] le r g.traces.columns := src.andE₂.andE₂.andE₂.andE₂.andE₁
   have rows := g.prime_cases_of_pair S t mask δ src.andE₁ hr rk cases
   have localRows := w.exceptions_of_cases S t left sources large hB src.andE₁ rows
-  exact .andI hB (.andI levels (.andI samples (.andI hp (.andI full (.andI localRows width)))))
+  exact ipra_and [hB, levels, samples, hp, full, localRows, width]
 
 end IndexProgram
 

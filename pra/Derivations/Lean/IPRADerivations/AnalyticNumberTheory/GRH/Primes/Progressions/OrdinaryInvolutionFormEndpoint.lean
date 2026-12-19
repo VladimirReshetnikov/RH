@@ -1,3 +1,4 @@
+import IPRADerivations.Core.Conjunction
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.OrdinaryInvolutionVolumeEndpoint
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateVolumeForms
 
@@ -51,7 +52,7 @@ theorem volume_tests {Γ : List (Fm PTm 1)}
   let z := a.chart S t
   have ask := at_price S t a.logScale a.discriminant (a.demand S t) (z.extent (a.weights S t))
     (a.columns S t) (a.program S t).budget a.traces.columns left right sources large div hB money
-  exact .andI hB (.andI levels (.andI read (.andI hp (.andI full (.andI localRows ask)))))
+  exact ipra_and [hB, levels, read, hp, full, localRows, ask]
 
 end ArchProgram
 

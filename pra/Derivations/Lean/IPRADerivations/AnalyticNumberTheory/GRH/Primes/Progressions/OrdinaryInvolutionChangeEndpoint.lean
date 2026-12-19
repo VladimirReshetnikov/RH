@@ -1,3 +1,4 @@
+import IPRADerivations.Core.Conjunction
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.OrdinaryInvolutionLocalChanges
 
 /-! A two-sided determinant index bound at the original ordinary
@@ -49,7 +50,7 @@ theorem residual_of_changes {Γ : List (Fm PTm 1)}
   have hr : Γ ⊢[PRAAx] le r g.traces.columns := src.andE₂.andE₂.andE₂.andE₂.andE₁
   have rows := g.prime_cases_of_changes S t w src.andE₁ hr cases
   have localRows := v.exceptions_of_cases S t left sources large hB src.andE₁ rows
-  exact .andI hB (.andI levels (.andI src (.andI hp (.andI full (.andI localRows width)))))
+  exact ipra_and [hB, levels, src, hp, full, localRows, width]
 
 end IndexProgram
 

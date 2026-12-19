@@ -1,3 +1,4 @@
+import IPRADerivations.Core.Conjunction
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.OrdinaryInvolutionGeometryEndpoint
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalIndexAssigned
 
@@ -95,7 +96,7 @@ theorem geometry_tests {Γ : List (Fm PTm 1)}
   have clear : Γ ⊢[PRAAx] le one z.clearing := Common.one_le_mul _ _ rows.andE₁ hp
   have money := paid S t g.logScale g.discriminant (a.demand S t) (z.extent w) (a.columns S t) z
     left right sources large div hB clear bounds
-  exact .andI hB (.andI levels (.andI rows (.andI hp (.andI full (.andI localRows (.andI money width))))))
+  exact ipra_and [hB, levels, rows, hp, full, localRows, money, width]
 
 end IndexProgram
 

@@ -1,3 +1,4 @@
+import IPRADerivations.Core.Conjunction
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.OrdinaryInvolutionMassEndpoint
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLiftSamples
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLiftLedger
@@ -60,7 +61,7 @@ theorem mass_of_lifts {Γ : List (Fm PTm 1)} (s : Programs)
   have read := mass_tests s q a.traces (a.rank S t) a.heights (a.fromColumn S t q.rate).prior a.extra paid rows
   have balance := projected S t a.logScale (a.disc S) p.mesh p.horizon (a.columns S t)
     (a.program S t).budget a.traces.columns u paid money
-  exact .andI hB (.andI levels (.andI read (.andI hp (.andI full (.andI localRows balance)))))
+  exact ipra_and [hB, levels, read, hp, full, localRows, balance]
 
 end ArchProgram
 

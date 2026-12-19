@@ -1,3 +1,4 @@
+import IPRADerivations.Core.Conjunction
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.OrdinaryInvolutionLiftEndpoint
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLiftMultipliers
 
@@ -81,7 +82,7 @@ theorem lift_tests {Γ : List (Fm PTm 1)}
   have paid := settled S cutoffCoordinate t g.logScale (a.disc S) p.mesh p.horizon u sources places hB
   have money := balance S t g.logScale (a.disc S) p.mesh p.horizon (a.columns S t)
     (a.program S t).budget g.traces.columns u paid geom
-  exact .andI hB (.andI levels (.andI rows (.andI hp (.andI full (.andI localRows money)))))
+  exact ipra_and [hB, levels, rows, hp, full, localRows, money]
 
 end GeometricProgram
 

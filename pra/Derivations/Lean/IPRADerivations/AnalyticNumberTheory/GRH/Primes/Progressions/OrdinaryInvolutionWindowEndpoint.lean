@@ -1,3 +1,4 @@
+import IPRADerivations.Core.Conjunction
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.OrdinaryInvolutionContourEndpoint
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourWindow
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.FarRightLinks
@@ -67,8 +68,7 @@ theorem window_geometry (c : Chart n) (hT : Γ ⊢[PRAAx] le one c.T) :
   have right : Γ ⊢[PRAAx] le (num 4*c.X) (num 3*c.S) := by
     apply Common.mul_cancel_le (show Γ ⊢[PRAAx] le one (num 8*c.T) by ipra_pos with [hT])
     ipra_le! with [outer,mul_le_mul_right c.S hT]
-  exact .andI hS (.andI pos (.andI ltX (.andI height (.andI high (.andI
-    (by ipra_pos with [hL]) (.andI strict (.andI left right)))))))
+  exact ipra_and [hS, pos, ltX, height, high, by ipra_pos with [hL], strict, left, right]
 
 theorem upper (c : Chart n) (K κ Pw d extra : PTm n)
     (hT : Γ ⊢[PRAAx] le one c.T) (hP : Γ ⊢[PRAAx] length Pw ≐ succ d)
