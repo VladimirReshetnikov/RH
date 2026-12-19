@@ -28,6 +28,7 @@ This repository contains Lean 4 formalizations of results about the Riemann zeta
 | Understand the WIP GRH proof in iPRA (existing derivations & remaining roadmap) | [`pra/docs/reports/grh_ipra_proof/`](pra/docs/reports/grh_ipra_proof/README.md), [`AnalyticNumberTheory/GRH/`](pra/Derivations/Lean/IPRADerivations/AnalyticNumberTheory/GRH/README.md), & [`pra/Derivations/GRH-CLAIMS.md`](pra/Derivations/GRH-CLAIMS.md) |
 | Read the standalone classical/Mathlib GRH proof (read-only reference) | [`grh/Lean/grh/GUIDE.md`](grh/Lean/grh/GUIDE.md) & [`grh/Lean/grh/README.md`](grh/Lean/grh/README.md) |
 | Read the proof that $\Re(s) > 7/8$ implies $\zeta(s) \ne 0$ | [Quasi-RH overview](qrh/README.md) and [theorem](qrh/OAI/NumberTheory/DirichletL/Nonvanishing.lean) |
+| Compare the QRH and GRH proofs and their use in iPRA | [Proof strategies and a possible fixed-exponent milestone](pra/Derivations/QRH-STRATEGY.md) |
 | Learn proof-engineering patterns for writing/shortening iPRA derivations | [`pra/Derivations/PATTERNS.md`](pra/Derivations/PATTERNS.md) & [`pra/docs/reports/ipra_derivations_simplification_2026-12-05/`](pra/docs/reports/ipra_derivations_simplification_2026-12-05/README.md) |
 
 ## Building and toolchains
