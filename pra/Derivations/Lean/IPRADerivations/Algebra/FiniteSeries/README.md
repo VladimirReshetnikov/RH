@@ -1419,6 +1419,13 @@ carries a projected table through such a factorization.
 [HalfPrefixMap](HalfPrefixMap.lean): a coefficient homomorphism of the same
 modulus commutes with the halved prefix of a series (`jet_map_half_prefix`).
 
+[IntegralTwistMap](IntegralTwistMap.lean): an integral twist is natural under a
+coefficient homomorphism of the same modulus (`integral_twist_map`). The
+separation statements map to separation statements with the images of their
+witnesses (`separation_error_map`, `primitive_residue_map`), and the twist
+quotient maps to the twist quotient at the image point (`twist_quotient_map`).
+Such a homomorphism fixes scalars (`coeff_map_scalar`).
+
 [FourierProduct](FourierProduct.lean) transports the product over an
 entire orbit when the input series is given by a scalar program.
 

@@ -1789,6 +1789,7 @@ import IPRADerivations.Algebra.DividedPowers.CurveScalarTwist
 import IPRADerivations.Algebra.DividedPowers.CurveIndexMap
 import IPRADerivations.Algebra.DividedPowers.CurveSeriesMap
 import IPRADerivations.Algebra.DividedPowers.SlopeRowsMap
+import IPRADerivations.Algebra.DividedPowers.SeriesTwistMap
 import IPRADerivations.Algebra.FiniteSeries.ExponentialMap
 import IPRADerivations.Algebra.FiniteSeries.ExponentialDegree
 import IPRADerivations.Algebra.FiniteSeries.ExponentialLayers
@@ -2491,6 +2492,7 @@ import IPRADerivations.Algebra.FiniteSeries.ParameterTowerHom
 import IPRADerivations.Algebra.FiniteSeries.PackedEvalNilpotent
 import IPRADerivations.Algebra.FiniteSeries.TowerResidueFactor
 import IPRADerivations.Algebra.FiniteSeries.HalfPrefixMap
+import IPRADerivations.Algebra.FiniteSeries.IntegralTwistMap
 import IPRADerivations.Algebra.FiniteSeries.JetMapOccurrences
 import IPRADerivations.Algebra.FiniteSeries.JetMapWords
 import IPRADerivations.Algebra.FiniteSeries.JetMapScale
@@ -11235,6 +11237,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingT
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaTowerParameterSlopes
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaTowerParameterReduced
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaTowerParameterJet
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaTowerParameterSeries
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaFullNetworkLift
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaFullCyclicLift
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaProjectedJet
