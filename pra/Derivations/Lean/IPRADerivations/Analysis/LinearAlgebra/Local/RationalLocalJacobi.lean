@@ -1,4 +1,5 @@
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalBorderForm
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalRowPartition
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSylvester
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixTraceAndProjectors
 
@@ -30,7 +31,7 @@ namespace LeanProofs.IPRA.Analysis.RationalLocalJacobi
 
 open_ipra
 open LeanProofs.IPRA (one two inst2 subst_inst2 congrInst2 add_zero zero_add add_comm
-  add_assoc zero_le eq_add_of_le le_of_eq_add monus_zero add_monus add_monus'
+  add_assoc le_add_right zero_le eq_add_of_le le_of_eq_add monus_zero add_monus add_monus'
   le_antisymm add_le_add_left add_le_add_right)
 open LeanProofs.IPRA.Common (monus_of_eq)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
@@ -56,9 +57,9 @@ open RationalMatrixAlgebra (subst_up_shift subst_succ_eq_shift cell_congr
   identityMat subst_identityMat identityMat_at
   unimodular subst_unimodular unimodular_det_unit
   wellFormedRect_matMul wellFormedRect_identityMat
-  integralRect integralRect_intro integralRect_at integralRect_congr_matEq integralRect_matMul
+  integralRect integralRect_congr integralRect_intro integralRect_at integralRect_congr_matEq integralRect_matMul
   integralRect_identityMat integralMatrix_of_integralRect subst_integralRect
-  matEq matEq_intro matEq_at matEq_refl matEq_symm matEq_trans matEq_congr subst_matEq
+  matEq matEqRow matEq_intro matEq_at matEq_refl matEq_symm matEq_trans matEq_congr subst_matEq
   matMul matMul_congr matMul_congr_left matMul_congr_right matMul_assoc
   matMul_id_left matMul_id_right subst_matMul
   determinant_congr determinant_congr_matEq determinant_matMul determinant_identityMat)
@@ -76,7 +77,7 @@ open RationalBlockTriangular (zeroMat subst_zeroMat zeroMat_at integralRect_zero
   matEq_hcatMat matEq_vcatMat matEq_blockDiagMat matMul_zero_left matMul_zero_right
   matMul_vcat_left matMul_hcat_vcat matMul_blockDiag_vcat
   blockLowerTri subst_blockLowerTri blockUpperTri subst_blockUpperTri
-  determinant_blockLowerTri determinant_blockUpperTri determinant_transpose
+  determinant_blockLowerTri determinant_blockLowerTri_id_left determinant_blockUpperTri determinant_transpose
   transpose_zeroMat transpose_identityMat transpose_vcatMat transpose_hcatMat
   transpose_shiftPermMat shiftPerm_inv_left shiftPermMat_unimodular)
 open RationalBlockPartitions (blocks dot subst_blocks subst_dot product_row block_rows interchange)
@@ -113,30 +114,9 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 private theorem zt_eq_refl (u : ZT n) : Γ ⊢[PRAAx] u.eq u :=
   ZT.derive rfl
 
-private theorem zt_eq_symm {u v : ZT n} (h : Γ ⊢[PRAAx] u.eq v) : Γ ⊢[PRAAx] v.eq u :=
-  ZT.derive (ZT.toZ_eq h).symm
-
 private theorem zt_eq_trans {u v w : ZT n} (h₁ : Γ ⊢[PRAAx] u.eq v) (h₂ : Γ ⊢[PRAAx] v.eq w) :
     Γ ⊢[PRAAx] u.eq w :=
   ZT.derive ((ZT.toZ_eq h₁).trans (ZT.toZ_eq h₂))
-
-private theorem ipra_zero_add (b : PTm n) : Γ ⊢[PRAAx] zero + b ≐ b :=
-  zero_add b
-
-private theorem ipra_add_zero (a : PTm n) : Γ ⊢[PRAAx] a + zero ≐ a :=
-  add_zero a
-
-private theorem ipra_add_comm (a b : PTm n) : Γ ⊢[PRAAx] a + b ≐ b + a :=
-  add_comm a b
-
-private theorem ipra_add_assoc (a b c : PTm n) : Γ ⊢[PRAAx] (a + b) + c ≐ a + (b + c) :=
-  add_assoc a b c
-
-private theorem ipra_le_add_right (a b : PTm n) : Γ ⊢[PRAAx] le a (a + b) :=
-  LeanProofs.IPRA.le_add_right a b
-
-private theorem ipra_le_add_left (a b : PTm n) : Γ ⊢[PRAAx] le a (b + a) :=
-  LeanProofs.IPRA.le_add_left a b
 
 private theorem ipra_add_lt_add_left {a b c : PTm n} (h : Γ ⊢[PRAAx] lt b c) :
     Γ ⊢[PRAAx] lt (a + b) (a + c) :=
@@ -152,18 +132,6 @@ private theorem ipra_add_monus_lt {p q j : PTm n} (hpj : Γ ⊢[PRAAx] le p j)
     (hj : Γ ⊢[PRAAx] lt j (p + q)) : Γ ⊢[PRAAx] lt (PTm.monus j p) q :=
   ipra_lt_of_add_lt_add_left (lt_congr (eq_add_of_le hpj) (.eqRefl (p + q)) hj)
 
-private theorem ipra_lt_add_right {a b : PTm n} (c : PTm n) (h : Γ ⊢[PRAAx] lt a b) :
-    Γ ⊢[PRAAx] lt a (b + c) :=
-  lt_of_lt_of_le h (ipra_le_add_right b c)
-
-private theorem ipra_monus_congr {a a' b b' : PTm n}
-    (ha : Γ ⊢[PRAAx] a ≐ a') (hb : Γ ⊢[PRAAx] b ≐ b') :
-    Γ ⊢[PRAAx] PTm.monus a b ≐ PTm.monus a' b' := by
-  ipra_congr (PTm.monus (var 0) (var 1) : PTm 2) with [ha, hb]
-
-private theorem ipra_monus_add_left (a b : PTm n) : Γ ⊢[PRAAx] PTm.monus (a + b) a ≐ b :=
-  (ipra_monus_congr (add_comm a b) (.eqRefl a)).eqTrans (add_monus b a)
-
 theorem subMat_congr {A A' r0 r0' c0 c0' M M' N N' : PTm n}
     (hA : Γ ⊢[PRAAx] A ≐ A') (hr0 : Γ ⊢[PRAAx] r0 ≐ r0') (hc0 : Γ ⊢[PRAAx] c0 ≐ c0')
     (hM : Γ ⊢[PRAAx] M ≐ M') (hN : Γ ⊢[PRAAx] N ≐ N') :
@@ -173,162 +141,34 @@ theorem subMat_congr {A A' r0 r0' c0 c0' M M' N N' : PTm n}
 theorem integralRect_dim_congr {p A M M' N N' : PTm n}
     (hM : Γ ⊢[PRAAx] M ≐ M') (hN : Γ ⊢[PRAAx] N ≐ N')
     (hA : Γ ⊢[PRAAx] integralRect p A M N) :
-    Γ ⊢[PRAAx] integralRect p A M' N' := by
-  refine integralRect_intro p A M' N' ?_
-  let p₂ := Syn.shift (Syn.shift p); let A₂ := Syn.shift (Syn.shift A)
-  let M₂ := Syn.shift (Syn.shift M); let M'₂ := Syn.shift (Syn.shift M')
-  let N₂ := Syn.shift (Syn.shift N); let N'₂ := Syn.shift (Syn.shift N')
-  let Δ := lt (var 0) N'₂ :: lt (var 1) M'₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hM₂ : Δ ⊢[PRAAx] M₂ ≐ M'₂ := by
-    simpa only [Δ, M₂, M'₂, Fm.shift, List.map_map, Function.comp_apply, Fm.subst_eq,
-      Syn.shift] using hM.shift.shift.wk.wk
-  have hN₂ : Δ ⊢[PRAAx] N₂ ≐ N'₂ := by
-    simpa only [Δ, N₂, N'₂, Fm.shift, List.map_map, Function.comp_apply, Fm.subst_eq,
-      Syn.shift] using hN.shift.shift.wk.wk
-  have hA₂ : Δ ⊢[PRAAx] integralRect p₂ A₂ M₂ N₂ := by
-    simpa only [Δ, p₂, A₂, M₂, N₂, Fm.shift, List.map_map, Function.comp_apply,
-      subst_integralRect, Syn.shift] using hA.shift.shift.wk.wk
-  have hi : Δ ⊢[PRAAx] lt (var 1) M₂ := lt_congr (.eqRefl (var 1)) hM₂.eqSymm Prf.hyp1
-  have hj : Δ ⊢[PRAAx] lt (var 0) N₂ := lt_congr (.eqRefl (var 0)) hN₂.eqSymm Prf.hyp0
-  exact integralRect_at hA₂ hi hj
+    Γ ⊢[PRAAx] integralRect p A M' N' :=
+  integralRect_congr (.eqRefl p) (.eqRefl A) hM hN hA
 
 theorem matEq_of_eq {A B M N : PTm n} (h : Γ ⊢[PRAAx] A ≐ B) :
-    Γ ⊢[PRAAx] matEq A B M N := by
-  refine matEq_intro A B M N ?_
-  let M₂ := Syn.shift (Syn.shift M)
-  let N₂ := Syn.shift (Syn.shift N)
-  let Δ := lt (var 0) N₂ :: lt (var 1) M₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have h₂ : Δ ⊢[PRAAx] Syn.shift (Syn.shift A) ≐ Syn.shift (Syn.shift B) := by
-    simpa only [Δ, Fm.shift, List.map_map, Function.comp_apply, Fm.subst_eq, Syn.shift] using
-      h.shift.shift.wk.wk
-  exact rationalEq_of_eq (cell_congr h₂ (.eqRefl (var 1)) (.eqRefl (var 0)))
+    Γ ⊢[PRAAx] matEq A B M N :=
+  RationalMatrixAlgebra.matEq_of_eq h
 
 theorem subMat_subMat (A r0 c0 M N r1 c1 m k : PTm n)
     (hm : Γ ⊢[PRAAx] le (r1 + m) M) (hn : Γ ⊢[PRAAx] le (c1 + k) N) :
     Γ ⊢[PRAAx] matEq (subMat (subMat A r0 c0 M N) r1 c1 m k)
       (subMat A (r0 + r1) (c0 + c1) m k) m k := by
-  refine matEq_intro _ _ m k ?_
-  let A₂ := Syn.shift (Syn.shift A)
-  let r0₂ := Syn.shift (Syn.shift r0)
-  let c0₂ := Syn.shift (Syn.shift c0)
-  let M₂ := Syn.shift (Syn.shift M)
-  let N₂ := Syn.shift (Syn.shift N)
-  let r1₂ := Syn.shift (Syn.shift r1)
-  let c1₂ := Syn.shift (Syn.shift c1)
-  let m₂ := Syn.shift (Syn.shift m)
-  let k₂ := Syn.shift (Syn.shift k)
-  let Δ := lt (var 0) k₂ :: lt (var 1) m₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hm₂ : Δ ⊢[PRAAx] le (r1₂ + m₂) M₂ := by
-    simpa only [Δ, r1₂, m₂, M₂, Fm.shift, List.map_map, Function.comp_apply, subst_le,
-      PTm.subst_add, Syn.shift] using hm.shift.shift.wk.wk
-  have hn₂ : Δ ⊢[PRAAx] le (c1₂ + k₂) N₂ := by
-    simpa only [Δ, c1₂, k₂, N₂, Fm.shift, List.map_map, Function.comp_apply, subst_le,
-      PTm.subst_add, Syn.shift] using hn.shift.shift.wk.wk
-  have h1 : Δ ⊢[PRAAx] cell (subMat (subMat A₂ r0₂ c0₂ M₂ N₂) r1₂ c1₂ m₂ k₂) (var 1) (var 0) ≐
-      cell (subMat A₂ r0₂ c0₂ M₂ N₂) (r1₂ + var 1) (c1₂ + var 0) :=
-    subMat_at (subMat A₂ r0₂ c0₂ M₂ N₂) r1₂ c1₂ m₂ k₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0
-  have h2 : Δ ⊢[PRAAx] cell (subMat A₂ r0₂ c0₂ M₂ N₂) (r1₂ + var 1) (c1₂ + var 0) ≐
-      cell A₂ (r0₂ + (r1₂ + var 1)) (c0₂ + (c1₂ + var 0)) :=
-    subMat_at A₂ r0₂ c0₂ M₂ N₂ (r1₂ + var 1) (c1₂ + var 0)
-      (lt_of_lt_of_le (ipra_add_lt_add_left Prf.hyp1) hm₂)
-      (lt_of_lt_of_le (ipra_add_lt_add_left Prf.hyp0) hn₂)
-  have h3 : Δ ⊢[PRAAx] cell A₂ (r0₂ + (r1₂ + var 1)) (c0₂ + (c1₂ + var 0)) ≐
-      cell A₂ ((r0₂ + r1₂) + var 1) ((c0₂ + c1₂) + var 0) :=
-    cell_congr (.eqRefl A₂) (ipra_add_assoc r0₂ r1₂ (var 1)).eqSymm
-      (ipra_add_assoc c0₂ c1₂ (var 0)).eqSymm
-  have h4 : Δ ⊢[PRAAx] cell (subMat A₂ (r0₂ + r1₂) (c0₂ + c1₂) m₂ k₂) (var 1) (var 0) ≐
-      cell A₂ ((r0₂ + r1₂) + var 1) ((c0₂ + c1₂) + var 0) :=
-    subMat_at A₂ (r0₂ + r1₂) (c0₂ + c1₂) m₂ k₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0
-  simpa only [Δ, A₂, r0₂, c0₂, M₂, N₂, r1₂, c1₂, m₂, k₂, Syn.shift, subst_subMat,
-    PTm.subst_add] using rationalEq_of_eq ((h1.eqTrans h2).eqTrans (h3.eqTrans h4.eqSymm))
+  unfold matEq matEqRow
+  ipra_enter [hi, hj] with [hm, hn] using [subst_cell, subst_rationalEq, subst_subMat]
+  refine rationalEq_of_eq ((subMat_at _ _ _ _ _ _ _ hi hj).eqTrans ?_)
+  refine (subMat_at _ _ _ _ _ _ _
+    (lt_of_lt_of_le (ipra_add_lt_add_left hi) hm)
+    (lt_of_lt_of_le (ipra_add_lt_add_left hj) hn)).eqTrans ?_
+  exact (cell_congr (.eqRefl _) (add_assoc _ _ _).eqSymm (add_assoc _ _ _).eqSymm).eqTrans
+    (subMat_at _ _ _ _ _ _ _ hi hj).eqSymm
 
 theorem matEq_subMat_identityMat (r M : PTm n) (hr : Γ ⊢[PRAAx] le r M) :
     Γ ⊢[PRAAx] matEq (subMat (identityMat M) zero zero r r) (identityMat r) r r := by
-  refine matEq_intro _ _ r r ?_
-  let r₂ := Syn.shift (Syn.shift r)
-  let M₂ := Syn.shift (Syn.shift M)
-  let Δ := lt (var 0) r₂ :: lt (var 1) r₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hr₂ : Δ ⊢[PRAAx] le r₂ M₂ := by
-    simpa only [Δ, r₂, M₂, Fm.shift, List.map_map, Function.comp_apply, subst_le, Syn.shift] using
-      hr.shift.shift.wk.wk
-  have hiM : Δ ⊢[PRAAx] lt (var 1) M₂ := lt_of_lt_of_le Prf.hyp1 hr₂
-  have hjM : Δ ⊢[PRAAx] lt (var 0) M₂ := lt_of_lt_of_le Prf.hyp0 hr₂
-  have hsub : Δ ⊢[PRAAx] cell (subMat (identityMat M₂) zero zero r₂ r₂) (var 1) (var 0) ≐
-      cell (identityMat M₂) (var 1) (var 0) :=
-    subMat_at (identityMat M₂) zero zero r₂ r₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0 |>.eqTrans
-      (cell_congr (.eqRefl _) (ipra_zero_add (var 1)) (ipra_zero_add (var 0)))
-  have hmid : Δ ⊢[PRAAx] cell (identityMat M₂) (var 1) (var 0) ≐
-      cell (identityMat r₂) (var 1) (var 0) :=
-    (identityMat_at M₂ (var 1) (var 0) hiM hjM).eqTrans
-      (identityMat_at r₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0).eqSymm
-  simpa only [Δ, r₂, M₂, Syn.shift, subst_subMat, subst_identityMat,
-    ConciseIPRA.PTm.subst_zero] using rationalEq_of_eq (hsub.eqTrans hmid)
-
-private theorem matEq_subMat_hcat_left_gen (A B r0 m M u c : PTm n)
-    (hm : Γ ⊢[PRAAx] le (r0 + m) M) :
-    Γ ⊢[PRAAx] matEq (subMat (hcatMat A B M u c) r0 zero m u) (subMat A r0 zero m u) m u := by
-  refine matEq_intro _ _ m u ?_
-  let A₂ := Syn.shift (Syn.shift A)
-  let B₂ := Syn.shift (Syn.shift B)
-  let r0₂ := Syn.shift (Syn.shift r0)
-  let m₂ := Syn.shift (Syn.shift m)
-  let M₂ := Syn.shift (Syn.shift M)
-  let u₂ := Syn.shift (Syn.shift u)
-  let c₂ := Syn.shift (Syn.shift c)
-  let Δ := lt (var 0) u₂ :: lt (var 1) m₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hm₂ : Δ ⊢[PRAAx] le (r0₂ + m₂) M₂ := by
-    simpa only [Δ, r0₂, m₂, M₂, Fm.shift, List.map_map, Function.comp_apply, subst_le,
-      PTm.subst_add, Syn.shift] using hm.shift.shift.wk.wk
-  have hRowM : Δ ⊢[PRAAx] lt (r0₂ + var 1) M₂ :=
-    lt_of_lt_of_le (ipra_add_lt_add_left Prf.hyp1) hm₂
-  have hL : Δ ⊢[PRAAx] cell (subMat (hcatMat A₂ B₂ M₂ u₂ c₂) r0₂ zero m₂ u₂) (var 1) (var 0) ≐
-      cell (hcatMat A₂ B₂ M₂ u₂ c₂) (r0₂ + var 1) (var 0) :=
-    (subMat_at (hcatMat A₂ B₂ M₂ u₂ c₂) r0₂ zero m₂ u₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0).eqTrans
-      (cell_congr (.eqRefl _) (.eqRefl _) (ipra_zero_add (var 0)))
-  have hMid : Δ ⊢[PRAAx] cell (hcatMat A₂ B₂ M₂ u₂ c₂) (r0₂ + var 1) (var 0) ≐
-      cell A₂ (r0₂ + var 1) (var 0) :=
-    hcatMat_left A₂ B₂ M₂ u₂ c₂ (r0₂ + var 1) (var 0) hRowM Prf.hyp0
-  have hR : Δ ⊢[PRAAx] cell (subMat A₂ r0₂ zero m₂ u₂) (var 1) (var 0) ≐
-      cell A₂ (r0₂ + var 1) (var 0) :=
-    (subMat_at A₂ r0₂ zero m₂ u₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0).eqTrans
-      (cell_congr (.eqRefl A₂) (.eqRefl _) (ipra_zero_add (var 0)))
-  simpa only [Δ, A₂, B₂, r0₂, m₂, M₂, u₂, c₂, Syn.shift, subst_subMat, subst_hcatMat,
-    ConciseIPRA.PTm.subst_zero] using rationalEq_of_eq (hL.eqTrans (hMid.eqTrans hR.eqSymm))
-
-private theorem matEq_subMat_hcat_right_gen (A B r0 m M u c : PTm n)
-    (hm : Γ ⊢[PRAAx] le (r0 + m) M) :
-    Γ ⊢[PRAAx] matEq (subMat (hcatMat A B M u c) r0 u m c) (subMat B r0 zero m c) m c := by
-  refine matEq_intro _ _ m c ?_
-  let A₂ := Syn.shift (Syn.shift A)
-  let B₂ := Syn.shift (Syn.shift B)
-  let r0₂ := Syn.shift (Syn.shift r0)
-  let m₂ := Syn.shift (Syn.shift m)
-  let M₂ := Syn.shift (Syn.shift M)
-  let u₂ := Syn.shift (Syn.shift u)
-  let c₂ := Syn.shift (Syn.shift c)
-  let Δ := lt (var 0) c₂ :: lt (var 1) m₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hm₂ : Δ ⊢[PRAAx] le (r0₂ + m₂) M₂ := by
-    simpa only [Δ, r0₂, m₂, M₂, Fm.shift, List.map_map, Function.comp_apply, subst_le,
-      PTm.subst_add, Syn.shift] using hm.shift.shift.wk.wk
-  have hRowM : Δ ⊢[PRAAx] lt (r0₂ + var 1) M₂ :=
-    lt_of_lt_of_le (ipra_add_lt_add_left Prf.hyp1) hm₂
-  have hL : Δ ⊢[PRAAx] cell (subMat (hcatMat A₂ B₂ M₂ u₂ c₂) r0₂ u₂ m₂ c₂) (var 1) (var 0) ≐
-      cell (hcatMat A₂ B₂ M₂ u₂ c₂) (r0₂ + var 1) (u₂ + var 0) :=
-    subMat_at (hcatMat A₂ B₂ M₂ u₂ c₂) r0₂ u₂ m₂ c₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0
-  have hMid : Δ ⊢[PRAAx] cell (hcatMat A₂ B₂ M₂ u₂ c₂) (r0₂ + var 1) (u₂ + var 0) ≐
-      cell B₂ (r0₂ + var 1) (PTm.monus (u₂ + var 0) u₂) :=
-    hcatMat_right A₂ B₂ M₂ u₂ c₂ (r0₂ + var 1) (u₂ + var 0)
-      hRowM (ipra_le_add_right u₂ (var 0)) (ipra_add_lt_add_left Prf.hyp0)
-  have hMid' : Δ ⊢[PRAAx] cell B₂ (r0₂ + var 1) (PTm.monus (u₂ + var 0) u₂) ≐
-      cell B₂ (r0₂ + var 1) (var 0) :=
-    cell_congr (.eqRefl B₂) (.eqRefl _) (ipra_monus_add_left u₂ (var 0))
-  have hR : Δ ⊢[PRAAx] cell (subMat B₂ r0₂ zero m₂ c₂) (var 1) (var 0) ≐
-      cell B₂ (r0₂ + var 1) (var 0) :=
-    (subMat_at B₂ r0₂ zero m₂ c₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0).eqTrans
-      (cell_congr (.eqRefl B₂) (.eqRefl _) (ipra_zero_add (var 0)))
-  simpa only [Δ, A₂, B₂, r0₂, m₂, M₂, u₂, c₂, Syn.shift, subst_subMat, subst_hcatMat,
-    ConciseIPRA.PTm.subst_zero] using
-    rationalEq_of_eq (hL.eqTrans (hMid.eqTrans (hMid'.eqTrans hR.eqSymm)))
+  unfold matEq matEqRow
+  ipra_enter [hi, hj] with [hr] using [subst_cell, subst_rationalEq, subst_subMat, subst_identityMat]
+  refine rationalEq_of_eq ((subMat_at _ _ _ _ _ _ _ hi hj).eqTrans ?_)
+  refine (cell_congr (.eqRefl _) (zero_add _) (zero_add _)).eqTrans ?_
+  exact (identityMat_at _ _ _ (lt_of_lt_of_le hi hr) (lt_of_lt_of_le hj hr)).eqTrans
+    (identityMat_at _ _ _ hi hj).eqSymm
 
 theorem det_val_mul_right {p A B m : PTm n}
     (hp : Γ ⊢[PRAAx] prime p)
@@ -368,27 +208,8 @@ theorem det_val_split_mul {p A B C m : PTm n} (hp : Γ ⊢[PRAAx] prime p)
 theorem matEq_dim_congr {A B M M' N N' : PTm n}
     (hM : Γ ⊢[PRAAx] M ≐ M') (hN : Γ ⊢[PRAAx] N ≐ N')
     (hAB : Γ ⊢[PRAAx] matEq A B M N) :
-    Γ ⊢[PRAAx] matEq A B M' N' := by
-  refine matEq_intro A B M' N' ?_
-  let A₂ := Syn.shift (Syn.shift A)
-  let B₂ := Syn.shift (Syn.shift B)
-  let M₂ := Syn.shift (Syn.shift M)
-  let M'₂ := Syn.shift (Syn.shift M')
-  let N₂ := Syn.shift (Syn.shift N)
-  let N'₂ := Syn.shift (Syn.shift N')
-  let Δ := lt (var 0) N'₂ :: lt (var 1) M'₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hM₂ : Δ ⊢[PRAAx] M₂ ≐ M'₂ := by
-    simpa only [Δ, M₂, M'₂, Fm.shift, List.map_map, Function.comp_apply, Fm.subst_eq,
-      Syn.shift] using hM.shift.shift.wk.wk
-  have hN₂ : Δ ⊢[PRAAx] N₂ ≐ N'₂ := by
-    simpa only [Δ, N₂, N'₂, Fm.shift, List.map_map, Function.comp_apply, Fm.subst_eq,
-      Syn.shift] using hN.shift.shift.wk.wk
-  have hAB₂ : Δ ⊢[PRAAx] matEq A₂ B₂ M₂ N₂ := by
-    simpa only [Δ, A₂, B₂, M₂, N₂, Fm.shift, List.map_map, Function.comp_apply,
-      subst_matEq, Syn.shift] using hAB.shift.shift.wk.wk
-  have hi : Δ ⊢[PRAAx] lt (var 1) M₂ := lt_congr (.eqRefl (var 1)) hM₂.eqSymm Prf.hyp1
-  have hj : Δ ⊢[PRAAx] lt (var 0) N₂ := lt_congr (.eqRefl (var 0)) hN₂.eqSymm Prf.hyp0
-  exact matEq_at hAB₂ hi hj
+    Γ ⊢[PRAAx] matEq A B M' N' :=
+  matEq_congr (.eqRefl A) (.eqRefl B) hM hN hAB
 
 /-- Square matrix left/right inverse commutativity (`A * B = I_m ⇒ B * A = I_m` and
 both factors are nonsingular). -/
@@ -523,43 +344,27 @@ theorem matMul_vcat_hcat_blocks (A B C D p q m r s : PTm n) :
   matEq_trans (matMul_vcat_left A B (hcatMat C D m r s) p q m (r + s))
     (matEq_vcatMat (matMul_hcat_right A C D p m r s) (matMul_hcat_right B C D q m r s))
 
+/-- Split a row strip at column `r` without keeping nested submatrices. -/
+private theorem split_rows (M i m r s : PTm n) :
+    Γ ⊢[PRAAx] matEq (subMat M i zero m (r + s))
+      (hcatMat (subMat M i zero m r) (subMat M i r m s) m r s) m (r + s) := by
+  have hm : Γ ⊢[PRAAx] le (zero + m) m := le_congr (zero_add m).eqSymm (.eqRefl m) (le_refl m)
+  have hr : Γ ⊢[PRAAx] le (zero + r) (r + s) :=
+    le_congr (zero_add r).eqSymm (.eqRefl _) (le_add_right r s)
+  refine matEq_trans (matEq_hcat_subMat _ m r s) (matEq_hcatMat ?_ ?_)
+  · exact matEq_trans (subMat_subMat M i zero m (r + s) zero zero m r hm hr)
+      (matEq_of_eq (subMat_congr (.eqRefl M) (add_zero i) (zero_add zero) (.eqRefl m) (.eqRefl r)))
+  · exact matEq_trans (subMat_subMat M i zero m (r + s) zero r m s hm (le_refl _))
+      (matEq_of_eq (subMat_congr (.eqRefl M) (add_zero i) (zero_add r) (.eqRefl m) (.eqRefl s)))
+
 /-- Partitioning any `(p + q) × (r + s)` matrix into its four `subMat` blocks. -/
 theorem matEq_blocks_subMat (M p q r s : PTm n) :
     Γ ⊢[PRAAx] matEq M
       (blocks (subMat M zero zero p r) (subMat M zero r p s)
         (subMat M p zero q r) (subMat M p r q s) p q r s)
-      (p + q) (r + s) := by
-  have hv := matEq_vcat_subMat (Γ := Γ) M p q (r + s)
-  have ht := matEq_hcat_subMat (Γ := Γ) (subMat M zero zero p (r + s)) p r s
-  have hb := matEq_hcat_subMat (Γ := Γ) (subMat M p zero q (r + s)) q r s
-  have h11 : Γ ⊢[PRAAx] matEq (subMat (subMat M zero zero p (r + s)) zero zero p r)
-      (subMat M zero zero p r) p r :=
-    matEq_trans (subMat_subMat M zero zero p (r + s) zero zero p r
-      (le_congr (ipra_zero_add p).eqSymm (.eqRefl p) (le_refl p))
-      (le_congr (ipra_zero_add r).eqSymm (.eqRefl (r + s)) (ipra_le_add_right r s)))
-      (matEq_of_eq (subMat_congr (.eqRefl M) (ipra_add_zero zero) (ipra_add_zero zero)
-        (.eqRefl p) (.eqRefl r)))
-  have h12 : Γ ⊢[PRAAx] matEq (subMat (subMat M zero zero p (r + s)) zero r p s)
-      (subMat M zero r p s) p s :=
-    matEq_trans (subMat_subMat M zero zero p (r + s) zero r p s
-      (le_congr (ipra_zero_add p).eqSymm (.eqRefl p) (le_refl p)) (le_refl (r + s)))
-      (matEq_of_eq (subMat_congr (.eqRefl M) (ipra_add_zero zero) (ipra_zero_add r)
-        (.eqRefl p) (.eqRefl s)))
-  have h21 : Γ ⊢[PRAAx] matEq (subMat (subMat M p zero q (r + s)) zero zero q r)
-      (subMat M p zero q r) q r :=
-    matEq_trans (subMat_subMat M p zero q (r + s) zero zero q r
-      (le_congr (ipra_zero_add q).eqSymm (.eqRefl q) (le_refl q))
-      (le_congr (ipra_zero_add r).eqSymm (.eqRefl (r + s)) (ipra_le_add_right r s)))
-      (matEq_of_eq (subMat_congr (.eqRefl M) (ipra_add_zero p) (ipra_add_zero zero)
-        (.eqRefl q) (.eqRefl r)))
-  have h22 : Γ ⊢[PRAAx] matEq (subMat (subMat M p zero q (r + s)) zero r q s)
-      (subMat M p r q s) q s :=
-    matEq_trans (subMat_subMat M p zero q (r + s) zero r q s
-      (le_congr (ipra_zero_add q).eqSymm (.eqRefl q) (le_refl q)) (le_refl (r + s)))
-      (matEq_of_eq (subMat_congr (.eqRefl M) (ipra_add_zero p) (ipra_zero_add r)
-        (.eqRefl q) (.eqRefl s)))
-  exact matEq_trans hv (matEq_vcatMat (matEq_trans ht (matEq_hcatMat h11 h12))
-    (matEq_trans hb (matEq_hcatMat h21 h22)))
+      (p + q) (r + s) :=
+  matEq_trans (matEq_vcat_subMat M p q (r + s))
+    (matEq_vcatMat (split_rows M zero p r s) (split_rows M p q r s))
 
 /-- Transpose of a `2 × 2` block matrix. -/
 theorem transpose_blocks (A B C D p q r s : PTm n) :
@@ -585,6 +390,48 @@ theorem val_determinant_scaleMat_id (p s m : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     hPow.andE₁ hDet
   exact .andI hc.andE₁ (zt_eq_trans hc.andE₂ hPow.andE₂)
 
+/-- Restrict a matrix product to any consecutive rows, using the given
+representatives for those rows on the left and on the right. -/
+private theorem mul_rows {X A Y R S i m N : PTm n}
+    (h : Γ ⊢[PRAAx] matEq (matMul X A N N N) Y N N)
+    (hm : Γ ⊢[PRAAx] le (i + m) N)
+    (hX : Γ ⊢[PRAAx] matEq (subMat X i zero m N) R m N)
+    (hY : Γ ⊢[PRAAx] matEq (subMat Y i zero m N) S m N) :
+    Γ ⊢[PRAAx] matEq (matMul R A m N N) S m N := by
+  refine matEq_trans (matMul_congr_left A m N N (matEq_symm hX)) ?_
+  refine matEq_trans (matMul_subMat_rows X A i m N N N hm) ?_
+  exact matEq_trans (matEq_subMat hm (le_congr (zero_add N).eqSymm (.eqRefl N) (le_refl N)) h) hY
+
+private theorem identity_rows (a b : PTm n) :
+    Γ ⊢[PRAAx] matEq (subMat (identityMat (a + b)) zero zero a (a + b))
+        (hcatMat (identityMat a) (zeroMat a b) a a b) a (a + b) ⋏
+      matEq (subMat (identityMat (a + b)) a zero b (a + b))
+        (hcatMat (zeroMat b a) (identityMat b) b a b) b (a + b) := by
+  have h := matEq_trans (matEq_identityMat_blockDiag (Γ := Γ) a b)
+    (block_rows (identityMat a) (identityMat b) a b)
+  have ha : Γ ⊢[PRAAx] le (zero + a) (a + b) :=
+    le_congr (zero_add a).eqSymm (.eqRefl _) (le_add_right a b)
+  have hn : Γ ⊢[PRAAx] le (zero + (a + b)) (a + b) :=
+    le_congr (zero_add _).eqSymm (.eqRefl _) (le_refl _)
+  exact .andI (matEq_trans (matEq_subMat ha hn h) (matEq_subMat_vcat_top _ _ _ _ _))
+    (matEq_trans (matEq_subMat (le_refl _) hn h) (matEq_subMat_vcat_bot _ _ _ _ _))
+
+private theorem determinant_blockUpperTri_id_right (A B a b : PTm n) :
+    Γ ⊢[PRAAx] rationalEq (determinant (blockUpperTri A B (identityMat b) a b) (a + b))
+      (determinant A a) :=
+  rationalEq_trans (determinant_blockUpperTri A B (identityMat b) a b)
+    (rationalEq_trans (rationalEq_multiply_congr (rationalEq_refl _) (determinant_identityMat b))
+      (rationalEq_trans (rationalEq_of_eq (multiply_one_right _)) (rationalEq_recode _)))
+
+private theorem determinant_of_product {U A L N u l : PTm n}
+    (h : Γ ⊢[PRAAx] matEq (matMul U A N N N) L N N)
+    (hu : Γ ⊢[PRAAx] rationalEq (determinant U N) u)
+    (hl : Γ ⊢[PRAAx] rationalEq (determinant L N) l) :
+    Γ ⊢[PRAAx] rationalEq (multiply u (determinant A N)) l :=
+  rationalEq_trans (rationalEq_multiply_congr (rationalEq_symm hu) (rationalEq_refl _))
+    (rationalEq_trans (rationalEq_symm (determinant_matMul U A N))
+      (rationalEq_trans (determinant_congr_matEq _ L N h) hl))
+
 /-- **Jacobi complementary minor identity (top-left minor of `A⁻¹` vs bottom-right minor of `A`)**:
 if `Ainv * A = I_{a + b}`, then `det(Ainv₁₁) * det(A) = det(A₂₂)`. -/
 theorem jacobi_complementary_minor_top (A Ainv a b : PTm n)
@@ -599,80 +446,16 @@ theorem jacobi_complementary_minor_top (A Ainv a b : PTm n)
   let U := blockUpperTri Ainv11 Ainv12 (identityMat b) a b
   let L := blockLowerTri (identityMat a) A21 A22 a b
   have hU_mul_A : Γ ⊢[PRAAx] matEq (matMul U A (a + b) (a + b) (a + b)) L (a + b) (a + b) := by
-    have hUrow : Γ ⊢[PRAAx] matEq (hcatMat Ainv11 Ainv12 a a b) (subMat Ainv zero zero a (a + b)) a (a + b) :=
-      matEq_symm (matEq_hcat_subMat (subMat Ainv zero zero a (a + b)) a a b |> fun h =>
-        matEq_trans h (matEq_hcatMat
-          (matEq_trans (subMat_subMat Ainv zero zero a (a + b) zero zero a a
-              (le_congr (ipra_zero_add a).eqSymm (.eqRefl a) (le_refl a))
-              (le_congr (ipra_zero_add a).eqSymm (.eqRefl (a + b)) (ipra_le_add_right a b)))
-            (matEq_of_eq (subMat_congr (.eqRefl Ainv) (ipra_add_zero zero)
-              (ipra_add_zero zero) (.eqRefl a) (.eqRefl a))))
-          (matEq_trans (subMat_subMat Ainv zero zero a (a + b) zero a a b
-              (le_congr (ipra_zero_add a).eqSymm (.eqRefl a) (le_refl a)) (le_refl (a + b)))
-            (matEq_of_eq (subMat_congr (.eqRefl Ainv) (ipra_add_zero zero)
-              (ipra_zero_add a) (.eqRefl a) (.eqRefl b))))))
-    have hTop : Γ ⊢[PRAAx] matEq (matMul (hcatMat Ainv11 Ainv12 a a b) A a (a + b) (a + b))
-        (hcatMat (identityMat a) (zeroMat a b) a a b) a (a + b) := by
-      have p1 : Γ ⊢[PRAAx] _ := matMul_congr_left A a (a + b) (a + b) hUrow
-      have p2 : Γ ⊢[PRAAx] _ := matMul_subMat_rows Ainv A zero a (a + b) (a + b) (a + b)
-        (le_congr (ipra_zero_add a).eqSymm (.eqRefl (a + b)) (ipra_le_add_right a b))
-      have p3 : Γ ⊢[PRAAx] _ := matEq_subMat
-        (le_congr (ipra_zero_add a).eqSymm (.eqRefl (a + b)) (ipra_le_add_right a b))
-        (le_congr (ipra_zero_add (a + b)).eqSymm (.eqRefl (a + b)) (le_refl (a + b)))
-        hinv
-      have hIdRows : Γ ⊢[PRAAx] matEq (subMat (identityMat (a + b)) zero zero a (a + b))
-          (hcatMat (identityMat a) (zeroMat a b) a a b) a (a + b) := by
-        have r1 : Γ ⊢[PRAAx] _ := matEq_subMat_vcat_top (hcatMat (identityMat a) (zeroMat a b) a a b)
-          (hcatMat (zeroMat b a) (identityMat b) b a b) a b (a + b)
-        have r2 : Γ ⊢[PRAAx] _ := matEq_subMat
-          (le_congr (ipra_zero_add a).eqSymm (.eqRefl (a + b)) (ipra_le_add_right a b))
-          (le_congr (ipra_zero_add (a + b)).eqSymm (.eqRefl (a + b)) (le_refl (a + b)))
-          (matEq_trans (matEq_identityMat_blockDiag a b) (block_rows (identityMat a) (identityMat b) a b))
-        exact matEq_trans r2 r1
-      exact matEq_trans p1 (matEq_trans p2 (matEq_trans p3 hIdRows))
-    have hBot : Γ ⊢[PRAAx] matEq (matMul (hcatMat (zeroMat b a) (identityMat b) b a b) A b (a + b) (a + b))
-        (hcatMat A21 A22 b a b) b (a + b) := by
-      have hAsplit : Γ ⊢[PRAAx] matEq A (vcatMat (subMat A zero zero a (a + b))
-          (hcatMat A21 A22 b a b) a b (a + b)) (a + b) (a + b) :=
-        matEq_trans (matEq_vcat_subMat A a b (a + b))
-          (matEq_vcatMat (matEq_refl _ a (a + b))
-            (matEq_trans (matEq_hcat_subMat (subMat A a zero b (a + b)) b a b)
-              (matEq_hcatMat
-                (matEq_trans (subMat_subMat A a zero b (a + b) zero zero b a
-                    (le_congr (ipra_zero_add b).eqSymm (.eqRefl b) (le_refl b))
-                    (le_congr (ipra_zero_add a).eqSymm (.eqRefl (a + b)) (ipra_le_add_right a b)))
-                  (matEq_of_eq (subMat_congr (.eqRefl A) (ipra_add_zero a)
-                    (ipra_add_zero zero) (.eqRefl b) (.eqRefl a))))
-                (matEq_trans (subMat_subMat A a zero b (a + b) zero a b b
-                    (le_congr (ipra_zero_add b).eqSymm (.eqRefl b) (le_refl b)) (le_refl (a + b)))
-                  (matEq_of_eq (subMat_congr (.eqRefl A) (ipra_add_zero a)
-                    (ipra_zero_add a) (.eqRefl b) (.eqRefl b)))))))
-      exact matEq_trans (matMul_congr_right (hcatMat (zeroMat b a) (identityMat b) b a b) b (a + b) (a + b) hAsplit)
-        (matEq_trans (matMul_hcat_vcat (zeroMat b a) (identityMat b) (subMat A zero zero a (a + b))
-            (hcatMat A21 A22 b a b) b a b (a + b))
-          (matEq_trans (matAdd_congr_matEq (matMul_zero_left b a (a + b) _) (matMul_id_left _ b (a + b)))
-            (matAdd_zero_left _ b (a + b))))
-    exact matEq_trans (matMul_vcat_left (hcatMat Ainv11 Ainv12 a a b)
-        (hcatMat (zeroMat b a) (identityMat b) b a b) A a b (a + b) (a + b))
-      (matEq_vcatMat hTop hBot)
-  have hDetU : Γ ⊢[PRAAx] rationalEq (determinant U (a + b)) (determinant Ainv11 a) :=
-    rationalEq_trans (determinant_blockUpperTri Ainv11 Ainv12 (identityMat b) a b)
-      (rationalEq_trans (rationalEq_multiply_congr (rationalEq_refl (determinant Ainv11 a)) (determinant_identityMat b))
-        (rationalEq_trans (rationalEq_of_eq (multiply_one_right (determinant Ainv11 a)))
-          (rationalEq_recode (determinant Ainv11 a))))
-  have hDetL : Γ ⊢[PRAAx] rationalEq (determinant L (a + b)) (determinant A22 b) :=
-    rationalEq_trans (determinant_blockLowerTri (identityMat a) A21 A22 a b)
-      (rationalEq_trans (rationalEq_multiply_congr (determinant_identityMat a) (rationalEq_refl (determinant A22 b)))
-        (rationalEq_trans (rationalEq_of_eq ((multiply_commutative scalarOne (determinant A22 b)).eqTrans
-            (multiply_one_right (determinant A22 b))))
-          (rationalEq_recode (determinant A22 b))))
-  have hProd : Γ ⊢[PRAAx] rationalEq (multiply (determinant U (a + b)) (determinant A (a + b)))
-      (determinant L (a + b)) :=
-    rationalEq_trans (rationalEq_symm (determinant_matMul (Γ := Γ) U A (a + b)))
-      (determinant_congr_matEq _ L (a + b) hU_mul_A)
-  exact rationalEq_trans
-    (rationalEq_multiply_congr (rationalEq_symm hDetU) (rationalEq_refl (determinant A (a + b))))
-    (rationalEq_trans hProd hDetL)
+    have idRows := identity_rows (Γ := Γ) a b
+    have ha : Γ ⊢[PRAAx] le (zero + a) (a + b) :=
+      le_congr (zero_add a).eqSymm (.eqRefl _) (le_add_right a b)
+    have hTop := mul_rows hinv ha (split_rows Ainv zero a a b) idRows.andE₁
+    have hBot := mul_rows (matMul_id_left A (a + b) (a + b)) (le_refl _)
+      idRows.andE₂ (split_rows A a b a b)
+    exact matEq_trans (matMul_vcat_left _ _ A a b (a + b) (a + b)) (matEq_vcatMat hTop hBot)
+  exact determinant_of_product hU_mul_A
+    (determinant_blockUpperTri_id_right Ainv11 Ainv12 a b)
+    (determinant_blockLowerTri_id_left A21 A22 a b)
 
 /-- **Jacobi complementary minor identity (bottom-right minor of `A⁻¹` vs top-left minor of `A`)**:
 if `Ainv * A = I_{a + b}`, then `det(Ainv₂₂) * det(A) = det(A₁₁)`. -/
@@ -688,136 +471,22 @@ theorem jacobi_complementary_minor_bot (A Ainv a b : PTm n)
   let L := blockLowerTri (identityMat a) Ainv21 Ainv22 a b
   let U := blockUpperTri A11 A12 (identityMat b) a b
   have hL_mul_A : Γ ⊢[PRAAx] matEq (matMul L A (a + b) (a + b) (a + b)) U (a + b) (a + b) := by
-    have hLbot : Γ ⊢[PRAAx] matEq (hcatMat Ainv21 Ainv22 b a b) (subMat Ainv a zero b (a + b)) b (a + b) :=
-      matEq_symm (matEq_hcat_subMat (subMat Ainv a zero b (a + b)) b a b |> fun h =>
-        matEq_trans h (matEq_hcatMat
-          (matEq_trans (subMat_subMat Ainv a zero b (a + b) zero zero b a
-              (le_congr (ipra_zero_add b).eqSymm (.eqRefl b) (le_refl b))
-              (le_congr (ipra_zero_add a).eqSymm (.eqRefl (a + b)) (ipra_le_add_right a b)))
-            (matEq_of_eq (subMat_congr (.eqRefl Ainv) (ipra_add_zero a)
-              (ipra_add_zero zero) (.eqRefl b) (.eqRefl a))))
-          (matEq_trans (subMat_subMat Ainv a zero b (a + b) zero a b b
-              (le_congr (ipra_zero_add b).eqSymm (.eqRefl b) (le_refl b)) (le_refl (a + b)))
-            (matEq_of_eq (subMat_congr (.eqRefl Ainv) (ipra_add_zero a)
-              (ipra_zero_add a) (.eqRefl b) (.eqRefl b))))))
-    have hTop : Γ ⊢[PRAAx] matEq (matMul (hcatMat (identityMat a) (zeroMat a b) a a b) A a (a + b) (a + b))
-        (hcatMat A11 A12 a a b) a (a + b) := by
-      have hAsplit : Γ ⊢[PRAAx] matEq A (vcatMat (hcatMat A11 A12 a a b)
-          (subMat A a zero b (a + b)) a b (a + b)) (a + b) (a + b) :=
-        matEq_trans (matEq_vcat_subMat A a b (a + b))
-          (matEq_vcatMat
-            (matEq_trans (matEq_hcat_subMat (subMat A zero zero a (a + b)) a a b)
-              (matEq_hcatMat
-                (matEq_trans (subMat_subMat A zero zero a (a + b) zero zero a a
-                    (le_congr (ipra_zero_add a).eqSymm (.eqRefl a) (le_refl a))
-                    (le_congr (ipra_zero_add a).eqSymm (.eqRefl (a + b)) (ipra_le_add_right a b)))
-                  (matEq_of_eq (subMat_congr (.eqRefl A) (ipra_add_zero zero)
-                    (ipra_add_zero zero) (.eqRefl a) (.eqRefl a))))
-                (matEq_trans (subMat_subMat A zero zero a (a + b) zero a a b
-                    (le_congr (ipra_zero_add a).eqSymm (.eqRefl a) (le_refl a)) (le_refl (a + b)))
-                  (matEq_of_eq (subMat_congr (.eqRefl A) (ipra_add_zero zero)
-                    (ipra_zero_add a) (.eqRefl a) (.eqRefl b))))))
-            (matEq_refl _ b (a + b)))
-      exact matEq_trans (matMul_congr_right (hcatMat (identityMat a) (zeroMat a b) a a b) a (a + b) (a + b) hAsplit)
-        (matEq_trans (matMul_hcat_vcat (identityMat a) (zeroMat a b) (hcatMat A11 A12 a a b)
-            (subMat A a zero b (a + b)) a a b (a + b))
-          (matEq_trans (matAdd_congr_matEq (matMul_id_left _ a (a + b)) (matMul_zero_left a b (a + b) _))
-            (matAdd_zero_right _ a (a + b))))
-    have hBot : Γ ⊢[PRAAx] matEq (matMul (hcatMat Ainv21 Ainv22 b a b) A b (a + b) (a + b))
-        (hcatMat (zeroMat b a) (identityMat b) b a b) b (a + b) := by
-      have p1 : Γ ⊢[PRAAx] _ := matMul_congr_left A b (a + b) (a + b) hLbot
-      have p2 : Γ ⊢[PRAAx] _ := matMul_subMat_rows Ainv A a b (a + b) (a + b) (a + b) (le_refl (a + b))
-      have p3 : Γ ⊢[PRAAx] _ := matEq_subMat (le_refl (a + b))
-        (le_congr (ipra_zero_add (a + b)).eqSymm (.eqRefl (a + b)) (le_refl (a + b))) hinv
-      have hIdRows : Γ ⊢[PRAAx] matEq (subMat (identityMat (a + b)) a zero b (a + b))
-          (hcatMat (zeroMat b a) (identityMat b) b a b) b (a + b) := by
-        have r1 : Γ ⊢[PRAAx] _ := matEq_subMat_vcat_bot (hcatMat (identityMat a) (zeroMat a b) a a b)
-          (hcatMat (zeroMat b a) (identityMat b) b a b) a b (a + b)
-        have r2 : Γ ⊢[PRAAx] _ := matEq_subMat (le_refl (a + b))
-          (le_congr (ipra_zero_add (a + b)).eqSymm (.eqRefl (a + b)) (le_refl (a + b)))
-          (matEq_trans (matEq_identityMat_blockDiag a b) (block_rows (identityMat a) (identityMat b) a b))
-        exact matEq_trans r2 r1
-      exact matEq_trans p1 (matEq_trans p2 (matEq_trans p3 hIdRows))
-    exact matEq_trans (matMul_vcat_left (hcatMat (identityMat a) (zeroMat a b) a a b)
-        (hcatMat Ainv21 Ainv22 b a b) A a b (a + b) (a + b))
-      (matEq_vcatMat hTop hBot)
-  have hDetL : Γ ⊢[PRAAx] rationalEq (determinant L (a + b)) (determinant Ainv22 b) :=
-    rationalEq_trans (determinant_blockLowerTri (identityMat a) Ainv21 Ainv22 a b)
-      (rationalEq_trans (rationalEq_multiply_congr (determinant_identityMat a) (rationalEq_refl (determinant Ainv22 b)))
-        (rationalEq_trans (rationalEq_of_eq ((multiply_commutative scalarOne (determinant Ainv22 b)).eqTrans
-            (multiply_one_right (determinant Ainv22 b))))
-          (rationalEq_recode (determinant Ainv22 b))))
-  have hDetU : Γ ⊢[PRAAx] rationalEq (determinant U (a + b)) (determinant A11 a) :=
-    rationalEq_trans (determinant_blockUpperTri A11 A12 (identityMat b) a b)
-      (rationalEq_trans (rationalEq_multiply_congr (rationalEq_refl (determinant A11 a)) (determinant_identityMat b))
-        (rationalEq_trans (rationalEq_of_eq (multiply_one_right (determinant A11 a)))
-          (rationalEq_recode (determinant A11 a))))
-  have hProd : Γ ⊢[PRAAx] rationalEq (multiply (determinant L (a + b)) (determinant A (a + b)))
-      (determinant U (a + b)) :=
-    rationalEq_trans (rationalEq_symm (determinant_matMul (Γ := Γ) L A (a + b)))
-      (determinant_congr_matEq _ U (a + b) hL_mul_A)
-  exact rationalEq_trans
-    (rationalEq_multiply_congr (rationalEq_symm hDetL) (rationalEq_refl (determinant A (a + b))))
-    (rationalEq_trans hProd hDetU)
+    have idRows := identity_rows (Γ := Γ) a b
+    have ha : Γ ⊢[PRAAx] le (zero + a) (a + b) :=
+      le_congr (zero_add a).eqSymm (.eqRefl _) (le_add_right a b)
+    have hTop := mul_rows (matMul_id_left A (a + b) (a + b)) ha
+      idRows.andE₁ (split_rows A zero a a b)
+    have hBot := mul_rows hinv (le_refl _) (split_rows Ainv a b a b) idRows.andE₂
+    exact matEq_trans (matMul_vcat_left _ _ A a b (a + b) (a + b)) (matEq_vcatMat hTop hBot)
+  exact determinant_of_product hL_mul_A
+    (determinant_blockLowerTri_id_left Ainv21 Ainv22 a b)
+    (determinant_blockUpperTri_id_right A11 A12 a b)
 
 /-- Associativity of horizontal block concatenation. -/
 theorem hcatMat_assoc (A B C M a b c : PTm n) :
     Γ ⊢[PRAAx] matEq (hcatMat (hcatMat A B M a b) C M (a + b) c)
-      (hcatMat A (hcatMat B C M b c) M a (b + c)) M ((a + b) + c) := by
-  refine matEq_intro _ _ M ((a + b) + c) ?_
-  let A₂ := Syn.shift (Syn.shift A); let B₂ := Syn.shift (Syn.shift B); let C₂ := Syn.shift (Syn.shift C)
-  let M₂ := Syn.shift (Syn.shift M); let a₂ := Syn.shift (Syn.shift a)
-  let b₂ := Syn.shift (Syn.shift b); let c₂ := Syn.shift (Syn.shift c)
-  let Δ := lt (var 0) ((a₂ + b₂) + c₂) :: lt (var 1) M₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hjTot : Δ ⊢[PRAAx] lt (var 0) (a₂ + (b₂ + c₂)) :=
-    lt_congr (.eqRefl (var 0)) (ipra_add_assoc a₂ b₂ c₂) Prf.hyp0
-  have eq : Δ ⊢[PRAAx] cell (hcatMat (hcatMat A₂ B₂ M₂ a₂ b₂) C₂ M₂ (a₂ + b₂) c₂) (var 1) (var 0) ≐
-      cell (hcatMat A₂ (hcatMat B₂ C₂ M₂ b₂ c₂) M₂ a₂ (b₂ + c₂)) (var 1) (var 0) := by
-    refine .orE (LeanProofs.IPRA.lt_or_le (var 0) a₂) ?_ ?_
-    · let Δ1 := lt (var 0) a₂ :: Δ
-      have hL1 : Δ1 ⊢[PRAAx] _ := hcatMat_left (hcatMat A₂ B₂ M₂ a₂ b₂) C₂ M₂ (a₂ + b₂) c₂
-        (var 1) (var 0) Prf.hyp1.wk (ipra_lt_add_right b₂ Prf.hyp0)
-      have hL2 : Δ1 ⊢[PRAAx] _ := hcatMat_left A₂ B₂ M₂ a₂ b₂ (var 1) (var 0) Prf.hyp1.wk Prf.hyp0
-      have hR : Δ1 ⊢[PRAAx] _ := hcatMat_left A₂ (hcatMat B₂ C₂ M₂ b₂ c₂) M₂ a₂ (b₂ + c₂)
-        (var 1) (var 0) Prf.hyp1.wk Prf.hyp0
-      exact (hL1.eqTrans hL2).eqTrans hR.eqSymm
-    · refine .orE (LeanProofs.IPRA.lt_or_le (var 0) (a₂ + b₂)) ?_ ?_
-      · let Δ2 := lt (var 0) (a₂ + b₂) :: le a₂ (var 0) :: Δ
-        have hmb : Δ2 ⊢[PRAAx] lt (PTm.monus (var 0) a₂) b₂ :=
-          ipra_add_monus_lt Prf.hyp0.wk Prf.hyp0
-        have hL1 : Δ2 ⊢[PRAAx] _ := hcatMat_left (hcatMat A₂ B₂ M₂ a₂ b₂) C₂ M₂ (a₂ + b₂) c₂
-          (var 1) (var 0) Prf.hyp1.wk.wk Prf.hyp0
-        have hL2 : Δ2 ⊢[PRAAx] _ := hcatMat_right A₂ B₂ M₂ a₂ b₂ (var 1) (var 0)
-          Prf.hyp1.wk.wk Prf.hyp0.wk Prf.hyp0
-        have hR1 : Δ2 ⊢[PRAAx] _ := hcatMat_right A₂ (hcatMat B₂ C₂ M₂ b₂ c₂) M₂ a₂ (b₂ + c₂)
-          (var 1) (var 0) Prf.hyp1.wk.wk Prf.hyp0.wk hjTot.wk.wk
-        have hR2 : Δ2 ⊢[PRAAx] _ := hcatMat_left B₂ C₂ M₂ b₂ c₂ (var 1) (PTm.monus (var 0) a₂)
-          Prf.hyp1.wk.wk hmb
-        exact (hL1.eqTrans hL2).eqTrans (hR1.eqTrans hR2).eqSymm
-      · let Δ3 := le (a₂ + b₂) (var 0) :: le a₂ (var 0) :: Δ
-        let d : PTm (n + 2) := PTm.monus (var 0) (a₂ + b₂)
-        have hd : Δ3 ⊢[PRAAx] lt d c₂ := ipra_add_monus_lt Prf.hyp0 Prf.hyp0.wk.wk
-        have hjEq : Δ3 ⊢[PRAAx] var 0 ≐ a₂ + (b₂ + d) :=
-          (eq_add_of_le (Prf.hyp0 : Δ3 ⊢[PRAAx] le (a₂ + b₂) (var 0))).eqTrans (ipra_add_assoc a₂ b₂ d)
-        have hja : Δ3 ⊢[PRAAx] PTm.monus (var 0) a₂ ≐ b₂ + d :=
-          monus_of_eq hjEq
-        have hbja : Δ3 ⊢[PRAAx] le b₂ (PTm.monus (var 0) a₂) :=
-          le_of_eq_add hja
-        have hjabc : Δ3 ⊢[PRAAx] lt (PTm.monus (var 0) a₂) (b₂ + c₂) :=
-          lt_congr hja.eqSymm (.eqRefl _) (ipra_add_lt_add_left hd)
-        have hmonEq : Δ3 ⊢[PRAAx] PTm.monus (PTm.monus (var 0) a₂) b₂ ≐ d :=
-          monus_of_eq hja
-        have hL : Δ3 ⊢[PRAAx] _ := hcatMat_right (hcatMat A₂ B₂ M₂ a₂ b₂) C₂ M₂ (a₂ + b₂) c₂
-          (var 1) (var 0) Prf.hyp1.wk.wk Prf.hyp0 Prf.hyp0.wk.wk
-        have hR1 : Δ3 ⊢[PRAAx] _ := hcatMat_right A₂ (hcatMat B₂ C₂ M₂ b₂ c₂) M₂ a₂ (b₂ + c₂)
-          (var 1) (var 0) Prf.hyp1.wk.wk Prf.hyp0.wk hjTot.wk.wk
-        have hR2 : Δ3 ⊢[PRAAx] _ := hcatMat_right B₂ C₂ M₂ b₂ c₂ (var 1) (PTm.monus (var 0) a₂)
-          Prf.hyp1.wk.wk hbja hjabc
-        have hR3 : Δ3 ⊢[PRAAx] cell C₂ (var 1) (PTm.monus (PTm.monus (var 0) a₂) b₂) ≐ cell C₂ (var 1) d :=
-          cell_congr (.eqRefl C₂) (.eqRefl (var 1)) hmonEq
-        exact hL.eqTrans (hR1.eqTrans (hR2.eqTrans hR3)).eqSymm
-  simpa only [Δ, A₂, B₂, C₂, M₂, a₂, b₂, c₂, Syn.shift, subst_hcatMat, PTm.subst_add] using
-    rationalEq_of_eq eq
+      (hcatMat A (hcatMat B C M b c) M a (b + c)) M ((a + b) + c) :=
+  RationalRowPartition.assoc A B C M a b c
 
 /-- Associativity of vertical block concatenation. -/
 theorem vcatMat_assoc (A B C a b c N : PTm n) :
@@ -833,9 +502,9 @@ theorem vcatMat_assoc (A B C a b c N : PTm n) :
       (transpose (vcatMat A (vcatMat B C b c N) a (b + c) N) ((a + b) + c) N) N ((a + b) + c) :=
     matEq_of_eq (by
       ipra_congr (transpose (var 0) (var 1) (var 2) : PTm 3) with
-        [.eqRefl (vcatMat A (vcatMat B C b c N) a (b + c) N), (ipra_add_assoc a b c).eqSymm, .eqRefl N])
+        [.eqRefl (vcatMat A (vcatMat B C b c N) a (b + c) N), (add_assoc a b c).eqSymm, .eqRefl N])
   have hT := matEq_trans h1 (matEq_trans h2
-    (matEq_trans (matEq_dim_congr (.eqRefl N) (ipra_add_assoc a b c).eqSymm h3) hRdim))
+    (matEq_trans (matEq_dim_congr (.eqRefl N) (add_assoc a b c).eqSymm h3) hRdim))
   exact matEq_trans (matEq_symm (transpose_transpose (vcatMat (vcatMat A B a b N) C (a + b) c N) ((a + b) + c) N))
     (matEq_trans (transpose_congr_matEq hT) (transpose_transpose (vcatMat A (vcatMat B C b c N) a (b + c) N) ((a + b) + c) N))
 
@@ -886,7 +555,7 @@ theorem blockDiagMat_assoc (A B C a b c : PTm n) :
       (blocks A (zeroMat a (b + c)) (zeroMat (b + c) a)
         (blocks B (zeroMat b c) (zeroMat c b) C b c b c) a (b + c) a (b + c))
       ((a + b) + c) ((a + b) + c) :=
-    matEq_dim_congr (ipra_add_assoc a b c).eqSymm (ipra_add_assoc a b c).eqSymm
+    matEq_dim_congr (add_assoc a b c).eqSymm (add_assoc a b c).eqSymm
       (matEq_trans (block_rows A (blockDiagMat B C b c) a (b + c))
         (matEq_vcatMat (matEq_hcatMat (matEq_refl A a a) (matEq_refl _ a (b + c)))
           (matEq_hcatMat (matEq_refl _ (b + c) a) (block_rows B C b c))))
@@ -894,7 +563,7 @@ theorem blockDiagMat_assoc (A B C a b c : PTm n) :
       (hcatMat (hcatMat A (zeroMat a b) a a b) (zeroMat a c) a (a + b) c)
       (hcatMat A (zeroMat a (b + c)) a a (b + c)) a ((a + b) + c) :=
     matEq_trans (hcatMat_assoc A (zeroMat a b) (zeroMat a c) a a b c)
-      (matEq_dim_congr (.eqRefl a) (ipra_add_assoc a b c).eqSymm
+      (matEq_dim_congr (.eqRefl a) (add_assoc a b c).eqSymm
         (matEq_hcatMat (matEq_refl A a a) (hcatMat_zeroMat a b c)))
   have hTopR : Γ ⊢[PRAAx] matEq
       (hcatMat (hcatMat (zeroMat b a) B b a b) (zeroMat b c) b (a + b) c)
@@ -931,7 +600,7 @@ theorem blockDiagMat_assoc (A B C a b c : PTm n) :
         (b + c) (a + (b + c)) :=
       matEq_of_eq (by
         ipra_congr (vcatMat (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5) with
-          [.eqRefl Rb, .eqRefl Rc, .eqRefl b, .eqRefl c, ipra_add_assoc a b c])
+          [.eqRefl Rb, .eqRefl Rc, .eqRefl b, .eqRefl c, add_assoc a b c])
     have hSubBot1 : Γ ⊢[PRAAx] _ := matEq_symm (interchange (zeroMat b a) (hcatMat B (zeroMat b c) b b c)
       (zeroMat c a) (hcatMat (zeroMat c b) C c b c) b c a (b + c))
     have hSubBot2 : Γ ⊢[PRAAx] _ := matEq_hcatMat (vcatMat_zeroMat (Γ := Γ) b c a)
@@ -939,7 +608,7 @@ theorem blockDiagMat_assoc (A B C a b c : PTm n) :
     have hSubBot' : Γ ⊢[PRAAx] matEq (vcatMat Rb Rc b c ((a + b) + c))
         (hcatMat (zeroMat (b + c) a) (blocks B (zeroMat b c) (zeroMat c b) C b c b c) (b + c) a (b + c))
         (b + c) ((a + b) + c) :=
-      matEq_dim_congr (.eqRefl (b + c)) (ipra_add_assoc a b c).eqSymm
+      matEq_dim_congr (.eqRefl (b + c)) (add_assoc a b c).eqSymm
         (matEq_trans hSubBot0 (matEq_trans hSubBot1 hSubBot2))
     have hMidOuter : Γ ⊢[PRAAx] matEq
         (vcatMat (hcatMat A (zeroMat a (b + c)) a a (b + c))
@@ -953,9 +622,9 @@ theorem blockDiagMat_assoc (A B C a b c : PTm n) :
         ipra_congr (vcatMat (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5) with
           [.eqRefl (hcatMat A (zeroMat a (b + c)) a a (b + c)),
            .eqRefl (hcatMat (zeroMat (b + c) a) (blocks B (zeroMat b c) (zeroMat c b) C b c b c) (b + c) a (b + c)),
-           .eqRefl a, .eqRefl (b + c), ipra_add_assoc a b c])
+           .eqRefl a, .eqRefl (b + c), add_assoc a b c])
     have hMid' := matEq_trans hv (matEq_trans hAssocV (matEq_trans
-      (matEq_dim_congr (ipra_add_assoc a b c).eqSymm (.eqRefl ((a + b) + c))
+      (matEq_dim_congr (add_assoc a b c).eqSymm (.eqRefl ((a + b) + c))
         (matEq_vcatMat (matEq_refl (hcatMat A (zeroMat a (b + c)) a a (b + c)) a ((a + b) + c)) hSubBot'))
       hMidOuter))
     dsimp only [blocks]
@@ -999,9 +668,9 @@ theorem det_swapped_hyperbolic_border (H Y Z G r k : PTm n) :
       matEq_of_eq (by
         ipra_congr (vcatMat (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5) with
           [.eqRefl (vcatMat R0 R1 r r N), .eqRefl R2, .eqRefl (r + r), .eqRefl k,
-           (ipra_add_assoc r r k).eqSymm])
-    exact matEq_trans (matEq_dim_congr (ipra_add_assoc r r k).eqSymm (ipra_add_assoc r r k).eqSymm hM1)
-      (matEq_trans (matEq_dim_congr (.eqRefl N') (ipra_add_assoc r r k).eqSymm
+           (add_assoc r r k).eqSymm])
+    exact matEq_trans (matEq_dim_congr (add_assoc r r k).eqSymm (add_assoc r r k).eqSymm hM1)
+      (matEq_trans (matEq_dim_congr (.eqRefl N') (add_assoc r r k).eqSymm
           (matEq_symm (vcatMat_assoc R0 R1 R2 r r k N)))
         hInnerCol)
   let P := blockDiagMat (shiftPermMat r r) (identityMat k) (r + r) k
@@ -1019,8 +688,8 @@ theorem det_swapped_hyperbolic_border (H Y Z G r k : PTm n) :
     have hSwap : Γ ⊢[PRAAx] matEq (matMul (shiftPermMat r r) (vcatMat R0 R1 r r N) (r + r) (r + r) N')
         (vcatMat R1 R0 r r N) (r + r) N' :=
       matEq_trans (matEq_of_eq (matMul_congr (.eqRefl (shiftPermMat r r)) (.eqRefl (vcatMat R0 R1 r r N))
-          (.eqRefl (r + r)) (.eqRefl (r + r)) (ipra_add_assoc r r k)))
-        (matEq_dim_congr (.eqRefl (r + r)) (ipra_add_assoc r r k).eqSymm (matEq_shiftPerm_vcat R0 R1 r r N))
+          (.eqRefl (r + r)) (.eqRefl (r + r)) (add_assoc r r k)))
+        (matEq_dim_congr (.eqRefl (r + r)) (add_assoc r r k).eqSymm (matEq_shiftPerm_vcat R0 R1 r r N))
     have hIdR2 : Γ ⊢[PRAAx] matEq (matMul (identityMat k) R2 k k N') R2 k N' :=
       matMul_id_left R2 k N'
     have hOuterCol : Γ ⊢[PRAAx] matEq (vcatMat (vcatMat R1 R0 r r N) R2 (r + r) k N')
@@ -1028,14 +697,14 @@ theorem det_swapped_hyperbolic_border (H Y Z G r k : PTm n) :
       matEq_of_eq (by
         ipra_congr (vcatMat (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5) with
           [.eqRefl (vcatMat R1 R0 r r N), .eqRefl R2, .eqRefl (r + r), .eqRefl k,
-           ipra_add_assoc r r k])
+           add_assoc r r k])
     have hPM3 : Γ ⊢[PRAAx] matEq (matMul P M N' N' N')
         (vcatMat (vcatMat R1 R0 r r N) R2 (r + r) k N) N N :=
-      matEq_dim_congr (ipra_add_assoc r r k) (ipra_add_assoc r r k)
+      matEq_dim_congr (add_assoc r r k) (add_assoc r r k)
         (matEq_trans hPM1 (matEq_trans hPM2 (matEq_trans (matEq_vcatMat hSwap hIdR2) hOuterCol)))
     have hReassoc : Γ ⊢[PRAAx] matEq (vcatMat (vcatMat R1 R0 r r N) R2 (r + r) k N)
         (vcatMat R1 (vcatMat R0 R2 r k N) r (r + k) N) N N :=
-      matEq_dim_congr (ipra_add_assoc r r k) (.eqRefl N) (vcatMat_assoc R1 R0 R2 r r k N)
+      matEq_dim_congr (add_assoc r r k) (.eqRefl N) (vcatMat_assoc R1 R0 R2 r r k N)
     have hLow : Γ ⊢[PRAAx] matEq (vcatMat R0 R2 r k N)
         (hcatMat (zeroMat (r + k) r) (blockLowerTri (identityMat r) Z G r k) (r + k) r (r + k))
         (r + k) N := by
@@ -1070,9 +739,9 @@ theorem det_swapped_hyperbolic_border (H Y Z G r k : PTm n) :
       (multiply (determinant (shiftPermMat r r) (r + r)) (determinant M N))
       (determinant G k) := by
     have hMdim : Γ ⊢[PRAAx] rationalEq (determinant M N) (determinant M N') :=
-      rationalEq_of_eq (determinant_congr (.eqRefl M) (ipra_add_assoc r r k).eqSymm)
+      rationalEq_of_eq (determinant_congr (.eqRefl M) (add_assoc r r k).eqSymm)
     have hPMdet := rationalEq_trans (rationalEq_symm (determinant_matMul (Γ := Γ) P M N'))
-      (rationalEq_trans (rationalEq_of_eq (determinant_congr (.eqRefl (matMul P M N' N' N')) (ipra_add_assoc r r k)))
+      (rationalEq_trans (rationalEq_of_eq (determinant_congr (.eqRefl (matMul P M N' N' N')) (add_assoc r r k)))
         (rationalEq_trans (determinant_congr_matEq _ _ N hP_mul_M) hDetRHS))
     exact rationalEq_trans (rationalEq_multiply_congr (rationalEq_symm hDetP) hMdim) hPMdet
   have hDetInvEq : Γ ⊢[PRAAx] rationalEq (determinant (shiftPermInvMat r r) (r + r))
@@ -1184,13 +853,13 @@ theorem det_wide_gram_matrix (J U D F P C π r k ρ : PTm n)
   let N := ((r + r) + k) + ρ
   let M_dim := r + (r + (k + ρ))
   have hDim : Γ ⊢[PRAAx] N ≐ M_dim :=
-    (ipra_add_assoc (r + r) k ρ).eqTrans (ipra_add_assoc r r (k + ρ))
+    (add_assoc (r + r) k ρ).eqTrans (add_assoc r r (k + ρ))
   have hColReassoc : Γ ⊢[PRAAx] matEq (hcatMat W P π ((r + r) + k) ρ)
       (hcatMat U (hcatMat D Z π r (k + ρ)) π r (r + (k + ρ))) π M_dim := by
     have p1 : Γ ⊢[PRAAx] _ := hcatMat_assoc (hcatMat U D π r r) F P π (r + r) k ρ
     have p2 : Γ ⊢[PRAAx] _ := hcatMat_assoc U D Z π r r (k + ρ)
     exact matEq_trans (matEq_dim_congr (.eqRefl π) hDim p1)
-      (matEq_dim_congr (.eqRefl π) (ipra_add_assoc r r (k + ρ)) p2)
+      (matEq_dim_congr (.eqRefl π) (add_assoc r r (k + ρ)) p2)
   have hDU : Γ ⊢[PRAAx] matEq (matMul (matMul (transpose D π r) J r π π) U r π r) (identityMat r) r r := by
     have t1 : Γ ⊢[PRAAx] _ := transpose_congr_matEq hUD
     have t2 : Γ ⊢[PRAAx] _ := matEq_trans (transpose_matMul (matMul (transpose U π r) J r π π) D r π r)
@@ -1231,7 +900,7 @@ theorem det_wide_gram_matrix (J U D F P C π r k ρ : PTm n)
         (matEq_refl Cρ ρ ρ)
     have e2 : Γ ⊢[PRAAx] _ := blockDiagMat_assoc (blockDiagMat (zeroMat r r) (zeroMat r r) r r)
       (zeroMat k k) Cρ (r + r) k ρ
-    have e3 : Γ ⊢[PRAAx] _ := matEq_dim_congr (ipra_add_assoc r r (k + ρ)) (ipra_add_assoc r r (k + ρ))
+    have e3 : Γ ⊢[PRAAx] _ := matEq_dim_congr (add_assoc r r (k + ρ)) (add_assoc r r (k + ρ))
       (blockDiagMat_assoc (zeroMat r r) (zeroMat r r) Ckρ r r (k + ρ))
     have e4 : Γ ⊢[PRAAx] matEq (blockDiagMat (zeroMat r r) (blockDiagMat (zeroMat r r) Ckρ r (k + ρ)) r (r + (k + ρ)))
         (blocks (zeroMat r r) (zeroMat r (r + (k + ρ))) (zeroMat (r + (k + ρ)) r)
@@ -1495,9 +1164,9 @@ theorem colSat_prim_isPrimitive (p F π σ : PTm n) (hp : Γ ⊢[PRAAx] prime p)
   have hLeft := colSatLeftInv_integral p F π σ hp hσπ
   have hLLinv := (rat_local_smith_unimodular_left p F π σ hp).andE₂.andE₂.andE₁
   have h0σ : Γ ⊢[PRAAx] le (zero + σ) π :=
-    le_congr (ipra_zero_add σ).eqSymm (.eqRefl π) hσπ
+    le_congr (zero_add σ).eqSymm (.eqRefl π) hσπ
   have hr_ss : Γ ⊢[PRAAx] le (zero + σ) σ :=
-    le_congr (ipra_zero_add σ).eqSymm (.eqRefl σ) (le_refl σ)
+    le_congr (zero_add σ).eqSymm (.eqRefl σ) (le_refl σ)
   have hmulRows : Γ ⊢[PRAAx] _ := matMul_subMat_rows (ratSmithL p F π σ) (ratSmithLinv p F π σ)
     zero σ π π π h0σ
   have hmulCols : Γ ⊢[PRAAx] _ := matMul_subMat_cols (subMat (ratSmithL p F π σ) zero zero σ π)
@@ -1509,7 +1178,7 @@ theorem colSat_prim_isPrimitive (p F π σ : PTm n) (hp : Γ ⊢[PRAAx] prime p)
       (subMat (matMul (ratSmithL p F π σ) (ratSmithLinv p F π σ) π π π) zero zero σ σ) σ σ :=
     matEq_trans (subMat_subMat (matMul (ratSmithL p F π σ) (ratSmithLinv p F π σ) π π π)
         zero zero σ π zero zero σ σ hr_ss h0σ)
-      (matEq_of_eq (subMat_congr (.eqRefl _) (ipra_add_zero zero) (ipra_add_zero zero)
+      (matEq_of_eq (subMat_congr (.eqRefl _) (add_zero zero) (add_zero zero)
         (.eqRefl σ) (.eqRefl σ)))
   have hsubId := matEq_subMat h0σ h0σ hLLinv
   have hId := matEq_subMat_identityMat σ π hσπ
@@ -1685,7 +1354,7 @@ theorem colSat_unimodular_extend (p X L π σ : PTm n) (hp : Γ ⊢[PRAAx] prime
   have hUinvU := (matMul_eq_one_comm p U Uinv π hp hUUinv).andE₂.andE₂
   have hCols : Γ ⊢[PRAAx] matEq (subMat U zero zero π σ) X π σ := by
     have h0σ : Γ ⊢[PRAAx] le (zero + σ) π :=
-      le_congr (ipra_zero_add σ).eqSymm (.eqRefl π) hσπ
+      le_congr (zero_add σ).eqSymm (.eqRefl π) hσπ
     have c1 : Γ ⊢[PRAAx] _ := matEq_symm (matMul_subMat_cols Linv (blockDiagMat D (identityMat d) σ d)
       π π zero σ π h0σ)
     have c2 : Γ ⊢[PRAAx] matEq (subMat (blockDiagMat D (identityMat d) σ d) zero zero π σ)
@@ -1697,7 +1366,7 @@ theorem colSat_unimodular_extend (p X L π σ : PTm n) (hp : Γ ⊢[PRAAx] prime
       have hSub : Δ ⊢[PRAAx] cell (subMat (blockDiagMat D₂ (identityMat d₂) σ₂ d₂) zero zero π₂ σ₂) (var 1) (var 0) ≐
           cell (blockDiagMat D₂ (identityMat d₂) σ₂ d₂) (var 1) (var 0) :=
         (subMat_at _ zero zero π₂ σ₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0).eqTrans
-          (cell_congr (.eqRefl _) (ipra_zero_add (var 1)) (ipra_zero_add (var 0)))
+          (cell_congr (.eqRefl _) (zero_add (var 1)) (zero_add (var 0)))
       have hDim₂ : Δ ⊢[PRAAx] σ₂ + d₂ ≐ π₂ := by
         simpa only [Δ, σ₂, d₂, π₂, Fm.shift, List.map_map, Function.comp_apply, Fm.subst_eq,
           PTm.subst_add, Syn.shift] using hDim.shift.shift.wk.wk
@@ -1771,17 +1440,17 @@ private theorem subMat_top_vcat_add_zero {C1 C2 B a b N : PTm n}
     simpa only [Δ, B₂, a₂, N₂, Fm.shift, List.map_map, Function.comp_apply, subst_matEq,
       subst_subMat, subst_zeroMat, ConciseIPRA.PTm.subst_zero, Syn.shift] using hB0.shift.shift.wk.wk
   have h1sum : Δ ⊢[PRAAx] lt (var 1) (a₂ + b₂) :=
-    lt_of_lt_of_le (Prf.hyp1 : Δ ⊢[PRAAx] lt (var 1) a₂) (ipra_le_add_right a₂ b₂)
+    lt_of_lt_of_le (Prf.hyp1 : Δ ⊢[PRAAx] lt (var 1) a₂) (le_add_right a₂ b₂)
   have hSub : Δ ⊢[PRAAx] cell (subMat (matAdd (vcatMat C1₂ C2₂ a₂ b₂ N₂) B₂ (a₂ + b₂) N₂) zero zero a₂ N₂) (var 1) (var 0) ≐
       add (cell (vcatMat C1₂ C2₂ a₂ b₂ N₂) (var 1) (var 0)) (cell B₂ (var 1) (var 0)) :=
     ((subMat_at (matAdd (vcatMat C1₂ C2₂ a₂ b₂ N₂) B₂ (a₂ + b₂) N₂) zero zero a₂ N₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0).eqTrans
-      (cell_congr (.eqRefl _) (ipra_zero_add (var 1)) (ipra_zero_add (var 0)))).eqTrans
+      (cell_congr (.eqRefl _) (zero_add (var 1)) (zero_add (var 0)))).eqTrans
       (matAdd_at (vcatMat C1₂ C2₂ a₂ b₂ N₂) B₂ (a₂ + b₂) N₂ (var 1) (var 0) h1sum Prf.hyp0)
   have hC1cell : Δ ⊢[PRAAx] cell (vcatMat C1₂ C2₂ a₂ b₂ N₂) (var 1) (var 0) ≐ cell C1₂ (var 1) (var 0) :=
     vcatMat_top C1₂ C2₂ a₂ b₂ N₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0
   have hBsub : Δ ⊢[PRAAx] cell B₂ (var 1) (var 0) ≐ cell (subMat B₂ zero zero a₂ N₂) (var 1) (var 0) :=
     ((subMat_at B₂ zero zero a₂ N₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0).eqTrans
-      (cell_congr (.eqRefl _) (ipra_zero_add (var 1)) (ipra_zero_add (var 0)))).eqSymm
+      (cell_congr (.eqRefl _) (zero_add (var 1)) (zero_add (var 0)))).eqSymm
   have hB0cell : Δ ⊢[PRAAx] rationalEq (cell (subMat B₂ zero zero a₂ N₂) (var 1) (var 0)) scalarZero :=
     rationalEq_trans (matEq_at hB₂ Prf.hyp1 Prf.hyp0)
       (rationalEq_of_eq (zeroMat_at a₂ N₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0))
@@ -1806,17 +1475,17 @@ theorem hasFullColRank_of_bordered_gram_nz (p J F P c π σ ρ : PTm n) (hp : Γ
       (matMul G Ginv1 (σ + ρ) (σ + ρ) σ)
       (vcatMat (identityMat σ) (zeroMat ρ σ) σ ρ σ) (σ + ρ) σ := by
     have p1 : Γ ⊢[PRAAx] _ := matMul_subMat_cols G Ginv (σ + ρ) (σ + ρ) zero σ (σ + ρ)
-      (le_congr (ipra_zero_add σ).eqSymm (.eqRefl (σ + ρ)) (ipra_le_add_right σ ρ))
+      (le_congr (zero_add σ).eqSymm (.eqRefl (σ + ρ)) (le_add_right σ ρ))
     have p2 : Γ ⊢[PRAAx] _ := matEq_subMat
-      (le_congr (ipra_zero_add (σ + ρ)).eqSymm (.eqRefl (σ + ρ)) (le_refl (σ + ρ)))
-      (le_congr (ipra_zero_add σ).eqSymm (.eqRefl (σ + ρ)) (ipra_le_add_right σ ρ)) hGGinv
+      (le_congr (zero_add (σ + ρ)).eqSymm (.eqRefl (σ + ρ)) (le_refl (σ + ρ)))
+      (le_congr (zero_add σ).eqSymm (.eqRefl (σ + ρ)) (le_add_right σ ρ)) hGGinv
     have hIdCols : Γ ⊢[PRAAx] matEq (subMat (identityMat (σ + ρ)) zero zero (σ + ρ) σ)
         (vcatMat (identityMat σ) (zeroMat ρ σ) σ ρ σ) (σ + ρ) σ := by
       have r1 : Γ ⊢[PRAAx] _ := matEq_subMat_hcat_left (vcatMat (identityMat σ) (zeroMat ρ σ) σ ρ σ)
         (vcatMat (zeroMat σ ρ) (identityMat ρ) σ ρ ρ) (σ + ρ) σ ρ
       have r2 : Γ ⊢[PRAAx] _ := matEq_subMat
-        (le_congr (ipra_zero_add (σ + ρ)).eqSymm (.eqRefl (σ + ρ)) (le_refl (σ + ρ)))
-        (le_congr (ipra_zero_add σ).eqSymm (.eqRefl (σ + ρ)) (ipra_le_add_right σ ρ))
+        (le_congr (zero_add (σ + ρ)).eqSymm (.eqRefl (σ + ρ)) (le_refl (σ + ρ)))
+        (le_congr (zero_add σ).eqSymm (.eqRefl (σ + ρ)) (le_add_right σ ρ))
         (matEq_trans (matEq_identityMat_blockDiag σ ρ)
           (matEq_trans (block_rows (identityMat σ) (identityMat ρ) σ ρ)
             (matEq_symm (interchange (identityMat σ) (zeroMat σ ρ) (zeroMat ρ σ) (identityMat ρ) σ ρ σ ρ))))
@@ -1825,14 +1494,14 @@ theorem hasFullColRank_of_bordered_gram_nz (p J F P c π σ ρ : PTm n) (hp : Γ
   have h11 : Γ ⊢[PRAAx] matEq (matMul (subMat G zero zero σ (σ + ρ)) Ginv1 σ (σ + ρ) σ)
       (identityMat σ) σ σ :=
     matEq_trans (matMul_subMat_rows G Ginv1 zero σ (σ + ρ) (σ + ρ) σ
-        (le_congr (ipra_zero_add σ).eqSymm (.eqRefl (σ + ρ)) (ipra_le_add_right σ ρ)))
-      (matEq_trans (matEq_subMat (le_congr (ipra_zero_add σ).eqSymm (.eqRefl (σ + ρ)) (ipra_le_add_right σ ρ))
-          (le_congr (ipra_zero_add σ).eqSymm (.eqRefl σ) (le_refl σ)) hZ_right)
+        (le_congr (zero_add σ).eqSymm (.eqRefl (σ + ρ)) (le_add_right σ ρ)))
+      (matEq_trans (matEq_subMat (le_congr (zero_add σ).eqSymm (.eqRefl (σ + ρ)) (le_add_right σ ρ))
+          (le_congr (zero_add σ).eqSymm (.eqRefl σ) (le_refl σ)) hZ_right)
         (matEq_subMat_vcat_top (identityMat σ) (zeroMat ρ σ) σ ρ σ))
   have hC1_zero : Γ ⊢[PRAAx] matEq (subMat (blockDiagMat (zeroMat σ σ) (scaleMat c (identityMat ρ) ρ ρ) σ ρ)
       zero zero σ (σ + ρ)) (zeroMat σ (σ + ρ)) σ (σ + ρ) :=
-    matEq_trans (matEq_subMat (le_congr (ipra_zero_add σ).eqSymm (.eqRefl (σ + ρ)) (ipra_le_add_right σ ρ))
-        (le_congr (ipra_zero_add (σ + ρ)).eqSymm (.eqRefl (σ + ρ)) (le_refl (σ + ρ)))
+    matEq_trans (matEq_subMat (le_congr (zero_add σ).eqSymm (.eqRefl (σ + ρ)) (le_add_right σ ρ))
+        (le_congr (zero_add (σ + ρ)).eqSymm (.eqRefl (σ + ρ)) (le_refl (σ + ρ)))
         (block_rows (zeroMat σ σ) (scaleMat c (identityMat ρ) ρ ρ) σ ρ))
       (matEq_trans (matEq_subMat_vcat_top (hcatMat (zeroMat σ σ) (zeroMat σ ρ) σ σ ρ)
           (hcatMat (zeroMat ρ σ) (scaleMat c (identityMat ρ) ρ ρ) ρ σ ρ) σ ρ (σ + ρ))
@@ -1853,8 +1522,8 @@ theorem hasFullColRank_of_bordered_gram_nz (p J F P c π σ ρ : PTm n) (hp : Γ
     have g1 : Γ ⊢[PRAAx] matEq (subMat G zero zero σ (σ + ρ))
         (subMat (matAdd (vcatMat T1 T2 σ ρ (σ + ρ)) Bmat (σ + ρ) (σ + ρ)) zero zero σ (σ + ρ))
         σ (σ + ρ) :=
-      matEq_subMat (le_congr (ipra_zero_add σ).eqSymm (.eqRefl (σ + ρ)) (ipra_le_add_right σ ρ))
-        (le_congr (ipra_zero_add (σ + ρ)).eqSymm (.eqRefl (σ + ρ)) (le_refl (σ + ρ)))
+      matEq_subMat (le_congr (zero_add σ).eqSymm (.eqRefl (σ + ρ)) (le_add_right σ ρ))
+        (le_congr (zero_add (σ + ρ)).eqSymm (.eqRefl (σ + ρ)) (le_refl (σ + ρ)))
         (matAdd_congr_matEq hZJT (matEq_refl Bmat (σ + ρ) (σ + ρ)))
     exact matEq_trans g1 (subMat_top_vcat_add_zero hC1_zero)
   let Rcol := matMul (matMul J Z π π (σ + ρ)) Ginv1 π (σ + ρ) σ
@@ -1950,7 +1619,7 @@ theorem orthBasis_unimodular (p J Jinv F n' l σ τ : PTm n) (hp : Γ ⊢[PRAAx]
   let Q := matMul Jinv (transpose r σ π) π π σ
   let B := orthBasisMat p Jinv F n' σ τ
   let B' := orthBasisInv p J Jinv F l σ τ
-  have hσπ : Γ ⊢[PRAAx] le σ π := ipra_le_add_right σ τ
+  have hσπ : Γ ⊢[PRAAx] le σ π := le_add_right σ τ
   have hJInt := hJ.andE₁
   have hJinvInt := hJ.andE₂.andE₁
   have hJJinv := hJ.andE₂.andE₂.andE₁
@@ -2021,7 +1690,7 @@ theorem exists_mulVec_eq_of_orthogonal (p J Jinv F n' l X σ τ b : PTm n)
   let P := matMul (transpose Fprim π σ) J σ π π
   let Q := matMul Jinv (transpose r σ π) π π σ
   let L2 := matSub l (matMul (matMul l Q τ π σ) P τ σ π) τ π
-  have hσπ : Γ ⊢[PRAAx] le σ π := ipra_le_add_right σ τ
+  have hσπ : Γ ⊢[PRAAx] le σ π := le_add_right σ τ
   have hUnim := orthBasis_unimodular p J Jinv F n' l σ τ hp hJ hrank hn hFn
   have hBB' := hUnim.andE₂.andE₂.andE₁
   have hJJinv := hJ.andE₂.andE₂.andE₁
