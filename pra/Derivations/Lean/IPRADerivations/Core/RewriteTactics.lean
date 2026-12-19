@@ -6,8 +6,7 @@ import IPRADerivations.Core.Definitions
 /-!
 # Template-free rewriting, transport, and congruence tactics
 
-This leaf module introduces zero-fan-out equality-rewriting and congruence
-tactics built on top of `eqSubstPairs_of_eq`, `eqCongrPairs`, and `ipra_lc`:
+These rewriting and congruence tactics build on `eqSubstPairs_of_eq`, `eqCongrPairs`, and `ipra_lc`:
 
 * `subst_vecCons`, `subst_vecEmpty`, `eqCongrPairs_of_eq`: vector-literal
   substitution helpers and equality-normalized term congruence;
@@ -201,45 +200,50 @@ def mkBVarFin (nBase : Expr) (depth j : Nat) : MetaM Expr := do
   let finTy := mkApp (mkConst ``Fin) effN
   mkAppOptM ``OfNat.ofNat #[some finTy, some (mkRawNatLit j), none]
 
-partial def materialize (k : Nat) (t : Tmpl) (depth : Nat := 0) : MetaM Expr := do
-  let effK ← mkAddN (mkNatLit k) depth
-  let ptmK := mkApp (mkConst ``LeanProofs.ConciseIPRA.PTm) effK
-  let ztK := mkApp (mkConst ``LeanProofs.IPRA.ZT) effK
-  let fmK := mkApp2 (mkConst ``LeanProofs.ConciseIPRA.Fm) (mkConst ``LeanProofs.ConciseIPRA.PTm) effK
+private def templateVar (arity : Expr) (idx : Nat) : MetaM Expr := do
+  let jFin ← mkBVarFin arity 0 idx
+  mkAppOptM ``LeanProofs.ConciseIPRA.Syn.var
+    #[some (mkConst ``LeanProofs.ConciseIPRA.PTm), none, some arity, some jFin]
+
+/-- Rebuild a template at arity `n`. The slot callback receives the arity
+under the current binders and the slot index. Bound variables always refer
+to the rebuilt formula, independently of how the caller fills free slots. -/
+partial def instantiateTemplate (n : Expr) (slot : Expr → Nat → MetaM Expr)
+    (t : Tmpl) (depth : Nat := 0) : MetaM Expr := do
+  let effN ← mkAddN n depth
+  let ptmN := mkApp (mkConst ``LeanProofs.ConciseIPRA.PTm) effN
+  let ztN := mkApp (mkConst ``LeanProofs.IPRA.ZT) effN
+  let fmN := mkApp2 (mkConst ``LeanProofs.ConciseIPRA.Fm) (mkConst ``LeanProofs.ConciseIPRA.PTm) effN
   match t with
-  | .slot idx =>
-    let finTy := mkApp (mkConst ``Fin) effK
-    let jFin ← mkAppOptM ``OfNat.ofNat #[some finTy, some (mkRawNatLit idx), none]
-    mkAppOptM ``LeanProofs.ConciseIPRA.Syn.var
-      #[some (mkConst ``LeanProofs.ConciseIPRA.PTm), none, some effK, some jFin]
-  | .bvar idx =>
-    let jFin ← mkBVarFin (mkNatLit k) depth idx
-    mkAppOptM ``LeanProofs.ConciseIPRA.Syn.var
-      #[some (mkConst ``LeanProofs.ConciseIPRA.PTm), none, some effK, some jFin]
+  | .slot idx => slot effN idx
+  | .bvar idx => templateVar effN idx
   | .all body =>
-    let bE ← materialize k body (depth + 1)
+    let bE ← instantiateTemplate n slot body (depth + 1)
     mkAppOptM ``LeanProofs.ConciseIPRA.Fm.all
-      #[some (mkConst ``LeanProofs.ConciseIPRA.PTm), some effK, some bE]
+      #[some (mkConst ``LeanProofs.ConciseIPRA.PTm), some effN, some bE]
   | .ex body =>
-    let bE ← materialize k body (depth + 1)
+    let bE ← instantiateTemplate n slot body (depth + 1)
     mkAppOptM ``LeanProofs.ConciseIPRA.Fm.ex
-      #[some (mkConst ``LeanProofs.ConciseIPRA.PTm), some effK, some bE]
-  | .vecEmpty =>
-    mkAppOptM ``Matrix.vecEmpty #[some ptmK]
-  | .vecCons hd tl =>
-    let hdE ← materialize k hd depth
-    let tlE ← materialize k tl depth
-    mkAppM ``Matrix.vecCons #[hdE, tlE]
+      #[some (mkConst ``LeanProofs.ConciseIPRA.PTm), some effN, some bE]
+  | .vecEmpty => mkAppOptM ``Matrix.vecEmpty #[some ptmN]
+  | .vecCons h tl =>
+    let hE ← instantiateTemplate n slot h depth
+    let tlE ← instantiateTemplate n slot tl depth
+    mkAppM ``Matrix.vecCons #[hE, tlE]
   | .app fn specs =>
     let optArgs ← specs.mapM fun
       | .infer => pure none
-      | .arity => pure (some effK)
-      | .tyTm => pure (some ptmK)
-      | .tyZt => pure (some ztK)
-      | .tyFm => pure (some fmK)
+      | .arity => pure (some effN)
+      | .tyTm => pure (some ptmN)
+      | .tyZt => pure (some ztN)
+      | .tyFm => pure (some fmN)
       | .fixed e => pure (some e)
-      | .sub inner => do pure (some (← materialize k inner depth))
+      | .sub s => do pure (some (← instantiateTemplate n slot s depth))
     mkAppOptM fn optArgs
+
+/-- Leave the free slots as variables for the congruence proof. -/
+def materialize (k : Nat) (t : Tmpl) (depth : Nat := 0) : MetaM Expr :=
+  instantiateTemplate (mkNatLit k) templateVar t depth
 
 def parsePrfGoal (goal : MVarId) : MetaM (Expr × Expr × Expr × Expr) :=
   goal.withContext do
@@ -1165,22 +1169,25 @@ private def matchPatternOnce? (pat sub : Expr) : RwM Bool := do
     mctxSt.restore
     return false
 
-private partial def rwVecLiteral (onTm : Expr → RwM Tmpl) (v : Expr) : RwM (Option Tmpl) := do
+private partial def templateVecLiteral {σ : Type}
+    (onTm : Expr → StateRefT σ MetaM Tmpl) (v : Expr) : StateRefT σ MetaM (Option Tmpl) := do
   if v.isAppOfArity ``Matrix.vecEmpty 1 then
     return some .vecEmpty
   else if v.isAppOfArity ``Matrix.vecCons 4 then
     let a := v.getAppArgs
     let ht ← onTm a[2]!
-    let some tt ← rwVecLiteral onTm a[3]! | return none
+    let some tt ← templateVecLiteral onTm a[3]! | return none
     return some (.vecCons ht tt)
   else
     return none
 
-private def rwClassifyApp (e : Expr)
-    (onTm : Expr → RwM Tmpl)
-    (onZt : Expr → RwM Tmpl)
-    (onFm : Expr → RwM Tmpl) : RwM (Option Tmpl) := do
-  let st ← get
+/-- Classify a term or formula application at arity `n`. The callbacks build
+the child templates in the caller's state. The caller decides which changes
+to retain when a child fails to match. -/
+def classifyTemplateApp {σ : Type} (n e : Expr)
+    (onTm : Expr → StateRefT σ MetaM Tmpl)
+    (onZt : Expr → StateRefT σ MetaM Tmpl)
+    (onFm : Expr → StateRefT σ MetaM Tmpl) : StateRefT σ MetaM (Option Tmpl) := do
   let fn := e.getAppFn
   let some fnName := fn.constName? | return none
   if isOpaqueSyntaxHead fnName then return none
@@ -1208,7 +1215,7 @@ private def rwClassifyApp (e : Expr)
       else if pDecl.binderInfo.isInstImplicit then
         depVars := depVars.insert param.fvarId!
         specs := specs.push .infer
-      else if let some tyKind ← classifyTypeArg st.n arg then
+      else if let some tyKind ← classifyTypeArg n arg then
         depVars := depVars.insert param.fvarId!
         hasArityDep := true
         match tyKind with
@@ -1217,7 +1224,7 @@ private def rwClassifyApp (e : Expr)
         | .fm => specs := specs.push .tyFm
         | .other => return none
       else
-        let argKind ← classifyExprType st.n (← inferType arg)
+        let argKind ← classifyExprType n (← inferType arg)
         match argKind with
         | .tm =>
           depVars := depVars.insert param.fvarId!
@@ -1229,9 +1236,9 @@ private def rwClassifyApp (e : Expr)
           depVars := depVars.insert param.fvarId!
           specs := specs.push (.sub (← onFm arg))
         | .other =>
-          if ← isPTmVecLiteral st.n arg then
+          if ← isPTmVecLiteral n arg then
             depVars := depVars.insert param.fvarId!
-            let some vt ← rwVecLiteral onTm arg | return none
+            let some vt ← templateVecLiteral onTm arg | return none
             specs := specs.push (.sub vt)
           else
             if hasAnyFVar depVars pDecl.type then return none
@@ -1250,7 +1257,7 @@ private partial def rwGoTm (pat e : Expr) : RwM Tmpl := do
   if ← matchPatternOnce? pat e then
     return .slot 0
   let ck ← get
-  if let some res ← rwClassifyApp e (rwGoTm pat) (rwGoZt pat) (rwGoFm pat) then
+  if let some res ← classifyTemplateApp ck.n e (rwGoTm pat) (rwGoZt pat) (rwGoFm pat) then
     if (← get).foundCount > ck.foundCount then
       return res
   set ck
@@ -1258,12 +1265,12 @@ private partial def rwGoTm (pat e : Expr) : RwM Tmpl := do
 
 private partial def rwGoZt (pat e : Expr) : RwM Tmpl := do
   let ck ← get
-  if let some res ← rwClassifyApp e (rwGoTm pat) (rwGoZt pat) (rwGoFm pat) then
+  if let some res ← classifyTemplateApp ck.n e (rwGoTm pat) (rwGoZt pat) (rwGoFm pat) then
     if (← get).foundCount > ck.foundCount then
       return res
   set ck
   let eW ← whnfR e
-  if let some res ← rwClassifyApp eW (rwGoTm pat) (rwGoZt pat) (rwGoFm pat) then
+  if let some res ← classifyTemplateApp ck.n eW (rwGoTm pat) (rwGoZt pat) (rwGoFm pat) then
     if (← get).foundCount > ck.foundCount then
       return res
   set ck
@@ -1274,63 +1281,30 @@ private partial def rwGoZt (pat e : Expr) : RwM Tmpl := do
   return .app ``LeanProofs.IPRA.ZT.mk #[.arity, .sub posT, .sub negT]
 
 private partial def rwGoFm (pat e : Expr) : RwM Tmpl := do
-  let st ← get
   let ck ← get
-  if let some res ← rwClassifyApp e (rwGoTm pat) (rwGoZt pat) (rwGoFm pat) then
+  if let some res ← classifyTemplateApp ck.n e (rwGoTm pat) (rwGoZt pat) (rwGoFm pat) then
     return res
   set ck
   if e.isAppOfArity ``LeanProofs.ConciseIPRA.Fm.all 3 ||
      e.isAppOfArity ``LeanProofs.ConciseIPRA.Fm.ex 3 then
-    if let some tmpl ← liftM (rearityClosedFm st.n st.n 0 e) then
+    if let some tmpl ← liftM (rearityClosedFm ck.n ck.n 0 e) then
       return tmpl
   if let some e' ← unfoldLocalLetOnce? e then
-    if let some res ← rwClassifyApp e' (rwGoTm pat) (rwGoZt pat) (rwGoFm pat) then
+    if let some res ← classifyTemplateApp ck.n e' (rwGoTm pat) (rwGoZt pat) (rwGoFm pat) then
       return res
     set ck
     if e'.isAppOfArity ``LeanProofs.ConciseIPRA.Fm.all 3 ||
        e'.isAppOfArity ``LeanProofs.ConciseIPRA.Fm.ex 3 then
-      if let some tmpl ← liftM (rearityClosedFm st.n st.n 0 e') then
+      if let some tmpl ← liftM (rearityClosedFm ck.n ck.n 0 e') then
         return tmpl
   throwError "ipra_rw: cannot traverse formula `{e}`"
 
 end
 
-private partial def instTmplWithRepl (n repl : Expr) (others : Array Expr) (t : Tmpl)
-    (depth : Nat := 0) : MetaM Expr := do
-  let effN ← mkAddN n depth
-  let ptmN := mkApp (mkConst ``LeanProofs.ConciseIPRA.PTm) effN
-  let ztN := mkApp (mkConst ``LeanProofs.IPRA.ZT) effN
-  let fmN := mkApp2 (mkConst ``LeanProofs.ConciseIPRA.Fm) (mkConst ``LeanProofs.ConciseIPRA.PTm) effN
-  match t with
-  | .slot 0 => pure repl
-  | .slot (i + 1) => pure others[i]!
-  | .bvar idx =>
-    let jFin ← mkBVarFin n depth idx
-    mkAppOptM ``LeanProofs.ConciseIPRA.Syn.var
-      #[some (mkConst ``LeanProofs.ConciseIPRA.PTm), none, some effN, some jFin]
-  | .all body =>
-    let bE ← instTmplWithRepl n repl others body (depth + 1)
-    mkAppOptM ``LeanProofs.ConciseIPRA.Fm.all
-      #[some (mkConst ``LeanProofs.ConciseIPRA.PTm), some effN, some bE]
-  | .ex body =>
-    let bE ← instTmplWithRepl n repl others body (depth + 1)
-    mkAppOptM ``LeanProofs.ConciseIPRA.Fm.ex
-      #[some (mkConst ``LeanProofs.ConciseIPRA.PTm), some effN, some bE]
-  | .vecEmpty => mkAppOptM ``Matrix.vecEmpty #[some ptmN]
-  | .vecCons h tl =>
-    let hE ← instTmplWithRepl n repl others h depth
-    let tlE ← instTmplWithRepl n repl others tl depth
-    mkAppM ``Matrix.vecCons #[hE, tlE]
-  | .app fn specs =>
-    let optArgs ← specs.mapM fun
-      | .infer => pure none
-      | .arity => pure (some effN)
-      | .tyTm => pure (some ptmN)
-      | .tyZt => pure (some ztN)
-      | .tyFm => pure (some fmN)
-      | .fixed e => pure (some e)
-      | .sub s => do pure (some (← instTmplWithRepl n repl others s depth))
-    mkAppOptM fn optArgs
+private def instTmplWithRepl (n repl : Expr) (others : Array Expr) (t : Tmpl) : MetaM Expr :=
+  instantiateTemplate n (fun _ i => match i with
+    | 0 => pure repl
+    | j + 1 => pure others[j]!) t
 
 inductive RwStepResult where
   | applied (newFm : Expr)

@@ -175,6 +175,13 @@ theorem pair_simp_pairVector {n : ℕ} {Γ : List (Fm PTm n)} (a b c : PTm n) :
         sndT (sndT (pairVector 2 ![a, b, c]))) ≐ (a + b + c) := by
   ipra_pair_simp
 
+/-- Pair reduction inside a literal argument vector in a local derivation. -/
+theorem pair_simp_app_vector {n : ℕ} {Γ : List (Fm PTm n)} (a b c : PTm n)
+    (h : Γ ⊢[PRAAx] PTm.app sampleF ![fstT (pairT a b), sndT (pairT a b)] ≐ c) :
+    Γ ⊢[PRAAx] PTm.app sampleF ![a, b] ≐ c := by
+  ipra_pair_simp at h
+  exact h
+
 theorem eval_pairVectorField_lookup {n : ℕ} {Γ : List (Fm PTm n)} (a b c : PTm n) :
     Γ ⊢[PRAAx] pairVectorField 2 (pairVector 2 ![a, b, c]) 1 ≐ b := by
   ipra_eval

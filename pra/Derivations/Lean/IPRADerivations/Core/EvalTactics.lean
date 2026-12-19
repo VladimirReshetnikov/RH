@@ -66,41 +66,8 @@ private def splitEvalUserArgs (userLs : Array (TSyntax ``Lean.Parser.Tactic.simp
       nonDefs := nonDefs.push s
   return (defs, nonDefs)
 
-private partial def instSlotsRHS (n : Expr) (vals : Array Expr) (t : Tmpl) (depth : Nat := 0) :
-    MetaM Expr := do
-  let effN ← mkAddN n depth
-  let ptmN := mkApp (mkConst ``LeanProofs.ConciseIPRA.PTm) effN
-  let ztN := mkApp (mkConst ``LeanProofs.IPRA.ZT) effN
-  let fmN := mkApp2 (mkConst ``LeanProofs.ConciseIPRA.Fm) (mkConst ``LeanProofs.ConciseIPRA.PTm) effN
-  match t with
-  | .slot idx => pure vals[idx]!
-  | .bvar idx =>
-    let jFin ← mkBVarFin n depth idx
-    mkAppOptM ``LeanProofs.ConciseIPRA.Syn.var
-      #[some (mkConst ``LeanProofs.ConciseIPRA.PTm), none, some effN, some jFin]
-  | .all body =>
-    let bE ← instSlotsRHS n vals body (depth + 1)
-    mkAppOptM ``LeanProofs.ConciseIPRA.Fm.all
-      #[some (mkConst ``LeanProofs.ConciseIPRA.PTm), some effN, some bE]
-  | .ex body =>
-    let bE ← instSlotsRHS n vals body (depth + 1)
-    mkAppOptM ``LeanProofs.ConciseIPRA.Fm.ex
-      #[some (mkConst ``LeanProofs.ConciseIPRA.PTm), some effN, some bE]
-  | .vecEmpty => mkAppOptM ``Matrix.vecEmpty #[some ptmN]
-  | .vecCons h tl =>
-    let hE ← instSlotsRHS n vals h depth
-    let tlE ← instSlotsRHS n vals tl depth
-    mkAppM ``Matrix.vecCons #[hE, tlE]
-  | .app fn specs =>
-    let optArgs ← specs.mapM fun
-      | .infer => pure none
-      | .arity => pure (some effN)
-      | .tyTm => pure (some ptmN)
-      | .tyZt => pure (some ztN)
-      | .tyFm => pure (some fmN)
-      | .fixed e => pure (some e)
-      | .sub s => do pure (some (← instSlotsRHS n vals s depth))
-    mkAppOptM fn optArgs
+private def instSlotsRHS (n : Expr) (vals : Array Expr) (t : Tmpl) : MetaM Expr :=
+  instantiateTemplate n (fun _ i => pure vals[i]!) t
 
 private def isDefEqSlot (a b : Expr) : MetaM Bool := do
   if a == b then return true
@@ -290,80 +257,6 @@ private def allocPairRefl (e : Expr) : PairM Nat := do
       some st.n, some st.Γ, some e]
   findOrAddPairSlot e e refl false
 
-private partial def collectVecLiteral (onTm : Expr → PairM Tmpl) (v : Expr) : PairM (Option Tmpl) := do
-  if v.isAppOfArity ``Matrix.vecEmpty 1 then
-    return some .vecEmpty
-  else if v.isAppOfArity ``Matrix.vecCons 4 then
-    let a := v.getAppArgs
-    let ht ← onTm a[2]!
-    let some tt ← collectVecLiteral onTm a[3]! | return none
-    return some (.vecCons ht tt)
-  else
-    return none
-
-private def collectClassifyApp (e : Expr)
-    (onTm : Expr → PairM Tmpl)
-    (onZt : Expr → PairM Tmpl)
-    (onFm : Expr → PairM Tmpl) : PairM (Option Tmpl) := do
-  let st ← get
-  let fn := e.getAppFn
-  let some fnName := fn.constName? | return none
-  if isOpaqueSyntaxHead fnName then return none
-  let args := e.getAppArgs
-  if fnName == ``LeanProofs.IPRA.ZT.pos || fnName == ``LeanProofs.IPRA.ZT.neg then
-    if let some last := args.back? then
-      if last.getAppFn.constName?.isNone then
-        return none
-  let fnConst ← getConstInfo fnName
-  let fnTy := fnConst.instantiateTypeLevelParams fn.constLevels!
-  forallBoundedTelescope fnTy (some args.size) fun params body => do
-    if params.size != args.size then return none
-    let arityParam? ← findArityParam? params body
-    let mut hasArityDep := arityParam?.isSome
-    let mut depVars : FVarIdSet := {}
-    if let some ap := arityParam? then
-      depVars := depVars.insert ap
-    let mut specs : Array TmplArg := #[]
-    for i in [:args.size] do
-      let param := params[i]!
-      let arg := args[i]!
-      let pDecl ← param.fvarId!.getDecl
-      if some param.fvarId! == arityParam? then
-        specs := specs.push .arity
-      else if pDecl.binderInfo.isInstImplicit then
-        depVars := depVars.insert param.fvarId!
-        specs := specs.push .infer
-      else if let some tyKind ← classifyTypeArg st.n arg then
-        depVars := depVars.insert param.fvarId!
-        hasArityDep := true
-        match tyKind with
-        | .tm => specs := specs.push .tyTm
-        | .zt => specs := specs.push .tyZt
-        | .fm => specs := specs.push .tyFm
-        | .other => return none
-      else
-        let argKind ← classifyExprType st.n (← inferType arg)
-        match argKind with
-        | .tm =>
-          depVars := depVars.insert param.fvarId!
-          specs := specs.push (.sub (← onTm arg))
-        | .zt =>
-          depVars := depVars.insert param.fvarId!
-          specs := specs.push (.sub (← onZt arg))
-        | .fm =>
-          depVars := depVars.insert param.fvarId!
-          specs := specs.push (.sub (← onFm arg))
-        | .other =>
-          if ← isPTmVecLiteral st.n arg then
-            depVars := depVars.insert param.fvarId!
-            let some vt ← collectVecLiteral onTm arg | return none
-            specs := specs.push (.sub vt)
-          else
-            if hasAnyFVar depVars pDecl.type then return none
-            specs := specs.push (.fixed arg)
-    unless hasArityDep do return none
-    return some (.app fnName specs)
-
 private def tmLeafSlot (e : Expr) : PairM Tmpl := do
   if let some (val, pf) ← reduceProj? e then
     return .slot (← findOrAddPairSlot e val pf true)
@@ -375,7 +268,7 @@ private partial def collectTm (e : Expr) : PairM Tmpl := do
   if let some (val, pf) ← reduceProj? e then
     return .slot (← findOrAddPairSlot e val pf true)
   let ck ← get
-  if let some res ← collectClassifyApp e collectTm collectZt collectFm then
+  if let some res ← classifyTemplateApp ck.n e collectTm collectZt collectFm then
     if (← get).changedCount > ck.changedCount then
       return res
   modify fun s => { s with slots := ck.slots, changedCount := ck.changedCount }
@@ -383,12 +276,12 @@ private partial def collectTm (e : Expr) : PairM Tmpl := do
 
 private partial def collectZt (e : Expr) : PairM Tmpl := do
   let ck ← get
-  if let some res ← collectClassifyApp e collectTm collectZt collectFm then
+  if let some res ← classifyTemplateApp ck.n e collectTm collectZt collectFm then
     if (← get).changedCount > ck.changedCount then
       return res
   modify fun s => { s with slots := ck.slots, changedCount := ck.changedCount }
   let eW ← whnfR e
-  if let some res ← collectClassifyApp eW collectTm collectZt collectFm then
+  if let some res ← classifyTemplateApp ck.n eW collectTm collectZt collectFm then
     if (← get).changedCount > ck.changedCount then
       return res
   modify fun s => { s with slots := ck.slots, changedCount := ck.changedCount }
@@ -400,7 +293,7 @@ private partial def collectZt (e : Expr) : PairM Tmpl := do
 
 private partial def collectFm (e : Expr) : PairM Tmpl := do
   let ck ← get
-  if let some res ← collectClassifyApp e collectTm collectZt collectFm then
+  if let some res ← classifyTemplateApp ck.n e collectTm collectZt collectFm then
     return res
   modify fun s => { s with slots := ck.slots, changedCount := ck.changedCount }
   if e.isAppOfArity ``LeanProofs.ConciseIPRA.Fm.all 3 ||
@@ -408,7 +301,7 @@ private partial def collectFm (e : Expr) : PairM Tmpl := do
     if let some tmpl ← liftM (rearityClosedFm' ck.n ck.n 0 e) then
       return tmpl
   if let some e' ← unfoldLocalLetOnce? e then
-    if let some res ← collectClassifyApp e' collectTm collectZt collectFm then
+    if let some res ← classifyTemplateApp ck.n e' collectTm collectZt collectFm then
       return res
     modify fun s => { s with slots := ck.slots, changedCount := ck.changedCount }
     if e'.isAppOfArity ``LeanProofs.ConciseIPRA.Fm.all 3 ||

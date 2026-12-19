@@ -231,6 +231,14 @@ theorem rw_app_vec_and_zt {n : ℕ} {Γ : List (Fm PTm n)} (a b c : PTm n) (z : 
   ipra_rw [h] at raw
   exact raw
 
+/-- Replacing slot zero leaves both bound variables of the other conjunct alone. -/
+theorem rw_beside_closed_quantifiers {n : ℕ} {Γ : List (Fm PTm n)} (a b c : PTm n)
+    (h : Γ ⊢[PRAAx] a ≐ b)
+    (p : Γ ⊢[PRAAx] le a c ⋏ Fm.all (Fm.ex (var 1 ≐ var 0))) :
+    Γ ⊢[PRAAx] le b c ⋏ Fm.all (Fm.ex (var 1 ≐ var 0)) := by
+  ipra_rw [h] at p
+  exact p
+
 theorem rw_five_slots {n : ℕ} {Γ : List (Fm PTm n)} (a b c d e : PTm n)
     (h : Γ ⊢[PRAAx] a ≐ e) :
     Γ ⊢[PRAAx] (a + b + c + d) ≐ (e + b + c + d) := by
