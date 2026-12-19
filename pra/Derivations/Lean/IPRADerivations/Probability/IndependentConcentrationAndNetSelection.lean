@@ -1,4 +1,5 @@
-import IPRADerivations.Core.SumOrder
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.ScaledSumOrder
 import IPRADerivations.Probability.ProductPower
 import IPRADerivations.Probability.UnionUtility
 import IPRADerivations.Probability.Variance
@@ -69,7 +70,7 @@ namespace LeanProofs.IPRA.Probability.IndependentConcentration
 
 open_ipra exports
 open LeanProofs.IPRA.Probability.ProductPower (dg dg_low dg_top peel_sum)
-open LeanProofs.IPRA.Probability.UnionUtility (sg_le_self UB aw union_bound)
+open LeanProofs.IPRA.Probability.UnionUtility (UB aw union_bound)
 open LeanProofs.IPRA.Probability.Variance (ad)
 open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
 open LeanProofs.IPRA.DiophantineNumberTheory
@@ -321,45 +322,23 @@ theorem popoviciu_variance_bound (w X : PTm 2) (M c x : PTm n)
     let Q := ap2 (sumF (mulBody w (mulBody X X))) M x
     Γ ⊢[PRAAx] le (num 4 * W * Q) (num 4 * S * S + W * W * c * c) := by
   intro W S Q
-  have hQ_and_S : Γ ⊢[PRAAx] le Q (c * S) ⋏ le S (W * c) := by
-    let P : Fm PTm (n + 1) :=
-      le (ap2 (sumF (mulBody w (mulBody X X))) (var 0) (Syn.shift x))
-        (Syn.shift c * ap2 (sumF (mulBody w X)) (var 0) (Syn.shift x)) ⋏
-      le (ap2 (sumF (mulBody w X)) (var 0) (Syn.shift x))
-        (ap2 (sumF w) (var 0) (Syn.shift x) * Syn.shift c)
-    have main : Γ ⊢[PRAAx] P.subst (Syn.inst M) := by
-      refine qfIndUpTo M ⟨le_QF _ _, le_QF _ _⟩ ?_ ?_
-      · simp only [P, Fm.subst_and, subst_le, subst_ap2, PTm.subst_mul, Syn.subst_var,
-          Syn.inst_zero, Syn.subst_inst_shift]
-        ipra_rw [sum_zero (mulBody w (mulBody X X)) x, sum_zero (mulBody w X) x, sum_zero w x]
-        exact .andI (by ipra_le 0) (by ipra_le 0)
-      · simp only [P, Fm.subst_and, subst_le, subst_ap2, PTm.subst_mul,
-          ConciseIPRA.PTm.subst_succ, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
-        refine .impI ?_
-        let Δ := lt (var 0) (Syn.shift M) :: P :: Γ.map Fm.shift
-        change Δ ⊢[PRAAx] _
-        have ih : Δ ⊢[PRAAx] P := Prf.hyp1
-        have hx_le : Δ ⊢[PRAAx] le (inst2 X (var 0) (Syn.shift x)) (Syn.shift c) :=
-          (hbd.allOpen.wk.wk : Δ ⊢[PRAAx] _).impE Prf.hyp0
-        have eQ := sum_succ' (Γ := Δ) (mulBody w (mulBody X X)) (var 0) (Syn.shift x)
-        have eS := sum_succ' (Γ := Δ) (mulBody w X) (var 0) (Syn.shift x)
-        have eW := sum_succ' (Γ := Δ) w (var 0) (Syn.shift x)
-        rw [inst2_mulBody, inst2_mulBody] at eQ
-        rw [inst2_mulBody] at eS
-        refine .andI ?_ ?_
-        · ipra_le sl ih.andE₁ +
-            (𝔞 (inst2 w (var 0) (Syn.shift x)) * 𝔞 (inst2 X (var 0) (Syn.shift x))) * sl hx_le with
-            natEq eQ - 𝔞 (Syn.shift c) * natEq eS
-        · ipra_le sl ih.andE₂ + 𝔞 (inst2 w (var 0) (Syn.shift x)) * sl hx_le with
-            natEq eS - natEq eW * 𝔞 (Syn.shift c)
-    simp only [P, Fm.subst_and, subst_le, subst_ap2, PTm.subst_mul, Syn.subst_var,
-      Syn.inst_zero, Syn.subst_inst_shift] at main
-    exact main
-  have hpop : Γ ⊢[PRAAx] le (num 4 * S * monus (W * c) S) ((W * c) * (W * c)) :=
-    popoviciu_pointwise S (W * c) hQ_and_S.andE₂
-  have heq : Γ ⊢[PRAAx] S + monus (W * c) S ≐ W * c :=
-    (eq_add_of_le hQ_and_S.andE₂).eqSymm
-  ipra_le 4 * 𝔞 W * sl hQ_and_S.andE₁ + sl hpop with 4 * 𝔞 S * natEq heq
+  have hQ : Γ ⊢[PRAAx] le Q (c * S) := by
+    refine sum_le_scaled_sum (mulBody w (mulBody X X)) (mulBody w X) c M x x ?_
+    ipra_enter_only [ha]
+    simp only [inst2_mulBody]
+    have hx := hbd.allOpen.wk.impE ha
+    exact le_congr (mul_assoc _ _ _) (mul_comm _ _)
+      (mul_le_mul_left (inst2 w (var 0) (Syn.shift x) * inst2 X (var 0) (Syn.shift x)) hx)
+  have hS : Γ ⊢[PRAAx] le S (W * c) := by
+    refine le_congr (.eqRefl _) (mul_comm _ _)
+      (sum_le_scaled_sum (mulBody w X) w c M x x ?_)
+    ipra_enter_only [ha]
+    rw [inst2_mulBody]
+    have hx := hbd.allOpen.wk.impE ha
+    exact le_congr (.eqRefl _) (mul_comm _ _) (mul_le_mul_left (inst2 w (var 0) (Syn.shift x)) hx)
+  have hpop := popoviciu_pointwise S (W * c) hS
+  have heq := (eq_add_of_le hS).eqSymm
+  ipra_le 4 * 𝔞 W * sl hQ + sl hpop with 4 * 𝔞 S * natEq heq
 
 /-- Single-coordinate MGF summand `w(a, x) · (B^*)^{R · Y(a, x)} · (q^*)^{R c ∸ R Y(a, x)}`,
 over `0 = a`, `1 = ⟨⟨B^*, q^*⟩, ⟨⟨R, c⟩, x⟩⟩`. -/
@@ -406,6 +385,18 @@ theorem singleMgfBody_at (w Y : PTm 2) (a BS qS R c x : PTm n) :
     (congrMul (congrAp2 powF (congrMul eR eY) eBS)
       (congrAp2 powF (congrMonus (congrMul eR ec) (congrMul eR eY)) eqS))
 
+/-- Write the weighted secant in terms of the mass and the first moment. -/
+private theorem weighted_secant (w y c q B R D : PTm n)
+    (hy : Γ ⊢[PRAAx] le y c) (hq : Γ ⊢[PRAAx] le q B)
+    (hD : Γ ⊢[PRAAx] pw q (R * c) + D ≐ pw B (R * c)) :
+    Γ ⊢[PRAAx] le ((R * c) * (w * (pw B (R * y) * pw q (monus (R * c) (R * y)))))
+      (((R * c) * pw q (R * c)) * w + (R * D) * (w * y)) := by
+  have hRy := mul_le_mul_left R hy
+  have hs := secant_convex_pow q B (R * c) (R * y) hq hRy
+  have he := (eq_add_of_le hRy).eqSymm
+  ipra_le 𝔞 w * sl hs with
+    𝔞 w * (𝔞 (pw q (R * c)) * natEq he - (𝔞 R * 𝔞 y) * natEq hD)
+
 /-- **Exact single-coordinate rational-base MGF upper bound**:
 for `1 ≤ W = ∑_{a < M} w(a)`, `0 ≤ Y(a) ≤ c` (`a < M`), `S = ∑_{a < M} w(a) Y(a)`,
 `1 ≤ q`, `1 ≤ L₀`, `p · c ≤ q`, `R = q · L₀`, `q^* = q · R`, `B^* = q^* + p`,
@@ -436,72 +427,17 @@ theorem bernoulli_mgf_single_coord (w Y : PTm 2) (M c p q L₀ x : PTm n)
   have hΔP_eq : Γ ⊢[PRAAx] pw qS (R * c) + ΔP ≐ pw BS (R * c) := (eq_add_of_le hqB_pow).eqSymm
   have hstep1 : Γ ⊢[PRAAx] le ((R * c) * ap2 (sumF (singleMgfBody w Y)) M par)
       (W * ((R * c) * pw qS (R * c)) + R * S * ΔP) := by
-    let P : Fm PTm (n + 1) :=
-      le (Syn.shift (R * c) * ap2 (sumF (singleMgfBody w Y)) (var 0) (Syn.shift par))
-        (ap2 (sumF w) (var 0) (Syn.shift x) * Syn.shift ((R * c) * pw qS (R * c)) +
-          Syn.shift R * ap2 (sumF (mulBody w Y)) (var 0) (Syn.shift x) * Syn.shift ΔP)
-    have main : Γ ⊢[PRAAx] P.subst (Syn.inst M) := by
-      refine qfIndUpTo M (le_QF _ _) ?_ ?_
-      · simp only [P, subst_le, PTm.subst_mul, PTm.subst_add, subst_ap2, Syn.subst_var,
-          Syn.inst_zero, Syn.subst_inst_shift]
-        ipra_rw [sum_zero (singleMgfBody w Y) par, sum_zero w x, sum_zero (mulBody w Y) x]
-        ipra_le 0
-      · simp only [P, subst_le, PTm.subst_mul, PTm.subst_add, ConciseIPRA.PTm.subst_succ,
-          subst_ap2, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
-        refine .impI ?_
-        let a := (var 0 : PTm (n + 1))
-        let Δs : List (Fm PTm (n + 1)) := lt a (Syn.shift M) :: P :: Γ.map Fm.shift
-        change Δs ⊢[PRAAx] _
-        have ih : Δs ⊢[PRAAx] P := Prf.hyp1
-        have hYa_le : Δs ⊢[PRAAx] le (inst2 Y a (Syn.shift x)) (Syn.shift c) :=
-          (hY.allOpen.wk.wk : Δs ⊢[PRAAx] _).impE Prf.hyp0
-        have hRY_le : Δs ⊢[PRAAx] le (Syn.shift R * inst2 Y a (Syn.shift x)) (Syn.shift R * Syn.shift c) :=
-          mul_le_mul_left (Syn.shift R) hYa_le
-        have hqB_s : Δs ⊢[PRAAx] le (Syn.shift qS) (Syn.shift BS) := by
-          simp only [BS, PTm.subst_add, Syn.shift]; exact le_add_right (Syn.shift qS) (Syn.shift p)
-        have hsec_a := secant_convex_pow (Γ := Δs)
-          (Syn.shift qS) (Syn.shift BS) (Syn.shift R * Syn.shift c)
-          (Syn.shift R * inst2 Y a (Syn.shift x)) hqB_s hRY_le
-        have hmon_eq : Δs ⊢[PRAAx]
-            (Syn.shift R * inst2 Y a (Syn.shift x)) +
-              monus (Syn.shift R * Syn.shift c) (Syn.shift R * inst2 Y a (Syn.shift x)) ≐
-            Syn.shift R * Syn.shift c :=
-          (eq_add_of_le hRY_le).eqSymm
-        have hΔP_s : Δs ⊢[PRAAx] pw (Syn.shift qS) (Syn.shift R * Syn.shift c) + Syn.shift ΔP ≐
-            pw (Syn.shift BS) (Syn.shift R * Syn.shift c) := by
-          have hs := hΔP_eq.shift
-          simp only [Fm.shift, Fm.subst_eq, PTm.subst_add, PTm.subst_mul, subst_ap2, pw] at hs
-          exact (hs.wk.wk : Δs ⊢[PRAAx] _)
-        have eM := sum_succ' (Γ := Δs) (singleMgfBody w Y) a (Syn.shift par)
-        have eW := sum_succ' (Γ := Δs) w a (Syn.shift x)
-        have eS := sum_succ' (Γ := Δs) (mulBody w Y) a (Syn.shift x)
-        rw [inst2_mulBody] at eS
-        have hpar_s : Syn.shift par =
-            pairT (pairT (Syn.shift BS) (Syn.shift qS))
-              (pairT (pairT (Syn.shift R) (Syn.shift c)) (Syn.shift x)) := by
-          simp [par, Syn.shift]
-        have eAt : Δs ⊢[PRAAx] inst2 (singleMgfBody w Y) a (Syn.shift par) ≐
-            inst2 w a (Syn.shift x) *
-              (pw (Syn.shift BS) (Syn.shift R * inst2 Y a (Syn.shift x)) *
-                pw (Syn.shift qS) (monus (Syn.shift R * Syn.shift c) (Syn.shift R * inst2 Y a (Syn.shift x)))) := by
-          rw [hpar_s]
-          exact singleMgfBody_at w Y a (Syn.shift BS) (Syn.shift qS) (Syn.shift R) (Syn.shift c) (Syn.shift x)
-        have hRc_s : Syn.shift (R * c) = Syn.shift R * Syn.shift c := by simp [Syn.shift]
-        have hRcpw_s : Syn.shift ((R * c) * pw qS (R * c)) =
-            (Syn.shift R * Syn.shift c) * pw (Syn.shift qS) (Syn.shift R * Syn.shift c) := by
-          simp [Syn.shift]
-        dsimp only [P] at ih
-        rw [hRc_s, hRcpw_s] at ih ⊢
-        ipra_le sl ih + 𝔞 (inst2 w a (Syn.shift x)) * sl hsec_a with
-          (𝔞 (Syn.shift R) * 𝔞 (Syn.shift c)) * (natEq eM + natEq eAt) -
-          natEq eW * ((𝔞 (Syn.shift R) * 𝔞 (Syn.shift c)) * 𝔞 (pw (Syn.shift qS) (Syn.shift R * Syn.shift c))) -
-          𝔞 (Syn.shift R) * natEq eS * 𝔞 (Syn.shift ΔP) +
-          𝔞 (inst2 w a (Syn.shift x)) *
-            (𝔞 (pw (Syn.shift qS) (Syn.shift R * Syn.shift c)) * natEq hmon_eq -
-              (𝔞 (Syn.shift R) * 𝔞 (inst2 Y a (Syn.shift x))) * natEq hΔP_s)
-    simp only [P, subst_le, PTm.subst_mul, PTm.subst_add, subst_ap2, Syn.subst_var,
-      Syn.inst_zero, Syn.subst_inst_shift] at main
-    exact main
+    refine le_congr (.eqRefl _) (by dsimp only [W, S]; ipra_ring)
+      (sum_scaled_le_weighted_pair (singleMgfBody w Y) w (mulBody w Y) (R * c)
+        ((R * c) * pw qS (R * c)) (R * ΔP) par x x M ?_)
+    ipra_enter [ha] with [hΔP_eq] using [par, BS]
+    ipra_scope a _ _ shifting [R, c, p, qS, ΔP, x]
+    let B := qS' + p'
+    rw [inst2_mulBody]
+    refine le_congr (congrMul (.eqRefl _) (singleMgfBody_at w Y a B qS' R' c' x').eqSymm)
+      (.eqRefl _) ?_
+    exact weighted_secant (inst2 w a x') (inst2 Y a x') c' qS' B R' ΔP'
+      (hY.allOpen.wk.impE ha) (le_add_right _ _) hΔP_eq
   ipra_cases (zero_or_succ c) as [hc0, hcs] with [hW, hpc, hY, hR1, hqS1, hΔP_eq, hstep1]
   · let Δ0 : List (Fm PTm n) := (c ≐ zero) :: Γ
     change Δ0 ⊢[PRAAx] _
@@ -1468,34 +1404,7 @@ private theorem shift_bound_all2 (Y : PTm 3) (c : PTm 2) (r M x : PTm n)
       .all (lt (var 0) (Syn.shift (Syn.shift (Syn.shift M))) ⟶
         le (inst3 Y (var 1) (var 0) (Syn.shift (Syn.shift (Syn.shift x))))
           (inst2 c (var 1) (Syn.shift (Syn.shift (Syn.shift x)))))) := by
-  let σ0 : Fin n → PTm (n + 1) := fun i => var i.succ
-  have hs : Γ.map Fm.shift ⊢[PRAAx] (Fm.all (lt (var 0) (Syn.shift r) ⟶
-      Fm.all (lt (var 0) (Syn.shift (Syn.shift M)) ⟶
-        le (inst3 Y (var 1) (var 0) (Syn.shift (Syn.shift x)))
-          (inst2 c (var 1) (Syn.shift (Syn.shift x)))))).subst σ0 := hY.shift
-  simp only [Fm.subst_all, Fm.subst_imp, subst_lt, subst_le] at hs
-  have hr : Syn.subst (Syn.up σ0) (Syn.shift r) = Syn.shift (Syn.shift r) := by
-    simp [σ0, Syn.shift, Syn.up, Syn.subst_subst]
-  have hM : Syn.subst (Syn.up (Syn.up σ0)) (Syn.shift (Syn.shift M)) =
-      Syn.shift (Syn.shift (Syn.shift M)) := by
-    simp [σ0, Syn.shift, Syn.up, Syn.subst_subst]
-  have hv0_1 : Syn.subst (Syn.up σ0) (var 0) = (var 0 : PTm (n + 1 + 1)) := rfl
-  have hv0_2 : Syn.subst (Syn.up (Syn.up σ0)) (var 0) = (var 0 : PTm (n + 1 + 1 + 1)) := rfl
-  have hY_eq : Syn.subst (Syn.up (Syn.up σ0)) (inst3 Y (var 1) (var 0) (Syn.shift (Syn.shift x))) =
-      inst3 Y (var 1) (var 0) (Syn.shift (Syn.shift (Syn.shift x))) := by
-    simp only [inst3, Syn.subst_subst]
-    congr 1; funext k; fin_cases k
-    · rfl
-    · rfl
-    · simp [σ0, Syn.shift, Syn.up, Syn.subst_subst]
-  have hc_eq : Syn.subst (Syn.up (Syn.up σ0)) (inst2 c (var 1) (Syn.shift (Syn.shift x))) =
-      inst2 c (var 1) (Syn.shift (Syn.shift (Syn.shift x))) := by
-    simp only [inst2, Syn.subst_subst]
-    congr 1; funext k; fin_cases k
-    · rfl
-    · simp [σ0, Syn.shift, Syn.up, Syn.subst_subst]
-  rw [hr, hM, hv0_1, hv0_2, hY_eq, hc_eq] at hs
-  exact hs
+  simpa [Fm.shift, Syn.shift, Syn.up, Syn.subst_subst] using hY.shift
 
 /-- Outcome-level upward tail indicator weighted by `P_r(t)`:
 `P_r(t) · [thresh ≤ R · ∑_{j < r} Y(j, dg_j t, x)]`,
@@ -1532,6 +1441,38 @@ theorem upwardTailBody_at (w Y : PTm 3) (t thresh R r M x : PTm n) :
     congrAp2 (sumF (nonidDigitBody Y)) er (congrPairT (.eqRefl t) emx)
   exact congrMul eW
     (congrMonus (.eqRefl one) (Common.congrSg (congrMonus eth (congrMul eR eS))))
+
+/-- Adding auxiliary MGF parameters leaves the original product weight unchanged. -/
+private theorem nonidWeight_lift (w : PTm 3) (r t M u v x : PTm n) :
+    Γ ⊢[PRAAx] nonidWeight (liftParam3 w) r t M (pairT u (pairT v x)) ≐
+      nonidWeight w r t M x := by
+  unfold nonidWeight
+  refine prod_congr_bounded _ _ _ _ r ?_
+  ipra_enter [_hj]
+  refine (nonidDigitBody_at (liftParam3 w) _ _ _ _).eqTrans ?_
+  exact (liftParam3_at w _ _ _ _ _).eqTrans (nonidDigitBody_at w _ _ _ _).eqSymm
+
+/-- Markov comparison at one outcome of weight `w`. Above the threshold,
+the excess exponent `s − t` moves from the smaller base `q` to `B`. -/
+private theorem tail_indicator_le (w s t C q B : PTm n)
+    (hs : Γ ⊢[PRAAx] le s C) (hq : Γ ⊢[PRAAx] le q B) :
+    Γ ⊢[PRAAx] le ((pw B t * pw q (monus C t)) * (w * leInd t s))
+      (w * (pw B s * pw q (monus C s))) := by
+  ipra_cases (lt_or_le s t) as [hmiss, hhit] with [hs, hq]
+  · ipra_rw [leInd_of_gt hmiss, mul_zero, mul_zero]
+    exact zero_le _
+  · let d := monus s t
+    let u := monus C s
+    have es := eq_add_of_le hhit
+    have ec := eq_add_of_le hs
+    have ed : (le t s :: Γ) ⊢[PRAAx] monus C t ≐ d + u := by
+      refine Common.monus_of_eq ?_
+      ipra_lc [d, u] natEq ec + natEq es
+    have eqSplit := (congrAp2 powF ed (.eqRefl q)).eqTrans (pw_add q d u)
+    have eBSplit := (congrAp2 powF es (.eqRefl B)).eqTrans (pw_add B t d)
+    have hp := pw_le_pw d hq
+    ipra_rw [leInd_of_le hhit, eqSplit, eBSplit]
+    ipra_le (𝔞 w * 𝔞 (pw B t) * 𝔞 (pw q u)) * sl hp
 
 /-- **`exp`-Free `2^{-K}` Upward Exponential Bernstein–Hoeffding Concentration**:
 for non-identically distributed independent coordinates `j < r` on outcomes `a < M` (`1 ≤ M`),
@@ -1575,200 +1516,50 @@ theorem upward_exponential_concentration (w Y : PTm 3) (c : PTm 2)
     let Δ0 : List (Fm PTm n) := lt (R * C) thresh :: Γ
     change Δ0 ⊢[PRAAx] _
     have hzero : Δ0 ⊢[PRAAx] ap2 (sumF (upwardTailBody w Y)) (pw M r) tailPar ≐ zero := by
-      refine sum_zero_of_bounded (upwardTailBody w Y) tailPar (pw M r) (.allI (.impI ?_))
-      let t := (var 0 : PTm (n + 1))
-      let Δt : List (Fm PTm (n + 1)) := lt t (Syn.shift (pw M r)) :: Δ0.map Fm.shift
-      change Δt ⊢[PRAAx] _
-      have hM1' : Δt ⊢[PRAAx] le one (Syn.shift M) := by
-        have hs := hM1.shift
-        simp only [Fm.shift, subst_le, one, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] at hs
-        exact (hs.wk : Δt ⊢[PRAAx] _)
-      have hY' := (shift_bound_all2 (Γ := Δ0) Y c r M x hY).wk
-        (ψ := lt t (Syn.shift (pw M r)))
-      have hout := nonid_outcome_mgf_factor (Γ := Δt) Y c (Syn.shift r) t (Syn.shift M)
-        (Syn.shift BS) (Syn.shift qS) (Syn.shift R) (Syn.shift x) hM1' hY'
-      have hRC_lt : Δt ⊢[PRAAx] lt (Syn.shift R * ap2 (sumF c) (Syn.shift r) (Syn.shift x)) (Syn.shift thresh) := by
-        have hs := hgt.shift
-        have hC_s : Syn.shift C = ap2 (sumF c) (Syn.shift r) (Syn.shift x) := by simp [C, Syn.shift]
-        simp only [Fm.shift, subst_lt] at hs
-        have h1 : Δt ⊢[PRAAx] lt (Syn.shift (R * C)) (Syn.shift thresh) := hs.wk
-        simp only [PTm.subst_mul, Syn.shift] at h1
-        have h2 : Δt ⊢[PRAAx] lt (Syn.shift R * Syn.shift C) (Syn.shift thresh) := h1
-        rw [hC_s] at h2
-        exact h2
-      have hRS_lt : Δt ⊢[PRAAx] lt (Syn.shift R * nonidSumObs Y (Syn.shift r) t (Syn.shift M) (Syn.shift x))
-          (Syn.shift thresh) :=
-        lt_of_le_of_lt (mul_le_mul_left (Syn.shift R) hout.andE₁) hRC_lt
-      have hind0 : Δt ⊢[PRAAx] leInd (Syn.shift thresh)
-          (Syn.shift R * nonidSumObs Y (Syn.shift r) t (Syn.shift M) (Syn.shift x)) ≐ zero :=
-        leInd_of_gt hRS_lt
-      have htp_s : Syn.shift tailPar =
-          pairT (pairT (Syn.shift thresh) (Syn.shift R))
-            (pairT (Syn.shift r) (pairT (Syn.shift M) (Syn.shift x))) := by
-        simp [tailPar, thresh, Syn.shift]
-      rw [htp_s]
-      exact (upwardTailBody_at w Y t (Syn.shift thresh) (Syn.shift R) (Syn.shift r) (Syn.shift M) (Syn.shift x)).eqTrans
-        ((congrMul (.eqRefl _) hind0).eqTrans (mul_zero _))
-    exact le_congr ((congrMul (.eqRefl _) hzero).eqTrans (mul_zero _)).eqSymm (.eqRefl _) (zero_le _)
+      refine sum_zero_of_bounded (upwardTailBody w Y) tailPar (pw M r) ?_
+      ipra_enter_only [_ht] with [hM1, hgt] using [one]
+      simp only [tailPar, shift_pairT]
+      ipra_scope t _ Δt shifting [r, M, BS, qS, R, x, thresh]
+      have hout := nonid_outcome_mgf_factor (Γ := Δt) Y c r' t M' BS' qS' R' x'
+        hM1 (shift_bound_all2 Y c r M x hY).wk
+      have hRC : Δt ⊢[PRAAx] lt (R' * ap2 (sumF c) r' x') thresh' := by
+        rw [show ap2 (sumF c) r' x' = Syn.shift C by simp [r', x', C, Syn.shift]]
+        exact hgt
+      have hmiss := lt_of_le_of_lt (mul_le_mul_left R' hout.andE₁) hRC
+      exact (upwardTailBody_at w Y t thresh' R' r' M' x').eqTrans
+        ((congrMul (.eqRefl _) (leInd_of_gt hmiss)).eqTrans (mul_zero _))
+    exact Common.le_of_eq_zero ((congrMul (.eqRefl _) hzero).eqTrans (mul_zero _))
   · -- Non-vacuous tail (`thresh ≤ R * C`): Markov's inequality + `upward_mgf_product_bound` + `bernoulli_exp_two_pow`:
     let Δ : List (Fm PTm n) := le thresh (R * C) :: Γ
     change Δ ⊢[PRAAx] _
     let markovFactor := pw BS thresh * pw qS (monus (R * C) thresh)
-    -- Prove `markovFactor * TailSum ≤ MGF_Total` by direct `qfIndUpTo (pw M r)`:
+    -- Sum the pointwise Markov comparison over the product space.
     have hmarkov : Δ ⊢[PRAAx]
         le (markovFactor * ap2 (sumF (upwardTailBody w Y)) (pw M r) tailPar)
           (ap2 (sumF (nonidWeightedProdBody (liftParam3 w) (coordMgfObs Y c))) (pw M r)
             (pairT r (pairT M mgfPar))) := by
-      let Pm : Fm PTm (n + 1) :=
-        le (Syn.shift markovFactor * ap2 (sumF (upwardTailBody w Y)) (var 0) (Syn.shift tailPar))
-          (ap2 (sumF (nonidWeightedProdBody (liftParam3 w) (coordMgfObs Y c))) (var 0)
-            (Syn.shift (pairT r (pairT M mgfPar))))
-      have mmain : Δ ⊢[PRAAx] Pm.subst (Syn.inst (pw M r)) := by
-        refine qfIndUpTo (pw M r) (le_QF _ _) ?_ ?_
-        · simp only [Pm, subst_le, PTm.subst_mul, subst_ap2, Syn.subst_var,
-            Syn.inst_zero, Syn.subst_inst_shift]
-          ipra_rw [sum_zero (upwardTailBody w Y) tailPar,
-            sum_zero (nonidWeightedProdBody (liftParam3 w) (coordMgfObs Y c)) (pairT r (pairT M mgfPar))]
-          ipra_le 0
-        · simp only [Pm, subst_le, PTm.subst_mul, ConciseIPRA.PTm.subst_succ, subst_ap2,
-            Syn.subst_var, Syn.repl_zero, subst_repl_shift]
-          refine .impI ?_
-          let t := (var 0 : PTm (n + 1))
-          let Δt : List (Fm PTm (n + 1)) := lt t (Syn.shift (pw M r)) :: Pm :: Δ.map Fm.shift
-          change Δt ⊢[PRAAx] _
-          have ih : Δt ⊢[PRAAx] Pm := Prf.hyp1
-          have hM1' : Δt ⊢[PRAAx] le one (Syn.shift M) := by
-            have hs := hM1.shift
-            simp only [Fm.shift, subst_le, one, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] at hs
-            exact (hs.wk.wk : Δt ⊢[PRAAx] _)
-          have hY' : Δt ⊢[PRAAx] _ := (shift_bound_all2 (Γ := Δ) Y c r M x hY).wk.wk
-          have hout := nonid_outcome_mgf_factor (Γ := Δt) Y c (Syn.shift r) t (Syn.shift M)
-            (Syn.shift BS) (Syn.shift qS) (Syn.shift R) (Syn.shift x) hM1' hY'
-          -- Pointwise comparison at outcome `t`:
-          have hle' : Δt ⊢[PRAAx] le (Syn.shift thresh) (Syn.shift R * ap2 (sumF c) (Syn.shift r) (Syn.shift x)) := by
-            have hs := hle.shift
-            simp only [Fm.shift, subst_le] at hs
-            have h1 : Δt ⊢[PRAAx] le (Syn.shift thresh) (Syn.shift (R * C)) := hs.wk.wk
-            have hRC_s : Syn.shift (R * C) = Syn.shift R * ap2 (sumF c) (Syn.shift r) (Syn.shift x) := by
-              simp [C, Syn.shift]
-            rw [hRC_s] at h1
-            exact h1
-          have hpt : Δt ⊢[PRAAx]
-              le (Syn.shift markovFactor * inst2 (upwardTailBody w Y) t (Syn.shift tailPar))
-                (inst2 (nonidWeightedProdBody (liftParam3 w) (coordMgfObs Y c)) t
-                  (Syn.shift (pairT r (pairT M mgfPar)))) := by
-            -- Note `nonidWeight (liftParam3 w) = nonidWeight w`:
-            have hW_eq : Δt ⊢[PRAAx]
-                nonidWeight (liftParam3 w) (Syn.shift r) t (Syn.shift M) (Syn.shift mgfPar) ≐
-                nonidWeight w (Syn.shift r) t (Syn.shift M) (Syn.shift x) := by
-              unfold nonidWeight
-              refine prod_congr_bounded _ _ _ _ (Syn.shift r) (.allI (.impI ?_))
-              let Δj : List (Fm PTm (n + 1 + 1)) := lt (var 0) (Syn.shift (Syn.shift r)) :: Δt.map Fm.shift
-              change Δj ⊢[PRAAx] _
-              simp only [shift_pairT]
-              have hmp_s2 : Syn.shift (Syn.shift mgfPar) =
-                  pairT (pairT (Syn.shift (Syn.shift BS)) (Syn.shift (Syn.shift qS)))
-                    (pairT (Syn.shift (Syn.shift R)) (Syn.shift (Syn.shift x))) := by
-                simp [mgfPar, Syn.shift]
-              refine (nonidDigitBody_at (liftParam3 w) (var 0) (Syn.shift t) (Syn.shift (Syn.shift M)) (Syn.shift (Syn.shift mgfPar))).eqTrans ?_
-              rw [hmp_s2]
-              refine (liftParam3_at w (var 0) (dg (Syn.shift (Syn.shift M)) (var 0) (Syn.shift t)) _ _ (Syn.shift (Syn.shift x))).eqTrans ?_
-              exact (nonidDigitBody_at w (var 0) (Syn.shift t) (Syn.shift (Syn.shift M)) (Syn.shift (Syn.shift x))).eqSymm
-            have htp_s : Syn.shift tailPar =
-                pairT (pairT (Syn.shift thresh) (Syn.shift R))
-                  (pairT (Syn.shift r) (pairT (Syn.shift M) (Syn.shift x))) := by
-              simp [tailPar, thresh, Syn.shift]
-            have eL_at : Δt ⊢[PRAAx] inst2 (upwardTailBody w Y) t (Syn.shift tailPar) ≐
-                nonidWeight w (Syn.shift r) t (Syn.shift M) (Syn.shift x) *
-                  leInd (Syn.shift thresh) (Syn.shift R * nonidSumObs Y (Syn.shift r) t (Syn.shift M) (Syn.shift x)) := by
-              rw [htp_s]
-              exact upwardTailBody_at w Y t (Syn.shift thresh) (Syn.shift R) (Syn.shift r) (Syn.shift M) (Syn.shift x)
-            have eR_at : Δt ⊢[PRAAx]
-                inst2 (nonidWeightedProdBody (liftParam3 w) (coordMgfObs Y c)) t
-                  (Syn.shift (pairT r (pairT M mgfPar))) ≐
-                nonidWeight w (Syn.shift r) t (Syn.shift M) (Syn.shift x) *
-                  (pw (Syn.shift BS) (Syn.shift R * nonidSumObs Y (Syn.shift r) t (Syn.shift M) (Syn.shift x)) *
-                    pw (Syn.shift qS)
-                      (monus (Syn.shift R * ap2 (sumF c) (Syn.shift r) (Syn.shift x))
-                        (Syn.shift R * nonidSumObs Y (Syn.shift r) t (Syn.shift M) (Syn.shift x)))) := by
-              have h1 : Δt ⊢[PRAAx]
-                  inst2 (nonidWeightedProdBody (liftParam3 w) (coordMgfObs Y c)) t
-                    (Syn.shift (pairT r (pairT M mgfPar))) ≐
-                  nonidWeight (liftParam3 w) (Syn.shift r) t (Syn.shift M) (Syn.shift mgfPar) *
-                    nonidProdObs (coordMgfObs Y c) (Syn.shift r) t (Syn.shift M) (Syn.shift mgfPar) := by
-                simp only [shift_pairT]
-                exact nonidWeightedProdBody_at (liftParam3 w) (coordMgfObs Y c) t (Syn.shift r) (Syn.shift M) (Syn.shift mgfPar)
-              have hmgf_s : Syn.shift mgfPar =
-                  pairT (pairT (Syn.shift BS) (Syn.shift qS)) (pairT (Syn.shift R) (Syn.shift x)) := by
-                simp [mgfPar, Syn.shift]
-              have hout2 : Δt ⊢[PRAAx]
-                  nonidProdObs (coordMgfObs Y c) (Syn.shift r) t (Syn.shift M) (Syn.shift mgfPar) ≐
-                  pw (Syn.shift BS) (Syn.shift R * nonidSumObs Y (Syn.shift r) t (Syn.shift M) (Syn.shift x)) *
-                    pw (Syn.shift qS)
-                      (monus (Syn.shift R * ap2 (sumF c) (Syn.shift r) (Syn.shift x))
-                        (Syn.shift R * nonidSumObs Y (Syn.shift r) t (Syn.shift M) (Syn.shift x))) := by
-                rw [hmgf_s]; exact hout.andE₂
-              exact h1.eqTrans (congrMul hW_eq hout2)
-            let RS := Syn.shift R * nonidSumObs Y (Syn.shift r) t (Syn.shift M) (Syn.shift x)
-            let RC := Syn.shift R * ap2 (sumF c) (Syn.shift r) (Syn.shift x)
-            have hRS_RC0 : Δt ⊢[PRAAx] le RS RC := mul_le_mul_left (Syn.shift R) hout.andE₁
-            ipra_cases (lt_or_le RS (Syn.shift thresh)) as [hmiss, hhit] with
-              [eL_at, eR_at, hRS_RC0, hle']
-            · let Δm := lt RS (Syn.shift thresh) :: Δt
-              change Δm ⊢[PRAAx] _
-              have hind0 : Δm ⊢[PRAAx] leInd (Syn.shift thresh) RS ≐ zero :=
-                leInd_of_gt hmiss
-              have hL0 : Δm ⊢[PRAAx]
-                  Syn.shift markovFactor * inst2 (upwardTailBody w Y) t (Syn.shift tailPar) ≐ zero := by
-                ipra_lc 𝔞 (Syn.shift markovFactor) *
-                  (natEq eL_at +
-                    𝔞 (nonidWeight w (Syn.shift r) t (Syn.shift M) (Syn.shift x)) * natEq hind0)
-              exact le_congr hL0.eqSymm (.eqRefl _) (zero_le _)
-            · let Δh := le (Syn.shift thresh) RS :: Δt
-              change Δh ⊢[PRAAx] _
-              have hind1 : Δh ⊢[PRAAx] leInd (Syn.shift thresh) RS ≐ one := leInd_of_le hhit
-              let d := monus RS (Syn.shift thresh)
-              let u := monus RC RS
-              have ed1 : Δh ⊢[PRAAx] RS ≐ Syn.shift thresh + d := eq_add_of_le hhit
-              have ed2 : Δh ⊢[PRAAx] RC ≐ RS + u := eq_add_of_le hRS_RC0
-              have ed3 : Δh ⊢[PRAAx] RC ≐ Syn.shift thresh + monus RC (Syn.shift thresh) :=
-                eq_add_of_le hle'
-              have emon_split : Δh ⊢[PRAAx] monus RC (Syn.shift thresh) ≐ d + u := by
-                have hadd : Δh ⊢[PRAAx] Syn.shift thresh + monus RC (Syn.shift thresh) ≐ Syn.shift thresh + (d + u) := by
-                  ipra_lc -natEq ed3 + natEq ed2 + natEq ed1
-                exact add_left_cancel hadd
-              have hmf_s : Syn.shift markovFactor =
-                  pw (Syn.shift BS) (Syn.shift thresh) * pw (Syn.shift qS) (monus RC (Syn.shift thresh)) := by
-                simp [markovFactor, RC, C, Syn.shift]
-              have hpow_step : Δh ⊢[PRAAx] le (pw (Syn.shift qS) d) (pw (Syn.shift BS) d) :=
-                pw_le_pw d (by
-                  have hBS_s : Syn.shift BS = Syn.shift qS + Syn.shift p := by simp [BS, Syn.shift]
-                  rw [hBS_s]; exact le_add_right (Syn.shift qS) (Syn.shift p))
-              have eqS_split : Δh ⊢[PRAAx] pw (Syn.shift qS) (monus RC (Syn.shift thresh)) ≐
-                  pw (Syn.shift qS) d * pw (Syn.shift qS) u :=
-                (congrAp2 powF emon_split (.eqRefl _)).eqTrans (pw_add _ _ _)
-              have eBS_split : Δh ⊢[PRAAx] pw (Syn.shift BS) RS ≐
-                  pw (Syn.shift BS) (Syn.shift thresh) * pw (Syn.shift BS) d :=
-                (congrAp2 powF ed1 (.eqRefl _)).eqTrans (pw_add _ _ _)
-              rw [hmf_s]
-              ipra_le (𝔞 (nonidWeight w (Syn.shift r) t (Syn.shift M) (Syn.shift x)) *
-                𝔞 (pw (Syn.shift BS) (Syn.shift thresh)) * 𝔞 (pw (Syn.shift qS) u)) * sl hpow_step with
-                (𝔞 (pw (Syn.shift BS) (Syn.shift thresh)) * 𝔞 (pw (Syn.shift qS) (monus RC (Syn.shift thresh)))) *
-                  (natEq eL_at +
-                    𝔞 (nonidWeight w (Syn.shift r) t (Syn.shift M) (Syn.shift x)) * natEq hind1) +
-                (𝔞 (nonidWeight w (Syn.shift r) t (Syn.shift M) (Syn.shift x)) *
-                  𝔞 (pw (Syn.shift BS) (Syn.shift thresh))) * natEq eqS_split -
-                natEq eR_at -
-                (𝔞 (nonidWeight w (Syn.shift r) t (Syn.shift M) (Syn.shift x)) * 𝔞 (pw (Syn.shift qS) u)) *
-                  natEq eBS_split
-          have esL := sum_succ' (Γ := Δt) (upwardTailBody w Y) t (Syn.shift tailPar)
-          have esR := sum_succ' (Γ := Δt) (nonidWeightedProdBody (liftParam3 w) (coordMgfObs Y c)) t
-            (Syn.shift (pairT r (pairT M mgfPar)))
-          ipra_le sl ih + sl hpt with
-            𝔞 (Syn.shift markovFactor) * natEq esL - natEq esR
-      simp only [Pm, subst_le, PTm.subst_mul, subst_ap2, Syn.subst_var,
-        Syn.inst_zero, Syn.subst_inst_shift] at mmain
-      exact mmain
+      refine le_congr (.eqRefl _) (one_mul _)
+        (sum_scaled_le_scaled (upwardTailBody w Y)
+          (nonidWeightedProdBody (liftParam3 w) (coordMgfObs Y c)) markovFactor one
+          (pw M r) tailPar (pairT r (pairT M mgfPar)) ?_)
+      ipra_enter_only [_ht] with [hM1] using [one]
+      simp only [tailPar, mgfPar, shift_pairT]
+      ipra_scope t _ Δt shifting [r, M, BS, qS, R, x, thresh]
+      have hqB : Δt ⊢[PRAAx] le qS' BS' := by
+        simp only [BS', BS, Syn.shift, PTm.subst_add]
+        exact le_add_right _ _
+      have hfactor : Syn.shift markovFactor =
+          pw BS' thresh' * pw qS' (monus (R' * ap2 (sumF c) r' x') thresh') := by
+        simp [markovFactor, C, Syn.shift, BS', thresh', qS', R', r', x']
+      rw [hfactor, show Syn.shift (one : PTm n) = one by simp [Syn.shift]]
+      have hout := nonid_outcome_mgf_factor (Γ := Δt) Y c r' t M' BS' qS' R' x'
+        hM1 (shift_bound_all2 Y c r M x hY).wk
+      have hw := nonidWeight_lift (Γ := Δt) w r' t M' (pairT BS' qS') R' x'
+      have hr := (nonidWeightedProdBody_at (Γ := Δt) (liftParam3 w) (coordMgfObs Y c)
+        t r' M' (pairT (pairT BS' qS') (pairT R' x'))).eqTrans (congrMul hw hout.andE₂)
+      refine le_congr (congrMul (.eqRefl _) (upwardTailBody_at w Y t thresh' R' r' M' x').eqSymm)
+        (hr.eqSymm.eqTrans (one_mul _).eqSymm) ?_
+      exact tail_indicator_le _ _ _ _ qS' BS' (mul_le_mul_left R' hout.andE₁) hqB
     -- Combine `hmarkov`, `hmgf_prod`, and `hexp2`, then cancel `pw BS Msum * pw qS (R * C) * pw qS E`:
     have eBS_th : Δ ⊢[PRAAx] pw BS thresh ≐ pw BS Msum * pw BS E := pw_add BS Msum E
     have eqS_RC : Δ ⊢[PRAAx] pw qS (monus (R * C) thresh) * pw qS Msum * pw qS E ≐ pw qS (R * C) := by
@@ -1803,17 +1594,8 @@ theorem upward_exponential_concentration (w Y : PTm 3) (c : PTm 2)
     exact Common.mul_cancel_le hcancel_pos hbig
 
 private theorem add_monus_add_left (a b c : PTm n) :
-    Γ ⊢[PRAAx] monus (a + b) (a + c) ≐ monus b c := by
-  refine .orE (le_total b c) ?_ ?_
-  · have hbc : (le b c :: Γ) ⊢[PRAAx] le b c := Prf.hyp0
-    have habc : (le b c :: Γ) ⊢[PRAAx] monus (a + b) (a + c) ≐ zero :=
-      Common.add_le_add (le_refl a) hbc
-    exact habc.eqTrans hbc.eqSymm
-  · have hcb : (le c b :: Γ) ⊢[PRAAx] le c b := Prf.hyp0
-    have heb : (le c b :: Γ) ⊢[PRAAx] a + b ≐ (a + c) + monus b c := by
-      have e0 := eq_add_of_le hcb
-      ipra_lc natEq e0
-    exact (congrMonus heb (.eqRefl _)).eqTrans (add_monus' (monus b c) (a + c))
+    Γ ⊢[PRAAx] monus (a + b) (a + c) ≐ monus b c :=
+  (congrMonus (add_comm a b) (add_comm a c)).eqTrans (monus_add_add b c a)
 
 /-- Flipped observable `Y(j, a, x) = c(j, x) ∸ X(j, a, x)` for downward tail concentration. -/
 def flipObs (X : PTm 3) (c : PTm 2) : PTm 3 :=
@@ -2041,16 +1823,10 @@ theorem grouped_downward_cover (S T : PTm 2) (G x : PTm n) :
     · let Δ0 : List (Fm PTm n) := (ap2 (sumF diffBody) G x ≐ zero) :: Δ
       change Δ0 ⊢[PRAAx] _
       have hall_ge : Δ0 ⊢[PRAAx] le (ap2 (sumF T) G x) (ap2 (sumF S) G x) := by
-        refine sum_le_params T S x x G (.allI (.impI ?_))
-        let g := (var 0 : PTm (n + 1))
-        let Δg : List (Fm PTm (n + 1)) := lt g (Syn.shift G) :: Δ0.map Fm.shift
-        change Δg ⊢[PRAAx] _
-        have hz' : Δg ⊢[PRAAx] ap2 (sumF diffBody) (Syn.shift G) (Syn.shift x) ≐ zero := by
-          have hs := hz.shift
-          simp only [Fm.shift, Fm.subst_eq, subst_ap2, ConciseIPRA.PTm.subst_zero] at hs
-          exact (hs.wk : Δg ⊢[PRAAx] _)
-        have hterm0 : Δg ⊢[PRAAx] inst2 diffBody g (Syn.shift x) ≐ zero :=
-          sum_zero_elim diffBody hz' Prf.hyp0
+        refine sum_le_params T S x x G ?_
+        ipra_enter_only [hg] with [hz] using [subst_ap2]
+        ipra_scope g _ _
+        have hterm0 : _ ⊢[PRAAx] inst2 diffBody g (Syn.shift x) ≐ zero := sum_zero_elim diffBody hz hg
         have hrw : inst2 diffBody g (Syn.shift x) =
             sg (monus (inst2 T g (Syn.shift x)) (inst2 S g (Syn.shift x))) := by
           simp [diffBody, sg, inst2]
@@ -2067,6 +1843,18 @@ theorem grouped_downward_cover (S T : PTm 2) (G x : PTm n) :
   · have eL := ltInd_of_ge hok
     exact le_congr eL.eqSymm (.eqRefl _) (zero_le _)
 
+/-- A common scaled bound for every event gives the same bound times
+the number of events for their union. -/
+private theorem scaled_union_bound (P : PTm 2) (A : PTm 3) (Ω G x a L : PTm n)
+    (h : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift G) ⟶
+      le (Syn.shift a * inst2 (pB (aw P A)) (var 0) (pairT (Syn.shift Ω) (Syn.shift x)))
+        (Syn.shift L))) :
+    Γ ⊢[PRAAx] le (a * ap2 (sumF (UB P A)) Ω (pairT G x)) (G * L) := by
+  refine le_trans (mul_le_mul_left a (union_bound P A Ω G x))
+    (sum_scaled_le_uniform_bound (pB (aw P A)) a G (pairT Ω x) L ?_)
+  rw [shift_pairT]
+  exact h
+
 /-- **Grouped Downward Fluctuation Bound (`openai_erh_main.tex` lines 2067–2075)**:
 on a finite weighted probability space `(ω < Ω, P(ω, x))` of total weight `W_tot = ∑_{ω < Ω} P(ω, x)`,
 given `G` group observables `S(ω, g, x)` and thresholds `T(g, x)` (represented via group failure
@@ -2081,40 +1869,8 @@ theorem grouped_downward_union_concentration (P : PTm 2) (A : PTm 3)
     let Wtot := ap2 (sumF P) Ω x
     Γ ⊢[PRAAx] le (pw two K * ap2 (sumF (UB P A)) Ω (pairT G x)) (G * Wtot) := by
   intro Wtot
-  have hunion : Γ ⊢[PRAAx] le (ap2 (sumF (UB P A)) Ω (pairT G x))
-      (ap2 (sumF (pB (aw P A))) G (pairT Ω x)) :=
-    union_bound P A Ω G x
-  -- Prove `2^K * ∑_{g < G} pB(aw P A)(g) ≤ G * Wtot` by `qfIndUpTo G`:
-  have hsum_bd : Γ ⊢[PRAAx]
-      le (pw two K * ap2 (sumF (pB (aw P A))) G (pairT Ω x)) (G * Wtot) := by
-    let Q : Fm PTm (n + 1) :=
-      le (pw two (Syn.shift K) * ap2 (sumF (pB (aw P A))) (var 0) (pairT (Syn.shift Ω) (Syn.shift x)))
-        (var 0 * Syn.shift Wtot)
-    have main : Γ ⊢[PRAAx] Q.subst (Syn.inst G) := by
-      refine qfIndUpTo G (le_QF _ _) ?_ ?_
-      · simp only [Q, subst_le, PTm.subst_mul, subst_ap2, subst_pairT, Syn.subst_var,
-          Syn.inst_zero, Syn.subst_inst_shift, two, one, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
-        ipra_rw [sum_zero (pB (aw P A)) (pairT Ω x)]
-        ipra_le 0
-      · simp only [Q, subst_le, PTm.subst_mul, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero,
-          two, one, subst_ap2, subst_pairT, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
-        refine .impI ?_
-        let g := (var 0 : PTm (n + 1))
-        let Δ : List (Fm PTm (n + 1)) := lt g (Syn.shift G) :: Q :: Γ.map Fm.shift
-        change Δ ⊢[PRAAx] _
-        have ih : Δ ⊢[PRAAx] Q := Prf.hyp1
-        have hg : Δ ⊢[PRAAx] le (pw two (Syn.shift K) * inst2 (pB (aw P A)) g (pairT (Syn.shift Ω) (Syn.shift x)))
-            (Syn.shift Wtot) := by
-          have h0 := (hgrp.allOpen.wk.wk : Δ ⊢[PRAAx] _).impE Prf.hyp0
-          have hW_s : Syn.shift Wtot = ap2 (sumF P) (Syn.shift Ω) (Syn.shift x) := by simp [Wtot, Syn.shift]
-          rw [hW_s]
-          exact h0
-        have es := sum_succ' (Γ := Δ) (pB (aw P A)) g (pairT (Syn.shift Ω) (Syn.shift x))
-        ipra_le sl ih + sl hg with -𝔞 (pw two (Syn.shift K)) * natEq es
-    simp only [Q, subst_le, PTm.subst_mul, subst_ap2, subst_pairT, Syn.subst_var,
-      Syn.inst_zero, Syn.subst_inst_shift, two, one, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] at main
-    exact main
-  ipra_le 𝔞 (pw two K) * sl hunion + sl hsum_bd
+  refine scaled_union_bound P A Ω G x (pw two K) Wtot ?_
+  simpa [Wtot, Syn.shift] using hgrp
 
 /-- Failure test on outcome `ω` across `N_net` dilation-net points (`0 = ω`, `1 = ⟨N_net, x⟩`):
 `netFailTest P bad (ω, ⟨N_net, x⟩) = (1 ∸ P(ω, x)) + ∑_{s < N_net} bad(ω, s, x)`.
@@ -2164,24 +1920,12 @@ theorem simultaneous_net_witness (P : PTm 2) (bad : PTm 3)
       change Δ ⊢[PRAAx] _
       -- Every `ω < Ω ≤ ωs` has `netFailTest(ω) ≠ 0`, which forces `P(ω) ≤ P(ω) · sg(oB bad(ω))`:
       have hW_le_UB : Δ ⊢[PRAAx] le Wtot (ap2 (sumF (UB P bad)) Ω (pairT Nnet x)) := by
-        refine sum_le_params P (UB P bad) x (pairT Nnet x) Ω (.allI (.impI ?_))
-        let ω := (var 0 : PTm (n + 1))
-        let Δω : List (Fm PTm (n + 1)) := lt ω (Syn.shift Ω) :: Δ.map Fm.shift
-        change Δω ⊢[PRAAx] _
-        have hge' : Δω ⊢[PRAAx] le (Syn.shift Ω) (Syn.shift ωs) := by
-          have hs := hge.shift
-          simp only [Fm.shift, subst_le] at hs
-          exact (hs.wk : Δω ⊢[PRAAx] _)
-        have hω_lt_μ : Δω ⊢[PRAAx] lt ω (Search.mu (netFailTest P bad) (Syn.shift Ω) (pairT (Syn.shift Nnet) (Syn.shift x))) := by
-          have h1 : Δω ⊢[PRAAx] lt ω (Syn.shift ωs) := lt_of_lt_of_le Prf.hyp0 hge'
-          have hμ_s : Syn.shift ωs =
-              Search.mu (netFailTest P bad) (Syn.shift Ω) (pairT (Syn.shift Nnet) (Syn.shift x)) := by
-            simp [ωs, netWitness, Search.mu, Syn.shift]
-          rw [← hμ_s]; exact h1
+        refine sum_le_params P (UB P bad) x (pairT Nnet x) Ω ?_
+        ipra_enter_only [hω] with [hge] using [ωs, netWitness, Search.mu, subst_ap2, subst_pairT]
+        ipra_scope ω _ Δω
         have hne0 : Δω ⊢[PRAAx] neg (inst2 (netFailTest P bad) ω (pairT (Syn.shift Nnet) (Syn.shift x)) ≐ zero) :=
-          Search.search_minimal hω_lt_μ
-        rw [UnionUtility.inst2_UB]
-        simp only [shift_pairT]
+          Search.search_minimal (lt_of_lt_of_le hω hge)
+        rw [UnionUtility.inst2_UB, shift_pairT]
         have eP_snd : Δω ⊢[PRAAx] inst2 P ω (sndT (pairT (Syn.shift Nnet) (Syn.shift x))) ≐ inst2 P ω (Syn.shift x) :=
           congrInst2 P (.eqRefl ω) (snd_pair _ _)
         ipra_cases (zero_or_succ (inst2 P ω (Syn.shift x))) as [hP0, hPs] with [hne0, eP_snd]
@@ -2202,42 +1946,10 @@ theorem simultaneous_net_witness (P : PTm 2) (bad : PTm 3)
           · have hsg1 := (Common.congrSg hoBs).eqTrans (sg_succ _)
             ipra_le 0 with natEq eP_snd +
               𝔞 (inst2 P ω (sndT (pairT (Syn.shift Nnet) (Syn.shift x)))) * natEq hsg1
-      -- Apply `union_bound` and `hnet`:
-      have hunion : Δ ⊢[PRAAx] le (ap2 (sumF (UB P bad)) Ω (pairT Nnet x))
-          (ap2 (sumF (pB (aw P bad))) Nnet (pairT Ω x)) :=
-        union_bound P bad Ω Nnet x
-      have hsum_net : Δ ⊢[PRAAx]
-          le (pw two K * ap2 (sumF (pB (aw P bad))) Nnet (pairT Ω x))
-            (Nnet * (G * Wtot)) := by
-        let Qn : Fm PTm (n + 1) :=
-          le (pw two (Syn.shift K) * ap2 (sumF (pB (aw P bad))) (var 0) (pairT (Syn.shift Ω) (Syn.shift x)))
-            (var 0 * (Syn.shift G * Syn.shift Wtot))
-        have mn : Δ ⊢[PRAAx] Qn.subst (Syn.inst Nnet) := by
-          refine qfIndUpTo Nnet (le_QF _ _) ?_ ?_
-          · simp only [Qn, subst_le, PTm.subst_mul, subst_ap2, subst_pairT, Syn.subst_var,
-              Syn.inst_zero, Syn.subst_inst_shift, two, one, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
-            ipra_rw [sum_zero (pB (aw P bad)) (pairT Ω x)]
-            ipra_le 0
-          · simp only [Qn, subst_le, PTm.subst_mul, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero,
-              two, one, subst_ap2, subst_pairT, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
-            refine .impI ?_
-            let s := (var 0 : PTm (n + 1))
-            let Δs : List (Fm PTm (n + 1)) := lt s (Syn.shift Nnet) :: Qn :: Δ.map Fm.shift
-            change Δs ⊢[PRAAx] _
-            have ih : Δs ⊢[PRAAx] Qn := Prf.hyp1
-            have hs_bd : Δs ⊢[PRAAx]
-                le (pw two (Syn.shift K) * inst2 (pB (aw P bad)) s (pairT (Syn.shift Ω) (Syn.shift x)))
-                  (Syn.shift G * Syn.shift Wtot) := by
-              have h0 := (hnet.allOpen.wk.wk : Δs ⊢[PRAAx] _).impE Prf.hyp0
-              have hW_s : Syn.shift Wtot = ap2 (sumF P) (Syn.shift Ω) (Syn.shift x) := by simp [Wtot, Syn.shift]
-              rw [hW_s]; exact h0
-            have es := sum_succ' (Γ := Δs) (pB (aw P bad)) s (pairT (Syn.shift Ω) (Syn.shift x))
-            ipra_le sl ih + sl hs_bd with -𝔞 (pw two (Syn.shift K)) * natEq es
-        simp only [Qn, subst_le, PTm.subst_mul, subst_ap2, subst_pairT, Syn.subst_var,
-          Syn.inst_zero, Syn.subst_inst_shift, two, one, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] at mn
-        exact mn
+      have hsum_net := scaled_union_bound (Γ := Δ) P bad Ω Nnet x (pw two K) (G * Wtot)
+        (by simpa [Wtot, Syn.shift] using hnet)
       have hcontra_le : Δ ⊢[PRAAx] le (pw two K * Wtot) (G * Nnet * Wtot) := by
-        ipra_le 𝔞 (pw two K) * sl hW_le_UB + 𝔞 (pw two K) * sl hunion + sl hsum_net
+        ipra_le 𝔞 (pw two K) * sl hW_le_UB + sl hsum_net
       have hcontra_lt : Δ ⊢[PRAAx] lt (G * Nnet * Wtot) (pw two K * Wtot) := by
         have hW1_d : Δ ⊢[PRAAx] le one Wtot := hW1
         ipra_le sl hbeat * sl hW1_d + sl hbeat + sl hW1_d
@@ -2246,35 +1958,19 @@ theorem simultaneous_net_witness (P : PTm 2) (bad : PTm 3)
   have hft0 : Γ ⊢[PRAAx] inst2 (netFailTest P bad) ωs (pairT Nnet x) ≐ zero :=
     hspec.andE₂.andE₁.impE hlt_Ω
   rw [netFailTest_at] at hft0
-  have hmon0 : Γ ⊢[PRAAx] monus one (inst2 P ωs (sndT (pairT Nnet x))) ≐ zero :=
-    le_antisymm (le_congr (.eqRefl _) hft0 (le_add_right _ _)) (zero_le _)
-  have hoB0 : Γ ⊢[PRAAx] inst2 (oB bad) ωs (pairT Nnet x) ≐ zero :=
-    le_antisymm (le_congr (.eqRefl _) hft0 (le_add_left _ _)) (zero_le _)
-  have hP1 : Γ ⊢[PRAAx] le one (inst2 P ωs x) := by
-    have eP : Γ ⊢[PRAAx] inst2 P ωs (sndT (pairT Nnet x)) ≐ inst2 P ωs x :=
-      congrInst2 P (.eqRefl ωs) (snd_pair _ _)
-    have h1 : Γ ⊢[PRAAx] le one (inst2 P ωs (sndT (pairT Nnet x))) := by
-      have hm := Common.le_add_monus (Γ := Γ) one (inst2 P ωs (sndT (pairT Nnet x)))
-      ipra_le sl hm with natEq hmon0
-    exact le_congr (.eqRefl one) eP h1
-  refine .andI hlt_Ω (.andI hP1 (.allI (.impI ?_)))
-  let s := (var 0 : PTm (n + 1))
-  let Δs : List (Fm PTm (n + 1)) := lt s (Syn.shift Nnet) :: Γ.map Fm.shift
-  change Δs ⊢[PRAAx] _
-  have hoB_sum : Δs ⊢[PRAAx]
-      ap2 (sumF (rowB bad)) (Syn.shift Nnet) (pairT (Syn.shift ωs) (Syn.shift x)) ≐ zero := by
-    have h0 := hoB0
-    rw [inst2_oB] at h0
-    have h1 : Γ ⊢[PRAAx] ap2 (sumF (rowB bad)) Nnet (pairT ωs x) ≐ zero :=
-      (congrAp2 (sumF (rowB bad)) (fst_pair Nnet x).eqSymm
-        (congrPairT (.eqRefl ωs) (snd_pair Nnet x).eqSymm)).eqTrans h0
-    have hs := h1.shift
-    simp only [Fm.shift, Fm.subst_eq, subst_ap2, subst_pairT, ConciseIPRA.PTm.subst_zero] at hs
-    exact (hs.wk : Δs ⊢[PRAAx] _)
-  have hrow0 : Δs ⊢[PRAAx] inst2 (rowB bad) s (pairT (Syn.shift ωs) (Syn.shift x)) ≐ zero :=
-    sum_zero_elim (rowB bad) hoB_sum Prf.hyp0
+  have hP1 : Γ ⊢[PRAAx] le one (inst2 P ωs x) :=
+    le_congr (.eqRefl one) (congrInst2 P (.eqRefl ωs) (snd_pair Nnet x))
+      (Common.add_eq_zero_left hft0)
+  have hoB0 := Common.add_eq_zero_right hft0
+  rw [inst2_oB] at hoB0
+  have hrow : Γ ⊢[PRAAx] ap2 (sumF (rowB bad)) Nnet (pairT ωs x) ≐ zero :=
+    (congrAp2 (sumF (rowB bad)) (fst_pair Nnet x).eqSymm
+      (congrPairT (.eqRefl ωs) (snd_pair Nnet x).eqSymm)).eqTrans hoB0
+  refine .andI hlt_Ω (.andI hP1 ?_)
+  ipra_enter [hs] with [hrow]
+  have hrow0 := sum_zero_elim (rowB bad) hrow hs
   rw [inst2_rowB] at hrow0
-  exact (congrInst3 bad (fst_pair _ _).eqSymm (.eqRefl s) (snd_pair _ _).eqSymm).eqTrans hrow0
+  exact (congrInst3 bad (fst_pair _ _).eqSymm (.eqRefl _) (snd_pair _ _).eqSymm).eqTrans hrow0
 
 end GroupedDeviationAndNetSelection
 
