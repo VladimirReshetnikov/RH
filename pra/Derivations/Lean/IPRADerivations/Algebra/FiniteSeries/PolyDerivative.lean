@@ -1,4 +1,6 @@
 import IPRADerivations.Algebra.FiniteSeries.PolyQuotientRing
+import IPRADerivations.Algebra.FiniteSeries.FrobeniusScale
+import IPRADerivations.Algebra.FiniteSeries.ZeroSeries
 
 /-!
 # Formal Polynomial Derivatives and `polyModPow` Taylor Quotients
@@ -42,16 +44,6 @@ variable [Coefficients] {n : ℕ} {Γ : List (Fm PTm n)}
 /-! ## Section 0: Arithmetic & Coefficient Helpers -/
 
 omit [Coefficients] in
-private theorem pd_add_monus (a b : PTm n) (h : Γ ⊢[PRAAx] le a b) :
-    Γ ⊢[PRAAx] a + monus b a ≐ b :=
-  (eq_add_of_le h).eqSymm
-
-omit [Coefficients] in
-private theorem pd_mul_succ_right (a b : PTm n) :
-    Γ ⊢[PRAAx] a * succ b ≐ a * b + a := by
-  ipra_ring
-
-omit [Coefficients] in
 private theorem pd_zero_or_one_le (d : PTm n) :
     Γ ⊢[PRAAx] d ≐ zero ⋎ le one d := by
   ipra_cases (zero_or_succ d) as [hz, hs]
@@ -59,41 +51,18 @@ private theorem pd_zero_or_one_le (d : PTm n) :
   · exact .orI₂ (le_congr (.eqRefl one) hs.eqSymm (zero_lt_succ (pred d)))
 
 omit [Coefficients] in
-private theorem pd_le_antisymm (a b : PTm n)
-    (h1 : Γ ⊢[PRAAx] le a b) (h2 : Γ ⊢[PRAAx] le b a) :
-    Γ ⊢[PRAAx] a ≐ b := by
-  ipra_cases (lt_or_eq_of_le h1) as [hlt, heq] with [h2]
-  · exact le_lt_absurd _ h2 hlt
-  · exact heq
-
-omit [Coefficients] in
-private theorem pd_succ_inj (a b : PTm n) (h : Γ ⊢[PRAAx] succ a ≐ succ b) :
-    Γ ⊢[PRAAx] a ≐ b :=
-  add_left_cancel
-    ((by ipra_ring : Γ ⊢[PRAAx] one + a ≐ succ a).eqTrans
-      (h.eqTrans (by ipra_ring : Γ ⊢[PRAAx] succ b ≐ one + b)))
-
-omit [Coefficients] in
-private theorem pd_monus_succ_one (m : PTm n) :
+theorem monus_succ_one (m : PTm n) :
     Γ ⊢[PRAAx] monus (succ m) one ≐ m :=
-  Common.monus_of_eq (by ipra_ring)
+  (succ_monus_succ m zero).eqTrans (monus_zero m)
 
 omit [Coefficients] in
 private theorem pd_le_succ_of_monus_one_le (d i : PTm n) (h : Γ ⊢[PRAAx] le (monus d one) i) :
     Γ ⊢[PRAAx] le d (succ i) := by
   ipra_cases (zero_or_succ d) as [hz, hs] with [h]
   · exact le_congr hz.eqSymm (.eqRefl (succ i)) (zero_le (succ i))
-  · have hmd := (congrMonus hs (.eqRefl one)).eqTrans (pd_monus_succ_one (pred d))
+  · have hmd := (congrMonus hs (.eqRefl one)).eqTrans (monus_succ_one (pred d))
     exact le_congr hs.eqSymm (.eqRefl (succ i))
       (Common.succ_le_succ (le_congr hmd (.eqRefl i) h))
-
-omit [Coefficients] in
-private theorem pd_succ_monus_of_le (t i : PTm n) (hti : Γ ⊢[PRAAx] le t i) :
-    Γ ⊢[PRAAx] monus (succ i) t ≐ succ (monus i t) := by
-  have hm := pd_add_monus t i hti
-  have heq : Γ ⊢[PRAAx] succ i ≐ t + succ (monus i t) :=
-    (congrSucc hm.eqSymm).eqTrans (by ipra_ring)
-  exact Common.monus_of_eq heq
 
 omit [Coefficients] in
 private theorem pd_le_succ_add_of_le_succ_succ (a b i : PTm n)
@@ -109,10 +78,10 @@ private theorem pd_lt_succ_of_lt_monus_one (i N : PTm n) (h : Γ ⊢[PRAAx] lt i
     Γ ⊢[PRAAx] lt (succ i) N := by
   ipra_cases (zero_or_succ N) as [hz, hs] with [h]
   · have hm0 : ((N ≐ zero) :: Γ) ⊢[PRAAx] monus zero one ≐ zero :=
-      pd_le_antisymm (monus zero one) zero (Common.monus_le_self zero one) (zero_le (monus zero one))
+      zero_monus one
     have h0 := lt_congr (.eqRefl i) ((congrMonus hz (.eqRefl one)).eqTrans hm0) h
     exact le_lt_absurd _ (zero_le i) h0
-  · have hN1 := (congrMonus hs (.eqRefl one)).eqTrans (pd_monus_succ_one (pred N))
+  · have hN1 := (congrMonus hs (.eqRefl one)).eqTrans (monus_succ_one (pred N))
     have hlt := lt_congr (.eqRefl i) hN1 h
     exact lt_congr (.eqRefl (succ i)) hs.eqSymm (Common.succ_le_succ hlt)
 
@@ -122,36 +91,16 @@ private theorem pd_lt_monus_one_of_lt_succ (i N : PTm n) (h : Γ ⊢[PRAAx] lt (
   ipra_cases (zero_or_succ N) as [hz, hs] with [h]
   · exact le_lt_absurd _ (zero_le (succ i)) (lt_congr (.eqRefl (succ i)) hz h)
   · have hle := Common.le_of_lt_succ (lt_congr (.eqRefl (succ i)) hs h)
-    have hN1 := (congrMonus hs (.eqRefl one)).eqTrans (pd_monus_succ_one (pred N))
+    have hN1 := (congrMonus hs (.eqRefl one)).eqTrans (monus_succ_one (pred N))
     exact lt_congr (.eqRefl i) hN1.eqSymm hle
-
-private theorem pd_jet_scale_zero_scalar [ModularCoefficients] (q F N A : PTm n)
-    (hq : Γ ⊢[PRAAx] le one q) :
-    Γ ⊢[PRAAx] jetScale q F N zero A ≐ jetZero q F N := by
-  refine poly_eq_of_entries q F N _ _ (poly_scale_red q F N zero A hq) (poly_zero_red q F N) ?_
-  ipra_enter [hi] with [hq] using [subst_jetScale, subst_jetZero]
-  ipra_scope i sh Δ shifting [q, F, N, A]
-  exact (jet_scale_at q' F' N' zero A' i hi).eqTrans
-    ((coeff_scale_zero q' F' (entry A' i) hq).eqTrans (jet_zero_at q' F' N' i hi).eqSymm)
-
-private theorem pd_jet_scale_zero_poly [ModularCoefficients] (q F N c : PTm n)
-    (hq : Γ ⊢[PRAAx] le one q) :
-    Γ ⊢[PRAAx] jetScale q F N c (jetZero q F N) ≐ jetZero q F N := by
-  refine poly_eq_of_entries q F N _ _ (poly_scale_red q F N c _ hq) (poly_zero_red q F N) ?_
-  ipra_enter [hi] with [hq] using [subst_jetScale, subst_jetZero]
-  ipra_scope i sh Δ shifting [q, F, N, c]
-  exact (jet_scale_at q' F' N' c' (jetZero q' F' N') i hi).eqTrans
-    ((scalar_right_congr q' F' c' (jet_zero_at q' F' N' i hi)).eqTrans
-      ((scalar_zero_vec q' F' c').eqTrans (jet_zero_at q' F' N' i hi).eqSymm))
 
 private theorem pd_jet_add_scale_succ [ModularCoefficients] (q F N k A : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (hA : Γ ⊢[PRAAx] jetScale q F N one A ≐ A) :
     Γ ⊢[PRAAx] jetAdd q F N (jetScale q F N k A) A ≐ jetScale q F N (succ k) A :=
-  (jet_add_congr q F N (.eqRefl _) hA.eqSymm).eqTrans
-    ((jet_scale_add q F N k one A hq).eqSymm.eqTrans
-      (jet_scale_congr q F N (by ipra_ring : Γ ⊢[PRAAx] k + one ≐ succ k) (.eqRefl A)))
+  (jet_add_congr q F N (.eqRefl _) hA.eqSymm).eqTrans (jet_scale_succ q F N k A hq).eqSymm
 
-private theorem pd_jet_add_interchange (q F N A B C D : PTm n)
+/-- Exchange the two middle summands of a four-term jet sum. -/
+theorem jet_add_interchange (q F N A B C D : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) :
     Γ ⊢[PRAAx] jetAdd q F N (jetAdd q F N A B) (jetAdd q F N C D) ≐
       jetAdd q F N (jetAdd q F N A C) (jetAdd q F N B D) :=
@@ -472,7 +421,7 @@ theorem poly_deriv_monomial_succ [ModularCoefficients] (q F N k c : PTm n)
       poly_monomial_miss q' F' N' k' (coeffScale q' F' (succ k') c') i hq hi hne
     ipra_cases (lt_or_le (succ i) N') as [hlo, hhi] with [hq, hi, hne, hm]
     · have hne_s : _ ⊢[PRAAx] neg (succ i ≐ succ k') :=
-        .impI (.impE hne.wk (pd_succ_inj i k' Prf.hyp0))
+        .impI (.impE hne.wk (succ_inj Prf.hyp0))
       exact (poly_deriv_at q' F' N' _ i hi hlo).eqTrans
         ((scalar_right_congr q' F' (succ i)
           (poly_monomial_miss q' F' N' (succ k') c' (succ i) hq hlo hne_s)).eqTrans
@@ -622,7 +571,7 @@ theorem poly_deriv_mul_at [ModularCoefficients] (q F R S N A B i : PTm n)
     ipra_enter [ht] with [hq, hF] using [subst_pdDerivMulData]
     ipra_scope t sh Δ shifting [q, F, R, S, A, B, i]
     have hle := Common.le_of_lt_succ ht
-    have hsum_t := pd_add_monus t (succ i') hle
+    have hsum_t := (eq_add_of_le hle).eqSymm
     refine (pd_deriv_mul_scaled_at q' F' R' S' A' B' (succ i') t).eqTrans ?_
     refine (coeff_scale_congr_scalar q' F' _ hsum_t.eqSymm).eqTrans ?_
     refine (scalar_add_vec q' F' t (monus (succ i') t) _ hq).eqTrans ?_
@@ -682,7 +631,7 @@ theorem poly_deriv_mul_at [ModularCoefficients] (q F R S N A B i : PTm n)
     ipra_enter [ht] with [hsi] using [subst_pdDerivMulData, subst_crossData, subst_polyDeriv]
     ipra_scope t sh Δ shifting [q, F, R, S, N, A, B, i]
     have hti : Δ ⊢[PRAAx] le t i' := Common.le_of_lt_succ ht
-    have hsub := pd_succ_monus_of_le t i' hti
+    have hsub := Common.monus_succ_of_le hti
     have hsm_s : Δ ⊢[PRAAx] lt (succ (monus i' t)) N' :=
       lt_of_le_of_lt (Common.succ_le_succ (Common.monus_le_self i' t)) hsi
     have hm_lt : Δ ⊢[PRAAx] lt (monus i' t) N' :=
@@ -728,7 +677,7 @@ private theorem pd_mul_deriv_entry_zero_overflow [ModularCoefficients]
     (hi : Γ ⊢[PRAAx] lt i N)
     (htop : Γ ⊢[PRAAx] le N (succ i)) :
     Γ ⊢[PRAAx] entry (jetMul q F R S N (polyDeriv q F N A) B) i ≐ coeffZero q F := by
-  have hNeq : Γ ⊢[PRAAx] N ≐ succ i := pd_le_antisymm N (succ i) htop hi
+  have hNeq : Γ ⊢[PRAAx] N ≐ succ i := le_antisymm htop hi
   ipra_cases (zero_or_succ dA) as [hdA0, hdA1] with [hq, hF, hA, hB, hsum, hi, hNeq]
   · have hdA_one : _ ⊢[PRAAx] polyTrunc q F N A one ≐ A :=
       poly_trunc_mono q F N A dA one hq hA (le_congr hdA0.eqSymm (.eqRefl one) (zero_le one))
@@ -754,7 +703,7 @@ private theorem pd_mul_deriv_entry_zero_overflow [ModularCoefficients]
         have hdA_eq : _ ⊢[PRAAx] dA ≐ succ (succ a'') := hdA1.eqTrans (congrSucc hdA2)
         have hAp : _ ⊢[PRAAx] polyTrunc q F N (polyDeriv q F N A) (succ a'') ≐ polyDeriv q F N A :=
           (poly_trunc_congr q F N (.eqRefl _)
-            ((congrMonus hdA_eq (.eqRefl one)).eqTrans (pd_monus_succ_one (succ a''))).eqSymm).eqTrans
+            ((congrMonus hdA_eq (.eqRefl one)).eqTrans (monus_succ_one (succ a''))).eqSymm).eqTrans
             (poly_deriv_trunc_pred q F N A dA hq hA)
         have hBp : _ ⊢[PRAAx] polyTrunc q F N B (succ b') ≐ B :=
           (poly_trunc_congr q F N (.eqRefl B) hdB1.eqSymm).eqTrans hB
@@ -808,7 +757,7 @@ theorem poly_deriv_power_trunc [ModularCoefficients] [UnitalCoefficients]
       ((poly_deriv_congr q F N (jet_power_zero q F R S N A)).eqTrans
         (poly_deriv_unit q F R S N hq hF hR)) (.eqRefl _)).eqTrans ?_
     exact (poly_trunc_zero q F N (monus N one) pos).eqTrans
-      ((poly_trunc_congr q F N (pd_jet_scale_zero_scalar q F N _ pos) (.eqRefl (monus N one))).eqTrans
+      ((poly_trunc_congr q F N (jet_scale_zero q F N _ pos) (.eqRefl (monus N one))).eqTrans
         (poly_trunc_zero q F N (monus N one) pos)).eqSymm
   · ipra_step [ih] with [pos, hq, hF, hR] using
       [subst_polyTrunc, subst_polyDeriv, subst_jetPower, subst_jetScale, subst_jetMul]
@@ -839,15 +788,15 @@ theorem poly_deriv_power_trunc [ModularCoefficients] [UnitalCoefficients]
         let P1 := jetMul q' F' R' S' N' (jetPower q' F' R' S' N' A' m) (polyDeriv q' F' N' A')
         have h0L := (jet_mul_congr q' F' R' S' N'
             ((jet_scale_congr q' F' N' hm0 (.eqRefl P0)).eqTrans
-              (pd_jet_scale_zero_scalar q' F' N' P0 pos)) (.eqRefl A')).eqTrans
+              (jet_scale_zero q' F' N' P0 pos)) (.eqRefl A')).eqTrans
             ((jet_mul_comm q' F' R' S' N' (jetZero q' F' N') A' pos hF).eqTrans
               (jet_mul_zero q' F' R' S' N' A'))
         have h0R := (jet_scale_congr q' F' N' hm0 (.eqRefl P1)).eqTrans
-            (pd_jet_scale_zero_scalar q' F' N' P1 pos)
+            (jet_scale_zero q' F' N' P1 pos)
         exact (poly_trunc_congr q' F' N' h0L (.eqRefl (monus N' one))).eqTrans
           (poly_trunc_congr q' F' N' h0R (.eqRefl (monus N' one))).eqSymm
       · let m' := pred m
-        have hm_eq := (congrMonus hms (.eqRefl one)).eqTrans (pd_monus_succ_one m')
+        have hm_eq := (congrMonus hms (.eqRefl one)).eqTrans (monus_succ_one m')
         have hpow_m := (jet_mul_congr q' F' R' S' N'
             (poly_power_congr q' F' R' S' N' (.eqRefl A') hm_eq) (.eqRefl A')).eqTrans
             ((jet_power_succ q' F' R' S' N' A' m').eqSymm.eqTrans
@@ -868,7 +817,7 @@ theorem poly_deriv_power_trunc [ModularCoefficients] [UnitalCoefficients]
       (pd_jet_add_scale_succ q' F' N' m T pos (poly_mul_red q' F' R' S' N' _ _ pos)).eqTrans
         (jet_scale_congr q' F' N' (.eqRefl (succ m))
           (jet_mul_congr q' F' R' S' N'
-            (poly_power_congr q' F' R' S' N' (.eqRefl A') (pd_monus_succ_one m).eqSymm) (.eqRefl _)))
+            (poly_power_congr q' F' R' S' N' (.eqRefl A') (monus_succ_one m).eqSymm) (.eqRefl _)))
     exact hL1.eqTrans
       ((pd_poly_trunc_add_eq q' F' N' _ T (monus N' one) pos).eqTrans
         ((jet_add_congr q' F' N' hmul_ih (.eqRefl _)).eqTrans
@@ -892,7 +841,7 @@ theorem poly_deriv_power_succ [ModularCoefficients] [UnitalCoefficients]
     htrunc.eqTrans (poly_trunc_congr q F N
       (jet_scale_congr q F N (.eqRefl (succ k))
         (jet_mul_congr q F R S N
-          (poly_power_congr q F R S N (.eqRefl A) (pd_monus_succ_one k)) (.eqRefl _)))
+          (poly_power_congr q F R S N (.eqRefl A) (monus_succ_one k)) (.eqRefl _)))
       (.eqRefl _))
   refine poly_eq_of_entries q F N _ _ (poly_deriv_red q F N _ pos)
     (poly_scale_red q F N (succ k) _ pos) ?_
@@ -906,7 +855,7 @@ theorem poly_deriv_power_succ [ModularCoefficients] [UnitalCoefficients]
       ((poly_trunc_low q' F' N' _ (monus N' one) i hi hm1).eqSymm.eqTrans
         (he.eqTrans ((poly_trunc_low q' F' N' _ (monus N' one) i hi hm1).eqTrans
           (polyRed_at q' F' N' _ i (poly_scale_red q' F' N' (succ k') _ pos) hi))))
-  · have hNeq : _ ⊢[PRAAx] N' ≐ succ i := pd_le_antisymm N' (succ i) hhi hi
+  · have hNeq : _ ⊢[PRAAx] N' ≐ succ i := le_antisymm hhi hi
     have hL := poly_deriv_at_top q' F' N' (jetPower q' F' R' S' N' A' (succ k')) i pos hi hhi
     ipra_cases (zero_or_succ d') as [hd0, hds] with [hL, pos, hq, hF, hR, hA, hkN, hi, hNeq]
     · have hA1 : _ ⊢[PRAAx] polyTrunc q' F' N' A' one ≐ A' :=
@@ -917,10 +866,10 @@ theorem poly_deriv_power_succ [ModularCoefficients] [UnitalCoefficients]
           jetZero q' F' N' :=
         (jet_scale_congr q' F' N' (.eqRefl _)
           ((jet_mul_congr q' F' R' S' N' (.eqRefl _) hdA0).eqTrans
-            (jet_mul_zero q' F' R' S' N' _))).eqTrans (pd_jet_scale_zero_poly q' F' N' (succ k') pos)
+            (jet_mul_zero q' F' R' S' N' _))).eqTrans (jet_scale_zero_series q' F' N' (succ k'))
       exact hL.eqTrans ((entry_congr hR0 (.eqRefl i)).eqTrans (jet_zero_at q' F' N' i hi)).eqSymm
     · have hAp : _ ⊢[PRAAx] polyTrunc q' F' N' (polyDeriv q' F' N' A') d' ≐ polyDeriv q' F' N' A' :=
-        (poly_trunc_congr q' F' N' (.eqRefl _) (pd_monus_succ_one d').eqSymm).eqTrans
+        (poly_trunc_congr q' F' N' (.eqRefl _) (monus_succ_one d').eqSymm).eqTrans
           (poly_deriv_trunc_pred q' F' N' A' (succ d') pos hA)
       have hPk : _ ⊢[PRAAx] polyTrunc q' F' N' (jetPower q' F' R' S' N' A' k') (succ (d' * k')) ≐
           jetPower q' F' R' S' N' A' k' :=
@@ -933,7 +882,7 @@ theorem poly_deriv_power_succ [ModularCoefficients] [UnitalCoefficients]
         (jetPower q' F' R' S' N' A' k') (polyDeriv q' F' N' A') (d' * k') d1 pos hPk hAp'
       have hdeg_eq : _ ⊢[PRAAx] succ (d' * k' + d1) ≐ d' * succ k' :=
         (by ipra_ring : _ ⊢[PRAAx] succ (d' * k' + d1) ≐ d' * k' + succ d1).eqTrans
-          ((congrAdd (.eqRefl (d' * k')) hds.eqSymm).eqTrans (pd_mul_succ_right d' k').eqSymm)
+          ((congrAdd (.eqRefl (d' * k')) hds.eqSymm).eqTrans (mul_succ d' k').eqSymm)
       have hdeg_le : _ ⊢[PRAAx] le (succ (d' * k' + d1)) i :=
         Common.le_of_lt_succ (le_congr (congrSucc hdeg_eq.eqSymm) hNeq hkN)
       have hR0 := poly_entry_zero_of_trunc q' F' N' _ (succ (d' * k' + d1)) i pos hmul_tr hi hdeg_le
@@ -956,12 +905,12 @@ theorem poly_deriv_power [ModularCoefficients] [UnitalCoefficients]
       (poly_deriv_unit q F R S N hq hF hR)
     let T := jetMul q F R S N (jetPower q F R S N A (monus k one)) (polyDeriv q F N A)
     have hR' := (jet_scale_congr q F N hk0 (.eqRefl T)).eqTrans
-      (pd_jet_scale_zero_scalar q F N T pos)
+      (jet_scale_zero q F N T pos)
     exact hL.eqTrans hR'.eqSymm
   · have hkN' := le_congr (congrSucc (congrMul (.eqRefl d) hks)) (.eqRefl N) hkN
     have hsucc := poly_deriv_power_succ q F R S N A d (pred k) hq hF hR hA hkN'
     have hkm : _ ⊢[PRAAx] monus k one ≐ pred k :=
-      (congrMonus hks (.eqRefl one)).eqTrans (pd_monus_succ_one (pred k))
+      (congrMonus hks (.eqRefl one)).eqTrans (monus_succ_one (pred k))
     exact (poly_deriv_congr q F N (poly_power_congr q F R S N (.eqRefl A) hks)).eqTrans
       (hsucc.eqTrans
         (jet_scale_congr q F N hks.eqSymm
@@ -1008,7 +957,7 @@ theorem jet_map_polyDeriv [ModularCoefficients] [UnitalCoefficients]
 
 /-! ## Section 2: `polyModPow` First-Order and Taylor Quotients -/
 
-private theorem pd_poly_mod_add_left [ModularCoefficients] [UnitalCoefficients]
+theorem poly_mod_add_left [ModularCoefficients] [UnitalCoefficients]
     (q F R S N G d A B : PTm n)
     (hq : Γ ⊢[PRAAx] le two q) (hF : Γ ⊢[PRAAx] le one F) (hR : Γ ⊢[PRAAx] lt R (pw q F))
     (hG : Γ ⊢[PRAAx] polyMonic q F R S N G d) :
@@ -1289,7 +1238,7 @@ theorem poly_modPow_taylorQuot_red [ModularCoefficients] [UnitalCoefficients]
   poly_red_of_trunc q F N _ d (le_trans Common.one_le_two hq)
     (poly_modPow_taylorQuot_trunc q F R S N G d A H k hq hF hR hG)
 
-private theorem pd_modPow_two_eq_mul_self [ModularCoefficients] [UnitalCoefficients]
+theorem poly_modPow_two_eq_mul_self [ModularCoefficients] [UnitalCoefficients]
     (q F R S N G d H : PTm n)
     (hq : Γ ⊢[PRAAx] le two q) (hF : Γ ⊢[PRAAx] le one F) (hR : Γ ⊢[PRAAx] lt R (pw q F))
     (hG : Γ ⊢[PRAAx] polyMonic q F R S N G d) :
@@ -1328,7 +1277,7 @@ theorem poly_modPow_firstQuot_taylor [ModularCoefficients] [UnitalCoefficients]
     exact poly_mod_congr q F R S N G d
       ((poly_zero_add q F N (jetZero q F N) pos (poly_zero_red q F N)).eqSymm.eqTrans
         (jet_add_congr q F N
-          (pd_jet_scale_zero_scalar q F N _ pos).eqSymm
+          (jet_scale_zero q F N _ pos).eqSymm
           ((poly_modMul_congr q F R S N G d (.eqRefl H)
             (poly_modPow_taylorQuot_zero q F R S N G d A H)).eqTrans
             (poly_modMul_zero_right q F R S N G d H hq hF hR hG)).eqSymm))
@@ -1346,10 +1295,10 @@ theorem poly_modPow_firstQuot_taylor [ModularCoefficients] [UnitalCoefficients]
       refine (poly_modMul_scale_left q' F' R' S' N' G' d' k' _ A' hq hF hR hG).eqTrans ?_
       ipra_cases (zero_or_succ k') as [hk0, hks] with [pos, hq, hF, hR, hG]
       · exact (jet_scale_congr q' F' N' hk0 (.eqRefl _)).eqTrans
-          ((pd_jet_scale_zero_scalar q' F' N' _ pos).eqTrans
-            ((pd_jet_scale_zero_scalar q' F' N' Akp pos).eqSymm.eqTrans
+          ((jet_scale_zero q' F' N' _ pos).eqTrans
+            ((jet_scale_zero q' F' N' Akp pos).eqSymm.eqTrans
               (jet_scale_congr q' F' N' hk0.eqSymm (.eqRefl Akp))))
-      · have hm := (congrMonus hks (.eqRefl one)).eqTrans (pd_monus_succ_one (pred k'))
+      · have hm := (congrMonus hks (.eqRefl one)).eqTrans (monus_succ_one (pred k'))
         have hpk := (poly_modMul_congr q' F' R' S' N' G' d'
             (poly_modPow_congr q' F' R' S' N' G' d' (.eqRefl A') hm) (.eqRefl A')).eqTrans
             ((poly_modPow_succ q' F' R' S' N' G' d' A' (pred k')).eqSymm.eqTrans
@@ -1373,7 +1322,7 @@ theorem poly_modPow_firstQuot_taylor [ModularCoefficients] [UnitalCoefficients]
       ((jet_add_comm q' F' N' Akp (jetScale q' F' N' k' Akp)).eqTrans
         (pd_jet_add_scale_succ q' F' N' k' Akp pos hAkp_red)).eqTrans
         (jet_scale_congr q' F' N' (.eqRefl (succ k'))
-          (poly_modPow_congr q' F' R' S' N' G' d' (.eqRefl A') (pd_monus_succ_one k').eqSymm))
+          (poly_modPow_congr q' F' R' S' N' G' d' (.eqRefl A') (monus_succ_one k').eqSymm))
     have hcomb2 : Δ ⊢[PRAAx]
         jetAdd q' F' N' (polyModMul q' F' R' S' N' G' d' H' Q)
           (polyModMul q' F' R' S' N' G' d' H' (polyModMul q' F' R' S' N' G' d' T A')) ≐
@@ -1384,9 +1333,9 @@ theorem poly_modPow_firstQuot_taylor [ModularCoefficients] [UnitalCoefficients]
             (poly_modPow_taylorQuot_succ q' F' R' S' N' G' d' A' H' k').eqSymm))
     refine (poly_modPow_firstQuot_succ q' F' R' S' N' G' d' A' H' k').eqTrans ?_
     refine (poly_mod_congr q' F' R' S' N' G' d' (jet_add_congr q' F' N' hadd_f hQA)).eqTrans ?_
-    refine (pd_poly_mod_add_left q' F' R' S' N' G' d' _ _ hq hF hR hG).eqTrans ?_
+    refine (poly_mod_add_left q' F' R' S' N' G' d' _ _ hq hF hR hG).eqTrans ?_
     exact poly_mod_congr q' F' R' S' N' G' d'
-      ((pd_jet_add_interchange q' F' N' Akp (polyModMul q' F' R' S' N' G' d' H' Q)
+      ((jet_add_interchange q' F' N' Akp (polyModMul q' F' R' S' N' G' d' H' Q)
         (jetScale q' F' N' k' Akp)
         (polyModMul q' F' R' S' N' G' d' H' (polyModMul q' F' R' S' N' G' d' T A')) pos).eqTrans
         (jet_add_congr q' F' N' hcomb1 hcomb2))
@@ -1415,7 +1364,7 @@ theorem poly_modPow_taylor [ModularCoefficients] [UnitalCoefficients]
           (poly_modMul_comm q F R S N G d H _ hq hF)
           ((poly_modMul_assoc q F R S N G d H H _ hq hF hR hG h2d).eqSymm.eqTrans
             (poly_modMul_congr q F R S N G d
-              (pd_modPow_two_eq_mul_self q F R S N G d H hq hF hR hG).eqSymm (.eqRefl _))))))
+              (poly_modPow_two_eq_mul_self q F R S N G d H hq hF hR hG).eqSymm (.eqRefl _))))))
   exact h1.eqTrans (poly_mod_congr q F R S N G d (jet_add_congr q F N (.eqRefl _) hH))
 
 theorem jet_map_polyModPowFirstQuot [ModularCoefficients] [UnitalCoefficients]
