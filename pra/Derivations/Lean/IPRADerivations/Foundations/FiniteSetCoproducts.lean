@@ -1,3 +1,4 @@
+import IPRADerivations.Core.OffsetOrder
 import IPRADerivations.Foundations.FiniteSetCategory
 import IPRADerivations.Foundations.FiniteGluing
 import IPRADerivations.Core.RewriteTactics
@@ -46,15 +47,15 @@ theorem add_pos {n m : PTm k} (hn : Γ ⊢[PRAAx] n ≐ succ (pred n)) :
 
 /-- `x < n` gives `x < n + m`. -/
 theorem lt_add_right {x n m : PTm k} (h : Γ ⊢[PRAAx] lt x n) : Γ ⊢[PRAAx] lt x (n + m) :=
-  le_trans h (le_add_right n m)
+  Order.lt_add_right m h
 
 /-- `x < m` gives `n + x < n + m`. -/
-theorem add_lt_add {x n m : PTm k} (h : Γ ⊢[PRAAx] lt x m) : Γ ⊢[PRAAx] lt (n + x) (n + m) := by
-  ipra_le! with [h]
+theorem add_lt_add {x n m : PTm k} (h : Γ ⊢[PRAAx] lt x m) : Γ ⊢[PRAAx] lt (n + x) (n + m) :=
+  Order.add_lt_add_left n h
 
 /-- `(n + t) ∸ n = t`. -/
-theorem add_monus_left (n t : PTm k) : Γ ⊢[PRAAx] monus (n + t) n ≐ t := by
-  ipra_lc -natEq (eq_add_of_le (le_add_right (Γ := Γ) n t))
+theorem add_monus_left (n t : PTm k) : Γ ⊢[PRAAx] monus (n + t) n ≐ t :=
+  add_monus' t n
 
 /-- `n + (x ∸ n) = x` for `n ≤ x`. -/
 theorem add_monus_of_le {n x : PTm k} (h : Γ ⊢[PRAAx] le n x) : Γ ⊢[PRAAx] n + monus x n ≐ x :=
@@ -62,8 +63,8 @@ theorem add_monus_of_le {n x : PTm k} (h : Γ ⊢[PRAAx] le n x) : Γ ⊢[PRAAx]
 
 /-- `x ∸ n < m` for `n ≤ x < n + m`. -/
 theorem monus_lt {n m x : PTm k} (h : Γ ⊢[PRAAx] le n x) (hx : Γ ⊢[PRAAx] lt x (n + m)) :
-    Γ ⊢[PRAAx] lt (monus x n) m := by
-  ipra_le! with [eq_add_of_le h, hx]
+    Γ ⊢[PRAAx] lt (monus x n) m :=
+  Order.monus_lt_of_le_of_lt_add h hx
 
 /-! ## The tables -/
 
