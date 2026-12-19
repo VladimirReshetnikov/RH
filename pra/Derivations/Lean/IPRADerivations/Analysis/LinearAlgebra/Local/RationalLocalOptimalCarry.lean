@@ -1,4 +1,5 @@
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalLattice
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalDeterminantValuation
 
 /-!
 # Rectangular Transpose, Coordinate-Change Invariance, Dominance, and Filtered Optimal Carry
@@ -32,6 +33,7 @@ set_option maxHeartbeats 800000
 namespace LeanProofs.IPRA.Analysis.RationalLocalOptimalCarry
 
 open_ipra
+open RationalDeterminantValuation (det_val_of_matEq det_val_mul_right det_val_split_mul)
 open LeanProofs.IPRA (two one)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
@@ -85,16 +87,6 @@ open RationalScalarDeterminantGaussianEmbedding (determinant)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem zt_eq_refl (u : ZT n) : Γ ⊢[PRAAx] u.eq u :=
-  ZT.derive rfl
-
-private theorem zt_eq_symm {u v : ZT n} (h : Γ ⊢[PRAAx] u.eq v) : Γ ⊢[PRAAx] v.eq u :=
-  ZT.derive (ZT.toZ_eq h).symm
-
-private theorem zt_eq_trans {u v w : ZT n} (h₁ : Γ ⊢[PRAAx] u.eq v) (h₂ : Γ ⊢[PRAAx] v.eq w) :
-    Γ ⊢[PRAAx] u.eq w :=
-  ZT.derive ((ZT.toZ_eq h₁).trans (ZT.toZ_eq h₂))
-
 private theorem zt_two_mul_add (u : ZT n) : Γ ⊢[PRAAx] (ZT.ofNat two * u).eq (u + u) := by
   apply ZT.derive
   simp only [ZT.toZ_mul, ZT.toZ_ofNat, ZT.toZ_add, two, one, Q.mk_succ, Q.mk_zero,
@@ -103,19 +95,7 @@ private theorem zt_two_mul_add (u : ZT n) : Γ ⊢[PRAAx] (ZT.ofNat two * u).eq 
 
 private theorem zt_zle_two_mul {u v : ZT n} (h : Γ ⊢[PRAAx] zle u v) :
     Γ ⊢[PRAAx] zle (ZT.ofNat two * u) (ZT.ofNat two * v) :=
-  zle_congr (zt_eq_symm (zt_two_mul_add u)) (zt_eq_symm (zt_two_mul_add v)) (zle_add h h)
-
-private theorem natEq_of_ofNat_eq {a b : PTm n}
-    (h : Γ ⊢[PRAAx] (ZT.ofNat a).eq (ZT.ofNat b)) : Γ ⊢[PRAAx] a ≐ b := by
-  have h1 : Γ ⊢[PRAAx] zle (ZT.ofNat a) (ZT.ofNat b) :=
-    zle_congr (zt_eq_refl (ZT.ofNat a)) h (zle_refl (ZT.ofNat a))
-  have h2 : Γ ⊢[PRAAx] zle (ZT.ofNat b) (ZT.ofNat a) :=
-    zle_congr (zt_eq_refl (ZT.ofNat b)) (zt_eq_symm h) (zle_refl (ZT.ofNat b))
-  have l1 : Γ ⊢[PRAAx] le a b :=
-    le_congr (LeanProofs.IPRA.add_zero a) (LeanProofs.IPRA.add_zero b) h1
-  have l2 : Γ ⊢[PRAAx] le b a :=
-    le_congr (LeanProofs.IPRA.add_zero b) (LeanProofs.IPRA.add_zero a) h2
-  exact LeanProofs.IPRA.le_antisymm l1 l2
+  zle_congr (ZT.eq_symm (zt_two_mul_add u)) (ZT.eq_symm (zt_two_mul_add v)) (zle_add h h)
 
 private theorem scaleMat_congr_matEq {s : PTm n} {A B M N : PTm n}
     (h : Γ ⊢[PRAAx] matEq A B M N) :
@@ -144,53 +124,6 @@ private theorem scaleMat_congr_matEq {s : PTm n} {A B M N : PTm n}
     (rationalEq_trans hmul (rationalEq_of_eq hR.eqSymm))
   simpa only [Δ, s₂, A₂, B₂, M₂, N₂, Syn.shift, subst_scaleMat, subst_cell,
     Syn.subst_var] using hres
-
-private theorem det_val_mul_right {p A B m : PTm n}
-    (hp : Γ ⊢[PRAAx] prime p)
-    (hA : Γ ⊢[PRAAx] nonzero (determinant A m))
-    (hB : Γ ⊢[PRAAx] nonzero (determinant B m)) :
-    Γ ⊢[PRAAx] nonzero (determinant (matMul A B m m m) m) ⋏
-      ZT.eq (value p (determinant (matMul A B m m m) m))
-        (value p (determinant A m) + value p (determinant B m)) := by
-  have hdetEq := determinant_matMul (Γ := Γ) A B m
-  have hmul := value_multiply p (determinant A m) (determinant B m) hp hA hB
-  have hc := congr_value p (determinant (matMul A B m m m) m)
-    (multiply (determinant A m) (determinant B m)) hp hmul.andE₁ hdetEq
-  refine .andI hc.andE₁ (ZT.derive ?_)
-  have e1 := ZT.toZ_eq hc.andE₂
-  have e2 := ZT.toZ_eq hmul.andE₂
-  simp only [ZT.toZ_add] at e2 ⊢
-  exact e1.trans e2
-
-private theorem det_val_of_matEq {p A B m : PTm n}
-    (hp : Γ ⊢[PRAAx] prime p)
-    (hAB : Γ ⊢[PRAAx] matEq A B m m)
-    (hB : Γ ⊢[PRAAx] nonzero (determinant B m)) :
-    Γ ⊢[PRAAx] nonzero (determinant A m) ⋏
-      ZT.eq (value p (determinant A m)) (value p (determinant B m)) :=
-  congr_value p (determinant A m) (determinant B m) hp hB (determinant_congr_matEq A B m hAB)
-
-private theorem det_val_split_mul {p P A B m : PTm n}
-    (hp : Γ ⊢[PRAAx] prime p)
-    (hEq : Γ ⊢[PRAAx] matEq P (matMul A B m m m) m m)
-    (hP : Γ ⊢[PRAAx] nonzero (determinant P m)) :
-    Γ ⊢[PRAAx] (nonzero (determinant A m) ⋏ nonzero (determinant B m)) ⋏
-      ZT.eq (value p (determinant P m))
-        (value p (determinant A m) + value p (determinant B m)) := by
-  have hReq := rationalEq_trans (determinant_congr_matEq P (matMul A B m m m) m hEq)
-    (determinant_matMul A B m)
-  have hmulNz : Γ ⊢[PRAAx] nonzero (multiply (determinant A m) (determinant B m)) :=
-    nonzero_of_rationalEq hP (rationalEq_symm hReq)
-  have hAB : Γ ⊢[PRAAx] nonzero (determinant A m) ⋏ nonzero (determinant B m) :=
-    (nonzero_multiply_iff (determinant A m) (determinant B m)).iffMp hmulNz
-  have hmul := value_multiply p (determinant A m) (determinant B m) hp hAB.andE₁ hAB.andE₂
-  have hc := congr_value p (determinant P m) (multiply (determinant A m) (determinant B m))
-    hp hmul.andE₁ hReq
-  refine .andI hAB (ZT.derive ?_)
-  have e1 := ZT.toZ_eq hc.andE₂
-  have e2 := ZT.toZ_eq hmul.andE₂
-  simp only [ZT.toZ_add] at e2 ⊢
-  exact e1.trans e2
 
 /-! ## Section 1: Rectangular transpose laws, clearing congruence, and quadratic form floor -/
 
@@ -391,7 +324,7 @@ theorem clearCost_congr_matEq (p A B M N : PTm n)
       (wellFormedRect_matMul X K M N N) hProdEq hKClears
     have hOpt := colClearMat_optimal p X K M N hp hKInt hKVal.andE₁ hProdInt
     have hz : Γ ⊢[PRAAx] zle (ZT.ofNat (clearCost p X M N)) (ZT.ofNat (clearCost p Y M N)) :=
-      zle_congr (zt_eq_refl _) hKVal.andE₂ hOpt
+      zle_congr (ZT.eq_refl _) hKVal.andE₂ hOpt
     exact le_congr (LeanProofs.IPRA.add_zero _) (LeanProofs.IPRA.add_zero _) hz
   exact LeanProofs.IPRA.le_antisymm (leq A B h) (leq B A (matEq_symm h))
 
@@ -422,7 +355,7 @@ theorem clearCost_transpose (p A M N : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
       hLTInt hLTVal.andE₁ hProdInt
     have hz : Γ ⊢[PRAAx] zle (ZT.ofNat (clearCost p (transpose X R C) C R))
         (ZT.ofNat (clearCost p X R C)) :=
-      zle_congr (zt_eq_refl _) (zt_eq_trans hLTVal.andE₂ hLVal.andE₂) hOpt
+      zle_congr (ZT.eq_refl _) (ZT.eq_trans hLTVal.andE₂ hLVal.andE₂) hOpt
     exact le_congr (LeanProofs.IPRA.add_zero _) (LeanProofs.IPRA.add_zero _) hz
   have h1 := half A M N
   have h2 := LeanProofs.IPRA.le_congr (clearCost_congr_matEq p (transpose (transpose A M N) N M) A M N
@@ -473,11 +406,11 @@ theorem determinant_quadForm_ge_two_rowLatticeVal (p G T M N : PTm n)
       (matEq_trans (matMul_congr_left (matMul S R M N N) N M N step2)
         (matEq_trans step3 (matMul_congr_left R N N N step4)))
   have hSplit1 := det_val_split_mul hp hQ_eq hdet
-  have hNzRK := hSplit1.andE₁.andE₁
-  have hNzR := hSplit1.andE₁.andE₂
+  have hNzRK := hSplit1.andE₁
+  have hNzR := hSplit1.andE₂.andE₁
   have hSplit2 := det_val_split_mul hp (matEq_refl (matMul (transpose R N N) K N N N) N N) hNzRK
-  have hNzRT := hSplit2.andE₁.andE₁
-  have hNzK := hSplit2.andE₁.andE₂
+  have hNzRT := hSplit2.andE₁
+  have hNzK := hSplit2.andE₂.andE₁
   have hrank : Γ ⊢[PRAAx] hasFullColRank p T M N :=
     fullColRank_of_witness p T (rowBasisCoord p T M N) M N hp hNM
       (rowBasisCoord_integral p T M N hp hNM) hNzR
@@ -497,14 +430,14 @@ theorem determinant_quadForm_ge_two_rowLatticeVal (p G T M N : PTm n)
       simp only [ZT.toZ_add, ZT.toZ_ofNat, LeanProofs.IPRA.Q.mk_zero, map_zero]
       ring
     · apply ZT.derive
-      have eQ := ZT.toZ_eq hSplit1.andE₂
-      have eRK := ZT.toZ_eq hSplit2.andE₂
+      have eQ := ZT.toZ_eq hSplit1.andE₂.andE₂
+      have eRK := ZT.toZ_eq hSplit2.andE₂.andE₂
       have eR := ZT.toZ_eq hRVal
       have eRT := ZT.toZ_eq hRTVal.andE₂
       simp only [ZT.toZ_add] at eQ eRK ⊢
       rw [eQ, eRK, eRT, eR]
       ring
-  exact .andI hrank (zle_congr (zt_eq_symm (zt_two_mul_add (rowLatticeVal p T M N))) (zt_eq_refl _) hSumLe)
+  exact .andI hrank (zle_congr (ZT.eq_symm (zt_two_mul_add (rowLatticeVal p T M N))) (ZT.eq_refl _) hSumLe)
 
 /-! ## Section 2: Coordinate-change invariance and single-block dominance -/
 
@@ -552,8 +485,8 @@ theorem rowLatticeVal_congr_matEq (p T1 T2 M N : PTm n)
     have hProdEq := matMul_congr_right C N M N hAB
     have hProdDet := det_val_of_matEq hp (matEq_symm hProdEq) hADet.andE₁
     have hBound := rowLatticeVal_le_of_integral_comb p B C M N hp hNM hCInt hProdDet.andE₁
-    refine .andI hBound.andE₁ (zle_congr (zt_eq_refl _) ?_ hBound.andE₂)
-    exact zt_eq_trans hProdDet.andE₂ hADet.andE₂
+    refine .andI hBound.andE₁ (zle_congr (ZT.eq_refl _) ?_ hBound.andE₂)
+    exact ZT.eq_trans hProdDet.andE₂ hADet.andE₂
   have f12 := half T1 T2 heq hrank1
   have f21 := half T2 T1 (matEq_symm heq) f12.andE₁
   exact .andI f12.andE₁ (zle_antisymm f21.andE₂ f12.andE₂)
@@ -588,8 +521,8 @@ theorem filteredRowCost_congr_matEq (p T1 T2 Z1 Z2 M N c : PTm n)
       hCT2Z2_eq hDClears
     have hBound := filteredRowCost_le_of_filtered_rows p A2 B2 C M N c hp hNM hCInt hCT2Z2_int
       hCT2Det.andE₁
-    refine .andI hBound.andE₁ (zle_congr (zt_eq_refl _) ?_ hBound.andE₂)
-    exact zt_eq_trans hCT2Det.andE₂ hDDet.andE₂
+    refine .andI hBound.andE₁ (zle_congr (ZT.eq_refl _) ?_ hBound.andE₂)
+    exact ZT.eq_trans hCT2Det.andE₂ hDDet.andE₂
   have f12 := half T1 T2 Z1 Z2 hT hZ hrank1
   have f21 := half T2 T1 Z2 Z1 (matEq_symm hT) (matEq_symm hZ) f12.andE₁
   exact .andI f12.andE₁ (zle_antisymm f21.andE₂ f12.andE₂)
@@ -632,7 +565,7 @@ theorem rowLatticeVal_mul_right (p T E M N : PTm n)
   have hLower := rowLatticeVal_le_of_integral_comb p T C' M N hp hNM hC'Int hC'TVal.andE₁
   have h1 : Γ ⊢[PRAAx] zle (rowLatticeVal p TE M N)
       (rowLatticeVal p T M N + value p (determinant E N)) := by
-    refine zle_congr (zt_eq_refl _) ?_ hUpper.andE₂
+    refine zle_congr (ZT.eq_refl _) ?_ hUpper.andE₂
     apply ZT.derive
     have e1 := ZT.toZ_eq hCTEVal.andE₂
     have e2 := ZT.toZ_eq hDEVal.andE₂
@@ -643,7 +576,7 @@ theorem rowLatticeVal_mul_right (p T E M N : PTm n)
       (rowLatticeVal p TE M N) := by
     have h2' : Γ ⊢[PRAAx] zle (rowLatticeVal p T M N)
         (rowLatticeVal p TE M N - value p (determinant E N)) := by
-      refine zle_congr (zt_eq_refl _) ?_ hLower.andE₂
+      refine zle_congr (ZT.eq_refl _) ?_ hLower.andE₂
       apply ZT.derive
       have e1 := ZT.toZ_eq hC'TVal.andE₂
       have e2 := ZT.toZ_eq hD'InvVal.andE₂
@@ -653,7 +586,7 @@ theorem rowLatticeVal_mul_right (p T E M N : PTm n)
       rw [e1, e2, e3, e4]
       ring
     refine zle_congr ?_ ?_ (zle_add h2' (zle_refl (value p (determinant E N))))
-    · exact zt_eq_refl _
+    · exact ZT.eq_refl _
     · apply ZT.derive; simp only [ZT.toZ_add, ZT.toZ_sub]; ring
   exact .andI hrankTE (zle_antisymm h1 h2)
 
@@ -724,7 +657,7 @@ theorem filteredRowCost_mul_right_inv (p T E Z M N c : PTm n)
     hC'TVal.andE₁
   have h1 : Γ ⊢[PRAAx] zle (filteredRowCost p TE Z' M N c)
       (filteredRowCost p T Z M N c + value p (determinant E N)) := by
-    refine zle_congr (zt_eq_refl _) ?_ hUpper.andE₂
+    refine zle_congr (ZT.eq_refl _) ?_ hUpper.andE₂
     apply ZT.derive
     have e1 := ZT.toZ_eq hCTEVal.andE₂
     have e2 := ZT.toZ_eq hDEVal.andE₂
@@ -736,7 +669,7 @@ theorem filteredRowCost_mul_right_inv (p T E Z M N c : PTm n)
       (filteredRowCost p TE Z' M N c) := by
     have h2' : Γ ⊢[PRAAx] zle (filteredRowCost p T Z M N c)
         (filteredRowCost p TE Z' M N c - value p (determinant E N)) := by
-      refine zle_congr (zt_eq_refl _) ?_ hLower.andE₂
+      refine zle_congr (ZT.eq_refl _) ?_ hLower.andE₂
       apply ZT.derive
       have e1 := ZT.toZ_eq hC'TVal.andE₂
       have e2 := ZT.toZ_eq hD'InvVal.andE₂
@@ -746,7 +679,7 @@ theorem filteredRowCost_mul_right_inv (p T E Z M N c : PTm n)
       simp only [ZT.toZ_add, ZT.toZ_neg, ZT.toZ_sub] at e2 e4 ⊢
       rw [e1, e2, e3, e4]
       ring
-    refine zle_congr (zt_eq_refl _) ?_ (zle_add h2' (zle_refl (value p (determinant E N))))
+    refine zle_congr (ZT.eq_refl _) ?_ (zle_add h2' (zle_refl (value p (determinant E N))))
     apply ZT.derive; simp only [ZT.toZ_add, ZT.toZ_sub]; ring
   exact .andI hrankTE (zle_antisymm h1 h2)
 
@@ -759,7 +692,7 @@ theorem auxClearCost_mul_right_inv (p T E Z M N c : PTm n)
       auxClearCost p T Z M N c := by
   have hRL := rowLatticeVal_mul_right p T E M N hp hNM hrank hdetE
   have hFC := filteredRowCost_mul_right_inv p T E Z M N c hp hNM hrank hdetE
-  refine natEq_of_ofNat_eq (ZT.derive ?_)
+  refine ZT.ofNat_inj (ZT.derive ?_)
   have eRL := ZT.toZ_eq hRL.andE₂
   have eFC := ZT.toZ_eq hFC.andE₂
   change ZT.toZ Γ (rowLatticeVal p (matMul T E M N N) M N +
@@ -872,7 +805,7 @@ theorem auxClearCost_le_mul_of_scaled_integral (p T Z M N c b : PTm n)
       (wellFormedRect_matMul (matMul R Z N N c) U N c c) hProdEq hC_sTZ_int
   have hOpt := colClearMat_optimal p (matMul R Z N N c) U N c hp hUInt hUVal.andE₁ hRZ_U_int
   have hz : Γ ⊢[PRAAx] zle (ZT.ofNat (auxClearCost p T Z M N c)) (ZT.ofNat (c * b)) := by
-    refine zle_congr (zt_eq_refl _) ?_ hOpt
+    refine zle_congr (ZT.eq_refl _) ?_ hOpt
     apply ZT.derive
     have eU := ZT.toZ_eq hUVal.andE₂
     have eId := ZT.toZ_eq hIdVal.andE₂
@@ -909,7 +842,7 @@ theorem single_block_dominance (p T_xi T_all E G Z M1 M2 N c b : PTm n)
       (ZT.ofNat two * filteredRowCost p T_xi Z M1 N c)
       (value p (determinant (matMul (matMul (transpose T_xi M1 N) G N M1 M1) T_xi N M1 N) N) +
         ZT.ofNat two * ZT.ofNat (c * b)) := by
-    refine zle_congr ?_ (zt_eq_refl _) (zle_add hQuad.andE₂ hTwoAux)
+    refine zle_congr ?_ (ZT.eq_refl _) (zle_add hQuad.andE₂ hTwoAux)
     apply ZT.derive
     change ZT.toZ Γ (ZT.ofNat two * rowLatticeVal p T_xi M1 N +
         ZT.ofNat two * ZT.ofNat (auxClearCost p T_xi Z M1 N c)) =
@@ -932,7 +865,7 @@ theorem single_block_dominance_sub (p T_xi T_all E G Z M1 M2 N c b : PTm n) (g :
         (value p (determinant (matMul (matMul (transpose T_xi M1 N) G N M1 M1) T_xi N M1 N) N) - g +
           ZT.ofNat two * ZT.ofNat (c * b)) := by
   have hDom := single_block_dominance p T_xi T_all E G Z M1 M2 N c b hp hN1 hN2 hE heq hG hdet hTZ
-  refine .andI hDom.andE₁ (zle_congr (zt_eq_refl _) ?_ (zle_add hDom.andE₂ (zle_refl (-g))))
+  refine .andI hDom.andE₁ (zle_congr (ZT.eq_refl _) ?_ (zle_add hDom.andE₂ (zle_refl (-g))))
   apply ZT.derive
   simp only [ZT.toZ_add, ZT.toZ_sub, ZT.toZ_neg]
   ring
@@ -1083,7 +1016,7 @@ theorem filteredCarryCost_le_optCarryCost (p T Y Z M u c : PTm n) (k : ZT n)
   have hOpt := optCarryCost_optimal p (matMul D Y N N u) U0 N u k hp hU0Int hU0Val.andE₁ hCleared
   have hz : Γ ⊢[PRAAx] zle (ZT.ofNat (filteredCarryCost p T Y Z M u c k))
       (ZT.ofNat (optCarryCost p (matMul T Y M N u) M u k)) :=
-    zle_congr (zt_eq_refl _) hU0Val.andE₂ hOpt
+    zle_congr (ZT.eq_refl _) hU0Val.andE₂ hOpt
   exact le_congr (LeanProofs.IPRA.add_zero _) (LeanProofs.IPRA.add_zero _) hz
 
 /-- Without any external `hGain` assumption, the canonical filtered stack transform
@@ -1157,10 +1090,10 @@ theorem filtered_stack_det_floor (p T Y Z M u c : PTm n) (k : ZT n)
   have hUVal := optCarryMat_det_val p (matMul D Y N N u) N u k hp
   have hVVal := determinant_blockDiag_scale_id_val p U u c k hp hUVal.andE₁
   have hDt : Γ ⊢[PRAAx] zle (value p (determinant D N)) (filteredRowCost p T Z M N c) :=
-    zle_congr (zt_eq_symm hDVal.andE₂) (zt_eq_refl _) (zle_refl _)
+    zle_congr (ZT.eq_symm hDVal.andE₂) (ZT.eq_refl _) (zle_refl _)
   have hVe : Γ ⊢[PRAAx] zle (value p (determinant V N))
       (ZT.ofNat (filteredCarryCost p T Y Z M u c k) - ZT.ofNat u * k) := by
-    refine zle_congr (zt_eq_symm hVVal.andE₂) (zt_eq_refl _) (zle_congr (zt_eq_refl _) ?_ (zle_refl _))
+    refine zle_congr (ZT.eq_symm hVVal.andE₂) (ZT.eq_refl _) (zle_congr (ZT.eq_refl _) ?_ (zle_refl _))
     apply ZT.derive
     have eU := ZT.toZ_eq hUVal.andE₂
     dsimp only [U, D, N, filteredCarryMat, filteredCarryCost] at eU ⊢
@@ -1188,10 +1121,10 @@ theorem filtered_stack_gram_floor (p H T Y Z M u c : PTm n) (g : ZT n) (k : ZT n
   have hUVal := optCarryMat_det_val p (matMul D Y N N u) N u k hp
   have hVVal := determinant_blockDiag_scale_id_val p U u c k hp hUVal.andE₁
   have hDt : Γ ⊢[PRAAx] zle (value p (determinant D N)) (filteredRowCost p T Z M N c) :=
-    zle_congr (zt_eq_symm hDVal.andE₂) (zt_eq_refl _) (zle_refl _)
+    zle_congr (ZT.eq_symm hDVal.andE₂) (ZT.eq_refl _) (zle_refl _)
   have hVe : Γ ⊢[PRAAx] zle (value p (determinant V N))
       (ZT.ofNat (filteredCarryCost p T Y Z M u c k) - ZT.ofNat u * k) := by
-    refine zle_congr (zt_eq_symm hVVal.andE₂) (zt_eq_refl _) (zle_congr (zt_eq_refl _) ?_ (zle_refl _))
+    refine zle_congr (ZT.eq_symm hVVal.andE₂) (ZT.eq_refl _) (zle_congr (ZT.eq_refl _) ?_ (zle_refl _))
     apply ZT.derive
     have eU := ZT.toZ_eq hUVal.andE₂
     dsimp only [U, D, N, filteredCarryMat, filteredCarryCost] at eU ⊢
@@ -1246,7 +1179,7 @@ theorem filteredStackGain_monotone (p T1 T2 Y Z E M1 M2 u c : PTm n) (k : ZT n)
   have hD1Val := filteredRowBasis_det_val p T1 Z M1 N c hp hN1 hrank1
   have hD2Val := filteredRowBasis_det_val p T2 Z M2 N c hp hN2 hrank2
   have hD1Split := det_val_split_mul hp hD1_eq hD1Val.andE₁
-  have hDetQNz := hD1Split.andE₁.andE₁
+  have hDetQNz := hD1Split.andE₁
   let A2 := scaleMat s (matMul D2 Y N N u) N u
   let X := matMul A2 U1 N u u
   have hQX_eq : Γ ⊢[PRAAx] matEq (matMul Qmat X N N u)
@@ -1301,17 +1234,17 @@ theorem filteredStackGain_monotone (p T1 T2 Y Z E M1 M2 u c : PTm n) (k : ZT n)
         (ZT.ofNat (filteredCarryCost p T2 Y Z M2 u c k))
         (ZT.ofNat (filteredCarryCost p T1 Y Z M1 u c k) + value p (determinant Qmat N)) := by
       have hw := zle_add (zle_refl (ZT.ofNat (filteredCarryCost p T1 Y Z M1 u c k)))
-        (zle_congr (zt_eq_symm hWVal.andE₂) (zt_eq_refl _) hCostX)
-      refine zle_trans hOpt2 (zle_congr ?_ (zt_eq_refl _) hw)
+        (zle_congr (ZT.eq_symm hWVal.andE₂) (ZT.eq_refl _) hCostX)
+      refine zle_trans hOpt2 (zle_congr ?_ (ZT.eq_refl _) hw)
       apply ZT.derive
       have eU' := ZT.toZ_eq hU'Val.andE₂
       have eU1 := ZT.toZ_eq hU1Val.andE₂
       dsimp only [U', W, U1, filteredCarryMat, filteredCarryCost, N] at eU' eU1 ⊢
       simp only [ZT.toZ_add] at eU' ⊢
       linear_combination -eU' - eU1
-    refine zle_congr (zt_eq_refl _) ?_ (zle_add hSum1 (zle_refl (filteredRowCost p T2 Z M2 N c)))
+    refine zle_congr (ZT.eq_refl _) ?_ (zle_add hSum1 (zle_refl (filteredRowCost p T2 Z M2 N c)))
     apply ZT.derive
-    have eSplit := ZT.toZ_eq hD1Split.andE₂
+    have eSplit := ZT.toZ_eq hD1Split.andE₂.andE₂
     have eD1 := ZT.toZ_eq hD1Val.andE₂
     have eD2 := ZT.toZ_eq hD2Val.andE₂
     dsimp only [D1, D2, N] at eSplit eD1 eD2 ⊢
