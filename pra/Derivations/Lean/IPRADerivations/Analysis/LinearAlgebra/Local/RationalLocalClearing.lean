@@ -33,7 +33,7 @@ open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalHorner (qzero subst_qzero qadd qmul canonical subst_canonical)
 open GaussianRationalSyntheticDivision (qzero_canonical qzero_add qadd_congr qmul_congr
   qmul_zero_left qmul_zero_right)
-open GaussianRationalMatrixFiniteSums (scalarDot subst_scalarDot scalarBody scalarData
+open GaussianRationalMatrixFiniteSums (sum_zero_of_terms scalarDot subst_scalarDot scalarBody scalarData
   scalar_body_at)
 open RationalRowSpanGaussianEmbedding (matrix subst_matrix matrix_lookup)
 open RationalGaussianEmbedding (scalarZero scalarOne embed subst_embed embed_eq_iff embed_congr
@@ -78,24 +78,6 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 private theorem fin_succ_zero {k : ℕ} : Fin.succ (0 : Fin (k + 1)) = (1 : Fin (k + 1 + 1)) := rfl
 @[simp] private theorem up_inst_zero (a : PTm n) : Syn.up (Syn.inst a) (0 : Fin (n + 1 + 1)) = var 0 := rfl
 @[simp] private theorem up_inst_one (a : PTm n) : Syn.up (Syn.inst a) (1 : Fin (n + 1 + 1)) = Syn.shift a := rfl
-
-private theorem all_shift_var0 {P : Fm PTm (n + 1)} (h : Γ ⊢[PRAAx] .all P) :
-    Γ.map Fm.shift ⊢[PRAAx] P := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx]
-      .all (P.subst (Syn.up (fun i : Fin n => (var i.succ : PTm (n + 1))))) := by
-    simpa only [Fm.shift, Syn.shift, Fm.subst_all] using h.shift
-  have ha : Γ.map Fm.shift ⊢[PRAAx] P.subst (fun i => Syn.subst (Syn.inst (var 0))
-      (Syn.up (fun j : Fin n => (var j.succ : PTm (n + 1))) i)) := by
-    simpa only [Syn.inst_zero, Fm.subst_subst] using hs.allE (var 0)
-  have hid : (fun i : Fin (n + 1) => Syn.subst (Syn.inst (var 0))
-      (Syn.up (fun j : Fin n => (var j.succ : PTm (n + 1))) i)) =
-      (var : Fin (n + 1) → PTm (n + 1)) := by
-    funext i
-    cases i using Fin.cases with
-    | zero => simp [Syn.up, Syn.subst_var, Syn.inst]
-    | succ j => simp [Syn.up, Syn.shift, Syn.subst_var, Syn.inst]
-  rw [hid, Fm.subst_id] at ha
-  exact ha
 
 private theorem integral_of_rationalEq (p x y : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hx : Γ ⊢[PRAAx] RationalNormalForm.wellFormed x) (eq : Γ ⊢[PRAAx] rationalEq x y)
@@ -288,34 +270,6 @@ theorem isRectDiagMat_ratSmithS (p A M N : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
   have res := rat_local_smith_off_diag_zero p₂ A₂ M₂ N₂ (var 1) (var 0) hp₂ Prf.hyp1.wk Prf.hyp1 Prf.hyp0
   simpa only [Δ, p₂, A₂, M₂, N₂, Syn.shift, subst_ratSmithS] using res
 
-private theorem qsum_all_zero (body : PTm 2) (N x : PTm n)
-    (hz : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶
-      inst2 body (var 0) (Syn.shift x) ≐ qzero)) :
-    Γ ⊢[PRAAx] GaussianRationalFiniteSum.sum body N x ≐ qzero := by
-  let N' := Syn.shift N
-  let x' := Syn.shift x
-  let invFm : Fm PTm (n + 1) := le (var 0) N' ⟶
-    GaussianRationalFiniteSum.sum body (var 0) x' ≐ qzero
-  have hzVar : Γ.map Fm.shift ⊢[PRAAx] lt (var 0) N' ⟶ inst2 body (var 0) x' ≐ qzero := by
-    simpa only [N', x', Syn.shift] using all_shift_var0 hz
-  have hall : Γ ⊢[PRAAx] .all invFm := by
-    ipra_qfind (by exact ⟨le_QF _ _, trivial⟩) [invFm, N', x', Fm.subst_imp, subst_le,
-      Fm.subst_eq, GaussianRationalFiniteSum.subst_sum, subst_qzero]
-    · exact .impI (GaussianRationalFiniteSum.sum_zero body x)
-    · refine .impI ?_
-      let Δ := le (succ (var 0)) N' :: invFm :: Γ.map Fm.shift
-      have hkLt : Δ ⊢[PRAAx] lt (var 0) N' := Prf.hyp0
-      have ih : Δ ⊢[PRAAx] GaussianRationalFiniteSum.sum body (var 0) x' ≐ qzero :=
-        Prf.impE (Prf.hyp1 : Δ ⊢[PRAAx] _) (le_of_lt hkLt)
-      have hterm : Δ ⊢[PRAAx] inst2 body (var 0) x' ≐ qzero := Prf.impE hzVar.wk.wk hkLt
-      exact (GaussianRationalFiniteSum.sum_succ body (var 0) x').eqTrans
-        ((qadd_congr ih hterm).eqTrans (qzero_add qzero qzero_canonical))
-  have atN : Γ ⊢[PRAAx] le N N ⟶ GaussianRationalFiniteSum.sum body N x ≐ qzero := by
-    simpa only [invFm, N', x', Fm.subst_imp, Fm.subst_eq, subst_le,
-      GaussianRationalFiniteSum.subst_sum, subst_qzero, Syn.subst_var, Syn.inst_zero,
-      Syn.subst_inst_shift] using hall.allE N
-  exact Prf.impE atN (le_refl N)
-
 theorem matMul_rectDiag_left_lt (S B M N K i j : PTm n)
     (hS : Γ ⊢[PRAAx] isRectDiagMat S M N) (hiM : Γ ⊢[PRAAx] lt i M)
     (hiN : Γ ⊢[PRAAx] lt i N) (hj : Γ ⊢[PRAAx] lt j K) :
@@ -391,7 +345,7 @@ theorem matMul_rectDiag_left_ge (S B M N K i j : PTm n)
       GaussianRationalMatrixFiniteSums.subst_scalarData, subst_matrix] using
       hbody.eqTrans ((qmul_congr hSk (.eqRefl _)).eqTrans (qmul_zero_left _))
   have hsum : Γ ⊢[PRAAx] scalarDot (matrix S M N) (matrix B N K) N i j ≐ embed scalarZero :=
-    (qsum_all_zero scalarBody N (scalarData (matrix S M N) (matrix B N K) i j) hzero).eqTrans
+    (sum_zero_of_terms scalarBody N (scalarData (matrix S M N) (matrix B N K) i j) hzero).eqTrans
       embed_zero.eqSymm
   exact (embed_eq_iff _ _).iffMp ((matMul_cell_embedding S B M N K i j hiM hj).eqTrans hsum)
 
@@ -468,7 +422,7 @@ theorem matMul_rectDiag_right_ge (C S P M N i j : PTm n)
       GaussianRationalMatrixFiniteSums.subst_scalarData, subst_matrix] using
       hbody.eqTrans ((qmul_congr (.eqRefl _) hSk).eqTrans (qmul_zero_right _))
   have hsum : Γ ⊢[PRAAx] scalarDot (matrix C P M) (matrix S M N) M i j ≐ embed scalarZero :=
-    (qsum_all_zero scalarBody M (scalarData (matrix C P M) (matrix S M N) i j) hzero).eqTrans
+    (sum_zero_of_terms scalarBody M (scalarData (matrix C P M) (matrix S M N) i j) hzero).eqTrans
       embed_zero.eqSymm
   exact (embed_eq_iff _ _).iffMp ((matMul_cell_embedding C S P M N i j hi hjN).eqTrans hsum)
 

@@ -221,24 +221,6 @@ private theorem identityMat_diag' (m i : PTm n) (hi : Γ ⊢[PRAAx] lt i m) :
     Γ ⊢[PRAAx] cell (identityMat m) i i ≐ scalarOne :=
   (identityMat_at m i i hi hi).eqTrans (condVal_one (isEq_self i))
 
-private theorem all_shift_var0 {P : Fm PTm (n + 1)} (h : Γ ⊢[PRAAx] .all P) :
-    Γ.map Fm.shift ⊢[PRAAx] P := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx]
-      .all (P.subst (Syn.up (fun i : Fin n => (var i.succ : PTm (n + 1))))) := by
-    simpa only [Fm.shift, Syn.shift, Fm.subst_all] using h.shift
-  have ha : Γ.map Fm.shift ⊢[PRAAx] P.subst (fun i => Syn.subst (Syn.inst (var 0))
-      (Syn.up (fun j : Fin n => (var j.succ : PTm (n + 1))) i)) := by
-    simpa only [Syn.inst_zero, Fm.subst_subst] using hs.allE (var 0)
-  have hid : (fun i : Fin (n + 1) => Syn.subst (Syn.inst (var 0))
-      (Syn.up (fun j : Fin n => (var j.succ : PTm (n + 1))) i)) =
-      (var : Fin (n + 1) → PTm (n + 1)) := by
-    funext i
-    cases i using Fin.cases with
-    | zero => simp [Syn.up, Syn.subst_var, Syn.inst]
-    | succ j => simp [Syn.up, Syn.shift, Syn.subst_var, Syn.inst]
-  rw [hid, Fm.subst_id] at ha
-  exact ha
-
 /-! ## Section 1: General `subMat` Slicing, `ratSmithL` Zero-Tail, and `vcat(I, A)` Lattice Duality -/
 
 theorem integralRect_subMat (p A r0 c0 M N M' N' : PTm n)

@@ -63,24 +63,6 @@ open RationalAlgebra (add_congr multiply_congr negative_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem all_shift_var0 {P : Fm PTm (n + 1)} (h : Γ ⊢[PRAAx] .all P) :
-    Γ.map Fm.shift ⊢[PRAAx] P := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx]
-      .all (P.subst (Syn.up (fun i : Fin n => (var i.succ : PTm (n + 1))))) := by
-    simpa only [Fm.shift, Syn.shift, Fm.subst_all] using h.shift
-  have ha : Γ.map Fm.shift ⊢[PRAAx] P.subst (fun i => Syn.subst (Syn.inst (var 0))
-      (Syn.up (fun j : Fin n => (var j.succ : PTm (n + 1))) i)) := by
-    simpa only [Syn.inst_zero, Fm.subst_subst] using hs.allE (var 0)
-  have hid : (fun i : Fin (n + 1) => Syn.subst (Syn.inst (var 0))
-      (Syn.up (fun j : Fin n => (var j.succ : PTm (n + 1))) i)) =
-      (var : Fin (n + 1) → PTm (n + 1)) := by
-    funext i
-    cases i using Fin.cases with
-    | zero => simp [Syn.up, Syn.subst_var, Syn.inst]
-    | succ j => simp [Syn.up, Syn.shift, Syn.subst_var, Syn.inst]
-  rw [hid, Fm.subst_id] at ha
-  exact ha
-
 theorem inst2_congr (f : PTm 2) {a a' x x' : PTm n}
     (ha : Γ ⊢[PRAAx] a ≐ a') (hx : Γ ⊢[PRAAx] x ≐ x') :
     Γ ⊢[PRAAx] inst2 f a x ≐ inst2 f a' x' := by
@@ -214,7 +196,7 @@ theorem qsum_single_term (body : PTm 2) (N c x v : PTm n)
     simpa only [c', x', v', Fm.shift, Fm.subst_eq, subst_inst2, Syn.shift] using hit.shift
   have hzVar : Γ.map Fm.shift ⊢[PRAAx] lt (var 0) N' ⟶ neg (var 0 ≐ c') ⟶
       inst2 body (var 0) x' ≐ qzero := by
-    simpa only [N', c', x', Syn.shift] using all_shift_var0 hzero
+    simpa only [N', c', x', Syn.shift] using hzero.allOpen
   have all : Γ ⊢[PRAAx] .all (singleTermInv body N' c' x' v' (var 0)) := by
     ipra_qfind (singleTermInv_QF _ _ _ _ _ _) [N', c', x', v', subst_singleTermInv]
     · refine .impI (.andI ?_ ?_)
@@ -302,7 +284,7 @@ theorem qsum_two_terms (body : PTm 2) (N a b x va vb : PTm n)
     simpa only [b', x', vb', Fm.shift, Fm.subst_eq, subst_inst2, Syn.shift] using hb_eq.shift
   have hzVar : Γ.map Fm.shift ⊢[PRAAx] lt (var 0) N' ⟶ neg (var 0 ≐ a') ⟶
       neg (var 0 ≐ b') ⟶ inst2 body (var 0) x' ≐ qzero := by
-    simpa only [N', a', b', x', Syn.shift] using all_shift_var0 hzero
+    simpa only [N', a', b', x', Syn.shift] using hzero.allOpen
   have all : Γ ⊢[PRAAx] .all (twoTermInv body N' a' b' x' va' vb' (var 0)) := by
     ipra_qfind (twoTermInv_QF _ _ _ _ _ _ _ _) [N', a', b', x', va', vb', subst_twoTermInv]
     · refine .impI (.andI (.impI ?_) (.andI (.impI ?_) (.andI (.impI ?_) (.impI ?_))))
@@ -609,9 +591,9 @@ theorem scalar_dot_congr_cells (A A' B B' N i j : PTm n)
   let k : PTm (n + 1) := var 0
   let Δ := lt k N₁ :: Γ.map Fm.shift
   have hAk : Δ ⊢[PRAAx] cell A₁ i₁ k ≐ cell A₁' i₁ k :=
-    (all_shift_var0 hA).wk.impE hk
+    hA.allOpen.wk.impE hk
   have hBk : Δ ⊢[PRAAx] cell B₁ k j₁ ≐ cell B₁' k j₁ :=
-    (all_shift_var0 hB).wk.impE hk
+    hB.allOpen.wk.impE hk
   have e := (scalar_body_at (Γ := Δ) A₁ B₁ i₁ j₁ k).eqTrans
     ((qmul_congr hAk hBk).eqTrans (scalar_body_at (Γ := Δ) A₁' B₁' i₁ j₁ k).eqSymm)
   simpa only [Δ, A₁, A₁', B₁, B₁', N₁, i₁, j₁, k, Syn.shift, subst_scalarData] using e

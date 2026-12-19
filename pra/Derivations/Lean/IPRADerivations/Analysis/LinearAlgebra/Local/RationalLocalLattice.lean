@@ -41,7 +41,7 @@ open GaussianRationalHorner (qzero subst_qzero qadd subst_qadd qmul canonical su
 open GaussianRationalSyntheticDivision (qzero_canonical qzero_add qadd_congr qmul_congr
   qmul_zero_left qmul_zero_right)
 open GaussianReciprocalHorner (qadd_zero_right)
-open GaussianRationalMatrixFiniteSums (scalarDot subst_scalarDot scalarBody scalarData
+open GaussianRationalMatrixFiniteSums (sum_zero_of_terms scalarDot subst_scalarDot scalarBody scalarData
   subst_scalarData scalar_body_at)
 open RationalRowSpanGaussianEmbedding (matrix subst_matrix matrix_lookup)
 open RationalGaussianEmbedding (scalarZero scalarOne embed subst_embed embed_eq_iff embed_congr
@@ -101,48 +101,6 @@ private theorem fin_succ_zero {k : ℕ} : Fin.succ (0 : Fin (k + 1)) = (1 : Fin 
 @[simp] private theorem up_inst_one (a : PTm n) :
     Syn.up (Syn.inst a) (1 : Fin (n + 1 + 1)) = Syn.shift a := rfl
 
-private theorem all_shift_var0 {P : Fm PTm (n + 1)} (h : Γ ⊢[PRAAx] .all P) :
-    Γ.map Fm.shift ⊢[PRAAx] P := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx]
-      .all (P.subst (Syn.up (fun i : Fin n => (var i.succ : PTm (n + 1))))) := by
-    simpa only [Fm.shift, Syn.shift, Fm.subst_all] using h.shift
-  have ha : Γ.map Fm.shift ⊢[PRAAx] P.subst (fun i => Syn.subst (Syn.inst (var 0))
-      (Syn.up (fun j : Fin n => (var j.succ : PTm (n + 1))) i)) := by
-    simpa only [Syn.inst_zero, Fm.subst_subst] using hs.allE (var 0)
-  have hid : (fun i : Fin (n + 1) => Syn.subst (Syn.inst (var 0))
-      (Syn.up (fun j : Fin n => (var j.succ : PTm (n + 1))) i)) =
-      (var : Fin (n + 1) → PTm (n + 1)) := by
-    funext i
-    cases i using Fin.cases with
-    | zero => simp [Syn.up, Syn.subst_var, Syn.inst]
-    | succ j => simp [Syn.up, Syn.shift, Syn.subst_var, Syn.inst]
-  rw [hid, Fm.subst_id] at ha
-  exact ha
-
-private theorem all_shift_subst {P : Fm PTm (n + 1)} (h : Γ ⊢[PRAAx] .all P)
-    (t : PTm (n + 1)) :
-    Γ.map Fm.shift ⊢[PRAAx]
-      P.subst (Fin.cases t (fun j : Fin n => (var j.succ : PTm (n + 1)))) := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx]
-      .all (P.subst (Syn.up (fun i : Fin n => (var i.succ : PTm (n + 1))))) := by
-    simpa only [Fm.shift, Syn.shift, Fm.subst_all] using h.shift
-  have ha : Γ.map Fm.shift ⊢[PRAAx] P.subst (fun i => Syn.subst (Syn.inst t)
-      (Syn.up (fun j : Fin n => (var j.succ : PTm (n + 1))) i)) := by
-    simpa only [Fm.subst_subst] using hs.allE t
-  have hid : (fun i : Fin (n + 1) => Syn.subst (Syn.inst t)
-      (Syn.up (fun j : Fin n => (var j.succ : PTm (n + 1))) i)) =
-      Fin.cases t (fun j : Fin n => (var j.succ : PTm (n + 1))) := by
-    funext i
-    cases i using Fin.cases with
-    | zero => simp [Syn.up, Syn.subst_var, Syn.inst]
-    | succ j => simp [Syn.up, Syn.shift, Syn.subst_var, Syn.inst]
-  rwa [hid] at ha
-
-@[simp] private theorem subst_cases_shift (t : PTm (n + 1)) (u : PTm n) :
-    Syn.subst (Fin.cases t (fun j : Fin n => (var j.succ : PTm (n + 1)))) (Syn.shift u) =
-      Syn.shift u := by
-  simp only [Syn.shift, Syn.subst_subst, Function.comp_def, Syn.subst_var, Fin.cases_succ]
-
 private theorem value_eq_congr {p p' x x' : PTm n} (hp : Γ ⊢[PRAAx] p ≐ p')
     (hx : Γ ⊢[PRAAx] x ≐ x') :
     Γ ⊢[PRAAx] ZT.eq (value p x) (value p' x') := by
@@ -180,41 +138,13 @@ private theorem lt_monus_of_le_lt_add {u c j : PTm n}
 
 /-! ## Section 1: Finite sum cuts/shifts, submatrices, block multiplication, and scaling -/
 
-private theorem qsum_all_zero (body : PTm 2) (N x : PTm n)
-    (hz : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶
-      inst2 body (var 0) (Syn.shift x) ≐ qzero)) :
-    Γ ⊢[PRAAx] GaussianRationalFiniteSum.sum body N x ≐ qzero := by
-  let N' := Syn.shift N
-  let x' := Syn.shift x
-  let invFm : Fm PTm (n + 1) := le (var 0) N' ⟶
-    GaussianRationalFiniteSum.sum body (var 0) x' ≐ qzero
-  have hzVar : Γ.map Fm.shift ⊢[PRAAx] lt (var 0) N' ⟶ inst2 body (var 0) x' ≐ qzero := by
-    simpa only [N', x', Syn.shift] using all_shift_var0 hz
-  have hall : Γ ⊢[PRAAx] .all invFm := by
-    ipra_qfind (by exact ⟨le_QF _ _, trivial⟩) [invFm, N', x', Fm.subst_imp, subst_le,
-      Fm.subst_eq, GaussianRationalFiniteSum.subst_sum, subst_qzero]
-    · exact .impI (GaussianRationalFiniteSum.sum_zero body x)
-    · refine .impI ?_
-      let Δ := le (succ (var 0)) N' :: invFm :: Γ.map Fm.shift
-      have hkLt : Δ ⊢[PRAAx] lt (var 0) N' := Prf.hyp0
-      have ih : Δ ⊢[PRAAx] GaussianRationalFiniteSum.sum body (var 0) x' ≐ qzero :=
-        Prf.impE (Prf.hyp1 : Δ ⊢[PRAAx] _) (le_of_lt hkLt)
-      have hterm : Δ ⊢[PRAAx] inst2 body (var 0) x' ≐ qzero := Prf.impE hzVar.wk.wk hkLt
-      exact (GaussianRationalFiniteSum.sum_succ body (var 0) x').eqTrans
-        ((qadd_congr ih hterm).eqTrans (qzero_add qzero qzero_canonical))
-  have atN : Γ ⊢[PRAAx] le N N ⟶ GaussianRationalFiniteSum.sum body N x ≐ qzero := by
-    simpa only [invFm, N', x', Fm.subst_imp, Fm.subst_eq, subst_le,
-      GaussianRationalFiniteSum.subst_sum, subst_qzero, Syn.subst_var, Syn.inst_zero,
-      Syn.subst_inst_shift] using hall.allE N
-  exact Prf.impE atN (le_refl N)
-
 private theorem qsum_cut_at (body : PTm 2) (m M x : PTm n) (hm : Γ ⊢[PRAAx] le m M)
     (hz : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift M) ⟶ le (Syn.shift m) (var 0) ⟶
       inst2 body (var 0) (Syn.shift x) ≐ qzero)) :
     Γ ⊢[PRAAx] GaussianRationalFiniteSum.sum body M x ≐ GaussianRationalFiniteSum.sum body m x := by
   have htail : Γ ⊢[PRAAx] GaussianRationalFiniteSum.sum (addShiftBody body) (PTm.monus M m)
       (pairT m x) ≐ qzero := by
-    refine qsum_all_zero (addShiftBody body) (PTm.monus M m) (pairT m x) (.allI (.impI ?_))
+    refine sum_zero_of_terms (addShiftBody body) (PTm.monus M m) (pairT m x) (.allI (.impI ?_))
     let m₁ := Syn.shift m
     let M₁ := Syn.shift M
     let x₁ := Syn.shift x
@@ -230,8 +160,9 @@ private theorem qsum_cut_at (body : PTm 2) (m M x : PTm n) (hm : Γ ⊢[PRAAx] l
     have hzInst : Δ ⊢[PRAAx] lt (m₁ + k) M₁ ⟶ le m₁ (m₁ + k) ⟶
         inst2 body (m₁ + k) x₁ ≐ qzero := by
       simpa only [Δ, m₁, M₁, x₁, Fm.subst_imp, subst_lt, subst_le, Fm.subst_eq, subst_inst2,
-        subst_qzero, Syn.subst_var, Fin.cases_zero, subst_cases_shift] using
-        (all_shift_subst hz (m₁ + k)).wk
+        subst_qzero, Syn.subst_var, Syn.repl_zero, Syn.subst_shift, Syn.repl_succ,
+        Fm.subst_shift, List.map_map, Function.comp_def] using!
+        (hz.allOpen.subst (Syn.repl (m₁ + k))).wk
     have hterm := Prf.impE (Prf.impE hzInst hltM) hleM
     have hsh := addShiftBody_at (Γ := Δ) body m₁ k x₁
     simpa only [Δ, m₁, M₁, x₁, k, Syn.shift, PTm.subst_monus, subst_pairT] using hsh.eqTrans hterm
@@ -246,7 +177,7 @@ private theorem qsum_shift_eq (body1 body2 : PTm 2) (u c x1 x2 : PTm n)
       inst2 body1 (Syn.shift u + var 0) (Syn.shift x1) ≐ inst2 body2 (var 0) (Syn.shift x2))) :
     Γ ⊢[PRAAx] GaussianRationalFiniteSum.sum body1 (u + c) x1 ≐
       GaussianRationalFiniteSum.sum body2 c x2 := by
-  have hzPref := qsum_all_zero body1 u x1 hpref
+  have hzPref := sum_zero_of_terms body1 u x1 hpref
   have hcongr : Γ ⊢[PRAAx] GaussianRationalFiniteSum.sum (addShiftBody body1) c (pairT u x1) ≐
       GaussianRationalFiniteSum.sum body2 c x2 := by
     refine GaussianRationalFiniteSum.sum_congr_bounded (addShiftBody body1) body2 c
@@ -257,7 +188,7 @@ private theorem qsum_shift_eq (body1 body2 : PTm 2) (u c x1 x2 : PTm n)
     let x2₁ := Syn.shift x2
     let k : PTm (n + 1) := var 0
     let Δ := lt k c₁ :: Γ.map Fm.shift
-    have hStep := Prf.impE (all_shift_var0 hshift).wk (Prf.hyp0 : Δ ⊢[PRAAx] lt k c₁)
+    have hStep := Prf.impE hshift.allOpen.wk (Prf.hyp0 : Δ ⊢[PRAAx] lt k c₁)
     have hRes := (addShiftBody_at (Γ := Δ) body1 u₁ k x1₁).eqTrans hStep
     simpa only [Δ, u₁, c₁, x1₁, x2₁, k, Syn.shift, subst_pairT] using hRes
   exact (qsum_split body1 u c x1).eqTrans
@@ -611,7 +542,7 @@ theorem matMul_hcat_right (A Y Z M K u c : PTm n) :
       have hZk : Δ' ⊢[PRAAx] cell (Syn.shift (matrix (hcatMat Y₂ Z₂ K₂ u₂ c₂) K₂ (u₂ + c₂)))
           (var 0) (Syn.shift (var 0)) ≐
           cell (Syn.shift (matrix Z₂ K₂ c₂)) (var 0) (Syn.shift (PTm.monus (var 0) u₂)) :=
-        Prf.impE (all_shift_var0 hZcols).wk (Prf.hyp0 : Δ' ⊢[PRAAx] _)
+        Prf.impE hZcols.allOpen.wk (Prf.hyp0 : Δ' ⊢[PRAAx] _)
       have hLbody := scalar_body_at (Γ := Δ') (Syn.shift (matrix A₂ M₂ K₂))
         (Syn.shift (matrix (hcatMat Y₂ Z₂ K₂ u₂ c₂) K₂ (u₂ + c₂))) (Syn.shift (var 1)) (Syn.shift (var 0)) (var 0)
       have hRbody := scalar_body_at (Γ := Δ') (Syn.shift (matrix A₂ M₂ K₂))
@@ -1149,7 +1080,7 @@ theorem rowBasis_det_val (p T M N : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     refine .allI (.impI ?_)
     let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
     have hS0 : Δ ⊢[PRAAx] nonzero (cell (Syn.shift S) (var 0) (var 0)) :=
-      Prf.impE (all_shift_var0 hrank).wk Prf.hyp0
+      Prf.impE hrank.allOpen.wk Prf.hyp0
     have hcell : Δ ⊢[PRAAx] cell (Syn.shift Stop) (var 0) (var 0) ≐
         cell (Syn.shift S) (var 0) (var 0) := by
       simpa only [Δ, Stop, S, Syn.shift, subst_subMat, subst_ratSmithS,
@@ -1238,7 +1169,7 @@ theorem fullColRank_of_witness (p T C M N : PTm n) (hp : Γ ⊢[PRAAx] prime p)
   refine .allI (.impI ?_)
   let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
   have hStopCell : Δ ⊢[PRAAx] nonzero (cell (Syn.shift Stop) (var 0) (var 0)) :=
-    Prf.impE (all_shift_var0 hStopAll).wk Prf.hyp0
+    Prf.impE hStopAll.allOpen.wk Prf.hyp0
   have hcell : Δ ⊢[PRAAx] cell (Syn.shift S) (var 0) (var 0) ≐
       cell (Syn.shift Stop) (var 0) (var 0) := by
     simpa only [Δ, Stop, S, Syn.shift, subst_subMat, subst_ratSmithS,

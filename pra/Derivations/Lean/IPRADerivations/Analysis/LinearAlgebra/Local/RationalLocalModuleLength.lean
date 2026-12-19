@@ -152,24 +152,6 @@ private theorem ipra_le_add_right (a b : PTm n) : Γ ⊢[PRAAx] le a (a + b) :=
 private theorem ipra_le_add_left (a c : PTm n) : Γ ⊢[PRAAx] le a (c + a) :=
   le_add_left a c
 
-private theorem all_shift_var0 {P : Fm PTm (n + 1)} (h : Γ ⊢[PRAAx] .all P) :
-    Γ.map Fm.shift ⊢[PRAAx] P := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx]
-      .all (P.subst (Syn.up (fun i : Fin n => (var i.succ : PTm (n + 1))))) := by
-    simpa only [Fm.shift, Syn.shift, Fm.subst_all] using h.shift
-  have ha : Γ.map Fm.shift ⊢[PRAAx] P.subst (fun i => Syn.subst (Syn.inst (var 0))
-      (Syn.up (fun j : Fin n => (var j.succ : PTm (n + 1))) i)) := by
-    simpa only [Syn.inst_zero, Fm.subst_subst] using hs.allE (var 0)
-  have hid : (fun i : Fin (n + 1) => Syn.subst (Syn.inst (var 0))
-      (Syn.up (fun j : Fin n => (var j.succ : PTm (n + 1))) i)) =
-      (var : Fin (n + 1) → PTm (n + 1)) := by
-    funext i
-    cases i using Fin.cases with
-    | zero => simp [Syn.up, Syn.subst_var, Syn.inst]
-    | succ j => simp [Syn.up, Syn.shift, Syn.subst_var, Syn.inst]
-  rw [hid, Fm.subst_id] at ha
-  exact ha
-
 private theorem lt_zero_absurd (φ : Fm PTm n) {k : PTm n}
     (h : Γ ⊢[PRAAx] lt k zero) : Γ ⊢[PRAAx] φ :=
   lt_irrefl zero φ (lt_of_le_of_lt (zero_le k) h)
@@ -1523,7 +1505,7 @@ private theorem matMul_rectDiag_right (U S M K N i j : PTm n)
     let k : PTm (n + 1) := var 0
     let Δ := neg (k ≐ j₁) :: lt k K₁ :: Γ.map Fm.shift
     have hOff₁ : Δ ⊢[PRAAx] lt k K₁ ⟶ neg (k ≐ j₁) ⟶ rationalEq (cell S₁ k j₁) scalarZero :=
-      (all_shift_var0 hOff).wk.wk
+      hOff.allOpen.wk.wk
     have hS0 : Δ ⊢[PRAAx] rationalEq (cell S₁ k j₁) scalarZero :=
       Prf.impE (Prf.impE hOff₁ Prf.hyp1) Prf.hyp0
     have hEmb0 : Δ ⊢[PRAAx] embed (cell S₁ k j₁) ≐ qzero :=

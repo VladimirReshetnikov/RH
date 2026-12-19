@@ -166,44 +166,18 @@ private theorem lt_succ_self (a : PTm n) : Γ ⊢[PRAAx] lt a (succ a) :=
 private theorem le_of_eq_ipra {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) : Γ ⊢[PRAAx] le a b :=
   le_congr (.eqRefl a) h (le_refl a)
 
-private theorem all_shift_var0 {P : Fm PTm (n + 1)} (h : Γ ⊢[PRAAx] .all P) :
-    Γ.map Fm.shift ⊢[PRAAx] P := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx]
-      .all (P.subst (Syn.up (fun i : Fin n => (var i.succ : PTm (n + 1))))) := by
-    simpa only [Fm.shift, Syn.shift, Fm.subst_all] using h.shift
-  have ha : Γ.map Fm.shift ⊢[PRAAx] P.subst (fun i => Syn.subst (Syn.inst (var 0))
-      (Syn.up (fun j : Fin n => (var j.succ : PTm (n + 1))) i)) := by
-    simpa only [Syn.inst_zero, Fm.subst_subst] using hs.allE (var 0)
-  have hid : (fun i : Fin (n + 1) => Syn.subst (Syn.inst (var 0))
-      (Syn.up (fun j : Fin n => (var j.succ : PTm (n + 1))) i)) =
-      (var : Fin (n + 1) → PTm (n + 1)) := by
-    funext i
-    cases i using Fin.cases with
-    | zero => rfl
-    | succ j => simp [Syn.inst, Syn.up]
-  simpa only [hid, Fm.subst_id] using ha
-
 private theorem all_shift2_var0 {P : Fm PTm (n + 1)} (h : Γ ⊢[PRAAx] .all P) :
     Γ.map (Fm.shift ∘ Fm.shift) ⊢[PRAAx]
       P.subst (Fin.cons (var 0) (fun j : Fin n => var j.succ.succ)) := by
-  have hs : Γ.map (Fm.shift ∘ Fm.shift) ⊢[PRAAx]
-      .all ((P.subst (Syn.up (fun i : Fin n => (var i.succ : PTm (n + 1))))).subst
-        (Syn.up (fun i : Fin (n + 1) => (var i.succ : PTm (n + 1 + 1))))) := by
-    have h2 := h.shift.shift
-    rw [List.map_map] at h2
-    simpa only [Fm.shift, Syn.shift, Fm.subst_all] using h2
-  have ha := hs.allE (var 0)
-  have hid : (fun i : Fin (n + 1) =>
-      Syn.subst (fun j : Fin (n + 1 + 1) =>
-        Syn.subst (Syn.inst (var 0)) (Syn.up (fun k : Fin (n + 1) => (var k.succ : PTm (n + 1 + 1))) j))
-        (Syn.up (fun k : Fin n => (var k.succ : PTm (n + 1))) i)) =
+  have h' := h.shift.allOpen
+  rw [List.map_map] at h'
+  have hup : Syn.up (fun j : Fin n => (var j.succ : PTm (n + 1))) =
       Fin.cons (var 0) (fun j : Fin n => var j.succ.succ) := by
     funext i
     cases i using Fin.cases with
     | zero => rfl
-    | succ j => simp [Syn.inst, Syn.up]
-  rw [Fm.subst_subst, Fm.subst_subst] at ha
-  simpa only [hid] using ha
+    | succ j => simp
+  simpa only [Fm.shift, Fm.subst_all, hup] using h'
 
 private theorem zle_ofNat_le {a b : PTm n} (h : Γ ⊢[PRAAx] le a b) :
     Γ ⊢[PRAAx] zle (ZT.ofNat a) (ZT.ofNat b) :=
@@ -683,7 +657,7 @@ theorem atLeast_det_matMul_of_rowMinors (p A B b r : PTm n) (k : ZT n)
           lt s (Syn.shift (pw b r)) ⟶
           increasingWordBit b₁ r₁ s ≐ one ⟶
           atLeast p₁ k₁ dRow :=
-        (all_shift_var0 hMinors.wk).wk.wk
+        hMinors.wk.allOpen.wk.wk
       have hRowAt : ((increasingWordBit b₁ r₁ s ≐ one) :: Δ) ⊢[PRAAx] atLeast p₁ k₁ dRow :=
         Prf.impE (Prf.impE hMinAll hLtPw) Prf.hyp0
       have hProdAt := atLeast_multiply hp₁.wk hColAt hRowAt
