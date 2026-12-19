@@ -26,6 +26,7 @@ open PrimeRemainderTwistOrdinal (table)
 open PrimeRemainderUniformCenterCap (cap center_column_bound)
 open SignedGammaGeometricMoments (tailCoefficient)
 open SignedGammaWindowSelection.Grid (scalarAt)
+open TerminalGainPrice (at_variable)
 open TerminalCenteredMesh (centreAt centre_at)
 open TerminalGainCofinalSource (data)
 
@@ -66,13 +67,6 @@ private theorem rescale (H L cp cn a : PTm n)
     (le_congr read (by ipra_ring) (mul_le_mul_left (fact L) h))
 
 variable {Δ : List (Fm PTm 1)}
-
-private theorem at_variable (f : PTm 1) : scalarAt f (var 0) = f := by
-  have η : (fun _ : Fin 1 => (var 0 : PTm 1)) = var := by
-    funext i
-    fin_cases i
-    rfl
-  simp only [scalarAt,η,Syn.subst_id]
 
 private theorem stored (s : Inputs) (q : PTm 1)
     (src : Δ ⊢[PRAAx] source q s.twist)

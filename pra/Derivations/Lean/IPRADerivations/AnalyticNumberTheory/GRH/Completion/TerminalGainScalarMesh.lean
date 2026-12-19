@@ -15,6 +15,7 @@ open PrimeRemainderHarmonicBound (SmoothingData remainderPos remainderNeg)
 open PrimeRemainderPairedSourceConfiguration (Inputs originalSource harmonicHorizon)
 open PrimeRemainderPairedNearBound (nearSource selectedCutoff)
 open SignedGammaWindowSelection.Grid (scalarAt)
+open TerminalGainPrice (at_variable)
 open TerminalGainScalarAmounts (amount)
 open TerminalGainScalarObservations (atInteger combined gainAmount amount_at_integer)
 open TerminalSmoothedMesh (withMesh)
@@ -36,13 +37,6 @@ def errorBound (s : Inputs) (u c x L : PTm 1) :=
   fact (harmonicHorizon s)*fact L*(x*fact x)*(N*fact N)*
     (u*(num 3+num 8*(succ x*q))+u*(num 3+num 8*(succ N*q))+
       c*q*(num 3+num 8*(succ N*phi s.rightModulus)))
-
-private theorem at_variable (f : PTm 1) : scalarAt f (var 0) = f := by
-  have η : (fun _ : Fin 1 => (var 0 : PTm 1)) = var := by
-    funext i
-    fin_cases i
-    rfl
-  simp only [scalarAt,η,Syn.subst_id]
 
 private theorem reverse (a : SmoothingData) (M L V cp cn : PTm 1)
     (hN : Γ ⊢[PRAAx] le one a.cutoff)

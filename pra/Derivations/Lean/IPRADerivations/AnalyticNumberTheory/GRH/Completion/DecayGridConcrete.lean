@@ -77,8 +77,7 @@ open TwistScheduleSmall (twistStage)
 
 /-- At the free variable itself, `scalarAt` is the identity. -/
 theorem scalarAt_var (t : PTm 1) : scalarAt t (var 0 : PTm 1) = t :=
-  (congrArg (Syn.subst · t) (funext fun i => by fin_cases i; rfl) :
-    scalarAt t (var 0 : PTm 1) = Syn.subst var t).trans (Syn.subst_id t)
+  TerminalGainPrice.at_variable t
 
 section Programs
 

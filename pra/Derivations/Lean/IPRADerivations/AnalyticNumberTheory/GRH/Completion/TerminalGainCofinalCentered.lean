@@ -15,20 +15,13 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
 open PrimeRemainderCofinalPlaces (totalPlaceCount)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
 open PrimeRemainderHarmonicBound (logNum remainderNeg remainderPos smoothedNumerator)
-open SignedGammaWindowSelection.Grid (scalarAt)
+open TerminalGainPrice (at_variable)
 open TerminalGainCofinalSource (data ready)
 open TerminalGainClassSmooth (smoothing)
 open TerminalOriginalGainTranspose (classOne)
 open TerminalGainWeight (column)
 
 variable {Γ : List (Fm PTm 1)}
-
-private theorem at_variable (f : PTm 1) : scalarAt f (var 0) = f := by
-  have η : (fun _ : Fin 1 => (var 0 : PTm 1)) = var := by
-    funext i
-    fin_cases i
-    rfl
-  simp only [scalarAt,η,Syn.subst_id]
 
 theorem balance (s : Inputs) (x t B P M L Hpos Hneg Cpos Cneg : PTm 1)
     (guards : Γ ⊢[PRAAx] ready (data s x t B P) (totalPlaceCount x)) :

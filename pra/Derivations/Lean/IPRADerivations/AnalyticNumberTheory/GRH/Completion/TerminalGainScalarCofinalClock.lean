@@ -22,18 +22,11 @@ open PrimeRemainderPairedIntegerWindow (indexed_paired_integer_window)
 open PrimeRemainderPairedNearBound (selectedCutoff)
 open PrimeRemainderPairedSourceConfiguration
 open PrimeRemainderWindowRowCutoff (row_cutoff_bounds)
-open SignedGammaWindowSelection.Grid (scalarAt)
+open TerminalGainPrice (at_variable)
 open TerminalGainScalarClockBounds (mesh horizon)
 open TerminalGainScalarMeshBudget (rate)
 
 variable {Γ : List (Fm PTm 1)}
-
-private theorem at_variable (f : PTm 1) : scalarAt f (var 0) = f := by
-  have η : (fun _ : Fin 1 => (var 0 : PTm 1)) = var := by
-    funext i
-    fin_cases i
-    rfl
-  simp only [scalarAt,η,Syn.subst_id]
 
 theorem selected_budget (s : Inputs) (x t : PTm 1)
     (srcF : Γ ⊢[PRAAx] source s.leftModulus s.twist)

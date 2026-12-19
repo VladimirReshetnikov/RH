@@ -27,6 +27,7 @@ open PrimeRemainderWindowSignedTransfer (floorSourceReady)
 open RetainedVaryingEulerLogPrecision (rowCost precision)
 open RetainedVaryingEulerLogRecurrence (namedClock)
 open SignedGammaWindowSelection.Grid (scalarAt)
+open TerminalGainPrice (at_variable)
 open TerminalGainScalarMeshBudget (rate)
 open TerminalGainScalarMesh (ready)
 
@@ -96,13 +97,6 @@ theorem factorial_budget (N X M L : PTm n)
 section Schedule
 
 variable {Δ : List (Fm PTm 1)}
-
-private theorem at_variable (f : PTm 1) : scalarAt f (var 0) = f := by
-  have η : (fun _ : Fin 1 => (var 0 : PTm 1)) = var := by
-    funext i
-    fin_cases i
-    rfl
-  simp only [scalarAt,η,Syn.subst_id]
 
 private theorem source_budget (s : Inputs) (q N : PTm 1)
     (hN : Δ ⊢[PRAAx] le (num 7) N)

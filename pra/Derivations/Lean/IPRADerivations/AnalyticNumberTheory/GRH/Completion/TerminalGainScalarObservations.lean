@@ -19,6 +19,7 @@ open PrimeRemainderPairedSourceConfiguration (Inputs originalSource harmonicHori
 open PrimeRemainderPairedNearBound (nearSource selectedCutoff)
 open PrimeRemainderWindowIntegerSmoothing (atCutoff at_cutoff_field at_cutoff_value)
 open SignedGammaWindowSelection.Grid (scalarAt)
+open TerminalGainPrice (at_variable)
 open TerminalGainScalarAmounts (amount)
 open TerminalSmoothedMesh (withMesh)
 open TerminalCenteredMesh (centreAt)
@@ -47,13 +48,6 @@ def gainAmount (positive : Bool) (s : Inputs) (u c x M L : PTm 1) :=
     u c x N (phi s.leftModulus)
     (centreAt H L (scalarAt f.centerPos y)) (centreAt H L (scalarAt f.centerNeg y))
     (centreAt H L (scalarAt g.centerPos y)) (centreAt H L (scalarAt g.centerNeg y))
-
-private theorem at_variable (f : PTm 1) : scalarAt f (var 0) = f := by
-  have η : (fun _ : Fin 1 => (var 0 : PTm 1)) = var := by
-    funext i
-    fin_cases i
-    rfl
-  simp only [scalarAt,η,Syn.subst_id]
 
 private theorem integer_halves (a : SmoothingData) (N cp cn : PTm 1) :
     let y : PTm 1 := var 0
