@@ -28,12 +28,10 @@ private theorem cubicCoeff_succ (A B : K) (k i : ℕ) :
       (if 1 ≤ i then (f ^ k).coeff (i - 1) * A else 0) +
       (f ^ k).coeff i * B := by
   intro f
-  rw [pow_succ]
-  conv_lhs => arg 1; rhs; change X ^ 3 + C A * X + C B
-  rw [mul_add, mul_add, ← mul_assoc, coeff_add, coeff_add,
-    coeff_mul_X_pow', coeff_mul_C]
-  conv_lhs => arg 1; rhs; arg 1; rhs; rw [← pow_one X]
-  rw [coeff_mul_X_pow']
+  have expand : f ^ (k + 1) = f ^ k * X ^ 3 + f ^ k * C A * X ^ 1 + f ^ k * C B := by
+    rw [pow_succ, pow_one, mul_assoc]
+    exact (mul_add _ _ _).trans (congrArg (· + f ^ k * C B) (mul_add _ _ _))
+  rw [expand, coeff_add, coeff_add, coeff_mul_X_pow', coeff_mul_X_pow', coeff_mul_C]
   split <;> simp [coeff_mul_C]
 
 private def coefficientRec {R : Type*} [CommRing R] (A B : R) : ℕ → ℕ → R

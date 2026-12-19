@@ -189,13 +189,25 @@ def H0 : Submodule R (ι → PointFn X) where
       L.IsSection s ∧
       ∀ (i : ι) (A : CommRingCat) (t : Spec A ⟶ X), ¬LandsIn t (L.opens i) → s i A t = 0}
   add_mem' := by
-    simp [IsSection, PointFn.IsRegularOn]
-    grind
+    rintro a b ⟨⟨ha, ha'⟩, ha₀⟩ ⟨⟨hb, hb'⟩, hb₀⟩
+    refine ⟨⟨?_, ?_⟩, ?_⟩
+    · intro i A B φ t ht
+      simp [ha i φ t ht, hb i φ t ht]
+    · intro i j A t hi hj
+      simp [ha' i j A t hi hj, hb' i j A t hi hj, mul_add]
+    · intro i A t hi
+      simp [ha₀ i A t hi, hb₀ i A t hi]
   zero_mem' := by simp [IsSection, PointFn.IsRegularOn]
   smul_mem' := by
     -- at a point `t` a scalar acts by multiplication with its image in the ring of `t`
-    simp [IsSection, PointFn.IsRegularOn, HSMul.hSMul, SMul.smul]
-    grind
+    rintro c x ⟨⟨hx, hx'⟩, hx₀⟩
+    refine ⟨⟨?_, ?_⟩, ?_⟩
+    · intro i A B φ t ht
+      simp [HSMul.hSMul, SMul.smul, hx i φ t ht]
+    · intro i j A t hi hj
+      simp [HSMul.hSMul, SMul.smul, hx' i j A t hi hj, mul_left_comm]
+    · intro i A t hi
+      simp [HSMul.hSMul, SMul.smul, hx₀ i A t hi]
 
 end LineBundle
 

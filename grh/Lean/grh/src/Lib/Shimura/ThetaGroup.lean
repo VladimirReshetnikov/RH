@@ -251,8 +251,13 @@ lemma IsSectionLift.comp {X'' : Over (Spec (CommRingCat.of R''))} {μ : Type}
   let M := L''.mul (L.pull (g ≫ f)).inv
   have h_frame : ((M.mul T.inv).pull (𝟙 _)).IsFrame
       fun ((i, a), b) ↦ v (i, b) * pull g (u (b, a)) := by
-    simp [M, T, IsFrame, IsSection, IsRegularOn] at hu hv ⊢
-    grind [L'.transition_trans]
+    simp [M, T, IsFrame, IsSection, IsRegularOn, -IsUnit.mul_iff] at hu hv ⊢
+    refine ⟨⟨?_, ?_⟩, ?_⟩
+    · intro i a b A B φ t hi ha hb
+      rw [hv.1.1.1 i b φ t hi hb, hu.1.1.1 b a φ (t ≫ g) hb (by simpa using ha)]
+    · grind [L'.transition_trans]
+    · intro i a b A t hi ha hb
+      exact (hv.1.2 i b A t hi hb).mul (hu.1.2 b a A (t ≫ g) hb (by simpa using ha))
   -- Applied to the frame `1` of `T`, they glue to a frame `w` of `M`.
   have h_one : T.IsFrame 1 := by simp [T, IsFrame, IsSection, IsRegularOn]
   obtain ⟨w, ⟨⟨hw_reg, -⟩, -⟩, hw_eq, hw_frame⟩ :=

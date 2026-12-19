@@ -46,13 +46,13 @@ theorem seven_inverse_full_cutoff {c h m : ℕ} (hh : 0 < h) (hc₀ : 2 ≤ c) (
 /-- The lifting of 8 = 1 + 7 supplies one extra power of seven at each
 step of the family. -/
 theorem eight_pow_seven_pow_modEq_one (n : ℕ) : 8^(7^n) ≡ 1 [MOD 7^(n+1)] := by
-  have hval := padicValNat.pow_sub_pow (p := 7) (x := 8) (y := 1) (n := 7^n)
+  have hval := Nat.multiplicity_pow_sub_pow (p := 7) (x := 8) (y := 1) (n := 7^n)
     (by decide) (by decide) (by decide) (by decide) (by positivity)
-  rw [one_pow, show 8-1=7 by decide, padicValNat_self, padicValNat.prime_pow] at hval
+  rw [one_pow, show 8-1=7 by decide, Nat.Prime.multiplicity_self, Nat.multiplicity_prime_pow] at hval
   apply Nat.ModEq.symm
   apply (Nat.modEq_iff_dvd' (show 1 ≤ 8^(7^n) by exact Nat.one_le_iff_ne_zero.mpr (by positivity))).mpr
-  convert pow_padicValNat_dvd (p := 7) (n := 8^(7^n)-1) using 2
-  omega
+  rw [Nat.add_comm n, ← hval]
+  exact pow_multiplicity_dvd _ _
 
 private theorem dyadic_log_bound {e P : ℕ} (hP : 7 ≤ P) (he : e+1 ≤ 3*P) :
     6*(Nat.log 7 (2^e)+1) < 7*P := by
@@ -101,7 +101,10 @@ theorem first_dyadic_full_cutoff (n : ℕ) :
       change 5*d ≤ 6*(Nat.log 7 2+1) at hlen
       rw [show Nat.log 7 2 = 0 by decide] at hlen
       omega
-    interval_cases u <;> interval_cases d <;> first | omega | norm_num [Finset.sum_range_one, padicValNat.eq_zero_of_not_dvd (by decide : ¬7 ∣ 2)]
+    interval_cases u <;> interval_cases d <;> first
+      | omega
+      | norm_num [Finset.sum_range_one, Nat.padicValNat_def,
+          multiplicity_eq_zero_of_not_dvd (by decide : ¬7 ∣ 2)]
   | succ n => exact dyadic_cutoff_aux (n := n+1) (Or.inr rfl) (by omega)
 
 /-- Second family, with degree 2 raised to the power 3·7ⁿ−1, for n ≥ 1. -/

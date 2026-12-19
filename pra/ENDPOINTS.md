@@ -4,7 +4,7 @@ This is the working inventory for the [unification plan](UNIFICATION-PLAN.md).
 It records the exact proof boundary for each pilot and links to project
 inventories for other variants and historical replays. Baseline source
 reference is `99221756b5`, with the PA196 command-level result updated from
-`c92515a005`. The root toolchain is Lean `v4.32.0`, with
+`c92515a005`. The ProveIt baseline used Lean `v4.32.0`, with
 Mathlib at `81a5d257c8e410db227a6665ed08f64fea08e997` and Foundation
 at `32e1a0956a8622fad067328ca1959729a7634428`.
 

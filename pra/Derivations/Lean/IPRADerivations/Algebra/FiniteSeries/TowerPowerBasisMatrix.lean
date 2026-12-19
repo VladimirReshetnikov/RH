@@ -99,10 +99,10 @@ private theorem word_eq_of_digits (p F u₁ u₂ : PTm n)
   have hpos : Γ ⊢[PRAAx] p ≐ succ (pred p) := Common.pos_of_one_le hp
   have hcode (K : PTm n) : Γ ⊢[PRAAx] le K F ⟶
       code evT K p (pairT p u₁) ≐ code evT K p (pairT p u₂) := by
-    ipra_induct K using [code, subst_ap2, subst_pairT]
+    ipra_induct K using [Foundations.FiniteSetExponential.code, subst_ap2, subst_pairT]
     · exact .impI ((code_zero evT p (pairT p u₁)).eqTrans (code_zero evT p (pairT p u₂)).eqSymm)
-    · ipra_step [ih] with [hpos] using [code, subst_ap2, subst_pairT]
-      ipra_enter [hkF] with [ih, hpos] using [code, subst_ap2, subst_pairT]
+    · ipra_step [ih] with [hpos] using [Foundations.FiniteSetExponential.code, subst_ap2, subst_pairT]
+      ipra_enter [hkF] with [ih, hpos] using [Foundations.FiniteSetExponential.code, subst_ap2, subst_pairT]
       ipra_scope k sh Δ shifting [p, F, u₁, u₂]
       have ih' := ih.impE (le_trans (le_succ_self k) hkF)
       have hd : Δ ⊢[PRAAx] digit p' u₁' k ≐ digit p' u₂' k := hdig.allOpen.wk2.impE hkF

@@ -22,7 +22,7 @@ open TerminalCorrectedGram (Data)
 open TerminalIndexEffective (request)
 open TerminalIndexedCompanion (unit)
 open TerminalIndexedMatrix (lift)
-open TerminalLatticeSpan (scaled single representation monic gainPos gainNeg gain_at)
+open TerminalLatticeSpan (single representation monic gainPos gainNeg gain_at)
 open TerminalLatticeSlope (test)
 open TerminalOriginalPrimeExponent (SourceData)
 open TerminalStandardBasis (localAt)
@@ -59,7 +59,7 @@ theorem direct_local (g v : PTm 2) (a : Data 1) (p x C : PTm n)
   have hd := (b.input_at k hm).andE₂.andE₂
   have gen := charged p b.F D c m i j hm len hf hd (direct_ratio s τ h r p x hp)
   have rel := TerminalIndexedUniform.transport p b.F D m one i j C hp len hf ht.andE₁
-  have law := of_scalar p b.F D (scaled b.F D c m) m i j J hp hm len hf gen rel
+  have law := of_scalar p b.F D (TerminalLatticeSpan.scaled b.F D c m) m i j J hp hm len hf gen rel
   have coeff := TerminalIndexedHomogeneous.integral p i j C m hp ((criterion _ _ _ _ _).iffMpr ht.andE₂)
   exact direct_columns s P τ h r (a.auxiliary r) g v p x (b.A k) m J hp (.andI coeff law)
 

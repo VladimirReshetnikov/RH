@@ -12,9 +12,10 @@ namespace GRHArticle.SingularModuli
 
 theorem one_lt_seven_half_weight {k : ℕ} (hk : 3 ≤ k) :
     1 < factorialWeight 7 (1 / 2) k := by
-  letI : Fact (Nat.Prime 7) := ⟨by decide⟩
-  have h : 6 * padicValNat 7 k.factorial < k :=
-    sub_one_mul_padicValNat_factorial_lt_of_ne_zero 7 (by omega)
+  let : Fact (Nat.Prime 7) := ⟨by decide⟩
+  have h : 6 * padicValNat 7 k.factorial < k := by
+    rw [Nat.padicValNat_def]
+    exact sub_one_mul_multiplicity_factorial_lt_of_ne_zero 7 (by omega)
   have hq : (6 : ℚ) * (padicValNat 7 k.factorial : ℚ) < (k : ℚ) := by exact_mod_cast h
   have hkq : (3 : ℚ) ≤ (k : ℚ) := by exact_mod_cast hk
   unfold factorialWeight
@@ -33,9 +34,8 @@ theorem seven_half_weight_le_one_iff (k : ℕ) :
     linarith
 
 theorem seven_half_weight_two : factorialWeight 7 (1 / 2) 2 = 1 := by
-  have h : padicValNat 7 (Nat.factorial 2) = 0 :=
-    padicValNat.eq_zero_of_not_dvd (by decide)
-  norm_num [factorialWeight, h]
+  norm_num [factorialWeight, Nat.padicValNat_def,
+    multiplicity_eq_zero_of_not_dvd (by decide : ¬7 ∣ 2)]
 
 /-- The greatest index whose weight is at most some initial weight is 2,
 the exact value of the article's B₇(3, 1/2). -/

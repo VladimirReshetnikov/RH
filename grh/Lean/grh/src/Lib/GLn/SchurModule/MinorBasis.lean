@@ -271,7 +271,7 @@ lemma exists_bordering (h : J → ℕ) (hγ : γ ∈ interlacing ((columnWeight 
     ext i
     have h_chosen (j : J) : (if j ∈ S i then 1 else 0) = Finsupp.single (k j) (e j) i := by
       grind [Pi.add_apply]
-    simp [Finsupp.finsetSum_apply, ← h_chosen, card_S]
+    simp [Finsupp.finsetSum_apply, ← h_chosen, Finset.univ_inter, card_S]
   subst h_γ_eq
   refine ⟨k, ?weights, fun I ↦
     ⟨fun j s ↦ ⟨if hs : s < k j then I j ⟨s, hs⟩ else x, ?colour⟩, fun R _ ↦ ?lead, ?entries⟩⟩
@@ -437,7 +437,8 @@ lemma degree_rowExpansion_mem_interlacing (hf : f ∈ nabla R c l) :
   -- `θ` replaces `v` by `v + T v'` in the rows other than `x`.
   let P : Type _ := Polynomial (Polynomial (MatrixPoly {a // a ≠ x} R))
   let θ : MatrixPoly {a // a ≠ x} R →ₐ[R] P :=
-    aeval fun y ↦ .CC (X y) + .X * .CC (single (c x, i) (X (y.1, i + 1)) (c y.1, y.2))
+    aeval (R := R) (S₁ := P) fun y ↦
+      .CC (X y) + .X * .CC (single (c x, i) (X (y.1, i + 1)) (c y.1, y.2))
   have hθ (p : MatrixPoly {a // a ≠ x} R) : (θ p).coeff 0 = .C p := by
     induction p using MvPolynomial.induction_on with
     | C r => simp [P, θ, Polynomial.algebraMap_apply]
@@ -512,7 +513,8 @@ lemma degree_rowExpansion_mem_interlacing (hf : f ∈ nabla R c l) :
             (if i + 1 = a then γ i else 0) + ((if i = a then γ (i + 1) else 0) + γ a)) →
           n i ≤ γ i → ((θ ((rowExpansion x f).coeff n)).coeff (γ i - n i)).coeff 0 = 0 by
         simpa [P, δ, X_pow_eq_monomial, Polynomial.coeff_mul_X_pow', Finsupp.ext_iff,
-          apply_ite Polynomial.coeff, DFunLike.ite_apply, single_apply, ite_apply] using h_vanish
+          apply_ite AddMonoidAlgebra.coeff, DFunLike.ite_apply, single_apply, ite_apply]
+          using h_vanish
       intro h_shape h_le
       exact absurd (columnOrder_lt_of_forall_add_ite_eq h_shape h_le hne) h_not_lt
     · intro hγ
@@ -684,7 +686,7 @@ lemma linearIndependent_of_hasLeadingTerm {Γ : Finset (ℕ →₀ ℕ)} {ι : �
   have h_rel : (a.split γ).sum (fun i r ↦ r • q γ i) = 0 := by
     rw [linearCombination_apply, sigma_sum] at ha
     simp [← h_top.coeff_eq, ← map_sum, ha]
-  exact (mem_splitSupport_iff_nonzero a γ).mp hγ (linearIndependent_iff.mp (h_indep γ) _ h_rel)
+  exact (mem_splitSupport_iff_ne_zero a γ).mp hγ (linearIndependent_iff.mp (h_indep γ) _ h_rel)
 
 /-- Let `γ` run over the exponents interlacing the weight `l` at the colour of the row `y`, and let
 `l' γ` be `l` lowered by `γ`. Borel semi-invariants (`nabla`) `p γ i` of weight `l` with leading

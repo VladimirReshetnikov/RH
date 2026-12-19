@@ -82,7 +82,8 @@ theorem exists_integer_right_inverse {r c : ℕ} (B : Matrix (Fin r) (Fin c) ℤ
   choose u hu using solve
   refine ⟨fun j i => u i j, ?_⟩
   ext i k
-  simpa [coord, Matrix.mulVecLin_apply, Matrix.mul_apply, Matrix.mulVec, dotProduct,
-    Matrix.one_apply, Pi.single_apply, eq_comm] using congrFun (hu k) i
+  change B.mulVecLin (u k) i = _
+  rw [hu k]
+  simp [coord, Matrix.one_apply, Pi.single_apply, eq_comm]
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.StandardIntegralMatrixInverse

@@ -576,9 +576,16 @@ variable {w : torsionPoints L}
 omit [IsFullRankLattice L] in
 /-- The pull-back `c^* B` of `B` along the action of `c ≠ 0` (the form `B.pullForm (F c)`) is again
 a hermitian form for the action of `R`, with the same `β`. -/
-private lemma isHermitianAction_pullForm : IsHermitianAction L (B.pullForm (F c)) F β := by
-  grind [IsHermitianAction, pullForm_apply_apply, action_comm, riemannForm_def,
-    (action_injective c).ne]
+private lemma isHermitianAction_pullForm : IsHermitianAction L (B.pullForm (F c)) F β where
+  map_mem := h.map_mem
+  conj_symm x y := h.conj_symm (F c x) (F c y)
+  pos x hx := h.pos (F c x) (by simpa only [map_zero] using (action_injective (F := F) c).ne hx)
+  adjoint a x y := by
+    rw [pullForm_apply_apply, pullForm_apply_apply, action_comm c a, h.adjoint a,
+      action_comm c (star a)]
+  riemannForm_integral l hl m hm :=
+    h.riemannForm_integral _ (h.map_mem c l hl) _ (h.map_mem c m hm)
+  star_eq_one_sub := h.star_eq_one_sub
 
 /-- Descent along `c ≠ 0`. Say that a torsion point `x` has the constant `C` in degree `A` (a form
 on `V`) when `A.HasShiftBound v x C` holds: for the size function `φ` (taken with `v`) of every

@@ -67,7 +67,13 @@ noncomputable def bumpProduct (α : NumberField.InfinitePlace E → DiscreteSeri
   toFun x := ∏ w : NumberField.InfinitePlace E, (α w).val.val (x w)⁻¹
   continuous_toFun := by fun_prop
   hasCompactSupport' := HasCompactSupport.intro (isCompact_univ_pi fun w ↦ (α w).2.inv) (by
-    grind [prod_eq_zero_iff, image_eq_zero_of_notMem_tsupport, Set.mem_inv])
+    intro x hx
+    by_contra hprod
+    apply hx
+    intro w _
+    rw [Set.mem_inv]
+    by_contra hw
+    exact hprod (prod_eq_zero (mem_univ w) (image_eq_zero_of_notMem_tsupport hw)))
 
 /-- For `n` nonempty and `g` in G_∞, the product over the infinite places of the operator norms
 ‖g_w‖ is at least 1 and at least each of its factors. -/
@@ -290,9 +296,11 @@ theorem realConv_realConv (hF : IsBoundedMeasurable F) (hα : Integrable α) {p 
   -- Fubini's theorem and a left translation of the inner variable by `x * a`.
   have h_meas : Measurable fun x : GInf E s ↦ ((g * x, k) : G E s) := by fun_prop
   have h_conv : ∫ x, α x * ∫ y, p y * F (g * (x * a * y), k) =
-      ∫ y, (∫ x, α x * p ((x * a)⁻¹ * y)) * F (g * y, k) :=
-    integral_smul_integral_eq_integral_conv_smul (fun x : GInf E s ↦ x * a) hα hp
-      (hF.comp h_meas) (by fun_prop)
+      ∫ y, (∫ x, α x * p ((x * a)⁻¹ * y)) * F (g * y, k) := by
+    simpa only [smul_eq_mul] using
+      integral_smul_integral_eq_integral_conv_smul (k := α) (α := p)
+        (F := fun y : GInf E s ↦ F (g * y, k)) (fun x : GInf E s ↦ x * a) hα hp
+        (hF.comp h_meas) (by fun_prop)
   simpa [realConv, mul_assoc, Prod.mul_def] using h_conv
 
 /-- For a cusp kernel e (an integrable idempotent kernel on G_∞ with decay, `IsCuspKernel`) there is

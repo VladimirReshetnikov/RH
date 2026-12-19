@@ -1,6 +1,6 @@
 # The Generalized Riemann Hypothesis for Dirichlet L-functions, in Lean 4
 
-ProveIt develops this copy of the readable Lean proof. The [import record](../../vendor/grh-lean/README.md) identifies its upstream revision.
+This standalone project adapts the [readable Lean proof](https://github.com/lsernau/grh-lean/tree/72fead102f663d5c7a407964a13dc0cf9d977207/grh) for the RH repository.
 
 The proof is Levent Alpöge's, with Claude.
 Claude (AI) wrote the original Lean text and accompanying documents.
@@ -22,7 +22,24 @@ This is the readable edition, about 300,000 lines of code. The upstream project 
 All moduli N ≥ 1 and all characters are covered, primitive or not. The last three theorems say nothing about zeros with re s ≤ 0. To trust the result, read `src/Statements.lean`, which imports only Mathlib, the five statements in `src/Main.lean`, and the list of axioms, and build or replay the files. All other definitions occur only inside the proof.
 
 ## Build
-The build needs Lean v4.35.0, set in `lean-toolchain`. It needs Mathlib at commit 56a005855ea17e0b0958f73ec801ae140b0a1679, set in `lake-manifest.json`. Run `lake exe cache get`, then `lake build`. If the cache is missing, Lake builds Mathlib from source (about 85 minutes on 12 cores). A build takes one to two hours on 12 cores; allow 24 GB of memory. The build prints some linter and deprecation warnings. To list the axioms, run `lake env lean scripts/PrintAxioms.lean`. The first of its five results is `'riemannHypothesis' depends on axioms: [propext, Classical.choice, Quot.sound]`. To replay a compiled module through the kernel, run `lake env leanchecker <module>`.
+This standalone Lake project uses [Lean v4.36.0](lean-toolchain) and [Mathlib v4.36.0](lakefile.toml). The [manifest](lake-manifest.json) fixes the Mathlib revision to `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`.
+
+Run the following commands from `grh/Lean/grh` with [Leap](https://github.com/zksecurity/leap) installed.
+
+```sh
+leap cache get
+leap build
+```
+
+For the axiom report on all five theorems, build with stock Lean in the same directory. This avoids a [discrepancy in Leap’s axiom reports](../../../README.md#axiom-checks).
+
+```sh
+lake +leanprover/lean4:v4.36.0 exe cache get
+lake +leanprover/lean4:v4.36.0 build
+lake +leanprover/lean4:v4.36.0 env lean scripts/PrintAxioms.lean
+```
+
+To replay a stock compiled module through the kernel, run `lake +leanprover/lean4:v4.36.0 env leanchecker <module>`.
 
 ## Checks
 The checks in this section refer to the [original readable edition](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/README.md). To check this checkout, build it and run the axiom command above.

@@ -54,12 +54,12 @@ lemma log_product_formula {M : ℕ} {q : ℚ} (h_num_lt : q.num.natAbs < M) (h_d
   obtain rfl | hq := eq_or_ne q 0
   · simp
   have log_nat {n : ℕ} (hn : n ≠ 0) (hnM : n < M) :
-      log n = ∑ p ∈ range M with p.Prime, padicValNat p n * log p := by
-    conv_lhs => rw [← Nat.prod_pow_prime_padicValNat n hn M hnM]
+      log n = ∑ p ∈ range M with p.Prime, multiplicity p n * log p := by
+    conv_lhs => rw [← Nat.prod_pow_prime_multiplicity n hn M hnM]
     simp +contextual [log_prod, Nat.Prime.ne_zero]
   have log_q : log q = log q.num.natAbs - log q.den := by simp [q.cast_def, log_div, hq]
   have log_norm (p : ℕ) :
-      log (padicNorm p q) = (padicValNat p q.den - padicValNat p q.num.natAbs) * log p := by
+      log (padicNorm p q) = (multiplicity p q.den - multiplicity p q.num.natAbs) * log p := by
     simp [padicNorm.eq_zpow_of_nonzero hq, padicValRat, padicValInt]
   rw [log_q, log_nat (by simpa using hq) h_num_lt, log_nat q.den_nz h_den_lt]
   simp [log_norm, sub_mul]

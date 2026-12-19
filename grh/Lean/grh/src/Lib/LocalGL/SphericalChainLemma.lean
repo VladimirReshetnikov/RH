@@ -236,7 +236,7 @@ private lemma New.Patching.heckePoly_succ (q m : ℕ) :
       X * heckePoly q m t + ((-1) ^ (m + 1) * q ^ (m + 1).choose 2 * t (m + 1)) • 1 := by
   ext k
   cases k with
-  | zero => simp [coeff_one]
+  | zero => simp
   | succ k => simp [coeff_one]
 
 omit [NeZero N] [IsSmoothRep ρ.ρ] in
@@ -456,13 +456,14 @@ lemma New.Patching.chain_lemma (hB : IsUnitary ρ.ρ B)
     simpa [partialHecke_zero_eq_heckeGL, ht] using dual_last
   have rec_U' (i : ℕ) (hi : i < n) :
       u ϖ⁻¹ (T i.succ) = (w.q : ℂ) ^ (n - i.succ) • ((t i.succ / w.q ^ n) • u ϖ⁻¹ x - T i) := by
-    simpa [u, T, mulSingle_inv, partialHecke_zero_eq_heckeGL, ht, avg_T, avg_x, smul_smul] using
-      dual i (n - i.succ) (by lia)
+    have hqn : (w.q : ℂ) ^ n ≠ 0 := pow_ne_zero _ (by simp [w.q_bounds])
+    simpa [u, T, mulSingle_inv, partialHecke_zero_eq_heckeGL, ht, avg_T, avg_x, smul_smul,
+      div_mul_cancel₀ (t i.succ) hqn] using dual i (n - i.succ) (by lia)
   have U'_x : u ϖ⁻¹ x = (w.q : ℂ) ^ n • (t n.succ)⁻¹ • T n := by
     rw [← avg_T, ← dual_last]
     simp [u, mulSingle_inv, avg_x, t_last]
   have U_last : u ϖ (T n) = (w.q : ℂ) ^ n • t n.succ • x := by
-    simp only [u, LinearMap.smul_apply, End.mul_apply, avg_T]
+    simp only [u, LinearMap.smul_apply, mul_apply_eq_comp, avg_T]
     simp [← dual_last, avg_x]
   have ht_zero : t 0 • x = x := by rw [← ht, heckeGL_zero hx]
   have linear := chain_lemma_of_adjoint (u ϖ) (u ϖ⁻¹) T hB.pos (adj ϖ) (adj ϖ⁻¹) hP_eq (by simp)

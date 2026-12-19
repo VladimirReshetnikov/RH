@@ -135,9 +135,8 @@ theorem scaled_prime_row (s : SmoothingData) (q l m x : PTm n)
         ((untwisted_residue q m (Order.lt_of_le_of_ne hm (Order.ne_symm hne))).eqTrans
           (residue_bits q m hm hq))
     have hR : (neg (m ≐ one) :: Γ) ⊢[PRAAx] GaussianRationalNaturalScale.naturalPoint R ≐
-        GaussianRationalNaturalScale.naturalPoint (residueBit m q) := by
-      ipra_rw [← standard_natural R, rEq, standard_natural (residueBit m q)]
-        using [NonprincipalExponentCoefficient.subst_naturalPoint]
+        GaussianRationalNaturalScale.naturalPoint (residueBit m q) :=
+      GaussianRationalHorner.real_fraction_congr rEq (.eqRefl _)
     unfold progressionValue
     ipra_gauss_eq with [row, hR, standard_natural C,
       GaussianRationalNaturalScale.natural_point_mul C (residueBit m q),

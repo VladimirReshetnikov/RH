@@ -27,7 +27,7 @@ theorem hasNaturalDensity_indexedValuationPatterns {ι : Type*} [Fintype ι]
   have hS_range : Set.range p = (S : Set ℕ) := by
     ext q
     simp [S]
-  let e : ι ≃ ↥S := (Equiv.ofInjective p hinj).trans (Equiv.setCongr hS_range)
+  let e : ι ≃ ↥S := (Equiv.ofInjective p hinj).trans (Set.equivOfEq hS_range)
   have he (i : ι) : (e i).val = p i := rfl
   let a : (ι → ℕ) ≃ (↥S → ℕ) := Equiv.arrowCongr e (Equiv.refl ℕ)
   let T := P.map a.toEmbedding

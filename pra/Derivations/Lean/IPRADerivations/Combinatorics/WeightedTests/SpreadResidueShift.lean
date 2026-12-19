@@ -157,7 +157,7 @@ theorem zero_alternative {A : PTm 3} {K L : PTm 2} (p inv w : PTm 2) {M q s z : 
     Γ ⊢[PRAAx] alternatives A K p inv w M q s z := by
   refine .orI₁ (.andI k ?_)
   ipra_enter [hi]
-  simpa only [Syn.shift,subst_code,code,subst_pairT] using
+  simpa only [Syn.shift,subst_code,AnalyticNumberTheory.GRH.SpreadResidueLine.code,subst_pairT] using
     (test.allOpen.wk.impE hi).eqTrans (eqb_of_eq (f.allOpen.wk.impE hi).eqSymm)
 
 theorem alternatives_of_shift {A : PTm 3} {K L Q p inv : PTm 2} {M q s z : PTm n}

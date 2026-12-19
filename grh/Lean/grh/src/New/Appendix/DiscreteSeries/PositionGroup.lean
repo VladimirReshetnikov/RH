@@ -89,7 +89,7 @@ lemma conj_inl_sub_one (w : USign (Sum.elim ε (1 : Unit → ℤˣ))) (g : USign
         (↑(w⁻¹) : Matrix (n ⊕ Unit) (n ⊕ Unit) ℂ) := by
   have h_block : (U.inl ε (1 : Unit → ℤˣ) g : Matrix (n ⊕ Unit) (n ⊕ Unit) ℂ) - 1 =
       fromBlocks ((g : Matrix n n ℂ) - 1) 0 0 0 := by
-    ext (a | a) (b | b) <;> simp [one_apply]
+    ext (a | a) (b | b) <;> simp [Matrix.one_apply]
   simp [← h_block, mul_sub_one, sub_mul]
 
 /-- If `g` in `U(ε)` is within `1` of the identity, then `‖w (g ⊕ 1) w⁻¹‖ ≤ 1 + ‖w‖²` for `w` in
@@ -284,7 +284,7 @@ theorem IsSteep.exists_volume_le_mul_norm_integral_dsCoeff [Nonempty n] {B β : 
       dsimp only [I₁, I₂]
       rw [mul_inclMatrix]
       ext i x
-      simp [inclMatrix, hP.apply_inl, one_apply]
+      simp [inclMatrix, hP.apply_inl, Matrix.one_apply]
     have h_adjoint : I₂ᴴ * formAdjoint (Sum.elim ε 1) ε i₀ = I₁ᴴ := by
       change (inclMatrix ℂ (e ∘ Sum.inl))ᴴ * formAdjoint (Sum.elim ε 1) ε i₀ =
         (inclMatrix ℂ (e' ∘ Sum.inl))ᴴ

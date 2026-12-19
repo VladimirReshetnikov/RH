@@ -13,12 +13,13 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadGramError
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianRationalMetric (qsub subst_qsub)
+open GaussianRationalSyntheticDivision (qadd_congr qsub_congr)
 open GaussianRationalRightMapRank (rightMap)
 open GaussianRationalNaturalScale (naturalPoint subst_naturalPoint)
 open GaussianPositiveRealArithmetic (positive subst_positive positive_congr positive_add)
 open SpreadMatrixTrace (same subst_same assoc trace_eq chain pre tr)
 open SpreadOrthogonalProjector (adjoint subst_adjoint gram)
-open SpreadProjectionPairing (orthogonal right pairing gap_cancel difference subst_gap)
+open SpreadProjectionPairing (orthogonal right pairing gap gap_cancel difference)
 open SpreadMatrixCompression (energy subst_energy)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -50,10 +51,11 @@ theorem discarded (A Q M d : PTm n) (hq : Γ ⊢[PRAAx] orthogonal Q d) :
   have f : Γ ⊢[PRAAx] pairing B A M d ≐ pairing A B M d := right Q A A M d hq
   have g : Γ ⊢[PRAAx] tr (rightMap (gram A M d) Q d d d) d ≐ pairing A B M d :=
     trace_eq (assoc (adjoint A M d) A Q d M d d)
-  ipra_rw [g] using [subst_positive,subst_qsub]
-  have p := difference (Γ := Γ) A B M d
-  ipra_rw [e,f] at p using [subst_positive,subst_gap]
-  exact positive_congr (gap_cancel _ _) p
+  refine positive_congr (qsub_congr (.eqRefl (energy A M d)) g.eqSymm) ?_
+  refine positive_congr (Prf.eqTrans ?_ (gap_cancel (pairing A A M d) (pairing A B M d)))
+    (difference A B M d)
+  unfold gap
+  exact qsub_congr (qadd_congr (.eqRefl _) e) (qadd_congr (.eqRefl _) f)
 
 #print axioms full
 #print axioms discarded

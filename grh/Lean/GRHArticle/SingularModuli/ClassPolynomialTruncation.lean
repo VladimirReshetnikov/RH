@@ -12,6 +12,7 @@ twenty-fourth power in the verifier's denominator.
 
 namespace GRHArticle.SingularModuli
 
+set_option maxRecDepth 4096 in
 /-- The numerator series and the unpowered denominator product in the
 integer class-polynomial verifier, evaluated at any enumerated form. -/
 theorem classPolynomial_truncation_bounds (D : ℕ+) (f : FormCoefficients) (hf : f ∈ reducedForms D) :

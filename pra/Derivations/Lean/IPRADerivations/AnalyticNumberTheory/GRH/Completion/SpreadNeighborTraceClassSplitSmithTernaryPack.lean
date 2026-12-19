@@ -42,7 +42,7 @@ def body : PTm 2 :=
 def word (N A : PTm n) := code body (N*N) (num 3) (pairT N A)
 def size (N : PTm n) := pw (num 3) (N*N)
 
-ipra_subst word [code,subst_ap2]
+ipra_subst word [Foundations.FiniteSetExponential.code,subst_ap2]
 ipra_subst size
 
 theorem word_lt (N A : PTm n) : Γ ⊢[PRAAx] lt (word N A) (size N) :=

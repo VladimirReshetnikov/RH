@@ -181,7 +181,8 @@ theorem holds_of_fm (r : Rel k) (h : Γ ⊢[PRAAx] r.fm) : r.holds (nnCone Γ) (
   | le a b =>
     show Nonneg Γ (eval (val Γ) b - eval (val Γ) a)
     have hs := nn_sl (Γ := Γ) (a := (toZT a).pos + (toZT b).neg) (b := (toZT b).pos + (toZT a).neg) h
-    rw [sl_def, slack_eq] at hs
+    unfold sl at hs
+    rw [slack_eq] at hs
     exact hs
 
 theorem fm_of_holds (r : Rel k) (h : r.holds (nnCone Γ) (val Γ)) : Γ ⊢[PRAAx] r.fm := by

@@ -116,8 +116,8 @@ theorem kernel_lipschitz (y h : ℕ) (hy : 0 < y) (hh : 0 < h) (t u : ℝ) :
   have ad : ‖A t-A u‖ ≤ ((Y : ℝ)^4+(y : ℝ)^4)*|t-u| := by
     rw [show A t-A u = (power Y t-power Y u)-(power y t-power y u) by dsimp [A]; ring]
     exact (norm_sub_le _ _).trans ((add_le_add (power_change Y hY _ _) (power_change y hy _ _)).trans_eq (by ring))
-  have hpow (N : ℕ) (hn : 0 < N) : (N : ℝ)^3 ≤ (N : ℝ)^4 := by
-    rw [show (4 : ℕ) = 3+1 from rfl, pow_succ]; exact le_mul_of_one_le_right (by positivity) (by exact_mod_cast hn)
+  have hpow (N : ℕ) (hn : 0 < N) : (N : ℝ)^3 ≤ (N : ℝ)^4 :=
+    pow_le_pow_right₀ (Nat.one_le_cast.mpr hn) (by decide)
   rw [ae t, ae u, ← sub_div, norm_div, Complex.norm_natCast]
   calc
     _ ≤ (‖A t-A u‖*‖denInverse t‖+‖A u‖*‖denInverse t-denInverse u‖)/(h : ℝ) :=

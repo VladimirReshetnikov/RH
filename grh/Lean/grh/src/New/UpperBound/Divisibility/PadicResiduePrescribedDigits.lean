@@ -31,7 +31,7 @@ private theorem lower_digit_degree_lt (d W : ℕ) :
   intro j hj
   rw [finsetSum_coeff]
   refine Finset.sum_eq_zero fun i hi ↦ ?_
-  rw [coeff_monomial, ite_eq_right (ne_of_lt ((Finset.mem_range.mp hi).trans_le hj))]
+  exact coeff_monomial_of_ne _ ((Finset.mem_range.mp hi).trans_le hj).ne'
 
 theorem padic_digit_monic (d W : ℕ) : (padicDigitMonicPolynomial (p := p) d W).Monic :=
   monic_X_pow_add (lower_digit_degree_lt d W)

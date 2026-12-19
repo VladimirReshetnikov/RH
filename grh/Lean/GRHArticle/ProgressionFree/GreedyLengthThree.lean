@@ -15,7 +15,7 @@ progression whose first two terms satisfy the Rankin condition. -/
 theorem exists_threeAP_greedyExponents_of_notMem {n : ℕ} (hn : n ∉ greedyExponents) :
     ∃ a b : ℕ, a ∈ greedyExponents ∧ b ∈ greedyExponents ∧ a < b ∧ b < n ∧ a+n = b+b := by
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     have hpos : 0 < n := Nat.pos_of_ne_zero (fun h ↦ hn (h.symm ▸ zero_mem_greedyExponents))
     by_cases hq : n/3 ∈ greedyExponents
     · have hd : n % 3 = 2 := by
@@ -48,7 +48,7 @@ theorem greedyLengthExponents_three_eq_greedyExponents :
     greedyLengthExponents 3 = greedyExponents := by
   ext n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     constructor
     · intro hg
       by_contra h

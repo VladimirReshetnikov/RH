@@ -25,7 +25,7 @@ def tupleIndexBody : PTm 2 := entry (var 1) (var 0)
 
 def tuplePack (X Q I : PTm n) :=
   code tupleIndexBody Q (tupleBase X Q) I
-ipra_subst tuplePack [code,subst_tupleBase]
+ipra_subst tuplePack [Foundations.FiniteSetExponential.code,subst_tupleBase]
 
 def tupleUnpack (X Q w : PTm n) :=
   sequence digitBody Q (data (tupleBase X Q) w)

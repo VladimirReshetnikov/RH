@@ -74,7 +74,7 @@ theorem abs_det_le_of_entries {r : ℕ} (A : Matrix (Fin r) (Fin r) ℤ) (M : �
       have signAbs : |(Equiv.Perm.sign σ : ℤ)| = 1 :=
         Int.isUnit_iff_abs_eq.mp (Equiv.Perm.sign σ).isUnit
       rw [abs_mul, signAbs, one_mul, Finset.abs_prod]
-      simpa using Finset.prod_le_prod (s := (Finset.univ : Finset (Fin r)))
+      simpa using Finset.prod_le_prod₀ (s := (Finset.univ : Finset (Fin r)))
         (fun i _ => abs_nonneg (A (σ i) i)) (fun i _ => hA (σ i) i)
     _ = _ := by simp [determinantBound, Fintype.card_perm]
 
@@ -110,7 +110,8 @@ theorem exists_bounded_right_inverse {r c : ℕ} (B : Matrix (Fin r) (Fin c) ℤ
   let K : Matrix (Fin c) (Fin r) ℤ := fun i j => if i = σ j then 1 else 0
   have hK : B * K = A := by
     ext i j
-    simp [A, K, Matrix.mul_apply, mul_ite]
+    rw [Matrix.mul_apply]
+    simp [A, K, mul_ite]
   have boundedK (i j) : |K i j| ≤ 1 := by
     by_cases h : i = σ j <;> simp [K, h]
   let δ := A.det

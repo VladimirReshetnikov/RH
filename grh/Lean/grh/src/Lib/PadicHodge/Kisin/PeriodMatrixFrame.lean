@@ -257,7 +257,7 @@ lemma mul_smul_mul_smul_eq_smul_map_of_mul_eq {U Z : Matrix d d BPlus} {Q : Matr
     (toRingHom FrobGal BPlus m).mapMatrix Z)) = _
   rw [← map_mul]
   ext
-  simp [smul_def (A := BPlus), mul_apply, Finset.mul_sum, mul_left_comm (ainfToBPlus _), *,
+  simp [smul_def (A := BPlus), Matrix.mul_apply, Finset.mul_sum, mul_left_comm (ainfToBPlus _), *,
     ← mul_assoc, ← mul_pow]
 
 /-- Let `c` be a chart, let `E` be the image of its series X^e A + p (ξ times a unit),

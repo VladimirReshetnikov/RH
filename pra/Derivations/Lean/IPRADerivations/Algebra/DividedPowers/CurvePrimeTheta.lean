@@ -82,7 +82,7 @@ theorem curve_prime_theta (a p ρ α m P e A : PTm n)
       row_constant, constant_table_zero]
   have hX : row c zero hn (ofTable c X) = 0 := by
     unfold X M
-    rw [row_rescale,hx]
+    rw [row_rescale c zero α x hn, hx]
     ring
   have hD : row c zero hn (ofTable c D) = 1 := row_initial_unit c hn
     (eval_table_unit_at_zero _ _ _ _ _ _ _ _ c.hq c.hF c.hR init.1 hP)

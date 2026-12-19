@@ -61,7 +61,7 @@ theorem natDegree_minpoly_vacuumRoot_le :
   have hMonic : f.Monic := monic_X_pow_sub_C a hn
   have hEval : aeval (P.vacuumRoot s) f = 0 := by simp [f, a]
   exact (Polynomial.natDegree_le_of_dvd (minpoly.dvd P.K _ hEval) hMonic.ne_zero).trans_eq
-    natDegree_X_pow_sub_C
+    (natDegree_X_pow_sub_C a)
 
 /-- A bound expressed entirely in the tower level and the known source
 conductor, using the discriminant and class-number bounds of the source. -/

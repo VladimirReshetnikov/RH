@@ -54,7 +54,7 @@ private theorem composition_body_at (b N s w j : PTm n) :
 def permutedWord (b N s w : PTm n) : PTm n :=
   code compositionBody N b (compositionData b N s w)
 
-ipra_subst permutedWord [code, subst_ap2, subst_pairT, subst_compositionData]
+ipra_subst permutedWord [Foundations.FiniteSetExponential.code, subst_ap2, subst_pairT, subst_compositionData]
 
 theorem permuted_word_bound (b N s w : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
     Γ ⊢[PRAAx] lt (permutedWord b N s w) (pw b N) :=

@@ -72,12 +72,12 @@ lemma trace_besselCharMatrix_mul (u : T.G) :
       (u.val.val (.inl a) (𝔰.besselFrame a.succ) +
         (T.splitGram * u.val.val) (𝔰.besselFrame a.succ) (eStar a)) := by
     -- The instantiated `sum_comm` moves the frame index outwards; the sums stay over one type.
-    simp [besselCharMatrix, trace, mul_apply, sum_mul, add_mul, sum_add_distrib,
+    simp [besselCharMatrix, trace, Matrix.mul_apply, sum_mul, add_mul, sum_add_distrib,
       @sum_comm (Fin _), -Fintype.sum_sum_type]
   have h_dual (a : Fin 𝔰.ϱ) : (T.splitGram * u.val.val) (𝔰.besselFrame a.succ) (eStar a) =
       star (u⁻¹.val.val (.inl a) (𝔰.besselFrame a.succ)) := by
     rw [h_unitary]
-    simp [mul_apply]
+    simp [Matrix.mul_apply]
   simp [h_trace, h_dual, simpleRootSum, sum_add_distrib]
 
 /-- On the Bessel subgroup S (`New.Shape.Form.besselS`), σ(u⁻¹) = −σ(u), where σ is the sum

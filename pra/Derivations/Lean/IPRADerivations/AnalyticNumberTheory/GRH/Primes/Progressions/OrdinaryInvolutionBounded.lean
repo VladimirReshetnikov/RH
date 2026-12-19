@@ -86,9 +86,13 @@ theorem vertices (hN : Γ ⊢[PRAAx] le (num 100) a.N)
   ipra_rcases a.budget κ e p he hp as ⟨hc,_,mesh,bar,_⟩
   have model : Γ ⊢[PRAAx] le (RHContourQueryModel.cost modulus r.d r.w.J) r.A := by
     let b := frame a.N a.y a.K zero
-    rw [show RHContourQueryModel.cost modulus r.d r.w.J = r.A from
-      congrArg₂ (RHContourQueryModel.cost modulus) (show r.d = b.d from rfl)
-        (show r.w.J = b.initial.J from rfl)]
+    have shared (u v : Request) (hN : u.N = v.N) (hy : u.y = v.y) :
+        RHContourQueryModel.cost modulus u.d u.w.J = RHContourQueryModel.cost modulus v.d v.initial.J := by
+      have eq : u.frame = v.frame := by unfold Request.frame; rw [hN, hy]
+      change RHContourQueryModel.cost modulus u.frame.d u.frame.J =
+        RHContourQueryModel.cost modulus v.frame.d v.frame.J
+      rw [eq]
+    rw [show RHContourQueryModel.cost modulus r.d r.w.J = r.A from shared r b rfl rfl]
     exact le_refl _
   exact r.compare_of_bounds a.U a.V hU hV hN hc model (le_refl _) (le_refl _) mesh bar hK hκ
 

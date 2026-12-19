@@ -209,7 +209,8 @@ theorem hasNaturalDensity_integerLargestPrimeBandPaste {M : ℕ → ℕ} (hM : S
   have hlim (j : ℕ) : Tendsto (fun N ↦ g N j) atTop (𝓝 0) :=
     tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
       (hasNaturalDensity_integerLargestPrimeFactor_le_zero (M (j+1)))
-      (fun N ↦ hg N j) (fun N ↦ densityUpTo_mono (fun _ hn ↦ hn.2) N)
+      (fun N ↦ hg N j)
+      (fun N ↦ densityUpTo_mono (s := integerLargestPrimeBand M j) (fun _ hn ↦ hn.2) N)
   have hf (j : ℕ) : Tendsto (fun N ↦ f N j) atTop (𝓝 0) :=
     tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
       (hlim j) (fun N ↦ (hfg N j).1) (fun N ↦ (hfg N j).2.1)

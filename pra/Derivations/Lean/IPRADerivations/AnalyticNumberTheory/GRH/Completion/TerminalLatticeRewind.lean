@@ -61,9 +61,12 @@ private theorem reduce_step (X U m j k : PTm n)
   have d := compose h (refl R m)
   have e := symm (left_unit (Γ := Γ) (walk X (unit m) m k) m)
   have f := compose (refl T m) (trans (trans c d) e)
-  unfold reduced
+  unfold reduced at ih ⊢
+  unfold T at f
+  unfold orbit at f ih
+  have step := trans f ih
   ipra_rw [add_succ j k] using [subst_same,subst_mul,subst_orbit]
-  exact trans (trans a b) (trans f ih)
+  exact trans (trans a b) step
 
 private def checkReduced (X U m j k : PTm n) : BFm n :=
   cells (mul (orbit U m (j+k)) (orbit X m k) m) (orbit U m j) m

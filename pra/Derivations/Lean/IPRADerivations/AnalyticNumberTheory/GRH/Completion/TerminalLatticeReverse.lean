@@ -71,14 +71,12 @@ ipra_subst annihilates [TerminalIndexedColumn.subst_first,subst_orbit,subst_mul,
 theorem reverse_relation (X U C m : PTm n) (h : Γ ⊢[PRAAx] undo X U m)
     (e : Γ ⊢[PRAAx] constantRelation X C m) :
     Γ ⊢[PRAAx] annihilates U C m := by
-  let T := orbit U m m
-  let D := lift (reverseTable X m) m
-  let V := lift (rows C m) m
   have a := symm (TerminalLatticeNeutral.right (Γ := Γ) (walk U (unit m) m m) m)
-  have b := TerminalIndexedColumn.compose T e
-  have c := symm (assoc (Γ := Γ) T D V m)
-  have d := compose (reverse_product X U m h) (refl V m)
-  exact join (join (restrict a) b) (restrict (trans c d))
+  have b := TerminalIndexedColumn.compose (orbit U m m) e
+  have c := symm (assoc (Γ := Γ) (orbit U m m) (lift (reverseTable X m) m) (lift (rows C m) m) m)
+  have d := compose (reverse_product X U m h) (refl (lift (rows C m) m) m)
+  have cd := trans c d
+  exact join (join (restrict a) b) (restrict cd)
 
 #print axioms reverse_product
 #print axioms reverse_relation

@@ -243,16 +243,16 @@ private lemma exists_eval_detPowToPoly_eq_mul_branchKernel {c : ℤ} {η : WeylI
   -- `finRotate.symm` in the form that `hη` has, for `← hη`.
   simp [↓← map_toPoly, ← hη, branchKernel, branchVector, weylKernel, rowSubst_highestPoly,
     rankAt_eq_succ ι, detPow, eval_rowSubst, mul_comm _ (x _), prod_range_succ' (_ ^ γ _ ·),
-    prod_range_succ, Matrix.map, g, -finRotate_symm_apply, minor, map_det, mul_assoc,
+    prod_range_succ, Matrix.map, g, -Matrix.transpose_of, -finRotate_symm_apply, minor, map_det, mul_assoc,
     blockScalar.eq_unfold, squarePart, prod_mul_distrib]
   simp [det_succ_row_zero, Fin.sum_univ_succ, reindex_equiv (ι _), newRowOrder, mul_pow,
-    submatrix, hy, -finRotate_symm_apply, permArray, mul_assoc, prod_mul_distrib, Fin.top_eq_last]
+    submatrix, hy, -Matrix.transpose_of, -finRotate_symm_apply, permArray, mul_assoc, prod_mul_distrib, Fin.top_eq_last]
   rw [mul_left_comm]
   -- The minors on both sides agree up to transposition and the numbering of the rows: `congr!`
   -- pairs the factors, and each pair is closed by the same call. The hypotheses are cleared because
   -- `grind` below would also read them.
   clear g hη hy
-  conv_rhs => simp +singlePass [← det_transpose, -finRotate_symm_apply]
+  conv_rhs => simp +singlePass [← det_transpose, -Matrix.transpose_of, -finRotate_symm_apply]
   congr! <;> simp +instances (disch := grind) [ite_eq_right, ← Fin.eq_mk_iff_val_eq,
     Nat.mod_eq_of_lt, Fin.add_def, -finRotate_symm_apply, ← Equiv.eq_symm_apply] <;> rfl
 
@@ -361,7 +361,7 @@ lemma exists_int_branching_of_weylKernel {c : ℤ} {η : WeylIndexFamily n κ₀
   -- side is a power of `s` times `c` times the kernel at `gᵀ x` and `y`.
   simp [schur_mulVec_weylEval_of_schurDetExp_eq_zero, hB_kernel, branchKernel_blockScalar ι g s x y,
     detPowToPoly_smul_schur_mulVec g, mul_smul, eval_rowSubst, mul_left_comm, prod_mul_distrib,
-    -mulVec_mulVec]
+    -Matrix.transpose_of, -mulVec_mulVec]
 
 /-- Let `v` be the Gram matrix `weylGramOver` times the evaluation vector at the permutation array
 of `rowEquivFin`. Let `B` be an integral matrix such that `nablaCombination` (ξ ↦ Σ ξ_i b_i over the

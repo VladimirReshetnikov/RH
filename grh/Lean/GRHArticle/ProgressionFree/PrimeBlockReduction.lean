@@ -95,7 +95,7 @@ theorem exists_dominating_finiteExceptionPrimeRule {k d : ℕ} (hk : 3 ≤ k) (h
     integerUpperDensity_le_of_subset (by rintro n ⟨hn,h⟩; exact ⟨hn,fun P hP ↦ h P (hT P hP)⟩)
       (hDensityT rules)
   have hMass : dT rules ≤ dT replacement := by
-    apply Finset.prod_le_prod (fun P hP ↦ primeBlockProbability_nonneg (htPr P hP) _)
+    apply Finset.prod_le_prod₀ (fun P hP ↦ primeBlockProbability_nonneg (htPr P hP) _)
     intro P hP
     by_cases hh : P ∈ H
     · rw [show replacement P = rules P from if_pos hh]

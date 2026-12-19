@@ -107,7 +107,7 @@ theorem valuation_moment_le [CommRing K] (v : Valuation K Γ₀)
     (n : Fin t → ℕ) (a : Fin t → K) (B : Γ₀)
     (h : ∀ j < t, v (moment n a j) ≤ B) (k : ℕ) : v (moment n a k) ≤ B := by
   induction k using Nat.strong_induction_on with
-  | h k ih =>
+  | ind k ih =>
     by_cases hk : k < t
     · exact h k hk
     have hstep := moment_recurrence n a (k - t)

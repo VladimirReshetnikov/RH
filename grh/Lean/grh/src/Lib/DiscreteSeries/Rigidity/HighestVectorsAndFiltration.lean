@@ -305,7 +305,8 @@ theorem IsKInvariantForm.sum_inner_casimirK (hρ : IsUnitaryCasimirGe l ρ)
   -- For a compact pair (c, d), `E c d` commutes with `D` and has adjoint `E d c`.
   have h_move (c d : n) (hcd : ε c = ε d) (z : H) :
       ⟪u, D (ρ.E c d z)⟫_ℂ = ⟪ρ.E d c u, D z⟫_ℂ := by
-    simp [← End.mul_apply D, ← (hD_comm c d hcd).eq, hρ.inner_E_left, hcd]
+    rw [← mul_apply_eq_comp D, ← (hD_comm c d hcd).eq, mul_apply_eq_comp]
+    simp [hρ.inner_E_left, hcd]
   suffices h_sum : ∑ c : n, ∑ d : n with ε c = ε d, ⟪u, D (ρ.E c d (ρ.E d c v))⟫_ℂ =
       ∑ c : n, ∑ d : n with ε c = ε d, ⟪ρ.E d c u, D (ρ.E d c v)⟫_ℂ by
     simpa [sum_comm (γ := I), GlModule.casimir, hD_form] using h_sum
@@ -351,8 +352,11 @@ theorem HCParam.IsKHighest.casimirK_bound_of_highest (hx : l.IsKHighest ρ ν x)
   -- `W` is `𝔨`-stable: `ρ.E a b` commutes with `T`, and its adjoint `ρ.E b a` preserves `U`.
   have hW_stable (a b : n) (hab : ε a = ε b) : W ∈ (ρ.E a b).invtSubmodule := by
     refine fun z ⟨hzU, hz_orth⟩ ↦ ⟨hU_stable a b hab hzU, fun u hu ↦ ?_⟩
-    simpa [T, hρ.inner_E_left, ← End.mul_apply, (hD_comm ..).eq, hab,
-      ((hD_comm ..).mul_right (commute_E_casimirK ..)).eq] using
+    have hD (w : H) : ρ.E a b (D w) = D (ρ.E a b w) :=
+      DFunLike.congr_fun (hD_comm a b hab).eq w
+    have hK (w : H) : ρ.E a b (ρ.casimirK ε w) = ρ.casimirK ε (ρ.E a b w) :=
+      DFunLike.congr_fun (commute_E_casimirK (ρ := ρ) hab).eq w
+    simpa [T, hρ.inner_E_left, hD, hK, hab] using
       hz_orth (ρ.E b a u) (hU_stable b a hab.symm hu)
   have : FiniteDimensional ℂ W := finiteDimensional_of_le inf_le_left
   obtain ⟨μ, z, ⟨hzU, hz_orth⟩, hz_ne, hz_wt, hz_high⟩ := l.exists_highest_vector W hW_ne hW_stable
@@ -698,7 +702,7 @@ theorem New.IsDetectingFamily.mul_E {n : Type} [Fintype n] [DecidableEq n] {H : 
             2 * re ⟪ρ.E d c (J i (ρ.E q p a)), J i (⁅ρ.E q p, ρ.E d c⁆ a)⟫_ℂ := by
       simp [lie_def, norm_sub_sq (𝕜 := ℂ)]
       ring
-    simp only [sum_prod_type, Module.End.mul_apply, h_expand, sum_add_distrib]
+    simp only [sum_prod_type, mul_apply_eq_comp, h_expand, sum_add_distrib]
     simpa [↓sum_comm (α := I), mul_add, add_mul, ← mul_sum, sum_add_distrib, add_assoc]
       using add_le_add h_level h_cross
 

@@ -137,9 +137,9 @@ lemma exists_sub_one_mul_frameCols_eq (s : 𝔰.besselGraph) :
   obtain ⟨⟨⟨u, hu⟩, h⟩, rfl⟩ := 𝔰.besselGraphChart.surjective s
   refine ⟨(frameMatrix u - 1).submatrix castSucc id,
     fun a b hab ↦ sub_eq_zero.2 (frameMatrix_unitriangular hu _ _ hab), ?_, ?_⟩
-  · simp [← Matrix.ext_iff, mul_apply, apply_inr_of_mem_besselU hu, frameMatrix, inclMatrix,
+  · simp [← Matrix.ext_iff, Matrix.mul_apply, apply_inr_of_mem_besselU hu, frameMatrix, inclMatrix,
       val_toBesselH_apply_coe, forall_fin_succ', Matrix.one_apply]
-  · simp [mul_apply, simpleRootSum, frameMatrix, val_toBesselH_apply_coe, Matrix.one_apply,
+  · simp [Matrix.mul_apply, simpleRootSum, frameMatrix, val_toBesselH_apply_coe, Matrix.one_apply,
       ne_of_lt]
 
 /-- An element `s` of `besselGraph` (the group `R`) acts on `X₀`, the span of the columns of
@@ -152,7 +152,7 @@ lemma exists_sub_one_mul_definiteCols_eq (s : 𝔰.besselGraph) :
   -- Write `s = h u`; the matrix `C` is the block of `u` from `X₀` to `e₁, …, e_ϱ`.
   obtain ⟨⟨⟨u, hu⟩, h⟩, rfl⟩ := 𝔰.besselGraphChart.surjective s
   use (u : Matrix 𝔰.BesselIndex 𝔰.BesselIndex ℂ).submatrix Sum.inl 𝔰.indexX₀
-  simp [← Matrix.ext_iff, mul_apply, apply_inr_of_mem_besselU hu, inclMatrix,
+  simp [← Matrix.ext_iff, Matrix.mul_apply, apply_inr_of_mem_besselU hu, inclMatrix,
     val_toBesselH_apply_coe, Matrix.one_apply]
 
 
@@ -228,13 +228,13 @@ lemma IsPosition.exists_mul_eq_frameCols_and_besselLength_le (hP : IsPosition ε
     · exact hP.gram_eq_zero a b (not_and_or.1 hab)
   have h_frame : vᴴ * signMatrix ε * v = 𝔰.frameColsᴴ * 𝔰.J₁ * 𝔰.frameCols := by
     simp_rw [← Matrix.ext_iff, h_entry]
-    simp [mul_apply, inclMatrix, splitGram, middleGram, forall_fin_succ', Matrix.one_apply]
+    simp [Matrix.mul_apply, inclMatrix, splitGram, middleGram, forall_fin_succ', Matrix.one_apply]
   have h_gram : (p.matrix.val * fromCols i₀ v)ᴴ * 𝔰.J₁ * (p.matrix.val * fromCols i₀ v) =
       (fromCols 𝔰.definiteCols 𝔰.frameCols)ᴴ * 𝔰.J₁ * fromCols 𝔰.definiteCols 𝔰.frameCols := by
     rw [gram_mul, p.gram_eq]
     simp only [conjTranspose_fromCols_eq_fromRows_conjTranspose, fromRows_mul, mul_fromCols]
     rw [hP.isometry, hP.orthogonal, hP.vec_orthogonal, h_frame]
-    simp [← Matrix.ext_iff, mul_apply, inclMatrix, splitGram, middleGram, forall_fin_succ',
+    simp [← Matrix.ext_iff, Matrix.mul_apply, inclMatrix, splitGram, middleGram, forall_fin_succ',
       Matrix.one_apply]
   -- Both families are independent, so Witt's theorem gives `x`.
   have h_indep : HasLeftInv (p.matrix.val * fromCols i₀ v) := by
@@ -243,7 +243,7 @@ lemma IsPosition.exists_mul_eq_frameCols_and_besselLength_le (hP : IsPosition ε
       rw [Matrix.mul_assoc, ← Matrix.mul_assoc _ p.matrix.val, Units.inv_mul, Matrix.one_mul, hZ]⟩
   have h_indep' : HasLeftInv (fromCols 𝔰.definiteCols 𝔰.frameCols) :=
     ⟨(fromCols 𝔰.definiteCols 𝔰.frameCols)ᴴ, by
-      simp [← Matrix.ext_iff, mul_apply, inclMatrix, Matrix.one_apply, forall_fin_succ', eq_comm]⟩
+      simp [← Matrix.ext_iff, Matrix.mul_apply, inclMatrix, Matrix.one_apply, forall_fin_succ', eq_comm]⟩
   obtain ⟨x, hx⟩ : ∃ x : 𝔰.G₁,
       x.val.val * (p.matrix.val * fromCols i₀ v) = fromCols 𝔰.definiteCols 𝔰.frameCols :=
     witt ⟨Complex.I, by simp⟩ isHermitian.eq IsHermitianInvolution.isUnit h_indep h_indep' h_gram
@@ -407,7 +407,7 @@ theorem IsSteep.exists_stationary_point {X : Type} [Fintype X] {l : HCParam ε}
       unfold Q₁ Q₂
       rw [mul_inclMatrix]
       ext i z
-      simp [inclMatrix, hP.apply_inl, one_apply]
+      simp [inclMatrix, hP.apply_inl, Matrix.one_apply]
     have h_col : S.val * Q₁ = E := by
       rw [← h_inc, ← Matrix.mul_assoc, show S.val * i₀ = 𝔰.definiteCols from h_isometry]
     have h_left : S⁻¹.val * E = Q₁ := by
@@ -423,7 +423,7 @@ theorem IsSteep.exists_stationary_point {X : Type} [Fintype X] {l : HCParam ε}
     have h_Q : signMatrix ε * Q₁ = Q₁ := by
       ext i z
       by_cases hi : i = e (.inl z) <;>
-        simp [Q₁, inclMatrix, signMatrix, one_apply, h_steep.sign_inl, hi]
+        simp [Q₁, inclMatrix, signMatrix, Matrix.one_apply, h_steep.sign_inl, hi]
     have h_right : Eᴴ * S.val = Q₁ᴴ := by
       calc
         Eᴴ * S.val = (Eᴴ * 𝔰.J₁) * S.val := by rw [h_adjoint_E]

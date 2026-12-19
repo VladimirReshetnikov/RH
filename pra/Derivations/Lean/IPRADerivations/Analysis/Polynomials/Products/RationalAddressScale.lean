@@ -19,7 +19,7 @@ namespace LeanProofs.IPRA.Analysis.RationalAddressScale
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry entry_congr)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalFiberVandermonde (table table_lookup)
@@ -66,19 +66,17 @@ theorem matrix_at {u : PTm n} (ht : Γ ⊢[PRAAx] lt t d) (hi : Γ ⊢[PRAAx] lt
     (le_trans (Common.one_le_succ _) hi)) hi
   refine (table_lookup (body f) _ _ _ _ _
     (Order.mul_add_lt_mul (Order.mul_add_lt_mul ht hi) hj) hu).eqTrans ?_
-  let w := quo ((t*h+i)*k+j) k
-  have e : Γ ⊢[PRAAx] entry (read L (cell (inst2 f (quo w h) y)
-      (rem w h) (rem ((t*h+i)*k+j) k))) u ≐ entry (read L (cell (inst2 f t y) i j)) u := by
-    unfold w
-    ipra_rw [a.andE₁,a.andE₂,b.andE₁,b.andE₂] using [subst_read,subst_entry,subst_cell]
-  refine Prf.eqTrans ?_ e
-  ipra_eval [body]
+  simp only [body, subst_entry, subst_read, subst_cell, subst_inst2, quo, rem, subst_ap2,
+    subst_fstT, subst_sndT, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two]
   have left := fst_pair (Γ := Γ) (pairT L y) (pairT h k)
   have right := snd_pair (Γ := Γ) (pairT L y) (pairT h k)
-  have idx := congrAp2 quoF (congrAp2 quoF (.eqRefl ((t*h+i)*k+j))
-    right.sndE) right.fstE
-  have eq := congrInst2 f idx left.sndE
-  ipra_rw [eq] using [subst_cell,subst_read,subst_entry]
+  have w := (congrAp2 quoF (.eqRefl ((t*h+i)*k+j)) right.sndE).eqTrans a.andE₁
+  have idx := (congrAp2 quoF w right.fstE).eqTrans b.andE₁
+  have row := (congrAp2 remF w right.fstE).eqTrans b.andE₂
+  have col := (congrAp2 remF (.eqRefl ((t*h+i)*k+j)) right.sndE).eqTrans a.andE₂
+  have addr := RationalMatrixAlgebra.cell_congr (congrInst2 f idx left.sndE) row col
+  have decoded := entry_congr left.fstE (congrAp2 remF addr (congrSucc (congrFst left.fstE)))
+  exact entry_congr decoded (.eqRefl u)
 
 theorem paid (hp : Γ ⊢[PRAAx] prime p) (ht : Γ ⊢[PRAAx] lt t d)
     (hi : Γ ⊢[PRAAx] lt i h) (hj : Γ ⊢[PRAAx] lt j k) :

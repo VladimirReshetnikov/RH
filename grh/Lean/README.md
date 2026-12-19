@@ -2,12 +2,12 @@
 
 Back to [grh/README.md](../README.md).
 
-This directory contains two distinct Lean 4 developments with separate toolchains:
+Both developments use Lean and Mathlib `v4.36.0`. Each Lake project has its own manifest and build targets.
 
-| Subtree / target | Toolchain | Role |
+| Subtree / target | Lake project | Role |
 |---|---|---|
-| [`grh/`](grh/README.md) | Lean `v4.35.0` (own Lake project) | **Complete, standalone proof of RH and Dirichlet GRH** in Lean 4 + Mathlib, provided as a **read-only reference**. Start with [`grh/GUIDE.md`](grh/GUIDE.md). |
-| [`GRHArticle.lean`](GRHArticle.lean) / `GRHArticle/` | Lean `v4.32.0` (root workspace) | Lean formalization of results from [`../Article/`](../Article/README.md) (`lake build GRHArticle` from the repository root). Note: `GRHArticle/` may be omitted in sparse checkouts. |
+| [`grh/`](grh/README.md) | [Standalone](grh/lakefile.toml) | **Complete proof of RH and Dirichlet GRH** in Lean 4 + Mathlib. Start with [`grh/GUIDE.md`](grh/GUIDE.md). |
+| [`GRHArticle.lean`](GRHArticle.lean) / `GRHArticle/` | [Repository root](../../lakefile.toml) | Lean formalization of results from [`../Article/`](../Article/README.md). Sparse checkouts may omit `GRHArticle/`. |
 
 ## Standalone GRH proof (`grh/`, read-only reference)
 
@@ -15,7 +15,7 @@ This directory contains two distinct Lean 4 developments with separate toolchain
 
 ## `GRHArticle` formalization
 
-Build from the repository root with `lake build GRHArticle`. Priorities come from [`../Article/remarkable-results.tex`](../Article/remarkable-results.tex). The detailed module-by-module catalog is in [`GRH-ARTICLE-MODULES.md`](GRH-ARTICLE-MODULES.md):
+From the repository root, run `leap build GRHArticle` with Leap or `lake build GRHArticle` with stock Lean. Priorities come from [`../Article/remarkable-results.tex`](../Article/remarkable-results.tex). The detailed module-by-module catalog is in [`GRH-ARTICLE-MODULES.md`](GRH-ARTICLE-MODULES.md):
 
 | Area | Scope |
 |---|---|
@@ -24,4 +24,4 @@ Build from the repository root with `lake build GRHArticle`. Priorities come fro
 | [Geometric progressions of ideals in number fields](GRH-ARTICLE-MODULES.md#geometric-progressions-of-ideals-in-number-fields) | Ideal norm densities, smooth optimization gaps, strict upper-vs-natural density separation for all number fields, and computable rational enclosures. |
 | [Polynomial geometric progressions](GRH-ARTICLE-MODULES.md#polynomial-geometric-progressions) | Finite-field polynomial progression-free densities, natural-exchange counterexamples, and computability. |
 | [Quadratic class-group censuses](GRH-ARTICLE-MODULES.md#quadratic-class-group-censuses) | Sixth-power norm pair certificates and exponent-seven reduced form counts. |
-| [RH and Dirichlet GRH input](GRH-ARTICLE-MODULES.md#rh-and-dirichlet-grh-input) | Interface note on the five theorems of [`grh/src/Main.lean`](grh/src/Main.lean) and the separate `v4.35.0` vs. `v4.32.0` toolchains. |
+| [RH and Dirichlet GRH input](GRH-ARTICLE-MODULES.md#rh-and-dirichlet-grh-input) | Interface note on the five theorems of [`grh/src/Main.lean`](grh/src/Main.lean) and their relationship to the article. |

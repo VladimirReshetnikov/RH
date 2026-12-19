@@ -189,7 +189,7 @@ private theorem commonWeight_lower {G : Set ℕ} (h0 : 0 ∈ G) (h1 : 1 ∈ G)
   unfold commonWeight
   apply mul_le_mul_of_nonneg_left _ (prod_nonneg fun p _ ↦
     sub_nonneg.mpr (prime_recips (exchangeAffected_prime hm hS p)).le)
-  refine hR.trans (prod_le_prod (fun q _ ↦ ?_) (fun q _ ↦ ?_))
+  refine hR.trans (prod_le_prod₀ (fun q _ ↦ ?_) (fun q _ ↦ ?_))
   · have hq := prime_recips (exchangeRough_prime q)
     rw [← one_div_pow]
     nlinarith [sq_nonneg ((1:ℝ)/q.val),

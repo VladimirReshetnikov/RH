@@ -63,6 +63,11 @@ private theorem fixed_polynomial (hm : Γ ⊢[PRAAx] le one m)
   exact same_of_first F (productRemainder F G Y m) Y m hm
     (join left (join (restrict rep) (join right (join (fixed_column h) (reverse read)))))
 
+private theorem matEq_of_same_action {A B X Y : PTm n}
+    (ha : Γ ⊢[PRAAx] same (lift A m) X m) (hb : Γ ⊢[PRAAx] same (lift B m) Y m)
+    (h : Γ ⊢[PRAAx] same X Y m) : Γ ⊢[PRAAx] matEq A B m m :=
+  matEq_of_lift (A := A) (B := B) (m := m) (trans (trans ha h) (symm hb))
+
 theorem identity_of_fixed (hm : Γ ⊢[PRAAx] le one m) (len : Γ ⊢[PRAAx] length F ≐ m)
     (hf : Γ ⊢[PRAAx] rowShape F m zero) (hg : Γ ⊢[PRAAx] rowShape G m zero)
     (field : Γ ⊢[PRAAx] domain F m)
@@ -70,15 +75,16 @@ theorem identity_of_fixed (hm : Γ ⊢[PRAAx] le one m) (len : Γ ⊢[PRAAx] len
     Γ ⊢[PRAAx] matEq (multiplicationMatrix F G m) (identityMat m) m m := by
   let U := multiplicationMatrix F G m
   let Y := polynomial (difference U m) m
-  let B := multiplicationMatrix F Y m
   let W := productRemainder F G Y m
   have hy : Γ ⊢[PRAAx] rowShape Y m zero := shaped _ _
   have nz := nonzero_norm F Y m hm len hf hy field (RationalMonicKernel.nonzero _ _ h)
   have hw := represented F W m hm hf (product_remainder_shape F G Y m)
   have hb := represented F Y m hm hf hy
-  have eq := matEq_of_lift (A := multiplicationMatrix F W m) (B := B) (m := m)
-    (trans hw (trans (fixed_polynomial hm len hf hg h) (symm hb)))
-  exact fixed_invertible (matEq_trans (matEq_symm (product_action hm len hf hg hy)) eq) nz
+  have eq := matEq_of_same_action (A := multiplicationMatrix F W m)
+    (B := multiplicationMatrix F Y m) (X := action F W m) (Y := action F Y m) (m := m)
+    hw hb (fixed_polynomial hm len hf hg h)
+  have product := product_action hm len hf hg hy
+  exact fixed_invertible (matEq_trans (matEq_symm product) eq) nz
 
 theorem difference_nonzero (hm : Γ ⊢[PRAAx] le one m) (len : Γ ⊢[PRAAx] length F ≐ m)
     (hf : Γ ⊢[PRAAx] rowShape F m zero) (hg : Γ ⊢[PRAAx] rowShape G m zero)

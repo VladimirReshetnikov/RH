@@ -76,7 +76,7 @@ lemma setIntegral_char (hM : IsOpen (M : Set V)) {χ : V → ℂ}
     (h_add : ∀ x y : V, χ (x + y) = χ x * χ y) :
     ∫ x : V in M, χ x ∂ν = if ∀ x ∈ M, χ x = 1 then (ν.real M : ℂ) else 0 := by
   split_ifs with h_triv
-  · simp [setIntegral_congr_fun hM.measurableSet h_triv]
+  · simp [setIntegral_congr_fun hM.measurableSet h_triv, Set.univ_inter]
   · -- Translating by `m ∈ M` multiplies the integral by `χ m` and leaves it unchanged,
     -- and some `χ m` is not `1`.
     obtain ⟨m, hm, hm_ne⟩ : ∃ m ∈ M, χ m ≠ 1 := by simpa using h_triv
@@ -174,8 +174,11 @@ lemma lintegral_inv_add_rpow [h : HasGaussianIntegral a q] {s c : ℝ} (hc : 0 <
     have h_cancel : (c + q x)⁻¹ ^ s = (Gamma s)⁻¹ * ((1 / (c + q x)) ^ s * Gamma s) := by
       field_simp
     rw [h_cancel, lintegral_const_mul_rpow_mul_exp_neg_mul_Ioi hs h_pos (by positivity)]
-  have h_slice (t : ℝ) (ht : 0 < t) : ∫⁻ x : V, ENNReal.ofReal (F x t) =
-      ENNReal.ofReal (π ^ a / Gamma s * (t ^ (s - a - 1) * rexp (-(c * t)))) := by
+  have h_slice : Set.EqOn (fun t ↦ ∫⁻ x : V, ENNReal.ofReal (F x t))
+      (fun t ↦ ENNReal.ofReal (π ^ a / Gamma s * (t ^ (s - a - 1) * rexp (-(c * t)))))
+      (Set.Ioi (0 : ℝ)) := by
+    intro t ht
+    change 0 < t at ht
     refine lintegral_ofReal_eq_of_integral_eq ?_ (by positivity)
       (.of_forall fun x ↦ show 0 ≤ F x t by positivity)
     have h_split (x : V) :

@@ -277,7 +277,7 @@ X_b by the signs) takes at 0 the value −1 if a = b has sign −1, and 0 otherw
 entry of 1 − `New.Fock.posProj` ε. -/
 private lemma valueAt_zero_polyVector_glOp_one [DecidableEq ι] (a b : ι) :
     valueAt 0 (polyVector ε (glOp ε a b 1)) = -(1 - posProj ε) b a := by
-  aesop (add simp [glOp, raiseOp, lowerOp, realVac, posProj, one_apply, diagonal])
+  aesop (add simp [glOp, raiseOp, lowerOp, realVac, posProj, Matrix.one_apply, diagonal])
 
 /-- Differentiate the raising and lowering relations along a curve through the identity with
 velocity Y. In each derivative, the identity matrix leaves just the term with i = j in the
@@ -299,12 +299,12 @@ private lemma fockInner_raiseOp_lowerOp_eq_of_hasDerivAt [DecidableEq ι] {γ : 
   constructor
   · have sum_deriv := HasDerivAt.fun_sum (u := univ) fun i _ ↦
       ((entry i).mul_const (ε i : ℂ)).fun_mul (hD (lowerOp ε i Q) P)
-    simpa [one_apply, hγ_zero, sum_add_distrib] using (hD Q (raiseOp ε j P)).unique
+    simpa [Matrix.one_apply, hγ_zero, sum_add_distrib] using (hD Q (raiseOp ε j P)).unique
       (sum_deriv.congr_of_eventuallyEq
         (.of_forall fun t : ℝ ↦ fockMatrixCoeff_raiseOp (γ t) P Q j))
   · have sum_deriv := HasDerivAt.fun_sum (u := univ) fun i _ ↦
       (entry i).star.fun_mul (hD (raiseOp ε i Q) P)
-    simpa [one_apply, hγ_zero, sum_add_distrib] using
+    simpa [Matrix.one_apply, hγ_zero, sum_add_distrib] using
       ((hD Q (lowerOp ε j P)).const_mul (ε j : ℂ)).unique (sum_deriv.congr_of_eventuallyEq
         (.of_forall fun t : ℝ ↦ fockMatrixCoeff_lowerOp (γ t) P Q j))
 
@@ -349,18 +349,18 @@ theorem hasDerivAt_realWeil [DecidableEq ι] {γ : ℝ → USign ε} {Y : Matrix
         (hasDerivAt_det_posProj_add_mul hγ_zero hγ).inv
     -- Pairing with the vacuum evaluates at `0` (`valueAt_zero_polyVector_glOp_one`).
     rw [B_apply, (pair_deriv 1 1).unique vacuum_coeff, trace_mul_comm]
-    simp [weilDeriv, trace, mul_apply, ← valueAt_apply, valueAt_zero_polyVector_glOp_one, mul_sub,
-      sum_sub_distrib, one_apply]
+    simp [weilDeriv, trace, Matrix.mul_apply, ← valueAt_apply, valueAt_zero_polyVector_glOp_one, mul_sub,
+      sum_sub_distrib, Matrix.one_apply]
   -- At `u = 1` the relations `fockMatrixCoeff_raiseOp` and `fockMatrixCoeff_lowerOp` say that
   -- `raiseOp ε i` and `ε i * lowerOp ε i` are adjoint.
   have raise_adjoint (P Q : MvPolynomial ι ℂ) (i : ι) :
       fockInner (polyVector ε Q) (polyVector ε (raiseOp ε i P)) =
         ε i * fockInner (polyVector ε (lowerOp ε i Q)) (polyVector ε P) := by
-    simpa [one_apply] using fockMatrixCoeff_raiseOp (ε := ε) 1 P Q i
+    simpa [Matrix.one_apply] using fockMatrixCoeff_raiseOp (ε := ε) 1 P Q i
   have lower_adjoint (P Q : MvPolynomial ι ℂ) (i : ι) :
       ε i * fockInner (polyVector ε Q) (polyVector ε (lowerOp ε i P)) =
         fockInner (polyVector ε (raiseOp ε i Q)) (polyVector ε P) := by
-    simpa [one_apply] using fockMatrixCoeff_lowerOp (ε := ε) 1 P Q i
+    simpa [Matrix.one_apply] using fockMatrixCoeff_lowerOp (ε := ε) 1 P Q i
   -- The commutators of `weilDeriv ε Y = ∑ Y a b • raiseOp ε a * lowerOp ε b` with `raiseOp ε j`
   -- and `lowerOp ε j`, by `canonical_commutation`.
   have comm_raise (j : ι) (P : MvPolynomial ι ℂ) : weilDeriv ε Y (raiseOp ε j P) =

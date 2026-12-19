@@ -94,8 +94,10 @@ theorem rational_factor_bound (T V U W a : PTm n)
   have rep := qmul_represents _ _ X (mul Y z) denX (denY*denZ) hdenX hYZ repX
     (qmul_represents _ _ Y z denY denZ hdenY hdenZ repY repZ)
   have numerator : Γ ⊢[PRAAx] normSq (mul X (mul Y z)) ≐ pw V (num 6)*pw (normSq y) (num 4)*normSq z := by
-    ipra_rw [normSq_mul X (mul Y z), normSq_mul Y z, principal_power_norm V, power_norm_numeral y 4]
-    ipra_ring
+    have yz : Γ ⊢[PRAAx] normSq (mul Y z) ≐ pw (normSq y) (num 4)*normSq z :=
+      (normSq_mul Y z).eqTrans (congrMul (power_norm_numeral y 4) (.eqRefl _))
+    exact (normSq_mul X (mul Y z)).eqTrans
+      ((congrMul (principal_power_norm V) yz).eqTrans (mul_assoc _ _ _).eqSymm)
   refine bounded_of_cleared _ _ _ _ _ hden (le_refl one) rep ?_
   exact le_congr ((congrMul (one_mul (one : PTm n)) numerator).eqTrans (one_mul _)).eqSymm
     ((congrMul (one_mul (one : PTm n)) (den_square (Γ := Γ) D L)).eqTrans (one_mul _)).eqSymm

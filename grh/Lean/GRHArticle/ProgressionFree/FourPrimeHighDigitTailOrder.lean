@@ -39,16 +39,16 @@ theorem fourPrimeHighDigitTail_le_of_le {b q : Fin 4 → ℚ}
   have hHighPos (i : Fin 4) : 0 < 1-1/q i^n i :=
     (hSub i (hExp i)).trans_le (sub_le_sub_left (hPow i (n i)) 1)
   refine mul_le_mul ?_ ?_ ?_ (hLow₀ b hb₀ e)
-  · apply prod_le_prod
+  · apply prod_le_prod₀
     · intro i _
       exact prod_nonneg fun j _ ↦ add_nonneg zero_le_one (div_nonneg zero_le_one (pow_nonneg (hq₀ i).le _))
     · intro i _
-      exact prod_le_prod
+      exact prod_le_prod₀
         (fun j _ ↦ add_nonneg zero_le_one (div_nonneg zero_le_one (pow_nonneg (hq₀ i).le _)))
         (fun j _ ↦ add_le_add_right (hPow i _) 1)
-  · exact sub_le_sub_right (prod_le_prod (fun i _ ↦ (inv_pos.mpr (hHighPos i)).le) (fun i _ ↦ hHigh i)) 1
+  · exact sub_le_sub_right (prod_le_prod₀ (fun i _ ↦ (inv_pos.mpr (hHighPos i)).le) (fun i _ ↦ hHigh i)) 1
   · apply sub_nonneg.mpr
-    apply one_le_prod
+    apply one_le_prod₀
     intro i _
     have hqLow : 1-1/q i^n i ≤ 1 :=
       sub_le_self _ (div_nonneg zero_le_one (pow_nonneg (hq₀ i).le _))

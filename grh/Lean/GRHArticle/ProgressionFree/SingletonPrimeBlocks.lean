@@ -135,7 +135,7 @@ theorem integerUpperDensity_singletonPrimeRule_le_greedy {k : ℕ} (hk : 3 ≤ k
       exact (div_le_one (by exact_mod_cast (hP _ p.property).pos)).mpr
         (by exact_mod_cast (hP _ p.property).one_lt.le)
     have hcomp : t R ≤ t G := by
-      apply Finset.prod_le_prod
+      apply Finset.prod_le_prod₀
       · intro p _
         exact mul_nonneg (he p) (tsum_nonneg fun _ ↦ by positivity)
       · intro p _

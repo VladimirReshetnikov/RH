@@ -124,7 +124,7 @@ def originalCertifiedProfile (A : PrefixDiagram Row Colour n m colour colourAt) 
       digitBody, data (heightRadix (num (heightHorizon A))) (num (heightNumber A)), .eqRefl _⟩
   height_eq j := original_height_at A j
   fibre_test j a := by
-    rw [original_row_colour, original_column_colour]
+    erw [original_row_colour A a, original_column_colour A j]
     exact colour_test A a j
 
 /-- The source diagram alone supplies the fixed-numeral marking search. -/

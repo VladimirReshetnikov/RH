@@ -63,7 +63,9 @@ theorem left_inverse (p B m : PTm n) (hp : Γ ⊢[PRAAx] prime p)
   have a := symm (assoc (lift B m) (lift V m) (lift W m) m (Γ := Γ))
   have b := compose (right_inverse p B m hp hn) (refl (lift W m) m)
   have eq := trans l (trans a (trans b (left_unit p W m hp)))
-  exact trans (compose (refl (lift V m) m) eq) k
+  unfold W at eq
+  have result := trans (compose (refl (lift V m) m) eq) k
+  exact result
 
 #print axioms left_unit
 #print axioms right_inverse

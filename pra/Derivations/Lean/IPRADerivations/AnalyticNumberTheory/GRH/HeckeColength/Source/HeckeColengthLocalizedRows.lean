@@ -65,7 +65,7 @@ rows, in the format consumed by the original edge determinant. -/
 def localizedRowsWord (P C n m rows : PTm k) : PTm k :=
   code body (m * width P) (modulus P) (data P C n rows)
 
-ipra_subst localizedRowsWord [code, subst_ap2, subst_data, subst_fstT, subst_sndT]
+ipra_subst localizedRowsWord [Foundations.FiniteSetExponential.code, subst_ap2, subst_data, subst_fstT, subst_sndT]
 
 theorem localized_rows_word_lt (P C n m rows : PTm k)
     (hq : Γ ⊢[PRAAx] le one (modulus P)) :

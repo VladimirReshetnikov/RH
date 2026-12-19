@@ -28,7 +28,8 @@ private theorem countUpTo_union_le (A B : Set (Ideal (𝓞 K))⁰) (X : ℝ) :
 
 private theorem countUpTo_realCutoff_le (A : Set (Ideal (𝓞 K))⁰) (X Y : ℝ) :
     countUpTo (idealRealNormCutoff A Y) X ≤ countUpTo A Y :=
-  Set.ncard_le_ncard (fun _ h ↦ h.1) (idealRealNormCutoff_finite A Y)
+  Set.ncard_le_ncard (s := idealRealNormCutoff (idealRealNormCutoff A Y) X)
+    (fun _ h ↦ h.1) (idealRealNormCutoff_finite A Y)
 
 private theorem smallRough_smallSmooth_norm_le (S : Finset (HeightOneSpectrum (𝓞 K)))
     (I : (Ideal (𝓞 K))⁰) {X : ℝ} (hX : 0 ≤ X) {L : ℕ} (hL : 0 < L)

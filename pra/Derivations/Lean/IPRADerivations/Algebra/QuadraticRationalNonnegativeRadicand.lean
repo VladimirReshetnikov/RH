@@ -44,7 +44,7 @@ theorem radicand_cases (d : PTm n) (hd : Γ ⊢[PRAAx] nonnegative d) : Γ ⊢[P
   refine .orE (QuadraticIntegerEmbedding.integer_trichotomy (numeratorOf d)) (.orI₁ Prf.hyp0) ?_
   refine .orE Prf.hyp0 ?_ (.orI₂ Prf.hyp0)
   refine false_of_comb (zsl hd.wk2 + zsl Prf.hyp0) ?_ (nn_add (nn_zsl hd.wk2) (nn_zsl Prf.hyp0)) _
-  simp only [zsl_def,ZT.toZ_neg,ZT.toZ_ofNat,Q.mk_one,Q.mk_zero,map_one,map_zero]
+  simp only [zsl,ZT.toZ_neg,ZT.toZ_ofNat,Q.mk_one,Q.mk_zero,map_one,map_zero]
   ring
 
 theorem positive_branch (d x : PTm n) (hd : Γ ⊢[PRAAx] isPositive d) : Γ ⊢[PRAAx]

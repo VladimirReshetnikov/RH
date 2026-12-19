@@ -159,7 +159,7 @@ private theorem elementary_spec_of_checks
     (k : ℕ) (hk : k ≤ 17) :
     SeriesPrefix 35 elementaryTable[k]! (heckeScaledElementarySeries 17 J k) := by
   induction k using Nat.strong_induction_on with
-  | h k ih =>
+  | ind k ih =>
     let A : ℤ⟦X⟧ := PowerSeries.mk fun n ↦ elementaryTable[k]!.getD n 0
     have hA : (cs elementaryTable[k]!).AgreesWith 35 A :=
       coefficients_spec (by intro i; simp only [A, PowerSeries.coeff_mk])

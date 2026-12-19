@@ -129,8 +129,7 @@ theorem moment_denominator_matches_source (K d : PTm k) (e : Fin k → ℕ)
   rw [← same] at read
   rw [read, Finsupp.multinomial_eq_of_support_subset (Finset.subset_univ _)]
   let γ := (momentMonomialEquiv K d e i).val
-  have readγ (u : Fin (termValue K e) × Fin (termValue K e)) : γ u = A.val s (C u) := by
-    simp [γ, momentMonomialEquiv, compiledMomentMonomial, A, C, s, P]
+  have readγ (u : Fin (termValue K e) × Fin (termValue K e)) : γ u = A.val s (C u) := rfl
   change Nat.multinomial Finset.univ (A.val s) = Nat.multinomial Finset.univ γ
   unfold Nat.multinomial
   rw [← C.sum_comp (A.val s), ← C.prod_comp (fun b => (A.val s b).factorial)]

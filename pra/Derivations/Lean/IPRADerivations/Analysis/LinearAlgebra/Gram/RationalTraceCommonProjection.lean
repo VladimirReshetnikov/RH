@@ -48,6 +48,19 @@ def sharedProjection (z : FrameModel n) (W H J O g u h j : PTm n) :=
   integerRect W j m ⋏ sameRestriction (metricGram H D b m) (metricGram J W j m) L h m ⋏
     agrees W (matMul O D j b m) L j h m
 
+-- Change only the middle dimension, keeping the test matrix K and its column count r fixed.
+private theorem projection_width {K b r : PTm n} (width : Γ ⊢[PRAAx] d ≐ m)
+    (integral : Γ ⊢[PRAAx] integerRect W j m)
+    (cmp : Γ ⊢[PRAAx] matEq (metricGram (metricGram H S b m) K m r)
+      (metricGram (metricGram J W j m) K m r) r r)
+    (map : Γ ⊢[PRAAx] matEq (matMul W K j m r) (matMul (matMul O S j b m) K j m r) j r) :
+    Γ ⊢[PRAAx] integerRect W j d ⋏
+      matEq (metricGram (metricGram H S b d) K d r) (metricGram (metricGram J W j d) K d r) r r ⋏
+      matEq (matMul W K j d r) (matMul (matMul O S j b d) K j d r) j r := by
+  ipra_rw [width] using [RationalIntegralBlocks.subst_integerRect, subst_matEq, subst_matMul,
+    RationalMatrixTraceAndProjectors.subst_metricGram]
+  exact .andI integral (.andI cmp map)
+
 theorem restrict_projection (hn : Γ ⊢[PRAAx] le one N) (width : Γ ⊢[PRAAx] d ≐ u*h)
     (values : R = z.testValues g u h N)
     (ok : Γ ⊢[PRAAx] agrees M R Q (two*h) a d)
@@ -71,16 +84,8 @@ theorem restrict_projection (hn : Γ ⊢[PRAAx] le one N) (width : Γ ⊢[PRAAx]
   have map := matEq_trans proj (matEq_trans (matMul_assoc O D K j b m d)
     (matEq_trans (matMul_congr_right O j b d (matEq_symm both.andE₂))
       (matEq_symm (matMul_assoc O S K j b m d))))
-  dsimp only [sameRestriction,agrees,T]
-  dsimp only [K,T] at cmp map
-  ipra_rw [width] using [RationalIntegralBlocks.subst_integerRect,subst_matEq,subst_matMul,
-    RationalInnerInverse.subst_kernel,RationalBlockMatrices.subst_vcatMat,
-    RationalMatrixTraceAndProjectors.subst_metricGram]
-  ipra_rw [width] at cmp using [subst_matEq,RationalInnerInverse.subst_kernel,
-    RationalBlockMatrices.subst_vcatMat,RationalMatrixTraceAndProjectors.subst_metricGram]
-  ipra_rw [width] at map using [subst_matEq,subst_matMul,RationalInnerInverse.subst_kernel,
-    RationalBlockMatrices.subst_vcatMat]
-  exact .andI common.andE₁ (.andI cmp map)
+  exact projection_width (K := K) (b := b) (r := d) (S := S) (W := W) (j := j)
+    (H := H) (J := J) (O := O) width common.andE₁ cmp map
 
 #print axioms restrict_projection
 

@@ -14,6 +14,7 @@ set_option maxHeartbeats 800000
 namespace LeanProofs.IPRA.Analysis.GaussianStirlingAllOrderBernoulliPositive
 
 open Polynomial Finset
+open AddMonoidAlgebra (coeff_smul_apply)
 open GaussianStirlingAllOrderBernoulliCoefficients
   (normalized normalized_derivative coefficient reflection odd_constant_zero)
 open GaussianStirlingAllOrderBernoulliGreen
@@ -101,7 +102,7 @@ theorem coefficients_nonnegative (m i : ℕ) : 0 ≤ (coefficients m).coeff i :=
       simp only [coefficients,coeff_C]
       split_ifs <;> norm_num
   | succ m hm =>
-      simp only [coefficients,coeff_smul,smul_eq_mul]
+      simp only [coefficients,coeff_smul_apply,smul_eq_mul]
       exact mul_nonneg (by norm_num) (solve_nonnegative _ hm i)
 
 theorem odd_profile_value (m : ℕ) : oddProfile m = lift (coefficients m) := by
@@ -116,6 +117,6 @@ theorem odd_profile_value (m : ℕ) : oddProfile m = lift (coefficients m) := by
         have e := solve_inverse (coefficients m)
         simpa only [laplacian,lift,smul_neg] using congrArg ((1/4:ℚ) • ·) e.symm
       · rw [profile_zero,lift_at_zero]
-      · rw [profile_one,lift_at_one,coefficients,coeff_smul,solve_constant,smul_zero]
+      · rw [profile_one,lift_at_one,coefficients,coeff_smul_apply,solve_constant,smul_zero]
 
 end LeanProofs.IPRA.Analysis.GaussianStirlingAllOrderBernoulliPositive

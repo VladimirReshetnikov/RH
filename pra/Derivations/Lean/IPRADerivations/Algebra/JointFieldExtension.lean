@@ -1,5 +1,5 @@
 import Mathlib.Algebra.Algebra.Hom.Rat
-import Mathlib.Data.Complex.Basic
+import Mathlib.Basic.Complex.Basic
 import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
 import Mathlib.LinearAlgebra.Dimension.Free
 import Mathlib.RingTheory.Algebraic.Integral

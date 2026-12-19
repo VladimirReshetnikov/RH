@@ -1,5 +1,5 @@
 import Mathlib.Order.Zorn
-import Mathlib.Data.Countable.Basic
+import Mathlib.Basic.Countable.Basic
 import ConciseIPRA.Semantics
 import IPRADerivations.Foundations.NegativeTranslation
 import IPRADerivations.Core.Evaluation

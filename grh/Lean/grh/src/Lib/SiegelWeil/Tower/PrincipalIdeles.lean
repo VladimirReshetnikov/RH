@@ -62,7 +62,7 @@ lemma integrable_prod_inv_one_add_log_sq [Fintype ι] :
     exact h_eval.norm.log
   have h_polar : Continuous polar.uncurry := by
     rw [Units.isOpenEmbedding_val.isInducing.continuous_iff]
-    simp only [polar]
+    simp only [Function.comp_def, Function.uncurry, polar, IsUnit.unit_spec]
     fun_prop
   -- `L` turns multiplication by `polar t 1` into translation by `t`
   have h_conj (t : ι → ℝ) : Function.Semiconj L (polar t 1 * ·) (t + ·) := by

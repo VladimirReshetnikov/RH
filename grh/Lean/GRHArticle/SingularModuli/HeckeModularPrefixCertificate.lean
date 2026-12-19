@@ -29,7 +29,7 @@ private theorem pow_emod_left (a m : ℤ) (k : ℕ) : (a % m)^k % m = a^k % m :=
 
 private theorem powMod_eq (a m : ℤ) (k : ℕ) : powMod a m k = a^k % m := by
   induction k using Nat.strong_induction_on with
-  | h k ih =>
+  | ind k ih =>
     rw [powMod]
     split_ifs with hk he
     · subst k

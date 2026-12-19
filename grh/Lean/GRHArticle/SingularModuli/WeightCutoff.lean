@@ -16,9 +16,8 @@ theorem factorialWeight_linear_le {p : ℕ} [hp : Fact (Nat.Prime p)] (r : ℚ) 
     (r - 1 / ((p : ℚ) - 1)) * k ≤ factorialWeight p r k := by
   have hp₁ : (1 : ℚ) < p := by exact_mod_cast hp.out.one_lt
   have hval : (p - 1) * padicValNat p k.factorial ≤ k := by
-    by_cases hk : k = 0
-    · simp [hk]
-    · exact (sub_one_mul_padicValNat_factorial_lt_of_ne_zero p hk).le
+    rw [Nat.padicValNat_def, hp.out.sub_one_mul_multiplicity_factorial]
+    exact Nat.sub_le _ _
   have hq : ((p - 1 : ℕ) : ℚ) * (padicValNat p k.factorial : ℚ) ≤ (k : ℚ) := by
     exact_mod_cast hval
   rw [Nat.cast_sub hp.out.one_lt.le, Nat.cast_one, mul_comm] at hq

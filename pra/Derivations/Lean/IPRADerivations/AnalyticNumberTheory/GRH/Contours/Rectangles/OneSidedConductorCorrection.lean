@@ -218,7 +218,7 @@ theorem lower_margin_of_changeLevel {d q : ℕ} [NeZero d] [NeZero q] (hdq : d �
       ‖∏ p ∈ deletedPrimes d q, (1-ψ (p : ZMod d)*(p : ℂ)^(-z))‖ ≤ (q/d : ℕ) := calc
     _ ≤ ∏ _p ∈ deletedPrimes d q, (2 : ℝ) := by
       rw [norm_prod]
-      refine Finset.prod_le_prod (fun _ _ => norm_nonneg _) fun p hp => ?_
+      refine Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _) fun p hp => ?_
       have hp' := Nat.prime_of_mem_primeFactors (Finset.mem_sdiff.1 hp).1
       have hpow : ‖(p : ℂ)^(-z)‖ ≤ 1 := by
         rw [Complex.norm_natCast_cpow_of_pos hp'.pos,Complex.neg_re]

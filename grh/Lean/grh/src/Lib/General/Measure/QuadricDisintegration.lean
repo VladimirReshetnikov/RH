@@ -340,7 +340,7 @@ lemma map_skewMeasure_hermitianMul (hu : star u.val = u) :
           rw [map_mul_volume, (h_split.smul_measure _).map_eq]
   refine Measure.ext fun S _ ↦ (ENNReal.pow_right_strictMono two_ne_zero).injective ?_
   calc skewMeasure.map mul S ^ 2 = (P.modulus u)⁻¹ * skewMeasure S ^ 2 := by
-        rw [sq, ← prod_prod, h_prod, Measure.smul_apply, prod_prod, _root_.smul_eq_mul, sq]
+        rw [sq, ← prod_prod, h_prod, _root_.smul_apply, prod_prod, _root_.smul_eq_mul, sq]
     _ = (P.modulus u ^ (-(1 / 2) : ℝ) • skewMeasure) S ^ 2 := by
         simp [mul_pow, ← rpow_mul_natCast, rpow_neg_one]
 
@@ -513,7 +513,10 @@ lemma lintegral_iSup_fibre_lt_top {K : Set (Fin 2 ⊕ ι → A)} (hK : IsCompact
   let x (a : skewAdjoint A) : Fin 2 ⊕ ι → A := flatChart T b (p, a)
   by_cases hpK : p ∈ K₁ ×ˢ K₂
   · have h_vol : (P.modulus hp.unit)⁻¹ * volume C ≤ ‖g p.1 * √N‖ₑ ^ 2 := by
-      simpa [mul_pow, ← enorm_pow] using mul_le_mul' (hg hp.unit) hN.le
+      rw [eNorm_mul, mul_pow]
+      refine mul_le_mul' (hg hp.unit) ?_
+      rw [← eNorm_pow, Real.sq_sqrt (Nat.cast_nonneg N), Real.eNorm_natCast]
+      exact hN.le
     rw [indicator_of_mem hpK]
     refine skewMeasure_le_of_sub_mem hp.unit (fun a ha a' ha' ↦ ?_) h_vol
     -- The first coordinate of the chart point is affine in `a`, with slope `p.1`.

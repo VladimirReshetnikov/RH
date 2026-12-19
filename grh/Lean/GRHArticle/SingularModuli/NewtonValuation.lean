@@ -134,7 +134,7 @@ theorem padicFiniteValuation_intCast {z : ℤ} (hz : z ≠ 0) :
   norm_cast
 
 /-- The weighted valuation of an integral coefficient, computed in Q. -/
-def weightedIntValuation (p : ℕ) (P : Polynomial ℤ) (depth : ℚ) (i : ℕ) : ℚ :=
+noncomputable def weightedIntValuation (p : ℕ) (P : Polynomial ℤ) (depth : ℚ) (i : ℕ) : ℚ :=
   (padicValInt p (P.coeff i) : ℚ) + (i : ℚ) * depth
 
 /-- The strict Newton count with certificates in the literal integer coefficients

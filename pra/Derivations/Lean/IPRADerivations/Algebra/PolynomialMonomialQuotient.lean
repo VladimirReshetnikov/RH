@@ -28,7 +28,7 @@ theorem monomial_denominator_one (bound : V.natDegree ≤ ν) (unit : IsUnit c)
     (two : IsUnit (2 : R)) (p0 : P.coeff 0 = 1) (eq : V = C c * X^ν * P^2) :
     P = 1 := by
   apply eq_of_sq_eq_of_unit_sum
-  · rw [p0, coeff_one_zero, one_add_one_eq_two]
+  · rw [p0, AddMonoidAlgebra.coeff_one_zero, one_add_one_eq_two]
     exact two
   have h := monomial_factor_constant bound unit eq
   rw [sq, mul_coeff_zero, p0, one_mul, map_one] at h

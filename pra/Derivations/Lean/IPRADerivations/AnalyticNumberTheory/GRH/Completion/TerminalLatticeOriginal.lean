@@ -22,7 +22,7 @@ open TerminalCorrectedGram (Data)
 open TerminalCrossScalar (ready shaped)
 open TerminalIndexEffective (request)
 open TerminalInverseCheck (witness)
-open TerminalLatticeSpan (scaled firstMap secondMap thirdMap charged_maps original_paid
+open TerminalLatticeSpan (firstMap secondMap thirdMap charged_maps original_paid
   originalPrice recurrence
   inside_of_inverse digitsAt gainPos gainNeg gain_at)
 open TerminalIndexedHomogeneous (adjusted)
@@ -58,9 +58,9 @@ theorem local_from_original (g v : PTm 2) (a : Data 1) (p x L R C G d J K : PTm 
   let B := basisFor s τ h r b p x L R C G d
   let c := gainFactor s r p x
   let e := ratio p t zero
-  let X := scaled b.F A c m
-  let Y := scaled b.F (witness b.F D m) e m
-  let Z := scaled b.F (witness b.F E m) e m
+  let X := TerminalLatticeSpan.scaled b.F A c m
+  let Y := TerminalLatticeSpan.scaled b.F (witness b.F D m) e m
+  let Z := TerminalLatticeSpan.scaled b.F (witness b.F E m) e m
   let T := firstMap p X Y Z m (digitsAt p b.F A m (gainPos s r p x) (gainNeg s r p x))
   let U := secondMap p X Y Z m (adjusted p t zero J m)
   let W := thirdMap p X Y Z m (adjusted p t zero K m)

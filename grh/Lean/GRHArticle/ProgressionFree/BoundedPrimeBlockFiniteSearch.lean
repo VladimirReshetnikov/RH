@@ -124,7 +124,7 @@ theorem finiteExceptionPrimeRuleApproximationDensity_le_search {k d Z : ℕ} (hk
   rw [cast_finitePrimeBlockFamilyScore]
   unfold finiteExceptionPrimeRuleApproximationDensity
   apply mul_le_mul_of_nonneg_right
-  · apply prod_le_prod
+  · apply prod_le_prod₀
     · intro P hP
       exact primeBlockProbability_nonneg (fun p hp ↦
         Nat.prime_of_mem_primesLE (((mem_finitePrimeBlockFamilyCandidates.mp hS).1 P hP).2.1 hp)) _

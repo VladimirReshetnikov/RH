@@ -476,7 +476,8 @@ lemma exists_integral_mul_lowerChainUpTo_eq_cutSum
       have h_next := h_period (update ξ (k + 1) x.1) (update y (k + 1) x.2)
         (by rwa [update_of_ne (by omega)]) (by rwa [update_of_ne (by omega)])
       rw [← mk_update, ← h_next, ← integral_unfoldStageOn_mul_transposedLiftY]
-      congr with r
+      refine integral_congr_ae (Filter.Eventually.of_forall fun r ↦ ?_)
+      dsimp only
       rw [unfoldStageOn_succ, unfoldStage_update (hkl := k.lt_succ_self), update_self, update_self]
       rfl
     exact integral_eq ξ (fun q ↦ S (update (fun i : ℕ ↦ ↑(y i)) (k + 1) q))

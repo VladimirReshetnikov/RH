@@ -2229,6 +2229,57 @@ private theorem nonrouted_c_rem_zero (w_c a_c : PTm n)
   exact (rem_mul_congr_both posq (.eqRefl _) hsum_mod).eqTrans
     (dvd_congr hq_mul.eqSymm (dvd_mul' posq _ (dvd_self' posq)))
 
+private theorem scalar_residue_three_congr {k k' x x' : PTm n}
+    (hk : Γ ⊢[PRAAx] k ≐ k') (hx : Γ ⊢[PRAAx] x ≐ x') :
+    Γ ⊢[PRAAx] scalarResidue three k x ≐ scalarResidue three k' x' := by
+  ipra_rw [hk, hx] using [subst_scalarResidue]
+
+-- Settle both residue identities before introducing the jet and its coordinates.
+private theorem four_site_c_residues (w_c a_c j : PTm n)
+    (hw : Γ ⊢[PRAAx] word four four j four)
+    (hrouted : Γ ⊢[PRAAx] fourSiteRouted j ⟶
+      rem w_c (pw three (num 8)) ≐ zero ⋏
+      rem a_c (pw three (num 8)) ≐ rem (pred (pw three (num 8)) * c2362) (pw three (num 8)))
+    (hnonrouted : Γ ⊢[PRAAx] neg (fourSiteRouted j) ⟶
+      dvd (pw three four) (pw three four * w_c + pw three three * a_c)) :
+    let q := pw three (num 8)
+    let c := pw three four * (weight three (four + four) four zero * w_c +
+      weight three (four + four) four one * a_c)
+    Γ ⊢[PRAAx]
+      integral three (multiply (natCode q) (fourSiteTarget j)) ⋏
+      rem c q ≐ scalarResidue three (num 8) (multiply (natCode q) (fourSiteTarget j)) ⋏
+      rem c q ≐ select (fourSiteEdge j) zero c4374 := by
+  intro q c
+  have hid := four_site_all35_error_and_target_identities j hw
+  have he := fourSiteEdge_cases (Γ := Γ) j
+  have hrt_or_nr : Γ ⊢[PRAAx] fourSiteRouted j ⋎ neg (fourSiteRouted j) :=
+    .orE (split_four_site_cases j) (.orI₁ Prf.hyp0)
+      (.orE Prf.hyp0 (.orI₂ (routed_not_balanced' Prf.hyp0)) (.orI₂ Prf.hyp0.andE₁))
+  refine .andI hid.andE₂.andE₁ (.orE hrt_or_nr ?_ ?_)
+  · let Δrt := (fourSiteRouted j :: Γ)
+    have hrc : Δrt ⊢[PRAAx] rem w_c (pw three (num 8)) ≐ zero ⋏
+        rem a_c (pw three (num 8)) ≐ rem (pred (pw three (num 8)) * c2362) (pw three (num 8)) :=
+      hrouted.wk.impE Prf.hyp0
+    have hcrem : Δrt ⊢[PRAAx] rem c q ≐ c4374 := routed_c_rem_c4374 w_c a_c hrc.andE₁ hrc.andE₂
+    have ht : Δrt ⊢[PRAAx]
+        scalarResidue three (num 8) (multiply (natCode q) (fourSiteTarget j)) ≐ c4374 :=
+      hid.wk.andE₂.andE₂.andE₁.impE Prf.hyp0
+    have hed1 : Δrt ⊢[PRAAx] fourSiteEdge j ≐ one := he.wk.andE₁.impE Prf.hyp0
+    exact .andI (hcrem.eqTrans ht.eqSymm) (hcrem.eqTrans (select_one _ _ _ hed1).eqSymm)
+  · let Δnr := (neg (fourSiteRouted j) :: Γ)
+    have hnr : Δnr ⊢[PRAAx] dvd (pw three four) (pw three four * w_c + pw three three * a_c) :=
+      hnonrouted.wk.impE Prf.hyp0
+    have hcrem : Δnr ⊢[PRAAx] rem c q ≐ zero := nonrouted_c_rem_zero w_c a_c hnr
+    have ht : Δnr ⊢[PRAAx]
+        scalarResidue three (num 8) (multiply (natCode q) (fourSiteTarget j)) ≐ zero :=
+      (hid.wk.andE₂.andE₂.andE₂.andE₁.impE Prf.hyp0).andE₂
+    have hed0 : Δnr ⊢[PRAAx] fourSiteEdge j ≐ zero := he.wk.andE₂.impE Prf.hyp0
+    exact .andI (hcrem.eqTrans ht.eqSymm) (hcrem.eqTrans (select_zero _ _ _ hed0).eqSymm)
+where
+  routed_not_balanced' {Δ : List (Fm PTm n)} {j : PTm n} (hb : Δ ⊢[PRAAx] fourSiteBalanced j) :
+      Δ ⊢[PRAAx] neg (fourSiteRouted j) :=
+    .impI ((routed_not_balanced Prf.hyp0).impE hb.wk)
+
 /-- Uniform `WordRead.normalizedRead` realization in the four-site tower `Φ₅(Y)^8 - 3 U₀` at
 `p = 3, k = 8, D = 8, d = 4, L = 4, F = 32` for **every** valid degree-4 word `j` (all 35 words)
 and **every** coordinate `l`. -/
@@ -2291,14 +2342,11 @@ theorem four_site_all35_normalized_read_p3_H5 [Coefficients] [ModularCoefficient
       coeffScale (pw three (four + four)) (num 32) a_c
         (coeffUnit (pw three (four + four)) (num 32) R S) := by
     ipra_rw [hq_eq] using [subst_coeffScale, subst_coeffUnit]; exact ha_entry
-  have h1 := first_block_normalized_read_scalar three (num 8) four four (num 32) R S X U V W_d A a
-    w_c a_c m j l prime_three (Common.one_le_succ three) (by ipra_ring)
-    (OrderTactics.one_le_num (k := 8) (by omega)) (OrderTactics.one_le_num (k := 32) (by omega))
-    hm hR' root' inv' hw hWd' hA' ha_block ha_two hw_entry' ha_entry'
-  have h0' := first_block_normalized_read_scalar three (num 8) four four (num 32) R S X U V W_d A a
-    w_c a_c m j zero prime_three (Common.one_le_succ three) (by ipra_ring)
-    (OrderTactics.one_le_num (k := 8) (by omega)) (OrderTactics.one_le_num (k := 32) (by omega))
-    hm hR' root' inv' hw hWd' hA' ha_block ha_two hw_entry' ha_entry'
+  have hread := fun i : PTm n =>
+    first_block_normalized_read_scalar three (num 8) four four (num 32) R S X U V W_d A a
+      w_c a_c m j i prime_three (Common.one_le_succ three) (by ipra_ring)
+      (OrderTactics.one_le_num (k := 8) (by omega)) (OrderTactics.one_le_num (k := 32) (by omega))
+      hm hR' root' inv' hw hWd' hA' ha_block ha_two hw_entry' ha_entry'
   have hY_eq : Γ ⊢[PRAAx] jetMul (pw three (four + four)) (num 32) R S N
       (jetAdd (pw three (four + four)) (num 32) N (jetUnit (pw three (four + four)) (num 32) R S N) W_d)
       (jetExponential three (four + four) (num 32) R S X four N A m) ≐ Y := by
@@ -2310,84 +2358,26 @@ theorem four_site_all35_normalized_read_p3_H5 [Coefficients] [ModularCoefficient
       WordRead.normalizedRead three (num 8) four four (num 32) R S X V Y j l ≐
       entry (coeffScale q' (num 32) c (coeffUnit q' (num 32) R S)) l :=
     (WordRead.normalized_read_congr three (num 8) four four (num 32) R S X V _ Y j l hY_eq).eqSymm.eqTrans
-      h1.andE₁
+      (hread l).andE₁
   have hread_0 : Γ ⊢[PRAAx]
       WordRead.normalizedRead three (num 8) four four (num 32) R S X V Y j zero ≐ rem c q' :=
     (WordRead.normalized_read_congr three (num 8) four four (num 32) R S X V _ Y j zero hY_eq).eqSymm.eqTrans
-      h0'.andE₂
-  have posq : Γ ⊢[PRAAx] q ≐ succ (pred q) := Common.pos_pw (Common.succ_pos two) (num 8)
+      (hread zero).andE₂
   have posq' : Γ ⊢[PRAAx] q' ≐ succ (pred q') := Common.pos_pw (Common.succ_pos two) (four + four)
   have hq1' : Γ ⊢[PRAAx] le one q' := Common.one_le_of_pos posq'
-  have hid := four_site_all35_error_and_target_identities j hw
-  have he := fourSiteEdge_cases (Γ := Γ) j
-  have hc4374_lt : Γ ⊢[PRAAx] lt (c4374 : PTm n) q := by
-    have hl : Γ ⊢[PRAAx] (c4374 : PTm n) ≐ (two * num 27) * num 81 :=
-      (congrMul (.eqRefl two) four_site_3_pow_7).eqTrans (mul_assoc _ _ _).eqSymm
-    have h54 : Γ ⊢[PRAAx] lt ((two : PTm n) * num 27) (num 81) :=
-      lt_congr (by apply deriveNat; ipra_simps; norm_num : Γ ⊢[PRAAx] (two : PTm n) * num 27 ≐ num 54).eqSymm
-        (.eqRefl _) (num_lt_of_lt 54 81 (by omega))
-    exact lt_congr hl.eqSymm four_site_3_pow_8.eqSymm
-      (Order.mul_lt_mul_right (OrderTactics.one_le_num (k := 81) (by omega)) h54)
-  have hrt_or_nr : Γ ⊢[PRAAx] fourSiteRouted j ⋎ neg (fourSiteRouted j) :=
-    .orE (split_four_site_cases j) (.orI₁ Prf.hyp0)
-      (.orE Prf.hyp0 (.orI₂ (routed_not_balanced' Prf.hyp0)) (.orI₂ Prf.hyp0.andE₁))
-  refine .andI hid.andE₂.andE₁ (.orE hrt_or_nr ?_ ?_)
-  · let Δrt := (fourSiteRouted j :: Γ)
-    have hrc : Δrt ⊢[PRAAx] rem w_c (pw three (num 8)) ≐ zero ⋏
-        rem a_c (pw three (num 8)) ≐ rem (pred (pw three (num 8)) * c2362) (pw three (num 8)) :=
-      hrouted.wk.impE Prf.hyp0
-    have hcrem : Δrt ⊢[PRAAx] rem c q ≐ c4374 := routed_c_rem_c4374 w_c a_c hrc.andE₁ hrc.andE₂
-    have hsr : Δrt ⊢[PRAAx]
-        scalarResidue three (four + four) (multiply (natCode q') (fourSiteTarget j)) ≐ c4374 := by
-      have ht : Δrt ⊢[PRAAx]
-          scalarResidue three (num 8) (multiply (natCode q) (fourSiteTarget j)) ≐ c4374 :=
-        hid.wk.andE₂.andE₂.andE₁.impE Prf.hyp0
-      have heq_sr : Δrt ⊢[PRAAx]
-          scalarResidue three (four + four) (multiply (natCode q') (fourSiteTarget j)) ≐
-          scalarResidue three (num 8) (multiply (natCode q) (fourSiteTarget j)) := by
-        ipra_rw [h44.wk, hq_eq.wk] using [subst_scalarResidue, subst_natCode]
-      exact heq_sr.eqTrans ht
-    have hsc_rem : Δrt ⊢[PRAAx]
-        rem c q' ≐ rem (scalarResidue three (four + four) (multiply (natCode q') (fourSiteTarget j))) q' :=
-      ((congrAp2 remF (.eqRefl c) hq_eq.wk).eqTrans hcrem).eqTrans
-        (((Division.div_mod_of_lt posq.wk hc4374_lt.wk).andE₂.eqSymm).eqTrans
-          (congrAp2 remF hsr.eqSymm hq_eq.wk.eqSymm))
-    have hvec := coeff_scale_residue q' (num 32) c
-      (scalarResidue three (four + four) (multiply (natCode q') (fourSiteTarget j)))
-      (coeffUnit q' (num 32) R S) hq1'.wk hsc_rem
-    have hed1 : Δrt ⊢[PRAAx] fourSiteEdge j ≐ one := he.wk.andE₁.impE Prf.hyp0
-    exact .andI (hread_l.wk.eqTrans (entry_congr hvec (.eqRefl l)))
-      (hread_0.wk.eqTrans ((congrAp2 remF (.eqRefl c) hq_eq.wk).eqTrans
-        (hcrem.eqTrans (select_one _ _ _ hed1).eqSymm)))
-  · let Δnr := (neg (fourSiteRouted j) :: Γ)
-    have hnr : Δnr ⊢[PRAAx] dvd (pw three four) (pw three four * w_c + pw three three * a_c) :=
-      hnonrouted.wk.impE Prf.hyp0
-    have hcrem : Δnr ⊢[PRAAx] rem c q ≐ zero := nonrouted_c_rem_zero w_c a_c hnr
-    have hsr : Δnr ⊢[PRAAx]
-        scalarResidue three (four + four) (multiply (natCode q') (fourSiteTarget j)) ≐ zero := by
-      have ht : Δnr ⊢[PRAAx]
-          scalarResidue three (num 8) (multiply (natCode q) (fourSiteTarget j)) ≐ zero :=
-        (hid.wk.andE₂.andE₂.andE₂.andE₁.impE Prf.hyp0).andE₂
-      have heq_sr : Δnr ⊢[PRAAx]
-          scalarResidue three (four + four) (multiply (natCode q') (fourSiteTarget j)) ≐
-          scalarResidue three (num 8) (multiply (natCode q) (fourSiteTarget j)) := by
-        ipra_rw [h44.wk, hq_eq.wk] using [subst_scalarResidue, subst_natCode]
-      exact heq_sr.eqTrans ht
-    have hsc_rem : Δnr ⊢[PRAAx]
-        rem c q' ≐ rem (scalarResidue three (four + four) (multiply (natCode q') (fourSiteTarget j))) q' :=
-      ((congrAp2 remF (.eqRefl c) hq_eq.wk).eqTrans hcrem).eqTrans
-        ((rem_zero q').eqSymm.eqTrans (congrAp2 remF hsr.eqSymm (.eqRefl q')))
-    have hvec := coeff_scale_residue q' (num 32) c
-      (scalarResidue three (four + four) (multiply (natCode q') (fourSiteTarget j)))
-      (coeffUnit q' (num 32) R S) hq1'.wk hsc_rem
-    have hed0 : Δnr ⊢[PRAAx] fourSiteEdge j ≐ zero := he.wk.andE₂.impE Prf.hyp0
-    exact .andI (hread_l.wk.eqTrans (entry_congr hvec (.eqRefl l)))
-      (hread_0.wk.eqTrans ((congrAp2 remF (.eqRefl c) hq_eq.wk).eqTrans
-        (hcrem.eqTrans (select_zero _ _ _ hed0).eqSymm)))
-where
-  routed_not_balanced' {Δ : List (Fm PTm n)} {j : PTm n} (hb : Δ ⊢[PRAAx] fourSiteBalanced j) :
-      Δ ⊢[PRAAx] neg (fourSiteRouted j) :=
-    .impI ((routed_not_balanced Prf.hyp0).impE hb.wk)
+  have hres := four_site_c_residues w_c a_c j hw hrouted hnonrouted
+  have hmod : Γ ⊢[PRAAx] rem c q' ≐ rem c q := congrAp2 remF (.eqRefl c) hq_eq
+  let t := multiply (natCode q') (fourSiteTarget j)
+  have hsr : Γ ⊢[PRAAx] scalarResidue three (four + four) t ≐
+      scalarResidue three (num 8) (multiply (natCode q) (fourSiteTarget j)) :=
+    scalar_residue_three_congr h44 (multiply_congr (natCode_congr hq_eq) (.eqRefl (fourSiteTarget j)))
+  have hsc_rem : Γ ⊢[PRAAx] rem c q' ≐ rem (scalarResidue three (four + four) t) q' :=
+    (hmod.eqTrans hres.andE₂.andE₁).eqTrans (hsr.eqSymm.eqTrans
+      (Division.div_mod_of_lt posq' (scalar_residue_lt three (four + four) t prime_three)).andE₂.eqSymm)
+  have hvec := coeff_scale_residue q' (num 32) c (scalarResidue three (four + four) t)
+    (coeffUnit q' (num 32) R S) hq1' hsc_rem
+  exact .andI hres.andE₁ (.andI (hread_l.eqTrans (entry_congr hvec (.eqRefl l)))
+    (hread_0.eqTrans (hmod.eqTrans hres.andE₂.andE₂)))
 
 end FourSiteAll35NormalizedRead
 

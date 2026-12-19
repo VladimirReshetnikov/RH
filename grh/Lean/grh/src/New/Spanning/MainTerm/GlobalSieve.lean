@@ -838,7 +838,10 @@ lemma boundsDecay_prod [S.IsAdmissible] :
       (∏ v, dampedPower (𝔰.k - 𝔰.n ^ 7) ‖c v / S.frameScaleSq v a * Φ v y‖⁻¹) *
         (√(genIndex (ratToPlaces T y)) ^ (𝔰.k - 𝔰.n ^ 7) / denomIndex O (ratToPlaces T y) ^ 3) ≤
       ∏ v, |x v| ^ (𝔰.k - 𝔰.n ^ 7) * S.b ^ 𝔰.n ^ 9 := by
-    grw [S.sum_frequencies_le T B _ X _ x (by bound) lower upper hX₀ hXT, hB]
+    refine (S.sum_frequencies_le T B (𝔰.k - 𝔰.n ^ 7) X (fun v ↦ c v / S.frameScaleSq v a) x
+      (one_le_pow₀ (one_le_pow₀ hb)) lower upper hX₀ hXT).trans ?_
+    exact prod_le_prod₀ (fun _ _ ↦ by positivity) fun v _ ↦
+      mul_le_mul_of_nonneg_left hB (by positivity)
   -- Take the constants out of the sum; after the bound for it the two sides are equal.
   simp_rw [ratPoint, frequencyDecay, prod_mul_distrib, mul_assoc, ← mul_sum, ← mul_assoc, ← sum_mul]
   grw [h_sum]
@@ -1043,8 +1046,14 @@ lemma sum_globalWeight_le [S.IsAdmissible] {A : Finset Eˣ}
       (fun p hp ↦ S.isIntegral_headProduct_and_norm_le T hA hi (mem_filter.1 hp).2)
       headProduct_injective.injOn
   have h_base : 1 + 2 * S.b ^ (120 * 𝔰.n ^ 2) ≤ S.b ^ (120 * 𝔰.n ^ 2 + 1) := by
-    rw [pow_succ S.b]
-    nlinarith [S.thousand_le_b, one_le_pow₀ hb (n := 120 * 𝔰.n ^ 2)]
+    let w := S.b ^ (120 * 𝔰.n ^ 2)
+    have hw : 1 ≤ w := one_le_pow₀ hb
+    have h₃ : 3 ≤ S.b := le_trans (by norm_num) S.thousand_le_b
+    calc
+      _ ≤ w + 2 * w := add_le_add hw le_rfl
+      _ = w * 3 := by ring
+      _ ≤ w * S.b := mul_le_mul_of_nonneg_left h₃ (zero_le_one.trans hw)
+      _ = _ := (pow_succ S.b (120 * 𝔰.n ^ 2)).symm
   calc
     _ = ∑ p ∈ P, S.globalWeight T i (S.scaledHead T p 1) := (sum_filter_ne_zero univ).symm
     _ ≤ #P * S.b ^ (120 * 𝔰.n ^ 8 * numInfPlaces E * i) := by
@@ -1055,9 +1064,10 @@ lemma sum_globalWeight_le [S.IsAdmissible] {A : Finset Eˣ}
       exact one_le_pow₀ hb
     _ ≤ _ := by
       rw [← pow_mul, ← pow_add]
-      gcongr
-      obtain ⟨m, hm⟩ : ∃ m : ℕ, 𝔰.ϱ = 10 ^ 5 + m := exists_add_of_le S.ten_pow_five_le_varrho
-      simp only [Shape.n, hm]
+      refine pow_le_pow_right₀ hb ?_
+      have hn : 2 ≤ 𝔰.n := le_trans (by norm_num) (S.ten_pow_five_le_varrho.trans 𝔰.ϱ.le_succ)
+      obtain ⟨m, hm⟩ := exists_add_of_le hn
+      rw [hm]
       lia
 
 /-- For `i ≤ ϱ`, the product of the first `i` constants of Poisson summation is at least
@@ -1163,10 +1173,15 @@ theorem sieve [S.IsAdmissible] {A : Finset Eˣ}
   let massBound : ℝ := (∏ v, (1 + S.b⁻¹ ^ 10) / (S.besselSystem v).deg) * mass_T
   let Γ : ℝ := S.b ^ (400 * 𝔰.n ^ 9 * numInfPlaces E)
   let ε : ℝ := S.decayConst * S.b ^ (2002 * 𝔰.n ^ 9 * numInfPlaces E)
+  let γ (z : ℂ) := 𝔰.scaledVolumeRatio * S.b ^ (2000 * 𝔰.n ^ 9) *
+    dampedPower (𝔰.k - 𝔰.n ^ 7) ‖z‖⁻¹
   have K : S.IsGlobalSieveSystem T 𝔰.ϱ J massBound (S.globalWeight T) fun ξ ↦
-      (∏ v, 𝔰.scaledVolumeRatio * S.b ^ (2000 * 𝔰.n ^ 9) * dampedPower (𝔰.k - 𝔰.n ^ 7) ‖ξ.1 v‖⁻¹) *
-        S.frequencyDecay T ξ.2 :=
-    hJ_T.pi fun v ↦ (S.besselSystem v).hasLocalBounds.1
+      (∏ v, γ (ξ.1 v)) * S.frequencyDecay T ξ.2 :=
+    hJ_T.pi (τ := InfinitePlace E) (ι' := fun z ↦ z⁻¹.1)
+      (J' := fun v ↦ (S.besselSystem v).bandLimit)
+      (B₀' := fun v ↦ (1 + S.b⁻¹ ^ 10) / (S.besselSystem v).deg)
+      (Λ' := headWeight (S.b ^ (60 * 𝔰.n ^ 2)) (𝔰.n ^ 6)) (γ := fun _ ↦ γ)
+      fun v ↦ (S.besselSystem v).hasLocalBounds.1
   have hx (v : InfinitePlace E) (p : Fin 𝔰.ϱ → A) (t : Eˣ) :
       (·.1 v) ∘ S.scaledHead T p t = x v p t := rfl
   have hy (p : Fin 𝔰.ϱ → A) (t : Eˣ) : (·.2) ∘ S.scaledHead T p t = y p t := by

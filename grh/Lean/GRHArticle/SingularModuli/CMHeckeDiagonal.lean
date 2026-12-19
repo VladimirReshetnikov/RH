@@ -66,9 +66,8 @@ theorem modularInvariant_heckeShift_of_form (D p : ℕ+) (f : FormCoefficients)
         rw [hc₁, hc₀, hc₂]
         ring
       _ = 0 := by rw [hroot, mul_zero]
-  have hden : (c : ℂ) * (z : ℂ) + (d : ℂ) ≠ 0 := by
-    have hh := denom_ne_zero (Matrix.SpecialLinearGroup.mapGL ℝ g) z
-    simpa [denom, g, modularMatrix, Matrix.SpecialLinearGroup.mapGL] using hh
+  have hden : (c : ℂ) * (z : ℂ) + (d : ℂ) ≠ 0 :=
+    denom_ne_zero (Matrix.SpecialLinearGroup.mapGL ℝ g) z
   have hp : ((p : ℝ) : ℂ) ≠ 0 := by
     exact_mod_cast (show (0 : ℝ) < p by positivity).ne'
   have hshift : heckeShiftPoint p t z = g • z := by

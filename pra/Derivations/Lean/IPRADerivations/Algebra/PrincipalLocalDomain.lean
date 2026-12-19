@@ -46,7 +46,7 @@ theorem normal_of_principal_residue [IsNoetherianRing L] [IsLocalRing L] [IsDoma
     rintro ⟨b, rfl⟩ hx
     exact (hx.map π).ne_zero (by rw [map_mul, zero, zero_mul])
   haveI : IsPrincipalIdealRing L :=
-    ((tfae_of_isNoetherianRing_of_isLocalRing_of_isDomain L).out 4 0).mp principal
+    ((tfae_of_isNoetherianRing_of_isLocalRing_of_isDomain L).out 5 1).mp principal
   infer_instance
 
 #print axioms noetherian_of_fractions

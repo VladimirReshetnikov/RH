@@ -173,7 +173,8 @@ theorem integerSmoothUpperOptimization_sub_integerPrimeSquareTail_le_integerUppe
       integerUpperDensitySupremum integral := by
   unfold integerSmoothUpperOptimization
   exact smoothPrefixWeightedSum_sub_le_integerUpperDensitySupremum integral Y
-    (Set.Subset.rfl) (fun _ h ↦ h.1) (fun _ h ↦ h.2) (hasNaturalDensity_integerRoughNumbers Y)
+    (R := integerSquarefreeRoughNumbers Y) Set.Subset.rfl (fun _ h ↦ h.1) (fun _ h ↦ h.2)
+    (hasNaturalDensity_integerRoughNumbers Y)
     (densityUpTo_roughOptimalPrefix_le_squarefree_add_tail integral Y)
 
 end GRHArticle.ProgressionFree

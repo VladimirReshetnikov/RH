@@ -316,11 +316,13 @@ lemma comparisonOp_mem_integralForms {j : D.LiftIndex} {ϑ : D.Twist} {l : ℕ} 
     · subst b'
       have h := h_inv ((δ b.2)⁻¹) ((hookNumberMinus j : ℂ) • H k)
       simp only [inv_inv] at h
-      simp only [e, Pi.single_eq_same, h]
+      have he : e b k b = u (δ b.2)⁻¹ ((hookNumberMinus j : ℂ) • H k) := by simp [e]
+      rw [he, h]
       change ‖ι'.ιₚ ((hookNumberMinus j : ℂ) * ((fockPairing ℤ _ _ : ℤ) : ℂ))‖ ≤ 1
       rw [← Int.cast_mul, map_intCast]
       apply norm_intCast_le_one
-    · simp only [e, Pi.single_eq_of_ne hb, map_zero]
+    · have he : e b k b' = 0 := by simp [e, hb]
+      rw [he, map_zero]
       change ‖ι'.ιₚ 0‖ ≤ 1
       simp
   let z := (glue j ϑ).adjoint φ

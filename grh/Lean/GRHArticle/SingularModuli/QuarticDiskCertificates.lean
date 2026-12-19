@@ -65,8 +65,8 @@ private theorem norm_natCast_eq_rpow_of_factor {p m v u : ℕ} [hp : Fact (Nat.P
   have hpv : p ^ v ≠ 0 := pow_ne_zero _ hp.out.ne_zero
   have hm : m ≠ 0 := h ▸ mul_ne_zero hpv hu₀
   have hv : padicValNat p m = v := by
-    rw [h, padicValNat.mul hpv hu₀, padicValNat.prime_pow,
-      padicValNat.eq_zero_of_not_dvd hu, Nat.add_zero]
+    rw [h, Nat.padicValNat_def, Nat.multiplicity_mul hpv hu₀, Nat.multiplicity_prime_pow,
+      multiplicity_eq_zero_of_not_dvd hu, Nat.add_zero]
   rw [padicComplex_norm_natCast m hm, hv, Real.rpow_neg_natCast]
 
 private theorem rpow_weight_domination {q r v w : ℝ} (hq : 1 < q) (d : ℕ)

@@ -299,8 +299,14 @@ lemma IsEigenQuotient.exists_sum_baseChange_eq_zero_of_jump_eq_zero [Fintype ι]
   obtain ⟨h_equiv, h_span, -, h_univ⟩ := h
   let Φ (v : ℤ) (L : List σ) :
       End (PadicAlgCl ℓ) (∀ i, hodgeTateMaps (ρ i) (toAlgHom ..) v) :=
-    piMap fun i ↦ hodgeTateMaps.pull (L.map (T i)).prod
-      (by simp [← End.mul_apply, (Commute.list_prod_left ..).eq, *])
+    piMap fun i ↦ hodgeTateMaps.pull (L.map (T i)).prod (by
+      refine Filter.Eventually.of_forall fun g x ↦ ?_
+      have h_comm : Commute (L.map (T i)).prod (ρ i g) := by
+        apply Commute.list_prod_left
+        intro t ht
+        obtain ⟨s, -, rfl⟩ := List.mem_map.mp ht
+        exact hTρ i s g
+      exact LinearMap.congr_fun h_comm.eq x)
   have h_alg : Algebra.IsAlgebraic ℤ_[ℓ] ℚ_[ℓ] := IsLocalization.isAlgebraic ℚ_[ℓ] ℤ_[ℓ]⁰
   have h_no_eigen (f : ∀ i : ι, hodgeTateMaps (ρ i) (toAlgHom ℤ_[ℓ] ℚ_[ℓ] ℂ_[ℓ]) u)
       (hf : ∀ s : σ, Φ u [s] f = (a ∘ θ) s • f) : f = 0 := by

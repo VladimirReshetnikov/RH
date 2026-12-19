@@ -195,11 +195,11 @@ theorem exists_isIntegralOff_toPlaces_eq (y : U (S.latticeMiddle (LocProd T)).sp
     have h_left (M : Matrix 𝔰.BesselIndex 𝔰.BesselIndex (LocProd T)) :
         φ (J.map (evalPlaces T) * M) = J * φ M := by
       ext i j : 1
-      simp only [hφ, mul_apply, _root_.map_sum, Matrix.map_apply, adeleOfLocal_evalPlaces_mul]
+      simp only [hφ, Matrix.mul_apply, _root_.map_sum, Matrix.map_apply, adeleOfLocal_evalPlaces_mul]
     have h_right (M : Matrix 𝔰.BesselIndex 𝔰.BesselIndex (LocProd T)) :
         φ (M * J.map (evalPlaces T)) = φ M * J := by
       ext i j : 1
-      simp only [hφ, mul_apply, _root_.map_sum, Matrix.map_apply, mul_comm (M _ _),
+      simp only [hφ, Matrix.mul_apply, _root_.map_sum, Matrix.map_apply, mul_comm (M _ _),
         mul_comm (adeleOfLocal T _), adeleOfLocal_evalPlaces_mul]
     have h_star (M : Matrix 𝔰.BesselIndex 𝔰.BesselIndex (LocProd T)) : φ Mᴴ = (φ M)ᴴ := by
       ext i j : 1
@@ -286,9 +286,12 @@ lemma exists_isAddHaarMeasure_skewAdjoint {i τ : LocProd T} (hi : i ∈ O) (hτ
   -- The map `π` is onto and `π ⁻¹' O = B ×ˢ B`, for `B` the set of integral skew elements. So it
   -- takes `ν.prod ν` to the Haar measure that gives `O` mass one.
   let B : Set (skewAdjoint (LocProd T)) := {b : skewAdjoint (LocProd T) | b.val ∈ O}
+  have hB : IsOpen B := isOpen_O.preimage_val
+  have h0 : (0 : skewAdjoint (LocProd T)) ∈ B := by
+    change (0 : LocProd T) ∈ O
+    exact O.zero_mem
   let ν : Measure (skewAdjoint (LocProd T)) :=
-    addHaarMeasure ⟨⟨B, isCompact_O.preimage_val isClosed_skewAdjoint⟩, 0,
-      isOpen_O.preimage_val.interior_eq.ge O.zero_mem⟩
+    addHaarMeasure ⟨⟨B, isCompact_O.preimage_val isClosed_skewAdjoint⟩, 0, hB.interior_eq.ge h0⟩
   have hν : ν B = 1 := addHaarMeasure_self
   let π : skewAdjoint (LocProd T) × skewAdjoint (LocProd T) →+ LocProd T :=
     .mk' (fun p ↦ τ * i * p.1.val + p.2.val) fun p q ↦ by simp [mul_add, add_add_add_comm]
@@ -310,7 +313,7 @@ lemma exists_isAddHaarMeasure_skewAdjoint {i τ : LocProd T} (hi : i ∈ O) (hτ
       mem_of_eq_of_mem h_trace (mul_mem (neg_mem hi) (add_mem hx (IsStarStable.star_mem hx)))
     exact ⟨ha, (add_mem_cancel_left (mul_mem (mul_mem hτ hi) ha)).1 hx⟩
   have h_map : (ν.prod ν).map π = volume := by
-    simpa [h_pre, SemilocalField.volume_O, hν] using measure_smul_map_restrict_eq_smul_neg
+    simpa [h_pre, Set.inter_univ, SemilocalField.volume_O, hν] using measure_smul_map_restrict_eq_smul_neg
       (ν.prod ν) volume (by measurability) .univ h_lift isCompact_O.measurableSet
   exact ⟨ν, inferInstance, hν, by fun_prop, h_map⟩
 
@@ -342,8 +345,9 @@ lemma exists_plancherel_kernel {ψ : AddChar (LocProd T) ℂ}
   · simp [G, integrable_indicator_iff, isCompact_O.measurableSet, Pi.one_def, volume_O]
   · calc
       _ = ∫⁻ z : LocProd T, (O : Subring (LocProd T)).carrier.indicator 1 z := by
-        simp_rw [h_transform]
-        simp [G, indicator_apply, apply_ite enorm, apply_ite Complex.ofReal]
+        refine lintegral_congr fun z ↦ ?_
+        rw [h_transform]
+        by_cases hz : z ∈ O <;> simp [G, indicator_apply, hz]
       _ ≤ 1 := (lintegral_indicator_one_le _).trans_eq volume_O
 
 section
@@ -386,8 +390,8 @@ lemma ofReal_genIndex_le_enorm_prod_sq (x : LocProd T) :
     _ ≤ ENNReal.ofReal (∏ w : T, (1 + √(‖x w‖⁻¹ - 1)) ^ 2) := by
       gcongr with w
       exact h_real _
-    _ ≤ ‖∏ w : T, (1 + √(‖x w‖⁻¹ - 1)) ^ 2‖ₑ := Real.ofReal_le_enorm _
-    _ = _ := by rw [Finset.prod_pow, enorm_pow]
+    _ ≤ ‖∏ w : T, (1 + √(‖x w‖⁻¹ - 1)) ^ 2‖ₑ := Real.ofReal_le_eNorm _
+    _ = _ := by rw [Finset.prod_pow, eNorm_pow]
 
 end
 
@@ -482,7 +486,9 @@ theorem isMulLeftInvariant_haar_inv [P : IntegralPlace (LocProd T)] :
   have h_int : π ⁻¹' unitaryLevel O 1 (S.latticeMiddle (LocProd T)).splitGram ∩ X =
       stdLevel E 𝔰.BesselIndex := by
     ext g
-    exact (and_comm.trans mem_latticeStabilizer_iff.symm).trans (Subgroup.le_normalizer hk _).symm
+    refine (and_comm.trans (mem_latticeStabilizer_iff (T := T) (x := c g)).symm).trans ?_
+    change k * g.val * k⁻¹ ∈ intGL 𝔰.BesselIndex (Ô E) ↔ g.val ∈ intGL 𝔰.BesselIndex (Ô E)
+    exact (Subgroup.mem_normalizer_iff.mp (Subgroup.le_normalizer hk) g.val).symm
   -- The measure `volume (stdLevel E _) • haar.inv` is left invariant, and `stdLevel E _` has volume
   -- one.
   have h_inv :

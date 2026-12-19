@@ -99,9 +99,11 @@ lemma integrable_slice (f : 𝒮 V) : Integrable fun x : p → 𝔸 E ↦ D.slic
     simpa [← ofReal_norm, Heisenberg.Rep.norm_map] using! hC (V.ϱ (D.lAdelic.mulVec x) f)
   refine ⟨by fun_prop, ?_⟩
   -- Unfold the integral into an integral over the quotient of sums over the lattice `E^p`.
+  have : VAddInvariantMeasure (New.ratVectors E p) (p → 𝔸 E) volume :=
+    ⟨fun c s _ ↦ measure_preimage_add volume (c : p → 𝔸 E) s⟩
   calc ∫⁻ x : p → 𝔸 E, ‖D.slice x f‖ₑ
     _ ≤ _ := (lintegral_addOrbitMeasure_lintegral (H := New.ratVectors E p) (ν := .count)
-        (D.continuous_slice f).enorm.measurable).ge
+        (D.continuous_slice f).eNorm.measurable).ge
     _ < ⊤ := by
       refine IsFiniteMeasure.lintegral_lt_top_of_bounded_to_ennreal _ ⟨C * ‖f‖₊, fun x ↦ ?_⟩
       -- The points of `ratVectors` are the `toAdele ∘ ξ`.

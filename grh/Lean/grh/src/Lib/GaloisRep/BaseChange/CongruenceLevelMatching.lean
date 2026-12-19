@@ -847,9 +847,10 @@ lemma exists_isBaseChangeLevel {H : Subgroup (Gf E n)} (hH : H.IsOpen) :
   -- `S₀` avoids the places at which `H` is maximal (`hS₀_good`), and `H` contains the integral
   -- points that are trivial on `S₀` (`hS₀_le`).
   obtain ⟨S₀, hS₀_good, hS₀_le⟩ := exists_inf_trivialOn_le hH
-  let A : Set (FinPlace E') := placesAbove E' {w | IsStepUnramifiedAt E' μ w ∧ w ∉ conjClosure S₀}
+  let T := {w | IsStepUnramifiedAt E' μ w ∧ w ∉ conjClosure S₀}
+  let A : Set (FinPlace E') := placesAbove E' T
   have hA_unram (u : FinPlace E') (hu : u ∈ A) : IsStepUnramifiedPlace μ u :=
-    isStepUnramifiedPlace_of_mem_placesAbove (fun w hw ↦ hw.left) hu
+    isStepUnramifiedPlace_of_mem_placesAbove (T := T) (fun w hw ↦ hw.left) hu
   have hA_off (u : FinPlace E') (hu : u ∈ A) : u.below E ∉ (S₀ : Set (FinPlace E)) := by
     rcases hu with ⟨-, h_notMem⟩ | ⟨-, h_notMem⟩
     · exact fun hS₀ ↦ h_notMem (.inl hS₀)

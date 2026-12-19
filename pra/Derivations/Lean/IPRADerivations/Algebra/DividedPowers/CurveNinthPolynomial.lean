@@ -26,7 +26,7 @@ theorem curve_rows_unique (a : R) (x y X Y : ℕ → R) (d : ℕ)
     ∀ i, i ≤ d → x i = X i ∧ y i = Y i := by
   intro i
   induction i using Nat.strong_induction_on with
-  | h i ih =>
+  | ind i ih =>
     intro hi
     cases i with
     | zero => exact ⟨hx,hy⟩

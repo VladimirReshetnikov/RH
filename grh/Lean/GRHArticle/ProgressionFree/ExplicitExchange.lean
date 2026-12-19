@@ -47,7 +47,7 @@ theorem explicitOneDigitExchange_strictNaturalDensityGain :
     ThreeGPFree (exchangedRankinSet 2 explicitOneDigitExchangeSatellites) ∧
     ∃ dR dE : ℝ, HasNaturalDensity rankinSet dR ∧
       HasNaturalDensity (exchangedRankinSet 2 explicitOneDigitExchangeSatellites) dE ∧ dR < dE := by
-  let S := explicitOneDigitExchangeSatellites
+  let S : Finset ℕ := explicitOneDigitExchangeSatellites
   have h₂ : 2 ∉ S := Finset.notMem_erase _ _
   have hS (p : ℕ) (hp : p ∈ S) : p.Prime :=
     Nat.prime_of_mem_primesLE (Finset.mem_of_mem_erase hp)

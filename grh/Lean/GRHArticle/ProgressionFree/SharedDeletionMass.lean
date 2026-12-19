@@ -34,6 +34,12 @@ private def oneRaised {ι : Type*} [DecidableEq ι] (b : ℕ) (q : ι) :
   ⟨fun n ↦ (n.1, raised b q n.2), fun a c h ↦ Prod.ext (congrArg (fun z : ℕ × (ι → ℕ) ↦ z.1) h)
     (by simpa [raised] using congrArg (fun z : ℕ × (ι → ℕ) ↦ z.2 q) h)⟩
 
+private theorem allBase_apply {ι : Type*} (b n : ℕ) :
+    allBase (ι := ι) b n = (n, fun _ ↦ b) := rfl
+
+private theorem oneRaised_apply {ι : Type*} [DecidableEq ι] (b : ℕ) (q : ι) (n : ℕ × ℕ) :
+    oneRaised b q n = (n.1, raised b q n.2) := rfl
+
 private def inserted {ι : Type*} [DecidableEq ι] (b : ℕ) : ι ↪ (ℕ × (ι → ℕ)) :=
   ⟨fun q ↦ (b+1, raised b q (b+1)), fun q r he ↦ by
     by_contra h
@@ -108,12 +114,12 @@ theorem sharedDeletionPatternMass_sub {ι : Type*} [Fintype ι] [DecidableEq ι]
       obtain ⟨⟨n,a⟩,hm,he⟩ := mem_map.mp h
       obtain ⟨hn,ha⟩ := mem_product.mp hm
       rw [← he]
-      exact ⟨hn, by simpa [oneRaised,raised] using ha, fun r hr ↦ by simp [oneRaised,raised,hr]⟩
+      exact ⟨hn, by simpa [oneRaised_apply,raised] using ha, fun r hr ↦ by simp [oneRaised_apply,raised,hr]⟩
     · rintro ⟨hn,ha,hr⟩
       refine mem_map.mpr ⟨(v.1,v.2 q), mem_product.mpr ⟨hn,ha⟩, Prod.ext rfl (funext fun p ↦ ?_)⟩
       by_cases hp : p = q
-      · subst p; simp [oneRaised,raised]
-      · simp [oneRaised,raised,hp,hr p hp]
+      · subst p; simp [oneRaised_apply,raised]
+      · simp [oneRaised_apply,raised,hp,hr p hp]
   have hh (a : ℕ) (ha : a ∈ H') : b+2 ≤ a := (mem_filter.mp ha).2
   have hR : R ⊆ T := by
     intro v hv
@@ -175,12 +181,12 @@ theorem sharedDeletionPatternMass_sub {ι : Type*} [Fintype ι] [DecidableEq ι]
     exact hskip (mem_exponentsBelow.mp hh.1).1
   have hA_sum : ∑ v ∈ A, f v = W * J := by
     rw [show A = H.map (allBase b) from rfl, sum_map]
-    simp only [f, exactPatternWeight, allBase, Function.Embedding.coeFn_mk, ← sum_mul]
+    simp only [f, exactPatternWeight, allBase_apply, ← sum_mul]
     exact mul_comm _ _
   have hB_sum (q : ι) :
       ∑ v ∈ B q, f v = W * J * ∑ a ∈ H', u q^(a-b) := by
     rw [show B q = (H ×ˢ H').map (oneRaised b q) from rfl, sum_map, sum_product]
-    simp only [f, exactPatternWeight, oneRaised, Function.Embedding.coeFn_mk]
+    simp only [f, exactPatternWeight, oneRaised_apply]
     calc
       _ = ∑ n ∈ H, ∑ a ∈ H', (W * w^n) * u q^(a-b) := by
         apply sum_congr rfl

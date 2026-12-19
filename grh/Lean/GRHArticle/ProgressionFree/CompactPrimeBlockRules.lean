@@ -19,7 +19,7 @@ open scoped Classical BigOperators
 
 /-- The allowable range of a prime reciprocal, including zero for
 a prime that tends to infinity. -/
-abbrev PrimeWeightInterval : Set ℝ :=
+noncomputable abbrev PrimeWeightInterval : Set ℝ :=
   Set.Icc (0 : ℝ) (1/2)
 
 /-- The exponent vectors accepted by a membership code. -/
@@ -78,7 +78,7 @@ theorem continuous_reciprocalExponentMass_code (ι : Type*) [Fintype ι] :
     · rw [show f z v = reciprocalExponentWeight (fun p ↦ (z.1 p).val) v by
         exact Set.indicator_of_mem (show v ∈ exponentRuleOfCode z.2 from hz) _]
       unfold W reciprocalExponentWeight
-      exact prod_le_prod (fun p _ ↦ pow_nonneg (z.1 p).property.1 _)
+      exact prod_le_prod₀ (fun p _ ↦ pow_nonneg (z.1 p).property.1 _)
         (fun p _ ↦ pow_le_pow_left₀ (z.1 p).property.1 (z.1 p).property.2 _)
     · rw [show f z v = 0 by
         exact Set.indicator_of_notMem (show v ∉ exponentRuleOfCode z.2 from hz) _]

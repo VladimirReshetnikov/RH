@@ -705,8 +705,7 @@ lemma pow_mul_mul_rootDiscr_pow_le_tailScale (S : Filling E 𝔰) [S.IsAdmissibl
       exact IsAdmissible.N_le
     _ ≤ (S.b ^ (250 * 𝔰.k)) ^ numInfPlaces E := by
       rw [← pow_mul, ← pow_add]
-      gcongr
-      exact S.one_le_b
+      exact pow_le_pow_left₀ (pow_nonneg hb.le _) (pow_le_pow_right₀ S.one_le_b h_exponent) _
     _ = (S.b ^ (𝔰.k * numInfPlaces E)) ^ 250 := by ring
     _ = S.tailScale ^ 1000 := by rw [← tailScale_pow_four, ← pow_mul]
 

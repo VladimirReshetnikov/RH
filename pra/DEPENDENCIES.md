@@ -7,6 +7,13 @@ search path to identify the closure of a package or endpoint.
 
 ## Active source roots
 
+RH builds `ConciseIPRA` and `IPRADerivations` with [Lean](../lean-toolchain)
+and [Mathlib](../lakefile.toml) `v4.36.0`. The [manifest](../lake-manifest.json)
+records the resolved dependency revisions. ProveIt builds `IPRABridge`
+against its own pinned revision of RH.
+
+## ProveIt import inventory
+
 From the ProveIt repository root, run [the import checker](Bridge/check-import-closure.lean) with no arguments
 to enforce the portable and Foundation boundary checks. Pass explicit
 module names to inspect their source paths, direct imports, and transitive
@@ -20,7 +27,7 @@ lake env lean --run .lake/packages/RH/Logic/PrimitiveRecursiveArithmetic/Bridge/
   BoundedPAConsistency BoundedZFCConsistency ZFCinPA.ModelCodedFreeRenaming
 ```
 
-The root Lake configuration uses the providers in
+The ProveIt measurements below used the providers in
 [`lakefile.toml`](https://github.com/VladimirReshetnikov/ProveIt/blob/main/lakefile.toml), Lean `v4.32.0`, Mathlib at
 `81a5d257c8e410db227a6665ed08f64fea08e997`, and the
 Foundation submodule at `32e1a0956a8622fad067328ca1959729a7634428`.

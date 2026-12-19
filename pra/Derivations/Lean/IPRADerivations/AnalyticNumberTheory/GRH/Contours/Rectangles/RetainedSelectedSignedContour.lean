@@ -230,16 +230,15 @@ theorem selected_signed_fold_error (p y h q ordinal J k H N M a b A B : PTm n) (
   have eResidue := selected_residue_fold_error p y h q ordinal J k N M a b e hy hh hN hM
   let bLead := readGaussian (leading (sndT T) q (fstT T) J k) e
   let cap : ℝ := 1+‖bLead‖+(2+termValue H e)+(∑ i ∈ ids, ‖α i‖)
-  have cap_pos : 0 < cap := by
-    dsimp only [cap]
-    linarith only [norm_nonneg bLead, Finset.sum_nonneg fun i (_ : i ∈ ids) => norm_nonneg (α i),
-      Nat.cast_nonneg (α := ℝ) (termValue H e)]
-  have hCap : 0 < 1/(8*cap^(ids.card+1)) := one_div_pos.2 (mul_pos (by norm_num) (pow_pos cap_pos _))
   have hRight (v : ℝ) (hv : v ∈ Icc (-t) t) (i : ℕ) (hi : i ∈ ids) : eulerPoint v ≠ α i := fun he => by
     have clear : 1/(8*cap^(ids.card+1)) ≤ ‖eulerPoint v-α i‖ :=
       split_root_clearance q ordinal J k H e valid hq ho hH hk hs v ⟨(neg_le_neg htH).trans hv.1, hv.2.trans htH⟩ i hi
     rw [he, sub_self, norm_zero] at clear
-    exact not_le_of_gt hCap clear
+    clear_value ids α bLead
+    refine not_le_of_gt ?_ clear
+    have hsum : 0 ≤ ∑ l ∈ ids, ‖α l‖ := Finset.sum_nonneg fun _ _ => norm_nonneg _
+    unfold cap
+    positivity
   have no_boundary (i : ℕ) (hi : i ∈ ids) : α i ∉ boundary c 2 (-t) t := fun hz => by
     have live : i < termValue (length R) e := Finset.mem_range.1 hi
     have him : (α i).im = (readGaussian (entry R (num i)) e).im := by

@@ -926,7 +926,7 @@ private def evalNormAt (ids : Array Ident) : TacticM Unit := do
     if ids.isEmpty then
       evalTactic (← `(tactic|
         simp (config := { failIfUnchanged := false }) only [
-          ipra_defs, LeanProofs.IPRA.sl_def,
+          ipra_defs, LeanProofs.IPRA.sl,
           LeanProofs.IPRA.Q.mk_add, LeanProofs.IPRA.Q.mk_mul, LeanProofs.IPRA.Q.mk_succ,
           LeanProofs.IPRA.Q.mk_zero, LeanProofs.IPRA.Q.mk_one, LeanProofs.IPRA.Q.mk_num,
           map_add, map_mul, map_one, map_zero, map_natCast, map_ofNat,
@@ -934,7 +934,7 @@ private def evalNormAt (ids : Array Ident) : TacticM Unit := do
     else
       evalTactic (← `(tactic|
         simp (config := { failIfUnchanged := false }) only [
-          ipra_defs, LeanProofs.IPRA.sl_def,
+          ipra_defs, LeanProofs.IPRA.sl,
           LeanProofs.IPRA.Q.mk_add, LeanProofs.IPRA.Q.mk_mul, LeanProofs.IPRA.Q.mk_succ,
           LeanProofs.IPRA.Q.mk_zero, LeanProofs.IPRA.Q.mk_one, LeanProofs.IPRA.Q.mk_num,
           map_add, map_mul, map_one, map_zero, map_natCast, map_ofNat,

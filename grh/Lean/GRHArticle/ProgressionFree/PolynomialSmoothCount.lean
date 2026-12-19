@@ -152,7 +152,7 @@ theorem coeff_smoothDegreeCountingSeries_eq_card (S : Finset (Polynomial F))
       nth_rw 1 [degreeGeometricSeries_unfold hd]
       rw [add_mul, one_mul, mul_assoc]
     induction n using Nat.strong_induction_on with
-    | h n hn =>
+    | ind n hn =>
       rw [he, map_add, PowerSeries.coeff_X_pow_mul', ih hs,
         card_supported_insert S hp hm hi]
       split_ifs with h

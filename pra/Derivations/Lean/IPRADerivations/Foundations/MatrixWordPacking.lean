@@ -15,7 +15,7 @@ open_ipra exports
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit)
-open LeanProofs.IPRA.Foundations.FiniteSetExponential (code code_lt ev_curry pair_lt pair_fst pair_snd)
+open LeanProofs.IPRA.Foundations.FiniteSetExponential (code_lt ev_curry pair_lt pair_fst pair_snd)
 
 set_option autoImplicit false
 set_option maxHeartbeats 270000
@@ -46,9 +46,9 @@ private theorem coordinate_body_at (cell : PTm 3) (M D x z : PTm k) :
 /-- Pack the live residue coordinates of a square matrix program at
 the original native width and order. -/
 def matrixWord (cell : PTm 3) (q D M x : PTm k) : PTm k :=
-  code (coordinateBody cell) (M*M*D) q (addressData M D x)
+  Foundations.FiniteSetExponential.code (coordinateBody cell) (M*M*D) q (addressData M D x)
 
-ipra_subst matrixWord [code, subst_ap2, subst_pairT, subst_addressData]
+ipra_subst matrixWord [Foundations.FiniteSetExponential.code, subst_ap2, subst_pairT, subst_addressData]
 
 /-- Its exact radix power bound at the original matrix width. -/
 theorem matrix_word_lt (cell : PTm 3) (q D M x : PTm k)

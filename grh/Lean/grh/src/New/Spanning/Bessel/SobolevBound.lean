@@ -557,7 +557,7 @@ lemma New.RealPlace.hasDerivWords_integral {𝔰 : Shape} {I : Type} [Fintype I]
     -- The entries of `Y = y⁻¹ * X t * y` bring the new factors of the weights.
     have Y_apply (a b : 𝔰.BesselIndex) :
         ψ i y * Y a b = ∑ c, ∑ d, coeff t ((a, b), c, d) * ψ (((a, b), c, d) :: i) y := by
-      simp only [Y, coeff, ψ_cons, InvMemClass.coe_inv, coe_units_inv, mul_apply, Finset.sum_mul,
+      simp only [Y, coeff, ψ_cons, InvMemClass.coe_inv, coe_units_inv, Matrix.mul_apply, Finset.sum_mul,
         Finset.mul_sum, Matrix.smul_apply, real_smul, ofReal_pow]
       congr! 2
       field

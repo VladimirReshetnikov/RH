@@ -99,9 +99,26 @@ theorem exists_stableProducts_eq_unit_mul_integers (a : Fin 𝔰.ϱ) (x y : T.G)
   have h_zero (w d : 𝔰.BesselIndex → A) :
       (∀ l : 𝔰.BesselIndex ⊕ 𝔰.BesselIndex, wt (.inl (eStar a)) < wt l → (w ⊕ᵥ d) l = 0) ↔
         IsOrthogonalBelow a w ∧ CongrBelow a w (w + d) := by
-    simp only [wt, IsOrthogonalBelow, CongrBelow, BesselIndex.level, Sum.forall, Sum.elim_inl,
-      Sum.elim_inr, Pi.add_apply]
-    grind
+    have h_diff (k : 𝔰.BesselIndex) :
+        wt (.inl (eStar a)) < wt (.inr k) ↔ a.val ≤ BesselIndex.level k := by
+      change 2 * 𝔰.ϱ - a.val < (if BesselIndex.level k < a.val then 0 else 2 * 𝔰.ϱ + 1) ↔ _
+      split <;> omega
+    constructor
+    · intro hz
+      refine ⟨fun b hb ↦ hz (.inl (eStar b)) ?_, fun k hk ↦ ?_⟩
+      · change 2 * 𝔰.ϱ - a.val < 2 * 𝔰.ϱ - b.val
+        omega
+      · have hd : d k = 0 := hz (.inr k) ((h_diff k).2 hk)
+        simp [hd]
+    · rintro ⟨hw, hwd⟩ (k | k) hk
+      · obtain b | (i | b) := k
+        · change 2 * 𝔰.ϱ - a.val < b.val at hk
+          omega
+        · change 2 * 𝔰.ϱ - a.val < 𝔰.ϱ at hk
+          omega
+        · change 2 * 𝔰.ϱ - a.val < 2 * 𝔰.ϱ - b.val at hk
+          exact hw b (by omega)
+      · simpa only [Pi.add_apply, add_eq_left, Sum.elim_inr] using hwd k ((h_diff k).1 hk)
   have h_alone : ∀ l : 𝔰.BesselIndex ⊕ 𝔰.BesselIndex,
       wt l = wt (.inl (eStar a)) → l = .inl (eStar a) := by
     simp only [wt, BesselIndex.level, Sum.forall, Sum.elim_inl, Sum.elim_inr, Sum.inl.injEq]

@@ -185,7 +185,11 @@ lemma Gf.mem_stdLevel_iff_of_supportedOn (hg : g ∈ supportedOn n S) :
 
 @[simp]
 lemma star_idem_conjClosure : star (idem S.conjClosure) = idem S.conjClosure := by
-  simp [star_idem, S.union_comm]
+  rw [star_idem]
+  apply congrArg idem
+  ext w
+  simp only [Set.conjClosure, Set.mem_preimage, Set.mem_union, star_star]
+  exact or_comm
 
 variable (n S) in
 /-- The endomorphism of the finite adelic unitary group that keeps the components at the places

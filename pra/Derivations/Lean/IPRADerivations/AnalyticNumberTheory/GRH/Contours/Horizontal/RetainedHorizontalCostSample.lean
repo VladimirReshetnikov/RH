@@ -288,6 +288,7 @@ theorem read_report_point (J R b Q i : PTm n) (top : Bool) (e : Fin n → ℕ)
     field_simp [hQr.ne',hMr.ne']
   have im_eq : (termValue U e : ℝ)/termValue S e = T := by
     simp only [U,S,T,height,eval_add,eval_mul,eval_numeral,Nat.cast_add,Nat.cast_mul,Nat.cast_ofNat]
+    clear_value M
     field_simp [hQr.ne',hMr.ne']
   change readGaussian (centered J ((Q+num 7*i)*M) S (if top then U else zero)
       (if top then zero else U)) e =

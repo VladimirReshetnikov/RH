@@ -72,6 +72,7 @@ theorem summable_norm_polynomialDeficitDifference {z : ℝ} (hz₀ : 0 ≤ z) (h
     simp [hB, hA, Real.norm_eq_abs, abs_of_nonneg hz₀,
       pow_nonneg hz₀ n]
 
+set_option maxRecDepth 16384 in
 /-- A positive convolution coefficient for the concrete witness at the fixed tilt. -/
 theorem polynomialDeficitDifference_exists_positive_convolution {H : ℕ → ℕ}
     (h0 : 0 < H 0)

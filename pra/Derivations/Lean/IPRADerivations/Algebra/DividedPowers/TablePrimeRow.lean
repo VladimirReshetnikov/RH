@@ -29,7 +29,7 @@ theorem row_zero_mul (h : Γ ⊢[PRAAx] le one c.N) (X Y : Carrier c) :
     row c zero h (X * Y) = row c zero h X * row c zero h Y := by
   induction X using table_ind c
   induction Y using table_ind c
-  rw [← of_table_mul, row_table,
+  rw [← of_table_mul, row_table c zero h,
     constant_table_congr c (table_mul_at_zero _ _ _ _ _ _ _ (table_modulus_pos c) h),
     constant_table_mul]
   rfl

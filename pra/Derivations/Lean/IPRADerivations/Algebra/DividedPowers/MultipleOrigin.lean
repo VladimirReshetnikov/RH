@@ -60,6 +60,12 @@ theorem zero_at_one (c : TableContext Γ) (Z : PTm n) (hz : Γ ⊢[PRAAx] entry 
     (jet_zero_at _ _ _ _ (Common.lt_succ_of_le (zero_le _))).eqSymm |>.eqTrans
     (entry_congr (.eqRefl _) i0.eqSymm))
 
+omit [Coefficients] [ModularCoefficients] in
+private theorem addition_at_origin {B : Type} [CommRing B] (a : B) {x y z w : B}
+    (hx : x = 0) (hy : y = 0) (hz : z = 0) (hw : w = 0) :
+    den x z ^ 2 * 0 = numX a x y z w ∧ den x z ^ 3 * 0 = numY a x y z w := by
+  simp [hx, hy, hz, hw, numX, numY]
+
 /-- Every multiple of the formal point has zero constant terms. -/
 theorem multiple_origin (c : TableContext Γ) (a j : PTm n) :
     Γ ⊢[PRAAx] originFm c.q c.F c.R c.S
@@ -89,10 +95,7 @@ theorem multiple_origin (c : TableContext Γ) (a j : PTm n) :
     have vU := zero_at_one (stepContext b _) _ hU
     have vT := zero_at_one (stepContext b _) _ hT
     exact map_addition (stepContext b _) (restrictJet (stepContext b _) one hb) _ _ _ _ _ 0 0 hb hU
-      (by
-        dsimp only
-        simp only [restrict_jet, vU, vT, g.1, g.2, den, numX, numY]
-        constructor <;> ring)
+      (addition_at_origin _ vU vT g.1 g.2)
 
 #print axioms origin_iff
 #print axioms zero_at_one

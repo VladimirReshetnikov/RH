@@ -71,7 +71,7 @@ coordinate word on the supplied images of the global basis. -/
 def sourceBasisWord (q d n W B : PTm k) : PTm k :=
   code coordinateBody d q (pairT n (input q d W B))
 
-ipra_subst sourceBasisWord [code, subst_ap2, subst_pairT, subst_input]
+ipra_subst sourceBasisWord [Foundations.FiniteSetExponential.code, subst_ap2, subst_pairT, subst_input]
 
 theorem source_basis_word_lt (q d n W B : PTm k) (hq : Γ ⊢[PRAAx] le one q) :
     Γ ⊢[PRAAx] lt (sourceBasisWord q d n W B) (pw q d) :=

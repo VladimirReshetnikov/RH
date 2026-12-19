@@ -99,17 +99,19 @@ end LeanProofs.IPRA
 /-- Prove `Nonneg Γ z` for `z` built from slacks `sl h`, values of terms and numerals by `+`, `*` and
 natural powers. -/
 macro "ipra_nonneg" : tactic =>
-  `(tactic| repeat (with_reducible first
-      | exact LeanProofs.IPRA.nn_sl _
-      | exact LeanProofs.IPRA.nn_term _
-      | exact LeanProofs.IPRA.nn_one
-      | exact LeanProofs.IPRA.nn_zero
-      | exact LeanProofs.IPRA.nn_ofNat _
-      | exact LeanProofs.IPRA.nn_natCast _
-      | assumption
-      | apply LeanProofs.IPRA.nn_add
-      | apply LeanProofs.IPRA.nn_mul
-      | apply LeanProofs.IPRA.nn_pow))
+  -- Match numerals and arithmetic before allowing the slack rule to unfold them.
+  `(tactic| repeat (first
+      | with_reducible first
+          | exact LeanProofs.IPRA.nn_term _
+          | exact LeanProofs.IPRA.nn_one
+          | exact LeanProofs.IPRA.nn_zero
+          | exact LeanProofs.IPRA.nn_ofNat _
+          | exact LeanProofs.IPRA.nn_natCast _
+          | assumption
+          | apply LeanProofs.IPRA.nn_add
+          | apply LeanProofs.IPRA.nn_mul
+          | apply LeanProofs.IPRA.nn_pow
+      | exact LeanProofs.IPRA.nn_sl _))
 
 /-- `ipra_le z` derives `Γ ⊢ le a b` from the certificate `z`, a combination of slacks `sl h` of derived
 inequalities with coefficients that are values of terms, such that `ι b − ι a = z` is a ring identity.
@@ -124,18 +126,17 @@ syntax "ipra_le " term " using " tacticSeq : tactic
 macro_rules
   | `(tactic| ipra_le $z) => `(tactic| (
       refine LeanProofs.IPRA.le_of_comb $z ?_ ?_
-      · (try simp only [LeanProofs.IPRA.sl_def]); (try ipra_simps); ring
+      · (try simp only [LeanProofs.IPRA.sl]) <;> (try ipra_simps) <;> ring
       · ipra_nonneg))
   | `(tactic| ipra_le $z with $e) => `(tactic| (
       refine LeanProofs.IPRA.le_of_comb $z ?_ ?_
-      · (try simp only [LeanProofs.IPRA.sl_def]); (try ipra_simps)
-        first
+      · (try simp only [LeanProofs.IPRA.sl]) <;> (try ipra_simps) <;> first
           | linear_combination ($e) | linear_combination -($e)
           | linear_combination (norm := ipra_close) ($e) | linear_combination (norm := ipra_close) -($e)
       · ipra_nonneg))
   | `(tactic| ipra_le $z using $tac) => `(tactic| (
       refine LeanProofs.IPRA.le_of_comb $z ?_ ?_
-      · (try simp only [LeanProofs.IPRA.sl_def]); (try ipra_simps); ($tac)
+      · (try simp only [LeanProofs.IPRA.sl]) <;> (try ipra_simps) <;> ($tac)
       · ipra_nonneg))
 
 namespace LeanProofs.IPRA
@@ -148,8 +149,16 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-! ## Checks of the certificate tactics -/
 
+-- Looking for a slack before recognizing the numeral used to hit the default recursion limit.
+example {a b : PTm n} (h : Γ ⊢[PRAAx] le a b) : Nonneg Γ (64 * sl h + 313) := by
+  ipra_nonneg
+
 example {a b c : PTm n} (h₁ : Γ ⊢[PRAAx] le a b) (h₂ : Γ ⊢[PRAAx] le b c) : Γ ⊢[PRAAx] le a c := by
   ipra_le sl h₁ + sl h₂
+
+-- The slack argument can be a proof of a defined relation, e.g. strict order.
+example {a b : PTm n} (h : Γ ⊢[PRAAx] lt a b) : Γ ⊢[PRAAx] le (PTm.succ a) b := by
+  ipra_le sl h
 
 example {a b c d : PTm n} (h₁ : Γ ⊢[PRAAx] le a b) (h₂ : Γ ⊢[PRAAx] le c d) :
     Γ ⊢[PRAAx] le (a * c) (b * d) := by

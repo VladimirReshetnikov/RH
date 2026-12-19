@@ -183,7 +183,8 @@ private lemma weilMatrixCoeff_finHeisenbergOp_eq_zero {m : Type} [Fintype m] [De
     ← ContinuousLinearMap.comp_apply (projOn _ ⊤),
     map_projOn_eq_const _ (projOn _ ⊤ ∘L finHeisenbergOp _ _ ∘L _) (c := 0), map_zero]
   simp [rep_apply_apply, stdLattice.mem_stdLattice, onHom_snd, Prod.mk_one_one,
-    finHeisenbergOp_finHeisenbergOp, matrixToVec, projOn_finHeisenbergOp, mem_integralBox]
+    finHeisenbergOp_finHeisenbergOp, matrixToVec, projOn_finHeisenbergOp, mem_integralBox,
+    Set.conjClosure]
   show ∀ u : m × n → 𝔸f E, (∀ (a : m) (b : n), u (a, b) ∈ Ô E) →
     (∀ (a : m) (b : n),
       -(z * x a b) +
@@ -331,8 +332,9 @@ private lemma frobValue_div_mul_heckeCoeff_eq_one {b : AutChar E} {c : InfiniteP
     (hb : b.HasWeight c 1) (s : ℕ) (w : FinPlace E) :
     w.q ^ s * frobValue 1 n w / b.frobValue (Fin (card n + s)) w *
       heckeCoeff (hb.toAlgebraic s s).val.fst ∅ w = 1 := by
+  have hq : (√w.q : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 (Real.sqrt_pos.2 (Nat.cast_pos.2 w.q_pos)).ne'
   simp [HasWeight.toAlgebraic, frobValue, w.coe_q_eq_sq_sqrt, HeckeChar.atUniformizer, heckeCoeff,
-    AutChar.spaceChar, zpow_sub₀, zpow_mul (_ : ℂ), field]
+    AutChar.spaceChar, zpow_sub₀ hq, zpow_mul (_ : ℂ), hq, field]
   -- What is left is a rearrangement of powers of `√q_w` and of `υ` at a uniformiser.
   ring
 
@@ -344,8 +346,11 @@ private lemma heckeCoeff_toAlgebraic_eq {b : AutChar E} {c : InfinitePlace E →
     (hb : b.HasWeight c 1) {s : ℕ} (w : FinPlace E) (l : Fin s) :
     heckeCoeff (hb.toAlgebraic (card n + s) (s - l)).val.fst ∅ w =
       w.q ^ (l : ℕ) * frobValue 1 n w * heckeCoeff (hb.toAlgebraic s s).val.fst ∅ w := by
+  have hq : (√w.q : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 (Real.sqrt_pos.2 (Nat.cast_pos.2 w.q_pos)).ne'
   simp [HasWeight.toAlgebraic, frobValue, w.coe_q_eq_sq_sqrt, HeckeChar.atUniformizer, heckeCoeff,
-    AutChar.spaceChar, zpow_add₀, zpow_sub₀, zpow_mul (_ : ℂ), field]
+    AutChar.spaceChar, zpow_add₀, zpow_sub₀ hq, zpow_mul (_ : ℂ), hq, field]
+  rw [zpow_sub₀ (pow_ne_zero 2 hq), zpow_natCast, zpow_natCast,
+    div_mul_cancel₀ _ (pow_ne_zero _ (pow_ne_zero 2 hq))]
 
 /-- Rallis' inner product formula makes the theta lift injective on forms of level `J`. Let `b` be
 a character of `U(1)` of weight `c`, `v` an edge from type `l` to type `l'` (`IsEdge`), `Ψ` sharp

@@ -105,7 +105,7 @@ private theorem bounded_products_error (S : Finset ℕ) (f g : ℕ → ℂ) (B :
       (fun _ hj => hg _ (below hj)) (fun _ hj => he _ (below hj))
     have rightNorm : ‖∏ j ∈ S, g j‖ ≤ ∏ j ∈ S, B j := by
       rw [norm_prod]
-      exact Finset.prod_le_prod (fun _ _ => norm_nonneg _) (fun j hj => hg j (below hj))
+      exact Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _) (fun j hj => hg j (below hj))
     have rightNonneg : 0 ≤ ∏ j ∈ S, B j := (norm_nonneg _).trans rightNorm
     have here := Finset.mem_insert_self p S
     rw [Finset.prod_insert hp, Finset.prod_insert hp, Finset.prod_insert hp, Finset.card_insert_of_notMem hp,

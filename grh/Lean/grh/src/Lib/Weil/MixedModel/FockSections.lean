@@ -203,12 +203,11 @@ lemma exists_norm_fourier_coherent_le {d : EuclideanSpace ℂ p → ℂ} (d_smoo
   -- The coherent state at `A x y` takes the value `exp (q ((y, w), x))` at `w`.
   obtain ⟨q, exp_q, q_smooth, q_homog⟩ := exists_smooth_exponent_coherent (ε' := ε') hA
   -- Non-stationary phase, for the functions `d x * exp (q (s, x) / a)`.
-  obtain ⟨C, hC⟩ : ∃ C : ℝ, ∀ (b : EuclideanSpace ℂ p) (s : (ι → ℂ) × (ι' → ℂ)) (a : ℂ) (D : ℝ),
-      ‖s‖ ≤ 1 → ‖a‖ ≤ 1 → a ≠ 0 → (∀ x ∈ tsupport d, ‖cexp (q (s, x) / a)‖ ≤ D) →
-        (‖a‖ * (1 + ‖b‖)) ^ M *
-          ‖FourierTransform.fourier (fun x ↦ d x * cexp (q (s, x) / a)) b‖ ≤ C * D :=
-    exists_pow_mul_norm_fourier_le d_supp M (d_smooth.comp contDiff_snd) q_smooth
-      fun _ _ ↦ image_eq_zero_of_notMem_tsupport
+  have hc : ContDiff ℝ ∞ (fun z : ((ι → ℂ) × (ι' → ℂ)) × EuclideanSpace ℂ p ↦ d z.2) :=
+    d_smooth.comp contDiff_snd
+  obtain ⟨C, hC⟩ := exists_pow_mul_norm_fourier_le (K := tsupport d)
+    (c := fun z ↦ d z.2) (q := q) d_supp M hc q_smooth
+    fun _ _ hx ↦ image_eq_zero_of_notMem_tsupport hx
   set m : ℕ := 2 * M + n
   refine ⟨C * (rexp (m ^ 2) * (1 + B) ^ m), fun y w b ↦ ?_⟩
   simp only [← exp_q]
@@ -276,11 +275,8 @@ lemma lintegral_fockMoment_realHeisenbergOp_fourier_ne_top {d : EuclideanSpace �
   let M : ℕ := r' + ⌈‖k‖⌉₊ * N
   let m : ℕ := 2 * M + (r + N)
   -- Non-stationary phase bounds the Fourier transform of the values of the coherent states.
-  obtain ⟨C, hC⟩ : ∃ C : ℝ, ∀ (y : ι → ℂ) (w : ι' → ℂ) (b : EuclideanSpace ℂ p),
-      (1 + ‖b‖) ^ M * (1 + ‖w‖) ^ (r + N) * ‖FourierTransform.fourier (fun x : EuclideanSpace ℂ p ↦
-        d x * (realHeisenbergOp (A x y) vacVector : fockSpace ε') w) b‖ ≤
-        C * (1 + ‖y‖) ^ (2 * M + (r + N)) :=
-    exists_norm_fourier_coherent_le d_smooth d_supp A_smooth M (r + N)
+  obtain ⟨C, hC⟩ :=
+    exists_norm_fourier_coherent_le (ε' := ε') d_smooth d_supp A_smooth M (r + N)
   -- A pointwise bound for the integrand of `(1 + ‖k b‖) ^ N * fockMoment N (Ĝ y b)`, which bounds
   -- the `N`-th moment of `realHeisenbergOp (k b) (Ĝ y b)`.
   have h_point (y : ι → ℂ) (b : EuclideanSpace ℂ p) (w : ι' → ℂ) :
@@ -313,7 +309,7 @@ lemma lintegral_fockMoment_realHeisenbergOp_fourier_ne_top {d : EuclideanSpace �
   refine (h_dom.hasFiniteIntegral.trans_le' ?_).ne
   -- `fockMoment N (realHeisenbergOp y v) ≤ (1 + ‖y‖) ^ N * fockMoment N v`, then compare the
   -- integrands.
-  grw [lintegral_prod _ h_dom.aestronglyMeasurable.enorm, fockMoment_realHeisenbergOp_le,
+  grw [lintegral_prod _ h_dom.aestronglyMeasurable.eNorm, fockMoment_realHeisenbergOp_le,
     (fockMoment_eq ..).le, lintegral_const_mul_le]
   gcongr with ⟨y, b⟩ w
   -- (`↓` moves the comparison to real numbers, where `h_point` lives, before the other lemmas)

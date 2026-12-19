@@ -51,7 +51,7 @@ theorem TwistedLattice.norm_det_completed_scale_short {V T J A : Type}
   let p : J ⊕ A → ℂ := Sum.elim (fun _ => σ u) (fun _ => 1)
   have hSplit : (Matrix.of (L.conjCoord σ ∘ Sum.elim (fun j => u • y j) z))ᵀ = X * Matrix.diagonal p := by
     ext i j
-    cases j <;> simp [X, p, Matrix.mul_diagonal, TwistedLattice.conjCoord,
+    cases j <;> simp [X, p, Matrix.mul_diagonal, Function.swap, TwistedLattice.conjCoord,
       Pi.smul_apply, smul_eq_mul, mul_comm]
   have hShape (G : Matrix L.Coord L.Coord ℂ) : (X * diagonal p)ᴴ * G * (X * diagonal p) =
       (diagonal p)ᴴ * (Xᴴ * G * X) * diagonal p := by

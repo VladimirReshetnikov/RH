@@ -123,6 +123,7 @@ theorem norm_eulerProduct_sub_trunc_lt {q : ℂ} (hq : ‖q‖ ≤ 1 / 200) (N :
     _ < 2 * (4 * (1 / 200 : ℝ) ^ (N + 1)) := mul_lt_mul_of_pos_left ht (by norm_num)
     _ = 8 / 200 ^ (N + 1) := by rw [div_pow, one_pow]; ring
 
+set_option maxRecDepth 4096 in
 /-- The 164-factor product enclosure from the class-polynomial verifier. -/
 theorem norm_eulerProduct_sub_trunc164_lt {q : ℂ} (hq : ‖q‖ ≤ 1 / 200) :
     ‖(∏' n : ℕ, (1 - q ^ (n + 1))) - (∏ n ∈ Finset.range 164, (1 - q ^ (n + 1)))‖ <

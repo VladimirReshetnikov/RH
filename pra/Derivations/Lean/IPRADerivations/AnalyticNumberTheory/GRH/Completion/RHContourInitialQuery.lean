@@ -73,7 +73,10 @@ theorem read (x v : PTm n) :
   rw [eq,den,eq',den']
   change Γ ⊢[PRAAx] raw w' e' d' c ≐ raw w e d v ⋏ square (b w' e' d' c) ≐ square (b w e d v) ⋏
     approx w' e' d' c r' ≐ approx w e d v r ⋏ square r' ≐ square r
-  ipra_split! <;> ipra_congr! with [hw,he,hd,hr,hv]
+  refine .andI ?_ (.andI ?_ (.andI ?_ (congrMul hr hr)))
+  · ipra_congr (raw (var 0) (var 1) (var 2) (var 3) : PTm 4) with [hw,he,hd,hv]
+  · ipra_congr (square (b (var 0) (var 1) (var 2) (var 3)) : PTm 4) with [hw,he,hd,hv]
+  · ipra_congr (approx (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5) with [hw,he,hd,hv,hr]
 
 theorem shared_long (q d b m e L : PTm 1) (x v : PTm n) :
     let h := fixed q d b m e

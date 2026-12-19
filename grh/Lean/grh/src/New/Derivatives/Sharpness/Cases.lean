@@ -591,7 +591,9 @@ lemma leastValLE_five_of_isNearPair (D : Data P) {p : ℕ} [Fact p.Prime] [Padic
           (padicValNat p (partnerDegree (P.partner D.towerExp p) Φ₀ e j x)! : ℝ)) := by
   rcases Φ₀.eq_empty_or_nonempty with rfl | ⟨τ, hτ⟩
   · -- Without near pairs, in particular for `p = d`, the degree is `0`.
-    simpa [powerDegree, partnerDegree] using leastValLE_zero
+    simpa [powerDegree, partnerDegree, Nat.padicValNat_def] using
+      (leastValLE_zero (p := p) (C := P.cmCurve) (μ := P.resolutionForms D.towerExp w)
+        (m := c) (n := 5))
   have h_inert : chiK P.d p = -1 := (he τ hτ).inert
   obtain ⟨ϖ, lam, hϖ, h_lam_unit, h_normal⟩ :=
     D.exists_hasNormalForm_resolutionForms (p := p) hw h_inert

@@ -89,7 +89,7 @@ theorem exists_bounded_chowlaSelbergUnit :
     calc
       _ ≤ ∑ _t : T, n := Finset.sum_le_sum fun t _ => by
         rw [Fintype.card_coe]
-        exact (Multiset.toFinset_card_le _).trans ((card_roots' _).trans_eq natDegree_X_pow_sub_C)
+        exact (Multiset.toFinset_card_le _).trans ((card_roots' (W t)).trans_eq (natDegree_X_pow_sub_C (y t)))
       _ = Fintype.card T * n := by simp [Nat.mul_comm]
       _ ≤ h * n ^ (h + 1) * n := Nat.mul_le_mul_right n hCount
       _ = _ := by rw [Nat.mul_assoc, ← pow_succ]

@@ -2,7 +2,7 @@ import IPRADerivations.Foundations.StandardModel.StandardArithmetic
 import IPRADerivations.Analysis.Polynomials.Horner.GaussianRationalHorner
 import IPRADerivations.Analysis.RationalArithmetic.Distances.GaussianRationalL1
 import IPRADerivations.Analysis.Polynomials.Division.GaussianRationalSyntheticDivision
-import Mathlib.Data.Complex.Basic
+import Mathlib.Basic.Complex.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring

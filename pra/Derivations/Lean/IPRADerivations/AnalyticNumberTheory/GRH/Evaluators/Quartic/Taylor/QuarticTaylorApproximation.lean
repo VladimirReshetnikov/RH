@@ -161,7 +161,7 @@ theorem grid_payment (q J k : ℕ) :
   unfold denominator
   push_cast
   rw [one_div,inv_pow]
-  let n := terms q J k
+  generalize terms q J k = n
   let B : ℝ := (anchor J : ℝ)+1
   have hB : 0 < B := by positivity
   change (n : ℝ)*(2/(4*2^k*((n : ℝ)+1)*B^n))*B^n ≤ ((2 : ℝ)^k)⁻¹/2

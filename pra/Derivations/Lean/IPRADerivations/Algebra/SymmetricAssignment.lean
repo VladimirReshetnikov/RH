@@ -31,13 +31,13 @@ private theorem prod_factor_monomials (A : Fin d → Fin d → K) (columns rows 
   | empty => simp
   | @insert i s fresh ih =>
     rw [Finset.prod_insert fresh, ih, Finset.sum_insert fresh, Finset.prod_insert fresh,
-      C_mul_X_eq_monomial, monomial_mul]
+      C_mul_X_eq_monomial, monomial_mul_monomial]
 
 /-- The coefficient of the product of the literal linear factors is
 the sum of the literal products passing the row-histogram test. -/
 theorem coefficient_eq_assignment_sum (A : Fin d → Fin d → K) (columns : Fin n → Fin d)
     (α : Fin d →₀ ℕ) :
-    coeff α (∏ i : Fin n, ∑ r : Fin d, C (A r (columns i)) * X r) =
+    (∏ i : Fin n, ∑ r : Fin d, C (A r (columns i)) * X r).coeff α =
       ∑ rows : Fin n → Fin d, if ∀ r, rowHistogram rows r = α r then ∏ i, A (rows i) (columns i) else 0 := by
   classical
   rw [Fintype.prod_sum, coeff_sum]

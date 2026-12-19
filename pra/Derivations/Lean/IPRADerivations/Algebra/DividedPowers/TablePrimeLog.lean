@@ -57,7 +57,8 @@ theorem row_prime_log (p ρ : PTm n) (hp : Γ ⊢[PRAAx] prime p)
   obtain ⟨T,hT⟩ := read
   obtain ⟨E,hE⟩ := row_prime_scaled_product c p ρ hp hn hi u W hu
   obtain ⟨F,hF⟩ := row_prime_scaled_product c p ρ hp hn hi Q D hQ
-  rw [row_act] at init hT
+  rw [row_act c zero hn ρ W] at init
+  rw [row_act c p hi ρ Q] at hT
   rw [hZ] at hE
   rw [hD, hT] at hF
   have same := congrArg (row c p hi) ((_root_.mul_right_comm _ u W).trans eq)

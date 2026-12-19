@@ -20,7 +20,7 @@ variable {R : Type*} [CommRing R] {p : ℕ} [CharP R p] {V P B : R[X]}
 theorem derivative_zero_low (hp : p.Prime) (v : V.coeff 0 = 0) (one : P.coeff 0 = 1)
     (diff : derivative V * P = V * B) (i : ℕ) (hi : i < p) : V.coeff i = 0 := by
   induction i using Nat.strong_induction_on with
-  | h i ih =>
+  | ind i ih =>
     cases i with
     | zero => exact v
     | succ i =>

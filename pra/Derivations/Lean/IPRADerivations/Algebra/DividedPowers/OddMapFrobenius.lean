@@ -30,7 +30,7 @@ theorem OddIdentities.prime_shape [CharP R p] (h : OddIdentities a 0 V P D d)
   have constant := derivative_constant_below_prime hp low zero
   rw [root, map_one] at constant
   refine ⟨shape, eq_of_sq_eq_of_unit_sum ?_ ?_⟩
-  · rw [one, coeff_one_zero, one_add_one_eq_two]
+  · rw [one, AddMonoidAlgebra.coeff_one_zero, one_add_one_eq_two]
     exact two
   · rw [constant, one_pow]
 

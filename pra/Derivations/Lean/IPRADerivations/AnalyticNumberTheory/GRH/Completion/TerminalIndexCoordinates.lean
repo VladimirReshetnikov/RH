@@ -35,19 +35,18 @@ theorem descend (X Y D B T U m : PTm n)
     Γ ⊢[PRAAx] coordinates X B (product T U m) m := by
   unfold coordinates at y ⊢
   unfold pullback at u
-  let b := lift B m
-  let v := lift U m
   have a := compose (refl X m) (symm u)
-  have d := symm (assoc (Γ := Γ) X D (mul b v m) m)
-  have e := compose (symm change) (refl (mul b v m) m)
-  have f := symm (assoc (Γ := Γ) Y b v m)
-  have g := compose y (refl v m)
-  have h := assoc (Γ := Γ) b (lift T m) v m
-  have k := compose (refl b m) (symm (lift_product T U m (Γ := Γ)))
+  have d := symm (assoc (Γ := Γ) X D (mul (lift B m) (lift U m) m) m)
+  have e := compose (symm change) (refl (mul (lift B m) (lift U m) m) m)
+  have f := symm (assoc (Γ := Γ) Y (lift B m) (lift U m) m)
+  have g := compose y (refl (lift U m) m)
+  have h := assoc (Γ := Γ) (lift B m) (lift T m) (lift U m) m
+  have k := compose (refl (lift B m) m) (symm (lift_product T U m (Γ := Γ)))
   have t := TerminalIndexedMatrix.trans a d
   have r := TerminalIndexedMatrix.trans e f
   have s := TerminalIndexedMatrix.trans g h
-  exact trans (trans t r) (trans s k)
+  have finish := trans (trans t r) (trans s k)
+  exact finish
 
 private theorem move_right (A D E m : PTm n)
     (ha : Γ ⊢[PRAAx] same (mul E A m) (mul A E m) m)

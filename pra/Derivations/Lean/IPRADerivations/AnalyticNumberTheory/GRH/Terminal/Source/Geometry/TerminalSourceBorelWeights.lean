@@ -107,7 +107,7 @@ theorem source_branch_weight (S : SourceShape) (r : ℕ) (H : PTm 0)
   simp only [Finsupp.add_apply]
   by_cases hq : q = rowColour S r
   · subst q
-    rw [Finsupp.mapDomain_apply (fun _ _ eq => congrArg Prod.snd eq)]
+    rw [Finsupp.mapDomain_apply_of_injective (fun _ _ eq => congrArg Prod.snd eq)]
     simpa using balance
   · rw [Finsupp.mapDomain_notin_range _ _ (by
       rintro ⟨a, ha⟩

@@ -335,7 +335,7 @@ lemma DividedLattice.reduceAt_conj_eq_one (L : DividedLattice O) (j : stdLevel E
     have h_inv : O.genIdele.val * (O.genIdele⁻¹.val ^ 2 * ((j⁻¹).val.val.val - 1) d c) ∈ Ô E :=
       mul_mem O.genIntAdele.2 (h_sq j⁻¹ (by simp [hj]) d c)
     rw [Subgroup.coe_inv, U.inv_val_eq_conjTranspose] at h_inv
-    simpa [sq, mul_assoc, one_apply, apply_ite star, @eq_comm n] using star_mem_Ô h_inv
+    simpa [sq, mul_assoc, Matrix.one_apply, apply_ite star, @eq_comm n] using star_mem_Ô h_inv
   have h_div (c d : n) :
       star O.genIdele⁻¹.val * (O.genIdele⁻¹.val ^ 2 * (j.val.val.val - 1) c d) ∈ Ô E := by
     refine mem_Ô.2 fun w ↦ ?_
@@ -363,7 +363,7 @@ lemma DividedLattice.reduceAt_conj_eq_one (L : DividedLattice O) (j : stdLevel E
       sum_mem fun d _ ↦ sum_mem fun c _ ↦
         mul_mem (mul_mem (L.mul_inv_mem a c) (h_div c d)) (h_int d)
     rw [h_conj]
-    simpa [mul_apply, sum_mul, mul_sum, sq, mul_assoc, mul_left_comm, ← Units.coe_star,
+    simpa [Matrix.mul_apply, sum_mul, mul_sum, sq, mul_assoc, mul_left_comm, ← Units.coe_star,
       -coe_star_inv] using h_sum
   refine ⟨mem_stdLevel.2 fun a b ↦ ?_, fun i ↦ (stdLevel.map_eq_one _).2 fun a b ↦ ?_⟩
   · simpa [sub_eq_add_neg, add_mem_cancel_right, ite_mem, Matrix.one_apply] using
@@ -572,7 +572,7 @@ lemma exists_congruenceGroup_inv_eq_one_sub (V : DividedSplitting N m a O z)
       reduction_levelModulus_eq_zero_iff.2
         (by simpa [sq, mul_mul_mul_comm] using mul_mem (h_div i j) (h_div j k))
     ext i k
-    simp [sq, mul_apply, ← hX, ← map_mul, h_mul]
+    simp [sq, Matrix.mul_apply, ← hX, ← map_mul, h_mul]
   obtain ⟨A, hA⟩ : IsUnit (1 - Y) := IsNilpotent.isUnit_one_sub ⟨2, h_sq⟩
   exact ⟨⟨A, by simp [V.mem_congruenceGroup_iff, hA, hY, smul_sub]⟩⁻¹, by simp [hA]⟩
 
@@ -647,7 +647,7 @@ lemma reducedInverse_mul_eq_iff (V : DividedSplitting N m a O z) {L : DividedLat
       G.map O.chosenModulusSq.reduction * x.submatrix V.ε id =
         V.genResidue • inclMatrix O.chosenModulusSq.ResidueRing (inr ∘ z) := by
   rw [hL, ← (reindex ε'.symm (.refl r)).injective.eq_iff]
-  simp [← ext_iff, mul_apply, ← V.ε.sum_comp, inclMatrix, ← hε', Matrix.one_apply]
+  simp [← ext_iff, Matrix.mul_apply, ← V.ε.sum_comp, inclMatrix, ← hε', Matrix.one_apply]
 
 omit [DecidableEq n] [DecidableEq N] [DecidableEq m] [Fintype a] in
 /-- Right multiplication by an element of the congruence group, whose elements fix `ϖ • 1`, does not
@@ -787,7 +787,7 @@ lemma exists_isGlued (V : DividedSplitting N m a O z)
     -- and this determines it.
     have h_one : V.genResidue • (1 - x.submatrix (V.ε ∘ inr ∘ z) id) = 0 := by
       ext i j
-      simpa [G, glueMatrix, apply_ite, mul_apply, inclMatrix, diagonal_apply, mul_sub,
+      simpa [G, glueMatrix, apply_ite, Matrix.mul_apply, inclMatrix, diagonal_apply, mul_sub,
         Matrix.one_apply, sub_eq_zero] using
         congrFun₂ ((V.reducedInverse_mul_eq_iff hε' hL x).1 hx).symm (inr (z i)) j
     obtain ⟨Y, hY⟩ : ∃ Y : V.congruenceGroup,
@@ -808,7 +808,7 @@ lemma exists_isGlued (V : DividedSplitting N m a O z)
       simp [mul_sum, fun i ↦ hK i y hy, mul_left_comm V.genResidue,
         ← mul_assoc V.genResidue V.genResidue, h_sq]
     refine ⟨K, ?_⟩
-    simpa [hL, G, glueMatrix, ← submatrix_map, ε'.surjective.forall, mul_apply, -map_apply,
+    simpa [hL, G, glueMatrix, ← submatrix_map, ε'.surjective.forall, Matrix.mul_apply, -map_apply,
       fromBlocks_map] using h_cols
 
 end DividedSplitting

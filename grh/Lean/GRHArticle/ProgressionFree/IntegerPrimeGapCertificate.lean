@@ -85,6 +85,7 @@ private theorem finite_rough_products :
     (974585493:ℚ)/10^10 ≤ roughProduct 293 ∧ (1229520796:ℚ)/10^10 ≤ roughProduct 83 := by
   decide +kernel
 
+set_option maxRecDepth 4096 in
 /-- Numerical margin for rational ratios at `N=80` and `Y=293`, with the
 entire prime-square tail included. -/
 theorem rationalPrimePrefix_margin :

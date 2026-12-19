@@ -452,9 +452,14 @@ lemma pow_le_tailScale [S.IsAdmissible] {e : ℕ} (he : e ≤ 10 ^ 5 * 𝔰.n ^ 
   -- compare the exponents
   have h_exponent : (e : ℝ) ≤ 𝔰.k * numInfPlaces E / 4 := by
     have hk : 1000 * (2 * 𝔰.ϱ + 2) ^ 9 ≤ 𝔰.k := S.pow_le_k
-    rify at he hk
-    grw [he, ← hk]
-    grind
+    rw [le_div_iff₀ (by norm_num : (0 : ℝ) < 4)]
+    suffices e * 4 ≤ 𝔰.k * numInfPlaces E by exact_mod_cast this
+    rw [show 2 * 𝔰.ϱ + 2 = 2 * 𝔰.n by unfold Shape.n; omega, mul_pow, ← mul_assoc] at hk
+    calc
+      e * 4 ≤ (10 ^ 5 * 𝔰.n ^ 9 * numInfPlaces E) * 4 := Nat.mul_le_mul_right _ he
+      _ = (4 * 10 ^ 5) * 𝔰.n ^ 9 * numInfPlaces E := by ac_rfl
+      _ ≤ 𝔰.k * numInfPlaces E := Nat.mul_le_mul_right _
+        ((Nat.mul_le_mul_right (𝔰.n ^ 9) (by decide : 4 * 10 ^ 5 ≤ 1000 * 2 ^ 9)).trans hk)
   simpa [tailScale] using rpow_le_rpow_of_exponent_le S.one_le_b h_exponent
 
 /-- For admissible data, the fourth power of `tailScale` `τ = b ^ (k f / 4)` is `b ^ (k f)`, where

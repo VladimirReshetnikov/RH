@@ -186,9 +186,6 @@ private theorem cast_countUpTo_valuationCylinder (S : Finset ℕ) (e : ℕ → �
       apply Finset.sum_congr rfl
       intro T _
       simp only [cast_countUpTo_eq_sum, Finset.mul_sum, Set.mem_setOf_eq]
-      apply Finset.sum_congr rfl
-      intro n _
-      by_cases h : shiftedPrimePowerProduct S T e ∣ n <;> simp [h]
 
 private theorem sum_reciprocal_prime_power_products (S : Finset ℕ) (e : ℕ → ℕ) :
     ∑ T ∈ S.powerset, (-1 : ℝ) ^ T.card * (1 / (shiftedPrimePowerProduct S T e : ℝ)) =

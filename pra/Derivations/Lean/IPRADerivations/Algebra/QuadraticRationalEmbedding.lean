@@ -101,7 +101,7 @@ theorem embedding_injective_iff (d q r : PTm n) (hd : Γ ⊢[PRAAx] le one d) : 
 theorem strict_cross (q r : PTm n) (h : Γ ⊢[PRAAx] lt (left q r) (left r q)) : Γ ⊢[PRAAx]
     zle (ZT.ofNat one) (crossNumerator r q) := by
   apply zle_of_comb (sl h) ?_ (nn_sl h)
-  simp only [crossNumerator,ZT.toZ_sub,ZT.toZ_mul,ZT.toZ_ofNat,sl_def,left]
+  simp only [crossNumerator,ZT.toZ_sub,ZT.toZ_mul,ZT.toZ_ofNat,sl,left]
   simp only [ZT.toZ]
   ipra_simps; ring
 theorem strict_of_cross (q r : PTm n) (h : Γ ⊢[PRAAx] zle (ZT.ofNat one) (crossNumerator r q)) : Γ ⊢[PRAAx]

@@ -319,6 +319,12 @@ lemma coe_pairHom (g : USign ε') (h : USign ε) :
       (h : Matrix R R ℂ) ⊗ₖ (g : Matrix C C ℂ)⁻¹ᵀ := by
   simp [pairHom]
 
+private lemma continuous_pairHom : Continuous (pairHom ε ε') := by
+  rw [continuous_U_iff_matrix]
+  change Continuous fun p : USign ε' × USign ε ↦
+    (p.2 : Matrix R R ℂ) ⊗ₖ ((p.1⁻¹ : USign ε') : Matrix C C ℂ)ᵀ
+  fun_prop [kroneckerMap]
+
 /-- For `g` in U(ε′) and `h` in U(ε), the ℓ² operator norm of the matrix `h ⊗ₖ g⁻¹ᵀ` of
 `pairHom ε ε' (g, h)` is at most `‖g‖ * ‖h‖`. -/
 lemma norm_pairHom_le (g : USign ε') (h : USign ε) :
@@ -408,7 +414,8 @@ lemma isDerivedAction_detTwist {ρ : GlModule R (MvPolynomial C ℂ)}
   -- The matrix of `f (expU (t • Y))` is `c • F (exp (t • c • Y))`, and `c * c = 1`.
   have h_f : HasDerivAt (fun t : ℝ ↦ (f (expU (t • Y)) : Matrix C C ℂ)) (F Y) 0 := by
     have h_curve : HasDerivAt (fun t : ℝ ↦ c • F (NormedSpace.exp (t • c • Y.val))) (F Y) 0 := by
-      refine ((hasDerivAt_exp_smul_const (c • Y.val) 0).map_clm (.mk (c • F))).congr_deriv ?_
+      refine ((hasDerivAt_exp_smul_const (c • Y.val) 0).map_clm
+        (c • F).toContinuousLinearMap).congr_deriv ?_
       simp [smul_smul]
     simpa [h_exp, smul_comm c] using h_curve
   have h_weil : HasDerivAt (fun t : ℝ ↦ realWeil (f (expU (t • Y))) (polyVector ε' P))
@@ -522,8 +529,8 @@ action of these data, and ⟨v_P, π(z) v_P⟩ > 0 for positive definite z and n
 lemma oscillatorRep_detTwist_inr (γ γ' : ℤ) :
     OscillatorRep (FockDualPair.std ε ε' γ γ')
       (detTwist ((pairHom ε ε').comp (MonoidHom.inr (USign ε') (USign ε))) γ) := by
-  refine ⟨isUnitaryRep_detTwist fun {z} ↦ norm_pairHom_le ε ε' 1 z, ?_,
-    fun P z hP_ne hP hz_pos ↦ ?_⟩
+  refine ⟨isUnitaryRep_detTwist (fun {z} ↦ norm_pairHom_le ε ε' 1 z)
+    ((continuous_pairHom ε ε').comp (Continuous.prodMk_right 1)), ?_, fun P z hP_ne hP hz_pos ↦ ?_⟩
   · -- `Y` acts by `Y ⊗ 1`; compare the two actions on the matrix units.
     refine isDerivedAction_detTwist (kroneckerBilinear.flip 1) 1
       (ext_linearMap ℂ fun a b ↦ LinearMap.ext_ring ?_) fun Y ↦ ?_
@@ -552,8 +559,8 @@ definite z and nonzero P satisfying `IsTermwiseHarmonic` for the exchanged data.
 lemma oscillatorRep_detTwist_inl (γ γ' : ℤ) :
     OscillatorRep (FockDualPair.std ε ε' γ γ').swap
       (detTwist ((pairHom ε ε').comp (MonoidHom.inl (USign ε') (USign ε))) γ') := by
-  refine ⟨isUnitaryRep_detTwist fun {z} ↦ (norm_pairHom_le ε ε' z 1).trans_eq (mul_comm _ _), ?_,
-    fun P z hP_ne hP hz_pos ↦ ?_⟩
+  refine ⟨isUnitaryRep_detTwist (fun {z} ↦ (norm_pairHom_le ε ε' z 1).trans_eq (mul_comm _ _))
+    ((continuous_pairHom ε ε').comp (Continuous.prodMk_left 1)), ?_, fun P z hP_ne hP hz_pos ↦ ?_⟩
   · -- `Y` acts by `-(1 ⊗ Yᵀ)`; compare the two actions on the matrix units.
     refine isDerivedAction_detTwist
       (-kroneckerBilinear 1 ∘ₗ (transposeLinearEquiv C C ℂ ℂ).toLinearMap) (-1)

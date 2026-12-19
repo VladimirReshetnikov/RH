@@ -50,12 +50,16 @@ ipra_subst rescale [divideBy, reciprocalNatural, one]
 
 ipra_subst multiply
 
+private theorem numerator_gap (d : PTm n) (h : Γ ⊢[PRAAx] isPositive d) :
+    Nonneg Γ (ZT.toZ Γ (numeratorOf d) - 1) := by
+  have hs : Nonneg Γ (ZT.toZ Γ (numeratorOf d) - ZT.toZ Γ (ZT.ofNat one)) :=
+    nn_zsl (u := ZT.ofNat one) (v := numeratorOf d) h
+  rwa [ZT.toZ_ofNat, Q.mk_one, map_one] at hs
+
 theorem numerator_value (d : PTm n) (h : Γ ⊢[PRAAx] isPositive d) :
     ZT.toZ Γ (numeratorOf d) = 𝔞(positiveNumerator d) := by
-  have hs : Nonneg Γ (ZT.toZ Γ (numeratorOf d)-1) := by
-    simpa only [zsl_def,ZT.toZ_ofNat,Q.mk_one,map_one] using nn_zsl h
-  have hN : Nonneg Γ (ZT.toZ Γ (numeratorOf d)) := by
-    (convert nn_add nn_one hs using 1; ring)
+  have hN := nn_add (numerator_gap d h) nn_one
+  rw [sub_add_cancel] at hN
   have h0 := QuadraticSignCertificates.nonnegative_of_value (numeratorOf d) hN
   rw [QuadraticSignCertificates.parts_value, natEq (QuadraticSignCertificates.negative_part_zero _ h0)]
   simp [positiveNumerator]
@@ -63,7 +67,7 @@ theorem numerator_value (d : PTm n) (h : Γ ⊢[PRAAx] isPositive d) :
 theorem numerator_positive (d : PTm n) (h : Γ ⊢[PRAAx] isPositive d) : Γ ⊢[PRAAx] le one (positiveNumerator d) := by
   apply le_of_nonneg
   rw [← numerator_value d h,Q.mk_one,map_one]
-  simpa only [zsl_def,ZT.toZ_ofNat,Q.mk_one,map_one] using nn_zsl h
+  exact numerator_gap d h
 
 theorem integer_radicand_positive (d : PTm n) (h : Γ ⊢[PRAAx] isPositive d) : Γ ⊢[PRAAx] le one (integerRadicand d) :=
   positive_product (numerator_positive d h) (RationalArgmin.denominator_positive d)
@@ -134,8 +138,9 @@ theorem rescale_negative (q x : PTm n) (hq : Γ ⊢[PRAAx] le one q) : Γ ⊢[PR
     (QuadraticRationalPairArithmetic.negative_represents _ _ _ (clear_represents x))
   apply equal_pairs_from_representations _ _ _ _ _ _ hD hD ho
     (QuadraticRationalPairArithmetic.negative_represents _ _ _ hx)
-  all_goals simp only [stretch_first,stretch_second,QuadraticSignCertificates.negative_first,
-    QuadraticSignCertificates.negative_second] <;> ring
+  all_goals
+    simp only [stretch_first,stretch_second,QuadraticSignCertificates.negative_first,
+      QuadraticSignCertificates.negative_second] <;> ring
 
 theorem scale_representation (x D q : PTm n) (a : ZT n) (h : Γ ⊢[PRAAx] RationalArithmetic.represents x a D) :
     Γ ⊢[PRAAx] RationalArithmetic.represents x (ZT.ofNat q*a) (q*D) := by

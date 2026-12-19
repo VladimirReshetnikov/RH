@@ -35,8 +35,7 @@ theorem sum_update (a : ZB) (N u v w z i : PTm n)
     have prev := ZT.toZ_eq ih
     apply ZT.derive
     simp only [update,edge,ZT.toZ_sub,ZT.toZ_mul,ZB.toZ_sum_succ,Syn.shift] at row prev ⊢
-    rw [prev,row]
-    ring_nf
+    rw [prev, row, _root_.sub_add_sub_comm, _root_.mul_add, _root_.mul_add]
 
 theorem term_update (c z f k i j x t : PTm n)
     (hK : Γ ⊢[PRAAx] le one (rows c z f k))

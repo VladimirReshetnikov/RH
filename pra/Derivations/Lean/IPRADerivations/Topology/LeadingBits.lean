@@ -52,7 +52,7 @@ include h01
 
 theorem pre_le_one (k : Fin D) : pre ρ k ≤ 1 := by
   unfold pre
-  exact Finset.prod_le_one (fun _ _ => Nat.zero_le _) (fun g _ => h01 _)
+  exact Finset.prod_le_one₀ (fun _ _ => Nat.zero_le _) (fun g _ => h01 _)
 
 omit h01 in
 theorem pre_eq_zero {g k : Fin D} (hgk : g.val ≤ k.val) (hg : ρ g = 0) : pre ρ k = 0 := by

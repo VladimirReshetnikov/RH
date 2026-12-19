@@ -73,7 +73,7 @@ private theorem weighted_coeff_mul_le_some (P Q : Polynomial K) {r : ℝ} (hr : 
     (k : ℕ) : ∃ j ≤ k, weightedCoeffNorm (P * Q) r k ≤
       weightedCoeffNorm P r j * weightedCoeffNorm Q r (k - j) := by
   obtain ⟨j, hj, h⟩ := IsNonarchimedean.finset_image_add_of_nonempty
-    (IsUltrametricDist.norm_add_le_max (S := K)) (fun j => P.coeff j * Q.coeff (k - j))
+    (fun j => P.coeff j * Q.coeff (k - j)) (IsUltrametricDist.norm_add_le_max (S := K))
     (Finset.nonempty_range_add_one (n := k))
   have hj' : j ≤ k := Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
   refine ⟨j, hj', ?_⟩
@@ -104,7 +104,8 @@ theorem IsLeastMaximalCoeff.mul {P Q : Polynomial K} {r : ℝ} {i j : ℕ}
   have hEq : weightedCoeffNorm (P * Q) r (i + j) = M := by
     rw [weightedCoeffNorm, coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
     rw [IsNonarchimedean.apply_sum_eq_of_lt
-      (IsUltrametricDist.norm_add_le_max (S := K)) (fun x => (norm_neg x).symm)
+      (fun l => P.coeff l * Q.coeff (i + j - l))
+      (IsUltrametricDist.norm_add_le_max (S := K)) norm_neg
       (k := i) (by simp) hmax]
     exact hterm
   refine ⟨hEq.symm ▸ mul_pos hP.pos hQ.pos, ?_, ?_⟩

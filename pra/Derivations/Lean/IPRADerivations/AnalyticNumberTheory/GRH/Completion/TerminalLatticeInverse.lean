@@ -35,18 +35,19 @@ theorem inside_of_inverse (p F D c m B U : PTm n)
     (h : Γ ⊢[PRAAx] carries p (gain F (witness F D m) c m) B B U m) :
     Γ ⊢[PRAAx] TerminalIndexSplit.inside p c (action F D m) B U m := by
   refine .andI h.andE₁ ?_
-  let X := action F D m
-  let Y := action F (witness F D m) m
-  have a := compose (refl X m) (symm h.andE₂)
-  have b := symm (assoc (Γ := Γ) X (gain F (witness F D m) c m) (lift B m) m)
+  have a := compose (refl (action F D m) m) (symm h.andE₂)
+  have b := symm (assoc (Γ := Γ) (action F D m) (gain F (witness F D m) c m) (lift B m) m)
+  have ab := trans a b
+  unfold gain at ab
   have k := TerminalIndexSplit.inverse_action F D m hm len hf hd reg
   have e := compose (refl (scaleMatrix c m) m) k
-  have f := trans (commute_scale X c Y m) e
+  have f := trans (commute_scale (action F D m) c (action F (witness F D m) m) m) e
   have g := compose f (refl (lift B m) m)
   have i := trans (TerminalLatticeMap.identity p B m hp).andE₂ (TerminalLatticeNeutral.right B m)
   have j := compose (refl (scaleMatrix c m) m) i
   have v := trans (assoc (scaleMatrix c m) (lift (TerminalIndexedCompanion.unit m) m) (lift B m) m) j
-  exact trans (trans a b) (trans g v)
+  have finish := trans ab (trans g v)
+  exact finish
 
 #print axioms inside_of_inverse
 

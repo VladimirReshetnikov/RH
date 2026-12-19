@@ -177,7 +177,10 @@ lemma IsIwahoriEigen.exists_hasHeckePolyAt
     rw [show ∏ i : Fin (card n), (X - C (ξ i ϖ).val) = (roots.map (X - C ·)).prod by
       simp [roots, List.map_ofFn, Fin.prod_ofFn, Function.comp_def],
       Multiset.prod_X_sub_X_eq_sum_esymm]
-    simp [roots, t, heckePoly, mul_div_cancel₀, mul_assoc]
+    have ht (j : ℕ) : (w.q : ℂ) ^ j.choose 2 * t j = roots.esymm j :=
+      mul_div_cancel₀ _ (pow_ne_zero _ (Nat.cast_ne_zero.mpr w.q_pos.ne'))
+    simp only [heckePoly, mul_assoc, ht]
+    simp [roots, mul_assoc]
   -- Let `T` be the `j`-th Hecke operator and `T'` its adjoint, which commutes with `T` on spherical
   -- vectors. Satake's formula says that `B g (T y) = t j * B g y` for spherical `y`.
   let T : Module.End ℂ ρ := heckeGL ρ.ρ j
@@ -711,6 +714,7 @@ lemma hecke_eq_frob_on_parahoricEigenspace (hA : IsPlaceOver A w)
         simpa only [compactMean_eq_self (ρ := ρ.ρ) y hy_type.1] using hl dominant y
       rw [U_eq, map_smul, hl.apply_compactMean, l_diag]
       simp [coe_normAbsChar_locField, norm_locField_eq_q_zpow, hϖ, field]
+      exact mul_div_cancel_left₀ (l y) (pow_ne_zero _ (Nat.cast_ne_zero.mpr w.q_pos.ne'))
     have F_mul_T : F * T = ιℓ (θ 0 ϖ) • T :=
       mul_sub_one_eq_smul_sub_one (α := fun i ↦ ιℓ (θ i ϖ))
         (fun i hi ↦ by simp only [(χ_slot i).2 hi, map_one])

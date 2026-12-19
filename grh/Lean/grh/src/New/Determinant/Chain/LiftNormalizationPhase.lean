@@ -183,7 +183,8 @@ theorem TwistedLattice.det_formGram_conjCoord_phase {V T J : Type}
   have eq : (Matrix.of (fun j => L.conjCoord σ (u j • y j)))ᵀ =
       X * Matrix.diagonal (fun j => σ (u j)) := by
     ext i j
-    simp [X, Matrix.mul_diagonal, TwistedLattice.conjCoord, Pi.smul_apply, smul_eq_mul, mul_comm]
+    simp [X, Matrix.mul_diagonal, Function.swap, TwistedLattice.conjCoord,
+      Pi.smul_apply, smul_eq_mul, mul_comm]
   rw [formGram_eq_value_matrix, formGram_eq_value_matrix, eq]
   exact det_value_gram_mul_unit_columns _ X _ hu
 

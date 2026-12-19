@@ -168,7 +168,7 @@ theorem recursive_family_independent (S : SourceShape) (n : ℕ) (H : PTm 0) :
         exact hj.trans hp.symm
       have single : t = {i} := Finset.eq_singleton_iff_unique_mem.mpr ⟨hi, fun j _ => only j⟩
       rw [single, Finset.sum_singleton, empty_product R S H i.val zero] at h
-      simpa using congrArg (MvPolynomial.coeff 0) h
+      simpa using congrArg (fun p : MvPolynomial _ _ => p.coeff 0) h
     · have : IsEmpty (FamilyMember S 0 H) := ⟨fun i => by
         have hi := i.property
         simp [recursiveFamily, zero] at hi⟩

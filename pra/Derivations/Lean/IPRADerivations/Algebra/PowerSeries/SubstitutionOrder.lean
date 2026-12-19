@@ -39,7 +39,7 @@ theorem constant_map (φ : R →+* S) (f : PowerSeries R) :
   rw [← coeff_zero_eq_constantCoeff_apply, coeff_map, coeff_zero_eq_constantCoeff_apply]
 
 theorem coeff_one_eq_tangent (f : PowerSeries R) :
-    coeff 1 f = constantCoeff (derivative R f) := by
+    coeff 1 f = constantCoeff (derivative f) := by
   rw [← coeff_zero_eq_constantCoeff_apply, coeff_derivative]
   simp
 

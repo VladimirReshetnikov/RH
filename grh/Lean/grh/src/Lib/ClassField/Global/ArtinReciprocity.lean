@@ -210,8 +210,9 @@ lemma artin_reciprocity_cyclotomic {q : ℕ} [P : Fact q.Prime] (hq : Fact (2 < 
   have hη_unit : A.valuation η = 1 := by simpa [h_pos.ne', ← hη] using A.valuation_unit ε
   have h_root : ((ζ - 1) * η) ^ (v.q - 1) = algebraMap ℚ Ω v.q := by simp [mul_pow, hη, hε]
   have hζ_cong : A.valuation (ζ - 1) < 1 := by
-    simpa [← hε, pow_lt_one_iff h_pos.ne'] using
-      (mod_cast h_unif.valuationVia_lt_one : A.valuation v.q < 1)
+    have h_val : A.valuation v.q < 1 := by
+      simpa only [valuationVia, map_natCast] using h_unif.valuationVia_lt_one
+    simpa [← hε, pow_lt_one_iff h_pos.ne'] using h_val
   -- The symbol at `v` of an integer `k` that is a unit at `v` acts on `ζ` as the power `k`.
   have h_tame (k : ℤ) (g : Gal(Ω/ℚ)) (x : ℚˣ) (hu : v.valuation ℚ x = 1) (hx : x.val = k) :
       Floc v x = toHom ξ g ↔ k = (cyclotomicCharMod Ω v.q g).val :=
@@ -339,7 +340,9 @@ lemma finite_mulSupport_abelianLift_artinAt (χ : QZChar Γ) (x : Kˣ) :
       abelianLift χ (artinAt Γ v (ideleAt v (principalIdele x)))).Finite := by
   have h_unr : ∀ᶠ v : FinPlace K in .cofinite, inertiaGroup Γ (placeOver v) ≤ ker χ :=
     (finite_ramified (isOpen_ker χ)).mono fun v hv ↦ hv _ (FinPlace.isPlaceOver_placeOver v)
-  exact (h_unr.and (finite_setOf_valued_val_ne_one (principalIdele x))).mono fun v hv ↦
+  have hval : ∀ᶠ v : FinPlace K in .cofinite, Valued.v ((principalIdele x).val v) = 1 :=
+    finite_setOf_valued_val_ne_one (principalIdele x)
+  exact (h_unr.and hval).mono fun v hv ↦
     ((FinPlace.isPlaceOver_placeOver v).artinAt_units_trivial_iff_inertiaGroup_le χ).mpr hv.left _
       hv.right
 
@@ -442,7 +445,9 @@ private noncomputable def reciprocityChars (K : Type) [Field K] [EmbeddedNumberF
 `a` prime to `l` has `a • n • χ g = 0`. -/
 private noncomputable def QZChar.coprimeOrderSubgroup (g : Γ) (n l : ℕ) : AddSubgroup (QZChar Γ) :=
   let primeToL : Submonoid ℕ :=
-    { carrier := l.Coprime, mul_mem' := .mul_right, one_mem' := l.gcd_one_right }
+    { carrier := {a | l.Coprime a}
+      mul_mem' := Nat.Coprime.mul_right
+      one_mem' := l.gcd_one_right }
   (Submodule.torsion' ℤ QZ primeToL).toAddSubgroup.comap
     (.mk' (fun χ : QZChar Γ ↦ n • χ.val g) (by simp))
 

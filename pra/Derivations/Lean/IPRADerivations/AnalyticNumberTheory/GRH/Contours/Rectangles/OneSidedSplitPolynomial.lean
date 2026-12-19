@@ -127,7 +127,7 @@ theorem root_count_bound {ι : Type*} (s picked : Finset ι) (α : ι → ℂ) (
   have hM : 0 < M := (mul_pos hv (pow_pos hR _)).trans_le hQc
   have hrprod : (∏ i ∈ picked, ‖c - α i‖) ≤ r ^ picked.card := by
     rw [← Finset.prod_const]
-    exact Finset.prod_le_prod (fun _ _ => norm_nonneg _) hroot
+    exact Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _) hroot
   have hsmall : L₀ ≤ M * (r / R) ^ picked.card := calc
     L₀ ≤ v * ∏ i ∈ picked, ‖c - α i‖ := hp ▸ hcenter
     _ ≤ v * r ^ picked.card := by gcongr

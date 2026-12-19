@@ -20,7 +20,8 @@ theorem countUpTo_mono {A B : Set (Ideal (𝓞 K))⁰} (h : A ⊆ B) {X Y : ℝ}
   let B' := {I : (Ideal (𝓞 K))⁰ | I ∈ B ∧ (absNorm I.val : ℝ) ≤ Y}
   have hf : B'.Finite := (finite_setOf_absNorm_le₀ (S := 𝓞 K) ⌊Y⌋₊).subset
     fun _ hI ↦ (Nat.le_floor_iff hY).mpr hI.2
-  apply Set.ncard_le_ncard (t := B') _ hf
+  refine Set.ncard_le_ncard
+    (s := {I : (Ideal (𝓞 K))⁰ | I ∈ A ∧ (absNorm I.val : ℝ) ≤ X}) ?_ hf
   exact fun _ hI ↦ ⟨h hI.1,hI.2.trans hXY⟩
 
 theorem countUpTo_zero_of_lt_one (A : Set (Ideal (𝓞 K))⁰) {X : ℝ} (hX : X < 1) :

@@ -633,7 +633,13 @@ lemma abs_log_mainSecondMoment_div_identitySecondMoment_sub_le :
       |D.f * (D.m - 1) * (D.ϱ * log (D.M * D.rootDisc / 2 / π) + log (√D.rootDisc / 2 / π)) -
       D.m * ∑ v : D.Φ, log (D.weight v)| ≤ D.f * D.k * D.logB / 4 - (log (1 + D.b⁻¹ ^ 9) +
         D.m * (D.m * ∑ v : D.Φ, log (D.weight v) + D.f * D.r * D.x⁻¹) + D.f * D.k * √D.logB) :=
-    le_sub_iff_add_le.mpr D.le_of_hasLogBound
+    le_sub_iff_add_le.mpr (D.le_of_hasLogBound (by
+      -- Resolve the maxima controlled by the scale inequalities before splitting cases.
+      norm_num
+      have hc := (le_constantBound (P := P)).1
+      obtain ⟨h₁, h₂, h₃, h₄, _⟩ := D.scale_inequalities
+      simp (disch := linarith only [hc, h₁, h₂, h₃, h₄]) only [max_def, ite_eq_right]
+      split_ifs <;> linarith only [hc, h₁, h₂]))
   rw [mainSecondMoment_div_identitySecondMoment_eq, h_order]
   simp only [eq_tsub_of_add_eq D.r_add_one] at *
   -- Expand the logarithms and the sums: `sum_range_sub` telescopes the mass terms, and

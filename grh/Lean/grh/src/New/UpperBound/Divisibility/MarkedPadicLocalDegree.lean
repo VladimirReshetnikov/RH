@@ -46,8 +46,9 @@ theorem IsMarked.finrank_generated_padic_field (mark : D.IsMarked Λ) (hl : l �
     have evenOrder : 2 ∣ orderOf (D.placeOfInt (-p)) :=
       D.m_even.two_dvd.trans mark.isExceptional.m_dvd_orderOf
     calc
-      Nat.card (ResidueField O) = l.q :=
-        (Nat.card_congr (IsLocalization.AtPrime.equivQuotMaximalIdeal l.asIdeal O).toEquiv).symm
+      Nat.card (ResidueField O) = l.q := by
+        rw [FinPlace.q, Ideal.absNorm_eq_natCard]
+        exact (Nat.card_congr (IsLocalization.AtPrime.equivQuotMaximalIdeal l.asIdeal O).toEquiv).symm
       _ = p ^ (orderOf (D.placeOfInt (-p))).lcm 2 :=
         Parameters.q_eq_pow_lcm_of_inert (mark.natCast_mem_asIdeal hl) mark.isExceptional.chiK_eq_neg_one
       _ = _ := by rw [Nat.lcm_eq_left evenOrder]

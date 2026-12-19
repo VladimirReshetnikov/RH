@@ -514,6 +514,41 @@ private lemma toRingHom_algebraMap_witt_eq {p : ℕ} [ThePrime p] {R : CommRingC
     _ = integersToPdQuotient ((μ.2 • b.untilt) ^ p ^ a) := congrArg _ (untilt_frobGal_smul μ b)
     _ = ℓ (w.coeff 0) := by rw [hb, h_inv, ← map_pow (algebraMap R OC), ← hℓ, map_pow, ha, hy]
 
+-- Reassociate the functors before specializing them to the period rings.
+private abbrev twistAndReduce {C D : Type 1} [Category.{0} C] [Category.{0} D]
+    {σ : C ⥤ C} {φ : C ⥤ D} {X : AbFunctor C} {Y : AbFunctor D}
+    (red : X ⟶ φ ⋙ Y) (δ : X ⟶ σ ⋙ X) : X ⟶ (σ ⋙ φ) ⋙ Y :=
+  δ ≫ σ.whiskerLeft red
+
+-- Check the composite on ring elements before applying the point functor.
+private lemma twistAndReduce_eq {C D : Type 1} [Category.{0} C] [Category.{0} D]
+    {R : Type} [CommRing R] {σ : C ⥤ C} {φ : C ⥤ D}
+    {X : C ⥤ CommAlg R} (Y : D ⥤ CommAlg R) (V : CommAlg R ⥤ Type 1)
+    (d : X ⟶ σ ⋙ X) (κ : σ ⋙ φ ⟶ φ) (r₀ r : X ⟶ φ ⋙ Y)
+    (h : ∀ (c : C) (y : X.obj c), Y.map (κ.app c) (r₀.app (σ.obj c) (d.app c y)) = r.app c y) :
+    twistAndReduce (σ := σ) (φ := φ) (X := freeAb (X ⋙ V)) (Y := freeAb (Y ⋙ V))
+        (freeAbMap (φ := φ) (Y := Y ⋙ V) (Functor.whiskerRight r₀ V))
+        (Functor.whiskerRight d (freeAb V)) ≫ Functor.whiskerRight κ (freeAb (Y ⋙ V)) =
+      freeAbMap (φ := φ) (Y := Y ⋙ V) (Functor.whiskerRight r V) := by
+  ext c : 2
+  let Z := freeAb V
+  have hr : (d.app c ≫ r₀.app (σ.obj c)) ≫ Y.map (κ.app c) = r.app c := ext_apply (h c)
+  exact ((Z.map_comp _ _).trans ((Z.map_comp _ _) =≫ _)).symm.trans (congrArg Z.map hr)
+
+-- A comparison of the two composites on points and coefficients identifies their pull-backs.
+private lemma pull_twistAndReduce {C D : Type 1} [Category.{0} C] [Category.{0} D]
+    {X F : AbFunctor C} {Y G : AbFunctor D} (c : Comparison G F) (t : Comparison F F)
+    (κ : t.functor ⋙ c.functor ⟶ c.functor) (δ : X ⟶ t.functor ⋙ X)
+    (r₀ r : X ⟶ c.functor ⋙ Y)
+    (h_points : twistAndReduce (σ := t.functor) r₀ δ ≫ Functor.whiskerRight κ Y = r)
+    (h_coeff : (c.trans t).coeffHom = Functor.whiskerRight κ G ≫ c.coeffHom)
+    {n : ℕ} (z : H Y G n) : t.pull δ n (c.pull r₀ n z) = c.pull r n z := by
+  let α := twistAndReduce (σ := t.functor) r₀ δ
+  have h_pull : (c.trans t).pull α n = c.pull r n :=
+    (congrArg (pull ⟨_, ·⟩ α n) h_coeff).trans
+      ((pull_whiskerRight κ c.coeffHom α).trans (congrArg (c.pull · n) h_points))
+  exact (pull_trans z).trans (DFunLike.congr_fun h_pull z)
+
 /-- The main step of `ellAdicCohom.isCrystalline_and_linearFrob_rel`, for a period map `J` and a
 subfunctor `V` of the points of `Y`. Let `C z` restrict on `V` to the pull-back of the crystalline
 class `z` along the reduction of points (`hC`), and let every pair `(a, toGp s)` with
@@ -569,26 +604,29 @@ private lemma map_J_tensorAction_eq_pull {p : ℕ} [ThePrime p] {R : CommRingCat
   let red (a : ℕ) (ha : ∀ z : k, z ^ p ^ a = z) :=
     freeAbMap (toCrysPoints V (frobPowHom πk h_teichmuller a ha))
   let Zcr := freeAb (pdReduction (teichReduction (p := p) πk) ⋙ V.toFunctor)
-  let α : _ ⟶ (crysComparison.trans cmp).functor ⋙ Zcr :=
-    δ ≫ (PadicTest.twist (toGp s)).whiskerLeft (red 0 pow_one)
+  let α := twistAndReduce (σ := cmp.functor) (red 0 pow_one) δ
   -- Moving the reduced points by `κ` is composing them with `Frob ^ a`.
   have h_points : α ≫ Functor.whiskerRight κ Zcr = red a ha := by
-    ext c : 2
-    let ZV := freeAb V.toFunctor
-    refine ((ZV.map_comp ..).trans ((ZV.map_comp ..) =≫ _)).symm.trans
-      (congrArg _ (ext_apply fun y ↦ ?_))
+    let Ycr := pdReduction (teichReduction (p := p) πk)
+    let r (b : ℕ) (hb : ∀ z : k, z ^ p ^ b = z) :
+        algFunctor ⋙ restrictAlg R OC ⟶ crysComparison.functor ⋙ Ycr :=
+      Functor.whiskerRight testToPdReduction (restrictAlg R OC) ≫
+        crysThickening.whiskerLeft (frobPowHom πk h_teichmuller b hb)
     -- `x ^ p ^ 0 = x`, then `h_eta`
-    exact (congrArg (pdQuotientMap (τ.app c).hom) (pow_one _)).trans (h_eta c y)
+    have h (c : PadicTest) (y : c.ProdRing) :
+        pdQuotientMap (τ.app c).hom
+          (testToPdReduction.app ((PadicTest.twist (toGp s)).obj c) y ^ p ^ 0) =
+        testToPdReduction.app c y ^ p ^ a :=
+      (congrArg (pdQuotientMap (τ.app c).hom) (pow_one _)).trans (h_eta c y)
+    exact twistAndReduce_eq Ycr V.toFunctor (toTwistAlg he_algebraMap he_smul s) κ
+      (r 0 pow_one) (r a ha) h
   -- Twisting the coefficients by `β` is moving the period ring by `κ`: both give `1 ⊗ τ x`.
   have h_coeff : (crysComparison.trans cmp).coeffHom =
       Functor.whiskerRight κ _ ≫ crysComparison.coeffHom := by
-    ext
+    refine NatTrans.ext (funext fun c ↦ ext_apply fun x ↦ ?_)
     -- `hβ` at `1 ⊗ x`, with `μ 1 = 1`.
-    exact congrArg up ((hβ ..).trans (congrArg (· ⊗ₜ _) (toRingHom FrobGal Bmax μ).map_one))
-  have h_pull : (crysComparison.trans cmp).pull α n = crysComparison.pull (red a ha) n :=
-    (congrArg (pull ⟨_, ·⟩ _ n) h_coeff).trans
-      ((pull_whiskerRight κ crysComparison.coeffHom _).trans
-        (congrArg (crysComparison.pull · n) h_points))
+    exact congrArg ULift.up ((hβ c 1 (ULift.down x)).trans
+      (congrArg (· ⊗ₜ _) (toRingHom FrobGal Bmax μ).map_one))
   -- `J` turns the action of `μ` and `s` into the comparison `cmp`, because `β` acts by `μ` on
   -- `Bmax` and fixes the Witt vectors with coefficients in the prime field.
   have h_twist : J Y (tensorAction Bmax μ (ellAdicCohom.galoisAction R Ω Γ Y n s) (C z)) =
@@ -597,12 +635,13 @@ private lemma map_J_tensorAction_eq_pull {p : ℕ} [ThePrime p] {R : CommRingCat
       -- The coordinates of `w` are fixed by Frobenius, so `Frob ^ a` fixes `w`.
       have h_frob_w : WittVector.map (iterateFrobenius c.TiltRing p a) w = w :=
         ext fun i ↦ (congrFun (pow_iterate ..) _).symm.trans (iterate_fixed (hw i) _)
-      congrArg up ((hβ ..).trans (congrArg _ (hτ (map_one _) h_frob_w)))) _
+      congrArg ULift.up ((hβ ..).trans (congrArg _ (hτ (map_one _) h_frob_w)))) _
   -- Twisting points by `s` commutes with the inclusion of the points of `V`.
   have h_square : incl ≫ freeAbMap (toTwistPoints he_algebraMap he_smul s Y) =
       δ ≫ cmp.functor.whiskerLeft incl :=
     freeAb.hom_ext fun _ _ ↦ rfl
-  refine .trans ?_ ((pull_trans z).trans (DFunLike.congr_fun h_pull z))
+  refine .trans ?_ (pull_twistAndReduce crysComparison cmp κ δ (red 0 pow_one) (red a ha)
+    h_points h_coeff z)
   calc
     _ = cmp.pull δ n (H.map Ψ incl n (J Y (C z))) :=
       (congrArg (H.map Ψ incl n) h_twist).trans (map_pull_eq_pull_map h_square n _)
@@ -657,8 +696,11 @@ private lemma sum_linearFrob_apply_eq_zero {p : ℕ} [ThePrime p] {R : CommRingC
   let V' := V.whisker (algFunctor ⋙ restrictAlg R OC)
   -- It suffices to work on the dense set `T` of points of `W` that every `u i` sends into `V`.
   let T := ⨅ i, V'.preimage (testPoints.map (u i))
-  have hT : IsCohomDense Ψ T := InfClosed.iInf_mem (s := IsCohomDense Ψ) (fun _ hU _ ↦ hU.inf)
-    (.of_top_le le_rfl) fun _ ↦ hV_dense.preimage _
+  have hT : IsCohomDense Ψ T :=
+    InfClosed.iInf_mem (s := {U : Subfunctor (testPoints.obj W) | IsCohomDense Ψ U})
+      (f := fun i ↦ V'.preimage (testPoints.map (u i)))
+      (fun _ hU _ hV ↦ IsCohomDense.inf hU hV) (IsCohomDense.of_top_le le_rfl)
+      fun _ ↦ hV_dense.preimage _
   refine (hJ.bijective W).injective ((hT.isCohomEquiv n).1 ?_)
   -- `linearFrob` acts on the fixed period `C z` as the Weil pair, giving the class `y i`, and `J`
   -- commutes with pull-backs.

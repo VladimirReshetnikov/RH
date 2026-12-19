@@ -63,7 +63,7 @@ theorem table_at (K Q : PTm 2) (k s t i : PTm n) :
     Γ ⊢[PRAAx] inst2 (table K Q) i (code s (pairT k t)) ≐
       slot q k (findPivot K q k s (pairT k t)) i := by
   intro q
-  unfold code
+  unfold AnalyticNumberTheory.GRH.SpreadResidueLine.code
   change Γ ⊢[PRAAx] Syn.subst ![i,pairT s (pairT k t)] (table K Q) ≐ _
   simp only [table,subst_slot,subst_findPivot,subst_inst2,subst_fstT,subst_sndT,Syn.subst_var,
     PTm.subst_zero,Matrix.cons_val_zero,Matrix.cons_val_one]

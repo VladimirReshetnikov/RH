@@ -60,7 +60,7 @@ private theorem curveParameterPolynomial_degree_monic (r : ℂ) :
   have h₁ : (((X : ℂ[X])^4 - Polynomial.C 48)^3).natDegree = 12 := by
     rw [natDegree_pow, natDegree_X_pow_sub_C]
   have h₂ : (Polynomial.C (12^3*r) * ((X : ℂ[X])^4 - Polynomial.C 64)).natDegree ≤ 4 := by
-    exact (natDegree_C_mul_le ..).trans_eq natDegree_X_pow_sub_C
+    exact (natDegree_C_mul_le ..).trans_eq (natDegree_X_pow_sub_C (64 : ℂ))
   have hlt : (Polynomial.C (12^3*r) * ((X : ℂ[X])^4 - Polynomial.C 64)).natDegree <
       (((X : ℂ[X])^4 - Polynomial.C 48)^3).natDegree := by omega
   exact ⟨(natDegree_sub_eq_left_of_natDegree_lt hlt).trans h₁,

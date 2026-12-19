@@ -32,16 +32,16 @@ theorem padicComplex_norm_natCast (m : ℕ) (hm : m ≠ 0) :
   have hlift : ((m : ℚ_[p]) : PadicAlgCl p) = (m : PadicAlgCl p) := by
     exact map_natCast (algebraMap ℚ_[p] (PadicAlgCl p)) m
   rw [← PadicComplex.coe_natCast p m, ← hlift, PadicComplex.norm_extends' p,
-    Padic.norm_eq_zpow_neg_valuation (Nat.cast_ne_zero.mpr hm), Padic.valuation_natCast]
+    Padic.norm_eq_zpow_neg_valuation (Nat.cast_ne_zero.mpr hm), Padic.valuation_natCast,
+    Nat.padicValNat_def]
 
 /-- A geometric bound for the norms of the inverse factorials. -/
 theorem norm_inv_factorial_le (k : ℕ) :
     ‖(k.factorial : ℂ_[p])⁻¹‖ ≤ factorialGrowthBound p ^ k := by
   have hp1 : (1 : ℝ) < p := by exact_mod_cast hp.out.one_lt
   have hnat : (p - 1) * padicValNat p k.factorial ≤ k := by
-    by_cases h : k = 0
-    · simp [h]
-    · exact (sub_one_mul_padicValNat_factorial_lt_of_ne_zero p h).le
+    rw [Nat.padicValNat_def, hp.out.sub_one_mul_multiplicity_factorial]
+    exact Nat.sub_le _ _
   have hreal : ((p - 1 : ℕ) : ℝ) * (padicValNat p k.factorial : ℝ) ≤ (k : ℝ) := by
     exact_mod_cast hnat
   rw [Nat.cast_sub hp.out.one_lt.le, Nat.cast_one, mul_comm] at hreal

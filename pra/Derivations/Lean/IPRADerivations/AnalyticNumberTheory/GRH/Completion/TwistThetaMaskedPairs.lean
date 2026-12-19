@@ -16,7 +16,7 @@ open Riemann.ZeroTest (selectAt selectAt_of_eq_zero selectAt_of_eq_succ subst_se
 open GaussianRationalHorner (qadd qmul qzero subst_qmul subst_qzero)
 
 open GaussianReciprocalHorner (qadd_zero_right)
-open GaussianRationalSyntheticDivision (qmul_congr)
+open GaussianRationalSyntheticDivision (qadd_congr qmul_congr)
 open GaussianRationalSyntheticCoefficientValues (qadd_recode_left)
 open GaussianTranslatedNonconstant (recode recode_canonical)
 open GaussianRationalPermutationSum (sum_recode inst2_recodeBody)
@@ -44,11 +44,13 @@ private theorem mask_add_at (f : PTm 2) (N x i : PTm n) :
     Γ ⊢[PRAAx] qadd (inst2 (squareRows f) i (pairT N x)) (inst2 (nonsquareRows f) i (pairT N x)) ≐
       recode (inst2 f i x) := by
   let w := inst2 f i x
-  ipra_rw [square_at f N x i, nonsquare_at f N x i]
+  refine (qadd_congr (square_at f N x i) (nonsquare_at f N x i)).eqTrans ?_
   ipra_rcases (square_cases N i) as square | nonsquare
-  · ipra_rw [selectAt_of_eq_succ qzero w square, selectAt_of_eq_succ w qzero square]
+  · refine (qadd_congr (selectAt_of_eq_succ qzero w square)
+      (selectAt_of_eq_succ w qzero square)).eqTrans ?_
     exact (qadd_recode_left w qzero).eqSymm.eqTrans (qadd_zero_right _ (recode_canonical w))
-  · ipra_rw [selectAt_of_eq_zero qzero w nonsquare, selectAt_of_eq_zero w qzero nonsquare]
+  · exact qadd_congr (selectAt_of_eq_zero qzero w nonsquare)
+      (selectAt_of_eq_zero w qzero nonsquare)
 
 /-- The original numerical pair mask gives a partition of the fold,
 including raw coefficient codes and the empty cutoff. -/

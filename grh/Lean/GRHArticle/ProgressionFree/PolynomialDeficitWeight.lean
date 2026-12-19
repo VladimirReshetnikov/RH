@@ -12,6 +12,14 @@ namespace GRHArticle.ProgressionFree
 
 open scoped BigOperators
 
+-- Keep the exponent symbolic during the cast so Lean never reduces the power.
+private theorem cast_deficit_tail_bound {n : ℕ}
+    (h : (128 : ℚ) * ((127 : ℚ) / 128) ^ n < 1 / 100000) :
+    (128 : ℝ) * ((127 : ℝ) / 128) ^ n < 1 / 100000 := by
+  simpa only [Rat.cast_mul, Rat.cast_pow, Rat.cast_div, Rat.cast_ofNat, Rat.cast_one] using
+    (Rat.cast_lt (K := ℝ)).mpr h
+
+set_option maxRecDepth 16384 in
 /-- The translated finite deficit set improves the full ternary generating
 value at `z = 127/128` by more than the article's margin `3/200`. -/
 theorem polynomialDeficitWeight_gain_over_greedy :
@@ -55,16 +63,17 @@ theorem polynomialDeficitWeight_gain_over_greedy :
         rw [tsum_mul_right, tsum_geometric_of_lt_one hz₀ hz₁]
         have h : (1 - z)⁻¹ = (128 : ℝ) := by norm_num [z]
         rw [h]
-  have hcut : (128 : ℝ) * z ^ 2187 < 1 / 100000 := by
-    simpa [z, Rat.cast_div] using (Rat.cast_lt (K := ℝ)).mpr polynomialDeficitTail_bound
+  unfold z at htail
+  have hcut := htail.trans_lt (cast_deficit_tail_bound (n := 2187) polynomialDeficitTail_bound)
   have hgain :
       (16 : ℝ) / 1000 < (∑ d ∈ polynomialDeficitWitness, z ^ d) -
         ∑ d ∈ ternaryDeficitPrefix, z ^ d := by
-    simpa [z, Rat.cast_div, Rat.cast_sum] using
+    simpa only [z, Rat.cast_div, Rat.cast_sum, Rat.cast_sub, Rat.cast_pow, Rat.cast_ofNat] using
       (Rat.cast_lt (K := ℝ)).mpr polynomialDeficitWeight_gain
   have hsplit := hfs.sum_add_tsum_nat_add 2187
   rw [hprefix] at hsplit
   change (3 : ℝ) / 200 < (∑ d ∈ polynomialDeficitWitness, z ^ d) - (∑' d, f d)
-  linarith only [hgain, htail.trans_lt hcut, hsplit]
+  rw [← hsplit, ← sub_sub]
+  exact (show (3 : ℝ) / 200 < 16 / 1000 - 1 / 100000 by norm_num).trans (sub_lt_sub hgain hcut)
 
 end GRHArticle.ProgressionFree

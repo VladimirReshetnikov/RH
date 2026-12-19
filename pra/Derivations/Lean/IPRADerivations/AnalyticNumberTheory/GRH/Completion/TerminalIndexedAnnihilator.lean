@@ -35,15 +35,21 @@ def loss (p F m G S : PTm n) (a : ZT n) :=
 def test (p F m G S C : PTm n) (a : ZT n) :=
   coefficients p C m ⋏ relation p (rows F m) (rows G m) m S a.pos a.neg zero C
 
+private theorem scale_commuting (A B H D T m : PTm n)
+    (unscaled : Γ ⊢[PRAAx] same (mul A B m) (mul B H m) m)
+    (cleared : Γ ⊢[PRAAx] same D (mul T B m) m)
+    (comm : Γ ⊢[PRAAx] same (mul T A m) (mul A T m) m) :
+    Γ ⊢[PRAAx] same (mul A D m) (mul D H m) m := by
+  have left := trans (compose (refl A m) cleared) (symm (assoc A T B m))
+  have shift := trans (compose (symm comm) (refl B m)) (assoc T A B m)
+  have right := trans (symm (assoc T B H m)) (compose (symm cleared) (refl H m))
+  exact trans (trans left shift) (trans (compose (refl T m) unscaled) right)
+
 private theorem scale (A B H D d m : PTm n)
     (unscaled : Γ ⊢[PRAAx] same (mul A B m) (mul B H m) m)
     (cleared : Γ ⊢[PRAAx] same D (mul (diagonal d m m) B m) m) :
-    Γ ⊢[PRAAx] same (mul A D m) (mul D H m) m := by
-  let T := diagonal d m m
-  have left := trans (compose (refl A m) cleared) (symm (assoc A T B m))
-  have shift := trans (Γ := Γ) (compose (symm (TerminalIndexedScale.commute d A m)) (refl B m)) (assoc T A B m)
-  have right := trans (symm (assoc T B H m)) (compose (symm cleared) (refl H m))
-  exact trans left (trans shift (trans (compose (refl T m) unscaled) right))
+    Γ ⊢[PRAAx] same (mul A D m) (mul D H m) m :=
+  scale_commuting A B H D (diagonal d m m) m unscaled cleared (TerminalIndexedScale.commute d A m)
 
 theorem scaled (p F G m S a b v C : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (len : Γ ⊢[PRAAx] length F ≐ m)

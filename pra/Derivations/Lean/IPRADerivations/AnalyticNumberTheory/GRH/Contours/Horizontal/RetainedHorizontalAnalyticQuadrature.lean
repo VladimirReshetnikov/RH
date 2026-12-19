@@ -28,6 +28,8 @@ open QuarticSplitLogDerivative (derivativeCap)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
+-- Reducing the payment bound for the constructor-name check exceeds the recursion limit.
+set_option linter.constructorNameAsVariable false in
 /-- If the Taylor approximation pays for the margin from the returned
 root clearance, the same quotient fold approximates the analytic
 integral. The total error is the sum of the analytic and mesh errors. -/
@@ -86,7 +88,7 @@ theorem horizontal_quotient_error_of_clearance_payment
       termValue L e ≤ 2*termValue S e))
   have ht₀ : t ≠ 0 := div_ne_zero (sub_ne_zero.2 (by exact_mod_cast ht)) (by positivity)
   have analytic := retained_horizontal_comparison_of_clearance_payment q ordinal J k e χ hχ hrows hk
-    (termValue y e) (termValue h e) hy hh c t η hc₀ hc₂ ht₀ htJ hη hex hpay
+    (termValue y e) (termValue h e) hy hh c t η hc₀ hc₂ ht₀ htJ hη hex (by with_reducible exact hpay)
   dsimp only at analytic ⊢
   rw [norm_sub_rev] at analytic
   refine _root_.le_trans ?_ (add_le_add analytic

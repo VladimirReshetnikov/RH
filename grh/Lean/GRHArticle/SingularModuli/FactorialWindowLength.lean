@@ -16,11 +16,12 @@ variable {p : ℕ} [hp : Fact p.Prime]
 private theorem sum_valuations_add_factorial (u d : ℕ) :
     (∑ j ∈ Finset.range d, padicValNat p (u+j+1)) + padicValNat p u.factorial =
       padicValNat p (u+d).factorial := by
+  simp only [Nat.padicValNat_def]
   induction d with
   | zero => simp
   | succ d ih =>
     rw [Finset.sum_range_succ,Nat.add_succ u d,Nat.factorial_succ,
-      padicValNat.mul (Nat.succ_ne_zero _) (Nat.factorial_ne_zero _)]
+      Nat.multiplicity_mul (Nat.succ_ne_zero _) (Nat.factorial_ne_zero _)]
     simp only [Nat.succ_eq_add_one] at *
     omega
 
@@ -44,7 +45,8 @@ theorem interval_valuation_sum_lt_length_of_log {u d h : ℕ} (hu : u ≤ h) (hh
     rw [← Nat.length_digits p h hp.out.one_lt hh]
     exact (digit_sum_le_length u).trans (Nat.mul_le_mul_left _ (Nat.le_length_digits_le p u h hu))
   have hleg (n : ℕ) : (p-1)*padicValNat p n.factorial + (p.digits n).sum = n := by
-    rw [sub_one_mul_padicValNat_factorial, Nat.sub_add_cancel (Nat.digit_sum_le p n)]
+    rw [Nat.padicValNat_def, hp.out.sub_one_mul_multiplicity_factorial,
+      Nat.sub_add_cancel (Nat.digit_sum_le p n)]
   have hv := hleg (u+d)
   rw [← sum_valuations_add_factorial, Nat.mul_add] at hv
   by_contra! hs
