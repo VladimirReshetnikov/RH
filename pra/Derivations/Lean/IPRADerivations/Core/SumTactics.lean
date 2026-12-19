@@ -8,10 +8,8 @@ import IPRADerivations.Core.RewriteTactics
 /-!
 # Automated bounded-sum, bounded-product, splitting, shifting, and Fubini tactics
 
-Zero-fan-out leaf tactic module anchored at `Core/InductTactics`, `Core/SumSplit`, `Core/Fubini`,
-`Core/MultiSums`, `Core/AlgebraTactics`, and `Core/RewriteTactics`.
-
-Provides six tactic families for Core `sumF` / `prodF` / `sum2F` / `prod2F` derivations:
+The tactics for `sumF`, `prodF`, `sum2F` and `prod2F` share the arithmetic recognizers of
+`Core/OrderTactics`. They check small bounds separately to avoid unfolding large numerals.
 
 * `ipra_sum_lin (on N)? ([hi])? (with [c₁, …])? (using [l₁, …])?`:
   bounded linear sum-induction engine (`qfIndUpTo_of_eq`) that discharges zero base cases
@@ -246,6 +244,8 @@ end LeanProofs.IPRA.SumTactics
 namespace LeanProofs.IPRA.SumTactics
 
 open Lean Elab Tactic Meta
+open LeanProofs.IPRA.SequentMeta (matchFmEq? matchLe? matchLt?)
+open LeanProofs.IPRA.OrderTactics (matchPTmAdd? matchPTmMul? matchPTmSucc? matchPTmMonus?)
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA
 
@@ -319,51 +319,8 @@ private def isConstBound? (e : Expr) : MetaM Bool := do
   if e.isAppOfArity ``LeanProofs.IPRA.PTm.num 2 then return true
   return false
 
-private def matchPTmBin? (opH opCls opRaw : Name) (e : Expr) : Option (Expr × Expr) :=
-  if e.isAppOfArity opH 6 then
-    let a := e.getAppArgs
-    some (a[4]!, a[5]!)
-  else if e.isAppOfArity opCls 4 then
-    let a := e.getAppArgs
-    some (a[2]!, a[3]!)
-  else if e.isAppOfArity opRaw 3 then
-    let a := e.getAppArgs
-    some (a[1]!, a[2]!)
-  else
-    none
-
-private def matchPTmAdd? := matchPTmBin? ``HAdd.hAdd ``Add.add `LeanProofs.IPRA.PTm.add
-private def matchPTmMul? := matchPTmBin? ``HMul.hMul ``Mul.mul `LeanProofs.IPRA.PTm.mul
-
-private def matchPTmSucc? (e : Expr) : Option Expr :=
-  if e.isAppOfArity ``LeanProofs.ConciseIPRA.PTm.succ 2 then some e.getAppArgs[1]! else none
-
-private def matchPTmMonus? (e : Expr) : Option (Expr × Expr) :=
-  if e.isAppOfArity ``LeanProofs.IPRA.PTm.monus 3 then
-    some (e.getAppArgs[1]!, e.getAppArgs[2]!)
-  else
-    none
-
 private def matchPTmPred? (e : Expr) : Option Expr :=
   if e.isAppOfArity ``LeanProofs.IPRA.PTm.pred 2 then some e.getAppArgs[1]! else none
-
-private def matchLe? (φ : Expr) : Option (Expr × Expr) :=
-  if φ.isAppOfArity ``LeanProofs.IPRA.le 3 then
-    some (φ.getAppArgs[1]!, φ.getAppArgs[2]!)
-  else
-    none
-
-private def matchLt? (φ : Expr) : Option (Expr × Expr) :=
-  if φ.isAppOfArity ``LeanProofs.IPRA.lt 3 then
-    some (φ.getAppArgs[1]!, φ.getAppArgs[2]!)
-  else
-    none
-
-private def matchFmEq? (φ : Expr) : Option (Expr × Expr) :=
-  if φ.isAppOfArity ``LeanProofs.ConciseIPRA.Fm.eq 4 then
-    some (φ.getAppArgs[2]!, φ.getAppArgs[3]!)
-  else
-    none
 
 private def isCanonicalFormulaHead (φ : Expr) : Bool :=
   match φ.getAppFn.constName? with
@@ -892,17 +849,6 @@ private def pushUniqueTerm (arr : Array Expr) (t : Expr) : MetaM (Array Expr) :=
   for a in arr do
     if ← isDefEqSafeSum a t then return arr
   return arr.push t
-
-private def parseIpraWithClauseLocal (w? : Option (TSyntax `ipraWithClause)) :
-    Option (Array Term) × Bool :=
-  match w? with
-  | none => (none, true)
-  | some w =>
-    match w with
-    | `(ipraWithClause| with [*]) => (none, true)
-    | `(ipraWithClause| with [*, $hs,*]) => (some hs.getElems, true)
-    | `(ipraWithClause| with [$hs,*]) => (some hs.getElems, false)
-    | _ => (none, true)
 
 private def splitDefSimpArgs (userLs : Array (TSyntax ``Lean.Parser.Tactic.simpLemma)) :
     MetaM (Array (TSyntax ``Lean.Parser.Tactic.simpLemma)) := do
@@ -1694,7 +1640,7 @@ private partial def collectNestedUnfolds (n Γ orig : Expr) (fuel : Nat)
 
 private def runSumUnfoldBang (w? : Option (TSyntax `ipraWithClause))
     (userLs : Array (TSyntax ``Lean.Parser.Tactic.simpLemma)) : TacticM Unit := do
-  let (withTerms?, includeCtx) := parseIpraWithClauseLocal w?
+  let (withTerms?, includeCtx) := AlgebraTactics.parseIpraWithClause w?
   let g0 ← getMainGoal
   let (g1, n, Γ, φ) ← exposeGoalFormula g0
   let mut scanRoots : Array Expr := #[φ]

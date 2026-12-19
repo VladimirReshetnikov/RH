@@ -4,8 +4,8 @@ import IPRADerivations.Core.IntCancel
 /-!
 # Automated Gröbner / Ring Equation Solver and Factor Cancellation Tactics
 
-This zero-fan-out leaf tactic module extends `Core/OrderTactics` and `Core/IntCancel` with
-two high-leverage automation tactics for equality derivations and multiplicative cancellation:
+The algebra tactics use the same sequent parser and arithmetic recognizers as the order
+tactics. They also define the `with` clause shared with `ipra_sum_unfold!`.
 
 * `instNoNatZeroDivisorsGroth`: equips `Groth (Q Γ)` with `Lean.Grind.NoNatZeroDivisors`
   in every context `Γ` (without assuming consistency), allowing Lean's built-in Gröbner-basis
@@ -189,69 +189,14 @@ end KernelHelpers
 /-! ## MetaM Infrastructure: Pattern Matchers, Context Weakening, and Solvers -/
 
 open Lean Elab Tactic Meta
-
-private partial def natLitOf? : Expr → Option Nat
-  | .lit (.natVal k) => some k
-  | .const ``Nat.zero _ => some 0
-  | .app (.const ``Nat.succ _) k => (natLitOf? k).map (· + 1)
-  | e =>
-    if e.isAppOfArity ``OfNat.ofNat 3 then
-      natLitOf? e.getAppArgs[1]!
-    else
-      none
-
-private def mkNatLe1 (k : Nat) : MetaM Expr := do
-  mkAppOptM ``Nat.le_of_ble_eq_true
-    #[some (mkNatLit 1), some (mkNatLit k), some (← mkEqRefl (mkConst ``Bool.true))]
-
-private def matchZtEq? (φ : Expr) : Option (Expr × Expr) :=
-  if φ.isAppOfArity ``LeanProofs.IPRA.ZT.eq 3 then
-    let a := φ.getAppArgs
-    some (a[1]!, a[2]!)
-  else
-    none
-
-private def matchFmEq? (φ : Expr) : Option (Expr × Expr) :=
-  if φ.isAppOfArity ``LeanProofs.ConciseIPRA.Fm.eq 4 then
-    let a := φ.getAppArgs
-    some (a[2]!, a[3]!)
-  else
-    none
+open LeanProofs.IPRA.SequentMeta (matchFmEq? matchLe? matchLt?)
+open LeanProofs.IPRA.OrderTactics
+  (natLitOf? mkNatLe1 parseReducedPrfGoal matchZtEq? matchZle? matchNeg?)
 
 private def matchFmAnd? (φ : Expr) : Option (Expr × Expr) :=
   if φ.isAppOfArity ``LeanProofs.ConciseIPRA.Fm.and 4 then
     let a := φ.getAppArgs
     some (a[2]!, a[3]!)
-  else
-    none
-
-private def matchLe? (φ : Expr) : Option (Expr × Expr) :=
-  if φ.isAppOfArity ``LeanProofs.IPRA.le 3 then
-    let a := φ.getAppArgs
-    some (a[1]!, a[2]!)
-  else
-    none
-
-private def matchLt? (φ : Expr) : Option (Expr × Expr) :=
-  if φ.isAppOfArity ``LeanProofs.IPRA.lt 3 then
-    let a := φ.getAppArgs
-    some (a[1]!, a[2]!)
-  else
-    none
-
-private def matchZle? (φ : Expr) : Option (Expr × Expr) :=
-  if φ.isAppOfArity ``LeanProofs.IPRA.zle 3 then
-    let a := φ.getAppArgs
-    some (a[1]!, a[2]!)
-  else
-    none
-
-private def matchNeg? (φ : Expr) : Option Expr :=
-  if φ.isAppOfArity ``LeanProofs.IPRA.neg 2 then
-    some φ.getAppArgs[1]!
-  else if φ.isAppOfArity ``LeanProofs.ConciseIPRA.Fm.imp 4 then
-    let a := φ.getAppArgs
-    if a[3]!.isAppOfArity ``LeanProofs.ConciseIPRA.Fm.bot 2 then some a[2]! else none
   else
     none
 
@@ -295,17 +240,6 @@ private def matchZTSub? (e : Expr) : Option (Expr × Expr) :=
 
 private def exprMentionsConst (e : Expr) (nm : Name) : Bool :=
   (e.find? (·.isConstOf nm)).isSome
-
-private def parsePrfGoal (goal : MVarId) : MetaM (Expr × Expr × Expr) :=
-  goal.withContext do
-    let ty ← instantiateMVars (← whnfR (← goal.getType))
-    match ty.getAppFn.constName?, ty.getAppArgs with
-    | some ``LeanProofs.ConciseIPRA.Prf, #[_, _, ax, n, Γ, φ] =>
-      unless ← withNewMCtxDepth (isDefEq ax (mkConst ``LeanProofs.ConciseIPRA.PRAAx)) do
-        throwError "expected a `PRAAx` derivation goal, got theory `{ax}`"
-      return (n, Γ, ← instantiateMVars (← whnfR φ))
-    | _, _ =>
-      throwError "expected a `Prf` goal, got `{ty}`"
 
 private def parseGrothTy? (ty : Expr) : MetaM (Option (Expr × Expr)) := do
   let tyW ← instantiateMVars (← whnfR ty)
@@ -1218,7 +1152,7 @@ private def dischargeZTNonzero (fac n Γ : Expr) (withTerms? : Option (Array Ter
       catch _ => pure ()
   let g ← getMainGoal
   let facCur ← do
-    let (_, _, φCur) ← parsePrfGoal g
+    let (_, _, φCur) ← parseReducedPrfGoal g
     if let some inner := matchNeg? φCur then
       if let some (a, _) := matchZtEq? inner then pure a else pure fac
     else pure fac
@@ -1292,7 +1226,7 @@ private def tryCloseScaledOrder (isZle : Bool) (n Γ : Expr) (withTerms? : Optio
 private def runCancelTactic (facStx : Term) (withTerms? : Option (Array Term))
     (simpLs : Array (TSyntax ``Lean.Parser.Tactic.simpLemma)) : TacticM Unit := do
   let g0 ← getMainGoal
-  let (n, Γ, φ) ← parsePrfGoal g0
+  let (n, Γ, φ) ← parseReducedPrfGoal g0
   let (fac, kind) ← g0.withContext do
     let ptmTy ← mkAppOptM ``LeanProofs.ConciseIPRA.PTm #[some n]
     let ztTy ← mkAppOptM ``LeanProofs.IPRA.ZT #[some n]
@@ -1414,7 +1348,8 @@ syntax "with " "[" "*" "]" : ipraWithClause
 syntax "with " "[" "*" "," term,+ "]" : ipraWithClause
 syntax "with " "[" term,* "]" : ipraWithClause
 
-private def parseIpraWithClause (w? : Option (TSyntax `ipraWithClause)) :
+/-- Read the explicit hints and whether to include the local context. -/
+def parseIpraWithClause (w? : Option (TSyntax `ipraWithClause)) :
     Option (Array Term) × Bool :=
   match w? with
   | none => (none, true)

@@ -1,11 +1,12 @@
 import IPRADerivations.Core.CertificateTactics
 import IPRADerivations.Core.ProdLemmas
+import IPRADerivations.Core.SequentMeta
 
 /-!
 # Positivity and automated polynomial order-certificate tactics
 
-This zero-fan-out leaf tactic module extends `Core/CertificateTactics` and `Core/ProdLemmas`
-with three high-leverage automation tactics that do not touch the shared `Core/` DAG:
+These tactics use `Core/SequentMeta` to read sequents and recognize comparison formulas.
+The algebra and sum tactics also use the term recognizers defined here.
 
 * `ipra_pos ([h₁, …])? (using [d₁, …])?` / `ipra_pos with [h₁, …] (using [d₁, …])?`:
   automatically prove positivity goals in any of the canonical iPRA encodings
@@ -118,8 +119,10 @@ end KernelHelpers
 /-! ## MetaM Shared Parsing, Positivity Solver, and Exact-`Rat` Certificate Engine -/
 
 open Lean Elab Tactic Meta
+open LeanProofs.IPRA.SequentMeta (matchFmEq? matchLe? matchLt?)
 
-private partial def natLitOf? : Expr → Option Nat
+/-- Read numerals in the forms used by the order and algebra tactics. -/
+partial def natLitOf? : Expr → Option Nat
   | .lit (.natVal k) => some k
   | .const ``Nat.zero _ => some 0
   | .app (.const ``Nat.succ _) k => (natLitOf? k).map (· + 1)
@@ -129,19 +132,15 @@ private partial def natLitOf? : Expr → Option Nat
     else
       none
 
-private def mkNatLe1 (k : Nat) : MetaM Expr := do
+def mkNatLe1 (k : Nat) : MetaM Expr := do
   mkAppOptM ``Nat.le_of_ble_eq_true #[some (mkNatLit 1), some (mkNatLit k), some (← mkEqRefl (mkConst ``Bool.true))]
 
-private def parsePrfGoal (goal : MVarId) : MetaM (Expr × Expr × Expr) :=
+/-- The order and algebra tactics inspect the head of the conclusion after
+reducing abbreviations. Other sequent tactics may need its original form. -/
+def parseReducedPrfGoal (goal : MVarId) : MetaM (Expr × Expr × Expr) := do
+  let (n, Γ, φ) ← SequentMeta.parsePrfGoal goal
   goal.withContext do
-    let ty ← instantiateMVars (← whnfR (← goal.getType))
-    match ty.getAppFn.constName?, ty.getAppArgs with
-    | some ``LeanProofs.ConciseIPRA.Prf, #[_, _, ax, n, Γ, φ] =>
-      unless ← withNewMCtxDepth (isDefEq ax (mkConst ``LeanProofs.ConciseIPRA.PRAAx)) do
-        throwError "expected a `PRAAx` derivation goal, got theory `{ax}`"
-      return (n, Γ, ← instantiateMVars (← whnfR φ))
-    | _, _ =>
-      throwError "expected a `Prf` goal, got `{ty}`"
+    return (n, Γ, ← instantiateMVars (← whnfR φ))
 
 private def checkPrfExpr? (e n Γ : Expr) : MetaM (Option Expr) := do
   let ty ← instantiateMVars (← whnfR (← inferType e))
@@ -174,7 +173,7 @@ private def checkPrfExprStrict (label : MessageData) (e n Γ : Expr) : MetaM Exp
 private def matchPTmZero? (e : Expr) : Bool :=
   e.isAppOfArity ``LeanProofs.ConciseIPRA.PTm.zero 1
 
-private def matchPTmSucc? (e : Expr) : Option Expr :=
+def matchPTmSucc? (e : Expr) : Option Expr :=
   if e.isAppOfArity ``LeanProofs.ConciseIPRA.PTm.succ 2 then some e.getAppArgs[1]! else none
 
 private def matchPTmOne? (e : Expr) : Bool :=
@@ -208,8 +207,8 @@ private def matchPTmBin? (opH opCls opRaw : Name) (e : Expr) : Option (Expr × E
   else
     none
 
-private def matchPTmAdd? := matchPTmBin? ``HAdd.hAdd ``Add.add `LeanProofs.IPRA.PTm.add
-private def matchPTmMul? := matchPTmBin? ``HMul.hMul ``Mul.mul `LeanProofs.IPRA.PTm.mul
+def matchPTmAdd? := matchPTmBin? ``HAdd.hAdd ``Add.add `LeanProofs.IPRA.PTm.add
+def matchPTmMul? := matchPTmBin? ``HMul.hMul ``Mul.mul `LeanProofs.IPRA.PTm.mul
 
 private def matchPw? (e : Expr) : Option (Expr × Expr) :=
   if e.isAppOfArity ``LeanProofs.IPRA.pw 3 then
@@ -242,49 +241,28 @@ private def matchIsqrtSucc? (e : Expr) : Option Expr :=
   else
     none
 
-private def matchPTmMonus? (e : Expr) : Option (Expr × Expr) :=
+def matchPTmMonus? (e : Expr) : Option (Expr × Expr) :=
   if e.isAppOfArity ``LeanProofs.IPRA.PTm.monus 3 then
     let a := e.getAppArgs
     some (a[1]!, a[2]!)
   else
     none
 
-private def matchLe? (φ : Expr) : Option (Expr × Expr) :=
-  if φ.isAppOfArity ``LeanProofs.IPRA.le 3 then
-    let a := φ.getAppArgs
-    some (a[1]!, a[2]!)
-  else
-    none
-
-private def matchLt? (φ : Expr) : Option (Expr × Expr) :=
-  if φ.isAppOfArity ``LeanProofs.IPRA.lt 3 then
-    let a := φ.getAppArgs
-    some (a[1]!, a[2]!)
-  else
-    none
-
-private def matchZle? (φ : Expr) : Option (Expr × Expr) :=
+def matchZle? (φ : Expr) : Option (Expr × Expr) :=
   if φ.isAppOfArity ``LeanProofs.IPRA.zle 3 then
     let a := φ.getAppArgs
     some (a[1]!, a[2]!)
   else
     none
 
-private def matchFmEq? (φ : Expr) : Option (Expr × Expr) :=
-  if φ.isAppOfArity ``LeanProofs.ConciseIPRA.Fm.eq 4 then
-    let a := φ.getAppArgs
-    some (a[2]!, a[3]!)
-  else
-    none
-
-private def matchZtEq? (φ : Expr) : Option (Expr × Expr) :=
+def matchZtEq? (φ : Expr) : Option (Expr × Expr) :=
   if φ.isAppOfArity ``LeanProofs.IPRA.ZT.eq 3 then
     let a := φ.getAppArgs
     some (a[1]!, a[2]!)
   else
     none
 
-private def matchNeg? (φ : Expr) : Option Expr :=
+def matchNeg? (φ : Expr) : Option Expr :=
   if φ.isAppOfArity ``LeanProofs.IPRA.neg 2 then
     some φ.getAppArgs[1]!
   else if φ.isAppOfArity ``LeanProofs.ConciseIPRA.Fm.imp 4 then
@@ -556,7 +534,7 @@ private def runPosTactic (extraTerms : Array Term) (simpLs : Array (TSyntax ``Le
       catch _ =>
         try evalTactic (← `(tactic| dsimp only [$simpLs,*])) catch _ => pure ()
   let goal ← getMainGoal
-  let (n, Γ, φ) ← parsePrfGoal goal
+  let (n, Γ, φ) ← parseReducedPrfGoal goal
   -- Normalize non-canonical positivity target shapes to `Γ ⊢[PRAAx] le one t`
   let targetTerm ← goal.withContext do
     if let some (a, b) := matchLe? φ then
@@ -1412,7 +1390,7 @@ private def tryCertSolve (isZle : Bool) (withTerms? : Option (Array Term))
   setGoals [g0]
   let runFastStage (unfoldAbbrevs : Bool) : TacticM Bool := do
     try
-      let (n, Γ, φ) ← parsePrfGoal g0
+      let (n, Γ, φ) ← parseReducedPrfGoal g0
       let ((lhsE, rhsE, target), atoms) ← g0.withContext do
         let extraUnfold ← extractUnfoldNames simpLs
         (parseGoalOnly unfoldAbbrevs extraUnfold isZle n φ).run #[]
@@ -1426,7 +1404,7 @@ private def tryCertSolve (isZle : Bool) (withTerms? : Option (Array Term))
     return false
   let runFullStage (unfoldAbbrevs : Bool) : TacticM Bool := do
     try
-      let (n, Γ, φ) ← parsePrfGoal g0
+      let (n, Γ, φ) ← parseReducedPrfGoal g0
       let ((lhsE, rhsE, target, slacks, eqs, usedZTBridge), atoms) ← g0.withContext do
         let extraUnfold ← extractUnfoldNames simpLs
         let action : AtomM (Expr × Expr × Poly × Array SlackInfo × Array EqInfo × Bool) := do
@@ -1463,7 +1441,7 @@ private partial def runLeStructuralFallback (withTerms? : Option (Array Term))
     restoreState stCert
   if fuel == 0 then return false
   let goal ← getMainGoal
-  let (_, _, φ) ← parsePrfGoal goal
+  let (_, _, φ) ← parseReducedPrfGoal goal
   let some (lhs, rhs) := matchLe? φ | return false
   if let some (a, m) := matchPw? lhs then
     if let some (b, m') := matchPw? rhs then
@@ -1550,7 +1528,7 @@ private def runOrderCertTactic (isZle : Bool) (withTerms? : Option (Array Term))
       catch _ =>
         try evalTactic (← `(tactic| dsimp only [$simpLs,*])) catch _ => pure ()
   let goal ← getMainGoal
-  let (_, _, φ) ← parsePrfGoal goal
+  let (_, _, φ) ← parseReducedPrfGoal goal
   if isZle then
     unless (matchZle? φ).isSome do
       throwError "ipra_zle!: expected `zle u v` goal, got `{φ}`"
