@@ -61,7 +61,7 @@ open LeanProofs.IPRA.Analysis.RationalAlgebra
   (add_congr add_associative add_commutative multiply_congr multiply_associative multiply_commutative
    multiply_add multiply_negative negative_congr negative_add minusOne negative_minus_multiply)
 open LeanProofs.IPRA.Analysis.RationalDivision
-  (add_zero_left add_zero_right multiply_zero_right multiply_one_right)
+  (add_zero_left multiply_zero_right multiply_one_right)
 open LeanProofs.IPRA.Analysis.RationalDeterminantPrimeIntegral
   (integral integral_multiply integral_negative integral_normalize subst_integral)
 open LeanProofs.IPRA.Analysis.RationalNaturalFractions
@@ -199,10 +199,6 @@ private theorem recode_wf (x : PTm n) (hx : Γ ⊢[PRAAx] wellFormed x) :
 private theorem add_zero_left_wf (x : PTm n) (hx : Γ ⊢[PRAAx] wellFormed x) :
     Γ ⊢[PRAAx] add (natCode zero) x ≐ x :=
   (add_zero_left x).eqTrans (recode_wf x hx)
-
-private theorem add_zero_right_wf (x : PTm n) (hx : Γ ⊢[PRAAx] wellFormed x) :
-    Γ ⊢[PRAAx] add x (natCode zero) ≐ x :=
-  (add_zero_right x).eqTrans (recode_wf x hx)
 
 private theorem neg_natCode_zero :
     Γ ⊢[PRAAx] negative (natCode (zero : PTm n)) ≐ natCode zero :=
@@ -521,26 +517,6 @@ private theorem weight_sum_congr {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) :
 private theorem multinomial_congr {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) :
     Γ ⊢[PRAAx] fourSiteMultinomial a ≐ fourSiteMultinomial b := by
   ipra_congr (fourSiteMultinomial (var 0) : PTm 1) with [h] using [subst_fourSiteMultinomial]
-
-private theorem edge_congr {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) :
-    Γ ⊢[PRAAx] fourSiteEdge a ≐ fourSiteEdge b := by
-  ipra_congr (fourSiteEdge (var 0) : PTm 1) with [h] using [subst_fourSiteEdge]
-
-private theorem prefactor_congr {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) :
-    Γ ⊢[PRAAx] fourSitePrefactor a ≐ fourSitePrefactor b := by
-  ipra_congr (fourSitePrefactor (var 0) : PTm 1) with [h] using [subst_fourSitePrefactor]
-
-private theorem f4_congr {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) :
-    Γ ⊢[PRAAx] fourSiteF4 a ≐ fourSiteF4 b := by
-  ipra_congr (fourSiteF4 (var 0) : PTm 1) with [h] using [subst_fourSiteF4]
-
-private theorem error_congr {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) :
-    Γ ⊢[PRAAx] fourSiteError a ≐ fourSiteError b := by
-  ipra_congr (fourSiteError (var 0) : PTm 1) with [h] using [subst_fourSiteError]
-
-private theorem target_congr {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) :
-    Γ ⊢[PRAAx] fourSiteTarget a ≐ fourSiteTarget b := by
-  ipra_congr (fourSiteTarget (var 0) : PTm 1) with [h] using [subst_fourSiteTarget]
 
 private theorem pow5_zero : Γ ⊢[PRAAx] pw (num 5 : PTm n) zero ≐ one := pw_zero _
 private theorem pow5_one : Γ ⊢[PRAAx] pw (num 5 : PTm n) one ≐ num 5 := pw_one _
@@ -1293,31 +1269,18 @@ theorem four_site_div5_iff (j : PTm n) (hw : Γ ⊢[PRAAx] word four four j four
           (dvd_congr (weight_sum_congr Prf.hyp0).eqSymm hb.andE₂.andE₁.andE₂.andE₂.wk.wk.wk)
           (dvd_congr (weight_sum_congr Prf.hyp0).eqSymm hb.andE₂.andE₂.andE₂.andE₂.wk.wk.wk)))
 
-private theorem or3_neg_elim {Δ : List (Fm PTm n)} {A B C : Fm PTm n}
-    (ha : Δ ⊢[PRAAx] neg A) (hb : Δ ⊢[PRAAx] neg B) (hc : Δ ⊢[PRAAx] neg C) :
-    Δ ⊢[PRAAx] (A ⋎ B ⋎ C) ⟶ Fm.bot :=
-  .impI (.orE Prf.hyp0 (ha.wk.wk.impE Prf.hyp0)
-    (.orE Prf.hyp0 (hb.wk.wk.wk.impE Prf.hyp0) (hc.wk.wk.wk.impE Prf.hyp0)))
-
-private theorem or4_neg_elim {Δ : List (Fm PTm n)} {A B C D : Fm PTm n}
-    (ha : Δ ⊢[PRAAx] neg A) (hb : Δ ⊢[PRAAx] neg B)
-    (hc : Δ ⊢[PRAAx] neg C) (hd : Δ ⊢[PRAAx] neg D) :
-    Δ ⊢[PRAAx] (A ⋎ B ⋎ C ⋎ D) ⟶ Fm.bot :=
-  .impI (.orE Prf.hyp0 (ha.wk.wk.impE Prf.hyp0) ((or3_neg_elim hb.wk.wk hc.wk.wk hd.wk.wk).impE Prf.hyp0))
+/-- Routing is a quantifier-free test in the object language. -/
+theorem four_site_routed_em (j : PTm n) :
+    Γ ⊢[PRAAx] fourSiteRouted j ⋎ neg (fourSiteRouted j) :=
+  LogicTactics.qf_em (fourSiteRouted j) (by unfold fourSiteRouted; repeat constructor)
 
 private theorem split_four_site_cases (j : PTm n) :
     Γ ⊢[PRAAx] fourSiteRouted j ⋎ fourSiteBalanced j ⋎
       (neg (fourSiteRouted j) ⋏ neg (fourSiteBalanced j)) := by
-  refine .orE (eq_or_ne j (num 8)) (.orI₁ (.orI₁ Prf.hyp0)) ?_
-  refine .orE (eq_or_ne j (num 76)) (.orI₁ (.orI₂ (.orI₁ Prf.hyp0))) ?_
-  refine .orE (eq_or_ne j c140) (.orI₁ (.orI₂ (.orI₂ (.orI₁ Prf.hyp0)))) ?_
-  refine .orE (eq_or_ne j c400) (.orI₁ (.orI₂ (.orI₂ (.orI₂ Prf.hyp0)))) ?_
-  refine .orE (eq_or_ne j (num 60)) (.orI₂ (.orI₁ (.orI₁ Prf.hyp0))) ?_
-  refine .orE (eq_or_ne j c156) (.orI₂ (.orI₁ (.orI₂ (.orI₁ Prf.hyp0)))) ?_
-  refine .orE (eq_or_ne j c252) (.orI₂ (.orI₁ (.orI₂ (.orI₂ Prf.hyp0)))) ?_
-  exact .orI₂ (.orI₂ (.andI
-    (or4_neg_elim Prf.hyp1.wk.wk.wk.wk.wk Prf.hyp1.wk.wk.wk.wk Prf.hyp1.wk.wk.wk Prf.hyp1.wk.wk)
-    (or3_neg_elim Prf.hyp1.wk Prf.hyp1 Prf.hyp0)))
+  refine .orE (four_site_routed_em j) (.orI₁ Prf.hyp0) ?_
+  refine .orE (LogicTactics.qf_em (fourSiteBalanced j) (by unfold fourSiteBalanced; repeat constructor))
+    (.orI₂ (.orI₁ Prf.hyp0)) ?_
+  exact .orI₂ (.orI₂ (.andI Prf.hyp1 Prf.hyp0))
 
 private theorem distinct_60_156 : Γ ⊢[PRAAx] neg ((num 60 : PTm n) ≐ c156) :=
   ne_of_lt_diff (OrderTactics.one_le_num (k := 96) (by omega))
@@ -1331,7 +1294,6 @@ private theorem distinct_156_252 : Γ ⊢[PRAAx] neg ((c156 : PTm n) ≐ c252) :
 
 private theorem routed_not_balanced {j : PTm n} (hr : Γ ⊢[PRAAx] fourSiteRouted j) :
     Γ ⊢[PRAAx] neg (fourSiteBalanced j) := by
-  refine .impI ?_
   have d8_60 : Γ ⊢[PRAAx] neg ((num 8 : PTm n) ≐ num 60) :=
     ne_of_lt_diff (OrderTactics.one_le_num (k := 52) (by omega)) (by apply deriveNat; ipra_simps; norm_num)
   have d8_156 : Γ ⊢[PRAAx] neg ((num 8 : PTm n) ≐ c156) :=
@@ -1356,41 +1318,10 @@ private theorem routed_not_balanced {j : PTm n} (hr : Γ ⊢[PRAAx] fourSiteRout
     ne_of_lt_diff (OrderTactics.one_le_num (k := 244) (by omega)) (by unfold c156 c400; apply deriveNat; ipra_simps; norm_num)
   have d252_400 : Γ ⊢[PRAAx] neg ((c252 : PTm n) ≐ c400) :=
     ne_of_lt_diff (OrderTactics.one_le_num (k := 148) (by omega)) (by unfold c252 c400; apply deriveNat; ipra_simps; norm_num)
-  have hb (Δ : List (Fm PTm n)) (h8 : Δ ⊢[PRAAx] j ≐ num 8) (hbal : Δ ⊢[PRAAx] fourSiteBalanced j)
-      (hd8_60 : Δ ⊢[PRAAx] neg ((num 8 : PTm n) ≐ num 60))
-      (hd8_156 : Δ ⊢[PRAAx] neg ((num 8 : PTm n) ≐ c156))
-      (hd8_252 : Δ ⊢[PRAAx] neg ((num 8 : PTm n) ≐ c252)) : Δ ⊢[PRAAx] Fm.bot :=
-    .orE hbal (hd8_60.wk.impE (h8.wk.eqSymm.eqTrans Prf.hyp0))
-      (.orE Prf.hyp0 (hd8_156.wk.wk.impE (h8.wk.wk.eqSymm.eqTrans Prf.hyp0))
-        (hd8_252.wk.wk.impE (h8.wk.wk.eqSymm.eqTrans Prf.hyp0)))
-  have h76 (Δ : List (Fm PTm n)) (h : Δ ⊢[PRAAx] j ≐ num 76) (hbal : Δ ⊢[PRAAx] fourSiteBalanced j)
-      (hd60 : Δ ⊢[PRAAx] neg ((num 60 : PTm n) ≐ num 76))
-      (hd156 : Δ ⊢[PRAAx] neg ((num 76 : PTm n) ≐ c156))
-      (hd252 : Δ ⊢[PRAAx] neg ((num 76 : PTm n) ≐ c252)) : Δ ⊢[PRAAx] Fm.bot :=
-    .orE hbal (hd60.wk.impE (Prf.hyp0.eqSymm.eqTrans h.wk))
-      (.orE Prf.hyp0 (hd156.wk.wk.impE (h.wk.wk.eqSymm.eqTrans Prf.hyp0))
-        (hd252.wk.wk.impE (h.wk.wk.eqSymm.eqTrans Prf.hyp0)))
-  have h140 (Δ : List (Fm PTm n)) (h : Δ ⊢[PRAAx] j ≐ c140) (hbal : Δ ⊢[PRAAx] fourSiteBalanced j)
-      (hd60 : Δ ⊢[PRAAx] neg ((num 60 : PTm n) ≐ c140))
-      (hd156 : Δ ⊢[PRAAx] neg ((c140 : PTm n) ≐ c156))
-      (hd252 : Δ ⊢[PRAAx] neg ((c140 : PTm n) ≐ c252)) : Δ ⊢[PRAAx] Fm.bot :=
-    .orE hbal (hd60.wk.impE (Prf.hyp0.eqSymm.eqTrans h.wk))
-      (.orE Prf.hyp0 (hd156.wk.wk.impE (h.wk.wk.eqSymm.eqTrans Prf.hyp0))
-        (hd252.wk.wk.impE (h.wk.wk.eqSymm.eqTrans Prf.hyp0)))
-  have h400 (Δ : List (Fm PTm n)) (h : Δ ⊢[PRAAx] j ≐ c400) (hbal : Δ ⊢[PRAAx] fourSiteBalanced j)
-      (hd60 : Δ ⊢[PRAAx] neg ((num 60 : PTm n) ≐ c400))
-      (hd156 : Δ ⊢[PRAAx] neg ((c156 : PTm n) ≐ c400))
-      (hd252 : Δ ⊢[PRAAx] neg ((c252 : PTm n) ≐ c400)) : Δ ⊢[PRAAx] Fm.bot :=
-    .orE hbal (hd60.wk.impE (Prf.hyp0.eqSymm.eqTrans h.wk))
-      (.orE Prf.hyp0 (hd156.wk.wk.impE (Prf.hyp0.eqSymm.eqTrans h.wk.wk))
-        (hd252.wk.wk.impE (Prf.hyp0.eqSymm.eqTrans h.wk.wk)))
-  refine .orE hr.wk
-    (hb _ Prf.hyp0 Prf.hyp1 d8_60.wk.wk d8_156.wk.wk d8_252.wk.wk)
-    (.orE Prf.hyp0
-      (h76 _ Prf.hyp0 Prf.hyp1.wk d60_76.wk.wk.wk d76_156.wk.wk.wk d76_252.wk.wk.wk)
-      (.orE Prf.hyp0
-        (h140 _ Prf.hyp0 Prf.hyp1.wk.wk d60_140.wk.wk.wk.wk d140_156.wk.wk.wk.wk d140_252.wk.wk.wk.wk)
-        (h400 _ Prf.hyp0 Prf.hyp1.wk.wk d60_400.wk.wk.wk.wk d156_400.wk.wk.wk.wk d252_400.wk.wk.wk.wk)))
+  refine .orE hr ?_ ?_
+  all_goals
+    clear hr
+    ipra_tauto using [fourSiteBalanced]
 
 /-- Prepending an equality test extends an indicator to the disjunction.
 The tests need not be mutually exclusive. -/
@@ -1443,7 +1374,7 @@ private theorem fourSitePrefactor_eval (j : PTm n) :
     exact (select_zero _ _ _ (eqb_of_ne hn60)).eqTrans
       ((select_zero _ _ _ (eqb_of_ne hn252)).eqTrans (select_zero _ _ _ (eqb_of_ne hn156)))
 
-/-- Only balanced words carry a nonzero prefactor. -/
+/-- Every routed word has zero prefactor. -/
 theorem four_site_prefactor_of_routed {j : PTm n} (hr : Γ ⊢[PRAAx] fourSiteRouted j) :
     Γ ⊢[PRAAx] fourSitePrefactor j ≐ natCode zero :=
   (fourSitePrefactor_eval j).andE₂.andE₂.impE (routed_not_balanced hr)
@@ -2227,10 +2158,7 @@ private theorem four_site_c_residues (w_c a_c j : PTm n)
   intro q c
   have hid := four_site_all35_error_and_target_identities j hw
   have he := four_site_edge_cases (Γ := Γ) j
-  have hrt_or_nr : Γ ⊢[PRAAx] fourSiteRouted j ⋎ neg (fourSiteRouted j) :=
-    .orE (split_four_site_cases j) (.orI₁ Prf.hyp0)
-      (.orE Prf.hyp0 (.orI₂ (routed_not_balanced' Prf.hyp0)) (.orI₂ Prf.hyp0.andE₁))
-  refine .andI hid.andE₂.andE₁ (.orE hrt_or_nr ?_ ?_)
+  refine .andI hid.andE₂.andE₁ (.orE (four_site_routed_em j) ?_ ?_)
   · let Δrt := (fourSiteRouted j :: Γ)
     have hrc : Δrt ⊢[PRAAx] rem w_c (pw three (num 8)) ≐ zero ⋏
         rem a_c (pw three (num 8)) ≐ rem (pred (pw three (num 8)) * c2362) (pw three (num 8)) :=
@@ -2250,10 +2178,6 @@ private theorem four_site_c_residues (w_c a_c j : PTm n)
       (hid.wk.andE₂.andE₂.andE₂.andE₁.impE Prf.hyp0).andE₂
     have hed0 : Δnr ⊢[PRAAx] fourSiteEdge j ≐ zero := he.wk.andE₂.impE Prf.hyp0
     exact .andI (hcrem.eqTrans ht.eqSymm) (hcrem.eqTrans (select_zero _ _ _ hed0).eqSymm)
-where
-  routed_not_balanced' {Δ : List (Fm PTm n)} {j : PTm n} (hb : Δ ⊢[PRAAx] fourSiteBalanced j) :
-      Δ ⊢[PRAAx] neg (fourSiteRouted j) :=
-    .impI ((routed_not_balanced Prf.hyp0).impE hb.wk)
 
 /-- Uniform `WordRead.normalizedRead` realization in the four-site tower `Φ₅(Y)^8 - 3 U₀` at
 `p = 3, k = 8, D = 8, d = 4, L = 4, F = 32` for **every** valid degree-4 word `j` (all 35 words)
@@ -2375,6 +2299,7 @@ end FourSiteAll35NormalizedRead
 #print axioms subst_fourSiteWeightSum
 #print axioms subst_fourSiteMultinomial
 #print axioms subst_fourSiteEdge
+#print axioms four_site_routed_em
 #print axioms four_site_edge_cases
 #print axioms four_site_prefactor_of_routed
 #print axioms subst_fourSitePrefactor

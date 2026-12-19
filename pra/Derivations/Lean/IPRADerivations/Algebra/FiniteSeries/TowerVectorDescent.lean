@@ -527,8 +527,7 @@ theorem four_site_half_precision_descent_p3_H5 (j r g : PTm n)
         (Prf.hyp0 : (wellFormed g :: Δn) ⊢[PRAAx] _) hg8z hrem8).andE₁
     exact .andI hdesc hwf_int
   have hint_uncond : Γ ⊢[PRAAx] integral three (multiply (natCode (pw three four)) g) := by
-    ipra_cases (LogicTactics.qf_em (fourSiteRouted j)
-      (by unfold fourSiteRouted; repeat constructor)) as [hyes, hno] with [hrouted, hnon]
+    ipra_cases (four_site_routed_em j) as [hyes, hno] with [hrouted, hnon]
     · exact (hrouted.impE hyes).andE₁.andE₁
     · exact (hnon.impE hno).andE₁.andE₁
   exact .andI hint_uncond (.andI hrouted hnon)

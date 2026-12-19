@@ -575,57 +575,23 @@ theorem four_site_target_valuations (j : PTm n) (hw : Γ ⊢[PRAAx] word four fo
     ipra_le sl hz
   have huniform : Γ ⊢[PRAAx] atLeast three (ZT.mk zero (fourSiteEdge j)) (fourSiteTarget j) := by
     unfold atLeast
-    refine .impI ?_
-    let Δu : List (Fm PTm n) := nonzero (fourSiteTarget j) :: Γ
-    have hrouted_u : Δu ⊢[PRAAx] _ := hrouted.wk
-    have hnonrouted_u : Δu ⊢[PRAAx] _ := hnonrouted.wk
-    have hed_u : Δu ⊢[PRAAx] _ := hed.wk
-    ipra_cases (eq_or_ne (fourSiteEdge j) zero) as [he0, he_ne0]
-      with [hrouted_u, hnonrouted_u, hed_u]
-    · have hnr : ((fourSiteEdge j ≐ zero) :: Δu) ⊢[PRAAx] neg (fourSiteRouted j) := by
-        refine .impI ?_
-        have he1 := hed_u.andE₁.wk.impE Prf.hyp0
-        exact succ_ne_zero (he1.eqSymm.eqTrans he0.wk)
-      have hz0 := (hnonrouted_u.impE hnr).impE Prf.hyp1
-      change _ ⊢[PRAAx] le (zero + (value three (fourSiteTarget j)).neg)
-        ((value three (fourSiteTarget j)).pos + zero) at hz0
-      change _ ⊢[PRAAx] le (zero + (value three (fourSiteTarget j)).neg)
-        ((value three (fourSiteTarget j)).pos + fourSiteEdge j)
-      exact le_congr (.eqRefl _) (congrAdd (.eqRefl _) he0.eqSymm) hz0
-    · have hrt : (neg (fourSiteEdge j ≐ zero) :: Δu) ⊢[PRAAx] fourSiteRouted j := by
-        ipra_cases (eq_or_ne j (num 8)) as [h8, hne8] with [he_ne0, hed_u]
-        · exact .orI₁ h8
-        · ipra_cases (eq_or_ne j (num 76)) as [h76, hne76] with [he_ne0, hed_u, hne8]
-          · exact .orI₂ (.orI₁ h76)
-          · ipra_cases (eq_or_ne j c140) as [h140, hne140] with [he_ne0, hed_u, hne8, hne76]
-            · exact .orI₂ (.orI₂ (.orI₁ h140))
-            · ipra_cases (eq_or_ne j c400) as [h400, hne400] with [he_ne0, hed_u, hne8, hne76, hne140]
-              · exact .orI₂ (.orI₂ (.orI₂ h400))
-              · have hnr_all :
-                    (neg (j ≐ c400) :: neg (j ≐ c140) :: neg (j ≐ num 76) ::
-                      neg (j ≐ num 8) :: neg (fourSiteEdge j ≐ zero) :: Δu) ⊢[PRAAx]
-                    neg (fourSiteRouted j) := by
-                  refine .impI ?_
-                  let Δall : List (Fm PTm n) :=
-                    fourSiteRouted j :: neg (j ≐ c400) :: neg (j ≐ c140) :: neg (j ≐ num 76) ::
-                      neg (j ≐ num 8) :: neg (fourSiteEdge j ≐ zero) :: Δu
-                  have hr0 : Δall ⊢[PRAAx] j ≐ num 8 ⋎ (j ≐ num 76 ⋎ (j ≐ c140 ⋎ j ≐ c400)) := Prf.hyp0
-                  have h1 : Δall ⊢[PRAAx] j ≐ num 76 ⋎ (j ≐ c140 ⋎ j ≐ c400) :=
-                    Prf.orE hr0 (Prf.botE _ (hne8.wk.wk.impE Prf.hyp0)) Prf.hyp0
-                  have h2 : Δall ⊢[PRAAx] j ≐ c140 ⋎ j ≐ c400 :=
-                    Prf.orE h1 (Prf.botE _ (hne76.wk.wk.impE Prf.hyp0)) Prf.hyp0
-                  have h3 : Δall ⊢[PRAAx] j ≐ c400 :=
-                    Prf.orE h2 (Prf.botE _ (hne140.wk.wk.impE Prf.hyp0)) Prf.hyp0
-                  exact hne400.wk.impE h3
-                exact .botE _ (he_ne0.impE (hed_u.andE₂.impE hnr_all))
-      have he1 := hed_u.andE₁.impE hrt
-      have hrv := (hrouted_u.impE hrt).andE₂
+    ipra_enter [hnz] with [hrouted, hnonrouted, hed]
+    ipra_cases (four_site_routed_em j) as [hrt, hnr] with [hrouted, hnonrouted, hed, hnz]
+    · have he1 := hed.andE₁.impE hrt
+      have hrv := (hrouted.impE hrt).andE₂
       change _ ⊢[PRAAx] (value three (fourSiteTarget j)).pos + one ≐
         zero + (value three (fourSiteTarget j)).neg at hrv
       change _ ⊢[PRAAx] le (zero + (value three (fourSiteTarget j)).neg)
         ((value three (fourSiteTarget j)).pos + fourSiteEdge j)
       exact le_congr hrv (congrAdd (.eqRefl _) he1.eqSymm)
         (le_refl ((value three (fourSiteTarget j)).pos + one))
+    · have he0 := hed.andE₂.impE hnr
+      have hz0 := (hnonrouted.impE hnr).impE hnz
+      change _ ⊢[PRAAx] le (zero + (value three (fourSiteTarget j)).neg)
+        ((value three (fourSiteTarget j)).pos + zero) at hz0
+      change _ ⊢[PRAAx] le (zero + (value three (fourSiteTarget j)).neg)
+        ((value three (fourSiteTarget j)).pos + fourSiteEdge j)
+      exact le_congr (.eqRefl _) (congrAdd (.eqRefl _) he0.eqSymm) hz0
   exact .andI hrouted (.andI hnonrouted huniform)
 
 end FourSiteValuationReadout
