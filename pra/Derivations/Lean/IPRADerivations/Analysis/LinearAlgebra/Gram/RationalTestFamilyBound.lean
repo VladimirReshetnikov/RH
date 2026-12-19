@@ -28,8 +28,8 @@ open RationalSymmetricFactorization (symmetric positivePivots)
 open RationalArithmetic (multiply)
 open RationalBorderScale (border)
 open RationalDivision (rationalEq_of_eq)
-open private cancel_positive_rationalLE positive_natCode_of_pos from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMetricTraceInequalities
+open RationalRepresentationOrder (positive_natCode_of_pos)
+open RationalPositiveDefiniteInverse (cancel_positive_rationalLE)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
 open RationalArgmin (rationalLE eq_le transitive)
 open RationalIntegerNormalization (normalize normalize_preserves_value normalize_integer)
@@ -79,7 +79,7 @@ theorem test_cap {U : PTm n} (hn : Γ ⊢[PRAAx] le one N) (hd : Γ ⊢[PRAAx] l
   ipra_rcases data as ⟨width,diag⟩ | value with [hn,hd,su,pu]
   · exact small_cap c hn hd width (hadamard_cap su pu diag)
   have pos := pw_one_le hd two
-  exact full_cap N f hd (cancel_positive_rationalLE (positive_natCode_of_pos _ pos)
+  exact full_cap N f hd (cancel_positive_rationalLE (positive_natCode_of_pos pos)
     (transitive value (eq_le (rationalEq_of_eq (clear_fraction _ _ pos)))))
 
 #print axioms test_cap

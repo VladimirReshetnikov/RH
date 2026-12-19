@@ -26,8 +26,7 @@ open RationalOrthogonalBasis (positivePivots_metricGram_of_leftInv)
 open RationalLocalInversion (scaleMat scaleMat_mul_right
   scaleMat_scaleMat scaleMat_congr_matEq scaleMat_one)
 open RationalDivision (reciprocal positive_nonzero multiply_reciprocal_left rationalEq_of_eq rationalEq_refl)
-open private positive_natCode_of_pos from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMetricTraceInequalities
+open RationalRepresentationOrder (positive_natCode_of_pos)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -55,7 +54,7 @@ theorem scaled_pairing_pivots (G X Y b m M Z : PTm n)
     Γ ⊢[PRAAx] positivePivots (metricGram G Y b m) m := by
   let L := matMul (transpose X b m) G m b b
   let t := reciprocal (natCode M)
-  have inv := multiply_reciprocal_left _ (positive_nonzero (positive_natCode_of_pos M hm))
+  have inv := multiply_reciprocal_left _ (positive_nonzero (positive_natCode_of_pos hm))
   refine pivots_of_invertible_product G (scaleMat t L m b) Y b m Z sg pg nz ?_
   refine matEq_trans (scaleMat_mul_right t L Y m b m)
     (matEq_trans (scaleMat_congr_matEq (rationalEq_refl t) (matEq_symm eq)) ?_)

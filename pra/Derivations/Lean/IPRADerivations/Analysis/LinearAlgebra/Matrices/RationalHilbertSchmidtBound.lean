@@ -26,9 +26,9 @@ open RationalDivision (positive subtract_self multiply_zero_right multiply_zero_
   multiply_one_left multiply_recode_right add_zero_left add_zero_right
   multiply_rationalEq_congr rationalEq_of_eq rationalEq_refl rationalEq_symm
   rationalEq_recode rationalEq_trans)
-open RationalPositiveDefiniteInverse (rationalLE_of_rationalEq_right)
-open private nonneg_num_of_rationalLE_zero rationalEq_zero_of_num_eq
-  le_right_of_zero_le_sub_left cancel_positive_rationalLE add_self_eq_mul_two scalar_two_positive from
+open RationalPositiveDefiniteInverse (cancel_positive_rationalLE rationalLE_of_rationalEq_right)
+open RationalRepresentationOrder (nonneg_num_of_rationalLE_zero rationalEq_zero_of_num_eq)
+open private le_right_of_zero_le_sub_left add_self_eq_mul_two scalar_two_positive from
   IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMetricTraceInequalities
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

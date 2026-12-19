@@ -27,7 +27,8 @@ open RationalScalarDeterminantGaussianEmbedding (determinant)
 open RationalSymmetricFactorization (symmetric positivePivots pivotWeight scaledFactor
   subst_scaledFactor positive_pivots_factor_nonzero)
 open RationalGramDiagonal (metric)
-open RationalPositiveDefiniteInverse (ratInv subst_ratInv ratInv_nonzero_det ratInv_mul_right
+open RationalPositiveDefiniteInverse (cancel_positive_rationalLE
+  ratInv subst_ratInv ratInv_nonzero_det ratInv_mul_right
   pd_factor_matEq pd_metric_isDiag rationalLE_of_rationalEq)
 open RationalOrthogonalBasis (matEq_gramMatrix_metricGram
   positive_square_of_nonzero)
@@ -36,8 +37,6 @@ open RationalLocalSmith (isDiagMat determinant_diag_eq_prod)
 open RationalPositiveDefiniteHadamard (gramDiagonalCaps symmetric_positive_gram_hadamard)
 open RationalDeterminantGramMatrix (gramMatrix determinant_gram)
 open RationalTriangularDeterminant (diagCellBody)
-open private cancel_positive_rationalLE from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMetricTraceInequalities
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 variable {D S m : PTm n}

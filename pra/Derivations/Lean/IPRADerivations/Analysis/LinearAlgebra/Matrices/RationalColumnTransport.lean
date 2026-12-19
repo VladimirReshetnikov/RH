@@ -30,8 +30,7 @@ open RationalSymmetricFactorization (symmetric positivePivots subst_symmetric su
 open RationalPrimeValuation (nonzero subst_nonzero)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
 open RationalLocalDefect (matMul_subMat_cols)
-open private nonneg_num_of_rationalLE_zero from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMetricTraceInequalities
+open RationalRepresentationOrder (nonneg_num_of_rationalLE_zero)
 open private quadForm_congr_vec add_one_eq_succ from
   IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
 

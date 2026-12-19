@@ -26,8 +26,7 @@ open RationalMatrixAlgebra
 open RationalBlockTriangular (zeroMat subst_zeroMat zeroMat_at)
 open SpreadTensorMatrix (rational signed_entry subst_rational)
 open SpreadRamifiedTensor (basis tensor unitVector subst_tensor subst_unitVector subst_val)
-open private represents_of_rationalEq from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMetricTraceInequalities
+open RationalRepresentationOrder (represents_of_rationalEq)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

@@ -18,11 +18,9 @@ open RationalArithmetic (multiply)
 open RationalArgmin (rationalLE transitive)
 open RationalAlgebra (multiply_commutative)
 open RationalDivision (positive)
-open private cancel_positive_rationalLE from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMetricTraceInequalities
 open RationalOrthogonalBasis (le_of_natCode_le)
 open RationalDivision (rationalEq_of_eq rationalEq_multiply_congr rationalEq_refl)
-open RationalPositiveDefiniteInverse (rationalLE_of_rationalEq)
+open RationalPositiveDefiniteInverse (cancel_positive_rationalLE rationalLE_of_rationalEq)
 open RationalSymmetricFactorization (symmetric positivePivots symmetric_positive_nonzero)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors

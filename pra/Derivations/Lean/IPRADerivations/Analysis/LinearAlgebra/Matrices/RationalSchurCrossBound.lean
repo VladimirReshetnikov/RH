@@ -25,8 +25,7 @@ open RationalSquaredBounds (le_of_squares)
 open RationalArgmin (rationalLE rationalLE_congr reflexive transitive)
 open RationalPositiveDefiniteInverse (rationalLE_mul_nonneg sq_nonneg)
 open RationalNonnegativeFiniteSums (product_nonnegative)
-open private natCode_nonneg_rat from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMetricTraceInequalities
+open RationalRepresentationOrder (natCode_nonneg_rat)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 variable {G H M N A B D R a b u v : PTm n}

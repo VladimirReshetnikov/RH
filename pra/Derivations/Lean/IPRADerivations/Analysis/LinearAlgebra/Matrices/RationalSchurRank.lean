@@ -20,8 +20,7 @@ open RationalMatrixTraceAndProjectors (matTrace matTrace_congr_matEq)
 open RationalNonnegativeFiniteSums (product_nonnegative)
 open RationalPositiveDefiniteInverse (rationalLE_mul_nonneg sq_nonneg)
 open RationalSymmetricFactorization (symmetric positivePivots symmetric_positive_nonzero)
-open private natCode_nonneg_rat from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMetricTraceInequalities
+open RationalRepresentationOrder (natCode_nonneg_rat)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {H U Q m r c D R : PTm n}
 

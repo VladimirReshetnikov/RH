@@ -27,8 +27,7 @@ open RationalArgmin (rationalEq)
 open RationalSignedCommonDenominator (represented_normalize)
 open RationalDivision (rationalEq_of_eq rationalEq_trans rationalEq_recode)
 open RationalIntegerNormalization (normalize)
-open private represents_of_rationalEq from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMetricTraceInequalities
+open RationalRepresentationOrder (represents_of_rationalEq)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

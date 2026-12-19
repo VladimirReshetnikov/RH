@@ -19,15 +19,15 @@ open RationalArithmetic (multiply)
 open RationalDivision (rationalEq_of_eq)
 open RationalIntegerNormalization (normalize)
 open private clear_fraction from IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTestFamilyBound
-open private cancel_positive_rationalLE positive_natCode_of_pos from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMetricTraceInequalities
+open RationalRepresentationOrder (positive_natCode_of_pos)
+open RationalPositiveDefiniteInverse (cancel_positive_rationalLE)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {U A P : PTm n}
 
 theorem exact_test_cap (hd : Γ ⊢[PRAAx] le one P)
     (eq : Γ ⊢[PRAAx] rationalEq (multiply (natCode P) (scalarAbs U)) (natCode A)) :
     Γ ⊢[PRAAx] rationalLE U (normalize (ZT.ofNat A) P) := by
-  exact transitive (le_abs U) (cancel_positive_rationalLE (positive_natCode_of_pos _ hd)
+  exact transitive (le_abs U) (cancel_positive_rationalLE (positive_natCode_of_pos hd)
     (transitive (eq_le eq) (eq_le (rationalEq_of_eq (clear_fraction _ _ hd)))))
 
 open RationalArgmin (rationalLE_congr)

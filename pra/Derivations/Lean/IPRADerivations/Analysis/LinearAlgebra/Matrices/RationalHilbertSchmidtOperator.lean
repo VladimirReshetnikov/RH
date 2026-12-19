@@ -35,7 +35,8 @@ open RationalPositiveDefiniteInverse (quadForm quadForm_nonneg symmetric_to_matE
   subst_quadForm sq_nonneg rationalLE_of_rationalEq_left rationalLE_of_rationalEq_right rationalLE_add_nonneg)
 open RationalSymmetricFactorization (symmetric positivePivots symmetric_positive_nonzero
   subst_symmetric subst_positivePivots)
-open private nonneg_num_of_rationalLE_zero le_right_of_zero_le_sub_left from
+open RationalRepresentationOrder (nonneg_num_of_rationalLE_zero)
+open private le_right_of_zero_le_sub_left from
   IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMetricTraceInequalities
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {G H D c m s : PTm n}

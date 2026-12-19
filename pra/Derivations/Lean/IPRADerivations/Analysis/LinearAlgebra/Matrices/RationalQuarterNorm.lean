@@ -23,10 +23,10 @@ open RationalAlgebra (multiply_associative multiply_congr multiply_add add_congr
 open RationalNaturalProducts (multiply_shuffle)
 open RationalSquaredBounds (le_of_squares)
 open RationalArgmin (rationalLE rationalLE_congr reflexive transitive)
-open RationalPositiveDefiniteInverse (rationalLE_add_nonneg rationalLE_mul_nonneg sq_nonneg)
+open RationalPositiveDefiniteInverse (cancel_positive_rationalLE
+  rationalLE_add_nonneg rationalLE_mul_nonneg sq_nonneg)
 open RationalNonnegativeFiniteSums (product_nonnegative)
-open private cancel_positive_rationalLE positive_natCode_of_pos natCode_nonneg_rat from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMetricTraceInequalities
+open RationalRepresentationOrder (positive_natCode_of_pos natCode_nonneg_rat)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 variable {G H M N s A B D R : PTm n}
@@ -63,7 +63,7 @@ theorem sum_of_quarter_bounds
   have total := add_bounds (add_bounds ha ab) (add_bounds ba hb)
   have expand := (hsInner_add_left (Γ := Γ) H H A B (matAdd A B s s) s s).eqTrans
     (add_congr (hsInner_add_right _ _ _ _ _ _ _) (hsInner_add_right _ _ _ _ _ _ _))
-  apply cancel_positive_rationalLE (positive_natCode_of_pos (num 4) (by ipra_le!))
+  apply cancel_positive_rationalLE (positive_natCode_of_pos (k := num 4) (by ipra_le!))
   exact rationalLE_congr
     ((multiply_congr (natCode_multiply _ _).eqSymm expand.eqSymm).eqTrans (multiply_associative _ _ _))
     ((natCode_congr (by ipra_ring)).eqTrans (natCode_multiply _ _).eqSymm) total

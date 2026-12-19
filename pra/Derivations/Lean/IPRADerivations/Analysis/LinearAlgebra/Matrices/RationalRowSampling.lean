@@ -28,8 +28,7 @@ open RationalAlgebra (multiply_congr)
 open RationalRowSpanGaussianEmbedding (combinationAt combination_congr column_body_at columnBody)
 open RationalIntegerNormalization (normalize normalize_integer)
 open RationalSignedCommonDenominator (sum_normalize)
-open private represents_of_rationalEq from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMetricTraceInequalities
+open RationalRepresentationOrder (represents_of_rationalEq)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

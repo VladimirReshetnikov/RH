@@ -17,15 +17,14 @@ open RationalPrimeValuation (nonzero value_power)
 open RationalPrimeValuationOrder (nonzero_of_rationalEq)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
 open RationalStarAlgebraTraceForm (blockMetric determinant_blockMetric)
-open private positive_natCode_of_pos from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMetricTraceInequalities
+open RationalRepresentationOrder (positive_natCode_of_pos)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {T N h : PTm n}
 
 theorem scaled_nonzero (hn : Γ ⊢[PRAAx] le one N)
     (nz : Γ ⊢[PRAAx] nonzero (determinant T h)) :
     Γ ⊢[PRAAx] nonzero (determinant (scaleMat (natCode N) T h h) h) := by
-  have scalar := positive_nonzero (positive_natCode_of_pos N hn)
+  have scalar := positive_nonzero (positive_natCode_of_pos hn)
   have power := (value_power two (natCode N) h prime_two scalar).andE₁
   exact nonzero_of_rationalEq ((nonzero_multiply_iff _ _).iffMpr (.andI power nz))
     (determinant_scaleMat _ T h)

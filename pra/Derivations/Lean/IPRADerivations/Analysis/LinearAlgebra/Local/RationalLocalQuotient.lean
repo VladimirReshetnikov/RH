@@ -17,8 +17,7 @@ open RationalDivision (reciprocal subst_reciprocal positive_nonzero multiply_rec
 open RationalLocalInversion (scaleMat subst_scaleMat scaleMat_scaleMat scaleMat_congr_matEq
   scaleMat_one wellFormedRect_scaleMat)
 open RationalMatrixAlgebra
-open private positive_natCode_of_pos from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMetricTraceInequalities
+open RationalRepresentationOrder (positive_natCode_of_pos)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -28,14 +27,14 @@ ipra_subst quotient [subst_scaleMat, subst_reciprocal, subst_natCode]
 
 theorem recover (M A m : PTm n) (hm : Γ ⊢[PRAAx] le one M) :
     Γ ⊢[PRAAx] matEq (scaleMat (natCode M) (quotient M A m) m m) A m m := by
-  have inv := multiply_reciprocal_right _ (positive_nonzero (positive_natCode_of_pos M hm))
+  have inv := multiply_reciprocal_right _ (positive_nonzero (positive_natCode_of_pos hm))
   exact matEq_trans (scaleMat_scaleMat _ _ A m m)
     (matEq_trans (scaleMat_congr_matEq (rationalEq_of_eq inv) (matEq_refl A m m)) (scaleMat_one A m m))
 
 theorem quotient_of_multiple (M A B m : PTm n) (hm : Γ ⊢[PRAAx] le one M)
     (h : Γ ⊢[PRAAx] matEq (scaleMat (natCode M) B m m) A m m) :
     Γ ⊢[PRAAx] matEq (quotient M A m) B m m := by
-  have inv := multiply_reciprocal_left _ (positive_nonzero (positive_natCode_of_pos M hm))
+  have inv := multiply_reciprocal_left _ (positive_nonzero (positive_natCode_of_pos hm))
   refine matEq_trans (scaleMat_congr_matEq (rationalEq_refl _) (matEq_symm h)) ?_
   exact matEq_trans (scaleMat_scaleMat _ _ B m m)
     (matEq_trans (scaleMat_congr_matEq (rationalEq_of_eq inv) (matEq_refl B m m)) (scaleMat_one B m m))

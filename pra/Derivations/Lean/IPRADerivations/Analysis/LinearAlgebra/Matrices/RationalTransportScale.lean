@@ -13,8 +13,7 @@ open RationalArithmetic (multiply)
 open RationalMatrixAlgebra (matEq matMul)
 open RationalPositiveDefiniteInverse (rationalLE_mul_nonneg)
 open RationalSymmetricFactorization (symmetric positivePivots)
-open private natCode_nonneg_rat from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMetricTraceInequalities
+open RationalRepresentationOrder (natCode_nonneg_rat)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {H m P Q A Z D R : PTm n}
 

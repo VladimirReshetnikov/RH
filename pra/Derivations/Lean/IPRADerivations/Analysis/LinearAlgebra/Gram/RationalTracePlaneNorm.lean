@@ -24,8 +24,7 @@ open RationalLocalInversion (scaleMat subst_scaleMat scaleMat_mul_left scaleMat_
   scaleMat_scaleMat scaleMat_congr_matEq scaleMat_one)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (metricGram transpose_scaleMat)
-open private positive_natCode_of_pos from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMetricTraceInequalities
+open RationalRepresentationOrder (positive_natCode_of_pos)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {T P N h : PTm n}
 
@@ -44,7 +43,7 @@ theorem change_gram (hn : Γ ⊢[PRAAx] le one N)
   let s := reciprocal (natCode N)
   let I := identityMat h
   let Q := scaleMat s I h h
-  have inv := multiply_reciprocal_left _ (positive_nonzero (positive_natCode_of_pos N hn))
+  have inv := multiply_reciprocal_left _ (positive_nonzero (positive_natCode_of_pos hn))
   have cancel : Γ ⊢[PRAAx] matEq (scaleMat s C h h) T h h :=
     matEq_trans (scaleMat_scaleMat s (natCode N) T h h)
       (matEq_trans (scaleMat_congr_matEq (rationalEq_of_eq inv) (matEq_refl T h h)) (scaleMat_one T h h))

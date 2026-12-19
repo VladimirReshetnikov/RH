@@ -19,11 +19,10 @@ open RationalDivision (rationalEq_refl)
 open RationalKernelProduct (cancel_left)
 open RationalLocalInversion (scaleMat subst_scaleMat scaleMat_at scaleMat_mul_left scaleMat_congr_matEq)
 open RationalMatrixAlgebra
-open RationalPositiveDefiniteInverse (ratInv ratInv_mul_right)
+open RationalPositiveDefiniteInverse (cancel_positive_rationalLE ratInv ratInv_mul_right)
 open RationalPrimeValuation (nonzero)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
-open private cancel_positive_rationalLE positive_natCode_of_pos from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMetricTraceInequalities
+open RationalRepresentationOrder (positive_natCode_of_pos)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {N T W A B h : PTm n}
 
@@ -32,7 +31,7 @@ theorem cancel_diagonal_scale (hn : Γ ⊢[PRAAx] le one N)
     Γ ⊢[PRAAx] diagLe A B h := by
   unfold diagLe
   ipra_enter [hi] with [hn,cap] using [subst_diagLe,subst_scaleMat,subst_natCode,subst_rationalLE,subst_cell]
-  exact cancel_positive_rationalLE (positive_natCode_of_pos _ hn)
+  exact cancel_positive_rationalLE (positive_natCode_of_pos hn)
     (rationalLE_congr (scaleMat_at _ _ _ _ _ _ hi hi) (scaleMat_at _ _ _ _ _ _ hi hi) (diagLe_at cap hi))
 
 theorem dual_diagonal (hn : Γ ⊢[PRAAx] le one N) (nz : Γ ⊢[PRAAx] nonzero (determinant T h))

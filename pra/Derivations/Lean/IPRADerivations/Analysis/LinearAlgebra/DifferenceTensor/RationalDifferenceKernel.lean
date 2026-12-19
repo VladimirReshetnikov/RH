@@ -20,8 +20,7 @@ open RationalColumnDenominator (column subst_column zero_numerator)
 open RationalDivision (rationalEq_trans rationalEq_of_eq)
 open RationalIntegerNormalization (normalize_preserves_value)
 open SpreadTensorMatrix (rational subst_rational)
-open private represents_of_rationalEq from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMetricTraceInequalities
+open RationalRepresentationOrder (represents_of_rationalEq)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
