@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **70 Lean modules** forming the foundational arithmetic and proof-automation layer of `IPRADerivations`. Every higher subject area builds on `Core`.
+This directory contains **71 Lean modules** forming the foundational arithmetic and proof-automation layer of `IPRADerivations`. Every higher subject area builds on `Core`.
 
 ## Layers
 
@@ -11,6 +11,11 @@ This directory contains **70 Lean modules** forming the foundational arithmetic 
 - **Order, arithmetic, and number-theoretic primitives:** `Monus.lean`, `Signum.lean`, `Order.lean`, `IntOrder.lean`, `Pairing.lean` (`isqrt`, pairing, simultaneous recursion), `Powers.lean`, `Parity.lean`, `ParityArith.lean`, `Division.lean`, `Gcd.lean`, `Bezout.lean`, `EuclidLemma.lean`, `Search.lean`, `SearchParameters.lean`, `Pigeonhole.lean`, `Permutation.lean`.
 - **Bounded sums, products, and descent:** `Sums.lean`, `BoundedSums.lean`, `MultiSums.lean`, `SumLemmas.lean`, `SumReflect.lean`, `Fubini.lean`, `SquareLayers.lean`, `BlockSum.lean`, `BlockRepeat.lean`, `ProdLemmas.lean`, `SumOrder.lean`, `Telescoping.lean`, `SumSplit.lean`, `SumPalindrome.lean`, `Reindex.lean`, `Descent.lean`, `DescentEx.lean`, `ClockedDescent.lean`, `SelectedProductMargin.lean`, `SelectedRatioProductMargin.lean`.
 - **Certificates and proof-producing tactics:** `OrderCertificates.lean` (`ipra_le`), `IntCertificates.lean` (`ipra_zle`), `CertificateAttr.lean` (`ipra_defs`), `LinearCombination.lean` (`ipra_lc`), `CertificateTactics.lean`, `CongruenceTactic.lean` (`ipra_congr`), `SubstCommand.lean` (`ipra_subst`), `InductionTactic.lean` (`ipra_ind`, `ipra_qfind`), `AlgebraTactics.lean`, `BinderTactics.lean`, `EvalTactics.lean`, `InductTactics.lean`, `LogicTactics.lean`, `OrderTactics.lean`, `RewriteTactics.lean`, `SumTactics.lean`.
+
+When writing a tactic that works on iPRA derivations,
+[SequentMeta](SequentMeta.lean) provides sequent recognition, term matching
+and proof hints. Its callers choose which definitions to unfold and how
+many conjuncts of a hypothesis to inspect.
 
 ## Catalog and guides
 

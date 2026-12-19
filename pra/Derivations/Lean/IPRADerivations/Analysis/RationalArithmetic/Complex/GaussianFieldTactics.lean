@@ -1,10 +1,11 @@
 import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
+import IPRADerivations.Core.SequentMeta
 
 /-!
 # Domain Automation for Gaussian Integer Value Equality & Gaussian Rational Field Identities
 
-Zero-fan-out leaf tactic module anchored at
-`Analysis/RationalArithmetic/Distances/MetricTactics`. All Gaussian-rational operators
+These tactics extend `MetricTactics` and share its sequent matching via
+`Core.SequentMeta`. All Gaussian-rational operators
 (`qzero`, `qone`, `qadd`, `qsub`, `qmul`, `qnegative`, `ofGaussian`, `reciprocal`, `power`,
 `horner`, `evaluate`, `tail`, `qnormSq`, `bounded`, `distanceBounded`) are treated as
 opaque constructors — never expanded with full default `whnf`.
@@ -31,6 +32,10 @@ Provides five user-facing tactics:
 set_option autoImplicit false
 set_option linter.unusedSimpArgs true
 set_option linter.unusedVariables true
+
+open LeanProofs.IPRA.SequentMeta (isDefEqFast matchTermFast peelLetE userLsToSet parsePrfExpr?
+  parsePrfGoal mkPrfTy elabPrfHint matchFmEq? matchLe? matchLt? isFormulaConnective mkPAdd mkPMul
+  splitMetaAndGoals unpackAndHints)
 
 namespace LeanProofs.IPRA.Analysis.GaussianFieldTactics
 
@@ -549,75 +554,6 @@ section MetaEngine
 
 open Lean Elab Tactic Meta
 
-private def isDefEqFast (a b : Expr) : MetaM Bool := do
-  let a ← instantiateMVars a
-  let b ← instantiateMVars b
-  if a == b then return true
-  withTransparency .reducible (withNewMCtxDepth (isDefEq a b))
-
-private partial def zetaReduceFast (e : Expr) : MetaM Expr := do
-  let e ← instantiateMVars e
-  match e with
-  | .fvar fv =>
-    if let some val ← fv.getValue? then
-      zetaReduceFast val
-    else
-      return e
-  | .app f a => return mkApp (← zetaReduceFast f) (← zetaReduceFast a)
-  | .proj nm idx s => return .proj nm idx (← zetaReduceFast s)
-  | .letE _ _ val body _ => zetaReduceFast (body.instantiate1 val)
-  | _ => return e
-
-private def matchTermFast (a b : Expr) : MetaM Bool := do
-  if ← isDefEqFast a b then return true
-  let a' ← zetaReduceFast a
-  let b' ← zetaReduceFast b
-  if a' == b' then return true
-  withTransparency .reducible (withNewMCtxDepth (isDefEq a' b'))
-
-private def parsePrfExpr? (ty : Expr) : MetaM (Option (Expr × Expr × Expr)) := do
-  let tyW ← instantiateMVars (← withTransparency .reducible (whnf ty))
-  match tyW.getAppFn.constName?, tyW.getAppArgs with
-  | some ``LeanProofs.ConciseIPRA.Prf, #[_, _, ax, n, Γ, φ] =>
-    if ← withNewMCtxDepth (isDefEq ax (mkConst ``LeanProofs.ConciseIPRA.PRAAx)) then
-      return some (n, Γ, ← instantiateMVars φ)
-    return none
-  | _, _ => return none
-
-private def parsePrfGoal (goal : MVarId) : MetaM (Expr × Expr × Expr) :=
-  goal.withContext do
-    let ty ← instantiateMVars (← withTransparency .reducible (whnf (← goal.getType)))
-    match ty.getAppFn.constName?, ty.getAppArgs with
-    | some ``LeanProofs.ConciseIPRA.Prf, #[_, _, ax, n, Γ, φ] =>
-      unless ← withNewMCtxDepth (isDefEq ax (mkConst ``LeanProofs.ConciseIPRA.PRAAx)) do
-        throwError "expected a `PRAAx` derivation goal, got theory `{ax}`"
-      return (n, Γ, ← instantiateMVars φ)
-    | _, _ => throwError "expected a `Prf` goal, got `{ty}`"
-
-private def mkPrfTy (n Γ φ : Expr) : MetaM Expr :=
-  mkAppOptM ``LeanProofs.ConciseIPRA.Prf
-    #[some (mkConst ``LeanProofs.ConciseIPRA.PTm), none, some (mkConst ``LeanProofs.ConciseIPRA.PRAAx),
-      some n, some Γ, some φ]
-
-private partial def peelLetE : Expr → Expr
-  | .letE _ _ val body _ => peelLetE (body.instantiate1 val)
-  | e => e
-
-private def matchFmEq? (φ : Expr) : Option (Expr × Expr) :=
-  if φ.isAppOfArity ``LeanProofs.ConciseIPRA.Fm.eq 4 then
-    let a := φ.getAppArgs; some (a[2]!, a[3]!)
-  else none
-
-private def matchLe? (φ : Expr) : Option (Expr × Expr) :=
-  if φ.isAppOfArity ``LeanProofs.IPRA.le 3 then
-    let a := φ.getAppArgs; some (a[1]!, a[2]!)
-  else none
-
-private def matchLt? (φ : Expr) : Option (Expr × Expr) :=
-  if φ.isAppOfArity ``LeanProofs.IPRA.lt 3 then
-    let a := φ.getAppArgs; some (a[1]!, a[2]!)
-  else none
-
 private def matchCanonical? (φ : Expr) : Option Expr :=
   if φ.isAppOfArity ``LeanProofs.IPRA.Analysis.GaussianRationalHorner.canonical 2 then
     some φ.getAppArgs[1]!
@@ -682,19 +618,6 @@ private partial def ptmNumVal? (t : Expr) : Option Nat :=
     natLitVal? t.getAppArgs[1]!
   else none
 
-private def userLsToSet (ls : Array (TSyntax ``Lean.Parser.Tactic.simpLemma)) : MetaM NameSet := do
-  let mut s : NameSet := {}
-  for stx in ls do
-    match stx with
-    | `(Lean.Parser.Tactic.simpLemma| $id:ident) =>
-      try
-        let c ← resolveGlobalConstNoOverload id
-        s := s.insert c
-      catch _ =>
-        s := s.insert id.getId
-    | _ => pure ()
-  return s
-
 private def exprContainsConst (e : Expr) (c : Name) : Bool :=
   (e.find? (fun sub => sub.isConstOf c)).isSome
 
@@ -723,19 +646,7 @@ private def collectHypProofs? (e : Expr) (n Γ : Expr) : MetaM (Option Expr) := 
   return none
 
 private def elabPrfTerm (label : MessageData) (stx : Term) (n Γ : Expr) : TacticM (Expr × Expr) := do
-  let fmTy ← mkAppOptM ``LeanProofs.ConciseIPRA.Fm #[some (mkConst ``LeanProofs.ConciseIPRA.PTm), some n]
-  let φM ← mkFreshExprMVar fmTy
-  let expected ← mkPrfTy n Γ φM
-  let st ← saveState
-  let h ← try
-      (Term.withoutErrToSorry do
-        let e ← Term.elabTerm stx (some expected)
-        Term.synthesizeSyntheticMVarsNoPostponing
-        return e : TermElabM Expr)
-    catch _ =>
-      restoreState st
-      elabTerm stx none
-  let h ← instantiateMVars h
+  let h ← elabPrfHint stx n Γ
   let ty ← instantiateMVars (← inferType h)
   let some (n', Γ', φ) ← parsePrfExpr? ty
     | throwError "{label} is not a `PRAAx` derivation (`Prf`), got `{ty}`"
@@ -744,20 +655,6 @@ private def elabPrfTerm (label : MessageData) (stx : Term) (n Γ : Expr) : Tacti
   unless ← withTransparency .reducible (isDefEq Γ' Γ) do
     throwError "{label} has sequent context `{Γ'}`, expected `{Γ}`"
   return (h, ← instantiateMVars φ)
-
-private partial def unpackAndHints (h hφ : Expr) (depth : Nat := 6) (budget : Nat := 24)
-    (acc : Array (Expr × Expr) := #[]) : MetaM (Array (Expr × Expr)) := do
-  let cur := acc.push (h, hφ)
-  if depth == 0 || cur.size >= budget then return cur
-  let w ← withTransparency .reducible (whnfCore hφ)
-  if w.isAppOfArity ``LeanProofs.ConciseIPRA.Fm.and 4 then
-    let args := w.getAppArgs
-    let h1 ← mkAppM ``LeanProofs.ConciseIPRA.Prf.andE₁ #[h]
-    let h2 ← mkAppM ``LeanProofs.ConciseIPRA.Prf.andE₂ #[h]
-    let cur1 ← unpackAndHints h1 args[2]! (depth - 1) budget cur
-    if cur1.size >= budget then return cur1
-    return ← unpackAndHints h2 args[3]! (depth - 1) budget cur1
-  return cur
 
 /-- Structured fact context harvested from sequent `Γ`, local context, and `with [...]`. -/
 private structure GFTContext where
@@ -810,15 +707,6 @@ private def isKnownFormulaHead (φ : Expr) : Bool :=
   (matchEqual? φ).isSome || (matchZTEq? φ).isSome ||
   (matchBounded? φ).isSome || (matchDistanceBounded? φ).isSome ||
   (matchNormLower? φ).isSome
-
-private def isFormulaConnective (φ : Expr) : Bool :=
-  φ.isAppOfArity ``LeanProofs.ConciseIPRA.Fm.and 4 ||
-  φ.isAppOfArity ``LeanProofs.ConciseIPRA.Fm.imp 4 ||
-  φ.isAppOfArity ``LeanProofs.ConciseIPRA.Fm.or 4 ||
-  φ.isAppOfArity ``LeanProofs.ConciseIPRA.Fm.all 3 ||
-  φ.isAppOfArity ``LeanProofs.ConciseIPRA.Fm.ex 3 ||
-  φ.isAppOfArity ``LeanProofs.ConciseIPRA.Fm.bot 2 ||
-  φ.isAppOfArity ``LeanProofs.IPRA.neg 3
 
 private partial def peelKnownFormula? (φ : Expr) (fuel : Nat := 3) : MetaM (Option Expr) := do
   let cur ← instantiateMVars φ
@@ -1104,9 +992,6 @@ private partial def peelFormula (φ : Expr) (userSet : NameSet) (fuel : Nat := 6
     if let some u ← peelKnownFormula? cur 3 then
       return u
   return cur
-
-private def mkPMul (a b : Expr) : MetaM Expr := mkAppM ``HMul.hMul #[a, b]
-private def mkPAdd (a b : Expr) : MetaM Expr := mkAppM ``HAdd.hAdd #[a, b]
 
 private def gaussIntStopList : List Name := [
   ``LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder.add,
@@ -2574,19 +2459,6 @@ discharge `distanceBounded q r A B` or `bounded q A B` when the represented valu
 `ipra_le!` / `normSq_eval` when possible. -/
 syntax "ipra_gauss_eval_dist" (" with " "[" term,* "]")? (" using " "[" Lean.Parser.Tactic.simpLemma,* "]")? : tactic
 syntax "ipra_gauss_bound" (" with " "[" term,* "]")? (" using " "[" Lean.Parser.Tactic.simpLemma,* "]")? : tactic
-
-private partial def splitMetaAndGoals (goal : MVarId) : MetaM (Array MVarId) := do
-  let ty ← goal.withContext do
-    instantiateMVars (← withTransparency .reducible (whnf (← goal.getType)))
-  if ty.isAppOfArity ``And 2 then
-    let args := ty.getAppArgs
-    let (g1, g2) ← goal.withContext do
-      let g1 ← mkFreshExprMVar args[0]!
-      let g2 ← mkFreshExprMVar args[1]!
-      goal.assign (← mkAppOptM ``And.intro #[some args[0]!, some args[1]!, some g1, some g2])
-      pure (g1, g2)
-    return (← splitMetaAndGoals g1.mvarId!) ++ (← splitMetaAndGoals g2.mvarId!)
-  return #[goal]
 
 elab_rules : tactic
   | `(tactic| ipra_gauss_canon $[with [$hs,*]]? $[using [$ls,*]]?) => do

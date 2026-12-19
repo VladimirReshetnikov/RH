@@ -4,12 +4,13 @@ import IPRADerivations.Analysis.RationalArithmetic.RationalAlgebra
 import IPRADerivations.Core.AlgebraTactics
 import IPRADerivations.Core.OrderTactics
 import IPRADerivations.Core.RewriteTactics
+import IPRADerivations.Core.SequentMeta
 
 /-!
 # Scalar Rational Order-Bound Automation (`Analysis/` & `GRH/`)
 
-Zero-fan-out leaf tactic module anchored at `RationalValueBounds` and
-`RationalUpperAddition`. All tactics treat `upper`, `radius`, `crossLeft`,
+These tactics combine `RationalValueBounds` and `RationalUpperAddition` with
+the matching rules from `Core.SequentMeta`. All tactics treat `upper`, `radius`, `crossLeft`,
 `negate`, `RationalArithmetic.add`/`multiply`/`negative` as opaque constructors —
 never expanding them with full default `whnf`.
 
@@ -28,6 +29,11 @@ Provides five user-facing tactics:
 set_option autoImplicit false
 set_option linter.unusedSimpArgs true
 set_option linter.unusedVariables true
+
+open LeanProofs.IPRA.SequentMeta (isDefEqFast zetaReduceFast matchTermFast userLsToSet
+  unfoldStepUser? parsePrfExpr? parsePrfGoal checkPrfExpr? checkPrfExprStrict elabPrfTerm matchFmEq?
+  matchLe? matchLt? matchAp1? matchAp2? matchAp3? mkPAdd mkPMul mkEqMVar mkLeMVar unpackAndHints
+  extractEqHints withExtraHints tryCloseWithHints runSubgoalTactic)
 
 namespace LeanProofs.IPRA.Analysis.ValueBoundTactics
 
@@ -159,102 +165,6 @@ end KernelHelpers
 
 open Lean Elab Tactic Meta
 
-private def isDefEqFast (a b : Expr) : MetaM Bool := do
-  let a ← instantiateMVars a
-  let b ← instantiateMVars b
-  if a == b then return true
-  withTransparency .reducible (withNewMCtxDepth (isDefEq a b))
-
-private partial def zetaReduceFast (e : Expr) : MetaM Expr := do
-  let e ← instantiateMVars e
-  match e with
-  | .fvar fv =>
-    if let some val ← fv.getValue? then zetaReduceFast val else return e
-  | .app f a => return mkApp (← zetaReduceFast f) (← zetaReduceFast a)
-  | .proj nm idx s => return .proj nm idx (← zetaReduceFast s)
-  | .letE _ _ val body _ => zetaReduceFast (body.instantiate1 val)
-  | _ => return e
-
-private def matchTermFast (a b : Expr) : MetaM Bool := do
-  if ← isDefEqFast a b then return true
-  let a' ← zetaReduceFast a
-  let b' ← zetaReduceFast b
-  if a' == b' then return true
-  withTransparency .reducible (withNewMCtxDepth (isDefEq a' b'))
-
-private def parsePrfExpr? (ty : Expr) : MetaM (Option (Expr × Expr × Expr)) := do
-  let tyW ← instantiateMVars (← withTransparency .reducible (whnf ty))
-  match tyW.getAppFn.constName?, tyW.getAppArgs with
-  | some ``LeanProofs.ConciseIPRA.Prf, #[_, _, ax, n, Γ, φ] =>
-    if ← withNewMCtxDepth (isDefEq ax (mkConst ``LeanProofs.ConciseIPRA.PRAAx)) then
-      return some (n, Γ, ← instantiateMVars φ)
-    return none
-  | _, _ => return none
-
-private def parsePrfGoal (goal : MVarId) : MetaM (Expr × Expr × Expr) :=
-  goal.withContext do
-    let ty ← instantiateMVars (← withTransparency .reducible (whnf (← goal.getType)))
-    match ty.getAppFn.constName?, ty.getAppArgs with
-    | some ``LeanProofs.ConciseIPRA.Prf, #[_, _, ax, n, Γ, φ] =>
-      unless ← withNewMCtxDepth (isDefEq ax (mkConst ``LeanProofs.ConciseIPRA.PRAAx)) do
-        throwError "expected a `PRAAx` derivation goal, got theory `{ax}`"
-      return (n, Γ, ← instantiateMVars φ)
-    | _, _ => throwError "expected a `Prf` goal, got `{ty}`"
-
-private def mkPrfTy (n Γ φ : Expr) : MetaM Expr :=
-  mkAppOptM ``LeanProofs.ConciseIPRA.Prf
-    #[some (mkConst ``LeanProofs.ConciseIPRA.PTm), none, some (mkConst ``LeanProofs.ConciseIPRA.PRAAx),
-      some n, some Γ, some φ]
-
-private def checkPrfExpr? (e n Γ : Expr) : MetaM (Option Expr) := do
-  let ty ← inferType e
-  let some (n', Γ', φ) ← parsePrfExpr? ty | return none
-  if !(← isDefEqFast n' n) then return none
-  if !(← isDefEqFast Γ' Γ) then return none
-  return some φ
-
-private def checkPrfExprStrict (label : MessageData) (e n Γ : Expr) : MetaM Expr := do
-  let ty ← inferType e
-  let some (n', Γ', φ) ← parsePrfExpr? ty
-    | throwError "{label} is not a `PRAAx` derivation (`Prf`), got `{ty}`"
-  unless ← withTransparency .reducible (isDefEq n' n) do
-    throwError "{label} has variable context `{n'}`, expected `{n}`"
-  unless ← withTransparency .reducible (isDefEq Γ' Γ) do
-    throwError "{label} has sequent context `{Γ'}`, expected `{Γ}`"
-  instantiateMVars φ
-
-private def elabPrfTerm (label : MessageData) (stx : Term) (n Γ : Expr) : TacticM (Expr × Expr) := do
-  let fmTy ← mkAppOptM ``LeanProofs.ConciseIPRA.Fm #[some (mkConst ``LeanProofs.ConciseIPRA.PTm), some n]
-  let φM ← mkFreshExprMVar fmTy
-  let expected ← mkPrfTy n Γ φM
-  let st ← saveState
-  let h ← try
-      (Term.withoutErrToSorry do
-        let e ← Term.elabTerm stx (some expected)
-        Term.synthesizeSyntheticMVarsNoPostponing
-        return e : TermElabM Expr)
-    catch _ =>
-      restoreState st
-      elabTerm stx none
-  let h ← instantiateMVars h
-  let hφ ← checkPrfExprStrict label h n Γ
-  return (h, hφ)
-
-private def matchFmEq? (φ : Expr) : Option (Expr × Expr) :=
-  if φ.isAppOfArity ``LeanProofs.ConciseIPRA.Fm.eq 4 then
-    let a := φ.getAppArgs; some (a[2]!, a[3]!)
-  else none
-
-private def matchLe? (φ : Expr) : Option (Expr × Expr) :=
-  if φ.isAppOfArity ``LeanProofs.IPRA.le 3 then
-    let a := φ.getAppArgs; some (a[1]!, a[2]!)
-  else none
-
-private def matchLt? (φ : Expr) : Option (Expr × Expr) :=
-  if φ.isAppOfArity ``LeanProofs.IPRA.lt 3 then
-    let a := φ.getAppArgs; some (a[1]!, a[2]!)
-  else none
-
 private def matchUpper? (φ : Expr) : Option (Expr × Expr × Expr × Expr) :=
   if φ.isAppOfArity ``LeanProofs.IPRA.Analysis.RationalValueBounds.upper 5 then
     let a := φ.getAppArgs; some (a[1]!, a[2]!, a[3]!, a[4]!)
@@ -301,55 +211,6 @@ private partial def ptmNumVal? (t : Expr) : Option Nat :=
   else if t.isAppOfArity ``LeanProofs.IPRA.PTm.num 2 then
     natLitVal? t.getAppArgs[1]!
   else none
-
-private def userLsToSet (ls : Array (TSyntax ``Lean.Parser.Tactic.simpLemma)) : MetaM NameSet := do
-  let mut s : NameSet := {}
-  for stx in ls do
-    match stx with
-    | `(Lean.Parser.Tactic.simpLemma| $id:ident) =>
-      try
-        let c ← resolveGlobalConstNoOverload id
-        s := s.insert c
-      catch _ =>
-        s := s.insert id.getId
-    | _ => pure ()
-  return s
-
-private partial def peelLetE : Expr → Expr
-  | .letE _ _ val body _ => peelLetE (body.instantiate1 val)
-  | e => e
-
-private partial def unfoldStepUser? (e : Expr) (userSet : NameSet) : MetaM (Option Expr) := do
-  let e ← instantiateMVars e
-  match e with
-  | .letE _ _ val body _ => return some (peelLetE (body.instantiate1 val))
-  | .fvar fv => return ← fv.getValue?
-  | .proj nm idx st =>
-    let rw1 ← Meta.whnfCore (.proj nm idx st)
-    if rw1 != e then return some rw1
-    if let some st' ← unfoldStepUser? st userSet then
-      return some (← Meta.whnfCore (.proj nm idx st'))
-    if let some st' ← Meta.unfoldDefinition? st then
-      return some (← Meta.whnfCore (.proj nm idx st'))
-    return none
-  | .app .. =>
-    if e.isAppOfArity ``Prod.fst 3 then
-      let s := e.getAppArgs[2]!
-      let rw1 ← Meta.whnfCore e
-      if rw1 != e then return some rw1
-      if let some s' ← Meta.unfoldDefinition? s then
-        return some (← Meta.whnfCore (mkAppN e.getAppFn (e.getAppArgs.set! 2 s')))
-    if e.isAppOfArity ``Prod.snd 3 then
-      let s := e.getAppArgs[2]!
-      let rw1 ← Meta.whnfCore e
-      if rw1 != e then return some rw1
-      if let some s' ← Meta.unfoldDefinition? s then
-        return some (← Meta.whnfCore (mkAppN e.getAppFn (e.getAppArgs.set! 2 s')))
-    if let some c := e.getAppFn.constName? then
-      if userSet.contains c then
-        return (← Meta.unfoldDefinition? e).map peelLetE
-    return none
-  | _ => return none
 
 private def isOpaqueValueDef (nm : Name) : Bool :=
   nm == ``LeanProofs.IPRA.Analysis.RationalValueBounds.upper ||
@@ -398,52 +259,8 @@ private def asValueForm? (φ : Expr) (userSet : NameSet) : MetaM (Option ValueFo
     return some (.order a b)
   return none
 
-private def assertExtraHints (extraHints : Array Expr) (tac : TacticM Bool) : TacticM Bool := do
-  if extraHints.isEmpty then return ← tac
-  let goal ← getMainGoal
-  let st ← saveState
-  let mut curG := goal
-  let mut added := false
-  for h in extraHints do
-    let ty ← curG.withContext (instantiateMVars (← inferType h))
-    let nm ← mkFreshUserName `_vb_hint
-    let g1 ← curG.assert nm ty h
-    let (_, g2) ← g1.intro1P
-    curG := g2
-    added := true
-  if added then setGoals [curG]
-  let ok ← tac
-  unless ok do restoreState st
-  return ok
-
-private def runSubgoalTactic (m : MVarId) (tac : TacticM Unit) : TacticM Bool := do
-  let origGoals ← getGoals
-  let st ← saveState
-  try
-    setGoals [m]
-    tac
-    if (← getGoals).isEmpty then
-      setGoals origGoals
-      return true
-    restoreState st
-    return false
-  catch _ =>
-    restoreState st
-    return false
-
-private partial def unpackAndHints (h hφ : Expr) (depth : Nat := 6) (budget : Nat := 24)
-    (acc : Array (Expr × Expr) := #[]) : MetaM (Array (Expr × Expr)) := do
-  let cur := acc.push (h, hφ)
-  if depth == 0 || cur.size >= budget then return cur
-  let w ← withTransparency .reducible (whnfCore hφ)
-  if w.isAppOfArity ``LeanProofs.ConciseIPRA.Fm.and 4 then
-    let args := w.getAppArgs
-    let h1 ← mkAppM ``LeanProofs.ConciseIPRA.Prf.andE₁ #[h]
-    let h2 ← mkAppM ``LeanProofs.ConciseIPRA.Prf.andE₂ #[h]
-    let cur1 ← unpackAndHints h1 args[2]! (depth - 1) budget cur
-    if cur1.size >= budget then return cur1
-    return ← unpackAndHints h2 args[3]! (depth - 1) budget cur1
-  return cur
+private def assertExtraHints := withExtraHints `_vb_hint
+private def tryCloseBranch := tryCloseWithHints `_vb_hint
 
 private def collectHints (n Γ : Expr) (withTerms? : Option (Array Term)) :
     TacticM (Array (Expr × Expr) × Array Expr) := do
@@ -633,17 +450,6 @@ private structure ValCtx where
   userSet : NameSet
   subgoals : IO.Ref (Array MVarId)
 
-private def mkFmEq (n a b : Expr) : MetaM Expr :=
-  mkAppOptM ``LeanProofs.ConciseIPRA.Fm.eq #[some (mkConst ``LeanProofs.ConciseIPRA.PTm), some n, some a, some b]
-
-private def mkEqMVar (n Γ a b : Expr) : MetaM Expr := do
-  mkFreshExprMVar (← mkPrfTy n Γ (← mkFmEq n a b))
-
-private def mkLeMVar (n Γ L R : Expr) : MetaM Expr := do
-  mkFreshExprMVar (← mkPrfTy n Γ (← mkAppOptM ``LeanProofs.IPRA.le #[some n, some L, some R]))
-
-private def mkPAdd (a b : Expr) : MetaM Expr := mkAppM ``HAdd.hAdd #[a, b]
-private def mkPMul (a b : Expr) : MetaM Expr := mkAppM ``HMul.hMul #[a, b]
 private def mkEqRefl (n Γ a : Expr) : MetaM Expr := mkAppOptM ``vb_eq_refl #[some n, some Γ, some a]
 private def mkEqSymm (n Γ a b pf : Expr) : MetaM Expr := mkAppOptM ``vb_eq_symm #[some n, some Γ, some a, some b, some pf]
 private def mkEqTrans (n Γ a b c p1 p2 : Expr) : MetaM Expr :=
@@ -668,13 +474,6 @@ private def mkUpperOfRadius (n Γ a b A B pf : Expr) : MetaM Expr :=
 private def mkOrderCongr (n Γ a a' b b' ea eb pf : Expr) : MetaM Expr :=
   mkAppOptM ``vb_order_congr #[some n, some Γ, some a, some a', some b, some b', some ea, some eb, some pf]
 
-private def extractEqHints (allHints : Array (Expr × Expr)) : MetaM (Array (Expr × Expr × Expr)) := do
-  let mut eqs : Array (Expr × Expr × Expr) := #[]
-  for (h, hφ) in allHints do
-    if let some (u, v) := matchFmEq? hφ then
-      eqs := eqs.push (u, v, h)
-  return eqs
-
 private def evalAlg (userLs : Array (TSyntax ``Lean.Parser.Tactic.simpLemma)) : TacticM Unit := do
   if userLs.isEmpty then evalTactic (← `(tactic| ipra_alg with [*]))
   else evalTactic (← `(tactic| ipra_alg with [*] using [$userLs,*]))
@@ -682,28 +481,6 @@ private def evalAlg (userLs : Array (TSyntax ``Lean.Parser.Tactic.simpLemma)) : 
 private def evalLeBang (userLs : Array (TSyntax ``Lean.Parser.Tactic.simpLemma)) : TacticM Unit := do
   if userLs.isEmpty then evalTactic (← `(tactic| ipra_le!))
   else evalTactic (← `(tactic| ipra_le! using [$userLs,*]))
-
-private def tryCloseBranch (extras : Array Expr) (tac : TacticM Unit) : TacticM Bool :=
-  assertExtraHints extras do
-    try
-      tac
-      return (← getGoals).isEmpty
-    catch _ => return false
-
-private def matchAp1? (e : Expr) : Option (Expr × Expr) :=
-  if e.isAppOfArity ``LeanProofs.IPRA.ap1 3 then
-    let a := e.getAppArgs; some (a[1]!, a[2]!)
-  else none
-
-private def matchAp2? (e : Expr) : Option (Expr × Expr × Expr) :=
-  if e.isAppOfArity ``LeanProofs.IPRA.ap2 4 then
-    let a := e.getAppArgs; some (a[1]!, a[2]!, a[3]!)
-  else none
-
-private def matchAp3? (e : Expr) : Option (Expr × Expr × Expr × Expr) :=
-  if e.isAppOfArity ``LeanProofs.IPRA.ap3 5 then
-    let a := e.getAppArgs; some (a[1]!, a[2]!, a[3]!, a[4]!)
-  else none
 
 private partial def congrGo (eqHints : Array (Expr × Expr × Expr)) (extras : Array Expr)
     (userLs : Array (TSyntax ``Lean.Parser.Tactic.simpLemma)) (emitLeafSubgoal : Bool)

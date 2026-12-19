@@ -2546,6 +2546,7 @@ import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.Fermat
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.RSA
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.Totient
 import IPRADerivations.Core.MultiSums
+import IPRADerivations.Core.SequentMeta
 import IPRADerivations.Core.Permutation
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.Euler
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.Order
