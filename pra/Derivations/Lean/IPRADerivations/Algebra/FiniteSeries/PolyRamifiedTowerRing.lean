@@ -58,53 +58,12 @@ variable [Coefficients] {n : ℕ} {Γ : List (Fm PTm n)}
 /-! ## Section 0: Small Private Helpers -/
 
 omit [Coefficients] in
-private theorem prtr_add_monus (a b : PTm n) (h : Γ ⊢[PRAAx] le a b) :
-    Γ ⊢[PRAAx] a + monus b a ≐ b :=
-  (eq_add_of_le h).eqSymm
-
-omit [Coefficients] in
-private theorem prtr_mul_le_mul_left (a b c : PTm n) (h : Γ ⊢[PRAAx] le b c) :
-    Γ ⊢[PRAAx] le (a * b) (a * c) :=
-  le_congr (.eqRefl (a * b))
-    ((by ipra_ring : Γ ⊢[PRAAx] a * b + a * monus c b ≐ a * (b + monus c b)).eqTrans
-      (congrMul (.eqRefl a) (prtr_add_monus b c h)))
-    (le_add_right (a * b) (a * monus c b))
-
-omit [Coefficients] in
-private theorem prtr_mul_le_self_left (a b : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
-    Γ ⊢[PRAAx] le a (a * b) :=
-  le_congr (by ipra_ring : Γ ⊢[PRAAx] a * one ≐ a) (.eqRefl (a * b))
-    (prtr_mul_le_mul_left a one b hb)
-
-omit [Coefficients] in
-private theorem prtr_le_two_mul_of_add_one (d c N : PTm n)
-    (h : Γ ⊢[PRAAx] le (two * d + c) N) :
-    Γ ⊢[PRAAx] le (two * d) N :=
-  le_trans (le_add_right (two * d) c) h
-
-omit [Coefficients] in
-private theorem prtr_lt_of_two_mul_add_one (d N : PTm n)
-    (h : Γ ⊢[PRAAx] le (two * d + one) N) :
-    Γ ⊢[PRAAx] lt d N :=
-  le_trans (le_congr (by ipra_ring : Γ ⊢[PRAAx] d + one ≐ succ d)
-    (by ipra_ring : Γ ⊢[PRAAx] (d + one) + d ≐ two * d + one)
-    (le_add_right (d + one) d)) h
-
-omit [Coefficients] in
-private theorem prtr_le_two_mul_one_of_succ (d a N : PTm n)
-    (h : Γ ⊢[PRAAx] le (two * d + succ a) N) :
-    Γ ⊢[PRAAx] le (two * d + one) N :=
-  le_trans (le_congr (.eqRefl (two * d + one))
-    (by ipra_ring : Γ ⊢[PRAAx] (two * d + one) + a ≐ two * d + succ a)
-    (le_add_right (two * d + one) a)) h
-
-omit [Coefficients] in
 private theorem prtr_le_succ_two_a_of_hN (a D N : PTm n)
     (hD : Γ ⊢[PRAAx] le one D)
     (hN : Γ ⊢[PRAAx] le (two * (a * D) + succ a) N) :
     Γ ⊢[PRAAx] le (succ (two * a)) N := by
-  have haD : Γ ⊢[PRAAx] le a (a * D) := prtr_mul_le_self_left a D hD
-  have h2a : Γ ⊢[PRAAx] le (two * a) (two * (a * D)) := prtr_mul_le_mul_left two a (a * D) haD
+  have haD : Γ ⊢[PRAAx] le a (a * D) := PowerTactics.pt_mul_le_mul_left_one a hD
+  have h2a : Γ ⊢[PRAAx] le (two * a) (two * (a * D)) := mul_le_mul_left two haD
   have h1a : Γ ⊢[PRAAx] le one (succ a) := zero_lt_succ a
   have hsum : Γ ⊢[PRAAx] le (two * a + one) (two * (a * D) + succ a) :=
     Common.add_le_add h2a h1a
@@ -114,41 +73,7 @@ private theorem prtr_le_succ_two_a_of_hN (a D N : PTm n)
 omit [Coefficients] in
 private theorem prtr_le_two_mul_of_mono (a I D : PTm n) (hID : Γ ⊢[PRAAx] le I D) :
     Γ ⊢[PRAAx] le (two * (a * I)) (two * (a * D)) :=
-  prtr_mul_le_mul_left two (a * I) (a * D) (prtr_mul_le_mul_left a I D hID)
-
-private theorem prtr_unit_red [ModularCoefficients] [UnitalCoefficients]
-    (q F R S N : PTm n)
-    (hq : Γ ⊢[PRAAx] le two q) (hF : Γ ⊢[PRAAx] le one F) (hR : Γ ⊢[PRAAx] lt R (pw q F)) :
-    Γ ⊢[PRAAx] jetScale q F N one (jetUnit q F R S N) ≐ jetUnit q F R S N :=
-  jet_unit_one q F R S N hq hF hR
-
-private theorem prtr_modMul_act_right [ModularCoefficients] [UnitalCoefficients]
-    (q F R S N G d z A B : PTm n)
-    (hq : Γ ⊢[PRAAx] le two q) (hF : Γ ⊢[PRAAx] le one F) (hR : Γ ⊢[PRAAx] lt R (pw q F))
-    (hG : Γ ⊢[PRAAx] polyMonic q F R S N G d) :
-    Γ ⊢[PRAAx] polyModMul q F R S N G d A (jetAct q F R S N z B) ≐
-      jetAct q F R S N z (polyModMul q F R S N G d A B) :=
-  (poly_modMul_comm q F R S N G d A (jetAct q F R S N z B) hq hF).eqTrans
-    ((poly_modMul_act_left q F R S N G d z B A hq hF hR hG).eqTrans
-      (jet_act_congr q F R S N (.eqRefl z) (poly_modMul_comm q F R S N G d B A hq hF)))
-
-private theorem prtr_modPow_mul_exp [ModularCoefficients] [UnitalCoefficients]
-    (q F R S N G d P m t : PTm n)
-    (hq : Γ ⊢[PRAAx] le two q) (hF : Γ ⊢[PRAAx] le one F) (hR : Γ ⊢[PRAAx] lt R (pw q F))
-    (hG : Γ ⊢[PRAAx] polyMonic q F R S N G d) (hd : Γ ⊢[PRAAx] le one d)
-    (h2d : Γ ⊢[PRAAx] le (two * d) N) :
-    Γ ⊢[PRAAx] polyModPow q F R S N G d P (m * t) ≐
-      polyModPow q F R S N G d (polyModPow q F R S N G d P m) t := by
-  ipra_induct t using [subst_polyModPow, PTm.subst_mul]
-  · refine (poly_modPow_congr q F R S N G d (.eqRefl P) (mul_zero m)).eqTrans ?_
-    exact (poly_modPow_zero q F R S N G d P).eqTrans
-      (poly_modPow_zero q F R S N G d _).eqSymm
-  · ipra_step [ih] with [hq, hF, hR, hG, hd, h2d] using [subst_polyModPow, PTm.subst_mul]
-    ipra_scope t' sh Δ shifting [q, F, R, S, N, G, d, P, m]
-    refine (poly_modPow_congr q' F' R' S' N' G' d' (.eqRefl P') (mul_succ m' t')).eqTrans ?_
-    refine (poly_modPow_add q' F' R' S' N' G' d' P' (m' * t') m' hq hF hR hG hd h2d).eqTrans ?_
-    exact (poly_modMul_congr q' F' R' S' N' G' d' ih (.eqRefl _)).eqTrans
-      (poly_modPow_succ q' F' R' S' N' G' d' _ t').eqSymm
+  mul_le_mul_left two (mul_le_mul_left a hID)
 
 private theorem prtr_modPow_zero_ge [ModularCoefficients] [UnitalCoefficients]
     (q F R S N G d P m k : PTm n)
@@ -158,7 +83,7 @@ private theorem prtr_modPow_zero_ge [ModularCoefficients] [UnitalCoefficients]
     (hz : Γ ⊢[PRAAx] polyModPow q F R S N G d P m ≐ jetZero q F N)
     (hmk : Γ ⊢[PRAAx] le m k) :
     Γ ⊢[PRAAx] polyModPow q F R S N G d P k ≐ jetZero q F N :=
-  (poly_modPow_congr q F R S N G d (.eqRefl P) (prtr_add_monus m k hmk).eqSymm).eqTrans
+  (poly_modPow_congr q F R S N G d (.eqRefl P) (eq_add_of_le hmk)).eqTrans
     ((poly_modPow_add q F R S N G d P m (monus k m) hq hF hR hG hd h2d).eqTrans
       ((poly_modMul_congr q F R S N G d hz (.eqRefl _)).eqTrans
         (poly_modMul_zero_left q F R S N G d _ hq hF hR hG)))
@@ -225,18 +150,6 @@ private theorem prtr_polyCompMod_eq_of_mod_eq [ModularCoefficients] [UnitalCoeff
             (jet_act_congr q' F' R' S' N' (.eqRefl _)
               (prtr_polyModPow_eq_of_mod_eq q' F' R' S' N' G1' G2' d' A' m' hq hF hR hG1 hG2 hG_eq)))).eqTrans
           (poly_compMod_succ q' F' R' S' N' G2' d' P' A' m').eqSymm))
-
-private theorem prtr_jet_scale_zero_scalar [ModularCoefficients]
-    (q F N A : PTm n) (pos : Γ ⊢[PRAAx] le one q) :
-    Γ ⊢[PRAAx] jetScale q F N zero A ≐ jetZero q F N := by
-  change Γ ⊢[PRAAx] sequence jetScaleBody N (jetScaleData q F zero A) ≐
-    sequence (var 1) N (coeffZero q F)
-  refine sequence_congr_bounded jetScaleBody (var 1) N (jetScaleData q F zero A) (coeffZero q F) ?_
-  ipra_enter [hi] with [pos] using [subst_inst2, subst_jetScaleData, subst_coeffZero]
-  ipra_scope i sh Δ shifting [q, F, N, A]
-  have h2 : Δ ⊢[PRAAx] inst2 (var 1) i (coeffZero q' F') ≐ coeffZero q' F' := by ipra_eval
-  exact (jet_scale_body q' F' zero A' i).eqTrans
-    ((coeff_scale_zero q' F' (entry A' i) pos).eqTrans h2.eqSymm)
 
 omit [Coefficients] in
 private theorem prtr_vecEq_symm (D v1 v2 : PTm n)
@@ -390,11 +303,11 @@ theorem poly_towerDecode_mul_embed [ModularCoefficients] [UnitalCoefficients]
         (polyModMul q F R S N G d (polyTowerEmbed q F R S N G d W a e) P) D k)
       (polyTowerVecMulE q F R S N f0 a D e (polyTowerDecode q F R S N G d f0 a z U0 W C P D k)) := by
   intro G d
-  have haD : Γ ⊢[PRAAx] le a d := prtr_mul_le_self_left a D hD
+  have haD : Γ ⊢[PRAAx] le a d := PowerTactics.pt_mul_le_mul_left_one a hD
   have hd : Γ ⊢[PRAAx] le one d := le_trans ha haD
-  have h2d : Γ ⊢[PRAAx] le (two * d) N := prtr_le_two_mul_of_add_one d (succ a) N hN
-  have hN1 : Γ ⊢[PRAAx] le (two * d + one) N := prtr_le_two_mul_one_of_succ d a N hN
-  have hdeg : Γ ⊢[PRAAx] lt d N := prtr_lt_of_two_mul_add_one d N hN1
+  have h2d : Γ ⊢[PRAAx] le (two * d) N := le_trans (le_add_right _ _) hN
+  have hN1 : Γ ⊢[PRAAx] le (two * d + one) N := TowerDegree.le_add_one hN
+  have hdeg : Γ ⊢[PRAAx] lt d N := TowerDegree.lt_of_double_add_one hN1
   have haN : Γ ⊢[PRAAx] le a N := le_trans haD (le_trans (le_succ_self d) hdeg)
   have h2a_N : Γ ⊢[PRAAx] le (succ (two * a)) N := prtr_le_succ_two_a_of_hN a D N hD hN
   have hG : Γ ⊢[PRAAx] polyMonic q F R S N G d :=
@@ -508,7 +421,7 @@ theorem poly_towerVecMulX_succ [ModularCoefficients]
     eqb_of_ne (.impI ((Common.ne_of_lt (zero_lt_succ j)).wk.impE Prf.hyp0.eqSymm))
   have hsing0 : Γ ⊢[PRAAx] entry (polyTowerVecSingle q F N D zero term) (succ j) ≐ jetZero q F N :=
     (poly_towerVecSingle_at q F N D zero term (succ j) hj).eqTrans
-      ((jet_scale_congr q F N hm0 (.eqRefl term)).eqTrans (prtr_jet_scale_zero_scalar q F N term pos))
+      ((jet_scale_congr q F N hm0 (.eqRefl term)).eqTrans (jet_scale_zero q F N term pos))
   refine (poly_towerVecAdd_at q F N D _ _ (succ j) hj).eqTrans ?_
   refine (jet_add_congr q F N (poly_towerShiftVec_succ q F N D c j hj pos hc_red) hsing0).eqTrans ?_
   exact poly_add_zero q F N (entry c j) pos hc_red
@@ -533,11 +446,11 @@ theorem poly_towerEncode_mul_X_const [ModularCoefficients] [UnitalCoefficients]
       polyModMul q F R S N G d (polyTowerEncode q F R S N G d f0 a W c D) f0 := by
   intro G d
   have pos := le_trans Common.one_le_two hq
-  have haD : Γ ⊢[PRAAx] le a d := prtr_mul_le_self_left a D hD
+  have haD : Γ ⊢[PRAAx] le a d := PowerTactics.pt_mul_le_mul_left_one a hD
   have hd : Γ ⊢[PRAAx] le one d := le_trans ha haD
-  have h2d : Γ ⊢[PRAAx] le (two * d) N := prtr_le_two_mul_of_add_one d (succ a) N hN
-  have hN1 : Γ ⊢[PRAAx] le (two * d + one) N := prtr_le_two_mul_one_of_succ d a N hN
-  have hdeg : Γ ⊢[PRAAx] lt d N := prtr_lt_of_two_mul_add_one d N hN1
+  have h2d : Γ ⊢[PRAAx] le (two * d) N := le_trans (le_add_right _ _) hN
+  have hN1 : Γ ⊢[PRAAx] le (two * d + one) N := TowerDegree.le_add_one hN
+  have hdeg : Γ ⊢[PRAAx] lt d N := TowerDegree.lt_of_double_add_one hN1
   have haN : Γ ⊢[PRAAx] le a N := le_trans haD (le_trans (le_succ_self d) hdeg)
   have h2a_N : Γ ⊢[PRAAx] le (succ (two * a)) N := prtr_le_succ_two_a_of_hN a D N hD hN
   have hG : Γ ⊢[PRAAx] polyMonic q F R S N G d :=
@@ -600,9 +513,9 @@ theorem poly_towerDecode_mul_X_const [ModularCoefficients] [UnitalCoefficients]
       (polyTowerDecode q F R S N G d f0 a z U0 W C (polyModMul q F R S N G d P f0) D k)
       (polyTowerVecMulX q F R S N f0 a z u0 D (polyTowerDecode q F R S N G d f0 a z U0 W C P D k)) := by
   intro G d
-  have haD : Γ ⊢[PRAAx] le a d := prtr_mul_le_self_left a D hD
-  have hN1 : Γ ⊢[PRAAx] le (two * d + one) N := prtr_le_two_mul_one_of_succ d a N hN
-  have hdeg : Γ ⊢[PRAAx] lt d N := prtr_lt_of_two_mul_add_one d N hN1
+  have haD : Γ ⊢[PRAAx] le a d := PowerTactics.pt_mul_le_mul_left_one a hD
+  have hN1 : Γ ⊢[PRAAx] le (two * d + one) N := TowerDegree.le_add_one hN
+  have hdeg : Γ ⊢[PRAAx] lt d N := TowerDegree.lt_of_double_add_one hN1
   have hG : Γ ⊢[PRAAx] polyMonic q F R S N G d :=
     poly_ramifiedMod_monic q F R S N f0 a D z U0 hq hF hR hf0 hD hdeg hU0
   let vL := polyTowerDecode q F R S N G d f0 a z U0 W C (polyModMul q F R S N G d P f0) D k
@@ -718,11 +631,11 @@ theorem poly_towerEncode_mulPowX [ModularCoefficients] [UnitalCoefficients]
       polyModMul q F R S N G d (polyTowerEncode q F R S N G d f0 a W c D)
         (polyModPow q F R S N G d f0 r) := by
   intro G d
-  have haD : Γ ⊢[PRAAx] le a d := prtr_mul_le_self_left a D hD
+  have haD : Γ ⊢[PRAAx] le a d := PowerTactics.pt_mul_le_mul_left_one a hD
   have hd : Γ ⊢[PRAAx] le one d := le_trans ha haD
-  have h2d : Γ ⊢[PRAAx] le (two * d) N := prtr_le_two_mul_of_add_one d (succ a) N hN
-  have hN1 : Γ ⊢[PRAAx] le (two * d + one) N := prtr_le_two_mul_one_of_succ d a N hN
-  have hdeg : Γ ⊢[PRAAx] lt d N := prtr_lt_of_two_mul_add_one d N hN1
+  have h2d : Γ ⊢[PRAAx] le (two * d) N := le_trans (le_add_right _ _) hN
+  have hN1 : Γ ⊢[PRAAx] le (two * d + one) N := TowerDegree.le_add_one hN
+  have hdeg : Γ ⊢[PRAAx] lt d N := TowerDegree.lt_of_double_add_one hN1
   have hG : Γ ⊢[PRAAx] polyMonic q F R S N G d :=
     poly_ramifiedMod_monic q F R S N f0 a D z U0 hq hF hR hf0 hD hdeg hU0
   dsimp only [G, d]
@@ -894,11 +807,11 @@ theorem poly_towerEncode_mul_loop [ModularCoefficients] [UnitalCoefficients]
         (polyTowerEncode q F R S N G d f0 a W c2 r) := by
   intro G d
   have pos := le_trans Common.one_le_two hq
-  have haD : Γ ⊢[PRAAx] le a d := prtr_mul_le_self_left a D hD
+  have haD : Γ ⊢[PRAAx] le a d := PowerTactics.pt_mul_le_mul_left_one a hD
   have hd : Γ ⊢[PRAAx] le one d := le_trans ha haD
-  have h2d : Γ ⊢[PRAAx] le (two * d) N := prtr_le_two_mul_of_add_one d (succ a) N hN
-  have hN1 : Γ ⊢[PRAAx] le (two * d + one) N := prtr_le_two_mul_one_of_succ d a N hN
-  have hdeg : Γ ⊢[PRAAx] lt d N := prtr_lt_of_two_mul_add_one d N hN1
+  have h2d : Γ ⊢[PRAAx] le (two * d) N := le_trans (le_add_right _ _) hN
+  have hN1 : Γ ⊢[PRAAx] le (two * d + one) N := TowerDegree.le_add_one hN
+  have hdeg : Γ ⊢[PRAAx] lt d N := TowerDegree.lt_of_double_add_one hN1
   have haN : Γ ⊢[PRAAx] le a N := le_trans haD (le_trans (le_succ_self d) hdeg)
   have h2a_N : Γ ⊢[PRAAx] le (succ (two * a)) N := prtr_le_succ_two_a_of_hN a D N hD hN
   have hG : Γ ⊢[PRAAx] polyMonic q F R S N G d :=
@@ -1029,9 +942,9 @@ theorem poly_towerDecode_mul [ModularCoefficients] [UnitalCoefficients]
         (polyTowerDecode q F R S N G d f0 a z U0 W C P1 D k)
         (polyTowerDecode q F R S N G d f0 a z U0 W C P2 D k)) := by
   intro G d
-  have haD : Γ ⊢[PRAAx] le a d := prtr_mul_le_self_left a D hD
-  have hN1 : Γ ⊢[PRAAx] le (two * d + one) N := prtr_le_two_mul_one_of_succ d a N hN
-  have hdeg : Γ ⊢[PRAAx] lt d N := prtr_lt_of_two_mul_add_one d N hN1
+  have haD : Γ ⊢[PRAAx] le a d := PowerTactics.pt_mul_le_mul_left_one a hD
+  have hN1 : Γ ⊢[PRAAx] le (two * d + one) N := TowerDegree.le_add_one hN
+  have hdeg : Γ ⊢[PRAAx] lt d N := TowerDegree.lt_of_double_add_one hN1
   have hG : Γ ⊢[PRAAx] polyMonic q F R S N G d :=
     poly_ramifiedMod_monic q F R S N f0 a D z U0 hq hF hR hf0 hD hdeg hU0
   let vL := polyTowerDecode q F R S N G d f0 a z U0 W C (polyModMul q F R S N G d P1 P2) D k
@@ -1123,8 +1036,8 @@ theorem poly_towerVecMul_assoc [ModularCoefficients] [UnitalCoefficients]
       (polyTowerVecMul q F R S N f0 a z u0 D c1 (polyTowerVecMul q F R S N f0 a z u0 D c2 c3)) := by
   let G := polyRamifiedMod q F R S N f0 D z U0
   let d := a * D
-  have h2d : Γ ⊢[PRAAx] le (two * d) N := prtr_le_two_mul_of_add_one d (succ a) N hN
-  have hdeg : Γ ⊢[PRAAx] lt d N := prtr_lt_of_two_mul_add_one d N (prtr_le_two_mul_one_of_succ d a N hN)
+  have h2d : Γ ⊢[PRAAx] le (two * d) N := le_trans (le_add_right _ _) hN
+  have hdeg : Γ ⊢[PRAAx] lt d N := TowerDegree.lt_of_double_add_one (TowerDegree.le_add_one hN)
   have hG : Γ ⊢[PRAAx] polyMonic q F R S N G d :=
     poly_ramifiedMod_monic q F R S N f0 a D z U0 hq hF hR hf0 hD hdeg hU0
   let c12 := polyTowerVecMul q F R S N f0 a z u0 D c1 c2
@@ -1182,8 +1095,8 @@ theorem poly_towerVecMul_add_left [ModularCoefficients] [UnitalCoefficients]
   have pos := le_trans Common.one_le_two hq
   let G := polyRamifiedMod q F R S N f0 D z U0
   let d := a * D
-  have haD : Γ ⊢[PRAAx] le a d := prtr_mul_le_self_left a D hD
-  have hdeg : Γ ⊢[PRAAx] lt d N := prtr_lt_of_two_mul_add_one d N (prtr_le_two_mul_one_of_succ d a N hN)
+  have haD : Γ ⊢[PRAAx] le a d := PowerTactics.pt_mul_le_mul_left_one a hD
+  have hdeg : Γ ⊢[PRAAx] lt d N := TowerDegree.lt_of_double_add_one (TowerDegree.le_add_one hN)
   have haN : Γ ⊢[PRAAx] le a N := le_trans haD (le_trans (le_succ_self d) hdeg)
   have hG : Γ ⊢[PRAAx] polyMonic q F R S N G d :=
     poly_ramifiedMod_monic q F R S N f0 a D z U0 hq hF hR hf0 hD hdeg hU0
@@ -1239,9 +1152,9 @@ theorem poly_towerVecMul_unit_left [ModularCoefficients] [UnitalCoefficients]
   have pos := le_trans Common.one_le_two hq
   let G := polyRamifiedMod q F R S N f0 D z U0
   let d := a * D
-  have haD : Γ ⊢[PRAAx] le a d := prtr_mul_le_self_left a D hD
+  have haD : Γ ⊢[PRAAx] le a d := PowerTactics.pt_mul_le_mul_left_one a hD
   have hd : Γ ⊢[PRAAx] le one d := le_trans ha haD
-  have hdeg : Γ ⊢[PRAAx] lt d N := prtr_lt_of_two_mul_add_one d N (prtr_le_two_mul_one_of_succ d a N hN)
+  have hdeg : Γ ⊢[PRAAx] lt d N := TowerDegree.lt_of_double_add_one (TowerDegree.le_add_one hN)
   have haN : Γ ⊢[PRAAx] le a N := le_trans haD (le_trans (le_succ_self d) hdeg)
   have hG : Γ ⊢[PRAAx] polyMonic q F R S N G d :=
     poly_ramifiedMod_monic q F R S N f0 a D z U0 hq hF hR hf0 hD hdeg hU0
@@ -1260,7 +1173,7 @@ theorem poly_towerVecMul_unit_left [ModularCoefficients] [UnitalCoefficients]
   have huvec_enc : Γ ⊢[PRAAx] polyTowerEncode q F R S N G d f0 a W uvec D ≐
       jetUnit q F R S N :=
     (poly_towerEncode_single q F R S N G d f0 a W D zero (jetUnit q F R S N) D hq hF hR hG haN
-      (prtr_unit_red q F R S N hq hF hR) hD (le_refl D)).eqTrans
+      (jet_unit_one q F R S N hq hF hR) hD (le_refl D)).eqTrans
       ((poly_modMul_congr q F R S N G d
         (poly_towerEmbed_unit q F R S N G d W a hq hF hR hG hd ha haN)
         (poly_modPow_zero_of_one q F R S N G d f0 hq hF hR hG hd)).eqTrans
@@ -1332,7 +1245,7 @@ theorem poly_ramifiedResProj_unit [ModularCoefficients] [UnitalCoefficients]
       jetUnit q₂ F₂ R₂ S₂ N := by
   have hf0' := jet_map_polyMonic φ q₁ F₁ R₁ S₁ q₂ F₂ R₂ S₂ x N f0 a hq₁ hF₁ hR₁ hq₂ hF₂ hR₂ hφ hf0
   have hN0 := lt_of_le_of_lt (zero_le (a * I)) haI
-  have haI_ge : Γ ⊢[PRAAx] le one (a * I) := le_trans ha (prtr_mul_le_self_left a I hI)
+  have haI_ge : Γ ⊢[PRAAx] le one (a * I) := le_trans ha (PowerTactics.pt_mul_le_mul_left_one a hI)
   have hGI := poly_monic_power q₂ F₂ R₂ S₂ N (jetMap φ N x f0) a I hq₂ hF₂ hR₂ hN0 hf0' haI
   exact (poly_mod_congr q₂ F₂ R₂ S₂ N _ (a * I)
     (jet_map_unit φ q₁ F₁ R₁ S₁ q₂ F₂ R₂ S₂ x N hφ)).eqTrans
@@ -1414,12 +1327,6 @@ private theorem prtr_succ_pred (a : PTm n) (h : Γ ⊢[PRAAx] le one a) :
     (eq_add_of_le h).eqTrans (by ipra_ring : Γ ⊢[PRAAx] one + monus a one ≐ succ (monus a one))
   (congrSucc ((congrPred split).eqTrans (pred_succ _))).eqTrans split.eqSymm
 
-omit [Coefficients] in
-private theorem prtr_monus_le (a b : PTm n) (h : Γ ⊢[PRAAx] le a b) :
-    Γ ⊢[PRAAx] le (monus b a) b :=
-  le_congr (.eqRefl (monus b a)) ((add_comm (monus b a) a).eqTrans (prtr_add_monus a b h))
-    (le_add_right (monus b a) a)
-
 private theorem prtr_coeffPower_zero_one [ModularCoefficients] [UnitalCoefficients]
     (q F R S : PTm n) :
     Γ ⊢[PRAAx] coeffPower q F R S (coeffZero q F) one ≐ coeffZero q F :=
@@ -1431,10 +1338,11 @@ private theorem prtr_jetPower_factor [ModularCoefficients] [UnitalCoefficients]
     (hID : Γ ⊢[PRAAx] le I D) :
     Γ ⊢[PRAAx] jetPower q F R S N f0' D ≐
       jetMul q F R S N (jetPower q F R S N f0' I) (jetPower q F R S N f0' (monus D I)) :=
-  (poly_power_congr q F R S N (.eqRefl f0') (prtr_add_monus I D hID).eqSymm).eqTrans
+  (poly_power_congr q F R S N (.eqRefl f0') (eq_add_of_le hID)).eqTrans
     (jet_power_add q F R S N f0' I (monus D I) hq hF hR)
 
-private theorem prtr_ramifiedMod_zero_eq [ModularCoefficients] [UnitalCoefficients]
+/-- With zero deformation the ramified modulus is the ordinary power. -/
+theorem poly_ramifiedMod_zero_eq [ModularCoefficients] [UnitalCoefficients]
     (q F R S N f0 a I : PTm n)
     (hq : Γ ⊢[PRAAx] le two q) (hF : Γ ⊢[PRAAx] le one F) (hR : Γ ⊢[PRAAx] lt R (pw q F))
     (hf0 : Γ ⊢[PRAAx] polyMonic q F R S N f0 a) (haI : Γ ⊢[PRAAx] lt (a * I) N) :
@@ -1514,11 +1422,11 @@ theorem poly_ramifiedResProj_mul [ModularCoefficients] [UnitalCoefficients]
   let f0' := jetMap φ N x f0
   let G_D := jetPower q₂ F₂ R₂ S₂ N f0' D
   let H := jetPower q₂ F₂ R₂ S₂ N f0' (monus D I)
-  have h2d := prtr_le_two_mul_of_add_one (a * D) one N hN
-  have hdeg := prtr_lt_of_two_mul_add_one (a * D) N hN
+  have h2d := le_trans (le_add_right _ _) hN
+  have hdeg := TowerDegree.lt_of_double_add_one hN
   have hN0 := lt_of_le_of_lt (zero_le (a * D)) hdeg
-  have haI := lt_of_le_of_lt (prtr_mul_le_mul_left a I D hID) hdeg
-  have hDI := lt_of_le_of_lt (prtr_mul_le_mul_left a (monus D I) D (prtr_monus_le I D hID)) hdeg
+  have haI := lt_of_le_of_lt (mul_le_mul_left a hID) hdeg
+  have hDI := lt_of_le_of_lt (mul_le_mul_left a (Common.monus_le_self D I)) hdeg
   have hres := poly_ramified_residue_proj φ q₁ F₁ R₁ S₁ q₂ F₂ R₂ S₂ x N f0 a D I z U0 A
     hq₁ hF₁ hR₁ hq₂ hF₂ hR₂ hφ hz0 hf0 hD hdeg hU0 hID
   have hG := poly_ramifiedMod_monic q₁ F₁ R₁ S₁ N f0 a D z U0 hq₁ hF₁ hR₁ hf0 hD hdeg hU0
@@ -1529,7 +1437,7 @@ theorem poly_ramifiedResProj_mul [ModularCoefficients] [UnitalCoefficients]
   have hGI := poly_monic_power q₂ F₂ R₂ S₂ N f0' a I hq₂ hF₂ hR₂ hN0 hf0' haI
   have hH_mon := poly_monic_power q₂ F₂ R₂ S₂ N f0' a (monus D I) hq₂ hF₂ hR₂ hN0 hf0' hDI
   have hdeg_eq : Γ ⊢[PRAAx] a * D ≐ a * I + a * monus D I :=
-    (congrMul (.eqRefl a) (prtr_add_monus I D hID).eqSymm).eqTrans
+    (congrMul (.eqRefl a) (eq_add_of_le hID)).eqTrans
       (by ipra_ring : Γ ⊢[PRAAx] a * (I + monus D I) ≐ a * I + a * monus D I)
   have hfac := prtr_jetPower_factor q₂ F₂ R₂ S₂ N f0' I D hq₂ hF₂ hR₂ hID
   refine (poly_mod_congr q₂ F₂ R₂ S₂ N G_I (a * I)
@@ -1566,11 +1474,11 @@ theorem poly_ramifiedResProj_pow [ModularCoefficients] [UnitalCoefficients]
   let f0' := jetMap φ N x f0
   let G_D := jetPower q₂ F₂ R₂ S₂ N f0' D
   let H := jetPower q₂ F₂ R₂ S₂ N f0' (monus D I)
-  have h2d := prtr_le_two_mul_of_add_one (a * D) one N hN
-  have hdeg := prtr_lt_of_two_mul_add_one (a * D) N hN
+  have h2d := le_trans (le_add_right _ _) hN
+  have hdeg := TowerDegree.lt_of_double_add_one hN
   have hN0 := lt_of_le_of_lt (zero_le (a * D)) hdeg
-  have haI := lt_of_le_of_lt (prtr_mul_le_mul_left a I D hID) hdeg
-  have hDI := lt_of_le_of_lt (prtr_mul_le_mul_left a (monus D I) D (prtr_monus_le I D hID)) hdeg
+  have haI := lt_of_le_of_lt (mul_le_mul_left a hID) hdeg
+  have hDI := lt_of_le_of_lt (mul_le_mul_left a (Common.monus_le_self D I)) hdeg
   have hres := poly_ramified_residue_proj φ q₁ F₁ R₁ S₁ q₂ F₂ R₂ S₂ x N f0 a D I z U0 A
     hq₁ hF₁ hR₁ hq₂ hF₂ hR₂ hφ hz0 hf0 hD hdeg hU0 hID
   have hG := poly_ramifiedMod_monic q₁ F₁ R₁ S₁ N f0 a D z U0 hq₁ hF₁ hR₁ hf0 hD hdeg hU0
@@ -1581,7 +1489,7 @@ theorem poly_ramifiedResProj_pow [ModularCoefficients] [UnitalCoefficients]
   have hGI := poly_monic_power q₂ F₂ R₂ S₂ N f0' a I hq₂ hF₂ hR₂ hN0 hf0' haI
   have hH_mon := poly_monic_power q₂ F₂ R₂ S₂ N f0' a (monus D I) hq₂ hF₂ hR₂ hN0 hf0' hDI
   have hdeg_eq : Γ ⊢[PRAAx] a * D ≐ a * I + a * monus D I :=
-    (congrMul (.eqRefl a) (prtr_add_monus I D hID).eqSymm).eqTrans
+    (congrMul (.eqRefl a) (eq_add_of_le hID)).eqTrans
       (by ipra_ring : Γ ⊢[PRAAx] a * (I + monus D I) ≐ a * I + a * monus D I)
   have hfac := prtr_jetPower_factor q₂ F₂ R₂ S₂ N f0' I D hq₂ hF₂ hR₂ hID
   refine (poly_mod_congr q₂ F₂ R₂ S₂ N G_I (a * I)
@@ -1612,12 +1520,12 @@ theorem poly_ramifiedResProj_param_pow_ge [ModularCoefficients] [UnitalCoefficie
   let f0' := jetMap φ N x f0
   let G_I := jetPower q₂ F₂ R₂ S₂ N f0' I
   have hD := le_trans hI hID
-  have h2d := prtr_le_two_mul_of_add_one (a * D) one N hN
+  have h2d := le_trans (le_add_right _ _) hN
   have h2dI := le_trans (prtr_le_two_mul_of_mono a I D hID) h2d
-  have hdeg := prtr_lt_of_two_mul_add_one (a * D) N hN
+  have hdeg := TowerDegree.lt_of_double_add_one hN
   have hN0 := lt_of_le_of_lt (zero_le (a * D)) hdeg
-  have haI := lt_of_le_of_lt (prtr_mul_le_mul_left a I D hID) hdeg
-  have haI_ge := le_trans ha (prtr_mul_le_self_left a I hI)
+  have haI := lt_of_le_of_lt (mul_le_mul_left a hID) hdeg
+  have haI_ge := le_trans ha (PowerTactics.pt_mul_le_mul_left_one a hI)
   have hf0' := jet_map_polyMonic φ q₁ F₁ R₁ S₁ q₂ F₂ R₂ S₂ x N f0 a hq₁ hF₁ hR₁ hq₂ hF₂ hR₂ hφ hf0
   have hGI := poly_monic_power q₂ F₂ R₂ S₂ N f0' a I hq₂ hF₂ hR₂ hN0 hf0' haI
   have hpow := poly_ramifiedResProj_pow φ q₁ F₁ R₁ S₁ q₂ F₂ R₂ S₂ x N f0 a D z U0 f0 I m
@@ -1653,13 +1561,13 @@ private theorem prtr_resProj_encode_le [ModularCoefficients] [UnitalCoefficients
   let G_D := jetPower q₂ F₂ R₂ S₂ N f0' D
   let H := jetPower q₂ F₂ R₂ S₂ N f0' (monus D I)
   have hD := le_trans hI hID
-  have h2d := prtr_le_two_mul_of_add_one (a * D) one N hN
-  have hdeg := prtr_lt_of_two_mul_add_one (a * D) N hN
+  have h2d := le_trans (le_add_right _ _) hN
+  have hdeg := TowerDegree.lt_of_double_add_one hN
   have hN0 := lt_of_le_of_lt (zero_le (a * D)) hdeg
-  have haI := lt_of_le_of_lt (prtr_mul_le_mul_left a I D hID) hdeg
-  have hDI := lt_of_le_of_lt (prtr_mul_le_mul_left a (monus D I) D (prtr_monus_le I D hID)) hdeg
+  have haI := lt_of_le_of_lt (mul_le_mul_left a hID) hdeg
+  have hDI := lt_of_le_of_lt (mul_le_mul_left a (Common.monus_le_self D I)) hdeg
   have haN : Γ ⊢[PRAAx] le a N :=
-    le_trans (prtr_mul_le_self_left a D hD) (le_trans (le_succ_self (a * D)) hdeg)
+    le_trans (PowerTactics.pt_mul_le_mul_left_one a hD) (le_trans (le_succ_self (a * D)) hdeg)
   have hres := poly_ramified_residue_proj φ q₁ F₁ R₁ S₁ q₂ F₂ R₂ S₂ x N f0 a D I z U0 W
     hq₁ hF₁ hR₁ hq₂ hF₂ hR₂ hφ hz0 hf0 hD hdeg hU0 hID
   have hG := poly_ramifiedMod_monic q₁ F₁ R₁ S₁ N f0 a D z U0 hq₁ hF₁ hR₁ hf0 hD hdeg hU0
@@ -1670,7 +1578,7 @@ private theorem prtr_resProj_encode_le [ModularCoefficients] [UnitalCoefficients
   have hGI := poly_monic_power q₂ F₂ R₂ S₂ N f0' a I hq₂ hF₂ hR₂ hN0 hf0' haI
   have hH_mon := poly_monic_power q₂ F₂ R₂ S₂ N f0' a (monus D I) hq₂ hF₂ hR₂ hN0 hf0' hDI
   have hdeg_eq : Γ ⊢[PRAAx] a * D ≐ a * I + a * monus D I :=
-    (congrMul (.eqRefl a) (prtr_add_monus I D hID).eqSymm).eqTrans
+    (congrMul (.eqRefl a) (eq_add_of_le hID)).eqTrans
       (by ipra_ring : Γ ⊢[PRAAx] a * (I + monus D I) ≐ a * I + a * monus D I)
   have hfac := prtr_jetPower_factor q₂ F₂ R₂ S₂ N f0' I D hq₂ hF₂ hR₂ hID
   have himp : Γ ⊢[PRAAx] le m I ⟶
@@ -1763,9 +1671,9 @@ private theorem prtr_resProj_encode_ge [ModularCoefficients] [UnitalCoefficients
   intro G
   have pos₂ := le_trans Common.one_le_two hq₂
   have hD := le_trans hI hID
-  have hdeg := prtr_lt_of_two_mul_add_one (a * D) N hN
+  have hdeg := TowerDegree.lt_of_double_add_one hN
   have hN0 := lt_of_le_of_lt (zero_le (a * D)) hdeg
-  have haI := lt_of_le_of_lt (prtr_mul_le_mul_left a I D hID) hdeg
+  have haI := lt_of_le_of_lt (mul_le_mul_left a hID) hdeg
   have hf0' := jet_map_polyMonic φ q₁ F₁ R₁ S₁ q₂ F₂ R₂ S₂ x N f0 a hq₁ hF₁ hR₁ hq₂ hF₂ hR₂ hφ hf0
   have hGI := poly_monic_power q₂ F₂ R₂ S₂ N (jetMap φ N x f0) a I hq₂ hF₂ hR₂ hN0 hf0' haI
   dsimp only [G]
@@ -1823,7 +1731,7 @@ theorem poly_ramifiedResProj_encode [ModularCoefficients] [UnitalCoefficients]
       polyTowerEncode q₂ F₂ R₂ S₂ N G_I (a * I) (jetMap φ N x f0) a W' c' I :=
   (poly_ramifiedResProj_congr φ q₂ F₂ R₂ S₂ x N f0 a I
     (poly_towerEncode_congr q₁ F₁ R₁ S₁ N _ (a * D) f0 a (.eqRefl W) (.eqRefl c)
-      (prtr_add_monus I D hID).eqSymm)).eqTrans
+      (eq_add_of_le hID))).eqTrans
     ((prtr_resProj_encode_ge φ q₁ F₁ R₁ S₁ q₂ F₂ R₂ S₂ x N f0 a D z U0 W c I (monus D I)
       hq₁ hF₁ hR₁ hq₂ hF₂ hR₂ hφ hz0 hf0 ha hI hID hN hU0).eqTrans
       (prtr_resProj_encode_le φ q₁ F₁ R₁ S₁ q₂ F₂ R₂ S₂ x N f0 a D z U0 W c I I
@@ -1880,13 +1788,13 @@ private theorem prtr_resProj_W_cong [ModularCoefficients] [UnitalCoefficients]
   intro f0' G0 W' C'
   let G_I := jetPower q₂ F₂ R₂ S₂ N f0' I
   have hD := le_trans hI hID
-  have hdeg := prtr_lt_of_two_mul_add_one (a * D) N hN
+  have hdeg := TowerDegree.lt_of_double_add_one hN
   have hN0 := lt_of_le_of_lt (zero_le (a * D)) hdeg
-  have haI := lt_of_le_of_lt (prtr_mul_le_mul_left a I D hID) hdeg
+  have haI := lt_of_le_of_lt (mul_le_mul_left a hID) hdeg
   have hf0' := jet_map_polyMonic φ q₁ F₁ R₁ S₁ q₂ F₂ R₂ S₂ x N f0 a hq₁ hF₁ hR₁ hq₂ hF₂ hR₂ hφ hf0
   have hGI := poly_monic_power q₂ F₂ R₂ S₂ N f0' a I hq₂ hF₂ hR₂ hN0 hf0' haI
   have hG0_eq : Γ ⊢[PRAAx] G0 ≐ G_I :=
-    prtr_ramifiedMod_zero_eq q₂ F₂ R₂ S₂ N f0' a I hq₂ hF₂ hR₂ hf0' haI
+    poly_ramifiedMod_zero_eq q₂ F₂ R₂ S₂ N f0' a I hq₂ hF₂ hR₂ hf0' haI
   have hG0 := poly_ramifiedMod_monic q₂ F₂ R₂ S₂ N f0' a I (coeffZero q₂ F₂) (jetZero q₂ F₂ N)
     hq₂ hF₂ hR₂ hf0' hI haI (poly_trunc_zero q₂ F₂ N (a * I) (le_trans Common.one_le_two hq₂))
   have hunit_mon : Γ ⊢[PRAAx] jetMap φ N x (polyMonomial q₁ F₁ N one (coeffUnit q₁ F₁ R₁ S₁)) ≐
@@ -1944,10 +1852,10 @@ theorem poly_ramifiedResProj_decode [ModularCoefficients] [UnitalCoefficients]
   intro G f0' G_I W' C' Pres
   have pos₂ := le_trans Common.one_le_two hq₂
   have hD := le_trans hI hID
-  have hN1 := prtr_le_two_mul_one_of_succ (a * D) a N hN
-  have hdeg := prtr_lt_of_two_mul_add_one (a * D) N hN1
+  have hN1 := TowerDegree.le_add_one hN
+  have hdeg := TowerDegree.lt_of_double_add_one hN1
   have hN0 := lt_of_le_of_lt (zero_le (a * D)) hdeg
-  have haI := lt_of_le_of_lt (prtr_mul_le_mul_left a I D hID) hdeg
+  have haI := lt_of_le_of_lt (mul_le_mul_left a hID) hdeg
   have hN_I : Γ ⊢[PRAAx] le (two * (a * I) + succ a) N :=
     le_trans (Common.add_le_add (prtr_le_two_mul_of_mono a I D hID) (le_refl (succ a))) hN
   have hG := poly_ramifiedMod_monic q₁ F₁ R₁ S₁ N f0 a D z U0 hq₁ hF₁ hR₁ hf0 hD hdeg hU0
@@ -1955,7 +1863,7 @@ theorem poly_ramifiedResProj_decode [ModularCoefficients] [UnitalCoefficients]
   have hGI := poly_monic_power q₂ F₂ R₂ S₂ N f0' a I hq₂ hF₂ hR₂ hN0 hf0' haI
   let G0 := polyRamifiedMod q₂ F₂ R₂ S₂ N f0' I (coeffZero q₂ F₂) (jetZero q₂ F₂ N)
   have hG0_eq : Γ ⊢[PRAAx] G0 ≐ G_I :=
-    prtr_ramifiedMod_zero_eq q₂ F₂ R₂ S₂ N f0' a I hq₂ hF₂ hR₂ hf0' haI
+    poly_ramifiedMod_zero_eq q₂ F₂ R₂ S₂ N f0' a I hq₂ hF₂ hR₂ hf0' haI
   have hU0' : Γ ⊢[PRAAx] polyTrunc q₂ F₂ N (jetZero q₂ F₂ N) (a * I) ≐ jetZero q₂ F₂ N :=
     poly_trunc_zero q₂ F₂ N (a * I) pos₂
   have hG0 := poly_ramifiedMod_monic q₂ F₂ R₂ S₂ N f0' a I (coeffZero q₂ F₂) (jetZero q₂ F₂ N)
@@ -2063,8 +1971,8 @@ theorem poly_ramifiedResProj_eq_of_coords [ModularCoefficients] [UnitalCoefficie
     Γ ⊢[PRAAx] polyRamifiedResProj φ q₂ F₂ R₂ S₂ x N f0 a I P1 ≐
       polyRamifiedResProj φ q₂ F₂ R₂ S₂ x N f0 a I P2 := by
   have hD := le_trans hI hID
-  have hN1 := prtr_le_two_mul_one_of_succ (a * D) a N hN
-  have hdeg := prtr_lt_of_two_mul_add_one (a * D) N hN1
+  have hN1 := TowerDegree.le_add_one hN
+  have hdeg := TowerDegree.lt_of_double_add_one hN1
   let G := polyRamifiedMod q₁ F₁ R₁ S₁ N f0 D z U0
   let f0' := jetMap φ N x f0
   let G_I := jetPower q₂ F₂ R₂ S₂ N f0' I
@@ -2149,9 +2057,9 @@ theorem poly_ramifiedResProj_eq_of_mul_pow [ModularCoefficients] [UnitalCoeffici
       polyRamifiedResProj φ q₂ F₂ R₂ S₂ x N f0 a I P2 := by
   have pos₂ := le_trans Common.one_le_two hq₂
   have hD := le_trans hI hID
-  have hdeg := prtr_lt_of_two_mul_add_one (a * D) N hN
+  have hdeg := TowerDegree.lt_of_double_add_one hN
   have hN0 := lt_of_le_of_lt (zero_le (a * D)) hdeg
-  have haI := lt_of_le_of_lt (prtr_mul_le_mul_left a I D hID) hdeg
+  have haI := lt_of_le_of_lt (mul_le_mul_left a hID) hdeg
   have hf0' := jet_map_polyMonic φ q₁ F₁ R₁ S₁ q₂ F₂ R₂ S₂ x N f0 a hq₁ hF₁ hR₁ hq₂ hF₂ hR₂ hφ hf0
   have hGI := poly_monic_power q₂ F₂ R₂ S₂ N (jetMap φ N x f0) a I hq₂ hF₂ hR₂ hN0 hf0' haI
   have hkill := poly_ramifiedResProj_param_pow_ge φ q₁ F₁ R₁ S₁ q₂ F₂ R₂ S₂ x N f0 a D z U0 I I
@@ -2291,7 +2199,7 @@ theorem poly_ramified_ideal_pow_split [ModularCoefficients] [UnitalCoefficients]
   ipra_induct m using [subst_polyModPow, subst_jetAdd, subst_jetAct, subst_polyModMul,
     subst_polyRamifiedIdealWitness]
   · refine (poly_modPow_zero_of_one q F R S N G d M hq hF hR hG hd).eqTrans ?_
-    refine (poly_zero_add q F N (jetUnit q F R S N) pos (prtr_unit_red q F R S N hq hF hR)).eqSymm.eqTrans ?_
+    refine (poly_zero_add q F N (jetUnit q F R S N) pos (jet_unit_one q F R S N hq hF hR)).eqSymm.eqTrans ?_
     refine jet_add_congr q F N ?_ ?_
     · exact ((jet_act_congr q F R S N (.eqRefl z)
         (poly_ramifiedIdealWitness_zero q F R S N G d f0 z A B)).eqTrans
@@ -2370,9 +2278,9 @@ theorem poly_ramified_ideal_pow_D [ModularCoefficients] [UnitalCoefficients]
     Γ ⊢[PRAAx] polyModPow q F R S N G d M D ≐ jetAct q F R S N z W := by
   intro G d W
   have pos := le_trans Common.one_le_two hq
-  have hd : Γ ⊢[PRAAx] le one d := le_trans ha (prtr_mul_le_self_left a D hD)
-  have h2d : Γ ⊢[PRAAx] le (two * d) N := prtr_le_two_mul_of_add_one d one N hN
-  have hdeg : Γ ⊢[PRAAx] lt d N := prtr_lt_of_two_mul_add_one d N hN
+  have hd : Γ ⊢[PRAAx] le one d := le_trans ha (PowerTactics.pt_mul_le_mul_left_one a hD)
+  have h2d : Γ ⊢[PRAAx] le (two * d) N := le_trans (le_add_right _ _) hN
+  have hdeg : Γ ⊢[PRAAx] lt d N := TowerDegree.lt_of_double_add_one hN
   have hG := poly_ramifiedMod_monic q F R S N f0 a D z U0 hq hF hR hf0 hD hdeg hU0
   let M0 := jetAdd q F N (jetAct q F R S N z A) (polyModMul q F R S N G d f0 B)
   have hcongr_M : Γ ⊢[PRAAx] polyModPow q F R S N G d M D ≐
@@ -2404,13 +2312,13 @@ theorem poly_ramified_ideal_nilpotent [ModularCoefficients] [UnitalCoefficients]
     Γ ⊢[PRAAx] polyModPow q F R S N G (a * D) M (D * k) ≐ jetZero q F N := by
   intro G
   let d := a * D
-  have hd : Γ ⊢[PRAAx] le one d := le_trans ha (prtr_mul_le_self_left a D hD)
-  have h2d : Γ ⊢[PRAAx] le (two * d) N := prtr_le_two_mul_of_add_one d one N hN
-  have hdeg : Γ ⊢[PRAAx] lt d N := prtr_lt_of_two_mul_add_one d N hN
+  have hd : Γ ⊢[PRAAx] le one d := le_trans ha (PowerTactics.pt_mul_le_mul_left_one a hD)
+  have h2d : Γ ⊢[PRAAx] le (two * d) N := le_trans (le_add_right _ _) hN
+  have hdeg : Γ ⊢[PRAAx] lt d N := TowerDegree.lt_of_double_add_one hN
   have hG := poly_ramifiedMod_monic q F R S N f0 a D z U0 hq hF hR hf0 hD hdeg hU0
   have hpowD := poly_ramified_ideal_pow_D q F R S N f0 a D z U0 M A B
     hq hF hR hf0 ha hD hU0 hN hM
-  refine (prtr_modPow_mul_exp q F R S N G d M D k hq hF hR hG hd h2d).eqTrans ?_
+  refine (poly_modPow_mul_exp q F R S N G d M D k hq hF hR hG hd h2d).eqTrans ?_
   refine (poly_modPow_congr q F R S N G d hpowD (.eqRefl k)).eqTrans ?_
   refine (poly_modPow_act q F R S N G d z _ k hq hF hR hG hd).eqTrans ?_
   exact (jet_act_congr q F R S N hz (.eqRefl _)).eqTrans (poly_act_zero_coeff q F R S N _)
@@ -2615,11 +2523,11 @@ theorem poly_ramified_nilpotent_of_coord0 [ModularCoefficients] [UnitalCoefficie
     Γ ⊢[PRAAx] polyModPow q F R S N G (a * D) P (D * k) ≐ jetZero q F N := by
   intro G
   let d := a * D
-  have haD := prtr_mul_le_self_left a D hD
+  have haD := PowerTactics.pt_mul_le_mul_left_one a hD
   have hd : Γ ⊢[PRAAx] le one d := le_trans ha haD
-  have h2d : Γ ⊢[PRAAx] le (two * d) N := prtr_le_two_mul_of_add_one d (succ a) N hN
-  have hN1 : Γ ⊢[PRAAx] le (two * d + one) N := prtr_le_two_mul_one_of_succ d a N hN
-  have hdeg : Γ ⊢[PRAAx] lt d N := prtr_lt_of_two_mul_add_one d N hN1
+  have h2d : Γ ⊢[PRAAx] le (two * d) N := le_trans (le_add_right _ _) hN
+  have hN1 : Γ ⊢[PRAAx] le (two * d + one) N := TowerDegree.le_add_one hN
+  have hdeg : Γ ⊢[PRAAx] lt d N := TowerDegree.lt_of_double_add_one hN1
   have haN : Γ ⊢[PRAAx] le a N := le_trans haD (le_trans (le_succ_self d) hdeg)
   have hG := poly_ramifiedMod_monic q F R S N f0 a D z U0 hq hF hR hf0 hD hdeg hU0
   let v := polyTowerDecode q F R S N G d f0 a z U0 W C P D k
@@ -2675,9 +2583,9 @@ theorem poly_ramified_unit_lift [ModularCoefficients] [UnitalCoefficients]
       jetUnit q F R S N := by
   intro G
   let d := a * D
-  have hd : Γ ⊢[PRAAx] le one d := le_trans ha (prtr_mul_le_self_left a D hD)
-  have h2d : Γ ⊢[PRAAx] le (two * d) N := prtr_le_two_mul_of_add_one d one N hN
-  have hdeg : Γ ⊢[PRAAx] lt d N := prtr_lt_of_two_mul_add_one d N hN
+  have hd : Γ ⊢[PRAAx] le one d := le_trans ha (PowerTactics.pt_mul_le_mul_left_one a hD)
+  have h2d : Γ ⊢[PRAAx] le (two * d) N := le_trans (le_add_right _ _) hN
+  have hdeg : Γ ⊢[PRAAx] lt d N := TowerDegree.lt_of_double_add_one hN
   have hG := poly_ramifiedMod_monic q F R S N f0 a D z U0 hq hF hR hf0 hD hdeg hU0
   have hnil := poly_ramified_ideal_nilpotent q F R S N f0 a D z k U0
     (polySub q F N (jetUnit q F R S N) (polyModMul q F R S N G d X U)) A B
@@ -2713,11 +2621,11 @@ theorem poly_ramified_unit_lift_of_coord0 [ModularCoefficients] [UnitalCoefficie
   intro G U V
   have pos := le_trans Common.one_le_two hq
   let d := a * D
-  have haD := prtr_mul_le_self_left a D hD
+  have haD := PowerTactics.pt_mul_le_mul_left_one a hD
   have hd : Γ ⊢[PRAAx] le one d := le_trans ha haD
-  have h2d : Γ ⊢[PRAAx] le (two * d) N := prtr_le_two_mul_of_add_one d (succ a) N hN
-  have hN1 : Γ ⊢[PRAAx] le (two * d + one) N := prtr_le_two_mul_one_of_succ d a N hN
-  have hdeg : Γ ⊢[PRAAx] lt d N := prtr_lt_of_two_mul_add_one d N hN1
+  have h2d : Γ ⊢[PRAAx] le (two * d) N := le_trans (le_add_right _ _) hN
+  have hN1 : Γ ⊢[PRAAx] le (two * d + one) N := TowerDegree.le_add_one hN
+  have hdeg : Γ ⊢[PRAAx] lt d N := TowerDegree.lt_of_double_add_one hN1
   have haN : Γ ⊢[PRAAx] le a N := le_trans haD (le_trans (le_succ_self d) hdeg)
   have h2a_N := prtr_le_succ_two_a_of_hN a D N hD hN
   have hG := poly_ramifiedMod_monic q F R S N f0 a D z U0 hq hF hR hf0 hD hdeg hU0
@@ -2805,9 +2713,9 @@ theorem poly_ramified_nakayama [ModularCoefficients] [UnitalCoefficients]
     Γ ⊢[PRAAx] X ≐ jetZero q F N := by
   let G := polyRamifiedMod q F R S N f0 D z U0
   let d := a * D
-  have hd : Γ ⊢[PRAAx] le one d := le_trans ha (prtr_mul_le_self_left a D hD)
-  have h2d : Γ ⊢[PRAAx] le (two * d) N := prtr_le_two_mul_of_add_one d one N hN
-  have hdeg : Γ ⊢[PRAAx] lt d N := prtr_lt_of_two_mul_add_one d N hN
+  have hd : Γ ⊢[PRAAx] le one d := le_trans ha (PowerTactics.pt_mul_le_mul_left_one a hD)
+  have h2d : Γ ⊢[PRAAx] le (two * d) N := le_trans (le_add_right _ _) hN
+  have hdeg : Γ ⊢[PRAAx] lt d N := TowerDegree.lt_of_double_add_one hN
   have hG := poly_ramifiedMod_monic q F R S N f0 a D z U0 hq hF hR hf0 hD hdeg hU0
   have hnil := poly_ramified_ideal_nilpotent q F R S N f0 a D z k U0 M A B
     hq hF hR hf0 ha hD hU0 hN hz hM
@@ -2840,9 +2748,9 @@ theorem poly_ramified_ideal_principal_of_unit [ModularCoefficients] [UnitalCoeff
         (polyRamifiedPrincipalQuot q F R S N G d f0 D V0 A B) := by
   intro G d
   have pos := le_trans Common.one_le_two hq
-  have hd : Γ ⊢[PRAAx] le one d := le_trans ha (prtr_mul_le_self_left a D hD)
-  have h2d : Γ ⊢[PRAAx] le (two * d) N := prtr_le_two_mul_of_add_one d one N hN
-  have hdeg : Γ ⊢[PRAAx] lt d N := prtr_lt_of_two_mul_add_one d N hN
+  have hd : Γ ⊢[PRAAx] le one d := le_trans ha (PowerTactics.pt_mul_le_mul_left_one a hD)
+  have h2d : Γ ⊢[PRAAx] le (two * d) N := le_trans (le_add_right _ _) hN
+  have hdeg : Γ ⊢[PRAAx] lt d N := TowerDegree.lt_of_double_add_one hN
   have hG := poly_ramifiedMod_monic q F R S N f0 a D z U0 hq hF hR hf0 hD hdeg hU0
   let fD_pred := polyModPow q F R S N G d f0 (pred D)
   have hfD_mul : Γ ⊢[PRAAx] polyModMul q F R S N G d f0 fD_pred ≐ jetAct q F R S N z U0 :=
@@ -2916,9 +2824,9 @@ theorem poly_ramified_hensel_lift_of_ideal [ModularCoefficients] [UnitalCoeffici
         jetUnit q F R S N ⋏
       W ≐ jetAdd q F N w0 (polyModMul q F R S N G d f0 C) := by
   intro G d zf a0 b0 W U C
-  have hd : Γ ⊢[PRAAx] le one d := le_trans ha (prtr_mul_le_self_left a D hD)
-  have h2d : Γ ⊢[PRAAx] le (two * d) N := prtr_le_two_mul_of_add_one d one N hN
-  have hdeg : Γ ⊢[PRAAx] lt d N := prtr_lt_of_two_mul_add_one d N hN
+  have hd : Γ ⊢[PRAAx] le one d := le_trans ha (PowerTactics.pt_mul_le_mul_left_one a hD)
+  have h2d : Γ ⊢[PRAAx] le (two * d) N := le_trans (le_add_right _ _) hN
+  have hdeg : Γ ⊢[PRAAx] lt d N := TowerDegree.lt_of_double_add_one hN
   have hG := poly_ramifiedMod_monic q F R S N f0 a D z U0 hq hF hR hf0 hD hdeg hU0
   have hzf_nilp : Γ ⊢[PRAAx] polyModPow q F R S N G d zf (D * k) ≐ jetZero q F N :=
     (poly_modPow_mod_arg q F R S N G d f0 (D * k) hq hF hR hG).eqTrans
@@ -2963,9 +2871,9 @@ theorem poly_ramified_hensel_unique_of_ideal [ModularCoefficients] [UnitalCoeffi
   have pos := le_trans Common.one_le_two hq
   let G := polyRamifiedMod q F R S N f0 D z U0
   let d := a * D
-  have hd : Γ ⊢[PRAAx] le one d := le_trans ha (prtr_mul_le_self_left a D hD)
-  have h2d : Γ ⊢[PRAAx] le (two * d) N := prtr_le_two_mul_of_add_one d one N hN
-  have hdeg : Γ ⊢[PRAAx] lt d N := prtr_lt_of_two_mul_add_one d N hN
+  have hd : Γ ⊢[PRAAx] le one d := le_trans ha (PowerTactics.pt_mul_le_mul_left_one a hD)
+  have h2d : Γ ⊢[PRAAx] le (two * d) N := le_trans (le_add_right _ _) hN
+  have hdeg : Γ ⊢[PRAAx] lt d N := TowerDegree.lt_of_double_add_one hN
   have hG := poly_ramifiedMod_monic q F R S N f0 a D z U0 hq hF hR hf0 hD hdeg hU0
   let H := polySub q F N B A
   have hH_tr : Γ ⊢[PRAAx] polyTrunc q F N H d ≐ H :=
