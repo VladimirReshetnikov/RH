@@ -1,3 +1,4 @@
+import IPRADerivations.Core.ScaledSumOrder
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderGeometricHinge
 import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Core.LogicTactics
@@ -51,19 +52,16 @@ theorem coefficient_mass_bound (data : SmoothingData) (x : PTm n)
       (two*fact N*(logNum M F N+num 4*F)) := by
   intro N M F
   let z := pairT N (pairT M F)
-  have summed := sum_scaled_le_weighted_pair (Γ := Γ) (arithmeticCoefficient data) (AB wt) (AB wt)
-    one two zero x z z (succ N) (by
-      ipra_enter [hi] using
-        [z, N, M, F, subst_pairT, subst_scalarAt, fact, subst_ap2, PTm.subst_succ, PTm.subst_zero]
-      let t := Syn.shift x
-      let a := scalarAt data.cutoff t
-      let y := pairT (scalarAt data.mesh t) (fact (scalarAt data.horizon t))
-      let L := Lam wt (var 0) y
-      rw [coefficient_at]
-      change _ ⊢[PRAAx] le (one*(twistedResidue (scalarAt data.twist t) (scalarAt data.modulus t) (var 0)*L*quo (fact a) (var 0)))
-        (two*inst2 (AB wt) (var 0) (pairT a y)+zero*inst2 (AB wt) (var 0) (pairT a y))
-      exact le_congr (by ipra_ring) ((congrMul (.eqRefl _) (AB_at wt (var 0) a y).eqSymm).eqTrans (by ipra_ring))
-        (mul_le_mul_right (L*quo (fact a) (var 0)) (twisted_residue_le_two _ _ _)))
+  have summed := sum_le_scaled_sum (Γ := Γ) (arithmeticCoefficient data) (AB wt) two (succ N) x z (by
+    ipra_enter [hi] using
+      [z, N, M, F, subst_pairT, subst_scalarAt, fact, subst_ap2, PTm.subst_succ, PTm.subst_zero]
+    let t := Syn.shift x
+    let a := scalarAt data.cutoff t
+    let y := pairT (scalarAt data.mesh t) (fact (scalarAt data.horizon t))
+    let L := Lam wt (var 0) y
+    rw [coefficient_at]
+    exact le_congr (LeanProofs.IPRA.mul_assoc _ _ _).eqSymm (congrMul (.eqRefl _) (AB_at wt (var 0) a y).eqSymm)
+      (mul_le_mul_right (L*quo (fact a) (var 0)) (twisted_residue_le_two _ _ _)))
   ipra_le! with [summed, harmonic_mangoldt_le N M (scalarAt data.horizon x) hN hM hL hCheb]
 
 /-- A positive index in the factorial range divides exactly. -/
@@ -105,7 +103,7 @@ theorem coefficient_prefix_mass_bound (data : SmoothingData) (x Z : PTm n)
   intro X M F
   let y := pairT Z (pairT M F)
   let f := arithmeticCoefficient data
-  have compared := sum_scaled_le_weighted_pair f (AB wt) (AB wt) (fact Z) (two*fact X) zero x y y (succ Z) (by
+  have compared := sum_scaled_le_scaled f (AB wt) (fact Z) (two*fact X) (succ Z) x y (by
     ipra_enter [hi] with [hZX] using
       [X, M, F, y, f, subst_scalarAt, fact, subst_pairT, PTm.subst_succ, PTm.subst_zero]
     let t := Syn.shift x
@@ -115,11 +113,7 @@ theorem coefficient_prefix_mass_bound (data : SmoothingData) (x Z : PTm n)
     let m := scalarAt data.mesh t
     let D := fact (scalarAt data.horizon t)
     rw [coefficient_at]
-    change _ ⊢[PRAAx] le
-      (fact z*(twistedResidue d q (var 0)*Lam wt (var 0) (pairT m D)*quo (fact (scalarAt data.cutoff t)) (var 0)))
-      ((two*fact (scalarAt data.cutoff t))*inst2 (AB wt) (var 0) (pairT z (pairT m D))+
-        zero*inst2 (AB wt) (var 0) (pairT z (pairT m D)))
-    exact le_congr (.eqRefl _) ((congrMul (.eqRefl _) (AB_at wt (var 0) z (pairT m D)).eqSymm).eqTrans (by ipra_ring))
+    exact le_congr (.eqRefl _) (congrMul (.eqRefl _) (AB_at wt (var 0) z (pairT m D)).eqSymm)
       (prefix_coefficient_at d q (var 0) m D z (scalarAt data.cutoff t) (Common.le_of_lt_succ hi) hZX))
   exact Common.mul_cancel_le (Order.zero_lt_of_eq_succ (Primes.fact_pos Z)) (by
     ipra_le! with [compared, harmonic_mangoldt_le Z M (scalarAt data.horizon x) hZ hM hL hCheb,

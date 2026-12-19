@@ -1,3 +1,5 @@
+import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Core.ScaledSumOrder
 import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.PrimeLogarithmColumn
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mangoldt.HarmonicLambda
 import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Moduli.HarmonicChebyshev
@@ -149,17 +151,13 @@ theorem smoothed_numerator_le (data : SmoothingData) (x : PTm n)
     Γ ⊢[PRAAx] le (smoothedNumerator data x) (two*N*fact N*(logNum M F N+num 4*F)) := by
   intro N M F
   let z := pairT N (pairT M F); let a := two*N
-  have summed := sum_scaled_le_weighted_pair (Γ := Γ) (smoothedBody data) (AB wt) (AB wt)
-    one a zero x z z (succ N) (.allI (.impI (by
-      have readback (s : PTm 1) : Syn.subst (fun i => var i.succ) (scalarAt s x) = scalarAt s (Syn.shift x) := by
-        simp only [scalarAt, Syn.shift, Syn.subst_subst]
-      rw [smoothedBody_at]
-      simp only [a, z, F, N, M, Syn.shift, subst_pairT, subst_ap2, PTm.subst_mul, two, one,
-        ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, readback]
-      exact le_congr (one_mul _).eqSymm (by dsimp only [Syn.shift, fact]; ipra_ring)
-        (smoothed_row_le (scalarAt data.twist (Syn.shift x)) (scalarAt data.modulus (Syn.shift x))
-          (scalarAt data.cutoff (Syn.shift x)) (scalarAt data.mesh (Syn.shift x))
-          (fact (scalarAt data.horizon (Syn.shift x))) (var 0)))))
+  have summed := sum_le_scaled_sum (Γ := Γ) (smoothedBody data) (AB wt) a (succ N) x z (by
+    ipra_enter [_hi] using [a, z, F, N, M, subst_pairT, subst_ap2, PTm.subst_mul, two, one,
+      PTm.subst_succ, PTm.subst_zero, SignedGammaWindowSelection.Grid.subst_scalarAt]
+    rw [smoothedBody_at]
+    exact smoothed_row_le (scalarAt data.twist (Syn.shift x)) (scalarAt data.modulus (Syn.shift x))
+      (scalarAt data.cutoff (Syn.shift x)) (scalarAt data.mesh (Syn.shift x))
+      (fact (scalarAt data.horizon (Syn.shift x))) (var 0))
   ipra_le! with [summed, harmonic_mangoldt_le N M (scalarAt data.horizon x) hN hM hL hCheb]
     using [smoothedNumerator, a, z, N, M, F, Sw]
 
