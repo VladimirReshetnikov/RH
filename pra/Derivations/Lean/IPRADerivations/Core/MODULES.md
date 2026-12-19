@@ -5,9 +5,11 @@ Back to [`Core/README.md`](README.md) and [`pra/Derivations/README.md`](../../..
 | Module | Contents |
 |---|---|
 | [`Core/Basic`](Basic.lean) | Symbols for `+`, `*`, predecessor and truncated subtraction, their defining equations at arbitrary terms, congruence, quantifier-free induction on an open formula (`ind`), and instantiation of closed derivations (`inst`) |
+| [`Core/Conjunction`](Conjunction.lean) | The term `ipra_and [a, b, c]` builds a right-associated conjunction with `Prf.andI`. Each entry can itself prove a conjunction or be a goal left by `refine`. |
 | [`Core/Semiring`](Semiring.lean) | The commutative-semiring laws, additive cancellation and the successor axioms at arbitrary terms, each derived by induction |
 | [`Core/Quotient`](Quotient.lean) | Terms modulo provable equality under a context `Γ` form a cancellative commutative semiring `Q Γ` |
 | [`Core/Integers`](Integers.lean) | Integers as differences: integer terms `ZT` with their iPRA equation `ZT.eq`, and the ring of differences `Groth (Q Γ)`, in which integer identities are proved by `ring` and `linear_combination` |
+| [`Core/IntegerEquality`](IntegerEquality.lean) | Reflexivity, symmetry and transitivity for `ZT.eq`, and transport of derived equations along `ZT.ofNat` in both directions |
 | [`Core/Tactic`](Tactic.lean) | Universal closures `allN` and `univ`, and the tactic `ipra_ring` for polynomial identities |
 | [`Core/Definitions`](Definitions.lean) | `toPR`, the symbol computing an open term; definitions by primitive recursion from a base and a step term, with their equations; finite sums and products, powers and factorials |
 | [`Core/Sums`](Sums.lean) | Theorems with the summation bound as an iPRA variable, by induction: Gauss's sum, the sum of odd numbers, telescoping for every unary symbol `f`, and summation by parts (Abel; `von_mangoldt_totient_ipra_2026-11-15` `thm:abel`, in its natural-number form with the index shifted to start at `0`) for all unary symbols `a`, `b` (`Sums.abel_summation`) |
