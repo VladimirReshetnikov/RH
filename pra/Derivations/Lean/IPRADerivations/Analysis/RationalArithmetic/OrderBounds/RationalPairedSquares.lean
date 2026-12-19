@@ -19,8 +19,7 @@ open RationalArgmin (rationalLE rationalLE_congr transitive eq_le)
 open RationalGaussianEmbedding (scalarZero)
 open RationalPositiveDefiniteInverse (rationalLE_mul_nonneg)
 open RationalNonnegativeFiniteSums (product_nonnegative)
-open private rationalLE_zero_of_nonneg_num from
-  IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPositiveDefiniteInverse
+open RationalRepresentationOrder (natCode_nonneg_rat)
 open RationalSquaredBounds (le_of_squares)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -35,7 +34,7 @@ theorem paired_squares {X C D k d s : PTm n}
     Γ ⊢[PRAAx] rationalLE (multiply (natCode d) X) (natCode s) := by
   let a := k*(d*d)
   let t := k*(s*s)
-  have pair := rationalLE_mul_nonneg (product_nonnegative _ _ (rationalLE_zero_of_nonneg_num (natCode_nonnegative a)) hc) hd small large
+  have pair := rationalLE_mul_nonneg (product_nonnegative _ _ (natCode_nonneg_rat a) hc) hd small large
   have eq (r : PTm n) : Γ ⊢[PRAAx] multiply (natCode k) (multiply (natCode r) (natCode r)) ≐
       natCode (k*(r*r)) :=
     (multiply_congr (.eqRefl _) (natCode_multiply _ _)).eqTrans (natCode_multiply _ _)
@@ -43,7 +42,7 @@ theorem paired_squares {X C D k d s : PTm n}
     (rationalEq_recode _))
   have mid := transitive (multiply_monotone _ _ _ (natCode_nonnegative a) cs)
     (rationalLE_congr (multiply_associative _ _ _) (.eqRefl _) (transitive pair upper))
-  apply le_of_squares (rationalLE_zero_of_nonneg_num (natCode_nonnegative s))
+  apply le_of_squares (natCode_nonneg_rat s)
   apply cancel_scale hk
   refine rationalLE_congr ?_ (eq s).eqSymm mid
   refine Prf.eqSymm ?_

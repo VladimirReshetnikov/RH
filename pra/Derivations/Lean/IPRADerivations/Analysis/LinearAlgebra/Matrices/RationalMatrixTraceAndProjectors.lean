@@ -71,7 +71,7 @@ open RationalFiniteSum (sum subst_sum term sum_ext sum_well_formed canonical_equ
 open RationalGaussianEmbedding (scalarZero scalarOne embed embed_congr embed_equal embed_eq_iff
   embed_multiply subst_scalarZero subst_scalarOne subst_embed)
 open RationalGaussianRealPart (embedBody embed_sum)
-open RationalGramDiagonal (metric weightList weight_read positiveWeights subst_metric subst_weightList)
+open RationalGramDiagonal (metric weightList subst_metric subst_weightList)
 open RationalLocalExceptional (matMul_add_right matMul_add_left matNeg_eq_scaleMat
   matMul_neg_left matMul_neg_right scaleMat_add scaleMat_neg)
 open RationalLocalInversion (scaleMat subst_scaleMat scaleMat_at scaleMat_congr_matEq
@@ -86,7 +86,7 @@ open RationalMatrixAlgebra (cell_congr identityMat subst_identityMat identityMat
 open RationalNonnegativeFiniteSums (sum_nonnegative product_nonnegative)
 open RationalFiniteCauchySchwarz (nonnegativeRows)
 open RationalNormalForm (normalize_well_formed normalize_fixed_point wellFormed)
-open RationalPositiveDefiniteInverse (ratInv subst_ratInv ratInv_mul_right ratInv_mul_left
+open RationalPositiveDefiniteInverse (weight_at_positive ratInv subst_ratInv ratInv_mul_right ratInv_mul_left
   ratInv_nonzero_det ratInv_symmetric ratInv_congr_matEq pd_factor_matEq metric_eq_diagMat
   symmetric_to_matEq_transpose symmetric_of_matEq_transpose
   sq_nonneg positive_nonneg positive_reciprocal positive_mul
@@ -100,13 +100,9 @@ open RationalSumAdditivity (addedBody sum_additive)
 open RationalSumConstants (constantBody term_constant sum_constant)
 open RationalSumLinearity (scaledBody sum_homogeneous)
 open RationalSymmetricFactorization (symmetric positivePivots scaledFactor subst_scaledFactor pivotWeight
-  positive_pivots_weights positive_pivots_factor_nonzero symmetric_positive_nonzero)
+  positive_pivots_factor_nonzero symmetric_positive_nonzero)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem subst_one' {l : ℕ} (σ : Fin n → PTm l) :
-    Syn.subst σ (one : PTm n) = one := by
-  simp only [one, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
 
 private theorem subst_up_shift' {l : ℕ} (σ : Fin n → PTm l) (t : PTm n) :
     Syn.subst (Syn.up σ) (Syn.shift t) = Syn.shift (Syn.subst σ t) := by
@@ -148,11 +144,6 @@ private theorem neg_scalarOne_mul (x : PTm n) :
   have h2 : Γ ⊢[PRAAx] rationalEq (negative (recode x)) (negative x) :=
     rationalEq_negative_congr (rationalEq_recode x)
   exact rationalEq_trans (rationalEq_of_eq h1) h2
-
-private theorem positive_congr {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b)
-    (ha : Γ ⊢[PRAAx] positive a) : Γ ⊢[PRAAx] positive b := by
-  ipra_eqSubsts (positive (var 0) : Fm PTm 1) with [h] from ha
-    using [RationalDivision.subst_positive]
 
 /-! ## Section 1: Matrix Subtraction and Transpose Linearity -/
 
@@ -1171,31 +1162,6 @@ theorem metricAdjoint_projector (G V m r : PTm n)
 
 private def matSqRowBody : PTm 2 :=
   multiply (cell (fstT (var 1)) (sndT (var 1)) (var 0)) (cell (fstT (var 1)) (var 0) (sndT (var 1)))
-
-private theorem weight_at_positive (H m k : PTm n) (hPos : Γ ⊢[PRAAx] positivePivots H m)
-    (hk : Γ ⊢[PRAAx] lt k m) :
-    Γ ⊢[PRAAx] positive (entry (weightList pivotWeight m (pairT H m)) k) := by
-  have hPW := positive_pivots_weights H m hPos
-  have hkPW : Γ ⊢[PRAAx] le one (inst2 pivotWeight k (pairT H m)) := by
-    have hallE : Γ ⊢[PRAAx] lt k m ⟶ le one (inst2 pivotWeight k (pairT H m)) := by
-      simpa only [positiveWeights, Fm.subst_imp, subst_lt, subst_le, subst_inst2, subst_one',
-        subst_pairT, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using hPW.allE k
-    exact hallE.impE hk
-  have hPosNC : Γ ⊢[PRAAx] positive (natCode (inst2 pivotWeight k (pairT H m))) := by
-    have hr := GaussianRationalSyntheticBounds.natCode_represents (Γ := Γ) (inst2 pivotWeight k (pairT H m))
-    let num := RationalSupMetric.numeratorOf (natCode (inst2 pivotWeight k (pairT H m)))
-    let d := RationalSupMetric.denominatorOf (natCode (inst2 pivotWeight k (pairT H m)))
-    have he := ZT.toZ_eq hr
-    have hNat : Γ ⊢[PRAAx] num.pos ≐ num.neg + inst2 pivotWeight k (pairT H m) * d := by
-      simp only [ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_one, map_one] at he
-      simp only [ZT.toZ] at he
-      apply deriveNat
-      simp only [Q.mk_add, Q.mk_mul, map_add, map_mul]
-      linear_combination -he
-    have hP1 : Γ ⊢[PRAAx] le one (inst2 pivotWeight k (pairT H m) * d) :=
-      RationalAlgebra.positive_product hkPW (denominator_positive _)
-    ipra_le sl hP1 with natEq hNat
-  exact positive_congr (weight_read pivotWeight m (pairT H m) k hk).eqSymm hPosNC
 
 private theorem mul_div_mul_eq (a w b : PTm n) :
     Γ ⊢[PRAAx] multiply a (divide (multiply w a) b) ≐
