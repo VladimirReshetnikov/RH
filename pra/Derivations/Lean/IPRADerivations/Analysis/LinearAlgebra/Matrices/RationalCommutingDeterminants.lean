@@ -1,3 +1,4 @@
+import IPRADerivations.Core.OffsetOrder
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPulledTriangle
 
 /-! # A commuting section of the determinant in positive dimension
@@ -27,7 +28,6 @@ variable {n : ℕ} {Γ : List (Fm PTm n)} {A B C D p q i j : PTm n}
 
 namespace RationalBlockMatrices
 
-open private ipra_add_monus_lt from IPRADerivations.Analysis.LinearAlgebra.Local.RationalBlockMatrices
 
 private theorem congr_at (a : Γ ⊢[PRAAx] matEq A C p p) (b : Γ ⊢[PRAAx] matEq B D q q)
     (hi : Γ ⊢[PRAAx] lt i (p + q)) (hj : Γ ⊢[PRAAx] lt j (p + q)) :
@@ -43,8 +43,8 @@ private theorem congr_at (a : Γ ⊢[PRAAx] matEq A C p p) (b : Γ ⊢[PRAAx] ma
       (blockDiagMat_bl C D p q i j Prf.hyp1 hi.wk.wk Prf.hyp0).eqSymm)
   · exact rationalEq_trans (rationalEq_of_eq
       (blockDiagMat_br A B p q i j Prf.hyp1 hi.wk.wk Prf.hyp0 hj.wk.wk))
-      (rationalEq_trans (matEq_at b.wk.wk (ipra_add_monus_lt Prf.hyp1 hi.wk.wk)
-        (ipra_add_monus_lt Prf.hyp0 hj.wk.wk)) (rationalEq_of_eq
+      (rationalEq_trans (matEq_at b.wk.wk (Order.monus_lt_of_le_of_lt_add Prf.hyp1 hi.wk.wk)
+        (Order.monus_lt_of_le_of_lt_add Prf.hyp0 hj.wk.wk)) (rationalEq_of_eq
           (blockDiagMat_br C D p q i j Prf.hyp1 hi.wk.wk Prf.hyp0 hj.wk.wk).eqSymm))
 
 theorem blockDiagMat_congr_matEq (a : Γ ⊢[PRAAx] matEq A C p p) (b : Γ ⊢[PRAAx] matEq B D q q) :

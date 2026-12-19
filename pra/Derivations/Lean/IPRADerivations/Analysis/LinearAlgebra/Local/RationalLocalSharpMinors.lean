@@ -187,12 +187,6 @@ private theorem le_of_zle_ofNat {a b : PTm n} (h : Γ ⊢[PRAAx] zle (ZT.ofNat a
     Γ ⊢[PRAAx] le a b :=
   le_congr (add_zero a) (add_zero b) h
 
-private theorem ipra_le_add_right (a b : PTm n) : Γ ⊢[PRAAx] le a (a + b) :=
-  le_add_right a b
-
-private theorem ipra_le_add_left (a b : PTm n) : Γ ⊢[PRAAx] le a (b + a) :=
-  le_add_left a b
-
 private theorem digit_congr {b b' w w' j j' : PTm n}
     (hb : Γ ⊢[PRAAx] b ≐ b') (hw : Γ ⊢[PRAAx] w ≐ w') (hj : Γ ⊢[PRAAx] j ≐ j') :
     Γ ⊢[PRAAx] digit b w j ≐ digit b' w' j' := by
@@ -1388,12 +1382,12 @@ theorem sharpMinor_upper_bound (p A k r e w : PTm n) (hp : Γ ⊢[PRAAx] prime p
       (le_congr hLen0.eqSymm (.eqRefl _) (zero_le (natVal p (determinant M r))))
   · have hb : (r ≐ succ (pred r)) :: Γ ⊢[PRAAx] le one (k + r) :=
       le_trans (le_congr (.eqRefl one) Prf.hyp0.eqSymm (Common.one_le_succ (pred r)))
-        (ipra_le_add_left r k)
+        (le_add_left r k)
     let Δ := (r ≐ succ (pred r)) :: Γ
     let L := spanModLattice p A k r e
     let Rspan := rowBasisSpan p V (k + r) r
     let Rw := rowSelectMat Rspan (k + r) r w
-    have hkr : Δ ⊢[PRAAx] le r (k + r) := ipra_le_add_left r k
+    have hkr : Δ ⊢[PRAAx] le r (k + r) := le_add_left r k
     have hSpanEq := rowBasis_span_eq p V (k + r) r hp.wk hkr
     have hRwInt : Δ ⊢[PRAAx] integralRect p Rw r r :=
       integralRect_rowSelectMat p Rspan (k + r) r w hb
@@ -1431,7 +1425,7 @@ theorem sharpMinor_attains (p A k r e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
   let V := augMat p A k r e
   let C := rowBasisCoord p V (k + r) r
   let L := spanModLattice p A k r e
-  have hkr : Γ ⊢[PRAAx] le r (k + r) := ipra_le_add_left r k
+  have hkr : Γ ⊢[PRAAx] le r (k + r) := le_add_left r k
   have hCInt : Γ ⊢[PRAAx] integralRect p C r (k + r) := rowBasisCoord_integral p V (k + r) r hp hkr
   have hVInt : Γ ⊢[PRAAx] integralRect p V (k + r) r := integralRect_augMat p A k r e hp hA
   have hL := isModLattice_spanModLattice p A k r e hp hA
@@ -1572,10 +1566,10 @@ ipra_subst spanCombMat [subst_matMul, subst_spanCombCoord]
 
 theorem integralRect_spanCombCoord (p A k r e : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
     Γ ⊢[PRAAx] integralRect p (spanCombCoord p A k r e) r k := by
-  have hC := rowBasisCoord_integral p (augMat p A k r e) (k + r) r hp (ipra_le_add_left r k)
+  have hC := rowBasisCoord_integral p (augMat p A k r e) (k + r) r hp (le_add_left r k)
   exact integralRect_subMat p (rowBasisCoord p (augMat p A k r e) (k + r) r) zero zero r k r (k + r)
     (le_of_eq_ipra (zero_add r))
-    (le_congr (zero_add k).eqSymm (.eqRefl (k + r)) (ipra_le_add_right k r)) hC
+    (le_congr (zero_add k).eqSymm (.eqRefl (k + r)) (le_add_right k r)) hC
 
 theorem integralRect_spanCombMat (p A k r e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hA : Γ ⊢[PRAAx] integralRect p A k r) :
@@ -1595,7 +1589,7 @@ theorem spanCombMat_congr_spanModLattice (p A k r e : PTm n) (hp : Γ ⊢[PRAAx]
   let P := scaleMat (pPow p e) (identityMat r) r r
   let E := scaleMat (pPow p e) C₂ r r
   have hC : Γ ⊢[PRAAx] integralRect p C r (k + r) :=
-    rowBasisCoord_integral p V (k + r) r hp (ipra_le_add_left r k)
+    rowBasisCoord_integral p V (k + r) r hp (le_add_left r k)
   have hC₂Int : Γ ⊢[PRAAx] integralRect p C₂ r r :=
     integralRect_subMat p C zero k r r r (k + r)
       (le_of_eq_ipra (zero_add r)) (le_refl (k + r)) hC
@@ -1714,7 +1708,7 @@ theorem sharpMinor_pure_rows_of_lt (p A k r e : PTm n) (hp : Γ ⊢[PRAAx] prime
       refine .orE (zero_or_succ r₁) ?_ ?_
       · exact .botE _ (lt_zero_absurd _ (lt_congr (.eqRefl i) Prf.hyp0 hltR.wk.wk))
       · exact le_congr (.eqRefl one) Prf.hyp0.eqSymm (Common.one_le_succ (pred r₁))
-    have hOneKR : Δle ⊢[PRAAx] le one (k₁ + r₁) := le_trans hOneR (ipra_le_add_left r₁ k₁)
+    have hOneKR : Δle ⊢[PRAAx] le one (k₁ + r₁) := le_trans hOneR (le_add_left r₁ k₁)
     have hM₁Int : Δle ⊢[PRAAx] integralRect p₁ M₁ r₁ r₁ :=
       integralRect_rowSelectMat p₁ (augMat p₁ A₁ k₁ r₁ e₁) (k₁ + r₁) r₁ w₁ hOneKR
         (integralRect_augMat p₁ A₁ k₁ r₁ e₁ hp₁.wk hA₁.wk)

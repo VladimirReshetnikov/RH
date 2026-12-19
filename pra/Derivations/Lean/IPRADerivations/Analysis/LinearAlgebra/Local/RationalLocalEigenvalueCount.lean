@@ -1,3 +1,4 @@
+import IPRADerivations.Core.OffsetOrder
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalModuleLength
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalDefect
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalExceptional
@@ -141,38 +142,6 @@ private theorem le_of_zle_ofNat {a b : PTm n} (h : Γ ⊢[PRAAx] zle (ZT.ofNat a
     Γ ⊢[PRAAx] le a b :=
   le_congr (add_zero a) (add_zero b) h
 
-private theorem ipra_lt_succ_self (a : PTm n) : Γ ⊢[PRAAx] lt a (succ a) :=
-  le_refl (succ a)
-
-private theorem ipra_add_one (a : PTm n) : Γ ⊢[PRAAx] a + one ≐ succ a :=
-  (add_succ a zero).eqTrans (congrSucc (add_zero a))
-
-private theorem ipra_lt_trans {a b c : PTm n} (h1 : Γ ⊢[PRAAx] lt a b)
-    (h2 : Γ ⊢[PRAAx] lt b c) : Γ ⊢[PRAAx] lt a c :=
-  lt_of_lt_of_le h1 (le_of_lt h2)
-
-private theorem ipra_le_of_add_le_add_right {a b c : PTm n}
-    (h : Γ ⊢[PRAAx] le (a + c) (b + c)) : Γ ⊢[PRAAx] le a b :=
-  le_of_add_le_add_left (le_congr (add_comm a c) (add_comm b c) h)
-
-private theorem ipra_ne_of_lt {a b : PTm n} (h : Γ ⊢[PRAAx] lt a b) : Γ ⊢[PRAAx] neg (a ≐ b) :=
-  .impI (lt_irrefl b Fm.bot (lt_congr Prf.hyp0 (.eqRefl b) h.wk))
-
-private theorem ipra_ne_of_gt {a b : PTm n} (h : Γ ⊢[PRAAx] lt a b) : Γ ⊢[PRAAx] neg (b ≐ a) :=
-  .impI (lt_irrefl a Fm.bot (lt_congr (.eqRefl a) Prf.hyp0 h.wk))
-
-private theorem ipra_pos_of_one_le {a : PTm n} (h : Γ ⊢[PRAAx] le one a) :
-    Γ ⊢[PRAAx] a ≐ succ (PTm.pred a) :=
-  Common.pos_of_one_le h
-
-private theorem ipra_pred_lt_of_pos {a : PTm n} (h : Γ ⊢[PRAAx] lt zero a) :
-    Γ ⊢[PRAAx] lt (PTm.pred a) a :=
-  lt_congr (.eqRefl (PTm.pred a)) (ipra_pos_of_one_le h).eqSymm (ipra_lt_succ_self (PTm.pred a))
-
-private theorem ipra_pred_add_one {a : PTm n} (h : Γ ⊢[PRAAx] lt zero a) :
-    Γ ⊢[PRAAx] PTm.pred a + one ≐ a :=
-  (ipra_add_one (PTm.pred a)).eqTrans (ipra_pos_of_one_le h).eqSymm
-
 private theorem atLeast_of_rationalEq {p x y : PTm n} {k : ZT n} (hp : Γ ⊢[PRAAx] prime p)
     (heq : Γ ⊢[PRAAx] rationalEq x y) (hy : Γ ⊢[PRAAx] atLeast p k y) :
     Γ ⊢[PRAAx] atLeast p k x := by
@@ -244,7 +213,7 @@ theorem scalarOfNat_unit (p a : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     Γ ⊢[PRAAx] nonzero (scalarOfNat a) ⋏ ZT.eq (value p (scalarOfNat a)) (ZT.ofNat zero) := by
   have hnd : Γ ⊢[PRAAx] neg (dvd p a) := not_dvd_of_one_le_lt h1 hap
   have hv_a : Γ ⊢[PRAAx] val p a ≐ zero :=
-    val_zero_of_not_dvd hp.andE₁ (ipra_pos_of_one_le h1) hnd
+    val_zero_of_not_dvd hp.andE₁ (Common.pos_of_one_le h1) hnd
   have hv_1 : Γ ⊢[PRAAx] val p one ≐ zero := val_one hp.andE₁
   have hz_a : Γ ⊢[PRAAx] zabs (ZT.ofNat a) ≐ a := zabs_ofNat a
   have hnz : Γ ⊢[PRAAx] le one (zabs (ZT.ofNat a)) :=
@@ -266,14 +235,14 @@ theorem scalarOfNat_sub_unit (p a b : PTm n) (hp : Γ ⊢[PRAAx] prime p)
       ZT.eq (value p (subtract (scalarOfNat a) (scalarOfNat b))) (ZT.ofNat zero) := by
   let d := PTm.monus b a
   have hd_pos : Γ ⊢[PRAAx] le one d :=
-    ipra_le_of_add_le_add_right (c := a)
-      (le_congr ((ipra_add_one a).eqSymm.eqTrans (add_comm a one))
+    le_of_add_le_add_right (c := a)
+      (le_congr ((succ_eq_add_one a).eqTrans (add_comm a one))
         ((eq_add_of_le (le_of_lt hab)).eqTrans (add_comm a d)) hab)
   have hd_lt_p : Γ ⊢[PRAAx] lt d p :=
     lt_of_le_of_lt (le_congr (.eqRefl d) (eq_add_of_le (le_of_lt hab)).eqSymm (le_add_left d a)) hbp
   have hnd : Γ ⊢[PRAAx] neg (dvd p d) := not_dvd_of_one_le_lt hd_pos hd_lt_p
   have hv_d : Γ ⊢[PRAAx] val p d ≐ zero :=
-    val_zero_of_not_dvd hp.andE₁ (ipra_pos_of_one_le hd_pos) hnd
+    val_zero_of_not_dvd hp.andE₁ (Common.pos_of_one_le hd_pos) hnd
   have hv_1 : Γ ⊢[PRAAx] val p one ≐ zero := val_one hp.andE₁
   have hrep_raw := represents_add (scalarOfNat a) (negative (scalarOfNat b))
     (ZT.ofNat a) (-ZT.ofNat b) one one
@@ -317,14 +286,14 @@ theorem scalarOfNat_sub_unit_ne (p a b : PTm n) (hp : Γ ⊢[PRAAx] prime p)
         (.botE _ (.impE hne.wk.wk Prf.hyp0.eqSymm))
     let d := PTm.monus a b
     have hd_pos : Δ ⊢[PRAAx] le one d :=
-      ipra_le_of_add_le_add_right (c := b)
-        (le_congr ((ipra_add_one b).eqSymm.eqTrans (add_comm b one))
+      le_of_add_le_add_right (c := b)
+        (le_congr ((succ_eq_add_one b).eqTrans (add_comm b one))
           ((eq_add_of_le (le_of_lt hlt)).eqTrans (add_comm b d)) hlt)
     have hd_lt_p : Δ ⊢[PRAAx] lt d p :=
       lt_of_le_of_lt (le_congr (.eqRefl d) (eq_add_of_le (le_of_lt hlt)).eqSymm (le_add_left d b)) hap.wk
     have hnd : Δ ⊢[PRAAx] neg (dvd p d) := not_dvd_of_one_le_lt hd_pos hd_lt_p
     have hv_d : Δ ⊢[PRAAx] val p d ≐ zero :=
-      val_zero_of_not_dvd hp.wk.andE₁ (ipra_pos_of_one_le hd_pos) hnd
+      val_zero_of_not_dvd hp.wk.andE₁ (Common.pos_of_one_le hd_pos) hnd
     have hv_1 : Δ ⊢[PRAAx] val p one ≐ zero := val_one hp.wk.andE₁
     have hrep_raw := represents_add (scalarOfNat a) (negative (scalarOfNat b))
       (ZT.ofNat a) (-ZT.ofNat b) one one
@@ -581,13 +550,13 @@ theorem nthBitPos_spec (B : PTm 2) (param N idx : PTm n)
           refine .orE (lt_or_eq_of_le hS) ?_ ?_
           · let Δ₁' := lt (bitSum B p₁ (var 0)) i₁ :: Δ₁
             have hstep : Δ₁' ⊢[PRAAx] nthBitPrefix B p₁ i₁ (succ (var 0)) ≐ zero :=
-              hsucc.wk.wk.eqTrans ((condVal_zero (isEq_of_ne (ipra_ne_of_lt Prf.hyp0))).eqTrans hP0.wk)
+              hsucc.wk.wk.eqTrans ((condVal_zero (isEq_of_ne (Common.ne_of_lt Prf.hyp0))).eqTrans hP0.wk)
             have hle' : Δ₁' ⊢[PRAAx] le (bitSum B p₁ (succ (var 0))) i₁ := by
               refine .orE hbt.wk.wk ?_ ?_
               · exact le_congr (hbs.wk.wk.wk.eqTrans ((congrAdd (.eqRefl _) Prf.hyp0).eqTrans (add_zero _))).eqSymm
                   (.eqRefl i₁) (le_of_lt Prf.hyp0.wk)
               · exact le_congr (hbs.wk.wk.wk.eqTrans (congrAdd (.eqRefl _) Prf.hyp0)).eqSymm
-                  (.eqRefl i₁) (le_congr (ipra_add_one _).eqSymm (.eqRefl i₁)
+                  (.eqRefl i₁) (le_congr (succ_eq_add_one _) (.eqRefl i₁)
                     (Prf.hyp0.wk : ((inst2 B (var 0) p₁ ≐ one) :: Δ₁') ⊢[PRAAx] lt (bitSum B p₁ (var 0)) i₁))
             exact .orI₁ (.andI hle' hstep)
           · let Δ₁' := (bitSum B p₁ (var 0) ≐ i₁) :: Δ₁
@@ -596,7 +565,7 @@ theorem nthBitPos_spec (B : PTm 2) (param N idx : PTm n)
               have hstep : Δ₀ ⊢[PRAAx] nthBitPrefix B p₁ i₁ (succ (var 0)) ≐ zero :=
                 hsucc.wk.wk.wk.eqTrans
                   ((condVal_one (isEq_of_eq Prf.hyp0.wk)).eqTrans
-                    ((condVal_zero (isEq_of_ne (ipra_ne_of_lt
+                    ((condVal_zero (isEq_of_ne (Common.ne_of_lt
                       (lt_congr Prf.hyp0.eqSymm (.eqRefl one) (zero_lt_succ zero))))).eqTrans hP0.wk.wk))
               have hle' : Δ₀ ⊢[PRAAx] le (bitSum B p₁ (succ (var 0))) i₁ :=
                 le_congr ((hbs.wk.wk.wk.eqTrans (congrAdd Prf.hyp0.wk Prf.hyp0)).eqTrans (add_zero i₁)).eqSymm
@@ -608,10 +577,10 @@ theorem nthBitPos_spec (B : PTm 2) (param N idx : PTm n)
                   ((condVal_one (isEq_of_eq Prf.hyp0.wk)).eqTrans (condVal_one (isEq_of_eq Prf.hyp0)))
               have hlt' : Δ₁'' ⊢[PRAAx] lt i₁ (bitSum B p₁ (succ (var 0))) :=
                 lt_congr (.eqRefl i₁)
-                  ((hbs.wk.wk.wk.eqTrans (congrAdd Prf.hyp0.wk Prf.hyp0)).eqTrans (ipra_add_one i₁)).eqSymm
-                  (ipra_lt_succ_self i₁)
+                  ((hbs.wk.wk.wk.eqTrans (congrAdd Prf.hyp0.wk Prf.hyp0)).eqTrans (succ_eq_add_one i₁).eqSymm).eqSymm
+                  (Order.lt_succ_of_le (le_refl i₁))
               have hp1 : Δ₁'' ⊢[PRAAx] lt (nthBitPrefix B p₁ i₁ (succ (var 0))) (succ (var 0)) :=
-                lt_congr hstep.eqSymm (.eqRefl _) (ipra_lt_succ_self (var 0))
+                lt_congr hstep.eqSymm (.eqRefl _) (Order.lt_succ_of_le (le_refl (var 0)))
               have hs1 : Δ₁'' ⊢[PRAAx] bitSum B p₁ (nthBitPrefix B p₁ i₁ (succ (var 0))) ≐ i₁ :=
                 (bitSum_congr B (.eqRefl p₁) hstep).eqTrans Prf.hyp0.wk
               have hb1 : Δ₁'' ⊢[PRAAx] inst2 B (nthBitPrefix B p₁ i₁ (succ (var 0))) p₁ ≐ one :=
@@ -625,11 +594,11 @@ theorem nthBitPos_spec (B : PTm 2) (param N idx : PTm n)
           have hS : Δ₂ ⊢[PRAAx] bitSum B p₁ (nthBitPrefix B p₁ i₁ (var 0)) ≐ i₁ := Prf.hyp0.andE₂.andE₂.andE₁
           have hB : Δ₂ ⊢[PRAAx] inst2 B (nthBitPrefix B p₁ i₁ (var 0)) p₁ ≐ one := Prf.hyp0.andE₂.andE₂.andE₂
           have hstep : Δ₂ ⊢[PRAAx] nthBitPrefix B p₁ i₁ (succ (var 0)) ≐ nthBitPrefix B p₁ i₁ (var 0) :=
-            hsucc.wk.eqTrans (condVal_zero (isEq_of_ne (ipra_ne_of_gt hltS)))
+            hsucc.wk.eqTrans (condVal_zero (isEq_of_ne (Order.ne_symm (Common.ne_of_lt hltS))))
           have hltS' : Δ₂ ⊢[PRAAx] lt i₁ (bitSum B p₁ (succ (var 0))) :=
             lt_of_lt_of_le hltS (le_congr (.eqRefl _) hbs.wk.eqSymm (le_add_right _ _))
           have hP' : Δ₂ ⊢[PRAAx] lt (nthBitPrefix B p₁ i₁ (succ (var 0))) (succ (var 0)) :=
-            lt_congr hstep.eqSymm (.eqRefl _) (ipra_lt_trans hP (ipra_lt_succ_self (var 0)))
+            lt_congr hstep.eqSymm (.eqRefl _) (Order.lt_trans hP (Order.lt_succ_of_le (le_refl (var 0))))
           have hS' : Δ₂ ⊢[PRAAx] bitSum B p₁ (nthBitPrefix B p₁ i₁ (succ (var 0))) ≐ i₁ :=
             (bitSum_congr B (.eqRefl p₁) hstep).eqTrans hS
           have hB' : Δ₂ ⊢[PRAAx] inst2 B (nthBitPrefix B p₁ i₁ (succ (var 0))) p₁ ≐ one :=
@@ -655,7 +624,7 @@ theorem nthBitPos_strict_mono (B : PTm 2) (param N idx₁ idx₂ : PTm n)
       (inst2 B (var 0) (Syn.shift param) ≐ zero) ⋎ (inst2 B (var 0) (Syn.shift param) ≐ one)))
     (h12 : Γ ⊢[PRAAx] lt idx₁ idx₂) (h2N : Γ ⊢[PRAAx] lt idx₂ (bitSum B param N)) :
     Γ ⊢[PRAAx] lt (nthBitPos B param N idx₁) (nthBitPos B param N idx₂) := by
-  have hs1 := nthBitPos_spec B param N idx₁ hbits (ipra_lt_trans h12 h2N)
+  have hs1 := nthBitPos_spec B param N idx₁ hbits (Order.lt_trans h12 h2N)
   have hs2 := nthBitPos_spec B param N idx₂ hbits h2N
   refine .orE (lt_or_le (nthBitPos B param N idx₁) (nthBitPos B param N idx₂)) Prf.hyp0 ?_
   let Δ := le (nthBitPos B param N idx₂) (nthBitPos B param N idx₁) :: Γ
@@ -771,7 +740,7 @@ theorem firstGoodUnit_spec (B : PTm 2) (param N : PTm n)
               simpa only [Fm.subst_imp, Fm.subst_or, Fm.subst_eq, subst_lt, subst_inst2, PTm.subst_zero,
                 subst_one, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using hs.allE (var 0)
             exact Prf.impE ha hltN
-          have hne0 : Δp ⊢[PRAAx] neg (var 0 ≐ zero) := ipra_ne_of_gt htPos
+          have hne0 : Δp ⊢[PRAAx] neg (var 0 ≐ zero) := Order.ne_symm (Common.ne_of_lt htPos)
           refine .orE hih ?_ ?_
           · let Δ₁ := (goodUnitPrefix B p₁ (var 0) ≐ var 0 ⋏ le (var 0) (bitSum B p₁ (var 0) + one)) :: Δp
             have hft : Δ₁ ⊢[PRAAx] goodUnitPrefix B p₁ (var 0) ≐ var 0 := Prf.hyp0.andE₁
@@ -787,7 +756,7 @@ theorem firstGoodUnit_spec (B : PTm 2) (param N : PTm n)
               have h1 : Δz ⊢[PRAAx] le one (goodUnitPrefix B p₁ (succ (var 0))) :=
                 le_congr (.eqRefl one) hstep.eqSymm htPos.wk.wk
               have h2 : Δz ⊢[PRAAx] lt (goodUnitPrefix B p₁ (succ (var 0))) (succ (var 0)) :=
-                lt_congr hstep.eqSymm (.eqRefl _) (ipra_lt_succ_self (var 0))
+                lt_congr hstep.eqSymm (.eqRefl _) (Order.lt_succ_of_le (le_refl (var 0)))
               have h3 : Δz ⊢[PRAAx] inst2 B (goodUnitPrefix B p₁ (succ (var 0))) p₁ ≐ zero :=
                 (congrInst2 B hstep (.eqRefl p₁)).eqTrans Prf.hyp0
               exact .orI₂ (.andI h1 (.andI h2 h3))
@@ -796,13 +765,13 @@ theorem firstGoodUnit_spec (B : PTm 2) (param N : PTm n)
                 hsucc.wk.wk.wk.eqTrans
                   ((condVal_zero hnotlt.wk).eqTrans
                     ((condVal_zero (isEq_of_ne hne0.wk.wk)).eqTrans
-                      (condVal_zero (isEq_of_ne (ipra_ne_of_gt
-                        (lt_congr (.eqRefl zero) Prf.hyp0.eqSymm (zero_lt_succ zero)))))))
+                      (condVal_zero (isEq_of_ne (Order.ne_symm (Common.ne_of_lt
+                        (lt_congr (.eqRefl zero) Prf.hyp0.eqSymm (zero_lt_succ zero))))))))
               have hle' : Δo ⊢[PRAAx] le (succ (var 0)) (bitSum B p₁ (succ (var 0)) + one) := by
                 have hsum1 : Δo ⊢[PRAAx] bitSum B p₁ (succ (var 0)) + one ≐ (bitSum B p₁ (var 0) + one) + one :=
                   (congrAdd (hbs.wk.wk.wk.eqTrans (congrAdd (.eqRefl _) Prf.hyp0)) (.eqRefl one)).eqTrans
                     ((add_assoc _ _ _).eqTrans ((congrAdd (.eqRefl _) (add_comm one one)).eqTrans (add_assoc _ _ _).eqSymm))
-                exact le_congr (ipra_add_one (var 0)) hsum1.eqSymm (add_le_add_right one hbound.wk)
+                exact le_congr (succ_eq_add_one (var 0)).eqSymm hsum1.eqSymm (add_le_add_right one hbound.wk)
               exact .orI₁ (.andI hstep hle')
           · let Δ₂ := (le one (goodUnitPrefix B p₁ (var 0)) ⋏
                 lt (goodUnitPrefix B p₁ (var 0)) (var 0) ⋏
@@ -815,7 +784,7 @@ theorem firstGoodUnit_spec (B : PTm 2) (param N : PTm n)
             have h1' : Δ₂ ⊢[PRAAx] le one (goodUnitPrefix B p₁ (succ (var 0))) :=
               le_congr (.eqRefl one) hstep.eqSymm h1
             have h2' : Δ₂ ⊢[PRAAx] lt (goodUnitPrefix B p₁ (succ (var 0))) (succ (var 0)) :=
-              lt_congr hstep.eqSymm (.eqRefl _) (ipra_lt_trans h2 (ipra_lt_succ_self (var 0)))
+              lt_congr hstep.eqSymm (.eqRefl _) (Order.lt_trans h2 (Order.lt_succ_of_le (le_refl (var 0))))
             have h3' : Δ₂ ⊢[PRAAx] inst2 B (goodUnitPrefix B p₁ (succ (var 0))) p₁ ≐ zero :=
               (congrInst2 B hstep (.eqRefl p₁)).eqTrans h3
             exact .orI₂ (.andI h1' (.andI h2' h3'))
@@ -883,7 +852,7 @@ theorem badResidueBit_zero_imp (p U m a : PTm n) (hp : Γ ⊢[PRAAx] prime p)
           (ZT.derive (by rw [ZT.toZ_ofNat, ZT.toZ_ofNat, natEq Prf.hyp0]))
       exact .andI hnz.wk hv0
     · have hb1 : ((natVal p d ≐ succ (PTm.pred (natVal p d))) :: Δ) ⊢[PRAAx] badResidueBit p U m a ≐ one :=
-        (condVal_zero (isEq_of_ne (ipra_ne_of_gt hnz.wk))).eqTrans
+        (condVal_zero (isEq_of_ne (Order.ne_symm (Common.ne_of_lt hnz.wk)))).eqTrans
           (condVal_one (isLt_of_lt (Order.zero_lt_of_eq_succ Prf.hyp0)))
       exact .botE _ (lt_irrefl zero Fm.bot
         (lt_congr (.eqRefl zero) (hb1.eqSymm.eqTrans h0.wk.wk) (zero_lt_succ zero)))
@@ -904,7 +873,7 @@ theorem badResidueBit_one_imp (p U m a : PTm n) (hp : Γ ⊢[PRAAx] prime p)
       natVal_eq_value p d hp.wk hdInt.wk hnz
     refine .orE (zero_or_succ (natVal p d)) ?_ ?_
     · have hb0 : ((natVal p d ≐ zero) :: Δ) ⊢[PRAAx] badResidueBit p U m a ≐ zero :=
-        (condVal_zero (isEq_of_ne (ipra_ne_of_gt hnz.wk))).eqTrans
+        (condVal_zero (isEq_of_ne (Order.ne_symm (Common.ne_of_lt hnz.wk)))).eqTrans
           (condVal_zero (isLt_of_le (le_of_eq_ipra Prf.hyp0)))
       exact .botE _ (lt_irrefl zero Fm.bot
         (lt_congr (.eqRefl zero) (h1.wk.wk.eqSymm.eqTrans hb0) (zero_lt_succ zero)))
@@ -918,7 +887,7 @@ theorem badResidueBit_zero_of_unit (p U m a : PTm n)
       ZT.eq (value p (determinant (charMat a U m) m)) (ZT.ofNat zero)) :
     Γ ⊢[PRAAx] badResidueBit p U m a ≐ zero := by
   have hnv0 := natVal_zero_of_value_zero hunit.andE₂
-  exact (condVal_zero (isEq_of_ne (ipra_ne_of_gt hunit.andE₁))).eqTrans
+  exact (condVal_zero (isEq_of_ne (Order.ne_symm (Common.ne_of_lt hunit.andE₁)))).eqTrans
     (condVal_zero (isLt_of_le (le_of_eq_ipra hnv0)))
 
 theorem charMat_unimodular_of_good (p a U m : PTm n) (hp : Γ ⊢[PRAAx] prime p)
@@ -1139,7 +1108,7 @@ theorem smith_last_diag_atLeast_one (p A m : PTm n) (hp : Γ ⊢[PRAAx] prime p)
   let S := smithS p A m m
   let sLast := cell S (PTm.pred m) (PTm.pred m)
   have hSInt := local_smith_integral p A m m hp hA
-  have hpm : Γ ⊢[PRAAx] lt (PTm.pred m) m := ipra_pred_lt_of_pos hm
+  have hpm : Γ ⊢[PRAAx] lt (PTm.pred m) m := Common.pred_lt (Common.pos_of_one_le hm)
   have hsLastInt : Γ ⊢[PRAAx] integral p sLast := integralRect_at hSInt hpm hpm
   refine .orE (zero_or_succ (zabs (numeratorOf sLast))) ?_ ?_
   · exact atLeast_of_rationalEq_zero p sLast (ZT.ofNat one) (rationalEq_zero_of_zabs_eq_zero Prf.hyp0)
@@ -1166,9 +1135,9 @@ theorem smith_last_diag_atLeast_one (p A m : PTm n) (hp : Γ ⊢[PRAAx] prime p)
         have hS₁Int := local_smith_integral p₁ A₁ m₁ m₁ hp₁ hA₁
         have hm₁ : Δ' ⊢[PRAAx] lt zero m₁ := by
           simpa only [Δ', m₁, Fm.shift, subst_lt, PTm.subst_zero, Syn.shift] using hm.wk.wk.shift.wk
-        have hpm₁ : Δ' ⊢[PRAAx] lt (PTm.pred m₁) m₁ := ipra_pred_lt_of_pos hm₁
+        have hpm₁ : Δ' ⊢[PRAAx] lt (PTm.pred m₁) m₁ := Common.pred_lt (Common.pos_of_one_le hm₁)
         have hlePred : Δ' ⊢[PRAAx] le (var 0) (PTm.pred m₁) :=
-          Order.le_of_lt_succ (lt_congr (.eqRefl (var 0)) (ipra_pos_of_one_le hm₁) Prf.hyp0)
+          Order.le_of_lt_succ (lt_congr (.eqRefl (var 0)) (Common.pos_of_one_le hm₁) Prf.hyp0)
         have hdiv := local_smith_diag_div p₁ A₁ m₁ m₁ (var 0) (PTm.pred m₁) hp₁ hA₁
           (lt_congr (.eqRefl _) (minNat_self m₁).eqSymm Prf.hyp0)
           (lt_congr (.eqRefl _) (minNat_self m₁).eqSymm hpm₁) hlePred
@@ -1216,7 +1185,7 @@ theorem unimodular_row_not_peDiv (p L Linv k i : PTm n) (hp : Γ ⊢[PRAAx] prim
   let row := subMat L i zero one k
   let col := subMat Linv zero i k one
   have hle_i : Δ ⊢[PRAAx] le (i + one) k :=
-    le_congr (ipra_add_one i).eqSymm (.eqRefl k) hi.wk
+    le_congr (succ_eq_add_one i) (.eqRefl k) hi.wk
   have hcolInt : Δ ⊢[PRAAx] integralRect p col k one :=
     integralRect_subMat p Linv zero i k one k k
       (le_congr (zero_add k).eqSymm (.eqRefl k) (le_refl k)) hle_i hU.wk.andE₂.andE₁
@@ -1301,8 +1270,8 @@ theorem bad_residue_left_eigenvector (p a U m : PTm n) (hp : Γ ⊢[PRAAx] prime
   have hIsDiag := isDiagMat_smithS p A m hp hAInt
   have hsLast := smith_last_diag_atLeast_one p A m hp hAInt hm hbad
   have hpm_le : Γ ⊢[PRAAx] le (PTm.pred m + one) m :=
-    le_of_eq_ipra (ipra_pred_add_one hm)
-  have hpm : Γ ⊢[PRAAx] lt (PTm.pred m) m := ipra_pred_lt_of_pos hm
+    le_of_eq_ipra ((succ_eq_add_one _).eqSymm.eqTrans (Common.pos_of_one_le hm).eqSymm)
+  have hpm : Γ ⊢[PRAAx] lt (PTm.pred m) m := Common.pred_lt (Common.pos_of_one_le hm)
   have hRowInt : Γ ⊢[PRAAx] integralRect p (eigenRow p a U m) one m :=
     integralRect_subMat p L (PTm.pred m) zero one m m m hpm_le
       (le_congr (zero_add m).eqSymm (.eqRefl m) (le_refl m)) hUniL.andE₁
@@ -1352,7 +1321,7 @@ theorem bad_residue_left_eigenvector (p a U m : PTm n) (hp : Γ ⊢[PRAAx] prime
     have hm₂ : Δ ⊢[PRAAx] lt zero m₂ := by
       simpa only [Δ, m₂, Fm.shift, List.map_map, Function.comp_apply, subst_lt, PTm.subst_zero,
         Syn.shift] using hm.shift.shift.wk.wk
-    have hpm₂ : Δ ⊢[PRAAx] lt (PTm.pred m₂) m₂ := ipra_pred_lt_of_pos hm₂
+    have hpm₂ : Δ ⊢[PRAAx] lt (PTm.pred m₂) m₂ := Common.pred_lt (Common.pos_of_one_le hm₂)
     have hdiag₂ : Δ ⊢[PRAAx] isDiagMat S₂ m₂ := by
       simpa only [Δ, S₂, S, p₂, A₂, m₂, Fm.shift, List.map_map, Function.comp_apply,
         RationalLocalSmith.subst_isDiagMat, subst_smithS, Syn.shift] using hIsDiag.shift.shift.wk.wk
@@ -1739,7 +1708,7 @@ theorem eigenMatrix_intertwine_mod_p (p U m N : PTm n) (hp : Γ ⊢[PRAAx] prime
   let row := eigenRow p₂ a U₂ m₂
   have hrow := eigenMatrix_row_eq p₂ U₂ m₂ N₂ (var 1) hkBound
   have hsubEq := matMul_subMat_rows V₂ U₂ (var 1) one k₂ m₂ m₂
-    (le_congr (ipra_add_one (var 1)).eqSymm (.eqRefl k₂) hkBound)
+    (le_congr (succ_eq_add_one (var 1)) (.eqRefl k₂) hkBound)
   have hMulSub := matEq_trans (matEq_symm (matMul_congr_left U₂ one m₂ m₂ hrow)) hsubEq
   have hj : Δ ⊢[PRAAx] lt (var 0) m₂ := Prf.hyp0
   have hz1 : Δ ⊢[PRAAx] lt zero one := zero_lt_succ zero
@@ -2124,9 +2093,9 @@ private theorem filterRow_step_props (p U m N c i t : PTm n)
     have ha_t_lt := lt_of_lt_of_le (nthBadResidue_spec p U m N t ht).andE₁ hNp
     have ha_ne : Γ ⊢[PRAAx] neg (a_i ≐ a_t) := by
       refine .orE (lt_or_le t i) ?_ ?_
-      · exact ipra_ne_of_gt (nthBadResidue_strict_mono p U m N t i Prf.hyp0 hi.wk)
+      · exact Order.ne_symm (Common.ne_of_lt (nthBadResidue_strict_mono p U m N t i Prf.hyp0 hi.wk))
       · refine .orE (lt_or_le i t) ?_ ?_
-        · exact ipra_ne_of_lt (nthBadResidue_strict_mono p U m N i t Prf.hyp0 ht.wk.wk)
+        · exact Common.ne_of_lt (nthBadResidue_strict_mono p U m N i t Prf.hyp0 ht.wk.wk)
         · exact .botE _ (.impE hne.wk.wk (le_antisymm Prf.hyp0 Prf.hyp1))
     have hDiffUnit := scalarOfNat_sub_unit_ne p a_i a_t hp ha_i_lt ha_t_lt ha_ne
     have hvm := value_multiply p u (subtract (scalarOfNat a_i) (scalarOfNat a_t)) hp hUnit.andE₁ hDiffUnit.andE₁
@@ -2454,7 +2423,7 @@ private theorem eigenMatrix_indep_mod_p_at (p U m N c i : PTm n)
     peDivRect_congr_matEq hp (matSub_recover (matMul w q one k one) (matMul w_i q one k one) one one)
       (peDivRect_matSub hp hwqDiv hDiffqDiv)
   have hCellReq : Γ ⊢[PRAAx] rationalEq (cell (matMul w_i q one k one) zero zero) (cell w zero i) := by
-    have hi1 : Γ ⊢[PRAAx] le (i + one) k := le_congr (ipra_add_one i).eqSymm (.eqRefl k) hi
+    have hi1 : Γ ⊢[PRAAx] le (i + one) k := le_congr (succ_eq_add_one i) (.eqRefl k) hi
     have h01 : Γ ⊢[PRAAx] le (zero + one) one := le_of_eq_ipra (zero_add one)
     have eWi_1 : Γ ⊢[PRAAx] matEq (matMul w_i q one k one)
         (scaleMat (cell w zero i) (matMul (subMat (identityMat k) i zero one k) q one k one) one one) one one :=
@@ -2556,7 +2525,7 @@ theorem badResidueCount_le_dim (p U m N : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     have hL_uni := local_smith_unimodular_left p V k m hp' hVInt
     have hR_uni := local_smith_unimodular_right p V k m hp' hVInt
     have hFact := local_smith_factorization p V k m hp' hVInt
-    have hm1 : Δ ⊢[PRAAx] le (m + one) k := le_congr (ipra_add_one m).eqSymm (.eqRefl k) hmk
+    have hm1 : Δ ⊢[PRAAx] le (m + one) k := le_congr (succ_eq_add_one m) (.eqRefl k) hmk
     have hk0 : Δ ⊢[PRAAx] le (zero + k) k := le_of_eq_ipra (zero_add k)
     have hS0 : Δ ⊢[PRAAx] matEq (subMat S m zero one m) (zeroMat one m) one m := by
       refine matEq_intro (subMat S m zero one m) (zeroMat one m) one m ?_
@@ -2574,7 +2543,7 @@ theorem badResidueCount_le_dim (p U m N : PTm n) (hp : Γ ⊢[PRAAx] prime p)
       have hj2 : Δ2 ⊢[PRAAx] lt (var 0) (Syn.shift (Syn.shift m)) := Prf.hyp0
       have hOff := local_smith_off_diag_zero (Syn.shift (Syn.shift p)) (Syn.shift (Syn.shift V))
         (Syn.shift (Syn.shift k)) (Syn.shift (Syn.shift m)) (Syn.shift (Syn.shift m)) (var 0)
-        hp2 hV2 hmk2 hj2 (ipra_ne_of_gt hj2)
+        hp2 hV2 hmk2 hj2 (Order.ne_symm (Common.ne_of_lt hj2))
       have hL2 : Δ2 ⊢[PRAAx] cell (subMat (smithS (Syn.shift (Syn.shift p)) (Syn.shift (Syn.shift V))
           (Syn.shift (Syn.shift k)) (Syn.shift (Syn.shift m))) (Syn.shift (Syn.shift m)) zero one
           (Syn.shift (Syn.shift m))) (var 1) (var 0) ≐

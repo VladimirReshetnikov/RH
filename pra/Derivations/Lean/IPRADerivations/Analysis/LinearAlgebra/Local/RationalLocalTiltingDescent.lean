@@ -114,13 +114,6 @@ private theorem le_of_zle_ofNat {a b : PTm n} (h : Γ ⊢[PRAAx] zle (ZT.ofNat a
     Γ ⊢[PRAAx] le a b :=
   le_congr (add_zero a) (add_zero b) h
 
-private theorem ipra_le_of_add_le_add_right {a b c : PTm n}
-    (h : Γ ⊢[PRAAx] le (a + c) (b + c)) : Γ ⊢[PRAAx] le a b :=
-  le_of_add_le_add_left (le_congr (add_comm a c) (add_comm b c) h)
-
-private theorem ipra_add_one (a : PTm n) : Γ ⊢[PRAAx] a + one ≐ succ a :=
-  (add_succ a zero).eqTrans (congrSucc (add_zero a))
-
 private theorem matSub_anti (A B M N : PTm n) :
     Γ ⊢[PRAAx] matEq (matSub B A M N) (matNeg (matSub A B M N) M N) M N := by
   refine matEq_eq_matNeg_of_matAdd_zero ?_
@@ -766,7 +759,7 @@ theorem tilting_modLen_le_of_unimodular (p B Eγ Eφ r m e a W : PTm n)
   have hAddGam := modLen_ker_add_im p B' Eγ r m e hp hB' hEγ
   have hLeSum := le_congr (.eqRefl _) (hAddPhi.eqTrans hAddGam.eqSymm)
     (add_le_add_left (modLen p (kerLattice p B' Φ_a r m e) r e) hLenLMa)
-  have hLenKer2 := ipra_le_of_add_le_add_right hLeSum
+  have hLenKer2 := le_of_add_le_add_right hLeSum
   have hLenTgt := modLen_le_tiltingTarget p B B' Eγ Eφ r m e hp hB hB'
     (subModLattice_tiltingSumLattice p B Eγ Eφ r m e hp hB hEγ hEφ) hEγ hEφ
     (tiltingSumLattice_maps_into_base_im p B Eγ Eφ r m e hp hB hEγ hEφ)

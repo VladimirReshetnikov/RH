@@ -1,3 +1,4 @@
+import IPRADerivations.Core.OffsetOrder
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalBlockMatrices
 
 /-!
@@ -88,68 +89,17 @@ private theorem fin_succ_one {k : ℕ} : Fin.succ (1 : Fin (k + 1 + 1)) = (2 : F
 
 /-! ## Private `IPRA` arithmetic and rational helpers -/
 
-private theorem ipra_zero_add (a : PTm n) : Γ ⊢[PRAAx] zero + a ≐ a :=
-  LeanProofs.IPRA.zero_add a
-
-private theorem ipra_add_zero (a : PTm n) : Γ ⊢[PRAAx] a + zero ≐ a :=
-  LeanProofs.IPRA.add_zero a
-
-private theorem ipra_add_comm (a b : PTm n) : Γ ⊢[PRAAx] a + b ≐ b + a :=
-  LeanProofs.IPRA.add_comm a b
-
-private theorem ipra_add_assoc (a b c : PTm n) : Γ ⊢[PRAAx] a + b + c ≐ a + (b + c) :=
-  LeanProofs.IPRA.add_assoc a b c
-
-private theorem ipra_le_add_right (a b : PTm n) : Γ ⊢[PRAAx] le a (a + b) :=
-  LeanProofs.IPRA.le_add_right a b
-
-private theorem ipra_le_add_left (a b : PTm n) : Γ ⊢[PRAAx] le a (b + a) :=
-  LeanProofs.IPRA.le_add_left a b
-
-private theorem ipra_add_le_add_left (c : PTm n) {a b : PTm n} (h : Γ ⊢[PRAAx] le a b) :
-    Γ ⊢[PRAAx] le (c + a) (c + b) :=
-  LeanProofs.IPRA.add_le_add_left c h
-
-private theorem ipra_le_of_add_le_add_right {a b c : PTm n}
-    (h : Γ ⊢[PRAAx] le (a + c) (b + c)) : Γ ⊢[PRAAx] le a b :=
-  LeanProofs.IPRA.le_of_add_le_add_right h
-
-private theorem ipra_monus_congr {a a' b b' : PTm n}
-    (ha : Γ ⊢[PRAAx] a ≐ a') (hb : Γ ⊢[PRAAx] b ≐ b') :
-    Γ ⊢[PRAAx] monus a b ≐ monus a' b' := by
-  ipra_congr (monus (var 0) (var 1) : PTm 2) with [ha, hb]
-
-private theorem ipra_monus_zero (a : PTm n) : Γ ⊢[PRAAx] monus a zero ≐ a :=
-  (ipra_monus_congr (ipra_add_zero a).eqSymm (.eqRefl zero)).eqTrans (add_monus a zero)
-
-private theorem ipra_monus_add_left (p j : PTm n) : Γ ⊢[PRAAx] monus (p + j) p ≐ j :=
-  (ipra_monus_congr (ipra_add_comm p j) (.eqRefl p)).eqTrans (add_monus j p)
-
-private theorem ipra_add_lt_add_left (c : PTm n) {a b : PTm n} (h : Γ ⊢[PRAAx] lt a b) :
-    Γ ⊢[PRAAx] lt (c + a) (c + b) :=
-  le_congr (LeanProofs.IPRA.add_succ c a) (.eqRefl (c + b)) (ipra_add_le_add_left c h)
-
-private theorem ipra_lt_of_add_lt_add_left {a b c : PTm n}
-    (h : Γ ⊢[PRAAx] lt (c + a) (c + b)) : Γ ⊢[PRAAx] lt a b :=
-  ipra_le_of_add_le_add_right
-    (le_congr ((LeanProofs.IPRA.add_succ c a).eqSymm.eqTrans (ipra_add_comm c (succ a)))
-      (ipra_add_comm c b) h)
-
-private theorem ipra_lt_trans {a b c : PTm n} (h₁ : Γ ⊢[PRAAx] lt a b)
-    (h₂ : Γ ⊢[PRAAx] lt b c) : Γ ⊢[PRAAx] lt a c :=
-  lt_of_lt_of_le h₁ (le_of_lt h₂)
-
 private theorem ipra_add_monus_lt {k i M : PTm n} (hki : Γ ⊢[PRAAx] le k i)
     (hiM : Γ ⊢[PRAAx] lt i M) : Γ ⊢[PRAAx] lt (monus i k) (monus M k) := by
   have hi : Γ ⊢[PRAAx] i ≐ k + monus i k := LeanProofs.IPRA.eq_add_of_le hki
   have hM : Γ ⊢[PRAAx] M ≐ k + monus M k :=
     LeanProofs.IPRA.eq_add_of_le (le_trans hki (le_of_lt hiM))
-  exact ipra_lt_of_add_lt_add_left (lt_congr hi hM hiM)
+  exact Order.lt_of_add_lt_add_left (lt_congr hi hM hiM)
 
 private theorem ipra_lt_add_offset {k r0 M : PTm n} (hk : Γ ⊢[PRAAx] lt k M)
     (hr0 : Γ ⊢[PRAAx] lt r0 (monus M k)) : Γ ⊢[PRAAx] lt (k + r0) M := by
   have hM : Γ ⊢[PRAAx] M ≐ k + monus M k := LeanProofs.IPRA.eq_add_of_le (le_of_lt hk)
-  exact lt_congr (.eqRefl _) hM.eqSymm (ipra_add_lt_add_left k hr0)
+  exact lt_congr (.eqRefl _) hM.eqSymm (Order.add_lt_add_left k hr0)
 
 private theorem cell_congr {A A' r r' c c' : PTm n} (hA : Γ ⊢[PRAAx] A ≐ A')
     (hr : Γ ⊢[PRAAx] r ≐ r') (hc : Γ ⊢[PRAAx] c ≐ c') :
@@ -512,7 +462,7 @@ private theorem matMul_colPivotElim_cancel (M k u w : PTm n)
       (cell (matMul (colPivotElimMat M₂ k₂ u₂) (colPivotElimMat M₂ k₂ w₂) M₂ M₂ M₂) (var 1) (var 0))
       (cell (identityMat M₂) (var 1) (var 0)) := by
     refine .orE (lt_or_le k₂ (var 1)) ?_ ?_
-    · have hkM : (lt k₂ (var 1) :: Δ) ⊢[PRAAx] lt k₂ M₂ := ipra_lt_trans Prf.hyp0 hi.wk
+    · have hkM : (lt k₂ (var 1) :: Δ) ⊢[PRAAx] lt k₂ M₂ := Order.lt_trans Prf.hyp0 hi.wk
       have hL := matMul_colPivotElim_left_hit (colPivotElimMat M₂ k₂ w₂) M₂ M₂ k₂ u₂ (var 1) (var 0)
         hkM hi.wk hj.wk Prf.hyp0
       refine .orE (eq_or_ne (var 0) k₂) ?_ ?_
@@ -890,7 +840,7 @@ private theorem matMul_rowPivotElim_cancel (N k u w : PTm n)
       (cell (matMul (rowPivotElimMat N₂ k₂ u₂) (rowPivotElimMat N₂ k₂ w₂) N₂ N₂ N₂) (var 1) (var 0))
       (cell (identityMat N₂) (var 1) (var 0)) := by
     refine .orE (lt_or_le k₂ (var 0)) ?_ ?_
-    · have hkN : (lt k₂ (var 0) :: Δ) ⊢[PRAAx] lt k₂ N₂ := ipra_lt_trans Prf.hyp0 hj.wk
+    · have hkN : (lt k₂ (var 0) :: Δ) ⊢[PRAAx] lt k₂ N₂ := Order.lt_trans Prf.hyp0 hj.wk
       have hR := matMul_rowPivotElim_right_hit (rowPivotElimMat N₂ k₂ u₂) N₂ N₂ k₂ w₂ (var 1) (var 0)
         hkN hi.wk hj.wk Prf.hyp0
       refine .orE (eq_or_ne (var 1) k₂) ?_ ?_
@@ -1097,12 +1047,12 @@ ipra_subst nzBit [one]
 private theorem nzBit_zero {m : PTm n} (h : Γ ⊢[PRAAx] m ≐ zero) :
     Γ ⊢[PRAAx] nzBit m ≐ zero := by
   have e : Γ ⊢[PRAAx] PTm.monus one m ≐ one :=
-    (congrMonus (.eqRefl one) h).eqTrans (ipra_monus_zero one)
+    (congrMonus (.eqRefl one) h).eqTrans (monus_zero one)
   exact (congrMonus (.eqRefl one) e).eqTrans (monus_self one)
 
 private theorem nzBit_pos {m : PTm n} (h : Γ ⊢[PRAAx] le one m) :
     Γ ⊢[PRAAx] nzBit m ≐ one :=
-  (congrMonus (.eqRefl one) h).eqTrans (ipra_monus_zero one)
+  (congrMonus (.eqRefl one) h).eqTrans (monus_zero one)
 
 /-- Trailing `(M - k) × (N - k)` submatrix of `S`. -/
 def trailingSub (M N k S : PTm n) : PTm n :=
@@ -1623,8 +1573,8 @@ private theorem smithAfterSwap_tail_min (p M N k S i j : PTm n)
   let cOff := pivotColOff p M N k S
   let r := k + rOff
   let c := k + cOff
-  have hkr : Γ ⊢[PRAAx] le k r := ipra_le_add_right k rOff
-  have hkc : Γ ⊢[PRAAx] le k c := ipra_le_add_right k cOff
+  have hkr : Γ ⊢[PRAAx] le k r := le_add_right k rOff
+  have hkc : Γ ⊢[PRAAx] le k c := le_add_right k cOff
   have hrM := ipra_lt_add_offset hkM hrOff
   have hcN := ipra_lt_add_offset hkN hcOff
   let i' := swapIdx k r i
@@ -1681,8 +1631,8 @@ private theorem smithAfterSwap_pref_zero (p M N k S i j : PTm n)
   have hkN := he.andE₂.andE₁
   let r := k + pivotRowOff p M N k S
   let c := k + pivotColOff p M N k S
-  have hkr : Γ ⊢[PRAAx] le k r := ipra_le_add_right k _
-  have hkc : Γ ⊢[PRAAx] le k c := ipra_le_add_right k _
+  have hkr : Γ ⊢[PRAAx] le k r := le_add_right k _
+  have hkc : Γ ⊢[PRAAx] le k c := le_add_right k _
   have hrM := ipra_lt_add_offset hkM he.andE₂.andE₂.andE₁
   have hcN := ipra_lt_add_offset hkN he.andE₂.andE₂.andE₂.andE₁
   have hi' := swapIdx_lt k r i M hkM hrM hi
@@ -1764,7 +1714,7 @@ private theorem smithAfterCol_zero_at (p M N k S i j : PTm n)
     have hCeq : Δ ⊢[PRAAx] _ := matMul_colPivotElim_left_hit (smithAfterSwap p M N k S) M N k
       (smithColElimV p M N k S) i j hkM.wk hi.wk hj.wk Prf.hyp0
     have hjlt : Δ ⊢[PRAAx] lt j k :=
-      .orE hpf_old.wk (.botE _ (lt_irrefl k Fm.bot (ipra_lt_trans Prf.hyp0.wk Prf.hyp0))) Prf.hyp0
+      .orE hpf_old.wk (.botE _ (lt_irrefl k Fm.bot (Order.lt_trans Prf.hyp0.wk Prf.hyp0))) Prf.hyp0
     have hne_kj : Δ ⊢[PRAAx] neg (k ≐ j) :=
       .impI (lt_irrefl j Fm.bot (lt_congr (.eqRefl j) Prf.hyp0 hjlt.wk))
     have hBij0 := smithAfterSwap_pref_zero p M N k S i j hPref.wk h1.wk hi.wk hj.wk
@@ -1917,8 +1867,8 @@ private theorem smithAfterSwap_div_lt (p M N k S t a b : PTm n)
   have hkN := he.andE₂.andE₁
   let r := k + pivotRowOff p M N k S
   let c := k + pivotColOff p M N k S
-  have hkr : Γ ⊢[PRAAx] le k r := ipra_le_add_right k _
-  have hkc : Γ ⊢[PRAAx] le k c := ipra_le_add_right k _
+  have hkr : Γ ⊢[PRAAx] le k r := le_add_right k _
+  have hkc : Γ ⊢[PRAAx] le k c := le_add_right k _
   have ha'M := swapIdx_lt k r a M hkM (ipra_lt_add_offset hkM he.andE₂.andE₂.andE₁) haM
   have hb'N := swapIdx_lt k c b N hkN (ipra_lt_add_offset hkN he.andE₂.andE₂.andE₂.andE₁) hbN
   have hta' : Γ ⊢[PRAAx] le t (swapIdx k r a) := by
@@ -2000,10 +1950,10 @@ private theorem smithNextS_div_lt (p M N k S t i j : PTm n)
   let NextS := smithNextS p M N k S
   let r := k + pivotRowOff p M N k S
   let c := k + pivotColOff p M N k S
-  have hkr : Γ ⊢[PRAAx] le k r := ipra_le_add_right k _
-  have hkc : Γ ⊢[PRAAx] le k c := ipra_le_add_right k _
-  have htM : Γ ⊢[PRAAx] lt t M := ipra_lt_trans ht hkM
-  have htN : Γ ⊢[PRAAx] lt t N := ipra_lt_trans ht hkN
+  have hkr : Γ ⊢[PRAAx] le k r := le_add_right k _
+  have hkc : Γ ⊢[PRAAx] le k c := le_add_right k _
+  have htM : Γ ⊢[PRAAx] lt t M := Order.lt_trans ht hkM
+  have htN : Γ ⊢[PRAAx] lt t N := Order.lt_trans ht hkN
   have hS'_tt : Γ ⊢[PRAAx] rationalEq (cell NextS t t) (cell S t t) := by
     have h1e := matMul_rowPivotElim_right_miss C M N k w t t htM htN (le_of_lt ht)
     have h2e := matMul_colPivotElim_left_miss B M N k v t t htM htN (le_of_lt ht)

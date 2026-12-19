@@ -1,3 +1,4 @@
+import IPRADerivations.Core.OffsetOrder
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCenteredGrid
 
 /-! # A row of repeated identity blocks -/
@@ -14,7 +15,6 @@ open GaussianRationalRowIndependence (transpose subst_transpose)
 open GaussianRationalSyntheticBounds (natCode)
 open RationalArgmin (rationalEq subst_rationalEq)
 open RationalBlockMatrices (hcatMat subst_hcatMat hcatMat_left hcatMat_right)
-open private ipra_add_monus_lt from IPRADerivations.Analysis.LinearAlgebra.Local.RationalBlockMatrices
 open RationalBlockTriangular (transpose_identityMat)
 open RationalDeterminantOrder (allOnes)
 open private ones_at from IPRADerivations.Analysis.LinearAlgebra.Gram.RationalOnesSquare
@@ -82,7 +82,7 @@ private theorem extended_cell (hi : Γ ⊢[PRAAx] lt i d) (hj : Γ ⊢[PRAAx] lt
     have shift := (congrAp2 remF e (.eqRefl d)).eqTrans
       (Division.div_mod_add_mul (succ_pred_of_lt hi)).andE₂
     exact rationalEq_trans (rationalEq_of_eq (hcatMat_right _ _ _ _ _ _ _ hi big hj))
-      (rationalEq_trans (row_at hi (ipra_add_monus_lt big hj))
+      (rationalEq_trans (row_at hi (Order.monus_lt_of_le_of_lt_add big hj))
         (rationalEq_of_eq (cell_congr (.eqRefl _) (.eqRefl _) shift.eqSymm)))
 
 theorem extended_row (s d : PTm n) :

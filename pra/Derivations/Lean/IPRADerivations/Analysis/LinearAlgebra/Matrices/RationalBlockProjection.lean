@@ -1,3 +1,4 @@
+import IPRADerivations.Core.OffsetOrder
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockBases
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockPivotLeft
 
@@ -31,7 +32,6 @@ open RationalFullRankSolver (blockBases subst_blockBases blockBases_succ)
 open RationalGaussianEmbedding (scalarZero subst_scalarZero)
 open RationalMatrixAlgebra
 open private ipra_lt_mul_add from IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockSchur
-open private ipra_add_lt_add_left from IPRADerivations.Analysis.LinearAlgebra.Local.RationalBlockMatrices
 open private lt_one_eq_zero from IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -108,10 +108,10 @@ private theorem off_cell (F : PTm n)
           (ipra_lt_mul_add lj hb)).eqTrans ((ih.impE li).impE lj)
       · ipra_rw [ej] using [subst_cell]
         exact blockDiagMat_tr _ _ _ _ _ _ (ipra_lt_mul_add li ha) (le_add_right _ _)
-          (ipra_add_lt_add_left _ hb)
+          (Order.add_lt_add_left _ hb)
     · ipra_cases lt_succ_cases y as [lj,ej] with [ei,ne,ha,hb]
       · ipra_rw [ei] using [subst_cell]
-        exact blockDiagMat_bl _ _ _ _ _ _ (le_add_right _ _) (ipra_add_lt_add_left _ ha)
+        exact blockDiagMat_bl _ _ _ _ _ _ (le_add_right _ _) (Order.add_lt_add_left _ ha)
           (ipra_lt_mul_add lj hb)
       · exact .botE _ (ne.impE (ei.eqTrans ej.eqSymm))
 

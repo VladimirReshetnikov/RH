@@ -90,13 +90,6 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-! ## Private Arithmetic, `matNeg`, and `scaleMat` Helpers -/
 
-private theorem ipra_zero_add (b : PTm n) : Γ ⊢[PRAAx] zero + b ≐ b := zero_add b
-private theorem ipra_add_zero (a : PTm n) : Γ ⊢[PRAAx] a + zero ≐ a := add_zero a
-private theorem ipra_le_add_right (a b : PTm n) : Γ ⊢[PRAAx] le a (a + b) :=
-  LeanProofs.IPRA.le_add_right a b
-private theorem ipra_le_add_left (a b : PTm n) : Γ ⊢[PRAAx] le a (b + a) :=
-  LeanProofs.IPRA.le_add_left a b
-
 private theorem zt_two_mul_add (u : ZT n) : Γ ⊢[PRAAx] (ZT.ofNat two * u).eq (u + u) := by
   refine ZT.derive ?_
   simp only [ZT.toZ_mul, ZT.toZ_ofNat, ZT.toZ_add, two, one,
@@ -601,7 +594,7 @@ theorem jacobi_perp_discriminant (p J Jinv F n' l P c σ τ ρ : PTm n)
               (ZT.ofNat two * colSatVal p F π σ + ZT.ofNat ρ * value p c))
             (value p (determinant (borderedGram J F P c π σ ρ) (σ + ρ)))) := by
   intro π
-  have hσπ : Γ ⊢[PRAAx] le σ π := ipra_le_add_right σ τ
+  have hσπ : Γ ⊢[PRAAx] le σ π := le_add_right σ τ
   let a := colSatInv p F π σ
   let r := colSatLeftInv p F π σ
   let Fprim := colSatPrim p F π σ
@@ -758,7 +751,7 @@ theorem jacobi_perp_discriminant_of_det_nz (p J Jinv F n' l P c σ τ ρ : PTm n
         (value p (determinant (borderedGram J F P c π σ ρ) (σ + ρ))) := by
   intro π
   have hrank : Γ ⊢[PRAAx] hasFullColRank p F π σ :=
-    hasFullColRank_of_bordered_gram_nz p J F P c π σ ρ hp (ipra_le_add_right σ τ) hN
+    hasFullColRank_of_bordered_gram_nz p J F P c π σ ρ hp (le_add_right σ τ) hN
   have hJPD := (jacobi_perp_discriminant p J Jinv F n' l P c σ τ ρ hp hJsym hJ hrank hn hFn hc).andE₁.impE hN
   exact .andI hrank hJPD
 
@@ -1052,7 +1045,7 @@ theorem colSatVal_retracted_le_stabilized (p J U D F π r k : PTm n) (hp : Γ �
     Γ ⊢[PRAAx] zle (colSatVal p F_ret π k) (colSatVal p W π ((r + r) + k)) := by
   intro W F_ret
   let N_W := (r + r) + k
-  have hkπ : Γ ⊢[PRAAx] le k π := le_trans (ipra_le_add_left k (r + r)) hNπ
+  have hkπ : Γ ⊢[PRAAx] le k π := le_trans (le_add_left k (r + r)) hNπ
   let a_ret := colSatInv p F_ret π k
   let DtJF := matMul (matMul (transpose D π r) J r π π) F r π k
   let S_top := vcatMat (matNeg DtJF r k) (zeroMat r k) r r k
@@ -1301,11 +1294,11 @@ theorem jacobi_retracted_val_upper (p J Jinv U D F n' l P c r k τ ρ : PTm n)
   have hGrEq := gram_retract_border J U D F P c π r k ρ hJsym hUU hUF hUP
   have hGrNz : Γ ⊢[PRAAx] nonzero (determinant (borderedGram J F_ret P c π k ρ) (k + ρ)) :=
     nonzero_of_rationalEq hG (determinant_congr_matEq _ _ (k + ρ) hGrEq)
-  have hkπ : Γ ⊢[PRAAx] le k π := le_trans (ipra_le_add_left k (r + r)) (ipra_le_add_right N_W τ)
+  have hkπ : Γ ⊢[PRAAx] le k π := le_trans (le_add_left k (r + r)) (le_add_right N_W τ)
   have hrankRet : Γ ⊢[PRAAx] hasFullColRank p F_ret π k :=
     hasFullColRank_of_bordered_gram_nz p J F_ret P c π k ρ hp hkπ hGrNz
   have hLeVal := colSatVal_retracted_le_stabilized p J U D F π r k hp hUInt hDInt
-    (ipra_le_add_right N_W τ) hJac.andE₁ hrankRet
+    (le_add_right N_W τ) hJac.andE₁ hrankRet
   have hTwo : Γ ⊢[PRAAx] zle (ZT.ofNat two * colSatVal p F_ret π k) (ZT.ofNat two * colSatVal p W π N_W) :=
     zle_congr (ZT.eq_symm (zt_two_mul_add (colSatVal p F_ret π k)))
       (ZT.eq_symm (zt_two_mul_add (colSatVal p W π N_W))) (zle_add hLeVal hLeVal)
