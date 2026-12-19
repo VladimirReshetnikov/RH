@@ -8,6 +8,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Local.RationalBlockMatrices
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalMatrixAlgebra
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalPrimeValuationOrder
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalDeterminantPrimeFloor
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalDeterminantValuation
 
 /-!
 # `p`-Local Optimal Carry Stabilization, Exact Lattice Defect, and Quotient Stacks
@@ -46,6 +47,7 @@ set_option maxHeartbeats 400000
 namespace LeanProofs.IPRA.Analysis.RationalLocalDefect
 
 open_ipra
+open RationalDeterminantValuation (det_val_mul_right det_val_split_mul)
 open LeanProofs.IPRA (one two)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
@@ -218,53 +220,6 @@ private theorem matEq_subMat_zero_id (A M N : PTm n) :
 private theorem identityMat_diag' (m i : PTm n) (hi : Γ ⊢[PRAAx] lt i m) :
     Γ ⊢[PRAAx] cell (identityMat m) i i ≐ scalarOne :=
   (identityMat_at m i i hi hi).eqTrans (condVal_one (isEq_self i))
-
-private theorem zt_eq_refl (u : ZT n) : Γ ⊢[PRAAx] u.eq u :=
-  ZT.derive rfl
-
-private theorem zt_eq_symm {u v : ZT n} (h : Γ ⊢[PRAAx] u.eq v) :
-    Γ ⊢[PRAAx] v.eq u :=
-  ZT.derive (ZT.toZ_eq h).symm
-
-private theorem zt_eq_trans {u v w : ZT n} (h₁ : Γ ⊢[PRAAx] u.eq v) (h₂ : Γ ⊢[PRAAx] v.eq w) :
-    Γ ⊢[PRAAx] u.eq w :=
-  ZT.derive ((ZT.toZ_eq h₁).trans (ZT.toZ_eq h₂))
-
-private theorem det_val_of_matEq {p A B m : PTm n} (hp : Γ ⊢[PRAAx] prime p)
-    (heq : Γ ⊢[PRAAx] matEq A B m m) (hB : Γ ⊢[PRAAx] nonzero (determinant B m)) :
-    Γ ⊢[PRAAx] nonzero (determinant A m) ⋏ ZT.eq (value p (determinant A m)) (value p (determinant B m)) :=
-  congr_value p (determinant A m) (determinant B m) hp hB (determinant_congr_matEq A B m heq)
-
-private theorem det_val_mul_right {p A B m : PTm n} (hp : Γ ⊢[PRAAx] prime p)
-    (hA : Γ ⊢[PRAAx] nonzero (determinant A m)) (hB : Γ ⊢[PRAAx] nonzero (determinant B m)) :
-    Γ ⊢[PRAAx] nonzero (determinant (matMul A B m m m) m) ⋏
-      ZT.eq (value p (determinant (matMul A B m m m) m)) (value p (determinant A m) + value p (determinant B m)) := by
-  have hvm := value_multiply p (determinant A m) (determinant B m) hp hA hB
-  have hc := congr_value p (determinant (matMul A B m m m) m)
-    (multiply (determinant A m) (determinant B m)) hp hvm.andE₁ (determinant_matMul A B m)
-  refine .andI hc.andE₁ (ZT.derive ?_)
-  have e1 := ZT.toZ_eq hc.andE₂
-  have e2 := ZT.toZ_eq hvm.andE₂
-  rw [e1, e2]
-
-private theorem det_val_split_mul {p A B C m : PTm n} (hp : Γ ⊢[PRAAx] prime p)
-    (heq : Γ ⊢[PRAAx] matEq A (matMul B C m m m) m m)
-    (hA : Γ ⊢[PRAAx] nonzero (determinant A m)) :
-    Γ ⊢[PRAAx] (nonzero (determinant B m) ⋏ nonzero (determinant C m)) ⋏
-      ZT.eq (value p (determinant A m)) (value p (determinant B m) + value p (determinant C m)) := by
-  have hdetEq := rationalEq_trans (determinant_congr_matEq A (matMul B C m m m) m heq)
-    (determinant_matMul (Γ := Γ) B C m)
-  have hnzProd : Γ ⊢[PRAAx] nonzero (multiply (determinant B m) (determinant C m)) :=
-    nonzero_of_rationalEq hA (rationalEq_symm hdetEq)
-  have hnzBC : Γ ⊢[PRAAx] nonzero (determinant B m) ⋏ nonzero (determinant C m) :=
-    (nonzero_multiply_iff (determinant B m) (determinant C m)).iffMp hnzProd
-  have hvm := value_multiply p (determinant B m) (determinant C m) hp hnzBC.andE₁ hnzBC.andE₂
-  have hc := congr_value p (determinant A m) (multiply (determinant B m) (determinant C m))
-    hp hvm.andE₁ hdetEq
-  refine .andI hnzBC (ZT.derive ?_)
-  have e1 := ZT.toZ_eq hc.andE₂
-  have e2 := ZT.toZ_eq hvm.andE₂
-  rw [e1, e2]
 
 private theorem all_shift_var0 {P : Fm PTm (n + 1)} (h : Γ ⊢[PRAAx] .all P) :
     Γ.map Fm.shift ⊢[PRAAx] P := by
@@ -1353,7 +1308,7 @@ private theorem integral_ratio_mul_inv (p : PTm n) (k : ZT n) (hp : Γ ⊢[PRAAx
     rw [em, e1, e2]
     simp only [ZT.toZ, LeanProofs.IPRA.Q.mk_zero, map_zero]
     ring
-  exact zle_congr (zt_eq_refl _) hz (zle_refl (ZT.ofNat zero))
+  exact zle_congr (ZT.eq_refl _) hz (zle_refl (ZT.ofNat zero))
 
 private theorem integral_scale_pos_of_ge {p x : PTm n} {k : ZT n} (hp : Γ ⊢[PRAAx] prime p)
     (hx : Γ ⊢[PRAAx] nonzero x) (hle : Γ ⊢[PRAAx] zle (value p x) k) :
@@ -1477,10 +1432,10 @@ theorem rowLatticeVal_vcat_id_top (p A M N : PTm n) (hp : Γ ⊢[PRAAx] prime p)
   have hc1 := congr_value p (determinant (identityMat N) N) scalarOne hp hv1.andE₁
     (determinant_identityMat N)
   have hSplit := det_val_split_mul hp (matEq_symm hS1B_eq) hc1.andE₁
-  have hnzS1 := hSplit.andE₁.andE₁
+  have hnzS1 := hSplit.andE₁
   have hS1Val : Γ ⊢[PRAAx] ZT.eq (value p (determinant S1 N)) (-(rowLatticeVal p V (N + M) N)) := by
     refine ZT.derive ?_
-    have eSp := ZT.toZ_eq hSplit.andE₂
+    have eSp := ZT.toZ_eq hSplit.andE₂.andE₂
     have eC1 := ZT.toZ_eq hc1.andE₂
     have eV1 := ZT.toZ_eq hv1.andE₂
     have eBd := ZT.toZ_eq hBdet.andE₂
@@ -1508,7 +1463,7 @@ theorem rowLatticeVal_vcat_id_top (p A M N : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     zle_congr (ZT.derive (by
       have hs := ZT.toZ_eq hS1Val
       simp only [ZT.toZ_neg] at hs ⊢
-      linear_combination -hs)) (zt_eq_refl _) (zle_neg hOpt)
+      linear_combination -hs)) (ZT.eq_refl _) (zle_neg hOpt)
   let U0 := colClearMat p A M N
   have hU0Int := colClearMat_integral p A M N hp
   have hU0Det := colClearMat_det_val p A M N hp
@@ -1548,7 +1503,7 @@ theorem rowLatticeVal_vcat_id_bot (p A M N : PTm n) (hp : Γ ⊢[PRAAx] prime p)
         (-(ZT.ofNat (clearCost p A M N))) := by
   have htop := rowLatticeVal_vcat_id_top p A M N hp
   have hswap := rowLatticeVal_vcat_swap p (identityMat N) A N M N hp (ipra_le_add_right N M) htop.andE₁
-  exact .andI hswap.andE₁ (zt_eq_trans (zt_eq_symm hswap.andE₂) htop.andE₂)
+  exact .andI hswap.andE₁ (ZT.eq_trans (ZT.eq_symm hswap.andE₂) htop.andE₂)
 
 theorem auxClearCost_eq_neg_rowLatticeVal (p T Z M N c : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hNM : Γ ⊢[PRAAx] le N M) :
@@ -2589,7 +2544,7 @@ theorem quotientStackMat_val_eq (p T Y Z M u c : PTm n) (hp : Γ ⊢[PRAAx] prim
   have hrankJR := hUpperJR.andE₁
   have hJR_le : Γ ⊢[PRAAx] zle (rowLatticeVal p J_R (N + c) N)
       (rowLatticeVal p DY N u - ZT.ofNat (auxClearCost p T Z M N c)) := by
-    refine zle_congr (zt_eq_refl _) ?_ hUpperJR.andE₂
+    refine zle_congr (ZT.eq_refl _) ?_ hUpperJR.andE₂
     refine ZT.derive ?_
     have ec := ZT.toZ_eq hCup_det.andE₂
     have ev := ZT.toZ_eq hCup_vm.andE₂
@@ -2961,7 +2916,7 @@ theorem fixedGainStackMat_val_eq (p T Y Z M u c : PTm n) (k : ZT n) (hp : Γ ⊢
   have hrankJkR := hUpperJkR.andE₁
   have hJkR_le : Γ ⊢[PRAAx] zle (rowLatticeVal p Jk_R (N + N) N)
       (-(ZT.ofNat (filteredCarryCost p T Y Z M u c k)) - ZT.ofNat (auxClearCost p T Z M N c)) := by
-    refine zle_congr (zt_eq_refl _) ?_ hUpperJkR.andE₂
+    refine zle_congr (ZT.eq_refl _) ?_ hUpperJkR.andE₂
     refine ZT.derive ?_
     have ec := ZT.toZ_eq hCup_det.andE₂
     have ev := ZT.toZ_eq hCup_vm.andE₂
@@ -3245,7 +3200,7 @@ theorem fixedGainStackMat_eq_quotient_of_ge_diag (p T Y Z M u c : PTm n) (k : ZT
   have hJk := fixedGainStackMat_val_eq p T Y Z M u c k hp hNM
   have hStab := filteredStackGain_eq_stabilized_of_ge_diag p T Y Z M u c k hp hrankDY hge
   have hJ := quotientStackMat_val_eq p T Y Z M u c hp hNM hrankT hrankDY
-  exact zt_eq_trans hJk.andE₂ (zt_eq_trans hStab (zt_eq_symm hJ.andE₂))
+  exact ZT.eq_trans hJk.andE₂ (ZT.eq_trans hStab (ZT.eq_symm hJ.andE₂))
 
 theorem fixedGainStackMat_stabilized_ceiling (p T Y Z M u c : PTm n) (k : ZT n)
     (hp : Γ ⊢[PRAAx] prime p) (hNM : Γ ⊢[PRAAx] le (u + c) M)
@@ -3261,7 +3216,7 @@ theorem fixedGainStackMat_stabilized_ceiling (p T Y Z M u c : PTm n) (k : ZT n)
   have hJk := fixedGainStackMat_val_eq p T Y Z M u c k hp hNM
   have hLe := filteredStackGain_le_stabilized p T Y Z M u c k hp hrankDY
   have hJ := quotientStackMat_val_eq p T Y Z M u c hp hNM hrankT hrankDY
-  exact zle_congr (zt_eq_symm hJk.andE₂) (zt_eq_symm hJ.andE₂) hLe
+  exact zle_congr (ZT.eq_symm hJk.andE₂) (ZT.eq_symm hJ.andE₂) hLe
 
 #print axioms integralRect_subMat
 #print axioms matEq_subMat

@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalDeterminantValuation
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalEigenvalueCount
 import IPRADerivations.Core.SumOrder
 
@@ -32,6 +33,7 @@ set_option maxHeartbeats 800000
 namespace LeanProofs.IPRA.Analysis.RationalLocalTiltingDescent
 
 open_ipra
+open RationalDeterminantValuation (det_val_mul_right det_val_split_mul)
 open LeanProofs.IPRA (one two inst2 subst_inst2 congrInst2 sumF sum_zero sum_succ sum_succ'
   rec2_zero rec2_succ add_le_add₂)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
@@ -104,16 +106,6 @@ private theorem subst_one {l : ℕ} (σ : Fin n → PTm l) :
     Syn.subst σ (one : PTm n) = one := by
   simp only [one, PTm.subst_succ, PTm.subst_zero]
 
-private theorem zt_eq_refl (u : ZT n) : Γ ⊢[PRAAx] u.eq u :=
-  ZT.derive rfl
-
-private theorem zt_eq_symm {u v : ZT n} (h : Γ ⊢[PRAAx] u.eq v) : Γ ⊢[PRAAx] v.eq u :=
-  ZT.derive (ZT.toZ_eq h).symm
-
-private theorem zt_eq_trans {u v w : ZT n} (h₁ : Γ ⊢[PRAAx] u.eq v) (h₂ : Γ ⊢[PRAAx] v.eq w) :
-    Γ ⊢[PRAAx] u.eq w :=
-  ZT.derive ((ZT.toZ_eq h₁).trans (ZT.toZ_eq h₂))
-
 private theorem zle_ofNat_le {a b : PTm n} (h : Γ ⊢[PRAAx] le a b) :
     Γ ⊢[PRAAx] zle (ZT.ofNat a) (ZT.ofNat b) :=
   le_congr (add_zero a).eqSymm (add_zero b).eqSymm h
@@ -128,29 +120,6 @@ private theorem ipra_le_of_add_le_add_right {a b c : PTm n}
 
 private theorem ipra_add_one (a : PTm n) : Γ ⊢[PRAAx] a + one ≐ succ a :=
   (add_succ a zero).eqTrans (congrSucc (add_zero a))
-
-private theorem det_val_mul_right {p A B m : PTm n} (hp : Γ ⊢[PRAAx] prime p)
-    (hA : Γ ⊢[PRAAx] nonzero (determinant A m)) (hB : Γ ⊢[PRAAx] nonzero (determinant B m)) :
-    Γ ⊢[PRAAx] nonzero (determinant (matMul A B m m m) m) ⋏
-      ZT.eq (value p (determinant (matMul A B m m m) m))
-        (value p (determinant A m) + value p (determinant B m)) := by
-  have hvm := value_multiply p (determinant A m) (determinant B m) hp hA hB
-  have hvc := congr_value p (determinant (matMul A B m m m) m)
-    (multiply (determinant A m) (determinant B m)) hp hvm.andE₁ (determinant_matMul A B m)
-  exact .andI hvc.andE₁ (ZT.derive ((ZT.toZ_eq hvc.andE₂).trans (ZT.toZ_eq hvm.andE₂)))
-
-private theorem det_val_split_mul {p P A B m : PTm n} (hp : Γ ⊢[PRAAx] prime p)
-    (heq : Γ ⊢[PRAAx] matEq P (matMul A B m m m) m m)
-    (hP : Γ ⊢[PRAAx] nonzero (determinant P m)) :
-    Γ ⊢[PRAAx] nonzero (determinant A m) ⋏ nonzero (determinant B m) ⋏
-      ZT.eq (value p (determinant P m)) (value p (determinant A m) + value p (determinant B m)) := by
-  have hdet := rationalEq_trans (determinant_congr_matEq P (matMul A B m m m) m heq)
-    (determinant_matMul A B m)
-  have hnzProd := nonzero_of_rationalEq hP (rationalEq_symm hdet)
-  have hnzParts := (RationalLocalSmith.nonzero_multiply_iff (determinant A m) (determinant B m)).iffMp hnzProd
-  have hvm := value_multiply p (determinant A m) (determinant B m) hp hnzParts.andE₁ hnzParts.andE₂
-  have hvc := congr_value p (determinant P m) _ hp hvm.andE₁ hdet
-  exact .andI hnzParts.andE₁ (.andI hnzParts.andE₂ (ZT.derive ((ZT.toZ_eq hvc.andE₂).trans (ZT.toZ_eq hvm.andE₂))))
 
 private theorem matSub_anti (A B M N : PTm n) :
     Γ ⊢[PRAAx] matEq (matSub B A M N) (matNeg (matSub A B M N) M N) M N := by

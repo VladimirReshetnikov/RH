@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalDeterminantValuation
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalJacobi
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalTiltingDescent
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixTraceAndProjectors
@@ -28,7 +29,7 @@ open RationalLocalJacobi (val_determinant_scaleMat_id)
 open RationalLocalModuleLength (subModLattice subModLattice_factor subModLattice_of_factor pPow
   pPow_props scaleMat_pPow_pInvPow)
 open RationalLocalTiltingDescent (integralRect_matSub)
-open private det_val_split_mul from IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalTiltingDescent
+open RationalDeterminantValuation (det_val_split_mul)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (matSub matMul_sub_left matAdd_sub_cancel)
 open RationalMatrixValuation (bound divide_integral)

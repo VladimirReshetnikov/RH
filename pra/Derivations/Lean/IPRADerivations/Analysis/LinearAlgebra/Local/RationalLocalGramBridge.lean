@@ -4,6 +4,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalDefect
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalOptimalCarry
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalDeterminantGramMatrix
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSymmetricFactorization
+import IPRADerivations.Core.IntegerEquality
 
 /-!
 # `p`-Local Row-Menu, Fixed-Gain Stack, Dominance, Cholesky, and Multilevel Gram Determinant Bridges
@@ -79,17 +80,7 @@ open RationalLocalLifting (rowLatticeVal_vcat_drop_ge_layer symmetric_cholesky_d
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-/-! ## Local ZT and Dimension-Transport Helpers -/
-
-private theorem zt_eq_refl (u : ZT n) : Γ ⊢[PRAAx] u.eq u :=
-  ZT.derive rfl
-
-private theorem zt_eq_symm {u v : ZT n} (h : Γ ⊢[PRAAx] u.eq v) : Γ ⊢[PRAAx] v.eq u :=
-  ZT.derive (ZT.toZ_eq h).symm
-
-private theorem zt_eq_trans {u v w : ZT n} (h₁ : Γ ⊢[PRAAx] u.eq v) (h₂ : Γ ⊢[PRAAx] v.eq w) :
-    Γ ⊢[PRAAx] u.eq w :=
-  ZT.derive ((ZT.toZ_eq h₁).trans (ZT.toZ_eq h₂))
+/-! ## Dimension-Transport Helpers -/
 
 private theorem det_gram_congr_dim {H B m1 m2 : PTm n} (hm : Γ ⊢[PRAAx] m1 ≐ m2) :
     Γ ⊢[PRAAx] determinant (gramMatrix H B m1) m1 ≐ determinant (gramMatrix H B m2) m2 := by
@@ -259,7 +250,7 @@ private theorem gram_floor_of_filtered_gain_split (p H B T M u c : PTm n) (k g b
   have hMon : Γ ⊢[PRAAx] zle (g + ZT.ofNat two * bnd)
       (g + ZT.ofNat two * filteredStackGain p T Y Z M u c k) := by
     ipra_zle 𝔞 two * zsl hbnd
-  exact zle_trans hMon (zle_congr (zt_eq_refl _) hSplit.andE₂.andE₂.andE₂.andE₂ hFloor)
+  exact zle_trans hMon (zle_congr (ZT.eq_refl _) hSplit.andE₂.andE₂.andE₂.andE₂ hFloor)
 
 /-- **General row-menu Gram floor (`filteredStackGain` form)**: for any dimension split `u + c ≐ m`,
 full-column-rank row menu `T : M × m`, and nonsingular `H, B : m × m`, any lower bound
@@ -286,7 +277,7 @@ theorem gram_floor_of_filtered_gain (p H B T M m u c : PTm n) (k g bnd : ZT n)
       ZT.eq (value p (determinant B N)) (value p (determinant B m)) :=
     value_det_congr_dim (A := B) (m1 := N) (m2 := m) hp hm hB
   have hg' : Γ ⊢[PRAAx] zle g (value p (determinant H N)) :=
-    zle_congr (zt_eq_refl g) (zt_eq_symm hH'.andE₂) hg
+    zle_congr (ZT.eq_refl g) (ZT.eq_symm hH'.andE₂) hg
   have hbnd' : Γ ⊢[PRAAx] zle bnd
       (filteredStackGain p T (subMat B zero zero N u) (subMat B zero u N c) M u c k) := by
     have hY_eq : Γ ⊢[PRAAx] subMat B zero zero m u ≐ subMat B zero zero N u := by
@@ -300,7 +291,7 @@ theorem gram_floor_of_filtered_gain (p H B T M m u c : PTm n) (k g bnd : ZT n)
         (filteredStackGain p T (subMat B zero zero N u) (subMat B zero u N c) M u c k) :=
       filteredStackGain_congr_YZ (p := p) (T := T) (M := M) (u := u) (c := c) (k := k)
         hY_eq hZ_eq
-    exact zle_congr (zt_eq_refl bnd) hYZ hbnd
+    exact zle_congr (ZT.eq_refl bnd) hYZ hbnd
   have hCore : Γ ⊢[PRAAx] zle (g + ZT.ofNat two * bnd)
       (value p (determinant (gramMatrix H B N) N)) :=
     gram_floor_of_filtered_gain_split p H B T M u c k g bnd hp
@@ -313,7 +304,7 @@ theorem gram_floor_of_filtered_gain (p H B T M m u c : PTm n) (k g bnd : ZT n)
     (congr_value p (determinant (gramMatrix H B N) N)
       (determinant (gramMatrix H B m) m) hp hGnz
       (rationalEq_of_eq (det_gram_congr_dim hm))).andE₂
-  exact zle_congr (zt_eq_refl (g + ZT.ofNat two * bnd)) hGeq hCore
+  exact zle_congr (ZT.eq_refl (g + ZT.ofNat two * bnd)) hGeq hCore
 
 /-- **Row-menu Gram determinant floor**: consumes separate upper bounds on `filteredRowCost` (`≤ t`)
 and `filteredCarryCost` (`≤ e`) from a rectangular full-column-rank row menu `T : M × m`
@@ -333,7 +324,7 @@ theorem gram_floor_of_row_menu (p H B T M m u c : PTm n) (k e t g : ZT n)
       (value p (determinant (gramMatrix H B m) m)) := by
   have ht' : Γ ⊢[PRAAx] zle
       (filteredRowCost p T (subMat B zero u m c) M (u + c) c) t :=
-    zle_congr (filteredRowCost_congr_args (.eqRefl _) hm.eqSymm) (zt_eq_refl _) ht
+    zle_congr (filteredRowCost_congr_args (.eqRefl _) hm.eqSymm) (ZT.eq_refl _) ht
   have hbnd : Γ ⊢[PRAAx] zle (ZT.ofNat u * k - e - t)
       (filteredStackGain p T (subMat B zero zero m u) (subMat B zero u m c) M u c k) := by
     dsimp only [filteredStackGain]
@@ -507,7 +498,7 @@ theorem filteredCarryCost_mul_right_inv (p T E Y Z M u c : PTm n) (k : ZT n)
   have hLe1 : Γ ⊢[PRAAx] le (filteredCarryCost p T Y Z M u c k) (filteredCarryCost p T1 Y1 Z1 M u c k) := by
     have hz : Γ ⊢[PRAAx] zle (ZT.ofNat (filteredCarryCost p T Y Z M u c k))
         (ZT.ofNat (filteredCarryCost p T1 Y1 Z1 M u c k)) :=
-      zle_congr (zt_eq_refl _) hU1Val.andE₂ hOpt1
+      zle_congr (ZT.eq_refl _) hU1Val.andE₂ hOpt1
     exact le_congr (LeanProofs.IPRA.add_zero _) (LeanProofs.IPRA.add_zero _) hz
   -- Direction 2: `filteredCarryCost T1 Y1 Z1 ≤ filteredCarryCost T Y Z`.
   have hC1Int : Γ ⊢[PRAAx] integralRect p C1 N M :=
@@ -573,7 +564,7 @@ theorem filteredCarryCost_mul_right_inv (p T E Y Z M u c : PTm n) (k : ZT n)
   have hLe2 : Γ ⊢[PRAAx] le (filteredCarryCost p T1 Y1 Z1 M u c k) (filteredCarryCost p T Y Z M u c k) := by
     have hz : Γ ⊢[PRAAx] zle (ZT.ofNat (filteredCarryCost p T1 Y1 Z1 M u c k))
         (ZT.ofNat (filteredCarryCost p T Y Z M u c k)) :=
-      zle_congr (zt_eq_refl _) hU0Val.andE₂ hOpt2
+      zle_congr (ZT.eq_refl _) hU0Val.andE₂ hOpt2
     exact le_congr (LeanProofs.IPRA.add_zero _) (LeanProofs.IPRA.add_zero _) hz
   exact le_antisymm hLe2 hLe1
 
@@ -632,7 +623,7 @@ theorem gram_floor_of_cholesky_diag_metric (p H B T M m u c : PTm n) (k e t g : 
   have hHnz' : Γ ⊢[PRAAx] nonzero (determinant H m) := symmetric_positive_nonzero H m hSym hPos
   have hHDEq := hInv.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁
   have hgH : Γ ⊢[PRAAx] zle g (value p (determinant H m)) :=
-    zle_congr (zt_eq_refl _) (zt_eq_symm hHDEq) hg
+    zle_congr (ZT.eq_refl _) (ZT.eq_symm hHDEq) hg
   exact .andI hHnz' (gram_floor_of_row_menu p H B T M m u c k e t g hp hm hNM hrank hHnz' hB hgH ht he)
 
 /-- **Cholesky-transformed row-menu Gram floor**: for symmetric positive-pivot `H` with `p`-integral
@@ -673,7 +664,7 @@ theorem gram_floor_of_cholesky_transformed_menu (p H B T M m u c : PTm n) (k e t
   have hGramEq := hInv.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁
   have hFloor' := gram_floor_of_row_menu p D B' T' M m u c k e t g hp hm hNM hT'rank hDnz hB'nz
     hg ht he
-  exact .andI hHBnz (zle_congr (zt_eq_refl _) hGramEq hFloor')
+  exact .andI hHBnz (zle_congr (ZT.eq_refl _) hGramEq hFloor')
 
 /-- **Multilevel layer-spanning lift Gram floor**: combines `rowLatticeVal_vcat_drop_ge_layer` with
 `gram_floor_of_row_menu` on the stacked menu `T := vcatMat T1 A M1 c_drop m`. When `A` achieves a
@@ -742,7 +733,7 @@ theorem gram_floor_of_multilevel_lift
       (t_base - ZT.ofNat c_drop * d) := by
     have hDiff : Γ ⊢[PRAAx] zle (ZT.ofNat c_drop * d)
         (rowLatticeVal p T1 M1 m - rowLatticeVal p T (M1 + c_drop) m) := by
-      refine zle_congr (zt_eq_refl _) ?_ hDrop.andE₂
+      refine zle_congr (ZT.eq_refl _) ?_ hDrop.andE₂
       refine ZT.derive ?_
       have e1 := ZT.toZ_eq hRL1
       have e2 := ZT.toZ_eq hRL2

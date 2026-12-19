@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalDeterminantValuation
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLatticeSimple
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLatticeIteration
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalDuality
@@ -27,7 +28,8 @@ open RationalDeterminantPrimeFloor (integral_nonnegative)
 open RationalLocalDuality (peDivRect_det_unimodular)
 open RationalLocalModuleLength (isModLattice subModLattice peDivRect peDivRect_congr_matEq
   peDivRect_matMul_left peDivRect_matNeg)
-open private matSub_anti det_val_split_mul from
+open RationalDeterminantValuation (det_val_split_mul)
+open private matSub_anti from
   IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalTiltingDescent
 open RationalMatrixAlgebra
 open RationalMatrixAverages (sub_of_sum)

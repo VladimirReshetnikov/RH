@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalDeterminantValuation
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLatticeResidue
 
 /-!
@@ -25,8 +26,7 @@ open RationalLocalExceptional (natVal)
 open RationalLocalInversion (localSmithInv)
 open RationalLocalModuleLength (isModLattice subModLattice subModLattice_factor subModLattice_congr_matEq
   natVal_eq_value)
-open private det_val_mul_right from
-  IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalTiltingDescent
+open RationalDeterminantValuation (det_val_mul_right)
 open RationalMatrixAlgebra
 open RationalPrimeValuation (nonzero value congr_value)
 open RationalScalarDeterminantGaussianEmbedding (determinant)

@@ -1,5 +1,6 @@
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalExceptional
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSymmetricFactorization
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalDeterminantValuation
 
 /-!
 # `p`-Local Focused Lifting, Bounded Lattice Intersections, Layer Drop, and Hadamard Metric Invariance
@@ -44,6 +45,7 @@ set_option maxHeartbeats 800000
 namespace LeanProofs.IPRA.Analysis.RationalLocalLifting
 
 open_ipra
+open RationalDeterminantValuation (det_val_of_matEq det_val_mul_right det_val_split_mul)
 open LeanProofs.IPRA (one two inst2 subst_inst2 congrInst2 sumF sum_zero sum_succ'
   rec2_zero rec2_succ)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
@@ -176,16 +178,6 @@ private theorem ipra_le_succ_cases {a b : PTm n} (h : Γ ⊢[PRAAx] le a (succ b
     Γ ⊢[PRAAx] le a b ⋎ a ≐ succ b :=
   .orE (lt_or_le a (succ b)) (.orI₁ (Order.le_of_lt_succ Prf.hyp0)) (.orI₂ (le_antisymm h.wk Prf.hyp0))
 
-private theorem zt_eq_refl (u : ZT n) : Γ ⊢[PRAAx] u.eq u :=
-  ZT.derive rfl
-
-private theorem zt_eq_symm {u v : ZT n} (h : Γ ⊢[PRAAx] u.eq v) : Γ ⊢[PRAAx] v.eq u :=
-  ZT.derive (ZT.toZ_eq h).symm
-
-private theorem zt_eq_trans {u v w : ZT n} (h₁ : Γ ⊢[PRAAx] u.eq v) (h₂ : Γ ⊢[PRAAx] v.eq w) :
-    Γ ⊢[PRAAx] u.eq w :=
-  ZT.derive ((ZT.toZ_eq h₁).trans (ZT.toZ_eq h₂))
-
 private theorem subst_zle {l : ℕ} (σ : Fin n → PTm l) (u v : ZT n) :
     Fm.subst (zle u v) σ = zle (ZT.subst σ u) (ZT.subst σ v) := by
   simp only [zle, subst_le, PTm.subst_add, ZT.subst]
@@ -269,34 +261,6 @@ private theorem local_natVal_eq_value {p x : PTm n} (hp : Γ ⊢[PRAAx] prime p)
   simp only [natVal, ZT.toZ, ZT.ofNat, Q.mk_add, Q.mk_zero, map_add, map_zero, _root_.sub_zero] at e ⊢
   linear_combination -e
 
-private theorem det_val_of_matEq {p A B m : PTm n} (hp : Γ ⊢[PRAAx] prime p)
-    (heq : Γ ⊢[PRAAx] matEq A B m m) (hB : Γ ⊢[PRAAx] nonzero (determinant B m)) :
-    Γ ⊢[PRAAx] nonzero (determinant A m) ⋏ ZT.eq (value p (determinant A m)) (value p (determinant B m)) :=
-  congr_value p (determinant A m) (determinant B m) hp hB (determinant_congr_matEq A B m heq)
-
-private theorem det_val_mul_right {p A B m : PTm n} (hp : Γ ⊢[PRAAx] prime p)
-    (hA : Γ ⊢[PRAAx] nonzero (determinant A m)) (hB : Γ ⊢[PRAAx] nonzero (determinant B m)) :
-    Γ ⊢[PRAAx] nonzero (determinant (matMul A B m m m) m) ⋏
-      ZT.eq (value p (determinant (matMul A B m m m) m))
-        (value p (determinant A m) + value p (determinant B m)) := by
-  have hvm := value_multiply p (determinant A m) (determinant B m) hp hA hB
-  have hvc := congr_value p (determinant (matMul A B m m m) m)
-    (multiply (determinant A m) (determinant B m)) hp hvm.andE₁ (determinant_matMul A B m)
-  exact .andI hvc.andE₁ (ZT.derive ((ZT.toZ_eq hvc.andE₂).trans (ZT.toZ_eq hvm.andE₂)))
-
-private theorem det_val_split_mul {p P A B m : PTm n} (hp : Γ ⊢[PRAAx] prime p)
-    (heq : Γ ⊢[PRAAx] matEq P (matMul A B m m m) m m)
-    (hP : Γ ⊢[PRAAx] nonzero (determinant P m)) :
-    Γ ⊢[PRAAx] nonzero (determinant A m) ⋏ nonzero (determinant B m) ⋏
-      ZT.eq (value p (determinant P m)) (value p (determinant A m) + value p (determinant B m)) := by
-  have hdet := rationalEq_trans (determinant_congr_matEq P (matMul A B m m m) m heq)
-    (determinant_matMul A B m)
-  have hnzProd := nonzero_of_rationalEq hP (rationalEq_symm hdet)
-  have hnzParts := (RationalLocalSmith.nonzero_multiply_iff (determinant A m) (determinant B m)).iffMp hnzProd
-  have hvm := value_multiply p (determinant A m) (determinant B m) hp hnzParts.andE₁ hnzParts.andE₂
-  have hvc := congr_value p (determinant P m) _ hp hvm.andE₁ hdet
-  exact .andI hnzParts.andE₁ (.andI hnzParts.andE₂ (ZT.derive ((ZT.toZ_eq hvc.andE₂).trans (ZT.toZ_eq hvm.andE₂))))
-
 private theorem unimodular_symm {p A B m : PTm n} (hu : Γ ⊢[PRAAx] unimodular p A B m) :
     Γ ⊢[PRAAx] unimodular p B A m :=
   .andI hu.andE₂.andE₁ (.andI hu.andE₁ (.andI hu.andE₂.andE₂.andE₂ hu.andE₂.andE₂.andE₁))
@@ -362,7 +326,7 @@ private theorem neg_one_pow_val (p m : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
       simpa only [invFm, p₁, Fm.subst_and, subst_nonzero, ZT.subst_eq, subst_value,
         subst_power, subst_negative, subst_scalarOne, ZT.subst_ofNat, PTm.subst_zero,
         Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using
-        Prf.andI hc.andE₁ (zt_eq_trans hc.andE₂ hv1.andE₂)
+        Prf.andI hc.andE₁ (ZT.eq_trans hc.andE₂ hv1.andE₂)
     · let Δ := invFm :: Γ.map Fm.shift
       have hp₁ : Δ ⊢[PRAAx] prime p₁ := by
         simpa only [Δ, p₁, Fm.shift, subst_prime, Syn.shift] using hp.shift.wk
@@ -371,7 +335,7 @@ private theorem neg_one_pow_val (p m : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
       have hv1 := value_one p₁ hp₁
       have hneg := value_negative p₁ scalarOne hp₁ hv1.andE₁
       have hneg0 : Δ ⊢[PRAAx] ZT.eq (value p₁ (negative scalarOne)) (ZT.ofNat zero) :=
-        zt_eq_trans hneg.andE₂ hv1.andE₂
+        ZT.eq_trans hneg.andE₂ hv1.andE₂
       have hvm := value_multiply p₁ (power (negative scalarOne) (var 0)) (negative scalarOne)
         hp₁ ih.andE₁ hneg.andE₁
       have hvc := congr_value p₁ (power (negative scalarOne) (succ (var 0)))
@@ -439,7 +403,7 @@ private theorem diagValSum_mono_subprefix (p A m k1 k2 : PTm n) (hp : Γ ⊢[PRA
       have hk0 : (le k1 zero :: le zero m :: Γ) ⊢[PRAAx] k1 ≐ zero := ipra_le_zero_eq Prf.hyp0
       have hz := zle_refl (Γ := le k1 zero :: le zero m :: Γ) (diagValSum p A zero)
       have heq := diagValSum_congr_k (p := p) (A := A) hk0.eqSymm
-      have hres := zle_congr heq (zt_eq_refl _) hz
+      have hres := zle_congr heq (ZT.eq_refl _) hz
       simpa only [invFm, p₁, A₁, m₁, k₁, Fm.subst_imp, subst_le, subst_zle, subst_diagValSum,
         Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using hres
     · refine .impI (.impI ?_)
@@ -472,7 +436,7 @@ private theorem diagValSum_mono_subprefix (p A m k1 k2 : PTm n) (hp : Γ ⊢[PRA
         · have heq : ((k₁ ≐ succ (var 0)) :: Δ) ⊢[PRAAx]
               ZT.eq (diagValSum p₁ A₁ k₁) (diagValSum p₁ A₁ (succ (var 0))) :=
             diagValSum_congr_k (p := p₁) (A := A₁) Prf.hyp0
-          exact zle_congr (zt_eq_symm heq) (zt_eq_refl _) (zle_refl _)
+          exact zle_congr (ZT.eq_symm heq) (ZT.eq_refl _) (zle_refl _)
       simpa only [invFm, p₁, A₁, m₁, k₁, Fm.subst_imp, subst_le, subst_zle, subst_diagValSum,
         Syn.subst_var, Syn.repl_zero, subst_repl_shift, PTm.subst_succ] using hgoal
   have hit : Γ ⊢[PRAAx] le k2 m ⟶ le k1 k2 ⟶ zle (diagValSum p A k1) (diagValSum p A k2) := by
@@ -598,7 +562,7 @@ theorem determinant_size_zero (p A : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
       ZT.eq (value p (determinant A zero)) (ZT.ofNat zero) := by
   have hv1 := value_one p hp
   have hc := congr_value p (determinant A zero) scalarOne hp hv1.andE₁ (empty_determinant A)
-  exact .andI hc.andE₁ (zt_eq_trans hc.andE₂ hv1.andE₂)
+  exact .andI hc.andE₁ (ZT.eq_trans hc.andE₂ hv1.andE₂)
 
 /-- Right cancellation by an invertible square matrix `B`: if `A · B ~ 0` and `det B ≠ 0`, then `A ~ 0`. -/
 theorem matMul_eq_zero_cancel_right (p A B M N : PTm n) (hp : Γ ⊢[PRAAx] prime p)
@@ -722,7 +686,7 @@ theorem diagValSum_tail_ge_mul (p A m u c : PTm n) (d : ZT n) (hp : Γ ⊢[PRAAx
     rw [toZ_diagValSum_zero, ZT.toZ_ofNat]
     simp only [Q.mk_zero, map_zero]
   have huNN : Γ ⊢[PRAAx] zle (ZT.ofNat zero) (diagValSum p A u) :=
-    zle_congr hz0 (zt_eq_refl _) huNN0
+    zle_congr hz0 (ZT.eq_refl _) huNN0
   have hSplit := diagValSum_split_tail_ge_mul p A m u c d hp huc hTail
   have hTop := diagValSum_mono_prefix p A m (u + c) hp huc hA
   have hSum := zle_add huNN (zle_refl (ZT.ofNat c * d))
@@ -731,7 +695,7 @@ theorem diagValSum_tail_ge_mul (p A m u c : PTm n) (d : ZT n) (hp : Γ ⊢[PRAAx
     rw [ZT.toZ_add, ZT.toZ_ofNat]
     simp only [Q.mk_zero, map_zero]
     ring
-  exact zle_trans (zle_congr hL (zt_eq_refl _) hSum) (zle_trans hSplit hTop)
+  exact zle_trans (zle_congr hL (ZT.eq_refl _) hSum) (zle_trans hSplit hTop)
 
 /-! ## Section 1: Focused Lifting Lemma & Full-Rank Defect Vanishing -/
 
@@ -868,7 +832,7 @@ theorem focused_lifting_defect_le (p T Y Z W M u c : PTm n) (hp : Γ ⊢[PRAAx] 
     rw [ZT.toZ_add, ZT.toZ_ofNat]
     simp only [LeanProofs.IPRA.Q.mk_zero, map_zero]
     ring
-  exact zle_congr hL (zt_eq_symm hSplit.andE₂.andE₂) hAdd
+  exact zle_congr hL (ZT.eq_symm hSplit.andE₂.andE₂) hAdd
 
 /-- **Rectangular focused lifting lemma**: if `W : P × M` (`c ≤ P`) is a `p`-integral annihilator
 of `T · Y` such that `(W · T) · Z` (`P × c`) has full `p`-local column rank `c`, left-reducing `W`
@@ -907,7 +871,7 @@ theorem focused_lifting_rect_defect_le (p T Y Z W P M u c : PTm n) (hp : Γ ⊢[
   have hW'TZnz := (det_val_of_matEq hp hR_eq hRdet.andE₁).andE₁
   have hW'TZval := (det_val_of_matEq hp hR_eq hRdet.andE₁).andE₂
   have hLift := focused_lifting_defect_le p T Y Z W' M u c hp hNM hrankT hB hW'Int hW'TZint hW'TY0 hW'TZnz
-  exact zle_congr (zt_eq_refl _) (zt_eq_trans hW'TZval hRdet.andE₂) hLift
+  exact zle_congr (ZT.eq_refl _) (ZT.eq_trans hW'TZval hRdet.andE₂) hLift
 
 /-- **Focused lifting defect budget**: combines `focused_lifting_defect_le` with
 `filtered_stack_defect_eq` and `rowLatticeVal_antitone` on `T · Y` vs `D · Y`, yielding the
@@ -944,7 +908,7 @@ theorem focused_lifting_defect_budget (p T Y Z W M u c : PTm n) (hp : Γ ⊢[PRA
       have ef := ZT.toZ_eq hFilt.andE₂.andE₂.andE₂
       simp only [ZT.toZ_sub, ZT.toZ_add] at ef ⊢
       linear_combination ef
-    exact zle_congr (zt_eq_refl _) hEqR hSum
+    exact zle_congr (ZT.eq_refl _) hEqR hSum
   have hAnti := (rowLatticeVal_antitone p (matMul D Y N N u) (matMul T Y M N u)
       (RationalLocalLattice.filteredRowBasisCoord p T Z M N c) N M u hp
       (ipra_le_add_right u c) (le_trans (ipra_le_add_right u c) hNM)
@@ -977,7 +941,7 @@ theorem filtered_defect_zero_of_full_rank (p T Y Z M u c : PTm n) (hp : Γ ⊢[P
   have hRBInt : Γ ⊢[PRAAx] integralRect p RB N N := integralRect_matMul p CB TB N M N hp hCBInt hTBInt
   have hRBdet := rowBasis_det_val p TB M N hp hNM hrankTB
   have hRB0 : Γ ⊢[PRAAx] ZT.eq (value p (determinant RB N)) (ZT.ofNat zero) :=
-    zt_eq_trans hRBdet.andE₂ hTB0
+    ZT.eq_trans hRBdet.andE₂ hTB0
   have hRBuni := unimodular_of_det_val_zero p RB N hp hRBInt hRBdet.andE₁ hRB0
   let RBinv := localSmithInv p RB N
   have hRBinvInt : Γ ⊢[PRAAx] integralRect p RBinv N N := hRBuni.andE₂.andE₁
@@ -1031,7 +995,7 @@ theorem filtered_defect_zero_of_full_rank (p T Y Z M u c : PTm n) (hp : Γ ⊢[P
   have hLift := focused_lifting_defect_le p T Y Z W M u c hp hNM hrankT hB hWInt hWTZint hWTY0 hWTZval.andE₁
   have hFilt := filtered_stack_defect_eq p T Y Z M u c hp hNM hrankT hB
   have hUb : Γ ⊢[PRAAx] zle (value p (determinant (matMul K Z c N c) c)) (ZT.ofNat zero) :=
-    zle_congr (zt_eq_refl _) (zt_eq_trans hWTZval.andE₂ hIdc.andE₂) hLift
+    zle_congr (ZT.eq_refl _) (ZT.eq_trans hWTZval.andE₂ hIdc.andE₂) hLift
   exact .andI hrankT (zle_antisymm hUb hFilt.andE₂.andE₂.andE₁)
 
 /-! ## Section 2: Noether Second Isomorphism & Bounded `k`-Fold Lattice Intersections -/
@@ -1416,7 +1380,7 @@ theorem latticeInter_integral_and_subadd (p A B N : PTm n) (hp : Γ ⊢[PRAAx] p
   have hSumDet := rowBasis_det_val p S (N + N) N hp (ipra_le_add_right N N) hNoether.andE₂.andE₁
   have hSumNN0 := integral_nonnegative p (rowBasis p S (N + N) N) N hp (integralMatrix_of_integralRect hSBasisInt)
   have hSumNN : Γ ⊢[PRAAx] zle (ZT.ofNat zero) (rowLatticeVal p S (N + N) N) :=
-    zle_congr (zt_eq_refl _) hSumDet.andE₂ hSumNN0
+    zle_congr (ZT.eq_refl _) hSumDet.andE₂ hSumNN0
   have hSub := zle_add (zle_refl (value p (determinant W N))) hSumNN
   have hL : Γ ⊢[PRAAx] ZT.eq (value p (determinant W N) + ZT.ofNat zero) (value p (determinant W N)) := by
     refine ZT.derive ?_
@@ -1540,9 +1504,9 @@ private theorem latticeInterSeq_basic (p seqMat k t N : PTm n) (hp : Γ ⊢[PRAA
             have hc := congr_value p (determinant (latticeInterSeq p seqMat zero N) N)
               (determinant (identityMat N) N) hp0 hIdDet.andE₁
               (rationalEq_of_eq (by ipra_congr (determinant (var 0) (var 1) : PTm 2) with [h0eq, .eqRefl N] using [subst_determinant]))
-            exact zt_eq_trans hc.andE₂ hIdDet.andE₂
-          exact zt_eq_trans h1 h2
-        exact le_antisymm (le_of_zle_ofNat (zle_congr (zt_eq_symm hv) (zt_eq_refl _) (zle_refl (ZT.ofNat zero)))) (zero_le _)
+            exact ZT.eq_trans hc.andE₂ hIdDet.andE₂
+          exact ZT.eq_trans h1 h2
+        exact le_antisymm (le_of_zle_ofNat (zle_congr (ZT.eq_symm hv) (ZT.eq_refl _) (zle_refl (ZT.ofNat zero)))) (zero_le _)
       have hSum0 := sum_zero (Γ := le zero k :: Γ) natDetValBody (pairT p (pairT seqMat N))
       have hLe := le_congr hWnat.eqSymm hSum0.eqSymm (le_refl zero)
       simpa only [stepInvFm, p₁, S₁, k₁, N₁, Fm.subst_imp, Fm.subst_and, subst_le,
@@ -1598,7 +1562,7 @@ private theorem latticeInterSeq_basic (p seqMat k t N : PTm n) (hp : Γ ⊢[PRAA
           (ZT.ofNat (natVal p₁ (determinant (latticeInterSeq p₁ S₁ (succ (var 0)) N₁) N₁)))
           (ZT.ofNat (ap2 (sumF natDetValBody) (var 0) (pairT p₁ (pairT S₁ N₁)) +
             natVal p₁ (determinant (entry S₁ (var 0)) N₁))) := by
-        have h1 := zle_congr (zt_eq_symm (zt_eq_trans hvL hW'Eq)) (zt_eq_refl _) hSub.andE₂.andE₂.andE₂.andE₂
+        have h1 := zle_congr (ZT.eq_symm (ZT.eq_trans hvL hW'Eq)) (ZT.eq_refl _) hSub.andE₂.andE₂.andE₂.andE₂
         have h2 := zle_add (zle_ofNat_le hih.andE₂.andE₂) (zle_refl (ZT.ofNat (natVal p₁ (determinant (entry S₁ (var 0)) N₁))))
         have h2' : Δ ⊢[PRAAx] zle
             (value p₁ (determinant (latticeInterSeq p₁ S₁ (var 0) N₁) N₁) +
@@ -1663,7 +1627,7 @@ theorem latticeInterSeq_props (p seqMat k N : PTm n) (hp : Γ ⊢[PRAAx] prime p
   have hvW := local_natVal_eq_value hp (determinant_integral p W N hp (integralMatrix_of_integralRect hMainAt.andE₁))
   have hZleBound : Γ ⊢[PRAAx] zle (value p (determinant W N))
       (ZT.ofNat (ap2 (sumF natDetValBody) k (pairT p (pairT seqMat N)))) :=
-    zle_congr hvW (zt_eq_refl _) (zle_ofNat_le hMainAt.andE₂.andE₂)
+    zle_congr hvW (ZT.eq_refl _) (zle_ofNat_le hMainAt.andE₂.andE₂)
   let p₁ := Syn.shift p; let S₁ := Syn.shift seqMat; let k₁ := Syn.shift k; let N₁ := Syn.shift N
   have hAllCov : Γ ⊢[PRAAx] .all (lt (var 0) k₁ ⟶
       integralRect p₁
@@ -1893,7 +1857,7 @@ private theorem smithS_topLeft_diag_val (p T M u c : PTm n) (hp : Γ ⊢[PRAAx] 
         subst_diagValSum, subst_subMat, ConciseIPRA.PTm.subst_zero, Syn.subst_var, Syn.inst_zero,
         Syn.subst_inst_shift] using hall.allE u
     exact Prf.impE hi (le_refl u)
-  exact .andI hS_prod.andE₁ (zt_eq_trans hS_prod.andE₂ hS_diagEq)
+  exact .andI hS_prod.andE₁ (ZT.eq_trans hS_prod.andE₂ hS_diagEq)
 
 /-- **Multilevel colength drop from a tail block**: stacking `A` (`c × (u + c)`) below a
 `p`-integral full-column-rank matrix `T` (`M × (u + c)`, `u + c ≤ M`), let `L, S, R` be the Smith
@@ -2133,7 +2097,7 @@ theorem rowLatticeVal_vcat_drop_of_nearId_tail (p T A P M u c : PTm n) (hp : Γ 
     have e2 := ZT.toZ_eq hIdDet.andE₂
     simp only [ZT.toZ_add, ZT.toZ_ofNat, Q.mk_zero, map_zero] at e2 ⊢
     linear_combination e1 + e2
-  exact .andI hTail.andE₁ (zle_congr (zt_eq_refl _) hR hTail.andE₂)
+  exact .andI hTail.andE₁ (zle_congr (ZT.eq_refl _) hR hTail.andE₂)
 
 /-- **Multilevel layer-spanning colength drop (`≥ c · d`)**: if the last `c` Smith invariant
 factors `(smithS p T M (u + c))_{u+j, u+j}` (`j < c`) each have valuation `≥ d`, and appending
@@ -2484,7 +2448,7 @@ theorem symmetric_cholesky_metricTransform_invariance (p T H B M m : PTm n) (hp 
     have hNeg : Γ ⊢[PRAAx] zle (-(ZT.ofNat (pivotDenValSum p H m))) (ZT.ofNat zero) := by
       change Γ ⊢[PRAAx] le (zero + zero) (zero + pivotDenValSum p H m)
       exact le_congr (ipra_zero_add zero).eqSymm (ipra_zero_add _).eqSymm (zero_le (pivotDenValSum p H m))
-    exact zle_congr (zt_eq_symm hShift.andE₂.andE₁) (zt_eq_refl _) hNeg
+    exact zle_congr (ZT.eq_symm hShift.andE₂.andE₁) (ZT.eq_refl _) hNeg
   have hUni := unimodular_of_det_val_zero p L m hp hLInt hShift.andE₁ hLZero
   have hInv := metricTransform_local_invariance p T H B L Linv M m hp hmM hUni hrank
     hShift.andE₂.andE₂.andE₁ hB

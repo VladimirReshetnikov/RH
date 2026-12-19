@@ -2,6 +2,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalBorderForm
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalRowPartition
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSylvester
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixTraceAndProjectors
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalDeterminantValuation
 
 /-!
 # Jacobi Complementary Minors, Primitive Saturation, and Orthogonal Unimodular Bases
@@ -109,14 +110,7 @@ open RationalLocalExceptional (matMul_add_left matMul_add_right matMul_neg_left 
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-/-! ## Private Arithmetic, `ZT`, and Submatrix Helpers -/
-
-private theorem zt_eq_refl (u : ZT n) : Γ ⊢[PRAAx] u.eq u :=
-  ZT.derive rfl
-
-private theorem zt_eq_trans {u v w : ZT n} (h₁ : Γ ⊢[PRAAx] u.eq v) (h₂ : Γ ⊢[PRAAx] v.eq w) :
-    Γ ⊢[PRAAx] u.eq w :=
-  ZT.derive ((ZT.toZ_eq h₁).trans (ZT.toZ_eq h₂))
+/-! ## Private Arithmetic and Submatrix Helpers -/
 
 private theorem ipra_add_lt_add_left {a b c : PTm n} (h : Γ ⊢[PRAAx] lt b c) :
     Γ ⊢[PRAAx] lt (a + b) (a + c) :=
@@ -176,31 +170,16 @@ theorem det_val_mul_right {p A B m : PTm n}
     (hB : Γ ⊢[PRAAx] nonzero (determinant B m)) :
     Γ ⊢[PRAAx] nonzero (determinant (matMul A B m m m) m) ⋏
       ZT.eq (value p (determinant (matMul A B m m m) m))
-        (value p (determinant A m) + value p (determinant B m)) := by
-  have hdetEq := determinant_matMul (Γ := Γ) A B m
-  have hmul := value_multiply p (determinant A m) (determinant B m) hp hA hB
-  have hc := congr_value p (determinant (matMul A B m m m) m)
-    (multiply (determinant A m) (determinant B m)) hp hmul.andE₁ hdetEq
-  refine .andI hc.andE₁ (ZT.derive ?_)
-  have e1 := ZT.toZ_eq hc.andE₂
-  have e2 := ZT.toZ_eq hmul.andE₂
-  rw [e1, e2]
+        (value p (determinant A m) + value p (determinant B m)) :=
+  RationalDeterminantValuation.det_val_mul_right hp hA hB
 
 theorem det_val_split_mul {p A B C m : PTm n} (hp : Γ ⊢[PRAAx] prime p)
     (heq : Γ ⊢[PRAAx] matEq A (matMul B C m m m) m m)
     (hA : Γ ⊢[PRAAx] nonzero (determinant A m)) :
     Γ ⊢[PRAAx] (nonzero (determinant B m) ⋏ nonzero (determinant C m)) ⋏
       ZT.eq (value p (determinant A m)) (value p (determinant B m) + value p (determinant C m)) := by
-  have hdetEq := rationalEq_trans (determinant_congr_matEq A (matMul B C m m m) m heq)
-    (determinant_matMul (Γ := Γ) B C m)
-  have hnzProd : Γ ⊢[PRAAx] nonzero (multiply (determinant B m) (determinant C m)) :=
-    nonzero_of_rationalEq hA (rationalEq_symm hdetEq)
-  have hnzBC : Γ ⊢[PRAAx] nonzero (determinant B m) ⋏ nonzero (determinant C m) :=
-    (nonzero_multiply_iff (determinant B m) (determinant C m)).iffMp hnzProd
-  have hvm := value_multiply p (determinant B m) (determinant C m) hp hnzBC.andE₁ hnzBC.andE₂
-  have hc := congr_value p (determinant A m)
-    (multiply (determinant B m) (determinant C m)) hp hvm.andE₁ hdetEq
-  exact .andI hnzBC (zt_eq_trans hc.andE₂ hvm.andE₂)
+  have split := RationalDeterminantValuation.det_val_split_mul hp heq hA
+  exact .andI (.andI split.andE₁ split.andE₂.andE₁) split.andE₂.andE₂
 
 /-! ## Section 0: Block Matrix Algebra, Jacobi Complementary Minors, and Hyperbolic Border Swap -/
 
@@ -388,7 +367,7 @@ theorem val_determinant_scaleMat_id (p s m : PTm n) (hp : Γ ⊢[PRAAx] prime p)
   have hPow := value_power p s m hp hs
   have hc := congr_value p (determinant (scaleMat s (identityMat m) m m) m) (power s m) hp
     hPow.andE₁ hDet
-  exact .andI hc.andE₁ (zt_eq_trans hc.andE₂ hPow.andE₂)
+  exact .andI hc.andE₁ (ZT.eq_trans hc.andE₂ hPow.andE₂)
 
 /-- Restrict a matrix product to any consecutive rows, using the given
 representatives for those rows on the left and on the right. -/
@@ -1267,7 +1246,7 @@ theorem colSatVal_nonneg_of_integral (p F π σ : PTm n) (hp : Γ ⊢[PRAAx] pri
   have hDet := colSatFactor_det_val p F π σ hp hσπ hrank
   have hNonneg := integral_nonnegative p (colSatFactor p F π σ) σ hp
     (integralMatrix_of_integralRect (colSatFactor_integral p F π σ hp hσπ hF))
-  exact zle_congr (zt_eq_refl _) hDet.andE₂ hNonneg
+  exact zle_congr (ZT.eq_refl _) hDet.andE₂ hNonneg
 
 /-- Left multiplication by a `p`-integral matrix can only shrink the preimage lattice (hence
 increase `colSatVal`): if `P * F` has full column rank, `colSatVal p F ≤ colSatVal p (P * F)`. -/

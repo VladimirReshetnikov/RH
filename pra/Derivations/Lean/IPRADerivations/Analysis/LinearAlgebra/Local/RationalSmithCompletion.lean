@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalDeterminantValuation
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalDefect
 
 /-! # Completing a rectangular matrix with no local loss
@@ -24,7 +25,7 @@ open RationalLocalInversion (ratSmithL ratSmithLinv rat_local_smith_unimodular_l
 open RationalLocalLattice (hasFullColRank rowLatticeVal rowBasis rowBasisSpan
   rowBasis_span_eq rowBasis_det_val matMul_hcat_blockDiag)
 open RationalLocalDefect (integralRect_subMat matEq_hcat_subMat)
-open private det_val_mul_right from IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalDefect
+open RationalDeterminantValuation (det_val_mul_right)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

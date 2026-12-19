@@ -1,4 +1,5 @@
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalJacobi
+import IPRADerivations.Core.IntegerEquality
 
 /-!
 # Complementary-Lattice Jacobi Discriminants and Isotropic Retraction Stabilization
@@ -87,7 +88,7 @@ open RationalLocalJacobi (subMat_congr integralRect_dim_congr matEq_of_eq subMat
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-/-! ## Private Arithmetic, `ZT`, `matNeg`, and `scaleMat` Helpers -/
+/-! ## Private Arithmetic, `matNeg`, and `scaleMat` Helpers -/
 
 private theorem ipra_zero_add (b : PTm n) : Γ ⊢[PRAAx] zero + b ≐ b := zero_add b
 private theorem ipra_add_zero (a : PTm n) : Γ ⊢[PRAAx] a + zero ≐ a := add_zero a
@@ -95,13 +96,6 @@ private theorem ipra_le_add_right (a b : PTm n) : Γ ⊢[PRAAx] le a (a + b) :=
   LeanProofs.IPRA.le_add_right a b
 private theorem ipra_le_add_left (a b : PTm n) : Γ ⊢[PRAAx] le a (b + a) :=
   LeanProofs.IPRA.le_add_left a b
-
-private theorem zt_eq_refl (u : ZT n) : Γ ⊢[PRAAx] u.eq u := ZT.derive rfl
-private theorem zt_eq_symm {u v : ZT n} (h : Γ ⊢[PRAAx] u.eq v) : Γ ⊢[PRAAx] v.eq u :=
-  ZT.derive (ZT.toZ_eq h).symm
-private theorem zt_eq_trans {u v w : ZT n} (h₁ : Γ ⊢[PRAAx] u.eq v) (h₂ : Γ ⊢[PRAAx] v.eq w) :
-    Γ ⊢[PRAAx] u.eq w :=
-  ZT.derive ((ZT.toZ_eq h₁).trans (ZT.toZ_eq h₂))
 
 private theorem zt_two_mul_add (u : ZT n) : Γ ⊢[PRAAx] (ZT.ofNat two * u).eq (u + u) := by
   refine ZT.derive ?_
@@ -1131,7 +1125,7 @@ theorem colSatVal_retracted_le_stabilized (p J U D F π r k : PTm n) (hp : Γ �
     dsimp only [a_ret] at e1 e3 e4 ⊢
     simp only [ZT.toZ_add] at e1 ⊢
     rw [e1, e2, e3, e4]
-  have hAddF := zle_add (zle_congr (zt_eq_refl (ZT.ofNat zero)) hValDiff hNonneg)
+  have hAddF := zle_add (zle_congr (ZT.eq_refl (ZT.ofNat zero)) hValDiff hNonneg)
     (zle_refl (colSatVal p F_ret π k))
   have hL : Γ ⊢[PRAAx] ZT.eq (ZT.ofNat zero + colSatVal p F_ret π k) (colSatVal p F_ret π k) := by
     refine ZT.derive ?_
@@ -1266,7 +1260,7 @@ theorem jacobi_retracted (p J Jinv U D F n' l P c r k τ ρ : PTm n)
   have hWide := det_wide_gram_border_val p J U D F P c π r k ρ hp hJsym hUU hUD hUF hUP hG
   have hJPD := jacobi_perp_discriminant_of_det_nz p J Jinv W n' l P c N_W τ ρ hp hJsym hJ hn hWn hc hWide.andE₁
   exact .andI hJPD.andE₁ (.andI hJPD.andE₂.andE₁
-    (zt_eq_trans hJPD.andE₂.andE₂ hWide.andE₂))
+    (ZT.eq_trans hJPD.andE₂.andE₂ hWide.andE₂))
 
 /-- Integral retracted upper bound combining `jacobi_retracted`, `gram_retract_border`,
 and `colSatVal_retracted_le_stabilized`: under `p`-integrality of `U`, `D`,
@@ -1313,8 +1307,8 @@ theorem jacobi_retracted_val_upper (p J Jinv U D F n' l P c r k τ ρ : PTm n)
   have hLeVal := colSatVal_retracted_le_stabilized p J U D F π r k hp hUInt hDInt
     (ipra_le_add_right N_W τ) hJac.andE₁ hrankRet
   have hTwo : Γ ⊢[PRAAx] zle (ZT.ofNat two * colSatVal p F_ret π k) (ZT.ofNat two * colSatVal p W π N_W) :=
-    zle_congr (zt_eq_symm (zt_two_mul_add (colSatVal p F_ret π k)))
-      (zt_eq_symm (zt_two_mul_add (colSatVal p W π N_W))) (zle_add hLeVal hLeVal)
+    zle_congr (ZT.eq_symm (zt_two_mul_add (colSatVal p F_ret π k)))
+      (ZT.eq_symm (zt_two_mul_add (colSatVal p W π N_W))) (zle_add hLeVal hLeVal)
   have hSum : Γ ⊢[PRAAx] zle
       (value p (determinant (perpMat J P n' c π τ ρ) τ) +
         (ZT.ofNat two * colSatVal p F_ret π k + ZT.ofNat ρ * value p c))
@@ -1322,6 +1316,6 @@ theorem jacobi_retracted_val_upper (p J Jinv U D F n' l P c r k τ ρ : PTm n)
         (ZT.ofNat two * colSatVal p W π N_W + ZT.ofNat ρ * value p c)) :=
     zle_add (zle_refl (value p (determinant (perpMat J P n' c π τ ρ) τ)))
       (zle_add hTwo (zle_refl (ZT.ofNat ρ * value p c)))
-  exact .andI hrankRet (zle_congr (zt_eq_refl _) hJac.andE₂.andE₂ hSum)
+  exact .andI hrankRet (zle_congr (ZT.eq_refl _) hJac.andE₂.andE₂ hSum)
 
 end LeanProofs.IPRA.Analysis.RationalLocalJacobiRetraction
