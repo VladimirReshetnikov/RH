@@ -12,21 +12,18 @@ open_ipra
 open RationalFiniteSum (term sum termwiseEq sum_ext)
 open RationalArgmin (rationalEq rationalLE subst_rationalEq rationalLE_congr)
 open RationalArithmetic (multiply subst_multiply)
-open RationalDivision (positive divide subst_divide positive_nonzero multiply_divide_cancel
+open RationalDivision (divide subst_divide multiply_divide_cancel
   multiply_one_left multiply_one_right rationalEq_recode rationalEq_of_eq rationalEq_symm rationalEq_trans)
 open RationalPositiveDefiniteInverse (rational_weighted_cauchy_schwarz weightedSqBody weightedDivSqBody
   dotProdBody)
 open RationalGaussianEmbedding (scalarZero scalarOne subst_scalarOne)
-open GaussianRationalSyntheticBounds (natCode)
-open private positive_natCode_one from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
+open RationalRepresentationOrder (scalar_one_positive scalar_one_nonzero)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem divide_one (a : PTm n) : Γ ⊢[PRAAx] rationalEq (divide a scalarOne) a := by
-  have nz := positive_nonzero (positive_natCode_one (Γ := Γ) (n := n))
   have e := (multiply_one_right (Γ := Γ) (divide a scalarOne)).eqSymm.eqTrans
-    (multiply_divide_cancel a scalarOne nz)
+    (multiply_divide_cancel a scalarOne scalar_one_nonzero)
   exact rationalEq_trans (rationalEq_symm (rationalEq_recode _))
     (rationalEq_trans (rationalEq_of_eq e) (rationalEq_recode _))
 
@@ -59,7 +56,7 @@ theorem cauchy (a b : PTm 2) (N x : PTm n) :
     ipra_enter [hi] using [RationalDivision.subst_positive,subst_inst2]
     unfold inst2
     rw [subst_scalarOne]
-    exact positive_natCode_one)
+    exact scalar_one_positive)
   have u := weighted_sq (Γ := Γ) a N x
   have v := weighted_div (Γ := Γ) b N x
   exact .andI (rationalLE_congr (.eqRefl _) u h.andE₁) (.andI

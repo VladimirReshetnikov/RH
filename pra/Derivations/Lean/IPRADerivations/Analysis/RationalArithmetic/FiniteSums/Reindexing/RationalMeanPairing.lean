@@ -35,10 +35,7 @@ open RationalSumLinearity (scaledBody)
 open RationalDivision (reciprocal positive_nonzero multiply_reciprocal_left subst_reciprocal
   rationalEq_trans rationalEq_symm)
 open RationalAlgebra (multiply_associative)
-open RationalOrthogonalBasis (positive_of_le_pos rationalLE_of_rationalEq)
-open GaussianRationalSyntheticBounds (natCode_order)
-open private positive_natCode_one from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
+open RationalRepresentationOrder (positive_natCode_of_pos)
 
 theorem dot_scale (c f : PTm 2) (N x y r : PTm n) :
     Γ ⊢[PRAAx] dot c (scaledBody f) N x (pairT r y) ≐ multiply r (dot c f N x y) := by
@@ -61,7 +58,7 @@ ipra_subst meanData [subst_pairT,subst_reciprocal,subst_natCode,subst_args]
 theorem dot_mean (f : PTm 2) (y : PTm n) {p q c : PTm 2} {N K x z : PTm n}
     (hK : Γ ⊢[PRAAx] le one K) (h : Γ ⊢[PRAAx] invariant p q c N K x z) :
     Γ ⊢[PRAAx] rationalEq (dot c (mean p f) N x (meanData K z y)) (dot c f N x y) := by
-  have pos := positive_of_le_pos positive_natCode_one (natCode_order _ _ hK)
+  have pos := positive_natCode_of_pos hK
   refine rationalEq_trans (rationalEq_of_eq ?_) (rationalEq_recode _)
   refine (dot_scale _ _ _ _ _ _).eqTrans ?_
   refine (multiply_congr (.eqRefl _) ((dot_total f y h K).impE (le_refl K))).eqTrans ?_

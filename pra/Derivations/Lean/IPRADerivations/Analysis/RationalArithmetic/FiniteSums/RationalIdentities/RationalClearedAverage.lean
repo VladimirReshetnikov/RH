@@ -21,9 +21,7 @@ open RationalDivision (rationalEq_of_eq rationalEq_trans rationalEq_symm rationa
   multiply_one_left rationalEq_recode)
 open RationalNaturalProducts (multiply_interchange)
 open RationalEnergyComparison (cancel_scale)
-open RationalOrthogonalBasis (positive_of_le_pos)
-open private positive_natCode_one from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
+open RationalRepresentationOrder (positive_natCode_of_pos)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -52,7 +50,7 @@ theorem cleared_sum {F w : PTm 2} {D N x y : PTm n}
 
 theorem average_cancel (X : PTm n) {N : PTm n} (hn : Γ ⊢[PRAAx] le one N) :
     Γ ⊢[PRAAx] rationalEq (multiply (natCode N) (multiply (reciprocal (natCode N)) X)) X := by
-  have pos := positive_of_le_pos positive_natCode_one (natCode_order _ _ hn)
+  have pos := positive_natCode_of_pos hn
   refine rationalEq_trans (rationalEq_of_eq ?_) (rationalEq_recode X)
   exact (multiply_associative _ _ _).eqSymm.eqTrans
     ((multiply_congr (multiply_reciprocal_right _ (positive_nonzero pos)) (.eqRefl _)).eqTrans

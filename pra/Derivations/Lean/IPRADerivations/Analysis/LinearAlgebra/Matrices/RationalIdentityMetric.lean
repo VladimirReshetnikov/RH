@@ -14,7 +14,7 @@ open RationalArgmin (rationalEq subst_rationalEq)
 open RationalDivision
 open RationalGaussianEmbedding (scalarZero subst_scalarZero)
 open RationalOrthogonalBasis (positive_of_rationalEq)
-open private positive_natCode_one from IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
+open RationalRepresentationOrder (scalar_one_positive)
 open RationalBlockTriangular (transpose_identityMat)
 open RationalMatrixAlgebra
 open RationalPositiveDefiniteInverse (symmetric_of_matEq_transpose)
@@ -88,7 +88,7 @@ theorem pivot_positive (hj : Γ ⊢[PRAAx] lt j m) :
     ipra_enter [hi] with [hj] using [subst_cell,subst_identityMat,subst_rationalEq,subst_scalarZero]
     exact rationalEq_of_eq (identityMat_off _ _ _ (lt_of_lt_of_le hi (le_of_lt hj)) hj (Common.ne_of_lt hi))
   have diag := rationalEq_of_eq (identityMat_diag m j j hj hj (.eqRefl _))
-  exact positive_of_rationalEq positive_natCode_one
+  exact positive_of_rationalEq scalar_one_positive
     (rationalEq_symm (rationalEq_trans (pivot_of_zero_above hj z) diag))
 
 theorem pivots (m : PTm n) : Γ ⊢[PRAAx] positivePivots (identityMat m) m := by
