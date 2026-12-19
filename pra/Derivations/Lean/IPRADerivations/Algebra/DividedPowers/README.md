@@ -1477,3 +1477,10 @@ program along a coefficient homomorphism of the same modulus
 (`cleared_curve_v_map`) and its slope (`slope_body_map`).
 `slope_rows_compose` and `correction_order_compose` state it for the composite
 program, first the correction and then the homomorphism.
+
+[SeriesTwistMap](SeriesTwistMap.lean) transports an integral twist of the curve
+series along a coefficient homomorphism of the same modulus
+(`curve_twist_map`), to the curve series of the image constants at any element
+equal to the image of the parameter (`jet_map_curve_series_at`). In the
+ramified test the point of the twist is a scalar, which the homomorphism fixes
+(`ramified_twist_map`).
