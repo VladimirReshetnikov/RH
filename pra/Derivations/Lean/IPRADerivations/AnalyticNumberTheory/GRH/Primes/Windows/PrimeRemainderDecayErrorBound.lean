@@ -1,3 +1,4 @@
+import IPRADerivations.Core.ScaledSumOrder
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderObservedEntryFold
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.CharacterSamples.RawCharacterFractionalLogWeight
 import IPRADerivations.Analysis.Polynomials.RootFinding.Adequacy.GaussianRootScheduleOrder
@@ -56,16 +57,6 @@ theorem sampled_row_bound (K b k r N : PTm n)
     step
   exact le_trans paid (mul_le_mul_left C wbound)
 
-private theorem scaled_sum_le (f g : PTm 2) (A B N x y : PTm n)
-    (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
-      le (Syn.shift A*inst2 f (var 0) (Syn.shift x))
-        (Syn.shift B*inst2 g (var 0) (Syn.shift y)))) :
-    Γ ⊢[PRAAx] le (A*ap2 (sumF f) N x) (B*ap2 (sumF g) N y) := by
-  refine le_congr (.eqRefl _) (by ipra_ring)
-    (sum_scaled_le_weighted_pair f g g A B zero x y y N (.allI (.impI ?_)))
-  rw [show Syn.shift (zero : PTm n) = zero by simp [Syn.shift]]
-  exact le_congr (.eqRefl _) (by ipra_ring) (.impE h.allOpen.wk Prf.hyp0)
-
 private theorem offset_sum_le (g : PTm 2) (A D U x : PTm n)
     (h : Γ ⊢[PRAAx] le (A+D) U) :
     Γ ⊢[PRAAx] le (ap2 (sumF (offB g)) D (pairT A x)) (ap2 (sumF g) U x) := by
@@ -97,7 +88,7 @@ theorem sampled_block_bound (data : Observation) (smoothing : SmoothingData)
   let c := unit (r*s)
   have blockCompare : Γ ⊢[PRAAx] le ((c*unit r)*ap2 (sumF (offB f)) D (pairT A x))
       ((two*(B*unit K))*ap2 (sumF (offB (LamB wt))) D (pairT A y)) := by
-    refine scaled_sum_le _ _ _ _ D _ _ ?_
+    refine sum_scaled_le_scaled _ _ _ _ D _ _ ?_
     ipra_enter [hi] with [hA' := hA, hD' := hD, hU' := hU, hB' := hb] using
       [subst_unit, PTm.subst_mul, RawCharacterFractionalLogWeight.subst_stride,
        subst_scalarAt, subst_ap2, PTm.subst_num, PTm.subst_succ, PTm.subst_zero]
@@ -160,7 +151,7 @@ theorem rounding_sum_bound (data : Observation) (smoothing : SmoothingData) (N x
   let y := pairT (scalarAt smoothing.mesh x) F
   let C := pw (binaryLength N+two) (scalarAt data.order x)
   have compared : Γ ⊢[PRAAx] le (one*ap2 (sumF f) (succ N) x) ((two*C)*Psi wt N y) := by
-    refine scaled_sum_le f (LamB wt) one (two*C) (succ N) x y ?_
+    refine sum_scaled_le_scaled f (LamB wt) one (two*C) (succ N) x y ?_
     ipra_enter [hj]
     let i : PTm (n+1) := var 0
     let X := Syn.shift x

@@ -1,3 +1,4 @@
+import IPRADerivations.Core.ScaledSumOrder
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderWindowPointwiseGrowth
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderWindowFloorLog
 
@@ -221,25 +222,15 @@ theorem integer_smoothing_sum_bounds (data : Data) (i x : PTm n)
     have mulRead := congrMul (.eqRefl (D*fact D)) aRead
     exact .andI (le_congr (.eqRefl _) mulRead.eqSymm bounds.andE₁)
       (le_congr mulRead.eqSymm (.eqRefl _) bounds.andE₂)
-  have comparisonLow := sum_scaled_le_weighted_pair (Γ := Γ) b a a L R zero z y y K (by
-    refine .allI (.impI ?_)
-    have atRow := (Prf.impE (Prf.allOpen pointwise).wk Prf.hyp0).andE₁
-    have zeroTerm : lt (var 0) (Syn.shift K) :: Γ.map Fm.shift ⊢[PRAAx]
-        Syn.shift R*inst2 a (var 0) (Syn.shift y) ≐
-          Syn.shift R*inst2 a (var 0) (Syn.shift y)+Syn.shift zero*inst2 a (var 0) (Syn.shift y) := by
-      simp only [Syn.shift, PTm.subst_zero]
-      ipra_ring
-    exact le_congr (.eqRefl _) zeroTerm atRow)
-  have comparisonHigh := sum_scaled_le_weighted_pair (Γ := Γ) a b c R L E y z x K (by
-    refine .allI (.impI ?_)
-    exact (Prf.impE (Prf.allOpen pointwise).wk Prf.hyp0).andE₂)
+  have low := sum_scaled_le_scaled (Γ := Γ) b a L R K z y
+    (.allI (.impI (Prf.impE pointwise.allOpen.wk Prf.hyp0).andE₁))
+  have comparisonHigh := sum_scaled_le_weighted_pair (Γ := Γ) a b c R L E y z x K
+    (.allI (.impI (Prf.impE pointwise.allOpen.wk Prf.hyp0).andE₂))
   have cap := row_cutoff_bounds data.grid data.horizon i x hS hi
   have readP : Γ ⊢[PRAAx] P ≐ ap2 (sumF a) K y :=
     prime_body_prefix_sum data i K x (Order.succ_le_succ cap.andE₂) (original_hinge_zero_suffix data i x hS)
   have readS : Γ ⊢[PRAAx] S ≐ ap2 (sumF b) K z :=
     congrAp2 (sumF b) (congrSucc (at_cutoff_value data.arithmetic N x)) (.eqRefl z)
-  have low : Γ ⊢[PRAAx] le (L*ap2 (sumF b) K z) (R*ap2 (sumF a) K y) :=
-    le_congr (.eqRefl _) (by ipra_ring) comparisonLow
   exact .andI (le_congr (congrMul (.eqRefl L) readS.eqSymm) (congrMul (.eqRefl R) readP.eqSymm) low)
     (le_congr (congrMul (.eqRefl R) readP.eqSymm)
       (congrAdd (congrMul (.eqRefl L) readS.eqSymm) (.eqRefl _)) comparisonHigh)
