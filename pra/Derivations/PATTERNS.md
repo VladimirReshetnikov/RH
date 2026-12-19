@@ -32,6 +32,51 @@ proved over an arbitrary commutative ring, for instance by `Matrix.mul_adjugate`
 and read back as an iPRA derivation. This is how a single Lean theorem gives
 iPRA theorems for matrices of every size.
 
+## Assembling conjunctions
+
+Import [`Core.Conjunction`](Lean/IPRADerivations/Core/Conjunction.lean)
+when the proofs of the conjuncts are already in scope. For a goal
+`Γ ⊢[PRAAx] A ⋏ B ⋏ C`, use `exact ipra_and [ha, hb, hc]`.
+The list associates to the right. Each entry supplies a single proof, so
+a grouped conjunct can itself be a list. For `Γ ⊢[PRAAx] (A ⋏ B) ⋏ C ⋏ D`,
+the [regression test](Lean/IPRADerivations/Checks/LogicTacticsTests.lean)
+leaves just `C` to prove.
+
+```lean
+  refine ipra_and [ipra_and [ha, hb], ?_, hd]
+  exact hc
+```
+
+Use `ipra_split` from [`Core.LogicTactics`](Lean/IPRADerivations/Core/LogicTactics.lean)
+to work on the conjuncts as separate goals.
+
+## Chaining signed equalities
+
+For proofs `h₁` of `ZT.eq u v` and `h₂` of `ZT.eq v w` in the same context,
+use `ZT.eq_trans h₁ h₂` from [`Core.IntegerEquality`](Lean/IPRADerivations/Core/IntegerEquality.lean).
+The intermediate signed term has two components, so the cross sums in the
+underlying natural equalities may have different middle terms.
+`ZT.eq_symm` reverses a signed equality. Use `ZT.ofNat_congr` to lift an
+equality of natural terms and `ZT.ofNat_inj` to recover it.
+The [determinant valuation product rule](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalDeterminantValuation.lean)
+uses `ZT.eq_trans` to combine congruence with the valuation of a product.
+
+## Comparing Gaussian matrix entries
+
+For a matrix equality built from `matAdd`, `matSub` and `matScale`, first
+introduce the row and column bounds. Then
+[`ipra_matrix_entry hi hj`](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianMatrixEntryTactic.lean)
+applies the lookup rules on both sides. Prove the resulting scalar identity
+separately, as in `step_right_simplify` in the
+[Hermitian Newton step](Lean/IPRADerivations/Analysis/LinearAlgebra/Matrices/GaussianHermitianNewton.lean).
+
+```lean
+  unfold same row
+  ipra_enter [hi,hj] using [subst_matSub,subst_matAdd,subst_matScale,subst_qtwo]
+  ipra_matrix_entry hi hj
+  exact scalar_step1 _ _ _ _ _
+```
+
 ## Working patterns for finite sums and signed quantities
 
 Most packet theorems reduce to statements about bounded sums `ap2 (sumF body) N x`, where `body : PTm 2` has the
