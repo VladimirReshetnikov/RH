@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **71 Lean modules** forming the foundational arithmetic and proof-automation layer of `IPRADerivations`. Every higher subject area builds on `Core`.
+This directory contains **72 Lean modules** forming the foundational arithmetic and proof-automation layer of `IPRADerivations`. Every higher subject area builds on `Core`.
 
 ## Layers
 

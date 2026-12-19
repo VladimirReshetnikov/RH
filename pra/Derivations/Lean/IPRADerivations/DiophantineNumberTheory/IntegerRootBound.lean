@@ -1,6 +1,6 @@
 import IPRADerivations.DiophantineNumberTheory.FLTMultiples
 import IPRADerivations.Core.OrderCertificates
-import IPRADerivations.Core.SumOrder
+import IPRADerivations.Core.ScaledSumOrder
 
 /-!
 # An integer root bound
@@ -78,16 +78,13 @@ theorem weighted_le {r' x : PTm n} (ht : Γ ⊢[PRAAx] le one (fstT x)) :
     Γ ⊢[PRAAx] WInv a r' (succ r') x := by
   have shifted : Γ.map Fm.shift ⊢[PRAAx] le one (fstT (Syn.shift x)) := by
     simpa [Fm.shift, Syn.shift] using ht.shift
-  refine le_congr (one_mul _) ((congrAdd (.eqRefl _) (zero_mul _)).eqTrans (add_zero _))
-    (sum_scaled_le_weighted_pair (tB a) a a one (pw (fstT x) r') zero x x x (succ r') (.allI (.impI ?_)))
-  simp only [Syn.shift, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, subst_ap2, subst_fstT]
+  refine sum_le_scaled_sum (tB a) a (pw (fstT x) r') (succ r') x x (.allI (.impI ?_))
+  simp only [Syn.shift, ConciseIPRA.PTm.subst_succ, subst_ap2, subst_fstT]
   rw [inst2_tB]
   have exponent : (lt (var 0) (succ (Syn.shift r')) :: Γ.map Fm.shift) ⊢[PRAAx]
       le (pw (fstT (Syn.shift x)) (var 0)) (pw (fstT (Syn.shift x)) (Syn.shift r')) :=
     pw_exp_mono shifted.wk (Order.le_of_lt_succ Prf.hyp0)
-  exact le_congr (one_mul _).eqSymm
-    ((mul_comm _ _).eqTrans ((congrAdd (.eqRefl _) (zero_mul _)).eqTrans (add_zero _)).eqSymm)
-    (mul_le_mul_left _ exponent)
+  exact le_congr (.eqRefl _) (mul_comm _ _) (mul_le_mul_left _ exponent)
 
 /-- `lem:runge-root-bound`: `t ≤ ∑_{i ≤ r′} |g_i|` for a nonzero integer root of absolute value `t`. -/
 theorem integer_root_bound {r' g x : PTm n} (ht : Γ ⊢[PRAAx] le one (fstT x)) (hg : Γ ⊢[PRAAx] le one g)

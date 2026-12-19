@@ -1,3 +1,4 @@
+import IPRADerivations.Core.ScaledSumOrder
 import IPRADerivations.Analysis.Polynomials.Determinants.GaussianPolynomialDeterminantTerms
 import IPRADerivations.Foundations.BoundedSyntaxInduction
 import IPRADerivations.Foundations.SequenceComposition
@@ -295,18 +296,8 @@ most `K` times the other sum. -/
 theorem sum_le_scaled (f g : PTm 2) (x y N K : PTm n)
     (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
       le (inst2 f (var 0) (Syn.shift x)) (Syn.shift K * inst2 g (var 0) (Syn.shift y)))) :
-    Γ ⊢[PRAAx] le (ap2 (sumF f) N x) (K * ap2 (sumF g) N y) := by
-  let P : Fm PTm (n + 1) :=
-    le (ap2 (sumF f) (var 0) (Syn.shift x)) (Syn.shift K * ap2 (sumF g) (var 0) (Syn.shift y))
-  have atBound : Γ ⊢[PRAAx] P.subst (Syn.inst N) := by
-    refine qfIndUpTo N (le_QF _ _) ?_ ?_
-    · simpa [P] using le_congr (sum_zero (Γ := Γ) f x).eqSymm
-        ((congrMul (.eqRefl K) (sum_zero g y)).eqTrans (mul_zero K)).eqSymm (le_refl zero)
-    · simp only [P, subst_le, subst_ap2, PTm.subst_mul, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
-      exact .impI (le_congr (sum_succ' f (var 0) _).eqSymm
-        ((congrMul (.eqRefl _) (sum_succ' g (var 0) _)).eqTrans (mul_add _ _ _)).eqSymm
-        (add_le_add₂ Prf.hyp1 (.impE h.allOpen.wk.wk Prf.hyp0)))
-  simpa [P] using atBound
+    Γ ⊢[PRAAx] le (ap2 (sumF f) N x) (K * ap2 (sumF g) N y) :=
+  sum_le_scaled_sum f g K N x y h
 
 /-- The cells of row `i` of `T` to the left of the diagonal have magnitude at most `M`. -/
 def rowBounded (T i M : PTm n) : Fm PTm n :=

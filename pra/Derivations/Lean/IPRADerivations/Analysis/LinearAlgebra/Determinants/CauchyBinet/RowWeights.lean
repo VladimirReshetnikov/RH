@@ -1,6 +1,6 @@
 import IPRADerivations.Core.BlockSum
 import IPRADerivations.Core.ProdLemmas
-import IPRADerivations.Core.SumOrder
+import IPRADerivations.Core.ScaledSumOrder
 
 /-!
 # Weights of ordered terminal row choices
@@ -25,9 +25,6 @@ set_option autoImplicit false
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem unscale (a b : PTm n) : Γ ⊢[PRAAx] one * a + zero * b ≐ a :=
-  (congrAdd (one_mul a) (zero_mul b)).eqTrans (add_zero a)
-
 /-- Sum the lower bound for each extension block over all parent prefixes. -/
 theorem level_step (parent child : PTm 2) (parents width w x y : PTm n)
     (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift parents) ⟶
@@ -37,19 +34,10 @@ theorem level_step (parent child : PTm 2) (parents width w x y : PTm n)
       (ap2 (sumF child) (parents * width) y) := by
   let block := BlockSum.blkB child
   let z := pairT width y
-  have summed := sum_scaled_le_weighted_pair parent block block w one zero x z z parents
-    (.allI (.impI (by
-      rw [show Syn.shift (one : PTm n) = one by simp [Syn.shift],
-        show Syn.shift (zero : PTm n) = zero by simp [Syn.shift]]
-      exact le_congr (.eqRefl _) (unscale _ _).eqSymm (.impE h.allOpen.wk Prf.hyp0))))
-  exact le_congr (.eqRefl _) ((unscale _ _).eqTrans (BlockSum.block_sum child parents width y).eqSymm) summed
-
-private theorem subst_row {m : ℕ} (body : PTm 2) (i x : PTm n) (σ : Fin n → PTm m) :
-    Syn.subst σ (inst2 body i x) = inst2 body (Syn.subst σ i) (Syn.subst σ x) := by
-  simp only [inst2, Syn.subst_subst]
-  congr 1
-  funext j
-  fin_cases j <;> simp
+  have summed := sum_scaled_le_scaled parent block w one parents x z (.allI (.impI (by
+    rw [show Syn.shift (one : PTm n) = one by simp [Syn.shift]]
+    exact le_congr (.eqRefl _) (one_mul _).eqSymm (.impE h.allOpen.wk Prf.hyp0))))
+  exact le_congr (.eqRefl _) ((one_mul _).eqTrans (BlockSum.block_sum child parents width y).eqSymm) summed
 
 /-- The mass at the last level is at least the product of all the step bounds. -/
 theorem product_le_last (mass bounds : PTm 2) (depth data : PTm n)
@@ -62,12 +50,12 @@ theorem product_le_last (mass bounds : PTm 2) (depth data : PTm n)
     (inst2 mass (var 0) (Syn.shift data))
   have h : Γ ⊢[PRAAx] P.subst (Syn.inst depth) := by
     refine qfIndUpTo depth (le_QF _ _) ?_ ?_
-    · simpa only [P, subst_le, subst_ap2, subst_row, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
+    · simpa only [P, subst_le, subst_ap2, subst_inst2, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
         using le_congr (prod_zero bounds data).eqSymm (.eqRefl _) h0
-    · simp only [P, subst_le, subst_ap2, subst_row, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
+    · simp only [P, subst_le, subst_ap2, subst_inst2, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
       refine .impI (le_congr (prod_succ bounds _ _).eqSymm (.eqRefl _) ?_)
       exact le_trans (mul_le_mul_right _ Prf.hyp1) (.impE hs.allOpen.wk.wk Prf.hyp0)
-  simpa only [P, subst_le, subst_ap2, subst_row, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using h
+  simpa only [P, subst_le, subst_ap2, subst_inst2, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using h
 
 /-- Read the weight of one prefix from its length, its radix code and the shared data. -/
 def layerB (weight : PTm 3) : PTm 2 :=

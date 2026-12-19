@@ -1,3 +1,4 @@
+import IPRADerivations.Core.ScaledSumOrder
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.DivisorSums.DivisorHyperbola
 
 /-!
@@ -77,16 +78,14 @@ theorem floor_sum {m y L : PTm n} (hmL : Γ ⊢[PRAAx] le m L) :
       le (y * S m (fact L)) (fact L * S m y + fact L * m) := by
   let F := fact L
   have bound := Order.shift_le hmL
-  have lo := sum_scaled_le_weighted_pair (Γ := Γ) hB hB hB F y zero y F F m (.allI (.impI (by
-    simp only [F, shift_fact', inst2_h, show Syn.shift (zero : PTm n) = zero by simp [Syn.shift]]
-    have h := (floor_pt (var 0) (Syn.shift y) (le_trans Prf.hyp0 bound.wk)).andE₁
-    exact le_congr (.eqRefl _) ((congrAdd (.eqRefl _) (zero_mul _)).eqTrans (add_zero _)).eqSymm h)))
+  have lo := sum_scaled_le_scaled (Γ := Γ) hB hB F y m y F (.allI (.impI (by
+    simp only [F, shift_fact', inst2_h]
+    exact (floor_pt (var 0) (Syn.shift y) (le_trans Prf.hyp0 bound.wk)).andE₁)))
   have hi := sum_scaled_le_weighted_pair (Γ := Γ) hB hB one y F F F y F m (.allI (.impI (by
     simp only [F, shift_fact', inst2_h, inst2_one]
     have h := (floor_pt (var 0) (Syn.shift y) (le_trans Prf.hyp0 bound.wk)).andE₂
     exact le_congr (.eqRefl _) (congrAdd (.eqRefl _) (Common.mul_one_right _)).eqSymm h)))
-  exact .andI
-    (le_congr (.eqRefl _) ((congrAdd (.eqRefl _) (zero_mul _)).eqTrans (add_zero _)) lo)
+  exact .andI lo
     (le_congr (.eqRefl _) (congrAdd (.eqRefl _) (congrMul (.eqRefl _) (sum_ones m F))) hi)
 
 /-- `sb:divisor-approx`, the hyperbola step: `F (D(y) + m²) ≤ 2y S(m, F) ≤ F (D(y) + m² + 2m)` for
