@@ -2,6 +2,7 @@ import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.ScalarResid
 import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.ValuationBounds
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalPrimeSumFloor
 import IPRADerivations.Combinatorics.LegendreFact
+import IPRADerivations.DiophantineNumberTheory.Divisibility.Signed
 import IPRADerivations.Core.LogicTactics
 
 /-! # Recovering Rational Prime Valuations from Modular Scalar Residues
@@ -31,126 +32,13 @@ open RationalDeterminantPrimeIntegral (integral denominator_valuation_zero)
 open RationalPrimeValuation (nonzero value val_prime_power subst_nonzero subst_value)
 open RationalPrimeSumFloor (atLeast)
 open GaussianRationalSyntheticBounds (natCode)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_congr zabs_ofNat)
+open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open LeanProofs.IPRA.Combinatorics.LegendreFact (pw_dvd_pw)
-open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_self' dvd_mul' eq_of_dvd' dvd_of_eq' gcd_comm_one)
+open LeanProofs.IPRA.DiophantineNumberTheory.Coprime
+  (dvd_add' dvd_sub' dvd_trans' dvd_mul' eq_of_dvd' dvd_of_eq' gcd_comm_one)
+open LeanProofs.IPRA.DiophantineNumberTheory.SignedDivisibility (dvd_zabs_iff_of_dvd_sub)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem monus_eq_zero {x y : PTm n} (h : Γ ⊢[PRAAx] le x y) :
-    Γ ⊢[PRAAx] monus x y ≐ zero := h
-
-private theorem dvd_trans_pos {m d x : PTm n}
-    (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (hd : Γ ⊢[PRAAx] d ≐ succ (pred d))
-    (h1 : Γ ⊢[PRAAx] dvd m d) (h2 : Γ ⊢[PRAAx] dvd d x) :
-    Γ ⊢[PRAAx] dvd m x := by
-  have e1 := eq_of_dvd' hm h1
-  have e2 := eq_of_dvd' hd h2
-  have eq : Γ ⊢[PRAAx] x ≐ m * (quo d m * quo x d) :=
-    e2.eqTrans ((congrMul e1 (.eqRefl _)).eqTrans (mul_assoc _ _ _))
-  exact dvd_of_eq' hm eq
-
-private theorem dvd_add_both {m a b : PTm n}
-    (hm : Γ ⊢[PRAAx] m ≐ succ (pred m))
-    (ha : Γ ⊢[PRAAx] dvd m a) (hb : Γ ⊢[PRAAx] dvd m b) :
-    Γ ⊢[PRAAx] dvd m (a + b) := by
-  have ea := eq_of_dvd' hm ha
-  have eb := eq_of_dvd' hm hb
-  have eq : Γ ⊢[PRAAx] a + b ≐ m * (quo a m + quo b m) :=
-    (congrAdd ea eb).eqTrans (mul_add m _ _).eqSymm
-  exact dvd_of_eq' hm eq
-
-private theorem dvd_right_of_dvd_add {m a b : PTm n}
-    (hm : Γ ⊢[PRAAx] m ≐ succ (pred m))
-    (hab : Γ ⊢[PRAAx] dvd m (a + b)) (ha : Γ ⊢[PRAAx] dvd m a) :
-    Γ ⊢[PRAAx] dvd m b := by
-  have eab := eq_of_dvd' hm hab
-  have ea := eq_of_dvd' hm ha
-  have hle_mul : Γ ⊢[PRAAx] le (m * quo a m) (m * quo (a + b) m) :=
-    le_congr ea eab (le_add_right a b)
-  have hle_q : Γ ⊢[PRAAx] le (quo a m) (quo (a + b) m) := by
-    ipra_cases (lt_or_le (quo (a + b) m) (quo a m)) as [hlt, hge] with [hm, hle_mul]
-    · have hbad := Order.mul_lt_mul_left (Common.one_le_of_pos hm) hlt
-      exact .botE _ (lt_irrefl _ _ (lt_of_lt_of_le hbad hle_mul))
-    · exact hge
-  have eb : Γ ⊢[PRAAx] b ≐ m * monus (quo (a + b) m) (quo a m) := by
-    have e1 := natEq eab
-    have e2 := natEq ea
-    have e3 := natEq (eq_add_of_le hle_q)
-    apply deriveNat
-    simp only [Q.mk_add, Q.mk_mul, map_add, map_mul] at e1 e2 e3 ⊢
-    linear_combination e1 - e2 + Groth.ι (Q.mk Γ m) * e3
-  exact dvd_of_eq' hm eb
-
-private theorem dvd_left_of_dvd_add {m a b : PTm n}
-    (hm : Γ ⊢[PRAAx] m ≐ succ (pred m))
-    (hab : Γ ⊢[PRAAx] dvd m (a + b)) (hb : Γ ⊢[PRAAx] dvd m b) :
-    Γ ⊢[PRAAx] dvd m a :=
-  dvd_right_of_dvd_add hm (dvd_congr (add_comm a b) hab) hb
-
-private theorem dvd_zabs_iff_of_dvd_sub {m c : PTm n} {a : ZT n}
-    (hm : Γ ⊢[PRAAx] m ≐ succ (pred m))
-    (hd : Γ ⊢[PRAAx] dvd m (zabs (ZT.ofNat c - a))) :
-    Γ ⊢[PRAAx] Fm.iff (dvd m c) (dvd m (zabs a)) := by
-  ipra_cases (le_total a.neg a.pos) as [hpos, hneg] with [hm, hd]
-  · have hza : (le a.neg a.pos :: Γ) ⊢[PRAAx] zabs a ≐ monus a.pos a.neg :=
-      (congrAdd (.eqRefl _) (monus_eq_zero hpos)).eqTrans (add_zero _)
-    have hdiff_eq : (le a.neg a.pos :: Γ) ⊢[PRAAx]
-        zabs (ZT.ofNat c - a) ≐ zabs (ZT.ofNat c - ZT.ofNat (zabs a)) := by
-      apply zabs_congr (Γ := le a.neg a.pos :: Γ)
-      have e1 := natEq (eq_add_of_le hpos)
-      have e2 := natEq hza
-      change Groth.ι (Q.mk _ (c + a.neg)) - Groth.ι (Q.mk _ (zero + a.pos)) =
-        Groth.ι (Q.mk _ (c + zero)) - Groth.ι (Q.mk _ (zero + zabs a))
-      simp only [Q.mk_add, Q.mk_zero, map_add, map_zero] at e1 e2 ⊢
-      linear_combination -e1 + e2
-    have hd' := dvd_congr hdiff_eq hd
-    ipra_cases (le_total (zabs a) c) as [hle, hge] with [hm, hd']
-    · let Δ1 : List (Fm PTm n) := le (zabs a) c :: le a.neg a.pos :: Γ
-      have hz2 : Δ1 ⊢[PRAAx] zabs (ZT.ofNat c - ZT.ofNat (zabs a)) ≐ monus c (zabs a) := by
-        change Δ1 ⊢[PRAAx] monus (c + zero) (zero + zabs a) + monus (zero + zabs a) (c + zero) ≐ monus c (zabs a)
-        have h1 : Δ1 ⊢[PRAAx] c + zero ≐ c := add_zero c
-        have h2 : Δ1 ⊢[PRAAx] zero + zabs a ≐ zabs a := zero_add (zabs a)
-        have hm1 : Δ1 ⊢[PRAAx] monus (c + zero) (zero + zabs a) ≐ monus c (zabs a) := by
-          ipra_rw [h1, h2]
-        have hm2 : Δ1 ⊢[PRAAx] monus (zero + zabs a) (c + zero) ≐ zero := by
-          ipra_rw [h1, h2]
-          exact monus_eq_zero hle
-        exact (congrAdd hm1 hm2).eqTrans (add_zero _)
-      have hdm := dvd_congr hz2 hd'
-      have hce : Δ1 ⊢[PRAAx] c ≐ zabs a + monus c (zabs a) := eq_add_of_le hle
-      refine .andI (.impI ?_) (.impI ?_)
-      · exact dvd_left_of_dvd_add hm.wk (dvd_congr hce.wk Prf.hyp0) hdm.wk
-      · exact dvd_congr hce.wk.eqSymm (dvd_add_both hm.wk Prf.hyp0 hdm.wk)
-    · let Δ2 : List (Fm PTm n) := le c (zabs a) :: le a.neg a.pos :: Γ
-      have hz2 : Δ2 ⊢[PRAAx] zabs (ZT.ofNat c - ZT.ofNat (zabs a)) ≐ monus (zabs a) c := by
-        change Δ2 ⊢[PRAAx] monus (c + zero) (zero + zabs a) + monus (zero + zabs a) (c + zero) ≐ monus (zabs a) c
-        have h1 : Δ2 ⊢[PRAAx] c + zero ≐ c := add_zero c
-        have h2 : Δ2 ⊢[PRAAx] zero + zabs a ≐ zabs a := zero_add (zabs a)
-        have hm1 : Δ2 ⊢[PRAAx] monus (c + zero) (zero + zabs a) ≐ zero := by
-          ipra_rw [h1, h2]
-          exact monus_eq_zero hge
-        have hm2 : Δ2 ⊢[PRAAx] monus (zero + zabs a) (c + zero) ≐ monus (zabs a) c := by
-          ipra_rw [h1, h2]
-        exact (congrAdd hm1 hm2).eqTrans (zero_add _)
-      have hdm := dvd_congr hz2 hd'
-      have hze : Δ2 ⊢[PRAAx] zabs a ≐ c + monus (zabs a) c := eq_add_of_le hge
-      refine .andI (.impI ?_) (.impI ?_)
-      · exact dvd_congr hze.wk.eqSymm (dvd_add_both hm.wk Prf.hyp0 hdm.wk)
-      · exact dvd_left_of_dvd_add hm.wk (dvd_congr hze.wk Prf.hyp0) hdm.wk
-  · have hza : (le a.pos a.neg :: Γ) ⊢[PRAAx] zabs a ≐ monus a.neg a.pos :=
-      (congrAdd (monus_eq_zero hneg) (.eqRefl _)).eqTrans (zero_add _)
-    have hsum_eq : (le a.pos a.neg :: Γ) ⊢[PRAAx] zabs (ZT.ofNat c - a) ≐ c + zabs a := by
-      refine (zabs_congr (Γ := le a.pos a.neg :: Γ) (v := ZT.ofNat (c + zabs a)) ?_).eqTrans (zabs_ofNat _)
-      have e1 := natEq (eq_add_of_le hneg)
-      have e2 := natEq hza
-      change Groth.ι (Q.mk _ (c + a.neg)) - Groth.ι (Q.mk _ (zero + a.pos)) =
-        Groth.ι (Q.mk _ (c + zabs a)) - Groth.ι (Q.mk _ zero)
-      simp only [Q.mk_add, Q.mk_zero, map_add, map_zero] at e1 e2 ⊢
-      linear_combination e1 - e2
-    have hsum := dvd_congr hsum_eq hd
-    exact .andI (.impI (dvd_right_of_dvd_add hm.wk hsum.wk Prf.hyp0))
-      (.impI (dvd_left_of_dvd_add hm.wk hsum.wk Prf.hyp0))
 
 /-- For any prime `p`, exponent `s ≤ k`, and `p`-integral rational `t`, `p^s` divides
 `scalarResidue p k t` if and only if `p^s` divides `zabs (numeratorOf t)`. -/
@@ -189,24 +77,20 @@ theorem scalar_residue_dvd_iff (p k s t : PTm n)
     have hcu_div : Δk ⊢[PRAAx] c * u ≐ q * quo (c * u) q + r₀ :=
       (div_mod_at (x := c * u) hq_pos).andE₁
     have hrel : Δk ⊢[PRAAx] c + q * (c * quo (D * u) q) ≐ D * r₀ + q * (quo (c * u) q * D) := by
-      have e1 := natEq hDu_div
-      have e2 := natEq hcu_div
-      apply deriveNat
-      simp only [Q.mk_add, Q.mk_mul, Q.mk_one, map_add, map_mul, map_one] at e1 e2 ⊢
-      linear_combination -Groth.ι (Q.mk Δk c) * e1 + Groth.ι (Q.mk Δk D) * e2
-    have hq_m : ∀ w : PTm n, Δk ⊢[PRAAx] dvd m (q * w) := fun w =>
-      dvd_trans_pos hm_pos hq_pos hm_dvd_q (dvd_mul' hq_pos w (dvd_self' hq_pos))
+      ipra_lc 𝔞 D * natEq hcu_div - 𝔞 c * natEq hDu_div
+    have hq_m : ∀ w : PTm n, Δk ⊢[PRAAx] dvd m (q * w) := fun w => dvd_mul' hm_pos w hm_dvd_q
     have hr_iff_c : Δk ⊢[PRAAx] Fm.iff (dvd m r₀) (dvd m c) := by
       refine .andI (.impI ?_) (.impI ?_)
       · have hdr : _ ⊢[PRAAx] dvd m (D * r₀) :=
           dvd_congr (mul_comm r₀ D) (dvd_mul' hm_pos.wk D Prf.hyp0)
-        have hrhs := dvd_add_both hm_pos.wk hdr (hq_m (quo (c * u) q * D)).wk
-        exact dvd_left_of_dvd_add hm_pos.wk (dvd_congr hrel.wk.eqSymm hrhs) (hq_m (c * quo (D * u) q)).wk
+        have hrhs := dvd_add' hm_pos.wk hdr (hq_m (quo (c * u) q * D)).wk
+        exact dvd_sub' hm_pos.wk (dvd_congr hrel.wk.eqSymm hrhs) (hq_m (c * quo (D * u) q)).wk
       · have hcu : _ ⊢[PRAAx] dvd m (c * u) := dvd_mul' hm_pos.wk u Prf.hyp0
-        exact dvd_right_of_dvd_add hm_pos.wk (dvd_congr hcu_div.wk hcu) (hq_m (quo (c * u) q)).wk
+        exact dvd_sub' hm_pos.wk (dvd_congr (hcu_div.wk.eqTrans (add_comm _ _)) hcu)
+          (hq_m (quo (c * u) q)).wk
     have hpair := pair_difference_multiple q (fstT t) (Common.one_le_of_pos hq_pos)
     have hm_pair : Δk ⊢[PRAAx] dvd m (zabs (ZT.ofNat c - numeratorOf t)) :=
-      dvd_trans_pos hm_pos hq_pos hm_dvd_q hpair
+      dvd_trans' hm_pos hq_pos hm_dvd_q hpair
     have hc_iff_num := dvd_zabs_iff_of_dvd_sub hm_pos hm_pair
     exact .andI (.impI (hc_iff_num.andE₁.wk.impE (hr_iff_c.andE₁.wk.impE Prf.hyp0)))
       (.impI (hr_iff_c.andE₂.wk.impE (hc_iff_num.andE₂.wk.impE Prf.hyp0)))

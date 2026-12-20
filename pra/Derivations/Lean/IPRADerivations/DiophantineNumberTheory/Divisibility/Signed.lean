@@ -1,7 +1,7 @@
 import IPRADerivations.DiophantineNumberTheory.Coprime
 import IPRADerivations.Foundations.GapDecision
 
-/-! # Divisibility of signed integers under addition
+/-! # Divisibility of signed integers under addition and congruence
 
 Use the absolute difference of the two natural components to test
 divisibility, including sums that cancel. -/
@@ -126,7 +126,21 @@ theorem dvd_zabs_add {d : PTm n} {a b : ZT n}
       simp only [ZT.toZ_neg, ZT.toZ_ofNat, Q.mk_add, map_add]
       ring
 
+/-- A natural number and a congruent signed integer vanish modulo the same positive modulus. -/
+theorem dvd_zabs_iff_of_dvd_sub {m c : PTm n} {a : ZT n}
+    (hm : Γ ⊢[PRAAx] m ≐ succ (pred m))
+    (hd : Γ ⊢[PRAAx] dvd m (zabs (ZT.ofNat c - a))) :
+    Γ ⊢[PRAAx] Fm.iff (dvd m c) (dvd m (zabs a)) := by
+  refine .andI (.impI ?_) (.impI ?_)
+  · refine dvd_congr (zabs_congr ?_) (dvd_zabs_add hm.wk
+      (dvd_congr (zabs_ofNat c).eqSymm Prf.hyp0) (dvd_congr (zabs_neg _).eqSymm hd.wk))
+    rw [ZT.toZ_add,ZT.toZ_neg,ZT.toZ_sub]
+    ring
+  · refine dvd_congr ((zabs_congr ?_).eqTrans (zabs_ofNat c)) (dvd_zabs_add hm.wk hd.wk Prf.hyp0)
+    rw [ZT.toZ_add,ZT.toZ_sub,sub_add_cancel]
+
 #print axioms zabs_neg
 #print axioms dvd_zabs_add
+#print axioms dvd_zabs_iff_of_dvd_sub
 
 end LeanProofs.IPRA.DiophantineNumberTheory.SignedDivisibility

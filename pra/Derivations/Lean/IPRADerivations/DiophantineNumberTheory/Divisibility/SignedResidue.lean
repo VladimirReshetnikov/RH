@@ -99,14 +99,9 @@ theorem signed_live (q c z : PTm n) (a : ZT n)
     (hq : Γ ⊢[PRAAx] le one q)
     (diff : Γ ⊢[PRAAx] dvd q (zabs (ZT.ofNat z - ZT.ofNat c*a)))
     (live : Γ ⊢[PRAAx] neg (rem z q ≐ zero)) :
-    Γ ⊢[PRAAx] neg (dvd q (c*zabs a)) := by
-  refine .impI (live.wk.impE ?_)
-  have e := dvd_zabs_add (Common.pos_of_one_le hq).wk diff.wk
-    (dvd_congr (zabs_scale c a).eqSymm Prf.hyp0)
-  have cancel : ZT.toZ (dvd q (c*zabs a) :: Γ) (ZT.ofNat z - ZT.ofNat c*a + ZT.ofNat c*a) =
-      ZT.toZ (dvd q (c*zabs a) :: Γ) (ZT.ofNat z) := by
-    rw [ZT.toZ_add,ZT.toZ_sub,sub_add_cancel]
-  exact dvd_congr ((zabs_congr cancel).eqTrans (zabs_ofNat z)) e
+    Γ ⊢[PRAAx] neg (dvd q (c*zabs a)) :=
+  .impI (live.wk.impE ((dvd_zabs_iff_of_dvd_sub (Common.pos_of_one_le hq) diff).andE₂.wk.impE
+    (dvd_congr (zabs_scale c a).eqSymm Prf.hyp0)))
 
 #print axioms extra_signed_difference
 #print axioms signed_live
