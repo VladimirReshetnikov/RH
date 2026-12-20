@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Samples.PrincipalRealLeftPrefix
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Samples.PrincipalRealAxisMargin
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.EulerProduct
@@ -14,12 +15,11 @@ open LeanProofs.IPRA.Analysis
 open ComplexLogarithmRemainder (normSq normSq_eval eval_re_code eval_im_code)
 open GaussianRootAlgebra (re_sub im_sub re_add im_add re_mul im_mul)
 open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_one radius_congr radius_multiply radius_represents)
-open GaussianEulerIncompleteFactorialDenominator (radius_rescale)
+open GaussianNaturalFraction (radius_rescale)
 open GaussianRationalHorner (qadd qmul qadd_canonical qadd_represents qmul_represents)
 open GaussianRationalMetric (qsub qsub_represents)
 open GaussianRationalSyntheticDivision (qone qadd_congr qmul_congr qsub_congr qadd_sub_cancel)
 open GaussianRationalLowerBounds (lower lower_congr lower_from_representation)
-open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianReciprocalHorner (qadd_commutative)
 open GaussianCoefficientNameBounds (unit)
 open PrincipalMeanFreePrefix (regularizingFactor)
@@ -79,8 +79,7 @@ theorem of_numerator (J H q K p a b tp tn den C R : PTm n)
   have head := PrincipalRealAxisHead.raw_head q K p a b tp tn den H hq hd real
   have factor := real_factor J a b tp tn den hb hd real
   have distrib : Γ ⊢[PRAAx] qmul (qadd P z) W ≐ qadd (qmul P W) (qmul z W) :=
-    (qmul_commutative _ _).eqTrans ((GaussianRationalCoefficientScaling.qmul_add _ _ _).eqTrans
-      (qadd_congr (qmul_commutative _ _) (qmul_commutative _ _)))
+    GaussianRationalDistributivity.qadd_mul P z W
   have prod := distrib.eqSymm.eqTrans (qmul_congr factor head)
   have read := qadd_congr prod edge
   have fr := qsub_represents _ _ A B b hb (radius_represents a b hb) (radius_represents b b hb)

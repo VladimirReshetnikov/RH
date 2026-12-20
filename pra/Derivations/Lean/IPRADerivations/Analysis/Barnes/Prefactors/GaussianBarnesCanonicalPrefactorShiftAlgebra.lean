@@ -1,6 +1,6 @@
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianRationalDistributivity
 import IPRADerivations.Analysis.Barnes.FunctionalEquations.UnitShift.FiniteProducts.GaussianBarnesCanonicalShiftChart
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianRationalSquareCancellation
-import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianPowers.GaussianRationalRoundedPower
 
 /-!
 # Rational calculation of the Barnes prefactor exponent difference
@@ -24,20 +24,15 @@ open GaussianRationalHorner (canonical ofGaussian qadd qadd_canonical qmul)
 open GaussianRationalMetric (qnegative qsub qnegative_canonical)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalReciprocal (qone)
-open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qsub_congr)
+open GaussianRationalSyntheticDivision (qadd_congr qmul_congr)
 open GaussianReciprocalHorner (qmul_associative qmul_one_right)
-open GaussianRationalRoundedPower (multiplication_difference)
+open GaussianRationalDistributivity (qmul_add qmul_sub qsub_mul)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 def polynomial (x g : PTm n) : PTm n := qadd x (qmul (qmul x x) g)
 def exponent (x s g : PTm n) : PTm n := qadd (qmul x s) (qmul negativeHalf (polynomial x g))
 def shift (z B s g : PTm n) : PTm n := qadd s (qadd negativeHalf (qmul (qnegative (halfShift z B)) g))
-
-private theorem right_difference (t u v : PTm n) : Γ ⊢[PRAAx]
-    qsub (qmul u t) (qmul v t) ≐ qmul (qsub u v) t :=
-  (qsub_congr (qmul_commutative u t) (qmul_commutative v t)).eqTrans
-    ((multiplication_difference t u v).eqTrans (qmul_commutative _ _))
 
 theorem exponent_shift (z B s g : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hs : Γ ⊢[PRAAx] canonical s) : Γ ⊢[PRAAx]
     qsub (exponent (ofGaussian (translated z B one) B) s g) (exponent (ofGaussian z B) s g) ≐ shift z B s g := by
@@ -52,14 +47,14 @@ theorem exponent_shift (z B s g : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hs : Γ 
         ((qmul_commutative _ _).eqTrans (qmul_one_right _ (qadd_canonical _ _))))
   have poly : Γ ⊢[PRAAx] qsub (polynomial y g) (polynomial x g) ≐ qadd qone (qmul (qadd y x) g) :=
     (sum_difference y x (qmul (qmul y y) g) (qmul (qmul x x) g)).eqTrans
-      (qadd_congr unitStep ((right_difference g _ _).eqTrans (qmul_congr square (.eqRefl _))))
+      (qadd_congr unitStep ((qsub_mul _ _ g).eqSymm.eqTrans (qmul_congr square (.eqRefl _))))
   have lin : Γ ⊢[PRAAx] qsub (qmul y s) (qmul x s) ≐ s :=
-    (right_difference s y x).eqTrans ((qmul_congr unitStep (.eqRefl _)).eqTrans
+    (qsub_mul y x s).eqSymm.eqTrans ((qmul_congr unitStep (.eqRefl _)).eqTrans
       ((qmul_commutative _ _).eqTrans (qmul_one_right s hs)))
   have corr : Γ ⊢[PRAAx] qsub (qmul a (polynomial y g)) (qmul a (polynomial x g)) ≐
       qadd a (qmul (qnegative h) g) :=
-    (multiplication_difference a _ _).eqTrans ((qmul_congr (.eqRefl _) poly).eqTrans
-      ((GaussianRationalCoefficientScaling.qmul_add _ _ _).eqTrans
+    (qmul_sub a _ _).eqSymm.eqTrans ((qmul_congr (.eqRefl _) poly).eqTrans
+      ((qmul_add _ _ _).eqTrans
         (qadd_congr (qmul_one_right a (qnegative_canonical _))
           ((qmul_associative _ _ _).eqSymm.eqTrans (qmul_congr (negative_half_mul_sum z B hB) (.eqRefl _))))))
   exact (sum_difference (qmul y s) (qmul x s) (qmul a (polynomial y g)) (qmul a (polynomial x g))).eqTrans

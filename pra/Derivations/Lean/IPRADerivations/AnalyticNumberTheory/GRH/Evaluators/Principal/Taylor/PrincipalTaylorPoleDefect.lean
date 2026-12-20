@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianRationalDistributivity
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Taylor.PrincipalTaylorPoleLinear
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Bounds.PrincipalWeightedExponentialTail
 import IPRADerivations.Analysis.RationalArithmetic.Spans.Pivoting.GaussianRationalRowSpanPivotTransfer
@@ -21,9 +22,8 @@ open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianReciprocalHorner (qadd_commutative qmul_associative qmul_one_right)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qsub_congr qmul_zero_right)
 open GaussianRationalSumAlgebra (qadd_associative qadd_swap_tail)
-open GaussianRationalCoefficientScaling (qmul_add)
+open GaussianRationalDistributivity (qmul_add qsub_mul)
 open GaussianRationalRowElimination (distribute_right)
-open GaussianRationalRoundedPower (multiplication_difference)
 open GaussianScalarExponentialDiagonal (coefficient coefficient_canonical)
 open PrincipalTaylorHarmonicIncrement (input jump signPoint literal_increment_split weighted_quadratic_drop_at)
 open PrincipalTaylorIncrementDiagonal (highPart)
@@ -160,8 +160,7 @@ private theorem exact_defect (p a z N j : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
   let E := qmul (qsub f L) T
   let V := qmul v C
   have front : Γ ⊢[PRAAx] qsub G V ≐ qmul (qsub (qadd b F) v) C :=
-    (qsub_congr (qmul_commutative _ _) (qmul_commutative _ _)).eqTrans
-      ((multiplication_difference C (qadd b F) v).eqTrans (qmul_commutative _ _))
+    (qsub_mul (qadd b F) v C).eqSymm
   have reorder : Γ ⊢[PRAAx] qsub (qadd (qadd G E) w) V ≐ qadd (qadd (qsub G V) E) w :=
     (qadd_swap_tail (qadd G E) w (qnegative V)).eqTrans
       (qadd_congr (qadd_swap_tail G E (qnegative V)) (.eqRefl _))

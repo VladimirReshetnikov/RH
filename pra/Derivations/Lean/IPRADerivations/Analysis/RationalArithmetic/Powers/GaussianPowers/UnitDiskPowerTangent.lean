@@ -1,7 +1,7 @@
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianRationalDistributivity
 import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianPowers.GaussianRationalPowerDifference
 import IPRADerivations.Analysis.Names.Arithmetic.GaussianNameArithmetic
 import IPRADerivations.Analysis.RationalArithmetic.Scaling.GaussianRationalNaturalScale
-import IPRADerivations.Analysis.Polynomials.Coefficients.GaussianRationalCoefficientScaling
 
 /-! # Finite first-order power remainder for the exterior pole primitive -/
 
@@ -20,7 +20,7 @@ open GaussianRationalNaturalScale (natScale natScale_add natScale_one_canonical 
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qsub_congr)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianReciprocalHorner (qmul_one_right qmul_associative)
-open GaussianRationalCoefficientScaling (qmul_add)
+open GaussianRationalDistributivity (qmul_add qmul_sub)
 open GaussianNameArithmetic (sum_difference)
 open scoped Fm
 
@@ -35,10 +35,6 @@ def remainder (u v k : PTm n) : PTm n :=
 
 ipra_subst tangent
 ipra_subst remainder
-
-private theorem mul_sub (c a b : PTm n) :
-    Γ ⊢[PRAAx] qsub (qmul c a) (qmul c b) ≐ qmul c (qsub a b) :=
-  GaussianRationalRoundedPower.multiplication_difference c a b
 
 private theorem tangent_succ (u v k : PTm n) :
     Γ ⊢[PRAAx] tangent u v (succ k) ≐ qadd
@@ -75,7 +71,7 @@ theorem remainder_succ (u v k : PTm n) :
       ((power_succ u (succ k)).eqTrans (qmul_commutative b u))).eqTrans (product_difference v u a b)
   exact (qsub_congr d (tangent_succ u v k)).eqTrans
     ((sum_difference (qmul δ a) (qmul δ b) (qmul u e) (qmul u (tangent u v k))).eqTrans
-      (qadd_congr (mul_sub δ a b) (mul_sub u e (tangent u v k))))
+      (qadd_congr (qmul_sub δ a b).eqSymm (qmul_sub u e (tangent u v k)).eqSymm))
 
 private theorem remainder_zero (u v : PTm n)
     (hu : Γ ⊢[PRAAx] canonical u) (hv : Γ ⊢[PRAAx] canonical v) :

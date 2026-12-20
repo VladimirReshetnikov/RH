@@ -1,9 +1,9 @@
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianRationalDistributivity
 import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRadiusLowerBounds
 import IPRADerivations.Analysis.Exponential.Estimates.GaussianExponentialLinearRemainder
 import IPRADerivations.Analysis.Exponential.PositiveAxis.FiniteEstimates.GaussianPositiveExponentialTermBound
 import IPRADerivations.Analysis.Names.Differences.GaussianNamedDifference
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianRationalQuotientPerturbation
-import IPRADerivations.Analysis.Beta.EulerProducts.GaussianEulerBetaPrimitivePascal
 
 /-!
 # A finite sampled change of geometric rate
@@ -24,14 +24,14 @@ open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (bounded_radius_mono)
 open GaussianDominantPairAlgebra
   (radiusPoint radiusNumerator radius_bounded radius_congr radius_multiply)
-open GaussianEulerBetaPrimitivePascal (right_product_difference)
+open GaussianRationalDistributivity (negative_product qmul_sub)
 open GaussianExponentialLinearRemainder (original_finite_linear_remainder)
 open GaussianRationalPolynomialExponential (scalarSum)
 open GaussianNamedDifference (difference_distance)
 open GaussianPositiveExponentialTermBound (original_monomial_lower)
 open GaussianRationalDistanceOrder
   (distance_congr distance_radius_mono distance_triangle_same norm_from_distance_same)
-open GaussianRationalHorner (canonical ofGaussian_canonical positive_product qadd qmul qzero)
+open GaussianRationalHorner (canonical ofGaussian_canonical positive_product qadd qmul)
 open GaussianRationalLowerBounds
   (inverse_bound lower lower_congr radius_lower_of_pos reciprocal_identity_of_lower)
 open GaussianRationalMetric (bounded distanceBounded qnegative qnegative_canonical qsub)
@@ -39,8 +39,8 @@ open GaussianRationalPowerAlgebra (qmul_commutative swap_last)
 open GaussianRationalPowerDifference (distance_refl_zero)
 open GaussianRationalQuotientPerturbation (quotient)
 open GaussianRationalReciprocal (bound_congr bounded_negative qone reciprocal reciprocal_canonical)
-open GaussianRationalRoundedPower (distance_mul_left_one multiplication_difference)
-open GaussianRationalSyntheticDivision (qadd_sub_cancel qmul_congr qmul_zero_left qsub_congr qzero_add reverse_difference)
+open GaussianRationalRoundedPower (distance_mul_left_one)
+open GaussianRationalSyntheticDivision (qadd_sub_cancel qmul_congr qsub_congr reverse_difference)
 open GaussianReciprocalHorner (qmul_associative qmul_one_right)
 open GaussianPolynomialDeterminantTerms (one_mul_canonical)
 
@@ -77,9 +77,6 @@ private theorem slope_bound (A F C : PTm n) (hF : Γ ⊢[PRAAx] le one F)
   bounded_radius_mono _ _ _ _ _ hF (le_refl one)
     (le_congr (Common.mul_one_right A).eqSymm (.eqRefl _) hC) (radius_bounded A F hF)
 
-private theorem subtract_from_zero (x : PTm n) : Γ ⊢[PRAAx] qsub qzero x ≐ qnegative x :=
-  qzero_add (qnegative x) (qnegative_canonical x)
-
 private theorem divided_input (A F S : PTm n) (hF : Γ ⊢[PRAAx] le one F) (hS : Γ ⊢[PRAAx] le one S) :
     Γ ⊢[PRAAx] quotient (input A F S) (radiusPoint one S) ≐ radiusPoint A F := by
   let t := radiusPoint one S
@@ -95,11 +92,9 @@ private theorem divided_input (A F S : PTm n) (hF : Γ ⊢[PRAAx] le one F) (hS 
 private theorem divided_negative_input (A F S : PTm n)
     (hF : Γ ⊢[PRAAx] le one F) (hS : Γ ⊢[PRAAx] le one S) :
     Γ ⊢[PRAAx] quotient (qnegative (input A F S)) (radiusPoint one S) ≐ qnegative (radiusPoint A F) := by
-  let x := input A F S
-  let r := reciprocal (radiusPoint one S)
-  exact (qmul_congr (subtract_from_zero x).eqSymm (.eqRefl r)).eqTrans
-    ((right_product_difference qzero x r).eqTrans
-      ((qsub_congr (qmul_zero_left r) (divided_input A F S hF hS)).eqTrans (subtract_from_zero _)))
+  refine (negative_product (input A F S) (reciprocal (radiusPoint one S))).eqSymm.eqTrans ?_
+  ipra_congr (qnegative (var 0) : PTm 1) with [divided_input A F S hF hS]
+    using [GaussianRationalMetric.subst_qnegative, quotient]
 
 private theorem reciprocal_difference (v : PTm n) (hv : Γ ⊢[PRAAx] lower v one one) :
     Γ ⊢[PRAAx] qsub (reciprocal v) qone ≐ qmul (reciprocal v) (qsub qone v) := by
@@ -107,7 +102,7 @@ private theorem reciprocal_difference (v : PTm n) (hv : Γ ⊢[PRAAx] lower v on
   have inverse := (qmul_commutative u v).eqTrans
     (reciprocal_identity_of_lower v one one (le_refl one) (le_refl one) hv)
   exact (qsub_congr (qmul_one_right u (reciprocal_canonical v)).eqSymm inverse.eqSymm).eqTrans
-    (multiplication_difference u qone v)
+    (qmul_sub u qone v).eqSymm
 
 /-- All three bounds concern the actual finite rate multiplier. The
 last budget is for the normalization by the physical step (1/S). -/

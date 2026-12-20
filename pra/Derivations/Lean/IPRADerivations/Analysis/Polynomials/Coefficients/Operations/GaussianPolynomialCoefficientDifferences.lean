@@ -1,6 +1,5 @@
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianRationalDistributivity
 import IPRADerivations.Analysis.Polynomials.Coefficients.Norms.GaussianPolynomialNormBuffers
-import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianPowers.GaussianRationalPowerDifference
-import IPRADerivations.Analysis.Polynomials.Coefficients.Norms.GaussianCoefficientNormOrder
 
 /-!
 # Coefficient differences of sums and scalar multiples
@@ -14,12 +13,11 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianPolynomialCoefficientDifferences
 
 open_ipra
-open GaussianRationalHorner
-  (qadd qmul qzero represents qadd_represents represents_congr canonical_unique)
+open GaussianRationalHorner (qadd qmul qadd_represents represents_congr canonical_unique)
 open GaussianRationalMetric (qsub qsub_canonical qsub_represents)
 open GaussianRationalL1 (qL1 rawGaussian rawDen raw_represents)
 open GaussianRationalSyntheticDivision
-  (rescale_to remainingDen remaining_den_positive qmul_congr qsub_congr qadd_congr qmul_zero_right qzero_add)
+  (rescale_to remainingDen remaining_den_positive qmul_congr qsub_congr qadd_congr)
 open GaussianCoefficientL1 (coefficientNorm subCoefficients sub_lookup)
 open GaussianRationalPolynomialBuffers (added added_length added_lookup subst_added)
 open GaussianRationalCoefficientScaling (scaled scaled_length scaled_lookup subst_scaled)
@@ -60,11 +58,8 @@ theorem scalar_sum_difference (a b c d : PTm n) : Γ ⊢[PRAAx]
       GaussianRootAlgebra.re_add,GaussianRootAlgebra.im_add] <;> ring
 
 theorem scalar_scaled_difference (z a b : PTm n) : Γ ⊢[PRAAx]
-    qsub (qmul z a) (qmul z b) ≐ qmul z (qsub a b) := by
-  have zero := (qmul_congr (GaussianCoefficientNormOrder.qsub_self (Γ := Γ) z) (.eqRefl a)).eqTrans
-    (GaussianRationalSyntheticDivision.qmul_zero_left a)
-  exact (GaussianRationalPowerDifference.product_difference z z a b).eqTrans
-    ((qadd_congr zero (.eqRefl _)).eqTrans (qzero_add _ (GaussianRationalHorner.qmul_canonical _ _)))
+    qsub (qmul z a) (qmul z b) ≐ qmul z (qsub a b) :=
+  (GaussianRationalDistributivity.qmul_sub z a b).eqSymm
 
 theorem sum_difference_at (A B C D N i : PTm n) (hi : Γ ⊢[PRAAx] lt i N) : Γ ⊢[PRAAx]
     entry (subCoefficients (added A C N) (added B D N) N) i ≐

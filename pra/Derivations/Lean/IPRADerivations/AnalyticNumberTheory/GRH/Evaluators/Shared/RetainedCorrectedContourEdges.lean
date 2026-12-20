@@ -1,7 +1,8 @@
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianRationalDistributivity
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Residues.RetainedRootSignedResidual
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.RetainedContourAppendPoint
 import IPRADerivations.Analysis.Names.Order.GaussianFastValueCut
-import IPRADerivations.Analysis.Polynomials.Coefficients.Operations.GaussianPolynomialCoefficientDifferences
 
 /-! The signed contour correction splits over the literal four edge folds and the residue sum. -/
 
@@ -18,7 +19,7 @@ open GaussianRationalFiniteSum (sum sum_canonical sum_index_congr)
 open GaussianRationalFubini (columnBody column_entry columnSumBody column_sum_at)
 open GaussianRationalReciprocal (reciprocal)
 open GaussianReciprocalHorner (qmul_one_right)
-open GaussianEulerIncompleteFactorialDenominator (radius_add_same)
+open GaussianNaturalFraction (radius_add_same)
 open GaussianNameArithmetic (sum_difference_cancel_right)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalHorner (qadd qmul)
@@ -26,8 +27,7 @@ open GaussianRationalMetric (qsub)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qsub_congr)
 open GaussianNameArithmetic (sum_difference)
 open GaussianFastValueCut (difference_identity)
-open GaussianRationalCoefficientScaling (qmul_add)
-open GaussianPolynomialCoefficientDifferences (scalar_scaled_difference)
+open GaussianRationalDistributivity (qmul_add qmul_sub)
 open GaussianDominantPairAlgebra (radiusPoint radius_congr radius_one)
 open RetainedRectangleAntiderivative (signed)
 open RetainedHorizontalContourGeometry (rowCount)
@@ -108,15 +108,11 @@ theorem corrected_appended_edge (R P V W M : PTm n) :
   exact (qsub_congr (per_root_fold_append R P V W M) double).eqTrans
     (sum_difference_cancel_right (perRootFold R V W M) c c)
 
-private theorem scale_difference (m a b : PTm n) :
-    Γ ⊢[PRAAx] qmul m (qsub a b) ≐ qsub (qmul m a) (qmul m b) :=
-  (scalar_scaled_difference m a b).eqSymm
-
 private theorem scale_signed (m b t r l : PTm n) :
     Γ ⊢[PRAAx] qmul m (signed b t r l) ≐
       signed (qmul m b) (qmul m t) (qmul m r) (qmul m l) := by
-  exact (scale_difference m _ l).eqTrans
-    (qsub_congr ((qmul_add m (qsub b t) r).eqTrans (qadd_congr (scale_difference m b t) (.eqRefl _))) (.eqRefl _))
+  exact (qmul_sub m _ l).eqTrans
+    (qsub_congr ((qmul_add m (qsub b t) r).eqTrans (qadd_congr (qmul_sub m b t) (.eqRefl _))) (.eqRefl _))
 
 private theorem signed_difference (b t r l b' t' r' l' : PTm n) :
     Γ ⊢[PRAAx] qsub (signed b t r l) (signed b' t' r' l') ≐
@@ -164,7 +160,7 @@ theorem corrected_table_edges (v K y h J S X U F H R i : PTm n) :
     qsub_congr (signed_table_edges K y h J T X' U' H R) (.eqRefl _)
   have column : Γ ⊢[PRAAx] qmul m (pointValue v K y h J S X U F H R i) ≐
       qsub (signed (qmul m b') (qmul m t') (qmul m r') (qmul m l')) (qmul m e) :=
-    (scale_difference m (signed b' t' r' l') e).eqTrans (qsub_congr (scale_signed m b' t' r' l') (.eqRefl _))
+    (qmul_sub m (signed b' t' r' l') e).eqTrans (qsub_congr (scale_signed m b' t' r' l') (.eqRefl _))
   exact (qsub_congr table column).eqTrans
     ((difference_identity (signed b t r l) a (signed (qmul m b') (qmul m t') (qmul m r') (qmul m l')) (qmul m e)).eqTrans
       (qsub_congr (signed_difference b t r l (qmul m b') (qmul m t') (qmul m r') (qmul m l')) (.eqRefl _)))

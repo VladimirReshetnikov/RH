@@ -118,11 +118,11 @@ theorem value_canonical (A z : PTm n) : Γ ⊢[PRAAx] canonical (evaluate A z) :
 /-! ### Ring rearrangements -/
 
 theorem mul_right_distrib (a b c : PTm n) :
-    Γ ⊢[PRAAx] qmul (qadd a b) c ≐ qadd (qmul a c) (qmul b c) := by
-  ipra_gauss_eq
+    Γ ⊢[PRAAx] qmul (qadd a b) c ≐ qadd (qmul a c) (qmul b c) :=
+  GaussianRationalDistributivity.qadd_mul a b c
 
-theorem mul_left_comm (a b c : PTm n) : Γ ⊢[PRAAx] qmul a (qmul b c) ≐ qmul b (qmul a c) := by
-  ipra_gauss_eq
+theorem mul_left_comm (a b c : PTm n) : Γ ⊢[PRAAx] qmul a (qmul b c) ≐ qmul b (qmul a c) :=
+  GaussianRationalPowerAlgebra.commute_nested a b c
 
 /-- `(a·b)·c = a·(c·b)`. -/
 theorem mul_assoc_swap (a b c : PTm n) : Γ ⊢[PRAAx] qmul (qmul a b) c ≐ qmul a (qmul c b) := by
@@ -177,7 +177,7 @@ theorem bezout_cofactor {u v f s c h : PTm n} (h1 : Γ ⊢[PRAAx] qadd (qmul u f
     (mul_left_comm _ _ _).eqTrans ((qmul_congr (.eqRefl _)
       ((GaussianRationalPowerAlgebra.qmul_commutative _ _).eqTrans h2)).eqTrans (mul_left_comm _ _ _))
   refine (GaussianReciprocalHorner.qmul_one_right c hc).eqSymm.eqTrans ((qmul_congr (.eqRefl _) h1.eqSymm).eqTrans
-    ((GaussianRationalCoefficientScaling.qmul_add _ _ _).eqTrans ((qadd_congr (.eqRefl _) a2).eqTrans ?_)))
+    ((GaussianRationalDistributivity.qmul_add _ _ _).eqTrans ((qadd_congr (.eqRefl _) a2).eqTrans ?_)))
   ipra_gauss_eq
 
 /-! ### Zero remainder for a general dividend -/

@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianRationalDistributivity
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderMellinPowerSum
 import IPRADerivations.Analysis.RationalArithmetic.Directions.GaussianRationalTravelScaling
 
@@ -11,6 +12,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderMellinHinge
 
 open_ipra
 open LeanProofs.IPRA.Analysis
+open GaussianRationalDistributivity (qmul_sub qsub_mul)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_represents radius_multiply radius_congr radius_bounded)
 open GaussianEulerDecayFactorBounds (fraction_is_radius_point)
@@ -22,7 +24,7 @@ open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_r
 open GaussianRationalHorner (qmul positive_product represents_congr)
 open GaussianRationalMetric (qsub distanceBounded)
 open GaussianRationalPowerAlgebra (qmul_commutative)
-open GaussianRationalRoundedPower (multiplication_difference distance_mul_left)
+open GaussianRationalRoundedPower (distance_mul_left)
 open GaussianRationalSyntheticDivision (qmul_congr qsub_congr)
 open GaussianReciprocalHorner (qmul_associative qmul_one_right)
 open PrimeRemainderMellinPowerCell (panel power_shift_diagonal)
@@ -149,9 +151,8 @@ theorem panel_against_hinge (p z B m a b T : PTm n) (hm : Γ ⊢[PRAAx] le one m
     (qmul_associative c w Q).eqSymm.eqTrans
       ((qmul_congr (qmul_commutative c w) (.eqRefl _)).eqTrans (qmul_associative w c Q))
   have inside : Γ ⊢[PRAAx] qsub (qmul w (qmul c Q)) (qmul w (qmul d Q)) ≐ qmul w (qmul (qsub c d) Q) :=
-    (multiplication_difference w (qmul c Q) (qmul d Q)).eqTrans
-    (qmul_congr (.eqRefl _) ((qsub_congr (qmul_commutative c Q) (qmul_commutative d Q)).eqTrans
-      ((multiplication_difference Q c d).eqTrans (qmul_commutative Q (qsub c d)))))
+    (qmul_sub w (qmul c Q) (qmul d Q)).eqSymm.eqTrans
+      (qmul_congr (.eqRefl w) (qsub_mul c d Q).eqSymm)
   have fold : Γ ⊢[PRAAx] qsub first (qmul w (qmul d Q)) ≐ hingePanel p z B m a b :=
     (qsub_congr comm (.eqRefl _)).eqTrans (inside.eqTrans
       ((qmul_congr (.eqRefl _) (qmul_congr (active_hinge m a b hm ha live) (.eqRefl _))).eqTrans

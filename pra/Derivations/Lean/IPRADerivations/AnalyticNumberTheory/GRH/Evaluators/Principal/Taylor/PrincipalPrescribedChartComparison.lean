@@ -14,7 +14,6 @@ open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRationalHorner (qadd qmul qadd_canonical)
 open GaussianRationalMetric (qsub bounded distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric distance_triangle_same)
-open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalSyntheticDivision (qone qadd_congr qsub_congr qmul_congr)
 open GeneratedVertexNormSamples (principalValue)
 open NonprincipalTaylorWideWeight (radiusNumeratorAt)
@@ -41,8 +40,7 @@ theorem raw_recenter (N q K p J T a b u v d : PTm n) :
       (qsub_congr (PrincipalRawWeightDefect.chart_coordinate (anchor h) a b u v d _
         (QuarticTaylorBudgets.anchor_positive h) (.eqRefl _)) (.eqRefl qone))
   have distrib (x y : PTm n) : Γ ⊢[PRAAx] qmul (qadd x y) W ≐ qadd (qmul x W) (qmul y W) :=
-    (qmul_commutative _ _).eqTrans ((GaussianRationalCoefficientScaling.qmul_add _ _ _).eqTrans
-      (qadd_congr (qmul_commutative _ _) (qmul_commutative _ _)))
+    GaussianRationalDistributivity.qadd_mul x y W
   exact qadd_congr ((distrib _ _).eqSymm.eqTrans ((qmul_congr ((read J).eqTrans (read T).eqSymm)
     (.eqRefl W)).eqTrans (distrib _ _))) (.eqRefl _)
 

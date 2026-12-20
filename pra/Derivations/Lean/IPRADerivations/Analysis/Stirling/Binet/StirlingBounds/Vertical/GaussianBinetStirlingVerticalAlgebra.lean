@@ -1,7 +1,7 @@
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianRationalDistributivity
 import IPRADerivations.Analysis.Stirling.Binet.StirlingBounds.Vertical.GaussianBinetLogVerticalStep
 import IPRADerivations.Analysis.Stirling.Binet.StirlingBounds.UnitDifferences.GaussianBinetStirlingSlopeBound
 import IPRADerivations.Analysis.Stirling.Binet.StirlingBounds.UnitDifferences.GaussianBinetStirlingUnitDifference
-import IPRADerivations.Analysis.Polynomials.Coefficients.GaussianRationalCoefficientScaling
 
 /-!
 # Algebra of a literal vertical Stirling step
@@ -24,7 +24,7 @@ open GaussianLogGammaEulerHead (argument)
 open GaussianLogGammaEulerResidualDomain (native)
 open GaussianNameArithmetic (sum_difference)
 open GaussianPositiveRationalLogarithm (fraction)
-open GaussianRationalCoefficientScaling (qmul_add)
+open GaussianRationalDistributivity (qmul_add qmul_sub)
 open GaussianRationalHorner (canonical_unique ofGaussian_canonical ofGaussian_represents qadd qmul qzero represents_congr)
 open GaussianRationalMetric (qnegative qnegative_canonical qsub qsub_canonical qsub_represents)
 open GaussianRationalPowerAlgebra (qmul_commutative)
@@ -77,9 +77,6 @@ theorem remainder_difference (A B D sign H g l k m c : PTm n) (h : Γ ⊢[PRAAx]
     (qadd_congr ((subtract_difference k (qmul v m) g (qmul u l)).eqTrans (qsub_congr (.eqRefl _) prod))
       (displacement A B D sign H h)))
 
-private theorem mul_sub (a b c : PTm n) : Γ ⊢[PRAAx] qmul a (qsub b c) ≐ qsub (qmul a b) (qmul a c) :=
-  (GaussianPolynomialCoefficientDifferences.scalar_scaled_difference a b c).eqSymm
-
 private theorem add_back (a b : PTm n) (ha : Γ ⊢[PRAAx] GaussianRationalHorner.canonical a) :
     Γ ⊢[PRAAx] qadd (qsub a b) b ≐ a := by
   have neg : Γ ⊢[PRAAx] qsub qzero b ≐ qnegative b :=
@@ -113,7 +110,7 @@ theorem linear_expression (A B D sign H g l : PTm n) (h : Γ ⊢[PRAAx] source A
   have inv := GaussianRationalLowerBounds.reciprocal_identity_of_lower z A D h.andE₁.andE₁ h.andE₂
     (GaussianBinetReciprocalRows.real_part_lower A B D sign h)
   have o : Γ ⊢[PRAAx] qmul u w ≐ qsub qone (qmul b w) :=
-    (qmul_commutative u w).eqTrans ((mul_sub w z b).eqTrans
+    (qmul_commutative u w).eqTrans ((qmul_sub w z b).eqTrans
       (qsub_congr ((qmul_commutative w z).eqTrans inv) (qmul_commutative w b)))
   have inner : Γ ⊢[PRAAx] qmul u (qmul e w) ≐ qmul e (qsub qone (qmul b w)) :=
     (GaussianRationalPowerAlgebra.commute_nested u e w).eqTrans
@@ -121,7 +118,7 @@ theorem linear_expression (A B D sign H g l : PTm n) (h : Γ ⊢[PRAAx] source A
   have ecanon : Γ ⊢[PRAAx] GaussianRationalHorner.canonical e := ofGaussian_canonical _ _ h.andE₂
   exact (qadd_congr (qsub_congr (.eqRefl _) ((qadd_congr (.eqRefl _) inner).eqTrans (qmul_add _ _ _).eqSymm))
       (qmul_one_right e ecanon).eqSymm).eqTrans
-    ((qadd_congr (mul_sub _ _ _).eqSymm (.eqRefl _)).eqTrans
+    ((qadd_congr (qmul_sub _ _ _).eqSymm (.eqRefl _)).eqTrans
       ((qmul_add _ _ _).eqSymm.eqTrans (qmul_congr (.eqRefl _) (regroup g l (qmul b w)))))
 
 end LeanProofs.IPRA.Analysis.GaussianBinetStirlingVerticalAlgebra

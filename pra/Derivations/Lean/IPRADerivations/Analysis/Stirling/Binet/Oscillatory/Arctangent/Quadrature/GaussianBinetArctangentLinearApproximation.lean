@@ -23,7 +23,7 @@ open GaussianBinetArctangentResolvent (polynomial value)
 open GaussianCompactRiemannName (grid sampleBody sampleData sample_body_at quadrature mesh mesh_positive precision)
 open GaussianLogGammaEulerHead (argument)
 open GaussianPositiveRationalLogarithm (fraction)
-open GaussianRationalCoefficientScaling (qmul_add)
+open GaussianRationalDistributivity (qadd_mul qmul_add)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric)
 open GaussianRationalHorner (canonical qadd qmul qmul_canonical ofGaussian_canonical positive_product)
 open GaussianRationalLowerBounds (inverse_bound)
@@ -43,11 +43,6 @@ def linear (X Y D sign A B : PTm n) : PTm n := qmul (fraction A B) (reciprocal (
 ipra_subst cube
 ipra_subst linear [GaussianLogGammaEulerRepresentation.subst_argument]
 
-private theorem right_distribute (a b c : PTm n) :
-    Γ ⊢[PRAAx] qadd (qmul a c) (qmul b c) ≐ qmul (qadd a b) c :=
-  (qadd_congr (qmul_commutative a c) (qmul_commutative b c)).eqTrans
-    ((qmul_add c a b).eqSymm.eqTrans (qmul_commutative c (qadd a b)))
-
 private theorem correction (z w : PTm n) (hz : Γ ⊢[PRAAx] canonical z)
     (hzI : Γ ⊢[PRAAx] qmul z (reciprocal z) ≐ qone)
     (hpI : Γ ⊢[PRAAx] qmul (qadd (qmul z z) w) (reciprocal (qadd (qmul z z) w)) ≐ qone) :
@@ -66,7 +61,7 @@ private theorem correction (z w : PTm n) (hz : Γ ⊢[PRAAx] canonical z)
   have balance : Γ ⊢[PRAAx] qadd z W ≐ qmul I P :=
     (qadd_congr iz.eqSymm (.eqRefl W)).eqTrans (qmul_add I (qmul z z) w).eqSymm
   have combined : Γ ⊢[PRAAx] qadd V E ≐ I :=
-    (right_distribute z W J).eqTrans
+    (qadd_mul z W J).eqSymm.eqTrans
       ((qmul_congr balance (.eqRefl J)).eqTrans
         ((qmul_associative I P J).eqTrans
           ((qmul_congr (.eqRefl I) hpI).eqTrans (qmul_one_right I (reciprocal_canonical z)))))

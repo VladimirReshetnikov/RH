@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianRationalDistributivity
 import IPRADerivations.AnalyticNumberTheory.GRH.Perron.Schedule.RetainedRightPerronSeparation
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.WeightedSums.PrimeAverageUnsmoothing
 import IPRADerivations.Analysis.Integration.Quadrature.GaussianRationalQuadratureDifference
@@ -18,8 +19,7 @@ open LeanProofs.IPRA.Foundations.BoundedSyntax (pack projections projections_pac
 open GaussianRationalHorner (qmul canonical_unique represents_congr ofGaussian_canonical)
 open GaussianRationalReciprocal (reciprocal)
 open GaussianRationalMetric (qsub qsub_represents qsub_canonical distanceBounded)
-open GaussianRationalRoundedPower (multiplication_difference)
-open GaussianRationalPowerAlgebra (qmul_commutative)
+open GaussianRationalDistributivity (qmul_sub qsub_mul)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalSyntheticDivision (qmul_congr qsub_congr)
 open GaussianRationalNaturalScale (natScale)
@@ -33,11 +33,6 @@ open RetainedPrimeAverageUnsmoothing (rampNumerator)
 open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem right_mul_difference (a b c : PTm n) :
-    Γ ⊢[PRAAx] qsub (qmul a c) (qmul b c) ≐ qmul (qsub a b) c :=
-  (qsub_congr (qmul_commutative a c) (qmul_commutative b c)).eqTrans
-    ((multiplication_difference c a b).eqTrans (qmul_commutative c (qsub a b)))
 
 /-- The single-cutoff scalar Perron row with the original kernel phase
 clock, original factor `h*z*(z+1)`, and the Euler phase of N. -/
@@ -58,10 +53,8 @@ theorem scalar_cell_cutoffs (p s y h S H j N : PTm n) :
   let D := contourStep S
   let V := ComplexQuarticVariation.weightedPhase (RetainedPrimePowerEulerName.clock s)
     (RetainedPrimePowerEulerName.clock s) two one j (S*H) S N
-  have changeWeight := (multiplication_difference (Γ := Γ) D (qmul A R) (qmul B R)).eqTrans
-    (qmul_congr (.eqRefl _) (right_mul_difference A B R))
-  exact ((right_mul_difference (qmul D (qmul A R)) (qmul D (qmul B R)) V).eqTrans
-    (qmul_congr changeWeight (.eqRefl V))).eqSymm
+  have changeWeight := (qmul_congr (.eqRefl D) (qsub_mul (Γ := Γ) A B R)).eqTrans (qmul_sub D _ _)
+  exact (qmul_congr changeWeight (.eqRefl V)).eqTrans (qsub_mul _ _ V)
 
 def cutoffData (p s B h S H a N : PTm n) : PTm n := pack ![p,s,B,h,S,H,a,N]
 private def field (k : Fin 8) (x : PTm n) : PTm n := at1 (projections 8 k) x
@@ -142,7 +135,7 @@ ramp, with a common oriented normalization. -/
 theorem cutoff_values_ramp (Z y h N : PTm n) (hh : Γ ⊢[PRAAx] le one h) :
     Γ ⊢[PRAAx] qsub (qmul Z (radiusPoint (monus (y+h) N) h)) (qmul Z (radiusPoint (monus y N) h)) ≐
       qmul Z (radiusPoint (rampNumerator y h N) h) :=
-  (multiplication_difference Z _ _).eqTrans (qmul_congr (.eqRefl _)
+  (qmul_sub Z _ _).eqSymm.eqTrans (qmul_congr (.eqRefl _)
     (radius_difference _ _ _ (LeanProofs.IPRA.AnalyticNumberTheory.BlockFamily.monus_le_monus (le_add_right y h)) hh))
 
 /-- Two quantitative single-cutoff Perron bounds imply the corresponding

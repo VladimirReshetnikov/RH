@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianRationalDistributivity
 import IPRADerivations.Analysis.Barnes.Taylor.FirstDerivative.Prefactors.GaussianBarnesCanonicalPrefactorExponentDerivative
 import IPRADerivations.Analysis.Barnes.Prefactors.GaussianBarnesCanonicalPrefactorLipschitz
 import IPRADerivations.Analysis.Names.FiniteOperations.Products.Bounds.GaussianNamedBoundedProductObservation
@@ -131,7 +132,7 @@ theorem derivative_sample_bound (p z R B : PTm n) (hB : Γ ⊢[PRAAx] le one B)
 
 private theorem left_distribute (a b c : PTm n) : Γ ⊢[PRAAx] qmul a (qadd b c) ≐ qadd (qmul a b) (qmul a c) :=
   (GaussianRationalPowerAlgebra.qmul_commutative a (qadd b c)).eqTrans
-    ((GaussianEulerIncompleteFactorialCombination.right_distribute b c a).eqTrans
+    ((GaussianRationalDistributivity.qadd_mul b c a).eqTrans
       (qadd_congr (GaussianRationalPowerAlgebra.qmul_commutative b a) (GaussianRationalPowerAlgebra.qmul_commutative c a)))
 
 private theorem square_expansion (z h B : PTm n) (hB : Γ ⊢[PRAAx] le one B) :

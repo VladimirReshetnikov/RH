@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianRationalDistributivity
 import IPRADerivations.Analysis.Stirling.Raabe.LogPrimitives.GaussianRaabeLogPrimitiveCell
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianRationalInverseQuadraticAlgebra
 
@@ -23,7 +24,7 @@ open GaussianRationalDistanceOrder (distance_radius_mono distance_triangle_same)
 open GaussianRationalHorner (positive_product qadd qmul qzero)
 open GaussianRationalMetric (bounded distanceBounded qsub)
 open GaussianRationalReciprocal (bounded_difference bounded_product bound_congr)
-open GaussianRationalRoundedPower (multiplication_difference)
+open GaussianRationalDistributivity (qsub_mul qmul_sub)
 open GaussianRationalSyntheticDivision (qsub_congr)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 
@@ -45,13 +46,6 @@ def denominator (p A D : PTm n) : PTm n := A*D*unit p
 ipra_subst elementary
 ipra_subst affine
 
-private theorem subtract_product (a b l : PTm n) :
-    Γ ⊢[PRAAx] qmul (qsub a b) l ≐ qsub (qmul a l) (qmul b l) :=
-  (GaussianRationalPowerAlgebra.qmul_commutative (qsub a b) l).eqTrans
-    ((multiplication_difference l a b).eqSymm.eqTrans
-      (qsub_congr (GaussianRationalPowerAlgebra.qmul_commutative l a)
-        (GaussianRationalPowerAlgebra.qmul_commutative l b)))
-
 theorem elementary_at (p A D : PTm n) :
     Γ ⊢[PRAAx] elementary p A D ≐
       qsub (qmul (qsub (fraction A D) half) (sample p A D)) (fraction A D) := by
@@ -62,7 +56,7 @@ theorem elementary_at (p A D : PTm n) :
   exact (GaussianRationalInverseQuadraticAlgebra.subtract_sum g x h).eqTrans
     ((qsub_congr (.eqRefl g) (GaussianReciprocalHorner.qadd_commutative x h)).eqTrans
       ((GaussianRationalInverseQuadraticAlgebra.subtract_sum g h x).eqSymm.eqTrans
-        (qsub_congr (subtract_product x half l).eqSymm (.eqRefl x))))
+        (qsub_congr (qsub_mul x half l).eqSymm (.eqRefl x))))
 
 private theorem affine_defect (p A D H : PTm n) :
     Γ ⊢[PRAAx] qsub (elementary p (A+H) D) (affine p A D H) ≐
@@ -75,12 +69,12 @@ private theorem affine_defect (p A D H : PTm n) :
   let a := area p A D H
   let b := qmul half l
   have ea : Γ ⊢[PRAAx] affine p A D H ≐ qsub (qadd x a) b :=
-    (GaussianRationalSyntheticDivision.qadd_congr (.eqRefl x) (subtract_product (fraction H D) half l)).eqTrans
+    (GaussianRationalSyntheticDivision.qadd_congr (.eqRefl x) (qsub_mul (fraction H D) half l)).eqTrans
       ((GaussianRationalSumAlgebra.qadd_associative x a (GaussianRationalMetric.qnegative b)).eqSymm)
   exact (qsub_congr (.eqRefl _) ea).eqTrans
     ((GaussianNamedDifferenceAlgebra.rational_shuffle y (qmul half m) (qadd x a) b).eqTrans
       (qsub_congr (GaussianRationalInverseQuadraticAlgebra.subtract_sum y x a).eqSymm
-        (multiplication_difference half m l)))
+        (qmul_sub half m l).eqSymm))
 
 private theorem primitive_bound (p A D H : PTm n) (hD : Γ ⊢[PRAAx] le one D)
     (hDA : Γ ⊢[PRAAx] le D A) (hHD : Γ ⊢[PRAAx] le H D) :

@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianRationalDistributivity
 import IPRADerivations.Analysis.Beta.EulerProducts.GaussianEulerBetaPolynomialPrimitive
 import IPRADerivations.Analysis.Exponential.Polynomials.Coefficients.GaussianPolynomialExponentialCapStability
 import IPRADerivations.Analysis.Polynomials.Products.LinearFactors.GaussianPolynomialRightLinearRows
@@ -135,9 +136,7 @@ theorem shifted_linear (z B e : PTm n) (hB : Γ ⊢[PRAAx] le one B) : Γ ⊢[PR
   GaussianGammaFiniteValueProperness.fraction_equal _ _ B hB (GaussianGammaEulerHeadShift.shifted_translation z B e)
 
 theorem right_product_difference (a b c : PTm n) : Γ ⊢[PRAAx] qmul (qsub a b) c ≐ qsub (qmul a c) (qmul b c) :=
-  (GaussianRationalPowerAlgebra.qmul_commutative _ _).eqTrans
-    ((GaussianRationalRoundedPower.multiplication_difference c a b).eqSymm.eqTrans
-      (qsub_congr (GaussianRationalPowerAlgebra.qmul_commutative _ _) (GaussianRationalPowerAlgebra.qmul_commutative _ _)))
+  GaussianRationalDistributivity.qsub_mul a b c
 
 /-- Actual zero-extended original primitive coefficients satisfy the
 shifted Pascal relation, including all outside-degree branches. -/

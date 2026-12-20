@@ -1,6 +1,6 @@
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianRationalDistributivity
 import IPRADerivations.Analysis.Beta.EulerProducts.GaussianEulerBetaProductValue
 import IPRADerivations.Analysis.Gamma.EulerProducts.Exponents.GaussianGammaExponentStep
-import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianPowers.GaussianRationalRoundedPower
 
 /-!
 # Pascal recurrence of the original reciprocal Euler head
@@ -84,9 +84,8 @@ theorem factor_difference (z B N : PTm n) : Γ ⊢[PRAAx] qsub (factor N z B) (o
 theorem product_value_Pascal (z B A N : PTm n) (h : Γ ⊢[PRAAx] source z B A) : Γ ⊢[PRAAx]
     value z B (succ N) ≐ qsub (value z B N) (value (shifted z B) B N) := by
   have rhs := (qsub_congr (old_value_factor z B A N h) (shifted_value_factor z B A N h)).eqTrans
-    ((qsub_congr (qmul_commutative _ _) (qmul_commutative _ _)).eqTrans
-      ((GaussianRationalRoundedPower.multiplication_difference _ _ _).eqTrans
-        ((qmul_congr (.eqRefl _) (factor_difference z B N)).eqTrans (qmul_one_right _ (value_canonical z B (succ N))))))
+    ((GaussianRationalDistributivity.qsub_mul _ _ _).eqSymm.eqTrans
+      ((qmul_congr (factor_difference z B N) (.eqRefl _)).eqTrans (one_left _ (value_canonical z B (succ N)))))
   exact rhs.eqSymm
 
 theorem value_zero (z B : PTm n) (hB : Γ ⊢[PRAAx] le one B) : Γ ⊢[PRAAx]

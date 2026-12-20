@@ -1,5 +1,5 @@
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianRationalDistributivity
 import IPRADerivations.Analysis.Integration.RiemannSums.GaussianRationalRiemannRefinement
-import IPRADerivations.Analysis.Polynomials.Coefficients.Operations.GaussianPolynomialCoefficientDifferences
 import IPRADerivations.Analysis.FiniteOperations.FiniteProducts.GaussianProductStability
 import IPRADerivations.Foundations.PowerTactics
 
@@ -15,7 +15,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalSchurGaussianGridVolu
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianFactorBudget (power_positive)
-open GaussianPolynomialCoefficientDifferences (scalar_scaled_difference)
+open GaussianRationalDistributivity (qmul_sub)
 open GaussianProductStability (power_product)
 open GaussianRationalFiniteSum (sum)
 open GaussianRationalHorner (qmul)
@@ -46,7 +46,7 @@ theorem weighted_sum_error (f g : PTm 2) (D M C E x y A B : PTm n)
   have hp := Common.one_le_mul E M hE hM
   have powerBound := bounded_power (weight C E M) C (E*M) D hp (weight_bound C E M hE hM)
   have scaled : Γ ⊢[PRAAx] distanceBounded (qmul W S) (qmul W T) (pw C D*(N*A)) (pw (E*M) D*B) :=
-    bound_congr (scalar_scaled_difference W S T).eqSymm (.eqRefl _) (.eqRefl _)
+    bound_congr (qmul_sub W S T) (.eqRefl _) (.eqRefl _)
       (bounded_product _ _ _ _ _ _ (power_positive _ _ hp) hB powerBound
         (GaussianRationalRiemannRefinement.sum_distance f g N x y A B hB rows))
   have num : Γ ⊢[PRAAx] pw C D*(N*A) ≐ K*m := by

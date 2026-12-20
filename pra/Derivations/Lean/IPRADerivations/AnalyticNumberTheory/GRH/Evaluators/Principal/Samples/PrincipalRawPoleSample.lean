@@ -22,7 +22,6 @@ open GaussianRationalHorner (qzero qadd qmul ofGaussian_represents ofGaussian_ca
   positive_product qmul_canonical qadd_canonical canonical_unique represents_congr zero_represents)
 open GaussianRationalLowerBounds (lower lower_congr lower_from_representation product_lower)
 open GaussianRationalMetric (squaredTolerance comparison_of_cleared squared_tolerance_represents)
-open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalSyntheticDivision (qone qzero_canonical qone_canonical qadd_congr qmul_congr
   qsub_congr qadd_sub_cancel qmul_zero_left)
 open GaussianReciprocalHorner (qadd_commutative qadd_zero_right)
@@ -94,8 +93,7 @@ theorem pole_value (N q K p J : PTm n) :
   let V := boundaryValue q N (weight K one one N)
   have cancel : Γ ⊢[PRAAx] qadd (qmul m W) (qmul z W) ≐ qzero := by
     have distr : Γ ⊢[PRAAx] qmul (qadd m z) W ≐ qadd (qmul m W) (qmul z W) :=
-      (qmul_commutative _ _).eqTrans ((GaussianRationalCoefficientScaling.qmul_add _ _ _).eqTrans
-        (qadd_congr (qmul_commutative _ _) (qmul_commutative _ _)))
+      GaussianRationalDistributivity.qadd_mul m z W
     exact distr.eqSymm.eqTrans ((qmul_congr (factor_zero J) (.eqRefl W)).eqTrans (qmul_zero_left W))
   have edge : Γ ⊢[PRAAx] boundaryValue q N (weightedPhase K p one one zero zero one N) ≐ V :=
     qmul_congr (.eqRefl _) (qmul_congr (.eqRefl _) (weighted_phase_at_anchor K p one N))

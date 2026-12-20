@@ -16,7 +16,7 @@ open GaussianDeterminantSignTransport (negative_involution)
 open GaussianEulerBetaPrimitivePascal (right_product_difference)
 open GaussianFastValueCut (difference_identity)
 open GaussianNameArithmetic (sum_difference)
-open GaussianRationalCoefficientScaling (qmul_add)
+open GaussianRationalDistributivity (qadd_mul qmul_add)
 open GaussianRationalFiniteSum (sum)
 open GaussianRationalHorner (qadd qmul qzero)
 open GaussianRationalMetric (qnegative qnegative_canonical qsub)
@@ -34,19 +34,14 @@ open PrimeRemainderSignedLocalMean (meanFactor meanCorrection)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem right_product_sum (x y s : PTm n) :
-    Γ ⊢[PRAAx] qmul (qadd x y) s ≐ qadd (qmul x s) (qmul y s) :=
-  (qmul_commutative (qadd x y) s).eqTrans ((qmul_add s x y).eqTrans
-    (qadd_congr (qmul_commutative s x) (qmul_commutative s y)))
-
 theorem transform_add (x y c e t : PTm n) :
     Γ ⊢[PRAAx] transform (qadd x y) (qadd c e) t ≐ qadd (transform x c t) (transform y e t) := by
   let f := reciprocal (qadd qone t)
   let v := reciprocal t
   have move : Γ ⊢[PRAAx] qsub (qmul (qadd x y) f) (qadd c e) ≐ qadd (qsub (qmul x f) c) (qsub (qmul y f) e) :=
-    (qsub_congr (right_product_sum x y f) (.eqRefl _)).eqTrans
+    (qsub_congr (qadd_mul x y f) (.eqRefl _)).eqTrans
       (sum_difference (qmul x f) c (qmul y f) e)
-  exact (qmul_congr move (.eqRefl v)).eqTrans (right_product_sum _ _ v)
+  exact (qmul_congr move (.eqRefl v)).eqTrans (qadd_mul _ _ v)
 
 theorem transform_subtract (x y c e t : PTm n) :
     Γ ⊢[PRAAx] transform (qsub x y) (qsub c e) t ≐ qsub (transform x c t) (transform y e t) := by

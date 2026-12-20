@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianRationalDistributivity
 import IPRADerivations.Analysis.Geometry.Distances.GaussianEuclideanDistanceName
 import IPRADerivations.Analysis.Integration.RiemannSums.GaussianRationalRiemannRefinement
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianPositiveDifferences
@@ -11,6 +12,7 @@ set_option maxHeartbeats 600000
 namespace LeanProofs.IPRA.Analysis.GaussianRealMeans
 
 open_ipra
+open GaussianRationalDistributivity (qmul_sub)
 open GaussianEuclideanDistanceName (fraction fraction_represents)
 open GaussianPositiveRealArithmetic (positive positive_congr positive_embed positive_multiply)
 open GaussianRationalFiniteSum (sum)
@@ -68,9 +70,6 @@ theorem average_columns {T : PTm 3} {J N x q : PTm n}
   have e := (GaussianRationalFubini.fubini T J N x).eqSymm.eqTrans (rows.eqTrans (constant_sum q J))
   exact (qmul_congr (.eqRefl _) e).eqTrans (scaled_constant q J hj hq)
 
-private theorem distribute (u a b : PTm n) :
-    Γ ⊢[PRAAx] qmul u (qsub a b) ≐ qsub (qmul u a) (qmul u b) := by ipra_gauss_eq
-
 theorem normalize (G a x : PTm n) (hg : Γ ⊢[PRAAx] le one G)
     (h : Γ ⊢[PRAAx] positive (qsub (naturalPoint (G*a)) x)) :
     Γ ⊢[PRAAx] positive (qsub (naturalPoint a) (qmul (weight one one G) x)) := by
@@ -80,7 +79,7 @@ theorem normalize (G a x : PTm n) (hg : Γ ⊢[PRAAx] le one G)
     refine (qmul_congr (.eqRefl _) ((natural_point_mul G a).eqSymm.eqTrans
       (natScale_as_product G (naturalPoint a)).eqSymm)).eqTrans ?_
     exact scaled_constant _ _ hg (ofGaussian_canonical _ _ (le_refl _))
-  exact positive_congr ((distribute _ _ _).eqTrans (qsub_congr price (.eqRefl _)))
+  exact positive_congr ((qmul_sub _ _ _).eqTrans (qsub_congr price (.eqRefl _)))
     (positive_multiply _ _ hw h)
 
 theorem real_weight (q M : PTm n) (hM : Γ ⊢[PRAAx] le one M) :

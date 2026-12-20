@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianRationalDistributivity
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderMellinPrimePrimitive
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianDeterminantSignTransport
 
@@ -11,6 +12,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderMellinDirichlet
 
 open_ipra
 open LeanProofs.IPRA.Analysis
+open GaussianRationalDistributivity (qmul_sub qsub_mul)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianDominantPairAlgebra (radiusPoint radius_bounded)
 open GaussianEulerDecayFactorBounds (fraction_is_radius_point)
@@ -24,7 +26,7 @@ open GaussianRationalHorner (qadd qmul qmul_canonical canonical ofGaussian ofGau
 open GaussianRationalMetric (qnegative qsub distanceBounded)
 open GaussianRationalPowerAlgebra (commute_nested qmul_commutative)
 open GaussianRationalPowerDifference (distance_refl_zero)
-open GaussianRationalRoundedPower (multiplication_difference distance_mul_left distance_mul_left_one)
+open GaussianRationalRoundedPower (distance_mul_left distance_mul_left_one)
 open GaussianRationalSyntheticDivision (qone qone_canonical qmul_congr qadd_congr qsub_congr)
 open GaussianReciprocalHorner (qmul_associative qmul_one_right qadd_commutative qsub_add_cancel)
 open PrimeRemainderMellinHinge (paired pairedPrimitive)
@@ -52,10 +54,10 @@ theorem endpoint_difference (p z B m a b N : PTm n) : Γ ⊢[PRAAx]
   let W' := point p q B (a+N) b
   have first : Γ ⊢[PRAAx] qmul c (qmul J (qsub W' W)) ≐
       qsub (qmul c (qmul J W')) (qmul c (qmul J W)) :=
-    (qmul_congr (.eqRefl _) (multiplication_difference J W' W).eqSymm).eqTrans
-      (multiplication_difference c (qmul J W') (qmul J W)).eqSymm
+    (qmul_congr (.eqRefl _) (qmul_sub J W' W)).eqTrans
+      (qmul_sub c (qmul J W') (qmul J W))
   have second : Γ ⊢[PRAAx] qmul I (qsub V' V) ≐ qsub (qmul I V') (qmul I V) :=
-    (multiplication_difference I V' V).eqSymm
+    (qmul_sub I V' V)
   exact (qsub_congr first second).eqTrans (GaussianFastValueCut.difference_identity _ _ _ _)
 
 private theorem shifted_sub (z B : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
@@ -122,9 +124,7 @@ private theorem lower_endpoint_against_atom (p z B m b T : PTm n) (hm : Γ ⊢[P
   have diff := GaussianFastValueCut.distance_difference_same _ (qmul I X) _ (qmul I X) _ zero E hE
     (distance_congr (commute_nested J H Y) (.eqRefl _) (.eqRefl _) (.eqRefl _) first) (distance_refl_zero _ E hE)
   have weight : Γ ⊢[PRAAx] qsub (qmul I X) (qmul J X) ≐ atom p z B a b :=
-    (qsub_congr (qmul_commutative I X) (qmul_commutative J X)).eqTrans
-      ((multiplication_difference X I J).eqTrans
-        ((qmul_commutative _ _).eqTrans (qmul_congr (inverse_difference z B s s') (.eqRefl _))))
+    (qsub_mul I J X).eqSymm.eqTrans (qmul_congr (inverse_difference z B s s') (.eqRefl X))
   have sign : Γ ⊢[PRAAx] qsub (qmul J X) (qmul I X) ≐ qnegative (atom p z B a b) :=
     (reversed_difference _ _).eqSymm.eqTrans
       (by ipra_congr (qnegative (var 0) : PTm 1) with [weight])

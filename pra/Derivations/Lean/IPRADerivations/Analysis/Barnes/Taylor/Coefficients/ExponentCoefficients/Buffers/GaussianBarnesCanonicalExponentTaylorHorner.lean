@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianRationalDistributivity
 import IPRADerivations.Analysis.Barnes.Taylor.Coefficients.ExponentCoefficients.Buffers.GaussianBarnesCanonicalExponentTaylorBufferEvaluation
 import IPRADerivations.Analysis.Barnes.Taylor.Coefficients.ExponentCoefficients.GaussianBarnesCanonicalExponentTaylorFrozen
 import IPRADerivations.Analysis.Barnes.Taylor.RelativeExpansions.GaussianBarnesCanonicalRelativeExponentTaylor
@@ -17,8 +18,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianBarnesCanonicalExponentTaylorHorner
 
 open_ipra
 open GaussianBarnesCanonicalExponentTaylor (nameF data headPolynomial)
-open GaussianBarnesCanonicalExponentTaylorBuffer
-  (buffer linearCoefficient quadraticCoefficient prefactorLinear prefactorQuadratic)
+open GaussianBarnesCanonicalExponentTaylorBuffer (buffer prefactorLinear prefactorQuadratic)
 open GaussianBarnesCanonicalExponentTaylorBufferEvaluation (expanded evaluate_eq)
 open GaussianBarnesCanonicalExponentTaylorFrozen (rationalPolynomial numerator denominator rational_rate_of_cutoff)
 open GaussianBarnesCanonicalCorrectedMercatorCofinal (input cutoff freezeDenominator cutoff_budget)
@@ -35,10 +35,9 @@ open GaussianRationalHorner (ofGaussian evaluate qadd qmul qmul_canonical ofGaus
 open GaussianRationalSyntheticDivision (qone qadd_congr qmul_congr)
 open GaussianRationalSumAlgebra (qadd_associative shuffle_four)
 open GaussianRationalReciprocal (power)
-open GaussianRationalCoefficientScaling (qmul_add)
+open GaussianRationalDistributivity (qmul_add qadd_mul)
 open GaussianRationalPowerAlgebra (qmul_commutative power_two)
 open GaussianReciprocalHorner (qmul_associative qmul_one_right)
-open GaussianEulerIncompleteFactorialCombination (right_distribute)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -51,7 +50,7 @@ private theorem combine_weights (a b c d x y : PTm n) :
       qadd (qmul (qadd a c) x) (qmul (qadd b d) y) :=
   (qadd_associative (qadd (qmul a x) (qmul b y)) (qmul c x) (qmul d y)).eqSymm.eqTrans
     ((shuffle_four (qmul a x) (qmul b y) (qmul c x) (qmul d y)).eqTrans
-      (qadd_congr (right_distribute a c x).eqSymm (right_distribute b d y).eqSymm))
+      (qadd_congr (qadd_mul a c x).eqSymm (qadd_mul b d y).eqSymm))
 
 private theorem halve_fraction (h B : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
     Γ ⊢[PRAAx] qmul (radiusPoint one two) (ofGaussian h B) ≐ ofGaussian h (two*B) := by
@@ -66,7 +65,7 @@ private theorem halve_fraction (h B : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
     apply GaussianRootAlgebra.equal_of_values <;>
       simp only [t,radiusNumerator,GaussianRootAlgebra.re_mul,GaussianRootAlgebra.im_mul,
         ComplexLogarithmRemainder.eval_re_code,ComplexLogarithmRemainder.eval_im_code,ZT.toZ_ofNat] <;>
-      (try ipra_simps) <;> ring
+      ipra_simps <;> ring
   exact GaussianRationalHorner.canonical_unique _ _ _ _ (qmul_canonical _ _) (ofGaussian_canonical _ _ den) den
     (GaussianRationalHorner.represents_congr (.eqRefl _) native (.eqRefl _) raw)
     (GaussianRationalHorner.ofGaussian_represents _ _ den)
@@ -87,7 +86,7 @@ private theorem prefactor_expansion (q z h B : PTm n) (hB : Γ ⊢[PRAAx] le one
     (GaussianBarnesCanonicalRelativeExponentTaylor.square_expansion z h B hB).eqTrans
       (qadd_congr (.eqRefl _) (power_two a ha).eqSymm)
   have spread : Γ ⊢[PRAAx] qmul (squareStep z h B) g ≐ qadd (qmul a (qmul t g)) (qmul b g) :=
-    (qmul_congr sq (.eqRefl g)).eqTrans ((right_distribute (qmul a t) b g).eqTrans
+    (qmul_congr sq (.eqRefl g)).eqTrans ((qadd_mul (qmul a t) b g).eqTrans
       (qadd_congr (qmul_associative a t g) (.eqRefl _)))
   have combine : Γ ⊢[PRAAx] qmul a w ≐ qadd a (qmul a (qmul t g)) :=
     (qmul_add a qone (qmul t g)).eqTrans (qadd_congr (qmul_one_right a ha) (.eqRefl _))
@@ -100,7 +99,7 @@ private theorem prefactor_expansion (q z h B : PTm n) (hB : Γ ⊢[PRAAx] le one
       ((qmul_add v (qmul a w) (qmul b g)).eqTrans (qadd_congr (move_factor v a w) (move_factor v b g)))
   exact (qadd_congr (qmul_commutative a s) correction).eqTrans
     ((qadd_associative (qmul s a) (qmul (qmul v w) a) (qmul (qmul v g) b)).eqSymm.eqTrans
-      (qadd_congr (right_distribute s (qmul v w) a).eqSymm (.eqRefl _)))
+      (qadd_congr (qadd_mul s (qmul v w) a).eqSymm (.eqRefl _)))
 
 private theorem head_expansion (z h R B : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
     let a := ofGaussian h B

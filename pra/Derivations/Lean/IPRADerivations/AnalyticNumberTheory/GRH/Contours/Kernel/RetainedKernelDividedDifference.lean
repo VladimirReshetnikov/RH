@@ -20,7 +20,7 @@ open GaussianRationalSyntheticDivision (qadd_congr qsub_congr qmul_congr reverse
 open GaussianRationalPowerDifference (product_difference)
 open GaussianRationalPowerAlgebra (qmul_commutative commute_nested swap_last)
 open GaussianReciprocalHorner (qmul_associative qmul_one_right)
-open GaussianRationalCoefficientScaling (qmul_add)
+open GaussianRationalDistributivity (qadd_mul qmul_add)
 open GaussianNameArithmetic (sum_difference_cancel_right)
 open GaussianNameReciprocal (inverse_difference)
 open GaussianMomentReflection (negative_right_product)
@@ -85,11 +85,6 @@ private theorem mul_sub (g a b : PTm n) :
   (qmul_commutative _ _).eqTrans
     ((GaussianRationalRoundedPower.multiplication_difference g a b).eqSymm.eqTrans
       (qsub_congr (qmul_commutative _ _) (qmul_commutative _ _)))
-
-private theorem mul_add (g a b : PTm n) :
-    Γ ⊢[PRAAx] qmul (qadd a b) g ≐ qadd (qmul a g) (qmul b g) :=
-  (qmul_commutative _ _).eqTrans
-    ((qmul_add g a b).eqTrans (qadd_congr (qmul_commutative _ _) (qmul_commutative _ _)))
 
 private theorem negative_congr {a b : PTm n} (e : Γ ⊢[PRAAx] a ≐ b) :
     Γ ⊢[PRAAx] qnegative a ≐ qnegative b := by
@@ -160,7 +155,7 @@ theorem sampled_divided_difference (p y h x S a b X T A B M E : PTm n)
     have e := denominator_at (Γ := Γ) h X T A B hT
     ipra_congr (qmul (var 0) (reciprocal (var 1)) : PTm 2) with [.eqRefl v,e]
   exact (qmul_congr ((qsub_congr at_z at_w).eqTrans (product_difference u v dz dw)) (.eqRefl _)).eqTrans
-    ((mul_add g _ _).eqTrans (qadd_congr (swap_last _ _ _)
+    ((qadd_mul _ _ g).eqTrans (qadd_congr (swap_last _ _ _)
       ((qmul_associative v (qsub dz dw) g).eqTrans
         (qmul_congr (.eqRefl _) (reciprocal_slope h z w M E hz hw hM hE gap)))))
 

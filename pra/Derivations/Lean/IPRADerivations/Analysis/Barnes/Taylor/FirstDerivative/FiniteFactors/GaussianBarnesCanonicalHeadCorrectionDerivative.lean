@@ -1,8 +1,8 @@
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianRationalDistributivity
 import IPRADerivations.Analysis.Barnes.FunctionalEquations.UnitShift.ExponentNormalization.GaussianBarnesCanonicalCorrectionShift
 import IPRADerivations.Analysis.Gamma.EulerProducts.CanonicalProducts.GaussianGammaCanonicalExponentBound
 import IPRADerivations.Analysis.Integration.RiemannSums.GaussianRationalRiemannRefinement
 import IPRADerivations.Analysis.Polynomials.RootFinding.Characteristic.GaussianCharacteristicEntryNorm
-import IPRADerivations.Analysis.Euler.Integration.Incomplete.IntegerValues.GaussianEulerIncompleteFactorialCombination
 
 /-!
 # Exact quadratic expansion of the original finite Barnes correction
@@ -36,7 +36,7 @@ open GaussianRationalReciprocal (bounded_product bound_congr)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianReciprocalHorner (qmul_associative)
 open GaussianRationalSumAlgebra (qadd_swap_tail)
-open GaussianRationalPowerDifference (product_difference)
+open GaussianRationalDistributivity (qadd_mul qsub_mul qmul_sub)
 open GaussianRootAlgebra (equal equal_of_values equal_refl re_add im_add re_mul im_mul re_sub im_sub re_scale
   im_scale re_one im_one)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
@@ -154,13 +154,6 @@ private theorem subtract_difference (a b c d : PTm n) : Γ ⊢[PRAAx]
     qsub (qsub a b) (qsub c d) ≐ qsub (qsub a c) (qsub b d) :=
   GaussianFastValueCut.difference_identity a b c d
 
-private theorem difference_product (a b u : PTm n) : Γ ⊢[PRAAx]
-    qsub (qmul a u) (qmul b u) ≐ qmul (qsub a b) u :=
-  (product_difference a b u u).eqTrans
-    ((qadd_congr (.eqRefl _) ((qmul_congr (.eqRefl _) (GaussianCoefficientNormOrder.qsub_self u)).eqTrans
-      (GaussianRationalSyntheticDivision.qmul_zero_right _))).eqTrans
-      (GaussianReciprocalHorner.qadd_zero_right _ (qmul_canonical _ _)))
-
 private theorem subtract_after_sum (a b c : PTm n) : Γ ⊢[PRAAx] qsub (qadd a b) c ≐ qadd (qsub a c) b :=
   qadd_swap_tail a b (qnegative c)
 
@@ -173,15 +166,13 @@ theorem exact_expansion (z h B N : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
   let M := harmonicPoint N
   let K := naturalPoint N
   let c := halfSquare h B
-  have top := (difference_product (Γ := Γ) (halfSquare (add z h) B) (halfSquare z B) M).eqTrans
-    ((qmul_congr (half_square_increment z h B hB) (.eqRefl _)).eqTrans
-      (GaussianEulerIncompleteFactorialCombination.right_distribute (qmul a b) c M))
-  have low := (qsub_congr (qmul_commutative (Γ := Γ) K w) (qmul_commutative K a)).eqTrans
-    ((difference_product w a K).eqTrans (qmul_congr (point_increment z h B hB) (.eqRefl _)))
+  have top := (qsub_mul (Γ := Γ) (halfSquare (add z h) B) (halfSquare z B) M).eqSymm.eqTrans
+    ((qmul_congr (half_square_increment z h B hB) (.eqRefl _)).eqTrans (qadd_mul (qmul a b) c M))
+  have low := (qmul_sub (Γ := Γ) K w a).eqSymm.eqTrans
+    ((qmul_congr (.eqRefl K) (point_increment z h B hB)).eqTrans (qmul_commutative K b))
   have linearEq : Γ ⊢[PRAAx] qsub (qmul (qmul a b) M) (qmul b K) ≐ linear z h B N :=
     (qsub_congr ((qmul_congr (qmul_commutative a b) (.eqRefl _)).eqTrans (qmul_associative b a M)) (.eqRefl _)).eqTrans
-      (((qsub_congr (qmul_commutative b (qmul a M)) (qmul_commutative b K)).eqTrans
-        ((difference_product (qmul a M) K b).eqTrans (qmul_commutative _ _))))
+      (qmul_sub b (qmul a M) K).eqSymm
   exact (qsub_congr (total_formula (add z h) B N hB) (total_formula z B N hB)).eqTrans
     ((subtract_difference _ _ _ _).eqTrans ((qsub_congr top low).eqTrans
       ((subtract_after_sum _ _ _).eqTrans (qadd_congr linearEq (.eqRefl _)))))

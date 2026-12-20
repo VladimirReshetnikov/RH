@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Samples.PrincipalRealAxisHead
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Samples.PrincipalRawPoleSample
 
@@ -14,12 +15,11 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianDominantPairAlgebra (radiusPoint radius_congr radius_represents radius_numerator_norm radius_one
   radius_multiply)
-open GaussianEulerIncompleteFactorialDenominator (radius_add_same radius_rescale)
+open GaussianNaturalFraction (radius_add_same radius_rescale)
 open GaussianRationalHorner (qadd qmul qzero positive_product ofGaussian_canonical ofGaussian_represents
   qadd_canonical canonical_unique represents_congr zero_represents)
 open GaussianRationalSyntheticDivision (qone qadd_congr qmul_congr qzero_canonical qsub_congr qadd_sub_cancel)
 open GaussianReciprocalHorner (qadd_commutative qadd_zero_right)
-open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalLowerBounds (lower lower_congr lower_from_representation)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open PrincipalMeanFreePrefix (regularizingFactor)
@@ -46,7 +46,6 @@ theorem real_coordinate (a b tp tn den : PTm n) (hb : Γ ⊢[PRAAx] le one b)
       unfold ComplexPhase.numerator
       rw [ComplexLogarithmRemainder.eval_im_code]
       simp only [ZT.toZ]
-      try ipra_simps
       linear_combination natEq h
   have e : Γ ⊢[PRAAx] ordinate tp tn den ≐ qzero := canonical_unique _ _ _ den
     (ofGaussian_canonical _ _ hd) qzero_canonical hd
@@ -104,8 +103,7 @@ theorem raw_lower (q J H K p a b tp tn den : PTm n)
   have factor := real_factor J a b tp tn den hb hd h ha
   have l := (qmul_congr factor head).eqTrans (radius_multiply x b M D hb d)
   have distrib : Γ ⊢[PRAAx] qmul (qadd P z) W ≐ qadd (qmul P W) (qmul z W) :=
-    (qmul_commutative _ _).eqTrans ((GaussianRationalCoefficientScaling.qmul_add _ _ _).eqTrans
-      (qadd_congr (qmul_commutative _ _) (qmul_commutative _ _)))
+    GaussianRationalDistributivity.qadd_mul P z W
   have left := distrib.eqSymm.eqTrans l
   have weight := PrincipalRealAxisHead.real_weight K p a b tp tn den H hd h
   have inner := (qmul_congr (.eqRefl (radiusPoint H one)) weight).eqTrans

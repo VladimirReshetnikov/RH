@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.CharacterSamples.TwoResidueCharacterAxis
 
 /-! A nonzero Gaussian margin for four residue columns once the common
@@ -23,8 +24,8 @@ open GaussianRationalHorner (ofGaussian_canonical)
 open GaussianRationalSyntheticDivision (qone)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr)
 open GaussianRationalPowerAlgebra (qmul_commutative)
-open GaussianRationalCoefficientScaling (qmul_add)
-open GaussianEulerIncompleteFactorialDenominator (radius_add_same)
+open GaussianRationalDistributivity (qadd_mul qmul_add)
+open GaussianNaturalFraction (radius_add_same)
 open GaussianReciprocalHorner (qmul_one_right)
 open GaussianRationalFiniteSum (add_shuffle)
 open GaussianRationalSumAlgebra (qadd_associative)
@@ -36,11 +37,6 @@ def cycle (z w k : PTm n) := qadd (qadd (qadd qone z) w) k
 def weighted (A B C F D z w k : PTm n) :=
   let R (v : PTm n) := radiusPoint v D
   qadd (qadd (qadd (R A) (qmul z (R B))) (qmul w (R C))) (qmul k (R F))
-
-private theorem mul_right (x y f : PTm n) :
-    Γ ⊢[PRAAx] qmul (qadd x y) f ≐ qadd (qmul x f) (qmul y f) :=
-  (qmul_commutative _ _).eqTrans ((qmul_add _ _ _).eqTrans
-    (qadd_congr (qmul_commutative _ _) (qmul_commutative _ _)))
 
 /-- Regroup each column into its excess and its common fourth mass.
 This identity uses the literal normalized Gaussian arithmetic. -/
@@ -58,9 +54,9 @@ theorem center (A B C F D z w k : PTm n) (hd : Γ ⊢[PRAAx] le one D) :
   have third := (qadd_congr second (.eqRefl (qmul k G))).eqTrans (qadd_associative _ _ _)
   have oneG : Γ ⊢[PRAAx] qmul qone G ≐ G := (qmul_commutative _ _).eqTrans
     (qmul_one_right G (ofGaussian_canonical _ _ hd))
-  have pair := (mul_right (Γ := Γ) qone z G).eqTrans (qadd_congr oneG (.eqRefl _))
-  have triple := (mul_right (qadd qone z) w G).eqTrans (qadd_congr pair (.eqRefl _))
-  have four := (mul_right (qadd (qadd qone z) w) k G).eqTrans (qadd_congr triple (.eqRefl _))
+  have pair := (qadd_mul (Γ := Γ) qone z G).eqTrans (qadd_congr oneG (.eqRefl _))
+  have triple := (qadd_mul (qadd qone z) w G).eqTrans (qadd_congr pair (.eqRefl _))
+  have four := (qadd_mul (qadd (qadd qone z) w) k G).eqTrans (qadd_congr triple (.eqRefl _))
   exact third.eqTrans ((qadd_congr (qadd_associative _ _ _) four.eqSymm).eqTrans (qadd_associative _ _ _))
 
 /-- The error estimate may have zero numerator. Use a single positive

@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianRationalDistributivity
 import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianPowers.GaussianRationalPowerDifference
 import IPRADerivations.Analysis.RationalArithmetic.Distances.GaussianRationalDistanceOrder
 
@@ -18,9 +19,9 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.GaussianRationalRoundedPower
 
 open_ipra
-open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qmul qadd qzero)
+open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qmul)
 open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision
-  (qone qmul_congr qadd_congr qmul_zero_left qzero_add qone_canonical)
+  (qone qmul_congr qone_canonical)
 open LeanProofs.IPRA.Analysis.GaussianRationalReciprocal
   (power powerF power_zero power_succ power_canonical bound_congr)
 open LeanProofs.IPRA.Analysis.GaussianRationalMetric (qsub qnormSq bounded distanceBounded)
@@ -45,15 +46,10 @@ theorem qone_power (j : PTm n) : Γ ⊢[PRAAx] power qone j ≐ qone := by
   change Γ ⊢[PRAAx] oneLaw j
   simpa only [subst_oneLaw,Syn.subst_var,Syn.inst_zero] using all.allE j
 
-/-- This literal normalized identity inherits its finite-denominator
-representation proof from product_difference; no raw unit cancellation
-or supplied distributive law is used. -/
+/-- Factor a common left multiplier in a difference of normalized products. -/
 theorem multiplication_difference (t u v : PTm n) : Γ ⊢[PRAAx]
     qsub (qmul t u) (qmul t v) ≐ qmul t (qsub u v) :=
-  (GaussianRationalPowerDifference.product_difference t t u v).eqTrans
-    ((qadd_congr (qmul_congr (GaussianCoefficientNormOrder.qsub_self t) (.eqRefl _)) (.eqRefl _)).eqTrans
-      ((qadd_congr (qmul_zero_left u) (.eqRefl _)).eqTrans
-        (qzero_add _ (GaussianRationalHorner.qmul_canonical _ _))))
+  (GaussianRationalDistributivity.qmul_sub t u v).eqSymm
 
 /-- Left multiplication scales a distance bound by the factor's norm bound. -/
 theorem distance_mul_left {t u v C D A B : PTm n}
