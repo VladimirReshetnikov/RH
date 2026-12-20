@@ -1,5 +1,6 @@
 import IPRADerivations.Core.IntegerEquality
 import IPRADerivations.Core.RewriteTactics
+import IPRADerivations.Foundations.SplitBranches
 import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.RationalPrimeProductFormula
 import IPRADerivations.Analysis.RationalArithmetic.Powers.RationalScalarPowerGaussianEmbedding
 
@@ -18,6 +19,7 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.RationalPrimeValuation
 
 open_ipra
+open LeanProofs.IPRA.Foundations.SplitBranches (factor_pos_left factor_pos_right)
 open RationalSupMetric (numeratorOf denominatorOf)
 open RationalNormalForm (denominator_positive absolute_scale_right)
 open RationalIntegerNormalization (normalize normalize_preserves_value positivePart_congr negativePart_congr)
@@ -57,6 +59,48 @@ theorem value_eq_congr {p p' x x' : PTm n} (hp : Γ ⊢[PRAAx] p ≐ p')
 
 #print axioms value_eq_congr
 
+private theorem absolute_cross {x D : PTm n} {a : ZT n} (h : Γ ⊢[PRAAx] represents x a D) :
+    Γ ⊢[PRAAx] zabs a * denominatorOf x ≐ zabs (numeratorOf x) * D :=
+  (absolute_scale_right a _).eqSymm.eqTrans
+    ((zabs_congr (ZT.toZ_eq h)).eqTrans (absolute_scale_right _ _))
+
+/-- A positive denominator lets us test nonzeroness on the supplied numerator. -/
+theorem nonzero_iff_of_representation {x D : PTm n} {a : ZT n}
+    (hD : Γ ⊢[PRAAx] le one D) (h : Γ ⊢[PRAAx] represents x a D) :
+    Γ ⊢[PRAAx] Fm.iff (nonzero x) (le one (zabs a)) := by
+  have cross := absolute_cross h
+  refine .andI (.impI ?_) (.impI ?_)
+  · have h := le_congr (.eqRefl _) cross.wk.eqSymm (RationalAlgebra.positive_product Prf.hyp0 hD.wk)
+    exact Common.one_le_of_pos (factor_pos_left (Common.pos_of_one_le h))
+  · have h := le_congr (.eqRefl _) cross.wk (RationalAlgebra.positive_product Prf.hyp0 (denominator_positive x))
+    exact Common.one_le_of_pos (factor_pos_left (Common.pos_of_one_le h))
+
+theorem nonzero_iff_of_rationalEq {x y : PTm n} (h : Γ ⊢[PRAAx] rationalEq x y) :
+    Γ ⊢[PRAAx] Fm.iff (nonzero x) (nonzero y) :=
+  nonzero_iff_of_representation (denominator_positive y)
+    (ZT.derive (ZT.toZ_eq (RationalGaussianEmbedding.rational_cross x y h)).symm)
+
+/-- Normalization of a product preserves exactly the nonzero pairs. -/
+theorem nonzero_mul_iff (x y : PTm n) :
+    Γ ⊢[PRAAx] Fm.iff (nonzero (multiply x y)) (nonzero x ⋏ nonzero y) := by
+  have rep := nonzero_iff_of_representation (Γ := Γ)
+    (RationalArithmetic.product_denominator_positive x y) (multiply_value x y)
+  have eq := zabs_mul (Γ := Γ) (numeratorOf x) (numeratorOf y)
+  refine .andI (.impI ?_) (.impI ?_)
+  · have both := Common.pos_of_one_le (le_congr (.eqRefl _) eq.wk (rep.wk.iffMp Prf.hyp0))
+    exact .andI (Common.one_le_of_pos (factor_pos_left both)) (Common.one_le_of_pos (factor_pos_right both))
+  · exact rep.wk.iffMpr (le_congr (.eqRefl _) eq.wk.eqSymm
+      (RationalAlgebra.positive_product Prf.hyp0.andE₁ Prf.hyp0.andE₂))
+
+theorem nonzero_multiply {a b : PTm n} (ha : Γ ⊢[PRAAx] nonzero a) (hb : Γ ⊢[PRAAx] nonzero b) :
+    Γ ⊢[PRAAx] nonzero (multiply a b) :=
+  (nonzero_mul_iff a b).iffMpr (.andI ha hb)
+
+#print axioms nonzero_iff_of_representation
+#print axioms nonzero_iff_of_rationalEq
+#print axioms nonzero_mul_iff
+#print axioms nonzero_multiply
+
 /-- Two positive-denominator presentations give the same signed exponent.
 The nonzero guard transfers to the computed numerator. -/
 theorem value_of_representation (p x D : PTm n) (a : ZT n)
@@ -67,14 +111,8 @@ theorem value_of_representation (p x D : PTm n) (a : ZT n)
   let X := zabs (numeratorOf x)
   let E := denominatorOf x
   have hE : Γ ⊢[PRAAx] le one E := denominator_positive x
-  have cross : Γ ⊢[PRAAx] A * E ≐ X * D :=
-    (absolute_scale_right a E).eqSymm.eqTrans
-      ((zabs_congr (ZT.toZ_eq h)).eqTrans (absolute_scale_right (numeratorOf x) D))
-  have hX : Γ ⊢[PRAAx] le one X := by
-    refine .orE (zero_or_succ X) ?_ (Order.zero_lt_of_eq_succ Prf.hyp0)
-    have e : (X ≐ zero) :: Γ ⊢[PRAAx] A * E ≐ zero :=
-      cross.wk.eqTrans ((congrMul Prf.hyp0 (.eqRefl D)).eqTrans (zero_mul D))
-    exact lt_irrefl zero _ (le_congr (.eqRefl _) e (RationalAlgebra.positive_product ha.wk hE.wk))
+  have cross := absolute_cross h
+  have hX := (nonzero_iff_of_representation hD h).iffMpr ha
   have eq : Γ ⊢[PRAAx] val p A + val p E ≐ val p X + val p D :=
     (val_mul hp (Common.pos_of_one_le ha) (Common.pos_of_one_le hE)).eqSymm.eqTrans
       ((val_congr p cross).eqTrans (val_mul hp (Common.pos_of_one_le hX) (Common.pos_of_one_le hD)))
@@ -154,21 +192,24 @@ def powerLaw (p x k : PTm n) : Fm PTm n :=
   nonzero (power x k) ⋏ ZT.eq (value p (power x k)) (ZT.ofNat k * value p x)
 ipra_subst powerLaw
 
-private theorem value_of_code_eq {p x y : PTm n} (h : Γ ⊢[PRAAx] x ≐ y) :
-    Γ ⊢[PRAAx] ZT.eq (value p x) (value p y) := by
-  have v := Prf.eqSubst (Γ := Γ) (Ax := PRAAx) (ZT.eq (value (var 0) (var 1)) (value (var 0) (var 2)) : Fm PTm 3)
-    ![p,x,x] ![p,x,y] (fun i => by fin_cases i <;> first | exact h | exact .eqRefl _)
-    (by simpa only [ZT.subst_eq, subst_value, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons] using (ZT.derive (Γ := Γ) (rfl :
-        ZT.toZ Γ (value p x) = ZT.toZ Γ (value p x))))
-  simpa only [ZT.subst_eq, subst_value, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons] using v
+theorem nonzero_one : Γ ⊢[PRAAx] nonzero scalarOne :=
+  (nonzero_iff_of_representation (le_refl one)
+    (normalize_preserves_value (ZT.ofNat one) one (le_refl one))).iffMpr
+      (le_congr (.eqRefl _) (zabs_ofNat one).eqSymm (le_refl one))
 
-private theorem nonzero_of_code_eq {x y : PTm n} (h : Γ ⊢[PRAAx] x ≐ y)
-    (hy : Γ ⊢[PRAAx] nonzero y) : Γ ⊢[PRAAx] nonzero x := by
-  simpa only [subst_nonzero, Syn.subst_var, Matrix.cons_val_zero] using
-    Prf.eqSubst (nonzero (var 0) : Fm PTm 1) ![y] ![x] (fun i => by fin_cases i; exact h.eqSymm)
-      (by simpa only [subst_nonzero, Syn.subst_var, Matrix.cons_val_zero] using hy)
+theorem nonzero_power {a : PTm n} (k : PTm n) (ha : Γ ⊢[PRAAx] nonzero a) :
+    Γ ⊢[PRAAx] nonzero (power a k) := by
+  have all : Γ ⊢[PRAAx] .all (nonzero (power (Syn.shift a) (var 0))) := by
+    ipra_qfind (le_QF _ _) [subst_nonzero, subst_power]
+    · ipra_rw [power_zero a] using [subst_nonzero]
+      exact nonzero_one
+    · ipra_step [ih] with [ha] using [subst_nonzero, subst_power]
+      ipra_rw [power_succ _ _] using [subst_nonzero]
+      exact nonzero_multiply ih ha
+  simpa only [subst_nonzero, subst_power, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using all.allE k
+
+#print axioms nonzero_one
+#print axioms nonzero_power
 
 /-- Arbitrarily many copies of a nonzero rational contribute its
 valuation with their numerical multiplicity. -/
@@ -178,25 +219,20 @@ theorem value_power (p x k : PTm n) (hp : Γ ⊢[PRAAx] prime p) (hx : Γ ⊢[PR
     ipra_qfind (⟨le_QF _ _,trivial⟩) [subst_powerLaw]
     · have h := one_value p hp
       have e := power_zero (Γ := Γ) x
-      refine .andI (nonzero_of_code_eq e h.andE₁) (ZT.derive ?_)
-      have a := ZT.toZ_eq (value_of_code_eq (p := p) e)
-      have b := ZT.toZ_eq h.andE₂
-      simp only [ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_zero, map_zero] at b ⊢
-      rw [a, b]; ring
-    · let p' := Syn.shift p
-      let x' := Syn.shift x
-      let j : PTm (n+1) := var 0
-      let Δ := powerLaw p' x' j :: Γ.map Fm.shift
-      have hs : Δ ⊢[PRAAx] prime p' := by
-        simpa only [Δ,p',Fm.shift,AnalyticNumberTheory.Fermat.subst_prime,Syn.shift] using hp.shift.wk
-      have hn : Δ ⊢[PRAAx] nonzero x' := by
-        simpa only [Δ,x',Fm.shift,subst_nonzero,Syn.shift] using hx.shift.wk
-      have ih : Δ ⊢[PRAAx] powerLaw p' x' j := Prf.hyp0
-      have h := value_multiply _ _ _ hs ih.andE₁ hn
-      have e := power_succ (Γ := Δ) x' j
-      refine .andI (nonzero_of_code_eq e h.andE₁) (ZT.derive ?_)
-      rw [ZT.toZ_eq (value_of_code_eq (p := p') e), ZT.toZ_eq h.andE₂, ZT.toZ_add,
-        ZT.toZ_eq ih.andE₂]
+      refine .andI ?_ (ZT.derive ?_)
+      · ipra_rw [e] using [subst_nonzero]
+        exact h.andE₁
+      rw [ZT.toZ_eq (value_eq_congr (.eqRefl p) e), ZT.toZ_eq h.andE₂]
+      simp only [ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_zero, map_zero]
+      ring
+    · ipra_step [ih] with [hp, hx] using
+        [subst_powerLaw, AnalyticNumberTheory.Fermat.subst_prime, subst_nonzero]
+      have h := value_multiply _ _ _ hp ih.andE₁ hx
+      refine .andI ?_ (ZT.derive ?_)
+      · ipra_rw [power_succ _ _] using [subst_nonzero]
+        exact h.andE₁
+      refine (ZT.toZ_eq (value_eq_congr (.eqRefl _) (power_succ _ _))).trans ?_
+      rw [ZT.toZ_eq h.andE₂, ZT.toZ_add, ZT.toZ_eq ih.andE₂]
       simp only [ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_succ, map_add, map_one]
       ring
   simpa only [subst_powerLaw, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using all.allE k

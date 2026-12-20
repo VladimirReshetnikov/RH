@@ -1,4 +1,5 @@
 import IPRADerivations.Analysis.RationalArithmetic.Representations.RationalPrimeFactors
+import IPRADerivations.Core.InductTactics
 import IPRADerivations.Core.RewriteTactics
 
 /-! # Valuation from a nonzero power
