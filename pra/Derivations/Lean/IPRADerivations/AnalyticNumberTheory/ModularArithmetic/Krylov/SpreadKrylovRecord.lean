@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.BlockCoordinates
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.Krylov.SpreadKrylovPanel
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.Krylov.SpreadKrylovFold
 
@@ -11,6 +12,7 @@ set_option maxHeartbeats 520000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadKrylov
 
 open_ipra
+open LeanProofs.IPRA.Foundations.BlockCoordinates (unpack_label)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -39,20 +41,10 @@ theorem record_lt (U : PTm 3) (b : PTm 2) (p r k z : PTm n) (hp : Γ ⊢[PRAAx] 
   unfold capacity radix SpreadDualVolume.upper
   ipra_pow_eq
 
-theorem read_record (U : PTm 3) (b : PTm 2) (p r k z : PTm n) (hp : Γ ⊢[PRAAx] le two p) :
-    Γ ⊢[PRAAx] quo (record U b p r k z) (radix p r) ≐ panel U b p r k z ⋏
-      rem (record U b p r k z) (radix p r) ≐ triangle b p r z := by
-  have h := triangle_lt b p r z hp
-  exact div_mod_unique_at (Common.pos_of_one_le (le_trans (Common.one_le_succ _) h))
-    (congrAdd (mul_comm _ _) (.eqRefl _)) h
-
 theorem unpack (U : PTm 3) (b : PTm 2) (p r k x y : PTm n) (hp : Γ ⊢[PRAAx] le two p)
     (e : Γ ⊢[PRAAx] record U b p r k x ≐ record U b p r k y) :
-    Γ ⊢[PRAAx] panel U b p r k x ≐ panel U b p r k y ⋏ triangle b p r x ≐ triangle b p r y := by
-  have a := read_record U b p r k x hp
-  have c := read_record U b p r k y hp
-  exact .andI (a.andE₁.eqSymm.eqTrans ((congrAp2 quoF e (.eqRefl _)).eqTrans c.andE₁))
-    (a.andE₂.eqSymm.eqTrans ((congrAp2 remF e (.eqRefl _)).eqTrans c.andE₂))
+    Γ ⊢[PRAAx] panel U b p r k x ≐ panel U b p r k y ⋏ triangle b p r x ≐ triangle b p r y :=
+  unpack_label (triangle_lt b p r x hp) (triangle_lt b p r y hp) e
 
 #print axioms record_lt
 #print axioms unpack

@@ -12,11 +12,16 @@ namespace LeanProofs.IPRA.Foundations.BlockCoordinates
 open_ipra
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
+/-- Two equal block addresses determine the same block and the same bounded offset. -/
+theorem unpack_label {N X Y U V : PTm n} (u : Γ ⊢[PRAAx] lt U N) (v : Γ ⊢[PRAAx] lt V N)
+    (h : Γ ⊢[PRAAx] X*N+U ≐ Y*N+V) : Γ ⊢[PRAAx] X ≐ Y ⋏ U ≐ V :=
+  euclid_unique ((congrAdd (mul_comm _ X) (.eqRefl _)).eqTrans
+    (h.eqTrans (congrAdd (mul_comm Y _) (.eqRefl _)))) u v
+
 theorem address (t ℓ m i j : PTm n) (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRAAx] lt j m) :
     Γ ⊢[PRAAx] eqb (t*m+i) (ℓ*m+j) ≐ eqb t ℓ*eqb i j := by
   ipra_rcases eq_or_ne (t*m+i) (ℓ*m+j) as hit | miss with [hi,hj]
-  · have a := euclid_unique ((congrAdd (mul_comm _ t) (.eqRefl _)).eqTrans
-      (hit.eqTrans (congrAdd (mul_comm ℓ _) (.eqRefl _)))) hi hj
+  · have a := unpack_label hi hj hit
     ipra_rw [eqb_of_eq hit,eqb_of_eq a.andE₁,eqb_of_eq a.andE₂,one_mul]
   · ipra_rw [eqb_of_ne miss]
     ipra_rcases eq_or_ne t ℓ as yes | no with [miss]
@@ -36,6 +41,7 @@ theorem coordinates (i j m : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
     (div_mod_at p).andE₂ (div_mod_at p).andE₂)
   exact Common.congrEqb (coordinate _ _ hm) (coordinate _ _ hm)
 
+#print axioms unpack_label
 #print axioms address
 #print axioms coordinates
 

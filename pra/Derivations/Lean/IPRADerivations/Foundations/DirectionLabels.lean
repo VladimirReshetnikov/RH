@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.BlockCoordinates
 import IPRADerivations.Foundations.RowLabelBounds
 import IPRADerivations.Foundations.KroneckerWeights
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mangoldt.WeightedMangoldt
@@ -14,7 +15,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
 
 open_ipra
 open LeanProofs.IPRA.Foundations.KroneckerEncoding (kroneckerWeight)
-open LeanProofs.IPRA.Foundations.FiniteSetExponential (pair_fst pair_snd)
+open LeanProofs.IPRA.Foundations.BlockCoordinates (unpack_label)
 open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (pw_lt_exp)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open TerminalFillingKronecker (labelRange subst_labelRange)
@@ -53,15 +54,9 @@ theorem direction_label_injective (m N s t a c k l : PTm n)
     (hc : Γ ⊢[PRAAx] lt c m) (hl : Γ ⊢[PRAAx] lt l N)
     (same : Γ ⊢[PRAAx] directionLabel m N s a k ≐ directionLabel m N t c l) :
     Γ ⊢[PRAAx] (s ≐ t) ⋏ (a ≐ c) ⋏ (k ≐ l) := by
-  have pos := Common.pos_of_one_le (Common.one_le_succ (Γ := Γ) (pairT m N))
-  have x := direction_pair_lt m N a k ha hk
-  have y := direction_pair_lt m N c l hc hl
-  have sites := (pair_fst (i := s) pos x).eqSymm.eqTrans
-    ((congrAp2 quoF same (.eqRefl _)).eqTrans (pair_fst pos y))
-  have cells := (pair_snd (i := s) pos x).eqSymm.eqTrans
-    ((congrAp2 remF same (.eqRefl _)).eqTrans (pair_snd pos y))
-  exact .andI sites (.andI ((fst_pair a k).eqSymm.eqTrans cells.fstE)
-    ((snd_pair a k).eqSymm.eqTrans cells.sndE))
+  have label := unpack_label (direction_pair_lt m N a k ha hk) (direction_pair_lt m N c l hc hl) same
+  exact .andI label.andE₁ (.andI ((fst_pair a k).eqSymm.eqTrans label.andE₂.fstE)
+    ((snd_pair a k).eqSymm.eqTrans label.andE₂.sndE))
 
 theorem kronecker_weight_lt (p J b i L : PTm n)
     (hp : Γ ⊢[PRAAx] le one p) (hb : Γ ⊢[PRAAx] le two b) (hi : Γ ⊢[PRAAx] lt i L) :

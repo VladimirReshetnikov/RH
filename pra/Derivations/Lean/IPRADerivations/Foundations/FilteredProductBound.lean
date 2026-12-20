@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.BlockCoordinates
 import IPRADerivations.Foundations.FilteredImageBound
 
 /-! # A filtered injection into two filtered lists
@@ -12,6 +13,7 @@ set_option maxRecDepth 21000
 namespace LeanProofs.IPRA.Foundations.FilteredEnumeration
 
 open_ipra
+open BlockCoordinates (unpack_label)
 open BoundedReflection (inst2_sgB)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {K L T A B : PTm 2} {N P Q x y z u v i j : PTm n}
@@ -81,15 +83,6 @@ private theorem code_at (L T A B : PTm 2) (i x u v y z r : PTm n) :
     (congrAp2 _ (congrInst2 B (.eqRefl _) ?_) (.eqRefl _))
   all_goals unfold aux; ipra_pair_simp
 
-private theorem split_eq {a b c d m : PTm n} (hb : Γ ⊢[PRAAx] lt b m)
-    (hd : Γ ⊢[PRAAx] lt d m) (e : Γ ⊢[PRAAx] a*m+b ≐ c*m+d) :
-    Γ ⊢[PRAAx] a ≐ c ⋏ b ≐ d := by
-  have pos := Common.pos_of_one_le (lt_of_le_of_lt (zero_le _) hb)
-  have p := BlockSum.qr_block (i := a) pos hb
-  have q := BlockSum.qr_block (i := c) pos hd
-  exact .andI (p.andE₁.eqSymm.eqTrans ((congrAp2 quoF e (.eqRefl _)).eqTrans q.andE₁))
-    (p.andE₂.eqSymm.eqTrans ((congrAp2 remF e (.eqRefl _)).eqTrans q.andE₂))
-
 theorem rank_le_product (l : Γ ⊢[PRAAx] sends K L A N P x y u)
     (r : Γ ⊢[PRAAx] sends K T B N Q x z v)
     (h : Γ ⊢[PRAAx] separates K A B N x u v) :
@@ -113,7 +106,7 @@ theorem rank_le_product (l : Γ ⊢[PRAAx] sends K L A N P x y u)
   have q := sends_at r hi a
   have s := sends_at l hj b
   have t := sends_at r hj b
-  have eq := split_eq (rank_lt_size T q.andE₁ q.andE₂) (rank_lt_size T t.andE₁ t.andE₂) e
+  have eq := unpack_label (rank_lt_size T q.andE₁ q.andE₂) (rank_lt_size T t.andE₁ t.andE₂) e
   exact separates_at h hi a hj b (eq_of_rank_eq p.andE₁ p.andE₂ s.andE₁ s.andE₂ eq.andE₁)
     (eq_of_rank_eq q.andE₁ q.andE₂ t.andE₁ t.andE₂ eq.andE₂)
 
