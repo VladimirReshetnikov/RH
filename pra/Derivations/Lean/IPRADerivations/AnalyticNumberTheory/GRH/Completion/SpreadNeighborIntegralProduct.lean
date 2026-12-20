@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianIntegerReading
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborIdentity
 
 /-! Closure of the signed integral matrices under multiplication.
@@ -11,45 +12,30 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborIntegralProduct
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianRationalHorner (qadd qmul qadd_canonical qmul_canonical)
-open GaussianRationalSyntheticCoefficientValues (qadd_recode_left qadd_recode_right
-  qmul_recode_left qmul_recode_right)
-open GaussianRationalSyntheticDivision (qmul_congr qadd_congr)
-open GaussianTranslatedNonconstant (recode_eq)
-open GaussianRationalFiniteSum (sum subst_sum)
+open GaussianRationalHorner (qadd qmul)
+open GaussianRationalFiniteSum (sum)
+open SourceCoefficientReductionIntegerReading (integral_add integral_mul integral_sum)
 open GaussianRationalRightMapRank (rightMap subst_rightMap right_map_cell)
 open GaussianRationalMatrixFiniteSums (scalar_body_at subst_scalarData)
 open GaussianPolynomialDeterminantTerms (subst_cell)
-open SourceCoefficientReductionSignedScalar (signed_zero signed_mul signed_add)
 open SpreadNeighborIntegral (integer subst_integer integral subst_integral)
-open SpreadNeighborNumerator (integer_of_signed)
 open SpreadNeighborResidueMatrix (entry)
 open SpreadNeighborLattice (isometry product relative)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem add {a b : PTm n} (h : Γ ⊢[PRAAx] integer a) (g : Γ ⊢[PRAAx] integer b) :
-    Γ ⊢[PRAAx] integer (qadd a b) := by
-  have e := (qadd_congr h g).eqTrans (signed_add _ _ _ _)
-  exact integer_of_signed ((recode_eq _ (qadd_canonical _ _)).eqTrans
-    (((qadd_recode_left _ _).eqTrans (qadd_recode_right _ _)).eqSymm.eqTrans e))
+    Γ ⊢[PRAAx] integer (qadd a b) :=
+  integral_add a b h g
 
 theorem multiply {a b : PTm n} (h : Γ ⊢[PRAAx] integer a) (g : Γ ⊢[PRAAx] integer b) :
-    Γ ⊢[PRAAx] integer (qmul a b) := by
-  have e := (qmul_congr h g).eqTrans (signed_mul _ _ _ _)
-  exact integer_of_signed ((recode_eq _ (qmul_canonical _ _)).eqTrans
-    (((qmul_recode_left _ _).eqTrans (qmul_recode_right _ _)).eqSymm.eqTrans e))
+    Γ ⊢[PRAAx] integer (qmul a b) :=
+  integral_mul a b h g
 
 theorem total (A : PTm 2) (N x : PTm n) (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
     integer (inst2 A (var 0) (Syn.shift x)))) :
-    Γ ⊢[PRAAx] integer (sum A N x) := by
-  ipra_induct_upto N (trivial) using [subst_integer,subst_sum]
-  · ipra_rw [GaussianRationalFiniteSum.sum_zero] using [subst_integer]
-    exact integer_of_signed ((GaussianTranslatedNonconstant.recode_congr signed_zero.eqSymm).eqTrans
-      (recode_eq _ (SourceCoefficientReductionSignedScalar.signed_canonical _ _)))
-  · ipra_step [ih,hj] using [subst_integer,subst_sum]
-    ipra_rw [GaussianRationalFiniteSum.sum_succ] using [subst_integer]
-    exact add ih (h.allOpen.wk2.impE hj)
+    Γ ⊢[PRAAx] integer (sum A N x) :=
+  integral_sum A N x h
 
 variable {A B N M X Y t u v : PTm n} {T : PTm 2}
 

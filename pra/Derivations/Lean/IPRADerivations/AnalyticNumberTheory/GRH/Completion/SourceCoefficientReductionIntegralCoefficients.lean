@@ -37,19 +37,15 @@ open LeanProofs.IPRA.Analysis.GaussianRationalFiberVandermonde (delta)
 open LeanProofs.IPRA.Analysis.GaussianRationalLagrangeCardinals (delta_equal delta_unequal)
 open LeanProofs.IPRA.Analysis.GaussianRationalLowCoefficientConvolution
   (exponentCoefficient exponent_inside exponent_outside)
-open LeanProofs.IPRA.Analysis.GaussianRationalMetric (qnegative qnegative_canonical)
+open LeanProofs.IPRA.Analysis.GaussianRationalMetric (qnegative)
 open LeanProofs.IPRA.Analysis.GaussianRationalMonicReduction (singleton_lookup)
 open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qone)
-open LeanProofs.IPRA.Analysis.GaussianTranslatedNonconstant (recode_eq)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (count parity_cases)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open LeanProofs.IPRA.Signum (sg)
 open SourceCoefficientReductionIntegerReading
-  (integerPos integerNeg integral integral_of_reading integral_zero integral_one integral_congr integral_add
-    integral_mul integer_parts_le)
-open SourceCoefficientReductionSignedScalar (signed_one signed_neg)
+  (integerPos integerNeg integral integral_zero integral_one integral_negative integral_congr integral_mul integer_parts_le)
 open TerminalDiagramRadix (entry_le_code)
 open TerminalFillingPolynomialMinor
   (polynomialMinor horizon signedTermAtDegree signedBody signed_body_at signedWordsAtDegree
@@ -68,8 +64,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 /-! ## Closure under the remaining scalar operations -/
 
 theorem integral_neg_one : Γ ⊢[PRAAx] integral (qnegative (qone : PTm n)) :=
-  integral_of_reading _ zero one ((recode_eq _ (qnegative_canonical _)).eqTrans
-    ((RationalGaussianEmbedding.negative_congr signed_one.eqSymm).eqTrans (signed_neg one zero)))
+  integral_negative _ integral_one
 
 theorem integral_sign (m w : PTm n) : Γ ⊢[PRAAx] integral (signPoint m w) :=
   .orE (parity_cases m w) (integral_congr (sign_even m w Prf.hyp0).eqSymm integral_one)
@@ -79,22 +74,7 @@ theorem integral_delta (r j : PTm n) : Γ ⊢[PRAAx] integral (delta r j) :=
   .orE (eq_or_ne r j) (integral_congr (delta_equal r j Prf.hyp0).eqSymm integral_one)
     (integral_congr (delta_unequal r j Prf.hyp0).eqSymm integral_zero)
 
-/-- A selection between two integral codes by a sign bit is integral. -/
-theorem integral_select (x a b : PTm n) (ha : Γ ⊢[PRAAx] integral a) (hb : Γ ⊢[PRAAx] integral b) :
-    Γ ⊢[PRAAx] integral (RationalArithmetic.select (sg x) a b) :=
-  .orE (Common.sg_zero_or_one x)
-    (integral_congr (RationalArithmetic.select_zero _ a b Prf.hyp0).eqSymm ha.wk)
-    (integral_congr (RationalArithmetic.select_one _ a b Prf.hyp0).eqSymm hb.wk)
-
-/-- A Gaussian finite sum of integral terms is integral. The term hypothesis is a derivation under
-the index binder. -/
-theorem integral_sum (t : PTm 2) (m x : PTm n)
-    (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift m) ⟶ integral (inst2 t (var 0) (Syn.shift x)))) :
-    Γ ⊢[PRAAx] integral (GaussianRationalFiniteSum.sum t m x) := by
-  ipra_qfind_upto m with (integral (GaussianRationalFiniteSum.sum t (var 0) (Syn.shift x)))
-  · exact integral_congr (GaussianRationalFiniteSum.sum_zero (Γ := Γ) t x).eqSymm integral_zero
-  · exact integral_congr (GaussianRationalFiniteSum.sum_succ t (var 0) _).eqSymm
-      (integral_add _ _ Prf.hyp1 (.impE h.allOpen.wk.wk Prf.hyp0))
+export SourceCoefficientReductionIntegerReading (integral_select integral_sum)
 
 /-! ## The coefficients of a minor -/
 

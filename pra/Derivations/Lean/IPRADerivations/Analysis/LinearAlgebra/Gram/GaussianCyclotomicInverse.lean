@@ -20,44 +20,40 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianNaturalMultiples (signed_natural)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
-open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_one sel_zero)
-open GaussianRationalHorner (qzero qadd qmul canonical canonical_congr
-  subst_qzero subst_qadd subst_qmul qmul_canonical qadd_canonical)
-open GaussianRationalSyntheticDivision (qone qzero_canonical qone_canonical qadd_congr qmul_congr
-  qmul_zero_left qmul_zero_right qzero_add subst_qone)
+open GaussianRationalHorner
+  (qzero qadd qmul canonical canonical_congr subst_qzero subst_qadd subst_qmul qmul_canonical)
+open GaussianRationalSyntheticDivision
+  (qone qzero_canonical qone_canonical qadd_congr qmul_congr qmul_zero_right qzero_add subst_qone)
 open GaussianRationalMetric (qnegative qnegative_canonical subst_qnegative)
-open GaussianRationalConjugation (point point_congr point_zero point_one subst_point)
+open GaussianRationalConjugation (point_congr point_one subst_point)
 open GaussianRationalPowerAlgebra (qmul_commutative)
-open GaussianReciprocalHorner (qmul_associative qmul_one_right qadd_zero_right qadd_commutative)
+open GaussianReciprocalHorner (qmul_one_right qadd_zero_right qadd_commutative)
 open GaussianRationalSumAlgebra (qadd_associative)
 open GaussianRationalCoefficientScaling (qmul_add)
-open GaussianRationalNaturalScale (naturalPoint natural_point_zero natural_point_one
-  natural_point_mul subst_naturalPoint)
-open SourceCoefficientReductionSignedScalar (signed signed_congr signed_congr_parts signed_zero
-  signed_one signed_add signed_neg signed_canonical)
+open GaussianRationalNaturalScale (naturalPoint natural_point_zero natural_point_one subst_naturalPoint)
+open SourceCoefficientReductionSignedScalar
+  (signed_congr signed_congr_parts signed_zero signed_one signed_add signed_neg signed_canonical)
 open GaussianRationalFiberVandermonde (table table_lookup subst_table delta subst_delta
   delta_canonical)
 open GaussianRationalLagrangeCardinals (delta_equal delta_unequal)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalRightMapRank (right_map_cell subst_rightMap)
-open GaussianRationalMatrixFiniteSums (scalarData scalarBody scalar_body_at deltaBody deltaSum
-  delta_body_at sum_delta_canonical matrixProduct product_lookup subst_scalarData
-  subst_matrixProduct)
-open GaussianScalarDeterminant (scalarDet scalarCellsEqual scalarRowEqual subst_scalarDet
-  scalar_cell_at subst_scalarCellsEqual subst_scalarRowEqual)
+open GaussianRationalRightMapRank (right_map_cell)
+open GaussianRationalMatrixFiniteSums
+  (scalarData scalarBody scalar_body_at deltaSum delta_body_at sum_delta_canonical matrixProduct
+   product_lookup subst_scalarData subst_matrixProduct)
+open GaussianScalarDeterminant
+  (scalarCellsEqual scalarRowEqual subst_scalarDet scalar_cell_at subst_scalarCellsEqual
+   subst_scalarRowEqual)
 open GaussianScalarDiagonalDeterminant (diagonal diagonal_lookup subst_diagonal weight_upper)
-open GaussianRationalValueEquality (valueEqual value_equal_of_code value_equal_refl
-  value_equal_trans subst_valueEqual)
+open GaussianRationalValueEquality (value_equal_of_code value_equal_trans subst_valueEqual)
 open SpreadOrthogonalProjector (adjoint gram adjoint_at subst_adjoint subst_gram)
 open TerminalRowWeightedGram (weightedGram)
-open SpreadCodedKroneckerDeterminant (scalarCellsEqual_refl isIntCell integerRow integerCells
-  isIntCell_congr isIntCell_signed isIntCell_qzero isIntCell_qone isIntCell_qnegative
-  isIntCell_qadd isIntCell_qmul isIntCell_natural integerCells_at detPos detNeg detDisc
-  kron isKron kron_isKron kron_read isKron_at integerCells_of_isKron
-  scalarCellsEqual_of_isKron matrixProduct_of_isKron gram_kron matrixProduct_kron_diagonal
-  subst_isIntCell subst_integerRow subst_integerCells
-  subst_kron subst_isKron subst_detPos subst_detNeg)
+open SpreadCodedKroneckerDeterminant
+  (integerRow integerCells isIntCell_congr isIntCell_qone isIntCell_qnegative isIntCell_qadd
+   isIntCell_natural kron kron_isKron integerCells_of_isKron scalarCellsEqual_of_isKron gram_kron
+   matrixProduct_kron_diagonal subst_isIntCell subst_integerRow subst_integerCells subst_kron subst_isKron
+   subst_detPos subst_detNeg)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -77,10 +73,6 @@ private theorem qmul_one_left (q : PTm n) (hq : Γ ⊢[PRAAx] canonical q) :
     Γ ⊢[PRAAx] qmul qone q ≐ q :=
   (qmul_commutative _ _).eqTrans (qmul_one_right q hq)
 
-private theorem qnegative_congr {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) :
-    Γ ⊢[PRAAx] qnegative a ≐ qnegative b := by
-  ipra_congr (qnegative (var 0) : PTm 1) with [h] using [subst_qnegative]
-
 private theorem diagonal_congr_scalar {c1 c2 m : PTm n} (h : Γ ⊢[PRAAx] c1 ≐ c2) :
     Γ ⊢[PRAAx] diagonal c1 m m ≐ diagonal c2 m m := by
   ipra_congr (diagonal (var 0) (var 1) (var 1) : PTm 2) with [h, .eqRefl m] using [subst_diagonal]
@@ -90,13 +82,7 @@ private theorem cell_congr_mat {A1 A2 i j : PTm n} (hA : Γ ⊢[PRAAx] A1 ≐ A2
   ipra_congr (cell (var 0) (var 1) (var 2) : PTm 3) with [hA, .eqRefl i, .eqRefl j]
     using [subst_cell]
 
-private theorem integerCells_congr {A1 A2 m1 m2 : PTm n}
-    (hA : Γ ⊢[PRAAx] A1 ≐ A2) (hm : Γ ⊢[PRAAx] m1 ≐ m2)
-    (h : Γ ⊢[PRAAx] integerCells A1 m1) : Γ ⊢[PRAAx] integerCells A2 m2 := by
-  unfold integerCells integerRow
-  ipra_enter [hi, hj] with [hA, hm, h] using [subst_isIntCell, subst_cell, subst_integerCells]
-  exact isIntCell_congr (cell_congr_mat hA)
-    (integerCells_at h (lt_congr (.eqRefl _) hm.eqSymm hi) (lt_congr (.eqRefl _) hm.eqSymm hj))
+open GaussianIntegerCells (integerCells_congr)
 
 private theorem scalarCellsEqual_congr_right {A B1 B2 m : PTm n}
     (hB : Γ ⊢[PRAAx] B1 ≐ B2) (h : Γ ⊢[PRAAx] scalarCellsEqual A B1 m) :
@@ -117,39 +103,13 @@ private theorem scalarCellsEqual_congr {A1 A2 B1 B2 m1 m2 : PTm n}
     (value_equal_trans _ _ _ (scalar_cell_at _ _ _ _ _ h hi' hj')
       (value_equal_of_code (cell_congr_mat hB)))
 
-theorem isIntCell_delta (a b : PTm n) : Γ ⊢[PRAAx] isIntCell (delta a b) := by
-  refine .orE (eq_or_ne a b) ?_ ?_
-  · exact isIntCell_congr (delta_equal _ _ Prf.hyp0).eqSymm isIntCell_qone
-  · exact isIntCell_congr (delta_unequal _ _ Prf.hyp0).eqSymm isIntCell_qzero
-
-theorem integerCells_diagonal {c m : PTm n} (hc : Γ ⊢[PRAAx] isIntCell c) :
-    Γ ⊢[PRAAx] integerCells (diagonal c m m) m := by
-  unfold integerCells integerRow
-  ipra_enter [hi, hj] with [hc] using [subst_isIntCell, subst_cell, subst_diagonal]
-  let c' := Syn.shift (Syn.shift c)
-  let m' := Syn.shift (Syn.shift m)
-  have hCell := (diagonal_lookup c' m' m' (var 1) (var 0) hi hj).eqTrans
-    (qmul_congr (.eqRefl _) (weight_upper c' m' (var 1) hi))
-  exact isIntCell_congr hCell.eqSymm (isIntCell_qmul (isIntCell_delta _ _) hc)
+export GaussianIntegerCells (isIntCell_delta integerCells_diagonal point_delta delta_symm_eq)
 
 theorem integerCells_idMat (t : PTm n) : Γ ⊢[PRAAx] integerCells (idMat t) t :=
   integerCells_diagonal isIntCell_qone
 
 theorem integerCells_scaleDiag (t : PTm n) : Γ ⊢[PRAAx] integerCells (scaleDiag t) t :=
   integerCells_diagonal (isIntCell_natural t)
-
-theorem point_delta (a b : PTm n) : Γ ⊢[PRAAx] point (delta a b) ≐ delta a b := by
-  refine .orE (eq_or_ne a b) ?_ ?_
-  · exact (point_congr (delta_equal _ _ Prf.hyp0)).eqTrans
-      (point_one.eqTrans (delta_equal _ _ Prf.hyp0).eqSymm)
-  · exact (point_congr (delta_unequal _ _ Prf.hyp0)).eqTrans
-      (point_zero.eqTrans (delta_unequal _ _ Prf.hyp0).eqSymm)
-
-theorem delta_symm_eq (a b : PTm n) : Γ ⊢[PRAAx] delta a b ≐ delta b a := by
-  refine .orE (eq_or_ne a b) ?_ ?_
-  · exact (delta_equal _ _ Prf.hyp0).eqTrans (delta_equal _ _ Prf.hyp0.eqSymm).eqSymm
-  · exact (delta_unequal _ _ Prf.hyp0).eqTrans
-      (delta_unequal _ _ (.impI (.impE Prf.hyp1 Prf.hyp0.eqSymm))).eqSymm
 
 private theorem deltaDF_at (k x : PTm n) :
     Γ ⊢[PRAAx] inst2 (delta (var 1) (var 0) : PTm 2) k x ≐ delta x k := by
@@ -251,12 +211,12 @@ theorem scaleDiag_mul_id (t : PTm n) :
 private theorem neg_natural_succ (v : PTm n) :
     Γ ⊢[PRAAx] qadd (qnegative (naturalPoint v)) (qnegative qone) ≐
       qnegative (naturalPoint (succ v)) := by
-  have hL := qnegative_congr (signed_natural (Γ := Γ) v).eqSymm
-  have hR := qnegative_congr (signed_one (Γ := Γ)).eqSymm
+  have hL := RationalGaussianEmbedding.negative_congr (signed_natural (Γ := Γ) v).eqSymm
+  have hR := RationalGaussianEmbedding.negative_congr (signed_one (Γ := Γ)).eqSymm
   refine (qadd_congr (hL.eqTrans (signed_neg _ _)) (hR.eqTrans (signed_neg _ _))).eqTrans ?_
   refine (signed_add zero v zero one).eqTrans ?_
   refine (signed_congr_parts (zero_add zero) (succ_eq_add_one v).eqSymm).eqTrans ?_
-  exact (signed_neg (succ v) zero).eqSymm.eqTrans (qnegative_congr (signed_natural _))
+  exact (signed_neg (succ v) zero).eqSymm.eqTrans (RationalGaussianEmbedding.negative_congr (signed_natural _))
 
 theorem sum_const_neg_one (m x : PTm n) :
     Γ ⊢[PRAAx] GaussianRationalFiniteSum.sum (qnegative qone : PTm 2) m x ≐
@@ -265,8 +225,8 @@ theorem sum_const_neg_one (m x : PTm n) :
     subst_naturalPoint]
   · exact (GaussianRationalFiniteSum.sum_zero _ _).eqTrans
       (signed_zero.eqSymm.eqTrans ((signed_neg zero zero).eqSymm.eqTrans
-        ((qnegative_congr (signed_zero (Γ := Γ))).eqTrans
-          (qnegative_congr natural_point_zero.eqSymm))))
+        ((RationalGaussianEmbedding.negative_congr (signed_zero (Γ := Γ))).eqTrans
+          (RationalGaussianEmbedding.negative_congr natural_point_zero.eqSymm))))
   · ipra_step [ih] using [GaussianRationalFiniteSum.subst_sum, subst_qnegative, subst_qone,
       subst_naturalPoint]
     have hInst : inst2 (qnegative qone : PTm 2) (var 0) (Syn.shift x) = qnegative qone := by
@@ -353,7 +313,7 @@ theorem primeBlock_canonical {p i j : PTm n} (hi : Γ ⊢[PRAAx] lt i (pred p))
 private theorem natural_sub_one {p : PTm n} (hPos : Γ ⊢[PRAAx] p ≐ succ (pred p)) :
     Γ ⊢[PRAAx] qadd (naturalPoint p) (qnegative qone) ≐ naturalPoint (pred p) := by
   refine (qadd_congr (signed_natural p).eqSymm
-      ((qnegative_congr (signed_one (Γ := Γ)).eqSymm).eqTrans (signed_neg _ _))).eqTrans ?_
+      ((RationalGaussianEmbedding.negative_congr (signed_one (Γ := Γ)).eqSymm).eqTrans (signed_neg _ _))).eqTrans ?_
   refine (signed_add p zero zero one).eqTrans ?_
   have hBal : Γ ⊢[PRAAx] (p + zero) + zero ≐ pred p + (zero + one) :=
     (add_zero _).eqTrans ((add_zero p).eqTrans ((hPos.eqTrans (succ_eq_add_one (pred p))).eqTrans

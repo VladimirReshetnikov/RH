@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.GaussianPrimeScaling
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianMatrixValuation
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianPositiveRealArithmetic
 import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianRationalNormSquareTransport
@@ -25,37 +26,29 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadCodedLatticeGeometry
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_congr zabs_ofNat)
 open LeanProofs.IPRA.Algebra.CubeRootTwo (sg)
-open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_of_eq')
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
-open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (pw_pos')
-open LeanProofs.IPRA.AnalyticNumberTheory.ValuationMul (not_dvd_one)
 open LeanProofs.IPRA.AnalyticNumberTheory.Totatives (sg_lt sg_le)
 open RationalSupMetric (numeratorOf denominatorOf)
 open RationalNormalForm (denominator_positive positive_integer_cancel)
 open RationalRepresentations (represents_self)
-open RationalGaussianEmbedding (embed embed_canonical embed_negative scalar_recode_represents)
+open RationalGaussianEmbedding (embed embed_negative scalar_recode_represents)
 open GaussianPositiveRealArithmetic (positive positive_congr positive_add positive_sum
   positiveTerms positive_term natural_representation numerator)
 open GaussianRationalNormSquareTransport (actual_squared_norm)
-open GaussianRationalHorner (qzero qadd qmul canonical canonical_congr canonical_unique represents
-  represents_congr ofGaussian ofGaussian_canonical ofGaussian_represents qmul_canonical
-  qmul_represents qadd_canonical subst_qzero subst_qadd subst_qmul)
+open GaussianRationalHorner
+  (qzero qadd qmul canonical canonical_congr ofGaussian subst_qzero subst_qadd subst_qmul)
 open GaussianRationalSyntheticDivision (qone qzero_canonical qzero_add
   qadd_congr qmul_congr qsub_congr qmul_zero_left qmul_zero_right subst_qone)
 open GaussianRationalMetric (qnegative qnegative_canonical qsub qnormSq qnormSq_represents)
-open GaussianRationalConjugation (point point_congr point_zero point_one point_canonical
-  point_represents subst_point)
+open GaussianRationalConjugation (point point_congr point_zero point_one subst_point)
 open GaussianRationalPowerAlgebra (qmul_commutative)
-open GaussianRationalNaturalScale (naturalPoint natural_point_represents)
+open GaussianRationalNaturalScale (naturalPoint)
 open GaussianTranslatedNonconstant (recode recode_eq recode_canonical recode_represents subst_recode)
 open GaussianRationalL1 (rawGaussian rawDen raw_represents raw_den_positive)
 open GaussianRationalFiniteRoots (canonical_zero_of_represented_norm_zero)
-open GaussianRationalReciprocal (re_conjugate im_conjugate)
-open ComplexLogarithmRemainder (re im code scale oneCode normSq eval_re_code eval_im_code)
-open GaussianRootAlgebra (equal equal_of_values re_mul im_mul re_scale im_scale re_one im_one)
+open ComplexLogarithmRemainder (oneCode normSq)
 open GaussianDominantPairAlgebra (scalar_representation_cross)
 open LeanProofs.IPRA.Analysis.QSumTactics (qsum_split_of_le)
 open GaussianRationalFiberVandermonde (table table_lookup subst_table)
@@ -67,16 +60,15 @@ open GaussianScalarColumnSelection (cell_congr)
 open SpreadOrthogonalProjector (adjoint gram adjoint_at subst_adjoint)
 open SpreadMatrixTrace (same row chain pre post flip read assoc star reverse_product subst_same)
 open SpreadNeighborTraceForm (pull subst_pull)
-open SpreadCodedMatrixAlgebra (matAdd matSub matScale matId matAdd_congr matSub_congr matScale_congr
-  matId_at matAdd_at matSub_at matScale_at rightMap_canonical adjoint_canonical canonicalCells
-  canonicalRow canonical_at canonical_of_same same_refl rightMap_id_left rightMap_id_left_at
-  rightMap_id_right_at rightMap_scale_left rightMap_scale_right rightMap_add_left rightMap_add_right
-  rightMap_sub_left rightMap_sub_right adjoint_id matScale_one subst_matId subst_matScale
-  subst_matAdd subst_matSub subst_canonicalCells subst_canonicalRow)
-open SpreadCodedPAdicIntegrality (sDivisible qDivisible qIntegral matDivisible matIntegral
-  qDivisible_congr qDivisible_congr_exp qDivisible_mono qDivisible_of_represents
-  qIntegral_qone qDivisible_qmul qDivisible_recode matDivisible_at matDivisible_of_same
-  subst_qIntegral subst_qDivisible subst_matDivisible subst_matIntegral)
+open SpreadCodedMatrixAlgebra
+  (matAdd matSub matScale matId matAdd_congr matSub_congr matScale_congr matId_at matScale_at
+   rightMap_canonical canonicalCells canonicalRow canonical_at canonical_of_same same_refl rightMap_id_left
+   rightMap_id_left_at rightMap_id_right_at rightMap_scale_left rightMap_scale_right rightMap_add_left
+   rightMap_add_right rightMap_sub_left rightMap_sub_right adjoint_id matScale_one subst_matId
+   subst_matScale subst_matAdd subst_matSub subst_canonicalCells subst_canonicalRow)
+open SpreadCodedPAdicIntegrality
+  (qDivisible qIntegral matDivisible matIntegral qDivisible_congr qDivisible_congr_exp qDivisible_mono
+   qIntegral_qone qDivisible_qmul subst_qIntegral subst_qDivisible subst_matDivisible subst_matIntegral)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -599,202 +591,8 @@ theorem pull_diagSplit_at {G a b d k N i j : PTm n}
 
 /-! ## Prime Scaling and Split `p`-Neighbor Block Integrality -/
 
-private noncomputable def scaledQuot (p x : PTm n) : ZT n :=
-  let qn := quo (zabs (numeratorOf x)) p
-  ⟨RationalArithmetic.select (sg (monus (numeratorOf x).pos (numeratorOf x).neg)) zero qn,
-   RationalArithmetic.select (sg (monus (numeratorOf x).pos (numeratorOf x).neg)) qn zero⟩
-
-private theorem sDivisible_scaledQuot {p k x : PTm n} (hp : Γ ⊢[PRAAx] prime p)
-    (hx : Γ ⊢[PRAAx] sDivisible p (succ k) x) :
-    Γ ⊢[PRAAx]
-      ZT.eq (numeratorOf x) (ZT.ofNat p * scaledQuot p x) ⋏
-      dvd (pw p k) (zabs (scaledQuot p x)) := by
-  let a := numeratorOf x
-  let qn := quo (zabs a) p
-  have hpPos : Γ ⊢[PRAAx] p ≐ succ (pred p) := Common.pos_of_two_le hp.andE₁
-  have hkPos : Γ ⊢[PRAAx] pw p k ≐ succ (pred (pw p k)) := pw_pos' hpPos k
-  have hpkPos : Γ ⊢[PRAAx] pw p (succ k) ≐ succ (pred (pw p (succ k))) := pw_pos' hpPos (succ k)
-  have hpkDiv := (Prf.andE₁ (div_mod_at (x := zabs a) hpkPos)).eqTrans
-    ((congrAdd (.eqRefl _) hx.andE₂).eqTrans (add_zero _))
-  have hpkEq : Γ ⊢[PRAAx] zabs a ≐ p * (pw p k * quo (zabs a) (pw p (succ k))) :=
-    hpkDiv.eqTrans ((congrMul (pw_succ p k) (.eqRefl _)).eqTrans (by ipra_ring))
-  have hpDvd : Γ ⊢[PRAAx] dvd p (zabs a) := dvd_of_eq' hpPos hpkEq
-  have hpDiv : Γ ⊢[PRAAx] zabs a ≐ p * qn :=
-    (Prf.andE₁ (div_mod_at (x := zabs a) hpPos)).eqTrans ((congrAdd (.eqRefl _) hpDvd).eqTrans (add_zero _))
-  have hqnDvd : Γ ⊢[PRAAx] dvd (pw p k) qn :=
-    dvd_of_eq' hkPos (Common.mul_cancel_eq hpPos (hpDiv.eqSymm.eqTrans hpkEq))
-  refine .orE (lt_or_le a.neg a.pos) ?_ ?_
-  · have hSg : (lt a.neg a.pos :: Γ) ⊢[PRAAx] sg (monus a.pos a.neg) ≐ one := sg_lt Prf.hyp0
-    have hPos : (lt a.neg a.pos :: Γ) ⊢[PRAAx] (scaledQuot p x).pos ≐ qn :=
-      RationalArithmetic.select_one _ _ _ hSg
-    have hNeg : (lt a.neg a.pos :: Γ) ⊢[PRAAx] (scaledQuot p x).neg ≐ zero :=
-      RationalArithmetic.select_one _ _ _ hSg
-    have hLe : (lt a.neg a.pos :: Γ) ⊢[PRAAx] le a.neg a.pos := le_of_lt Prf.hyp0
-    have hAbsA : (lt a.neg a.pos :: Γ) ⊢[PRAAx] monus a.pos a.neg ≐ p * qn :=
-      ((congrAdd (.eqRefl (monus a.pos a.neg)) hLe).eqTrans (add_zero _)).eqSymm.eqTrans hpDiv.wk
-    have hAddA : (lt a.neg a.pos :: Γ) ⊢[PRAAx] a.pos ≐ a.neg + p * qn :=
-      (eq_add_of_le hLe).eqTrans (congrAdd (.eqRefl _) hAbsA)
-    have hZeq : (lt a.neg a.pos :: Γ) ⊢[PRAAx] ZT.eq a (ZT.ofNat p * scaledQuot p x) := by
-      apply ZT.derive
-      have ep := natEq hPos
-      have en := natEq hNeg
-      have ea := natEq hAddA
-      simp only [ZT.toZ_mul, ZT.toZ_ofNat]
-      simp only [ZT.toZ, Q.mk_add, Q.mk_mul, Q.mk_zero, map_add, map_mul, map_zero] at ep en ea ⊢
-      linear_combination ea + Groth.ι (IPRA.Q.mk _ p) * (en - ep)
-    have hAbsQ : (lt a.neg a.pos :: Γ) ⊢[PRAAx] zabs (scaledQuot p x) ≐ qn :=
-      (congrAdd (congrMonus hPos hNeg) (congrMonus hNeg hPos)).eqTrans
-        ((congrAdd (monus_zero qn) (zero_monus qn)).eqTrans (add_zero qn))
-    exact .andI hZeq (dvd_congr hAbsQ.eqSymm hqnDvd.wk)
-  · have hSg : (le a.pos a.neg :: Γ) ⊢[PRAAx] sg (monus a.pos a.neg) ≐ zero := sg_le Prf.hyp0
-    have hPos : (le a.pos a.neg :: Γ) ⊢[PRAAx] (scaledQuot p x).pos ≐ zero :=
-      RationalArithmetic.select_zero _ _ _ hSg
-    have hNeg : (le a.pos a.neg :: Γ) ⊢[PRAAx] (scaledQuot p x).neg ≐ qn :=
-      RationalArithmetic.select_zero _ _ _ hSg
-    have hAbsA : (le a.pos a.neg :: Γ) ⊢[PRAAx] monus a.neg a.pos ≐ p * qn :=
-      ((congrAdd (Prf.hyp0 : (le a.pos a.neg :: Γ) ⊢[PRAAx] le a.pos a.neg)
-        (.eqRefl (monus a.neg a.pos))).eqTrans (zero_add _)).eqSymm.eqTrans hpDiv.wk
-    have hAddA : (le a.pos a.neg :: Γ) ⊢[PRAAx] a.neg ≐ a.pos + p * qn :=
-      (eq_add_of_le Prf.hyp0).eqTrans (congrAdd (.eqRefl _) hAbsA)
-    have hZeq : (le a.pos a.neg :: Γ) ⊢[PRAAx] ZT.eq a (ZT.ofNat p * scaledQuot p x) := by
-      apply ZT.derive
-      have ep := natEq hPos
-      have en := natEq hNeg
-      have ea := natEq hAddA
-      simp only [ZT.toZ_mul, ZT.toZ_ofNat]
-      simp only [ZT.toZ, Q.mk_add, Q.mk_mul, Q.mk_zero, map_add, map_mul, map_zero] at ep en ea ⊢
-      linear_combination -ea + Groth.ι (IPRA.Q.mk _ p) * (en - ep)
-    have hAbsQ : (le a.pos a.neg :: Γ) ⊢[PRAAx] zabs (scaledQuot p x) ≐ qn :=
-      (congrAdd (congrMonus hPos hNeg) (congrMonus hNeg hPos)).eqTrans
-        ((congrAdd (zero_monus qn) (monus_zero qn)).eqTrans (zero_add qn))
-    exact .andI hZeq (dvd_congr hAbsQ.eqSymm hqnDvd.wk)
-
-theorem qDivisible_mul_inv_prime {p k q : PTm n} (hp : Γ ⊢[PRAAx] prime p)
-    (hq : Γ ⊢[PRAAx] qDivisible p (succ k) q) :
-    Γ ⊢[PRAAx] qDivisible p k (qmul (ofGaussian oneCode p) q) := by
-  let x := fstT q
-  let y := sndT q
-  let D₁ := denominatorOf x
-  let D₂ := denominatorOf y
-  let D := D₁ * D₂
-  let invP := ofGaussian oneCode p
-  let b₁ := scaledQuot p x
-  let b₂ := scaledQuot p y
-  let b := code (b₁ * ZT.ofNat D₂) (b₂ * ZT.ofNat D₁)
-  have hpPos := Common.pos_of_two_le hp.andE₁
-  have hp1 : Γ ⊢[PRAAx] le one p := le_trans (le_succ_self one) hp.andE₁
-  have hkPos : Γ ⊢[PRAAx] pw p k ≐ succ (pred (pw p k)) := pw_pos' hpPos k
-  have hD₁ : Γ ⊢[PRAAx] le one D₁ := denominator_positive x
-  have hD₂ : Γ ⊢[PRAAx] le one D₂ := denominator_positive y
-  have hD : Γ ⊢[PRAAx] le one D := Common.one_le_mul _ _ hD₁ hD₂
-  have hndD : Γ ⊢[PRAAx] neg (dvd p D) :=
-    .impI (.orE (euclid_lemma_at hp.wk Prf.hyp0) (.impE hq.andE₁.andE₁.wk.wk Prf.hyp0)
-      (.impE hq.andE₂.andE₁.wk.wk Prf.hyp0))
-  have hs1 := sDivisible_scaledQuot hp hq.andE₁
-  have hs2 := sDivisible_scaledQuot hp hq.andE₂
-  have hrep_inv : Γ ⊢[PRAAx] represents invP oneCode p := ofGaussian_represents oneCode p hp1
-  have hrep_q : Γ ⊢[PRAAx] represents q (code (numeratorOf x * ZT.ofNat D₂) (numeratorOf y * ZT.ofNat D₁)) D := by
-    refine .andI ?_ ?_
-    · apply ZT.derive
-      dsimp only [D, D₁, D₂, x, y]
-      simp only [eval_re_code, ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_mul, map_mul]
-      ring
-    · apply ZT.derive
-      dsimp only [D, D₁, D₂, x, y]
-      simp only [eval_im_code, ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_mul, map_mul]
-      ring
-  have hProd := qmul_represents invP q oneCode _ p D hp1 hD hrep_inv hrep_q
-  have hScaleEq : Γ ⊢[PRAAx]
-      equal (ComplexLogarithmRemainder.mul oneCode (code (numeratorOf x * ZT.ofNat D₂) (numeratorOf y * ZT.ofNat D₁)))
-        (scale p b) := by
-    apply equal_of_values
-    · have ex := ZT.toZ_eq hs1.andE₁
-      dsimp only [b, b₁, x]
-      simp only [ZT.toZ_mul, ZT.toZ_ofNat] at ex
-      simp only [re_mul, re_one, im_one, re_scale, eval_re_code, eval_im_code, ZT.toZ_mul, ZT.toZ_ofNat]
-      linear_combination ex * Groth.ι (IPRA.Q.mk Γ D₂)
-    · have ey := ZT.toZ_eq hs2.andE₁
-      dsimp only [b, b₂, y]
-      simp only [ZT.toZ_mul, ZT.toZ_ofNat] at ey
-      simp only [im_mul, re_one, im_one, im_scale, eval_re_code, eval_im_code, ZT.toZ_mul, ZT.toZ_ofNat]
-      linear_combination ey * Groth.ι (IPRA.Q.mk Γ D₁)
-  have hRepScaled := represents_congr (.eqRefl (qmul invP q)) hScaleEq (.eqRefl (p * D)) hProd
-  have hRepFinal : Γ ⊢[PRAAx] represents (qmul invP q) b D := by
-    refine .andI ?_ ?_
-    · apply positive_integer_cancel p _ _ hp1
-      have eh := ZT.toZ_eq (hRepScaled.andE₁)
-      apply ZT.derive
-      simp only [re_scale, ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_mul, map_mul] at eh ⊢
-      linear_combination eh
-    · apply positive_integer_cancel p _ _ hp1
-      have eh := ZT.toZ_eq (hRepScaled.andE₂)
-      apply ZT.derive
-      simp only [im_scale, ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_mul, map_mul] at eh ⊢
-      linear_combination eh
-  have hDvdRe : Γ ⊢[PRAAx] dvd (pw p k) (zabs (re b)) := by
-    have hz : Γ ⊢[PRAAx] zabs (re b) ≐ zabs b₁ * D₂ :=
-      (zabs_congr (ComplexLogarithmRemainder.eval_re_code (Γ := Γ) _ _)).eqTrans
-        ((Foundations.GapDecision.zabs_mul b₁ (ZT.ofNat D₂)).eqTrans
-          (congrMul (.eqRefl _) (zabs_ofNat D₂)))
-    have hq1 : Γ ⊢[PRAAx] zabs b₁ ≐ pw p k * quo (zabs b₁) (pw p k) :=
-      (Prf.andE₁ (div_mod_at (x := zabs b₁) hkPos)).eqTrans
-        ((congrAdd (.eqRefl _) hs1.andE₂).eqTrans (add_zero _))
-    exact dvd_of_eq' hkPos ((hz.eqTrans (congrMul hq1 (.eqRefl D₂))).eqTrans
-      (by ipra_ring : Γ ⊢[PRAAx] (pw p k * quo (zabs b₁) (pw p k)) * D₂ ≐
-        pw p k * (quo (zabs b₁) (pw p k) * D₂)))
-  have hDvdIm : Γ ⊢[PRAAx] dvd (pw p k) (zabs (im b)) := by
-    have hz : Γ ⊢[PRAAx] zabs (im b) ≐ zabs b₂ * D₁ :=
-      (zabs_congr (ComplexLogarithmRemainder.eval_im_code (Γ := Γ) _ _)).eqTrans
-        ((Foundations.GapDecision.zabs_mul b₂ (ZT.ofNat D₁)).eqTrans
-          (congrMul (.eqRefl _) (zabs_ofNat D₁)))
-    have hq2 : Γ ⊢[PRAAx] zabs b₂ ≐ pw p k * quo (zabs b₂) (pw p k) :=
-      (Prf.andE₁ (div_mod_at (x := zabs b₂) hkPos)).eqTrans
-        ((congrAdd (.eqRefl _) hs2.andE₂).eqTrans (add_zero _))
-    exact dvd_of_eq' hkPos ((hz.eqTrans (congrMul hq2 (.eqRefl D₁))).eqTrans
-      (by ipra_ring : Γ ⊢[PRAAx] (pw p k * quo (zabs b₂) (pw p k)) * D₁ ≐
-        pw p k * (quo (zabs b₂) (pw p k) * D₁)))
-  exact qDivisible_of_represents hp (qmul_canonical _ _) hD hndD hDvdRe hDvdIm hRepFinal
-
-theorem qDivisible_naturalPoint_prime {p : PTm n} (hp : Γ ⊢[PRAAx] prime p) :
-    Γ ⊢[PRAAx] qDivisible p one (naturalPoint p) := by
-  have hpPos := Common.pos_of_two_le hp.andE₁
-  have hreEq : Γ ⊢[PRAAx] zabs (re (scale p oneCode)) ≐ p :=
-    (zabs_congr (ZT.toZ_eq (ZT.derive (by
-      simp [scale, oneCode, eval_re_code, ZT.toZ_mul, ZT.toZ_ofNat])))).eqTrans
-      (zabs_ofNat p)
-  have himEq : Γ ⊢[PRAAx] zabs (im (scale p oneCode)) ≐ zero :=
-    (zabs_congr (ZT.toZ_eq (ZT.derive (by
-      simp [scale, oneCode, eval_im_code, ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_zero])))).eqTrans
-      (zabs_ofNat zero)
-  have hre : Γ ⊢[PRAAx] dvd (pw p one) (zabs (re (scale p oneCode))) :=
-    dvd_of_eq' (pw_pos' hpPos one)
-      (hreEq.eqTrans ((pw_one p).eqSymm.eqTrans (by ipra_ring : Γ ⊢[PRAAx] pw p one ≐ pw p one * one)))
-  have him : Γ ⊢[PRAAx] dvd (pw p one) (zabs (im (scale p oneCode))) :=
-    dvd_of_eq' (pw_pos' hpPos one) (himEq.eqTrans (by ipra_ring : Γ ⊢[PRAAx] zero ≐ pw p one * zero))
-  exact qDivisible_of_represents hp (ofGaussian_canonical _ _ (le_refl one)) (le_refl one)
-    (not_dvd_one hp.andE₁) hre him (natural_point_represents p)
-
-theorem qDivisible_mul_prime {p k q : PTm n} (hp : Γ ⊢[PRAAx] prime p)
-    (hq : Γ ⊢[PRAAx] qDivisible p k q) :
-    Γ ⊢[PRAAx] qDivisible p (succ k) (qmul (naturalPoint p) q) :=
-  qDivisible_congr_exp p _ (by ipra_ring : Γ ⊢[PRAAx] one + k ≐ succ k)
-    (qDivisible_qmul hp (qDivisible_naturalPoint_prime hp) hq)
-
-private theorem point_naturalPoint (p : PTm n) :
-    Γ ⊢[PRAAx] point (naturalPoint p) ≐ naturalPoint p := by
-  have hr := natural_point_represents (Γ := Γ) p
-  refine canonical_unique _ _ _ one (point_canonical _) (ofGaussian_canonical _ _ (le_refl one))
-    (le_refl one) (represents_congr (.eqRefl _) ?_ (.eqRefl _) (point_represents _ _ _ (le_refl one) hr)) hr
-  apply equal_of_values <;> simp only [re_conjugate, im_conjugate, im_scale, im_one]
-  ring
-
-private theorem point_inv_prime {p : PTm n} (hp : Γ ⊢[PRAAx] le one p) :
-    Γ ⊢[PRAAx] point (ofGaussian oneCode p) ≐ ofGaussian oneCode p := by
-  have hr := ofGaussian_represents (Γ := Γ) (oneCode : PTm n) p hp
-  refine canonical_unique _ _ _ p (point_canonical _) (ofGaussian_canonical _ _ hp) hp
-    (represents_congr (.eqRefl _) ?_ (.eqRefl _) (point_represents _ _ _ hp hr)) hr
-  apply equal_of_values <;> simp only [re_conjugate, im_conjugate, im_one]
-  ring
+export GaussianPrimeScaling (qDivisible_mul_inv_prime qDivisible_naturalPoint_prime qDivisible_mul_prime)
+open GaussianPrimeScaling (point_naturalPoint point_ofGaussian_oneCode)
 
 def splitBlockRow (p k G N i : PTm n) : Fm PTm n :=
   .all (lt (var 0) (Syn.shift N) ⟶
@@ -846,7 +644,7 @@ theorem coded_split_neighbor {p k G N : PTm n} (hp : Γ ⊢[PRAAx] prime p)
     Γ.map (Fm.shift ∘ Fm.shift)
   have hPull := pull_diagSplit_at (G := G') (k := k')
     (point_naturalPoint p')
-    (point_inv_prime (le_trans (le_succ_self one) hp.andE₁))
+    (point_ofGaussian_oneCode (le_trans (le_succ_self one) hp.andE₁))
     point_one hi hj
   have hMidMulY : Δ ⊢[PRAAx]
       qIntegral p' (qmul g (splitDiagVal a' b' d' k' (var 0))) ⋏

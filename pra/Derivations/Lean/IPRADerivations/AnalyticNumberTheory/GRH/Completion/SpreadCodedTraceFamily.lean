@@ -33,21 +33,17 @@ open LeanProofs.IPRA.Foundations.GapDecision (zabs subst_zabs)
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
 open ComplexLogarithmRemainder (oneCode)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalConjugation
-  (point point_add point_sub point_mul point_zero point_one point_congr point_canonical subst_point)
-open GaussianRationalFiberVandermonde
-  (table table_lookup subst_table delta delta_canonical subst_delta)
+open GaussianRationalConjugation (point_mul point_zero point_one point_congr subst_point)
+open GaussianRationalFiberVandermonde (table table_lookup subst_table delta_canonical subst_delta)
 open GaussianRationalFullRowInverse (inverse inverse_cell)
 open GaussianRationalHorner
-  (qzero qadd qmul canonical canonical_congr qadd_canonical qmul_canonical
-   ofGaussian ofGaussian_canonical subst_qzero subst_qadd subst_qmul)
+  (qzero qadd qmul canonical canonical_congr qmul_canonical ofGaussian subst_qzero subst_qadd subst_qmul)
 open GaussianRationalLagrangeCardinals (delta_equal delta_unequal)
 open GaussianRationalMatrixFiniteSums
-  (matrixProduct scalarBody scalarData scalarDot subst_scalarData scalar_body_at
-   sum_split deltaSum deltaBody delta_body_at sum_delta_canonical sum_zero_of_terms zeroTerms)
-open GaussianRationalMetric
-  (qsub qsub_canonical subst_qsub qnegative subst_qnegative qnegative_canonical)
-open GaussianRationalNaturalScale (naturalPoint subst_naturalPoint natural_point_zero natural_point_one)
+  (matrixProduct scalarBody scalarData scalarDot subst_scalarData scalar_body_at deltaSum delta_body_at
+   sum_delta_canonical sum_zero_of_terms zeroTerms)
+open GaussianRationalMetric (subst_qsub qnegative subst_qnegative)
+open GaussianRationalNaturalScale (naturalPoint subst_naturalPoint)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalRankNullityCriterion (rank rank_bound)
 open GaussianRationalRightInverseRank (identityCells identityRow)
@@ -58,26 +54,21 @@ open GaussianRationalSyntheticDivision
 open GaussianRationalTransposeRank (identity_rank)
 open GaussianReciprocalHorner (qmul_associative qmul_one_right qadd_zero_right)
 open GaussianScalarColumnSelection (cell_congr)
-open GaussianTranslatedNonconstant (recode recode_eq recode_congr)
-open RationalGaussianEmbedding (embed_canonical)
+open GaussianTranslatedNonconstant (recode_eq recode_congr)
 open RationalSupMetric (numeratorOf)
 open SpreadCodedCyclotomicGramInverse
-  (iterWidth iterForm iter_spec ordinaryCycForm
-   towerAlpha towerBeta towerLattice tower_width_eq)
+  (iterWidth iter_spec ordinaryCycForm towerAlpha towerBeta towerLattice tower_width_eq)
 open SpreadCodedHermitianNewton (pull_congr)
 open SpreadCodedKroneckerDeterminant
-  (kron isKron kron_isKron kron_read isKron_at integerCells isIntCell subst_integerCells subst_integerRow
-   integerCells_at isIntCell_congr isIntCell_qnegative isIntCell_qadd isIntCell_qmul isIntCell_qzero
-   integerCells_block integerCells_adjBlock integerCells_of_isKron
-   adjBlock subst_adjBlock subst_kron)
+  (kron kron_isKron kron_read isKron_at integerCells subst_integerCells subst_integerRow integerCells_at
+   isIntCell_congr isIntCell_qnegative isIntCell_qzero integerCells_of_isKron adjBlock subst_adjBlock
+   subst_kron)
 open SpreadCodedMatrixAlgebra
-  (matAdd matSub matScale matId canonicalCells matAdd_at matSub_at matScale_at matId_at
-   matAdd_canonical matSub_canonical matScale_canonical matId_canonical rightMap_canonical
-   canonical_at canonical_of_same same_refl adjoint_canonical adjoint_id adjoint_add adjoint_sub adjoint_scale
-   rightMap_id_left rightMap_id_right rightMap_add_left rightMap_add_right
-   rightMap_sub_left rightMap_sub_right rightMap_scale_left rightMap_scale_right
-   matAdd_congr matSub_congr matScale_congr matScale_mul matScale_one matScale_add matScale_sub
-   matAdd_comm matAdd_assoc subst_matAdd subst_matSub subst_matScale subst_matId
+  (matAdd matSub matScale matId canonicalCells matAdd_at matSub_at matScale_at matId_at matAdd_canonical
+   matSub_canonical matScale_canonical matId_canonical rightMap_canonical canonical_at canonical_of_same
+   same_refl adjoint_canonical adjoint_id adjoint_add rightMap_id_left rightMap_id_right rightMap_add_left
+   rightMap_add_right rightMap_sub_right rightMap_scale_left rightMap_scale_right matAdd_congr matSub_congr
+   matScale_congr matScale_mul matScale_one matAdd_comm subst_matAdd subst_matSub subst_matScale subst_matId
    subst_canonicalCells subst_canonicalRow)
 open SpreadCodedShellBounds
   (kron_canonical integerCells_congr_dim tower_lattice_inverse_pair_exact)
@@ -85,14 +76,12 @@ open SpreadCodedSplitNeighborDeterminant (coded_isometry_symm)
 open SpreadCodedTowerBoxes
   (coded_isometry_explicit_left_inverse tower_lattice_automorphism_const_bound)
 open SpreadCodedTowerHenselSeed
-  (generalLattice generalLatticeInv towerLatticeInv
-   qmul_naturalPoint_ofGaussian_oneCode self_adjoint_block self_adjoint_kron
+  (generalLattice towerLatticeInv qmul_naturalPoint_ofGaussian_oneCode self_adjoint_block self_adjoint_kron
    rightMap_same_matrixProduct)
-open SpreadMatrixTrace
-  (same row subst_same subst_row read flip chain pre post assoc reverse_product)
+open SpreadMatrixTrace (same row subst_same subst_row read flip chain pre post assoc)
 open SpreadNeighborOrdinaryBlock (lt_two_cases block block00 block01 block10 block11 subst_block)
 open SpreadNeighborOrdinaryConductor (bases exponents bases_guard)
-open SpreadNeighborTraceForm (pull subst_pull compose)
+open SpreadNeighborTraceForm (pull subst_pull)
 open SpreadOrthogonalProjector (adjoint subst_adjoint adjoint_at)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -106,10 +95,6 @@ private theorem ne01 : Γ ⊢[PRAAx] neg ((zero : PTm n) ≐ one) :=
 private theorem ne10 : Γ ⊢[PRAAx] neg ((one : PTm n) ≐ zero) :=
   .impI (lt_irrefl zero _ (lt_congr (.eqRefl zero) Prf.hyp0 (le_refl one)))
 
-private theorem qnegative_congr {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) :
-    Γ ⊢[PRAAx] qnegative a ≐ qnegative b := by
-  ipra_congr (qnegative (var 0) : PTm 1) with [h] using [subst_qnegative]
-
 private theorem qmul_one_left {a : PTm n} (ha : Γ ⊢[PRAAx] canonical a) :
     Γ ⊢[PRAAx] qmul qone a ≐ a :=
   (qmul_commutative qone a).eqTrans (qmul_one_right a ha)
@@ -121,81 +106,15 @@ private theorem qadd_zero_left {a : PTm n} (ha : Γ ⊢[PRAAx] canonical a) :
 private theorem qmul_neg_one_left {a : PTm n} (ha : Γ ⊢[PRAAx] canonical a) :
     Γ ⊢[PRAAx] qmul (qnegative qone) a ≐ qnegative a :=
   (by ipra_gauss_eq : Γ ⊢[PRAAx] qmul (qnegative qone) a ≐ qnegative (qmul qone a)).eqTrans
-    (qnegative_congr (qmul_one_left ha))
+    (RationalGaussianEmbedding.negative_congr (qmul_one_left ha))
 
-private theorem canonicalCells_of_integerCells {A m : PTm n}
-    (h : Γ ⊢[PRAAx] integerCells A m) :
-    Γ ⊢[PRAAx] canonicalCells A m m := by
-  unfold canonicalCells SpreadCodedMatrixAlgebra.canonicalRow
-  ipra_enter [hi, hj] with [h] using [subst_integerCells, subst_cell]
-  have hc := integerCells_at h hi hj
-  exact canonical_congr hc.andE₂ (embed_canonical _)
-
-private theorem canonicalCells_congr_dim {A M1 M2 N1 N2 : PTm n}
-    (hM : Γ ⊢[PRAAx] M1 ≐ M2) (hN : Γ ⊢[PRAAx] N1 ≐ N2)
-    (h : Γ ⊢[PRAAx] canonicalCells A M1 N1) :
-    Γ ⊢[PRAAx] canonicalCells A M2 N2 := by
-  unfold canonicalCells SpreadCodedMatrixAlgebra.canonicalRow
-  ipra_enter [hi, hj] with [hM, hN, h] using [subst_canonicalCells, subst_cell]
-  exact canonical_at h (lt_congr (.eqRefl _) hM.eqSymm hi) (lt_congr (.eqRefl _) hN.eqSymm hj)
-
-private theorem integerCells_congr_same {A B m : PTm n}
-    (hSame : Γ ⊢[PRAAx] same A B m m) (hB : Γ ⊢[PRAAx] integerCells B m) :
-    Γ ⊢[PRAAx] integerCells A m := by
-  unfold integerCells SpreadCodedKroneckerDeterminant.integerRow
-  ipra_enter [hi, hj] with [hSame, hB] using [subst_same, subst_integerCells, subst_cell]
-  exact isIntCell_congr (read hSame hi hj).eqSymm (integerCells_at hB hi hj)
-
-private theorem integerCells_matAdd {A B m : PTm n}
-    (hA : Γ ⊢[PRAAx] integerCells A m) (hB : Γ ⊢[PRAAx] integerCells B m) :
-    Γ ⊢[PRAAx] integerCells (matAdd A B m m) m := by
-  unfold integerCells SpreadCodedKroneckerDeterminant.integerRow
-  ipra_enter [hi, hj] with [hA, hB] using [subst_integerCells, subst_matAdd, subst_cell]
-  exact isIntCell_congr (matAdd_at _ _ _ _ _ _ hi hj).eqSymm
-    (isIntCell_qadd (integerCells_at hA hi hj) (integerCells_at hB hi hj))
-
-private theorem same_of_eq {A B M N : PTm n} (h : Γ ⊢[PRAAx] A ≐ B) :
-    Γ ⊢[PRAAx] same A B M N := by
-  unfold same row
-  ipra_enter [hi, hj] with [h] using [subst_cell]
-  exact cell_congr h (.eqRefl _) (.eqRefl _)
-
-private theorem delta_symm (i j : PTm n) :
-    Γ ⊢[PRAAx] delta i j ≐ delta j i := by
-  refine .orE (eq_or_ne i j) ?_ ?_
-  · exact (delta_equal i j Prf.hyp0).eqTrans (delta_equal j i Prf.hyp0.eqSymm).eqSymm
-  · exact (delta_unequal i j Prf.hyp0).eqTrans
-      (delta_unequal j i (.impI (.impE Prf.hyp1 Prf.hyp0.eqSymm))).eqSymm
+open GaussianIntegerCells (canonicalCells_of_integerCells integerCells_matAdd integerCells_matId delta_symm_eq)
+open GaussianSmallTables (integerCells_two same_of_cells rightMap_cell_two)
+open SpreadCodedHermitianLift (same_of_eq)
 
 private theorem cellc (A : PTm n) {i j a b : PTm n} (hi : Γ ⊢[PRAAx] i ≐ a)
     (hj : Γ ⊢[PRAAx] j ≐ b) : Γ ⊢[PRAAx] cell A i j ≐ cell A a b :=
   cell_congr (.eqRefl A) hi hj
-
-private theorem same_of_cells2 {A B : PTm n}
-    (h00 : Γ ⊢[PRAAx] cell A zero zero ≐ cell B zero zero)
-    (h01 : Γ ⊢[PRAAx] cell A zero one ≐ cell B zero one)
-    (h10 : Γ ⊢[PRAAx] cell A one zero ≐ cell B one zero)
-    (h11 : Γ ⊢[PRAAx] cell A one one ≐ cell B one one) :
-    Γ ⊢[PRAAx] same A B two two := by
-  unfold same row
-  ipra_enter [hi, hj] with [h00, h01, h10, h11] using [subst_cell]
-  ipra_rcases lt_two_cases hi as iz | io with [hj, h00, h01, h10, h11]
-  · ipra_rcases lt_two_cases hj as jz | jo with [iz, h00, h01, h10, h11]
-    · exact (cellc _ iz jz).eqTrans (h00.eqTrans (cellc _ iz.eqSymm jz.eqSymm))
-    · exact (cellc _ iz jo).eqTrans (h01.eqTrans (cellc _ iz.eqSymm jo.eqSymm))
-  · ipra_rcases lt_two_cases hj as jz | jo with [io, h00, h01, h10, h11]
-    · exact (cellc _ io jz).eqTrans (h10.eqTrans (cellc _ io.eqSymm jz.eqSymm))
-    · exact (cellc _ io jo).eqTrans (h11.eqTrans (cellc _ io.eqSymm jo.eqSymm))
-
-private theorem prod_cell2 (A B a b : PTm n) (ha : Γ ⊢[PRAAx] lt a two) (hb : Γ ⊢[PRAAx] lt b two) :
-    Γ ⊢[PRAAx] cell (rightMap A B two two two) a b ≐
-      qadd (qadd qzero (qmul (cell A a zero) (cell B zero b))) (qmul (cell A a one) (cell B one b)) := by
-  have h1 := right_map_cell A B two two two a b ha hb
-  have h2 := GaussianRationalFiniteSum.sum_succ (Γ := Γ) scalarBody zero (scalarData A B a b)
-  have h0 := qadd_congr (GaussianRationalFiniteSum.sum_zero (Γ := Γ) scalarBody (scalarData A B a b))
-    (scalar_body_at A B a b zero)
-  exact h1.eqTrans ((GaussianRationalFiniteSum.sum_succ (Γ := Γ) scalarBody one (scalarData A B a b)).eqTrans
-    (qadd_congr (h2.eqTrans h0) (scalar_body_at A B a b one)))
 
 private theorem mul_zero_add (W x : PTm n) : Γ ⊢[PRAAx] W * zero + x ≐ x := by ipra_ring
 private theorem mul_one_add (W x : PTm n) : Γ ⊢[PRAAx] W * one + x ≐ W + x := by ipra_ring
@@ -366,7 +285,7 @@ private theorem rightMap_transpose_id {L U N : PTm n}
   refine (recode_congr ?_).eqTrans (recode_eq _ (delta_canonical (var 1) (var 0)))
   refine (right_map_cell (transpose U' N' N') (transpose L' N' N') N' N' N' (var 1) (var 0) hi hj).eqTrans ?_
   refine Prf.eqTrans ?_ ((right_map_cell L' U' N' N' N' (var 0) (var 1) hj hi).eqSymm.eqTrans
-    ((read hLU hj hi).eqTrans ((matId_at N' (var 0) (var 1) hj hi).eqTrans (delta_symm (var 0) (var 1)))))
+    ((read hLU hj hi).eqTrans ((matId_at N' (var 0) (var 1) hj hi).eqTrans (delta_symm_eq (var 0) (var 1)))))
   unfold scalarDot
   refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
   ipra_enter [hk] with [hi, hj] using [subst_scalarData, subst_transpose]
@@ -842,35 +761,19 @@ theorem omegaBarBlock11 : Γ ⊢[PRAAx] cell (omegaBarBlock : PTm n) one one ≐
     ((RationalArithmetic.select_one _ _ _ (.eqRefl one)).eqTrans
       (RationalArithmetic.select_one _ _ _ (.eqRefl one)))
 
-theorem omegaBlock_canonical : Γ ⊢[PRAAx] canonicalCells (omegaBlock : PTm n) two two := by
-  unfold canonicalCells SpreadCodedMatrixAlgebra.canonicalRow
-  ipra_enter [hi, hj] using [subst_omegaBlock, subst_cell]
-  ipra_rcases lt_two_cases hi as i0 | i1 with [hj]
-  · ipra_rcases lt_two_cases hj as j0 | j1 with [i0]
-    · exact canonical_congr ((cellc _ i0 j0).eqTrans omegaBlock00) qzero_canonical
-    · exact canonical_congr ((cellc _ i0 j1).eqTrans omegaBlock01)
-        (qnegative_canonical _)
-  · ipra_rcases lt_two_cases hj as j0 | j1 with [i1]
-    · exact canonical_congr ((cellc _ i1 j0).eqTrans omegaBlock10) qone_canonical
-    · exact canonical_congr ((cellc _ i1 j1).eqTrans omegaBlock11) qone_canonical
+theorem integerCells_omegaBlock : Γ ⊢[PRAAx] integerCells (omegaBlock : PTm n) two :=
+  integerCells_two
+    (isIntCell_congr omegaBlock00.eqSymm isIntCell_qzero)
+    (isIntCell_congr omegaBlock01.eqSymm (isIntCell_qnegative (GaussianIntegerCell.isIntCell_natural _)))
+    (isIntCell_congr omegaBlock10.eqSymm GaussianIntegerCell.isIntCell_qone)
+    (isIntCell_congr omegaBlock11.eqSymm GaussianIntegerCell.isIntCell_qone)
 
-theorem integerCells_omegaBlock : Γ ⊢[PRAAx] integerCells (omegaBlock : PTm n) two := by
-  unfold integerCells SpreadCodedKroneckerDeterminant.integerRow
-  ipra_enter [hi, hj] using [subst_omegaBlock, subst_cell]
-  ipra_rcases lt_two_cases hi as i0 | i1 with [hj]
-  · ipra_rcases lt_two_cases hj as j0 | j1 with [i0]
-    · exact isIntCell_congr ((cellc _ i0 j0).eqTrans omegaBlock00).eqSymm isIntCell_qzero
-    · exact isIntCell_congr ((cellc _ i0 j1).eqTrans omegaBlock01).eqSymm
-        (isIntCell_qnegative (SpreadCodedKroneckerDeterminant.isIntCell_natural (num 2310)))
-  · ipra_rcases lt_two_cases hj as j0 | j1 with [i1]
-    · exact isIntCell_congr ((cellc _ i1 j0).eqTrans omegaBlock10).eqSymm
-        SpreadCodedKroneckerDeterminant.isIntCell_qone
-    · exact isIntCell_congr ((cellc _ i1 j1).eqTrans omegaBlock11).eqSymm
-        SpreadCodedKroneckerDeterminant.isIntCell_qone
+theorem omegaBlock_canonical : Γ ⊢[PRAAx] canonicalCells (omegaBlock : PTm n) two two :=
+  canonicalCells_of_integerCells integerCells_omegaBlock
 
 theorem omegaBlock_add_bar :
     Γ ⊢[PRAAx] same (matAdd omegaBlock omegaBarBlock two two) (matId two) two two := by
-  refine same_of_cells2 ?_ ?_ ?_ ?_
+  refine same_of_cells ?_ ?_ ?_ ?_
   · refine (matAdd_at _ _ _ _ zero zero l02 l02).eqTrans
       ((qadd_congr omegaBlock00 omegaBarBlock00).eqTrans (Prf.eqTrans ?_
         ((delta_equal zero zero (.eqRefl zero)).eqSymm.eqTrans (matId_at two zero zero l02 l02).eqSymm)))
@@ -890,7 +793,7 @@ theorem omegaBlock_add_bar :
 
 theorem omegaBlock_sub_id :
     Γ ⊢[PRAAx] same (matSub (matId two) omegaBlock two two) omegaBarBlock two two := by
-  refine same_of_cells2 ?_ ?_ ?_ ?_
+  refine same_of_cells ?_ ?_ ?_ ?_
   · refine (matSub_at _ _ _ _ zero zero l02 l02).eqTrans
       ((qsub_congr ((matId_at two zero zero l02 l02).eqTrans (delta_equal zero zero (.eqRefl zero))) omegaBlock00).eqTrans
         (Prf.eqTrans ?_ omegaBarBlock00.eqSymm))
@@ -911,26 +814,26 @@ theorem omegaBlock_sub_id :
 theorem omegaBarBlock_mul :
     Γ ⊢[PRAAx] same (rightMap omegaBarBlock omegaBlock two two two)
       (matScale (naturalPoint (num 2310)) (matId two) two two) two two := by
-  refine same_of_cells2 ?_ ?_ ?_ ?_
-  · have hL := (prod_cell2 (Γ := Γ) omegaBarBlock omegaBlock zero zero l02 l02).eqTrans
+  refine same_of_cells ?_ ?_ ?_ ?_
+  · have hL := (rightMap_cell_two (Γ := Γ) omegaBarBlock omegaBlock zero zero l02 l02).eqTrans
       (qadd_congr (qadd_congr (.eqRefl _) (qmul_congr omegaBarBlock00 omegaBlock00)) (qmul_congr omegaBarBlock01 omegaBlock10))
     have hR := (matScale_at (Γ := Γ) (naturalPoint (num 2310)) (matId two) two two zero zero l02 l02).eqTrans
       (qmul_congr (.eqRefl _) ((matId_at two zero zero l02 l02).eqTrans (delta_equal zero zero (.eqRefl zero))))
     refine hL.eqTrans (Prf.eqTrans ?_ hR.eqSymm)
     unfold naturalPoint; ipra_gauss_eq
-  · have hL := (prod_cell2 (Γ := Γ) omegaBarBlock omegaBlock zero one l02 l12).eqTrans
+  · have hL := (rightMap_cell_two (Γ := Γ) omegaBarBlock omegaBlock zero one l02 l12).eqTrans
       (qadd_congr (qadd_congr (.eqRefl _) (qmul_congr omegaBarBlock00 omegaBlock01)) (qmul_congr omegaBarBlock01 omegaBlock11))
     have hR := (matScale_at (Γ := Γ) (naturalPoint (num 2310)) (matId two) two two zero one l02 l12).eqTrans
       (qmul_congr (.eqRefl _) ((matId_at two zero one l02 l12).eqTrans (delta_unequal zero one ne01)))
     refine hL.eqTrans (Prf.eqTrans ?_ hR.eqSymm)
     unfold naturalPoint; ipra_gauss_eq
-  · have hL := (prod_cell2 (Γ := Γ) omegaBarBlock omegaBlock one zero l12 l02).eqTrans
+  · have hL := (rightMap_cell_two (Γ := Γ) omegaBarBlock omegaBlock one zero l12 l02).eqTrans
       (qadd_congr (qadd_congr (.eqRefl _) (qmul_congr omegaBarBlock10 omegaBlock00)) (qmul_congr omegaBarBlock11 omegaBlock10))
     have hR := (matScale_at (Γ := Γ) (naturalPoint (num 2310)) (matId two) two two one zero l12 l02).eqTrans
       (qmul_congr (.eqRefl _) ((matId_at two one zero l12 l02).eqTrans (delta_unequal one zero ne10)))
     refine hL.eqTrans (Prf.eqTrans ?_ hR.eqSymm)
     unfold naturalPoint; ipra_gauss_eq
-  · have hL := (prod_cell2 (Γ := Γ) omegaBarBlock omegaBlock one one l12 l12).eqTrans
+  · have hL := (rightMap_cell_two (Γ := Γ) omegaBarBlock omegaBlock one one l12 l12).eqTrans
       (qadd_congr (qadd_congr (.eqRefl _) (qmul_congr omegaBarBlock10 omegaBlock01)) (qmul_congr omegaBarBlock11 omegaBlock11))
     have hR := (matScale_at (Γ := Γ) (naturalPoint (num 2310)) (matId two) two two one one l12 l12).eqTrans
       (qmul_congr (.eqRefl _) ((matId_at two one one l12 l12).eqTrans (delta_equal one one (.eqRefl one))))
@@ -940,29 +843,29 @@ theorem omegaBarBlock_mul :
 theorem omegaBlock_sq_eq :
     Γ ⊢[PRAAx] same (rightMap omegaBlock omegaBlock two two two)
       (matSub omegaBlock (matScale (naturalPoint (num 2310)) (matId two) two two) two two) two two := by
-  refine same_of_cells2 ?_ ?_ ?_ ?_
-  · have hL := (prod_cell2 (Γ := Γ) omegaBlock omegaBlock zero zero l02 l02).eqTrans
+  refine same_of_cells ?_ ?_ ?_ ?_
+  · have hL := (rightMap_cell_two (Γ := Γ) omegaBlock omegaBlock zero zero l02 l02).eqTrans
       (qadd_congr (qadd_congr (.eqRefl _) (qmul_congr omegaBlock00 omegaBlock00)) (qmul_congr omegaBlock01 omegaBlock10))
     have hR := (matSub_at (Γ := Γ) omegaBlock (matScale (naturalPoint (num 2310)) (matId two) two two) two two zero zero l02 l02).eqTrans
       (qsub_congr omegaBlock00 ((matScale_at _ _ two two zero zero l02 l02).eqTrans
         (qmul_congr (.eqRefl _) ((matId_at two zero zero l02 l02).eqTrans (delta_equal zero zero (.eqRefl zero))))))
     refine hL.eqTrans (Prf.eqTrans ?_ hR.eqSymm)
     unfold naturalPoint; ipra_gauss_eq
-  · have hL := (prod_cell2 (Γ := Γ) omegaBlock omegaBlock zero one l02 l12).eqTrans
+  · have hL := (rightMap_cell_two (Γ := Γ) omegaBlock omegaBlock zero one l02 l12).eqTrans
       (qadd_congr (qadd_congr (.eqRefl _) (qmul_congr omegaBlock00 omegaBlock01)) (qmul_congr omegaBlock01 omegaBlock11))
     have hR := (matSub_at (Γ := Γ) omegaBlock (matScale (naturalPoint (num 2310)) (matId two) two two) two two zero one l02 l12).eqTrans
       (qsub_congr omegaBlock01 ((matScale_at _ _ two two zero one l02 l12).eqTrans
         (qmul_congr (.eqRefl _) ((matId_at two zero one l02 l12).eqTrans (delta_unequal zero one ne01)))))
     refine hL.eqTrans (Prf.eqTrans ?_ hR.eqSymm)
     unfold naturalPoint; ipra_gauss_eq
-  · have hL := (prod_cell2 (Γ := Γ) omegaBlock omegaBlock one zero l12 l02).eqTrans
+  · have hL := (rightMap_cell_two (Γ := Γ) omegaBlock omegaBlock one zero l12 l02).eqTrans
       (qadd_congr (qadd_congr (.eqRefl _) (qmul_congr omegaBlock10 omegaBlock00)) (qmul_congr omegaBlock11 omegaBlock10))
     have hR := (matSub_at (Γ := Γ) omegaBlock (matScale (naturalPoint (num 2310)) (matId two) two two) two two one zero l12 l02).eqTrans
       (qsub_congr omegaBlock10 ((matScale_at _ _ two two one zero l12 l02).eqTrans
         (qmul_congr (.eqRefl _) ((matId_at two one zero l12 l02).eqTrans (delta_unequal one zero ne10)))))
     refine hL.eqTrans (Prf.eqTrans ?_ hR.eqSymm)
     unfold naturalPoint; ipra_gauss_eq
-  · have hL := (prod_cell2 (Γ := Γ) omegaBlock omegaBlock one one l12 l12).eqTrans
+  · have hL := (rightMap_cell_two (Γ := Γ) omegaBlock omegaBlock one one l12 l12).eqTrans
       (qadd_congr (qadd_congr (.eqRefl _) (qmul_congr omegaBlock10 omegaBlock01)) (qmul_congr omegaBlock11 omegaBlock11))
     have hR := (matSub_at (Γ := Γ) omegaBlock (matScale (naturalPoint (num 2310)) (matId two) two two) two two one one l12 l12).eqTrans
       (qsub_congr omegaBlock11 ((matScale_at _ _ two two one one l12 l12).eqTrans
@@ -994,31 +897,31 @@ theorem block_omega_adjoint :
     (adjoint_at omegaBlock two two zero one l02 l12).eqTrans
       ((point_congr omegaBlock01).eqTrans
         ((GaussianRationalConjugation.point_negative (naturalPoint (num 2310))).eqTrans
-          (qnegative_congr (SpreadCodedTowerHenselSeed.point_naturalPoint (num 2310)))))
+          (RationalGaussianEmbedding.negative_congr (SpreadCodedTowerHenselSeed.point_naturalPoint (num 2310)))))
   have ha11 := (adjoint_at (Γ := Γ) omegaBlock two two one one l12 l12).eqTrans
     ((point_congr omegaBlock11).eqTrans point_one)
-  refine same_of_cells2 ?_ ?_ ?_ ?_
-  · have hL := (prod_cell2 (Γ := Γ) (adjoint omegaBlock two two) block zero zero l02 l02).eqTrans
+  refine same_of_cells ?_ ?_ ?_ ?_
+  · have hL := (rightMap_cell_two (Γ := Γ) (adjoint omegaBlock two two) block zero zero l02 l02).eqTrans
       (qadd_congr (qadd_congr (.eqRefl _) (qmul_congr ha00 block00)) (qmul_congr ha01 block10))
-    have hR := (prod_cell2 (Γ := Γ) block omegaBarBlock zero zero l02 l02).eqTrans
+    have hR := (rightMap_cell_two (Γ := Γ) block omegaBarBlock zero zero l02 l02).eqTrans
       (qadd_congr (qadd_congr (.eqRefl _) (qmul_congr block00 omegaBarBlock00)) (qmul_congr block01 omegaBarBlock10))
     refine hL.eqTrans (Prf.eqTrans ?_ hR.eqSymm)
     unfold naturalPoint; ipra_gauss_eq
-  · have hL := (prod_cell2 (Γ := Γ) (adjoint omegaBlock two two) block zero one l02 l12).eqTrans
+  · have hL := (rightMap_cell_two (Γ := Γ) (adjoint omegaBlock two two) block zero one l02 l12).eqTrans
       (qadd_congr (qadd_congr (.eqRefl _) (qmul_congr ha00 block01)) (qmul_congr ha01 block11))
-    have hR := (prod_cell2 (Γ := Γ) block omegaBarBlock zero one l02 l12).eqTrans
+    have hR := (rightMap_cell_two (Γ := Γ) block omegaBarBlock zero one l02 l12).eqTrans
       (qadd_congr (qadd_congr (.eqRefl _) (qmul_congr block00 omegaBarBlock01)) (qmul_congr block01 omegaBarBlock11))
     refine hL.eqTrans (Prf.eqTrans ?_ hR.eqSymm)
     unfold naturalPoint; ipra_gauss_eq
-  · have hL := (prod_cell2 (Γ := Γ) (adjoint omegaBlock two two) block one zero l12 l02).eqTrans
+  · have hL := (rightMap_cell_two (Γ := Γ) (adjoint omegaBlock two two) block one zero l12 l02).eqTrans
       (qadd_congr (qadd_congr (.eqRefl _) (qmul_congr ha10 block00)) (qmul_congr ha11 block10))
-    have hR := (prod_cell2 (Γ := Γ) block omegaBarBlock one zero l12 l02).eqTrans
+    have hR := (rightMap_cell_two (Γ := Γ) block omegaBarBlock one zero l12 l02).eqTrans
       (qadd_congr (qadd_congr (.eqRefl _) (qmul_congr block10 omegaBarBlock00)) (qmul_congr block11 omegaBarBlock10))
     refine hL.eqTrans (Prf.eqTrans ?_ hR.eqSymm)
     unfold naturalPoint; ipra_gauss_eq
-  · have hL := (prod_cell2 (Γ := Γ) (adjoint omegaBlock two two) block one one l12 l12).eqTrans
+  · have hL := (rightMap_cell_two (Γ := Γ) (adjoint omegaBlock two two) block one one l12 l12).eqTrans
       (qadd_congr (qadd_congr (.eqRefl _) (qmul_congr ha10 block01)) (qmul_congr ha11 block11))
-    have hR := (prod_cell2 (Γ := Γ) block omegaBarBlock one one l12 l12).eqTrans
+    have hR := (rightMap_cell_two (Γ := Γ) block omegaBarBlock one one l12 l12).eqTrans
       (qadd_congr (qadd_congr (.eqRefl _) (qmul_congr block10 omegaBarBlock01)) (qmul_congr block11 omegaBarBlock11))
     refine hL.eqTrans (Prf.eqTrans ?_ hR.eqSymm)
     unfold naturalPoint; ipra_gauss_eq
@@ -1061,14 +964,7 @@ theorem omegaMat_canonical (W : PTm n) :
 theorem omegaMat_integer (W : PTm n) :
     Γ ⊢[PRAAx] integerCells (omegaMat W) (two * W) :=
   integerCells_of_isKron (kron_isKron omegaBlock (matId W) two two W W)
-    integerCells_omegaBlock
-    (by
-      unfold integerCells SpreadCodedKroneckerDeterminant.integerRow
-      ipra_enter [hi, hj] using [subst_matId, subst_cell]
-      refine isIntCell_congr (matId_at _ _ _ hi hj).eqSymm ?_
-      exact .orE (eq_or_ne (var 1) (var 0))
-        (isIntCell_congr (delta_equal _ _ Prf.hyp0).eqSymm SpreadCodedKroneckerDeterminant.isIntCell_qone)
-        (isIntCell_congr (delta_unequal _ _ Prf.hyp0).eqSymm isIntCell_qzero))
+    integerCells_omegaBlock (integerCells_matId W)
 
 theorem blockIdMat_canonical (W : PTm n) :
     Γ ⊢[PRAAx] canonicalCells (blockIdMat W) (two * W) (two * W) :=
@@ -1178,7 +1074,7 @@ theorem tower_lattice_pull_omega (s e : PTm n) :
   have hCint := (iter_spec bases (exponents towerAlpha towerBeta) (num 5) (pairT s e)
     (bases_guard (Γ := Γ) (num 5) (pairT s e))).andE₂.andE₂.andE₁
   have hW := tower_width_eq (Γ := Γ) s e
-  have hCcan := canonicalCells_congr_dim hW hW (canonicalCells_of_integerCells hCint)
+  have hCcan := canonicalCells_of_integerCells (integerCells_congr_dim hW hCint)
   have hPull := kron_block_pull_omega hCcan
   exact chain (pull_congr hKron (same_refl (omegaMat W) N N))
     (chain hPull (matScale_congr (.eqRefl _) (flip hKron)))
@@ -1268,15 +1164,8 @@ theorem codedRealify_canonical (F0 F1 W : PTm n) :
 theorem integerCells_codedRealify {F0 F1 W : PTm n}
     (hF0 : Γ ⊢[PRAAx] integerCells F0 W) (hF1 : Γ ⊢[PRAAx] integerCells F1 W) :
     Γ ⊢[PRAAx] integerCells (codedRealify F0 F1 W) (two * W) := by
-  have hI2 : Γ ⊢[PRAAx] integerCells (matId two) two := by
-    unfold integerCells SpreadCodedKroneckerDeterminant.integerRow
-    ipra_enter [hi, hj] using [subst_matId, subst_cell]
-    refine isIntCell_congr (matId_at _ _ _ hi hj).eqSymm ?_
-    exact .orE (eq_or_ne (var 1) (var 0))
-      (isIntCell_congr (delta_equal _ _ Prf.hyp0).eqSymm SpreadCodedKroneckerDeterminant.isIntCell_qone)
-      (isIntCell_congr (delta_unequal _ _ Prf.hyp0).eqSymm isIntCell_qzero)
   exact integerCells_matAdd
-    (integerCells_of_isKron (kron_isKron (matId two) F0 two two W W) hI2 hF0)
+    (integerCells_of_isKron (kron_isKron (matId two) F0 two two W W) (integerCells_matId two) hF0)
     (integerCells_of_isKron (kron_isKron omegaBlock F1 two two W W) integerCells_omegaBlock hF1)
 
 theorem codedRealify_block00 {F0 F1 W i j : PTm n}
@@ -1474,7 +1363,7 @@ private theorem sum_U_omegaMat_right (U W r j : PTm n)
         ((qmul_congr (.eqRefl _) hOm).eqTrans
           ((qmul_commutative _ _).eqTrans
             ((delta_body_at deltaColOffsetBody j' (var 0) (pairT (pairT U' r') W')).eqTrans
-              (qmul_congr (delta_symm j' (var 0)) (deltaColOffsetBody_at U' r' W' (var 0)))).eqSymm)))
+              (qmul_congr (delta_symm_eq j' (var 0)) (deltaColOffsetBody_at U' r' W' (var 0)))).eqSymm)))
   have hCan := canonical_congr (deltaColOffsetBody_at U r W j)
     (canonical_at hU hr (lt_two_mul_right hj))
   exact hEqSum.eqTrans
@@ -1974,7 +1863,7 @@ theorem tower_lattice_eq_codedTraceForm (s e : PTm n) :
   have hCint := (iter_spec bases (exponents towerAlpha towerBeta) (num 5) (pairT s e)
     (bases_guard (Γ := Γ) (num 5) (pairT s e))).andE₂.andE₂.andE₁
   have hW := tower_width_eq (Γ := Γ) s e
-  have hCcan := canonicalCells_congr_dim hW hW (canonicalCells_of_integerCells hCint)
+  have hCcan := canonicalCells_of_integerCells (integerCells_congr_dim hW hCint)
   exact chain (tower_lattice_kron_eq (Γ := Γ) s e) (flip (codedTraceForm_zero_part C W hCcan))
 
 theorem tower_cm_hermitian_of_trace_family (s e H0' H1' U : PTm n)
@@ -2017,7 +1906,7 @@ theorem tower_cm_hermitian_of_trace_family (s e H0' H1' U : PTm n)
   have hCint := (iter_spec bases (exponents towerAlpha towerBeta) (num 5) (pairT s e)
     (bases_guard (Γ := Γ) (num 5) (pairT s e))).andE₂.andE₂.andE₁
   have hW := tower_width_eq (Γ := Γ) s e
-  have hCcan := canonicalCells_congr_dim hW hW (canonicalCells_of_integerCells hCint)
+  have hCcan := canonicalCells_of_integerCells (integerCells_congr_dim hW hCint)
   have hAG := chain (pre (towerLatticeInv s e) N (flip hKEq)) hEx.andE₂.andE₂.andE₂.andE₂.andE₂
   have hIso' := chain hIso hKEq
   have hIsoΩ' := chain hIsoΩ (post (omegaMat W) N hKEq)

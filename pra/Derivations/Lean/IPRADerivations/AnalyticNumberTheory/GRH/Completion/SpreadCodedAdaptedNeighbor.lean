@@ -1,3 +1,5 @@
+import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.GaussianIntegerDescent
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.FactorVector
 import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalMultiples
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadCodedTraceFamily
 
@@ -29,98 +31,77 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadCodedAdaptedNeighbor
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianNaturalMultiples (signed_natural)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_congr zabs_ofNat subst_zabs)
-open LeanProofs.IPRA.DiophantineNumberTheory.Coprime
-  (dvd_of_eq' eq_of_dvd' dvd_trans' dvd_mul' gcd_greatest')
-open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime lpf lpf_dvd lpf_prime)
-open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
-open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (pw_pos')
-open LeanProofs.IPRA.AnalyticNumberTheory.ValuationMul (not_dvd_one)
+open GaussianIntegerCell (isIntCell_mul_eq_naturalPoint isIntCell_sq)
+open LeanProofs.IPRA.Foundations.GapDecision (zabs)
+open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_mul')
+open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
-open ComplexLogarithmRemainder
-  (code re im scale oneCode eval_re_code eval_im_code)
+open ComplexLogarithmRemainder (oneCode)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianPositiveRealArithmetic
-  (positive positive_congr positive_add positive_multiply)
-open GaussianRationalConjugation
-  (point point_congr point_one point_zero point_canonical point_embed subst_point)
-open GaussianRationalHorner
-  (qzero qadd qmul canonical canonical_congr represents represents_congr
-   ofGaussian ofGaussian_canonical ofGaussian_represents qmul_represents
-   subst_qzero subst_qadd subst_qmul)
-open GaussianRationalLagrangeCardinals (delta_equal delta_unequal)
-open GaussianRationalMetric (qsub qsub_canonical qnegative subst_qsub subst_qnegative)
-open GaussianRationalNaturalScale (naturalPoint natural_point_mul natural_point_represents
-  subst_naturalPoint)
+open GaussianPositiveRealArithmetic (positive positive_congr)
+open GaussianRationalConjugation (point point_one)
+open GaussianRationalHorner (qzero qmul canonical canonical_congr ofGaussian ofGaussian_canonical)
+open GaussianRationalMetric (qsub)
+open GaussianRationalNaturalScale (naturalPoint natural_point_mul subst_naturalPoint)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalRightMapRank (rightMap subst_rightMap)
-open GaussianRationalSyntheticDivision (qone qone_canonical qzero_canonical qmul_congr qsub_congr
-  qmul_zero_left qmul_zero_right subst_qone)
-open GaussianReciprocalHorner (qmul_associative qmul_one_right qadd_zero_right)
-open GaussianRootAlgebra
-  (equal_refl re_mul im_mul re_scale im_scale re_one im_one)
-open GaussianScalarColumnSelection (cell_congr)
+open GaussianRationalSyntheticDivision
+  (qone qone_canonical qmul_congr qsub_congr qmul_zero_right subst_qone)
+open GaussianReciprocalHorner (qmul_one_right)
 open GaussianScalarDeterminant (scalarDet)
-open GaussianTranslatedNonconstant (recode recode_eq)
-open RationalGaussianEmbedding
-  (embed scalarZero native embed_canonical embed_from_representation
-   scalar_zero_represents subst_embed)
-open RationalNormalForm
-  (wellFormed denominator_positive positive_integer_cancel well_formed_unique
-   normalize_well_formed normalize_fixed_point)
-open RationalSupMetric (numeratorOf denominatorOf subst_numeratorOf subst_denominatorOf)
+open RationalSupMetric (numeratorOf)
 open SourceCoefficientReductionSignedScalar (signed signed_congr signed_mul)
 open SpreadCodedCyclotomicGramInverse
   (ordinaryCycForm towerAlpha towerBeta towerLattice iterModulus
    tower_modulus_eq tower_modulus_positive ordinary_tower_discriminant_coprime_of_room)
 open SpreadCodedHermitianNewton (pull_congr)
 open SpreadCodedKroneckerDeterminant
-  (isIntCell integerCells integerCells_at isIntCell_congr isIntCell_signed eq_signed_of_isIntCell
-   isIntCell_natural isIntCell_qzero isIntCell_qone isIntCell_qmul integerCells_matrixProduct
-   detPos detNeg detDisc scalarDet_integer scalarDet_nonneg_signed positive_scalarDet_gram
-   subst_isIntCell subst_integerCells)
+  (isIntCell integerCells isIntCell_congr isIntCell_scalarDet eq_signed_of_isIntCell
+   isIntCell_natural isIntCell_qzero isIntCell_qone detPos detNeg detDisc scalarDet_integer
+   scalarDet_nonneg_signed positive_scalarDet_gram)
 open SpreadCodedLatticeGeometry
   (diagSplit diagSplit_at diagSplit_canonical splitDiagEntry splitDiagEntry_eq splitDiagEntry_ne
    splitDiagVal_lt splitDiagVal_mid splitDiagVal_tail splitNeighborForm coded_split_neighbor
    subst_diagSplit)
 open SpreadCodedMatrixAlgebra
-  (matAdd matSub matScale matId canonicalCells canonical_at canonical_of_same
-   canonical_of_self_adjoint same_refl rightMap_canonical adjoint_canonical matScale_canonical
-   matId_canonical matAdd_congr matScale_congr matScale_mul matScale_one matScale_at matId_at
-   adjoint_id adjoint_scale rightMap_id_left rightMap_id_right rightMap_add_left
-   rightMap_add_right rightMap_scale_left rightMap_scale_right subst_matScale subst_matId
-   subst_canonicalCells)
-open SpreadCodedPAdicIntegrality
-  (qIntegral matIntegral subst_qIntegral subst_matIntegral)
+  (matAdd matScale matId canonicalCells canonical_of_self_adjoint same_refl rightMap_canonical
+   matScale_canonical matId_canonical matAdd_congr matScale_congr matScale_mul matScale_one
+   matScale_at adjoint_id adjoint_scale rightMap_id_left rightMap_id_right rightMap_add_left
+   rightMap_add_right rightMap_scale_left rightMap_scale_right subst_matScale)
 open SpreadCodedShellBounds
-  (isIntCell_represents_native natVal diagSplit_self_adjoint diagSplit_mul_inv coded_gram_inv_definite
-   coded_isometry_entry_bound_of_gram_inv tower_lattice_inverse_pair_exact
-   tower_lattice_isometry_bound)
+  (natVal diagSplit_self_adjoint diagSplit_mul_inv coded_gram_inv_definite
+   coded_isometry_entry_bound_of_gram_inv tower_lattice_inverse_pair_exact)
 open SpreadCodedSplitNeighborDeterminant
-  (scalarDet_of_same detDisc_of_scalarDet_eq scalarDet_rightMap scalarDet_pull
-   coded_isometry_refl coded_split_neighbor_det tower_lattice_self_adjoint)
+  (scalarDet_of_same scalarDet_rightMap scalarDet_pull coded_isometry_refl coded_split_neighbor_det
+   tower_lattice_self_adjoint)
 open SpreadCodedTowerBoxes
-  (one_le_pw positive_naturalPoint naturalPoint_inj scalarDet_matScale_id
-   coded_det_nonzero_of_scaled_inv coded_automorphism_det_norm_one_of_scaled_inv
-   tower_lattice_diag_bound tower_lattice_inv_diag_bound split_neighbor_diag_upper_S
-   split_neighbor_diag_upper_Sinv int_box_of_diag_caps)
+  (one_le_pw positive_naturalPoint scalarDet_matScale_id coded_det_nonzero_of_scaled_inv
+   coded_automorphism_det_norm_one_of_scaled_inv tower_lattice_diag_bound
+   tower_lattice_inv_diag_bound split_neighbor_diag_upper_S split_neighbor_diag_upper_Sinv
+   int_box_of_diag_caps)
 open SpreadCodedTowerHenselSeed
-  (towerLatticeInv rightMap_same_matrixProduct qmul_naturalPoint_ofGaussian_oneCode
-   point_naturalPoint point_ofGaussian_oneCode)
+  (towerLatticeInv qmul_naturalPoint_ofGaussian_oneCode point_naturalPoint point_ofGaussian_oneCode)
 open SpreadCodedTraceFamily
   (left_inverse_is_right_inverse coded_isometry_two_sided_inverse coded_isometry_reverse
-   coded_commute_of_two_forms_general tower_commute_of_two_forms matZero matZero_canonical
-   omegaMat omegaMat_canonical omegaMat_quadratic codedRealify unrealify0 unrealify1
-   okPull0 okPull1 codedTraceForm codedTraceForm_canonical coded_trace_family_of_hermitian_isometry
+   coded_commute_of_two_forms_general tower_commute_of_two_forms matZero omegaMat omegaMat_canonical
+   omegaMat_quadratic codedRealify unrealify0 unrealify1 okPull0 okPull1 codedTraceForm
+   codedTraceForm_canonical coded_trace_family_of_hermitian_isometry
    coded_cm_hermitian_of_trace_family tower_lattice_eq_codedTraceForm
    tower_cm_hermitian_of_trace_family)
-open SpreadMatrixTrace
-  (same row read chain flip pre post assoc star reverse_product subst_same)
+open SpreadMatrixTrace (same row read chain flip pre post assoc star reverse_product)
 open SpreadNeighborDeterminantDivisor (signed_balance)
 open SpreadNeighborOrdinaryConductor (bases exponents tower_totient)
-open SpreadNeighborPullAdjoint (double_adjoint_at self_adjoint_pull self_adjoint_of_pull)
+open SpreadNeighborPullAdjoint (self_adjoint_pull)
 open SpreadNeighborTraceForm (pull compose subst_pull)
-open SpreadOrthogonalProjector (adjoint gram adjoint_at subst_adjoint)
+open SpreadOrthogonalProjector (adjoint gram subst_adjoint)
+
+open GaussianSmallTables (natural_congr)
+open GaussianIntegerCells (integerCells_congr_same adjoint_adjoint_canonical)
+
+export GaussianIntegerCell (isIntCell_point isIntCell_of_mul_pow_isIntCell_and_qIntegral)
+
+export GaussianIntegerCells
+  (integerCells_adjoint integerCells_rightMap integerCells_pull integerCells_of_matScale_pow_and_matIntegral)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -128,244 +109,15 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 section GlobalIntegrality
 
-private theorem natural_congr {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) :
-    Γ ⊢[PRAAx] naturalPoint a ≐ naturalPoint b := by
-  ipra_congr (naturalPoint (var 0) : PTm 1) with [h] using [subst_naturalPoint]
-
-private theorem integerCells_congr_same {A B m : PTm n}
-    (hSame : Γ ⊢[PRAAx] same A B m m) (hB : Γ ⊢[PRAAx] integerCells B m) :
-    Γ ⊢[PRAAx] integerCells A m := by
-  unfold integerCells SpreadCodedKroneckerDeterminant.integerRow
-  ipra_enter [hi, hj] with [hSame, hB] using [subst_same, subst_integerCells, subst_cell]
-  exact isIntCell_congr (read hSame hi hj).eqSymm (integerCells_at hB hi hj)
-
-private theorem adjoint_adjoint_canonical {X M N : PTm n}
-    (hX : Γ ⊢[PRAAx] canonicalCells X M N) :
-    Γ ⊢[PRAAx] same (adjoint (adjoint X M N) N M) X M N := by
-  unfold same row
-  ipra_enter [hi, hj] with [hX] using [subst_adjoint, subst_canonicalCells]
-  exact (double_adjoint_at _ _ _ _ _ hi hj).eqTrans (recode_eq _ (canonical_at hX hi hj))
-
-private theorem isIntCell_scalarDet {A m : PTm n}
-    (hA : Γ ⊢[PRAAx] integerCells A m) :
-    Γ ⊢[PRAAx] isIntCell (scalarDet A m) :=
-  isIntCell_congr (scalarDet_integer hA).eqSymm (isIntCell_signed _ _)
-
-private theorem isIntCell_mul_eq_naturalPoint {q r m : PTm n}
-    (hq : Γ ⊢[PRAAx] isIntCell q)
-    (hr : Γ ⊢[PRAAx] isIntCell r)
-    (hm : Γ ⊢[PRAAx] qmul q r ≐ naturalPoint m) :
-    Γ ⊢[PRAAx] zabs (numeratorOf (fstT q)) * zabs (numeratorOf (fstT r)) ≐ m := by
-  let a := numeratorOf (fstT q)
-  let b := numeratorOf (fstT r)
-  let E := denominatorOf (fstT (qmul q r))
-  have hE : Γ ⊢[PRAAx] le one E := denominator_positive _
-  have hProd := qmul_represents q r (native a) (native b) one one
-    (le_refl one) (le_refl one) (isIntCell_represents_native hq) (isIntCell_represents_native hr)
-  have hNat := represents_congr hm.eqSymm (equal_refl _) (.eqRefl one) (natural_point_represents m)
-  have hCmp : Γ ⊢[PRAAx] ZT.eq (a * b * ZT.ofNat E) (ZT.ofNat m * ZT.ofNat E) := by
-    have eP := ZT.toZ_eq hProd.andE₁
-    have eN := ZT.toZ_eq hNat.andE₁
-    apply ZT.derive
-    simp only [ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_one, map_one, mul_one, Q.mk_mul,
-      re_mul, re_scale, re_one, native, eval_re_code, eval_im_code,
-      Q.mk_zero, map_zero] at eP eN ⊢
-    linear_combination eP - eN
-  have hZ := positive_integer_cancel E (a * b) (ZT.ofNat m) hE hCmp
-  exact ((Foundations.GapDecision.zabs_mul a b).eqSymm.eqTrans
-    (zabs_congr (ZT.toZ_eq hZ))).eqTrans (zabs_ofNat m)
-
-theorem isIntCell_point {q : PTm n} (hq : Γ ⊢[PRAAx] isIntCell q) :
-    Γ ⊢[PRAAx] point q ≐ q :=
-  (point_congr hq.andE₂).eqTrans ((point_embed (fstT q)).eqTrans hq.andE₂.eqSymm)
-
-private theorem isIntCell_sq {q : PTm n} (hq : Γ ⊢[PRAAx] isIntCell q) :
-    Γ ⊢[PRAAx] qmul q q ≐
-      naturalPoint (zabs (numeratorOf (fstT q)) * zabs (numeratorOf (fstT q))) :=
-  GaussianSquareReading.square_natural (isIntCell_point hq) (isIntCell_represents_native hq)
-
-theorem integerCells_adjoint {A m : PTm n} (hA : Γ ⊢[PRAAx] integerCells A m) :
-    Γ ⊢[PRAAx] integerCells (adjoint A m m) m := by
-  unfold integerCells SpreadCodedKroneckerDeterminant.integerRow
-  ipra_enter [hi, hj] with [hA] using [subst_integerCells, subst_adjoint, subst_cell]
-  have hc := integerCells_at hA hj hi
-  exact isIntCell_congr ((isIntCell_point hc).eqSymm.eqTrans (adjoint_at _ _ _ _ _ hj hi).eqSymm) hc
-
-theorem integerCells_rightMap {A B m : PTm n}
-    (hA : Γ ⊢[PRAAx] integerCells A m) (hB : Γ ⊢[PRAAx] integerCells B m) :
-    Γ ⊢[PRAAx] integerCells (rightMap A B m m m) m :=
-  integerCells_congr_same (rightMap_same_matrixProduct A B m) (integerCells_matrixProduct hA hB)
-
-theorem integerCells_pull {G X N : PTm n}
-    (hG : Γ ⊢[PRAAx] integerCells G N) (hX : Γ ⊢[PRAAx] integerCells X N) :
-    Γ ⊢[PRAAx] integerCells (pull G X N) N :=
-  integerCells_rightMap (integerCells_adjoint hX) (integerCells_rightMap hG hX)
-
 theorem prime_eq_of_dvd_prime {r p : PTm n}
     (hr : Γ ⊢[PRAAx] prime r) (hp : Γ ⊢[PRAAx] prime p) (hdvd : Γ ⊢[PRAAx] dvd r p) :
-    Γ ⊢[PRAAx] r ≐ p := by
-  have hrPos := Common.pos_of_two_le hr.andE₁
-  have hp2 : Γ ⊢[PRAAx] le two p := hp.andE₁
-  have hEq : Γ ⊢[PRAAx] p ≐ r * quo p r := eq_of_dvd' hrPos hdvd
-  have hQuo1 : Γ ⊢[PRAAx] le one (quo p r) := by
-    refine .orE (zero_or_succ (quo p r)) ?_ ?_
-    · have hp0 : ((quo p r ≐ zero) :: Γ) ⊢[PRAAx] p ≐ zero :=
-        hEq.wk.eqTrans ((congrMul (.eqRefl r) Prf.hyp0).eqTrans (mul_zero r))
-      exact .botE _ (lt_irrefl zero _ (le_congr (.eqRefl one) hp0 (le_trans (le_succ_self one) hp2.wk)))
-    · exact le_congr (.eqRefl one) Prf.hyp0.eqSymm (Common.one_le_succ _)
-  have hLe : Γ ⊢[PRAAx] le r p :=
-    le_congr (Common.mul_one_right r) hEq.eqSymm (mul_le_mul_left r hQuo1)
-  refine .orE (lt_or_le r p) ?_ (le_antisymm hLe.wk Prf.hyp0)
-  have hAll : Γ ⊢[PRAAx]
-      Fm.all (le two (var 0) ⟶ lt (var 0) (Syn.shift p) ⟶ neg (dvd (var 0) (Syn.shift p))) :=
-    hp.andE₂
-  have hAt : (lt r p :: Γ) ⊢[PRAAx] le two r ⟶ lt r p ⟶ neg (dvd r p) := by
-    ipra_elim hAll.wk at r using [subst_ap2, subst_prime]
-  exact .botE _ (.impE (.impE (.impE hAt hr.andE₁.wk) Prf.hyp0) hdvd.wk)
+    Γ ⊢[PRAAx] r ≐ p :=
+  prime_eq_of_dvd hp hr.andE₁ hdvd
 
 theorem prime_dvd_pw_local {r p e : PTm n}
     (hr : Γ ⊢[PRAAx] prime r) (h : Γ ⊢[PRAAx] dvd r (pw p e)) :
-    Γ ⊢[PRAAx] dvd r p := by
-  have hImp : Γ ⊢[PRAAx] dvd r (pw p e) ⟶ dvd r p := by
-    ipra_induct e using [subst_ap2]
-    · refine .impI ?_
-      exact .botE _ (.impE (not_dvd_one hr.andE₁.wk) (dvd_congr (pw_zero p) Prf.hyp0))
-    · ipra_step [ih] with [hr] using [subst_ap2, subst_prime]
-      refine .impI ?_
-      exact .orE
-        (euclid_lemma_at hr.wk (dvd_congr (pw_succ (Syn.shift p) (var 0)) Prf.hyp0))
-        (.impE ih.wk.wk Prf.hyp0) Prf.hyp0
-  exact .impE hImp h
-
-private theorem succ_succ_of_two_le {x : PTm n} (hx : Γ ⊢[PRAAx] le two x) :
-    Γ ⊢[PRAAx] x ≐ succ (succ (monus x two)) :=
-  (eq_add_of_le hx).eqTrans
-    ((by ipra_ring : Γ ⊢[PRAAx] two + monus x two ≐ (monus x two + one) + one).eqTrans
-      ((congrAdd (succ_eq_add_one _).eqSymm (.eqRefl one)).eqTrans (succ_eq_add_one _).eqSymm))
-
-theorem isIntCell_of_mul_pow_isIntCell_and_qIntegral {p e q : PTm n}
-    (hp : Γ ⊢[PRAAx] prime p)
-    (hCan : Γ ⊢[PRAAx] canonical q)
-    (hInt : Γ ⊢[PRAAx] isIntCell (qmul (naturalPoint (pw p e)) q))
-    (hLoc : Γ ⊢[PRAAx] qIntegral p q) :
-    Γ ⊢[PRAAx] isIntCell q := by
-  let x := fstT q
-  let y := sndT q
-  let m := pw p e
-  let D₁ := denominatorOf x
-  let D₂ := denominatorOf y
-  let D := D₁ * D₂
-  let r := qmul (naturalPoint m) q
-  let u := numeratorOf (fstT r)
-  let E₁ := denominatorOf (fstT r)
-  let E₂ := denominatorOf (sndT r)
-  have hp1 : Γ ⊢[PRAAx] le one p := le_trans (le_succ_self one) hp.andE₁
-  have hm : Γ ⊢[PRAAx] le one m := one_le_pw hp1 e
-  have hD1 : Γ ⊢[PRAAx] le one D₁ := denominator_positive x
-  have hD2 : Γ ⊢[PRAAx] le one D₂ := denominator_positive y
-  have hD : Γ ⊢[PRAAx] le one D := Common.one_le_mul _ _ hD1 hD2
-  have hE2 : Γ ⊢[PRAAx] le one E₂ := denominator_positive (sndT r)
-  have hRepQ : Γ ⊢[PRAAx]
-      represents q (code (numeratorOf x * ZT.ofNat D₂) (numeratorOf y * ZT.ofNat D₁)) D := by
-    refine .andI ?_ ?_ <;> apply ZT.derive <;>
-      dsimp only [D, D₁, D₂, x, y] <;>
-      simp only [eval_re_code, eval_im_code, ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_mul, map_mul] <;> ring
-  have hProd := qmul_represents (naturalPoint m) q (scale m oneCode) _ one D
-    (le_refl one) hD (natural_point_represents m) hRepQ
-  have hIntRep := isIntCell_represents_native hInt
-  have hImCmp : Γ ⊢[PRAAx] ZT.eq (numeratorOf y * ZT.ofNat (m * D₁ * E₂))
-      (ZT.ofNat zero * ZT.ofNat (m * D₁ * E₂)) := by
-    have eP := ZT.toZ_eq hProd.andE₂
-    have eN := ZT.toZ_eq hIntRep.andE₂
-    apply ZT.derive
-    dsimp only [E₂, r, D, D₁, D₂, x, y] at eP eN ⊢
-    simp only [ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_mul, Q.mk_one, Q.mk_zero, map_mul, map_one, map_zero,
-      im_mul, re_scale, im_scale, re_one, im_one, eval_re_code, eval_im_code, native] at eP eN ⊢
-    linear_combination eP - (Groth.ι (Q.mk Γ D₁) * Groth.ι (Q.mk Γ D₂)) * eN
-  have hYZero : Γ ⊢[PRAAx] ZT.eq (numeratorOf y) (ZT.ofNat zero) :=
-    positive_integer_cancel (m * D₁ * E₂) (numeratorOf y) (ZT.ofNat zero)
-      (Common.one_le_mul _ _ (Common.one_le_mul _ _ hm hD1) hE2) hImCmp
-  have hyScalarZero : Γ ⊢[PRAAx] y ≐ scalarZero := by
-    refine well_formed_unique y scalarZero hCan.andE₂.andE₂
-      (normalize_well_formed _ _ (le_refl one)) ?_
-    have eY := ZT.toZ_eq hYZero
-    have eS := ZT.toZ_eq (scalar_zero_represents (Γ := Γ) (one : PTm n))
-    apply ZT.derive
-    simp only [ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_zero, Q.mk_one, map_zero, map_one,
-      mul_one] at eY eS ⊢
-    rw [eY, ← eS]
-    ring
-  have hQEmb : Γ ⊢[PRAAx] q ≐ embed x := by
-    have hRecX : Γ ⊢[PRAAx] RationalArithmetic.recode x ≐ x := by
-      unfold RationalArithmetic.recode
-      exact normalize_fixed_point x hCan.andE₂.andE₁
-    exact hCan.andE₁.eqTrans (congrPairT hRecX.eqSymm hyScalarZero)
-  have hReCmp : Γ ⊢[PRAAx]
-      ZT.eq ((ZT.ofNat m * numeratorOf x) * ZT.ofNat D₂)
-        ((u * ZT.ofNat D₁) * ZT.ofNat D₂) := by
-    have eP := ZT.toZ_eq hProd.andE₁
-    have hE1eq : Groth.ι (Q.mk Γ E₁) = 1 := by
-      have h := natEq hInt.andE₁
-      simpa only [Q.mk_one, map_one] using h
-    apply ZT.derive
-    dsimp only [u, E₁, r, D, D₁, D₂, x, y] at eP hE1eq ⊢
-    simp only [ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_mul, Q.mk_one, map_mul, map_one,
-      re_mul, re_scale, im_scale, re_one, im_one, eval_re_code, eval_im_code] at eP ⊢
-    rw [hE1eq] at eP
-    linear_combination eP
-  have hReEqZ := positive_integer_cancel D₂ (ZT.ofNat m * numeratorOf x) (u * ZT.ofNat D₁) hD2 hReCmp
-  have hAbsEq : Γ ⊢[PRAAx] m * zabs (numeratorOf x) ≐ zabs u * D₁ :=
-    ((congrMul (zabs_ofNat m).eqSymm (.eqRefl _)).eqTrans
-      (Foundations.GapDecision.zabs_mul (ZT.ofNat m) (numeratorOf x)).eqSymm).eqTrans
-      ((zabs_congr (ZT.toZ_eq hReEqZ)).eqTrans
-        ((Foundations.GapDecision.zabs_mul u (ZT.ofNat D₁)).eqTrans
-          (congrMul (.eqRefl (zabs u)) (zabs_ofNat D₁))))
-  have hDvdMul : Γ ⊢[PRAAx] dvd D₁ (m * zabs (numeratorOf x)) :=
-    dvd_of_eq' (Common.pos_of_one_le hD1) (hAbsEq.eqTrans (mul_comm (zabs u) D₁))
-  have hD1EqOne : Γ ⊢[PRAAx] D₁ ≐ one := by
-    refine .orE (lt_or_le D₁ two) ?_ ?_
-    · exact le_antisymm (Order.le_of_lt_succ (lt_congr (.eqRefl D₁) (.eqRefl two) Prf.hyp0)) hD1.wk
-    · let d' := monus D₁ two
-      let r0 := lpf (succ (succ d'))
-      have hss : (le two D₁ :: Γ) ⊢[PRAAx] D₁ ≐ succ (succ d') := succ_succ_of_two_le Prf.hyp0
-      have hr0Prime : (le two D₁ :: Γ) ⊢[PRAAx] prime r0 := lpf_prime d'
-      have hr0DvdD1 : (le two D₁ :: Γ) ⊢[PRAAx] dvd r0 D₁ :=
-        dvd_congr hss.eqSymm (lpf_dvd d').andE₁
-      have hr0Pos := Common.pos_of_two_le hr0Prime.andE₁
-      have hr0DvdProd : (le two D₁ :: Γ) ⊢[PRAAx] dvd r0 (m * zabs (numeratorOf x)) :=
-        dvd_trans' hr0Pos (Common.pos_of_one_le hD1.wk) hr0DvdD1 hDvdMul.wk
-      refine .orE (euclid_lemma_at hr0Prime hr0DvdProd) ?_ ?_
-      · have hr0DvdP : (dvd r0 m :: le two D₁ :: Γ) ⊢[PRAAx] dvd r0 p :=
-          prime_dvd_pw_local (p := p) (e := e) hr0Prime.wk Prf.hyp0
-        have hr0EqP := prime_eq_of_dvd_prime hr0Prime.wk hp.wk.wk hr0DvdP
-        have hpDvdD1 := dvd_congr_left hr0EqP hr0DvdD1.wk
-        exact .botE _ (.impE hLoc.andE₁.andE₁.wk.wk hpDvdD1)
-      · have hGcd1 : (dvd r0 (zabs (numeratorOf x)) :: le two D₁ :: Γ) ⊢[PRAAx]
-            gcd (zabs (numeratorOf x)) D₁ ≐ one :=
-          hCan.andE₂.andE₁.andE₂.andE₂.wk.wk
-        have hr0DvdGcd : (dvd r0 (zabs (numeratorOf x)) :: le two D₁ :: Γ) ⊢[PRAAx]
-            dvd r0 (gcd (zabs (numeratorOf x)) D₁) :=
-          gcd_greatest' hr0Pos.wk Prf.hyp0 hr0DvdD1.wk
-        exact .botE _ (.impE (not_dvd_one hr0Prime.andE₁.wk) (dvd_congr hGcd1 hr0DvdGcd))
-  exact .andI hD1EqOne hQEmb
-
-theorem integerCells_of_matScale_pow_and_matIntegral {p e A N : PTm n}
-    (hp : Γ ⊢[PRAAx] prime p)
-    (hCan : Γ ⊢[PRAAx] canonicalCells A N N)
-    (hScaled : Γ ⊢[PRAAx] integerCells (matScale (naturalPoint (pw p e)) A N N) N)
-    (hLoc : Γ ⊢[PRAAx] matIntegral p A N N) :
-    Γ ⊢[PRAAx] integerCells A N := by
-  unfold integerCells SpreadCodedKroneckerDeterminant.integerRow
-  ipra_enter [hi, hj] with [hp, hCan, hScaled, hLoc]
-    using [subst_prime, subst_canonicalCells, subst_integerCells, subst_matScale,
-      subst_naturalPoint, subst_ap2, subst_matIntegral, subst_cell]
-  have hScaleCell := isIntCell_congr
-    (matScale_at (naturalPoint (pw (Syn.shift (Syn.shift p)) (Syn.shift (Syn.shift e))))
-      (Syn.shift (Syn.shift A)) (Syn.shift (Syn.shift N)) (Syn.shift (Syn.shift N))
-      (var 1) (var 0) hi hj)
-    (integerCells_at hScaled hi hj)
-  exact isIntCell_of_mul_pow_isIntCell_and_qIntegral hp (canonical_at hCan hi hj)
-    hScaleCell (SpreadCodedPAdicIntegrality.matDivisible_at hLoc hi hj)
+    Γ ⊢[PRAAx] dvd r p :=
+  LeanProofs.IPRA.AnalyticNumberTheory.FactorVector.prime_dvd_pw hr h
 
 private theorem integerCells_diagSplit_scaled {p k N : PTm n} :
     Γ ⊢[PRAAx] integerCells (diagSplit (naturalPoint (p * p)) qone (naturalPoint p) k N) N := by

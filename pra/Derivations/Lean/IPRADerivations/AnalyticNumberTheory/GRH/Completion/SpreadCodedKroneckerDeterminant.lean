@@ -17,55 +17,27 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadCodedKroneckerDetermina
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open RationalSupMetric (numeratorOf denominatorOf subst_denominatorOf)
-open RationalNormalForm (denominator_positive)
-open RationalIntegerNormalization (integerCode normalize normalize_integer)
-open RationalGaussianEmbedding (embed scalarZero subst_embed embed_one embed_congr)
-open GaussianPositiveRealArithmetic (positive positive_congr positive_add positive_multiply
-  positive_sum positiveTerms positive_term positive_natural positive_embed sign sign_congr
-  subst_positive)
-open GaussianRationalNormSquareTransport (actual_squared_norm)
-open GaussianRationalHorner (qzero qadd qmul canonical canonical_congr
-  subst_qzero subst_qadd subst_qmul qmul_canonical qadd_canonical)
-open GaussianRationalSyntheticDivision (qone qzero_canonical qone_canonical qadd_congr qmul_congr
-  qmul_zero_left qmul_zero_right qzero_add subst_qone)
-open GaussianRationalMetric (qnegative subst_qnegative qnormSq qnormSq_represents)
-open GaussianRationalConjugation (point point_congr point_canonical point_mul point_negative
-  subst_point)
-open GaussianRationalPowerAlgebra (qmul_commutative)
-open GaussianReciprocalHorner (qmul_associative qmul_one_right)
-open GaussianRationalNaturalScale (naturalPoint natural_point_zero natural_point_one
-  natural_point_add natural_point_mul subst_naturalPoint)
-open GaussianTranslatedNonconstant (recode_eq recode_congr recode_canonical)
-open GaussianRationalL1 (rawDen raw_represents raw_den_positive)
-open GaussianRationalValueEquality (valueEqual value_equal_of_code value_equal_refl
-  value_equal_trans recode_equal_of_equal_values qmul_right_recode_equal)
-open GaussianRationalFiniteSum (sum_succ sum_zero sum_congr_bounded multiplyBody
-  multiply_body_at sum_multiply subst_sum)
-open GaussianRationalBlockSums (blockBody block_body_at sum_blocks)
+open RationalSupMetric (subst_denominatorOf)
+open RationalGaussianEmbedding (subst_embed)
+open GaussianPositiveRealArithmetic (positive positive_congr subst_positive)
+open GaussianRationalHorner (subst_qzero subst_qadd subst_qmul)
+open GaussianRationalSyntheticDivision (qadd_congr qmul_congr subst_qone)
+open GaussianRationalMetric (qnegative subst_qnegative)
+open GaussianRationalConjugation (subst_point)
+open GaussianRationalNaturalScale (naturalPoint subst_naturalPoint)
 open GaussianRationalFiberVandermonde (table table_lookup subst_table)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalRightMapRank (right_map_cell subst_rightMap)
-open GaussianRationalMatrixFiniteSums (scalarData scalarBody scalar_body_at scalarDot
-  scalar_dot_congr matrixProduct product_lookup subst_scalarData subst_matrixProduct)
-open GaussianScalarDeterminant (scalarDet scalarCellsEqual scalarRowEqual scalar_det_congr
-  scalar_cell_at subst_scalarDet)
-open GaussianScalarDeterminantMultiplication (scalar_det_multiply)
-open GaussianScalarRectangularDeterminant (rectangularProduct rectangular_product_lookup)
+open GaussianRationalMatrixFiniteSums (matrixProduct subst_scalarData subst_matrixProduct)
+open GaussianScalarDeterminant (scalarDet scalarCellsEqual scalar_det_congr subst_scalarDet)
 open GaussianScalarDiagonalDeterminant (diagonal diagonal_lookup)
 open GaussianRationalLagrangeCardinals (delta_equal delta_unequal)
-open SourceCoefficientReductionSignedScalar (signed signed_congr signed_congr_parts
-  signed_zero signed_one signed_add signed_mul signed_canonical code_numerator
-  code_denominator recode_code subst_signed)
-open SpreadOrthogonalProjector (adjoint gram adjoint_at subst_adjoint subst_gram)
-open SpreadMatrixTrace (same read subst_same)
-open SpreadNeighborDeterminantDivisor (signed_balance scalar_product_det prime_to_scalar)
-open SpreadNeighborOrdinaryBlock (lt_two_cases same_of_cells gram_value gi primal block
-  block00 block01 block10 block11 primal00 primal10 primal20 primal01 primal11 primal21
-  subst_block subst_primal)
-open TerminalRowWeightedGram (weightedAdjoint weightedGram weighted_adjoint_at
-  weighted_gram_at subst_weightedAdjoint)
-open TerminalRowMinorGram (crossGram exteriorWeight exteriorData exterior_gram_at minorPairTable)
+open SourceCoefficientReductionSignedScalar (subst_signed)
+open SpreadOrthogonalProjector (gram subst_adjoint subst_gram)
+open SpreadMatrixTrace (subst_same)
+open SpreadNeighborOrdinaryBlock
+  (same_of_cells gram_value gi primal block block00 block01 block10 block11 primal00 primal10 primal20
+   primal01 primal11 primal21 subst_block subst_primal)
+open TerminalRowWeightedGram (subst_weightedAdjoint)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 
 open private l02 l12 l03 l13 l23 scalarCellsEqual_of_same from
@@ -105,20 +77,20 @@ private theorem ne10 : Γ ⊢[PRAAx] neg ((one : PTm n) ≐ zero) := by
   refine .impI ?_
   exact lt_irrefl zero _ (lt_congr (.eqRefl zero) Prf.hyp0 (le_refl one))
 
-private theorem adjBlock00 : Γ ⊢[PRAAx] cell adjBlock zero zero ≐ naturalPoint (num 4620) :=
+theorem adjBlock00 : Γ ⊢[PRAAx] cell adjBlock zero zero ≐ naturalPoint (num 4620) :=
   (adjBlock_at zero zero l02 l02).eqTrans
     ((RationalArithmetic.select_one _ _ _ (eqb_of_eq (.eqRefl zero))).eqTrans
       (RationalArithmetic.select_zero _ _ _ (.eqRefl zero)))
 
-private theorem adjBlock01 : Γ ⊢[PRAAx] cell adjBlock zero one ≐ qnegative (naturalPoint one) :=
+theorem adjBlock01 : Γ ⊢[PRAAx] cell adjBlock zero one ≐ qnegative (naturalPoint one) :=
   (adjBlock_at zero one l02 l12).eqTrans
     (RationalArithmetic.select_zero _ _ _ (eqb_of_ne ne01))
 
-private theorem adjBlock10 : Γ ⊢[PRAAx] cell adjBlock one zero ≐ qnegative (naturalPoint one) :=
+theorem adjBlock10 : Γ ⊢[PRAAx] cell adjBlock one zero ≐ qnegative (naturalPoint one) :=
   (adjBlock_at one zero l12 l02).eqTrans
     (RationalArithmetic.select_zero _ _ _ (eqb_of_ne ne10))
 
-private theorem adjBlock11 : Γ ⊢[PRAAx] cell adjBlock one one ≐ naturalPoint two :=
+theorem adjBlock11 : Γ ⊢[PRAAx] cell adjBlock one one ≐ naturalPoint two :=
   (adjBlock_at one one l12 l12).eqTrans
     ((RationalArithmetic.select_one _ _ _ (eqb_of_eq (.eqRefl one))).eqTrans
       (RationalArithmetic.select_one _ _ _ (.eqRefl one)))

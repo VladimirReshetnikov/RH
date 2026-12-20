@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.RationalArithmetic.FiniteProducts.GaussianConstantProduct
 import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalMultiples
-import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianSignedScalar
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianSignedProducts
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianScalarDeterminantMultiplication
 import IPRADerivations.DiophantineNumberTheory.Coprime
 import IPRADerivations.Core.InductTactics
@@ -28,7 +28,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborDeterminantDivi
 open_ipra exports
 open LeanProofs.IPRA.Analysis
 open GaussianNaturalMultiples (signed_natural)
-open GaussianRationalHorner (qmul)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianScalarDeterminant (scalarDet scalarCellsEqual scalar_det_congr)
 open GaussianScalarDiagonalDeterminant (diagonal diagonal_det)
@@ -36,60 +35,15 @@ open GaussianRationalReciprocal (power)
 open GaussianRationalNaturalScale (naturalPoint)
 open GaussianRationalMatrixFiniteSums (matrixProduct)
 open GaussianScalarDeterminantMultiplication (scalar_det_multiply)
-open SourceCoefficientReductionSignedScalar (signed recode_code signed_mul signed_congr_parts)
+open SourceCoefficientReductionSignedScalar (signed signed_mul signed_congr_parts)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_mul' dvd_sub' eq_one_of_coprime_dvd)
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (coprime_pow)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-/-- The numerator pair stored in a signed integer code. -/
-theorem signed_parts (a b : PTm n) :
-    Γ ⊢[PRAAx] fstT (fstT (signed a b)) ≐ pairT (monus a b) (monus b a) :=
-  (congrFst ((fst_pair _ _).eqTrans (recode_code _))).eqTrans (fst_pair _ _)
-
-/-- Two signed codes are equal only if the two differences agree. -/
-theorem signed_balance {a b c d : PTm n} (h : Γ ⊢[PRAAx] signed a b ≐ signed c d) :
-    Γ ⊢[PRAAx] a + d ≐ c + b := by
-  have e : Γ ⊢[PRAAx] pairT (monus a b) (monus b a) ≐ pairT (monus c d) (monus d c) :=
-    (signed_parts a b).eqSymm.eqTrans ((congrFst (congrFst h)).eqTrans (signed_parts c d))
-  have u : Γ ⊢[PRAAx] monus a b ≐ monus c d :=
-    (fst_pair _ _).eqSymm.eqTrans ((congrFst e).eqTrans (fst_pair _ _))
-  have v : Γ ⊢[PRAAx] monus b a ≐ monus d c :=
-    (snd_pair _ _).eqSymm.eqTrans ((congrSnd e).eqTrans (snd_pair _ _))
-  have m1 := monus_max (Γ := Γ) a b
-  have m2 := monus_max (Γ := Γ) c d
-  ipra_lc natEq m2 - natEq m1 + natEq u - natEq v
+export GaussianSignedProducts (signed_parts signed_balance scalar_balance scalar_divisor)
 
 variable {R B m D K c e p a b : PTm n}
-
-/-! ### Products of signed codes
-
-These statements do not mention tables. They apply to the determinant of a product in
-either product formalism once that determinant is written as a product of two codes. -/
-
-/-- If `(a − b)(c − e) = K` as signed codes, then `K + a e + b c = a c + b e`. -/
-theorem scalar_balance (h : Γ ⊢[PRAAx] qmul (signed a b) (signed c e) ≐ signed K zero) :
-    Γ ⊢[PRAAx] K + (a*e + b*c) ≐ a*c + b*e := by
-  have E := h.eqSymm.eqTrans (signed_mul a b c e)
-  exact (signed_balance E).eqTrans (add_zero _)
-
-/-- A common divisor of both parts of the first factor divides the product. Since one of
-`a ∸ b`, `b ∸ a` is zero, this says that the absolute value of `a − b` divides `K`. -/
-theorem scalar_divisor (hp : Γ ⊢[PRAAx] p ≐ succ (pred p))
-    (h : Γ ⊢[PRAAx] qmul (signed a b) (signed c e) ≐ signed K zero)
-    (hu : Γ ⊢[PRAAx] dvd p (monus a b)) (hv : Γ ⊢[PRAAx] dvd p (monus b a)) :
-    Γ ⊢[PRAAx] dvd p K := by
-  have bal := scalar_balance h
-  ipra_rcases le_total b a as l | l with [hp,bal,hu,hv]
-  · have ea := eq_add_of_le l
-    have t : (le b a :: Γ) ⊢[PRAAx] K + monus a b*e ≐ monus a b*c := by
-      ipra_lc natEq bal - Groth.ι (Q.mk _ e) * natEq ea + Groth.ι (Q.mk _ c) * natEq ea
-    exact dvd_sub' hp (dvd_congr t.eqSymm (dvd_mul' hp c hu)) (dvd_mul' hp e hu)
-  · have eb := eq_add_of_le l
-    have t : (le a b :: Γ) ⊢[PRAAx] K + monus b a*c ≐ monus b a*e := by
-      ipra_lc natEq bal - Groth.ι (Q.mk _ c) * natEq eb + Groth.ι (Q.mk _ e) * natEq eb
-    exact dvd_sub' hp (dvd_congr t.eqSymm (dvd_mul' hp e hv)) (dvd_mul' hp c hv)
-
 
 /-- With integer determinants `D` of `R`, `c − e` of `B` and `K` of the product: `K = D (c − e)`. -/
 theorem product_balance (dR : Γ ⊢[PRAAx] scalarDet R m ≐ signed D zero)
@@ -196,12 +150,10 @@ theorem prime_to_weak_inverse {C : PTm n} (hp : Γ ⊢[PRAAx] prime p)
   refine .impI (.impE (prime_to_power hp hN m).wk ?_)
   exact dvd_sub' hq.wk (dvd_congr b.wk (dvd_mul' hq.wk c Prf.hyp0)) (dvd_mul' hq.wk e Prf.hyp0)
 
-#print axioms signed_balance
 #print axioms product_balance
 #print axioms prime_to_factor
 #print axioms scalar_product_det
 #print axioms prime_to_scalar
 #print axioms prime_to_weak_inverse
-#print axioms scalar_divisor
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborDeterminantDivisor

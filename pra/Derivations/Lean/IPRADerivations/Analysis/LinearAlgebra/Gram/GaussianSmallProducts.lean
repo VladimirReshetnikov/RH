@@ -10,6 +10,10 @@ namespace LeanProofs.IPRA.Analysis.GaussianSmallTables
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadCodedKroneckerDeterminant
 open LeanProofs.IPRA.Foundations.BackwardViability (bit_of_lt_two)
+open LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadMatrixTrace (same read)
+open LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadOrthogonalProjector (adjoint)
+open GaussianRationalRightMapRank (rightMap)
+open GaussianIntegerCells (integerRect adjoint_at_integerRect rightMap_same_matrixProduct)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalHorner (qzero qadd qmul)
 open GaussianRationalSyntheticDivision (qadd_congr)
@@ -45,6 +49,24 @@ theorem prod_cell2 (A B a b : PTm n) (ha : Γ ⊢[PRAAx] lt a two) (hb : Γ ⊢[
   exact (GaussianRationalFiniteSum.sum_succ scalarBody one (scalarData A B a b)).eqTrans
     (qadd_congr e0 (scalar_body_at A B a b one))
 
+theorem self_adjoint_of_integerCells_two {A : PTm n}
+    (h : Γ ⊢[PRAAx] integerCells A two)
+    (symm : Γ ⊢[PRAAx] cell A zero one ≐ cell A one zero) :
+    Γ ⊢[PRAAx] same (adjoint A two two) A two two := by
+  have hz : Γ ⊢[PRAAx] lt (zero : PTm n) two := by ipra_le!
+  have ho : Γ ⊢[PRAAx] lt (one : PTm n) two := by ipra_le!
+  have r : Γ ⊢[PRAAx] integerRect A two two := h
+  exact same_of_cells (adjoint_at_integerRect r hz hz)
+    ((adjoint_at_integerRect r ho hz).eqTrans symm.eqSymm)
+    ((adjoint_at_integerRect r hz ho).eqTrans symm) (adjoint_at_integerRect r ho ho)
+
+theorem rightMap_cell_two (A B a b : PTm n) (ha : Γ ⊢[PRAAx] lt a two) (hb : Γ ⊢[PRAAx] lt b two) :
+    Γ ⊢[PRAAx] cell (rightMap A B two two two) a b ≐
+      qadd (qadd qzero (qmul (cell A a zero) (cell B zero b))) (qmul (cell A a one) (cell B one b)) :=
+  (read (rightMap_same_matrixProduct A B two) ha hb).eqTrans (prod_cell2 A B a b ha hb)
+
+#print axioms self_adjoint_of_integerCells_two
+#print axioms rightMap_cell_two
 #print axioms integerCells_two
 #print axioms prod_cell2
 

@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianIntegerCells
 import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalMultiples
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianDeterminantDivisors
 import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianLatticeGeometry
@@ -19,49 +20,42 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadCodedKroneckerDetermina
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianNaturalMultiples (signed_natural)
-open RationalSupMetric (numeratorOf denominatorOf subst_denominatorOf)
-open RationalNormalForm (denominator_positive)
-open RationalIntegerNormalization (integerCode normalize normalize_integer)
-open RationalGaussianEmbedding (embed scalarZero subst_embed embed_one embed_congr)
-open GaussianPositiveRealArithmetic (positive positive_congr positive_add positive_multiply
-  positive_sum positiveTerms positive_term positive_natural positive_embed sign sign_congr
-  subst_positive)
+open GaussianIntegerCell (denominatorOf_congr isIntCell_embed isIntCell_nonneg_signed)
+open RationalSupMetric (numeratorOf subst_denominatorOf)
+open RationalGaussianEmbedding (embed embed_congr)
+open GaussianPositiveRealArithmetic
+  (positive positive_congr positive_multiply positive_sum positiveTerms positive_natural positive_embed
+   subst_positive)
 open GaussianRationalNormSquareTransport (actual_squared_norm)
-open GaussianRationalHorner (qzero qadd qmul canonical canonical_congr
-  subst_qzero subst_qadd subst_qmul qmul_canonical qadd_canonical)
-open GaussianRationalSyntheticDivision (qone qzero_canonical qone_canonical qadd_congr qmul_congr
-  qmul_zero_left qmul_zero_right qzero_add subst_qone)
-open GaussianRationalMetric (qnegative subst_qnegative qnormSq qnormSq_represents)
-open GaussianRationalConjugation (point point_congr point_canonical point_mul point_negative
-  subst_point)
+open GaussianRationalHorner (qmul canonical subst_qzero subst_qadd subst_qmul)
+open GaussianRationalSyntheticDivision
+  (qone qone_canonical qmul_congr qmul_zero_left qmul_zero_right subst_qone)
+open GaussianRationalMetric (subst_qnegative qnormSq_represents)
+open GaussianRationalConjugation (point point_congr point_mul subst_point)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianReciprocalHorner (qmul_associative qmul_one_right)
 open GaussianRationalNaturalScale (naturalPoint natural_point_mul subst_naturalPoint)
-open GaussianTranslatedNonconstant (recode_eq recode_congr recode_canonical)
-open GaussianRationalL1 (rawDen raw_represents raw_den_positive)
-open GaussianRationalValueEquality (valueEqual value_equal_of_code value_equal_refl
-  value_equal_trans recode_equal_of_equal_values qmul_right_recode_equal)
-open GaussianRationalFiniteSum (sum_succ sum_zero sum_congr_bounded multiplyBody
-  multiply_body_at sum_multiply subst_sum)
-open GaussianRationalBlockSums (blockBody block_body_at sum_blocks)
+open GaussianRationalL1 (raw_represents raw_den_positive)
+open GaussianRationalValueEquality
+  (valueEqual value_equal_of_code value_equal_refl recode_equal_of_equal_values qmul_right_recode_equal)
+open GaussianRationalFiniteSum (multiply_body_at sum_multiply subst_sum)
+open GaussianRationalBlockSums (block_body_at sum_blocks)
 open GaussianRationalFiberVandermonde (table table_lookup subst_table)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalRightMapRank (right_map_cell subst_rightMap)
-open GaussianRationalMatrixFiniteSums (scalarData scalarBody scalar_body_at scalarDot
-  scalar_dot_congr matrixProduct product_lookup subst_scalarData subst_matrixProduct)
+open GaussianRationalRightMapRank (right_map_cell)
+open GaussianRationalMatrixFiniteSums
+  (scalarData scalarBody scalar_body_at matrixProduct product_lookup subst_scalarData subst_matrixProduct)
 open GaussianScalarDeterminant (scalarDet scalarCellsEqual scalarRowEqual scalar_det_congr
   scalar_cell_at subst_scalarDet)
 open GaussianScalarDeterminantMultiplication (scalar_det_multiply)
 open GaussianScalarRectangularDeterminant (rectangularProduct rectangular_product_lookup)
 open GaussianScalarDiagonalDeterminant (diagonal diagonal_lookup)
 open GaussianRationalLagrangeCardinals (delta_equal delta_unequal)
-open SourceCoefficientReductionSignedScalar (signed signed_congr signed_zero signed_one signed_add
-  signed_mul signed_canonical code_numerator code_denominator recode_code)
+open SourceCoefficientReductionSignedScalar (signed signed_congr signed_mul)
 open SpreadOrthogonalProjector (adjoint gram adjoint_at subst_adjoint subst_gram)
 open SpreadMatrixTrace (same read subst_same)
 open SpreadNeighborDeterminantDivisor (signed_balance scalar_product_det prime_to_scalar)
-open TerminalRowWeightedGram (weightedAdjoint weightedGram weighted_adjoint_at
-  weighted_gram_at subst_weightedAdjoint)
+open TerminalRowWeightedGram (weightedAdjoint weightedGram weighted_adjoint_at subst_weightedAdjoint)
 open TerminalRowMinorGram (crossGram exteriorWeight exteriorData exterior_gram_at minorPairTable)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 
@@ -105,122 +99,12 @@ theorem scalarCellsEqual_refl (A : PTm n) (m : PTm n) :
 
 /-! ## Section 1: Entrywise Integer Cells and Integer Determinants -/
 
-def isIntCell (q : PTm n) : Fm PTm n :=
-  (denominatorOf (fstT q) ≐ one) ⋏ (q ≐ embed (fstT q))
+export GaussianIntegerCell
+  (isIntCell subst_isIntCell isIntCell_congr isIntCell_signed eq_signed_of_isIntCell
+   isIntCell_natural isIntCell_qzero isIntCell_qone isIntCell_qnegative isIntCell_qadd isIntCell_qmul)
 
-def integerRow (A m i : PTm n) : Fm PTm n :=
-  .all (lt (var 0) (Syn.shift m) ⟶ isIntCell (cell (Syn.shift A) (Syn.shift i) (var 0)))
-
-def integerCells (A m : PTm n) : Fm PTm n :=
-  .all (lt (var 0) (Syn.shift m) ⟶ integerRow (Syn.shift A) (Syn.shift m) (var 0))
-
-ipra_subst isIntCell [subst_denominatorOf, subst_fstT, one, subst_embed]
-ipra_subst integerRow [Syn.subst_shift, Syn.shift_subst, subst_isIntCell, subst_cell]
-ipra_subst integerCells [Syn.subst_shift, Syn.shift_subst, subst_integerRow]
-
-theorem integerCells_at {A m i j : PTm n} (h : Γ ⊢[PRAAx] integerCells A m)
-    (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRAAx] lt j m) :
-    Γ ⊢[PRAAx] isIntCell (cell A i j) := by
-  have row : Γ ⊢[PRAAx] integerRow A m i := by
-    ipra_elim h at i with [hi] using [integerCells]
-  ipra_elim row at j with [hj] using [integerRow]
-
-theorem isIntCell_congr {q r : PTm n} (h : Γ ⊢[PRAAx] q ≐ r) (hq : Γ ⊢[PRAAx] isIntCell q) :
-    Γ ⊢[PRAAx] isIntCell r := by
-  have e := Prf.eqSubst (isIntCell (var 0) : Fm PTm 1) ![q] ![r]
-    (fun i => by fin_cases i; exact h) (by simpa [subst_isIntCell] using hq)
-  simpa [subst_isIntCell] using e
-
-private theorem denominatorOf_congr {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) :
-    Γ ⊢[PRAAx] denominatorOf a ≐ denominatorOf b := by
-  ipra_congr (denominatorOf (var 0) : PTm 1) with [h] using [subst_denominatorOf]
-
-private theorem recode_den_one {d : PTm n} (hd : Γ ⊢[PRAAx] denominatorOf d ≐ one) :
-    Γ ⊢[PRAAx] RationalArithmetic.recode d ≐ integerCode (numeratorOf d) := by
-  let a := numeratorOf d
-  have hNorm1 : Γ ⊢[PRAAx] RationalArithmetic.recode d ≐ normalize a one := by
-    unfold RationalArithmetic.recode
-    ipra_congr (normalize (⟨var 0, var 1⟩ : ZT 3) (var 2) : PTm 3)
-      with [.eqRefl a.pos, .eqRefl a.neg, hd]
-      using [RationalIntegerNormalization.subst_normalize, ZT.subst]
-  have hNorm2 : Γ ⊢[PRAAx] normalize a one ≐ integerCode a :=
-    normalize_integer a a one (le_refl one) (ZT.derive (by
-      simp only [ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_one, map_one]
-      ring))
-  exact hNorm1.eqTrans hNorm2
-
-private theorem embed_signed_of_den_one {d : PTm n} (hd : Γ ⊢[PRAAx] denominatorOf d ≐ one) :
-    Γ ⊢[PRAAx] embed d ≐ signed (numeratorOf d).pos (numeratorOf d).neg := by
-  let a := numeratorOf d
-  have hRec : Γ ⊢[PRAAx] RationalArithmetic.recode d ≐ RationalArithmetic.recode (integerCode a) :=
-    (recode_den_one hd).eqTrans (recode_code a).eqSymm
-  exact congrPairT hRec (.eqRefl scalarZero)
-
-theorem isIntCell_signed (a b : PTm n) : Γ ⊢[PRAAx] isIntCell (signed a b) := by
-  let z : ZT n := ⟨a, b⟩
-  have hFst : Γ ⊢[PRAAx] fstT (signed a b) ≐ integerCode z :=
-    (fst_pair _ _).eqTrans (recode_code z)
-  have hDen : Γ ⊢[PRAAx] denominatorOf (fstT (signed a b)) ≐ one :=
-    (denominatorOf_congr hFst).eqTrans (code_denominator z)
-  have hEmb : Γ ⊢[PRAAx] embed (fstT (signed a b)) ≐ signed a b := embed_congr hFst
-  exact .andI hDen hEmb.eqSymm
-
-theorem eq_signed_of_isIntCell {q : PTm n} (hq : Γ ⊢[PRAAx] isIntCell q) :
-    Γ ⊢[PRAAx] q ≐ signed (numeratorOf (fstT q)).pos (numeratorOf (fstT q)).neg :=
-  hq.andE₂.eqTrans (embed_signed_of_den_one hq.andE₁)
-
-theorem isIntCell_natural (a : PTm n) : Γ ⊢[PRAAx] isIntCell (naturalPoint a) :=
-  isIntCell_congr (signed_natural a) (isIntCell_signed a zero)
-
-theorem isIntCell_qzero : Γ ⊢[PRAAx] isIntCell (qzero : PTm n) :=
-  isIntCell_congr signed_zero (isIntCell_signed zero zero)
-
-theorem isIntCell_qone : Γ ⊢[PRAAx] isIntCell (qone : PTm n) :=
-  isIntCell_congr signed_one (isIntCell_signed one zero)
-
-theorem isIntCell_qnegative {q : PTm n} (hq : Γ ⊢[PRAAx] isIntCell q) :
-    Γ ⊢[PRAAx] isIntCell (qnegative q) := by
-  have hqS := eq_signed_of_isIntCell hq
-  have hNeg : Γ ⊢[PRAAx] qnegative q ≐
-      signed (numeratorOf (fstT q)).neg (numeratorOf (fstT q)).pos := by
-    have hc : Γ ⊢[PRAAx] qnegative q ≐ qnegative (signed (numeratorOf (fstT q)).pos (numeratorOf (fstT q)).neg) := by
-      ipra_congr (qnegative (var 0) : PTm 1) with [hqS] using [subst_qnegative]
-    exact hc.eqTrans (SourceCoefficientReductionSignedScalar.signed_neg _ _)
-  exact isIntCell_congr hNeg.eqSymm (isIntCell_signed _ _)
-
-theorem isIntCell_qadd {q r : PTm n} (hq : Γ ⊢[PRAAx] isIntCell q)
-    (hr : Γ ⊢[PRAAx] isIntCell r) : Γ ⊢[PRAAx] isIntCell (qadd q r) :=
-  isIntCell_congr
-    ((qadd_congr (eq_signed_of_isIntCell hq) (eq_signed_of_isIntCell hr)).eqTrans
-      (signed_add _ _ _ _)).eqSymm
-    (isIntCell_signed _ _)
-
-theorem isIntCell_qmul {q r : PTm n} (hq : Γ ⊢[PRAAx] isIntCell q)
-    (hr : Γ ⊢[PRAAx] isIntCell r) : Γ ⊢[PRAAx] isIntCell (qmul q r) :=
-  isIntCell_congr
-    ((qmul_congr (eq_signed_of_isIntCell hq) (eq_signed_of_isIntCell hr)).eqTrans
-      (signed_mul _ _ _ _)).eqSymm
-    (isIntCell_signed _ _)
-
-private theorem isIntCell_sum (f : PTm 2) (m x : PTm n)
-    (hf : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift m) ⟶ isIntCell (inst2 f (var 0) (Syn.shift x)))) :
-    Γ ⊢[PRAAx] isIntCell (GaussianRationalFiniteSum.sum f m x) := by
-  ipra_binduct_upto m using [subst_isIntCell, subst_sum]
-  · exact isIntCell_congr (GaussianRationalFiniteSum.sum_zero f x).eqSymm isIntCell_qzero
-  · ipra_step [ih, hlt] using [subst_isIntCell, subst_sum]
-    exact isIntCell_congr (GaussianRationalFiniteSum.sum_succ f (var 0) (Syn.shift x)).eqSymm
-      (isIntCell_qadd ih (.impE hf.allOpen.wk.wk hlt))
-
-theorem integerCells_matrixProduct {A B m : PTm n}
-    (hA : Γ ⊢[PRAAx] integerCells A m) (hB : Γ ⊢[PRAAx] integerCells B m) :
-    Γ ⊢[PRAAx] integerCells (matrixProduct A B m) m := by
-  unfold integerCells integerRow
-  ipra_enter [hi, hj] with [hA, hB] using [subst_isIntCell, subst_cell, subst_matrixProduct]
-  refine isIntCell_congr (product_lookup _ _ _ _ _ hi hj).eqSymm ?_
-  refine isIntCell_sum scalarBody _ _ ?_
-  ipra_enter [hk] with [hi, hj, hA, hB] using [subst_isIntCell, subst_scalarData, subst_inst2]
-  refine isIntCell_congr (scalar_body_at _ _ _ _ (var 0)).eqSymm ?_
-  exact isIntCell_qmul (integerCells_at hA hi hk) (integerCells_at hB hk hj)
+export GaussianIntegerCells
+  (integerRow integerCells subst_integerRow subst_integerCells integerCells_at integerCells_matrixProduct)
 
 def detPos (A m : PTm n) : PTm n := (numeratorOf (fstT (scalarDet A m))).pos
 def detNeg (A m : PTm n) : PTm n := (numeratorOf (fstT (scalarDet A m))).neg
@@ -243,7 +127,7 @@ private theorem reTable_at (A m i j : PTm n) (hi : Γ ⊢[PRAAx] lt i m)
     Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
   exact .eqRefl _
 
-private theorem integerCells_det_cell {A m : PTm n} (h : Γ ⊢[PRAAx] integerCells A m) :
+theorem isIntCell_scalarDet {A m : PTm n} (h : Γ ⊢[PRAAx] integerCells A m) :
     Γ ⊢[PRAAx] isIntCell (scalarDet A m) := by
   let R := reTable A m
   have hIntMat : Γ ⊢[PRAAx] RationalDeterminantPrimeIntegral.integerMatrix R m := by
@@ -254,8 +138,6 @@ private theorem integerCells_det_cell {A m : PTm n} (h : Γ ⊢[PRAAx] integerCe
     exact (denominatorOf_congr hr).eqTrans hc.andE₁
   have hDenD := RationalDeterminantPrimeIntegral.determinant_denominator_one R m hIntMat
   let d := RationalScalarDeterminantGaussianEmbedding.determinant R m
-  have hEmbSigned : Γ ⊢[PRAAx] embed d ≐ signed (numeratorOf d).pos (numeratorOf d).neg :=
-    embed_signed_of_den_one hDenD
   have hEqMat : Γ ⊢[PRAAx] scalarCellsEqual A (RationalRowSpanGaussianEmbedding.matrix R m m) m := by
     unfold scalarCellsEqual scalarRowEqual
     ipra_enter [hi, hj] with [h] using [R, subst_cell, RationalRowSpanGaussianEmbedding.subst_matrix, subst_reTable]
@@ -268,17 +150,16 @@ private theorem integerCells_det_cell {A m : PTm n} (h : Γ ⊢[PRAAx] integerCe
   have hDetEq : Γ ⊢[PRAAx] scalarDet A m ≐ embed d :=
     (scalar_det_congr _ _ m hEqMat).eqTrans
       (RationalScalarDeterminantGaussianEmbedding.determinant_embedding R m).eqSymm
-  exact isIntCell_congr (hDetEq.eqTrans hEmbSigned).eqSymm (isIntCell_signed _ _)
+  exact isIntCell_congr hDetEq.eqSymm (isIntCell_embed hDenD)
 
 theorem scalarDet_integer {A m : PTm n} (h : Γ ⊢[PRAAx] integerCells A m) :
     Γ ⊢[PRAAx] scalarDet A m ≐ signed (detPos A m) (detNeg A m) :=
-  eq_signed_of_isIntCell (integerCells_det_cell h)
+  eq_signed_of_isIntCell (isIntCell_scalarDet h)
 
 theorem scalarDet_nonneg_signed {A m : PTm n} (h : Γ ⊢[PRAAx] integerCells A m)
     (hp : Γ ⊢[PRAAx] positive (scalarDet A m)) :
     Γ ⊢[PRAAx] scalarDet A m ≐ signed (detDisc A m) zero :=
-  (scalarDet_integer h).eqTrans
-    (signed_congr ((add_zero _).eqTrans ((eq_add_of_le hp.andE₂).eqTrans (add_comm _ _))))
+  isIntCell_nonneg_signed (isIntCell_scalarDet h) hp
 
 /-! ## Section 2: Positivity of Coded Gram Determinants via Cauchy–Binet -/
 

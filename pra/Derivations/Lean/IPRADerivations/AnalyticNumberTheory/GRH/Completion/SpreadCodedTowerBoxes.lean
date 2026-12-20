@@ -28,19 +28,16 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel_one)
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
-open ComplexLogarithmRemainder
-  (oneCode code scale mul eval_re_code eval_im_code)
+open ComplexLogarithmRemainder (oneCode scale eval_re_code eval_im_code)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianPositiveRealArithmetic
-  (positive positive_congr positive_zero positive_one positive_add positive_multiply
-   positive_from_representation)
-open GaussianRationalConjugation
-  (point point_congr point_one)
+  (positive positive_congr positive_add positive_multiply positive_from_representation)
+open GaussianRationalConjugation (point point_one)
 open GaussianRationalFiniteProduct
   (qprod product_zero product_succ product_congr_bounded)
 open GaussianRationalHorner
-  (qzero qadd qmul qmul_canonical canonical canonical_congr ofGaussian ofGaussian_canonical represents
-   represents_congr subst_qzero subst_qadd subst_qmul)
+  (qzero qadd qmul qmul_canonical canonical canonical_congr ofGaussian ofGaussian_canonical represents_congr
+   subst_qzero subst_qadd subst_qmul)
 open GaussianRationalLagrangeCardinals (delta_equal delta_unequal)
 open GaussianRationalMetric (qsub qsub_canonical)
 open GaussianRationalNaturalScale
@@ -49,36 +46,29 @@ open GaussianRationalNaturalScale
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalRightMapRank (rightMap subst_rightMap)
 open GaussianRationalSyntheticDivision
-  (qone qone_canonical qzero_canonical qmul_congr qsub_congr qadd_congr
-   qmul_zero_left qmul_zero_right subst_qone)
-open GaussianReciprocalHorner (qmul_associative qmul_one_right qadd_zero_right)
-open GaussianRootAlgebra
-  (equal equal_of_values equal_refl re_scale im_scale re_one im_one)
+  (qone qone_canonical qzero_canonical qmul_congr qsub_congr qadd_congr qmul_zero_right subst_qone)
+open GaussianReciprocalHorner (qmul_one_right)
+open GaussianRootAlgebra (equal equal_of_values re_scale im_scale re_one im_one)
 open GaussianScalarColumnSelection (cell_congr)
 open GaussianScalarDeterminant (scalarDet)
 open GaussianScalarDiagonalDeterminant (diagonal diagonal_lookup weight_upper)
 open GaussianScalarTriangularDeterminant
-  (belowZeros belowRow subst_belowRow diagonalBody diagonalProduct upper_triangular_det)
-open GaussianTranslatedNonconstant (recode recode_eq recode_congr subst_recode)
+  (belowZeros belowRow subst_belowRow diagonalProduct upper_triangular_det)
+open GaussianTranslatedNonconstant (recode_eq recode_congr subst_recode)
 open RationalGaussianEmbedding (native)
-open RationalNormalForm (denominator_positive positive_integer_cancel)
-open RationalSupMetric (numeratorOf denominatorOf)
+open RationalSupMetric (numeratorOf)
 open SpreadCodedCyclotomicGramInverse
-  (idMat scaleDiag primeBlock primeInv ppForm ppInv iterWidth iterModulus iterForm iterInv
-   iter_spec primeBlock_at primeInv_at ordinaryLattice towerAlpha towerBeta towerLattice
-   tower_width_eq tower_dimension_eq tower_modulus_positive
-   subst_idMat subst_scaleDiag subst_primeBlock subst_primeInv subst_ppForm subst_ppInv
-   subst_iterWidth subst_iterForm subst_iterInv
-   iterWidth_zero iterWidth_succ iterForm_zero iterForm_succ iterInv_zero iterInv_succ)
-open SpreadCodedKroneckerDeterminant
-  (kron isKron kron_isKron isKron_at adjBlock subst_kron subst_adjBlock)
+  (idMat scaleDiag primeBlock primeInv ppForm ppInv iterWidth iterForm iterInv iter_spec primeBlock_at
+   primeInv_at towerAlpha towerBeta towerLattice tower_width_eq tower_dimension_eq tower_modulus_positive
+   subst_idMat subst_scaleDiag subst_primeBlock subst_primeInv subst_ppForm subst_ppInv subst_iterWidth
+   subst_iterForm subst_iterInv iterWidth_zero iterWidth_succ iterForm_zero iterForm_succ iterInv_zero
+   iterInv_succ)
+open SpreadCodedKroneckerDeterminant (kron kron_isKron isKron_at adjBlock subst_kron subst_adjBlock)
 open SpreadCodedLatticeGeometry
-  (diagSplit splitDiagVal_lt splitDiagVal_mid splitDiagVal_tail
-   splitDiagVal_congr_args pull_diagSplit_at)
+  (diagSplit splitDiagVal_lt splitDiagVal_mid splitDiagVal_tail pull_diagSplit_at)
 open SpreadCodedMatrixAlgebra
   (matScale matId matScale_at matScale_congr matScale_mul matScale_one matId_at matId_canonical
-   canonicalCells rightMap_canonical same_refl adjoint_id rightMap_id_left rightMap_scale_left
-   rightMap_scale_right subst_matId subst_matScale)
+   canonicalCells same_refl rightMap_scale_left subst_matId subst_matScale)
 open SpreadCodedShellBounds
   (natVal positive_cancel_natural intCell_eq_naturalPoint_of_positive int_box_of_positive_sub
    tower_lattice_inverse_pair_exact tower_lattice_isometry_bound
@@ -89,7 +79,7 @@ open SpreadCodedSplitNeighborDeterminant
 open SpreadCodedTowerHenselSeed
   (generalLattice generalLatticeInv towerLatticeInv general_lattice_inverse_pair
    qmul_naturalPoint_ofGaussian_oneCode point_naturalPoint point_ofGaussian_oneCode)
-open SpreadMatrixTrace (same read chain flip pre post assoc reverse_product subst_same)
+open SpreadMatrixTrace (same chain pre assoc subst_same)
 open SpreadNeighborOrdinaryBlock
   (lt_two_cases block block00 block11)
 open SpreadNeighborOrdinaryConductor (bases exponents bases_guard tower_totient)
@@ -385,29 +375,7 @@ theorem iterInv_diag_at {P E : PTm 2} {L x i : PTm n}
   have h := iterInv_diag P E L x hBases
   ipra_elim h at i with [hi] using [subst_iterWidth, subst_iterInv, subst_cell, subst_naturalPoint, pw, subst_ap2]
 
-private theorem adjBlock_at_local (i j : PTm n) (hi : Γ ⊢[PRAAx] lt i two) (hj : Γ ⊢[PRAAx] lt j two) :
-    Γ ⊢[PRAAx] cell adjBlock i j ≐
-      RationalArithmetic.select (eqb i j) (GaussianRationalMetric.qnegative (naturalPoint one))
-        (RationalArithmetic.select i (naturalPoint (num 4620)) (naturalPoint two)) := by
-  unfold adjBlock
-  refine (GaussianRationalFiberVandermonde.table_lookup _ two two zero i j hi hj).eqTrans ?_
-  simp only [RationalArithmetic.subst_select, subst_eqb,
-    GaussianRationalMetric.subst_qnegative, subst_naturalPoint,
-    PTm.subst_num, Syn.subst_var, ConciseIPRA.PTm.subst_zero, one, ConciseIPRA.PTm.subst_succ,
-    two, Matrix.cons_val_zero, Matrix.cons_val_one]
-  exact .eqRefl _
-
-private theorem adjBlock_diag_zero :
-    Γ ⊢[PRAAx] cell (adjBlock : PTm n) zero zero ≐ naturalPoint (num 4620) :=
-  (adjBlock_at_local zero zero (by ipra_le!) (by ipra_le!)).eqTrans
-    ((RationalArithmetic.select_one _ _ _ (eqb_of_eq (.eqRefl zero))).eqTrans
-      (RationalArithmetic.select_zero _ _ _ (.eqRefl zero)))
-
-private theorem adjBlock_diag_one :
-    Γ ⊢[PRAAx] cell (adjBlock : PTm n) one one ≐ naturalPoint two :=
-  (adjBlock_at_local one one (by ipra_le!) (by ipra_le!)).eqTrans
-    ((RationalArithmetic.select_one _ _ _ (eqb_of_eq (.eqRefl one))).eqTrans
-      (RationalArithmetic.select_one _ _ _ (.eqRefl one)))
+open SpreadCodedKroneckerDeterminant (adjBlock00 adjBlock11)
 
 theorem general_lattice_diag_bound (P E : PTm 2) (L x j : PTm n)
     (hBases : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift L) ⟶ le two (inst2 P (var 0) (Syn.shift x))))
@@ -478,9 +446,9 @@ theorem general_lattice_inv_diag_bound (P E : PTm 2) (L x i : PTm n)
       (cell A i i ≐ naturalPoint (two * pw two L)) := by
     refine .orE (lt_two_cases hQ) ?_ ?_
     · refine .orI₁ (hKron.wk.eqTrans ((qmul_congr ?_ (.eqRefl _)).eqTrans (natural_point_mul (num 4620) (pw two L))))
-      exact (cell_congr (.eqRefl _) Prf.hyp0 Prf.hyp0).eqTrans adjBlock_diag_zero
+      exact (cell_congr (.eqRefl _) Prf.hyp0 Prf.hyp0).eqTrans adjBlock00
     · refine .orI₂ (hKron.wk.eqTrans ((qmul_congr ?_ (.eqRefl _)).eqTrans (natural_point_mul two (pw two L))))
-      exact (cell_congr (.eqRefl _) Prf.hyp0 Prf.hyp0).eqTrans adjBlock_diag_one
+      exact (cell_congr (.eqRefl _) Prf.hyp0 Prf.hyp0).eqTrans adjBlock11
   have hPosA : Γ ⊢[PRAAx] positive (cell A i i) :=
     .orE hBoundVal
       (positive_congr Prf.hyp0.eqSymm (positive_naturalPoint _))

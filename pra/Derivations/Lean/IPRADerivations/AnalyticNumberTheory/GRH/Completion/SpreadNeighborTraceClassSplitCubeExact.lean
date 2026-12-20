@@ -12,28 +12,22 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitChart
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalNaturalScale (naturalPoint subst_naturalPoint natural_point_zero natural_point_one
-  natural_point_add natural_point_mul)
-open GaussianRationalRightMapRank (rightMap right_map_cell subst_rightMap)
-open SpreadNeighborSplitWeak (liftTable lift_at natural_chart subst_liftTable)
-open SpreadNeighborTraceForm (pull subst_pull)
+open GaussianPolynomialDeterminantTerms (subst_cell)
+open GaussianRationalNaturalScale (subst_naturalPoint)
+open GaussianRationalRightMapRank (rightMap subst_rightMap)
+open SpreadNeighborSplitWeak (subst_liftTable)
+open SpreadNeighborTraceForm (subst_pull)
 open SpreadCodedPAdicIntegrality
 open SpreadCodedMatrixAlgebra
-open SpreadNeighborOrdinaryBlock (block block00 block01 block10 block11 lt_two_cases)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {p q i j k x y : PTm n}
 
-open GaussianRationalHorner (qmul subst_qmul)
-open GaussianRationalSyntheticDivision (qmul_congr)
+open GaussianRationalHorner (subst_qmul)
 open SpreadCodedKroneckerDeterminant
-open SpreadCodedTowerHenselSeed (rightMap_same_matrixProduct)
-open SpreadOrthogonalProjector (adjoint adjoint_at subst_adjoint)
-open SpreadMatrixTrace (same read chain pre post flip subst_same)
+open SpreadOrthogonalProjector (subst_adjoint)
+open SpreadMatrixTrace (same flip subst_same)
 variable {A B C D X Y m u : PTm n}
 
-open SpreadCodedCyclotomicGramInverse (isIntCell_delta)
 
 private theorem agree {X Y : PTm n} (h : Γ ⊢[PRAAx] isKron X A B m m u u)
     (g : Γ ⊢[PRAAx] isKron Y A B m m u u) :
@@ -55,10 +49,8 @@ theorem four_integer (a b c d : PTm n) : Γ ⊢[PRAAx] integerCells (four a b c 
   ipra_enter [hi,hj] using [subst_four,subst_isIntCell,subst_cell]
   exact isIntCell_congr (four_at _ _ _ _ hi hj).eqSymm (isIntCell_natural _)
 
-theorem id_integer (u : PTm n) : Γ ⊢[PRAAx] integerCells (matId u) u := by
-  unfold integerCells integerRow
-  ipra_enter [hi,hj] using [subst_matId,subst_isIntCell,subst_cell]
-  exact isIntCell_congr (matId_at _ _ _ hi hj).eqSymm (isIntCell_delta _ _)
+theorem id_integer (u : PTm n) : Γ ⊢[PRAAx] integerCells (matId u) u :=
+  GaussianIntegerCells.integerCells_matId u
 
 theorem back_integer (x w : PTm n) : Γ ⊢[PRAAx] integerCells (back x w) two := by
   unfold back integerCells integerRow

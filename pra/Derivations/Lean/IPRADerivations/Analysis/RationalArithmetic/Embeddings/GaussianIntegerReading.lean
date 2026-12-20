@@ -28,6 +28,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionInt
 
 open_ipra
 open LeanProofs.IPRA.Analysis
+open LeanProofs.IPRA.Signum (sg)
+open LeanProofs.IPRA.Analysis.GaussianRationalMetric (qnegative qnegative_canonical)
 open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero qadd qmul qadd_canonical qmul_canonical)
 open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticCoefficientValues
   (qadd_recode_left qadd_recode_right qmul_recode_left qmul_recode_right)
@@ -35,10 +37,9 @@ open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision
   (qone qone_canonical qzero_canonical qadd_congr qmul_congr)
 open LeanProofs.IPRA.Analysis.GaussianTranslatedNonconstant (recode recode_congr recode_eq)
 open LeanProofs.IPRA.Analysis.RationalGaussianEmbedding (recode_pair rational_equal_of_scalar_recode rational_cross)
-open LeanProofs.IPRA.Analysis.RationalIntegerNormalization (integerCode)
 open LeanProofs.IPRA.Analysis.RationalSupMetric (numeratorOf denominatorOf)
 open SourceCoefficientReductionSignedScalar
-  (signed signed_congr signed_add signed_mul signed_zero signed_one code_numerator code_denominator recode_code)
+  (signed signed_congr signed_add signed_neg signed_mul signed_zero signed_one code_numerator code_denominator recode_code)
 open LeanProofs.IPRA.Foundations.SequenceBounds (first_projection_le second_projection_le)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -130,5 +131,29 @@ theorem integral_mul (a b : PTm n) (ha : Γ ⊢[PRAAx] integral a) (hb : Γ ⊢[
   integral_of_reading _ _ _ ((recode_eq _ (qmul_canonical a b)).eqTrans
     ((qmul_recode_left a b).eqSymm.eqTrans ((qmul_recode_right _ b).eqSymm.eqTrans
       ((qmul_congr ha hb).eqTrans (signed_mul _ _ _ _)))))
+
+/-- Gaussian negation respects the integer reading, even on raw codes. -/
+theorem integral_negative (q : PTm n) (h : Γ ⊢[PRAAx] integral q) :
+    Γ ⊢[PRAAx] integral (qnegative q) :=
+  integral_of_reading _ _ _ ((recode_eq _ (qnegative_canonical q)).eqTrans
+    ((RationalGaussianEmbedding.negative_recode q).eqSymm.eqTrans
+      ((RationalGaussianEmbedding.negative_congr h).eqTrans (signed_neg _ _))))
+
+/-- A selection between two integral codes by a sign bit is integral. -/
+theorem integral_select (x a b : PTm n) (ha : Γ ⊢[PRAAx] integral a) (hb : Γ ⊢[PRAAx] integral b) :
+    Γ ⊢[PRAAx] integral (RationalArithmetic.select (sg x) a b) :=
+  .orE (Common.sg_zero_or_one x)
+    (integral_congr (RationalArithmetic.select_zero _ a b Prf.hyp0).eqSymm ha.wk)
+    (integral_congr (RationalArithmetic.select_one _ a b Prf.hyp0).eqSymm hb.wk)
+
+/-- A Gaussian finite sum of integral terms is integral. The term hypothesis is a derivation under
+the index binder. -/
+theorem integral_sum (t : PTm 2) (m x : PTm n)
+    (h : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift m) ⟶ integral (inst2 t (var 0) (Syn.shift x)))) :
+    Γ ⊢[PRAAx] integral (GaussianRationalFiniteSum.sum t m x) := by
+  ipra_qfind_upto m with (integral (GaussianRationalFiniteSum.sum t (var 0) (Syn.shift x)))
+  · exact integral_congr (GaussianRationalFiniteSum.sum_zero (Γ := Γ) t x).eqSymm integral_zero
+  · exact integral_congr (GaussianRationalFiniteSum.sum_succ t (var 0) _).eqSymm
+      (integral_add _ _ Prf.hyp1 (.impE h.allOpen.wk.wk Prf.hyp0))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionIntegerReading

@@ -1,4 +1,4 @@
-import IPRADerivations.Analysis.LinearAlgebra.Gram.Frobenius.GaussianSquareReading
+import IPRADerivations.Analysis.LinearAlgebra.Gram.Frobenius.GaussianIntegerCellBounds
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianPositiveCancellation
 import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianRealEnergy
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadCodedSplitNeighborDeterminant
@@ -30,8 +30,8 @@ open GaussianRationalConjugationFiniteOperations (point_sum point_body_at)
 open GaussianRationalFiniteSum
   (sum sum_multiply multiplyBody multiply_body_at)
 open GaussianRationalHorner
-  (qzero qadd qmul canonical canonical_congr canonical_unique qmul_canonical ofGaussian
-   represents represents_congr zero_represents subst_qzero subst_qadd subst_qmul)
+  (qzero qadd qmul canonical canonical_congr canonical_unique qmul_canonical ofGaussian represents_congr
+   zero_represents subst_qzero subst_qadd subst_qmul)
 open GaussianRationalL1 (rawDen rawGaussian raw_den_positive raw_represents)
 open GaussianRationalMatrixFiniteSums (scalarBody scalarData scalar_body_at subst_scalarData)
 open GaussianRationalMetric (qsub qnegative qsub_canonical)
@@ -44,32 +44,28 @@ open GaussianRationalSyntheticDivision
 open GaussianReciprocalHorner (qmul_one_right numerator_unique)
 open GaussianRootAlgebra (equal equal_of_values equal_refl re_zero im_zero)
 open GaussianScalarColumnSelection (cell_congr)
-open GaussianTranslatedNonconstant
-  (recode recode_eq recode_canonical recode_represents)
+open GaussianTranslatedNonconstant (recode recode_eq recode_represents)
 open GaussianRationalLagrangeCardinals (delta_equal delta_unequal)
-open RationalGaussianEmbedding (embed_canonical native)
 open RationalSupMetric (numeratorOf)
 open SpreadCodedCyclotomicGramInverse
   (towerLattice towerAlpha towerBeta iterWidth iterModulus iterInvFrame iter_spec
    tower_dimension_eq tower_scale_eq)
 open SpreadCodedKroneckerDeterminant
-  (kron isKron kron_isKron isKron_at integerCells isIntCell integerCells_at
-   scalarCellsEqual_of_isKron gram_kron adjBlock adjBlock_gram adjPrimal
-   subst_kron subst_integerCells)
+  (kron kron_isKron isKron_at integerCells integerCells_at scalarCellsEqual_of_isKron gram_kron adjBlock
+   adjBlock_gram adjPrimal subst_kron subst_integerCells)
 open SpreadCodedLatticeGeometry
   (diagSplit diagSplit_at subst_diagSplit splitDiagEntry_eq splitDiagEntry_ne
    splitDiagVal_lt splitDiagVal_mid splitDiagVal_tail splitDiagVal_congr_args
    diagSplit_canonical adjoint_diagSplit rightMap_diagSplit_left_at
    coded_isometry_zero_of_zero_diag recode_zero_of_positive_neg_norm)
 open SpreadCodedMatrixAlgebra
-  (matScale matId matScale_at matScale_congr canonicalCells canonical_at canonical_of_same
-   rightMap_canonical same_refl adjoint_id rightMap_id_left rightMap_scale_left
-   rightMap_scale_right matId_at canonical_of_self_adjoint subst_matId)
+  (matScale matId matScale_at matScale_congr canonicalCells canonical_at rightMap_canonical rightMap_id_left
+   rightMap_scale_left rightMap_scale_right matId_at subst_matId)
 open SpreadCodedSplitNeighborDeterminant (tower_lattice_self_adjoint)
 open SpreadCodedTowerHenselSeed
   (generalLattice generalLatticeInv towerLatticeInv general_lattice_inverse_pair
-   qmul_naturalPoint_ofGaussian_oneCode point_naturalPoint point_ofGaussian_oneCode
-   self_adjoint_congr_dim same_of_scalarCellsEqual same_congr_dim rightMap_scale_id_congr)
+   qmul_naturalPoint_ofGaussian_oneCode point_naturalPoint point_ofGaussian_oneCode same_of_scalarCellsEqual
+   same_congr_dim rightMap_scale_id_congr)
 open SpreadMatrixTrace (same read chain flip pre post assoc reverse_product subst_same)
 open SpreadNeighborOrdinaryConductor (bases exponents bases_guard)
 open SpreadNeighborPullAdjoint (self_adjoint_pull)
@@ -87,36 +83,9 @@ export GaussianRealEnergy (norm_positive)
 
 export GaussianPositiveCancellation (point_eq_of_positive positive_cancel_natural positive_cancel_left)
 
-def natVal (q : PTm n) : PTm n :=
-  monus (numeratorOf (fstT q)).pos (numeratorOf (fstT q)).neg
-
-ipra_subst natVal [numeratorOf, ZT.subst, subst_fstT, PTm.subst_monus]
-
-theorem intCell_eq_naturalPoint_of_positive {q : PTm n}
-    (hi : Γ ⊢[PRAAx] isIntCell q)
-    (hp : Γ ⊢[PRAAx] positive q) :
-    Γ ⊢[PRAAx] q ≐ naturalPoint (natVal q) := by
-  have hcan : Γ ⊢[PRAAx] canonical q := canonical_congr hi.andE₂ (embed_canonical (fstT q))
-  exact (GaussianPositiveRealArithmetic.positive_as_radius q hcan hp).eqTrans
-    ((GaussianDominantPairAlgebra.radius_congr (.eqRefl _) hi.andE₁).eqTrans
-      (GaussianNaturalFraction.natural_radius _).eqSymm)
-
+export GaussianIntegerCell
+  (natVal subst_natVal intCell_eq_naturalPoint_of_positive isIntCell_represents_native int_box_of_positive_sub)
 export GaussianSquareReading (box_of_positive_sub_represents)
-
-theorem isIntCell_represents_native {q : PTm n}
-    (hq : Γ ⊢[PRAAx] isIntCell q) :
-    Γ ⊢[PRAAx] represents q (native (numeratorOf (fstT q))) one :=
-  represents_congr hq.andE₂.eqSymm (equal_refl _) hq.andE₁ (RationalGaussianEmbedding.embed_represents (fstT q))
-
-theorem int_box_of_positive_sub {B d q : PTm n}
-    (hi : Γ ⊢[PRAAx] isIntCell q)
-    (h : Γ ⊢[PRAAx] positive (qsub (naturalPoint B) (qmul (naturalPoint d) (qmul (point q) q)))) :
-    Γ ⊢[PRAAx] le (d * (zabs (numeratorOf (fstT q)) * zabs (numeratorOf (fstT q)))) B := by
-  have hBox := box_of_positive_sub_represents (le_refl one) (isIntCell_represents_native hi) h
-  exact le_congr (congrMul (.eqRefl d) (RationalGaussianEmbedding.native_square (numeratorOf (fstT q))))
-    ((congrMul (.eqRefl B) (one_mul one)).eqTrans (Common.mul_one_right B)) hBox
-
-#print axioms isIntCell_represents_native
 
 private theorem dot_conj_term (u v : PTm n) :
     Γ ⊢[PRAAx] qmul (point v) u ≐ point (qmul (point u) v) := by
@@ -615,12 +584,7 @@ theorem kron_canonical (A B m1 n1 m2 n2 : PTm n) :
   ipra_enter [hi, hj] using [subst_kron, PTm.subst_mul, subst_cell]
   exact canonical_congr (isKron_at (kron_isKron _ _ _ _ _ _) hi hj) (qmul_canonical _ _)
 
-theorem integerCells_congr_dim {A m1 m2 : PTm n}
-    (hm : Γ ⊢[PRAAx] m1 ≐ m2) (h : Γ ⊢[PRAAx] integerCells A m1) :
-    Γ ⊢[PRAAx] integerCells A m2 := by
-  unfold integerCells SpreadCodedKroneckerDeterminant.integerRow
-  ipra_enter [hi, hj] with [hm, h] using [subst_integerCells]
-  exact integerCells_at h (lt_congr (.eqRefl _) hm.eqSymm hi) (lt_congr (.eqRefl _) hm.eqSymm hj)
+export GaussianIntegerCells (integerCells_congr_dim)
 
 theorem general_lattice_inv_gram (P E : PTm 2) (L x : PTm n)
     (hBases : Γ ⊢[PRAAx] (lt (var 0) (Syn.shift L) ⟶ le two (inst2 P (var 0) (Syn.shift x))).all) :

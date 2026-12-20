@@ -45,11 +45,11 @@ private theorem multiple_of_mul (p : PTm n) (u q : ZT n)
     Γ ⊢[PRAAx] multiple p u :=
   dvd_of_eq' hp ((zabs_congr h).eqTrans (zabs_scale p q))
 
-private def signedQuotient (p : PTm n) (u : ZT n) : ZT n :=
+def signedQuotient (p : PTm n) (u : ZT n) : ZT n :=
   ⟨quo (monus u.pos u.neg) p, quo (monus u.neg u.pos) p⟩
 
-private theorem signedQuotient_spec (p : PTm n) (u : ZT n)
-    (hp : Γ ⊢[PRAAx] p ≐ succ (pred p)) (h : Γ ⊢[PRAAx] multiple p u) :
+theorem signedQuotient_spec (p : PTm n) (u : ZT n)
+    (hp : Γ ⊢[PRAAx] p ≐ succ (pred p)) (h : Γ ⊢[PRAAx] dvd p (zabs u)) :
     Γ ⊢[PRAAx] ZT.eq u (ZT.ofNat p * signedQuotient p u) := by
   refine .orE (le_total u.pos u.neg) ?_ ?_
   · let Δ := le u.pos u.neg :: Γ

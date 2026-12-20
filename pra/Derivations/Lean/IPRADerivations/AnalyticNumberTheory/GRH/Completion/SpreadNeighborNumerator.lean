@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianIntegerReading
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborIntegral
 
 /-! Integer reading of a rational coordinate with known denominator.
@@ -14,7 +15,7 @@ open LeanProofs.IPRA.Analysis
 open RationalIntegerNormalization (normalize normalize_integer)
 open RationalGaussianEmbedding (embed embed_congr)
 open GaussianTranslatedNonconstant (recode)
-open SourceCoefficientReductionSignedScalar (signed signed_congr recode_code)
+open SourceCoefficientReductionSignedScalar (signed)
 open SpreadNeighborIntegral (integer)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -25,12 +26,8 @@ def reads (q D a b r : PTm n) :=
 ipra_subst reads [ZT.subst]
 
 theorem integer_of_signed {q a b : PTm n} (e : Γ ⊢[PRAAx] recode q ≐ signed a b) :
-    Γ ⊢[PRAAx] integer q := by
-  have parts : Γ ⊢[PRAAx] fstT (fstT (recode q)) ≐ pairT (monus a b) (monus b a) :=
-    (congrFst ((congrFst e).eqTrans ((fst_pair _ _).eqTrans (recode_code _)))).eqTrans (fst_pair _ _)
-  refine e.eqTrans (signed_congr ?_)
-  ipra_rw* [parts,fst_pair,snd_pair]
-  ipra_lc -natEq (monus_max (Γ := Γ) a b)
+    Γ ⊢[PRAAx] integer q :=
+  SourceCoefficientReductionIntegerReading.integral_of_reading q a b e
 
 theorem value (a b D : PTm n) (hd : Γ ⊢[PRAAx] le one D)
     (e : Γ ⊢[PRAAx] rem a D ≐ rem b D) :
