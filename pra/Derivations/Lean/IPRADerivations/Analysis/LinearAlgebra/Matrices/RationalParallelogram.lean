@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPositiveDefiniteEquivalence
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalColumnTransport
 
 /-! # Parallelogram identity and a squared length bound for differences -/
@@ -23,8 +24,7 @@ open RationalArithmetic (add negative)
 open RationalAlgebra (add_shuffle negative_involution)
 open RationalDivision (rationalEq_of_eq rationalEq_refl rationalEq_trans rationalEq_add_congr
   rationalEq_negative_congr rationalEq_recode subtract_self add_zero_left add_zero_right)
-open private quadForm_add_split from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixTraceAndProjectors
+open RationalPositiveDefiniteEquivalence (quadForm_add_expand)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -66,8 +66,8 @@ theorem parallelogram (G u v m : PTm n) :
       (add (quadForm G (matAdd u v m one) m) (quadForm G (matSub u v m one) m))
       (add (add a a) (add b b)) := by
   intro a b
-  refine rationalEq_trans (rationalEq_add_congr (quadForm_add_split G u v m) ?_) (paired _ _ _ _)
-  exact rationalEq_trans (quadForm_add_split G u (matNeg v m one) m)
+  refine rationalEq_trans (rationalEq_add_congr (quadForm_add_expand G u v m) ?_) (paired _ _ _ _)
+  exact rationalEq_trans (quadForm_add_expand G u (matNeg v m one) m)
     (rationalEq_add_congr (rationalEq_add_congr (rationalEq_refl _) (right_negative G u v m))
       (rationalEq_add_congr (left_negative G v u m) (negative_length G v m)))
 
