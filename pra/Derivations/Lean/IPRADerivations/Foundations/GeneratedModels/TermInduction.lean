@@ -16,8 +16,11 @@ open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
 open LeanProofs.IPRA.Foundations.MaximalContexts (all_of_instances close)
 
-private theorem represent {k : ℕ} (φ : Fm PTm k) (q : φ.QF) :
-    ∃ A : BFm k, ∀ (M : PRAModel) (e : Fin k → M.V), M.tm.Holds (formula A) e ↔ M.tm.Holds φ e := by
+/-- A test equivalent to a bounded formula in every arithmetic model. -/
+def BoundedTest {k : ℕ} (φ : Fm PTm k) :=
+  ∃ A : BFm k, ∀ (M : PRAModel) (e : Fin k → M.V), M.tm.Holds (formula A) e ↔ M.tm.Holds φ e
+
+theorem BoundedTest.qf {k : ℕ} {φ : Fm PTm k} (q : φ.QF) : BoundedTest φ := by
   induction φ with
   | eq s t => exact ⟨.eq s t,fun _ _ => Iff.rfl⟩
   | bot => exact ⟨.not (.eq zero zero), fun _ _ => ⟨fun h => h rfl,False.elim⟩⟩
@@ -35,10 +38,24 @@ private theorem represent {k : ℕ} (φ : Fm PTm k) (q : φ.QF) :
     exact ⟨.imp A B,fun M e => imp_congr (hA M e) (hB M e)⟩
   | all | ex => exact False.elim q
 
-theorem bounded (M : PRAModel) (x : M.V) (φ : Fm PTm 2) (q : φ.QF) (N : PTm 1)
-    (h : ∀ i : PTm 1, lt i N ∈ theory M x → φ.subst (Syn.inst i) ∈ theory M x) :
-    Fm.all (lt (var 0) (Syn.shift N) ⟶ φ) ∈ theory M x := by
-  obtain ⟨A,eq⟩ := represent φ q
+/-- Nested bounds may depend on the preceding indices. -/
+theorem BoundedTest.all {k : ℕ} {φ : Fm PTm (k+1)} (B : PTm k) (h : BoundedTest φ) :
+    BoundedTest (.all (lt (var 0) (Syn.shift B) ⟶ φ)) := by
+  obtain ⟨A,eq⟩ := h
+  refine ⟨.all B A, fun M e => ?_⟩
+  exact forall_congr' fun _ => imp_congr Iff.rfl (eq M _)
+
+/-- Bounded search names a counterexample even when the point does not generate the model. -/
+theorem bounded_test_iff (M : PRAModel) (x : M.V) (φ : Fm PTm 2) (q : BoundedTest φ) (N : PTm 1) :
+    Fm.all (lt (var 0) (Syn.shift N) ⟶ φ) ∈ theory M x ↔
+      ∀ i : PTm 1, lt i N ∈ theory M x → φ.subst (Syn.inst i) ∈ theory M x := by
+  constructor
+  · intro h i hi
+    have inst := all_instance h i
+    rw [Fm.subst_imp, subst_lt, Syn.subst_inst_shift, Syn.subst_var, Syn.inst_zero] at inst
+    exact inst hi
+  intro h
+  obtain ⟨A,eq⟩ := q
   have all : formula (.all N A) ∈ theory M x := by
     refine all_of_instances A N (maximal M x) ?_
     intro i hi
@@ -47,15 +64,15 @@ theorem bounded (M : PRAModel) (x : M.V) (φ : Fm PTm 2) (q : φ.QF) (N : PTm 1)
   intro y hy
   exact (eq M _).mp (all y hy)
 
-/-- For a bounded quantifier with quantifier-free body, the named instances suffice
-at any point, even when some elements have no name. -/
 theorem bounded_iff (M : PRAModel) (x : M.V) (φ : Fm PTm 2) (q : φ.QF) (N : PTm 1) :
     Fm.all (lt (var 0) (Syn.shift N) ⟶ φ) ∈ theory M x ↔
-      ∀ i : PTm 1, lt i N ∈ theory M x → φ.subst (Syn.inst i) ∈ theory M x := by
-  refine ⟨fun h i => ?_, bounded M x φ q N⟩
-  have inst := all_instance h i
-  rw [Fm.subst_imp, subst_lt, Syn.subst_inst_shift, Syn.subst_var, Syn.inst_zero] at inst
-  exact inst
+      ∀ i : PTm 1, lt i N ∈ theory M x → φ.subst (Syn.inst i) ∈ theory M x :=
+  bounded_test_iff M x φ (.qf q) N
+
+theorem bounded (M : PRAModel) (x : M.V) (φ : Fm PTm 2) (q : φ.QF) (N : PTm 1)
+    (h : ∀ i : PTm 1, lt i N ∈ theory M x → φ.subst (Syn.inst i) ∈ theory M x) :
+    Fm.all (lt (var 0) (Syn.shift N) ⟶ φ) ∈ theory M x :=
+  (bounded_iff M x φ q N).mpr h
 
 /-- A failed bounded test has a counterexample named by a term. -/
 theorem counterexample_iff (M : PRAModel) (x : M.V) (φ : Fm PTm 2) (q : φ.QF) (N : PTm 1) :
@@ -88,6 +105,9 @@ theorem term_induction (M : PRAModel) (x : M.V) (φ : Fm PTm 2) (q : φ.QF)
   refine close (maximal M x) (ipra_uses [base, all]) (qfIndUpTo N q Prf.hyp0 ?_)
   exact .impI ((d.allOpen.wk.wk.impE Prf.hyp0).impE Prf.hyp1)
 
+#print axioms BoundedTest.qf
+#print axioms BoundedTest.all
+#print axioms bounded_test_iff
 #print axioms bounded
 #print axioms bounded_iff
 #print axioms counterexample_iff
