@@ -22,7 +22,7 @@ open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_left)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
-open GaussianRationalFiniteSum (sum sum_singleton sum_canonical sum_index_congr)
+open GaussianRationalFiniteSum (sum sum_canonical sum_index_congr)
 open CharacterRootPhaseCutoffs (phasePrecisionFloor)
 open RawCharacterFractionalLogName (tailIndex observationClock characterClock)
 open RawCharacterFractionalLogTail (stage strideBudget finite_tail_at_gap)
@@ -43,7 +43,7 @@ private theorem first_row_zero (q o c l K p a b gapDen u v den : PTm n) (hq : Γ
   have body := RawCharacterFractionalLogWeight.body_at q o c K p l a b u v den one zero hq
   have log := RawCharacterFractionalLogWeight.first_term (Γ := Γ) q o c K p l one a b u v den
   have eq := body.eqTrans (log.eqTrans ((qmul_congr (.eqRefl _)
-    (RetainedSampledIntegerLogarithm.log_one l)).eqTrans
+    (SampledIntegerLogarithm.log_one l)).eqTrans
     ((qmul_commutative _ _).eqTrans (qmul_zero_left _))))
   exact (sum_index_congr f stageOne (.eqRefl x)).eqTrans
     (GaussianRationalFiniteSum.sum_singleton f x eq GaussianRationalSyntheticDivision.qzero_canonical)

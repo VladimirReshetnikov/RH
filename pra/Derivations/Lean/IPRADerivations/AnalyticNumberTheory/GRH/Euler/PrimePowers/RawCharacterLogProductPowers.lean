@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Kernel.RetainedSampledIntegerLogarithm
+import IPRADerivations.Analysis.Euler.HarmonicLogarithms.Algebra.SampledIntegerLogarithm
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Nonprincipal.Bounds.NonprincipalHarmonicLogDyadicBound
 import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.Combinatorics.BinomialTwo
@@ -35,7 +35,7 @@ open GaussianRationalPowerDifference (budget bounded_sum_one power_distance_boun
 open GaussianRationalReciprocal (power powerF)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr)
 open NonprincipalHarmonicLogDyadicBound (log_sample_bounded)
-open RetainedHarmonicCommonScale (commonLogNumerator subst_commonLogNumerator log_at_common_scale
+open HarmonicCommonScale (commonLogNumerator subst_commonLogNumerator log_at_common_scale
   radiusBody radius_body_at sum_at_common_scale)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (eq_of_dvd' dvd_le')
 
@@ -117,7 +117,7 @@ theorem log_power_product (l a b T k : PTm n) (ha : Γ ⊢[PRAAx] le one a) (hb 
   have fine := log_sample_bounded l (a*b) T (positive_product _ _ ha hb) hab
   have both := bounded_sum_one (log_sample_bounded l a T ha (le_trans r.andE₁ hab))
     (log_sample_bounded l b T hb (le_trans r.andE₂ hab))
-  have near := RetainedSampledIntegerLogarithm.log_product l a b ha hb
+  have near := SampledIntegerLogarithm.log_product l a b ha hb
   exact distance_congr (.eqRefl _) compare.eqSymm (.eqRefl _) (.eqRefl _)
     (power_distance_bound _ Y (T+T) two (unit l) k (unit_positive _)
       (bounded_radius_mono_one (le_add_right _ _) fine) both near)

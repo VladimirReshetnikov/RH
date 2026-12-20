@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.RetainedHarmonicCommonScale
+import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Kernel.RetainedWeightedMangoldtAgreement
+import IPRADerivations.Analysis.Euler.HarmonicLogarithms.Algebra.HarmonicCommonScale
 import IPRADerivations.AnalyticNumberTheory.GRH.Euler.PrimePowers.RetainedPrimePowerConvolutionClock
 
 /-! The actual sampled divisor logarithm is the weighted valuation sum at one common scale. -/
@@ -21,9 +22,8 @@ open GaussianRationalHorner (qmul)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr)
-open GaussianRationalFiniteSum (sum sum_congr_bounded)
+open GaussianRationalFiniteSum (sum)
 open StandardGaussianFiniteFolds (naturalPoint)
-open ComplexPhase (logSample)
 open GaussianCoefficientNameBounds (unit)
 open GaussianRootSchedule (binaryLength)
 open CharacterRootPhaseCutoffs (phasePrecisionFloor)
@@ -34,7 +34,7 @@ open RetainedPrimePowerConvolution
   (divisorBit divisorLog logData subst_logData log_body_at divisorLogSum convolution)
 open RetainedPrimePowerConvolutionClock (computedClock convolution_at_computed_clock)
 open RetainedWeightedMangoldtAgreement (weightedBody weighted_body_at weighted_divisor_sum)
-open RetainedHarmonicCommonScale (commonLogNumerator subst_commonLogNumerator log_at_common_scale
+open HarmonicCommonScale (commonLogNumerator subst_commonLogNumerator log_at_common_scale
   radiusBody radius_body_at sum_at_common_scale)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

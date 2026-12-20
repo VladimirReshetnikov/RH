@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.CharacterSamples.RawCharacterIntegralAnchor
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Taylor.PrincipalTaylorCommonRowError
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.RetainedHarmonicCommonScale
+import IPRADerivations.Analysis.Euler.HarmonicLogarithms.Algebra.HarmonicCommonScale
 import IPRADerivations.AnalyticNumberTheory.Riemann.PrimeCriteria.PowerResidue
 import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 
@@ -29,7 +29,7 @@ open ComplexQuarticVariation (weight weightedPhase)
 open PrincipalTaylorCommonHead (unitTable unit_table_at subst_unitTable)
 open PrincipalTaylorCommonRowError (rawHead)
 open CorrectedCharacterScheduledTail (tableData subst_tableData body_at)
-open RetainedHarmonicCommonScale (radiusBody radius_body_at sum_at_common_scale)
+open HarmonicCommonScale (radiusBody radius_body_at sum_at_common_scale)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

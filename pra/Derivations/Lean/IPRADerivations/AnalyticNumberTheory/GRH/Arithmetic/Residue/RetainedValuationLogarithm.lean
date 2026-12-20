@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.AnalyticNumberTheory.GRH.Perron.Averages.RetainedPrimePowerDivisorLogScale
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Kernel.RetainedSampledIntegerLogarithm
+import IPRADerivations.Analysis.Euler.HarmonicLogarithms.Algebra.SampledIntegerLogarithm
 
 /-! The retained weighted divisor logarithm approximates the sampled logarithm
 of the dividend, by the original finite prime factorization. -/
@@ -25,15 +25,15 @@ open GaussianRationalSyntheticDivision (qadd_congr qzero_canonical)
 open GaussianRationalMetric (distanceBounded subst_distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono_same distance_triangle_same)
 open GaussianRationalPowerDifference (distance_refl_zero)
-open GaussianRationalFiniteSum (sum subst_sum sum_zero sum_succ sum_congr_bounded)
+open GaussianRationalFiniteSum (sum subst_sum)
 open GaussianDominantPairAlgebra (radiusPoint radius_congr radius_represents)
 open GaussianCoefficientNameBounds (unit unit_positive)
-open RetainedHarmonicCommonScale (commonLogNumerator log_at_common_scale
+open HarmonicCommonScale (commonLogNumerator log_at_common_scale
   radiusBody radius_body_at sum_at_common_scale)
 open RetainedPrimePowerDivisorLogScale
   (weightBody weightData subst_weightData weight_body_at valuationNumerator divisor_log_as_valuation)
 open RetainedPrimePowerConvolution (divisorLogSum)
-open RetainedSampledIntegerLogarithm (log_one log_product log_power)
+open SampledIntegerLogarithm (log_one log_product log_power)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

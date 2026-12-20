@@ -39,7 +39,7 @@ open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRootSchedule (binaryLength binary_length_correct binary_length_minimal
   subst_binaryLength)
 open RawCharacterDyadicRate (gap subst_gap)
-open RetainedHarmonicCommonScale (radiusBody radius_body_at sum_at_common_scale)
+open HarmonicCommonScale (radiusBody radius_body_at sum_at_common_scale)
 open PrimeWindowTowerExponentReading (fraction_distance)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

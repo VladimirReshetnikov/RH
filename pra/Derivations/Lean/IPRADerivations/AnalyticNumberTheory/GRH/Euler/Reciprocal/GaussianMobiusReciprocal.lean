@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.RetainedHarmonicCommonScale
+import IPRADerivations.Analysis.Euler.HarmonicLogarithms.Algebra.HarmonicCommonScale
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.RightLine.PrincipalRightPrimePowerConvolution
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Taylor.PrincipalTaylorCommonClock
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mobius.MobiusBounds
@@ -27,7 +27,7 @@ open GaussianRationalMetric (distanceBounded)
 open GaussianRationalPowerDifference (distance_refl_zero)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono_same distance_symmetric distance_triangle_same)
 open GaussianRationalRiemannRefinement (termsDistance sum_distance)
-open RetainedHarmonicCommonScale (radiusBody radius_body_at sum_at_common_scale)
+open HarmonicCommonScale (radiusBody radius_body_at sum_at_common_scale)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

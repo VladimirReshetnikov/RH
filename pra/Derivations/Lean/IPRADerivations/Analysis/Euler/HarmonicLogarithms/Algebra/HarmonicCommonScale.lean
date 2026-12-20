@@ -1,20 +1,20 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Kernel.RetainedWeightedMangoldtAgreement
-import IPRADerivations.Analysis.Euler.Integration.Incomplete.IntegerValues.GaussianEulerIncompleteFactorialDenominator
+import IPRADerivations.Analysis.Euler.HarmonicLogarithms.Algebra.HarmonicLogSample
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.GaussianCommonDenominatorSum
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 
 /-! A common factorial denominator for the actual harmonic logarithm observations and their finite sums. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 450000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedHarmonicCommonScale
+namespace LeanProofs.IPRA.Analysis.HarmonicCommonScale
 
 open_ipra
-open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (S_mono)
 open LeanProofs.IPRA.AnalyticNumberTheory.MeshChange (S_denom)
 open Products (fact)
-open ComplexPhase (logSample)
+open HarmonicLogSample (logSample)
 open GammaEulerConstantName (mesh)
 open GammaEulerMesh (factorial_positive)
 open GammaMeshRobinLogBridge (harmonicLog harmonicNumerator)
@@ -22,12 +22,9 @@ open RationalArithmetic (represents)
 open RationalCubeMidpoint (fraction fraction_represents)
 open RationalIntegerNormalization (normalize_preserves_value)
 open RationalNormalForm (normalize_well_formed)
-open RationalGaussianEmbedding (embed embed_canonical embed_congr embed_from_representation)
-open GaussianDominantPairAlgebra (radiusPoint radius_represents radius_congr subst_radiusPoint)
-open GaussianEulerIncompleteFactorialDenominator (radius_add_same)
-open GaussianRationalHorner (canonical_unique qzero zero_represents ofGaussian_canonical)
-open GaussianRationalSyntheticDivision (qzero_canonical qadd_congr)
-open GaussianRationalFiniteSum (sum subst_sum)
+open RationalGaussianEmbedding (embed_congr)
+open GaussianDominantPairAlgebra (radiusPoint radius_congr subst_radiusPoint)
+open GaussianRationalFiniteSum (sum)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" x:max => Groth.ι (IPRA.Q.mk Γ x)
@@ -70,10 +67,7 @@ theorem log_at_common_scale (l N J : PTm n)
     have sub := natEq sums
     simp only [F,IPRA.Q.mk_add,map_add] at sub
     linear_combination -eq1+eq2+𝔞 (fact (Q*N))*sub
-  have gaussianEq : Γ ⊢[PRAAx] embed (fraction A F) ≐ radiusPoint A F :=
-    canonical_unique _ _ _ F (embed_canonical _) (ofGaussian_canonical _ _ f) f
-      (embed_from_representation _ _ _ (fraction_represents A F f)) (radius_represents A F f)
-  exact (embed_congr rationalEq).eqTrans gaussianEq
+  exact (embed_congr rationalEq).eqTrans (GaussianNaturalFraction.radius_embedding A F f)
 
 def radiusBody (w : PTm 2) : PTm 2 :=
   radiusPoint (inst2 w (var 0) (sndT (var 1))) (fstT (var 1))
@@ -86,31 +80,17 @@ theorem radius_body_at (w : PTm 2) (F x d : PTm n) :
     Matrix.cons_val_zero,Matrix.cons_val_one]
   exact radius_congr (congrInst2 w (.eqRefl _) (snd_pair F x)) (fst_pair F x)
 
-private def sumLaw (w : PTm 2) (N F x : PTm n) : Fm PTm n :=
-  sum (radiusBody w) N (pairT F x) ≐ radiusPoint (ap2 (sumF w) N x) F
-
-ipra_subst sumLaw [subst_sum,subst_pairT,subst_radiusPoint,subst_ap2]
-
 /-- At a common positive denominator, the Gaussian sum is exactly the
 image of the natural numerator sum. -/
 theorem sum_at_common_scale (w : PTm 2) (N F x : PTm n) (hF : Γ ⊢[PRAAx] le one F) :
     Γ ⊢[PRAAx] sum (radiusBody w) N (pairT F x) ≐ radiusPoint (ap2 (sumF w) N x) F := by
-  let sh (T : PTm n) := Syn.shift T
-  have all : Γ ⊢[PRAAx] .all (sumLaw w (var 0) (sh F) (sh x)) := by
-    ipra_qfind [sh,subst_sumLaw]
-    · have z : Γ ⊢[PRAAx] qzero ≐ radiusPoint zero F :=
-        canonical_unique _ _ _ F qzero_canonical (ofGaussian_canonical _ _ hF) hF
-          (zero_represents F) (radius_represents zero F hF)
-      exact (GaussianRationalFiniteSum.sum_zero _ _).eqTrans
-        (z.eqTrans (radius_congr (sum_zero w x).eqSymm (.eqRefl _)))
-    · let j : PTm (n+1) := var 0
-      let Δ := sumLaw w j (sh F) (sh x) :: Γ.map Fm.shift
-      have ih : Δ ⊢[PRAAx] sumLaw w j (sh F) (sh x) := Prf.hyp0
-      exact (GaussianRationalFiniteSum.sum_succ (radiusBody w) j (pairT (sh F) (sh x))).eqTrans
-        ((qadd_congr ih (radius_body_at w (sh F) (sh x) j)).eqTrans
-          ((radius_add_same _ _ _ (Order.shift_one_le hF).wk).eqTrans
-            (radius_congr (sum_succ' w j (sh x)).eqSymm (.eqRefl _))))
-  change Γ ⊢[PRAAx] sumLaw w N F x
-  simpa only [sh,subst_sumLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using all.allE N
+  refine (GaussianRationalFiniteSum.sum_congr_bounded (radiusBody w) (GaussianCommonDenominatorSum.radiusBody w)
+    N (pairT F x) (GaussianCommonDenominatorSum.radiusData one F x) ?_).eqTrans
+    ((GaussianCommonDenominatorSum.radius_sum w one F x N hF).eqTrans (radius_congr (one_mul _) (.eqRefl _)))
+  ipra_enter [_hi] using [GaussianCommonDenominatorSum.subst_radiusData, subst_pairT]
+  let i : PTm (n+1) := var 0
+  exact (radius_body_at w (Syn.shift F) (Syn.shift x) i).eqTrans
+    ((radius_congr (one_mul (inst2 w i (Syn.shift x))).eqSymm (.eqRefl _)).eqTrans
+      (GaussianCommonDenominatorSum.radius_body_at w one (Syn.shift F) (Syn.shift x) i).eqSymm)
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedHarmonicCommonScale
+end LeanProofs.IPRA.Analysis.HarmonicCommonScale

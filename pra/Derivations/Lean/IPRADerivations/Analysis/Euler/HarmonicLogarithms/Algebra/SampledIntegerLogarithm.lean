@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.RetainedHarmonicCommonScale
+import IPRADerivations.Analysis.Euler.HarmonicLogarithms.Algebra.HarmonicCommonScale
 import IPRADerivations.Analysis.Euler.HarmonicLogarithms.Algebra.GaussianHarmonicIntervalPower
 
 /-! Finite product and power estimates for the exact retained harmonic logarithm sampler. -/
@@ -6,26 +6,25 @@ import IPRADerivations.Analysis.Euler.HarmonicLogarithms.Algebra.GaussianHarmoni
 set_option autoImplicit false
 set_option maxHeartbeats 430000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedSampledIntegerLogarithm
+namespace LeanProofs.IPRA.Analysis.SampledIntegerLogarithm
 
 open_ipra
-open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (S_mono)
 open Products (fact)
-open ComplexPhase (logSample)
+open HarmonicLogSample (logSample)
 open GammaEulerConstantName (mesh mesh_positive)
 open GammaEulerMesh (factorial_positive)
 open RationalHarmonicInterval (interval common_value horizon subst_interval)
 open RationalGaussianEmbedding (embed embed_canonical embed_from_representation)
 open GaussianDominantPairAlgebra (radiusPoint radius_represents radius_congr)
-open GaussianRationalHorner (qadd qzero canonical_unique ofGaussian_canonical scalar_congr zero_represents)
+open GaussianRationalHorner (qadd qzero canonical_unique ofGaussian_canonical scalar_congr)
 open GaussianRationalNaturalScale (natScale natScale_congr)
-open GaussianRationalSyntheticDivision (qadd_congr qzero_canonical)
+open GaussianRationalSyntheticDivision (qadd_congr)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono_den)
 open GaussianCoefficientNameBounds (unit unit_positive)
-open RetainedHarmonicCommonScale (commonLogNumerator log_at_common_scale)
+open HarmonicCommonScale (commonLogNumerator log_at_common_scale)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -75,9 +74,7 @@ theorem log_one (l : PTm n) : Γ ⊢[PRAAx] logSample l one ≐ qzero := by
   have numZero : Γ ⊢[PRAAx] commonLogNumerator Q one one ≐ zero :=
     (congrMonus (congrAp2 (sumF LeanProofs.IPRA.AnalyticNumberTheory.Harmonic.hB)
       (Common.mul_one_right (Γ := Γ) Q) (.eqRefl F)) (.eqRefl _)).eqTrans (monus_self _)
-  have zeroAtF : Γ ⊢[PRAAx] radiusPoint zero F ≐ qzero :=
-    canonical_unique _ _ _ F (ofGaussian_canonical _ _ hF) qzero_canonical hF
-      (radius_represents zero F hF) (zero_represents F)
+  have zeroAtF := GaussianCommonDenominatorSum.zero_radius F hF
   exact (log_at_common_scale l one one (le_refl _) (le_refl _)).eqTrans
     ((radius_congr numZero (.eqRefl _)).eqTrans zeroAtF)
 
@@ -101,9 +98,9 @@ theorem log_power (l N j : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
     Γ ⊢[PRAAx] distanceBounded (logSample l (pw N j)) (natScale j (logSample l N)) (two*j) (unit l) := by
   let Q := mesh l
   have eq := (interval_den_congr (pw N j) Q (pw one j) one
-    (AnalyticNumberTheory.Order.pw_one_base j)).eqTrans (interval_at_one l (pw N j) (pw_one_le hN _))
+    (pw_base_one j)).eqTrans (interval_at_one l (pw N j) (pw_one_le hN _))
   have near := GaussianHarmonicIntervalPower.finite_power N one Q j hN (le_refl _) (mesh_positive l)
   exact distance_radius_mono_den (unit_positive l) (meshBudget l)
     (distance_congr eq (natScale_congr (.eqRefl _) (interval_at_one l N hN)) (.eqRefl _) (.eqRefl _) near)
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedSampledIntegerLogarithm
+end LeanProofs.IPRA.Analysis.SampledIntegerLogarithm

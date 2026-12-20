@@ -7,10 +7,9 @@ nonnegative numerators is the exact integer fold on those numerators. -/
 set_option autoImplicit false
 set_option maxHeartbeats 650000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.GaussianCommonDenominatorSum
+namespace LeanProofs.IPRA.Analysis.GaussianCommonDenominatorSum
 
 open_ipra
-open LeanProofs.IPRA.Analysis
 open GaussianDominantPairAlgebra (radiusPoint radiusNumerator subst_radiusPoint radius_congr radius_represents)
 open GaussianNaturalFraction (radius_add_same)
 open GaussianRationalHorner (qzero canonical_unique ofGaussian_canonical zero_represents)
@@ -77,4 +76,4 @@ theorem radius_sum (f : PTm 2) (a F x N : PTm n) (hF : Γ ⊢[PRAAx] le one F) :
     simpa only [a',F',x',subst_sumLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using all.allE N
   exact out
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.GaussianCommonDenominatorSum
+end LeanProofs.IPRA.Analysis.GaussianCommonDenominatorSum

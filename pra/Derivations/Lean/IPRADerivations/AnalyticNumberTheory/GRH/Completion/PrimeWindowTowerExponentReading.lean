@@ -2,7 +2,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.PrimeWindowTowerTailA
 import IPRADerivations.Core.InductTactics
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.PrimeWindowTowerTransferRounding
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Nonprincipal.Bounds.NonprincipalHarmonicLogDyadicBound
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.RetainedHarmonicCommonScale
+import IPRADerivations.Analysis.Euler.HarmonicLogarithms.Algebra.HarmonicCommonScale
 
 /-!
 # The sampled exponent of a real factor and the sampled logarithm
@@ -43,9 +43,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeWindowTowerExponentReadi
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S)
-open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (S_mono)
-open LeanProofs.IPRA.Probability.Variance (ad ad_sq)
+open LeanProofs.IPRA.Probability.Variance (ad_sq)
 open Products (fact)
 open ComplexLogarithmRemainder (eval_im_code eval_re_code normSq normSq_eval)
 open ComplexPhase (logSample)
@@ -59,10 +57,9 @@ open GaussianRationalHorner (positive_product qmul qmul_canonical represents_con
 open GaussianRationalMetric (bounded_to_cleared distanceBounded qnegative qnegative_canonical)
 open GaussianRootAlgebra (equal_of_values equal_re im_add im_mul im_neg im_scale re_add re_mul
   re_neg re_scale)
-open QuarticTaylorCoefficientProgram (negativeLog)
 open RawCharacterHarmonicExponentialReading (exponent_at meshClock)
 open RawCharacterNamedRationalPower (weightCoordinate)
-open RetainedHarmonicCommonScale (commonLogNumerator log_at_common_scale)
+open HarmonicCommonScale (commonLogNumerator log_at_common_scale)
 open PrimeWindowTowerKernelCircleAlgebra (Rep)
 open PrimeWindowTowerTailAbsorption (tailExponent)
 open PrimeWindowTowerTransferRounding (coordinate_upper)
@@ -137,8 +134,7 @@ theorem fraction_distance (A B C D E G : PTm n) (hB : Γ ⊢[PRAAx] le one B)
   ipra_le sl cleared
     using (have s := natEq (ad_sq (Γ := Γ) (G*(A*D)) (G*(C*B)))
            rw [hn, hE]
-           try ipra_simps
-           try simp only [Q.mk_mul, map_mul] at s
+           ipra_simps
            linear_combination -s)
 
 /-! ## The sampled logarithm as a fraction -/

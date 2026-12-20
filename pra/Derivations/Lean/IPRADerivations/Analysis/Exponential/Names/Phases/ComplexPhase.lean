@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Euler.HarmonicLogarithms.Algebra.HarmonicLogSample
 import IPRADerivations.Analysis.Gamma.EulerProducts.Approximants.GaussianGammaFiniteApproximantName
 
 /-!
@@ -75,11 +76,7 @@ theorem exponent_input (N tpos tneg den : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
       (radius N tpos tneg den) (exponentData N tpos tneg den) :=
   GaussianGammaFiniteApproximantName.exponential_input _ _ (exponent_regular N tpos tneg den hN)
 
-/-- Decode the exact harmonic mesh observation used by the original logarithm program. -/
-def logSample (p N : PTm n) : PTm n :=
-  RationalGaussianEmbedding.embed (GammaMeshRobinLogBridge.harmonicLog N (GammaEulerConstantName.mesh p))
-
-ipra_subst logSample
+export HarmonicLogSample (logSample subst_logSample)
 
 theorem exponent_at (p N tpos tneg den : PTm n) : Γ ⊢[PRAAx]
     ap2 exponentF p (exponentData N tpos tneg den) ≐
