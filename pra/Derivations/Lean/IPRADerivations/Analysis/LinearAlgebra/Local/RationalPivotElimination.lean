@@ -31,29 +31,27 @@ open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalFiberVandermonde (table subst_table table_lookup)
 open RationalAlgebra (add_congr multiply_congr negative_congr add_commutative multiply_commutative
   multiply_negative)
-open RationalArgmin (rationalEq)
-open RationalArithmetic (add multiply negative recode subst_add subst_multiply subst_negative)
+open RationalArgmin (rationalEq subst_rationalEq)
+open RationalArithmetic (add multiply negative recode subst_multiply subst_negative)
 open RationalDeterminantPrimeIntegral (integral subst_integral integral_add integral_multiply
   integral_negative)
-open RationalDivision
-  (divide divide_congr subst_divide subtract_self multiply_one_left multiply_one_right
-   multiply_divide_cancel rationalEq_of_eq rationalEq_refl rationalEq_symm rationalEq_trans
-   rationalEq_recode add_rationalEq_congr multiply_rationalEq_congr negative_rationalEq_congr
-   rationalEq_zero_of_zabs_eq_zero rationalEq_add_zero_right rationalEq_add_zero_zero
-   rationalEq_multiply_zero_left rationalEq_multiply_zero_right)
-open RationalGaussianEmbedding (scalarZero scalarOne subst_scalarZero subst_scalarOne)
-open RationalMatrixAlgebra
-  (isEq isLt condVal isEq_of_eq isEq_of_ne isEq_congr isLt_of_lt isLt_of_le isLt_congr isLt_cases
-   condVal_one condVal_zero condVal_congr subst_isEq subst_isLt subst_condVal subst_succ_eq_shift matEq
-   matEq_intro matEq_symm matEq_trans subst_matEq matMul matMul_congr_left matMul_congr_right matMul_assoc
-   matMul_id_left matMul_id_right subst_matMul integralRect integralRect_intro integralRect_at
-   subst_integralRect wellFormedRect_at wellFormedRect_matMul identityMat subst_identityMat identityMat_diag
-   identityMat_off unimodular subst_unimodular unimodular_identity unimodular_comp integral_zero
-   integral_one integral_of_rationalEq integral_congr)
-open RationalElementaryMatrices
-  (swapIdx swapIdx_r swapIdx_s swapIdx_other swapIdx_lt swapMat matMul_swap_left matMul_swap_right
-   unimodular_swap negVec subst_negVec negVec_at matMul_copy_row matMul_copy_col matMul_add_row
-   matMul_add_col)
+open RationalDivision (divide divide_congr subst_divide subtract_self multiply_divide_cancel
+  rationalEq_of_eq rationalEq_refl rationalEq_symm rationalEq_trans rationalEq_recode add_rationalEq_congr
+  multiply_rationalEq_congr negative_rationalEq_congr rationalEq_zero_of_zabs_eq_zero
+  rationalEq_add_zero_right rationalEq_add_zero_zero rationalEq_multiply_zero_left
+  rationalEq_multiply_zero_right)
+open RationalGaussianEmbedding (scalarZero scalarOne subst_scalarOne)
+open RationalMatrixAlgebra (isEq isLt condVal isEq_of_eq isEq_of_ne isEq_congr isLt_of_lt isLt_of_le
+  isLt_congr isLt_cases condVal_one condVal_zero condVal_congr subst_isEq subst_isLt subst_condVal
+  subst_succ_eq_shift matEq matEqRow matEq_symm matEq_trans subst_matEq matMul matMul_congr_left
+  matMul_congr_right matMul_assoc matMul_id_left matMul_id_right subst_matMul integralRect
+  integralRect_intro integralRect_at subst_integralRect wellFormedRect_at wellFormedRect_matMul
+  identityMat subst_identityMat identityMat_off unimodular subst_unimodular unimodular_identity
+  unimodular_comp integral_zero integral_one integral_of_rationalEq integral_congr)
+open RationalElementaryMatrices (identity_cell_of_cases shear_cancel_at integralAfter_negVec oppositeAfter
+  subst_oppositeAfter oppositeAfter_at oppositeAfter_negVec_left oppositeAfter_negVec_right swapIdx
+  swapIdx_r swapIdx_s swapIdx_other swapIdx_lt swapMat matMul_swap_left matMul_swap_right unimodular_swap
+  negVec matMul_copy_row matMul_copy_col matMul_add_row matMul_add_col)
 open RationalBlockMatrices (subMat subst_subMat subMat_at)
 open RationalPrimeSumFloor (atLeast subst_atLeast)
 open RationalPrimeValuation (nonzero subst_nonzero value subst_value congr_value)
@@ -278,166 +276,39 @@ private theorem matMul_colPivotElim_cancel (M k u w : PTm n)
       rationalEq (add (entry (Syn.shift u) (var 0)) (entry (Syn.shift w) (var 0))) scalarZero)) :
     Γ ⊢[PRAAx] matEq (matMul (colPivotElimMat M k u) (colPivotElimMat M k w) M M M)
       (identityMat M) M M := by
-  refine matEq_intro _ _ _ _ ?_
-  let M₁ := Syn.shift M
-  let k₁ := Syn.shift k
-  let u₁ := Syn.shift u
-  let w₁ := Syn.shift w
-  let M₂ := Syn.shift M₁
-  let k₂ := Syn.shift k₁
-  let u₂ := Syn.shift u₁
-  let w₂ := Syn.shift w₁
-  let Δ := lt (var 0) M₂ :: lt (var 1) M₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hi : Δ ⊢[PRAAx] lt (var 1) M₂ := Prf.hyp1
-  have hj : Δ ⊢[PRAAx] lt (var 0) M₂ := Prf.hyp0
-  have h₁ : Γ.map Fm.shift ⊢[PRAAx] .all (lt (var 0) (Syn.shift M₁) ⟶ lt (Syn.shift k₁) (var 0) ⟶
-      rationalEq (add (entry (Syn.shift u₁) (var 0)) (entry (Syn.shift w₁) (var 0))) scalarZero) := by
-    simpa only [M₁, k₁, u₁, w₁, Fm.shift, Fm.subst_all, Fm.subst_imp, subst_lt,
-      RationalArgmin.subst_rationalEq, subst_add, subst_entry, subst_scalarZero, Syn.subst_var,
-      Syn.up_zero, RationalMatrixAlgebra.subst_up_shift, subst_succ_eq_shift] using h.shift
-  have h₂ : Δ ⊢[PRAAx] .all (lt (var 0) (Syn.shift M₂) ⟶ lt (Syn.shift k₂) (var 0) ⟶
-      rationalEq (add (entry (Syn.shift u₂) (var 0)) (entry (Syn.shift w₂) (var 0))) scalarZero) := by
-    simpa only [Δ, M₂, k₂, u₂, w₂, Fm.shift, Function.comp_apply, List.map_map, Fm.subst_all,
-      Fm.subst_imp, subst_lt, RationalArgmin.subst_rationalEq, subst_add, subst_entry,
-      subst_scalarZero, Syn.subst_var, Syn.up_zero, RationalMatrixAlgebra.subst_up_shift,
-      subst_succ_eq_shift] using h₁.shift.wk.wk
-  have hmain : Δ ⊢[PRAAx] rationalEq
-      (cell (matMul (colPivotElimMat M₂ k₂ u₂) (colPivotElimMat M₂ k₂ w₂) M₂ M₂ M₂) (var 1) (var 0))
-      (cell (identityMat M₂) (var 1) (var 0)) := by
-    refine .orE (lt_or_le k₂ (var 1)) ?_ ?_
-    · have hkM : (lt k₂ (var 1) :: Δ) ⊢[PRAAx] lt k₂ M₂ := Order.lt_trans Prf.hyp0 hi.wk
-      have hL := matMul_colPivotElim_left_hit (colPivotElimMat M₂ k₂ w₂) M₂ M₂ k₂ u₂ (var 1) (var 0)
-        hkM hi.wk hj.wk Prf.hyp0
-      refine .orE (eq_or_ne (var 0) k₂) ?_ ?_
-      · let Δ0 := ((var 0 ≐ k₂) :: lt k₂ (var 1) :: Δ)
-        have hne_ij : Δ0 ⊢[PRAAx] neg (var 1 ≐ var 0) :=
-          .impI (lt_irrefl k₂ Fm.bot (lt_congr (.eqRefl k₂)
-            ((Prf.hyp0 : ((var 1 ≐ var 0) :: Δ0) ⊢[PRAAx] var 1 ≐ var 0).eqTrans
-              (Prf.hyp0 : Δ0 ⊢[PRAAx] var 0 ≐ k₂).wk)
-            (Prf.hyp1 : Δ0 ⊢[PRAAx] lt k₂ (var 1)).wk))
-        have hW_ij := colPivotElimMat_hit M₂ k₂ w₂ (var 1) (var 0) hi.wk.wk hj.wk.wk
-          Prf.hyp1 Prf.hyp0
-        have hW_kj := colPivotElimMat_diag M₂ k₂ w₂ k₂ (var 0) hkM.wk hj.wk.wk Prf.hyp0.eqSymm
-        have hmul : Δ0 ⊢[PRAAx]
-            multiply (entry u₂ (var 1)) (cell (colPivotElimMat M₂ k₂ w₂) k₂ (var 0)) ≐
-              recode (entry u₂ (var 1)) :=
-          (multiply_congr (.eqRefl _) hW_kj).eqTrans (multiply_one_right (Γ := Δ0) _)
-        have hspec : Δ0 ⊢[PRAAx]
-            rationalEq (add (entry u₂ (var 1)) (entry w₂ (var 1))) scalarZero :=
-          Prf.impE (Prf.impE (by
-            simpa only [Fm.subst_imp, subst_lt, RationalArgmin.subst_rationalEq, subst_add,
-              subst_entry, subst_scalarZero, Syn.subst_var, Syn.inst_zero,
-              Syn.subst_inst_shift] using (h₂.wk.wk.allE (var 1) : Δ0 ⊢[PRAAx] _)) hi.wk.wk) Prf.hyp1
-        have hsum0 : Δ0 ⊢[PRAAx]
-            rationalEq (add (entry w₂ (var 1)) (entry u₂ (var 1))) scalarZero :=
-          rationalEq_trans (rationalEq_of_eq (add_commutative (Γ := Δ0) _ _)) hspec
-        have hcomb := rationalEq_trans (rationalEq_of_eq (add_rationalEq_congr (rationalEq_of_eq hW_ij)
-          (rationalEq_trans (rationalEq_of_eq hmul) (rationalEq_recode _)))) hsum0
-        have hid := identityMat_off M₂ (var 1) (var 0) hi.wk.wk hj.wk.wk hne_ij
-        exact rationalEq_trans hL.wk (rationalEq_trans hcomb (rationalEq_of_eq hid.eqSymm))
-      · have hkM' : (neg (var 0 ≐ k₂) :: lt k₂ (var 1) :: Δ) ⊢[PRAAx] lt k₂ M₂ := hkM.wk
-        have hne_kj : (neg (var 0 ≐ k₂) :: lt k₂ (var 1) :: Δ) ⊢[PRAAx] neg (k₂ ≐ var 0) :=
-          .impI (.impE (Prf.hyp0 : (neg (var 0 ≐ k₂) :: lt k₂ (var 1) :: Δ) ⊢[PRAAx] _).wk
-            Prf.hyp0.eqSymm)
-        have hW_kj := colPivotElimMat_miss M₂ k₂ w₂ k₂ (var 0) hkM' hj.wk.wk hne_kj (.orI₁ (le_refl k₂))
-        have hmul0 := rationalEq_multiply_zero_right (a := entry u₂ (var 1)) (rationalEq_of_eq hW_kj)
-        have hadd := add_rationalEq_zero_right (a := cell (colPivotElimMat M₂ k₂ w₂) (var 1) (var 0)) hmul0
-        refine .orE (eq_or_ne (var 1) (var 0)) ?_ ?_
-        · let Δe := ((var 1 ≐ var 0) :: neg (var 0 ≐ k₂) :: lt k₂ (var 1) :: Δ)
-          have hW_ij : Δe ⊢[PRAAx] _ := colPivotElimMat_diag M₂ k₂ w₂ (var 1) (var 0)
-            (hi.wk.wk.wk : Δe ⊢[PRAAx] _) hj.wk.wk.wk Prf.hyp0
-          have hid : Δe ⊢[PRAAx] _ := identityMat_diag M₂ (var 1) (var 0)
-            (hi.wk.wk.wk : Δe ⊢[PRAAx] _) hj.wk.wk.wk Prf.hyp0
-          exact rationalEq_trans hL.wk.wk (rationalEq_trans hadd.wk (rationalEq_of_eq (hW_ij.eqTrans hid.eqSymm)))
-        · let Δn := (neg (var 1 ≐ var 0) :: neg (var 0 ≐ k₂) :: lt k₂ (var 1) :: Δ)
-          have hW_ij : Δn ⊢[PRAAx] _ := colPivotElimMat_miss M₂ k₂ w₂ (var 1) (var 0)
-            (hi.wk.wk.wk : Δn ⊢[PRAAx] _) hj.wk.wk.wk Prf.hyp0 (.orI₂ Prf.hyp1)
-          have hid : Δn ⊢[PRAAx] _ := identityMat_off M₂ (var 1) (var 0)
-            (hi.wk.wk.wk : Δn ⊢[PRAAx] _) hj.wk.wk.wk Prf.hyp0
-          exact rationalEq_trans hL.wk.wk (rationalEq_trans hadd.wk (rationalEq_of_eq (hW_ij.eqTrans hid.eqSymm)))
-    · have hL := matMul_colPivotElim_left_miss (colPivotElimMat M₂ k₂ w₂) M₂ M₂ k₂ u₂ (var 1) (var 0)
-        hi.wk hj.wk Prf.hyp0
-      refine .orE (eq_or_ne (var 1) (var 0)) ?_ ?_
-      · let Δle := ((var 1 ≐ var 0) :: le (var 1) k₂ :: Δ)
-        have hW : Δle ⊢[PRAAx] _ := colPivotElimMat_diag M₂ k₂ w₂ (var 1) (var 0)
-          (hi.wk.wk : Δle ⊢[PRAAx] _) hj.wk.wk Prf.hyp0
-        have hid : Δle ⊢[PRAAx] _ := identityMat_diag M₂ (var 1) (var 0)
-          (hi.wk.wk : Δle ⊢[PRAAx] _) hj.wk.wk Prf.hyp0
-        exact rationalEq_trans hL.wk (rationalEq_of_eq (hW.eqTrans hid.eqSymm))
-      · let Δln := (neg (var 1 ≐ var 0) :: le (var 1) k₂ :: Δ)
-        have hW : Δln ⊢[PRAAx] _ := colPivotElimMat_miss M₂ k₂ w₂ (var 1) (var 0)
-          (hi.wk.wk : Δln ⊢[PRAAx] _) hj.wk.wk Prf.hyp0 (.orI₁ Prf.hyp1)
-        have hid : Δln ⊢[PRAAx] _ := identityMat_off M₂ (var 1) (var 0)
-          (hi.wk.wk : Δln ⊢[PRAAx] _) hj.wk.wk Prf.hyp0
-        exact rationalEq_trans hL.wk (rationalEq_of_eq (hW.eqTrans hid.eqSymm))
-  simpa only [Δ, M₂, k₂, u₂, w₂, M₁, k₁, u₁, w₁, Syn.shift, subst_matMul, subst_colPivotElimMat,
-    subst_identityMat] using hmain
+  have inverse : Γ ⊢[PRAAx] oppositeAfter M k u w := h
+  unfold matEq matEqRow
+  ipra_enter [hi, hj] with [inverse] using
+    [subst_matMul, subst_identityMat, subst_colPivotElimMat, subst_cell, subst_rationalEq, subst_oppositeAfter]
+  ipra_scope [i, j] _ _ shifting [k, w]
+  ipra_cases (lt_or_le k' i) as [active, idle] with [hi, hj, inverse]
+  · have hk := lt_of_le_of_lt (le_of_lt active) hi
+    refine rationalEq_trans (matMul_colPivotElim_left_hit _ _ _ _ _ _ _ hk hi hj active) ?_
+    refine shear_cancel_at j k' (entry w' i)
+      (rationalEq_trans (rationalEq_of_eq (add_commutative _ _)) (oppositeAfter_at inverse hi active)) ?_ ?_ ?_ ?_ ?_
+    · exact colPivotElimMat_hit _ _ _ _ _ hi.wk hj.wk active.wk Prf.hyp0
+    · exact colPivotElimMat_diag _ _ _ _ _ hk.wk hj.wk Prf.hyp0.eqSymm
+    · exact identityMat_off _ _ _ hi.wk hj.wk
+        (.impI ((Common.ne_of_lt active).wk.wk.impE (Prf.hyp1.eqSymm.eqTrans Prf.hyp0.eqSymm)))
+    · exact identity_cell_of_cases hi.wk hj.wk
+        (colPivotElimMat_diag _ _ _ _ _ hi.wk.wk hj.wk.wk Prf.hyp0)
+        (colPivotElimMat_miss _ _ _ _ _ hi.wk.wk hj.wk.wk Prf.hyp0 (.orI₂ Prf.hyp1))
+    · exact colPivotElimMat_miss _ _ _ _ _ hk.wk hj.wk (Order.ne_symm Prf.hyp0) (.orI₂ Prf.hyp0)
+  · refine rationalEq_trans (matMul_colPivotElim_left_miss _ _ _ _ _ _ _ hi hj idle) (rationalEq_of_eq ?_)
+    exact identity_cell_of_cases hi hj
+      (colPivotElimMat_diag _ _ _ _ _ hi.wk hj.wk Prf.hyp0)
+      (colPivotElimMat_miss _ _ _ _ _ hi.wk hj.wk Prf.hyp0 (.orI₁ idle.wk))
 
 theorem unimodular_colPivotElim (p M k v : PTm n)
     (hp : Γ ⊢[PRAAx] prime p)
     (hv : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift M) ⟶ lt (Syn.shift k) (var 0) ⟶
       integral (Syn.shift p) (entry (Syn.shift v) (var 0)))) :
-    Γ ⊢[PRAAx] unimodular p (colPivotElimMat M k v) (colPivotElimMat M k (negVec M v)) M := by
-  have hvNeg : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift M) ⟶ lt (Syn.shift k) (var 0) ⟶
-      integral (Syn.shift p) (entry (Syn.shift (negVec M v)) (var 0))) := by
-    refine .allI (.impI (.impI ?_))
-    let p₁ := Syn.shift p
-    let M₁ := Syn.shift M
-    let k₁ := Syn.shift k
-    let v₁ := Syn.shift v
-    let Δ := lt k₁ (var 0) :: lt (var 0) M₁ :: Γ.map Fm.shift
-    have hp₁ : Δ ⊢[PRAAx] prime p₁ := by
-      simpa only [Δ, p₁, Fm.shift, AnalyticNumberTheory.Fermat.subst_prime,
-        subst_succ_eq_shift] using hp.shift.wk.wk
-    have hv₁ : Γ.map Fm.shift ⊢[PRAAx] .all (lt (var 0) (Syn.shift M₁) ⟶
-        lt (Syn.shift k₁) (var 0) ⟶ integral (Syn.shift p₁) (entry (Syn.shift v₁) (var 0))) := by
-      simpa only [p₁, M₁, k₁, v₁, Fm.shift, Fm.subst_all, Fm.subst_imp, subst_lt, subst_integral,
-        subst_entry, Syn.subst_var, Syn.up_zero, RationalMatrixAlgebra.subst_up_shift,
-        subst_succ_eq_shift] using hv.shift
-    have hall : Δ ⊢[PRAAx] lt (var 0) M₁ ⟶ lt k₁ (var 0) ⟶
-        integral p₁ (entry v₁ (var 0)) := by
-      simpa only [Fm.subst_imp, subst_lt, subst_integral, subst_entry, Syn.subst_var,
-        Syn.inst_zero, Syn.subst_inst_shift] using hv₁.wk.wk.allE (var 0)
-    have hvi : Δ ⊢[PRAAx] integral p₁ (entry v₁ (var 0)) := .impE (.impE hall Prf.hyp1) Prf.hyp0
-    have heq : Δ ⊢[PRAAx] entry (negVec M₁ v₁) (var 0) ≐ negative (entry v₁ (var 0)) :=
-      negVec_at M₁ v₁ (var 0) Prf.hyp1
-    have hret : Δ ⊢[PRAAx] integral p₁ (entry (negVec M₁ v₁) (var 0)) :=
-      integral_congr (.eqRefl p₁) heq.eqSymm (integral_negative p₁ _ hp₁ hvi)
-    simpa only [Δ, p₁, M₁, k₁, v₁, Syn.shift, subst_negVec] using hret
-  have hcancel1 : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift M) ⟶ lt (Syn.shift k) (var 0) ⟶
-      rationalEq (add (entry (Syn.shift v) (var 0))
-        (entry (Syn.shift (negVec M v)) (var 0))) scalarZero) := by
-    refine .allI (.impI (.impI ?_))
-    let M₁ := Syn.shift M
-    let v₁ := Syn.shift v
-    let Δ := lt (Syn.shift k) (var 0) :: lt (var 0) M₁ :: Γ.map Fm.shift
-    have he : Δ ⊢[PRAAx] add (entry v₁ (var 0)) (entry (negVec M₁ v₁) (var 0)) ≐
-        add (entry v₁ (var 0)) (negative (entry v₁ (var 0))) :=
-      add_congr (.eqRefl _) (negVec_at M₁ v₁ (var 0) Prf.hyp1)
-    have hsub : Δ ⊢[PRAAx] add (entry v₁ (var 0)) (negative (entry v₁ (var 0))) ≐ scalarZero :=
-      subtract_self (Γ := Δ) _
-    simpa only [Δ, M₁, v₁, Syn.shift, subst_negVec] using rationalEq_of_eq (he.eqTrans hsub)
-  have hcancel2 : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift M) ⟶ lt (Syn.shift k) (var 0) ⟶
-      rationalEq (add (entry (Syn.shift (negVec M v)) (var 0))
-        (entry (Syn.shift v) (var 0))) scalarZero) := by
-    refine .allI (.impI (.impI ?_))
-    let M₁ := Syn.shift M
-    let v₁ := Syn.shift v
-    let Δ := lt (Syn.shift k) (var 0) :: lt (var 0) M₁ :: Γ.map Fm.shift
-    have hneg := negVec_at (Γ := Δ) M₁ v₁ (var 0) Prf.hyp1
-    have h1 : Δ ⊢[PRAAx] add (entry (negVec M₁ v₁) (var 0)) (entry v₁ (var 0)) ≐
-        add (negative (entry v₁ (var 0))) (entry v₁ (var 0)) :=
-      add_congr hneg (.eqRefl _)
-    have h2 : Δ ⊢[PRAAx] add (negative (entry v₁ (var 0))) (entry v₁ (var 0)) ≐
-        add (entry v₁ (var 0)) (negative (entry v₁ (var 0))) :=
-      add_commutative (Γ := Δ) _ _
-    have h3 : Δ ⊢[PRAAx] add (entry v₁ (var 0)) (negative (entry v₁ (var 0))) ≐ scalarZero :=
-      subtract_self (Γ := Δ) _
-    simpa only [Δ, M₁, v₁, Syn.shift, subst_negVec] using rationalEq_of_eq (h1.eqTrans (h2.eqTrans h3))
-  exact .andI (integralRect_colPivotElimMat p M k v hp hv)
-    (.andI (integralRect_colPivotElimMat p M k (negVec M v) hp hvNeg)
-      (.andI (matMul_colPivotElim_cancel M k v (negVec M v) hcancel1)
-        (matMul_colPivotElim_cancel M k (negVec M v) v hcancel2)))
+    Γ ⊢[PRAAx] unimodular p (colPivotElimMat M k v) (colPivotElimMat M k (negVec M v)) M :=
+  .andI (integralRect_colPivotElimMat p M k v hp hv)
+    (.andI (integralRect_colPivotElimMat p M k (negVec M v) hp
+      (integralAfter_negVec (m := M) (k := k) (v := v) hp hv))
+      (.andI (matMul_colPivotElim_cancel M k v (negVec M v) (oppositeAfter_negVec_right _ _ _))
+        (matMul_colPivotElim_cancel M k (negVec M v) v (oppositeAfter_negVec_left _ _ _))))
 
 private def rowPivotElimBody : PTm 3 :=
   condVal (isEq (var 0) (var 1)) scalarOne
@@ -571,159 +442,40 @@ private theorem matMul_rowPivotElim_cancel (N k u w : PTm n)
       rationalEq (add (entry (Syn.shift u) (var 0)) (entry (Syn.shift w) (var 0))) scalarZero)) :
     Γ ⊢[PRAAx] matEq (matMul (rowPivotElimMat N k u) (rowPivotElimMat N k w) N N N)
       (identityMat N) N N := by
-  refine matEq_intro _ _ _ _ ?_
-  let N₁ := Syn.shift N
-  let k₁ := Syn.shift k
-  let u₁ := Syn.shift u
-  let w₁ := Syn.shift w
-  let N₂ := Syn.shift N₁
-  let k₂ := Syn.shift k₁
-  let u₂ := Syn.shift u₁
-  let w₂ := Syn.shift w₁
-  let Δ := lt (var 0) N₂ :: lt (var 1) N₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hi : Δ ⊢[PRAAx] lt (var 1) N₂ := Prf.hyp1
-  have hj : Δ ⊢[PRAAx] lt (var 0) N₂ := Prf.hyp0
-  have h₁ : Γ.map Fm.shift ⊢[PRAAx] .all (lt (var 0) (Syn.shift N₁) ⟶ lt (Syn.shift k₁) (var 0) ⟶
-      rationalEq (add (entry (Syn.shift u₁) (var 0)) (entry (Syn.shift w₁) (var 0))) scalarZero) := by
-    simpa only [N₁, k₁, u₁, w₁, Fm.shift, Fm.subst_all, Fm.subst_imp, subst_lt,
-      RationalArgmin.subst_rationalEq, subst_add, subst_entry, subst_scalarZero, Syn.subst_var,
-      Syn.up_zero, RationalMatrixAlgebra.subst_up_shift, subst_succ_eq_shift] using h.shift
-  have h₂ : Δ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N₂) ⟶ lt (Syn.shift k₂) (var 0) ⟶
-      rationalEq (add (entry (Syn.shift u₂) (var 0)) (entry (Syn.shift w₂) (var 0))) scalarZero) := by
-    simpa only [Δ, N₂, k₂, u₂, w₂, Fm.shift, Function.comp_apply, List.map_map, Fm.subst_all,
-      Fm.subst_imp, subst_lt, RationalArgmin.subst_rationalEq, subst_add, subst_entry,
-      subst_scalarZero, Syn.subst_var, Syn.up_zero, RationalMatrixAlgebra.subst_up_shift,
-      subst_succ_eq_shift] using h₁.shift.wk.wk
-  have hmain : Δ ⊢[PRAAx] rationalEq
-      (cell (matMul (rowPivotElimMat N₂ k₂ u₂) (rowPivotElimMat N₂ k₂ w₂) N₂ N₂ N₂) (var 1) (var 0))
-      (cell (identityMat N₂) (var 1) (var 0)) := by
-    refine .orE (lt_or_le k₂ (var 0)) ?_ ?_
-    · have hkN : (lt k₂ (var 0) :: Δ) ⊢[PRAAx] lt k₂ N₂ := Order.lt_trans Prf.hyp0 hj.wk
-      have hR := matMul_rowPivotElim_right_hit (rowPivotElimMat N₂ k₂ u₂) N₂ N₂ k₂ w₂ (var 1) (var 0)
-        hkN hi.wk hj.wk Prf.hyp0
-      refine .orE (eq_or_ne (var 1) k₂) ?_ ?_
-      · let Δ1 := ((var 1 ≐ k₂) :: lt k₂ (var 0) :: Δ)
-        have hne_ij : Δ1 ⊢[PRAAx] neg (var 1 ≐ var 0) :=
-          .impI (lt_irrefl k₂ Fm.bot (lt_congr (.eqRefl k₂)
-            ((Prf.hyp0 : ((var 1 ≐ var 0) :: Δ1) ⊢[PRAAx] var 1 ≐ var 0).eqSymm.eqTrans
-              (Prf.hyp0 : Δ1 ⊢[PRAAx] var 1 ≐ k₂).wk)
-            (Prf.hyp1 : Δ1 ⊢[PRAAx] lt k₂ (var 0)).wk))
-        have hU_ij := rowPivotElimMat_hit N₂ k₂ u₂ (var 1) (var 0) hi.wk.wk hj.wk.wk Prf.hyp0 Prf.hyp1
-        have hU_ik := rowPivotElimMat_diag N₂ k₂ u₂ (var 1) k₂ hi.wk.wk hkN.wk Prf.hyp0
-        have hmul : Δ1 ⊢[PRAAx]
-            multiply (cell (rowPivotElimMat N₂ k₂ u₂) (var 1) k₂) (entry w₂ (var 0)) ≐
-              recode (entry w₂ (var 0)) :=
-          (multiply_congr hU_ik (.eqRefl _)).eqTrans (multiply_one_left (Γ := Δ1) _)
-        have hsum0 : Δ1 ⊢[PRAAx]
-            rationalEq (add (entry u₂ (var 0)) (entry w₂ (var 0))) scalarZero :=
-          Prf.impE (Prf.impE (by
-            simpa only [Fm.subst_imp, subst_lt, RationalArgmin.subst_rationalEq, subst_add,
-              subst_entry, subst_scalarZero, Syn.subst_var, Syn.inst_zero,
-              Syn.subst_inst_shift] using (h₂.wk.wk.allE (var 0) : Δ1 ⊢[PRAAx] _)) hj.wk.wk) Prf.hyp1
-        have hcomb := rationalEq_trans (rationalEq_of_eq (add_rationalEq_congr (rationalEq_of_eq hU_ij)
-          (rationalEq_trans (rationalEq_of_eq hmul) (rationalEq_recode _)))) hsum0
-        have hid := identityMat_off N₂ (var 1) (var 0) hi.wk.wk hj.wk.wk hne_ij
-        exact rationalEq_trans hR.wk (rationalEq_trans hcomb (rationalEq_of_eq hid.eqSymm))
-      · have hkN' : (neg (var 1 ≐ k₂) :: lt k₂ (var 0) :: Δ) ⊢[PRAAx] lt k₂ N₂ := hkN.wk
-        have hU_ik := rowPivotElimMat_miss N₂ k₂ u₂ (var 1) k₂ hi.wk.wk hkN' Prf.hyp0 (.orI₁ Prf.hyp0)
-        have hmul0 := rationalEq_multiply_zero_left (b := entry w₂ (var 0)) (rationalEq_of_eq hU_ik)
-        have hadd := add_rationalEq_zero_right (a := cell (rowPivotElimMat N₂ k₂ u₂) (var 1) (var 0)) hmul0
-        refine .orE (eq_or_ne (var 1) (var 0)) ?_ ?_
-        · let Δe := ((var 1 ≐ var 0) :: neg (var 1 ≐ k₂) :: lt k₂ (var 0) :: Δ)
-          have hU_ij : Δe ⊢[PRAAx] _ := rowPivotElimMat_diag N₂ k₂ u₂ (var 1) (var 0)
-            (hi.wk.wk.wk : Δe ⊢[PRAAx] _) hj.wk.wk.wk Prf.hyp0
-          have hid : Δe ⊢[PRAAx] _ := identityMat_diag N₂ (var 1) (var 0)
-            (hi.wk.wk.wk : Δe ⊢[PRAAx] _) hj.wk.wk.wk Prf.hyp0
-          exact rationalEq_trans hR.wk.wk (rationalEq_trans hadd.wk (rationalEq_of_eq (hU_ij.eqTrans hid.eqSymm)))
-        · let Δn := (neg (var 1 ≐ var 0) :: neg (var 1 ≐ k₂) :: lt k₂ (var 0) :: Δ)
-          have hU_ij : Δn ⊢[PRAAx] _ := rowPivotElimMat_miss N₂ k₂ u₂ (var 1) (var 0)
-            (hi.wk.wk.wk : Δn ⊢[PRAAx] _) hj.wk.wk.wk Prf.hyp0 (.orI₁ Prf.hyp1)
-          have hid : Δn ⊢[PRAAx] _ := identityMat_off N₂ (var 1) (var 0)
-            (hi.wk.wk.wk : Δn ⊢[PRAAx] _) hj.wk.wk.wk Prf.hyp0
-          exact rationalEq_trans hR.wk.wk (rationalEq_trans hadd.wk (rationalEq_of_eq (hU_ij.eqTrans hid.eqSymm)))
-    · have hR := matMul_rowPivotElim_right_miss (rowPivotElimMat N₂ k₂ u₂) N₂ N₂ k₂ w₂ (var 1) (var 0)
-        hi.wk hj.wk Prf.hyp0
-      refine .orE (eq_or_ne (var 1) (var 0)) ?_ ?_
-      · let Δre := ((var 1 ≐ var 0) :: le (var 0) k₂ :: Δ)
-        have hU : Δre ⊢[PRAAx] _ := rowPivotElimMat_diag N₂ k₂ u₂ (var 1) (var 0)
-          (hi.wk.wk : Δre ⊢[PRAAx] _) hj.wk.wk Prf.hyp0
-        have hid : Δre ⊢[PRAAx] _ := identityMat_diag N₂ (var 1) (var 0)
-          (hi.wk.wk : Δre ⊢[PRAAx] _) hj.wk.wk Prf.hyp0
-        exact rationalEq_trans hR.wk (rationalEq_of_eq (hU.eqTrans hid.eqSymm))
-      · let Δrn := (neg (var 1 ≐ var 0) :: le (var 0) k₂ :: Δ)
-        have hU : Δrn ⊢[PRAAx] _ := rowPivotElimMat_miss N₂ k₂ u₂ (var 1) (var 0)
-          (hi.wk.wk : Δrn ⊢[PRAAx] _) hj.wk.wk Prf.hyp0 (.orI₂ Prf.hyp1)
-        have hid : Δrn ⊢[PRAAx] _ := identityMat_off N₂ (var 1) (var 0)
-          (hi.wk.wk : Δrn ⊢[PRAAx] _) hj.wk.wk Prf.hyp0
-        exact rationalEq_trans hR.wk (rationalEq_of_eq (hU.eqTrans hid.eqSymm))
-  simpa only [Δ, N₂, k₂, u₂, w₂, N₁, k₁, u₁, w₁, Syn.shift, subst_matMul, subst_rowPivotElimMat,
-    subst_identityMat] using hmain
+  have inverse : Γ ⊢[PRAAx] oppositeAfter N k u w := h
+  unfold matEq matEqRow
+  ipra_enter [hi, hj] with [inverse] using
+    [subst_matMul, subst_identityMat, subst_rowPivotElimMat, subst_cell, subst_rationalEq, subst_oppositeAfter]
+  ipra_scope [i, j] _ _ shifting [k, u]
+  ipra_cases (lt_or_le k' j) as [active, idle] with [hi, hj, inverse]
+  · have hk := lt_of_le_of_lt (le_of_lt active) hj
+    refine rationalEq_trans (matMul_rowPivotElim_right_hit _ _ _ _ _ _ _ hk hi hj active) ?_
+    refine rationalEq_trans (rationalEq_of_eq (add_congr (.eqRefl _) (RationalAlgebra.multiply_commutative _ _))) ?_
+    refine shear_cancel_at i k' (entry u' j)
+      (oppositeAfter_at inverse hj active) ?_ ?_ ?_ ?_ ?_
+    · exact rowPivotElimMat_hit _ _ _ _ _ hi.wk hj.wk Prf.hyp0 active.wk
+    · exact rowPivotElimMat_diag _ _ _ _ _ hi.wk hk.wk Prf.hyp0
+    · exact identityMat_off _ _ _ hi.wk hj.wk
+        (.impI ((Common.ne_of_lt active).wk.wk.impE (Prf.hyp1.eqSymm.eqTrans Prf.hyp0)))
+    · exact identity_cell_of_cases hi.wk hj.wk
+        (rowPivotElimMat_diag _ _ _ _ _ hi.wk.wk hj.wk.wk Prf.hyp0)
+        (rowPivotElimMat_miss _ _ _ _ _ hi.wk.wk hj.wk.wk Prf.hyp0 (.orI₁ Prf.hyp1))
+    · exact rowPivotElimMat_miss _ _ _ _ _ hi.wk hk.wk Prf.hyp0 (.orI₁ Prf.hyp0)
+  · refine rationalEq_trans (matMul_rowPivotElim_right_miss _ _ _ _ _ _ _ hi hj idle) (rationalEq_of_eq ?_)
+    exact identity_cell_of_cases hi hj
+      (rowPivotElimMat_diag _ _ _ _ _ hi.wk hj.wk Prf.hyp0)
+      (rowPivotElimMat_miss _ _ _ _ _ hi.wk hj.wk Prf.hyp0 (.orI₂ idle.wk))
 
 theorem unimodular_rowPivotElim (p N k v : PTm n)
     (hp : Γ ⊢[PRAAx] prime p)
     (hv : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶ lt (Syn.shift k) (var 0) ⟶
       integral (Syn.shift p) (entry (Syn.shift v) (var 0)))) :
-    Γ ⊢[PRAAx] unimodular p (rowPivotElimMat N k v) (rowPivotElimMat N k (negVec N v)) N := by
-  have hvNeg : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶ lt (Syn.shift k) (var 0) ⟶
-      integral (Syn.shift p) (entry (Syn.shift (negVec N v)) (var 0))) := by
-    refine .allI (.impI (.impI ?_))
-    let p₁ := Syn.shift p
-    let N₁ := Syn.shift N
-    let k₁ := Syn.shift k
-    let v₁ := Syn.shift v
-    let Δ := lt k₁ (var 0) :: lt (var 0) N₁ :: Γ.map Fm.shift
-    have hp₁ : Δ ⊢[PRAAx] prime p₁ := by
-      simpa only [Δ, p₁, Fm.shift, AnalyticNumberTheory.Fermat.subst_prime,
-        subst_succ_eq_shift] using hp.shift.wk.wk
-    have hv₁ : Γ.map Fm.shift ⊢[PRAAx] .all (lt (var 0) (Syn.shift N₁) ⟶
-        lt (Syn.shift k₁) (var 0) ⟶ integral (Syn.shift p₁) (entry (Syn.shift v₁) (var 0))) := by
-      simpa only [p₁, N₁, k₁, v₁, Fm.shift, Fm.subst_all, Fm.subst_imp, subst_lt, subst_integral,
-        subst_entry, Syn.subst_var, Syn.up_zero, RationalMatrixAlgebra.subst_up_shift,
-        subst_succ_eq_shift] using hv.shift
-    have hall : Δ ⊢[PRAAx] lt (var 0) N₁ ⟶ lt k₁ (var 0) ⟶
-        integral p₁ (entry v₁ (var 0)) := by
-      simpa only [Fm.subst_imp, subst_lt, subst_integral, subst_entry, Syn.subst_var,
-        Syn.inst_zero, Syn.subst_inst_shift] using hv₁.wk.wk.allE (var 0)
-    have hvi : Δ ⊢[PRAAx] integral p₁ (entry v₁ (var 0)) := .impE (.impE hall Prf.hyp1) Prf.hyp0
-    have heq : Δ ⊢[PRAAx] entry (negVec N₁ v₁) (var 0) ≐ negative (entry v₁ (var 0)) :=
-      negVec_at N₁ v₁ (var 0) Prf.hyp1
-    have hret : Δ ⊢[PRAAx] integral p₁ (entry (negVec N₁ v₁) (var 0)) :=
-      integral_congr (.eqRefl p₁) heq.eqSymm (integral_negative p₁ _ hp₁ hvi)
-    simpa only [Δ, p₁, N₁, k₁, v₁, Syn.shift, subst_negVec] using hret
-  have hcancel1 : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶ lt (Syn.shift k) (var 0) ⟶
-      rationalEq (add (entry (Syn.shift v) (var 0))
-        (entry (Syn.shift (negVec N v)) (var 0))) scalarZero) := by
-    refine .allI (.impI (.impI ?_))
-    let N₁ := Syn.shift N
-    let v₁ := Syn.shift v
-    let Δ := lt (Syn.shift k) (var 0) :: lt (var 0) N₁ :: Γ.map Fm.shift
-    have he : Δ ⊢[PRAAx] add (entry v₁ (var 0)) (entry (negVec N₁ v₁) (var 0)) ≐
-        add (entry v₁ (var 0)) (negative (entry v₁ (var 0))) :=
-      add_congr (.eqRefl _) (negVec_at N₁ v₁ (var 0) Prf.hyp1)
-    have hsub : Δ ⊢[PRAAx] add (entry v₁ (var 0)) (negative (entry v₁ (var 0))) ≐ scalarZero :=
-      subtract_self (Γ := Δ) _
-    simpa only [Δ, N₁, v₁, Syn.shift, subst_negVec] using rationalEq_of_eq (he.eqTrans hsub)
-  have hcancel2 : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶ lt (Syn.shift k) (var 0) ⟶
-      rationalEq (add (entry (Syn.shift (negVec N v)) (var 0))
-        (entry (Syn.shift v) (var 0))) scalarZero) := by
-    refine .allI (.impI (.impI ?_))
-    let N₁ := Syn.shift N
-    let v₁ := Syn.shift v
-    let Δ := lt (Syn.shift k) (var 0) :: lt (var 0) N₁ :: Γ.map Fm.shift
-    have hneg := negVec_at (Γ := Δ) N₁ v₁ (var 0) Prf.hyp1
-    have h1 : Δ ⊢[PRAAx] add (entry (negVec N₁ v₁) (var 0)) (entry v₁ (var 0)) ≐
-        add (negative (entry v₁ (var 0))) (entry v₁ (var 0)) :=
-      add_congr hneg (.eqRefl _)
-    have h2 : Δ ⊢[PRAAx] add (negative (entry v₁ (var 0))) (entry v₁ (var 0)) ≐
-        add (entry v₁ (var 0)) (negative (entry v₁ (var 0))) :=
-      add_commutative (Γ := Δ) _ _
-    have h3 : Δ ⊢[PRAAx] add (entry v₁ (var 0)) (negative (entry v₁ (var 0))) ≐ scalarZero :=
-      subtract_self (Γ := Δ) _
-    simpa only [Δ, N₁, v₁, Syn.shift, subst_negVec] using rationalEq_of_eq (h1.eqTrans (h2.eqTrans h3))
-  exact .andI (integralRect_rowPivotElimMat p N k v hp hv)
-    (.andI (integralRect_rowPivotElimMat p N k (negVec N v) hp hvNeg)
-      (.andI (matMul_rowPivotElim_cancel N k v (negVec N v) hcancel1)
-        (matMul_rowPivotElim_cancel N k (negVec N v) v hcancel2)))
+    Γ ⊢[PRAAx] unimodular p (rowPivotElimMat N k v) (rowPivotElimMat N k (negVec N v)) N :=
+  .andI (integralRect_rowPivotElimMat p N k v hp hv)
+    (.andI (integralRect_rowPivotElimMat p N k (negVec N v) hp
+      (integralAfter_negVec (m := N) (k := k) (v := v) hp hv))
+      (.andI (matMul_rowPivotElim_cancel N k v (negVec N v) (oppositeAfter_negVec_right _ _ _))
+        (matMul_rowPivotElim_cancel N k (negVec N v) v (oppositeAfter_negVec_left _ _ _))))
 
 private def colElimVecBody : PTm 2 :=
   negative (divide (cell (fstT (var 1)) (var 0) (sndT (var 1)))
