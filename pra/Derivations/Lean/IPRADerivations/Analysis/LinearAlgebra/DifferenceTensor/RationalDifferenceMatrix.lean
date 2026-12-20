@@ -19,7 +19,7 @@ open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalFiberVandermonde (table table_lookup tables_equal subst_table)
+open GaussianRationalFiberVandermonde (table tables_equal subst_table)
 open GaussianRationalHorner (canonical_unique ofGaussian_canonical ofGaussian_represents)
 open GaussianRationalRankNullityCriterion (rank subst_rank)
 open RationalGaussianEmbedding (embed embed_congr embed_from_representation embed_canonical)
@@ -48,8 +48,7 @@ ipra_subst rational
 theorem signed_entry (c z f i j : PTm n) (hi : Γ ⊢[PRAAx] lt i (c*pw (succ z) f))
     (hj : Γ ⊢[PRAAx] lt j (c*pw z f)) :
     Γ ⊢[PRAAx] cell (rational c z f) i j ≐ normalize (basis c z f i j) one := by
-  refine (table_lookup signedCell _ _ (pairT c (pairT z f)) i j hi hj).eqTrans ?_
-  ipra_eval [signedCell,subst_normalize,subst_basis]
+  ipra_table hi hj [signedCell, subst_normalize, subst_basis]
 
 theorem embed_signed (a : ZT n) :
     Γ ⊢[PRAAx] embed (normalize a one) ≐ scalar a :=

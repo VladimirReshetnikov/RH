@@ -1,7 +1,7 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.TableLookupTactic
 import IPRADerivations.Analysis.Polynomials.Evaluation.GaussianPolynomialTableBounds
 import IPRADerivations.Analysis.Polynomials.RootFinding.Descent.GaussianTranslatedNonconstant
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.SpecialMatrices.GaussianScalarIdentityDeterminant
-import IPRADerivations.Core.EvalTactics
 import IPRADerivations.Core.SpecializeTactic
 
 /-! # Evaluating a polynomial matrix congruent to the identity
@@ -24,7 +24,7 @@ open GaussianCoefficientNameBounds (bounded_radius_mono_one)
 open GaussianPolynomialDeterminantTerms (tableShape subst_tableShape cell cell_length subst_cell)
 open GaussianPolynomialTableBounds (cost below subst_cost)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
-open GaussianRationalFiberVandermonde (table table_lookup subst_table delta delta_canonical subst_delta)
+open GaussianRationalFiberVandermonde (table subst_table delta delta_canonical subst_delta)
 open GaussianRationalHorner (evaluate qmul_canonical subst_evaluate)
 open GaussianRationalMetric (bounded distanceBounded subst_bounded)
 open GaussianRationalMonicReduction (reducedRemainder reducedQuotient reduction_evaluation
@@ -65,8 +65,7 @@ ipra_subst identityMod [Syn.subst_shift,Syn.shift_subst]
 
 theorem quotient_cell (F m A d : PTm n) (hi : Γ ⊢[PRAAx] lt i k) (hj : Γ ⊢[PRAAx] lt j k) :
     Γ ⊢[PRAAx] cell (quotients F m A k d) i j ≐ reducedQuotient F (cell A i j) m d := by
-  refine (table_lookup quotientBody k k _ i j hi hj).eqTrans ?_
-  ipra_eval [quotientBody]
+  ipra_table hi hj [quotientBody]
 
 theorem cell_distance (hm : Γ ⊢[PRAAx] le one m) (len : Γ ⊢[PRAAx] length F ≐ succ m)
     (lead : Γ ⊢[PRAAx] entry F zero ≐ qone) (shape : Γ ⊢[PRAAx] tableShape A k d)

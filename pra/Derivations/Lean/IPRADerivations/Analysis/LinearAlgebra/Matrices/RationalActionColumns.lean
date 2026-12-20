@@ -15,10 +15,10 @@ namespace LeanProofs.IPRA.Analysis.RationalProjectedEnergy
 open_ipra
 open LeanProofs.IPRA.Foundations.MasterCertificate (sequence subst_sequence)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalFiberVandermonde (table table_lookup subst_table)
+open GaussianRationalFiberVandermonde (table subst_table)
 open GaussianRationalPermutationSum (range_at)
 open RationalArgmin (subst_rationalEq)
-open RationalBlockMatrices (subMat subst_subMat subMat_at)
+open RationalBlockMatrices (subst_subMat subMat_at)
 open RationalBlockProjection (permute subst_permute permute_selector)
 open RationalBlockRank (selector subst_selector column matEq_of_selectors onSelectors)
 open RationalDivision (rationalEq_of_eq)
@@ -43,10 +43,8 @@ theorem horizontal_at (U : PTm 2) (x : PTm n) {k a b : PTm n}
   have h := kron_lt_mul hj hb
   have qr := div_mod_unique_at (lt_factor_right h) (.eqRefl (k*j+b)) hb
   refine (cell_congr (.eqRefl _) (.eqRefl _) (congrAdd (mul_comm j k) (.eqRefl _))).eqTrans ?_
-  refine (table_lookup (horizontalBody U) m (N*k) (pairT k x) a _ ha h).eqTrans ?_
-  simp only [horizontalBody,subst_cell,subst_inst2,rem,quo,subst_ap2,subst_fstT,subst_sndT,
-    Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two]
-  ipra_rw [fst_pair,snd_pair,qr.andE₁,qr.andE₂] using [subst_cell,subst_inst2]
+  ipra_table ha h [horizontalBody, subst_cell, subst_inst2, rem, quo]
+  ipra_rw [qr.andE₁, qr.andE₂] using [subst_cell, subst_inst2]
 
 theorem horizontal_selector (U : PTm 2) (m k x : PTm n) (hj : Γ ⊢[PRAAx] lt j N) :
     Γ ⊢[PRAAx] matEq (matMul (horizontal U m k N x) (selector N k j) m (N*k) k)

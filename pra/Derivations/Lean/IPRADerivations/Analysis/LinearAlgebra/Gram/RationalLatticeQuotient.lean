@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.TableLookupTactic
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalLatticeResidue
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalIntegralBlocks
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixTraceAndProjectors
@@ -12,7 +13,7 @@ namespace LeanProofs.IPRA.Analysis.RationalLatticeBox
 
 open_ipra
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalFiberVandermonde (table table_lookup subst_table)
+open GaussianRationalFiberVandermonde (table subst_table)
 open GaussianRationalSyntheticBounds (natCode subst_natCode)
 open RationalArgmin (subst_rationalEq)
 open RationalDeterminantPrimeIntegral (integerRow)
@@ -35,10 +36,7 @@ ipra_subst rectQuotient [subst_table]
 
 theorem rectQuotient_at (q X Y m t i j : PTm n) (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRAAx] lt j t) :
     Γ ⊢[PRAAx] cell (rectQuotient q X Y m t) i j ≐ step q (cell X i j) (cell Y i j) := by
-  refine (table_lookup body m t (pairT q (pairT X Y)) i j hi hj).eqTrans ?_
-  simp only [body,subst_step,subst_cell,subst_fstT,subst_sndT,Syn.subst_var,
-    Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two]
-  ipra_rw* [fst_pair,snd_pair] using [subst_cell,subst_step]
+  ipra_table hi hj [body, subst_step, subst_cell]
 
 theorem rectQuotient_integer (q X Y m t : PTm n) : Γ ⊢[PRAAx] integerRect (rectQuotient q X Y m t) m t := by
   unfold integerRect integerRow

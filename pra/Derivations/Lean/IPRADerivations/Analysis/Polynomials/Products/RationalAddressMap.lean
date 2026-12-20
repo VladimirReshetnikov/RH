@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.TableLookupTactic
 import IPRADerivations.Analysis.Polynomials.Products.RationalAddressRanges
 
 /-! # Changing a coefficient dictionary on a rectangular table
@@ -16,7 +17,7 @@ open_ipra
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr length subst_length)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalFiberVandermonde (table table_lookup subst_table)
+open GaussianRationalFiberVandermonde (table subst_table)
 open RationalAddressScale (address address_indices inRange inRange_at)
 open RationalMatrixAlgebra (cell_congr)
 
@@ -60,9 +61,7 @@ theorem redirect_periodic (W D j : PTm n) :
   exact h
 
 theorem matrix_at (W U h k i j : PTm n) (hi : Γ ⊢[PRAAx] lt i h) (hj : Γ ⊢[PRAAx] lt j k) :
-    Γ ⊢[PRAAx] cell (matrix W U h k) i j ≐ get W (cell U i j) := by
-  refine (table_lookup matrixBody h k (pairT W U) i j hi hj).eqTrans ?_
-  ipra_eval [matrixBody]
+    Γ ⊢[PRAAx] cell (matrix W U h k) i j ≐ get W (cell U i j) := by ipra_table hi hj [matrixBody]
 
 def preservesRange (L B : PTm n) :=
   Fm.all (lt (var 0) (length (Syn.shift L)) ⟶ lt (get (Syn.shift B) (var 0)) (length (Syn.shift L)))

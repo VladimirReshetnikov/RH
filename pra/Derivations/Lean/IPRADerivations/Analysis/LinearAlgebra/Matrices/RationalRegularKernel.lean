@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.TableLookupTactic
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalRegularMatrixGroup
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPermutationIntertwining
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTargetAverage
@@ -17,18 +18,17 @@ set_option maxRecDepth 24000
 namespace LeanProofs.IPRA.Analysis.RationalProjectedEnergy.Regular
 
 open_ipra
-open RationalPermutationSum (copies copies_at copies_permutes copies_compose permutes)
-open RationalMatrixAlgebra (identityMat subst_identityMat matEq subst_matEq matMul subst_matMul)
-open RationalMetricTraceInequalities (isMetricIsometry subst_isMetricIsometry)
+open RationalPermutationSum (copies copies_permutes permutes)
+open RationalMatrixAlgebra (subst_identityMat subst_matEq subst_matMul)
+open RationalMetricTraceInequalities (subst_isMetricIsometry)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 open LeanProofs.IPRA.Combinatorics.WeightedTests.ResiduePivot.Coded.Simultaneous
-  (total subst_total args subst_args total_pos permutation permutes_ranks permutation_compose)
-open RationalIndependentColumns (isometries)
+  (total subst_total args subst_args total_pos permutation permutes_ranks)
 
 variable {q p d f g h : PTm n}
 open RationalPermutationSum (key subst_key copies_key)
-open GaussianRationalFiberVandermonde (table table_lookup subst_table)
+open GaussianRationalFiberVandermonde (table subst_table)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalPermutationSum (range_at)
 open RationalArgmin (subst_rationalEq)
@@ -53,10 +53,7 @@ ipra_subst kernel [subst_table]
 theorem kernel_at (K : PTm 2) (u z : PTm n) {N : PTm n}
     (hi : Γ ⊢[PRAAx] lt i (m*N)) (hj : Γ ⊢[PRAAx] lt j (k*N)) :
     Γ ⊢[PRAAx] cell (kernel K m k N u z) i j ≐ inst2 K (key (permutation true) N u i j) z := by
-  refine (table_lookup (body K) _ _ _ _ _ hi hj).eqTrans ?_
-  simp only [body,subst_inst2,subst_key,subst_fstT,subst_sndT,Syn.subst_var,
-    Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two]
-  ipra_rw* [fst_pair,snd_pair] using [subst_inst2,subst_key]
+  ipra_table hi hj [body, subst_inst2, subst_key]
 
 theorem fixed_key (i j : PTm n) (hq : Γ ⊢[PRAAx] le two q) (hp : Γ ⊢[PRAAx] le two p)
     (hg : Γ ⊢[PRAAx] lt g (total q p d f)) :

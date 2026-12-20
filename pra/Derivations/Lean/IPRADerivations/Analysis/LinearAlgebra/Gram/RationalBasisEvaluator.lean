@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.TableLookupTactic
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceNumerator
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalIntegralBasisTrace
 
@@ -14,7 +15,7 @@ namespace LeanProofs.IPRA.Analysis.RationalSplitColumn
 open_ipra
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalFiberVandermonde (table table_lookup subst_table)
+open GaussianRationalFiberVandermonde (table subst_table)
 open RationalDeterminantPrimeIntegral (integerRow)
 open RationalIntegralBlocks (integerRect integerBasis subst_integerBasis integerBasis_at
   integer_at integer_kron integer_identity)
@@ -40,10 +41,7 @@ theorem evaluator_at (E u h i c : PTm n) (hi : Γ ⊢[PRAAx] lt i (u*h))
     (hc : Γ ⊢[PRAAx] lt c ((u*h)*h)) :
     Γ ⊢[PRAAx] cell (evaluator E u h) i c ≐
       cell (blockMetric (entry E (rem c h)) u h) i (quo c h) := by
-  refine (table_lookup evalBody (u*h) ((u*h)*h) (pairT E (pairT u h)) i c hi hc).eqTrans ?_
-  simp only [evalBody,subst_cell,subst_blockMetric,subst_entry,subst_fstT,subst_sndT,rem,quo,subst_ap2,
-    Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two]
-  ipra_rw* [fst_pair,snd_pair] using [subst_cell,subst_blockMetric,subst_entry]
+  ipra_table hi hc [evalBody, subst_cell, subst_blockMetric, subst_entry, rem, quo]
 
 theorem evaluator_read (E u h i k j : PTm n) (hi : Γ ⊢[PRAAx] lt i (u*h))
     (hk : Γ ⊢[PRAAx] lt k (u*h)) (hj : Γ ⊢[PRAAx] lt j h) :

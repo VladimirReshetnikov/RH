@@ -16,9 +16,8 @@ namespace LeanProofs.IPRA.Analysis.RationalPolynomialMatrix
 
 open_ipra
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalFiberVandermonde (table table_lookup subst_table)
-open GaussianRationalMatrixFiniteSums (scalarDot)
-open GaussianRationalRowIndependence (transpose transpose_lookup subst_transpose)
+open GaussianRationalFiberVandermonde (table subst_table)
+open GaussianRationalRowIndependence (transpose_lookup subst_transpose)
 open GaussianRationalRightMapRank (rightMap right_map_cell)
 open RationalGraphColumns (changeTable change_evaluation)
 open RationalPolynomialDot (value subst_value evaluation)
@@ -39,8 +38,7 @@ ipra_subst sample [subst_table]
 theorem sample_at (A d z : PTm n)
     (hi : Γ ⊢[PRAAx] lt i h) (hj : Γ ⊢[PRAAx] lt j k) :
     Γ ⊢[PRAAx] cell (sample A d h k z) i j ≐ value (cell A i j) d z := by
-  refine (table_lookup sampleBody h k (pairT A (pairT d z)) i j hi hj).eqTrans ?_
-  ipra_eval [sampleBody,subst_value,subst_cell]
+  ipra_table hi hj [sampleBody, subst_value, subst_cell]
 
 theorem product_value (P A d m z : PTm n)
     (hi : Γ ⊢[PRAAx] lt i h) (hj : Γ ⊢[PRAAx] lt j k) :

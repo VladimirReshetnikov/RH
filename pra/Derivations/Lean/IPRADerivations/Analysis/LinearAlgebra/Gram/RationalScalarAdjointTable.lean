@@ -13,7 +13,7 @@ namespace LeanProofs.IPRA.Analysis.RationalSplitColumn
 
 open_ipra
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalFiberVandermonde (table table_lookup subst_table)
+open GaussianRationalFiberVandermonde (table subst_table)
 open GaussianRationalRowIndependence (transpose subst_transpose)
 open RationalArgmin (subst_rationalEq)
 open RationalDivision (rationalEq_trans rationalEq_of_eq)
@@ -44,11 +44,7 @@ theorem adjointTable_at (K C u h i c : PTm n) (hi : Γ ⊢[PRAAx] lt i u)
     (hc : Γ ⊢[PRAAx] lt c (u*h)) :
     Γ ⊢[PRAAx] cell (adjointTable K C u h) i c ≐
       cell (scalarDual K C u h (rem c h)) i (quo c h) := by
-  refine (table_lookup adjointBody u (u*h) (pairT (pairT K C) (pairT u h)) i c hi hc).eqTrans ?_
-  simp only [adjointBody,subst_cell,subst_scalarDual,
-    subst_fstT,subst_sndT,rem,quo,subst_ap2,Syn.subst_var,Matrix.cons_val_zero,
-    Matrix.cons_val_one,Matrix.cons_val_two]
-  ipra_rw* [fst_pair,snd_pair] using [subst_cell,subst_scalarDual]
+  ipra_table hi hc [adjointBody, subst_cell, subst_scalarDual, rem, quo]
 
 private theorem dual_congr (K C u h : PTm n) {j k : PTm n} (e : Γ ⊢[PRAAx] j ≐ k) :
     Γ ⊢[PRAAx] scalarDual K C u h j ≐ scalarDual K C u h k := by

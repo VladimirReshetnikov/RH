@@ -20,7 +20,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_decode)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open GaussianPolynomialDeterminantTerms (cell)
-open GaussianRationalFiberVandermonde (table table_lookup)
+open GaussianRationalFiberVandermonde (table)
 open RationalDivision (rationalEq_of_eq)
 open RationalFullRankSolver (leftInverse)
 open RationalIntegralColumns (weightedTail weightedRow subst_weightedTail)
@@ -58,9 +58,7 @@ theorem mapTable_at (E : PTm n) (ht : Γ ⊢[PRAAx] lt t h) (hi : Γ ⊢[PRAAx] 
     (hu : Γ ⊢[PRAAx] lt u (succ e)) :
     Γ ⊢[PRAAx] entry (cell (mapTable E h L e) t i) u ≐ cell (entry E u) t i := by
   have c : Γ ⊢[PRAAx] cell (mapTable E h L e) t i ≐
-      sequence mapCoefficient (succ e) (pairT E (pairT t i)) := by
-    refine (table_lookup mapBody h L _ t i ht hi).eqTrans ?_
-    ipra_eval [mapBody]
+      sequence mapCoefficient (succ e) (pairT E (pairT t i)) := by ipra_table ht hi [mapBody]
   refine (entry_congr c (.eqRefl _)).eqTrans ((sequence_decode mapCoefficient hu).eqTrans ?_)
   ipra_eval [mapCoefficient]
 

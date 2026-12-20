@@ -20,7 +20,7 @@ open LeanProofs.IPRA.Combinatorics.WeightedTests.ResiduePivot.Coded.Simultaneous
   (permutation total args total_pos permutes_ranks permutation_zero zero_product
     permutation_difference permutation_compose conjugation conjugation_relative conjugation_at)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalFiberVandermonde (table table_lookup subst_table)
+open GaussianRationalFiberVandermonde (table subst_table)
 open GaussianRationalPermutationSum (boundedRange range_at inverse_at)
 open RationalIndependentColumns (selectedProjector selectedRank)
 open RationalMatrixAlgebra (identityMat subst_identityMat cell_congr)
@@ -53,10 +53,7 @@ ipra_subst ideal [selectedProjector,selectedRank,subst_identityMat,subst_metricP
 
 theorem orbit_at (S u : PTm n) (hi : Γ ⊢[PRAAx] lt i N) (hj : Γ ⊢[PRAAx] lt j (r*N*N)) :
     Γ ⊢[PRAAx] cell (orbit S N r u) i j ≐ orbitEntry S N u i j := by
-  refine (table_lookup orbitBody _ _ _ _ _ hi hj).eqTrans ?_
-  simp only [orbitBody,subst_orbitEntry,subst_fstT,subst_sndT,Syn.subst_var,
-    Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two]
-  ipra_rw* [fst_pair,snd_pair] using [subst_orbitEntry]
+  ipra_table hi hj [orbitBody, subst_orbitEntry]
 
 theorem orbit_packed (S u : PTm n) (hi : Γ ⊢[PRAAx] lt i N) (ht : Γ ⊢[PRAAx] lt t r)
     (ha : Γ ⊢[PRAAx] lt a N) (hb : Γ ⊢[PRAAx] lt b N) :

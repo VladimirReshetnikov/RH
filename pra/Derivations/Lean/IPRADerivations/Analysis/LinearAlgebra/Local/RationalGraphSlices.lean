@@ -16,7 +16,7 @@ open_ipra
 open LeanProofs.IPRA.Foundations.MasterCertificate
   (entry subst_entry entry_congr sequence subst_sequence sequence_decode)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalFiberVandermonde (table subst_table table_lookup)
+open GaussianRationalFiberVandermonde (table subst_table)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
 open RationalArithmetic (multiply subst_multiply)
@@ -35,8 +35,7 @@ ipra_subst slice [subst_table]
 
 theorem slice_at (A u : PTm n) (ht : Γ ⊢[PRAAx] lt t h) (hi : Γ ⊢[PRAAx] lt i r) :
     Γ ⊢[PRAAx] cell (slice A h r u) t i ≐ entry (cell A t i) u := by
-  refine (table_lookup sliceBody h r (pairT A u) t i ht hi).eqTrans ?_
-  ipra_eval [sliceBody,subst_entry,subst_cell]
+  ipra_table ht hi [sliceBody, subst_entry, subst_cell]
 
 private def coefficientBody : PTm 2 :=
   let x := fstT (var 1)
@@ -68,8 +67,7 @@ theorem changeTable_at (A B r : PTm n)
   let x := changeData A B h r k
   have e : Γ ⊢[PRAAx] cell (changeTable A B h r k d) t i ≐
       sequence coefficientBody (succ d) (pairT x (pairT t i)) := by
-    refine (table_lookup changeBody h k (pairT x d) t i ht hi).eqTrans ?_
-    ipra_eval [changeBody,subst_sequence]
+    ipra_table ht hi [changeBody, subst_sequence]
   refine (entry_congr e (.eqRefl _)).eqTrans ((sequence_decode coefficientBody hu).eqTrans ?_)
   ipra_eval [x,changeData,coefficientBody,subst_cell,subst_matMul,subst_slice]
 

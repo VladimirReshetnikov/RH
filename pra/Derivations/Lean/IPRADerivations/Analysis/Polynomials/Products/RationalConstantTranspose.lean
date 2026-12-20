@@ -18,7 +18,7 @@ open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalFiberVandermonde (table table_lookup)
+open GaussianRationalFiberVandermonde (table)
 open GaussianRationalMatrixFiniteSums (scalarDot)
 open RationalArithmetic (multiply)
 open RationalConstantMatrix (buffer buffer_evaluation)
@@ -49,9 +49,7 @@ theorem at_constant (a d z : PTm n) :
   buffer_evaluation a d z
 
 theorem filling_at (F d b N r i : PTm n) (hr : Γ ⊢[PRAAx] lt r b) (hi : Γ ⊢[PRAAx] lt i N) :
-    Γ ⊢[PRAAx] cell (filling F d b N) i r ≐ constant (cell F r i) d := by
-  refine (table_lookup body N b (pairT F d) i r hi hr).eqTrans ?_
-  ipra_eval [body]
+    Γ ⊢[PRAAx] cell (filling F d b N) i r ≐ constant (cell F r i) d := by ipra_table hi hr [body]
 
 theorem at_filling (F d b N z r i : PTm n)
     (hr : Γ ⊢[PRAAx] lt r b) (hi : Γ ⊢[PRAAx] lt i N) :

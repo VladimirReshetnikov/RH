@@ -9,7 +9,7 @@ namespace LeanProofs.IPRA.Analysis.RationalLatticeBox
 
 open_ipra
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalFiberVandermonde (table table_lookup subst_table)
+open GaussianRationalFiberVandermonde (table subst_table)
 open RationalArgmin (rationalEq_congr subst_rationalEq)
 open RationalKroneckerProduct (kron_lt_mul kron_quo_lt lt_factor_right)
 open RationalMatrixAlgebra (matEq matEqRow matEq_at subst_matEq)
@@ -29,10 +29,7 @@ ipra_subst grid [subst_table]
 
 theorem grid_cell (D : PTm 2) (x : PTm n) (hi : Γ ⊢[PRAAx] lt i (N*h)) (hj : Γ ⊢[PRAAx] lt j N) :
     Γ ⊢[PRAAx] cell (grid D N h x) i j ≐ cell (inst2 D (N * quo i h + j) x) (rem i h) zero := by
-  refine (table_lookup (gridBody D) (N*h) N (pairT N (pairT h x)) i j hi hj).eqTrans ?_
-  simp only [gridBody,subst_cell,subst_inst2,PTm.subst_add,PTm.subst_mul,PTm.subst_zero,rem,quo,subst_ap2,
-    subst_fstT,subst_sndT,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two]
-  ipra_rw* [fst_pair,snd_pair] using [subst_cell,subst_inst2]
+  ipra_table hi hj [gridBody, subst_cell, subst_inst2, rem, quo]
 
 theorem grid_at (D : PTm 2) (x : PTm n) (hi : Γ ⊢[PRAAx] lt i N) (hj : Γ ⊢[PRAAx] lt j N)
     (hk : Γ ⊢[PRAAx] lt k h) :

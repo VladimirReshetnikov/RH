@@ -17,7 +17,7 @@ namespace LeanProofs.IPRA.Analysis.RationalTranslatedRank
 
 open_ipra
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalFiberVandermonde (table table_lookup subst_table)
+open GaussianRationalFiberVandermonde (table subst_table)
 open GaussianRationalPermutationSum (range_at inverse_at)
 open GaussianRationalRowIndependence (transpose transpose_lookup subst_transpose)
 open GaussianRationalSyntheticBounds (natCode natCode_multiply natCode_nonnegative subst_natCode)
@@ -59,10 +59,7 @@ theorem regular_at (h : Γ ⊢[PRAAx] regular p q m u) (hi : Γ ⊢[PRAAx] lt i 
 theorem translates_at (q c : PTm 2) (u x : PTm n)
     (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRAAx] lt j m) :
     Γ ⊢[PRAAx] cell (translates q c m u x) i j ≐ inst2 c (inst2 q j (pairT i u)) x := by
-  refine (table_lookup (body q c) _ _ _ _ _ hi hj).eqTrans ?_
-  simp only [body,subst_inst2,subst_pairT,subst_fstT,subst_sndT,Syn.subst_var,
-    Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two]
-  ipra_rw [fst_pair,snd_pair] using [subst_inst2]
+  ipra_table hi hj [body, subst_inst2]
 
 theorem diagonal (c : PTm 2) (x : PTm n) (h : Γ ⊢[PRAAx] regular p q m u) :
     Γ ⊢[PRAAx] constantDiagonal (translates q c m u x) m (inst2 c zero x) := by

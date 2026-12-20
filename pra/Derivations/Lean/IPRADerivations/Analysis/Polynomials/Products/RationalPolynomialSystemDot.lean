@@ -13,12 +13,12 @@ namespace LeanProofs.IPRA.Analysis.RationalPolynomialSystem
 
 open_ipra
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalFiberVandermonde (table subst_table table_lookup)
+open GaussianRationalFiberVandermonde (table subst_table)
 open GaussianRationalMatrixFiniteSums (scalar_dot_zero)
 open RationalGaussianEmbedding (embed subst_embed)
 open RationalPolynomialBuffersGaussianEmbedding (subst_zeros)
 open RationalPolynomialDot (dot dot_zero dot_succ subst_dot)
-open RationalResidueCoordinates (coord subst_coord coord_congr subst_accumulate vanishes)
+open RationalResidueCoordinates (coord subst_coord coord_congr vanishes)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {t s i j b d m k r M a : PTm n}
 
@@ -36,8 +36,7 @@ ipra_subst assemble [subst_table]
 
 theorem at_row (X m d : PTm n) (ht : Γ ⊢[PRAAx] lt t b) (ha : Γ ⊢[PRAAx] lt a k) :
     Γ ⊢[PRAAx] cell (assemble X m d b k) t a ≐ expansion X (last a m) t d (succ d) := by
-  refine (table_lookup body _ _ _ _ _ ht ha).eqTrans ?_
-  ipra_eval [body]
+  ipra_table ht ha [body]
 
 theorem last_lt (hm : Γ ⊢[PRAAx] le one m) (ha : Γ ⊢[PRAAx] lt a k) :
     Γ ⊢[PRAAx] lt (last a m) (k*m) :=

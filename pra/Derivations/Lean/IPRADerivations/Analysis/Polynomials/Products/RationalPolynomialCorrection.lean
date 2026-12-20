@@ -18,7 +18,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open GaussianPolynomialDeterminantTerms (cell)
-open GaussianRationalFiberVandermonde (table table_lookup)
+open GaussianRationalFiberVandermonde (table)
 open RationalAlgebra (add_congr)
 open RationalBlockTriangular (matAdd_at)
 open RationalDivision (subtract add_subtract_cancel_left subtract_self
@@ -47,9 +47,7 @@ theorem correction_at (C A : PTm n)
     Γ ⊢[PRAAx] entry (cell (correction C A h k d) i j) u ≐
       subtract (entry (cell C i j) u) (entry (cell A i j) u) := by
   have e : Γ ⊢[PRAAx] cell (correction C A h k d) i j ≐
-      difference (cell C i j) (cell A i j) (succ d) := by
-    refine (table_lookup correctionBody h k (pairT (pairT C A) d) i j hi hj).eqTrans ?_
-    ipra_eval [correctionBody]
+      difference (cell C i j) (cell A i j) (succ d) := by ipra_table hi hj [correctionBody]
   exact (entry_congr e (.eqRefl _)).eqTrans (difference_lookup _ _ _ _ hu)
 
 theorem correction_sum (C A h k d : PTm n) :

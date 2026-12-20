@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.TableLookupTactic
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalIndependentColumns
 
 /-! # Multiplication by the selected columns of the identity matrix -/
@@ -9,7 +10,7 @@ namespace LeanProofs.IPRA.Analysis.RationalIndependentColumns
 
 open_ipra
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalFiberVandermonde (table table_lookup subst_table)
+open GaussianRationalFiberVandermonde (table subst_table)
 open RationalArgmin (rationalEq subst_rationalEq rationalEq_congr)
 open RationalDivision (rationalEq_of_eq rationalEq_trans rationalEq_symm)
 open RationalMatrixAlgebra
@@ -30,10 +31,7 @@ ipra_subst selectionMap [subst_table,subst_pairT]
 theorem selection_at (idx k r i j : PTm n)
     (hi : Γ ⊢[PRAAx] lt i k) (hj : Γ ⊢[PRAAx] lt j r) :
     Γ ⊢[PRAAx] cell (selectionMap idx k r) i j ≐ cell (identityMat k) i (cell idx zero j) := by
-  refine (table_lookup selector k r (pairT idx k) i j hi hj).eqTrans ?_
-  simp only [selector,subst_cell,subst_identityMat,subst_fstT,subst_sndT,
-    Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,PTm.subst_zero]
-  ipra_rw [fst_pair idx k,snd_pair idx k] using [subst_cell,subst_identityMat]
+  ipra_table hi hj [selector, subst_cell, subst_identityMat]
 
 theorem selection_column (idx k r j : PTm n) (hj : Γ ⊢[PRAAx] lt j r) :
     Γ ⊢[PRAAx] matEq (colVec (selectionMap idx k r) k j)

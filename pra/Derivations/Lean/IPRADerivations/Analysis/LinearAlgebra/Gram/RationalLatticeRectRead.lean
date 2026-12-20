@@ -10,12 +10,11 @@ namespace LeanProofs.IPRA.Analysis.RationalLatticeBox
 
 open_ipra
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalFiberVandermonde (table table_lookup subst_table)
+open GaussianRationalFiberVandermonde (table subst_table)
 open RationalDeterminantPrimeIntegral (integerRow)
 open RationalIntegralBlocks (integerRect subst_integerRect)
 open RationalMatrixAlgebra (denominatorOf_congr)
 open RationalSupMetric (subst_denominatorOf)
-open LeanProofs.IPRA.Foundations.ConstantRadixPacking (packed_same)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {M q t k i j X : PTm n}
 
@@ -35,10 +34,7 @@ ipra_subst readRect [subst_table]
 
 theorem readRect_at (M k : PTm n) (hi : Γ ⊢[PRAAx] lt i q) (hj : Γ ⊢[PRAAx] lt j t) :
     Γ ⊢[PRAAx] cell (readRect M q t k) i j ≐ pairT (pairT (readDigit M t k i j) zero) zero := by
-  refine (table_lookup reader q t (pairT M (pairT t k)) i j hi hj).eqTrans ?_
-  simp only [reader,subst_readDigit,subst_pairT,PTm.subst_zero,subst_fstT,subst_sndT,Syn.subst_var,
-    Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two]
-  ipra_rw* [fst_pair,snd_pair] using [subst_readDigit]
+  ipra_table hi hj [reader, subst_readDigit]
 
 theorem readRect_integer (M q t k : PTm n) :
     Γ ⊢[PRAAx] integerRect (readRect M q t k) q t := by

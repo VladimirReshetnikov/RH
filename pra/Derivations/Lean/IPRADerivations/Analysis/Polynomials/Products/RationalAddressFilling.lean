@@ -17,7 +17,7 @@ namespace LeanProofs.IPRA.Analysis.RationalAddressScale
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalFiberVandermonde (table table_lookup subst_table)
+open GaussianRationalFiberVandermonde (table subst_table)
 open GaussianRationalRightMapRank (rightMap right_map_cell)
 open GaussianRationalRowIndependence (transpose transpose_lookup subst_transpose)
 open RationalArithmetic (multiply)
@@ -28,7 +28,7 @@ open RationalLocalInversion (scaleMat)
 open RationalMatrixAlgebra (integralRect)
 open RationalPolynomialDot (value subst_value)
 open RationalPolynomialMatrix (sample sample_at)
-open RationalRowSpanGaussianEmbedding (matrix matrix_lookup subst_matrix)
+open RationalRowSpanGaussianEmbedding (matrix subst_matrix)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {L U E Y p a w X N b d x r y : PTm n}
 
@@ -43,9 +43,7 @@ ipra_subst vectors [subst_table]
 ipra_subst applyRows [subst_vectors,subst_changeTable,subst_transpose]
 
 theorem vector_at (L U : PTm n) (hx : Γ ⊢[PRAAx] lt x X) (hy : Γ ⊢[PRAAx] lt y N) :
-    Γ ⊢[PRAAx] cell (vectors L U X N) x y ≐ read L (cell U x y) := by
-  refine (table_lookup body _ _ _ _ _ hx hy).eqTrans ?_
-  ipra_eval [body]
+    Γ ⊢[PRAAx] cell (vectors L U X N) x y ≐ read L (cell U x y) := by ipra_table hx hy [body]
 
 theorem weighted_vectors (src : Γ ⊢[PRAAx] tableBounds p a L (succ d) U X N) :
     Γ ⊢[PRAAx] weightedTail p a (vectors L U X N) X zero N d := by

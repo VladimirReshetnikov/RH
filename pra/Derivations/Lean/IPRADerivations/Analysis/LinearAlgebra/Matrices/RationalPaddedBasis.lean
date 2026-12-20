@@ -18,7 +18,7 @@ open LeanProofs.IPRA.Foundations.SequenceComposition (add_lt_left)
 open LeanProofs.IPRA.Foundations.FiniteSetCoproducts (monus_lt)
 open LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalReferenceGram (rank_of_left)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalFiberVandermonde (table table_lookup subst_table)
+open GaussianRationalFiberVandermonde (table subst_table)
 open GaussianRationalRankNullityCriterion (rank)
 open GaussianRationalRowElimination (shape)
 open RationalBlockMatrices
@@ -50,8 +50,7 @@ ipra_subst completed [subst_vcatMat, subst_hcatMat, subst_zeroMat, subst_units]
 private theorem units_at (r : PTm n) (hi : Γ ⊢[PRAAx] lt i v) (hj : Γ ⊢[PRAAx] lt j v) :
     Γ ⊢[PRAAx] cell (units r v) i j ≐ condVal (isLt j r) scalarZero
       (condVal (isEq i j) scalarOne scalarZero) := by
-  refine (table_lookup tailBody v v r i j hi hj).eqTrans ?_
-  ipra_eval [tailBody, subst_condVal, subst_isLt, subst_isEq, subst_scalarZero, subst_scalarOne]
+  ipra_table hi hj [tailBody, subst_condVal, subst_isLt, subst_isEq, subst_scalarZero, subst_scalarOne]
 
 theorem top (B v : PTm n) (hi : Γ ⊢[PRAAx] lt i X) (hj : Γ ⊢[PRAAx] lt j r)
     (hr : Γ ⊢[PRAAx] le r v) :

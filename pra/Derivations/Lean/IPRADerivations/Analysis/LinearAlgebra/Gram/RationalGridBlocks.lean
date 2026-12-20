@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.TableLookupTactic
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockSchur
 
 /-! # Assembly of a square grid from a row-major list of blocks
@@ -12,7 +13,7 @@ namespace LeanProofs.IPRA.Analysis.RationalGrid
 
 open_ipra
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalFiberVandermonde (table table_lookup subst_table)
+open GaussianRationalFiberVandermonde (table subst_table)
 open RationalArgmin (subst_rationalEq)
 open RationalBlockSchur (blk subst_blk blk_at)
 open RationalDivision (rationalEq_of_eq)
@@ -36,10 +37,7 @@ theorem assemble_at (F : PTm 2) (N h x i j : PTm n)
     (hi : Γ ⊢[PRAAx] lt i (N*h)) (hj : Γ ⊢[PRAAx] lt j (N*h)) :
     Γ ⊢[PRAAx] cell (assemble F N h x) i j ≐
       cell (inst2 F (N * quo i h + quo j h) x) (rem i h) (rem j h) := by
-  refine (table_lookup (body F) (N*h) (N*h) (pairT N (pairT h x)) i j hi hj).eqTrans ?_
-  simp only [body,subst_cell,subst_inst2,PTm.subst_add,PTm.subst_mul,rem,quo,subst_ap2,
-    subst_fstT,subst_sndT,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two]
-  ipra_rw* [fst_pair,snd_pair] using [subst_cell,subst_inst2]
+  ipra_table hi hj [body, subst_cell, subst_inst2, rem, quo]
 
 theorem read_cell (F : PTm 2) (x h : PTm n) (hi : Γ ⊢[PRAAx] lt i N) (hj : Γ ⊢[PRAAx] lt j N)
     (ha : Γ ⊢[PRAAx] lt a h) (hb : Γ ⊢[PRAAx] lt b h) :

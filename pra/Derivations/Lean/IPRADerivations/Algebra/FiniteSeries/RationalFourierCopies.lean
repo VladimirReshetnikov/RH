@@ -1,7 +1,7 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.TableLookupTactic
 import IPRADerivations.Algebra.FiniteSeries.FourierEntries
 import IPRADerivations.Algebra.FiniteSeries.CoordinateCopies
 import IPRADerivations.Foundations.DivisionBounds
-import IPRADerivations.Analysis.Polynomials.Elimination.Vandermonde.GaussianRationalFiberVandermonde
 
 /-! # Disjoint copies of a Fourier matrix over the rational cyclic algebra
 
@@ -18,7 +18,7 @@ open_ipra
 open LeanProofs.IPRA.Algebra.FiniteAlgebra
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open LeanProofs.IPRA.Analysis.GaussianRationalFiberVandermonde (table subst_table table_lookup)
+open LeanProofs.IPRA.Analysis.GaussianRationalFiberVandermonde (table subst_table)
 open LeanProofs.IPRA.Analysis.RationalArithmetic (select subst_select)
 open LeanProofs.IPRA.Analysis.RationalArithmetic (select_one select_zero)
 open LeanProofs.IPRA.Foundations.DivisionBounds (rectangle_bounds rem_lt)
@@ -46,8 +46,7 @@ ipra_subst rationalFourierCopies [subst_table]
 theorem rational_copies_at (m t K a w i j : PTm n)
     (hi : Γ ⊢[PRAAx] lt i (w*m)) (hj : Γ ⊢[PRAAx] lt j (t*w)) :
     Γ ⊢[PRAAx] entry (entry (rationalFourierCopies m t K a w) i) j ≐ rationalCopyCell m K a w i j := by
-  refine (table_lookup copyBody _ _ (pairT (pairT m K) (pairT a w)) i j hi hj).eqTrans ?_
-  ipra_eval [copyBody,subst_rationalCopyCell]
+  ipra_table hi hj [copyBody, subst_rationalCopyCell]
 
 theorem copy_matrix_entry [Coefficients] (q F t m w M i j : PTm n)
     (hi : Γ ⊢[PRAAx] lt i (w*m)) (hj : Γ ⊢[PRAAx] lt j (t*w)) :

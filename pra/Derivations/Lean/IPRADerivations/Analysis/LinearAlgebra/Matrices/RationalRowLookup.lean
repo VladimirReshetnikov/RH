@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.TableLookupTactic
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalStarAlgebraTraceForm
 import IPRADerivations.Core.LogicTactics
 
@@ -12,7 +13,7 @@ namespace LeanProofs.IPRA.Analysis.RationalRowLookup
 open_ipra
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalFiberVandermonde (table subst_table table_lookup)
+open GaussianRationalFiberVandermonde (table subst_table)
 open RationalAlgebra (multiply_congr)
 open RationalArgmin (rationalEq)
 open RationalDivision (rationalEq_trans rationalEq_symm rationalEq_of_eq)
@@ -32,10 +33,7 @@ ipra_subst rows [subst_table,subst_pairT]
 
 theorem rows_at (F A : PTm n) (hi : Γ ⊢[PRAAx] lt i r) (hj : Γ ⊢[PRAAx] lt j k) :
     Γ ⊢[PRAAx] cell (rows F A r k) i j ≐ cell A (entry F i) j := by
-  refine (table_lookup body r k (pairT A F) i j hi hj).eqTrans ?_
-  simp only [body,subst_cell,subst_entry,subst_fstT,subst_sndT,Syn.subst_var,
-    Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two]
-  ipra_rw [fst_pair A F,snd_pair A F] using [subst_cell,subst_entry]
+  ipra_table hi hj [body, subst_cell, subst_entry]
 
 theorem product_at (F A B k : PTm n) (hi : Γ ⊢[PRAAx] lt i r)
     (valid : Γ ⊢[PRAAx] lt (entry F i) m) (hj : Γ ⊢[PRAAx] lt j b) :

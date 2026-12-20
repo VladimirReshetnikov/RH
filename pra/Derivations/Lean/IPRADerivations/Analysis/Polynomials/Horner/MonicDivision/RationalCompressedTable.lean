@@ -11,7 +11,7 @@ namespace LeanProofs.IPRA.Analysis.RationalScalarRows
 
 open_ipra
 open GaussianPolynomialDeterminantTerms (cell)
-open GaussianRationalFiberVandermonde (table table_lookup)
+open GaussianRationalFiberVandermonde (table)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -27,8 +27,7 @@ ipra_subst compressedTable
 
 theorem compressed_at (F m A h k e d i j : PTm n) (hi : Γ ⊢[PRAAx] lt i h) (hj : Γ ⊢[PRAAx] lt j k) :
     Γ ⊢[PRAAx] cell (compressedTable F m A h k e d) i j ≐ compress F m (cell A i j) e d := by
-  refine (table_lookup compressedBody h k (pairT (pairT F m) (pairT A (pairT e d))) i j hi hj).eqTrans ?_
-  ipra_eval [compressedBody]
+  ipra_table hi hj [compressedBody]
 
 #print axioms compressed_at
 

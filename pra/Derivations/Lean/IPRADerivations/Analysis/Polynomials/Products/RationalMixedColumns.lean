@@ -16,7 +16,7 @@ namespace LeanProofs.IPRA.Analysis.RationalMixedColumns
 
 open_ipra
 open GaussianPolynomialDeterminantTerms (cell)
-open GaussianRationalFiberVandermonde (table table_lookup)
+open GaussianRationalFiberVandermonde (table)
 open RationalArithmetic (select select_one select_zero)
 open RationalGraphColumns (changeTable)
 open RationalPolynomialPadding (pad)
@@ -45,8 +45,7 @@ private theorem mixed_at (A B X h k l d t i : PTm n)
     Γ ⊢[PRAAx] cell (mixed A B X h k l d) t i ≐
       mixedCell A (pad (changeTable A B h k k d) d h k) X d k t i := by
   let C := pad (changeTable A B h k k d) d h k
-  refine (table_lookup mixedBody h l (pairT (pairT A C) (pairT X (pairT d k))) t i ht hi).eqTrans ?_
-  ipra_eval [mixedBody]
+  ipra_table ht hi [mixedBody]
 
 theorem mixed_short (A B X h k l d t i : PTm n)
     (ht : Γ ⊢[PRAAx] lt t h) (hi : Γ ⊢[PRAAx] lt i k) (hk : Γ ⊢[PRAAx] le k l) :
