@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.AntitoneBits
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixProducts
 import IPRADerivations.Core.Chain
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixQuotient
@@ -49,13 +50,11 @@ open_ipra
 open RationalDeterminantValuation (det_val_split_mul)
 open LeanProofs.IPRA
   (one two inst2 subst_inst2 congrInst2 sumF sum_zero sum_succ' sum_congr_bounded sum_add addBody
-   inst2_addBody term_le_sum sum_le_params sum_one_body sum_zero_of_bounded)
+   inst2_addBody term_le_sum sum_le_params sum_zero_of_bounded)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs subst_zabs)
 open LeanProofs.IPRA.Foundations.MasterCertificate (sequence entry subst_sequence subst_entry sequence_decode)
-open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula formula_subst)
-open LeanProofs.IPRA.Foundations.BoundedSyntaxInduction (induction_of_formula)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
 open RationalGaussianEmbedding
@@ -1386,283 +1385,7 @@ private theorem eq_zero_of_mul_nonzero {a b : PTm n} (hb : Γ ⊢[PRAAx] nonzero
     rationalEq_of_eq (multiply_zero_left (reciprocal b))
   exact ipra_chain rationalEq_trans [hrec, hm, hz]
 
-private theorem formula_le {m : ℕ} (s t : PTm m) : formula (BFm.le s t) = le s t := rfl
-
-private def antitoneInvB {m : ℕ} (f : PTm 2) (M x k : PTm m) : BFm m :=
-  let r := ap2 (sumF f) k x
-  .imp (BFm.le k M)
-    (.and (BFm.le r k)
-      (.and (.all r (.eq (inst2 f (var 0) (Syn.shift x)) one))
-        (.all k (.imp (BFm.le (Syn.shift r) (var 0)) (.eq (inst2 f (var 0) (Syn.shift x)) zero)))))
-
-private def antitoneInvFm (f : PTm 2) (M x k : PTm n) : Fm PTm n :=
-  formula (antitoneInvB f M x k)
-
-@[simp] private theorem subst_antitoneInvFm {l : ℕ} (σ : Fin n → PTm l)
-    (f : PTm 2) (M x k : PTm n) :
-    (antitoneInvFm f M x k).subst σ =
-      antitoneInvFm f (Syn.subst σ M) (Syn.subst σ x) (Syn.subst σ k) := by
-  simp only [antitoneInvFm, ← formula_subst, antitoneInvB, BFm.subst, BFm.le,
-    subst_ap2, subst_inst2, PTm.subst_monus, ConciseIPRA.PTm.subst_zero, subst_one,
-    Syn.subst_var, Syn.up_zero, RationalMatrixAlgebra.subst_up_shift]
-
-/-- Summing a `{0, 1}`-valued antitone bounded predicate computes a sharp cutoff prefix `r ≤ m`:
-every `j < r` evaluates to `1`, and every `j` with `r ≤ j < m` evaluates to `0`. -/
-theorem antitone_bool_sum_prefix (f : PTm 2) (m x : PTm n)
-    (h01 : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift m) ⟶
-      (inst2 f (var 0) (Syn.shift x) ≐ zero ⋎ inst2 f (var 0) (Syn.shift x) ≐ one)))
-    (hanti : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift m) ⟶
-      .all (lt (var 0) (Syn.shift (Syn.shift m)) ⟶
-        le (var 1) (var 0) ⟶
-        le (inst2 f (var 0) (Syn.shift (Syn.shift x)))
-          (inst2 f (var 1) (Syn.shift (Syn.shift x)))))) :
-    let r := ap2 (sumF f) m x
-    Γ ⊢[PRAAx] le r m ⋏
-      .all (lt (var 0) (Syn.shift r) ⟶ inst2 f (var 0) (Syn.shift x) ≐ one) ⋏
-      .all (lt (var 0) (Syn.shift m) ⟶ le (Syn.shift r) (var 0) ⟶
-        inst2 f (var 0) (Syn.shift x) ≐ zero) := by
-  intro r
-  let m₁ := Syn.shift m; let x₁ := Syn.shift x
-  let B := antitoneInvB f m₁ x₁ (var 0)
-  have hall : Γ ⊢[PRAAx] .all (formula B) := by
-    refine induction_of_formula B (rfl : formula B = antitoneInvFm f m₁ x₁ (var 0)) ?_ ?_
-    · change Γ ⊢[PRAAx] (antitoneInvFm f m₁ x₁ (var 0)).subst (Syn.inst zero)
-      rw [subst_antitoneInvFm]
-      simp only [m₁, x₁, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
-      dsimp only [antitoneInvFm, antitoneInvB, formula, BFm.le]
-      refine .impI ?_
-      let Δ₀ := le zero m :: Γ
-      have hr0 : Δ₀ ⊢[PRAAx] ap2 (sumF f) zero x ≐ zero := sum_zero f x
-      refine .andI (le_congr hr0.eqSymm (.eqRefl zero) (le_refl zero))
-        (.andI (.allI (.impI ?_)) (.allI (.impI (.impI ?_))))
-      · have hlt : (lt (var 0) (Syn.shift (ap2 (sumF f) zero x)) :: Δ₀.map Fm.shift) ⊢[PRAAx]
-            lt (var 0) (ap2 (sumF f) zero (Syn.shift x)) := by
-          simpa only [Syn.shift, subst_ap2, ConciseIPRA.PTm.subst_zero] using
-            (Prf.hyp0 : (lt (var 0) (Syn.shift (ap2 (sumF f) zero x)) :: Δ₀.map Fm.shift) ⊢[PRAAx] _)
-        exact .botE _ (lt_irrefl zero Fm.bot (lt_of_le_of_lt (zero_le (var 0))
-          (lt_congr (.eqRefl (var 0)) (sum_zero f (Syn.shift x)) hlt)))
-      · have hlt : (le (Syn.shift (ap2 (sumF f) zero x)) (var 0) :: lt (var 0) (Syn.shift zero) :: Δ₀.map Fm.shift) ⊢[PRAAx]
-            lt (var 0) zero := by
-          simpa only [Syn.shift, ConciseIPRA.PTm.subst_zero] using
-            (Prf.hyp1 : (le (Syn.shift (ap2 (sumF f) zero x)) (var 0) :: lt (var 0) (Syn.shift zero) :: Δ₀.map Fm.shift) ⊢[PRAAx] _)
-        exact .botE _ (lt_irrefl zero Fm.bot (lt_of_le_of_lt (zero_le (var 0)) hlt))
-    · have hrepl : ∀ t : PTm n, Syn.subst (Syn.repl (succ (var 0))) (Syn.shift t) = Syn.shift t := by
-        intro t
-        calc
-          Syn.subst (Syn.repl (succ (var 0))) (Syn.shift t) =
-              Syn.subst (fun i => Syn.repl (succ (var 0)) i.succ) t := Syn.subst_shift _ t
-          _ = Syn.shift t := by simp [Syn.repl, Syn.shift]
-      have hstep : (antitoneInvFm f m₁ x₁ (var 0) :: Γ.map Fm.shift) ⊢[PRAAx]
-          antitoneInvFm f m₁ x₁ (succ (var 0)) := by
-        refine .impI ?_
-        let Δ := le (succ (var 0)) m₁ :: antitoneInvFm f m₁ x₁ (var 0) :: Γ.map Fm.shift
-        have hltm : Δ ⊢[PRAAx] lt (var 0) m₁ := Prf.hyp0
-        have hlem : Δ ⊢[PRAAx] le (var 0) m₁ := le_of_lt hltm
-        have hih_raw : Δ ⊢[PRAAx] le (var 0) m₁ ⟶
-            le (ap2 (sumF f) (var 0) x₁) (var 0) ⋏
-              .all (lt (var 0) (Syn.shift (ap2 (sumF f) (var 0) x₁)) ⟶
-                inst2 f (var 0) (Syn.shift x₁) ≐ one) ⋏
-              .all (lt (var 0) (Syn.shift (var 0)) ⟶
-                le (Syn.shift (ap2 (sumF f) (var 0) x₁)) (var 0) ⟶
-                inst2 f (var 0) (Syn.shift x₁) ≐ zero) := Prf.hyp1
-        have hih := Prf.impE hih_raw hlem
-        have h01₁ : Δ ⊢[PRAAx] .all (lt (var 0) (Syn.shift m₁) ⟶
-            (inst2 f (var 0) (Syn.shift x₁) ≐ zero ⋎ inst2 f (var 0) (Syn.shift x₁) ≐ one)) := by
-          simpa only [Δ, m₁, x₁, Fm.shift, Fm.subst_all, Fm.subst_imp, Fm.subst_or, Fm.subst_eq,
-            subst_lt, subst_inst2, ConciseIPRA.PTm.subst_zero, subst_one, Syn.subst_var,
-            Syn.up_zero, RationalMatrixAlgebra.subst_up_shift, subst_succ_eq_shift] using
-            h01.shift.wk.wk
-        have hanti₁ : Δ ⊢[PRAAx] .all (lt (var 0) (Syn.shift m₁) ⟶
-            .all (lt (var 0) (Syn.shift (Syn.shift m₁)) ⟶ le (var 1) (var 0) ⟶
-              le (inst2 f (var 0) (Syn.shift (Syn.shift x₁)))
-                (inst2 f (var 1) (Syn.shift (Syn.shift x₁))))) := by
-          simpa only [Δ, m₁, x₁, Fm.shift, Fm.subst_all, Fm.subst_imp, subst_lt, subst_le,
-            subst_inst2, Syn.subst_var, Syn.up_zero, RationalMatrixAlgebra.subst_up_shift,
-            Syn.up_one, Syn.shift_var, Fin.succ_zero_eq_one, subst_succ_eq_shift] using hanti.shift.wk.wk
-        have hfk01 : Δ ⊢[PRAAx] inst2 f (var 0) x₁ ≐ zero ⋎ inst2 f (var 0) x₁ ≐ one := by
-          have hallE : Δ ⊢[PRAAx] lt (var 0) m₁ ⟶
-              (inst2 f (var 0) x₁ ≐ zero ⋎ inst2 f (var 0) x₁ ≐ one) := by
-            simpa only [Fm.subst_imp, Fm.subst_or, Fm.subst_eq, subst_lt, subst_inst2,
-              ConciseIPRA.PTm.subst_zero, subst_one, Syn.subst_var, Syn.inst_zero,
-              Syn.subst_inst_shift] using h01₁.allE (var 0)
-          exact .impE hallE hltm
-        let rk := ap2 (sumF f) (var 0) x₁
-        let rk' := ap2 (sumF f) (succ (var 0)) x₁
-        have hsuccEq : Δ ⊢[PRAAx] rk' ≐ rk + inst2 f (var 0) x₁ := sum_succ' f (var 0) x₁
-        refine .orE hfk01 ?_ ?_
-        · let Δ0 := (inst2 f (var 0) x₁ ≐ zero) :: Δ
-          have heq_r : Δ0 ⊢[PRAAx] rk' ≐ rk :=
-            hsuccEq.wk.eqTrans ((congrAdd (.eqRefl rk) Prf.hyp0).eqTrans (add_zero rk))
-          have hle_succ : Δ0 ⊢[PRAAx] le rk' (succ (var 0)) :=
-            le_congr heq_r.eqSymm (.eqRefl (succ (var 0)))
-              (le_trans hih.andE₁.wk (le_succ_self (var 0)))
-          have hp1 : Δ0 ⊢[PRAAx] .all (lt (var 0) (Syn.shift rk') ⟶
-              inst2 f (var 0) (Syn.shift x₁) ≐ one) := by
-            refine .allI (.impI ?_)
-            let Δj := lt (var 0) (Syn.shift rk') :: Δ0.map Fm.shift
-            have hlt_rk : Δj ⊢[PRAAx] lt (var 0) (Syn.shift rk) :=
-              lt_congr (.eqRefl (var 0)) heq_r.shift.wk Prf.hyp0
-            have hallE : Δj ⊢[PRAAx] lt (var 0) (Syn.shift rk) ⟶
-                inst2 f (var 0) (Syn.shift x₁) ≐ one := by
-              simpa only [Δj, Fm.shift, Fm.subst_all, Fm.subst_imp, Fm.subst_eq, subst_lt,
-                subst_inst2, subst_one, Syn.subst_var, Syn.up_zero,
-                RationalMatrixAlgebra.subst_up_shift, Syn.inst_zero, Syn.subst_inst_shift,
-                subst_succ_eq_shift] using (hih.andE₂.andE₁.wk : Δ0 ⊢[PRAAx] _).shift.wk.allE (var 0)
-            exact .impE hallE hlt_rk
-          have hp2 : Δ0 ⊢[PRAAx] .all (lt (var 0) (Syn.shift (succ (var 0))) ⟶
-              le (Syn.shift rk') (var 0) ⟶ inst2 f (var 0) (Syn.shift x₁) ≐ zero) := by
-            refine .allI (.impI (.impI ?_))
-            let Δj := le (Syn.shift rk') (var 0) :: lt (var 0) (Syn.shift (succ (var 0))) :: Δ0.map Fm.shift
-            have hlt_s : Δj ⊢[PRAAx] lt (var 0) (succ (Syn.shift (var 0))) := Prf.hyp1
-            have hlerk : Δj ⊢[PRAAx] le (Syn.shift rk) (var 0) :=
-              le_congr heq_r.shift.wk.wk (.eqRefl (var 0)) Prf.hyp0
-            refine .orE (Order.lt_succ_cases hlt_s) ?_ ?_
-            · have hallE : (lt (var 0) (Syn.shift (var 0)) :: Δj) ⊢[PRAAx]
-                  lt (var 0) (Syn.shift (var 0)) ⟶ le (Syn.shift rk) (var 0) ⟶
-                  inst2 f (var 0) (Syn.shift x₁) ≐ zero := by
-                have hs : Δ0 ⊢[PRAAx] .all (lt (var 0) (Syn.shift (var 0)) ⟶
-                    le (Syn.shift rk) (var 0) ⟶ inst2 f (var 0) (Syn.shift x₁) ≐ zero) :=
-                  hih.andE₂.andE₂.wk
-                simpa only [Fm.shift, Fm.subst_all, Fm.subst_imp, Fm.subst_eq, subst_lt, subst_le,
-                  subst_inst2, ConciseIPRA.PTm.subst_zero, Syn.subst_var, Syn.up_zero,
-                  RationalMatrixAlgebra.subst_up_shift, Syn.inst_zero, Syn.subst_inst_shift,
-                  subst_succ_eq_shift, Syn.up_one, Syn.shift_var, Syn.inst_succ, Fin.succ_zero_eq_one] using
-                  hs.shift.wk.wk.wk.allE (var 0)
-              exact .impE (.impE hallE Prf.hyp0) hlerk.wk
-            · have hfk : (((var 0 : PTm (n + 2)) ≐ Syn.shift (var 0)) :: Δj) ⊢[PRAAx]
-                  inst2 f (var 0) (Syn.shift x₁) ≐ inst2 f (Syn.shift (var 0)) (Syn.shift x₁) := by
-                ipra_congr (inst2 f (var 0) (var 1) : PTm 2)
-                  with [Prf.hyp0, .eqRefl (Syn.shift x₁)] using [subst_inst2]
-              have hfkz : (((var 0 : PTm (n + 2)) ≐ Syn.shift (var 0)) :: Δj) ⊢[PRAAx]
-                  inst2 f (Syn.shift (var 0)) (Syn.shift x₁) ≐ zero := by
-                simpa only [Fm.shift, Fm.subst_eq, subst_inst2, ConciseIPRA.PTm.subst_zero,
-                  Syn.subst_var, subst_succ_eq_shift, Syn.shift_var, Fin.succ_zero_eq_one] using
-                  (Prf.hyp0 : Δ0 ⊢[PRAAx] inst2 f (var 0) x₁ ≐ zero).shift.wk.wk.wk
-              exact hfk.eqTrans hfkz
-          exact .andI hle_succ (.andI hp1 hp2)
-        · let Δ1 := (inst2 f (var 0) x₁ ≐ one) :: Δ
-          have hAllPrev : Δ1 ⊢[PRAAx] .all (lt (var 0) (Syn.shift (var 0)) ⟶
-              inst2 f (var 0) (Syn.shift x₁) ≐ one) := by
-            refine .allI (.impI ?_)
-            let Δj := lt (var 0) (Syn.shift (var 0)) :: Δ1.map Fm.shift
-            have hk_lt_m : Δj ⊢[PRAAx] lt (Syn.shift (var 0)) (Syn.shift m₁) := by
-              simpa only [Fm.shift, subst_lt, Syn.subst_var, subst_succ_eq_shift, Syn.shift_var,
-                Fin.succ_zero_eq_one] using (hltm.wk : Δ1 ⊢[PRAAx] _).shift.wk
-            have hj_lt_m : Δj ⊢[PRAAx] lt (var 0) (Syn.shift m₁) := Order.lt_trans Prf.hyp0 hk_lt_m
-            have hj_le_k : Δj ⊢[PRAAx] le (var 0) (Syn.shift (var 0)) := le_of_lt Prf.hyp0
-            have hanti_j1 : Δj ⊢[PRAAx] .all (lt (var 0) (Syn.shift (Syn.shift m₁)) ⟶
-                le (var 1) (var 0) ⟶
-                le (inst2 f (var 0) (Syn.shift (Syn.shift x₁)))
-                  (inst2 f (var 1) (Syn.shift (Syn.shift x₁)))) := by
-              have h1 : Δj ⊢[PRAAx] lt (var 0) (Syn.shift m₁) ⟶
-                  .all (lt (var 0) (Syn.shift (Syn.shift m₁)) ⟶ le (var 1) (var 0) ⟶
-                    le (inst2 f (var 0) (Syn.shift (Syn.shift x₁)))
-                      (inst2 f (var 1) (Syn.shift (Syn.shift x₁)))) := by
-                simpa only [Fm.shift, Fm.subst_all, Fm.subst_imp, subst_lt, subst_le, subst_inst2,
-                  Syn.subst_var, Syn.up_zero, RationalMatrixAlgebra.subst_up_shift, Syn.inst_zero,
-                  Syn.subst_inst_shift, Syn.up_one, subst_succ_eq_shift,
-                  Syn.shift_var, Fin.succ_zero_eq_one] using (hanti₁.wk : Δ1 ⊢[PRAAx] _).shift.wk.allE (var 0)
-              exact .impE h1 hj_lt_m
-            have hle_j : Δj ⊢[PRAAx] le (inst2 f (Syn.shift (var 0)) (Syn.shift x₁))
-                (inst2 f (var 0) (Syn.shift x₁)) := by
-              have h2 : Δj ⊢[PRAAx] lt (Syn.shift (var 0)) (Syn.shift m₁) ⟶
-                  le (var 0) (Syn.shift (var 0)) ⟶
-                  le (inst2 f (Syn.shift (var 0)) (Syn.shift x₁)) (inst2 f (var 0) (Syn.shift x₁)) := by
-                simpa only [Fm.subst_imp, subst_lt, subst_le, subst_inst2, Syn.subst_var,
-                  Syn.inst_zero, Syn.subst_inst_shift, Syn.inst_one, subst_succ_eq_shift] using
-                  hanti_j1.allE (Syn.shift (var 0))
-              exact .impE (.impE h2 hk_lt_m) hj_le_k
-            have hfk1 : Δj ⊢[PRAAx] inst2 f (Syn.shift (var 0)) (Syn.shift x₁) ≐ one := by
-              simpa only [Fm.shift, Fm.subst_eq, subst_inst2, subst_one, Syn.subst_var,
-                subst_succ_eq_shift, Syn.shift_var, Fin.succ_zero_eq_one] using
-                (Prf.hyp0 : Δ1 ⊢[PRAAx] inst2 f (var 0) x₁ ≐ one).shift.wk
-            have h1le : Δj ⊢[PRAAx] le one (inst2 f (var 0) (Syn.shift x₁)) :=
-              le_congr hfk1 (.eqRefl _) hle_j
-            have h01j : Δj ⊢[PRAAx] inst2 f (var 0) (Syn.shift x₁) ≐ zero ⋎
-                inst2 f (var 0) (Syn.shift x₁) ≐ one := by
-              have h3 : Δj ⊢[PRAAx] lt (var 0) (Syn.shift m₁) ⟶
-                  (inst2 f (var 0) (Syn.shift x₁) ≐ zero ⋎
-                    inst2 f (var 0) (Syn.shift x₁) ≐ one) := by
-                simpa only [Fm.shift, Fm.subst_all, Fm.subst_imp, Fm.subst_or, Fm.subst_eq,
-                  subst_lt, subst_inst2, ConciseIPRA.PTm.subst_zero, subst_one, Syn.subst_var,
-                  Syn.up_zero, RationalMatrixAlgebra.subst_up_shift, Syn.inst_zero,
-                  Syn.subst_inst_shift, subst_succ_eq_shift] using
-                  (h01₁.wk : Δ1 ⊢[PRAAx] _).shift.wk.allE (var 0)
-              exact .impE h3 hj_lt_m
-            exact .orE h01j
-              (.botE _ (lt_irrefl zero Fm.bot (le_congr (.eqRefl one) Prf.hyp0 h1le.wk)))
-              Prf.hyp0
-          have hr_eq : Δ1 ⊢[PRAAx] rk ≐ var 0 := by
-            have hcb := sum_congr_bounded (Γ := Δ1) f (one : PTm 2) x₁ x₁ (var 0) (by
-              refine .allI (.impI ?_)
-              have hallE : (lt (var 0) (Syn.shift (var 0)) :: Δ1.map Fm.shift) ⊢[PRAAx]
-                  lt (var 0) (Syn.shift (var 0)) ⟶ inst2 f (var 0) (Syn.shift x₁) ≐ one := by
-                simpa only [Fm.shift, Fm.subst_all, Fm.subst_imp, Fm.subst_eq, subst_lt,
-                  subst_inst2, subst_one, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift,
-                  Syn.up_zero, RationalMatrixAlgebra.subst_up_shift, subst_succ_eq_shift,
-                  Syn.up_one, Syn.shift_var, Syn.inst_succ, Fin.succ_zero_eq_one] using
-                  hAllPrev.shift.wk.allE (var 0)
-              have hone : inst2 (one : PTm 2) (var 0) (Syn.shift x₁) = one := subst_one _
-              rw [hone]
-              exact Prf.impE hallE Prf.hyp0)
-            exact hcb.eqTrans (sum_one_body (var 0) x₁)
-          have hr'_eq : Δ1 ⊢[PRAAx] rk' ≐ succ (var 0) := by
-            refine hsuccEq.wk.eqTrans ((congrAdd hr_eq Prf.hyp0).eqTrans ?_)
-            apply deriveNat
-            simp only [one, Q.mk_add, Q.mk_succ, Q.mk_zero, map_add, map_one, map_zero]
-            ring
-          have hle_succ : Δ1 ⊢[PRAAx] le rk' (succ (var 0)) :=
-            le_congr hr'_eq.eqSymm (.eqRefl _) (le_refl (succ (var 0)))
-          have hp1 : Δ1 ⊢[PRAAx] .all (lt (var 0) (Syn.shift rk') ⟶
-              inst2 f (var 0) (Syn.shift x₁) ≐ one) := by
-            refine .allI (.impI ?_)
-            let Δj := lt (var 0) (Syn.shift rk') :: Δ1.map Fm.shift
-            have hlt_s : Δj ⊢[PRAAx] lt (var 0) (succ (Syn.shift (var 0))) :=
-              lt_congr (.eqRefl (var 0))
-                (by simpa only [Fm.shift, Fm.subst_eq, subst_succ_eq_shift, ConciseIPRA.PTm.shift_succ]
-                  using hr'_eq.shift.wk)
-                Prf.hyp0
-            refine .orE (Order.lt_succ_cases hlt_s) ?_ ?_
-            · have hallE : (lt (var 0) (Syn.shift (var 0)) :: Δj) ⊢[PRAAx]
-                  lt (var 0) (Syn.shift (var 0)) ⟶ inst2 f (var 0) (Syn.shift x₁) ≐ one := by
-                simpa only [Fm.shift, Fm.subst_all, Fm.subst_imp, Fm.subst_eq, subst_lt,
-                  subst_inst2, subst_one, Syn.subst_var, Syn.up_zero,
-                  RationalMatrixAlgebra.subst_up_shift, Syn.inst_zero, Syn.subst_inst_shift,
-                  subst_succ_eq_shift, Syn.up_one, Syn.shift_var, Syn.inst_succ, Fin.succ_zero_eq_one] using
-                  hAllPrev.shift.wk.wk.allE (var 0)
-              exact .impE hallE Prf.hyp0
-            · have hfk : (((var 0 : PTm (n + 2)) ≐ Syn.shift (var 0)) :: Δj) ⊢[PRAAx]
-                  inst2 f (var 0) (Syn.shift x₁) ≐ inst2 f (Syn.shift (var 0)) (Syn.shift x₁) := by
-                ipra_congr (inst2 f (var 0) (var 1) : PTm 2)
-                  with [Prf.hyp0, .eqRefl (Syn.shift x₁)] using [subst_inst2]
-              have hfk1 : (((var 0 : PTm (n + 2)) ≐ Syn.shift (var 0)) :: Δj) ⊢[PRAAx]
-                  inst2 f (Syn.shift (var 0)) (Syn.shift x₁) ≐ one := by
-                simpa only [Fm.shift, Fm.subst_eq, subst_inst2, subst_one, Syn.subst_var,
-                  subst_succ_eq_shift, Syn.shift_var, Fin.succ_zero_eq_one] using
-                  (Prf.hyp0 : Δ1 ⊢[PRAAx] inst2 f (var 0) x₁ ≐ one).shift.wk.wk
-              exact hfk.eqTrans hfk1
-          have hp2 : Δ1 ⊢[PRAAx] .all (lt (var 0) (Syn.shift (succ (var 0))) ⟶
-              le (Syn.shift rk') (var 0) ⟶ inst2 f (var 0) (Syn.shift x₁) ≐ zero) := by
-            refine .allI (.impI (.impI ?_))
-            let Δj := le (Syn.shift rk') (var 0) :: lt (var 0) (Syn.shift (succ (var 0))) :: Δ1.map Fm.shift
-            have hs_le : Δj ⊢[PRAAx] le (succ (Syn.shift (var 0))) (var 0) :=
-              le_congr
-                (by simpa only [Fm.shift, Fm.subst_eq, subst_succ_eq_shift, ConciseIPRA.PTm.shift_succ]
-                  using hr'_eq.shift.wk.wk)
-                (.eqRefl (var 0)) Prf.hyp0
-            have hj_lt : Δj ⊢[PRAAx] lt (var 0) (succ (Syn.shift (var 0))) := Prf.hyp1
-            exact .botE _ (lt_irrefl (var 0) Fm.bot (lt_of_lt_of_le hj_lt hs_le))
-          exact .andI hle_succ (.andI hp1 hp2)
-      change (antitoneInvFm f m₁ x₁ (var 0) :: Γ.map Fm.shift) ⊢[PRAAx]
-        (antitoneInvFm f m₁ x₁ (var 0)).subst (Syn.repl (succ (var 0)))
-      simpa only [m₁, x₁, subst_antitoneInvFm, hrepl m, hrepl x, Syn.subst_var, Syn.repl,
-        Fin.cases_zero] using hstep
-  have hit := hall.allE m
-  have hit' : Γ ⊢[PRAAx] antitoneInvFm f m x m := by
-    change Γ ⊢[PRAAx] (antitoneInvFm f m₁ x₁ (var 0)).subst (Syn.inst m) at hit
-    simpa only [m₁, x₁, subst_antitoneInvFm, Syn.subst_var, Syn.inst_zero,
-      Syn.subst_inst_shift] using hit
-  simpa only [antitoneInvFm, formula, antitoneInvB, formula_le, r] using Prf.impE hit' (le_refl m)
+export LeanProofs.IPRA.Foundations.AntitoneBits (antitone_bool_sum_prefix)
 
 /-- Projection off the image of split inclusion `Q₀` along left inverse `P₀`:
 `projCompl Q₀ P₀ B₀ := B₀ - Q₀ (P₀ B₀)`. -/
@@ -3039,76 +2762,23 @@ private theorem smithDiagExpBody_at (p S j : PTm n) :
 `∑_{i < M} minNat (f(i, x)) B = ∑_{k < B} #{i < M : f(i, x) ≥ k + 1}`. -/
 theorem sum_min_eq_sum_layerCount (f : PTm 2) (M x B : PTm n) :
     Γ ⊢[PRAAx] ap2 (sumF (truncBody f)) M (pairT x B) ≐ layerCountSum f M x B := by
-  let invB : BFm (n + 1) :=
-    .eq (ap2 (sumF (truncBody f)) (Syn.shift M) (pairT (Syn.shift x) (var 0)))
-      (layerCountSum f (Syn.shift M) (Syn.shift x) (var 0))
-  have hall : Γ ⊢[PRAAx] .all (formula invB) := by
-    refine induction_of_formula invB (rfl : formula invB =
-        (ap2 (sumF (truncBody f)) (Syn.shift M) (pairT (Syn.shift x) (var 0)) ≐
-          layerCountSum f (Syn.shift M) (Syn.shift x) (var 0))) ?_ ?_
-    · simp only [invB, formula, BFm.eq, Fm.subst_eq, subst_ap2, subst_pairT, subst_layerCountSum,
-        ConciseIPRA.PTm.subst_zero, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
-      have hL0 : Γ ⊢[PRAAx] ap2 (sumF (truncBody f)) M (pairT x zero) ≐ zero := by
-        refine sum_zero_of_bounded (truncBody f) (pairT x zero) M (.allI (.impI ?_))
-        have h1 := truncBody_at (Γ := lt (var 0) (Syn.shift M) :: Γ.map Fm.shift)
-          f (var 0) (Syn.shift x) zero
-        simpa only [Fm.shift, Syn.shift, subst_pairT, ConciseIPRA.PTm.subst_zero] using
-          h1.eqTrans (minNat_zero_right _)
-      have hR0 : Γ ⊢[PRAAx] layerCountSum f M x zero ≐ zero :=
-        sum_zero (layerCountBody f) (pairT M x)
-      exact hL0.eqTrans hR0.eqSymm
-    · have hrepl : ∀ t : PTm n, Syn.subst (Syn.repl (succ (var 0))) (Syn.shift t) = Syn.shift t := by
-        intro t
-        calc
-          Syn.subst (Syn.repl (succ (var 0))) (Syn.shift t) =
-              Syn.subst (fun i => Syn.repl (succ (var 0)) i.succ) t := Syn.subst_shift _ t
-          _ = Syn.shift t := by simp [Syn.repl, Syn.shift]
-      let M₁ := Syn.shift M; let x₁ := Syn.shift x
-      let Δ := (ap2 (sumF (truncBody f)) M₁ (pairT x₁ (var 0)) ≐
-        layerCountSum f M₁ x₁ (var 0)) :: Γ.map Fm.shift
-      have hcongr : Δ ⊢[PRAAx] ap2 (sumF (truncBody f)) M₁ (pairT x₁ (succ (var 0))) ≐
-          ap2 (sumF (addBody (truncBody f) (layerRowBody f))) M₁ (pairT x₁ (var 0)) := by
-        refine sum_congr_bounded (truncBody f) (addBody (truncBody f) (layerRowBody f))
-          (pairT x₁ (succ (var 0))) (pairT x₁ (var 0)) M₁ (.allI (.impI ?_))
-        let Δi := lt (var 0) (Syn.shift M₁) :: Δ.map Fm.shift
-        have hx₁S : Syn.shift (pairT x₁ (succ (var 0))) =
-            pairT (Syn.shift x₁) (succ (Syn.shift (var 0))) := by
-          simp only [Syn.shift, subst_pairT, ConciseIPRA.PTm.subst_succ]
-        have hx₁ : Syn.shift (pairT x₁ (var 0)) = pairT (Syn.shift x₁) (Syn.shift (var 0)) := by
-          simp only [Syn.shift, subst_pairT]
-        have hL : Δi ⊢[PRAAx] inst2 (truncBody f) (var 0) (pairT (Syn.shift x₁) (succ (Syn.shift (var 0)))) ≐
-            minNat (inst2 f (var 0) (Syn.shift x₁)) (succ (Syn.shift (var 0))) :=
-          truncBody_at f (var 0) (Syn.shift x₁) (succ (Syn.shift (var 0)))
-        have hSucc := minNat_succ_right (Γ := Δi) (inst2 f (var 0) (Syn.shift x₁)) (Syn.shift (var 0))
-        have hR1 : Δi ⊢[PRAAx] inst2 (truncBody f) (var 0) (pairT (Syn.shift x₁) (Syn.shift (var 0))) ≐
-            minNat (inst2 f (var 0) (Syn.shift x₁)) (Syn.shift (var 0)) :=
-          truncBody_at f (var 0) (Syn.shift x₁) (Syn.shift (var 0))
-        have hR2 : Δi ⊢[PRAAx] inst2 (layerRowBody f) (var 0) (pairT (Syn.shift x₁) (Syn.shift (var 0))) ≐
-            isLt (Syn.shift (var 0)) (inst2 f (var 0) (Syn.shift x₁)) :=
-          layerRowBody_at f (var 0) (Syn.shift x₁) (Syn.shift (var 0))
-        have haddEq : Δi ⊢[PRAAx]
-            inst2 (addBody (truncBody f) (layerRowBody f)) (var 0) (pairT (Syn.shift x₁) (Syn.shift (var 0))) ≐
-            inst2 (truncBody f) (var 0) (pairT (Syn.shift x₁) (Syn.shift (var 0))) +
-              inst2 (layerRowBody f) (var 0) (pairT (Syn.shift x₁) (Syn.shift (var 0))) := by
-          rw [inst2_addBody]; exact .eqRefl _
-        rw [hx₁S, hx₁]
-        exact hL.eqTrans (hSucc.eqTrans ((congrAdd hR1.eqSymm hR2.eqSymm).eqTrans haddEq.eqSymm))
-      have hAddSplit : Δ ⊢[PRAAx]
-          ap2 (sumF (addBody (truncBody f) (layerRowBody f))) M₁ (pairT x₁ (var 0)) ≐
-          ap2 (sumF (truncBody f)) M₁ (pairT x₁ (var 0)) + layerCount f M₁ x₁ (var 0) :=
-        sum_add (truncBody f) (layerRowBody f) M₁ (pairT x₁ (var 0))
-      have hRhs : Δ ⊢[PRAAx] layerCountSum f M₁ x₁ (succ (var 0)) ≐
-          layerCountSum f M₁ x₁ (var 0) + layerCount f M₁ x₁ (var 0) :=
-        (sum_succ' (layerCountBody f) (var 0) (pairT M₁ x₁)).eqTrans
-          (congrAdd (.eqRefl _) (layerCountBody_at f M₁ x₁ (var 0)))
-      have hstep : Δ ⊢[PRAAx] ap2 (sumF (truncBody f)) M₁ (pairT x₁ (succ (var 0))) ≐
-          layerCountSum f M₁ x₁ (succ (var 0)) :=
-        (hcongr.eqTrans hAddSplit).eqTrans ((congrAdd Prf.hyp0 (.eqRefl _)).eqTrans hRhs.eqSymm)
-      simpa only [invB, formula, BFm.eq, Fm.subst_eq, subst_ap2, subst_pairT, subst_layerCountSum,
-        hrepl M, hrepl x, Syn.subst_var, Syn.repl_zero] using hstep
-  have hInst := hall.allE B
-  simpa only [invB, formula, BFm.eq, Fm.subst_eq, subst_ap2, subst_pairT, subst_layerCountSum,
-    Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using hInst
+  ipra_binduct B using [subst_layerCountSum, subst_ap2, subst_pairT]
+  · refine .eqTrans (sum_zero_of_bounded (truncBody f) (pairT x zero) M ?_)
+      (sum_zero (layerCountBody f) (pairT M x)).eqSymm
+    ipra_enter [_hi]
+    exact (truncBody_at f _ _ zero).eqTrans (minNat_zero_right _)
+  · ipra_step [ih]
+    ipra_scope k _ _ shifting [M, x]
+    refine ipra_chain [
+      sum_congr_bounded (truncBody f) (addBody (truncBody f) (layerRowBody f))
+        (pairT x' (succ k)) (pairT x' k) M' ?_,
+      sum_add (truncBody f) (layerRowBody f) M' (pairT x' k),
+      congrAdd ih (layerCountBody_at f M' x' k).eqSymm,
+      (sum_succ' (layerCountBody f) k (pairT M' x')).eqSymm]
+    ipra_enter [_hi]
+    rw [inst2_addBody]
+    exact ipra_chain [(truncBody_at f _ _ _), minNat_succ_right _ _,
+      congrAdd (truncBody_at f _ _ _).eqSymm (layerRowBody_at f _ _ _).eqSymm]
 
 /-- If `f(i, x) ≤ B` for all `i < M`, then `∑_{i < M} f(i, x) = layerCountSum f M x B`
 (`rh_price.tex` §359). -/
