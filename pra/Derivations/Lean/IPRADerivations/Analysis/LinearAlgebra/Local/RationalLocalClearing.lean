@@ -51,7 +51,7 @@ open RationalMatrixAlgebra (isLt condVal condVal_one condVal_zero subst_isLt sub
 open RationalPrimeIntegralSum (integral_of_nonnegative)
 open RationalPrimeValuation (nonzero value ratio subst_ratio value_ratio congr_value value_multiply)
 open RationalPrimeValuationOrder (clearExp subst_clearExp clearExp_integral
-  clearExp_zero_of_eq_zero clearExp_eq_monus_of_nonzero value_one value_reciprocal zle_refl
+  atLeast_clearExp_of_integral_mul integral_divide_of_le value_one value_reciprocal zle_refl
   zle_congr atLeast_multiply_integral atLeast_congr_bound nonzero_of_rationalEq)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
 open RationalLocalSmith (minNat subst_minNat minNat_le_left minNat_le_right minNat_eq_or isDiagMat
@@ -109,87 +109,10 @@ theorem integral_recip_ratio_zero_zero (p : PTm n) (hp : Γ ⊢[PRAAx] prime p) 
 theorem integral_recip_clearExp_mul (p r x : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hx : Γ ⊢[PRAAx] integral p x) (hrx : Γ ⊢[PRAAx] integral p (multiply r x)) :
     Γ ⊢[PRAAx] integral p (multiply (reciprocal (ratio p (clearExp p r) zero)) x) := by
-  refine integral_of_nonnegative p _ hp (multiply_guard _ _) (.impI ?_)
-  let Δ := nonzero (multiply (reciprocal (ratio p (clearExp p r) zero)) x) :: Γ
-  have hp' : Δ ⊢[PRAAx] prime p := hp.wk
-  have hx' : Δ ⊢[PRAAx] integral p x := hx.wk
-  have hrx' : Δ ⊢[PRAAx] integral p (multiply r x) := hrx.wk
-  have hxNz : Δ ⊢[PRAAx] nonzero x :=
-    ((nonzero_multiply_iff (reciprocal (ratio p (clearExp p r) zero)) x).iffMp Prf.hyp0).andE₂
-  have vr := value_ratio p (clearExp p r) zero hp'
-  have vrec := value_reciprocal p (ratio p (clearExp p r) zero) hp' vr.andE₁
-  have vm := value_multiply p (reciprocal (ratio p (clearExp p r) zero)) x hp' vrec.andE₁ hxNz
-  have hzOrNeg : Δ ⊢[PRAAx] rationalEq r scalarZero ⋎ nonzero r :=
-    .orE (nonzero_or_rationalEq_zero r) (.orI₂ Prf.hyp0) (.orI₁ Prf.hyp0)
-  refine .orE hzOrNeg ?_ ?_
-  · let Δ0 := rationalEq r scalarZero :: Δ
-    have hce := clearExp_zero_of_eq_zero (p := p) (Prf.hyp0 : Δ0 ⊢[PRAAx] _)
-    have hdx : Δ0 ⊢[PRAAx] _ := denominator_valuation_zero p x (hp'.wk : Δ0 ⊢[PRAAx] _) hx'.wk
-    have hv : Δ0 ⊢[PRAAx] ZT.eq (value p (multiply (reciprocal (ratio p (clearExp p r) zero)) x))
-        ⟨(value p x).pos, zero⟩ := by
-      refine ZT.derive ?_
-      have eM := ZT.toZ_eq (vm.wk.andE₂ : Δ0 ⊢[PRAAx] _)
-      have eRec := ZT.toZ_eq (vrec.wk.andE₂ : Δ0 ⊢[PRAAx] _)
-      have eR := ZT.toZ_eq (vr.wk.andE₂ : Δ0 ⊢[PRAAx] _)
-      have eC := natEq hce
-      have eDx : Groth.ι (Q.mk Δ0 (value p x).neg) = Groth.ι (Q.mk Δ0 zero) := natEq hdx
-      rw [ZT.toZ_add] at eM
-      rw [ZT.toZ_neg] at eRec
-      simp only [ZT.toZ, Q.mk_zero, map_zero] at eM eRec eR eC eDx ⊢
-      linear_combination eM + eRec - eR - eC - eDx
-    have hzle : Δ0 ⊢[PRAAx] zle (ZT.ofNat zero) ⟨(value p x).pos, zero⟩ :=
-      le_congr (zero_add zero).eqSymm (add_zero _).eqSymm (zero_le (value p x).pos)
-    exact zle_congr (.eqRefl _) hv.eqSymm hzle
-  · let Δn := nonzero r :: Δ
-    have hrNz : Δn ⊢[PRAAx] nonzero r := Prf.hyp0
-    refine .orE (le_total (value p r).neg (value p r).pos) ?_ ?_
-    · let Δle := le (value p r).neg (value p r).pos :: Δn
-      have hmon : Δle ⊢[PRAAx] PTm.monus (value p r).neg (value p r).pos ≐ zero := Prf.hyp0
-      have hce : Δle ⊢[PRAAx] clearExp p r ≐ zero :=
-        (clearExp_eq_monus_of_nonzero hrNz.wk).eqTrans hmon
-      have hdx : Δle ⊢[PRAAx] _ := denominator_valuation_zero p x (hp'.wk.wk : Δle ⊢[PRAAx] _) hx'.wk.wk
-      have hv : Δle ⊢[PRAAx] ZT.eq (value p (multiply (reciprocal (ratio p (clearExp p r) zero)) x))
-          ⟨(value p x).pos, zero⟩ := by
-        refine ZT.derive ?_
-        have eM := ZT.toZ_eq (vm.wk.wk.andE₂ : Δle ⊢[PRAAx] _)
-        have eRec := ZT.toZ_eq (vrec.wk.wk.andE₂ : Δle ⊢[PRAAx] _)
-        have eR := ZT.toZ_eq (vr.wk.wk.andE₂ : Δle ⊢[PRAAx] _)
-        have eC := natEq hce
-        have eDx : Groth.ι (Q.mk Δle (value p x).neg) = Groth.ι (Q.mk Δle zero) := natEq hdx
-        rw [ZT.toZ_add] at eM
-        rw [ZT.toZ_neg] at eRec
-        simp only [ZT.toZ, Q.mk_zero, map_zero] at eM eRec eR eC eDx ⊢
-        linear_combination eM + eRec - eR - eC - eDx
-      have hzle : Δle ⊢[PRAAx] zle (ZT.ofNat zero) ⟨(value p x).pos, zero⟩ :=
-        le_congr (zero_add zero).eqSymm (add_zero _).eqSymm (zero_le (value p x).pos)
-      exact zle_congr (.eqRefl _) hv.eqSymm hzle
-    · let Δge := le (value p r).pos (value p r).neg :: Δn
-      have hsplit : Δge ⊢[PRAAx] (value p r).neg ≐
-          (value p r).pos + PTm.monus (value p r).neg (value p r).pos :=
-        eq_add_of_le Prf.hyp0
-      have hce : Δge ⊢[PRAAx] clearExp p r ≐ PTm.monus (value p r).neg (value p r).pos :=
-        clearExp_eq_monus_of_nonzero hrNz.wk
-      have vrx : Δge ⊢[PRAAx] _ := value_multiply p r x (hp'.wk.wk : Δge ⊢[PRAAx] _) hrNz.wk hxNz.wk.wk
-      have hdrx : Δge ⊢[PRAAx] _ := denominator_valuation_zero p (multiply r x) (hp'.wk.wk : Δge ⊢[PRAAx] _) hrx'.wk.wk
-      have hv : Δge ⊢[PRAAx] ZT.eq (value p (multiply (reciprocal (ratio p (clearExp p r) zero)) x))
-          ⟨(value p (multiply r x)).pos, zero⟩ := by
-        refine ZT.derive ?_
-        have eM := ZT.toZ_eq (vm.wk.wk.andE₂ : Δge ⊢[PRAAx] _)
-        have eRec := ZT.toZ_eq (vrec.wk.wk.andE₂ : Δge ⊢[PRAAx] _)
-        have eR := ZT.toZ_eq (vr.wk.wk.andE₂ : Δge ⊢[PRAAx] _)
-        have eC := natEq hce
-        have eSplit := natEq hsplit
-        have eVRX := ZT.toZ_eq vrx.andE₂
-        have eDRX : Groth.ι (Q.mk Δge (value p (multiply r x)).neg) = Groth.ι (Q.mk Δge zero) := natEq hdrx
-        rw [ZT.toZ_add] at eM
-        rw [ZT.toZ_neg] at eRec
-        rw [ZT.toZ_add] at eVRX
-        simp only [ZT.toZ, Q.mk_zero, Q.mk_add, map_zero, map_add] at eM eRec eR eC eSplit eVRX eDRX ⊢
-        linear_combination eM + eRec - eR - eC + eSplit - eVRX - eDRX
-      have hzle : Δge ⊢[PRAAx] zle (ZT.ofNat zero) ⟨(value p (multiply r x)).pos, zero⟩ :=
-        le_congr (zero_add zero).eqSymm (add_zero _).eqSymm
-          (zero_le (value p (multiply r x)).pos)
-      exact zle_congr (.eqRefl _) hv.eqSymm hzle
+  have hv := value_ratio p (clearExp p r) zero hp
+  have hxv := atLeast_clearExp_of_integral_mul hp hx hrx
+  exact integral_congr (.eqRefl p) (multiply_commutative _ _)
+    (integral_divide_of_le hp hv.andE₁ (atLeast_congr_bound hv.andE₂ hxv))
 
 theorem integral_mul_recip_clearExp (p x r : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hx : Γ ⊢[PRAAx] integral p x) (hxr : Γ ⊢[PRAAx] integral p (multiply x r)) :

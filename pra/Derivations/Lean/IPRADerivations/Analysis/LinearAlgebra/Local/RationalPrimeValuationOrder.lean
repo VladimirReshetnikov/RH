@@ -313,14 +313,9 @@ theorem atLeast_congr_bound {p x : PTm n} {k l : ZT n} (hkl : Γ ⊢[PRAAx] k.eq
 
 theorem atLeast_zero_of_integral {p x : PTm n} (hp : Γ ⊢[PRAAx] prime p)
     (hx : Γ ⊢[PRAAx] integral p x) : Γ ⊢[PRAAx] atLeast p (ZT.ofNat zero) x := by
-  refine .impI ?_
-  let Δ := nonzero x :: Γ
-  have dv0 := denominator_valuation_zero p x (hp.wk : Δ ⊢[PRAAx] prime p) (hx.wk : Δ ⊢[PRAAx] integral p x)
-  refine zle_of_toZ (val p (zabs (numeratorOf x))) ?_
-  have ed := natEq dv0
-  rw [ZT.toZ_ofNat]
-  simp only [ZT.toZ, value, Q.mk_zero, map_zero] at ed ⊢
-  linear_combination ed
+  have e : Γ ⊢[PRAAx] (value p x).neg ≐ zero := denominator_valuation_zero p x hp hx
+  exact .impI (le_congr ((zero_add _).eqTrans e).eqSymm (add_zero _).eqSymm
+    (zero_le (value p x).pos)).wk
 
 theorem atLeast_scalarZero (p : PTm n) (k : ZT n) : Γ ⊢[PRAAx] atLeast p k scalarZero :=
   .impI (not_nonzero_scalarZero Prf.hyp0)
@@ -504,58 +499,52 @@ theorem integral_ratio_zero (p a : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
     exact .impE (not_dvd_one_of_prime hp).wk h1
   exact integral_normalize p (pw p zero) (ZT.ofNat (pw p a)) hp hle1 hnd
 
+/-- An exponent covers the denominator exactly when the valuation is at least its negative.
+The conditional definition of `atLeast` also handles a zero input. -/
+theorem clearExp_le_iff_atLeast (p x k : PTm n) :
+    Γ ⊢[PRAAx] Fm.iff (le (clearExp p x) k) (atLeast p ⟨zero, k⟩ x) := by
+  refine .andI ?_ ?_
+  · unfold atLeast
+    ipra_enter [hk, hx]
+    have hm := le_congr (clearExp_eq_monus_of_nonzero (p := p) hx) (.eqRefl k) hk
+    exact le_congr (zero_add _).eqSymm (.eqRefl _)
+      (le_trans (Common.le_add_monus _ _) (add_le_add_left _ hm))
+  · ipra_enter [ha]
+    refine .orE (zero_or_succ (zabs (numeratorOf x))) ?_ ?_
+    · exact le_congr (clearExp_zero_of_zabs_zero (p := p) Prf.hyp0).eqSymm (.eqRefl k) (zero_le k)
+    · have hx : (zabs (numeratorOf x) ≐ (PTm.pred (zabs (numeratorOf x))).succ) ::
+          atLeast p ⟨zero, k⟩ x :: Γ ⊢[PRAAx] nonzero x := Order.zero_lt_of_eq_succ Prf.hyp0
+      have hle := le_congr (zero_add _) (.eqRefl _) (ha.wk.impE hx)
+      exact le_congr (clearExp_eq_monus_of_nonzero (p := p) hx).eqSymm (.eqRefl k)
+        (Order.monus_le_of_le_add hle)
+
 theorem clearExp_integral (p x : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
-    Γ ⊢[PRAAx] integral p (multiply (ratio p (clearExp p x) zero) x) := by
-  refine .orE (zero_or_succ (zabs (numeratorOf x))) ?_ ?_
-  · let Δ := (zabs (numeratorOf x) ≐ zero) :: Γ
-    have hrz : Δ ⊢[PRAAx] rationalEq x scalarZero := rationalEq_zero_of_zabs_eq_zero Prf.hyp0
-    have hprod0 : Δ ⊢[PRAAx] rationalEq (multiply (ratio p (clearExp p x) zero) x) scalarZero :=
-      rationalEq_trans
-        (rationalEq_multiply_congr (rationalEq_refl _) hrz)
-        (rationalEq_of_eq (multiply_zero_right _))
-    have hi0 : Δ ⊢[PRAAx] integral p scalarZero :=
-      integral_normalize p one (ZT.ofNat zero) hp.wk (le_refl one) (not_dvd_one_of_prime hp.wk)
-    exact integral_of_equal p _ scalarZero hp.wk (multiply_guard _ _) hprod0 hi0
-  · let Δ := (zabs (numeratorOf x) ≐ (PTm.pred (zabs (numeratorOf x))).succ) :: Γ
-    have hx : Δ ⊢[PRAAx] nonzero x := Order.zero_lt_of_eq_succ Prf.hyp0
-    have ha : Δ ⊢[PRAAx] atLeast p { pos := zero, neg := clearExp p x } x := by
-      refine .impI ?_
-      let Δ' := nonzero x :: Δ
-      have hce := clearExp_eq_monus_of_nonzero (p := p) (hx.wk : Δ' ⊢[PRAAx] nonzero x)
-      have hle : Δ' ⊢[PRAAx]
-          le (value p x).neg ((value p x).pos + PTm.monus (value p x).neg (value p x).pos) :=
-        Common.le_add_monus (value p x).neg (value p x).pos
-      have hle' := le_congr (.eqRefl _) (congrAdd (.eqRefl _) hce.eqSymm) hle
-      exact le_congr (zero_add _).eqSymm (.eqRefl _) hle'
-    exact (scale_iff p x { pos := zero, neg := clearExp p x } hp.wk).iffMp ha
+    Γ ⊢[PRAAx] integral p (multiply (ratio p (clearExp p x) zero) x) :=
+  (scale_iff p x ⟨zero, clearExp p x⟩ hp).iffMp
+    ((clearExp_le_iff_atLeast p x _).iffMp (le_refl _))
 
 theorem clearExp_sharp (p x k : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hk : Γ ⊢[PRAAx] integral p (multiply (ratio p k zero) x)) :
-    Γ ⊢[PRAAx] le (clearExp p x) k := by
-  refine .orE (zero_or_succ (zabs (numeratorOf x))) ?_ ?_
-  · let Δ := (zabs (numeratorOf x) ≐ zero) :: Γ
-    have hce := clearExp_zero_of_zabs_zero (p := p) (Prf.hyp0 : Δ ⊢[PRAAx] zabs (numeratorOf x) ≐ zero)
-    exact le_congr hce.eqSymm (.eqRefl k) (zero_le k)
-  · let Δ := (zabs (numeratorOf x) ≐ (PTm.pred (zabs (numeratorOf x))).succ) :: Γ
-    have hx : Δ ⊢[PRAAx] nonzero x := Order.zero_lt_of_eq_succ Prf.hyp0
-    have ha : Δ ⊢[PRAAx] atLeast p { pos := zero, neg := k } x :=
-      (scale_iff p x { pos := zero, neg := k } hp.wk).iffMpr hk.wk
-    have hz : Δ ⊢[PRAAx] zle { pos := zero, neg := k } (value p x) := .impE ha hx
-    have hle : Δ ⊢[PRAAx] le (value p x).neg ((value p x).pos + k) :=
-      le_congr (zero_add _) (.eqRefl _) hz
-    have hmonus : Δ ⊢[PRAAx] le (PTm.monus (value p x).neg (value p x).pos) k := by
-      refine .orE (le_total (value p x).neg (value p x).pos) ?_ ?_
-      · exact le_congr (Prf.hyp0 : (le (value p x).neg (value p x).pos :: Δ) ⊢[PRAAx] _).eqSymm
-          (.eqRefl k) (zero_le k)
-      · let Δ' := le (value p x).pos (value p x).neg :: Δ
-        have sp : Δ' ⊢[PRAAx] (value p x).neg ≐ (value p x).pos +
-            PTm.monus (value p x).neg (value p x).pos :=
-          eq_add_of_le Prf.hyp0
-        have hle' : Δ' ⊢[PRAAx] le ((value p x).pos + PTm.monus (value p x).neg (value p x).pos)
-            ((value p x).pos + k) :=
-          le_congr sp (.eqRefl _) hle.wk
-        exact le_of_add_le_add_left hle'
-    exact le_congr (clearExp_eq_monus_of_nonzero (p := p) hx).eqSymm (.eqRefl k) hmonus
+    Γ ⊢[PRAAx] le (clearExp p x) k :=
+  (clearExp_le_iff_atLeast p x k).iffMpr ((scale_iff p x ⟨zero, k⟩ hp).iffMpr hk)
+
+/-- An integral multiplier that clears `r` has valuation at least the clearing exponent. -/
+theorem atLeast_clearExp_of_integral_mul {p r x : PTm n}
+    (hp : Γ ⊢[PRAAx] prime p) (hx : Γ ⊢[PRAAx] integral p x)
+    (hrx : Γ ⊢[PRAAx] integral p (multiply r x)) :
+    Γ ⊢[PRAAx] atLeast p (ZT.ofNat (clearExp p r)) x := by
+  unfold atLeast
+  ipra_enter [hn] with [hp, hx, hrx]
+  have dx := denominator_valuation_zero p x hp hx
+  refine le_congr ((congrAdd (.eqRefl (clearExp p r)) dx).eqTrans (add_zero _)).eqSymm
+    (add_zero (value p x).pos).eqSymm ?_
+  refine (clearExp_le_iff_atLeast p r (value p x).pos).iffMpr ?_
+  unfold atLeast
+  ipra_enter [hr] with [hp, hrx, hn]
+  have h := value_multiply p r x hp hr hn
+  have hl := zle_congr (ZT.derive rfl) h.andE₂ ((atLeast_zero_of_integral hp hrx).impE h.andE₁)
+  exact le_trans (add_le_add_left zero (le_add_right (value p r).neg (value p x).neg))
+    (le_congr (.eqRefl _) (add_zero _) hl)
 
 /-! ## Minimum-valuation selection and pivot scan -/
 
@@ -1337,6 +1326,8 @@ theorem minValPivot_spec (A p M N r0 c0 : PTm n)
 #print axioms clearExp_eq_monus_of_nonzero
 #print axioms clearExp_neg_exact
 #print axioms integral_ratio_zero
+#print axioms clearExp_le_iff_atLeast
+#print axioms atLeast_clearExp_of_integral_mul
 #print axioms clearExp_integral
 #print axioms clearExp_sharp
 #print axioms minValScan_bound
