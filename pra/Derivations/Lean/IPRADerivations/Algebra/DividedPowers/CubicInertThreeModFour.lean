@@ -1,13 +1,12 @@
 import IPRADerivations.Algebra.DividedPowers.CubicScalarInert
 import IPRADerivations.Algebra.DividedPowers.RootlessHalfPower
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.ThreeModFour
-import IPRADerivations.Foundations.NumeralPrimes
 
 /-! # The inert criterion for the curve of discriminant `−3` at every prime `p ≡ 3 (mod 4)`
 
 `forty_eight_half_power`: for an odd prime `p` with `(p−1)/2` odd and
 `x² + 3` rootless modulo `p`, `48^((p−1)/2) ≡ 1` modulo `p`, since
-`48 = 3·(2·2)²` (`rootless_half_power`, `square_half_power`).
+`48 = 3·(2·2)²` (`rootless_square_half_power`).
 
 `fourth_root_at_prime_power` then gives the explicit fourth root
 `c = 48^((g+1)²)` of 48 modulo `p^K`, and `cubic_inert_three_mod_four` is
@@ -30,7 +29,7 @@ namespace LeanProofs.IPRA.Algebra.DividedPowers.Cleared
 open_ipra exports
 open LeanProofs.IPRA.Algebra.FiniteSeries
 open LeanProofs.IPRA.Algebra.FiniteSeries.MonicCoefficients
-open LeanProofs.IPRA.Algebra.PolynomialWords (noRoot weightedRoot weighted_root_lt noRoot_not_dvd)
+open LeanProofs.IPRA.Algebra.PolynomialWords (noRoot weightedRoot weighted_root_lt)
 open LeanProofs.IPRA.Algebra.FiniteAlgebra (doubled_degree)
 open LeanProofs.IPRA.Algebra.FiniteAlgebra.MonicBasis (basis)
 open LeanProofs.IPRA.AnalyticNumberTheory
@@ -47,8 +46,7 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 variable [Coefficients] [ModularCoefficients] [MonicCoefficients] [CoordinateCoefficients]
   [PackedMonicCoefficients] {n : ℕ} {Γ : List (Fm PTm n)}
 
-open LeanProofs.IPRA.DiophantineNumberTheory.ResidueCharacter (pow_mul)
-open LeanProofs.IPRA.Foundations.NumeralPrimes (num_mul)
+open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (coprime_mul)
 
 omit [Coefficients] [ModularCoefficients] [MonicCoefficients] [CoordinateCoefficients]
   [PackedMonicCoefficients] in
@@ -57,20 +55,9 @@ theorem forty_eight_half_power (p : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hodd : Γ ⊢[PRAAx] par p ≐ one) (m4 : Γ ⊢[PRAAx] par (half p) ≐ one)
     (miss : Γ ⊢[PRAAx] noRoot p (num 3)) :
     Γ ⊢[PRAAx] rem (pw (num 48) (half p)) p ≐ rem one p := by
-  have h2 := hp.andE₁
-  have pos := le_trans Common.one_le_two h2
-  have c3 : Γ ⊢[PRAAx] gcd p (num 3) ≐ one := gcd_prime hp (noRoot_not_dvd pos miss)
-  have c2 : Γ ⊢[PRAAx] gcd p two ≐ one :=
-    gcd_prime hp (two_nonzero_of_odd p h2 ((Mobius.rem_par p).eqTrans hodd))
-  have e3 := rootless_half_power p (num 3) hp hodd m4 c3 miss
-  have e4 := square_half_power p two hp hodd c2
-  have e16 : Γ ⊢[PRAAx] rem (pw ((two * two) * (two * two)) (half p)) p ≐ rem one p :=
-    (pow_mul hp e4 e4).eqTrans (congrAp2 remF (one_mul one) (.eqRefl p))
-  have f4 : Γ ⊢[PRAAx] (two * two : PTm n) ≐ num 4 := num_mul 2 2
-  have numeq : Γ ⊢[PRAAx] (num 3 : PTm n) * ((two * two) * (two * two)) ≐ num 48 :=
-    (congrMul (.eqRefl _) ((congrMul f4 f4).eqTrans (num_mul 4 4))).eqTrans (num_mul 3 16)
-  exact (congrAp2 remF (congrAp2 powF (.eqRefl _) numeq.eqSymm) (.eqRefl p)).eqTrans
-    ((pow_mul hp e3 e16).eqTrans (congrAp2 remF (one_mul one) (.eqRefl p)))
+  have c2 := gcd_prime hp (two_nonzero_of_odd p hp.andE₁ ((Mobius.rem_par p).eqTrans hodd))
+  exact rootless_square_half_power p (num 3) (two * two) (num 48) hp hodd m4 miss
+    (coprime_mul (prime_eq_succ_pred hp) c2 c2) (by ipra_ring)
 
 omit [Coefficients] [ModularCoefficients] [MonicCoefficients] [CoordinateCoefficients]
   [PackedMonicCoefficients] in

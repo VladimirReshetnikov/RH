@@ -1,7 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.OddOrderFourthRoot
-import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.OddPower
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.Halving
 import IPRADerivations.DiophantineNumberTheory.ResidueCharacter
-import IPRADerivations.Algebra.DividedPowers.SepticZeta
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.ResidueReflection
 import IPRADerivations.Algebra.PolynomialWords.QuadraticIrreducible
 import IPRADerivations.Core.ParityArith
 
@@ -15,24 +15,23 @@ Let `p` be an odd prime with `h = (p−1)/2` odd.
 
 `square_half_power`: `(s·s)^h ≡ 1` for `p ∤ s`, with no condition on `h`.
 
+`rootless_square_half_power` combines these facts for `δ·s²`, covering
+both `48 = 3·4²` and `63 = 7·3²`.
+
 `fourth_root_at_prime_power`: if `X^h ≡ 1` modulo `p`, then
 `c = X^((g+1)²)`, `g = ⌊H/2⌋`, `H = h·p^(K−1)`, satisfies `c⁴ ≡ X` modulo
 `p^K`. These are the general forms of the two steps of `septic_fourth_root`. -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 2000000
-set_option maxRecDepth 4800
 
 namespace LeanProofs.IPRA.Algebra.DividedPowers.Cleared
 
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory
 open Primes (prime)
-open LeanProofs.IPRA.Algebra.PolynomialWords (noRoot)
+open LeanProofs.IPRA.Algebra.PolynomialWords (noRoot noRoot_not_dvd)
 open LeanProofs.IPRA.DiophantineNumberTheory.ModularCertificate (rem_mul_congr2 rem_add_congr)
 open LeanProofs.IPRA.DiophantineNumberTheory.ResidueCharacter (pow_cases pow_mul)
-open LeanProofs.IPRA.DiophantineNumberTheory.GaussLemma (rb)
-open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_mul' dvd_self')
 open ModularArithmetic (odd_power fourth_root_of_odd_order teichmuller_lift_one)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -41,62 +40,52 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 theorem square_half_power (p s : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hodd : Γ ⊢[PRAAx] par p ≐ one) (cs : Γ ⊢[PRAAx] gcd p s ≐ one) :
     Γ ⊢[PRAAx] rem (pw (s * s) (half p)) p ≐ rem one p := by
-  have h2 := hp.andE₁
-  have hp1 := Common.pos_of_two_le h2
-  have cs' := Euler.cop_comm' h2 cs
-  have one_rem : Γ ⊢[PRAAx] rem one p ≐ one := (Division.div_mod_of_lt hp1 h2).andE₂
-  have sq1 : Γ ⊢[PRAAx] rem (pred p * pred p) p ≐ rem one p :=
-    (pred_square_rem p h2).eqTrans one_rem.eqSymm
-  refine .orE (pow_cases hp hodd cs cs') ?_ ?_
-  · have e : ((rb p s ≐ zero) ⋏ (rem (pw s (half p)) p ≐ rem (pred p) p)) :: Γ ⊢[PRAAx]
-        rem (pw s (half p)) p ≐ rem (pred p) p := Prf.hyp0.andE₂
-    exact (pow_mul hp.wk e e).eqTrans sq1.wk
-  · have e : ((rb p s ≐ one) ⋏ (rem (pw s (half p)) p ≐ rem one p)) :: Γ ⊢[PRAAx]
-        rem (pw s (half p)) p ≐ rem one p := Prf.hyp0.andE₂
-    exact (pow_mul hp.wk e e).eqTrans (congrAp2 remF (one_mul one) (.eqRefl p))
+  have sq := ModularArithmetic.pred_square_congr p (prime_eq_succ_pred hp)
+  ipra_rcases pow_cases hp hodd cs (Euler.cop_comm' hp.andE₁ cs) as ⟨_,e⟩ | ⟨_,e⟩ with [hp,sq]
+  · exact (pow_mul hp e e).eqTrans sq
+  · exact (pow_mul hp e e).eqTrans (congrAp2 remF (one_mul one) (.eqRefl p))
 
 /-- If `x² + δ` is rootless modulo `p` and `(p−1)/2` is odd, the half power of `δ` is one. -/
 theorem rootless_half_power (p δ : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hodd : Γ ⊢[PRAAx] par p ≐ one) (m4 : Γ ⊢[PRAAx] par (half p) ≐ one)
     (cδ : Γ ⊢[PRAAx] gcd p δ ≐ one) (miss : Γ ⊢[PRAAx] noRoot p δ) :
     Γ ⊢[PRAAx] rem (pw δ (half p)) p ≐ rem one p := by
-  have h2 := hp.andE₁
-  have hp1 := Common.pos_of_two_le h2
-  have cδ' := Euler.cop_comm' h2 cδ
+  have hp1 := prime_eq_succ_pred hp
   let f := half (half p)
   let w := pw δ (f + one)
   let x := rem w p
-  have hh : Γ ⊢[PRAAx] half p ≐ two * f + one := odd_of m4
+  have ex : Γ ⊢[PRAAx] (f + one) + (f + one) ≐ succ (half p) := by
+    ipra_lc -natEq (odd_of m4)
   have ww : Γ ⊢[PRAAx] w * w ≐ pw δ (half p) * δ :=
     (pw_add δ (f + one) (f + one)).eqSymm.eqTrans
-      ((congrAp2 powF ((by ipra_ring : Γ ⊢[PRAAx] (f + one) + (f + one) ≐ (two * f + one) + one).eqTrans
-          (congrAdd hh.eqSymm (.eqRefl one))) (.eqRefl _)).eqTrans
-        ((pw_add δ (half p) one).eqTrans (congrMul (.eqRefl _) (pw_one δ))))
-  have xx : Γ ⊢[PRAAx] rem (x * x) p ≐ rem (w * w) p :=
-    rem_mul_congr2 hp1 (Division.rem_idempotent hp1) (Division.rem_idempotent hp1)
+      ((congrAp2 powF ex (.eqRefl δ)).eqTrans (pw_succ δ (half p)))
+  have xx : Γ ⊢[PRAAx] rem (pw x two) p ≐ rem (pw δ (half p) * δ) p :=
+    (congrAp2 remF (Common.pw_two x) (.eqRefl p)).eqTrans
+      ((rem_mul_congr2 hp1 (Division.rem_idempotent hp1) (Division.rem_idempotent hp1)).eqTrans
+        (congrAp2 remF ww (.eqRefl p)))
   have hx : Γ ⊢[PRAAx] lt x p := (div_mod_at (x := w) hp1).andE₂
-  have nz : Γ ⊢[PRAAx] neg (rem (pw x two + δ) p ≐ zero) := by
-    have nr := miss
-    unfold noRoot at nr
-    ipra_specialize nr at x as nz with [hx] using [neg,rem,pw]
-    exact nz
-  have sqx : Γ ⊢[PRAAx] pw x two ≐ x * x :=
-    (congrAp2 powF (by ipra_ring : Γ ⊢[PRAAx] (two : PTm n) ≐ one + one) (.eqRefl x)).eqTrans
-      ((pw_add x one one).eqTrans (congrMul (pw_one x) (pw_one x)))
-  have top : Γ ⊢[PRAAx] pred p * δ + δ ≐ p * δ :=
-    (by ipra_ring : Γ ⊢[PRAAx] pred p * δ + δ ≐ succ (pred p) * δ).eqTrans
-      (congrMul hp1.eqSymm (.eqRefl _))
-  refine .orE (pow_cases hp hodd cδ cδ') ?_ ?_
-  · refine .botE _ ?_
-    have e : ((rb p δ ≐ zero) ⋏ (rem (pw δ (half p)) p ≐ rem (pred p) p)) :: Γ ⊢[PRAAx]
-        rem (pw δ (half p)) p ≐ rem (pred p) p := Prf.hyp0.andE₂
-    have val := (rem_add_congr hp1.wk
-      ((xx.wk.eqTrans (congrAp2 remF ww.wk (.eqRefl p))).eqTrans
-        (rem_mul_congr2 hp1.wk e (.eqRefl (rem δ p))))
-      (.eqRefl (rem δ p))).eqTrans
-        ((congrAp2 remF top.wk (.eqRefl p)).eqTrans (dvd_mul' hp1 δ (dvd_self' hp1)).wk)
-    exact nz.wk.impE ((congrAp2 remF (congrAdd sqx.wk (.eqRefl _)) (.eqRefl p)).eqTrans val)
-  · exact Prf.hyp0.andE₂
+  unfold noRoot at miss
+  ipra_specialize miss at x as nz with [hx] using [neg,rem,pw]
+  have top : Γ ⊢[PRAAx] pred p * δ + δ ≐ p * δ := by ipra_lc -𝔞 δ * natEq hp1
+  ipra_rcases pow_cases hp hodd cδ (Euler.cop_comm' hp.andE₁ cδ) as ⟨_,e⟩ | ⟨_,e⟩
+    with [hp1,nz,xx,top]
+  · refine .botE _ (nz.impE ?_)
+    have sq := xx.eqTrans (rem_mul_congr2 hp1 e (.eqRefl (rem δ p)))
+    exact (rem_add_congr hp1 sq (.eqRefl (rem δ p))).eqTrans
+      ((congrAp2 remF top (.eqRefl p)).eqTrans (ModularArithmetic.remainder_multiple p δ hp1))
+  · exact e
+
+/-- Multiplying the rootless parameter by a unit square preserves its half power. -/
+theorem rootless_square_half_power (p δ s X : PTm n) (hp : Γ ⊢[PRAAx] prime p)
+    (hodd : Γ ⊢[PRAAx] par p ≐ one) (m4 : Γ ⊢[PRAAx] par (half p) ≐ one)
+    (miss : Γ ⊢[PRAAx] noRoot p δ) (cs : Γ ⊢[PRAAx] gcd p s ≐ one)
+    (split : Γ ⊢[PRAAx] X ≐ δ * (s * s)) :
+    Γ ⊢[PRAAx] rem (pw X (half p)) p ≐ rem one p := by
+  have cδ := gcd_prime hp (noRoot_not_dvd (le_trans Common.one_le_two hp.andE₁) miss)
+  have left := rootless_half_power p δ hp hodd m4 cδ miss
+  have right := square_half_power p s hp hodd cs
+  exact (congrAp2 remF (congrAp2 powF (.eqRefl _) split) (.eqRefl p)).eqTrans
+    ((pow_mul hp left right).eqTrans (congrAp2 remF (one_mul one) (.eqRefl p)))
 
 /-- A fourth root modulo `p^K` of a number whose half power is one modulo `p`. -/
 theorem fourth_root_at_prime_power (p K X : PTm n) (hp : Γ ⊢[PRAAx] prime p)
@@ -109,8 +98,7 @@ theorem fourth_root_at_prime_power (p K X : PTm n) (hp : Γ ⊢[PRAAx] prime p)
   intro H c
   have h2 := hp.andE₁
   have lifted := teichmuller_lift_one p K X (half p) h2 hK unit
-  have two1 : Γ ⊢[PRAAx] rem one two ≐ one :=
-    (Division.div_mod_of_lt (Common.two_pos (Γ := Γ)) (le_refl two)).andE₂
+  have two1 : Γ ⊢[PRAAx] rem one two ≐ one := Euler.rem_small (le_refl two) (le_refl two)
   have oddp : Γ ⊢[PRAAx] rem p two ≐ one := (Mobius.rem_par p).eqTrans hodd
   have parH : Γ ⊢[PRAAx] par H ≐ one :=
     (Mobius.rem_par H).eqSymm.eqTrans
@@ -124,6 +112,7 @@ theorem fourth_root_at_prime_power (p K X : PTm n) (hp : Γ ⊢[PRAAx] prime p)
 
 #print axioms square_half_power
 #print axioms rootless_half_power
+#print axioms rootless_square_half_power
 #print axioms fourth_root_at_prime_power
 
 end LeanProofs.IPRA.Algebra.DividedPowers.Cleared

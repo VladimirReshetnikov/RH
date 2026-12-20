@@ -1231,12 +1231,12 @@ precisions, `septic_scalar_inert_hypotheses` returns all hypotheses of the
 action form of the inert criterion for a = c·1 and δ = 7; the constant of
 the theta test is the scalar 4k·1.
 
-[SepticFourthRoot](SepticFourthRoot.lean): a fourth root of 63 modulo p^K
-for an odd prime p with (p−1)/2 odd, p ∤ 3 and x² + 7 rootless.
-`sixty_three_half_power`: 63^((p−1)/2) ≡ 1 modulo p, from Euler's criterion
-and the rootless hypothesis. `septic_fourth_root`: c = 63^((g+1)²),
-g = ⌊H/2⌋, H = ((p−1)/2)·p^(K−1), satisfies c⁴ ≡ 63 modulo p^K. The general
-steps are in `AnalyticNumberTheory/ModularArithmetic/OddOrderFourthRoot`.
+[SepticFourthRoot](SepticFourthRoot.lean) constructs a fourth root of 63
+modulo p^K for primes p ≡ 3 (mod 4) with p ∤ 3 and x² + 7 rootless.
+The factorization 63 = 7·3² gives `sixty_three_half_power` by the
+[general square factor argument](RootlessHalfPower.lean).
+For H = ((p−1)/2)·p^(K−1) and g = ⌊H/2⌋, `septic_fourth_root` shows
+that c = 63^((g+1)²) satisfies c⁴ ≡ 63 modulo p^K.
 
 [SepticInertThreeModFour](SepticInertThreeModFour.lean):
 `septic_inert_three_mod_four`: all hypotheses of the action form of the
@@ -1249,10 +1249,12 @@ a² = 4k, k² = 3 (invariant j = 0) as a tangent coordinate of degree three:
 numerator −x(x + k)², denominator 1 + kx (`cubic_tangent`, over any ring
 with 2 invertible), and `cubic_of_fourth_root` from a fourth root of 48.
 
-[RootlessHalfPower](RootlessHalfPower.lean): for an odd prime p with
-(p−1)/2 odd, `rootless_half_power`: δ^((p−1)/2) ≡ 1 when x² + δ is rootless;
-`square_half_power`; `fourth_root_at_prime_power`: an explicit fourth root
-modulo p^K of a number whose half power is one modulo p.
+[RootlessHalfPower](RootlessHalfPower.lean) treats an odd prime p with
+h = (p−1)/2 odd. When x² + δ is rootless, `rootless_half_power` gives
+δ^h ≡ 1 modulo p. For p ∤ s, `square_half_power` gives (s²)^h ≡ 1.
+The combined theorem `rootless_square_half_power` applies to 48 = 3·4²
+and 63 = 7·3². Then `fourth_root_at_prime_power` constructs an explicit
+fourth root modulo p^K.
 
 [CubicScalarInert](CubicScalarInert.lean),
 [CubicInertThreeModFour](CubicInertThreeModFour.lean): the inert criterion
