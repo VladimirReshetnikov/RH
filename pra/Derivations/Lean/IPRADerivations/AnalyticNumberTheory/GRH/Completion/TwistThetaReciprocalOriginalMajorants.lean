@@ -25,14 +25,14 @@ open RationalArgmin (rationalLE)
 open RationalArithmetic (add)
 open TwistThetaAmplitudes (unitAmplitudes subst_unitAmplitudes)
 open TwistThetaLeftMellinFineCells (powerPrecision thetaRadius fine_power_clock_paid)
-open TwistThetaLeftMellinPowerNorm (halfReal subst_halfReal)
+open GaussianMellinPowerNorm (halfReal subst_halfReal)
 open TwistThetaOriginalTruncation (thetaSum subst_thetaSum)
 open TwistThetaReciprocalDetectorRowBound (original_row_dominated strip_original_row_dominated)
 open TwistThetaReciprocalDetectorRows (tagBody tagData subst_tagData)
 open TwistThetaReciprocalErrorSchedule (reflected_error_paid)
 open TwistThetaReciprocalOriginalRows (originalBody originalData reversed_original_at subst_originalData)
 open TwistThetaTailIntegrand (theta_bound)
-open TwistThetaWeightedNormVariation (weightedNorm)
+open GaussianWeightedNormVariation (weightedNorm)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

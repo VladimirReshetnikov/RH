@@ -12,7 +12,7 @@ open TwistOddPartSquare (oddPart)
 open TwistOddPartSquareTest (squarePairBit)
 open TwistReflectedJacobiBound (magnitude)
 open TwistThetaGaussianEnvelope (envelope weightNumerator weightDenominator)
-open TwistThetaWeightPower (weightBounds)
+open LeanProofs.IPRA.Analysis.WeightPowerInterpolation (weightBounds)
 open TwistThetaSquareTerm (square_term_bound_of_weights)
 open TwistThetaNonsquareTerm (nonsquare_term_bound_of_weights)
 

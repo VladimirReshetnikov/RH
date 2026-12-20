@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaMellinAffinePower
+import IPRADerivations.Analysis.Euler.Integration.GaussianMellinAffinePower
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaRightNamedKernel
 import IPRADerivations.Foundations.FiniteQueryDemand
 import IPRADerivations.Core.LogicTactics
@@ -12,10 +12,10 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaRightMellinPolynomi
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.FiniteQueryDemand (finiteMaximum finiteMaximum_at)
-open GaussianAffineExponentialFold (polynomialFold valueBody valueData valueFold value_at polynomial_fold_evaluation rowValue)
+open GaussianAffineExponentialFold (polynomialFold valueFold value_at polynomial_fold_evaluation rowValue)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianDominantPairAlgebra (radiusPoint radius_bounded)
-open GaussianEulerIntegrandName (coefficient powerF powerData)
+open GaussianEulerIntegrandName (coefficient)
 open GaussianGammaEulerHeadShift (shifted)
 open GaussianPositiveRationalLogarithm (logF data)
 open GaussianRationalHorner (evaluate qmul)
@@ -25,8 +25,8 @@ open GaussianRationalReciprocal (bounded_product_one_right)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianReciprocalHorner (qmul_associative)
 open TwistThetaGaussianParityVariation (sample)
-open TwistThetaMellinAffinePower (affineRow centered weighted_power_distance)
-open TwistThetaMellinFrozenPower (cutoff logSample precision)
+open GaussianMellinAffinePower (affineRow centered weighted_power_distance)
+open GaussianMellinPowerTaylor (cutoff logSample precision)
 open TwistThetaRightGaussianBounds (sample_bounds)
 open TwistThetaRightNamedKernel (namedCell named_at namedQuadrature)
 open TwistThetaRightPhase (rawPhase)

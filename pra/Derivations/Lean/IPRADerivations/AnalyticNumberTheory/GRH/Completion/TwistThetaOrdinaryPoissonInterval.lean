@@ -19,7 +19,7 @@ open TwistThetaOrdinaryGaussClock (energyClock multiplier subst_energyClock subs
 open TwistThetaOrdinaryObservationStability (cutoff clock subst_cutoff subst_clock)
 open TwistThetaOrdinaryPointwisePoisson (reserve subst_reserve restore_at)
 open TwistThetaOriginalTruncation (thetaSum subst_thetaSum)
-open TwistThetaPoissonGaussWeight (reflectedSample subst_reflectedSample)
+open GaussianReflectedNorm (reflectedSample subst_reflectedSample)
 open TwistThetaReciprocalOriginalMajorants (poissonAt poissonRows subst_poissonAt)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

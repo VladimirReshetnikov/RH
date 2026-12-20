@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Kernel.RetainedWeightedMangoldtAgreement
 import IPRADerivations.Analysis.Euler.HarmonicLogarithms.Algebra.HarmonicCommonScale
 import IPRADerivations.AnalyticNumberTheory.GRH.Euler.PrimePowers.RetainedPrimePowerConvolutionClock
@@ -17,13 +18,12 @@ open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (Lw)
 open Products (fact)
 open GammaEulerConstantName (mesh)
 open GammaEulerMesh (factorial_positive)
-open GaussianDominantPairAlgebra (radiusPoint radius_congr radius_multiply)
+open GaussianDominantPairAlgebra (radiusPoint radius_congr)
 open GaussianRationalHorner (qmul)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalFiniteSum (sum)
-open StandardGaussianFiniteFolds (naturalPoint)
 open GaussianCoefficientNameBounds (unit)
 open GaussianRootSchedule (binaryLength)
 open CharacterRootPhaseCutoffs (phasePrecisionFloor)
@@ -62,11 +62,6 @@ private theorem padded_base_bound (d J : PTm n) (hJ : Γ ⊢[PRAAx] le two J)
     exact le_congr e.eqSymm (.eqRefl _) (le_trans (lpf_dvd zero).andE₂ hJ.wk)
   · exact le_trans (base_divides d Prf.hyp0).andE₂ hd.wk
 
-private theorem scale_left (a b D : PTm n) (hD : Γ ⊢[PRAAx] le one D) :
-    Γ ⊢[PRAAx] qmul (naturalPoint a) (radiusPoint b D) ≐ radiusPoint (a*b) D :=
-  (radius_multiply a one b D (le_refl _) hD).eqTrans
-    (radius_congr (.eqRefl _) (one_mul _))
-
 /-- Every actual divisor-log row is the natural weighted Mangoldt row
 at one common denominator. The extra index in this denominator covers
 the padded prime base at the two zero-coefficient indices. -/
@@ -88,8 +83,8 @@ theorem divisor_log_row_at_scale (l m d : PTm n) (hm : Γ ⊢[PRAAx] le one m)
   have log := log_at_common_scale l b J hb hbJ
   have row := (weighted_body_at (Γ := Γ) weightBody m (weightData Q J) d).eqTrans
     (congrMul (.eqRefl a) (congrMul (.eqRefl σ) (weight_body_at Q J b)))
-  exact (qmul_congr (.eqRefl _) ((qmul_congr (.eqRefl _) log).eqTrans (scale_left σ w F hF))).eqTrans
-    ((scale_left a (σ*w) F hF).eqTrans (radius_congr row.eqSymm (.eqRefl _)))
+  exact (qmul_congr (.eqRefl _) ((qmul_congr (.eqRefl _) log).eqTrans (GaussianNaturalFraction.radius_scale_left σ w F hF))).eqTrans
+    ((GaussianNaturalFraction.radius_scale_left a (σ*w) F hF).eqTrans (radius_congr row.eqSymm (.eqRefl _)))
 
 /-- The exact natural valuation numerator with the original harmonic
 log weights read at the common factorial denominator. -/

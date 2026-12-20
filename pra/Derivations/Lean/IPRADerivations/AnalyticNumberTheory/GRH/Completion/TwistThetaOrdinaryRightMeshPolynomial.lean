@@ -25,7 +25,7 @@ open TwistThetaCommonMellinPolynomialGrid (originPolynomial origin_polynomial_di
 open TwistThetaCommonMellinPolynomialSlices (originPolynomialSlice)
 open TwistThetaCommonMellinRightSlice (right_slice_distance)
 open TwistThetaGammaStripChart (radius)
-open TwistThetaMellinAffinePower (centered)
+open GaussianMellinAffinePower (centered)
 open TwistThetaOrdinaryRightGammaChart (phaseShift phase_shift_real phase_source)
 open TwistThetaOrdinaryAmplitudes (plainBody mobiusBody plain_unit_amplitudes mobius_unit_amplitudes)
 open TwistThetaOriginBound (theta_origin_bound)

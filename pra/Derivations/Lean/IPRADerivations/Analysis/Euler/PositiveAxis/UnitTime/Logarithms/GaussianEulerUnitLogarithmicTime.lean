@@ -58,9 +58,7 @@ theorem harmonic_negative_cross (a b : PTm n) (h : Γ ⊢[PRAAx] GaussianPositiv
   have original := GaussianHarmonicLogarithmName.name_regular a b h
   have reciprocal := GaussianHarmonicLogarithmName.name_regular b a (.andI h.andE₂ h.andE₁)
   apply GaussianNameRingLaws.equivalent_of_envelope _ _ _ _ two (negative_fast _ _ original) reciprocal
-  have hs : Γ.map Fm.shift ⊢[PRAAx] GaussianPositiveRationalLogarithm.source (Syn.shift a) (Syn.shift b) :=
-    by simpa [Fm.shift,Syn.shift] using h.shift
-  refine .allI ?_
+  ipra_enter with [hs := h] using [GaussianPositiveRationalLogarithm.subst_source]
   let r : PTm (n+1) := GaussianFastValueCut.exponent (one+one) (var 0)
   have weak := GaussianNameEquivalence.point_at_later GaussianHarmonicLogarithmName.nameF
     (GaussianHarmonicLogarithmName.data (Syn.shift b) (Syn.shift a)) (var 0) r
@@ -69,18 +67,30 @@ theorem harmonic_negative_cross (a b : PTm n) (h : Γ ⊢[PRAAx] GaussianPositiv
     GaussianHarmonicLogarithmName.subst_data,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero,Syn.shift] using
     distance_congr (negative_harmonic_sample (var 0) (Syn.shift a) (Syn.shift b)).eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _) weak
 
-/-- The time used by the actual outer log is exactly the original
-negative logarithm of the original unit-interval fraction. -/
-theorem original_negative_logarithm (a b : PTm n) (h : Γ ⊢[PRAAx] source a b) : Γ ⊢[PRAAx]
+private theorem reciprocal_time (a b : PTm n)
+    (hp : Γ ⊢[PRAAx] GaussianPositiveRationalLogarithm.source a b) : Γ ⊢[PRAAx]
     crossEquivalent timeF (negativeF GaussianPositiveRationalLogarithm.logF) (timeData a b)
       (negativeData (GaussianPositiveRationalLogarithm.data a b)) := by
-  have hp := original_positive_source a b h
   have original := GaussianPositiveRationalLogarithm.name_regular a b hp
   have harmonic := GaussianHarmonicLogarithmName.name_regular a b hp
   have both := GaussianNameRingLaws.negative_equivalent GaussianPositiveRationalLogarithm.logF GaussianHarmonicLogarithmName.nameF
     (GaussianPositiveRationalLogarithm.data a b) (GaussianHarmonicLogarithmName.data a b) original harmonic
     (GaussianNameEquivalence.cross_to_diagonal _ _ _ _ (GaussianHarmonicLogarithmName.cross_original a b hp))
   exact cross_trans _ _ _ _ _ _ (cross_symm _ _ _ _ (harmonic_negative_cross a b hp)) (cross_symm _ _ _ _ both)
+
+/-- The negative logarithm of a positive rational equals the logarithm of its reciprocal. -/
+theorem reciprocal_log (a b : PTm n) (h : Γ ⊢[PRAAx] GaussianPositiveRationalLogarithm.source a b) :
+    Γ ⊢[PRAAx] crossEquivalent (negativeF GaussianPositiveRationalLogarithm.logF) GaussianPositiveRationalLogarithm.logF
+      (negativeData (GaussianPositiveRationalLogarithm.data a b)) (GaussianPositiveRationalLogarithm.data b a) :=
+  cross_trans _ _ _ _ _ _ (cross_symm _ _ _ _ (reciprocal_time a b h))
+    (cross_symm _ _ _ _ (GaussianHarmonicLogarithmName.cross_original b a (.andI h.andE₂ h.andE₁)))
+
+/-- The time used by the actual outer log is exactly the original
+negative logarithm of the original unit-interval fraction. -/
+theorem original_negative_logarithm (a b : PTm n) (h : Γ ⊢[PRAAx] source a b) : Γ ⊢[PRAAx]
+    crossEquivalent timeF (negativeF GaussianPositiveRationalLogarithm.logF) (timeData a b)
+      (negativeData (GaussianPositiveRationalLogarithm.data a b)) :=
+  reciprocal_time a b (original_positive_source a b h)
 
 theorem negative_time_input (a b : PTm n) (h : Γ ⊢[PRAAx] source a b) : Γ ⊢[PRAAx]
     GaussianRadiusExponentialName.input negativeTimeF (radius a b) (negativeTimeData a b) :=
@@ -105,5 +115,7 @@ theorem actual_unit_substitution_exponential_recovers_fraction_closed : ([] : Li
     (source (var 0) (var 1) ⟶ crossEquivalent exponentialF GaussianGammaCanonicalExponent.constantF
       (exponentialData (var 0) (var 1)) (GaussianPositiveRationalLogarithm.fraction (var 0) (var 1))) :=
   closeUniv 2 (.impI (original_exponential_recovers_unit_fraction _ _ Prf.hyp0))
+
+#print axioms reciprocal_log
 
 end LeanProofs.IPRA.Analysis.GaussianEulerUnitLogarithmicTime

@@ -35,7 +35,7 @@ open TwistThetaRightNamedKernel (namedCell)
 open TwistThetaRightPhase (rawPhase)
 open TwistThetaStripMollifierLowCell (cell_squared_bound)
 open TwistThetaStripMollifierLowPower (original_squared_upper)
-open TwistThetaWeightedNormVariation (weightedNorm)
+open GaussianWeightedNormVariation (weightedNorm)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

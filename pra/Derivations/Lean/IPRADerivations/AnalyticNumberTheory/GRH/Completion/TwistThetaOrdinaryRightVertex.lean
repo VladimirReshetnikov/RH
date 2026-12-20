@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaStripGrid
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaMellinAffinePower
+import IPRADerivations.Analysis.Euler.Integration.GaussianMellinAffinePower
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaOrdinaryRightGammaChart
 
 /-! The ordinary right Mellin parameter has the same centered argument
@@ -14,7 +14,7 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_congr)
 open GaussianGammaEulerHeadShift (shifted)
 open RectangularGridIndex (column row index at_index)
-open TwistThetaMellinAffinePower (centered)
+open GaussianMellinAffinePower (centered)
 open TwistThetaOrdinaryRightGammaChart (phaseShift)
 open TwistThetaStripExponentCoordinates (node)
 open TwistThetaStripGrid (origin denominator width height imaginaryNumerator)

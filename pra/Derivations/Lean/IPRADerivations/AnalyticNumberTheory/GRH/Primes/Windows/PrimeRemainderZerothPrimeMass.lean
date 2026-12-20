@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRadiusBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderGeometricHinge
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderEulerWeightReadback
@@ -103,8 +104,7 @@ private theorem row_read (grid : Grid) (horizon : PTm 1) (data : SmoothingData) 
   · let Δ := lt zero i::Γ
     have gate : Δ ⊢[PRAAx] clippedHinge grid horizon i x ≐ radiusPoint V d := sel_one (sg_lt Prf.hyp0)
     have prod : Δ ⊢[PRAAx] qmul (naturalPoint W) (radiusPoint V d) ≐ radiusPoint (W*V) d :=
-      (radius_multiply W one V d (le_refl _) (hinge_denominator_positive grid horizon x)).eqTrans
-        (radius_congr (.eqRefl _) (one_mul d))
+      GaussianNaturalFraction.radius_scale_left W V d (hinge_denominator_positive grid horizon x)
     exact unpack.wk.eqTrans (prod.eqSymm.eqTrans (qmul_congr (.eqRefl _) gate.eqSymm))
   · let Δ := le i zero::Γ
     have hz : Δ ⊢[PRAAx] i ≐ zero := (monus_zero i).eqSymm.eqTrans Prf.hyp0

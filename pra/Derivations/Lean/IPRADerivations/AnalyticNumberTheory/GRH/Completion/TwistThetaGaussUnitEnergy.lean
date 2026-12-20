@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianRationalNormSquareTransport
 import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Analysis.Names.Arithmetic.GaussianNameArithmetic
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaGaussParseval
@@ -14,20 +15,16 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Multiplicative (rem_lt')
 open CharacterCyclicRootMultiplication (cyclicProductBudget)
-open CharacterRootObservation (rootSample)
 open CharacterRootPhaseCutoffs (phasePrecisionFloor productBudget)
 open CharacterRootWrappedProduct (root_sample_bounded)
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianNameArithmetic (product_distance)
-open GaussianRationalConjugation (point point_bound point_distance point_mul subst_point)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_triangle_same)
 open GaussianRationalFiniteSum (sum)
-open GaussianRationalHorner (qmul subst_qmul qmul_canonical)
+open GaussianRationalHorner (qmul qmul_canonical)
 open GaussianRationalMetric (bounded distanceBounded subst_bounded)
-open GaussianRationalPowerAlgebra (qmul_commutative qmul_shuffle)
+open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalReciprocal (bound_congr bounded_product_one)
 open GaussianRationalRoundedPower (distance_mul_left_one)
-open GaussianRationalSyntheticDivision (qone qmul_congr)
 open GaussianReciprocalHorner (qmul_one_right)
 open GeneratedExponentTables (count subst_count)
 open QSumTactics (qsum_bounded)
@@ -43,8 +40,8 @@ def sampleRadius : PTm n := pw (num 3) (num 8)
 def transformRadius (H : PTm n) : PTm n := H*(sampleRadius*sampleRadius)
 def multiplierBudget (H : PTm n) : PTm n := H*(sampleRadius*cyclicProductBudget)
 
-def normProduct (z : PTm n) : PTm n := qmul z (point z)
-ipra_subst normProduct
+def normProduct (z : PTm n) : PTm n := GaussianRationalNormSquareTransport.value z
+ipra_subst normProduct [GaussianRationalNormSquareTransport.subst_value]
 
 def gaussSum (q o d c p : PTm n) : PTm n := sum body (q*d) (data q o d c p zero)
 
@@ -99,10 +96,6 @@ def unitEnergyBudget (H : PTm n) : PTm n :=
   let E := multiplierBudget H
   (R*R)*productBudget + (E*(M*R)+R*E)
 
-private theorem square_product (a b : PTm n) :
-    Γ ⊢[PRAAx] normProduct (qmul a b) ≐ qmul (normProduct a) (normProduct b) :=
-  (qmul_congr (.eqRefl _) (point_mul a b)).eqTrans (qmul_shuffle a b (point a) (point b))
-
 /-- Multiplying by the actual unit coefficient preserves the squared
 norm of the associated Fourier coefficient up to the character error. -/
 theorem unit_frequency_energy (q o d c p k s : PTm n)
@@ -129,16 +122,16 @@ theorem unit_frequency_energy (q o d c p k s : PTm n)
   have near : Γ ⊢[PRAAx] distanceBounded Z τ E (unit s) :=
     distance_congr (.eqRefl _) (gauss_sum_without_parameter q o d c p k) (.eqRefl _) (.eqRefl _)
       (gauss_unit_frequency q o d c p k s qpos ho hd odd hu hc)
-  have pointNear := point_distance Z τ E (unit s) hD near
-  have squares := product_distance Z τ (point Z) (point τ) E E (unit s) (sampleRadius*R) R
-    hD near pointNear (point_bound _ _ _ (le_refl one) hZ) hτ
+  have squares := GaussianRationalNormSquareTransport.distance Z τ _ _ E _ hD hZ hτ near
   have native := native_unit_square q o d c k s hq (Common.pos_of_two_le hd.andE₁) ho hu hc
-  have ySquare := bounded_product_one hY (point_bound _ _ _ (le_refl one) hY)
+  have ySquare := GaussianRationalNormSquareTransport.value_bound hY
   have scaled := distance_mul_left_one hD ySquare native
-  have left := (qmul_commutative (Γ := Γ) (normProduct Y) (normProduct X)).eqTrans (square_product X Y).eqSymm
+  have left := (qmul_commutative (Γ := Γ) (normProduct Y) (normProduct X)).eqTrans
+    (GaussianRationalNormSquareTransport.product_value X Y).eqSymm
   have remove := qmul_one_right (Γ := Γ) (normProduct Y) (qmul_canonical _ _)
   have bridge := distance_congr left remove (.eqRefl _) (.eqRefl _) scaled
-  exact distance_triangle_same _ _ _ _ _ _ hD (distance_symmetric _ _ _ _ hD bridge) squares
+  exact distance_triangle_same _ _ _ _ _ _ hD (distance_symmetric _ _ _ _ hD bridge)
+    (distance_congr (.eqRefl _) (.eqRefl _) (by ipra_ring) (.eqRefl _) squares)
 
 #print axioms frequency_bounded
 #print axioms gauss_sum_bounded

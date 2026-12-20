@@ -23,7 +23,7 @@ open GaussianRationalSyntheticBounds (add_monotone)
 open RationalAlgebra (add_associative add_commutative add_congr multiply_congr multiply_monotone₂
   multiply_monotone_right multiply_add)
 open RationalArgmin (rationalLE rationalLE_congr reflexive transitive)
-open RationalArithmetic (add multiply multiply_monotone negative)
+open RationalArithmetic (add multiply negative)
 open RationalHalfNinthProductLower (add_negative_cancel)
 open RationalNonnegativePowers (fraction_multiply)
 open RationalNormalForm (normalize_well_formed)
@@ -34,7 +34,7 @@ open TwistThetaOriginalCoefficients (originalBody originalData)
 open TwistThetaOriginalTruncation (thetaSum)
 open TwistThetaPanelVariation (smallPanel rowNumerator original_theta_panel_variation)
 open TwistThetaTruncationAtNode (lowerSample)
-open TwistThetaWeightedNormVariation (weightedNorm reciprocal_weighted_cap weighted_norm_upper
+open GaussianWeightedNormVariation (weightedNorm reciprocal_weighted_cap weighted_norm_upper
   scalar_le_of_square_bound)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

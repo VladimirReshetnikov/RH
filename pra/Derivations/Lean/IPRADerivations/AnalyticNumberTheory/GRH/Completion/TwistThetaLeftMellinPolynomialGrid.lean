@@ -14,7 +14,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 open LeanProofs.IPRA.Foundations.FiniteQueryDemand (finiteMaximum finiteMaximum_at)
-open GaussianAffineExponentialFold (polynomialFold value_at valueBody valueData valueFold polynomial_fold_evaluation)
+open GaussianAffineExponentialFold (polynomialFold value_at valueBody valueData polynomial_fold_evaluation)
 open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
 open GaussianDominantPairAlgebra (radiusPoint)
 open GaussianEulerIntegrandName (coefficient)
@@ -26,11 +26,11 @@ open GaussianRationalMetric (bounded distanceBounded)
 open TwistThetaAmplitudes (unitAmplitudes subst_unitAmplitudes)
 open TwistThetaDetectorGrid (panelCount subst_panelCount)
 open TwistThetaLeftMellinFineCells (thetaRadius powerPrecision subst_thetaRadius subst_powerPrecision)
-open TwistThetaLeftMellinFlatGrid (flatBody flatData subst_flatData flatIntegral flat_cell_at flat_prefix_readback)
+open TwistThetaLeftMellinFlatGrid (flatBody flatData subst_flatData flat_cell_at flat_prefix_readback)
 open TwistThetaLeftMellinGrid (gridIntegral)
 open TwistThetaLeftMellinPolynomial (fine_cell_polynomial_distance)
-open TwistThetaMellinAffinePower (affineRow centered subst_centered)
-open TwistThetaMellinFrozenPower (cutoff logSample subst_cutoff)
+open GaussianMellinAffinePower (affineRow centered subst_centered)
+open GaussianMellinPowerTaylor (cutoff logSample subst_cutoff)
 open TwistThetaOriginalTruncation (thetaSum)
 open TwistThetaRefinedPanelQuadrature (refinementData subst_refinementData)
 open TwistThetaTailIntegrand (theta_bound)
@@ -60,7 +60,7 @@ def polynomialRow (f : PTm 2) (i N prime K T R j p x z M L r : PTm n) : PTm n :=
   let w := qmul (radiusPoint one b) (thetaSum f N (succ prime) a b j p x z)
   affineRow w (logSample M L r a b)
 
-ipra_subst polynomialRow [TwistThetaMellinAffinePower.subst_affineRow, TwistThetaMellinFrozenPower.subst_logSample,
+ipra_subst polynomialRow [GaussianMellinAffinePower.subst_affineRow, GaussianMellinPowerTaylor.subst_logSample,
   GaussianDominantPairAlgebra.subst_radiusPoint, GaussianRationalHorner.subst_qmul, TwistThetaOriginalTruncation.subst_thetaSum]
 
 def polynomialData (N prime K T R j p x z M L r : PTm n) : PTm n :=

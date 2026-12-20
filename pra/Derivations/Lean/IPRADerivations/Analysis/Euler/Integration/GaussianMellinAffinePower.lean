@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaMellinFrozenPower
+import IPRADerivations.Analysis.Euler.Integration.GaussianMellinPowerTaylor
 import IPRADerivations.Analysis.Exponential.Polynomials.GaussianAffineExponentialFold
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
 
@@ -6,10 +6,9 @@ import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
 
 set_option autoImplicit false
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaMellinAffinePower
+namespace LeanProofs.IPRA.Analysis.GaussianMellinAffinePower
 
 open_ipra
-open LeanProofs.IPRA.Analysis
 open GaussianAffineExponentialFold (rowValue)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianDominantPairAlgebra (radiusPoint)
@@ -19,7 +18,7 @@ open GaussianRationalMetric (bounded distanceBounded qnegative qsub)
 open GaussianRationalPolynomialExponential (scalarSum)
 open GaussianRationalRoundedPower (distance_mul_left)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr)
-open TwistThetaMellinFrozenPower (precision cutoff logSample original_power_distance)
+open GaussianMellinPowerTaylor (precision cutoff logSample original_power_distance)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -62,4 +61,4 @@ theorem weighted_power_distance (z D a b M L p C W w : PTm n)
 
 #print axioms weighted_power_distance
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaMellinAffinePower
+end LeanProofs.IPRA.Analysis.GaussianMellinAffinePower

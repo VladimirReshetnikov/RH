@@ -28,7 +28,7 @@ open TwistThetaPanelRefinement (refined_theta_distance)
 open TwistThetaPanelSchedule (mesh precision integrand_error_paid)
 open TwistThetaTruncationAtNode (lowerSample)
 open TwistThetaTruncationGrid (coefficientCutoff rootScale)
-open TwistThetaWeightedNormVariation (weightedNorm)
+open GaussianWeightedNormVariation (weightedNorm)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

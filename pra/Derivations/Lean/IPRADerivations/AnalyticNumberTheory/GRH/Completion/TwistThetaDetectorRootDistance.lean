@@ -14,17 +14,15 @@ open GaussianEuclideanDistanceName (fraction fraction_represents)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric)
 open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (distanceBounded)
-open GaussianRationalSyntheticBounds (add_monotone)
 open RationalArgmin (rationalLE transitive denominator_positive)
 open RationalArithmetic (add)
 open RationalGaussianEmbedding (embed embed_add)
 open RationalGaussianNameEmbedding (distance_from_radius)
-open RationalSquareRootBounds (square)
 open RationalSupMetric (numeratorOf denominatorOf)
 open TwistThetaLeftMellinCellNorm (upper_from_axis_distance)
 open TwistThetaLeftMellinMajorant (scalar_le_of_squared_bound)
 open TwistThetaMarkedEnvelope (lower bracket)
-open TwistThetaWeightedNormVariation (weightedNorm)
+open GaussianWeightedNormVariation (weightedNorm)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

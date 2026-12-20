@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaLeftMellinPowerNorm
+import IPRADerivations.Analysis.Euler.Integration.GaussianMellinPowerNorm
 import IPRADerivations.Analysis.Euler.PositiveAxis.LowerBounds.Powers.GaussianEulerLowerPowerComparison
 
 /-! On the compact interval below one, the original strip time power has
@@ -16,7 +16,7 @@ open ComplexLogarithmRemainder (oneCode)
 open GaussianCoefficientNameBounds (unit)
 open GaussianEulerIntegrandName (powerF powerData power_regular)
 open GaussianEulerLowerPowerCoefficients (amplification lowerMultiplier lower_multiplier_bound)
-open GaussianEulerLowerPowerOrder (inputF expF radius rightData rightExpData product_input)
+open GaussianEulerLowerPowerOrder (expF radius rightExpData product_input)
 open GaussianEulerUpperPowerCompatibility (squareF squareData original_power_square_of_input actual_squared_norm_sample)
 open GaussianGammaCanonicalExponent (constantF constant_at)
 open GaussianNameEquivalence (crossEquivalent cross_symm cross_trans cross_refl)
@@ -25,7 +25,7 @@ open GaussianNamedRealOrderTransport (transport upperSlack precision remove_uppe
 open GaussianRationalMetric (qnormSq)
 open GaussianEuclideanDistanceName (fraction)
 open RationalValueBounds (upper upper_congr)
-open TwistThetaLeftMellinPowerNorm (halfReal original_square_cross)
+open GaussianMellinPowerNorm (halfReal original_square_cross)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

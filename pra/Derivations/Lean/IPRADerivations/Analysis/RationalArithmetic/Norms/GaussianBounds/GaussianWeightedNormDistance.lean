@@ -1,30 +1,42 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaWeightedNormVariation
+import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianWeightedNormVariation
 import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianRationalNormSquareTransport
 import IPRADerivations.Analysis.RationalArithmetic.Distances.GaussianFractionDistance
 
-/-! Transfer a native complex theta distance to its detector
-squared-norm observation, allowing time to vary independently. -/
+/-! Compare weighted squared norms when both the weight and the
+Gaussian rational can vary. -/
 
 set_option autoImplicit false
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaWeightedNormDistance
+namespace LeanProofs.IPRA.Analysis.GaussianWeightedNormDistance
 
 open_ipra
-open LeanProofs.IPRA.Analysis
 open GaussianNaturalFraction (fraction fraction_bound fraction_embedding)
 open GaussianNameArithmetic (product_distance)
-open GaussianRationalConjugation (point_bound)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_scale)
-open GaussianRationalHorner (positive_product)
-open GaussianRationalMetric (bounded distanceBounded)
+open GaussianRationalHorner (positive_product qmul)
+open GaussianRationalMetric (bounded distanceBounded qnormSq)
 open GaussianRationalNormSquareTransport (value actual_squared_norm)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open RationalGaussianEmbedding (embed embed_multiply)
-open TwistThetaWeightedNormVariation (weightedNorm)
+open GaussianWeightedNormVariation (weightedNorm)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)
+
+theorem weighted_as_product (z U V : PTm n) :
+    Γ ⊢[PRAAx] embed (weightedNorm z U V) ≐
+      qmul (embed (GaussianEuclideanDistanceName.fraction U V)) (value z) :=
+  (embed_multiply (GaussianEuclideanDistanceName.fraction U V) (qnormSq z)).eqTrans
+    (qmul_congr (.eqRefl _) (actual_squared_norm z).eqSymm)
+
+theorem embedded_fraction_cap (A B C : PTm n) (hB : Γ ⊢[PRAAx] le one B)
+    (cap : Γ ⊢[PRAAx] le A (C*B)) :
+    Γ ⊢[PRAAx] bounded (embed (GaussianEuclideanDistanceName.fraction A B)) C one :=
+  GaussianCoefficientNameBounds.bounded_radius_mono _ A B C one hB (le_refl one)
+    (le_congr (Common.mul_one_right A).eqSymm (.eqRefl _) cap)
+    (GaussianRationalReciprocal.bound_congr (fraction_embedding A B hB).eqSymm (.eqRefl _) (.eqRefl _)
+      (fraction_bound A B hB))
 
 /-- Crossing two positive native time ratios bounds the difference
 between their reciprocals after accounting for the common lower endpoint. -/
@@ -39,7 +51,7 @@ theorem reciprocal_time_distance (U V X M W T K : PTm n)
   · ipra_le sl clamp with 𝔞(K)*natEq gap
 
 /-- The exact embedded squared norm has a distance bound with an
-independent allowance for the time weight and the theta observation. -/
+independent allowance for the weight and the Gaussian rational. -/
 theorem weighted_distance (z w U V X M A B T C D E F : PTm n)
     (hU : Γ ⊢[PRAAx] le one U) (hX : Γ ⊢[PRAAx] le one X)
     (hD : Γ ⊢[PRAAx] le one D) (hF : Γ ⊢[PRAAx] le one F)
@@ -49,23 +61,21 @@ theorem weighted_distance (z w U V X M A B T C D E F : PTm n)
     (time : Γ ⊢[PRAAx] distanceBounded (fraction M X) (fraction V U) E F) :
     Γ ⊢[PRAAx] distanceBounded (embed (weightedNorm z M X)) (embed (weightedNorm w V U))
       (E*D*(A*A)+T*(((A+B)*C)*F)) (F*D) := by
-  let a := fraction M X
-  let b := fraction V U
-  have ht := GaussianCoefficientNameBounds.bounded_radius_mono _ V U T one hU (le_refl one)
-    (le_congr (Common.mul_one_right V).eqSymm (.eqRefl _) early) (fraction_bound V U hU)
-  have normZ : Γ ⊢[PRAAx] bounded (value z) (A*A) one :=
-    GaussianRationalReciprocal.bounded_product_one hz (point_bound z A one (le_refl one) hz)
+  let a := embed (GaussianEuclideanDistanceName.fraction M X)
+  let b := embed (GaussianEuclideanDistanceName.fraction V U)
+  have ht := embedded_fraction_cap V U T hU early
+  have normZ := GaussianRationalNormSquareTransport.value_bound hz
   have valueNear := GaussianRationalNormSquareTransport.distance z w A B C D hD hz hw near
-  have nearTime := distance_radius_scale hF hD time
+  have nearTime := distance_congr (fraction_embedding M X hX).eqSymm (fraction_embedding V U hU).eqSymm
+    (.eqRefl _) (.eqRefl _) (distance_radius_scale hF hD time)
   have nearZ := distance_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (mul_comm D F)
     (distance_radius_scale hD hF valueNear)
   have product := product_distance a b (value z) (value w) (E*D) (((A+B)*C)*F) (F*D) (A*A) T
     (positive_product F D hF hD) nearTime nearZ normZ ht
-  have new := (qmul_congr (fraction_embedding M X hX).eqSymm (actual_squared_norm z)).eqTrans (embed_multiply _ _).eqSymm
-  have old := (qmul_congr (fraction_embedding V U hU).eqSymm (actual_squared_norm w)).eqTrans (embed_multiply _ _).eqSymm
-  exact distance_congr new old (.eqRefl _) (.eqRefl _) product
+  exact distance_congr (weighted_as_product z M X).eqSymm (weighted_as_product w V U).eqSymm
+    (.eqRefl _) (.eqRefl _) product
 
 #print axioms reciprocal_time_distance
 #print axioms weighted_distance
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaWeightedNormDistance
+end LeanProofs.IPRA.Analysis.GaussianWeightedNormDistance

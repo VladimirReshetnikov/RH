@@ -27,9 +27,9 @@ open GaussianScalarOrderCut (bound_from_normLE scalar_nonnegative scalar_square)
 open RationalArgmin (rationalLE)
 open RationalArithmetic (add represents)
 open RationalSquareRootBounds (square fraction_square)
-open TwistThetaLeftMellinPowerNorm (halfReal)
+open GaussianMellinPowerNorm (halfReal)
 open TwistThetaMarkedEnvelope (lower upper)
-open TwistThetaWeightedNormVariation (weightedNorm scalar_le_of_square_bound)
+open GaussianWeightedNormVariation (weightedNorm scalar_le_of_square_bound)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

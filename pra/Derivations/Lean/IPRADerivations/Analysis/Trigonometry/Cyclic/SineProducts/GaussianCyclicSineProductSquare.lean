@@ -25,7 +25,7 @@ open GaussianCyclicRootProduct (roots roots_at reconstruction_at)
 open GaussianNamedFiniteProduct (sample sample_zero sample_succ sample_distance rowBoundsAt rowDistance amplification)
 open GaussianNamedFiniteProductMap (normF squareF norm_at square_at sample_norm sample_square)
 open GaussianRationalNormSquareTransport (value value_congr)
-open GaussianRationalConjugation (point point_bound)
+open GaussianRationalConjugation (point)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalHorner (qmul)
 open GaussianRationalReciprocal (qone bound_congr)
@@ -135,7 +135,7 @@ theorem norm_rows (p N x : PTm n) : Γ ⊢[PRAAx] rowBoundsAt (normF chordF) p N
     chord_bound _ _ _ _ (index_source j i Prf.hyp0)
   have b := bound_congr (chord_at t j y i).eqSymm (.eqRefl _) (.eqRefl _) h
   have c : Δ ⊢[PRAAx] bounded (value q) (chordRadius*chordRadius) one :=
-    GaussianRationalReciprocal.bounded_product_one b (point_bound _ _ _ (le_refl one) b)
+    GaussianRationalNormSquareTransport.value_bound b
   have d : Δ ⊢[PRAAx] bounded (value q) radius one :=
     GaussianCoefficientNameBounds.bounded_radius_mono_one (le_add_right (chordRadius*chordRadius) sineSquareRadius) c
   simpa [rowBoundsAt,Syn.shift,t,j,y,i,Δ,radius,chordRadius,sineSquareRadius,twiceSineRadius,one] using

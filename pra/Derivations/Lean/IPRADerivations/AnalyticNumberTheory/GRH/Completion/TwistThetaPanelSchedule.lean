@@ -16,7 +16,6 @@ open GaussianEuclideanDistanceName (fraction fraction_represents fraction_order)
 open GaussianNamedSmallPerturbationTransport (budgetDenominator denominator_positive)
 open GaussianRationalL1 (nonnegative_of_representation)
 open GaussianRationalSyntheticBounds (add_monotone)
-open GaussianRationalFiniteSum (sum_canonical)
 open RationalArgmin (rationalLE rationalLE_congr reflexive transitive)
 open RationalArithmetic (add multiply multiply_monotone)
 open RationalConvexClockRescale (fraction_rescale)
@@ -30,7 +29,7 @@ open TwistThetaPanelIntegrand (original_panel_integrand_upper)
 open TwistThetaPanelVariation (smallPanel rowNumerator)
 open TwistThetaTruncationAtNode (lowerSample)
 open TwistThetaTruncationGrid (rootScale)
-open TwistThetaWeightedNormVariation (weightedNorm)
+open GaussianWeightedNormVariation (weightedNorm)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

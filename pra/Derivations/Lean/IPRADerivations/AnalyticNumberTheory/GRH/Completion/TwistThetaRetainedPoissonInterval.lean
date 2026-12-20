@@ -25,7 +25,7 @@ open TwistThetaOrdinaryObservationStability (cutoff clock subst_cutoff subst_clo
 open TwistThetaOrdinaryPointwisePoisson (reserve subst_reserve)
 open TwistThetaOrdinaryPoissonInterval (time_guards)
 open TwistThetaOriginalTruncation (thetaSum subst_thetaSum)
-open TwistThetaPoissonGaussWeight (reflectedSample subst_reflectedSample)
+open GaussianReflectedNorm (reflectedSample subst_reflectedSample)
 open TwistThetaPrimitiveCatalogueEntries (subst_thetaParity)
 open TwistThetaReciprocalOriginalMajorants (poissonAt poissonRows subst_poissonAt)
 open TwistThetaRetainedObservationStability (phaseBits subst_phaseBits)

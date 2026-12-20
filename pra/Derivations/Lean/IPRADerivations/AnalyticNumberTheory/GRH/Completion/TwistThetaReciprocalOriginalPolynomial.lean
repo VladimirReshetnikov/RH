@@ -32,8 +32,8 @@ open TwistThetaCommonMellinPolynomialSlices (originPolynomialSlice)
 open TwistThetaLeftMellinFineCells (thetaRadius powerPrecision subst_thetaRadius subst_powerPrecision)
 open TwistThetaLeftMellinPolynomial (late_weighted_power_distance)
 open TwistThetaLeftMellinPolynomialGrid (polynomialBody polynomialData subst_polynomialData)
-open TwistThetaMellinAffinePower (affineRow centered subst_centered)
-open TwistThetaMellinFrozenPower (cutoff logSample subst_cutoff)
+open GaussianMellinAffinePower (affineRow centered subst_centered)
+open GaussianMellinPowerTaylor (cutoff logSample subst_cutoff)
 open TwistThetaOriginalTruncation (thetaSum)
 open TwistThetaReciprocalOriginalRows (unitSample originalBody originalData original_at subst_originalData)
 open TwistThetaTailIntegrand (theta_bound)
@@ -115,7 +115,7 @@ theorem original_slice_polynomial_distance (f : PTm 2) (A L N prime V k p x z Hp
   let original := originalData N prime A V k p x z Hpow V w B
   let t := polynomialBody f
   let data := polynomialData N prime one V one k p x z M E r
-  let cutoff := TwistThetaMellinFrozenPower.cutoff M E r
+  let cutoff := GaussianMellinPowerTaylor.cutoff M E r
   let q := centered w B
   let y := valueData cutoff (pairT A data) q
   have hU := unit_positive (Γ := Γ) r
@@ -130,7 +130,7 @@ theorem original_slice_polynomial_distance (f : PTm 2) (A L N prime V k p x z Hp
     let sh (v : PTm n) := Syn.shift v
     let Δ := lt (var 0) (sh L) :: Γ.map Fm.shift
     let i : PTm (n+1) := var 0
-    let c := TwistThetaMellinFrozenPower.cutoff (sh M) (sh E) (sh r)
+    let c := GaussianMellinPowerTaylor.cutoff (sh M) (sh E) (sh r)
     let d := polynomialData (sh N) (sh prime) one (sh V) one (sh k) (sh p) (sh x) (sh z) (sh M) (sh E) (sh r)
     let wp := centered (sh w) (sh B)
     have logRows : Δ ⊢[PRAAx] sliceLogs (sh A) (sh L) (sh V) (sh E) := logs

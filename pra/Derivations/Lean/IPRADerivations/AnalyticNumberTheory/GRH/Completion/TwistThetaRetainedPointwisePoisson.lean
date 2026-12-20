@@ -31,11 +31,11 @@ open TwistThetaLeftMellinCellNorm (upper_from_axis_distance)
 open TwistThetaOrdinaryObservationStability (cutoff clock)
 open TwistThetaOrdinaryPointwisePoisson (reserve subst_reserve)
 open TwistThetaOriginalTruncation (thetaSum)
-open TwistThetaPoissonGaussWeight (reflectedSample weighted_distance_of_gauss)
+open GaussianReflectedNorm (reflectedSample reflected_norm_distance)
 open TwistThetaReciprocalOriginalMajorants (observationError)
 open TwistThetaRetainedObservationStability (phaseBits weighted_control)
 open TwistThetaRetainedPrimitiveData (data thetaParity)
-open TwistThetaWeightedNormVariation (weightedNorm)
+open GaussianWeightedNormVariation (weightedNorm)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -86,7 +86,7 @@ theorem weighted_at (x y G P U V T H : PTm n)
   have hE : Γ ⊢[PRAAx] le one E := by ipra_pos with [hT, hH] using [E, reserve]
   have reverse := distance_symmetric x R one one (le_refl one) (distance_radius_mono_den (le_refl one) hD close)
   have edge := norm_from_distance_same (le_refl one) reverse hx
-  have raw := weighted_distance_of_gauss x (point y) G P U V A (one+A) C one D one D hP hU hV hD hD
+  have raw := reflected_norm_distance x (point y) G P U V A (one+A) C one D one D hP hU hV hD hD
     time back hx (point_bound y C one (le_refl _) hy) edge close gauss
   have pay : Γ ⊢[PRAAx] le ((((A+(one+A))*one)*D+(num 16*(C*C)*one)*D)*E) (one*(D*D)) := by
     exact le_congr (by unfold D E denominator A C; ipra_ring) (.eqRefl _) (le_refl _)

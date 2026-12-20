@@ -58,6 +58,10 @@ theorem actual_squared_norm (q : PTm n) :
     (GaussianRationalHorner.positive_product _ _ hE hE)
     (represents_congr (.eqRefl _) (native_norm_square a) (.eqRefl _) l) r
 
+theorem value_bound {q A : PTm n} (hq : Γ ⊢[PRAAx] bounded q A one) :
+    Γ ⊢[PRAAx] bounded (value q) (A*A) one :=
+  GaussianRationalReciprocal.bounded_product_one hq (point_bound q A one (le_refl one) hq)
+
 theorem distance (q r A B C D : PTm n) (hD : Γ ⊢[PRAAx] le one D)
     (hq : Γ ⊢[PRAAx] bounded q A one) (hr : Γ ⊢[PRAAx] bounded r B one)
     (h : Γ ⊢[PRAAx] distanceBounded q r C D) :

@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaLeftMellinPowerNorm
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaWeightedNormVariation
+import IPRADerivations.Analysis.Euler.Integration.GaussianMellinPowerNorm
+import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianWeightedNormVariation
 import IPRADerivations.Analysis.Exponential.PositiveAxis.NamedValues.GaussianNamedPositiveExponentialOrder
 import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianRationalNormSquareTransport
 import IPRADerivations.Analysis.RationalArithmetic.Representations.RationalRepresentedUpper
@@ -26,11 +26,11 @@ open GaussianRationalNormSquareTransport (value actual_squared_norm product_valu
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open RationalArgmin (rationalLE denominator_positive)
-open RationalArithmetic (add multiply order_of_representations)
+open RationalArithmetic (add order_of_representations)
 open RationalGaussianEmbedding (embed embed_multiply scalarZero scalar_recode_represents)
 open RationalSupMetric (numeratorOf denominatorOf)
-open TwistThetaLeftMellinPowerNorm (halfReal original_square_sample)
-open TwistThetaWeightedNormVariation (weightedNorm)
+open GaussianMellinPowerNorm (halfReal original_square_sample)
+open GaussianWeightedNormVariation (weightedNorm)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

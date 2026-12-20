@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaReciprocalBlockVariation
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaWeightedNormDistance
+import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianWeightedNormDistance
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaDetectorRootDistance
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaLeftMellinFineCells
 
@@ -31,8 +31,7 @@ open TwistThetaPanelSchedule (mesh precision slope)
 open TwistThetaReciprocalBlockVariation (source_distance)
 open TwistThetaReciprocalCompactMesh (compact_block_coordinates)
 open TwistThetaTailIntegrand (theta_bound)
-open TwistThetaWeightedNormDistance (reciprocal_time_distance weighted_distance)
-open TwistThetaWeightedNormVariation (weightedNorm)
+open GaussianWeightedNormDistance (reciprocal_time_distance weighted_distance)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

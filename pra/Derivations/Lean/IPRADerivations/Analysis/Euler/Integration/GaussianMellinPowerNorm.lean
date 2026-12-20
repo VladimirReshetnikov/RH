@@ -4,36 +4,30 @@ import IPRADerivations.Analysis.Exponential.Names.Identities.GaussianExponential
 import IPRADerivations.Analysis.Names.Differences.GaussianNamedDifference
 import IPRADerivations.Core.BinderTactics
 
-/-!
-# The actual critical-line Mellin power has reciprocal-time squared norm
-
-The original positive-time power has argument `(s-1) log u`. At
-`Re(s)=1/2`, doubling its real argument yields `log(1/u)`. The
-identity concerns the original named power and its independent
-primitive-recursive observations.
--/
+/-! At `Re(s) = 1/2` the squared modulus of `u^(s−1)` is `1/u` for every
+positive rational `u`. Doubling the real part of the exponent gives
+`−log u`. The name comparison allows independent observation times. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 700000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaLeftMellinPowerNorm
+namespace LeanProofs.IPRA.Analysis.GaussianMellinPowerNorm
 
 open_ipra
-open LeanProofs.IPRA.Analysis
 open ComplexLogarithmRemainder (re add mul scale oneCode eval_re_code eval_im_code)
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianEulerIntegrandName (powerF powerData)
-open GaussianEulerIntegrandName (powerExponentF powerExponentData powerRadius powerClock power_exponent_at coefficient)
+open GaussianEulerIntegrandName (powerF powerData powerExponentF powerExponentData powerRadius
+  powerClock power_exponent_at coefficient)
 open GaussianExponentialRealPart (squareF squareData squarePrecision doubleRealF doubleRealData double_real_regular
   double_real_input double_real_sample conjugate_sum)
 open GaussianFastValueCut (exponent)
 open GaussianGammaCanonicalExponent (constantF constant_at)
-open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans cross_to_diagonal point_at)
+open GaussianNameEquivalence (crossEquivalent cross_diagonal_at cross_trans point_at)
 open GaussianNameRingLaws (negativeF negativeData negative_fast negative_at)
 open GaussianPositiveRationalLogarithm (logF sample sample_axis sample_canonical name_regular fraction)
-open GaussianRationalConjugation (point point_represents)
-open GaussianRationalDistanceOrder (distance_congr distance_two_errors distance_two_errors_same)
-open GaussianRationalHorner (qadd qmul qzero canonical represents_congr canonical_unique positive_product)
+open GaussianRationalConjugation (point point_congr point_represents)
+open GaussianRationalDistanceOrder (distance_congr distance_two_errors)
+open GaussianRationalHorner (qadd qmul represents_congr canonical_unique positive_product)
 open GaussianRationalMetric (qnegative qnormSq distanceBounded)
 open GaussianRationalReciprocal (conjugate re_conjugate im_conjugate)
 open GaussianRationalSyntheticDivision (qadd_congr qzero_add rescale_to)
@@ -91,40 +85,15 @@ private theorem double_exponent_at (p z B a b : PTm n) (hB : Γ ⊢[PRAAx] le on
   let v := ap2 powerExponentF (exponent two p) x
   have e : Γ ⊢[PRAAx] v ≐ qmul (coefficient z B) (sample (exponentClock p z B a b) a b) :=
     power_exponent_at (Γ := Γ) (exponent two p) z B a b
-  have c : Γ ⊢[PRAAx] point v ≐ point (qmul (coefficient z B) (sample (exponentClock p z B a b) a b)) := by
-    ipra_congr (point (var 0) : PTm 1) with [e]
   exact (double_real_sample powerExponentF p x).eqTrans ((conjugate_sum v).eqSymm.eqTrans
-    ((qadd_congr e c).eqTrans (twice_real_product z B a b (exponentClock p z B a b) hB half)))
-
-private theorem reciprocal_log (a b : PTm n) (h : Γ ⊢[PRAAx] GaussianPositiveRationalLogarithm.source a b) :
-    Γ ⊢[PRAAx] crossEquivalent (negativeF logF) logF
-      (negativeData (GaussianPositiveRationalLogarithm.data a b)) (GaussianPositiveRationalLogarithm.data b a) := by
-  let H := GaussianHarmonicLogarithmName.nameF
-  let x := GaussianHarmonicLogarithmName.data a b
-  let y := GaussianPositiveRationalLogarithm.data a b
-  have ordinary : Γ ⊢[PRAAx] crossEquivalent logF H y x :=
-    GaussianHarmonicLogarithmName.cross_original a b h
-  have first : Γ ⊢[PRAAx] crossEquivalent (negativeF logF) (negativeF H) (negativeData y) (negativeData x) :=
-    GaussianNameRingLaws.negative_equivalent logF H y x
-      (name_regular a b h) (GaussianHarmonicLogarithmName.name_regular a b h)
-      (cross_to_diagonal logF H y x ordinary)
-  have neg := GaussianEulerUnitLogarithmicTime.harmonic_negative_cross a b h
-  have next := cross_symm logF H (GaussianPositiveRationalLogarithm.data b a) (GaussianHarmonicLogarithmName.data b a)
-    (GaussianHarmonicLogarithmName.cross_original b a (.andI h.andE₂ h.andE₁))
-  exact cross_trans (negativeF logF) (negativeF H) logF (negativeData y) (negativeData x)
-    (GaussianPositiveRationalLogarithm.data b a) first
-    (cross_trans (negativeF H) H logF (negativeData x) (GaussianHarmonicLogarithmName.data b a)
-      (GaussianPositiveRationalLogarithm.data b a) neg next)
+    ((qadd_congr e (point_congr e)).eqTrans (twice_real_product z B a b (exponentClock p z B a b) hB half)))
 
 private theorem negative_log_at (p a b : PTm n) : Γ ⊢[PRAAx]
     ap2 (negativeF logF) p (negativeData (GaussianPositiveRationalLogarithm.data a b)) ≐
       qnegative (sample (exponent (one+one) p) a b) := by
-  let l := sample (exponent (one+one) p) a b
-  have same : Γ ⊢[PRAAx] GaussianRationalMetric.qsub qzero l ≐ qnegative l :=
-    qzero_add _ (GaussianRationalMetric.qnegative_canonical l)
+  have can := GaussianRationalMetric.qnegative_canonical (Γ := Γ) (sample (exponent (one+one) p) a b)
   exact (negative_at logF (GaussianPositiveRationalLogarithm.data a b) p).eqTrans
-    ((GaussianNameArithmetic.recode_congr same).eqTrans
-      (GaussianExponentialReference.recode_fixed _ (GaussianRationalMetric.qnegative_canonical l)))
+    ((GaussianNameArithmetic.recode_congr (qzero_add _ can)).eqTrans (GaussianExponentialReference.recode_fixed _ can))
 
 private theorem original_exponent_comparison (p z B a b : PTm n)
     (hs : Γ ⊢[PRAAx] GaussianEulerIntegrandName.source z B a b) (half : Γ ⊢[PRAAx] halfReal z B) :
@@ -156,8 +125,7 @@ private theorem original_exponent_cross (z B a b : PTm n)
     GaussianNameRingLaws.subst_negativeData, Syn.shift, sh, one, two, PTm.subst_succ, PTm.subst_zero] using
     original_exponent_comparison (var 0) (sh z) (sh B) (sh a) (sh b) hs half
 
-/-- The actual squared-modulus name of the original left-edge power is
-the constant reciprocal time, including both independent observations. -/
+/-- The squared modulus of the Mellin power is the constant reciprocal time. -/
 theorem original_square_cross (z B a b : PTm n)
     (hs : Γ ⊢[PRAAx] GaussianEulerIntegrandName.source z B a b) (half : Γ ⊢[PRAAx] halfReal z B) :
     Γ ⊢[PRAAx] crossEquivalent (squareF powerF) constantF (squareData powerF (powerData z B a b)) (fraction b a) := by
@@ -168,7 +136,7 @@ theorem original_square_cross (z B a b : PTm n)
   have original := GaussianEulerIntegrandName.power_input z B a b hs
   have logSource : Γ ⊢[PRAAx] GaussianPositiveRationalLogarithm.source b a := .andI hs.andE₂.andE₂ hs.andE₂.andE₁
   have exponent := cross_trans _ _ _ _ _ _ (original_exponent_cross z B a b hs half)
-    (reciprocal_log a b hs.andE₂)
+    (GaussianEulerUnitLogarithmicTime.reciprocal_log a b hs.andE₂)
   have exp := GaussianExponentialRadiusIndependence.independent_radii_proper H logF (R+R)
     (GaussianPositiveRationalLogarithm.radius b a) (doubleRealData x) y
     (double_real_input powerExponentF R x original) (GaussianPositiveRationalLogarithm.exponential_input b a logSource) exponent
@@ -181,13 +149,10 @@ theorem original_square_sample (p z B a b : PTm n)
     let t := squarePrecision powerF p x
     Γ ⊢[PRAAx] distanceBounded (embed (qnormSq (ap2 powerF t x))) (fraction b a) two (unit p) := by
   intro x t
-  have observed := GaussianNameEquivalence.cross_at (squareF powerF) constantF (squareData powerF x)
-    (fraction b a) p p (original_square_cross z B a b hs half)
-  exact distance_two_errors_same (unit_positive p)
-    (distance_congr (GaussianExponentialRealPart.square_sample powerF p x) (constant_at p (fraction b a))
-      (.eqRefl _) (.eqRefl _) observed)
+  exact distance_congr (GaussianExponentialRealPart.square_sample powerF p x) (constant_at p (fraction b a))
+    (.eqRefl _) (.eqRefl _) (cross_diagonal_at p (original_square_cross z B a b hs half))
 
 #print axioms original_square_cross
 #print axioms original_square_sample
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaLeftMellinPowerNorm
+end LeanProofs.IPRA.Analysis.GaussianMellinPowerNorm

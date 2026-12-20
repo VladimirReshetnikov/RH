@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.Analysis.Euler.HarmonicLogarithms.Algebra.HarmonicCommonScale
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Kernel.RetainedWeightedMangoldtAgreement
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderObservedEntryFold
@@ -18,8 +19,8 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (wt wt_at)
 open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (Lam)
-open GaussianDominantPairAlgebra (radiusPoint radius_congr radius_multiply)
-open GaussianNaturalFraction (radius_embedding radius_rescale)
+open GaussianDominantPairAlgebra (radiusPoint radius_congr)
+open GaussianNaturalFraction (radius_embedding)
 open GaussianRationalHorner (qmul qzero ofGaussian_canonical)
 open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_left)
 open RationalGaussianEmbedding (embed)
@@ -101,8 +102,7 @@ open PrimeRemainderEntryCoefficient (normalizedSample)
 
 private theorem natural_mul (a b : PTm n) : Γ ⊢[PRAAx]
     qmul (naturalPoint a) (naturalPoint b) ≐ naturalPoint (a*b) :=
-  (radius_multiply a one b one (le_refl one) (le_refl one)).eqTrans
-    (radius_congr (.eqRefl _) (one_mul one))
+  GaussianNaturalFraction.radius_scale_left a b one (le_refl one)
 
 private theorem clear_weight (l t L : PTm n) (hL : Γ ⊢[PRAAx] le (GammaEulerConstantName.mesh l*t) L) :
     let F := fact L
@@ -113,8 +113,7 @@ private theorem clear_weight (l t L : PTm n) (hL : Γ ⊢[PRAAx] le (GammaEulerC
   have weight : Γ ⊢[PRAAx] logWeight l t ≐ radiusPoint A F :=
     (mangoldt_at_factorial l t L hL).eqSymm.eqTrans (radius_embedding A F hF)
   exact (qmul_congr (.eqRefl (naturalPoint F)) weight).eqTrans
-    ((radius_multiply F one A F (le_refl one) hF).eqTrans
-      ((radius_congr (mul_comm F A) (.eqRefl _)).eqTrans (radius_rescale A one F (le_refl one) hF)))
+    (GaussianNaturalFraction.clear_radius A F hF)
 
 /-- The finite strict-right Euler weight without a character. The
 logarithm of the prime base and the logarithm of the integer use the

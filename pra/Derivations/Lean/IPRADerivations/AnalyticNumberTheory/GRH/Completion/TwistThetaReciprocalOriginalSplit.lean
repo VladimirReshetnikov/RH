@@ -18,7 +18,7 @@ open TwistThetaCommonMellinPolynomialGrid (originPolynomial)
 open TwistThetaCommonMellinPolynomialSlices (originPolynomialSlice)
 open TwistThetaLeftMellinFineCells (powerPrecision)
 open TwistThetaLeftMellinPolynomialGrid (polynomialBody polynomialData subst_polynomialData)
-open TwistThetaMellinFrozenPower (cutoff subst_cutoff)
+open GaussianMellinPowerTaylor (cutoff subst_cutoff)
 open TwistThetaReciprocalOriginalRows (originalBody originalData original_at subst_originalData unitSample subst_unitSample)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

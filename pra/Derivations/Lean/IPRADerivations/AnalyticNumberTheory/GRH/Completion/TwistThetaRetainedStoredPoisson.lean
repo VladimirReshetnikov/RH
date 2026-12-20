@@ -32,7 +32,7 @@ open TwistThetaReciprocalOriginalMajorants (observationError poissonRows subst_p
 open TwistThetaRetainedCompactStability (cost subst_cost weighted_change)
 open TwistThetaRetainedPrimitiveData (data thetaParity theta_parity_le_one selected_amplitudes)
 open TwistThetaTruncationGrid (coefficientCutoff)
-open TwistThetaWeightedNormVariation (weightedNorm)
+open GaussianWeightedNormVariation (weightedNorm)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

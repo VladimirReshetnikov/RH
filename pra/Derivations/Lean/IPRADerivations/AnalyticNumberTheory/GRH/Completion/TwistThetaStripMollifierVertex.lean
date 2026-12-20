@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaStripGrid
 import IPRADerivations.Analysis.Euler.PositiveAxis.LowerBounds.Powers.GaussianEulerLowerPowerCoefficients
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaMellinAffinePower
+import IPRADerivations.Analysis.Euler.Integration.GaussianMellinAffinePower
 
 /-! Read the shifted and unshifted powers at the same signed rational vertex
 as the centered maximum-principle grid. -/
@@ -20,7 +20,7 @@ open GaussianRationalHorner (ofGaussian canonical_unique represents_congr ofGaus
 open GaussianRationalMetric (bounded)
 open GaussianRationalReciprocal (bound_congr)
 open GaussianRootAlgebra (equal equal_of_values re_add im_add re_sub im_sub re_scale im_scale re_one im_one normSq_equal)
-open TwistThetaMellinAffinePower (centered)
+open GaussianMellinAffinePower (centered)
 open TwistThetaStripExponentCoordinates (node)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

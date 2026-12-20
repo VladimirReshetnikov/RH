@@ -18,7 +18,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianRationalL1
 
 open_ipra
-open LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder (code re im normSq eval_re_code eval_im_code)
+open LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder (code normSq eval_re_code eval_im_code)
 open LeanProofs.IPRA.Analysis.GaussianL1
 open LeanProofs.IPRA.Analysis.GaussianRationalHorner
   (scalar_congr scalar_add_same positive_product)
@@ -69,6 +69,38 @@ theorem scalar_abs_represents (c : PTm n) (a : ZT n) (E : PTm n)
     normalize_preserves_value _ _ (denominator_positive c)
   apply RationalNormalForm.positive_integer_cancel (denominatorOf c) _ _ (denominator_positive c)
   ipra_lc [RationalArithmetic.represents] 𝔞(denominatorOf (scalarAbs c))*natEq ab'+𝔞(E)*ZT.toZ_eq value
+
+private theorem le_abs_scaled (u : ZT n) (D : PTm n) :
+    Γ ⊢[PRAAx] zle (u * ZT.ofNat D) (ZT.ofNat (zabs u) * ZT.ofNat D) := by
+  have h : Γ ⊢[PRAAx] le u.pos (u.neg + zabs u) :=
+    le_trans (Common.le_add_monus _ _) (add_le_add_left _ (le_add_right _ _))
+  change Γ ⊢[PRAAx] le (u.pos*D + u.neg*zero + (zabs u*zero + zero*D))
+    (zabs u*D + zero*zero + (u.pos*zero + u.neg*D))
+  exact le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_right D h)
+
+theorem le_abs (x : PTm n) : Γ ⊢[PRAAx] rationalLE x (scalarAbs x) :=
+  RationalArithmetic.order_of_representations x _ _ _ _ _ (RationalRepresentations.represents_self x)
+    (scalar_abs_represents x _ _ (RationalRepresentations.represents_self x))
+    (denominator_positive x) (denominator_positive x) (le_abs_scaled _ _)
+
+/-- Squaring a signed rational removes its sign before the comparison
+of numerators and positive denominators. -/
+theorem scalar_square_represents (z : PTm n) :
+    Γ ⊢[PRAAx] RationalArithmetic.represents (RationalArithmetic.multiply z z)
+      (ZT.ofNat (zabs (numeratorOf z)*zabs (numeratorOf z))) (denominatorOf z*denominatorOf z) := by
+  refine scalar_congr (.eqRefl _) ?_ (.eqRefl _) (RationalArithmetic.multiply_value z z)
+  apply ZT.derive
+  rw [ZT.toZ_mul, ZT.toZ_ofNat, Foundations.GapDecision.zabs_sq]
+
+theorem abs_le_of_square_bound {x y s A B : PTm n} (hB : Γ ⊢[PRAAx] le one B)
+    (hy : Γ ⊢[PRAAx] RationalArithmetic.represents y (ZT.ofNat A) B)
+    (hs : Γ ⊢[PRAAx] RationalArithmetic.represents s (ZT.ofNat (A*A)) (B*B))
+    (bound : Γ ⊢[PRAAx] rationalLE (RationalArithmetic.multiply x x) s) :
+    Γ ⊢[PRAAx] rationalLE (scalarAbs x) y := by
+  have clear := GaussianRationalMetric.comparison_to_cleared _ _ _ _ _ _ (scalar_square_represents x) hs bound
+  refine GaussianRationalMetric.comparison_of_cleared _ _ _ _ _ _ (denominator_positive x) hB
+    (scalar_abs_represents x _ _ (RationalRepresentations.represents_self x)) hy ?_
+  exact Common.le_of_sq_le (le_congr (by ipra_ring) (by ipra_ring) clear)
 
 theorem qL1_represents (q a E : PTm n) (hE : Γ ⊢[PRAAx] le one E)
     (hq : Γ ⊢[PRAAx] GaussianRationalHorner.represents q a E) :

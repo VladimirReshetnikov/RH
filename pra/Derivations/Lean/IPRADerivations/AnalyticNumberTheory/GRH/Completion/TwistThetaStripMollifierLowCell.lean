@@ -21,9 +21,9 @@ open GaussianRationalL1 (rawDen rawGaussian raw_den_positive raw_represents nonn
 open GaussianRationalMetric (qnormSq qnormSq_represents bounded)
 open GaussianRationalSumMajorant (majorized)
 open RationalArgmin (rationalLE rationalLE_congr reflexive transitive)
-open RationalArithmetic (add multiply multiply_monotone)
+open RationalArithmetic (add multiply_monotone)
 open TwistThetaMarkedEnvelope (lower)
-open TwistThetaWeightedNormVariation (weightedNorm)
+open GaussianWeightedNormVariation (weightedNorm)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

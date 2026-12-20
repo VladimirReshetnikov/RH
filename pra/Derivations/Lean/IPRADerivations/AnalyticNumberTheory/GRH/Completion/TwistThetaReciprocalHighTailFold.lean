@@ -13,8 +13,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaReciprocalHighTailF
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (bounded_radius_mono unit unit_positive)
-open GaussianDominantPairAlgebra (radiusPoint radius_bounded)
-open GaussianEuclideanDistanceName (fraction fraction_order)
+open GaussianDominantPairAlgebra (radius_bounded)
+open GaussianEuclideanDistanceName (fraction_order)
 open GaussianEulerIntegrandName (powerData powerF)
 open GaussianExponentialRealPart (squarePrecision)
 open GaussianRationalFiniteSum (sum)
@@ -29,12 +29,12 @@ open TwistThetaAmplitudes (unitAmplitudes subst_unitAmplitudes)
 open TwistThetaLeftMellinFineCells (thetaRadius powerPrecision fine_power_clock_paid)
 open TwistThetaOriginalTruncation (thetaSum)
 open TwistThetaReciprocalHighTailNorm (original_high_tail_bound)
-open TwistThetaReciprocalOriginalMajorants (poissonRows poissonAt subst_poissonRows subst_poissonAt observationError)
+open TwistThetaReciprocalOriginalMajorants (poissonRows subst_poissonRows subst_poissonAt observationError)
 open TwistThetaReciprocalOriginalRows (originalBody originalData reversed_original_at subst_originalData)
 open TwistThetaStripMollifierLowCell (cell_squared_bound)
 open TwistThetaStripMollifierLowPower (original_squared_upper)
 open TwistThetaTailIntegrand (theta_bound)
-open TwistThetaWeightedNormVariation (weightedNorm)
+open GaussianWeightedNormVariation (weightedNorm)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

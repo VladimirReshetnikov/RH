@@ -29,14 +29,14 @@ open RationalArithmetic (add multiply recode multiply_guard)
 open RationalGaussianEmbedding (embed embed_axis embed_multiply scalarZero)
 open RationalGaussianRealPart (embed_congr)
 open RationalNormalForm (normalize_fixed_point)
-open TwistThetaLeftMellinPowerNorm (halfReal)
+open GaussianMellinPowerNorm (halfReal)
 open TwistThetaMarkedEnvelope (lower)
 open TwistThetaOriginalTruncation (thetaSum)
 open TwistThetaReciprocalCellDominance (reflectedWidth width_rescale)
 open TwistThetaReciprocalDetectorRows (tagBody tagData tag_at)
 open TwistThetaReciprocalScaledNorm (reflectedError original_reflected_cell_majorized)
 open TwistThetaReciprocalStripNorm (strip_reflected_cell_majorized)
-open TwistThetaWeightedNormVariation (weightedNorm)
+open GaussianWeightedNormVariation (weightedNorm)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

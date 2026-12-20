@@ -23,7 +23,7 @@ open TwistThetaOrdinaryPoissonClock (original_theta_clock_distance)
 open TwistThetaOriginBound (theta_origin_bound)
 open TwistThetaOriginalTruncation (thetaSum)
 open TwistThetaTruncationGrid (coefficientCutoff)
-open TwistThetaWeightedNormVariation (weightedNorm)
+open GaussianWeightedNormVariation (weightedNorm)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

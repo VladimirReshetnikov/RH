@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistPairCharacterBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaGaussianEnvelope
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaWeightPower
+import IPRADerivations.Analysis.Inequalities.NonnegativeArithmetic.WeightPowerInterpolation
 import IPRADerivations.Foundations.PowerTactics
 
 /-! A pointwise nonsquare moment bound with only integer powers. -/
@@ -14,7 +14,7 @@ open TwistOddPartSquare (oddPart)
 open TwistOddPartSquareTest (squarePairBit)
 open TwistReflectedJacobiBound (magnitude)
 open TwistThetaGaussianEnvelope (envelope weightNumerator weightDenominator)
-open TwistThetaWeightPower (weightBounds interpolate_of_bounds)
+open LeanProofs.IPRA.Analysis.WeightPowerInterpolation (weightBounds interpolate_of_bounds)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

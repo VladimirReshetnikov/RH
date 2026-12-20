@@ -101,7 +101,7 @@ private theorem compare_power (A B N D e r : PTm n) (hB : Γ ⊢[PRAAx] le one B
 
 /-- The finite rational weight has positive denominator, is at most one, and
 remains at most one after multiplication by (A/B)^2. The two orders are
-exactly the cleared inputs of TwistThetaWeightPower.interpolate. -/
+exactly the cleared inputs of WeightPowerInterpolation.interpolate. -/
 theorem envelope (A B U V j K : PTm n) (hB : Γ ⊢[PRAAx] le one B)
     (hV : Γ ⊢[PRAAx] le one V) (hc : Γ ⊢[PRAAx] le (two*V) U)
     (hj : Γ ⊢[PRAAx] le j one) (hK : Γ ⊢[PRAAx] le two K) :

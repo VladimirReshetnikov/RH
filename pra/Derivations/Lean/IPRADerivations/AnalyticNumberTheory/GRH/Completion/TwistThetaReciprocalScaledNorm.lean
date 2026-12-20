@@ -28,11 +28,11 @@ open RationalArithmetic (add multiply multiply_monotone)
 open RationalSupMetric (numeratorOf)
 open RationalNonnegativePowers (fraction_congr fraction_multiply)
 open RationalConvexClockRescale (fraction_rescale)
-open TwistThetaLeftMellinPowerNorm (halfReal)
+open GaussianMellinPowerNorm (halfReal)
 open GaussianRationalSumMajorant (majorized)
 open TwistThetaMarkedEnvelope (lower)
 open TwistThetaReciprocalCellDominance (timeScale reflectedWidth reflected_cell_majorized)
-open TwistThetaWeightedNormVariation (weightedNorm)
+open GaussianWeightedNormVariation (weightedNorm)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

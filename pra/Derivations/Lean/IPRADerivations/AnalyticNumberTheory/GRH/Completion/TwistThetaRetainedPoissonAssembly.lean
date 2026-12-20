@@ -32,7 +32,7 @@ open TwistThetaCoefficientPhaseTransfer (nativeData)
 open TwistThetaGaussUnitEnergy (gaussSum)
 open TwistThetaOriginalTruncation (thetaSum)
 open TwistThetaOrdinaryPoissonAssembly (of_doubled)
-open TwistThetaPoissonGaussWeight (reflectedSample)
+open GaussianReflectedNorm (reflectedSample)
 open TwistThetaRetainedPrimitiveData (thetaParity)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

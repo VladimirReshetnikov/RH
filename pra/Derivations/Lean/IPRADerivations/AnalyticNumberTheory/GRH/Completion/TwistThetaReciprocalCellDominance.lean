@@ -30,7 +30,7 @@ open RationalArithmetic (add multiply multiply_guard)
 open RationalNonnegativePowers (fraction_congr fraction_multiply)
 open TwistThetaLeftMellinMajorant (majorized_of_squared_bound)
 open TwistThetaMarkedEnvelope (lower)
-open TwistThetaWeightedNormVariation (weightedNorm)
+open GaussianWeightedNormVariation (weightedNorm)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

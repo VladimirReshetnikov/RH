@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.Analysis.Euler.HarmonicLogarithms.Algebra.GaussianHarmonicIntegerExponential
 import IPRADerivations.Analysis.Exponential.IntegerPowers.GaussianBoundedIntegerExponentialSample
 import IPRADerivations.Analysis.Euler.Integration.Incomplete.IntegerValues.GaussianEulerIncompleteFactorialDenominator
@@ -15,8 +16,7 @@ open LeanProofs.IPRA.Analysis
 open GaussianBoundedIntegerExponentialSample (sampleBudget)
 open GaussianBoundedIntegerExponentialStages (expF expData)
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianDominantPairAlgebra (radiusPoint radius_congr radius_multiply radius_power)
-open GaussianEulerIncompleteFactorialDenominator (radius_rescale)
+open GaussianDominantPairAlgebra (radiusPoint radius_power)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianGammaCanonicalExponent (constantF constant_regular constant_at)
 open GaussianGammaFiniteApproximantName (exponential_input exponentialInputData)
@@ -24,7 +24,6 @@ open GaussianNameArithmetic (multiplyF multiplyData multiply_fast)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_trans cross_symm cross_diagonal_at)
 open GaussianPositiveRationalLogarithm (logF)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_triangle_same)
-open GaussianRationalHorner (qmul)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalNaturalScale (naturalPoint)
 open GaussianRationalReciprocal (power)
@@ -52,16 +51,6 @@ theorem name_regular (a b j w : PTm n) (ha : Γ ⊢[PRAAx] le one a) (hb : Γ �
     Γ ⊢[PRAAx] pointCN nameF (data a b j w) :=
   GaussianRadiusExponentialName.name_regular _ _ _ (exponential_input _ _ (exponent_regular a b j w ha hb))
 
-private theorem coordinate_scale (j w : PTm n) (hw : Γ ⊢[PRAAx] le one w) :
-    Γ ⊢[PRAAx] qmul (naturalPoint w) (radiusPoint j w) ≐ naturalPoint j := by
-  have po : Γ ⊢[PRAAx] naturalPoint w ≐ radiusPoint w one :=
-    (GaussianEulerDecayFactorBounds.fraction_is_radius_point w one (le_refl one))
-  have pj : Γ ⊢[PRAAx] radiusPoint j one ≐ naturalPoint j :=
-    (GaussianEulerDecayFactorBounds.fraction_is_radius_point j one (le_refl one)).eqSymm
-  exact (GaussianRationalSyntheticDivision.qmul_congr po (.eqRefl _)).eqTrans
-    ((radius_multiply w one j w (le_refl one) hw).eqTrans
-      ((radius_congr (mul_comm _ _) (.eqRefl _)).eqTrans ((radius_rescale j one w (le_refl one) hw).eqTrans pj)))
-
 /-- Clearing the rational coefficient of the original logarithm produces
 the existing named integer logarithm scale, with independent clocks. -/
 theorem scaled_exponent (a b j w : PTm n) (ha : Γ ⊢[PRAAx] le one a) (hb : Γ ⊢[PRAAx] le one b)
@@ -84,7 +73,7 @@ theorem scaled_exponent (a b j w : PTm n) (ha : Γ ⊢[PRAAx] le one a) (hb : Γ
   have assoc := GaussianNameRingLaws.multiply_associative constantF constantF logF t c l ht hc hl
   have coef := cross_trans _ _ _ _ _ _
     (GaussianGammaWeierstrassApproximant.constant_product_cross t c)
-    (GaussianGammaWeierstrassApproximant.constant_data_cross _ _ (coordinate_scale j w hw))
+    (GaussianGammaWeierstrassApproximant.constant_data_cross _ _ (GaussianNaturalFraction.clear_natural j w hw))
   have last := GaussianGammaAdjacentCutoff.multiply_cross (multiplyF constantF constantF) constantF logF logF
     (multiplyData constantF constantF t c) v l l (multiply_fast _ _ _ _ ht hc) (constant_regular v) hl hl
     coef (cross_refl _ _ hl)

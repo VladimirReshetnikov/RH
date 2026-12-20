@@ -86,10 +86,13 @@ theorem natScale_at_radius (k v : PTm n) :
     Γ ⊢[PRAAx] natScale k v ≐ qmul (radiusPoint k one) v :=
   (natScale_as_product k v).eqTrans (qmul_congr (natural_radius k) (.eqRefl v))
 
+theorem radius_scale_left (m A B : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
+    Γ ⊢[PRAAx] qmul (radiusPoint m one) (radiusPoint A B) ≐ radiusPoint (m*A) B :=
+  (radius_multiply m one A B (le_refl one) hB).eqTrans (radius_congr (.eqRefl _) (one_mul B))
+
 theorem scaled_radius (m A B : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
     Γ ⊢[PRAAx] natScale m (radiusPoint A B) ≐ radiusPoint (m*A) B :=
-  (natScale_at_radius m _).eqTrans
-    ((radius_multiply m one A B (le_refl one) hB).eqTrans (radius_congr (.eqRefl _) (one_mul B)))
+  (natScale_at_radius m _).eqTrans (radius_scale_left m A B hB)
 
 theorem radius_add_same (A C B : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
     Γ ⊢[PRAAx] qadd (radiusPoint A B) (radiusPoint C B) ≐ radiusPoint (A+C) B := by
@@ -110,6 +113,17 @@ theorem radius_rescale (A B c : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hc : Γ �
   (radius_multiply A B c c hB hc).eqSymm.eqTrans
     ((qmul_congr (.eqRefl _) (diagonal_point c hc)).eqTrans
       (GaussianReciprocalHorner.qmul_one_right _ (GaussianRationalHorner.ofGaussian_canonical _ _ hB)))
+
+theorem clear_radius (A B : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
+    Γ ⊢[PRAAx] qmul (radiusPoint B one) (radiusPoint A B) ≐ radiusPoint A one :=
+  (radius_multiply B one A B (le_refl one) hB).eqTrans
+    ((radius_congr (mul_comm B A) (.eqRefl _)).eqTrans (radius_rescale A one B (le_refl one) hB))
+
+/-- Clear the denominator when the multiplier is sampled as a natural scale. -/
+theorem clear_natural (A B : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
+    Γ ⊢[PRAAx] qmul (naturalPoint B) (radiusPoint A B) ≐ naturalPoint A :=
+  (qmul_congr (natural_radius B) (.eqRefl _)).eqTrans
+    ((clear_radius A B hB).eqTrans (natural_radius A).eqSymm)
 
 theorem radius_reciprocal (a b : PTm n)
     (ha : Γ ⊢[PRAAx] le one a) (hb : Γ ⊢[PRAAx] le one b) :

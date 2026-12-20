@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.Analysis.Euler.PositiveAxis.PositiveScaling.GaussianEulerPositiveScalingConstant
 import IPRADerivations.Analysis.Euler.HarmonicLogarithms.Algebra.GaussianHarmonicIntegerExponential
 import IPRADerivations.Analysis.Euler.PositiveAxis.UnitTime.Logarithms.GaussianEulerUnitLogarithmicTime
@@ -12,24 +13,22 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianEulerInverseRationalPower
 
 open_ipra
-open GaussianEulerPositiveScalingConstant (source exponentF exponentData radius inverseF inverseData
-  inverse_input inverse_regular inverseBound inverse_sample_bound)
+open GaussianEulerPositiveScalingConstant
+  (source exponentF exponentData radius inverseF inverseData inverse_input inverseBound
+   inverse_sample_bound)
 open GaussianBoundedIntegerExponentialStages (expF expData)
 open GaussianBoundedIntegerExponentialSample (sampleBudget)
-open GaussianRationalNaturalScale (naturalPoint natural_point_represents)
+open GaussianRationalNaturalScale (naturalPoint)
 open GaussianPositiveRationalLogarithm (logF)
 open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
 open GaussianNameArithmetic (multiplyF multiplyData)
 open GaussianNameRingLaws (negativeF negativeData)
-open GaussianNameEquivalence (crossEquivalent cross_at cross_diagonal_at cross_symm cross_trans)
-open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_represents radius_power)
-open GaussianRationalHorner (qmul qmul_canonical qmul_represents positive_product ofGaussian_canonical
-  represents_rescale represents_congr canonical_unique)
+open GaussianNameEquivalence (crossEquivalent cross_diagonal_at cross_trans)
+open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_power)
 open GaussianRationalReciprocal (power powerF)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric distance_triangle_same)
 open GaussianCoefficientNameBounds (unit unit_positive)
-open ComplexLogarithmRemainder (scale oneCode)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -42,32 +41,6 @@ def powerCost (e f a b : PTm n) : PTm n :=
 
 def powerClock (p e f a b : PTm n) : PTm n :=
   GaussianFastValueCut.exponent (powerCost e f a b) (f*p)
-
-private theorem coefficient_product (e f : PTm n) (hf : Γ ⊢[PRAAx] le one f) :
-    Γ ⊢[PRAAx] qmul (naturalPoint f) (radiusPoint e f) ≐ naturalPoint e := by
-  let u := scale f oneCode
-  let v := radiusNumerator e
-  let w := scale e oneCode
-  have product := qmul_represents _ _ _ _ _ _ (le_refl one) hf
-    (natural_point_represents f) (radius_represents e f hf)
-  have target := represents_rescale (Γ := Γ) (naturalPoint e) w one f (natural_point_represents e)
-  have same : Γ ⊢[PRAAx] GaussianRootAlgebra.equal (ComplexLogarithmRemainder.mul u v) (scale f w) := by
-    apply GaussianRootAlgebra.equal_of_values <;>
-      simp only [u,v,w,radiusNumerator,GaussianRootAlgebra.re_mul,GaussianRootAlgebra.im_mul,
-        GaussianRootAlgebra.re_scale,GaussianRootAlgebra.im_scale,GaussianRootAlgebra.re_one,
-        GaussianRootAlgebra.im_one,ComplexLogarithmRemainder.eval_re_code,
-        ComplexLogarithmRemainder.eval_im_code,ZT.toZ_ofNat] <;> (try ipra_simps) <;> ring
-  exact canonical_unique _ _ _ _ (qmul_canonical _ _) (ofGaussian_canonical _ _ (le_refl one))
-    (positive_product _ _ (le_refl one) hf)
-    (represents_congr (.eqRefl _) same (.eqRefl _) product) target
-
-private theorem reversed_log (a b : PTm n) (h : Γ ⊢[PRAAx] GaussianPositiveRationalLogarithm.source a b) :
-    Γ ⊢[PRAAx] crossEquivalent (negativeF logF) logF
-      (negativeData (GaussianPositiveRationalLogarithm.data a b)) (GaussianPositiveRationalLogarithm.data b a) := by
-  have original := NameTactics.negative_cross (GaussianHarmonicLogarithmName.cross_original a b h)
-  have reverse := GaussianEulerUnitLogarithmicTime.harmonic_negative_cross a b h
-  have read := GaussianHarmonicLogarithmName.cross_original b a (.andI h.andE₂ h.andE₁)
-  exact cross_trans _ _ _ _ _ _ original (cross_trans _ _ _ _ _ _ reverse (cross_symm _ _ _ _ read))
 
 private theorem scaled_exponent (e f a b : PTm n) (h : Γ ⊢[PRAAx] source f a b) :
     Γ ⊢[PRAAx] crossEquivalent (GaussianNamedNaturalScale.nameF (negativeF exponentF))
@@ -82,10 +55,10 @@ private theorem scaled_exponent (e f a b : PTm n) (h : Γ ⊢[PRAAx] source f a 
   let F := negativeF exponentF
   have hf := inverse_input z f a b h
   have scaled := GaussianNaturalScaleProductName.scale_product_cross F f f R x hf (le_refl f)
-  have reverse := reversed_log a b h.andE₂
+  have reverse := GaussianEulerUnitLogarithmicTime.reciprocal_log a b h.andE₂
   have coefficient := cross_trans _ _ _ _ _ _
     (NameTactics.constant_mul_cross (naturalPoint f) (radiusPoint e f))
-    (NameTactics.constant_eq_cross (coefficient_product e f h.andE₁))
+    (NameTactics.constant_eq_cross (GaussianNaturalFraction.clear_natural e f h.andE₁))
   refine cross_trans _ _ _ _ _ _ scaled ?_
   change Γ ⊢[PRAAx] crossEquivalent (multiplyF constantF (negativeF (multiplyF constantF logF)))
     (multiplyF constantF logF)

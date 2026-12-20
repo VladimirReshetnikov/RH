@@ -28,7 +28,7 @@ open TwistThetaOrdinaryOddSpatialFold (residueSum)
 open TwistThetaOrdinaryPoissonInterval (atTime sample at_time_of_sample)
 open TwistThetaOrdinaryResidueComparison (comparisons scaled)
 open TwistThetaOriginalTruncation (thetaSum)
-open TwistThetaPoissonGaussWeight (reflectedSample)
+open GaussianReflectedNorm (reflectedSample)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

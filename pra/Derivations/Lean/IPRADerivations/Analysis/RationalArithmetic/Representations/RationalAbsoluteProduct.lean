@@ -9,14 +9,14 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.RationalAbsoluteProduct
 
 open_ipra
-open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_mul)
+open LeanProofs.IPRA.Foundations.GapDecision (zabs_mul)
 open GaussianRationalL1 (scalarAbs scalar_abs_represents)
 open GaussianRationalMetric (comparison_of_cleared)
-open RationalArgmin (rationalEq rationalLE denominator_positive)
+open RationalArgmin (rationalEq denominator_positive)
 open RationalArithmetic (multiply represents)
 open RationalDivision (rationalEq_trans rationalEq_multiply_congr)
 open RationalRepresentations (represents_self represents_multiply)
-open RationalSupMetric (numeratorOf denominatorOf)
+open RationalSupMetric (numeratorOf)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -52,18 +52,7 @@ theorem abs_split {h a c y : PTm n}
   rationalEq_trans (abs_congr eq) (rationalEq_trans (abs_mul _ _)
     (rationalEq_multiply_congr (abs_mul a c) (RationalDivision.rationalEq_refl _)))
 
-private theorem le_abs_scaled (u : ZT n) (D : PTm n) :
-    Γ ⊢[PRAAx] zle (u * ZT.ofNat D) (ZT.ofNat (zabs u) * ZT.ofNat D) := by
-  have h : Γ ⊢[PRAAx] le u.pos (u.neg + zabs u) :=
-    le_trans (Common.le_add_monus _ _) (add_le_add_left _ (le_add_right _ _))
-  change Γ ⊢[PRAAx] le (u.pos*D + u.neg*zero + (zabs u*zero + zero*D))
-    (zabs u*D + zero*zero + (u.pos*zero + u.neg*D))
-  exact le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_right D h)
-
-theorem le_abs (x : PTm n) : Γ ⊢[PRAAx] rationalLE x (scalarAbs x) :=
-  RationalArithmetic.order_of_representations x _ _ _ _ _ (represents_self x)
-    (scalar_abs_represents x _ _ (represents_self x))
-    (denominator_positive x) (denominator_positive x) (le_abs_scaled _ _)
+export GaussianRationalL1 (le_abs)
 
 #print axioms abs_split
 #print axioms le_abs

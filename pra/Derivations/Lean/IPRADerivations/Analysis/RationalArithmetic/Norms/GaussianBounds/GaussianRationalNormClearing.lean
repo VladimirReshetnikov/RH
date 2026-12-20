@@ -32,15 +32,21 @@ ipra_subst three
 ipra_subst nine
 ipra_subst weightedNorm
 
+theorem fraction_weight_represents (z U V a D : PTm n)
+    (hV : Γ ⊢[PRAAx] le one V) (hD : Γ ⊢[PRAAx] le one D)
+    (hz : Γ ⊢[PRAAx] represents z a D) :
+    Γ ⊢[PRAAx] RationalArithmetic.represents (RationalArithmetic.multiply (fraction U V) (GaussianRationalMetric.qnormSq z))
+      (ZT.ofNat (U*normSq a)) (V*(D*D)) :=
+  GaussianRationalHorner.scalar_congr (.eqRefl _)
+    (by apply ZT.derive; simp only [ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_mul, map_mul]) (.eqRefl _)
+    (RationalRepresentations.represents_multiply _ _ _ _ _ _ (fraction_represents U V hV)
+      (GaussianRationalMetric.qnormSq_represents z a D hD hz))
+
 theorem weighted_norm_represents (K q a D : PTm n) (hD : Γ ⊢[PRAAx] le one D)
     (hq : Γ ⊢[PRAAx] represents q a D) : Γ ⊢[PRAAx]
-    RationalArithmetic.represents (weightedNorm K q) (ZT.ofNat (K*normSq a)) (D*D) := by
-  have raw := RationalRepresentations.represents_multiply (Γ := Γ) _ _ _ _ _ _
-    (fraction_represents K one (le_refl one)) (GaussianRationalMetric.qnormSq_represents q a D hD hq)
-  apply GaussianRationalHorner.scalar_congr (.eqRefl _) (hAB := one_mul _) (h := raw)
-  apply ZT.derive
-  simp only [ZT.toZ_mul,ZT.toZ_ofNat]
-  ipra_simps
+    RationalArithmetic.represents (weightedNorm K q) (ZT.ofNat (K*normSq a)) (D*D) :=
+  GaussianRationalHorner.scalar_congr (.eqRefl _) (.eqRefl _) (one_mul _)
+    (fraction_weight_represents q K one a D (le_refl one) hD hq)
 
 /-- Only the derived positive common denominator is cancelled. The
 weight and both Gaussian numerators may be zero. -/

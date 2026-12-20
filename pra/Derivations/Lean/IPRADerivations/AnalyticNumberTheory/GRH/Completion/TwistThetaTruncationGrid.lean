@@ -16,7 +16,7 @@ open LeanProofs.IPRA.Analysis
 open GaussianEuclideanDistanceName (fraction fraction_represents fraction_order subst_fraction)
 open GaussianRationalL1 (nonnegative_of_representation)
 open GaussianRationalSyntheticBounds (add_monotone)
-open RationalAlgebra (add_congr add_commutative add_associative multiply_add multiply_commutative)
+open RationalAlgebra (add_congr add_commutative add_associative multiply_add)
 open RationalArgmin (rationalLE rationalLE_congr reflexive transitive)
 open RationalArithmetic (add multiply subst_multiply multiply_monotone)
 open RationalConvexClockRescale (fraction_rescale)
@@ -33,7 +33,7 @@ open TwistThetaDetectorQuadrature (detectorFold)
 open TwistThetaDetectorShellSum (weightedPanelBody weighted_panel_at)
 open TwistThetaOriginalTruncation (thetaSum)
 open TwistThetaTruncationAtNode (nodeError lowerSample original_node_truncation)
-open TwistThetaWeightedNormVariation (weightedNorm)
+open GaussianWeightedNormVariation (weightedNorm)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

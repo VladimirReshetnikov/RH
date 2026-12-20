@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaLeftMellinFineCells
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaMellinAffinePower
+import IPRADerivations.Analysis.Euler.Integration.GaussianMellinAffinePower
 
 /-! Rebase the actual left-cell norm clock into the fixed polynomial's
 independent Taylor clock while retaining the precise original row weight. -/
@@ -15,7 +15,6 @@ open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianDominantPairAlgebra (radiusPoint radius_bounded)
 open GaussianEulerIntegrandName (source coefficient powerF powerData power_regular)
 open GaussianExponentialRealPart (squarePrecision)
-open GaussianFastValueCut (exponent)
 open GaussianNameEquivalence (point_at)
 open GaussianRationalDistanceOrder (distance_congr distance_triangle_same distance_two_errors)
 open GaussianRationalHorner (qmul positive_product)
@@ -26,8 +25,8 @@ open GaussianRationalRoundedPower (distance_mul_left)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianReciprocalHorner (qmul_associative)
 open TwistThetaLeftMellinFineCells (powerPrecision fineCell)
-open TwistThetaMellinAffinePower (affineRow centered weighted_power_distance)
-open TwistThetaMellinFrozenPower (precision cutoff logSample)
+open GaussianMellinAffinePower (affineRow centered weighted_power_distance)
+open GaussianMellinPowerTaylor (precision cutoff logSample)
 open TwistThetaOriginalTruncation (thetaSum)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

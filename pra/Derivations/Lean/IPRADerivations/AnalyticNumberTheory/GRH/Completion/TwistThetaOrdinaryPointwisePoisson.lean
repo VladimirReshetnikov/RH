@@ -25,9 +25,9 @@ open TwistThetaOrdinaryCompactPoisson (comparisonDenominator comparison_denomina
 open TwistThetaOrdinaryGaussClock (multiplier energyClock multiplier_energy)
 open TwistThetaOrdinaryObservationStability (cutoff clock weighted_stability)
 open TwistThetaOriginalTruncation (thetaSum)
-open TwistThetaPoissonGaussWeight (reflectedSample)
+open GaussianReflectedNorm (reflectedSample)
 open TwistThetaReciprocalOriginalMajorants (observationError)
-open TwistThetaWeightedNormVariation (weightedNorm)
+open GaussianWeightedNormVariation (weightedNorm)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

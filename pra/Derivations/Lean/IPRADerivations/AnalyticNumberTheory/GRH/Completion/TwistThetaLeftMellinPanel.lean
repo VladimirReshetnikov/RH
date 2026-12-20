@@ -27,7 +27,7 @@ open RationalSumAdditivity (addedBody added_term sum_additive)
 open RationalSumConstants (constantBody term_constant sum_constant)
 open TwistThetaAmplitudes (unitAmplitudes subst_unitAmplitudes)
 open TwistThetaLeftMellinFineCells (fineCell subst_fineCell fine_cell_majorized)
-open TwistThetaLeftMellinPowerNorm (halfReal subst_halfReal)
+open GaussianMellinPowerNorm (halfReal subst_halfReal)
 open TwistThetaRefinedPanelQuadrature (refinementData subst_refinementData fineBody fine_value_at refinedPanel)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

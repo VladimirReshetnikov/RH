@@ -10,8 +10,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaCommonMellinPolynom
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianAffineExponentialFold (polynomialFold rowValue value_at valueBody valueData valueFold
-  polynomial_fold_evaluation subst_valueData)
+open GaussianAffineExponentialFold
+  (polynomialFold rowValue value_at valueBody valueData polynomial_fold_evaluation subst_valueData)
 open GaussianDominantPairAlgebra (radiusPoint)
 open GaussianRationalFiniteSum (sum)
 open GaussianRationalHorner (evaluate qadd qmul positive_product)
@@ -20,8 +20,8 @@ open TwistThetaCommonMellinPolynomialGrid (originPolynomial origin_polynomial_ro
 open TwistThetaDetectorGrid (panelCount subst_panelCount)
 open TwistThetaLeftMellinPolynomialGrid (gridPolynomial polynomialBody polynomialData polynomialRow polynomial_row_at
   subst_polynomialData)
-open TwistThetaMellinAffinePower (affineRow)
-open TwistThetaMellinFrozenPower (cutoff logSample subst_cutoff)
+open GaussianMellinAffinePower (affineRow)
+open GaussianMellinPowerTaylor (cutoff logSample subst_cutoff)
 open TwistThetaOriginalTruncation (thetaSum)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

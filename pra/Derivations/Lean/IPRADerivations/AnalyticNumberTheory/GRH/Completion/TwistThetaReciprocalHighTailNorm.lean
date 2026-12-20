@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaWeightedNormVariation
+import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianWeightedNormVariation
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaDetectorPanelMass
 
 /-! The high reflected theta tail can bound the original unscaled
@@ -21,7 +21,7 @@ open RationalArithmetic (add multiply multiply_monotone)
 open RationalConvexClockRescale (fraction_rescale)
 open RationalNonnegativePowers (fraction_congr fraction_multiply)
 open TwistThetaDetectorPanelMass (add_fraction_same)
-open TwistThetaWeightedNormVariation (weightedNorm)
+open GaussianWeightedNormVariation (weightedNorm)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

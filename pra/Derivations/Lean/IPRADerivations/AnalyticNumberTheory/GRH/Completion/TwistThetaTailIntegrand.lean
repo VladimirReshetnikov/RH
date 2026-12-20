@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaOriginalTruncation
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaWeightedNormVariation
+import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianWeightedNormVariation
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaMarkedEnvelope
 import IPRADerivations.Analysis.Series.ReciprocalSquares.GaussianReciprocalSquarePrefixBound
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.RationalSumConstants
@@ -30,7 +30,7 @@ open TwistThetaCandidateReadback (primeThetaBody)
 open TwistThetaMarkedEnvelope (lower bracket)
 open TwistThetaOriginalCoefficients (originalBody originalData subst_originalData)
 open TwistThetaOriginalTruncation (thetaSum prime_row_inverse_square)
-open TwistThetaWeightedNormVariation (weightedNorm scalar_le_of_square_bound)
+open GaussianWeightedNormVariation (weightedNorm scalar_le_of_square_bound)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

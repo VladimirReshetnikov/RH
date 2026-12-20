@@ -26,7 +26,7 @@ open TwistThetaReciprocalCellDominance (reflectedWidth reflected_cell_majorized)
 open TwistThetaReciprocalScaledNorm (reflectedError scaled_squared_bound)
 open TwistThetaStripMollifierLowCell (cell_squared_bound)
 open TwistThetaStripMollifierLowPower (original_squared_upper)
-open TwistThetaWeightedNormVariation (weightedNorm)
+open GaussianWeightedNormVariation (weightedNorm)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

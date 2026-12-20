@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaOriginalTruncation
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaWeightedNormVariation
+import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianWeightedNormVariation
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaMarkedEnvelope
 import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.RationalHalfNinthProductLower
 import IPRADerivations.Analysis.Gamma.EulerProducts.LogGamma.Convergence.Intervals.GaussianLogGammaEulerResidualIntervalMajorant
@@ -29,7 +29,7 @@ open TwistThetaAmplitudes (unitAmplitudes)
 open TwistThetaMarkedEnvelope (lowerBody sampleData row_bracket upperAt)
 open TwistThetaOriginalCoefficients (originalBody originalData)
 open TwistThetaOriginalTruncation (thetaSum cutoff_distance_at_scale)
-open TwistThetaWeightedNormVariation (weightedNorm weighted_norm_upper scalar_le_of_square_bound)
+open GaussianWeightedNormVariation (weightedNorm weighted_norm_upper scalar_le_of_square_bound)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

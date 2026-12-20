@@ -16,7 +16,7 @@ open GaussianRationalDistanceOrder (distance_radius_mono)
 open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (bounded)
 open GaussianRationalReciprocalLattice (timeIndex)
-open RationalArgmin (rationalLE rationalLE_congr transitive reflexive)
+open RationalArgmin (rationalLE rationalLE_congr transitive)
 open RationalArithmetic (add)
 open RationalConvexClockRescale (fraction_rescale)
 open TwistThetaCompactGaussianTail (cutoff_on_compact_window)
@@ -27,7 +27,7 @@ open TwistThetaOriginBound (theta_origin_bound)
 open TwistThetaOriginalTruncation (thetaSum)
 open TwistThetaReciprocalOriginalMajorants (observationError poissonRows subst_poissonRows subst_poissonAt)
 open TwistThetaTruncationGrid (coefficientCutoff)
-open TwistThetaWeightedNormVariation (weightedNorm)
+open GaussianWeightedNormVariation (weightedNorm)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

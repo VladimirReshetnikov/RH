@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaPoissonGaussWeight
+import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianReflectedNorm
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaOrdinaryAmplitudes
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaReciprocalOriginalMajorants
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
@@ -27,10 +27,10 @@ open RationalArgmin (rationalLE)
 open RationalGaussianEmbedding (embed)
 open TwistThetaOrdinaryAmplitudes (plainBody plain_unit_amplitudes)
 open TwistThetaOriginalTruncation (thetaSum)
-open TwistThetaPoissonGaussWeight (reflectedSample weighted_comparison_of_gauss)
+open GaussianReflectedNorm (reflectedSample reflected_norm_comparison)
 open TwistThetaReciprocalOriginalMajorants (observationError)
 open TwistThetaTailIntegrand (theta_bound)
-open TwistThetaWeightedNormVariation (weightedNorm)
+open GaussianWeightedNormVariation (weightedNorm)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -111,7 +111,7 @@ theorem weighted_at (d P N S U V p q z G T H : PTm n)
       unfold D A B C E comparisonDenominator
       ipra_ring
     exact le_congr same.eqSymm (.eqRefl _) (le_refl _)
-  exact weighted_comparison_of_gauss x y G P U V A B C one D one D one E
+  exact reflected_norm_comparison x y G P U V A B C one D one D one E
     hP hU hV hD hD hE time reciprocal hx hy hr close gauss paid
 
 #print axioms energy_of_unit_factor

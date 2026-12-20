@@ -29,7 +29,7 @@ open TwistThetaOriginBound (theta_origin_bound)
 open TwistThetaOriginalTruncation (thetaSum)
 open TwistThetaPhaseTransfer (theta_phase_transfer)
 open TwistThetaRetainedPrimitiveData (data thetaParity theta_parity_le_one selected_amplitudes)
-open TwistThetaWeightedNormVariation (weightedNorm)
+open GaussianWeightedNormVariation (weightedNorm)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

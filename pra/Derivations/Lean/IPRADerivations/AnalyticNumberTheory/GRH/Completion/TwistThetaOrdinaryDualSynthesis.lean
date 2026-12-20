@@ -30,7 +30,7 @@ open TwistThetaOrdinaryGaussRows (gaussSum subst_gaussSum)
 open TwistThetaOriginalCoefficients (originalBody originalData subst_originalData)
 open TwistThetaOriginalTruncation (thetaSum)
 open TwistThetaPanelVariation (prime_sample_at)
-open TwistThetaPoissonGaussWeight (reflectedSample)
+open GaussianReflectedNorm (reflectedSample)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
