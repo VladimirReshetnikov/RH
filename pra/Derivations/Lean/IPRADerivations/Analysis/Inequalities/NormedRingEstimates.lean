@@ -24,4 +24,16 @@ theorem norm_mul_sub_mul_le_of_change {A : Type*} [NonUnitalSeminormedRing A]
     (mul_le_mul first hb (norm_nonneg _) ((norm_nonneg _).trans first))
     (mul_le_mul hc second (norm_nonneg _) ((norm_nonneg _).trans hc))
 
+/-- Transport an estimate for `R - T * c` to approximations `r` and `t`.
+Only the error in `t` is multiplied by the bound on `c`. -/
+theorem norm_sub_mul_le_of_errors {A : Type*} [NonUnitalSeminormedRing A]
+    {r t c R T : A} {e₁ e₂ e₃ E : ℝ}
+    (first : ‖r - R‖ ≤ e₁) (middle : ‖R - T * c‖ ≤ e₂)
+    (last : ‖t - T‖ ≤ e₃) (cap : ‖c‖ ≤ E) :
+    ‖r - t * c‖ ≤ e₁ + e₂ + e₃ * E := by
+  refine (norm_sub_le_norm_sub_add_norm_sub r (T * c) (t * c)).trans (add_le_add ?_ ?_)
+  · exact (norm_sub_le_norm_sub_add_norm_sub r R (T * c)).trans (add_le_add first middle)
+  · rw [norm_sub_rev, ← sub_mul]
+    exact norm_mul_le_of_le last cap
+
 end LeanProofs.IPRA.Analysis.NormedRingEstimates

@@ -11,10 +11,12 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms naturalTerms_sound)
 open StandardArithmetic (holds_le eval_mul)
-open StandardGaussian (readGaussian readRational readRational_congr readInteger readInteger_nat read_represented_model)
-open StandardGaussianCoefficientError (read_add read_multiply read_rationalLE_iff)
+open StandardGaussian (readGaussian readRational readRational_congr readInteger readInteger_nat read_represented_model
+  read_qmul)
+open StandardGaussianCoefficientError (read_add read_multiply read_rationalLE_iff read_qsub)
 open RationalArgmin (rationalLE)
-open GaussianRationalMetric (bounded squaredTolerance)
+open GaussianRationalHorner (qmul)
+open GaussianRationalMetric (bounded squaredTolerance qnormSq qsub)
 open GaussianRationalLowerBounds (lower)
 open RationalIntegerNormalization (normalize normalize_preserves_value)
 
@@ -77,5 +79,16 @@ theorem read_vertexGuard_iff (v D : PTm n) (e : Fin n → ℕ) (hD : 0 < termVal
   rw [read_rationalLE_iff, read_normalize _ _ _ hd, readInteger_nat, read_normSquare,
     show termValue (one : PTm n) e = 1 from rfl, eval_mul, Nat.cast_one, Nat.cast_mul,
     ← pow_two, ← one_div_pow, sq_le_sq₀ (by positivity) (norm_nonneg _)]
+
+/-- A real bound on the squared error of a product gives the corresponding
+rational comparison at the same valuation. -/
+theorem squared_sample_error_guard (r t c U V : PTm n) (a : Fin n → ℕ)
+    (hV : 0 < termValue V a)
+    (budget : ‖readGaussian r a - readGaussian t a * readGaussian c a‖ ^ 2 ≤
+      (termValue U a : ℝ) / termValue V a) :
+    naturalTerms.Holds (rationalLE (qnormSq (qsub r (qmul t c))) (normalize (ZT.ofNat U) V)) a := by
+  change naturalTerms.Holds (rationalLE (normSquare (qsub r (qmul t c))) (normalize (ZT.ofNat U) V)) a
+  rw [read_rationalLE_iff, read_normSquare, read_qsub, read_qmul, read_normalize _ _ _ hV, readInteger_nat]
+  exact budget
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.StandardGaussianNormSquare
