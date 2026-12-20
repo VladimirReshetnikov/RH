@@ -36,7 +36,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadWeightLogEnough
 
 open_ipra
 open LeanProofs.IPRA.Analysis.Products (fact)
-open LeanProofs.IPRA.Analysis.GammaEulerMesh (factorial_positive)
 open PrimeRemainderAdmissibleMultiple (weightBase weightBaseHorizon)
 open PrimeRemainderHarmonicBound (logNum)
 open SpreadDecayLogBridge (baseThreeLower log_enough_of_base_three)
@@ -85,7 +84,7 @@ theorem decay_enough_at_weight_base (M q N dim dimR : PTm n)
         (fact (weightBaseHorizon M N))) :=
   SpreadDecayLogCount.decay_enough_at_step_count (rankFactor N (weightBase q N)) dim dimR
     (logNum M (fact (weightBaseHorizon M N)) (weightBase q N)) (fact (weightBaseHorizon M N))
-    hdim hR (factorial_positive (weightBaseHorizon M N)) rate
+    hdim hR (by ipra_pos) rate
     (log_enough_at_weight_base M q N hM hq hN conductor)
 
 /-- **The selected family at the weight base.** The rank fraction `(2 N² b) · dim ≤ (2 N² b + 1) · r`,
@@ -112,7 +111,7 @@ theorem selected_family_at_weight_base (ρ : PTm 2) (M q N dim dimR x : PTm n)
     (logNum M (fact (weightBaseHorizon M N)) (weightBase q N)) (fact (weightBaseHorizon M N)) x
     (le_trans Common.one_le_two hN)
     (one_le_weight_base q N hq (le_trans Common.one_le_two hN) conductor)
-    hdim hR (factorial_positive (weightBaseHorizon M N)) rate seq spread
+    hdim hR (by ipra_pos) rate seq spread
     (log_enough_at_weight_base M q N hM hq hN conductor)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadWeightLogEnough

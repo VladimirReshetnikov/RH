@@ -1,5 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderWindowSignedTransfer
+import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.PrimeLogarithmColumn
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RatioEndpoint
+import IPRADerivations.Foundations.CeilingDivision
 import IPRADerivations.Foundations.DyadicGain
 
 /-! Read the elementary size comparisons for the selected window
@@ -17,7 +18,9 @@ open LeanProofs.IPRA.Foundations.DyadicGain (amplitude_absorb)
 
 open LeanProofs.IPRA.AnalyticNumberTheory.GRH (blog blog_le_of_succ le_of_pw_two_lt_succ lt_blog_all)
 open PrimeRemainderHarmonicBound (logNum)
-open SignedGammaCubicWindowPayment (ceilingQuotient ceiling_quotient_le_iff)
+
+export LeanProofs.IPRA.Foundations.CeilingDivision
+  (leastCutoffMultiple least_cutoff_multiple_bounds least_cutoff_multiple_le least_cutoff_multiple_dyadic)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -71,39 +74,6 @@ theorem level_log_power_le_near (a x logNumerator logDenominator : PTm n)
     ((pw_mul_bases (pw a (num 25)) logDenominator (num 100)).eqTrans
       (congrMul power (.eqRefl _))) (pw_le_pw (num 100) log))
     (mul_le_mul_right (pw logDenominator (num 100)) hx)
-
-/-- Choose the least multiple of the ordinary cutoff at or above an
-explicit integer threshold. -/
-def leastCutoffMultiple (Y N : PTm n) : PTm n := N*ceilingQuotient Y N
-
-theorem least_cutoff_multiple_bounds (Y N : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
-    let b := leastCutoffMultiple Y N
-    Γ ⊢[PRAAx] dvd N b ⋏ le Y b ⋏ lt b (Y+N) := by
-  intro b
-  let q := ceilingQuotient Y N
-  have p := Common.pos_of_one_le hN
-  have dvd : Γ ⊢[PRAAx] dvd N b :=
-    (congrAp2 remF (.eqRefl b) p).eqTrans (dvd_of_eq (congrMul p (.eqRefl q)))
-  have lo := (ceiling_quotient_le_iff Y N q hN).iffMp (le_refl q)
-  have hi : Γ ⊢[PRAAx] le b (Y+pred N) := Division.mul_quo_le p
-  exact .andI dvd (.andI lo (by ipra_le! with [hi, p]))
-
-theorem least_cutoff_multiple_le (Y N k : PTm n) (hN : Γ ⊢[PRAAx] le one N)
-    (covered : Γ ⊢[PRAAx] le Y (N*k)) :
-    Γ ⊢[PRAAx] le (leastCutoffMultiple Y N) (N*k) :=
-  mul_le_mul_left N ((ceiling_quotient_le_iff Y N k hN).iffMpr covered)
-
-/-- The same cutoff multiple fits a one-bit dyadic window whenever the
-cutoff is at most the lower endpoint. -/
-theorem least_cutoff_multiple_dyadic (K N : PTm n)
-    (hN : Γ ⊢[PRAAx] le one N) (hUpper : Γ ⊢[PRAAx] le N (pw two K)) :
-    let b := leastCutoffMultiple (pw two K) N
-    Γ ⊢[PRAAx] dvd N b ⋏ le (pw two K) b ⋏ lt b (pw two (succ K)) := by
-  intro b
-  let T := pw two K
-  have h := least_cutoff_multiple_bounds T N hN
-  ipra_rcases h as ⟨h1, h2, h3⟩
-  exact .andI h1 (.andI h2 (by ipra_le! with [h3, hUpper, pw_succ (Γ := Γ) two K] using [T]))
 
 /-- An exact dyadic cutoff interval gives both finite harmonic
 logarithm bounds on the original denominator. -/

@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.CeilingDivision
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.SignedGammaCubicMomentDirection
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.SignedGammaGeometricMoments
 
@@ -38,25 +39,13 @@ open SignedGammaWindowSelection.Grid (scalarAt)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def ceilingQuotient (N D : PTm n) : PTm n := quo (N+pred D) D
+abbrev ceilingQuotient (N D : PTm n) : PTm n := LeanProofs.IPRA.Foundations.CeilingDivision.ceilDiv N D
 
 /-- Exactly the least natural multiplier making the positive divisor
 cover the dividend. -/
 theorem ceiling_quotient_le_iff (N D B : PTm n) (hD : Γ ⊢[PRAAx] le one D) :
-    Γ ⊢[PRAAx] Fm.iff (le (ceilingQuotient N D) B) (le N (D*B)) := by
-  let p := pred D
-  let q := ceilingQuotient N D
-  have hd : Γ ⊢[PRAAx] D ≐ succ p := Common.pos_of_one_le hD
-  have expand (b : PTm n) : Γ ⊢[PRAAx] D*succ b ≐ succ (D*b+p) :=
-    (mul_succ D b).eqTrans ((congrAdd (.eqRefl _) hd).eqTrans (add_succ (D*b) p))
-  have pay : Γ ⊢[PRAAx] le N (D*q) := by
-    have upper : Γ ⊢[PRAAx] lt (N+p) (D*succ q) := Division.lt_mul_succ_quo hd
-    exact le_of_add_le_add_right (Common.le_of_lt_succ (lt_congr (.eqRefl _) (expand q) upper))
-  refine .andI (.impI ?_) (.impI ?_)
-  · exact le_trans pay.wk (mul_le_mul_left D Prf.hyp0)
-  · have upper := Common.lt_succ_of_le (add_le_add_right p (Prf.hyp0 : le N (D*B) :: Γ ⊢[PRAAx] le N (D*B)))
-    exact Common.le_of_lt_succ
-      (Division.quo_lt_of_lt_mul hd.wk (lt_congr (.eqRefl _) (expand B).eqSymm.wk upper))
+    Γ ⊢[PRAAx] Fm.iff (le (ceilingQuotient N D) B) (le N (D*B)) :=
+  LeanProofs.IPRA.Foundations.CeilingDivision.ceilDiv_le_iff N D B hD
 
 /-- The error numerator entering the original cubic chart comparison. -/
 def chartError (a K T E M : PTm n) : PTm n :=
