@@ -56,8 +56,7 @@ ipra_subst least [mu,subst_ap2]
 
 theorem trial_at (E : PTm 3) (i j z : PTm n) :
     Γ ⊢[PRAAx] inst2 (trial E) i (pairT j z) ≐ inst3 E i j z := by
-  ipra_eval [trial,subst_inst3]
-  exact congrInst3 E (.eqRefl _) (fst_pair _ _) (snd_pair _ _)
+  ipra_eval! [trial,subst_inst3]
 
 theorem least_spec (h : Γ ⊢[PRAAx] laws E N z) (hi : Γ ⊢[PRAAx] lt i N) :
     Γ ⊢[PRAAx] lt (least E N z i) N ⋏ inst3 E (least E N z i) i z ≐ zero := by

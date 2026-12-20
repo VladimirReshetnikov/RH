@@ -35,6 +35,24 @@ refine ipra_chain le_trans [hab, ?_, hcd]
 The [regression tests](../Checks/LogicTacticsTests.lean) include nested
 chains and examples where the endpoints fail to match.
 
+## Projections inside substitutions
+
+[`ipra_eval!`](EvalTactics.lean) also simplifies arguments passed to
+a two- or three-variable program whose body is unknown. For example,
+[`mapFamily`](../Foundations/FamilyComposition.lean) takes a pair
+`(y,x)`, calls `f` with `i` and `x`, then passes its result and `y` to `g`.
+
+```lean
+theorem map_family_at (g f : PTm 2) (i y x : PTm n) :
+    Γ ⊢[PRAAx] inst2 (mapFamily g f) i (pairT y x) ≐ inst2 g (inst2 f i x) y := by
+  ipra_eval! [mapFamily,subst_inst2]
+```
+
+Use `with [hs]` when `hs` proves that a parameter equals a pair.
+The tactic keeps the program body fixed. If you want to handle the
+remaining argument equalities yourself, use `ipra_eval`. See the
+[regression tests](../Checks/EvalTacticsTests.lean) for both forms.
+
 ## Layers
 
 - [Shift unary and binary terms under a binder](ShiftInstantiation.lean).

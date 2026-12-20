@@ -21,8 +21,7 @@ def sample (t : PTm 2) (f : ZB) : ZB := ⟨entry t f.pos, entry t f.neg⟩
 
 private theorem entry_at (t a : PTm 2) (j x y : PTm n) :
     Γ ⊢[PRAAx] inst2 (entry t a) j (pairT y x) ≐ inst2 a (inst2 t j y) x := by
-  ipra_eval [entry,subst_inst2]
-  exact congrInst2 a (congrInst2 t (.eqRefl j) (fst_pair y x)) (snd_pair y x)
+  ipra_eval! [entry,subst_inst2]
 
 theorem sample_at (t : PTm 2) (f : ZB) (j x y : PTm n) :
     Γ ⊢[PRAAx] ZT.eq ((sample t f).val j (pairT y x)) (f.val (inst2 t j y) x) :=
@@ -35,9 +34,7 @@ def sampled (t : PTm 2) (A : ZB3) : ZB3 := ⟨part t A.pos, part t A.neg⟩
 
 private theorem part_at (t : PTm 2) (a : PTm 3) (i j x y : PTm n) :
     Γ ⊢[PRAAx] inst3 (part t a) i j (pairT y x) ≐ inst3 a i (inst2 t j y) x := by
-  ipra_eval [part,subst_inst3,subst_inst2]
-  change Γ ⊢[PRAAx] inst3 a i (inst2 t j (fstT (pairT y x))) (sndT (pairT y x)) ≐ _
-  ipra_rw [fst_pair,snd_pair] using [subst_inst2,subst_inst3]
+  ipra_eval! [part,subst_inst3,subst_inst2]
 
 theorem sampled_at (t : PTm 2) (A : ZB3) (i j x y : PTm n) :
     Γ ⊢[PRAAx] ZT.eq ((sampled t A).val i j (pairT y x)) (A.val i (inst2 t j y) x) :=

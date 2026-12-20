@@ -7,7 +7,7 @@ import IPRADerivations.Core.MultiSums
 /-!
 # Single-shot pair projection collapse and evaluator normalization tactics
 
-This leaf module introduces two zero-fan-out tactics for eliminating boilerplate
+These tactics eliminate boilerplate from
 pair-projection (`fstT`/`sndT`), explicit substitution (`inst2`/`inst3`), and
 primitive-recursion/projection-composition (`toPR_eq`, `rec1_*`, `rec2_*`,
 `rec_*`, `sim₁_*`, `sim₂_*`) unwinding proofs:
@@ -22,6 +22,9 @@ primitive-recursion/projection-composition (`toPR_eq`, `rec1_*`, `rec2_*`,
   object-level equalities (`Γ ⊢[PRAAx] lhs ≐ rhs`) by unwrapping LHS head
   applications, pushing substitutions along LHS without unfolding tuple defs or
   modifying RHS, and collapsing pair projections via `ipra_pair_simp`.
+* `ipra_eval!` also simplifies pair projections in the arguments of literal
+  two- and three-variable substitutions. The body itself stays fixed. Use it
+  when a body such as `inst2 f i x` contains another call to an opaque program.
 -/
 
 set_option autoImplicit false
@@ -81,6 +84,7 @@ private def isDefEqSlot (a b : Expr) : MetaM Bool := do
 private structure PairState where
   cache        : Std.HashMap Expr (Option (Expr × Expr)) := {}
   unfoldDefs   : NameSet := {}
+  throughInst  : Bool := false
   withPairs    : Array (Expr × Expr × Expr × Expr) := #[]
   slots        : Array (Expr × Expr × Expr) := #[]
   changedCount : Nat := 0
@@ -262,13 +266,36 @@ private def tmLeafSlot (e : Expr) : PairM Tmpl := do
     return .slot (← findOrAddPairSlot e val pf true)
   return .slot (← allocPairRefl e)
 
+-- Rebuild only complete two- and three-entry substitution vectors. The body
+-- lives at its own arity, so keep it fixed even when the goal has that arity.
+private def literalInst? (e : Expr) : Option (Name × Expr × Array Expr) := do
+  if e.isAppOfArity ``LeanProofs.IPRA.inst2 4 || e.isAppOfArity ``LeanProofs.IPRA.inst3 5 then
+    let args := e.getAppArgs
+    return (e.getAppFn.constName!, args[1]!, args.extract 2 args.size)
+  guard (e.isAppOfArity ``LeanProofs.ConciseIPRA.Syn.subst 6)
+  let a := e.getAppArgs
+  let mut v := a[4]!
+  let mut xs := #[]
+  for _ in [:3] do
+    unless v.isAppOfArity ``Matrix.vecCons 4 do break
+    xs := xs.push v.getAppArgs[2]!
+    v := v.getAppArgs[3]!
+  guard (v.isAppOfArity ``Matrix.vecEmpty 1 && xs.size >= 2)
+  let f := if xs.size == 2 then ``LeanProofs.IPRA.inst2 else ``LeanProofs.IPRA.inst3
+  return (f, a[5]!, xs)
+
 mutual
 
 private partial def collectTm (e : Expr) : PairM Tmpl := do
   if let some (val, pf) ← reduceProj? e then
     return .slot (← findOrAddPairSlot e val pf true)
   let ck ← get
-  if let some res ← classifyTemplateApp ck.n e collectTm collectZt collectFm then
+  let inst := if ck.throughInst then literalInst? e else none
+  if let some (f, body, xs) := inst then
+    let args ← xs.mapM fun x => do return TmplArg.sub (← collectTm x)
+    if (← get).changedCount > ck.changedCount then
+      return .app f (#[.arity, .fixed body] ++ args)
+  else if let some res ← classifyTemplateApp ck.n e collectTm collectZt collectFm then
     if (← get).changedCount > ck.changedCount then
       return res
   modify fun s => { s with slots := ck.slots, changedCount := ck.changedCount }
@@ -390,11 +417,11 @@ private def harvestWithPairs (n Γ : Expr) (unfoldDefs : NameSet)
     else
       throwError "ipra_pair_simp: `with` derivation `{eStx}` must equate a term with a `pairT a b`, got `{eqFm}`"
 
-private def reduceTermPairs (goal : MVarId) (n Γ term : Expr)
+private def reduceTermPairs (goal : MVarId) (n Γ term : Expr) (throughInst : Bool)
     (unfoldDefs : NameSet) (withPairs : Array (Expr × Expr × Expr × Expr))
     (userLs : Array (TSyntax ``Lean.Parser.Tactic.simpLemma)) :
     TacticM (Option (Expr × Expr)) := do
-  let initSt : PairState := { unfoldDefs, withPairs, n, Γ }
+  let initSt : PairState := { unfoldDefs, withPairs, n, Γ, throughInst }
   let (tmpl, finalSt) ← goal.withContext ((collectTm term).run initSt)
   if finalSt.changedCount == 0 then
     return none
@@ -449,7 +476,7 @@ private def reduceFmPairsAt (goal : MVarId) (hypId : Ident) (n Γ : Expr)
   replaceMainGoal [goal3]
   return true
 
-def tryPairSimpCore (goal : MVarId) (atHyp? : Option Ident)
+private def pairSimpCore (throughInst : Bool) (goal : MVarId) (atHyp? : Option Ident)
     (withStx? : Option (Syntax.TSepArray `term ","))
     (unfoldDefs : NameSet) (userLs : Array (TSyntax ``Lean.Parser.Tactic.simpLemma)) :
     TacticM Bool := do
@@ -466,13 +493,13 @@ def tryPairSimpCore (goal : MVarId) (atHyp? : Option Ident)
     goal.assign pf
     replaceMainGoal []
     return true
-  let lhsRes? ← reduceTermPairs goal n Γ lhs unfoldDefs withPairs userLs
+  let lhsRes? ← reduceTermPairs goal n Γ lhs throughInst unfoldDefs withPairs userLs
   if let some (lhs', pfLhs) := lhsRes? then
     if ← goal.withContext (withNewMCtxDepth (isDefEqSafe lhs' rhs)) then
       goal.assign pfLhs
       replaceMainGoal []
       return true
-  let rhsRes? ← reduceTermPairs goal n Γ rhs unfoldDefs withPairs userLs
+  let rhsRes? ← reduceTermPairs goal n Γ rhs throughInst unfoldDefs withPairs userLs
   match lhsRes?, rhsRes? with
   | none, none => return false
   | some (lhs', pfLhs), none =>
@@ -525,6 +552,12 @@ def tryPairSimpCore (goal : MVarId) (atHyp? : Option Ident)
     goal.assign proof
     replaceMainGoal [newGoal.mvarId!]
     return true
+
+def tryPairSimpCore (goal : MVarId) (atHyp? : Option Ident)
+    (withStx? : Option (Syntax.TSepArray `term ","))
+    (unfoldDefs : NameSet) (userLs : Array (TSyntax ``Lean.Parser.Tactic.simpLemma)) :
+    TacticM Bool :=
+  pairSimpCore false goal atHyp? withStx? unfoldDefs userLs
 
 def runPairSimp (goal : MVarId) (atHyp? : Option Ident)
     (withStx? : Option (Syntax.TSepArray `term ","))
@@ -919,7 +952,7 @@ private def simplifyLhsSubstOnly (goal : MVarId) (n Γ curLhs curRhs : Expr)
     replaceMainGoal [newGoal.mvarId!]
     return (mid', true)
 
-def runEval (goal : MVarId) (withStx? : Option (Syntax.TSepArray `term ","))
+private def evalCore (throughInst : Bool) (goal : MVarId) (withStx? : Option (Syntax.TSepArray `term ","))
     (userLs : Array (TSyntax ``Lean.Parser.Tactic.simpLemma)) : TacticM Unit := do
   let goalTy ← goal.withContext do instantiateMVars (← whnfR (← goal.getType))
   if goalTy.isEq then
@@ -1077,9 +1110,13 @@ def runEval (goal : MVarId) (withStx? : Option (Syntax.TSepArray `term ","))
     curGoal2.assign pf
     replaceMainGoal []
     return
-  let pairChanged ← tryPairSimpCore curGoal2 none withStx? unfoldDefs userLs
+  let pairChanged ← pairSimpCore throughInst curGoal2 none withStx? unfoldDefs userLs
   unless headChanged || simpChanged || pairChanged do
     throwError "ipra_eval: no reduction applied"
+
+def runEval (goal : MVarId) (withStx? : Option (Syntax.TSepArray `term ","))
+    (userLs : Array (TSyntax ``Lean.Parser.Tactic.simpLemma)) : TacticM Unit :=
+  evalCore false goal withStx? userLs
 
 end LeanProofs.IPRA.EvalTactics
 
@@ -1093,6 +1130,10 @@ syntax "ipra_pair_simp" (" with " "[" term,* "]")? (" at " ident)?
 /-- `ipra_eval ([d₁, …])? (with [h₁, …])?`: reduce meta-equalities (`Syn.subst_subst`, `inst2`/`inst3`)
 or object-language evaluation equalities (LHS head unwrap + LHS substitution push + `ipra_pair_simp`). -/
 syntax "ipra_eval" (" [" Lean.Parser.Tactic.simpLemma,* "]")? (" with " "[" term,* "]")? : tactic
+
+/-- Like `ipra_eval`, also collapse projections inside literal substitutions
+for binary and ternary bodies, preserving the bodies themselves. -/
+syntax "ipra_eval!" (" [" Lean.Parser.Tactic.simpLemma,* "]")? (" with " "[" term,* "]")? : tactic
 
 section EvalTacticsFrontend
 
@@ -1109,5 +1150,10 @@ elab_rules : tactic
       | some ls => ls.getElems
       | none => #[]
     LeanProofs.IPRA.EvalTactics.runEval (← getMainGoal) es userLs
+  | `(tactic| ipra_eval! $[[$ls,*]]? $[with [$es,*]]?) => do
+    let userLs : Array (TSyntax ``Lean.Parser.Tactic.simpLemma) := match ls with
+      | some ls => ls.getElems
+      | none => #[]
+    LeanProofs.IPRA.EvalTactics.evalCore true (← getMainGoal) es userLs
 
 end EvalTacticsFrontend

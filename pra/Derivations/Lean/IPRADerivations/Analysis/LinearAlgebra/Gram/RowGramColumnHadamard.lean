@@ -94,8 +94,7 @@ ipra_subst suffixProduct [subst_product, subst_pairT]
 
 private theorem rev_cap_at (c : PTm 2) (N j y : PTm n) :
     Γ ⊢[PRAAx] inst2 (revCapBody c) j (pairT N y) ≐ inst2 c (monus N (succ j)) y := by
-  ipra_eval [revCapBody,subst_inst2]
-  exact congrInst2 c (congrMonus (fst_pair N y) (.eqRefl _)) (snd_pair N y)
+  ipra_eval! [revCapBody,subst_inst2]
 
 theorem suffix_product_zero (c : PTm 2) (N y : PTm n) :
     Γ ⊢[PRAAx] suffixProduct c N zero y ≐ scalarOne :=

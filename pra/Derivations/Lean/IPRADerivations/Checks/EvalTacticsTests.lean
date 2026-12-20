@@ -113,6 +113,39 @@ theorem eval_inst2_parameters {n : ℕ} {Γ : List (Fm PTm n)} (i a b c : PTm n)
     Γ ⊢[PRAAx] inst2 body2 i (paramData a b c) ≐ (i + a) * (b + c) := by
   ipra_eval [body2, paramData]
 
+/-! ## Projections inside substitutions into opaque bodies -/
+
+private def indexBack (f : PTm 2) : PTm 2 :=
+  inst2 f (monus (fstT (var 1)) (succ (var 0))) (sndT (var 1))
+
+theorem eval_opaque_body {n : ℕ} {Γ : List (Fm PTm n)} (f : PTm 2) (N j y : PTm n) :
+    Γ ⊢[PRAAx] inst2 (indexBack f) j (pairT N y) ≐ inst2 f (monus N (succ j)) y := by
+  fail_if_success (ipra_eval [indexBack,subst_inst2]; done)
+  ipra_eval! [indexBack,subst_inst2]
+
+theorem eval_nested_bodies {Γ : List (Fm PTm 2)} (g : PTm 3) (f : PTm 2) (i s a b : PTm 2)
+    (hs : Γ ⊢[PRAAx] s ≐ pairT a b) :
+    Γ ⊢[PRAAx] inst2 (inst3 g (var 0) (inst2 f (var 0) (fstT (var 1))) (sndT (var 1))) i s ≐
+      inst3 g i (inst2 f i a) b := by
+  ipra_eval! [subst_inst2,subst_inst3] with [hs]
+
+-- The ambient arity can coincide with the arity of the body. Projections
+-- on the right still belong to the arguments, never to the body itself.
+theorem eval_binary_rhs {Γ : List (Fm PTm 2)} (f : PTm 2) (a b : PTm 2) :
+    Γ ⊢[PRAAx] inst2 f a b ≐ inst2 f (fstT (pairT a b)) b := by
+  ipra_eval!
+
+theorem eval_ternary_rhs {Γ : List (Fm PTm 3)} (f : PTm 3) (a b c : PTm 3) :
+    Γ ⊢[PRAAx] inst3 f a b c ≐ inst3 f a (sndT (pairT a b)) c := by
+  ipra_eval!
+
+theorem eval_distinct_bodies {n : ℕ} {Γ : List (Fm PTm n)} (f g : PTm 2) (a b : PTm n)
+    (h : Γ ⊢[PRAAx] inst2 f a b ≐ inst2 g a b) :
+    Γ ⊢[PRAAx] Syn.subst ![fstT (pairT a b),sndT (pairT a b)] f ≐ inst2 g a b := by
+  fail_if_success (ipra_eval!; done)
+  ipra_eval!
+  exact h
+
 theorem eval_ap2_toPR_sample {n : ℕ} {Γ : List (Fm PTm n)} (i a b c : PTm n) :
     Γ ⊢[PRAAx] ap2 sampleF i (paramData a b c) ≐ i * a + c := by
   ipra_eval [sampleF, sampleBody, paramData]
