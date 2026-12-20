@@ -22,8 +22,8 @@ open GaussianEulerHalfDecayProduct (halfWeightedF halfWeightedData)
 open GaussianEulerUpperPowerOrder (source)
 open GaussianNamedSmallPerturbationTransport (productClock product_at)
 open GaussianRationalHorner (qmul positive_product)
-open GaussianDominantPairAlgebra (radiusPoint radius_one radius_bounded radius_congr radius_power radius_multiply)
-open GaussianRationalSyntheticDivision (qmul_congr qone)
+open GaussianDominantPairAlgebra (radiusPoint radius_bounded radius_congr radius_power)
+open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalReciprocal (power bounded_product bound_congr)
 open GaussianRationalMetric (bounded)
 open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
@@ -42,21 +42,11 @@ ipra_subst productSlack [slack]
 
 ipra_subst halfSample [decayData, GaussianGammaFiniteApproximantName.exponentialInputData]
 
-export GaussianNaturalFraction (radius_embedding)
+export GaussianNaturalFraction (radius_embedding radius_reciprocal)
 
 theorem radius_rescale (a b c : PTm n) (hb : Γ ⊢[PRAAx] le one b) (hc : Γ ⊢[PRAAx] le one c) :
     Γ ⊢[PRAAx] radiusPoint (a*c) (b*c) ≐ radiusPoint a b :=
-  (radius_embedding _ _ (positive_product _ _ hb hc)).eqSymm.eqTrans
-    ((RationalGaussianRealPart.embed_congr (RationalConvexClockRescale.fraction_rescale a b c hb hc)).eqTrans
-      (radius_embedding a b hb))
-
-theorem radius_reciprocal (a b : PTm n)
-    (ha : Γ ⊢[PRAAx] le one a) (hb : Γ ⊢[PRAAx] le one b) :
-    Γ ⊢[PRAAx] qmul (radiusPoint b a) (radiusPoint a b) ≐ qone := by
-  have hr := positive_product _ _ ha hb
-  exact (radius_multiply b a a b ha hb).eqTrans
-    ((radius_congr (by ipra_ring) (one_mul _).eqSymm).eqTrans
-      ((radius_rescale one one (a*b) (le_refl one) hr).eqTrans radius_one))
+  GaussianNaturalFraction.radius_rescale a b c hb hc
 
 theorem half_decay_monomial_bound (p a b R : PTm n)
     (ha : Γ ⊢[PRAAx] le one a) (hb : Γ ⊢[PRAAx] le one b) :

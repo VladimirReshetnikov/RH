@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.Analysis.Names.Order.GaussianFastValueCut
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderPositiveLaplaceBarrierName
 import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianPowers.GaussianRationalPowerEnvelope
@@ -17,7 +18,7 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Algebra.PowerDifference (gd)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianDominantPairAlgebra (radiusPoint radius_congr radius_power)
-open GaussianEulerIncompleteFactorialDenominator (radius_rescale)
+open GaussianNaturalFraction (radius_rescale)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalPowerEnvelope (adjacent_power geometric_bound)
 open GaussianRationalReciprocal (power)

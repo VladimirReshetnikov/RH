@@ -1,8 +1,8 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaAbelLinearWeight
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.GaussianRationalAbel
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
 import IPRADerivations.Core.SpecializeTactic
-import IPRADerivations.Analysis.Euler.Integration.Incomplete.IntegerValues.GaussianEulerIncompleteFactorialDenominator
 
 /-! The positive variation majorants for linearly weighted Gaussian
 rows telescope to two ordinary Gaussian sums and one endpoint. -/
@@ -14,12 +14,11 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaAbelLinearMass
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianDominantPairAlgebra (radiusPoint radius_congr radius_one)
-open GaussianRationalAbel (productBody dropBody product_at drop_at finite_abel_eq)
+open GaussianRationalAbel (productBody dropBody drop_at finite_abel_eq)
 open GaussianRationalFiniteSum (sum subst_sum)
-open GaussianRationalHorner (canonical qadd qmul qzero)
+open GaussianRationalHorner (canonical qadd qmul)
 open GaussianRationalMetric (qsub subst_qsub)
-open GaussianRationalNaturalScale (natScale naturalPoint natScale_canonical natScale_congr natScale_as_product
-  subst_natScale)
+open GaussianRationalNaturalScale (natScale naturalPoint natScale_congr natScale_as_product subst_natScale)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalSumAlgebra (qadd_associative)
 open GaussianRationalSyntheticDivision (qone qadd_congr qmul_congr)
@@ -58,20 +57,14 @@ theorem constant_one_sum (N x : PTm n) :
         simp [inst2, GaussianRationalSyntheticDivision.subst_qone]
       rw [row] at step
       exact step.eqTrans ((qadd_congr Prf.hyp0 (radius_one (Γ := law i (Syn.shift x) :: Γ.map Fm.shift)).eqSymm).eqTrans
-        ((GaussianEulerIncompleteFactorialDenominator.radius_add_same i one one (le_refl one)).eqTrans
+        ((GaussianNaturalFraction.radius_add_same i one one (le_refl one)).eqTrans
           (radius_congr (succ_eq_add_one i).eqSymm (.eqRefl one))))
   simpa only [law, Fm.subst_eq, subst_sum, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift,
     GaussianDominantPairAlgebra.subst_radiusPoint, PTm.subst_succ, PTm.subst_zero] using all.allE N
 
 /-- The natural point and the radius at denominator one are equal. -/
-theorem radius_natural (N : PTm n) : Γ ⊢[PRAAx] naturalPoint N ≐ radiusPoint N one := by
-  have repr := GaussianRationalNaturalScale.natural_point_represents (Γ := Γ) N
-  apply GaussianRationalHorner.canonical_unique _ _ _ one
-    (GaussianRationalHorner.ofGaussian_canonical _ _ (le_refl one))
-    (GaussianRationalHorner.ofGaussian_canonical _ _ (le_refl one)) (le_refl one) repr
-  apply GaussianRationalHorner.represents_congr (.eqRefl _) _ (.eqRefl _)
-    (GaussianDominantPairAlgebra.radius_represents N one (le_refl one))
-  ipra_gauss_val_eq using [GaussianDominantPairAlgebra.radiusNumerator]
+theorem radius_natural (N : PTm n) : Γ ⊢[PRAAx] naturalPoint N ≐ radiusPoint N one :=
+  GaussianNaturalFraction.natural_radius N
 
 set_option maxHeartbeats 550000 in
 /-- The whole positive budget equals the sum of the even rows, the

@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.WideCapTruncation
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
 
@@ -85,11 +86,7 @@ theorem denominator_split (j l : PTm n) :
   ipra_rw [hf, h8, numerator_read j l]
   ipra_ring
 
-/-- `radiusPoint (A c) (B c) = radiusPoint A B` for `B, c ≥ 1`. -/
-theorem radius_rescale (A B c : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hc : Γ ⊢[PRAAx] le one c) :
-    Γ ⊢[PRAAx] radiusPoint (A*c) (B*c) ≐ radiusPoint A B := by
-  have hD : Γ ⊢[PRAAx] le one (B*c) := by ipra_metric_pos
-  ipra_gauss_eq with [hB, hc, hD] using [radiusPoint, radiusNumerator]
+export GaussianNaturalFraction (radius_rescale)
 
 /-- `(1/(j+l)!) · C(j+l,j) 4^l/8^(j+l) = (1/8^j) (1/j!) (1/l!) (1/2^l)`. -/
 theorem scalar_identity (j l : PTm n) :

@@ -1,9 +1,9 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.PrincipalPoleContourGuards
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Residues.RetainedInteriorKernelCoordinates
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.RetainedContourAppendPoint
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.CharacterSamples.RawCharacterIntegralAnchor
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.RootWeightRational
-import IPRADerivations.Analysis.Euler.Integration.Incomplete.IntegerValues.GaussianEulerIncompleteFactorialDenominator
 import IPRADerivations.Analysis.RationalArithmetic.Directions.GaussianRationalTravelScaling
 
 /-! The actual selected principal pole contributes the smoothed main term at Re = 1. -/
@@ -27,7 +27,7 @@ open GaussianRationalNaturalScale (natScale_as_product naturalPoint)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_congr radius_multiply radius_bounded)
-open GaussianEulerIncompleteFactorialDenominator (radius_rescale)
+open GaussianNaturalFraction (radius_rescale)
 open GaussianRationalReciprocal (reciprocal)
 open RetainedHorizontalContourGeometry (point kernelDenominator)
 open RetainedHorizontalContourKernel (powerSample kernel)
@@ -74,19 +74,6 @@ private theorem sample_at_zero_ordinate (p N a b S : PTm n)
     ((GaussianRationalFiniteSum.sum_index_congr GaussianRationalPolynomialExponential.scalarBody
       (.eqRefl (succ I)) z).eqTrans (GaussianGammaCanonicalTailExponential.scalar_zero_point I))
 
-private theorem natural_as_radius (N : PTm n) : Γ ⊢[PRAAx] naturalPoint N ≐ radiusPoint N one := by
-  apply canonical_unique _ _ _ one (ofGaussian_canonical _ _ (le_refl one))
-    (ofGaussian_canonical _ _ (le_refl one)) (le_refl one)
-    (hrv := GaussianDominantPairAlgebra.radius_represents N one (le_refl one))
-  apply represents_congr (.eqRefl _) ?_ (.eqRefl _) (GaussianRationalNaturalScale.natural_point_represents N)
-  apply equal_of_values
-  · rw [GaussianRootAlgebra.re_scale,GaussianRootAlgebra.re_one]
-    simp only [radiusNumerator,eval_re_code,ZT.toZ_ofNat]
-    ring
-  · rw [GaussianRootAlgebra.im_scale,GaussianRootAlgebra.im_one]
-    simp only [radiusNumerator,eval_im_code,ZT.toZ_ofNat,Q.mk_zero,map_zero]
-    ring
-
 private theorem inverse_power_one (N : PTm n) :
     Γ ⊢[PRAAx] RawCharacterIntegralAnchor.inversePower one N ≐ radiusPoint one N := by
   unfold RawCharacterIntegralAnchor.inversePower
@@ -99,7 +86,7 @@ private theorem exact_square_product (N : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
   have cube : Γ ⊢[PRAAx] pw N (num 3) ≐ (N*N)*N :=
     (pw_succ N two).eqTrans (congrMul ((pw_succ N one).eqTrans (congrMul (pw_one N) (.eqRefl N))) (.eqRefl N))
   have product := radius_multiply (Γ := Γ) (pw N (num 3)) one one N (le_refl one) hN
-  exact (qmul_congr (natural_as_radius _) (inverse_power_one N)).eqTrans
+  exact (qmul_congr (GaussianNaturalFraction.natural_radius _) (inverse_power_one N)).eqTrans
     (product.eqTrans ((radius_congr ((Common.mul_one_right _).eqTrans cube) (one_mul _)).eqTrans
       ((radius_congr (.eqRefl _) (one_mul N).eqSymm).eqTrans
         (radius_rescale _ _ N (le_refl one) hN))))
@@ -187,7 +174,7 @@ private theorem centered_square_difference (y h : PTm n) (hh : Γ ⊢[PRAAx] le 
   let P := radiusPoint (y*y) one
   let Q := radiusPoint T one
   have read : Γ ⊢[PRAAx] GaussianRationalHorner.qadd P Q ≐ radiusPoint ((y+h)*(y+h)) one :=
-    (GaussianEulerIncompleteFactorialDenominator.radius_add_same (y*y) T one (le_refl one)).eqTrans
+    (GaussianNaturalFraction.radius_add_same (y*y) T one (le_refl one)).eqTrans
       (radius_congr (by dsimp only [T]; ipra_ring) (.eqRefl _))
   have diff : Γ ⊢[PRAAx] qsub (radiusPoint ((y+h)*(y+h)) one) P ≐ Q :=
     (qsub_congr read.eqSymm (.eqRefl _)).eqTrans
@@ -250,7 +237,7 @@ theorem center_at_double (y h : PTm n) :
     Γ ⊢[PRAAx] center (two*y) (two*h) ≐ GaussianRationalHorner.qadd (center y h) (center y h) :=
   (radius_congr (show Γ ⊢[PRAAx] two*(two*y)+two*h ≐ (two*y+h)+(two*y+h) by ipra_ring)
     (.eqRefl two)).eqTrans
-      (GaussianEulerIncompleteFactorialDenominator.radius_add_same (two*y+h) (two*y+h) two
+      (GaussianNaturalFraction.radius_add_same (two*y+h) (two*y+h) two
         (Common.one_le_succ one)).eqSymm
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedPrincipalPoleCenter

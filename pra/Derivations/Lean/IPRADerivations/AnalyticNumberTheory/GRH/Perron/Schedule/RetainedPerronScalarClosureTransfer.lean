@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.AnalyticNumberTheory.GRH.Perron.Closure.RetainedPerronClosureResidues
 import IPRADerivations.AnalyticNumberTheory.GRH.Perron.Closure.RetainedPerronClosureTransfer
 import IPRADerivations.AnalyticNumberTheory.GRH.Perron.Closure.RetainedPerronCommonClosureMesh
@@ -19,11 +20,10 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open CharacterMachinFullTurnName (fullTurnName)
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianRationalHorner (qzero qadd qmul ofGaussian_canonical canonical_unique represents_congr
-  positive_product)
+open GaussianRationalHorner (qzero qadd qmul ofGaussian_canonical canonical_unique positive_product)
 open GaussianRationalMetric (qsub distanceBounded)
 open GaussianRationalSyntheticDivision (qone qsub_congr qmul_congr qadd_sub_cancel qmul_zero_right qzero_canonical)
-open GaussianRationalNaturalScale (naturalPoint natural_point_add natural_point_represents)
+open GaussianRationalNaturalScale (naturalPoint natural_point_add)
 open GaussianRationalReciprocal (reciprocal)
 open GaussianReciprocalHorner (qmul_associative)
 open GaussianRationalPowerAlgebra (qmul_commutative)
@@ -34,8 +34,6 @@ open GaussianRationalInverseQuadraticAlgebra (cancel_nested_product)
 open GaussianRationalLowerBounds (reciprocal_identity_of_lower)
 open GaussianEulerBetaProductValue (natural_point_lower)
 open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_congr radius_represents)
-open ComplexLogarithmRemainder (scale oneCode eval_re_code eval_im_code)
-open GaussianRootAlgebra (equal_of_values re_scale im_scale re_one im_one)
 open RetainedPerronAffinePoleRows (cancel_chart_dilation)
 open RetainedPerronClosureResidues (left_numerator_closure_against_difference)
 open RetainedPerronClosureTolerance (closureRefinementFloor right_closure_tolerance)
@@ -62,18 +60,6 @@ open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem natural_as_radius (a : PTm n) :
-    Γ ⊢[PRAAx] naturalPoint a ≐ radiusPoint a one := by
-  have e : Γ ⊢[PRAAx] GaussianRootAlgebra.equal (scale a oneCode) (radiusNumerator a) := by
-    apply equal_of_values
-    all_goals
-      simp only [re_scale,im_scale,re_one,im_one,radiusNumerator,eval_re_code,eval_im_code,ZT.toZ_ofNat]
-      try ipra_simps
-      ring
-  exact canonical_unique _ _ _ _ (ofGaussian_canonical _ _ (le_refl one))
-    (ofGaussian_canonical _ _ (le_refl one)) (le_refl one)
-    (represents_congr (.eqRefl _) e (.eqRefl _) (natural_point_represents a)) (radius_represents a one (le_refl one))
-
 private theorem positive_part_scale (B N h : PTm n)
     (hNB : Γ ⊢[PRAAx] le N B) (hh : Γ ⊢[PRAAx] le one h) :
     Γ ⊢[PRAAx] qmul (reciprocal (naturalPoint h)) (qsub (naturalPoint B) (naturalPoint N)) ≐
@@ -89,7 +75,7 @@ private theorem positive_part_scale (B N h : PTm n)
     (qadd_sub_cancel (naturalPoint N) (naturalPoint a) (ofGaussian_canonical _ _ (le_refl one)))
   have k : Γ ⊢[PRAAx] qmul s v ≐ naturalPoint a :=
     (qmul_congr (.eqRefl s) (radius_congr (.eqRefl a) (Common.mul_one_right h).eqSymm)).eqTrans
-      ((cancel_chart_dilation (radiusNumerator a) one h (le_refl one) hh).eqTrans (natural_as_radius a).eqSymm)
+      ((cancel_chart_dilation (radiusNumerator a) one h (le_refl one) hh).eqTrans (GaussianNaturalFraction.natural_radius a).eqSymm)
   have inv : Γ ⊢[PRAAx] qmul r s ≐ qone :=
     (qmul_commutative r s).eqTrans
       (reciprocal_identity_of_lower s h one hh (le_refl one) (natural_point_lower h))

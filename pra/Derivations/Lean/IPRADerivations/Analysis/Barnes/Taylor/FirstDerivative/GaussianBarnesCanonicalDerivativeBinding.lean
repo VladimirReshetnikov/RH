@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.Analysis.Barnes.Taylor.FirstDerivative.GaussianBarnesCanonicalDerivativeAlgebra
 import IPRADerivations.Analysis.Barnes.Logarithms.FiniteRows.GaussianBarnesCanonicalLogFactor
 import IPRADerivations.Analysis.Names.Rates.Transport.GaussianNamedConstantRateFromSlack
@@ -25,17 +26,16 @@ open GaussianBarnesCanonicalRelativeTaylor (quadraticError cubicError quadratic_
 open GaussianBarnesCanonicalLogRow (local_source)
 open GaussianBarnesCanonicalLogFactor (correctedF correctedData fullF)
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_bounded radius_represents)
+open GaussianDominantPairAlgebra (radiusPoint radius_bounded)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianGammaCanonicalExponent (constantF constant_at)
 open GaussianNameArithmetic (sum_difference sum_distance)
 open GaussianNamedInverseRate (independentRate)
 open GaussianRationalCoefficientScaling (qmul_add)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_triangle_same distance_symmetric)
-open GaussianRationalHorner (qadd qmul qadd_canonical canonical_unique represents_congr ofGaussian_canonical
-  positive_product)
+open GaussianRationalHorner (qadd qmul qadd_canonical positive_product)
 open GaussianRationalMetric (bounded distanceBounded qsub)
-open GaussianRationalNaturalScale (natScale naturalPoint natScale_as_product natural_point_represents)
+open GaussianRationalNaturalScale (natScale)
 open GaussianRationalPowerDifference (bounded_sum_same distance_refl_zero)
 open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qsub_congr qadd_sub_cancel)
@@ -98,18 +98,7 @@ theorem regular (z h R B k H : PTm n) (hs : Γ ⊢[PRAAx] source z h R B k H) :
     (GaussianBarnesCanonicalLogFactor.regular (add z h) R B k hs.andE₂.andE₁)
     (GaussianBarnesCanonicalLogFactor.regular z R B k hs.andE₁)
 
-theorem natScale_at_radius (k v : PTm n) :
-    Γ ⊢[PRAAx] natScale k v ≐ qmul (radiusPoint k one) v := by
-  let x := ComplexLogarithmRemainder.scale k ComplexLogarithmRemainder.oneCode
-  have e : Γ ⊢[PRAAx] GaussianRootAlgebra.equal (radiusNumerator k) x := by
-    apply GaussianRootAlgebra.equal_of_values <;>
-      simp only [x,radiusNumerator,GaussianRootAlgebra.re_scale,GaussianRootAlgebra.im_scale,
-        GaussianRootAlgebra.re_one,GaussianRootAlgebra.im_one,ComplexLogarithmRemainder.eval_re_code,
-        ComplexLogarithmRemainder.eval_im_code,ZT.toZ_ofNat] <;> (try ipra_simps) <;> ring
-  have cp : Γ ⊢[PRAAx] naturalPoint k ≐ radiusPoint k one :=
-    canonical_unique _ _ x one (ofGaussian_canonical _ _ (le_refl one)) (ofGaussian_canonical _ _ (le_refl one))
-      (le_refl one) (natural_point_represents k) (represents_congr (.eqRefl _) e (.eqRefl _) (radius_represents k one (le_refl one)))
-  exact (natScale_as_product k v).eqTrans (qmul_congr cp (.eqRefl v))
+export GaussianNaturalFraction (natScale_at_radius)
 
 private theorem corrected_at (p z R B k : PTm n) :
     Γ ⊢[PRAAx] ap2 correctedF p (correctedData z R B k) ≐

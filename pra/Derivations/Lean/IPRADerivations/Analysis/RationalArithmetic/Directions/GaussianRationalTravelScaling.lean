@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.Analysis.Polynomials.RootFinding.DominantTerms.DirectionSelection.GaussianDominantPairAlgebra
 import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianPowers.GaussianRationalRoundedPower
 import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianBudgets.GaussianRationalRelativeTwoTerm
@@ -20,12 +21,12 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.GaussianRationalTravelScaling
 
 open_ipra
-open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qmul canonical positive_product represents_congr)
+open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qmul canonical positive_product)
 open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qone qmul_congr qsub_congr)
 open LeanProofs.IPRA.Analysis.GaussianRationalMetric (qsub bounded)
 open LeanProofs.IPRA.Analysis.GaussianRationalReciprocal (power powerF power_succ power_canonical bound_congr)
 open LeanProofs.IPRA.Analysis.GaussianRationalRelativeNormAlgebra (relative)
-open LeanProofs.IPRA.Analysis.GaussianDominantPairAlgebra (radiusPoint radiusNumerator)
+open LeanProofs.IPRA.Analysis.GaussianDominantPairAlgebra (radiusPoint)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -39,24 +40,11 @@ ipra_subst inverse
 ipra_subst ratio
 ipra_subst scaled
 
-theorem diagonal_point (A : PTm n) (hA : Γ ⊢[PRAAx] le one A) : Γ ⊢[PRAAx] radiusPoint A A ≐ qone := by
-  apply GaussianRationalHorner.canonical_unique _ _ _ A
-    (GaussianRationalHorner.ofGaussian_canonical _ _ hA)
-    GaussianRationalSyntheticDivision.qone_canonical hA
-    (hrv := GaussianRationalReciprocal.qone_represents_scaled A)
-  apply represents_congr (.eqRefl _) (hAB := .eqRefl _) (h := GaussianDominantPairAlgebra.radius_represents A A hA)
-  apply GaussianRootAlgebra.equal_of_values
-  all_goals
-    simp only [radiusNumerator,GaussianRootAlgebra.re_scale,GaussianRootAlgebra.im_scale,
-      ComplexLogarithmRemainder.eval_re_code,ComplexLogarithmRemainder.eval_im_code,
-      GaussianRootAlgebra.re_one,GaussianRootAlgebra.im_one,ZT.toZ_ofNat,Q.mk_zero,map_zero]
-    ring
+export GaussianNaturalFraction (diagonal_point)
 
 theorem inverse_radius (A B : PTm n) (hA : Γ ⊢[PRAAx] le one A) (hB : Γ ⊢[PRAAx] le one B) : Γ ⊢[PRAAx]
     qmul (inverse A B) (radius A B) ≐ qone :=
-  (GaussianDominantPairAlgebra.radius_multiply B A A B hA hB).eqTrans
-    ((GaussianDominantPairAlgebra.radius_congr (mul_comm B A) (.eqRefl _)).eqTrans
-      (diagonal_point (A*B) (positive_product A B hA hB)))
+  GaussianNaturalFraction.radius_reciprocal A B hA hB
 
 theorem inverse_next_power (A B e : PTm n) (hA : Γ ⊢[PRAAx] le one A)
     (hB : Γ ⊢[PRAAx] le one B) : Γ ⊢[PRAAx]

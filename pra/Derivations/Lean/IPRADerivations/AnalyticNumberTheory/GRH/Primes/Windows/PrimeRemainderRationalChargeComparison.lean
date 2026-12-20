@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderRationalHarmonicCharge
 import IPRADerivations.Core.BinderTactics
 
@@ -14,15 +15,14 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Analysis.Products (fact)
 open CenteredGeometricPrimeMoment (harmonicSlope)
 open GaussianCoefficientNameBounds (bounded_radius_mono unit unit_positive)
-open GaussianDominantPairAlgebra (radiusPoint radius_bounded radius_congr radius_one)
-open GaussianEulerIncompleteFactorialDenominator (scaled_radius)
+open GaussianDominantPairAlgebra (radiusPoint radius_bounded radius_one)
 open GaussianNameArithmetic (product_distance)
 open GaussianRationalDistanceOrder (distance_congr distance_triangle_same)
 open GaussianRationalFiniteGeometric (geometricSum)
-open GaussianRationalHorner (ofGaussian_canonical positive_product qmul qmul_canonical)
+open GaussianRationalHorner (positive_product qmul qmul_canonical)
 open GaussianRationalInvertibleNorm (qmul_roundtrip)
 open GaussianRationalMetric (bounded distanceBounded qsub)
-open GaussianRationalNaturalScale (naturalPoint natScale_as_product natScale_congr)
+open GaussianRationalNaturalScale (natScale_as_product)
 open GaussianRationalPowerAlgebra (commute_nested qmul_commutative)
 open GaussianRationalReciprocal (bounded_product qone)
 open GaussianRationalRoundedPower (distance_mul_left distance_mul_left_one)
@@ -56,12 +56,6 @@ theorem constant_power_series (z N x : PTm n) :
   simpa only [Δ,i,X,Z,Syn.shift,inst2,PTm.subst_succ,PTm.subst_zero,GaussianRationalFiniteGeometric.body_at]
     using read.eqTrans h
 
-private theorem natural_radius (i : PTm n) : Γ ⊢[PRAAx] naturalPoint i ≐ radiusPoint i one := by
-  have hn : Γ ⊢[PRAAx] GaussianRationalHorner.canonical (naturalPoint i) := ofGaussian_canonical _ _ (le_refl _)
-  exact ((natScale_as_product i qone).eqTrans (qmul_one_right _ hn)).eqSymm.eqTrans
-    ((natScale_congr (.eqRefl i) (radius_one (Γ := Γ) (n := n)).eqSymm).eqTrans
-      ((scaled_radius i one one (le_refl one)).eqTrans (radius_congr (Common.mul_one_right i) (.eqRefl one))))
-
 /-- The original index column uses the first finite geometric moment
 with no loss of its last included index. -/
 theorem linear_power_series (z N x : PTm n) :
@@ -74,7 +68,7 @@ theorem linear_power_series (z N x : PTm n) :
   let Z := Syn.shift z
   let Δ := lt i (Syn.shift N) :: Γ.map Fm.shift
   have read := power_series_row (Γ := Δ) (var 0 : PTm 2) i X Z
-  have h := (qmul_congr (natural_radius (Γ := Δ) i).eqSymm (.eqRefl (GaussianRationalReciprocal.power Z i))).eqTrans
+  have h := (qmul_congr (GaussianNaturalFraction.natural_radius (Γ := Δ) i).eqSymm (.eqRefl (GaussianRationalReciprocal.power Z i))).eqTrans
     (natScale_as_product i (GaussianRationalReciprocal.power Z i)).eqSymm
   simpa only [Δ,i,X,Z,Syn.shift,inst2,Syn.subst_var,Matrix.cons_val_zero,linear_body_at] using read.eqTrans h
 

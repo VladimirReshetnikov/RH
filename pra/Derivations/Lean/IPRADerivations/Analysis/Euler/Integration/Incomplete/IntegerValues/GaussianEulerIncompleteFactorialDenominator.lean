@@ -19,8 +19,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianEulerIncompleteFactorialDenominator
 
 open_ipra
 open GaussianEulerIncompleteFactorialPolynomial (polynomial polynomial_zero polynomial_succ)
-open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_represents radius_congr)
-open GaussianRationalHorner (qadd canonical_unique represents_congr positive_product)
+open GaussianDominantPairAlgebra (radiusPoint radius_congr)
 open GaussianRationalSyntheticDivision (qadd_congr)
 open GaussianRationalNaturalScale (natScale)
 open Products (fact)
@@ -54,42 +53,7 @@ theorem numerator_succ (N a b : PTm n) : Γ ⊢[PRAAx]
 theorem denominator_positive (N b : PTm n) (hb : Γ ⊢[PRAAx] le one b) : Γ ⊢[PRAAx] le one (denominator N b) :=
   GaussianPolynomialPerturbation.power_positive b N hb
 
-theorem scaled_radius (m A B : PTm n) (hB : Γ ⊢[PRAAx] le one B) : Γ ⊢[PRAAx]
-    natScale m (radiusPoint A B) ≐ radiusPoint (m*A) B := by
-  have rep := GaussianRationalNaturalScale.natScale_represents m (radiusPoint A B) (radiusNumerator A) B hB (radius_represents A B hB)
-  apply canonical_unique _ _ _ _ (GaussianRationalNaturalScale.natScale_canonical _ _) (GaussianRationalHorner.ofGaussian_canonical _ _ hB) hB
-    (hrv := radius_represents (m*A) B hB)
-  apply represents_congr (.eqRefl _) ?_ (.eqRefl _) rep
-  apply GaussianRootAlgebra.equal_of_values
-  all_goals simp only [radiusNumerator,GaussianRootAlgebra.re_scale,GaussianRootAlgebra.im_scale,
-    ComplexLogarithmRemainder.eval_re_code,ComplexLogarithmRemainder.eval_im_code,ZT.toZ_ofNat]
-  all_goals ipra_simps
-  all_goals ring
-
-theorem radius_add_same (A C B : PTm n) (hB : Γ ⊢[PRAAx] le one B) : Γ ⊢[PRAAx]
-    qadd (radiusPoint A B) (radiusPoint C B) ≐ radiusPoint (A+C) B := by
-  have rep := GaussianRationalHorner.qadd_represents _ _ _ _ _ hB (radius_represents A B hB) (radius_represents C B hB)
-  apply canonical_unique _ _ _ _ (GaussianRationalHorner.qadd_canonical _ _) (GaussianRationalHorner.ofGaussian_canonical _ _ hB) hB
-    (hrv := radius_represents (A+C) B hB)
-  apply represents_congr (.eqRefl _) ?_ (.eqRefl _) rep
-  apply GaussianRootAlgebra.equal_of_values
-  all_goals simp only [radiusNumerator,GaussianRootAlgebra.re_add,GaussianRootAlgebra.im_add,
-    ComplexLogarithmRemainder.eval_re_code,ComplexLogarithmRemainder.eval_im_code,ZT.toZ_ofNat]
-  all_goals ipra_simps
-  all_goals ring
-
-theorem radius_rescale (A B c : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hc : Γ ⊢[PRAAx] le one c) : Γ ⊢[PRAAx]
-    radiusPoint (A*c) (B*c) ≐ radiusPoint A B := by
-  have hD := positive_product (Γ := Γ) B c hB hc
-  have right := GaussianRationalHorner.represents_rescale (radiusPoint A B) (radiusNumerator A) B c (radius_represents A B hB)
-  apply canonical_unique _ _ _ _ (GaussianRationalHorner.ofGaussian_canonical _ _ hD)
-    (GaussianRationalHorner.ofGaussian_canonical _ _ hB) hD (radius_represents (A*c) (B*c) hD)
-  apply represents_congr (.eqRefl _) ?_ (.eqRefl _) right
-  apply GaussianRootAlgebra.equal_of_values
-  all_goals simp only [radiusNumerator,GaussianRootAlgebra.re_scale,GaussianRootAlgebra.im_scale,
-    ComplexLogarithmRemainder.eval_re_code,ComplexLogarithmRemainder.eval_im_code,ZT.toZ_ofNat]
-  all_goals ipra_simps
-  all_goals ring
+export GaussianNaturalFraction (scaled_radius radius_add_same radius_rescale)
 
 theorem normal_form_zero (a b : PTm n) : Γ ⊢[PRAAx] normalForm zero a b :=
   (polynomial_zero a b).eqTrans ((radius_congr (numerator_zero a b) (pw_zero b)).eqTrans GaussianDominantPairAlgebra.radius_one).eqSymm

@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderRationalTerminal
 import IPRADerivations.Analysis.Names.Arithmetic.GaussianNameArithmetic
 import IPRADerivations.Analysis.Names.Differences.GaussianNamedDifference
@@ -13,7 +14,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderRationalChargeM
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (bounded_radius_mono unit unit_positive)
-open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_bounded radius_congr radius_represents)
+open GaussianDominantPairAlgebra (radiusPoint radius_bounded radius_congr)
 open GaussianNameArithmetic (sum_difference_cancel_right)
 open GaussianNamedDifference (difference_distance)
 open GaussianRationalCoefficientScaling (qmul_add)
@@ -21,8 +22,7 @@ open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalFiniteGeometric (geometricSum finite)
 open GaussianRationalFiniteSum (sum sum_canonical)
 open GaussianRationalInvertibleNorm (qmul_roundtrip)
-open GaussianRationalHorner (canonical_unique ofGaussian_canonical qadd qmul qmul_canonical qzero represents_congr)
-open GaussianRootAlgebra (equal_of_values re_scale im_scale re_one im_one)
+open GaussianRationalHorner (ofGaussian_canonical qadd qmul qmul_canonical qzero)
 open GaussianRationalMetric (bounded distanceBounded qsub)
 open GaussianRationalNaturalScale
   (naturalPoint natural_point_represents natScale natScale_add natScale_congr natScale_product natScale_sub natScale_zero natScale_one_canonical)
@@ -35,7 +35,7 @@ open GaussianRationalSyntheticDivision (qadd_congr qadd_sub_cancel qmul_congr qm
 open GaussianRationalTravelScaling (diagonal_point inverse_radius)
 open GaussianReciprocalHorner (qmul_one_right)
 open GaussianReconstructionRoots (difference_chain)
-open GaussianEulerIncompleteFactorialDenominator (radius_add_same)
+open GaussianNaturalFraction (radius_add_same)
 open PrimeRemainderRationalTerminal (terminal_power_of_gap)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -104,19 +104,6 @@ theorem linear_boundary (z N : PTm n) :
   ipra_simpa_inst [subst_linearLaw] using h.allE N
 
 
-private theorem natural_radius (N : PTm n) : Γ ⊢[PRAAx] naturalPoint N ≐ radiusPoint N one := by
-  have eq : Γ ⊢[PRAAx] GaussianRootAlgebra.equal
-      (ComplexLogarithmRemainder.scale N ComplexLogarithmRemainder.oneCode) (radiusNumerator N) := by
-    apply equal_of_values
-    all_goals
-      simp only [radiusNumerator,re_scale,im_scale,re_one,im_one,
-        ComplexLogarithmRemainder.eval_re_code,ComplexLogarithmRemainder.eval_im_code,ZT.toZ_ofNat]
-      try ipra_simps
-      ring
-  exact canonical_unique _ _ _ one (ofGaussian_canonical _ _ (le_refl _))
-    (ofGaussian_canonical _ _ (le_refl _)) (le_refl _)
-    (represents_congr (.eqRefl _) eq (.eqRefl _) (natural_point_represents N)) (radius_represents N one (le_refl _))
-
 /-- The gap of a proper rational base as an exact natural fraction. -/
 theorem gap_readback (U V : PTm n) (hV : Γ ⊢[PRAAx] le one V) (huv : Γ ⊢[PRAAx] le U V) :
     Γ ⊢[PRAAx] qsub qone (radiusPoint U V) ≐ radiusPoint (monus V U) V := by
@@ -164,7 +151,7 @@ theorem charge_mass_errors (U V B N r : PTm n)
   have first : Γ ⊢[PRAAx] distanceBounded (qmul z S) (qmul z inv) (succ B) R :=
     distance_congr (.eqRefl _) (.eqRefl _) (one_mul _) (.eqRefl _) (distance_mul_left_one hR hz plain)
   have natBound : Γ ⊢[PRAAx] bounded (naturalPoint N) N one :=
-    bound_congr (natural_radius N).eqSymm (.eqRefl _) (.eqRefl _) (radius_bounded N one (le_refl one))
+    GaussianNaturalFraction.fraction_bound N one (le_refl one)
   have second : Γ ⊢[PRAAx] distanceBounded (natScale N P) qzero N R :=
     distance_congr (GaussianRationalNaturalScale.natScale_as_product N P).eqSymm
       (qmul_zero_right _) (Common.mul_one_right N) (.eqRefl _) (distance_mul_left_one hR natBound endNear)

@@ -51,6 +51,17 @@ theorem natural_representation (a : PTm n) (ha : Γ ⊢[PRAAx] sign a) : Γ ⊢[
   ipra_simps
   linear_combination -𝔞 (denominatorOf a)*e
 
+/-- Read any canonical nonnegative real value as a ratio of natural numbers. -/
+theorem positive_as_radius (q : PTm n) (hc : Γ ⊢[PRAAx] canonical q) (hp : Γ ⊢[PRAAx] positive q) :
+    Γ ⊢[PRAAx] q ≐ GaussianDominantPairAlgebra.radiusPoint (numerator (fstT q)) (denominatorOf (fstT q)) := by
+  have hd := RationalArgmin.denominator_positive (Γ := Γ) (fstT q)
+  have axisEq := (GaussianTranslatedNonconstant.recode_eq q hc).eqSymm.eqTrans
+    (RationalGaussianEmbedding.axis_roundtrip q hp.andE₁)
+  exact axisEq.eqTrans (GaussianRationalHorner.canonical_unique _ _ _ _ (RationalGaussianEmbedding.embed_canonical _)
+    (GaussianRationalHorner.ofGaussian_canonical _ _ hd) hd
+    (RationalGaussianEmbedding.embed_from_representation _ _ _ (natural_representation _ hp.andE₂))
+    (GaussianDominantPairAlgebra.radius_represents _ _ hd))
+
 theorem sign_add (a b : PTm n) (ha : Γ ⊢[PRAAx] sign a) (hb : Γ ⊢[PRAAx] sign b) :
     Γ ⊢[PRAAx] sign (RationalArithmetic.add a b) := by
   have r := RationalRepresentations.represents_add _ _ _ _ _ _ (natural_representation a ha) (natural_representation b hb)

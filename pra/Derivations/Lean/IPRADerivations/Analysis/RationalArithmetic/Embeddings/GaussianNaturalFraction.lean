@@ -15,9 +15,10 @@ namespace LeanProofs.IPRA.Analysis.GaussianNaturalFraction
 
 open_ipra
 open ComplexLogarithmRemainder (scale oneCode)
-open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_represents)
-open GaussianRationalHorner (ofGaussian canonical_unique represents_congr)
-open GaussianRationalNaturalScale (naturalPoint)
+open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_represents radius_congr radius_multiply)
+open GaussianRationalHorner (ofGaussian canonical_unique represents_congr positive_product qadd qmul)
+open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qone qone_canonical)
+open GaussianRationalNaturalScale (naturalPoint natScale natScale_as_product natScale_add)
 open GaussianRootAlgebra (equal_of_values)
 open RationalGaussianEmbedding (embed embed_canonical embed_from_representation)
 
@@ -81,6 +82,44 @@ theorem scalar_power_embedding (a b k : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
   (fraction_power a b k hb).eqTrans
     (radius_embedding _ _ (GaussianPolynomialPerturbation.power_positive b k hb)).eqSymm
 
+theorem natScale_at_radius (k v : PTm n) :
+    Γ ⊢[PRAAx] natScale k v ≐ qmul (radiusPoint k one) v :=
+  (natScale_as_product k v).eqTrans (qmul_congr (natural_radius k) (.eqRefl v))
+
+theorem scaled_radius (m A B : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
+    Γ ⊢[PRAAx] natScale m (radiusPoint A B) ≐ radiusPoint (m*A) B :=
+  (natScale_at_radius m _).eqTrans
+    ((radius_multiply m one A B (le_refl one) hB).eqTrans (radius_congr (.eqRefl _) (one_mul B)))
+
+theorem radius_add_same (A C B : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
+    Γ ⊢[PRAAx] qadd (radiusPoint A B) (radiusPoint C B) ≐ radiusPoint (A+C) B := by
+  have read (a : PTm n) : Γ ⊢[PRAAx] natScale a (radiusPoint one B) ≐ radiusPoint a B :=
+    (scaled_radius a one B hB).eqTrans (radius_congr (Common.mul_one_right a) (.eqRefl _))
+  exact (qadd_congr (read A).eqSymm (read C).eqSymm).eqTrans
+    ((natScale_add A C _).eqSymm.eqTrans (read (A+C)))
+
+theorem diagonal_point (A : PTm n) (hA : Γ ⊢[PRAAx] le one A) :
+    Γ ⊢[PRAAx] radiusPoint A A ≐ qone :=
+  (fraction_is_radius_point A A hA).eqSymm.eqTrans
+    (canonical_unique _ _ (scale A oneCode) A (GaussianRationalHorner.ofGaussian_canonical _ _ hA)
+      qone_canonical hA (GaussianRationalHorner.ofGaussian_represents _ _ hA)
+      (GaussianRationalReciprocal.qone_represents_scaled A))
+
+theorem radius_rescale (A B c : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hc : Γ ⊢[PRAAx] le one c) :
+    Γ ⊢[PRAAx] radiusPoint (A*c) (B*c) ≐ radiusPoint A B :=
+  (radius_multiply A B c c hB hc).eqSymm.eqTrans
+    ((qmul_congr (.eqRefl _) (diagonal_point c hc)).eqTrans
+      (GaussianReciprocalHorner.qmul_one_right _ (GaussianRationalHorner.ofGaussian_canonical _ _ hB)))
+
+theorem radius_reciprocal (a b : PTm n)
+    (ha : Γ ⊢[PRAAx] le one a) (hb : Γ ⊢[PRAAx] le one b) :
+    Γ ⊢[PRAAx] qmul (radiusPoint b a) (radiusPoint a b) ≐ qone :=
+  (radius_multiply b a a b ha hb).eqTrans
+    ((radius_congr (mul_comm b a) (.eqRefl _)).eqTrans (diagonal_point (a*b) (positive_product a b ha hb)))
+
+#print axioms radius_add_same
+#print axioms radius_rescale
+#print axioms radius_reciprocal
 #print axioms scalar_power_embedding
 #print axioms fraction_embedding
 #print axioms fraction_power

@@ -1,6 +1,6 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderGermDerivative
 import IPRADerivations.Analysis.RationalArithmetic.Directions.GaussianRationalTravelScaling
-import IPRADerivations.Analysis.Euler.Integration.Incomplete.IntegerValues.GaussianEulerIncompleteFactorialDenominator
 
 /-! Read the canceled prime-window quotient on a normalized chart with
 physical displacement t = u/B. -/
@@ -208,7 +208,7 @@ theorem sample_physical_offset (B a g : PTm n)
   have hL := pw_one_le ha (num 3)
   exact (GaussianDominantPairAlgebra.radius_multiply one B (g*B) L hB hL).eqTrans
     ((GaussianDominantPairAlgebra.radius_congr (one_mul (g*B)) (mul_comm B L)).eqTrans
-      (GaussianEulerIncompleteFactorialDenominator.radius_rescale g L B hL hB))
+      (GaussianNaturalFraction.radius_rescale g L B hL hB))
 
 /-- The physical derivative-scale bound applies at every numerator of
 the cubic mesh, with its explicit smallness condition. -/
@@ -404,21 +404,6 @@ private theorem jet_zero_value (P Q dP dQ u K : PTm n) :
   exact (GaussianRationalNaturalScale.natScale_congr f0 value).eqTrans
     (GaussianRationalNaturalScale.natScale_one_canonical _ (qmul_canonical _ _))
 
-private theorem natural_point_radius (B : PTm n) :
-    Γ ⊢[PRAAx] GaussianRationalNaturalScale.naturalPoint B ≐ radiusPoint B one := by
-  let a := ComplexLogarithmRemainder.scale B ComplexLogarithmRemainder.oneCode
-  have e : Γ ⊢[PRAAx] GaussianRootAlgebra.equal a (GaussianDominantPairAlgebra.radiusNumerator B) := by
-    apply GaussianRootAlgebra.equal_of_values <;>
-      simp only [a,GaussianDominantPairAlgebra.radiusNumerator,GaussianRootAlgebra.re_scale,
-        GaussianRootAlgebra.im_scale,GaussianRootAlgebra.re_one,GaussianRootAlgebra.im_one,
-        ComplexLogarithmRemainder.eval_re_code,ComplexLogarithmRemainder.eval_im_code,ZT.toZ_ofNat] <;> (try ipra_simps) <;> ring
-  exact GaussianRationalHorner.canonical_unique _ _ _ _
-    (GaussianRationalHorner.ofGaussian_canonical _ _ (le_refl one))
-    (GaussianRationalHorner.ofGaussian_canonical _ _ (le_refl one)) (le_refl one)
-    (GaussianRationalNaturalScale.natural_point_represents B)
-    (GaussianRationalHorner.represents_congr (.eqRefl _) (GaussianRootAlgebra.equal_symm e) (.eqRefl _)
-      (GaussianDominantPairAlgebra.radius_represents B one (le_refl _)))
-
 /-- The computed and physically scaled jet reads back the actual
 canceled quotient at Taylor order zero, for every cutoff. -/
 theorem scaled_jet_zero_value (P Q dP dQ B u K : PTm n) :
@@ -429,7 +414,7 @@ theorem scaled_jet_zero_value (P Q dP dQ B u K : PTm n) :
   let q := PrimeRemainderGermPolynomial.denominator Y (succ dQ)
   have z := jet_zero_value (Γ := Γ) p q (succ dP+succ dQ) (succ (succ dQ)) u K
   exact (GaussianRationalNaturalScale.natScale_congr (pw_one B) z).eqTrans
-    ((natScale_as_product _ _).eqTrans (qmul_congr (natural_point_radius B) (.eqRefl _)))
+    ((natScale_as_product _ _).eqTrans (qmul_congr (GaussianNaturalFraction.natural_radius B) (.eqRefl _)))
 
 
 /-- At order zero the computed jet itself, multiplied by the actual

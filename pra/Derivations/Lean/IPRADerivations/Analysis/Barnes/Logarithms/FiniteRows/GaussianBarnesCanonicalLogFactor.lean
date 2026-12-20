@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.Analysis.Barnes.CanonicalProducts.FiniteProducts.GaussianBarnesCanonicalCorrection
 import IPRADerivations.Analysis.Exponential.IntegerPowers.GaussianBoundedIntegerExponential
 import IPRADerivations.Analysis.Logarithm.Local.GaussianLocalLogarithmExponentialIdentity
@@ -29,7 +30,7 @@ open GaussianRationalNaturalScale (natScale)
 open GaussianNameArithmetic (addF addData add_fast sum_distance)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans cross_to_diagonal point_at)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric distance_triangle_same)
-open GaussianRationalHorner (ofGaussian qadd positive_product represents_congr ofGaussian_represents)
+open GaussianRationalHorner (ofGaussian qadd positive_product)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr)
 
@@ -65,27 +66,13 @@ def expData (z R B k : PTm n) : PTm n := exponentialInputData nameF (data z R B 
     Syn.subst σ (expData z R B k) = expData (Syn.subst σ z) (Syn.subst σ R) (Syn.subst σ B) (Syn.subst σ k) := by
   simp [expData,exponentialInputData]
 
-private theorem natural_is_radius (k : PTm n) :
-    Γ ⊢[PRAAx] GaussianRationalNaturalScale.naturalPoint k ≐ GaussianDominantPairAlgebra.radiusPoint k one := by
-  let a := ComplexLogarithmRemainder.scale k ComplexLogarithmRemainder.oneCode
-  let b := GaussianDominantPairAlgebra.radiusNumerator k
-  have e : Γ ⊢[PRAAx] GaussianRootAlgebra.equal b a := by
-    apply GaussianRootAlgebra.equal_of_values <;>
-      simp only [b,a,GaussianDominantPairAlgebra.radiusNumerator,GaussianRootAlgebra.re_scale,GaussianRootAlgebra.im_scale,
-        GaussianRootAlgebra.re_one,GaussianRootAlgebra.im_one,ComplexLogarithmRemainder.eval_re_code,
-        ComplexLogarithmRemainder.eval_im_code,ZT.toZ_ofNat] <;> (try ipra_simps) <;> ring
-  exact GaussianRationalHorner.canonical_unique (ofGaussian a one) (ofGaussian b one) a one
-    (GaussianRationalHorner.ofGaussian_canonical _ _ (le_refl one))
-    (GaussianRationalHorner.ofGaussian_canonical _ _ (le_refl one)) (le_refl one)
-    (ofGaussian_represents _ _ (le_refl one)) (represents_congr (.eqRefl _) e (.eqRefl _) (ofGaussian_represents _ _ (le_refl one)))
-
 theorem sample_at (p z R B k : PTm n) :
     Γ ⊢[PRAAx] ap2 nameF p (data z R B k) ≐ roundedValue (GaussianNamedNaturalScale.clock p k) z R B k := by
   let t := GaussianNamedNaturalScale.clock p k
   let x := ld z (R*B) (B*k)
   have e : Γ ⊢[PRAAx] natScale k (ap2 C t x) ≐ roundedValue t z R B k :=
     (GaussianRationalNaturalScale.natScale_as_product k (ap2 C t x)).eqTrans
-      (qmul_congr (natural_is_radius k) (GaussianBarnesCanonicalCubicName.sample_at t z (R*B) (B*k)))
+      (qmul_congr (GaussianNaturalFraction.natural_radius k) (GaussianBarnesCanonicalCubicName.sample_at t z (R*B) (B*k)))
   exact (GaussianNamedNaturalScale.sample_at C p k k x).eqTrans e
 
 theorem regular (z R B k : PTm n) (h : Γ ⊢[PRAAx] source z R B k) :
