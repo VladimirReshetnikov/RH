@@ -1,5 +1,6 @@
 import IPRADerivations.Analysis.Exponential.Estimates.GaussianExponentialRationalRadiusTail
 import IPRADerivations.Analysis.Exponential.Estimates.Lipschitz.GaussianRationalUniformExponentialLipschitz
+import IPRADerivations.Foundations.NumeralPowers
 
 /-! # A linear dyadic cutoff for the original scalar exponential -/
 
@@ -41,20 +42,16 @@ theorem cutoff_distance (z R p j : PTm n) (hz : Γ ⊢[PRAAx] bounded z R one) :
   have h : Γ ⊢[PRAAx] le (two*R) (one*succ S) :=
     le_congr (.eqRefl _) (one_mul _).eqSymm (le_trans (le_succ_self _) (le_succ_self S))
   have threeFour : Γ ⊢[PRAAx] le (num 3) (num 4) := le_succ_self (num 3)
-  have four : Γ ⊢[PRAAx] (num 4 : PTm n) ≐ pw two two :=
-    (show Γ ⊢[PRAAx] (num 4 : PTm n) ≐ two*two by ipra_ring).eqTrans (Common.pw_two two).eqSymm
   have scale : Γ ⊢[PRAAx] le (two*pw (num 3) R) (pw two S) := by
-    have shape : Γ ⊢[PRAAx] pw (num 4) R ≐ pw two (two*R) :=
-      (congrAp2 powF (.eqRefl R) four).eqTrans (pw_pow two two R)
     have upper : Γ ⊢[PRAAx] two*pw (num 4) R ≐ pw two S :=
-      (congrMul (.eqRefl _) shape).eqTrans ((mul_comm _ _).eqTrans (pw_succ two (two*R)).eqSymm)
+      (congrMul (.eqRefl _) (pw_pow_numeral 2 2 R)).eqTrans ((mul_comm _ _).eqTrans (pw_succ two (two*R)).eqSymm)
     exact le_congr (.eqRefl _) upper (mul_le_mul_left two (pw_le_pw R threeFour))
   have hcap : Γ ⊢[PRAAx] le (two*pw R S) (pw two S*(pw one S*fact S)) := by
     have le1 := mul_le_mul_left two (term_le (Γ := Γ) R (two*R))
     have le2 := mul_le_mul_right (fact S) scale
     exact le_trans (le_congr (.eqRefl _) (by ipra_ring) le1)
       (le_congr (.eqRefl _) (congrMul (.eqRefl _)
-        ((congrMul (AnalyticNumberTheory.Order.pw_one_base S) (.eqRefl _)).eqTrans (one_mul _)).eqSymm) le2)
+        ((congrMul (pw_base_one S) (.eqRefl _)).eqTrans (one_mul _)).eqSymm) le2)
   exact GaussianExponentialRationalRadiusTail.dyadic_remainder_after z R one S S p j (le_refl one) hz h hcap
 
 /-- Any retained degree at least the linear cutoff enjoys the same bound. -/

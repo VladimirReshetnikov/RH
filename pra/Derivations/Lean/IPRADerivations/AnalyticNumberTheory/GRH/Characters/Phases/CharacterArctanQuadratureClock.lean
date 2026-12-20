@@ -1,6 +1,7 @@
 import IPRADerivations.Analysis.Trigonometry.Arctangent.Machin.ArctanFiniteComparison
 import IPRADerivations.Analysis.Trigonometry.Arctangent.Machin.ArctangentCoherence
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterMachinPhaseAlgebra
+import IPRADerivations.Foundations.NumeralPowers
 
 /-!
 # The literal Machin branch and dyadic reciprocal grid
@@ -65,16 +66,13 @@ private theorem two_positive : Γ ⊢[PRAAx] le one (two : PTm n) := le_succ_sel
 private theorem power_two_positive (a : PTm n) : Γ ⊢[PRAAx] le one (pw two a) :=
   GaussianFactorBudget.power_positive _ _ two_positive
 
-private theorem four_eq_square : Γ ⊢[PRAAx] (num 4 : PTm n) ≐ pw two two :=
-  ((Common.pw_two two).eqTrans (by ipra_ring)).eqSymm
-
 theorem mesh_positive (p : PTm n) : Γ ⊢[PRAAx] le one (meshSize p) :=
   positive_product _ _ (le_of_eq_add (d := num 3) (by ipra_ring))
     (power_two_positive (meshStage p))
 
 private theorem mesh_size_eq (p : PTm n) :
     Γ ⊢[PRAAx] meshSize p ≐ pw two (succ ((p+num 7)+(p+num 7))) :=
-  (congrMul four_eq_square (.eqRefl _)).eqTrans ((pw_add two two (meshStage p)).eqSymm.eqTrans
+  (congrMul (pw_numeral 2 2).eqSymm (.eqRefl _)).eqTrans ((pw_add two two (meshStage p)).eqSymm.eqTrans
     (congrAp2 powF (by unfold meshStage; ipra_ring) (.eqRefl _)))
 
 private theorem column_budget (p : PTm n) :
@@ -105,11 +103,9 @@ private theorem row_budget (b p : PTm n) (hb : Γ ⊢[PRAAx] le (num 5) b) :
     le_trans (le_of_eq_add (d := num 21) (by ipra_ring)) (le_mul_mono hb hb)
   have hexp : Γ ⊢[PRAAx] le (succ a) (two*P) :=
     le_of_eq_add (d := P) (by unfold a P cutoff; ipra_ring)
-  have hbase : Γ ⊢[PRAAx] pw (num 4) P ≐ pw two (two*P) :=
-    (congrAp2 powF (.eqRefl _) four_eq_square).eqTrans (pw_pow two two P)
   have htail : Γ ⊢[PRAAx] le (two*W) (pw (b*b) P) :=
     le_trans
-      (le_congr ((pw_succ two a).eqTrans (mul_comm _ _)) hbase.eqSymm
+      (le_congr ((pw_succ two a).eqTrans (mul_comm _ _)) (pw_pow_numeral 2 2 P).eqSymm
         (pw_le_pw_exp two_positive hexp))
       (pw_le_pw P hbb)
   have hmesh : Γ ⊢[PRAAx] le N (b*N) :=

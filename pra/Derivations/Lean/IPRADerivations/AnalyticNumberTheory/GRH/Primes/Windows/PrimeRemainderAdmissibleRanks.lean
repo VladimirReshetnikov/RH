@@ -2,6 +2,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.CenteredGeometric
 import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Moduli.DyadicCutoffBounds
 import IPRADerivations.Core.OrderTactics
 import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Foundations.NumeralPowers
 
 /-! The original rank and field exponent choices are bounded integer
 searches at the ordinary near cutoff. -/
@@ -73,11 +74,6 @@ def auxiliaryRank (x : PTm n) : PTm n := pw (num 3) (leastExponent (num 3) (pw x
 
 def fieldExponent (x : PTm n) : PTm n := num 22*leastExponent (num 4) x
 
-private theorem square_near_rank (x : PTm n) :
-    Γ ⊢[PRAAx] nearRank x*nearRank x ≐ pw (num 4) (leastExponent (num 4) x) := by
-  let e := leastExponent (num 4) x
-  exact (pw_mul_bases two two e).eqSymm.eqTrans (congrAp2 powF (.eqRefl e) (by ipra_ring))
-
 /-- The exact choices satisfy the original rank intervals and the field
 identity, expressed on natural numbers. -/
 theorem admissible_rank_bounds (x : PTm n) (hx : Γ ⊢[PRAAx] le one x) :
@@ -89,9 +85,9 @@ theorem admissible_rank_bounds (x : PTm n) (hx : Γ ⊢[PRAAx] le one x) :
   intro m r s
   have four : Γ ⊢[PRAAx] le two (num 4) := by ipra_le!
   have three : Γ ⊢[PRAAx] le two (num 3) := le_succ_self two
-  have square := square_near_rank (Γ := Γ) x
-  have hM := le_congr (.eqRefl x) square.eqSymm (least_exponent_found (num 4) x four).andE₁
-  have mTop := le_congr square.eqSymm (.eqRefl _) (least_power_upper (num 4) x four hx)
+  have square : Γ ⊢[PRAAx] pw (num 4) (leastExponent (num 4) x) ≐ m*m := pw_square_numeral 2 _
+  have hM := le_congr (.eqRefl x) square (least_exponent_found (num 4) x four).andE₁
+  have mTop := le_congr square (.eqRefl _) (least_power_upper (num 4) x four hx)
   have hR := (least_exponent_found (num 3) (pw x (num 5)) three).andE₁
   have rTop := least_power_upper (num 3) (pw x (num 5)) three (by ipra_pos)
   have sRead : Γ ⊢[PRAAx] pw two s ≐ pw m (num 22) :=
@@ -99,10 +95,9 @@ theorem admissible_rank_bounds (x : PTm n) (hx : Γ ⊢[PRAAx] le one x) :
   exact .andI hM (.andI mTop (.andI hR (.andI rTop sRead)))
 
 theorem near_rank_minimal (x j : PTm n) (cover : Γ ⊢[PRAAx] le x (pw two j*pw two j)) :
-    Γ ⊢[PRAAx] le (nearRank x) (pw two j) := by
-  have read : Γ ⊢[PRAAx] pw two j*pw two j ≐ pw (num 4) j :=
-    (pw_mul_bases two two j).eqSymm.eqTrans (congrAp2 powF (.eqRefl j) (by ipra_ring))
-  exact pw_le_pw_exp (Common.one_le_succ one) (least_exponent_le (num 4) x j (le_congr (.eqRefl x) read cover))
+    Γ ⊢[PRAAx] le (nearRank x) (pw two j) :=
+  pw_le_pw_exp Common.one_le_two
+    (least_exponent_le (num 4) x j (le_congr (.eqRefl x) (pw_square_numeral 2 j).eqSymm cover))
 
 theorem auxiliary_rank_minimal (x j : PTm n) (cover : Γ ⊢[PRAAx] le (pw x (num 5)) (pw (num 3) j)) :
     Γ ⊢[PRAAx] le (auxiliaryRank x) (pw (num 3) j) :=
@@ -126,9 +121,8 @@ theorem field_exponent_binary_bound (x : PTm n) :
     Γ ⊢[PRAAx] le (fieldExponent x) (num 11*blog x+num 22) := by
   let k := blog x
   let j := quo k two
-  have baseEq : Γ ⊢[PRAAx] pw two two ≐ num 4 := pw_numeral 2 2
   have powEq : Γ ⊢[PRAAx] pw two (two*succ j) ≐ pw (num 4) (succ j) :=
-    (pw_pow two two (succ j)).eqSymm.eqTrans (congrAp2 powF (.eqRefl _) baseEq)
+    (pw_pow_numeral 2 2 (succ j)).eqSymm
   have cover := le_congr (.eqRefl x) powEq (le_of_lt (lt_of_lt_of_le (lt_blog_all x)
     (pw_le_pw_exp (Common.one_le_succ one) (Division.lt_mul_succ_quo (.eqRefl two)))))
   have bound := least_exponent_le (num 4) x (succ j) cover

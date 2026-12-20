@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.FinitePolePilotFamily
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.FinitePolePilotDisk
+import IPRADerivations.Foundations.NumeralPowers
 
 /-!
 # The disk agreement on the generated family, with every analytic hypothesis discharged
@@ -57,12 +58,11 @@ def germ (d N x : PTm n) : PTm n := buffer weightBody argumentBody d N x
 
 private theorem cap_term (j N x z : PTm n) (hz : Γ ⊢[PRAAx] bounded z (num 4) one) :
     Γ ⊢[PRAAx] bounded (inst2 (diskBody weightBody argumentBody) j (diskData z N x)) one (one*unit j) := by
-  have four : Γ ⊢[PRAAx] pw two two ≐ num 4 := (Common.pw_two two).eqTrans (by ipra_ring)
   have pay : Γ ⊢[PRAAx] le (pw (num 4) j*one*(one*unit j)) (one*(one*unit (num 3*j))) :=
     le_of_eq_add (d := zero) ((show Γ ⊢[PRAAx] one*(one*unit (num 3*j)) ≐ unit (num 3*j) by ipra_ring).eqTrans
       ((congrAp2 powF (show Γ ⊢[PRAAx] num 3*j ≐ two*j+j by ipra_ring) (.eqRefl two)).eqTrans
         ((pw_add two (two*j) j).eqTrans
-          ((congrMul ((congrAp2 powF (.eqRefl _) four.eqSymm).eqTrans (pw_pow two two j)).eqSymm (.eqRefl _)).eqTrans
+          ((congrMul (pw_pow_numeral 2 2 j).eqSymm (.eqRefl _)).eqTrans
             (by unfold unit; ipra_ring)))))
   exact bound_congr (disk_body_at weightBody argumentBody j N x z).eqSymm (.eqRefl _) (.eqRefl _)
     (bounded_radius_mono _ _ _ _ _ (positive_product _ _ (le_refl one) (unit_positive _))

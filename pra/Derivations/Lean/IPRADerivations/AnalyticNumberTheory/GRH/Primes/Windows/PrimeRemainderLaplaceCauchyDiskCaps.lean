@@ -2,6 +2,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderCau
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderLaplaceCauchyMomentCaps
 import IPRADerivations.Analysis.Polynomials.Evaluation.GaussianCauchyPolynomialDifference
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderLaplaceCoefficientBuffer
+import IPRADerivations.Foundations.NumeralPowers
 
 /-! The radius-four germ bound and radius-one-eighth defect bound give
 the two original Cauchy payments on the actual finite Laplace moments. -/
@@ -58,16 +59,6 @@ private theorem difference_circle (F C d t A B : PTm n) (hF : Γ ⊢[PRAAx] leng
     bound_congr (difference_evaluation U V D w df dc).eqSymm (.eqRefl _) (.eqRefl _) hdist
   simpa only [Δ,z,U,V,D,w,A',B',Syn.shift,GaussianCoefficientL1.subst_subCoefficients,PTm.subst_succ] using cap
 
-private theorem four_power (j : PTm n) : Γ ⊢[PRAAx] pw (num 4) j ≐ unit (two*j) := by
-  have four : Γ ⊢[PRAAx] pw two two ≐ num 4 := (Common.pw_two two).eqTrans (by ipra_ring)
-  exact (congrAp2 powF (.eqRefl _) four.eqSymm).eqTrans (pw_pow two two j)
-
-private theorem eight_power (j : PTm n) : Γ ⊢[PRAAx] pw (num 8) j ≐ unit (num 3*j) := by
-  have four : Γ ⊢[PRAAx] pw two two ≐ num 4 := (Common.pw_two two).eqTrans (by ipra_ring)
-  have eight : Γ ⊢[PRAAx] pw two (num 3) ≐ num 8 :=
-    (pw_succ two two).eqTrans ((congrMul four (.eqRefl two)).eqTrans (by ipra_ring))
-  exact (congrAp2 powF (.eqRefl _) eight.eqSymm).eqTrans (pw_pow two (num 3) j)
-
 private theorem one_order (F C d j B p : PTm n) (hF : Γ ⊢[PRAAx] length F ≐ succ d)
     (hC : Γ ⊢[PRAAx] length C ≐ succ d) (hj : Γ ⊢[PRAAx] lt j (succ d))
     (hc : Γ ⊢[PRAAx] canonical (coefficient C d j))
@@ -78,16 +69,15 @@ private theorem one_order (F C d j B p : PTm n) (hF : Γ ⊢[PRAAx] length F ≐
   have out := coefficient_bound C d j (num 4) one B one hC hj hc (Common.one_le_succ (num 3))
     (le_refl one) (le_refl one) large
   have largeRead : Γ ⊢[PRAAx] pw (num 4) j*one ≐ unit (two*j) :=
-    (Common.mul_one_right _).eqTrans (four_power j)
-  have hc₀ : Γ ⊢[PRAAx] pw (one : PTm n) j ≐ one := LeanProofs.IPRA.AnalyticNumberTheory.Order.pw_one_base j
-  have largeResult := bound_congr (.eqRefl _) ((congrMul hc₀ (.eqRefl B)).eqTrans (one_mul B)) largeRead out
+    (Common.mul_one_right _).eqTrans (pw_pow_numeral 2 2 j)
+  have largeResult := bound_congr (.eqRefl _) ((congrMul (pw_base_one j) (.eqRefl B)).eqTrans (one_mul B)) largeRead out
   let E := subCoefficients F C (succ d)
   have dRead := difference_coefficient (Γ := Γ) F C d j
   have can := GaussianRationalHorner.canonical_congr dRead (qsub_canonical (coefficient F d j) (coefficient C d j))
   have inside := coefficient_bound E d j one (num 8) one (unit p) (difference_length F C d) hj can
     (le_refl one) (Common.one_le_succ (num 7)) (unit_positive p) (difference_circle F C d _ _ _ hF hC small)
-  have smallResult := bound_congr dRead ((Common.mul_one_right _).eqTrans (eight_power j))
-    ((congrMul hc₀ (.eqRefl _)).eqTrans (one_mul _)) inside
+  have smallResult := bound_congr dRead ((Common.mul_one_right _).eqTrans (pw_pow_numeral 2 3 j))
+    ((congrMul (pw_base_one j) (.eqRefl _)).eqTrans (one_mul _)) inside
   exact .andI largeResult smallResult
 
 /-- The exact finite Laplace step now takes two finite disk comparisons

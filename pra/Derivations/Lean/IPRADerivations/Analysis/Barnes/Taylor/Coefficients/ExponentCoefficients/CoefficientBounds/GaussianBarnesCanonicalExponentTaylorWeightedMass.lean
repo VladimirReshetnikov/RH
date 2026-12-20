@@ -2,7 +2,7 @@ import IPRADerivations.Analysis.Barnes.Taylor.Coefficients.ExponentCoefficients.
 import IPRADerivations.Analysis.Inequalities.WeightedComparison.GaussianWeightedErrorBudget
 import IPRADerivations.Analysis.Polynomials.Representation.GaussianRationalPolynomialDilation
 import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianPowers.GaussianRationalPowerExpansion
-import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.LocalFactor
+import IPRADerivations.Foundations.NumeralPowers
 
 /-!
 # An order-independent weighted mass for the stored Barnes exponent
@@ -62,10 +62,6 @@ private theorem dyadic_positive (e : PTm n) : Γ ⊢[PRAAx] le one (pw two e) :=
 private theorem four_positive : Γ ⊢[PRAAx] le one (num 4 : PTm n) :=
   le_of_eq_add (d := num 3) (by ipra_ring)
 
-private theorem four_power (e : PTm n) : Γ ⊢[PRAAx] pw (num 4) e ≐ pw two e*pw two e :=
-  (congrAp2 powF (.eqRefl _) (show Γ ⊢[PRAAx] num 4 ≐ two*two by ipra_ring)).eqTrans
-    (AnalyticNumberTheory.LocalFactor.pw_mul_base two two e)
-
 private theorem scaled_entry (a A e C : PTm n) (ha : Γ ⊢[PRAAx] bounded a A one)
     (hc : Γ ⊢[PRAAx] le (two*A) (C*pw two e)) :
     Γ ⊢[PRAAx] rationalLE (qL1 (qmul a (power point e))) (majorant C e) := by
@@ -79,7 +75,7 @@ private theorem scaled_entry (a A e C : PTm n) (ha : Γ ⊢[PRAAx] bounded a A o
     bound_congr (.eqRefl _) (by ipra_ring) (one_mul D) hs
   have hqL := GaussianRationalL1Algebra.qL1_of_bounded _ _ _ hD hq
   have heq : Γ ⊢[PRAAx] (C*pw two e)*pw two e ≐ C*D :=
-    (mul_assoc _ _ _).eqTrans (congrMul (.eqRefl C) (four_power e).eqSymm)
+    (mul_assoc _ _ _).eqTrans (congrMul (.eqRefl C) (pw_square_numeral 2 e).eqSymm)
   have cmp : Γ ⊢[PRAAx] le (pw two e*(two*A)) (C*D) :=
     le_congr (mul_comm _ _) heq (mul_le_mul_right (pw two e) hc)
   exact RationalArgmin.transitive hqL (fraction_order _ _ _ _ hD (dyadic_positive e) cmp)

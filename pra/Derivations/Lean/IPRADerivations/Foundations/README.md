@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **552 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **553 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Main themes
 - [Standard numeral evaluation](StandardModel/StandardNumeralEvaluation.lean) reads numerals with `eval_num` and `eval_one`. Use `prove_eq_at_numerals` to turn equality at a fixed valuation into a closed iPRA derivation.
@@ -56,6 +56,7 @@ This directory contains **552 Lean modules** providing cross-domain iPRA infrast
 - [Closed inequalities](StandardModel/StandardClosedOrder.lean) follow by evaluating truncated subtraction at the empty valuation.
 - [The initial segment](StandardModel/InitialSegment.lean) embeds standard numerals in every PRA model. A [numeral generator](StandardModel/NumeralGenerators.lean) gives agreement on all formulas.
 - [GCD substitution](GcdSubstitution.lean) distributes a term substitution over both arguments of the Euclidean algorithm.
+- [Powers of fixed numerals](NumeralPowers.lean) rewrite a base such as `8` as a power of `2` and scale the exponent.
 - [Numeral divisors](NumeralDivisors.lean) splits noncoprimality with a positive numeral into cases on its prime divisors.
 - [Numeral parity](NumeralParity.lean) certifies oddness from a numeral or its square using the [remainder calculation](NumeralArithmetic.lean).
 - [Permutation tables](PermutationTables.lean) check mutual inverses on a bounded domain for a family of permutations.

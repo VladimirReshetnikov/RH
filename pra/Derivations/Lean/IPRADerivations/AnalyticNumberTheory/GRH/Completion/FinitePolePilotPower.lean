@@ -1,4 +1,5 @@
 import IPRADerivations.Analysis.Exponential.FiniteSeries.ScalarSeries.FactorialPowerBound
+import IPRADerivations.Foundations.NumeralPowers
 
 /-!
 # The exponential majorant of a Taylor term at an integer node
@@ -28,13 +29,10 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 /-- The cleared payment of one moment entry: `i^j · (2^(3j+1) · 2^i) ≤ 2^(17i+1) · j!`. -/
 theorem node_term (i j : PTm n) :
     Γ ⊢[PRAAx] le (pw i j*(pw two (num 3*j+one)*pw two i)) (pw two (num 17*i+one)*fact j) := by
-  have four : Γ ⊢[PRAAx] pw two two ≐ num 4 := (Common.pw_two two).eqTrans (by ipra_ring)
   have core : Γ ⊢[PRAAx] le (pw two (num 3*j)*pw i j) (fact j*pw two (num 16*i)) := le_congr
-    ((pw_mul_bases (num 8) i j).eqTrans (congrMul ((congrAp2 powF (.eqRefl j)
-      ((pw_succ two two).eqTrans ((congrMul four (.eqRefl two)).eqTrans (by ipra_ring))).eqSymm).eqTrans
-      (pw_pow two (num 3) j)) (.eqRefl _)))
-    (congrMul (.eqRefl _) ((congrAp2 powF (.eqRefl _) four.eqSymm).eqTrans
-      ((pw_pow two two (num 8*i)).eqTrans (congrAp2 powF (by ipra_ring) (.eqRefl two)))))
+    ((pw_mul_bases (num 8) i j).eqTrans (congrMul (pw_pow_numeral 2 3 j) (.eqRefl _)))
+    (congrMul (.eqRefl _) ((pw_pow_numeral 2 2 (num 8*i)).eqTrans
+      (congrAp2 powF (by ipra_ring) (.eqRefl two))))
     (le_trans (power_factorial (num 8*i) j)
       (mul_le_mul_left (fact j) (pw_le_pw (num 8*i) (le_of_eq_add (d := one) (by ipra_ring) : Γ ⊢[PRAAx] le (num 3) (num 4)))))
   exact le_congr

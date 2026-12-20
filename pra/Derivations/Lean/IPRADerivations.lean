@@ -2329,6 +2329,7 @@ import IPRADerivations.Algebra.FiniteSeries.WordResidual
 import IPRADerivations.Algebra.FiniteSeries.WordSums
 import IPRADerivations.Algebra.FiniteSeries.WordIndicator
 import IPRADerivations.Algebra.FiniteSeries.TupleProduct
+import IPRADerivations.Foundations.NumeralPowers
 import IPRADerivations.Foundations.RuntimePermutationInvariant
 import IPRADerivations.Foundations.RuntimePermutationPrefix
 import IPRADerivations.Algebra.FiniteSeries.ProductSwap

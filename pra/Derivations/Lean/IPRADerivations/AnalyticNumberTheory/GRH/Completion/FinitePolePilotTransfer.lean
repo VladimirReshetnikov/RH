@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.FinitePolePilotDisk
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderTwoRadiusPropagation
+import IPRADerivations.Foundations.NumeralPowers
 
 /-!
 # The local transfer law of the finite continuation
@@ -78,11 +79,6 @@ theorem rows_at (weight argument : PTm 2) (N d y C p j : PTm n)
 
 private theorem eight_positive : Γ ⊢[PRAAx] le one (num 8 : PTm n) := le_of_eq_add (d := num 7) (by ipra_ring)
 
-private theorem eight_power (j : PTm n) : Γ ⊢[PRAAx] pw (num 8) j ≐ unit (num 3*j) :=
-  (congrAp2 powF (.eqRefl _) ((pw_succ two two).eqTrans
-    ((congrMul ((Common.pw_two two).eqTrans (by ipra_ring : Γ ⊢[PRAAx] two*two ≐ num 4)) (.eqRefl two)).eqTrans
-      (by ipra_ring))).eqSymm).eqTrans (pw_pow two (num 3) j)
-
 /-! ### From the coefficient table to the inner disk -/
 
 private theorem expansion_term (weight argument : PTm 2) (N d y C p z j : PTm n)
@@ -102,8 +98,8 @@ private theorem expansion_term (weight argument : PTm 2) (N d y C p z j : PTm n)
     (bounded_radius_mono _ _ _ _ _ (GaussianRationalHorner.positive_product _ _ (unit_positive p) hden)
       (unit_positive p)
       (le_congr ((show Γ ⊢[PRAAx] one*(unit p*unit (num 3*j)) ≐ unit (num 3*j)*one*unit p by ipra_ring).eqTrans
-          (congrMul (congrMul (.eqRefl _) (Order.pw_one_base j).eqSymm) (.eqRefl _)))
-        (congrMul (.eqRefl _) (congrMul (.eqRefl _) (eight_power j).eqSymm))
+          (congrMul (congrMul (.eqRefl _) (pw_base_one j).eqSymm) (.eqRefl _)))
+        (congrMul (.eqRefl _) (congrMul (.eqRefl _) (pw_pow_numeral 2 3 j).eqSymm))
         (mul_le_mul_right (unit p*unit (num 3*j)) (unit_positive j)))
       (bounded_product _ _ (unit (num 3*j)) (unit p) (pw one j) (pw (num 8) j) (unit_positive p) hden
         (bound_congr read (.eqRefl _) (.eqRefl _) o)
@@ -165,8 +161,8 @@ private theorem cauchy_row (weight argument : PTm 2) (N d y C k j : PTm n)
   let F := buffer weight argument d N y
   have dRead := difference_coefficient (Γ := Γ) F C d j
   exact distance_congr (coefficient_at weight argument d N y j hj) (.eqRefl _) (.eqRefl _) (.eqRefl _)
-    (bound_congr dRead ((Common.mul_one_right _).eqTrans (eight_power j))
-      ((congrMul (Order.pw_one_base j) (.eqRefl _)).eqTrans (one_mul _))
+    (bound_congr dRead ((Common.mul_one_right _).eqTrans (pw_pow_numeral 2 3 j))
+      ((congrMul (pw_base_one j) (.eqRefl _)).eqTrans (one_mul _))
       (coefficient_bound (subCoefficients F C (succ d)) d j one (num 8) one (unit k) (difference_length F C d) hj
         (GaussianRationalHorner.canonical_congr dRead (qsub_canonical (coefficient F d j) (coefficient C d j)))
         (le_refl one) eight_positive (unit_positive k)

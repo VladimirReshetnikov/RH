@@ -3,6 +3,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.FinitePolePilotTransf
 import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianPowers.GaussianRationalRoundedPower
 import IPRADerivations.Core.OrderTactics
 import IPRADerivations.Core.RewriteTactics
+import IPRADerivations.Foundations.NumeralPowers
 
 /-!
 # The rotated window on the disk of radius two
@@ -119,9 +120,6 @@ theorem quarter_term_cap (B P j : PTm n) (hp : Γ ⊢[PRAAx] le (num 5*j) P) :
           ((pw_add two (two*j) (num 3*j)).eqSymm.eqTrans (congrAp2 powF (by ipra_ring) (.eqRefl two))).eqSymm
           (one_mul _).eqSymm (pw_le_pw_exp Common.one_le_two hp))))
 
-private theorem four_power (j : PTm n) : Γ ⊢[PRAAx] pw (num 4) j ≐ unit (two*j) :=
-  (congrAp2 powF (.eqRefl _) ((Common.pw_two two).eqTrans (by ipra_ring)).eqSymm).eqTrans (pw_pow two two j)
-
 /-- The two Cauchy estimates at one exponent `j ≤ d`: the germ coefficient from the cap on the
 disk of radius four, and the moment table. -/
 theorem estimate_at (weight argument : PTm 2) (N d x C B P j : PTm n)
@@ -130,8 +128,8 @@ theorem estimate_at (weight argument : PTm 2) (N d x C B P j : PTm n)
     (rows : Γ ⊢[PRAAx] coefficientRows weight argument N d x C P)
     (hj : Γ ⊢[PRAAx] lt j (succ d)) :
     Γ ⊢[PRAAx] estimatesAt weight argument j N x C d B P :=
-  .andI (bound_congr (.eqRefl _) (by ipra_rw [LeanProofs.IPRA.AnalyticNumberTheory.Order.pw_one_base j, one_mul])
-      (by ipra_rw [Common.mul_one_right, four_power j])
+  .andI (bound_congr (.eqRefl _) ((congrMul (pw_base_one j) (.eqRefl B)).eqTrans (one_mul B))
+      ((Common.mul_one_right _).eqTrans (pw_pow_numeral 2 2 j))
       (coefficient_bound C d j (num 4) one B one hC hj
         (by ipra_elim hcan at j with [hj] using [canonicalCoefficients])
         (by ipra_pos) (le_refl one) (le_refl one) (germ_circle C B germ)))
@@ -209,7 +207,7 @@ private theorem quarter_term (R d B h j : PTm n) (caps : Γ ⊢[PRAAx] quarterCa
     (congrAp2 powF (by ipra_ring : Γ ⊢[PRAAx] two*j ≐ j+j) (.eqRefl two)).eqTrans (pw_add two j j)
   exact bound_congr (term_body_at R d h j).eqSymm (.eqRefl _) (.eqRefl _)
     (bounded_radius_mono _ _ _ _ _ (by dsimp only [unit]; ipra_pos) (by dsimp only [unit]; ipra_pos)
-      (by dsimp only [unit]; dsimp only [unit] at e2; ipra_rw [e2, LeanProofs.IPRA.AnalyticNumberTheory.Order.pw_one_base j]; ipra_le 0)
+      (by dsimp only [unit]; dsimp only [unit] at e2; ipra_rw [e2, pw_base_one j]; ipra_le 0)
       (bounded_product _ _ _ _ _ _ (unit_positive (two*j)) (by ipra_pos) (quarter_at R d B j caps hj)
         (bounded_power h two one j (le_refl one) hh)))
 
