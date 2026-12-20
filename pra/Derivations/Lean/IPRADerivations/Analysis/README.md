@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-The **7,457 Lean modules** in this directory construct derivations in the object theory. Their module paths follow the 23 topic directories below, and their declarations use the `LeanProofs.IPRA.Analysis` namespace.
+The **7,459 Lean modules** in this directory construct derivations in the object theory. Their module paths follow the 23 topic directories below, and their declarations use the `LeanProofs.IPRA.Analysis` namespace.
 
 | Directory | Contents |
 | --- | --- |
