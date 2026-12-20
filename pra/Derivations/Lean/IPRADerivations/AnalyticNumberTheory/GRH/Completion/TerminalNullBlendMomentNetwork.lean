@@ -13,19 +13,9 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
-open TerminalModelInstances (all_iff)
-open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory Generated of_derivation)
 open RationalPrimeValuation (nonzero)
-open RationalDeterminantPrimeIntegral (integral)
 open Primes (prime)
-open TerminalJetChain (second)
-open FamilyNetwork (sharedIntegral fixed_width)
-
-variable {Γ : List (Fm PTm 1)}
 
 variable {M : PRAModel} {x : M.V} (a : FamilyNetwork 1)
 
@@ -54,11 +44,9 @@ theorem weighted_jet (g : Generated M x) (T D I P b l u : PTm 1) (Y : PTm 2)
     (blendBody V (sampleSeries a.p D I W N A J B m k r H)) (size a) (var 0) (var 0) (by
       intro i hi
       rw [blend_body_at, blend_body_at]
-      have ctx := prepend (data i hi).1 (by simp [Uses] : Uses (theory M x) [])
-      exact close (maximal M x) ctx
-        (RationalAlgebra.multiply_congr (.eqRefl _) (item ctx 0)))
-  have ctx := prepend matchSum (prepend eq (by simp [Uses] : Uses (theory M x) []))
-  exact ⟨R,L,live,close (maximal M x) ctx ((item ctx 0).eqTrans (item ctx 1))⟩
+      exact of_derivation (ipra_uses [(data i hi).1])
+        (RationalAlgebra.multiply_congr (.eqRefl _) Prf.hyp0))
+  exact ⟨R,L,live,of_derivation (ipra_uses [matchSum, eq]) (Prf.hyp0.eqTrans Prf.hyp1)⟩
 
 #print axioms weighted_jet
 

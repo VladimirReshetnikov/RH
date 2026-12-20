@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullBlendMomentCharge
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullSeriesSamplePowered
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullSeriesBlendMomentIntegral
+import IPRADerivations.Foundations.GeneratedModels.Derivations
 
 /-! A polynomial expression for each record scalar reduces all combined integrality tests to coefficient valuations. -/
 
@@ -14,19 +15,12 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
-open TerminalModelInstances (all_iff)
-open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory Generated of_derivation)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open RationalPrimeValuation (nonzero)
-open RationalDeterminantPrimeIntegral (integral)
 open Primes (prime)
 open TerminalJetChain (second)
 open FamilyNetwork (sharedIntegral fixed_width)
-
-variable {Γ : List (Fm PTm 1)}
 
 variable {M : PRAModel} {x : M.V} (a : FamilyNetwork 1)
 
@@ -50,12 +44,11 @@ theorem shared_integral (g : Generated M x) (T P b l u : PTm 1) (V : PTm 2) (H :
   refine FamilyNetwork.moment_integral g _ _ _ B (powers a.Q (side a) R E) _ _ L _ s hp ?_ ?_
   · intro i hi
     rw [sample_slot_scalar_at,fixed_width]
-    have ctx := prepend hs (prepend (eval i hi) (by simp [Uses] : Uses (theory M x) []))
-    exact close (maximal M x) ctx ((RationalArithmetic.select_one _ _ _ (Totatives.sg_lt (item ctx 0))).eqTrans (item ctx 1))
+    exact of_derivation (ipra_uses [hs, eval i hi])
+      ((RationalArithmetic.select_one _ _ _ (Totatives.sg_lt Prf.hyp0)).eqTrans Prf.hyp1)
   · intro j hj
-    have ctx := prepend hp (prepend nz (prepend (paid j hj) (by simp [Uses] : Uses (theory M x) [])))
-    exact close (maximal M x) ctx (charged_moment a T P b l u R _ j E
-      (item ctx 0) (item ctx 1) (item ctx 2))
+    exact of_derivation (ipra_uses [hp, nz, paid j hj])
+      (charged_moment a T P b l u R _ j E Prf.hyp0 Prf.hyp1 Prf.hyp2)
 
 #print axioms shared_integral
 

@@ -12,12 +12,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.FamilyNetwo
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory)
 open Primes (prime)
-
-variable {Γ : List (Fm PTm 1)}
 
 variable {M : PRAModel} {x : M.V} (a : FamilyNetwork 1)
 
@@ -35,11 +31,7 @@ theorem mixed_inputs_mono (D I P W N X c F J B m i k T : PTm 1)
     (data : a.mixedInputs (theory M x) D I P W N X c F J B m k T) :
     a.mixedInputs (theory M x) D I P W N X c F J B m i T := by
   obtain ⟨hx,h0,hb,hw,dirs⟩ := data
-  refine ⟨hx,h0,hb,hw,?_⟩
-  intro b z spot
-  have ctx := prepend hp (prepend h (prepend spot (by simp [Uses] : Uses (theory M x) [])))
-  exact dirs b z (close (maximal M x) ctx (Blend.spot_mono _ _ _ _ _ _ _ _ _ _
-    (item ctx 0) (item ctx 1) (item ctx 2)))
+  exact ⟨hx, h0, hb, hw, fun b z spot => dirs b z (Blend.spot_mono_at hp h spot)⟩
 
 theorem mixed_inputs_residual (D I P W N X c F J B m k T : PTm 1)
     (data : a.mixedInputs (theory M x) D I P W N X c F J B m k T) :

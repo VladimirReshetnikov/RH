@@ -22,10 +22,9 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem coefficient_index (F w s W U : PTm n)
     (hF : Γ ⊢[PRAAx] le one F) (hU : Γ ⊢[PRAAx] le F U) (hW : Γ ⊢[PRAAx] le one W) :
-    Γ ⊢[PRAAx] le (quo (digit F w s) W) U := by
-  have e := Division.mul_quo_le (x := digit F w s) (Common.pos_of_one_le hW)
-  exact le_trans (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right _ hW))
-    (le_trans e (le_trans (le_of_lt (tuple_digit_bound F w s hF)) hU))
+    Γ ⊢[PRAAx] le (quo (digit F w s) W) U :=
+  le_trans (Division.quo_le_self (Common.pos_of_one_le hW))
+    (le_trans (le_of_lt (tuple_digit_bound F w s hF)) hU)
 
 theorem integral_sites (p J c F Q U b e w : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hF : Γ ⊢[PRAAx] le one F) (hU : Γ ⊢[PRAAx] le F U) :

@@ -12,16 +12,11 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.Blend
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
-open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory Generated of_derivation)
 open Primes (prime)
 open MinorSource (width sites targets)
 open TerminalFillingTraceLabelCounts (traceHeightSum)
 open GaussianRationalHorner (qzero)
-
-variable {Γ : List (Fm PTm 1)}
 
 variable {M : PRAModel} {x : M.V} (a : FamilyNetwork 1)
 
@@ -46,8 +41,7 @@ theorem sampled_rows (g : Generated M x) (T G C m b D I W A B r H J P u : PTm 1)
   intro S V n d U i hi live _
   have nz : neg (TerminalJetDivisibility.coefficient (slotFilling b S V n) n d i ≐ qzero) ∈
       theory M x := live
-  have ctx := prepend layout (prepend nz (by simp [Uses] : Uses (theory M x) []))
-  have h := close (maximal M x) ctx (slot_radix a.Q b S V n i (item ctx 0) (item ctx 1))
+  have h := of_derivation (ipra_uses [layout, nz]) (slot_radix a.Q b S V n i Prf.hyp0 Prf.hyp1)
   exact sampled_readout a g T G C m b d i D I W A B r H J P u hp perm h.1 h.2
     (test i hi live h.1 h.2)
 

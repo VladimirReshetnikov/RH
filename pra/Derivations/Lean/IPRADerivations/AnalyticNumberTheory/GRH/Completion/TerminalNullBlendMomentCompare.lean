@@ -13,16 +13,11 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.Blend
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
-open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory Generated of_derivation)
 open MinorSubst (digitTotal transposedOrders transpose_series_eq seriesCoefficients)
 open MinorSource (table)
 open TerminalFillingKronecker (labelRange)
 open Primes (prime)
-
-variable {Γ : List (Fm PTm 1)}
 
 variable {M : PRAModel} {x : M.V} (a : FamilyNetwork 1)
 
@@ -56,9 +51,8 @@ theorem sampled_readout (g : Generated M x) (T G C m b d i D I W A B r H J P u :
   refine ⟨?_,a.network_sample_data D I P _ E _ c F R _ t i L K hp perm hf raw⟩
   have eq := transpose_series_eq a g _ G C m b d i D I W A B r H J _ E _ c F R _ t
     degree hi bound compare
-  have ctx := prepend eq (by simp [Uses] : Uses (theory M x) [])
-  exact close (maximal M x) ctx
-    ((jets_at T a.records G C m a.Q b d i (nodes a) _ J y).eqTrans (item ctx 0))
+  exact of_derivation (ipra_uses [eq])
+    ((jets_at T a.records G C m a.Q b d i (nodes a) _ J y).eqTrans Prf.hyp0)
 
 #print axioms sampled_readout
 

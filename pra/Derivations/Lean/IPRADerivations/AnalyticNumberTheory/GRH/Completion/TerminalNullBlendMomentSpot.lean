@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullSeriesSampleData
+import IPRADerivations.Foundations.GeneratedModels.Derivations
 
 /-! A single check of the network directions covers all smaller coefficient indices. -/
 
@@ -11,19 +12,16 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.Blend
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
 open Primes (prime)
-open private least_exponent_le from
-  IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderAdmissibleRanks
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem slot_digits_mono (p i k : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (h : Γ ⊢[PRAAx] le i k) :
-    Γ ⊢[PRAAx] le (slotDigits p i) (slotDigits p k) :=
-  least_exponent_le _ _ _ (lt_of_le_of_lt h (slot_small p k hp))
+    Γ ⊢[PRAAx] le (slotDigits p i) (slotDigits p k) := by
+  refine .orE (lt_or_le (slotDigits p k) (slotDigits p i)) ?_ Prf.hyp0
+  exact le_lt_absurd _ (le_trans (slot_earlier p i _ Prf.hyp0) h.wk) (slot_small p k hp.wk)
 
 theorem spot_mono (p N A E J m i k b z : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (h : Γ ⊢[PRAAx] le i k)
@@ -35,19 +33,23 @@ theorem spot_mono (p N A E J m i k b z : PTm n)
 
 variable {M : PRAModel} {x : M.V} (a : FamilyNetwork 1)
 
+theorem spot_mono_at {p N A E J m i k b z : PTm 1}
+    (hp : prime p ∈ theory M x) (h : le i k ∈ theory M x)
+    (spot : seriesSpot p N A E J m i b z ∈ theory M x) :
+    seriesSpot p N A E J m k b z ∈ theory M x :=
+  of_derivation (ipra_uses [hp, h, spot])
+    (spot_mono _ _ _ _ _ _ _ _ _ _ Prf.hyp0 Prf.hyp1 Prf.hyp2)
+
 theorem sample_mono (D I P W N X c F J B m i k T C : PTm 1)
     (hp : prime a.p ∈ theory M x) (h : le i k ∈ theory M x)
     (data : a.networkSampleData (theory M x) D I P W N X c F J B m k T C) :
     a.networkSampleData (theory M x) D I P W N X c F J B m i T C := by
   obtain ⟨hx,h0,hb,hw,dirs⟩ := data
-  refine ⟨hx,h0,hb,hw,?_⟩
-  intro b z spot
-  have ctx := prepend hp (prepend h (prepend spot (by simp [Uses] : Uses (theory M x) [])))
-  exact dirs b z (close (maximal M x) ctx (spot_mono _ _ _ _ _ _ _ _ _ _
-    (item ctx 0) (item ctx 1) (item ctx 2)))
+  exact ⟨hx, h0, hb, hw, fun b z spot => dirs b z (spot_mono_at hp h spot)⟩
 
 #print axioms slot_digits_mono
 #print axioms spot_mono
+#print axioms spot_mono_at
 #print axioms sample_mono
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.Blend
