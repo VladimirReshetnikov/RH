@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.Analysis.Euler.Integration.GaussianEulerIntegrandName
 import IPRADerivations.Analysis.Exponential.PositiveAxis.FiniteEstimates.GaussianSignedRealExponentialOrder
 
@@ -23,10 +24,7 @@ open GaussianNamedPositiveExponentialOrder (realOrder real_order_at)
 open GaussianNameEquivalence (crossEquivalent)
 open GaussianCoefficientNameBounds (unit)
 open RationalValueBounds (upper upper_congr)
-open GaussianRootAlgebra (equal_of_values re_scale im_scale re_one im_one)
-open ComplexLogarithmRemainder (oneCode scale)
-open GaussianRationalHorner (canonical_unique ofGaussian_canonical ofGaussian_represents represents_congr)
-open RationalGaussianEmbedding (embed embed_canonical embed_from_representation native embed_negative)
+open RationalGaussianEmbedding (embed embed_negative)
 open RationalIntegerNormalization (normalize_preserves_value)
 open RationalArithmetic (negative)
 
@@ -34,19 +32,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 def signedTime (a b : PTm n) : PTm n := negative (fraction a b)
 
-theorem fraction_embedding (a b : PTm n) (hb : Γ ⊢[PRAAx] le one b) : Γ ⊢[PRAAx]
-    embed (fraction a b) ≐ GaussianPositiveRationalLogarithm.fraction a b := by
-  have value : Γ ⊢[PRAAx] RationalArithmetic.represents (fraction a b) (ZT.ofNat a) b :=
-    normalize_preserves_value _ _ hb
-  apply canonical_unique _ _ (scale a oneCode) b (embed_canonical _) (ofGaussian_canonical _ _ hb) hb
-    (hrv := ofGaussian_represents _ _ hb)
-  refine represents_congr (.eqRefl _) ?_ (.eqRefl _) (embed_from_representation _ _ _ value)
-  apply equal_of_values
-  all_goals
-    simp only [native,re_scale,im_scale,re_one,im_one,ComplexLogarithmRemainder.eval_re_code,
-      ComplexLogarithmRemainder.eval_im_code,ZT.toZ_ofNat]
-    try ipra_simps
-    ring
+export GaussianNaturalFraction (fraction_embedding)
 
 theorem signed_time_embedding (a b : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
     Γ ⊢[PRAAx] embed (signedTime a b) ≐ decayPoint a b :=

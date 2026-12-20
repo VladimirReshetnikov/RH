@@ -2,6 +2,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumFourier
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumZetaCoordinateLinear
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaOrdinaryGaussRows
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 
 /-! Assemble the two exact trace numerators in the original CM
 integer basis (1, (1+√(-d))/2). -/
@@ -55,7 +56,7 @@ private theorem scale_normalized (D : PTm n) (a : ZT n) (hD : Γ ⊢[PRAAx] le o
     apply DiophantineNumberTheory.MinkowskiCenters.integer_cancel D _ _ hD
     ipra_lc [represents] ZT.toZ_eq original
   have read := represented_normalize _ _ _ (le_refl one) (RationalArithmetic.multiply_guard u v) hproduct
-  exact (qmul_congr (GaussianEulerDecayOrder.fraction_embedding D one (le_refl one)).eqSymm (.eqRefl _)).eqTrans
+  exact (qmul_congr (GaussianNaturalFraction.fraction_embedding D one (le_refl one)).eqSymm (.eqRefl _)).eqTrans
     ((embed_multiply u v).eqSymm.eqTrans (RationalGaussianEmbedding.embed_congr read))
 
 /-- Both coordinates of the stored translate can share the same

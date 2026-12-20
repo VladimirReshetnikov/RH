@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Euler.Integration.Decay.GaussianEulerDecayFactorBounds
 import IPRADerivations.Analysis.Euler.PositiveAxis.HalfDecay.GaussianEulerHalfDecayProduct
 import IPRADerivations.Analysis.Euler.PositiveAxis.UpperBounds.GaussianEulerUpperPowerBound
 import IPRADerivations.Analysis.Names.Rates.Perturbations.GaussianNamedSmallPerturbationTransport
@@ -20,15 +21,12 @@ open GaussianEulerIntegrandName (decayF decayData powerF powerData)
 open GaussianEulerHalfDecayProduct (halfWeightedF halfWeightedData)
 open GaussianEulerUpperPowerOrder (source)
 open GaussianNamedSmallPerturbationTransport (productClock product_at)
-open GaussianEulerDecayFactorBounds (fraction_is_radius_point)
-open GaussianEuclideanDistanceName (fraction)
 open GaussianRationalHorner (qmul positive_product)
 open GaussianDominantPairAlgebra (radiusPoint radius_one radius_bounded radius_congr radius_power radius_multiply)
 open GaussianRationalSyntheticDivision (qmul_congr qone)
 open GaussianRationalReciprocal (power bounded_product bound_congr)
 open GaussianRationalMetric (bounded)
 open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
-open RationalGaussianEmbedding (embed)
 open Products (fact)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -44,9 +42,7 @@ ipra_subst productSlack [slack]
 
 ipra_subst halfSample [decayData, GaussianGammaFiniteApproximantName.exponentialInputData]
 
-theorem radius_embedding (a b : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
-    Γ ⊢[PRAAx] embed (fraction a b) ≐ radiusPoint a b :=
-  (GaussianEulerDecayOrder.fraction_embedding a b hb).eqTrans (fraction_is_radius_point a b hb)
+export GaussianNaturalFraction (radius_embedding)
 
 theorem radius_rescale (a b c : PTm n) (hb : Γ ⊢[PRAAx] le one b) (hc : Γ ⊢[PRAAx] le one c) :
     Γ ⊢[PRAAx] radiusPoint (a*c) (b*c) ≐ radiusPoint a b :=

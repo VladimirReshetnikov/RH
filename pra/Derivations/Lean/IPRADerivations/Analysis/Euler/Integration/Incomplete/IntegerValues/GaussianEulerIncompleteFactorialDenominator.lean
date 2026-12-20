@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.Euler.Integration.Incomplete.IntegerValues.GaussianEulerIncompleteFactorialPolynomial
-import IPRADerivations.Analysis.Euler.Integration.Decay.GaussianEulerDecayFactorBounds
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.Combinatorics.BinomialIdentities
 import IPRADerivations.Core.CertificateTactics
 
@@ -19,7 +19,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianEulerIncompleteFactorialDenominator
 
 open_ipra
 open GaussianEulerIncompleteFactorialPolynomial (polynomial polynomial_zero polynomial_succ)
-open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_represents radius_congr radius_power)
+open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_represents radius_congr)
 open GaussianRationalHorner (qadd canonical_unique represents_congr positive_product)
 open GaussianRationalSyntheticDivision (qadd_congr)
 open GaussianRationalNaturalScale (natScale)
@@ -106,9 +106,7 @@ theorem normal_form_step (N a b : PTm n) (hb : Γ ⊢[PRAAx] le one b)
       ((scaled_radius (succ N) U V hV).eqTrans
         ((radius_rescale (succ N*U) V b hV hb).eqSymm.eqTrans
           (radius_congr (by ipra_ring) (pw_succ b N).eqSymm)))
-  have power : Γ ⊢[PRAAx] GaussianRationalReciprocal.power (GaussianPositiveRationalLogarithm.fraction a b) (succ N) ≐ radiusPoint (pw a (succ N)) W :=
-    (congrAp2 GaussianRationalReciprocal.powerF (.eqRefl _) (GaussianEulerDecayFactorBounds.fraction_is_radius_point a b hb)).eqTrans
-      (radius_power a b (succ N) hb)
+  have power := GaussianNaturalFraction.fraction_power a b (succ N) hb
   exact (polynomial_succ N a b).eqTrans ((qadd_congr scaled power).eqTrans
     ((radius_add_same _ _ W hW).eqTrans (radius_congr (numerator_succ N a b).eqSymm (.eqRefl _))))
 

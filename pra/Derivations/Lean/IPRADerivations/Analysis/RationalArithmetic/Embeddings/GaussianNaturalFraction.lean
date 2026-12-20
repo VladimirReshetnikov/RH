@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.RationalGaussianEmbedding
 import IPRADerivations.Analysis.RationalArithmetic.Scaling.GaussianRationalNaturalScale
 import IPRADerivations.Analysis.Polynomials.RootFinding.DominantTerms.DirectionSelection.GaussianDominantPairAlgebra
 
@@ -18,6 +19,7 @@ open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_represents)
 open GaussianRationalHorner (ofGaussian canonical_unique represents_congr)
 open GaussianRationalNaturalScale (naturalPoint)
 open GaussianRootAlgebra (equal_of_values)
+open RationalGaussianEmbedding (embed embed_canonical embed_from_representation)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -61,6 +63,26 @@ theorem fraction_power (a b k : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
   (congrAp2 GaussianRationalReciprocal.powerF (.eqRefl k) (fraction_is_radius_point a b hb)).eqTrans
     (GaussianDominantPairAlgebra.radius_power a b k hb)
 
+/-- Normalizing the scalar first gives the same canonical real point. -/
+theorem radius_embedding (a b : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
+    Γ ⊢[PRAAx] embed (GaussianEuclideanDistanceName.fraction a b) ≐ radiusPoint a b :=
+  canonical_unique _ _ (radiusNumerator a) b (embed_canonical _)
+    (GaussianRationalHorner.ofGaussian_canonical _ _ hb) hb
+    (embed_from_representation _ (ZT.ofNat a) b (RationalIntegerNormalization.normalize_preserves_value _ _ hb))
+    (radius_represents a b hb)
+
+theorem fraction_embedding (a b : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
+    Γ ⊢[PRAAx] embed (GaussianEuclideanDistanceName.fraction a b) ≐ fraction a b :=
+  (radius_embedding a b hb).eqTrans (fraction_is_radius_point a b hb).eqSymm
+
+theorem scalar_power_embedding (a b k : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
+    Γ ⊢[PRAAx] GaussianRationalReciprocal.power (fraction a b) k ≐
+      embed (RationalNonnegativePowers.power a b k) :=
+  (fraction_power a b k hb).eqTrans
+    (radius_embedding _ _ (GaussianPolynomialPerturbation.power_positive b k hb)).eqSymm
+
+#print axioms scalar_power_embedding
+#print axioms fraction_embedding
 #print axioms fraction_power
 #print axioms fraction_bound
 #print axioms fraction_is_radius_point

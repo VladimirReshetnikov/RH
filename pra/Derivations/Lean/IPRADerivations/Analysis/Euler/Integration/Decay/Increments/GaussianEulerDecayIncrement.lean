@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Euler.Integration.Decay.GaussianEulerDecayFactorBounds
 import IPRADerivations.Analysis.Euler.Integration.Decay.Increments.GaussianEulerDecayAddition
 
 /-!

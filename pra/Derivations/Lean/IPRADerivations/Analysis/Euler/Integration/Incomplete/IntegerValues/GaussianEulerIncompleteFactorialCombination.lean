@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.Euler.Integration.Incomplete.IntegerValues.GaussianEulerIncompleteFactorialPolynomial
 import IPRADerivations.Analysis.Gamma.EulerProducts.Factorials.GaussianGammaFactorialValues
-import IPRADerivations.Analysis.Euler.Integration.Decay.GaussianEulerDecayFactorBounds
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.Analysis.Inequalities.NonnegativeArithmetic.RationalNonnegativePowers
 
 /-!
@@ -20,11 +20,11 @@ namespace LeanProofs.IPRA.Analysis.GaussianEulerIncompleteFactorialCombination
 open_ipra
 open GaussianEulerIncompleteFactorialPolynomial (value value_zero value_succ)
 open GaussianGammaFactorialValues (argument)
-open GaussianRationalHorner (qadd qmul ofGaussian canonical canonical_unique)
+open GaussianRationalHorner (qadd qmul ofGaussian canonical)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr)
 open GaussianRationalNaturalScale (natScale naturalPoint)
 open GaussianRationalReciprocal (power)
-open GaussianPositiveRationalLogarithm (fraction)
+open GaussianNaturalFraction (fraction)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -60,16 +60,7 @@ theorem base (q d : PTm n) (hd : Γ ⊢[PRAAx] canonical d) : Γ ⊢[PRAAx]
 theorem rational_base (a b d : PTm n) (hd : Γ ⊢[PRAAx] canonical d) : Γ ⊢[PRAAx]
     qmul (value zero (fraction a b)) d ≐ d := base _ _ hd
 
-/-- Actual normalized scalar a^k/b^k and the actual Gaussian power of
-the original positive-time point are the same returned code. -/
-theorem scalar_power_embedding (a b k : PTm n) (hb : Γ ⊢[PRAAx] le one b) : Γ ⊢[PRAAx]
-    power (fraction a b) k ≐ RationalGaussianEmbedding.embed (RationalNonnegativePowers.power a b k) := by
-  have first := congrAp2 GaussianRationalReciprocal.powerF (.eqRefl k) (GaussianEulerDecayFactorBounds.fraction_is_radius_point a b hb)
-  have hD := GaussianPolynomialPerturbation.power_positive (Γ := Γ) b k hb
-  have last := canonical_unique _ _ _ (pw b k) (GaussianRationalHorner.ofGaussian_canonical _ _ hD)
-    (RationalGaussianEmbedding.embed_canonical _) hD (GaussianDominantPairAlgebra.radius_represents (pw a k) (pw b k) hD)
-    (RationalGaussianEmbedding.embed_from_representation _ _ _ (RationalNonnegativePowers.power_represents a b k hb))
-  exact first.eqTrans ((GaussianDominantPairAlgebra.radius_power a b k hb).eqTrans last)
+export GaussianNaturalFraction (scalar_power_embedding)
 
 theorem rational_step_embedded (i a b d : PTm n) (hb : Γ ⊢[PRAAx] le one b) : Γ ⊢[PRAAx]
     qadd (qmul (ofGaussian (argument i) one) (qmul (value i (fraction a b)) d))

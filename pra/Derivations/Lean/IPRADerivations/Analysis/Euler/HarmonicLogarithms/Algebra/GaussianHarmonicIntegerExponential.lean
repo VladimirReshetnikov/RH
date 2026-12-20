@@ -1,7 +1,7 @@
 import IPRADerivations.Analysis.Exponential.IntegerPowers.GaussianBoundedIntegerExponential
 import IPRADerivations.Analysis.Euler.HarmonicLogarithms.OrderedNames.GaussianHarmonicLogarithmName
 import IPRADerivations.Analysis.Names.Scaling.GaussianNaturalScaleProductName
-import IPRADerivations.Analysis.Euler.Integration.Decay.GaussianEulerDecayFactorBounds
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.Analysis.Euler.CompactExhaustion.ParameterBounds.GaussianEulerExponentCompactBounds
 import IPRADerivations.Analysis.Inequalities.NonnegativeArithmetic.RationalNonnegativePowers
 
@@ -21,7 +21,8 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.GaussianHarmonicIntegerExponential
 
 open_ipra
-open GaussianPositiveRationalLogarithm (fraction logF)
+open GaussianNaturalFraction (fraction)
+open GaussianPositiveRationalLogarithm (logF)
 open GaussianHarmonicLogarithmName (radius)
 open GaussianRationalReciprocal (power)
 open GaussianGammaCanonicalExponent (constantF constant_regular)
@@ -85,16 +86,8 @@ theorem original_sample_finite (p m a b : PTm n) : Γ ⊢[PRAAx]
 /-- The target is the original scalar power program, not a separately
 postulated analytic value or a new polynomial power. -/
 theorem actual_rational_power (a b m : PTm n) (hb : Γ ⊢[PRAAx] le one b) : Γ ⊢[PRAAx]
-    power (fraction a b) m ≐ rationalPower a b m := by
-  have first := (congrAp2 GaussianRationalReciprocal.powerF (.eqRefl m)
-    (GaussianEulerDecayFactorBounds.fraction_is_radius_point a b hb))
-  have hp := GaussianPolynomialPerturbation.power_positive b m hb
-  have rep := RationalNonnegativePowers.power_represents (Γ := Γ) a b m hb
-  have last := GaussianRationalHorner.canonical_unique _ _ _ (pw b m)
-    (GaussianRationalHorner.ofGaussian_canonical _ _ hp) (RationalGaussianEmbedding.embed_canonical _) hp
-    (GaussianDominantPairAlgebra.radius_represents (pw a m) (pw b m) hp)
-    (RationalGaussianEmbedding.embed_from_representation _ _ _ rep)
-  exact first.eqTrans ((GaussianDominantPairAlgebra.radius_power a b m hb).eqTrans last)
+    power (fraction a b) m ≐ rationalPower a b m :=
+  GaussianNaturalFraction.scalar_power_embedding a b m hb
 
 theorem scaled_integer_power (m a b E T : PTm n) (h : Γ ⊢[PRAAx] source a b E T) : Γ ⊢[PRAAx]
     crossEquivalent scaledExpF constantF (scaledData m a b E T) (rationalPower a b m) :=

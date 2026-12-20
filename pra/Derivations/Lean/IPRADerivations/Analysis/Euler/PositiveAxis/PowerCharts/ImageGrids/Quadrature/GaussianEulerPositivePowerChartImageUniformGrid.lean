@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.Integration.CompactGrids.Splits.GaussianCompactRiemannSplit
 import IPRADerivations.Analysis.Integration.CompactGrids.Comparisons.GaussianCompactUniformGridComparison
-import IPRADerivations.Analysis.Logarithm.PositiveAxis.GaussianPositiveRationalLogarithm
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 
 /-!
 # Ordinary quadrature on a native rational lattice
@@ -16,7 +16,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianEulerPositivePowerChartImageUniformGr
 
 open_ipra
 open GaussianCompactRiemannName (fraction_congr grid inside quadrature sampleBody sampleData value value_grid)
-open GaussianPositiveRationalLogarithm (fraction)
+open GaussianNaturalFraction (fraction)
 open GaussianRationalFiniteSum (sum sum_index_congr)
 open GaussianRationalHorner (qmul)
 open GaussianRationalRiemannRefinement (weight)

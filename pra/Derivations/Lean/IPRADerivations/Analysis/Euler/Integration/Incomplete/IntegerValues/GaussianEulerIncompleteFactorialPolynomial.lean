@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.Exponential.Polynomials.GaussianRationalPolynomialExponential
 import IPRADerivations.Analysis.Polynomials.Coefficients.GaussianRationalCoefficientScaling
-import IPRADerivations.Analysis.Logarithm.PositiveAxis.GaussianPositiveRationalLogarithm
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 
 /-!
 # The actual finite factorial polynomial in integer incomplete Gamma
@@ -22,7 +22,7 @@ open GaussianRationalSyntheticDivision (qone qone_canonical qadd_congr qmul_cong
 open GaussianRationalNaturalScale (natScale naturalPoint natScale_canonical natScale_congr)
 open GaussianRationalPolynomialExponential (scalarSum scalarBody inverseFactorial factorial_positive)
 open GaussianRationalReciprocal (power)
-open GaussianPositiveRationalLogarithm (fraction)
+open GaussianNaturalFraction (fraction)
 open Products (fact)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

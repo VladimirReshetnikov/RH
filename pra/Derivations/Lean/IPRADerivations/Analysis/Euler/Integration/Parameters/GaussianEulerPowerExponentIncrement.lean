@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.Logarithm.PositiveAxis.Increments.GaussianPositiveRationalLogarithmIncrement
-import IPRADerivations.Analysis.Euler.Integration.Decay.GaussianEulerDecayFactorBounds
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianPowers.GaussianRationalRoundedPower
 
 /-!
@@ -17,7 +17,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianEulerPowerExponentIncrement
 
 open_ipra
 open GaussianEulerIntegrandName (coefficient powerExponentF powerExponentData powerClock power_exponent_at coefficient_bound)
-open GaussianPositiveRationalLogarithm (fraction)
+open GaussianNaturalFraction (fraction)
 open GaussianRationalHorner (qmul positive_product)
 open GaussianRationalMetric (bounded qsub distanceBounded)
 open GaussianRationalRoundedPower (multiplication_difference)
@@ -95,9 +95,7 @@ theorem linear_bound (z R B a c : PTm n) (hB : Γ ⊢[PRAAx] le one B)
     (hz : Γ ⊢[PRAAx] ComplexLogarithmRemainder.bounded z (R*B))
     (ha : Γ ⊢[PRAAx] le one a) :
     Γ ⊢[PRAAx] bounded (linear z B a c) ((R+one)*c) a := by
-  have frac : Γ ⊢[PRAAx] bounded (fraction c a) c a :=
-    GaussianRationalReciprocal.bound_congr (GaussianEulerDecayFactorBounds.fraction_is_radius_point c a ha).eqSymm
-      (.eqRefl _) (.eqRefl _) (GaussianDominantPairAlgebra.radius_bounded c a ha)
+  have frac := GaussianNaturalFraction.fraction_bound c a ha
   exact GaussianRationalReciprocal.bound_congr (.eqRefl _) (.eqRefl _) (by ipra_ring)
     (GaussianRationalReciprocal.bounded_product _ _ _ _ _ _ (le_refl _) ha (coefficient_bound z R B hB hz) frac)
 

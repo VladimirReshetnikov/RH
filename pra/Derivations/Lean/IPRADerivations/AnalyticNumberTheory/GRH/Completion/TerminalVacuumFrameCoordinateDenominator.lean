@@ -1,6 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumFrameSignedTrace
-import IPRADerivations.Analysis.Euler.Integration.Decay.GaussianEulerDecayOrder
-import IPRADerivations.Analysis.Euler.Integration.Decay.GaussianEulerDecayFactorBounds
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.QSumTactics
 import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
 
@@ -47,8 +46,8 @@ private theorem trace_weight (P k i : PTm n) :
     exact (sub_eq_add_neg _ _).symm
   have r := GaussianRationalHorner.scalar_congr (.eqRefl _) e₂ (.eqRefl _) sum
   have rr := represented_normalize _ one _ (le_refl one) (RationalArithmetic.add_guard u (negative v)) r
-  have left := GaussianEulerDecayOrder.fraction_embedding (Γ := Γ) U one (le_refl one)
-  have right := GaussianEulerDecayOrder.fraction_embedding (Γ := Γ) V one (le_refl one)
+  have left := GaussianNaturalFraction.fraction_embedding (Γ := Γ) U one (le_refl one)
+  have right := GaussianNaturalFraction.fraction_embedding (Γ := Γ) V one (le_refl one)
   exact (RationalGaussianEmbedding.embed_congr rr.eqSymm).eqTrans
     ((embed_add u (negative v)).eqTrans
       (qadd_congr left ((embed_negative v).eqTrans (MetricTactics.qnegative_congr right))))
@@ -96,8 +95,7 @@ private theorem negative_scale (P D : PTm n) (a : ZT n)
   have rep : Γ ⊢[PRAAx] represents (multiply (negative v) (normalize a D)) (-a) (D*P) := by
     ipra_lc [represents] ZT.toZ_eq product
   have normal := represented_normalize _ _ _ den (RationalArithmetic.multiply_guard _ _) rep
-  have scalar := (GaussianEulerDecayOrder.fraction_embedding one P hP).eqTrans
-    (GaussianEulerDecayFactorBounds.fraction_is_radius_point one P hP)
+  have scalar := GaussianNaturalFraction.radius_embedding one P hP
   exact (qmul_congr (MetricTactics.qnegative_congr scalar).eqSymm (.eqRefl _)).eqTrans
     ((qmul_congr (embed_negative v).eqSymm (.eqRefl _)).eqTrans
       ((embed_multiply _ _).eqSymm.eqTrans (RationalGaussianEmbedding.embed_congr normal)))

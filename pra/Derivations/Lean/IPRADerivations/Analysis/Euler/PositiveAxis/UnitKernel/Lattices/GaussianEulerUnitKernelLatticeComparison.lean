@@ -2,7 +2,7 @@ import IPRADerivations.Analysis.Euler.PositiveAxis.UnitKernel.Lattices.GaussianE
 import IPRADerivations.Analysis.Integration.CompactGrids.Comparisons.GaussianCompactUniformGridComparison
 import IPRADerivations.Analysis.Euler.Integration.GaussianEulerIntegrandTimeProperness
 import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianPowers.GaussianRationalRoundedPower
-import IPRADerivations.Analysis.Euler.Integration.Decay.GaussianEulerDecayFactorBounds
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 
 /-!
 # The original unit-kernel lattice versus its ordinary affine quadrature
@@ -22,7 +22,7 @@ open_ipra
 open GaussianEulerUnitKernelCompactName (source evaluatorF fixedData lipschitz)
 open GaussianCompactRiemannName (inside grid value sampleBody sampleData quadrature)
 open GaussianEulerUnitKernelLatticeSum (lattice)
-open GaussianPositiveRationalLogarithm (fraction)
+open GaussianNaturalFraction (fraction)
 open GaussianRationalHorner (qmul qzero positive_product)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr)
@@ -100,9 +100,7 @@ theorem positive_comparison (p q z R B a C M G : PTm n) (h : Γ ⊢[PRAAx] sourc
   have rows := sum_distance GaussianEulerUnitKernelLatticeSum.body (sampleBody evaluatorF) C
     (GaussianEulerUnitKernelLatticeSum.data p z B a M) (sampleData q C a C M (fixedData z B))
     (unit p+unit q) (unit p*unit q) hD (original_terms p q z R B a C M G h hC)
-  have wb : Γ ⊢[PRAAx] bounded w one M := GaussianRationalReciprocal.bound_congr
-    (GaussianEulerDecayFactorBounds.fraction_is_radius_point one M hM).eqSymm (.eqRefl _) (.eqRefl _)
-    (GaussianDominantPairAlgebra.radius_bounded one M hM)
+  have wb : Γ ⊢[PRAAx] bounded w one M := GaussianNaturalFraction.fraction_bound one M hM
   have scaled : Γ ⊢[PRAAx] distanceBounded (qmul w u) (qmul w v) (numerator p q C) (denominator p q M) :=
     GaussianRationalReciprocal.bound_congr (GaussianRationalRoundedPower.multiplication_difference w u v).eqSymm
       (by unfold numerator; ipra_ring) (by unfold denominator; ipra_ring)

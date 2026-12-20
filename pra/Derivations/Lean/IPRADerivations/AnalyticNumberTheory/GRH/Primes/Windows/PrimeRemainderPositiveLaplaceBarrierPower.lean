@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Names.Order.GaussianFastValueCut
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderPositiveLaplaceBarrierName
 import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianPowers.GaussianRationalPowerEnvelope
 import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics

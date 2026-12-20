@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.Names.Rates.Scaling.GaussianBoundedConstantProductRate
 import IPRADerivations.Analysis.Euler.CompactExhaustion.ParameterBounds.GaussianEulerCompactPowerVariation
-import IPRADerivations.Analysis.Euler.Integration.Decay.GaussianEulerDecayFactorBounds
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 
 /-!
 # The actual positive rational power chart (d/h)*t^(e/f)
@@ -20,7 +20,7 @@ open_ipra
 open ComplexLogarithmRemainder (scale oneCode normSq)
 open GaussianRootAlgebra (equal equal_of_values re_sub im_sub re_scale im_scale re_one im_one)
 open GaussianEulerIntegrandName (powerF powerData coefficient)
-open GaussianPositiveRationalLogarithm (fraction)
+open GaussianNaturalFraction (fraction)
 open GaussianRationalHorner (qmul canonical_unique represents_congr)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalReciprocal (bound_congr)
@@ -75,8 +75,7 @@ theorem argument_disk (e f Q : PTm n) (hb : Γ ⊢[PRAAx] le e (Q*f)) : Γ ⊢[P
 theorem scale_bound (e f d h Q S : PTm n) (hs : Γ ⊢[PRAAx] parameters e f d h Q S) : Γ ⊢[PRAAx]
     bounded (fraction d h) S one := by
   have hh := hs.andE₂.andE₁.andE₂
-  have initial := bound_congr (GaussianEulerDecayFactorBounds.fraction_is_radius_point d h hh).eqSymm (.eqRefl _) (.eqRefl _)
-    (GaussianDominantPairAlgebra.radius_bounded d h hh)
+  have initial := GaussianNaturalFraction.fraction_bound d h hh
   exact GaussianCoefficientNameBounds.bounded_radius_mono _ _ _ _ _ hh (le_refl one)
     (le_congr (by ipra_ring) (.eqRefl _) hs.andE₂.andE₂.andE₂.andE₂) initial
 

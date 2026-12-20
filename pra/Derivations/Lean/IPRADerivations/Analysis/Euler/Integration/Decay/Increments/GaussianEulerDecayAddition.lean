@@ -1,4 +1,6 @@
-import IPRADerivations.Analysis.Euler.Integration.Decay.GaussianEulerDecayFactorBounds
+import IPRADerivations.Analysis.Euler.Integration.GaussianEulerIntegrandName
+import IPRADerivations.Analysis.Names.Arithmetic.GaussianNameConjugation
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.Analysis.Exponential.Estimates.GaussianExponentialLinearRemainder
 
 /-!
@@ -20,7 +22,7 @@ open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
 open GaussianNameArithmetic (addF addData add_at add_fast multiplyF multiplyData recode_congr)
 open GaussianNameEquivalence (crossEquivalent cross_diagonal_at)
 open GaussianGammaFiniteApproximantName (exponential_input)
-open GaussianPositiveRationalLogarithm (fraction)
+open GaussianNaturalFraction (fraction)
 open GaussianRationalHorner (canonical canonical_unique ofGaussian_represents positive_product qadd qadd_canonical
   represents represents_congr represents_rescale)
 open GaussianRationalSyntheticDivision (qadd_congr qone)
@@ -85,8 +87,7 @@ theorem original_decay_add (a b c d : PTm n) (hb : Γ ⊢[PRAAx] le one b) (hd :
 theorem decay_point_bounded (a b : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
     Γ ⊢[PRAAx] bounded (decayPoint a b) a b :=
   GaussianRationalReciprocal.bounded_negative (fraction a b) a b hb
-    (GaussianRationalReciprocal.bound_congr (GaussianEulerDecayFactorBounds.fraction_is_radius_point a b hb).eqSymm
-      (.eqRefl _) (.eqRefl _) (GaussianDominantPairAlgebra.radius_bounded a b hb))
+    (GaussianNaturalFraction.fraction_bound a b hb)
 
 theorem original_decay_linear_remainder (a b p : PTm n) (hb : Γ ⊢[PRAAx] le one b)
     (hab : Γ ⊢[PRAAx] le a b) : Γ ⊢[PRAAx]

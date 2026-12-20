@@ -1,7 +1,7 @@
 import IPRADerivations.Analysis.Trigonometry.Cyclic.FiniteFourier.TorusMatrix
 import IPRADerivations.Analysis.Trigonometry.Cyclic.FiniteFourier.TorusPairing
 import IPRADerivations.Analysis.FiniteOperations.FiniteSums.FourierSelection
-import IPRADerivations.Analysis.Euler.Integration.Decay.GaussianEulerDecayFactorBounds
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 
 /-! The original position-first Fourier inversion on a coded torsion
 quotient, with independently prescribed observation accuracy. It
@@ -100,7 +100,7 @@ theorem selected (B C u : PTm 2) (P D z x A : PTm n)
   have close := observed B C u P D z x A two hP accept origin cap
   have symmetric := GaussianRationalDistanceOrder.distance_symmetric _ _ _ _ (unit_positive two) close
   have center : Γ ⊢[PRAAx] naturalPoint M ≐ radiusPoint M one :=
-    GaussianEulerDecayFactorBounds.fraction_is_radius_point M one (le_refl one)
+    GaussianNaturalFraction.natural_radius M
   have near := distance_congr center (.eqRefl _) (.eqRefl _) (show Γ ⊢[PRAAx] unit two ≐ num 4 from by
     unfold unit
     ipra_pow_eq) symmetric

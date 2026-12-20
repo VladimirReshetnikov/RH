@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Kernel.RetainedSampledIntegerLogarithm
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Nonprincipal.Bounds.NonprincipalHarmonicLogDyadicBound
-import IPRADerivations.Analysis.Euler.Integration.Decay.GaussianEulerDecayFactorBounds
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.Combinatorics.BinomialTwo
 
 /-! The original harmonic observations of logarithm powers satisfy
@@ -25,7 +25,6 @@ open GammaEulerConstantName (mesh subst_mesh)
 open GammaEulerMesh (factorial_positive)
 open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono_one)
 open GaussianDominantPairAlgebra (radiusPoint radius_congr radius_multiply radius_power)
-open GaussianEulerDecayFactorBounds (fraction_is_radius_point)
 open GaussianEulerIncompleteFactorialDenominator (radius_add_same)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalFiniteSum (sum subst_sum termsEqual multiplyBody multiply_body_at sum_multiply)
@@ -86,7 +85,7 @@ theorem fold_row (l a b k j : PTm n) (ha : Γ ⊢[PRAAx] le one a) (hb : Γ ⊢[
     (qmul_congr scaleA scaleB).eqTrans
       ((radius_multiply _ _ _ _ (pw_one_le f j) (pw_one_le f e)).eqTrans (radius_congr (.eqRefl _) d))
   have cn : Γ ⊢[PRAAx] naturalPoint c ≐ radiusPoint c one :=
-    fraction_is_radius_point c one (le_refl one)
+    GaussianNaturalFraction.natural_radius c
   have eq : Γ ⊢[PRAAx] natScale c Y ≐ radiusPoint (c*pw A j*pw B e) (pw F k) :=
     (natScale_as_product c Y).eqTrans ((qmul_congr cn prod).eqTrans
       ((radius_multiply _ _ _ _ (le_refl one) (pw_one_le f k)).eqTrans
