@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.GeneratedModels.Derivations
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullLiftSubstPrecision
 
 /-! Equivalence of the row tests on the actual substitution matrix and its sparse expansion. -/
@@ -10,24 +11,15 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open HeckeColengthResidueSums (weightedVector subst_weightedVector weighted_vector_at
-  weightedCoordinate coordinateBody coordinate_body_at weighted_coordinate_single)
-open HeckeColengthResidueAlgebra (product_congr packed_vectors_eq_of_entries product_fold_zero product_fold_succ)
-open HeckeColengthPackedMinor (modulus width)
-open TerminalJetResidueProducts (rem_sum_factor)
+open LeanProofs.IPRA.Foundations.MasterCertificate (sequence)
 open Primes (prime)
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
-open TerminalFillingTraceLabelCounts (degreeCounts subst_degreeCounts)
-open TerminalFillingKronecker (labelRange totalDegree)
-open Valuation (val)
-open Products (fact)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
+open LeanProofs.IPRA.Foundations.MaximalContexts (item)
+open TerminalFillingTraceLabelCounts (degreeCounts)
+open TerminalFillingKronecker (totalDegree)
+open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val)
 open TerminalFillingTraceLabelCounts (traceHeightSum)
 open TerminalJetDivisibility (coefficient)
 
@@ -54,9 +46,8 @@ theorem rows_of_test {K : PRAModel} {v : K.V} (a : FamilyNetwork 1)
     lt (pw (succ d) U * d * N) J ∈ theory K v →
       VectorJet.rows a (theory K v) b S V r A (matrix a.p a.degree a.S P M d U N) J := by
   intro d N P wide i hi live degree
-  have ctx := prepend hp (prepend degree (prepend wide (prepend (test i hi live degree)
-    (by simp [Uses] : Uses (theory K v) []))))
-  exact close (maximal K v) ctx
+  have ctx := ipra_uses [hp, degree, wide, test i hi live degree]
+  exact of_derivation ctx
     ((row_identity a.p a.degree a.S H M U a.Q b V r i J A (item ctx 0)
       (item ctx 1) (item ctx 2)).eqTrans (item ctx 3))
 
@@ -69,9 +60,8 @@ theorem test_of_rows {K : PRAModel} {v : K.V} (a : FamilyNetwork 1)
       VectorJet.rows a (theory K v) b S V r A (matrix a.p a.degree a.S P M d U N) J →
       rowTest a (theory K v) H M U b S V r J A := by
   intro d N P wide rows i hi live degree
-  have ctx := prepend hp (prepend degree (prepend wide (prepend (rows i hi live degree)
-    (by simp [Uses] : Uses (theory K v) []))))
-  exact close (maximal K v) ctx
+  have ctx := ipra_uses [hp, degree, wide, rows i hi live degree]
+  exact of_derivation ctx
     ((row_identity a.p a.degree a.S H M U a.Q b V r i J A (item ctx 0)
       (item ctx 1) (item ctx 2)).eqSymm.eqTrans (item ctx 3))
 

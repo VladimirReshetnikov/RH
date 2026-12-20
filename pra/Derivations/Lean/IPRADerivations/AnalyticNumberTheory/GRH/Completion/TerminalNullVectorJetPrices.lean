@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.GeneratedModels.Derivations
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullVectorJetGuard
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullVectorJetAgreement
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullVectorJetRow
@@ -12,35 +13,21 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.VectorJet
 
 open_ipra
+open LeanProofs.IPRA.Foundations.GeneratedModels (of_derivation)
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_decode)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open Primes (prime)
-open Fermat (subst_prime)
-open GaussianRationalSyntheticBounds (natCode natCode_congr subst_natCode natCode_multiply)
-open RationalArithmetic (multiply subst_multiply)
-open RationalAlgebra (multiply_congr multiply_commutative multiply_associative)
-open RationalIntegerNormalization (normalize integerCode)
-open RationalDeterminantPrimeIntegral (integral)
-open RationalSupMetric (numeratorOf denominatorOf)
-open TerminalJetDivisibility (coefficient subst_coefficient)
-open HeckeColengthResidueSums (coordinateBody coordinate_body_at weightedCoordinate weightedVector
-  weighted_vector_at subst_weightedCoordinate subst_weightedVector)
-open GaussianRationalFubini (columnBody column_entry rowBody row_entry)
-open RationalFiniteFubini (column row)
-open TerminalJetChain (first first_at second second_at)
+open TerminalJetDivisibility (coefficient)
+open TerminalJetChain (second)
 open TerminalFillingTraceLabelCounts (traceHeightSum)
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
-open TerminalModelNumerals (Generated)
-open TerminalModelInstances (all_iff)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
+open TerminalModelGuard (theory)
+open TerminalRateAccount (item)
 open RationalPrimeValuation (nonzero)
-open Valuation (val)
+open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val)
 open TerminalFillingTraceLabelCounts (degreeCounts)
-open TerminalFillingKronecker (totalDegree)
 local notation "ν" => RationalPrimeValuation.value
 
 variable {Γ : List (Fm PTm 1)}
@@ -72,9 +59,8 @@ theorem row_prices (b l S V r : PTm 1) (F : PTm 2) (B : PTm 3) (J : PTm 1)
     (data : rows a (theory M x) b S V r F B J) :
     a.rowPrices (theory M x) b S V r F (project B l) J := by
   intro i hi live degree
-  have ctx := prepend hp (prepend hl (prepend (data i hi live degree)
-    (by simp [Uses] : Uses (theory M x) [])))
-  apply close (maximal M x) ctx
+  have ctx := ipra_uses [hp, hl, data i hi live degree]
+  apply of_derivation ctx
   refine row_price _ _ _ _ _ _ _ _ (item ctx 0) (item ctx 1) ?_
   refine (entry_congr (item ctx 2) (.eqRefl _)).eqTrans ((sequence_decode zero (item ctx 1)).eqTrans ?_)
   simp only [inst2,PTm.subst_zero]

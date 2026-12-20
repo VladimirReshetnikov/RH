@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.GeneratedModels.Derivations
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullReplayLinearGuardProduct
 
 /-! Twisting every matrix entry by one lifted element preserves the derivative row tests. -/
@@ -9,21 +10,17 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.ReplayLinear
 
 open_ipra
+open LeanProofs.IPRA.Foundations.GeneratedModels (of_derivation)
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open HeckeColengthResidueSums (weightedVector subst_weightedVector weighted_vector_at)
-open HeckeColengthResidueAlgebra (packed_vectors_eq_of_entries)
+open LeanProofs.IPRA.Foundations.MasterCertificate (sequence)
 open Primes (prime)
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
+open TerminalModelGuard (theory)
+open TerminalRateAccount (item)
 open TerminalFillingTraceLabelCounts (traceHeightSum degreeCounts)
 open TerminalFillingKronecker (totalDegree)
-open Valuation (val)
-open TerminalJetDivisibility (coefficient)
+open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val)
 open VectorJet (rowVector factors fixedRow fixed_row_at)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -51,9 +48,8 @@ theorem row_precision_at {M : PRAModel} {x : M.V} (a : FamilyNetwork 1)
       (slotCount a.Q b) ≐ traceHeightSum V r r) ∈ theory M x) :
     le (guardDigits a.p T J + val a.p (inst2 (slotFactor a.Q b V r) i (var 0))) (succ P)
       ∈ theory M x := by
-  have ctx := prepend hp (prepend degree (prepend wide (prepend enough
-    (by simp [Uses] : Uses (theory M x) []))))
-  exact close (maximal M x) ctx (le_trans (LiftSubst.row_precision a.p a.Q b V r i U
+  have ctx := ipra_uses [hp, degree, wide, enough]
+  exact of_derivation ctx (le_trans (LiftSubst.row_precision a.p a.Q b V r i U
     (guardDigits a.p T J) H J (item ctx 0) (item ctx 1) (item ctx 2))
       (Order.succ_le_succ (item ctx 3)))
 
@@ -67,9 +63,8 @@ theorem twist_rows {M : PRAModel} {x : M.V} (a : FamilyNetwork 1)
     VectorJet.rows a (theory M x) b S V r T (twist a.p a.degree a.S P A B) J := by
   intro i hi live degree
   have hk := row_precision_at a H U b V r J P i T hp wide enough degree
-  have ctx := prepend hp (prepend hF (prepend hk (prepend (rows i hi live degree)
-    (by simp [Uses] : Uses (theory M x) []))))
-  exact close (maximal M x) ctx (twist_row a.p a.degree a.S P A _ J i T B
+  have ctx := ipra_uses [hp, hF, hk, rows i hi live degree]
+  exact of_derivation ctx (twist_row a.p a.degree a.S P A _ J i T B
     (item ctx 0) (item ctx 1) (item ctx 2) (item ctx 3))
 
 #print axioms twist_row

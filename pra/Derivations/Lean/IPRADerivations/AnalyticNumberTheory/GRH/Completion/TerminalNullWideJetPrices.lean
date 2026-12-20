@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.GeneratedModels.Derivations
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.NaturalFractions
 import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.NaturalQuotient
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullWideJetEstimate
@@ -13,31 +14,17 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.FamilyNetwork
 
 open_ipra
+open LeanProofs.IPRA.Foundations.GeneratedModels (of_derivation)
 open LeanProofs.IPRA.Analysis
 open RationalNaturalFractions (undivided)
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open TerminalModelGuard (theory maximal)
-open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
+open TerminalModelGuard (theory)
+open TerminalRateAccount (item)
 open Primes (prime)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs)
-open TerminalJetExponential (scales)
 open RationalPrimeValuation (nonzero)
 open TerminalFillingTraceLabelCounts (traceHeightSum)
-open TerminalJetDivisibility (factorialTerms)
-open TerminalFillingPolynomialProduct (fillingHorizon)
-open TerminalJetChain (pairing multiply_at)
-open RationalAlgebra (multiply_congr)
-open GaussianRationalSyntheticBounds (natCode)
-open RationalAlgebra (multiply_associative multiply_commutative)
-open RationalPrimeValuation (subst_nonzero subst_value)
-open RationalDeterminantPrimeIntegral (integral)
-open RationalNormalForm (wellFormed)
 open RationalArithmetic (multiply multiply_guard)
-open PolynomialBisection (zle_add zle_congr zle_refl)
-open Valuation (val)
+open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val)
 local notation "ν" => RationalPrimeValuation.value
 open TerminalFillingTraceLabelCounts (degreeCounts)
 open TerminalJetDivisibility (coefficient)
@@ -65,13 +52,12 @@ theorem action_of_prices (D I b S V r P : PTm 1) (F : PTm 2) (Z : PTm 3) (J : PT
   let t := RationalFiniteFubini.row (second F Z) i J (var 0)
   let c := inst2 (slotFactor a.Q b V r) i (var 0 : PTm 1)
   let y := multiply (inverseNat c) t
-  have nil : Uses (theory M x) [] := by simp [Uses]
-  have ctx := prepend hp (prepend (prices i hi live degree) nil)
+  have ctx := ipra_uses [hp, prices i hi live degree]
   have pos := slot_factor_positive (Γ := []) a.Q b V r i (var 0 : PTm 1)
   have eq := undivided c t pos (RationalFiniteSum.sum_well_formed _ _ _)
-  refine ⟨y,a.integral_powered D I P y ?_ ?_,close (maximal M x) nil eq.eqSymm⟩
-  · exact close (maximal M x) nil (multiply_guard _ _)
-  · exact close (maximal M x) ctx (RationalPrimeDivisibility.quotient_integral a.p c t y (item ctx 0) pos.wk.wk
+  refine ⟨y,a.integral_powered D I P y ?_ ?_,of_derivation (M := M) (x := x) .nil eq.eqSymm⟩
+  · exact of_derivation (M := M) (x := x) .nil (multiply_guard _ _)
+  · exact of_derivation ctx (RationalPrimeDivisibility.quotient_integral a.p c t y (item ctx 0) pos.wk.wk
       (multiply_guard _ _) eq.wk.wk (item ctx 1))
 
 #print axioms action_of_prices

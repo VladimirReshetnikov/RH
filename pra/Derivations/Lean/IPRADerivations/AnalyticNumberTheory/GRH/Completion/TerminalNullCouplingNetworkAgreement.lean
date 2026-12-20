@@ -12,25 +12,14 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open Primes (prime)
-open Fermat (subst_prime)
-open MinorSubst (address subst_address volume subst_volume)
-open TerminalFillingKronecker (labelRange subst_labelRange)
-open ReplayLinear (transposeInput tariffsAt)
-open RationalDeterminantPrimeIntegral (integral subst_integral)
-open RationalArithmetic (multiply subst_multiply)
-open GaussianRationalSyntheticBounds (natCode subst_natCode)
-open RationalDeterminantPrimeIntegral (integral_multiply)
-open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit subst_digit)
-open LiftDual (subst_flipMatrix)
-open GaussianRationalFiberVandermonde (subst_table)
-open SiteRead (unitInput)
-open TerminalFillingKronecker (totalDegree substitutedExponent)
-open Valuation (val)
-open TerminalJetExponential (divisor scales)
-open ReplayLinear (needed)
+open TerminalFillingKronecker (labelRange)
+open RationalDeterminantPrimeIntegral (integral)
+open RationalArithmetic (multiply)
+open GaussianRationalSyntheticBounds (natCode)
+open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val)
+open TerminalJetExponential (divisor)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

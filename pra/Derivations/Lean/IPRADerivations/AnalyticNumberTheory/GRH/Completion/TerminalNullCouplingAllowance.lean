@@ -11,7 +11,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst
 open_ipra
 open LeanProofs.IPRA.Analysis
 open Primes (prime)
-open Valuation (val)
+open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val)
 open RationalArithmetic (multiply)
 open GaussianRationalSyntheticBounds (natCode)
 open TerminalJetExponential (divisor divisor_positive)

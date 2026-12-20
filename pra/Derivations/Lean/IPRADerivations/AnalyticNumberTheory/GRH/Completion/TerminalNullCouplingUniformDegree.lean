@@ -13,10 +13,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftSubst
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Combinatorics.KummerDigits (legendre_sum)
 open Primes (prime)
-open Valuation (val)
-open TerminalJetExponential (divisor divisor_value)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

@@ -12,32 +12,13 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.VectorJet
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
+open LeanProofs.IPRA.Foundations.MasterCertificate (sequence subst_sequence sequence_decode)
 open Primes (prime)
 open Fermat (subst_prime)
-open GaussianRationalSyntheticBounds (natCode natCode_congr subst_natCode natCode_multiply)
-open RationalArithmetic (multiply subst_multiply)
-open RationalAlgebra (multiply_congr multiply_commutative multiply_associative)
-open RationalIntegerNormalization (normalize integerCode)
-open RationalDeterminantPrimeIntegral (integral)
-open RationalSupMetric (numeratorOf denominatorOf)
-open TerminalJetDivisibility (coefficient subst_coefficient)
-open HeckeColengthResidueSums (coordinateBody coordinate_body_at weightedCoordinate weightedVector
-  weighted_vector_at subst_weightedCoordinate subst_weightedVector)
-open GaussianRationalFubini (columnBody column_entry rowBody row_entry)
-open RationalFiniteFubini (column row)
-open TerminalJetChain (first first_at second second_at)
-open TerminalFillingTraceLabelCounts (traceHeightSum)
-open RationalSupMetric (rowDenominator rowDenominator_positive inner_quotient_clears
-  subst_rowDenominator subst_denominatorOf)
-open RationalNormalForm (denominator_positive normalize_well_formed)
-open RationalSignedCommonDenominator (represented_normalize)
-open RationalRepresentations (represents_self)
-open RationalArithmetic (multiply_guard)
-open TerminalJetChain (value_eq)
-open RationalIntegerNormalization (normalize_integer)
-open Valuation (val)
+open RationalSupMetric (denominatorOf)
+open RationalSupMetric (rowDenominator rowDenominator_positive subst_rowDenominator
+  subst_denominatorOf)
+open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val)
 open RationalSupMetric (denominatorBody denominatorBody_positive denominatorBody_at)
 open ValuationMul (val_one val_mul val_congr)
 

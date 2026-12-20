@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.GeneratedModels.Derivations
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullReplayLinearGuardCommon
 
 /-! Use the scaled criterion directly on the sparse expansion of the lifted substitution. -/
@@ -9,25 +10,19 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.ReplayLinear
 
 open_ipra
+open LeanProofs.IPRA.Foundations.GeneratedModels (of_derivation)
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open HeckeColengthResidueSums (weightedVector subst_weightedVector weighted_vector_at)
-open HeckeColengthResidueAlgebra (packed_vectors_eq_of_entries)
+open LeanProofs.IPRA.Foundations.MasterCertificate (sequence)
 open Primes (prime)
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
+open TerminalModelGuard (theory)
+open TerminalRateAccount (item)
 open TerminalFillingTraceLabelCounts (traceHeightSum degreeCounts)
 open TerminalFillingKronecker (totalDegree)
-open Valuation (val)
 open TerminalJetDivisibility (coefficient)
-open VectorJet (rowVector factors fixedRow)
-open HeckeColengthResidueSums (scalarVector scalar_vector_at subst_scalarVector)
-open Products (fact)
-open TerminalJetDivisibility (factorial_terms_at exponents_at)
+open VectorJet (rowVector)
+open HeckeColengthResidueSums (scalarVector subst_scalarVector)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -62,11 +57,10 @@ include hp wide enough
 theorem common_rows_of_test (test : commonTest a (theory M x) P R U b S V r J T) :
     commonRows a (theory M x) b S V r T (substitution a P b (traceHeightSum V r r) R U) J := by
   intro i hi live degree
-  have ctx := prepend hp (prepend degree (prepend wide (prepend enough (prepend (test i hi live degree)
-    (by simp [Uses] : Uses (theory M x) [])))))
+  have ctx := ipra_uses [hp, degree, wide, enough, test i hi live degree]
   have hk := common_order_room a.p (traceHeightSum V r r) U (slotCount a.Q b) i J H P T
     (item ctx 1) (item ctx 2) (item ctx 3)
-  exact close (maximal M x) ctx
+  exact of_derivation ctx
     ((scaled_pulled a.p a.degree a.S P R (traceHeightSum V r r) U (slotCount a.Q b)
       i _ J T (item ctx 0) hk (item ctx 2)).eqTrans (item ctx 4))
 
@@ -76,9 +70,8 @@ theorem test_at_of_common (test : commonTest a (theory M x) P R U b S V r J T) :
     (common_rows_of_test a H P R U b S V r J T hp wide enough test)
   intro i hi live degree
   have hk := row_precision_at a H U b V r J P i T hp wide enough degree
-  have ctx := prepend hp (prepend hk (prepend wide (prepend (rows i hi live degree)
-    (by simp [Uses] : Uses (theory M x) []))))
-  exact close (maximal M x) ctx
+  have ctx := ipra_uses [hp, hk, wide, rows i hi live degree]
+  exact of_derivation ctx
     ((LiftSubst.row_vector a.p a.degree a.S P R (traceHeightSum V r r) U (slotCount a.Q b)
       i _ J T (item ctx 0) (item ctx 1) (item ctx 2)).eqSymm.eqTrans (item ctx 3))
 

@@ -13,8 +13,6 @@ open Primes (prime)
 open GaussianRationalSyntheticBounds (natCode)
 open RationalArithmetic (multiply)
 open RationalDeterminantPrimeIntegral (integral)
-open TerminalJetExponential (divisor)
-open Valuation (val)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

@@ -10,14 +10,11 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.ReplayLinea
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open HeckeColengthResidueSums (weightedVector subst_weightedVector weighted_vector_at)
-open HeckeColengthResidueAlgebra (packed_vectors_eq_of_entries)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open HeckeColengthResidueSums (weightedVector weighted_vector_at)
 open Primes (prime)
 open VectorJet (rowVector factors fixedRow)
-open HeckeColengthResidueSums (coordinate_body_at scalarVector scalar_vector_at subst_scalarVector)
-open Valuation (val)
+open HeckeColengthResidueSums (coordinate_body_at)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

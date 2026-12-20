@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.GeneratedModels.Derivations
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullReplayLinearGuardOrder
 
 /-! One precision suffices for the scaled matrix rows and stays within the adaptive lift. -/
@@ -9,25 +10,19 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.ReplayLinear
 
 open_ipra
+open LeanProofs.IPRA.Foundations.GeneratedModels (of_derivation)
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open HeckeColengthResidueSums (weightedVector subst_weightedVector weighted_vector_at)
-open HeckeColengthResidueAlgebra (packed_vectors_eq_of_entries)
+open LeanProofs.IPRA.Foundations.MasterCertificate (sequence)
 open Primes (prime)
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
+open TerminalModelGuard (theory)
+open TerminalRateAccount (item)
 open TerminalFillingTraceLabelCounts (traceHeightSum degreeCounts)
 open TerminalFillingKronecker (totalDegree)
-open Valuation (val)
 open TerminalJetDivisibility (coefficient)
-open VectorJet (rowVector factors fixedRow)
-open HeckeColengthResidueSums (scalarVector scalar_vector_at subst_scalarVector)
-open Products (fact)
-open TerminalJetDivisibility (factorial_terms_at exponents_at)
+open VectorJet (rowVector)
+open HeckeColengthResidueSums (scalarVector)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -47,9 +42,8 @@ theorem rows_of_common {M : PRAModel} {x : M.V} (a : FamilyNetwork 1)
     (hp : prime a.p ∈ theory M x) (h : commonRows a (theory M x) b S V r T B J) :
     VectorJet.rows a (theory M x) b S V r T B J := by
   intro i hi live degree
-  have ctx := prepend hp (prepend degree (prepend (h i hi live degree)
-    (by simp [Uses] : Uses (theory M x) [])))
-  exact close (maximal M x) ctx (cancel_multiplicity a.p a.degree a.Q b V r i J T B
+  have ctx := ipra_uses [hp, degree, h i hi live degree]
+  exact of_derivation ctx (cancel_multiplicity a.p a.degree a.Q b V r i J T B
     (item ctx 0) (item ctx 1) (item ctx 2))
 
 theorem common_order_room {Δ : List (Fm PTm 1)} (p d U N i J H P : PTm 1)

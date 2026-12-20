@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.GeneratedModels.Derivations
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullReplayLinearGuardRows
 
 /-! Run the sparse row test at any lift precision above the adaptive comparison depth. -/
@@ -9,20 +10,17 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.ReplayLinear
 
 open_ipra
+open LeanProofs.IPRA.Foundations.GeneratedModels (of_derivation)
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open HeckeColengthResidueSums (weightedVector subst_weightedVector weighted_vector_at)
-open HeckeColengthResidueAlgebra (packed_vectors_eq_of_entries)
+open LeanProofs.IPRA.Foundations.MasterCertificate (sequence)
 open Primes (prime)
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
+open TerminalModelGuard (theory)
+open TerminalRateAccount (item)
 open TerminalFillingTraceLabelCounts (traceHeightSum degreeCounts)
 open TerminalFillingKronecker (totalDegree)
-open Valuation (val)
+open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val)
 open TerminalJetDivisibility (coefficient)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -48,9 +46,8 @@ theorem rows_of_test_at {M : PRAModel} {x : M.V} (a : FamilyNetwork 1)
     VectorJet.rows a (theory M x) b S V r T (substitution a P b (traceHeightSum V r r) R U) J := by
   intro i hi live degree
   have hk := row_precision_at a H U b V r J P i T hp wide enough degree
-  have ctx := prepend hp (prepend hk (prepend wide (prepend (test i hi live degree)
-    (by simp [Uses] : Uses (theory M x) []))))
-  exact close (maximal M x) ctx
+  have ctx := ipra_uses [hp, hk, wide, test i hi live degree]
+  exact of_derivation ctx
     ((LiftSubst.row_vector a.p a.degree a.S P R (traceHeightSum V r r) U (slotCount a.Q b)
       i _ J T (item ctx 0) (item ctx 1) (item ctx 2)).eqTrans (item ctx 3))
 
