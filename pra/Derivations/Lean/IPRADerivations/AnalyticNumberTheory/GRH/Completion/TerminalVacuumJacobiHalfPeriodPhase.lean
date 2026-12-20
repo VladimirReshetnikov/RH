@@ -1,6 +1,7 @@
 import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.HalfTurnReadback
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumJacobiLatticeRows
 import IPRADerivations.Core.AlgebraTactics
+import IPRADerivations.DiophantineNumberTheory.SignedQuotients
 
 /-! The two signs of a Jacobi mode have equal radial weights on the
 real axis. At the real half-period their phases differ by half a turn. -/
@@ -12,8 +13,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalVacuumJacobiHalfPerio
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.DiophantineNumberTheory.MinkowskiCenters (integer_cancel)
-open LeanProofs.IPRA.DiophantineNumberTheory.SignedEuclidean (euclidean quotient remainder remainder_range)
+open LeanProofs.IPRA.DiophantineNumberTheory.SignedQuotients (ofNat_lt)
+open LeanProofs.IPRA.DiophantineNumberTheory.SignedEuclidean (remainder remainder_range)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_congr zabs_neg)
 open CharacterHalfTurnReadback (halfTurnClock half_turn_near_negative_one)
 open CharacterRootObservation (rootSample subst_rootSample)
@@ -31,7 +32,7 @@ open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianReciprocalHorner (qmul_associative)
 open TerminalVacuumJacobiIndex (mode stepIndex paired)
 open TerminalVacuumJacobiSummand (wave halfIndex phaseIndex phaseOrder sample)
-open TerminalVacuumSignedPhaseAdd (budget remainder_nat phase_product)
+open TerminalVacuumSignedPhaseAdd (budget phase_product)
 open TerminalVacuumSignedPhaseMod (phase_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -43,15 +44,10 @@ local notation "C" => pw (num 3) (num 8)
 def rowCost : PTm n := num 3*(budget+C)
 def clock (t : PTm n) : PTm n := halfTurnClock O t
 
-private theorem quotient_at_zero : Γ ⊢[PRAAx] ZT.eq (quotient Z0 (two : PTm n)) Z0 := by
-  have balance := (euclidean Z0 two (Common.one_le_two (Γ := Γ))).andE₁
-  have digit := (remainder_nat two zero (Common.one_le_two (Γ := Γ))).eqTrans (rem_zero two)
-  apply integer_cancel two _ _ Common.one_le_two
-  ipra_lc -ZT.toZ_eq balance-natEq digit
-
 private theorem mode_at (back : Bool) (j : PTm n) :
     Γ ⊢[PRAAx] ZT.eq (mode back two Z0 j) (stepIndex back j) := by
-  ipra_lc [mode] -ZT.toZ_eq quotient_at_zero
+  ipra_lc [mode] -ZT.toZ_eq (ofNat_lt (N := two) (r := zero) (Γ := Γ)
+    Common.one_le_two Common.one_le_two).andE₁
 
 theorem wave_opposite (j : PTm n) :
     Γ ⊢[PRAAx] ZT.eq (wave two Z0 (mode true two Z0 j)) (-(wave two Z0 (mode false two Z0 j))) := by
@@ -92,9 +88,7 @@ theorem phase_opposite (p t : PTm n) (a b k : ZT n)
   have first := distance_symmetric _ _ _ _ (unit_positive t)
     (distance_congr (.eqRefl _) eq.eqSymm (.eqRefl _) (.eqRefl _) product)
   have read : Γ ⊢[PRAAx] T ≐ rootSample p O (num 32) := by
-    have rem32 := (remainder_nat O (num 32) hO).eqTrans
-      ((div_mod_unique_at (Common.pos_of_one_le hO)
-        (by ipra_ring : Γ ⊢[PRAAx] num 32 ≐ O*zero+num 32) h32).andE₂)
+    have rem32 := (ofNat_lt hO h32).andE₂
     unfold T
     ipra_congr (rootSample (var 0) (var 1) (var 2) : PTm 3)
       with [.eqRefl p,.eqRefl O,rem32] using [subst_rootSample]

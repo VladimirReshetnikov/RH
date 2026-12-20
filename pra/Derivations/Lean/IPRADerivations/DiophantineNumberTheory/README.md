@@ -2,7 +2,14 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **233 Lean modules** deriving elementary, algebraic, and Diophantine number theory theorems in `Prf PRAAx` from the packets in [`pra/docs/proofs/diophantine-number-theory/`](../../../../docs/proofs/diophantine-number-theory/README.md).
+This directory contains **235 Lean modules** deriving elementary, algebraic, and Diophantine number theory theorems in `Prf PRAAx` from the packets in [`pra/docs/proofs/diophantine-number-theory/`](../../../../docs/proofs/diophantine-number-theory/README.md).
+
+## Signed division
+
+[Euclidean division](SignedEuclidean.lean) returns a signed quotient and a natural remainder.
+[Uniqueness](SignedQuotients.lean) determines both from any valid decomposition and gives the quotient
+after adding a multiple of the divisor. [Integer offsets](SignedQuotientOffsets.lean) use this
+translation law to enumerate indices on either side of the center.
 
 ## Signed divisibility
 

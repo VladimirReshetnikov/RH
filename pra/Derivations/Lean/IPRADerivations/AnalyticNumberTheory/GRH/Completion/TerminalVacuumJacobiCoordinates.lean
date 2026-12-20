@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumJacobiWindow
+import IPRADerivations.DiophantineNumberTheory.SignedQuotients
 
 /-! The literal torsion section depends on the two signed integer
 values, so stored integral representatives can be used directly. -/
@@ -10,26 +11,16 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalVacuumJacobiCoordinat
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.DiophantineNumberTheory.SignedEuclidean (quotient euclidean)
-open LeanProofs.IPRA.DiophantineNumberTheory.MinkowskiCenters (integer_cancel)
+open LeanProofs.IPRA.DiophantineNumberTheory.SignedQuotients (quotient_congr)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_congr)
 open GaussianFourierMomentCommonGrid (weight subst_weight)
 open GaussianRationalSyntheticDivision (qmul_congr qadd_congr)
 open TerminalVacuumJacobiIndex (mode paired)
 open TerminalVacuumJacobiSummand (sample wave halfIndex phaseIndex phaseOrder order_positive)
 open TerminalVacuumJacobiWindow (window body_at subst_data)
-open TerminalVacuumSignedPhaseMod (same_residue phase_congr)
+open TerminalVacuumSignedPhaseMod (phase_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem quotient_congr (N : PTm n) (b b' : ZT n) (hN : Γ ⊢[PRAAx] le one N)
-    (e : Γ ⊢[PRAAx] ZT.eq b b') :
-    Γ ⊢[PRAAx] ZT.eq (quotient b N) (quotient b' N) := by
-  have same := same_residue N b b' (ZT.ofNat zero) hN (by ipra_lc ZT.toZ_eq e)
-  have read := (euclidean b N hN).andE₁
-  have read' := (euclidean b' N hN).andE₁
-  apply integer_cancel N _ _ hN
-  ipra_lc ZT.toZ_eq e-ZT.toZ_eq read+ZT.toZ_eq read'-natEq same
 
 private theorem sample_congr (p q N c d : PTm n) (a a' b b' i i' : ZT n)
     (hN : Γ ⊢[PRAAx] le one N) (ea : Γ ⊢[PRAAx] ZT.eq a a')

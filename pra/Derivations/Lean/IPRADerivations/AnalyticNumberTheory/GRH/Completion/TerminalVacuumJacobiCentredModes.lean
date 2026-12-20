@@ -11,22 +11,17 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalVacuumJacobiCentredMo
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.DiophantineNumberTheory.SignedEuclidean (quotient)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs_congr)
 open GaussianEulerDecayMesh (observation observation_numerator_congr)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open TerminalVacuumJacobiGaugeCoordinates (base holomorphicIndex radialSquare)
 open TerminalVacuumJacobiGaugeSamples (holomorphicSample rotation)
-open TerminalVacuumJacobiIndex (mode)
 open TerminalVacuumJacobiSummand (wave halfIndex phaseOrder order_positive)
 open TerminalVacuumSignedPhaseMod (phase_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem same_mode (back : Bool) (N j : PTm n) (b b' : ZT n)
-    (same : Γ ⊢[PRAAx] ZT.eq (quotient b N) (quotient b' N)) :
-    Γ ⊢[PRAAx] ZT.eq (mode back N b j) (mode back N b' j) := by
-  ipra_lc [mode] -ZT.toZ_eq same
+export LeanProofs.IPRA.DiophantineNumberTheory.SignedQuotientOffsets (same_mode)
 
 theorem radial_congr (q N c H D : PTm n) (b i j : ZT n)
     (same : Γ ⊢[PRAAx] ZT.eq i j) :

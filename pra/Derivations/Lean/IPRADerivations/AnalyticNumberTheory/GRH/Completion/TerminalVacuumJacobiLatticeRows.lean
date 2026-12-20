@@ -15,8 +15,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalVacuumJacobiLatticeRo
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.DiophantineNumberTheory.SignedEuclidean (euclidean quotient remainder)
-open LeanProofs.IPRA.DiophantineNumberTheory.MinkowskiCenters (integer_cancel)
+open LeanProofs.IPRA.DiophantineNumberTheory.SignedQuotientOffsets (mode_translate)
+open LeanProofs.IPRA.DiophantineNumberTheory.SignedEuclidean (remainder)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_congr)
 open CharacterRootObservation (rootSample)
 open CharacterRootPhaseCutoffs (phasePrecisionFloor)
@@ -37,7 +37,7 @@ open TerminalVacuumJacobiIndex (mode paired)
 open TerminalVacuumJacobiLatticeLaw (displace multiplierIndex multiplier wave_lattice_shift phase_lattice_shift)
 open TerminalVacuumJacobiSummand (wave phaseOrder phaseIndex sample order_positive)
 open TerminalVacuumSignedPhaseAdd (budget subst_budget phase_product)
-open TerminalVacuumSignedPhaseMod (same_residue phase_congr)
+open TerminalVacuumSignedPhaseMod (phase_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -59,17 +59,9 @@ theorem weight_bound (q A D c d : PTm n) (hD : Γ ⊢[PRAAx] le one D) (hd : Γ 
     ((congrMul E (.eqRefl U)).eqTrans (one_mul U)) raw
   exact bounded_radius_mono _ _ _ _ _ (unit_positive q) (le_refl one) (by ipra_le 2*sl (unit_positive (Γ := Γ) q)) sized
 
-private theorem quotient_translate (N : PTm n) (b v : ZT n) (hN : Γ ⊢[PRAAx] le one N) :
-    Γ ⊢[PRAAx] ZT.eq (quotient (displace N b v) N) (quotient b N+v) := by
-  have a := (euclidean (displace N b v) N hN).andE₁
-  have c := (euclidean b N hN).andE₁
-  have small := same_residue N (displace N b v) b v hN (by ipra_lc [displace])
-  apply integer_cancel N _ _ hN
-  ipra_lc [displace] -ZT.toZ_eq a+ZT.toZ_eq c-natEq small
-
 theorem mode_lattice_shift (back : Bool) (N j : PTm n) (b v : ZT n) (hN : Γ ⊢[PRAAx] le one N) :
-    Γ ⊢[PRAAx] ZT.eq (mode back N (displace N b v) j+v) (mode back N b j) := by
-  ipra_lc [mode] -ZT.toZ_eq (quotient_translate N b v hN)
+    Γ ⊢[PRAAx] ZT.eq (mode back N (displace N b v) j+v) (mode back N b j) :=
+  mode_translate back N j b v hN
 
 theorem sample_lattice_shift (p q N c d t : PTm n) (a b i j u v : ZT n)
     (hN : Γ ⊢[PRAAx] le one N) (hd : Γ ⊢[PRAAx] le one d)

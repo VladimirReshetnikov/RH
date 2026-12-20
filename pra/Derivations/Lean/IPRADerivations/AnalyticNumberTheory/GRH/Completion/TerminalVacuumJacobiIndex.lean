@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumJacobiSummand
-import IPRADerivations.DiophantineNumberTheory.MinkowskiCenters
+import IPRADerivations.DiophantineNumberTheory.SignedQuotientOffsets
 
 /-! Center both halves of the finite Jacobi window by the signed
 Euclidean quotient of the second torsion coordinate. -/
@@ -10,34 +10,21 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalVacuumJacobiIndex
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.DiophantineNumberTheory.SignedEuclidean (euclidean quotient remainder subst_quotient)
-open LeanProofs.IPRA.DiophantineNumberTheory.MinkowskiCenters (integer_cancel)
+open LeanProofs.IPRA.DiophantineNumberTheory.SignedQuotientOffsets (mode_translate)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_congr)
 open GaussianFourierMomentCommonGrid (weight subst_weight)
 open GaussianRationalHorner (qadd subst_qadd)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr)
 open TerminalVacuumJacobiSummand
   (sample subst_sample phaseIndex phaseOrder order_positive halfIndex wave heightShift numeratorShift sample_shift)
-open TerminalVacuumSignedPhaseMod (phase_congr same_residue)
+open TerminalVacuumSignedPhaseMod (phase_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def stepIndex (back : Bool) (j : PTm n) : ZT n :=
-  if back then -(ZT.ofNat (succ j)) else ZT.ofNat j
-
-def mode (back : Bool) (N : PTm n) (b : ZT n) (j : PTm n) : ZT n :=
-  -quotient b N + stepIndex back j
+export LeanProofs.IPRA.DiophantineNumberTheory.SignedQuotientOffsets (stepIndex mode subst_mode)
 
 def paired (p q N c d : PTm n) (a b : ZT n) (j : PTm n) :=
   qadd (sample p q N c d a b (mode false N b j)) (sample p q N c d a b (mode true N b j))
-
-private theorem subst_stepIndex {m : ℕ} (σ : Fin n → PTm m) (back : Bool) (j : PTm n) :
-    (stepIndex back j).subst σ = stepIndex back (Syn.subst σ j) := by
-  cases back <;> simp only [stepIndex,Bool.false_eq_true,if_false,if_true,ZT.subst_neg,ZT.subst_ofNat,PTm.subst_succ]
-
-theorem subst_mode {m : ℕ} (σ : Fin n → PTm m) (back : Bool) (N : PTm n) (b : ZT n) (j : PTm n) :
-    (mode back N b j).subst σ = mode back (Syn.subst σ N) (b.subst σ) (Syn.subst σ j) := by
-  simp only [mode,ZT.subst_add,ZT.subst_neg,subst_quotient,subst_stepIndex]
 
 theorem subst_paired {m : ℕ} (σ : Fin n → PTm m) (p q N c d : PTm n) (a b : ZT n) (j : PTm n) :
     Syn.subst σ (paired p q N c d a b j) =
@@ -45,19 +32,9 @@ theorem subst_paired {m : ℕ} (σ : Fin n → PTm m) (p q N c d : PTm n) (a b :
         (a.subst σ) (b.subst σ) (Syn.subst σ j) := by
   simp only [paired,subst_qadd,subst_sample,subst_mode]
 
-private theorem quotient_shift (N : PTm n) (b v : ZT n) (hN : Γ ⊢[PRAAx] le one N) :
-    Γ ⊢[PRAAx] ZT.eq (quotient (b+ZT.ofNat N*v) N) (quotient b N+v) := by
-  let b' := b+ZT.ofNat N*v
-  have ea := (euclidean b' N hN).andE₁
-  have eb := (euclidean b N hN).andE₁
-  have same := same_residue N b' b v hN (by ipra_lc [b'])
-  apply integer_cancel N _ _ hN
-  ipra_lc [b'] -ZT.toZ_eq ea+ZT.toZ_eq eb-natEq same
-
 theorem mode_shift (back : Bool) (N j : PTm n) (b v : ZT n) (hN : Γ ⊢[PRAAx] le one N) :
-    Γ ⊢[PRAAx] ZT.eq (mode back N (numeratorShift N b v) j+heightShift N v) (mode back N b j) := by
-  have h := quotient_shift N b (heightShift N v) hN
-  ipra_lc [mode,numeratorShift] -ZT.toZ_eq h
+    Γ ⊢[PRAAx] ZT.eq (mode back N (numeratorShift N b v) j+heightShift N v) (mode back N b j) :=
+  mode_translate back N j b (heightShift N v) hN
 
 private theorem mode_congr (p q N c d : PTm n) (a b i j : ZT n) (hN : Γ ⊢[PRAAx] le one N)
     (e : Γ ⊢[PRAAx] ZT.eq i j) :
