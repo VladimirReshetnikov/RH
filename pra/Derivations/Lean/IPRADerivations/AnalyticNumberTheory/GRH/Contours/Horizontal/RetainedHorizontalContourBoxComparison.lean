@@ -28,9 +28,9 @@ open RetainedHorizontalContourEulerComparison (horizontalIntegral horizontalPole
 variable {n : ℕ}
 
 /-- On the part of the selected horizontal edge inside the certified
-right box, the original grid supplies the analytic margin. The remaining
-Taylor precision condition uses the same comparison cost as on the
-certified rectangle. -/
+right box, the original grid supplies the analytic margin. The Taylor error
+then keeps the polynomial nonzero on that segment, without a separate
+root clearance test. -/
 theorem retained_horizontal_comparison_on_box_part (q ordinal J k L H D : PTm n) (e : Fin n → ℕ)
     [NeZero (termValue q e)] (χ : DirichletCharacter ℂ (termValue q e)) (hχ : χ ≠ 1)
     (hrows : let T := entry (block q) ordinal
@@ -40,10 +40,7 @@ theorem retained_horizontal_comparison_on_box_part (q ordinal J k L H D : PTm n)
     (hHEIGHT : termValue H e ≤ termValue J e+8)
     (cert : let T := entry (block q) ordinal
       GridCertified (sndT T) q (fstT T) J L H D e)
-    (c t η : ℝ) (hc₂ : c ≤ 2) (ht₀ : t ≠ 0) (htH : |t| ≤ termValue H e) (hη : 0 < η)
-    (hsep : let T := entry (block q) ordinal
-      let R := roots (sndT T) q (fstT T) J k
-      ∀ i < termValue (length R) e, η ≤ |t-(readGaussian (entry R (num i)) e).im|)
+    (c t : ℝ) (hc₂ : c ≤ 2) (ht₀ : t ≠ 0) (htH : |t| ≤ termValue H e)
     (hsmall : (1/2 : ℝ)^(termValue k e) ≤ 1/(4*(termValue D e : ℝ))) :
     let T := entry (block q) ordinal
     let R := roots (sndT T) q (fstT T) J k
@@ -64,17 +61,15 @@ theorem retained_horizontal_comparison_on_box_part (q ordinal J k L H D : PTm n)
   have hε : ε ≤ μ/2 := hsmall.trans_eq (by dsimp only [μ,d]; ring)
   have hc' : c' ≤ 2 := max_le hc₂ (cutoff_lt_two _ hL).le
   have hc₀ : 1/32 ≤ c' := by
-    have low : (1/2 : ℝ) ≤ left (termValue L e) := by
-      unfold left
-      exact le_add_of_nonneg_right (by positivity)
-    exact (by norm_num : (1/32 : ℝ) ≤ 1/2).trans (low.trans (le_max_right _ _))
+    exact (by norm_num : (1/32 : ℝ) ≤ 1/2).trans
+      ((ComplexQuarticBoxCover.half_le_left _).trans (le_max_right _ _))
   have htJ : |t| ≤ (termValue J e : ℝ)+8 := htH.trans (by exact_mod_cast hHEIGHT)
   have hF (x : ℝ) (hx : x ∈ Icc c' 2) : μ ≤ ‖χ.LFunction ⟨x,t⟩‖ := by
     have hxB : InBox (termValue L e) (termValue H e) ⟨x,t⟩ :=
       ⟨(le_max_right c (left (termValue L e))).trans hx.1,hx.2.trans (by norm_num),htH⟩
     exact LFunction_box_margin C q ord J L H D e χ hχ hrows.1 hrows.2 hL hD hHEIGHT cert hxB
   have err := retained_horizontal_comparison_of_margin q ordinal J k e χ hχ hrows hk
-    y h hy hh c' t η μ hc₀ hc' ht₀ htJ hη hsep hμ hε hF
+    y h hy hh c' t μ hc₀ hc' ht₀ htJ hμ hε hF
   refine err.trans_eq ?_
   dsimp only [μ,d]
   simp only [comparisonCost,Nat.cast_add,Nat.cast_mul,Nat.cast_pow,Nat.cast_ofNat]

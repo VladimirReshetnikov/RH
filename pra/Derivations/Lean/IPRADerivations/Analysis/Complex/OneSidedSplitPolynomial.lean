@@ -54,6 +54,18 @@ theorem split_logDeriv {ι : Type*} (s : Finset ι) (α : ι → ℂ) (leading z
       (fun i _ => by fun_prop)]
   exact Finset.sum_congr rfl fun i _ => by simp [logDeriv_apply, one_div]
 
+/-- At a point where the polynomial is nonzero, neither its leading coefficient
+nor any of the affine factors vanishes. -/
+theorem split_logDeriv_of_eval_ne_zero {ι : Type*} {s : Finset ι} {α : ι → ℂ} {lead z : ℂ}
+    (hz : (splitPolynomial s α lead).eval z ≠ 0) :
+    logDeriv (fun w => (splitPolynomial s α lead).eval w) z =
+      ∑ i ∈ s, (z-α i)⁻¹ := by
+  refine split_logDeriv s α lead z (leading_ne_zero_of_eval_ne_zero hz) ?_
+  intro i hi he
+  apply hz
+  rw [eval_splitPolynomial, Finset.prod_eq_zero hi (sub_eq_zero.2 he)]
+  simp
+
 /-- A selected affine factor with the same norm as the original factor on the circle. -/
 noncomputable def reflected (c : ℂ) (R : ℝ) (a z : ℂ) : ℂ :=
   ((R : ℂ)^2 - conj (a-c)*(z-c))/(R : ℂ)

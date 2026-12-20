@@ -1,4 +1,5 @@
 import IPRADerivations.Analysis.Complex.Contours.OneSidedHorizontalError
+import IPRADerivations.Analysis.Integration.IntervalBounds
 import IPRADerivations.AnalyticNumberTheory.Perron.OneSidedPerronInversion
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.NumberTheory.LSeries.DirichletContinuation
@@ -27,15 +28,11 @@ kernel on a finite segment of the Euler line. -/
 theorem norm_euler_weighted_integral_le {y Y h T ε : ℝ} (hy : 0 < y) (hh : 0 < h)
     (hY : Y = y+h) (hT : 0 ≤ T) (F : ℝ → ℂ) (hF : ∀ t, |t| ≤ T → ‖F t‖ ≤ ε) :
     ‖∫ t in -T..T, F t * smoothingKernel y Y h (eulerPoint t)‖ ≤ ε*Y^2*(2*T) := by
-  have hpoint (t : ℝ) (ht : t ∈ Ι (-T) T) :
-      ‖F t * smoothingKernel y Y h (eulerPoint t)‖ ≤ ε*Y^2 := by
-    rw [uIoc_of_le (neg_le_self hT)] at ht
-    have htF := hF t (abs_le.2 ⟨ht.1.le, ht.2⟩)
-    rw [norm_mul]
-    exact mul_le_mul htF (norm_smoothingKernel_le_right hy hh hY (eulerPoint_re t))
-      (norm_nonneg _) ((norm_nonneg _).trans htF)
-  refine (intervalIntegral.norm_integral_le_of_norm_le_const hpoint).trans_eq ?_
-  rw [abs_of_nonneg (sub_nonneg.2 (neg_le_self hT)), sub_neg_eq_add, two_mul]
+  refine (LeanProofs.IPRA.Analysis.norm_integral_mul_le_of_bounds (neg_le_self hT) F
+    (fun t => smoothingKernel y Y h (eulerPoint t))
+    (fun t ht => hF t (abs_le.2 ht))
+    (fun t _ => norm_smoothingKernel_le_right hy hh hY (eulerPoint_re t))).trans_eq ?_
+  rw [sub_neg_eq_add, two_mul]
 
 /-- The scalar inverse kernel used in the ramp calculation. -/
 noncomputable def inverseKernel (x t : ℝ) : ℂ :=

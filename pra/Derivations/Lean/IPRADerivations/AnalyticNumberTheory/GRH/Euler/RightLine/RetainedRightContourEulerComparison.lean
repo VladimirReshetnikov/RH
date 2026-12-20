@@ -21,7 +21,7 @@ open NonprincipalExponentCoefficient (TableMatches)
 open NonprincipalExponentTaylorSplit (roots leading reportRoots reportPolynomial)
 open NonprincipalExponentTaylorDiskError (reportPolynomial_error)
 open OneSidedPerronInversion (eulerPoint eulerPoint_re)
-open OneSidedSplitPolynomial (splitPolynomial eval_splitPolynomial split_logDeriv)
+open OneSidedSplitPolynomial (splitPolynomial split_logDeriv_of_eval_ne_zero)
 open QuarticTaylorDiskProgram (translated translated_length)
 open QuarticTaylorReturnedFactors (read_translated_entry)
 open QuarticTaylorCoefficientReading (eval_anchor)
@@ -69,17 +69,10 @@ theorem pole_sum_eq_quotient (q ordinal J k : PTm n) (e : Fin n → ℕ) (t : �
   let l := readGaussian (leading (sndT T) q (fstT T) J k) e
   have hP : P = splitPolynomial ids α l :=
     reportPolynomial_translated (sndT T) q (fstT T) J k e
-  have hl : l ≠ 0 := by
-    intro hl
-    apply hne
-    change P.eval _ = 0
-    rw [hP,eval_splitPolynomial,hl,MulZeroClass.zero_mul]
-  have hr : ∀ i ∈ ids, eulerPoint t ≠ α i := by
-    intro i hi he
-    apply hne
-    change P.eval _ = 0
-    rw [hP,eval_splitPolynomial,Finset.prod_eq_zero hi (sub_eq_zero.2 he),MulZeroClass.mul_zero]
-  have hid := split_logDeriv ids α l (eulerPoint t) hl hr
+  have hp : (splitPolynomial ids α l).eval (eulerPoint t) ≠ 0 := by
+    rw [← hP]
+    exact hne
+  have hid := split_logDeriv_of_eval_ne_zero hp
   rw [← hP,logDeriv_apply,Polynomial.deriv] at hid
   exact hid.symm
 
