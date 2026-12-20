@@ -385,6 +385,7 @@ import IPRADerivations.Algebra.PolynomialTranslation
 import IPRADerivations.Algebra.DescentPigeonhole
 import IPRADerivations.Algebra.FiniteAlgebra.BasisEmbedding
 import IPRADerivations.Algebra.FiniteAlgebra.ResidueContributions
+import IPRADerivations.Algebra.FiniteAlgebra.ResidueCoordinateModels
 import IPRADerivations.Algebra.FiniteAlgebra.ResidueProducts
 import IPRADerivations.Algebra.FiniteAlgebra.Packed.PackedMinor
 import IPRADerivations.Algebra.FiniteAlgebra.Packed.PackedProducts
@@ -424,6 +425,7 @@ import IPRADerivations.Algebra.FiniteAlgebra.ResidueAlgebra
 import IPRADerivations.Algebra.FiniteAlgebra.ResidueFoldLinearity
 import IPRADerivations.Algebra.FiniteAlgebra.ResidueUnitFold
 import IPRADerivations.Algebra.FiniteAlgebra.ResidueDeterminant
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.LargePowerRemainder
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.PowerRemainder
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.VectorEquation
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.VectorAnnihilator

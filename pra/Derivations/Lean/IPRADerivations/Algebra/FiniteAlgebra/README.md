@@ -14,6 +14,9 @@ vector beyond the retained coordinates has the zero code.
 [FullResidueKernel](FullResidueKernel.lean) gives the exact coordinate
 quotient of two vectors that agree after full-width reduction.
 
+[ResidueCoordinateModels](ResidueCoordinateModels.lean) characterizes
+zero vectors by their entries at indices named by terms.
+
 [ResidueContributions](ResidueContributions.lean) finds a term naming a
 nonzero summand whenever a coordinate of the weighted sum is nonzero
 at a point of a PRA model.
