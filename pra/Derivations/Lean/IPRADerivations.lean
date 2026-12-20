@@ -22619,6 +22619,7 @@ import IPRADerivations.Foundations.NegativeTranslation
 import IPRADerivations.Foundations.ModelCompleteness
 import IPRADerivations.Foundations.DerivationExistence
 import IPRADerivations.Foundations.ModelCriteria
+import IPRADerivations.Foundations.GeneratedModels.BoundedConnectives
 import IPRADerivations.Foundations.GeneratedModels.ScaledSums
 import IPRADerivations.Foundations.GeneratedModels.TermInduction
 import IPRADerivations.Foundations.GeneratedModels.Derivations
