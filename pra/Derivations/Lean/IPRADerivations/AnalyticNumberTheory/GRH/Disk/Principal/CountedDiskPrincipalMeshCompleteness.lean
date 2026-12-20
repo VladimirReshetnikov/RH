@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussianNormSquare
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Principal.CountedDiskPrincipalMeshBudget
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Principal.CountedDiskPrincipalAnalyticClearance
 
@@ -14,8 +15,8 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms naturalTerms_sound)
 open StandardArithmetic (eval_add eval_mul eval_monus eval_pw eval_two holds_le)
-open StandardGaussian (readGaussian readInteger_nat)
-open StandardGaussianCoefficientError (read_qsub read_rationalLE_iff)
+open StandardGaussian (readGaussian)
+open StandardGaussianCoefficientError (read_qsub)
 open StandardGaussianFiniteFolds (eval_numeral read_evaluate)
 open CountedDiskPrincipalAnalyticClearance (norm_of_bound holds_inst_numeral)
 open CountedDiskPrincipalClearanceGrid (certificateBit certificate_bit mesh reportCertificateBit)
@@ -30,7 +31,7 @@ open CountedGridResolutionTerm (read_majorantT)
 open GaussianCoefficientNameBounds (unit)
 open GaussianRationalHorner (evaluate subst_evaluate)
 open GaussianRationalLowerBounds (lower subst_lower)
-open GaussianRationalMetric (bounded distanceBounded squaredTolerance subst_bounded subst_distanceBounded)
+open GaussianRationalMetric (bounded distanceBounded subst_bounded subst_distanceBounded)
 open GaussianRationalSquareGrid (grid subst_grid)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
@@ -38,7 +39,7 @@ open PrincipalRightBoxGrid (vertex)
 open PrincipalTaylorNearbyDiskError (computed_error nearbyRadius)
 open PrincipalTaylorPrescribedBudget (majorantBits)
 open PrincipalTaylorSplit (source)
-open QuadraticRightBoxGrid (centeredVertex read_centeredVertex read_normSquare read_normalize)
+open QuadraticRightBoxGrid (centeredVertex read_centeredVertex)
 open QuarticTaylorApproximation (anchor anchor_ge)
 open PrincipalTaylorComputedApproximation (computedApproximant)
 open QuarticTaylorBudgets (read_binaryLength)
@@ -54,17 +55,6 @@ private theorem read_mesh_exponent (q J L : PTm n) (e : Fin n → ℕ) :
       PrincipalNearbyAnalyticMargin.meshExponent (termValue q e) (termValue L e) (termValue J e+8) := by
   simp only [meshExponent,PrincipalNearbyAnalyticMargin.meshExponent,majorantBits,eval_mul,eval_add,
     read_binaryLength,eval_two,eval_numeral,read_majorantT]
-
-private theorem lower_of_norm (p A B : PTm n) (e : Fin n → ℕ)
-    (hB : 0 < termValue B e)
-    (h : (termValue A e : ℝ)/(termValue B e : ℝ) ≤ ‖readGaussian p e‖) :
-    naturalTerms.Holds (lower p A B) e := by
-  change naturalTerms.Holds (RationalArgmin.rationalLE
-    (squaredTolerance A B) (QuadraticRightBoxGrid.normSquare p)) e
-  rw [read_rationalLE_iff, read_normSquare, squaredTolerance,
-    read_normalize _ _ _ (by rw [eval_mul]; exact Nat.mul_pos hB hB), readInteger_nat, eval_mul, eval_mul]
-  push_cast
-  simpa only [pow_two, div_mul_div_comm] using (sq_le_sq₀ (by positivity) (norm_nonneg _)).2 h
 
 /-- The unchanged source supplies the mesh test and the stronger
 lower norm needed to transfer to the object raw observation. -/
@@ -124,7 +114,7 @@ theorem tested_node_margins (q J L S H i j u : PTm n) (e : Fin n → ℕ)
   simp only [eval_mul,eval_numeral,Nat.cast_mul,Nat.cast_ofNat] at nearby
   have close : ‖z-z₀‖ ≤ 31/(1024*(termValue L e : ℝ)) := by
     rw [norm_sub_rev, show z₀-z = z₀-(A : ℂ)-readGaussian y e by dsimp [z]; ring]; exact nearby
-  letI : NeZero (termValue q e) := ⟨hq.ne'⟩
+  let : NeZero (termValue q e) := ⟨hq.ne'⟩
   let E := PrincipalNearbyAnalyticMargin.meshExponent (termValue q e) (termValue L e) (termValue J e+8)
   have margin := PrincipalNearbyAnalyticMargin.principal_mesh_margin (termValue q e) (termValue L e)
     (termValue J e+8) hL hnz hz₀ close
@@ -147,10 +137,10 @@ theorem tested_node_margins (q J L S H i j u : PTm n) (e : Fin n → ℕ)
   have den₂ : termValue (unit (meshExponent q J L+two)) e = 2^(E+2) := by
     simp only [unit,eval_pw,eval_two,eval_add,read_mesh_exponent,E]
   constructor
-  · refine lower_of_norm _ _ _ e (by rw [hd]; positivity) ?_
+  · refine (StandardGaussianNormSquare.read_lower_iff _ _ _ e (by rw [hd]; positivity)).mpr ?_
     rw [read_evaluate,PrincipalTaylorDiskError.source_eval,eval_numeral,hd,Nat.cast_pow, div_eq_mul_inv, ← inv_pow]
     norm_num [one_div] at approx hpaid ⊢; linarith only [margin,approx,tri,hpaid]
-  · refine lower_of_norm _ _ _ e (by rw [den₂]; positivity) ?_
+  · refine (StandardGaussianNormSquare.read_lower_iff _ _ _ e (by rw [den₂]; positivity)).mpr ?_
     rw [read_evaluate,PrincipalTaylorDiskError.source_eval,eval_numeral,den₂,Nat.cast_pow, pow_add]
     norm_num [div_eq_mul_inv, mul_inv_rev, one_div, ← inv_pow] at approx hpaid ⊢
     have half : (1/2 : ℝ)^E ≤ ‖LFunctionTrivChar₁ (termValue q e) z‖ := by

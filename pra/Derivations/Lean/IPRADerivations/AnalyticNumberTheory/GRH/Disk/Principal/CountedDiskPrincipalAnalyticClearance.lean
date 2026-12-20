@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussianNormSquare
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Principal.CountedDiskPrincipalRootSeparation
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Bounds.PrincipalNearbyAnalyticMargin
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Taylor.PrincipalTaylorNearbyDiskError
@@ -15,15 +16,15 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms naturalTerms_sound)
 open StandardArithmetic (eval_add eval_mul eval_monus eval_succ holds_le)
-open StandardGaussian (readGaussian readInteger_nat)
+open StandardGaussian (readGaussian)
 open StandardGaussianFiniteFolds (read_evaluate eval_numeral read_eq_of_value_eq read_qzero)
-open StandardGaussianCoefficientError (read_rationalLE_iff read_qsub)
-open QuadraticRightBoxGrid (read_centeredVertex read_normSquare read_normalize)
+open StandardGaussianCoefficientError (read_qsub)
+open QuadraticRightBoxGrid (read_centeredVertex)
 open QuarticTaylorApproximation (anchor anchor_ge)
 open QuarticTaylorCoefficientReading (eval_anchor)
 open GaussianCoefficientNameBounds (unit)
 open GaussianRationalHorner (evaluate qzero subst_evaluate subst_qzero)
-open GaussianRationalMetric (bounded distanceBounded squaredTolerance subst_qsub subst_bounded)
+open GaussianRationalMetric (bounded distanceBounded subst_qsub subst_bounded)
 open CountedDiskPrincipalBoundaryGeometry (chart_query_radius)
 open CountedDiskPrincipalTaylorChart (vertexCenter vertexQuery)
 open CountedDiskRetainedTaylorChart (chartPoint)
@@ -72,16 +73,7 @@ theorem stronger_than_nearby_exponent (q J L : PTm n) (e : Fin n → ℕ) (hL : 
   have h := Nat.mul_le_mul_left β (show 13+11*(γ+4) ≤ 2*(13+11*γ) by omega)
   rw [Nat.mul_left_comm β 2] at h; omega
 
-theorem norm_of_bound (p A B : PTm n) (e : Fin n → ℕ)
-    (hB : 0 < termValue B e) (h : naturalTerms.Holds (bounded p A B) e) :
-    ‖readGaussian p e‖ ≤ (termValue A e : ℝ)/(termValue B e : ℝ) := by
-  change naturalTerms.Holds (RationalArgmin.rationalLE
-    (QuadraticRightBoxGrid.normSquare p) (squaredTolerance A B)) e at h
-  rw [read_rationalLE_iff,read_normSquare,squaredTolerance,
-    read_normalize _ _ _ (by rw [eval_mul]; exact Nat.mul_pos hB hB),readInteger_nat,eval_mul,eval_mul] at h
-  push_cast at h
-  refine (sq_le_sq₀ (norm_nonneg _) (by positivity)).1 ?_
-  rw [div_pow]; simpa only [pow_two] using h
+export StandardGaussianNormSquare (norm_of_bound)
 
 private theorem holds_equal_one (p : PTm n) (e : Fin n → ℕ) :
     naturalTerms.Holds (p ≐ one) e ↔ termValue p e = 1 := Iff.rfl
@@ -104,7 +96,7 @@ theorem report_polynomial_nonzero (q J L : PTm n) (e : Fin n → ℕ)
     (hnz : letI : NeZero (termValue q e) := ⟨hq.ne'⟩
       ∀ w, InWiderBox (termValue L e) (termValue J e+8) w → LFunctionTrivChar₁ (termValue q e) w ≠ 0) :
     (reportPolynomial q J (reportSplitStage q J L) e).eval z ≠ 0 := by
-  letI : NeZero (termValue q e) := ⟨hq.ne'⟩
+  let : NeZero (termValue q e) := ⟨hq.ne'⟩
   have hm := principal_margin (termValue q e) (termValue L e) (termValue J e+8) hL hnz hz₀ hnear
   have he := report_error q J (reportSplitStage q J L) e hq (by rw [read_split_stage]; omega) hdisk
   have less : (1/2 : ℝ)^(2*termValue (reportSplitStage q J L) e+1) <

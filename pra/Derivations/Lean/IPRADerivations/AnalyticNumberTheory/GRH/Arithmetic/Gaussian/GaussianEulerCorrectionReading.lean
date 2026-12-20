@@ -1,6 +1,7 @@
+import IPRADerivations.Foundations.StandardModel.StandardEuclideanReading
 import IPRADerivations.Analysis.Complex.SplitPolynomialPerturbation
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Gaussian.GaussianEulerCorrectionUnitSamples
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.QuadraticRightBoxGrid
+import IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussianNormSquare
 import IPRADerivations.AnalyticNumberTheory.Zeta.RegularizedProductMargin
 import IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussianCoefficientError
 
@@ -24,11 +25,11 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue natural
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open StandardArithmetic
 open StandardEuclideanReading (eval_eqb)
-open StandardGaussian (readGaussian readGaussian_congr readInteger_nat read_qone)
+open StandardGaussian (readGaussian readGaussian_congr read_qone)
 open StandardGaussianFiniteFolds (eval_numeral read_product read_eq_of_value_eq)
-open StandardGaussianCoefficientError (read_qsub read_rationalLE_iff)
-open QuadraticRightBoxGrid (normSquare read_normSquare read_normalize)
-open GaussianRationalMetric (bounded squaredTolerance)
+open StandardGaussianCoefficientError (read_qsub)
+open StandardGaussianNormSquare (read_bounded_iff)
+open GaussianRationalMetric (bounded)
 open GaussianEulerCorrectionUnitSamples
   (unitSample unit_sample_of_bound unitSamples unit_samples_at unitCorrection)
 open GaussianEulerCorrection
@@ -132,13 +133,9 @@ theorem regularized_change_level_error {q : ℕ} [NeZero q] (χ : DirichletChara
 private theorem read_unit_sample_of_bound (x : PTm n) (a : Fin n → ℕ)
     (hx : ‖readGaussian x a‖ ≤ 1) : readGaussian (unitSample x) a = readGaussian x a := by
   have guard : naturalTerms.Holds (bounded x one one) a := by
-    change naturalTerms.Holds (RationalArgmin.rationalLE (normSquare x) (squaredTolerance one one)) a
-    rw [read_rationalLE_iff, read_normSquare, squaredTolerance,
-      read_normalize _ _ _ (show 0 < termValue (one * one : PTm n) a from Nat.one_pos), readInteger_nat]
-    have ev : termValue (one * one : PTm n) a = 1 := by rw [eval_mul]; rfl
-    rw [ev]
-    norm_num
-    nlinarith only [hx, norm_nonneg (readGaussian x a)]
+    apply (read_bounded_iff x one one a Nat.one_pos).mpr
+    change ‖readGaussian x a‖ ≤ ((1 : ℕ) : ℝ) / ((1 : ℕ) : ℝ)
+    simpa using hx
   exact read_eq_of_value_eq a (eval_eq_single a guard (unit_sample_of_bound x Prf.hyp0))
 
 private theorem read_unit_samples_of_bound (Q Z : PTm n) (a : Fin n → ℕ) (p : ℕ)

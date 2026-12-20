@@ -1,4 +1,4 @@
-import IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussianCoefficientError
+import IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussianNormSquare
 import IPRADerivations.AnalyticNumberTheory.Zeta.PrincipalRightBoxGrid
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.QuadraticTaylorScheduledTable
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.QuarticSplitLogDerivative
@@ -18,13 +18,12 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.QuadraticRightBoxGrid
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms naturalTerms_sound)
+open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms)
 open StandardArithmetic
-open StandardGaussian (readGaussian readRational readInteger readInteger_nat read_represented_model
-  readRational_congr)
+open StandardGaussian (readGaussian readInteger)
+open StandardGaussianNormSquare (read_normalized_pair)
 open StandardGaussianFiniteFolds (eval_numeral)
-open StandardGaussianCoefficientError (read_add read_multiply read_rationalLE_iff)
-open RationalIntegerNormalization (normalize normalize_preserves_value)
+open RationalIntegerNormalization (normalize)
 open RationalArgmin (rationalLE)
 open QuarticTaylorApproximation (anchor)
 open QuadraticCharacterReading (character character_ne_principal)
@@ -42,10 +41,7 @@ def centeredVertex (J S H i j : PTm n) : PTm n :=
   pairT (normalize (⟨i,S*QuarticTaylorCoefficientProgram.anchor J⟩ : ZT n) S)
     (normalize (⟨j,S*H⟩ : ZT n) S)
 
-def normSquare (z : PTm n) : PTm n :=
-  RationalArithmetic.add
-    (RationalArithmetic.multiply (fstT z) (fstT z))
-    (RationalArithmetic.multiply (sndT z) (sndT z))
+export StandardGaussianNormSquare (normSquare read_normalize read_normSquare read_vertexGuard_iff)
 
 /-- A single bounded test on the output of the actual coefficient table. -/
 def vertexGuard (q J k D S H i j : PTm n) : Fm PTm n :=
@@ -60,46 +56,16 @@ def GridCertified (q J L H D : ℕ) : Prop :=
     naturalTerms.Holds (vertexGuard (num q) (num J) (num (comparisonPrecision q J D 0))
       (num D) (num S) (num H) (num i.val) (num j.val)) (Fin.elim0 : Fin 0 → ℕ)
 
-theorem read_normalize (a : ZT n) (S : PTm n) (e : Fin n → ℕ) (hS : 0 < termValue S e) :
-    readRational (normalize a S) e = readInteger a e / (termValue S e : ℝ) := by
-  have h := normalize_preserves_value (Γ := [le one S]) a S Prf.hyp0
-  have hp : naturalTerms.Holds (le one S) e := (holds_le _ _ e).2 (by change 1 ≤ termValue S e; omega)
-  exact read_represented_model _ _ _ e (naturalTerms_sound h e (by simpa using hp)) hS
-
 theorem read_centeredVertex (J S H i j : PTm n) (e : Fin n → ℕ) (hS : 0 < termValue S e) :
     readGaussian (centeredVertex J S H i j) e =
       vertex (termValue S e) (termValue H e) (termValue i e) (termValue j e) -
         (anchor (termValue J e) : ℂ) := by
-  have hSn : (termValue S e : ℝ) ≠ 0 := by exact_mod_cast hS.ne'
-  apply Complex.ext
-  · change readRational (fstT (centeredVertex J S H i j)) e = _
-    rw [centeredVertex,readRational_congr e (fst_pair _ _),read_normalize _ _ _ hS]
-    simp only [readInteger,eval_mul,QuarticTaylorCoefficientReading.eval_anchor,Complex.sub_re,
-      vertex,Complex.natCast_re,Nat.cast_mul]
-    rw [sub_div,mul_div_cancel_left₀ _ hSn]
-  · change readRational (sndT (centeredVertex J S H i j)) e = _
-    rw [centeredVertex,readRational_congr e (snd_pair _ _),read_normalize _ _ _ hS]
-    simp only [readInteger,eval_mul,Complex.sub_im,vertex,Complex.natCast_im,Nat.cast_mul,sub_zero]
-    rw [sub_div,mul_div_cancel_left₀ _ hSn]
-
-theorem read_normSquare (v : PTm n) (e : Fin n → ℕ) :
-    readRational (normSquare v) e = ‖readGaussian v e‖^2 := by
-  rw [normSquare,read_add,read_multiply,read_multiply,Complex.sq_norm]
-  change _ = readRational (fstT v) e*readRational (fstT v) e+
-    readRational (sndT v) e*readRational (sndT v) e
-  rfl
-
-theorem read_vertexGuard_iff (v D : PTm n) (e : Fin n → ℕ) (hD : 0 < termValue D e) :
-    naturalTerms.Holds (rationalLE (normalize (ZT.ofNat one) (D*D)) (normSquare v)) e ↔
-      1/(termValue D e : ℝ) ≤ ‖readGaussian v e‖ := by
-  have hd : 0 < termValue (D*D) e := by rw [eval_mul]; exact Nat.mul_pos hD hD
-  have hOne : termValue (one : PTm n) e = 1 := rfl
-  rw [read_rationalLE_iff,read_normalize _ _ _ hd,readInteger_nat,read_normSquare,
-    hOne,eval_mul,Nat.cast_one,Nat.cast_mul]
-  have hsq : (1/(termValue D e : ℝ))^2 = 1/((termValue D e : ℝ)*termValue D e) := by
-    rw [div_pow,one_pow,pow_two]
-  rw [← hsq]
-  exact ⟨fun h => le_of_sq_le_sq h (by positivity),fun h => pow_le_pow_left₀ (by positivity) h _⟩
+  rw [centeredVertex, read_normalized_pair _ _ S e hS]
+  have hSn : (termValue S e : ℝ) ≠ 0 := Nat.cast_ne_zero.2 hS.ne'
+  apply Complex.ext <;>
+    simp only [readInteger, eval_mul, QuarticTaylorCoefficientReading.eval_anchor, vertex,
+      Complex.sub_re, Complex.sub_im, Complex.natCast_re, Complex.natCast_im, Nat.cast_mul,
+      _root_.sub_zero, sub_div, mul_div_cancel_left₀ _ hSn]
 
 theorem vertex_margin (q J k D S H i j : ℕ) (hD : 0 < D) (hS : 0 < S)
     (hc : naturalTerms.Holds (vertexGuard (num q) (num J) (num k) (num D)

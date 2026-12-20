@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Nonprincipal.Taylor.NonprincipalExponentCoefficient
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.QuadraticRightBoxGrid
+import IPRADerivations.AnalyticNumberTheory.Zeta.PrincipalRightBoxGrid
+import IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussianNormSquare
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.HarmonicLogReading
 import IPRADerivations.Analysis.Exponential.Estimates.GaussianRationalExponentialTail
 
@@ -21,10 +22,10 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue natural
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open StandardArithmetic (eval_add eval_mul eval_rem eval_zero eval_eq_single holds_lt)
 open StandardGaussianFiniteFolds (eval_numeral read_eq_of_value_eq)
-open StandardGaussian (readGaussian readGaussian_congr readRational readRational_congr readInteger)
+open StandardGaussian (readGaussian readGaussian_congr readInteger)
 open ComplexPhaseReading (read_qmul read_scalar_cutoff_error)
 open RationalIntegerNormalization (normalize)
-open QuadraticRightBoxGrid (read_normalize)
+open StandardGaussianNormSquare (read_normalized_pair)
 open PrincipalRightBoxGrid (vertex)
 open NonprincipalExponentCoefficient (valueRow valueTable_entry TableMatches read_valueTable_error)
 open GaussianRationalHorner (qmul qmul_canonical canonical)
@@ -80,14 +81,12 @@ theorem sample_canonical (C q h s N S H i j : PTm n) :
 theorem read_negativeVertex (S H i j : PTm n) (e : Fin n → ℕ) (hS : 0 < termValue S e) :
     readGaussian (negativeVertex S H i j) e =
       -vertex (termValue S e) (termValue H e) (termValue i e) (termValue j e) := by
-  apply Complex.ext
-  · change readRational (fstT (negativeVertex S H i j)) e = _
-    rw [negativeVertex, readRational_congr e (fst_pair _ _), read_normalize _ _ e hS]
-    simp only [readInteger, eval_zero, Complex.neg_re, vertex, Nat.cast_zero, _root_.zero_sub, _root_.neg_div]
-  · change readRational (sndT (negativeVertex S H i j)) e = _
-    rw [negativeVertex, readRational_congr e (snd_pair _ _), read_normalize _ _ e hS]
-    simp only [readInteger, eval_mul, Nat.cast_mul, Complex.neg_im, vertex]
-    rw [sub_div, mul_div_cancel_left₀ _ (Nat.cast_ne_zero.2 hS.ne')]; ring
+  rw [negativeVertex, read_normalized_pair _ _ S e hS]
+  have hSn : (termValue S e : ℝ) ≠ 0 := Nat.cast_ne_zero.2 hS.ne'
+  apply Complex.ext <;>
+    simp only [readInteger, eval_zero, eval_mul, vertex, Complex.neg_re, Complex.neg_im,
+      Nat.cast_zero, Nat.cast_mul, _root_.zero_sub, _root_.neg_div, _root_.neg_sub,
+      sub_div, mul_div_cancel_left₀ _ hSn]
 
 private theorem vertex_bounds {S H i j : ℕ} (hS : 0 < S) (hi : i ≤ 4*S) (hj : j ≤ 2*H*S) :
     0 ≤ (vertex S H i j).re ∧ ‖vertex S H i j‖ ≤ (H : ℝ)+4 := by
