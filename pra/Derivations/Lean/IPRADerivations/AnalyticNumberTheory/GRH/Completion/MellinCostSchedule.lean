@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.StageOneOverlapClassSum
+import IPRADerivations.AnalyticNumberTheory.Riemann.ProductBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.MellinBridgeTail
 import IPRADerivations.Analysis.Polynomials.RootFinding.Adequacy.GaussianRootScheduleOrder
 
@@ -46,14 +47,8 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- `2^t ≤ M` gives `t ≤ binaryLength M`. -/
 theorem le_binary_length (t M : PTm n) (h : Γ ⊢[PRAAx] le (unit t) M) :
-    Γ ⊢[PRAAx] le t (binaryLength M) := by
-  ipra_rcases lt_or_le (binaryLength M) t as hlt | hge with [h]
-  · refine le_lt_absurd _ (le_trans (unit_monotone hlt) (le_trans h (binary_length_correct M).andE₁))
-      (le_congr (.eqRefl _) (pw_succ two (binaryLength M)).eqSymm ?_)
-    have hm := unit_positive (Γ := lt (binaryLength M) t :: Γ) (binaryLength M)
-    dsimp only [unit] at hm
-    ipra_le!
-  · exact hge
+    Γ ⊢[PRAAx] le t (binaryLength M) :=
+  le_of_pw_two_le (le_trans h (binary_length_correct M).andE₁)
 
 /-- `e·2^k ≤ 2^{bl(e)+k}`. -/
 theorem pays (e k : PTm n) : Γ ⊢[PRAAx] le (e*unit k) (unit (binaryLength e+k)) :=

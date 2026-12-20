@@ -39,7 +39,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianExponentialReference (unit_monotone)
-open GaussianRootSchedule (binaryLength binary_length_minimal)
+open GaussianRootSchedule (binaryLength binary_length_double)
 open GaussianRootScheduleOrder (binary_length_le_of_le_pow)
 open RawCharacterFractionalLogWeight (stride)
 open RawCharacterFractionalLogTail (stage strideBudget)
@@ -144,18 +144,8 @@ theorem cutoff_two (r b : PTm n) (hb : Γ ⊢[PRAAx] le one b) : Γ ⊢[PRAAx] l
 
 /-- `2^{binaryLength a} ≤ 2a` for `a ≥ 1`. -/
 theorem unit_length_double (a : PTm n) (ha : Γ ⊢[PRAAx] le one a) :
-    Γ ⊢[PRAAx] le (unit (binaryLength a)) (two*a) := by
-  ipra_rcases zero_or_succ (binaryLength a) as h0 | hs with [ha]
-  · unfold unit
-    ipra_rw [h0, pw_zero two]
-    ipra_le! with [ha]
-  · let k := pred (binaryLength a)
-    have small : (binaryLength a ≐ succ k) :: Γ ⊢[PRAAx] lt (pw two k) a :=
-      .orE (lt_or_le (pw two k) a) Prf.hyp0
-        (.botE _ (.impE (binary_length_minimal a k (le_congr (.eqRefl _) hs.eqSymm (le_refl (succ k))).wk) Prf.hyp0))
-    unfold unit
-    ipra_rw [hs, pw_succ two k]
-    ipra_le! with [small]
+    Γ ⊢[PRAAx] le (unit (binaryLength a)) (two*a) :=
+  binary_length_double a ha
 
 private theorem square_room {u X ur l B sc lg : PTm n} (hu : Γ ⊢[PRAAx] le u (two*X))
     (hl : Γ ⊢[PRAAx] le one l) (hB : Γ ⊢[PRAAx] le one B) (hsc : Γ ⊢[PRAAx] le one sc) :

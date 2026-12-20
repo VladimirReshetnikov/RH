@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.DensityUpperCap
+import IPRADerivations.AnalyticNumberTheory.Riemann.ProductBounds
 import IPRADerivations.Analysis.Polynomials.RootFinding.Adequacy.GaussianRootSchedule
 import IPRADerivations.Analysis.Polynomials.RootFinding.Descent.Monic.GaussianMonicResidualRadius
 import IPRADerivations.Core.OrderTactics
@@ -46,7 +47,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.DecayCapSum
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianRootSchedule (binaryLength binary_length_correct binary_length_minimal subst_binaryLength)
+open GaussianRootSchedule (binaryLength binary_length_correct subst_binaryLength)
 open GaussianRationalFiniteSum (sum subst_sum)
 open GaussianRationalMetric (bounded)
 open GaussianRationalReciprocal (bound_congr bounded_sum)
@@ -102,22 +103,13 @@ theorem succ_le_double (P : PTm n) (hP : Γ ⊢[PRAAx] le one P) : Γ ⊢[PRAAx]
 
 /-- `2^V ≤ a` gives `V ≤ binaryLength(a)`. -/
 theorem binary_length_above (a V : PTm n) (ha : Γ ⊢[PRAAx] le (pw two V) a) :
-    Γ ⊢[PRAAx] le V (binaryLength a) := by
-  ipra_cases (lt_or_le (binaryLength a) V) as [hlt, hle] with [ha]
-  · exact le_lt_absurd _
-      (le_trans (pw_le_pw_exp Common.one_le_two hlt) (le_trans ha (binary_length_correct a).andE₁))
-      (le_congr (.eqRefl _) (pw_succ two _).eqSymm (succ_le_double _ (pw_one_le Common.one_le_two _)))
-  · exact hle
+    Γ ⊢[PRAAx] le V (binaryLength a) :=
+  le_of_pw_two_le (le_trans ha (binary_length_correct a).andE₁)
 
 /-- `2^(binaryLength a) ≤ 2a` for `a ≥ 1`. -/
 theorem binary_length_double (a : PTm n) (ha : Γ ⊢[PRAAx] le one a) :
-    Γ ⊢[PRAAx] le (pw two (binaryLength a)) (two*a) := by
-  ipra_cases (zero_or_succ (binaryLength a)) as [h0, hs] with [ha]
-  · ipra_rw [h0, pw_zero two]; exact le_trans ha (le_double a)
-  · let k := pred (binaryLength a)
-    ipra_cases (lt_or_le (pw two k) a) as [hlt, hle] with [hs]
-    · ipra_rw [hs, pw_succ two k]; ipra_le 2*sl hlt+2
-    · exact .botE _ ((binary_length_minimal a k (le_congr (.eqRefl _) hs.eqSymm (le_refl (succ k)))).impE hle)
+    Γ ⊢[PRAAx] le (pw two (binaryLength a)) (two*a) :=
+  GaussianRootSchedule.binary_length_double a ha
 
 /-- **The dyadic index** of a node `a` above `2^V`. -/
 def dyadicIndex (a V : PTm n) : PTm n := monus (binaryLength a) V

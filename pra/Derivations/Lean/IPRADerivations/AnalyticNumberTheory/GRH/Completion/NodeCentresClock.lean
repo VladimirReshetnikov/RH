@@ -50,7 +50,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit)
 open GaussianExponentialReference (unit_monotone)
-open GaussianRootSchedule (binaryLength binary_length_minimal)
+open GaussianRootSchedule (binaryLength binary_length_double)
 open GaussianRootScheduleOrder (binary_length_mono)
 open GeneratedExponentTables (count)
 open PrimeRemainderCenterClock (comparisonClock)
@@ -117,16 +117,6 @@ theorem chosen_centre_clock_mono (q J a a' Q Q' K : PTm n) (ha : Γ ⊢[PRAAx] l
 
 /-! ### The payment of a requested precision -/
 
-/-- `2^{bl(A)} ≤ 2A` for `A ≥ 1`. -/
-private theorem length_double (a : PTm n) (ha : Γ ⊢[PRAAx] le one a) :
-    Γ ⊢[PRAAx] le (pw two (binaryLength a)) (two*a) := by
-  ipra_cases (zero_or_succ (binaryLength a)) as [h0, hs] with [ha]
-  · exact le_congr ((congrAp2 powF h0 (.eqRefl two)).eqTrans (pw_zero two)).eqSymm (.eqRefl _) (by ipra_le! with [ha])
-  · let k := pred (binaryLength a)
-    ipra_cases (lt_or_le (pw two k) a) as [hlt, hle] with [hs]
-    · exact le_congr ((congrAp2 powF hs (.eqRefl two)).eqTrans (pw_succ two k)).eqSymm (.eqRefl _) (by ipra_le! with [hlt])
-    · exact .botE _ ((binary_length_minimal a k (le_congr (.eqRefl _) hs.eqSymm (le_refl (succ k)))).impE hle)
-
 /-- **The payment.** If `2^r ≤ a³·Q^{K+1}`, the stored centre stage `centerClock q J a Q K` is at
 least the precision-`r` centre floor `centerClock r q J`. -/
 theorem centre_stage_paid (r q J a Q K : PTm n)
@@ -136,7 +126,7 @@ theorem centre_stage_paid (r q J a Q K : PTm n)
   let C := succ (count q); let L := binaryLength (two*C)
   refine comparison_clock_mono q J _ _ (binary_length_ge_of_unit _ _ (le_trans
     (le_congr (pw_add two r L).eqSymm (.eqRefl _)
-      (mul_le_mul_left (unit r) (length_double (two*C) (by ipra_pos))))
+      (mul_le_mul_left (unit r) (binary_length_double (two*C) (by ipra_pos))))
     (by dsimp only [C, nameCost]; ipra_le! with [mul_le_mul_left (two*(two*succ (count q))) h])))
 
 #print axioms comparison_clock_mono

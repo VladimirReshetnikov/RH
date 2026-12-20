@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Certificates.CountedGridResolutionTerm
+import IPRADerivations.AnalyticNumberTheory.Riemann.ProductBounds
 
 /-! Bit bounds for the original retained report clock, independent of
 the analytic source of the norm margin. -/
@@ -29,16 +30,8 @@ theorem binary_length_le_of_unit (x i : PTm n) (h : Γ ⊢[PRAAx] le x (unit i))
 /-- A dyadic lower bound gives the corresponding lower bound for the
 original bounded binary search. -/
 theorem binary_length_ge_of_unit (x i : PTm n) (h : Γ ⊢[PRAAx] le (unit i) x) :
-    Γ ⊢[PRAAx] le i (binaryLength x) := by
-  refine .orE (lt_or_le (binaryLength x) i) ?_ Prf.hyp0
-  let Δ := lt (binaryLength x) i :: Γ
-  let U := unit (binaryLength x)
-  have hu : Δ ⊢[PRAAx] le one U := by ipra_pos
-  have hps : Δ ⊢[PRAAx] unit (succ (binaryLength x)) ≐ U*two := pw_succ two (binaryLength x)
-  have hle := pw_le_pw_exp Common.one_le_two (Prf.hyp0 : Δ ⊢[PRAAx] lt (binaryLength x) i)
-  have h1 : Δ ⊢[PRAAx] le (unit i) U := by ipra_le! with [h.wk, (binary_length_correct x).andE₁] using [U, unit]
-  have h2 : Δ ⊢[PRAAx] lt U (unit i) := by ipra_le! with [hu, hps, hle] using [U, unit]
-  exact le_lt_absurd _ h1 h2
+    Γ ⊢[PRAAx] le i (binaryLength x) :=
+  le_of_pw_two_le (le_trans h (binary_length_correct x).andE₁)
 
 /-- A sufficient threshold on the literal report length for any
 specified denominator, with no dependence on the observation clock
