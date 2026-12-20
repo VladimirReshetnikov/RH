@@ -2,7 +2,7 @@ import IPRADerivations.Foundations.BoundedInductTactic
 import IPRADerivations.Core.EvalTactics
 import IPRADerivations.Core.OffsetOrder
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalEnergyBudget
-import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalIndependentColumns
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalExceptional
 import IPRADerivations.Foundations.ApproximateWitness
 
@@ -44,8 +44,7 @@ open LeanProofs.IPRA (one two)
 open LeanProofs.IPRA.AlgebraTactics (zt_mul_le_cancel_nat_left)
 open RationalRepresentationOrder (positive_natCode_of_pos nat_ratio_represents
   represents_of_rationalEq zle_of_rationalLE_repr zt_eq_of_rationalEq_repr)
-open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
-open LeanProofs.IPRA.Foundations.BoundedSyntaxInduction (induction_of_formula)
+open RationalIndependentColumns (columnCap subst_columnCap column_cap_at)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open LeanProofs.IPRA.Foundations.ApproximateWitness (argmin subst_argmin argmin_spec argmin_minimal)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
@@ -114,8 +113,8 @@ open RationalMetricTraceInequalities (rectMetricAdjoint subst_rectMetricAdjoint 
   matrix_greedy_energy_contraction)
 open RationalOrthogonalBasis (rationalLE_of_rationalEq rationalLE_of_rationalEq_left
   rationalLE_of_rationalEq_right
-  matEq_zero_cols positivePivots_zero positivePivotsB symmetric_congr_matEq rationalEqB matEqB
-  formula_matEqB le_of_natCode_le natCode_inj colVec subst_colVec colVec_at colVec_congr_matEq
+  matEq_zero_cols positivePivots_zero symmetric_congr_matEq
+  le_of_natCode_le natCode_inj colVec subst_colVec colVec_at colVec_congr_matEq
   subMat_full positivePivots_congr positivePivots_congr_matEq orthProjector_congr_matEq
   orthProjector_absorb_right_of_left orthProjector_absorb_left_of_right orthProjector_sub_of_absorb
   const1x1 subst_const1x1 const1x1_at metricProjector_zero_cols absorbBasis subst_absorbBasis
@@ -199,10 +198,6 @@ private theorem pairT_congr {a a' b b' : PTm n}
     (ha : Γ ⊢[PRAAx] a ≐ a') (hb : Γ ⊢[PRAAx] b ≐ b') :
     Γ ⊢[PRAAx] pairT a b ≐ pairT a' b' := by
   ipra_congr (pairT (var 0) (var 1) : PTm 2) with [ha, hb] using [subst_pairT]
-
-private theorem shift_eq {k₁ : ℕ} {Γ' : List (Fm PTm k₁)} {a b : PTm k₁}
-    (h : Γ' ⊢[PRAAx] a ≐ b) : (Γ'.map Fm.shift) ⊢[PRAAx] Syn.shift a ≐ Syn.shift b := by
-  simpa only [Fm.shift, subst_shift_fn, Fm.subst_eq] using h.shift
 
 private theorem shift_symmetric {k₁ : ℕ} {Γ' : List (Fm PTm k₁)} {G m : PTm k₁}
     (h : Γ' ⊢[PRAAx] symmetric G m) :
@@ -546,12 +541,6 @@ theorem matTrace_matAvg_ge (F : PTm 2) (L N y m : PTm n)
 
 /-! ## Section 2: Primitive-Recursive Greedy Block-Absorption Selector (`greedyBlocks`) -/
 
-private def rationalLEB {k : ℕ} (a b : PTm k) : BFm k :=
-  BFm.le (RationalArgmin.left a b) (RationalArgmin.left b a)
-
-private theorem formula_rationalLEB {k : ℕ} (a b : PTm k) :
-    formula (rationalLEB a b) = rationalLE a b := rfl
-
 private theorem absorbBasis_congr {G G' V₀ V₀' W W' m m' r₀ r₀' t t' : PTm n}
     (hG : Γ ⊢[PRAAx] G ≐ G') (hV₀ : Γ ⊢[PRAAx] V₀ ≐ V₀') (hW : Γ ⊢[PRAAx] W ≐ W')
     (hm : Γ ⊢[PRAAx] m ≐ m') (hr₀ : Γ ⊢[PRAAx] r₀ ≐ r₀') (ht : Γ ⊢[PRAAx] t ≐ t') :
@@ -575,28 +564,7 @@ private theorem absorbGain_congr {G G' V₀ V₀' W W' m m' r₀ r₀' t t' : PT
 
 private theorem colVec_subMat_zero (W m k c : PTm n) (hc : Γ ⊢[PRAAx] lt c k) :
     Γ ⊢[PRAAx] matEq (colVec (subMat W zero zero m k) m c) (colVec W m c) m one := by
-  refine matEq_intro _ _ m one ?_
-  let W₂ := Syn.shift (Syn.shift W)
-  let m₂ := Syn.shift (Syn.shift m)
-  let k₂ := Syn.shift (Syn.shift k)
-  let c₂ := Syn.shift (Syn.shift c)
-  let r : PTm (n + 2) := var 1
-  let j : PTm (n + 2) := var 0
-  let Δ := lt j one :: lt r m₂ :: (Γ.map Fm.shift).map Fm.shift
-  have hr : Δ ⊢[PRAAx] lt r m₂ := Prf.hyp1
-  have hj : Δ ⊢[PRAAx] lt j one := Prf.hyp0
-  have hj0 : Δ ⊢[PRAAx] j ≐ zero := Order.eq_zero_of_lt_one hj
-  have hcWk : Δ ⊢[PRAAx] lt c₂ k₂ := by
-    simpa only [c₂, k₂, Fm.shift, subst_lt, subst_shift_fn] using hc.shift.shift.wk.wk
-  have hL : Δ ⊢[PRAAx] cell (colVec (subMat W₂ zero zero m₂ k₂) m₂ c₂) r j ≐
-      cell (subMat W₂ zero zero m₂ k₂) r c₂ :=
-    (cell_congr (.eqRefl _) (.eqRefl r) hj0).eqTrans (colVec_at (subMat W₂ zero zero m₂ k₂) m₂ c₂ r hr)
-  have hS : Δ ⊢[PRAAx] cell (subMat W₂ zero zero m₂ k₂) r c₂ ≐ cell W₂ r c₂ :=
-    subMat_zero_at W₂ m₂ k₂ r c₂ hr hcWk
-  have hR : Δ ⊢[PRAAx] cell (colVec W₂ m₂ c₂) r j ≐ cell W₂ r c₂ :=
-    (cell_congr (.eqRefl _) (.eqRefl r) hj0).eqTrans (colVec_at W₂ m₂ c₂ r hr)
-  simpa only [Δ, W₂, m₂, k₂, c₂, r, j, Syn.shift, subst_colVec, subst_subMat, one,
-    PTm.subst_succ, PTm.subst_zero, List.map_map] using rationalEq_of_eq ((hL.eqTrans hS).eqTrans hR.eqSymm)
+  exact colVec_congr_matEq (subMat_full W m k) hc
 
 /-- Packed fixed parameters `(G, m, N, k, y)` for `greedyBlocks`. -/
 def greedyParam (G N m k y : PTm n) : PTm n :=
@@ -1117,77 +1085,32 @@ theorem greedyBlocks_invariant (W : PTm 2) (G Pamb N m k y t : PTm n)
       matEq (matMul Pamb P m m m) P m m ⋏
       matEq (matMul P Pamb m m m) P m m ⋏
       matTrace P m ≐ natCode r := by
-  let G₁ := Syn.shift G
-  let Pamb₁ := Syn.shift Pamb
-  let N₁ := Syn.shift N
-  let m₁ := Syn.shift m
-  let k₁ := Syn.shift k
-  let y₁ := Syn.shift y
-  let invB : BFm (n + 1) :=
-    .and
-      (positivePivotsB (metricGram G₁ (greedyBasis W G₁ N₁ m₁ k₁ y₁ (var 0)) m₁
-        (greedyRank W G₁ N₁ m₁ k₁ y₁ (var 0))) (greedyRank W G₁ N₁ m₁ k₁ y₁ (var 0)))
-      (matEqB (matMul Pamb₁ (greedyBasis W G₁ N₁ m₁ k₁ y₁ (var 0)) m₁ m₁
-        (greedyRank W G₁ N₁ m₁ k₁ y₁ (var 0)))
-        (greedyBasis W G₁ N₁ m₁ k₁ y₁ (var 0)) m₁ (greedyRank W G₁ N₁ m₁ k₁ y₁ (var 0)))
-  let invFm : Fm PTm (n + 1) :=
-    positivePivots (metricGram G₁ (greedyBasis W G₁ N₁ m₁ k₁ y₁ (var 0)) m₁
-      (greedyRank W G₁ N₁ m₁ k₁ y₁ (var 0))) (greedyRank W G₁ N₁ m₁ k₁ y₁ (var 0)) ⋏
-    matEq (matMul Pamb₁ (greedyBasis W G₁ N₁ m₁ k₁ y₁ (var 0)) m₁ m₁
-      (greedyRank W G₁ N₁ m₁ k₁ y₁ (var 0)))
-      (greedyBasis W G₁ N₁ m₁ k₁ y₁ (var 0)) m₁ (greedyRank W G₁ N₁ m₁ k₁ y₁ (var 0))
-  have hForm : formula invB = invFm := by
-    simp only [invB, invFm, formula, formula_matEqB]
-    rfl
-  have hAll : Γ ⊢[PRAAx] .all invFm := by
-    refine induction_of_formula (P := invFm) invB hForm ?_ ?_
-    · dsimp only [invFm, G₁, Pamb₁, N₁, m₁, k₁, y₁]
-      ipra_ind_simp [subst_positivePivots, subst_metricGram, subst_greedyBasis, subst_greedyRank,
-        subst_matEq, subst_matMul, subst_inst_shift]
-      have hB0 := greedyBasis_zero (Γ := Γ) W G N m k y
-      have hr0 := greedyRank_zero (Γ := Γ) W G N m k y
-      refine .andI ?_ ?_
-      · exact positivePivots_congr (congr_metricGram (.eqRefl G) hB0.eqSymm (.eqRefl m) hr0.eqSymm)
-          hr0.eqSymm (positivePivots_zero _)
-      · exact matEq_congr (.eqRefl _) (.eqRefl _) (.eqRefl m) hr0.eqSymm (matEq_zero_cols _ _ m)
-    · dsimp only [invFm, G₁, Pamb₁, N₁, m₁, k₁, y₁]
-      ipra_ind_simp [subst_positivePivots, subst_metricGram, subst_greedyBasis, subst_greedyRank,
-        subst_matEq, subst_matMul, subst_repl_shift]
-      let s : PTm (n + 1) := var 0
-      let Δ := invFm :: Γ.map Fm.shift
-      let Vs := greedyBasis W G₁ N₁ m₁ k₁ y₁ s
-      let rs := greedyRank W G₁ N₁ m₁ k₁ y₁ s
-      let gs := greedyPick W G₁ Vs rs N₁ m₁ k₁ y₁
-      let Ws := inst2 W gs y₁
-      have hPosS : Δ ⊢[PRAAx] positivePivots (metricGram G₁ Vs m₁ rs) rs := Prf.hyp0.andE₁
-      have hInS : Δ ⊢[PRAAx] matEq (matMul Pamb₁ Vs m₁ m₁ rs) Vs m₁ rs := Prf.hyp0.andE₂
-      have hgLt : Δ ⊢[PRAAx] lt gs N₁ := greedyPick_in_range W (shift_le_one hN).wk
-      have hWin : Δ ⊢[PRAAx] matEq (matMul Pamb₁ (subMat Ws zero zero m₁ k₁) m₁ m₁ k₁)
-          (subMat Ws zero zero m₁ k₁) m₁ k₁ := by
-        have hInst := (shift_hInPamb W hInPamb |>.wk (ψ := invFm)).allE gs
-        simp only [Fm.subst_imp, subst_lt, subst_matEq, subst_matMul, subst_subMat, subst_inst2,
-          Syn.subst_var, Syn.inst_zero, subst_inst_shift, PTm.subst_zero] at hInst
-        exact hInst.impE hgLt
-      have hAbs := absorb_in_subspace G₁ Pamb₁ Vs Ws m₁ rs k₁ (shift_symmetric hGsym).wk
-        (shift_positivePivots hGpos).wk hPosS (shift_orthProjector hPamb).wk hInS hWin
-      have hKernel := absorbCols_kernel_complement G₁ Vs Ws m₁ rs k₁ (shift_symmetric hGsym).wk
-        (shift_positivePivots hGpos).wk hPosS
-      have hBsucc := greedyBasis_succ (Γ := Δ) W G₁ N₁ m₁ k₁ y₁ s
-      have hrsucc := greedyRank_succ (Γ := Δ) W G₁ N₁ m₁ k₁ y₁ s
-      refine .andI ?_ ?_
-      · exact positivePivots_congr
-          (congr_metricGram (.eqRefl G₁) hBsucc.eqSymm (.eqRefl m₁) hrsucc.eqSymm)
-          hrsucc.eqSymm hKernel.andE₁
-      · exact matEq_congr (matMul_congr (.eqRefl Pamb₁) hBsucc.eqSymm (.eqRefl m₁) (.eqRefl m₁) hrsucc.eqSymm)
-          hBsucc.eqSymm (.eqRefl m₁) hrsucc.eqSymm hAbs.andE₁
-  have hBase := hAll.allE t
-  dsimp only [invFm, G₁, Pamb₁, N₁, m₁, k₁, y₁] at hBase
-  simp only [Fm.subst_and, subst_positivePivots, subst_metricGram, subst_greedyBasis,
-    subst_greedyRank, subst_matEq, subst_matMul, Syn.subst_var, Syn.inst_zero,
-    subst_inst_shift] at hBase
-  let V := greedyBasis W G N m k y t
-  let r := greedyRank W G N m k y t
-  let P := metricProjector G V m r
+  intro V r P
+  have hBase : Γ ⊢[PRAAx] positivePivots (metricGram G V m r) r ⋏
+      matEq (matMul Pamb V m m r) V m r := by
+    dsimp only [V, r]
+    ipra_binduct t using [subst_greedyBasis, subst_greedyRank, subst_metricGram,
+      subst_positivePivots, subst_matEq, subst_matMul]
+    · ipra_rw [greedyRank_zero] using [subst_metricGram, subst_positivePivots, subst_matEq, subst_matMul]
+      exact .andI (positivePivots_zero _) (matEq_zero_cols _ _ _)
+    · ipra_step [ih] with [hGsym, hGpos, hPamb, hN] using [subst_symmetric, subst_positivePivots,
+        subst_orthProjector, subst_greedyBasis, subst_greedyRank, subst_metricGram, subst_matEq, subst_matMul]
+      ipra_scope i _ Δ shifting [G, Pamb, N, m, k, y]
+      let B := greedyBasis W G' N' m' k' y' i
+      let u := greedyRank W G' N' m' k' y' i
+      let g := greedyPick W G' B u N' m' k' y'
+      let X := inst2 W g y'
+      have hg : Δ ⊢[PRAAx] lt g N' := greedyPick_in_range W hN
+      have hX : Δ ⊢[PRAAx] matEq (matMul Pamb' (subMat X zero zero m' k') m' m' k')
+          (subMat X zero zero m' k') m' k' := by
+        have hPool : Δ ⊢[PRAAx] _ := (shift_hInPamb W hInPamb).wk
+        ipra_elim hPool at g with [hg] using [X, subst_matEq, subst_matMul, subst_subMat, subst_inst2]
+      have eb := greedyBasis_succ (Γ := Δ) W G' N' m' k' y' i
+      have er := greedyRank_succ (Γ := Δ) W G' N' m' k' y' i
+      dsimp only [G', N', m', k', y', i, Syn.shift] at eb er
+      ipra_rw [eb, er] using [subst_metricGram, subst_positivePivots, subst_matEq, subst_matMul]
+      exact .andI (absorbCols_kernel_complement G' B X m' u k' hGsym hGpos ih.andE₁).andE₁
+        (absorb_in_subspace G' Pamb' B X m' u k' hGsym hGpos ih.andE₁ hPamb ih.andE₂ hX).andE₁
   have hPosV := hBase.andE₁
   have hPambV := hBase.andE₂
   have hGramNZ := symmetric_positive_nonzero (metricGram G V m r) r
@@ -1236,42 +1159,20 @@ theorem greedyRank_mono (W : PTm 2) (G Pamb N m k y : PTm n)
         (Syn.shift m) (Syn.shift k)))
     {s t : PTm n} (hst : Γ ⊢[PRAAx] le s t) :
     Γ ⊢[PRAAx] le (greedyRank W G N m k y s) (greedyRank W G N m k y t) := by
-  let G₁ := Syn.shift G
-  let Pamb₁ := Syn.shift Pamb
-  let N₁ := Syn.shift N
-  let m₁ := Syn.shift m
-  let k₁ := Syn.shift k
-  let y₁ := Syn.shift y
-  let s₁ := Syn.shift s
-  let P : Fm PTm (n + 1) :=
-    le s₁ (var 0) ⟶ le (greedyRank W G₁ N₁ m₁ k₁ y₁ s₁) (greedyRank W G₁ N₁ m₁ k₁ y₁ (var 0))
-  have hAll : Γ ⊢[PRAAx] .all P := by
-    refine PRA.qfInd P ⟨le_QF _ _, le_QF _ _⟩ ?_ ?_
-    · simp only [P, s₁, G₁, N₁, m₁, k₁, y₁, Fm.subst_imp, subst_le, subst_greedyRank, Syn.subst_var,
-        Syn.inst_zero, subst_inst_shift, PTm.subst_zero]
-      refine .impI ?_
-      have hs0 : (le s zero :: Γ) ⊢[PRAAx] s ≐ zero := le_antisymm Prf.hyp0 (zero_le s)
-      exact le_congr (greedyRank_congr_t hs0.eqSymm) (.eqRefl _) (le_refl _)
-    · simp only [P, s₁, G₁, N₁, m₁, k₁, y₁, Fm.subst_imp, subst_le, subst_greedyRank, Syn.subst_var,
-        Syn.repl_zero, subst_repl_shift]
-      refine .impI ?_
-      let u : PTm (n + 1) := var 0
-      let Δ := le s₁ (succ u) :: P :: Γ.map Fm.shift
-      have hsu : Δ ⊢[PRAAx] le s₁ (succ u) := Prf.hyp0
-      have ih : Δ ⊢[PRAAx] le s₁ u ⟶ le (greedyRank W G₁ N₁ m₁ k₁ y₁ s₁) (greedyRank W G₁ N₁ m₁ k₁ y₁ u) :=
-        Prf.hyp1
-      have hStepU : Δ ⊢[PRAAx] le (greedyRank W G₁ N₁ m₁ k₁ y₁ u) (greedyRank W G₁ N₁ m₁ k₁ y₁ (succ u)) :=
-        greedyRank_step_le W G₁ Pamb₁ N₁ m₁ k₁ y₁ u
-          (shift_symmetric hGsym).wk.wk (shift_positivePivots hGpos).wk.wk
-          (shift_orthProjector hPamb).wk.wk (shift_le_one hN).wk.wk (shift_hInPamb W hInPamb).wk.wk
-      refine .orE (lt_or_eq_of_le hsu) ?_ ?_
-      · have hleU := LeanProofs.IPRA.Order.le_of_lt_succ (Γ := lt s₁ (succ u) :: Δ) Prf.hyp0
-        exact le_trans (ih.wk.impE hleU) hStepU.wk
-      · exact le_congr (greedyRank_congr_t (Prf.hyp0.eqSymm)) (.eqRefl _) (le_refl _)
-  have hOut := hAll.allE t
-  simp only [P, s₁, G₁, N₁, m₁, k₁, y₁, Fm.subst_imp, subst_le, subst_greedyRank, Syn.subst_var,
-    Syn.inst_zero, subst_inst_shift] at hOut
-  exact hOut.impE hst
+  have forward : Γ ⊢[PRAAx] le s t ⟶ le (greedyRank W G N m k y s) (greedyRank W G N m k y t) := by
+    ipra_induct t (⟨le_QF _ _, le_QF _ _⟩) using [subst_le, subst_greedyRank]
+    · ipra_enter [hs]
+      exact Order.le_of_eq (greedyRank_congr_t (le_antisymm hs (zero_le _)))
+    · ipra_step [ih] with [hGsym, hGpos, hPamb, hN] using
+        [subst_symmetric, subst_positivePivots, subst_orthProjector, subst_greedyRank]
+      ipra_scope u _ _ shifting [G, Pamb, N, m, k, y]
+      have hStep := greedyRank_step_le W G' Pamb' N' m' k' y' u hGsym hGpos hPamb hN
+        (shift_hInPamb W hInPamb).wk
+      ipra_enter [hs] with [ih, hStep]
+      refine .orE (lt_or_eq_of_le hs) ?_ ?_
+      · exact le_trans (ih.wk.impE (Order.le_of_lt_succ Prf.hyp0)) hStep.wk
+      · exact Order.le_of_eq (greedyRank_congr_t Prf.hyp0)
+  exact forward.impE hst
 where
   greedyRank_congr_t {k₁ : ℕ} {G' N' m' k' y' s' t' : PTm k₁} {Γ' : List (Fm PTm k₁)}
       (ht : Γ' ⊢[PRAAx] s' ≐ t') :
@@ -1291,74 +1192,41 @@ theorem greedyBlocks_rankSequence (W : PTm 2) (G Pamb N m k y v J : PTm n)
         (Syn.shift m) (Syn.shift k))) :
     Γ ⊢[PRAAx] rankSequence (greedyRankBody W) J v (greedyParam G N m k y) := by
   unfold rankSequence
-  refine .allI (.andI (.impI ?_) (.impI ?_))
-  · let t : PTm (n + 1) := var 0
-    let Δ := le t (Syn.shift J) :: Γ.map Fm.shift
-    have hInv : Δ ⊢[PRAAx] positivePivots
-        (metricGram (Syn.shift G) (greedyBasis W (Syn.shift G) (Syn.shift N) (Syn.shift m) (Syn.shift k) (Syn.shift y) t)
-          (Syn.shift m) (greedyRank W (Syn.shift G) (Syn.shift N) (Syn.shift m) (Syn.shift k) (Syn.shift y) t))
-          (greedyRank W (Syn.shift G) (Syn.shift N) (Syn.shift m) (Syn.shift k) (Syn.shift y) t) ⋏
-        matEq (matMul (Syn.shift Pamb) (greedyBasis W (Syn.shift G) (Syn.shift N) (Syn.shift m) (Syn.shift k) (Syn.shift y) t)
-          (Syn.shift m) (Syn.shift m) (greedyRank W (Syn.shift G) (Syn.shift N) (Syn.shift m) (Syn.shift k) (Syn.shift y) t))
-          (greedyBasis W (Syn.shift G) (Syn.shift N) (Syn.shift m) (Syn.shift k) (Syn.shift y) t)
-          (Syn.shift m) (greedyRank W (Syn.shift G) (Syn.shift N) (Syn.shift m) (Syn.shift k) (Syn.shift y) t) ⋏
-        orthProjector (Syn.shift G) (metricProjector (Syn.shift G)
-          (greedyBasis W (Syn.shift G) (Syn.shift N) (Syn.shift m) (Syn.shift k) (Syn.shift y) t)
-          (Syn.shift m) (greedyRank W (Syn.shift G) (Syn.shift N) (Syn.shift m) (Syn.shift k) (Syn.shift y) t)) (Syn.shift m) ⋏
-        matEq (matMul (Syn.shift Pamb) (metricProjector (Syn.shift G)
-          (greedyBasis W (Syn.shift G) (Syn.shift N) (Syn.shift m) (Syn.shift k) (Syn.shift y) t)
-          (Syn.shift m) (greedyRank W (Syn.shift G) (Syn.shift N) (Syn.shift m) (Syn.shift k) (Syn.shift y) t))
-          (Syn.shift m) (Syn.shift m) (Syn.shift m))
-          (metricProjector (Syn.shift G)
-            (greedyBasis W (Syn.shift G) (Syn.shift N) (Syn.shift m) (Syn.shift k) (Syn.shift y) t)
-            (Syn.shift m) (greedyRank W (Syn.shift G) (Syn.shift N) (Syn.shift m) (Syn.shift k) (Syn.shift y) t))
-          (Syn.shift m) (Syn.shift m) ⋏
-        matEq (matMul (metricProjector (Syn.shift G)
-          (greedyBasis W (Syn.shift G) (Syn.shift N) (Syn.shift m) (Syn.shift k) (Syn.shift y) t)
-          (Syn.shift m) (greedyRank W (Syn.shift G) (Syn.shift N) (Syn.shift m) (Syn.shift k) (Syn.shift y) t))
-          (Syn.shift Pamb) (Syn.shift m) (Syn.shift m) (Syn.shift m))
-          (metricProjector (Syn.shift G)
-            (greedyBasis W (Syn.shift G) (Syn.shift N) (Syn.shift m) (Syn.shift k) (Syn.shift y) t)
-            (Syn.shift m) (greedyRank W (Syn.shift G) (Syn.shift N) (Syn.shift m) (Syn.shift k) (Syn.shift y) t))
-          (Syn.shift m) (Syn.shift m) ⋏
-        matTrace (metricProjector (Syn.shift G)
-          (greedyBasis W (Syn.shift G) (Syn.shift N) (Syn.shift m) (Syn.shift k) (Syn.shift y) t)
-          (Syn.shift m) (greedyRank W (Syn.shift G) (Syn.shift N) (Syn.shift m) (Syn.shift k) (Syn.shift y) t)) (Syn.shift m) ≐
-          natCode (greedyRank W (Syn.shift G) (Syn.shift N) (Syn.shift m) (Syn.shift k) (Syn.shift y) t) :=
-      greedyBlocks_invariant W (Syn.shift G) (Syn.shift Pamb) (Syn.shift N) (Syn.shift m)
-        (Syn.shift k) (Syn.shift y) t (shift_symmetric hGsym).wk (shift_positivePivots hGpos).wk
-        (shift_orthProjector hPamb).wk (shift_le_one hN).wk (shift_hInPamb W hInPamb).wk
-    have hComp := projector_complement_rank (Syn.shift G) (Syn.shift Pamb)
-      (metricProjector (Syn.shift G) (greedyBasis W (Syn.shift G) (Syn.shift N) (Syn.shift m) (Syn.shift k) (Syn.shift y) t)
-        (Syn.shift m) (greedyRank W (Syn.shift G) (Syn.shift N) (Syn.shift m) (Syn.shift k) (Syn.shift y) t))
-      (Syn.shift v) (greedyRank W (Syn.shift G) (Syn.shift N) (Syn.shift m) (Syn.shift k) (Syn.shift y) t) (Syn.shift m)
-      (shift_symmetric hGsym).wk (shift_positivePivots hGpos).wk (shift_orthProjector hPamb).wk
-      hInv.andE₂.andE₂.andE₁ hInv.andE₂.andE₂.andE₂.andE₁
-      (by simpa only [Fm.shift, subst_rationalEq, subst_matTrace, subst_natCode,
-        subst_shift_fn] using hTrPamb.shift.wk :
-        Δ ⊢[PRAAx] rationalEq (matTrace (Syn.shift Pamb) (Syn.shift m)) (natCode (Syn.shift v)))
-      (rationalEq_of_eq hInv.andE₂.andE₂.andE₂.andE₂.andE₂)
-    have hrLeV := hComp.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁
-    have hBody := inst2_greedyRankBody (Γ := Δ) W (Syn.shift G) (Syn.shift N) (Syn.shift m) (Syn.shift k) (Syn.shift y) t
-    have hPShift : Syn.shift (greedyParam G N m k y) =
-        greedyParam (Syn.shift G) (Syn.shift N) (Syn.shift m) (Syn.shift k) (Syn.shift y) := by
-      simp only [Syn.shift, subst_greedyParam]
-    rw [hPShift]
-    exact le_congr hBody.eqSymm (.eqRefl _) hrLeV
-  · let t : PTm (n + 1) := var 0
-    let Δ := lt t (Syn.shift J) :: Γ.map Fm.shift
-    have hM : Δ ⊢[PRAAx] le (greedyRank W (Syn.shift G) (Syn.shift N) (Syn.shift m) (Syn.shift k) (Syn.shift y) t)
-        (greedyRank W (Syn.shift G) (Syn.shift N) (Syn.shift m) (Syn.shift k) (Syn.shift y) (succ t)) :=
-      greedyRank_mono W (Syn.shift G) (Syn.shift Pamb) (Syn.shift N) (Syn.shift m) (Syn.shift k) (Syn.shift y)
-        (shift_symmetric hGsym).wk (shift_positivePivots hGpos).wk (shift_orthProjector hPamb).wk
-        (shift_le_one hN).wk (shift_hInPamb W hInPamb).wk (le_succ_self t)
-    have hB1 := inst2_greedyRankBody (Γ := Δ) W (Syn.shift G) (Syn.shift N) (Syn.shift m) (Syn.shift k) (Syn.shift y) t
-    have hB2 := inst2_greedyRankBody (Γ := Δ) W (Syn.shift G) (Syn.shift N) (Syn.shift m) (Syn.shift k) (Syn.shift y) (succ t)
-    have hPShift : Syn.shift (greedyParam G N m k y) =
-        greedyParam (Syn.shift G) (Syn.shift N) (Syn.shift m) (Syn.shift k) (Syn.shift y) := by
-      simp only [Syn.shift, subst_greedyParam]
-    rw [hPShift]
-    exact le_congr hB1.eqSymm hB2.eqSymm hM
+  ipra_enter with [hGsym, hGpos, hPamb, hTrPamb, hN] using [subst_symmetric, subst_positivePivots,
+    subst_orthProjector, subst_rationalEq, subst_matTrace, subst_natCode, subst_greedyParam]
+  ipra_scope i _ Δ shifting [G, Pamb, N, m, k, y, v]
+  have hPool := shift_hInPamb W hInPamb
+  have hInv := greedyBlocks_invariant W G' Pamb' N' m' k' y' i hGsym hGpos hPamb hN hPool
+  ipra_obtain ⟨_, _, hP, hIn, _, hTr⟩ := hInv
+  have hComp := projector_complement_rank G' Pamb' _ v' _ m' hGsym hGpos hPamb hP hIn
+    hTrPamb (rationalEq_of_eq hTr)
+  have hLe := hComp.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁
+  have hStep := greedyRank_step_le W G' Pamb' N' m' k' y' i hGsym hGpos hPamb hN hPool
+  have hi := inst2_greedyRankBody (Γ := Δ) W G' N' m' k' y' i
+  have hs := inst2_greedyRankBody (Γ := Δ) W G' N' m' k' y' (succ i)
+  exact .andI (.impI (le_congr hi.eqSymm (.eqRefl _) hLe).wk)
+    (.impI (le_congr hi.eqSymm hs.eqSymm hStep).wk)
+
+-- Every column is either in the original prefix or selected from the incoming block.
+private theorem columnCap_extend {G B V X m r k idx gain cap : PTm n}
+    (hPrefix : Γ ⊢[PRAAx] matEq (subMat B zero zero m r) V m r)
+    (hIdx : Γ ⊢[PRAAx] absorbIdxMatch B X m r idx gain k)
+    (hOld : Γ ⊢[PRAAx] columnCap G V m r cap)
+    (hNew : Γ ⊢[PRAAx] columnCap G X m k cap) :
+    Γ ⊢[PRAAx] columnCap G B m (r + gain) cap := by
+  unfold columnCap
+  ipra_enter [hj] with [hPrefix, hIdx, hOld, hNew] using [subst_matEq, subst_subMat,
+    subst_absorbIdxMatch, subst_columnCap, subst_rationalLE, subst_quadForm, subst_colVec]
+  ipra_scope j _ _ shifting [B, m, r]
+  ipra_rcases lt_or_le j r' as hjr | hrj with *
+  · have heq := matEq_trans (matEq_symm (colVec_subMat_zero B' m' r' j hjr))
+      (colVec_congr_matEq hPrefix hjr)
+    exact rationalLE_of_rationalEq_left (quadForm_congr_vec (matEq_symm heq)) (column_cap_at hOld hjr)
+  · have pick := RationalSelectedColumns.selected_at hIdx (Order.monus_lt_of_le_of_lt_add hrj hj)
+    have heq := pick.andE₂
+    ipra_rw [(eq_add_of_le hrj).eqSymm] at heq using [subst_matEq, subst_colVec]
+    exact rationalLE_of_rationalEq_left (quadForm_congr_vec (matEq_symm heq))
+      (column_cap_at hNew pick.andE₁)
 
 /-- Every column of `greedyBasis` inherits uniform quadratic-form upper bound `a / d` from the candidate blocks. -/
 theorem greedyBlocks_short_cols (W : PTm 2) (G N m k y a d t : PTm n)
@@ -1374,212 +1242,46 @@ theorem greedyBlocks_short_cols (W : PTm 2) (G N m k y a d t : PTm n)
       rationalLE (quadForm (Syn.shift G)
         (colVec (Syn.shift (greedyBasis W G N m k y t)) (Syn.shift m) (var 0)) (Syn.shift m))
         (Syn.shift (ratio a d))) := by
-  let G₁ := Syn.shift G
-  let N₁ := Syn.shift N
-  let m₁ := Syn.shift m
-  let k₁ := Syn.shift k
-  let y₁ := Syn.shift y
-  let cap₁ := Syn.shift (ratio a d)
-  let Vt1 := greedyBasis W G₁ N₁ m₁ k₁ y₁ (var 0)
-  let rt1 := greedyRank W G₁ N₁ m₁ k₁ y₁ (var 0)
-  let invB : BFm (n + 1) :=
-    .and
-      (positivePivotsB (metricGram G₁ Vt1 m₁ rt1) rt1)
-      (.all rt1 (rationalLEB (quadForm (Syn.shift G₁) (colVec (Syn.shift Vt1) (Syn.shift m₁) (var 0)) (Syn.shift m₁))
-        (Syn.shift cap₁)))
-  let invFm : Fm PTm (n + 1) :=
-    positivePivots (metricGram G₁ Vt1 m₁ rt1) rt1 ⋏
-    .all (lt (var 0) (Syn.shift rt1) ⟶
-      rationalLE (quadForm (Syn.shift G₁) (colVec (Syn.shift Vt1) (Syn.shift m₁) (var 0)) (Syn.shift m₁))
-        (Syn.shift cap₁))
-  have hForm : formula invB = invFm := by
-    simp only [invB, invFm, formula, formula_rationalLEB]
-    rfl
-  have hAll : Γ ⊢[PRAAx] .all invFm := by
-    refine induction_of_formula (P := invFm) invB hForm ?_ ?_
-    · dsimp only [invFm, Vt1, rt1, G₁, N₁, m₁, k₁, y₁, cap₁]
-      ipra_ind_simp [Fm.subst_all, subst_lt, subst_positivePivots, subst_metricGram,
-        subst_greedyBasis, subst_greedyRank, subst_rationalLE, subst_quadForm, subst_colVec,
-        subst_inst_shift, subst_up_shift, Syn.up_zero]
-      have hr0 := greedyRank_zero (Γ := Γ) W G N m k y
-      have hB0 := greedyBasis_zero (Γ := Γ) W G N m k y
-      refine .andI ?_ ?_
-      · exact positivePivots_congr (congr_metricGram (.eqRefl G) hB0.eqSymm (.eqRefl m) hr0.eqSymm)
-          hr0.eqSymm (positivePivots_zero _)
-      · refine .allI (.impI ?_)
-        have hr0' : (lt (var 0) (Syn.shift (greedyRank W G N m k y zero)) :: Γ.map Fm.shift) ⊢[PRAAx]
-            Syn.shift (greedyRank W G N m k y zero) ≐ zero := by
-          simpa only [Fm.shift, Fm.subst_eq, PTm.subst_zero, subst_shift_fn] using hr0.shift.wk
-        have hj0 := lt_congr (.eqRefl (var 0)) hr0' Prf.hyp0
-        exact lt_zero_absurd _ hj0
-    · dsimp only [invFm, Vt1, rt1, G₁, N₁, m₁, k₁, y₁, cap₁]
-      ipra_ind_simp [Fm.subst_all, subst_lt, subst_positivePivots, subst_metricGram,
-        subst_greedyBasis, subst_greedyRank, subst_rationalLE, subst_quadForm, subst_colVec,
-        subst_repl_shift, subst_up_shift, Syn.up_zero]
-      let u : PTm (n + 1) := var 0
-      let Δ := invFm :: Γ.map Fm.shift
-      let Vu := greedyBasis W G₁ N₁ m₁ k₁ y₁ u
-      let rs := greedyRank W G₁ N₁ m₁ k₁ y₁ u
-      let gu := greedyPick W G₁ Vu rs N₁ m₁ k₁ y₁
-      let Wu := inst2 W gu y₁
-      have hPosU : Δ ⊢[PRAAx] positivePivots (metricGram G₁ Vu m₁ rs) rs := Prf.hyp0.andE₁
-      have hColsU : Δ ⊢[PRAAx] .all (lt (var 0) (Syn.shift rs) ⟶
-          rationalLE (quadForm (Syn.shift G₁) (colVec (Syn.shift Vu) (Syn.shift m₁) (var 0)) (Syn.shift m₁))
-            (Syn.shift cap₁)) := Prf.hyp0.andE₂
-      have hKer := absorbCols_kernel_complement G₁ Vu Wu m₁ rs k₁
-        (shift_symmetric hGsym).wk (shift_positivePivots hGpos).wk hPosU
-      have hBsucc := greedyBasis_succ (Γ := Δ) W G₁ N₁ m₁ k₁ y₁ u
-      have hrsucc := greedyRank_succ (Γ := Δ) W G₁ N₁ m₁ k₁ y₁ u
-      have hPosS : Δ ⊢[PRAAx] positivePivots
-          (metricGram G₁ (greedyBasis W G₁ N₁ m₁ k₁ y₁ (succ u)) m₁ (greedyRank W G₁ N₁ m₁ k₁ y₁ (succ u)))
-          (greedyRank W G₁ N₁ m₁ k₁ y₁ (succ u)) :=
-        positivePivots_congr
-          (congr_metricGram (.eqRefl G₁) hBsucc.eqSymm (.eqRefl m₁) hrsucc.eqSymm)
-          hrsucc.eqSymm hKer.andE₁
-      refine .andI hPosS (.allI (.impI ?_))
-      let j : PTm (n + 2) := var 0
-      let Δ' := lt j (Syn.shift (greedyRank W G₁ N₁ m₁ k₁ y₁ (succ u))) :: Δ.map Fm.shift
-      have hj : Δ' ⊢[PRAAx] lt j (Syn.shift (greedyRank W G₁ N₁ m₁ k₁ y₁ (succ u))) := Prf.hyp0
-      have hjA : Δ' ⊢[PRAAx] lt j (Syn.shift rs + Syn.shift (absorbGain G₁ Vu Wu m₁ rs k₁)) := by
-        have hR1 : Δ' ⊢[PRAAx] Syn.shift (greedyRank W G₁ N₁ m₁ k₁ y₁ (succ u)) ≐
-            Syn.shift (absorbRank G₁ Vu Wu m₁ rs k₁) := (shift_eq hrsucc).wk
-        have hR2 : Δ' ⊢[PRAAx] Syn.shift (absorbRank G₁ Vu Wu m₁ rs k₁) ≐
-            Syn.shift rs + Syn.shift (absorbGain G₁ Vu Wu m₁ rs k₁) := by
-          simpa only [Fm.shift, Fm.subst_eq, PTm.subst_add, subst_shift_fn] using
-            hKer.andE₂.andE₂.andE₁.shift.wk
-        exact lt_congr (.eqRefl j) (hR1.eqTrans hR2) hj
-      have hPrefix : Δ' ⊢[PRAAx] matEq
-          (subMat (Syn.shift (absorbBasis G₁ Vu Wu m₁ rs k₁)) zero zero (Syn.shift m₁) (Syn.shift rs))
-          (Syn.shift Vu) (Syn.shift m₁) (Syn.shift rs) := by
-        simpa only [Fm.shift, subst_matEq, subst_subMat, PTm.subst_zero, subst_shift_fn] using
-          hKer.andE₂.andE₂.andE₂.andE₁.shift.wk
-      have hIdx : Δ' ⊢[PRAAx] .all (lt (var 0) (Syn.shift (Syn.shift (absorbGain G₁ Vu Wu m₁ rs k₁))) ⟶
-          lt (cell (Syn.shift (Syn.shift (absorbIdx G₁ Vu Wu m₁ rs k₁))) zero (var 0)) (Syn.shift (Syn.shift k₁)) ⋏
-          matEq (colVec (Syn.shift (Syn.shift (absorbBasis G₁ Vu Wu m₁ rs k₁))) (Syn.shift (Syn.shift m₁))
-              (Syn.shift (Syn.shift rs) + var 0))
-            (colVec (Syn.shift (Syn.shift Wu)) (Syn.shift (Syn.shift m₁))
-              (cell (Syn.shift (Syn.shift (absorbIdx G₁ Vu Wu m₁ rs k₁))) zero (var 0)))
-            (Syn.shift (Syn.shift m₁)) one) := by
-        simpa only [absorbIdxMatch, Fm.shift, Fm.subst_all, Fm.subst_imp, Fm.subst_and,
-          subst_lt, subst_matEq, subst_colVec, subst_cell, PTm.subst_add, subst_up_shift,
-          subst_shift_fn, Syn.subst_var, Syn.up_zero, PTm.subst_zero, one, PTm.subst_succ] using
-          hKer.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.shift.wk
-      have hgLt : Δ' ⊢[PRAAx] lt (Syn.shift gu) (Syn.shift N₁) := by
-        simpa only [Fm.shift, subst_lt, subst_shift_fn] using
-          (greedyPick_in_range W (shift_le_one hN).wk).shift.wk
-      have hShortG : Δ' ⊢[PRAAx] .all (lt (var 0) (Syn.shift (Syn.shift k₁)) ⟶
-          rationalLE (quadForm (Syn.shift (Syn.shift G₁))
-            (colVec (Syn.shift (Syn.shift Wu)) (Syn.shift (Syn.shift m₁)) (var 0)) (Syn.shift (Syn.shift m₁)))
-            (Syn.shift (Syn.shift cap₁))) := by
-        have hSW1 : (Γ.map Fm.shift) ⊢[PRAAx] .all (lt (var 0) (Syn.shift N₁) ⟶
-            .all (lt (var 0) (Syn.shift (Syn.shift k₁)) ⟶
-              rationalLE (quadForm (Syn.shift (Syn.shift G₁))
-                (colVec (inst2 W (var 1) (Syn.shift (Syn.shift y₁))) (Syn.shift (Syn.shift m₁)) (var 0))
-                (Syn.shift (Syn.shift m₁)))
-                (Syn.shift (Syn.shift cap₁)))) := by
-          simpa only [N₁, k₁, G₁, y₁, m₁, cap₁, Fm.shift, Fm.subst_all, Fm.subst_imp, subst_lt,
-            subst_rationalLE, subst_quadForm, subst_colVec, subst_inst2, subst_up_shift,
-            subst_shift_fn, Syn.subst_var, Syn.up_zero, up_up_one, PTm.subst_zero] using
-            hShortW.shift
-        have hSW2_raw : ((Γ.map Fm.shift).map Fm.shift) ⊢[PRAAx] .all (lt (var 0) (Syn.shift (Syn.shift N₁)) ⟶
-            .all (lt (var 0) (Syn.shift (Syn.shift (Syn.shift k₁))) ⟶
-              rationalLE (quadForm (Syn.shift (Syn.shift (Syn.shift G₁)))
-                (colVec (inst2 W (var 1) (Syn.shift (Syn.shift (Syn.shift y₁))))
-                  (Syn.shift (Syn.shift (Syn.shift m₁))) (var 0))
-                (Syn.shift (Syn.shift (Syn.shift m₁))))
-                (Syn.shift (Syn.shift (Syn.shift cap₁))))) := by
-          simpa only [Fm.shift, Fm.subst_all, Fm.subst_imp, subst_lt, subst_rationalLE,
-            subst_quadForm, subst_colVec, subst_inst2, subst_up_shift, subst_shift_fn,
-            Syn.subst_var, Syn.up_zero, up_up_one, PTm.subst_zero] using hSW1.shift
-        have hSW2 : Δ' ⊢[PRAAx] .all (lt (var 0) (Syn.shift (Syn.shift N₁)) ⟶
-            .all (lt (var 0) (Syn.shift (Syn.shift (Syn.shift k₁))) ⟶
-              rationalLE (quadForm (Syn.shift (Syn.shift (Syn.shift G₁)))
-                (colVec (inst2 W (var 1) (Syn.shift (Syn.shift (Syn.shift y₁))))
-                  (Syn.shift (Syn.shift (Syn.shift m₁))) (var 0))
-                (Syn.shift (Syn.shift (Syn.shift m₁))))
-                (Syn.shift (Syn.shift (Syn.shift cap₁))))) := hSW2_raw.wk.wk
-        have hInst := hSW2.allE (Syn.shift gu)
-        simp only [Fm.subst_imp, Fm.subst_all, subst_lt, subst_rationalLE, subst_quadForm,
-          subst_colVec, subst_inst2, Syn.subst_var, Syn.inst_zero, subst_inst_shift,
-          subst_up_shift, Syn.up_zero, Syn.up_succ] at hInst
-        have hWu2 : Syn.shift (Syn.shift Wu) =
-            inst2 W (Syn.shift (Syn.shift gu)) (Syn.shift (Syn.shift y₁)) := by
-          simp only [Wu, Syn.shift, subst_inst2]
-        rw [hWu2]
-        exact hInst.impE hgLt
-      refine .orE (lt_or_le j (Syn.shift rs)) ?_ ?_
-      · let Δ₁ := lt j (Syn.shift rs) :: Δ'
-        have hj0 : Δ₁ ⊢[PRAAx] lt j (Syn.shift rs) := Prf.hyp0
-        have hColsU1 : Δ₁ ⊢[PRAAx] .all (lt (var 0) (Syn.shift (Syn.shift rs)) ⟶
-            rationalLE (quadForm (Syn.shift (Syn.shift G₁))
-              (colVec (Syn.shift (Syn.shift Vu)) (Syn.shift (Syn.shift m₁)) (var 0))
-              (Syn.shift (Syn.shift m₁)))
-              (Syn.shift (Syn.shift cap₁))) := by
-          simpa only [Fm.shift, Fm.subst_all, Fm.subst_imp, subst_lt, subst_rationalLE,
-            subst_quadForm, subst_colVec, subst_up_shift, subst_shift_fn, Syn.subst_var,
-            Syn.up_zero] using hColsU.shift.wk.wk
-        have hPrevInst := hColsU1.allE j
-        simp only [Fm.subst_imp, subst_lt, subst_rationalLE, subst_quadForm, subst_colVec,
-          Syn.subst_var, Syn.inst_zero, subst_inst_shift] at hPrevInst
-        have hCapU := hPrevInst.impE hj0
-        have hVcol : Δ₁ ⊢[PRAAx] matEq
-            (colVec (Syn.shift (greedyBasis W G₁ N₁ m₁ k₁ y₁ (succ u))) (Syn.shift m₁) j)
-            (colVec (Syn.shift Vu) (Syn.shift m₁) j) (Syn.shift m₁) one := by
-          have eB : Δ₁ ⊢[PRAAx] Syn.shift (greedyBasis W G₁ N₁ m₁ k₁ y₁ (succ u)) ≐
-              Syn.shift (absorbBasis G₁ Vu Wu m₁ rs k₁) := (shift_eq hBsucc).wk.wk
-          have eS : Δ₁ ⊢[PRAAx]
-              colVec (Syn.shift (greedyBasis W G₁ N₁ m₁ k₁ y₁ (succ u))) (Syn.shift m₁) j ≐
-              colVec (Syn.shift (absorbBasis G₁ Vu Wu m₁ rs k₁)) (Syn.shift m₁) j :=
-            colVec_congr eB (.eqRefl (Syn.shift m₁)) (.eqRefl j)
-          have hSub := colVec_subMat_zero (Γ := Δ₁) (Syn.shift (absorbBasis G₁ Vu Wu m₁ rs k₁))
-            (Syn.shift m₁) (Syn.shift rs) j hj0
-          have hPre := colVec_congr_matEq hPrefix.wk hj0
-          exact matEq_trans (matEq_of_eq eS) (matEq_trans (matEq_symm hSub) hPre)
-        exact rationalLE_of_rationalEq_left
-          (quadForm_congr_vec (matEq_symm hVcol)) hCapU
-      · let Δ₂ := le (Syn.shift rs) j :: Δ'
-        have hjGe : Δ₂ ⊢[PRAAx] le (Syn.shift rs) j := Prf.hyp0
-        let i : PTm (n + 2) := monus j (Syn.shift rs)
-        have hij : Δ₂ ⊢[PRAAx] Syn.shift rs + i ≐ j := (eq_add_of_le hjGe).eqSymm
-        have hiLt : Δ₂ ⊢[PRAAx] lt i (Syn.shift (absorbGain G₁ Vu Wu m₁ rs k₁)) := by
-          have hSum := le_congr (congrSucc hij.eqSymm) (.eqRefl _) hjA.wk
-          have hS1 : Δ₂ ⊢[PRAAx] le (Syn.shift rs + succ i)
-              (Syn.shift rs + Syn.shift (absorbGain G₁ Vu Wu m₁ rs k₁)) :=
-            le_congr (by ipra_ring) (.eqRefl _) hSum
-          exact RationalPrimeValuationOrder.le_of_add_le_add_left hS1
-        have hIdxInst := (hIdx.wk (ψ := le (Syn.shift rs) j)).allE i
-        simp only [Fm.subst_imp, Fm.subst_and, subst_lt, subst_matEq, subst_colVec, subst_cell,
-          PTm.subst_add, Syn.subst_var, Syn.inst_zero, subst_inst_shift, PTm.subst_zero, one,
-          PTm.subst_succ] at hIdxInst
-        have hIdxPair := hIdxInst.impE hiLt
-        let c := cell (Syn.shift (absorbIdx G₁ Vu Wu m₁ rs k₁)) zero i
-        have hcLt : Δ₂ ⊢[PRAAx] lt c (Syn.shift k₁) := hIdxPair.andE₁
-        have hShortInst := (hShortG.wk (ψ := le (Syn.shift rs) j)).allE c
-        simp only [Fm.subst_imp, subst_lt, subst_rationalLE, subst_quadForm, subst_colVec,
-          Syn.subst_var, Syn.inst_zero, subst_inst_shift] at hShortInst
-        have hCapC := hShortInst.impE hcLt
-        have eB : Δ₂ ⊢[PRAAx] Syn.shift (greedyBasis W G₁ N₁ m₁ k₁ y₁ (succ u)) ≐
-            Syn.shift (absorbBasis G₁ Vu Wu m₁ rs k₁) := (shift_eq hBsucc).wk.wk
-        have eS : Δ₂ ⊢[PRAAx]
-            colVec (Syn.shift (greedyBasis W G₁ N₁ m₁ k₁ y₁ (succ u))) (Syn.shift m₁) j ≐
-            colVec (Syn.shift (absorbBasis G₁ Vu Wu m₁ rs k₁)) (Syn.shift m₁) (Syn.shift rs + i) :=
-          colVec_congr eB (.eqRefl (Syn.shift m₁)) hij.eqSymm
-        have hVcol : Δ₂ ⊢[PRAAx] matEq
-            (colVec (Syn.shift (greedyBasis W G₁ N₁ m₁ k₁ y₁ (succ u))) (Syn.shift m₁) j)
-            (colVec (Syn.shift Wu) (Syn.shift m₁) c) (Syn.shift m₁) one :=
-          matEq_trans (matEq_of_eq eS) hIdxPair.andE₂
-        exact rationalLE_of_rationalEq_left (quadForm_congr_vec (matEq_symm hVcol)) hCapC
-  have hOut := hAll.allE t
-  dsimp only [invFm, Vt1, rt1, G₁, N₁, m₁, k₁, y₁, cap₁] at hOut
-  simp only [Fm.subst_and, Fm.subst_all, Fm.subst_imp, subst_positivePivots, subst_metricGram,
-    subst_greedyBasis, subst_greedyRank, subst_lt, subst_rationalLE, subst_quadForm, subst_colVec,
-    Syn.subst_var, Syn.inst_zero, subst_inst_shift, subst_up_shift, Syn.up_zero] at hOut
-  exact hOut.andE₂
-where
-  colVec_congr {A A' m₁ m₁' j j' : PTm (n + 2)} {Γ' : List (Fm PTm (n + 2))}
-      (hA : Γ' ⊢[PRAAx] A ≐ A') (hm : Γ' ⊢[PRAAx] m₁ ≐ m₁') (hj : Γ' ⊢[PRAAx] j ≐ j') :
-      Γ' ⊢[PRAAx] colVec A m₁ j ≐ colVec A' m₁' j' := by
-    ipra_congr (colVec (var 0) (var 1) (var 2) : PTm 3) with [hA, hm, hj] using [subst_colVec]
+  have hPool : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶
+      columnCap (Syn.shift G) (inst2 W (var 0) (Syn.shift y)) (Syn.shift m) (Syn.shift k)
+        (Syn.shift (ratio a d))) := by
+    simpa only [columnCap, Syn.shift, subst_inst2, Syn.subst_var, Fin.succ_zero_eq_one] using hShortW
+  have hInv : Γ ⊢[PRAAx] positivePivots
+      (metricGram G (greedyBasis W G N m k y t) m (greedyRank W G N m k y t))
+      (greedyRank W G N m k y t) ⋏
+      columnCap G (greedyBasis W G N m k y t) m (greedyRank W G N m k y t) (ratio a d) := by
+    ipra_binduct t using
+      [subst_greedyBasis, subst_greedyRank, subst_metricGram, subst_positivePivots, subst_columnCap]
+    · ipra_rw [greedyRank_zero] using [subst_metricGram, subst_positivePivots, subst_columnCap]
+      refine .andI (positivePivots_zero _) ?_
+      unfold columnCap
+      ipra_enter [hj]
+      exact lt_zero_absurd _ hj
+    · ipra_step [ih] with [hGsym, hGpos, hN] using [subst_symmetric, subst_positivePivots,
+        subst_greedyBasis, subst_greedyRank, subst_metricGram, subst_columnCap]
+      ipra_scope i _ Δ shifting [G, N, m, k, y, cap := ratio a d]
+      let B := greedyBasis W G' N' m' k' y' i
+      let u := greedyRank W G' N' m' k' y' i
+      let g := greedyPick W G' B u N' m' k' y'
+      have hg : Δ ⊢[PRAAx] lt g N' := greedyPick_in_range W hN
+      have hBlock : Δ ⊢[PRAAx] columnCap G' (inst2 W g y') m' k' cap := by
+        have hp : Δ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N') ⟶
+            columnCap (Syn.shift G') (inst2 W (var 0) (Syn.shift y')) (Syn.shift m')
+              (Syn.shift k') (Syn.shift cap)) := by
+          simpa only [N', G', y', m', k', cap, Fm.shift, Fm.subst_all, Fm.subst_imp, subst_lt,
+            subst_columnCap, subst_inst2, Syn.subst_var, Syn.up_zero, subst_up_shift, subst_shift_fn]
+            using hPool.shift.wk
+        ipra_elim hp at g with [hg] using [subst_columnCap, subst_inst2]
+      have hKer := absorbCols_kernel_complement G' B (inst2 W g y') m' u k' hGsym hGpos ih.andE₁
+      ipra_obtain ⟨hPos, _, hRank, hPrefix, _, _, _, _, _, _, _, hIdx⟩ := hKer
+      have eb := greedyBasis_succ (Γ := Δ) W G' N' m' k' y' i
+      have er := greedyRank_succ (Γ := Δ) W G' N' m' k' y' i
+      dsimp only [G', N', m', k', y', i, Syn.shift] at eb er
+      ipra_rw [eb, er] using [subst_metricGram, subst_positivePivots, subst_columnCap]
+      refine .andI hPos ?_
+      ipra_rw [hRank] using [subst_columnCap]
+      exact columnCap_extend hPrefix hIdx ih.andE₂ hBlock
+  exact hInv.andE₂
 
 /-- Step-level relation between `D = Pamb - PV₀`, `C = kernelCompProj G V₀ W m r₀ k`, and `Q_W = blockProj G W m k`. -/
 theorem kernelCompProj_sub_complement (G Pamb V₀ W m r₀ k : PTm n)
