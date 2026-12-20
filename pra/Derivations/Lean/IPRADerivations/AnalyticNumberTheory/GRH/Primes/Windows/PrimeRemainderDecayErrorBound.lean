@@ -116,7 +116,7 @@ theorem sampled_block_bound (data : Observation) (smoothing : SmoothingData)
     have shiftY : Syn.shift y = pairT (scalarAt smoothing.mesh X) (fact (scalarAt smoothing.horizon X)) := by
       simp only [y,F,X,Syn.shift,subst_pairT,subst_scalarAt,fact,subst_ap2,PTm.subst_zero]
     simp only [Syn.shift,B,K,s,subst_ap2,subst_scalarAt,PTm.subst_num,
-      RawCharacterFractionalLogWeight.subst_stride,PTm.subst_add,if_true,two,one,
+      RawCharacterFractionalLogWeight.subst_stride,PTm.subst_add,ite_true,two,one,
       PTm.subst_succ,PTm.subst_zero]
     rw [← shiftY]
     change lt i (Syn.shift D) :: Γ.map Fm.shift ⊢[PRAAx] le ((Syn.shift c*unit (Syn.shift r))*(T*L*w*lr))
@@ -166,7 +166,7 @@ theorem rounding_sum_bound (data : Observation) (smoothing : SmoothingData) (N x
     have h := Common.mul_le_mul (mul_le_mul_right (Lam wt i Y) hTwist) hLog
     have yRead : Y = pairT (scalarAt smoothing.mesh X) (fact (scalarAt smoothing.horizon X)) := by
       simp only [Y,y,F,X,Syn.shift,subst_pairT,subst_scalarAt,fact,subst_ap2,PTm.subst_zero]
-    simp only [f,decay_component_at,inst2_LamB,Bool.false_eq_true,if_false,C,
+    simp only [f,decay_component_at,inst2_LamB,Bool.false_eq_true,ite_false,C,
       subst_ap2,subst_scalarAt,subst_binaryLength,PTm.subst_add,two,one,
       PTm.subst_succ,PTm.subst_zero]
     change lt i (Syn.shift (succ N)) :: Γ.map Fm.shift ⊢[PRAAx] le
