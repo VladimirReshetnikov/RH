@@ -16,11 +16,10 @@ open RationalBlockTriangular (matNeg matNeg_congr_matEq determinant_transpose ma
 open RationalDivision (rationalEq_trans rationalEq_symm)
 open RationalLocalDefect (matEq_eq_matNeg_of_matAdd_zero)
 open RationalLocalOptimalCarry (transpose_congr_matEq)
-open RationalLocalSmith (nonzero_multiply_iff)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (transpose_matNeg)
 open RationalPairedBlocks (pairing_swap)
-open RationalPrimeValuation (nonzero)
+open RationalPrimeValuation (nonzero nonzero_multiply nonzero_mul_iff)
 open RationalPrimeValuationOrder (nonzero_of_rationalEq)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
 open RationalSymmetricFactorization (symmetric)
@@ -55,8 +54,8 @@ theorem weighted_swap
     Γ ⊢[PRAAx] nonzero (determinant B j) := by
   have eq := rationalEq_trans (rationalEq_symm (determinant_matMul (Γ := Γ) W B j))
     (rationalEq_trans (swap_determinant sj first second) (determinant_matMul W A j))
-  have prod := nonzero_of_rationalEq ((nonzero_multiply_iff _ _).iffMpr (.andI weight nz)) eq
-  exact ((nonzero_multiply_iff _ _).iffMp prod).andE₂
+  have prod := nonzero_of_rationalEq (nonzero_multiply weight nz) eq
+  exact ((nonzero_mul_iff _ _).iffMp prod).andE₂
 
 #print axioms swap_transpose
 #print axioms swap_determinant

@@ -11,14 +11,12 @@ set_option maxRecDepth 20000
 namespace LeanProofs.IPRA.Analysis.RationalTailSystem
 
 open_ipra
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (prime_two)
 open RationalBlockAlgebraDeterminant
 open RationalBlockRank (prefix_cols field_compose)
 open RationalCayley (actsAlong subst_actsAlong perpendicular perpendicular_left shear shear_linear common_action)
-open RationalLocalSmith (nonzero_multiply_iff)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (metricGram subst_metricGram)
-open RationalPrimeValuation (nonzero value_power)
+open RationalPrimeValuation (nonzero nonzero_multiply nonzero_power)
 open RationalPrimeValuationOrder (nonzero_of_rationalEq)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
 open RationalStarAlgebraTraceForm
@@ -38,8 +36,7 @@ theorem trace_nonsingular {T : PTm n}
     (trace : Γ ⊢[PRAAx] nonzero (determinant T h))
     (nz : Γ ⊢[PRAAx] nonzero (determinant G (u*h))) :
     Γ ⊢[PRAAx] nonzero (determinant (traceForm T G u h) (u*h)) :=
-  nonzero_of_rationalEq ((nonzero_multiply_iff _ _).iffMpr
-    (.andI (value_power two _ u prime_two trace).andE₁ nz)) (determinant_traceForm T G u h)
+  nonzero_of_rationalEq (nonzero_multiply (nonzero_power u trace) nz) (determinant_traceForm T G u h)
 
 theorem motion_of_shear (star : Γ ⊢[PRAAx] isStarAlg E a C h)
     (trace : Γ ⊢[PRAAx] nonzero (determinant (basisTraceGram E C h) h))

@@ -141,7 +141,7 @@ open RationalBlockSchur
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
 open RationalScalarPowerGaussianEmbedding (power subst_power power_zero power_succ)
 open RationalPrimeValuation
-  (nonzero subst_nonzero value subst_value congr_value value_multiply)
+  (nonzero subst_nonzero value subst_value congr_value value_multiply nonzero_power)
 open RationalPrimeValuationOrder (nonzero_of_rationalEq)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -2787,6 +2787,11 @@ theorem traceForm_pullback_starAdjoint (T G Y v w h : PTm n)
 theorem determinant_blockMetric (T v h : PTm n) :
     Γ ⊢[PRAAx] rationalEq (determinant (blockMetric T v h) (v * h)) (power (determinant T h) v) :=
   determinant_matKron_id_left T v h
+
+theorem determinant_blockMetric_nonzero {T h : PTm n} (v : PTm n)
+    (hT : Γ ⊢[PRAAx] nonzero (determinant T h)) :
+    Γ ⊢[PRAAx] nonzero (determinant (blockMetric T v h) (v * h)) :=
+  nonzero_of_rationalEq (nonzero_power v hT) (determinant_blockMetric T v h)
 
 theorem determinant_traceForm (T G v h : PTm n) :
     Γ ⊢[PRAAx] rationalEq (determinant (traceForm T G v h) (v * h))

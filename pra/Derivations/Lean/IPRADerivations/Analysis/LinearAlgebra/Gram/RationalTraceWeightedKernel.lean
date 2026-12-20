@@ -8,15 +8,13 @@ set_option maxHeartbeats 520000
 namespace LeanProofs.IPRA.Analysis.RationalMetricGraph.Coordinates
 
 open_ipra
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (prime_two)
 open RationalBlockRank (stack_zero unstack_zero)
 open RationalBlockTriangular (zeroMat matMul_zero_right)
 open RationalKernelProduct (cancel_left)
 open RationalMatrixAlgebra
-open RationalPrimeValuation (nonzero value_power)
-open RationalPrimeValuationOrder (nonzero_of_rationalEq)
+open RationalPrimeValuation (nonzero)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
-open RationalStarAlgebraTraceForm (blockMetric determinant_blockMetric)
+open RationalStarAlgebraTraceForm (blockMetric determinant_blockMetric_nonzero)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {T h X d b : PTm n}
 
@@ -29,8 +27,7 @@ theorem weighted_kernel (y : Coordinates n) (F p t : PTm n)
     (Γ ⊢[PRAAx] matEq (matMul (R y) X (r+r) d b) (zeroMat (r+r) b) (r+r) b) := by
   intro r x R ker
   let W := blockMetric T t h
-  have inv := nonzero_of_rationalEq (value_power two _ t prime_two nz).andE₁
-    (determinant_blockMetric T t h)
+  have inv := determinant_blockMetric_nonzero t nz
   have remove (A : PTm n)
       (hz : Γ ⊢[PRAAx] matEq (matMul (matMul W A r r d) X r d b) (zeroMat r b) r b) :
       Γ ⊢[PRAAx] matEq (matMul A X r d b) (zeroMat r b) r b :=

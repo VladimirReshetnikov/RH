@@ -28,7 +28,7 @@ open RationalMatrixProductDeterminant (product subst_product determinant_product
 open RationalArithmetic (multiply)
 open RationalAlgebra (multiply_commutative multiply_associative)
 open RationalArgmin (rationalEq)
-open RationalPrimeValuation (nonzero value congr_value)
+open RationalPrimeValuation (nonzero value congr_value nonzero_multiply nonzero_iff_of_rationalEq)
 open RationalDeterminantPrimeIntegral (integralMatrix)
 open RationalDeterminantGramFloor (gramProduct gram_value gram_floor)
 
@@ -65,6 +65,14 @@ theorem determinant_gram (H B m : PTm n) :
   exact (embed_eq_iff _ _).iffMp
     ((embed_product _ B m _ left).eqTrans (embed_congr (multiply_associative _ _ _)))
 
+/-- The Gram determinant is nonzero when the form and the change of basis are nonsingular. -/
+theorem gram_matrix_nonzero {H B m : PTm n}
+    (hH : Γ ⊢[PRAAx] nonzero (determinant H m))
+    (hB : Γ ⊢[PRAAx] nonzero (determinant B m)) :
+    Γ ⊢[PRAAx] nonzero (determinant (gramMatrix H B m) m) :=
+  (nonzero_iff_of_rationalEq (determinant_gram H B m)).iffMpr
+    (nonzero_multiply hH (nonzero_multiply hB hB))
+
 theorem gram_matrix_value (p H B m : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hH : Γ ⊢[PRAAx] nonzero (determinant H m))
     (hB : Γ ⊢[PRAAx] nonzero (determinant B m)) :
@@ -93,6 +101,7 @@ theorem gram_matrix_floor (p H D B V m : PTm n) (g t e gain : ZT n) (hp : Γ ⊢
 #print axioms determinant_transpose
 #print axioms subst_gramMatrix
 #print axioms determinant_gram
+#print axioms gram_matrix_nonzero
 #print axioms gram_matrix_value
 #print axioms gram_matrix_floor
 

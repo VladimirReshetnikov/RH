@@ -26,7 +26,6 @@ set_option maxHeartbeats 800000
 namespace LeanProofs.IPRA.Analysis.RationalSymmetricFactorization
 
 open_ipra
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (prime_two)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs subst_zabs)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
@@ -70,7 +69,7 @@ open RationalGramDiagonal (weightList metric positiveWeights certified weight_en
 open RationalGramHadamard (weight weight_at)
 open RationalMatrixProductDeterminant (product_cell_embedding subst_product)
 open RationalNormalForm (wellFormed normalize_well_formed normalize_fixed_point)
-open RationalPrimeValuation (nonzero subst_nonzero value_multiply congr_value)
+open RationalPrimeValuation (nonzero subst_nonzero value_multiply nonzero_iff_of_rationalEq)
 open RationalRepresentationOrder (scalar_one_nonzero)
 open RationalRepresentations (represents_self represents_add represents_multiply)
 open RationalRowSpanGaussianEmbedding (matrix matrix_lookup subst_matrix)
@@ -517,7 +516,7 @@ theorem unit_factor_nonzero_diagonal (H m : PTm n) (hNZ : Γ ⊢[PRAAx] nonzeroP
     Γ ⊢[PRAAx] nonzeroDiagonal (unitFactor H m) m := by
   refine .allI (.impI ?_)
   have e := (unit_factor_unit_diagonal H m hNZ).allOpen.wk.impE Prf.hyp0
-  exact (congr_value two _ _ prime_two scalar_one_nonzero e).andE₁
+  exact (nonzero_iff_of_rationalEq e).iffMpr scalar_one_nonzero
 
 /-! ## Natural-weight scaling and `scaledFactor` -/
 
@@ -596,7 +595,7 @@ theorem positive_pivots_factor_nonzero (H m : PTm n)
     let k' : PTm (n + 1) := var 0
     have hp := positive_pivot_at hPos' hk
     have sNZ := (positive_scaled_weight (pivot H' m' k') hp).andE₂.andE₁
-    exact (congr_value two _ _ prime_two sNZ (rationalEq_of_eq (pivot_scale_at H' m' k'))).andE₁
+    exact (nonzero_iff_of_rationalEq (rationalEq_of_eq (pivot_scale_at H' m' k'))).iffMpr sNZ
   exact row_scale_upper_triangular_nonzero pivotScale (unitFactor H m) m (pairT H m) hsNZ
     (unit_factor_upper_triangular H m hSym hNZ) (unit_factor_nonzero_diagonal H m hNZ)
 

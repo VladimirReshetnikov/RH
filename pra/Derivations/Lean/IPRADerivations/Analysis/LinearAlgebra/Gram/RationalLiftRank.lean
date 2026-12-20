@@ -18,10 +18,8 @@ open RationalBlockTriangular (zeroMat)
 open RationalBorderMetric (nonzero_of_abs)
 open RationalDivision (rationalEq_trans rationalEq_symm rationalEq_multiply_congr rationalEq_refl
   rationalEq_of_eq multiply_one_right rationalEq_recode)
-open RationalLocalSmith (nonzero_multiply_iff)
 open RationalMatrixAlgebra
-open RationalPrimeValuation (nonzero)
-open RationalPrimeValuationOrder (nonzero_of_rationalEq)
+open RationalPrimeValuation (nonzero nonzero_multiply nonzero_mul_iff nonzero_iff_of_rationalEq)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {R B W V a b d : PTm n}
@@ -38,8 +36,8 @@ theorem lift_rank (dim : Γ ⊢[PRAAx] d ≐ a+b)
   let D := determinant (vcatMat R B a b d) d
   let P := determinant (hcatMat W V d a b) d
   have split := lift_measure (B := B) (W := W) dim ker
-  have prod := (nonzero_multiply_iff D P).iffMpr (.andI nz (nonzero_of_abs (le_refl one) unit))
-  have blocks := (nonzero_multiply_iff _ _).iffMp (nonzero_of_rationalEq prod (rationalEq_symm split))
+  have prod := nonzero_multiply nz (nonzero_of_abs (le_refl one) unit)
+  have blocks := (nonzero_mul_iff _ _).iffMp ((nonzero_iff_of_rationalEq split).iffMp prod)
   refine .andI blocks.andE₁ (.andI blocks.andE₂ ?_)
   have keep := rationalEq_trans (abs_mul (Γ := Γ) D P)
     (rationalEq_trans (rationalEq_multiply_congr (rationalEq_refl _) unit)

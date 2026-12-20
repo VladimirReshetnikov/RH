@@ -79,7 +79,7 @@ open RationalLocalInversion (diagInvVec diagInvVec_at diagInvMat subst_diagInvMa
   matMul_diag_diagInv_right matMul_diag_diagInv_left ratSmithInv subst_ratSmithInv
   ratSmithInv_mul_right ratSmithInv_mul_left)
 open RationalLocalOptimalCarry (transpose_congr_matEq transpose_transpose transpose_matMul)
-open RationalLocalSmith (isDiagMat isDiagMat_intro isDiagMat_at nonzero_multiply_iff)
+open RationalLocalSmith (isDiagMat isDiagMat_intro isDiagMat_at)
 open RationalMatrixAlgebra (isEq isEq_of_eq isEq_of_ne subst_isEq
   condVal condVal_one condVal_zero subst_condVal cell_congr
   identityMat subst_identityMat identityMat_diag identityMat_off
@@ -89,7 +89,8 @@ open RationalMatrixAlgebra (isEq isEq_of_eq isEq_of_ne subst_isEq
   matMul_congr_right matMul_assoc matMul_id_left matMul_id_right matEq_matMul_product
   determinant_congr_matEq determinant_matMul determinant_identityMat)
 open RationalNonnegativeFiniteSums (sum_nonnegative product_nonnegative)
-open RationalPrimeValuation (nonzero subst_nonzero congr_value)
+open RationalPrimeValuation (nonzero subst_nonzero congr_value nonzero_multiply nonzero_mul_iff
+  nonzero_iff_of_rationalEq)
 open RationalPrimeValuationOrder (nonzero_of_rationalEq not_nonzero_of_rationalEq_zero)
 open RationalRowSpanGaussianEmbedding (combinationAt column_body_at)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
@@ -148,13 +149,13 @@ theorem ratInv_nonzero_det (A m : PTm n) (hdet : Γ ⊢[PRAAx] nonzero (determin
         (determinant_identityMat m))
   have hNZ : Γ ⊢[PRAAx] nonzero (multiply (determinant A m) (determinant (ratInv A m) m)) :=
     nonzero_of_rationalEq scalar_one_nonzero hEq
-  exact ((nonzero_multiply_iff (determinant A m) (determinant (ratInv A m) m)).iffMp hNZ).andE₂
+  exact ((nonzero_mul_iff _ _).iffMp hNZ).andE₂
 
 theorem ratInv_congr_matEq {A B m : PTm n} (hAB : Γ ⊢[PRAAx] matEq A B m m)
     (hdet : Γ ⊢[PRAAx] nonzero (determinant A m)) :
     Γ ⊢[PRAAx] matEq (ratInv A m) (ratInv B m) m m := by
   have hdetB : Γ ⊢[PRAAx] nonzero (determinant B m) :=
-    nonzero_of_rationalEq hdet (rationalEq_symm (determinant_congr_matEq A B m hAB))
+    (nonzero_iff_of_rationalEq (determinant_congr_matEq A B m hAB)).iffMp hdet
   have hRight : Γ ⊢[PRAAx] matEq (matMul A (ratInv B m) m m m) (identityMat m) m m :=
     matEq_trans (matMul_congr_left (ratInv B m) m m m hAB) (ratInv_mul_right B m hdetB)
   exact matInv_unique A (ratInv A m) (ratInv B m) m (ratInv_mul_left A m hdet) hRight
@@ -209,9 +210,7 @@ theorem ratInv_matMul (A B m : PTm n) (hA : Γ ⊢[PRAAx] nonzero (determinant A
       (matMul (ratInv B m) (ratInv A m) m m m) m m := by
   let AB := matMul A B m m m
   have hAB : Γ ⊢[PRAAx] nonzero (determinant AB m) :=
-    nonzero_of_rationalEq
-      ((nonzero_multiply_iff (determinant A m) (determinant B m)).iffMpr (.andI hA hB))
-      (determinant_matMul A B m)
+    nonzero_of_rationalEq (nonzero_multiply hA hB) (determinant_matMul A B m)
   have hMid : Γ ⊢[PRAAx] matEq
       (matMul A (matMul (matMul B (ratInv B m) m m m) (ratInv A m) m m m) m m m)
       (identityMat m) m m := by
@@ -455,7 +454,7 @@ theorem positive_reciprocal {a : PTm n} (h : Γ ⊢[PRAAx] positive a) :
 theorem positive_mul {a b : PTm n} (ha : Γ ⊢[PRAAx] positive a) (hb : Γ ⊢[PRAAx] positive b) :
     Γ ⊢[PRAAx] positive (multiply a b) :=
   positive_of_nonzero_nonneg
-    ((nonzero_multiply_iff a b).iffMpr (.andI (positive_nonzero ha) (positive_nonzero hb)))
+    (nonzero_multiply (positive_nonzero ha) (positive_nonzero hb))
     (product_nonneg' (positive_nonneg ha) (positive_nonneg hb))
 
 private theorem diff_nonneg {a b : PTm n} (h : Γ ⊢[PRAAx] rationalLE a b) :
@@ -483,8 +482,7 @@ private theorem sq_le_zero_implies_eq_zero {a : PTm n}
     (h : Γ ⊢[PRAAx] rationalLE (multiply a a) scalarZero) :
     Γ ⊢[PRAAx] rationalEq a scalarZero := by
   ipra_cases (RationalLocalSmith.nonzero_or_rationalEq_zero a) as [hnz, hz] with [h]
-  · exact not_nonzero_of_rationalEq_zero (antisymm h (sq_nonneg a))
-      ((nonzero_multiply_iff a a).iffMpr (.andI hnz hnz))
+  · exact not_nonzero_of_rationalEq_zero (antisymm h (sq_nonneg a)) (nonzero_multiply hnz hnz)
   · exact hz
 
 /-- **One-step root-free weighted Cauchy–Schwarz inequality**:

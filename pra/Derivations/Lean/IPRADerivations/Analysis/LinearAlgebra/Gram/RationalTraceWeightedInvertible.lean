@@ -10,18 +10,16 @@ set_option maxRecDepth 13000
 namespace LeanProofs.IPRA.Analysis.RationalMetricGraph.Coordinates
 
 open_ipra
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (prime_two)
 open RationalBlockMatrices (blockDiagMat determinant_blockDiag_id_right)
 open RationalBlockTriangular (matMul_blockDiag_vcat matEq_vcatMat matNeg_congr_matEq matEq_hcatMat)
 open RationalDivision (rationalEq_refl)
 open RationalLocalInversion (scaleMat_congr_matEq)
 open RationalLocalLattice (matEq_subMat_zero)
-open RationalLocalSmith (nonzero_multiply_iff)
 open RationalMatrixAlgebra
-open RationalPrimeValuation (nonzero value_power)
+open RationalPrimeValuation (nonzero nonzero_multiply)
 open RationalPrimeValuationOrder (nonzero_of_rationalEq)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
-open RationalStarAlgebraTraceForm (blockMetric determinant_blockMetric)
+open RationalStarAlgebraTraceForm (blockMetric determinant_blockMetric_nonzero)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {T t p h d Y Z N : PTm n}
 
@@ -52,10 +50,9 @@ theorem weighted_invertible (y : Coordinates n) (F : PTm n)
   intro r x M nz prod
   let W := blockMetric T t h
   let U := blockDiagMat W (identityMat h) r h
-  have nw := nonzero_of_rationalEq (value_power two _ t prime_two nt).andE₁
-    (determinant_blockMetric T t h)
+  have nw := determinant_blockMetric_nonzero t nt
   have nu := nonzero_of_rationalEq nw (determinant_blockDiag_id_right W r h)
-  have pair := nonzero_of_rationalEq ((nonzero_multiply_iff _ _).iffMpr (.andI nu prod))
+  have pair := nonzero_of_rationalEq (nonzero_multiply nu prod)
     (determinant_matMul U (M y) (r+h))
   have eq := y.weight_products N T (y.weighted_pulled F dim nz)
   exact nonzero_of_rationalEq pair (determinant_congr_matEq _ _ (r+h) eq)

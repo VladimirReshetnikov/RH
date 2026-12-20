@@ -24,8 +24,7 @@ open RationalArithmetic (multiply)
 open RationalBorderScale (abs_natCode)
 open RationalDivision (rationalEq_trans rationalEq_multiply_congr rationalEq_refl
   rationalEq_symm rationalEq_of_eq)
-open RationalLocalSmith (nonzero_multiply_iff)
-open RationalPrimeValuation (nonzero)
+open RationalPrimeValuation (nonzero nonzero_multiply)
 open RationalSplitFractions (split_eq)
 open RationalSupMetric (denominatorOf)
 
@@ -73,7 +72,7 @@ theorem cleared_section_bound (hk : Γ ⊢[PRAAx] le one k) (nz : Γ ⊢[PRAAx] 
     (cap : Γ ⊢[PRAAx] le (pw δ two * magnitude E) (pw M two * pw P two * denominatorOf E)) :
     Γ ⊢[PRAAx] le (pw (i*(k*j)) two * magnitude D) (pw M two * denominatorOf D) := by
   have pos := RationalBorderMetric.nonzero_of_abs hk (abs_natCode k)
-  exact section_minor_bound ((nonzero_multiply_iff _ _).iffMpr (.andI pos nz))
+  exact section_minor_bound (nonzero_multiply pos nz)
     eq (scaled_factor k fac) cap
 
 #print axioms cleared_index

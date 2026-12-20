@@ -42,7 +42,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRowGramPivotOrder (determi
 open LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRowWeightedGram (weightedGram subst_weightedGram)
 open RationalArgmin (eq_le rationalEq rationalEq_congr rationalLE rationalLE_congr reflexive
   subst_rationalEq subst_rationalLE transitive)
-open RationalDeterminantGramMatrix (gramMatrix gram_matrix_value subst_gramMatrix)
+open RationalDeterminantGramMatrix (gramMatrix gram_matrix_nonzero subst_gramMatrix)
 open RationalDivision (rationalEq_trans)
 open RationalEmbeddedBound (cross_bound)
 open RationalGaussianEmbedding (embed embed_eq_iff scalarOne)
@@ -518,8 +518,7 @@ theorem symmetric_positive_gram_ceiling (a d : PTm 2) (H Y m y bot top : PTm n)
     Γ ⊢[PRAAx] nonzero Q ⋏ le (zabs (numeratorOf Q) * bot) (top * denominatorOf Q) := by
   intro Q
   have hH := symmetric_positive_nonzero H m hSym hPos
-  have hNZ := (gram_matrix_value two H Y m
-    LeanProofs.IPRA.AnalyticNumberTheory.PhiLower.prime_two hH hY).andE₁
+  have hNZ := gram_matrix_nonzero hH hY
   have hBnd := symmetric_positive_gram_bounded a d H Y m y hSym hPos hd hCaps
   exact .andI hNZ (cross_bound Q (natProd a m y) (natProd d m y) bot top
     (natProd_pos d m y hd) hBnd cross)

@@ -30,7 +30,7 @@ open RationalGaussianEmbedding (embed embed_equal embed_eq_iff)
 open RationalGramBound (ratio)
 open RationalGramDiagonal (positiveWeights certified certified_frame certified_nonzero)
 open RationalGramFrame (framed framed_hadamard framed_bounded)
-open RationalPrimeValuation (nonzero congr_value)
+open RationalPrimeValuation (nonzero nonzero_iff_of_rationalEq)
 open RationalRowSpanGaussianEmbedding (matrix subst_matrix matrix_lookup)
 open RationalScalarDeterminantGaussianEmbedding (determinant determinant_embedding)
 open RationalScalarPowerGaussianEmbedding (power)
@@ -80,8 +80,8 @@ theorem factored_nonzero (w : PTm 2) (H L m x : PTm n)
     (h : Γ ⊢[PRAAx] sameCells H (certified w L m x) m)
     (pos : Γ ⊢[PRAAx] positiveWeights w m x) (hL : Γ ⊢[PRAAx] nonzero (determinant L m)) :
     Γ ⊢[PRAAx] nonzero (determinant H m) :=
-  (congr_value two _ _ AnalyticNumberTheory.PhiLower.prime_two (certified_nonzero w L m x pos hL)
-    ((embed_eq_iff _ _).iffMp (determinant_congr H _ m h))).andE₁
+  (nonzero_iff_of_rationalEq ((embed_eq_iff _ _).iffMp (determinant_congr H _ m h))).iffMpr
+    (certified_nonzero w L m x pos hL)
 
 /-- Hadamard's bound for `det(Yᵀ H Y)` from a factorization certificate
 of `H` and caps on the weighted squared norms of the columns of `L Y`. -/

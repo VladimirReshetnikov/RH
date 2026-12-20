@@ -12,7 +12,7 @@ namespace LeanProofs.IPRA.Analysis.RationalGramDiagonalCeiling
 
 open_ipra
 open LeanProofs.IPRA.Foundations.GapDecision (zabs)
-open RationalDeterminantGramMatrix (gramMatrix gram_matrix_value)
+open RationalDeterminantGramMatrix (gramMatrix gram_matrix_nonzero)
 open RationalOrderCeiling (cross_of_order)
 open RationalPositiveDefiniteHadamard (symmetric_positive_gram_diagonal_hadamard)
 open RationalPrimeValuation (nonzero)
@@ -32,8 +32,7 @@ theorem gram_diagonal_ceiling (H Y m bot top : PTm n)
             Γ ⊢[PRAAx] le (zabs (numeratorOf u)*bot) (top*denominatorOf u)) :
     let q := determinant (gramMatrix H Y m) m
     Γ ⊢[PRAAx] nonzero q ⋏ le (zabs (numeratorOf q)*bot) (top*denominatorOf q) := by
-  have nz := (gram_matrix_value two H Y m LeanProofs.IPRA.AnalyticNumberTheory.PhiLower.prime_two
-    (symmetric_positive_nonzero H m sym pos) basis).andE₁
+  have nz := gram_matrix_nonzero (symmetric_positive_nonzero H m sym pos) basis
   have bounds := symmetric_positive_gram_diagonal_hadamard H Y m sym pos
   exact .andI nz (cross_of_order _ _ bot top bounds.andE₁ bounds.andE₂ test)
 

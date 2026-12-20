@@ -24,9 +24,8 @@ open RationalArithmetic (multiply)
 open RationalBlockMatrices (vcatMat)
 open RationalBlockTriangular (zeroMat)
 open RationalDivision (rationalEq_trans rationalEq_symm rationalEq_multiply_congr rationalEq_refl)
-open RationalLocalSmith (nonzero_multiply_iff)
 open RationalMatrixAlgebra
-open RationalPrimeValuation (nonzero)
+open RationalPrimeValuation (nonzero nonzero_multiply)
 open RationalPrimeValuationOrder (nonzero_of_rationalEq)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
 
@@ -52,7 +51,7 @@ theorem chart_volume (x z : Coordinates n) (dim : Γ ⊢[PRAAx] d ≐ p+h+(r+r))
   have norm := nonzero_of_gram nz front
   have size : Γ ⊢[PRAAx] d ≐ p+r+(r+h) := dim.eqTrans (by ipra_ring)
   have replace := replace_rows (P := vcatMat x.constraint x.negPart r h d) size norm top bot
-  have both := (nonzero_multiply_iff _ _).iffMpr (.andI (x.adjust_nonzero prod) norm)
+  have both := nonzero_multiply (x.adjust_nonzero prod) norm
   refine .andI (nonzero_of_gram (nonzero_of_rationalEq both replace) swap) ?_
   refine rationalEq_trans (rationalEq_symm (volume_of_gram swap))
     (rationalEq_trans (abs_congr replace) (rationalEq_trans (abs_mul _ _) ?_))

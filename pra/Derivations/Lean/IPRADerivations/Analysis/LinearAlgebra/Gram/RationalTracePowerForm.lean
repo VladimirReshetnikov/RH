@@ -14,19 +14,16 @@ open_ipra
 open GaussianRationalL1 (scalarAbs)
 open GaussianRationalSyntheticBounds (natCode)
 open PairedDiscriminants (magnitude)
-open RationalAbsoluteProduct (abs_congr)
 open RationalArgmin (rationalEq)
 open RationalBlockAlgebraDeterminant (isBlockAlgMat)
-open RationalBlockRank (absolute_power)
 open RationalBorderMetric (nonzero_of_abs)
 open RationalDeterminantPrimeIntegral (integerMatrix)
-open RationalDivision (rationalEq_trans)
 open RationalIntegralBlocks (integerBasis integer_basis_trace)
 open RationalMatrixAlgebra
 open RationalPrimeValuation (nonzero)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
 open RationalStarAlgebraTraceForm (basisTraceGram traceForm isStarAlg blockMetric inRegAlg
-  determinant_blockMetric)
+  determinant_blockMetric_nonzero)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {E a C h G u W Δ : PTm n}
 
@@ -50,8 +47,7 @@ theorem power_factor (star : Γ ⊢[PRAAx] isStarAlg E a C h)
 theorem blockMetric_nonzero (hΔ : Γ ⊢[PRAAx] le one Δ)
     (size : Γ ⊢[PRAAx] rationalEq (scalarAbs (determinant W h)) (natCode Δ)) :
     Γ ⊢[PRAAx] nonzero (determinant (blockMetric W u h) (u*h)) :=
-  nonzero_of_abs (pw_one_le hΔ u)
-    (rationalEq_trans (abs_congr (determinant_blockMetric W u h)) (absolute_power u size))
+  determinant_blockMetric_nonzero u (nonzero_of_abs hΔ size)
 
 #print axioms power_factor
 #print axioms blockMetric_nonzero

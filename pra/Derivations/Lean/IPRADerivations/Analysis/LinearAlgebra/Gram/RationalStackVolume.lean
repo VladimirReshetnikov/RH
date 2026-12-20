@@ -18,9 +18,7 @@ open RationalArgmin (rationalEq rationalLE denominator_positive eq_le)
 open RationalArithmetic (multiply multiply_value represents)
 open RationalBlockTriangular (determinant_transpose)
 open RationalDivision (rationalEq_symm rationalEq_trans rationalEq_multiply_congr rationalEq_refl)
-open RationalLocalSmith (nonzero_multiply_iff)
-open RationalPrimeValuation (nonzero)
-open RationalPrimeValuationOrder (nonzero_of_rationalEq)
+open RationalPrimeValuation (nonzero nonzero_multiply nonzero_mul_iff nonzero_iff_of_rationalEq)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (metricGram)
 open RationalRepresentations (represents_self)
@@ -63,9 +61,8 @@ theorem nonzero_of_gram (nz : Γ ⊢[PRAAx] nonzero (determinant A d))
     (eq : Γ ⊢[PRAAx] matEq (metricGram (identityMat d) A d d)
       (metricGram (identityMat d) B d d) d d) :
     Γ ⊢[PRAAx] nonzero (determinant B d) := by
-  have sq := (nonzero_multiply_iff _ _).iffMpr (.andI nz nz)
-  exact ((nonzero_multiply_iff _ _).iffMp
-    (nonzero_of_rationalEq sq (rationalEq_symm (square_of_gram eq)))).andE₁
+  have sq := (nonzero_iff_of_rationalEq (square_of_gram eq)).iffMp (nonzero_multiply nz nz)
+  exact ((nonzero_mul_iff _ _).iffMp sq).andE₁
 
 theorem volume_of_gram (eq : Γ ⊢[PRAAx] matEq (metricGram (identityMat d) A d d)
     (metricGram (identityMat d) B d d) d d) :

@@ -26,11 +26,10 @@ open RationalBorderScale (abs_natCode)
 open RationalDivision (rationalEq_trans rationalEq_multiply_congr rationalEq_refl)
 open RationalExceptionalImage (certificate)
 open RationalIntegerNormalization (normalize_preserves_value)
-open RationalLocalSmith (nonzero_multiply_iff)
 open RationalMatrixAlgebra (matEq)
 open RationalMatrixTraceAndProjectors (metricGram metricGram_symmetric)
 open RationalMetricPairing (minor_pivots)
-open RationalPrimeValuation (nonzero)
+open RationalPrimeValuation (nonzero nonzero_multiply)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
 open RationalSelectedTests (values testBound)
 open RationalSupMetric (denominatorOf)
@@ -44,8 +43,7 @@ theorem positive_scaled_abs {y : PTm n}
     (eq : Γ ⊢[PRAAx] rationalLE (multiply (natCode d) (scalarAbs y)) (natCode c)) :
     Γ ⊢[PRAAx] le one c := by
   let u := multiply (natCode d) y
-  have pos := (nonzero_multiply_iff (natCode d) y).iffMpr
-    (.andI (nonzero_of_abs hd (abs_natCode _)) nz)
+  have pos := nonzero_multiply (nonzero_of_abs hd (abs_natCode _)) nz
   have clear := rationalEq_trans (abs_mul (Γ := Γ) (natCode d) y)
     (rationalEq_multiply_congr (abs_natCode d) (rationalEq_refl _))
   have le := comparison_to_cleared _ _ (magnitude u) c (denominatorOf u) one

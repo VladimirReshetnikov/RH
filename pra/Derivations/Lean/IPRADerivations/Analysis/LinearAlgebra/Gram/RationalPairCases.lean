@@ -7,6 +7,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPairMotion
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalStarIsometry
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPairProportional
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalCoordinateCofactor
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalTraceBorderDet
 
 /-! # Test estimates from the action of a square isometry
 
@@ -25,15 +26,9 @@ open GaussianRationalL1 (scalarAbs)
 open GaussianRationalSyntheticBounds (natCode)
 open RationalArgmin (rationalEq)
 open RationalBlockAlgebraDeterminant (isBlockHermitian isBlockAlgMat)
-open RationalBorderMetric (nonzero_of_abs)
-open RationalBorderScale (abs_natCode)
-open RationalDeterminantPrimeIntegral (power_natCode)
-open RationalDivision (rationalEq_of_eq)
-open RationalLocalSmith (nonzero_multiply_iff)
-open RationalPrimeValuationOrder (nonzero_of_rationalEq)
 open RationalBlockTriangular (matNeg)
 open RationalDeterminantOrder (diagLe)
-open RationalLocalInversion (scaleMat determinant_scaleMat)
+open RationalLocalInversion (scaleMat)
 open RationalMatrixAlgebra
 open RationalMetricPairing (isometry_nonzero)
 open RationalPositiveDefiniteInverse (ratInv)
@@ -78,11 +73,8 @@ theorem of_vector (s : TracePair n) {k b : PTm n}
 
 theorem scale_nonsingular {T : PTm n} (hn : Γ ⊢[PRAAx] le one N)
     (nz : Γ ⊢[PRAAx] nonzero (determinant T h)) :
-    Γ ⊢[PRAAx] nonzero (determinant (scaleMat (natCode N) T h h) h) := by
-  have big := nonzero_of_abs (pw_one_le hn h) (abs_natCode _)
-  have power := nonzero_of_rationalEq big (rationalEq_of_eq (power_natCode N h))
-  exact nonzero_of_rationalEq ((nonzero_multiply_iff _ _).iffMpr (.andI power nz))
-    (determinant_scaleMat _ _ _)
+    Γ ⊢[PRAAx] nonzero (determinant (scaleMat (natCode N) T h h) h) :=
+  RationalMetricGraph.scaled_nonzero hn nz
 
 theorem of_invariant {A : PTm n} (s : TracePair n) (d : PTm n)
     (hh : Γ ⊢[PRAAx] le one h) (hn : Γ ⊢[PRAAx] le one N)

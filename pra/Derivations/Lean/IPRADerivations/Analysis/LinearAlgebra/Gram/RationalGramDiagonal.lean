@@ -1,6 +1,7 @@
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGramFrame
 import IPRADerivations.Analysis.Polynomials.CompanionMatrices.RationalMonicSplitPlaceComparison
-import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.PhiLower
+import IPRADerivations.Analysis.RationalArithmetic.FiniteProducts.FactorOperations.RationalProductNonzero
+import IPRADerivations.Analysis.RationalArithmetic.Representations.RationalRepresentationOrder
 
 /-! # The diagonal metric of a table of natural weights
 
@@ -26,10 +27,10 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence s
 open GaussianRationalFiniteProduct (qprod product_congr_bounded)
 open GaussianRationalFiniteSum (termsEqual)
 open GaussianRationalMetric (bounded)
-open GaussianRationalSyntheticBounds (natCode subst_natCode natCode_represents)
+open GaussianRationalSyntheticBounds (natCode subst_natCode)
 open RationalArgmin (rationalLE)
 open RationalArithmetic (multiply)
-open RationalDeterminantGramMatrix (gramMatrix subst_gramMatrix gram_matrix_value)
+open RationalDeterminantGramMatrix (gramMatrix subst_gramMatrix gram_matrix_nonzero)
 open RationalGramFrame (framed framed_hadamard framed_bounded)
 open GaussianScalarDeterminant (scalarDet)
 open TerminalRowWeightedGram (weightedGram)
@@ -37,11 +38,11 @@ open RationalGaussianEmbedding (embed embed_congr embed_equal)
 open RationalGaussianRealPart (embedBody)
 open RationalGramBound (ratio gram_bounded)
 open RationalGramHadamard (weight weight_at gram_hadamard gram_determinant)
-open RationalMonicSplitPlaceComparison (diagonal subst_diagonal diagonal_determinant nonzeroEntries
-  diagonal_determinant_valuation)
-open RationalPrimeValuation (nonzero value_of_representation)
-open GaussianRationalHorner (scalar_congr)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs_ofNat)
+open RationalMonicSplitPlaceComparison (diagonal subst_diagonal diagonal_determinant)
+open RationalDivision (positive_nonzero rationalEq_of_eq)
+open RationalPrimeValuation (nonzero subst_nonzero nonzero_iff_of_rationalEq)
+open RationalProductBounds (nonzero_product)
+open RationalRepresentationOrder (positive_natCode_of_pos)
 open RationalRowSpanGaussianEmbedding (matrix)
 open RationalScalarDeterminantGaussianEmbedding (determinant product_embedding)
 open RationalScalarPowerGaussianEmbedding (power)
@@ -107,22 +108,16 @@ def positiveWeights (w : PTm 2) (m x : PTm n) : Fm PTm n :=
   .all (lt (var 0) (Syn.shift m) ⟶ le one (inst2 w (var 0) (Syn.shift x)))
 ipra_subst positiveWeights [Syn.subst_shift, Syn.shift_subst]
 
-private theorem entry_nonzero (w : PTm 2) (m x k : PTm n) (hk : Γ ⊢[PRAAx] lt k m)
-    (hw : Γ ⊢[PRAAx] le one (inst2 w k x)) : Γ ⊢[PRAAx] nonzero (entry (weightList w m x) k) := by
-  have rep := scalar_congr (weight_read w m x k hk).eqSymm (ZT.derive rfl) (.eqRefl one)
-    (natCode_represents (inst2 w k x))
-  exact (value_of_representation two _ one (ZT.ofNat (inst2 w k x)) AnalyticNumberTheory.PhiLower.prime_two
-    (le_congr (.eqRefl _) (zabs_ofNat _).eqSymm hw) (le_refl one) rep).andE₁
-
 /-- With positive weights the diagonal metric is nonsingular. -/
 theorem metric_nonzero (w : PTm 2) (m x : PTm n) (h : Γ ⊢[PRAAx] positiveWeights w m x) :
     Γ ⊢[PRAAx] nonzero (determinant (metric w m x) m) := by
-  have hs : Γ ⊢[PRAAx] nonzeroEntries (weightList w m x) m := by
-    refine .allI (.impI ?_)
-    have e := entry_nonzero (Γ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift) w (Syn.shift m)
-      (Syn.shift x) (var 0) Prf.hyp0 (h.allOpen.wk.impE Prf.hyp0)
-    simpa only [Syn.shift, subst_weightList] using e
-  exact (diagonal_determinant_valuation two _ m AnalyticNumberTheory.PhiLower.prime_two hs).andE₁
+  refine (nonzero_iff_of_rationalEq (diagonal_determinant (weightList w m x) m)).iffMpr
+    (nonzero_product factorBody m _ ?_)
+  ipra_enter [hi] using [factorBody, inst2, subst_entry, subst_weightList, subst_nonzero,
+    Matrix.cons_val_zero, Matrix.cons_val_one]
+  have e := weight_read w (Syn.shift m) (Syn.shift x) (var 0) hi
+  exact (nonzero_iff_of_rationalEq (rationalEq_of_eq e)).iffMpr
+    (positive_nonzero (positive_natCode_of_pos (h.allOpen.wk.impE hi)))
 
 /-- The metric `Lᵀ D L`, where `D` is the diagonal matrix of the weights. -/
 def certified (w : PTm 2) (L m x : PTm n) : PTm n := gramMatrix (metric w m x) L m
@@ -138,8 +133,7 @@ theorem certified_frame (w : PTm 2) (L m x : PTm n) :
 theorem certified_nonzero (w : PTm 2) (L m x : PTm n)
     (pos : Γ ⊢[PRAAx] positiveWeights w m x) (hL : Γ ⊢[PRAAx] nonzero (determinant L m)) :
     Γ ⊢[PRAAx] nonzero (determinant (certified w L m x) m) :=
-  (gram_matrix_value two (metric w m x) L m AnalyticNumberTheory.PhiLower.prime_two
-    (metric_nonzero w m x pos) hL).andE₁
+  gram_matrix_nonzero (metric_nonzero w m x pos) hL
 
 /-- Hadamard's bound for `det(Yᵀ (Lᵀ D L) Y)` from caps on the weighted
 squared norms of the columns of `L Y`. -/

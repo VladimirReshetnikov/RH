@@ -45,7 +45,6 @@ namespace LeanProofs.IPRA.Analysis.RationalGramTransformFee
 open_ipra
 open LeanProofs.IPRA (one two)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (prime_two)
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val)
 open LeanProofs.IPRA.AnalyticNumberTheory.ValuationMul (val_one val_congr)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_ofNat)
@@ -72,7 +71,7 @@ open RationalGramBound (ratio ratio_represents)
 open RationalGramCertificate (sameCells sameRow cell_at subst_sameCells)
 open RationalGramDiagonal (weightList metric positiveWeights weight_read certified metric_nonzero
   subst_metric subst_weightList subst_positiveWeights subst_certified)
-open RationalIntegerNormalization (normalize normalize_preserves_value subst_normalize)
+open RationalIntegerNormalization (normalize subst_normalize)
 open RationalLocalOptimalCarry (transpose_congr_matEq transpose_matMul)
 open RationalMatrixAlgebra (diagMat subst_diagMat diagMat_diag diagMat_off matMul_diag_left
   identityMat subst_identityMat matEq matEq_intro matEq_at matEq_refl matEq_symm matEq_trans
@@ -87,8 +86,8 @@ open RationalNormalForm (wellFormed well_formed_unique normalize_well_formed)
 open RationalPositiveDefiniteInverse (ratInv subst_ratInv ratInv_mul_right ratInv_mul_left
   ratInv_nonzero_det sameCells_to_matEq metric_eq_diagMat)
 open RationalPrimeValuation (nonzero subst_nonzero value subst_value value_of_representation
-  congr_value value_multiply)
-open RationalPrimeValuationOrder (nonzero_of_rationalEq)
+  congr_value value_multiply nonzero_one nonzero_multiply nonzero_iff_of_representation)
+open RationalPrimeValuationOrder (nonzero_of_rationalEq value_one)
 open RationalRepresentations (represents_multiply)
 open RationalRowSpanGaussianEmbedding (columnBody)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant signedBody)
@@ -231,14 +230,8 @@ theorem transpose_unit_diagonal (L m : PTm n)
 theorem nonzero_diagonal_of_unit (U m : PTm n)
     (hU : Γ ⊢[PRAAx] unitDiagonal U m) :
     Γ ⊢[PRAAx] nonzeroDiagonal U m := by
-  have hOneNZ : Γ ⊢[PRAAx] nonzero scalarOne :=
-    (value_of_representation two scalarOne one (ZT.ofNat one) prime_two
-      (le_congr (.eqRefl _) (zabs_ofNat one).eqSymm (le_refl one))
-      (le_refl one) (normalize_preserves_value (ZT.ofNat one) one (le_refl one))).andE₁
-  unfold nonzeroDiagonal
-  ipra_enter [hi] with [hU' := hU, h1 := hOneNZ] using [subst_unitDiagonal, subst_nonzero,
-    subst_cell, subst_scalarOne]
-  exact nonzero_of_rationalEq h1 (unit_diagonal_at hU' hi)
+  refine .allI (.impI ?_)
+  exact nonzero_of_rationalEq nonzero_one (hU.allOpen.wk.impE Prf.hyp0)
 
 /-- `diagonal S m` and `diagMat m S` have equal rational cells. -/
 theorem diagonal_eq_diagMat (S m : PTm n) :
@@ -537,10 +530,8 @@ theorem invScaleBody_nonzero_all (b : PTm 2) (m x : PTm n)
   ipra_enter [hi] with [hb' := hb] using [subst_positiveWeights, subst_nonzero]
   rw [invScaleBody_at]
   have hbi := positiveWeights_at hb' hi
-  exact (value_of_representation two (ratio one (inst2 b (var 0) (Syn.shift x)))
-    (inst2 b (var 0) (Syn.shift x)) (ZT.ofNat one) prime_two
+  exact (nonzero_iff_of_representation hbi (ratio_represents one _ hbi)).iffMpr
     (le_congr (.eqRefl _) (zabs_ofNat one).eqSymm (le_refl one))
-    hbi (ratio_represents one _ hbi)).andE₁
 
 theorem scaled_frame_upper_triangular (b : PTm 2) (U m x : PTm n)
     (hTri : Γ ⊢[PRAAx] upperTriangular U m) :
@@ -817,18 +808,6 @@ private theorem scaleValuationBody_at (b : PTm 2) (p x i : PTm n) :
   ipra_congr (val (var 0) (var 1) : PTm 2) with [fst_pair p x, hbCongr]
     using [AnalyticNumberTheory.FactorVector.subst_val]
 
-private theorem value_scalarOne (p : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
-    Γ ⊢[PRAAx] nonzero scalarOne ⋏ ZT.eq (value p scalarOne) (ZT.ofNat zero) := by
-  have h := value_of_representation p scalarOne one (ZT.ofNat one) hp
-    (le_congr (.eqRefl _) (zabs_ofNat one).eqSymm (le_refl one))
-    (le_refl one) (normalize_preserves_value (ZT.ofNat one) one (le_refl one))
-  have num0 : Γ ⊢[PRAAx] val p (zabs (ZT.ofNat one)) ≐ zero :=
-    (val_congr p (zabs_ofNat one)).eqTrans (val_one hp.andE₁)
-  have den0 : Γ ⊢[PRAAx] val p one ≐ zero := val_one hp.andE₁
-  have h0 : Γ ⊢[PRAAx] ZT.eq (⟨val p (zabs (ZT.ofNat one)), val p one⟩ : ZT n) (ZT.ofNat zero) :=
-    ZT.eq_of_parts num0 den0
-  exact .andI h.andE₁ (ZT.derive ((ZT.toZ_eq h.andE₂).trans (ZT.toZ_eq h0)))
-
 /-- Prime valuation of `det(C⁻¹)` equals `- v_p(det C)`. -/
 theorem ratInv_determinant_valuation (p C m : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hC : Γ ⊢[PRAAx] nonzero (determinant C m)) :
@@ -840,7 +819,7 @@ theorem ratInv_determinant_valuation (p C m : PTm n) (hp : Γ ⊢[PRAAx] prime p
     rationalEq_trans (rationalEq_symm (determinant_matMul C (ratInv C m) m))
       (rationalEq_trans (determinant_congr_matEq _ _ m (ratInv_mul_right C m hC))
         (determinant_identityMat m))
-  have hOne := value_scalarOne p hp
+  have hOne := value_one p hp
   have hMul := value_multiply p (determinant C m) (determinant (ratInv C m) m) hp hC hCinv
   have hVal := congr_value p _ scalarOne hp hOne.andE₁ hEqOne
   refine .andI hCinv (ZT.derive ?_)
@@ -904,15 +883,10 @@ private theorem invScaleDiag_valuation (b : PTm 2) (p m x : PTm n)
       ZT.eq (value p (determinant (invScaleDiag b m x) m)) (- scaleValuationShift b p m x) := by
   let S := invScaleList b m x
   have hNZ : Γ ⊢[PRAAx] nonzeroEntries S m := by
-    unfold nonzeroEntries
-    ipra_enter [hi] with [hb' := hb] using [S, subst_invScaleList, subst_positiveWeights,
-      subst_nonzero, subst_entry]
-    let m₁ := Syn.shift m
-    let x₁ := Syn.shift x
-    have hbi := positiveWeights_at hb' hi
-    have hRead := invScaleList_read b m₁ x₁ (var 0) hi
-    have hV := value_invScale two (inst2 b (var 0) x₁) prime_two hbi
-    exact (congr_value two _ _ prime_two hV.andE₁ (rationalEq_of_eq hRead)).andE₁
+    ipra_enter [hi] using [nonzeroEntries, S, subst_invScaleList, subst_nonzero, subst_entry]
+    have nz := (invScaleBody_nonzero_all b m x hb).allOpen.wk.impE hi
+    rw [invScaleBody_at] at nz
+    exact nonzero_of_rationalEq nz (rationalEq_of_eq (invScaleList_read b _ _ _ hi))
   have hDiagVal := diagonal_determinant_valuation p S m hp hNZ
   have hDetEq : Γ ⊢[PRAAx] rationalEq (determinant (invScaleDiag b m x) m)
       (determinant (diagonal S m) m) :=
@@ -971,7 +945,7 @@ theorem scaled_frame_determinant_valuation (b : PTm 2) (p U m x : PTm n)
   have hD := invScaleDiag_valuation b p m x hp hb
   have hUdet := unit_upper_triangular_determinant U m hTri hUnit
   have hUNZ := unit_upper_triangular_nonzero U m hTri hUnit
-  have hOne := value_scalarOne p hp
+  have hOne := value_one p hp
   have hUVal := congr_value p (determinant U m) scalarOne hp hOne.andE₁ hUdet
   have hMul := value_multiply p (determinant Dinv m) (determinant U m) hp hD.andE₁ hUNZ
   have hCeq : Γ ⊢[PRAAx] rationalEq (determinant (scaledFrame b U m x) m)
@@ -1087,9 +1061,7 @@ theorem gram_transform_floor_and_fee_invariance
   have hWVal := scaled_frame_weight_valuation a b p H0 U m x hp ha hb hTri hUnit hH0
   have hDp'Val := scaled_frame_witness_valuation b p Dp U m x hp hb hTri hUnit hDp
   have hY'NZ : Γ ⊢[PRAAx] nonzero (determinant Y' m) :=
-    (congr_value p (determinant Y' m) _ hp
-      (value_multiply p (determinant C m) (determinant Y m) hp hCVal.andE₁ hY).andE₁
-      (determinant_product C Y m)).andE₁
+    nonzero_of_rationalEq (nonzero_multiply hCVal.andE₁ hY) (determinant_product C Y m)
   have hg' : Γ ⊢[PRAAx] zle g' (value p (determinant W m)) := by
     have eW := ZT.toZ_eq hWVal.andE₂.andE₂
     refine zle_of_comb (zsl hg) ?_ (nn_zsl hg)

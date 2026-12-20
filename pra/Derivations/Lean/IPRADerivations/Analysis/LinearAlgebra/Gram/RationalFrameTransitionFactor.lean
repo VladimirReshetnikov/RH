@@ -11,19 +11,18 @@ namespace LeanProofs.IPRA.Analysis.RationalSplitColumn
 open_ipra
 open RationalMatrixAlgebra
 open RationalPositiveDefiniteInverse (ratInv subst_ratInv ratInv_mul_left ratInv_mul_right)
-open RationalPrimeValuation (nonzero subst_nonzero)
+open RationalPrimeValuation (nonzero subst_nonzero nonzero_multiply)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 variable {U V X Y A B W M q t : PTm n}
 
-open RationalLocalSmith (nonzero_multiply_iff)
 open RationalPrimeValuationOrder (nonzero_of_rationalEq)
 
 theorem product_nonsingular (l : Γ ⊢[PRAAx] nonzero (determinant U q))
     (r : Γ ⊢[PRAAx] nonzero (determinant X q)) :
     Γ ⊢[PRAAx] nonzero (determinant (matMul U X q q q) q) :=
-  nonzero_of_rationalEq ((nonzero_multiply_iff _ _).iffMpr (.andI l r)) (determinant_matMul U X q)
+  nonzero_of_rationalEq (nonzero_multiply l r) (determinant_matMul U X q)
 
 def rightFactor (U V X Y q : PTm n) :=
   transition (matMul U X q q q) (matMul V Y q q q) q

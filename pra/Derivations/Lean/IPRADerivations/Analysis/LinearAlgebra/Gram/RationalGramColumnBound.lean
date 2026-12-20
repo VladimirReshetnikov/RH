@@ -30,7 +30,7 @@ open GaussianScalarDeterminant (scalarDet)
 open RationalArgmin (rationalLE rationalEq eq_le transitive denominator_positive)
 open RationalArithmetic (multiply represents)
 open RationalEmbeddedBound (cross_bound)
-open RationalDeterminantGramMatrix (gramMatrix gram_matrix_value)
+open RationalDeterminantGramMatrix (gramMatrix gram_matrix_nonzero)
 open RationalGaussianEmbedding (embed embed_eq_iff embed_from_representation native
   scalarZero scalarOne scalar_zero_represents)
 open RationalGramBound (ratio ratio_represents ratio_sign)
@@ -307,8 +307,7 @@ theorem certified_column_ceiling (w a d : PTm 2) (L Y m x y bot top : PTm n)
     Γ ⊢[PRAAx] nonzero Q ⋏ le (zabs (numeratorOf Q)*bot) (top*denominatorOf Q) := by
   intro Q
   have hH := certified_nonzero w L m x pos hL
-  have hQ := (gram_matrix_value two (certified w L m x) Y m
-    AnalyticNumberTheory.PhiLower.prime_two hH hY).andE₁
+  have hQ := gram_matrix_nonzero hH hY
   exact .andI hQ (cross_bound Q (natProd a m y) (natProd d m y) bot top (natProd_pos d m y hd)
     (certified_column_bounded w a d L Y m x y hm hd hCaps) cross)
 
@@ -327,8 +326,7 @@ theorem factored_column_ceiling (w a d : PTm 2) (H L Y m x y bot top : PTm n)
     Γ ⊢[PRAAx] nonzero Q ⋏ le (zabs (numeratorOf Q)*bot) (top*denominatorOf Q) := by
   intro Q
   have hH := factored_nonzero w H L m x cert pos hL
-  have hQ := (gram_matrix_value two H Y m
-    AnalyticNumberTheory.PhiLower.prime_two hH hY).andE₁
+  have hQ := gram_matrix_nonzero hH hY
   exact .andI hQ (cross_bound Q (natProd a m y) (natProd d m y) bot top (natProd_pos d m y hd)
     (factored_column_bounded w a d H L Y m x y hm cert hd hCaps) cross)
 

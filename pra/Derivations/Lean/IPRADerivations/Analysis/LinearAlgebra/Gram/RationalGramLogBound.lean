@@ -26,7 +26,7 @@ open_ipra
 open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open GaussianRationalFiniteProduct (qprod)
 open GaussianScalarDeterminant (scalarDet)
-open RationalDeterminantGramMatrix (gramMatrix gram_matrix_value)
+open RationalDeterminantGramMatrix (gramMatrix gram_matrix_nonzero)
 open RationalGaussianEmbedding (embed)
 open RationalGramBound (ratio gram_bounded)
 open RationalGramCertificate (sameCells factored_frame factored_nonzero)
@@ -106,8 +106,7 @@ theorem certified_under (w : PTm 2) (L Y m s x a b c e D : PTm n) (α β γ : ZT
     Γ ⊢[PRAAx] nonzero Q ⋏ under (zabs (numeratorOf Q)) (denominatorOf Q) D γ := by
   intro Q
   have hH := certified_nonzero w L m x pos hL
-  have hQ := (gram_matrix_value two (certified w L m x) Y m
-    LeanProofs.IPRA.AnalyticNumberTheory.PhiLower.prime_two hH hY).andE₁
+  have hQ := gram_matrix_nonzero hH hY
   exact .andI hQ (under_weaken hD (framed_under w (matrix L m m) (certified w L m x) Y m m s x
     a b c e D α β hm hD (certified_frame w L m x) hs hQ short aux left right) sum)
 
@@ -127,8 +126,7 @@ theorem factored_under (w : PTm 2) (H L Y m s x a b c e D : PTm n) (α β γ : Z
     Γ ⊢[PRAAx] nonzero Q ⋏ under (zabs (numeratorOf Q)) (denominatorOf Q) D γ := by
   intro Q
   have hH := factored_nonzero w H L m x cert pos hL
-  have hQ := (gram_matrix_value two H Y m
-    LeanProofs.IPRA.AnalyticNumberTheory.PhiLower.prime_two hH hY).andE₁
+  have hQ := gram_matrix_nonzero hH hY
   exact .andI hQ (under_weaken hD (framed_under w (matrix L m m) H Y m m s x
     a b c e D α β hm hD (factored_frame w H L m x cert) hs hQ short aux left right) sum)
 
@@ -161,8 +159,7 @@ theorem certified_column_under (w a d : PTm 2) (L Y m x y D : PTm n) (α γ : ZT
     Γ ⊢[PRAAx] nonzero Q ⋏ under (zabs (numeratorOf Q)) (denominatorOf Q) D γ := by
   intro Q
   have hH := certified_nonzero w L m x pos hL
-  have hQ := (gram_matrix_value two (certified w L m x) Y m
-    LeanProofs.IPRA.AnalyticNumberTheory.PhiLower.prime_two hH hY).andE₁
+  have hQ := gram_matrix_nonzero hH hY
   exact .andI hQ (under_weaken hD (framed_column_under w a d (matrix L m m)
     (certified w L m x) Y m m x y D α hm (certified_frame w L m x) hQ hd hCaps rate) hγ)
 
@@ -181,8 +178,7 @@ theorem factored_column_under (w a d : PTm 2) (H L Y m x y D : PTm n) (α γ : Z
     Γ ⊢[PRAAx] nonzero Q ⋏ under (zabs (numeratorOf Q)) (denominatorOf Q) D γ := by
   intro Q
   have hH := factored_nonzero w H L m x cert pos hL
-  have hQ := (gram_matrix_value two H Y m
-    LeanProofs.IPRA.AnalyticNumberTheory.PhiLower.prime_two hH hY).andE₁
+  have hQ := gram_matrix_nonzero hH hY
   exact .andI hQ (under_weaken hD (framed_column_under w a d (matrix L m m)
     H Y m m x y D α hm (factored_frame w H L m x cert) hQ hd hCaps rate) hγ)
 
@@ -201,8 +197,7 @@ theorem symmetric_positive_gram_under (a d : PTm 2) (H Y m y D : PTm n) (α γ :
     Γ ⊢[PRAAx] nonzero Q ⋏ under (zabs (numeratorOf Q)) (denominatorOf Q) D γ := by
   intro Q
   have hH := symmetric_positive_nonzero H m hSym hPos
-  have hQ := (gram_matrix_value two H Y m
-    LeanProofs.IPRA.AnalyticNumberTheory.PhiLower.prime_two hH hY).andE₁
+  have hQ := gram_matrix_nonzero hH hY
   exact .andI hQ (under_weaken hD
     (rational_under Q (natProd a m y) (natProd d m y) D α hQ
       (symmetric_positive_gram_bounded a d H Y m y hSym hPos hd hCaps) rate) hγ)

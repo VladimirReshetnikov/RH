@@ -19,7 +19,7 @@ namespace LeanProofs.IPRA.Analysis.RationalGramCeiling
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.GRH
 open LeanProofs.IPRA.Foundations.GapDecision (zabs)
-open RationalDeterminantGramMatrix (gramMatrix gram_matrix_value)
+open RationalDeterminantGramMatrix (gramMatrix gram_matrix_nonzero)
 open RationalEmbeddedBound (cross_bound)
 open RationalGramBound (ratio)
 open RationalGramCertificate (sameCells factored_nonzero factored_bounded)
@@ -54,8 +54,7 @@ theorem certified_ceiling (w : PTm 2) (L Y m s x a b c e bot top : PTm n)
     Γ ⊢[PRAAx] nonzero Q ⋏ le (zabs (numeratorOf Q)*bot) (top*denominatorOf Q) := by
   intro Q
   have hH := certified_nonzero w L m x pos hL
-  have hQ := (gram_matrix_value two (certified w L m x) Y m
-    AnalyticNumberTheory.PhiLower.prime_two hH hY).andE₁
+  have hQ := gram_matrix_nonzero hH hY
   exact .andI hQ (cross_bound Q _ _ bot top (caps_positive b e s (monus m s) hb he)
     (certified_bounded w L Y m s x a b c e hm hs hb he short aux) cross)
 
@@ -75,7 +74,7 @@ theorem factored_ceiling (w : PTm 2) (H L Y m s x a b c e bot top : PTm n)
     Γ ⊢[PRAAx] nonzero Q ⋏ le (zabs (numeratorOf Q)*bot) (top*denominatorOf Q) := by
   intro Q
   have hH := factored_nonzero w H L m x cert pos hL
-  have hQ := (gram_matrix_value two H Y m AnalyticNumberTheory.PhiLower.prime_two hH hY).andE₁
+  have hQ := gram_matrix_nonzero hH hY
   exact .andI hQ (cross_bound Q _ _ bot top (caps_positive b e s (monus m s) hb he)
     (factored_bounded w H L Y m s x a b c e hm cert hs hb he short aux) cross)
 
