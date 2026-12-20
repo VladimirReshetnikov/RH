@@ -14,8 +14,8 @@ open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
 open NearRowsCofinal (cutoffCoordinate)
 open OrdinaryInvolutionQueryRule.Request (movingOrder)
 open RHEndpointUnit (cutoff)
-open ScalarElevenCofinal (scalarAtCutoff11 near_bound_of_scalar11)
-open TerminalContext (Uses close nearRow)
+open ScalarElevenCofinal (scalarAtCutoff11)
+open TerminalContext (nearRow near_of_scalar)
 open TerminalModelGuard (theory maximal retained)
 open TerminalModelHull (hull point generated reflect)
 open TerminalModelNumerals (Generated)
@@ -33,23 +33,15 @@ theorem eventual_of_scalar_models (y : PTm 1) (h : scalarModels y) :
     ∃ k, eventualNear y k := by
   let r := (ordinary y).actual cutoff y
   let t := r.tailOrder
-  letI : Inhabited (PTm 1) := ⟨zero⟩
+  let : Inhabited (PTm 1) := ⟨zero⟩
   refine TerminalHenkin.uniform (r.cofinalGuard t) (nearRow r.movingInputs (movingOrder t))
     cutoffCoordinate queryBound directed (retained r t) (.qf (le_QF _ _)) ?_
   intro M x guard high
   have dom : dominates M x := high
-  let a := movingOrder t
-  let G := r.cofinalGuard t
   have down := TerminalModelHull.guard M x r t guard
-  obtain ⟨u,pos,estimate⟩ := h (hull M x) (point M x) (generated M x) dom.down down
-  have src := r.cofinal_source t
-  have prf := near_bound_of_scalar11 r.movingInputs cutoffCoordinate a u
-    (Γ := [le one u,scalarAtCutoff11 r.movingInputs a u,G])
-    src.andE₁.wk.wk src.andE₂.wk.wk (r.cofinal_large t).wk.wk Prf.hyp0 Prf.hyp1
-  exact reflect M x (le_QF _ _) ((hull M x).sound prf ![point M x] (by
-    intro b hb
-    simp only [List.mem_cons,List.not_mem_nil,or_false] at hb
-    rcases hb with rfl | rfl | rfl <;> assumption))
+  exact reflect M x (le_QF _ _) (near_of_scalar r.movingInputs (movingOrder t) (r.cofinalGuard t)
+    (r.cofinal_source t) (r.cofinal_large t) (maximal (hull M x) (point M x)) down
+    (h (hull M x) (point M x) (generated M x) dom.down down))
 
 theorem rh_of_scalar_models (first : scalarModels cutoff) (second : scalarModels (two*cutoff)) :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] Riemann.RiemannIPRA.RH :=

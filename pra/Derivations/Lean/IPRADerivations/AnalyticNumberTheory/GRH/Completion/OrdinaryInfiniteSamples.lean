@@ -15,8 +15,7 @@ open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
 open NearRowsCofinal (cutoffCoordinate)
 open OrdinaryInvolutionQueryRule.Request (movingOrder)
 open RHEndpointUnit (cutoff)
-open ScalarElevenCofinal (scalarAtCutoff11 near_bound_of_scalar11)
-open TerminalContext (Uses close nearRow)
+open TerminalContext (nearRow near_of_scalar)
 open TerminalLatticeSample (Calibrated)
 open TerminalModelGuard (theory maximal retained)
 open TerminalModelHull (hull point generated reflect)
@@ -39,18 +38,10 @@ theorem row_from_hull (y : PTm 1) (M : PRAModel) (x : M.V) :
     M.tm.Holds (nearRow r.movingInputs (movingOrder r.tailOrder)) ![x] := by
   intro r guard sample
   let t := r.tailOrder
-  let a := movingOrder t
-  let G := r.cofinalGuard t
   have down := TerminalModelHull.guard M x r t guard
-  obtain ⟨u,pos,estimate⟩ := scalar_of_point y (hull M x) (point M x) down sample
-  have src := r.cofinal_source t
-  have prf := near_bound_of_scalar11 r.movingInputs cutoffCoordinate a u
-    (Γ := [le one u,scalarAtCutoff11 r.movingInputs a u,G])
-    src.andE₁.wk.wk src.andE₂.wk.wk (r.cofinal_large t).wk.wk Prf.hyp0 Prf.hyp1
-  exact reflect M x (le_QF _ _) ((hull M x).sound prf ![point M x] (by
-    intro b hb
-    simp only [List.mem_cons,List.not_mem_nil,or_false] at hb
-    rcases hb with rfl | rfl | rfl <;> assumption))
+  exact reflect M x (le_QF _ _) (near_of_scalar r.movingInputs (movingOrder t) (r.cofinalGuard t)
+    (r.cofinal_source t) (r.cofinal_large t) (maximal (hull M x) (point M x)) down
+    (scalar_of_point y (hull M x) (point M x) down sample))
 
 theorem row_at_infinity (y : PTm 1) (h : samplesAtInfinity y) (M : PRAModel) (x : M.V) :
     let r := (ordinary y).actual cutoff y
