@@ -5419,6 +5419,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.Frobenius.GaussianIntegerCell
 import IPRADerivations.Analysis.LinearAlgebra.Gram.Frobenius.GaussianSquareBound
 import IPRADerivations.Analysis.LinearAlgebra.Gram.Frobenius.GaussianSquareReading
 import IPRADerivations.Analysis.LinearAlgebra.Gram.Frobenius.GaussianSquareValue
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianAdaptedSplitNeighbor
 import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianColumnCauchySchwarz
 import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianIsometryInverses
 import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianMatrixIsometry

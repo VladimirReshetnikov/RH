@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianPositiveCancellation
 import IPRADerivations.Core.Chain
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianKroneckerOperations
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianScalarDeterminantFullRank
@@ -123,14 +124,17 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadCodedTowerBoxes
 
 open_ipra
 open LeanProofs.IPRA.Analysis
+open GaussianPositiveCancellation (positive_cancel_left)
+open GaussianPositiveRealArithmetic (positive positive_congr positive_natural)
 open GaussianRationalConjugation (point)
 open GaussianRationalHorner (qzero qmul)
 open GaussianRationalNaturalScale (naturalPoint)
 open GaussianRationalRightMapRank (rightMap)
-open GaussianRationalSyntheticDivision (qone qmul_congr qmul_zero_right)
+open GaussianRationalSyntheticDivision (qone qmul_congr qmul_zero_left qmul_zero_right)
 open GaussianScalarDeterminant (scalarDet)
 open SpreadCodedMatrixAlgebra (matScale matId)
-open SpreadCodedSplitNeighborDeterminant (scalarDet_of_same scalarDet_rightMap coded_automorphism_det_norm_one)
+open SpreadCodedSplitNeighborDeterminant
+  (scalarDet_canonical scalarDet_of_same scalarDet_rightMap coded_automorphism_det_norm_one)
 open SpreadMatrixTrace (same)
 open SpreadNeighborTraceForm (pull)
 
@@ -147,15 +151,35 @@ theorem naturalPoint_ne_qzero {a : PTm n} (ha : Γ ⊢[PRAAx] le one a) :
     Γ ⊢[PRAAx] neg (naturalPoint a ≐ qzero) :=
   GaussianRationalNaturalScale.natural_point_ne_zero ha
 
+/-- The determinant of a scaled inverse pair is the scale to the dimension. -/
+theorem scalarDet_of_scaled_inv {G A d N : PTm n}
+    (hAG : Γ ⊢[PRAAx] same (rightMap A G N N N) (matScale (naturalPoint d) (matId N) N N) N N) :
+    Γ ⊢[PRAAx] qmul (scalarDet A N) (scalarDet G N) ≐ naturalPoint (pw d N) :=
+  ipra_chain [(scalarDet_rightMap A G N).eqSymm, scalarDet_of_same _ _ N hAG,
+    scalarDet_matScale_id d N]
+
 theorem coded_det_nonzero_of_scaled_inv {G A d N : PTm n}
     (hd : Γ ⊢[PRAAx] le one d)
     (hAG : Γ ⊢[PRAAx] same (rightMap A G N N N) (matScale (naturalPoint d) (matId N) N N) N N) :
     Γ ⊢[PRAAx] neg (scalarDet G N ≐ qzero) := by
   refine .impI ?_
-  have hZero : ((scalarDet G N ≐ qzero) :: Γ) ⊢[PRAAx] naturalPoint (pw d N) ≐ qzero :=
-    ipra_chain [(scalarDet_matScale_id d N).eqSymm, (scalarDet_of_same _ _ N hAG.wk).eqSymm,
-      scalarDet_rightMap A G N, qmul_congr (.eqRefl _) Prf.hyp0, qmul_zero_right _]
-  exact .impE (naturalPoint_ne_qzero (pw_one_le hd N)).wk hZero
+  refine .impE (naturalPoint_ne_qzero (pw_one_le hd N)).wk ?_
+  exact ipra_chain [(scalarDet_of_scaled_inv hAG).wk.eqSymm,
+    qmul_congr (.eqRefl _) Prf.hyp0, qmul_zero_right _]
+
+/-- The predicate `positive` (real and nonnegative) transfers across a scaled inverse pair.
+Neither matrix needs to have integral entries. -/
+theorem positive_det_of_scaled_inv_pos {G A d N : PTm n}
+    (hd : Γ ⊢[PRAAx] le one d)
+    (hPosA : Γ ⊢[PRAAx] positive (scalarDet A N))
+    (hAG : Γ ⊢[PRAAx] same (rightMap A G N N N) (matScale (naturalPoint d) (matId N) N N) N N) :
+    Γ ⊢[PRAAx] positive (scalarDet G N) := by
+  have product := scalarDet_of_scaled_inv hAG
+  refine positive_cancel_left (scalarDet_canonical A N) (scalarDet_canonical G N) hPosA ?_
+    (positive_congr product.eqSymm (positive_natural _))
+  refine .impI ?_
+  refine .impE (naturalPoint_ne_qzero (pw_one_le hd N)).wk ?_
+  exact ipra_chain [product.wk.eqSymm, qmul_congr Prf.hyp0 (.eqRefl _), qmul_zero_left _]
 
 theorem coded_automorphism_det_norm_one_of_scaled_inv {G A U d N : PTm n}
     (hd : Γ ⊢[PRAAx] le one d)
@@ -165,6 +189,8 @@ theorem coded_automorphism_det_norm_one_of_scaled_inv {G A U d N : PTm n}
   coded_automorphism_det_norm_one G U N hAuto (coded_det_nonzero_of_scaled_inv hd hAG)
 
 #print axioms scalarDet_matScale_id
+#print axioms scalarDet_of_scaled_inv
+#print axioms positive_det_of_scaled_inv_pos
 #print axioms coded_det_nonzero_of_scaled_inv
 #print axioms coded_automorphism_det_norm_one_of_scaled_inv
 
