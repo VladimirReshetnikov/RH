@@ -82,7 +82,7 @@ theorem report_centered_average (q J L rightHeight D Y : PTm n) (e : Fin n → �
         ((y : ℝ)+(H : ℝ)/2 : ℝ)‖ ≤
         (∑ i ∈ crossed s α c 2 (-T) T, ‖K (α i)‖)+
           (‖∫ t in -T..T, phi s α lead 1 ⟨c,t⟩*K ⟨c,t⟩‖+2)/(2*Real.pi) := by
-  letI : NeZero (termValue q e) := ⟨hq.ne'⟩
+  let : NeZero (termValue q e) := ⟨hq.ne'⟩
   let k := precision q J D (rightErrorStage J Y)
   let R := reportRoots q J k
   let s := Finset.range (termValue (length R) e)
@@ -146,15 +146,6 @@ theorem report_primePower_bound
   exact principal_unsmoothing_6500 (1 : DirichletCharacter ℂ (termValue q e)) y H (termValue L e)
     hy100 (by omega) hL8 hsmall hlogY hAvg
 
-private theorem transport_primePower_bound {q q' L L' y : ℕ} (hq : q' = q) (hL : L' = L)
-    (h : ‖(∑ r ∈ Finset.range (y+1), (1 : DirichletCharacter ℂ q') r *
-      (ArithmeticFunction.vonMangoldt r : ℝ))-(y : ℂ)‖ ≤ 6500*Real.sqrt y*(L' : ℝ)^2) :
-    ‖(∑ r ∈ Finset.range (y+1), (1 : DirichletCharacter ℂ q) r *
-      (ArithmeticFunction.vonMangoldt r : ℝ))-(y : ℂ)‖ ≤ 6500*Real.sqrt y*(L : ℝ)^2 := by
-  subst q'
-  subst L'
-  exact h
-
 /-- At either literal report cutoff, a passing finite principal grid
 certifies the centered prime-power bound. -/
 theorem principal_primePower_bound
@@ -164,28 +155,11 @@ theorem principal_primePower_bound
     ‖(∑ r ∈ Finset.range (y+1), (1 : DirichletCharacter ℂ q) r *
       (ArithmeticFunction.vonMangoldt r : ℝ))-(y : ℂ)‖ ≤
       6500*Real.sqrt y*(reportL n₀ : ℝ)^2 := by
-  let e : Fin 0 → ℕ := Fin.elim0
-  let qT : PTm 0 := num q
-  let JT : PTm 0 := num (reportJ q y)
-  let LT : PTm 0 := num (reportL n₀)
-  let RT : PTm 0 := num (reportJ q y+8)
-  let DT : PTm 0 := num D
-  let YT : PTm 0 := num (y+reportH y)
-  have hqR : termValue qT e = q := eval_numeral _ _
-  have hLR : termValue LT e = reportL n₀ := eval_numeral _ _
-  have hq' : 0 < termValue qT e := by simpa only [hqR] using hq
-  have hq₀' : termValue qT e ≤ n₀ := by simpa only [hqR] using hq₀
-  have hJ' : termValue JT e = reportJ (termValue qT e) y := by
-    simp only [JT,hqR,eval_numeral]
-  have hR' : termValue RT e = termValue JT e+8 := by simp only [RT,JT,eval_numeral]
-  have hD' : 0 < termValue DT e := by simpa only [DT,eval_numeral] using hD
-  have hY' : termValue YT e = y+reportH y := eval_numeral _ _
-  have hc' : GridCertified (termValue qT e) (termValue JT e) (termValue LT e)
-      (termValue RT e) (termValue DT e) := by
-    simpa only [qT,JT,LT,RT,DT,eval_numeral] using hc
-  have h := report_primePower_bound qT JT LT RT DT YT e n₀ y hn hy hq' hq₀'
-    hJ' hLR hR' hD' hY' hc'
-  exact transport_primePower_bound hqR hLR h
+  have bound := report_primePower_bound (num q) (num (reportJ q y))
+    (num (reportL n₀)) (num (reportJ q y+8)) (num D) (num (y+reportH y))
+    Fin.elim0 n₀ y hn hy
+  repeat rw [eval_numeral] at bound
+  exact bound hq hq₀ rfl rfl rfl hD rfl hc
 
 /-- The exact bounded principal certificate at the report numerals. -/
 noncomputable def principalReportGrid (q n₀ y D : ℕ) : Fm PTm 0 :=

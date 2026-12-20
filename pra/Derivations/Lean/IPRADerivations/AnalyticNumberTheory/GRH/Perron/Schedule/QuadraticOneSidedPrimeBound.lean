@@ -40,7 +40,7 @@ private theorem reported_bin_count (q J k : PTm n) (e : Fin n → ℕ)
       let z := readGaussian (entry (reportRoots q J k) (num i)) e
       1/4 ≤ z.re ∧ z.re ≤ 2 ∧ a ≤ z.im ∧ z.im ≤ a+1) :
     (picked.card : ℝ) ≤ 14*Real.log (1600*(termValue q e : ℝ)*(j+8)^2) := by
-  letI : NeZero (termValue q e) := ⟨hq.ne_zero⟩
+  let : NeZero (termValue q e) := ⟨hq.ne_zero⟩
   let c : ℂ := ⟨2,a+1/2⟩
   have hdisk := NonprincipalApproximantDiskBounds.approximant_disk_inputs
     (character (termValue q e) hq) (character_ne_principal _ hq hq₂) j
@@ -91,16 +91,6 @@ theorem report_primePower_bound
     n₀ y (termValue L e) (termValue J e) (termValue Y e) hn hy hq.pos hq₀ hL hY
     (reported_bin_count q J k e hq hq₂ hk) hselected
 
-private theorem transport_primePower_bound {q q' L L' y : ℕ} (hq : q' = q) (hL : L' = L)
-    {hp : Nat.Prime q} {hp' : Nat.Prime q'}
-    (h : ‖∑ r ∈ Finset.range (y+1), (character q' hp') r *
-      (ArithmeticFunction.vonMangoldt r : ℝ)‖ ≤ 6500*Real.sqrt y*(L' : ℝ)^2) :
-    ‖∑ r ∈ Finset.range (y+1), (character q hp) r *
-      (ArithmeticFunction.vonMangoldt r : ℝ)‖ ≤ 6500*Real.sqrt y*(L : ℝ)^2 := by
-  subst q'
-  subst L'
-  exact h
-
 /-- The standard-model bound at either literal cutoff with a supplied
 finite quadratic grid certificate. -/
 theorem quadratic_primePower_bound
@@ -109,28 +99,10 @@ theorem quadratic_primePower_bound
     (hc : GridCertified q (reportJ q y) (reportL n₀) (reportJ q y+8) D) :
     ‖∑ r ∈ Finset.range (y+1), (character q hq) r*(ArithmeticFunction.vonMangoldt r : ℝ)‖ ≤
       6500*Real.sqrt y*(reportL n₀ : ℝ)^2 := by
-  let e : Fin 0 → ℕ := Fin.elim0
-  let qT : PTm 0 := num q
-  let JT : PTm 0 := num (reportJ q y)
-  let LT : PTm 0 := num (reportL n₀)
-  let RT : PTm 0 := num (reportJ q y+8)
-  let DT : PTm 0 := num D
-  let YT : PTm 0 := num (y+reportH y)
-  have hqR : termValue qT e = q := eval_numeral _ _
-  have hLR : termValue LT e = reportL n₀ := eval_numeral _ _
-  have hq' : Nat.Prime (termValue qT e) := by simpa only [hqR] using hq
-  have hq₂' : termValue qT e ≠ 2 := by simpa only [hqR] using hq₂
-  have hq₀' : termValue qT e ≤ n₀ := by simpa only [hqR] using hq₀
-  have hJ' : termValue JT e = reportJ (termValue qT e) y := by
-    simp only [JT,hqR,eval_numeral]
-  have hR' : termValue RT e = termValue JT e+8 := by simp only [RT,JT,eval_numeral]
-  have hD' : 0 < termValue DT e := by simpa only [DT,eval_numeral] using hD
-  have hY' : termValue YT e = y+reportH y := eval_numeral _ _
-  have hc' : GridCertified (termValue qT e) (termValue JT e) (termValue LT e)
-      (termValue RT e) (termValue DT e) := by
-    simpa only [qT,JT,LT,RT,DT,eval_numeral] using hc
-  have h := report_primePower_bound qT JT LT RT DT YT e n₀ y hn hy hq' hq₂' hq₀'
-    hJ' hLR hR' hD' hY' hc'
-  exact transport_primePower_bound hqR hLR h
+  have bound := report_primePower_bound (num q) (num (reportJ q y))
+    (num (reportL n₀)) (num (reportJ q y+8)) (num D) (num (y+reportH y))
+    Fin.elim0 n₀ y hn hy
+  repeat rw [eval_numeral] at bound
+  exact bound hq hq₂ hq₀ rfl rfl rfl hD rfl hc
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.QuadraticOneSidedPrimeBound

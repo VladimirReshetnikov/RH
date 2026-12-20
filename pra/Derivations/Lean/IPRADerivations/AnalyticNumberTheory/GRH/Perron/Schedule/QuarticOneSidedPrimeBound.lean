@@ -70,26 +70,6 @@ theorem report_primePower_bound
     n₀ y (termValue L e) (termValue J e) (termValue Y e) hn hy hm.pos hq hL hY
     (reported_bin_count m J k e hm hk) hselected
 
-private theorem transport_grid {m m' L L' H H' D D' : ℕ}
-    (hm : m' = m) (hL : L' = L) (hH : H' = H) (hD : D' = D)
-    (h : ∃ a b, GridCertified m L H D a b) :
-    ∃ a b, GridCertified m' L' H' D' a b := by
-  subst m'
-  subst L'
-  subst H'
-  subst D'
-  exact h
-
-private theorem transport_primePower_bound {m m' L L' y : ℕ} (hm : m' = m) (hL : L' = L)
-    {hp : Nat.Prime (4*m+1)} {hp' : Nat.Prime (4*m'+1)}
-    (h : ‖∑ r ∈ Finset.range (y+1), (character m' hp') r *
-      (ArithmeticFunction.vonMangoldt r : ℝ)‖ ≤ 6500*Real.sqrt y*(L' : ℝ)^2) :
-    ‖∑ r ∈ Finset.range (y+1), (character m hp) r *
-      (ArithmeticFunction.vonMangoldt r : ℝ)‖ ≤ 6500*Real.sqrt y*(L : ℝ)^2 := by
-  subst m'
-  subst L'
-  exact h
-
 /-- Standard-model endpoint at either cutoff. The input grid is at
 the exact report height, and the polynomial is the scheduled split
 applied to numeral codes for those parameters. -/
@@ -100,29 +80,10 @@ theorem quartic_primePower_bound
     (hc : GridCertified m (reportL n₀) (reportJ (4*m+1) y+8) D stages radii) :
     ‖∑ r ∈ Finset.range (y+1), (character m hm) r*(ArithmeticFunction.vonMangoldt r : ℝ)‖ ≤
       6500*Real.sqrt y*(reportL n₀ : ℝ)^2 := by
-  let e : Fin 0 → ℕ := Fin.elim0
-  let mT : PTm 0 := num m
-  let JT : PTm 0 := num (reportJ (4*m+1) y)
-  let LT : PTm 0 := num (reportL n₀)
-  let RT : PTm 0 := num (reportJ (4*m+1) y+8)
-  let DT : PTm 0 := num D
-  let YT : PTm 0 := num (y+reportH y)
-  have hm' : Nat.Prime (4*termValue mT e+1) := by simpa only [mT,eval_numeral] using hm
-  have hq' : 4*termValue mT e+1 ≤ n₀ := by simpa only [mT,eval_numeral] using hq
-  have hJ' : termValue JT e = reportJ (4*termValue mT e+1) y := by
-    simp only [JT,mT,eval_numeral]
-  have hL' : termValue LT e = reportL n₀ := eval_numeral _ _
-  have hR' : termValue RT e = termValue JT e+8 := by simp only [RT,JT,eval_numeral]
-  have hD' : 0 < termValue DT e := by simpa only [DT,eval_numeral] using hD
-  have hY' : termValue YT e = y+reportH y := eval_numeral _ _
-  have hmR : termValue mT e = m := eval_numeral _ _
-  have hRR : termValue RT e = reportJ (4*m+1) y+8 := eval_numeral _ _
-  have hDR : termValue DT e = D := eval_numeral _ _
-  have hGrid : ∃ a b, GridCertified (termValue mT e) (termValue LT e)
-      (termValue RT e) (termValue DT e) a b :=
-    transport_grid hmR hL' hRR hDR ⟨stages,radii,hc⟩
-  obtain ⟨a,b,hab⟩ := hGrid
-  have ht := report_primePower_bound mT JT LT RT DT YT e n₀ y hn hy hm' hq' hJ' hL' hR' hD' hY' hab
-  exact transport_primePower_bound hmR hL' ht
+  have bound := report_primePower_bound (num m) (num (reportJ (4*m+1) y))
+    (num (reportL n₀)) (num (reportJ (4*m+1) y+8)) (num D) (num (y+reportH y))
+    Fin.elim0 n₀ y hn hy
+  repeat rw [eval_numeral] at bound
+  exact bound hm hq rfl rfl rfl hD rfl hc
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.QuarticOneSidedPrimeBound
