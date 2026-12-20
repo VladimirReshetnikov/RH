@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalPrimeRecurrenceLevel
+import IPRADerivations.Foundations.GeneratedModels.Derivations
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalModelPrimeSupport
 
 /-! Test the source alone with one copy and zero fees. Off the contributor support the signed rounded gain cannot be positive, even when the corrected operator has a pole. -/
 
@@ -10,31 +11,14 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalPrimeRecurrence
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.GapDecision (zabs)
-open RationalPrimeValuation (nonzero value)
-open RationalSupMetric (numeratorOf denominatorOf)
-open Valuation (val)
-open ValuationAdd (le_val_of_dvd dvd_of_le_val)
-open TerminalIndexedValuation (pays)
-open Primes (prime)
+open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
 open TerminalOriginalPrimeExponent (SourceData)
-open TerminalSourceGain (scale)
+open TerminalGainPrice (at_variable)
+open Primes (prime)
 open TerminalStandardTail (valid)
 open TerminalIndexEffective (request)
-open TerminalLatticeSpan (gainPos gainNeg)
-open TerminalIndexSplit (directPos directNeg)
-open TerminalGainPrice (at_variable)
-open TerminalGainRounding (floor floor_bounds subst_floor)
-open GammaEulerMesh (factorial_positive)
 open PolynomialBisection (zle_scale_cancel)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open TerminalCorrectedGram (Data)
-open TerminalLatticeSlope (worst)
-open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
-open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
 open TerminalModelPrimes (charge positive_iff support contributes)
 
 variable {Γ : List (Fm PTm 1)}
@@ -58,13 +42,13 @@ theorem bare (free : Γ ⊢[PRAAx] zle (charge s one zero zero one zero zero p) 
   apply zle_scale_cancel Common.one_le_two
   ipra_zle zsl free with -natEq cost
 
-theorem inactive (gen : Generated M x) (ok : valid s (var 0) ∈ theory M x)
+theorem inactive (ok : valid s (var 0) ∈ theory M x)
     (hp : prime p ∈ theory M x) (off : ¬ contributes s (theory M x) p) :
     zle (s.rounded.val p (var 0)) (ZT.ofNat zero) ∈ theory M x := by
   have free : zle (charge s one zero zero one zero zero p) (ZT.ofNat zero) ∈ theory M x := by
     by_contra bad
-    exact off (support s gen ok one zero zero one zero zero p hp ((positive_iff _).mpr bad))
-  exact close (maximal M x) (prepend free (by simp [Uses] : Uses (theory M x) []))
+    exact off (support s ok one zero zero one zero zero p hp ((positive_iff _).mpr bad))
+  exact of_derivation (ipra_uses [free])
     (bare s p .hyp0)
 
 #print axioms bare

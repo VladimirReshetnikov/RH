@@ -1,3 +1,5 @@
+import IPRADerivations.Foundations.GeneratedModels.Derivations
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalModelPrimeExceptions
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalPrimeRecurrenceWorst
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalModelPrimeSupport
 
@@ -13,11 +15,10 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
 open TerminalModelNumerals (Generated)
 open TerminalModelInstances (all_iff)
-open TerminalContext (close Uses)
-open TerminalRateAccount (prepend item)
+open LeanProofs.IPRA.Foundations.MaximalContexts (item)
 open TerminalOriginalPrimeExponent (SourceData)
 open TerminalGainPrice (at_variable)
 open Primes (prime)
@@ -54,11 +55,11 @@ theorem local_of_choices (u : PTm 1) (gen : Generated M x)
   have need : required s P τ h k r d L (theory M x) p := by
     refine ⟨hi,hp,?_⟩
     rcases exceptional with e | bad
-    · exact Or.inl ⟨e,support s gen validAt P τ h r ((fixed d L r).auxiliary r) d.columns p hp e⟩
+    · exact Or.inl ⟨e,support s validAt P τ h r ((fixed d L r).auxiliary r) d.columns p hp e⟩
     · exact Or.inr bad
   rcases hs p need with paid | manual
-  · have use := prepend paid (prepend hm (prepend hp (by simp [Uses] : Uses (theory M x) [])))
-    exact (relation_iff gen _ _ _).mp (close (maximal M x) use
+  · have use := ipra_uses [paid, hm, hp]
+    exact (relation_iff gen _ _ _).mp (of_derivation use
       (of_check s τ h r (fixed d L r) p (item use 2) (item use 1) (item use 0)))
   · exact manual
 

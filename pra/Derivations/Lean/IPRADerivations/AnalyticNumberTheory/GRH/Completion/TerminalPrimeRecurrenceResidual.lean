@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.GeneratedModels.Derivations
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalPrimeRecurrenceShallow
 
 /-! Separate contributing primes from simultaneous poles of the corrected action and the computed recurrence. At a simultaneous pole retain only the powers exceeding the index and level allowance. -/
@@ -12,11 +13,10 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
 open TerminalModelNumerals (Generated)
 open TerminalModelInstances (all_iff)
-open TerminalContext (close Uses)
-open TerminalRateAccount (prepend item)
+open LeanProofs.IPRA.Foundations.MaximalContexts (item)
 open TerminalOriginalPrimeExponent (SourceData)
 open TerminalGainPrice (at_variable)
 open Primes (prime)
@@ -53,10 +53,9 @@ theorem local_of_residual (u : PTm 1) (gen : Generated M x)
   by_cases bad : deep s τ h r (fixed d L r) p (bonus s p) ∈ theory M x
   · exact hs p ⟨need,Or.inr bad⟩
   have clean : neg (deep s τ h r (fixed d L r) p (bonus s p)) ∈ theory M x := bad
-  have free := inactive s p gen ok need.2.1 src
-  have use := prepend clean <| prepend free <| prepend level <| prepend ok <|
-    prepend need.2.1 (by simp [Uses] : Uses (theory M x) [])
-  exact Or.inl (close (maximal M x) use (shallow s p τ h r (fixed d L r)
+  have free := inactive s p ok need.2.1 src
+  have use := ipra_uses [clean, free, level, ok, need.2.1]
+  exact Or.inl (of_derivation use (shallow s p τ h r (fixed d L r)
     (item use 4) (item use 3) (item use 2) (item use 1) (item use 0)))
 
 #print axioms local_of_residual

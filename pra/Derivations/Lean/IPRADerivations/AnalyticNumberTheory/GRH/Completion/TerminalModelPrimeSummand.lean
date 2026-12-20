@@ -1,5 +1,4 @@
 import IPRADerivations.Foundations.GeneratedModels.Summands
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalModelPrimeExceptions
 
 /-! Nonzero summands in the prime contribution estimates. -/
 

@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalPrimeRecurrenceLevel
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalPrimeRecurrenceInactive
 
 /-! When the source profile is absent, only a denominator larger in valuation than the full direct and level allowance can prevent the extremal coefficient test. -/
@@ -10,26 +11,14 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalPrimeRecurrence
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.GapDecision (zabs)
-open RationalPrimeValuation (nonzero value)
-open RationalSupMetric (numeratorOf denominatorOf)
-open Valuation (val)
-open ValuationAdd (le_val_of_dvd dvd_of_le_val)
-open TerminalIndexedValuation (pays)
 open Primes (prime)
 open TerminalOriginalPrimeExponent (SourceData)
-open TerminalSourceGain (scale)
 open TerminalStandardTail (valid)
 open TerminalIndexEffective (request)
 open TerminalLatticeSpan (gainPos gainNeg)
 open TerminalIndexSplit (directPos directNeg)
 open TerminalGainPrice (at_variable)
-open TerminalGainRounding (floor floor_bounds subst_floor)
-open GammaEulerMesh (factorial_positive)
-open PolynomialBisection (zle_scale_cancel)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open TerminalCorrectedGram (Data)
-open TerminalLatticeSlope (worst)
 
 variable {Γ : List (Fm PTm 1)}
 

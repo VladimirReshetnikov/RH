@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.GeneratedModels.Derivations
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalStableResidual
 
 /-! Complete every local basis obligation in a generated model from the residual ones. -/
@@ -12,11 +13,11 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
 open TerminalModelNumerals (Generated)
 open TerminalModelInstances (ex_iff all_iff)
-open TerminalContext (close Uses)
-open TerminalRateAccount (prepend item row)
+open TerminalRateAccount (row)
+open LeanProofs.IPRA.Foundations.MaximalContexts (item)
 open TerminalOriginalPrimeExponent (SourceData)
 open TerminalCorrectedGram (Data)
 open TerminalGainPrice (at_variable)
@@ -45,26 +46,25 @@ theorem lattices_of_demands (gen : Generated M x)
   by_cases bad : pole (theory M x) p Y d.degree
   case neg =>
     have clean := (integral_iff gen _ _ _).mpr bad
-    have use := prepend clean (prepend hp (by simp [Uses] : Uses (theory M x) []))
-    exact (lattice_iff gen _ _ _).mp (close (maximal M x) use
+    have use := ipra_uses [clean, hp]
+    exact (lattice_iff gen _ _ _).mp (of_derivation use
       (of_integral _ _ _ (item use 1) (item use 0)))
   by_cases paid : check s τ h r a p ∈ theory M x
-  · have use := prepend paid (prepend hm (prepend hp (by simp [Uses] : Uses (theory M x) [])))
-    exact of_relation s τ h r d L gen hm p hp (close (maximal M x) use
+  · have use := ipra_uses [paid, hm, hp]
+    exact of_relation s τ h r d L gen hm p hp (of_derivation use
       (of_check s τ h r a p (item use 2) (item use 1) (item use 0)))
   refine hs p ⟨⟨hi,hp,?_⟩,?_⟩ paid bad
   · rcases exceptional with e | b
-    · exact Or.inl ⟨e,support s gen ok P τ h r (a.auxiliary r) d.columns p hp e⟩
+    · exact Or.inl ⟨e,support s ok P τ h r (a.auxiliary r) d.columns p hp e⟩
     · exact Or.inr b
   by_cases src : contributes s (theory M x) p
   · exact Or.inl src
   right
   by_contra no
   have clean : neg (deep s τ h r a p (bonus s p)) ∈ theory M x := no
-  have free := inactive s p gen ok hp src
-  have use := prepend clean <| prepend free <| prepend level <| prepend ok <|
-    prepend hp (by simp [Uses] : Uses (theory M x) [])
-  exact paid (close (maximal M x) use (shallow s p τ h r a
+  have free := inactive s p ok hp src
+  have use := ipra_uses [clean, free, level, ok, hp]
+  exact paid (of_derivation use (shallow s p τ h r a
     (item use 4) (item use 3) (item use 2) (item use 1) (item use 0)))
 
 #print axioms lattices_of_demands
