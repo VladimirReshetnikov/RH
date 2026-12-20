@@ -1,3 +1,4 @@
+import IPRADerivations.Core.Chain
 import IPRADerivations.Core.OffsetOrder
 import IPRADerivations.Core.SpecializeTactic
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianKroneckerDeterminant
@@ -23,7 +24,7 @@ open GaussianRationalConjugation (point)
 open GaussianRationalFiberVandermonde (table table_lookup subst_table)
 open GaussianRationalPowerAlgebra (qmul_commutative commute_nested)
 open GaussianRationalSyntheticDivision
-  (qzero_canonical qmul_congr qadd_congr qsub_congr qmul_zero_right)
+  (qzero_canonical qmul_congr qadd_congr qsub_congr qmul_zero_left qmul_zero_right)
 open GaussianReciprocalHorner (qadd_zero_right qmul_associative)
 open GaussianScalarDiagonalDeterminant (diagonal diagonal_lookup weight_upper subst_diagonal)
 open GaussianRationalRightMapRank (rightMap)
@@ -142,6 +143,27 @@ theorem matAdd_zero_left {A M N : PTm n} (hA : Γ ⊢[PRAAx] canonicalCells A M 
     Γ ⊢[PRAAx] same (matAdd (matZero M N) A M N) A M N :=
   chain (matAdd_comm (matZero M N) A M N) (matAdd_zero_right hA)
 
+/-- Scaling any coded rectangle by zero gives the zero table entrywise. -/
+theorem matScale_zero (A M N : PTm n) :
+    Γ ⊢[PRAAx] same (matScale qzero A M N) (matZero M N) M N := by
+  unfold same row
+  ipra_enter [hi, hj] using [subst_matScale, subst_qzero, subst_matZero]
+  exact ipra_chain [matScale_at _ _ _ _ _ _ hi hj, qmul_zero_left _, (matZero_at _ _ _ _ hi hj).eqSymm]
+
+/-- Move the scalar zero out of either factor. No canonicality is required. -/
+theorem rightMap_zero_left (A M N K : PTm n) :
+    Γ ⊢[PRAAx] same (rightMap (matZero M N) A M N K) (matZero M K) M K :=
+  ipra_chain chain [post A K (flip (matScale_zero (matZero M N) M N)),
+    rightMap_scale_left _ _ _ _ _ _, matScale_zero _ M K]
+
+theorem rightMap_zero_right (A M N K : PTm n) :
+    Γ ⊢[PRAAx] same (rightMap A (matZero N K) M N K) (matZero M K) M K :=
+  ipra_chain chain [pre A M (flip (matScale_zero (matZero N K) N K)),
+    rightMap_scale_right _ _ _ _ _ _, matScale_zero _ M K]
+
+#print axioms rightMap_zero_left
+#print axioms rightMap_zero_right
+
 /-! ## Matrix operations on Kronecker products -/
 
 theorem kron_at {A B m1 n1 m2 n2 r c : PTm n}
@@ -149,6 +171,15 @@ theorem kron_at {A B m1 n1 m2 n2 r c : PTm n}
     Γ ⊢[PRAAx] cell (kron A B m1 n1 m2 n2) r c ≐
       qmul (cell A (quo r m2) (quo c n2)) (cell B (rem r m2) (rem c n2)) :=
   isKron_at (kron_isKron A B m1 n1 m2 n2) hr hc
+
+/-- Read a Kronecker entry at indices already reduced to the coordinates of a block. -/
+theorem kron_read_at (A B : PTm n) {m₁ n₁ m₂ n₂ i₁ i₂ j₁ j₂ r c : PTm n}
+    (hi₁ : Γ ⊢[PRAAx] lt i₁ m₁) (hi₂ : Γ ⊢[PRAAx] lt i₂ m₂)
+    (hj₁ : Γ ⊢[PRAAx] lt j₁ n₁) (hj₂ : Γ ⊢[PRAAx] lt j₂ n₂)
+    (hr : Γ ⊢[PRAAx] m₂ * i₁ + i₂ ≐ r) (hc : Γ ⊢[PRAAx] n₂ * j₁ + j₂ ≐ c) :
+    Γ ⊢[PRAAx] cell (kron A B m₁ n₁ m₂ n₂) r c ≐ qmul (cell A i₁ j₁) (cell B i₂ j₂) :=
+  (GaussianScalarColumnSelection.cell_congr (.eqRefl (kron A B m₁ n₁ m₂ n₂)) hr hc).eqSymm.eqTrans
+    (SpreadCodedKroneckerDeterminant.kron_read A B m₁ n₁ m₂ n₂ i₁ i₂ j₁ j₂ hi₁ hi₂ hj₁ hj₂)
 
 theorem kron_canonical (A B m1 n1 m2 n2 : PTm n) :
     Γ ⊢[PRAAx] canonicalCells (kron A B m1 n1 m2 n2) (m1 * m2) (n1 * n2) := by
@@ -294,6 +325,10 @@ theorem kron_matZero_right (A m1 m2 : PTm n) :
     (matZero_at _ _ _ _ hr hc).eqSymm
 
 /-! ## Equality by four equally sized blocks -/
+
+theorem block_zero_index (W x : PTm n) : Γ ⊢[PRAAx] W * zero + x ≐ x := by ipra_ring
+
+theorem block_one_index (W x : PTm n) : Γ ⊢[PRAAx] W * one + x ≐ W + x := by ipra_ring
 
 theorem lt_two_mul_left {i W : PTm n} (hi : Γ ⊢[PRAAx] lt i W) :
     Γ ⊢[PRAAx] lt i (two * W) := by ipra_le! with [hi]

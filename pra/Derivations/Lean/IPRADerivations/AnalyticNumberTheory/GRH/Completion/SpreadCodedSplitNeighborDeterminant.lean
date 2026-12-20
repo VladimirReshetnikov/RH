@@ -1,9 +1,7 @@
-import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianMatrixTransport
-import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianProductCancellation
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianMatrixIsometry
+import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianIsometryDeterminant
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadCodedTowerHenselSeed
-import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramChange
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.SpecialMatrices.GaussianScalarTriangularDeterminant
-import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianScalarDeterminantFullRank
 
 /-!
 # Coded Split Neighbor Determinants & Tower Packages
@@ -24,161 +22,33 @@ open GaussianPositiveRealArithmetic (positive positive_congr)
 open GaussianPolynomialDeterminantTerms (cell)
 open GaussianRationalConjugation (point point_congr point_one)
 open GaussianRationalFiniteProduct (qprod offset_at product_congr_bounded product_index_congr product_split)
-open GaussianRationalHorner (qzero qmul canonical qmul_canonical ofGaussian)
+open GaussianRationalHorner (qzero qmul ofGaussian)
 open GaussianRationalNaturalScale (naturalPoint)
-open GaussianRationalPowerAlgebra (commute_nested)
 open GaussianRationalProductAlgebra (oneTerms product_one_of_terms multiplyBody product_multiply)
-open GaussianRationalReciprocal (normNumerator)
-open GaussianRationalRightMapRank (rightMap)
-open GaussianRationalRowElimination (shape)
-open GaussianRationalRankNullityCriterion (rank)
 open GaussianRationalSyntheticDivision (qone qone_canonical qzero_canonical qmul_congr)
 open GaussianReciprocalHorner (qmul_one_right)
-open GaussianScalarDeterminant (scalarDet scalar_det_canonical scalar_det_congr)
-open GaussianScalarDeterminantFullRank (scalar_det_nonzero_of_rank)
-open GaussianScalarDeterminantMultiplication (scalar_det_multiply)
+open GaussianScalarDeterminant (scalarDet)
 open GaussianScalarTriangularDeterminant
   (belowZeros belowRow subst_belowRow diagonalBody diagonalProduct diagonal_body_at upper_triangular_det)
 open GaussianTranslatedNonconstant (recode_congr recode_eq)
 open SpreadCodedCyclotomicGramInverse
   (towerLattice towerAlpha towerBeta tower_dimension_eq ordinary_tower_discriminant_coprime_of_room)
-open SpreadCodedHermitianNewton (pull_congr)
-open SpreadCodedKroneckerDeterminant (detPos detNeg detDisc)
+open SpreadCodedKroneckerDeterminant (detDisc)
 open SpreadCodedLatticeGeometry
   (diagSplit diagSplit_at subst_diagSplit splitDiagEntry_eq splitDiagEntry_ne
    splitDiagVal_lt splitDiagVal_mid splitDiagVal_tail splitNeighborForm coded_split_neighbor)
-open SpreadCodedMatrixAlgebra
-  (matScale matSub matId canonicalCells same_refl adjoint_id rightMap_id_left rightMap_id_right)
+open SpreadCodedMatrixAlgebra (matSub canonicalCells same_refl)
 open SpreadCodedPAdicIntegrality (matIntegral matDivisible)
 open SpreadCodedTowerHenselSeed
-  (rightMap_same_matrixProduct qmul_naturalPoint_ofGaussian_oneCode self_adjoint_congr_dim
-   general_lattice_inverse_pair towerLatticeInv henselLiftOfApprox
-   tower_conductor_hensel_at_precision_of_room)
-open SpreadMatrixTrace (same chain flip pre post)
+  (qmul_naturalPoint_ofGaussian_oneCode self_adjoint_congr_dim general_lattice_inverse_pair towerLatticeInv
+   henselLiftOfApprox tower_conductor_hensel_at_precision_of_room)
+open SpreadMatrixTrace (same)
 open SpreadNeighborOrdinaryConductor (bases exponents bases_guard)
 open SpreadNeighborPullAdjoint (self_adjoint_pull)
-open SpreadNeighborTraceForm (pull compose)
+open SpreadNeighborTraceForm (pull)
 open SpreadOrthogonalProjector (adjoint)
-open TerminalRowGramChange (adjoint_determinant)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-section ScalarDeterminantHelpers
-
-theorem normNumerator_pos_of_ne_zero (q : PTm n)
-    (hq : Γ ⊢[PRAAx] canonical q)
-    (hne : Γ ⊢[PRAAx] neg (q ≐ qzero)) :
-    Γ ⊢[PRAAx] le one (normNumerator q) :=
-  GaussianRationalFiniteRoots.norm_positive_of_nonzero q hq hne
-
-export GaussianProductCancellation (qmul_cancel_left qmul_eq_one_of_mul_self)
-
-theorem scalarDet_canonical (A m : PTm n) :
-    Γ ⊢[PRAAx] canonical (scalarDet A m) :=
-  scalar_det_canonical A m
-
-export GaussianKroneckerOperations (scalarCellsEqual_of_same)
-
-theorem scalarDet_of_same (A B m : PTm n)
-    (h : Γ ⊢[PRAAx] same A B m m) :
-    Γ ⊢[PRAAx] scalarDet A m ≐ scalarDet B m :=
-  scalar_det_congr A B m (scalarCellsEqual_of_same A B m h)
-
-theorem detDisc_of_scalarDet_eq (A B m : PTm n)
-    (h : Γ ⊢[PRAAx] scalarDet A m ≐ scalarDet B m) :
-    Γ ⊢[PRAAx] detDisc A m ≐ detDisc B m := by
-  unfold detDisc detPos detNeg
-  ipra_congr (monus (RationalSupMetric.numeratorOf (fstT (var 0))).pos
-    (RationalSupMetric.numeratorOf (fstT (var 0))).neg : PTm 1) with [h]
-    using [RationalSupMetric.numeratorOf, PTm.subst_monus, subst_fstT]
-
-theorem scalarDet_rightMap (A B m : PTm n) :
-    Γ ⊢[PRAAx] scalarDet (rightMap A B m m m) m ≐ qmul (scalarDet A m) (scalarDet B m) :=
-  (scalarDet_of_same _ _ m (rightMap_same_matrixProduct A B m)).eqTrans (scalar_det_multiply A B m)
-
-theorem scalarDet_pull (T X N : PTm n) :
-    Γ ⊢[PRAAx] scalarDet (pull T X N) N ≐
-      qmul (point (scalarDet X N)) (qmul (scalarDet T N) (scalarDet X N)) := by
-  unfold pull
-  exact (scalarDet_rightMap (adjoint X N N) (GaussianRationalRightMapRank.rightMap T X N N N) N).eqTrans
-    (qmul_congr (adjoint_determinant X N) (scalarDet_rightMap T X N))
-
-end ScalarDeterminantHelpers
-
-section CodedIsometryGroupoid
-
-theorem coded_isometry_refl (T N : PTm n)
-    (hT : Γ ⊢[PRAAx] canonicalCells T N N) :
-    Γ ⊢[PRAAx] same (pull T (matId N) N) T N N := by
-  unfold pull
-  have hR := rightMap_id_right (Γ := Γ) T N N hT
-  have hA := adjoint_id (Γ := Γ) N
-  exact chain (post _ N hA) (chain (pre (matId N) N hR) (rightMap_id_left T N N hT))
-
-theorem coded_isometry_trans (T T1 T2 X Y N : PTm n)
-    (h1 : Γ ⊢[PRAAx] same (pull T X N) T1 N N)
-    (h2 : Γ ⊢[PRAAx] same (pull T1 Y N) T2 N N) :
-    Γ ⊢[PRAAx] same (pull T (GaussianRationalRightMapRank.rightMap X Y N N N) N) T2 N N :=
-  chain (compose T X Y N) (chain (pull_congr h1 (same_refl Y N N)) h2)
-
-theorem coded_isometry_symm (T T1 X Y N : PTm n)
-    (hT : Γ ⊢[PRAAx] canonicalCells T N N)
-    (h1 : Γ ⊢[PRAAx] same (pull T X N) T1 N N)
-    (hinv : Γ ⊢[PRAAx] same (GaussianRationalRightMapRank.rightMap X Y N N N) (matId N) N N) :
-    Γ ⊢[PRAAx] same (pull T1 Y N) T N N :=
-  chain (flip (pull_congr h1 (same_refl Y N N)))
-    (chain (flip (compose T X Y N))
-      (chain (pull_congr (same_refl T N N) hinv) (coded_isometry_refl T N hT)))
-
-theorem coded_isometry_symm_of_scaled_inv (T T1 X Y d N : PTm n)
-    (hd : Γ ⊢[PRAAx] le one d)
-    (hT : Γ ⊢[PRAAx] canonicalCells T N N)
-    (h1 : Γ ⊢[PRAAx] same (pull T X N) T1 N N)
-    (hinv : Γ ⊢[PRAAx] same (GaussianRationalRightMapRank.rightMap X Y N N N)
-      (matScale (naturalPoint d) (matId N) N N) N N) :
-    Γ ⊢[PRAAx] same (pull T1 (matScale (ofGaussian ComplexLogarithmRemainder.oneCode d) Y N N) N) T N N :=
-  coded_isometry_symm T T1 X (GaussianMatrixTransport.divideMap Y d N) N hT h1
-    (GaussianMatrixTransport.divide_right_inverse hd hinv)
-
-theorem coded_isometry_det (T T1 X N : PTm n)
-    (h : Γ ⊢[PRAAx] same (pull T X N) T1 N N) :
-    Γ ⊢[PRAAx] scalarDet T1 N ≐
-      qmul (point (scalarDet X N)) (qmul (scalarDet T N) (scalarDet X N)) :=
-  (scalarDet_of_same _ _ N h).eqSymm.eqTrans (scalarDet_pull T X N)
-
-theorem coded_isometry_det_eq_of_unit_norm (T T1 X N : PTm n)
-    (h : Γ ⊢[PRAAx] same (pull T X N) T1 N N)
-    (hun : Γ ⊢[PRAAx] qmul (point (scalarDet X N)) (scalarDet X N) ≐ qone) :
-    Γ ⊢[PRAAx] scalarDet T1 N ≐ scalarDet T N :=
-  (coded_isometry_det T T1 X N h).eqTrans
-    ((commute_nested (point (scalarDet X N)) (scalarDet T N) (scalarDet X N)).eqTrans
-      ((qmul_congr (.eqRefl (scalarDet T N)) hun).eqTrans
-        (qmul_one_right (scalarDet T N) (scalarDet_canonical T N))))
-
-theorem coded_isometry_detDisc_eq_of_unit_norm (T T1 X N : PTm n)
-    (h : Γ ⊢[PRAAx] same (pull T X N) T1 N N)
-    (hun : Γ ⊢[PRAAx] qmul (point (scalarDet X N)) (scalarDet X N) ≐ qone) :
-    Γ ⊢[PRAAx] detDisc T1 N ≐ detDisc T N :=
-  detDisc_of_scalarDet_eq T1 T N (coded_isometry_det_eq_of_unit_norm T T1 X N h hun)
-
-theorem coded_automorphism_det_norm_one (T X N : PTm n)
-    (h : Γ ⊢[PRAAx] same (pull T X N) T N N)
-    (hne : Γ ⊢[PRAAx] neg (scalarDet T N ≐ qzero)) :
-    Γ ⊢[PRAAx] qmul (point (scalarDet X N)) (scalarDet X N) ≐ qone := by
-  have heq : Γ ⊢[PRAAx] qmul (scalarDet T N) (qmul (point (scalarDet X N)) (scalarDet X N)) ≐ scalarDet T N :=
-    (commute_nested (point (scalarDet X N)) (scalarDet T N) (scalarDet X N)).eqSymm.eqTrans
-      (coded_isometry_det T T X N h).eqSymm
-  exact qmul_eq_one_of_mul_self (scalarDet T N) (qmul (point (scalarDet X N)) (scalarDet X N))
-    (scalarDet_canonical T N) (qmul_canonical _ _) hne heq
-
-theorem coded_automorphism_det_norm_one_of_rank (T X N : PTm n)
-    (h : Γ ⊢[PRAAx] same (pull T X N) T N N)
-    (hshape : Γ ⊢[PRAAx] shape T N N)
-    (hrank : Γ ⊢[PRAAx] rank T N N ≐ N) :
-    Γ ⊢[PRAAx] qmul (point (scalarDet X N)) (scalarDet X N) ≐ qone :=
-  coded_automorphism_det_norm_one T X N h (scalar_det_nonzero_of_rank T N hshape hrank)
-
-end CodedIsometryGroupoid
 
 section SplitNeighborDeterminant
 
@@ -478,9 +348,6 @@ theorem tower_split_neighbor_hensel_of_room (s e p k m F r : PTm n)
 
 end TowerSplitNeighborPackages
 
-#print axioms coded_isometry_symm_of_scaled_inv
-#print axioms coded_isometry_det_eq_of_unit_norm
-#print axioms coded_automorphism_det_norm_one_of_rank
 #print axioms scalarDet_diagSplit_unit
 #print axioms scalarDet_diagSplit_prime
 #print axioms coded_split_neighbor_package

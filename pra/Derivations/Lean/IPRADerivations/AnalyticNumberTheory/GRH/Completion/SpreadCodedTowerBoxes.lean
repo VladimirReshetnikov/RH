@@ -1,5 +1,5 @@
-import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianMatrixTransport
-import IPRADerivations.Analysis.RationalArithmetic.Scaling.GaussianRationalNaturalPoint
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianMatrixIsometry
+import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianIsometryDeterminant
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadCodedShellBounds
 
 /-!
@@ -34,28 +34,23 @@ open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianPositiveRealArithmetic
   (positive positive_congr positive_add positive_multiply positive_from_representation)
 open GaussianRationalConjugation (point point_one)
-open GaussianRationalFiniteProduct
-  (qprod product_zero product_succ product_congr_bounded)
 open GaussianRationalHorner
   (qzero qadd qmul qmul_canonical canonical canonical_congr ofGaussian ofGaussian_canonical represents_congr
    subst_qzero subst_qadd subst_qmul)
-open GaussianRationalLagrangeCardinals (delta_equal delta_unequal)
+open GaussianRationalLagrangeCardinals (delta_equal)
 open GaussianRationalMetric (qsub qsub_canonical)
 open GaussianRationalNaturalScale
   (naturalPoint natural_point_one natural_point_add natural_point_mul
    natural_point_represents subst_naturalPoint)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalRightMapRank (rightMap subst_rightMap)
-open GaussianRationalSyntheticDivision
-  (qone qone_canonical qzero_canonical qmul_congr qsub_congr qadd_congr qmul_zero_right subst_qone)
+open GaussianRationalSyntheticDivision (qone qone_canonical qmul_congr qsub_congr qadd_congr subst_qone)
 open GaussianReciprocalHorner (qmul_one_right)
 open GaussianRootAlgebra (equal equal_of_values re_scale im_scale re_one im_one)
 open GaussianScalarColumnSelection (cell_congr)
 open GaussianScalarDeterminant (scalarDet)
 open GaussianScalarDiagonalDeterminant (diagonal diagonal_lookup weight_upper)
-open GaussianScalarTriangularDeterminant
-  (belowZeros belowRow subst_belowRow diagonalProduct upper_triangular_det)
-open GaussianTranslatedNonconstant (recode_eq recode_congr subst_recode)
+open GaussianScalarTriangularDeterminant (subst_belowRow)
 open RationalGaussianEmbedding (native)
 open RationalSupMetric (numeratorOf)
 open SpreadCodedCyclotomicGramInverse
@@ -67,19 +62,16 @@ open SpreadCodedCyclotomicGramInverse
 open SpreadCodedKroneckerDeterminant (kron kron_isKron isKron_at adjBlock subst_kron subst_adjBlock)
 open SpreadCodedLatticeGeometry
   (diagSplit splitDiagVal_lt splitDiagVal_mid splitDiagVal_tail pull_diagSplit_at)
-open SpreadCodedMatrixAlgebra
-  (matScale matId matScale_at matId_at canonicalCells subst_matId subst_matScale)
+open SpreadCodedMatrixAlgebra (matScale matId canonicalCells subst_matId subst_matScale)
 open SpreadCodedShellBounds
   (natVal positive_cancel_natural intCell_eq_naturalPoint_of_positive int_box_of_positive_sub
    tower_lattice_inverse_pair_exact tower_lattice_isometry_bound
    tower_lattice_integer_automorphism_box tower_split_neighbor_isometry_bound)
-open SpreadCodedSplitNeighborDeterminant
-  (scalarDet_of_same scalarDet_rightMap coded_automorphism_det_norm_one
-   coded_split_neighbor_det)
+open SpreadCodedSplitNeighborDeterminant (coded_automorphism_det_norm_one coded_split_neighbor_det)
 open SpreadCodedTowerHenselSeed
   (generalLattice generalLatticeInv towerLatticeInv general_lattice_inverse_pair
    qmul_naturalPoint_ofGaussian_oneCode point_naturalPoint point_ofGaussian_oneCode)
-open SpreadMatrixTrace (same chain pre assoc subst_same)
+open SpreadMatrixTrace (same subst_same)
 open SpreadNeighborOrdinaryBlock
   (lt_two_cases block block00 block11)
 open SpreadNeighborOrdinaryConductor (bases exponents bases_guard tower_totient)
@@ -141,11 +133,8 @@ theorem positive_qsub_naturalPoint_of_le {a b : PTm n} (h : Γ ⊢[PRAAx] le a b
   exact positive_congr hSub.eqSymm (positive_naturalPoint (monus b a))
 
 theorem one_le_pw {a : PTm n} (ha : Γ ⊢[PRAAx] le one a) (e : PTm n) :
-    Γ ⊢[PRAAx] le one (pw a e) := by
-  ipra_induct e using [pw, subst_ap2]
-  · exact le_congr (.eqRefl one) (pw_zero a).eqSymm (le_refl one)
-  · ipra_step [ih] with [ha] using [pw, subst_ap2]
-    exact le_congr (.eqRefl one) (pw_succ (Syn.shift a) (var 0)).eqSymm (Common.one_le_mul _ _ ih ha)
+    Γ ⊢[PRAAx] le one (pw a e) :=
+  pw_one_le ha e
 
 theorem kron_quo_lt {i m1 m2 : PTm n}
     (hm2 : Γ ⊢[PRAAx] le one m2) (hi : Γ ⊢[PRAAx] lt i (m1 * m2)) :
@@ -525,88 +514,6 @@ end ExactLatticeDiagonals
 /-! ## Section 2: Determinant Nonvanishing, Explicit Left Inverse, and Uniform Constant Box -/
 
 section UniformConstantBox
-
-private def constNatBody : PTm 2 := naturalPoint (var 1)
-
-private theorem constNatBody_at (i d : PTm n) :
-    Γ ⊢[PRAAx] inst2 constNatBody i d ≐ naturalPoint d := by
-  simp only [constNatBody, inst2, subst_naturalPoint, Syn.subst_var, Matrix.cons_val_one]
-  exact .eqRefl _
-
-theorem scalarDet_matScale_id (d N : PTm n) :
-    Γ ⊢[PRAAx] scalarDet (matScale (naturalPoint d) (matId N) N N) N ≐ naturalPoint (pw d N) := by
-  have hBelow : Γ ⊢[PRAAx] belowZeros (matScale (naturalPoint d) (matId N) N N) N := by
-    unfold belowZeros
-    ipra_enter [hr] using [subst_belowRow, subst_matScale, subst_matId, subst_naturalPoint]
-    unfold belowRow
-    ipra_enter [hc, hlt] with [hr] using [subst_cell, subst_matScale, subst_matId,
-      subst_naturalPoint, subst_recode, subst_qzero]
-    have hNe : _ ⊢[PRAAx] neg (var 1 ≐ var 0) :=
-      .impI (lt_irrefl _ _ (lt_congr (.eqRefl _) Prf.hyp0 hlt.wk))
-    have hCell := (matScale_at (naturalPoint (Syn.shift (Syn.shift d)))
-        (matId (Syn.shift (Syn.shift N))) (Syn.shift (Syn.shift N)) (Syn.shift (Syn.shift N))
-        (var 1) (var 0) hr hc).eqTrans
-      ((qmul_congr (.eqRefl _) ((matId_at _ _ _ hr hc).eqTrans (delta_unequal _ _ hNe))).eqTrans
-        (qmul_zero_right _))
-    exact (recode_congr hCell).eqTrans (recode_eq qzero qzero_canonical)
-  have hTri := upper_triangular_det (Γ := Γ) _ N hBelow
-  have hCong : Γ ⊢[PRAAx] diagonalProduct (matScale (naturalPoint d) (matId N) N N) N ≐
-      qprod constNatBody N d := by
-    unfold diagonalProduct
-    refine product_congr_bounded _ _ N _ _ ?_
-    unfold GaussianRationalFiniteSum.termsEqual
-    ipra_enter [hj] using [subst_matScale, subst_matId, subst_naturalPoint]
-    have hD := (matScale_at (naturalPoint (Syn.shift d)) (matId (Syn.shift N))
-        (Syn.shift N) (Syn.shift N) (var 0) (var 0) hj hj).eqTrans
-      ((qmul_congr (.eqRefl _) ((matId_at _ _ _ hj hj).eqTrans (delta_equal _ _ (.eqRefl _)))).eqTrans
-        (qmul_one_right _ (ofGaussian_canonical _ _ (le_refl one))))
-    exact hD.eqTrans (constNatBody_at (var 0) (Syn.shift d)).eqSymm
-  have hPow : Γ ⊢[PRAAx] qprod constNatBody N d ≐ naturalPoint (pw d N) := by
-    ipra_induct N using [GaussianRationalFiniteProduct.subst_qprod, subst_naturalPoint, pw, subst_ap2]
-    · exact (product_zero constNatBody _).eqTrans
-        (natural_point_one.eqSymm.eqTrans (natural_congr (pw_zero _).eqSymm))
-    · ipra_step [ih] using [GaussianRationalFiniteProduct.subst_qprod, subst_naturalPoint, pw, subst_ap2]
-      exact (product_succ constNatBody (var 0) (Syn.shift d)).eqTrans
-        ((qmul_congr ih (constNatBody_at (var 0) (Syn.shift d))).eqTrans
-          ((natural_point_mul _ _).eqTrans (natural_congr (pw_succ _ _).eqSymm)))
-  exact hTri.eqTrans (hCong.eqTrans hPow)
-
-theorem naturalPoint_ne_qzero {a : PTm n} (ha : Γ ⊢[PRAAx] le one a) :
-    Γ ⊢[PRAAx] neg (naturalPoint a ≐ qzero) :=
-  GaussianRationalNaturalScale.natural_point_ne_zero ha
-
-theorem coded_det_nonzero_of_scaled_inv {G A d N : PTm n}
-    (hd : Γ ⊢[PRAAx] le one d)
-    (hAG : Γ ⊢[PRAAx] same (rightMap A G N N N) (matScale (naturalPoint d) (matId N) N N) N N) :
-    Γ ⊢[PRAAx] neg (scalarDet G N ≐ qzero) := by
-  refine .impI ?_
-  have hScaleDet := (scalarDet_matScale_id (Γ := ((scalarDet G N ≐ qzero) :: Γ)) d N).eqSymm.eqTrans
-    (scalarDet_of_same _ _ N hAG.wk).eqSymm
-  have hZero : ((scalarDet G N ≐ qzero) :: Γ) ⊢[PRAAx] naturalPoint (pw d N) ≐ qzero :=
-    hScaleDet.eqTrans ((scalarDet_rightMap A G N).eqTrans
-      ((qmul_congr (.eqRefl _) Prf.hyp0).eqTrans (qmul_zero_right _)))
-  exact .impE (naturalPoint_ne_qzero (one_le_pw hd N)).wk hZero
-
-theorem coded_automorphism_det_norm_one_of_scaled_inv {G A U d N : PTm n}
-    (hd : Γ ⊢[PRAAx] le one d)
-    (hAG : Γ ⊢[PRAAx] same (rightMap A G N N N) (matScale (naturalPoint d) (matId N) N N) N N)
-    (hAuto : Γ ⊢[PRAAx] same (pull G U N) G N N) :
-    Γ ⊢[PRAAx] qmul (point (scalarDet U N)) (scalarDet U N) ≐ qone :=
-  coded_automorphism_det_norm_one G U N hAuto (coded_det_nonzero_of_scaled_inv hd hAG)
-
-theorem coded_isometry_explicit_left_inverse {G' G A F d N : PTm n}
-    (hd : Γ ⊢[PRAAx] le one d)
-    (hIso : Γ ⊢[PRAAx] same (pull G' F N) G N N)
-    (hAG : Γ ⊢[PRAAx] same (rightMap A G N N N) (matScale (naturalPoint d) (matId N) N N) N N) :
-    let F_L := matScale (ofGaussian oneCode d)
-      (rightMap (rightMap A (adjoint F N N) N N N) G' N N N) N N
-    Γ ⊢[PRAAx] same (rightMap F_L F N N N) (matId N) N N := by
-  intro F_L
-  let M := rightMap A (adjoint F N N) N N N
-  have reassoc : Γ ⊢[PRAAx] same (rightMap (rightMap M G' N N N) F N N N)
-      (rightMap A (pull G' F N) N N N) N N :=
-    chain (assoc M G' F N N N N) (assoc A (adjoint F N N) (rightMap G' F N N N) N N N N)
-  exact GaussianMatrixTransport.divide_left_inverse hd (chain reassoc (chain (pre A N hIso) hAG))
 
 theorem tower_lattice_det_nonzero (s e : PTm n) :
     let N := two * phi (num 18480 * (num 3 * pw (num 3) e * pw two s))
@@ -1055,8 +962,6 @@ end SplitNeighborBoxes
 #print axioms iterInv_diag
 #print axioms tower_lattice_diag_bound
 #print axioms tower_lattice_inv_diag_bound
-#print axioms coded_det_nonzero_of_scaled_inv
-#print axioms coded_isometry_explicit_left_inverse
 #print axioms tower_lattice_automorphism_det_norm_one
 #print axioms tower_lattice_automorphism_const_bound
 #print axioms tower_to_split_neighbor_integer_box

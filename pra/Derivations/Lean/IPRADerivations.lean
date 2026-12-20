@@ -5419,6 +5419,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Gram.Frobenius.GaussianIntegerCell
 import IPRADerivations.Analysis.LinearAlgebra.Gram.Frobenius.GaussianSquareBound
 import IPRADerivations.Analysis.LinearAlgebra.Gram.Frobenius.GaussianSquareReading
 import IPRADerivations.Analysis.LinearAlgebra.Gram.Frobenius.GaussianSquareValue
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianIsometryInverses
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianMatrixIsometry
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalEmbeddedProduct
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalActionScale
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalScaleTests
@@ -14822,6 +14824,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.Termina
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Families.TerminalSourceShortObserver
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramVariation
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianDeterminantPrimeIntegral
+import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianIsometryDeterminant
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianScalarDeterminantVariation
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalWeightedGramCofinalCovolume
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Families.TerminalSourceShortExponent

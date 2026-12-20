@@ -16,7 +16,7 @@ open GaussianRationalRightMapRank (rightMap)
 open GaussianIntegerCells (integerRect adjoint_at_integerRect rightMap_same_matrixProduct)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalHorner (qzero qadd qmul)
-open GaussianRationalSyntheticDivision (qadd_congr)
+open GaussianRationalSyntheticDivision (qadd_congr qmul_congr)
 open GaussianRationalMatrixFiniteSums (scalarData scalarBody scalar_body_at matrixProduct product_lookup)
 open private cellc from IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianSmallTables
 
@@ -65,6 +65,17 @@ theorem rightMap_cell_two (A B a b : PTm n) (ha : Γ ⊢[PRAAx] lt a two) (hb : 
       qadd (qadd qzero (qmul (cell A a zero) (cell B zero b))) (qmul (cell A a one) (cell B one b)) :=
   (read (rightMap_same_matrixProduct A B two) ha hb).eqTrans (prod_cell2 A B a b ha hb)
 
+/-- Read a product entry from the two entries of a row and the two entries of a column. -/
+theorem rightMap_two_value {A B i j a₀ a₁ b₀ b₁ : PTm n}
+    (hi : Γ ⊢[PRAAx] lt i two) (hj : Γ ⊢[PRAAx] lt j two)
+    (r₀ : Γ ⊢[PRAAx] cell A i zero ≐ a₀) (r₁ : Γ ⊢[PRAAx] cell A i one ≐ a₁)
+    (c₀ : Γ ⊢[PRAAx] cell B zero j ≐ b₀) (c₁ : Γ ⊢[PRAAx] cell B one j ≐ b₁) :
+    Γ ⊢[PRAAx] cell (rightMap A B two two two) i j ≐
+      qadd (qadd qzero (qmul a₀ b₀)) (qmul a₁ b₁) :=
+  (rightMap_cell_two A B i j hi hj).eqTrans
+    (qadd_congr (qadd_congr (.eqRefl _) (qmul_congr r₀ c₀)) (qmul_congr r₁ c₁))
+
+#print axioms rightMap_two_value
 #print axioms self_adjoint_of_integerCells_two
 #print axioms rightMap_cell_two
 #print axioms integerCells_two
