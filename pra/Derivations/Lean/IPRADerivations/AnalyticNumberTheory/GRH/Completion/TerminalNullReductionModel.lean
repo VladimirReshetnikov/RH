@@ -1,7 +1,7 @@
 import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.GaussianAgreementModels
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullReductionTerm
 
-/-! Pointwise Gaussian congruence in generated models for the reduction arguments. -/
+/-! Pointwise Gaussian congruence at arbitrary model points for the reduction arguments. -/
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
 

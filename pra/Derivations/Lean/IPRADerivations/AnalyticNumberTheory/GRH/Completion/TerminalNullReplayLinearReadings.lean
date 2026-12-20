@@ -2,7 +2,8 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullReplayLin
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullReplayLinearSampleTests
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullSourceEvaluationFilling
 
-/-! Compare adaptive coordinates from the unscaled determinant identity and the charge inequality. -/
+/-! Compare adaptive coordinates from the unscaled determinant identity
+and the charge inequality at any model point. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1460000
@@ -12,22 +13,19 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.ReplayLinea
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
+open LeanProofs.ConciseIPRA
+open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
 open Primes (prime)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open MinorAxis (setup)
 open MinorSource (records sites targets width)
 open MinorSubst (volume)
 open TerminalFillingTraceLabelCounts (traceHeightSum)
-open HeckeColengthResidueSums (scalarVector scalar_vector_at scalar_vector_coordinates)
-open GaussianRationalHorner (qmul)
 open SourceEvaluation (determinantSum fillings extent)
-open LeanProofs.ConciseIPRA
-open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
-open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
+open LeanProofs.IPRA.Foundations.MaximalContexts (item)
+open HeckeColengthResidueSums (scalar_vector_at)
+open GaussianRationalHorner (qmul)
 
 variable {Γ : List (Fm PTm 1)}
 
@@ -37,16 +35,14 @@ theorem compare_readings (p k c X Y Z L : PTm 1)
     (hr : Γ ⊢[PRAAx] qAgrees p k (visibleNat Z) L)
     (ht : Γ ⊢[PRAAx] Y ≐ rem (c * Z) (pw p (succ k))) :
     Γ ⊢[PRAAx] X ≐ rem Y (pw p k) := by
-  have eq := q_agree_mul hp (visible_integral p c hp) (visible_integral p Z hp)
-    (q_agree_self _ _ hp) hr
-  have h := q_agree_congr (visible_mul c Z).eqSymm (.eqRefl _) eq
+  have h := q_agree_natural_mul hp (q_agree_self k (visibleNat c) hp) hr
   have low := VectorGrid.reduce_entry hp (le_succ_self k) ht
   exact e.eqSymm.eqTrans ((SourceEvaluation.residues hp
     (q_agree_trans hp hs (q_agree_symm hp h))).eqTrans low.eqSymm)
 
 variable {M : PRAModel} {x : M.V} (a : FamilyNetwork 1)
 
-theorem compare_point (g : Generated M x) (P W b X E V G C u J z l : PTm 1)
+theorem compare_point (P W b X E V G C u J z l : PTm 1)
     (hp : prime a.p ∈ theory M x) (hb : le b a.N ∈ theory M x)
     (shape : setup (records a.records E V G C a.m a.Q b) a.records a.Q ∈ theory M x)
     (ok : MinorSite.valid a.records a.Q ∈ theory M x) (hl : lt l a.degree ∈ theory M x)
@@ -65,10 +61,9 @@ theorem compare_point (g : Generated M x) (P W b X E V G C u J z l : PTm 1)
     (entry (VectorGrid.sourceValue a P b (fillings T a.records a.Q) r d (pw a.p u) J z) l ≐
       rem (entry (twistedSlots a (succ P) b S Y r A R U z) l) (pw a.p (succ P))) ∈ theory M x := by
   intro T r S Y d A R U wide eq
-  have h := SourceEvaluation.record_coordinate a g P b l E V G C b d (pw a.p u) J z hp hl shape ok wide
-  have ctx := prepend hp (prepend hb (prepend shape (prepend hl (prepend paid
-    (prepend h (prepend eq (by simp [Uses] : Uses (theory M x) [])))))))
-  apply close (maximal M x) ctx
+  have h := SourceEvaluation.record_coordinate a P b l E V G C b d (pw a.p u) J z hp hl shape ok wide
+  have ctx := ipra_uses [hp, hb, shape, hl, paid, h, eq]
+  apply of_derivation ctx
   have pr := item ctx 0
   have ch := charged a (succ P) W b X E V G C u z l pr (item ctx 1) (item ctx 2)
     (item ctx 3) (item ctx 4)

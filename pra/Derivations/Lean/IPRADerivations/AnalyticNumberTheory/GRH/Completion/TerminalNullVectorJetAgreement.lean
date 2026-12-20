@@ -11,31 +11,17 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.VectorJet
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open Primes (prime)
-open Fermat (subst_prime)
-open GaussianRationalSyntheticBounds (natCode natCode_congr subst_natCode natCode_multiply)
-open RationalArithmetic (multiply subst_multiply)
-open RationalAlgebra (multiply_congr multiply_commutative multiply_associative)
-open RationalIntegerNormalization (normalize integerCode)
-open RationalDeterminantPrimeIntegral (integral)
-open RationalSupMetric (numeratorOf denominatorOf)
-open TerminalJetDivisibility (coefficient subst_coefficient)
-open HeckeColengthResidueSums (coordinateBody coordinate_body_at weightedCoordinate weightedVector
-  weighted_vector_at subst_weightedCoordinate subst_weightedVector)
-open GaussianRationalFubini (columnBody column_entry rowBody row_entry)
-open RationalFiniteFubini (column row)
-open TerminalJetChain (first first_at second second_at)
-open TerminalFillingTraceLabelCounts (traceHeightSum)
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
-open TerminalModelNumerals (Generated)
-open TerminalModelInstances (all_iff)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
+open Primes (prime)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
+open LeanProofs.IPRA.Foundations.MaximalContexts (item)
+open TerminalFillingTraceLabelCounts (traceHeightSum)
+open GaussianRationalSyntheticBounds (natCode natCode_congr natCode_multiply)
 open HeckeColengthResidueSums (scalarVector scalar_vector_at)
+open RationalArithmetic (multiply)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -57,16 +43,15 @@ def columns (Ω : Set (Fm PTm 1)) (P b S V r : PTm 1) (A : PTm 2) (s : PTm 1)
       (sourceColumn a P b A s (traceHeightSum V r r) j) ≐
         slotColumn a.p (succ P) a.degree b S V r B j) ∈ Ω
 
-theorem column_accuracy (g : Generated M x) (P b l S V r : PTm 1) (A : PTm 2)
+theorem column_accuracy (P b l S V r : PTm 1) (A : PTm 2)
     (s : PTm 1) (B : PTm 3) (J c : PTm 1)
     (hp : prime a.p ∈ theory M x) (hl : lt l a.degree ∈ theory M x)
     (cols : columns a (theory M x) P b S V r A s B J c) :
     a.ordinaryAccuracy (theory M x) P b l S V r A s (project B l) J c := by
   intro j hj
-  have ctx := prepend hp (prepend hl (prepend (cols j hj)
-    (prepend (source_column_agrees a g P b l A s (traceHeightSum V r r) j hp hl)
-      (by simp [Uses] : Uses (theory M x) []))))
-  apply close (maximal M x) ctx
+  have src := source_column_agrees a P b l A s (traceHeightSum V r r) j hp hl
+  have ctx := ipra_uses [hp, hl, cols j hj, src]
+  apply of_derivation ctx
   have col := slot_column_agrees a.p (succ P) a.degree b S V r B j l (item ctx 0) (item ctx 1)
   refine agree_chain (item ctx 0) ?_ (reverse_agreement (item ctx 0) col)
   exact agree_congr (.eqRefl _) (natCode_congr (entry_congr (item ctx 2) (.eqRefl l)))

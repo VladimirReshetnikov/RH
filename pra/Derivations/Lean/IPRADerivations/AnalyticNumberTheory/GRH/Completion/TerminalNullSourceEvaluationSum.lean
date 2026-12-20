@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullSourceEvaluationPair
 
-/-! The coordinate of the unscaled source vector agrees with the full grid contraction. No division by the interpolation denominators is needed. -/
+/-! A bounded check on words identifies each unscaled source coordinate
+with the full grid contraction at any model point, without dividing by interpolation denominators. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 720000
@@ -17,7 +18,7 @@ open GaussianRationalFubini (rowSumBody)
 open HeckeColengthResidueSums (weightedVector weighted_vector_at)
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open LeanProofs.IPRA.Foundations.GeneratedModels (Generated theory of_derivation)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
 open LeanProofs.IPRA.Foundations.MaximalContexts (item)
 
 variable {M : PRAModel} {x : M.V} (a : FamilyNetwork 1)
@@ -30,7 +31,7 @@ def expanded (P b l T d z : PTm 1) :=
   contraction (matrix a T d z) a.records a.Q (MinorLift.transform a (succ P) b l)
     a.degree (succ (MinorLift.horizon a))
 
-theorem coordinate_agrees (g : Generated M x) (P b l T d J z : PTm 1)
+theorem coordinate_agrees (P b l T d J z : PTm 1)
     (hp : prime a.p ∈ theory M x) (hl : lt l a.degree ∈ theory M x)
     (h : setup T a.records a.Q ∈ theory M x) (ok : MinorSite.valid a.records a.Q ∈ theory M x)
     (wide : le (extent a T d) J ∈ theory M x) :
@@ -40,7 +41,7 @@ theorem coordinate_agrees (g : Generated M x) (P b l T d J z : PTm 1)
   let B := rowSumBody grid
   let p := pairT (var 0 : PTm 1) l
   let q := pairT (nodes a) (axis a P b l T d z)
-  have sum := sum_in_model g A B a.p (succ P) a.fullWords p q hp (by
+  have sum := sum_in_model A B a.p (succ P) a.fullWords p q hp (by
     intro v hv
     have ctx := ipra_uses [hp, hl, h, ok, hv, wide]
     exact of_derivation ctx (word_agrees a P b l T d J z v (item ctx 0) (item ctx 1)

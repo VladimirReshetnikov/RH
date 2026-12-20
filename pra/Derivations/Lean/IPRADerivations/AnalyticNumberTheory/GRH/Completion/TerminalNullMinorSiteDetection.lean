@@ -13,38 +13,27 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.MinorSite
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
-open TerminalModelInstances (all_iff)
-open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
-open TerminalFillingProductAction (fillingValid subst_fillingValid)
-open GaussianRationalHorner (qzero)
-open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit subst_digit)
+open LeanProofs.IPRA.Foundations.GeneratedModels (Generated theory of_derivation)
 open Primes (prime)
-
-variable {n : ℕ} {Γ : List (Fm PTm n)}
+open GaussianRationalHorner (qzero)
 
 variable {M : PRAModel} {x : M.V} (a : FamilyNetwork 1)
 
 theorem detected_word (g : Generated M x) (ok : a.valid (theory M x)) (X Z : PTm 1)
     (live : neg (product X a.records Z a.Q ≐ qzero) ∈ theory M x) :
-    contributes X a.records Z a.Q (witness X a.records Z a.Q) ∈ theory M x := by
-  have ctx := prepend live (prepend (valid_in_model a g ok) (by simp [Uses] : Uses (theory M x) []))
-  exact close (maximal M x) ctx (witness_spec _ _ _ _ (item ctx 1) (item ctx 0))
+    contributes X a.records Z a.Q (witness X a.records Z a.Q) ∈ theory M x :=
+  of_derivation (ipra_uses [valid_in_model a g ok, live])
+    (witness_spec _ _ _ _ Prf.hyp0 Prf.hyp1)
 
 theorem detected_straightening (g : Generated M x) (hp : prime a.p ∈ theory M x)
     (ok : a.valid (theory M x)) (X Z H : PTm 1)
     (live : neg (product X a.records Z a.Q ≐ qzero) ∈ theory M x) :
     let w := witness X a.records Z a.Q
-    (a.retainedProduct H w ≐ a.straightProduct H w) ∈ theory M x := by
-  have ctx := prepend (detected_word a g ok X Z live) (by simp [Uses] : Uses (theory M x) [])
-  exact a.whole_word g hp ok H _ (close (maximal M x) ctx (item ctx 0).andE₂.andE₁)
+    (a.retainedProduct H w ≐ a.straightProduct H w) ∈ theory M x :=
+  a.whole_word hp ok H _ (of_derivation (ipra_uses [detected_word a g ok X Z live])
+    Prf.hyp0.andE₂.andE₁)
 
 #print axioms detected_word
 #print axioms detected_straightening

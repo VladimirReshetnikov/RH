@@ -12,42 +12,13 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open TerminalModelGuard (theory maximal)
-open TerminalModelInstances (all_iff)
-open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
-open HeckeColengthResidueSums (weightedVector weighted_vector_at coordinateBody coordinate_body_at)
-open HeckeColengthPackedMinor (width)
+open LeanProofs.IPRA.Foundations.GeneratedModels (Generated theory of_derivation)
 open Primes (prime)
-open Valuation (val)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs)
-open TerminalJetExponential (scales)
-open RationalSupMetric (numeratorOf denominatorOf)
-open RationalPrimeValuation (nonzero)
-open TerminalSourceFamilyTable (horizon)
-open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit subst_digit)
-open Primes (prime)
-open Fermat (subst_prime)
-open Valuation (pw_pos')
-open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_congr zabs_ofNat)
-open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_mul')
-open RationalSupMetric (denominatorOf numeratorOf)
-open RationalArithmetic (add negative multiply represents subst_add subst_negative subst_multiply)
-open RationalRepresentations (represents_self represents_add represents_multiply represents_negative)
-open RationalAlgebra (add_congr negative_congr multiply_congr add_shuffle negative_add multiply_add
-  multiply_negative multiply_associative multiply_commutative)
-open RationalNormalForm (denominator_positive absolute_scale_right)
-open SpreadCodedPAdicIntegrality (sDivisible subst_sDivisible sDivisible_add sDivisible_congr
-  sDivisible_of_represents sDivisible_normalize sDivisible_multiply sDivisible_zero_exp
-  sDivisible_congr_exp)
-open RationalIntegerNormalization (normalize)
-open RationalSupMetric (rowDenominator)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open TerminalFillingTraceLabelCounts (traceHeightSum)
-
-variable {Γ : List (Fm PTm 1)}
+open TerminalJetExponential (scales)
+open RationalPrimeValuation (nonzero)
+open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 
 variable {M : PRAModel} {x : M.V} (a : FamilyNetwork 1)
     (g : Generated M x) (hp : prime a.p ∈ theory M x)
@@ -92,10 +63,9 @@ theorem weighted_derivative_estimate (v S V r w : PTm 1) (A : PTm 2) (s U : PTm 
   · intro j hj live degree
     rw [apply_rows_at,slot_inst]
     exact a.powered_replay D I P _ hp hs.1 (terms j hj live degree)
-  · have ctx := prepend hp (prepend (a.weight_errors g H P b l S V r K Z F J (pw a.p u) cols)
-      (by simp [Uses] : Uses (theory M x) []))
-    exact close (maximal M x) ctx (a.approximate_jet_match b S V r K Z J H (pw a.p u)
-      (a.projectedLift P b l) (var 0) F (item ctx 0) (item ctx 1))
+  · have err := a.weight_errors H P b l S V r K Z F J (pw a.p u) cols
+    exact of_derivation (ipra_uses [hp, err]) (a.approximate_jet_match b S V r K Z J H (pw a.p u)
+      (a.projectedLift P b l) (var 0) F Prf.hyp0 Prf.hyp1)
 
 #print axioms weighted_derivative_estimate
 

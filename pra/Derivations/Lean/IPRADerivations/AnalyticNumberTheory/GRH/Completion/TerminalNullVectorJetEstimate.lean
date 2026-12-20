@@ -13,39 +13,15 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.VectorJet
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open Primes (prime)
-open Fermat (subst_prime)
-open GaussianRationalSyntheticBounds (natCode natCode_congr subst_natCode natCode_multiply)
-open RationalArithmetic (multiply subst_multiply)
-open RationalAlgebra (multiply_congr multiply_commutative multiply_associative)
-open RationalIntegerNormalization (normalize integerCode)
-open RationalDeterminantPrimeIntegral (integral)
-open RationalSupMetric (numeratorOf denominatorOf)
-open TerminalJetDivisibility (coefficient subst_coefficient)
-open HeckeColengthResidueSums (coordinateBody coordinate_body_at weightedCoordinate weightedVector
-  weighted_vector_at subst_weightedCoordinate subst_weightedVector)
-open GaussianRationalFubini (columnBody column_entry rowBody row_entry)
-open RationalFiniteFubini (column row)
-open TerminalJetChain (first first_at second second_at)
-open TerminalFillingTraceLabelCounts (traceHeightSum)
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
-open TerminalModelNumerals (Generated)
-open TerminalModelInstances (all_iff)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
-open RationalPrimeValuation (nonzero)
-open Valuation (val)
-open TerminalFillingTraceLabelCounts (degreeCounts)
-open TerminalFillingKronecker (totalDegree)
-local notation "ν" => RationalPrimeValuation.value
-open FamilyNetwork (fullWidth)
+open LeanProofs.IPRA.Foundations.GeneratedModels (Generated theory)
+open Primes (prime)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open TerminalFillingTraceLabelCounts (traceHeightSum)
 open TerminalJetExponential (scales)
-
-variable {Γ : List (Fm PTm 1)}
+open RationalPrimeValuation (nonzero)
+open FamilyNetwork (fullWidth)
 
 variable {M : PRAModel} {x : M.V} (a : FamilyNetwork 1)
     (g : Generated M x) (hp : prime a.p ∈ theory M x)
@@ -77,7 +53,7 @@ theorem derivative_estimate (S V r w : PTm 1) (A : PTm 2) (s U : PTm 1) (G : PTm
   refine a.full_derivative_estimate g hp D I C hI hs perm lim b hb ok i hi fits S V r w A s U G
     hq layout ?_
   intro d R J F u H P l hl _ _
-  exact ⟨project B l,column_accuracy a g P b l S V r A s B J (pw a.p u) hp hl cols,
+  exact ⟨project B l,column_accuracy a P b l S V r A s B J (pw a.p u) hp hl cols,
     row_prices a b l S V r F B J hp hl prices⟩
 
 #print axioms derivative_estimate

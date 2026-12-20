@@ -10,24 +10,16 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.ReplayLinea
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
+open LeanProofs.ConciseIPRA
+open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
+open LeanProofs.IPRA.Foundations.GeneratedModels (Generated theory)
 open Primes (prime)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open MinorAxis (setup)
 open MinorSource (records sites targets width)
 open MinorSubst (volume)
 open TerminalFillingTraceLabelCounts (traceHeightSum)
-open HeckeColengthResidueSums (scalarVector scalar_vector_at scalar_vector_coordinates)
-open GaussianRationalHorner (qmul)
 open SourceEvaluation (determinantSum fillings extent)
-open LeanProofs.ConciseIPRA
-open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
-open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
-
-variable {Γ : List (Fm PTm 1)}
 
 variable {M : PRAModel} {x : M.V} (a : FamilyNetwork 1)
 
@@ -60,7 +52,7 @@ theorem replay_tests (g : Generated M x) (k P W b X E V G C u J : PTm 1)
   refine twist_vector_tests a g hp k P b S Y r F r A R U J (pw a.p u) room leP ?_
   intro l hl
   let z := VectorGrid.point a k P b l S Y r F r B J (pw a.p u)
-  exact compare_point a g P W b X E V G C u J z l hp hb shape ok hl paid wide (eq z l hl)
+  exact compare_point a P W b X E V G C u J z l hp hb shape ok hl paid wide (eq z l hl)
 
 #print axioms replay_tests
 

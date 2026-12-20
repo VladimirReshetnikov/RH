@@ -12,44 +12,13 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open TerminalModelGuard (theory maximal)
-open TerminalModelInstances (all_iff)
-open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
-open HeckeColengthResidueSums (weightedVector weighted_vector_at coordinateBody coordinate_body_at)
-open HeckeColengthPackedMinor (width)
+open LeanProofs.IPRA.Foundations.GeneratedModels (Generated theory)
 open Primes (prime)
-open Valuation (val)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs)
-open TerminalJetExponential (scales)
-open RationalSupMetric (numeratorOf denominatorOf)
-open RationalPrimeValuation (nonzero)
-open TerminalSourceFamilyTable (horizon)
-open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit subst_digit)
-open Primes (prime)
-open Fermat (subst_prime)
-open GaussianRationalSyntheticBounds (natCode natCode_congr subst_natCode)
-open RationalIntegerNormalization (normalize normalize_preserves_value normalize_integer integerCode)
-open RationalGaussianEmbedding (embed subst_embed)
-open SpreadCodedPAdicIntegrality (sDivisible_of_represents sDivisible_normalize sDivisible_zero_exp)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_congr zabs_scale)
-open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_of_eq')
-open RationalGaussianRealPart (embed_congr)
-open RationalGaussianEmbedding (embed_zero scalarZero)
-open RationalArithmetic (recode recode_guard multiply subst_multiply)
-open RationalNormalForm (normalize_fixed_point)
-open RationalAlgebra (multiply_add multiply_negative multiply_commutative)
-open RationalDeterminantPrimeIntegral (integral subst_integral)
-open SpreadCodedPAdicIntegrality (sDivisible_congr sDivisible_multiply sDivisible_congr_exp)
-open RationalSupMetric (denominatorOf)
-open RationalFiniteFubini (column)
-open GaussianRationalFubini (columnBody column_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open TerminalFillingTraceLabelCounts (traceHeightSum)
-
-variable {Γ : List (Fm PTm 1)}
+open TerminalJetExponential (scales)
+open RationalPrimeValuation (nonzero)
+open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 
 variable {M : PRAModel} {x : M.V} (a : FamilyNetwork 1)
     (g : Generated M x) (hp : prime a.p ∈ theory M x)
@@ -84,7 +53,7 @@ theorem retained_derivative_estimate (S V r w : PTm 1) (A : PTm 2) (s U : PTm 1)
     S V r w A s U G hq layout ?_
   intro d R K F J u H P l hl t live
   obtain ⟨Z,cmpZ,terms⟩ := cmp l hl live
-  exact ⟨Z,a.accuracy_of_retained g hp ok P b l S V r hl A s Z J _ cmpZ,terms⟩
+  exact ⟨Z,a.accuracy_of_retained hp ok P b l S V r hl A s Z J _ cmpZ,terms⟩
 
 #print axioms retained_derivative_estimate
 

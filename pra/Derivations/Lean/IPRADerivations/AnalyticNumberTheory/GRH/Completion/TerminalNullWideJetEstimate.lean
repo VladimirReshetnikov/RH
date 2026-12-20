@@ -11,23 +11,15 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.FamilyNetwo
 
 open_ipra
 open LeanProofs.IPRA.Analysis
+open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open TerminalModelGuard (theory maximal)
-open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
+open LeanProofs.IPRA.Foundations.GeneratedModels (Generated theory of_derivation)
 open Primes (prime)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open TerminalFillingTraceLabelCounts (traceHeightSum)
 open TerminalJetExponential (scales)
 open RationalPrimeValuation (nonzero)
-open TerminalFillingTraceLabelCounts (traceHeightSum)
-open TerminalJetDivisibility (factorialTerms)
-open TerminalFillingPolynomialProduct (fillingHorizon)
-open TerminalJetChain (pairing multiply_at)
-open RationalAlgebra (multiply_congr)
-
-variable {Γ : List (Fm PTm 1)}
+open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 
 variable {M : PRAModel} {x : M.V} (a : FamilyNetwork 1)
     (g : Generated M x) (hp : prime a.p ∈ theory M x)
@@ -74,13 +66,12 @@ theorem wider_derivative_estimate (S V r w : PTm 1) (A : PTm 2) (s U : PTm 1) (G
     have act := a.ordinary_to_powered D I b S V r P F Z J terms
     exact a.powered_replay D I P _ hp hs.1 (act j hj live degree)
   · have ret := a.ordinary_to_retained P b l S V r A s Z J _ cols
-    have acc := a.accuracy_of_retained g hp ok P b l S V r hl A s Y J _ ret
+    have acc := a.accuracy_of_retained hp ok P b l S V r hl A s Y J _ ret
     have bound := a.sufficient_precision hp H b l S V r K Y F J _ acc
-    have err := a.weight_errors g H P b l S V r K Y F J (pw a.p u) bound
-    have eq := a.wider_pairing g A s d U G J wide (a.projectedLift P b l) (var 0)
-    have ctx := prepend hp (prepend eq (prepend err (by simp [Uses] : Uses (theory M x) [])))
-    exact close (maximal M x) ctx (a.paired_jet_match b S V r K Y J H (pw a.p u)
-      (a.projectedLift P b l) (var 0) F (item ctx 0) R (item ctx 1) (item ctx 2))
+    have err := a.weight_errors H P b l S V r K Y F J (pw a.p u) bound
+    have eq := a.wider_pairing A s d U G J wide (a.projectedLift P b l) (var 0)
+    exact of_derivation (ipra_uses [hp, eq, err]) (a.paired_jet_match b S V r K Y J H (pw a.p u)
+      (a.projectedLift P b l) (var 0) F Prf.hyp0 R Prf.hyp1 Prf.hyp2)
 
 #print axioms wider_derivative_estimate
 

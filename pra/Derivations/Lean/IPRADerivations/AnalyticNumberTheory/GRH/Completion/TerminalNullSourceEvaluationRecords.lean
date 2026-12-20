@@ -1,7 +1,8 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullSourceEvaluationAssembly
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullSourceEvaluationScale
 
-/-! Read the evaluated source vector as a weighted sum of raw determinant products for the actual record layout. -/
+/-! Read the evaluated source vector as a weighted sum of raw
+determinant products at any model point with the given record layout. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 520000
@@ -19,7 +20,7 @@ open GaussianRationalHorner (qmul)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open LeanProofs.IPRA.Foundations.GeneratedModels (Generated theory of_derivation)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
 
 variable {Δ : List (Fm PTm 1)} {M : PRAModel} {x : M.V} (a : FamilyNetwork 1)
 
@@ -35,7 +36,7 @@ theorem record_expanded (P b l E V G C N d z : PTm 1)
   raw_sum _ a.records a.Q G C (succ d) (visibleNat z) a.m N (MinorLift.transform a (succ P) b l)
     a.degree (succ (MinorLift.horizon a)) h ok (MinorSource.records_addressed _ _ _ _ _ _ _ _)
 
-theorem record_coordinate (g : Generated M x) (P b l E V G C N d c J z : PTm 1)
+theorem record_coordinate (P b l E V G C N d c J z : PTm 1)
     (hp : prime a.p ∈ theory M x) (hl : lt l a.degree ∈ theory M x)
     (h : setup (MinorSource.records a.records E V G C a.m a.Q N) a.records a.Q ∈ theory M x)
     (ok : MinorSite.valid a.records a.Q ∈ theory M x)
@@ -46,7 +47,7 @@ theorem record_coordinate (g : Generated M x) (P b l E V G C N d c J z : PTm 1)
         (width a.records a.Q) d c J z) l))
       (qmul (visibleNat c) (determinantSum a P b l T N d z)) ∈ theory M x := by
   intro T
-  have base := scaled_coordinate a g P b l T d c J z hp hl h ok wide
+  have base := scaled_coordinate a P b l T d c J z hp hl h ok wide
   exact of_derivation (ipra_uses [h, ok, base]) (q_agree_congr (.eqRefl _)
     (qmul_congr (.eqRefl _) (record_expanded a P b l E V G C N d z Prf.hyp0 Prf.hyp1))
     Prf.hyp2)

@@ -10,21 +10,18 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.VectorGrid
 
 open_ipra
 open LeanProofs.IPRA.Analysis
+open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open TerminalModelGuard (theory maximal)
-open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
 open Primes (prime)
-open TerminalFillingTraceLabelCounts (traceHeightSum)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open LeanProofs.IPRA.Foundations.MaximalContexts (item)
 open HeckeColengthResidueSums (scalarVector)
-open GaussianRationalSyntheticBounds (natCode natCode_congr)
-open SpreadCodedPAdicIntegrality (sDivisible_mono)
-open VectorJet (sourceColumn slotColumn project reverse_agreement nat_integral)
+open GaussianRationalSyntheticBounds (natCode)
+open RationalPrimeDivisibility (sDivisible_mono reverse_agreement)
+open VectorJet (sourceColumn slotColumn project)
 open RationalArithmetic (multiply)
 open RationalFiniteFubini (column)
-open SpreadCodedPAdicIntegrality (sDivisible_congr_exp)
 
 variable {Γ : List (Fm PTm 1)}
 
@@ -33,16 +30,16 @@ variable {M : PRAModel} {x : M.V} (a : FamilyNetwork 1)
 def source (P b l : PTm 1) (A : PTm 2) (s d c j : PTm 1) :=
   entry (scalarVector (pw a.p (succ P)) a.degree c (sourceColumn a P b A s d j)) l
 
-theorem projected_source (g : Generated M x) (hp : prime a.p ∈ theory M x)
+theorem projected_source (hp : prime a.p ∈ theory M x)
     (ok : a.valid (theory M x)) (P b l : PTm 1) (hl : lt l a.degree ∈ theory M x)
     (A : PTm 2) (s d c j : PTm 1) :
     agreesAt a.p (succ P)
       (multiply (natCode c) (fstT (a.projectedCoefficient P b l (fillingMatrix A s d) j)))
       (natCode (source a P b l A s d c j)) ∈ theory M x := by
-  have e := a.retained_coefficient_agrees g hp ok P b l hl A s d j
-  have v := VectorJet.source_column_agrees a g P b l A s d j hp hl
-  have ctx := prepend hp (prepend hl (prepend e (prepend v (by simp [Uses] : Uses (theory M x) []))))
-  apply close (maximal M x) ctx
+  have e := a.retained_coefficient_agrees hp ok P b l hl A s d j
+  have v := VectorJet.source_column_agrees a P b l A s d j hp hl
+  have ctx := ipra_uses [hp, hl, e, v]
+  apply of_derivation ctx
   have primeP := item ctx 0
   have back := reverse_agreement primeP (item ctx 2)
   have h := sDivisible_mono primeP (le_succ_self (succ P)) back
