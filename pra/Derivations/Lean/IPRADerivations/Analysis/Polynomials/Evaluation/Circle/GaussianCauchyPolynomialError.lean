@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Poisson.CountedDiskCauchyPolynomialMean
-import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Poisson.CountedDiskPoissonPolynomialError
+import IPRADerivations.Analysis.Polynomials.Evaluation.Circle.GaussianCauchyPolynomialMean
+import IPRADerivations.Analysis.Polynomials.Evaluation.Circle.GaussianCauchyCoefficientPrecision
 
 /-! # The paid evaluation by the actual finite Cauchy fold -/
 
@@ -18,9 +18,10 @@ open GaussianRationalRoundedPower (distance_mul_left)
 open GaussianRationalRiemannRefinement (termsDistance sum_distance)
 open GaussianRationalPowerExpansion (termBody term_body_at)
 open GaussianBivariatePowerExpansion (evaluate_power_sum)
-open GaussianBalancedRadiusSyntax (coefficient unit subst_unit unit_positive)
-open GaussianInitialCoefficientBound (coefficient_bound initialBound subst_initialBound)
-open GaussianRootSchedule (binaryLength binary_length_correct)
+open GaussianBalancedRadiusSyntax (unit subst_unit unit_positive)
+open GaussianCauchyCoefficientPrecision (coefficient_norm)
+open GaussianInitialCoefficientBound (initialBound subst_initialBound)
+open GaussianRootSchedule (binary_length_correct)
 open GaussianRootAdequacySchedule (binary_power_budget)
 open CountedDiskPoissonGeometricError (samples sampleCount paid_geometric_mean subst_samples subst_sampleCount)
 open CountedDiskPoissonPolynomialError (coefficientBudget precision)
@@ -29,22 +30,15 @@ open CountedDiskCauchyPolynomialMean
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def depth (d : PTm n) : PTm n := binaryLength (succ d)
 def orbitPrecision (d k : PTm n) : PTm n :=
   CountedDiskPoissonGeometricError.precision (depth d) (succ d) k
 
-ipra_subst depth
 ipra_subst orbitPrecision [CountedDiskPoissonGeometricError.precision]
 
 def paidMean (C d w k : PTm n) : PTm n :=
   let a := depth d
   let r := precision C d k
   polynomialMean C (samples a (orbitPrecision d r)) (pairT w (succ d)) (sampleCount a)
-
-private theorem coefficient_norm (C d i : PTm n) : Γ ⊢[PRAAx]
-    bounded (coefficient C d i) (initialBound C (succ d)) one :=
-  GaussianMonicResidualRadius.bounded_of_l1 _ _
-    (coefficient_bound C (succ d) (monus d i) (Order.lt_succ_of_le (Common.monus_le_self d i)))
 
 /-- Every mode of the original polynomial is reproduced on one exact
 rational orbit with the requested error. -/

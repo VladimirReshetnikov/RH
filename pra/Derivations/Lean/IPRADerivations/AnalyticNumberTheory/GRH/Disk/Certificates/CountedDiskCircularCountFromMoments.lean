@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Certificates.CountedDiskCircularMeanError
+import IPRADerivations.Analysis.Polynomials.Evaluation.Circle.GaussianCircularMeanError
+import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Counting.CountedDiskBlaschkeCircularMean
 
 /-! # The original counted-disk receiver with a positive-degree moment budget -/
 

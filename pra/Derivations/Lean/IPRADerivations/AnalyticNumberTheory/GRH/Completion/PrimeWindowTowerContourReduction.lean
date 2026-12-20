@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.PrimeWindowTowerModelNewman
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.PrimeWindowTowerNewmanReduction
-import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Poisson.CountedDiskDyadicMean
+import IPRADerivations.Analysis.Polynomials.Evaluation.Circle.GaussianDyadicCircularMean
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.PrimeWindowNearOneVariation
 
 /-!

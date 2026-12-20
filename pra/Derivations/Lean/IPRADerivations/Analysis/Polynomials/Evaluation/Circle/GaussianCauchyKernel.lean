@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Poisson.CountedDiskPoissonGeometricError
+import IPRADerivations.Analysis.Polynomials.Evaluation.Circle.GaussianGeometricOrbitError
 import IPRADerivations.Analysis.Polynomials.RootFinding.Descent.Monic.GaussianMonicResidualRadius
 
 /-! # A uniform norm bound for the finite Cauchy kernel -/

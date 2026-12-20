@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **183 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive trigonometry and hyperbolic functions: arctangent (Cayley, comparisons, inverse, turns), cyclic trigonometry, hyperbolic identities, multiple angles, π, sinc, sine series and products, and unit-circle parametrizations.
+This directory contains **185 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive trigonometry and hyperbolic functions: arctangent (Cayley, comparisons, inverse, turns), cyclic trigonometry, hyperbolic identities, multiple angles, π, sinc, sine series and products, and unit-circle parametrizations.
 
 The [Machin sums](Pi/PiObservation.lean) approximate π using the arctangent series at 1/5 and 1/239. The [finite comparison](Arctangent/Machin/ArctanFiniteComparison.lean) relates these sums to the Cayley construction, and the [coherence proof](Pi/PiObservationCoherence.lean) bounds the difference between two samples.
 
@@ -13,7 +13,7 @@ The [roots of unity](Cyclic/ExponentialRoots/RootValue.lean) have an exact descr
 | Subdirectory | Lean files | Focus |
 |---|---:|---|
 | `Arctangent/` | 73 | Cayley formulas, chord/slope comparisons, inverse arctangent, and angle turns. |
-| `Cyclic/` | 28 | Exponential roots, chord/half-angle identities, and sine products. |
+| `Cyclic/` | 30 | [Form the rows of a finite orbit](Cyclic/ExponentialRoots/GaussianRationalOrbitRows.lean) and [compute mixed moments](Cyclic/ExponentialRoots/GaussianMixedOrbitMoments.lean). Exponential roots, chord/half-angle identities, and sine products. |
 | `Hyperbolic/` | 15 | Imaginary-axis sine-product estimates and hyperbolic derivatives/cotangent expansion. |
 | `MultipleAngles/` | 5 | Multiple-angle trigonometric identities. |
 | `Pi/` | 9 | Constructive bounds and regular names for π. |

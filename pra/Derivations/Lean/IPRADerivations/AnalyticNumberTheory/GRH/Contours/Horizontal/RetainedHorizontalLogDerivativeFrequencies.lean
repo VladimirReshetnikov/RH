@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Horizontal.RetainedHorizontalLogDerivativeSeries
-import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Poisson.CountedDiskPoissonGeometricError
+import IPRADerivations.Analysis.Polynomials.Evaluation.Circle.GaussianGeometricOrbitError
 
 /-! The two Fourier frequencies of a real boundary coefficient against
 one shifted degree of the finite complex derivative kernel. -/

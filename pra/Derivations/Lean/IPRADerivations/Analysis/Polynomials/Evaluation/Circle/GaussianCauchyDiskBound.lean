@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Poisson.CountedDiskCauchyPolynomialError
+import IPRADerivations.Analysis.Polynomials.Evaluation.Circle.GaussianCauchyPolynomialError
 import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRationalClosedNormBall
 import IPRADerivations.Analysis.FiniteOperations.FiniteSums.GaussianUniformFiniteSumBound
 

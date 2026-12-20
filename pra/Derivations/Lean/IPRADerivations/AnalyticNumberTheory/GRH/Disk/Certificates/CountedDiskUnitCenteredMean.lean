@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Poisson.CountedDiskCauchyUnitCircle
-import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Poisson.CountedDiskDyadicMean
+import IPRADerivations.Analysis.Polynomials.Evaluation.Circle.GaussianDyadicCircularMean
 
 /-! # Recover the exact cap at the center from the original unit circle -/
 

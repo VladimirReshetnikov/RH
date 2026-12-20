@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Poisson.CountedDiskDyadicMean
+import IPRADerivations.Analysis.Polynomials.Evaluation.Circle.GaussianDyadicCircularMean
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Certificates.CountedDiskCircularCountFromMoments
 
 /-! # The counted-disk receiver on a computed rational circle -/

@@ -3,7 +3,6 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.FinitePolePilotTransf
 import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianPowers.GaussianRationalRoundedPower
 import IPRADerivations.Core.OrderTactics
 import IPRADerivations.Core.RewriteTactics
-import IPRADerivations.Foundations.NumeralPowers
 
 /-!
 # The rotated window on the disk of radius two
@@ -78,8 +77,7 @@ open FinitePolePilotDisk (germ_circle)
 open FinitePolePilotNode (explicit_radius)
 open FinitePolePilotTransfer (coefficientRows subst_coefficientRows rows_at)
 open OffAxisTest (phasedWeight phased_weight_at)
-open PrimeRemainderCauchyScaledCircle (coefficient_bound)
-open PrimeRemainderLaplaceCauchyDiskCaps (canonicalCoefficients subst_canonicalCoefficients)
+open PrimeRemainderLaplaceCauchyDiskCaps (canonicalCoefficients subst_canonicalCoefficients outer_circle_coefficient)
 open PrimeRemainderLaplaceCauchyMomentCaps (estimates estimatesAt cauchy_caps_from_coefficients)
 open PrimeRemainderLaplaceCoefficientBuffer (buffer buffer_length coefficient_at evaluate_at subst_buffer)
 open PrimeRemainderPositiveLaplaceCauchyPayment (cauchy_at)
@@ -128,11 +126,8 @@ theorem estimate_at (weight argument : PTm 2) (N d x C B P j : PTm n)
     (rows : Γ ⊢[PRAAx] coefficientRows weight argument N d x C P)
     (hj : Γ ⊢[PRAAx] lt j (succ d)) :
     Γ ⊢[PRAAx] estimatesAt weight argument j N x C d B P :=
-  .andI (bound_congr (.eqRefl _) ((congrMul (pw_base_one j) (.eqRefl B)).eqTrans (one_mul B))
-      ((Common.mul_one_right _).eqTrans (pw_pow_numeral 2 2 j))
-      (coefficient_bound C d j (num 4) one B one hC hj
-        (by ipra_elim hcan at j with [hj] using [canonicalCoefficients])
-        (by ipra_pos) (le_refl one) (le_refl one) (germ_circle C B germ)))
+  .andI (outer_circle_coefficient C d j B hC hj
+      (by ipra_elim hcan at j with [hj] using [canonicalCoefficients]) (germ_circle C B germ))
     (rows_at weight argument N d x C P j rows hj)
 
 /-- **The quarter cap of the moments.** From the moment table at precision `P` against a germ

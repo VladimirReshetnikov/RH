@@ -1,7 +1,8 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Certificates.CountedDiskCircularMeanError
-import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Poisson.CountedDiskRationalOrbitRows
+import IPRADerivations.Analysis.Polynomials.Evaluation.Circle.GaussianCircularMeanError
+import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.GaussianRationalOrbitRows
 import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.GaussianRationalDyadicOrbit
 import IPRADerivations.Analysis.Polynomials.Coefficients.Norms.GaussianInitialCoefficientBound
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRationalClosedNormBall
 
 /-! # A computed rational circle schedule for the counted disk -/
 

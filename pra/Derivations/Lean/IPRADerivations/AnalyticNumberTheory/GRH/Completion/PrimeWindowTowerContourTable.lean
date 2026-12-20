@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.PrimeWindowTowerContourReduction
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.PrimeWindowTowerContourMeanBound
+import IPRADerivations.Analysis.Polynomials.Evaluation.Circle.GaussianCircularMeanBound
 
 /-!
 # The tower statement from a bound on the unit circle for an arbitrary table

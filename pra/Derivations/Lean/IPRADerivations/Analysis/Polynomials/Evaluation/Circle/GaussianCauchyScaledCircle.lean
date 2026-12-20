@@ -1,7 +1,7 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderCauchyCoefficientBound
+import IPRADerivations.Analysis.Polynomials.Evaluation.Circle.GaussianCauchyCoefficientBound
 import IPRADerivations.Analysis.Polynomials.Representation.GaussianRationalPolynomialDilation
 import IPRADerivations.Analysis.RationalArithmetic.Directions.GaussianRationalTravelScaling
-import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Analysis.Polynomials.Evaluation.Circle.GaussianCauchyCircle
 
 /-! The exact finite Cauchy coefficient estimate works at an arbitrary
 positive rational disk radius using only the original evaluation code. -/
@@ -19,10 +19,9 @@ open CountedDiskPoissonGeometricError (samples sampleCount subst_samples subst_s
 open CountedDiskRationalOrbitRows (orbit_entry_unit)
 open GaussianBalancedRadiusSyntax (coefficient)
 open GaussianDominantPairAlgebra (radiusPoint radius_bounded radius_power)
-open GaussianEuclideanDistanceName (fraction)
 open GaussianRationalDyadicOrbit (rotation rotation_unit)
-open GaussianRationalHorner (canonical evaluate qmul qmul_canonical)
-open GaussianRationalMetric (bounded qnormSq)
+open GaussianRationalHorner (canonical qmul qmul_canonical)
+open GaussianRationalMetric (bounded)
 open GaussianRationalPowerAlgebra (power_product qmul_commutative)
 open GaussianRationalReciprocal (power powerF bound_congr bounded_product)
 open GaussianRationalRoundedPower (qone_power)
@@ -32,44 +31,18 @@ open GaussianRationalPolynomialDilation (dilated dilated_length dilated_lookup d
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def unitCircle (z : PTm n) : Fm PTm n := qnormSq z ≐ fraction one one
-ipra_subst unitCircle
-
-def evaluatedCircle (C t A B : PTm n) : Fm PTm n :=
-  .all (unitCircle (var 0) ⟶ bounded (evaluate (Syn.shift C) (qmul (Syn.shift t) (var 0))) (Syn.shift A) (Syn.shift B))
-ipra_subst evaluatedCircle [Syn.shift_subst,Syn.subst_shift]
-
-theorem evaluated_at (C t A B z : PTm n) (h : Γ ⊢[PRAAx] evaluatedCircle C t A B)
-    (hz : Γ ⊢[PRAAx] unitCircle z) :
-    Γ ⊢[PRAAx] bounded (evaluate C (qmul t z)) A B := by
-  apply Prf.impE _ hz
-  simpa only [evaluatedCircle,Fm.subst_imp,subst_unitCircle,GaussianRationalMetric.subst_bounded,
-    GaussianRationalHorner.subst_evaluate,GaussianRationalHorner.subst_qmul,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift]
-    using h.allE z
-
 private theorem scaled_orbit_cap (C d t A B a T : PTm n) (hC : Γ ⊢[PRAAx] length C ≐ succ d)
     (h : Γ ⊢[PRAAx] evaluatedCircle C t A B) :
     Γ ⊢[PRAAx] circleCap (dilated C d t) a T A B := by
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (Syn.shift (sampleCount a)) :: Γ.map Fm.shift
-  let C' := Syn.shift C
-  let D := Syn.shift d
-  let V := Syn.shift t
-  let A' := Syn.shift A
-  let B' := Syn.shift B
+  dsimp only [circleCap]
+  ipra_enter [index] with [hC,h] using
+    [subst_length,subst_dilated,subst_evaluatedCircle,subst_sampleCount,subst_samples]
   let a' := Syn.shift a
   let t' := Syn.shift T
   let z := entry (samples a' t') (var 0)
-  have index : Δ ⊢[PRAAx] lt (var 0) (sampleCount a') := by
-    simpa only [Δ,a',Syn.shift,subst_sampleCount] using (Prf.hyp0 : Δ ⊢[PRAAx] _)
-  have hc : Δ ⊢[PRAAx] length C' ≐ succ D := by simpa [Δ,C',D,Fm.shift,Syn.shift] using hC.shift.wk
-  have hs : Δ ⊢[PRAAx] evaluatedCircle C' V A' B' := by
-    simpa only [Δ,C',V,A',B',Fm.shift,subst_evaluatedCircle,Syn.shift] using h.shift.wk
-  have hz : Δ ⊢[PRAAx] unitCircle z :=
-    (orbit_entry_unit (rotation a' t') (sampleCount a') (var 0) index (rotation_unit a' t')).andE₂
-  have got := evaluated_at C' V A' B' z hs hz
-  have bound := bound_congr (dilation_evaluation C' D V z hc).eqSymm (.eqRefl _) (.eqRefl _) got
-  simpa only [Δ,C',D,V,A',B',a',t',z,Syn.shift,subst_dilated,subst_samples] using bound
+  have hz := (orbit_entry_unit (rotation a' t') (sampleCount a') (var 0) index (rotation_unit a' t')).andE₂
+  exact bound_congr (dilation_evaluation (Syn.shift C) (Syn.shift d) (Syn.shift t) z hC).eqSymm
+    (.eqRefl _) (.eqRefl _) (evaluated_at _ _ _ _ z h hz)
 
 /-- Uniform unit-denominator circle bounds give the same cap on
 every stored coefficient of the radius-normalized polynomial. -/

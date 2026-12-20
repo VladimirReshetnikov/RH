@@ -1,6 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderCauchyScaledCircle
+import IPRADerivations.Analysis.Polynomials.Evaluation.Circle.GaussianCauchyScaledCircle
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderLaplaceCauchyMomentCaps
-import IPRADerivations.Analysis.Polynomials.Evaluation.GaussianCauchyPolynomialDifference
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderLaplaceCoefficientBuffer
 import IPRADerivations.Foundations.NumeralPowers
 
@@ -20,65 +19,51 @@ open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianCoefficientL1 (subCoefficients)
 open GaussianDominantPairAlgebra (radiusPoint subst_radiusPoint)
 open GaussianPositiveRealArithmetic (positiveTerms)
-open GaussianRationalHorner (canonical evaluate qmul)
+open GaussianRationalFubini (column)
+open GaussianRationalHorner (canonical)
 open GaussianRationalMetric (bounded distanceBounded qsub_canonical)
 open GaussianRationalReciprocal (bound_congr)
-open PrimeRemainderCauchyPolynomialDifference (difference_length difference_coefficient difference_evaluation)
-open PrimeRemainderCauchyScaledCircle (evaluatedCircle unitCircle coefficient_bound)
+open PrimeRemainderCauchyPolynomialDifference (difference_length difference_coefficient)
+open PrimeRemainderCauchyScaledCircle (evaluatedCircle coefficient_bound)
 open PrimeRemainderLaplaceCauchyMomentCaps (estimates cauchy_caps_from_coefficients)
 open PrimeRemainderLaplaceCoefficientBuffer (buffer buffer_length coefficient_at subst_buffer)
 open PrimeRemainderPositiveLaplaceCauchyPayment (cauchyCaps)
+open PrimeRemainderPositiveLaplaceMoments (matrix)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def defectCircle (F C t A B : PTm n) : Fm PTm n := .all
-  (unitCircle (var 0) ⟶
-    distanceBounded (evaluate (Syn.shift F) (qmul (Syn.shift t) (var 0)))
-      (evaluate (Syn.shift C) (qmul (Syn.shift t) (var 0))) (Syn.shift A) (Syn.shift B))
-ipra_subst defectCircle [Syn.shift_subst,Syn.subst_shift]
-
-def canonicalCoefficients (C d J : PTm n) : Fm PTm n := .all
-  (lt (var 0) (Syn.shift J) ⟶ canonical (coefficient (Syn.shift C) (Syn.shift d) (var 0)))
-ipra_subst canonicalCoefficients [Syn.shift_subst,Syn.subst_shift]
-
-private theorem difference_circle (F C d t A B : PTm n) (hF : Γ ⊢[PRAAx] length F ≐ succ d)
-    (hC : Γ ⊢[PRAAx] length C ≐ succ d) (h : Γ ⊢[PRAAx] defectCircle F C t A B) :
-    Γ ⊢[PRAAx] evaluatedCircle (subCoefficients F C (succ d)) t A B := by
-  ipra_enter [hin] with [df := hF, dc := hC]
-  let z : PTm (n+1) := var 0
-  let Δ := unitCircle z :: Γ.map Fm.shift
-  let U := Syn.shift F
-  let V := Syn.shift C
-  let D := Syn.shift d
-  let w := qmul (Syn.shift t) z
-  let A' := Syn.shift A
-  let B' := Syn.shift B
-  have hdist : Δ ⊢[PRAAx] distanceBounded (evaluate U w) (evaluate V w) A' B' :=
-    h.allOpen.wk.impE Prf.hyp0
-  have cap : Δ ⊢[PRAAx] bounded (evaluate (subCoefficients U V (succ D)) w) A' B' :=
-    bound_congr (difference_evaluation U V D w df dc).eqSymm (.eqRefl _) (.eqRefl _) hdist
-  simpa only [Δ,z,U,V,D,w,A',B',Syn.shift,GaussianCoefficientL1.subst_subCoefficients,PTm.subst_succ] using cap
-
-private theorem one_order (F C d j B p : PTm n) (hF : Γ ⊢[PRAAx] length F ≐ succ d)
+/-- At radius four the j-th coefficient is bounded by B/4^j. -/
+theorem outer_circle_coefficient (C d j B : PTm n)
     (hC : Γ ⊢[PRAAx] length C ≐ succ d) (hj : Γ ⊢[PRAAx] lt j (succ d))
     (hc : Γ ⊢[PRAAx] canonical (coefficient C d j))
-    (large : Γ ⊢[PRAAx] evaluatedCircle C (radiusPoint (num 4) one) B one)
+    (large : Γ ⊢[PRAAx] evaluatedCircle C (radiusPoint (num 4) one) B one) :
+    Γ ⊢[PRAAx] bounded (coefficient C d j) B (unit (two*j)) :=
+  bound_congr (.eqRefl _) ((congrMul (pw_base_one j) (.eqRefl B)).eqTrans (one_mul B))
+    ((Common.mul_one_right _).eqTrans (pw_pow_numeral 2 2 j))
+    (coefficient_bound C d j (num 4) one B one hC hj hc (Common.one_le_succ (num 3))
+      (le_refl one) (le_refl one) large)
+
+/-- An error of 2^-p at radius 1/8 gives a coefficient error of 8^j/2^p. -/
+theorem inner_circle_coefficient (F C d j p : PTm n) (hF : Γ ⊢[PRAAx] length F ≐ succ d)
+    (hC : Γ ⊢[PRAAx] length C ≐ succ d) (hj : Γ ⊢[PRAAx] lt j (succ d))
     (small : Γ ⊢[PRAAx] defectCircle F C (radiusPoint one (num 8)) one (unit p)) :
-    Γ ⊢[PRAAx] bounded (coefficient C d j) B (unit (two*j)) ⋏
-      distanceBounded (coefficient F d j) (coefficient C d j) (unit (num 3*j)) (unit p) := by
-  have out := coefficient_bound C d j (num 4) one B one hC hj hc (Common.one_le_succ (num 3))
-    (le_refl one) (le_refl one) large
-  have largeRead : Γ ⊢[PRAAx] pw (num 4) j*one ≐ unit (two*j) :=
-    (Common.mul_one_right _).eqTrans (pw_pow_numeral 2 2 j)
-  have largeResult := bound_congr (.eqRefl _) ((congrMul (pw_base_one j) (.eqRefl B)).eqTrans (one_mul B)) largeRead out
-  let E := subCoefficients F C (succ d)
-  have dRead := difference_coefficient (Γ := Γ) F C d j
-  have can := GaussianRationalHorner.canonical_congr dRead (qsub_canonical (coefficient F d j) (coefficient C d j))
-  have inside := coefficient_bound E d j one (num 8) one (unit p) (difference_length F C d) hj can
-    (le_refl one) (Common.one_le_succ (num 7)) (unit_positive p) (difference_circle F C d _ _ _ hF hC small)
-  have smallResult := bound_congr dRead ((Common.mul_one_right _).eqTrans (pw_pow_numeral 2 3 j))
-    ((congrMul (pw_base_one j) (.eqRefl _)).eqTrans (one_mul _)) inside
-  exact .andI largeResult smallResult
+    Γ ⊢[PRAAx] distanceBounded (coefficient F d j) (coefficient C d j) (unit (num 3*j)) (unit p) := by
+  have read := difference_coefficient (Γ := Γ) F C d j
+  have can := GaussianRationalHorner.canonical_congr read (qsub_canonical (coefficient F d j) (coefficient C d j))
+  exact bound_congr read ((Common.mul_one_right _).eqTrans (pw_pow_numeral 2 3 j))
+    ((congrMul (pw_base_one j) (.eqRefl _)).eqTrans (one_mul _))
+    (coefficient_bound (subCoefficients F C (succ d)) d j one (num 8) one (unit p) (difference_length F C d) hj can
+      (le_refl one) (Common.one_le_succ (num 7)) (unit_positive p) (difference_circle F C d _ _ _ hF hC small))
+
+/-- Read the first coefficient list as the actual Laplace moment table. -/
+theorem buffer_inner_coefficient (weight argument : PTm 2) (N d x C p j : PTm n)
+    (hC : Γ ⊢[PRAAx] length C ≐ succ d) (hj : Γ ⊢[PRAAx] lt j (succ d))
+    (small : Γ ⊢[PRAAx] defectCircle (buffer weight argument d N x) C (radiusPoint one (num 8)) one (unit p)) :
+    Γ ⊢[PRAAx] distanceBounded (column (matrix weight argument) j N x) (coefficient C d j)
+      (unit (num 3*j)) (unit p) :=
+  GaussianRationalDistanceOrder.distance_congr (coefficient_at weight argument d N x j hj)
+    (.eqRefl _) (.eqRefl _) (.eqRefl _)
+    (inner_circle_coefficient _ C d j p (buffer_length weight argument d N x) hC hj small)
 
 /-- The exact finite Laplace step now takes two finite disk comparisons
 with the reference germ polynomial, at the original eight-to-one and
@@ -95,15 +80,8 @@ theorem caps_from_disk_comparisons (weight argument : PTm 2) (N J x C d B p : PT
   ipra_enter [j] with [hd,hC,large,small] using
     [PrimeRemainderCauchyScaledCircle.subst_evaluatedCircle,subst_defectCircle,subst_length,subst_radiusPoint,
       GaussianCoefficientNameBounds.subst_unit,subst_buffer,PTm.subst_num]
-  let Δ := lt (var 0) (Syn.shift J) :: Γ.map Fm.shift
-  let D := Syn.shift d
-  let R := Syn.shift C
-  let F := buffer weight argument D (Syn.shift N) (Syn.shift x)
-  let i : PTm (n+1) := var 0
-  have live : Δ ⊢[PRAAx] lt i (succ D) := lt_of_lt_of_le j hd
-  have can : Δ ⊢[PRAAx] canonical (coefficient R D i) := hcan.allOpen.wk.impE j
-  have est := one_order F R D i (Syn.shift B) (Syn.shift p) (buffer_length weight argument D _ _) hC live can large small
-  exact .andI est.andE₁ (GaussianRationalDistanceOrder.distance_congr
-    (coefficient_at weight argument D (Syn.shift N) (Syn.shift x) i live) (.eqRefl _) (.eqRefl _) (.eqRefl _) est.andE₂)
+  have live := lt_of_lt_of_le j hd
+  exact .andI (outer_circle_coefficient _ _ (var 0) _ hC live (hcan.allOpen.wk.impE j) large)
+    (buffer_inner_coefficient weight argument _ _ _ _ _ (var 0) hC live small)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderLaplaceCauchyDiskCaps

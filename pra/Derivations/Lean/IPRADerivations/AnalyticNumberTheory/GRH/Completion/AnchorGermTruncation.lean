@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.ChartDictionaryGerms
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderCauchyScaledCircle
+import IPRADerivations.Analysis.Polynomials.Evaluation.Circle.GaussianCauchyScaledCircle
 import IPRADerivations.Analysis.Polynomials.Products.Convolution.GaussianPolynomialLowPrefix
 import IPRADerivations.Analysis.Exponential.FiniteSeries.Products.GaussianScalarExponentialProductTail
 

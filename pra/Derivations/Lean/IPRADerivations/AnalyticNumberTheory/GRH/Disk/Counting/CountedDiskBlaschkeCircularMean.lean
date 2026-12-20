@@ -1,8 +1,8 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Counting.CountedDiskBlaschkeRemainderPolynomial
 import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRationalClosedNormBall
 import IPRADerivations.Analysis.FiniteOperations.FiniteSums.GaussianUniformFiniteSumBound
-
 import IPRADerivations.Analysis.RationalArithmetic.Scaling.GaussianRationalDivisionByNatural
+import IPRADerivations.Analysis.Polynomials.Evaluation.Circle.GaussianCircularMean
 
 /-! # A finite circular mean receiver for the counted disk -/
 
@@ -12,8 +12,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CountedDiskBlaschkeCircularMe
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open GaussianRationalHorner (canonical evaluate subst_evaluate qzero qmul ofGaussian)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open GaussianRationalHorner (canonical evaluate qzero qmul)
 open GaussianRationalMetric (bounded distanceBounded qnormSq bounded_of_same_denominator)
 open GaussianRationalLowerBounds (lower)
 open GaussianRationalClosedNormBall (closureDenominator bounded_of_close)
@@ -23,21 +23,9 @@ open GaussianEuclideanDistanceName (fraction)
 open CountedDiskBlaschkeRemainderPolynomial (remainderBuffer remainder_factorization)
 open CountedDiskBlaschkeFactorization (linearProduct)
 open CountedDiskBlaschkeCount (rootRadii remainder_boundary_bound count_of_center)
-open ComplexLogarithmRemainder (oneCode normSq_zero)
+open ComplexLogarithmRemainder (normSq_zero)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-def evaluationBody : PTm 2 := evaluate (fstT (var 1)) (entry (sndT (var 1)) (var 0))
-
-def circularMean (C S m : PTm n) :=
-  qmul (ofGaussian oneCode m) (sum evaluationBody m (pairT C S))
-
-theorem evaluation_at (C S i : PTm n) :
-    Γ ⊢[PRAAx] inst2 evaluationBody i (pairT C S) ≐ evaluate C (entry S i) := by
-  simp only [evaluationBody, inst2, subst_evaluate, subst_entry, subst_fstT, subst_sndT,
-    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
-  ipra_congr (evaluate (var 0) (entry (var 1) (var 2)) : PTm 3)
-    with [fst_pair _ _, snd_pair _ _, .eqRefl i] using [subst_evaluate, subst_entry]
 
 /-- Each exact circle sample supplies the original polynomial cap and
 the matching evaluation of its selected linear factors. -/

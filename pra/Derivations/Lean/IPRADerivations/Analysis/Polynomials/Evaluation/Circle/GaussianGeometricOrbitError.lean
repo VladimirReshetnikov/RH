@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Poisson.CountedDiskPoissonGeometricMean
+import IPRADerivations.Analysis.Polynomials.Evaluation.Circle.GaussianGeometricOrbitMean
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.GaussianRationalSingleSlotSum
 import IPRADerivations.Analysis.Integration.RiemannSums.GaussianRationalRiemannRefinement
 import IPRADerivations.Analysis.RationalArithmetic.Scaling.GaussianRationalDivisionByNatural

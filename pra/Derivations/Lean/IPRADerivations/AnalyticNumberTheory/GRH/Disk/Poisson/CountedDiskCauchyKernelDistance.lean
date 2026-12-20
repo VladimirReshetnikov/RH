@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Poisson.CountedDiskCauchyKernel
+import IPRADerivations.Analysis.Polynomials.Evaluation.Circle.GaussianCauchyKernel
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Poisson.CountedDiskCauchyUnitCircle
 import IPRADerivations.Analysis.Integration.RiemannSums.GaussianRationalRiemannRefinement
 
@@ -48,7 +48,7 @@ private theorem prefix_step (z w m A D : PTm n)
   have x₀ := bounded_product_one_right hD hzw (prefix_bound z m hz)
   have x : Γ ⊢[PRAAx] bounded P (num 225*A) E :=
     bounded_radius_mono _ _ _ _ _ hD hE
-      (le_congr (by try dsimp only [E]; ipra_ring) (.eqRefl _) (le_refl _)) x₀
+      (le_congr (by dsimp only [E]; ipra_ring) (.eqRefl _) (le_refl _)) x₀
   have y : Γ ⊢[PRAAx] bounded Q (num 14*(num 225*A)) E :=
     bounded_product _ _ _ _ _ _ h15 hD hw hm
   have total := bounded_sum_same P Q (num 225*A) (num 14*(num 225*A)) E hE x y

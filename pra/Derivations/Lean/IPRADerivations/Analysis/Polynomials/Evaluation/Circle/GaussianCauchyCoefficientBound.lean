@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderCauchyCoefficientMean
+import IPRADerivations.Analysis.Polynomials.Evaluation.Circle.GaussianCauchyCoefficientMean
 import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.SlackRemoval.GaussianRationalSlackRemoval
 
 /-! Sharp Cauchy bounds on original finite rational polynomial

@@ -1,5 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Poisson.CountedDiskMixedOrbitMoments
+import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.GaussianMixedOrbitMoments
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.GaussianRationalFubini
+import IPRADerivations.Analysis.Polynomials.Evaluation.Circle.GaussianWeightedKernel
 
 /-! # Geometric Fourier means on the counted disk
 
@@ -29,9 +30,6 @@ open GaussianRationalFubini
 open CountedDiskMixedOrbitMoments (mixedPower mixedBody mixedSum mixed_at subst_mixedPower)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-def gridData (S w e : PTm n) : PTm n := pairT S (pairT w e)
-ipra_subst gridData
 
 def gridBody : PTm 3 :=
   qmul (power (fstT (sndT (var 2))) (var 1))

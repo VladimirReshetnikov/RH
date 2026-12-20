@@ -41,10 +41,10 @@ open GaussianCoefficientL1 (subCoefficients subst_subCoefficients)
 open GaussianCoefficientNameBounds (unit unit_positive subst_unit bounded_radius_mono)
 open GaussianDominantPairAlgebra (radiusPoint radius_bounded subst_radiusPoint)
 open GaussianPositiveRealArithmetic (positiveTerms subst_positiveTerms)
-open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_triangle_same)
+open GaussianRationalDistanceOrder (distance_symmetric distance_triangle_same)
 open GaussianRationalFubini (column subst_column)
-open GaussianRationalHorner (canonical evaluate qadd qmul)
-open GaussianRationalMetric (bounded distanceBounded qsub_canonical)
+open GaussianRationalHorner (evaluate qadd qmul)
+open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalPowerExpansion (termBody term_body_at)
 open GaussianRationalReciprocal (bound_congr bounded_product bounded_product_one_right)
 open GaussianRationalSyntheticDivision (qsub_congr)
@@ -53,8 +53,8 @@ open FinitePolePilotChain (diskCap subst_diskCap)
 open FinitePolePilotDisk (innerAgreement subst_innerAgreement inner_at initial_circle disk_agreement_at)
 open FinitePolePilotTail (argumentFloor subst_argumentFloor)
 open PrimeRemainderCauchyPolynomialDifference (difference_length difference_coefficient difference_evaluation)
-open PrimeRemainderCauchyScaledCircle (unitCircle evaluatedCircle coefficient_bound)
-open PrimeRemainderLaplaceCauchyDiskCaps (canonicalCoefficients subst_canonicalCoefficients defectCircle subst_defectCircle)
+open PrimeRemainderLaplaceCauchyDiskCaps (canonicalCoefficients subst_canonicalCoefficients
+  subst_defectCircle buffer_inner_coefficient)
 open PrimeRemainderLaplaceCoefficientBuffer (buffer buffer_length coefficient_at subst_buffer)
 open PrimeRemainderPositiveLaplaceMoments (matrix)
 open PrimeRemainderTwoRadiusChain (clock subst_clock)
@@ -144,30 +144,6 @@ theorem disk_of_coefficients (weight argument : PTm 2) (N d y C p : PTm n)
 
 /-! ### From the inner disk to the coefficient table -/
 
-private theorem difference_circle (F C d t A B : PTm n) (hF : Γ ⊢[PRAAx] length F ≐ succ d)
-    (hC : Γ ⊢[PRAAx] length C ≐ succ d) (h : Γ ⊢[PRAAx] defectCircle F C t A B) :
-    Γ ⊢[PRAAx] evaluatedCircle (subCoefficients F C (succ d)) t A B := by
-  ipra_enter [hin] with [df := hF, dc := hC]
-  simpa only [Syn.shift,GaussianCoefficientL1.subst_subCoefficients,PTm.subst_succ] using
-    bound_congr (difference_evaluation (Syn.shift F) (Syn.shift C) (Syn.shift d)
-        (qmul (Syn.shift t) (var 0)) df dc).eqSymm
-      (.eqRefl _) (.eqRefl _) (h.allOpen.wk.impE Prf.hyp0)
-
-private theorem cauchy_row (weight argument : PTm 2) (N d y C k j : PTm n)
-    (hC : Γ ⊢[PRAAx] length C ≐ succ d) (hj : Γ ⊢[PRAAx] lt j (succ d))
-    (small : Γ ⊢[PRAAx] defectCircle (buffer weight argument d N y) C (radiusPoint one (num 8)) one (unit k)) :
-    Γ ⊢[PRAAx] distanceBounded (column (matrix weight argument) j N y) (coefficient C d j)
-      (unit (num 3*j)) (unit k) := by
-  let F := buffer weight argument d N y
-  have dRead := difference_coefficient (Γ := Γ) F C d j
-  exact distance_congr (coefficient_at weight argument d N y j hj) (.eqRefl _) (.eqRefl _) (.eqRefl _)
-    (bound_congr dRead ((Common.mul_one_right _).eqTrans (pw_pow_numeral 2 3 j))
-      ((congrMul (pw_base_one j) (.eqRefl _)).eqTrans (one_mul _))
-      (coefficient_bound (subCoefficients F C (succ d)) d j one (num 8) one (unit k) (difference_length F C d) hj
-        (GaussianRationalHorner.canonical_congr dRead (qsub_canonical (coefficient F d j) (coefficient C d j)))
-        (le_refl one) eight_positive (unit_positive k)
-        (difference_circle F C d _ _ _ (buffer_length weight argument d N y) hC small)))
-
 /-- An agreement `2^-k` on the inner disk gives the coefficient table at precision `k`. -/
 theorem coefficients_of_disk (weight argument : PTm 2) (N d y C k : PTm n)
     (hC : Γ ⊢[PRAAx] length C ≐ succ d)
@@ -176,7 +152,7 @@ theorem coefficients_of_disk (weight argument : PTm 2) (N d y C k : PTm n)
   have small := initial_circle (buffer weight argument d N y) C k h
   unfold coefficientRows
   ipra_enter [hj] with [hC,small] using [subst_length,subst_defectCircle,subst_buffer,subst_radiusPoint,subst_unit]
-  exact cauchy_row weight argument _ _ _ _ _ (var 0) hC hj small
+  exact buffer_inner_coefficient weight argument _ _ _ _ _ (var 0) hC hj small
 
 /-! ### Change of center -/
 

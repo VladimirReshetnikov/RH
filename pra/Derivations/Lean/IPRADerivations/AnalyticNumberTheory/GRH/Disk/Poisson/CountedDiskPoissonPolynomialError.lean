@@ -1,6 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Poisson.CountedDiskPoissonPolynomialMean
-import IPRADerivations.Analysis.Polynomials.RootFinding.Adequacy.GaussianRootAdequacySchedule
-import IPRADerivations.Analysis.Polynomials.Coefficients.Norms.GaussianInitialCoefficientBound
+import IPRADerivations.Analysis.Polynomials.Evaluation.Circle.GaussianCauchyCoefficientPrecision
 
 /-! # The paid polynomial Poisson mean on one actual circle -/
 
@@ -18,9 +17,9 @@ open GaussianRationalRoundedPower (distance_mul_left)
 open GaussianRationalRiemannRefinement (termsDistance sum_distance)
 open GaussianRationalPowerExpansion (termBody term_body_at)
 open GaussianBivariatePowerExpansion (evaluate_power_sum)
-open GaussianBalancedRadiusSyntax (coefficient unit subst_unit unit_positive)
-open GaussianInitialCoefficientBound (coefficient_bound initialBound subst_initialBound)
-open GaussianRootSchedule (binaryLength)
+open GaussianBalancedRadiusSyntax (unit subst_unit unit_positive)
+open GaussianCauchyCoefficientPrecision (coefficient_norm)
+open GaussianInitialCoefficientBound (initialBound subst_initialBound)
 open GaussianRootAdequacySchedule (binary_power_budget)
 open CountedDiskPoissonKernelMean
   (commonMean common_mean_error query subst_query meanSamples meanCount subst_meanSamples subst_meanCount)
@@ -28,21 +27,8 @@ open CountedDiskPoissonPolynomialMean (polynomialMean mean_by_degree degreeBody 
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def coefficientBudget (C d : PTm n) : PTm n := succ d*initialBound C (succ d)
-ipra_subst coefficientBudget
-
-/-- Pay the coefficient magnitudes and the number of evaluated degrees
-at one common orbit precision. -/
-def precision (C d k : PTm n) : PTm n := k+binaryLength (coefficientBudget C d)
-ipra_subst precision
-
 def paidMean (C d v k : PTm n) : PTm n :=
   polynomialMean C (meanSamples d (precision C d k)) v (meanCount d (precision C d k))
-
-private theorem coefficient_norm (C d i : PTm n) :
-    Γ ⊢[PRAAx] bounded (coefficient C d i) (initialBound C (succ d)) one :=
-  GaussianMonicResidualRadius.bounded_of_l1 _ _
-    (coefficient_bound C (succ d) (monus d i) (Order.lt_succ_of_le (Common.monus_le_self d i)))
 
 /-- The actual kernel-weighted polynomial fold reproduces the original
 Horner value with the requested dyadic accuracy. -/

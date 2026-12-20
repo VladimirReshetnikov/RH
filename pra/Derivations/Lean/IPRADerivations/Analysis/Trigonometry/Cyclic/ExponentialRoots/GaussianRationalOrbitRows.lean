@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Certificates.CountedDiskCircularPowerExpansion
+import IPRADerivations.Analysis.Polynomials.Evaluation.Circle.GaussianCircularPowerExpansion
 import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.GaussianRationalOrbitMoments
 
 /-! # Actual unit-circle sample rows from a rational rotation -/

@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Poisson.CountedDiskCauchyKernel
-import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Poisson.CountedDiskPoissonPolynomialMean
+import IPRADerivations.Analysis.Polynomials.Evaluation.Circle.GaussianCauchyKernel
+import IPRADerivations.Analysis.Polynomials.Evaluation.Circle.GaussianWeightedKernel
 
 /-! # The exact polynomial fold of the finite Cauchy kernel -/
 

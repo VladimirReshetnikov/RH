@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Poisson.CountedDiskPoissonGeometricError
+import IPRADerivations.Analysis.Polynomials.Evaluation.Circle.GaussianGeometricOrbitError
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianRationalConjugationFiniteOperations
 import IPRADerivations.Analysis.Series.Poisson.DiskPoissonSeries
 

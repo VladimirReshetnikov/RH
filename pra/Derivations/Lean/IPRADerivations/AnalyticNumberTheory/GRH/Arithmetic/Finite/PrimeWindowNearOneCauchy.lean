@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderCauchyScaledCircle
+import IPRADerivations.Analysis.Polynomials.Evaluation.Circle.GaussianCauchyScaledCircle
 import IPRADerivations.Analysis.Polynomials.Horner.GaussianRationalHornerDerivative
 import IPRADerivations.Analysis.RationalArithmetic.Translations.GaussianRationalTranslation
 

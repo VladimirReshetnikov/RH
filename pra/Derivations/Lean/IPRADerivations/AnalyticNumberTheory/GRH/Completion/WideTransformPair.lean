@@ -2,6 +2,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.WideTransformCap
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.ActualLaplaceIteration
 import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
 import IPRADerivations.Foundations.PowerTactics
+import IPRADerivations.Foundations.NumeralPowers
 
 /-!
 # Agreement of two polynomial families, carried from one chart to the next
@@ -55,7 +56,7 @@ open GaussianDominantPairAlgebra (radiusPoint radius_bounded subst_radiusPoint)
 open GaussianRationalHorner (evaluate qadd qmul qzero)
 open GaussianRationalFiniteSum (sum subst_sum)
 open GaussianRootSchedule (binaryLength binary_length_correct subst_binaryLength)
-open GaussianRationalMetric (bounded distanceBounded qsub_canonical subst_bounded)
+open GaussianRationalMetric (bounded distanceBounded subst_bounded)
 open GaussianRationalPolynomialDilation (dilated dilated_length dilation_evaluation subst_dilated)
 open GaussianRationalPowerExpansion (termBody term_body_at)
 open GaussianRationalReciprocal (bound_congr bounded_product)
@@ -64,8 +65,7 @@ open FinitePolePilotDisk (innerAgreement subst_innerAgreement inner_at initial_c
 open FinitePolePilotTransfer (chartOverlap subst_chartOverlap overlap_at)
 open ActualLaplaceIteration (monus_payment)
 open PrimeRemainderCauchyPolynomialDifference (difference_length difference_coefficient difference_evaluation)
-open PrimeRemainderCauchyScaledCircle (evaluatedCircle coefficient_bound)
-open PrimeRemainderLaplaceCauchyDiskCaps (defectCircle subst_defectCircle)
+open PrimeRemainderLaplaceCauchyDiskCaps (subst_defectCircle inner_circle_coefficient)
 open PrimeRemainderTwoRadiusChain (clock subst_clock)
 open PrimeRemainderTwoRadiusPropagation (inputPrecision subst_inputPrecision)
 
@@ -87,10 +87,6 @@ theorem pair_rows_at (W Q d p j : PTm n) (h : Γ ⊢[PRAAx] pairRows W Q d p) (h
 private theorem eight_positive : Γ ⊢[PRAAx] le one (num 8 : PTm n) := by ipra_pos
 
 private theorem four_positive : Γ ⊢[PRAAx] le one (num 4 : PTm n) := by ipra_pos
-
-private theorem eight_power (j : PTm n) : Γ ⊢[PRAAx] pw (num 8) j ≐ unit (num 3*j) := by
-  dsimp only [unit]
-  ipra_pow_eq
 
 private theorem zero_bound (A D : PTm n) (hd : Γ ⊢[PRAAx] le one D) :
     Γ ⊢[PRAAx] bounded qzero A D := by
@@ -126,10 +122,11 @@ private theorem pair_term (W Q d p z j : PTm n)
     Γ ⊢[PRAAx] bounded (inst2 termBody j (GaussianRationalPowerExpansion.data (subCoefficients W Q (succ d)) d z))
       one (unit p) := by
   let E := subCoefficients W Q (succ d)
+  have eight : Γ ⊢[PRAAx] pw (num 8) j ≐ unit (num 3*j) := pw_pow_numeral 2 3 j
   have hden := GaussianPolynomialPerturbation.power_positive (Γ := Γ) (num 8) j eight_positive
   exact bound_congr (term_body_at E d z j).eqSymm (.eqRefl _) (.eqRefl _)
     (bounded_radius_mono _ _ _ _ _ (by dsimp only [unit]; ipra_pos [hden]) (unit_positive p)
-      (by ipra_rw [LeanProofs.IPRA.AnalyticNumberTheory.Order.pw_one_base j, eight_power j]; ipra_le 0)
+      (by ipra_rw [pw_base_one j, eight]; ipra_le 0)
       (bounded_product _ _ (unit (num 3*j)) (unit p) (pw one j) (pw (num 8) j) (unit_positive p) hden
         (bound_congr (difference_coefficient W Q d j).eqSymm (.eqRefl _) (.eqRefl _) o)
         (GaussianRationalReciprocal.bounded_power z one (num 8) j eight_positive hz)))
@@ -168,28 +165,6 @@ theorem disk_of_pair_rows (W Q d p : PTm n) (hW : Γ ⊢[PRAAx] length W ≐ suc
     subst_binaryLength]
   exact pair_disk_point _ _ _ _ (var 0) hW hQ hp obs hu
 
-private theorem difference_circle (F C d t A B : PTm n) (hF : Γ ⊢[PRAAx] length F ≐ succ d)
-    (hC : Γ ⊢[PRAAx] length C ≐ succ d) (h : Γ ⊢[PRAAx] defectCircle F C t A B) :
-    Γ ⊢[PRAAx] evaluatedCircle (subCoefficients F C (succ d)) t A B := by
-  ipra_enter [hin] with [df := hF, dc := hC]
-  simpa only [Syn.shift,GaussianCoefficientL1.subst_subCoefficients,PTm.subst_succ] using
-    bound_congr (difference_evaluation (Syn.shift F) (Syn.shift C) (Syn.shift d)
-        (qmul (Syn.shift t) (var 0)) df dc).eqSymm
-      (.eqRefl _) (.eqRefl _) (h.allOpen.wk.impE Prf.hyp0)
-
-private theorem pair_cauchy_row (W Q d k j : PTm n) (hW : Γ ⊢[PRAAx] length W ≐ succ d)
-    (hQ : Γ ⊢[PRAAx] length Q ≐ succ d) (hj : Γ ⊢[PRAAx] lt j (succ d))
-    (small : Γ ⊢[PRAAx] defectCircle W Q (radiusPoint one (num 8)) one (unit k)) :
-    Γ ⊢[PRAAx] distanceBounded (coefficient W d j) (coefficient Q d j) (unit (num 3*j)) (unit k) := by
-  have dRead := difference_coefficient (Γ := Γ) W Q d j
-  dsimp only [distanceBounded]
-  ipra_bound_congr
-    (coefficient_bound (subCoefficients W Q (succ d)) d j one (num 8) one (unit k) (difference_length W Q d) hj
-      (GaussianRationalHorner.canonical_congr dRead (qsub_canonical (coefficient W d j) (coefficient Q d j)))
-      (le_refl one) eight_positive (unit_positive k) (difference_circle W Q d _ _ _ hW hQ small))
-    with [dRead, (Common.mul_one_right _).eqTrans (eight_power j)]
-  ipra_pow_eq
-
 /-- An agreement `2^-k` on the inner disk gives the table at precision `k`. -/
 theorem pair_rows_of_disk (W Q d k : PTm n) (hW : Γ ⊢[PRAAx] length W ≐ succ d)
     (hQ : Γ ⊢[PRAAx] length Q ≐ succ d) (h : Γ ⊢[PRAAx] innerAgreement W Q k) :
@@ -197,7 +172,7 @@ theorem pair_rows_of_disk (W Q d k : PTm n) (hW : Γ ⊢[PRAAx] length W ≐ suc
   have small := initial_circle W Q k h
   unfold pairRows
   ipra_enter [hj] with [hW,hQ,small] using [subst_length,subst_defectCircle,subst_radiusPoint,subst_unit]
-  exact pair_cauchy_row _ _ _ _ (var 0) hW hQ hj small
+  exact inner_circle_coefficient _ _ _ (var 0) _ hW hQ hj small
 
 /-! ### The two-radius chain on the difference -/
 

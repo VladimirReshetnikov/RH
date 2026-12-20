@@ -1,5 +1,7 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Certificates.CountedDiskCircularPowerExpansion
+import IPRADerivations.Analysis.Polynomials.Evaluation.Circle.GaussianCircularPowerExpansion
 import IPRADerivations.Analysis.Integration.RiemannSums.GaussianRationalRiemannRefinement
+import IPRADerivations.Analysis.FiniteOperations.FiniteSums.GaussianUniformFiniteSumBound
+import IPRADerivations.Analysis.RationalArithmetic.Scaling.GaussianRationalDivisionByNatural
 
 /-! # The center error from positive-degree circular moments -/
 

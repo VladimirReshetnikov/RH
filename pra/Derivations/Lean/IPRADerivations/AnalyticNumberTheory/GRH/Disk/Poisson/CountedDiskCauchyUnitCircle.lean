@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Poisson.CountedDiskCauchyDiskBound
+import IPRADerivations.Analysis.Polynomials.Evaluation.Circle.GaussianCauchyDiskBound
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Certificates.CountedDiskRemainderNormMargin
 
 /-! # Apply one original unit-circle cap to the reflected remainder -/

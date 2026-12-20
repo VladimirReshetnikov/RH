@@ -1,4 +1,8 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Poisson.CountedDiskCauchyPolynomialError
+import IPRADerivations.Analysis.Polynomials.Evaluation.Circle.GaussianGeometricOrbitError
+import IPRADerivations.Analysis.Polynomials.Evaluation.Circle.GaussianCauchyCoefficientPrecision
+import IPRADerivations.Analysis.Polynomials.Evaluation.Circle.GaussianWeightedKernel
+import IPRADerivations.Core.OrderTactics
+import IPRADerivations.Core.LogicTactics
 
 /-! Extract an arbitrary original polynomial coefficient by averaging
 the literal rational unit orbit against its conjugated frequency. -/
@@ -20,7 +24,8 @@ open CountedDiskPoissonPolynomialError (precision coefficientBudget)
 open CountedDiskPoissonPolynomialMean (WeightedKernel degreeData subst_degreeData)
 open GaussianBalancedRadiusSyntax (coefficient subst_coefficient)
 open GaussianCoefficientNameBounds (unit)
-open GaussianInitialCoefficientBound (coefficient_bound initialBound subst_initialBound)
+open GaussianCauchyCoefficientPrecision (coefficient_norm)
+open GaussianInitialCoefficientBound (initialBound subst_initialBound)
 open GaussianRationalCoefficientRecursion (inversePoint)
 open GaussianRationalConjugation (point)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
@@ -158,9 +163,7 @@ theorem paid_coefficient_mean (C d e k : PTm n)
     have hi : Δ ⊢[PRAAx] lt j (succ D) := by
       simpa only [Δ,D,j,Syn.shift,PTm.subst_succ] using (Prf.hyp0 : Δ ⊢[PRAAx] lt j (Syn.shift (succ d)))
     have base := degree_moment D R j E hi he'
-    have pow : Δ ⊢[PRAAx] bounded (coefficient F D j) U one :=
-      GaussianMonicResidualRadius.bounded_of_l1 _ _
-        (coefficient_bound F (succ D) (monus D j) (Order.lt_succ_of_le (Common.monus_le_self D j)))
+    have pow := coefficient_norm (Γ := Δ) F D j
     have scaled := distance_mul_left (le_refl one) (by ipra_pos : Δ ⊢[PRAAx] le one (unit R)) pow base
     have raw := distance_congr
       (kernel.degree_at (Γ := Δ) F D (samples (depth D) (orbitPrecision D R)) E (sampleCount (depth D)) j).eqSymm

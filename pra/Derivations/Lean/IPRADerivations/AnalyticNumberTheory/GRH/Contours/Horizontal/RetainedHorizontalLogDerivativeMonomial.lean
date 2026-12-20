@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Horizontal.RetainedHorizontalLogDerivativeColumns
+import IPRADerivations.Analysis.Polynomials.Evaluation.Circle.GaussianCauchyCoefficientPrecision
 
 /-! The original rational orbit reproduces a derivative monomial at a
 common computed precision for any bounded range of boundary degrees. -/
@@ -20,7 +21,8 @@ open GaussianRationalFiniteSum (sum)
 open GaussianRationalFubini (columnSumBody column_sum_at)
 open GaussianRationalRiemannRefinement (termsDistance sum_distance)
 open GaussianBalancedRadiusSyntax (unit unit_positive subst_unit)
-open GaussianInitialCoefficientBound (initialBound coefficient_bound)
+open GaussianCauchyCoefficientPrecision (coefficient_norm)
+open GaussianInitialCoefficientBound (initialBound)
 open GaussianRationalLowCoefficientConvolution (exponent_inside)
 open GaussianRootSchedule (binaryLength binary_length_correct)
 open CountedDiskPoissonGeometricError (samples sampleCount momentError subst_samples subst_sampleCount)
@@ -43,12 +45,8 @@ private theorem weighted_coefficient_bound (d z e : PTm n) (he : Γ ⊢[PRAAx] l
     Γ ⊢[PRAAx] bounded (weightedCoefficient d z e) (coefficientCap d) one := by
   let K := squareTable d
   let D := d+d
-  let i := monus D e
   let B := coefficientCap d
-  have hc : Γ ⊢[PRAAx] bounded (LeanProofs.IPRA.Foundations.MasterCertificate.entry K i) B one :=
-    GaussianMonicResidualRadius.bounded_of_l1 _ _
-      (coefficient_bound K (succ D) i (Order.lt_succ_of_le (Common.monus_le_self _ _)))
-  have coeff := bound_congr (exponent_inside K D e he).eqSymm (.eqRefl _) (.eqRefl _) hc
+  have coeff := bound_congr (exponent_inside K D e he).eqSymm (.eqRefl _) (.eqRefl _) (coefficient_norm K D e)
   have p := bound_congr (.eqRefl _) (pw_base_one e) (pw_base_one e)
     (bounded_power z one one e (le_refl one) hz)
   exact bound_congr (.eqRefl _) (Common.mul_one_right B) (one_mul one)
