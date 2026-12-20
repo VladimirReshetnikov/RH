@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Nonprincipal.Taylor.NonprincipalExponentCoefficient
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.GaussianTaylorRows
+import IPRADerivations.Analysis.RationalArithmetic.StandardModel.GaussianTaylorRows
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.Taylor.QuarticTaylorBudgets
+import IPRADerivations.Core.EvalTactics
 
 /-!
 # Scheduled coefficient buffer for arbitrary nonprincipal characters
@@ -19,11 +20,10 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue)
-open StandardGaussian (readGaussian readGaussian_subst readGaussian_congr)
-open StandardGaussianFiniteFolds (eval_numeral read_evaluate)
+open StandardGaussian (readGaussian readGaussian_congr)
+open StandardGaussianFiniteFolds (eval_numeral)
 open GaussianRationalHorner (canonical canonical_congr evaluate)
 open GaussianRationalSyntheticDivision (canonicalCoefficients)
-open GaussianGridRootBudget (eval_shifted_eq_eval_centered)
 open GaussianTaylorRows (readCoefficient)
 open NonprincipalExponentCoefficient (TableMatches scheduledExponentCoefficient scheduledExponentCoefficientF
   scheduledExponentCoefficient_at scheduledExponentCoefficient_canonical scheduledExponentCoefficient_error)
@@ -48,11 +48,7 @@ ipra_subst packedCoefficient [NonprincipalExponentCoefficient.subst_scheduledExp
 
 theorem packed_at (A J s j : PTm n) : Γ ⊢[PRAAx]
     ConciseIPRA.PTm.app packedCoefficientF ![A,J,s,j] ≐ packedCoefficient A J s j := by
-  unfold packedCoefficientF
-  refine (toPR_eq (Γ := Γ) (packedCoefficient (var 0) (var 1) (var 2) (var 3) : PTm 4) ![A,J,s,j]).eqTrans ?_
-  rw [subst_packedCoefficient]
-  simp only [Syn.subst_var]
-  exact .eqRefl _
+  ipra_eval [packedCoefficientF]
 
 theorem packed_at_pack (C q h J s j : PTm n) : Γ ⊢[PRAAx]
     ConciseIPRA.PTm.app packedCoefficientF ![pack C q h,J,s,j] ≐ scheduledExponentCoefficient C q h J s j := by
@@ -86,25 +82,8 @@ theorem scheduled_lookup (C q h J k i : PTm n) (hi : Γ ⊢[PRAAx] lt i (termCou
 private theorem read_coefficient_at (C q h J s : PTm n) (e : Fin n → ℕ) (j : ℕ) :
     readCoefficient packedCoefficientF (termValue (pack C q h) e) (termValue J e) (termValue s e) j =
       readGaussian (ConciseIPRA.PTm.app scheduledExponentCoefficientF ![C,q,h,J,s,num j]) e := by
-  let T : PTm 4 := ConciseIPRA.PTm.app packedCoefficientF ![var 0,var 1,var 2,var 3]
-  let σ : Fin 4 → PTm n := ![pack C q h,J,s,num j]
-  have ht : Syn.subst σ T = ConciseIPRA.PTm.app packedCoefficientF ![pack C q h,J,s,num j] := by
-    unfold T σ
-    rw [ConciseIPRA.PTm.subst_app]
-    congr 1
-    funext i
-    fin_cases i <;> rfl
-  have hr := readGaussian_subst T σ e
-  rw [ht] at hr
-  have he : (fun i => termValue (σ i) e) = ![termValue (pack C q h) e,termValue J e,termValue s e,j] := by
-    funext i
-    fin_cases i
-    · rfl
-    · rfl
-    · rfl
-    · exact eval_numeral _ _
-  rw [he] at hr
-  unfold readCoefficient
+  have hr := GaussianTaylorRows.read_app packedCoefficientF (pack C q h) J s (num j) e
+  rw [eval_numeral] at hr
   rw [← hr,readGaussian_congr e (packed_at_pack C q h J s (num j)),
     readGaussian_congr e (scheduledExponentCoefficient_at C q h J s (num j))]
 
@@ -117,9 +96,8 @@ noncomputable def computedApproximant (C q h J k : PTm n) (e : Fin n → ℕ) : 
 theorem read_scheduled (C q h J k x : PTm n) (e : Fin n → ℕ) :
     readGaussian (evaluate (scheduledTable C q h J k) x) e =
       (computedApproximant C q h J k e).eval (readGaussian x e+(anchor (termValue J e) : ℂ)) := by
-  rw [read_evaluate,scheduledTable,GaussianTaylorRows.bufferPolynomial_eq,
+  rw [scheduledTable,GaussianTaylorRows.read_evaluation (anchor (termValue J e) : ℂ),
     read_termCountFor,read_coefficientPrecisionFor,computedApproximant]
-  rw [eval_shifted_eq_eval_centered _ (anchor (termValue J e) : ℂ),add_sub_cancel_right]
 
 /-- The actual buffer attains the prescribed error for the analytic function
 of every represented nonprincipal character, including at composite modulus. -/

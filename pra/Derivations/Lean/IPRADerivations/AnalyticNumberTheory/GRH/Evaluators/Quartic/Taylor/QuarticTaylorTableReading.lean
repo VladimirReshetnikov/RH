@@ -1,6 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.Taylor.QuarticTaylorCoefficientTable
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.Taylor.QuarticTaylorComputedApproximation
-import IPRADerivations.Analysis.Complex.GaussianGridRootBudget
 
 /-!
 # Reading the finite quartic Taylor coefficient table
@@ -18,11 +17,9 @@ open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue)
 open LeanProofs.IPRA.Analysis.GaussianRationalHorner (evaluate)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open StandardArithmetic (eval_eq eval_eq_single holds_lt eval_succ eval_monus)
-open StandardGaussian (readGaussian readGaussian_subst readGaussian_congr)
-open StandardGaussianFiniteFolds (bufferPolynomial prefix_coefficient_inside prefix_coefficient_outside
-  read_eq_of_value_eq read_evaluate eval_numeral)
-open GaussianGridRootBudget (coeff_shifted_zero eval_shifted_eq_eval_centered)
+open StandardGaussian (readGaussian readGaussian_congr)
+open StandardGaussianFiniteFolds (bufferPolynomial read_evaluate)
+open GaussianGridRootBudget (eval_shifted_eq_eval_centered)
 open QuarticTaylorCoefficientTable
 open QuarticTaylorCoefficientError (computedCoefficient)
 open QuarticTaylorCoefficientProgram (scheduledCoefficientF)
@@ -33,52 +30,21 @@ open scoped Fm
 
 variable {n : ℕ}
 
-private theorem read_row (N m J s i : PTm n) (e : Fin n → ℕ) :
-    readGaussian (row N m J s i) e =
-      computedCoefficient (termValue m e) (termValue J e) (termValue s e)
-        (termValue N e-(termValue i e+1)) := by
-  let v : PTm 4 := ConciseIPRA.PTm.app scheduledCoefficientF ![var 0,var 1,var 2,var 3]
-  let σ : Fin 4 → PTm n := ![m,J,s,monus N (succ i)]
-  have hv : Syn.subst σ v = row N m J s i := by
-    unfold v row
-    simp only [ConciseIPRA.PTm.subst_app]
-    congr 1
-    funext j
-    fin_cases j <;> change Syn.subst σ (var _) = _ <;> rw [Syn.subst_var] <;> rfl
-  rw [← hv,readGaussian_subst]
-  unfold computedCoefficient
-  change readGaussian v _ = readGaussian v _
-  congr 1
-  funext t
-  fin_cases t <;> simp [σ,eval_monus,eval_succ]
-
 /-- Every actual stored entry reads as the computed coefficient of its
 displayed degree. -/
 theorem read_entry (N m J s i : PTm n) (e : Fin n → ℕ) (hi : termValue i e < termValue N e) :
     readGaussian (entry (table N m J s) i) e =
       computedCoefficient (termValue m e) (termValue J e) (termValue s e)
-        (termValue N e-(termValue i e+1)) := by
-  have h := eval_eq_single e ((holds_lt _ _ e).2 hi) (lookup N m J s i Prf.hyp0)
-  rw [read_eq_of_value_eq e h,read_row]
+        (termValue N e-(termValue i e+1)) :=
+  GaussianTaylorRows.read_entry scheduledCoefficientF N m J s i e hi
 
 /-- The standard polynomial of the actual table has the intended
 coefficient of each retained degree, with no positive-degree reversal. -/
 theorem bufferPolynomial_eq (N m J s : PTm n) (e : Fin n → ℕ) :
     bufferPolynomial (table N m J s) e =
       shifted (computedCoefficient (termValue m e) (termValue J e) (termValue s e))
-        0 (termValue N e) := by
-  ext j
-  unfold bufferPolynomial
-  rw [StandardArithmetic.eval_eq e (table_length N m J s),coeff_shifted_zero]
-  by_cases hj : j < termValue N e
-  · rw [ite_eq_left hj,prefix_coefficient_inside _ _ _ _ hj]
-    have hindex : termValue (num (termValue N e-1-j)) e < termValue N e := by
-      rw [eval_numeral]
-      omega
-    rw [read_entry _ _ _ _ _ e hindex,eval_numeral]
-    congr 1
-    omega
-  · rw [ite_eq_right hj,prefix_coefficient_outside _ _ _ _ (Nat.le_of_not_gt hj)]
+        0 (termValue N e) :=
+  GaussianTaylorRows.bufferPolynomial_eq scheduledCoefficientF N m J s e
 
 /-- The actual PR4 table output, evaluated with the existing Horner
 program on a centered input. -/

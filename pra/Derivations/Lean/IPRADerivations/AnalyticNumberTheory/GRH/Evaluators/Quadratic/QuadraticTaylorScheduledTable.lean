@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.GaussianTaylorRows
+import IPRADerivations.Analysis.RationalArithmetic.StandardModel.GaussianTaylorRows
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.QuadraticTaylorComputedApproximation
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.Taylor.QuarticTaylorScheduledTable
 import IPRADerivations.Core.EvalTactics
@@ -18,9 +18,7 @@ open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue)
 open GaussianRationalHorner (evaluate)
 open GaussianRationalSyntheticDivision (canonicalCoefficients)
-open GaussianGridRootBudget (eval_shifted_eq_eval_centered)
 open StandardGaussian (readGaussian readGaussian_congr)
-open StandardGaussianFiniteFolds (read_evaluate)
 open QuarticTaylorBudgets (termCountFor coefficientPrecisionFor read_termCountFor read_coefficientPrecisionFor)
 open QuarticTaylorScheduledTable (twoQuery read_twoQuery)
 open QuadraticTaylorCoefficient (scheduledCoefficientF scheduled_coefficient_at scheduled_coefficient_canonical)
@@ -67,9 +65,8 @@ theorem read_scheduled (q J k x : PTm n) (e : Fin n → ℕ) :
     readGaussian (evaluate (scheduledTable q J k) x) e =
       (computedApproximant (termValue q e) (termValue J e) (termValue k e)).eval
         (readGaussian x e+(anchor (termValue J e) : ℂ)) := by
-  rw [read_evaluate,scheduledTable,GaussianTaylorRows.bufferPolynomial_eq,
+  rw [scheduledTable,GaussianTaylorRows.read_evaluation (anchor (termValue J e) : ℂ),
     read_termCountFor,read_coefficientPrecisionFor,computedApproximant]
-  rw [eval_shifted_eq_eval_centered _ (anchor (termValue J e) : ℂ),add_sub_cancel_right]
   rfl
 
 theorem read_scheduled_program (q J k x : PTm n) (e : Fin n → ℕ) :
@@ -87,7 +84,7 @@ theorem read_scheduled_error (q J k x : PTm n) (e : Fin n → ℕ)
     ‖readGaussian (evaluate (ConciseIPRA.PTm.app scheduledTableF ![q,J,k]) x) e -
       (character (termValue q e) hq).LFunction
         (readGaussian x e+(anchor (termValue J e) : ℂ))‖ ≤ (1/2 : ℝ)^(termValue k e) := by
-  letI : NeZero (termValue q e) := ⟨hq.ne_zero⟩
+  let : NeZero (termValue q e) := ⟨hq.ne_zero⟩
   rw [read_scheduled_program]
   exact computedApproximant_error _ _ _ hq hq₂ (by simpa only [add_sub_cancel_right] using hx)
 
@@ -96,7 +93,7 @@ scan for the same quadratic coefficient buffer. -/
 theorem read_scheduled_at_two_margin (q J k : PTm n) (e : Fin n → ℕ)
     (hq : Nat.Prime (termValue q e)) (hq₂ : termValue q e ≠ 2) (hk : 3 ≤ termValue k e) :
     1/8 ≤ ‖readGaussian (evaluate (scheduledTable q J k) (twoQuery J)) e‖ := by
-  letI : NeZero (termValue q e) := ⟨hq.ne_zero⟩
+  let : NeZero (termValue q e) := ⟨hq.ne_zero⟩
   rw [read_scheduled,read_twoQuery,sub_add_cancel]
   exact QuarticTaylorScheduledTable.read_scheduled_at_two_margin_of hk
     (computedApproximant_error _ _ _ hq hq₂ (QuarticTaylorScheduledTable.mem_inner_disk_two _))

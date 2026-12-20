@@ -1,5 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.Taylor.QuarticTaylorCoefficientTable
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.Taylor.QuarticTaylorTableReading
+import IPRADerivations.Analysis.Polynomials.Division.GaussianRationalSyntheticDivision
+import IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussianFiniteFolds
+import IPRADerivations.Analysis.Complex.GaussianGridRootBudget
 
 /-!
 # Descending Gaussian rows for a scheduled coefficient evaluator
@@ -16,22 +17,27 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (sequence entry sequence_decode sequence_length)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
+open LeanProofs.IPRA.Foundations.RealizerComposition (ap4 subst_ap4)
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue)
-open GaussianRationalHorner (canonical canonical_congr)
+open GaussianRationalHorner (canonical canonical_congr evaluate)
 open GaussianRationalSyntheticDivision (canonicalCoefficients)
-open StandardArithmetic (eval_eq eval_eq_single holds_lt eval_monus eval_succ)
+open StandardArithmetic (eval_eq_single holds_lt eval_monus eval_succ)
 open StandardGaussian (readGaussian readGaussian_subst)
 open StandardGaussianFiniteFolds (bufferPolynomial prefix_coefficient_inside prefix_coefficient_outside
-  read_eq_of_value_eq eval_numeral)
-open GaussianGridRootBudget (coeff_shifted_zero)
+  read_eq_of_value_eq eval_numeral read_evaluate)
+open GaussianGridRootBudget (coeff_shifted_zero eval_shifted_eq_eval_centered)
 open FiniteCauchyApproximation (shifted)
-open QuarticTaylorCoefficientTable (data)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
+/-- Fixed parameters shared by all rows of a descending coefficient sequence. -/
+def data (N q J s : PTm n) : PTm n := pairT (pairT N q) (pairT J s)
+
+ipra_subst data
+
 /-- The row of degree (N-1-i), evaluated by the supplied PR code. -/
 def row (F : PR 4) (N q J s i : PTm n) : PTm n :=
-  ConciseIPRA.PTm.app F ![q,J,s,monus N (succ i)]
+  ap4 F q J s (monus N (succ i))
 
 def body (F : PR 4) : PTm 2 :=
   let x := fstT (var 1)
@@ -40,21 +46,8 @@ def body (F : PR 4) : PTm 2 :=
 
 def table (F : PR 4) (N q J s : PTm n) : PTm n := sequence (body F) N (data N q J s)
 
-@[simp] theorem subst_row {r : ℕ} (σ : Fin n → PTm r) (F : PR 4) (N q J s i : PTm n) :
-    Syn.subst σ (row F N q J s i) =
-      row F (Syn.subst σ N) (Syn.subst σ q) (Syn.subst σ J) (Syn.subst σ s) (Syn.subst σ i) := by
-  unfold row
-  simp only [ConciseIPRA.PTm.subst_app]
-  congr 1
-  funext j
-  fin_cases j
-  · rfl
-  · rfl
-  · rfl
-  · change Syn.subst σ (monus N (succ i)) = monus (Syn.subst σ N) (succ (Syn.subst σ i))
-    rw [PTm.subst_monus,ConciseIPRA.PTm.subst_succ]
-
-ipra_subst table [QuarticTaylorCoefficientTable.subst_data]
+ipra_subst row [subst_ap4, PTm.subst_monus, ConciseIPRA.PTm.subst_succ]
+ipra_subst table
 
 theorem body_at (F : PR 4) (N q J s i : PTm n) : Γ ⊢[PRAAx]
     inst2 (body F) i (data N q J s) ≐ row F N q J s i := by
@@ -73,22 +66,36 @@ theorem lookup (F : PR 4) (N q J s i : PTm n) (hi : Γ ⊢[PRAAx] lt i N) :
     Γ ⊢[PRAAx] entry (table F N q J s) i ≐ row F N q J s i :=
   (sequence_decode (body F) hi).eqTrans (body_at F N q J s i)
 
+/-- Reversing a stored degree recovers the coefficient requested from the evaluator. -/
+theorem lookup_degree (F : PR 4) (N q J s j : PTm n) (hj : Γ ⊢[PRAAx] lt j N) :
+    Γ ⊢[PRAAx] entry (table F N q J s) (monus N (succ j)) ≐ ap4 F q J s j := by
+  let i := monus N (succ j)
+  have hs : Γ ⊢[PRAAx] succ i+j ≐ N :=
+    (AnalyticNumberTheory.Totatives.split_lt hj).eqSymm
+  have hi : Γ ⊢[PRAAx] lt i N :=
+    le_congr (.eqRefl _) hs (le_add_right (succ i) j)
+  have he : Γ ⊢[PRAAx] monus N (succ i) ≐ j :=
+    (congrMonus hs.eqSymm (.eqRefl _)).eqTrans (add_monus' _ _)
+  refine (lookup F N q J s i hi).eqTrans ?_
+  unfold row
+  ipra_congr (ap4 F (var 0) (var 1) (var 2) (var 3) : PTm 4)
+    with [.eqRefl _, .eqRefl _, .eqRefl _, he]
+
 /-- The encoder supplies canonical entries for every application of its PR function. -/
 def canonicalEvaluator (F : PR 4) : Prop :=
   ∀ {d : ℕ} {Δ : List (Fm PTm d)} (q J s j : PTm d),
     Δ ⊢[PRAAx] canonical (ConciseIPRA.PTm.app F ![q,J,s,j])
 
+theorem entry_canonical (F : PR 4) (hF : canonicalEvaluator F) (N q J s i : PTm n)
+    (hi : Γ ⊢[PRAAx] lt i N) : Γ ⊢[PRAAx] canonical (entry (table F N q J s) i) :=
+  canonical_congr (lookup F N q J s i hi) (hF q J s (monus N (succ i)))
+
 theorem table_canonical (F : PR 4) (hF : canonicalEvaluator F) (N q J s : PTm n) :
     Γ ⊢[PRAAx] canonicalCoefficients (table F N q J s) := by
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (length (Syn.shift (table F N q J s))) :: Γ.map Fm.shift
-  have h : Δ ⊢[PRAAx] lt (var 0) (length (Syn.shift (table F N q J s))) := Prf.hyp0
-  have hi : Δ ⊢[PRAAx] lt (var 0) (Syn.shift N) :=
-    lt_congr (.eqRefl _) (table_length F (Syn.shift N) (Syn.shift q) (Syn.shift J) (Syn.shift s))
-      (by simpa only [Syn.shift,subst_table] using h)
-  have hc := canonical_congr (lookup F (Syn.shift N) (Syn.shift q) (Syn.shift J) (Syn.shift s) (var 0) hi)
-    (hF (Δ := Δ) (Syn.shift q) (Syn.shift J) (Syn.shift s) (monus (Syn.shift N) (succ (var 0))))
-  simpa only [Δ,Syn.shift,subst_table] using hc
+  unfold canonicalCoefficients
+  ipra_enter [hi] using [subst_table]
+  exact entry_canonical F hF _ _ _ _ (var 0)
+    (lt_congr (.eqRefl _) (table_length F _ _ _ _) hi)
 
 theorem table_canonical_of_at (F : PR 4) (f : ∀ {d : ℕ}, PTm d → PTm d → PTm d → PTm d → PTm d)
     (hat : ∀ {d : ℕ} {Δ : List (Fm PTm d)} (q J s j : PTm d),
@@ -102,24 +109,24 @@ theorem table_canonical_of_at (F : PR 4) (f : ∀ {d : ℕ}, PTm d → PTm d →
 noncomputable def readCoefficient (F : PR 4) (q J s j : ℕ) : ℂ :=
   readGaussian (ConciseIPRA.PTm.app F ![var 0,var 1,var 2,var 3]) ![q,J,s,j]
 
+/-- Read a coefficient applied to arbitrary terms in the current environment. -/
+theorem read_app (F : PR 4) (q J s j : PTm n) (e : Fin n → ℕ) :
+    readGaussian (ConciseIPRA.PTm.app F ![q,J,s,j]) e =
+      readCoefficient F (termValue q e) (termValue J e) (termValue s e) (termValue j e) := by
+  let σ : Fin 4 → PTm n := ![q,J,s,j]
+  have h := readGaussian_subst (ap4 F (var 0) (var 1) (var 2) (var 3)) σ e
+  have he : (fun i => termValue (σ i) e) =
+      ![termValue q e,termValue J e,termValue s e,termValue j e] := by
+    funext i
+    fin_cases i <;> rfl
+  rw [subst_ap4,he] at h
+  exact h
+
 theorem read_row (F : PR 4) (N q J s i : PTm n) (e : Fin n → ℕ) :
     readGaussian (row F N q J s i) e =
       readCoefficient F (termValue q e) (termValue J e) (termValue s e)
         (termValue N e-(termValue i e+1)) := by
-  let v : PTm 4 := ConciseIPRA.PTm.app F ![var 0,var 1,var 2,var 3]
-  let σ : Fin 4 → PTm n := ![q,J,s,monus N (succ i)]
-  have hv : Syn.subst σ v = row F N q J s i := by
-    unfold v row
-    simp only [ConciseIPRA.PTm.subst_app]
-    congr 1
-    funext j
-    fin_cases j <;> change Syn.subst σ (var _) = _ <;> rw [Syn.subst_var] <;> rfl
-  rw [← hv,readGaussian_subst]
-  unfold readCoefficient
-  change readGaussian v _ = readGaussian v _
-  congr 1
-  funext t
-  fin_cases t <;> simp [σ,eval_monus,eval_succ]
+  rw [row,ap4,read_app,eval_monus,eval_succ]
 
 theorem read_entry (F : PR 4) (N q J s i : PTm n) (e : Fin n → ℕ) (hi : termValue i e < termValue N e) :
     readGaussian (entry (table F N q J s) i) e =
@@ -137,13 +144,21 @@ theorem bufferPolynomial_eq (F : PR 4) (N q J s : PTm n) (e : Fin n → ℕ) :
   unfold bufferPolynomial
   rw [StandardArithmetic.eval_eq e (table_length F N q J s),coeff_shifted_zero]
   by_cases hj : j < termValue N e
-  · rw [if_pos hj,prefix_coefficient_inside _ _ _ _ hj]
+  · rw [ite_eq_left hj,prefix_coefficient_inside _ _ _ _ hj]
     have hindex : termValue (num (termValue N e-1-j)) e < termValue N e := by
       rw [eval_numeral]
       omega
     rw [read_entry _ _ _ _ _ _ e hindex,eval_numeral]
     congr 1
     omega
-  · rw [if_neg hj,prefix_coefficient_outside _ _ _ _ (Nat.le_of_not_gt hj)]
+  · rw [ite_eq_right hj,prefix_coefficient_outside _ _ _ _ (Nat.le_of_not_gt hj)]
+
+/-- Reading the Horner result at a centered argument agrees with evaluating
+the shifted polynomial in the original coordinate. -/
+theorem read_evaluation (c : ℂ) (F : PR 4) (N q J s x : PTm n) (e : Fin n → ℕ) :
+    readGaussian (evaluate (table F N q J s) x) e =
+      (shifted (readCoefficient F (termValue q e) (termValue J e) (termValue s e))
+        c (termValue N e)).eval (readGaussian x e + c) := by
+  rw [read_evaluate,bufferPolynomial_eq,eval_shifted_eq_eval_centered _ c,add_sub_cancel_right]
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.GaussianTaylorRows
