@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassSplitWeakMatrix
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianSplitNeighborIntegrality
 import IPRADerivations.Analysis.Polynomials.Coefficients.Norms.GaussianCoefficientNormOrder
 
 /-!
@@ -18,13 +18,9 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
-open GaussianRationalHorner (qmul ofGaussian)
+open GaussianRationalHorner (qmul)
 open GaussianRationalSyntheticDivision (qone qmul_congr subst_qone)
 open GaussianRationalPowerAlgebra (qmul_commutative commute_nested)
-open GaussianRationalNaturalScale (naturalPoint)
-open ComplexLogarithmRemainder (oneCode)
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open SpreadNeighborTraceForm (pull subst_pull)
 open SpreadCodedPAdicIntegrality
 open SpreadCodedLatticeGeometry
 
@@ -35,7 +31,7 @@ open GaussianRationalMetric (qsub)
 open GaussianRationalSyntheticDivision (qsub_congr qone_canonical)
 open GaussianReciprocalHorner (qmul_one_right)
 open GaussianCoefficientNormOrder (qsub_self)
-open SpreadCodedTowerHenselSeed (qmul_naturalPoint_ofGaussian_oneCode)
+open GaussianRealPoints (qmul_naturalPoint_ofGaussian_oneCode)
 
 def fixed (k i j : PTm n) : Fm PTm n :=
   (lt i k ⋏ middle k j) ⋎ (middle k i ⋏ lt j k) ⋎ (le (k+k) i ⋏ le (k+k) j)

@@ -17,14 +17,14 @@ pullback, including when either block or the tail is empty. -/
 set_option autoImplicit false
 set_option maxHeartbeats 800000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadCodedSplitNeighborDeterminant
+namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH
 
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open GaussianPolynomialDeterminantTerms (cell)
 open GaussianPositiveRealArithmetic (positive positive_congr)
-open GaussianRationalConjugation (point_congr point_one)
+open GaussianRationalConjugation (point point_congr point_one)
 open GaussianRationalFiniteProduct (qprod offset_at product_congr_bounded product_index_congr product_split)
 open GaussianRationalHorner (qzero qmul ofGaussian)
 open GaussianRationalNaturalScale (naturalPoint)
@@ -40,8 +40,8 @@ open GaussianScalarTriangularDeterminant
 open GaussianTranslatedNonconstant (recode_congr recode_eq)
 open SpreadCodedKroneckerDeterminant (detDisc)
 open SpreadCodedLatticeGeometry
-  (diagSplit diagSplit_at subst_diagSplit splitDiagEntry_eq splitDiagEntry_ne
-   splitDiagVal_lt splitDiagVal_mid splitDiagVal_tail splitNeighborForm coded_split_neighbor)
+  (diagSplit diagSplit_at subst_diagSplit splitDiagEntry_eq splitDiagEntry_ne splitDiagVal_lt
+   splitDiagVal_mid splitDiagVal_tail splitNeighborForm)
 open SpreadCodedMatrixAlgebra (same_refl)
 open SpreadCodedPAdicIntegrality (matIntegral)
 open SpreadMatrixTrace (same)
@@ -50,6 +50,8 @@ open SpreadNeighborTraceForm (pull)
 open SpreadOrthogonalProjector (adjoint)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
+
+namespace SpreadCodedSplitNeighborDeterminant
 
 private theorem off_diagonal_body_at (k i D : PTm n) :
     Γ ⊢[PRAAx] inst2 (offB diagonalBody) i (pairT k D) ≐ cell D (k + i) (k + i) := by
@@ -147,6 +149,41 @@ theorem coded_split_neighbor_detDisc (p k G N : PTm n)
         detDisc G N :=
   detDisc_of_scalarDet_eq _ G N (coded_split_neighbor_det p k G N hp hk)
 
+end SpreadCodedSplitNeighborDeterminant
+
+namespace SpreadNeighborSplitWeak
+
+open SpreadCodedSplitNeighborDeterminant
+
+/-- The weak split hypothesis suffices in the same package as the determinant laws. -/
+theorem package {p k G N : PTm n}
+    (hp : Γ ⊢[PRAAx] prime p) (hk : Γ ⊢[PRAAx] le (k+k) N)
+    (h : Γ ⊢[PRAAx] adapted p k G N)
+    (hs : Γ ⊢[PRAAx] same (adjoint G N N) G N N) :
+    let G' := scaled p k G N
+    Γ ⊢[PRAAx] matIntegral p G' N N ⋏ same (adjoint G' N N) G' N N ⋏
+      scalarDet G' N ≐ scalarDet G N ⋏ detDisc G' N ≐ detDisc G N := by
+  have h1 := le_trans (le_succ_self one) hp.andE₁
+  exact ipra_and [integral hp h, self_adjoint_pull _ hs,
+    coded_split_neighbor_det p k G N h1 hk, coded_split_neighbor_detDisc p k G N h1 hk]
+
+theorem determinant {p k K U N : PTm n}
+    (hp : Γ ⊢[PRAAx] prime p) (hk : Γ ⊢[PRAAx] le (k+k) N)
+    (hu : Γ ⊢[PRAAx] qmul (point (scalarDet U N)) (scalarDet U N) ≐ qone) :
+    let G' := scaled p k (pull K U N) N
+    Γ ⊢[PRAAx] scalarDet G' N ≐ scalarDet K N ⋏ detDisc G' N ≐ detDisc K N := by
+  have h1 := le_trans (le_succ_self one) hp.andE₁
+  have hd := ipra_chain [coded_split_neighbor_det p k (pull K U N) N h1 hk,
+    coded_isometry_det_eq_of_unit_norm K _ U N (same_refl _ _ _) hu]
+  exact .andI hd (detDisc_of_scalarDet_eq _ _ N hd)
+
+#print axioms package
+#print axioms determinant
+
+end SpreadNeighborSplitWeak
+
+namespace SpreadCodedSplitNeighborDeterminant
+
 theorem coded_split_neighbor_package (p k G N : PTm n)
     (hp : Γ ⊢[PRAAx] prime p)
     (hk : Γ ⊢[PRAAx] le (k + k) N)
@@ -158,10 +195,8 @@ theorem coded_split_neighbor_package (p k G N : PTm n)
       matIntegral p G' N N ⋏
       (same (adjoint G' N N) G' N N ⋏
        (scalarDet G' N ≐ scalarDet G N ⋏
-        detDisc G' N ≐ detDisc G N)) := by
-  have hp1 : Γ ⊢[PRAAx] le one p := le_trans (le_succ_self one) hp.andE₁
-  exact ipra_and [coded_split_neighbor hp hForm, self_adjoint_pull _ hSA,
-    coded_split_neighbor_det p k G N hp1 hk, coded_split_neighbor_detDisc p k G N hp1 hk]
+        detDisc G' N ≐ detDisc G N)) :=
+  SpreadNeighborSplitWeak.package hp hk (SpreadNeighborSplitWeak.of_split_neighbor hForm) hSA
 
 theorem coded_split_neighbor_det_positive (p k G N : PTm n)
     (hp : Γ ⊢[PRAAx] le one p)
@@ -192,4 +227,6 @@ theorem coded_split_neighbor_discriminant_coprime (p k G N r : PTm n)
 #print axioms coded_split_neighbor_package
 #print axioms coded_split_neighbor_det_positive
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadCodedSplitNeighborDeterminant
+end SpreadCodedSplitNeighborDeterminant
+
+end LeanProofs.IPRA.AnalyticNumberTheory.GRH

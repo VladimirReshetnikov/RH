@@ -1,12 +1,9 @@
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianSplitNeighborIntegrality
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianMatrixQuotient
-import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianIntegerCells
-import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.GaussianPrimeScaling
-import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianMatrixValuation
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianPositiveRealArithmetic
 import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianRationalNormSquareTransport
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.QSumTactics
 import IPRADerivations.Analysis.Polynomials.RootFinding.Reconstruction.RootProducts.GaussianRationalFiniteRoots
-import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.Totatives
 
 /-!
 # Coded Lattice Geometry, Two-Form Commutation, and Split Diagonal Neighbors
@@ -17,7 +14,7 @@ Develops variable-rank `N` coded lattice geometry tools on top of `SpreadCodedMa
    isometric entries above a zero Gram diagonal (`coded_isometry_zero_of_zero_diag`).
 2. Commutation of trace-form operators preserving two bilinear forms `(G, H)` (`coded_commute_of_two_forms`)
    and algebraic closure under products, sums, differences, and scalar multiples (`coded_trace_family_commute`).
-3. Diagonal split neighbor matrices `diagSplit a b d k N` and entrywise `p`-integrality under
+3. Imports diagonal split neighbor matrices `diagSplit a b d k N` and entrywise `p`-integrality under
    block `p`-divisibility for split Kneser `p`-neighbors (`coded_split_neighbor`).
 -/
 
@@ -28,10 +25,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadCodedLatticeGeometry
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Algebra.CubeRootTwo (sg)
-open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
-open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
-open LeanProofs.IPRA.AnalyticNumberTheory.Totatives (sg_lt sg_le)
 open RationalSupMetric (numeratorOf denominatorOf)
 open RationalNormalForm (denominator_positive positive_integer_cancel)
 open RationalRepresentations (represents_self)
@@ -39,22 +32,18 @@ open RationalGaussianEmbedding (embed embed_negative scalar_recode_represents)
 open GaussianPositiveRealArithmetic (positive positive_congr positive_add positive_sum
   positiveTerms positive_term natural_representation numerator)
 open GaussianRationalNormSquareTransport (actual_squared_norm)
-open GaussianRationalHorner
-  (qzero qadd qmul canonical canonical_congr ofGaussian subst_qzero subst_qadd subst_qmul)
-open GaussianRationalSyntheticDivision (qone qzero_canonical qzero_add
-  qadd_congr qmul_congr qsub_congr qmul_zero_left qmul_zero_right subst_qone)
+open GaussianRationalHorner (qzero qadd qmul subst_qzero subst_qadd subst_qmul)
+open GaussianRationalSyntheticDivision (qone qzero_add qadd_congr qmul_congr qsub_congr subst_qone)
 open GaussianRationalMetric (qnegative qnegative_canonical qsub qnormSq qnormSq_represents)
-open GaussianRationalConjugation (point point_congr point_zero point_one subst_point)
+open GaussianRationalConjugation (point subst_point)
 open GaussianRationalPowerAlgebra (qmul_commutative)
-open GaussianRationalNaturalScale (naturalPoint)
-open GaussianTranslatedNonconstant (recode recode_eq recode_canonical recode_represents subst_recode)
+open GaussianTranslatedNonconstant (recode recode_canonical recode_represents subst_recode)
 open GaussianRationalL1 (rawGaussian rawDen raw_represents raw_den_positive)
 open GaussianRationalFiniteRoots (canonical_zero_of_represented_norm_zero)
-open ComplexLogarithmRemainder (oneCode normSq)
+open ComplexLogarithmRemainder (normSq)
 open GaussianDominantPairAlgebra (scalar_representation_cross)
 open LeanProofs.IPRA.Analysis.QSumTactics (qsum_split_of_le)
-open GaussianRationalFiberVandermonde (table table_lookup subst_table)
-open GaussianRationalLagrangeCardinals (delta_equal delta_unequal)
+open GaussianRationalLagrangeCardinals (delta_equal)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalRightMapRank (rightMap right_map_cell subst_rightMap)
 open GaussianRationalMatrixFiniteSums (scalarData scalarBody scalar_body_at subst_scalarData)
@@ -63,14 +52,10 @@ open SpreadOrthogonalProjector (adjoint gram adjoint_at subst_adjoint)
 open SpreadMatrixTrace (same row chain pre post flip read assoc star reverse_product subst_same)
 open SpreadNeighborTraceForm (pull subst_pull)
 open SpreadCodedMatrixAlgebra
-  (matAdd matSub matScale matId matAdd_congr matSub_congr matScale_congr matId_at matScale_at
-   rightMap_canonical canonicalCells canonicalRow canonical_at canonical_of_same same_refl rightMap_id_left
-   rightMap_id_left_at rightMap_id_right_at rightMap_scale_left rightMap_scale_right rightMap_add_left
-   rightMap_add_right rightMap_sub_left rightMap_sub_right adjoint_id matScale_one subst_matId
-   subst_matScale subst_matAdd subst_matSub subst_canonicalCells subst_canonicalRow)
-open SpreadCodedPAdicIntegrality
-  (qDivisible qIntegral matDivisible matIntegral qDivisible_congr qDivisible_congr_exp qDivisible_mono
-   qIntegral_qone qDivisible_qmul subst_qIntegral subst_qDivisible subst_matDivisible subst_matIntegral)
+  (matAdd matSub matScale matId matAdd_congr matSub_congr matScale_congr matId_at rightMap_canonical
+   canonicalCells canonical_of_same same_refl rightMap_id_left rightMap_scale_left rightMap_scale_right
+   rightMap_add_left rightMap_add_right rightMap_sub_left rightMap_sub_right adjoint_id matScale_one
+   subst_matId subst_matScale subst_matAdd subst_matSub subst_canonicalCells)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -336,420 +321,8 @@ theorem coded_trace_family_commute {A G H₁ H₂ U V N : PTm n} (c₁ c₂ : PT
   exact .andI (commute_rightMap hc1 hc2)
     (commute_matAdd (commute_matScale c₁ hc1) (commute_matScale c₂ hc2))
 
-/-! ## Diagonal Split Neighbor Matrices and Block `p`-Integrality -/
-
-def splitDiagVal (a b d k i : PTm n) : PTm n :=
-  RationalArithmetic.select (sg (monus k i))
-    (RationalArithmetic.select (sg (monus (k + k) i)) d b) a
-
-def splitDiagEntry (a b d k i j : PTm n) : PTm n :=
-  RationalArithmetic.select (eqb i j) qzero (splitDiagVal a b d k i)
-
-ipra_subst splitDiagVal
-ipra_subst splitDiagEntry [subst_splitDiagVal, subst_qzero]
-
-private def diagSplitBody : PTm 3 :=
-  splitDiagEntry (fstT (var 2)) (fstT (sndT (var 2))) (fstT (sndT (sndT (var 2))))
-    (sndT (sndT (sndT (var 2)))) (var 0) (var 1)
-
-def diagSplit (a b d k N : PTm n) : PTm n :=
-  table diagSplitBody N N (pairT a (pairT b (pairT d k)))
-
-ipra_subst diagSplit [subst_table, subst_pairT]
-
-theorem diagSplit_at (a b d k N i j : PTm n)
-    (hi : Γ ⊢[PRAAx] lt i N) (hj : Γ ⊢[PRAAx] lt j N) :
-    Γ ⊢[PRAAx] cell (diagSplit a b d k N) i j ≐ splitDiagEntry a b d k i j := by
-  refine (table_lookup diagSplitBody N N (pairT a (pairT b (pairT d k))) i j hi hj).eqTrans ?_
-  simp only [diagSplitBody, subst_splitDiagEntry, subst_fstT, subst_sndT, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
-  ipra_congr (splitDiagEntry (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) : PTm 6)
-    with [fst_pair a _, (congrFst (snd_pair a _)).eqTrans (fst_pair b _),
-      (congrFst ((congrSnd (snd_pair a _)).eqTrans (snd_pair b _))).eqTrans (fst_pair d k),
-      (congrSnd ((congrSnd (snd_pair a _)).eqTrans (snd_pair b _))).eqTrans (snd_pair d k),
-      .eqRefl i, .eqRefl j] using [subst_splitDiagEntry]
-
-theorem splitDiagVal_lt (a b d k i : PTm n) (h : Γ ⊢[PRAAx] lt i k) :
-    Γ ⊢[PRAAx] splitDiagVal a b d k i ≐ a :=
-  RationalArithmetic.select_one _ _ _ (sg_lt h)
-
-theorem splitDiagVal_mid (a b d k i : PTm n) (h1 : Γ ⊢[PRAAx] le k i)
-    (h2 : Γ ⊢[PRAAx] lt i (k + k)) :
-    Γ ⊢[PRAAx] splitDiagVal a b d k i ≐ b :=
-  (RationalArithmetic.select_zero _ _ _ (sg_le h1)).eqTrans
-    (RationalArithmetic.select_one _ _ _ (sg_lt h2))
-
-theorem splitDiagVal_tail (a b d k i : PTm n) (h : Γ ⊢[PRAAx] le (k + k) i) :
-    Γ ⊢[PRAAx] splitDiagVal a b d k i ≐ d :=
-  (RationalArithmetic.select_zero _ _ _ (sg_le (le_trans (le_add_right k k) h))).eqTrans
-    (RationalArithmetic.select_zero _ _ _ (sg_le h))
-
-theorem splitDiagVal_canonical {a b d : PTm n} (ha : Γ ⊢[PRAAx] canonical a)
-    (hb : Γ ⊢[PRAAx] canonical b) (hd : Γ ⊢[PRAAx] canonical d) (k i : PTm n) :
-    Γ ⊢[PRAAx] canonical (splitDiagVal a b d k i) := by
-  refine .orE (lt_or_le i k) (canonical_congr (splitDiagVal_lt _ _ _ _ _ Prf.hyp0) ha.wk) ?_
-  refine .orE (lt_or_le i (k + k))
-    (canonical_congr (splitDiagVal_mid _ _ _ _ _ Prf.hyp0.wk Prf.hyp0) hb.wk.wk)
-    (canonical_congr (splitDiagVal_tail _ _ _ _ _ Prf.hyp0) hd.wk.wk)
-
-theorem splitDiagVal_congr_args {a a' b b' d d' : PTm n}
-    (ha : Γ ⊢[PRAAx] a ≐ a') (hb : Γ ⊢[PRAAx] b ≐ b') (hd : Γ ⊢[PRAAx] d ≐ d') (k i : PTm n) :
-    Γ ⊢[PRAAx] splitDiagVal a b d k i ≐ splitDiagVal a' b' d' k i := by
-  ipra_congr (splitDiagVal (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
-    with [ha, hb, hd, .eqRefl k, .eqRefl i] using [subst_splitDiagVal]
-
-private theorem splitDiagVal_congr_idx (a b d k : PTm n) {i j : PTm n}
-    (h : Γ ⊢[PRAAx] i ≐ j) :
-    Γ ⊢[PRAAx] splitDiagVal a b d k i ≐ splitDiagVal a b d k j := by
-  ipra_congr (splitDiagVal (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
-    with [.eqRefl a, .eqRefl b, .eqRefl d, .eqRefl k, h] using [subst_splitDiagVal]
-
-theorem splitDiagEntry_eq (a b d k i j : PTm n) (h : Γ ⊢[PRAAx] i ≐ j) :
-    Γ ⊢[PRAAx] splitDiagEntry a b d k i j ≐ splitDiagVal a b d k i :=
-  RationalArithmetic.select_one _ _ _ (eqb_of_eq h)
-
-theorem splitDiagEntry_ne (a b d k i j : PTm n) (h : Γ ⊢[PRAAx] neg (i ≐ j)) :
-    Γ ⊢[PRAAx] splitDiagEntry a b d k i j ≐ qzero :=
-  RationalArithmetic.select_zero _ _ _ (eqb_of_ne h)
-
-theorem diagSplit_canonical {a b d : PTm n} (ha : Γ ⊢[PRAAx] canonical a)
-    (hb : Γ ⊢[PRAAx] canonical b) (hd : Γ ⊢[PRAAx] canonical d) (k N : PTm n) :
-    Γ ⊢[PRAAx] canonicalCells (diagSplit a b d k N) N N := by
-  unfold canonicalCells canonicalRow
-  ipra_enter [hi, hj] with [ha, hb, hd] using [subst_diagSplit]
-  refine canonical_congr (diagSplit_at _ _ _ _ _ _ _ hi hj) ?_
-  refine .orE (eq_or_ne (var 1) (var 0)) ?_ ?_
-  · exact canonical_congr (splitDiagEntry_eq _ _ _ _ _ _ Prf.hyp0)
-      (splitDiagVal_canonical ha.wk hb.wk hd.wk _ _)
-  · exact canonical_congr (splitDiagEntry_ne _ _ _ _ _ _ Prf.hyp0) qzero_canonical
-
-section IntegralScaling
-
-open GaussianIntegerCell (isIntCell subst_isIntCell isIntCell_congr isIntCell_qzero)
-open GaussianIntegerCells (integerCells integerRow)
-open GaussianRationalNaturalScale (natural_point_mul)
-open GaussianPrimeScaling (point_naturalPoint)
-open SpreadCodedMatrixAlgebra (adjoint_scale matScale_mul)
-
-/-- Scale both factors of a rectangular matrix product by natural numbers. -/
-theorem rightMap_scale_natural (p q A B M N K : PTm n) :
-    Γ ⊢[PRAAx] same (rightMap (matScale (naturalPoint p) A M N)
-        (matScale (naturalPoint q) B N K) M N K)
-      (matScale (naturalPoint (p*q)) (rightMap A B M N K) M K) M K :=
-  chain (rightMap_scale_left (naturalPoint p) A (matScale (naturalPoint q) B N K) M N K)
-    (chain (matScale_congr (.eqRefl _) (rightMap_scale_right _ _ _ _ _ _))
-      (chain (matScale_mul (naturalPoint p) (naturalPoint q) (rightMap A B M N K) M K)
-        (matScale_congr (natural_point_mul p q) (same_refl _ _ _))))
-
-theorem pull_scale_natural (G X N c : PTm n) :
-    let z := naturalPoint c
-    Γ ⊢[PRAAx] same (pull G (matScale z X N N) N)
-      (matScale (naturalPoint (c*c)) (pull G X N) N N) N N := by
-  intro z
-  have adj := chain (Γ := Γ) (adjoint_scale z X N N)
-    (matScale_congr (point_naturalPoint c) (same_refl _ _ _))
-  exact chain (post (rightMap G (matScale z X N N) N N N) N adj)
-    (chain (pre _ N (rightMap_scale_right z G X N N N))
-      (rightMap_scale_natural c c (adjoint X N N) (rightMap G X N N N) N N N))
-
-/-- To clear a split diagonal, it suffices to clear its three possible values. -/
-theorem integerCells_scale_diagSplit {c a b d : PTm n} (k N : PTm n)
-    (x : Γ ⊢[PRAAx] isIntCell (qmul c a)) (y : Γ ⊢[PRAAx] isIntCell (qmul c b))
-    (z : Γ ⊢[PRAAx] isIntCell (qmul c d)) :
-    Γ ⊢[PRAAx] integerCells (matScale c (diagSplit a b d k N) N N) N := by
-  unfold integerCells integerRow
-  ipra_enter [hi, hj] with [x, y, z] using [subst_matScale, subst_diagSplit,
-    subst_isIntCell, subst_qmul, subst_cell]
-  let w := Syn.shift (Syn.shift k)
-  refine isIntCell_congr (matScale_at _ _ _ _ _ _ hi hj).eqSymm ?_
-  refine isIntCell_congr (qmul_congr (.eqRefl _) (diagSplit_at _ _ _ _ _ _ _ hi hj)).eqSymm ?_
-  refine .orE (eq_or_ne (var 1) (var 0)) ?_ ?_
-  · refine isIntCell_congr (qmul_congr (.eqRefl _)
-      (splitDiagEntry_eq _ _ _ _ _ _ Prf.hyp0)).eqSymm ?_
-    refine .orE (lt_or_le (var 1) w) ?_ (.orE (lt_or_le (var 1) (w+w)) ?_ ?_)
-    · exact isIntCell_congr (qmul_congr (.eqRefl _) (splitDiagVal_lt _ _ _ _ _ Prf.hyp0)).eqSymm x.wk.wk
-    · exact isIntCell_congr (qmul_congr (.eqRefl _)
-        (splitDiagVal_mid _ _ _ _ _ Prf.hyp1 Prf.hyp0)).eqSymm y.wk.wk.wk
-    · exact isIntCell_congr (qmul_congr (.eqRefl _)
-        (splitDiagVal_tail _ _ _ _ _ Prf.hyp0)).eqSymm z.wk.wk.wk
-  · exact isIntCell_congr ((qmul_congr (.eqRefl _)
-      (splitDiagEntry_ne _ _ _ _ _ _ Prf.hyp0)).eqTrans (qmul_zero_right _)).eqSymm isIntCell_qzero
-
-#print axioms pull_scale_natural
-#print axioms integerCells_scale_diagSplit
-
-end IntegralScaling
-
-theorem adjoint_diagSplit (a b d k N : PTm n) :
-    Γ ⊢[PRAAx]
-      same (adjoint (diagSplit a b d k N) N N)
-        (diagSplit (point a) (point b) (point d) k N) N N := by
-  unfold same row
-  ipra_enter [hi, hj] using [subst_adjoint, subst_diagSplit, subst_point]
-  refine (adjoint_at _ _ _ _ _ hj hi).eqTrans
-    ((point_congr (diagSplit_at _ _ _ _ _ _ _ hj hi)).eqTrans
-      (Prf.eqTrans ?_ (diagSplit_at _ _ _ _ _ _ _ hi hj).eqSymm))
-  refine .orE (eq_or_ne (var 0) (var 1)) ?_ ?_
-  · refine (point_congr (splitDiagEntry_eq _ _ _ _ _ _ Prf.hyp0)).eqTrans ?_
-    refine .eqTrans ?_ (splitDiagEntry_eq _ _ _ _ _ _ Prf.hyp0.eqSymm).eqSymm
-    refine .orE (lt_or_le (var 1) (Syn.shift (Syn.shift k))) ?_ ?_
-    · refine ((point_congr (splitDiagVal_lt _ _ _ _ _
-        (lt_congr Prf.hyp0.wk.eqSymm (.eqRefl _) Prf.hyp0))).eqTrans ?_).eqTrans
-        (splitDiagVal_lt _ _ _ _ _ Prf.hyp0).eqSymm
-      exact .eqRefl _
-    · refine .orE (lt_or_le (var 1) (Syn.shift (Syn.shift k) + Syn.shift (Syn.shift k))) ?_ ?_
-      · exact ((point_congr (splitDiagVal_mid _ _ _ _ _
-          (le_congr (.eqRefl _) Prf.hyp0.wk.wk.eqSymm Prf.hyp0.wk)
-          (lt_congr Prf.hyp0.wk.wk.eqSymm (.eqRefl _) Prf.hyp0))).eqTrans
-          (splitDiagVal_mid _ _ _ _ _ Prf.hyp0.wk Prf.hyp0).eqSymm)
-      · exact ((point_congr (splitDiagVal_tail _ _ _ _ _
-          (le_congr (.eqRefl _) Prf.hyp0.wk.wk.eqSymm Prf.hyp0))).eqTrans
-          (splitDiagVal_tail _ _ _ _ _ Prf.hyp0).eqSymm)
-  · exact (point_congr (splitDiagEntry_ne _ _ _ _ _ _ Prf.hyp0)).eqTrans
-      (point_zero.eqTrans
-        (splitDiagEntry_ne _ _ _ _ _ _ (.impI (.impE Prf.hyp0.wk Prf.hyp0.eqSymm))).eqSymm)
-
-private theorem qmul_one_right_of_qmul (w x : PTm n) :
-    Γ ⊢[PRAAx] qmul (qmul w x) qone ≐ qmul w x := by
-  ipra_gauss_eq
-
-private theorem qmul_one_left_of_qmul (w x : PTm n) :
-    Γ ⊢[PRAAx] qmul qone (qmul w x) ≐ qmul w x := by
-  ipra_gauss_eq
-
-theorem rightMap_diagSplit_left_at (a b d k X N i j : PTm n)
-    (hi : Γ ⊢[PRAAx] lt i N) (hj : Γ ⊢[PRAAx] lt j N) :
-    Γ ⊢[PRAAx]
-      cell (rightMap (diagSplit a b d k N) X N N N) i j ≐
-        qmul (splitDiagVal a b d k i) (cell X i j) := by
-  let D := diagSplit a b d k N
-  let wi := splitDiagVal a b d k i
-  let X' := matScale wi X N N
-  have h1 := right_map_cell D X N N N i j hi hj
-  have h2 := right_map_cell (matId N) X' N N N i j hi hj
-  have hEqSum : Γ ⊢[PRAAx]
-      GaussianRationalFiniteSum.sum scalarBody N (scalarData D X i j) ≐
-        GaussianRationalFiniteSum.sum scalarBody N (scalarData (matId N) X' i j) := by
-    refine GaussianRationalFiniteSum.sum_congr_bounded scalarBody scalarBody N
-      (scalarData D X i j) (scalarData (matId N) X' i j) ?_
-    unfold GaussianRationalFiniteSum.termsEqual
-    dsimp only [D, X', wi]
-    ipra_enter [ht] with [hi, hj] using [subst_scalarData, subst_diagSplit, subst_matId,
-      subst_matScale, subst_splitDiagVal]
-    let a' := Syn.shift a
-    let b' := Syn.shift b
-    let d' := Syn.shift d
-    let k' := Syn.shift k
-    let N' := Syn.shift N
-    refine (scalar_body_at _ _ _ _ (var 0)).eqTrans
-      (Prf.eqTrans ?_ (scalar_body_at _ _ _ _ (var 0)).eqSymm)
-    refine .orE (eq_or_ne (var 0) (Syn.shift i)) ?_ ?_
-    · have hcD := (diagSplit_at a' b' d' k' N' (Syn.shift i) (var 0) hi.wk ht.wk).eqTrans
-        (splitDiagEntry_eq a' b' d' k' (Syn.shift i) (var 0) Prf.hyp0.eqSymm)
-      have hcId := (matId_at N' (Syn.shift i) (var 0) hi.wk ht.wk).eqTrans
-        (delta_equal _ _ Prf.hyp0.eqSymm)
-      have hcX' := matScale_at (splitDiagVal a' b' d' k' (Syn.shift i))
-        (Syn.shift X) N' N' (var 0) (Syn.shift j)
-        (ht.wk (ψ := var 0 ≐ Syn.shift i)) (hj.wk (ψ := var 0 ≐ Syn.shift i))
-      exact (qmul_congr hcD (.eqRefl _)).eqTrans
-        ((qmul_one_left_of_qmul _ _).eqSymm.eqTrans (qmul_congr hcId.eqSymm hcX'.eqSymm))
-    · have hne : (neg (var 0 ≐ Syn.shift i) :: lt (var 0) N' :: Γ.map Fm.shift) ⊢[PRAAx]
-          neg (Syn.shift i ≐ var 0) := Order.ne_symm Prf.hyp0
-      have hcD := (diagSplit_at a' b' d' k' N' (Syn.shift i) (var 0) hi.wk ht.wk).eqTrans
-        (splitDiagEntry_ne a' b' d' k' (Syn.shift i) (var 0) hne)
-      have hcId := (matId_at N' (Syn.shift i) (var 0) hi.wk ht.wk).eqTrans
-        (delta_unequal _ _ hne)
-      exact (qmul_congr hcD (.eqRefl _)).eqTrans
-        ((qmul_zero_left _).eqTrans ((qmul_zero_left _).eqSymm.eqTrans (qmul_congr hcId.eqSymm (.eqRefl _))))
-  have hId := (rightMap_id_left_at X' N N i j hi hj).eqTrans
-    ((recode_eq _ (canonical_at (SpreadCodedMatrixAlgebra.matScale_canonical wi X N N) hi hj)).eqTrans
-      (matScale_at wi X N N i j hi hj))
-  exact (h1.eqTrans (hEqSum.eqTrans h2.eqSymm)).eqTrans hId
-
-theorem rightMap_diagSplit_right_at (a b d k X N i j : PTm n)
-    (hi : Γ ⊢[PRAAx] lt i N) (hj : Γ ⊢[PRAAx] lt j N) :
-    Γ ⊢[PRAAx]
-      cell (rightMap X (diagSplit a b d k N) N N N) i j ≐
-        qmul (cell X i j) (splitDiagVal a b d k j) := by
-  let D := diagSplit a b d k N
-  let wj := splitDiagVal a b d k j
-  let X' := matScale wj X N N
-  have h1 := right_map_cell X D N N N i j hi hj
-  have h2 := right_map_cell X' (matId N) N N N i j hi hj
-  have hEqSum : Γ ⊢[PRAAx]
-      GaussianRationalFiniteSum.sum scalarBody N (scalarData X D i j) ≐
-        GaussianRationalFiniteSum.sum scalarBody N (scalarData X' (matId N) i j) := by
-    refine GaussianRationalFiniteSum.sum_congr_bounded scalarBody scalarBody N
-      (scalarData X D i j) (scalarData X' (matId N) i j) ?_
-    unfold GaussianRationalFiniteSum.termsEqual
-    dsimp only [D, X', wj]
-    ipra_enter [ht] with [hi, hj] using [subst_scalarData, subst_diagSplit, subst_matId,
-      subst_matScale, subst_splitDiagVal]
-    let a' := Syn.shift a
-    let b' := Syn.shift b
-    let d' := Syn.shift d
-    let k' := Syn.shift k
-    let N' := Syn.shift N
-    refine (scalar_body_at _ _ _ _ (var 0)).eqTrans
-      (Prf.eqTrans ?_ (scalar_body_at _ _ _ _ (var 0)).eqSymm)
-    refine .orE (eq_or_ne (var 0) (Syn.shift j)) ?_ ?_
-    · have hcD := (diagSplit_at a' b' d' k' N' (var 0) (Syn.shift j) ht.wk hj.wk).eqTrans
-        ((splitDiagEntry_eq a' b' d' k' (var 0) (Syn.shift j) Prf.hyp0).eqTrans
-          (splitDiagVal_congr_idx a' b' d' k' Prf.hyp0))
-      have hcId := (matId_at N' (var 0) (Syn.shift j) ht.wk hj.wk).eqTrans
-        (delta_equal _ _ Prf.hyp0)
-      have hcX' := matScale_at (splitDiagVal a' b' d' k' (Syn.shift j))
-        (Syn.shift X) N' N' (Syn.shift i) (var 0)
-        (hi.wk (ψ := var 0 ≐ Syn.shift j)) (ht.wk (ψ := var 0 ≐ Syn.shift j))
-      exact (qmul_congr (.eqRefl _) hcD).eqTrans
-        ((qmul_commutative _ _).eqTrans
-          ((qmul_one_right_of_qmul _ _).eqSymm.eqTrans (qmul_congr hcX'.eqSymm hcId.eqSymm)))
-    · have hcD := (diagSplit_at a' b' d' k' N' (var 0) (Syn.shift j) ht.wk hj.wk).eqTrans
-        (splitDiagEntry_ne a' b' d' k' (var 0) (Syn.shift j) Prf.hyp0)
-      have hcId := (matId_at N' (var 0) (Syn.shift j) ht.wk hj.wk).eqTrans
-        (delta_unequal _ _ Prf.hyp0)
-      exact (qmul_congr (.eqRefl _) hcD).eqTrans
-        ((qmul_zero_right _).eqTrans
-          ((qmul_zero_right _).eqSymm.eqTrans (qmul_congr (.eqRefl _) hcId.eqSymm)))
-  have hId := (rightMap_id_right_at X' N N i j hi hj).eqTrans
-    ((recode_eq _ (canonical_at (SpreadCodedMatrixAlgebra.matScale_canonical wj X N N) hi hj)).eqTrans
-      ((matScale_at wj X N N i j hi hj).eqTrans (qmul_commutative _ _)))
-  exact (h1.eqTrans (hEqSum.eqTrans h2.eqSymm)).eqTrans hId
-
-theorem pull_diagSplit_at {G a b d k N i j : PTm n}
-    (ha : Γ ⊢[PRAAx] point a ≐ a) (hb : Γ ⊢[PRAAx] point b ≐ b)
-    (hd : Γ ⊢[PRAAx] point d ≐ d)
-    (hi : Γ ⊢[PRAAx] lt i N) (hj : Γ ⊢[PRAAx] lt j N) :
-    Γ ⊢[PRAAx]
-      cell (pull G (diagSplit a b d k N) N) i j ≐
-        qmul (splitDiagVal a b d k i) (qmul (cell G i j) (splitDiagVal a b d k j)) := by
-  let D := diagSplit a b d k N
-  have hAdj := read (post (rightMap G D N N N) N (adjoint_diagSplit a b d k N)) hi hj
-  have hLeft := rightMap_diagSplit_left_at (point a) (point b) (point d) k (rightMap G D N N N) N i j hi hj
-  have hVal := splitDiagVal_congr_args ha hb hd k i
-  have hRight := rightMap_diagSplit_right_at a b d k G N i j hi hj
-  exact (hAdj.eqTrans hLeft).eqTrans (qmul_congr hVal hRight)
-
-/-! ## Prime Scaling and Split `p`-Neighbor Block Integrality -/
-
-export GaussianPrimeScaling (qDivisible_mul_inv_prime qDivisible_naturalPoint_prime qDivisible_mul_prime)
-open GaussianPrimeScaling (point_naturalPoint point_ofGaussian_oneCode)
-
-def splitBlockRow (p k G N i : PTm n) : Fm PTm n :=
-  .all (lt (var 0) (Syn.shift N) ⟶
-    (qIntegral (Syn.shift p) (cell (Syn.shift G) (Syn.shift i) (var 0)) ⋏
-     (((le (Syn.shift k) (Syn.shift i) ⋏ lt (Syn.shift i) (Syn.shift k + Syn.shift k)) ⟶
-        qDivisible (Syn.shift p) one (cell (Syn.shift G) (Syn.shift i) (var 0))) ⋏
-      (((le (Syn.shift k) (var 0) ⋏ lt (var 0) (Syn.shift k + Syn.shift k)) ⟶
-        qDivisible (Syn.shift p) one (cell (Syn.shift G) (Syn.shift i) (var 0))) ⋏
-       ((le (Syn.shift k) (Syn.shift i) ⋏ lt (Syn.shift i) (Syn.shift k + Syn.shift k)) ⟶
-        (le (Syn.shift k) (var 0) ⋏ lt (var 0) (Syn.shift k + Syn.shift k)) ⟶
-        qDivisible (Syn.shift p) two (cell (Syn.shift G) (Syn.shift i) (var 0)))))))
-
-def splitNeighborForm (p k G N : PTm n) : Fm PTm n :=
-  .all (lt (var 0) (Syn.shift N) ⟶
-    splitBlockRow (Syn.shift p) (Syn.shift k) (Syn.shift G) (Syn.shift N) (var 0))
-
-ipra_subst splitBlockRow [Syn.subst_shift, Syn.shift_subst, subst_qIntegral, subst_qDivisible, subst_cell]
-ipra_subst splitNeighborForm [Syn.subst_shift, Syn.shift_subst, subst_splitBlockRow]
-
-private theorem splitBlockRow_at {p k G N i j : PTm n}
-    (h : Γ ⊢[PRAAx] splitNeighborForm p k G N)
-    (hi : Γ ⊢[PRAAx] lt i N) (hj : Γ ⊢[PRAAx] lt j N) :
-    Γ ⊢[PRAAx]
-      qIntegral p (cell G i j) ⋏
-      (((le k i ⋏ lt i (k + k)) ⟶ qDivisible p one (cell G i j)) ⋏
-       (((le k j ⋏ lt j (k + k)) ⟶ qDivisible p one (cell G i j)) ⋏
-        ((le k i ⋏ lt i (k + k)) ⟶ (le k j ⋏ lt j (k + k)) ⟶ qDivisible p two (cell G i j)))) := by
-  have r : Γ ⊢[PRAAx] splitBlockRow p k G N i := by
-    ipra_elim h at i with [hi] using [splitNeighborForm, subst_splitBlockRow]
-  ipra_elim r at j with [hj] using [splitBlockRow, subst_qIntegral, subst_qDivisible, subst_cell]
-
-theorem coded_split_neighbor {p k G N : PTm n} (hp : Γ ⊢[PRAAx] prime p)
-    (hG : Γ ⊢[PRAAx] splitNeighborForm p k G N) :
-    Γ ⊢[PRAAx]
-      matIntegral p (pull G (diagSplit (naturalPoint p) (ofGaussian oneCode p) qone k N) N) N N := by
-  unfold matIntegral matDivisible SpreadCodedPAdicIntegrality.matDivisibleRow
-  ipra_enter [hi, hj] with [hp, hG]
-    using [subst_prime, subst_splitNeighborForm, subst_pull, subst_diagSplit,
-      GaussianRationalNaturalScale.subst_naturalPoint, subst_qone]
-  let p' := Syn.shift (Syn.shift p)
-  let k' := Syn.shift (Syn.shift k)
-  let G' := Syn.shift (Syn.shift G)
-  let a' := naturalPoint p'
-  let b' := ofGaussian oneCode p'
-  let d' := (qone : PTm (n + 1 + 1))
-  let g := cell G' (var 1) (var 0)
-  have hBlk := splitBlockRow_at hG hi hj
-  let Δ := lt (var 0) (Syn.shift (Syn.shift N)) :: lt (var 1) (Syn.shift (Syn.shift N)) ::
-    Γ.map (Fm.shift ∘ Fm.shift)
-  have hPull := pull_diagSplit_at (G := G') (k := k')
-    (point_naturalPoint p')
-    (point_ofGaussian_oneCode (le_trans (le_succ_self one) hp.andE₁))
-    point_one hi hj
-  have hMidMulY : Δ ⊢[PRAAx]
-      qIntegral p' (qmul g (splitDiagVal a' b' d' k' (var 0))) ⋏
-      ((le k' (var 1) ⋏ lt (var 1) (k' + k')) ⟶
-        qDivisible p' one (qmul g (splitDiagVal a' b' d' k' (var 0)))) := by
-    refine .orE (lt_or_le (var 0) k') ?_ ?_
-    · have hw : (lt (var 0) k' :: Δ) ⊢[PRAAx] splitDiagVal a' b' d' k' (var 0) ≐ a' :=
-        splitDiagVal_lt a' b' d' k' (var 0) Prf.hyp0
-      have hMul1 := (qmul_congr (.eqRefl g) hw).eqTrans (qmul_commutative g a')
-      refine .andI
-        (qDivisible_congr _ _ hMul1.eqSymm
-          (qDivisible_mono hp.wk (zero_le one) (qDivisible_mul_prime hp.wk hBlk.andE₁.wk)))
-        (.impI (qDivisible_congr _ _ hMul1.eqSymm.wk
-          (qDivisible_mono hp.wk.wk (le_succ_self one)
-            (qDivisible_mul_prime hp.wk.wk (.impE hBlk.andE₂.andE₁.wk.wk Prf.hyp0)))))
-    · refine .orE (lt_or_le (var 0) (k' + k')) ?_ ?_
-      · have hRangeJ : (lt (var 0) (k' + k') :: le k' (var 0) :: Δ) ⊢[PRAAx]
-            le k' (var 0) ⋏ lt (var 0) (k' + k') := .andI Prf.hyp1 Prf.hyp0
-        have hw : (lt (var 0) (k' + k') :: le k' (var 0) :: Δ) ⊢[PRAAx]
-            splitDiagVal a' b' d' k' (var 0) ≐ b' :=
-          splitDiagVal_mid a' b' d' k' (var 0) Prf.hyp1 Prf.hyp0
-        have hMul2 := (qmul_congr (.eqRefl g) hw).eqTrans (qmul_commutative g b')
-        have hIntY := qDivisible_mul_inv_prime hp.wk.wk (.impE hBlk.andE₂.andE₂.andE₁.wk.wk hRangeJ)
-        refine .andI (qDivisible_congr _ _ hMul2.eqSymm hIntY) (.impI ?_)
-        have hDiv2 := Prf.impE (Prf.impE hBlk.andE₂.andE₂.andE₂.wk.wk.wk Prf.hyp0) hRangeJ.wk
-        exact qDivisible_congr _ _ hMul2.eqSymm.wk (qDivisible_mul_inv_prime hp.wk.wk.wk hDiv2)
-      · have hw : (le (k' + k') (var 0) :: le k' (var 0) :: Δ) ⊢[PRAAx]
-            splitDiagVal a' b' d' k' (var 0) ≐ d' :=
-          splitDiagVal_tail a' b' d' k' (var 0) Prf.hyp0
-        have hMul3 := qmul_congr (.eqRefl g) hw
-        refine .andI
-          (qDivisible_congr _ _ hMul3.eqSymm
-            (qDivisible_congr_exp p' _ (add_zero zero)
-              (qDivisible_qmul hp.wk.wk hBlk.andE₁.wk.wk (qIntegral_qone p' hp.wk.wk))))
-          (.impI (qDivisible_congr _ _ hMul3.eqSymm.wk
-            (qDivisible_congr_exp p' _ (add_zero one)
-              (qDivisible_qmul hp.wk.wk.wk (.impE hBlk.andE₂.andE₁.wk.wk.wk Prf.hyp0)
-                (qIntegral_qone p' hp.wk.wk.wk)))))
-  let m := qmul g (splitDiagVal a' b' d' k' (var 0))
-  refine qDivisible_congr _ _ hPull.eqSymm ?_
-  refine .orE (lt_or_le (var 1) k') ?_ ?_
-  · have hw : (lt (var 1) k' :: Δ) ⊢[PRAAx] splitDiagVal a' b' d' k' (var 1) ≐ a' :=
-      splitDiagVal_lt a' b' d' k' (var 1) Prf.hyp0
-    have hMul := qmul_congr hw (.eqRefl m)
-    exact qDivisible_congr _ _ hMul.eqSymm
-      (qDivisible_mono hp.wk (zero_le one) (qDivisible_mul_prime hp.wk hMidMulY.andE₁.wk))
-  · refine .orE (lt_or_le (var 1) (k' + k')) ?_ ?_
-    · have hw : (lt (var 1) (k' + k') :: le k' (var 1) :: Δ) ⊢[PRAAx]
-          splitDiagVal a' b' d' k' (var 1) ≐ b' :=
-        splitDiagVal_mid a' b' d' k' (var 1) Prf.hyp1 Prf.hyp0
-      have hMul := qmul_congr hw (.eqRefl m)
-      exact qDivisible_congr _ _ hMul.eqSymm
-        (qDivisible_mul_inv_prime hp.wk.wk (.impE hMidMulY.andE₂.wk.wk (.andI Prf.hyp1 Prf.hyp0)))
-    · have hw : (le (k' + k') (var 1) :: le k' (var 1) :: Δ) ⊢[PRAAx]
-          splitDiagVal a' b' d' k' (var 1) ≐ d' :=
-        splitDiagVal_tail a' b' d' k' (var 1) Prf.hyp0
-      have hMul := qmul_congr hw (.eqRefl m)
-      exact qDivisible_congr _ _ hMul.eqSymm
-        (qDivisible_congr_exp p' _ (add_zero zero)
-          (qDivisible_qmul hp.wk.wk (qIntegral_qone p' hp.wk.wk) hMidMulY.andE₁.wk.wk))
-
 #print axioms coded_gram_entry_bound
 #print axioms coded_isometry_zero_of_zero_diag
 #print axioms coded_commute_of_two_forms
-#print axioms coded_split_neighbor
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadCodedLatticeGeometry

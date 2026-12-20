@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassSplitWeakSupport
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianSplitNeighborSupport
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassSplitWeakTower
 
 /-!
@@ -17,11 +17,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
-open GaussianRationalHorner (qmul ofGaussian)
-open GaussianRationalSyntheticDivision (qone qmul_congr subst_qone)
-open GaussianRationalPowerAlgebra (qmul_commutative commute_nested)
-open GaussianRationalNaturalScale (naturalPoint)
-open ComplexLogarithmRemainder (oneCode)
+open GaussianRationalSyntheticDivision (subst_qone)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open SpreadNeighborTraceForm (pull subst_pull)
 open SpreadCodedPAdicIntegrality

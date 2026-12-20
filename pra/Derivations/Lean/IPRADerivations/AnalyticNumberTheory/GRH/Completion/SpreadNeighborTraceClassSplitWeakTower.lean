@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassSplitWeakMatrix
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianSplitNeighborIntegrality
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadCodedSplitNeighborDeterminant
 
 /-!
@@ -18,12 +18,8 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
-open GaussianRationalHorner (qmul ofGaussian)
-open GaussianRationalSyntheticDivision (qone qmul_congr subst_qone)
-open GaussianRationalPowerAlgebra (qmul_commutative commute_nested)
-open GaussianRationalNaturalScale (naturalPoint)
-open ComplexLogarithmRemainder (oneCode)
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
+open GaussianRationalHorner (qmul)
+open GaussianRationalSyntheticDivision (qone subst_qone)
 open SpreadNeighborTraceForm (pull subst_pull)
 open SpreadCodedPAdicIntegrality
 open SpreadCodedLatticeGeometry
@@ -39,31 +35,7 @@ open SpreadCodedTowerHenselSeed (towerLatticeInv henselLiftOfApprox
   tower_conductor_hensel_at_precision_of_room)
 open SpreadCodedCyclotomicGramInverse (towerLattice ordinary_tower_discriminant_coprime_of_room)
 open SpreadNeighborPullAdjoint (self_adjoint_pull)
-open SpreadOrthogonalProjector (adjoint)
-open SpreadMatrixTrace (same chain pre flip)
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
-
-/-- The weak split hypothesis suffices in the same package as the determinant laws. -/
-theorem package {p k G N : PTm n}
-    (hp : Γ ⊢[PRAAx] prime p) (hk : Γ ⊢[PRAAx] le (k+k) N)
-    (h : Γ ⊢[PRAAx] adapted p k G N)
-    (hs : Γ ⊢[PRAAx] same (adjoint G N N) G N N) :
-    let G' := scaled p k G N
-    Γ ⊢[PRAAx] matIntegral p G' N N ⋏ same (adjoint G' N N) G' N N ⋏
-      scalarDet G' N ≐ scalarDet G N ⋏ detDisc G' N ≐ detDisc G N := by
-  have h1 := le_trans (le_succ_self one) hp.andE₁
-  exact .andI (integral hp h) (.andI (self_adjoint_pull _ hs)
-    (.andI (coded_split_neighbor_det p k G N h1 hk) (coded_split_neighbor_detDisc p k G N h1 hk)))
-
-theorem determinant {p k K U N : PTm n}
-    (hp : Γ ⊢[PRAAx] prime p) (hk : Γ ⊢[PRAAx] le (k+k) N)
-    (hu : Γ ⊢[PRAAx] qmul (point (scalarDet U N)) (scalarDet U N) ≐ qone) :
-    let G' := scaled p k (pull K U N) N
-    Γ ⊢[PRAAx] scalarDet G' N ≐ scalarDet K N ⋏ detDisc G' N ≐ detDisc K N := by
-  have hd := (coded_split_neighbor_det p k (pull K U N) N
-      (le_trans (le_succ_self one) hp.andE₁) hk).eqTrans
-    (coded_isometry_det_eq_of_unit_norm K _ U N (same_refl _ _ _) hu)
-  exact .andI hd (detDisc_of_scalarDet_eq _ _ N hd)
 
 def modulus (s e : PTm n) := num 18480 * (num 3 * pw (num 3) e * pw two s)
 def width (s e : PTm n) := two * phi (modulus s e)
@@ -102,7 +74,6 @@ theorem tower_lift (s e U p k m F r : PTm n)
   exact .andI hint (tower_conductor_hensel_at_precision_of_room s e p m (neighbor s e U p k) F r
     hp hm room (self_adjoint_pull _ hG) hc hf seed)
 
-#print axioms package
 #print axioms tower_determinant
 #print axioms tower_lift
 
