@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixQuotient
 import IPRADerivations.Core.OffsetOrder
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockSchur
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalKroneckerProduct
@@ -58,88 +59,63 @@ open GaussianRationalRowIndependence (transpose subst_transpose transpose_lookup
 open RationalRowSpanGaussianEmbedding (matrix subst_matrix matrix_lookup)
 open GaussianRationalMatrixFiniteSums
   (scalarDot subst_scalarDot scalarBody scalarData subst_scalarData scalar_body_at)
-open GaussianRationalHorner (qzero qadd qmul subst_qzero canonical)
-open GaussianRationalSyntheticDivision (qmul_congr qzero_canonical qmul_zero_left qmul_zero_right)
-open GaussianRationalPowerAlgebra (qmul_commutative)
-open GaussianRationalFiniteSum (sum subst_sum sum_congr_bounded)
+open GaussianRationalHorner (qzero qmul subst_qzero canonical)
+open GaussianRationalSyntheticDivision (qmul_congr)
+open GaussianRationalFiniteSum (sum subst_sum)
 open RationalGaussianEmbedding
-  (scalarZero scalarOne embed subst_embed subst_scalarZero subst_scalarOne
-    embed_congr embed_equal embed_eq_iff embed_zero embed_one embed_multiply embed_canonical)
+  (scalarZero scalarOne embed subst_embed subst_scalarZero subst_scalarOne embed_congr embed_equal
+   embed_eq_iff embed_zero embed_multiply embed_canonical)
 open RationalGaussianRealPart (embedBody embed_sum)
 open GaussianRationalFubini (rowBody columnBody row_entry column_entry)
-open RationalFiniteFubini (row column rowSumBody columnSumBody row_sum_at column_sum_at fubini)
+open RationalFiniteFubini (row column rowSumBody columnSumBody row_sum_at column_sum_at)
 open RationalFiniteSum (term sum_ext subst_term termwiseEq)
 open RationalSumLinearity (scaledBody scaledSum scaled_term sum_homogeneous)
 open RationalSumSingle (supportedAt sum_value)
 open RationalArithmetic
   (add multiply negative recode subst_add subst_multiply subst_negative subst_recode
     recode_guard recode_equal)
-open RationalAlgebra
-  (add_congr multiply_congr negative_congr add_commutative add_associative
-    multiply_commutative multiply_associative multiply_add multiply_negative negative_involution)
-open RationalArgmin (rationalEq subst_rationalEq rationalEq_congr)
+open RationalAlgebra (add_congr multiply_congr multiply_commutative multiply_associative multiply_add)
+open RationalArgmin (rationalEq subst_rationalEq)
 open RationalDivision
-  (divide subtract subst_subtract rationalEq_of_eq rationalEq_refl rationalEq_symm
-    rationalEq_trans rationalEq_recode recode_eq_of_rationalEq
-    rationalEq_add_congr rationalEq_multiply_congr rationalEq_negative_congr
-    add_zero_left add_zero_right subtract_self
-    multiply_zero_left positive_nonzero
-    rationalEq_multiply_zero_right rationalEq_multiply_one_left rationalEq_multiply_one_right)
-open RationalNormalForm (wellFormed subst_wellFormed normalize_well_formed normalize_fixed_point)
-open RationalLocalExceptional
-  (matMul_add_right matMul_add_left matNeg_eq_scaleMat matMul_neg_left matMul_neg_right
-    scaleMat_add scaleMat_neg matInv_unique)
+  (subst_subtract rationalEq_of_eq rationalEq_refl rationalEq_symm rationalEq_trans rationalEq_recode
+   rationalEq_multiply_congr multiply_zero_left rationalEq_multiply_zero_right rationalEq_multiply_one_left
+   rationalEq_multiply_one_right)
+open RationalNormalForm (wellFormed subst_wellFormed normalize_well_formed)
+open RationalLocalExceptional (matMul_add_left matNeg_eq_scaleMat matInv_unique)
 open RationalLocalInversion
-  (scaleMat subst_scaleMat scaleMat_at scaleMat_congr_matEq scaleMat_mul_left scaleMat_mul_right
-    scaleMat_scaleMat scaleMat_one determinant_scaleMat)
-open RationalLocalOptimalCarry (transpose_congr_matEq transpose_transpose transpose_matMul)
-open RationalLocalDefect (matEq_subMat matMul_subMat_rows matMul_subMat_cols)
+  (scaleMat subst_scaleMat scaleMat_at scaleMat_congr_matEq scaleMat_mul_right scaleMat_one
+   determinant_scaleMat)
+open RationalLocalOptimalCarry (transpose_congr_matEq transpose_matMul)
+open RationalLocalDefect (matEq_subMat matMul_subMat_cols)
 open RationalMatrixAlgebra
-  (isEq subst_isEq condVal subst_condVal isEq_of_eq isEq_of_ne condVal_one condVal_zero
-    cell_congr identityMat subst_identityMat identityMat_at identityMat_diag identityMat_off
-    diagMat subst_diagMat diagMat_at diagMat_diag diagMat_off
-    matMul_diag_left matMul_diag_right
-    matEq matEq_intro matEq_at matEq_refl matEq_symm matEq_trans matEq_of_eq matEq_congr subst_matEq
-    matMul subst_matMul matMul_cell_embedding matMul_congr matEq_matMul matMul_congr_left matMul_congr_right
-    matMul_assoc matMul_id_left matMul_id_right qsum_single_term subst_up_shift
-    determinant_congr determinant_congr_matEq determinant_matMul determinant_identityMat
-    matEq_matMul_product)
+  (isEq subst_isEq condVal subst_condVal isEq_of_eq isEq_of_ne condVal_one condVal_zero cell_congr
+   identityMat subst_identityMat identityMat_diag identityMat_off diagMat subst_diagMat matEq matEq_intro
+   matEq_at matEq_refl matEq_symm matEq_trans matEq_of_eq subst_matEq matMul subst_matMul
+   matMul_cell_embedding matMul_congr matEq_matMul matMul_congr_left matMul_congr_right matMul_assoc
+   matMul_id_left matMul_id_right qsum_single_term subst_up_shift determinant_congr_matEq determinant_matMul
+   determinant_identityMat matEq_matMul_product)
 open RationalBlockMatrices (subMat subst_subMat subMat_at)
 open RationalBlockTriangular
-  (zeroMat subst_zeroMat zeroMat_at matNeg subst_matNeg matNeg_at matNeg_congr_matEq
-    matAdd subst_matAdd matAdd_at matAdd_congr_matEq
-    matAdd_zero_left matAdd_zero_right matAdd_neg_cancel matAdd_comm matAdd_assoc
-    matMul_zero_left matMul_zero_right transpose_zeroMat transpose_identityMat
-    determinant_transpose)
+  (zeroMat subst_zeroMat zeroMat_at matNeg subst_matNeg matAdd subst_matAdd matAdd_at matAdd_congr_matEq
+   matMul_zero_left matMul_zero_right transpose_identityMat)
 open RationalDeterminantGramMatrix
   (gramMatrix subst_gramMatrix determinant_gram)
 open RationalPositiveDefiniteInverse
-  (ratInv subst_ratInv ratInv_mul_right ratInv_mul_left ratInv_nonzero_det ratInv_congr_matEq
-    ratInv_transpose ratInv_symmetric ratInv_matMul symmetric_to_matEq_transpose
-    symmetric_of_matEq_transpose)
+  (ratInv subst_ratInv ratInv_mul_right ratInv_mul_left ratInv_congr_matEq symmetric_to_matEq_transpose
+   symmetric_of_matEq_transpose)
 open RationalSymmetricFactorization (symmetric subst_symmetric)
 open RationalMatrixTraceAndProjectors
-  (matSub subst_matSub matSub_at matSub_congr_matEq matMul_sub_left matMul_sub_right
-    transpose_matAdd transpose_matNeg transpose_matSub transpose_scaleMat
-    matTrace subst_matTrace matTrace_congr matTrace_well_formed matTrace_congr_matEq
-    matTrace_zero matTrace_id matTrace_add matTrace_scale matTrace_neg matTrace_sub
-    matTrace_transpose matTrace_mul_cyclic metricGram subst_metricGram)
-open RationalMetricTraceInequalities
-  (rectMetricAdjoint subst_rectMetricAdjoint rectMetricAdjoint_congr_matEq)
+  (matSub subst_matSub matTrace subst_matTrace matTrace_congr matTrace_congr_matEq matTrace_zero matTrace_id
+   matTrace_add matTrace_scale matTrace_neg matTrace_mul_cyclic metricGram subst_metricGram)
+open RationalMetricTraceInequalities (rectMetricAdjoint subst_rectMetricAdjoint)
 open RationalKroneckerProduct
-  (matKron subst_matKron matKron_at matKron_read matKron_congr_matEq matKron_id
-    matKron_scale_left matKron_scale_right matKron_add_left matKron_add_right
-    transpose_matKron matMul_matKron metricGram_matKron gramMatrix_matKron
-    determinant_matKron_id_left determinant_matKron_id_right determinant_matKron
-    val_determinant_matKron nonzero_determinant_matKron ratInv_matKron
-    determinant_zero lt_factor_right kron_lt_mul kron_quo_lt)
+  (matKron subst_matKron matKron_congr_matEq matKron_id matMul_matKron gramMatrix_matKron
+   determinant_matKron_id_left determinant_matKron ratInv_matKron)
 open RationalBlockSchur
-  (blk subst_blk blk_congr blk_at blk_congr_matEq matEq_of_blk
-    blk_zeroMat blk_identityMat_diag blk_identityMat_off blk_matAdd blk_matNeg blk_matSub
-    blk_scaleMat blk_transpose blk_matKron blkMulData subst_blkMulData blkMulBody blkMulBody_at
-    blk_matMul_cell determinant_zeroMat)
+  (blk subst_blk blk_at matEq_of_blk blk_transpose blk_matKron blkMulData subst_blkMulData blkMulBody
+   blkMulBody_at blk_matMul_cell determinant_zeroMat)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
-open RationalScalarPowerGaussianEmbedding (power subst_power power_zero power_succ)
+open RationalScalarPowerGaussianEmbedding (power subst_power)
 open RationalPrimeValuation
   (nonzero subst_nonzero value subst_value congr_value value_multiply nonzero_power)
 open RationalPrimeValuationOrder (nonzero_of_rationalEq)
@@ -2405,31 +2381,8 @@ theorem basisTraceGram_adjoint_regRep (E u C h x : PTm n) (hS : Γ ⊢[PRAAx] is
     have step1 : Δ ⊢[PRAAx] matEq
         (matMul C₂ (matMul (matMul LCj (matMul Lx (entry E₂ i) h₂ h₂ h₂) h₂ h₂ h₂) C₂ h₂ h₂ h₂) h₂ h₂ h₂)
         (matMul (entry E₂ j) (matMul Lxs LCi h₂ h₂ h₂) h₂ h₂ h₂) h₂ h₂ := by
-      let X := matMul (matMul Lx (entry E₂ i) h₂ h₂ h₂) C₂ h₂ h₂ h₂
-      let EiC := matMul (entry E₂ i) C₂ h₂ h₂ h₂
-      let EjC := matMul (entry E₂ j) C₂ h₂ h₂ h₂
-      have s1 := matMul_congr_right (Γ := Δ) C₂ h₂ h₂ h₂
-        (matMul_assoc LCj (matMul Lx (entry E₂ i) h₂ h₂ h₂) C₂ h₂ h₂ h₂ h₂)
-      have s2 := matMul_congr_right (Γ := Δ) C₂ h₂ h₂ h₂ (matMul_congr_left X h₂ h₂ h₂ (matEq_symm hCj))
-      have s3 := matMul_congr_right (Γ := Δ) C₂ h₂ h₂ h₂ (matMul_assoc C₂ EjC X h₂ h₂ h₂ h₂)
-      have s4 := matEq_symm (matMul_assoc (Γ := Δ) C₂ C₂ (matMul EjC X h₂ h₂ h₂) h₂ h₂ h₂ h₂)
-      have s5 := matMul_congr_left (Γ := Δ) (matMul EjC X h₂ h₂ h₂) h₂ h₂ h₂ hC2
-      have s6 := matMul_id_left (Γ := Δ) (matMul EjC X h₂ h₂ h₂) h₂ h₂
-      have s7 := matMul_assoc (Γ := Δ) (entry E₂ j) C₂ X h₂ h₂ h₂ h₂
-      have t1 : Δ ⊢[PRAAx] matEq (matMul C₂ X h₂ h₂ h₂) (matMul Lxs LCi h₂ h₂ h₂) h₂ h₂ := by
-        have m1 := matMul_assoc (Γ := Δ) Lx (entry E₂ i) C₂ h₂ h₂ h₂ h₂
-        have m2 := matMul_congr_right (Γ := Δ) Lx h₂ h₂ h₂ (matEq_symm (matMul_id_left EiC h₂ h₂))
-        have m3 := matMul_congr_right (Γ := Δ) Lx h₂ h₂ h₂ (matMul_congr_left EiC h₂ h₂ h₂ (matEq_symm hC2))
-        have m4 := matMul_congr_right (Γ := Δ) Lx h₂ h₂ h₂ (matMul_assoc C₂ C₂ EiC h₂ h₂ h₂ h₂)
-        have m5 := matEq_symm (matMul_assoc (Γ := Δ) Lx C₂ (matMul C₂ EiC h₂ h₂ h₂) h₂ h₂ h₂ h₂)
-        have f1 := matMul_congr_right C₂ h₂ h₂ h₂
-          (matEq_trans m1 (matEq_trans m2 (matEq_trans m3 (matEq_trans m4 m5))))
-        have f2 := matEq_symm (matMul_assoc (Γ := Δ) C₂ (matMul Lx C₂ h₂ h₂ h₂)
-          (matMul C₂ EiC h₂ h₂ h₂) h₂ h₂ h₂ h₂)
-        have f3 := matEq_matMul (matEq_symm hStar) hCi
-        exact matEq_trans f1 (matEq_trans f2 f3)
-      have comb1 := matEq_trans s1 (matEq_trans s2 (matEq_trans s3 (matEq_trans s4 (matEq_trans s5 (matEq_trans s6 s7)))))
-      exact matEq_trans comb1 (matMul_congr_right (entry E₂ j) h₂ h₂ h₂ t1)
+      dsimp only [LCj, LCi, Lx, Lxs]
+      ipra_mat_mul [matEq_symm hCj, matEq_symm hCi, hStar, hC2]
     have step2 := (matTrace_congr_matEq step1).eqTrans
       ((matTrace_congr_matEq (matEq_symm (matMul_assoc (Γ := Δ) (entry E₂ j) Lxs LCi h₂ h₂ h₂ h₂))).eqTrans
         ((matTrace_mul_cyclic (Γ := Δ) (matMul (entry E₂ j) Lxs h₂ h₂ h₂) LCi h₂ h₂).eqTrans

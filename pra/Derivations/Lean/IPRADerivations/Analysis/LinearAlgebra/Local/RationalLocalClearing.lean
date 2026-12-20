@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixQuotient
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalInversion
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalDeterminantPrimeFloor
 import IPRADerivations.Core.EvalTactics
@@ -36,28 +37,26 @@ open RationalAlgebra (multiply_congr multiply_commutative)
 open RationalArgmin (rationalEq subst_rationalEq)
 open RationalArithmetic (multiply multiply_guard)
 open RationalPrimeSumFloor (floor_of_equal)
-open RationalDeterminantPrimeIntegral (integral subst_integral integral_multiply determinant_integral
-  denominator_valuation_zero)
+open RationalDeterminantPrimeIntegral (integral subst_integral integral_multiply determinant_integral)
 open RationalDivision (reciprocal reciprocal_guard reciprocal_congr rationalEq_of_eq
   rationalEq_symm rationalEq_trans multiply_eq_zero_left multiply_eq_zero_right)
-open RationalMatrixAlgebra (isLt condVal condVal_one condVal_zero subst_isLt subst_condVal
-  cell_congr matEq matEq_symm matEq_trans matMul matMul_congr_left matMul_congr_right matMul_assoc
-  matMul_id_left matMul_id_right matMul_cell_single matMul_cell_zero matMul_diag_left
-  matMul_diag_right subst_matMul wellFormedRect_at wellFormedRect_matMul integralRect
-  integralRectRow integralRect_at integralRect_congr_matEq integralRect_matMul
-  integralRect_diagMat integralMatrix_of_integralRect integral_congr integral_zero
-  integral_of_rationalEq subst_integralRect diagMat subst_diagMat diagMat_diag diagMat_off
-  identityMat unimodular_det_unit determinant_congr_matEq determinant_matMul
-  determinant_identityMat)
+open RationalMatrixAlgebra
+  (isLt condVal condVal_one condVal_zero subst_isLt subst_condVal cell_congr matEq matEq_symm matEq_trans
+   matMul matMul_congr_left matMul_congr_right matMul_assoc matMul_id_left matMul_id_right
+   matMul_cell_single matMul_cell_zero matMul_diag_left matMul_diag_right subst_matMul wellFormedRect_at
+   wellFormedRect_matMul integralRect integralRectRow integralRect_at integralRect_congr_matEq
+   integralRect_matMul integralRect_diagMat integralMatrix_of_integralRect integral_congr integral_zero
+   integral_of_rationalEq subst_integralRect diagMat subst_diagMat diagMat_diag identityMat
+   unimodular_det_unit determinant_congr_matEq determinant_matMul determinant_identityMat)
 open RationalPrimeIntegralSum (integral_of_nonnegative)
 open RationalPrimeValuation (nonzero value ratio subst_ratio value_ratio congr_value value_multiply)
 open RationalPrimeValuationOrder (clearExp subst_clearExp clearExp_integral
   atLeast_clearExp_of_integral_mul integral_divide_of_le value_one value_reciprocal zle_refl
   zle_congr atLeast_multiply_integral atLeast_congr_bound nonzero_of_rationalEq)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
-open RationalLocalSmith (minNat subst_minNat minNat_le_left minNat_le_right minNat_eq_or isDiagMat
-  isDiagMat_diagMat diagValSum subst_diagValSum toZ_diagValSum_zero toZ_diagValSum_succ
-  nonzero_or_rationalEq_zero nonzero_multiply_iff determinant_diag_val)
+open RationalLocalSmith
+  (minNat subst_minNat minNat_le_left minNat_le_right minNat_eq_or isDiagMat isDiagMat_diagMat diagValSum
+   subst_diagValSum toZ_diagValSum_zero toZ_diagValSum_succ nonzero_multiply_iff determinant_diag_val)
 open RationalLocalInversion (diagInvVec diagInvVec_at diagInvMat subst_diagInvMat
   ratSmithL ratSmithLinv ratSmithR ratSmithRinv ratSmithS
   subst_ratSmithL subst_ratSmithLinv subst_ratSmithR subst_ratSmithRinv subst_ratSmithS
@@ -607,11 +606,8 @@ theorem colClearMat_universal_factor (p A U M N K : PTm n) (hp : Γ ⊢[PRAAx] p
     Γ ⊢[PRAAx] integralRect p Q N K ⋏ matEq U (matMul (colClearMat p A M N) Q N N K) N K := by
   intro Q
   let L := ratSmithL p A M N
-  let R := ratSmithR p A M N
   let Rinv := ratSmithRinv p A M N
   let S := ratSmithS p A M N
-  let W := clearDiagMat p A M N N
-  let Winv := clearDiagInvMat p A M N N
   let X := matMul Rinv U N N K
   have hLInt := (rat_local_smith_unimodular_left p A M N hp).andE₁
   have hRinvInt : Γ ⊢[PRAAx] integralRect p Rinv N N :=
@@ -620,14 +616,8 @@ theorem colClearMat_universal_factor (p A U M N K : PTm n) (hp : Γ ⊢[PRAAx] p
   have hWW := clearDiagMat_mul_inv_right p A M N N hp
   have hfac := rat_local_smith_factorization p A M N hp
   have hSXeq : Γ ⊢[PRAAx] matEq (matMul S X M N K) (matMul L (matMul A U M N K) M M K) M K := by
-    have q1 : Γ ⊢[PRAAx] _ := matEq_symm (matMul_assoc S Rinv U M N N K)
-    have q2 : Γ ⊢[PRAAx] _ := matMul_congr_left U M N K (matMul_congr_left Rinv M N N hfac)
-    have q3 : Γ ⊢[PRAAx] _ := matMul_assoc (matMul L A M M N) R Rinv M N N N
-    have q4 : Γ ⊢[PRAAx] _ := matMul_congr_left U M N K
-      (matEq_trans q3 (matEq_trans (matMul_congr_right (matMul L A M M N) M N N hRR)
-        (matMul_id_right (matMul L A M M N) M N)))
-    have q5 : Γ ⊢[PRAAx] _ := matMul_assoc L A U M M N K
-    exact matEq_trans q1 (matEq_trans q2 (matEq_trans q4 q5))
+    dsimp only [S, X, Rinv, L]
+    ipra_mat_mul [hfac, hRR]
   have hXInt : Γ ⊢[PRAAx] integralRect p X N K := integralRect_matMul p Rinv U N N K hp hRinvInt hU
   have hSXInt : Γ ⊢[PRAAx] integralRect p (matMul S X M N K) M K :=
     integralRect_congr_matEq p (matMul S X M N K) (matMul L (matMul A U M N K) M M K) M K
@@ -635,15 +625,8 @@ theorem colClearMat_universal_factor (p A U M N K : PTm n) (hp : Γ ⊢[PRAAx] p
       (integralRect_matMul p L (matMul A U M N K) M M K hp hLInt hAU)
   have hQInt := integral_clearDiagInv_left p A M N X K hp hXInt hSXInt
   have hUeq : Γ ⊢[PRAAx] matEq U (matMul (colClearMat p A M N) Q N N K) N K := by
-    have t1 : Γ ⊢[PRAAx] _ := matEq_symm (matMul_id_left U N K)
-    have t2 : Γ ⊢[PRAAx] _ := matMul_congr_left U N N K (matEq_symm hRR)
-    have t3 : Γ ⊢[PRAAx] _ := matMul_assoc R Rinv U N N N K
-    have t4 : Γ ⊢[PRAAx] _ := matMul_congr_right R N N K (matEq_symm (matMul_id_left X N K))
-    have t5 : Γ ⊢[PRAAx] _ := matMul_congr_right R N N K (matMul_congr_left X N N K (matEq_symm hWW))
-    have t6 : Γ ⊢[PRAAx] _ := matMul_congr_right R N N K (matMul_assoc W Winv X N N N K)
-    have t7 : Γ ⊢[PRAAx] _ := matEq_symm (matMul_assoc R W Q N N N K)
-    exact matEq_trans t1 (matEq_trans t2 (matEq_trans t3 (matEq_trans t4
-      (matEq_trans t5 (matEq_trans t6 t7)))))
+    dsimp only [Q, colClearMat]
+    ipra_mat_mul [hWW, hRR]
   exact .andI hQInt hUeq
 
 theorem colClearMat_optimal (p A U M N : PTm n) (hp : Γ ⊢[PRAAx] prime p)
@@ -667,29 +650,19 @@ theorem rowClearMat_universal_factor (p A K P M N : PTm n) (hp : Γ ⊢[PRAAx] p
     let Q := matMul (matMul K (ratSmithLinv p A M N) P M M) (clearDiagInvMat p A M N M) P M M
     Γ ⊢[PRAAx] integralRect p Q P M ⋏ matEq K (matMul Q (rowClearMat p A M N) P M M) P M := by
   intro Q
-  let L := ratSmithL p A M N
   let Linv := ratSmithLinv p A M N
   let R := ratSmithR p A M N
   let S := ratSmithS p A M N
-  let W := clearDiagMat p A M N M
-  let Winv := clearDiagInvMat p A M N M
   let Y := matMul K Linv P M M
   have hRInt := (rat_local_smith_unimodular_right p A M N hp).andE₁
   have hLinvInt : Γ ⊢[PRAAx] integralRect p Linv M M :=
     (rat_local_smith_unimodular_left p A M N hp).andE₂.andE₁
   have hWW := clearDiagMat_mul_inv_left p A M N M hp
   have hfac := rat_local_smith_factorization p A M N hp
+  have hLinvL := (rat_local_smith_unimodular_left p A M N hp).andE₂.andE₂.andE₂
   have hYSeq : Γ ⊢[PRAAx] matEq (matMul Y S P M N) (matMul (matMul K A P M N) R P N N) P N := by
-    have q1 : Γ ⊢[PRAAx] _ := matMul_congr_right Y P M N hfac
-    have q2 : Γ ⊢[PRAAx] _ := matEq_symm (matMul_assoc Y (matMul L A M M N) R P M N N)
-    have q3 : Γ ⊢[PRAAx] _ := matMul_assoc K Linv (matMul L A M M N) P M M N
-    have q4 : Γ ⊢[PRAAx] _ := matEq_symm (matMul_assoc Linv L A M M M N)
-    have q5 : Γ ⊢[PRAAx] _ := matMul_congr_left A M M N
-      (rat_local_smith_unimodular_left p A M N hp).andE₂.andE₂.andE₂
-    have q6 : Γ ⊢[PRAAx] _ := matMul_id_left A M N
-    have qMid : Γ ⊢[PRAAx] matEq (matMul Y (matMul L A M M N) P M N) (matMul K A P M N) P N :=
-      matEq_trans q3 (matMul_congr_right K P M N (matEq_trans q4 (matEq_trans q5 q6)))
-    exact matEq_trans q1 (matEq_trans q2 (matMul_congr_left R P N N qMid))
+    dsimp only [S, Y, Linv, R]
+    ipra_mat_mul [hfac, hLinvL]
   have hYInt : Γ ⊢[PRAAx] integralRect p Y P M := integralRect_matMul p K Linv P M M hp hK hLinvInt
   have hYSInt : Γ ⊢[PRAAx] integralRect p (matMul Y S P M N) P N :=
     integralRect_congr_matEq p (matMul Y S P M N) (matMul (matMul K A P M N) R P N N) P N
@@ -697,16 +670,8 @@ theorem rowClearMat_universal_factor (p A K P M N : PTm n) (hp : Γ ⊢[PRAAx] p
       (integralRect_matMul p (matMul K A P M N) R P N N hp hKA hRInt)
   have hQInt := integral_clearDiagInv_right p A M N Y P hp hYInt hYSInt
   have hKeq : Γ ⊢[PRAAx] matEq K (matMul Q (rowClearMat p A M N) P M M) P M := by
-    have hLinvL := (rat_local_smith_unimodular_left p A M N hp).andE₂.andE₂.andE₂
-    have s1 : Γ ⊢[PRAAx] _ := matEq_symm (matMul_id_right K P M)
-    have s2 : Γ ⊢[PRAAx] _ := matMul_congr_right K P M M (matEq_symm hLinvL)
-    have s3 : Γ ⊢[PRAAx] _ := matEq_symm (matMul_assoc K Linv L P M M M)
-    have s4 : Γ ⊢[PRAAx] _ := matMul_congr_left L P M M (matEq_symm (matMul_id_right Y P M))
-    have s5 : Γ ⊢[PRAAx] _ := matMul_congr_left L P M M (matMul_congr_right Y P M M (matEq_symm hWW))
-    have s6 : Γ ⊢[PRAAx] _ := matMul_congr_left L P M M (matEq_symm (matMul_assoc Y Winv W P M M M))
-    have s7 : Γ ⊢[PRAAx] _ := matMul_assoc Q W L P M M M
-    exact matEq_trans s1 (matEq_trans s2 (matEq_trans s3 (matEq_trans s4
-      (matEq_trans s5 (matEq_trans s6 s7)))))
+    dsimp only [Q, rowClearMat]
+    ipra_mat_mul [hWW, hLinvL]
   exact .andI hQInt hKeq
 
 theorem clearCost_le_det_val_of_left_integral (p A K M N : PTm n) (hp : Γ ⊢[PRAAx] prime p)
