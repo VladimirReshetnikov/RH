@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.GeneratedModels.Derivations
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullJetDetection
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullJetDeficit
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullJetDenominator
@@ -11,20 +12,15 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
 
 open_ipra
+open LeanProofs.IPRA.Foundations.GeneratedModels (of_derivation)
 open LeanProofs.IPRA.Analysis
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open TerminalModelGuard (theory maximal)
-open TerminalModelInstances (all_iff)
-open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
+open TerminalModelGuard (theory)
 open TerminalRateAccount (prepend item)
-open TerminalJetResidueProducts (zeroCoordinates)
-open HeckeColengthPackedMinor (width)
 open Primes (prime)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs)
-open Valuation (val)
+open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val)
 open TerminalJetDivisibility (fillingJet)
 open TerminalFillingTraceLabelCounts (traceHeightSum)
 open SourceCoefficientReductionPivotLayout (columnsLabelRange)
@@ -46,11 +42,10 @@ theorem expansion_zero (p X w b cost W a : PTm 1)
     (jet : jetExpansion (theory M x) p (val p (pw p w*X)) b cost W a) :
     (a ≐ zero) ∈ theory M x := by
   obtain ⟨hW,neg,im,F,d,T,N,y,L,G,labels,radix,small,degree,loss,eq⟩ := jet
-  have tail := prepend degree (prepend loss (prepend eq (prepend hW
-    (by simp [Uses] : Uses (theory M x) []))))
+  have tail := ipra_uses [degree, loss, eq, hW]
   have jetData := prepend labels (prepend radix (prepend small tail))
   have use := prepend hp (prepend hx (prepend low jetData))
-  apply close (maximal M x) use
+  apply of_derivation use
   have he := val_p_factor p X w (item use 0) (item use 1)
   have lo := lt_congr (congrMul (.eqRefl _) (congrAdd he.eqSymm (.eqRefl _))) (.eqRefl _) (item use 2)
   have order := lower_deficit p _ (val p W) b cost _ (inst1 N y) L

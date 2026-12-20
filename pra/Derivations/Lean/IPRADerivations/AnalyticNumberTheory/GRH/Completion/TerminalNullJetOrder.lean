@@ -12,7 +12,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
 
 open_ipra
 open Primes (prime)
-open Valuation (val val_not_dvd pw_pos')
+open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val val_not_dvd pw_pos')
 open ValuationMul (val_mul p_pos)
 open WeightedMangoldt (val_pw)
 open TerminalJetDivisibility (degreeExponent degree_le_exponent)

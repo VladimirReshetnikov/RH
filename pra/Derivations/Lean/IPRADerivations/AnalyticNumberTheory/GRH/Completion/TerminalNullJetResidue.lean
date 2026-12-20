@@ -13,7 +13,7 @@ open_ipra exports
 open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_trans')
 open Primes (prime)
-open Valuation (pw_pos')
+open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (pw_pos')
 open WeightedMangoldt (pw_dvd_pw)
 open TerminalJetDivisibility (degreeExponent fillingJet filling_jet_dvd)
 open TerminalFillingTraceLabelCounts (traceHeightSum)

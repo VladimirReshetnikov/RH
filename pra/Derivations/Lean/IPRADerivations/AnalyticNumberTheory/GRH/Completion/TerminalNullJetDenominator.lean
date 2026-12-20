@@ -12,7 +12,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
 open_ipra exports
 open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open Primes (prime)
-open Valuation (val pw_pos')
+open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val pw_pos')
 open ValuationAdd (dvd_of_le_val le_val_of_dvd)
 open ValuationMul (val_mul)
 open TerminalJetDivisibility (degreeExponent fillingJet filling_jet_dvd)
