@@ -1,7 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Euler.PrimePowers.PrimePowerCutoffTableReading
 import IPRADerivations.AnalyticNumberTheory.Primes.Progressions.OneSidedDyadicTransfer
 import IPRADerivations.Foundations.StandardModel.StandardClosedOrder
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedReportScale
+import IPRADerivations.AnalyticNumberTheory.Perron.OneSidedReportScale
 
 /-!
 # Raw inequalities for the computed cutoff comparator

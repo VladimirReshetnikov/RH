@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Complex.Contours.OneSidedHorizontalSelection
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Horizontal.RetainedHorizontalExactChargeBudget
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Horizontal.RetainedHorizontalContourClearanceReading
 
@@ -138,7 +139,7 @@ private theorem accepts_of_slack (q J R a c b : PTm n) (e : Fin n → ℕ)
   simp only [eval_add,Nat.cast_add,read_disk_count]
   rw [cost_mesh]
   have pair := _root_.add_le_add (cost_side a true) (cost_side c false)
-  simp only [Bool.false_eq_true,if_false,if_true] at pair
+  simp only [Bool.false_eq_true,ite_false,ite_true] at pair
   have combined : 7/4*(1700*d+4)+7*(score a true+score c false)/(4*v*w) ≤
       6304*d+(77/16)*((mplus+mminus)/w) := by
     change horizontalCost (points a true) α d η T + horizontalCost (points c false) α d η (-T) ≤ 6304*d at hc

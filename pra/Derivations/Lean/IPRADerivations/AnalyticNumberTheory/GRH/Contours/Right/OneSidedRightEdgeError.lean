@@ -1,13 +1,8 @@
-import IPRADerivations.AnalyticNumberTheory.Perron.OneSidedPerronInversion
+import IPRADerivations.AnalyticNumberTheory.Perron.OneSidedRightEdgeBudget
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.Taylor.QuarticTaylorContour
-import IPRADerivations.Analysis.Complex.Contours.OneSidedHorizontalError
 
 /-!
-# The paid right edge for the one-sided quartic contour
-
-The smoothing kernel is an integral of positive-base powers. On the
-Euler line this gives the original quadratic bound, and a binary
-length budget pays for integrating the actual split approximation error.
+# Right-edge error for the certified quartic split
 -/
 
 set_option autoImplicit false
@@ -19,9 +14,7 @@ open Complex MeasureTheory Set
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open StandardArithmetic (eval_mul eval_pw eval_succ eval_zero)
 open StandardGaussian (readGaussian)
-open QuarticTaylorBudgets (strictBinaryLength read_strictBinaryLength)
 open QuarticTaylorDiskProgram (reportRoots leading)
 open QuarticTaylorReturnedFactors (reportPolynomial)
 open QuarticTaylorRightScan (precision)
@@ -34,58 +27,7 @@ open OneSidedHorizontalError (smoothingKernel)
 open OneSidedLocalMajorant (phi)
 open scoped Interval
 
-/-- The quadratic kernel bound from its averaged power formula. -/
-theorem kernel_norm_right {y Y h : ℝ} (hy : 0 < y) (hh : 0 < h) (hY : Y = y+h) (t : ℝ) :
-    ‖smoothingKernel y Y h (eulerPoint t)‖ ≤ Y^2 :=
-  OneSidedHorizontalError.norm_smoothingKernel_le_right hy hh hY (eulerPoint_re t)
-
 variable {n : ℕ}
-
-/-- Choose the number of comparison bits from the exact height and kernel budget. -/
-def rightErrorStage (J Y : PTm n) : PTm n := strictBinaryLength (two*(succ J)*pw Y two)
-
-theorem read_rightErrorStage (J Y : PTm n) (e : Fin n → ℕ) :
-    termValue (rightErrorStage J Y) e =
-      (Nat.log 2 (2*(termValue J e+1)*(termValue Y e)^2)).succ := by
-  unfold rightErrorStage
-  rw [read_strictBinaryLength]
-  simp only [eval_mul,eval_succ,eval_pw,eval_zero,Nat.zero_add,Nat.reduceAdd]
-
-/-- A uniform pointwise comparison at the literal right-edge stage pays
-for the corresponding smoothed integral with error strictly below one. -/
-theorem right_error_of_pointwise (J Y : PTm n) (e : Fin n → ℕ) {y h T : ℝ}
-    (hy : 0 < y) (hh : 0 < h) (hY : (termValue Y e : ℝ) = y+h)
-    (hT : 0 ≤ T) (hTJ : T ≤ (termValue J e : ℝ)+1) (g : ℂ → ℂ)
-    (hg : ∀ t : ℝ, |t| ≤ T → ‖g (eulerPoint t)‖ ≤
-      (1/2 : ℝ)^(termValue (rightErrorStage J Y) e)) :
-    ‖∫ t in -T..T, g (eulerPoint t)*smoothingKernel y (termValue Y e) h (eulerPoint t)‖ < 1 := by
-  let s := rightErrorStage J Y
-  let eps := (1/2 : ℝ)^(termValue s e)
-  let B := (termValue Y e : ℝ)^2
-  have hlen : |T-(-T)| = 2*T := by
-    rw [abs_of_nonneg (by linarith)]
-    ring
-  have hr : ∀ t ∈ Ι (-T) T,
-      ‖g (eulerPoint t)*smoothingKernel y (termValue Y e) h (eulerPoint t)‖ ≤ eps*B := by
-    intro t ht
-    rw [uIoc_of_le (neg_le_self hT)] at ht
-    rw [norm_mul]
-    exact mul_le_mul (hg t (abs_le.2 ⟨ht.1.le,ht.2⟩)) (kernel_norm_right hy hh hY t)
-      (norm_nonneg _) (by positivity)
-  have hB : 2*((termValue J e : ℝ)+1)*B < (2 : ℝ)^(termValue s e) := by
-    have h := Nat.lt_pow_succ_log_self (by decide : 1 < (2 : ℕ))
-      (2*(termValue J e+1)*(termValue Y e)^2)
-    rw [read_rightErrorStage]
-    dsimp only [B]
-    exact_mod_cast h
-  have hpay : eps*B*(2*T) < 1 := by
-    have hT' := mul_le_mul_of_nonneg_right hTJ (show 0 ≤ 2*B by positivity)
-    dsimp only [eps]
-    rw [div_pow, one_pow, div_mul_eq_mul_div, MulOneClass.one_mul, div_mul_eq_mul_div]
-    apply (div_lt_iff₀ (by positivity)).2
-    nlinarith only [hT',hB]
-  exact ((intervalIntegral.norm_integral_le_of_norm_le_const hr).trans_eq
-    (congrArg (fun r : ℝ => eps*B*r) hlen)).trans_lt hpay
 
 /-- The right-side comparison error is strictly below one for the same
 Euler line, smoothing kernel, and literal precision used on the contour. -/

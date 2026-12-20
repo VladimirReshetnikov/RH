@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Complex.Contours.OneSidedHeightBins
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftComputedBinMask
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.RetainedVerticalContourClearanceReading
 
@@ -48,7 +49,7 @@ theorem read_bin_center (J j : PTm n) (top : Bool) (e : Fin n → ℕ) :
   rw [read_centered_point _ _ _ _ _ e ht]
   rw [sub_add_cancel]
   cases top <;> apply Complex.ext <;>
-    simp only [horizontalPoint,ComplexQuarticTableReading.imaginaryArgument,bottom,Bool.false_eq_true,if_true,if_false,
+    simp only [horizontalPoint,ComplexQuarticTableReading.imaginaryArgument,bottom,Bool.false_eq_true,ite_true,ite_false,
       eval_numeral,eval_zero,eval_two,eval_one,eval_add,eval_mul,Nat.cast_zero,Nat.cast_one,
       Nat.cast_ofNat,Nat.cast_add,Nat.cast_mul,zero_sub,sub_zero] <;> ring
 

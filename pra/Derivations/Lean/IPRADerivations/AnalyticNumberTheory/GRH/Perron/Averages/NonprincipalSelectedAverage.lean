@@ -2,7 +2,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Nonprincipal.Taylor.N
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.QuadraticContourInputs
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.QuadraticTaylorRightContour
 import IPRADerivations.AnalyticNumberTheory.Perron.OneSidedSelectedAverage
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Right.OneSidedRightEdgeError
+import IPRADerivations.AnalyticNumberTheory.Perron.OneSidedRightEdgeBudget
 
 /-!
 # The nonprincipal average on the selected report rectangle

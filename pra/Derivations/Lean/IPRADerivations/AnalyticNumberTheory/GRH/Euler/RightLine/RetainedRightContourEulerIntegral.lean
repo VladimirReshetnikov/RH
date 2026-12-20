@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.Perron.OneSidedPrimeAverage
 import IPRADerivations.AnalyticNumberTheory.GRH.Euler.RightLine.RetainedRightContourEulerComparison
 
 /-! # The literal retained right-side quotient and its analytic Euler line -/
@@ -21,18 +22,6 @@ open scoped BigOperators Interval Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem weighted_integral_bound (K F : ℝ → ℂ) (T B C : ℝ) (hT : 0 ≤ T) (hB : 0 ≤ B)
-    (hK : ∀ t ∈ Icc (-T) T, ‖K t‖ ≤ B) (hF : ∀ t ∈ Icc (-T) T, ‖F t‖ ≤ C) :
-    ‖∫ t in -T..T, Complex.I*K t*F t‖ ≤ (2*T)*(B*C) := by
-  have hends : -T ≤ T := neg_le_self hT
-  have hk (t : ℝ) (ht : t ∈ Ι (-T) T) : ‖Complex.I*K t*F t‖ ≤ B*C := by
-    rw [uIoc_of_le hends] at ht
-    have ht' : t ∈ Icc (-T) T := ⟨ht.1.le,ht.2⟩
-    rw [norm_mul,norm_mul,Complex.norm_I,_root_.one_mul]
-    exact mul_le_mul (hK t ht') (hF t ht') (norm_nonneg _) hB
-  exact (intervalIntegral.norm_integral_le_of_norm_le_const hk).trans_eq
-    (by rw [abs_of_nonneg (sub_nonneg.2 hends)]; ring)
-
 /-- Integrate the logarithmic derivative error of the exact returned
 retained split on the original support. -/
 theorem integrated_euler_defect (y h q ordinal J k H : PTm n) (e : Fin n → ℕ)
@@ -49,14 +38,14 @@ theorem integrated_euler_defect (y h q ordinal J k H : PTm n) (e : Fin n → ℕ
         (retainedPoleSum q ordinal J k e t-deriv χ.LFunction (eulerPoint t)/χ.LFunction (eulerPoint t))‖ ≤
       (2*height)*((Y : ℝ)^2*C) := by
   intro Y C
-  let K := fun t => smoothingKernel (termValue y e) Y (termValue h e) (eulerPoint t)
   let F := fun t => retainedPoleSum q ordinal J k e t-deriv χ.LFunction (eulerPoint t)/χ.LFunction (eulerPoint t)
   have hy' : 0 < (termValue y e : ℝ) := by exact_mod_cast hy
   have hh' : 0 < (termValue h e : ℝ) := by exact_mod_cast hh
   have hY : (Y : ℝ) = (termValue y e : ℝ)+termValue h e := by simp only [Y,Nat.cast_add]
-  have hF (t : ℝ) (ht : t ∈ Icc (-height) height) : ‖F t‖ ≤ C :=
-    (pole_sum_error q ordinal J k H e χ hχ hrows hk hH t ((abs_le.2 ht).trans htH)).2
-  exact weighted_integral_bound K F height ((Y : ℝ)^2) C ht₀ (sq_nonneg _)
-    (fun t _ => OneSidedRightEdgeError.kernel_norm_right hy' hh' hY t) hF
+  have hF (t : ℝ) (ht : |t| ≤ height) : ‖Complex.I * F t‖ ≤ C := by
+    rw [norm_mul, Complex.norm_I, _root_.one_mul]
+    exact (pole_sum_error q ordinal J k H e χ hχ hrows hk hH t (ht.trans htH)).2
+  simpa only [F, _root_.mul_comm, _root_.mul_left_comm, _root_.mul_assoc] using
+    OneSidedPrimeAverage.norm_euler_weighted_integral_le hy' hh' hY ht₀ (fun t => Complex.I * F t) hF
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedRightContourEulerIntegral

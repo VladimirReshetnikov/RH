@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.QuadraticTaylorRightContour
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Right.OneSidedRightEdgeError
+import IPRADerivations.AnalyticNumberTheory.Perron.OneSidedRightEdgeBudget
 
 /-!
 # The paid right edge for the quadratic split
@@ -50,7 +50,7 @@ theorem report_right_error (q J L H D Y : PTm n) (e : Fin n → ℕ) {y h T : �
     let K := smoothingKernel y (termValue Y e) h
     ‖∫ t in -T..T, (phi ids α lead 0 (eulerPoint t)+deriv F (eulerPoint t)/F (eulerPoint t)) *
       K (eulerPoint t)‖ < 1 := by
-  letI : NeZero (termValue q e) := ⟨hq.ne_zero⟩
+  let : NeZero (termValue q e) := ⟨hq.ne_zero⟩
   let s := rightErrorStage J Y
   let k := precision q J D s
   let R := reportRoots q J k

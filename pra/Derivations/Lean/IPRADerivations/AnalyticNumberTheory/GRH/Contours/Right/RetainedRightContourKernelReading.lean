@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Right.RetainedRightContourKernelError
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.ComplexQuarticContinuedReading
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Right.OneSidedRightEdgeError
+import IPRADerivations.AnalyticNumberTheory.Perron.OneSidedRightEdgeBudget
 
 /-! # Accuracy of the literal right-contour weight in the standard model -/
 

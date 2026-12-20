@@ -24,7 +24,7 @@ open OneSidedSplitPolynomial (splitPolynomial)
 open OneSidedLocalMajorant (phi)
 open OneSidedPrincipalPole (logDeriv_principal_euler_line split_principal_smoothing_residues
   principal_unsmoothing_bound)
-open OneSidedHorizontalError (smoothingKernel norm_smoothingKernel_le_right)
+open OneSidedHorizontalError (smoothingKernel)
 open OneSidedEulerLine (integrable_euler_negLogDeriv
   intervalIntegrable_euler_phi)
 open OneSidedPrincipalEulerTail (principal_horizontal_with_euler_tails)
@@ -73,9 +73,7 @@ theorem principal_centered_average_bound
       (∑ i ∈ crossed s α c 2 (-T) T, ‖K (α i)‖)+
         (‖∫ t in -T..T, phi s α lead 1 ⟨c,t⟩*K ⟨c,t⟩‖+2)/(2*Real.pi) := by
   intro Y K
-  let P := splitPolynomial s α lead
   let F := LFunctionTrivChar q
-  let R := LFunctionTrivChar₁ q
   let f := fun t : ℝ => K (eulerPoint t)*(-deriv F (eulerPoint t)/F (eulerPoint t))
   let g := fun z : ℂ => phi s α lead 1 z*K z
   let res := ∑ i ∈ crossed s α c 2 (-T) T, K (α i)
@@ -108,22 +106,16 @@ theorem principal_centered_average_bound
     apply hP
     exact Or.inr (Complex.mem_reProdIm.2 ⟨by rw [eulerPoint_re]; simp, by rwa [eulerPoint_im]⟩)
   have hrerr : ‖∫ t in -T..T, g (eulerPoint t)-f t‖ < 1 := by
-    have hpoint (t : ℝ) (ht : t ∈ Ι (-T) T) :
-        ‖g (eulerPoint t)-f t‖ ≤ ε*(Y : ℝ)^2 := by
-      rw [uIoc_of_le (neg_le_self hT₀.le)] at ht
-      have hm := hcmp t (abs_le.2 ⟨ht.1.le,ht.2⟩)
-      change ‖P.derivative.eval (eulerPoint t)/P.eval (eulerPoint t)-
-        deriv R (eulerPoint t)/R (eulerPoint t)‖ ≤ ε at hm
-      have hE : g (eulerPoint t)-f t =
-        (phi s α lead 1 (eulerPoint t)-(-deriv F (eulerPoint t)/F (eulerPoint t)))*K (eulerPoint t) := by
-        dsimp only [g,f]
-        ring
-      rw [hE,norm_mul,principal_right_difference q s α lead t,norm_neg]
-      exact mul_le_mul hm (norm_smoothingKernel_le_right hy₀ hh₀ hY' (eulerPoint_re t))
-        (norm_nonneg _) ((norm_nonneg _).trans hm)
-    refine (intervalIntegral.norm_integral_le_of_norm_le_const hpoint).trans_lt ?_
-    rw [show |T-(-T)| = 2*T by rw [abs_of_nonneg (by linarith)]; ring]
-    exact hpay
+    let D := fun t => phi s α lead 1 (eulerPoint t) - (-deriv F (eulerPoint t)/F (eulerPoint t))
+    have hD (t : ℝ) (ht : |t| ≤ T) : ‖D t‖ ≤ ε := by
+      dsimp only [D, F]
+      rw [principal_right_difference q s α lead t, norm_neg]
+      exact hcmp t ht
+    have hdiff (t : ℝ) : g (eulerPoint t)-f t = D t * K (eulerPoint t) := by
+      dsimp only [g, f, D]
+      ring
+    simp_rw [hdiff]
+    exact (OneSidedPrimeAverage.norm_euler_weighted_integral_le hy₀ hh₀ hY' hT₀.le D hD).trans_lt hpay
   have hlead : lead ≠ 0 := by
     intro he
     apply hP ⟨c,-T⟩

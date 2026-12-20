@@ -1,6 +1,7 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.OneSidedLeftKernelBudget
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.Real.Pi.Bounds
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Data.Nat.Log
 
 /-!
 # Numerical guards for the original one-sided endpoint
@@ -32,8 +33,8 @@ theorem report_scale_guards (n q y : ℕ) (hn : 100 ≤ n) (hq₀ : 0 < q) (hq :
       Real.log (1600*(q : ℝ)*((H : ℝ)+8)^2) ≤ 3*(L : ℝ) ∧
       Real.log (H : ℝ) ≤ (L : ℝ)/2 ∧ Real.log (y+H : ℕ) ≤ (L : ℝ) := by
   intro H L
-  have hy₁ : 100 ≤ y := by rcases hy with rfl | rfl <;> omega
-  have hy₂ : y ≤ 2*n := by rcases hy with rfl | rfl <;> omega
+  have hy₁ : 100 ≤ y := by omega
+  have hy₂ : y ≤ 2*n := by omega
   have hyR : (100 : ℝ) ≤ y := by exact_mod_cast hy₁
   have hnR : (100 : ℝ) ≤ n := by exact_mod_cast hn
   have hqR : (q : ℝ) ≤ n := by exact_mod_cast hq
@@ -45,9 +46,7 @@ theorem report_scale_guards (n q y : ℕ) (hn : 100 ≤ n) (hq₀ : 0 < q) (hq :
   have hH10 : 10 ≤ H := by exact_mod_cast hs10.trans hHlo
   have hHsmall : (H : ℝ) ≤ (11/10)*Real.sqrt y := by
     linarith [show (H : ℝ) < Real.sqrt y+1 from Nat.ceil_lt_add_one (Real.sqrt_nonneg _)]
-  have hHsquared : y ≤ H^2 := by
-    have hs := pow_le_pow_left₀ (Real.sqrt_nonneg (y : ℝ)) hHlo 2
-    rw [Real.sq_sqrt (by linarith)] at hs; exact_mod_cast hs
+  have hHsquared : y ≤ H^2 := by exact_mod_cast (Real.sqrt_le_iff.1 hHlo).2
   have hL8 : 8 ≤ L := by
     have := Nat.le_log_of_pow_le (by decide : 1 < (2 : ℕ)) (show 2^7 ≤ 2*n by omega)
     unfold L reportL; omega
@@ -70,8 +69,8 @@ theorem report_scale_guards (n q y : ℕ) (hn : 100 ≤ n) (hq₀ : 0 < q) (hq :
     (hHsmall.trans (mul_le_mul_of_nonneg_left hsY (by norm_num)))
   rw [Real.log_mul (by norm_num) (Real.sqrt_pos.2 (by positivity)).ne', Real.log_sqrt (by positivity)] at hlogH
   have hHY : (H : ℝ) ≤ y := by
-    nlinarith only [hHsmall, hs10, Real.sq_sqrt (show (0 : ℝ) ≤ y by linarith),
-      mul_nonneg (by linarith : 0 ≤ Real.sqrt y-10) (Real.sqrt_nonneg (y : ℝ))]
+    exact_mod_cast (show H ≤ y from Nat.ceil_le.2
+      (Real.sqrt_le_self_iff.2 (Or.inr (by linarith only [hyR]))))
   have hYlog := Real.log_le_log (show 0 < ((y+H : ℕ) : ℝ) by positivity)
     (by push_cast; rw [pow_succ]; linarith only [hHY, hyPow] : ((y+H : ℕ) : ℝ) ≤ (2 : ℝ)^(L+1))
   simp only [Real.log_pow, Nat.cast_add, Nat.cast_one] at hYlog

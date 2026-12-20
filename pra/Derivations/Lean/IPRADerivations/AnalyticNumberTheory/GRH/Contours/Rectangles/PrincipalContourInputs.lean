@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.Zeta.PrincipalApproximantBounds
 import IPRADerivations.AnalyticNumberTheory.Perron.OneSidedPrincipalAverageBudget
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Right.OneSidedRightEdgeError
+import IPRADerivations.AnalyticNumberTheory.Perron.OneSidedRightEdgeBudget
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.QuadraticContourInputs
 
 /-!
@@ -26,7 +26,7 @@ open OneSidedHorizontalMesh (height horizontalDivisions)
 open QuarticTaylorContour (bins bottom weight)
 open QuarticTaylorApproximation (anchor innerRadius left_disk_mem_inner_disk)
 open PrincipalApproximantBounds (principal_approximant_disk_inputs)
-open OneSidedRightEdgeError (rightErrorStage read_rightErrorStage)
+open OneSidedRightEdgeError (rightErrorStage right_error_payment)
 
 /-- The original mesh selects report lines for a split approximation to the actual principal function. -/
 theorem select_principal_lines {ι : Type*} [DecidableEq ι]
@@ -58,17 +58,7 @@ theorem select_principal_lines {ι : Type*} [DecidableEq ι]
 /-- The exact precision clock pays the bound required by the centered principal contour. -/
 theorem principal_right_payment {n : ℕ} (J Y : PTm n) (e : Fin n → ℕ) {T : ℝ}
     (hTJ : T ≤ (termValue J e : ℝ)+1) :
-    (1/2 : ℝ)^(termValue (rightErrorStage J Y) e)*(termValue Y e : ℝ)^2*(2*T) < 1 := by
-  let s := rightErrorStage J Y
-  let B := (termValue Y e : ℝ)^2
-  have hB : 2*((termValue J e : ℝ)+1)*B < (2 : ℝ)^(termValue s e) := by
-    have h := Nat.lt_pow_succ_log_self (by decide : 1 < (2 : ℕ))
-      (2*(termValue J e+1)*(termValue Y e)^2)
-    rw [show termValue s e = _ from read_rightErrorStage J Y e]
-    dsimp only [B]
-    exact_mod_cast h
-  have hT := mul_le_mul_of_nonneg_right hTJ (show 0 ≤ 2*B by positivity)
-  rw [div_pow,one_pow,div_mul_eq_mul_div,MulOneClass.one_mul,div_mul_eq_mul_div]
-  exact (div_lt_iff₀ (by positivity)).2 (by nlinarith only [hT,hB])
+    (1/2 : ℝ)^(termValue (rightErrorStage J Y) e)*(termValue Y e : ℝ)^2*(2*T) < 1 :=
+  right_error_payment J Y e hTJ
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalContourInputs

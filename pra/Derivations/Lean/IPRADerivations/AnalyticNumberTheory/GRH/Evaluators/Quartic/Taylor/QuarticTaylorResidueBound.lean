@@ -1,7 +1,9 @@
-import IPRADerivations.Analysis.Complex.Contours.OneSidedKernelBins
+import IPRADerivations.Analysis.Complex.Contours.OneSidedHorizontalMesh
+import IPRADerivations.Analysis.Complex.TaylorRectangle
+import IPRADerivations.Analysis.Complex.Contours.OneSidedLeftKernelBudget
 import IPRADerivations.Analysis.Complex.Contours.OneSidedRectangleResidues
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.Taylor.QuarticTaylorResidueBins
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedReportScale
+import IPRADerivations.AnalyticNumberTheory.Perron.OneSidedReportScale
 import IPRADerivations.Analysis.Complex.Contours.OneSidedWeightBudget
 import IPRADerivations.AnalyticNumberTheory.Perron.OneSidedUnsmoothing
 
@@ -41,11 +43,6 @@ theorem rootBin_mem_interval (z : ℂ) : z.im ∈ Icc (bottom (rootBin z)) (bott
     have hleft : -((⌊-z.im⌋₊ : ℕ) : ℝ)-1 ≤ z.im := by linarith
     have hright : z.im ≤ -((⌊-z.im⌋₊ : ℕ) : ℝ)-1+1 := by linarith
     simpa [rootBin,bottom,h,abs_of_nonpos hneg] using And.intro hleft hright
-
-private theorem bottom_center (b : ℕ × Bool) : |bottom b+1/2| ≤ (b.1 : ℝ)+1/2 := by
-  have hb : 0 ≤ (b.1 : ℝ) := Nat.cast_nonneg _
-  unfold bottom
-  split <;> exact abs_le.2 ⟨by linarith,by linarith⟩
 
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue)
@@ -120,7 +117,7 @@ theorem crossed_sum_norm_le_of_bin_count {ι : Type*} (ids : Finset ι) (α : ι
       rw [heq] at him
       exact ⟨hσ.1.trans hre.1,hre.2,him.1,him.2⟩
     have hcard : (F.card : ℝ) ≤ 14*d v.1 :=
-      hcounts v.1 hJ (bottom v) (bottom_center v) F hsub hshape
+      hcounts v.1 hJ (bottom v) (QuarticTaylorContour.bin_height v) F hsub hshape
     have hpoint (i : ι) (hi : i ∈ F) : ‖K (α i)‖ ≤ M*weight H v.1 := by
       obtain ⟨hiC,heq⟩ := Finset.mem_filter.1 hi
       obtain ⟨hiS,hreg⟩ := hroots i hiC

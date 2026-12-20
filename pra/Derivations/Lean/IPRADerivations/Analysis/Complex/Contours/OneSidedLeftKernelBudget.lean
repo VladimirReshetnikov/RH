@@ -1,5 +1,6 @@
 import IPRADerivations.Analysis.Complex.Contours.OneSidedKernelBins
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.Taylor.QuarticTaylorContourResidues
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
+import Mathlib.Topology.Algebra.Polynomial
 
 /-!
 # The left contour integral over the report's signed bins
@@ -16,8 +17,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.OneSidedLeftKernelBudget
 open Complex MeasureTheory Set
 open QuarticTaylorContour (bins bottom weight)
 open OneSidedKernelBins (norm_smoothingKernel_left_bin)
-open OneSidedHorizontalError (smoothingKernel)
-open QuarticTaylorContourResidues (smoothingKernel_right)
+open OneSidedHorizontalError (smoothingKernel smoothingKernel_right)
 open OneSidedLocalMajorant (phi)
 open OneSidedSplitPolynomial (splitPolynomial)
 open scoped Interval BigOperators
@@ -111,12 +111,7 @@ theorem continuous_phi_left {ι : Type*} (s : Finset ι) (α : ι → ℂ) (lead
   let P := splitPolynomial s α lead
   have hw : Continuous w :=
     Complex.equivRealProdCLM.symm.continuous.comp (continuous_const.prodMk continuous_id)
-  have h : ∀ t : ℝ, phi s α lead 0 (w t) = -(P.derivative.eval (w t)/P.eval (w t)) := by
-    intro t
-    rw [phi,zero_div,AddZeroClass.add_zero,logDeriv_apply]
-    rw [Polynomial.deriv]
-  change Continuous (fun t : ℝ => phi s α lead 0 (w t))
-  simp_rw [h]
+  simp only [phi, zero_div, AddZeroClass.add_zero, logDeriv_apply, Polynomial.deriv]
   exact ((P.derivative.continuous.comp hw).div (P.continuous.comp hw) hP).neg
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.OneSidedLeftKernelBudget
