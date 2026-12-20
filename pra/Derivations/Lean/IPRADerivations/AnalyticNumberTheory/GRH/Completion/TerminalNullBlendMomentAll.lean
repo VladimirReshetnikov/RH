@@ -16,7 +16,7 @@ open Fermat (subst_prime)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit)
 open SpreadCodedPAdicIntegrality (qIntegral)
 open MinorMoment (moment siteIntegrals wordIntegrals integral_of_local)
-open MinorLift (fixedData bound horizon transform)
+open MinorLift (fixedData)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

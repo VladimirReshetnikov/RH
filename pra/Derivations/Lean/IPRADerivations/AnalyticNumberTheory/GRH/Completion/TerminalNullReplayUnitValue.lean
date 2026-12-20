@@ -12,25 +12,12 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.SiteRead
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open HeckeColengthResidueUnitSearch (coordinateVector subst_coordinateVector coordinate_vector_at)
-open HeckeColengthResidueSums (scalarVector subst_scalarVector scalar_vector_at scalar_vector_coordinates)
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open MinorSubst (address subst_address address_lt volume subst_volume)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open Primes (prime)
 open Fermat (subst_prime)
-open ReplayLinear (unitDirections unitValues labelsBounded unitData subst_unitData unitBody unitSum unit_body_at)
+open ReplayLinear (unitDirections unitValues unitData subst_unitData)
 open MinorSubst (powerSites subst_powerSites)
-open GaussianRationalHorner (qmul subst_qmul)
-open GaussianRationalSyntheticDivision (qmul_congr)
-open GaussianRationalFubini (rowBody columnBody row_entry column_entry rowSumBody columnSumBody
-  row_sum_at column_sum_at rowFirst columnFirst)
-open GaussianRationalFiniteSum (sum_multiply multiply_body_at)
-open GaussianRationalPowerAlgebra (qmul_commutative)
-open GaussianReciprocalHorner (qmul_associative)
-open RationalGaussianRealPart (embedBody)
-open GaussianRationalSyntheticBounds (natCode)
+open GaussianRationalFubini (rowSumBody)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

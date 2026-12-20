@@ -15,14 +15,10 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.MinorLift
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open Primes (prime)
-open Fermat (subst_prime)
 open RationalGaussianRealPart (embedBody)
 open GaussianRationalSyntheticBounds (natCode)
 open GaussianRationalPowerAlgebra (qmul_commutative)
-open GaussianReciprocalHorner (qmul_associative)
 open GaussianRationalFubini (rowSumBody)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

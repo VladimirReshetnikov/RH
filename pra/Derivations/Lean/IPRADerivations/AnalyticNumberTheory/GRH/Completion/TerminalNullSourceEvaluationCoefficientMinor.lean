@@ -15,7 +15,6 @@ open SpreadCodedPAdicIntegrality (qIntegral qIntegral_congr matIntegral matDivis
 open GaussianPolynomialDeterminantTerms (subst_cell)
 open Primes (prime)
 open Fermat (subst_prime)
-
 open TerminalFillingPolynomialMinor (scalarTable subst_scalarTable scalar_at)
 open TerminalFillingPolynomialProduct (fillingValue scalar_column_at)
 

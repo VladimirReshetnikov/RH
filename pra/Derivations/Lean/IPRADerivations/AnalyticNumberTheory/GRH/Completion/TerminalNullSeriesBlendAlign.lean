@@ -11,7 +11,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open RationalArithmetic (multiply subst_multiply)
+open RationalArithmetic (multiply)
 open RationalAlgebra (multiply_congr)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open RationalGaussianEmbedding (scalarZero)

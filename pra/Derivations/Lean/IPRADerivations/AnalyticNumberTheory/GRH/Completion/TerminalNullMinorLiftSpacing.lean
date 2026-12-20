@@ -11,16 +11,11 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.MinorLift
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open Primes (prime)
-open Fermat (subst_prime)
-open GaussianRationalLowCoefficientConvolution (exponentCoefficient subst_exponentCoefficient)
-open GaussianRationalHorner (qzero subst_qzero canonical)
-open GaussianTranslatedNonconstant (recode recode_eq)
+open GaussianRationalLowCoefficientConvolution (exponentCoefficient)
 open TerminalFillingPolynomialProduct (fillingPolynomial fillingHorizon)
-open GaussianRationalHorner (qmul subst_qmul)
-open GaussianRationalSyntheticDivision (qmul_congr)
+open GaussianRationalHorner (qmul)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
