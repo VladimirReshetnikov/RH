@@ -16,13 +16,10 @@ open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms)
 open DirichletCharacter Polynomial
 open StandardGaussianFiniteFolds (eval_numeral)
-open PrincipalRightBoxGrid (denominator first vertex mesh_pos vertex_in_box)
-open PrincipalRightGridFormula (denominatorT samplingPrecisionT read_denominatorT read_samplingPrecisionT)
-open PrincipalRightRationalGrid (samplingPrecision sampling_payment)
+open PrincipalRightBoxGrid (vertex_in_box)
 open PrincipalRightGridCompleteness (vertex_margin_of_approx exists_certificate_iff_zero_free)
-open NonprincipalExponentRightBox (GridCertified vertexGuard_iff LFunction_box_margin)
+open NonprincipalExponentRightBox (GridCertified gridAt_values grid_sample_error LFunction_box_margin)
 open NonprincipalExponentCoefficient (TableMatches)
-open NonprincipalExponentTaylorTable (computedApproximant computedApproximant_error)
 open NonprincipalExponentGridFormula (gridFormula holds_gridFormula_iff)
 open ComplexQuarticBoxCover (InBox)
 
@@ -35,27 +32,12 @@ theorem gridCertified_of_margin (C q h J L H D : PTm n) (e : Fin n → ℕ)
     (hL : 0 < termValue L e) (hD : 0 < termValue D e) (hHJ : termValue H e ≤ termValue J e+8)
     (hmargin : ∀ z, InBox (termValue L e) (termValue H e) z →
       2/(termValue D e : ℝ) ≤ ‖χ.LFunction z‖) : GridCertified C q h J L H D e := by
-  let Q := termValue q e
-  let L' := termValue L e
-  let H' := termValue H e
-  let D' := termValue D e
-  let S := denominator Q L' H' D'
-  let k := samplingPrecisionT D
-  let P := computedApproximant C q h J k e
-  have hQ : 0 < Q := NeZero.pos Q
-  have hS : 0 < S := mesh_pos Q L' H' D' hQ hL hD
-  change ∀ i : Fin (4*S+1), ∀ j : Fin (2*H'*S+1), first Q L' H' D' ≤ i.val → _
-  intro i j hi
-  have hw := vertex_in_box Q L' H' D' hQ hL hD hi (Nat.le_of_lt_succ i.isLt) (Nat.le_of_lt_succ j.isLt)
-  let w := vertex S H' i.val j.val
-  have he : ‖P.eval w-χ.LFunction w‖ ≤ 1/(4*(D' : ℝ)) := by
-    refine (computedApproximant_error C q h J k e χ hχ hh hrows (hw.mem_inner_disk hHJ)).trans ?_
-    rw [show termValue k e = samplingPrecision D' from read_samplingPrecisionT D e]
-    exact sampling_payment D' hD
-  have hpay := vertex_margin_of_approx (hmargin w hw) he
-  have hS' : 0 < termValue (denominatorT q L H D) e := by rw [read_denominatorT]; exact hS
-  apply (vertexGuard_iff C q h J k D (denominatorT q L H D) H (num i.val) (num j.val) e hD hS').2
-  simpa only [P,w,S,Q,L',H',D',eval_numeral,read_denominatorT] using hpay
+  have hq := NeZero.pos (termValue q e)
+  refine (gridAt_values C q h J L H D e hq hL hD).2 ?_
+  intro i j hi hj ha
+  have hw := vertex_in_box _ _ _ _ hq hL hD ha (Nat.le_of_lt_succ hi) (Nat.le_of_lt_succ hj)
+  exact vertex_margin_of_approx (hmargin _ hw)
+    (grid_sample_error C q h J L H D e χ hχ hh hrows hD hHJ hw)
 
 /-- On a fixed closed box a passing rational certificate exists exactly
 when this character's analytic function has no zero on that box. -/

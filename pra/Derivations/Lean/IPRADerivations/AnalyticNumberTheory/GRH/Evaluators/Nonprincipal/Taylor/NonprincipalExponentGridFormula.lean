@@ -15,11 +15,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.NonprincipalExponentGridFormu
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms naturalTerms_sound)
 open StandardArithmetic
-open StandardGaussianFiniteFolds (eval_numeral)
-open PrincipalRightBoxGrid (denominator meshBase first)
-open PrincipalApproximantBounds (derivativeCap)
+open PrincipalRightBoxGrid (mesh_pos)
 open PrincipalRightGridFormula (denominatorT samplingPrecisionT read_denominatorT allActive first_index second_index holds_allActive)
-open NonprincipalExponentRightBox (vertexGuard vertexGuard_iff GridCertified)
+open NonprincipalExponentRightBox (vertexGuard vertexGuard_iff GridCertified gridAt_values)
 open NonprincipalExponentTaylorTable (pack subst_pack computedApproximant)
 open scoped Fm
 
@@ -39,40 +37,22 @@ theorem holds_gridFormula_iff (C q h J L H D : PTm n) (e : Fin n → ℕ)
   let up := fun t : PTm n => Syn.shift (Syn.shift t)
   let S := denominatorT q L H D
   let k := samplingPrecisionT D
-  let v : ℕ → ℕ → Fin (n+2) → ℕ := fun i j => Fin.cases j (Fin.cases i e)
   let B := vertexGuard (up C) (up q) (up h) (up J) (up k) (up D) (up S) (up H) (var 1) (var 0)
-  have hS : 0 < termValue S e := by
-    unfold S; rw [read_denominatorT]; unfold denominator meshBase derivativeCap; positivity
-  have hpack : up (pack C q h) = pack (up C) (up q) (up h) := by
-    unfold up Syn.shift
-    simp only [subst_pack]
-  have eq_at (i j : ℕ) : naturalTerms.Holds B (v i j) ↔
-      naturalTerms.Holds (vertexGuard C q h J k D S H (num i) (num j)) e := by
-    have hD' : 0 < termValue (up D) (v i j) := by simpa only [up,v,eval_shift] using hD
-    have hS' : 0 < termValue (up S) (v i j) := by simpa only [up,v,eval_shift] using hS
-    have hu := vertexGuard_iff (up C) (up q) (up h) (up J) (up k) (up D) (up S) (up H)
-      (var 1) (var 0) (v i j) hD' hS'
-    have ho := vertexGuard_iff C q h J k D S H (num i) (num j) e hD hS
-    have hread : computedApproximant (up C) (up q) (up h) (up J) (up k) (v i j) =
-        computedApproximant C q h J k e := by
-      simp only [computedApproximant,← hpack,up,v,eval_shift]
-    rw [hread] at hu
-    simp only [v,up,eval_shift,first_index,second_index] at hu
-    simp only [eval_numeral] at ho
-    exact hu.trans ho.symm
   refine (holds_allActive q L H D B e).trans ?_
-  let S₀ := denominator (termValue q e) (termValue L e) (termValue H e) (termValue D e)
-  change (∀ i j : ℕ, i < 4*S₀+1 → j < 2*termValue H e*S₀+1 →
-    first (termValue q e) (termValue L e) (termValue H e) (termValue D e) ≤ i →
-    naturalTerms.Holds B (v i j)) ↔ GridCertified C q h J L H D e
-  constructor
-  · intro h
-    change ∀ i : Fin (4*S₀+1), ∀ j : Fin (2*termValue H e*S₀+1),
-      first (termValue q e) (termValue L e) (termValue H e) (termValue D e) ≤ i.val → _
-    intro i j hi
-    exact (eq_at i.val j.val).1 (h i.val j.val i.isLt j.isLt hi)
-  · intro h i j hi hj hf
-    exact (eq_at i j).2 (h ⟨i,hi⟩ ⟨j,hj⟩ hf)
+  refine Iff.trans ?_ (gridAt_values C q h J L H D e hq hL hD).symm
+  refine forall₂_congr fun i j => imp_congr_right fun _ => imp_congr_right fun _ =>
+    imp_congr_right fun _ => ?_
+  let v : Fin (n+2) → ℕ := Fin.cases j (Fin.cases i e)
+  have hS : 0 < termValue (up S) v := by
+    simp only [v, up, eval_shift, S, read_denominatorT]
+    exact mesh_pos _ _ _ _ hq hL hD
+  have hpack : up (pack C q h) = pack (up C) (up q) (up h) := by
+    simp only [up, Syn.shift, subst_pack]
+  have guard := vertexGuard_iff (up C) (up q) (up h) (up J) (up k) (up D) (up S) (up H)
+    (var 1) (var 0) v (by simpa only [v, up, eval_shift] using hD) hS
+  rw [computedApproximant, ← hpack] at guard
+  simpa only [B, S, k, up, v, eval_shift, first_index, second_index, read_denominatorT,
+    computedApproximant] using guard
 
 /-- A closed object proof of the formula supplies the finite analytic guard at its valuation. -/
 theorem gridCertified_of_proof (C q h J L H D : PTm n) (e : Fin n → ℕ)

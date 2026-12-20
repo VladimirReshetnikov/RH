@@ -29,55 +29,8 @@ open NonprincipalReportGridAcceptance (nonprincipalAt read_nonprincipalAt)
 open CountedGridResolutionTerm (read_resolutionT)
 open WiderBoxCountedMargin (resolution resolution_pos)
 open NonprincipalExponentCoefficient (TableMatches)
-open NonprincipalExponentRightBox (GridCertified vertexGuard_iff)
-open NonprincipalExponentTaylorTable (computedApproximant pack)
-open PrincipalRightGridFormula (denominatorT samplingPrecisionT read_denominatorT read_samplingPrecisionT)
-open PrincipalRightBoxGrid (denominator meshBase first vertex)
-open PrincipalApproximantBounds (derivativeCap)
 
-variable {k : ℕ}
-
-/-- Reading the mesh as a family of inequalities depends only on the natural input values. -/
-theorem gridAt_values (C q h J L H D : PTm k) (e : Fin k → ℕ)
-    (hq : 0 < termValue q e) (hL : 0 < termValue L e) (hD : 0 < termValue D e) :
-    let S := denominator (termValue q e) (termValue L e) (termValue H e) (termValue D e)
-    GridCertified C q h J L H D e ↔
-      ∀ i j : ℕ, i < 4*S+1 → j < 2*termValue H e*S+1 →
-        first (termValue q e) (termValue L e) (termValue H e) (termValue D e) ≤ i →
-        1/(termValue D e : ℝ) ≤ ‖(computedApproximant C q h J (samplingPrecisionT D) e).eval
-          (vertex S (termValue H e) i j)‖ := by
-  let S := denominatorT q L H D
-  have hS : 0 < termValue S e := by
-    rw [show termValue S e = denominator (termValue q e) (termValue L e) (termValue H e)
-      (termValue D e) from read_denominatorT _ _ _ _ _]
-    unfold denominator meshBase derivativeCap
-    positivity
-  constructor
-  · intro hg i j hi hj ha
-    have p := hg ⟨i,hi⟩ ⟨j,hj⟩ ha
-    have a := (vertexGuard_iff C q h J (samplingPrecisionT D) D S H (num i) (num j) e hD hS).1 p
-    simpa only [S, read_denominatorT, eval_numeral] using a
-  · intro hg i j ha
-    have p := hg i.val j.val i.isLt j.isLt ha
-    apply (vertexGuard_iff C q h J (samplingPrecisionT D) D S H (num i.val) (num j.val) e hD hS).2
-    simpa only [S, read_denominatorT, eval_numeral] using p
-
-/-- The same table and schedule values give the same grid certificate,
-even in environments of different arities. -/
-theorem gridAt_congr {l : ℕ} {C q h J L H D : PTm k} {e : Fin k → ℕ}
-    {C' q' h' J' L' H' D' : PTm l} {e' : Fin l → ℕ}
-    (hq : 0 < termValue q e) (hL : 0 < termValue L e) (hD : 0 < termValue D e)
-    (c : termValue C e = termValue C' e') (a : termValue q e = termValue q' e')
-    (b : termValue h e = termValue h' e') (j : termValue J e = termValue J' e')
-    (l₁ : termValue L e = termValue L' e') (r : termValue H e = termValue H' e')
-    (d : termValue D e = termValue D' e') :
-    GridCertified C q h J L H D e ↔ GridCertified C' q' h' J' L' H' D' e' := by
-  have x := gridAt_values C q h J L H D e hq hL hD
-  have y := gridAt_values C' q' h' J' L' H' D' e' (a ▸ hq) (l₁ ▸ hL) (d ▸ hD)
-  dsimp only at x y
-  rw [x,y]
-  simp only [computedApproximant, pack, pairT, eval_add, eval_mul, read_samplingPrecisionT,
-    c, a, b, j, l₁, r, d]
+export NonprincipalExponentRightBox (gridAt_values gridAt_congr)
 
 /-- A principal bit accepted at the scheduled resolution is the literal
 principal grid evidence used in the contour bound. -/
