@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.StandardModel.StandardNumeralEvaluation
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.ComplexPhaseReading
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.ComplexQuarticPrecision
 import IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussianDistance
@@ -18,6 +19,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.ComplexQuarticTableReading
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue term_subst naturalTerms naturalTerms_sound)
+open LeanProofs.IPRA.Foundations.StandardNumeralEvaluation (eval_num eval_one)
 open StandardArithmetic
 open StandardGaussian
 open StandardGaussianDistance (readGaussianInteger read_represented_div distance_sound)
@@ -82,7 +84,7 @@ private theorem phase_samples_close {p q n tpos tneg den : Nat} (hn : 0 < n) (hp
   have pair := ComplexPhase.later_error P Q I T U D
     (Prf.hyp0.wk : Γ ⊢[PRAAx] le one I) (Prf.hyp0 : Γ ⊢[PRAAx] le P Q)
   have bound := distance_sound e valid (unit_positive P) pair
-  rw [readPhase_terms, readPhase_terms, show termValue (one : PTm 6) e = 1 from rfl, Nat.cast_one] at bound
+  rw [readPhase_terms, readPhase_terms, eval_one e, Nat.cast_one] at bound
   change ‖observedPhase q n tpos tneg den - observedPhase p n tpos tneg den‖ ≤
       1 / (termValue (unit P) e : ℝ) at bound
   rwa [unit, eval_pw, eval_two, Nat.cast_pow, Nat.cast_ofNat] at bound
@@ -156,13 +158,6 @@ theorem read_weightedClass (K m a b n : PTm k) (e : Fin k → Nat) (hm : Nat.Pri
     read_class m n e hm, eval_weight, unit, eval_pw, eval_two]
   push_cast [roundedWeight]
   ring
-
-private theorem eval_num (n : Nat) (e : Fin k → Nat) : termValue (num n) e = n := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    change termValue (succ (num n)) e = n+1
-    rw [eval_succ, ih]
 
 /-- The finite sum formed by the literal weight and phase readings. -/
 noncomputable def roundedPrefix (f : Nat → ℂ) (N K p a b tpos tneg den : Nat) : ℂ :=

@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.Riemann.StandardReading
 import IPRADerivations.Core.Evaluation
+import IPRADerivations.Core.Pairing
 
 /-!
 # Standard-model agreement with closed numeral evaluation
@@ -21,6 +22,13 @@ open scoped Fm
 set_option autoImplicit false
 
 variable {k : ℕ}
+
+theorem eval_num (m : ℕ) (e : Fin k → ℕ) : termValue (num m) e = m := by
+  induction m with
+  | zero => rfl
+  | succ m ih => exact congrArg Nat.succ ih
+
+theorem eval_one (e : Fin k → ℕ) : termValue (one : PTm k) e = 1 := rfl
 
 private theorem program_value_eq_ev (p : PR k) : ∀ e : Fin k → ℕ, value p e = PR.ev p e := by
   induction p with

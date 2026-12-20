@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.StandardModel.StandardNumeralEvaluation
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.ComplexQuarticCauchyReading
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.ComplexQuarticNameMargin
 import IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussianDistance
@@ -18,7 +19,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.ComplexQuarticNameMarginReadi
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms)
-open StandardArithmetic (holds_le eval_succ)
+open LeanProofs.IPRA.Foundations.StandardNumeralEvaluation (eval_num eval_one)
+open StandardArithmetic (holds_le)
 open StandardGaussian (readGaussian readGaussian_subst)
 open StandardGaussianDistance (lower_sound)
 open ComplexQuarticCauchyName (data nameF)
@@ -29,11 +31,6 @@ open QuarticCharacterReading (character)
 open Filter
 
 variable {k : Nat}
-
-private theorem eval_num (n : Nat) (e : Fin k → Nat) : termValue (num n) e = n := by
-  induction n with
-  | zero => rfl
-  | succ n ih => simp only [num, eval_succ, ih]
 
 /-- Standard reading of the literal query at arbitrary arithmetic arguments. -/
 theorem read_name_query (s m a b tpos tneg den R : PTm k) (e : Fin k → Nat) :
@@ -82,8 +79,7 @@ theorem LFunction_lower_of_guards (t m a b r U tpos tneg spos sneg den R A D : P
   have sensed := later_rectangle_margin t (num n) m a b r U tpos tneg spos sneg den R A D checked Prf.hyp0
   have norm := lower_sound e trusted checked.andE₂.andE₁ sensed
   rw [read_name_query, eval_num] at norm
-  have hone : termValue (one : PTm k) e = 1 := rfl
-  simpa only [hone,Nat.cast_one] using norm
+  simpa only [eval_one,Nat.cast_one] using norm
 
 /-- The continued L-function has no zero at a coded point covered by these finite guards. -/
 theorem LFunction_ne_zero_of_guards (t m a b r U tpos tneg spos sneg den R A D : PTm k) (e : Fin k → Nat)

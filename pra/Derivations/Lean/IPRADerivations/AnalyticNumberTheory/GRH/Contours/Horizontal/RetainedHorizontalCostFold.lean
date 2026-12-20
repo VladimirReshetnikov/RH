@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.StandardModel.StandardNumeralEvaluation
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Horizontal.RetainedHorizontalCostDiskMask
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Horizontal.RetainedHorizontalCostBudget
 
@@ -27,13 +28,12 @@ open OneSidedHorizontalMean (horizontalCost)
 open OneSidedHorizontalMesh (height horizontalDivisions)
 open OneSidedLeftMesh (safetyRadius)
 open GaussianRationalMetric (qsub subst_qsub)
+open LeanProofs.IPRA.Foundations.StandardNumeralEvaluation (eval_one)
 open StandardArithmetic (eval_sumF eval_inst2 eval_eq eval_add eval_zero)
 open StandardGaussianFiniteFolds (eval_numeral)
 open scoped BigOperators Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem eval_one (e : Fin n → ℕ) : termValue one e = 1 := rfl
 
 def diskData (J R a : PTm n) : PTm n := pairT (pairT J R) a
 
@@ -282,7 +282,7 @@ theorem signed_cost_budget_sound (J R a c b Q W B dlo dhi : PTm n) (e : Fin n �
         49*((points a true).card+(points c false).card : ℝ)*g^2/(16*q) := by
     ring
   rw [rearrange] at pair
-  simp only [Bool.false_eq_true,if_false,if_true] at pair
+  simp only [Bool.false_eq_true,ite_false,ite_true] at pair
   linarith
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedHorizontalCostFold

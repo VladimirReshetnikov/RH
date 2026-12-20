@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.StandardModel.StandardNumeralEvaluation
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.ComplexQuarticCauchyName
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.ComplexQuarticContinuedReading
 import IPRADerivations.Foundations.StandardModel.StandardIntegerReading
@@ -19,6 +20,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms)
 open LeanProofs.IPRA.Foundations.StandardIntegerReading (eval_blog)
+open LeanProofs.IPRA.Foundations.StandardNumeralEvaluation (eval_num eval_one)
 open StandardArithmetic
 open StandardGaussian (readGaussian readGaussian_congr readGaussian_subst)
 open QuarticCharacterReading (character eval_qchP)
@@ -31,11 +33,6 @@ variable {k : Nat}
 /-- The original object-language guards, read on natural inputs. -/
 def Valid (m a b tpos tneg den R : Nat) : Prop :=
   Nat.Prime (4*m+1) ∧ 0 < b ∧ b ≤ 2*a ∧ 0 < den ∧ (tpos-tneg)+(tneg-tpos) ≤ R*den
-
-private theorem eval_num (n : Nat) (e : Fin k → Nat) : termValue (num n) e = n := by
-  induction n with
-  | zero => rfl
-  | succ n ih => simp only [num, eval_succ, ih]
 
 private theorem eval_prime (p : PTm k) (e : Fin k → Nat) :
     naturalTerms.Holds (Primes.prime p) e ↔ Nat.Prime (termValue p e) := by
@@ -61,7 +58,6 @@ theorem eval_source (m a b tpos tneg den R : PTm k) (e : Fin k → Nat) :
     naturalTerms.Holds (le b (two*a)) e ∧ naturalTerms.Holds (le one den) e ∧
     naturalTerms.Holds (le (Foundations.GapDecision.zabs (⟨tpos,tneg⟩ : ZT k)) (R*den)) e) ↔ _
   rw [eval_prime, eval_qchP]
-  have eval_one : termValue (one : PTm k) e = 1 := rfl
   simp only [Valid, holds_le, eval_mul, eval_two, Foundations.GapDecision.zabs, Probability.Variance.ad,
     eval_add, eval_monus, eval_one]; rfl
 

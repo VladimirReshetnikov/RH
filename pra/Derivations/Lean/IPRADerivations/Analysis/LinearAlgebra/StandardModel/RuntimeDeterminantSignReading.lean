@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.StandardModel.StandardNumeralEvaluation
 import IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussian
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianScalarDeterminant
 import Mathlib.Algebra.BigOperators.Fin
@@ -15,15 +16,16 @@ used by Mathlib's determinant.
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RuntimeDeterminantSignReading
 
 open_ipra
-open LeanProofs.ConciseIPRA.PTm (zero succ)
+open LeanProofs.ConciseIPRA.PTm (zero)
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA
   (termValue naturalTerms naturalTerms_sound)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords
   (digit subst_digit data inversionBit inversionColumn inversionRow inversionPrefix inversion_reflection inversion_cases
     inversion_column_at inversion_row_at inversions rowPrefix parity parity_cases)
+open LeanProofs.IPRA.Foundations.StandardNumeralEvaluation (eval_num eval_one)
 open StandardArithmetic
-  (eval_zero eval_succ eval_sumF eval_inst2 eval_eq eval_eq_single eval_two eval_add eval_mul holds_lt)
+  (eval_zero eval_sumF eval_inst2 eval_eq_single eval_two eval_add eval_mul holds_lt)
 open StandardGaussian
   (readGaussian readGaussian_subst readGaussian_represented read_code readInteger readInteger_nat)
 open GaussianRationalSyntheticDivision (qone)
@@ -33,14 +35,6 @@ open GaussianPolynomialDeterminantTerms (cell subst_cell signPoint sign_even sig
 open scoped Fm BigOperators
 
 variable {k : ℕ}
-
-private theorem read_numeral (j : ℕ) (e : Fin k → ℕ) : termValue (num j) e = j := by
-  induction j with
-  | zero => exact eval_zero e
-  | succ j ih => simp only [num, eval_succ, ih]
-
-private theorem read_one (e : Fin k → ℕ) : termValue (one : PTm k) e = 1 :=
-  (eval_succ zero e).trans (congrArg Nat.succ (eval_zero e))
 
 private theorem eval_inversion_bit (m w i j : PTm k) (e : Fin k → ℕ) :
     termValue (inversionBit m w i j) e =
@@ -53,15 +47,15 @@ private theorem eval_inversion_bit (m w i j : PTm k) (e : Fin k → ℕ) :
   have hbit : termValue (inversionBit m w i j) e = 1 ↔ P := by
     have h : termValue (inversionBit m w i j) e = termValue one e ↔
         naturalTerms.Holds (lt i j ⋏ lt (digit m w j) (digit m w i)) e := ⟨he.1, he.2⟩
-    rw [read_one e] at h
+    rw [eval_one e] at h
     exact h.trans hP
   have hc := naturalTerms_sound (inversion_cases (Γ := []) m w i j) e (by simp)
   change termValue (inversionBit m w i j) e = termValue zero e ∨
     termValue (inversionBit m w i j) e = termValue one e at hc
-  rw [eval_zero e, read_one e] at hc
+  rw [eval_zero e, eval_one e] at hc
   by_cases h : P
-  · simpa only [P, if_pos h] using hbit.mpr h
-  · simpa only [P, if_neg h] using hc.resolve_right (fun hb => h (hbit.mp hb))
+  · simpa only [P, ite_eq_left h] using hbit.mpr h
+  · simpa only [P, ite_eq_right h] using hc.resolve_right (fun hb => h (hbit.mp hb))
 
 /-- Read the original two nested inversion sums from the numerical word. -/
 theorem eval_inversions (m w : PTm k) (e : Fin k → ℕ) (σ : Equiv.Perm (Fin (termValue m e)))
@@ -73,15 +67,15 @@ theorem eval_inversions (m w : PTm k) (e : Fin k → ℕ) (σ : Equiv.Perm (Fin 
   apply Finset.sum_congr rfl
   intro i _
   have outer := (eval_inst2 inversionRow (num i.val) (data m w) e).symm.trans
-    (eval_eq e (inversion_row_at m w (num i.val)))
-  simp only [read_numeral] at outer
+    (StandardArithmetic.eval_eq e (inversion_row_at m w (num i.val)))
+  simp only [eval_num] at outer
   rw [outer, rowPrefix, eval_sumF, ← Fin.sum_univ_eq_sum_range]
   apply Finset.sum_congr rfl
   intro j _
   have inner := (eval_inst2 inversionColumn (num j.val) (pairT (num i.val) (data m w)) e).symm.trans
-    (eval_eq e (inversion_column_at m w (num i.val) (num j.val)))
-  simp only [read_numeral] at inner
-  rw [inner, eval_inversion_bit, hd i, hd j, read_numeral, read_numeral]
+    (StandardArithmetic.eval_eq e (inversion_column_at m w (num i.val) (num j.val)))
+  simp only [eval_num] at inner
+  rw [inner, eval_inversion_bit, hd i, hd j, eval_num, eval_num]
   rfl
 
 private theorem inversion_sum_pairs {N : ℕ} (σ : Equiv.Perm (Fin N)) :
@@ -134,7 +128,7 @@ private theorem read_eq_of_eval_eq (e : Fin k → ℕ) {a b : PTm k}
 
 private theorem read_qone (e : Fin k → ℕ) : readGaussian (qone : PTm k) e = 1 := by
   rw [qone, ComplexLogarithmRemainder.oneCode, StandardGaussian.read_ofGaussian _ _ _ e (le_refl _),
-    readInteger_nat, readInteger_nat, eval_zero, read_one e]
+    readInteger_nat, readInteger_nat, eval_zero, eval_one e]
   apply Complex.ext <;> simp
 
 private theorem read_negative_qone (e : Fin k → ℕ) : readGaussian (qnegative (qone : PTm k)) e = -1 := by
@@ -142,14 +136,14 @@ private theorem read_negative_qone (e : Fin k → ℕ) : readGaussian (qnegative
   have repr : ([] : List (Fm PTm k)) ⊢[PRAAx] GaussianRationalHorner.represents qone a one :=
     GaussianRationalHorner.ofGaussian_represents _ _ (le_refl _)
   have repr' := qnegative_represents qone a one repr
-  rw [readGaussian_represented _ _ _ e repr' (by rw [read_one e]; decide),
+  rw [readGaussian_represented _ _ _ e repr' (by rw [eval_one e]; decide),
     ComplexLogarithmRemainder.neg]
   have h := read_code (-ComplexLogarithmRemainder.re a) (-ComplexLogarithmRemainder.im a) e
-  rw [h.1, h.2, read_one e]
+  rw [h.1, h.2, eval_one e]
   have h₀ := read_code (ZT.ofNat (one : PTm k)) (ZT.ofNat zero) e
   change readInteger (ComplexLogarithmRemainder.re a) e = _ ∧
     readInteger (ComplexLogarithmRemainder.im a) e = _ at h₀
-  rw [readInteger_nat, readInteger_nat, read_one e, eval_zero] at h₀
+  rw [readInteger_nat, readInteger_nat, eval_one e, eval_zero] at h₀
   have neg_read (u : ZT k) : readInteger (-u) e = -readInteger u e := by
     unfold readInteger
     change (termValue u.neg e : ℝ) - termValue u.pos e = _
@@ -159,7 +153,7 @@ private theorem read_negative_qone (e : Fin k → ℕ) : readGaussian (qnegative
 
 private theorem read_sign_point_power (m w : PTm k) (e : Fin k → ℕ) :
     readGaussian (signPoint m w) e = (-1 : ℂ) ^ termValue (inversions m w) e := by
-  have h := eval_eq e (half_par (inversions m w))
+  have h := StandardArithmetic.eval_eq e (half_par (inversions m w))
   rw [eval_add, eval_mul, eval_two] at h
   change termValue (inversions m w) e = 2 * termValue (half (inversions m w)) e + termValue (parity m w) e at h
   rw [h, pow_add, pow_mul]
@@ -170,7 +164,7 @@ private theorem read_sign_point_power (m w : PTm k) (e : Fin k → ℕ) :
       h₀, eval_zero]
     norm_num
   · rw [read_eq_of_eval_eq e (eval_eq_single (A := parity m w ≐ one) e h₁ (sign_odd m w Prf.hyp0)), read_negative_qone,
-      h₁, read_one e]
+      h₁, eval_one e]
     norm_num
 
 /-- The same coded parity gives the integral sign before choosing a
@@ -179,7 +173,7 @@ theorem sign_eq_parity_power (m w : PTm k) (e : Fin k → ℕ)
     (σ : Equiv.Perm (Fin (termValue m e)))
     (hd : ∀ i : Fin (termValue m e), termValue (digit m w (num i.val)) e = (σ i).val) :
     (Equiv.Perm.sign σ : ℤ) = (-1 : ℤ) ^ termValue (parity m w) e := by
-  have h := eval_eq e (half_par (inversions m w))
+  have h := StandardArithmetic.eval_eq e (half_par (inversions m w))
   rw [eval_add, eval_mul, eval_two] at h
   change termValue (inversions m w) e =
     2 * termValue (half (inversions m w)) e + termValue (parity m w) e at h

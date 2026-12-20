@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.StandardModel.StandardNumeralEvaluation
 import IPRADerivations.Foundations.StandardModel.StandardEuclideanReading
 import IPRADerivations.AnalyticNumberTheory.Sieve.QuadraticForms.SievePairSum
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Bounds.PrincipalDirichletCoefficients
@@ -21,6 +22,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue)
 open GaussianRationalHorner (ofGaussian qadd qmul canonical)
 open GaussianRationalReciprocal (power)
 open GaussianRationalFiniteSum (sum)
+open LeanProofs.IPRA.Foundations.StandardNumeralEvaluation (eval_one)
 open StandardArithmetic (eval_succ eval_monus eval_zero)
 open StandardGaussian (readGaussian readGaussian_congr)
 open StandardGaussianFiniteFolds (read_sum eval_numeral)
@@ -36,8 +38,6 @@ open QuarticTaylorCoefficientReading (eval_anchor logObservation read_weighted_n
 open scoped BigOperators
 
 variable {k : ℕ} {Γ : List (Fm PTm k)}
-
-private theorem eval_one (e : Fin k → ℕ) : termValue (one : PTm k) e = 1 := rfl
 
 /-- The principal numerator is one exactly on the reduced residue classes. -/
 def classCode (q n : PTm k) : PTm k := code (ZT.ofNat (eqb (gcd n q) one)) (ZT.ofNat zero)

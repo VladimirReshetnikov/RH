@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.StandardModel.StandardNumeralEvaluation
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Bordering.TerminalMarkedRankNumerals
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.ComplexQuarticGridProgram
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.Taylor.QuarticTaylorBudgets
@@ -23,15 +24,11 @@ open ComplexQuarticGridCertificate (centerStage certified_grid_of_margin)
 open ComplexQuarticBoxCover (InBox)
 open QuarticTaylorBudgets (strictBinaryLength read_strictBinaryLength)
 open QuarticCharacterReading (character eval_qchP)
-open StandardArithmetic (eval_mul eval_add eval_succ eval_two eval_pw)
+open LeanProofs.IPRA.Foundations.StandardNumeralEvaluation (eval_num)
+open StandardArithmetic (eval_mul eval_add eval_two eval_pw)
 open TerminalMarkedRankNumerals (prove_eq_at_numerals)
 
 variable {n : ℕ}
-
-private theorem eval_numeral (x : ℕ) (e : Fin n → ℕ) : termValue (num x) e = x := by
-  induction x with
-  | zero => rfl
-  | succ x ih => simp only [num, eval_succ, ih]
 
 private def boxStage (m H D : PTm n) : PTm n := strictBinaryLength (num 16*qchP m*(H+num 4)*D)
 
@@ -54,11 +51,11 @@ private theorem read_baseScale (m H D : PTm n) (e : Fin n → ℕ) :
       16*termValue D e*(ComplexQuarticTableReading.periodCutoff (4*termValue m e+1)
         ((Nat.log 2 (16*(4*termValue m e+1)*(termValue H e+4)*termValue D e)).succ))^2 := by
   simp only [baseScale, boxStage, read_strictBinaryLength, eval_mul, eval_add, eval_pw, eval_two,
-    eval_numeral, eval_qchP, ComplexQuarticTableReading.periodCutoff]
+    eval_num, eval_qchP, ComplexQuarticTableReading.periodCutoff]
 
 private theorem read_checkStage (m H D : PTm n) (e : Fin n → ℕ) :
     termValue (checkStage m H D) e = centerStage (termValue m e) (termValue H e) (termValue D e) := by
-  simp only [checkStage, read_strictBinaryLength, eval_mul, eval_add, eval_two, eval_numeral, eval_qchP,
+  simp only [checkStage, read_strictBinaryLength, eval_mul, eval_add, eval_two, eval_num, eval_qchP,
     eval_errorConstant]
   rfl
 
@@ -70,10 +67,10 @@ theorem read_schedule (m L H D : PTm n) (e : Fin n → ℕ) :
   fin_cases i
   · rfl
   · change termValue (baseScale m H D*(num 16*L)) e = _
-    rw [eval_mul, eval_mul, eval_numeral, read_baseScale]
+    rw [eval_mul, eval_mul, eval_num, read_baseScale]
     rfl
   · change termValue (baseScale m H D*(num 8*L+one)) e = _
-    rw [eval_mul, eval_add, eval_mul, eval_numeral, read_baseScale]
+    rw [eval_mul, eval_add, eval_mul, eval_num, read_baseScale]
     rfl
   · rfl
   · rfl

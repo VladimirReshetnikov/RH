@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.StandardModel.StandardNumeralEvaluation
 import IPRADerivations.Analysis.Complex.Contours.OneSidedHeightBins
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftComputedBinMask
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.RetainedVerticalContourClearanceReading
@@ -32,14 +33,13 @@ open RetainedRectangleRootSelection (physicalRoot)
 open RetainedSelectedMeshSchedule (safetyDenominator read_report_divisions)
 open RetainedVerticalContourClearance (realGuard realGapNumerator real_guard_at)
 open RetainedVerticalContourClearanceReading (read_real_gap)
+open LeanProofs.IPRA.Foundations.StandardNumeralEvaluation (eval_one)
 open StandardArithmetic (eval_add eval_mul eval_succ eval_two eval_zero holds_lt holds_le eval_eq_single)
 open StandardGaussian (readGaussian)
 open StandardGaussianFiniteFolds (eval_numeral)
 open scoped Fm
 
 variable {n : ℕ}
-
-private theorem eval_one (e : Fin n → ℕ) : termValue one e = 1 := rfl
 
 /-- The bin center uses the original signed ordinate and the full report anchor. -/
 theorem read_bin_center (J j : PTm n) (top : Bool) (e : Fin n → ℕ) :

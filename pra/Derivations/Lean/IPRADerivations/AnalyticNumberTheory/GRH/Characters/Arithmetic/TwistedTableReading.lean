@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.StandardModel.StandardNumeralEvaluation
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.TwistedCharacterReading
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.RootWeightReading
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.TwistedEvaluatorOneEnclosure
@@ -15,9 +16,10 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistedTableReading
 
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue term_subst naturalTerms naturalTerms_sound)
+open LeanProofs.IPRA.Foundations.StandardNumeralEvaluation (eval_num)
 open StandardArithmetic
 open TwistedCharacterReading
-open scoped BigOperators Topology
+open scoped BigOperators
 open Filter
 
 variable {k : Nat}
@@ -121,7 +123,7 @@ theorem standardSample_tendsto_LFunction {d Q : Nat} (hd : Nat.Prime d) (ho : d 
     (hQ : 0 < Q) (hc : Nat.Coprime Q d) :
     letI : NeZero (d*Q) := ⟨(Nat.mul_pos hd.pos hQ).ne'⟩
     Tendsto (fun s => standardSample s d Q) atTop (nhds ((character d Q hd ho hQ hc).LFunction 1)) := by
-  letI : NeZero (d*Q) := ⟨(Nat.mul_pos hd.pos hQ).ne'⟩
+  let : NeZero (d*Q) := ⟨(Nat.mul_pos hd.pos hQ).ne'⟩
   let χ := character d Q hd ho hQ hc
   have ordered := OrderedDirichletSeries.tendsto_LFunction χ 1 (character_period_sum hd ho hQ hc)
     (fun x => χ.norm_le_one x) (s := 1) (by simp)
@@ -163,13 +165,6 @@ private theorem later_margin (d Q M r : PTm k) :
   refine le_of_eq_add (d := S * monus (C * U.pos) (num 23 * D + C * U.neg) +
     monus (C * A + num 4 * E) (C * B)) ?_
   ipra_lc [A, B, C, D, E, K, S, q] 𝔞 S * ebase + edelta - 23 * eK
-
-private theorem eval_num (n : Nat) (e : Fin k → Nat) : termValue (num n) e = n := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    change termValue (succ (num n)) e = n+1
-    rw [eval_succ, ih]
 
 private def basePrecision (d Q : Nat) : Nat :=
   termValue (realOnePrecision ((var 0 : PTm 2) * var 1)) ![d,Q]
@@ -220,7 +215,7 @@ theorem LFunction_one_re_lower {d Q : Nat} (hd : Nat.Prime d) (ho : d % 2 = 1)
     (hQ : 0 < Q) (hc : Nat.Coprime Q d) :
     letI : NeZero (d*Q) := ⟨(Nat.mul_pos hd.pos hQ).ne'⟩
     (19 : ℝ) / (64 * (d : ℝ) * Q) ≤ ((character d Q hd ho hQ hc).LFunction 1).re := by
-  letI : NeZero (d*Q) := ⟨(Nat.mul_pos hd.pos hQ).ne'⟩
+  let : NeZero (d*Q) := ⟨(Nat.mul_pos hd.pos hQ).ne'⟩
   have h₁ : ∀ᶠ s : Nat in atTop, 64*((d*Q)*(d*Q)) ≤ 2^s :=
     (eventually_ge_atTop (64*((d*Q)*(d*Q)))).mono fun s hs => hs.trans Nat.lt_two_pow_self.le
   have h₂ : ∀ᶠ s : Nat in atTop, basePrecision d Q ≤ s+s :=

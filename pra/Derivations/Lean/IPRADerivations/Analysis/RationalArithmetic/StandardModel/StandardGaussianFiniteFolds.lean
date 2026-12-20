@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.StandardModel.StandardNumeralEvaluation
 import IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussian
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.GaussianRationalFiniteSum
 import IPRADerivations.Analysis.RationalArithmetic.FiniteProducts.GaussianRationalFiniteProduct
@@ -17,7 +18,7 @@ open_ipra
 open LeanProofs.ConciseIPRA.PTm (app zero succ)
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue)
-open StandardArithmetic (eval_zero eval_succ eval_inst2)
+open StandardArithmetic (eval_zero eval_inst2)
 open StandardGaussian (readGaussian readGaussian_subst readGaussian_congr read_ofGaussian readInteger_nat
   read_qadd read_qmul read_qone)
 open GaussianRationalHorner (qzero horner evaluate horner_zero horner_succ)
@@ -29,10 +30,8 @@ open scoped Fm BigOperators
 
 variable {k : ℕ}
 
-@[simp] theorem eval_numeral (j : ℕ) (e : Fin k → ℕ) : termValue (num j) e = j := by
-  induction j with
-  | zero => exact eval_zero e
-  | succ j ih => simp only [num,eval_succ,ih]
+@[simp] theorem eval_numeral (j : ℕ) (e : Fin k → ℕ) : termValue (num j) e = j :=
+  LeanProofs.IPRA.Foundations.StandardNumeralEvaluation.eval_num j e
 
 theorem read_eq_of_value_eq (e : Fin k → ℕ) {u v : PTm k} (h : termValue u e = termValue v e) :
     readGaussian u e = readGaussian v e := by
@@ -140,7 +139,7 @@ theorem prefix_coefficient_inside (C : PTm k) (e : Fin k → ℕ) (m j : ℕ) (h
           rw [show m + 1 - 1 - 0 = m by omega]
       | succ j =>
           rw [polynomialPrefix,Polynomial.coeff_add,Polynomial.coeff_mul_X]
-          simp only [Polynomial.coeff_C, Nat.succ_ne_zero, if_false, _root_.add_zero]
+          simp only [Polynomial.coeff_C, Nat.succ_ne_zero, ite_false, _root_.add_zero]
           rw [ih j (by omega), show m + 1 - 1 - (j + 1) = m - 1 - j by omega]
 
 theorem prefix_coefficient_outside (C : PTm k) (e : Fin k → ℕ) (m j : ℕ) (hj : m ≤ j) :
@@ -151,7 +150,7 @@ theorem prefix_coefficient_outside (C : PTm k) (e : Fin k → ℕ) (m j : ℕ) (
       have hj0 : 0 < j := by omega
       obtain ⟨r,rfl⟩ := Nat.exists_eq_succ_of_ne_zero hj0.ne'
       rw [polynomialPrefix,Polynomial.coeff_add,Polynomial.coeff_mul_X]
-      simp only [Polynomial.coeff_C, Nat.succ_ne_zero, if_false, _root_.add_zero]
+      simp only [Polynomial.coeff_C, Nat.succ_ne_zero, ite_false, _root_.add_zero]
       exact ih r (by omega)
 
 /-- The original integer query with zero imaginary part and denominator one. -/
@@ -160,8 +159,7 @@ def naturalPoint (t : PTm k) : PTm k :=
 
 theorem read_naturalPoint (t : PTm k) (e : Fin k → ℕ) : readGaussian (naturalPoint t) e = (termValue t e : ℂ) := by
   rw [naturalPoint,read_ofGaussian _ _ _ e (le_refl _),readInteger_nat,readInteger_nat,eval_zero]
-  have h : termValue (one : PTm k) e = 1 := rfl
-  rw [h]
+  rw [LeanProofs.IPRA.Foundations.StandardNumeralEvaluation.eval_one]
   apply Complex.ext <;> simp
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.StandardGaussianFiniteFolds

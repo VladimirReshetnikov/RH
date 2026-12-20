@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.StandardModel.StandardNumeralEvaluation
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Horizontal.RetainedHorizontalCostSample
 
 /-! # Strict disk masks for the original signed horizontal cost -/
@@ -24,6 +25,7 @@ open RetainedRectangleRootSelection (physicalRoot)
 open ComplexQuarticTableReading (imaginaryArgument)
 open OneSidedRadiusChoice (radiusChoice)
 open QuarticTaylorApproximation (anchor)
+open LeanProofs.IPRA.Foundations.StandardNumeralEvaluation (eval_one)
 open StandardArithmetic (holds_le holds_lt eval_add eval_mul eval_zero eval_two)
 open StandardGaussian (readGaussian)
 open StandardGaussianFiniteFolds (eval_numeral)
@@ -32,8 +34,6 @@ open StandardGaussianDistance (read_raw_norm_sq)
 open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem eval_one (e : Fin n → ℕ) : termValue one e = 1 := rfl
 
 /-- The exact centered form of the report's two end-disk centers. -/
 def center (J : PTm n) (top : Bool) : PTm n :=
@@ -50,7 +50,7 @@ theorem read_center (J : PTm n) (top : Bool) (e : Fin n → ℕ) :
   rw [read_centered_point _ _ _ _ _ e hTwo]
   congr 1
   cases top <;> apply Complex.ext <;>
-    simp only [physicalCenter,horizontalPoint,imaginaryArgument,Bool.false_eq_true,if_false,if_true,
+    simp only [physicalCenter,horizontalPoint,imaginaryArgument,Bool.false_eq_true,ite_false,ite_true,
       eval_numeral,eval_zero,eval_two,eval_one,eval_add,eval_mul,Nat.cast_zero,Nat.cast_one,
       Nat.cast_ofNat,Nat.cast_add,Nat.cast_mul,zero_sub,sub_zero] <;> ring
 

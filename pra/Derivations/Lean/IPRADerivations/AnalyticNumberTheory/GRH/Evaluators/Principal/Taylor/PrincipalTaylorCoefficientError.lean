@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.StandardModel.StandardNumeralEvaluation
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Taylor.PrincipalTaylorCoefficientProgram
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.Taylor.QuarticTaylorCoefficientError
 
@@ -15,6 +16,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalTaylorCoefficientErr
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms_sound)
+open LeanProofs.IPRA.Foundations.StandardNumeralEvaluation (eval_one)
 open DirichletCharacter StandardArithmetic
 open StandardGaussian (readGaussian)
 open QuarticTaylorCoefficientReading (eval_anchor)
@@ -27,8 +29,6 @@ open PrincipalDirichletCoefficients (headCoefficient coefficient_error)
 open scoped Fm BigOperators
 
 variable {k : ℕ}
-
-private theorem eval_one (e : Fin k → ℕ) : termValue (one : PTm k) e = 1 := rfl
 
 private theorem read_head_error (q J s j : PTm k) (e : Fin k → ℕ) (hq : 0 < termValue q e) :
     ‖readGaussian (headApprox q J s j) e-
@@ -109,14 +109,14 @@ theorem computedCoefficient_error (q J s j : ℕ) [NeZero q] :
     | zero =>
       change ‖((a : ℂ)-1)*V j₀+(if (0 : ℕ) = 0 then 0 else V (monus j₀ one))-
         ((a : ℂ)-1)*C 0‖ ≤ _
-      rw [if_pos rfl,_root_.add_zero,← mul_sub,norm_mul,hnorm]
+      rw [ite_eq_left rfl,_root_.add_zero,← mul_sub,norm_mul,hnorm]
       have hcur := hc j₀
       refine (mul_le_mul_of_nonneg_left hcur (sub_nonneg.mpr hareal)).trans ?_
       exact (mul_le_mul_of_nonneg_right (sub_le_self _ (by norm_num)) (by positivity)).trans hpay
     | succ i =>
       change ‖((a : ℂ)-1)*V j₀+(if i+1 = 0 then 0 else V (monus j₀ one))-
         (((a : ℂ)-1)*C (i+1)+C i)‖ ≤ _
-      rw [if_neg (Nat.succ_ne_zero i),_root_.add_sub_add_comm,← mul_sub]
+      rw [ite_eq_right (Nat.succ_ne_zero i),_root_.add_sub_add_comm,← mul_sub]
       refine (norm_add_le _ _).trans ?_
       rw [norm_mul,hnorm]
       have hp := hc (monus j₀ one)

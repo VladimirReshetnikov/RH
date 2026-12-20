@@ -5,6 +5,7 @@ Back to [`IPRADerivations/README.md`](../README.md).
 This directory contains **548 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Main themes
+- [Standard numeral evaluation](StandardModel/StandardNumeralEvaluation.lean) reads numerals with `eval_num` and `eval_one`. Use `prove_eq_at_numerals` to turn equality at a fixed valuation into a closed iPRA derivation.
 - [Signed floor division](SignedFloorOffset.lean) handles fixed charges. If a natural multiple of the quotient exceeds a nonnegative charge, the dividend is at least the denominator.
 
 - [Split a signed sum into independent coordinates](SignedSplit.lean).

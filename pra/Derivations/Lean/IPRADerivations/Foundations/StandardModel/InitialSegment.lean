@@ -47,13 +47,8 @@ theorem numVal_injective (M : PRAModel) : Function.Injective M.numVal := by
       exact congrArg Nat.succ (ih (hsound h))
 
 theorem termValue_num {k : ℕ} (m : ℕ) (e : Fin k → ℕ) :
-    RiemannIPRA.termValue (num m : PTm k) e = m := by
-  induction m with
-  | zero => rfl
-  | succ m ih =>
-    change PacketLanguage.value PR.succ (fun _ => RiemannIPRA.termValue (num m : PTm k) e) = m + 1
-    rw [ih]
-    rfl
+    RiemannIPRA.termValue (num m : PTm k) e = m :=
+  LeanProofs.IPRA.Foundations.StandardNumeralEvaluation.eval_num m e
 
 theorem eval_at_numVals (M : PRAModel) {k : ℕ} (s : PTm k) (e : Fin k → ℕ) :
     M.tm.eval s (fun i => M.numVal (e i)) = M.numVal (RiemannIPRA.termValue s e) := by
