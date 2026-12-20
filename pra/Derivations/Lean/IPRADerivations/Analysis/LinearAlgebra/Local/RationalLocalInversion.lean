@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixQuotient
 import IPRADerivations.Core.IntegerBounds
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalSmith
 
@@ -31,36 +32,33 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (sequence entry subst_sequenc
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalFiberVandermonde (table subst_table table_lookup)
 open RationalAlgebra (multiply_congr multiply_commutative multiply_associative)
-open RationalArgmin (rationalEq rationalEq_congr subst_rationalEq)
+open RationalArgmin (rationalEq subst_rationalEq)
 open RationalArithmetic (multiply subst_multiply multiply_guard)
 open RationalDeterminantPrimeIntegral (integral subst_integral integral_multiply denominator_valuation_zero)
-open RationalDivision (divide reciprocal reciprocal_guard reciprocal_nonzero
-  multiply_reciprocal_right multiply_reciprocal_left multiply_one_left multiply_one_right
-  multiply_zero_left multiply_zero_right rationalEq_of_eq rationalEq_refl rationalEq_symm
-  rationalEq_trans rationalEq_recode rationalEq_multiply_congr multiply_rationalEq_congr)
+open RationalDivision
+  (divide reciprocal reciprocal_guard reciprocal_nonzero multiply_reciprocal_right multiply_reciprocal_left
+   multiply_one_left multiply_zero_left multiply_zero_right rationalEq_of_eq rationalEq_refl rationalEq_symm
+   rationalEq_trans rationalEq_recode rationalEq_multiply_congr)
 open RationalGaussianEmbedding (scalarZero scalarOne subst_scalarZero subst_scalarOne)
-open RationalMatrixAlgebra (isEq isLt condVal isEq_of_eq isEq_of_ne isLt_of_lt isLt_of_le
-  condVal_one condVal_zero subst_isEq subst_isLt subst_condVal subst_succ_eq_shift cell_congr
-  matEq matEqRow matEq_intro matEq_at matEq_refl matEq_symm matEq_trans subst_matEq
-  rationalEq_of_lookups wellFormedRow integralRectRow
-  matMul matMul_congr_left matMul_congr_right matMul_assoc matMul_id_left matMul_id_right
-  subst_matMul wellFormed_congr wellFormedRect wellFormedRect_intro wellFormedRect_at
-  subst_wellFormedRect integralRect integralRect_intro integralRect_at integralRect_congr_matEq
-  integralRect_matMul integral_congr integral_zero subst_integralRect
-  identityMat subst_identityMat identityMat_diag identityMat_off
-  diagMat subst_diagMat diagMat_diag diagMat_off integralRect_diagMat matMul_diag_left
-  matMul_diag_right unimodular subst_unimodular unimodular_det_unit
-  determinant_congr determinant_congr_matEq determinant_matMul)
+open RationalMatrixAlgebra
+  (subst_isEq subst_isLt subst_condVal subst_succ_eq_shift cell_congr matEq matEqRow matEq_intro matEq_at
+   matEq_refl matEq_symm matEq_trans subst_matEq rationalEq_of_lookups wellFormedRow integralRectRow matMul
+   matMul_congr_left matMul_congr_right matMul_assoc subst_matMul wellFormed_congr wellFormedRect
+   subst_wellFormedRect integralRect integralRect_intro integralRect_at integralRect_congr_matEq
+   integralRect_matMul integral_congr integral_zero subst_integralRect identityMat subst_identityMat
+   identityMat_diag identityMat_off diagMat subst_diagMat diagMat_diag diagMat_off integralRect_diagMat
+   matMul_diag_left matMul_diag_right unimodular subst_unimodular unimodular_det_unit
+   determinant_congr_matEq determinant_matMul)
 open RationalPrimeIntegralSum (integral_of_nonnegative)
 open RationalPrimeSumFloor (atLeast subst_atLeast scale_iff)
 open RationalPrimeValuation (nonzero subst_nonzero value subst_value ratio subst_ratio
   value_ratio congr_value value_multiply)
-open RationalPrimeValuationOrder (clearExp subst_clearExp clearExp_integral value_reciprocal
-  atLeast_mono zle_refl zle_trans zle_congr zle_add zle_neg
-  not_nonzero_of_rationalEq_zero nonzero_of_rationalEq integral_divide_of_le)
+open RationalPrimeValuationOrder
+  (clearExp subst_clearExp clearExp_integral value_reciprocal atLeast_mono zle_refl zle_congr zle_add
+   zle_neg not_nonzero_of_rationalEq_zero nonzero_of_rationalEq integral_divide_of_le)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
 open RationalScalarPowerGaussianEmbedding (power subst_power power_zero power_succ)
-open RationalSupMetric (numeratorOf denominatorOf subst_numeratorOf subst_denominatorOf)
+open RationalSupMetric (subst_numeratorOf subst_denominatorOf)
 open RationalLocalSmith (minNat subst_minNat minNat_le_left minNat_le_right minNat_self
   smithS smithL smithLinv smithR smithRinv
   subst_smithS subst_smithL subst_smithLinv subst_smithR subst_smithRinv
@@ -719,55 +717,12 @@ private theorem mat_inv_of_smith_factor (A S L Linv R Rinv m : PTm n)
     Γ ⊢[PRAAx] matEq (matMul A B m m m) (identityMat m) m m ⋏
       matEq (matMul B A m m m) (identityMat m) m m := by
   intro B
-  let Sinv := diagInvMat S m
   have hAR : Γ ⊢[PRAAx] matEq A (matMul (matMul Linv S m m m) Rinv m m m) m m := by
-    have h1 : Γ ⊢[PRAAx] _ := matEq_symm (matMul_id_left A m m)
-    have h2 : Γ ⊢[PRAAx] _ := matMul_congr_left A m m m (matEq_symm hLinvL)
-    have h3 : Γ ⊢[PRAAx] _ := matMul_assoc Linv L A m m m m
-    have h4 : Γ ⊢[PRAAx] _ := matEq_symm (matMul_id_right (matMul (matMul Linv L m m m) A m m m) m m)
-    have h5 : Γ ⊢[PRAAx] _ := matMul_congr_right (matMul (matMul Linv L m m m) A m m m) m m m (matEq_symm hRR)
-    have h6 : Γ ⊢[PRAAx] _ := matEq_symm (matMul_assoc (matMul (matMul Linv L m m m) A m m m) R Rinv m m m m)
-    have h7 : Γ ⊢[PRAAx] _ := matMul_congr_left Rinv m m m (matMul_congr_left R m m m h3)
-    have h8 : Γ ⊢[PRAAx] _ := matMul_congr_left Rinv m m m (matMul_assoc Linv (matMul L A m m m) R m m m m)
-    have h9 : Γ ⊢[PRAAx] _ := matMul_congr_left Rinv m m m (matMul_congr_right Linv m m m (matEq_symm hfac))
-    exact matEq_trans h1 (matEq_trans h2 (matEq_trans h4 (matEq_trans h5
-      (matEq_trans h6 (matEq_trans h7 (matEq_trans h8 h9))))))
-  have hSSinv := matMul_diag_diagInv_right S m hdiag hnz
-  have hSinvS := matMul_diag_diagInv_left S m hdiag hnz
-  have hRight : Γ ⊢[PRAAx] matEq (matMul A B m m m) (identityMat m) m m := by
-    have p1 : Γ ⊢[PRAAx] _ := matMul_congr_left B m m m hAR
-    have p2 : Γ ⊢[PRAAx] _ := matMul_congr_right (matMul (matMul Linv S m m m) Rinv m m m) m m m
-      (matMul_assoc R Sinv L m m m m)
-    have p3 : Γ ⊢[PRAAx] _ := matMul_assoc (matMul Linv S m m m) Rinv (matMul R (matMul Sinv L m m m) m m m) m m m m
-    have p4 : Γ ⊢[PRAAx] _ := matMul_congr_right (matMul Linv S m m m) m m m
-      (matEq_symm (matMul_assoc Rinv R (matMul Sinv L m m m) m m m m))
-    have p5 : Γ ⊢[PRAAx] _ := matMul_congr_right (matMul Linv S m m m) m m m
-      (matEq_trans (matMul_congr_left (matMul Sinv L m m m) m m m hRinvR)
-        (matMul_id_left (matMul Sinv L m m m) m m))
-    have p6 : Γ ⊢[PRAAx] _ := matMul_assoc Linv S (matMul Sinv L m m m) m m m m
-    have p7 : Γ ⊢[PRAAx] _ := matMul_congr_right Linv m m m
-      (matEq_symm (matMul_assoc S Sinv L m m m m))
-    have p8 : Γ ⊢[PRAAx] _ := matMul_congr_right Linv m m m
-      (matEq_trans (matMul_congr_left L m m m hSSinv) (matMul_id_left L m m))
-    exact matEq_trans p1 (matEq_trans p2 (matEq_trans p3 (matEq_trans p4
-      (matEq_trans p5 (matEq_trans p6 (matEq_trans p7 (matEq_trans p8 hLinvL)))))))
-  have hLeft : Γ ⊢[PRAAx] matEq (matMul B A m m m) (identityMat m) m m := by
-    have p1 : Γ ⊢[PRAAx] _ := matMul_congr_right B m m m hAR
-    have p2 : Γ ⊢[PRAAx] _ := matMul_assoc (matMul R Sinv m m m) L (matMul (matMul Linv S m m m) Rinv m m m) m m m m
-    have p3 : Γ ⊢[PRAAx] _ := matMul_congr_right (matMul R Sinv m m m) m m m
-      (matEq_symm (matMul_assoc L (matMul Linv S m m m) Rinv m m m m))
-    have p4 : Γ ⊢[PRAAx] _ := matMul_congr_right (matMul R Sinv m m m) m m m
-      (matMul_congr_left Rinv m m m
-        (matEq_trans (matEq_symm (matMul_assoc L Linv S m m m m))
-          (matEq_trans (matMul_congr_left S m m m hLL) (matMul_id_left S m m))))
-    have p5 : Γ ⊢[PRAAx] _ := matEq_symm (matMul_assoc (matMul R Sinv m m m) S Rinv m m m m)
-    have p6 : Γ ⊢[PRAAx] _ := matMul_congr_left Rinv m m m
-      (matEq_trans (matMul_assoc R Sinv S m m m m)
-        (matMul_congr_right R m m m hSinvS))
-    have p7 : Γ ⊢[PRAAx] _ := matMul_congr_left Rinv m m m (matMul_id_right R m m)
-    exact matEq_trans p1 (matEq_trans p2 (matEq_trans p3 (matEq_trans p4
-      (matEq_trans p5 (matEq_trans p6 (matEq_trans p7 hRR))))))
-  exact .andI hRight hLeft
+    ipra_mat_mul [hfac, hLinvL, hRR]
+  dsimp only [B]
+  refine .andI ?_ ?_
+  · ipra_mat_mul [hAR, hRinvR, matMul_diag_diagInv_right S m hdiag hnz, hLinvL]
+  · ipra_mat_mul [hAR, hLL, matMul_diag_diagInv_left S m hdiag hnz, hRR]
 
 theorem localSmithInv_mul_right (p A m : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hA : Γ ⊢[PRAAx] integralRect p A m m)

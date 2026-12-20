@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixQuotient
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPairingKernel
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalEqualGramKernel
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalInducedMetric
@@ -79,21 +80,16 @@ theorem adjoint_of_amplitudes (gs : Γ ⊢[PRAAx] symmetric G m)
   intro L
   let T := rectMetricAdjoint G G U m m
   let W := rectMetricAdjoint H H V s s
-  let X := matMul T A m m s
   have gn := symmetric_positive_nonzero _ _ gs gp
   have lx := matEq_trans (rectMetricAdjoint_mul G G H T A m m s gn)
     (matMul_congr_right L s m m (rectMetricAdjoint_invol G G U m m gs gn gs gn))
   have ry := matEq_trans (rectMetricAdjoint_mul G H H A W m s s hn)
     (matMul_congr_left L s s m (rectMetricAdjoint_invol H H V s s hs hn hs hn))
   refine equal_on_adjoint_images gs gp hn lx ry ?_ ?_
-  · have ux := matEq_trans (matEq_symm (matMul_assoc U T A m m m s))
-      (matEq_trans (matMul_congr_left A m m s (adjoint_isometry_right gn iu)) (matMul_id_left A m s))
-    exact matEq_trans (matMul_assoc L U X s m m s) (matEq_trans (matMul_congr_right L s m s ux)
-      (matEq_trans h.andE₂ (matEq_symm (matMul_assoc V L X s s m s))))
-  · have onA := matEq_trans (matMul_assoc L U A s m m s)
-      (matEq_trans h.andE₁ (matEq_symm (matMul_assoc V L A s s m s)))
-    exact matEq_trans (matEq_symm (matMul_assoc _ A W s m s s))
-      (matEq_trans (matMul_congr_left W s s s onA) (matMul_assoc _ A W s m s s))
+  · dsimp only [T, L]
+    ipra_mat_mul [adjoint_isometry_right gn iu, h.andE₂]
+  · dsimp only [L]
+    ipra_mat_mul [h.andE₁]
 
 theorem intertwining_of_amplitudes (gs : Γ ⊢[PRAAx] symmetric G m)
     (gp : Γ ⊢[PRAAx] positivePivots G m) (hs : Γ ⊢[PRAAx] symmetric H s)

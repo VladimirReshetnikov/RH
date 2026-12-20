@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixQuotient
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSelectedPairing
 
 /-! # Recovering columns from a common row space
@@ -42,17 +43,13 @@ theorem pair_line (nz : Γ ⊢[PRAAx] nonzero (determinant H b))
   let R := ratInv S h
   let U := matMul A R k h h
   let D := transpose U k h
-  have read := matEq_trans (matMul_congr_right R h h b row)
-    (matEq_trans (matEq_symm (matMul_assoc R S L h h h b))
-      (matEq_trans (matMul_congr_left L h h b (ratInv_mul_left S h ns)) (matMul_id_left L h b)))
-  have rows := matEq_trans (selected_rows (Γ := Γ) H Z D b h k)
-    (matEq_trans (matMul_congr_left _ k h b (transpose_transpose U k h))
-      (matEq_trans (matMul_assoc A R _ k h h b) (matMul_congr_right A k h b read)))
-  have span := forms_injective nz (matEq_trans wr (matEq_symm rows))
-  have coord := matEq_trans (matMul_congr_right L h b k span)
-    (matEq_trans (matEq_symm (matMul_assoc L Z D h b h k))
-      (matEq_trans (matMul_congr_left D h h k unit) (matMul_id_left D h k)))
-  exact matEq_trans span (matMul_congr_right Z b h k (matEq_symm coord))
+  have tr : Γ ⊢[PRAAx] matEq (transpose D h k) (matMul A (ratInv S h) k h h) k h :=
+    transpose_transpose U k h
+  have span : Γ ⊢[PRAAx] matEq W (matMul Z D b h k) b k := by
+    refine forms_injective nz ?_
+    dsimp only [forms] at row wr ⊢
+    ipra_mat_mul [wr, selected_rows (Γ := Γ) H Z D b h k, tr, row, ratInv_mul_left S h ns]
+  ipra_mat_mul [span, unit]
 
 #print axioms forms_injective
 #print axioms pair_line

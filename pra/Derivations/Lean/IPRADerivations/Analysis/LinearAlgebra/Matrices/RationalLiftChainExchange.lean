@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixQuotient
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalKroneckerProduct
 import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.ProductRatios
 import IPRADerivations.Foundations.BoundedInductTactic
@@ -65,11 +66,10 @@ open GaussianRationalRowIndependence (transpose subst_transpose)
 open RationalArithmetic (multiply subst_multiply)
 open RationalAlgebra (multiply_commutative multiply_associative)
 open RationalArgmin (rationalEq subst_rationalEq)
-open RationalDivision (rationalEq_of_eq rationalEq_refl rationalEq_symm rationalEq_trans
-  rationalEq_multiply_congr multiply_zero_left
-  rationalEq_multiply_one_left rationalEq_multiply_one_right)
-open RationalGaussianEmbedding (scalarOne subst_scalarZero subst_scalarOne)
-open RationalSupMetric (denominatorOf)
+open RationalDivision
+  (rationalEq_of_eq rationalEq_refl rationalEq_symm rationalEq_trans rationalEq_multiply_congr
+   rationalEq_multiply_one_left rationalEq_multiply_one_right)
+open RationalGaussianEmbedding (scalarOne subst_scalarOne)
 open RationalDeterminantGramMatrix (determinant_transpose)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
 open RationalScalarPowerGaussianEmbedding (power subst_power power_zero power_succ)
@@ -78,8 +78,8 @@ open RationalPrimeValuation
 open RationalPrimeValuationOrder (nonzero_of_rationalEq)
 open RationalSymmetricFactorization (symmetric subst_symmetric rationalEqSyntax)
 open RationalLocalInversion
-  (scaleMat subst_scaleMat scaleMat_congr_matEq scaleMat_mul_left scaleMat_mul_right
-    scaleMat_scaleMat scaleMat_one determinant_scalarMat determinant_scaleMat)
+  (scaleMat subst_scaleMat scaleMat_congr_matEq scaleMat_mul_left scaleMat_mul_right scaleMat_scaleMat
+   scaleMat_one determinant_scaleMat)
 open RationalLocalOptimalCarry (transpose_congr_matEq transpose_transpose transpose_matMul)
 open RationalPositiveDefiniteInverse
   (ratInv subst_ratInv ratInv_mul_left ratInv_symmetric symmetric_to_matEq_transpose)
@@ -92,8 +92,8 @@ open RationalMatrixTraceAndProjectors
 open RationalMetricTraceInequalities
   (rectMetricAdjoint selfAdjoint subst_selfAdjoint)
 open RationalKroneckerProduct
-  (matKron subst_matKron matKron_congr_matEq transpose_matKron matKron_scale_left
-    matKron_scale_right matKron_id matMul_matKron metricGram_matKron determinant_matKron)
+  (matKron subst_matKron matKron_congr_matEq transpose_matKron matKron_scale_left matKron_scale_right
+   matKron_id matMul_matKron metricGram_matKron)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -379,45 +379,16 @@ theorem metricGram_scale_basis (G s V m r : PTm n) :
 
 theorem metricGram_id_basis (G m : PTm n) :
     Γ ⊢[PRAAx] matEq (metricGram G (identityMat m) m m) G m m := by
-  have p1 : Γ ⊢[PRAAx] _ := matMul_congr_left G m m m (RationalBlockTriangular.transpose_identityMat m)
-  exact matEq_trans (matMul_congr_left (identityMat m) m m m
-    (matEq_trans p1 (matMul_id_left G m m))) (matMul_id_right G m m)
+  dsimp only [metricGram]
+  ipra_mat_mul [RationalBlockTriangular.transpose_identityMat (Γ := Γ) m]
 
 /-- Rectangular basis change inside a metric Gram matrix (`rh_global.tex` §4.3):
 `(M B)ᵀ G (M B) = Bᵀ (Mᵀ G M) B`. -/
 theorem metricGram_right_factor (G M B m r s : PTm n) :
     Γ ⊢[PRAAx] matEq (metricGram G (matMul M B m r s) m s)
       (metricGram (metricGram G M m r) B r s) s s := by
-  have t : Γ ⊢[PRAAx] _ := transpose_matMul M B m r s
-  have p1 : Γ ⊢[PRAAx] matEq
-      (matMul (matMul (transpose (matMul M B m r s) m s) G s m m) (matMul M B m r s) s m s)
-      (matMul (matMul (matMul (transpose B r s) (transpose M m r) s r m) G s m m)
-        (matMul M B m r s) s m s) s s :=
-    matMul_congr_left (matMul M B m r s) s m s (matMul_congr_left G s m m t)
-  have p2 : Γ ⊢[PRAAx] matEq
-      (matMul (matMul (matMul (transpose B r s) (transpose M m r) s r m) G s m m)
-        (matMul M B m r s) s m s)
-      (matMul (matMul (transpose B r s) (matMul (transpose M m r) G r m m) s r m)
-        (matMul M B m r s) s m s) s s :=
-    matMul_congr_left (matMul M B m r s) s m s
-      (matMul_assoc (transpose B r s) (transpose M m r) G s r m m)
-  have p3 : Γ ⊢[PRAAx] matEq
-      (matMul (matMul (transpose B r s) (matMul (transpose M m r) G r m m) s r m)
-        (matMul M B m r s) s m s)
-      (matMul (transpose B r s)
-        (matMul (matMul (transpose M m r) G r m m) (matMul M B m r s) r m s) s r s) s s :=
-    matMul_assoc (transpose B r s) (matMul (transpose M m r) G r m m)
-      (matMul M B m r s) s r m s
-  have p4 : Γ ⊢[PRAAx] matEq
-      (matMul (matMul (transpose M m r) G r m m) (matMul M B m r s) r m s)
-      (matMul (metricGram G M m r) B r r s) r s :=
-    matEq_symm (matMul_assoc (matMul (transpose M m r) G r m m) M B r m r s)
-  have p5 : Γ ⊢[PRAAx] matEq
-      (matMul (transpose B r s) (matMul (metricGram G M m r) B r r s) s r s)
-      (metricGram (metricGram G M m r) B r s) s s :=
-    matEq_symm (matMul_assoc (transpose B r s) (metricGram G M m r) B s r r s)
-  exact matEq_trans p1 (matEq_trans p2 (matEq_trans p3
-    (matEq_trans (matMul_congr_right (transpose B r s) s r s p4) p5)))
+  dsimp only [metricGram]
+  ipra_mat_mul [transpose_matMul (Γ := Γ) M B m r s]
 
 /-- Determinant factorization under a square right basis change `B : r × r`. -/
 theorem determinant_metricGram_right_factor (G M B m r : PTm n) :
@@ -473,18 +444,10 @@ theorem rectMetricAdjoint_intertwine (G₁ G₂ A M N : PTm n)
   have hG₁T := symmetric_to_matEq_transpose hG₁sym
   have hG₂invT : Γ ⊢[PRAAx] matEq (transpose (ratInv G₂ N) N N) (ratInv G₂ N) N N :=
     symmetric_to_matEq_transpose (ratInv_symmetric G₂ N hG₂sym hG₂nz)
-  have p1 : Γ ⊢[PRAAx] _ :=
-    transpose_matMul (matMul (ratInv G₂ N) (transpose A M N) N N M) G₁ N M M
-  have p2 : Γ ⊢[PRAAx] _ := matEq_trans (transpose_matMul (ratInv G₂ N) (transpose A M N) N N M)
-    (matMul_congr_matEq (transpose_transpose A M N) hG₂invT)
-  have hT := matEq_trans p1 (matMul_congr_matEq hG₁T p2)
-  have m1 : Γ ⊢[PRAAx] _ := matMul_congr_left G₂ M N N hT
-  have m2 : Γ ⊢[PRAAx] _ := matMul_assoc G₁ (matMul A (ratInv G₂ N) M N N) G₂ M M N N
-  have m3 : Γ ⊢[PRAAx] _ := matMul_congr_right G₁ M M N
-    (matEq_trans (matMul_assoc A (ratInv G₂ N) G₂ M N N N)
-      (matEq_trans (matMul_congr_right A M N N (ratInv_mul_left G₂ N hG₂nz))
-        (matMul_id_right A M N)))
-  exact matEq_trans m1 (matEq_trans m2 m3)
+  dsimp only [rectMetricAdjoint]
+  ipra_mat_mul [transpose_matMul (Γ := Γ) (matMul (ratInv G₂ N) (transpose A M N) N N M) G₁ N M M,
+    transpose_matMul (Γ := Γ) (ratInv G₂ N) (transpose A M N) N N M,
+    transpose_transpose (Γ := Γ) A M N, hG₁T, hG₂invT, ratInv_mul_left G₂ N hG₂nz]
 
 /-- Operator-level square adjoint relation `μ · D · Ladj = κ · LadjNext · Dnext` together with
 intertwining `Gcurr · Lnext = LadjNextᵀ · Gnext` yields the cleared metric Square Adjoint law
@@ -928,13 +891,8 @@ theorem matProd_intertwine_rect (A B : PTm 2) (d₁ d₂ : PTm 1) (E N x : PTm n
       Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
   · simp only [LHS, RHS, dx₁, dx₂, x₁, E₁, subst_matEq, subst_matMul, subst_matProd, subst_inst1,
       Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
-    have pL : Γ ⊢[PRAAx] _ := matEq_trans (matMul_congr_left E (inst1 d₁ x) (inst1 d₁ x) (inst1 d₂ x)
-        (matEq_of_eq (matProd_zero (Γ := Γ) A d₁ x)))
-      (matMul_id_left E (inst1 d₁ x) (inst1 d₂ x))
-    have pR : Γ ⊢[PRAAx] _ := matEq_trans (matMul_congr_right E (inst1 d₁ x) (inst1 d₂ x) (inst1 d₂ x)
-        (matEq_of_eq (matProd_zero (Γ := Γ) B d₂ x)))
-      (matMul_id_right E (inst1 d₁ x) (inst1 d₂ x))
-    exact matEq_trans pL (matEq_symm pR)
+    ipra_mat_mul [matEq_of_eq (M := inst1 d₁ x) (N := inst1 d₁ x) (matProd_zero (Γ := Γ) A d₁ x),
+      matEq_of_eq (M := inst1 d₂ x) (N := inst1 d₂ x) (matProd_zero (Γ := Γ) B d₂ x)]
   · simp only [LHS, RHS, dx₁, dx₂, x₁, E₁, subst_matEq, subst_matMul, subst_matProd, subst_inst1,
       Syn.subst_var, Syn.repl_zero, subst_repl_shift]
     let j : PTm (n + 1) := var 0

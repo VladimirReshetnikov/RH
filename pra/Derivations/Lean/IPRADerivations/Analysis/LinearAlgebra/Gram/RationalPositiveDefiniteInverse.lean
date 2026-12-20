@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixQuotient
 import IPRADerivations.Core.OffsetOrder
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalSymmetricFactorization
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalExceptional
@@ -42,63 +43,56 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalFiberVandermonde (table table_lookup subst_table)
 open GaussianRationalRowIndependence (transpose transpose_lookup subst_transpose)
-open GaussianRationalSyntheticBounds (natCode subst_natCode natCode_represents
-  add_monotone)
-open RationalAlgebra (add_congr multiply_congr negative_congr add_commutative add_associative
-  multiply_commutative multiply_associative multiply_add multiply_negative negative_involution
-  multiply_monotone_right multiply_monotone₂ positive_product)
-open RationalArgmin (rationalLE rationalEq subst_rationalLE subst_rationalEq
-  denominator_positive reflexive antisymm transitive eq_le to_zle of_zle
-  rationalLE_congr rationalEq_congr)
-open RationalArithmetic (add multiply negative recode represents add_value multiply_value
-  negative_value order_of_representations multiply_monotone add_guard multiply_guard
-  product_denominator_positive subst_add subst_multiply subst_negative)
+open GaussianRationalSyntheticBounds (subst_natCode natCode_represents add_monotone)
+open RationalAlgebra
+  (multiply_congr add_commutative multiply_commutative multiply_associative multiply_add multiply_monotone₂
+   positive_product)
+open RationalArgmin
+  (rationalLE rationalEq subst_rationalLE subst_rationalEq denominator_positive reflexive antisymm
+   transitive eq_le rationalLE_congr)
+open RationalArithmetic
+  (add multiply negative recode represents order_of_representations multiply_monotone add_guard
+   multiply_guard subst_add subst_multiply subst_negative)
 open RationalRepresentationOrder (scalar_one_nonzero positive_natCode_of_pos natCode_nonneg_rat
   nonneg_num_of_rationalLE_zero rationalLE_zero_of_nonneg_num rationalEq_zero_of_num_eq)
 open RationalRepresentations (represents_self represents_add represents_multiply)
 open RationalBlockTriangular (determinant_transpose transpose_identityMat)
-open RationalDivision (divide subtract reciprocal positive
-  rationalEq_of_eq rationalEq_refl rationalEq_symm rationalEq_trans rationalEq_recode
-  recode_eq_of_rationalEq rationalEq_add_congr rationalEq_multiply_congr multiply_rationalEq_congr
-  negative_rationalEq_congr subtract_rationalEq_congr
-  rationalEq_add_zero_left rationalEq_add_zero_right rationalEq_multiply_zero_left
-  rationalEq_multiply_one_left multiply_eq_zero_left multiply_eq_zero_right
-  add_subtract_cancel add_subtract_cancel_left
-  subtract_self multiply_one_left multiply_one_right
-  multiply_recode_left multiply_recode_right add_recode_left add_recode_right
-  multiply_reciprocal_right multiply_reciprocal_left divide_self divide_zero_left
-  multiply_divide_cancel divide_multiply_right reciprocal_represents reciprocal_nonzero
-  positive_nonzero subst_divide subst_subtract subst_reciprocal subst_positive)
+open RationalDivision
+  (divide subtract reciprocal positive rationalEq_of_eq rationalEq_refl rationalEq_symm rationalEq_trans
+   rationalEq_recode rationalEq_add_congr rationalEq_multiply_congr multiply_rationalEq_congr
+   rationalEq_add_zero_left rationalEq_add_zero_right rationalEq_multiply_zero_left
+   rationalEq_multiply_one_left multiply_eq_zero_left multiply_eq_zero_right subtract_self multiply_one_left
+   multiply_one_right multiply_reciprocal_left divide_self multiply_divide_cancel divide_multiply_right
+   reciprocal_represents reciprocal_nonzero positive_nonzero subst_divide subst_subtract subst_reciprocal
+   subst_positive)
 open RationalFiniteSum (sum subst_sum term sum_ext canonical_equal termwiseEq)
 open RationalGaussianEmbedding (scalarZero scalarOne subst_scalarZero subst_scalarOne)
 open RationalGramCertificate (sameCells cell_at)
 open RationalGramDiagonal (metric positiveWeights weightList weight_read certified
   subst_metric subst_weightList subst_certified)
 open RationalLocalExceptional (matInv_unique)
-open RationalLocalInversion (diagInvVec diagInvVec_at diagInvMat subst_diagInvMat
-  matMul_diag_diagInv_right matMul_diag_diagInv_left ratSmithInv subst_ratSmithInv
-  ratSmithInv_mul_right ratSmithInv_mul_left)
+open RationalLocalInversion
+  (diagInvVec diagInvVec_at diagInvMat subst_diagInvMat matMul_diag_diagInv_right ratSmithInv
+   subst_ratSmithInv ratSmithInv_mul_right ratSmithInv_mul_left)
 open RationalLocalOptimalCarry (transpose_congr_matEq transpose_transpose transpose_matMul)
-open RationalLocalSmith (isDiagMat isDiagMat_intro isDiagMat_at)
-open RationalMatrixAlgebra (isEq isEq_of_eq isEq_of_ne subst_isEq
-  condVal condVal_one condVal_zero subst_condVal cell_congr
-  identityMat subst_identityMat identityMat_diag identityMat_off
-  diagMat subst_diagMat diagMat_diag diagMat_off matMul_diag_left matMul_diag_right
-  matEq matEq_intro matEq_at matEq_refl matEq_symm matEq_trans subst_matEq
-  matMul subst_matMul matMul_cell matMul_cell_single matEq_matMul matMul_congr_left
-  matMul_congr_right matMul_assoc matMul_id_left matMul_id_right matEq_matMul_product
-  determinant_congr_matEq determinant_matMul determinant_identityMat)
-open RationalNonnegativeFiniteSums (sum_nonnegative product_nonnegative)
-open RationalPrimeValuation (nonzero subst_nonzero congr_value nonzero_multiply nonzero_mul_iff
-  nonzero_iff_of_rationalEq)
+open RationalLocalSmith (isDiagMat isDiagMat_intro)
+open RationalMatrixAlgebra
+  (isEq isEq_of_eq isEq_of_ne subst_isEq condVal condVal_one condVal_zero subst_condVal cell_congr
+   identityMat subst_identityMat diagMat subst_diagMat diagMat_diag diagMat_off matMul_diag_left matEq
+   matEq_intro matEq_at matEq_refl matEq_symm matEq_trans subst_matEq matMul subst_matMul matMul_cell
+   matMul_cell_single matEq_matMul matMul_congr_left matMul_congr_right matMul_assoc matMul_id_left
+   matEq_matMul_product determinant_congr_matEq determinant_matMul determinant_identityMat)
+open RationalNonnegativeFiniteSums (product_nonnegative)
+open RationalPrimeValuation
+  (nonzero subst_nonzero nonzero_multiply nonzero_mul_iff nonzero_iff_of_rationalEq)
 open RationalPrimeValuationOrder (nonzero_of_rationalEq not_nonzero_of_rationalEq_zero)
 open RationalRowSpanGaussianEmbedding (combinationAt column_body_at)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
 open RationalSupMetric (numeratorOf denominatorOf subst_numeratorOf subst_denominatorOf)
-open RationalSymmetricFactorization (symmetric symmetric_at symmetricRow subst_symmetric
-  positivePivots positive_pivot_at scaledFactor subst_scaledFactor pivotWeight
-  positive_pivots_weights positive_pivots_factor_nonzero symmetric_positive_certificate
-  symmetric_positive_nonzero)
+open RationalSymmetricFactorization
+  (symmetric symmetric_at symmetricRow subst_symmetric positivePivots scaledFactor subst_scaledFactor
+   pivotWeight positive_pivots_weights positive_pivots_factor_nonzero symmetric_positive_certificate
+   symmetric_positive_nonzero)
 
 open private diagonalEntry diagonal_cell from
   IPRADerivations.Analysis.Polynomials.CompanionMatrices.RationalMonicSplitPlaceComparison
@@ -328,6 +322,13 @@ theorem pd_factor_matEq (H m : PTm n) (hSym : Γ ⊢[PRAAx] symmetric H m)
   have hMul := matEq_trans (matMul_congr_left L m m m hp1) hp2
   exact matEq_trans hCert (matEq_symm hMul)
 
+private theorem transpose_inverse_right (L m : PTm n)
+    (h : Γ ⊢[PRAAx] nonzero (determinant L m)) :
+    Γ ⊢[PRAAx] matEq (matMul (transpose L m m) (transpose (ratInv L m) m m) m m m)
+      (identityMat m) m m :=
+  matEq_trans (matEq_symm (transpose_matMul (ratInv L m) L m m m))
+    (matEq_trans (transpose_congr_matEq (ratInv_mul_left L m h)) (transpose_identityMat m))
+
 /-- **Positive-definite inverse factorization (`H⁻¹ = L⁻¹ · D⁻¹ · (L⁻¹)ᵀ`)**. -/
 theorem pd_inv_factor_matEq (H m : PTm n) (hSym : Γ ⊢[PRAAx] symmetric H m)
     (hPos : Γ ⊢[PRAAx] positivePivots H m) :
@@ -342,39 +343,12 @@ theorem pd_inv_factor_matEq (H m : PTm n) (hSym : Γ ⊢[PRAAx] symmetric H m)
   have hLnz : Γ ⊢[PRAAx] nonzero (determinant L m) := positive_pivots_factor_nonzero H m hSym hPos
   have hDdiag : Γ ⊢[PRAAx] _ := pd_metric_isDiag H m
   have hDnz : Γ ⊢[PRAAx] _ := pd_metric_diag_nonzero H m hPos
-  let F := matMul (matMul (transpose L m m) D m m m) L m m m
-  let G := matMul (matMul Linv Dinv m m m) (transpose Linv m m) m m m
-  have s1 : Γ ⊢[PRAAx] matEq (matMul F G m m m)
-      (matMul (matMul (transpose L m m) D m m m) (matMul L G m m m) m m m) m m :=
-    matMul_assoc (matMul (transpose L m m) D m m m) L G m m m m
-  have s2L : Γ ⊢[PRAAx] matEq (matMul L G m m m)
-      (matMul (matMul L (matMul Linv Dinv m m m) m m m) (transpose Linv m m) m m m) m m :=
-    matEq_symm (matMul_assoc L (matMul Linv Dinv m m m) (transpose Linv m m) m m m m)
-  have s3L : Γ ⊢[PRAAx] matEq (matMul L (matMul Linv Dinv m m m) m m m) Dinv m m :=
-    matEq_trans (matEq_symm (matMul_assoc L Linv Dinv m m m m))
-      (matEq_trans (matMul_congr_left Dinv m m m (ratInv_mul_right L m hLnz))
-        (matMul_id_left Dinv m m))
-  have s4 : Γ ⊢[PRAAx] matEq (matMul F G m m m)
-      (matMul (matMul (transpose L m m) D m m m) (matMul Dinv (transpose Linv m m) m m m) m m m) m m :=
-    matEq_trans s1 (matMul_congr_right _ m m m (matEq_trans s2L (matMul_congr_left _ m m m s3L)))
-  have s5 : Γ ⊢[PRAAx] matEq
-      (matMul (matMul (transpose L m m) D m m m) (matMul Dinv (transpose Linv m m) m m m) m m m)
-      (matMul (transpose L m m) (transpose Linv m m) m m m) m m := by
-    have a2 : Γ ⊢[PRAAx] _ := matMul_assoc (transpose L m m) D (matMul Dinv (transpose Linv m m) m m m) m m m m
-    have a3 : Γ ⊢[PRAAx] _ := matMul_congr_right (transpose L m m) m m m
-      (matEq_symm (matMul_assoc D Dinv (transpose Linv m m) m m m m))
-    have a4 : Γ ⊢[PRAAx] _ := matMul_congr_right (transpose L m m) m m m
-      (matEq_trans (matMul_congr_left (transpose Linv m m) m m m
-        (matMul_diag_diagInv_right D m hDdiag hDnz))
-        (matMul_id_left (transpose Linv m m) m m))
-    exact matEq_trans a2 (matEq_trans a3 a4)
-  have s6 : Γ ⊢[PRAAx] matEq (matMul (transpose L m m) (transpose Linv m m) m m m) (identityMat m) m m :=
-    matEq_trans (matEq_symm (transpose_matMul Linv L m m m))
-      (matEq_trans (transpose_congr_matEq (ratInv_mul_left L m hLnz)) (transpose_identityMat m))
-  have hRight : Γ ⊢[PRAAx] matEq (matMul H G m m m) (identityMat m) m m :=
-    matEq_trans (matMul_congr_left G m m m (pd_factor_matEq H m hSym hPos))
-      (matEq_trans s4 (matEq_trans s5 s6))
-  exact matInv_unique H (ratInv H m) G m (ratInv_mul_left H m hHnz) hRight
+  have factor : Γ ⊢[PRAAx] matEq H (matMul (matMul (transpose L m m) D m m m) L m m m) m m :=
+    pd_factor_matEq H m hSym hPos
+  refine matInv_unique H _ _ m (ratInv_mul_left H m hHnz) ?_
+  dsimp only [Linv, Dinv]
+  ipra_mat_mul [factor, ratInv_mul_right L m hLnz, matMul_diag_diagInv_right D m hDdiag hDnz,
+    transpose_inverse_right L m hLnz]
 
 /-! ## Section 3: Signed Rational Inequalities and Root-Free Weighted Cauchy–Schwarz -/
 
@@ -890,17 +864,8 @@ private theorem bilinearForm_cholesky_dot (H L D u v m : PTm n)
   have h2 : Γ ⊢[PRAAx] matEq
       (matMul (matMul (transpose u m one) (matMul (matMul (transpose L m m) D m m m) L m m m) one m m) v one m one)
       (matMul (transpose Lu m one) (matMul D Lv m m one) one m one) one one := by
-    have a1 : Γ ⊢[PRAAx] _ := matMul_congr_left v one m one
-      (matEq_symm (matMul_assoc (transpose u m one) (matMul (transpose L m m) D m m m) L one m m m))
-    have a2 : Γ ⊢[PRAAx] _ := matMul_congr_left v one m one
-      (matMul_congr_left L one m m
-        (matEq_symm (matMul_assoc (transpose u m one) (transpose L m m) D one m m m)))
-    have a3 : Γ ⊢[PRAAx] _ := matMul_congr_left v one m one
-      (matMul_congr_left L one m m
-        (matMul_congr_left D one m m (matEq_symm (transpose_matMul L u m m one))))
-    have a4 : Γ ⊢[PRAAx] _ := matMul_assoc (matMul (transpose Lu m one) D one m m) L v one m m one
-    have a5 : Γ ⊢[PRAAx] _ := matMul_assoc (transpose Lu m one) D Lv one m m one
-    exact matEq_trans a1 (matEq_trans a2 (matEq_trans a3 (matEq_trans a4 a5)))
+    dsimp only [Lu, Lv]
+    ipra_mat_mul [transpose_matMul (Γ := Γ) L u m m one]
   exact rationalEq_trans h1 (matEq_at h2 zero_lt_one zero_lt_one)
 
 private theorem dual_dot_invariant (L u v m : PTm n) (hLnz : Γ ⊢[PRAAx] nonzero (determinant L m)) :
@@ -913,15 +878,8 @@ private theorem dual_dot_invariant (L u v m : PTm n) (hLnz : Γ ⊢[PRAAx] nonze
   let v2 := matMul LinvT v m m one
   have hMat : Γ ⊢[PRAAx] matEq (matMul (transpose Lu m one) v2 one m one)
       (matMul (transpose u m one) v one m one) one one := by
-    have p1 : Γ ⊢[PRAAx] _ := matMul_congr_left v2 one m one (transpose_matMul L u m m one)
-    have p2 : Γ ⊢[PRAAx] _ := matMul_assoc (transpose u m one) (transpose L m m) v2 one m m one
-    have p3 : Γ ⊢[PRAAx] _ := matMul_congr_right (transpose u m one) one m one
-      (matEq_symm (matMul_assoc (transpose L m m) LinvT v m m m one))
-    have p4 : Γ ⊢[PRAAx] _ := matEq_trans (matEq_symm (transpose_matMul Linv L m m m))
-      (matEq_trans (transpose_congr_matEq (ratInv_mul_left L m hLnz)) (transpose_identityMat m))
-    have p5 : Γ ⊢[PRAAx] _ := matMul_congr_right (transpose u m one) one m one
-      (matEq_trans (matMul_congr_left v m m one p4) (matMul_id_left v m one))
-    exact matEq_trans p1 (matEq_trans p2 (matEq_trans p3 p5))
+    dsimp only [Lu, v2, LinvT, Linv]
+    ipra_mat_mul [transpose_matMul (Γ := Γ) L u m m one, transpose_inverse_right L m hLnz]
   exact matEq_at hMat zero_lt_one zero_lt_one
 
 -- Coordinate term helpers on `(k, pairT (pairT u v) W)`:
@@ -1102,20 +1060,9 @@ private theorem inv_bilinearForm_eq_diag_dot (H v m : PTm n)
   have h2 : Γ ⊢[PRAAx] matEq
       (matMul (matMul (transpose v m one) (matMul (matMul Linv Dinv m m m) (transpose Linv m m) m m m) one m m) v one m one)
       (matMul (transpose v'' m one) (matMul Dinv v'' m m one) one m one) one one := by
-    have a1 : Γ ⊢[PRAAx] _ := matMul_congr_left v one m one
-      (matEq_symm (matMul_assoc (transpose v m one) (matMul Linv Dinv m m m) (transpose Linv m m) one m m m))
-    have a2 : Γ ⊢[PRAAx] _ := matMul_congr_left v one m one
-      (matMul_congr_left (transpose Linv m m) one m m
-        (matEq_symm (matMul_assoc (transpose v m one) Linv Dinv one m m m)))
-    have hTLinv : Γ ⊢[PRAAx] matEq (transpose v'' m one) (matMul (transpose v m one) Linv one m m) one m :=
-      matEq_trans (transpose_matMul (transpose Linv m m) v m m one)
-        (matMul_congr_right (transpose v m one) one m m (transpose_transpose Linv m m))
-    have a3 : Γ ⊢[PRAAx] _ := matMul_congr_left v one m one
-      (matMul_congr_left (transpose Linv m m) one m m (matMul_congr_left Dinv one m m (matEq_symm hTLinv)))
-    have a4 : Γ ⊢[PRAAx] _ :=
-      matMul_assoc (matMul (transpose v'' m one) Dinv one m m) (transpose Linv m m) v one m m one
-    have a5 : Γ ⊢[PRAAx] _ := matMul_assoc (transpose v'' m one) Dinv v'' one m m one
-    exact matEq_trans a1 (matEq_trans a2 (matEq_trans a3 (matEq_trans a4 a5)))
+    dsimp only [v'']
+    ipra_mat_mul [transpose_matMul (Γ := Γ) (transpose Linv m m) v m m one,
+      transpose_transpose (Γ := Γ) Linv m m]
   exact rationalEq_trans h1 (matEq_at h2 zero_lt_one zero_lt_one)
 
 private theorem inv_diag_dotForm_eq_weightedDivSq (H u v m : PTm n)

@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixQuotient
 import IPRADerivations.Core.OffsetOrder
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalBorderForm
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalRowPartition
@@ -32,82 +33,63 @@ set_option maxHeartbeats 400000
 namespace LeanProofs.IPRA.Analysis.RationalLocalJacobi
 
 open_ipra
-open LeanProofs.IPRA (one two inst2 subst_inst2 congrInst2 add_zero zero_add add_comm
-  add_assoc le_add_right zero_le eq_add_of_le le_of_eq_add monus_zero add_monus add_monus'
-  le_antisymm add_le_add_left add_le_add_right)
-open LeanProofs.IPRA.Common (monus_of_eq)
+open LeanProofs.IPRA (two subst_inst2 add_zero zero_add add_assoc le_add_right eq_add_of_le)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalRowIndependence (transpose subst_transpose transpose_lookup)
+open GaussianRationalRowIndependence (transpose subst_transpose)
 open RationalArgmin (rationalEq subst_rationalEq)
 open RationalArithmetic (add multiply subst_add subst_multiply)
-open RationalAlgebra (add_commutative multiply_congr multiply_commutative
-  multiply_associative)
+open RationalAlgebra (multiply_commutative multiply_associative)
 open RationalScalarPowerGaussianEmbedding (power subst_power)
-open RationalDivision (divide subtract reciprocal reciprocal_guard multiply_one_right
-  multiply_zero_right add_zero_right rationalEq_of_eq rationalEq_refl rationalEq_symm
-  rationalEq_trans rationalEq_recode rationalEq_add_congr rationalEq_multiply_congr)
-open RationalDeterminantPrimeIntegral (integralMatrix)
+open RationalDivision
+  (multiply_one_right rationalEq_of_eq rationalEq_refl rationalEq_symm rationalEq_trans rationalEq_recode
+   rationalEq_add_congr rationalEq_multiply_congr)
 open RationalDeterminantPrimeFloor (integral_nonnegative)
 open RationalGaussianEmbedding (scalarZero scalarOne subst_scalarZero subst_scalarOne)
-open RationalPrimeValuation (nonzero subst_nonzero value subst_value ratio subst_ratio
-  congr_value value_multiply value_power)
-open RationalPrimeValuationOrder (value_one value_reciprocal value_divide zle_refl zle_trans
-  zle_congr zle_add zle_neg zle_antisymm nonzero_of_rationalEq not_nonzero_of_rationalEq_zero)
-open RationalMatrixAlgebra (subst_up_shift subst_succ_eq_shift cell_congr
-  identityMat subst_identityMat identityMat_at
-  unimodular subst_unimodular unimodular_det_unit
-  wellFormedRect_matMul wellFormedRect_identityMat
-  integralRect integralRect_congr integralRect_intro integralRect_at integralRect_congr_matEq integralRect_matMul
-  integralRect_identityMat integralMatrix_of_integralRect subst_integralRect
-  matEq matEqRow matEq_intro matEq_at matEq_refl matEq_symm matEq_trans matEq_congr subst_matEq
-  matMul matMul_congr matMul_congr_left matMul_congr_right matMul_assoc
-  matMul_id_left matMul_id_right subst_matMul
-  determinant_congr determinant_congr_matEq determinant_matMul determinant_identityMat)
+open RationalPrimeValuation
+  (nonzero subst_nonzero value subst_value subst_ratio congr_value value_multiply value_power)
+open RationalPrimeValuationOrder (value_one zle_congr nonzero_of_rationalEq)
+open RationalMatrixAlgebra
+  (cell_congr identityMat subst_identityMat identityMat_at unimodular subst_unimodular unimodular_det_unit
+   wellFormedRect_matMul integralRect integralRect_congr integralRect_congr_matEq integralRect_matMul
+   integralRect_identityMat integralMatrix_of_integralRect subst_integralRect matEq matEqRow matEq_intro
+   matEq_at matEq_refl matEq_symm matEq_trans matEq_congr subst_matEq matMul matMul_congr matMul_congr_left
+   matMul_congr_right matMul_assoc matMul_id_left matMul_id_right subst_matMul determinant_congr
+   determinant_congr_matEq determinant_matMul determinant_identityMat)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
-open RationalBlockMatrices (subMat subst_subMat subMat_at hcatMat subst_hcatMat
-  integralRect_hcatMat vcatMat subst_vcatMat
-  vcatMat_top vcatMat_bot integralRect_vcatMat blockDiagMat subst_blockDiagMat
-  blockDiagMat_tl blockDiagMat_tr blockDiagMat_bl blockDiagMat_br integralRect_blockDiagMat
-  blockDiagMat_mul determinant_blockDiag
-  shiftPermMat subst_shiftPermMat shiftPermInvMat subst_shiftPermInvMat shiftPerm_inv)
-open RationalBlockTriangular (zeroMat subst_zeroMat zeroMat_at integralRect_zeroMat
-  matNeg subst_matNeg matNeg_at integralRect_matNeg matNeg_congr_matEq
-  matAdd subst_matAdd matAdd_at integralRect_matAdd matAdd_congr_matEq matAdd_comm
-  matAdd_assoc matAdd_zero_left matAdd_zero_right matAdd_neg_cancel
-  matEq_hcatMat matEq_vcatMat matEq_blockDiagMat matMul_zero_left matMul_zero_right
-  matMul_vcat_left matMul_hcat_vcat matMul_blockDiag_vcat
-  blockLowerTri subst_blockLowerTri blockUpperTri subst_blockUpperTri
-  determinant_blockLowerTri determinant_blockLowerTri_id_left determinant_blockUpperTri determinant_transpose
-  transpose_zeroMat transpose_identityMat transpose_vcatMat transpose_hcatMat
-  transpose_shiftPermMat shiftPerm_inv_left shiftPermMat_unimodular)
+open RationalBlockMatrices
+  (subMat subst_subMat subMat_at hcatMat subst_hcatMat integralRect_hcatMat vcatMat subst_vcatMat
+   vcatMat_top vcatMat_bot integralRect_vcatMat blockDiagMat subst_blockDiagMat blockDiagMat_tl
+   blockDiagMat_bl integralRect_blockDiagMat blockDiagMat_mul determinant_blockDiag shiftPermMat
+   subst_shiftPermMat shiftPermInvMat subst_shiftPermInvMat shiftPerm_inv)
+open RationalBlockTriangular
+  (zeroMat subst_zeroMat zeroMat_at matNeg subst_matNeg integralRect_matNeg matAdd subst_matAdd matAdd_at
+   integralRect_matAdd matAdd_congr_matEq matAdd_zero_right matEq_hcatMat matEq_vcatMat matEq_blockDiagMat
+   matMul_zero_right matMul_vcat_left matMul_hcat_vcat matMul_blockDiag_vcat blockLowerTri
+   subst_blockLowerTri blockUpperTri subst_blockUpperTri determinant_blockLowerTri
+   determinant_blockLowerTri_id_left determinant_blockUpperTri determinant_transpose transpose_zeroMat
+   transpose_identityMat transpose_vcatMat transpose_hcatMat shiftPermMat_unimodular)
 open RationalBlockPartitions (blocks dot subst_blocks subst_dot product_row block_rows interchange)
-open RationalBlockRank (sylvester)
-open RationalMatrixTraceAndProjectors (matSub subst_matSub matSub_congr_matEq
-  matSub_zero_right matSub_zero_left matSub_self matAdd_sub_cancel
-  matMul_sub_left matMul_sub_right transpose_matAdd transpose_matNeg transpose_matSub
-  transpose_scaleMat)
+open RationalMatrixTraceAndProjectors
+  (matSub subst_matSub matSub_congr_matEq matSub_zero_right matSub_self matMul_sub_left transpose_matAdd)
 open RationalLocalSmith (nonzero_multiply_iff)
-open RationalLocalInversion (scaleMat subst_scaleMat wellFormedRect_scaleMat scaleMat_congr_matEq
-  scaleMat_mul_left scaleMat_mul_right scaleMat_scaleMat scaleMat_one integralRect_scaleMat
-  determinant_scaleMat ratSmithL subst_ratSmithL ratSmithLinv subst_ratSmithLinv
-  ratSmithInv subst_ratSmithInv ratSmithInv_mul_right ratSmithInv_mul_left
-  rat_local_smith_unimodular_left)
-open RationalLocalClearing (rowClearMat rowClearMat_integral rowClearMat_det_val rowClearMat_clears)
-open RationalLocalLattice (matMul_hcat_right matMul_hcat_blockDiag
-  rowBasisCoord subst_rowBasisCoord rowBasisSpan subst_rowBasisSpan rowBasis subst_rowBasis
-  rowLatticeVal subst_rowLatticeVal hasFullColRank subst_hasFullColRank
-  rowBasisCoord_integral rowBasisSpan_integral rowBasis_span_eq rowBasis_det_val
-  fullColRank_of_witness rowLatticeVal_le_of_integral_comb rowLatticeVal_antitone)
+open RationalLocalInversion
+  (scaleMat subst_scaleMat determinant_scaleMat ratSmithL subst_ratSmithL ratSmithLinv subst_ratSmithLinv
+   ratSmithInv subst_ratSmithInv ratSmithInv_mul_right ratSmithInv_mul_left rat_local_smith_unimodular_left)
+open RationalLocalClearing (rowClearMat rowClearMat_det_val rowClearMat_clears)
+open RationalLocalLattice
+  (matMul_hcat_right rowBasisCoord subst_rowBasisCoord rowBasisSpan subst_rowBasisSpan rowBasis
+   subst_rowBasis rowLatticeVal subst_rowLatticeVal hasFullColRank subst_hasFullColRank
+   rowBasisCoord_integral rowBasisSpan_integral rowBasis_span_eq rowBasis_det_val fullColRank_of_witness
+   rowLatticeVal_antitone)
 open RationalLocalOptimalCarry (integralRect_transpose transpose_congr_matEq transpose_transpose
   transpose_matMul ratSmithInv_det_val)
-open RationalLocalDefect (integralRect_subMat matEq_subMat matEq_vcat_subMat matEq_hcat_subMat
-  matMul_subMat_rows matMul_subMat_cols matEq_identityMat_blockDiag
-  matEq_subMat_vcat_top matEq_subMat_vcat_bot matEq_subMat_hcat_left matEq_subMat_hcat_right
-  matEq_shiftPerm_vcat)
-open RationalLocalExceptional (matMul_add_left matMul_add_right matMul_neg_left matMul_neg_right
-  scaleMat_add scaleMat_neg matInv_unique)
+open RationalLocalDefect
+  (matEq_subMat matEq_vcat_subMat matEq_hcat_subMat matMul_subMat_rows matMul_subMat_cols
+   matEq_identityMat_blockDiag matEq_subMat_vcat_top matEq_subMat_vcat_bot matEq_subMat_hcat_left
+   matEq_shiftPerm_vcat)
+open RationalLocalExceptional (matInv_unique)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -1604,17 +1586,14 @@ theorem exists_mulVec_eq_of_orthogonal (p J Jinv F n' l X σ τ b : PTm n)
   have hσπ : Γ ⊢[PRAAx] le σ π := le_add_right σ τ
   have hUnim := orthBasis_unimodular p J Jinv F n' l σ τ hp hJ hrank hn hFn
   have hBB' := hUnim.andE₂.andE₂.andE₁
-  have hJJinv := hJ.andE₂.andE₂.andE₁
-  have hJinvJ := hJ.andE₂.andE₂.andE₂
-  -- `Jinv * (B * B')ᵀ * J = I_π` and look at `(B * B')ᵀ = B'ᵀ * Bᵀ = [Pᵀ | L2ᵀ] * [Qᵀ; n'ᵀ]`
+  have hJinvJ : Γ ⊢[PRAAx] matEq (matMul Jinv J π π π) (identityMat π) π π := hJ.andE₂.andE₂.andE₂
   have hJinv_T_J : Γ ⊢[PRAAx] matEq
       (matMul (matMul Jinv (transpose (matMul B B' π π π) π π) π π π) J π π π)
-      (identityMat π) π π :=
-    matEq_trans (matMul_congr_left J π π π
-        (matMul_congr_right Jinv π π π (matEq_trans (transpose_congr_matEq hBB') (transpose_identityMat π))))
-      (matEq_trans (matMul_congr_left J π π π (matMul_id_right Jinv π π)) hJinvJ)
-  -- `Bᵀ * J * X = [Qᵀ * J * X; n'ᵀ * J * X] = [r * X; 0]` since `Qᵀ J = r Jinvᵀ J = r (J⁻¹)ᵀ J` ->
-  -- WAIT: note `(Jinv)ᵀ = Jinv` because `Jᵀ = J` and `J * Jinv = I_π ⇒ Jinvᵀ * J = I_π ⇒ Jinvᵀ = Jinv`!
+      (identityMat π) π π := by
+    have hT : Γ ⊢[PRAAx] matEq (transpose (matMul B B' π π π) π π) (identityMat π) π π :=
+      matEq_trans (transpose_congr_matEq hBB') (transpose_identityMat π)
+    ipra_mat_mul [hT, hJinvJ]
+  -- Symmetry of J also makes its inverse symmetric.
   have hJinvSym : Γ ⊢[PRAAx] matEq (transpose Jinv π π) Jinv π π := by
     have t1 : Γ ⊢[PRAAx] _ := matEq_trans (transpose_congr_matEq hJinvJ) (transpose_identityMat π)
     have t2 : Γ ⊢[PRAAx] _ := matEq_trans (transpose_matMul Jinv J π π π)
@@ -1622,14 +1601,9 @@ theorem exists_mulVec_eq_of_orthogonal (p J Jinv F n' l X σ τ b : PTm n)
     exact matEq_symm (matInv_unique J Jinv (transpose Jinv π π) π hJinvJ (matEq_trans (matEq_symm t2) t1))
   have hQTX : Γ ⊢[PRAAx] matEq (matMul (matMul (transpose Q π σ) J σ π π) X σ π b)
       (matMul r X σ π b) σ b := by
-    have q1 : Γ ⊢[PRAAx] _ := matMul_congr_left J σ π π (matEq_trans (transpose_matMul Jinv (transpose r σ π) π π σ)
-      (matMul_congr_left (transpose Jinv π π) σ π π (transpose_transpose r σ π)))
-    have q2 : Γ ⊢[PRAAx] _ := matMul_congr_left J σ π π (matMul_congr_right r σ π π hJinvSym)
-    have q3 : Γ ⊢[PRAAx] _ := matMul_assoc r Jinv J σ π π π
-    have q4 : Γ ⊢[PRAAx] matEq (matMul (transpose Q π σ) J σ π π) r σ π :=
-      matEq_trans q1 (matEq_trans q2 (matEq_trans q3
-        (matEq_trans (matMul_congr_right r σ π π hJinvJ) (matMul_id_right r σ π))))
-    exact matMul_congr_left X σ π b q4
+    dsimp only [Q]
+    ipra_mat_mul [transpose_matMul (Γ := Γ) Jinv (transpose r σ π) π π σ,
+      transpose_transpose (Γ := Γ) r σ π, hJinvSym, hJinvJ]
   have hBTJX : Γ ⊢[PRAAx] matEq (matMul (matMul (transpose B π π) J π π π) X π π b)
       (vcatMat (matMul r X σ π b) (zeroMat τ b) σ τ b) π b := by
     have b1 : Γ ⊢[PRAAx] _ := matMul_congr_left X π π b
@@ -1639,36 +1613,19 @@ theorem exists_mulVec_eq_of_orthogonal (p J Jinv F n' l X σ τ b : PTm n)
       (matMul (transpose n' π τ) J τ π π) X σ τ π b
     exact matEq_trans b1 (matEq_trans b2 (matEq_vcatMat hQTX hnX))
   have hJinvPT : Γ ⊢[PRAAx] matEq (matMul Jinv (transpose P σ π) π π σ) Fprim π σ := by
-    have p1 : Γ ⊢[PRAAx] _ := transpose_matMul (transpose Fprim π σ) J σ π π
-    have p2 : Γ ⊢[PRAAx] _ := matMul_congr_left (transpose (transpose Fprim π σ) σ π) π π σ hJsym
-    have p3 : Γ ⊢[PRAAx] _ := matMul_congr_right J π π σ (transpose_transpose Fprim π σ)
-    have p4 : Γ ⊢[PRAAx] _ := matMul_congr_right Jinv π π σ (matEq_trans p1 (matEq_trans p2 p3))
-    have p5 : Γ ⊢[PRAAx] _ := matEq_symm (matMul_assoc Jinv J Fprim π π π σ)
-    exact matEq_trans p4 (matEq_trans p5 (matEq_trans (matMul_congr_left Fprim π π σ hJinvJ) (matMul_id_left Fprim π σ)))
+    have sym : Γ ⊢[PRAAx] matEq (transpose J π π) J π π := hJsym
+    dsimp only [P]
+    ipra_mat_mul [transpose_matMul (Γ := Γ) (transpose Fprim π σ) J σ π π,
+      transpose_transpose (Γ := Γ) Fprim π σ, sym, hJinvJ]
   have hFirst : Γ ⊢[PRAAx] matEq (matMul Fprim (matMul r X σ π b) π σ b) X π b := by
     have t1 : Γ ⊢[PRAAx] matEq (transpose (matMul B B' π π π) π π)
         (matMul (hcatMat (transpose P σ π) (transpose L2 τ π) π σ τ) (transpose B π π) π π π) π π :=
       matEq_trans (transpose_matMul B B' π π π)
         (matMul_congr_left (transpose B π π) π π π (transpose_vcatMat P L2 σ τ π))
-    have t2 : Γ ⊢[PRAAx] matEq
-        (matMul (matMul Jinv (transpose (matMul B B' π π π) π π) π π π) (matMul J X π π b) π π b)
-        (matMul (matMul Jinv (hcatMat (transpose P σ π) (transpose L2 τ π) π σ τ) π π π)
-          (matMul (transpose B π π) (matMul J X π π b) π π b) π π b) π b := by
-      have c1 : Γ ⊢[PRAAx] _ := matMul_congr_left (matMul J X π π b) π π b
-        (matMul_congr_right Jinv π π π t1)
-      have c2 : Γ ⊢[PRAAx] _ := matEq_symm (matMul_congr_left (matMul J X π π b) π π b
-        (matMul_assoc Jinv (hcatMat (transpose P σ π) (transpose L2 τ π) π σ τ) (transpose B π π) π π π π))
-      have c3 : Γ ⊢[PRAAx] _ := matMul_assoc
-        (matMul Jinv (hcatMat (transpose P σ π) (transpose L2 τ π) π σ τ) π π π)
-        (transpose B π π) (matMul J X π π b) π π π b
-      exact matEq_trans c1 (matEq_trans c2 c3)
     have t3 : Γ ⊢[PRAAx] matEq (matMul Jinv (hcatMat (transpose P σ π) (transpose L2 τ π) π σ τ) π π π)
         (hcatMat Fprim (matMul Jinv (transpose L2 τ π) π π τ) π σ τ) π π :=
       matEq_trans (matMul_hcat_right Jinv (transpose P σ π) (transpose L2 τ π) π π σ τ)
         (matEq_hcatMat hJinvPT (matEq_refl (matMul Jinv (transpose L2 τ π) π π τ) π τ))
-    have t4 : Γ ⊢[PRAAx] matEq (matMul (transpose B π π) (matMul J X π π b) π π b)
-        (vcatMat (matMul r X σ π b) (zeroMat τ b) σ τ b) π b :=
-      matEq_trans (matEq_symm (matMul_assoc (transpose B π π) J X π π π b)) hBTJX
     have t5 : Γ ⊢[PRAAx] matEq
         (matMul (hcatMat Fprim (matMul Jinv (transpose L2 τ π) π π τ) π σ τ)
           (vcatMat (matMul r X σ π b) (zeroMat τ b) σ τ b) π π b)
@@ -1678,26 +1635,16 @@ theorem exists_mulVec_eq_of_orthogonal (p J Jinv F n' l X σ τ b : PTm n)
         (matEq_trans (matAdd_congr_matEq (matEq_refl (matMul Fprim (matMul r X σ π b) π σ b) π b)
             (matMul_zero_right π τ b (matMul Jinv (transpose L2 τ π) π π τ)))
           (matAdd_zero_right (matMul Fprim (matMul r X σ π b) π σ b) π b))
-    have tL : Γ ⊢[PRAAx] matEq
+    have read : Γ ⊢[PRAAx] matEq
         (matMul (matMul Jinv (transpose (matMul B B' π π π) π π) π π π) (matMul J X π π b) π π b)
-        X π b :=
-      matEq_trans (matEq_symm (matMul_assoc
-          (matMul Jinv (transpose (matMul B B' π π π) π π) π π π) J X π π π b))
-        (matEq_trans (matMul_congr_left X π π b hJinv_T_J) (matMul_id_left X π b))
-    have tR : Γ ⊢[PRAAx] matEq
-        (matMul (matMul Jinv (transpose (matMul B B' π π π) π π) π π π) (matMul J X π π b) π π b)
-        (matMul Fprim (matMul r X σ π b) π σ b) π b :=
-      matEq_trans t2 (matEq_trans
-        (matEq_trans
-          (matMul_congr_left (matMul (transpose B π π) (matMul J X π π b) π π b) π π b t3)
-          (matMul_congr_right (hcatMat Fprim (matMul Jinv (transpose L2 τ π) π π τ) π σ τ) π π b t4))
-        t5)
-    exact matEq_symm (matEq_trans (matEq_symm tL) tR)
+        (matMul Fprim (matMul r X σ π b) π σ b) π b := by
+      ipra_mat_mul [t1, hBTJX, t3, t5]
+    refine matEq_trans (matEq_symm read) ?_
+    ipra_mat_mul [hJinv_T_J]
   have hSecond : Γ ⊢[PRAAx] matEq (matMul F (matMul a (matMul r X σ π b) σ σ b) π σ b) X π b := by
-    have s1 : Γ ⊢[PRAAx] _ := matEq_symm (matMul_assoc F a (matMul r X σ π b) π σ σ b)
-    have s2 : Γ ⊢[PRAAx] _ := matMul_congr_left (matMul r X σ π b) π σ b
-      (colSat_inv_prim p F π σ hp hσπ hrank)
-    exact matEq_trans s1 (matEq_trans s2 hFirst)
+    dsimp only [a]
+    dsimp only [Fprim] at hFirst
+    ipra_mat_mul [colSat_inv_prim p F π σ hp hσπ hrank, hFirst]
   exact .andI hFirst hSecond
 
 end LeanProofs.IPRA.Analysis.RationalLocalJacobi
