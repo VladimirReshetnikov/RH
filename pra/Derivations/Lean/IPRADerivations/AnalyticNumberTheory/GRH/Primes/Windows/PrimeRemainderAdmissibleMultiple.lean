@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderAdmissibleScale
+import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Moduli.DyadicCutoffBounds
 import IPRADerivations.Core.OrderTactics
 
 /-! Choose an exact multiple of the far cutoff and the original

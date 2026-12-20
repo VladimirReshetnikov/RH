@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.Riemann.BinaryLogarithmBounds
 import IPRADerivations.Algebra.PolynomialWords.RootCount
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.TrivialRange
 
@@ -20,7 +21,7 @@ The steps:
 
 1. `agg_prod_split_first`: a packet product over `j < N + 1` is its factor at `j = 0` times the
    product of a body that is `1` at `j = 0` and agrees with the original from `j = 1` on.
-   `x ≥ 2` gives `b(x) ≥ 1` (`one_le_blog_of_two_le`, from `Riemann/LogReading.lt_blog`).
+   `x ≥ 2` gives `b(x) ≥ 1` (`one_le_blog_of_two_le`, from `Riemann/BinaryLogarithmBounds`).
 2. At `j = 0` the factor is `p^{rootDegree(m, 0, 0, 1, p, 1)} = p^{gcd(m, p − 1)}` for `p ≤ x` passing
    the prime test (`Algebra/PolynomialWords/RootCount.root_degree_one`, with `p ≥ 2` from `Riemann/PrimeReading.test_facts`);
    so the factor of `p` is `layerOneB'(p, m)` times the higher factor of `p` (`outer_prime`), and both
@@ -101,17 +102,6 @@ theorem six_last_congr (f : PR 6) (a b c d e : PTm k) {s t : PTm k} (h : Γ ⊢[
   · exact .eqRefl _
   · exact .eqRefl _
   · exact h
-
-/-- `x ≥ 2` gives `b(x) ≥ 1`. -/
-theorem one_le_blog_of_two_le {x : PTm k} (hx : Γ ⊢[PRAAx] le (num 2) x) :
-    Γ ⊢[PRAAx] le (succ zero) (blog x) := by
-  have hX := Common.pos_of_one_le (le_trans le_one_two hx)
-  have e := (congrAp1 logCode hX).eqSymm
-  have hlt : Γ ⊢[PRAAx] lt x (pw (num 2) (succ (blog x))) :=
-    lt_congr hX.eqSymm (congrAp2 powF (congrSucc e) (.eqRefl _)) (lt_blog (pred x))
-  have powerLe : Γ ⊢[PRAAx] le (pw (num 2) (succ zero)) x :=
-    le_congr (pw_one (num 2)).eqSymm (.eqRefl _) hx
-  exact le_of_pw_two_lt_succ (lt_of_le_of_lt powerLe hlt)
 
 /-! ## Step 1: splitting off the factor at `j = 0` -/
 

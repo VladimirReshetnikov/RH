@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.Riemann.ProductBounds
+import IPRADerivations.AnalyticNumberTheory.Riemann.BinaryLogarithmBounds
 import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Moduli.HarmonicChebyshev
 import IPRADerivations.Core.LogicTactics
 import IPRADerivations.Core.OrderTactics
@@ -23,8 +23,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.HarmonicDyadic
 
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA
-open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.PacketLanguage (logCode)
-open LeanProofs.IPRA.AnalyticNumberTheory.GRH (blog blog_le blog_mono le_one_two le_pw_blog)
+open LeanProofs.IPRA.AnalyticNumberTheory.GRH (blog blog_mono le_one_two le_pw_blog pw_blog_le)
 open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (S_mono harmonic_log_mul_bounds wt_at)
 open LeanProofs.IPRA.Analysis.Products (fact)
@@ -35,10 +34,6 @@ open scoped Fm
 open scoped LeanProofs.IPRA.Atoms
 
 variable {k : Nat} {Γ : List (Fm PTm k)}
-
-private theorem blog_le_of_succ {x q : PTm k} (h : Γ ⊢[PRAAx] x ≐ succ q) :
-    Γ ⊢[PRAAx] le (pw (num 2) (blog x)) x :=
-  le_congr (congrAp2 powF (congrAp1 logCode h).eqSymm (.eqRefl _)) h.eqSymm (blog_le q)
 
 /-- The numerator of the harmonic logarithm with mesh M and denominator F. -/
 abbrev harmonicLogNumerator (M x F : PTm k) : PTm k := monus (S (M * x) F) (S M F)
@@ -173,8 +168,7 @@ theorem harmonic_dyadic_floor_bounds {M x D L : PTm k}
     let l2 := harmonicLogNumerator M (num 2) F
     Γ ⊢[PRAAx] le (b * l2) (D * (lx + e)) ⋏ le (D * lx) (succ b * (l2 + e)) := by
   let b := blog (pw x D)
-  have lo : Γ ⊢[PRAAx] le (pw (num 2) b) (pw x D) :=
-    blog_le_of_succ (Common.pos_of_one_le (pw_one_le hx D))
+  have lo : Γ ⊢[PRAAx] le (pw (num 2) b) (pw x D) := pw_blog_le (pw_one_le hx D)
   have hi : Γ ⊢[PRAAx] le (pw x D) (pw (num 2) (succ b)) := le_pw_blog (pw_one_le hx D)
   have hxL := le_trans (mul_le_mul_left M hi) hL
   ipra_rcases harmonic_log_numerator_pow_bounds hM hx hxL as ⟨x1, x2⟩

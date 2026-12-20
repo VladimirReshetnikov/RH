@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.PrimeLogarithmColumn
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RatioEndpoint
+import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Moduli.HarmonicChebyshev
+import IPRADerivations.AnalyticNumberTheory.Riemann.BinaryLogarithmBounds
 import IPRADerivations.Foundations.CeilingDivision
 import IPRADerivations.Foundations.DyadicGain
 
@@ -16,7 +17,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (S_mono)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicUpper (scaled_dyadic_bounds)
 open LeanProofs.IPRA.Foundations.DyadicGain (amplitude_absorb)
 
-open LeanProofs.IPRA.AnalyticNumberTheory.GRH (blog blog_le_of_succ le_of_pw_two_lt_succ lt_blog_all)
+open LeanProofs.IPRA.AnalyticNumberTheory.GRH (blog le_blog_of_pw_le lt_blog_all pw_blog_le)
 open PrimeRemainderHarmonicBound (logNum)
 
 export LeanProofs.IPRA.Foundations.CeilingDivision
@@ -106,22 +107,21 @@ theorem chosen_near_scale_bounds (x k R : PTm n)
     Γ ⊢[PRAAx] le (pw two R) a ⋏ le (pw a k) x ⋏ lt x (pw a (succ k)) := by
   intro a
   let j := quo (blog x) k
-  have twoPos : Γ ⊢[PRAAx] le one two := by ipra_pos
-  have xp : Γ ⊢[PRAAx] le one x := by ipra_le! with [hx, ((by ipra_pos) : Γ ⊢[PRAAx] le one (pw two (k*R)))]
+  have xp := le_trans (pw_one_le Common.one_le_two _) hx
   have xup := lt_blog_all (Γ := Γ) x
   have kpos := Common.pos_of_one_le hk
-  have hj : Γ ⊢[PRAAx] le R j := Division.le_quo_of_mul_le kpos (le_of_pw_two_lt_succ (lt_of_le_of_lt hx xup))
-  have size : Γ ⊢[PRAAx] le (pw two R) a := pw_le_pw_exp twoPos hj
+  have hj : Γ ⊢[PRAAx] le R j := Division.le_quo_of_mul_le kpos (le_blog_of_pw_le hx)
+  have size : Γ ⊢[PRAAx] le (pw two R) a := pw_le_pw_exp Common.one_le_two hj
+  have product : Γ ⊢[PRAAx] le (j*k) (blog x) :=
+    le_congr (mul_comm k j) (.eqRefl _) (Division.mul_quo_le kpos)
   have low : Γ ⊢[PRAAx] le (pw a k) x :=
     le_congr (pw_pow two j k).eqSymm (.eqRefl x)
-      (le_trans (pw_le_pw_exp twoPos (by
-        ipra_le! with [(Division.mul_quo_le kpos : Γ ⊢[PRAAx] le (k*j) (blog x))] using [j]))
-        (blog_le_of_succ (Common.pos_of_one_le xp)))
+      (le_trans (pw_le_pw_exp Common.one_le_two product) (pw_blog_le xp))
   have upperExp : Γ ⊢[PRAAx] le (succ (blog x)) (j*succ k) := by
     ipra_le! with [(Division.lt_mul_succ_quo kpos : Γ ⊢[PRAAx] lt (blog x) (k*succ j)), hr, hj] using [j]
   have high : Γ ⊢[PRAAx] lt x (pw a (succ k)) :=
     lt_congr (.eqRefl x) (pw_pow two j (succ k)).eqSymm
-      (lt_of_lt_of_le xup (pw_le_pw_exp twoPos upperExp))
+      (lt_of_lt_of_le xup (pw_le_pw_exp Common.one_le_two upperExp))
   exact .andI size (.andI low high)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderAdmissibleScale
