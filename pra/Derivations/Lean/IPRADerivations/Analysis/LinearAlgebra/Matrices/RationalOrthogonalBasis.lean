@@ -70,7 +70,7 @@ open RationalBlockTriangular (zeroMat subst_zeroMat zeroMat_at
   matAdd subst_matAdd matAdd_at matAdd_congr_matEq
   matAdd_zero_left matAdd_zero_right matAdd_neg_cancel matAdd_comm matAdd_assoc
   matEq_hcatMat matEq_vcatMat matMul_zero_left matMul_zero_right matMul_vcat_left matMul_hcat_vcat
-  transpose_zeroMat transpose_identityMat transpose_vcatMat transpose_hcatMat
+  transpose_identityMat transpose_vcatMat transpose_hcatMat
   blockLowerTri blockUpperTri determinant_blockLowerTri determinant_blockUpperTri
   determinant_transpose)
 open RationalBlockMatrices (subMat subst_subMat subMat_at hcatMat subst_hcatMat hcatMat_left hcatMat_right
@@ -132,7 +132,7 @@ open RationalMatrixTraceAndProjectors (matSub subst_matSub matSub_at matSub_cong
   metricProjector_complement_zero metricProjector_trace metricComplement_trace)
 open RationalMetricTraceInequalities (rectMetricAdjoint hsInner hsNormSq selfAdjoint orthProjector
   subst_rectMetricAdjoint subst_selfAdjoint subst_orthProjector
-  selfAdjoint_congr_matEq selfAdjoint_zero selfAdjoint_id selfAdjoint_add selfAdjoint_neg selfAdjoint_sub
+  selfAdjoint_congr_matEq selfAdjoint_reverse_product selfAdjoint_zero selfAdjoint_id selfAdjoint_add selfAdjoint_neg selfAdjoint_sub
   hsNormSq_nonneg matTrace_selfAdjoint_sq_eq_hsNormSq
   orthProjector_complement orthProjector_metricProjector matrix_greedy_energy_contraction)
 open RationalPrimeValuation (nonzero subst_nonzero)
@@ -2233,20 +2233,6 @@ private theorem matMul_add_left (A B C M K N : PTm n) :
     exact matAdd_congr_matEq (matEq_refl (matMul A C M K N) M N) (matNeg_neg (matMul B C M K N) M N)
   exact matEq_trans h1 (matEq_trans h2 (matEq_trans h3 h4))
 
-private theorem cancel_G_left {G A B m : PTm n}
-    (hGnz : Γ ⊢[PRAAx] nonzero (determinant G m))
-    (h : Γ ⊢[PRAAx] matEq (matMul G A m m m) (matMul G B m m m) m m) :
-    Γ ⊢[PRAAx] matEq A B m m := by
-  have hMul := matMul_congr_right (ratInv G m) m m m h
-  have hInvL := ratInv_mul_left G m hGnz
-  have hL := matEq_trans (matEq_symm (matMul_id_left (Γ := Γ) A m m))
-    (matEq_trans (matMul_congr_left A m m m (matEq_symm hInvL))
-      (matMul_assoc (Γ := Γ) (ratInv G m) G A m m m m))
-  have hR := matEq_trans (matEq_symm (matMul_id_left (Γ := Γ) B m m))
-    (matEq_trans (matMul_congr_left B m m m (matEq_symm hInvL))
-      (matMul_assoc (Γ := Γ) (ratInv G m) G B m m m m))
-  exact matEq_trans hL (matEq_trans hMul (matEq_symm hR))
-
 theorem orthProjector_congr_matEq {G P P' m : PTm n}
     (hPP' : Γ ⊢[PRAAx] matEq P P' m m) (hP : Γ ⊢[PRAAx] orthProjector G P m) :
     Γ ⊢[PRAAx] orthProjector G P' m :=
@@ -2257,39 +2243,17 @@ theorem orthProjector_absorb_right_of_left (G P Q m : PTm n)
     (hGsym : Γ ⊢[PRAAx] symmetric G m) (hGpos : Γ ⊢[PRAAx] positivePivots G m)
     (hP : Γ ⊢[PRAAx] orthProjector G P m) (hQ : Γ ⊢[PRAAx] orthProjector G Q m)
     (hPQ : Γ ⊢[PRAAx] matEq (matMul P Q m m m) Q m m) :
-    Γ ⊢[PRAAx] matEq (matMul Q P m m m) Q m m := by
-  have hGnz := symmetric_positive_nonzero G m hGsym hGpos
-  have hQTPT : Γ ⊢[PRAAx] matEq (matMul (transpose Q m m) (transpose P m m) m m m) (transpose Q m m) m m :=
-    matEq_trans (matEq_symm (transpose_matMul P Q m m m)) (transpose_congr_matEq hPQ)
-  have hGQP : Γ ⊢[PRAAx] matEq (matMul G (matMul Q P m m m) m m m) (matMul G Q m m m) m m := by
-    have s1 := matEq_symm (matMul_assoc (Γ := Γ) G Q P m m m m)
-    have s2 := matMul_congr_left P m m m hQ.andE₂
-    have s3 := matMul_assoc (Γ := Γ) (transpose Q m m) G P m m m m
-    have s4 := matMul_congr_right (transpose Q m m) m m m hP.andE₂
-    have s5 := matEq_symm (matMul_assoc (Γ := Γ) (transpose Q m m) (transpose P m m) G m m m m)
-    have s6 := matMul_congr_left G m m m hQTPT
-    exact matEq_trans s1 (matEq_trans s2 (matEq_trans s3 (matEq_trans s4
-      (matEq_trans s5 (matEq_trans s6 (matEq_symm hQ.andE₂))))))
-  exact cancel_G_left hGnz hGQP
+    Γ ⊢[PRAAx] matEq (matMul Q P m m m) Q m m :=
+  selfAdjoint_reverse_product (symmetric_positive_nonzero G m hGsym hGpos)
+    hP.andE₂ hQ.andE₂ hQ.andE₂ hPQ
 
 theorem orthProjector_absorb_left_of_right (G P Q m : PTm n)
     (hGsym : Γ ⊢[PRAAx] symmetric G m) (hGpos : Γ ⊢[PRAAx] positivePivots G m)
     (hP : Γ ⊢[PRAAx] orthProjector G P m) (hQ : Γ ⊢[PRAAx] orthProjector G Q m)
     (hQP : Γ ⊢[PRAAx] matEq (matMul Q P m m m) Q m m) :
-    Γ ⊢[PRAAx] matEq (matMul P Q m m m) Q m m := by
-  have hGnz := symmetric_positive_nonzero G m hGsym hGpos
-  have hPTQT : Γ ⊢[PRAAx] matEq (matMul (transpose P m m) (transpose Q m m) m m m) (transpose Q m m) m m :=
-    matEq_trans (matEq_symm (transpose_matMul Q P m m m)) (transpose_congr_matEq hQP)
-  have hGPQ : Γ ⊢[PRAAx] matEq (matMul G (matMul P Q m m m) m m m) (matMul G Q m m m) m m := by
-    have s1 := matEq_symm (matMul_assoc (Γ := Γ) G P Q m m m m)
-    have s2 := matMul_congr_left Q m m m hP.andE₂
-    have s3 := matMul_assoc (Γ := Γ) (transpose P m m) G Q m m m m
-    have s4 := matMul_congr_right (transpose P m m) m m m hQ.andE₂
-    have s5 := matEq_symm (matMul_assoc (Γ := Γ) (transpose P m m) (transpose Q m m) G m m m m)
-    have s6 := matMul_congr_left G m m m hPTQT
-    exact matEq_trans s1 (matEq_trans s2 (matEq_trans s3 (matEq_trans s4
-      (matEq_trans s5 (matEq_trans s6 (matEq_symm hQ.andE₂))))))
-  exact cancel_G_left hGnz hGPQ
+    Γ ⊢[PRAAx] matEq (matMul P Q m m m) Q m m :=
+  selfAdjoint_reverse_product (symmetric_positive_nonzero G m hGsym hGpos)
+    hQ.andE₂ hP.andE₂ hQ.andE₂ hQP
 
 theorem orthProjector_eq_of_mutual_absorb (G P Q m : PTm n)
     (hGsym : Γ ⊢[PRAAx] symmetric G m) (hGpos : Γ ⊢[PRAAx] positivePivots G m)
@@ -2380,22 +2344,9 @@ theorem orthProjector_zero_comm (G P Q m : PTm n)
     (hGsym : Γ ⊢[PRAAx] symmetric G m) (hGpos : Γ ⊢[PRAAx] positivePivots G m)
     (hP : Γ ⊢[PRAAx] orthProjector G P m) (hQ : Γ ⊢[PRAAx] orthProjector G Q m)
     (hPQ0 : Γ ⊢[PRAAx] matEq (matMul P Q m m m) (zeroMat m m) m m) :
-    Γ ⊢[PRAAx] matEq (matMul Q P m m m) (zeroMat m m) m m := by
-  have hGnz := symmetric_positive_nonzero G m hGsym hGpos
-  have hQTPT : Γ ⊢[PRAAx] matEq (matMul (transpose Q m m) (transpose P m m) m m m) (zeroMat m m) m m :=
-    matEq_trans (matEq_symm (transpose_matMul P Q m m m))
-      (matEq_trans (transpose_congr_matEq hPQ0) (transpose_zeroMat m m))
-  have hGQP : Γ ⊢[PRAAx] matEq (matMul G (matMul Q P m m m) m m m) (matMul G (zeroMat m m) m m m) m m := by
-    have s1 := matEq_symm (matMul_assoc (Γ := Γ) G Q P m m m m)
-    have s2 := matMul_congr_left P m m m hQ.andE₂
-    have s3 := matMul_assoc (Γ := Γ) (transpose Q m m) G P m m m m
-    have s4 := matMul_congr_right (transpose Q m m) m m m hP.andE₂
-    have s5 := matEq_symm (matMul_assoc (Γ := Γ) (transpose Q m m) (transpose P m m) G m m m m)
-    have s6 := matMul_congr_left G m m m hQTPT
-    have s7 := matMul_zero_left (Γ := Γ) m m m G
-    exact matEq_trans s1 (matEq_trans s2 (matEq_trans s3 (matEq_trans s4
-      (matEq_trans s5 (matEq_trans s6 (matEq_trans s7 (matEq_symm (matMul_zero_right m m m G))))))))
-  exact cancel_G_left hGnz hGQP
+    Γ ⊢[PRAAx] matEq (matMul Q P m m m) (zeroMat m m) m m :=
+  selfAdjoint_reverse_product (symmetric_positive_nonzero G m hGsym hGpos)
+    hP.andE₂ hQ.andE₂ (selfAdjoint_zero G m) hPQ0
 
 theorem orthProjector_sum_orthogonal (G P Q m : PTm n)
     (hGsym : Γ ⊢[PRAAx] symmetric G m) (hGpos : Γ ⊢[PRAAx] positivePivots G m)

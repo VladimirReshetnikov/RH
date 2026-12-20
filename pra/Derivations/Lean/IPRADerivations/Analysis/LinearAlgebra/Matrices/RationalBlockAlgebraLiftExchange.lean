@@ -64,7 +64,7 @@ open RationalLocalExceptional (matInv_unique)
 open RationalLocalInversion
   (scaleMat subst_scaleMat scaleMat_congr_matEq scaleMat_mul_left scaleMat_mul_right
     scaleMat_scaleMat)
-open RationalLocalOptimalCarry (transpose_congr_matEq transpose_transpose transpose_matMul)
+open RationalLocalOptimalCarry (transpose_congr_matEq)
 open RationalMatrixAlgebra
   (identityMat matEq matEq_refl matEq_symm matEq_trans matMul subst_matMul matMul_congr_left
     matMul_congr_right matMul_assoc matMul_id_left matMul_id_right integralRect integralRect_matMul
@@ -72,8 +72,8 @@ open RationalMatrixAlgebra
     determinant_identityMat)
 open RationalDeterminantGramMatrix (gram_matrix_floor)
 open RationalPositiveDefiniteInverse
-  (ratInv subst_ratInv ratInv_mul_right ratInv_mul_left ratInv_symmetric ratInv_matMul
-    symmetric_to_matEq_transpose rationalLE_of_rationalEq)
+  (ratInv subst_ratInv ratInv_mul_right ratInv_mul_left ratInv_matMul
+    rationalLE_of_rationalEq)
 open RationalSymmetricFactorization (symmetric positivePivots)
 open RationalMatrixTraceAndProjectors
   (matSub subst_matSub matSub_congr_matEq matMul_sub_left matMul_sub_right matTrace
@@ -462,35 +462,8 @@ theorem selfAdjoint_mul_adjoint_right (G₁ G₂ A M N : PTm n)
     (hG₂sym : Γ ⊢[PRAAx] symmetric G₂ N)
     (hG₂nz : Γ ⊢[PRAAx] nonzero (determinant G₂ N)) :
     Γ ⊢[PRAAx] RationalMetricTraceInequalities.selfAdjoint
-      G₁ (matMul A (rectMetricAdjoint G₁ G₂ A M N) M N M) M := by
-  unfold RationalMetricTraceInequalities.selfAdjoint rectMetricAdjoint
-  let G₂inv := ratInv G₂ N
-  let At := transpose A M N
-  have hG₁T : Γ ⊢[PRAAx] matEq (transpose G₁ M M) G₁ M M := symmetric_to_matEq_transpose hG₁sym
-  have hG₂invT : Γ ⊢[PRAAx] matEq (transpose G₂inv N N) G₂inv N N :=
-    symmetric_to_matEq_transpose (ratInv_symmetric G₂ N hG₂sym hG₂nz)
-  let B := matMul (matMul G₂inv At N N M) G₁ N M M
-  have hBT : Γ ⊢[PRAAx] matEq (transpose B N M) (matMul (matMul G₁ A M M N) G₂inv M N N) M N := by
-    have t1 : Γ ⊢[PRAAx] _ := transpose_matMul (matMul G₂inv At N N M) G₁ N M M
-    have t2 : Γ ⊢[PRAAx] _ := transpose_matMul G₂inv At N N M
-    have t3 : Γ ⊢[PRAAx] matEq (matMul (transpose At N M) (transpose G₂inv N N) M N N)
-        (matMul A G₂inv M N N) M N :=
-      matMul_congr_matEq (transpose_transpose A M N) hG₂invT
-    exact matEq_trans t1
-      (matEq_trans (matMul_congr_matEq hG₁T (matEq_trans t2 t3))
-        (matEq_symm (matMul_assoc G₁ A G₂inv M M N N)))
-  have hR : Γ ⊢[PRAAx] matEq (matMul (transpose (matMul A B M N M) M M) G₁ M M M)
-      (matMul (matMul (matMul (matMul G₁ A M M N) G₂inv M N N) At M N M) G₁ M M M) M M := by
-    have u1 : Γ ⊢[PRAAx] _ := transpose_matMul A B M N M
-    exact matMul_congr_left G₁ M M M (matEq_trans u1 (matMul_congr_matEq hBT (matEq_refl At N M)))
-  have hL : Γ ⊢[PRAAx] matEq (matMul G₁ (matMul A B M N M) M M M)
-      (matMul (matMul (matMul (matMul G₁ A M M N) G₂inv M N N) At M N M) G₁ M M M) M M := by
-    have l1 : Γ ⊢[PRAAx] _ := matEq_symm (matMul_assoc G₁ A B M M N M)
-    have l2 : Γ ⊢[PRAAx] _ := matMul_assoc (matMul G₁ A M M N) (matMul G₂inv At N N M) G₁ M N M M
-    have l3 : Γ ⊢[PRAAx] _ := matMul_congr_left G₁ M M M
-      (matEq_symm (matMul_assoc (matMul G₁ A M M N) G₂inv At M N N M))
-    exact matEq_trans l1 (matEq_trans (matEq_symm l2) l3)
-  exact matEq_trans hL (matEq_symm hR)
+      G₁ (matMul A (rectMetricAdjoint G₁ G₂ A M N) M N M) M :=
+  RationalMetricTraceInequalities.selfAdjoint_mul_adjoint_right G₁ G₂ A M N hG₁sym hG₂sym hG₂nz
 
 theorem rectMetricAdjoint_mul_metricProjector (G₁ G₂ A M N : PTm n)
     (hG₁sym : Γ ⊢[PRAAx] symmetric G₁ M)
@@ -499,27 +472,10 @@ theorem rectMetricAdjoint_mul_metricProjector (G₁ G₂ A M N : PTm n)
       (matMul (rectMetricAdjoint G₁ G₂ A M N) (metricProjector G₁ A M N) N M M)
       (rectMetricAdjoint G₁ G₂ A M N) N M := by
   let P := metricProjector G₁ A M N
-  let G₂inv := ratInv G₂ N
-  let At := transpose A M N
-  let L := matMul G₂inv At N N M
-  have hGP : Γ ⊢[PRAAx] matEq (matMul G₁ P M M M) (matMul (transpose P M M) G₁ M M M) M M :=
-    metricProjector_self_adjoint G₁ A M N hG₁sym hGramNZ
-  have hTP : Γ ⊢[PRAAx] matEq (matMul At (transpose P M M) N M M) At N M := by
-    have t1 : Γ ⊢[PRAAx] _ := transpose_matMul P A M M N
-    have t2 := transpose_congr_matEq (metricProjector_mul_V G₁ A M N hGramNZ)
-    exact matEq_trans (matEq_symm t1) t2
-  have s1 : Γ ⊢[PRAAx] matEq (matMul (rectMetricAdjoint G₁ G₂ A M N) P N M M)
-      (matMul L (matMul (transpose P M M) G₁ M M M) N M M) N M :=
-    matEq_trans (matMul_assoc L G₁ P N M M M) (matMul_congr_right L N M M hGP)
-  have s2 : Γ ⊢[PRAAx] matEq (matMul L (matMul (transpose P M M) G₁ M M M) N M M)
-      (matMul (matMul G₂inv (matMul At (transpose P M M) N M M) N N M) G₁ N M M) N M :=
-    matEq_trans (matEq_symm (matMul_assoc L (transpose P M M) G₁ N M M M))
-      (matMul_congr_left G₁ N M M (matMul_assoc G₂inv At (transpose P M M) N N M M))
-  have s3 : Γ ⊢[PRAAx] matEq
-      (matMul (matMul G₂inv (matMul At (transpose P M M) N M M) N N M) G₁ N M M)
-      (rectMetricAdjoint G₁ G₂ A M N) N M :=
-    matMul_congr_left G₁ N M M (matMul_congr_right G₂inv N N M hTP)
-  exact matEq_trans s1 (matEq_trans s2 s3)
+  have hP := metricProjector_self_adjoint G₁ A M N hG₁sym hGramNZ
+  have adj := RationalMetricTraceInequalities.rectMetricAdjoint_mul_of_pair G₁ G₁ G₂ P A P M M N hP
+  exact matEq_trans (matEq_symm adj)
+    (RationalMetricTraceInequalities.rectMetricAdjoint_congr_matEq (metricProjector_mul_V G₁ A M N hGramNZ))
 
 theorem metricProjector_mul_adjoint_right (G₁ G₂ A M N : PTm n)
     (hGramNZ : Γ ⊢[PRAAx] nonzero (determinant (metricGram G₁ A M N) N)) :

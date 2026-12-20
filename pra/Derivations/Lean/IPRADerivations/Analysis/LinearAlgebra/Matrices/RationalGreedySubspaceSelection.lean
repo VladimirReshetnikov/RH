@@ -70,7 +70,7 @@ open RationalBlockMatrices (subMat subst_subMat subMat_at hcatMat subst_hcatMat
 open RationalLocalLattice (subMat_zero_at)
 open RationalLocalDefect (matEq_subMat matMul_subMat_rows matMul_subMat_cols)
 open RationalLocalExceptional (matMul_add_left matMul_add_right)
-open RationalLocalOptimalCarry (transpose_congr_matEq transpose_transpose transpose_matMul)
+open RationalLocalOptimalCarry (transpose_congr_matEq transpose_matMul)
 open RationalLocalInversion (scaleMat subst_scaleMat scaleMat_at scaleMat_congr_matEq
   scaleMat_one scaleMat_mul_left scaleMat_mul_right)
 open RationalDeterminantGramMatrix (gramMatrix subst_gramMatrix)
@@ -88,12 +88,12 @@ open RationalMatrixAlgebra (isEq isLt condVal subst_isEq subst_isLt subst_condVa
   isLt_of_lt isLt_of_le isLt_congr condVal_one condVal_zero condVal_congr cell_congr
   identityMat subst_identityMat identityMat_at matEq subst_matEq matEq_intro matEq_at
   matEq_refl matEq_symm matEq_trans matEq_of_eq matEq_congr matMul subst_matMul matMul_congr
-  matEq_matMul matMul_congr_left matMul_congr_right matMul_assoc matMul_id_left matMul_id_right)
+  matEq_matMul matMul_congr_left matMul_congr_right matMul_assoc matMul_id_left)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
 open RationalSymmetricFactorization (symmetric subst_symmetric positivePivots
   subst_positivePivots symmetric_positive_nonzero)
-open RationalPositiveDefiniteInverse (ratInv subst_ratInv ratInv_mul_left ratInv_mul_right
-  ratInv_congr_matEq ratInv_symmetric symmetric_of_matEq_transpose symmetric_to_matEq_transpose
+open RationalPositiveDefiniteInverse (ratInv subst_ratInv ratInv_mul_right
+  ratInv_congr_matEq symmetric_of_matEq_transpose
   bilinearForm subst_bilinearForm quadForm subst_quadForm stdBasisVec subst_stdBasisVec)
 open RationalMatrixTraceAndProjectors (matSub subst_matSub matSub_at matSub_congr_matEq
   matSub_zero_right matSub_self matAdd_sub_cancel matMul_sub_left matMul_sub_right
@@ -104,10 +104,12 @@ open RationalMatrixTraceAndProjectors (matSub subst_matSub matSub_at matSub_cong
 open RationalMetricTraceInequalities (rectMetricAdjoint subst_rectMetricAdjoint hsInner
   subst_hsInner hsNormSq subst_hsNormSq isMetricIsometry subst_isMetricIsometry selfAdjoint
   subst_selfAdjoint orthProjector subst_orthProjector rectMetricAdjoint_congr_matEq
+  rectMetricAdjoint_pair rectMetricAdjoint_eq_of_pair adjoint_pair_flip adjoint_pair_mul
+  rectMetricAdjoint_mul_of_pair selfAdjoint_reverse_product
   rectMetricAdjoint_mul hsNormSq_congr_matEq hsNormSq_nonneg hsNormSq_unitary_left
   hsNormSq_left_projector_le hsNormSq_right_projector_le selfAdjoint_congr_matEq
   selfAdjoint_zero selfAdjoint_id selfAdjoint_add selfAdjoint_sub selfAdjoint_scale
-  selfAdjoint_sq selfAdjoint_mul_adjoint_left orthProjector_metricProjector
+  selfAdjoint_sq selfAdjoint_mul_adjoint_left selfAdjoint_mul_adjoint_right orthProjector_metricProjector
   matTrace_linear_sub_sq matTrace_selfAdjoint_sq_eq_hsNormSq trace_quad_le_projector
   matrix_orbit_step_gain matrix_greedy_energy_upper matrix_greedy_complement_lower
   matrix_greedy_energy_contraction)
@@ -161,18 +163,6 @@ private theorem rationalEq_of_divide_natCode_one (a : PTm n) :
   rationalEq_of_repr (nat_ratio_represents a one (le_refl one)) (natCode_represents a)
     (le_refl one) (le_refl one) (ZT.derive rfl)
 
-private theorem rectMetricAdjoint_eq_self_of_selfAdjoint {G A m : PTm n}
-    (hGnz : Γ ⊢[PRAAx] nonzero (determinant G m))
-    (hA : Γ ⊢[PRAAx] selfAdjoint G A m) :
-    Γ ⊢[PRAAx] matEq (rectMetricAdjoint G G A m m) A m m := by
-  unfold rectMetricAdjoint
-  have p1 := matMul_assoc (Γ := Γ) (ratInv G m) (transpose A m m) G m m m m
-  have p2 := matMul_congr_right (ratInv G m) m m m (matEq_symm hA)
-  have p3 := matEq_symm (matMul_assoc (Γ := Γ) (ratInv G m) G A m m m m)
-  have p4 := matMul_congr_left A m m m (ratInv_mul_left G m hGnz)
-  have p5 := matMul_id_left (Γ := Γ) A m m
-  exact matEq_trans p1 (matEq_trans p2 (matEq_trans p3 (matEq_trans p4 p5)))
-
 private theorem quadForm_congr_vec {G u u' m : PTm n}
     (h : Γ ⊢[PRAAx] matEq u u' m one) :
     Γ ⊢[PRAAx] rationalEq (quadForm G u m) (quadForm G u' m) :=
@@ -213,57 +203,6 @@ private theorem shift_orthProjector {k₁ : ℕ} {Γ' : List (Fm PTm k₁)} {G P
     (h : Γ' ⊢[PRAAx] orthProjector G P m) :
     (Γ'.map Fm.shift) ⊢[PRAAx] orthProjector (Syn.shift G) (Syn.shift P) (Syn.shift m) := by
   simpa only [Fm.shift, subst_shift_fn, subst_orthProjector] using h.shift
-
-private theorem rectMetricAdjoint_involution {G₁ G₂ A M N : PTm n}
-    (hG₁sym : Γ ⊢[PRAAx] symmetric G₁ M) (hG₁nz : Γ ⊢[PRAAx] nonzero (determinant G₁ M))
-    (hG₂sym : Γ ⊢[PRAAx] symmetric G₂ N) (hG₂nz : Γ ⊢[PRAAx] nonzero (determinant G₂ N)) :
-    Γ ⊢[PRAAx] matEq (rectMetricAdjoint G₂ G₁ (rectMetricAdjoint G₁ G₂ A M N) N M) A M N := by
-  unfold rectMetricAdjoint
-  have hG₁T := symmetric_to_matEq_transpose hG₁sym
-  have hInv₂T := symmetric_to_matEq_transpose (ratInv_symmetric G₂ N hG₂sym hG₂nz)
-  have hTr1 : Γ ⊢[PRAAx] matEq
-      (transpose (matMul (matMul (ratInv G₂ N) (transpose A M N) N N M) G₁ N M M) N M)
-      (matMul G₁ (matMul A (ratInv G₂ N) M N N) M M N) M N := by
-    have t1 := transpose_matMul (Γ := Γ) (matMul (ratInv G₂ N) (transpose A M N) N N M) G₁ N M M
-    have t2 := transpose_matMul (Γ := Γ) (ratInv G₂ N) (transpose A M N) N N M
-    have t3 := matEq_matMul (transpose_transpose A M N) hInv₂T
-    exact matEq_trans t1 (matEq_matMul hG₁T (matEq_trans t2 t3))
-  have p1 : Γ ⊢[PRAAx] _ := matMul_congr_left G₂ M N N (matMul_congr_right (ratInv G₁ M) M M N hTr1)
-  have p2 : Γ ⊢[PRAAx] _ := matMul_congr_left G₂ M N N
-    (matEq_symm (matMul_assoc (ratInv G₁ M) G₁ (matMul A (ratInv G₂ N) M N N) M M M N))
-  have p3 : Γ ⊢[PRAAx] _ := matMul_congr_left G₂ M N N
-    (matEq_trans (matMul_congr_left (matMul A (ratInv G₂ N) M N N) M M N (ratInv_mul_left G₁ M hG₁nz))
-      (matMul_id_left (matMul A (ratInv G₂ N) M N N) M N))
-  have p4 : Γ ⊢[PRAAx] _ := matMul_assoc A (ratInv G₂ N) G₂ M N N N
-  have p5 : Γ ⊢[PRAAx] _ := matEq_trans (matMul_congr_right A M N N (ratInv_mul_left G₂ N hG₂nz))
-    (matMul_id_right A M N)
-  exact matEq_trans p1 (matEq_trans p2 (matEq_trans p3 (matEq_trans p4 p5)))
-
-private theorem selfAdjoint_mul_adjoint_right {G₁ G₂ W M N : PTm n}
-    (hG₁sym : Γ ⊢[PRAAx] symmetric G₁ M) (hG₁nz : Γ ⊢[PRAAx] nonzero (determinant G₁ M))
-    (hG₂sym : Γ ⊢[PRAAx] symmetric G₂ N) (hG₂nz : Γ ⊢[PRAAx] nonzero (determinant G₂ N)) :
-    Γ ⊢[PRAAx] RationalMetricTraceInequalities.selfAdjoint G₁
-      (matMul W (rectMetricAdjoint G₁ G₂ W M N) M N M) M := by
-  have hW := rectMetricAdjoint_involution (A := W) hG₁sym hG₁nz hG₂sym hG₂nz
-  have hEq : Γ ⊢[PRAAx] matEq
-      (matMul (rectMetricAdjoint G₂ G₁ (rectMetricAdjoint G₁ G₂ W M N) N M)
-        (rectMetricAdjoint G₁ G₂ W M N) M N M)
-      (matMul W (rectMetricAdjoint G₁ G₂ W M N) M N M) M M :=
-    matMul_congr_left (rectMetricAdjoint G₁ G₂ W M N) M N M hW
-  exact selfAdjoint_congr_matEq hEq
-    (selfAdjoint_mul_adjoint_left G₂ G₁ (rectMetricAdjoint G₁ G₂ W M N) N M hG₂sym hG₁sym hG₁nz)
-
-private theorem selfAdjoint_absorb_right_of_left {G P A m : PTm n}
-    (hGnz : Γ ⊢[PRAAx] nonzero (determinant G m))
-    (hP : Γ ⊢[PRAAx] RationalMetricTraceInequalities.selfAdjoint G P m)
-    (hA : Γ ⊢[PRAAx] RationalMetricTraceInequalities.selfAdjoint G A m)
-    (hPA : Γ ⊢[PRAAx] matEq (matMul P A m m m) A m m) :
-    Γ ⊢[PRAAx] matEq (matMul A P m m m) A m m := by
-  have hAdj := rectMetricAdjoint_congr_matEq (G₁ := G) (G₂ := G) hPA
-  have hL := matEq_trans (rectMetricAdjoint_mul G G G P A m m m hGnz)
-    (matEq_matMul (rectMetricAdjoint_eq_self_of_selfAdjoint hGnz hA)
-      (rectMetricAdjoint_eq_self_of_selfAdjoint hGnz hP))
-  exact matEq_trans (matEq_symm hL) (matEq_trans hAdj (rectMetricAdjoint_eq_self_of_selfAdjoint hGnz hA))
 
 private theorem colVec_eq_subMat (W m j : PTm n) :
     Γ ⊢[PRAAx] matEq (colVec W m j) (subMat W zero j m one) m one := by
@@ -1425,10 +1364,7 @@ theorem kernelCompProj_sub_complement (G Pamb V₀ W m r₀ k : PTm n)
       (matEq_trans hDPVw (matMul_congr_right C m m m hPVw_eq))
   have hHsQW : Γ ⊢[PRAAx] hsNormSq G G (matMul QW C m m m) m m ≐ matTrace (matMul C QW m m m) m := by
     unfold hsNormSq hsInner
-    have hQadj := rectMetricAdjoint_eq_self_of_selfAdjoint hGnz hQW_orth.andE₂
-    have hCadj := rectMetricAdjoint_eq_self_of_selfAdjoint hGnz hC.andE₂
-    have hAdj := matEq_trans (rectMetricAdjoint_mul G G G QW C m m m hGnz)
-      (matEq_matMul hCadj hQadj)
+    have hAdj := rectMetricAdjoint_eq_of_pair hGnz (adjoint_pair_mul hQW_orth.andE₂ hC.andE₂)
     have hProd1 := matEq_trans (matMul_congr_left (matMul QW C m m m) m m m hAdj)
       (matMul_assoc C QW (matMul QW C m m m) m m m m)
     have hQ2 := matEq_trans (matEq_symm (matMul_assoc QW QW C m m m m))
@@ -2235,7 +2171,7 @@ theorem matTrace_translateEnergy_eq_hsNormSq (G G0 D W m s : PTm n)
       hsNormSq G G0 (matMul D W m m s) m s := by
   unfold hsNormSq hsInner
   have hAdj1 := rectMetricAdjoint_mul G G G0 D W m m s hGnz
-  have hDadj := rectMetricAdjoint_eq_self_of_selfAdjoint hGnz hD.andE₂
+  have hDadj := rectMetricAdjoint_eq_of_pair hGnz hD.andE₂
   have hAdj := matEq_trans hAdj1 (matMul_congr_right (rectMetricAdjoint G G0 W m s) s m m hDadj)
   have p1 : Γ ⊢[PRAAx] _ := matMul_congr_left (matMul D W m m s) s m s hAdj
   have p2 : Γ ⊢[PRAAx] _ := matMul_assoc (rectMetricAdjoint G G0 W m s) D (matMul D W m m s) s m m s
@@ -2331,24 +2267,12 @@ theorem source_kernel_complement_projector (G G0 Pamb V0 W m r0 s : PTm n)
       (matMul (rectMetricAdjoint G G0 W m s) C s m m) s m :=
     matEq_trans (matMul_congr_right Ck s s m hWCR) (matEq_trans hCkTR (matEq_symm hWCR))
   have hAdjEq := rectMetricAdjoint_congr_matEq (G₁ := G0) (G₂ := G) hCkWC
-  have hAdjL : Γ ⊢[PRAAx] matEq
-      (rectMetricAdjoint G0 G (matMul Ck (matMul (rectMetricAdjoint G G0 W m s) C s m m) s s m) s m)
-      (matMul (matMul C W m m s) Ck m s s) m s := by
-    have p1 : Γ ⊢[PRAAx] _ := rectMetricAdjoint_mul G0 G0 G Ck
-      (matMul (rectMetricAdjoint G G0 W m s) C s m m) s s m hG0nz
-    have pCk := rectMetricAdjoint_eq_self_of_selfAdjoint hG0nz hCk_orth.andE₂
-    have p2 : Γ ⊢[PRAAx] _ := rectMetricAdjoint_mul G0 G G (rectMetricAdjoint G G0 W m s) C s m m hGnz
-    have pC := rectMetricAdjoint_eq_self_of_selfAdjoint hGnz hC_orth.andE₂
-    have pW := rectMetricAdjoint_involution hGsym hGnz hG0sym hG0nz (A := W) (M := m) (N := s)
-    have pMid := matEq_trans p2 (matEq_matMul pC pW)
-    exact matEq_trans p1 (matEq_matMul pMid pCk)
-  have hAdjR : Γ ⊢[PRAAx] matEq
-      (rectMetricAdjoint G0 G (matMul (rectMetricAdjoint G G0 W m s) C s m m) s m)
-      (matMul C W m m s) m s := by
-    have p2 : Γ ⊢[PRAAx] _ := rectMetricAdjoint_mul G0 G G (rectMetricAdjoint G G0 W m s) C s m m hGnz
-    have pC := rectMetricAdjoint_eq_self_of_selfAdjoint hGnz hC_orth.andE₂
-    have pW := rectMetricAdjoint_involution hGsym hGnz hG0sym hG0nz (A := W) (M := m) (N := s)
-    exact matEq_trans p2 (matEq_matMul pC pW)
+  have hW := adjoint_pair_flip hGsym hG0sym (rectMetricAdjoint_pair G G0 W m s hG0nz)
+  have hAdjR := rectMetricAdjoint_eq_of_pair hGnz (adjoint_pair_mul hW hC_orth.andE₂)
+  have hAdjL := matEq_trans
+    (rectMetricAdjoint_mul_of_pair G0 G0 G Ck (matMul (rectMetricAdjoint G G0 W m s) C s m m)
+      Ck s s m hCk_orth.andE₂)
+    (matMul_congr_left Ck m s s hAdjR)
   have hCWCk : Γ ⊢[PRAAx] matEq (matMul (matMul C W m m s) Ck m s s) (matMul C W m m s) m s :=
     matEq_trans (matEq_symm hAdjL) (matEq_trans hAdjEq hAdjR)
   have hKSub := kernelCompProj_sub_complement G Pamb V0 W m r0 s
@@ -2425,7 +2349,7 @@ theorem translate_energy_le_source_projector (G G0 Pamb V0 U P0 m r0 s : PTm n)
       matTrace (matMul Ck (matMul (rectMetricAdjoint G G0 P0 m s) P0 s m s) s s s) s := by
     unfold hsNormSq hsInner
     have p1 : Γ ⊢[PRAAx] _ := rectMetricAdjoint_mul G G0 G0 P0 Ck m s s hG0nz
-    have pCk := rectMetricAdjoint_eq_self_of_selfAdjoint hG0nz hCk_orth.andE₂
+    have pCk := rectMetricAdjoint_eq_of_pair hG0nz hCk_orth.andE₂
     have pAdj : Γ ⊢[PRAAx] matEq (rectMetricAdjoint G G0 (matMul P0 Ck m s s) m s)
         (matMul Ck (rectMetricAdjoint G G0 P0 m s) s s m) s m :=
       matEq_trans p1 (matMul_congr_left (rectMetricAdjoint G G0 P0 m s) s s m pCk)
@@ -2445,36 +2369,22 @@ theorem translate_energy_le_source_projector (G G0 Pamb V0 U P0 m r0 s : PTm n)
     (rationalEq_of_eq ((eNorm2.eqTrans eIso).eqTrans eSrc))
     hProjLe
 
-private theorem selfAdjoint_translateEnergy_avg (U : PTm 2) (G G0 P0 N m s y : PTm n)
-    (hGsym : Γ ⊢[PRAAx] symmetric G m) (hGpos : Γ ⊢[PRAAx] positivePivots G m)
+/-- Each translated energy is self-adjoint for a symmetric target metric. -/
+theorem selfAdjoint_translateEnergy_avg (U : PTm 2) (G G0 P0 N m s y : PTm n)
+    (hGsym : Γ ⊢[PRAAx] symmetric G m)
     (hG0sym : Γ ⊢[PRAAx] symmetric G0 s) (hG0pos : Γ ⊢[PRAAx] positivePivots G0 s) :
     Γ ⊢[PRAAx] RationalMetricTraceInequalities.selfAdjoint G
       (matAvg (translateEnergyBody U) N (greedy199Param G G0 P0 m s y) m) m := by
   refine selfAdjoint_matAvg (translateEnergyBody U) G N (greedy199Param G G0 P0 m s y) m ?_
-  refine .allI (.impI ?_)
-  let g : PTm (n + 1) := var 0
-  let G₁ := Syn.shift G
-  let G0₁ := Syn.shift G0
-  let P0₁ := Syn.shift P0
-  let m₁ := Syn.shift m
-  let s₁ := Syn.shift s
-  let y₁ := Syn.shift y
-  let Δ := lt g (Syn.shift N) :: Γ.map Fm.shift
-  let Wg := matMul (inst2 U g y₁) P0₁ m₁ m₁ s₁
-  have hEv := inst2_translateEnergyBody (Γ := Δ) U g G₁ G0₁ P0₁ m₁ s₁ y₁
-  have hPShift : Syn.shift (greedy199Param G G0 P0 m s y) = greedy199Param G₁ G0₁ P0₁ m₁ s₁ y₁ := by
-    simp only [G₁, G0₁, P0₁, m₁, s₁, y₁, Syn.shift, subst_greedy199Param]
-  have hGsym1 : Δ ⊢[PRAAx] symmetric G₁ m₁ := (shift_symmetric hGsym).wk
-  have hGnz1 : Δ ⊢[PRAAx] nonzero (determinant G₁ m₁) :=
-    symmetric_positive_nonzero G₁ m₁ hGsym1 (shift_positivePivots hGpos).wk
-  have hG0sym1 : Δ ⊢[PRAAx] symmetric G0₁ s₁ := (shift_symmetric hG0sym).wk
-  have hG0nz1 : Δ ⊢[PRAAx] nonzero (determinant G0₁ s₁) :=
-    symmetric_positive_nonzero G0₁ s₁ hG0sym1 (shift_positivePivots hG0pos).wk
-  have hSA : Δ ⊢[PRAAx] RationalMetricTraceInequalities.selfAdjoint G₁
-      (matMul Wg (rectMetricAdjoint G₁ G0₁ Wg m₁ s₁) m₁ s₁ m₁) m₁ :=
-    selfAdjoint_mul_adjoint_right hGsym1 hGnz1 hG0sym1 hG0nz1
-  rw [hPShift]
-  exact selfAdjoint_congr_matEq (matEq_of_eq hEv.eqSymm) hSA
+  ipra_enter [_hg] with [hGsym, hG0sym, hG0pos] using [subst_symmetric, subst_positivePivots,
+    subst_selfAdjoint, subst_inst2, subst_greedy199Param]
+  ipra_scope g _ Δ shifting [G, G0, P0, m, s, y]
+  have hEv := inst2_translateEnergyBody (Γ := Δ) U g G' G0' P0' m' s' y'
+  exact selfAdjoint_congr_matEq (matEq_of_eq hEv.eqSymm)
+    (selfAdjoint_mul_adjoint_right G' G0' _ m' s' hGsym hG0sym
+      (symmetric_positive_nonzero G0' s' hG0sym hG0pos))
+
+#print axioms selfAdjoint_translateEnergy_avg
 
 open RationalProjectedEnergy (energyBudget subst_energyBudget budget_of_near energy_at)
 
@@ -2544,7 +2454,7 @@ theorem greedy_199_200_step_gain_of_budget (U : PTm 2)
   have hD_orth : Γ ⊢[PRAAx] orthProjector G D m := hComp.andE₁
   have hPambD : Γ ⊢[PRAAx] matEq (matMul Pamb D m m m) D m m := hComp.andE₂.andE₁
   have hTrD : Γ ⊢[PRAAx] rationalEq (matTrace D m) (natCode l) := hComp.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂
-  have hEavgSA := selfAdjoint_translateEnergy_avg U G G0 P0 N m s y hGsym hGpos hG0sym hG0pos
+  have hEavgSA := selfAdjoint_translateEnergy_avg U G G0 P0 N m s y hGsym hG0sym hG0pos
   have hPambE_g : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶
       matEq (matMul (Syn.shift Pamb) (inst2 (translateEnergyBody U) (var 0) (Syn.shift param))
         (Syn.shift m) (Syn.shift m) (Syn.shift m))
@@ -2586,7 +2496,7 @@ theorem greedy_199_200_step_gain_of_budget (U : PTm 2)
       (matEq_trans hPambMul (matEq_symm (matEq_of_eq hEv)))
   have hPambE := matMul_matAvg_absorb_left (translateEnergyBody U) Pamb N param m hPambE_g
   have hEPamb : Γ ⊢[PRAAx] matEq (matMul Eavg Pamb m m m) Eavg m m :=
-    selfAdjoint_absorb_right_of_left hGnz hPamb.andE₂ hEavgSA hPambE
+    selfAdjoint_reverse_product hGnz hPamb.andE₂ hEavgSA hEavgSA hPambE
   let c := divide (natCode v) (natCode s)
   let Z := matSub (scaleMat c Eavg m m) Pamb m m
   have hZsa : Γ ⊢[PRAAx] RationalMetricTraceInequalities.selfAdjoint G Z m :=

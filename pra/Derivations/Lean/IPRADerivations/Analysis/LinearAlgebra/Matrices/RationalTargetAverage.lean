@@ -29,12 +29,10 @@ open RationalMatrixTraceAndProjectors (metricAdjoint_eq_of_self_adjoint)
 open RationalMatrixTraceAndProjectors (matTrace_mul_cyclic)
 open RationalMetricTraceInequalities (hsNormSq hsNormSq_right_projector_le rectMetricAdjoint_invol)
 open RationalGreedySubspaceSelection (matAvg subst_matAvg translateEnergyBody greedy199Param
-  subst_greedy199Param inst2_translateEnergyBody)
+  subst_greedy199Param inst2_translateEnergyBody selfAdjoint_translateEnergy_avg)
 open RationalMatrixAverages (average_square_le pairLe testLe test subst_test)
 open RationalMatrixAverages (factors factors_average)
 open RationalMetricTraceInequalities (trace_sq_compression_le)
-open private selfAdjoint_translateEnergy_avg from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalGreedySubspaceSelection
 
 def preserves (U : PTm 2) (P N m y : PTm n) :=
   Fm.all (lt (var 0) (Syn.shift N) ⟶
@@ -99,7 +97,7 @@ theorem projected_moment (U : PTm 2) (A : PTm n) {G H P Q N m s y : PTm n}
     Γ ⊢[PRAAx] rationalLE (moment U G H (matMul P (matMul A Q m s s) m m s) N m s y)
       (moment U G H A N m s y) := by
   let W := matMul A Q m s s
-  have sa := selfAdjoint_translateEnergy_avg U G H W N m s y gs gp hs hp
+  have sa := selfAdjoint_translateEnergy_avg U G H W N m s y gs hs hp
   have eq := target_average U H W s gs gp pr h
   exact transitive (rationalLE_congr (test_congr eq eq) (.eqRefl _)
     (trace_sq_compression_le G P _ m gs gp pr sa)) (restricted_moment U A y gs gp hs hp hq hN)
