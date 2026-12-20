@@ -1,3 +1,4 @@
+import IPRADerivations.Core.LogicTactics
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.Radical
 
 /-!
@@ -33,70 +34,39 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 section Split
 
-variable {m N : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m)) (hN : Γ ⊢[PRAAx] N ≐ succ (pred N))
-include hm hN
+variable {m N : PTm n} (hm : Γ ⊢[PRAAx] m ≐ succ (pred m))
+include hm
 
 abbrev splitF (m N q : PTm n) : Fm PTm n :=
   eqb (rem (m * N) q) zero + eqb (rem (gcd m N) q) zero ≐ eqb (rem m q) zero + eqb (rem N q) zero
 
-theorem split_tt {q : PTm n} (hq1 : Γ ⊢[PRAAx] q ≐ succ (pred q)) (hA : Γ ⊢[PRAAx] dvd q m)
-    (hB : Γ ⊢[PRAAx] dvd q N) : Γ ⊢[PRAAx] splitF m N q :=
-  (congrAdd (eqb_of_eq (dvd_mul' hq1 N hA)) (eqb_of_eq (gcd_greatest' hq1 hA hB))).eqTrans
-    (congrAdd (eqb_of_eq hA) (eqb_of_eq hB)).eqSymm
-
-theorem split_tf {q : PTm n} (hq1 : Γ ⊢[PRAAx] q ≐ succ (pred q)) (hA : Γ ⊢[PRAAx] dvd q m)
-    (hB : Γ ⊢[PRAAx] neg (dvd q N)) : Γ ⊢[PRAAx] splitF m N q := by
-  have hg := gcd_pos (B := N) hm
-  have hgd := gcd_dvd' (b := N) hm
-  have d : Γ ⊢[PRAAx] eqb (rem (gcd m N) q) zero ≐ zero :=
-    eqb_of_ne (.impI (.impE hB.wk (dvd_trans' hq1.wk hg.wk Prf.hyp0 (Prf.andE₂ hgd).wk)))
-  exact (congrAdd (eqb_of_eq (dvd_mul' hq1 N hA)) d).eqTrans (congrAdd (eqb_of_eq hA) (eqb_of_ne hB)).eqSymm
-
-theorem split_ft {q : PTm n} (hq1 : Γ ⊢[PRAAx] q ≐ succ (pred q)) (hA : Γ ⊢[PRAAx] neg (dvd q m))
-    (hB : Γ ⊢[PRAAx] dvd q N) : Γ ⊢[PRAAx] splitF m N q := by
-  have hg := gcd_pos (B := N) hm
-  have hgd := gcd_dvd' (b := N) hm
-  have d : Γ ⊢[PRAAx] eqb (rem (gcd m N) q) zero ≐ zero :=
-    eqb_of_ne (.impI (.impE hA.wk (dvd_trans' hq1.wk hg.wk Prf.hyp0 (Prf.andE₁ hgd).wk)))
-  have c := eqb_of_eq (dvd_congr (mul_comm _ _) (dvd_mul' hq1 m hB))
-  exact (congrAdd c d).eqTrans ((add_comm _ _).eqTrans (congrAdd (eqb_of_ne hA) (eqb_of_eq hB)).eqSymm)
-
-theorem split_ff {q : PTm n} (hq : Γ ⊢[PRAAx] prime q) (hA : Γ ⊢[PRAAx] neg (dvd q m))
-    (hB : Γ ⊢[PRAAx] neg (dvd q N)) : Γ ⊢[PRAAx] splitF m N q := by
-  have hq1 := prime_eq_succ_pred hq
-  have hg := gcd_pos (B := N) hm
-  have hgd := gcd_dvd' (b := N) hm
-  have c : Γ ⊢[PRAAx] eqb (rem (m * N) q) zero ≐ zero := by
-    refine eqb_of_ne (.impI (.orE (euclid_lemma_at hq.wk Prf.hyp0) ?_ ?_))
-    · exact .impE hA.wk.wk Prf.hyp0
-    · exact .impE hB.wk.wk Prf.hyp0
-  have d : Γ ⊢[PRAAx] eqb (rem (gcd m N) q) zero ≐ zero :=
-    eqb_of_ne (.impI (.impE hA.wk (dvd_trans' hq1.wk hg.wk Prf.hyp0 (Prf.andE₁ hgd).wk)))
-  exact (congrAdd c d).eqTrans (congrAdd (eqb_of_ne hA) (eqb_of_ne hB)).eqSymm
-
-/-- `[q ∣ mn] + [q ∣ d] = [q ∣ m] + [q ∣ n]` for a prime `q`. -/
+/-- A prime divides the product if it divides either factor and the gcd if it divides both.
+Counting these two events preserves the number of divisible factors. -/
 theorem dvd_split {q : PTm n} (hq : Γ ⊢[PRAAx] prime q) : Γ ⊢[PRAAx] splitF m N q := by
-  have hq1 := prime_eq_succ_pred hq
-  refine .orE (eq_or_ne (rem m q) zero) ?_ ?_
-  · refine .orE (eq_or_ne (rem N q) zero) ?_ ?_
-    · exact split_tt hm.wk.wk hN.wk.wk hq1.wk.wk Prf.hyp1 Prf.hyp0
-    · exact split_tf hm.wk.wk hN.wk.wk hq1.wk.wk Prf.hyp1 Prf.hyp0
-  · refine .orE (eq_or_ne (rem N q) zero) ?_ ?_
-    · exact split_ft hm.wk.wk hN.wk.wk hq1.wk.wk Prf.hyp1 Prf.hyp0
-    · exact split_ff hm.wk.wk hN.wk.wk hq.wk.wk Prf.hyp1 Prf.hyp0
+  have pos := prime_eq_succ_pred hq
+  have g := gcd_pos (B := N) hm
+  have d := gcd_dvd' (b := N) hm
+  ipra_rcases (eq_or_ne (rem m q) zero) as a | na with [hq,pos,g,d]
+  · refine congrAdd ((eqb_of_eq (dvd_mul' pos N a)).eqTrans (eqb_of_eq a).eqSymm) ?_
+    exact GcdFiber.eqb_iff
+      (.impI (dvd_trans' pos.wk g.wk Prf.hyp0 d.andE₂.wk))
+      (.impI (gcd_greatest' pos.wk a.wk Prf.hyp0))
+  · refine (add_comm _ _).eqTrans (congrAdd ?_ ?_)
+    · refine (eqb_of_ne ?_).eqTrans (eqb_of_ne na).eqSymm
+      exact .impI (na.wk.impE (dvd_trans' pos.wk g.wk Prf.hyp0 d.andE₁.wk))
+    · refine GcdFiber.eqb_iff (.impI ?_)
+        (.impI (dvd_congr (mul_comm _ _) (dvd_mul' pos.wk m Prf.hyp0)))
+      exact .orE (euclid_lemma_at hq.wk Prf.hyp0)
+        (.botE _ (na.wk.wk.impE Prf.hyp0)) Prf.hyp0
 
-/-- `e(q, mn) + e(q, d) = e(q, m) + e(q, n)`. -/
+/-- Multiplying the divisibility count by the primality indicator gives the exponent identity. -/
 theorem e_split (q : PTm n) :
     Γ ⊢[PRAAx] inst2 eB q (m * N) + inst2 eB q (gcd m N) ≐ inst2 eB q m + inst2 eB q N := by
   rw [inst2_e, inst2_e, inst2_e, inst2_e]
-  refine .orE (isP_01 q) ?_ ?_
-  · have z : ∀ x : PTm n, ((isP q ≐ zero) :: Γ) ⊢[PRAAx] isP q * eqb (rem x q) zero ≐ zero :=
-      fun x => mul_eq_zero_of_left Prf.hyp0
-    exact (congrAdd (z _) (z _)).eqTrans (congrAdd (z _) (z _)).eqSymm
-  · have o : ∀ x : PTm n, ((isP q ≐ one) :: Γ) ⊢[PRAAx] isP q * eqb (rem x q) zero ≐ eqb (rem x q) zero :=
-      fun x => (congrMul Prf.hyp0 (.eqRefl _)).eqTrans (one_mul _)
-    exact (congrAdd (o _) (o _)).eqTrans ((dvd_split hm.wk hN.wk (prime_of_isP Prf.hyp0)).eqTrans
-      (congrAdd (o _) (o _)).eqSymm)
+  refine (mul_add _ _ _).eqSymm.eqTrans (Prf.eqTrans ?_ (mul_add _ _ _))
+  ipra_rcases (isP_01 q) as z | o with [hm]
+  · exact (mul_eq_zero_of_left z).eqTrans (mul_eq_zero_of_left z).eqSymm
+  · exact congrMul (.eqRefl _) (dvd_split hm (prime_of_isP o))
 
 end Split
 
@@ -152,7 +122,7 @@ theorem pp_split (F : PTm 2) (hF : ∀ {k : ℕ} (q x y : PTm k), inst2 F q x = 
     have e : Syn.shift (gcd m N) = gcd (Syn.shift m) (Syn.shift N) := by
       simp only [Syn.shift, subst_ex2, ConciseIPRA.PTm.subst_succ]
     rw [SumPhi.shift_mul', e]
-    exact e_split (GcdFiber.shift_pos hm).wk (GcdFiber.shift_pos hN).wk _
+    exact e_split (GcdFiber.shift_pos hm).wk _
   have s₁ := prod2_mul (Γ := Γ) (X3 F) (Y3 F) (succ (m * N)) (m * N) (gcd m N)
   have s₂ := prod2_mul (Γ := Γ) (X3 F) (Y3 F) (succ (m * N)) m N
   refine .eqTrans ?_ ((s₁.eqSymm.eqTrans (hpt.eqTrans s₂)).eqTrans ?_)
