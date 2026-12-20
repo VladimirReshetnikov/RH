@@ -2,12 +2,12 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **551 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **552 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Main themes
 - [Standard numeral evaluation](StandardModel/StandardNumeralEvaluation.lean) reads numerals with `eval_num` and `eval_one`. Use `prove_eq_at_numerals` to turn equality at a fixed valuation into a closed iPRA derivation.
 - [Finite products](StandardModel/StandardFolds.lean) evaluate the product program by reading its body at each natural index.
-- [Radix words](StandardModel/RadixWords.lean) connects the iPRA digit operation to ordinary base expansion and proves that the digits determine a bounded word.
+- [Finite radix vectors](StandardModel/FiniteRadix.lean) recover every digit of an encoded vector and bound its size. [Radix words](StandardModel/RadixWords.lean) connect the iPRA digit operation to ordinary base expansion and show that the digits determine a bounded word.
 - [Sequence lookup](StandardModel/StandardSequence.lean) gives the same value whenever the sequence code and index agree, even across environments of different arities.
 - [Signed floor division](SignedFloorOffset.lean) handles fixed charges. If a natural multiple of the quotient exceeds a nonnegative charge, the dividend is at least the denominator.
 
@@ -109,7 +109,7 @@ This directory contains **551 Lean modules** providing cross-domain iPRA infrast
 | `Henkin/` | 2 | Naming a parameter and extracting a uniform threshold. |
 | `MaximalContexts/` | 10 | Consistency, closure, bounded search and model truth sets. |
 | `ObservationCut/` | 4 | Observation-cut closure, merging, nerve polarity, and path derivations. |
-| `StandardModel/` | 12 | [Strict binary length](StrictBinaryLength.lean) and its [interpretation](StandardModel/StandardBinaryLength.lean). Natural-number semantics and the standard initial segment in PRA models. |
+| `StandardModel/` | 13 | [Strict binary length](StrictBinaryLength.lean) and its [interpretation](StandardModel/StandardBinaryLength.lean). Natural-number semantics and the standard initial segment in PRA models. |
 | `Transport/` | 4 | Affine carry, object rewriting, pair bounds, and resonance transport. |
 
 ## Catalog and ledgers

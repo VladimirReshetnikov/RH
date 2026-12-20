@@ -1,7 +1,7 @@
 import IPRADerivations.Foundations.StandardModel.StandardArithmetic
 import IPRADerivations.Foundations.RuntimePermutationWords
+import IPRADerivations.Foundations.StandardModel.FiniteRadix
 import Mathlib.Algebra.Divisibility.Basic
-import Mathlib.Data.Nat.Digits.Lemmas
 
 /-!
 # Reading bounded radix words
@@ -46,15 +46,6 @@ theorem digit_add_pow {q d W : ℕ} (hq : 1 < q) (hW : W < q^d) (i : ℕ) :
   · have bound := (add_pow_lt hq hW).trans_le (Nat.pow_le_pow_right pos hi)
     rw [Nat.div_eq_of_lt bound, Nat.div_eq_of_lt (hW.trans_le (Nat.pow_le_pow_right pos hi.le)),
       ite_eq_right (ne_of_gt hi), Nat.zero_add]
-
-/-- Read the indexed digit of a bounded list in ordinary radix notation. -/
-theorem digits_of_list (b : ℕ) (hb : 1 < b) (xs : List ℕ) (j : ℕ) (hj : j < xs.length)
-    (hd : ∀ x ∈ xs, x < b) :
-    (Nat.ofDigits b xs / b ^ j) % b = xs[j] := by
-  rw [Nat.ofDigits_div_pow_eq_ofDigits_drop j (by omega) xs hd, Nat.ofDigits_mod_eq_head!]
-  have hdrop : 0 < (xs.drop j).length := by simp only [List.length_drop]; omega
-  rw [List.head!_eq_getElem!, getElem!_pos (xs.drop j) 0 hdrop, List.getElem_drop]
-  simpa only [Nat.add_zero] using Nat.mod_eq_of_lt (hd _ (List.getElem_mem hj))
 
 /-- A bounded radix word is determined by all its live digits. -/
 theorem word_eq_of_digits {q N a b : ℕ} (hq : 0 < q) (ha : a < q^N) (hb : b < q^N)
