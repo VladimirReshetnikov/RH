@@ -1,5 +1,6 @@
 import IPRADerivations.Analysis.Logarithm.PositiveAxis.Increments.GaussianPositiveRationalLogarithmVariation
-import IPRADerivations.Core.CertificateTactics
+import IPRADerivations.Analysis.RationalArithmetic.Distances.GaussianFractionDistance
+import IPRADerivations.Probability.MedianWeighted
 
 /-!
 # Actual logarithm bounds on an original positive compact time interval
@@ -16,9 +17,8 @@ namespace LeanProofs.IPRA.Analysis.GaussianCompactLogarithmBounds
 
 open_ipra
 open GaussianPositiveRationalLogarithm (fraction source sample logF data name_regular)
-open GaussianPositiveRationalLogarithmVariation (native cross_norm)
+open GaussianPositiveRationalLogarithmVariation (native)
 open RationalHarmonicIntervalVariation (gap)
-open GaussianRationalHorner (positive_product represents_congr)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_triangle_same)
 open GaussianCoefficientNameBounds (unit unit_positive)
@@ -43,18 +43,11 @@ theorem original_gaussian_time_distance (a b c d A D : PTm n)
     (hb : Γ ⊢[PRAAx] le one b) (hd : Γ ⊢[PRAAx] le one d) (hD : Γ ⊢[PRAAx] le one D)
     (h : Γ ⊢[PRAAx] distanceBounded (fraction a b) (fraction c d) A D) : Γ ⊢[PRAAx]
     le (D*gap a b c d) (A*b*d) := by
-  let V := b*d
-  have pos := positive_product (Γ := Γ) _ _ hb hd
-  have left := represents_congr (.eqRefl _) (natural_native a) (.eqRefl _)
-    (GaussianRationalHorner.ofGaussian_represents (scale a oneCode) b hb)
-  have right := represents_congr (.eqRefl _) (natural_native c) (.eqRefl _)
-    (GaussianRationalHorner.ofGaussian_represents (scale c oneCode) d hd)
-  have l := GaussianRationalSyntheticDivision.rescale_to (fraction a b) (native a) b d V left (.eqRefl _)
-  have r := GaussianRationalSyntheticDivision.rescale_to (fraction c d) (native c) d b V right (mul_comm _ _)
-  have clear := (GaussianRationalMetric.bounded_difference_iff _ _ _ _ V A D pos hD l r).iffMp h
-  have square : Γ ⊢[PRAAx] le ((D*gap a b c d)*(D*gap a b c d)) ((A*b*d)*(A*b*d)) :=
-    le_congr ((congrMul (.eqRefl (D*D)) (cross_norm (Γ := Γ) a b c d)).eqTrans (by ipra_ring)) (by dsimp [V]; ipra_ring) clear
-  exact nat_sqrt_mono square
+  have cmp := GaussianFractionDistance.fraction_gap a b c d A D hb hd hD h
+  refine le_congr (Probability.MedianWeighted.ad_mul D (a*d) (b*c)) (.eqRefl _)
+    (Probability.MedianWeighted.ad_le_of ?_ ?_)
+  · ipra_le sl cmp.andE₁
+  · ipra_le sl cmp.andE₂
 
 theorem original_log_rate (a b c d E A D : PTm n) (hab : Γ ⊢[PRAAx] source a b) (hcd : Γ ⊢[PRAAx] source c d)
     (hD : Γ ⊢[PRAAx] le one D) (hl : Γ ⊢[PRAAx] le b (E*a)) (hr : Γ ⊢[PRAAx] le d (E*c))
@@ -79,12 +72,9 @@ theorem original_log_rate (a b c d E A D : PTm n) (hab : Γ ⊢[PRAAx] source a 
 theorem gap_to_one (a b T : PTm n) (h : Γ ⊢[PRAAx] le a (T*b)) : Γ ⊢[PRAAx] le (gap a b one one) ((T+one)*b) := by
   have eg : Γ ⊢[PRAAx] gap a b one one ≐ Probability.Variance.ad a b :=
     congrAdd (congrMonus (by ipra_ring) (by ipra_ring)) (congrMonus (by ipra_ring) (by ipra_ring))
-  have abs : Γ ⊢[PRAAx] le (Probability.Variance.ad a b*Probability.Variance.ad a b) ((a+b)*(a+b)) := by
-    refine le_of_eq_add (d := num 4*a*b) ?_
-    ipra_lc -natEq (Probability.Variance.ad_sq (Γ := Γ) a b)
-  have sq := le_congr (congrMul eg eg).eqSymm (.eqRefl _) abs
-  have first := nat_sqrt_mono sq
-  exact le_trans first (le_congr (.eqRefl _) (by ipra_ring) (add_le_add₂ h (le_refl b)))
+  refine le_congr eg.eqSymm (.eqRefl _) (Probability.MedianWeighted.ad_le_of ?_ ?_)
+  · ipra_le sl h + 2*𝔞(b)
+  · ipra_le 𝔞(a) + 𝔞(T)*𝔞(b)
 
 theorem interval_one (Q : PTm n) : Γ ⊢[PRAAx] RationalGaussianEmbedding.embed (RationalHarmonicInterval.interval one one Q) ≐
     GaussianRationalHorner.qzero :=

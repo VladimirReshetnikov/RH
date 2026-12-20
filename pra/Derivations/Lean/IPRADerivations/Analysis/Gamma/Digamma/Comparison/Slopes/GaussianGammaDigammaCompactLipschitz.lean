@@ -3,9 +3,9 @@ import IPRADerivations.Analysis.Gamma.Digamma.GaussianGammaDigammaReal
 import IPRADerivations.Analysis.Gamma.Digamma.Comparison.GaussianGammaDigammaMonotone
 import IPRADerivations.Analysis.Gamma.Digamma.Series.GaussianGammaDigammaRescale
 import IPRADerivations.Analysis.Gamma.Digamma.Series.GaussianGammaDigammaRescaling
-import IPRADerivations.Analysis.Logarithm.PositiveAxis.Increments.GaussianPositiveRationalLogarithmVariation
 import IPRADerivations.Analysis.Names.Rates.Moduli.GaussianNamedLipschitzRate
 import IPRADerivations.Analysis.Names.Rates.Transport.GaussianNamedRateTransport
+import IPRADerivations.Analysis.RationalArithmetic.Distances.GaussianFractionDistance
 
 /-!
 # Uniform upper slope for independently encoded positive digamma inputs
@@ -23,7 +23,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianGammaDigammaCompactLipschitz
 
 open_ipra
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianGammaDigammaNative (nameF data name_regular)
+open GaussianGammaDigammaNative (nameF data)
 open GaussianGammaDigammaReal (original_cross name_real)
 open GaussianNameEquivalence (crossEquivalent cross_at cross_symm cross_trans)
 open GaussianNamedInverseRate (independentRate rateNumerator rateDenominator denominator_positive rate_at)
@@ -35,10 +35,8 @@ open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (distanceBounded)
 open GaussianSignedNameExponentialOrder (real_sample_at)
 open GaussianStirlingGammaLogarithm (source)
-open GaussianStirlingMultiplicativeBoundsOrder (fraction_real_part)
 open RationalGaussianEmbedding (canonical_axis_roundtrip)
-open RationalHarmonicIntervalVariation (gap)
-open RationalValueBounds (radius radius_of_upper radius_congr radius_mono radius_triangle upper_mono)
+open RationalValueBounds (radius radius_of_upper radius_mono radius_triangle upper_mono)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)
@@ -70,19 +68,6 @@ private theorem common_radius (p a c b K : PTm n) (ha : Γ ⊢[PRAAx] source a b
     (upper_mono _ _ _ _ _ _ (positive_product _ _ hp hp) lhs (by ipra_le 𝔞(gain K)*𝔞(monus c a)*𝔞(unit p)^3))
     (upper_mono _ _ _ _ _ _ (denominator_positive _ _ _ hb) rhs
       (by unfold gain rateNumerator rateDenominator; ipra_le 0))
-
-private theorem cleared_gap (a b c d X D : PTm n) (hb : Γ ⊢[PRAAx] le one b) (hd : Γ ⊢[PRAAx] le one d)
-    (hD : Γ ⊢[PRAAx] le one D) (hac : Γ ⊢[PRAAx] le (d*a) (b*c))
-    (h : Γ ⊢[PRAAx] distanceBounded (fraction a b) (fraction c d) X D) :
-    Γ ⊢[PRAAx] le (D*monus (b*c) (d*a)) (X*(d*b)) := by
-  have left := fraction_real_part a b hb
-  have right := fraction_real_part c d hd
-  have hg := GaussianPositiveRationalLogarithmVariation.original_time_distance a b c d X D hb hd hD
-    (radius_congr left right (.eqRefl _) (.eqRefl _) (scalar_coordinate_distance _ _ _ _ hD h))
-  have e : Γ ⊢[PRAAx] gap a b c d ≐ monus (b*c) (d*a) :=
-    (congrAdd (congrMonus (mul_comm a d) (.eqRefl _)) (congrMonus (.eqRefl _) (mul_comm a d))).eqTrans
-      ((congrAdd hac (.eqRefl _)).eqTrans (zero_add _))
-  exact le_congr (congrMul (.eqRefl _) e) (by ipra_ring) hg
 
 private theorem real_cross_scaled (a b s : PTm n) (h : Γ ⊢[PRAAx] source a b) (hs : Γ ⊢[PRAAx] le one s) :
     Γ ⊢[PRAAx] crossEquivalent nameF F (data (s*a) (s*b)) (fd a b) :=
@@ -121,7 +106,9 @@ private theorem ordered_real_diagonal (p a b c d K X D : PTm n)
   have right := observation_radius nameF F p (data C B) (fd c d) rightCross
   have joined := radius_triangle _ _ _ _ _ _ _
     (radius_triangle _ _ _ _ _ _ _ left (common_radius p A C B K first last hac margin)) right
-  have hgap := cleared_gap a b c d X D hb hd hD hac h
+  have hgap : Γ ⊢[PRAAx] le (D*monus (b*c) (d*a)) (X*(d*b)) := by
+    have cmp := GaussianFractionDistance.fraction_gap a b c d X D hb hd hD h
+    ipra_le sl cmp.andE₂ with 𝔞(D)*natEq (eq_add_of_le hac)
   have final : Γ ⊢[PRAAx] radius (fstT x) (fstT y) (diagonalNumerator (gain K*X) D (num 6) p) (diagonalDenominator D p) := by
     apply radius_mono _ _ _ _ _ _ (positive_product _ _ (positive_product _ _ hp (positive_product _ _ hB hp)) hp) joined
     dsimp only [diagonalNumerator,diagonalDenominator,A,C,B,P]

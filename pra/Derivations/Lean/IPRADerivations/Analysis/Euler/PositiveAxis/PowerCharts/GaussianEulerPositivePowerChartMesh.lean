@@ -1,5 +1,6 @@
 import IPRADerivations.Analysis.Euler.PositiveAxis.PowerCharts.ImageGrids.Lattice.GaussianEulerPositivePowerChartImage
 import IPRADerivations.Analysis.Euler.PositiveAxis.UnitSubstitution.GaussianEulerUnitSubstitutionTiltedNodes
+import IPRADerivations.Analysis.RationalArithmetic.Distances.GaussianFractionDistance
 
 /-!
 # Literal positive power chart mesh and exactly ordered corrected nodes
@@ -103,23 +104,14 @@ theorem corrected_displacement (p i e f d h Q S E T a C N : PTm n) (hi : Γ ⊢[
 theorem time_distance (i N a C E : PTm n) (hD : Γ ⊢[PRAAx] le one (timeDenominator N E)) : Γ ⊢[PRAAx]
     distanceBounded (GaussianPositiveRationalLogarithm.fraction (timeNumerator i N a C) (timeDenominator N E))
       (GaussianPositiveRationalLogarithm.fraction (timeNumerator (succ i) N a C) (timeDenominator N E)) C (timeDenominator N E) := by
-  let A := ComplexLogarithmRemainder.scale (timeNumerator i N a C) ComplexLogarithmRemainder.oneCode
-  let B := ComplexLogarithmRemainder.scale (timeNumerator (succ i) N a C) ComplexLogarithmRemainder.oneCode
-  have norm : Γ ⊢[PRAAx] ComplexLogarithmRemainder.normSq (GaussianRootAlgebra.sub A B) ≐ C*C := by
-    apply deriveNat
-    rw [ComplexLogarithmRemainder.normSq_eval]
-    simp only [A,B,GaussianRootAlgebra.re_sub,GaussianRootAlgebra.im_sub,GaussianRootAlgebra.re_scale,
-      GaussianRootAlgebra.im_scale,GaussianRootAlgebra.re_one,GaussianRootAlgebra.im_one,timeNumerator]
-    ipra_simps
-    ring
-  apply (GaussianRationalMetric.bounded_difference_iff _ _ A B (timeDenominator N E) C (timeDenominator N E) hD hD
-    (GaussianRationalHorner.ofGaussian_represents _ _ hD) (GaussianRationalHorner.ofGaussian_represents _ _ hD)).iffMpr
-  exact le_of_eq_add (d := ConciseIPRA.PTm.zero) (by
-    apply deriveNat
-    have exactNorm := natEq norm
-    ipra_simps
-    rw [exactNorm]
-    ring)
+  let D := timeDenominator N E
+  refine GaussianRationalDistanceOrder.distance_congr
+    (GaussianNaturalFraction.fraction_is_radius_point (timeNumerator i N a C) D hD).eqSymm
+    (GaussianNaturalFraction.fraction_is_radius_point (timeNumerator (succ i) N a C) D hD).eqSymm
+    (.eqRefl _) (.eqRefl _) (GaussianFractionDistance.increment_distance
+      (timeNumerator i N a C) (timeNumerator (succ i) N a C) C D C D hD hD ?_ (le_refl _))
+  unfold timeNumerator
+  ipra_ring
 
 theorem original_adjacent_distance (p i e f d h Q S E T a C N : PTm n)
     (hs : Γ ⊢[PRAAx] source e f d h Q S E T a C N) (hi : Γ ⊢[PRAAx] lt i N) : Γ ⊢[PRAAx]

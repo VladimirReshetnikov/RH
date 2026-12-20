@@ -2,10 +2,8 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.NodeCoefficientsMesh
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Kernel.RetainedWeightedMangoldtAgreement
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.GeometricPrimeCoefficientMass
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderMellinPrimeRows
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderPositiveLaplaceBarrierName
-import IPRADerivations.Analysis.RationalArithmetic.Distances.GaussianRationalDistanceOrder
-import IPRADerivations.Analysis.Euler.Integration.Incomplete.IntegerValues.GaussianEulerIncompleteFactorialDenominator
 import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Analysis.RationalArithmetic.Distances.GaussianFractionDistance
 
 /-!
 # The Mellin prime prefixes of two smoothing sources with the same twist and modulus
@@ -58,15 +56,12 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (wt wt_at)
 open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (Lam)
-open GaussianDominantPairAlgebra (radiusPoint radius_congr)
-open GaussianEulerIncompleteFactorialDenominator (radius_rescale)
-open GaussianRationalDistanceOrder (distance_congr distance_symmetric)
+open GaussianDominantPairAlgebra (radiusPoint)
 open GaussianRationalMetric (distanceBounded)
 open GeometricPrimeCoefficientMass (coefficient_at)
 open PrimeRemainderGeometricHinge (arithmeticCoefficient)
 open PrimeRemainderHarmonicBound (SmoothingData twistedResidue twisted_residue_le_two)
 open PrimeRemainderMellinPrimeRows (normalizedPrefix)
-open PrimeRemainderPositiveLaplaceBarrierName (same_denominator_distance)
 open PrimeRemainderRationalCutoffMonotonicity (body numerator parameters body_at scaled_sum subst_parameters)
 open RetainedPrimePowerCoefficients (base indicator indicator_support)
 open RetainedWeightedMangoldtAgreement (weighted_mangoldt_at)
@@ -270,13 +265,8 @@ theorem cleared_distance (P P' KF F KF' F' a b M M' W : PTm n)
   have hD : Γ ⊢[PRAAx] le one (KF * F * a * b) := by ipra_pos
   have hD' : Γ ⊢[PRAAx] le one (KF' * F' * a * b) := by ipra_pos
   have hB : Γ ⊢[PRAAx] le one (M * M' * KF * F * KF' * F' * a * b) := by ipra_pos
-  have hDD : Γ ⊢[PRAAx] le one ((KF * F * a * b) * (KF' * F' * a * b)) := by ipra_pos
-  refine distance_congr (radius_rescale _ _ _ hD hD')
-    ((radius_congr (.eqRefl _) (mul_comm _ _)).eqTrans (radius_rescale _ _ _ hD' hD)) (.eqRefl _) (.eqRefl _) ?_
-  ipra_rcases le_total (P' * (KF * F * a * b)) (P * (KF' * F' * a * b)) as hc | hc with [dir1, dir2, hB, hDD]
-  · exact same_denominator_distance _ _ _ _ _ hDD hB hc (gap_of (by ipra_le! with [dir1]) hc)
-  · exact distance_symmetric _ _ _ _ hB
-      (same_denominator_distance _ _ _ _ _ hDD hB hc (gap_of (by ipra_le! with [dir2]) hc))
+  exact GaussianFractionDistance.radius_distance _ _ _ _ _ _ hD hD' hB
+    (by ipra_le! with [dir1]) (by ipra_le! with [dir2])
 
 /-- **The Mellin prime prefixes of two sources.** For equal twist and modulus values, meshes
 `M, M' ≥ 1` and cutoffs `K, K' ≥ k`, at `1 ≤ a, b`:

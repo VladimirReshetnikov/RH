@@ -2,8 +2,8 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaRightGaussi
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaRightPhase
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaRightMesh
 import IPRADerivations.Analysis.Euler.CompactExhaustion.ParameterBounds.GaussianEulerCompactPowerVariation
-import IPRADerivations.Analysis.Euler.Integration.Incomplete.IntegerValues.GaussianEulerIncompleteFactorialDenominator
 import IPRADerivations.Core.OrderTactics
+import IPRADerivations.Analysis.RationalArithmetic.Distances.GaussianFractionDistance
 
 /-! Variation of the actual power-weighted Gaussian at two compact right endpoints. -/
 
@@ -14,23 +14,16 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaRightCompactVariati
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianCompactLogarithmBounds (domain)
-open GaussianDominantPairAlgebra (radiusPoint radius_bounded radius_congr)
 open GaussianEulerCompactPowerMajorant (majorant original_power_observation)
 open GaussianEulerCompactPowerVariation (lipschitz original_power_rate)
-open GaussianEulerDecayFactorBounds (fraction_is_radius_point)
 open GaussianEulerExponentCompactBounds (source input)
-open GaussianEulerIncompleteFactorialDenominator (radius_add_same)
 open GaussianEulerIntegrandName (powerF powerData)
 open GaussianNameArithmetic (product_distance)
 open GaussianNamedInverseRate (rateNumerator rateDenominator denominator_positive rate_at)
 open GaussianNamedSmallPerturbationTransport (budgetDenominator budgetNumerator)
-open GaussianPositiveRationalLogarithm (fraction)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_scale distance_radius_mono_same)
-open GaussianRationalHorner (qmul ofGaussian_canonical positive_product)
+open GaussianRationalHorner (qmul positive_product)
 open GaussianRationalMetric (distanceBounded)
-open GaussianRationalReciprocal (bound_congr)
-open GaussianRationalSyntheticDivision (qsub_congr)
-open GaussianReciprocalHorner (qsub_add_cancel)
 open TwistThetaGaussianParityVariation (sample subst_sample errorNumerator original_weight_variation)
 open TwistThetaGaussianShiftIdentity (piBound squareIncrement)
 open TwistThetaRightGaussianBounds (sample_bounds)
@@ -38,14 +31,6 @@ open TwistThetaRightPhase (rawPhase subst_rawPhase)
 open TwistThetaRightMesh (overshoot right_endpoint_gap coarse_right_endpoint_le)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem fraction_step (A W V : PTm n) (hV : Γ ⊢[PRAAx] le one V) :
-    Γ ⊢[PRAAx] distanceBounded (fraction (A+W) V) (fraction A V) W V := by
-  have add := (radius_add_same W A V hV).eqTrans (radius_congr (add_comm W A) (.eqRefl V))
-  have read := qsub_congr ((fraction_is_radius_point (A+W) V hV).eqTrans add.eqSymm)
-    (fraction_is_radius_point A V hV)
-  have diff := read.eqTrans (qsub_add_cancel _ _ (ofGaussian_canonical _ _ hV))
-  exact bound_congr diff.eqSymm (.eqRefl _) (.eqRefl _) (radius_bounded W V hV)
 
 def integrand (r p s B A V j z : PTm n) : PTm n :=
   qmul (rawPhase r s B A V) (sample A V j z p)
@@ -76,7 +61,9 @@ theorem integrand_variation (r t p q s R B E T A W V j z : PTm n)
     GaussianNamedSmallPerturbationTransport.denominator_positive p q (V*V) (positive_product _ _ hV hV)
   have hD := positive_product _ _ hDp hDg
   have compact : Γ ⊢[PRAAx] input s R B E T (A+W) V A V W V :=
-    .andI hs (.andI late (.andI early (.andI hV (fraction_step A W V hV))))
+    .andI hs (.andI late (.andI early (.andI hV
+      (GaussianFractionDistance.fraction_distance (A+W) V A V W V hV hV hV
+        (by ipra_le 0) (by ipra_le 2*Groth.ι (IPRA.Q.mk Γ (W*V*V)))))))
   have power := rate_at powerF powerF (powerData s B (A+W) V) (powerData s B A V) _ _ r t
     (original_power_rate s R B E T (A+W) V A V W V compact)
   have e := distance_radius_scale hDp hDg power

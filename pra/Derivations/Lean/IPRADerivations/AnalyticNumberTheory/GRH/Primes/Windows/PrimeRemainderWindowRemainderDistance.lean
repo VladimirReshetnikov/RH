@@ -1,6 +1,6 @@
-import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRadiusBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderWindowIntegerSmoothing
 import IPRADerivations.Core.OrderTactics
+import IPRADerivations.Analysis.RationalArithmetic.Distances.GaussianFractionDistance
 
 /-! Compare the original geometric rows with the ordinary finite
 smoothed prime remainder at their literal integer cutoffs. -/
@@ -26,10 +26,8 @@ open GaussianEulerIncompleteFactorialDenominator (radius_add_same radius_rescale
 open GaussianFastValueCut (distance_difference)
 open GaussianNameArithmetic (sum_distance)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
-open GaussianRadiusBounds (radius_sub_of_le)
 open GaussianRationalHorner (qadd qmul)
 open GaussianRationalMetric (distanceBounded qsub)
-open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalPowerDifference (distance_refl_zero)
 open GaussianRationalRoundedPower (distance_mul_left_one)
 open GaussianRationalSyntheticDivision (qadd_congr qsub_congr)
@@ -45,6 +43,7 @@ open RationalHarmonicInterval (horizon)
 open SignedGammaWindowSelection.Grid (scalarAt)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
+local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)
 
 /-- The rational prime observation has an explicit floor error on
 the ordinary harmonic factorial, with all larger factors canceled. -/
@@ -72,10 +71,6 @@ theorem prime_floor_distance (data : Data) (i x : PTm n)
   let L := common data x
   let R := N*fact N
   let H := two*(logNum M F N+num 4*F)
-  let D := (L*F)*R
-  let A := R*P
-  let B := L*S
-  let g := monus A B
   have hn := row_cutoff_bounds data.grid data.horizon i x hS hi
   have hCheb' : Γ ⊢[PRAAx] le (M*pw two (two*(two*N))) (scalarAt data.arithmetic.horizon x) :=
     le_trans (mul_le_mul_left M (pw_le_pw_exp (Common.one_le_succ one)
@@ -85,25 +80,17 @@ theorem prime_floor_distance (data : Data) (i x : PTm n)
   have mass : Γ ⊢[PRAAx] le Q (fact X*H) :=
     le_congr (.eqRefl Q) (by unfold H; ipra_ring) naturalMass
   have bounds := integer_smoothing_sum_bounds data i x hS hi
-  have hBA : Γ ⊢[PRAAx] le B A := bounds.andE₁
-  have gap : Γ ⊢[PRAAx] le g (fact N*W*Q) := Order.monus_le_of_le_add bounds.andE₂
-  have cleared : Γ ⊢[PRAAx] fact N*W*(fact X*H)*(N*F) ≐ H*D := by
-    change Γ ⊢[PRAAx] fact N*W*(fact X*H)*(N*F) ≐ H*((fact X*W*F)*(N*fact N))
-    ipra_ring
-  have pay : Γ ⊢[PRAAx] le (g*(N*F)) (H*D) :=
-    le_congr (.eqRefl _) cleared
-      (mul_le_mul_right (N*F) (le_trans gap (mul_le_mul_left (fact N*W) mass)))
-  have hD : Γ ⊢[PRAAx] le one D := by ipra_pos with [common_positive (Γ := Γ) data x, hn.andE₁]
-  have raw : Γ ⊢[PRAAx] radiusPoint P (L*F) ≐ radiusPoint A D :=
-    (radius_rescale P (L*F) R (by ipra_pos with [common_positive (Γ := Γ) data x])
-      (by ipra_pos with [hn.andE₁])).eqSymm.eqTrans (radius_congr (mul_comm P R) (.eqRefl D))
-  have ordinary : Γ ⊢[PRAAx] radiusPoint S (R*F) ≐ radiusPoint B D :=
-    (radius_rescale S (R*F) L (by ipra_pos with [hn.andE₁])
-      (by ipra_pos with [common_positive (Γ := Γ) data x])).eqSymm.eqTrans
-      (radius_congr (mul_comm S L) (by unfold D; ipra_ring))
-  have value := (qsub_congr raw ordinary).eqTrans (radius_sub_of_le A B D hBA hD)
-  exact bound_congr value.eqSymm (.eqRefl H) (.eqRefl _) (bounded_radius_mono _ g D H (N*F)
-    hD (by ipra_pos with [hn.andE₁]) pay (radius_bounded g D hD))
+  have lo : Γ ⊢[PRAAx] le (L*S) (R*P) := bounds.andE₁
+  have hi' : Γ ⊢[PRAAx] le (R*P) (L*S+fact N*W*Q) := bounds.andE₂
+  have pay : Γ ⊢[PRAAx] le (fact N*W*Q*(N*F)) (H*(L*F)*R) := by
+    change Γ ⊢[PRAAx] le _ (H*(fact X*W*F)*(N*fact N))
+    exact le_congr (.eqRefl _) (by ipra_ring)
+      (mul_le_mul_right (N*F) (mul_le_mul_left (fact N*W) mass))
+  refine GaussianFractionDistance.radius_distance P (L*F) S (R*F) H (N*F)
+    (by ipra_pos with [common_positive (Γ := Γ) data x]) (by ipra_pos with [hn.andE₁])
+    (by ipra_pos with [hn.andE₁]) ?_ ?_
+  · ipra_le 𝔞(F)*(𝔞(N*F)*sl hi'+sl pay)
+  · ipra_le 𝔞(F)*𝔞(N*F)*sl lo+𝔞(H*(R*F)*(L*F))
 
 private theorem centered_components (P V R T F cp cn : PTm n)
     (hR : Γ ⊢[PRAAx] le one R) (hT : Γ ⊢[PRAAx] le one T) (hF : Γ ⊢[PRAAx] le one F) :

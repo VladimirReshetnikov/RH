@@ -2,6 +2,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaWeightedNor
 import IPRADerivations.Analysis.Inequalities.NonnegativeArithmetic.RationalNonnegativePowers
 import IPRADerivations.Analysis.Optimization.Convexity.Moduli.RationalConvexClockRescale
 import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Analysis.Names.Arithmetic.RationalGaussianNameEmbedding
 
 /-! The Gauss-sum normalization converts a complex reciprocal theta
 comparison into the actual weighted squared-norm comparison. -/
@@ -13,11 +14,10 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaPoissonGaussWeight
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianEuclideanDistanceName (fraction)
-open GaussianEulerDecayOrder (fraction_embedding)
-open GaussianEulerExponentCompactBounds (fraction_bound)
+open GaussianNaturalFraction (fraction_embedding fraction_bound)
 open GaussianRationalConjugation (point_bound)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_scale distance_radius_mono distance_triangle_scaled_left)
-open GaussianRationalHorner (qmul qmul_canonical positive_product)
+open GaussianRationalHorner (qmul positive_product)
 open GaussianRationalMetric (bounded distanceBounded qnormSq)
 open GaussianRationalNormSquareTransport (value actual_squared_norm product_value embed_value)
 open GaussianRationalPowerAlgebra (swap_last qmul_commutative)
@@ -25,7 +25,7 @@ open GaussianRationalReciprocal (bound_congr bounded_product_one)
 open GaussianRationalRoundedPower (distance_mul_left_one multiply_distance_bound)
 open GaussianRationalSyntheticDivision (qmul_congr qone)
 open GaussianReciprocalHorner (qmul_associative qmul_one_right)
-open RationalArithmetic (add multiply)
+open RationalArithmetic (add)
 open RationalArgmin (rationalLE)
 open RationalConvexClockRescale (fraction_rescale)
 open RationalGaussianEmbedding (embed embed_multiply embed_one embed_congr)
@@ -47,7 +47,9 @@ private theorem weighted_as_product (z U V : PTm n) :
 
 private theorem embedded_fraction_cap (A B C : PTm n) (hB : Γ ⊢[PRAAx] le one B)
     (cap : Γ ⊢[PRAAx] le A (C*B)) : Γ ⊢[PRAAx] bounded (embed (fraction A B)) C one :=
-  bound_congr (fraction_embedding A B hB).eqSymm (.eqRefl _) (.eqRefl _) (fraction_bound A B C hB cap)
+  GaussianCoefficientNameBounds.bounded_radius_mono _ A B C one hB (le_refl one)
+    (le_congr (Common.mul_one_right A).eqSymm (.eqRefl _) cap)
+    (bound_congr (fraction_embedding A B hB).eqSymm (.eqRefl _) (.eqRefl _) (fraction_bound A B hB))
 
 private theorem reciprocal_pair (P U V : PTm n)
     (hP : Γ ⊢[PRAAx] le one P) (hU : Γ ⊢[PRAAx] le one U) (hV : Γ ⊢[PRAAx] le one V) :
@@ -134,11 +136,6 @@ theorem weighted_distance_of_gauss (x y G P U V A B C e D g F : PTm n)
     (distance_mul_left_one hF fCap gauss)
   exact distance_triangle_scaled_left hD hF first (distance_radius_scale hF hD second)
 
-private theorem weighted_real_coordinate (z U V : PTm n) :
-    Γ ⊢[PRAAx] fstT (embed (weightedNorm z U V)) ≐ weightedNorm z U V :=
-  (fst_pair _ _).eqTrans (RationalNormalForm.normalize_fixed_point _
-    (RationalArithmetic.multiply_guard (fraction U V) (qnormSq z)))
-
 /-- As soon as the two literal errors meet the supplied budget, the
 exact one-sided weighted order is available to the reciprocal fold. -/
 theorem weighted_comparison_of_gauss (x y G P U V A B C e D g F E H : PTm n)
@@ -153,11 +150,9 @@ theorem weighted_comparison_of_gauss (x y G P U V A B C e D g F E H : PTm n)
     Γ ⊢[PRAAx] rationalLE (weightedNorm x U V) (add (weightedNorm y V (P*U)) (fraction E H)) := by
   have near := weighted_distance_of_gauss x y G P U V A B C e D g F hP hU hV hD hF time reciprocal hx hy hr theta gauss
   have paidNear := distance_radius_mono _ _ _ _ _ _ (positive_product F D hF hD) hH paid near
-  have delta := GaussianNamedPositiveExponentialOrder.scalar_coordinate_distance _ _ _ _ hH paidNear
-  have bound := RationalValueBounds.upper_of_radius _ _ _ _ delta
+  have delta := (RationalGaussianNameEmbedding.distance_iff_radius _ _ _ _ hH).iffMp paidNear
   exact RationalConvexEndpointBudget.order_of_upper _ _ _ _ hH
-    (RationalValueBounds.upper_congr (weighted_real_coordinate x U V) (weighted_real_coordinate y V (P*U))
-      (.eqRefl _) (.eqRefl _) bound)
+    (RationalValueBounds.upper_of_radius _ _ _ _ delta)
 
 #print axioms weighted_gauss_readback
 #print axioms weighted_distance_of_gauss

@@ -1,6 +1,7 @@
 import IPRADerivations.Analysis.Integration.RiemannSums.GaussianRationalRiemannRefinement
 import IPRADerivations.Analysis.Names.Rates.Reciprocals.GaussianNamedInverseRate
 import IPRADerivations.Analysis.Logarithm.FiniteSeries.Composition.GaussianFiniteLogarithmDyadicTail
+import IPRADerivations.Analysis.RationalArithmetic.Distances.GaussianFractionDistance
 
 /-!
 # Actual compact-interval Gaussian quadrature
@@ -162,27 +163,16 @@ theorem grid_native_difference (i R N a C E : PTm n) (hR : Γ ⊢[PRAAx] le one 
 theorem grid_distance (i R N a C E : PTm n) (hR : Γ ⊢[PRAAx] le one R)
     (hN : Γ ⊢[PRAAx] le one N) (hE : Γ ⊢[PRAAx] le one E) : Γ ⊢[PRAAx]
     distanceBounded (value (grid i (R*N) a C E)) (value (grid (quo i R) N a C E)) C (E*N) := by
-  let Q := (E*(R*N))*(E*N)
   have d1 := positive_product (Γ := Γ) E (R*N) hE (positive_product _ _ hR hN)
   have d2 := positive_product (Γ := Γ) E N hE hN
-  have dQ := positive_product _ _ d1 d2
-  have fine := GaussianRationalSyntheticDivision.rescale_to _ _ _ (E*N) Q
-    (GaussianRationalHorner.ofGaussian_represents (scale (a*(R*N)+C*i) oneCode) (E*(R*N)) d1) (.eqRefl _)
-  have coarse := GaussianRationalSyntheticDivision.rescale_to _ _ _ (E*(R*N)) Q
-    (GaussianRationalHorner.ofGaussian_represents (scale (a*N+C*quo i R) oneCode) (E*N) d2) (by dsimp [Q]; ipra_ring)
-  have ns : Γ ⊢[PRAAx] ComplexLogarithmRemainder.normSq
-      (GaussianRootAlgebra.sub (scale (E*N) (scale (a*(R*N)+C*i) oneCode))
-        (scale (E*(R*N)) (scale (a*N+C*quo i R) oneCode))) ≐ (C*E*N*rem i R)*(C*E*N*rem i R) := (GaussianRootAlgebra.normSq_equal (grid_native_difference i R N a C E hR)).eqTrans
-    ((ComplexLogarithmRemainder.normSq_scale _ _).eqTrans
-      ((congrMul (.eqRefl _) ComplexLogarithmRemainder.normSq_one).eqTrans (by ipra_ring)))
-  have bound : Γ ⊢[PRAAx] le ((E*N*(E*N))*ComplexLogarithmRemainder.normSq
-      (GaussianRootAlgebra.sub (scale (E*N) (scale (a*(R*N)+C*i) oneCode))
-        (scale (E*(R*N)) (scale (a*N+C*quo i R) oneCode)))) ((C*C)*(Q*Q)) := by
-    have sq := mul_le_mul_right (C*C*E*E*E*E*N*N*N*N)
-      (sq_le_sq (le_of_lt (div_mod_at (x := i) (positive_as_successor R hR)).andE₂))
-    exact le_congr ((congrMul (.eqRefl _) ns).eqTrans (by ipra_ring)).eqSymm (by dsimp [Q]; ipra_ring) sq
-  have raw := (GaussianRationalMetric.bounded_difference_iff _ _ _ _ Q C (E*N) dQ d2 fine coarse).iffMpr bound
-  exact distance_congr (value_grid i (R*N) a C E).eqSymm (value_grid (quo i R) N a C E).eqSymm (.eqRefl _) (.eqRefl _) raw
+  have qr := div_mod_at (x := i) (positive_as_successor R hR)
+  have lo := le_of_eq_add qr.andE₁
+  have hi := le_congr qr.andE₁.eqSymm (.eqRefl _) (add_le_add_left (R*quo i R) (le_of_lt qr.andE₂))
+  refine distance_congr (value_grid i (R*N) a C E).eqSymm (value_grid (quo i R) N a C E).eqSymm
+    (.eqRefl _) (.eqRefl _) (GaussianFractionDistance.fraction_distance
+      (a*(R*N)+C*i) (E*(R*N)) (a*N+C*quo i R) (E*N) C (E*N) d1 d2 d2 ?_ ?_)
+  · ipra_le (𝔞(C)*𝔞(E)^2*𝔞(N)^2)*sl hi
+  · ipra_le (𝔞(C)*𝔞(E)^2*𝔞(N)^2)*(sl lo + 𝔞(R))
 
 
 def sampleData (p N a C E x : PTm n) : PTm n := pairT p (pairT N (pairT a (pairT C (pairT E x))))

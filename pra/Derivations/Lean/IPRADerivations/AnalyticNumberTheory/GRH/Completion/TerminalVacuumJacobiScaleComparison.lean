@@ -19,9 +19,7 @@ open CharacterRootWrappedProduct (root_sample_bounded)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianEulerDecayMesh (observation)
 open GaussianEulerDecayRationalComparison (observation_comparison)
-open GaussianEulerIncompleteFactorialDenominator (radius_rescale)
 open GaussianFourierMomentCommonGrid (weight)
-open GaussianRadiusIntegerGap (radius_distance_monus)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalRoundedPower (distance_mul_left_one)
@@ -34,18 +32,6 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)
 
 def rate (d r s : PTm n) := (unit r+unit s)*d+num 4*(unit r+unit s)
-
-private theorem axis_cross (a b c d L M : PTm n)
-    (hb : Γ ⊢[PRAAx] le one b) (hd : Γ ⊢[PRAAx] le one d) (hM : Γ ⊢[PRAAx] le one M)
-    (h : Γ ⊢[PRAAx] distanceBounded (GaussianDominantPairAlgebra.radiusPoint a b)
-      (GaussianDominantPairAlgebra.radiusPoint c d) L M) :
-    Γ ⊢[PRAAx] le (M*(a*d)) (M*(c*b)+L*(b*d)) := by
-  have repl := (GaussianDominantPairAlgebra.radius_congr (.eqRefl (c*b)) (mul_comm b d)).eqTrans
-    (radius_rescale c d b hd hb)
-  have common := distance_congr (radius_rescale a b d hb hd).eqSymm repl.eqSymm (.eqRefl _) (.eqRefl _) h
-  have gap := radius_distance_monus (a*d) (c*b) (b*d) L M (Common.one_le_mul _ _ hb hd) hM common
-  have near := Common.le_add_monus (Γ := Γ) (a*d) (c*b)
-  ipra_le (𝔞 M)*sl near+sl gap
 
 /-- Exponential decay observations preserve a common nonnegative argument
 when the CM coefficient is sampled independently. -/
@@ -65,8 +51,8 @@ theorem decay_at_snapshots (q S R d r s x : PTm n)
   have he := (coefficient_range d s hd).andE₁
   have hM := Common.one_le_mul _ _ (unit_positive (Γ := Γ) r) (unit_positive s)
   have snap := coefficient_close d r s x hd
-  have forward := axis_cross a b c e L M hb he hM snap
-  have backward' := axis_cross c e a b L M he hb hM (distance_symmetric _ _ _ _ hM snap)
+  have forward := GaussianRadiusIntegerGap.fraction_distance a b c e L M hb he hM snap
+  have backward' := GaussianRadiusIntegerGap.fraction_distance c e a b L M he hb hM (distance_symmetric _ _ _ _ hM snap)
   have backward : Γ ⊢[PRAAx] le (M*(c*b)) (M*(a*e)+L*(b*e)) :=
     le_congr (.eqRefl _) (by ipra_ring) backward'
   have left : Γ ⊢[PRAAx] le (M*((a*S)*(e*R))) (M*((c*S)*(b*R))+(L*S)*(b*R)*(e*R)) := by

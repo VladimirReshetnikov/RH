@@ -2,6 +2,7 @@ import IPRADerivations.Analysis.Logarithm.PositiveAxis.Increments.GaussianPositi
 import IPRADerivations.Analysis.Logarithm.PositiveAxis.Increments.GaussianPositiveRationalLogarithmVariation
 import IPRADerivations.Analysis.Stirling.Expansions.OddSeries.GaussianStirlingOddCoefficients
 import IPRADerivations.Analysis.Names.Differences.GaussianNamedDifference
+import IPRADerivations.Analysis.RationalArithmetic.Distances.GaussianFractionDistance
 
 /-!
 # Signed first-order increments of the original rational logarithm
@@ -19,7 +20,6 @@ set_option maxHeartbeats 1000000
 namespace LeanProofs.IPRA.Analysis.GaussianPositiveRationalLogarithmSignedIncrement
 
 open_ipra
-open ComplexLogarithmRemainder (scale oneCode normSq_scale normSq_one)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianNameEquivalence (cross_at)
 open GaussianNamedDifference (difference_distance)
@@ -27,9 +27,8 @@ open GaussianPositiveRationalLogarithm (logF sample source fraction sample_congr
 open GaussianPositiveRationalLogarithmIncrement (increment errorNumerator errorDenominator original_increment)
 open GaussianPositiveRationalLogarithmProperness (original_logarithm_proper)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_triangle_same reversed_difference distance_radius_mono_same)
-open GaussianRationalHorner (qmul ofGaussian_canonical ofGaussian_represents positive_product)
-open GaussianRationalMetric (qsub qnegative distanceBounded bounded_of_cleared)
-open GaussianRationalReciprocal (bound_congr)
+open GaussianRationalHorner (qmul ofGaussian_canonical positive_product)
+open GaussianRationalMetric (qsub qnegative distanceBounded)
 open GaussianRationalSyntheticDivision (qadd_sub_cancel qsub_congr qmul_congr)
 open GaussianStirlingOddCoefficients (fraction_equal fraction_product fraction_add_same)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
@@ -62,19 +61,10 @@ private theorem abs_gap_of_order (a c : PTm n) (h : Γ ⊢[PRAAx] le a c) : Γ �
 private theorem ratio_distance (a c k : PTm n) (ha : Γ ⊢[PRAAx] le one a)
     (hc : Γ ⊢[PRAAx] le one c) (he : Γ ⊢[PRAAx] a ≐ c+k) :
     Γ ⊢[PRAAx] distanceBounded (fraction k c) (fraction k a) (k*k) (a*c) := by
-  let E := a*c
-  have hE := positive_product a c ha hc
-  have first : Γ ⊢[PRAAx] fraction k c ≐ fraction (k*a) E := fraction_equal _ _ _ _ hc hE (by dsimp [E]; ipra_ring)
-  have second : Γ ⊢[PRAAx] fraction k a ≐ fraction (k*c) E := fraction_equal _ _ _ _ ha hE (by dsimp [E]; ipra_ring)
-  have sizes : Γ ⊢[PRAAx] k*a ≐ k*c+k*k := by
-    exact (congrMul (.eqRefl k) he).eqTrans (by ipra_ring)
-  have diff : Γ ⊢[PRAAx] qsub (fraction k c) (fraction k a) ≐ fraction (k*k) E :=
-    (qsub_congr (first.eqTrans (GaussianRationalHorner.real_fraction_congr sizes (.eqRefl _))) second).eqTrans (fraction_step _ _ _ hE)
-  have norm : Γ ⊢[PRAAx] ComplexLogarithmRemainder.normSq (scale (k*k) oneCode) ≐ (k*k)*(k*k) :=
-    (normSq_scale _ _).eqTrans ((congrMul (.eqRefl _) normSq_one).eqTrans (by ipra_ring))
-  apply bound_congr diff.eqSymm (.eqRefl _) (.eqRefl _)
-  exact bounded_of_cleared _ _ E _ E hE hE (ofGaussian_represents _ _ hE)
-    (le_congr (congrMul (.eqRefl _) norm).eqSymm (by ipra_ring) (le_refl ((E*E)*((k*k)*(k*k)))))
+  refine GaussianFractionDistance.fraction_distance k c k a (k*k) (a*c) hc ha
+    (positive_product _ _ ha hc) ?_ ?_
+  · ipra_le 0 with 𝔞(a)*𝔞(c)*𝔞(k)*natEq he
+  · ipra_le 2*𝔞(a*c*k*k) with 𝔞(a)*𝔞(c)*𝔞(k)*natEq he
 
 private theorem original_radius (p q a b k R A D : PTm n)
     (ha : Γ ⊢[PRAAx] le one a) (hb : Γ ⊢[PRAAx] le one b)

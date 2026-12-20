@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumJacobiCoefficient
 import IPRADerivations.Analysis.Names.Arithmetic.GaussianNameArithmetic
+import IPRADerivations.Analysis.RationalArithmetic.Distances.GaussianFractionDistance
 
 /-! Independent clocks for the positive-square-root and pi snapshots
 give a cofinal Gaussian coefficient in the original Jacobi window. -/
@@ -12,15 +13,14 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
 open GaussianDominantPairAlgebra (radiusPoint radius_bounded)
-open GaussianGammaHalfPiName (nameF observation sample_at grid_coherence)
-open GaussianGammaHalfWallisRate (fraction_distance)
+open GaussianGammaHalfPiName (nameF sample_at grid_coherence)
 open GaussianNameArithmetic (product_distance)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalMetric (distanceBounded bounded)
 open GaussianRationalReciprocal (bound_congr)
 open TerminalVacuumJacobiCoefficient (root root_bracket root_range numerator denominator coefficient_at)
 open TwistThetaDetectorPanelSchedule (pi_sample_upper)
-open TwistThetaGaussianSchedule (piNumerator piDenominator pi_guard pi_sample_at)
+open TwistThetaGaussianSchedule (pi_guard pi_sample_at)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)
@@ -46,17 +46,12 @@ theorem half_root_close (d p q : PTm n) :
   have hQ := Common.one_le_mul two V Common.one_le_two hV
   have a := root_cross (Γ := Γ) d p q
   have b := root_cross (Γ := Γ) d q p
-  have left : Γ ⊢[PRAAx] le (D*(root d p*(two*V))) (D*(root d q*(two*U))+(U+V)*(two*U)*(two*V)) := by
-    unfold D U V
+  refine GaussianFractionDistance.radius_distance (root d p) (two*U) (root d q) (two*V)
+    (U+V) D hP hQ (Common.one_le_mul _ _ hU hV) ?_ ?_
+  · unfold D U V
     ipra_le 2*𝔞(unit p*unit q)*sl a+2*(𝔞(unit p))^2*𝔞(unit q)+4*𝔞(unit p)*(𝔞(unit q))^2
-  have right : Γ ⊢[PRAAx] le (D*(root d q*(two*U))) (D*(root d p*(two*V))+(U+V)*(two*V)*(two*U)) := by
-    unfold D U V
+  · unfold D U V
     ipra_le 2*𝔞(unit p*unit q)*sl b+4*(𝔞(unit p))^2*𝔞(unit q)+2*𝔞(unit p)*(𝔞(unit q))^2
-  exact distance_congr
-    (GaussianEulerDecayFactorBounds.fraction_is_radius_point _ _ hP)
-    (GaussianEulerDecayFactorBounds.fraction_is_radius_point _ _ hQ) (.eqRefl _) (.eqRefl _)
-    (fraction_distance (root d p) (two*U) (root d q) (two*V) (U+V) D hP hQ
-      (Common.one_le_mul _ _ hU hV) left right)
 
 private theorem half_root_bounded (d p : PTm n) (hd : Γ ⊢[PRAAx] le (num 5) d) :
     Γ ⊢[PRAAx] bounded (radiusPoint (root d p) (two*unit p)) d one := by

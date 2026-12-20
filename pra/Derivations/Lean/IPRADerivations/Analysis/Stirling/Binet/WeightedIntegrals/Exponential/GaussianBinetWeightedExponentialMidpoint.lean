@@ -1,9 +1,7 @@
 import IPRADerivations.Analysis.Stirling.Binet.WeightedIntegrals.Exponential.GaussianBinetWeightedExponentialUniform
-import IPRADerivations.Analysis.Euler.PositiveAxis.PowerCharts.ImageGrids.Lattice.GaussianEulerPositivePowerChartImageWeights
 import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianCompactScalarMajorant
-import IPRADerivations.Analysis.Trigonometry.Pi.GaussianPiRationalScaleRepresentation
-import IPRADerivations.Analysis.Polynomials.Products.LinearFactors.GaussianPolynomialLinearFactorCoefficients
 import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
+import IPRADerivations.Analysis.RationalArithmetic.Distances.GaussianFractionDistance
 
 /-!
 # Uniform finite midpoint readback of the weighted Binet quadrature
@@ -68,22 +66,11 @@ theorem midpoint_at (i p M a b : PTm n) :
 
 theorem midpoint_tag_distance (i M : PTm n) (hM : Γ ⊢[PRAAx] le one M) :
     Γ ⊢[PRAAx] distanceBounded (fraction (succ (two*i)) (two*M)) (fraction i M) one (two*M) := by
-  have ht := le_succ_self (Γ := Γ) one
-  have hd := positive_product _ _ ht hM
-  have r : Γ ⊢[PRAAx] fraction (two*i) (two*M) ≐ fraction i M :=
-    (GaussianEulerDecayFactorBounds.fraction_is_radius_point _ _ hd).eqTrans
-      ((GaussianPiRationalScaleRepresentation.point_rescale false i M two hM ht).eqTrans
-        (GaussianEulerDecayFactorBounds.fraction_is_radius_point i M hM).eqSymm)
-  have e := (GaussianEulerPositivePowerChartImageWeights.fraction_difference (two*i) (succ (two*i)) (two*M) hd
-      (le_succ_self _)).eqTrans
-    (GaussianCompactRiemannName.fraction_congr _ _ _ _
-      (GaussianPolynomialLinearFactorCoefficients.successor_difference (two*i)) (.eqRefl _))
-  have bound := GaussianRationalReciprocal.bound_congr
-    (GaussianEulerDecayFactorBounds.fraction_is_radius_point one (two*M) hd).eqSymm
-    (.eqRefl _) (.eqRefl _) (GaussianDominantPairAlgebra.radius_bounded one (two*M) hd)
-  exact GaussianRationalReciprocal.bound_congr
-    ((GaussianRationalSyntheticDivision.qsub_congr (.eqRefl _) r.eqSymm).eqTrans e).eqSymm
-    (.eqRefl _) (.eqRefl _) bound
+  have hd := positive_product two M (le_succ_self one) hM
+  refine GaussianFractionDistance.fraction_distance (succ (two*i)) (two*M) i M one (two*M)
+    hd hM hd ?_ ?_
+  · ipra_le 0
+  · ipra_le 4*(Groth.ι (IPRA.Q.mk Γ M))^2
 
 theorem midpoint_left_error (p M a b T : PTm n)
     (hM : Γ ⊢[PRAAx] le one M) (hb : Γ ⊢[PRAAx] le one b) (ht : Γ ⊢[PRAAx] le a (T*b)) :

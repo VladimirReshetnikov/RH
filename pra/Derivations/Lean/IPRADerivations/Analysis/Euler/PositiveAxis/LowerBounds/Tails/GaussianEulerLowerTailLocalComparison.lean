@@ -1,5 +1,6 @@
 import IPRADerivations.Analysis.Euler.PositiveAxis.LowerBounds.Tails.GaussianEulerLowerTailPartition
 import IPRADerivations.Analysis.Integration.CompactGrids.Splits.GaussianCompactRiemannSplit
+import IPRADerivations.Analysis.RationalArithmetic.Distances.GaussianFractionDistance
 
 /-!
 # Comparing each original lower-grid row to its transformed right endpoint
@@ -19,14 +20,13 @@ open GaussianEulerLowerTailPartition (rootStep offset panelWidth totalWidth
   offset_monotone absolute_offset uniform_panel_width)
 open GaussianEulerLowerTailRootGrid (rootDenominator timeNumerator timeDenominator)
 open GaussianCompactRiemannName (inside value grid sampledModulus fraction_congr)
-open GaussianCompactRiemannSplit (sharedValue grid_shared_value)
+open GaussianCompactRiemannSplit (grid_shared_value)
 open GaussianNamedInverseRate (rateNumerator rateDenominator)
 open GaussianRationalMetric (distanceBounded)
-open GaussianRationalDistanceOrder (distance_congr distance_symmetric)
-open GaussianRationalHorner (ofGaussian positive_product ofGaussian_represents)
+open GaussianRationalDistanceOrder (distance_congr)
+open GaussianRationalHorner (ofGaussian positive_product)
 open GaussianCoefficientNameBounds (unit_positive)
-open ComplexLogarithmRemainder (scale oneCode normSq)
-open GaussianRootAlgebra (equal_of_values re_scale im_scale re_sub im_sub re_one im_one)
+open ComplexLogarithmRemainder (scale oneCode)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -76,21 +76,13 @@ theorem native_inside (a C E b : PTm n) (ha : Γ ⊢[PRAAx] le one a) (hE : Γ �
 
 theorem native_gap (a b E W : PTm n) (hE : Γ ⊢[PRAAx] le one E)
     (h : Γ ⊢[PRAAx] le a b) (hW : Γ ⊢[PRAAx] le (monus b a) W) :
-    Γ ⊢[PRAAx] distanceBounded (value (pairT a E)) (value (pairT b E)) W E :=
-  distance_congr (native_value _ _).eqSymm (native_value _ _).eqSymm (.eqRefl _) (.eqRefl _)
-    (distance_symmetric _ _ _ _ hE
-      ((GaussianRationalMetric.bounded_difference_iff (ofGaussian (scale b oneCode) E) (ofGaussian (scale a oneCode) E)
-          _ _ E W E hE hE (ofGaussian_represents _ _ hE) (ofGaussian_represents _ _ hE)).iffMpr
-        (le_congr ((mul_comm _ _).eqTrans (congrMul (.eqRefl _)
-          ((GaussianRootAlgebra.normSq_equal
-            (show Γ ⊢[PRAAx] GaussianRootAlgebra.equal (GaussianRootAlgebra.sub (scale b oneCode) (scale a oneCode)) (scale (monus b a) oneCode) by
-              have e := natEq (eq_add_of_le h)
-              apply equal_of_values <;> simp only [re_sub,im_sub,re_scale,im_scale,re_one,im_one]
-              · ipra_simps; linear_combination e
-              · ring)).eqTrans
-            ((ComplexLogarithmRemainder.normSq_scale _ _).eqTrans
-              ((congrMul (.eqRefl _) ComplexLogarithmRemainder.normSq_one).eqTrans (by ipra_ring))))).eqSymm)
-          (.eqRefl _) (mul_le_mul_right (E*E) (sq_le_sq hW)))))
+    Γ ⊢[PRAAx] distanceBounded (value (pairT a E)) (value (pairT b E)) W E := by
+  have gap := GaussianFractionDistance.increment_distance a b (monus b a) E W E hE hE
+    (eq_add_of_le h).eqSymm (mul_le_mul_right E hW)
+  exact distance_congr
+    ((native_value a E).eqTrans (GaussianNaturalFraction.fraction_is_radius_point a E hE)).eqSymm
+    ((native_value b E).eqTrans (GaussianNaturalFraction.fraction_is_radius_point b E hE)).eqSymm
+    (.eqRefl _) (.eqRefl _) gap
 
 def rightTime (i N p q A R : PTm n) : PTm n :=
   pairT (timeNumerator (succ i) N p q A) (timeDenominator N q A R)

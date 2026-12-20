@@ -3,6 +3,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaRightRefine
 import IPRADerivations.Analysis.Integration.CompactGrids.GaussianCompactMeshIndependence
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.QSumTactics
 import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Analysis.RationalArithmetic.Distances.GaussianFractionDistance
 
 /-!
 # The literal fine Mellin suffix and the compact Euler quadrature
@@ -18,24 +19,22 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaFrozenKernelQuadrat
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open ComplexLogarithmRemainder (scale oneCode)
 open GaussianCoefficientNameBounds (unit unit_positive subst_unit)
 open GaussianCompactLogarithmBounds (domain)
 open GaussianCompactRiemannName (grid value inside grid_inside value_grid sampleBody sampleData sample_body_at
-  quadrature evaluatorName nameData)
-open GaussianDominantPairAlgebra (radiusPoint radius_bounded radius_congr subst_radiusPoint)
-open GaussianEulerQuadraticKernelCompactName (lipschitz local_modulus_at)
+  quadrature)
+open GaussianDominantPairAlgebra (radiusPoint radius_bounded radius_congr)
+open GaussianEulerQuadraticKernelCompactName (lipschitz)
 open GaussianEulerSquareKernel (doubled)
-open GaussianEulerWeightedHalfDecay (radius_rescale)
+open GaussianNaturalFraction (radius_rescale fraction_is_radius_point)
 open GaussianGammaEulerHeadLower (translated)
-open GaussianNamedInverseRate (rate_at rateNumerator rateDenominator denominator_positive)
+open GaussianNamedInverseRate (rateNumerator rateDenominator denominator_positive)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_radius_scale distance_triangle_same)
 open GaussianRationalFiniteSum (sum)
-open GaussianRationalHorner (ofGaussian ofGaussian_canonical positive_product)
+open GaussianRationalHorner (ofGaussian positive_product)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalRoundedPower (distance_mul_left)
-open GaussianRationalSyntheticDivision (qsub_congr qmul_congr)
-open GaussianReciprocalHorner (qsub_add_cancel)
+open GaussianRationalSyntheticDivision (qmul_congr)
 open TwistThetaFrozenKernelUniformRows (rowError original_row_distance)
 open TwistThetaGammaFrozenPiScale (numerator denominator)
 open TwistThetaGaussianFrozenDecay (frozenClock)
@@ -63,12 +62,11 @@ private theorem endpoint_span (A V : PTm n) (hV : Γ ⊢[PRAAx] le one V) : Γ �
     distanceBounded (value (pairT (succ A) V)) (radiusPoint A V) one V := by
   have query : Γ ⊢[PRAAx] value (pairT (succ A) V) ≐ radiusPoint (succ A) V :=
     (GaussianCompactRiemannName.fraction_congr _ _ _ _ (fst_pair _ _) (snd_pair _ _)).eqTrans
-      (GaussianEulerDecayFactorBounds.fraction_is_radius_point _ _ hV)
-  have ordered := (GaussianEulerIncompleteFactorialDenominator.radius_add_same one A V hV).eqTrans
-    (radius_congr (by ipra_ring : Γ ⊢[PRAAx] one+A ≐ succ A) (.eqRefl V))
-  have read := (qsub_congr (query.eqTrans ordered.eqSymm) (.eqRefl _)).eqTrans
-    (qsub_add_cancel _ _ (ofGaussian_canonical _ _ hV))
-  exact GaussianRationalReciprocal.bound_congr read.eqSymm (.eqRefl _) (.eqRefl _) (radius_bounded one V hV)
+      (fraction_is_radius_point _ _ hV)
+  exact distance_congr query.eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)
+    (GaussianRationalDistanceOrder.distance_symmetric _ _ _ _ hV
+      (GaussianFractionDistance.increment_distance A (succ A) one V one V hV hV
+        (succ_eq_add_one A).eqSymm (le_refl _)))
 
 private theorem local_grid_cell (s k r i w S B C E T H : PTm n)
     (h : Γ ⊢[PRAAx] theta w S B (numerator k) (denominator k) one C E T)
@@ -110,7 +108,7 @@ private theorem local_grid_cell (s k r i w S B C E T H : PTm n)
   have value_u : Γ ⊢[PRAAx] value u ≐ radiusPoint (H+i) V := by
     have e₁ : Γ ⊢[PRAAx] one*N+C*i ≐ (H+i)*C := by unfold N; ipra_ring
     have e₂ : Γ ⊢[PRAAx] E*N ≐ V*C := by unfold N V; ipra_ring
-    have eu := GaussianEulerDecayFactorBounds.fraction_is_radius_point (one*N+C*i) (E*N)
+    have eu := fraction_is_radius_point (one*N+C*i) (E*N)
       (positive_product _ _ hE hN)
     exact (value_grid i N one C E).eqTrans (eu.eqTrans
       ((radius_congr e₁ e₂).eqTrans (radius_rescale (H+i) V C hV hC)))
@@ -209,7 +207,7 @@ theorem original_fine_quadrature (s k p q r z R B w S D j C E T H x : PTm n)
     have en := positive_product _ _ hE hN
     have ce : Γ ⊢[PRAAx] E*N ≐ V*C := by unfold N V; ipra_ring
     have weightFirst : Γ ⊢[PRAAx] GaussianRationalRiemannRefinement.weight C E N ≐ radiusPoint C (E*N) :=
-      GaussianEulerDecayFactorBounds.fraction_is_radius_point C (E*N) en
+      fraction_is_radius_point C (E*N) en
     exact weightFirst.eqTrans ((radius_congr (by ipra_ring) ce).eqTrans
       (radius_rescale one V C hV hC))
   have read := distance_congr (.eqRefl _) (qmul_congr weightRead.eqSymm (.eqRefl (sum g N right)))

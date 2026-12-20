@@ -1,9 +1,9 @@
 import IPRADerivations.Analysis.Gamma.CriticalPoints.NegativeIntervals.Location.GaussianGammaNegativeCriticalLocationResidual
 import IPRADerivations.Analysis.Gamma.CriticalPoints.NegativeIntervals.GaussianGammaNegativeCriticalRescale
 import IPRADerivations.Analysis.Euler.PositiveAxis.UnitTime.Bounds.GaussianEulerUnitCompactTimeBounds
-import IPRADerivations.Analysis.Logarithm.PositiveAxis.Increments.GaussianPositiveRationalLogarithmVariation
 import IPRADerivations.Analysis.Names.Rates.Transport.GaussianNamedRateTransport
 import IPRADerivations.Analysis.Inequalities.NonnegativeArithmetic.GaussianRationalNonnegativeFractions
+import IPRADerivations.Analysis.RationalArithmetic.Distances.GaussianFractionDistance
 
 /-!
 # Uniform rational variation of the shifted negative-interval digamma
@@ -41,8 +41,7 @@ open GaussianSignedNameExponentialOrder (real_sample_at)
 open RationalArgmin (rationalLE_congr reflexive)
 open RationalGaussianEmbedding (canonical_axis_roundtrip)
 open RationalGaussianRealPart (real_add real_zero)
-open RationalHarmonicIntervalVariation (gap)
-open RationalValueBounds (upper upper_mono upper_order_left radius radius_congr radius_mono radius_of_upper radius_triangle)
+open RationalValueBounds (upper upper_mono upper_order_left radius radius_mono radius_of_upper radius_triangle)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)
@@ -105,15 +104,6 @@ private theorem original_cross_scaled (a b s N : PTm n) (h : Γ ⊢[PRAAx] guard
     Γ ⊢[PRAAx] crossEquivalent nameF realF (nameData (s*a) (s*b) N) (realData a b N) :=
   cross_trans _ _ _ _ _ _ (original_rescale a b N s h hs) (original_cross a b N h)
 
-private theorem cleared_gap (a b c d X D : PTm n)
-    (hb : Γ ⊢[PRAAx] le one b) (hd : Γ ⊢[PRAAx] le one d) (hD : Γ ⊢[PRAAx] le one D)
-    (h : Γ ⊢[PRAAx] distanceBounded (fraction a b) (fraction c d) X D) :
-    Γ ⊢[PRAAx] le (D*gap a b c d) (X*b*d) := by
-  have e := GaussianStirlingMultiplicativeBoundsOrder.fraction_real_part a b hb
-  have f := GaussianStirlingMultiplicativeBoundsOrder.fraction_real_part c d hd
-  exact GaussianPositiveRationalLogarithmVariation.original_time_distance a b c d X D hb hd hD
-    (radius_congr e f (.eqRefl _) (.eqRefl _) (scalar_coordinate_distance _ _ _ _ hD h))
-
 private theorem ordered_diagonal (p a b c d N E X D : PTm n)
     (ha : Γ ⊢[PRAAx] compact a b E) (hc : Γ ⊢[PRAAx] compact c d E)
     (hD : Γ ⊢[PRAAx] le one D) (ho : Γ ⊢[PRAAx] le (d*a) (b*c))
@@ -147,12 +137,10 @@ private theorem ordered_diagonal (p a b c d N E X D : PTm n)
     radius_mono _ _ _ _ _ _ hpp (scalar_coordinate_distance _ _ _ _ hpp (cross_at _ _ _ _ p p yr)) (by ipra_le 0)
   have mid := ordered_scalar_radius p A C B E N hdom
   have joined := radius_triangle _ _ _ _ _ _ _ (radius_triangle _ _ _ _ _ _ _ left_error mid) right_error
-  have e : Γ ⊢[PRAAx] gap a b c d ≐ monus C A := by
-    unfold gap
-    exact (congrAdd (congrMonus (mul_comm a d) (.eqRefl _)) (congrMonus (.eqRefl _) (mul_comm a d))).eqTrans
-      ((congrAdd ho (.eqRefl _)).eqTrans (zero_add _))
-  have gap_bound : Γ ⊢[PRAAx] le (D*monus C A) (X*B) :=
-    le_congr (congrMul (.eqRefl _) e) (by dsimp [B]; ipra_ring) (cleared_gap a b c d X D hb hd hD hclose)
+  have gap_bound : Γ ⊢[PRAAx] le (D*monus C A) (X*B) := by
+    have cmp := GaussianFractionDistance.fraction_gap a b c d X D hb hd hD hclose
+    dsimp only [A,B,C]
+    ipra_le sl cmp.andE₂ with 𝔞(D)*natEq (eq_add_of_le ho)
   have final : Γ ⊢[PRAAx] radius (fstT x) (fstT y)
       (diagonalNumerator (coefficient N E*X) D (num 9) p) (diagonalDenominator D p) := by
     apply radius_mono _ _ _ _ _ _ (positive_product _ _ (positive_product _ _ hp (positive_product _ _ hB hp)) hp) joined

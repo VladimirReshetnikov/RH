@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaGaussianVariation
-import IPRADerivations.Analysis.Euler.Integration.Incomplete.IntegerValues.GaussianEulerIncompleteFactorialDenominator
 import IPRADerivations.Core.InductTactics
+import IPRADerivations.Analysis.RationalArithmetic.Distances.GaussianFractionDistance
 
 /-! The degree-zero and degree-one monomials preserve a polynomial
 variation budget for the actual Gaussian theta weights. -/
@@ -20,9 +20,6 @@ open GaussianRationalPowerAlgebra (power_one)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_scale distance_radius_mono_same
   distance_triangle_same)
 open GaussianRationalPowerDifference (distance_refl_zero)
-open GaussianRationalSyntheticDivision (qsub_congr)
-open GaussianReciprocalHorner (qsub_add_cancel)
-open GaussianEulerIncompleteFactorialDenominator (radius_add_same)
 open GaussianNameRingLaws (product_left_error product_right_error)
 open GaussianNamedSmallPerturbationTransport (budgetNumerator budgetDenominator denominator_positive)
 open TwistThetaOriginalGaussian (weightF weightData)
@@ -40,14 +37,6 @@ def errorNumerator (A E B x M p q : PTm n) : PTm n :=
 ipra_subst sample [subst_ap2, TwistThetaOriginalGaussian.subst_weightData]
 ipra_subst errorNumerator [GaussianNamedSmallPerturbationTransport.subst_budgetNumerator,
   TwistThetaGaussianShiftIdentity.subst_squareIncrement, GaussianNameBounds.subst_U]
-
-private theorem radius_shift (A E B : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
-    Γ ⊢[PRAAx] distanceBounded (radiusPoint (A+E) B) (radiusPoint A B) E B := by
-  have right := (radius_add_same E A B hB).eqTrans
-    (GaussianDominantPairAlgebra.radius_congr (add_comm E A) (.eqRefl B))
-  have read := (qsub_congr right.eqSymm (.eqRefl _)).eqTrans
-    (qsub_add_cancel _ _ (ofGaussian_canonical _ _ hB))
-  exact bound_congr read.eqSymm (.eqRefl _) (.eqRefl _) (radius_bounded E B hB)
 
 private theorem monomial_variation (A E B j M : PTm n)
     (hB : Γ ⊢[PRAAx] le one B) (hM : Γ ⊢[PRAAx] le one M) (hj : Γ ⊢[PRAAx] le j one)
@@ -68,7 +57,9 @@ private theorem monomial_variation (A E B j M : PTm n)
     exact .andI (bound_congr readA.eqSymm (.eqRefl _) (.eqRefl _)
       (bounded_radius_mono _ _ _ _ _ hB (le_refl one)
         (le_congr (Common.mul_one_right A).eqSymm (.eqRefl _) cap) (radius_bounded A B hB)))
-      (distance_congr readB.eqSymm readA.eqSymm (.eqRefl _) (.eqRefl _) (radius_shift A E B hB))
+      (distance_congr readB.eqSymm readA.eqSymm (.eqRefl _) (.eqRefl _)
+        (GaussianRationalDistanceOrder.distance_symmetric _ _ _ _ hB
+          (GaussianFractionDistance.increment_distance A (A+E) E B E B hB hB (.eqRefl _) (le_refl _))))
 
 /-- The parity-weighted original observations vary by at most
 `E/B + M*(3*E*(2*A+E)*piBound/B² + 2^(-p) + 2^(-q))`. -/

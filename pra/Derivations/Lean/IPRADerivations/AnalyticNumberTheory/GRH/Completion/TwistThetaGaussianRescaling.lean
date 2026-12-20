@@ -12,7 +12,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono bounded_radius_mono_one)
 open GaussianDominantPairAlgebra (radiusPoint radius_bounded)
-open GaussianEulerIncompleteFactorialDenominator (radius_rescale)
+open GaussianNaturalFraction (radius_rescale)
 open GaussianExponentialRadiusIndependence (independent_radii_proper)
 open GaussianNameEquivalence (crossEquivalent cross_at cross_data_congr cross_trans cross_symm)
 open GaussianNameRingLaws (product_right_error)
@@ -22,7 +22,7 @@ open GaussianRationalPowerDifference (bounded_power_integer)
 open GaussianRationalReciprocal (power powerF)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open TwistThetaGaussianParityVariation (sample)
-open TwistThetaGaussianShiftIdentity (argumentF argument radius signedExpF signedExpData signed_input weight_signed)
+open TwistThetaGaussianShiftIdentity (argumentF argument radius signed_input weight_signed)
 open TwistThetaGaussianVariation (unit_sample)
 open TwistThetaOriginalGaussian (weightF weightData)
 

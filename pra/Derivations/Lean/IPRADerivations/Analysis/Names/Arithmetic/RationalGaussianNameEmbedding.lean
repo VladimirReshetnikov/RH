@@ -58,19 +58,31 @@ theorem difference_represents (a b : PTm n) : Γ ⊢[PRAAx]
     (denominatorOf a) (denominatorOf a*denominatorOf b) (embed_represents b) (mul_comm _ _)
   exact GaussianRationalMetric.qsub_represents _ _ _ _ _ (positive_product _ _ da db) left right
 
+/-- Embedding rational codes on the real axis preserves and reflects
+the same radius bound, even when their denominators differ. -/
+theorem distance_iff_radius (a b A B : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
+    Γ ⊢[PRAAx] Fm.iff (distanceBounded (embed a) (embed b) A B) (RationalValueBounds.radius a b A B) := by
+  let E := denominatorOf a * denominatorOf b
+  let C := zabs (RationalValueBounds.cross a b)
+  have hE := positive_product (Γ := Γ) _ _
+    (RationalArgmin.denominator_positive a) (RationalArgmin.denominator_positive b)
+  have clear := GaussianRationalMetric.bounded_iff _ _ E A B hE hB (difference_represents a b)
+  have left : Γ ⊢[PRAAx] (B*B)*ComplexLogarithmRemainder.normSq (crossNumerator a b) ≐ (B*C)*(B*C) :=
+    (congrMul (.eqRefl _) (cross_norm a b)).eqTrans (by unfold C; ipra_ring)
+  have right : Γ ⊢[PRAAx] (A*A)*(E*E) ≐
+      (A*denominatorOf a*denominatorOf b)*(A*denominatorOf a*denominatorOf b) := by
+    unfold E
+    ipra_ring
+  exact .iffI
+    (.impI (nat_sqrt_mono (le_congr left.wk right.wk (clear.wk.iffMp Prf.hyp0))))
+    (.impI (clear.wk.iffMpr
+      (le_congr left.eqSymm.wk right.eqSymm.wk (le_mul_mono Prf.hyp0 Prf.hyp0))))
+
 /-- Exact scalar-to-Euclidean error transport for arbitrary raw codes. -/
 theorem distance_from_radius (a b A B : PTm n) (hB : Γ ⊢[PRAAx] le one B)
     (h : Γ ⊢[PRAAx] RationalValueBounds.radius a b A B) : Γ ⊢[PRAAx]
-    distanceBounded (embed a) (embed b) A B := by
-  have square := le_mul_mono h h
-  have clear : Γ ⊢[PRAAx] le ((B*B)*ComplexLogarithmRemainder.normSq (crossNumerator a b))
-      ((A*A)*((denominatorOf a*denominatorOf b)*(denominatorOf a*denominatorOf b))) :=
-    le_congr (by
-      have e := natEq (cross_norm (Γ := Γ) a b)
-      apply deriveNat; ipra_simps; rw [e]; ring) (by ipra_ring) square
-  exact GaussianRationalMetric.bounded_of_cleared _ _ _ _ _
-    (positive_product _ _ (RationalArgmin.denominator_positive a) (RationalArgmin.denominator_positive b))
-    hB (difference_represents a b) clear
+    distanceBounded (embed a) (embed b) A B :=
+  (distance_iff_radius a b A B hB).iffMpr h
 
 def body (f : PR 2) (p x : PTm n) : PTm n := embed (ap2 f p x)
 def nameF (f : PR 2) : PR 2 := PTm.toPR (body f (var 0) (var 1))

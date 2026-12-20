@@ -82,18 +82,8 @@ theorem projection_gap (q A B : PTm n) (hB : Γ ⊢[PRAAx] le one B)
     (le_trans (AnalyticNumberTheory.PhiLower.le_mul_mono (le_refl _) normle) old)
 
 theorem scalar_radius_of_embedded_distance (a b A B : PTm n) (hB : Γ ⊢[PRAAx] le one B)
-    (h : Γ ⊢[PRAAx] distanceBounded (embed a) (embed b) A B) : Γ ⊢[PRAAx] RationalValueBounds.radius a b A B := by
-  let E := RationalSupMetric.denominatorOf a*RationalSupMetric.denominatorOf b
-  have hE := positive_product (Γ := Γ) _ _ (RationalArgmin.denominator_positive a) (RationalArgmin.denominator_positive b)
-  have clear := GaussianRationalMetric.bounded_to_cleared _ _ E A B hE hB
-    (RationalGaussianNameEmbedding.difference_represents a b) h
-  have square : Γ ⊢[PRAAx] le
-      ((B*Foundations.GapDecision.zabs (RationalValueBounds.cross a b))*(B*Foundations.GapDecision.zabs (RationalValueBounds.cross a b)))
-      ((A*E)*(A*E)) :=
-    le_congr ((congrMul (.eqRefl _) (RationalGaussianNameEmbedding.cross_norm a b)).eqTrans (by ipra_ring))
-      (by ipra_ring) clear
-  have small := nat_sqrt_mono square
-  exact le_congr (.eqRefl _) (by dsimp only [E]; ipra_ring) small
+    (h : Γ ⊢[PRAAx] distanceBounded (embed a) (embed b) A B) : Γ ⊢[PRAAx] RationalValueBounds.radius a b A B :=
+  (RationalGaussianNameEmbedding.distance_iff_radius a b A B hB).iffMp h
 
 def realBody (f : PR 2) : PTm 2 := fstT (ap2 f (var 0) (var 1))
 def realF (f : PR 2) : PR 2 := PTm.toPR (realBody f)
