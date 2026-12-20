@@ -26,27 +26,8 @@ open ComplexQuarticVariation (weightedPhase)
 
 variable {k : Nat} {Γ : List (Fm PTm k)}
 
-/-- A checked natural profile controls the actual row errors at one denominator. -/
-abbrev monotoneDropRows (f g : PTm 2) (L x y P C D : PTm k) : Fm PTm k :=
-  GaussianMonotoneDropSum.monotoneDropRows f g L x y P C D
-
-theorem subst_monotoneDropRows {m : Nat} (σ : Fin k → PTm m) (f g : PTm 2) (L x y P C D : PTm k) :
-    (monotoneDropRows f g L x y P C D).subst σ =
-      monotoneDropRows f g (Syn.subst σ L) (Syn.subst σ x) (Syn.subst σ y)
-        (Syn.subst σ P) (Syn.subst σ C) (Syn.subst σ D) :=
-  GaussianMonotoneDropSum.subst_monotoneDropRows σ f g L x y P C D
-
-theorem monotone_drop_row_at (f g : PTm 2) (L x y P C D i : PTm k) (h : Γ ⊢[PRAAx] monotoneDropRows f g L x y P C D)
-    (hi : Γ ⊢[PRAAx] lt i L) : Γ ⊢[PRAAx]
-    le (inst2 g (succ i) y) (inst2 g i y) ⋏ (le (inst2 g i y) (inst2 g zero y) ⋏
-      bounded (inst2 f i x) (P*monus (inst2 g i y) (inst2 g (succ i) y)+C) D) :=
-  GaussianMonotoneDropSum.monotone_drop_row_at f g L x y P C D i h hi
-
-/-- Sum the row bounds by telescoping the natural profile. -/
-theorem sum_bound_of_monotone_drops (f g : PTm 2) (N x y P C D : PTm k) (hD : Γ ⊢[PRAAx] le one D)
-    (h : Γ ⊢[PRAAx] monotoneDropRows f g N x y P C D) : Γ ⊢[PRAAx]
-    bounded (sum f N x) (P*monus (inst2 g zero y) (inst2 g N y)+N*C) D :=
-  GaussianMonotoneDropSum.sum_bound_of_monotone_drops f g N x y P C D hD h
+export GaussianMonotoneDropSum
+  (monotoneDropRows subst_monotoneDropRows monotone_drop_row_at sum_bound_of_monotone_drops)
 
 private def abelBody : PTm 2 := dropBody (offB classBody) (offB phaseBody)
 def rootData (start K a b : PTm k) : PTm k := pairT (succ start) (pairT K (pairT a b))

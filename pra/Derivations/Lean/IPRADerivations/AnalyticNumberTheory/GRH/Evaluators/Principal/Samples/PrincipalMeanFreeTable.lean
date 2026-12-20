@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.WeightedSums.GaussianAbelBounds
 import IPRADerivations.Probability.Expectation
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Taylor.PrincipalTaylorCommonHead
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Bounds.PrincipalPoleAligned
@@ -43,7 +44,7 @@ open CharacterMeanZeroTable (rowBody row_body_at)
 open GaussianPeriodicSums (rowRadius periodicBody periodicWindow whole_window_zero window_bound)
 open ComplexQuarticAbel (productBody)
 open ComplexQuarticShellTail (monotoneDropRows)
-open GaussianAbelVariation (prefixRadius weightDifference zero_boundary_scaled_bound)
+open GaussianAbelBounds (prefixRadius weightDifference zero_boundary_scaled_bound)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

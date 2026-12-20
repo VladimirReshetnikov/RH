@@ -9,7 +9,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaOrdinaryAbelTheta
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianAbelVariation (prefixRadius)
+open GaussianAbelBounds (prefixRadius)
 open GaussianCoefficientNameBounds (unit bounded_radius_mono)
 open GaussianDominantPairAlgebra (radiusPoint radius_congr radius_multiply radius_bounded)
 open GaussianEuclideanDistanceName (fraction)
@@ -27,7 +27,7 @@ open GaussianRationalSyntheticDivision (qmul_congr qsub_congr qadd_sub_cancel)
 open GaussianReciprocalHorner (qmul_associative)
 open RationalGaussianEmbedding (embed scalarZero scalar_zero_represents)
 open RationalValueBounds (upper_congr upper_of_radius)
-open TwistThetaAbelLinearMass (linearBody linear_at radius_natural)
+open GaussianAbelLinearMass (linearBody linear_at radius_natural)
 open TwistThetaCandidateReadback (primeThetaBody prime_body_at primeCharacter)
 open TwistThetaEvenGaussianMass (evenBody evenData even_at evenValue even_mass odd_weight_at)
 open TwistThetaOrdinaryAbelRows (cBody fBody data subst_data c_at f_at f_sum c_prefixes f_canonical f_sorted)
@@ -136,7 +136,7 @@ theorem descending_bound (c : PTm 2) (N P U V p z R : PTm n)
     (prefixes : Γ ⊢[PRAAx] prefixRadius c N (data P U V p z) R one) :
     Γ ⊢[PRAAx] bounded (sum (productBody c fBody) N (data P U V p z)) R one := by
   have first := GaussianRationalHorner.canonical_congr (f_at (Γ := Γ) P U V p z zero) (qmul_canonical _ _)
-  have raw := TwistThetaAbelLinearBound.descending_abel_bound c fBody N (data P U V p z) R one
+  have raw := GaussianAbelLinearBound.descending_abel_bound c fBody N (data P U V p z) R one
     hN (le_refl _) prefixes first (f_sorted N P U V p z hV late)
   have scaled := bounded_product_one_left (le_refl one) (embedded_bound R) (even_unit P U V p z zero hV)
   exact bound_from_positive_radius _ _ _ _ (le_refl _) raw
@@ -153,7 +153,7 @@ theorem linear_bound (c : PTm 2) (N P U V p z R : PTm n)
   let x := data P U V p z
   let S := qadd (sum fBody N x) (qadd (sum (shiftBody fBody) N x) (inst2 fBody N x))
   let r := embed (fraction R one)
-  have raw := TwistThetaAbelLinearBound.weighted_abel_bound c fBody N x R one hN (le_refl one)
+  have raw := GaussianAbelLinearBound.weighted_abel_bound c fBody N x R one hN (le_refl one)
     prefixes (f_canonical N P U V p z) (f_sorted N P U V p z hV late)
   have rBound := embedded_bound (Γ := Γ) R
   have mass := variation_mass N P U V p z hN hU hV below

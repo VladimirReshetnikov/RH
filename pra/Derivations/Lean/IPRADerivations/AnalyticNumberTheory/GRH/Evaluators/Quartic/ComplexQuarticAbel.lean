@@ -15,31 +15,16 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.ComplexQuarticAbel
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianRationalHorner (ofGaussian qzero qadd qmul qmul_canonical)
+open GaussianRationalHorner (ofGaussian qzero qadd qmul)
 open GaussianRationalMetric (qsub)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qmul_zero_left qzero_add)
 open GaussianRationalFiniteSum (sum sum_canonical)
-open GaussianRationalSumAlgebra (qadd_associative)
-open GaussianReciprocalHorner (qadd_commutative)
-open GaussianRationalPowerAlgebra (qmul_commutative)
 open ComplexQuarticVariation (weightedPhase)
 open ComplexQuarticEvaluator (classCode finiteValue)
 
 variable {k : Nat} {Γ : List (Fm PTm k)}
 
-abbrev productBody (c g : PTm 2) : PTm 2 := GaussianRationalAbel.productBody c g
-
-abbrev dropBody (c g : PTm 2) : PTm 2 := GaussianRationalAbel.dropBody c g
-
-@[simp] theorem drop_at (c g : PTm 2) (i x : PTm k) : inst2 (dropBody c g) i x =
-    qmul (sum c (succ i) x) (qsub (inst2 g i x) (inst2 g (succ i) x)) :=
-  GaussianRationalAbel.drop_at c g i x
-
-/-- Finite summation by parts of the actual Gaussian rational folds. -/
-theorem finite_abel_eq (c g : PTm 2) (x N : PTm k) : Γ ⊢[PRAAx]
-    sum (productBody c g) N x ≐
-      qadd (qmul (sum c N x) (inst2 g N x)) (sum (dropBody c g) N x) :=
-  GaussianRationalAbel.finite_abel_eq c g x N
+export GaussianRationalAbel (productBody dropBody drop_at finite_abel_eq)
 
 /-- The exact character term read from the original evaluator data. -/
 def classBody : PTm 2 := ofGaussian (classCode (sndT (fstT (fstT (var 1)))) (succ (var 0))) one

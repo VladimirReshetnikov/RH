@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaEvenGaussianOrder
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaPrimePrefixRadius
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaAbelLinearBound
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.WeightedSums.GaussianAbelLinearBound
 
 /-! The ordinary character and even Gaussian row supply the literal
 inputs of the finite linear Abel theorem. -/
@@ -11,7 +11,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaOrdinaryAbelRows
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianAbelVariation (prefixRadius)
+open GaussianAbelBounds (prefixRadius)
 open GaussianCoefficientNameBounds (unit subst_unit)
 open GaussianPositiveRealArithmetic (positive positive_congr)
 open GaussianPositiveExponentialTermBound (actual_positive_fraction)
@@ -21,7 +21,7 @@ open GaussianRationalHorner (canonical canonical_congr qmul_canonical)
 open GaussianRationalMetric (qsub)
 open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalSyntheticDivision (qsub_congr)
-open TwistThetaAbelLinearBound (sortedDrops)
+open GaussianAbelLinearBound (sortedDrops)
 open TwistThetaEvenGaussianMass (evenBody evenData evenValue even_at subst_evenData)
 open TwistThetaEvenGaussianOrder (even_representation even_drop_positive)
 open TwistThetaPrimePrefixRadius (characterBody character_at radius prime_prefixes)
@@ -64,10 +64,10 @@ theorem c_prefixes (N P U V p z : PTm n)
   unfold prefixRadius
   ipra_enter [hi] with [prepared]
     using [subst_data, TwistThetaPrimePrefixRadius.radius, TwistCharacterPowerBound.dyadicExponent, isqrt,
-      GaussianAbelVariation.subst_prefixRadius, subst_ap2]
+      GaussianAbelBounds.subst_prefixRadius, subst_ap2]
   let sh (t : PTm n) := Syn.shift t
   let i : PTm (n+1) := var 0
-  have cap := GaussianAbelVariation.prefix_at characterBody (sh N) (sh P) (radius (sh P)) one i prepared hi
+  have cap := GaussianAbelBounds.prefix_at characterBody (sh N) (sh P) (radius (sh P)) one i prepared hi
   exact bound_congr (c_sum (succ i) (sh P) (sh U) (sh V) (sh p) (sh z)).eqSymm (.eqRefl _) (.eqRefl _) cap
 
 theorem f_canonical (N P U V p z : PTm n) :

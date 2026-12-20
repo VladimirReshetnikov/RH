@@ -1,7 +1,8 @@
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.InductTactics
 import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaAbelLinearWeight
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.QSumTactics
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.GaussianRationalAbel
-import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
 import IPRADerivations.Core.SpecializeTactic
 
 /-! The positive variation majorants for linearly weighted Gaussian
@@ -9,16 +10,15 @@ rows telescope to two ordinary Gaussian sums and one endpoint. -/
 
 set_option autoImplicit false
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaAbelLinearMass
+namespace LeanProofs.IPRA.Analysis.GaussianAbelLinearMass
 
 open_ipra
-open LeanProofs.IPRA.Analysis
 open GaussianDominantPairAlgebra (radiusPoint radius_congr radius_one)
 open GaussianRationalAbel (productBody dropBody drop_at finite_abel_eq)
 open GaussianRationalFiniteSum (sum subst_sum)
 open GaussianRationalHorner (canonical qadd qmul)
 open GaussianRationalMetric (qsub subst_qsub)
-open GaussianRationalNaturalScale (natScale naturalPoint natScale_congr natScale_as_product subst_natScale)
+open GaussianRationalNaturalScale (natScale naturalPoint natScale_congr subst_natScale)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalSumAlgebra (qadd_associative)
 open GaussianRationalSyntheticDivision (qone qadd_congr qmul_congr)
@@ -44,31 +44,27 @@ theorem radius_drop_at (f : PTm 2) (i x : PTm n) :
   simp only [subst_natScale, subst_qsub, PTm.subst_succ, Syn.subst_var, Matrix.cons_val_zero]
   rw [← inst2, ← inst2, inst2_shiftBody]
 
+private theorem one_at (i x : PTm n) : inst2 (qone : PTm 2) i x = qone := by
+  simp [inst2, GaussianRationalSyntheticDivision.subst_qone]
+
 /-- The Gaussian finite sum of ones is its exact natural radius. -/
 theorem constant_one_sum (N x : PTm n) :
     Γ ⊢[PRAAx] sum (qone : PTm 2) N x ≐ radiusPoint N one := by
-  let law (N x : PTm (n+1)) := sum (qone : PTm 2) N x ≐ radiusPoint N one
-  have all : Γ ⊢[PRAAx] .all (law (var 0) (Syn.shift x)) := by
-    ipra_qfind [law, subst_sum, GaussianDominantPairAlgebra.subst_radiusPoint]
-    · exact GaussianRationalFiniteSum.sum_zero _ x
-    · let i : PTm (n+1) := var 0
-      have step := GaussianRationalFiniteSum.sum_succ (Γ := law i (Syn.shift x) :: Γ.map Fm.shift) (qone : PTm 2) i (Syn.shift x)
-      have row : inst2 (qone : PTm 2) i (Syn.shift x) = qone := by
-        simp [inst2, GaussianRationalSyntheticDivision.subst_qone]
-      rw [row] at step
-      exact step.eqTrans ((qadd_congr Prf.hyp0 (radius_one (Γ := law i (Syn.shift x) :: Γ.map Fm.shift)).eqSymm).eqTrans
-        ((GaussianNaturalFraction.radius_add_same i one one (le_refl one)).eqTrans
-          (radius_congr (succ_eq_add_one i).eqSymm (.eqRefl one))))
-  simpa only [law, Fm.subst_eq, subst_sum, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift,
-    GaussianDominantPairAlgebra.subst_radiusPoint, PTm.subst_succ, PTm.subst_zero] using all.allE N
+  ipra_induct N using [subst_sum, GaussianDominantPairAlgebra.subst_radiusPoint]
+  · exact GaussianRationalFiniteSum.sum_zero _ _
+  · ipra_step [ih] using [subst_sum, GaussianDominantPairAlgebra.subst_radiusPoint]
+    refine (GaussianRationalFiniteSum.sum_succ _ _ _).eqTrans ?_
+    rw [one_at]
+    exact (qadd_congr ih radius_one.eqSymm).eqTrans
+      ((GaussianNaturalFraction.radius_add_same _ _ _ (le_refl one)).eqTrans
+        (radius_congr (succ_eq_add_one _).eqSymm (.eqRefl one)))
 
-/-- The natural point and the radius at denominator one are equal. -/
 theorem radius_natural (N : PTm n) : Γ ⊢[PRAAx] naturalPoint N ≐ radiusPoint N one :=
   GaussianNaturalFraction.natural_radius N
 
 set_option maxHeartbeats 550000 in
-/-- The whole positive budget equals the sum of the even rows, the
-shifted even rows, and the last even row itself. -/
+/-- The whole positive budget equals the sum of the original rows, the
+shifted rows, and the final row. -/
 theorem unweighted_variation_budget (f : PTm 2) (N x : PTm n)
     (can : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶ canonical (inst2 f (var 0) (Syn.shift x))))
     (last : Γ ⊢[PRAAx] canonical (inst2 f N x)) :
@@ -80,45 +76,38 @@ theorem unweighted_variation_budget (f : PTm 2) (N x : PTm n)
   let t := sum (shiftBody f) N x
   have plain : Γ ⊢[PRAAx] sum (productBody (qone : PTm 2) f) N x ≐ sum f N x := by
     ipra_qsum_congr [hi] with [can]
-    let i : PTm (n+1) := var 0
-    let y := Syn.shift x
-    let Δ := lt i (Syn.shift N) :: Γ.map Fm.shift
+    ipra_scope i sh Δ
+    let y := sh x
     ipra_specialize can at i as rowCanonical with [hi] using [Syn.subst_subst, Syn.up_succ]
-    have term : inst2 (qone : PTm 2) i y = qone := by simp [inst2, GaussianRationalSyntheticDivision.subst_qone]
-    change Δ ⊢[PRAAx] qmul (inst2 (qone : PTm 2) i y) (inst2 f i y) ≐ inst2 f i y
-    rw [term]
+    rw [one_at]
     exact (qmul_commutative qone (inst2 f i y)).eqTrans (qmul_one_right _ rowCanonical)
   have abel := plain.eqSymm.eqTrans (finite_abel_eq (qone : PTm 2) f x N)
   have split : Γ ⊢[PRAAx] sum (dropRadiusBody f) N x ≐ qadd s t := by
     refine Prf.eqTrans ?_ (GaussianRationalFiniteSum.sum_add g (shiftBody f) N x)
     ipra_qsum_congr
-    let i : PTm (n+1) := var 0
-    let y := Syn.shift x
-    let Δ := lt i (Syn.shift N) :: Γ.map Fm.shift
+    ipra_scope i sh Δ
+    let y := sh x
     let d := qsub (inst2 f i y) (inst2 f (succ i) y)
     rw [radius_drop_at, show g = dropBody (qone : PTm 2) f from rfl, drop_at]
-    have radius := (natScale_as_product (Γ := Δ) (succ i) d).eqTrans
-      (qmul_congr ((radius_natural (succ i)).eqTrans (constant_one_sum (succ i) y).eqSymm) (.eqRefl d))
+    have radius := (GaussianNaturalFraction.natScale_at_radius (Γ := Δ) (succ i) d).eqTrans
+      (qmul_congr (constant_one_sum (succ i) y).eqSymm (.eqRefl d))
     exact qadd_congr radius (.eqRefl _)
   have terminal : Γ ⊢[PRAAx] inst2 (linearBody f) N x ≐ qadd (qmul (sum (qone : PTm 2) N x) q) q := by
     rw [linear_at]
-    have head := (natScale_as_product (Γ := Γ) N q).eqTrans
-      (qmul_congr ((radius_natural N).eqTrans (constant_one_sum N x).eqSymm) (.eqRefl q))
+    have head := (GaussianNaturalFraction.natScale_at_radius (Γ := Γ) N q).eqTrans
+      (qmul_congr (constant_one_sum N x).eqSymm (.eqRefl q))
     exact (natScale_congr (succ_eq_add_one N) (.eqRefl q)).eqTrans
       ((GaussianRationalNaturalScale.natScale_add N one q).eqTrans
         (qadd_congr head (GaussianRationalNaturalScale.natScale_one_canonical q last)))
   have regroup : Γ ⊢[PRAAx] qadd (qadd (qmul (sum (qone : PTm 2) N x) q) q) (qadd s t) ≐
       qadd (qadd (qmul (sum (qone : PTm 2) N x) q) s) (qadd t q) := by
     let a := qmul (sum (qone : PTm 2) N x) q
-    have shift : Γ ⊢[PRAAx] qadd q (qadd s t) ≐ qadd s (qadd t q) :=
-      (qadd_associative q s t).eqSymm.eqTrans
-        ((qadd_congr (qadd_commutative q s) (.eqRefl t)).eqTrans
-          ((qadd_associative s q t).eqTrans (qadd_congr (.eqRefl s) (qadd_commutative q t))))
-    exact (qadd_associative a q (qadd s t)).eqTrans
-      ((qadd_congr (.eqRefl a) shift).eqTrans (qadd_associative a s (qadd t q)).eqSymm)
+    exact (qadd_associative (qadd a q) s t).eqSymm.eqTrans
+      ((GaussianRationalSumAlgebra.shuffle_four a q s t).eqTrans
+        (qadd_congr (.eqRefl _) (qadd_commutative q t)))
   exact (qadd_congr terminal split).eqTrans (regroup.eqTrans (qadd_congr abel.eqSymm (.eqRefl _)))
 
 #print axioms constant_one_sum
 #print axioms unweighted_variation_budget
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaAbelLinearMass
+end LeanProofs.IPRA.Analysis.GaussianAbelLinearMass

@@ -4,7 +4,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaCharacterFo
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaCandidateReadback
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaPairNorm
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.DyadicCharacterPrefix
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Gaussian.GaussianAbelVariation
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.WeightedSums.GaussianAbelBounds
 
 /-! The literal positive-index Jacobi prefixes obey the squarefree
 window-energy bound in the Gaussian rational norm used by Abel summation. -/
@@ -17,7 +17,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open AbsDiff (absd_congr)
 open DyadicCharacterIntervals (window windowAbs)
-open GaussianAbelVariation (prefixRadius)
+open GaussianAbelBounds (prefixRadius)
 open GaussianCoefficientNameBounds (bounded_radius_mono_same)
 open GaussianRationalFiniteSum (sum)
 open GaussianRationalMetric (bounded)

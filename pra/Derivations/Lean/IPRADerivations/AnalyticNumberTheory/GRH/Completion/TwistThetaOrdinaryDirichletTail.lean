@@ -110,7 +110,7 @@ private theorem cutoff_difference (f : PTm 2) (start H x : PTm n) :
     Γ ⊢[PRAAx] qsub (sum (weightedBody f) (start+H) x) (sum (weightedBody f) start x) ≐
       sum (productBody (offB (liftCoeff f)) (offB weightBody)) H (pairT start x) := by
   have off : offB (weightedBody f) = productBody (offB (liftCoeff f)) (offB weightBody) := by
-    simp [weightedBody, offB, productBody, GaussianRationalAbel.productBody]
+    simp [weightedBody, offB, productBody]
   have split := GaussianRationalMatrixFiniteSums.sum_split (Γ := Γ) (weightedBody f) start H x
   rw [off] at split
   exact (qsub_congr split (.eqRefl _)).eqTrans (qadd_sub_cancel _ _ (sum_canonical _ _ _))

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Gaussian.GaussianAbelVariation
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.WeightedSums.GaussianAbelBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Nonprincipal.Outer.NonprincipalOuterTaylorDropVariation
 
 /-!
@@ -17,7 +17,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.NonprincipalOuterTaylorAbelRo
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GammaEulerConstantName (mesh)
-open GaussianAbelVariation (weightDifference)
+open GaussianAbelBounds (weightDifference)
 open GaussianDominantPairAlgebra (radiusPoint radius_congr radius_multiply)
 open GaussianPositiveExponentialOrder (radius_real_representation)
 open GaussianPositiveExponentialTermBound (actual_positive_fraction)

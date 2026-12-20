@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Gaussian.GaussianAbelVariation
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.CharacterSamples.CorrectedCharacterAbel
 
 /-! # Dyadic tails of the actual corrected weighted phase evaluator -/
@@ -95,7 +96,7 @@ theorem cutoff_difference (start N x : PTm n) : Γ ⊢[PRAAx]
     qsub (sum body (start+N) x) (sum body start x) ≐
       sum (productBody (offB characterBody) (offB weightBody)) N (pairT start x) := by
   have he : offB body = productBody (offB characterBody) (offB weightBody) := by
-    simp [body, offB, productBody, GaussianRationalAbel.productBody]
+    simp [body, offB, productBody]
   have spl := GaussianRationalMatrixFiniteSums.sum_split (Γ := Γ) body start N x
   rw [he] at spl
   exact (qsub_congr spl (.eqRefl _)).eqTrans (qadd_sub_cancel _ _ (sum_canonical _ _ _))

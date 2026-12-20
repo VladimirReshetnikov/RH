@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.WeightedSums.GaussianAbelBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Nonprincipal.Outer.NonprincipalOuterTaylorAbelRows
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Nonprincipal.Outer.NonprincipalOuterGainDyadicRate
 
@@ -16,7 +17,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.NonprincipalOuterTaylorAbelWi
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GammaEulerConstantName (mesh mesh_positive)
-open GaussianAbelVariation (weightDifference)
+open GaussianAbelBounds (weightDifference)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianPositiveRadiusFiniteSum (rowBounds row_at)
 open GaussianRationalFiniteProduct (offset_at)
@@ -65,7 +66,7 @@ private theorem window_row_at (f : ℕ) (p J j H L i : PTm n) (hi : Γ ⊢[PRAAx
   have h := row_at _ _ _ _ _ (H+i) (NonprincipalOuterTaylorAbelRows.row_bounds_at f p J j (H+L)) ahead
   have e : Γ ⊢[PRAAx] inst2 (weightDifference (windowWeightBodyAt f)) i (windowWeightData p J j H) ≐
       inst2 (weightDifference (weightBodyAt f)) (H+i) w := by
-    rw [GaussianAbelVariation.weight_at,GaussianAbelVariation.weight_at]
+    rw [GaussianAbelBounds.weight_at,GaussianAbelBounds.weight_at]
     exact qsub_congr (offset_at (weightBodyAt f) H i w)
       ((offset_at (weightBodyAt f) H (succ i) w).eqTrans (congrInst2 (weightBodyAt f) (add_succ H i) (.eqRefl w)))
   have r : Γ ⊢[PRAAx] inst2 (scaledDropBodyAt f) i (windowDropDataAt f p J H) ≐ inst2 (scaledDropBodyAt f) (H+i) d :=

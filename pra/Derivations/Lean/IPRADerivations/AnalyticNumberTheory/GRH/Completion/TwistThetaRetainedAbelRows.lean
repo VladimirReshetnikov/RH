@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.WeightedSums.GaussianAbelBounds
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.QSumTactics
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaCoefficientPhaseTransfer
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaNativePrefixRadius
@@ -13,7 +14,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaRetainedAbelRows
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianAbelVariation (prefixRadius)
+open GaussianAbelBounds (prefixRadius)
 open GaussianCoefficientNameBounds (unit unit_positive subst_unit)
 open GaussianInverseBinomialRows (leftBody left_sum inst2_leftBody)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono norm_from_distance_same)

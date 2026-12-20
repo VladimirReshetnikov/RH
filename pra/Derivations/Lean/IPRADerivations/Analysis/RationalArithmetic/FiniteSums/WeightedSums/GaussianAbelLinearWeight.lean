@@ -1,5 +1,4 @@
 import IPRADerivations.Analysis.FiniteOperations.FiniteSums.GaussianPositiveRadiusFiniteSum
-import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.QSumTactics
 import IPRADerivations.Core.RewriteTactics
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
 
@@ -8,36 +7,26 @@ positive scaled drop and one next-row value in its total variation. -/
 
 set_option autoImplicit false
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaAbelLinearWeight
+namespace LeanProofs.IPRA.Analysis.GaussianAbelLinearWeight
 
 open_ipra
-open LeanProofs.IPRA.Analysis
-open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_bounded radius_represents)
-open GaussianPositiveRealArithmetic (positive numerator natural_representation)
+open GaussianDominantPairAlgebra (radius_bounded)
+open GaussianPositiveRealArithmetic (positive positive_as_radius)
 open GaussianPositiveRadiusFiniteSum (boundBy add_bound multiply_bound)
-open GaussianRationalHorner (canonical canonical_unique qadd represents_congr ofGaussian_canonical)
+open GaussianRationalHorner (canonical qadd ofGaussian_canonical)
 open GaussianRationalMetric (qsub qnegative qsub_canonical)
 open GaussianRationalNaturalScale
   (natScale naturalPoint natScale_as_product natScale_add natScale_one_canonical natScale_sub)
 open GaussianRationalReciprocal (bounded_negative)
-open RationalGaussianEmbedding (canonical_axis_roundtrip embed_from_representation)
-open RationalSupMetric (denominatorOf)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- A nonnegative real Gaussian value is its own norm majorant. -/
 theorem positive_self (q : PTm n) (can : Γ ⊢[PRAAx] canonical q) (sign : Γ ⊢[PRAAx] positive q) :
     Γ ⊢[PRAAx] boundBy q q := by
-  let a := fstT q
-  let A := numerator a
-  let B := denominatorOf a
-  have hB := RationalArgmin.denominator_positive (Γ := Γ) a
-  have axis := canonical_axis_roundtrip q can sign.andE₁
-  have scalar := embed_from_representation a _ B (natural_representation a sign.andE₂)
-  have repr := represents_congr axis (GaussianRootAlgebra.equal_refl _) (.eqRefl _) scalar
-  have read := canonical_unique q (radiusPoint A B) (radiusNumerator A) B can (ofGaussian_canonical _ _ hB)
-    hB repr (radius_represents A B hB)
-  exact .andI sign (GaussianRationalReciprocal.bound_congr read.eqSymm (.eqRefl _) (.eqRefl _) (radius_bounded A B hB))
+  have read := positive_as_radius q can sign
+  exact .andI sign (GaussianRationalReciprocal.bound_congr read.eqSymm (.eqRefl _) (.eqRefl _)
+    (radius_bounded _ _ (RationalArgmin.denominator_positive (fstT q))))
 
 private theorem negative_by_positive (q : PTm n) (can : Γ ⊢[PRAAx] canonical q) (sign : Γ ⊢[PRAAx] positive q) :
     Γ ⊢[PRAAx] boundBy (qnegative q) q := by
@@ -64,4 +53,4 @@ theorem weighted_drop_bound (j a b : PTm n) (can : Γ ⊢[PRAAx] canonical b)
 
 #print axioms weighted_drop_bound
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaAbelLinearWeight
+end LeanProofs.IPRA.Analysis.GaussianAbelLinearWeight

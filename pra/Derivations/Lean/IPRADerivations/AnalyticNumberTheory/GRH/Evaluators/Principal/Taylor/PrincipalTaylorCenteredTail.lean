@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.WeightedSums.GaussianAbelBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Samples.PrincipalMeanFreeTable
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Nonprincipal.Outer.NonprincipalOuterTaylorAbelWindow
 
@@ -20,7 +21,7 @@ open GaussianRationalReciprocal (bound_congr bounded_product_one_left power)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalFiniteSum (sum multiplyBody multiply_body_at sum_canonical sum_multiply termsEqual)
 open GaussianDominantPairAlgebra (radius_bounded)
-open GaussianAbelVariation (weightDifference weight_at prefixRadius positive_variation_bound)
+open GaussianAbelBounds (weightDifference weight_at prefixRadius positive_variation_bound)
 open ComplexQuarticAbel (productBody dropBody finite_abel_eq)
 open GaussianPositiveRadiusFiniteSum (rowBounds row_at)
 open GaussianPeriodicSums (periodic_window_body_at)
@@ -199,7 +200,7 @@ private theorem read_weighted_window_at (f : ℕ) (q H p J j L : PTm n) :
     let x := packet (s q) (s H) (s p) (s J) (s j)
     have left : Δ ⊢[PRAAx] inst2 (productBody windowBody (weightsAt f)) i x ≐ qmul V W := by
       change Δ ⊢[PRAAx] Syn.subst ![i,x] (productBody windowBody (weightsAt f)) ≐ _
-      simp only [productBody,GaussianRationalAbel.productBody,subst_qmul]
+      simp only [productBody,subst_qmul]
       exact qmul_congr (term_centered_at _ _ _ _ _ _) (weights_at_at f _ _ _ _ _ _)
     have right := (GaussianRationalFiniteProduct.offset_at (Γ := Δ) g (s H) i
       (scaledDataAt f (s q) (s p) (s J) (s j))).eqTrans (scaled_row_at f (s q) (s p) (s J) (s j) (s H+i))

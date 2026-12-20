@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.WeightedSums.GaussianAbelBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.CharacterSamples.CorrectedCharacterScheduledTail
 import IPRADerivations.AnalyticNumberTheory.GRH.Euler.PrimePowers.LocalEulerScheduledUnit
 
@@ -14,7 +15,7 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open CharacterMeanZeroTable
   (correctedTable correctedTable_entry corrected_cycle_zero cycleMean_bounded rowBody)
-open GaussianAbelVariation (prefixRadius)
+open GaussianAbelBounds (prefixRadius)
 open GaussianCoefficientNameBounds (unit bounded_radius_mono bounded_radius_mono_same)
 open GaussianPeriodicSums
   (periodicBody periodicPrefix periodicWindow periodic_window_body_at periodic_split

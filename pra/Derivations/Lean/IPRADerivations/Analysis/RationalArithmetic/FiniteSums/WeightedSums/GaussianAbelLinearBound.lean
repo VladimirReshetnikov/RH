@@ -1,20 +1,20 @@
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.WeightedSums.GaussianAbelLinearWeight
 import IPRADerivations.Core.LogicTactics
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.QSumTactics
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaAbelLinearMass
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Gaussian.GaussianAbelVariation
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.WeightedSums.GaussianAbelLinearMass
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.WeightedSums.GaussianAbelBounds
 
 /-! Summation by parts for a positive descending weight multiplied by
-the positive input index. The complete character prefix is retained
+the positive input index. The full prefix sum is retained
 at the terminal endpoint. -/
 
 set_option autoImplicit false
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaAbelLinearBound
+namespace LeanProofs.IPRA.Analysis.GaussianAbelLinearBound
 
 open_ipra
-open LeanProofs.IPRA.Analysis
-open GaussianAbelVariation (prefixRadius prefix_at weightDifference weight_at positive_variation_bound)
+open GaussianAbelBounds (prefixRadius prefix_at weightDifference weight_at positive_variation_bound)
 open GaussianEuclideanDistanceName (fraction fraction_represents)
 open GaussianPositiveRealArithmetic (positive positive_natural positive_multiply positive_congr)
 open GaussianPositiveRadiusFiniteSum (boundBy rowBounds from_embedded_representation add_bound multiply_bound)
@@ -29,8 +29,8 @@ open GaussianRationalSyntheticDivision (qmul_congr qadd_congr qsub_congr)
 open GaussianReciprocalHorner (qsub_add_cancel)
 open QSumTactics (qsum_compile_sub)
 open RationalGaussianEmbedding (embed)
-open TwistThetaAbelLinearWeight (weighted_drop_bound positive_self)
-open TwistThetaAbelLinearMass (linearBody linear_at radius_drop_at dropRadiusBody unweighted_variation_budget)
+open GaussianAbelLinearWeight (weighted_drop_bound positive_self)
+open GaussianAbelLinearMass (linearBody linear_at radius_drop_at dropRadiusBody unweighted_variation_budget)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -48,12 +48,10 @@ private theorem at_index (f : PTm 2) (N x i : PTm n)
     let b := inst2 f (succ i) x
     Γ ⊢[PRAAx] positive b ⋏ (canonical b ⋏ positive (qsub (inst2 f i x) b)) := by
   intro b
-  ipra_specialize rows at i as seen with [hi] using [sortedDrops]
-  exact seen
+  ipra_elim rows at i with [hi] using [sortedDrops]
 
-/-- The exact character-weighted Gaussian sum has the two even masses
-and the one final even row as its positive majorant, times the
-uniform prefix radius. -/
+/-- The uniform prefix radius times the sum of the original, shifted
+and terminal rows bounds the linearly weighted Gaussian sum. -/
 theorem weighted_abel_bound (c f : PTm 2) (N x R E : PTm n)
     (hN : Γ ⊢[PRAAx] le one N) (hE : Γ ⊢[PRAAx] le one E)
     (prefixes : Γ ⊢[PRAAx] prefixRadius c N x R E)
@@ -159,4 +157,4 @@ theorem descending_abel_bound (c f : PTm 2) (N x R E : PTm n)
 #print axioms weighted_abel_bound
 #print axioms descending_abel_bound
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaAbelLinearBound
+end LeanProofs.IPRA.Analysis.GaussianAbelLinearBound

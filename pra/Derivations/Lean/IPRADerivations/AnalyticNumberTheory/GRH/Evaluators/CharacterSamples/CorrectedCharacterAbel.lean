@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.CharacterMeanZeroTable
 import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.RootWrappedProduct
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Gaussian.GaussianAbelVariation
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.WeightedSums.GaussianAbelBounds
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.GaussianPeriodicSums
 
 /-!
@@ -22,8 +22,8 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open CharacterMeanZeroTable (rowBody row_body_at correctedTable subst_correctedTable
   correctedCycleSum corrected_cycle_zero correctedTable_entry_bounded)
 open CharacterRootWrappedProduct (root_sample_bounded)
-open ComplexQuarticAbel (productBody)
-open GaussianAbelVariation (prefixRadius weightDifference zero_boundary_bound)
+open GaussianRationalAbel (productBody)
+open GaussianAbelBounds (prefixRadius weightDifference zero_boundary_bound)
 open GaussianPeriodicSums (periodicBody periodicWindow rowRadius subst_rowRadius row_radius_at
   aligned_window_zero window_bound)
 open GaussianRationalFiniteSum (sum subst_sum)
@@ -126,7 +126,7 @@ theorem corrected_window_abel (g v : PTm 2) (C q h p K L R A D y B E : PTm n)
     (hE : Γ ⊢[PRAAx] le one E)
     (hRows : Γ ⊢[PRAAx] rowRadius rowBody q (valueTable C q h p) R one)
     (hCycle : Γ ⊢[PRAAx] bounded (cycleSum C q h p) (q*A) D)
-    (hDrops : Γ ⊢[PRAAx] ComplexQuarticShellTail.monotoneDropRows (weightDifference g) v
+    (hDrops : Γ ⊢[PRAAx] GaussianMonotoneDropSum.monotoneDropRows (weightDifference g) v
       (q*L) (data (q*K) C q h p) y one B E) :
     let cap := two*(q*(R+one))
     Γ ⊢[PRAAx] bounded (sum (productBody correctedBody g) (q*L) (data (q*K) C q h p))
@@ -145,7 +145,7 @@ theorem retained_corrected_window_abel (g v : PTm 2) (q a p K L A D y B E : PTm 
     (hD : Γ ⊢[PRAAx] le one D) (hA : Γ ⊢[PRAAx] le A D) (hE : Γ ⊢[PRAAx] le one E)
     (hCycle : Γ ⊢[PRAAx] bounded (cycleSum (sndT (entry (block q) a)) q
       (fstT (entry (block q) a)) p) (q*A) D)
-    (hDrops : Γ ⊢[PRAAx] ComplexQuarticShellTail.monotoneDropRows (weightDifference g) v
+    (hDrops : Γ ⊢[PRAAx] GaussianMonotoneDropSum.monotoneDropRows (weightDifference g) v
       (q*L) (data (q*K) (sndT (entry (block q) a)) q (fstT (entry (block q) a)) p) y one B E) :
     let T := entry (block q) a
     let cap := two*(q*(pw (num 3) (num 8)+one))
