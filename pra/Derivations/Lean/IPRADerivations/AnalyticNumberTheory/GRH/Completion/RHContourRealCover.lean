@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourMellinDomination
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourRealBound
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourMellinSlacks
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderMellinDirichletPrefix
@@ -12,9 +13,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RHContourRealCover
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open ActualScheduleFamily (stageGrid baseDoublings)
+open ActualScheduleFamily (baseDoublings)
 open ActualScheduleWindow (floorAt window_at)
-open BlockCoverFloor (firstWindow window_stage)
+open BlockCoverFloor (window_stage)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianPositiveRealArithmetic (positiveTerms)
 open GaussianRationalReciprocal (bound_congr)

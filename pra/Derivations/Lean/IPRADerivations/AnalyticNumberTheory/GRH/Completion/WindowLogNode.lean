@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.WindowLogFactor
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.WindowLogSlack
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.WeightedSums.WindowLogSlack
 
 /-!
 # The comparison of the representative with the named-log argument from clock guards

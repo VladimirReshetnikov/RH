@@ -1,4 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.KernelNodesTerm
+import IPRADerivations.Analysis.Polynomials.Translation.KernelNodesTerm
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.WideCapTruncation
+import IPRADerivations.Core.EvalTactics
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.QSumTactics
 
 /-!
@@ -40,11 +42,11 @@ open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalReciprocal (subst_power)
 open GaussianRationalPowerAlgebra (qmul_commutative commute_nested swap_last)
 open GaussianReciprocalHorner (qmul_associative)
-open GaussianRationalFiniteSum (sum subst_sum multiplyBody multiply_body_at)
-open GaussianRationalFubini (row column columnBody column_entry rowFirst)
+open GaussianRationalFiniteSum (sum subst_sum)
+open GaussianRationalFubini (row column rowFirst)
 open GaussianRationalPolynomialExponential (scalarBody scalar_body_at subst_inverseFactorial)
 open GaussianScalarExponentialDiagonal (coefficient)
-open PrimeRemainderPositiveLaplaceMoments (matrix subst_entry)
+open GaussianFiniteLaplaceMoments (matrix)
 open WideCapTruncation (chartNumerator subst_chartNumerator recentred recentredTerm recentred_body_at)
 open KernelNodesTerm (halfPoint subst_halfPoint term_identity)
 
@@ -87,34 +89,17 @@ def cellMatrix (weight argument : PTm 2) : PTm 3 :=
 
 theorem node_body_at (weight argument : PTm 2) (i j K y : PTm n) :
     Γ ⊢[PRAAx] inst2 (nodeBody weight argument) i (nodeData j K y) ≐ nodeValue weight argument i j K y := by
-  have t := snd_pair (Γ := Γ) j (pairT K y)
-  simp only [inst2,nodeBody,nodeData,subst_nodeValue,subst_fstT,subst_sndT,Syn.subst_var,
-    Matrix.cons_val_zero,Matrix.cons_val_one]
-  ipra_congr (nodeValue weight argument (var 0) (var 1) (var 2) (var 3) : PTm 4) with
-    [.eqRefl i, fst_pair j (pairT K y), t.fstE, t.sndE]
+  ipra_eval [nodeBody, nodeData, subst_nodeValue]
 
 theorem cell_at (weight argument : PTm 2) (l i j y : PTm n) :
     Γ ⊢[PRAAx] inst3 (cellMatrix weight argument) l i (pairT j y) ≐ cellValue weight argument l i j y := by
-  simp only [cellMatrix,inst3,subst_cellValue,subst_fstT,subst_sndT,Syn.subst_var,Matrix.cons_val_zero,
-    Matrix.cons_val_one,Matrix.cons_val_two,Matrix.head_cons,Matrix.tail_cons]
-  ipra_congr (cellValue weight argument (var 0) (var 1) (var 2) (var 3) : PTm 4) with
-    [.eqRefl l, .eqRefl i, fst_pair j y, snd_pair j y]
+  ipra_eval [cellMatrix, subst_cellValue]
 
 theorem matrix_at (weight argument : PTm 2) (i k y : PTm n) :
-    inst3 (matrix weight argument) i k y = qmul (inst2 weight i y) (coefficient (inst2 argument i y) k) := by
-  simp only [matrix,inst3,subst_entry,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,
-    Matrix.cons_val_two,Matrix.head_cons,Matrix.tail_cons]; rfl
+    inst3 (matrix weight argument) i k y = qmul (inst2 weight i y) (coefficient (inst2 argument i y) k) :=
+  GaussianFiniteLaplaceMoments.matrix_entry weight argument i k y
 
 /-! ### Rows: the summands of `r_j` -/
-
-theorem row_cell_entry (weight argument : PTm 2) (y j l i : PTm n) :
-    Γ ⊢[PRAAx] inst2 (multiplyBody (columnBody (matrix weight argument))) i
-        (pairT (radiusPoint (chartNumerator (j+l) j) (pw (num 8) (j+l))) (pairT (j+l) y)) ≐
-      inst3 (cellMatrix weight argument) (fstT (pairT l (pairT j y))) i (sndT (pairT l (pairT j y))) := by
-  have e := column_entry (Γ := Γ) (matrix weight argument) i (j+l) y; rw [matrix_at] at e
-  exact ((multiply_body_at _ _ _ _).eqTrans (qmul_congr (.eqRefl _) e)).eqTrans
-    ((qmul_commutative _ _).eqTrans ((congrInst3 _ (fst_pair _ _) (.eqRefl i) (snd_pair _ _)).eqTrans
-      (cell_at weight argument l i j y)).eqSymm)
 
 /-- The `l`-th summand of `r_j` is the `l`-th row of the cell matrix. -/
 theorem recentred_row (weight argument : PTm 2) (M y j l : PTm n) :
@@ -149,17 +134,6 @@ theorem cell_split (weight argument : PTm 2) (l i j y : PTm n) :
   (qmul_associative _ _ _).eqTrans ((qmul_congr (.eqRefl _) (term_identity (inst2 argument i y) j l)).eqTrans
     (regroup _ _ _ _))
 
-theorem column_cell_entry (weight argument : PTm 2) (i j y l : PTm n) :
-    Γ ⊢[PRAAx] inst3 (cellMatrix weight argument) l (fstT (pairT i (pairT j y))) (sndT (pairT i (pairT j y))) ≐
-      inst2 (multiplyBody scalarBody) l
-        (pairT (qmul (radiusPoint one (pw (num 8) j)) (qmul (inst2 weight i y) (coefficient (inst2 argument i y) j)))
-          (halfPoint (inst2 argument i y))) := by
-  have right := multiply_body_at (Γ := Γ) scalarBody
-    (qmul (radiusPoint one (pw (num 8) j)) (qmul (inst2 weight i y) (coefficient (inst2 argument i y) j)))
-    l (halfPoint (inst2 argument i y)); rw [scalar_body_at] at right
-  exact (congrInst3 _ (.eqRefl l) (fst_pair _ _) (snd_pair _ _)).eqTrans ((cell_at weight argument l i j y).eqTrans
-    ((cell_split weight argument l i j y).eqTrans right.eqSymm))
-
 /-- The `i`-th column of the cell matrix is `(1/8^j) · w_i E_K(a_i/2) a_i^j/j!`. -/
 theorem node_column (weight argument : PTm 2) (i K j y : PTm n) :
     Γ ⊢[PRAAx] column (cellMatrix weight argument) i K (pairT j y) ≐
@@ -170,13 +144,6 @@ theorem node_column (weight argument : PTm 2) (i K j y : PTm n) :
   exact (cell_at weight argument (var 0) _ _ _).eqTrans (cell_split weight argument (var 0) _ _ _)
 
 /-! ### The identity -/
-
-theorem node_entry (weight argument : PTm 2) (K j y i : PTm n) :
-    Γ ⊢[PRAAx] column (cellMatrix weight argument) i (fstT (pairT K (pairT j y))) (sndT (pairT K (pairT j y))) ≐
-      inst2 (multiplyBody (nodeBody weight argument)) i (pairT (radiusPoint one (pw (num 8) j)) (nodeData j K y)) :=
-  (GaussianRationalFiniteSum.sum_index_congr _ (fst_pair _ _) (congrPairT (.eqRefl i) (snd_pair _ _))).eqTrans ((node_column weight argument i K j y).eqTrans
-    ((qmul_congr (.eqRefl _) (node_body_at weight argument i j K y).eqSymm).eqTrans
-      (multiply_body_at _ _ _ _).eqSymm))
 
 /-- `r_j = (1/8^j) ∑_{i<M} w_i E_(K_j)(a_i/2) a_i^j/j!`, `K_j = (d+1) ∸ j`. -/
 theorem recentred_nodes (weight argument : PTm 2) (M d y j : PTm n) :

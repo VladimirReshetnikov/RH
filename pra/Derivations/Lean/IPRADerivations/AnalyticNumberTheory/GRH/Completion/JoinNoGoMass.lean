@@ -42,7 +42,7 @@ open GaussianRationalFiniteSum (sum)
 open GaussianRationalLowerBounds (lower lower_congr product_lower)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid nodeNum nodeDen kernel argument argumentBody
   argument_body_at nearAt nearRows sourceReady subst_sourceReady)
-open PrimeRemainderPositiveLaplaceMoments (shifted_entry)
+open GaussianFiniteLaplaceMoments (shifted_entry)
 open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 open AnchoredChainGrid (splitWeightBody split_weight_body_at split_positive_row)
 open FinitePolePilotBox (phaseBody phase_at)

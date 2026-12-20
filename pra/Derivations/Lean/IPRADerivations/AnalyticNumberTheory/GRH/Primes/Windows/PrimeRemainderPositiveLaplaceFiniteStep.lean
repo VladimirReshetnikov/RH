@@ -16,41 +16,18 @@ open GaussianDominantPairAlgebra (radiusPoint radius_congr)
 open GaussianPositiveRadiusFiniteSum (rowBounds)
 open GaussianPositiveRealArithmetic (positiveTerms)
 open GaussianRationalExponentialTail (cutoff cutoff_positive precisionDenominator)
-open GaussianRationalFiniteSum (sum termsEqual multiplyBody multiply_body_at sum_multiply sum_canonical)
-open GaussianRationalFubini (column)
+open GaussianRationalFiniteSum (sum)
 open GaussianRationalMetric (distanceBounded)
-open GaussianRationalPowerAlgebra (qmul_commutative)
-open GaussianRationalSyntheticDivision (qmul_congr qone subst_qone)
-open GaussianReciprocalHorner (qmul_one_right)
 open GaussianRootSchedule (binaryLength binary_length_correct)
-open GaussianScalarExponentialDiagonal (coefficient_zero)
 open PrimeRemainderPositiveLaplaceCauchyPayment (cauchyCaps cauchy_at cauchyAt cauchy_term_cap shifted_prefix_cap_from_cauchy)
-open PrimeRemainderPositiveLaplaceMoments (entry matrix positive_prefix_order shiftedPrefix subst_entry)
+open GaussianFiniteLaplaceMoments (positive_prefix_order shiftedPrefix)
 open PrimeRemainderPositiveLaplaceTail (argumentBounds)
 open PrimeRemainderPositiveLaplaceTailPayment (later_exponential_quadrature_distance)
 open RationalArgmin (rationalLE rationalLE_congr transitive)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-/-- The zeroth actual moment is the total original integration weight. -/
-theorem zeroth_column_mass (weight argument : PTm 2) (N x : PTm n) :
-    Γ ⊢[PRAAx] column (matrix weight argument) zero N x ≐ sum weight N x := by
-  have rows : Γ ⊢[PRAAx] column (matrix weight argument) zero N x ≐
-      sum (multiplyBody weight) N (pairT qone x) := by
-    apply GaussianRationalFiniteSum.sum_congr_bounded
-    ipra_enter [i] using [termsEqual,subst_pairT,subst_inst2,PTm.subst_zero,subst_qone]
-    let Δ := lt (var 0) (Syn.shift N) :: Γ.map Fm.shift
-    have read := congrInst3 (Γ := Δ) (matrix weight argument) (.eqRefl (var 0))
-      (fst_pair (zero : PTm (n+1)) (Syn.shift x)) (snd_pair (zero : PTm (n+1)) (Syn.shift x))
-    have mat {k : ℕ} (i j y : PTm k) : inst3 (matrix weight argument) i j y = entry weight argument i j y := by
-      simp only [matrix,inst3,subst_entry,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,
-        Matrix.head_cons,Matrix.tail_cons]
-    simp only [mat] at read ⊢
-    exact read.eqTrans
-      ((qmul_congr (.eqRefl _) (coefficient_zero (inst2 argument (var 0) (Syn.shift x)))).eqTrans
-        ((qmul_commutative _ qone).eqTrans (multiply_body_at weight qone (var 0) (Syn.shift x)).eqSymm))
-  exact rows.eqTrans ((sum_multiply weight qone N x).eqTrans
-    ((qmul_commutative _ _).eqTrans (qmul_one_right _ (sum_canonical weight N x))))
+export GaussianFiniteLaplaceMoments (zeroth_column_mass)
 
 /-- The full zeroth coefficient bound also bounds the weight of any
 shorter integration window on which the same positive rows are used. -/

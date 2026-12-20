@@ -53,10 +53,10 @@ open FinitePolePilotChain (diskCap subst_diskCap disk_cap_at)
 open FinitePolePilotTail (positive_terms_mono)
 open FinitePolePilotTransfer (coefficientRows subst_coefficientRows rows_at)
 open PrimeRemainderCauchyScaledCircle
-  (unitCircle evaluatedCircle coefficient_bound subst_unitCircle subst_evaluatedCircle)
+  (evaluatedCircle coefficient_bound subst_unitCircle subst_evaluatedCircle)
 open PrimeRemainderLaplaceCauchyDiskCaps (canonicalCoefficients subst_canonicalCoefficients)
 open PrimeRemainderPositiveLaplaceDisk (positive_moment)
-open PrimeRemainderPositiveLaplaceMoments (matrix moment_cutoff_order)
+open GaussianFiniteLaplaceMoments (matrix moment_cutoff_order)
 open RationalArgmin (transitive)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

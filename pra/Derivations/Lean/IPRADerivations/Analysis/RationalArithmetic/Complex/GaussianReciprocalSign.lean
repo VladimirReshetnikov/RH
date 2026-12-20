@@ -68,6 +68,16 @@ theorem sign_of_value (r : PTm n) (a : ZT n) (D N : PTm n) (hD : Γ ⊢[PRAAx] l
     (GaussianRationalHorner.scalar_congr (.eqRefl _)
       (ZT.derive (by rw [ZT.toZ_ofNat]; exact ha)) (.eqRefl _) hr)
 
+/-- The negative of a rational with nonpositive numerator has nonnegative numerator. -/
+theorem sign_negative (c : PTm n) (h : Γ ⊢[PRAAx] le (numeratorOf c).pos (numeratorOf c).neg) :
+    Γ ⊢[PRAAx] sign (RationalArithmetic.negative c) := by
+  refine sign_of_value _ _ _ (monus (numeratorOf c).neg (numeratorOf c).pos)
+    (RationalArgmin.denominator_positive c) (RationalArithmetic.negative_value c) ?_
+  have e := natEq (eq_add_of_le h)
+  rw [ZT.toZ_neg, ZT.toZ]
+  ipra_simps
+  linear_combination e
+
 /-- `re q ≥ 0` as the order `0 ≤ re q`, with the real part of the zero code on the left. -/
 theorem zero_le_of_sign (r : PTm n) (hr : Γ ⊢[PRAAx] sign r) :
     Γ ⊢[PRAAx] rationalLE (fstT (qzero : PTm n)) r :=

@@ -26,7 +26,7 @@ open PrimeRemainderDyadicLaplaceQuadrature
     positive_row sourceReady subst_sourceReady weight weightBody weight_body_at)
 open PrimeRemainderFractionalHarmonicLog (fractionalLog harmonic_suffix_bound)
 open PrimeRemainderPositiveLaplaceCauchyPayment (cauchyCaps)
-open PrimeRemainderPositiveLaplaceMoments (shiftedPrefix)
+open GaussianFiniteLaplaceMoments (shiftedPrefix)
 open PrimeRemainderPositiveLaplaceTail (argumentBounds positive_self_radius)
 open RationalArgmin (rationalLE)
 open RationalValueBounds (positive_cancel)

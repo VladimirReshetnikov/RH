@@ -89,7 +89,7 @@ open FinitePolePilotChain (diskCap disk_cap_at)
 open FinitePolePilotDisk (innerAgreement)
 open PrimeRemainderLaplaceCauchyDiskCaps (canonicalCoefficients)
 open PrimeRemainderLaplaceCoefficientBuffer (buffer)
-open PrimeRemainderPositiveLaplaceMoments (shiftedBody shiftedPrefix shifted_entry)
+open GaussianFiniteLaplaceMoments (shiftedBody shiftedPrefix shifted_entry)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderPositiveLaplaceCauchyPayment
 import IPRADerivations.Analysis.FiniteOperations.FiniteSums.GaussianPositiveRadiusFiniteSum
 import IPRADerivations.Analysis.Polynomials.Translation.GaussianInverseBinomialRows
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianPositiveRadiusBound
 
 /-! The omitted exponential terms are controlled by one dyadic radius
 times the actual positive mass of the shorter integration window. -/
@@ -12,42 +13,27 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderPositiveLaplace
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_numerator_norm subst_radiusPoint)
+open GaussianDominantPairAlgebra (radiusPoint subst_radiusPoint)
 open GaussianInverseBinomialRows (pairAddBody pair_add_at pair_sum_add)
 open GaussianPositiveExponentialOrder (radius_real_representation)
 open GaussianPositiveExponentialTermBound (actual_positive_fraction)
 open GaussianPositiveRadiusFiniteSum (boundBy rowBounds row_at subst_rowBounds)
-open GaussianPositiveRealArithmetic (positive natural_representation)
+open GaussianPositiveRealArithmetic (positive)
 open GaussianRationalCoefficientScaling (qmul_add)
 open GaussianRationalExponentialTail
-  (cutoff dyadic_tail_bound precisionDenominator precision_positive prefix_split scalarPrefix
-    subst_cutoff subst_precisionDenominator subst_tail tail)
+  (cutoff dyadic_tail_bound precisionDenominator precision_positive prefix_split subst_cutoff
+   subst_precisionDenominator subst_tail tail)
 open GaussianRationalFiniteSum
   (multiplyBody multiply_body_at sum sum_canonical sum_multiply termsEqual)
-open GaussianRationalHorner (qadd qmul canonical represents represents_congr subst_qmul)
-open GaussianRationalMetric (bounded bounded_of_cleared qsub subst_bounded)
+open GaussianRationalHorner (qadd qmul subst_qmul)
+open GaussianRationalMetric (bounded qsub subst_bounded)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalSyntheticDivision (qadd_sub_cancel qmul_congr qsub_congr)
-open PrimeRemainderPositiveLaplaceMoments (shiftedBody shiftedPrefix shifted_entry)
-open RationalGaussianEmbedding (axis_roundtrip embed_from_representation)
-open RationalSupMetric (denominatorOf)
+open GaussianFiniteLaplaceMoments (shiftedBody shiftedPrefix shifted_entry)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-/-- A nonnegative canonical real Gaussian sample is its own positive
-radius for the weighted finite-sum bound. -/
-theorem positive_self_radius (z : PTm n) (hz : Γ ⊢[PRAAx] positive z) (hc : Γ ⊢[PRAAx] canonical z) :
-    Γ ⊢[PRAAx] boundBy z z := by
-  let E := denominatorOf (fstT z)
-  let A := GaussianPositiveRealArithmetic.numerator (fstT z)
-  have hE : Γ ⊢[PRAAx] le one E := RationalArgmin.denominator_positive _
-  have real := natural_representation (fstT z) hz.andE₂
-  have read := (GaussianTranslatedNonconstant.recode_eq z hc).eqSymm.eqTrans (axis_roundtrip z hz.andE₁)
-  have rep : Γ ⊢[PRAAx] represents z (radiusNumerator A) E :=
-    represents_congr read.eqSymm (GaussianRootAlgebra.equal_refl _) (.eqRefl _)
-      (embed_from_representation _ _ _ real)
-  refine .andI hz (bounded_of_cleared z (radiusNumerator A) E A E hE hE rep ?_)
-  exact le_congr (congrMul (.eqRefl _) (radius_numerator_norm A).eqSymm) (by ipra_ring) (le_refl _)
+export GaussianPositiveRadiusBound (positive_self_radius)
 
 def tailData (J k x : PTm n) : PTm n := pairT (pairT J k) x
 ipra_subst tailData

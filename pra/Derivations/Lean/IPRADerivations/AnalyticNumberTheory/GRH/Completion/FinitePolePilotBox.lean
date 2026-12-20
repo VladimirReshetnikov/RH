@@ -32,13 +32,12 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.FinitePolePilotBox
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open GaussianCoefficientNameBounds (unit)
 open GaussianDominantPairAlgebra (radiusPoint)
 open GaussianPositiveExponentialTermBound (positive_prefix)
-open GaussianPositiveRadiusFiniteSum (boundBy rowBounds sum_bound)
+open GaussianPositiveRadiusFiniteSum (boundBy sum_bound)
 open GaussianPositiveRealArithmetic (positive positive_congr positive_multiply positiveTerms)
 open GaussianRationalFiniteSum (sum)
-open GaussianRationalHorner (canonical qmul qmul_canonical subst_qmul)
+open GaussianRationalHorner (qmul qmul_canonical subst_qmul)
 open GaussianRationalLowerBounds (lower)
 open GaussianRationalMetric (bounded comparison_to_cleared squared_tolerance_represents)
 open GaussianRationalReciprocal (bound_congr bounded_product)
@@ -50,10 +49,9 @@ open FinitePolePilotTail (positive_terms_mono)
 open PrimeRemainderLaplaceCauchyDiskCaps (canonicalCoefficients caps_from_disk_comparisons)
 open PrimeRemainderLaplaceCoefficientBuffer (buffer)
 open PrimeRemainderPositiveLaplaceCauchyPayment (shifted_prefix_cap_from_cauchy)
-open PrimeRemainderPositiveLaplaceMoments (shiftedBody shiftedPrefix shifted_entry)
+open GaussianFiniteLaplaceMoments (shiftedBody shiftedPrefix shifted_entry)
 open PrimeRemainderPositiveLaplaceTail (positive_self_radius)
 open RationalArgmin (rationalLE transitive)
-open RationalSupMetric (denominatorOf)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

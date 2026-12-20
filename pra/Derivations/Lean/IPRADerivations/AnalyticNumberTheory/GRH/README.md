@@ -2,7 +2,7 @@
 
 Back to [`AnalyticNumberTheory/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains the **work-in-progress formalization of Dirichlet's Generalized Riemann Hypothesis inside intuitionistic primitive recursive arithmetic (iPRA)** (**11,278 Lean modules** on 20 December 2026, namespace `LeanProofs.IPRA.AnalyticNumberTheory.GRH`).
+This directory contains the **work-in-progress formalization of Dirichlet's Generalized Riemann Hypothesis inside intuitionistic primitive recursive arithmetic (iPRA)** (**11,270 Lean modules** on 20 December 2026, namespace `LeanProofs.IPRA.AnalyticNumberTheory.GRH`).
 
 The target is a Lean proof of the proposition:
 
@@ -55,12 +55,12 @@ No closed, hypothesis-free declaration of type `Prf PRAAx [] RiemannIPRA.GRH` ex
 | [`Certificates/`](Certificates/README.md) | 22 | Arithmetic target receivers, accepted-report and zero-free-box interfaces, and explicit standard-model margin theorems. |
 | [`ChangedLevel/`](ChangedLevel/README.md) | 70 | Generated character transport between dividing moduli, literal Euler corrections, common meshes/resolutions, and report-margin transfer. |
 | [`Characters/`](Characters/README.md) | 75 | Finite character tables, exact exponent codes, retained ordinals, and precision bounds for sampled character values. |
-| [`Completion/`](Completion/README.md) | 8,737 | Completion-frontier modules: semantic equivalence, unconditional prime supply, uniform source basis, monic-divisor discriminant rows, report mesh-floor reductions, terminal scalar reduction, spread selection, and block-covered / wide-cap finite continuation. |
+| [`Completion/`](Completion/README.md) | 8,730 | Completion-frontier modules: semantic equivalence, unconditional prime supply, uniform source basis, monic-divisor discriminant rows, report mesh-floor reductions, terminal scalar reduction, spread selection, and block-covered / wide-cap finite continuation. |
 | [`Contours/`](Contours/README.md) | 341 | Finite rational grids, side and rectangle decompositions, logarithmic-derivative integrals, pole/winding contributions, report schedules, and error bounds. |
 | [`Disk/`](Disk/README.md) | 120 | Finite root-count and margin arithmetic, Poisson and Mercator components, counted-disk certificates, and principal-character real-region reports. |
 | [`Euler/`](Euler/README.md) | 129 | Finite prime-power tables, reciprocal and Euler-factor estimates, sample comparisons, and scheduled right-line bounds. |
 | [`Evaluators/`](Evaluators/README.md) | 458 | Primitive-recursive principal, nonprincipal, quadratic, and quartic evaluators, Taylor tables/tails, Horner samples, clocks, and analytic reading comparisons. |
 | [`HeckeColength/`](HeckeColength/README.md) | 259 | Local residue algebras, source coordinates, carrying matrices, bounded Smith elimination, determinant/exponent invariants, and realized factorizations. |
 | [`Perron/`](Perron/README.md) | 71 | Finite scalar kernels, paired closures, averaged sums, literal common meshes, residue contributions, and prescribed schedules. |
-| [`Primes/`](Primes/README.md) | 695 | Prime-product and progression reductions, harmonic comparators, report-to-GRH assembly (`RetainedCharacterPerronGRHEndpoint`), paired windows, cofinal scales, and remainder estimates. |
+| [`Primes/`](Primes/README.md) | 694 | Prime-product and progression reductions, harmonic comparators, report-to-GRH assembly (`RetainedCharacterPerronGRHEndpoint`), paired windows, cofinal scales, and remainder estimates. |
 | [`Terminal/`](Terminal/README.md) | 231 | Finite source families, rows and fillings, local-to-global carrying constructions, rank/height/covolume comparisons, and exact terminal arithmetic. |

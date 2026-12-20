@@ -1,4 +1,7 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourInitialRootChange
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.FarRightValue
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.WeightedContourNode
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TubeMarksNodes
+import IPRADerivations.Analysis.Polynomials.RootFinding.Reconstruction.RootProducts.GaussianRootSumBounds
 
 /-! Moving the prime transform from a rounded vertex to a disk
 point requires no variation bound for the barrier or the coefficient
@@ -13,7 +16,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RHContourInitialVariation
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
-open FarRightValue (explicitPart transformValue windowSide reference_value_far)
+open FarRightValue (transformValue windowSide reference_value_far)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianFastValueCut (distance_difference_same)
 open GaussianNameArithmetic (sum_distance)
@@ -25,8 +28,8 @@ open GaussianRationalMetric (bounded qsub distanceBounded)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalReciprocal (qone reciprocal bound_congr bounded_product_one_left)
 open GaussianRationalRootLogDerivative (rootSum)
-open GaussianRationalRoundedPower (distance_mul_left_one multiply_distance_bound)
-open RHContourInitialRootChange (inverse translate change magnitude)
+open GaussianRationalRoundedPower (multiply_distance_bound)
+open GaussianRootSumBounds (inverse translate change magnitude)
 open TubeMarksNodes (factorsApart subst_factorsApart)
 open WeightedContourNode (chartModel)
 open WeightedContourTables (chartPoint chartPole)
@@ -62,9 +65,8 @@ private theorem product (a b x y A C U V B : PTm n)
     (hb : Γ ⊢[PRAAx] distanceBounded b y U B)
     (hx : Γ ⊢[PRAAx] distanceBounded a x V B) :
     Γ ⊢[PRAAx] distanceBounded (qmul a b) (qmul x y) (A*U+V*C) B :=
-  distance_triangle_same _ _ _ _ _ _ hB (distance_mul_left_one hB ha hb)
-    (distance_congr (qmul_commutative _ _) (qmul_commutative _ _) (mul_comm _ _) (.eqRefl _)
-      (distance_mul_left_one hB hy hx))
+  distance_congr (qmul_commutative _ _) (qmul_commutative _ _) (by ipra_ring) (.eqRefl _)
+    (GaussianNameArithmetic.product_distance b y a x U V B A C hB hb hx ha hy)
 
 theorem variation (Ru Rt r0 f x y F B : PTm n)
     (hF : Γ ⊢[PRAAx] le one F) (hB : Γ ⊢[PRAAx] le one B)

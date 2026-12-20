@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.Integration.RiemannSums.GaussianRealMeans
-import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianReciprocalSign
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianRealComparison
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.PowerMultiples
 import IPRADerivations.Analysis.RationalArithmetic.RationalDivision
 import IPRADerivations.Analysis.Exponential.Estimates.Magnitude.GaussianExponentialRealPartMajorant
@@ -21,15 +21,12 @@ open GaussianRationalHorner (qmul)
 open GaussianRationalMetric (qsub)
 open GaussianRationalNaturalScale (naturalPoint)
 open GaussianRationalRiemannRefinement (weight)
-open GaussianRationalSyntheticBounds (natCode natCode_nonnegative natCode_multiply add_monotone)
-open GaussianRationalSyntheticDivision (qsub_congr qmul_congr qadd_congr)
-open GaussianReciprocalSign (zero_le_of_sign)
-open RationalAlgebra (add_congr multiply_commutative multiply_congr)
-open RationalArgmin (rationalLE rationalLE_congr reflexive)
-open RationalArithmetic (add_guard multiply_guard multiply_monotone)
-open RationalDivision (subtract add_zero_right add_subtract_cancel_left)
-open RationalGaussianEmbedding (embed embed_multiply embed_add embed_negative)
-open RationalGaussianRealPart (real_zero)
+open GaussianRationalSyntheticBounds (natCode natCode_nonnegative natCode_multiply)
+open GaussianRationalSyntheticDivision (qsub_congr qmul_congr)
+open RationalAlgebra (multiply_commutative multiply_congr)
+open RationalArgmin (rationalLE rationalLE_congr)
+open RationalArithmetic (multiply_guard multiply_monotone)
+open RationalGaussianEmbedding (embed embed_multiply)
 open RationalNaturalFractions (unit_weight_cancel)
 open RationalNormalForm (wellFormed normalize_well_formed normalize_fixed_point)
 
@@ -37,17 +34,10 @@ variable {n : ℕ} {Γ : List (Fm PTm n)} {a b G : PTm n}
 
 theorem order_of_positive (ha : Γ ⊢[PRAAx] wellFormed a) (hb : Γ ⊢[PRAAx] wellFormed b)
     (h : Γ ⊢[PRAAx] positive (qsub (embed b) (embed a))) :
-    Γ ⊢[PRAAx] rationalLE a b := by
-  have e : Γ ⊢[PRAAx] qsub (embed b) (embed a) ≐ embed (subtract b a) :=
-    (qadd_congr (.eqRefl _) (embed_negative _).eqSymm).eqTrans (embed_add _ _).eqSymm
-  have hz := zero_le_of_sign _ (positive_congr e h).andE₂
-  refine rationalLE_congr ?_ ?_ (add_monotone _ _ _ _ (reflexive a) hz)
-  · exact (add_congr (.eqRefl _) real_zero).eqTrans
-      ((add_zero_right _).eqTrans (normalize_fixed_point _ ha))
-  · have sub : Γ ⊢[PRAAx] fstT (embed (subtract b a)) ≐ subtract b a :=
-      (fst_pair _ _).eqTrans (normalize_fixed_point _ (add_guard _ _))
-    exact (add_congr (.eqRefl _) sub).eqTrans
-      ((add_subtract_cancel_left _ _).eqTrans (normalize_fixed_point _ hb))
+    Γ ⊢[PRAAx] rationalLE a b :=
+  rationalLE_congr ((fst_pair _ _).eqTrans (normalize_fixed_point _ ha))
+    ((fst_pair _ _).eqTrans (normalize_fixed_point _ hb))
+    (GaussianRealComparison.order_of_difference_sign _ _ h.andE₂)
 
 theorem average_order (hg : Γ ⊢[PRAAx] le one G) (ha : Γ ⊢[PRAAx] wellFormed a)
     (h : Γ ⊢[PRAAx] positive (qsub (naturalPoint b) (qmul (weight one one G) (embed a)))) :

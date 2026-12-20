@@ -25,7 +25,7 @@ open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalTranslation (evaluate_congr)
 open PrimeRemainderLaplaceCoefficientBuffer (buffer buffer_length evaluate_at)
 open PrimeRemainderPositiveLaplaceDiskReadback (liftedWeight displacedArgument exact_complex_quadrature)
-open PrimeRemainderPositiveLaplaceMoments (shiftedBody shifted_entry)
+open GaussianFiniteLaplaceMoments (shiftedBody shifted_entry)
 open private relative_weight_at relative_argument_at from
   IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderPositiveLaplaceDiskReadback
 

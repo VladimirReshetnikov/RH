@@ -21,29 +21,21 @@ open FinitePolePilotTransfer (coefficientRows)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianPositiveRealArithmetic (positiveTerms positive_sum)
 open GaussianRationalDistanceOrder (distance_radius_mono_den norm_from_distance_same)
-open GaussianRationalFiniteSum (sum sum_canonical sum_multiply)
+open GaussianRationalFiniteSum (sum sum_canonical)
 open GaussianRationalFubini (column)
 open GaussianRationalMetric (bounded)
-open GaussianRationalReciprocal (bound_congr qone)
-open GaussianRationalSyntheticDivision (qmul_congr)
+open GaussianRationalReciprocal (bound_congr)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid)
 open PrimeRemainderLaplaceCauchyDiskCaps (canonicalCoefficients)
-open PrimeRemainderPositiveLaplaceMoments (matrix subst_entry positive_prefix_order)
+open GaussianFiniteLaplaceMoments (matrix positive_prefix_order)
 open PrimeRemainderPositiveLaplaceTail (positive_self_radius)
 open RHContourMellinWindow (realSum scaleData)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem constant_column (W V : PTm 2) (N y : PTm n) :
-    Γ ⊢[PRAAx] column (matrix W V) zero N y ≐ sum W N y := by
-  refine Prf.eqTrans ?_ ((sum_multiply W qone N y).eqTrans ?_)
-  · unfold column
-    ipra_qsum_congr [_hi]
-    simp only [matrix,inst3,subst_entry,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,
-      Matrix.cons_val_two,Matrix.head_cons,Matrix.tail_cons]
-    exact (qmul_congr (.eqRefl _) (GaussianScalarExponentialDiagonal.coefficient_zero _)).eqTrans
-      (GaussianRationalPowerAlgebra.qmul_commutative _ _)
-  · ipra_gauss_eq with [sum_canonical W N y]
+    Γ ⊢[PRAAx] column (matrix W V) zero N y ≐ sum W N y :=
+  GaussianFiniteLaplaceMoments.zeroth_column_mass W V N y
 
 /-- The full mass needs no sign assumption. Only the zeroth
 coefficient of the germ and its approximation enter the bound. -/

@@ -20,7 +20,7 @@ open GaussianRationalHorner (qadd subst_qadd)
 open GaussianRationalMetric (comparison_of_cleared)
 open GaussianRationalSyntheticBounds (add_monotone)
 open PrimeRemainderPositiveLaplaceCap (shifted_prefix_cap termCap termCaps)
-open PrimeRemainderPositiveLaplaceMoments (matrix shiftedPrefix)
+open GaussianFiniteLaplaceMoments (matrix shiftedPrefix)
 open RationalArgmin (rationalLE rationalLE_congr transitive)
 open RationalGaussianRealPart (real_add)
 

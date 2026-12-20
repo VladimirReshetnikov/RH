@@ -28,7 +28,7 @@ open PrimeRemainderCauchyScaledCircle (evaluatedCircle coefficient_bound)
 open PrimeRemainderLaplaceCauchyMomentCaps (estimates cauchy_caps_from_coefficients)
 open PrimeRemainderLaplaceCoefficientBuffer (buffer buffer_length coefficient_at subst_buffer)
 open PrimeRemainderPositiveLaplaceCauchyPayment (cauchyCaps)
-open PrimeRemainderPositiveLaplaceMoments (matrix)
+open GaussianFiniteLaplaceMoments (matrix)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

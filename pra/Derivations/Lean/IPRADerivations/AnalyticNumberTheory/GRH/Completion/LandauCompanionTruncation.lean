@@ -63,7 +63,7 @@ open GaussianRationalReciprocal (bounded_product)
 open GaussianRationalTranslation (evaluate_congr)
 open RationalArgmin (rationalLE)
 open PrimeRemainderLaplaceCoefficientBuffer (buffer buffer_length)
-open PrimeRemainderPositiveLaplaceMoments (shiftedPrefix)
+open GaussianFiniteLaplaceMoments (shiftedPrefix)
 open PrimeRemainderCauchyScaledCircle (evaluatedCircle subst_evaluatedCircle subst_unitCircle
   normalized_coefficient_bounds)
 open GaussianPositiveRealArithmetic (positiveTerms)

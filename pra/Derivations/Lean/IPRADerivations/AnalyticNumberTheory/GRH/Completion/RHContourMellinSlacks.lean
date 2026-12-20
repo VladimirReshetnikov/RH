@@ -1,5 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.KernelNodesWeighted
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourMellinDomination
+import IPRADerivations.Core.SpecializeTactic
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.WeightedSums.KernelNodesWeighted
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourMellinWindow
 
 /-! A positive majorant for signed window coefficients can be
 specified by two ordinary inequalities on the real axis. This allows
@@ -13,34 +14,15 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RHContourMellinSlacks
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit_positive)
-open GaussianPositiveRadiusFiniteSum (boundBy)
-open GaussianPositiveRealArithmetic (positive positive_congr)
-open GaussianRationalHorner (canonical qadd qzero)
+open GaussianPositiveRealArithmetic (positive)
+open GaussianRationalHorner (canonical qadd)
 open GaussianRationalMetric (bounded qsub qsub_canonical)
-open GaussianRationalReciprocal (bound_congr)
-open KernelNodesWeighted (relative_distance)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid nodeDen)
-open PrimeRemainderPositiveLaplaceTail (positive_self_radius)
-open RHContourMellinDomination (weights)
-open RHContourMellinWindow (weight)
+open RHContourMellinWindow (weight weights)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem from_slacks (w r W b : PTm n)
-    (hb : Γ ⊢[PRAAx] le one b) (cw : Γ ⊢[PRAAx] canonical w)
-    (pr : Γ ⊢[PRAAx] positive r) (cr : Γ ⊢[PRAAx] canonical r)
-    (hr : Γ ⊢[PRAAx] bounded r W b)
-    (upper : Γ ⊢[PRAAx] positive (qsub r w)) (lower : Γ ⊢[PRAAx] positive (qadd r w)) :
-    Γ ⊢[PRAAx] boundBy w r ⋏ bounded w W b := by
-  have hp : Γ ⊢[PRAAx] positive (qsub (qadd qzero r) w) :=
-    positive_congr (by ipra_gauss_eq) upper
-  have hq : Γ ⊢[PRAAx] positive (qsub (qadd w r) qzero) :=
-    positive_congr (by ipra_gauss_eq) lower
-  have e : Γ ⊢[PRAAx] qsub w qzero ≐ w := by ipra_gauss_eq with [cw]
-  have guard := relative_distance w qzero r _ _ (RationalArgmin.denominator_positive (fstT r))
-    pr cr (positive_self_radius r pr cr).andE₂ hp hq
-  exact .andI (.andI pr (bound_congr e (.eqRefl _) (.eqRefl _) guard))
-    (bound_congr e (.eqRefl _) (.eqRefl _) (relative_distance w qzero r W b hb pr cr hr hp hq))
+export KernelNodesWeighted (from_slacks)
 
 variable (g : Grid) (μ : PTm 2)
 

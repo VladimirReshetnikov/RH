@@ -23,7 +23,7 @@ open PrimeRemainderDyadicLaplaceStep (rightCovered shortShift dyadic_finite_step
 open PrimeRemainderLaplaceCauchyDiskCaps (canonicalCoefficients defectCircle caps_from_disk_comparisons)
 open PrimeRemainderLaplaceCoefficientBuffer (buffer)
 open PrimeRemainderPositiveLaplaceDisk (diskPrefix disk_prefix_cap)
-open PrimeRemainderPositiveLaplaceMoments (shiftedPrefix)
+open GaussianFiniteLaplaceMoments (shiftedPrefix)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

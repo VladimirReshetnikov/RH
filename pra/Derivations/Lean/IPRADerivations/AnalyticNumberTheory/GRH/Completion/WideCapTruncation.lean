@@ -1,7 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.WideCapCoefficients
-import IPRADerivations.Combinatorics.BinomialTwo
+import IPRADerivations.Analysis.Polynomials.Translation.ChartWeights
 import IPRADerivations.Analysis.Exponential.FiniteSeries.Products.GaussianScalarExponentialProductTail
-import IPRADerivations.Foundations.PowerTactics
+import IPRADerivations.Core.EvalTactics
 
 /-!
 # The truncated part of the recentred short window
@@ -49,8 +49,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.WideCapTruncation
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open LeanProofs.IPRA.Combinatorics.Vandermonde (gb)
-open LeanProofs.IPRA.Combinatorics.BinomialTwo (bt bt_at binomial_two)
 open GaussianCoefficientNameBounds (unit subst_unit bounded_radius_mono)
 open GaussianDominantPairAlgebra (radiusPoint radius_bounded subst_radiusPoint)
 open GaussianPositiveRealArithmetic (positiveTerms)
@@ -63,36 +61,12 @@ open GaussianScalarExponentialProductTail (termsBounded sum_bound)
 open FinitePolePilotChain (diskCap)
 open FinitePolePilotTransfer (coefficientRows)
 open PrimeRemainderLaplaceCauchyDiskCaps (canonicalCoefficients)
-open PrimeRemainderPositiveLaplaceMoments (matrix)
+open GaussianFiniteLaplaceMoments (matrix)
 open WideCapCoefficients (columnCaps subst_columnCaps caps_at low_caps high_caps disk_circle)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-/-! ### Natural-number facts -/
-
-/-- One term of the binomial theorem: `C(M,k) X^k Y^(M-k) ≤ (X+Y)^M` for `k ≤ M`. -/
-theorem binom_term {k M : PTm n} (X Y : PTm n) (hk : Γ ⊢[PRAAx] le k M) :
-    Γ ⊢[PRAAx] le (gb M k*pw X k*pw Y (monus M k)) (pw (X+Y) M) :=
-  le_congr (bt_at k M X Y) (binomial_two M X Y)
-    (term_le_sum bt (x := pairT M (pairT X Y)) (Common.lt_succ_of_le hk))
-
-/-- The numerator `C(e,i) 4^(e-i)` of the chart weight of `c_e` in `r_i`. -/
-def chartNumerator (e i : PTm n) : PTm n := gb e i*pw (num 4) (monus e i)
-ipra_subst chartNumerator
-
-/-- `C(e,i) 4^(e-i) · 4^i ≤ 8^e` for `i ≤ e`. -/
-theorem numerator_cap (e i : PTm n) (hi : Γ ⊢[PRAAx] le i e) :
-    Γ ⊢[PRAAx] le (chartNumerator e i*pw (num 4) i) (pw (num 8) e) :=
-  le_congr (by unfold chartNumerator; ipra_ring) (by ipra_pow_eq) (binom_term (num 4) (num 4) hi)
-
-/-- `l < S ∸ i` gives `i + l < S`. -/
-theorem offset_range {l S i : PTm n} (hl : Γ ⊢[PRAAx] lt l (monus S i)) : Γ ⊢[PRAAx] lt (i+l) S := by
-  refine .orE (le_total i S) ?_ ?_
-  · have split : (le i S :: Γ) ⊢[PRAAx] S ≐ i+monus S i := eq_add_of_le Prf.hyp0
-    ipra_le! with [split, hl.wk]
-  · have bad : (le S i :: Γ) ⊢[PRAAx] le (succ l) zero :=
-      le_congr (.eqRefl _) (Prf.hyp0 : (le S i :: Γ) ⊢[PRAAx] monus S i ≐ zero) hl.wk
-    exact succ_ne_zero' _ ((monus_zero (succ l)).eqSymm.eqTrans bad)
+export ChartWeights (binom_term chartNumerator subst_chartNumerator numerator_cap offset_range)
 
 /-- The payment shape `A·G·X ≤ A·(U·E)` from `G·F ≤ E` and `X ≤ F·U`. -/
 private theorem pay (A G F E X U : PTm n) (key : Γ ⊢[PRAAx] le (G*F) E) (hx : Γ ⊢[PRAAx] le X (F*U)) :
@@ -119,12 +93,7 @@ ipra_subst recentred [subst_sum,subst_recentredData]
 theorem recentred_body_at (weight argument : PTm 2) (i M y l : PTm n) :
     Γ ⊢[PRAAx] inst2 (recentredBody weight argument) l (recentredData i M y) ≐
       recentredTerm weight argument M y i l := by
-  have tail := snd_pair (Γ := Γ) i (pairT M y)
-  simp only [inst2,recentredBody,recentredData,subst_recentredTerm,subst_fstT,subst_sndT,Syn.subst_var,
-    Matrix.cons_val_zero,Matrix.cons_val_one]
-  ipra_congr (recentredTerm weight argument (var 1) (var 2) (var 0) (var 3) : PTm 4) with
-    [fst_pair i (pairT M y), (congrFst tail).eqTrans (fst_pair M y), (congrSnd tail).eqTrans (snd_pair M y),
-      .eqRefl l]
+  ipra_eval [recentredBody, recentredData, subst_recentredTerm]
 
 /-- One summand of `r_i`, for `i ≥ h`, is at most `(B+1)/2^(7h)`. -/
 private theorem recentred_term (weight argument : PTm 2) (M d I y B h i l : PTm n)
@@ -189,15 +158,7 @@ ipra_subst tailValue [subst_sum,subst_tailData]
 
 theorem tail_body_at (weight argument : PTm 2) (h v d M y j : PTm n) :
     Γ ⊢[PRAAx] inst2 (tailBody weight argument) j (tailData h v d M y) ≐ tailTerm weight argument M d y v (h+j) := by
-  have t1 := snd_pair (Γ := Γ) h (pairT v (pairT d (pairT M y)))
-  have t2 := (congrSnd t1).eqTrans (snd_pair (Γ := Γ) v (pairT d (pairT M y)))
-  have t3 := (congrSnd t2).eqTrans (snd_pair (Γ := Γ) d (pairT M y))
-  simp only [inst2,tailBody,tailData,subst_tailTerm,PTm.subst_add,subst_fstT,subst_sndT,Syn.subst_var,
-    Matrix.cons_val_zero,Matrix.cons_val_one]
-  ipra_congr (tailTerm weight argument (var 3) (var 2) (var 4) (var 1) (var 0+var 5) : PTm 6) with
-    [fst_pair h (pairT v (pairT d (pairT M y))), (congrFst t1).eqTrans (fst_pair v (pairT d (pairT M y))),
-      (congrFst t2).eqTrans (fst_pair d (pairT M y)), (congrFst t3).eqTrans (fst_pair M y),
-      (congrSnd t3).eqTrans (snd_pair M y), .eqRefl j]
+  ipra_eval [tailBody, tailData, subst_tailTerm]
 
 private theorem tail_term (weight argument : PTm 2) (M d I y B h v j : PTm n)
     (low : Γ ⊢[PRAAx] columnCaps weight argument M (succ I) y (B+one) (num 5))

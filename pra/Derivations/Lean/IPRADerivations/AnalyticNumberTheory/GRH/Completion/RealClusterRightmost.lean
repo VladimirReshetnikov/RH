@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianRealComparison
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RealClusterTest
 import IPRADerivations.Analysis.Optimization.RationalArgmin
 
@@ -42,14 +43,13 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open RationalSupMetric (numeratorOf denominatorOf)
 open RationalArgmin (rationalLE rationalLE_congr selected subst_selected)
-open GaussianRationalMetric (qsub qnegative bounded distanceBounded)
+open GaussianRationalMetric (qsub bounded distanceBounded)
 open GaussianRationalLowerBounds (lower)
 open GaussianRationalRootLogDerivative (rootSum)
-open GaussianPositiveRealArithmetic (sign positive numerator sign_congr)
+open GaussianPositiveRealArithmetic (sign positive)
 open RealSignTest (modelAt)
-open GaussianReciprocalSign (numerator_value difference_sign)
+open GaussianReciprocalSign (difference_sign)
 open RealClusterCone (realPositive inCone realWithin sign_of_positive)
 open RealClusterDominance (allLeft)
 open RealClusterTest (real_sign_cluster_left)
@@ -87,23 +87,7 @@ theorem rightmost_point (R K i : PTm n) (hi : Γ ⊢[PRAAx] le i K) :
             (RationalArgmin.selected_minimal keyF K i R hi))))
       (RationalArgmin.eq_le (RationalArithmetic.recode_equal (fstT (entry R (rightmost R K))))))
 
-/-- `re (x − r) ≥ 0` gives `re r ≤ re x`. -/
-theorem order_of_difference_sign (x r : PTm n) (h : Γ ⊢[PRAAx] sign (fstT (qsub x r))) :
-    Γ ⊢[PRAAx] rationalLE (fstT r) (fstT x) := by
-  have rep := ZT.toZ_eq (RationalRepresentations.represents_add (Γ := Γ) (fstT x)
-    (RationalArithmetic.negative (fstT r)) _ _ _ _
-    (RationalRepresentations.represents_self (fstT x)) (RationalArithmetic.negative_value (fstT r)))
-  apply RationalArgmin.of_zle
-  apply PolynomialBisection.zle_scale_cancel
-    (c := denominatorOf (RationalArithmetic.add (fstT x) (RationalArithmetic.negative (fstT r))))
-    (RationalArgmin.denominator_positive _)
-  refine zle_of_toZ (numerator (RationalArithmetic.add (fstT x)
-    (RationalArithmetic.negative (fstT r))) * (denominatorOf (fstT x) * denominatorOf (fstT r))) ?_
-  simp only [ZT.toZ_add, ZT.toZ_mul, ZT.toZ_neg, ZT.toZ_ofNat] at rep ⊢
-  ipra_simps
-  linear_combination -rep - (𝔞 (denominatorOf (fstT x)) * 𝔞 (denominatorOf (fstT r))) *
-    numerator_value _ (sign_congr ((fst_pair _ _).eqTrans (RationalAlgebra.add_congr (.eqRefl (fstT x))
-      (fst_pair _ _ : Γ ⊢[PRAAx] fstT (qnegative r) ≐ RationalArithmetic.negative (fstT r)))) h)
+export GaussianRealComparison (order_of_difference_sign)
 
 /-- **Every root is to the left of a point to the right of the rightmost root.** -/
 theorem all_left_of_rightmost (R N K x : PTm n) (hN : Γ ⊢[PRAAx] le N (succ K))

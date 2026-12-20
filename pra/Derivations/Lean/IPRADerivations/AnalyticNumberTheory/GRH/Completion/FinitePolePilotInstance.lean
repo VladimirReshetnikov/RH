@@ -32,7 +32,6 @@ open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit unit_positive subst_unit bounded_radius_mono)
 open GaussianDominantPairAlgebra (radiusPoint subst_radiusPoint)
 open GaussianRationalDistanceOrder (distance_radius_mono_same)
-open GaussianRationalFiniteSum (sum)
 open GaussianRationalHorner (evaluate qadd qmul positive_product)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalReciprocal (bound_congr bounded_product power)
@@ -45,11 +44,9 @@ open FinitePolePilotTail (argumentFloor)
 open PrimeRemainderLaplaceCauchyDiskCaps (canonicalCoefficients)
 open PrimeRemainderLaplaceCoefficientBuffer (buffer buffer_length coefficient_canonical evaluate_at subst_buffer)
 open PrimeRemainderPositiveLaplaceDisk (diskBody diskData disk_body_at subst_diskData)
-open PrimeRemainderPositiveLaplaceMoments (matrix)
 open PrimeRemainderTwoRadiusChain (clock)
 open PrimeRemainderTwoRadiusPropagation (inputPrecision)
 open PrimeRemainderTwoRadiusSum (decayingRows decaying_sum)
-open RationalArgmin (rationalLE)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

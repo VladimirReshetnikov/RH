@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderPositiveLaplaceMoments
+import IPRADerivations.Analysis.Exponential.FiniteSeries.GaussianFiniteLaplaceMoments
 import IPRADerivations.Analysis.Euler.Integration.Incomplete.IntegerValues.GaussianEulerIncompleteFactorialDenominator
 import IPRADerivations.Analysis.Exponential.PositiveAxis.FiniteEstimates.GaussianPositiveExponentialOrder
 
@@ -22,7 +22,7 @@ open GaussianRationalFubini (columnSumBody column_sum_at)
 open GaussianRationalHorner (qadd qzero)
 open GaussianRationalMetric (comparison_of_cleared)
 open GaussianRationalSyntheticBounds (add_monotone)
-open PrimeRemainderPositiveLaplaceMoments (matrix shiftedPrefix moment_cutoff_order shifted_prefix_as_moments)
+open GaussianFiniteLaplaceMoments (matrix shiftedPrefix moment_cutoff_order shifted_prefix_as_moments)
 open RationalArgmin (rationalLE rationalLE_congr transitive)
 open RationalGaussianRealPart (real_add)
 

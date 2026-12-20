@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderDyadicLaplaceLogNode
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderPositiveLaplaceExponentialRepresentative
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderPositiveLaplaceMoments
+import IPRADerivations.Analysis.Exponential.FiniteSeries.GaussianFiniteLaplaceMoments
 
 /-! A literal positive Laplace quadrature at dyadic cutoff nodes.
 The dyadic panel width and logarithmic Jacobian give the factor 1/a

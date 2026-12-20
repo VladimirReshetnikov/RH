@@ -2,7 +2,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourInitialLevel
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourInitialDiskPoint
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourQueryStages
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourListLengths
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourMellinModel
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourQuerySeed
 
 /-! Choose the real split stage after the initial demand is known.
 The cost of rounding the resulting root sums is linear in that stage.
@@ -42,7 +42,7 @@ def ceiling (q d J t : PTm n) := t+budget q d J zero+num 120
 def floor (q d J t F : PTm n) := RHContourInitialLevel.floor q (factor q d J F*ceiling q d J t)
 
 ipra_subst stage
-ipra_subst amount
+ipra_subst amount [RHContourQuerySeed.subst_regular]
 ipra_subst factor
 ipra_subst ceiling
 ipra_subst floor

@@ -31,39 +31,18 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderLaplaceCoeffici
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceEquality (agree sequence_equal)
-open GaussianRationalFiniteSum (termsEqual subst_termsEqual term_equal_at)
-open GaussianRationalFubini (column subst_column columnBody)
-open GaussianRationalSyntheticDivision (qmul_congr)
-open GaussianScalarExponentialDiagonal (coefficient_congr)
-open PrimeRemainderPositiveLaplaceMoments (entry subst_entry matrix)
+open GaussianRationalFiniteSum (termsEqual subst_termsEqual)
+open GaussianRationalFubini (column subst_column)
+open GaussianFiniteLaplaceMoments (entry matrix)
 open PrimeRemainderLaplaceCoefficientBuffer (data subst_data coefficientBody buffer)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem matrix_at (weight argument : PTm 2) (i k x : PTm n) :
-    inst3 (matrix weight argument) i k x = entry weight argument i k x := by
-  simp only [matrix, inst3, subst_entry, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
+    inst3 (matrix weight argument) i k x = entry weight argument i k x :=
+  GaussianFiniteLaplaceMoments.matrix_entry weight argument i k x
 
-/-- The entry depends only on the values of the weight and of the argument at the node. -/
-theorem entry_equal (w' a' w a : PTm 2) (i k x y : PTm n)
-    (hw : Γ ⊢[PRAAx] inst2 w' i x ≐ inst2 w i y) (ha : Γ ⊢[PRAAx] inst2 a' i x ≐ inst2 a i y) :
-    Γ ⊢[PRAAx] entry w' a' i k x ≐ entry w a i k y :=
-  qmul_congr hw (coefficient_congr ha (.eqRefl k))
-
-/-- **The moment depends only on the values of the weights and of the arguments on the node
-range.** -/
-theorem column_equal (w' a' w a : PTm 2) (j N x y : PTm n)
-    (hw : Γ ⊢[PRAAx] termsEqual w' w N x y) (ha : Γ ⊢[PRAAx] termsEqual a' a N x y) :
-    Γ ⊢[PRAAx] column (matrix w' a') j N x ≐ column (matrix w a) j N y := by
-  refine GaussianRationalFiniteSum.sum_congr_bounded _ _ N _ _ ?_
-  unfold termsEqual; ipra_enter [hi] with [hw, ha] using [subst_termsEqual, subst_pairT]
-  refine (congrInst3 (matrix w' a') (.eqRefl (var 0 : PTm (n+1))) (fst_pair _ _)
-    (snd_pair _ _)).eqTrans (.eqTrans ?_ (congrInst3 (matrix w a) (.eqRefl (var 0 : PTm (n+1)))
-      (fst_pair _ _) (snd_pair _ _)).eqSymm)
-  rw [matrix_at, matrix_at]
-  exact entry_equal w' a' w a (var 0 : PTm (n+1)) _ _ _ (term_equal_at _ _ _ _ _ (var 0) hw hi)
-    (term_equal_at _ _ _ _ _ (var 0) ha hi)
+export GaussianFiniteLaplaceMoments (entry_equal column_equal)
 
 /-- The body of the buffer at the index `j`: the moment of the exponent `d ∸ j`. -/
 theorem body_at (weight argument : PTm 2) (d N x j : PTm n) :

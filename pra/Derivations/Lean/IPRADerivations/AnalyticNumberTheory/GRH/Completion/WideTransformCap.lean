@@ -82,7 +82,7 @@ open PrimeRemainderLaplaceCauchyMomentCaps (estimates estimatesAt cauchy_caps_fr
 open PrimeRemainderLaplaceCoefficientBuffer (buffer buffer_length coefficient_at evaluate_at subst_buffer)
 open PrimeRemainderPositiveLaplaceCauchyPayment (cauchy_at)
 open PrimeRemainderPositiveLaplaceDisk (positive_moment disk_body_at)
-open PrimeRemainderPositiveLaplaceMoments (matrix entry subst_entry shiftedPrefix shifted_prefix_as_moments)
+open GaussianFiniteLaplaceMoments (matrix entry matrix_entry shiftedPrefix shifted_prefix_as_moments)
 open PrimeRemainderPositiveLaplaceTail (positive_self_radius)
 open PrimeRemainderTwoRadiusSum (decayingRows decaying_sum)
 open RationalArgmin (rationalLE rationalLE_congr transitive)
@@ -148,11 +148,6 @@ theorem quarter_cap_of_rows (weight argument : PTm 2) (N d x C B P j : PTm n)
     (quarter_term_cap B P j (by ipra_le! with [hj, hP]))
 
 /-! ### Rotated moments are dominated by the positive moments -/
-
-private theorem matrix_entry (weight argument : PTm 2) (i j x : PTm n) :
-    inst3 (matrix weight argument) i j x = entry weight argument i j x := by
-  simp only [matrix,inst3,subst_entry,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,
-    Matrix.head_cons,Matrix.tail_cons]
 
 private theorem times_unit (z c : PTm n) (hz : Γ ⊢[PRAAx] bounded z one one) (hc : Γ ⊢[PRAAx] boundBy c c) :
     Γ ⊢[PRAAx] boundBy (qmul z c) c :=

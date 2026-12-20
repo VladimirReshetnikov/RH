@@ -1,90 +1,35 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.KernelExpLog
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.WeightedSums.KernelNodesWeighted
 
-/-!
-# Real slacks: from absolute errors and a lower bound to a relative comparison
+/-! # Real slacks and relative errors
 
-Notation as in `KernelNodesWeighted`: `relative a b w ε` is `|a - b| ≤ ε w` on the real axis (both
-slacks `b + ε w - a`, `a + ε w - b` are nonnegative reals). Write `e_s = 1/2^s`
-(`radiusPoint one (unit s)`), `A/B = radiusPoint A B`.
-
-Proved here, as object derivations for free terms:
-
-* `slack_radius`: a nonnegative canonical real `T` with `|T| ≤ A/B` satisfies `A/B - T ≥ 0`
-  (the generalisation of `NodeArgumentsSlack.slack_of_bounded` from `1/L` to `A/B`);
-* `two_sided`: if `a - b` is real and `|a - b| ≤ A/B`, then `A/B - (a - b) ≥ 0` and
-  `A/B - (b - a) ≥ 0` (split on the sign of `a - b`);
-* `relative_of_absolute`: `w ≥ 0`, `w - 1/Θ ≥ 0`, `a - wZ` real and `|a - wZ| ≤ 1/(2^s Θ)` give
-  `relative a (wZ) w e_s` (the absolute error is paid by the lower bound of the weight);
-* `lower_of_product`: `w ≥ 0`, `Z` real with `|Z| ≤ B`, `|w₀ - wZ| ≤ 1/4`, `|w₀ - 1| ≤ 1/4`
-  (both differences real) give `w - 1/(2B) ≥ 0`.
-
-The two identities behind the last two items are checked on common representations
-(`relative_identities`, `lower_identity`).
-
-Not proved here: nothing beyond the displayed hypotheses of each theorem.
--/
+A real difference of norm at most `A/B` lies between `-A/B` and `A/B`.
+A lower bound on the weight turns such an absolute error into a
+relative error. Approximate product identities supply one useful
+lower bound. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1600000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.WindowLogSlack
+namespace LeanProofs.IPRA.Analysis.WindowLogSlack
 
 open_ipra
-open LeanProofs.IPRA.Analysis
-open RationalSupMetric (numeratorOf denominatorOf)
+open RationalSupMetric (numeratorOf)
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_represents)
-open GaussianPositiveExponentialTermBound (actual_positive_fraction)
-open GaussianPositiveRealArithmetic (positive positive_congr sign_congr positive_add positive_multiply
-  positive_from_representation natural_representation)
-open GaussianRationalHorner (qzero qadd qmul canonical represents represents_congr represents_rescale)
-open GaussianRationalMetric (qsub qnegative bounded distanceBounded qsub_canonical qsub_represents
-  bounded_to_cleared)
-open GaussianRationalSyntheticDivision (rescale_to qadd_congr qsub_congr qone)
+open GaussianDominantPairAlgebra (radiusPoint radiusNumerator)
+open GaussianPositiveRadiusBound (positive_radius)
+open GaussianPositiveRealArithmetic (positive positive_congr sign_congr positive_add positive_multiply)
+open GaussianRationalHorner (qzero qadd qmul canonical)
+open GaussianRationalMetric (qsub qnegative bounded distanceBounded qsub_canonical)
+open GaussianRationalSyntheticDivision (qadd_congr qsub_congr qone)
 open GaussianRationalDistanceOrder (reversed_difference distance_symmetric)
-open GaussianRootAlgebra (equal_of_values re_sub im_sub re_scale im_scale)
-open RationalGaussianEmbedding (axis native axis_negative axis_congr)
+open RationalGaussianEmbedding (axis axis_negative axis_congr)
 open KernelNodesWeighted (relative sign_negative)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-! ### One-sided and two-sided slacks of a norm bound -/
 
-/-- `T ≥ 0` and `|T| ≤ A/B` give `A/B - T ≥ 0`. -/
-theorem slack_radius (T A B : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hc : Γ ⊢[PRAAx] canonical T)
-    (hT : Γ ⊢[PRAAx] positive T) (hb : Γ ⊢[PRAAx] bounded T A B) :
-    Γ ⊢[PRAAx] positive (qsub (radiusPoint A B) T) := by
-  let r := fstT T
-  let N := GaussianPositiveRealArithmetic.numerator r
-  let D := denominatorOf r
-  have hD : Γ ⊢[PRAAx] le one D := RationalArgmin.denominator_positive r
-  have rep : Γ ⊢[PRAAx] represents T (native (ZT.ofNat N)) D :=
-    represents_congr (RationalGaussianEmbedding.canonical_axis_roundtrip T hc hT.andE₁)
-      (GaussianRootAlgebra.equal_of_code (.eqRefl _)) (.eqRefl _)
-      (RationalGaussianEmbedding.embed_from_representation r (ZT.ofNat N) D (natural_representation r hT.andE₂))
-  have hn : Γ ⊢[PRAAx] ComplexLogarithmRemainder.normSq (native (ZT.ofNat N)) ≐ N*N := by
-    apply deriveNat
-    simp only [native, ComplexLogarithmRemainder.normSq_code, ZT.toZ_ofNat]
-    ipra_simps
-    ring
-  have hle : Γ ⊢[PRAAx] le (B*N) (A*D) := Common.le_of_sq_le
-    (le_congr ((congrMul (.eqRefl _) hn).eqTrans (by ipra_ring)) (by ipra_ring)
-      (bounded_to_cleared T _ D A B hD hB rep hb))
-  have hE : Γ ⊢[PRAAx] le one (B*D) := by ipra_pos
-  have e := natEq (eq_add_of_le hle)
-  refine positive_from_representation _ (monus (A*D) (B*N)) (B*D) (qsub_canonical _ _) hE
-    (represents_congr (.eqRefl _) ?_ (.eqRefl _)
-      (qsub_represents _ _ _ _ _ hE
-        (represents_rescale _ _ _ _ (radius_represents A B hB))
-        (rescale_to _ _ _ _ _ rep (mul_comm D B))))
-  apply equal_of_values
-  · simp only [re_sub, re_scale, radiusNumerator, native, ComplexLogarithmRemainder.eval_re_code, ZT.toZ_ofNat]
-    simp only [Q.mk_add, Q.mk_mul, map_add, map_mul] at e
-    try ipra_simps
-    linear_combination e
-  · simp only [im_sub, im_scale, radiusNumerator, native, ComplexLogarithmRemainder.eval_im_code, ZT.toZ_ofNat]
-    ipra_simps
-    ring
+export GaussianPositiveRadiusBound (slack_radius)
 
 /-- `a - b` real and `|a - b| ≤ A/B` give `A/B - (a - b) ≥ 0` and `A/B - (b - a) ≥ 0`. -/
 theorem two_sided (a b A B : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hax : Γ ⊢[PRAAx] axis (qsub a b))
@@ -93,7 +38,7 @@ theorem two_sided (a b A B : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hax : Γ ⊢[
   let X := qsub a b
   let Y := qsub b a
   let r := radiusPoint A B
-  have hr : Γ ⊢[PRAAx] positive r := actual_positive_fraction A B hB
+  have hr : Γ ⊢[PRAAx] positive r := positive_radius A B hB
   have rX : Γ ⊢[PRAAx] qnegative X ≐ Y := reversed_difference a b
   have rY : Γ ⊢[PRAAx] qnegative Y ≐ X := reversed_difference b a
   ipra_rcases le_total (numeratorOf (fstT X)).neg (numeratorOf (fstT X)).pos as hpos | hneg with *
@@ -127,7 +72,7 @@ theorem relative_of_absolute (a w Z s Θ : PTm n) (hΘ : Γ ⊢[PRAAx] le one Θ
     (hd : Γ ⊢[PRAAx] distanceBounded a (qmul w Z) one (unit s*Θ)) :
     Γ ⊢[PRAAx] relative a (qmul w Z) w (radiusPoint one (unit s)) := by
   have slacks := two_sided a (qmul w Z) one (unit s*Θ) (by ipra_pos : Γ ⊢[PRAAx] le one (unit s*Θ)) hax hd
-  have tail := positive_multiply _ _ (actual_positive_fraction one (unit s) (unit_positive s)) hlow
+  have tail := positive_multiply _ _ (positive_radius one (unit s) (unit_positive s)) hlow
   have ids := relative_identities a w Z s Θ hΘ
   exact .andI (positive_congr ids.andE₁.eqSymm (positive_add _ _ slacks.andE₁ tail))
     (positive_congr ids.andE₂.eqSymm (positive_add _ _ slacks.andE₂ tail))
@@ -152,7 +97,7 @@ theorem lower_of_product (w w0 Z B : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hw : 
     Γ ⊢[PRAAx] positive (qsub w (radiusPoint one (two*B))) := by
   have h4 : Γ ⊢[PRAAx] le one (num 4) := by ipra_le 3
   have z0 : Γ ⊢[PRAAx] qsub Z qzero ≐ Z := GaussianRationalReconstruction.qsub_zero_right Z hZc
-  exact positive_congr (lower_identity w w0 Z B hB).eqSymm (positive_multiply _ _ (actual_positive_fraction one B hB)
+  exact positive_congr (lower_identity w w0 Z B hB).eqSymm (positive_multiply _ _ (positive_radius one B hB)
     (positive_add _ _ (positive_add _ _ (positive_multiply _ _ hw (positive_congr (qsub_congr (.eqRefl _) z0)
       (two_sided Z qzero B one (le_refl one) (axis_congr z0.eqSymm hZa)
         (GaussianRationalReciprocal.bound_congr z0.eqSymm (.eqRefl _) (.eqRefl _) hZ)).andE₁))
@@ -164,4 +109,4 @@ theorem lower_of_product (w w0 Z B : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hw : 
 #print axioms relative_of_absolute
 #print axioms lower_of_product
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.WindowLogSlack
+end LeanProofs.IPRA.Analysis.WindowLogSlack

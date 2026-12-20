@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.KernelExpWeights
-import IPRADerivations.Core.InductTactics
+import IPRADerivations.Analysis.Exponential.Polynomials.GaussianScalarExponentialAxis
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.WeightedSums.NodeArgumentsSlack
 import IPRADerivations.Analysis.Exponential.Estimates.Lipschitz.GaussianRationalUniformExponentialLipschitz
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.GaussianRationalFiniteSumAxis
 import IPRADerivations.Analysis.Exponential.Names.Identities.GaussianExponentialAddition
@@ -50,102 +51,37 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.KernelExpLog
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open RationalSupMetric (numeratorOf)
 open GaussianCoefficientNameBounds (unit unit_positive subst_unit bounded_radius_mono)
 open GaussianDominantPairAlgebra (radiusPoint radius_bounded)
 open GaussianPositiveExponentialTermBound (actual_positive_fraction)
-open GaussianPositiveRealArithmetic (positive sign positive_congr sign_congr positive_add positive_multiply
-  positive_inverse_factorial)
-open GaussianRationalHorner (qadd qmul canonical represents qadd_represents qmul_represents qadd_canonical
-  qmul_canonical canonical_unique represents_congr represents_rescale positive_product)
-open GaussianRationalMetric (qsub qnegative bounded distanceBounded qsub_canonical qsub_represents)
-open GaussianRationalL1 (rawDen raw_den_positive raw_represents)
-open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qsub_congr rescale_to)
-open GaussianRationalReciprocal (bound_congr bounded_product power subst_power)
-open GaussianRationalDistanceOrder (distance_symmetric reversed_difference)
+open GaussianPositiveRealArithmetic (positive_inverse_factorial)
+open GaussianRationalHorner (qmul qmul_canonical positive_product)
+open GaussianRationalMetric (qsub bounded distanceBounded)
+open GaussianRationalSyntheticDivision (qsub_congr)
+open GaussianRationalReciprocal (bound_congr bounded_product)
+open GaussianRationalDistanceOrder (distance_symmetric)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianReciprocalHorner (qmul_associative)
-open GaussianRootAlgebra (equal_of_values re_add im_add re_sub im_sub re_mul im_mul re_scale im_scale)
 open GaussianRationalPolynomialExponential (scalarBody scalar_body_at)
 open GaussianRationalFiniteSumAxis (rowAxes sum_axis)
 open GaussianRationalUniformExponentialLipschitz (scalar_sum_lipschitz)
 open GaussianExponentialAddition (unit_near_bound)
-open RationalGaussianEmbedding (axis subst_axis axis_add axis_negative axis_multiply axis_congr axis_one)
+open RationalGaussianEmbedding (axis subst_axis axis_add axis_negative axis_multiply)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid nodeNum nodeDen meshScale argument argumentBody argument_body_at)
 open PrimeRemainderDyadicLaplaceLogNode (logPoint log_positive log_against_name)
 open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 open ChartRecentringCoefficients (qsub_mul_right)
 open KernelNodesTerm (halfPoint)
 open KernelNodesIdentity (truncatedExp)
-open KernelNodesWeighted (relative relative_congr sign_negative)
-open NodeArgumentsSlack (slack_of_bounded half_precision slack_left)
 open NodeArgumentsHarmonic (halfBounded)
 open KernelExpWeights (shiftComparison stepNumerator stepShift stepDenominator windowShift)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)
 
-/-! ### A two-sided replacement inside a relative bound -/
-
-theorem slack_right_from (a w E E' e A W X Y Z D : PTm n) (hD : Γ ⊢[PRAAx] le one D)
-    (ha : Γ ⊢[PRAAx] represents a A D) (hw : Γ ⊢[PRAAx] represents w W D)
-    (hE : Γ ⊢[PRAAx] represents E X D) (hE' : Γ ⊢[PRAAx] represents E' Y D)
-    (he : Γ ⊢[PRAAx] represents e Z D) :
-    Γ ⊢[PRAAx] qsub (qadd a (qmul (qadd e e) w)) (qmul w E) ≐
-      qadd (qsub (qadd a (qmul e w)) (qmul w E')) (qmul w (qsub e (qsub E E'))) := by
-  ipra_gauss_eq with [hD, ha, hw, hE, hE', he]
-
-/-- `a + 2e w - wE = (a + e w - wE') + w (e - (E - E'))`. -/
-theorem slack_right_close (a w E E' e : PTm n) :
-    Γ ⊢[PRAAx] qsub (qadd a (qmul (qadd e e) w)) (qmul w E) ≐
-      qadd (qsub (qadd a (qmul e w)) (qmul w E')) (qmul w (qsub e (qsub E E'))) := by
-  ipra_gauss_eq
-
-/-- `|a - w E'| ≤ w/2^(s+1)`, `w ≥ 0`, `E' - E` real with `|E' - E| ≤ 1/2^(s+1)` give
-`|a - w E| ≤ w/2^s` (two-sided, on the real axis). -/
-theorem relative_of_close (a w E E' s : PTm n) (hw : Γ ⊢[PRAAx] positive w)
-    (row : Γ ⊢[PRAAx] relative a (qmul w E') w (radiusPoint one (unit (succ s))))
-    (hax : Γ ⊢[PRAAx] axis (qsub E' E))
-    (hb : Γ ⊢[PRAAx] distanceBounded E' E one (unit (succ s))) :
-    Γ ⊢[PRAAx] relative a (qmul w E) w (radiusPoint one (unit s)) := by
-  let e := radiusPoint one (unit (succ s))
-  let X := qsub E' E
-  let Y := qsub E E'
-  have hU : Γ ⊢[PRAAx] le one (unit (succ s)) := unit_positive _
-  have he : Γ ⊢[PRAAx] positive e := actual_positive_fraction one _ hU
-  have rX : Γ ⊢[PRAAx] qnegative X ≐ Y := reversed_difference E' E
-  have rY : Γ ⊢[PRAAx] qnegative Y ≐ X := reversed_difference E E'
-  have hbY : Γ ⊢[PRAAx] distanceBounded E E' one (unit (succ s)) := distance_symmetric E' E one _ hU hb
-  have slacks : Γ ⊢[PRAAx] positive (qsub e X) ⋏ positive (qsub e Y) := by
-    ipra_cases le_total (numeratorOf (fstT X)).neg (numeratorOf (fstT X)).pos as [hle, hge]
-        with [hax, hU, he, rX, rY, hb, hbY]
-    · have hX : _ ⊢[PRAAx] positive X := .andI hax hle
-      exact .andI (slack_of_bounded X _ hU (qsub_canonical _ _) hX hb)
-        (positive_congr (qadd_congr (.eqRefl _) rY.eqSymm) (positive_add _ _ he hX))
-    · have axY := axis_congr rX (axis_negative _ hax)
-      have sY := sign_congr ((fst_pair _ _).eqSymm.eqTrans (congrFst rX)) (sign_negative _ hge)
-      have hY : _ ⊢[PRAAx] positive Y := .andI axY sY
-      exact .andI (positive_congr (qadd_congr (.eqRefl _) rX.eqSymm) (positive_add _ _ he hY))
-        (slack_of_bounded Y _ hU (qsub_canonical _ _) hY hbY)
-  have left : Γ ⊢[PRAAx] positive (qsub (qadd (qmul w E) (qmul (qadd e e) w)) a) :=
-    positive_congr (slack_left a w E E' e).eqSymm (positive_add _ _ row.andE₁ (positive_multiply _ _ hw slacks.andE₁))
-  have right : Γ ⊢[PRAAx] positive (qsub (qadd a (qmul (qadd e e) w)) (qmul w E)) :=
-    positive_congr (slack_right_close a w E E' e).eqSymm
-      (positive_add _ _ row.andE₂ (positive_multiply _ _ hw slacks.andE₂))
-  exact relative_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) (half_precision s).eqSymm (.andI left right)
+export NodeArgumentsSlack (relative_of_close)
+export GaussianScalarExponentialAxis (power_axis)
 
 /-! ### Real truncated exponentials -/
-
-theorem power_axis (q k : PTm n) (hq : Γ ⊢[PRAAx] axis q) : Γ ⊢[PRAAx] axis (power q k) := by
-  let x := Syn.shift q
-  let Δ := Γ.map Fm.shift
-  let motive : Fm PTm (n+1) := axis (power x (var 0))
-  have hx : Δ ⊢[PRAAx] axis x := by simpa [Fm.shift,Syn.shift,x,Δ] using hq.shift
-  have all : Γ ⊢[PRAAx] .all motive := by
-    ipra_qfind (by simp [motive,axis,RationalArgmin.rationalEq]) [motive, x, subst_axis, subst_power]
-    · exact axis_congr (GaussianRationalReciprocal.power_zero q).eqSymm axis_one
-    · exact axis_congr (GaussianRationalReciprocal.power_succ x (var 0)).eqSymm (axis_multiply _ _ Prf.hyp0 hx.wk)
-  ipra_simpa_inst [motive,x,subst_axis,subst_power] using all.allE k
 
 /-- The truncated exponential of a real rational is real. -/
 theorem exp_axis (h K : PTm n) (hh : Γ ⊢[PRAAx] axis h) : Γ ⊢[PRAAx] axis (truncatedExp h K) := by

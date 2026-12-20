@@ -16,7 +16,7 @@ open RationalArithmetic (represents)
 open RationalArgmin (rationalLE)
 open GaussianPositiveRealArithmetic (positive)
 open PolynomialBisection (zle_scale_cancel)
-open RationalSupMetric (numeratorOf)
+open RationalSupMetric (numeratorOf denominatorOf)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -29,9 +29,9 @@ theorem change_read {q r D : PTm n} {a b : ZT n}
     (h : Γ ⊢[PRAAx] reads q a D) : Γ ⊢[PRAAx] reads r b D :=
   scalar_congr (congrFst e) (ZT.derive v) (.eqRefl _) h
 
-theorem compare (q r D : PTm n) (a b : ZT n) (hd : Γ ⊢[PRAAx] le one D)
+theorem compare_sign (q r D : PTm n) (a b : ZT n) (hd : Γ ⊢[PRAAx] le one D)
     (ha : Γ ⊢[PRAAx] reads q a D) (hb : Γ ⊢[PRAAx] reads r b D)
-    (h : Γ ⊢[PRAAx] positive (qsub q r)) :
+    (h : Γ ⊢[PRAAx] GaussianPositiveRealArithmetic.sign (fstT (qsub q r))) :
     Γ ⊢[PRAAx] zle b a := by
   let c := fstT (qsub q r)
   have neg : Γ ⊢[PRAAx] reads (GaussianRationalMetric.qnegative r) (-b) D :=
@@ -39,7 +39,7 @@ theorem compare (q r D : PTm n) (a b : ZT n) (hd : Γ ⊢[PRAAx] le one D)
       (RationalRepresentations.represents_negative _ _ _ hb)
   have value : Γ ⊢[PRAAx] RationalArithmetic.represents c (a + -b) D :=
     scalar_congr (fst_pair _ _).eqSymm (ZT.derive rfl) (.eqRefl _) (scalar_add_same _ _ _ _ _ hd ha neg)
-  have sign : Γ ⊢[PRAAx] le (numeratorOf c).neg (numeratorOf c).pos := h.andE₂
+  have sign : Γ ⊢[PRAAx] le (numeratorOf c).neg (numeratorOf c).pos := h
   have e := ZT.toZ_eq value
   apply zle_scale_cancel (RationalArgmin.denominator_positive c)
   apply zle_of_toZ (monus (numeratorOf c).pos (numeratorOf c).neg*D)
@@ -48,6 +48,27 @@ theorem compare (q r D : PTm n) (a b : ZT n) (hd : Γ ⊢[PRAAx] le one D)
   simp only [ZT.toZ,Q.mk_mul,Q.mk_add,
     map_mul,map_add] at e p ⊢
   linear_combination -e - Groth.ι (Q.mk Γ D)*p
+
+theorem compare (q r D : PTm n) (a b : ZT n) (hd : Γ ⊢[PRAAx] le one D)
+    (ha : Γ ⊢[PRAAx] reads q a D) (hb : Γ ⊢[PRAAx] reads r b D)
+    (h : Γ ⊢[PRAAx] positive (qsub q r)) :
+    Γ ⊢[PRAAx] zle b a :=
+  compare_sign q r D a b hd ha hb h.andE₂
+
+/-- The real coordinates are ordered whenever the real part of the difference
+is nonnegative. The imaginary coordinates may be arbitrary. -/
+theorem order_of_difference_sign (x r : PTm n)
+    (h : Γ ⊢[PRAAx] GaussianPositiveRealArithmetic.sign (fstT (qsub x r))) :
+    Γ ⊢[PRAAx] rationalLE (fstT r) (fstT x) := by
+  let D := denominatorOf (fstT x)
+  let E := denominatorOf (fstT r)
+  have hd := RationalArgmin.denominator_positive (Γ := Γ) (fstT x)
+  have he := RationalArgmin.denominator_positive (Γ := Γ) (fstT r)
+  apply RationalArgmin.of_zle
+  exact compare_sign x r (D*E) _ _ (Common.one_le_mul _ _ hd he)
+    (scalar_rescale _ _ _ E (RationalRepresentations.represents_self (fstT x)))
+    (scalar_congr (.eqRefl _) (ZT.derive rfl) (mul_comm E D)
+      (scalar_rescale _ _ _ D (RationalRepresentations.represents_self (fstT r)))) h
 
 /-- Rescale the signed reading of a natural numerator. -/
 theorem scale (q a E F : PTm n) (h : Γ ⊢[PRAAx] reads q (ZT.ofNat a) E) :
@@ -73,6 +94,7 @@ theorem transfer (A B q r a b E F G : PTm n)
   exact le_congr (by ipra_ring) (by ipra_ring) u
 
 #print axioms compare
+#print axioms order_of_difference_sign
 #print axioms transfer
 
 end LeanProofs.IPRA.Analysis.GaussianRealComparison

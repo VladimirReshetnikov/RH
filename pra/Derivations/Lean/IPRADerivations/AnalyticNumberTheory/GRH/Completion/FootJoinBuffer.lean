@@ -17,7 +17,7 @@ open LeanProofs.IPRA.Foundations.SequenceEquality (agree sequence_equal)
 open GaussianRationalFiniteSum (sum_canonical)
 open GaussianRationalFubini (column)
 open GaussianRationalHorner (canonical_congr)
-open PrimeRemainderPositiveLaplaceMoments (matrix)
+open GaussianFiniteLaplaceMoments (matrix)
 open PrimeRemainderLaplaceCoefficientBuffer (data subst_data coefficientBody buffer subst_buffer
   buffer_length)
 open PrimeRemainderLaplaceCoefficientBufferEquality (body_at)

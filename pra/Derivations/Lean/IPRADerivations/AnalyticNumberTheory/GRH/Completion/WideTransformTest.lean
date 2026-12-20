@@ -62,7 +62,7 @@ open FinitePolePilotTransfer (coefficientRows subst_coefficientRows chartOverlap
 open OffAxisTest (phasedWeight phased_weight_at germTest testLevel)
 open PrimeRemainderLaplaceCauchyDiskCaps (canonicalCoefficients subst_canonicalCoefficients)
 open PrimeRemainderLaplaceCoefficientBuffer (buffer_length)
-open PrimeRemainderPositiveLaplaceMoments (shiftedPrefix shifted_entry)
+open GaussianFiniteLaplaceMoments (shiftedPrefix shifted_entry)
 open WideTransformCap (rotated_value_one subst_phaseBounds)
 open WideTransformPair (stepDemand)
 open WideTransformChain (pairStageBody pairInputs pairObservation chain_exit)

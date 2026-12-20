@@ -1,3 +1,4 @@
+import IPRADerivations.Core.SpecializeTactic
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourPrefixExtension
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourRowBound
 
@@ -23,7 +24,7 @@ open PrimeRemainderMellinDirichletPrefix (panels)
 open RHContourMellinSlacks (slacks)
 open RHContourMellinWindow (weight logNode data subst_weight subst_data subst_nodeDen)
 open RHContourPrefixExtension (covered prefix_eq log_eq)
-open RHContourRealMagnitude (magnitude)
+open GaussianRealMagnitude (magnitude)
 open RHContourRealShares (read shares)
 open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 open WindowBridgeSum (prefix_body_at)

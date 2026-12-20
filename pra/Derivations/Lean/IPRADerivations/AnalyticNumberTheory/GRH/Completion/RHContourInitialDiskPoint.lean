@@ -1,7 +1,9 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourInitialRound
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.PoleSumChart
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourInitialVariation
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourRealCentre
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourRightAtomBound
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.KernelNodesTerm
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 
 /-! Exact coordinates and root clearance on the initial real chart.
 The disk and its rounded image each use at most half the clearance
@@ -21,23 +23,21 @@ open GaussianDominantPairAlgebra (radiusPoint radius_congr)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_triangle_same
   distance_radius_mono)
 open GaussianRationalHorner (qmul qadd)
-open GaussianRationalLowerBounds (lower lower_congr)
-open GaussianRationalLowerWithError (lower_after_error)
+open GaussianRationalLowerBounds (lower_congr)
 open GaussianRationalMetric (bounded distanceBounded qsub)
-open GaussianRationalReciprocal (bound_congr bounded_product_one_left qone)
+open GaussianRationalReciprocal (bound_congr bounded_product_one_left)
 open GaussianRationalSyntheticDivision (qsub_congr)
-open KernelNodesTerm (radius_rescale)
-open PoleSumChart (polarApart)
-open PrincipalRawPoleSample (lower_weaken)
+open GaussianNaturalFraction (radius_rescale)
+open GaussianRationalLowerOrder (lower_mono)
 open QuadraticRightBoxGrid (centeredVertex)
 open RHContourInitialChart (s exact_vertex)
-open RHContourInitialRootChange (translate)
+open GaussianRootSumBounds (shifted)
 open RHContourInitialRound (column row rounded_vertex)
 open RHContourInitialVariation (apart rate)
-open RHContourRealCentre (point direction denominator index direction_bound)
+open RHContourRealCentre (point direction denominator direction_bound)
 open RHContourRealPath (start scale scale_positive)
 open RHContourRightAtomBound (shifted_point_lower_one)
-open TubeMarksNodes (factorsApart subst_factorsApart factor_at)
+open TubeMarksNodes (factorsApart)
 open WeightedContourRH (chartOrigin)
 open WeightedContourTables (chartPoint)
 
@@ -71,16 +71,6 @@ theorem chart_at (J W E D v : PTm n) (hW : Γ ⊢[PRAAx] le one W)
   refine Prf.eqTrans ?_ (qsub_congr base (.eqRefl _))
   ipra_gauss_eq using [chartPoint,exactPoint,direction]
 
-private theorem shifted (R c z F : PTm n) (hF : Γ ⊢[PRAAx] le one F)
-    (far : Γ ⊢[PRAAx] factorsApart R c one F)
-    (near : Γ ⊢[PRAAx] distanceBounded c z one (two*F)) :
-    Γ ⊢[PRAAx] factorsApart R z one (two*F) := by
-  ipra_enter [hi] with [hF,far,near] using [subst_factorsApart]
-  have h := Common.one_le_mul _ _ Common.one_le_two hF
-  exact lower_after_error _ _ _ _ _ (le_refl _) h
-    (lower_weaken _ _ _ _ _ h hF (by ipra_le!) (factor_at _ _ _ _ _ far hi))
-    (translate _ _ _ _ _ near)
-
 private theorem separated (Ru Rt r c z F a b j : PTm n)
     (hF : Γ ⊢[PRAAx] le one F) (hb : Γ ⊢[PRAAx] le one b)
     (left : Γ ⊢[PRAAx] le (two*b) a)
@@ -93,9 +83,9 @@ private theorem separated (Ru Rt r c z F a b j : PTm n)
   have far₁ := shifted_point_lower_one a b j (b*one) hb left
   exact .andI (shifted Ru c z F hF hu near) (.andI (shifted Rt c z F hF ht near)
     (.andI (lower_congr read.eqSymm (.eqRefl _) (.eqRefl _)
-      (lower_weaken _ _ _ _ _ h (le_refl _) (by ipra_le! with [h]) far₀))
+      (lower_mono _ _ _ _ _ (le_refl _) h (by ipra_le! with [h]) far₀))
       (lower_congr (qsub_congr read.eqSymm (.eqRefl _)) (.eqRefl _) (.eqRefl _)
-        (lower_weaken _ _ _ _ _ h (le_refl _) (by ipra_le! with [h]) far₁))))
+        (lower_mono _ _ _ _ _ (le_refl _) h (by ipra_le! with [h]) far₁))))
 
 theorem coordinates (J W E D v R Ru Rt F m : PTm n)
     (hW : Γ ⊢[PRAAx] le two W) (hE : Γ ⊢[PRAAx] le one E) (hD : Γ ⊢[PRAAx] le one D)

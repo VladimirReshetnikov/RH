@@ -67,7 +67,7 @@ open GaussianRootSchedule (binaryLength binary_length_correct)
 open RationalArgmin (rationalLE rationalLE_congr transitive)
 open PrimeRemainderLaplaceCoefficientBuffer (buffer subst_buffer evaluate_at)
 open PrimeRemainderPositiveLaplaceDisk (disk_prefix_cap)
-open PrimeRemainderPositiveLaplaceMoments (shiftedBody shiftedPrefix shifted_entry positive_prefix_order)
+open GaussianFiniteLaplaceMoments (shiftedBody shiftedPrefix shifted_entry positive_prefix_order)
 open FinitePolePilotTail (nodeBody nodeData argumentFloor subst_argumentFloor tail_distance
   positive_terms_mono)
 open FinitePolePilotDisk (innerAgreement node_cap)

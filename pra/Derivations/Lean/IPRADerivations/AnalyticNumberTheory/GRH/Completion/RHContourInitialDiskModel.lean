@@ -1,3 +1,5 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourInitialDeterminant
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourRealModelReference
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourInitialDiskPoint
 
 /-! At every point of the initial disk the prime quadrature may use

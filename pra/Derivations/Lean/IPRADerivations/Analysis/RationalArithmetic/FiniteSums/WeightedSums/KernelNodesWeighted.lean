@@ -1,41 +1,26 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.ChartRecentringCoefficients
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianRealComparison
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianPositiveAxisBound
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianReciprocalSign
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianPositiveRadiusBound
 import IPRADerivations.Core.LogicTactics
 
-/-!
-# A weighted finite sum-distance lemma on the real axis
+/-! # Weighted sums of two-sided errors on the real axis
 
-For real Gaussian rationals `a, b`, a nonnegative real weight `w` and a nonnegative real `ε`, write
-
-  `relative a b w ε`:   `a ≤ b + ε w`  and  `b ≤ a + ε w`,   i.e.  `|a - b| ≤ ε w`,
-
-stated as the positivity (`GaussianPositiveRealArithmetic.positive`: on the real axis and
-nonnegative) of the two slacks `b + ε w - a` and `a + ε w - b`.
-
-Proved here, as object derivations for free terms:
-
-* `sum_relative` (the weighted version of `GaussianRationalRiemannRefinement.sum_distance`): if
-  `relative (f_i) (g_i) (u_i) ε` for every `i < N`, then
-  `relative (∑_{i<N} f_i) (∑_{i<N} g_i) (∑_{i<N} u_i) ε`: a sum of differences is bounded by the
-  sum of the weights times the uniform relative error;
-* `relative_scale`: `relative a b w ε` and `μ ≥ 0` give `relative (a μ) (b μ) (w μ) ε`;
-* `relative_distance`: `relative a b w ε` with `X = ε w` nonnegative real and `|X| ≤ K/L` gives the
-  Euclidean distance bound `distanceBounded a b K L`, i.e. `|a - b| ≤ K/L`.
-
-The last step splits on the sign of `a - b`: in either case `|a - b| ≤ X` follows from one slack
-and the identity `X = (a - b) + (b + X - a)`, and `GaussianPositiveAxisBound.bounded_iff_scalar_le`
-converts the real order on the nonnegative axis into the norm bound.
-
-Not proved here: nothing beyond the displayed hypotheses of each theorem.
--/
+Each term lies within a common tolerance times its nonnegative weight.
+The same estimate holds for the sums, and a bound on the weighted
+tolerance gives a Euclidean distance bound. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1600000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.KernelNodesWeighted
+namespace LeanProofs.IPRA.Analysis.KernelNodesWeighted
 
 open_ipra
-open LeanProofs.IPRA.Analysis
-open RationalSupMetric (numeratorOf denominatorOf)
+open RationalSupMetric (numeratorOf)
+open GaussianPositiveRadiusBound (positive_self_radius)
+open GaussianPositiveRadiusFiniteSum (boundBy)
+open GaussianRationalReciprocal (bound_congr)
 open GaussianPositiveRealArithmetic (positive sign positive_congr sign_congr positive_add positive_multiply
   positive_zero subst_positive)
 open GaussianRationalHorner (qadd qmul qzero canonical subst_qadd subst_qmul)
@@ -45,7 +30,6 @@ open GaussianRationalFiniteSum (sum)
 open RationalGaussianEmbedding (axis axis_add axis_negative axis_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)
 
 /-! ### The relative bound -/
 
@@ -132,44 +116,15 @@ theorem split (a b X : PTm n) (hXc : Γ ⊢[PRAAx] canonical X) :
 /-- `X - (b + X - a) = a - b`. -/
 theorem difference (a b X : PTm n) : Γ ⊢[PRAAx] qsub X (qsub (qadd b X) a) ≐ qsub a b := by ipra_gauss_eq
 
-theorem split_from_representations (a b X A B U E : PTm n) (_hE : Γ ⊢[PRAAx] le one E)
-    (_ha : Γ ⊢[PRAAx] GaussianRationalHorner.represents a A E)
-    (_hb : Γ ⊢[PRAAx] GaussianRationalHorner.represents b B E)
-    (_hX : Γ ⊢[PRAAx] GaussianRationalHorner.represents X U E) (hXc : Γ ⊢[PRAAx] canonical X) :
-    Γ ⊢[PRAAx] X ≐ qadd (qsub a b) (qsub (qadd b X) a) :=
-  split a b X hXc
-
-theorem difference_from_representations (a b X A B U E : PTm n) (_hE : Γ ⊢[PRAAx] le one E)
-    (_ha : Γ ⊢[PRAAx] GaussianRationalHorner.represents a A E)
-    (_hb : Γ ⊢[PRAAx] GaussianRationalHorner.represents b B E)
-    (_hX : Γ ⊢[PRAAx] GaussianRationalHorner.represents X U E) :
-    Γ ⊢[PRAAx] qsub X (qsub (qadd b X) a) ≐ qsub a b :=
-  difference a b X
-
-/-- The negative of a rational with nonpositive numerator has nonnegative numerator. -/
-theorem sign_negative (c : PTm n) (h : Γ ⊢[PRAAx] le (numeratorOf c).pos (numeratorOf c).neg) :
-    Γ ⊢[PRAAx] sign (RationalArithmetic.negative c) := by
-  have r := RationalArithmetic.negative_value (Γ := Γ) c
-  have e := natEq (eq_add_of_le h)
-  have r' : Γ ⊢[PRAAx] RationalArithmetic.represents (RationalArithmetic.negative c)
-      (ZT.ofNat (monus (numeratorOf c).neg (numeratorOf c).pos)) (denominatorOf c) := by
-    apply GaussianRationalHorner.scalar_congr (.eqRefl _) _ (.eqRefl _) r
-    apply ZT.derive
-    simp only [ZT.toZ_neg,ZT.toZ_ofNat]
-    simp only [ZT.toZ]
-    ipra_simps
-    linear_combination e
-  exact GaussianRationalL1.nonnegative_of_representation _ _ _ (RationalArgmin.denominator_positive c) r'
+export GaussianReciprocalSign (sign_negative)
 
 /-- One side: if `a - b ≥ 0` and `b + X - a ≥ 0` then `|a - b| ≤ |X|`. -/
 theorem one_side (a b X K L : PTm n) (hL : Γ ⊢[PRAAx] le one L) (hX : Γ ⊢[PRAAx] positive X)
     (hXc : Γ ⊢[PRAAx] canonical X) (hb : Γ ⊢[PRAAx] bounded X K L)
     (hP : Γ ⊢[PRAAx] positive (qsub (qadd b X) a)) (hD : Γ ⊢[PRAAx] positive (qsub a b)) :
     Γ ⊢[PRAAx] bounded (qsub a b) K L := by
-  have real := (congrFst (split a b X hXc)).eqTrans (RationalGaussianRealPart.real_add (qsub a b) (qsub (qadd b X) a))
-  have le2 := RationalArgmin.rationalLE_congr (.eqRefl _) real.eqSymm
-    (GaussianPositiveExponentialProduct.scalar_le_add (fstT (qsub a b)) (fstT (qsub (qadd b X) a))
-      (qsub_canonical a b).andE₂.andE₁ hP.andE₂)
+  have slack : Γ ⊢[PRAAx] positive (qsub X (qsub a b)) := positive_congr (by ipra_gauss_eq) hP
+  have le2 := GaussianRealComparison.order_of_difference_sign X (qsub a b) slack.andE₂
   exact (GaussianPositiveAxisBound.bounded_iff_scalar_le (qsub a b) K L (qsub_canonical a b) hD hL).iffMpr
     (RationalArgmin.transitive le2 ((GaussianPositiveAxisBound.bounded_iff_scalar_le X K L hXc hX hL).iffMp hb))
 
@@ -189,8 +144,26 @@ theorem relative_distance (a b X K L : PTm n) (hL : Γ ⊢[PRAAx] le one L) (hX 
         (.andI (axis_congr rev (axis_negative _ axD))
           (sign_congr ((fst_pair _ _).eqSymm.eqTrans (congrFst rev)) (sign_negative _ hneg))))
 
+/-- A real upper and lower bound give both weighted and numerical norm bounds. -/
+theorem from_slacks (w r W b : PTm n)
+    (hb : Γ ⊢[PRAAx] le one b) (cw : Γ ⊢[PRAAx] canonical w)
+    (pr : Γ ⊢[PRAAx] positive r) (cr : Γ ⊢[PRAAx] canonical r)
+    (hr : Γ ⊢[PRAAx] bounded r W b)
+    (upper : Γ ⊢[PRAAx] positive (qsub r w)) (lower : Γ ⊢[PRAAx] positive (qadd r w)) :
+    Γ ⊢[PRAAx] boundBy w r ⋏ bounded w W b := by
+  have hp : Γ ⊢[PRAAx] positive (qsub (qadd qzero r) w) :=
+    positive_congr (by ipra_gauss_eq) upper
+  have hq : Γ ⊢[PRAAx] positive (qsub (qadd w r) qzero) :=
+    positive_congr (by ipra_gauss_eq) lower
+  have e := GaussianRationalReconstruction.qsub_zero_right w cw
+  have guard := relative_distance w qzero r _ _ (RationalArgmin.denominator_positive (fstT r))
+    pr cr (positive_self_radius r pr cr).andE₂ hp hq
+  exact .andI (.andI pr (bound_congr e (.eqRefl _) (.eqRefl _) guard))
+    (bound_congr e (.eqRefl _) (.eqRefl _) (relative_distance w qzero r W b hb pr cr hr hp hq))
+
+#print axioms from_slacks
 #print axioms sum_relative
 #print axioms relative_scale
 #print axioms relative_distance
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.KernelNodesWeighted
+end LeanProofs.IPRA.Analysis.KernelNodesWeighted

@@ -1,5 +1,6 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.ChartRecentringCoefficients
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.KernelNodesIdentity
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.KernelNodesWeighted
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.WeightedSums.KernelNodesWeighted
 
 /-!
 # The coefficient recentring from a per-node kernel comparison
@@ -51,7 +52,7 @@ open GaussianRationalMetric (bounded distanceBounded qsub)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalFubini (column columnBody column_entry)
 open GaussianScalarExponentialDiagonal (coefficient)
-open PrimeRemainderPositiveLaplaceMoments (matrix)
+open GaussianFiniteLaplaceMoments (matrix)
 open WideCapTruncation (recentred)
 open ChartRecentringCoefficients (coefficientRecentring)
 open KernelNodesTerm (halfPoint)

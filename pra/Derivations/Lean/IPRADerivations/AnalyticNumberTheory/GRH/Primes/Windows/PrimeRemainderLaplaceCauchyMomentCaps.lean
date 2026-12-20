@@ -25,7 +25,7 @@ open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalSyntheticDivision (qadd_congr)
 open PrimeRemainderPositiveLaplaceCauchyPayment (cauchyCaps)
 open PrimeRemainderPositiveLaplaceDisk (positive_moment)
-open PrimeRemainderPositiveLaplaceMoments (matrix)
+open GaussianFiniteLaplaceMoments (matrix)
 open RationalArgmin (rationalLE rationalLE_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

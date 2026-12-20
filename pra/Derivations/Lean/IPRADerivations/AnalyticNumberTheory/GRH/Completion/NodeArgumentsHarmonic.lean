@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.ActualScheduleFamily
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SlackScheduleProgram
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.KernelNodesTerm
+import IPRADerivations.Analysis.Polynomials.Translation.KernelNodesTerm
 import IPRADerivations.Core.LogicTactics
 import IPRADerivations.Foundations.PowerTactics
 

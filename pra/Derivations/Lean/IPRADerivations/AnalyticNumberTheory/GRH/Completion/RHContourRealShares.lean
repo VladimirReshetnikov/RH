@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourRealMagnitude
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianRealMagnitude
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourMellinSlacks
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.FarRightLinks
 
 /-! Use the absolute value of the signed Mellin weight itself as
@@ -24,12 +25,12 @@ open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalTravelScaling (inverse_radius)
 open GaussianReciprocalHorner (qmul_one_right)
 open PrimeRemainderDyadicLaplaceLogNode (log_positive)
-open PrimeRemainderDyadicLaplaceQuadrature (Grid nodeNum nodeDen)
-open PrimeRemainderMellinPrimeRows (normalizedPrefix panelMass source_mass_positive)
+open PrimeRemainderDyadicLaplaceQuadrature (Grid nodeDen)
+open PrimeRemainderMellinPrimeRows (normalizedPrefix source_mass_positive)
 open PrimeRemainderPositiveLaplaceExponentialRepresentative (sample_positive)
 open RHContourMellinSlacks (slacks)
 open RHContourMellinWindow (weight weightBody weight_at data subst_data subst_weight subst_nodeDen)
-open RHContourRealMagnitude (magnitude subst_magnitude nonnegative unchanged)
+open GaussianRealMagnitude (magnitude subst_magnitude nonnegative unchanged)
 open RationalGaussianEmbedding (axis axis_congr axis_negative axis_add axis_multiply subst_axis)
 open StandardGaussianFiniteFolds (naturalPoint)
 open WindowBridgeSum (prefix_body_at)
@@ -103,7 +104,7 @@ private theorem compare_row (r w R b : PTm n) (e : Γ ⊢[PRAAx] r ≐ magnitude
     (bound : Γ ⊢[PRAAx] bounded w R b) :
     Γ ⊢[PRAAx] positive r ⋏ canonical r ⋏ bounded r R b ⋏ positive (qsub r w) ⋏ positive (qadd r w) := by
   ipra_rw [e]
-  exact RHContourRealMagnitude.slacks w R b hb hw cw bound
+  exact GaussianRealMagnitude.slacks w R b hb hw cw bound
 
 theorem comparisons (N x p C E K κ f R : PTm n) (hK : Γ ⊢[PRAAx] axis K)
     (hκ : Γ ⊢[PRAAx] axis κ) (hf : Γ ⊢[PRAAx] axis (reciprocal f))

@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.VerticalMassFormat
+import IPRADerivations.Analysis.FiniteOperations.FiniteSums.GaussianPositiveRadiusSumDistance
+import IPRADerivations.Analysis.Integration.Partitions.GaussianRationalPanelTailDistance
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.VerticalTurnArguments
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.VerticalWindowFamily
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.WideCapCoefficients
@@ -64,18 +65,18 @@ open GaussianPositiveRadiusFiniteSum (boundBy rowBounds sum_bound)
 open GaussianPositiveRadiusSumDistance (scaled_bound)
 open GaussianPositiveRealArithmetic (positive positive_multiply positiveTerms subst_positiveTerms
   positive_term)
-open GaussianRationalFiniteSum (sum multiplyBody multiply_body_at sum_multiply sum_canonical)
+open GaussianRationalFiniteSum (sum multiplyBody multiply_body_at sum_multiply)
 open GaussianRationalFubini (column columnBody column_entry)
 open GaussianRationalHorner (qmul qmul_canonical)
 open GaussianRationalMetric (bounded subst_bounded)
 open GaussianRationalPolynomialExponential (scalarSum)
 open GaussianRationalReciprocal (power bound_congr bounded_product bounded_power)
-open GaussianRationalSyntheticDivision (qone qmul_congr)
-open GaussianScalarExponentialDiagonal (coefficient_congr coefficient_zero)
+open GaussianRationalSyntheticDivision (qmul_congr)
+open GaussianScalarExponentialDiagonal (coefficient_congr)
 open GaussianScalarExponentialScaling (scaled_term)
 open GaussianUniformFiniteSumBound (summandsBounded subst_summandsBounded summand_bound_at)
 open PrimeRemainderLaplaceCoefficientBuffer (buffer coefficient_at)
-open PrimeRemainderPositiveLaplaceMoments (matrix entry subst_entry)
+open GaussianFiniteLaplaceMoments (matrix entry matrix_entry)
 open PrimeRemainderPositiveLaplaceTail (positive_self_radius)
 open AnchorGermOverlap (anchorDegree subst_anchorDegree)
 open WideTransformCharts (lift lift_eq)
@@ -83,15 +84,10 @@ open WideCapCoefficients (columnCaps caps_at)
 open VerticalWindowFamily (verticalWeight vertical_weight_at)
 open VerticalDominationPower (step_power_three)
 open VerticalDominationRows (subst_imaginaryTerms imaginary_term_at)
-open VerticalDominationCentre (dominated_radius)
+open GaussianRationalPanelTailDistance (dominated_bound)
 open VerticalTurnArguments (turnedTerms subst_turnedTerms turned_term_at turned_imaginary_positive)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem matrix_entry (weight argument : PTm 2) (i j x : PTm n) :
-    inst3 (matrix weight argument) i j x = entry weight argument i j x := by
-  simp only [matrix,inst3,subst_entry,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,
-    Matrix.head_cons,Matrix.tail_cons]
 
 /-- The entry of a column body, as an entry of the matrix. -/
 private theorem column_body_entry (weight argument : PTm 2) (i j x : PTm n) :
@@ -204,9 +200,8 @@ theorem vertical_column_bound (W a b : PTm 2) (Kp : PTm 1) (N j t x v R q A D : 
     Γ ⊢[PRAAx] bounded (column (matrix (verticalWeight W a Kp) (lift a)) j N (pairT t x))
       (num 3*A) (unit j*D) :=
   have hj : Γ ⊢[PRAAx] le one (unit j) := unit_positive j
-  dominated_radius _ _ _ _
+  dominated_bound _ _ _ _ (by ipra_pos)
     (vertical_column_dominated W a b Kp N j t x v R q hR hK ht posW posB turned hv hU rowsA)
-    (qmul_canonical _ _) (by ipra_pos)
     (bounded_product _ _ (num 3) (unit j) A D hj hD (radius_bounded (num 3) (unit j) hj) cap)
 
 /-- **The coefficients of the vertical chart of degree `d`**: from the table `m_j ≤ A/2^j`,
@@ -231,19 +226,12 @@ theorem vertical_coefficient_cap (W a b : PTm 2) (Kp : PTm 1) (N d j t x v R q A
 
 /-! ### The moment of degree zero -/
 
-/-- The entry of degree zero is the weight: `W_i·(b_i^0/0!) ≐ 1·W_i`. -/
-theorem zero_entry (W b : PTm 2) (i x : PTm n) :
-    Γ ⊢[PRAAx] entry W b i zero x ≐ qmul qone (inst2 W i x) :=
-  (qmul_congr (.eqRefl _) (coefficient_zero _)).eqTrans (by ipra_gauss_eq)
+export GaussianFiniteLaplaceMoments (zero_entry)
 
-/-- **The moment of degree zero is the sum of the weights.** -/
+/-- The moment of degree zero is the sum of the weights. -/
 theorem zero_moment (W b : PTm 2) (N x : PTm n) :
-    Γ ⊢[PRAAx] column (matrix W b) zero N x ≐ sum W N x := by
-  refine Prf.eqTrans ?_ (by ipra_gauss_eq with [sum_canonical W N x] :
-    Γ ⊢[PRAAx] qmul qone (sum W N x) ≐ sum W N x)
-  ipra_qsum_congr [hi]
-  rw [matrix_entry]
-  exact zero_entry W b (var 0) (Syn.shift x)
+    Γ ⊢[PRAAx] column (matrix W b) zero N x ≐ sum W N x :=
+  GaussianFiniteLaplaceMoments.zeroth_column_mass W b N x
 
 /-- The table of the real moments bounds the sum of the weights: `|Σ_{i<N} W_i(x)| ≤ A`. -/
 theorem weights_sum_cap (W b : PTm 2) (N d x A : PTm n)

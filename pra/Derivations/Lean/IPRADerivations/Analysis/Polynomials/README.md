@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **783 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive polynomial algebra and complex root finding (including the Fundamental Theorem of Algebra in iPRA): coefficients, companion matrices, determinants, division, elimination, evaluation, Horner, interpolation, products, root finding, special polynomials, Taylor estimates, translation, and valuations.
+This directory contains **787 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive polynomial algebra and complex root finding (including the Fundamental Theorem of Algebra in iPRA): coefficients, companion matrices, determinants, division, elimination, evaluation, Horner, interpolation, products, root finding, special polynomials, Taylor estimates, translation, and valuations.
 
 [Integer coefficients](Products/RationalIntegerCoefficients.lean) are preserved by convolution and Horner evaluation.
 [Integral buffers](Products/RationalIntegralBuffers.lean) reuse the
@@ -88,6 +88,12 @@ bounds signed valuations of a monic norm. An [index bound](CompanionMatrices/Rat
 allows a fixed loss in the power basis by testing a higher power and
 using [integer rounding](../../Foundations/SignedRounding.lean).
 
+The [binomial weights](Translation/ChartWeights.lean) for the substitution
+`z = (4 + v)/8` give [monomial coefficients](Translation/ChartRecentringBinomial.lean)
+and [translated exponential coefficients](Translation/KernelNodesTerm.lean).
+[Root sum estimates](RootFinding/Reconstruction/RootProducts/GaussianRootSumBounds.lean)
+bound the change in a sum of reciprocals when the argument moves away from the roots.
+
 ## Subdirectories
 
 | Subdirectory | Lean files | Focus |
@@ -105,10 +111,10 @@ using [integer rounding](../../Foundations/SignedRounding.lean).
 | `Interpolation/` | 6 | Lagrange cardinal polynomials and [interpolation at roots of unity](Interpolation/RootsOfUnitySampling.lean). |
 | `Products/` | 117 | [Apply a rational matrix to addressed polynomials](Products/RationalAddressFilling.lean) with [separate local weights](Products/RationalWeightedChange.lean). [Solve for polynomial duals by rational elimination](Products/RationalPolynomialDualSolver.lean). [Form the rational coefficient system](Products/RationalPolynomialSystem.lean) and [assemble weighted monomials](Products/RationalPolynomialAssembly.lean). [Bound a rectangular polynomial dual at approximate roots](Products/RationalPolynomialDual.lean). Coefficient convolution, [weighted sums of products](Products/RationalConvolutionLinear.lean), [rescaling weights](Products/RationalWeightScaling.lean), [prime-integral combinations](Products/RationalWeightedPolynomial.lean), linear factors, and polynomial powers. |
 | `Representation/` | 15 | Polynomial representations and Gaussian embeddings. |
-| `RootFinding/` | 157 | Adequacy, deflation, residual descent, dominant terms, Fundamental Theorem of Algebra (trajectory & root names), and reconstruction. |
+| `RootFinding/` | 158 | Adequacy, deflation, residual descent, dominant terms, Fundamental Theorem of Algebra (trajectory & root names), and reconstruction. |
 | `SpecialPolynomials/` | 4 | Chebyshev and other classical special polynomials. |
 | `Taylor/` | 12 | Gaussian-rational Taylor bounds and weighted tails. |
-| `Translation/` | 8 | Polynomial shift/translation identities. |
+| `Translation/` | 11 | Polynomial shift/translation identities. |
 | `Valuations/` | 85 | [Select twists from the line hypotheses](Valuations/CyclotomicLine/Selection.lean). [Choose the initial torsion point](Valuations/CyclotomicLine/Source.lean). [Choose simultaneous twists with a prescribed error](Valuations/CyclotomicTwists/Selection.lean). [Control the twisted group ring determinants together](Valuations/CyclotomicMultivariate/GroupNorm.lean). [Read the twisted group ring evaluation](Valuations/CyclotomicMultivariate/GroupRing.lean). [Evaluate a twist and control its powers](Valuations/CyclotomicMultivariate/TwistGenerators.lean). [Sum the distances of generator powers from the identity](Valuations/CyclotomicMultivariate/Generators.lean). [Choose one tuple for all positive powers through a bound](Valuations/CyclotomicMultivariate/Uniform.lean). [Read the resulting determinant bounds](Valuations/CyclotomicMultivariate/Norm.lean). [Evaluate the family at one tuple of roots](Valuations/CyclotomicMultivariate/Evaluation.lean). [Choose roots successively with a common valuation bound](Valuations/CyclotomicMultivariate/Iteration.lean). [Update a single cyclotomic coordinate](Valuations/CyclotomicMultivariate/Update.lean). [Bound the normalized determinant valuations at the selected powers](Valuations/CyclotomicPowers/Norm.lean). [Select one root simultaneously for several powers](Valuations/CyclotomicPowers/Specialization.lean). [Control a common prefix for powers of a single root](Valuations/CyclotomicPowers/Rows.lean). [Read the specialized costs as normalized determinant valuations](Valuations/CyclotomicAverage/Norm.lean). [Move from different initial points to one root](Valuations/CyclotomicAverage/OldPoint.lean). [Specialize a whole family at one root of unity](Valuations/CyclotomicAverage/Specialization.lean). [Choose one level for a family of Gauss profiles](Valuations/TropicalProduct/Level.lean). [Sum the clipped valuations over the full grid](Valuations/CyclotomicAverage/Iteration.lean). [Clip valuations](Valuations/ClippedValue.lean), [sum losses on both sides](Valuations/SymmetricLoss.lean) and [select a pivot on the cyclotomic grid](Valuations/CyclotomicAverage/Pivot.lean). [Compute the specialization from a matrix polynomial](Valuations/CyclotomicMatrixEvaluation.lean). [Select a cyclotomic node of controlled valuation](Valuations/CyclotomicMatrixSpecialization.lean). [Compare synthetic quotients and consecutive rows in a cyclotomic lattice](Valuations/CyclotomicMatrixComparison.lean). [Choose a specialization by divided differences](Valuations/PrimePowerDividedDifferences.lean). [Bounded search for a prime-power radius](Valuations/PrimePowerGaussSearch.lean). Extended nonnegative rational valuations `ℚ≥0 ∪ {∞}`, finite valuation sums, bounded search, Gauss valuation, Newton polygon slopes, Gauss's Lemma, and $p$-adic specialization. |
 
 ## Catalog and related ledgers

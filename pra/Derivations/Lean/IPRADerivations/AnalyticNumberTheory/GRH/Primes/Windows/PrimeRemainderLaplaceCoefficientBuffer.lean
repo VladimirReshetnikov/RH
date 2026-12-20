@@ -15,13 +15,13 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (sequence sequence_decode seq
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianBalancedRadiusSyntax (coefficient)
 open GaussianBivariatePowerExpansion (evaluate_power_sum)
-open GaussianRationalFiniteSum (sum_canonical sum_congr_bounded)
+open GaussianRationalFiniteSum (sum_canonical)
 open GaussianRationalFubini (column subst_column)
 open GaussianRationalHorner (canonical evaluate)
 open GaussianRationalPowerExpansion (termBody term_body_at)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open PrimeRemainderPositiveLaplaceDisk (diskPrefix diskData disk_body_at subst_diskData)
-open PrimeRemainderPositiveLaplaceMoments (matrix)
+open GaussianFiniteLaplaceMoments (matrix)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

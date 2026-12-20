@@ -50,16 +50,14 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 /-! ### Selection -/
 
 /-- `b·x + (1 ∸ b)·y`. -/
-def select (b x y : PTm n) : PTm n := b*x + monus one b*y
-ipra_subst select
+def select (b x y : PTm n) : PTm n := RationalArithmetic.select b y x
+ipra_subst select [RationalArithmetic.subst_select]
 
 theorem select_one {b : PTm n} (x y : PTm n) (h : Γ ⊢[PRAAx] b ≐ one) : Γ ⊢[PRAAx] select b x y ≐ x :=
-  (congrAdd (congrMul h (.eqRefl x)) (congrMul ((congrMonus (.eqRefl one) h).eqTrans (monus_self one)) (.eqRefl y))).eqTrans
-    (by ipra_ring)
+  RationalArithmetic.select_one b y x h
 
 theorem select_zero {b : PTm n} (x y : PTm n) (h : Γ ⊢[PRAAx] b ≐ zero) : Γ ⊢[PRAAx] select b x y ≐ y :=
-  (congrAdd (congrMul h (.eqRefl x)) (congrMul ((congrMonus (.eqRefl one) h).eqTrans (monus_zero one)) (.eqRefl y))).eqTrans
-    (by ipra_ring)
+  RationalArithmetic.select_zero b y x h
 
 /-! ### Projection to the unit disk -/
 

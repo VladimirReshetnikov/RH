@@ -50,9 +50,9 @@ open GaussianRootSchedule (binaryLength)
 open PrimeRemainderLaplaceCauchyMomentCaps (one_moment_cap)
 open PrimeRemainderLaplaceCoefficientBuffer (buffer coefficient_at)
 open PrimeRemainderPositiveLaplaceCauchyPayment (cauchyAt cauchyCaps)
-open PrimeRemainderPositiveLaplaceMoments (entry matrix shiftedPrefix subst_entry)
+open GaussianFiniteLaplaceMoments (entry matrix shiftedPrefix matrix_entry)
 open PrimeRemainderPositiveLaplaceTail (argumentBounds positive_self_radius)
-open PrimeRemainderTwoRadiusSum (decayingRows decaying_sum)
+open PrimeRemainderTwoRadiusSum (decaying_sum)
 open RationalArgmin (rationalLE)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -68,11 +68,6 @@ theorem weight_at (i x : PTm n) : inst2 weightBody i x = radiusPoint one (unit (
 
 theorem argument_at (i x : PTm n) : inst2 argumentBody i x = radiusPoint i one := by
   simp [inst2,argumentBody,subst_radiusPoint]
-
-private theorem matrix_entry (weight argument : PTm 2) (i k x : PTm n) :
-    inst3 (matrix weight argument) i k x = entry weight argument i k x := by
-  simp only [matrix,inst3,subst_entry,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,
-    Matrix.head_cons,Matrix.tail_cons]
 
 theorem weight_positive (i x : PTm n) : Γ ⊢[PRAAx] positive (inst2 weightBody i x) := by
   rw [weight_at]; exact actual_positive_fraction one _ (unit_positive _)

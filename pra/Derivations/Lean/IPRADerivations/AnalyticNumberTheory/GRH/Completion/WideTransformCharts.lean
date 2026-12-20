@@ -52,7 +52,7 @@ open FinitePolePilotTransfer (coefficientRows subst_coefficientRows rows_at)
 open OffAxisTest (phasedWeight)
 open PrimeRemainderLaplaceCauchyDiskCaps (canonicalCoefficients)
 open PrimeRemainderLaplaceCoefficientBuffer (buffer buffer_length subst_buffer)
-open PrimeRemainderPositiveLaplaceMoments (matrix entry subst_entry)
+open GaussianFiniteLaplaceMoments (matrix entry matrix_entry)
 open WideTransformCap (wide_phase_cap)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -117,11 +117,6 @@ theorem lift_at (f : PTm 2) (i Y : PTm n) : inst2 (lift f) i Y = inst2 f i (sndT
 theorem lift_eq (f : PTm 2) (i t X : PTm n) : Γ ⊢[PRAAx] inst2 (lift f) i (pairT t X) ≐ inst2 f i X := by
   rw [lift_at]
   exact congrInst2 f (.eqRefl _) (snd_pair t X)
-
-private theorem matrix_entry (weight argument : PTm 2) (i j x : PTm n) :
-    inst3 (matrix weight argument) i j x = entry weight argument i j x := by
-  simp only [matrix,inst3,subst_entry,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,
-    Matrix.head_cons,Matrix.tail_cons]
 
 theorem lift_matrix (w a : PTm 2) (i j Y : PTm n) :
     inst3 (matrix (lift w) (lift a)) i j Y = inst3 (matrix w a) i j (sndT Y) := by

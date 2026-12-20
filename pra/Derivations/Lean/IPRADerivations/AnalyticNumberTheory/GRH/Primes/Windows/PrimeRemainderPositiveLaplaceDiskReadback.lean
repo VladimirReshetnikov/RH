@@ -10,7 +10,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderPositiveLaplace
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianRationalFiniteSum (sum sum_congr_bounded multiplyBody multiply_body_at sum_multiply)
+open GaussianRationalFiniteSum (sum multiplyBody multiply_body_at sum_multiply)
 open GaussianRationalFubini (column columnBody columnSumBody column_sum_at column_entry)
 open GaussianRationalHorner (qmul subst_qmul)
 open GaussianRationalPowerAlgebra (commute_nested power_product)
@@ -18,7 +18,7 @@ open GaussianRationalReciprocal (power subst_power)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianScalarExponentialDiagonal (coefficient)
 open PrimeRemainderPositiveLaplaceDisk (diskPrefix diskData diskBody disk_body_at subst_diskData)
-open PrimeRemainderPositiveLaplaceMoments (matrix entry subst_entry shiftedPrefix shifted_prefix_as_moments)
+open GaussianFiniteLaplaceMoments (matrix entry matrix_entry shiftedPrefix shifted_prefix_as_moments)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -38,11 +38,6 @@ private theorem relative_argument_at (argument : PTm 2) (z i x : PTm n) :
     qmul z (inst2 argument i x)
   simp only [subst_qmul,subst_inst2,subst_fstT,subst_sndT,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
   exact qmul_congr (fst_pair _ _) (congrInst2 argument (.eqRefl _) (snd_pair _ _))
-
-private theorem matrix_entry (weight argument : PTm 2) (i j x : PTm n) :
-    inst3 (matrix weight argument) i j x = entry weight argument i j x := by
-  simp only [matrix,inst3,subst_entry,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,
-    Matrix.head_cons,Matrix.tail_cons]
 
 private theorem coefficient_relative (z w r j : PTm n) :
     Γ ⊢[PRAAx] qmul w (coefficient (qmul z r) j) ≐ qmul (power z j) (qmul w (coefficient r j)) := by

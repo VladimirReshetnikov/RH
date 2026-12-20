@@ -1,58 +1,39 @@
 import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRadiusBounds
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.WideCapTruncation
+import IPRADerivations.Analysis.Polynomials.Translation.ChartWeights
 import IPRADerivations.Analysis.Exponential.FiniteSeries.Products.GaussianScalarExponentialDiagonal
-import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianRationalMatrixFiniteSums
+import IPRADerivations.Core.EvalTactics
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.QSumTactics
 
-/-!
-# The powers of the chart point `(4+v)/8` in the chart coordinate
+/-! # The powers of `z = (4 + v)/8` in the coordinate `v`
 
-Notation as in `WideCapTruncation`: `v` is the chart coordinate about the next centre and the
-point of the current chart is `z = (1/8)(8/2 + v) = (4+v)/8` (`chartPoint`, written exactly as in
-`WideCapOverlap.chartRecentring`). The chart weight of the pair `(e,i)` is
+For a Gaussian rational `v` the coefficient of `v^i` in `z^e` is the
+guarded binomial weight `P(e,i) = C(e,i) 4^(e-i) / 8^e`.
 
-  `P(e,i) = C(e,i) 4^(e-i) / 8^e`                                           (`chartWeight`),
-
-with the guarded binomial coefficient, so that `P(e,i) = 0` for `i > e` (`chart_weight_above`).
-These are the weights of `c_e` in the recentred coefficient `r_i` of `WideCapTruncation.recentred`.
-Proved here, as object derivations for free terms:
-
-* `chart_power_exact`: `z^e = ∑_{i ≤ e} P(e,i) v^i` (the binomial theorem in the chart
-  coordinate). It is read off the exponential form of the binomial theorem,
-  `GaussianScalarExponentialDiagonal.diagonal_at_sum`, at `z = v/8 + 1/2`: the summand
-  `e! · (v/8)^i/i! · (1/2)^(e-i)/(e-i)!` is `P(e,i) v^i` because `e! = i! (e-i)! C(e,i)` and
-  `8^e = 8^i 4^(e-i) 2^(e-i)` (`chart_term`);
-* `chart_power`: the same sum over any longer range `i < L` with `e < L`, the extra summands being
-  zero (`row chartMatrix e L v`, a row of the matrix `chartMatrix (e,i,v) = P(e,i) v^i`).
-
-Not proved here: nothing is assumed; the module has no hypotheses beyond the order relations
-displayed in each statement.
+* `chart_power_exact` expands the power through degree `e`. Apply the exponential
+  diagonal identity at `v/8` and `1/2`, then multiply by `e!`. The natural identity
+  `ChartWeights.denominator_factor` gives exactly the required coefficient.
+* `chart_power` extends the row to any length greater than `e`, since the
+  coefficients above the diagonal vanish.
 -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1600000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.ChartRecentringBinomial
+namespace LeanProofs.IPRA.Analysis.ChartRecentringBinomial
 
 open_ipra
-open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.Combinatorics.Vandermonde (gb_above)
-open LeanProofs.IPRA.Combinatorics.Binomial (binom)
-open LeanProofs.IPRA.Combinatorics.BinomialIdentities (binom_eq)
-open LeanProofs.IPRA.Combinatorics.Stirling (gle_of_le)
 open GaussianDominantPairAlgebra (radiusPoint radius_power subst_radiusPoint)
 open GaussianRationalHorner (qadd qmul qzero subst_qmul subst_qadd)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalReciprocal (power subst_power)
 open GaussianRationalPowerAlgebra (power_product)
-open GaussianRationalFiniteSum (multiplyBody)
-open GaussianRationalFubini (row rowBody row_entry)
-open GaussianRationalFiniteProduct (offset_at)
+open GaussianRationalFubini (row)
 open GaussianRationalPolynomialExponential (inverseFactorial factorial_positive)
-open GaussianScalarExponentialDiagonal (coefficient diagonal diagonal_at_sum termBody term_at coefficient_congr)
-open WideCapTruncation (chartNumerator subst_chartNumerator)
+open GaussianScalarExponentialDiagonal (coefficient diagonal diagonal_at_sum term_at coefficient_congr)
+open ChartWeights (chartNumerator subst_chartNumerator denominator_factor)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -79,8 +60,7 @@ def chartMatrix : PTm 3 := qmul (chartWeight (var 0) (var 1)) (power (var 2) (va
 
 theorem chart_matrix_at (e i v : PTm n) :
     inst3 chartMatrix e i v = qmul (chartWeight e i) (power v i) := by
-  simp only [chartMatrix,inst3,subst_qmul,subst_chartWeight,subst_power,Syn.subst_var,Matrix.cons_val_zero,
-    Matrix.cons_val_one,Matrix.cons_val_two,Matrix.head_cons,Matrix.tail_cons]
+  ipra_eval [chartMatrix, subst_qmul, subst_chartWeight, subst_power]
 
 /-- `(1/8)(8/2 + v) = v/8 + 1/2`. -/
 theorem chart_point_split (v : PTm n) :
@@ -111,12 +91,8 @@ theorem chart_scalar (e i : PTm n) (hi : Γ ⊢[PRAAx] le i e) :
   have p8i : Γ ⊢[PRAAx] le one (pw (num 8) i) := by ipra_pow_le
   have p8e : Γ ⊢[PRAAx] le one (pw (num 8) e) := by ipra_pow_le
   have p2k : Γ ⊢[PRAAx] le one (pw two k) := by ipra_pow_le
-  have hC : Γ ⊢[PRAAx] chartNumerator e i ≐ binom e i*pw (num 4) k := by
-    unfold chartNumerator; exact congrMul ((congrMul (gle_of_le hi) (.eqRefl _)).eqTrans (one_mul _)) (.eqRefl _)
-  have h8 : Γ ⊢[PRAAx] pw (num 8) e ≐ pw (num 8) i*(pw (num 4) k*pw two k) := by
-    ipra_pow_eq with [eq_add_of_le hi]
-  ipra_gauss_eq with [fi, fk, p8i, p8e, p2k, Order.pw_one_base (Γ := Γ) i,
-    Order.pw_one_base (Γ := Γ) k, binom_eq hi, hC, h8]
+  ipra_gauss_eq with [fi, fk, p8i, p8e, p2k, pw_base_one (Γ := Γ) i,
+    pw_base_one (Γ := Γ) k, denominator_factor e i hi]
     using [chartWeight, inverseFactorial, radiusPoint, GaussianDominantPairAlgebra.radiusNumerator]
 
 /-- One summand: `e! · ((v/8)^i/i!) · ((1/2)^(e-i)/(e-i)!) = P(e,i) v^i` for `i ≤ e`. -/
@@ -133,21 +109,6 @@ theorem chart_term (e i v : PTm n) (hi : Γ ⊢[PRAAx] le i e) :
 
 /-! ### The binomial theorem in the chart coordinate -/
 
-/-- The data of the scaled diagonal sum. -/
-def chartData (e v : PTm n) : PTm n :=
-  pairT (radiusPoint (fact e) one)
-    (GaussianScalarExponentialDiagonal.data (qmul (radiusPoint one (num 8)) v) (radiusPoint one two) e)
-ipra_subst chartData [subst_radiusPoint,GaussianScalarExponentialDiagonal.subst_data,subst_qmul,fact]
-
-theorem chart_entry (e v i : PTm n) (hi : Γ ⊢[PRAAx] lt i (succ e)) :
-    Γ ⊢[PRAAx] inst2 (multiplyBody termBody) i (chartData e v) ≐
-      inst3 chartMatrix (fstT (pairT e v)) i (sndT (pairT e v)) := by
-  have read : Γ ⊢[PRAAx] inst3 chartMatrix e i v ≐ qmul (chartWeight e i) (power v i) := by
-    rw [chart_matrix_at]; exact .eqRefl _
-  exact (GaussianRationalFiniteSum.multiply_body_at _ _ _ _).eqTrans
-    ((qmul_congr (.eqRefl _) (term_at _ _ _ _)).eqTrans ((chart_term e i v (Common.le_of_lt_succ hi)).eqTrans
-      (read.eqSymm.eqTrans (congrInst3 chartMatrix (fst_pair (Γ := Γ) e v) (.eqRefl i) (snd_pair e v)).eqSymm)))
-
 /-- `z^e = ∑_{i ≤ e} P(e,i) v^i`. -/
 theorem chart_power_exact (e v : PTm n) :
     Γ ⊢[PRAAx] power (chartPoint v) e ≐ row chartMatrix e (succ e) v := by
@@ -156,16 +117,9 @@ theorem chart_power_exact (e v : PTm n) :
     (diagonal_at_sum u w e).eqTrans (coefficient_congr (chart_point_split v).eqSymm (.eqRefl e))
   ipra_rw [(factorial_power (chartPoint v) e).eqSymm, diag.eqSymm]
   ipra_qsum_congr [hi] using [diagonal, R, u, w]
-  exact (GaussianRationalFiniteSum.multiply_body_at termBody _ (var 0) _).eqSymm.eqTrans
-    ((chart_entry (Syn.shift e) (Syn.shift v) (var 0) hi).eqTrans
-      (congrInst3 chartMatrix (fst_pair _ _) (.eqRefl _) (snd_pair _ _)))
-
-theorem chart_zero_entry (e v l : PTm n) :
-    Γ ⊢[PRAAx] inst2 (offB (rowBody chartMatrix)) l (pairT (succ e) (pairT e v)) ≐ inst2 (qzero : PTm 2) l v := by
-  rw [show inst2 (qzero : PTm 2) l v = qzero by simp [inst2,GaussianRationalHorner.subst_qzero]]
-  have right := row_entry (Γ := Γ) chartMatrix e (succ e+l) v; rw [chart_matrix_at] at right
-  exact (offset_at _ _ _ _).eqTrans (right.eqTrans ((qmul_congr (chart_weight_above e _ (le_add_right _ _))
-    (.eqRefl _)).eqTrans (GaussianRationalSyntheticDivision.qmul_zero_left _)))
+  rw [chart_matrix_at]
+  exact (qmul_congr (.eqRefl _) (term_at _ _ _ _)).eqTrans
+    (chart_term _ _ _ (Common.le_of_lt_succ hi))
 
 /-- `z^e = ∑_{i < L} P(e,i) v^i` for every `L > e`. -/
 theorem chart_power (e L v : PTm n) (hL : Γ ⊢[PRAAx] le (succ e) L) :
@@ -179,4 +133,4 @@ theorem chart_power (e L v : PTm n) (hL : Γ ⊢[PRAAx] le (succ e) L) :
 #print axioms chart_power_exact
 #print axioms chart_power
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.ChartRecentringBinomial
+end LeanProofs.IPRA.Analysis.ChartRecentringBinomial

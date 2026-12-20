@@ -21,11 +21,9 @@ open GaussianDominantPairAlgebra (radiusPoint radius_bounded)
 open GaussianEuclideanDistanceName (fraction)
 open GaussianPositiveRadiusFiniteSum (boundBy multiply_bound from_representation)
 open GaussianRationalAxisMajorant (dominates dominates_congr dominated_with_error pad rows sum_bound)
-open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalFiniteSum (sum multiplyBody multiply_body_at sum_multiply)
 open GaussianRationalHorner (qmul)
 open GaussianRationalMetric (bounded qsub)
-open GaussianRationalPolynomialExponential (scalarSum)
 open GaussianRationalPositivePadding (paddedRows paddedData padded_at padded_bound_one)
 open GaussianRationalPowerAlgebra (commute_nested)
 open GaussianRationalReciprocal (bounded_product_one_right bound_congr)
@@ -36,20 +34,14 @@ open PrimeRemainderPositiveLaplaceTail (positive_self_radius)
 open RHContourEnvelope (covers size)
 open RHContourMellinFactor (residual residual_bound)
 open RHContourMellinGrid (ready real_distance)
-open RHContourMellinWindow (weight realKernel logNode realSum scaleData scaled scaled_at
-  polynomial body rowData value evaluation)
+open RHContourMellinWindow
+  (weight realKernel realSum scaleData scaled scaled_at polynomial body rowData evaluation)
 open RationalArgmin (rationalLE)
 open WeightedContourRH (chartOrigin)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} (g : Grid) (μ : PTm 2)
 
-def weights (N x p C E K κ f W y : PTm n) : Fm PTm n :=
-  .all (lt (var 0) (Syn.shift N) ⟶
-    let w := weight g (var 0) (Syn.shift x) (Syn.shift p) (Syn.shift C) (Syn.shift E)
-      (Syn.shift K) (Syn.shift κ) (Syn.shift f)
-    boundBy w (inst2 μ (var 0) (Syn.shift y)) ⋏ bounded w (Syn.shift W) (nodeDen g (Syn.shift x)))
-
-ipra_subst weights [Syn.shift_subst,Syn.subst_shift]
+export RHContourMellinWindow (weights subst_weights)
 
 def majorant := paddedRows (multiplyBody (scaled g μ))
 def padding (x p C E W y m : PTm n) :=

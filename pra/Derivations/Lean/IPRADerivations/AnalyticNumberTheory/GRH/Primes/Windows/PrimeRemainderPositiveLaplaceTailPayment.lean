@@ -21,7 +21,7 @@ open GaussianRationalExponentialTail (cutoff precisionDenominator precision_posi
 open GaussianRationalFiniteSum (sum)
 open GaussianRationalHorner (qmul)
 open GaussianRationalMetric (bounded comparison_of_cleared comparison_to_cleared distanceBounded)
-open PrimeRemainderPositiveLaplaceMoments (shiftedPrefix)
+open GaussianFiniteLaplaceMoments (shiftedPrefix)
 open PrimeRemainderPositiveLaplaceTail (argumentBounds shifted_tail_mass_bound)
 open RationalArgmin (rationalLE rationalLE_congr transitive)
 open RationalSupMetric (denominatorOf)

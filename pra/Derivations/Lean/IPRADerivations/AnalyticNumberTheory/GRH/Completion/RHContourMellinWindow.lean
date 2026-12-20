@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.FiniteOperations.FiniteSums.GaussianPositiveRadiusFiniteSum
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourLaplaceWindow
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.WindowBridgeSum
 
@@ -18,7 +19,8 @@ open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianDominantPairAlgebra (radiusPoint)
 open GaussianRationalFiniteSum (sum sum_index_congr)
 open GaussianRationalHorner (qadd qmul evaluate)
-open GaussianRationalMetric (qsub)
+open GaussianRationalMetric (qsub bounded)
+open GaussianPositiveRadiusFiniteSum (boundBy)
 open GaussianRationalPolynomialExponential (scalarBody)
 open GaussianRationalReciprocal (reciprocal qone)
 open GaussianRationalSyntheticDivision (qmul_congr)
@@ -26,8 +28,7 @@ open PrimeRemainderDyadicLaplaceLogNode (logPoint)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid nodeNum nodeDen meshScale)
 open PrimeRemainderPositiveLaplaceExponentialRepresentative (sample)
 open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
-open WindowBridgeNode (prefixShare)
-open WindowBridgeSum (prefixBody prefix_body_at)
+open WindowBridgeSum (prefixBody)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} (g : Grid)
 
@@ -52,6 +53,15 @@ ipra_subst logNode [meshScale,subst_scalarAt,PrimeRemainderDyadicCutoffBound.mes
   logPoint,PrimeRemainderFractionalHarmonicLog.fractionalLog]
 ipra_subst realKernel
 ipra_subst weight
+
+/-- A positive majorant and a numerical bound on each signed Mellin weight. -/
+def weights (μ : PTm 2) (N x p C E K κ f W y : PTm n) : Fm PTm n :=
+  .all (lt (var 0) (Syn.shift N) ⟶
+    let w := weight g (var 0) (Syn.shift x) (Syn.shift p) (Syn.shift C) (Syn.shift E)
+      (Syn.shift K) (Syn.shift κ) (Syn.shift f)
+    boundBy w (inst2 μ (var 0) (Syn.shift y)) ⋏ bounded w (Syn.shift W) (nodeDen g (Syn.shift x)))
+
+ipra_subst weights [Syn.shift_subst,Syn.subst_shift]
 
 def scaleData (x p C E y : PTm n) := pairT (pairT x p) (pairT (pairT C E) y)
 def data (x p C E K κ f : PTm n) := scaleData x p C E (pairT K (pairT κ f))

@@ -1,36 +1,25 @@
 import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.WideCapTruncation
+import IPRADerivations.Analysis.Polynomials.Translation.ChartWeights
+import IPRADerivations.Analysis.Exponential.FiniteSeries.Products.GaussianScalarExponentialDiagonal
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
 
-/-!
-# One summand of a recentred coefficient at one node
+/-! # Exponential coefficients under the substitution `z = (4 + v)/8`
 
-Notation as in `WideCapTruncation`: the chart weight of the coefficient of degree `j+l` in the
-recentred coefficient of degree `j` is `P(j+l,j) = C(j+l,j) 4^l / 8^(j+l)`
-(`radiusPoint (chartNumerator (j+l) j) (8^(j+l))`), and the Taylor coefficient of the exponential
-at the argument `a` is `a^e / e!` (`GaussianScalarExponentialDiagonal.coefficient a e`). Write
-`a/2` for `halfPoint a`.
+For Gaussian rational `a`, the summand of degree `j + l` contributing
+to the coefficient of `v^j` in `exp(a z)` is
 
-Proved here, as an object derivation for free terms (no hypothesis):
+`(a^(j+l) / (j+l)!) · C(j+l,j) 4^l / 8^(j+l) = (1/8^j) · (a^j / j!) · ((a/2)^l / l!)`.
 
-* `term_identity`: for every Gaussian rational `a` and all `j, l`,
-
-    `(a^(j+l) / (j+l)!) · C(j+l,j) 4^l / 8^(j+l) = (1/8^j) · (a^j / j!) · ((a/2)^l / l!)`.
-
-The scalar part is `C(j+l,j) · j! l! = (j+l)!` (`Combinatorics.BinomialIdentities.binom_eq`) and
-`8^(j+l) = 8^j 2^l 4^l`; the powers of `a` split as `a^(j+l) = a^j a^l` and
-`(a/2)^l = a^l / 2^l`.
-
-Not proved here: nothing is assumed; the module has no hypotheses.
+`term_identity` proves this finite identity without a convergence assumption.
+The same natural denominator factor appears in the binomial expansion of `z^e`.
 -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1600000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.KernelNodesTerm
+namespace LeanProofs.IPRA.Analysis.KernelNodesTerm
 
 open_ipra
-open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.Combinatorics.Binomial (binom)
 open LeanProofs.IPRA.Combinatorics.BinomialIdentities (binom_eq)
@@ -42,7 +31,7 @@ open GaussianRationalPowerAlgebra (power_add power_product qmul_shuffle swap_las
 open GaussianReciprocalHorner (qmul_associative)
 open GaussianRationalPolynomialExponential (inverseFactorial factorial_positive)
 open GaussianScalarExponentialDiagonal (coefficient)
-open WideCapTruncation (chartNumerator)
+open ChartWeights (chartNumerator numerator_of_le denominator_factor)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -57,7 +46,7 @@ theorem inverse_factorial_radius (e : PTm n) : inverseFactorial e = radiusPoint 
 /-- `(a/2)^l = a^l / 2^l`. -/
 theorem half_power (a l : PTm n) :
     Γ ⊢[PRAAx] power (halfPoint a) l ≐ qmul (radiusPoint one (pw two l)) (power a l) := by
-  ipra_rw [power_product, radius_power one two l Common.one_le_two, Order.pw_one_base l]
+  ipra_rw [power_product, radius_power one two l Common.one_le_two, pw_base_one l]
 
 /-! ### The scalar identity -/
 
@@ -71,20 +60,16 @@ theorem binom_positive (j l : PTm n) : Γ ⊢[PRAAx] le one (binom (j+l) j) :=
 /-- The numerator `C(j+l,j) 4^l`. -/
 theorem numerator_read (j l : PTm n) :
     Γ ⊢[PRAAx] chartNumerator (j+l) j ≐ binom (j+l) j*pw (num 4) l := by
-  unfold chartNumerator LeanProofs.IPRA.Combinatorics.Vandermonde.gb
-  ipra_rw [LeanProofs.IPRA.Combinatorics.Stirling.gle_of_le (le_add_right j l), add_monus' l j]
-  ipra_ring
+  refine (numerator_of_le (j+l) j (le_add_right j l)).eqTrans ?_
+  ipra_rw [add_monus' l j]
 
 /-- `(j+l)! 8^(j+l) = (8^j (j! (l! 2^l))) · C(j+l,j) 4^l`. -/
 theorem denominator_split (j l : PTm n) :
     Γ ⊢[PRAAx] fact (j+l)*pw (num 8) (j+l) ≐
       (pw (num 8) j*(fact j*(fact l*pw two l)))*chartNumerator (j+l) j := by
-  have hf : Γ ⊢[PRAAx] fact (j+l) ≐ fact j*fact l*binom (j+l) j :=
-    (binom_eq (Γ := Γ) (k := j) (n := j+l) (le_add_right j l)).eqTrans
-      (congrMul (congrMul (.eqRefl _) (congrAp2 factF (add_monus' l j) (.eqRefl _))) (.eqRefl _))
-  have h8 : Γ ⊢[PRAAx] pw (num 8) (j+l) ≐ pw (num 8) j*(pw two l*pw (num 4) l) := by ipra_pow_eq
-  ipra_rw [hf, h8, numerator_read j l]
-  ipra_ring
+  have h := denominator_factor (Γ := Γ) (j+l) j (le_add_right j l)
+  ipra_rw [add_monus' l j] at h using [fact]
+  exact h
 
 export GaussianNaturalFraction (radius_rescale)
 
@@ -113,4 +98,4 @@ theorem term_identity (a j l : PTm n) :
 
 #print axioms term_identity
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.KernelNodesTerm
+end LeanProofs.IPRA.Analysis.KernelNodesTerm

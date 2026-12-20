@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Polynomials.RootFinding.Reconstruction.RootProducts.GaussianRootSumBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TubeMarksSearch
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.ContourJoinNodeClear
 import IPRADerivations.Core.LogicTactics
@@ -181,10 +182,7 @@ theorem node_distance (J S L U r A x j e : PTm n) (hS : Γ ⊢[PRAAx] le one S)
 
 /-! ## Lists -/
 
-/-- `|z − R_i| ≥ e/F` for every entry of the list `R`. -/
-def factorsApart (R z e F : PTm n) : Fm PTm n :=
-  .all (lt (var 0) (length (Syn.shift R)) ⟶
-    lower (qsub (Syn.shift z) (entry (Syn.shift R) (var 0))) (Syn.shift e) (Syn.shift F))
+export GaussianRootSumBounds (factorsApart subst_factorsApart factor_at)
 
 /-- Every entry of `R` has real part at distance at least `e/S` from `L/S`. -/
 def offLeftTube (J S L e R : PTm n) : Fm PTm n :=
@@ -202,15 +200,9 @@ def offHeightTube (S U e R : PTm n) : Fm PTm n :=
     (bottomTube (Syn.shift S) (Syn.shift U) (Syn.shift e) (entry (Syn.shift R) (var 0)) ⋏
       topTube (Syn.shift S) (Syn.shift U) (Syn.shift e) (entry (Syn.shift R) (var 0))))
 
-ipra_subst factorsApart [Syn.subst_shift, Syn.shift_subst]
 ipra_subst offLeftTube [Syn.subst_shift, Syn.shift_subst]
 ipra_subst offRightTube [Syn.subst_shift, Syn.shift_subst]
 ipra_subst offHeightTube [Syn.subst_shift, Syn.shift_subst]
-
-/-- One entry of a list of separated factors. -/
-theorem factor_at (R z e F i : PTm n) (h : Γ ⊢[PRAAx] factorsApart R z e F)
-    (hi : Γ ⊢[PRAAx] lt i (length R)) : Γ ⊢[PRAAx] lower (qsub z (entry R i)) e F := by
-  ipra_elim h at i with [hi] using [factorsApart]
 
 /-- The nodes of the left side are at distance at least `e/S` from every entry of the list. -/
 theorem left_side_apart (J S L R A x tp tn e : PTm n) (hS : Γ ⊢[PRAAx] le one S)
