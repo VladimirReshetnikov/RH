@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianRingTactic
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianRationalReciprocal
 
 /-!
@@ -13,11 +14,11 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianArctangentCayleyValues
 
 open_ipra
-open ComplexLogarithmRemainder (code scale oneCode normSq normSq_eval eval_re_code eval_im_code)
+open ComplexLogarithmRemainder (code scale oneCode normSq)
 open GaussianRationalHorner (ofGaussian ofGaussian_canonical ofGaussian_represents represents
   represents_rescale represents_congr canonical_unique positive_product)
 open GaussianRationalReciprocal (qone qone_represents_scaled)
-open GaussianRootAlgebra (equal equal_of_values equal_refl re_scale im_scale re_one im_one)
+open GaussianRootAlgebra (equal equal_refl)
 open GaussianRationalMetric (bounded bounded_of_cleared)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -30,17 +31,25 @@ def value (M j : PTm n) : PTm n := ofGaussian (numerator M j) (denominator M j)
 def imaginaryCode : PTm n := code (ZT.ofNat zero) (ZT.ofNat one)
 def imaginaryPoint : PTm n := ofGaussian imaginaryCode one
 
+theorem normSq_imaginaryCode : Γ ⊢[PRAAx] normSq (imaginaryCode : PTm n) ≐ one := by
+  ipra_gauss_ring [imaginaryCode]
+
+theorem normSq_scale_imaginary (u : PTm n) : Γ ⊢[PRAAx] normSq (scale u imaginaryCode) ≐ u*u :=
+  (ComplexLogarithmRemainder.normSq_scale u imaginaryCode).eqTrans
+    ((congrMul (.eqRefl _) normSq_imaginaryCode).eqTrans (Common.mul_one_right _))
+
+theorem imaginary_ordinate {q u d : PTm n} (h : Γ ⊢[PRAAx] represents q (scale u imaginaryCode) d) :
+    Γ ⊢[PRAAx] RationalArithmetic.represents (sndT q) (ZT.ofNat u) d := by
+  apply GaussianRationalHorner.scalar_congr (.eqRefl _) ?_ (.eqRefl _) h.andE₂
+  ipra_gauss_ring [imaginaryCode]
+
 theorem denominator_positive (M j : PTm n) (hM : Γ ⊢[PRAAx] le one M) :
     Γ ⊢[PRAAx] le one (denominator M j) :=
   le_trans (positive_product M M hM hM) (le_add_right _ _)
 
 theorem exact_square_norm (M j : PTm n) : Γ ⊢[PRAAx]
     normSq (numerator M j) ≐ denominator M j*denominator M j := by
-  apply deriveNat
-  rw [normSq_eval]
-  simp only [numerator,denominator,eval_re_code,eval_im_code,ZT.toZ_sub,ZT.toZ_ofNat]
-  ipra_simps
-  ring
+  ipra_gauss_ring [numerator, denominator]
 
 theorem unit_bound (M j : PTm n) (hM : Γ ⊢[PRAAx] le one M) :
     Γ ⊢[PRAAx] bounded (value M j) one one := by
@@ -56,9 +65,7 @@ theorem left_endpoint (M : PTm n) (hM : Γ ⊢[PRAAx] le one M) :
   have hd := denominator_positive M zero hM
   have e : Γ ⊢[PRAAx] equal (numerator M zero) (scale d oneCode) := by
     dsimp only [d]
-    apply equal_of_values <;>
-      simp only [numerator,denominator,eval_re_code,eval_im_code,ZT.toZ_sub,ZT.toZ_ofNat,re_scale,im_scale,re_one,im_one] <;>
-      ipra_simps <;> ring
+    ipra_gauss_ring [numerator, denominator]
   exact canonical_unique _ _ _ d (ofGaussian_canonical _ _ hd) (ofGaussian_canonical _ _ (le_refl one)) hd
     (represents_congr (.eqRefl _) e (.eqRefl _) (ofGaussian_represents _ _ hd)) (qone_represents_scaled d)
 
@@ -68,9 +75,7 @@ theorem right_endpoint (M : PTm n) (hM : Γ ⊢[PRAAx] le one M) :
   have hd := denominator_positive M M hM
   have e : Γ ⊢[PRAAx] equal (numerator M M) (scale d imaginaryCode) := by
     dsimp only [d]
-    apply equal_of_values <;>
-      simp only [numerator,denominator,imaginaryCode,eval_re_code,eval_im_code,ZT.toZ_sub,ZT.toZ_ofNat,re_scale,im_scale] <;>
-      ipra_simps <;> ring
+    ipra_gauss_ring [numerator, denominator, imaginaryCode]
   have rep : Γ ⊢[PRAAx] represents (imaginaryPoint : PTm n) (scale d imaginaryCode) d :=
     represents_congr (.eqRefl _) (equal_refl _) (one_mul d)
       (represents_rescale _ imaginaryCode one d (ofGaussian_represents _ _ (le_refl one)))

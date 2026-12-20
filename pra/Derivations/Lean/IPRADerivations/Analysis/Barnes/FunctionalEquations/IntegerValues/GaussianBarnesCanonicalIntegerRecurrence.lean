@@ -62,11 +62,7 @@ theorem center_succ (i : PTm n) : Γ ⊢[PRAAx] center (succ i) ≐ translated (
 
 theorem center_native (i : PTm n) : Γ ⊢[PRAAx] GaussianRootAlgebra.equal (center i) (scale i oneCode) := by
   refine GaussianRootAlgebra.equal_trans (GaussianGammaShiftTrajectory.point_native zeroCode one i) ?_
-  apply GaussianRootAlgebra.equal_of_values <;>
-    simp only [translated,GaussianRootAlgebra.re_add,GaussianRootAlgebra.im_add,
-      GaussianRootAlgebra.re_scale,GaussianRootAlgebra.im_scale,GaussianRootAlgebra.re_zero,
-      GaussianRootAlgebra.im_zero,GaussianRootAlgebra.re_one,GaussianRootAlgebra.im_one] <;>
-    ipra_simps <;> ring
+  ipra_gauss_ring [translated]
 
 theorem center_norm (i : PTm n) : Γ ⊢[PRAAx] normSq (center i) ≐ i*i :=
   (GaussianRootAlgebra.normSq_equal (center_native i)).eqTrans
@@ -85,11 +81,7 @@ private theorem successor_gamma_native (i : PTm n) : Γ ⊢[PRAAx]
   refine GaussianRootAlgebra.equal_trans ?_
     (GaussianRootAlgebra.equal_trans (GaussianRootAlgebra.equal_symm (center_native (succ i)))
       (GaussianRootAlgebra.equal_of_code (center_succ i)))
-  apply GaussianRootAlgebra.equal_of_values <;>
-    simp only [translated,GaussianRootAlgebra.re_add,GaussianRootAlgebra.im_add,
-      GaussianRootAlgebra.re_scale,GaussianRootAlgebra.im_scale,
-      GaussianRootAlgebra.re_one,GaussianRootAlgebra.im_one] <;>
-    ipra_simps <;> ring
+  ipra_gauss_ring [translated]
 
 theorem gamma_source (i : PTm n) : Γ ⊢[PRAAx]
     GaussianGammaReciprocalInverse.source (translated (center i) one one) (i+one) one one one := by

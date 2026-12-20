@@ -9,7 +9,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedArctangentAtOneCenter
 open_ipra
 open LeanProofs.IPRA.Analysis
 open ComplexLogarithmRemainder (code normSq normSq_code scale oneCode eval_re_code eval_im_code)
-open GaussianRootAlgebra (equal equal_of_values re_one im_one re_scale im_scale re_mul im_mul re_sub im_sub)
+open GaussianRootAlgebra (equal equal_of_values re_scale im_scale re_sub im_sub)
 open GaussianRationalHorner (qmul_canonical qmul_represents ofGaussian ofGaussian_represents
   ofGaussian_canonical canonical_unique represents_congr positive_product)
 open GaussianRationalMetric (qsub_represents distanceBounded bounded_of_cleared)
@@ -20,7 +20,8 @@ open GaussianRationalRiemannRefinement (termsDistance sum_distance constantBody 
 open GaussianRationalFiniteSum (sum sum_index_congr)
 open GaussianArctangentCayleyValues (imaginaryCode imaginaryPoint denominator denominator_positive)
 open GaussianArctangentCayleyStep (increment incrementCode)
-open GaussianArctangentPartialQuadrature (observation rowBody row_at observation_source prefix_as_sum mesh_positive sample)
+open GaussianArctangentPartialQuadrature
+  (observation rowBody observation_source prefix_as_sum mesh_positive sample)
 open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -36,7 +37,7 @@ private theorem center_sum (K : PTm n) (hK : Γ ⊢[PRAAx] le one K) :
   have p := qmul_represents (naturalPoint K) (rowCenter K) (scale K oneCode) z one K (le_refl one) hK
     (natural_point_represents (Γ := Γ) K) (ofGaussian_represents z K hK)
   have e : Γ ⊢[PRAAx] equal (ComplexLogarithmRemainder.mul (scale K oneCode) z) (scale K z) := by
-    apply equal_of_values <;> simp only [re_mul,im_mul,re_scale,im_scale,re_one,im_one] <;> ring
+    ipra_gauss_ring
   have h := canonical_unique _ _ (scale K z) K (qmul_canonical _ _) (ofGaussian_canonical _ _ (le_refl one)) hK
     (represents_congr (.eqRefl _) e (one_mul K) p)
     (rescale_to (ofGaussian z one) z one K K (ofGaussian_represents _ _ (le_refl one)) (one_mul K))

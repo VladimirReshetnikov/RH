@@ -18,14 +18,14 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.ComplexPhaseMagnitude
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianRationalHorner (qzero represents positive_product)
+open GaussianRationalHorner (qzero positive_product)
 open GaussianExponentialRealPart (projection doubleRealF doubleRealData squareF squareData squarePrecision)
 open GaussianRationalNaturalScale (natScale)
 open RationalGaussianEmbedding (native)
-open RationalSupMetric (numeratorOf denominatorOf)
+open RationalSupMetric (numeratorOf)
 open ComplexLogarithmRemainder (re zeroCode)
-open GaussianRootAlgebra (equal equal_of_values re_mul re_zero im_zero)
-open GaussianNameRingLaws (zeroF oneF zero_at one_at zero_fast)
+open GaussianRootAlgebra (equal)
+open GaussianNameRingLaws (oneF zero_at one_at zero_fast)
 open GaussianNameEquivalence (crossEquivalent cross_trans)
 open GaussianRationalMetric (bounded qnormSq)
 open GaussianRationalSyntheticDivision (qone)
@@ -51,11 +51,7 @@ theorem exponent_projection_zero (p N tpos tneg den : PTm n) (hden : Γ ⊢[PRAA
   have hE := RationalArgmin.denominator_positive (Γ := Γ) h
   have hzero : Γ ⊢[PRAAx] equal (native (re (ComplexLogarithmRemainder.mul
       (native (numeratorOf h)) (ComplexLogarithmRemainder.neg (ComplexPhase.numerator tpos tneg))))) zeroCode := by
-    apply equal_of_values <;>
-      simp only [native, ComplexPhase.numerator, re_mul, GaussianRootAlgebra.re_neg,
-        ComplexLogarithmRemainder.eval_re_code, ComplexLogarithmRemainder.eval_im_code,
-        ZT.toZ_ofNat, re_zero, im_zero] <;> ipra_simps
-    ring
+    ipra_gauss_ring [native, ComplexPhase.numerator]
   exact (RationalGaussianRealPart.embed_congr (congrFst (exponent_product p N tpos tneg den))).eqTrans
     (GaussianRationalHorner.canonical_unique _ _ _ _ (RationalGaussianEmbedding.embed_canonical _)
       (GaussianRationalHorner.ofGaussian_canonical _ _ (le_refl _)) (positive_product _ _ hE hden)
@@ -106,7 +102,7 @@ private theorem unit_scalar_represents : Γ ⊢[PRAAx]
     RationalArithmetic.represents (fstT (qone : PTm n)) (ZT.ofNat (one*one)) (one*one) := by
   apply GaussianRationalHorner.scalar_congr (.eqRefl _) _ (one_mul one).eqSymm
     (GaussianRationalHorner.ofGaussian_represents (ComplexLogarithmRemainder.oneCode : PTm n) one (le_refl one)).andE₁
-  apply ZT.derive; simp only [ComplexLogarithmRemainder.oneCode, ComplexLogarithmRemainder.eval_re_code, ZT.toZ_ofNat]; ipra_simps; ring
+  ipra_gauss_ring
 
 private theorem later_squared_upper (p N tpos tneg den : PTm n)
     (h : Γ ⊢[PRAAx] ComplexPhase.source N den) : Γ ⊢[PRAAx]

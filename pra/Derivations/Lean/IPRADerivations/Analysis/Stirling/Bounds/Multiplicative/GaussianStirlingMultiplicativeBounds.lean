@@ -93,9 +93,7 @@ private theorem negative_fraction (m d : PTm n) (hD : Γ ⊢[PRAAx] le one d) :
     (GaussianRationalHorner.ofGaussian_represents v d hD)).andE₁
   have left : Γ ⊢[PRAAx] RationalArithmetic.represents (fstT (qnegative (fraction m d))) (-(ZT.ofNat m)) d :=
     GaussianRationalHorner.scalar_congr (.eqRefl _) (by
-      apply ZT.derive
-      simp only [v,GaussianRootAlgebra.re_neg,GaussianRootAlgebra.re_scale,GaussianRootAlgebra.re_one,ZT.toZ_neg,ZT.toZ_ofNat]
-      ring) (.eqRefl _) rp
+      ipra_gauss_ring [v]) (.eqRefl _) rp
   have zeroRep := GaussianRationalHorner.scalar_congr RationalGaussianRealPart.real_zero.eqSymm
     (.eqRefl _) (.eqRefl _) (RationalGaussianEmbedding.scalar_zero_represents (Γ := Γ) one)
   apply RationalArithmetic.order_of_representations _ _ _ _ d one left zeroRep hD (le_refl one)

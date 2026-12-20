@@ -18,8 +18,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianArctangentForwardLipschitz
 
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
-open ComplexLogarithmRemainder (scale normSq normSq_eval eval_re_code eval_im_code)
-open GaussianRootAlgebra (re_sub im_sub re_scale im_scale)
+open ComplexLogarithmRemainder (scale normSq)
 open GaussianArctangentCayleyValues (imaginaryCode)
 open GaussianArctangentExponentialPrefix (total prefixValue)
 open GaussianArctangentNamedSlope (ordinate gapNumerator named_slope_at)
@@ -137,11 +136,7 @@ private theorem prefix_distance (j M L k S T H K : PTm n) (hK : Γ ⊢[PRAAx] le
   have norm : Γ ⊢[PRAAx] normSq (GaussianRootAlgebra.sub c d) ≐
       normSq (GaussianRootAlgebra.sub (RationalGaussianEmbedding.native (ComplexLogarithmRemainder.im c))
         (RationalGaussianEmbedding.native (ComplexLogarithmRemainder.im d))) := by
-    apply deriveNat
-    simp only [normSq_eval,re_sub,im_sub,RationalGaussianEmbedding.native,c,d,a,b,re_scale,im_scale,
-      imaginaryCode,eval_re_code,eval_im_code,ZT.toZ_ofNat]
-    ipra_simps
-    ring
+    ipra_gauss_ring [RationalGaussianEmbedding.native, c, d, a, b, imaginaryCode]
   exact (bounded_difference_iff u v c d E H K hE hK hc hd).iffMpr
     (le_congr (congrMul (.eqRefl _) norm).eqSymm (.eqRefl _) realClear)
 

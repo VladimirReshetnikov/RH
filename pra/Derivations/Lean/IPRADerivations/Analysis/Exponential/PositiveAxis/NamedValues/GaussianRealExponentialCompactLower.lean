@@ -57,9 +57,7 @@ theorem negative_sample_order (q K : PTm n) (hc : Γ ⊢[PRAAx] canonical q) (hb
     (ZT.ofNat zero) u (RationalGaussianEmbedding.scalar_zero_represents one) raw clean
   have nr : Γ ⊢[PRAAx] RationalArithmetic.represents (fstT (decayPoint K one)) (-ZT.ofNat K) one :=
     GaussianRationalHorner.scalar_congr (.eqRefl _) (by
-      apply ZT.derive
-      simp only [GaussianRootAlgebra.re_neg,GaussianRootAlgebra.re_scale,GaussianRootAlgebra.re_one,ZT.toZ_neg,ZT.toZ_ofNat]
-      ring) (.eqRefl _)
+      ipra_gauss_ring) (.eqRefl _)
       (GaussianRationalMetric.qnegative_represents _ _ one (GaussianRationalHorner.ofGaussian_represents _ _ (le_refl one))).andE₁
   apply RationalArithmetic.order_of_representations _ _ _ _ one D nr raw (le_refl one) (RationalArgmin.denominator_positive _)
   have lower := zle_toZ signed

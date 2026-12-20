@@ -23,7 +23,6 @@ open GaussianPositiveRationalLogarithm (fraction)
 open GaussianRationalHorner (positive_product ofGaussian_represents ofGaussian_canonical
   canonical_unique represents_congr qadd_canonical)
 open GaussianRationalSyntheticDivision (qmul_congr)
-open GaussianRootAlgebra (equal_of_values re_add im_add re_scale im_scale re_one im_one)
 open Products (fact)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -77,7 +76,7 @@ private theorem fraction_factor (N a b : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
     (hrv := ofGaussian_represents _ _ hD)
   apply represents_congr (.eqRefl _) (h := factor_represents N (scale a oneCode) b hb) ?_ (.eqRefl _)
   unfold translated
-  apply equal_of_values <;> simp only [re_add,im_add,re_scale,im_scale,re_one,im_one] <;> ipra_simps <;> ring
+  ipra_gauss_ring
 
 def headLaw (N a b : PTm n) : Fm PTm n :=
   head (scale a oneCode) b N ≐ fraction (numerator (succ N) a b) (denominator N b)

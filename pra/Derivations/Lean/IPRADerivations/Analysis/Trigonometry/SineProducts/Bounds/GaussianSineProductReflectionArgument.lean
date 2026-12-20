@@ -35,8 +35,7 @@ open GaussianApproximateInverseDistance (multiply_distance)
 open GaussianNamedSincSamples (common_late_distance)
 open GaussianNameEquivalence (crossEquivalent)
 open GaussianNamedDiagonalRate (cross_of_diagonal_rate)
-open GaussianRootAlgebra (equal_of_values re_scale im_scale re_mul im_mul re_neg im_neg)
-open ComplexLogarithmRemainder (scale mul eval_re_code eval_im_code)
+open ComplexLogarithmRemainder (scale mul)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "piF" => GaussianGammaHalfPiName.nameF
@@ -51,10 +50,7 @@ theorem reflection_coefficient (z B : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
   have right := represents_rescale (ofGaussian z B) z B two (ofGaussian_represents _ _ hB)
   have e : Γ ⊢[PRAAx] GaussianRootAlgebra.equal (mul a imaginaryCode) (scale two z) := by
     dsimp only [a]
-    apply equal_of_values <;>
-      simp only [re_mul,im_mul,re_scale,im_scale,re_neg,im_neg,imaginaryCode,
-        eval_re_code,eval_im_code,ZT.toZ_ofNat] <;>
-      ipra_simps <;> ring
+    ipra_gauss_ring [imaginaryCode]
   exact canonical_unique _ _ _ _ (qmul_canonical _ _) (ofGaussian_canonical _ _ hB)
     (positive_product _ _ hB h2) (represents_congr (.eqRefl _) e (by ipra_ring) left) right
 

@@ -37,7 +37,7 @@ open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_left)
 open GaussianReciprocalHorner (qmul_associative)
 open GaussianNameEquivalence (crossEquivalent cross_diagonal_at cross_trans)
 open GaussianNamedDiagonalRate (cross_of_diagonal_rate diagonalRate)
-open GaussianRootAlgebra (equal_refl equal_of_values re_scale im_scale re_one im_one re_zero im_zero)
+open GaussianRootAlgebra (equal_refl)
 open ComplexLogarithmRemainder (scale oneCode zeroCode normSq normSq_scale normSq_one)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 
@@ -108,7 +108,7 @@ theorem coefficient_zero (m : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
     Γ ⊢[PRAAx] coefficient zero m ≐ qzero := by
   have left := ofGaussian_represents (scale (zero : PTm n) oneCode) m hm
   have e : Γ ⊢[PRAAx] GaussianRootAlgebra.equal (scale (zero : PTm n) oneCode) zeroCode := by
-    apply equal_of_values <;> simp only [re_scale,im_scale,re_one,im_one,re_zero,im_zero] <;> ipra_simps <;> ring
+    ipra_gauss_ring
   exact canonical_unique _ _ _ m (ofGaussian_canonical _ _ hm)
     (GaussianRationalSyntheticDivision.qzero_canonical) hm
     (represents_congr (.eqRefl _) e (.eqRefl _) left) (zero_represents _)

@@ -49,10 +49,7 @@ private theorem real_at (p : PTm n) : Γ ⊢[PRAAx]
   have hc : Γ ⊢[PRAAx] canonical q := ofGaussian_canonical (scale Z oneCode) B hB
   have rep : Γ ⊢[PRAAx] RationalArithmetic.represents (sndT q) (ZT.ofNat zero) B := by
     refine scalar_congr (.eqRefl _) ?_ (.eqRefl _) (ofGaussian_represents (scale Z oneCode) B hB).andE₂
-    apply ZT.derive
-    simp only [GaussianRootAlgebra.im_scale,GaussianRootAlgebra.im_one,ZT.toZ_ofNat]
-    ipra_simps
-    ring
+    ipra_gauss_ring
   have ar : Γ ⊢[PRAAx] axis q := RationalArithmetic.value_equality _ _
     (scalar_same_value _ _ _ B hB rep (RationalGaussianEmbedding.scalar_zero_represents B))
   exact .andI (GaussianRationalHorner.canonical_congr eq hc) (RationalGaussianEmbedding.axis_congr eq.eqSymm ar)
@@ -70,10 +67,7 @@ private theorem margin_at (p q : PTm n) : Γ ⊢[PRAAx]
   have hB := denominator_positive (Γ := Γ) q
   have base : Γ ⊢[PRAAx] RationalArithmetic.represents (fstT (marginPoint one)) (ZT.ofNat one) one := by
     refine scalar_congr (.eqRefl _) ?_ (.eqRefl _) (ofGaussian_represents oneCode one (le_refl one)).andE₁
-    apply ZT.derive
-    simp only [GaussianRootAlgebra.re_one,ZT.toZ_ofNat]
-    ipra_simps
-    ring
+    ipra_gauss_ring
   have den_le : Γ ⊢[PRAAx] le B Z := by
     dsimp only [B,Z]
     unfold numerator denominator

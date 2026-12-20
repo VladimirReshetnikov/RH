@@ -43,19 +43,11 @@ abbrev totalF : PR 2 := addF exponentF incrementF
 def totalData (A B : PTm n) : PTm n := addData (exponentData A B) (incrementData A B)
 
 theorem centered_successor (A B : PTm n) : Γ ⊢[PRAAx]
-    GaussianRootAlgebra.equal (center (A+B) B) (scale A oneCode) := by
-  apply GaussianRootAlgebra.equal_of_values <;>
-    simp only [center,GaussianRootAlgebra.re_sub,GaussianRootAlgebra.im_sub,GaussianRootAlgebra.re_scale,
-      GaussianRootAlgebra.im_scale,GaussianRootAlgebra.re_one,GaussianRootAlgebra.im_one] <;>
-    ipra_simps <;> ring
+    GaussianRootAlgebra.equal (center (A+B) B) (scale A oneCode) := by ipra_gauss_ring [center]
 
 theorem translated_center (A B : PTm n) : Γ ⊢[PRAAx]
     GaussianRootAlgebra.equal (translated (center A B) B one) (scale A oneCode) := by
-  apply GaussianRootAlgebra.equal_of_values <;>
-    simp only [translated,center,GaussianRootAlgebra.re_add,GaussianRootAlgebra.im_add,
-      GaussianRootAlgebra.re_sub,GaussianRootAlgebra.im_sub,GaussianRootAlgebra.re_scale,
-      GaussianRootAlgebra.im_scale,GaussianRootAlgebra.re_one,GaussianRootAlgebra.im_one] <;>
-    ipra_simps <;> ring
+  ipra_gauss_ring [translated, center]
 
 theorem point_from_center (A B : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
     Γ ⊢[PRAAx] qadd (ofGaussian (center A B) B) qone ≐ point A B :=

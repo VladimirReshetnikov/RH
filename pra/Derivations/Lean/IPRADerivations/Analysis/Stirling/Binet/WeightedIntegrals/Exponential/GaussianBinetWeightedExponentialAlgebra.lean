@@ -27,7 +27,7 @@ open GaussianRationalHorner
 open GaussianRationalMetric (bounded qsub qsub_canonical qsub_represents)
 open GaussianRationalReciprocal (bounded_negative qone_represents_scaled)
 open GaussianRationalSyntheticDivision (qone qsub_congr rescale_to)
-open GaussianRootAlgebra (sub equal_refl equal_of_values re_sub im_sub re_mul im_mul re_scale im_scale re_one im_one)
+open GaussianRootAlgebra (sub equal_refl)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (Q.mk _ t)
@@ -53,7 +53,7 @@ ipra_subst cap [two]
 private theorem rescaled_fraction (a B N : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
     Γ ⊢[PRAAx] represents (fraction a B) (scale (a*N) oneCode) (B*N) :=
   represents_congr (.eqRefl _) (by
-    apply equal_of_values <;> simp only [re_scale,im_scale,re_one,im_one] <;> ipra_simps <;> ring)
+    ipra_gauss_ring)
     (.eqRefl _) (rescale_to _ _ B N (B*N) (ofGaussian_represents _ _ hB) (.eqRefl _))
 
 private theorem coefficient_rep (a b j N : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
@@ -66,10 +66,10 @@ private theorem weight_rep (j N : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
     Γ ⊢[PRAAx] represents (tagWeight j N) (sub (scale N oneCode) (scale (two*j) oneCode)) (two*N) := by
   have h := positive_product two N (le_succ_self (Γ := Γ) one) hN
   have l : Γ ⊢[PRAAx] represents (fraction one two) (scale N oneCode) (two*N) := represents_congr (.eqRefl _) (by
-    apply equal_of_values <;> simp only [re_scale,im_scale,re_one,im_one] <;> ipra_simps <;> ring) (.eqRefl _)
+    ipra_gauss_ring) (.eqRefl _)
     (rescaled_fraction one two N (le_succ_self one))
   have r : Γ ⊢[PRAAx] represents (fraction j N) (scale (two*j) oneCode) (two*N) := represents_congr (.eqRefl _) (by
-    apply equal_of_values <;> simp only [re_scale,im_scale,re_one,im_one] <;> ipra_simps <;> ring) (mul_comm N two)
+    ipra_gauss_ring) (mul_comm N two)
     (rescaled_fraction j N two hN)
   exact qsub_represents _ _ _ _ _ h l r
 
@@ -99,9 +99,7 @@ theorem local_coefficient (a b j N : PTm n) (hB : Γ ⊢[PRAAx] le one b) (hN : 
   have rhs := qsub_represents _ _ _ _ _ hT main r
   apply canonical_unique _ _ _ _ (qsub_canonical _ _) (qsub_canonical _ _) hT (hrv := rhs)
   apply represents_congr (.eqRefl _) (hAB := .eqRefl _) (h := lhs)
-  apply equal_of_values <;>
-    simp only [u,w,D,re_sub,im_sub,re_mul,im_mul,re_scale,im_scale,re_one,im_one] <;>
-    ipra_simps <;> ring
+  ipra_gauss_ring [u, w, D]
 
 theorem left_read (a b N : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
     Γ ⊢[PRAAx] primitiveCoefficient a b zero N ≐ leftCoefficient a b :=
@@ -119,7 +117,7 @@ theorem right_read (a b N : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
     (rescaled_fraction (a+two*b) one N (le_refl one))
   apply canonical_unique _ _ _ _ (qsub_canonical _ _) (ofGaussian_canonical _ _ (le_refl one)) hN (hrv := rhs)
   apply represents_congr (.eqRefl _) (hAB := .eqRefl _) (h := coefficient_rep a b N N hN)
-  apply equal_of_values <;> simp only [re_sub,im_sub,re_scale,im_scale,re_one,im_one] <;> ipra_simps <;> ring
+  ipra_gauss_ring
 
 theorem coefficient_bound (a b j N : PTm n) (hN : Γ ⊢[PRAAx] le one N) (hj : Γ ⊢[PRAAx] le j N) :
     Γ ⊢[PRAAx] bounded (primitiveCoefficient a b j N) (cap a b) one := by

@@ -40,7 +40,7 @@ open GaussianRationalPowerDifference (bounded_sum_same)
 open GaussianRationalReciprocal (bound_congr bounded_product_one_left)
 open GaussianRationalSumAlgebra (qadd_associative)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qsub_congr qadd_sub_cancel)
-open GaussianRootAlgebra (equal equal_of_values equal_refl re_mul im_mul)
+open GaussianRootAlgebra (equal equal_of_values equal_refl)
 open RationalArgmin (rationalLE)
 open RationalGaussianEmbedding (axis axis_congr axis_add axis_multiply embed_axis embed_canonical
   embed_from_representation native canonical_axis_roundtrip scalarZero)
@@ -146,8 +146,7 @@ private theorem weighted_first_sample :
   have h := qmul_represents (Γ := Γ) (ofGaussian a one) (ofGaussian b (num 5)) a b one (num 5)
     (le_refl one) one_le_five (ofGaussian_represents _ _ (le_refl one)) (ofGaussian_represents _ _ one_le_five)
   have eq : Γ ⊢[PRAAx] equal (ComplexLogarithmRemainder.mul a b) a := by
-    apply equal_of_values <;> simp only [a,b,native,re_mul,im_mul,eval_re_code,eval_im_code,ZT.toZ_ofNat] <;>
-      ipra_simps <;> ring
+    ipra_gauss_ring [a, b, native]
   refine (qmul_congr (.eqRefl _) (first_sample (num 5) one_le_five)).eqTrans ?_
   exact cleared_input_exact _ _ _ (qmul_canonical _ _) one_le_five
     (represents_congr (.eqRefl _) eq (one_mul _) h)

@@ -18,7 +18,7 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.GaussianSineSquaredResidual
 
 open_ipra
-open ComplexLogarithmRemainder (normSq normSq_eval eval_re_code eval_im_code)
+open ComplexLogarithmRemainder (normSq)
 open GaussianArctangentCayleyValues (imaginaryCode)
 open GaussianNameReciprocal (lower lower_norm_positive inverse_bound)
 open GaussianNamedSineFromExponential (multiplier)
@@ -45,13 +45,7 @@ theorem sampled_sine_product (A B J : PTm n) (hA : Γ ⊢[PRAAx] canonical A)
 theorem multiplier_bound : Γ ⊢[PRAAx] bounded (multiplier : PTm n) one two := by
   let a := ComplexLogarithmRemainder.neg (imaginaryCode : PTm n)
   have htwo : Γ ⊢[PRAAx] le one two := le_succ_self one
-  have size : Γ ⊢[PRAAx] normSq a ≐ one := by
-    apply deriveNat
-    rw [normSq_eval]
-    simp only [a,GaussianRootAlgebra.re_neg,GaussianRootAlgebra.im_neg,imaginaryCode,
-      eval_re_code,eval_im_code,ZT.toZ_ofNat]
-    ipra_simps
-    ring
+  have size : Γ ⊢[PRAAx] normSq a ≐ one := by ipra_gauss_ring [a, imaginaryCode]
   exact bounded_of_cleared _ a two one two htwo htwo (ofGaussian_represents _ _ htwo)
     (le_congr (congrMul (.eqRefl _) size).eqSymm (by ipra_ring) (le_refl _))
 

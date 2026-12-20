@@ -1,9 +1,12 @@
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianRingTactic
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
 
 /-!
-# Regression Tests for `GaussianFieldTactics`
+# Regression Tests for `GaussianFieldTactics` and `GaussianRingTactic`
 
-Exercises all five tactics:
+The examples cover these tactics.
+
+* `ipra_gauss_ring`
 * `ipra_gauss_canon`
 * `ipra_gauss_val_eq`
 * `ipra_gauss_rep`
@@ -19,7 +22,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianFieldTactics.Tests
 
 open_ipra
 open LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder
-  (code add mul scale zeroCode oneCode normSq)
+  (code add mul scale zeroCode oneCode normSq re im)
 open LeanProofs.IPRA.Analysis.GaussianRootAlgebra (equal)
 open LeanProofs.IPRA.Analysis.GaussianRationalHorner
   (represents canonical ofGaussian qzero qadd qmul horner evaluate)
@@ -268,5 +271,24 @@ private theorem v1_2_regressions {n : ℕ} {Γ : List (Fm PTm n)}
   · ipra_gauss_val_eq with [hLaw]
   · ipra_gauss_bound
   · ipra_gauss_bound
+
+/-! ## 8. Gaussian polynomial identities -/
+
+private theorem ring_distributes {n : ℕ} {Γ : List (Fm PTm n)} (a b c : PTm n) :
+    Γ ⊢[PRAAx] equal (mul a (GaussianRootAlgebra.sub b c))
+      (GaussianRootAlgebra.sub (mul a b) (mul a c)) := by
+  ipra_gauss_ring
+
+private theorem ring_quarter_turn {n : ℕ} {Γ : List (Fm PTm n)} (a : PTm n) :
+    let i : PTm n := code (ZT.ofNat zero) (ZT.ofNat one)
+    Γ ⊢[PRAAx] ZT.eq (im (mul i a)) (re a) := by
+  intro i
+  -- The real coordinates agree, but the imaginary coordinates differ by one.
+  fail_if_success (have _ : Γ ⊢[PRAAx] equal (add a i) a := by ipra_gauss_ring [i])
+  ipra_gauss_ring [i]
+
+private theorem ring_scaled_norm {n : ℕ} {Γ : List (Fm PTm n)} (t a : PTm n) :
+    Γ ⊢[PRAAx] normSq (mul (localRad t) a) ≐ (t * t) * normSq a := by
+  ipra_gauss_ring [localRad]
 
 end LeanProofs.IPRA.Analysis.GaussianFieldTactics.Tests

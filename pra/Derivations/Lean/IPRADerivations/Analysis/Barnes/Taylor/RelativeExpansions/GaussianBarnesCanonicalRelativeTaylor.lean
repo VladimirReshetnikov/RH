@@ -17,7 +17,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianBarnesCanonicalRelativeTaylor
 
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
-open ComplexLogarithmRemainder (mul scale normSq normSq_eval normSq_scale series)
+open ComplexLogarithmRemainder (mul scale normSq normSq_scale series)
 open GaussianBarnesCanonicalFactor (base)
 open GaussianBarnesCanonicalDerivativeRow (offset offset_bound)
 open GaussianBarnesCanonicalRelativeStep
@@ -33,7 +33,7 @@ open GaussianRationalPowerDifference (product_difference bounded_sum_same)
 open GaussianRationalReciprocal (qone bounded_product bound_congr re_conjugate im_conjugate)
 open GaussianRationalSyntheticDivision (qsub_congr qadd_sub_cancel)
 open GaussianReciprocalHorner (qmul_one_right)
-open GaussianRootAlgebra (equal equal_of_values re_mul im_mul re_scale im_scale)
+open GaussianRootAlgebra (equal)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -58,8 +58,7 @@ def cubicError (z h B k L : PTm n) : PTm n :=
 
 private theorem native_scaled_step (z h B k : PTm n) :
     Γ ⊢[PRAAx] equal (mul (translated z B k) (numerator z h B k)) (scale (denominator z B k) h) := by
-  apply equal_of_values <;>
-    simp only [numerator,denominator,re_mul,im_mul,re_scale,im_scale,re_conjugate,im_conjugate,normSq_eval] <;> ring
+  ipra_gauss_ring [numerator, denominator, re_conjugate, im_conjugate]
 
 theorem recover_step (z h R B k H : PTm n) (hs : Γ ⊢[PRAAx] source z h R B k H) :
     Γ ⊢[PRAAx] qmul (base z B k) (relative z h B k) ≐ step h B k := by

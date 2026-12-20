@@ -31,7 +31,7 @@ open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalMetric (distanceBounded qnegative qsub qsub_canonical qsub_represents)
 open GaussianRationalNaturalScale (naturalPoint natural_point_represents)
 open GaussianRationalSyntheticDivision (qsub_congr)
-open GaussianRootAlgebra (equal equal_of_values re_add im_add re_sub im_sub re_neg im_neg re_scale im_scale re_one im_one)
+open GaussianRootAlgebra (equal)
 open GaussianStirlingGammaLogarithm (arg)
 open GaussianUnitIntervalInputDecoding (numerator denominator fraction_recode)
 open GaussianPositiveRationalLogarithm (fraction)
@@ -111,16 +111,13 @@ theorem shift_fraction (a b j : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
   let z := arg a
   let w := scale (b*j) oneCode
   let u := scale b (scale j oneCode)
-  have same : Γ ⊢[PRAAx] equal u w := by
-    apply equal_of_values <;>
-      simp only [u,w,re_scale,im_scale,re_one,im_one,Q.mk_mul,map_mul] <;> ring
+  have same : Γ ⊢[PRAAx] equal u w := by ipra_gauss_ring [u, w]
   have rescale := represents_rescale (naturalPoint j) (scale j oneCode) one b
     (natural_point_represents (Γ := Γ) j)
   have right := represents_congr (.eqRefl _) same (one_mul b) rescale
   have diff := qsub_represents (fraction a b) (naturalPoint j) z w b hb (ofGaussian_represents z b hb) right
   have sameCenter : Γ ⊢[PRAAx] equal (GaussianRootAlgebra.sub z w) (center z b j) := by
-    apply equal_of_values <;>
-      simp only [center,GaussianGammaPoleZeros.poleNumerator,w,re_sub,im_sub,re_add,im_add,re_neg,im_neg] <;> ring
+    ipra_gauss_ring [center, GaussianGammaPoleZeros.poleNumerator, w]
   exact canonical_unique _ _ _ b (qsub_canonical _ _) (ofGaussian_canonical _ _ hb) hb
     (represents_congr (.eqRefl _) sameCenter (.eqRefl _) diff) (ofGaussian_represents _ _ hb)
 

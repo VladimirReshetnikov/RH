@@ -15,7 +15,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianEulerPowerScalingParameter
 
 open_ipra
 open ComplexLogarithmRemainder (scale normSq oneCode normSq_scale)
-open GaussianRootAlgebra (equal_of_values re_mul im_mul re_scale im_scale re_one im_one)
+open GaussianRootAlgebra (re_scale)
 open GaussianRationalHorner
   (ofGaussian ofGaussian_represents ofGaussian_canonical qmul qmul_canonical qmul_represents positive_product
     canonical_unique represents_congr represents_rescale)
@@ -35,7 +35,7 @@ theorem original_rescaled_value (z B e f : PTm n) (hB : Γ ⊢[PRAAx] le one B) 
     (hrv := ofGaussian_represents _ _ D)
   apply represents_congr (.eqRefl _) (hAB := .eqRefl _) (h := qmul_represents _ _ _ _ _ _ hB he
     (ofGaussian_represents z B hB) (ofGaussian_represents (scale f oneCode) e he))
-  apply equal_of_values <;> simp only [scaled,re_mul,im_mul,re_scale,im_scale,re_one,im_one] <;> ring
+  ipra_gauss_ring [scaled]
 
 /-- Multiplication by the original chart exponent recovers the unscaled parameter. -/
 theorem rescaled_times_power (z B e f : PTm n) (hB : Γ ⊢[PRAAx] le one B)
@@ -48,7 +48,7 @@ theorem rescaled_times_power (z B e f : PTm n) (hB : Γ ⊢[PRAAx] le one B)
   have right := represents_rescale _ _ _ (e*f) (ofGaussian_represents z B hB)
   apply canonical_unique _ _ (scale (e*f) z) ((B*e)*f) (qmul_canonical _ _) (ofGaussian_canonical _ _ hB) ht
   · apply represents_congr (.eqRefl _) ?_ (.eqRefl _) left
-    apply equal_of_values <;> simp only [scaled,re_mul,im_mul,re_scale,im_scale,re_one,im_one] <;> ipra_simps <;> ring
+    ipra_gauss_ring [scaled]
   · exact represents_congr (.eqRefl _) (GaussianRootAlgebra.equal_refl _) (by ipra_ring) right
 
 theorem original_rescaled_source (z R B A e f L U : PTm n) (hs : Γ ⊢[PRAAx] source z R B A e f L U) :

@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianRingTactic
 import IPRADerivations.Analysis.Gamma.EulerProducts.FiniteHeads.GaussianGammaEulerHead
 import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRationalLowerBounds
 
@@ -51,9 +52,7 @@ theorem pole_at (z B a d N k : PTm n) (h : Γ ⊢[PRAAx] poleGuard z B a d N)
   exact .impE e hk
 
 theorem translated_zero (z B : PTm n) : Γ ⊢[PRAAx] GaussianRootAlgebra.equal (translated z B zero) z := by
-  apply GaussianRootAlgebra.equal_of_values <;>
-    simp only [translated,GaussianRootAlgebra.re_add,GaussianRootAlgebra.im_add,GaussianRootAlgebra.re_scale,
-      GaussianRootAlgebra.im_scale,GaussianRootAlgebra.re_one,GaussianRootAlgebra.im_one] <;> ipra_simps <;> ring
+  ipra_gauss_ring [translated]
 
 /-- The old factor 1+(z/B)/(i+1) retains its exact original numerator and denominator. -/
 theorem factor_represents (i z B : PTm n) (hB : Γ ⊢[PRAAx] le one B) : Γ ⊢[PRAAx]
@@ -62,8 +61,7 @@ theorem factor_represents (i z B : PTm n) (hB : Γ ⊢[PRAAx] le one B) : Γ ⊢
   have sum := GaussianRationalHorner.qadd_represents _ _ _ _ _ pos
     (GaussianRationalReciprocal.qone_represents_scaled (B*succ i)) (GaussianRationalHorner.ofGaussian_represents z _ pos)
   apply GaussianRationalHorner.represents_congr (.eqRefl _) _ (.eqRefl _) sum
-  apply GaussianRootAlgebra.equal_of_values <;>
-    simp only [translated,GaussianRootAlgebra.re_add,GaussianRootAlgebra.im_add] <;> ring
+  ipra_gauss_ring [translated]
 
 theorem factor_lower (i z B a d : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hd : Γ ⊢[PRAAx] le one d)
     (h : Γ ⊢[PRAAx] poleAt z B a d (succ i)) : Γ ⊢[PRAAx] lower (factor i z B) a (d*succ i) := by

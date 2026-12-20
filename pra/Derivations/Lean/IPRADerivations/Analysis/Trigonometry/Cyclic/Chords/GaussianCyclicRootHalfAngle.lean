@@ -34,8 +34,7 @@ open GaussianNamedDiagonalRate (cross_of_diagonal_rate diagonalRate)
 open GaussianNamedSincSamples (common_late_distance)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianApproximateInverseDistance (multiply_distance)
-open GaussianRootAlgebra (equal_of_values re_mul im_mul re_scale im_scale re_one im_one)
-open ComplexLogarithmRemainder (scale mul oneCode normSq normSq_eval eval_re_code eval_im_code)
+open ComplexLogarithmRemainder (scale mul oneCode normSq)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -61,11 +60,7 @@ private theorem phase_bound (d m : PTm n) (h : Γ ⊢[PRAAx] source d m) :
   let c := scale (two*d) imaginaryCode
   have e : Γ ⊢[PRAAx] normSq c ≐ (two*d)*(two*d) := by
     dsimp only [c]
-    apply deriveNat
-    rw [normSq_eval]
-    simp only [re_scale,im_scale,imaginaryCode,eval_re_code,eval_im_code,ZT.toZ_ofNat]
-    ipra_simps
-    ring
+    ipra_gauss_ring [imaginaryCode]
   apply bounded_of_cleared _ _ m one one h.andE₁ (le_refl _) (ofGaussian_represents _ _ h.andE₁)
   exact le_congr (e.eqSymm.eqTrans (by ipra_ring)) (by ipra_ring) (le_mul_mono h.andE₂ h.andE₂)
 
@@ -78,7 +73,7 @@ private theorem real_times_imaginary (r A m : PTm n) (hm : Γ ⊢[PRAAx] le one 
     a b m one hm (le_refl one) (ofGaussian_represents _ _ hm) (ofGaussian_represents _ _ (le_refl one))
   have e : Γ ⊢[PRAAx] GaussianRootAlgebra.equal (mul a b) (scale (r*A) imaginaryCode) := by
     dsimp only [a,b]
-    apply equal_of_values <;> simp only [re_mul,im_mul,re_scale,im_scale,re_one,im_one] <;> ipra_simps <;> ring
+    ipra_gauss_ring
   exact GaussianRationalHorner.cleared_input_exact _ _ m (qmul_canonical _ _) hm
     (represents_congr (.eqRefl _) e (by ipra_ring) hr)
 
@@ -97,7 +92,7 @@ private theorem phase_as_full (d m : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
   have e : Γ ⊢[PRAAx] ofGaussian (scale (d*two) imaginaryCode) m ≐ phase d m := by
     apply canonical_unique _ _ _ _ (ofGaussian_canonical _ _ hm) (ofGaussian_canonical _ _ hm) hm
       (represents_congr (.eqRefl _) ?_ (.eqRefl _) (ofGaussian_represents _ _ hm)) (ofGaussian_represents _ _ hm)
-    apply equal_of_values <;> simp only [re_scale,im_scale] <;> ipra_simps <;> ring
+    ipra_gauss_ring
   exact (real_times_imaginary d two m hm).eqTrans e
 
 private theorem doubled_at (p d m x : PTm n) (hm : Γ ⊢[PRAAx] le one m) :

@@ -22,7 +22,7 @@ open GaussianRationalHorner (ofGaussian ofGaussian_canonical ofGaussian_represen
   qmul_represents represents_congr positive_product)
 open GaussianRationalMetric (bounded bounded_of_cleared)
 open GaussianRightHalfPlaneLogarithmOffset (signedImag offset)
-open GaussianRootAlgebra (equal equal_of_values normSq_equal re_mul im_mul re_scale im_scale re_one im_one)
+open GaussianRootAlgebra (equal equal_of_values normSq_equal)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -82,10 +82,7 @@ theorem linear_product (A B D neg k : PTm n) (hD : Γ ⊢[PRAAx] le one D) (hk :
   let u : PTm n := scale one oneCode
   let d := D*k
   have hd := positive_product D k hD hk
-  have unit : Γ ⊢[PRAAx] equal (mul z u) z := by
-    apply equal_of_values <;>
-      simp only [u,re_mul,im_mul,re_scale,im_scale,re_one,im_one] <;>
-      ipra_simps <;> ring
+  have unit : Γ ⊢[PRAAx] equal (mul z u) z := by ipra_gauss_ring [u]
   have product := qmul_represents q (fraction one k) z u D k hD hk
     (ofGaussian_represents z D hD) (ofGaussian_represents u k hk)
   exact GaussianRationalHorner.cleared_input_exact (qmul q (fraction one k)) z d (qmul_canonical _ _) hd

@@ -27,10 +27,10 @@ open GaussianRationalHorner (ofGaussian_canonical ofGaussian_represents qmul can
 open GaussianRationalNaturalScale (natScale_canonical natScale_as_product natScale_represents naturalPoint)
 open GaussianRationalPowerAlgebra (power_composition qmul_shuffle)
 open GaussianRationalReciprocal (power power_zero power_succ powerF)
-open GaussianRationalRectangularProduct (blockEntry block_entry_at swap swap_at row rowBody row_at
-  rectangleBody rectangle_at transpose blocks)
+open GaussianRationalRectangularProduct
+  (blockEntry block_entry_at swap swap_at row row_at rectangle_at transpose blocks)
 open GaussianRationalSyntheticDivision (qone qone_canonical qmul_congr)
-open GaussianRootAlgebra (equal_of_values re_add im_add re_scale im_scale)
+open GaussianRootAlgebra (equal_of_values re_scale im_scale)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -83,8 +83,7 @@ theorem shifted_at (r z B m K : PTm n) : Γ ⊢[PRAAx]
 
 theorem translated_shift (z B m r j : PTm n) : Γ ⊢[PRAAx] GaussianRootAlgebra.equal
     (translated (shiftedNumerator z B m r) (B*m) j) (translated (scale m z) B (m*j+r)) := by
-  apply equal_of_values <;>
-    simp only [shiftedNumerator,translated,re_add,im_add,re_scale,im_scale] <;> ipra_simps <;> ring
+  ipra_gauss_ring [shiftedNumerator, translated]
 
 theorem factor_group (z B m r j : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hm : Γ ⊢[PRAAx] le one m) :
     Γ ⊢[PRAAx] qmul (naturalPoint m) (linear (shiftedNumerator z B m r) (B*m) j) ≐

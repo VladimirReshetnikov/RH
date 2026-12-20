@@ -29,17 +29,13 @@ open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianNameEquivalence (crossEquivalent point_at_later)
 open GaussianNamedDiagonalRate (cross_of_diagonal_rate)
-open ComplexLogarithmRemainder (code normSq normSq_eval eval_re_code eval_im_code)
+open ComplexLogarithmRemainder (code normSq)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 private theorem twice_bound : Γ ⊢[PRAAx] bounded (twiceImaginary : PTm n) two one := by
   let a : PTm n := code (ZT.ofNat zero) (ZT.ofNat two)
-  have hn : Γ ⊢[PRAAx] normSq a ≐ two*two := by
-    apply deriveNat
-    simp only [a, normSq_eval, eval_re_code, eval_im_code, ZT.toZ_ofNat]
-    ipra_simps
-    ring
+  have hn : Γ ⊢[PRAAx] normSq a ≐ two*two := by ipra_gauss_ring [a]
   exact bounded_of_same_denominator (le_refl one) (ofGaussian_represents _ _ (le_refl one))
     (le_congr hn.eqSymm (.eqRefl _) (le_refl _))
 

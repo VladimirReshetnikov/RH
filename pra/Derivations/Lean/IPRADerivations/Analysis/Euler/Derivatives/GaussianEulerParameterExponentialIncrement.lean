@@ -19,7 +19,7 @@ open_ipra
 open GaussianEulerIntegrandName (coefficient logarithmF powerExponentF powerExponentData powerRadius powerF powerData
   nameF data source power_regular name_regular power_input)
 open GaussianGammaCanonicalExponent (constantF constant_regular)
-open GaussianNameArithmetic (addF addData add_fast multiplyF multiplyData multiply_fast)
+open GaussianNameArithmetic (addF addData multiplyF multiplyData multiply_fast)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans)
 open GaussianRationalHorner (qadd ofGaussian canonical_unique represents_congr positive_product)
 open GaussianEuclideanDistanceName (pointCN)
@@ -55,10 +55,7 @@ theorem shifted_coefficient (z B h D : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hD 
   apply canonical_unique _ _ _ _ (GaussianRationalMetric.qsub_canonical _ _)
     (GaussianRationalHorner.qadd_canonical _ _) bd (hrv := right)
   apply represents_congr (.eqRefl _) ?_ (.eqRefl _) left
-  apply GaussianRootAlgebra.equal_of_values <;>
-    simp only [shifted,GaussianRootAlgebra.re_add,GaussianRootAlgebra.im_add,
-      GaussianRootAlgebra.re_sub,GaussianRootAlgebra.im_sub,GaussianRootAlgebra.re_scale,GaussianRootAlgebra.im_scale,
-      GaussianRootAlgebra.re_one,GaussianRootAlgebra.im_one] <;> ipra_simps <;> ring
+  ipra_gauss_ring [shifted]
 
 theorem increment_regular (h D a b : PTm n) (ht : Γ ⊢[PRAAx] GaussianPositiveRationalLogarithm.source a b) : Γ ⊢[PRAAx]
     pointCN incrementF (incrementData h D a b) :=

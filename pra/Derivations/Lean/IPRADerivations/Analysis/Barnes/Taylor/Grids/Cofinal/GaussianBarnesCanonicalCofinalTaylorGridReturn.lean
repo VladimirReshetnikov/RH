@@ -26,7 +26,7 @@ open GaussianPolynomialForwardDifferenceNormalization (normalized normalized_err
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
 open GaussianRationalHorner (canonical_unique ofGaussian ofGaussian_canonical ofGaussian_represents positive_product represents_congr)
 open GaussianRationalMetric (distanceBounded)
-open GaussianRootAlgebra (equal equal_of_values re_add im_add re_neg im_neg normSq_equal)
+open GaussianRootAlgebra (equal normSq_equal)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 
@@ -38,7 +38,7 @@ def returnCenter (z h : PTm n) : PTm n := add (add z h) (gneg h)
 
 theorem return_node_equal (z h j : PTm n) :
     Γ ⊢[PRAAx] equal (add (returnCenter z h) (scale j (gneg h))) (add z (scale j (gneg h))) := by
-  apply equal_of_values <;> simp only [returnCenter,re_add,im_add,re_neg,im_neg] <;> ring
+  ipra_gauss_ring [returnCenter]
 
 theorem return_point_fraction_equal (z h B j : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
     Γ ⊢[PRAAx] ofGaussian (add (add (add z h) (gneg h)) (scale j (gneg h))) B ≐

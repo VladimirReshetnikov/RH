@@ -22,7 +22,6 @@ open GaussianRationalL1 (rawGaussian rawDen raw_den_positive raw_represents)
 open GaussianRationalMetric (qsub qsub_canonical qsub_represents qnegative qnegative_represents)
 open GaussianRationalReciprocal (qone qone_represents_scaled)
 open GaussianRationalSyntheticDivision (rescale_to)
-open GaussianRootAlgebra (equal_of_values re_add im_add re_sub im_sub re_neg im_neg re_scale im_scale re_mul im_mul re_one im_one)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -92,8 +91,7 @@ theorem normalize (s h c γ H K T L G : PTm n) : Γ ⊢[PRAAx]
     (diff (sum (diff (lift rg) (product (diff1 rk rh) rl)) (lift rk)) (lift rs))
   apply canonical_unique _ _ _ E (qsub_canonical _ _) (qsub_canonical _ _) hE left
   apply represents_congr (.eqRefl _) _ (.eqRefl _) right
-  apply equal_of_values <;> simp only [re_add,im_add,re_sub,im_sub,re_neg,im_neg,re_scale,im_scale,
-    re_mul,im_mul,re_one,im_one] <;> ring
+  ipra_gauss_ring
 
 theorem actual_Barnes_normalized_exponent_algebra_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 9
     (normalized (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (var 7) (var 8) ≐

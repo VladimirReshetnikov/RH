@@ -30,7 +30,7 @@ open GaussianCoefficientNameBounds (bounded_radius_mono)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalPolynomialExponential (scalarSum)
 open GaussianScalarExponentialProductTail (rectangleCutoff actual_scalar_product_dyadic)
-open ComplexLogarithmRemainder (code normSq normSq_code eval_re_code eval_im_code)
+open ComplexLogarithmRemainder (code normSq eval_re_code eval_im_code)
 open CharacterPiObservation (piSample)
 open CharacterRootObservation (phaseInput rootSample)
 
@@ -69,10 +69,7 @@ theorem phaseInput_add (p h r s : PTm n) (hh : Γ ⊢[PRAAx] le one h) :
 private theorem phaseSlope_radius (h r : PTm n) (hh : Γ ⊢[PRAAx] le one h) :
     Γ ⊢[PRAAx] bounded (phaseSlope h r) (two*r) h := by
   have hn : Γ ⊢[PRAAx] normSq (phaseNumerator r) ≐ (two*r)*(two*r) := by
-    apply deriveNat
-    simp only [phaseNumerator, normSq_code, ZT.toZ_ofNat]
-    ipra_simps
-    ring
+    ipra_gauss_ring [phaseNumerator]
   exact GaussianRationalMetric.bounded_of_cleared _ _ _ _ _ hh hh (ofGaussian_represents _ _ hh)
     (le_congr (congrMul (.eqRefl _) hn.eqSymm) (mul_comm _ _) (le_refl _))
 

@@ -23,12 +23,12 @@ open GaussianGammaEulerHeadLower (translated)
 open GaussianGammaFiniteApproximantName (exponentialInputData exponential_input)
 open GaussianNameBounds (U)
 open GaussianNameEquivalence (crossEquivalent cross_trans)
-open GaussianRationalHorner (ofGaussian ofGaussian_represents ofGaussian_canonical canonical_unique represents_rescale
-  represents_congr positive_product qmul)
+open GaussianRationalHorner
+  (ofGaussian_represents ofGaussian_canonical canonical_unique represents_rescale represents_congr
+   positive_product qmul)
 open GaussianRationalNaturalScale (natScale_represents natScale_as_product natScale_canonical naturalPoint)
 open GaussianRationalPowerAlgebra (power_product)
 open GaussianRationalReciprocal (power powerF qone_bounded bound_congr)
-open GaussianRootAlgebra (equal_of_values re_add im_add re_scale im_scale)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -78,7 +78,7 @@ theorem terminal_factorization (z B K : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hK
     apply canonical_unique _ _ _ B (ofGaussian_canonical _ _ hB) (ofGaussian_canonical _ _ hB) hB
       (hrv := ofGaussian_represents (translated w B K) B hB)
     apply represents_congr (.eqRefl _) _ (.eqRefl _) (ofGaussian_represents (translated z B (succ K)) B hB)
-    apply equal_of_values <;> simp only [w,translated,re_add,im_add,re_scale,im_scale] <;> ipra_simps <;> ring
+    ipra_gauss_ring [w, translated]
   exact (congrAp2 powerF (.eqRefl K) (e.eqTrans scale)).eqTrans (power_product _ _ K)
 
 theorem actual_Barnes_exponential_terminal_power_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 4

@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianRingTactic
 import IPRADerivations.Analysis.Gamma.FunctionalEquations.ReciprocalGamma.GaussianGammaCutoffName
 import IPRADerivations.Analysis.Gamma.EulerProducts.CanonicalProducts.Tails.GaussianGammaCanonicalTailShift
 import IPRADerivations.Analysis.Gamma.EulerProducts.Exponents.HarmonicTerms.GaussianGammaHarmonicIncrement
@@ -32,7 +33,6 @@ open GaussianGammaCutoffName (exponentPoint exponentData)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianNameEquivalence (crossEquivalent)
-open GaussianRootAlgebra (equal_of_values re_add im_add re_sub im_sub re_mul im_mul re_one im_one)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -49,7 +49,7 @@ theorem product_rebase_from_representations (g h r q G H R Q E : PTm n)
   apply canonical_unique _ _ _ _ (GaussianRationalHorner.qmul_canonical _ _)
     (GaussianRationalHorner.qadd_canonical _ _) e2 (hrv := right)
   apply represents_congr (.eqRefl _) (hAB := .eqRefl _) (h := left)
-  apply equal_of_values <;> simp only [re_mul,im_mul,re_sub,im_sub,re_add,im_add] <;> ring
+  ipra_gauss_ring
 
 theorem product_rebase (g h r q : PTm n) : Γ ⊢[PRAAx]
     qmul (qsub g h) q ≐ qadd (qmul (qsub g (qadd h r)) q) (qmul r q) := by
@@ -75,7 +75,7 @@ theorem reciprocal_times_point (z B N : PTm n) (hB : Γ ⊢[PRAAx] le one B) : �
   apply canonical_unique _ _ _ _ (GaussianRationalHorner.qmul_canonical _ _)
     (GaussianRationalHorner.ofGaussian_canonical _ _ (positive_product _ _ hB hn)) he (hrv := rhs)
   apply represents_congr (.eqRefl _) (hAB := .eqRefl _) (h := lhs)
-  apply equal_of_values <;> simp only [re_mul,im_mul,re_one,im_one] <;> ring
+  ipra_gauss_ring
 
 /-- A genuine exact finite identity from the ORIGINAL harmonic program. -/
 theorem harmonic_product_step (g z B N : PTm n) (hB : Γ ⊢[PRAAx] le one B) : Γ ⊢[PRAAx]

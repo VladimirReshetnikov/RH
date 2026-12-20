@@ -24,7 +24,7 @@ open GaussianRationalHorner
 open GaussianRationalMetric (qnegative qsub qsub_represents qsub_canonical)
 open GaussianRationalRiemannRefinement (leftSum weight)
 open GaussianRationalSyntheticDivision (qmul_congr)
-open GaussianRootAlgebra (equal equal_of_values re_sub re_scale re_one im_sub im_scale im_one)
+open GaussianRootAlgebra (equal)
 open GaussianStirlingOddCoefficients (fraction_equal fraction_product)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -60,10 +60,7 @@ private theorem row (i N : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
   have right := qsub_represents (fraction i N) (fraction one two) u v E hE
     (represents_congr (.eqRefl _) (GaussianRootAlgebra.equal_refl u) (mul_comm N two) first) second
   have e : Γ ⊢[PRAAx] equal (GaussianRootAlgebra.sub a b) (GaussianRootAlgebra.sub u v) := by
-    apply equal_of_values <;>
-      simp only [a,b,u,v,polyNative,re_sub,im_sub,re_scale,im_scale,re_one,im_one,
-        ComplexLogarithmRemainder.eval_re_code,ComplexLogarithmRemainder.eval_im_code,ZT.toZ_sub,ZT.toZ_ofNat] <;>
-      ipra_simps <;> ring
+    ipra_gauss_ring [a, b, u, v, polyNative]
   exact canonical_unique _ _ _ _ (qsub_canonical _ _) (qsub_canonical _ _) hE
     (represents_congr (.eqRefl _) e (.eqRefl _) left) right
 
@@ -80,11 +77,7 @@ private theorem endpoint (N : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
   have right := GaussianRationalMetric.qnegative_represents (fraction one two) d E
     (represents_rescale (fraction one two) (scale one oneCode) two N (ofGaussian_represents _ _ h₂))
   have e : Γ ⊢[PRAAx] equal (GaussianRootAlgebra.sub a b) (ComplexLogarithmRemainder.neg d) := by
-    apply equal_of_values <;>
-      simp only [a,b,d,polyNative,re_sub,im_sub,re_scale,im_scale,re_one,im_one,
-        GaussianRootAlgebra.re_neg,GaussianRootAlgebra.im_neg,
-        ComplexLogarithmRemainder.eval_re_code,ComplexLogarithmRemainder.eval_im_code,ZT.toZ_sub,ZT.toZ_ofNat] <;>
-      ipra_simps <;> ring
+    ipra_gauss_ring [a, b, d, polyNative]
   exact canonical_unique _ _ _ _ (qsub_canonical _ _) (GaussianRationalMetric.qnegative_canonical _) hE
     (represents_congr (.eqRefl _) e (.eqRefl _) left) right
 

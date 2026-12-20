@@ -29,8 +29,7 @@ open GaussianRationalMetric (qsub qsub_canonical qsub_represents)
 open GaussianRationalNaturalScale (naturalPoint)
 open GaussianRationalQuadratureDifference (differenceBody difference_body_at finite_sum_difference)
 open GaussianRationalSyntheticDivision (qone qadd_congr qmul_congr qsub_congr)
-open GaussianRootAlgebra (sub equal_refl equal_of_values re_add im_add re_mul im_mul re_scale im_scale re_sub
-  im_sub re_one im_one)
+open GaussianRootAlgebra (sub equal_refl)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -93,8 +92,7 @@ theorem row_shift (z B i : PTm n) (hB : Γ ⊢[PRAAx] le one B) : Γ ⊢[PRAAx]
   have rhs := qsub_represents _ _ _ _ D hD moved (GaussianRationalReciprocal.qone_represents_scaled D)
   apply canonical_unique _ _ _ D (qsub_canonical _ _) (qsub_canonical _ _) hD lhs
   apply represents_congr (.eqRefl _) _ (.eqRefl _) rhs
-  apply equal_of_values <;> simp only [c,d,a,w,D,E,translated,re_add,im_add,re_mul,im_mul,re_scale,im_scale,
-    re_sub,im_sub,re_one,im_one] <;> ipra_simps <;> ring
+  ipra_gauss_ring [c, d, a, w, D, E, translated]
 
 private def reciprocalBody : PTm 2 := reciprocalPoint (var 0)
 private def unitBody : PTm 2 := qone

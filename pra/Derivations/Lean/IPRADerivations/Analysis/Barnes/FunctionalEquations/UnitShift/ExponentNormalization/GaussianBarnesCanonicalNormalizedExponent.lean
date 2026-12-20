@@ -36,7 +36,6 @@ open GaussianRationalHorner (qadd positive_product ofGaussian ofGaussian_represe
 open GaussianRationalMetric (qsub qnegative qnegative_canonical)
 open GaussianRationalNaturalScale (naturalPoint)
 open GaussianRationalSyntheticDivision (qone qzero_add qadd_congr qsub_congr)
-open GaussianRootAlgebra (equal_of_values re_add im_add re_scale im_scale)
 open GaussianNamedGammaHalfShift (add_cross)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -81,7 +80,7 @@ private theorem midpoint (z B : PTm n) (hB : Γ ⊢[PRAAx] le one B) : Γ ⊢[PR
   have rhs := qadd_represents _ _ a (s B (s one i)) T ht (ofGaussian_represents a T ht) half
   apply canonical_unique _ _ _ T (ofGaussian_canonical _ _ hB) (qadd_canonical _ _) ht lhs
   apply represents_congr (.eqRefl _) _ (.eqRefl _) rhs
-  apply equal_of_values <;> simp only [a,w,s,translated,re_add,im_add,re_scale,im_scale] <;> ipra_simps <;> ring
+  ipra_gauss_ring [a, w, s, i, translated]
 
 private def negative (a : Observation Γ) : Observation Γ where
   f := negativeF a.f

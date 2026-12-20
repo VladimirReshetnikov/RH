@@ -31,7 +31,7 @@ open GaussianRationalHorner (qmul qmul_canonical qmul_represents represents_cong
 open GaussianRationalReciprocal (qone qone_represents_scaled)
 open GaussianRationalSyntheticDivision (qone_canonical)
 open GaussianRationalNaturalScale (natural_product_value)
-open GaussianRootAlgebra (equal equal_of_values equal_trans re_scale im_scale)
+open GaussianRootAlgebra (equal equal_trans)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -46,7 +46,7 @@ theorem ratio_product (N : PTm n) : Γ ⊢[PRAAx] qmul (ratio N) (inverseRatio N
   have hu := unit_positive (Γ := Γ) N
   have value : Γ ⊢[PRAAx] equal (mul (scale m oneCode) (scale u oneCode)) (scale (u*m) oneCode) := by
     apply equal_trans (natural_product_value m (scale u oneCode))
-    apply equal_of_values <;> simp only [re_scale,im_scale] <;> ipra_simps <;> ring
+    ipra_gauss_ring
   have h := qmul_represents (ratio N) (inverseRatio N) (scale m oneCode) (scale u oneCode) u m hu hm
     (ofGaussian_represents _ _ hu) (ofGaussian_represents _ _ hm)
   exact canonical_unique _ _ _ (u*m) (qmul_canonical _ _) qone_canonical (positive_product _ _ hu hm)

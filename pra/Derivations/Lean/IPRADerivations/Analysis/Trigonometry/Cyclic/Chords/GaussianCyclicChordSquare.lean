@@ -65,9 +65,7 @@ ipra_subst chord
 private theorem multiplier_bound : Γ ⊢[PRAAx] bounded (multiplier : PTm n) one one := by
   let a := ComplexLogarithmRemainder.neg (GaussianArctangentCayleyValues.imaginaryCode : PTm n)
   have e : Γ ⊢[PRAAx] ComplexLogarithmRemainder.normSq a ≐ one := by
-    dsimp only [a]; apply deriveNat; rw [ComplexLogarithmRemainder.normSq_eval]
-    simp only [GaussianRootAlgebra.re_neg,GaussianRootAlgebra.im_neg,GaussianArctangentCayleyValues.imaginaryCode,
-      ComplexLogarithmRemainder.eval_re_code,ComplexLogarithmRemainder.eval_im_code,ZT.toZ_ofNat]; ipra_simps; ring
+    dsimp only [a]; ipra_gauss_ring [GaussianArctangentCayleyValues.imaginaryCode]
   have h2 : Γ ⊢[PRAAx] le one two := le_succ_self _
   exact bounded_of_cleared multiplier a two one one h2 (le_refl _) (ofGaussian_represents _ _ h2)
     (le_congr ((congrMul (.eqRefl _) e).eqTrans (by ipra_ring)).eqSymm (by ipra_ring)

@@ -21,7 +21,7 @@ open GaussianRationalHorner (qadd qmul represents qadd_represents qmul_represent
 open GaussianRationalL1 (rawDen rawGaussian raw_den_positive raw_represents)
 open GaussianRationalMetric (qsub qsub_canonical qsub_represents)
 open GaussianRationalSyntheticDivision (qone rescale_to)
-open GaussianRootAlgebra (equal equal_of_values re_add im_add re_sub im_sub re_mul im_mul re_scale im_scale re_one im_one sub)
+open GaussianRootAlgebra (equal sub)
 open GaussianStirlingGammaLogarithm (arg)
 open GaussianStirlingNames (point offset)
 open GaussianStirlingDifference (coefficient)
@@ -49,7 +49,7 @@ theorem shifted_offset (a b : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
   have hB : Γ ⊢[PRAAx] le one (two*b) := positive_product _ _ (le_succ_self one) hb
   have rep := offset_rep (a+b) b hb
   have nEq : Γ ⊢[PRAAx] equal (sub (scale two (arg (a+b))) (scale b (arg one))) (arg (two*a+b)) := by
-    apply equal_of_values <;> simp only [arg,re_sub,im_sub,re_scale,im_scale,re_one,im_one] <;> ipra_simps <;> ring
+    ipra_gauss_ring [arg]
   exact GaussianRationalHorner.cleared_input_exact _ _ _ (qsub_canonical _ _) hB
     (represents_congr (.eqRefl _) nEq (.eqRefl _) rep)
 
@@ -87,8 +87,6 @@ theorem difference_value (a b g l t : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
   have rhs := qsub_represents _ _ _ _ T hT qd (GaussianRationalReciprocal.qone_represents_scaled T)
   apply canonical_unique _ _ _ _ (qsub_canonical _ _) (qsub_canonical _ _) hT (hrv := rhs)
   apply represents_congr (.eqRefl _) (hAB := .eqRefl _) (h := lhs)
-  apply equal_of_values <;>
-    simp only [ca,cb,cp,arg,T,C,re_add,im_add,re_sub,im_sub,re_scale,im_scale,re_mul,im_mul,re_one,im_one] <;>
-    ipra_simps <;> ring
+  ipra_gauss_ring [ca, cb, cp, arg, T, C]
 
 end LeanProofs.IPRA.Analysis.GaussianStirlingDifferenceAlgebra

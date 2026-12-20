@@ -83,9 +83,7 @@ def errorDenominator (B k : PTm n) : PTm n := (B*B)*(k*k)
 theorem step_factor (h B k : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hk : Γ ⊢[PRAAx] le one k) :
     Γ ⊢[PRAAx] qmul (ofGaussian h B) (inverseInteger k) ≐ offset h B k := by
   have hd := positive_product B k hB hk
-  have e : Γ ⊢[PRAAx] GaussianRootAlgebra.equal (mul h oneCode) h := by
-    apply GaussianRootAlgebra.equal_of_values <;> simp only [GaussianRootAlgebra.re_mul,GaussianRootAlgebra.im_mul,
-      GaussianRootAlgebra.re_one,GaussianRootAlgebra.im_one] <;> ring
+  have e : Γ ⊢[PRAAx] GaussianRootAlgebra.equal (mul h oneCode) h := by ipra_gauss_ring
   have r := qmul_represents (ofGaussian h B) (inverseInteger k) h oneCode B k hB hk
     (ofGaussian_represents h B hB) (ofGaussian_represents oneCode k hk)
   exact canonical_unique _ _ h (B*k) (qmul_canonical _ _) (ofGaussian_canonical _ _ hd) hd

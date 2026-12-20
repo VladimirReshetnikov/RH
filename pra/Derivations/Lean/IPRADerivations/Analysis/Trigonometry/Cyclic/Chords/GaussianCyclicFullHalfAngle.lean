@@ -18,12 +18,11 @@ namespace LeanProofs.IPRA.Analysis.GaussianCyclicFullHalfAngle
 open_ipra
 open ComplexLogarithmRemainder (scale oneCode)
 open GaussianCyclicExponentialRoots
-  (source coefficient angleF angleData angle_input rootF rootData root_regular sample)
+  (source coefficient angleF angleData angle_input rootF rootData root_regular)
 open GaussianCyclicExponentialGroup (productF productData product_index_cross)
 open GaussianArctangentExponentialPeriod (fullTurnRadius)
 open GaussianRationalHorner (ofGaussian_canonical ofGaussian_represents represents_rescale
   canonical_unique represents_congr)
-open GaussianRootAlgebra (equal_of_values re_scale im_scale re_one im_one)
 open GaussianNameEquivalence (crossEquivalent cross_trans cross_refl)
 open GaussianNamedSineFromExponential (sineF)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
@@ -54,7 +53,7 @@ theorem coefficient_double (r m : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
   have hD := le_trans hm (modulus_le_doubled m)
   have h := represents_rescale _ _ m two (ofGaussian_represents (scale r oneCode) m hm)
   have e : Γ ⊢[PRAAx] GaussianRootAlgebra.equal (scale two (scale r oneCode)) (scale (two*r) oneCode) := by
-    apply equal_of_values <;> simp only [re_scale,im_scale,re_one,im_one] <;> ipra_simps <;> ring
+    ipra_gauss_ring
   exact canonical_unique _ _ _ (two*m) (ofGaussian_canonical _ _ hD) (ofGaussian_canonical _ _ hm)
     hD (ofGaussian_represents _ _ hD) (represents_congr (.eqRefl _) e (mul_comm _ _) h)
 

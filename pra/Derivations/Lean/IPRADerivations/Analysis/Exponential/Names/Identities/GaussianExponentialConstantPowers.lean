@@ -18,7 +18,7 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.GaussianExponentialConstantPowers
 
 open_ipra
-open ComplexLogarithmRemainder (code eval_re_code eval_im_code)
+open ComplexLogarithmRemainder (code)
 open GaussianArctangentCayleyValues (imaginaryCode imaginaryPoint)
 open GaussianExponentialAddition (exponential_add_cross)
 open GaussianExponentialReference (recode_fixed)
@@ -45,17 +45,11 @@ theorem square_gaussian_point (a b : PTm n)
 
 theorem imaginary_square : Γ ⊢[PRAAx] qmul (imaginaryPoint : PTm n) imaginaryPoint ≐ minusOne := by
   apply square_gaussian_point
-  apply GaussianRootAlgebra.equal_of_values <;>
-    simp only [imaginaryCode,minusOneCode,GaussianRootAlgebra.re_mul,GaussianRootAlgebra.im_mul,
-      eval_re_code,eval_im_code,ZT.toZ_sub,ZT.toZ_ofNat] <;>
-    ipra_simps <;> ring
+  ipra_gauss_ring [imaginaryCode, minusOneCode]
 
 theorem negative_one_square : Γ ⊢[PRAAx] qmul (minusOne : PTm n) minusOne ≐ qone := by
   apply square_gaussian_point
-  apply GaussianRootAlgebra.equal_of_values <;>
-    simp only [minusOneCode,GaussianRootAlgebra.re_mul,GaussianRootAlgebra.im_mul,GaussianRootAlgebra.re_one,
-      GaussianRootAlgebra.im_one,eval_re_code,eval_im_code,ZT.toZ_sub,ZT.toZ_ofNat] <;>
-    ipra_simps <;> ring
+  ipra_gauss_ring [minusOneCode]
 
 theorem constant_product (a b : PTm n) :
     Γ ⊢[PRAAx] crossEquivalent (multiplyF constantF constantF) constantF

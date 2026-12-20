@@ -29,9 +29,7 @@ private theorem scalar_fraction (a b : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
     Γ ⊢[PRAAx] RationalArithmetic.represents (fstT (fraction a b)) (ZT.ofNat a) b := by
   apply GaussianRationalHorner.scalar_congr (.eqRefl _) ?_ (.eqRefl _)
     (GaussianRationalHorner.ofGaussian_represents (ComplexLogarithmRemainder.scale a ComplexLogarithmRemainder.oneCode) b hb).andE₁
-  apply ZT.derive
-  simp only [GaussianRootAlgebra.re_scale,GaussianRootAlgebra.re_one,ZT.toZ_ofNat]
-  ring
+  ipra_gauss_ring
 
 theorem native_upper (a b c d V : PTm n) (hb : Γ ⊢[PRAAx] le one b)
     (hd : Γ ⊢[PRAAx] le one d) (hV : Γ ⊢[PRAAx] le one V)

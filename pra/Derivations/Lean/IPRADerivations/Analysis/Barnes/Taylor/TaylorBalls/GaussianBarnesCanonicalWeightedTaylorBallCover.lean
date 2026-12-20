@@ -30,7 +30,7 @@ open GaussianRationalHorner
 open GaussianRationalL1 (rawGaussian rawDen raw_den_positive raw_represents)
 open GaussianRationalMetric (bounded bounded_iff)
 open GaussianRationalSquareGrid (grid nearest nativePoint nearestX nearestY nearestIndex nativeError)
-open GaussianRootAlgebra (equal equal_of_values equal_refl re_add im_add re_sub im_sub)
+open GaussianRootAlgebra (equal equal_refl)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 
@@ -72,7 +72,7 @@ theorem endpoint_fraction (q R : PTm n) :
   have hm := stepDivisor_positive (Γ := Γ) (two*R)
   have hB := positive_product _ _ (raw_den_positive (Γ := Γ) q) hm
   have hz : Γ ⊢[PRAAx] equal (scale m (rawGaussian q)) z := by
-    apply equal_of_values <;> simp only [z,step,nativeError,center,re_add,im_add,re_sub,im_sub] <;> ring
+    ipra_gauss_ring [z, step, nativeError, center]
   have hr := represents_congr (.eqRefl (recode q)) hz (.eqRefl B)
     (represents_rescale (recode q) (rawGaussian q) d m (recode_represents (Γ := Γ) q))
   exact canonical_unique _ _ z B (ofGaussian_canonical z B hB) (recode_canonical q) hB

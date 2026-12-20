@@ -36,7 +36,7 @@ open GaussianRationalHorner
   (canonical_unique ofGaussian ofGaussian_canonical ofGaussian_represents positive_product qadd qadd_canonical
     qadd_represents represents_congr represents_rescale)
 open GaussianRationalMetric (distanceBounded)
-open GaussianRootAlgebra (equal equal_of_values re_neg im_neg re_scale im_scale)
+open GaussianRootAlgebra (equal)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -104,8 +104,7 @@ theorem shift_fraction (A B : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
   let w := GaussianBarnesCanonicalHyperfactorial.center A B
   have hx := represents_congr (.eqRefl x) (GaussianLogGammaEulerPositiveAxis.native_axis_equal A zero (.orI₁ (.eqRefl _)))
     (.eqRefl B) (ofGaussian_represents (native A zero zero) B hB)
-  have ev : Γ ⊢[PRAAx] equal (scale B minus) v := by
-    apply equal_of_values <;> simp only [minus,v,re_scale,re_neg,im_scale,im_neg] <;> ring
+  have ev : Γ ⊢[PRAAx] equal (scale B minus) v := by ipra_gauss_ring [minus, v]
   have hv := represents_congr (.eqRefl minusOne) ev (one_mul B)
     (represents_rescale minusOne minus one B (ofGaussian_represents minus one (le_refl one)))
   exact canonical_unique _ _ w B (qadd_canonical x minusOne) (ofGaussian_canonical w B hB) hB

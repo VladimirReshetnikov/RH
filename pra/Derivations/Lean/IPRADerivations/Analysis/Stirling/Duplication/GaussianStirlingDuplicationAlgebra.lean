@@ -22,8 +22,7 @@ open GaussianRationalHorner (qadd qmul represents represents_rescale ofGaussian_
 open GaussianRationalL1 (rawDen rawGaussian raw_den_positive raw_represents)
 open GaussianRationalMetric (qsub qnegative qsub_represents qnegative_represents qsub_canonical)
 open GaussianRationalSyntheticDivision (rescale_to)
-open GaussianRootAlgebra (sub equal_of_values re_add im_add re_sub im_sub re_mul im_mul re_scale im_scale
-  re_one im_one re_neg im_neg equal_refl)
+open GaussianRootAlgebra (sub equal_refl)
 open GaussianStirlingDifferenceAlgebra (rawA)
 open GaussianStirlingGammaLogarithm (arg)
 open GaussianStirlingNames (point)
@@ -112,8 +111,6 @@ theorem duplication_value (a b g h j u v w : PTm n) (hb : Γ ⊢[PRAAx] le one b
     (qsub_represents _ _ _ _ T hT (represents_rescale _ _ C D qh) (qmul_represents _ _ _ _ C D hC hD px rw'))
   apply canonical_unique _ _ _ _ (qsub_canonical _ _) (qadd_canonical _ _) hT (hrv := rhs)
   apply represents_congr (.eqRefl _) (hAB := .eqRefl _) (h := lhs)
-  apply equal_of_values <;>
-    simp only [C,arg,halfNumerator,re_add,im_add,re_sub,im_sub,re_scale,im_scale,re_mul,im_mul,
-      re_neg,im_neg,re_one,im_one] <;> ipra_simps <;> ring
+  ipra_gauss_ring [C, arg, halfNumerator]
 
 end LeanProofs.IPRA.Analysis.GaussianStirlingDuplicationAlgebra

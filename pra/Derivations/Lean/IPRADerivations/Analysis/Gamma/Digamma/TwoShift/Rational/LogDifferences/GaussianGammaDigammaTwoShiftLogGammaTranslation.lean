@@ -42,11 +42,7 @@ theorem axis_displacement (a u : PTm n) :
     · simp only [e,v,im_sub,native,eval_im_code,ZT.toZ_ofNat]
       ipra_simps
       ring
-  have hV : Γ ⊢[PRAAx] normSq v ≐ u*u := by
-    apply deriveNat
-    simp only [v,ComplexLogarithmRemainder.normSq_code,ZT.toZ_ofNat]
-    ipra_simps
-    ring
+  have hV : Γ ⊢[PRAAx] normSq v ≐ u*u := by ipra_gauss_ring [v]
   exact le_congr ((normSq_equal he).eqTrans hV).eqSymm (.eqRefl _) (le_refl _)
 
 def domain (a b u K C : PTm n) : Fm PTm n :=

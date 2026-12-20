@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianRingTactic
 import IPRADerivations.Analysis.Exponential.Estimates.GaussianExponentialLinearRemainder
 import IPRADerivations.Analysis.Exponential.PositiveAxis.FiniteEstimates.GaussianPositiveExponentialTermBound
 import IPRADerivations.DiophantineNumberTheory.Coprime
@@ -116,7 +117,7 @@ theorem one_majorized : Γ ⊢[PRAAx] majorized (qone : PTm n) qone := by
   apply of_representation _ _ one one (le_refl _) GaussianPositiveRealArithmetic.positive_one _ GaussianRationalReciprocal.qone_bounded
   apply scalar_congr (.eqRefl _) _ (.eqRefl _)
     (GaussianRationalHorner.ofGaussian_represents ComplexLogarithmRemainder.oneCode one (le_refl one)).andE₁
-  apply ZT.derive; simp only [GaussianRootAlgebra.re_one,ZT.toZ_ofNat]; ipra_simps; ring
+  ipra_gauss_ring
 
 theorem power_majorized (q r K : PTm n) (hr : Γ ⊢[PRAAx] positive r) (h : Γ ⊢[PRAAx] majorized q r) :
     Γ ⊢[PRAAx] majorized (power q K) (power r K) := by
@@ -135,7 +136,7 @@ theorem inverse_factorial_majorized (j : PTm n) : Γ ⊢[PRAAx] majorized (inver
     (GaussianCoefficientNormEntries.l1_to_euclidean _ _ _ hj
       (RationalArgmin.rationalLE_congr (GaussianFiniteExponentialWeightedNorm.inverse_factorial_norm _).eqSymm (.eqRefl _) (RationalArgmin.reflexive _)))
   apply scalar_congr (.eqRefl _) _ (.eqRefl _) (GaussianRationalPolynomialExponential.inverse_factorial_represents j).andE₁
-  apply ZT.derive; simp only [GaussianRootAlgebra.re_one,ZT.toZ_ofNat]; ipra_simps; ring
+  ipra_gauss_ring
 
 theorem scalar_sum_majorized (q r K : PTm n) (hr : Γ ⊢[PRAAx] positive r)
     (h : Γ ⊢[PRAAx] majorized q r) : Γ ⊢[PRAAx] majorized (scalarSum q K) (scalarSum r K) := by

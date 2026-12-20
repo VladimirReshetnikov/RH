@@ -25,8 +25,7 @@ open GaussianRationalHorner (ofGaussian ofGaussian_canonical ofGaussian_represen
 open GaussianRationalMetric (qsub qsub_canonical qsub_represents qnegative qnegative_canonical qnegative_represents)
 open GaussianRationalNaturalScale (natScale natScale_represents natScale_canonical)
 open GaussianRationalReciprocal (qone qone_represents_scaled)
-open GaussianRootAlgebra (sub equal_of_values equal_refl normSq_equal re_add im_add re_scale im_scale
-  re_sub im_sub re_neg im_neg)
+open GaussianRootAlgebra (sub equal_refl normSq_equal)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -36,7 +35,7 @@ theorem scaled_one_norm (r : PTm n) : Γ ⊢[PRAAx] normSq (scale r oneCode) ≐
 theorem reference_pole_at (r m j : PTm n) (hr : Γ ⊢[PRAAx] le one r) :
     Γ ⊢[PRAAx] poleAt (scale r oneCode) m one m j := by
   have shape : Γ ⊢[PRAAx] GaussianRootAlgebra.equal (translated (scale r oneCode) m j) (scale (r+m*j) oneCode) := by
-    apply equal_of_values <;> simp only [translated,re_add,im_add,re_scale,im_scale] <;> ipra_simps <;> ring
+    ipra_gauss_ring [translated]
   have norm := (normSq_equal shape).eqTrans (scaled_one_norm (r+m*j))
   have one_le_index := le_trans hr (le_add_right r (m*j))
   have sq := le_mul_mono (le_refl (m*m)) (le_mul_mono one_le_index one_le_index)
@@ -70,8 +69,7 @@ theorem row_offset (z B m r : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hm : Γ ⊢[
   have lhs := qsub_represents q v a (scale B b) D hD (ofGaussian_represents _ _ hD)
     (represents_congr (.eqRefl _) (equal_refl _) (mul_comm _ _) (represents_rescale v b m B (ofGaussian_represents _ _ hm)))
   have equals : Γ ⊢[PRAAx] GaussianRootAlgebra.equal (sub a (scale B b)) (sub (scale m z) (scale B oneCode)) := by
-    apply equal_of_values <;>
-      simp only [a,b,shiftedNumerator,translated,re_add,im_add,re_sub,im_sub,re_scale,im_scale] <;> ipra_simps <;> ring
+    ipra_gauss_ring [a, b, shiftedNumerator, translated]
   exact canonical_unique _ _ _ _ (qsub_canonical _ _) (ofGaussian_canonical _ _ hD) hD
     (represents_congr (.eqRefl _) equals (.eqRefl _) lhs) (ofGaussian_represents _ _ hD)
 
@@ -94,9 +92,7 @@ theorem negative_row_sum (z B m r : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hm : �
     (qnegative_represents _ _ _ hq) (qnegative_represents _ _ _ hx)
   have value : Γ ⊢[PRAAx] GaussianRootAlgebra.equal (ComplexLogarithmRemainder.neg A)
       (ComplexLogarithmRemainder.add (ComplexLogarithmRemainder.neg (scale B W)) (ComplexLogarithmRemainder.neg C)) := by
-    apply equal_of_values <;>
-      simp only [A,W,C,shiftedNumerator,translated,re_add,im_add,re_sub,im_sub,re_neg,im_neg,re_scale,im_scale] <;>
-      ipra_simps <;> ring
+    ipra_gauss_ring [A, W, C, shiftedNumerator, translated]
   exact canonical_unique _ _ _ _ (qnegative_canonical _) (qadd_canonical _ _) hD
     (represents_congr (.eqRefl _) value (.eqRefl _) lhs) rhs
 

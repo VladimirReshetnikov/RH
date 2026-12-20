@@ -33,8 +33,7 @@ open GaussianNameRingLaws (oneF one_fast multiply_associative multiply_one)
 open GaussianRationalHorner (canonical_unique ofGaussian ofGaussian_canonical qmul)
 open GaussianRationalNaturalScale (naturalPoint natural_point_represents)
 open GaussianRationalReciprocal (power power_canonical)
-open GaussianRootAlgebra (equal equal_of_values equal_symm equal_trans re_add im_add re_sub im_sub re_scale im_scale
-  re_one im_one)
+open GaussianRootAlgebra (equal equal_symm equal_trans)
 open LeanProofs.IPRA.Analysis.Products (fact)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -50,7 +49,7 @@ local notation "E" => GaussianRadiusExponentialName.nameF
 local notation "ed" => GaussianRadiusExponentialName.data
 
 private theorem centered_native (i : PTm n) : Γ ⊢[PRAAx] equal (center (succ i) one) (scale i oneCode) := by
-  apply equal_of_values <;> simp only [center,re_sub,im_sub,re_scale,im_scale,re_one,im_one] <;> ipra_simps <;> ring
+  ipra_gauss_ring [center]
 
 theorem centered_coordinate (i : PTm n) : Γ ⊢[PRAAx] ofGaussian (center (succ i) one) one ≐ naturalPoint i := by
   exact GaussianGammaFiniteValueProperness.fraction_equal _ _ one (le_refl _) (centered_native i)
@@ -59,9 +58,7 @@ private theorem gamma_native (i : PTm n) :
     Γ ⊢[PRAAx] equal (GaussianGammaFactorialValues.argument i) (native (succ i) zero zero) := by
   refine equal_trans (GaussianGammaShiftTrajectory.point_native oneCode one i) ?_
   refine equal_trans ?_ (equal_symm (GaussianLogGammaEulerPositiveAxis.native_axis_equal (succ i) zero (.orI₁ (.eqRefl _))))
-  apply equal_of_values <;>
-    simp only [GaussianStirlingGammaLogarithm.arg,translated,re_add,im_add,re_scale,im_scale,re_one,im_one] <;>
-    ipra_simps <;> ring
+  ipra_gauss_ring [GaussianStirlingGammaLogarithm.arg, translated]
 
 theorem exponential_factorial (i : PTm n) : Γ ⊢[PRAAx]
     crossEquivalent GaussianLogGammaEulerExponentialLimit.expF constantF

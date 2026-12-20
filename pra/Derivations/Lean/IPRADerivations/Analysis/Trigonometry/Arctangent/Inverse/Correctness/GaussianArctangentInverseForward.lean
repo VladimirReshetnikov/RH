@@ -20,7 +20,7 @@ open_ipra
 open ComplexLogarithmRemainder (zeroCode eval_im_code)
 open GaussianArctangentCayleyValues (imaginaryCode)
 open GaussianArctangentClampedTarget (nativeValue cutoff_independent)
-open GaussianArctangentExponentialPrefix (prefixValue prefix_zero total)
+open GaussianArctangentExponentialPrefix (prefix_ordinate_represents prefixValue prefix_zero total)
 open GaussianArctangentInverseSampler (ordinate targetNumerator targetDenominator clearing mesh index
   nonpositive_index_zero nonnegative_numerator_value ordinate_represents target_denominator_positive source_certificate
   index_spec mesh_positive)
@@ -33,7 +33,6 @@ open GaussianEuclideanDistanceName (pointCN)
 open GaussianNameRingLaws (zeroF zero_at)
 open GaussianRationalHorner (qzero ofGaussian_represents scalar_congr zero_represents)
 open GaussianRationalMetric (comparison_of_cleared)
-open GaussianRootAlgebra (im_scale)
 open RationalArithmetic (represents order_of_representations)
 open RationalSupMetric (numeratorOf)
 open RationalValueBounds (upper radius upper_congr radius_congr radius_symmetric radius_mono upper_mono
@@ -81,22 +80,9 @@ private theorem nativeValue_congr {j k : PTm n} (M : PTm n) (h : Γ ⊢[PRAAx] j
       · exact h
       · exact .eqRefl M)
 
-private theorem prefix_ordinate_represents (j M L : PTm n) :
-    Γ ⊢[PRAAx] represents (sndT (prefixValue j M L)) (ZT.ofNat (two*total j M L)) (fact L) := by
-  apply scalar_congr (.eqRefl _) ?_ (.eqRefl _)
-    (ofGaussian_represents _ _ (GaussianRationalPolynomialExponential.factorial_positive L)).andE₂
-  apply ZT.derive
-  simp only [im_scale, imaginaryCode, eval_im_code, ZT.toZ_ofNat]
-  ipra_simps
-  ring
-
 private theorem target_ordinate_represents (Q D : PTm n) (hD : Γ ⊢[PRAAx] le one D) :
-    Γ ⊢[PRAAx] represents (sndT (targetPoint Q D)) (ZT.ofNat Q) D := by
-  apply scalar_congr (.eqRefl _) ?_ (.eqRefl _) (ofGaussian_represents _ _ hD).andE₂
-  apply ZT.derive
-  simp only [im_scale, imaginaryCode, eval_im_code, ZT.toZ_ofNat]
-  ipra_simps
-  ring
+    Γ ⊢[PRAAx] represents (sndT (targetPoint Q D)) (ZT.ofNat Q) D :=
+  GaussianArctangentCayleyValues.imaginary_ordinate (ofGaussian_represents (ComplexLogarithmRemainder.scale Q imaginaryCode) D hD)
 
 private theorem nonnegative_ordinate (f : PR 2) (p x : PTm n)
     (h : Γ ⊢[PRAAx] le (numeratorOf (ordinate f p x)).neg (numeratorOf (ordinate f p x)).pos) :

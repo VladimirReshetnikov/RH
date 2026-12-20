@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianRingTactic
 import IPRADerivations.Analysis.Barnes.Logarithms.CofinalTails.GaussianBarnesCanonicalLogObservation
 import IPRADerivations.Analysis.Exponential.Names.Evaluators.GaussianExponentialReference
 import IPRADerivations.Analysis.Names.Arithmetic.GaussianConstantName
@@ -92,8 +93,7 @@ theorem finite_split (z N l : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
   have both := GaussianRationalHorner.qadd_represents _ _ _ _ _ hF r s
   have sumEq : Γ ⊢[PRAAx] GaussianRootAlgebra.equal
       (ComplexLogarithmRemainder.add (ComplexLogarithmRemainder.scale E a) (ComplexLogarithmRemainder.scale D b)) c := by
-    apply GaussianRootAlgebra.equal_of_values <;>
-      simp only [c,ComplexLogarithmName.finiteNumerator,GaussianRootAlgebra.re_add,GaussianRootAlgebra.im_add, a,b,D,E] <;> ring
+    ipra_gauss_ring [c, ComplexLogarithmName.finiteNumerator, a, b, D, E]
   have raw := GaussianRationalHorner.represents_congr (.eqRefl _) sumEq (.eqRefl _) both
   exact GaussianRationalHorner.canonical_unique _ _ c F (GaussianRationalHorner.qadd_canonical _ _)
     (ofGaussian_canonical c F hF) hF raw (ofGaussian_represents c F hF)

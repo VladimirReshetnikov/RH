@@ -30,7 +30,6 @@ open GaussianRationalHorner (qmul positive_product)
 open GaussianRationalMetric (bounded distanceBounded qnegative subst_qnegative)
 open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalRiemannRefinement (termsDistance sum_distance)
-open GaussianRootAlgebra (equal_of_values re_scale im_scale re_one im_one)
 open GaussianRationalSyntheticDivision (qmul_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -97,7 +96,7 @@ theorem finite_error (p X Y D sign R K L N M : PTm n)
       (GaussianRationalPowerAlgebra.commute_nested c w (columnFirst matrix N M d))
   have ew : Γ ⊢[PRAAx] w ≐ GaussianRationalNormalizedTelescope.weight M := by
     apply GaussianGammaFiniteValueProperness.fraction_equal _ _ M hM
-    apply equal_of_values <;> simp only [re_scale,im_scale,re_one,im_one] <;> ipra_simps <;> ring
+    ipra_gauss_ring
   have result : Γ ⊢[PRAAx] qmul w (sum g M y) ≐ GaussianBinetWeightedResolventGrid.value X Y D sign M :=
     qmul_congr ew (.eqRefl _)
   exact distance_radius_mono _ _ _ _ _ _ (positive_product _ _ hM hU) hU

@@ -32,7 +32,7 @@ open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalNaturalScale (naturalPoint)
 open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
 open ComplexLogarithmRemainder (oneCode scale)
-open GaussianRootAlgebra (equal equal_of_values re_scale im_scale re_one im_one)
+open GaussianRootAlgebra (equal)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -80,7 +80,7 @@ theorem argument_encoding (k A R N J : PTm n) (hN : Γ ⊢[PRAAx] le one N)
   have hd := positive_product (Γ := Γ) _ _ (eta_den_positive k A R) hN
   have hf : Γ ⊢[PRAAx] le one F := positive_product _ _ (positive_product _ _ (eta_den_positive k A R) hJ) hN
   have native : Γ ⊢[PRAAx] equal (scale J oneCode) (scale J (scale one oneCode)) := by
-    apply equal_of_values <;> simp only [re_scale,im_scale,re_one,im_one] <;> ipra_simps <;> ring
+    ipra_gauss_ring
   exact canonical_unique _ _ (scale J oneCode) F (ofGaussian_canonical _ _ hf) (ofGaussian_canonical _ _ hd) hf
     (ofGaussian_represents _ _ hf)
     (represents_congr (.eqRefl _) (GaussianRootAlgebra.equal_symm native) (by dsimp only [D,F]; ipra_ring)

@@ -28,7 +28,7 @@ open GaussianRationalMetric (bounded bounded_of_cleared)
 open GaussianRationalNaturalScale (naturalPoint natural_point_represents)
 open GaussianRationalReciprocal (bounded_product_one bound_congr)
 open GaussianRationalSyntheticDivision (qadd_congr)
-open GaussianRootAlgebra (equal equal_of_values re_scale im_scale re_one im_one)
+open GaussianRootAlgebra (equal)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -71,7 +71,7 @@ private theorem coefficient_integer (E P : PTm n) (hP : Γ ⊢[PRAAx] le one P) 
   let w := scale (E*P) oneCode
   have e : Γ ⊢[PRAAx] equal (scale P (scale E oneCode)) w := by
     unfold w
-    apply equal_of_values <;> simp only [re_scale, im_scale, re_one, im_one] <;> ipra_simps <;> ring
+    ipra_gauss_ring
   have rep := represents_rescale (naturalPoint E) (scale E oneCode) one P (natural_point_represents (Γ := Γ) E)
   exact canonical_unique _ _ w P (ofGaussian_canonical _ _ hP) (ofGaussian_canonical _ _ (le_refl one)) hP
     (ofGaussian_represents _ _ hP) (represents_congr (.eqRefl _) e (one_mul P) rep)

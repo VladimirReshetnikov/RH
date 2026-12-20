@@ -17,7 +17,7 @@ set_option maxHeartbeats 550000
 namespace LeanProofs.IPRA.Analysis.GaussianSineProductImaginaryLogDerivative
 
 open_ipra
-open ComplexLogarithmRemainder (code eval_im_code eval_re_code)
+open ComplexLogarithmRemainder (code)
 open GaussianGammaEulerReflectionHead (sineProduct squareFactor)
 open GaussianRationalHorner
   (canonical_unique ofGaussian ofGaussian_canonical ofGaussian_represents positive_product
@@ -26,7 +26,6 @@ open GaussianRationalMetric (qsub_canonical qsub_represents)
 open GaussianRationalReciprocal (qone_represents_scaled)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qmul_zero_right rescale_to)
 open GaussianReciprocalHorner (qmul_associative)
-open GaussianRootAlgebra (equal_of_values im_mul im_scale im_sub re_mul re_scale re_sub)
 open GaussianSineProductName (sine_product_succ)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -93,10 +92,7 @@ theorem factor_value (i A B : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
   have tar := ofGaussian_represents (Γ := Γ) (realNumerator (E+A*A)) E hE
   apply canonical_unique _ _ _ E (qsub_canonical _ _) (ofGaussian_canonical _ _ hE) hE (hrv := tar)
   apply represents_congr (.eqRefl _) (hAB := .eqRefl _) (h := fact)
-  apply equal_of_values <;>
-    simp only [re_sub, im_sub, re_scale, im_scale, re_mul, im_mul, GaussianRootAlgebra.re_one, GaussianRootAlgebra.im_one,
-      X, axisNumerator, realNumerator, eval_re_code, eval_im_code, ZT.toZ_ofNat] <;>
-    ipra_simps <;> ring
+  ipra_gauss_ring [X, axisNumerator, realNumerator]
 
 theorem factor_derivative (i A B : PTm n) (hB : Γ ⊢[PRAAx] le one B) : Γ ⊢[PRAAx]
     qmul (factor i A B) (logarithmRow i A B) ≐ factorDerivative i A B := by
@@ -115,9 +111,7 @@ theorem factor_derivative (i A B : PTm n) (hB : Γ ⊢[PRAAx] le one B) : Γ ⊢
     (ofGaussian_represents _ _ hE) (.eqRefl _)
   apply canonical_unique _ _ _ (E*T) (qmul_canonical _ _) (ofGaussian_canonical _ _ hE) hD (hrv := rhs)
   apply represents_congr (.eqRefl _) (hAB := .eqRefl _) (h := exactLeft)
-  apply equal_of_values <;>
-    simp only [re_mul, im_mul, re_scale, im_scale, realNumerator, eval_re_code, eval_im_code, ZT.toZ_ofNat] <;>
-    ipra_simps <;> ring
+  ipra_gauss_ring [realNumerator]
 
 theorem derivative_zero (A B : PTm n) : Γ ⊢[PRAAx] derivative A B zero ≐ qzero := by
   simpa [derivative, derivativeF] using rec2_zero (Γ := Γ) (qzero : PTm 1) derivativeBody (pairT A B)

@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianRingTactic
 import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.GaussianDyadicOrbitIndices
 import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.GaussianRationalOrbitMoments
 import IPRADerivations.Analysis.Names.Arithmetic.GaussianBoundedInverseApartness
@@ -60,10 +61,7 @@ theorem negative_one_chord : Γ ⊢[PRAAx] lower (qsub (minusOne : PTm n) qone) 
   have chordRep := qsub_represents minusOne qone a oneCode one (le_refl _)
     (qnegative_represents qone oneCode one oneRep) oneRep
   have coordinates : Γ ⊢[PRAAx] GaussianRootAlgebra.equal (GaussianRootAlgebra.sub a oneCode) c := by
-    apply GaussianRootAlgebra.equal_of_values <;>
-      simp only [a, c, GaussianRootAlgebra.re_sub, GaussianRootAlgebra.im_sub,
-        GaussianRootAlgebra.re_scale, GaussianRootAlgebra.im_scale,
-        GaussianRootAlgebra.re_neg, GaussianRootAlgebra.im_neg] <;> ipra_simps <;> ring
+    ipra_gauss_ring [a, c]
   have norm : Γ ⊢[PRAAx] normSq c ≐ two*two :=
     (normSq_scale two a).eqTrans ((congrMul (.eqRefl _) (normSq_neg oneCode |>.eqTrans normSq_one)).eqTrans
       (Common.mul_one_right _))

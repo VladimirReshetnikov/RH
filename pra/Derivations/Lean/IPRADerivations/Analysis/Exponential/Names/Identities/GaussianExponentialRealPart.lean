@@ -29,7 +29,7 @@ open RationalGaussianEmbedding (embed native)
 open GaussianRationalMetric (qnormSq)
 open GaussianRationalNaturalScale (natScale)
 open ComplexLogarithmRemainder (re normSq add mul scale)
-open GaussianRootAlgebra (equal equal_of_values re_add im_add re_mul im_mul re_scale im_scale)
+open GaussianRootAlgebra (equal equal_of_values re_mul im_mul)
 open GaussianRationalReciprocal (conjugate re_conjugate im_conjugate)
 open GaussianNameArithmetic (addF addData multiplyF multiplyData multiplyModulus)
 open GaussianNameEquivalence (crossEquivalent)
@@ -56,10 +56,7 @@ theorem native_conjugate_product (a : PTm n) : Γ ⊢[PRAAx]
 
 theorem native_conjugate_sum (a : PTm n) : Γ ⊢[PRAAx]
     equal (add a (conjugate a)) (scale two (native (re a))) := by
-  apply equal_of_values <;>
-    simp only [re_add,im_add,re_conjugate,im_conjugate,re_scale,im_scale,native,
-      ComplexLogarithmRemainder.eval_re_code,ComplexLogarithmRemainder.eval_im_code,ZT.toZ_ofNat] <;>
-    ipra_simps <;> ring
+  ipra_gauss_ring [re_conjugate, im_conjugate, native]
 
 /-- Literal code equality of the two actual canonical rational programs,
 including arbitrary independently reduced input coordinates. -/

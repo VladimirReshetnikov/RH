@@ -28,7 +28,7 @@ open GaussianNameBounds (U)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_trans cross_symm)
 open GaussianRationalNaturalScale (naturalPoint)
 open GaussianRationalReciprocal (power)
-open GaussianRootAlgebra (equal equal_of_values equal_trans re_add im_add re_scale im_scale re_one im_one)
+open GaussianRootAlgebra (equal equal_trans)
 open Products (fact)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -40,8 +40,7 @@ local notation "C" => constantF
 private theorem factorial_argument (N : PTm n) : Γ ⊢[PRAAx]
     equal (GaussianGammaFactorialValues.argument N) (GaussianStirlingGammaLogarithm.arg (succ N)) := by
   apply equal_trans (GaussianGammaShiftTrajectory.point_native oneCode one N)
-  apply equal_of_values <;> simp only [translated,GaussianStirlingGammaLogarithm.arg,re_add,im_add,re_scale,im_scale,
-    re_one,im_one] <;> ipra_simps <;> ring
+  ipra_gauss_ring [translated, GaussianStirlingGammaLogarithm.arg]
 
 theorem factorial_log_exponential (N : PTm n) : Γ ⊢[PRAAx]
     crossEquivalent (E GaussianStirlingGammaLogarithm.logGammaF) C

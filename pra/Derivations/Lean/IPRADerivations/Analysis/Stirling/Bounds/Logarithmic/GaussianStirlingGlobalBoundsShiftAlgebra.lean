@@ -31,8 +31,7 @@ open GaussianRationalL1 (rawDen rawGaussian raw_den_positive raw_represents)
 open GaussianRationalMetric (qsub qsub_represents qsub_canonical distanceBounded)
 open GaussianRationalPowerDifference (distance_refl_zero)
 open GaussianRationalSyntheticDivision (qmul_congr rescale_to)
-open GaussianRootAlgebra (equal_of_values sub re_add im_add re_sub im_sub re_mul im_mul re_scale im_scale
-  re_one im_one)
+open GaussianRootAlgebra (sub)
 open GaussianStirlingDifferenceAlgebra (rawA)
 open GaussianStirlingGlobalBoundsShiftArguments
   (shiftedNumerator shifted_positive positiveFraction ratioData log_ratio_regular
@@ -98,9 +97,7 @@ theorem exact_difference (i r b g h l y : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
       (qmul_represents (offset j b) y m Y C D hc hd mm ry))
   apply canonical_unique _ _ _ E (qsub_canonical _ _) (qadd_canonical _ _) he (hrv := right)
   apply represents_congr (.eqRefl _) (hAB := .eqRefl _) (h := left)
-  apply equal_of_values <;>
-    simp only [x,v,u,k,m,j,shiftedNumerator,D,C,re_add,im_add,re_sub,im_sub,re_scale,im_scale,re_mul,im_mul,re_one,im_one] <;>
-    ipra_simps <;> ring
+  ipra_gauss_ring [x, v, u, k, m, j, shiftedNumerator, D, C]
 
 def differenceF : PR 2 := GaussianNamedDifference.nameF A A
 def differenceData (i r b : PTm n) : PTm n :=

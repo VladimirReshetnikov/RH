@@ -15,12 +15,10 @@ set_option maxHeartbeats 800000
 namespace LeanProofs.IPRA.Analysis.GaussianArctangentCayleySquareGap
 
 open_ipra
-open ComplexLogarithmRemainder (eval_re_code)
 open GaussianArctangentCayleyValues (denominator denominator_positive)
 open GaussianArctangentCayleyTrig (sineCode sinePoint)
 open GaussianRationalHorner (ofGaussian_represents positive_product scalar_congr qmul qmul_represents)
 open GaussianRationalMetric (comparison_of_cleared)
-open GaussianRootAlgebra (re_mul)
 open RationalArithmetic (add)
 open RationalArgmin (rationalLE)
 open RationalCubeMidpoint (fraction fraction_represents)
@@ -104,10 +102,7 @@ theorem square_represents (M i : PTm n) (hM : Γ ⊢[PRAAx] le one M) :
   have h := denominator_positive M i hM
   have rep := ofGaussian_represents (sineCode M i) (denominator M i) h
   apply scalar_congr (.eqRefl _) ?_ (.eqRefl _) (qmul_represents _ _ _ _ _ _ h h rep rep).andE₁
-  apply ZT.derive
-  simp only [re_mul,sineCode,eval_re_code,ComplexLogarithmRemainder.eval_im_code,ZT.toZ_ofNat,sqNumerator]
-  ipra_simps
-  ring
+  ipra_gauss_ring [sineCode, sqNumerator]
 
 theorem rational_gap (M i j T : PTm n) (hM : Γ ⊢[PRAAx] le one M) (hT : Γ ⊢[PRAAx] le one T)
     (hij : Γ ⊢[PRAAx] le i j) (hj : Γ ⊢[PRAAx] le j M)

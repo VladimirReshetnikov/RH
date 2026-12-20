@@ -23,16 +23,15 @@ open CharacterRootQuarterPhaseBound (imaginaryArgument quarter_chord)
 open GaussianArctangentCayleyValues (imaginaryCode imaginaryPoint)
 open GaussianRationalHorner (canonical ofGaussian_canonical ofGaussian_represents positive_product qadd
   qadd_represents qmul qmul_canonical qmul_represents represents represents_congr canonical_unique)
-open GaussianRationalMetric (bounded bounded_of_same_denominator qsub qnegative qnegative_represents
-  qnegative_canonical)
+open GaussianRationalMetric
+  (bounded_of_same_denominator qsub qnegative qnegative_represents qnegative_canonical)
 open GaussianRationalLowerBounds (lower lower_congr lower_from_representation product_lower)
 open GaussianRationalPolynomialExponential (scalarSum scalarBody)
 open GaussianRationalReciprocal (bound_congr power powerF qone_represents_scaled)
 open GaussianRationalSyntheticDivision (qone qone_canonical qmul_congr qsub_congr qadd_congr)
 open GaussianRationalDistanceOrder (distance_radius_mono distance_symmetric)
-open ComplexLogarithmRemainder (code scale oneCode normSq normSq_eval eval_re_code eval_im_code re im)
-open GaussianRootAlgebra (equal equal_of_values re_scale im_scale re_add re_one im_one re_mul im_mul re_neg
-  im_neg)
+open ComplexLogarithmRemainder (code scale oneCode normSq normSq_eval eval_re_code re im)
+open GaussianRootAlgebra (re_scale re_add re_one)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)
@@ -71,8 +70,7 @@ theorem shifted_taylor_lower (a b K c r : PTm n) (s : ZT n) (hb : Γ ⊢[PRAAx] 
     Γ ⊢[PRAAx] lower (qadd (scalarSum (imaginaryArgument a b) K) c) one (num 16) := by
   let q := imaginaryArgument a b; let X := qadd qone q; let Y := scalarSum q K
   have hAB := phase_within_one a b hcap; have hBB := positive_product b b hb hb
-  have hn : Γ ⊢[PRAAx] normSq (scale a imaginaryCode) ≐ a*a := by
-    apply deriveNat; simp only [normSq_eval, re_scale, im_scale, imaginaryCode, eval_re_code, eval_im_code, ZT.toZ_ofNat]; ipra_simps; ring
+  have hn := GaussianArctangentCayleyValues.normSq_scale_imaginary (Γ := Γ) a
   exact lower_congr (.eqRefl _) (.eqRefl _) (by ipra_ring : Γ ⊢[PRAAx] succ (num 15)*one ≐ num 16)
     (GaussianRationalWeightedApartness.lower_after_relative_error (qadd X c) (qadd Y c)
       one one (num 15) (le_refl one) (le_of_eq_add (d := num 14) (by ipra_ring))
@@ -92,9 +90,7 @@ private theorem imaginary_square :
   have hi := ofGaussian_represents (Γ := Γ) i one (le_refl one)
   exact canonical_unique _ _ j one (qmul_canonical _ _) (qnegative_canonical _) (le_refl one)
     (represents_congr (.eqRefl _) (by
-      apply equal_of_values <;>
-        simp only [i,j,re_mul,im_mul,re_neg,im_neg,re_one,im_one,imaginaryCode,eval_re_code,eval_im_code,
-          ZT.toZ_ofNat] <;> ipra_simps <;> ring)
+      ipra_gauss_ring [i, j, imaginaryCode])
       (by ipra_ring) (qmul_represents _ _ i i one one (le_refl one) (le_refl one) hi hi))
     (qnegative_represents _ _ _ (ofGaussian_represents oneCode one (le_refl one)))
 
@@ -125,9 +121,7 @@ private theorem negative_imaginary_represents :
     Γ ⊢[PRAAx] represents (qnegative (imaginaryPoint : PTm n))
       (code (ZT.ofNat zero) (-ZT.ofNat one)) one :=
   represents_congr (.eqRefl _) (by
-    apply equal_of_values <;>
-      simp only [re_neg, im_neg, imaginaryCode, eval_re_code, eval_im_code, ZT.toZ_neg, ZT.toZ_ofNat];
-      ipra_simps; ring) (.eqRefl _)
+    ipra_gauss_ring [imaginaryCode]) (.eqRefl _)
     (qnegative_represents _ _ _ (ofGaussian_represents imaginaryCode one (le_refl one)))
 
 def separationFactor : PTm n := (num 16*num 16)*(num 16*num 16)

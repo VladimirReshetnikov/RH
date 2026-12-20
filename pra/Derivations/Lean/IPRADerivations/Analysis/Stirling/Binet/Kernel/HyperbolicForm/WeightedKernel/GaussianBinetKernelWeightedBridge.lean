@@ -33,14 +33,13 @@ open GaussianNameArithmetic (multiplyF multiplyData multiply_fast addF addData a
 open GaussianNameBounds (U sample_bound)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_trans cross_symm)
 open GaussianNameRingLaws
-  (oneF one_fast one_at zeroF zero_fast zero_at negativeF negativeData add_negative multiply_one add_zero
-    equivalent_of_envelope through_identity product_right_error multiply_sample_error)
+  (oneF one_fast zeroF zero_fast zero_at negativeF negativeData add_negative multiply_one
+   equivalent_of_envelope through_identity product_right_error multiply_sample_error)
 open GaussianPositiveRationalLogarithm (fraction)
 open GaussianRationalDistanceOrder (distance_triangle_same)
 open GaussianRationalHorner (positive_product qadd qmul canonical_unique represents_congr)
 open GaussianRationalMetric (qsub qnegative qsub_canonical)
 open GaussianRationalSyntheticDivision (qone qmul_congr)
-open GaussianRootAlgebra (equal_of_values)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "Diff" => GaussianNamedDifference.nameF
@@ -279,9 +278,7 @@ private theorem raw_right_coefficient (A B : PTm n) : Γ ⊢[PRAAx]
   apply canonical_unique _ _ _ one (GaussianRationalHorner.qadd_canonical _ _) (GaussianRationalHorner.ofGaussian_canonical _ _ (le_refl one))
     (le_refl one) (hrv := GaussianRationalHorner.ofGaussian_represents _ _ (le_refl one))
   apply represents_congr (.eqRefl _) _ (.eqRefl _) rep
-  apply equal_of_values <;>
-    simp only [z,w,GaussianRootAlgebra.re_add,GaussianRootAlgebra.im_add,GaussianRootAlgebra.re_scale,
-      GaussianRootAlgebra.im_scale,GaussianRootAlgebra.re_one,GaussianRootAlgebra.im_one] <;> ipra_simps <;> ring
+  ipra_gauss_ring [z, w]
 
 private theorem scale_half_time (A B : PTm n) (hB : Γ ⊢[PRAAx] le one B) : Γ ⊢[PRAAx]
     qmul (fraction (two*B) one) (GaussianBinetKernelFrozenHyperbolic.halfTime false A B) ≐ fraction A one := by

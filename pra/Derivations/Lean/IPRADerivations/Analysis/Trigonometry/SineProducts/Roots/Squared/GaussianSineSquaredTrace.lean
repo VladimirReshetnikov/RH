@@ -18,7 +18,7 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.GaussianSineSquaredTrace
 
 open_ipra
-open ComplexLogarithmRemainder (scale mul add eval_re_code eval_im_code)
+open ComplexLogarithmRemainder (scale mul add)
 open GaussianArctangentCayleyValues (imaginaryCode)
 open GaussianNamedSineFromExponential (multiplier)
 open GaussianRationalHorner (qzero qadd qmul evaluate canonical canonical_unique canonical_congr
@@ -30,8 +30,7 @@ open GaussianRationalReciprocal (qone power)
 open GaussianRationalSyntheticDivision (qsub_congr qmul_congr qmul_zero_right)
 open GaussianRationalValueEquality (commonDen common_den_positive leftValue rightValue
   common_left_represents common_right_represents)
-open GaussianRootAlgebra (equal equal_refl equal_of_values re_scale im_scale re_add im_add re_sub im_sub
-  re_mul im_mul re_neg im_neg)
+open GaussianRootAlgebra (equal equal_refl)
 open GaussianSineSquaredPolynomial (coefficients evaluation_square)
 open GaussianSineMultipleAngleRecurrence (evenValue power_difference)
 
@@ -76,10 +75,7 @@ theorem squared_trace (A B : PTm n) (hAB : Γ ⊢[PRAAx] qmul A B ≐ qone) :
   have rLhs := represents_rescale _ _ _ (num 4)
     (qmul_represents _ _ t t E E hE hE rTrace rTrace)
   have eq : Γ ⊢[PRAAx] equal (scale (num 4) (mul t t)) (scale (num 4) v) := by
-    apply equal_of_values <;>
-      simp only [v,s,d,m,t,imaginaryCode,re_scale,im_scale,re_mul,im_mul,re_add,im_add,re_sub,im_sub,
-        re_neg,im_neg,eval_re_code,eval_im_code,ZT.toZ_ofNat] <;>
-      ipra_simps <;> ring
+    ipra_gauss_ring [v, s, d, m, t, imaginaryCode]
   exact canonical_unique _ _ _ W (qmul_canonical _ _) (qmul_canonical _ _) hW
     (represents_congr (.eqRefl _) eq (by dsimp only [W]; ipra_ring) rLhs) rRhs
 

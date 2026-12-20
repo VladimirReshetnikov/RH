@@ -53,9 +53,7 @@ private theorem double_gaussian_point (a D : PTm n) (hD : Γ ⊢[PRAAx] le one D
     Γ ⊢[PRAAx] qadd (ofGaussian a D) (ofGaussian a D) ≐ ofGaussian (scale two a) D := by
   have r := ofGaussian_represents (Γ := Γ) a D hD
   have e : Γ ⊢[PRAAx] GaussianRootAlgebra.equal (ComplexLogarithmRemainder.add a a) (scale two a) := by
-    apply GaussianRootAlgebra.equal_of_values <;>
-      simp only [GaussianRootAlgebra.re_add,GaussianRootAlgebra.im_add,
-        GaussianRootAlgebra.re_scale,GaussianRootAlgebra.im_scale] <;> ipra_simps <;> ring
+    ipra_gauss_ring
   exact GaussianRationalHorner.cleared_input_exact _ _ D (qadd_canonical _ _) hD
     (represents_congr (.eqRefl _) e (.eqRefl _) (qadd_represents _ _ _ _ D hD r r))
 

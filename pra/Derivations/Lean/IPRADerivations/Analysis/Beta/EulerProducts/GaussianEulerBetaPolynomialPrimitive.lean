@@ -154,8 +154,7 @@ theorem linear_as_sum (z B j : PTm n) (hB : Γ ⊢[PRAAx] le one B) : Γ ⊢[PRA
   have hr : Γ ⊢[PRAAx] represents (GaussianRationalNaturalScale.naturalPoint j)
       (ComplexLogarithmRemainder.scale (B*j) ComplexLogarithmRemainder.oneCode) B :=
     GaussianRationalHorner.represents_congr (.eqRefl _) (by
-      apply GaussianRootAlgebra.equal_of_values <;>
-        simp only [GaussianRootAlgebra.re_scale,GaussianRootAlgebra.im_scale] <;> ipra_simps <;> ring)
+      ipra_gauss_ring)
       (by ipra_ring) (GaussianRationalHorner.represents_rescale _ _ one B (GaussianRationalNaturalScale.natural_point_represents j))
   exact GaussianRationalHorner.canonical_unique _ _ _ _ (GaussianRationalHorner.ofGaussian_canonical _ _ hB)
     (GaussianRationalHorner.qadd_canonical _ _) hB (GaussianRationalHorner.ofGaussian_represents _ _ hB)

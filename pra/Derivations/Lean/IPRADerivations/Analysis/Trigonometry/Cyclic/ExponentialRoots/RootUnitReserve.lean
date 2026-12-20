@@ -123,10 +123,7 @@ private theorem unit_scalar_represents : Γ ⊢[PRAAx]
   have h := (ofGaussian_represents (Γ := Γ)
     (ComplexLogarithmRemainder.oneCode : PTm n) one (le_refl one)).andE₁
   apply GaussianRationalHorner.scalar_congr (.eqRefl _) _ (one_mul one).eqSymm h
-  apply ZT.derive
-  simp only [ComplexLogarithmRemainder.oneCode,eval_re_code,ZT.toZ_ofNat]
-  ipra_simps
-  ring
+  ipra_gauss_ring
 
 /-- The exact character root has radius 65/64 once its original
 Taylor tolerance pays for the strong squared-norm reserve. -/

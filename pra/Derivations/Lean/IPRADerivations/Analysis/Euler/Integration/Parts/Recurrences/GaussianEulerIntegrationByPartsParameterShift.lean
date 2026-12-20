@@ -35,10 +35,7 @@ theorem shifted_coefficient (z B : PTm n) (hB : Γ ⊢[PRAAx] le one B) : Γ ⊢
   have rep := GaussianEulerIntegrandName.coefficient_represents (shifted z B) B hB
   have native : Γ ⊢[PRAAx] GaussianRootAlgebra.equal
       (GaussianRootAlgebra.sub (shifted z B) (ComplexLogarithmRemainder.scale B ComplexLogarithmRemainder.oneCode)) z := by
-    apply GaussianRootAlgebra.equal_of_values <;>
-      simp only [shifted,GaussianGammaEulerHeadLower.translated,GaussianRootAlgebra.re_sub,GaussianRootAlgebra.im_sub,
-        GaussianRootAlgebra.re_add,GaussianRootAlgebra.im_add,GaussianRootAlgebra.re_scale,GaussianRootAlgebra.im_scale,
-        GaussianRootAlgebra.re_one,GaussianRootAlgebra.im_one] <;> ipra_simps <;> ring
+    ipra_gauss_ring [shifted, GaussianGammaEulerHeadLower.translated]
   have same : Γ ⊢[PRAAx] coefficient (shifted z B) B ≐ ofGaussian z B :=
     canonical_unique _ _ z B (GaussianRationalMetric.qsub_canonical _ _) (GaussianRationalHorner.ofGaussian_canonical _ _ hB) hB
       (represents_congr (.eqRefl _) native (.eqRefl _) rep) (GaussianRationalHorner.ofGaussian_represents z B hB)

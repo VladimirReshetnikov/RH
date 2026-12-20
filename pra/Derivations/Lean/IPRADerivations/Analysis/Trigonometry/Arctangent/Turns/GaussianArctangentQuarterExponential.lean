@@ -21,7 +21,7 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.GaussianArctangentQuarterExponential
 
 open_ipra
-open ComplexLogarithmRemainder (normSq normSq_eval eval_re_code eval_im_code)
+open ComplexLogarithmRemainder (normSq)
 open GaussianArctangentCayleyValues (imaginaryCode imaginaryPoint)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianEuclideanDistanceName (pointCN)
@@ -64,12 +64,7 @@ theorem sample_at (p z : PTm n) : Γ ⊢[PRAAx] ap2 quarterF p z ≐ argument p 
 
 theorem half_imaginary_bound : Γ ⊢[PRAAx] bounded (halfImaginary : PTm n) one one := by
   have hd : Γ ⊢[PRAAx] le one two := le_succ_self one
-  have hn : Γ ⊢[PRAAx] normSq (imaginaryCode : PTm n) ≐ one := by
-    apply deriveNat
-    rw [normSq_eval]
-    simp only [imaginaryCode,eval_re_code,eval_im_code,ZT.toZ_ofNat]
-    ipra_simps
-    ring
+  have hn := GaussianArctangentCayleyValues.normSq_imaginaryCode (Γ := Γ)
   apply bounded_of_cleared _ _ two one one hd (le_refl _) (ofGaussian_represents _ _ hd)
   have budget : Γ ⊢[PRAAx] le (normSq (imaginaryCode : PTm n)) (two*two) :=
     le_congr hn.eqSymm (.eqRefl _) (le_of_eq_add (d := num 3) (by ipra_ring))

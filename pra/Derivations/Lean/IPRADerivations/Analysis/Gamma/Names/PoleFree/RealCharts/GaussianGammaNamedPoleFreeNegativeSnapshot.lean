@@ -77,9 +77,7 @@ theorem finite_window (f : PR 2) (k x R E : PTm n)
   have im0 : ZT.toZ Γ (im z) = ZT.toZ Γ (ZT.ofNat zero) :=
     ZT.toZ_eq (GaussianNamedGammaPositiveLower.decoded_imaginary_zero f k x hr)
   have translate_im (j : PTm n) : Γ ⊢[PRAAx] ZT.eq (im (translated z B j)) (ZT.ofNat zero) := by
-    apply ZT.derive
-    simp only [translated,GaussianRootAlgebra.im_add,GaussianRootAlgebra.im_scale,GaussianRootAlgebra.im_one,im0]
-    ring
+    ipra_gauss_ring [translated, im0]
   have real_left : ZT.toZ Γ (re (translated z B J)) = ZT.toZ Γ (-(ZT.ofNat r)) := by
     simp only [translated,GaussianRootAlgebra.re_add,GaussianRootAlgebra.re_scale,GaussianRootAlgebra.re_one,
       ZT.toZ_neg,ZT.toZ_ofNat]

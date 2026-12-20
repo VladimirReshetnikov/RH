@@ -52,10 +52,7 @@ private theorem decay_nonpositive (a b : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
   let g := ComplexLogarithmRemainder.neg (scale a oneCode)
   have repr : Γ ⊢[PRAAx] GaussianRationalHorner.represents (decayPoint a b) g b :=
     qnegative_represents _ _ _ (GaussianRationalHorner.ofGaussian_represents _ _ hb)
-  have ev : Γ ⊢[PRAAx] ZT.eq (re g) (-ZT.ofNat a) := by
-    apply ZT.derive
-    simp only [g,GaussianRootAlgebra.re_neg,GaussianRootAlgebra.re_scale,GaussianRootAlgebra.re_one,ZT.toZ_neg,ZT.toZ_ofNat]
-    ring
+  have ev : Γ ⊢[PRAAx] ZT.eq (re g) (-ZT.ofNat a) := by ipra_gauss_ring [g]
   have rep := GaussianRationalHorner.scalar_congr (.eqRefl _) ev (.eqRefl _) repr.andE₁
   apply RationalArithmetic.order_of_representations _ _ _ _ b one rep (natCode_represents zero) hb (le_refl one)
   apply zle_of_toZ a

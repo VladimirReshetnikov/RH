@@ -78,12 +78,7 @@ theorem shifted_bound (z R B : PTm n)
     le_congr ComplexLogarithmRemainder.normSq_one.eqSymm (by ipra_ring) (le_refl one)
   have h := ComplexLogarithmRemainder.bounded_add hz (ComplexLogarithmRemainder.bounded_scale B unity)
   apply le_congr (b' := ((R+one)*B)*((R+one)*B)) ?_ (by ipra_ring) h
-  apply deriveNat
-  rw [ComplexLogarithmRemainder.normSq_eval,ComplexLogarithmRemainder.normSq_eval]
-  simp only [shifted,GaussianGammaEulerHeadLower.translated,GaussianRootAlgebra.re_add,GaussianRootAlgebra.im_add,
-    GaussianRootAlgebra.re_scale,GaussianRootAlgebra.im_scale,GaussianRootAlgebra.re_one,GaussianRootAlgebra.im_one]
-  ipra_simps
-  ring
+  ipra_gauss_ring [shifted, GaussianGammaEulerHeadLower.translated]
 
 theorem shifted_source (z R B : PTm n) (h : Γ ⊢[PRAAx] GaussianGammaCanonicalExponent.source z R B) : Γ ⊢[PRAAx]
     GaussianGammaCanonicalExponent.source (shifted z B) (R+one) B :=
@@ -95,8 +90,7 @@ theorem correction_represents (z B N : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hN 
     (GaussianGammaEulerHeadLower.translated z B (succ N)) ComplexLogarithmRemainder.oneCode B N hB hN
     (GaussianRationalHorner.ofGaussian_represents _ _ hB) (GaussianRationalHorner.ofGaussian_represents _ _ hN)
   apply GaussianRationalHorner.represents_congr (.eqRefl _) (hAB := .eqRefl _) (h := h)
-  apply GaussianRootAlgebra.equal_of_values <;>
-    simp only [GaussianRootAlgebra.re_mul,GaussianRootAlgebra.im_mul,GaussianRootAlgebra.re_one,GaussianRootAlgebra.im_one] <;> ring
+  ipra_gauss_ring
 
 theorem correction_difference_represents (z B N : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hN : Γ ⊢[PRAAx] le one N) : Γ ⊢[PRAAx]
     GaussianRationalHorner.represents (GaussianRationalMetric.qsub (correction z B N) GaussianRationalSyntheticDivision.qone)

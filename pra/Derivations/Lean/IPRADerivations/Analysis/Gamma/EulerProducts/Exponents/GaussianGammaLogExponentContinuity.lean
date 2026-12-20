@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianRingTactic
 import IPRADerivations.Analysis.Gamma.EulerProducts.Approximants.GaussianGammaFiniteApproximantName
 import IPRADerivations.Analysis.Exponential.Names.Evaluators.GaussianExponentialReference
 
@@ -93,9 +94,7 @@ theorem negative_fraction_distance (z w B A D : PTm n) (hB : Γ ⊢[PRAAx] le on
       ComplexLogarithmRemainder.normSq (GaussianRootAlgebra.sub z w) := by
     have native : Γ ⊢[PRAAx] GaussianRootAlgebra.equal
         (GaussianRootAlgebra.sub (ComplexLogarithmRemainder.neg z) (ComplexLogarithmRemainder.neg w))
-        (ComplexLogarithmRemainder.neg (GaussianRootAlgebra.sub z w)) := by
-      apply GaussianRootAlgebra.equal_of_values <;>
-        simp only [GaussianRootAlgebra.re_sub,GaussianRootAlgebra.im_sub,GaussianRootAlgebra.re_neg,GaussianRootAlgebra.im_neg] <;> ring
+        (ComplexLogarithmRemainder.neg (GaussianRootAlgebra.sub z w)) := by ipra_gauss_ring
     exact (GaussianRootAlgebra.normSq_equal native).eqTrans (ComplexLogarithmRemainder.normSq_neg _)
   exact le_congr (congrMul (.eqRefl _) eq).eqSymm (.eqRefl _) old
 

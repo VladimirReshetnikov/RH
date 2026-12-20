@@ -27,7 +27,7 @@ open GaussianRationalFiniteProduct (qprod product_congr_bounded)
 open GaussianRationalFiniteSum (termsEqual)
 open GaussianRationalHorner (qmul positive_product)
 open GaussianRationalSyntheticDivision (qmul_congr)
-open GaussianRootAlgebra (equal equal_of_values re_add im_add re_scale im_scale re_one im_one)
+open GaussianRootAlgebra (equal)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -46,9 +46,7 @@ theorem reference_head_at (r m N : PTm n) : Γ ⊢[PRAAx]
 
 private theorem reference_numerator (r m : PTm n) : Γ ⊢[PRAAx]
     equal (shiftedNumerator oneCode m m r) (scale m (argument r)) := by
-  apply equal_of_values <;>
-    simp only [shiftedNumerator,translated,argument,re_add,im_add,re_scale,im_scale,re_one,im_one] <;>
-    ipra_simps <;> ring
+  ipra_gauss_ring [shiftedNumerator, translated, argument]
 
 theorem shifted_reference_head (r m N : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
     Γ ⊢[PRAAx] run (shiftedNumerator oneCode m m r) (m*m) N ≐ run (argument r) m N :=

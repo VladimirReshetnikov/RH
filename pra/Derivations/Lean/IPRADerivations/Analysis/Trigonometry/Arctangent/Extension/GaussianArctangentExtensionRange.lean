@@ -21,8 +21,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianArctangentExtensionRange
 
 open_ipra
 open ComplexLogarithmRemainder (zeroCode eval_im_code)
-open GaussianArctangentCayleyValues (imaginaryCode)
-open GaussianArctangentExponentialPrefix (prefixValue source total)
+open GaussianArctangentExponentialPrefix (prefix_ordinate_represents prefixValue source total)
 open GaussianArctangentInverseForward (input)
 open GaussianArctangentInverseSampler (ordinate)
 open GaussianArctangentNamedChord (imaginary_coordinate_radius)
@@ -36,9 +35,8 @@ open GaussianEuclideanDistanceName (pointCN)
 open GaussianNameEquivalence (point_at cross_at)
 open GaussianNameRingLaws (zeroF zero_at)
 open GaussianNamedRealOrderTransport (upperSlack precision remove_upper_slack)
-open GaussianRationalHorner (qzero positive_product scalar_congr ofGaussian_represents zero_represents)
+open GaussianRationalHorner (qzero positive_product scalar_congr zero_represents)
 open GaussianRationalMetric (comparison_of_cleared)
-open GaussianRootAlgebra (im_scale)
 open RationalArithmetic (represents)
 open RationalArgmin (rationalLE rationalLE_congr)
 open RationalValueBounds (upper upper_congr upper_mono upper_of_order upper_of_radius upper_order_left upper_triangle
@@ -48,15 +46,6 @@ open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)
-
-private theorem prefix_represents (j M L : PTm n) :
-    Γ ⊢[PRAAx] represents (sndT (prefixValue j M L)) (ZT.ofNat (two*total j M L)) (fact L) := by
-  apply scalar_congr (.eqRefl _) ?_ (.eqRefl _)
-    (ofGaussian_represents _ _ (GaussianRationalPolynomialExponential.factorial_positive L)).andE₂
-  apply ZT.derive
-  simp only [im_scale, imaginaryCode, eval_im_code, ZT.toZ_ofNat]
-  ipra_simps
-  ring
 
 private theorem zero_ordinate_represents : Γ ⊢[PRAAx] represents (sndT qzero) (ZT.ofNat zero) one := by
   apply scalar_congr (.eqRefl _) ?_ (.eqRefl _) (zero_represents one).andE₂
@@ -71,7 +60,7 @@ private theorem partial_nonnegative (p A B : PTm n) :
   let j := A*N
   have core := comparison_of_cleared (Γ := Γ) (sndT qzero) (sndT (prefixValue j M L)) zero (two*total j M L) one (fact L)
     (le_refl one) (GaussianRationalPolynomialExponential.factorial_positive L) zero_ordinate_represents
-    (prefix_represents j M L) (le_congr (mul_zero _).eqSymm (.eqRefl _) (zero_le _))
+    (prefix_ordinate_represents j M L) (le_congr (mul_zero _).eqSymm (.eqRefl _) (zero_le _))
   exact rationalLE_congr (.eqRefl _) (congrSnd (GaussianArctangentPartialQuadrature.sample_at p A B)).eqSymm core
 
 private theorem total_monotone_to_end (j M L : PTm n)
@@ -112,7 +101,7 @@ private theorem partial_unit_upper (p A B : PTm n) (hB : Γ ⊢[PRAAx] le one B)
   have hc : Γ ⊢[PRAAx] le (fact L*(two*total j M L)) ((two*total M M L)*fact L) := by
     ipra_le 2 * 𝔞 (fact L) * sl (total_monotone_to_end j M L hL hj)
   have order : Γ ⊢[PRAAx] rationalLE a b :=
-    comparison_of_cleared _ _ _ _ _ _ hF hF (prefix_represents j M L) (prefix_represents M M L) hc
+    comparison_of_cleared _ _ _ _ _ _ hF hF (prefix_ordinate_represents j M L) (prefix_ordinate_represents M M L) hc
   have refined := finite_refinement one one N B (le_refl one) (le_refl one) hN hB
   have radius := imaginary_coordinate_radius _ _ _ _ hN refined
   have toward : Γ ⊢[PRAAx] upper b c one (unit p) :=

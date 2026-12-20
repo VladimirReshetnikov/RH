@@ -48,9 +48,7 @@ theorem exact_correction (z B k : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hk : Γ 
   have left := GaussianRationalHorner.qmul_represents a b z z B E hB hE hz (ofGaussian_represents z E hE)
   have original := qsub_represents (qmul a b) a (mul z z) (scale E z) D hD left right
   have es : Γ ⊢[PRAAx] GaussianRootAlgebra.equal (GaussianRootAlgebra.sub (mul z z) (scale E z)) (g c) := by
-    apply GaussianRootAlgebra.equal_of_values <;>
-      simp only [g,c,baseNumerator,E,GaussianRootAlgebra.sub,GaussianRootAlgebra.re_add,
-        GaussianRootAlgebra.im_add,GaussianRootAlgebra.re_neg,GaussianRootAlgebra.im_neg] <;> ring
+    ipra_gauss_ring [g, c, baseNumerator, E, GaussianRootAlgebra.sub]
   have rep : Γ ⊢[PRAAx] represents u (g c) D :=
     represents_congr (.eqRefl _) es (.eqRefl _) original
   have en : Γ ⊢[PRAAx] D*k ≐ W := by dsimp only [D,E,W,N,baseDenominator]; ipra_ring
@@ -58,9 +56,7 @@ theorem exact_correction (z B k : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hk : Γ 
   have target := qnegative_represents (natScale k w) (scale k c) W
     (natScale_represents k w c W hW (ofGaussian_represents c W hW))
   have commute : Γ ⊢[PRAAx] GaussianRootAlgebra.equal (g (scale k c)) (scale k (g c)) := by
-    apply GaussianRootAlgebra.equal_of_values <;>
-      simp only [g,GaussianRootAlgebra.re_neg,GaussianRootAlgebra.im_neg,GaussianRootAlgebra.re_scale,
-        GaussianRootAlgebra.im_scale] <;> ring
+    ipra_gauss_ring [g]
   exact GaussianRationalHorner.canonical_unique u v (scale k (g c)) W (qsub_canonical _ _)
     (qnegative_canonical _) hW moved (represents_congr (.eqRefl _) commute (.eqRefl _) target)
 

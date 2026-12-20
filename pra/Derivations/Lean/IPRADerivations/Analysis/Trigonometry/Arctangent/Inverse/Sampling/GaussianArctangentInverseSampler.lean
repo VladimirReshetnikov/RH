@@ -110,9 +110,7 @@ theorem raw_represents (f : PR 2) (p x : PTm n) :
 theorem raw_real_represents (f : PR 2) (p x : PTm n) :
     Γ ⊢[PRAAx] RationalArithmetic.represents (fstT (raw f p x)) (ZT.ofNat (index f p x)) (mesh p) := by
   apply scalar_congr (.eqRefl _) ?_ (.eqRefl _) (raw_represents f p x).andE₁
-  apply ZT.derive
-  simp only [re_scale,re_one,ZT.toZ_ofNat]
-  ring
+  ipra_gauss_ring
 
 theorem raw_canonical (f : PR 2) (p x : PTm n) : Γ ⊢[PRAAx] canonical (raw f p x) :=
   RationalGaussianEmbedding.embed_canonical _

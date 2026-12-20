@@ -18,7 +18,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianArctangentCayleyExponentialStep
 
 open_ipra
-open ComplexLogarithmRemainder (normSq normSq_eval eval_re_code eval_im_code scale oneCode)
+open ComplexLogarithmRemainder (normSq scale oneCode)
 open GaussianArctangentCayleyStep (conjugateValue increment incrementCode local_defect)
 open GaussianArctangentCayleyValues (numerator denominator denominator_positive exact_square_norm
   imaginaryCode imaginaryPoint)
@@ -27,7 +27,7 @@ open GaussianRationalReciprocal (qone conjugate norm_conjugate qone_bounded boun
   qone_represents_scaled re_conjugate im_conjugate)
 open GaussianRationalMetric (bounded bounded_of_cleared distanceBounded qnegative qnegative_represents
   qnegative_canonical)
-open GaussianRootAlgebra (equal equal_of_values equal_refl re_scale im_scale re_neg im_neg re_one im_one re_mul im_mul)
+open GaussianRootAlgebra (equal equal_refl)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_radius_mono distance_triangle_same norm_from_distance_same)
 open GaussianRationalPolynomialExponential (scalarSum scalarBody)
@@ -71,10 +71,7 @@ theorem conjugate_left_endpoint (M : PTm n) (hM : Γ ⊢[PRAAx] le one M) :
   have hd := denominator_positive M zero hM
   have e : Γ ⊢[PRAAx] equal (conjugate (numerator M zero)) (scale d oneCode) := by
     dsimp only [d]
-    apply equal_of_values <;>
-      simp only [re_conjugate, im_conjugate, numerator, denominator, eval_re_code, eval_im_code,
-        ZT.toZ_sub, ZT.toZ_ofNat, re_scale, im_scale, re_one, im_one] <;>
-      ipra_simps <;> ring
+    ipra_gauss_ring [re_conjugate, im_conjugate, numerator, denominator]
   exact canonical_unique _ _ _ d (ofGaussian_canonical _ _ hd) (ofGaussian_canonical _ _ (le_refl one))
     hd (represents_congr (.eqRefl _) e (.eqRefl _) (ofGaussian_represents _ _ hd)) (qone_represents_scaled d)
 
@@ -84,10 +81,7 @@ theorem conjugate_right_endpoint (M : PTm n) (hM : Γ ⊢[PRAAx] le one M) :
   have hd := denominator_positive M M hM
   have e : Γ ⊢[PRAAx] equal (conjugate (numerator M M)) (scale d (ComplexLogarithmRemainder.neg imaginaryCode)) := by
     dsimp only [d]
-    apply equal_of_values <;>
-      simp only [re_conjugate, im_conjugate, numerator, denominator, imaginaryCode, eval_re_code, eval_im_code,
-        ZT.toZ_sub, ZT.toZ_ofNat, re_scale, im_scale, re_neg, im_neg] <;>
-      ipra_simps <;> ring
+    ipra_gauss_ring [re_conjugate, im_conjugate, numerator, denominator, imaginaryCode]
   have hr := qnegative_represents (Γ := Γ) (imaginaryPoint : PTm n) imaginaryCode one (ofGaussian_represents _ _ (le_refl one))
   have rep := represents_congr (.eqRefl _) (equal_refl _) (one_mul d)
     (represents_rescale _ _ one d hr)
@@ -102,10 +96,7 @@ theorem right_inverse_endpoint (M : PTm n) (hM : Γ ⊢[PRAAx] le one M) :
   have rep := qmul_represents _ _ _ _ one one (le_refl one) (le_refl one) hn hp
   have e : Γ ⊢[PRAAx] equal
       (ComplexLogarithmRemainder.mul (ComplexLogarithmRemainder.neg imaginaryCode) imaginaryCode) (scale one oneCode) := by
-    apply equal_of_values <;>
-      simp only [re_mul, im_mul, re_neg, im_neg, imaginaryCode, eval_re_code, eval_im_code,
-        ZT.toZ_ofNat, re_scale, im_scale, re_one, im_one] <;>
-      ipra_simps <;> ring
+    ipra_gauss_ring [imaginaryCode]
   exact (qmul_congr (conjugate_right_endpoint M hM) (.eqRefl _)).eqTrans
     (canonical_unique _ _ _ one (GaussianRationalHorner.qmul_canonical _ _) (ofGaussian_canonical _ _ (le_refl one))
       (le_refl one) (represents_congr (.eqRefl _) e (one_mul _) rep) (qone_represents_scaled one))
@@ -115,11 +106,7 @@ theorem increment_bound (M j : PTm n) (hM : Γ ⊢[PRAAx] le one M) :
   let d := denominator M j
   have hd := denominator_positive M j hM
   have square : Γ ⊢[PRAAx] normSq (incrementCode M) ≐ (two*M)*(two*M) := by
-    apply deriveNat
-    rw [normSq_eval]
-    simp only [incrementCode, eval_re_code, eval_im_code, ZT.toZ_ofNat]
-    ipra_simps
-    ring
+    ipra_gauss_ring [incrementCode]
   have lower : Γ ⊢[PRAAx] le (M*M) d := le_add_right _ _
   have bound := le_mul_mono (le_refl (two*two)) (le_mul_mono lower lower)
   apply bounded_of_cleared _ _ d two M hd hM (ofGaussian_represents _ _ hd)

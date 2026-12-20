@@ -38,9 +38,7 @@ open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_t
 open GaussianReciprocalHorner (qmul_associative)
 open GaussianApproximateInverseDistance (multiply_distance)
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianRootAlgebra (equal_of_values re_mul im_mul re_scale im_scale re_neg im_neg re_one im_one)
-open ComplexLogarithmRemainder (scale oneCode normSq normSq_eval eval_re_code eval_im_code)
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
+open ComplexLogarithmRemainder (scale oneCode normSq)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "D" => GaussianArctangentDivisionAngles.nameF
@@ -58,22 +56,14 @@ private theorem multiplier_bound : Γ ⊢[PRAAx] bounded (multiplier : PTm n) on
   let a := ComplexLogarithmRemainder.neg (imaginaryCode : PTm n)
   have e : Γ ⊢[PRAAx] normSq a ≐ one := by
     dsimp only [a]
-    apply deriveNat
-    rw [normSq_eval]
-    simp only [re_neg,im_neg,imaginaryCode,eval_re_code,eval_im_code,ZT.toZ_ofNat]
-    ipra_simps
-    ring
+    ipra_gauss_ring [imaginaryCode]
   have h2 : Γ ⊢[PRAAx] le one two := le_succ_self _
   apply bounded_of_cleared multiplier a two one one h2 (le_refl _) (ofGaussian_represents _ _ h2)
   exact le_congr ((congrMul (.eqRefl _) e).eqTrans (by ipra_ring)).eqSymm (by ipra_ring)
     (by ipra_le 3 : Γ ⊢[PRAAx] le one (two*two))
 
-private theorem twice_norm : Γ ⊢[PRAAx] normSq (scale two (imaginaryCode : PTm n)) ≐ two*two := by
-  apply deriveNat
-  rw [normSq_eval]
-  simp only [re_scale,im_scale,imaginaryCode,eval_re_code,eval_im_code,ZT.toZ_ofNat]
-  ipra_simps
-  ring
+private theorem twice_norm : Γ ⊢[PRAAx] normSq (scale two (imaginaryCode : PTm n)) ≐ two*two :=
+  GaussianArctangentCayleyValues.normSq_scale_imaginary two
 private theorem twice_bound : Γ ⊢[PRAAx] bounded (twiceImaginary : PTm n) two one :=
   bounded_of_cleared _ _ _ _ _ (le_refl _) (le_refl _) (ofGaussian_represents _ _ (le_refl _))
     (le_congr ((congrMul (.eqRefl _) twice_norm).eqTrans (by ipra_ring)).eqSymm (by ipra_ring) (le_refl (two*two)))
@@ -89,8 +79,7 @@ private theorem scale_inverse : Γ ⊢[PRAAx] qmul (twiceImaginary : PTm n) mult
     (ofGaussian_represents _ _ (le_refl _)) (ofGaussian_represents _ _ h2)
   have e : Γ ⊢[PRAAx] GaussianRootAlgebra.equal (ComplexLogarithmRemainder.mul a b) (scale two oneCode) := by
     dsimp only [a,b]
-    apply equal_of_values <;> simp only [re_mul,im_mul,re_scale,im_scale,re_neg,im_neg,re_one,im_one,
-      imaginaryCode,eval_re_code,eval_im_code,ZT.toZ_ofNat] <;> ipra_simps <;> ring
+    ipra_gauss_ring [imaginaryCode]
   exact canonical_unique _ _ _ two (qmul_canonical _ _) qone_canonical h2
     (represents_congr (.eqRefl _) e (one_mul _) h) (qone_represents_scaled two)
 

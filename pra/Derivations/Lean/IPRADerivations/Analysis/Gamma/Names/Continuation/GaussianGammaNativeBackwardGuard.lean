@@ -20,7 +20,7 @@ open GaussianGammaEulerHeadShift (shifted)
 open GaussianGammaRightHalfPlane (realMargin real_margin_pole_at)
 open GaussianNameReciprocal (lower)
 open GaussianRationalHorner (ofGaussian ofGaussian_represents positive_product)
-open GaussianRootAlgebra (equal equal_of_values equal_of_code equal_trans normSq_equal sub)
+open GaussianRootAlgebra (equal equal_of_code equal_trans normSq_equal sub)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -30,11 +30,7 @@ ipra_subst back
 
 theorem translated_back_succ (z B k : PTm n) :
     Γ ⊢[PRAAx] equal (translated (back z B) B (succ k)) (translated z B k) := by
-  apply equal_of_values <;>
-    simp only [back,translated,GaussianRootAlgebra.re_sub,GaussianRootAlgebra.im_sub,
-      GaussianRootAlgebra.re_add,GaussianRootAlgebra.im_add,GaussianRootAlgebra.re_scale,
-      GaussianRootAlgebra.im_scale,GaussianRootAlgebra.re_one,GaussianRootAlgebra.im_one] <;>
-    ipra_simps <;> ring
+  ipra_gauss_ring [back, translated]
 
 theorem shifted_back (z B : PTm n) : Γ ⊢[PRAAx] equal (shifted (back z B) B) z :=
   equal_trans (translated_back_succ z B zero) (translated_zero z B)

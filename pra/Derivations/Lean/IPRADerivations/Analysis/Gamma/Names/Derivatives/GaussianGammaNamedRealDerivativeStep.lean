@@ -84,8 +84,7 @@ theorem step_axis (f : PR 2) (p x E : PTm n) : Γ ⊢[PRAAx] axis (stepData f p 
   let D := stepDenominator f p x E
   have hD := denominator_positive (Γ := Γ) f p x E
   have scalar : Γ ⊢[PRAAx] GaussianRootAlgebra.equal (scale one oneCode) oneCode := by
-    apply GaussianRootAlgebra.equal_of_values <;>
-      simp only [GaussianRootAlgebra.re_scale,GaussianRootAlgebra.im_scale] <;> ipra_simps <;> ring
+    ipra_gauss_ring
   have same := GaussianGammaFiniteValueProperness.fraction_equal (scale one oneCode) oneCode D hD scalar
   exact axis_congr same (GaussianStirlingNames.fraction_axis one D hD)
 

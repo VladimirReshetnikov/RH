@@ -17,7 +17,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianArctangentDivisionInverseMargins
 
 open_ipra
 open BaselQuadrature (Qb)
-open ComplexLogarithmRemainder (eval_im_code eval_re_code scale zeroCode)
+open ComplexLogarithmRemainder (scale zeroCode)
 open GaussianArctangentCayleyValues (imaginaryCode)
 open GaussianArctangentCayleySquareGap (marginSource)
 open GaussianArctangentClampedTarget (nativeValue)
@@ -31,10 +31,10 @@ open GaussianArctangentNamedChord (imaginary_coordinate_radius)
 open GaussianArctangentQuarterExponential (quarterF quarter_regular)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianNameEquivalence (point_at)
-open GaussianRationalHorner (positive_product ofGaussian_represents scalar_congr canonical_congr qmul_canonical
-  canonical_unique qzero zero_represents represents_congr)
+open GaussianRationalHorner
+  (positive_product canonical_congr qmul_canonical canonical_unique qzero zero_represents represents_congr)
 open GaussianRationalPolynomialExponential (factorial_positive)
-open GaussianRootAlgebra (im_scale re_scale equal equal_of_values re_zero im_zero)
+open GaussianRootAlgebra (equal)
 open Products (fact)
 open RationalArithmetic (add)
 open RationalArgmin (rationalLE)
@@ -52,17 +52,8 @@ def inverseIndex (k J z p : PTm n) : PTm n := index nameF p (data k (modulus J) 
 
 private theorem grid_rep (i M : PTm n) :
     Γ ⊢[PRAAx] RationalArithmetic.represents (sndT (nativeValue i M))
-      (ZT.ofNat (two*total i M (two*(M*M)))) (fact (two*(M*M))) := by
-  let L := two*(M*M)
-  change Γ ⊢[PRAAx] RationalArithmetic.represents
-    (sndT (GaussianRationalHorner.ofGaussian (scale (two*total i M L) imaginaryCode) (fact L)))
-      (ZT.ofNat (two*total i M L)) (fact L)
-  apply scalar_congr (.eqRefl _) ?_ (.eqRefl _)
-    (ofGaussian_represents (scale (two*total i M L) imaginaryCode) (fact L) (factorial_positive L)).andE₂
-  apply ZT.derive
-  simp only [im_scale,imaginaryCode,eval_im_code,ZT.toZ_ofNat]
-  ipra_simps
-  ring
+      (ZT.ofNat (two*total i M (two*(M*M)))) (fact (two*(M*M))) :=
+  GaussianArctangentExponentialPrefix.prefix_ordinate_represents i M (two*(M*M))
 
 private theorem sorted_slope (i j M L : PTm n) (hM : Γ ⊢[PRAAx] source M L)
     (hi : Γ ⊢[PRAAx] le i j) (hj : Γ ⊢[PRAAx] le j M) :
@@ -161,8 +152,7 @@ private theorem zero_ordinate (m z p : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
   let F := quarterDenominator (clock p)
   have hF : Γ ⊢[PRAAx] le one F := factorial_positive _
   have c : Γ ⊢[PRAAx] equal (scale (two*zero*Q) imaginaryCode) zeroCode := by
-    apply equal_of_values <;> simp only [re_scale,im_scale,re_zero,im_zero,imaginaryCode,eval_re_code,
-      eval_im_code,ZT.toZ_ofNat] <;> ipra_simps <;> ring
+    ipra_gauss_ring [imaginaryCode]
   have a := canonical_congr (sample_at (Γ := Γ) zero m z p) (qmul_canonical _ _)
   have zeroValue : Γ ⊢[PRAAx] ap2 nameF p (data zero m z) ≐ qzero :=
     canonical_unique _ _ _ (m*F) a GaussianRationalSyntheticDivision.qzero_canonical (positive_product _ _ hm hF)

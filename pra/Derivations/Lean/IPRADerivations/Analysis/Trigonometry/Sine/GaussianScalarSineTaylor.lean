@@ -27,11 +27,11 @@ open GaussianRationalEulerCoefficients (parityPoint)
 open GaussianRationalPowerAlgebra (power_two power_composition power_product qmul_commutative)
 open GaussianRationalParityPower (minus_one_power)
 open GaussianRationalSyntheticDivision (qmul_congr qone_canonical)
-open GaussianRationalFiniteSum (sum multiplyBody multiply_body_at sum_congr_bounded sum_multiply)
+open GaussianRationalFiniteSum (sum multiplyBody multiply_body_at sum_multiply)
 open GaussianReciprocalHorner (qmul_associative)
 open GaussianInverseBinomialRows (negative_congr negative_product)
-open GaussianRootAlgebra (equal equal_of_values equal_refl re_add im_add re_scale im_scale re_neg im_neg re_one im_one)
-open ComplexLogarithmRemainder (oneCode scale eval_re_code eval_im_code)
+open GaussianRootAlgebra (equal equal_refl)
+open ComplexLogarithmRemainder (oneCode scale)
 open GaussianRationalPowerAlgebra renaming commute_nested → swap_inner
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -51,10 +51,7 @@ theorem signed_sum_canonical (z K : PTm n) : Γ ⊢[PRAAx] GaussianRationalHorne
 private theorem imaginary_square_signed :
     Γ ⊢[PRAAx] qmul (imaginaryPoint : PTm n) imaginaryPoint ≐ GaussianRationalMatrixFiniteSums.minusOne := by
   have en : Γ ⊢[PRAAx] equal GaussianArctangentExponentialPeriod.minusOneCode (ComplexLogarithmRemainder.neg oneCode) := by
-    apply equal_of_values <;>
-      simp only [GaussianArctangentExponentialPeriod.minusOneCode, eval_re_code, eval_im_code,
-        ZT.toZ_sub, ZT.toZ_ofNat, re_neg, im_neg, re_one, im_one] <;>
-      ipra_simps <;> ring
+    ipra_gauss_ring [GaussianArctangentExponentialPeriod.minusOneCode]
   have he := canonical_unique GaussianArctangentExponentialPeriod.minusOne (qnegative qone) _ one
     (ofGaussian_canonical _ _ (le_refl one)) (qnegative_canonical _) (le_refl one)
     (represents_congr (.eqRefl _) en (.eqRefl _) (ofGaussian_represents _ _ (le_refl one)))
@@ -80,8 +77,7 @@ private theorem twice_multiplier : Γ ⊢[PRAAx] qadd (multiplier : PTm n) multi
   have ha := ofGaussian_represents (Γ := Γ) a two hd
   have sumRep := qadd_represents _ _ a a two hd ha ha
   have negRep := qnegative_represents (Γ := Γ) imaginaryPoint imaginaryCode one (ofGaussian_represents _ _ (le_refl one))
-  have e : Γ ⊢[PRAAx] equal (ComplexLogarithmRemainder.add a a) (scale two a) := by
-    apply equal_of_values <;> simp only [re_add, im_add, re_scale, im_scale] <;> ipra_simps <;> ring
+  have e : Γ ⊢[PRAAx] equal (ComplexLogarithmRemainder.add a a) (scale two a) := by ipra_gauss_ring
   exact canonical_unique _ _ _ two (qadd_canonical _ _) (qnegative_canonical _) hd
     (represents_congr (.eqRefl _) e (.eqRefl _) sumRep)
     (represents_congr (.eqRefl _) (equal_refl _) (one_mul two) (represents_rescale _ _ _ _ negRep))

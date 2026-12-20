@@ -21,16 +21,13 @@ namespace LeanProofs.IPRA.Analysis.GaussianArctangentNamedSlope
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 open BaselQuadrature (Qb)
-open ComplexLogarithmRemainder (eval_im_code)
-open GaussianRootAlgebra (im_scale)
-open GaussianArctangentCayleyValues (imaginaryCode)
-open GaussianArctangentExponentialPrefix (prefixValue total subst_prefixValue)
+open GaussianArctangentExponentialPrefix (prefix_ordinate_represents prefixValue total subst_prefixValue)
 open GaussianArctangentNamedChord (imaginary_coordinate_radius)
 open GaussianArctangentPartialQuadrature (observation clearing nameF data mesh sample_at mesh_positive finite_refinement
   subst_clearing subst_observation)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
-open GaussianRationalHorner (positive_product ofGaussian_represents scalar_congr)
+open GaussianRationalHorner (positive_product scalar_congr)
 open GaussianRationalMetric (distanceBounded comparison_of_cleared)
 open GaussianRationalPolynomialExponential (factorial_positive)
 open Products (fact)
@@ -46,14 +43,6 @@ def gapNumerator (A B C D : PTm n) : PTm n := monus (C*B) (A*D)
 def gap (A B C D : PTm n) : PTm n := fraction (gapNumerator A B C D) (B*D)
 def twiceGap (A B C D : PTm n) : PTm n := fraction (two*gapNumerator A B C D) (B*D)
 def ordinate (p A B : PTm n) : PTm n := sndT (ap2 nameF p (data A B))
-
-private theorem prefix_represents (j M L : PTm n) : Γ ⊢[PRAAx]
-    represents (sndT (prefixValue j M L)) (ZT.ofNat (two*total j M L)) (fact L) := by
-  apply scalar_congr (.eqRefl _) ?_ (.eqRefl _) (ofGaussian_represents _ _ (factorial_positive L)).andE₂
-  apply ZT.derive
-  simp only [im_scale,imaginaryCode,eval_im_code,ZT.toZ_ofNat]
-  ipra_simps
-  ring
 
 private theorem add_fraction_represents (a x E K F : PTm n)
     (ha : Γ ⊢[PRAAx] represents a (ZT.ofNat x) E) (hF : Γ ⊢[PRAAx] le one F) :
@@ -109,8 +98,8 @@ theorem common_grid_order (A B C D N : PTm n)
     exact le_congr ((congrMul (.eqRefl two) (congrMul (.eqRefl M) totalEnd)).eqTrans
       (by dsimp only [Y,M]; ipra_ring)) (by dsimp only [X,M,k,F]; ipra_ring)
       (le_mul_mono (le_refl two) slopes.andE₂)
-  have hx : Γ ⊢[PRAAx] represents x (ZT.ofNat X) F := prefix_represents j M L
-  have hy : Γ ⊢[PRAAx] represents y (ZT.ofNat Y) F := prefix_represents r M L
+  have hx : Γ ⊢[PRAAx] represents x (ZT.ofNat X) F := prefix_ordinate_represents j M L
+  have hy : Γ ⊢[PRAAx] represents y (ZT.ofNat Y) F := prefix_ordinate_represents r M L
   have low := comparison_of_cleared (add x (fraction G E)) y (X*E+G*F) Y (F*E) F
     (positive_product F E hF hE) hF (add_fraction_represents x X F G E hx hE) hy
     (le_congr (.eqRefl _) (by ipra_ring) (le_mul_mono (le_refl F) lower))

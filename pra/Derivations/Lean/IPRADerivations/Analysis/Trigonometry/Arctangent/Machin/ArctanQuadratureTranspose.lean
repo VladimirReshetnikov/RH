@@ -20,7 +20,7 @@ open GaussianRationalHorner (ofGaussian qmul canonical_unique qzero ofGaussian_c
   ofGaussian_represents qadd_canonical qadd_represents represents_congr zero_represents)
 open GaussianRationalSyntheticDivision (qzero_canonical qadd_congr)
 open GaussianRationalReciprocal (power)
-open GaussianRootAlgebra (equal equal_of_values re_scale im_scale re_zero im_zero re_add im_add)
+open GaussianRootAlgebra (equal)
 open GaussianRationalFiniteSum (sum multiplyBody multiply_body_at sum_multiply)
 open CharacterPiObservation (arctanNumerator)
 open CharacterArctanQuadratureAtoms
@@ -63,7 +63,7 @@ private theorem mono_zero (M j : PTm n) (hM : Γ ⊢[PRAAx] le one M) :
   have hz : Γ ⊢[PRAAx] powerSum (two*j) zero ≐ zero := sum_zero powerBody (two*j)
   have hs : Γ ⊢[PRAAx] equal zeroCode (scale (powerSum (two*j) zero) (arctanNumerator j)) := by
     have he := natEq hz
-    apply equal_of_values <;> simp only [re_zero, im_zero, re_scale, im_scale, he] <;> ipra_simps <;> ring
+    ipra_gauss_ring [he]
   exact (GaussianRationalFiniteSum.sum_zero monoBody (pairT M j)).eqTrans
     (canonical_unique qzero (monoValue M j zero) _ d qzero_canonical
       (ofGaussian_canonical _ _ hd) hd (represents_congr (.eqRefl _) hs (.eqRefl _) (zero_represents d))
@@ -80,8 +80,7 @@ private theorem mono_step (M j N : PTm n) (hM : Γ ⊢[PRAAx] le one M)
   have hd := GaussianFactorBudget.power_positive M (succ k) hM
   have he : Γ ⊢[PRAAx] equal (ComplexLogarithmRemainder.add a b) c := by
     have h := natEq (power_sum_succ (Γ := Γ) k N)
-    apply equal_of_values <;> simp only [a, b, c, re_add, im_add, re_scale, im_scale, h] <;>
-      ipra_simps <;> ring
+    ipra_gauss_ring [a, b, c, h]
   have rep := qadd_represents (monoValue M j N) (monomialAtom M N j) a b d hd
     (ofGaussian_represents _ _ hd) (ofGaussian_represents _ _ hd)
   have hsum :=

@@ -18,8 +18,7 @@ open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 open LeanProofs.IPRA.Probability.Variance (ad)
 open ComplexLogarithmRemainder (normSq normSq_eval normSq_scale normSq_neg scale re im bounded)
-open GaussianRootAlgebra
-  (equal equal_of_values equal_trans normSq_equal re_add im_add re_scale im_scale re_neg im_neg re_one im_one)
+open GaussianRootAlgebra (equal equal_trans normSq_equal re_add re_scale re_neg re_one)
 open GaussianGammaEulerHeadLower (translated poleAt poleGuard)
 open GaussianGammaPoleZeros (poleNumerator)
 open ComplexLogarithmRemainder renaming integer_disk → integer_axis_disk
@@ -100,8 +99,7 @@ private theorem lower_after_displacement (z h A U M : PTm n)
   ring
 
 theorem translation_at_center (h B j : PTm n) : Γ ⊢[PRAAx] equal (translated (center h B j) B j) h := by
-  apply equal_of_values <;>
-    simp only [center,translated,poleNumerator,re_add,im_add,re_neg,im_neg,re_scale,im_scale,re_one,im_one] <;> ring
+  ipra_gauss_ring [center, translated, poleNumerator]
 
 private theorem right_displacement (h B D j k i : PTm n)
     (e : Γ ⊢[PRAAx] k ≐ j+i) :
@@ -179,9 +177,7 @@ ipra_subst terminal
 
 theorem terminal_native (h B j : PTm n) : Γ ⊢[PRAAx] equal (terminal h B j) (translated h B one) := by
   apply equal_trans (GaussianGammaShiftTrajectory.point_native (center h B j) B (succ j))
-  apply equal_of_values <;>
-    simp only [center,translated,poleNumerator,re_add,im_add,re_neg,im_neg,re_scale,im_scale,re_one,im_one] <;>
-    ipra_simps <;> ring
+  ipra_gauss_ring [center, translated, poleNumerator]
 
 theorem terminal_pole_at (h B A S D j k : PTm n)
     (hm : Γ ⊢[PRAAx] le (A+S) D) (hh : Γ ⊢[PRAAx] bounded (scale D h) (S*B)) :

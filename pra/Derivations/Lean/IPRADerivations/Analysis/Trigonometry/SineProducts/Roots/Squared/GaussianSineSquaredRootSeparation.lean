@@ -18,7 +18,7 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.GaussianSineSquaredRootSeparation
 
 open_ipra
-open ComplexLogarithmRemainder (scale oneCode normSq normSq_eval re im eval_re_code eval_im_code)
+open ComplexLogarithmRemainder (scale oneCode normSq normSq_eval re im)
 open GaussianArctangentCayleySquareGap (sqNumerator sqDenominator squareValue square_represents)
 open GaussianArctangentCayleyTrig (sineCode sinePoint)
 open GaussianArctangentCayleyValues (denominator denominator_positive)
@@ -30,7 +30,7 @@ open GaussianRationalMetric (qsub qsub_represents qnormSq_represents squared_tol
 open GaussianRationalNaturalScale (natScale_as_product natScale_represents)
 open GaussianRationalReciprocal (qone qone_represents_scaled)
 open GaussianRationalSyntheticDivision (rescale_to)
-open GaussianRootAlgebra (sub equal_of_values equal_refl re_mul im_mul re_scale im_scale re_one im_one re_sub im_sub)
+open GaussianRootAlgebra (sub equal_refl re_scale im_scale re_one im_one re_sub im_sub)
 open GaussianSineSquaredTrace (fromSine)
 open RationalArithmetic (add)
 open RationalArgmin (rationalLE)
@@ -51,9 +51,7 @@ private theorem square_gaussian_represents (M i : PTm n) (hM : Γ ⊢[PRAAx] le 
   have hd := denominator_positive M i hM
   have v := ofGaussian_represents (Γ := Γ) a D hd
   apply represents_congr (.eqRefl _) _ (.eqRefl _) (qmul_represents _ _ _ _ _ _ hd hd v v)
-  apply equal_of_values <;>
-    simp only [a,sineCode,sqNumerator,re_mul,im_mul,re_scale,im_scale,re_one,im_one,eval_re_code,eval_im_code,ZT.toZ_ofNat] <;>
-    ipra_simps <;> ring
+  ipra_gauss_ring [a, sineCode, sqNumerator]
 
 def traceCode (M i : PTm n) : PTm n :=
   scale (num 4) (sub (scale (sqDenominator M i) oneCode) (scale (sqNumerator M i) oneCode))

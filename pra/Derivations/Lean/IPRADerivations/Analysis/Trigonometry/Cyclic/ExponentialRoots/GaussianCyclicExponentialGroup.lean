@@ -35,7 +35,6 @@ open GaussianRationalDistanceOrder (distance_congr)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianApproximateInverseDistance (multiply_distance)
 open ComplexLogarithmRemainder (scale oneCode)
-open GaussianRootAlgebra (equal_of_values re_add im_add re_scale im_scale)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -56,7 +55,7 @@ theorem coefficient_add (r s m : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
     (ofGaussian_represents _ _ hm) (ofGaussian_represents _ _ hm)
   have e : Γ ⊢[PRAAx] GaussianRootAlgebra.equal (ComplexLogarithmRemainder.add a b) d := by
     dsimp only [a,b,d]
-    apply equal_of_values <;> simp only [re_add,im_add,re_scale,im_scale] <;> ipra_simps <;> ring
+    ipra_gauss_ring
   exact canonical_unique _ _ _ _ (qadd_canonical _ _) (ofGaussian_canonical _ _ hm) hm
     (represents_congr (.eqRefl _) e (.eqRefl _) h) (ofGaussian_represents _ _ hm)
 

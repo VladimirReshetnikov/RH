@@ -162,8 +162,7 @@ private theorem weight_rescale (M X D C E : PTm n) (hM : Γ ⊢[PRAAx] le one M)
   have native : Γ ⊢[PRAAx] GaussianRootAlgebra.equal
       (ComplexLogarithmRemainder.scale ((X*D)*(C*one)) ComplexLogarithmRemainder.oneCode)
       (ComplexLogarithmRemainder.scale (X*D) (ComplexLogarithmRemainder.scale (C*one) ComplexLogarithmRemainder.oneCode)) := by
-    apply GaussianRootAlgebra.equal_of_values <;>
-      simp only [GaussianRootAlgebra.re_scale,GaussianRootAlgebra.im_scale] <;> ipra_simps <;> ring
+    ipra_gauss_ring
   have merge := GaussianGammaFiniteValueProperness.fraction_equal _ _ _ (positive_product _ _ hxD hDen) native
   exact left.eqTrans (right.eqTrans (target.eqTrans (merge.eqTrans rescale))).eqSymm
 

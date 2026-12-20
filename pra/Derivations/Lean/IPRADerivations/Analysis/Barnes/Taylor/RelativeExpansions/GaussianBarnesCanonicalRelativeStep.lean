@@ -17,7 +17,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianBarnesCanonicalRelativeStep
 
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
-open ComplexLogarithmRemainder (add mul scale normSq normSq_mul normSq_eval oneCode)
+open ComplexLogarithmRemainder (add mul scale normSq normSq_mul oneCode)
 open GaussianBarnesCanonicalFactor (base)
 open GaussianBarnesCanonicalLogRow (local_source)
 open GaussianGammaEulerHeadLower (translated)
@@ -26,7 +26,7 @@ open GaussianRationalHorner (ofGaussian ofGaussian_represents positive_product c
   qadd_canonical qadd_represents qmul qmul_canonical qmul_represents represents_congr represents_rescale)
 open GaussianRationalMetric (bounded bounded_of_cleared)
 open GaussianRationalReciprocal (conjugate norm_conjugate qone qone_represents_scaled re_conjugate im_conjugate)
-open GaussianRootAlgebra (equal equal_of_values re_add im_add re_mul im_mul re_scale im_scale re_one im_one)
+open GaussianRootAlgebra (equal)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "rowSource" => GaussianBarnesCanonicalLogRow.source
@@ -141,9 +141,7 @@ private theorem native_product_identity (z h B k : PTm n) :
     let E := denominator z B k
     Γ ⊢[PRAAx] equal (mul a (add (scale E oneCode) (numerator z h B k))) (scale E (translated (add z h) B k)) := by
   dsimp only
-  apply equal_of_values <;>
-    simp only [numerator,re_mul,im_mul,re_add,im_add,re_scale,im_scale,re_conjugate,im_conjugate,re_one,im_one,
-      denominator,normSq_eval,translated] <;> ring
+  ipra_gauss_ring [numerator, re_conjugate, im_conjugate, denominator, translated]
 
 theorem product_identity (z h R B k H : PTm n) (hs : Γ ⊢[PRAAx] source z h R B k H) :
     Γ ⊢[PRAAx] qmul (base z B k) (qadd qone (relative z h B k)) ≐ base (add z h) B k := by

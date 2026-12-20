@@ -31,7 +31,7 @@ open GaussianNameEquivalence (crossEquivalent cross_refl cross_trans)
 open GaussianNameRingLaws (oneF)
 open GaussianRationalHorner (qmul)
 open GaussianRationalReciprocal (qone)
-open GaussianRootAlgebra (equal equal_of_values equal_trans re_add im_add re_scale im_scale re_one im_one)
+open GaussianRootAlgebra (equal equal_trans)
 open GaussianStirlingGammaLogarithm (arg)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -70,9 +70,7 @@ theorem negative_regular (a b N : PTm n) (h : Γ ⊢[PRAAx] guard a b) :
 theorem terminal_argument (a b N : PTm n) : Γ ⊢[PRAAx]
     equal (terminal (arg a) b (succ N)) (arg (b+a)) := by
   apply equal_trans (GaussianGammaLocalPoleGuards.terminal_native (arg a) b (succ N))
-  apply equal_of_values <;>
-    simp only [GaussianGammaEulerHeadLower.translated,arg,re_add,im_add,re_scale,im_scale,re_one,im_one] <;>
-    ipra_simps <;> ring
+  ipra_gauss_ring [GaussianGammaEulerHeadLower.translated, arg]
 
 theorem original_product (a b N : PTm n) (h : Γ ⊢[PRAAx] guard a b) : Γ ⊢[PRAAx]
     crossEquivalent productF gammaF (productData a b N) (GaussianStirlingGammaLogarithm.gammaData (b+a) b) := by

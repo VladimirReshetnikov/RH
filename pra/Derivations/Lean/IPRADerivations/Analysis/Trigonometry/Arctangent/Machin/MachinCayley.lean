@@ -14,12 +14,12 @@ set_option maxHeartbeats 1000000
 namespace LeanProofs.IPRA.Analysis.CharacterMachinCayley
 
 open_ipra
-open ComplexLogarithmRemainder (mul scale eval_re_code eval_im_code)
+open ComplexLogarithmRemainder (mul scale)
 open GaussianArctangentCayleyValues (value numerator denominator imaginaryPoint imaginaryCode
   denominator_positive right_endpoint)
 open GaussianRationalHorner (qmul qmul_canonical qmul_represents ofGaussian_represents positive_product
   canonical_unique represents_rescale represents_congr)
-open GaussianRootAlgebra (equal equal_of_values re_mul im_mul re_scale im_scale)
+open GaussianRootAlgebra (equal)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -51,10 +51,7 @@ theorem machin_cayley :
     hv (ofGaussian_represents imaginaryCode one (le_refl one))
   have hscale : Γ ⊢[PRAAx] equal (scale (num 8) (mul b imaginaryCode)) (mul (mul a a) (mul a a)) := by
     dsimp only [a,b]
-    apply equal_of_values <;>
-      simp only [numerator,imaginaryCode,eval_re_code,eval_im_code,ZT.toZ_sub,ZT.toZ_ofNat,
-        re_mul,im_mul,re_scale,im_scale] <;>
-      ipra_simps <;> ring
+    ipra_gauss_ring [numerator, imaginaryCode]
   have hden : Γ ⊢[PRAAx] (e*one)*num 8 ≐ (d*d)*(d*d) := by
     dsimp only [d,e,denominator]
     ipra_ring

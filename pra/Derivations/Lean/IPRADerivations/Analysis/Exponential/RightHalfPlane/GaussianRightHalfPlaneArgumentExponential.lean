@@ -46,10 +46,7 @@ def squareData (A B : PTm n) : PTm n :=
 
 private theorem half_literal : Γ ⊢[PRAAx] (hpoint : PTm n) ≐ rhalf := by
   have h : Γ ⊢[PRAAx] le one two := le_succ_self one
-  have e : Γ ⊢[PRAAx] GaussianRootAlgebra.equal oneCode (scale one oneCode) := by
-    apply GaussianRootAlgebra.equal_of_values <;>
-      simp only [GaussianRootAlgebra.re_scale,GaussianRootAlgebra.im_scale,
-        GaussianRootAlgebra.re_one,GaussianRootAlgebra.im_one] <;> ipra_simps <;> ring
+  have e : Γ ⊢[PRAAx] GaussianRootAlgebra.equal oneCode (scale one oneCode) := by ipra_gauss_ring
   exact canonical_unique _ _ _ two (ofGaussian_canonical _ _ h) (ofGaussian_canonical _ _ h) h
     (represents_congr (.eqRefl _) e (.eqRefl _) (ofGaussian_represents _ _ h)) (ofGaussian_represents _ _ h)
 

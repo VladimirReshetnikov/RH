@@ -21,7 +21,7 @@ open GaussianRationalHorner (ofGaussian qmul represents positive_product ofGauss
   canonical_unique represents_congr qmul_canonical)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianReciprocalHorner (qmul_associative)
-open GaussianRootAlgebra (equal equal_of_values re_add im_add re_scale im_scale re_one im_one)
+open GaussianRootAlgebra (equal)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -34,9 +34,7 @@ ipra_subst linear
 
 theorem shifted_translation (z B j : PTm n) : Γ ⊢[PRAAx]
     equal (translated (shifted z B) B j) (translated z B (succ j)) := by
-  apply equal_of_values <;>
-    simp only [translated,shifted,re_add,im_add,re_scale,im_scale,re_one,im_one] <;>
-    ipra_simps <;> ring
+  ipra_gauss_ring [translated, shifted]
 
 theorem factor_exchange (z B j : PTm n) (hB : Γ ⊢[PRAAx] le one B) : Γ ⊢[PRAAx]
     qmul (linear z B (succ j)) (factor j (shifted z B) B) ≐

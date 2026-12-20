@@ -42,8 +42,7 @@ theorem shifted_point (A B D neg k : PTm n) (hD : Γ ⊢[PRAAx] le one D) :
   let w := native (A + k * D) B neg
   let integer := fraction k one
   let u := scale (k * D) oneCode
-  have integerNative : Γ ⊢[PRAAx] equal (scale D (scale k oneCode)) u := by
-    apply equal_of_values <;> simp only [u, re_scale, im_scale, re_one, im_one] <;> ipra_simps <;> ring
+  have integerNative : Γ ⊢[PRAAx] equal (scale D (scale k oneCode)) u := by ipra_gauss_ring [u]
   have integerRep : Γ ⊢[PRAAx] represents integer u D :=
     represents_congr (.eqRefl _) integerNative (one_mul D)
       (represents_rescale integer (scale k oneCode) one D (ofGaussian_represents _ _ (le_refl one)))

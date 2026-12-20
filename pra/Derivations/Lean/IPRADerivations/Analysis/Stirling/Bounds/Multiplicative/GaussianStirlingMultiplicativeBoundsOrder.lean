@@ -40,9 +40,7 @@ theorem fraction_real_part (a b : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
   let v := ComplexLogarithmRemainder.scale a ComplexLogarithmRemainder.oneCode
   have rep : Γ ⊢[PRAAx] RationalArithmetic.represents (fstT (GaussianPositiveRationalLogarithm.fraction a b)) (ZT.ofNat a) b :=
     GaussianRationalHorner.scalar_congr (.eqRefl _) (by
-      apply ZT.derive
-      simp only [v,GaussianRootAlgebra.re_scale,GaussianRootAlgebra.re_one,ZT.toZ_ofNat]
-      ring) (.eqRefl _) (GaussianRationalHorner.ofGaussian_represents v b hb).andE₁
+      ipra_gauss_ring [v]) (.eqRefl _) (GaussianRationalHorner.ofGaussian_represents v b hb).andE₁
   exact RationalFiniteSum.canonical_equal _ _ _ _ _ _
     (GaussianRationalHorner.ofGaussian_canonical _ _ hb).andE₂.andE₁
     (RationalNormalForm.normalize_well_formed _ _ hb) rep (GaussianEuclideanDistanceName.fraction_represents _ _ hb)

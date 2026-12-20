@@ -44,8 +44,8 @@ open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianReciprocalHorner (qmul_associative qmul_one_right)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_triangle_same)
-open GaussianRootAlgebra (equal equal_of_values re_neg im_neg re_one im_one re_sub im_sub)
-open ComplexLogarithmRemainder (neg normSq oneCode re im eval_re_code eval_im_code normSq_eval)
+open GaussianRootAlgebra (equal im_neg re_sub im_sub)
+open ComplexLogarithmRemainder (normSq oneCode re im eval_re_code eval_im_code normSq_eval)
 open RationalGaussianEmbedding (native embed_from_representation embed_canonical)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 
@@ -57,8 +57,7 @@ def supplementError : PTm n := sampleRadius*(unitError+productError)
 
 private theorem minus_one_recode : Γ ⊢[PRAAx] (minusOne : PTm n) ≐ qnegative qone := by
   have e : Γ ⊢[PRAAx] equal minusOneCode (ComplexLogarithmRemainder.neg oneCode) := by
-    apply equal_of_values <;> simp only [minusOneCode,eval_re_code,eval_im_code,ZT.toZ_sub,ZT.toZ_ofNat,re_neg,im_neg,
-      re_one,im_one] <;> ipra_simps <;> ring
+    ipra_gauss_ring [minusOneCode]
   exact canonical_unique _ _ _ one (ofGaussian_canonical _ _ (le_refl one)) (qnegative_canonical _)
     (le_refl one) (represents_congr (.eqRefl _) e (.eqRefl _) (ofGaussian_represents _ _ (le_refl one)))
     (qnegative_represents _ _ _ (ofGaussian_represents _ _ (le_refl one)))

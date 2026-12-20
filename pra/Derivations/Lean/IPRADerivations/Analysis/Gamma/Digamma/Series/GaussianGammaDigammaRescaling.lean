@@ -22,7 +22,7 @@ open GaussianGammaEncodingRescaling (fraction_rescale original_C7_rescale rescal
 open GaussianGammaFiniteValueProperness (fraction_equal source_equal)
 open GaussianNameEquivalence (crossEquivalent cross_symm cross_trans)
 open GaussianRationalHorner (ofGaussian positive_product)
-open GaussianRootAlgebra (equal equal_of_values equal_symm re_scale im_scale)
+open GaussianRootAlgebra (equal equal_symm)
 open GaussianStirlingGammaLogarithm (source arg gamma_source euler_real_source)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -30,9 +30,7 @@ local notation "PF" => GaussianGammaC7Name.nameF
 local notation "IF" => GaussianEulerLogarithmicImproperName.nameF
 
 private theorem scaled_arg (a E : PTm n) : Γ ⊢[PRAAx] equal (scale E (arg a)) (arg (E*a)) := by
-  apply equal_of_values <;>
-    simp only [arg, re_scale, im_scale] <;>
-    ipra_simps <;> ring
+  ipra_gauss_ring [arg]
 
 private theorem reciprocal_rescaling (a b E : PTm n) (h : Γ ⊢[PRAAx] source a b)
     (hE : Γ ⊢[PRAAx] le one E) (h' : Γ ⊢[PRAAx] source (E*a) (E*b)) :

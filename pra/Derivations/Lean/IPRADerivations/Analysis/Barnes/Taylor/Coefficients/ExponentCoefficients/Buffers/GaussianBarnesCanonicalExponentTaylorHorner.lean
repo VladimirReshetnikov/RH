@@ -62,10 +62,7 @@ private theorem halve_fraction (h B : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
   have raw := GaussianRationalHorner.qmul_represents u d t h two B ht hB
     (radius_represents one two ht) (GaussianRationalHorner.ofGaussian_represents h B hB)
   have native : Γ ⊢[PRAAx] GaussianRootAlgebra.equal (ComplexLogarithmRemainder.mul t h) h := by
-    apply GaussianRootAlgebra.equal_of_values <;>
-      simp only [t,radiusNumerator,GaussianRootAlgebra.re_mul,GaussianRootAlgebra.im_mul,
-        ComplexLogarithmRemainder.eval_re_code,ComplexLogarithmRemainder.eval_im_code,ZT.toZ_ofNat] <;>
-      ipra_simps <;> ring
+    ipra_gauss_ring [t, radiusNumerator]
   exact GaussianRationalHorner.canonical_unique _ _ _ _ (qmul_canonical _ _) (ofGaussian_canonical _ _ den) den
     (GaussianRationalHorner.represents_congr (.eqRefl _) native (.eqRefl _) raw)
     (GaussianRationalHorner.ofGaussian_represents _ _ den)

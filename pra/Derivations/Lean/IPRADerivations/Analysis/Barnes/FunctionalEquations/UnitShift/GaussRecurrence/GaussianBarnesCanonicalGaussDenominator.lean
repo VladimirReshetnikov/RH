@@ -23,14 +23,14 @@ open GaussianRationalFiniteProduct (product_congr_bounded)
 open GaussianRationalHorner (canonical_unique ofGaussian_canonical ofGaussian_represents represents_congr qmul)
 open GaussianRationalNaturalScale (naturalPoint)
 open GaussianRationalSyntheticDivision (qmul_congr)
-open GaussianRootAlgebra (equal equal_of_values re_add im_add re_scale im_scale)
+open GaussianRootAlgebra (equal)
 open Products (fact)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 private theorem translated_index (z B i : PTm n) : Γ ⊢[PRAAx]
     equal (translated z B (succ i)) (translated (translated z B one) B i) := by
-  apply equal_of_values <;> simp only [translated,re_add,im_add,re_scale,im_scale] <;> ipra_simps <;> ring
+  ipra_gauss_ring [translated]
 
 theorem denominator_cross (z B N : PTm n) (hB : Γ ⊢[PRAAx] le one B) : Γ ⊢[PRAAx]
     plain z B N ≐ denominator (translated z B one) B N := by

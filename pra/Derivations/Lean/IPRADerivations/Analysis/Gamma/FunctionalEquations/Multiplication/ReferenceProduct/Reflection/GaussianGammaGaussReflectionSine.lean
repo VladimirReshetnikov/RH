@@ -45,7 +45,7 @@ open GaussianNamedDiagonalRate (diagonalRate cross_of_diagonal_rate)
 open GaussianNamedSincSamples (common_late_distance)
 open GaussianApproximateInverseDistance (multiply_distance)
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianRootAlgebra (equal equal_of_values equal_refl equal_trans re_scale im_scale)
+open GaussianRootAlgebra (equal equal_refl equal_trans)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -56,7 +56,7 @@ def phaseClock (p : PTm n) : PTm n := exponent two (exponent two (clock p one))
 
 private theorem scale_twice_comm (r : PTm n) : Γ ⊢[PRAAx]
     equal (scale r (scale two imaginaryCode)) (scale two (scale r imaginaryCode)) := by
-  apply equal_of_values <;> simp only [re_scale,im_scale] <;> ring
+  ipra_gauss_ring
 
 private theorem cyclic_coefficient (r m : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
     Γ ⊢[PRAAx] qmul (coefficient r (two*m)) twiceImaginary ≐ phase r m := by
@@ -86,12 +86,7 @@ private theorem imaginary_unit : Γ ⊢[PRAAx] bounded (imaginaryPoint : PTm n) 
 
 private theorem phase_bound (r m : PTm n) (hm : Γ ⊢[PRAAx] le one m) (hr : Γ ⊢[PRAAx] le r m) :
     Γ ⊢[PRAAx] bounded (phase r m) one one := by
-  have hI : Γ ⊢[PRAAx] normSq (imaginaryCode : PTm n) ≐ one := by
-    apply deriveNat
-    rw [ComplexLogarithmRemainder.normSq_eval]
-    simp only [imaginaryCode,ComplexLogarithmRemainder.eval_re_code,ComplexLogarithmRemainder.eval_im_code,ZT.toZ_ofNat]
-    ipra_simps
-    ring
+  have hI : Γ ⊢[PRAAx] normSq (imaginaryCode : PTm n) ≐ one := by ipra_gauss_ring [imaginaryCode]
   have hS : Γ ⊢[PRAAx] normSq (scale r imaginaryCode) ≐ r*r := (ComplexLogarithmRemainder.normSq_scale r imaginaryCode).eqTrans
     ((congrMul (.eqRefl _) hI).eqTrans (by ipra_ring))
   exact bounded_of_cleared _ _ _ _ _ hm (le_refl one) (ofGaussian_represents _ _ hm)

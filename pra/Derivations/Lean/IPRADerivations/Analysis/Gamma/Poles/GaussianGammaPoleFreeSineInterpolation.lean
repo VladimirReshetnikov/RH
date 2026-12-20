@@ -99,8 +99,7 @@ private theorem rational_successor (z B : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
     (ofGaussian_represents _ _ hB) (qone_represents_scaled B)
   have eq : Γ ⊢[PRAAx] equal (ComplexLogarithmRemainder.add z a) (shifted z B) := by
     open GaussianRootAlgebra in
-    apply equal_of_values <;> simp only [a,shifted,translated,re_add,im_add,re_scale,im_scale] <;>
-      ipra_simps <;> ring
+    ipra_gauss_ring [a, shifted, translated]
   exact canonical_unique _ _ _ B (qadd_canonical _ _) (ofGaussian_canonical _ _ hB) hB
     (GaussianRationalHorner.represents_congr (.eqRefl _) eq (.eqRefl _) h) (ofGaussian_represents _ _ hB)
 

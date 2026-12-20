@@ -17,7 +17,7 @@ set_option maxHeartbeats 800000
 namespace LeanProofs.IPRA.Analysis.GaussianArctangentDivisionSinePositive
 
 open_ipra
-open ComplexLogarithmRemainder (re eval_im_code eval_re_code)
+open ComplexLogarithmRemainder (re)
 open GaussianArctangentCayleyValues (imaginaryCode)
 open GaussianArctangentDivisionAngles (nameF data clock source coefficient coefficient_bound sample_at
   exponential_input interval_input imaginary_samples quarter_represents quarterDenominator quarterNumerator)
@@ -36,7 +36,6 @@ open GaussianNameRingLaws (multiply_sample_error)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalHorner (qmul qmul_represents ofGaussian_represents represents scalar_congr positive_product)
 open GaussianRationalL1 (rawGaussian rawDen raw_represents raw_den_positive)
-open GaussianRootAlgebra (im_mul re_scale im_scale)
 open GaussianApproximateInverseDistance (multiply_distance)
 open RationalRepresentedUpper (left right to_signed from_signed)
 open RationalValueBounds (upper upper_congr upper_mono upper_triangle upper_of_radius upper_order_left)
@@ -52,10 +51,7 @@ private theorem scaled_ordinate (a A E p z : PTm n)
   have hF := GaussianRationalPolynomialExponential.factorial_positive (Γ := Γ) (GaussianGammaHalfPiName.clearing p)
   have hp := qmul_represents _ _ _ _ E _ hE hF ha (quarter_represents p z)
   apply scalar_congr (.eqRefl _) ?_ (.eqRefl _) hp.andE₂
-  apply ZT.derive
-  simp only [im_mul, re_scale, im_scale, imaginaryCode, eval_im_code, eval_re_code, ZT.toZ_mul, ZT.toZ_ofNat]
-  ipra_simps
-  ring
+  ipra_gauss_ring [imaginaryCode]
 
 private theorem cancel_quarter (a b C D p z : PTm n)
     (h : Γ ⊢[PRAAx] upper (sndT (qmul a (ap2 quarterF p z))) (sndT (qmul b (ap2 quarterF p z))) C D) :
@@ -174,10 +170,7 @@ theorem sine_lower (k m z : PTm n) (h : Γ ⊢[PRAAx] source k m) :
 private theorem coefficient_first_represents (k m : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
     Γ ⊢[PRAAx] RationalArithmetic.represents (fstT (coefficient k m)) (ZT.ofNat (two*k)) m := by
   apply scalar_congr (.eqRefl _) ?_ (.eqRefl _) (ofGaussian_represents _ _ hm).andE₁
-  apply ZT.derive
-  simp only [re_scale, GaussianRootAlgebra.re_one, ZT.toZ_ofNat]
-  ipra_simps
-  ring
+  ipra_gauss_ring
 
 theorem uniform_positive (k J z : PTm n) (h₁ : Γ ⊢[PRAAx] le one k) (hJ : Γ ⊢[PRAAx] le k J) :
     Γ ⊢[PRAAx] realOrder constantF (sineF nameF) (coefficient one (GaussianArctangentDivisionAngles.modulus J))

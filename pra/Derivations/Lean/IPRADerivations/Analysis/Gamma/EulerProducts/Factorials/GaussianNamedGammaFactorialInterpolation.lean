@@ -162,10 +162,7 @@ private theorem quarter_representation :
     (hrv := ofGaussian_represents _ _ four_positive)
   apply represents_congr (.eqRefl _) _ (.eqRefl _)
     (RationalGaussianEmbedding.embed_from_representation _ _ _ (fraction_represents _ _ four_positive))
-  apply GaussianRootAlgebra.equal_of_values <;>
-    simp only [RationalGaussianEmbedding.native,ComplexLogarithmRemainder.eval_re_code,
-      ComplexLogarithmRemainder.eval_im_code,GaussianRootAlgebra.re_one,GaussianRootAlgebra.im_one,ZT.toZ_ofNat] <;>
-    ipra_simps; ring
+  ipra_gauss_ring [RationalGaussianEmbedding.native]
 
 theorem quarter_real : Γ ⊢[PRAAx] GaussianSignedNameExponentialOrder.realSamples constantF (quarterPoint : PTm n) := by
   refine .allI ?_

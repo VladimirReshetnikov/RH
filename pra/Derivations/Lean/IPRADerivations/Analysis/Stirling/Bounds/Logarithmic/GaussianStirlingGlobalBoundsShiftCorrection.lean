@@ -30,7 +30,7 @@ open GaussianRationalMetric (bounded distanceBounded qsub qsub_represents qsub_c
 open GaussianRationalReciprocal (bound_congr bounded_product bounded_negative)
 open GaussianRationalSyntheticDivision (qmul_congr rescale_to)
 open GaussianRationalPowerDifference (distance_refl_zero bounded_sum_one)
-open GaussianRootAlgebra (equal_of_values sub re_sub im_sub re_mul im_mul re_scale im_scale re_one im_one)
+open GaussianRootAlgebra (sub)
 open GaussianStirlingGlobalBoundsShiftArguments (shiftedNumerator positiveFraction ratioData shifted_positive log_ratio_regular)
 open GaussianStirlingNames (offset point)
 open GaussianPositiveRationalLogarithm (fraction logF)
@@ -110,8 +110,7 @@ private theorem centered_identity (i r b : PTm n) (hi : Γ ⊢[PRAAx] le one i) 
   have lhs := qsub_represents u (qmul (offset z b) t) _ _ E he hu prod
   apply canonical_unique _ _ _ E (qsub_canonical _ _) (qmul_canonical _ _) he (hrv := rhs)
   apply represents_congr (.eqRefl _) (hAB := .eqRefl _) (h := lhs)
-  apply equal_of_values <;>
-    simp only [c,d,h,j,z,shiftedNumerator,V,re_sub,im_sub,re_mul,im_mul,re_scale,im_scale,re_one,im_one] <;> ipra_simps <;> ring
+  ipra_gauss_ring [c, d, h, j, z, shiftedNumerator, V]
 
 private theorem centered_bound (i r b : PTm n) (hi : Γ ⊢[PRAAx] le one i) (hb : Γ ⊢[PRAAx] le one b)
     (hr : Γ ⊢[PRAAx] le r b) :

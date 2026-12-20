@@ -18,7 +18,7 @@ set_option maxHeartbeats 800000
 namespace LeanProofs.IPRA.Analysis.GaussianArctangentNamedCayleyTrig
 
 open_ipra
-open ComplexLogarithmRemainder (normSq normSq_eval oneCode eval_re_code eval_im_code)
+open ComplexLogarithmRemainder (normSq oneCode)
 open GaussianArctangentCayleyTrig (cosineMultiplier sine_readback cosine_readback)
 open GaussianArctangentCayleyValues (imaginaryCode)
 open GaussianArctangentCayleyProjections (sineProjectionF cosineProjectionF samplePrecision sine_sample_at cosine_sample_at
@@ -37,7 +37,6 @@ open GaussianRationalMetric (bounded bounded_of_cleared distanceBounded qsub)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_triangle_same)
 open GaussianRationalSyntheticDivision (qmul_congr qsub_congr qadd_congr)
 open GaussianApproximateInverseDistance (multiply_distance)
-open GaussianRootAlgebra (re_neg im_neg)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -74,11 +73,7 @@ private theorem half_bound (a : PTm n) (ha : Γ ⊢[PRAAx] normSq a ≐ one) :
 
 private theorem sine_multiplier_bound : Γ ⊢[PRAAx] bounded (multiplier : PTm n) one one := by
   apply half_bound
-  apply deriveNat
-  rw [normSq_eval]
-  simp only [re_neg, im_neg, imaginaryCode, eval_re_code, eval_im_code, ZT.toZ_ofNat]
-  ipra_simps
-  ring
+  ipra_gauss_ring [imaginaryCode]
 
 private theorem cosine_multiplier_bound : Γ ⊢[PRAAx] bounded (cosineMultiplier : PTm n) one one :=
   half_bound oneCode ComplexLogarithmRemainder.normSq_one

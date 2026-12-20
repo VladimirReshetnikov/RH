@@ -105,9 +105,7 @@ theorem gamma_times_digamma (a b : PTm n) (hs : Γ ⊢[PRAAx] source a b) :
 
 theorem one_integral (hs : Γ ⊢[PRAAx] source one one) :
     Γ ⊢[PRAAx] crossEquivalent IF IF (derivativeData one one) (GaussianGammaUnitEulerDifference.integralData : PTm n) := by
-  have ez : Γ ⊢[PRAAx] GaussianRootAlgebra.equal (arg one) oneCode := by
-    apply GaussianRootAlgebra.equal_of_values <;>
-      simp only [arg,GaussianRootAlgebra.re_scale,GaussianRootAlgebra.im_scale] <;> ipra_simps <;> ring
+  have ez : Γ ⊢[PRAAx] GaussianRootAlgebra.equal (arg one) oneCode := by ipra_gauss_ring [arg]
   have eq := GaussianGammaFiniteValueProperness.fraction_equal _ _ one (le_refl one) ez
   apply GaussianEulerLogarithmicImproperInputProperness.original_improper_proper one (arg one) oneCode one one one one one one
   exact .andI (euler_real_source one one hs).andE₁ (.andI GaussianEulerUnitNormalization.unit_lower_source eq)

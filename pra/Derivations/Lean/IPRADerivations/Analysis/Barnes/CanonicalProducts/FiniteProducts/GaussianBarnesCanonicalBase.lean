@@ -24,8 +24,8 @@ open GaussianRootAlgebra
   (equal equal_of_values equal_re equal_im equal_refl add_equal re_add im_add re_zero im_zero re_neg im_neg)
 open ComplexLogarithmRemainder (normSq zeroCode)
 open GaussianRationalHorner
-  (ofGaussian ofGaussian_represents qzero qadd_canonical qadd_represents represents represents_congr
-    canonical_unique zero_represents positive_product)
+  (ofGaussian_represents qzero qadd_canonical qadd_represents represents represents_congr canonical_unique
+   zero_represents positive_product)
 open GaussianRationalLowerBounds (lower lower_from_representation)
 open GaussianRationalMetric (bounded_zero_norm)
 open GaussianRationalReciprocal (qone_represents_scaled)
@@ -38,7 +38,7 @@ theorem base_represents (z B k : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hk : Γ �
   have hd := positive_product _ _ hB hk
   have h := qadd_represents _ _ _ _ _ hd (qone_represents_scaled (B*k)) (ofGaussian_represents z _ hd)
   refine represents_congr (.eqRefl _) ?_ (.eqRefl _) h
-  apply equal_of_values <;> simp only [translated,re_add,im_add] <;> ring
+  ipra_gauss_ring [translated]
 
 theorem base_zero (z B k : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hk : Γ ⊢[PRAAx] le one k)
     (hz : Γ ⊢[PRAAx] equal (translated z B k) zeroCode) :

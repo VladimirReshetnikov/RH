@@ -32,8 +32,7 @@ open GaussianRationalReciprocal (reciprocal bounded_product)
 open GaussianRationalSumAlgebra (qadd_associative)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qsub_congr qadd_sub_cancel)
 open GaussianReciprocalHorner (qmul_associative qmul_one_right)
-open GaussianRootAlgebra (equal equal_of_values normSq_equal re_add im_add re_neg im_neg
-  re_scale im_scale re_one im_one)
+open GaussianRootAlgebra (equal normSq_equal)
 open GaussianRationalReciprocal (qone)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -71,9 +70,7 @@ theorem offset_bound (z R B k : PTm n) (h : Γ ⊢[PRAAx] source z R B k) :
 
 private theorem translated_at_unit (z B k : PTm n) :
     Γ ⊢[PRAAx] equal (translated (center z (B*k) zero) (B*k) one) (translated z B k) := by
-  apply equal_of_values <;>
-    simp only [translated,center,GaussianGammaPoleZeros.poleNumerator,re_add,im_add,re_neg,im_neg,
-      re_scale,im_scale,re_one,im_one] <;> ipra_simps <;> ring
+  ipra_gauss_ring [translated, center, GaussianGammaPoleZeros.poleNumerator]
 
 theorem base_lower (z R B k : PTm n) (h : Γ ⊢[PRAAx] source z R B k) :
     Γ ⊢[PRAAx] lower (base z B k) one two := by

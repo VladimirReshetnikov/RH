@@ -11,7 +11,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianBarnesVignerasAdjacentObservation
 
 open LeanProofs.ConciseIPRA LeanProofs.IPRA
 open Common
-open ComplexLogarithmRemainder (oneCode normSq_one eval_re_code eval_im_code)
+open ComplexLogarithmRemainder (oneCode normSq_one)
 open GaussianBarnesCanonicalThirdDerivativePositiveMargin (step)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianEuclideanDistanceName (pointCN)
@@ -21,7 +21,7 @@ open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance
 open GaussianRationalHorner (ofGaussian ofGaussian_canonical positive_product)
 open GaussianRationalMetric (distanceBounded qsub)
 open GaussianRationalNaturalScale (natScale naturalPoint natScale_as_product)
-open GaussianRootAlgebra (equal equal_of_values normSq_equal)
+open GaussianRootAlgebra (equal normSq_equal)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open ConciseIPRA.PTm (zero succ)
@@ -43,9 +43,7 @@ def clock (B p : PTm n) : PTm n := exponent (num 3+two*B) p
   simp [clock,two,one]
 
 theorem successor_step (A : PTm n) : Γ ⊢[PRAAx] equal (step A (succ A)) oneCode := by
-  apply equal_of_values <;> simp only [step,oneCode,eval_re_code,eval_im_code,ZT.toZ_ofNat,ZT.toZ_sub]
-  ipra_simps
-  ring
+  ipra_gauss_ring [step]
 
 theorem scaled_at (f : PR 2) (p x y A B : PTm n) (hb : Γ ⊢[PRAAx] le one B) :
     Γ ⊢[PRAAx] raw f f p p x y (step A (succ A)) B ≐ natScale B (qsub (ap2 f p x) (ap2 f p y)) := by

@@ -23,8 +23,8 @@ open GaussianNameArithmetic (addF addData multiplyF multiplyData multiply_fast)
 open GaussianNameRingLaws (negativeF negativeData zeroF oneF)
 open GaussianNameEquivalence (crossEquivalent cross_trans cross_symm cross_refl)
 open GaussianRationalHorner
-  (ofGaussian ofGaussian_represents ofGaussian_canonical qadd qmul qadd_canonical qmul_canonical
-    qadd_represents qmul_represents represents_congr canonical_unique positive_product)
+  (ofGaussian ofGaussian_represents ofGaussian_canonical qmul qadd_canonical qmul_canonical qadd_represents
+   qmul_represents represents_congr canonical_unique positive_product)
 open GaussianRationalSyntheticDivision (qone qone_canonical rescale_to qmul_congr)
 open GaussianRationalMetric (bounded)
 open GaussianRationalDistanceOrder (distance_symmetric distance_radius_mono)
@@ -199,10 +199,7 @@ theorem factor_quotient (a b : PTm n) (h : Γ ⊢[PRAAx] source a b) :
   have hd := difference_positive a b h
   have he := positive_product _ _ h.andE₁ hd
   have ea : Γ ⊢[PRAAx] GaussianRootAlgebra.equal (native ((b+a)*b))
-      (ComplexLogarithmRemainder.scale b (native (b+a))) := by
-    apply GaussianRootAlgebra.equal_of_values <;>
-      simp only [native,GaussianRootAlgebra.re_scale,GaussianRootAlgebra.im_scale] <;>
-      ipra_simps <;> ring
+      (ComplexLogarithmRemainder.scale b (native (b+a))) := by ipra_gauss_ring [native]
   exact (qmul_congr (plus_fraction a b h.andE₁) (.eqRefl _)).eqTrans
     ((multiply_real_fractions (b+a) b b d h.andE₁ hd).eqTrans
       (canonical_unique _ _ _ _ (ofGaussian_canonical _ _ he) (ofGaussian_canonical _ _ hd) he

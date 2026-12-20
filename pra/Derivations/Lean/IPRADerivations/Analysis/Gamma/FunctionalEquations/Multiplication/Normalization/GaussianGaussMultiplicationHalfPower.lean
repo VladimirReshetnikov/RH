@@ -90,10 +90,7 @@ private theorem double_reciprocal (D : PTm n) (hD : Γ ⊢[PRAAx] le one D) : Γ
   let E := D*two; have hE : Γ ⊢[PRAAx] le one E := positive_product _ _ hD RationalAlgebra.two_positive
   have a := GaussianRationalHorner.ofGaussian_represents (Γ := Γ) oneCode E hE
   have eq : Γ ⊢[PRAAx] GaussianRootAlgebra.equal
-      (ComplexLogarithmRemainder.add oneCode oneCode) (scale two oneCode) := by
-    apply GaussianRootAlgebra.equal_of_values <;>
-      simp only [GaussianRootAlgebra.re_add,GaussianRootAlgebra.im_add,GaussianRootAlgebra.re_scale,
-        GaussianRootAlgebra.im_scale,GaussianRootAlgebra.re_one,GaussianRootAlgebra.im_one] <;> ipra_simps <;> ring
+      (ComplexLogarithmRemainder.add oneCode oneCode) (scale two oneCode) := by ipra_gauss_ring
   exact canonical_unique _ _ _ E (GaussianRationalHorner.qadd_canonical _ _)
     (GaussianRationalHorner.ofGaussian_canonical _ _ hD) hE
     (represents_congr (.eqRefl _) eq (.eqRefl _) (GaussianRationalHorner.qadd_represents _ _ oneCode oneCode E hE a a))
@@ -208,11 +205,7 @@ theorem regrouped_coefficient (z B m : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
       (GaussianRationalHorner.represents_rescale _ oneCode two B
         (GaussianRationalHorner.ofGaussian_represents _ _ RationalAlgebra.two_positive))
   have e : Γ ⊢[PRAAx] GaussianRootAlgebra.equal (ComplexLogarithmRemainder.add (GaussianRootAlgebra.sub Z C) H)
-      (GaussianRootAlgebra.sub Z H) := by
-    apply GaussianRootAlgebra.equal_of_values <;>
-      simp only [GaussianRootAlgebra.re_add,GaussianRootAlgebra.im_add,GaussianRootAlgebra.re_sub,
-        GaussianRootAlgebra.im_sub,GaussianRootAlgebra.re_scale,GaussianRootAlgebra.im_scale,
-        GaussianRootAlgebra.re_one,GaussianRootAlgebra.im_one,C,H,E,IPRA.Q.mk_mul,map_mul] <;> ipra_simps <;> ring
+      (GaussianRootAlgebra.sub Z H) := by ipra_gauss_ring [C, H, E]
   exact canonical_unique _ _ _ E (GaussianRationalHorner.qadd_canonical _ _) (GaussianRationalMetric.qsub_canonical _ _)
     hE (represents_congr (.eqRefl _) e (.eqRefl _) (GaussianRationalHorner.qadd_represents (multiplier z B m) halfCoefficient
       (GaussianRootAlgebra.sub Z C) H E hE

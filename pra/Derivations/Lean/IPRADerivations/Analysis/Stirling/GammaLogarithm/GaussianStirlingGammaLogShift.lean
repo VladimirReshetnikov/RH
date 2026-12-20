@@ -26,7 +26,7 @@ open GaussianGammaReciprocalInverse (gammaF)
 open GaussianNameArithmetic (addF addData add_equivalent multiplyF multiplyData)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans cross_to_diagonal)
 open GaussianPositiveRationalLogarithm (logF fraction)
-open GaussianRootAlgebra (equal equal_of_values equal_symm re_add im_add re_scale im_scale re_one im_one)
+open GaussianRootAlgebra (equal equal_symm)
 open GaussianStirlingGammaLogarithm (arg source gammaData gamma_source gamma_source_at_radius source_shift
   gamma_regular gammaRetimedF gammaRetimedData gamma_retimed_cross log_input log_gamma_regular logGammaF logGammaData)
 
@@ -37,8 +37,7 @@ local notation "hd" => GaussianHarmonicLogarithmName.data
 local notation "gd" => GaussianGammaReciprocalInverse.gammaData
 
 theorem native_increment (a b : PTm n) : Γ ⊢[PRAAx] equal (shifted (arg a) b) (arg (a+b)) := by
-  apply equal_of_values <;> simp only [arg,shifted,translated,re_add,im_add,re_scale,im_scale,re_one,im_one] <;>
-    ipra_simps <;> ring
+  ipra_gauss_ring [arg, shifted, translated]
 
 theorem gamma_increment (a b : PTm n) (h : Γ ⊢[PRAAx] source a b) :
     Γ ⊢[PRAAx] crossEquivalent gammaF (multiplyF constantF gammaF) (gammaData (a+b) b)

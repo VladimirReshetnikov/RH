@@ -43,9 +43,7 @@ theorem reciprocal_rescale (a b k : PTm n) (hs : Γ ⊢[PRAAx] source a b) (hk :
   let d := k*b
   have hs' := (gamma_source a b hs).andE₁
   have hw := GaussianGammaEncodingRescaling.rescaled_source z a b k hs' hk
-  have e : Γ ⊢[PRAAx] GaussianRootAlgebra.equal w v := by
-    apply GaussianRootAlgebra.equal_of_values <;> simp only [w,v,z,arg,GaussianRootAlgebra.re_scale,GaussianRootAlgebra.im_scale] <;>
-      ipra_simps <;> ring
+  have e : Γ ⊢[PRAAx] GaussianRootAlgebra.equal w v := by ipra_gauss_ring [w, v, z, arg]
   have hv := GaussianGammaFiniteValueProperness.source_equal w v a d hw e
   have hx := (gamma_source (k*a) d (scaled_source a b k hs hk)).andE₁
   have first := GaussianGammaRadiusOverlap.original_P_overlap v (k*a) a d hx hv

@@ -15,7 +15,7 @@ set_option maxHeartbeats 900000
 namespace LeanProofs.IPRA.Analysis.GaussianBinetStirlingUnitDifferenceAlgebra
 
 open_ipra
-open ComplexLogarithmRemainder (add mul scale oneCode eval_re_code eval_im_code)
+open ComplexLogarithmRemainder (add mul scale oneCode)
 open GaussianBinetStirlingRemainder (offset)
 open GaussianLogGammaEulerHead (argument)
 open GaussianLogGammaEulerResidualDomain (native)
@@ -25,7 +25,7 @@ open GaussianRationalHorner
 open GaussianRationalL1 (rawDen rawGaussian raw_represents)
 open GaussianRationalMetric (qsub qnegative qsub_canonical qsub_represents)
 open GaussianRationalSyntheticDivision (qone qsub_congr rescale_to remainingDen remaining_den_positive)
-open GaussianRootAlgebra (sub equal_of_values re_add im_add re_sub im_sub re_mul im_mul re_scale im_scale re_one im_one)
+open GaussianRootAlgebra (sub)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -54,7 +54,7 @@ private theorem half_rep (D : PTm n) :
   have h := GaussianRationalHorner.represents_rescale _ _ two D
     (ofGaussian_represents (Γ := Γ) (scale one oneCode) two (le_succ_self one))
   exact represents_congr (.eqRefl _) (by
-    apply equal_of_values <;> simp only [re_scale,im_scale,re_one,im_one] <;> ipra_simps <;> ring) (.eqRefl _) h
+    ipra_gauss_ring) (.eqRefl _) h
 
 private theorem core_residual (A B D sign g h l m : PTm n) (hD : Γ ⊢[PRAAx] le one D) :
     Γ ⊢[PRAAx] qsub (qsub (rawCore A B D sign g l) (rawCore (A+D) B D sign h m)) (rawDifference A B D sign l m)
@@ -104,9 +104,7 @@ private theorem core_residual (A B D sign g h l m : PTm n) (hD : Γ ⊢[PRAAx] l
     (qsub_represents _ _ _ _ _ he rl (qsub_represents _ _ _ _ _ he rh rg)) (mul_comm _ _)
   apply canonical_unique _ _ _ _ (qsub_canonical _ _) (qsub_canonical _ _) ht (hrv := rhs)
   apply represents_congr (.eqRefl _) (hAB := .eqRefl _) (h := lhs)
-  apply equal_of_values <;>
-    simp only [Z,W,K,T,C,native,re_add,im_add,re_sub,im_sub,re_mul,im_mul,re_scale,im_scale,re_one,im_one,
-      eval_re_code,eval_im_code,ZT.toZ_ofNat] <;> ipra_simps <;> ring
+  ipra_gauss_ring [Z, W, K, T, C, native]
 
 theorem residual (A B D sign g h l m c : PTm n) (hD : Γ ⊢[PRAAx] le one D) :
     Γ ⊢[PRAAx] qsub (qsub (rawRemainder A B D sign g l c) (rawRemainder (A+D) B D sign h m c))

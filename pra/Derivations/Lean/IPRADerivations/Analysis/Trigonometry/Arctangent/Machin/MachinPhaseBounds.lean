@@ -20,10 +20,11 @@ namespace LeanProofs.IPRA.Analysis.CharacterMachinPhaseBounds
 open_ipra
 open ComplexLogarithmRemainder (scale normSq normSq_eval eval_re_code eval_im_code)
 open GaussianArctangentCayleyValues (imaginaryCode)
-open GaussianRationalHorner (qadd qzero represents represents_rescale represents_congr qadd_represents positive_product)
-open GaussianRationalMetric (bounded distanceBounded bounded_difference_iff qsub)
+open GaussianRationalHorner
+  (qadd represents represents_rescale represents_congr qadd_represents positive_product)
+open GaussianRationalMetric (bounded distanceBounded bounded_difference_iff)
 open GaussianRationalDistanceOrder (distance_symmetric distance_radius_mono distance_triangle_same)
-open GaussianRootAlgebra (equal_of_values equal_refl sub re_sub im_sub re_add im_add re_scale im_scale)
+open GaussianRootAlgebra (equal_refl sub re_sub im_sub re_scale im_scale)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 
 open GaussianCoefficientNameBounds (unit unit_positive)
@@ -53,7 +54,7 @@ private theorem rescale_ray {q a d e : PTm n}
     (h : Γ ⊢[PRAAx] represents q (scale a imaginaryCode) d) :
     Γ ⊢[PRAAx] represents q (scale (a*e) imaginaryCode) (d*e) := by
   refine represents_congr (.eqRefl _) ?_ (.eqRefl _) (represents_rescale q _ d e h)
-  apply equal_of_values <;> simp only [re_scale,im_scale] <;> ipra_simps <;> ring
+  ipra_gauss_ring
 
 theorem rayBound_add {B q r A C : PTm n} (hq : RayBound Γ B q A) (hr : RayBound Γ B r C) :
     RayBound Γ B (qadd q r) (A+C) := by
@@ -63,7 +64,7 @@ theorem rayBound_add {B q r A C : PTm n} (hq : RayBound Γ B q A) (hr : RayBound
   refine ⟨a*e+c*d,d*e,hden,represents_congr (.eqRefl _) ?_ (.eqRefl _)
     (qadd_represents _ _ _ _ _ hden (rescale_ray hqa)
       (represents_congr (.eqRefl _) (equal_refl _) (mul_comm e d) (rescale_ray hrc))),?_⟩
-  · apply equal_of_values <;> simp only [re_add,im_add,re_scale,im_scale] <;> ipra_simps <;> ring
+  · ipra_gauss_ring
   · ipra_le 𝔞 e * sl hA + 𝔞 d * sl hC
 
 private theorem ray_distance_of_le (q r a c d A B : PTm n) (hd : Γ ⊢[PRAAx] le one d)

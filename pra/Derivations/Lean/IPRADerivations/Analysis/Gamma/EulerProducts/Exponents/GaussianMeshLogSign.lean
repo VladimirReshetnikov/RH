@@ -79,10 +79,7 @@ theorem inverse_point_product (N : PTm n) (h : Γ ⊢[PRAAx] le one N) : Γ ⊢[
     (ofGaussian_represents oneCode N h) (natural_point_represents N)
   have same : Γ ⊢[PRAAx] GaussianRootAlgebra.equal
       (ComplexLogarithmRemainder.mul oneCode (scale N oneCode)) (scale D oneCode) := by
-    apply GaussianRootAlgebra.equal_of_values <;>
-      simp only [GaussianRootAlgebra.re_mul,GaussianRootAlgebra.im_mul,GaussianRootAlgebra.re_scale,
-        GaussianRootAlgebra.im_scale,GaussianRootAlgebra.re_one,GaussianRootAlgebra.im_one,D] <;>
-      ipra_simps <;> ring
+    ipra_gauss_ring [D]
   exact canonical_unique _ _ _ D (qmul_canonical _ _) qone_canonical hd
     (represents_congr (.eqRefl _) same (.eqRefl _) r) (GaussianRationalReciprocal.qone_represents_scaled D)
 

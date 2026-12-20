@@ -28,15 +28,14 @@ open GaussianRationalHorner (qadd represents represents_congr represents_rescale
 open GaussianRationalL1 (rawGaussian rawDen raw_den_positive raw_represents)
 open GaussianRationalMetric (bounded distanceBounded bounded_iff)
 open GaussianRationalNaturalScale (naturalPoint natural_point_represents)
-open GaussianRootAlgebra (equal equal_of_values equal_refl re_scale im_scale re_one im_one)
+open GaussianRootAlgebra (equal equal_refl)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 private theorem translated_represents (q z B k : PTm n) (hB : Γ ⊢[PRAAx] le one B)
     (hq : Γ ⊢[PRAAx] represents q z B) : Γ ⊢[PRAAx]
     represents (qadd q (naturalPoint k)) (translated z B k) B := by
-  have e : Γ ⊢[PRAAx] equal (scale B (scale k oneCode)) (scale (B*k) oneCode) := by
-    apply equal_of_values <;> simp only [re_scale,im_scale,re_one,im_one,Q.mk_mul,map_mul] <;> ring
+  have e : Γ ⊢[PRAAx] equal (scale B (scale k oneCode)) (scale (B*k) oneCode) := by ipra_gauss_ring
   have p := represents_rescale (naturalPoint k) (scale k oneCode) one B (natural_point_represents (Γ := Γ) k)
   exact qadd_represents _ _ _ _ _ hB hq (represents_congr (.eqRefl _) e (one_mul B) p)
 

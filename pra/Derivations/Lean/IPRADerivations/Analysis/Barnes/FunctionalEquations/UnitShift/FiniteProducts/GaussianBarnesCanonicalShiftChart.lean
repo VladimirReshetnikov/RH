@@ -23,8 +23,6 @@ open GaussianRationalHorner (qadd qmul positive_product ofGaussian ofGaussian_ca
   qadd_canonical qmul_canonical qadd_represents qmul_represents canonical_unique represents_congr)
 open GaussianRationalMetric (qsub qnegative qnegative_represents qnegative_canonical)
 open GaussianRationalReciprocal (qone qone_represents_scaled)
-open GaussianRootAlgebra (equal_of_values re_add im_add re_mul im_mul re_neg im_neg re_scale im_scale re_one
-  im_one)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -34,7 +32,7 @@ theorem translated_fraction (z B : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
     (ofGaussian_represents z B hB) (qone_represents_scaled B)
   apply canonical_unique _ _ _ B (qadd_canonical _ _) (ofGaussian_canonical _ _ hB) hB lhs
   apply represents_congr (.eqRefl _) _ (.eqRefl _) (ofGaussian_represents (translated z B one) B hB)
-  apply equal_of_values <;> simp only [translated,re_add,im_add,re_scale,im_scale] <;> ipra_simps <;> ring
+  ipra_gauss_ring [translated]
 
 theorem translated_difference (z B : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
     Γ ⊢[PRAAx] qsub (ofGaussian (translated z B one) B) (ofGaussian z B) ≐ qone :=
@@ -57,8 +55,7 @@ theorem negative_half_mul_sum (z B : PTm n) (hB : Γ ⊢[PRAAx] le one B) : Γ �
   have rr := qnegative_represents (halfShift z B) a T (ofGaussian_represents a T ht)
   apply canonical_unique _ _ _ T (qmul_canonical _ _) (qnegative_canonical _) ht l
   apply represents_congr (.eqRefl _) _ (.eqRefl _) rr
-  apply equal_of_values <;> simp only [C,d,a,w,translated,re_add,im_add,re_mul,im_mul,re_neg,im_neg,
-    re_scale,im_scale,re_one,im_one] <;> ipra_simps <;> ring
+  ipra_gauss_ring [C, d, a, w, translated]
 
 private theorem integer_disk (B : PTm n) : Γ ⊢[PRAAx] bounded (scale B oneCode) B :=
   le_congr ((normSq_scale B oneCode).eqTrans ((congrMul (.eqRefl _) normSq_one).eqTrans (by ipra_ring))).eqSymm

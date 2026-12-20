@@ -25,8 +25,7 @@ open GaussianRationalPolynomialExponential (scalarSum)
 open GaussianRationalSyntheticDivision (qone qsub_congr qadd_sub_cancel)
 open GaussianRationalDistanceOrder (distance_radius_mono distance_symmetric)
 open GaussianRationalReciprocal (bound_congr)
-open ComplexLogarithmRemainder (scale normSq normSq_eval eval_re_code eval_im_code)
-open GaussianRootAlgebra (re_scale im_scale)
+open ComplexLogarithmRemainder (scale normSq)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -60,11 +59,8 @@ theorem finite_chord (q A B K k : PTm n)
 def imaginaryArgument (a b : PTm n) : PTm n := ofGaussian (scale a imaginaryCode) b
 
 theorem imaginary_norm (a : PTm n) :
-    Γ ⊢[PRAAx] normSq (scale a imaginaryCode) ≐ a*a := by
-  apply deriveNat
-  simp only [normSq_eval, re_scale, im_scale, imaginaryCode, eval_re_code, eval_im_code, ZT.toZ_ofNat]
-  ipra_simps
-  ring
+    Γ ⊢[PRAAx] normSq (scale a imaginaryCode) ≐ a*a :=
+  GaussianArctangentCayleyValues.normSq_scale_imaginary a
 
 /-- The actual finite quarter-phase chord is bounded below by (a/(16b)). -/
 theorem quarter_chord (a b K : PTm n)

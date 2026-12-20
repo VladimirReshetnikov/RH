@@ -28,7 +28,7 @@ open GaussianGaussExplicitShiftedProducts (gammaRowData gamma_row_regular)
 open GaussianNameArithmetic (multiplyF multiplyData multiply_fast)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_to_diagonal cross_trans)
 open GaussianRationalHorner (positive_product)
-open GaussianRootAlgebra (equal equal_of_values equal_symm re_add im_add re_scale im_scale re_one im_one)
+open GaussianRootAlgebra (equal equal_of_values equal_symm)
 open GaussianStirlingGammaLogarithm (source arg gammaData gamma_source gamma_source_at_radius gamma_regular)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -38,7 +38,7 @@ local notation "P" => GaussianGammaC7Name.nameF
 local notation "pd" => GaussianGammaC7Name.data
 
 theorem scale_argument (a E : PTm n) : Γ ⊢[PRAAx] equal (scale E (arg a)) (arg (E*a)) := by
-  apply equal_of_values <;> simp only [arg,re_scale,im_scale,re_one,im_one] <;> ipra_simps <;> ring
+  ipra_gauss_ring [arg]
 
 theorem gamma_rescale (a b E : PTm n) (hs : Γ ⊢[PRAAx] source a b) (he : Γ ⊢[PRAAx] le one E) :
     Γ ⊢[PRAAx] crossEquivalent gammaF gammaF (gammaData (E*a) (E*b)) (gammaData a b) := by
@@ -79,9 +79,7 @@ theorem gauss_source (a b : PTm n) (hs : Γ ⊢[PRAAx] source a b) :
 
 private theorem row_argument (r a b : PTm n) : Γ ⊢[PRAAx]
     equal (shiftedNumerator (arg a) b two r) (arg (two*a+b*r)) := by
-  apply equal_of_values <;>
-    simp only [shiftedNumerator,translated,arg,re_add,im_add,re_scale,im_scale,re_one,im_one] <;>
-    ipra_simps <;> ring
+  ipra_gauss_ring [shiftedNumerator, translated, arg]
 
 theorem row_cross (r a b : PTm n) (hs : Γ ⊢[PRAAx] source a b) (hr : Γ ⊢[PRAAx] lt r two) :
     Γ ⊢[PRAAx] crossEquivalent gammaF gammaF (gammaRowData r (arg a) a b two b)

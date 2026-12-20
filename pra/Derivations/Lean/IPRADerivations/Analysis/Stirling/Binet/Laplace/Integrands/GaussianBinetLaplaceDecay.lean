@@ -17,7 +17,7 @@ set_option maxHeartbeats 600000
 namespace LeanProofs.IPRA.Analysis.GaussianBinetLaplaceDecay
 
 open_ipra
-open ComplexLogarithmRemainder (scale oneCode eval_re_code)
+open ComplexLogarithmRemainder (scale oneCode)
 open GaussianBinetLaplaceExponential (exponent exponent_bound)
 open GaussianCoefficientNameBounds (unit)
 open GaussianEulerIntegrandName (decayF decayData decayPoint)
@@ -55,19 +55,11 @@ theorem exponent_real_coordinate (X Y D sign A B : PTm n)
   have qrep := qmul_represents _ w nx t D B hD hB
     (qnegative_represents z x D (ofGaussian_represents x D hD)) (ofGaussian_represents t B hB)
   have realq : Γ ⊢[PRAAx] ZT.eq (ComplexLogarithmRemainder.re (ComplexLogarithmRemainder.mul nx t)) u := by
-    apply ZT.derive
-    simp only [nx,x,t,native,u,GaussianRootAlgebra.re_mul,GaussianRootAlgebra.re_neg,
-      GaussianRootAlgebra.re_scale,GaussianRootAlgebra.im_scale,GaussianRootAlgebra.re_one,
-      GaussianRootAlgebra.im_one,eval_re_code,ZT.toZ_ofNat,ZT.toZ_neg]
-    ipra_simps
-    ring
+    ipra_gauss_ring [nx, x, t, native, u]
   have rr := qnegative_represents (fraction (X*A) (D*B)) (scale (X*A) oneCode) (D*B)
     (ofGaussian_represents _ _ hv)
   have realr : Γ ⊢[PRAAx] ZT.eq (ComplexLogarithmRemainder.re (ComplexLogarithmRemainder.neg (scale (X*A) oneCode))) u := by
-    apply ZT.derive
-    simp only [u, GaussianRootAlgebra.re_neg, GaussianRootAlgebra.re_scale, GaussianRootAlgebra.re_one]
-    ipra_simps
-    ring
+    ipra_gauss_ring [u]
   have sq := scalar_congr (.eqRefl (fstT q)) realq (.eqRefl _) qrep.andE₁
   have sr := scalar_congr (.eqRefl (fstT r)) realr (.eqRefl _) rr.andE₁
   exact well_formed_unique _ _ (qmul_canonical _ _).andE₂.andE₁ (qnegative_canonical _).andE₂.andE₁

@@ -39,7 +39,7 @@ open GaussianRationalMetric (bounded bounded_iff qnegative qnegative_canonical q
 open GaussianRationalL1 (raw_represents raw_den_positive rawDen)
 open GaussianRationalReciprocal (bound_congr bounded_product)
 open GaussianRationalSyntheticDivision (qzero_add qmul_congr qsub_congr)
-open GaussianRootAlgebra (equal_of_values im_add im_mul im_neg re_add re_mul re_neg)
+open GaussianRootAlgebra (equal_of_values im_add im_neg re_add re_neg)
 open GaussianSineProductImaginaryLogDerivative (axisNumerator realNumerator)
 open GaussianSineProductImaginaryLogDerivativeTail (real_norm)
 
@@ -96,10 +96,7 @@ theorem imaginary_axis_point (A B : PTm n) (hB : Γ ⊢[PRAAx] le one B) : Γ �
   apply represents_congr (.eqRefl _) (hAB := one_mul B) (h := left)
   change Γ ⊢[PRAAx] GaussianRootAlgebra.equal (ComplexLogarithmRemainder.mul imaginaryCode (axisNumerator A))
     (ComplexLogarithmRemainder.neg (realNumerator A))
-  apply equal_of_values <;>
-    simp only [re_mul, im_mul, re_neg, im_neg, imaginaryCode, axisNumerator, realNumerator,
-      eval_re_code, eval_im_code, ZT.toZ_ofNat] <;>
-    ipra_simps <;> ring
+  ipra_gauss_ring [imaginaryCode, axisNumerator, realNumerator]
 
 private theorem native_norm (s : Bool) (A : PTm n) : Γ ⊢[PRAAx] normSq (native s A) ≐ A*A := by
   cases s
@@ -207,7 +204,7 @@ private theorem negate_product (a b : PTm n) :
   apply canonical_unique _ _ _ (A*B) (qnegative_canonical _) (qmul_canonical _ _) (positive_product _ _ ha hb)
     (hrv := right)
   apply represents_congr (.eqRefl _) (hAB := .eqRefl _) (h := left)
-  apply equal_of_values <;> simp only [re_mul, im_mul, re_neg, im_neg] <;> ring
+  ipra_gauss_ring
 
 private theorem negated_sample (s : Bool) (A B R x p : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
     Γ ⊢[PRAAx] qsub GaussianRationalHorner.qzero (ap2 nameF p (data s A B R x)) ≐

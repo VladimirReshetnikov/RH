@@ -117,8 +117,7 @@ private theorem product_fraction (t c r : PTm n) (hr : Γ ⊢[PRAAx] le one r) :
     Γ ⊢[PRAAx] crossEquivalent (productF C) C (productData C t (fraction c r)) (fraction (t*c) r) := by
   have eq := (natScale_as_product (Γ := Γ) t (fraction c r)).eqSymm
   have val : Γ ⊢[PRAAx] GaussianRootAlgebra.equal (scale t (scale c oneCode)) (scale (t*c) oneCode) := by
-    apply GaussianRootAlgebra.equal_of_values <;>
-      simp only [GaussianRootAlgebra.re_scale,GaussianRootAlgebra.im_scale] <;> ipra_simps <;> ring
+    ipra_gauss_ring
   have rep := represents_congr (.eqRefl _) val (.eqRefl _)
     (natScale_represents t (fraction c r) (scale c oneCode) r hr (ofGaussian_represents _ _ hr))
   have ready := canonical_unique _ _ _ _ (natScale_canonical t (fraction c r))

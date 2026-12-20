@@ -26,7 +26,7 @@ open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans 
 open GaussianPositiveRealArithmetic (positive)
 open GaussianRadiusExponentialName (data inputPrecision index query)
 open GaussianRationalExponentialMagnitude (majorized)
-open GaussianRationalHorner (qmul canonical positive_product)
+open GaussianRationalHorner (qmul positive_product)
 open GaussianRationalMetric (bounded qnegative qsub)
 open GaussianRationalNaturalScale (naturalPoint)
 open GaussianRationalReciprocal (bound_congr bounded_product_one power)
@@ -152,9 +152,7 @@ theorem limit_cross (z R B m : PTm n) (hm : Γ ⊢[PRAAx] le one m)
 private theorem natural_real_representation (A : PTm n) : Γ ⊢[PRAAx]
     RationalArithmetic.represents (fstT (naturalPoint A)) (ZT.ofNat A) one := by
   apply GaussianRationalHorner.scalar_congr (.eqRefl _) _ (.eqRefl _) (GaussianRationalNaturalScale.natural_point_represents A).andE₁
-  apply ZT.derive
-  simp only [GaussianRootAlgebra.re_scale, GaussianRootAlgebra.re_one, ZT.toZ_ofNat]
-  ring
+  ipra_gauss_ring
 
 private theorem reference_later (p W : PTm n) : Γ ⊢[PRAAx] le p (inputPrecision W p) :=
   GaussianRadiusExponentialLipschitzRate.original_clock_later W p

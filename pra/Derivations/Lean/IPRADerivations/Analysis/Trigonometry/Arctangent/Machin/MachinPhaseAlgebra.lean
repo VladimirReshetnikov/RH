@@ -20,7 +20,7 @@ open LeanProofs.IPRA.Analysis
 open CharacterPiObservation (arctanSample piSample)
 open CharacterPiRadius (machin piSample_eq_machin)
 open CharacterRootObservation (phaseInput)
-open ComplexLogarithmRemainder (code mul scale eval_re_code eval_im_code)
+open ComplexLogarithmRemainder (code mul scale)
 open GaussianArctangentCayleyValues (imaginaryCode)
 open GaussianRationalCoefficientScaling (qmul_add)
 open GaussianRationalHorner (ofGaussian qmul canonical_unique ofGaussian_canonical ofGaussian_represents
@@ -29,7 +29,7 @@ open GaussianRationalMetric (qnegative qnegative_canonical qnegative_represents 
 open GaussianRationalMatrixFiniteSums (negative_as_minusOne)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr)
 open GaussianReciprocalHorner (qmul_associative)
-open GaussianRootAlgebra (equal equal_of_values equal_refl re_mul im_mul re_scale im_scale re_neg im_neg)
+open GaussianRootAlgebra (equal equal_refl)
 open StandardGaussianFiniteFolds (naturalPoint)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -61,9 +61,7 @@ private theorem scaled_positive :
     (ofGaussian_represents c one h₁) (ofGaussian_represents d one h₁)
   have heq : Γ ⊢[PRAAx] equal (scale two (mul c d)) (mul a b) := by
     dsimp only [a,b,c,d]
-    apply equal_of_values <;>
-      simp only [realCode,imaginaryCode,twiceImaginaryCode,re_mul,im_mul,re_scale,im_scale,
-        eval_re_code,eval_im_code,ZT.toZ_ofNat] <;> ipra_simps <;> ring
+    ipra_gauss_ring [realCode, imaginaryCode, twiceImaginaryCode]
   exact canonical_unique _ _ _ two (qmul_canonical _ _) (qmul_canonical _ _) h₂
     (represents_congr (.eqRefl _) (equal_refl _) (Common.mul_one_right two) hleft)
     (represents_congr (.eqRefl _) heq (by ipra_ring) (represents_rescale _ _ _ two hright))
@@ -80,9 +78,7 @@ private theorem scaled_negative :
   have hright := qnegative_represents (ofGaussian c one) c one (ofGaussian_represents c one h₁)
   have heq : Γ ⊢[PRAAx] equal (scale two (ComplexLogarithmRemainder.neg c)) (mul a b) := by
     dsimp only [a,b,c]
-    apply equal_of_values <;>
-      simp only [imaginaryCode,negativeFourCode,twiceImaginaryCode,re_mul,im_mul,re_neg,im_neg,re_scale,im_scale,
-        eval_re_code,eval_im_code,ZT.toZ_ofNat,ZT.toZ_neg] <;> ipra_simps <;> ring
+    ipra_gauss_ring [imaginaryCode, negativeFourCode, twiceImaginaryCode]
   exact canonical_unique _ _ _ two (qmul_canonical _ _) (qnegative_canonical _) h₂
     (represents_congr (.eqRefl _) (equal_refl _) (Common.mul_one_right two) hleft)
     (represents_congr (.eqRefl _) heq (one_mul two) (represents_rescale _ _ _ two hright))
@@ -99,9 +95,7 @@ private theorem four_half :
   have hright := represents_rescale (ofGaussian c one) c one two (ofGaussian_represents c one h₁)
   have heq : Γ ⊢[PRAAx] equal (scale two c) (mul a b) := by
     dsimp only [a,b,c]
-    apply equal_of_values <;>
-      simp only [realCode,imaginaryCode,twiceImaginaryCode,re_mul,im_mul,re_scale,im_scale,
-        eval_re_code,eval_im_code,ZT.toZ_ofNat] <;> ipra_simps <;> ring
+    ipra_gauss_ring [realCode, imaginaryCode, twiceImaginaryCode]
   exact canonical_unique _ _ _ (one*two) (qmul_canonical _ _) (ofGaussian_canonical _ _ h₁)
     (le_congr (.eqRefl _) (one_mul two).eqSymm h₂) hleft
     (represents_congr (.eqRefl _) heq (.eqRefl _) hright)

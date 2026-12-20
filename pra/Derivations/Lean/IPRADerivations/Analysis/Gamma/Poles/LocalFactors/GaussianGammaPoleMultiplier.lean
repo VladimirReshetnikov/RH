@@ -30,7 +30,7 @@ open GaussianRationalLowerBounds (lower lower_from_representation reciprocal_ide
 open GaussianRationalMatrixFiniteSums (minusOne)
 open GaussianGammaEulerHeadLower (poleAt translated_zero)
 open ComplexLogarithmRemainder (oneCode normSq_neg normSq scale bounded)
-open GaussianRootAlgebra (equal equal_of_values normSq_equal re_mul im_mul re_neg im_neg re_one im_one)
+open GaussianRootAlgebra (equal normSq_equal)
 open Products (fact)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -132,8 +132,7 @@ private theorem minusOne_square : Γ ⊢[PRAAx] qmul (minusOne : PTm n) minusOne
   let o : PTm n := oneCode
   let no := ComplexLogarithmRemainder.neg o
   have r := qnegative_represents qone o one (ofGaussian_represents (Γ := Γ) o one (le_refl _))
-  have same : Γ ⊢[PRAAx] equal (ComplexLogarithmRemainder.mul no no) o := by
-    apply equal_of_values <;> simp only [no,o,re_mul,im_mul,re_neg,im_neg,re_one,im_one] <;> ring
+  have same : Γ ⊢[PRAAx] equal (ComplexLogarithmRemainder.mul no no) o := by ipra_gauss_ring [no, o]
   have p := qmul_represents (minusOne : PTm n) minusOne no no one one (le_refl one) (le_refl one) r r
   exact canonical_unique _ _ _ one (qmul_canonical _ _) qone_canonical (le_refl _)
     (represents_congr (.eqRefl _) same (one_mul _) p) (ofGaussian_represents _ _ (le_refl _))

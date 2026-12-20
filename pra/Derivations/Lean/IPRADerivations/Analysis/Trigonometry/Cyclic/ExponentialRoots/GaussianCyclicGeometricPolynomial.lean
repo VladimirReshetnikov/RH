@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianRingTactic
 import IPRADerivations.Analysis.Polynomials.Representation.GaussianRationalPolynomialBuffers
 import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianPowers.GaussianRationalRoundedPower
 
@@ -16,7 +17,7 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.GaussianCyclicGeometricPolynomial
 
 open_ipra
-open ComplexLogarithmRemainder (zeroCode oneCode scale)
+open ComplexLogarithmRemainder (oneCode scale)
 open GaussianRationalHorner (horner hornerF horner_zero horner_succ horner_canonical evaluate qzero qadd qmul
   canonical_unique ofGaussian_canonical qadd_canonical represents_congr qadd_represents)
 open GaussianRationalMetric (qsub qnegative)
@@ -25,10 +26,9 @@ open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalNaturalScale (naturalPoint natural_point_represents)
 open GaussianRationalPolynomialBuffers (distribute_right)
 open GaussianRationalSumAlgebra (qadd_associative qadd_swap_tail)
-open GaussianRationalSyntheticDivision (qadd_congr qsub_congr qmul_congr qmul_zero_left
-  qzero_add qone_canonical qzero_canonical)
+open GaussianRationalSyntheticDivision
+  (qadd_congr qsub_congr qmul_congr qmul_zero_left qzero_add qone_canonical)
 open GaussianReciprocalHorner (qmul_one_right qadd_zero_right qsub_add_cancel)
-open GaussianRootAlgebra (equal_of_values re_scale im_scale re_one im_one re_zero im_zero re_add im_add)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_decode sequence_length)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 
@@ -133,7 +133,7 @@ private theorem natural_point_step (j : PTm n) :
   apply represents_congr (.eqRefl _) _ (.eqRefl _)
     (qadd_represents _ _ _ _ _ (le_refl _) (natural_point_represents j)
       (GaussianRationalHorner.ofGaussian_represents oneCode one (le_refl _)))
-  apply equal_of_values <;> simp only [re_add,im_add,re_scale,im_scale,re_one,im_one] <;> ipra_simps <;> ring
+  ipra_gauss_ring
 
 private def countingLaw (m j : PTm n) : Fm PTm n :=
   le j m ⟶ horner (coefficients m) qone j ≐ naturalPoint j

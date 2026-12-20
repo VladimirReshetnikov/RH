@@ -15,7 +15,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianArctangentCayleyRefinement
 
 open_ipra
-open ComplexLogarithmRemainder (scale eval_re_code eval_im_code)
+open ComplexLogarithmRemainder (scale)
 open GaussianArctangentCayleyValues (numerator denominator value denominator_positive)
 open GaussianArctangentCayleyExponentialStep (sample)
 open GaussianArctangentCayleyBudget (stage budget)
@@ -25,7 +25,7 @@ open GaussianRationalHorner
   (ofGaussian_canonical ofGaussian_represents positive_product canonical_unique represents_congr represents_rescale)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
-open GaussianRootAlgebra (equal equal_of_values re_scale im_scale)
+open GaussianRootAlgebra (equal)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -42,9 +42,7 @@ theorem refined_value (A B N : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hN : Γ ⊢
     ipra_ring
   have eX : Γ ⊢[PRAAx] equal (numerator (B*N) (A*N)) (scale (N*N) X) := by
     dsimp only [X]
-    apply equal_of_values <;>
-      simp only [numerator,eval_re_code,eval_im_code,ZT.toZ_sub,ZT.toZ_ofNat,re_scale,im_scale] <;>
-      ipra_simps <;> ring
+    ipra_gauss_ring [numerator]
   exact canonical_unique _ _ _ E (ofGaussian_canonical _ _ hE) (ofGaussian_canonical _ _ hD) hE
     (represents_congr (.eqRefl _) eX (.eqRefl _) (ofGaussian_represents _ _ hE))
     (represents_congr (.eqRefl _) (GaussianRootAlgebra.equal_refl _) eD

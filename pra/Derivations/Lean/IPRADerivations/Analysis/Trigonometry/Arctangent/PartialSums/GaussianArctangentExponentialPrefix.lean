@@ -20,10 +20,10 @@ open Products (fact)
 open GaussianArctangentCayleyStep (increment)
 open GaussianArctangentCayleyValues (imaginaryCode)
 open GaussianGammaHalfPiName (meshAt clearing)
-open ComplexLogarithmRemainder (scale oneCode eval_re_code eval_im_code)
+open ComplexLogarithmRemainder (scale oneCode)
 open GaussianRationalHorner (qmul ofGaussian_canonical ofGaussian_represents canonical_unique qmul_canonical
   qmul_represents represents_congr represents_rescale positive_product)
-open GaussianRootAlgebra (equal equal_of_values re_mul im_mul re_scale im_scale re_one im_one)
+open GaussianRootAlgebra (equal)
 open GaussianRationalSyntheticDivision (qmul_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -45,9 +45,7 @@ theorem at_pi_observation (p x : PTm n) : Γ ⊢[PRAAx]
   have rhs := qmul_represents halfI pi imaginaryCode b two (fact L) ht hF
     (ofGaussian_represents _ _ ht) (ofGaussian_represents _ _ hF)
   have eq : Γ ⊢[PRAAx] equal (scale two a) (ComplexLogarithmRemainder.mul imaginaryCode b) := by
-    apply equal_of_values <;>
-      simp only [a,b,re_scale,im_scale,re_mul,im_mul,imaginaryCode,eval_re_code,eval_im_code,
-        ZT.toZ_ofNat,re_one,im_one] <;> ipra_simps <;> ring
+    ipra_gauss_ring [a, b, imaginaryCode]
   exact (canonical_unique _ (qmul halfI pi) _ (two*fact L) (ofGaussian_canonical _ _ hF)
     (qmul_canonical _ _) hD (represents_congr (.eqRefl _) eq (mul_comm _ _) lhs) rhs).eqTrans
     (qmul_congr (.eqRefl _) (GaussianGammaHalfPiName.sample_at p x).eqSymm)

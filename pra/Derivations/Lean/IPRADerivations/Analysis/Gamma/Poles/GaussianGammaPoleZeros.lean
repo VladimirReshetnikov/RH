@@ -21,7 +21,7 @@ open GaussianRationalSyntheticDivision (qzero_canonical qmul_congr qmul_zero_lef
 open GaussianGammaEulerHead (head factor head_zero head_succ head_split program_at)
 open GaussianGammaEulerHeadLower (translated translated_zero factor_represents)
 open ComplexLogarithmRemainder (zeroCode oneCode scale)
-open GaussianRootAlgebra (equal equal_of_values re_add im_add re_neg im_neg re_zero im_zero)
+open GaussianRootAlgebra (equal)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -78,7 +78,7 @@ theorem C7_sample_zero_at_pole (p z R B k : PTm n) (hB : Γ ⊢[PRAAx] le one B)
 def poleNumerator (B k : PTm n) : PTm n := ComplexLogarithmRemainder.neg (scale (B*k) oneCode)
 
 theorem translated_pole_numerator (B k : PTm n) : Γ ⊢[PRAAx] equal (translated (poleNumerator B k) B k) zeroCode := by
-  apply equal_of_values <;> simp only [translated,poleNumerator,re_add,im_add,re_neg,im_neg,re_zero,im_zero] <;> ring
+  ipra_gauss_ring [translated, poleNumerator]
 
 theorem C7_negative_integer_zero (p R B k : PTm n) (hB : Γ ⊢[PRAAx] le one B)
     (hk : Γ ⊢[PRAAx] le k (two*R)) : Γ ⊢[PRAAx] GaussianGammaC7Name.sample p (poleNumerator B k) R B ≐ qzero :=

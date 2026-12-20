@@ -37,9 +37,7 @@ theorem doubled_coefficient (z B : PTm n) (hB : Γ ⊢[PRAAx] le one B) : Γ ⊢
   let w := scale B oneCode
   let v := sub z w
   have native : Γ ⊢[PRAAx] GaussianRootAlgebra.equal (sub (doubledMinusOne z B) w) (add v v) := by
-    apply GaussianRootAlgebra.equal_of_values <;>
-      simp only [doubledMinusOne, v, w, GaussianRootAlgebra.re_sub, GaussianRootAlgebra.im_sub,
-        GaussianRootAlgebra.re_add, GaussianRootAlgebra.im_add] <;> ring
+    ipra_gauss_ring [doubledMinusOne, v, w]
   have hz := GaussianEulerIntegrandName.coefficient_represents z B hB
   exact canonical_unique _ _ (add v v) B (GaussianRationalMetric.qsub_canonical _ _) (qadd_canonical _ _) hB
     (represents_congr (.eqRefl _) native (.eqRefl _) (GaussianEulerIntegrandName.coefficient_represents _ B hB))

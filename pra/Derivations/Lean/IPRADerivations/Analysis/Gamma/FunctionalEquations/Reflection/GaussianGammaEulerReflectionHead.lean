@@ -26,7 +26,6 @@ open GaussianRationalPowerAlgebra (qmul_shuffle)
 open GaussianRationalReciprocal (qone qone_represents_scaled normNumerator reciprocal reciprocal_identity)
 open GaussianRationalSyntheticDivision (qmul_congr qone_canonical)
 open GaussianReciprocalHorner (qmul_associative qmul_one_right)
-open GaussianRootAlgebra (equal_of_values re_add im_add re_mul im_mul re_scale im_scale re_one im_one re_neg im_neg)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -64,9 +63,7 @@ theorem paired_factor (i z B : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
   have right := qsub_represents _ _ _ _ _ hE2 (qone_represents_scaled (E*E)) zSquared
   apply canonical_unique _ _ _ (E*E) (qmul_canonical _ _) (qsub_canonical _ _) hE2 (hrv := right)
   refine represents_congr (.eqRefl _) ?_ (.eqRefl _) left
-  apply equal_of_values <;>
-    simp only [GaussianRootAlgebra.sub,translated,E,re_mul,im_mul,re_add,im_add,re_scale,im_scale,
-      re_one,im_one,re_neg,im_neg] <;> ipra_simps <;> ring
+  ipra_gauss_ring [GaussianRootAlgebra.sub, translated, E]
 
 theorem paired_argument (z B : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
     Γ ⊢[PRAAx] qmul (ofGaussian z B) (ofGaussian (ComplexLogarithmRemainder.neg z) B) ≐ negativeSquare z B := by
@@ -76,7 +73,7 @@ theorem paired_argument (z B : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
   apply canonical_unique _ _ _ (B*B) (qmul_canonical _ _) (qnegative_canonical _)
     (positive_product B B hB hB) (hrv := right)
   refine represents_congr (.eqRefl _) ?_ (.eqRefl _) left
-  apply equal_of_values <;> simp only [re_mul,im_mul,re_neg,im_neg] <;> ring
+  ipra_gauss_ring
 
 theorem denominator_zero (z B : PTm n) : Γ ⊢[PRAAx] denominator z B zero ≐ negativeSquare z B :=
   (qmul_congr (.eqRefl _) (product_zero body (pairT z B))).eqTrans

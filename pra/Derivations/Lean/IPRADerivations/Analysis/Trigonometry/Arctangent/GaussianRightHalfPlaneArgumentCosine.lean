@@ -19,7 +19,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianRightHalfPlaneArgumentCosine
 
 open_ipra
-open ComplexLogarithmRemainder (oneCode normSq normSq_eval eval_re_code eval_im_code)
+open ComplexLogarithmRemainder (oneCode normSq)
 open GaussianRationalHorner (qadd qmul_canonical ofGaussian_represents positive_product)
 open GaussianRationalMetric (bounded bounded_of_cleared)
 open GaussianRationalReciprocal (qone bounded_product bound_congr)
@@ -39,12 +39,7 @@ local notation "H" => GaussianRightHalfPlaneArgument.half
 
 private theorem half_bound : Γ ⊢[PRAAx] bounded (H : PTm n) one two := by
   have hd : Γ ⊢[PRAAx] le one two := le_succ_self one
-  have hn : Γ ⊢[PRAAx] normSq (oneCode : PTm n) ≐ one := by
-    apply deriveNat
-    rw [normSq_eval]
-    simp only [oneCode,eval_re_code,eval_im_code,ZT.toZ_ofNat]
-    ipra_simps
-    ring
+  have hn : Γ ⊢[PRAAx] normSq (oneCode : PTm n) ≐ one := by ipra_gauss_ring
   apply bounded_of_cleared _ _ two one two hd hd (ofGaussian_represents _ _ hd)
   exact le_congr (congrMul (.eqRefl _) hn).eqSymm (by ipra_ring)
     (le_congr (by ipra_ring) (.eqRefl _) (le_refl (two*two)))

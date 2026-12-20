@@ -64,9 +64,7 @@ theorem half_sum (c : PTm n) : Γ ⊢[PRAAx] qadd (halfPoint c) (point (halfPoin
     (represents_congr (half_conjugate c).eqSymm (GaussianRootAlgebra.equal_refl _) (.eqRefl _) half)
   have right := GaussianRationalHorner.represents_rescale (Γ := Γ) (embed c) a D two (RationalGaussianEmbedding.embed_represents c)
   have native : Γ ⊢[PRAAx] GaussianRootAlgebra.equal (ComplexLogarithmRemainder.add a a) (ComplexLogarithmRemainder.scale two a) := by
-    apply GaussianRootAlgebra.equal_of_values <;>
-      simp only [GaussianRootAlgebra.re_add,GaussianRootAlgebra.im_add,GaussianRootAlgebra.re_scale,GaussianRootAlgebra.im_scale] <;>
-      ipra_simps <;> ring
+    ipra_gauss_ring
   exact canonical_unique _ _ _ E (GaussianRationalHorner.qadd_canonical _ _) (RationalGaussianEmbedding.embed_canonical c) e
     (represents_congr (.eqRefl _) native (.eqRefl _) left)
     (represents_congr (.eqRefl _) (GaussianRootAlgebra.equal_refl _) (mul_comm D two) right)

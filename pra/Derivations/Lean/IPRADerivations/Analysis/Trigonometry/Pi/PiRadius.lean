@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianRingTactic
 import IPRADerivations.Analysis.Trigonometry.Pi.PiObservation
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.GaussianGeometricSumBounds
 
@@ -39,11 +40,7 @@ theorem arctan_sample_bounded (b p : PTm n) (hb : Γ ⊢[PRAAx] le (num 5) b) :
 
 theorem natural_point_bounded (a : PTm n) :
     Γ ⊢[PRAAx] bounded (naturalPoint a) a one := by
-  have ha : Γ ⊢[PRAAx] normSq (code (ZT.ofNat a) (ZT.ofNat zero)) ≐ a*a := by
-    apply deriveNat
-    simp only [normSq_code,ZT.toZ_ofNat]
-    ipra_simps
-    ring
+  have ha : Γ ⊢[PRAAx] normSq (code (ZT.ofNat a) (ZT.ofNat zero)) ≐ a*a := by ipra_gauss_ring
   exact bounded_of_same_denominator (le_refl one) (ofGaussian_represents _ _ (le_refl one))
     (le_congr ha.eqSymm (.eqRefl _) (le_refl _))
 

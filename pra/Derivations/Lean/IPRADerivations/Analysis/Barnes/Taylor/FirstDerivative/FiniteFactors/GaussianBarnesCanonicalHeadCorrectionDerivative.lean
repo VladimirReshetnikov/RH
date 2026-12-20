@@ -37,8 +37,7 @@ open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianReciprocalHorner (qmul_associative)
 open GaussianRationalSumAlgebra (qadd_swap_tail)
 open GaussianRationalDistributivity (qadd_mul qsub_mul qmul_sub)
-open GaussianRootAlgebra (equal equal_of_values equal_refl re_add im_add re_mul im_mul re_sub im_sub re_scale
-  im_scale re_one im_one)
+open GaussianRootAlgebra (equal equal_refl)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -93,8 +92,7 @@ private theorem row_formula (z B i : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
   have hA := positive_product B (two*B) hB (positive_product two B (le_succ_self one) hB)
   have pair := qmul_represents (halfSquare z B) (reciprocalPoint i) (mul z z) oneCode A k hA hk
     (half_square_represents z B hB) (ofGaussian_represents oneCode k hk)
-  have numerator : Γ ⊢[PRAAx] equal (mul (mul z z) oneCode) (mul z z) := by
-    apply equal_of_values <;> simp only [re_mul,im_mul,re_one,im_one] <;> ring
+  have numerator : Γ ⊢[PRAAx] equal (mul (mul z z) oneCode) (mul z z) := by ipra_gauss_ring
   have q : Γ ⊢[PRAAx] represents (qmul (halfSquare z B) (reciprocalPoint i)) (mul z z) D :=
     represents_congr (.eqRefl _) numerator (by dsimp only [A,D,E]; ipra_ring) pair
   have rhs := qsub_represents _ _ _ _ D hD q (represents_rescale _ _ B E (ofGaussian_represents z B hB))
@@ -141,14 +139,14 @@ private theorem half_square_increment (z h B : PTm n) (hB : Γ ⊢[PRAAx] le one
   have right := qadd_represents _ _ _ _ D hd xy' (half_square_represents h B hB)
   apply canonical_unique _ _ _ D (qsub_canonical _ _) (qadd_canonical _ _) hd left
   apply represents_congr (.eqRefl _) _ (.eqRefl _) right
-  apply equal_of_values <;> simp only [r,re_add,im_add,re_sub,im_sub,re_mul,im_mul,re_scale,im_scale] <;> ipra_simps <;> ring
+  ipra_gauss_ring [r]
 
 theorem point_increment (z h B : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
     Γ ⊢[PRAAx] qsub (ofGaussian (add z h) B) (ofGaussian z B) ≐ ofGaussian h B := by
   have old := qsub_represents _ _ _ _ B hB (ofGaussian_represents (add z h) B hB) (ofGaussian_represents z B hB)
   apply canonical_unique _ _ _ B (qsub_canonical _ _) (ofGaussian_canonical _ _ hB) hB _ (ofGaussian_represents h B hB)
   apply represents_congr (.eqRefl _) _ (.eqRefl _) old
-  apply equal_of_values <;> simp only [re_sub,im_sub,re_add,im_add] <;> ring
+  ipra_gauss_ring
 
 private theorem subtract_difference (a b c d : PTm n) : Γ ⊢[PRAAx]
     qsub (qsub a b) (qsub c d) ≐ qsub (qsub a c) (qsub b d) :=

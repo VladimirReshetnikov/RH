@@ -27,7 +27,6 @@ open GaussianRationalL1 (rawDen rawGaussian raw_represents raw_den_positive)
 open GaussianRationalMetric (distanceBounded qsub qsub_represents)
 open GaussianRationalPowerDifference (distance_refl_zero)
 open GaussianRationalSyntheticDivision (rescale_to)
-open GaussianRootAlgebra (equal_of_values re_add im_add re_sub im_sub)
 open GaussianStirlingNames (nameF nameData name_regular source point productF productData product_regular
   logGammaF logGammaData log_gamma_regular)
 
@@ -86,7 +85,7 @@ private theorem cancellation_value (g t x c : PTm n) (hg : Γ ⊢[PRAAx] canonic
     (qsub_represents _ _ _ _ D hD (qadd_represents _ _ _ _ D hD rc rt) rx)
   apply canonical_unique _ _ _ _ (qadd_canonical _ _) hg hD (hrv := rg)
   apply GaussianRationalHorner.represents_congr (.eqRefl _) (hAB := .eqRefl _) (h := lhs)
-  apply equal_of_values <;> simp only [re_add,im_add,re_sub,im_sub] <;> ring
+  ipra_gauss_ring
 
 set_option maxHeartbeats 700000 in
 private theorem cancellation_error (p a b x : PTm n) (hs : Γ ⊢[PRAAx] source a b) :

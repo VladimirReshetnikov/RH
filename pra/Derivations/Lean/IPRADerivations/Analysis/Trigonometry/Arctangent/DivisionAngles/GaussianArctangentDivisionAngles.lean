@@ -18,7 +18,7 @@ set_option maxHeartbeats 800000
 namespace LeanProofs.IPRA.Analysis.GaussianArctangentDivisionAngles
 
 open_ipra
-open ComplexLogarithmRemainder (scale oneCode zeroCode normSq normSq_eval eval_re_code eval_im_code)
+open ComplexLogarithmRemainder (scale oneCode zeroCode normSq eval_re_code eval_im_code)
 open GaussianArctangentCayleyValues (imaginaryCode)
 open GaussianArctangentExponentialPrefix (total at_pi_observation)
 open GaussianArctangentNamedChord (imaginary_coordinate_radius)
@@ -33,7 +33,7 @@ open GaussianRationalHorner (ofGaussian positive_product ofGaussian_represents q
   canonical_congr represents represents_congr scalar_congr qzero zero_represents)
 open GaussianRationalMetric (bounded bounded_of_cleared comparison_of_cleared)
 open GaussianRationalReciprocal (bound_congr bounded_product)
-open GaussianRootAlgebra (equal equal_of_values re_scale im_scale re_one im_one re_mul im_mul)
+open GaussianRootAlgebra (equal re_scale)
 open RationalGaussianEmbedding (scalarZero scalar_zero_represents)
 open RationalArgmin (rationalLE_congr)
 open RationalValueBounds (upper upper_order_left upper_of_radius upper_of_order)
@@ -71,12 +71,7 @@ theorem odd_source (k J : PTm n) (hk : Γ ⊢[PRAAx] le k J) :
 theorem coefficient_bound (k m : PTm n) (h : Γ ⊢[PRAAx] source k m) :
     Γ ⊢[PRAAx] bounded (coefficient k m) one one := by
   let A := two*k
-  have hn : Γ ⊢[PRAAx] normSq (scale A oneCode) ≐ A*A := by
-    apply deriveNat
-    rw [normSq_eval]
-    simp only [re_scale, im_scale, re_one, im_one]
-    ipra_simps
-    ring
+  have hn : Γ ⊢[PRAAx] normSq (scale A oneCode) ≐ A*A := by ipra_gauss_ring
   apply bounded_of_cleared _ _ m one one h.andE₁ (le_refl _) (ofGaussian_represents _ _ h.andE₁)
   exact le_congr (hn.eqSymm.eqTrans (by ipra_ring)) (by ipra_ring) (le_mul_mono h.andE₂ h.andE₂)
 
@@ -106,18 +101,12 @@ theorem sample_represents (k m z p : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
     (ofGaussian_represents _ _ hm) (quarter_represents (clock p) z)
   have e : Γ ⊢[PRAAx] equal (ComplexLogarithmRemainder.mul a b) (scale (two*k*quarterNumerator (clock p)) imaginaryCode) := by
     dsimp only [a,b]
-    apply equal_of_values <;>
-      simp only [re_mul, im_mul, re_scale, im_scale, re_one, im_one, imaginaryCode, eval_re_code, eval_im_code, ZT.toZ_ofNat] <;>
-      ipra_simps <;> ring
+    ipra_gauss_ring [imaginaryCode]
   exact represents_congr (sample_at k m z p).eqSymm e (.eqRefl _) prod
 
 theorem prefix_ordinate {q U D : PTm n} (h : Γ ⊢[PRAAx] represents q (scale U imaginaryCode) D) :
-    Γ ⊢[PRAAx] RationalArithmetic.represents (sndT q) (ZT.ofNat U) D := by
-  apply scalar_congr (.eqRefl _) ?_ (.eqRefl _) h.andE₂
-  apply ZT.derive
-  simp only [im_scale, imaginaryCode, eval_im_code, ZT.toZ_ofNat]
-  ipra_simps
-  ring
+    Γ ⊢[PRAAx] RationalArithmetic.represents (sndT q) (ZT.ofNat U) D :=
+  GaussianArctangentCayleyValues.imaginary_ordinate h
 
 theorem sample_axis_at (k m z p : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
     Γ ⊢[PRAAx] fstT (ap2 nameF p (data k m z)) ≐ scalarZero := by

@@ -17,7 +17,7 @@ set_option maxHeartbeats 800000
 namespace LeanProofs.IPRA.Analysis.GaussianArctangentDivisionAngleRoots
 
 open_ipra
-open ComplexLogarithmRemainder (scale oneCode normSq normSq_eval eval_re_code eval_im_code)
+open ComplexLogarithmRemainder (scale oneCode normSq)
 open GaussianArctangentDivisionAngles (source coefficient modulus odd_source)
 open GaussianArctangentExponentialPeriod (twiceF twiceData twiceRadius minusOne minusOneCode negative_one_square)
 open GaussianArctangentQuarterExponential (quarterF quarter_regular)
@@ -136,12 +136,7 @@ theorem multiple_half_power_cross (k m z : PTm n) (h : Γ ⊢[PRAAx] source k m)
     PTm.subst_mul,PTm.subst_num] using multiple_distance (var 0) (Syn.shift k) (Syn.shift m) (Syn.shift z) hs
 
 private theorem negative_one_bound : Γ ⊢[PRAAx] bounded (minusOne : PTm n) one one := by
-  have e : Γ ⊢[PRAAx] normSq (minusOneCode : PTm n) ≐ one := by
-    apply deriveNat
-    rw [normSq_eval]
-    simp only [minusOneCode,eval_re_code,eval_im_code,ZT.toZ_sub,ZT.toZ_ofNat]
-    ipra_simps
-    ring
+  have e : Γ ⊢[PRAAx] normSq (minusOneCode : PTm n) ≐ one := by ipra_gauss_ring [minusOneCode]
   exact bounded_of_cleared _ _ _ _ _ (le_refl one) (le_refl one) (ofGaussian_represents _ _ (le_refl one))
     (le_congr (e.eqSymm.eqTrans (by ipra_ring)) (by ipra_ring) (le_refl one))
 

@@ -58,9 +58,7 @@ theorem fraction_sum (A B C D : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hD : Γ �
     (GaussianRationalHorner.qadd_canonical _ _) (ofGaussian_canonical _ _ (positive_product _ _ hB hD)) (positive_product _ _ hB hD)
     (hrv := ofGaussian_represents _ _ (positive_product _ _ hB hD))
   apply GaussianRationalHorner.represents_congr (.eqRefl _) ?_ (.eqRefl _) both
-  apply GaussianRootAlgebra.equal_of_values <;>
-    simp only [GaussianRootAlgebra.re_add,GaussianRootAlgebra.im_add,GaussianRootAlgebra.re_scale,GaussianRootAlgebra.im_scale,
-      GaussianRootAlgebra.re_one,GaussianRootAlgebra.im_one] <;> ipra_simps <;> ring
+  ipra_gauss_ring
 
 /-- Exact literal rational decoding, retaining the original raw decoder. -/
 theorem fraction_exact (k i e f d h Q S E T a C N : PTm n)

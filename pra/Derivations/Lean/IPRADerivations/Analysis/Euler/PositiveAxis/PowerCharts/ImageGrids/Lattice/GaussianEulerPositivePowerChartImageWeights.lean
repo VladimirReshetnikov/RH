@@ -131,11 +131,7 @@ theorem fraction_bound_mono (A B M L D : PTm n) (hM : Γ ⊢[PRAAx] le one M)
     (hD : Γ ⊢[PRAAx] le one D) (hAB : Γ ⊢[PRAAx] le A B) (h : Γ ⊢[PRAAx] bounded (fraction B M) L D) :
     Γ ⊢[PRAAx] bounded (fraction A M) L D := by
   have sq (a : PTm n) : Γ ⊢[PRAAx] ComplexLogarithmRemainder.normSq (scale a oneCode) ≐ a*a := by
-    apply deriveNat
-    rw [ComplexLogarithmRemainder.normSq_eval]
-    simp only [GaussianRootAlgebra.re_scale,GaussianRootAlgebra.im_scale,GaussianRootAlgebra.re_one,GaussianRootAlgebra.im_one]
-    ipra_simps
-    ring
+    ipra_gauss_ring
   have old := GaussianRationalMetric.bounded_to_cleared (fraction B M) (scale B oneCode) M L D hM hD
     (GaussianRationalHorner.ofGaussian_represents _ _ hM) h
   have step : Γ ⊢[PRAAx] le ((D*D)*(A*A)) ((D*D)*(B*B)) := by

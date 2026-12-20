@@ -18,8 +18,7 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.GaussianSineProductScaledArguments
 
 open_ipra
-open ComplexLogarithmRemainder (scale mul normSq normSq_neg normSq_eval normSq_scale normSq_mul oneCode
-  eval_re_code eval_im_code)
+open ComplexLogarithmRemainder (scale mul normSq normSq_neg normSq_scale normSq_mul oneCode)
 open GaussianArctangentCayleyValues (imaginaryCode)
 open GaussianArctangentQuarterExponential (quarterF quarter_regular)
 open GaussianArctangentDivisionAngles (quarterNumerator quarterDenominator quarter_represents)
@@ -33,7 +32,6 @@ open GaussianCoefficientNameBounds (bounded_radius_mono_den)
 open GaussianNamedSincQuadraticBounds (observationBound bounded_samples_of_observation_bound)
 open GaussianRadiusExponentialName (input)
 open GaussianEuclideanDistanceName (pointCN)
-open GaussianRootAlgebra (re_mul im_mul re_neg im_neg re_scale im_scale equal_of_values)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -66,21 +64,14 @@ theorem sample_represents (z R B m x p : PTm n)
     a b (B*m) D hBm hD (ofGaussian_represents _ _ hBm) (quarter_represents _ x)
   have e : Γ ⊢[PRAAx] GaussianRootAlgebra.equal (mul a b) (scale (two*P) z) := by
     dsimp only [a,b]
-    apply equal_of_values <;>
-      simp only [re_mul,im_mul,re_neg,im_neg,re_scale,im_scale,imaginaryCode,eval_re_code,eval_im_code,ZT.toZ_ofNat] <;>
-      ipra_simps <;> ring
+    ipra_gauss_ring [imaginaryCode]
   exact represents_congr (sample_at z R B m x p).eqSymm e (.eqRefl _) raw
 
 theorem coefficient_bound (z R B m : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hm : Γ ⊢[PRAAx] le one m)
     (hz : Γ ⊢[PRAAx] ComplexLogarithmRemainder.bounded z (R*B)) :
     Γ ⊢[PRAAx] bounded (coefficient z B m) (two*R) m := by
   let a := scale two (mul (ComplexLogarithmRemainder.neg imaginaryCode) z)
-  have hI : Γ ⊢[PRAAx] normSq (imaginaryCode : PTm n) ≐ one := by
-    apply deriveNat
-    rw [normSq_eval]
-    simp only [imaginaryCode,eval_re_code,eval_im_code,ZT.toZ_ofNat]
-    ipra_simps
-    ring
+  have hI := GaussianArctangentCayleyValues.normSq_imaginaryCode (Γ := Γ)
   have norm : Γ ⊢[PRAAx] normSq a ≐ (two*two)*normSq z :=
     (normSq_scale two _).eqTrans (congrMul (.eqRefl _)
       ((normSq_mul _ z).eqTrans ((congrMul ((normSq_neg _).eqTrans hI) (.eqRefl _)).eqTrans (one_mul _))))

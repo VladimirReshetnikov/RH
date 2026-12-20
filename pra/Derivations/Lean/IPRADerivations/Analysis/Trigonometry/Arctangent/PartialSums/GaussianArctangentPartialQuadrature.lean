@@ -33,8 +33,7 @@ open GaussianRationalMetric (bounded distanceBounded bounded_difference_iff)
 open GaussianRationalNaturalScale (naturalPoint natural_point_represents)
 open GaussianRationalRiemannRefinement (cellDistances fine_coarse_sum)
 open GaussianRationalSyntheticDivision (qadd_congr)
-open GaussianRootAlgebra (equal_of_values equal_refl re_sub im_sub re_scale im_scale re_mul im_mul re_one
-  im_one)
+open GaussianRootAlgebra (equal_refl re_sub im_sub re_scale im_scale)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -67,9 +66,7 @@ theorem aligned_scale (R M j : PTm n) (hR : Γ ⊢[PRAAx] le one R) (hM : Γ ⊢
   have target := represents_rescale (increment M j) (incrementCode M) d t (ofGaussian_represents _ _ hd)
   apply canonical_unique _ _ _ (d*t) (qmul_canonical _ _) (ofGaussian_canonical _ _ hd) hD (hrv := target)
   apply represents_congr (.eqRefl _) ?_ (by unfold d t e denominator; ipra_ring) prod
-  apply equal_of_values <;>
-    simp only [t,re_mul,im_mul,re_scale,im_scale,re_one,im_one,incrementCode,eval_re_code,eval_im_code,ZT.toZ_ofNat] <;>
-    ipra_simps <;> ring
+  ipra_gauss_ring [t, incrementCode]
 
 theorem aligned_sum (R M k : PTm n) (hR : Γ ⊢[PRAAx] le one R) (hM : Γ ⊢[PRAAx] le one M) :
     Γ ⊢[PRAAx] qmul (naturalPoint R) (sum alignedBody k (pairT R M)) ≐ sum rowBody k M := by

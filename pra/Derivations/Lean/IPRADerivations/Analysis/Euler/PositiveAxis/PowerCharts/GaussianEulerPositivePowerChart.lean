@@ -18,7 +18,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianEulerPositivePowerChart
 
 open_ipra
 open ComplexLogarithmRemainder (scale oneCode normSq)
-open GaussianRootAlgebra (equal equal_of_values re_sub im_sub re_scale im_scale re_one im_one)
+open GaussianRootAlgebra (equal)
 open GaussianEulerIntegrandName (powerF powerData coefficient)
 open GaussianNaturalFraction (fraction)
 open GaussianRationalHorner (qmul canonical_unique represents_congr)
@@ -58,7 +58,7 @@ ipra_subst input
 theorem coefficient_exact (e f : PTm n) (hf : Γ ⊢[PRAAx] le one f) : Γ ⊢[PRAAx]
     coefficient (argument e f) f ≐ fraction e f := by
   have native : Γ ⊢[PRAAx] equal (GaussianRootAlgebra.sub (argument e f) (scale f oneCode)) (scale e oneCode) := by
-    apply equal_of_values <;> simp only [argument,re_sub,im_sub,re_scale,im_scale,re_one,im_one] <;> ipra_simps <;> ring
+    ipra_gauss_ring [argument]
   exact canonical_unique _ _ (scale e oneCode) f (GaussianRationalMetric.qsub_canonical _ _)
     (GaussianRationalHorner.ofGaussian_canonical _ _ hf) hf
     (represents_congr (.eqRefl _) native (.eqRefl _) (GaussianEulerIntegrandName.coefficient_represents (argument e f) f hf))

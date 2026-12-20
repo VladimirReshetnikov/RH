@@ -52,10 +52,7 @@ private theorem native_margin (z A B : PTm n) (hA : Γ ⊢[PRAAx] le one A)
     Γ ⊢[PRAAx] upper (fstT (marginPoint A)) (fstT (ofGaussian z B)) zero one := by
   have margin : Γ ⊢[PRAAx] RationalArithmetic.represents (fstT (marginPoint A)) (ZT.ofNat one) A :=
     GaussianRationalHorner.scalar_congr (.eqRefl _) (by
-      apply ZT.derive
-      simp only [GaussianRootAlgebra.re_one,ZT.toZ_ofNat]
-      ipra_simps
-      ring) (.eqRefl _) (ofGaussian_represents oneCode A hA).andE₁
+      ipra_gauss_ring) (.eqRefl _) (ofGaussian_represents oneCode A hA).andE₁
   have order := PolynomialBisection.zle_congr
     (by simp only [ZT.toZ_mul,ZT.toZ_ofNat]; ipra_simps; ring :
       ZT.toZ Γ (ZT.ofNat B) = ZT.toZ Γ (ZT.ofNat one*ZT.ofNat B))

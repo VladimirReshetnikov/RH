@@ -20,7 +20,7 @@ set_option maxHeartbeats 650000
 namespace LeanProofs.IPRA.Analysis.GaussianBinetLaplaceExponential
 
 open_ipra
-open ComplexLogarithmRemainder (eval_re_code scale oneCode)
+open ComplexLogarithmRemainder (scale oneCode)
 open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianGammaCanonicalExponent (constantF constant_regular)
@@ -78,13 +78,7 @@ theorem exponent_nonpositive (X Y D sign A B : PTm n)
   have hs := qmul_represents (qnegative z) (fraction A B) nx t D B hD hB
     (qnegative_represents z x D hx) (ofGaussian_represents t B hB)
   have em : Γ ⊢[PRAAx] ZT.eq (ComplexLogarithmRemainder.re (ComplexLogarithmRemainder.mul nx t))
-      (-ZT.ofNat (X*A)) := by
-    apply ZT.derive
-    simp only [nx,x,t,native,GaussianRootAlgebra.re_mul,GaussianRootAlgebra.re_neg,GaussianRootAlgebra.re_scale,
-      GaussianRootAlgebra.im_scale,GaussianRootAlgebra.re_one,GaussianRootAlgebra.im_one,eval_re_code,
-      ZT.toZ_neg,ZT.toZ_ofNat]
-    ipra_simps
-    ring
+      (-ZT.ofNat (X*A)) := by ipra_gauss_ring [nx, x, t, native]
   have rep := GaussianRationalHorner.scalar_congr (.eqRefl _) em (.eqRefl _) hs.andE₁
   apply RationalArithmetic.order_of_representations _ _ _ _ (D*B) one rep (natCode_represents zero)
     (positive_product _ _ hD hB) (le_refl one)

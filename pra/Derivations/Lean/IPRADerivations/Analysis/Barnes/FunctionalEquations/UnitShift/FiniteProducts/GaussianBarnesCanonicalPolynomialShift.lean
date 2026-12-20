@@ -22,7 +22,7 @@ open GaussianRationalFiniteProduct (qprod product_congr_bounded)
 open GaussianRationalHorner (qmul ofGaussian_canonical ofGaussian_represents canonical_unique represents_congr)
 open GaussianRationalReciprocal (power powerF)
 open GaussianRationalSyntheticDivision (qmul_congr)
-open GaussianRootAlgebra (equal equal_of_values re_add im_add re_scale im_scale)
+open GaussianRootAlgebra (equal)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -45,7 +45,7 @@ theorem row_at (z B i : PTm n) : Γ ⊢[PRAAx] ap2 rowF i (data z B) ≐ transla
 
 theorem translate_succ (z B i : PTm n) : Γ ⊢[PRAAx]
     equal (translated (translated z B one) B (succ i)) (translated z B (succ (succ i))) := by
-  apply equal_of_values <;> simp only [translated,re_add,im_add,re_scale,im_scale] <;> ipra_simps <;> ring
+  ipra_gauss_ring [translated]
 
 theorem shifted_row_equal (z B i : PTm n) (hB : Γ ⊢[PRAAx] le one B) : Γ ⊢[PRAAx]
     ap2 rowF (succ i) (data z B) ≐ ap2 rowF i (data (translated z B one) B) := by

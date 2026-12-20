@@ -19,7 +19,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianBinetLaplaceDomination
 
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
-open ComplexLogarithmRemainder (normSq normSq_code)
+open ComplexLogarithmRemainder (normSq)
 open GaussianBinetKernelRows (inputData)
 open GaussianBinetLaplaceIntegrand (input factorClock cofinalF cofinalData)
 open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
@@ -52,11 +52,7 @@ theorem nonnegative_real_radius (z A B : PTm n) (h : Γ ⊢[PRAAx] positive z)
   have value := embed_from_representation (fstT z) (ZT.ofNat a) e (natural_representation _ h.andE₂)
   have rep := GaussianRationalHorner.represents_congr (canonical_axis_roundtrip z hc h.andE₁)
     (GaussianRootAlgebra.equal_refl c) (.eqRefl e) value
-  have cnorm : Γ ⊢[PRAAx] normSq c ≐ a*a := by
-    apply deriveNat
-    simp only [c,native,normSq_code,ZT.toZ_ofNat]
-    ipra_simps
-    ring
+  have cnorm : Γ ⊢[PRAAx] normSq c ≐ a*a := by ipra_gauss_ring [c, native]
   exact GaussianRationalMetric.bounded_of_cleared _ _ _ _ _ hE hB rep
     (le_congr ((by ipra_ring : Γ ⊢[PRAAx] (B*a)*(B*a) ≐ (B*B)*(a*a)).eqTrans
       (congrMul (.eqRefl _) cnorm.eqSymm)) (by ipra_ring)

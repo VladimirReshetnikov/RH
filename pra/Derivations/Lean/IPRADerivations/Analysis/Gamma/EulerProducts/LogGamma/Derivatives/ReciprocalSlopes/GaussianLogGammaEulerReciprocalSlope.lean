@@ -29,8 +29,8 @@ open GaussianNameReciprocal (inverse_difference)
 open GaussianPositiveRationalLogarithm (logF fraction name_regular)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric)
 open GaussianRationalHorner
-  (represents ofGaussian qadd qmul canonical_unique ofGaussian_canonical ofGaussian_represents
-    qadd_represents represents_congr represents_rescale positive_product)
+  (represents qadd qmul canonical_unique ofGaussian_canonical ofGaussian_represents qadd_represents
+   represents_congr represents_rescale positive_product)
 open GaussianRationalMetric (bounded distanceBounded qsub qnormSq squaredTolerance)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalReciprocal
@@ -96,8 +96,7 @@ theorem shifted_lower (A B D neg k : PTm n) (h : Γ ⊢[PRAAx] GaussianRightHalf
   let a := native (A + k * D) B neg
   let v := scale k oneCode
   have integer : Γ ⊢[PRAAx] represents (fraction k one) (scale (k * D) oneCode) D := by
-    have eq : Γ ⊢[PRAAx] equal (scale D v) (scale (k * D) oneCode) := by
-      apply equal_of_values <;> simp only [v, re_scale, im_scale, re_one, im_one] <;> ipra_simps <;> ring
+    have eq : Γ ⊢[PRAAx] equal (scale D v) (scale (k * D) oneCode) := by ipra_gauss_ring [v]
     exact represents_congr (.eqRefl _) eq (one_mul D)
       (represents_rescale (fraction k one) v one D (ofGaussian_represents _ _ (le_refl one)))
   have shift := qadd_represents (fraction k one) (argument A B D neg) (scale (k * D) oneCode) z D

@@ -18,7 +18,6 @@ set_option maxHeartbeats 650000
 namespace LeanProofs.IPRA.Analysis.GaussianSineProductImaginaryHyperbolic
 
 open_ipra
-open ComplexLogarithmRemainder (eval_re_code eval_im_code)
 open GaussianArctangentCayleyValues (imaginaryCode imaginaryPoint)
 open GaussianBoundedConstantProductName (constantF constant_regular)
 open GaussianEuclideanDistanceName (pointCN)
@@ -30,7 +29,7 @@ open GaussianNameRingLaws (multiply_associative multiply_commutative negativeF n
 open GaussianNamedSineTaylor (imaginaryF imaginary_input)
 open GaussianRationalHorner (ofGaussian ofGaussian_represents qmul qmul_canonical qmul_represents
   represents_congr)
-open GaussianRootAlgebra (equal equal_of_values re_mul im_mul re_neg im_neg)
+open GaussianRootAlgebra (equal)
 open GaussianSineProductImaginaryLogDerivative (axisNumerator realNumerator)
 open GaussianSineProductImaginaryCofinalDerivative (sineData)
 
@@ -93,8 +92,7 @@ private theorem rotate_axis (A B : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
     (ofGaussian_represents (Γ := Γ) ni one (le_refl one)) (ofGaussian_represents (axisNumerator A) B hB)
   have e : Γ ⊢[PRAAx] equal (ComplexLogarithmRemainder.mul ni (axisNumerator A)) (realNumerator A) := by
     dsimp only [ni]
-    apply equal_of_values <;> simp only [re_mul, im_mul, re_neg, im_neg, imaginaryCode, axisNumerator,
-      realNumerator, eval_re_code, eval_im_code, ZT.toZ_ofNat] <;> ipra_simps <;> ring
+    ipra_gauss_ring [imaginaryCode, axisNumerator, realNumerator]
   exact GaussianRationalHorner.cleared_input_exact _ _ B (qmul_canonical _ _) hB
     (represents_congr (.eqRefl _) e (one_mul B) raw)
 
@@ -107,8 +105,7 @@ private theorem rotate_multiplier :
   have e : Γ ⊢[PRAAx] equal (ComplexLogarithmRemainder.mul ni ni)
       (ComplexLogarithmRemainder.neg (realNumerator one)) := by
     dsimp only [ni]
-    apply equal_of_values <;> simp only [re_mul, im_mul, re_neg, im_neg, imaginaryCode,
-      realNumerator, eval_re_code, eval_im_code, ZT.toZ_ofNat] <;> ipra_simps <;> ring
+    ipra_gauss_ring [imaginaryCode, realNumerator]
   exact GaussianRationalHorner.cleared_input_exact _ _ two (qmul_canonical _ _) htwo
     (represents_congr (.eqRefl _) e (one_mul two) raw)
 

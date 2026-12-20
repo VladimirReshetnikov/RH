@@ -23,7 +23,6 @@ open GaussianBoundedConstantProductName (clock)
 open GaussianRationalHorner (ofGaussian ofGaussian_represents ofGaussian_canonical qmul qmul_canonical
   qmul_represents represents_rescale represents_congr canonical_unique positive_product)
 open GaussianRationalMetric (bounded bounded_iff distanceBounded)
-open GaussianRootAlgebra (re_mul im_mul re_scale im_scale re_one im_one equal_of_values)
 open GaussianReciprocalHorner (qmul_associative)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalDistanceOrder (distance_congr)
@@ -59,8 +58,7 @@ theorem relative_coefficient (z B m k : PTm n) (hB : Γ ⊢[PRAAx] le one B)
   have rhs := represents_rescale (coefficient z B m) b (B*m) k (ofGaussian_represents _ _ hB')
   have value : Γ ⊢[PRAAx] GaussianRootAlgebra.equal (mul z a) (scale k b) := by
     dsimp only [a,b]
-    apply equal_of_values <;> simp only [re_mul,im_mul,re_scale,im_scale,re_one,im_one] <;>
-      ipra_simps <;> ring
+    ipra_gauss_ring
   exact canonical_unique _ _ _ _ (qmul_canonical _ _) (ofGaussian_canonical _ _ hB')
     (positive_product _ _ hB' hk) (represents_congr (.eqRefl _) value (by ipra_ring) lhs) rhs
 

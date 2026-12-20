@@ -18,7 +18,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CharacterArctanQuadratureBrid
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
-open ComplexLogarithmRemainder (code eval_re_code eval_im_code normSq normSq_eval scale oneCode)
+open ComplexLogarithmRemainder (code normSq scale oneCode)
 open GaussianArctangentCayleyStep (increment incrementCode)
 open GaussianArctangentCayleyValues (denominator denominator_positive)
 open GaussianRationalHorner (canonical_unique ofGaussian ofGaussian_canonical ofGaussian_represents
@@ -28,7 +28,6 @@ open GaussianRationalMetric (bounded bounded_of_cleared distanceBounded qnegativ
 open GaussianRationalReciprocal (bound_congr bounded_negative bounded_power bounded_product power qone_represents_scaled)
 open GaussianRationalSyntheticDivision (qone qmul_congr qadd_congr qsub_congr qadd_sub_cancel)
 open GaussianReciprocalHorner (qadd_commutative qmul_associative qmul_one_right)
-open GaussianRootAlgebra (equal_of_values re_mul im_mul re_sub im_sub re_scale im_scale re_neg im_neg)
 open GaussianRationalFiniteGeometric (geometricSum)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -61,10 +60,7 @@ private theorem factor_read (M i : PTm n) (hM : Γ ⊢[PRAAx] le one M) :
   apply canonical_unique _ _ _ m2 (GaussianRationalMetric.qsub_canonical _ _)
     (ofGaussian_canonical _ _ hm2) hm2 (hrv := ofGaussian_represents _ _ hm2)
   apply represents_congr (.eqRefl _) ?_ (.eqRefl _) hf
-  apply equal_of_values <;>
-    simp only [re_sub, im_sub, re_neg, im_neg, re_mul, im_mul, re_scale, im_scale,
-      oneCode, realCode, eval_re_code, eval_im_code, ZT.toZ_ofNat, a, m2, denominator] <;>
-    ipra_simps <;> ring
+  ipra_gauss_ring [realCode, a, m2, denominator]
 
 /-- Exact finite geometric residual with the positive factor written as
 `1+(i/M)^2`. -/
@@ -84,10 +80,7 @@ theorem geometric_grid_residual (M i P : PTm n) (hM : Γ ⊢[PRAAx] le one M) :
     apply canonical_unique _ _ _ m2 (qadd_canonical _ _) (ofGaussian_canonical _ _ hm2) hm2
       (hrv := ofGaussian_represents _ _ hm2)
     apply represents_congr (.eqRefl _) ?_ (.eqRefl _) hsum
-    apply equal_of_values <;>
-      simp only [GaussianRootAlgebra.re_add, GaussianRootAlgebra.im_add, re_mul, im_mul,
-        re_scale, im_scale, oneCode, realCode, eval_re_code, eval_im_code, ZT.toZ_ofNat,
-        a, d, m2, denominator] <;> ipra_simps <;> ring
+    ipra_gauss_ring [realCode, a, d, m2, denominator]
   exact (qmul_congr (hadd.eqTrans (factor_read M i hM).eqSymm) (.eqRefl _)).eqTrans
     (GaussianRationalFiniteGeometric.finite _ _)
 
@@ -104,9 +97,7 @@ theorem row_factor (M i : PTm n) (hM : Γ ⊢[PRAAx] le one M) :
   have hc : Γ ⊢[PRAAx] qmul (increment M i) (ofGaussian (realCode d) m2) ≐ gridWeight M := by
     apply canonical_unique _ _ (scale d (incrementCode M)) (d*m2) (qmul_canonical _ _) (ofGaussian_canonical _ _ hm2) hdm
     · apply represents_congr (.eqRefl _) ?_ (.eqRefl _) hmul
-      apply equal_of_values <;>
-        simp only [re_mul, im_mul, re_scale, im_scale, realCode, incrementCode, eval_re_code,
-          eval_im_code, ZT.toZ_ofNat] <;> ipra_simps <;> ring
+      ipra_gauss_ring [realCode, incrementCode]
     · exact represents_congr (.eqRefl _) (GaussianRootAlgebra.equal_refl _) (mul_comm _ _) hw
   exact (qmul_congr (.eqRefl _) (factor_read M i hM)).eqTrans hc
 
@@ -134,11 +125,7 @@ theorem row_residual (M i P : PTm n) (hM : Γ ⊢[PRAAx] le one M) :
 private theorem abscissa_bound (M i b : PTm n) (hM : Γ ⊢[PRAAx] le one M)
     (hb : Γ ⊢[PRAAx] le one b) (hi : Γ ⊢[PRAAx] le (b*i) M) :
     Γ ⊢[PRAAx] bounded (abscissa M i) one b := by
-  have he : Γ ⊢[PRAAx] normSq (realCode i) ≐ i*i := by
-    apply deriveNat
-    simp only [normSq_eval, realCode, eval_re_code, eval_im_code, ZT.toZ_ofNat]
-    ipra_simps
-    ring
+  have he : Γ ⊢[PRAAx] normSq (realCode i) ≐ i*i := by ipra_gauss_ring [realCode]
   apply bounded_of_cleared _ _ M one b hM hb (ofGaussian_represents _ _ hM)
   exact le_congr ((by ipra_ring : Γ ⊢[PRAAx] (b*i)*(b*i) ≐ (b*b)*(i*i)).eqTrans
     (congrMul (.eqRefl _) he.eqSymm)) (by ipra_ring) (le_mul_mono hi hi)

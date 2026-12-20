@@ -18,9 +18,9 @@ namespace LeanProofs.IPRA.Analysis.GaussianEulerRealPowerLowerOrder
 open_ipra
 open GaussianEulerIntegrandName (coefficient powerExponentF powerExponentData powerRadius powerF powerData)
 open GaussianEulerUpperPowerOrder (inputF expF product_input product_real_samples)
-open GaussianRationalHorner (represents canonical_unique represents_congr)
+open GaussianRationalHorner (canonical_unique represents_congr)
 open GaussianRationalMetric (bounded qnegative qnegative_represents)
-open GaussianRationalConjugation (point point_represents)
+open GaussianRationalConjugation (point_represents)
 open GaussianRationalSyntheticDivision (qone)
 open GaussianCoefficientNameBounds (unit)
 open GaussianNameEquivalence (crossEquivalent cross_trans cross_symm)
@@ -211,7 +211,7 @@ theorem reciprocal_at_least_half (a b : PTm n) (ha : Γ ⊢[PRAAx] le one a) (ha
   GaussianRationalMetric.comparison_of_cleared _ _ one b two a (le_succ_self one) ha
     (RationalIntegerNormalization.normalize_preserves_value _ _ (le_succ_self one))
     (GaussianRationalHorner.scalar_congr (.eqRefl _) (by
-      apply ZT.derive; simp only [GaussianRootAlgebra.re_scale,GaussianRootAlgebra.re_one,ZT.toZ_ofNat]; ring)
+      ipra_gauss_ring)
       (.eqRefl _) (GaussianRationalHorner.ofGaussian_represents (scale b oneCode) a ha).andE₁)
     (le_congr (by ipra_ring) (by ipra_ring) hab)
 

@@ -33,7 +33,7 @@ open GaussianReciprocalHorner (qmul_associative)
 open GaussianRationalMetric (bounded distanceBounded bounded_of_cleared)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRootAlgebra (equal equal_of_values re_scale im_scale)
-open ComplexLogarithmRemainder (scale mul oneCode normSq normSq_eval eval_re_code eval_im_code)
+open ComplexLogarithmRemainder (scale mul oneCode)
 open GaussianApproximateInverseDistance (multiply_distance)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianNamedSincSamples (common_late_distance)
@@ -50,7 +50,7 @@ def phase (r m : PTm n) : PTm n := ofGaussian (scale r imaginaryCode) m
 
 private theorem scale_value (a b : PTm n) :
     Γ ⊢[PRAAx] equal (scale a (scale b imaginaryCode)) (scale (a*b) imaginaryCode) :=
-  by apply equal_of_values <;> simp only [re_scale,im_scale] <;> ipra_simps <;> ring
+  by ipra_gauss_ring
 
 private theorem scale_congr {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) :
     Γ ⊢[PRAAx] equal (scale a imaginaryCode) (scale b imaginaryCode) :=
@@ -89,12 +89,7 @@ private theorem divided_coefficient (r m : PTm n) (hm : Γ ⊢[PRAAx] le one m) 
 
 private theorem phase_bound (r m : PTm n) (hm : Γ ⊢[PRAAx] le one m) (hr : Γ ⊢[PRAAx] le r m) :
     Γ ⊢[PRAAx] bounded (phase r m) one one := by
-  have e : Γ ⊢[PRAAx] normSq (scale r imaginaryCode) ≐ r*r := by
-    apply deriveNat
-    rw [normSq_eval]
-    simp only [re_scale,im_scale,imaginaryCode,eval_re_code,eval_im_code,ZT.toZ_ofNat]
-    ipra_simps
-    ring
+  have e := GaussianArctangentCayleyValues.normSq_scale_imaginary (Γ := Γ) r
   exact bounded_of_cleared _ _ _ _ _ hm (le_refl one) (ofGaussian_represents _ _ hm)
     (le_congr (by ipra_ring) (by ipra_ring) (le_trans (le_congr e.eqSymm (.eqRefl _) (le_refl _)) (le_mul_mono hr hr)))
 

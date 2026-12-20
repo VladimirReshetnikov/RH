@@ -29,7 +29,7 @@ open GaussianRationalPowerAlgebra (power_product)
 open GaussianReciprocalHorner (qmul_associative)
 open GaussianRationalReciprocal (power powerF)
 open GaussianRationalLowerBounds (lower lower_congr lower_from_representation product_lower)
-open GaussianRootAlgebra (equal equal_of_values re_mul im_mul re_one im_one)
+open GaussianRootAlgebra (equal)
 open ComplexLogarithmRemainder (oneCode normSq_one)
 open GaussianNameArithmetic (multiplyF multiplyData multiply_fast)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans)
@@ -70,8 +70,7 @@ def height (R m : PTm n) : PTm n := minimumClock R+GaussianRootSchedule.binaryLe
 theorem base_factor (z B m : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hm : Γ ⊢[PRAAx] le one m) :
     Γ ⊢[PRAAx] base z B m ≐ qmul (translatedValue z B m) (inverseInteger m) := by
   let a := translated z B m
-  have e : Γ ⊢[PRAAx] equal (ComplexLogarithmRemainder.mul a oneCode) a := by
-    apply equal_of_values <;> simp only [re_mul,im_mul,re_one,im_one] <;> ring
+  have e : Γ ⊢[PRAAx] equal (ComplexLogarithmRemainder.mul a oneCode) a := by ipra_gauss_ring
   have hr := qmul_represents (translatedValue z B m) (inverseInteger m) a oneCode B m hB hm
     (ofGaussian_represents a B hB) (ofGaussian_represents oneCode m hm)
   exact canonical_unique _ _ a (B*m) (GaussianRationalHorner.qadd_canonical _ _) (qmul_canonical _ _)

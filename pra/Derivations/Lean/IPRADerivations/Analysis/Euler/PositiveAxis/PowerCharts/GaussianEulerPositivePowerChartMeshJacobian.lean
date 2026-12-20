@@ -70,9 +70,7 @@ theorem tilt_difference (i U : PTm n) (hU : Γ ⊢[PRAAx] le one U) : Γ ⊢[PRA
     (GaussianRationalMetric.qsub_canonical _ _) (GaussianRationalHorner.ofGaussian_canonical _ _ hU) hU
     (hrv := GaussianRationalHorner.ofGaussian_represents _ _ hU)
   apply GaussianRationalHorner.represents_congr (.eqRefl _) _ (.eqRefl _) actual
-  apply GaussianRootAlgebra.equal_of_values <;>
-    simp only [GaussianRootAlgebra.re_sub,GaussianRootAlgebra.im_sub,GaussianRootAlgebra.re_scale,GaussianRootAlgebra.im_scale,
-      GaussianRootAlgebra.re_one,GaussianRootAlgebra.im_one] <;> ipra_simps <;> ring
+  ipra_gauss_ring
 
 /-- The complete one-cell tilt is literal, including repeated raw images. -/
 theorem width_identity (p i e f d h Q S E T a C N : PTm n)
@@ -109,10 +107,7 @@ theorem zero_physical_linear (p i e f d h Q S E T a N : PTm n)
   let D := timeDenominator N E
   have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ hs.andE₂.andE₁ hs.andE₂.andE₂.andE₂.andE₂
   have native : Γ ⊢[PRAAx] GaussianRootAlgebra.equal ComplexLogarithmRemainder.zeroCode
-      (ComplexLogarithmRemainder.scale zero ComplexLogarithmRemainder.oneCode) := by
-    apply GaussianRootAlgebra.equal_of_values <;>
-      simp only [GaussianRootAlgebra.re_zero,GaussianRootAlgebra.im_zero,GaussianRootAlgebra.re_scale,GaussianRootAlgebra.im_scale,
-        GaussianRootAlgebra.re_one,GaussianRootAlgebra.im_one] <;> ipra_simps <;> ring
+      (ComplexLogarithmRemainder.scale zero ComplexLogarithmRemainder.oneCode) := by ipra_gauss_ring
   have frac : Γ ⊢[PRAAx] fraction zero D ≐ GaussianRationalHorner.qzero :=
     canonical_unique _ _ _ D (GaussianRationalHorner.ofGaussian_canonical _ _ hD) GaussianRationalSyntheticDivision.qzero_canonical hD
       (GaussianRationalHorner.ofGaussian_represents _ _ hD)

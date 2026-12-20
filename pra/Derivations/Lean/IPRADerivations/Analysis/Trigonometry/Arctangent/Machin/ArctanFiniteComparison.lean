@@ -74,11 +74,7 @@ theorem row_sum_error (b N P : PTm n) (hb : Γ ⊢[PRAAx] le one b)
 
 private theorem double_bound : Γ ⊢[PRAAx] bounded (doubleImaginary : PTm n) two one := by
   have hs : Γ ⊢[PRAAx] ComplexLogarithmRemainder.normSq (incrementCode one : PTm n) ≐ two*two := by
-    apply deriveNat
-    simp only [ComplexLogarithmRemainder.normSq_eval, incrementCode, ComplexLogarithmRemainder.eval_re_code,
-      ComplexLogarithmRemainder.eval_im_code, ZT.toZ_ofNat]
-    ipra_simps
-    ring
+    ipra_gauss_ring [incrementCode]
   exact bounded_of_same_denominator (le_refl one) (ofGaussian_represents _ _ (le_refl one))
     (le_congr hs.eqSymm (.eqRefl _) (le_refl _))
 

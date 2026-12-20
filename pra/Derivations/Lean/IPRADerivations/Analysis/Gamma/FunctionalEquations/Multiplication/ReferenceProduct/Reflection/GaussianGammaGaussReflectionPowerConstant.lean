@@ -28,7 +28,7 @@ open GaussianRationalHorner (qmul qmul_canonical qmul_represents represents_cong
   ofGaussian ofGaussian_represents ofGaussian_canonical)
 open GaussianRationalNaturalScale (naturalPoint natural_point_represents)
 open GaussianRationalSyntheticDivision (qmul_congr)
-open GaussianRootAlgebra (equal equal_of_values re_mul im_mul re_one im_one)
+open GaussianRootAlgebra (equal)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "FProd" => GaussianNamedFiniteProductName.nameF
@@ -89,8 +89,7 @@ theorem power_times_reciprocal (N : PTm n) :
   let m := succ N
   let v := unit N
   have hm := zero_lt_succ (Γ := Γ) N
-  have e : Γ ⊢[PRAAx] equal (mul (scale v oneCode) oneCode) (scale v oneCode) := by
-    apply equal_of_values <;> simp only [re_mul,im_mul,re_one,im_one] <;> ring
+  have e : Γ ⊢[PRAAx] equal (mul (scale v oneCode) oneCode) (scale v oneCode) := by ipra_gauss_ring
   exact canonical_unique _ _ _ m (qmul_canonical _ _) (ofGaussian_canonical _ _ hm) hm
     (represents_congr (.eqRefl _) e (one_mul _) (qmul_represents _ _ _ _ _ _ (le_refl one) hm
       (natural_point_represents v) (ofGaussian_represents _ _ hm))) (ofGaussian_represents _ _ hm)

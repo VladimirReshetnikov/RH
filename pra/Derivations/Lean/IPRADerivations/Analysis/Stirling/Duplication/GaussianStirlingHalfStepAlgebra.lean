@@ -19,8 +19,6 @@ open GaussianRationalHorner (qadd qmul qadd_canonical qadd_represents qmul_repre
 open GaussianRationalL1 (rawDen rawGaussian raw_den_positive raw_represents)
 open GaussianRationalMetric (qsub qsub_canonical qsub_represents)
 open GaussianRationalSyntheticDivision (rescale_to)
-open GaussianRootAlgebra (equal_of_values re_add im_add re_sub im_sub re_mul im_mul re_scale im_scale re_one
-  im_one)
 open GaussianStirlingDifferenceAlgebra (rawA)
 open GaussianStirlingDuplicationAlgebra (rawResidual)
 open GaussianStirlingGammaLogarithm (arg)
@@ -73,7 +71,6 @@ theorem half_step_value (N g l w h : PTm n) :
       (qmul_represents _ _ _ _ two D h₂ hD px rw))
   apply canonical_unique _ _ _ _ (qsub_canonical _ _) (qadd_canonical _ _) hT (hrv := rhs)
   apply represents_congr (.eqRefl _) (hAB := .eqRefl _) (h := lhs)
-  apply equal_of_values <;>
-    simp only [arg,re_add,im_add,re_sub,im_sub,re_scale,im_scale,re_mul,im_mul,re_one,im_one] <;> ipra_simps <;> ring
+  ipra_gauss_ring [arg]
 
 end LeanProofs.IPRA.Analysis.GaussianStirlingHalfStepAlgebra

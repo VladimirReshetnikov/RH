@@ -17,7 +17,7 @@ set_option maxHeartbeats 800000
 namespace LeanProofs.IPRA.Analysis.GaussianBinetLaplaceExponentialShift
 
 open_ipra
-open ComplexLogarithmRemainder (neg scale oneCode eval_re_code eval_im_code)
+open ComplexLogarithmRemainder (scale oneCode)
 open GaussianBinetLaplaceExponential (exponent nameF data exponent_bound)
 open GaussianCoefficientNameBounds (bounded_radius_mono)
 open GaussianEulerIntegrandName (decayF decayData decayPoint)
@@ -33,7 +33,6 @@ open GaussianRationalHorner (ofGaussian_represents positive_product qadd qadd_ca
   qadd_represents qmul_represents canonical_unique represents_congr)
 open GaussianRationalMetric (qnegative qnegative_represents)
 open GaussianRationalSyntheticDivision (rescale_to)
-open GaussianRootAlgebra (equal_of_values re_add im_add re_neg im_neg re_mul im_mul re_scale im_scale re_one im_one)
 open GaussianSignedNameExponentialOrder (constant_input)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -69,8 +68,7 @@ theorem shifted_exponent (X Y D sign A B : PTm n) (hD : Γ ⊢[PRAAx] le one D) 
   apply canonical_unique _ _ _ (D*B) (qadd_canonical _ _) (qmul_canonical _ _) hd (hrv := shifted)
   apply represents_congr (.eqRefl _) (hAB := .eqRefl _) (h := sum)
   dsimp only [z,w,t]
-  apply equal_of_values <;> simp only [re_add,im_add,re_neg,im_neg,re_mul,im_mul,re_scale,im_scale,re_one,im_one,
-    native,eval_re_code,eval_im_code,ZT.toZ_ofNat] <;> ipra_simps <;> ring
+  ipra_gauss_ring [native]
 
 def productData (X Y D sign R T A B : PTm n) : PTm n :=
   multiplyData nameF decayF (data X Y D sign R T A B) (decayData A B)

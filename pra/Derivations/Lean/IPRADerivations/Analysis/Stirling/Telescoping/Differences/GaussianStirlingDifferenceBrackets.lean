@@ -41,9 +41,7 @@ private theorem coefficient_value (A B : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
   have h := GaussianRationalHorner.ofGaussian_represents (Γ := Γ) (scale (parameter A B) oneCode) (two*B)
     (coefficient_denominator_positive B hB)
   exact GaussianRationalHorner.scalar_congr (.eqRefl _) (by
-    apply ZT.derive
-    simp only [GaussianRootAlgebra.re_scale,GaussianRootAlgebra.re_one,ZT.toZ_ofNat]
-    ring) (.eqRefl _) h.andE₁
+    ipra_gauss_ring) (.eqRefl _) h.andE₁
 
 private theorem minus_value : Γ ⊢[PRAAx] RationalArithmetic.represents (fstT (minusOne : PTm n)) (-ZT.ofNat one) one := by
   have q := GaussianRationalHorner.ofGaussian_represents (Γ := Γ) oneCode one (le_refl one)

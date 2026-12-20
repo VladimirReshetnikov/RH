@@ -59,9 +59,7 @@ private theorem scalar_fraction (a b : PTm n) (hb : Γ ⊢[PRAAx] le one b) : Γ
     (ComplexLogarithmRemainder.scale a ComplexLogarithmRemainder.oneCode) b hb).andE₁
   have actual : Γ ⊢[PRAAx] RationalArithmetic.represents (fstT (fraction a b)) (ZT.ofNat a) b :=
     GaussianRationalHorner.scalar_congr (.eqRefl _) (by
-      apply ZT.derive
-      simp only [GaussianRootAlgebra.re_scale,GaussianRootAlgebra.re_one,ZT.toZ_ofNat]
-      ring) (.eqRefl _) rep
+      ipra_gauss_ring) (.eqRefl _) rep
   exact RationalFiniteSum.canonical_equal _ _ _ _ _ _
     (GaussianRationalHorner.ofGaussian_canonical _ _ hb).andE₂.andE₁
     (RationalNormalForm.normalize_well_formed _ _ hb) actual (RationalCubeMidpoint.fraction_represents _ _ hb) hb hb (.eqRefl _)

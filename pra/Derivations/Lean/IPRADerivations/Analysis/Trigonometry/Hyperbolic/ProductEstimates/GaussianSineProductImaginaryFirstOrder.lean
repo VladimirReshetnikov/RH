@@ -27,7 +27,7 @@ open GaussianRationalPowerAlgebra (qmul_shuffle)
 open GaussianRationalSumAlgebra (qadd_associative)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qmul_zero_right qone qone_canonical rescale_to)
 open GaussianReciprocalHorner (qadd_zero_right qmul_associative)
-open GaussianRootAlgebra (equal_of_values im_add im_mul im_scale re_add re_mul re_scale)
+open GaussianRootAlgebra (equal_of_values im_add re_add)
 open GaussianSineProductImaginaryLogDerivative
   (axisNumerator derivative derivative_succ derivative_zero factor factorDerivative factor_value product
     rationalReal realNumerator squareDenominator)
@@ -94,9 +94,7 @@ private theorem real_mul_scaled (a b d e : PTm n) (hd : Γ ⊢[PRAAx] le one d) 
   apply canonical_unique _ _ _ (d*e) (qmul_canonical _ _) (ofGaussian_canonical _ _ he)
     (positive_product _ _ hd he) (hrv := right)
   apply represents_congr (.eqRefl _) (hAB := .eqRefl _) (h := left)
-  apply equal_of_values <;>
-    simp only [re_mul, im_mul, re_scale, im_scale, realNumerator, eval_re_code, eval_im_code, ZT.toZ_ofNat] <;>
-    ipra_simps <;> ring
+  ipra_gauss_ring [realNumerator]
 
 theorem factor_increment (i A B C : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
     Γ ⊢[PRAAx] factor i (A+C) B ≐ qadd (factor i A B) (qmul (step B C) (linearRow i A B C)) := by

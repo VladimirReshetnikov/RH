@@ -60,10 +60,7 @@ theorem shifted_fraction_represents (q : PTm n) : Γ ⊢[PRAAx]
   have old := GaussianRationalHorner.qadd_represents q qone (rawGaussian q)
     (ComplexLogarithmRemainder.scale B ComplexLogarithmRemainder.oneCode) B hB (raw_represents q) oneRep
   apply represents_congr (.eqRefl _) ?_ (.eqRefl _) old
-  apply GaussianRootAlgebra.equal_of_values <;>
-    simp only [shifted,GaussianGammaEulerHeadLower.translated,GaussianRootAlgebra.re_add,GaussianRootAlgebra.im_add,
-      GaussianRootAlgebra.re_scale,GaussianRootAlgebra.im_scale,GaussianRootAlgebra.re_one,GaussianRootAlgebra.im_one] <;>
-    ipra_simps <;> ring
+  ipra_gauss_ring [shifted, GaussianGammaEulerHeadLower.translated]
 
 theorem shifted_fraction (q : PTm n) : Γ ⊢[PRAAx]
     qadd q qone ≐ ofGaussian (shifted (rawGaussian q) (rawDen q)) (rawDen q) :=

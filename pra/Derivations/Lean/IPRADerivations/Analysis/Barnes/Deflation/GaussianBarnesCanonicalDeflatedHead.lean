@@ -21,8 +21,7 @@ open GaussianBarnesCanonicalHeadApartness (allNonzero)
 open GaussianGammaEulerHeadLower (translated poleAt)
 open GaussianGammaLocalPoleGuards (center translated_pole_left translated_pole_right)
 open GaussianGammaPoleZeros (poleNumerator)
-open GaussianRootAlgebra
-  (equal equal_of_values equal_refl add_equal normSq_equal re_add im_add re_neg im_neg re_scale im_scale re_one im_one)
+open GaussianRootAlgebra (equal equal_refl add_equal normSq_equal)
 open ComplexLogarithmRemainder (bounded normSq normSq_neg normSq_scale normSq_one scale oneCode)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianNameReciprocal (apart)
@@ -41,8 +40,7 @@ def neighborhood (z B m : PTm n) : Fm PTm n := bounded (scale two (translated z 
   simp [neighborhood,bounded,two,one]
 
 private theorem recenter (z B m : PTm n) : Γ ⊢[PRAAx] equal (center (translated z B m) B m) z := by
-  apply equal_of_values <;>
-    simp only [center,translated,poleNumerator,re_add,im_add,re_neg,im_neg] <;> ring
+  ipra_gauss_ring [center, translated, poleNumerator]
 
 theorem off_index_norm (z B m k : PTm n) (hB : Γ ⊢[PRAAx] le one B)
     (h : Γ ⊢[PRAAx] neighborhood z B m) (hk : Γ ⊢[PRAAx] lt k m ⋎ lt m k) :
@@ -63,9 +61,7 @@ theorem off_index_norm (z B m k : PTm n) (hB : Γ ⊢[PRAAx] le one B)
 
 private theorem displacement (z B m : PTm n) : Γ ⊢[PRAAx]
     equal (ComplexLogarithmRemainder.add (scale two z) (ComplexLogarithmRemainder.neg (scale two (translated z B m))))
-      (ComplexLogarithmRemainder.neg (scale (two*(B*m)) oneCode)) := by
-  apply equal_of_values <;>
-    simp only [translated,re_add,im_add,re_neg,im_neg,re_scale,im_scale,re_one,im_one] <;> ipra_simps <;> ring
+      (ComplexLogarithmRemainder.neg (scale (two*(B*m)) oneCode)) := by ipra_gauss_ring [translated]
 
 theorem center_index_bound (z R B m : PTm n) (hs : Γ ⊢[PRAAx] source z R B m)
     (h : Γ ⊢[PRAAx] neighborhood z B m) : Γ ⊢[PRAAx] le m R := by

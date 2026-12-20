@@ -20,13 +20,12 @@ open GaussianBinetWeightedExponentialGrid (value rowValue evaluatorF)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianCompactRiemannName (sampleBody sampleData)
 open GaussianPositiveRationalLogarithm (fraction)
-open GaussianRationalFiniteSum (sum sum_congr_bounded termsEqual)
+open GaussianRationalFiniteSum (sum termsEqual)
 open GaussianRationalHorner
-  (represents qmul ofGaussian_represents ofGaussian_canonical canonical_unique represents_congr positive_product)
+  (represents ofGaussian_represents ofGaussian_canonical canonical_unique represents_congr positive_product)
 open GaussianRationalMetric (bounded distanceBounded qsub qsub_represents qsub_canonical)
 open GaussianRationalSyntheticDivision (qmul_congr rescale_to)
-open GaussianRootAlgebra
-  (sub equal_refl equal_of_values re_sub im_sub re_scale im_scale re_one im_one)
+open GaussianRootAlgebra (sub)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -46,29 +45,29 @@ private theorem step_at (j N : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
   have h : Γ ⊢[PRAAx] le one (two*N) := positive_product _ _ (le_succ_self _) hN
   have l : Γ ⊢[PRAAx] represents (fraction one two) (scale N oneCode) (two*N) :=
     represents_congr (.eqRefl _) (by
-      apply equal_of_values <;> simp only [re_scale,im_scale,re_one,im_one] <;> ipra_simps <;> ring) (.eqRefl _)
+      ipra_gauss_ring) (.eqRefl _)
       (rescale_to _ _ two N (two*N) (ofGaussian_represents _ _ (le_succ_self _)) (.eqRefl _))
   have r : Γ ⊢[PRAAx] represents (fraction j N) (scale (two*j) oneCode) (two*N) :=
     represents_congr (.eqRefl _) (by
-      apply equal_of_values <;> simp only [re_scale,im_scale,re_one,im_one] <;> ipra_simps <;> ring)
+      ipra_gauss_ring)
       (mul_comm N two) (rescale_to _ _ N two (N*two) (ofGaussian_represents _ _ hN) (.eqRefl _))
   apply canonical_unique _ _ _ _ (qsub_canonical _ _) (qsub_canonical _ _) h
     (hrv := qsub_represents _ _ _ _ _ h l r)
   apply represents_congr (.eqRefl _) (hAB := .eqRefl _)
     (h := qsub_represents _ _ _ _ _ h (represented (succ j) N h) (represented j N h))
-  apply equal_of_values <;> simp only [re_sub,im_sub,re_scale,im_scale,re_one,im_one] <;> ipra_simps <;> ring
+  ipra_gauss_ring
 
 private theorem endpoint (N : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
     Γ ⊢[PRAAx] qsub (antiderivative N N) (antiderivative zero N) ≐ fraction one two := by
   have h : Γ ⊢[PRAAx] le one (two*N) := positive_product _ _ (le_succ_self _) hN
   have rhs : Γ ⊢[PRAAx] represents (fraction one two) (scale N oneCode) (two*N) :=
     represents_congr (.eqRefl _) (by
-      apply equal_of_values <;> simp only [re_scale,im_scale,re_one,im_one] <;> ipra_simps <;> ring) (.eqRefl _)
+      ipra_gauss_ring) (.eqRefl _)
       (rescale_to _ _ two N (two*N) (ofGaussian_represents _ _ (le_succ_self _)) (.eqRefl _))
   apply canonical_unique _ _ _ _ (qsub_canonical _ _) (ofGaussian_canonical _ _ (le_succ_self _)) h (hrv := rhs)
   apply represents_congr (.eqRefl _) (hAB := .eqRefl _)
     (h := qsub_represents _ _ _ _ _ h (represented N N h) (represented zero N h))
-  apply equal_of_values <;> simp only [re_sub,im_sub,re_scale,im_scale,re_one,im_one] <;> ipra_simps <;> ring
+  ipra_gauss_ring
 
 private theorem row_at (p b j N : PTm n) (hb : Γ ⊢[PRAAx] le one b) (hN : Γ ⊢[PRAAx] le one N) :
     Γ ⊢[PRAAx] rowValue p zero b j N ≐ tagWeight j N :=

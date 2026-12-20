@@ -32,7 +32,7 @@ open GaussianRationalHorner (ofGaussian_canonical canonical_unique)
 open GaussianRationalNaturalScale (naturalPoint natural_point_represents natScale_as_product)
 open GaussianRationalReciprocal (power power_canonical)
 open GaussianRealNameExponentialInjectivity (axisSamples axis_sample_at independent_radii_injective)
-open GaussianRootAlgebra (equal equal_of_values re_scale im_scale re_one im_one)
+open GaussianRootAlgebra (equal)
 open GaussianStirlingGammaLogarithm (logGammaF logGammaData log_gamma_regular log_gamma_axis)
 open Products (fact)
 
@@ -72,10 +72,7 @@ theorem hyper_source (N : PTm n) : Γ ⊢[PRAAx] GaussianPositiveRationalLogarit
 
 private theorem center_at_integer (N : PTm n) :
     Γ ⊢[PRAAx] equal (GaussianBarnesCanonicalThirdLogarithmRows.center (succ N) one) (scale N oneCode) := by
-  apply equal_of_values <;>
-    simp only [GaussianBarnesCanonicalThirdLogarithmRows.center,ComplexLogarithmRemainder.eval_re_code,
-      ComplexLogarithmRemainder.eval_im_code,ZT.toZ_sub,ZT.toZ_ofNat,re_scale,im_scale,re_one,im_one] <;>
-    ipra_simps <;> ring
+  ipra_gauss_ring [GaussianBarnesCanonicalThirdLogarithmRows.center]
 
 theorem original_exponential_barnes (N : PTm n) : Γ ⊢[PRAAx]
     crossEquivalent (E G) constantF (exponentialInputData G (barnesLogData N)) (naturalPoint (barnes N)) := by

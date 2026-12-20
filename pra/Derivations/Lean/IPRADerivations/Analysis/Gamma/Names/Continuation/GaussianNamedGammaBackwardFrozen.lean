@@ -81,10 +81,7 @@ theorem minus_one_fraction (f : PR 2) (k x : PTm n) : Γ ⊢[PRAAx]
   have represented := represents_congr (.eqRefl _) (b := w) ?_ (.eqRefl _) p
   · exact (minus_one_at f k x).eqTrans (canonical_unique _ _ w B (qadd_canonical _ _)
       (ofGaussian_canonical w B hB) hB represented (ofGaussian_represents w B hB))
-  · apply GaussianRootAlgebra.equal_of_values <;>
-      simp only [w,nativeW,z,B,GaussianRootAlgebra.re_add,GaussianRootAlgebra.im_add,
-        GaussianRootAlgebra.re_sub,GaussianRootAlgebra.im_sub,
-        GaussianRootAlgebra.re_zero,GaussianRootAlgebra.im_zero] <;> ring
+  · ipra_gauss_ring [w, nativeW, z, B]
 
 private theorem frozen_reciprocal_at (f : PR 2) (k x : PTm n) : Γ ⊢[PRAAx]
     GaussianNamedReciprocalFrozenRate.frozen (minusOneF f) (minusOneData x) k ≐ frozenReciprocal f k x := by

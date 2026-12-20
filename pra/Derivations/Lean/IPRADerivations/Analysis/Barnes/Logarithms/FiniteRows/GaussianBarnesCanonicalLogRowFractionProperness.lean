@@ -25,7 +25,7 @@ open GaussianRationalHorner
 open GaussianRationalMetric (qnegative qnegative_canonical qnegative_represents)
 open GaussianRationalReciprocal (power)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qzero_canonical rescale_to)
-open GaussianRootAlgebra (equal equal_of_code equal_of_values equal_refl)
+open GaussianRootAlgebra (equal equal_of_code equal_refl)
 open LeanProofs.IPRA.Analysis.Products (fact)
 open LogarithmRemainder (denominator denominator_positive)
 
@@ -70,11 +70,7 @@ private theorem next_term_represents (z N L : PTm n) (hN : Γ ⊢[PRAAx] le one 
     (ofGaussian_represents oneCode j hj) (qnegative_represents _ _ _ rep)
   have align : Γ ⊢[PRAAx] equal
       (scale F (ComplexLogarithmRemainder.mul oneCode (ComplexLogarithmRemainder.neg Z)))
-      (ComplexLogarithmRemainder.neg (scale F Z)) := by
-    apply equal_of_values <;>
-      simp only [GaussianRootAlgebra.re_scale,GaussianRootAlgebra.im_scale,GaussianRootAlgebra.re_neg,
-        GaussianRootAlgebra.im_neg,GaussianRootAlgebra.re_mul,GaussianRootAlgebra.im_mul,
-        GaussianRootAlgebra.re_one,GaussianRootAlgebra.im_one] <;> ring
+      (ComplexLogarithmRemainder.neg (scale F Z)) := by ipra_gauss_ring
   exact represents_congr (.eqRefl _) align (.eqRefl _)
     (rescale_to _ _ (j*P) F (denominator N (succ L)) product (next_denominator N L))
 

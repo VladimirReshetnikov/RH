@@ -21,14 +21,12 @@ open GaussianRationalPolynomialExponential (factorial_positive)
 open Products (fact)
 open GaussianArctangentCayleyStep (increment incrementCode)
 open GaussianArctangentCayleyValues (denominator denominator_positive imaginaryCode)
-open ComplexLogarithmRemainder (scale zeroCode oneCode normSq normSq_eval eval_re_code eval_im_code)
-open GaussianRationalHorner (qzero qadd qmul ofGaussian ofGaussian_canonical ofGaussian_represents
-  canonical_unique qadd_canonical qadd_represents qmul_canonical qmul_represents represents_congr
-  represents_rescale positive_product)
+open ComplexLogarithmRemainder (scale zeroCode normSq eval_re_code eval_im_code)
+open GaussianRationalHorner
+  (qzero qadd ofGaussian ofGaussian_canonical ofGaussian_represents canonical_unique qadd_canonical
+   qadd_represents represents_congr represents_rescale)
 open GaussianRationalMetric (bounded bounded_of_cleared)
-open GaussianRootAlgebra (equal equal_of_values equal_refl re_add im_add re_mul im_mul
-  re_scale im_scale re_zero im_zero re_one im_one)
-open GaussianRationalSyntheticDivision (qmul_congr)
+open GaussianRootAlgebra (equal_of_values equal_refl re_add im_add re_scale im_scale re_zero im_zero)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 open LeanProofs.IPRA.Foundations.FiniteHausdorff (sum_mono)
 
@@ -47,6 +45,11 @@ ipra_subst source
 ipra_subst total
 
 ipra_subst prefixValue [imaginaryCode, Products.fact]
+
+theorem prefix_ordinate_represents (j M L : PTm n) : Γ ⊢[PRAAx]
+    RationalArithmetic.represents (sndT (prefixValue j M L)) (ZT.ofNat (two*total j M L)) (fact L) :=
+  GaussianArctangentCayleyValues.imaginary_ordinate
+    (ofGaussian_represents (scale (two*total j M L) imaginaryCode) (fact L) (factorial_positive L))
 
 theorem total_succ (j M L : PTm n) : Γ ⊢[PRAAx]
     total (succ j) M L ≐ total j M L+M*uq j M L :=
@@ -127,8 +130,7 @@ theorem prefix_bound (j M L : PTm n) (hs : Γ ⊢[PRAAx] source M L)
   exact bounded_of_cleared _ a (fact L) two one hF (le_refl one) (ofGaussian_represents _ _ hF)
     (le_congr
       ((show Γ ⊢[PRAAx] normSq a ≐ (two*total j M L)*(two*total j M L) by
-          apply deriveNat; rw [normSq_eval]
-          simp only [a,imaginaryCode,re_scale,im_scale,eval_re_code,eval_im_code,ZT.toZ_ofNat]; ipra_simps; ring).eqSymm.eqTrans (by ipra_ring))
+          ipra_gauss_ring [a, imaginaryCode]).eqSymm.eqTrans (by ipra_ring))
       (by ipra_ring) (le_mul_mono b b))
 
 /-- Upper bound for the cleared actual prefix sum at any live endpoint. -/

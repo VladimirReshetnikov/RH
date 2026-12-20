@@ -15,12 +15,13 @@ namespace LeanProofs.IPRA.Analysis.GaussianArctangentCayleyStep
 
 open_ipra
 open GaussianArctangentCayleyValues (numerator denominator denominator_positive)
-open ComplexLogarithmRemainder (code scale oneCode add mul normSq normSq_eval eval_re_code eval_im_code)
+open ComplexLogarithmRemainder (code scale oneCode mul normSq eval_re_code eval_im_code)
 open GaussianRationalHorner (qadd qmul ofGaussian ofGaussian_canonical ofGaussian_represents canonical_unique
   qadd_canonical qadd_represents qmul_represents represents_congr represents_rescale positive_product)
 open GaussianRationalReciprocal (qone qone_represents_scaled conjugate re_conjugate im_conjugate)
-open GaussianRationalMetric (bounded bounded_of_cleared distanceBounded qsub qsub_represents)
-open GaussianRootAlgebra (equal equal_of_values equal_refl re_add im_add re_mul im_mul re_sub im_sub re_scale im_scale re_one im_one)
+open GaussianRationalMetric (bounded_of_cleared distanceBounded qsub qsub_represents)
+open GaussianRootAlgebra
+  (equal equal_of_values re_add im_add re_mul im_mul re_sub im_sub re_scale im_scale re_one im_one)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -82,11 +83,7 @@ theorem local_defect (M j : PTm n) (hM : Γ ⊢[PRAAx] le one M) :
   have hde := positive_product d e hd he
   have hh := positive_product M M hM hM
   have norm : Γ ⊢[PRAAx] normSq (defectCode M j) ≐ (two*two)*(M*M)*e := by
-    apply deriveNat
-    rw [normSq_eval]
-    simp only [defectCode,e,denominator,eval_re_code,eval_im_code,ZT.toZ_ofNat,ZT.toZ_neg]
-    ipra_simps
-    ring
+    ipra_gauss_ring [defectCode, e, denominator]
   have db : Γ ⊢[PRAAx] le (M*M) d := le_add_right _ _
   have eb : Γ ⊢[PRAAx] le (M*M) e := le_add_right _ _
   have bound := le_mul_mono (le_refl ((two*two)*e)) (le_mul_mono (le_mul_mono db db) eb)

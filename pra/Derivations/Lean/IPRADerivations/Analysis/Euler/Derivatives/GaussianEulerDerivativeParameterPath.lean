@@ -16,7 +16,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianEulerDerivativeParameterPath
 
 open_ipra
-open ComplexLogarithmRemainder (scale add neg re)
+open ComplexLogarithmRemainder (scale add re)
 open GaussianRationalHorner (ofGaussian qadd positive_product canonical_unique represents_congr)
 open GaussianRationalMetric (bounded bounded_to_cleared bounded_of_cleared)
 open GaussianRationalReciprocal (bound_congr)
@@ -117,8 +117,7 @@ theorem point_zero (z B h D N : PTm n) (hB : Γ ⊢[PRAAx] le one B)
   apply canonical_unique _ _ _ _ (GaussianRationalHorner.ofGaussian_canonical _ _ den)
     (GaussianRationalHorner.ofGaussian_canonical _ _ hB) den (hrv := right)
   apply represents_congr (.eqRefl _) ?_ (.eqRefl _) (GaussianRationalHorner.ofGaussian_represents _ _ den)
-  apply GaussianRootAlgebra.equal_of_values <;>
-    simp only [numerator,GaussianRootAlgebra.re_add,GaussianRootAlgebra.im_add,GaussianRootAlgebra.re_scale,GaussianRootAlgebra.im_scale] <;> ipra_simps <;> ring
+  ipra_gauss_ring [numerator]
 
 theorem point_last (z B h D N : PTm n) (hB : Γ ⊢[PRAAx] le one B)
     (hD : Γ ⊢[PRAAx] le one D) (hN : Γ ⊢[PRAAx] le one N) : Γ ⊢[PRAAx]
@@ -130,9 +129,7 @@ theorem point_last (z B h D N : PTm n) (hB : Γ ⊢[PRAAx] le one B)
   apply canonical_unique _ _ _ _ (GaussianRationalHorner.ofGaussian_canonical _ _ den)
     (GaussianRationalHorner.ofGaussian_canonical _ _ bd) den (hrv := right)
   apply represents_congr (.eqRefl _) ?_ (.eqRefl _) (GaussianRationalHorner.ofGaussian_represents _ _ den)
-  apply GaussianRootAlgebra.equal_of_values <;>
-    simp only [numerator,GaussianEulerParameterExponentialIncrement.shifted,GaussianRootAlgebra.re_add,GaussianRootAlgebra.im_add,
-      GaussianRootAlgebra.re_scale,GaussianRootAlgebra.im_scale] <;> ipra_simps <;> ring
+  ipra_gauss_ring [numerator, GaussianEulerParameterExponentialIncrement.shifted]
 
 theorem point_succ (z B h D N i : PTm n) (hB : Γ ⊢[PRAAx] le one B)
     (hD : Γ ⊢[PRAAx] le one D) (hN : Γ ⊢[PRAAx] le one N) : Γ ⊢[PRAAx]
@@ -147,9 +144,7 @@ theorem point_succ (z B h D N i : PTm n) (hB : Γ ⊢[PRAAx] le one B)
   apply canonical_unique _ _ _ _ (GaussianRationalHorner.ofGaussian_canonical _ _ den)
     (GaussianRationalHorner.qadd_canonical _ _) den (hrv := right)
   apply represents_congr (.eqRefl _) ?_ (.eqRefl _) left
-  apply GaussianRootAlgebra.equal_of_values <;>
-    simp only [numerator,GaussianRootAlgebra.re_add,GaussianRootAlgebra.im_add,
-      GaussianRootAlgebra.re_scale,GaussianRootAlgebra.im_scale] <;> ipra_simps <;> ring
+  ipra_gauss_ring [numerator]
 
 theorem increment_bound (h D N X Y : PTm n) (hD : Γ ⊢[PRAAx] le one D) (hN : Γ ⊢[PRAAx] le one N)
     (hY : Γ ⊢[PRAAx] le one Y) (hh : Γ ⊢[PRAAx] bounded (ofGaussian h D) X Y) : Γ ⊢[PRAAx]
@@ -173,9 +168,7 @@ theorem point_split (z B h D N i : PTm n) (hB : Γ ⊢[PRAAx] le one B)
   apply canonical_unique _ _ _ _ (GaussianRationalHorner.ofGaussian_canonical _ _ den)
     (GaussianRationalHorner.qadd_canonical _ _) den (hrv := right)
   apply represents_congr (.eqRefl _) ?_ (.eqRefl _) (GaussianRationalHorner.ofGaussian_represents _ _ den)
-  apply GaussianRootAlgebra.equal_of_values <;>
-    simp only [numerator,GaussianRootAlgebra.re_add,GaussianRootAlgebra.im_add,
-      GaussianRootAlgebra.re_scale,GaussianRootAlgebra.im_scale] <;> ipra_simps <;> ring
+  ipra_gauss_ring [numerator]
 
 theorem point_distance (z B h D N i X Y : PTm n) (hB : Γ ⊢[PRAAx] le one B)
     (hD : Γ ⊢[PRAAx] le one D) (hN : Γ ⊢[PRAAx] le one N) (hY : Γ ⊢[PRAAx] le one Y)

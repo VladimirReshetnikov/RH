@@ -23,7 +23,7 @@ open GaussianBarnesCanonicalFactorApartness (minimumClock denominator denominato
 open GaussianGammaEulerHeadLower (translated poleAt)
 open GaussianGammaLocalPoleGuards (center translated_pole_left translated_pole_right)
 open GaussianGammaPoleZeros (poleNumerator)
-open GaussianRootAlgebra (equal equal_of_values equal_refl add_equal normSq_equal re_add im_add re_neg im_neg)
+open GaussianRootAlgebra (equal equal_refl add_equal normSq_equal)
 open ComplexLogarithmRemainder (bounded scale)
 open GaussianGammaCanonicalExponent (constantF)
 open GaussianCoefficientNameBounds (unit)
@@ -65,8 +65,7 @@ theorem off_index_margin (z B m k : PTm n) (h : Γ ⊢[PRAAx] neighborhood z B m
     .orE hk (translated_pole_left d B one one two m k (by ipra_le 0) disk.wk Prf.hyp0)
       (translated_pole_right d B one one two m k (by ipra_le 0) disk.wk Prf.hyp0)
   have recenter : Γ ⊢[PRAAx] equal (center d B m) z := by
-    apply equal_of_values <;>
-      simp only [d,center,translated,poleNumerator,re_add,im_add,re_neg,im_neg] <;> ring
+    ipra_gauss_ring [d, center, translated, poleNumerator]
   have e := normSq_equal (add_equal recenter (equal_refl (scale (B*k) ComplexLogarithmRemainder.oneCode)))
   exact le_congr (.eqRefl _) (congrMul (.eqRefl (two*two)) e) margin
 

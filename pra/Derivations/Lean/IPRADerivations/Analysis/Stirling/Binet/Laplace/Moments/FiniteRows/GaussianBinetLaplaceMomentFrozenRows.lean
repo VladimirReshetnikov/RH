@@ -35,7 +35,7 @@ open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalReciprocal (bound_congr bounded_product_one)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianReciprocalHorner (qmul_associative)
-open ComplexLogarithmRemainder (normSq normSq_code)
+open ComplexLogarithmRemainder (normSq)
 open RationalGaussianEmbedding (native embed_from_representation canonical_axis_roundtrip)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -156,11 +156,7 @@ theorem frozen_numerator_bound (p j X D A B T : PTm n) (hD : Γ ⊢[PRAAx] le on
   have value := embed_from_representation (fstT z) (ZT.ofNat a) e (natural_representation _ hp.andE₂)
   have rep := GaussianRationalHorner.represents_congr (canonical_axis_roundtrip z (qmul_canonical _ _) hp.andE₁)
     (GaussianRootAlgebra.equal_refl c) (.eqRefl e) value
-  have cnorm : Γ ⊢[PRAAx] normSq c ≐ a*a := by
-    apply deriveNat
-    simp only [c,native,normSq_code,ZT.toZ_ofNat]
-    ipra_simps
-    ring
+  have cnorm : Γ ⊢[PRAAx] normSq c ≐ a*a := by ipra_gauss_ring [c, native]
   have raw := GaussianRationalMetric.bounded_to_cleared z c e _ one hE (le_refl one) rep
     (frozen_bound p j X D A B T hD hB hT)
   exact nat_sqrt_mono (le_congr ((congrMul (.eqRefl _) cnorm).eqTrans (by ipra_ring)) (by ipra_ring) raw)

@@ -21,7 +21,7 @@ open_ipra
 open ComplexLogarithmRemainder (scale im normSq normSq_eval eval_re_code eval_im_code)
 open GaussianArctangentCayleyValues (denominator denominator_positive imaginaryCode)
 open GaussianArctangentCayleyTrig (sineCode sinePoint)
-open GaussianArctangentExponentialPrefix (source total prefixValue)
+open GaussianArctangentExponentialPrefix (prefix_ordinate_represents source total prefixValue)
 open GaussianArctangentPartialQuadrature (observation clearing prefix_as_sum rowBody)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianGammaRealValues (scalar_radius_of_embedded_distance)
@@ -31,18 +31,12 @@ open GaussianRationalHorner (ofGaussian_represents represents_rescale positive_p
   qmul qmul_represents)
 open GaussianRationalL1 (rawDen rawGaussian raw_den_positive raw_represents)
 open GaussianRationalMetric (comparison_of_cleared bounded bounded_of_cleared bounded_difference_iff distanceBounded)
-open GaussianRootAlgebra (im_scale im_mul re_scale)
 open RationalValueBounds (upper upper_congr upper_triangle upper_mono upper_of_order upper_of_radius)
 open GaussianRationalPolynomialExponential (factorial_positive)
 open Products (fact)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem imaginary_prefix_represents (j M L : PTm n) : Γ ⊢[PRAAx]
-    RationalArithmetic.represents (sndT (prefixValue j M L)) (ZT.ofNat (two*total j M L)) (fact L) := by
-  apply scalar_congr (.eqRefl _) ?_ (.eqRefl _) (ofGaussian_represents _ _ (factorial_positive L)).andE₂
-  apply ZT.derive; simp only [im_scale,imaginaryCode,eval_im_code,ZT.toZ_ofNat]; ipra_simps; ring
 
 private theorem imaginary_scaled_prefix_represents (A B j M L : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
     Γ ⊢[PRAAx] RationalArithmetic.represents (sndT (qmul (sinePoint B A) (prefixValue j M L)))
@@ -53,7 +47,7 @@ private theorem imaginary_scaled_prefix_represents (A B j M L : PTm n) (hB : Γ 
     (qmul_represents (sinePoint B A) (prefixValue j M L) (sineCode B A)
       (scale (two*total j M L) imaginaryCode) (denominator B A) (fact L) hd hF
       (ofGaussian_represents _ _ hd) (ofGaussian_represents _ _ hF)).andE₂
-  apply ZT.derive; simp only [im_mul,im_scale,re_scale,sineCode,imaginaryCode,eval_re_code,eval_im_code,ZT.toZ_ofNat]; ipra_simps; ring
+  ipra_gauss_ring [sineCode, imaginaryCode]
 
 private theorem full_prefix_readback (J L : PTm n) (h : Γ ⊢[PRAAx] source J L) :
     Γ ⊢[PRAAx] prefixValue J J L ≐ observation one one J :=
@@ -77,7 +71,7 @@ theorem observation_chord_order (A B N : PTm n) (hA : Γ ⊢[PRAAx] le one A)
       (full_prefix_readback J L (.andI (positive_product _ _ hA hN) (le_mul_mono (le_refl two) (le_mul_mono hJ hJ))))))
     (comparison_of_cleared (sndT (prefixValue J M L)) (sndT (qmul (sinePoint B A) (prefixValue J J L)))
       (two*total J M L) ((two*B*A)*(two*total J J L)) (fact L) (denominator B A*fact L) hFp (positive_product _ _ hd hFp)
-      (imaginary_prefix_represents _ _ _) (imaginary_scaled_prefix_represents A B _ _ _ hB)
+      (prefix_ordinate_represents _ _ _) (imaginary_scaled_prefix_represents A B _ _ _ hB)
       (le_congr (by ipra_ring) (by ipra_ring) (le_mul_mono (le_refl (two*fact L))
         (show Γ ⊢[PRAAx] le (denominator B A*total J M L) ((two*B*A)*total J J L) from
           RationalValueBounds.positive_cancel (positive_product N N hN hN)
@@ -88,8 +82,7 @@ private theorem sine_point_zero (B : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
     Γ ⊢[PRAAx] sinePoint B zero ≐ qzero := by
   have hD := denominator_positive B zero hB
   have eq : Γ ⊢[PRAAx] GaussianRootAlgebra.equal (sineCode B zero) ComplexLogarithmRemainder.zeroCode := by
-    apply GaussianRootAlgebra.equal_of_values <;>
-      simp only [sineCode,ComplexLogarithmRemainder.zeroCode,eval_re_code,eval_im_code,ZT.toZ_ofNat] <;> ipra_simps <;> ring
+    ipra_gauss_ring [sineCode]
   exact GaussianRationalHorner.canonical_unique _ _ _ (denominator B zero)
     (GaussianRationalHorner.ofGaussian_canonical _ _ hD) GaussianRationalSyntheticDivision.qzero_canonical hD
     (GaussianRationalHorner.represents_congr (.eqRefl _) eq (.eqRefl _) (ofGaussian_represents _ _ hD))

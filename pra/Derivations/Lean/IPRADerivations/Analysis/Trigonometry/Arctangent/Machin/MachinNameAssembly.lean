@@ -68,8 +68,7 @@ private theorem four_point (z : PTm n) (hz : Γ ⊢[PRAAx] canonical z) :
   refine GaussianRationalHorner.represents_congr (.eqRefl _) ?_ (.eqRefl _)
     (GaussianRationalNaturalScale.natural_point_represents (num 4))
   open ComplexLogarithmRemainder GaussianRootAlgebra in
-    apply equal_of_values <;>
-      simp only [re_scale,im_scale,re_one,im_one,eval_re_code,eval_im_code,ZT.toZ_ofNat] <;> ipra_simps <;> ring
+    ipra_gauss_ring
 
 theorem four_error (f : PR 2) (x p : PTm n)
     (hf : Γ ⊢[PRAAx] pointCN f x) (hc : Γ ⊢[PRAAx] canonical (ap2 f p x)) :

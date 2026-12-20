@@ -96,9 +96,7 @@ theorem factor_gap (h w b j : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
   have left := qsub_represents _ _ _ _ _ hb (ofGaussian_represents A b hb) (ofGaussian_represents B b hb)
   have right := qsub_represents _ _ _ _ _ hb (ofGaussian_represents w b hb) (ofGaussian_represents h b hb)
   have e : Γ ⊢[PRAAx] GaussianRootAlgebra.equal (GaussianRootAlgebra.sub A B) (GaussianRootAlgebra.sub w h) := by
-    apply GaussianRootAlgebra.equal_of_values <;>
-      simp only [A,B,center,GaussianRootAlgebra.re_sub,GaussianRootAlgebra.im_sub,GaussianRootAlgebra.re_add,
-        GaussianRootAlgebra.im_add] <;> ring
+    ipra_gauss_ring [A, B, center]
   exact canonical_unique _ _ _ _ (qsub_canonical _ _) (qsub_canonical _ _) hb
     (represents_congr (.eqRefl _) e (.eqRefl _) left) right
 

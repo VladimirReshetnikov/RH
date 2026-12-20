@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianRingTactic
 import IPRADerivations.Analysis.Exponential.Estimates.GaussianRationalExponentialTail
 import IPRADerivations.Analysis.RationalArithmetic.Scaling.GaussianRationalNaturalScale
 
@@ -84,7 +85,7 @@ theorem natural_term_represents (R k : PTm n) : Γ ⊢[PRAAx]
   apply represents_congr (.eqRefl _) ?_ (by ipra_ring)
     (qmul_represents _ _ _ _ _ _ (factorial_positive _) (le_refl _) (inverse_factorial_represents k)
       (natural_power_represents R k))
-  apply equal_of_values <;> simp only [re_mul, im_mul, re_scale, im_scale, re_one, im_one] <;> ring
+  ipra_gauss_ring
 
 def majorantLaw (R K : PTm n) : Fm PTm n :=
   represents (scalarSum (naturalPoint R) K) (scale (numerator R K) oneCode) (fact (succ K))

@@ -18,7 +18,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianEulerDecayCompactUpper
 
 open_ipra
 open GaussianEulerIntegrandName (decayF decayData decayPoint)
-open GaussianRationalHorner (qadd positive_product represents)
+open GaussianRationalHorner (qadd positive_product)
 open GaussianRationalSyntheticDivision (qone)
 open GaussianEuclideanDistanceName (fraction fraction_represents)
 open GaussianCoefficientNameBounds (unit unit_positive)
@@ -38,11 +38,7 @@ private theorem linear_point_represents (B : PTm n) (hB : Γ ⊢[PRAAx] le one B
   have actual := (GaussianRationalHorner.qadd_represents _ _ _ _ B hB
     (GaussianRationalReciprocal.qone_represents_scaled B) neg).andE₁
   exact GaussianRationalHorner.scalar_congr (.eqRefl _) (by
-    apply ZT.derive
-    simp only [GaussianRootAlgebra.re_add,GaussianRootAlgebra.re_neg,GaussianRootAlgebra.re_scale,
-      GaussianRootAlgebra.re_one,ZT.toZ_sub,ZT.toZ_ofNat]
-    ipra_simps
-    ring) (.eqRefl _) actual
+    ipra_gauss_ring) (.eqRefl _) actual
 
 /-- The actual small-time observation, with no change of its query. -/
 theorem small_time_upper (p B : PTm n) (hB : Γ ⊢[PRAAx] le two B) : Γ ⊢[PRAAx]

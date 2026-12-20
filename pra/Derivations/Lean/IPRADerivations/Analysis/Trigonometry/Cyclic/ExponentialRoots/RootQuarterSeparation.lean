@@ -34,8 +34,7 @@ open GaussianRationalPolynomialExponential (scalarSum)
 open GaussianRationalSyntheticDivision (qone qsub_congr)
 open GaussianRationalReciprocal (bound_congr power)
 open GaussianRationalDistanceOrder (distance_radius_mono)
-open ComplexLogarithmRemainder (code scale eval_re_code eval_im_code)
-open GaussianRootAlgebra (re_mul im_mul re_scale im_scale equal_of_values)
+open ComplexLogarithmRemainder (code scale)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -67,9 +66,7 @@ private theorem quarter_phase_read (p h r a b : PTm n)
   have rep := qmul_represents (GaussianRationalHorner.ofGaussian u E) (piSample (p+num 3)) u v E b
     hE hb (ofGaussian_represents _ _ hE) hpi
   have e : Γ ⊢[PRAAx] GaussianRootAlgebra.equal (ComplexLogarithmRemainder.mul u v) s := by
-    apply equal_of_values <;>
-      simp only [u,v,s,re_mul,im_mul,re_scale,im_scale,imaginaryCode,quarterHeight,
-        eval_re_code,eval_im_code,ZT.toZ_ofNat] <;> ipra_simps <;> ring
+    ipra_gauss_ring [u, v, s, imaginaryCode, quarterHeight]
   exact canonical_unique _ _ _ _ (qmul_canonical _ _) (ofGaussian_canonical _ _ hD) hD
     (represents_congr (.eqRefl _) e (.eqRefl _) rep) (ofGaussian_represents _ _ hD)
 

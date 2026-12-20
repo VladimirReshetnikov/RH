@@ -22,8 +22,8 @@ open GaussianRationalHorner (canonical_unique ofGaussian ofGaussian_canonical of
 open GaussianRationalMetric (qnegative_canonical qnegative_represents)
 open GaussianRationalReciprocal (power powerF)
 open GaussianRationalSyntheticDivision (qmul_congr)
-open GaussianRootAlgebra (equal equal_of_values equal_re equal_im re_mul im_mul re_scale im_scale re_neg
-  im_neg re_one im_one)
+open GaussianRootAlgebra
+  (equal equal_of_values equal_re equal_im re_mul im_mul re_scale im_scale re_one im_one)
 open CharacterPiObservation (arctanNumerator)
 open CharacterArctanQuadratureBridge (abscissa ratio gridWeight)
 
@@ -76,10 +76,7 @@ private theorem ratio_power_represents (M i j : PTm n) (hM : Γ ⊢[PRAAx] le on
   have hprod := qmul_represents (abscissa M i) (abscissa M i) u u M M hM hM hu hu
   have hratio := qnegative_represents _ _ _ hprod
   have hn : Γ ⊢[PRAAx] equal (ComplexLogarithmRemainder.neg (ComplexLogarithmRemainder.mul u u)) nv := by
-    apply equal_of_values <;>
-      simp only [nv, v, u, GaussianRobinLogarithmParity.native, re_neg, im_neg, re_mul, im_mul,
-        re_scale, im_scale, re_one, im_one, ComplexLogarithmRemainder.eval_re_code,
-        ComplexLogarithmRemainder.eval_im_code, ZT.toZ_ofNat] <;> ipra_simps <;> ring
+    ipra_gauss_ring [nv, v, u, GaussianRobinLogarithmParity.native]
   have he : Γ ⊢[PRAAx] ratio M i ≐ ofGaussian nv (M*M) :=
     canonical_unique _ _ _ _ (qnegative_canonical _) (ofGaussian_canonical _ _ hm) hm
       (represents_congr (.eqRefl _) hn (.eqRefl _) hratio) (ofGaussian_represents _ _ hm)
@@ -107,10 +104,7 @@ private theorem weight_split (M : PTm n) (hM : Γ ⊢[PRAAx] le one M) :
     (le_refl one) hM (ofGaussian_represents _ _ (le_refl one)) (ofGaussian_represents _ _ hM)
   have hscale := represents_rescale _ _ _ M hp
   have he : Γ ⊢[PRAAx] equal (scale M (ComplexLogarithmRemainder.mul a oneCode)) (incrementCode M) := by
-    apply equal_of_values <;>
-      simp only [a, incrementCode, re_scale, im_scale, re_mul, im_mul, re_one, im_one,
-        ComplexLogarithmRemainder.eval_re_code, ComplexLogarithmRemainder.eval_im_code, ZT.toZ_ofNat] <;>
-      ipra_simps <;> ring
+    ipra_gauss_ring [a, incrementCode]
   exact canonical_unique _ _ _ _ (ofGaussian_canonical _ _ hm) (qmul_canonical _ _) hm
     (ofGaussian_represents _ _ hm) (represents_congr (.eqRefl _) he (by ipra_ring) hscale)
 
@@ -124,8 +118,7 @@ theorem exact_atom (M i j : PTm n) (hM : Γ ⊢[PRAAx] le one M) :
   have hD := GaussianFactorBudget.power_positive M (succ (two*j)) hM
   have hp := qmul_represents (ofGaussian oneCode M) (power (ratio M i) j) oneCode v M d
     hM hd (ofGaussian_represents _ _ hM) (ratio_power_represents M i j hM)
-  have hv : Γ ⊢[PRAAx] equal (ComplexLogarithmRemainder.mul oneCode v) v := by
-    apply equal_of_values <;> simp only [re_mul, im_mul, re_one, im_one] <;> ring
+  have hv : Γ ⊢[PRAAx] equal (ComplexLogarithmRemainder.mul oneCode v) v := by ipra_gauss_ring
   have he : Γ ⊢[PRAAx] M*d ≐ D :=
     (mul_comm _ _).eqTrans (pw_succ _ _).eqSymm
   have hm : Γ ⊢[PRAAx] qmul (ofGaussian oneCode M) (power (ratio M i) j) ≐ monomialAtom M i j :=

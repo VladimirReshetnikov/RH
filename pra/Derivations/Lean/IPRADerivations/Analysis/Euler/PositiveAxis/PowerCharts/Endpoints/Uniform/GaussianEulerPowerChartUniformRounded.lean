@@ -119,9 +119,7 @@ private theorem cleared_allowance (a b c d V : PTm n)
       Γ ⊢[PRAAx] RationalArithmetic.represents (fstT (fraction u v)) (ZT.ofNat u) v := by
     apply GaussianRationalHorner.scalar_congr (.eqRefl _) ?_ (.eqRefl _)
       (GaussianRationalHorner.ofGaussian_represents (ComplexLogarithmRemainder.scale u ComplexLogarithmRemainder.oneCode) v hv).andE₁
-    apply ZT.derive
-    simp only [GaussianRootAlgebra.re_scale,GaussianRootAlgebra.re_one,ZT.toZ_ofNat]
-    ring
+    ipra_gauss_ring
   have signed := RationalUpperRepresentation.upper_from_representations _ _ b d one V (ZT.ofNat a) (ZT.ofNat c)
     (repr a b hb) (repr c d hd) h
   have se := zle_toZ signed

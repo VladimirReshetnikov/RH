@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianRingTactic
 import IPRADerivations.Analysis.Gamma.Taylor.FinitePolynomials.GaussianGammaFiniteDegreeRearrangement
 import IPRADerivations.Analysis.RationalArithmetic.Powers.RationalPowerBounds.RationalReciprocalPowerTail
 import IPRADerivations.Analysis.RationalArithmetic.Embeddings.RationalGaussianRealPart
@@ -25,7 +26,7 @@ open_ipra
 open GaussianRationalHorner (qmul ofGaussian canonical canonical_unique represents_congr positive_product)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalReciprocal (power)
-open GaussianRationalFiniteSum (sum sum_congr_bounded termsEqual)
+open GaussianRationalFiniteSum (sum termsEqual)
 open GaussianGammaFiniteDegreeRearrangement (matrix matrixData degreeMajor original_degree_entry)
 open RationalGaussianEmbedding (embed)
 open RationalReciprocalPowerTail (reciprocalPower tail)
@@ -71,9 +72,7 @@ theorem separated_power (z B k m : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hk : Γ
       (GaussianRationalHorner.ofGaussian_represents _ _ kpos))
   have native : Γ ⊢[PRAAx] GaussianRootAlgebra.equal
       (ComplexLogarithmRemainder.mul (ComplexLogarithmRemainder.power z m) ComplexLogarithmRemainder.oneCode)
-      (ComplexLogarithmRemainder.power z m) := by
-    apply GaussianRootAlgebra.equal_of_values <;>
-      simp only [GaussianRootAlgebra.re_mul,GaussianRootAlgebra.im_mul,GaussianRootAlgebra.re_one,GaussianRootAlgebra.im_one] <;> ring
+      (ComplexLogarithmRemainder.power z m) := by ipra_gauss_ring
   exact canonical_unique _ _ _ _ (GaussianRationalReciprocal.power_canonical _ _)
     (GaussianRationalHorner.qmul_canonical _ _) den left (represents_congr (.eqRefl _) native (.eqRefl _) right)
 

@@ -37,15 +37,12 @@ open GaussianRationalPowerAlgebra (qmul_commutative power_product commute_nested
 open GaussianRationalReciprocal (power powerF reciprocal)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianReciprocalHorner (qmul_associative)
-open GaussianRootAlgebra (equal equal_of_values re_mul im_mul re_scale im_scale)
+open GaussianRootAlgebra (equal)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 private theorem radius_product_native (a z : PTm n) :
-    Γ ⊢[PRAAx] equal (mul (radiusNumerator a) z) (scale a z) := by
-  apply equal_of_values <;> simp only [radiusNumerator,re_mul,im_mul,re_scale,im_scale,
-    ComplexLogarithmRemainder.eval_re_code,ComplexLogarithmRemainder.eval_im_code,ZT.toZ_ofNat] <;>
-    ipra_simps <;> ring
+    Γ ⊢[PRAAx] equal (mul (radiusNumerator a) z) (scale a z) := by ipra_gauss_ring [radiusNumerator]
 
 private theorem scale_step (h B k : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hk : Γ ⊢[PRAAx] le one k) :
     Γ ⊢[PRAAx] qmul (radiusPoint k one) (step h B k) ≐ ofGaussian h B := by
@@ -98,7 +95,7 @@ private theorem mercator_scalar (r : PTm n) : Γ ⊢[PRAAx]
     (radius_represents one d hd) (ofGaussian_represents s one (le_refl one))
   have native : Γ ⊢[PRAAx] equal (mul (radiusNumerator one) s) s := by
     apply GaussianRootAlgebra.equal_trans (radius_product_native one s)
-    apply equal_of_values <;> simp only [re_scale,im_scale] <;> ipra_simps <;> ring
+    ipra_gauss_ring
   exact (qmul_commutative a b).eqTrans (canonical_unique _ _ s d (qmul_canonical _ _)
     (GaussianFiniteLogarithmPolynomial.coefficient_canonical r) hd
     (represents_congr (.eqRefl _) native ((mul_comm d one).eqTrans (one_mul d)) rep)

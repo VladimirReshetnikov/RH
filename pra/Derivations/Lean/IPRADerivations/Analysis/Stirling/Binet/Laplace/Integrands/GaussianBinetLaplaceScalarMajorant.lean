@@ -49,10 +49,7 @@ theorem decay_nonpositive (a b : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
   have hr := GaussianRationalMetric.qnegative_represents (GaussianPositiveRationalLogarithm.fraction a b) c b
     (GaussianRationalHorner.ofGaussian_represents c b hb)
   have real : Γ ⊢[PRAAx] ZT.eq (ComplexLogarithmRemainder.re (ComplexLogarithmRemainder.neg c)) (-ZT.ofNat a) := by
-    apply ZT.derive
-    simp only [c,GaussianRootAlgebra.re_neg,GaussianRootAlgebra.re_scale,GaussianRootAlgebra.re_one]
-    ipra_simps
-    ring
+    ipra_gauss_ring [c]
   have rep := GaussianRationalHorner.scalar_congr (.eqRefl _) real (.eqRefl _) hr.andE₁
   apply RationalArithmetic.order_of_representations _ _ _ _ b one rep (natCode_represents zero) hb (le_refl one)
   apply zle_of_toZ a

@@ -33,7 +33,7 @@ open GaussianRationalReciprocal (power power_zero power_succ)
 open GaussianRationalPowerAlgebra (qmul_shuffle qmul_commutative)
 open GaussianRationalMatrixFiniteSums (minusOne)
 open GaussianReciprocalHorner (qmul_one_right)
-open GaussianRootAlgebra (equal equal_of_values re_add im_add re_neg im_neg re_mul im_mul re_scale im_scale re_one im_one)
+open GaussianRootAlgebra (equal)
 open ComplexLogarithmRemainder (scale oneCode)
 open Products (fact)
 
@@ -65,9 +65,7 @@ theorem factor_identity (h B j : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hj : Γ �
   have prod := qmul_represents (negativeIndex j) (factor h B j) k b one D (le_refl one) hD
     (ofGaussian_represents k one (le_refl one)) (ofGaussian_represents b D hD)
   have same : Γ ⊢[PRAAx] equal (ComplexLogarithmRemainder.mul k b) (scale j a) := by
-    apply equal_of_values <;>
-      simp only [k,b,poleNumerator,re_mul,im_mul,re_neg,im_neg,re_scale,im_scale,re_one,im_one] <;>
-      ipra_simps <;> ring
+    ipra_gauss_ring [k, b, poleNumerator]
   exact canonical_unique _ _ _ D (ofGaussian_canonical _ _ hB) (qmul_canonical _ _) hD old
     (represents_congr (.eqRefl _) same (one_mul _) prod)
 
@@ -75,8 +73,7 @@ private theorem negativeIndex_value (j : PTm n) : Γ ⊢[PRAAx]
     negativeIndex j ≐ qmul minusOne (naturalPoint j) := by
   let a := scale j oneCode
   have same : Γ ⊢[PRAAx] equal (poleNumerator one j) (ComplexLogarithmRemainder.neg a) := by
-    apply equal_of_values <;> simp only [a,poleNumerator,re_neg,im_neg,re_scale,im_scale] <;>
-      ipra_simps <;> ring
+    ipra_gauss_ring [a, poleNumerator]
   have eq : Γ ⊢[PRAAx] negativeIndex j ≐ qnegative (naturalPoint j) :=
     canonical_unique _ _ _ one (ofGaussian_canonical _ _ (le_refl one)) (qnegative_canonical _) (le_refl _)
       (represents_congr (.eqRefl _) same (.eqRefl _) (ofGaussian_represents _ _ (le_refl one)))
@@ -161,10 +158,7 @@ private theorem first_linear (h B j : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
 private theorem successive_center_terms (h B j i : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
     Γ ⊢[PRAAx] linear (center h B (succ j)) B (one+i) ≐ linear (center h B j) B i := by
   have same : Γ ⊢[PRAAx] equal (translated (center h B (succ j)) B (one+i))
-      (translated (center h B j) B i) := by
-    apply equal_of_values <;>
-      simp only [center,translated,poleNumerator,re_add,im_add,re_neg,im_neg,re_scale,im_scale,re_one,im_one] <;>
-      ipra_simps <;> ring
+      (translated (center h B j) B i) := by ipra_gauss_ring [center, translated, poleNumerator]
   exact GaussianRationalHorner.cleared_input_exact _ _ B (ofGaussian_canonical _ _ hB) hB
     (represents_congr (.eqRefl _) same (.eqRefl _) (ofGaussian_represents _ _ hB))
 

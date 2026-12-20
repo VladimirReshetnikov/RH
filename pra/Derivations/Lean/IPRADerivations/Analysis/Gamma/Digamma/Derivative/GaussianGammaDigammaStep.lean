@@ -94,8 +94,7 @@ theorem step_rate (p a b D : PTm n) (hs : Γ ⊢[PRAAx] source a b)
 theorem unit_step_value (D : PTm n) (hD : Γ ⊢[PRAAx] le one D) :
     Γ ⊢[PRAAx] fraction one D ≐ ofGaussian oneCode D := by
   apply GaussianGammaFiniteValueProperness.fraction_equal _ _ _ hD
-  apply GaussianRootAlgebra.equal_of_values <;>
-    simp only [GaussianRootAlgebra.re_scale,GaussianRootAlgebra.im_scale] <;> ipra_simps <;> ring
+  ipra_gauss_ring
 
 theorem fraction_increment (a b D : PTm n) (hb : Γ ⊢[PRAAx] le one b) (hD : Γ ⊢[PRAAx] le one D) :
     Γ ⊢[PRAAx] fraction (neighborNumerator a b D) (neighborDenominator b D) ≐

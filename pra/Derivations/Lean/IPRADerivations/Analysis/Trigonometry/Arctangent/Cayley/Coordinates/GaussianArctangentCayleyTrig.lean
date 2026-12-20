@@ -14,7 +14,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianArctangentCayleyTrig
 
 open_ipra
-open ComplexLogarithmRemainder (code oneCode scale normSq_eval eval_re_code eval_im_code)
+open ComplexLogarithmRemainder (code oneCode scale normSq_eval)
 open GaussianArctangentCayleyValues (numerator denominator denominator_positive value imaginaryCode exact_square_norm)
 open GaussianArctangentCayleyStep (conjugateValue)
 open GaussianNamedSineFromExponential (multiplier)
@@ -22,8 +22,7 @@ open GaussianRationalHorner (qadd qmul ofGaussian ofGaussian_canonical ofGaussia
   qadd_represents qmul_canonical qmul_represents represents_congr represents_rescale positive_product)
 open GaussianRationalMetric (qsub qsub_represents)
 open GaussianRationalReciprocal (qone qone_represents_scaled conjugate re_conjugate im_conjugate)
-open GaussianRootAlgebra (equal equal_of_values equal_refl re_add im_add re_sub im_sub re_mul im_mul
-  re_scale im_scale re_one im_one re_neg im_neg)
+open GaussianRootAlgebra (equal equal_of_values equal_refl re_mul im_mul re_scale im_scale re_one im_one)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -72,10 +71,7 @@ theorem sine_readback (M j : PTm n) (hM : Γ ⊢[PRAAx] le one M) :
   have e : Γ ⊢[PRAAx] equal (ComplexLogarithmRemainder.mul ni (GaussianRootAlgebra.sub a (conjugate a)))
       (scale two (sineCode M j)) := by
     dsimp only [a,ni]
-    apply equal_of_values <;>
-      simp only [re_mul, im_mul, re_neg, im_neg, re_sub, im_sub, re_conjugate, im_conjugate,
-        re_scale, im_scale, sineCode, imaginaryCode, numerator, eval_re_code, eval_im_code, ZT.toZ_ofNat, ZT.toZ_sub] <;>
-      ipra_simps <;> ring
+    ipra_gauss_ring [re_conjugate, im_conjugate, sineCode, imaginaryCode, numerator]
   have target := represents_rescale (sinePoint M j) (sineCode M j) d two (ofGaussian_represents _ _ hd)
   exact canonical_unique _ _ _ (two*d) (qmul_canonical _ _) (ofGaussian_canonical _ _ hd) (positive_product _ _ htwo hd)
     (represents_congr (.eqRefl _) e (.eqRefl _) prod)
@@ -93,10 +89,7 @@ theorem cosine_readback (M j : PTm n) (hM : Γ ⊢[PRAAx] le one M) :
   have e : Γ ⊢[PRAAx] equal (ComplexLogarithmRemainder.mul oneCode (ComplexLogarithmRemainder.add a (conjugate a)))
       (scale two (cosineCode M j)) := by
     dsimp only [a]
-    apply equal_of_values <;>
-      simp only [re_mul, im_mul, re_one, im_one, re_add, im_add, re_conjugate, im_conjugate, re_scale, im_scale,
-        cosineCode, numerator, eval_re_code, eval_im_code, ZT.toZ_ofNat, ZT.toZ_sub] <;>
-      ipra_simps <;> ring
+    ipra_gauss_ring [re_conjugate, im_conjugate, cosineCode, numerator]
   have target := represents_rescale (cosinePoint M j) (cosineCode M j) d two (ofGaussian_represents _ _ hd)
   exact canonical_unique _ _ _ (two*d) (qmul_canonical _ _) (ofGaussian_canonical _ _ hd) (positive_product _ _ htwo hd)
     (represents_congr (.eqRefl _) e (.eqRefl _) prod)
@@ -117,10 +110,7 @@ theorem quotient_readback (M j : PTm n) (hM : Γ ⊢[PRAAx] le one M) :
     (ofGaussian_represents _ _ hd) (ofGaussian_represents _ _ (le_refl one))
   have e : Γ ⊢[PRAAx] equal (ComplexLogarithmRemainder.mul a (conjugate b)) (scale d b) := by
     dsimp only [a,b,d]
-    apply equal_of_values <;>
-      simp only [re_mul, im_mul, re_conjugate, im_conjugate, re_scale, im_scale,
-        linearCode, numerator, denominator, eval_re_code, eval_im_code, ZT.toZ_ofNat, ZT.toZ_sub] <;>
-      ipra_simps <;> ring
+    ipra_gauss_ring [re_conjugate, im_conjugate, linearCode, numerator, denominator]
   have target := represents_rescale (Γ := Γ) (linearPoint M j) b one d (ofGaussian_represents _ _ (le_refl one))
   exact canonical_unique _ _ _ d (qmul_canonical _ _) (ofGaussian_canonical _ _ (le_refl one)) hd
     (represents_congr (.eqRefl _) e (by ipra_ring) hp)

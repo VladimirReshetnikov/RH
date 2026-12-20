@@ -18,7 +18,7 @@ set_option maxHeartbeats 800000
 namespace LeanProofs.IPRA.Analysis.GaussianNamedSineFromExponential
 
 open_ipra
-open ComplexLogarithmRemainder (code scale oneCode eval_re_code eval_im_code)
+open ComplexLogarithmRemainder (code scale oneCode)
 open GaussianArctangentCayleyValues (imaginaryPoint imaginaryCode)
 open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
 open GaussianGammaWeierstrassApproximant (constant_product_cross constant_data_cross)
@@ -33,8 +33,7 @@ open GaussianRationalHorner (canonical canonical_unique ofGaussian ofGaussian_ca
 open GaussianRationalMetric (qsub qsub_represents qnegative qnegative_represents)
 open GaussianRationalReciprocal (qone qone_bounded)
 open GaussianRadiusExponentialName (input nameF data name_regular)
-open GaussianRootAlgebra (equal equal_of_values re_sub im_sub re_mul im_mul re_neg im_neg
-  re_scale im_scale re_one im_one)
+open GaussianRootAlgebra (equal)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -186,10 +185,7 @@ private theorem negative_i_times_i : Γ ⊢[PRAAx] qmul (qnegative imaginaryPoin
   have hmul := qmul_represents _ _ _ _ one one (le_refl one) (le_refl one) hn hp
   have e : Γ ⊢[PRAAx] equal
       (ComplexLogarithmRemainder.mul (ComplexLogarithmRemainder.neg imaginaryCode) imaginaryCode) (scale one oneCode) := by
-    apply equal_of_values <;>
-      simp only [re_mul, im_mul, re_neg, im_neg, imaginaryCode, eval_re_code, eval_im_code,
-        ZT.toZ_ofNat, re_scale, im_scale, re_one, im_one] <;>
-      ipra_simps <;> ring
+    ipra_gauss_ring [imaginaryCode]
   exact canonical_unique _ _ _ one (qmul_canonical _ _) (ofGaussian_canonical _ _ (le_refl one))
     (le_refl one) (represents_congr (.eqRefl _) e (one_mul _) hmul)
     (GaussianRationalReciprocal.qone_represents_scaled one)
@@ -204,18 +200,13 @@ private theorem quarter_sine_value : Γ ⊢[PRAAx]
   have hsub := qsub_represents _ _ _ _ _ (le_refl one) hp hn
   have eq : Γ ⊢[PRAAx] equal (GaussianRootAlgebra.sub i ni) d := by
     dsimp only [i, ni, d]
-    apply equal_of_values <;>
-      simp only [re_sub, im_sub, re_neg, im_neg, imaginaryCode, eval_re_code, eval_im_code, ZT.toZ_ofNat] <;>
-      ipra_simps <;> ring
+    ipra_gauss_ring [imaginaryCode]
   have htwo : Γ ⊢[PRAAx] le one two := le_succ_self one
   have hmul := qmul_represents multiplier _ ni d two one htwo (le_refl one)
     (ofGaussian_represents _ _ htwo) (represents_congr (.eqRefl _) eq (.eqRefl _) hsub)
   have prod : Γ ⊢[PRAAx] equal (ComplexLogarithmRemainder.mul ni d) (scale two oneCode) := by
     dsimp only [i, ni, d]
-    apply equal_of_values <;>
-      simp only [re_mul, im_mul, re_neg, im_neg, imaginaryCode, eval_re_code, eval_im_code,
-        ZT.toZ_ofNat, re_scale, im_scale, re_one, im_one] <;>
-      ipra_simps <;> ring
+    ipra_gauss_ring [imaginaryCode]
   exact canonical_unique _ _ _ two (qmul_canonical _ _) (ofGaussian_canonical _ _ (le_refl one))
     htwo (represents_congr (.eqRefl _) prod (by ipra_ring) hmul)
     (GaussianRationalReciprocal.qone_represents_scaled two)

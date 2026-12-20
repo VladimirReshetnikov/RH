@@ -23,7 +23,7 @@ open GaussianRationalHorner (qmul positive_product ofGaussian_represents ofGauss
   canonical_unique represents_congr)
 open GaussianRationalMetric (qsub distanceBounded)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qsub_congr)
-open GaussianRationalFiniteSum (sum sum_zero sum_succ)
+open GaussianRationalFiniteSum (sum)
 open GaussianRationalRiemannRefinement (termsDistance sum_distance)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
 open GaussianPositiveRationalLogarithm (fraction)
@@ -123,9 +123,7 @@ private theorem weight_identity (C E M N : PTm n) (hE : Γ ⊢[PRAAx] le one E)
     (GaussianRationalHorner.qmul_canonical _ _) (ofGaussian_canonical _ _ (positive_product D N hd hN)) (positive_product N D hN hd)
     (hrv := represents_congr (.eqRefl _) (GaussianRootAlgebra.equal_refl _) (mul_comm D N) (ofGaussian_represents _ _ (positive_product D N hd hN)))
   apply represents_congr (.eqRefl _) (hAB := .eqRefl _) (h := prod)
-  apply GaussianRootAlgebra.equal_of_values <;>
-    simp only [GaussianRootAlgebra.re_mul,GaussianRootAlgebra.im_mul,GaussianRootAlgebra.re_scale,GaussianRootAlgebra.im_scale,
-      GaussianRootAlgebra.re_one,GaussianRootAlgebra.im_one] <;> ipra_simps <;> ring
+  ipra_gauss_ring
 
 theorem scaled_quadrature_sum (p z B a C E M N : PTm n) (hE : Γ ⊢[PRAAx] le one E)
     (hM : Γ ⊢[PRAAx] le one M) (hN : Γ ⊢[PRAAx] le one N) : Γ ⊢[PRAAx]

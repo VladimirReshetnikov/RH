@@ -20,12 +20,12 @@ open LeanProofs.IPRA.AnalyticNumberTheory.RobinGamma (Pv)
 open ComplexLogarithmRemainder (oneCode scale)
 open GaussianPositiveRationalLogarithm (fraction)
 open GaussianRationalHorner
-  (ofGaussian qadd qmul canonical_unique represents_congr represents_rescale represents ofGaussian_represents ofGaussian_canonical
-    qadd_represents qmul_represents qadd_canonical qmul_canonical positive_product qzero)
-open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qone qone_canonical qzero_add)
+  (qadd qmul canonical_unique represents_congr represents_rescale ofGaussian_represents ofGaussian_canonical
+   qadd_represents qmul_represents qadd_canonical qmul_canonical positive_product qzero)
+open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qone qone_canonical)
 open GaussianStirlingDifference (coefficient minusOne)
 open GaussianStirlingOddSeries (baseDenominator degree)
-open GaussianRootAlgebra (equal equal_of_values re_add im_add re_mul im_mul re_scale im_scale re_one im_one)
+open GaussianRootAlgebra (equal equal_of_values re_scale im_scale re_one im_one)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -51,7 +51,7 @@ theorem fraction_product (a b c d : PTm n) (hb : Γ ⊢[PRAAx] le one b) (hd : �
   have rep := qmul_represents (fraction a b) (fraction c d) u v b d hb hd
     (ofGaussian_represents u b hb) (ofGaussian_represents v d hd)
   have e : Γ ⊢[PRAAx] equal (ComplexLogarithmRemainder.mul u v) (scale (a*c) oneCode) := by
-    apply equal_of_values <;> simp only [u,v,re_mul,im_mul,re_scale,im_scale,re_one,im_one,IPRA.Q.mk_mul,map_mul] <;> ring
+    ipra_gauss_ring [u, v]
   exact GaussianRationalHorner.cleared_input_exact _ _ _ (qmul_canonical _ _) den
     (represents_congr (.eqRefl _) e (.eqRefl _) rep)
 
@@ -61,7 +61,7 @@ theorem fraction_add_same (a c b : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
   let v := scale c oneCode
   have rep := qadd_represents (fraction a b) (fraction c b) u v b hb (ofGaussian_represents u b hb) (ofGaussian_represents v b hb)
   have e : Γ ⊢[PRAAx] equal (ComplexLogarithmRemainder.add u v) (scale (a+c) oneCode) := by
-    apply equal_of_values <;> simp only [u,v,re_add,im_add,re_scale,im_scale,re_one,im_one,IPRA.Q.mk_add,map_add] <;> ring
+    ipra_gauss_ring [u, v]
   exact GaussianRationalHorner.cleared_input_exact _ _ _ (qadd_canonical _ _) hb
     (represents_congr (.eqRefl _) e (.eqRefl _) rep)
 

@@ -20,7 +20,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianNamedGammaHalfShift
 open_ipra
 open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
 open GaussianNameArithmetic (addF addData add_at add_fast add_equivalent)
-open GaussianNameRingLaws (add_associative add_zero additive_inverse_value)
+open GaussianNameRingLaws (add_associative additive_inverse_value)
 open GaussianRationalHorner (ofGaussian canonical canonical_unique represents_congr qadd qadd_canonical qzero)
 open GaussianRationalMetric (qsub)
 open GaussianRationalReciprocal (qone qone_represents_scaled)
@@ -78,9 +78,7 @@ theorem three_halves_exact : Γ ⊢[PRAAx] (threeHalves : PTm n) ≐ ofGaussian 
   apply canonical_unique _ _ _ two (qadd_canonical _ _) (GaussianRationalHorner.ofGaussian_canonical _ _ hD)
     hD (hrv := GaussianRationalHorner.ofGaussian_represents _ _ hD)
   apply represents_congr (.eqRefl _) _ (.eqRefl _) rep
-  apply GaussianRootAlgebra.equal_of_values <;>
-    simp only [GaussianRootAlgebra.re_add,GaussianRootAlgebra.im_add,GaussianRootAlgebra.re_scale,GaussianRootAlgebra.im_scale,
-      GaussianRootAlgebra.re_one,GaussianRootAlgebra.im_one,ZT.toZ_ofNat] <;> ipra_simps <;> ring
+  ipra_gauss_ring
 
 theorem negative_half_real : Γ ⊢[PRAAx] realSamples constantF (negativeHalf : PTm n) := by
   refine .allI ?_
@@ -142,9 +140,7 @@ private theorem two_halves : Γ ⊢[PRAAx] qadd (half : PTm n) half ≐ qone := 
   have rep := GaussianRationalHorner.qadd_represents half half oneCode oneCode two hD hv hv
   apply canonical_unique _ _ _ two (qadd_canonical _ _) qone_canonical hD (hrv := qone_represents_scaled two)
   apply represents_congr (.eqRefl _) _ (.eqRefl _) rep
-  apply GaussianRootAlgebra.equal_of_values <;>
-    simp only [GaussianRootAlgebra.re_add,GaussianRootAlgebra.im_add,GaussianRootAlgebra.re_scale,
-      GaussianRootAlgebra.im_scale,GaussianRootAlgebra.re_one,GaussianRootAlgebra.im_one] <;> ipra_simps <;> ring
+  ipra_gauss_ring
 
 private theorem negative_half_plus_one : Γ ⊢[PRAAx] qadd (negativeHalf : PTm n) qone ≐ half :=
   (qadd_congr (.eqRefl _) two_halves.eqSymm).eqTrans

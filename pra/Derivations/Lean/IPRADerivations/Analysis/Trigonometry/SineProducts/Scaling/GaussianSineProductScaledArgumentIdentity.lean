@@ -21,16 +21,16 @@ open GaussianSineProductScaledArguments (coefficient nameF data name_regular obs
 open GaussianNamedSincQuadraticBounds (bounded_samples_of_observation_bound)
 open GaussianArctangentQuarterExponential (quarterF quarter_regular)
 open GaussianBoundedConstantProductName (clock)
-open ComplexLogarithmRemainder (scale mul oneCode eval_re_code eval_im_code)
+open ComplexLogarithmRemainder (scale mul oneCode)
 open GaussianArctangentCayleyValues (imaginaryCode imaginaryPoint)
 open GaussianRationalHorner (qmul ofGaussian_represents ofGaussian_canonical qmul_canonical qmul_represents
   canonical_unique represents_rescale represents_congr positive_product)
-open GaussianRootAlgebra (equal_of_values equal_refl re_mul im_mul re_neg im_neg re_scale im_scale re_one im_one)
+open GaussianRootAlgebra (equal_refl)
 open GaussianRationalNaturalScale (natScale natScale_canonical natScale_represents natScale_product natScale_congr)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianReciprocalHorner (qmul_associative)
 open GaussianRationalPowerAlgebra (qmul_commutative)
-open GaussianRationalMetric (bounded distanceBounded)
+open GaussianRationalMetric (distanceBounded)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianApproximateInverseDistance (multiply_distance)
 open GaussianRationalDistanceOrder (distance_congr)
@@ -138,9 +138,7 @@ theorem root_coefficient_rotation (k m : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
     one (one*m) (le_refl one) hD (ofGaussian_represents _ _ (le_refl one)) (ofGaussian_represents _ _ hD)
   have rotate : Γ ⊢[PRAAx] GaussianRootAlgebra.equal (mul imaginaryCode a) b := by
     dsimp only [a,b]
-    apply equal_of_values <;>
-      simp only [re_mul,im_mul,re_neg,im_neg,re_scale,im_scale,re_one,im_one,imaginaryCode,
-        eval_re_code,eval_im_code,ZT.toZ_ofNat] <;> ipra_simps <;> ring
+    ipra_gauss_ring [imaginaryCode]
   exact canonical_unique _ _ _ _ (qmul_canonical _ _) (ofGaussian_canonical _ _ hm) hm
     (represents_congr (.eqRefl _) rotate (by ipra_ring) raw) (ofGaussian_represents _ _ hm)
 

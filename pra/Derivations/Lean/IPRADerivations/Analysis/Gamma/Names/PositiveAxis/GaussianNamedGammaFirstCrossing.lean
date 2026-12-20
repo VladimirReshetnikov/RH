@@ -47,11 +47,7 @@ def equalsThreeHalves (f : PR 2) (x : PTm n) : Fm PTm n :=
 private theorem margin_scalar (A : PTm n) (hA : Γ ⊢[PRAAx] le one A) :
     Γ ⊢[PRAAx] fstT (marginPoint A) ≐ fraction one A := by
   have h := ofGaussian_represents oneCode A hA
-  have oneEq : Γ ⊢[PRAAx] ZT.eq (re oneCode) (ZT.ofNat one) := by
-    apply ZT.derive
-    simp only [GaussianRootAlgebra.re_one,ZT.toZ_ofNat]
-    ipra_simps
-    ring
+  have oneEq : Γ ⊢[PRAAx] ZT.eq (re oneCode) (ZT.ofNat one) := by ipra_gauss_ring
   exact RationalNormalForm.well_formed_unique _ _ (ofGaussian_canonical oneCode A hA).andE₂.andE₁
     (RationalNormalForm.normalize_well_formed _ _ hA)
     (scalar_same_value _ _ _ _ hA (scalar_congr (.eqRefl _) oneEq (.eqRefl _) h.andE₁)

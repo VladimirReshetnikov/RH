@@ -75,10 +75,7 @@ theorem fraction_cancel (a b t : PTm n) (hb : Γ ⊢[PRAAx] le one b) (ht : Γ �
   have hd := positive_product b t hb ht
   have native : Γ ⊢[PRAAx] GaussianRootAlgebra.equal
       (ComplexLogarithmRemainder.scale t (ComplexLogarithmRemainder.scale a ComplexLogarithmRemainder.oneCode))
-      (ComplexLogarithmRemainder.scale (a*t) ComplexLogarithmRemainder.oneCode) := by
-    apply GaussianRootAlgebra.equal_of_values <;>
-      simp only [GaussianRootAlgebra.re_scale,GaussianRootAlgebra.im_scale,GaussianRootAlgebra.re_one,GaussianRootAlgebra.im_one] <;>
-      ipra_simps <;> ring
+      (ComplexLogarithmRemainder.scale (a*t) ComplexLogarithmRemainder.oneCode) := by ipra_gauss_ring
   have rep := GaussianRationalHorner.represents_rescale (fraction a b)
     (ComplexLogarithmRemainder.scale a ComplexLogarithmRemainder.oneCode) b t
     (GaussianRationalHorner.ofGaussian_represents _ _ hb)

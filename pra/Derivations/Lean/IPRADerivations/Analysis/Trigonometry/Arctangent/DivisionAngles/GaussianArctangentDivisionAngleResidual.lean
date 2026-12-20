@@ -22,7 +22,7 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.GaussianArctangentDivisionAngleResidual
 
 open_ipra
-open ComplexLogarithmRemainder (normSq normSq_eval eval_re_code eval_im_code)
+open ComplexLogarithmRemainder (normSq)
 open GaussianArctangentCayleyExponentialStep (conjugate_unit_bound)
 open GaussianArctangentCayleyStep (conjugateValue)
 open GaussianArctangentCayleyTrig (sinePoint sine_readback conjugate_inverse)
@@ -87,12 +87,7 @@ theorem sine_at_sample (p k J z : PTm n) :
   sine_readback _ _ (mesh_positive p k J z)
 
 private theorem negative_one_bound : Γ ⊢[PRAAx] bounded (minusOne : PTm n) one one := by
-  have e : Γ ⊢[PRAAx] normSq (minusOneCode : PTm n) ≐ one := by
-    apply deriveNat
-    rw [normSq_eval]
-    simp only [minusOneCode,eval_re_code,eval_im_code,ZT.toZ_sub,ZT.toZ_ofNat]
-    ipra_simps
-    ring
+  have e : Γ ⊢[PRAAx] normSq (minusOneCode : PTm n) ≐ one := by ipra_gauss_ring [minusOneCode]
   exact bounded_of_cleared _ _ _ _ _ (le_refl one) (le_refl one) (ofGaussian_represents _ _ (le_refl one))
     (le_congr (e.eqSymm.eqTrans (by ipra_ring)) (by ipra_ring) (le_refl one))
 
