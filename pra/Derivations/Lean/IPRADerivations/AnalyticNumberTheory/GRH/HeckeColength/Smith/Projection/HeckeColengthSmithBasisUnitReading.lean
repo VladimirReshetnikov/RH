@@ -29,7 +29,7 @@ open HeckeColengthSmithBackwardThrough (monic_smith_backward_left_inverse_at)
 open HeckeColengthSmithBasisPrefix (smithEmittedBasis)
 open StandardArithmetic (eval_add eval_mul eval_monus eval_rem eval_zero holds_lt)
 open StandardEuclideanReading (eval_eqb)
-open StandardGaussianFiniteFolds (eval_numeral)
+open LeanProofs.IPRA.Foundations.StandardNumeralEvaluation (eval_num)
 open TerminalFiniteAlgebraEmbedding (basisProductEntry)
 
 open scoped BigOperators
@@ -47,24 +47,22 @@ private theorem read_residue_identity (P n : PTm k) (φ : ZMod (termValue (modul
   ext i j
   let I : PTm k := num i.val
   let J : PTm k := num j.val
-  have row := (holds_lt I n ν).2 (by simpa only [I, eval_numeral] using i.isLt)
-  have col := (holds_lt J n ν).2 (by simpa only [J, eval_numeral] using j.isLt)
   let Δ := [lt J n, lt I n]
   have read : termValue (cell (residueIdentity P n) I J) ν =
       termValue (sel (eqb I J) (unitVector P) (zeroVector P)) ν :=
     naturalTerms_sound (residue_identity_cell_at (Γ := Δ) P n I J Prf.hyp0.wk Prf.hyp0) ν
-      (by simp [Δ, row, col])
+      (by simp [Δ, I, J, holds_lt, i.isLt, j.isLt])
   change readResidueVector φ (cell (residueIdentity P n) I J) (width P) basis = _
   rw [read_residue_vector_of_value_eq φ (width P) basis read, Matrix.one_apply]
   by_cases same : i = j
   · have sameVal : i.val = j.val := congrArg Fin.val same
     have selUnit : termValue (sel (eqb I J) (unitVector P) (zeroVector P)) ν = termValue (unitVector P) ν := by
-      simp [I, J, sel, eval_eqb, eval_add, eval_mul, eval_monus, eval_numeral, sameVal]
-    rw [read_residue_vector_of_value_eq φ (width P) basis selUnit, unit, if_pos same]
+      simp [I, J, sel, eval_eqb, eval_add, eval_mul, eval_monus, sameVal]
+    rw [read_residue_vector_of_value_eq φ (width P) basis selUnit, unit, ite_eq_left same]
   · have away : i.val ≠ j.val := mt Fin.ext same
     have selZero : termValue (sel (eqb I J) (unitVector P) (zeroVector P)) ν = termValue (zeroVector P) ν := by
-      simp [I, J, sel, eval_eqb, eval_add, eval_mul, eval_monus, eval_numeral, away]
-    rw [read_residue_vector_of_value_eq φ (width P) basis selZero, if_neg same]
+      simp [I, J, sel, eval_eqb, eval_add, eval_mul, eval_monus, away]
+    rw [read_residue_vector_of_value_eq φ (width P) basis selZero, ite_eq_right same]
     unfold readResidueVector zeroVector
     simp only [read_residue_word_vector_at _ _ _ ν positive, eval_zero, Nat.zero_div, Nat.zero_mod,
       Nat.cast_zero, map_zero, MulZeroClass.zero_mul, Finset.sum_const_zero]
@@ -95,22 +93,14 @@ theorem read_smith_emitted_basis_determinant_unit (q D F S p H A n U : PTm k)
   ext i j
   let I : PTm k := num i.val
   let J : PTm k := num j.val
-  have row := (holds_lt I n ν).2 (by simpa only [I, eval_numeral] using i.isLt)
-  have col := (holds_lt J n ν).2 (by simpa only [J, eval_numeral] using j.isLt)
   change readResidueVector φ (cell M I J) d basis = readResidueVector φ (cell (residueIdentity P n) I J) d basis
   unfold readResidueVector
   apply Finset.sum_congr rfl
   intro l _
   let Δ := lt (num l.val) d :: lt J n :: lt I n :: Γ
-  have digit := (holds_lt (num l.val) d ν).2 (by simpa only [eval_numeral] using l.isLt)
-  have hΔ (f : Fm PTm k) (hf : f ∈ Δ) : naturalTerms.Holds f ν := by
-    rcases List.mem_cons.mp hf with rfl | hf
-    · exact digit
-    rcases List.mem_cons.mp hf with rfl | hf
-    · exact col
-    rcases List.mem_cons.mp hf with rfl | hf
-    · exact row
-    · exact trueΓ f hf
+  have hΔ : ∀ f ∈ Δ, naturalTerms.Holds f ν := by
+    simp only [Δ, I, J, List.forall_mem_cons, holds_lt, eval_num]
+    exact ⟨l.isLt, j.isLt, i.isLt, trueΓ⟩
   have entryEq : termValue (entry (cell M I J) (num l.val)) ν =
       termValue (rem (entry (cell (residueIdentity P n) I J) (num l.val)) Q) ν :=
     naturalTerms_sound (monic_smith_backward_left_inverse_at q D F S p H A n U I J (num l.val)

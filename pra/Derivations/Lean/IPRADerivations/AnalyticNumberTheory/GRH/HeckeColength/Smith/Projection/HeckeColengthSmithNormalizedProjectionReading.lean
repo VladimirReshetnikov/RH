@@ -34,7 +34,7 @@ open HeckeColengthSmithTriangularProjection (smith_emitted_column_original_bound
 open HeckeColengthSmithColumnHistory (smith_emitted_columns_distinct)
 open RuntimeDeterminantPermutationReading (eval_entry)
 open StandardArithmetic (eval_mul holds_lt)
-open StandardGaussianFiniteFolds (eval_numeral)
+open LeanProofs.IPRA.Foundations.StandardNumeralEvaluation (eval_num)
 open TerminalFiniteAlgebraEmbedding (basisProductEntry)
 
 open scoped BigOperators
@@ -51,33 +51,20 @@ theorem exists_read_smith_column_permutation (P C p H A n U : PTm k) (ν : Fin k
     ∃ σ : Equiv.Perm (Fin (termValue n ν)), ∀ j,
       termValue (smithEmittedColumn P C p H A n U (num j.val)) ν = (σ j).val := by
   let f (i : Fin (termValue n ν)) := smithEmittedColumn P C p H A n U (num i.val)
-  have live (i : Fin (termValue n ν)) :
-      naturalTerms.Holds (lt (num i.val) n) ν :=
-    (holds_lt _ _ ν).2 (by simpa only [eval_numeral] using i.isLt)
   have bound (i : Fin (termValue n ν)) : termValue (f i) ν < termValue n ν := by
     have proof := smith_emitted_column_original_bound P C p H A n U (num i.val) hD.wk Prf.hyp0
-    exact (holds_lt _ _ ν).1 (naturalTerms_sound proof ν (fun g hg =>
-      (List.mem_cons.mp hg).elim (fun h => h ▸ live i) (trueΓ g)))
+    exact (holds_lt _ _ ν).1 (naturalTerms_sound proof ν (by
+      simp only [List.forall_mem_cons, holds_lt, eval_num]
+      exact ⟨i.isLt, trueΓ⟩))
   let m (i : Fin (termValue n ν)) : Fin (termValue n ν) := ⟨termValue (f i) ν, bound i⟩
   have ordered (i j : Fin (termValue n ν)) (less : i < j) : m i ≠ m j := by
     intro eq
     have proof := smith_emitted_columns_distinct P C p H A n U (num i.val) (num j.val)
       hD.wk.wk Prf.hyp0 Prf.hyp0.wk
-    have ltij := (holds_lt (num i.val) (num j.val) ν).2 (by simpa only [eval_numeral] using Fin.lt_def.mp less)
-    have hctx (g : Fm PTm k) (hg : g ∈ lt (num i.val) (num j.val) :: lt (num j.val) n :: Γ) :
-        naturalTerms.Holds g ν := by
-      rcases List.mem_cons.mp hg with rfl | hg
-      · exact ltij
-      rcases List.mem_cons.mp hg with rfl | hg
-      · exact live j
-      · exact trueΓ g hg
-    exact (naturalTerms_sound proof ν hctx) (congrArg Fin.val eq)
-  have injective : Function.Injective m := by
-    intro i j same
-    rcases lt_trichotomy i j with h | h | h
-    · exact (ordered i j h same).elim
-    · exact h
-    · exact (ordered j i h same.symm).elim
+    exact (naturalTerms_sound proof ν (by
+      simp only [List.forall_mem_cons, holds_lt, eval_num]
+      exact ⟨Fin.lt_def.mp less, j.isLt, trueΓ⟩)) (congrArg Fin.val eq)
+  have injective : Function.Injective m := Function.Injective.of_lt_imp_ne ordered
   exact ⟨Equiv.ofBijective m ⟨injective, Finite.surjective_of_injective injective⟩, fun j => rfl⟩
 
 /-- The emitted left projection of the actual original selected matrix,
@@ -118,29 +105,21 @@ theorem read_smith_paid_normalized_projection_factor (p D S A n U H W : PTm k) (
   let b := pw p (entry E I)
   let V := cell B I J₀
   let w := cell N I J
-  have row := (holds_lt I n ν).2 (by simpa only [I, eval_numeral] using i.isLt)
-  have col := (holds_lt J n ν).2 (by simpa only [J, eval_numeral] using j.isLt)
   have coeff (l : Fin (termValue d ν)) :
       termValue (entry V (num l.val)) ν = termValue b ν * termValue (entry w (num l.val)) ν := by
     let Δ := lt (num l.val) d :: lt J n :: lt I n :: Γ
     have step := monic_smith_paid_normalized_projection_factor_at p D S A n U H W I J (num l.val)
       hpc.wk.wk.wk hD.wk.wk.wk found.wk.wk.wk Prf.hyp0.wk.wk Prf.hyp0.wk canon.wk.wk.wk paid.wk.wk.wk Prf.hyp0
-    have digit := (holds_lt (num l.val) d ν).2 (by simpa only [eval_numeral] using l.isLt)
-    have hΔ (f : Fm PTm k) (hf : f ∈ Δ) : naturalTerms.Holds f ν := by
-      rcases List.mem_cons.mp hf with rfl | hf
-      · exact digit
-      rcases List.mem_cons.mp hf with rfl | hf
-      · exact col
-      rcases List.mem_cons.mp hf with rfl | hf
-      · exact row
-      · exact trueΓ f hf
+    have hΔ : ∀ f ∈ Δ, naturalTerms.Holds f ν := by
+      simp only [Δ, I, J, List.forall_mem_cons, holds_lt, eval_num]
+      exact ⟨l.isLt, j.isLt, i.isLt, trueΓ⟩
     have read : termValue (entry V (num l.val)) ν = termValue (b * entry w (num l.val)) ν :=
       naturalTerms_sound step ν hΔ
     rwa [eval_mul] at read
   rw [Matrix.diagonal_mul]
   change readResidueVector φ (cell B I (num (σ j).val)) d basis = φ (termValue b ν) * readResidueVector φ w d basis
   have addr : termValue (cell B I (num (σ j).val)) ν = termValue V ν := by
-    simp only [V, J₀, J, cell, eval_entry, eval_numeral, columns j]
+    simp only [V, J₀, J, cell, eval_entry, eval_num, columns j]
   rw [read_residue_vector_of_value_eq φ d basis addr]
   unfold readResidueVector
   rw [Finset.mul_sum]

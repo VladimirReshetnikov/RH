@@ -16,6 +16,7 @@ open PacketLanguage (primeCode)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open HeckeColengthIrreducibleSearch (firstMonicIrreducibleWord)
 open HeckeColengthMonicTensor (monicProductWord)
+open HeckeColengthMonicTensorReading (read_product_table_congr read_unit_in_power_basis)
 open HeckeColengthMonicUnitDigits (monic_raw_unit_digit_at)
 open HeckeColengthMonicWordLift (prescribedMonicWord lift_monic_word_lt)
 open HeckeColengthPackedMinor (modulus width)
@@ -37,9 +38,7 @@ open HeckeColengthSmithNormalizedProjection (smithNormalizedProjection)
 open HeckeColengthSmithNormalizedProjectionReading (exists_read_smith_column_permutation
   read_smith_paid_normalized_projection_factor)
 open HeckeColengthSmithSourceColumns (smithEmittedColumn)
-open StandardArithmetic (eval_pw eval_succ eval_zero holds_le holds_lt)
-open StandardEuclideanReading (eval_eqb)
-open StandardGaussianFiniteFolds (eval_numeral)
+open StandardArithmetic (eval_pw holds_le)
 open TerminalFiniteAlgebraEmbedding (basisProductEntry)
 
 open scoped BigOperators Polynomial
@@ -86,10 +85,7 @@ theorem read_paid_smith_factorization_in_prescribed_quotient (p D S A n U H W : 
   have hq : Γ ⊢[PRAAx] le two q := le_trans hp (le_base_pw (Order.lt_succ_of_le (zero_le H)))
   have hF := lift_monic_word_lt p q D (firstMonicIrreducibleWord p D) (le_trans le_one_two hq)
   have hd := le_congr (.eqRefl one) fields.andE₂.andE₁.eqSymm hD
-  have pVal : 1 < termValue p ν := by
-    have num := (holds_le two p ν).1 (naturalTerms_sound hp ν trueΓ)
-    simp only [two, eval_succ, eval_zero] at num
-    omega
+  have pVal : 1 < termValue p ν := (holds_le two p ν).1 (naturalTerms_sound hp ν trueΓ)
   have capVal : 0 < termValue cap ν := by simp [cap]
   have prec : termValue Q ν = (termValue p ν)^termValue cap ν := by
     have val : termValue Q ν = termValue q ν := naturalTerms_sound fields.andE₁ ν trueΓ
@@ -102,39 +98,12 @@ theorem read_paid_smith_factorization_in_prescribed_quotient (p D S A n U H W : 
       with [fields.andE₁, fields.andE₂.andE₁, .eqRefl p, .eqRefl cap]
   have multiplication (i j : Fin (termValue d ν)) : basis i * basis j = ∑ l,
       φ (termValue (basisProductEntry T (num i.val) (num j.val) (num l.val)) ν) * basis l := by
-    refine (prescribed_monic_tensor_reads_powers φ a pVal capVal prec root i j).trans ?_
-    apply Finset.sum_congr rfl
-    intro l _
-    have digitEq : Γ ⊢[PRAAx] basisProductEntry (productTable P C₁) (num i.val) (num j.val) (num l.val) ≐
-        basisProductEntry T (num i.val) (num j.val) (num l.val) := by
-      unfold T
-      ipra_congr (basisProductEntry (productTable (var 0) (var 1)) (var 2) (var 3) (var 4) : PTm 5)
-        with [.eqRefl P, sameC, .eqRefl _, .eqRefl _, .eqRefl _]
-    have read : termValue (basisProductEntry (productTable P C₁) (num i.val) (num j.val) (num l.val)) ν =
-        termValue (basisProductEntry T (num i.val) (num j.val) (num l.val)) ν :=
-      naturalTerms_sound digitEq ν trueΓ
-    simpa only [C₁, basis] using congrArg (fun r : ℕ => φ (r : ZMod (termValue Q ν)) * basis l) read
-  have dPos : 0 < termValue d ν :=
-    (holds_le one d ν).1 (naturalTerms_sound hd ν trueΓ)
-  have unitDigit (l : Fin (termValue d ν)) : termValue (entry (unitVector P) (num l.val)) ν =
-      if l.val = 0 then 1 else 0 := by
-    let Δ := lt (num l.val) d :: Γ
-    have hl := (holds_lt (num l.val) d ν).2 (by simpa only [eval_numeral] using l.isLt)
-    have proof := monic_raw_unit_digit_at (Γ := Δ) q D F S (num l.val) hq.wk hD.wk hF.wk Prf.hyp0
-    have same : termValue (entry (unitVector P) (num l.val)) ν = termValue (eqb (num l.val) zero) ν :=
-      naturalTerms_sound proof ν (fun g hg => (List.mem_cons.mp hg).elim (fun h => h ▸ hl) (trueΓ g))
-    rw [same, eval_eqb, eval_numeral, eval_zero]
-  have identity : readResidueVector φ (unitVector P) d basis = 1 := by
-    classical
-    unfold readResidueVector
-    simp_rw [unitDigit]
-    let i₀ : Fin (termValue d ν) := ⟨0, dPos⟩
-    rw [Finset.sum_eq_single i₀]
-    · simp [i₀, basis]
-    · intro l _ different
-      have notZero : l.val ≠ 0 := fun eq => different (Fin.ext eq)
-      simp [notZero]
-    · simp
+    exact (prescribed_monic_tensor_reads_powers φ a pVal capVal prec root i j).trans
+      (read_product_table_congr P ν sameC trueΓ φ basis i j)
+  have identity : readResidueVector φ (unitVector P) d basis = 1 :=
+    read_unit_in_power_basis (q := Q) ν φ (unitVector P) d a
+      ((holds_le one d ν).1 (naturalTerms_sound hd ν trueΓ)) trueΓ
+      (fun i => monic_raw_unit_digit_at q D F S i hq.wk hD.wk hF.wk Prf.hyp0)
   obtain ⟨σ, columns⟩ := exists_read_smith_column_permutation P C p cap A n U ν hd trueΓ
   exact ⟨σ, columns,
     read_smith_emitted_basis_determinant_unit q D F S p cap A n U hq hD hF trueΓ φ basis qPositive multiplication identity,

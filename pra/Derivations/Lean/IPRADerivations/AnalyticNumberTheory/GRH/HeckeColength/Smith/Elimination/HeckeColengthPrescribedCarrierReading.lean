@@ -12,14 +12,13 @@ open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann
 open PacketLanguage (primeCode)
 open RiemannIPRA (termValue naturalTerms naturalTerms_sound)
-open StandardArithmetic (holds_lt holds_le eval_pw eval_zero)
-open StandardEuclideanReading (eval_eqb)
-open LeanProofs.IPRA.Foundations.StandardNumeralEvaluation (eval_num)
+open StandardArithmetic (holds_lt holds_le eval_pw)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open HeckeColengthColumnPrefixDeterminant (columnExponentSum)
 open HeckeColengthIrreducibleSearch (firstMonicIrreducibleWord)
 open HeckeColengthMonicTensor (monicProductWord)
-open HeckeColengthMonicTensorReading (residueMonicPolynomial monic_product_table_reads_powers)
+open HeckeColengthMonicTensorReading (residueMonicPolynomial monic_product_table_reads_powers
+  read_product_table_congr read_unit_in_power_basis)
 open HeckeColengthMonicUnitDigits (monic_raw_unit_digit_at)
 open HeckeColengthMonicWordLift (prescribedMonicWord lift_monic_word_lt)
 open HeckeColengthPackedMinor (modulus width)
@@ -87,34 +86,11 @@ theorem read_prescribed_packed_smith_carrier (p D S W E n r H : PTm k)
       with [fields.andE₁, fields.andE₂.andE₁, .eqRefl F]
   have table (i j : Fin (termValue d e)) : basis i * basis j = ∑ l : Fin (termValue d e),
       φ (termValue (basisProductEntry (productTable P C) (num i.val) (num j.val) (num l.val)) e) * basis l := by
-    refine (monic_product_table_reads_powers φ F z qNat bound root i j).trans ?_
-    refine Finset.sum_congr rfl fun l _ => ?_
-    have coef : Γ ⊢[PRAAx]
-        basisProductEntry (productTable P C') (num i.val) (num j.val) (num l.val) ≐
-        basisProductEntry (productTable P C) (num i.val) (num j.val) (num l.val) := by
-      ipra_congr (basisProductEntry (productTable (var 0) (var 1)) (var 2) (var 3) (var 4) : PTm 5)
-        with [.eqRefl P, sameTensor, .eqRefl _, .eqRefl _, .eqRefl _]
-    rw [show termValue (basisProductEntry (productTable P C') (num i.val) (num j.val) (num l.val)) e = _
-      from naturalTerms_sound coef e hΓ]
-    rfl
-  have unitDigit (l : Fin (termValue d e)) : termValue (entry (unitVector P) (num l.val)) e =
-      if l.val = 0 then 1 else 0 := by
-    let Δ := lt (num l.val) d :: Γ
-    have hl := (holds_lt (num l.val) d e).2 (by simpa only [eval_num] using l.isLt)
-    have prf := monic_raw_unit_digit_at (Γ := Δ) q D F S (num l.val) q₂.wk hD.wk fit.wk Prf.hyp0
-    have same : termValue (entry (unitVector P) (num l.val)) e = termValue (eqb (num l.val) zero) e :=
-      naturalTerms_sound prf e (List.forall_mem_cons.mpr ⟨hl, hΓ⟩)
-    rw [same, eval_eqb, eval_num, eval_zero]
-  have unit : readResidueVector φ (unitVector P) d basis = 1 := by
-    unfold readResidueVector
-    simp_rw [unitDigit]
-    let i0 : Fin (termValue d e) := ⟨0, dNat⟩
-    rw [Finset.sum_eq_single i0]
-    · simp [i0, basis]
-    · intro l _ hne
-      have h : l.val ≠ 0 := fun eq => hne (Fin.ext eq)
-      simp [h]
-    · simp
+    exact (monic_product_table_reads_powers φ F z qNat bound root i j).trans
+      (read_product_table_congr P e sameTensor hΓ φ basis i j)
+  have unit : readResidueVector φ (unitVector P) d basis = 1 :=
+    read_unit_in_power_basis (q := Q) e φ (unitVector P) d z dNat hΓ
+      (fun i => monic_raw_unit_digit_at q D F S i q₂.wk hD.wk fit.wk Prf.hyp0)
   have certify := read_rectangular_coefficient_certificate p D S A E n r H hpc hD found hn budget hΓ
     φ basis (Nat.zero_lt_of_lt qNat) table unit
   have sourceRead : readRectangularResidueMatrix φ A n r d basis = Y :=

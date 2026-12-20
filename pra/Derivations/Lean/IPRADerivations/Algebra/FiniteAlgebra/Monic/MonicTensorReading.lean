@@ -14,7 +14,10 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthMonicTensorReadi
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms naturalTerms_sound)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit)
-open StandardArithmetic (eval_add eval_pw holds_lt holds_le)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open HeckeColengthResidueAlgebra (readResidueVector)
+open StandardEuclideanReading (eval_eqb)
+open StandardArithmetic (eval_add eval_pw eval_zero holds_lt holds_le)
 open LeanProofs.IPRA.Foundations.StandardNumeralEvaluation (eval_num)
 open HeckeColengthPackedMinor (modulus width read_digit)
 open HeckeColengthPackedProducts (productTable)
@@ -158,5 +161,45 @@ theorem monic_product_table_reads_powers {K : Type*} [CommRing K] {P : PTm k} {e
   change termValue (basisProductEntry (productTable P C) (num i.val) (num j.val) (num l.val)) e =
     termValue (digit q R (num l.val)) e at digitEq
   rw [digitEq, read_digit _ _ _ e hQ, eval_num]
+
+variable {K : Type*} [CommRing K] {Γ : List (Fm PTm k)}
+
+/-- Equal tensor codes give identical product expansions in any realized basis. -/
+theorem read_product_table_congr (P : PTm k) {C C' : PTm k} (e : Fin k → ℕ)
+    (h : Γ ⊢[PRAAx] C ≐ C') (trueΓ : ∀ f ∈ Γ, naturalTerms.Holds f e)
+    (φ : ZMod (termValue (modulus P) e) →+* K) (basis : Fin (termValue (width P) e) → K)
+    (i j : Fin (termValue (width P) e)) :
+    (∑ l, φ (termValue (basisProductEntry (productTable P C) (num i.val) (num j.val) (num l.val)) e) * basis l) =
+      ∑ l, φ (termValue (basisProductEntry (productTable P C') (num i.val) (num j.val) (num l.val)) e) * basis l := by
+  refine Finset.sum_congr rfl fun l _ => ?_
+  have eq : Γ ⊢[PRAAx]
+      basisProductEntry (productTable P C) (num i.val) (num j.val) (num l.val) ≐
+      basisProductEntry (productTable P C') (num i.val) (num j.val) (num l.val) := by
+    ipra_congr (basisProductEntry (productTable (var 0) (var 1)) (var 2) (var 3) (var 4) : PTm 5)
+      with [.eqRefl P, h, .eqRefl _, .eqRefl _, .eqRefl _]
+  exact congrArg (fun n : ℕ => φ (n : ZMod (termValue (modulus P) e)) * basis l)
+    (naturalTerms_sound eq e trueΓ)
+
+/-- The vector with a single one in its constant position reads as one in every power basis. -/
+theorem read_unit_in_power_basis {q : PTm k} (e : Fin k → ℕ) (φ : ZMod (termValue q e) →+* K)
+    (U d : PTm k) (a : K) (hd : 0 < termValue d e) (trueΓ : ∀ f ∈ Γ, naturalTerms.Holds f e)
+    (digits : ∀ i, lt i d :: Γ ⊢[PRAAx] entry U i ≐ eqb i zero) :
+    readResidueVector φ U d (fun i => a^i.val) = 1 := by
+  have read (l : Fin (termValue d e)) : termValue (entry U (num l.val)) e =
+      if l.val = 0 then 1 else 0 := by
+    have h : termValue (entry U (num l.val)) e = termValue (eqb (num l.val) zero) e :=
+      naturalTerms_sound (digits (num l.val)) e (by
+        simp only [List.forall_mem_cons, holds_lt, eval_num]
+        exact ⟨l.isLt, trueΓ⟩)
+    rw [h, eval_eqb, eval_num, eval_zero]
+  unfold readResidueVector
+  simp_rw [read]
+  let i₀ : Fin (termValue d e) := ⟨0, hd⟩
+  rw [Finset.sum_eq_single i₀]
+  · simp [i₀]
+  · intro l _ different
+    have ne : l.val ≠ 0 := fun h => different (Fin.ext h)
+    simp [ne]
+  · simp
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthMonicTensorReading
