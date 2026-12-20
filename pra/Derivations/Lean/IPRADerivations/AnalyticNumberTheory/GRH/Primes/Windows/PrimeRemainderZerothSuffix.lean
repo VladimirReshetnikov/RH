@@ -1,8 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.GeometricPrimeNormalizedSuffix
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.GeometricMomentBoundary
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderGeometricHinge
-import IPRADerivations.Analysis.Euler.Integration.Incomplete.IntegerValues.GaussianEulerIncompleteFactorialDenominator
-import IPRADerivations.Analysis.Euler.Integration.Decay.GaussianEulerDecayFactorBounds
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 
 /-! The actual clipped geometric suffix at order zero has exactly two
 rational endpoint weights, multiplied by the inverse finite rate gap. -/
@@ -15,13 +14,12 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderZerothSuffix
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianDominantPairAlgebra (radiusPoint radius_congr radius_multiply)
-open GaussianEulerIncompleteFactorialDenominator (radius_add_same radius_rescale)
+open GaussianNaturalFraction (radius_add_same radius_embedding radius_reciprocal radius_rescale radius_scale_left)
 open GaussianRationalHorner (ofGaussian_canonical positive_product qadd qmul qmul_canonical)
 open GaussianRationalInvertibleNorm (qmul_roundtrip)
 open GaussianRationalMetric (qsub)
 open GaussianRationalRoundedPower (multiplication_difference)
 open GaussianRationalSyntheticDivision (qadd_congr qadd_sub_cancel qmul_congr qsub_congr)
-open GaussianRationalTravelScaling (inverse_radius)
 open GaussianReciprocalHorner (qadd_commutative qmul_associative)
 open GeometricMomentBoundary (Geometry column exponentAt primeGeometry prime_rate_gap prime_zero_order_boundary weightBody)
 open GeometricPrimeNormalizedSuffix (entryDenominator entryNumerator entryWeight)
@@ -61,7 +59,7 @@ private theorem divide_endpoint_identity (A B D P V W : PTm n)
   let V' := radiusPoint V D
   let W' := radiusPoint W D
   have scale (C x : PTm n) : Γ ⊢[PRAAx] qmul (radiusPoint C one) (radiusPoint x D) ≐ radiusPoint (C*x) D :=
-    (radius_multiply C one x D (le_refl _) hD).eqTrans (radius_congr (.eqRefl _) (one_mul D))
+    radius_scale_left C x D hD
   have e : Γ ⊢[PRAAx] qadd (qmul b P') (qmul a W') ≐ qmul a V' :=
     (qadd_congr (scale B P) (scale A W)).eqTrans ((radius_add_same _ _ D hD).eqTrans
       ((radius_congr h (.eqRefl D)).eqTrans (scale A V).eqSymm))
@@ -71,7 +69,7 @@ private theorem divide_endpoint_identity (A B D P V W : PTm n)
         (qadd_sub_cancel (qmul a W') (qmul b P') (qmul_canonical _ _)))
   have read : Γ ⊢[PRAAx] qmul inv a ≐ radiusPoint A B :=
     (radius_multiply one B A one hB (le_refl _)).eqTrans (radius_congr (one_mul A) (Common.mul_one_right B))
-  exact ((qmul_roundtrip inv b P' (inverse_radius B one hB (le_refl _)) (ofGaussian_canonical _ _ hD)).eqSymm.eqTrans
+  exact ((qmul_roundtrip inv b P' (radius_reciprocal B one hB (le_refl _)) (ofGaussian_canonical _ _ hD)).eqSymm.eqTrans
     (qmul_congr (.eqRefl _) diff.eqSymm)).eqTrans
     ((qmul_associative inv a (qsub V' W')).eqSymm.eqTrans (qmul_congr read (.eqRefl _)))
 
@@ -133,8 +131,7 @@ theorem normalized_zero_order_suffix (positive : Bool) (grid : Grid) (horizon p 
     positive_product (num 9) _ (Common.one_le_succ (num 8)) (pw_one_le hA _)
   have readEntry : Γ ⊢[PRAAx] radiusPoint (inst2 f zero x) D ≐ entryWeight g x :=
     (radius_congr entry den).eqTrans ((radius_rescale _ _ _ hEntryD (pw_one_le hA L)).eqTrans
-      ((GaussianStirlingOddCoefficients.fraction_embed _ _ hEntryD).eqTrans
-        (GaussianEulerDecayFactorBounds.fraction_is_radius_point _ _ hEntryD)).eqSymm)
+      (radius_embedding (entryNumerator g x) (entryDenominator g x) hEntryD).eqSymm)
   have bound := prime_zero_order_boundary (Γ := Γ) positive grid horizon p x hOrder
   have closed := divide_endpoint_identity A G D P (inst2 f zero x) (inst2 f L x) hG hD bound
   exact closed.eqTrans (qmul_congr (.eqRefl _) (qsub_congr readEntry (radius_congr terminal (.eqRefl _))))

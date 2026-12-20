@@ -1,8 +1,7 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderLegendreSampleReadback
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedCharacterProgressionColumn
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianDeterminantSignTransport
-import IPRADerivations.Analysis.RationalArithmetic.Directions.GaussianRationalTravelScaling
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Samples.PrincipalMeanFreeTable
 
 /-! A signed comparison using only the original augmented ordinals at q.
 Their actual twists are taken from the product table. -/
@@ -27,7 +26,7 @@ open GaussianRationalRiemannRefinement (termsDistance)
 open GaussianCoefficientNameBounds (unit_positive bounded_radius_mono_one)
 open GaussianRationalDistanceOrder (distance_congr distance_triangle_same distance_symmetric distance_radius_mono)
 open GaussianRationalRoundedPower (distance_mul_left distance_mul_left_one multiplication_difference)
-open GaussianDominantPairAlgebra (radiusPoint radius_bounded radius_congr radius_multiply)
+open GaussianDominantPairAlgebra (radiusPoint radius_bounded)
 open GaussianRationalPowerDifference (distance_refl_zero)
 open GaussianFastValueCut (difference_identity distance_difference_same)
 open CharacterCyclicRootMultiplication (cyclicProductBudget)
@@ -152,7 +151,7 @@ theorem twisted_column_comparison (q d p t s : PTm n)
     (GaussianRationalRiemannRefinement.sum_distance f twistedBody C (pairT S z) y twistCost E (unit_positive s) rows)
 
 private theorem natural_point_bridge (a : PTm n) : Γ ⊢[PRAAx]
-    GaussianRationalNaturalScale.naturalPoint a ≐ naturalPoint a := PrincipalMeanFreeTable.natural_radius a
+    GaussianRationalNaturalScale.naturalPoint a ≐ naturalPoint a := GaussianNaturalFraction.natural_radius a
 
 private theorem natural_add (a b : PTm n) : Γ ⊢[PRAAx] qadd (naturalPoint a) (naturalPoint b) ≐ naturalPoint (a+b) :=
   (qadd_congr (natural_point_bridge a).eqSymm (natural_point_bridge b).eqSymm).eqTrans
@@ -271,10 +270,8 @@ theorem normalized_signed_column_comparison (q d p t s : PTm n)
   let R := radiusPoint one C
   have hpC : Γ ⊢[PRAAx] le one C := Common.one_le_succ _
   have hpE : Γ ⊢[PRAAx] le one E := unit_positive s
-  have inv : Γ ⊢[PRAAx] qmul R (naturalPoint C) ≐ qone := by
-    exact (radius_multiply _ _ _ _ hpC (le_refl one)).eqTrans
-      ((radius_congr (one_mul C) (Common.mul_one_right C)).eqTrans
-        (GaussianRationalTravelScaling.diagonal_point C hpC))
+  have inv : Γ ⊢[PRAAx] qmul R (naturalPoint C) ≐ qone :=
+    GaussianNaturalFraction.radius_reciprocal C one hpC (le_refl one)
   have exactRight : Γ ⊢[PRAAx] qmul R (naturalPoint (C*T)) ≐ naturalPoint T :=
     (qmul_congr (.eqRefl _) (natural_product C T).eqSymm).eqTrans
       ((GaussianReciprocalHorner.qmul_associative _ _ _).eqSymm.eqTrans

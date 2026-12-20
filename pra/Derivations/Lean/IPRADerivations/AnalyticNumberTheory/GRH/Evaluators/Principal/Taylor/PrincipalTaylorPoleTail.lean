@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Taylor.PrincipalTaylorPoleDefect
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Nonprincipal.Outer.NonprincipalOuterGainDyadicRate
 import IPRADerivations.Analysis.Series.Telescoping.GaussianRationalParameterTelescope
@@ -24,7 +25,8 @@ open GaussianRationalFiniteSum (multiplyBody sum_multiply)
 open GaussianRationalParameterTelescope (forward forward_at forward_sum)
 open GaussianPositiveRadiusFiniteSum (rowBounds boundBy)
 open NonprincipalOuterGainDrop
-  (numeratorAt denominatorAt denominator_positive_at dropBodyAt dropValueAt dropNumeratorAt dropDenominatorAt drop_den_positive_at sumDropAt)
+  (denominatorAt denominator_positive_at dropBodyAt dropValueAt dropNumeratorAt dropDenominatorAt
+   drop_den_positive_at sumDropAt)
 open NonprincipalOuterGainDyadicRate (gain_bound_at sum_drop_dyadic_bound_at blockWidth subst_blockWidth)
 open NonprincipalTaylorWideWeight (radiusNumerator radiusNumeratorAt)
 open PrincipalTaylorPoleDefect (boundary slope defect defect_drop_at)
@@ -179,8 +181,7 @@ theorem pole_suffix_bound_at (f : ℕ) (p a z H L j s : PTm n)
     let rhs := qmul (radiusPoint c one) (dropValueAt f q m)
     have denom := drop_den_positive_at (Γ := Δ) f q m
     have read : Δ ⊢[PRAAx] rhs ≐ radiusPoint (c*G) Y :=
-      (GaussianDominantPairAlgebra.radius_multiply c one G Y (le_refl _) denom).eqTrans
-        (GaussianDominantPairAlgebra.radius_congr (.eqRefl _) (one_mul _))
+      GaussianNaturalFraction.radius_scale_left c G Y denom
     have rep : Δ ⊢[PRAAx] RationalArithmetic.represents (fstT (radiusPoint (c*G) Y)) (ZT.ofNat (c*G)) Y := by
       apply GaussianRationalHorner.scalar_congr (.eqRefl _) _ (.eqRefl _)
         (GaussianDominantPairAlgebra.radius_represents (c*G) Y denom).andE₁

@@ -14,15 +14,12 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Radical (phi_prime)
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianDominantPairAlgebra (radiusPoint radius_congr radius_multiply)
-open GaussianEulerIncompleteFactorialDenominator (radius_rescale)
-open GaussianRationalSyntheticDivision (qmul_congr)
+open GaussianDominantPairAlgebra (radiusPoint radius_congr)
 open GaussianRationalLowerBounds (lower)
-open PrincipalTaylorPoleCorrection (mean boundaryValue)
+open PrincipalTaylorPoleCorrection (mean)
 open PrincipalTaylorSharedObservation (rawCorrected)
 open QuarticTaylorCoefficientProgram (anchor)
 open RetainedLocalEvaluatorAgreement (centeredQuery)
-open ComplexQuarticVariation (weightedPhase)
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- At every positive prime-aligned cutoff, the actual real Gaussian
@@ -33,24 +30,12 @@ theorem raw_lower (J q L K p a b tp tn den : PTm n) (primeQ : Γ ⊢[PRAAx] prim
     (half : Γ ⊢[PRAAx] le b (two*a)) (hd : Γ ⊢[PRAAx] le one den) (real : Γ ⊢[PRAAx] tp ≐ tn)
     (clock : Γ ⊢[PRAAx] le (num 128*((q*L)*(q*L))) (unit K)) :
     Γ ⊢[PRAAx] lower (rawCorrected (q*L) q K p a b tp tn den (anchor J) (centeredQuery J a b tp tn den)) one (num 16) := by
-  let D := unit K
   let H := q*L
-  let V := rootWeight K a b H
-  let r := monus q one*L*V
-  let s := weightedPhase K p a b tp tn den H
   have hq2 : Γ ⊢[PRAAx] le two q := primeQ.andE₁
   have hq := le_trans Common.one_le_two hq2
   have hb := le_trans ha hab
-  have hp := unit_positive (Γ := Γ) K
   have dens : Γ ⊢[PRAAx] mean q ≐ radiusPoint (monus q one) q := radius_congr (phi_prime primeQ) (.eqRefl _)
-  have wei := PrincipalRealAxisHead.real_weight K p a b tp tn den H hd real
-  have inner := (qmul_congr (.eqRefl (radiusPoint H one)) wei).eqTrans
-    ((radius_multiply H one V D (le_refl one) hp).eqTrans (radius_congr (.eqRefl _) (one_mul _)))
-  have reduce : Γ ⊢[PRAAx] boundaryValue q H s ≐ radiusPoint r D :=
-    (qmul_congr dens inner).eqTrans ((radius_multiply (monus q one) q (H*V) D hq hp).eqTrans
-      ((radius_congr (by dsimp only [r,H]; ipra_ring) (mul_comm q D)).eqTrans (radius_rescale r D q hp hq)))
-  have edge := reduce.eqTrans ((radius_rescale r D b hp hb).eqSymm.eqTrans
-    (radius_congr (by dsimp only [r]; ipra_ring : Γ ⊢[PRAAx] r*b ≐ b*monus q one*L*V) (mul_comm D b)))
+  have edge := PrincipalRealLeftMargin.aligned_boundary q L K p a b tp tn den (monus q one) hq hb hd real dens
   exact PrincipalRealLeftMargin.of_numerator J H q K p a b tp tn den _ (num 16) hq hb hd
     (Common.one_le_succ _) real hab (PrincipalRealSieveBudget.numerator K a b q L ha hab half hq2 hL clock) edge
 

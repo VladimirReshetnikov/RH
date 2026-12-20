@@ -13,8 +13,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalRealAxisMargin
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianDominantPairAlgebra (radiusPoint radius_congr radius_represents radius_numerator_norm radius_one
-  radius_multiply)
+open GaussianDominantPairAlgebra (radiusPoint radius_congr radius_represents radius_numerator_norm radius_multiply)
 open GaussianNaturalFraction (radius_add_same radius_rescale)
 open GaussianRationalHorner (qadd qmul qzero positive_product ofGaussian_canonical ofGaussian_represents
   qadd_canonical canonical_unique represents_congr zero_represents)
@@ -23,7 +22,8 @@ open GaussianReciprocalHorner (qadd_commutative qadd_zero_right)
 open GaussianRationalLowerBounds (lower lower_congr lower_from_representation)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open PrincipalMeanFreePrefix (regularizingFactor)
-open PrincipalTaylorPoleCorrection (mean)
+open PrincipalTaylorPoleCorrection (mean boundaryValue)
+open ComplexQuarticVariation (weightedPhase)
 open PrincipalTaylorCommonRowError (rawHead)
 open PrincipalTaylorSharedObservation (rawCorrected)
 open RawCharacterWeightedPhaseAgreement (coordinate ordinate)
@@ -58,8 +58,7 @@ theorem real_factor (J a b tp tn den : PTm n) (hb : Γ ⊢[PRAAx] le one b)
   let F := regularizingFactor (anchor J) (centeredQuery J a b tp tn den)
   let r := radiusPoint (monus a b) b
   have oneAt : Γ ⊢[PRAAx] qone ≐ radiusPoint b b :=
-    (radius_one (Γ := Γ)).eqSymm.eqTrans ((radius_rescale one one b (le_refl one) hb).eqSymm.eqTrans
-      (radius_congr (one_mul b) (one_mul b)))
+    (GaussianNaturalFraction.diagonal_point b hb).eqSymm
   have sum := (qadd_congr oneAt (.eqRefl r)).eqTrans
     ((radius_add_same b (monus a b) b hb).eqTrans (radius_congr (eq_add_of_le ha).eqSymm (.eqRefl b)))
   have read := (PrincipalRawWeightDefect.chart_coordinate (anchor J) a b tp tn den _
@@ -83,6 +82,19 @@ private theorem positive_sum_lower (A B C D : PTm n) (hb : Γ ⊢[PRAAx] le one 
     le_of_eq_add (d := C*B*B) (by dsimp [n,b]; ipra_ring)
   exact lower_congr e.eqSymm (.eqRefl _) (.eqRefl _) (lower_weaken _ A B n b hb h bound big)
 
+/-- At a real query, the boundary contribution is the density times
+the cutoff and the corresponding dyadic root weight. -/
+theorem real_boundary (q H K p a b tp tn den C : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hd : Γ ⊢[PRAAx] le one den) (real : Γ ⊢[PRAAx] tp ≐ tn)
+    (density : Γ ⊢[PRAAx] mean q ≐ radiusPoint C q) :
+    Γ ⊢[PRAAx] boundaryValue q H (weightedPhase K p a b tp tn den H) ≐
+      radiusPoint (C*(H*rootWeight K a b H)) (q*unit K) := by
+  have hp := unit_positive (Γ := Γ) K
+  have weight := PrincipalRealAxisHead.real_weight K p a b tp tn den H hd real
+  have inner := (qmul_congr (.eqRefl (radiusPoint H one)) weight).eqTrans
+    (GaussianNaturalFraction.radius_scale_left H (rootWeight K a b H) (unit K) hp)
+  exact (qmul_congr density inner).eqTrans (radius_multiply C q _ _ hq hp)
+
 /-- The pole-corrected raw value is bounded below at the original stored
 sample clocks, with no approximation or exponent comparison. -/
 theorem raw_lower (q J H K p a b tp tn den : PTm n)
@@ -105,10 +117,7 @@ theorem raw_lower (q J H K p a b tp tn den : PTm n)
   have distrib : Γ ⊢[PRAAx] qmul (qadd P z) W ≐ qadd (qmul P W) (qmul z W) :=
     GaussianRationalDistributivity.qadd_mul P z W
   have left := distrib.eqSymm.eqTrans l
-  have weight := PrincipalRealAxisHead.real_weight K p a b tp tn den H hd h
-  have inner := (qmul_congr (.eqRefl (radiusPoint H one)) weight).eqTrans
-    ((radius_multiply H one V D (le_refl one) d).eqTrans (radius_congr (.eqRefl _) (one_mul D)))
-  have right := (qmul_congr (.eqRefl (mean q)) inner).eqTrans (radius_multiply (totientT q) q (H*V) D hq d)
+  have right := real_boundary q H K p a b tp tn den (totientT q) hq hd h (.eqRefl (mean q))
   have raw := qadd_congr left right
   have bD := positive_product b D hb d
   have fit : Γ ⊢[PRAAx] le (x*(b*D)) ((x*M)*b) :=

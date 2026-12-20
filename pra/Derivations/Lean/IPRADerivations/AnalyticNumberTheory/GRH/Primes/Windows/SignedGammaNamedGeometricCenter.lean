@@ -1,4 +1,4 @@
-import IPRADerivations.Analysis.Euler.Integration.Incomplete.IntegerValues.GaussianEulerIncompleteFactorialDenominator
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.Analysis.Euler.HarmonicLogarithms.Algebra.GaussianHarmonicIntegerExponential
 import IPRADerivations.Analysis.Euler.HarmonicLogarithms.Algebra.GaussianHarmonicLogarithmPower
 import IPRADerivations.Analysis.Gamma.EulerProducts.Exponents.GaussianMeshLogSign
@@ -13,9 +13,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SignedGammaNamedGeometricCent
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianDominantPairAlgebra (radiusPoint radius_congr radius_multiply radius_one)
-open GaussianEulerDecayFactorBounds (fraction_is_radius_point)
-open GaussianEulerIncompleteFactorialDenominator (radius_rescale)
+open GaussianDominantPairAlgebra (radiusPoint)
+open GaussianNaturalFraction (fraction_is_radius_point natural_radius radius_reciprocal)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianGammaAdjacentCutoff (multiply_cross)
 open GaussianGammaCanonicalExponent (constantF constant_regular)
@@ -26,7 +25,7 @@ open GaussianNameArithmetic (multiplyF multiplyData multiply_fast)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_to_diagonal cross_trans)
 open GaussianNameRingLaws (multiply_associative multiply_unit_left negativeData negative_equivalent negativeF negative_fast)
 open GaussianPositiveRationalLogarithm (logF)
-open GaussianRationalHorner (positive_product qmul)
+open GaussianRationalHorner (qmul)
 open GaussianRationalReciprocal (qone)
 open GaussianRationalNaturalScale (naturalPoint)
 open GaussianRationalSyntheticDivision (qmul_congr)
@@ -52,13 +51,8 @@ private theorem slope_regular (S M : PTm n) (hS : Γ ⊢[PRAAx] le one S) :
     (.andI (pw_one_le (Common.one_le_succ S) M) (pw_one_le hS M))
 
 private theorem unscale_integer (M : PTm n) (hM : Γ ⊢[PRAAx] le one M) :
-    Γ ⊢[PRAAx] qmul (radiusPoint one M) (naturalPoint M) ≐ qone := by
-  have m : Γ ⊢[PRAAx] naturalPoint M ≐ radiusPoint M one :=
-    fraction_is_radius_point M one (le_refl one)
-  exact (qmul_congr (.eqRefl _) m).eqTrans
-    ((radius_multiply one M M one hM (le_refl one)).eqTrans
-      ((radius_congr (.eqRefl (one*M)) (mul_comm M one)).eqTrans
-        ((radius_rescale one one M (le_refl one) hM).eqTrans radius_one)))
+    Γ ⊢[PRAAx] qmul (radiusPoint one M) (naturalPoint M) ≐ qone :=
+  (qmul_congr (.eqRefl _) (natural_radius M)).eqTrans (radius_reciprocal M one hM (le_refl one))
 
 /-- The physical reciprocal M cancels the named slope's exact internal
 power M. This is an equivalence of the original computed name programs. -/
@@ -89,14 +83,6 @@ theorem center_logarithm (S M : PTm n) (hS : Γ ⊢[PRAAx] le one S) (hM : Γ �
     (multiply_fast _ _ _ _ (constant_regular C) (constant_regular Y)) hX unit
   exact cross_trans _ _ _ _ _ _ replace (cross_trans _ _ _ _ _ _ (cross_symm _ _ _ _ assoc) drop)
 
-private theorem ratios_cancel (S : PTm n) (hS : Γ ⊢[PRAAx] le one S) :
-    Γ ⊢[PRAAx] qmul (radiusPoint S (succ S)) (radiusPoint (succ S) S) ≐ qone := by
-  have hA := Common.one_le_succ (Γ := Γ) S
-  exact (radius_multiply S (succ S) (succ S) S hA hS).eqTrans
-    ((radius_congr (one_mul (S*succ S)).eqSymm
-      ((mul_comm (succ S) S).eqTrans (one_mul (S*succ S)).eqSymm)).eqTrans
-        ((radius_rescale one one (S*succ S) (le_refl one) (positive_product S (succ S) hS hA)).eqTrans radius_one))
-
 private theorem negative_log_exponential (S : PTm n) (hS : Γ ⊢[PRAAx] le one S) :
     let R := GaussianPositiveRationalLogarithm.radius (succ S) S
     let X := GaussianPositiveRationalLogarithm.data (succ S) S
@@ -123,7 +109,7 @@ private theorem negative_log_exponential (S : PTm n) (hS : Γ ⊢[PRAAx] le one 
   have pair := GaussianExponentialInverse.exponential_inverse logF R X hi
   have product := cross_trans _ _ _ _ _ _ replace
     (cross_trans _ _ _ _ _ _ pair (GaussianNameRingLaws.one_name_cross X u))
-  exact GaussianMeshLogSign.cancel_constant N u v Z hn (ratios_cancel S hS) product
+  exact GaussianMeshLogSign.cancel_constant N u v Z hn (radius_reciprocal (succ S) S (Common.one_le_succ S) hS) product
 
 /-- The center base read by the exact negative exponential is the
 same rational ratio used in the geometric row weights. -/

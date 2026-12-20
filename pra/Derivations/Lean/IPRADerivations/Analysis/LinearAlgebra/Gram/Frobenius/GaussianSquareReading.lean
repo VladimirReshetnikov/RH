@@ -14,7 +14,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianSquareReading
 open_ipra
 open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open ComplexLogarithmRemainder (eval_re_code eval_im_code normSq)
-open GaussianDominantPairAlgebra (radiusPoint radius_congr radius_represents radius_multiply)
+open GaussianDominantPairAlgebra (radiusPoint radius_congr radius_represents)
 open GaussianNaturalFraction (natural_radius)
 open GaussianPositiveRealArithmetic (positive)
 open GaussianRationalConjugation (point)
@@ -47,7 +47,7 @@ theorem scaled_square_represents (d : PTm n) (hE : Γ ⊢[PRAAx] le one E)
       (native (ZT.ofNat (d*normSq g))) (E*E) := by
   have hd := Common.one_le_mul _ _ hE hE
   have eq := (qmul_congr (natural_radius d) (square_as_radius hE hq)).eqTrans
-    ((radius_multiply d one _ _ (le_refl one) hd).eqTrans (radius_congr (.eqRefl _) (one_mul _)))
+    (GaussianNaturalFraction.radius_scale_left d _ _ hd)
   exact represents_congr eq.eqSymm (GaussianRootAlgebra.equal_refl _) (.eqRefl _) (radius_represents _ _ hd)
 
 theorem square_natural {a : ZT n} (hp : Γ ⊢[PRAAx] point q ≐ q)

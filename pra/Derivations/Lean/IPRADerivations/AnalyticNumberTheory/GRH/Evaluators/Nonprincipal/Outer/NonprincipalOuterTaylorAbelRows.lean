@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.WeightedSums.GaussianAbelBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Nonprincipal.Outer.NonprincipalOuterTaylorDropVariation
 
@@ -18,7 +19,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open GammaEulerConstantName (mesh)
 open GaussianAbelBounds (weightDifference)
-open GaussianDominantPairAlgebra (radiusPoint radius_congr radius_multiply)
+open GaussianDominantPairAlgebra (radiusPoint)
 open GaussianPositiveExponentialOrder (radius_real_representation)
 open GaussianPositiveExponentialTermBound (actual_positive_fraction)
 open GaussianPositiveRadiusFiniteSum (boundBy rowBounds from_representation)
@@ -119,8 +120,7 @@ private theorem row_bound_at (f : ℕ) (p J j i : PTm n) :
         (congrMul (congrMul (drop_factor_eq f).eqSymm (.eqRefl _)) (.eqRefl _)) (.eqRefl _)
         (report_scaled_weight_drop_distance_at f p N J j (Common.one_le_succ i)))
   have he := (scaled_drop_at_at (Γ := Γ) f p J i).eqTrans
-    ((radius_multiply (dropFactor f*anchor J) one (dropNumeratorAt f Q N) D (le_refl one) hD).eqTrans
-      (radius_congr (.eqRefl A) (one_mul D)))
+    (GaussianNaturalFraction.radius_scale_left (dropFactor f*anchor J) (dropNumeratorAt f Q N) D hD)
   rw [weight_difference_at]
   exact GaussianPositiveRadiusFiniteSum.bound_congr
     (qsub_congr (weight_at_at f p J j i).eqSymm (weight_at_at f p J j (succ i)).eqSymm) he.eqSymm h

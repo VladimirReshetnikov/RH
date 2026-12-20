@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.Analysis.Stirling.Binet.Bose.CompactIntegrand.DenominatorBounds.GaussianBinetBoseDenominator
 import IPRADerivations.Analysis.Exponential.Estimates.GaussianExponentialLinearRemainder
 
@@ -21,7 +22,7 @@ open GaussianBinetBoseExponential (expRadius piClock scaleF scaleData scale_read
 open GaussianBinetKernelPi (sample sample_fraction sample_margins sample_distance denominator_positive)
 open GaussianDominantPairAlgebra (radiusPoint radius_congr radius_bounded radius_multiply radiusNumerator radius_represents radius_numerator_norm)
 open GaussianStirlingConstant (piNumerator piDenominator)
-open GaussianPositiveRationalLogarithm (fraction)
+open GaussianNaturalFraction (fraction fraction_bound fraction_is_radius_point radius_scale_left)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalHorner (positive_product qmul)
 open GaussianRationalLowerBounds (lower lower_congr lower_from_representation)
@@ -67,17 +68,14 @@ theorem coefficient_readback (k : PTm n) :
   let a := piNumerator k
   let b := piDenominator k
   have hb := denominator_positive (Γ := Γ) k
-  have first := GaussianEulerDecayFactorBounds.fraction_is_radius_point (Γ := Γ) two one (le_refl (one : PTm n))
-  have second := (sample_fraction (Γ := Γ) k).eqTrans
-    (GaussianEulerDecayFactorBounds.fraction_is_radius_point a b hb)
-  exact ((qmul_congr first second).eqTrans
-    ((radius_multiply two one a b (le_refl one) hb).eqTrans (radius_congr (.eqRefl _) (one_mul b)))).eqSymm
+  have first := fraction_is_radius_point (Γ := Γ) two one (le_refl (one : PTm n))
+  have second := (sample_fraction (Γ := Γ) k).eqTrans (fraction_is_radius_point a b hb)
+  exact ((qmul_congr first second).eqTrans (radius_scale_left two a b hb)).eqSymm
 
 theorem coefficient_distance (p q : PTm n) : Γ ⊢[PRAAx] distanceBounded (coefficient p) (coefficient q)
     (two*(GaussianCoefficientNameBounds.unit p+GaussianCoefficientNameBounds.unit q))
     (GaussianCoefficientNameBounds.unit p*GaussianCoefficientNameBounds.unit q) := by
-  have h := bound_congr (GaussianEulerDecayFactorBounds.fraction_is_radius_point (Γ := Γ) two one (le_refl one)).eqSymm
-    (.eqRefl _) (.eqRefl _) (radius_bounded two one (le_refl one))
+  have h := fraction_bound (Γ := Γ) two one (le_refl (one : PTm n))
   exact distance_congr (coefficient_readback p).eqSymm (coefficient_readback q).eqSymm (.eqRefl _) (.eqRefl _)
     (GaussianApproximateInverseDistance.multiply_distance _ _ _ _ _ _
       (positive_product _ _ (GaussianCoefficientNameBounds.unit_positive p) (GaussianCoefficientNameBounds.unit_positive q))
@@ -87,7 +85,7 @@ theorem scale_factor (p A B : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
     Γ ⊢[PRAAx] ap2 scaleF p (scaleData false A B) ≐ qmul (fraction A B) (coefficient (piClock p A)) := by
   let k := piClock p A
   have hb := denominator_positive (Γ := Γ) k
-  have prod := (qmul_congr (GaussianEulerDecayFactorBounds.fraction_is_radius_point A B hB) (.eqRefl (coefficient k))).eqTrans
+  have prod := (qmul_congr (fraction_is_radius_point A B hB) (.eqRefl (coefficient k))).eqTrans
     (radius_multiply A B (two*piNumerator k) (piDenominator k) hB hb)
   exact (scale_readback p A B hB).eqTrans
     ((radius_congr (by ipra_ring) (.eqRefl (B*piDenominator k))).eqTrans prod.eqSymm)
@@ -107,7 +105,7 @@ theorem query_factor (p A B : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
 
 theorem query_lower (p A B : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
     Γ ⊢[PRAAx] lower (query p A B) A B := by
-  have ht := lower_congr (GaussianEulerDecayFactorBounds.fraction_is_radius_point A B hB).eqSymm
+  have ht := lower_congr (fraction_is_radius_point A B hB).eqSymm
     (.eqRefl _) (.eqRefl _) (fraction_lower A B A B hB hB (le_congr (.eqRefl _) (mul_comm _ _) (le_refl (A*B))))
   have h := GaussianRationalLowerBounds.product_lower _ _ _ _ _ _ hB (le_refl one) ht
     (coefficient_lower (coefficientClock p A))
@@ -120,8 +118,7 @@ theorem denominator_error (p A B : PTm n) (hB : Γ ⊢[PRAAx] le one B) (small :
   let r := sampleClock p
   let L := GaussianRadiusExponentialName.index R r
   let E := GaussianRationalPolynomialExponential.scalarSum Q L
-  have t := bound_congr (GaussianEulerDecayFactorBounds.fraction_is_radius_point A B hB).eqSymm
-    (.eqRefl _) (.eqRefl _) (radius_bounded A B hB)
+  have t := fraction_bound A B hB
   have qB : Γ ⊢[PRAAx] bounded Q (num 10*A) B :=
     bound_congr (query_factor p A B hB).eqSymm (by ipra_ring) (.eqRefl _)
       (GaussianRationalReciprocal.bounded_product_one_right hB t (coefficient_bound (coefficientClock p A)))

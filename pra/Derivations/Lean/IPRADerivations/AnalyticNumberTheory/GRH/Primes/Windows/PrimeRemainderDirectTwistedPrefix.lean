@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderDirectTwistedColumn
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderNormalizedEulerProjection
 import IPRADerivations.Core.LogicTactics
@@ -25,7 +26,7 @@ open GaussianRationalFiniteSum (sum subst_sum sum_canonical)
 open GaussianRationalRiemannRefinement (termsDistance)
 open GaussianRationalRoundedPower (distance_mul_left_one)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
-open GaussianDominantPairAlgebra (radiusPoint subst_radiusPoint radius_multiply radius_congr)
+open GaussianDominantPairAlgebra (radiusPoint subst_radiusPoint)
 open GaussianRootSchedule (binaryLength binary_length_correct)
 open RetainedCharacterColumn (characterColumn columnData)
 open RetainedCharacterColumnCancellation (relativeColumnPrecision subst_relativeColumnPrecision)
@@ -176,9 +177,8 @@ theorem direct_sampled_prefix (data : Observation) (smoothing : SmoothingData) (
   let V := sum g X x
   let R := radiusPoint one F
   have hF : Γ ⊢[PRAAx] le one F := by ipra_pos using [F, fact]
-  have inv : Γ ⊢[PRAAx] qmul R (naturalPoint F) ≐ qone := by
-    exact (radius_multiply _ _ _ _ hF (le_refl one)).eqTrans
-      ((radius_congr (one_mul F) (Common.mul_one_right F)).eqTrans (GaussianRationalTravelScaling.diagonal_point F hF))
+  have inv : Γ ⊢[PRAAx] qmul R (naturalPoint F) ≐ qone :=
+    GaussianNaturalFraction.radius_reciprocal F one hF (le_refl one)
   have eq : Γ ⊢[PRAAx] normalizedSample data smoothing x ≐ V :=
     (qmul_congr (.eqRefl R) (sampled_fold_as_euler_prefix data smoothing x hS hH hN hM hL)).eqTrans
       ((qmul_associative _ _ _).eqSymm.eqTrans ((qmul_congr inv (.eqRefl V)).eqTrans

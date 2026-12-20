@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderRationalChargeAlignment
 
 /-! Compare integer powers of the literal variable base with the exact
@@ -12,7 +13,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (bounded_radius_mono)
 open GaussianDominantPairAlgebra (radiusPoint radius_bounded radius_congr radius_multiply)
-open GaussianEulerIncompleteFactorialDenominator (radius_rescale)
+open GaussianNaturalFraction (clear_radius radius_reciprocal radius_rescale)
 open GaussianNamedDifference (difference_distance)
 open GaussianRationalDistanceOrder
   (distance_congr distance_radius_mono_den distance_symmetric distance_triangle_same norm_from_distance_same)
@@ -25,7 +26,6 @@ open GaussianRationalReciprocal (bounded_product bound_congr power power_canonic
 open GaussianRationalReconstruction (qsub_zero_right)
 open GaussianRationalRoundedPower (distance_mul_left)
 open GaussianRationalSyntheticDivision (qadd_congr qadd_sub_cancel qmul_congr qsub_congr)
-open GaussianRationalTravelScaling (inverse_radius)
 open GaussianReciprocalHorner (qmul_associative)
 open GaussianReconstructionRoots (difference_chain)
 open PrimeRemainderRationalChargeMass (gap_readback)
@@ -88,7 +88,7 @@ theorem powered_node_against_coarse_power (S Q m U V E : PTm n)
     bound_congr (.eqRefl _) (add_comm E m) (.eqRefl one)
       (norm_from_distance_same (le_refl one) (distance_radius_mono_den (le_refl one) hS near) hY)
   have cancel : Γ ⊢[PRAAx] qmul (radiusPoint one B) X ≐ G :=
-    GaussianRationalInvertibleNorm.qmul_roundtrip _ _ G (inverse_radius B one hB (le_refl one))
+    GaussianRationalInvertibleNorm.qmul_roundtrip _ _ G (radius_reciprocal B one hB (le_refl one))
       (GaussianRationalMetric.qsub_canonical _ _)
   have hG : Γ ⊢[PRAAx] distanceBounded qone z R B :=
     bound_congr cancel (one_mul R) (Common.mul_one_right B)
@@ -103,9 +103,7 @@ theorem powered_node_against_coarse_power (S Q m U V E : PTm n)
   have linear := distance_mul_left hB hS (radius_bounded Q B hB) near
   have linearLeft : Γ ⊢[PRAAx] qmul A X ≐ qmul G (radiusPoint Q one) := by
     have factor : Γ ⊢[PRAAx] qmul A C ≐ radiusPoint Q one :=
-      ((radius_multiply Q B B one hB (le_refl one)).eqTrans
-        (radius_congr (.eqRefl _) ((Common.mul_one_right B).eqTrans (one_mul B).eqSymm))).eqTrans
-          (radius_rescale Q one B (le_refl one) hB)
+      (qmul_commutative A C).eqTrans (clear_radius Q B hB)
     exact (qmul_associative A C G).eqSymm.eqTrans ((qmul_congr factor (.eqRefl G)).eqTrans (qmul_commutative _ _))
   have linearRight : Γ ⊢[PRAAx] qmul A Y ≐ T :=
     ((radius_multiply Q B m Q hB hQ).eqTrans (radius_congr (mul_comm Q m) (.eqRefl _))).eqTrans

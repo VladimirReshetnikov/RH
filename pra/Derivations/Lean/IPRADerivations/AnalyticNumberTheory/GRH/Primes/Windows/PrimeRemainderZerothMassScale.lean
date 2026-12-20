@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderZerothRateFactor
 
 /-! Put both original signed zeroth geometric suffixes on the common
@@ -12,7 +13,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderZerothMassScale
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianDominantPairAlgebra (radius_congr radius_multiply radiusPoint)
-open GaussianEulerIncompleteFactorialDenominator (radius_rescale)
+open GaussianNaturalFraction (radius_rescale)
 open GaussianRationalHorner (positive_product qmul)
 open GaussianRationalMetric (qsub)
 open GaussianRationalReciprocal (qone)
@@ -54,7 +55,7 @@ theorem normalized_gap (positive : Bool) (grid : Grid) (horizon p : PTm 1) (x : 
     (radius_multiply one (succ S) A G (Common.one_le_succ S) hG).eqTrans (radius_congr (one_mul A) (.eqRefl _))
   cases positive
   · have B_read : B = S*pw S E := by
-      simp only [B,g,S,E,primeGeometry,primeHinge,scalarAt,Bool.false_eq_true,if_false,PTm.subst_mul,PTm.subst_num,subst_ap2]
+      simp only [B,g,S,E,primeGeometry,primeHinge,scalarAt,Bool.false_eq_true,ite_false,PTm.subst_mul,PTm.subst_num,subst_ap2]
     have gap : Γ ⊢[PRAAx] G ≐ negativeGap S E := by
       rw [show G = monus A B from rfl,A_read,B_read]
       exact congrMonus ((mul_comm _ _).eqTrans (pw_succ _ _).eqSymm)
@@ -65,7 +66,7 @@ theorem normalized_gap (positive : Bool) (grid : Grid) (horizon p : PTm 1) (x : 
       exact radius_congr (mul_comm _ _) ((mul_comm _ _).eqTrans (congrMul gap (.eqRefl _)))
     exact combine.eqTrans (recode.eqTrans (radius_rescale _ _ _ (le_congr (.eqRefl _) gap hG) (Common.one_le_succ S)))
   · have B_read : B = S*U := by
-      simp only [B,g,S,E,U,primeGeometry,primeHinge,scalarAt,if_true,PTm.subst_mul,PTm.subst_succ,PTm.subst_num,subst_ap2]
+      simp only [B,g,S,E,U,primeGeometry,primeHinge,scalarAt,ite_true,PTm.subst_mul,PTm.subst_succ,PTm.subst_num,subst_ap2]
     have gap : Γ ⊢[PRAAx] G ≐ U := by
       rw [show G = monus A B from rfl,A_read,B_read]
       exact Common.monus_of_eq (succ_mul S U)

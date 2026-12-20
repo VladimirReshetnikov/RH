@@ -84,12 +84,10 @@ theorem fold_row (l a b k j : PTm n) (ha : Γ ⊢[PRAAx] le one a) (hb : Γ ⊢[
   have prod : Γ ⊢[PRAAx] Y ≐ radiusPoint (pw A j*pw B e) (pw F k) :=
     (qmul_congr scaleA scaleB).eqTrans
       ((radius_multiply _ _ _ _ (pw_one_le f j) (pw_one_le f e)).eqTrans (radius_congr (.eqRefl _) d))
-  have cn : Γ ⊢[PRAAx] naturalPoint c ≐ radiusPoint c one :=
-    GaussianNaturalFraction.natural_radius c
   have eq : Γ ⊢[PRAAx] natScale c Y ≐ radiusPoint (c*pw A j*pw B e) (pw F k) :=
-    (natScale_as_product c Y).eqTrans ((qmul_congr cn prod).eqTrans
-      ((radius_multiply _ _ _ _ (le_refl one) (pw_one_le f k)).eqTrans
-        (radius_congr (by ipra_ring) (one_mul _))))
+    (GaussianRationalNaturalScale.natScale_congr (.eqRefl c) prod).eqTrans
+      ((GaussianNaturalFraction.scaled_radius c _ _ (pw_one_le f k)).eqTrans
+        (radius_congr (by ipra_ring) (.eqRefl _)))
   exact (radius_body_at bt (pw F k) (pairT k (pairT A B)) j).eqTrans
     ((radius_congr (bt_at j k A B) (.eqRefl _)).eqTrans eq.eqSymm)
 

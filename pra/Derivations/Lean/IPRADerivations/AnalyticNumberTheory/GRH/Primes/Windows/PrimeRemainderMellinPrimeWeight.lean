@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderMellinDirichletPrefix
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderEulerWeightReadback
-import IPRADerivations.Analysis.Euler.Integration.Decay.Damping.GaussianEulerWeightedHalfDecay
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 
 /-! The arithmetic coefficient of the finite Mellin Dirichlet atom
 is the original sampled twisted Mangoldt weight used in the Euler code. -/
@@ -15,10 +15,10 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (Lam)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (wt)
-open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_multiply radius_congr radius_represents)
-open GaussianEulerWeightedHalfDecay (radius_embedding radius_rescale)
-open GaussianRationalHorner (qmul canonical_unique ofGaussian_canonical represents_congr)
-open GaussianRationalNaturalScale (naturalPoint natural_point_represents)
+open GaussianDominantPairAlgebra (radiusPoint radius_congr)
+open GaussianNaturalFraction (natural_radius radius_embedding radius_rescale radius_scale_left)
+open GaussianRationalHorner (qmul)
+open GaussianRationalNaturalScale (naturalPoint)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open PrimeRemainderEulerWeightReadback (mangoldt_at_factorial)
 open PrimeRemainderGeometricHinge (arithmeticCoefficient)
@@ -39,19 +39,6 @@ private theorem arithmetic_at (s : SmoothingData) (i x : PTm n) :
     PTm.subst_mul,PTm.subst_monus,PTm.subst_add,subst_ap2,subst_eqb,subst_pairT,
     Syn.subst_var,Syn.subst_subst,PTm.subst_succ,PTm.subst_zero,
     Matrix.cons_val_zero,Matrix.cons_val_one]
-
-private theorem natural_radius (k : PTm n) : Γ ⊢[PRAAx] radiusPoint k one ≐ naturalPoint k := by
-  have side : Γ ⊢[PRAAx] GaussianRootAlgebra.equal (ComplexLogarithmRemainder.scale k ComplexLogarithmRemainder.oneCode)
-      (radiusNumerator k) := by
-    apply GaussianRootAlgebra.equal_of_values <;>
-      simp only [radiusNumerator, GaussianRootAlgebra.re_scale, GaussianRootAlgebra.im_scale,
-        GaussianRootAlgebra.re_one, GaussianRootAlgebra.im_one,
-        ComplexLogarithmRemainder.eval_re_code, ComplexLogarithmRemainder.eval_im_code, ZT.toZ_ofNat]
-    all_goals try ipra_simps
-    all_goals ring
-  exact canonical_unique _ _ _ one (ofGaussian_canonical _ _ (le_refl _)) (ofGaussian_canonical _ _ (le_refl _))
-    (le_refl _) (radius_represents k one (le_refl _))
-    (represents_congr (.eqRefl _) side (.eqRefl _) (natural_point_represents k))
 
 /-- Remove the source factorial at a positive original prime index
 and read the exact original Euler sampled Mangoldt coefficient. -/
@@ -83,8 +70,6 @@ theorem normalized_prime_at_euler_clock (s : SmoothingData) (l i x : PTm n)
     (radius_congr clear (mul_comm (fact K) F)).eqTrans (radius_rescale _ _ (fact K) hF hK)
   have sample : Γ ⊢[PRAAx] radiusPoint A F ≐ logWeight l i :=
     (radius_embedding A F hF).eqSymm.eqTrans (mangoldt_at_factorial l i L hL)
-  have prod : Γ ⊢[PRAAx] qmul (radiusPoint C one) (radiusPoint A F) ≐ radiusPoint (C*A) F :=
-    (radius_multiply C one A F (le_refl _) hF).eqTrans (radius_congr (.eqRefl _) (one_mul _))
-  exact first.eqTrans (prod.eqSymm.eqTrans (qmul_congr (natural_radius C) sample))
+  exact first.eqTrans ((radius_scale_left C A F hF).eqSymm.eqTrans (qmul_congr (natural_radius C).eqSymm sample))
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderMellinPrimeWeight

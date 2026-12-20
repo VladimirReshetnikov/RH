@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRadiusLowerBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.CenteredGeometricPrimeNormalizedMoment
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.SignedGammaMomentDirection
@@ -26,7 +27,7 @@ open GammaEulerMesh (factorial_positive)
 open GaussianBarnesCanonicalFactorApartness (power_lower)
 open GaussianDominantPairAlgebra (radiusPoint radius_bounded radius_congr radius_multiply
   radius_power)
-open GaussianEulerIncompleteFactorialDenominator (radius_rescale)
+open GaussianNaturalFraction (radius_rescale radius_scale_left)
 open GaussianInverseBinomialRows (negative_product)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric)
 open GaussianRationalHorner (qmul)
@@ -161,8 +162,7 @@ theorem cubic_weight_readback (p m U V S A K r : PTm n)
   let v := power r K
   have hD : Γ ⊢[PRAAx] le one D := by ipra_pos [hV, hS] using [D]
   have column (i : PTm n) : Γ ⊢[PRAAx] qmul f (radiusPoint i one) ≐ radiusPoint (X*i) one :=
-    (radius_multiply X one i one (le_refl one) (le_refl one)).eqTrans
-      (radius_congr (.eqRefl _) (one_mul one))
+    radius_scale_left X i one (le_refl one)
   have diff : Γ ⊢[PRAAx] qsub (radiusPoint (X*p) one) (radiusPoint (X*m) one) ≐ qmul f d :=
     (qsub_congr (column p).eqSymm (column m).eqSymm).eqTrans
       (GaussianRationalRoundedPower.multiplication_difference f (radiusPoint p one) (radiusPoint m one))

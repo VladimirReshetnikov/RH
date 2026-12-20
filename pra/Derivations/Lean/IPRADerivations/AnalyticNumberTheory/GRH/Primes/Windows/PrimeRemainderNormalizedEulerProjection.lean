@@ -1,5 +1,5 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderSignedEulerPrefix
-import IPRADerivations.Analysis.RationalArithmetic.Directions.GaussianRationalTravelScaling
 import IPRADerivations.Analysis.Polynomials.RootFinding.Adequacy.GaussianRootAdequacySchedule
 
 /-! Normalize the signed Euler projection before paying its approximation
@@ -22,7 +22,7 @@ open GaussianRationalFiniteSum (sum sum_canonical)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalRoundedPower (distance_mul_left)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
-open GaussianDominantPairAlgebra (radiusPoint radius_congr radius_multiply radius_bounded)
+open GaussianDominantPairAlgebra (radiusPoint radius_bounded)
 open GaussianRootSchedule (binaryLength binary_length_correct)
 open GaussianCoefficientNameBounds (unit_positive)
 open StandardGaussianFiniteFolds (naturalPoint)
@@ -45,10 +45,8 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 private theorem reciprocal_cancel (u z : PTm n) (hu : Γ ⊢[PRAAx] le one u)
     (hz : Γ ⊢[PRAAx] GaussianRationalHorner.canonical z) :
     Γ ⊢[PRAAx] qmul (radiusPoint one u) (qmul (naturalPoint u) z) ≐ z := by
-  have inv : Γ ⊢[PRAAx] qmul (radiusPoint one u) (naturalPoint u) ≐ qone := by
-    exact (radius_multiply _ _ _ _ hu (le_refl one)).eqTrans
-      ((radius_congr (one_mul u) (Common.mul_one_right u)).eqTrans
-        (GaussianRationalTravelScaling.diagonal_point u hu))
+  have inv : Γ ⊢[PRAAx] qmul (radiusPoint one u) (naturalPoint u) ≐ qone :=
+    GaussianNaturalFraction.radius_reciprocal u one hu (le_refl one)
   exact (qmul_associative _ _ _).eqSymm.eqTrans
     ((qmul_congr inv (.eqRefl _)).eqTrans ((qmul_commutative _ _).eqTrans (qmul_one_right z hz)))
 

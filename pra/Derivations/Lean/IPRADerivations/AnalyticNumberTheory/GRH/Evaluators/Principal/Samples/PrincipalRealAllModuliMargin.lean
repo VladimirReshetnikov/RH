@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Samples.PrincipalRealLeftMargin
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Samples.PrincipalRealAllModuliFloor
 
 /-! The original real principal comparator has magnitude at least
@@ -12,16 +13,11 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianDominantPairAlgebra (radiusPoint radius_congr radius_multiply)
-open GaussianEulerIncompleteFactorialDenominator (radius_rescale)
-open GaussianRationalHorner (positive_product)
-open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalLowerBounds (lower)
-open PrincipalTaylorPoleCorrection (mean boundaryValue)
+open PrincipalTaylorPoleCorrection (mean)
 open PrincipalTaylorSharedObservation (rawCorrected)
 open QuarticTaylorCoefficientProgram (anchor)
 open RetainedLocalEvaluatorAgreement (centeredQuery)
-open ComplexQuarticVariation (weightedPhase)
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- Signed lower bound at any finite modulus-aligned cutoff satisfying
@@ -35,26 +31,14 @@ theorem raw_lower (J q L K p a b tp tn den : PTm n) (hq : Γ ⊢[PRAAx] le one q
     Γ ⊢[PRAAx] lower (rawCorrected H q K p a b tp tn den (anchor J) (centeredQuery J a b tp tn den))
       one (num 4*q*q*q) := by
   intro H
-  let D := unit K
-  let V := rootWeight K a b H
-  let s := weightedPhase K p a b tp tn den H
-  let r := phi q*L*V
   have hb := le_trans ha hab
-  have hp := unit_positive (Γ := Γ) K
-  have wei := PrincipalRealAxisHead.real_weight K p a b tp tn den H hd real
-  have inner := (qmul_congr (.eqRefl (radiusPoint H one)) wei).eqTrans
-    ((radius_multiply H one V D (le_refl one) hp).eqTrans (radius_congr (.eqRefl _) (one_mul _)))
-  have reduce : Γ ⊢[PRAAx] boundaryValue q H s ≐ radiusPoint r D :=
-    (qmul_congr (.eqRefl (mean q)) inner).eqTrans ((radius_multiply (phi q) q (H*V) D hq hp).eqTrans
-      ((radius_congr (by dsimp only [r,H]; ipra_ring) (mul_comm q D)).eqTrans (radius_rescale r D q hp hq)))
-  have edge := reduce.eqTrans ((radius_rescale r D b hp hb).eqSymm.eqTrans
-    (radius_congr (by dsimp only [r]; ipra_ring : Γ ⊢[PRAAx] r*b ≐ b*phi q*L*V) (mul_comm D b)))
+  have edge := PrincipalRealLeftMargin.aligned_boundary q L K p a b tp tn den (phi q) hq hb hd real (.eqRefl (mean q))
   have signed := PrincipalRealAllModuliFloor.numerator q K a b L hq ha hab half hL clock weight
-  have hR := positive_product _ _ (positive_product _ _ (positive_product _ _ (Common.one_le_succ (num 3)) hq) hq) hq
-  apply PrincipalRealLeftMargin.of_numerator J H q K p a b tp tn den _ _ hq hb hd hR real hab _ edge
+  apply PrincipalRealLeftMargin.of_numerator J H q K p a b tp tn den _ (num 4*q*q*q)
+    hq hb hd (by ipra_pos) real hab _ edge
   ipra_le sl signed using
-    try dsimp only [H,V,PrincipalRealSieveTransfer.boundary,PrincipalRealSieveTransfer.weightedMass] at *
-    try ipra_simps
+    dsimp only [H,PrincipalRealSieveTransfer.boundary,PrincipalRealSieveTransfer.weightedMass] at *
+    ipra_simps
     ring
 
 /-- Every literal original principal report comparator on the real

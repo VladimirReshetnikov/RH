@@ -1,4 +1,4 @@
-import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRadiusBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Samples.PrincipalRealLeftPrefix
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Samples.PrincipalRealAxisMargin
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.EulerProduct
@@ -14,8 +14,8 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open ComplexLogarithmRemainder (normSq normSq_eval eval_re_code eval_im_code)
 open GaussianRootAlgebra (re_sub im_sub re_add im_add re_mul im_mul)
-open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_one radius_congr radius_multiply radius_represents)
-open GaussianNaturalFraction (radius_rescale)
+open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_congr radius_represents)
+open GaussianRadiusBounds (radius_cross)
 open GaussianRationalHorner (qadd qmul qadd_canonical qadd_represents qmul_represents)
 open GaussianRationalMetric (qsub qsub_represents)
 open GaussianRationalSyntheticDivision (qone qadd_congr qmul_congr qsub_congr qadd_sub_cancel)
@@ -41,8 +41,7 @@ private theorem real_factor (J a b tp tn den : PTm n) (hb : Γ ⊢[PRAAx] le one
     (QuarticTaylorBudgets.anchor_positive (Γ := Γ) J) (.eqRefl _)).eqTrans
       (PrincipalRealAxisMargin.real_coordinate a b tp tn den hb hd real)
   have oneAt : Γ ⊢[PRAAx] qone ≐ radiusPoint b b :=
-    (radius_one (Γ := Γ)).eqSymm.eqTrans ((radius_rescale one one b (le_refl one) hb).eqSymm.eqTrans
-      (radius_congr (one_mul b) (one_mul b)))
+    (GaussianNaturalFraction.diagonal_point b hb).eqSymm
   exact (qadd_sub_cancel qone F (qadd_canonical _ _)).eqSymm.eqTrans
     (qsub_congr ((qadd_commutative qone F).eqTrans read) oneAt)
 
@@ -99,6 +98,17 @@ theorem of_numerator (J H q K p a b tp tn den C R : PTm n)
   exact lower_congr read.eqSymm (.eqRefl _) (.eqRefl _) (lower_from_representation _ U (b*D) one R hbd
     hR ur (by ipra_le! with [Common.mul_le_mul margin margin, norm]))
 
+/-- At a multiple of the modulus the density denominator cancels.
+Express the remaining term over the denominator used in the lower bound. -/
+theorem aligned_boundary (q L K p a b tp tn den C : PTm n)
+    (hq : Γ ⊢[PRAAx] le one q) (hb : Γ ⊢[PRAAx] le one b) (hd : Γ ⊢[PRAAx] le one den)
+    (real : Γ ⊢[PRAAx] tp ≐ tn) (density : Γ ⊢[PRAAx] mean q ≐ radiusPoint C q) :
+    Γ ⊢[PRAAx] boundaryValue q (q*L) (weightedPhase K p a b tp tn den (q*L)) ≐
+      radiusPoint (b*C*L*rootWeight K a b (q*L)) (b*unit K) := by
+  refine (PrincipalRealAxisMargin.real_boundary q (q*L) K p a b tp tn den C hq hd real density).eqTrans ?_
+  refine radius_cross (by ipra_pos) (by ipra_pos) ?_
+  ipra_ring
+
 /-- At any finite positive cutoff with rounding budget 32 H² ≤ 2ᴷ,
 the original corrected Gaussian observation has magnitude at least
 1/32 throughout the real interval [1/16,1]. -/
@@ -113,19 +123,15 @@ theorem raw_lower (J H K p a b tp tn den : PTm n)
   let M := mass one K a b H
   let V := rootWeight K a b H
   let r := radiusPoint (b*H*V) (b*D)
-  have hp : Γ ⊢[PRAAx] le one D := by ipra_pos
   have pref := PrincipalRealLeftPrefix.boundary_mass K a b H ha left hH
   have area : Γ ⊢[PRAAx] le (num 32*(c*M)+b*D) (num 32*(b*H*V)) := by
     dsimp only [c,M,D,V]
     ipra_le 32*sl pref + 2*𝔞 (unit K)*sl right + 𝔞 b*sl clock
-  have wei := PrincipalRealAxisHead.real_weight K p a b tp tn den H hd real
-  have inner := (qmul_congr (.eqRefl (radiusPoint H one)) wei).eqTrans
-    ((radius_multiply H one V D (le_refl one) hp).eqTrans (radius_congr (.eqRefl _) (one_mul D)))
   have dens : Γ ⊢[PRAAx] mean one ≐ radiusPoint one one := radius_congr EulerProduct.phi_one (.eqRefl _)
-  have edge : Γ ⊢[PRAAx] boundaryValue one H (weightedPhase K p a b tp tn den H) ≐ r :=
-    (qmul_congr dens inner).eqTrans ((radius_multiply one one (H*V) D (le_refl one) hp).eqTrans
-      ((radius_congr (one_mul _) (one_mul _)).eqTrans ((radius_rescale (H*V) D b hp hb).eqSymm.eqTrans
-        (radius_congr (by ipra_ring) (mul_comm D b)))))
+  have edge : Γ ⊢[PRAAx] boundaryValue one H (weightedPhase K p a b tp tn den H) ≐ r := by
+    refine (PrincipalRealAxisMargin.real_boundary one H K p a b tp tn den one (le_refl one) hd real dens).eqTrans ?_
+    refine radius_cross (by ipra_pos) (by ipra_pos) ?_
+    ipra_ring
   exact of_numerator J H one K p a b tp tn den _ (num 32) (le_refl one) hb hd (by ipra_pos) real left area edge
 
 /-- Strict left-of-one abscissas admit b≥2. The original raw clock

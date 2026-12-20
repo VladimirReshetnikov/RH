@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderRationalEntryRoot
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderEulerWeightReadback
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderVariableFiniteEuler
@@ -17,26 +18,23 @@ open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (wt)
 open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (Lam)
 open ComplexQuarticVariation (weight)
 open GammaEulerMesh (factorial_positive factorial_quotient)
-open GaussianDominantPairAlgebra (radiusPoint radius_congr radius_multiply radius_represents)
+open GaussianDominantPairAlgebra (radiusPoint radius_congr radius_multiply)
 open GaussianEulerBetaPrimitivePascal (right_product_difference)
-open GaussianEulerIncompleteFactorialDenominator (radius_add_same radius_rescale)
-open GaussianEuclideanDistanceName (fraction_represents)
+open GaussianNaturalFraction (diagonal_point radius_add_same radius_embedding radius_rescale radius_scale_left)
 open GaussianNameArithmetic (product_distance)
 open GaussianNamedDifference (difference_distance)
 open GaussianRationalDistanceOrder (distance_congr distance_triangle_same)
-open GaussianRationalHorner (canonical canonical_unique ofGaussian_canonical positive_product qadd qmul)
+open GaussianRationalHorner (canonical ofGaussian_canonical positive_product qadd qmul)
 open GaussianRationalMetric (bounded distanceBounded qsub)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalReciprocal (qone)
 open GaussianRationalRoundedPower (distance_mul_left_one)
 open GaussianRationalSyntheticDivision (qadd_sub_cancel qmul_congr qsub_congr)
-open GaussianRationalTravelScaling (diagonal_point)
 open GaussianReciprocalHorner (qmul_associative qmul_one_right)
 open PrimeRemainderEulerWeightReadback (mangoldt_at_factorial)
 open PrimeRemainderHarmonicBound (twistedResidue)
 open PrimeRemainderRationalEntryRoot (sampledEntry)
 open PrimeRemainderVariableFiniteEuler (entryWeight)
-open RationalGaussianEmbedding (embed_canonical embed_from_representation)
 open RetainedEulerWeightedProduct (logWeight)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -110,11 +108,8 @@ theorem cleared_entry (d q N L l K b m t : PTm n)
       (radius_congr product ((Common.mul_one_right D).eqTrans (mul_comm H F)))).eqTrans
         (radius_rescale (B*W) F H hF hH)
   have cleared : Γ ⊢[PRAAx] S ≐ logWeight l t :=
-    (canonical_unique _ _ _ F (ofGaussian_canonical _ _ hF) (embed_canonical _) hF
-      (radius_represents W F hF) (embed_from_representation _ _ _ (fraction_represents W F hF))).eqTrans
-        (mangoldt_at_factorial l t L hL)
-  have right : Γ ⊢[PRAAx] qmul A S ≐ radiusPoint (B*W) F :=
-    (radius_multiply B one W F (le_refl one) hF).eqTrans (radius_congr (.eqRefl _) (one_mul F))
+    (radius_embedding W F hF).eqSymm.eqTrans (mangoldt_at_factorial l t L hL)
+  have right := radius_scale_left B W F hF
   exact (qmul_associative T Z R).eqSymm.eqTrans ((qmul_congr (left.eqTrans right.eqSymm) (.eqRefl R)).eqTrans
     ((qmul_associative A S R).eqTrans (qmul_congr (.eqRefl A) (qmul_congr cleared (.eqRefl R)))))
 

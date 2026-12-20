@@ -25,16 +25,14 @@ open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianRationalHorner (qzero represents_congr)
 open GaussianRationalMetric (qsub bounded)
 open GaussianRationalReciprocal (bound_congr bounded_difference_one)
-open GaussianRationalSyntheticDivision (qsub_congr qadd_congr qmul_congr)
+open GaussianRationalSyntheticDivision (qsub_congr qadd_congr)
 open GaussianRationalFiniteSum (sum)
 open GaussianRationalQuadratureDifference (differenceBody difference_body_at finite_sum_difference)
 open GaussianRationalRiemannRefinement (constantBody constant_entry constant_sum)
-open GaussianRationalNaturalScale (natScale_as_product)
 open GaussianRootAlgebra (equal equal_of_values)
 open GaussianCoefficientNormOrder (qsub_self)
 open GaussianCoefficientNameBounds (bounded_radius_mono_one)
-open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_congr radius_represents radius_bounded
-  radius_multiply)
+open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_congr radius_represents radius_bounded)
 open GaussianNaturalFraction (radius_add_same radius_rescale)
 open RawExponentTableProgram (totientT)
 open PrincipalTaylorCommonHead (unitSample unitTable unit_entry)
@@ -177,15 +175,12 @@ theorem centered_entry (q i : PTm n) (hi : Γ ⊢[PRAAx] lt i q) :
   simp only [row_body_at,constant_entry] at e
   exact r.eqTrans (e.eqTrans (qsub_congr (unit_entry q i hi) (.eqRefl _)))
 
-theorem natural_radius (a : PTm n) : Γ ⊢[PRAAx] GaussianRationalNaturalScale.naturalPoint a ≐ radiusPoint a one :=
-  GaussianNaturalFraction.natural_radius a
+export GaussianNaturalFraction (natural_radius)
 
 private theorem density_sum (q : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
-    Γ ⊢[PRAAx] sum constantBody q (mean q) ≐ radiusPoint (totientT q) one := by
-  let U := totientT q
-  exact (constant_sum (mean q) q).eqTrans ((natScale_as_product q (mean q)).eqTrans
-    ((qmul_congr (natural_radius q) (.eqRefl _)).eqTrans ((radius_multiply q one U q (le_refl one) hq).eqTrans
-      ((radius_congr (mul_comm q U) (.eqRefl _)).eqTrans (radius_rescale U one q (le_refl one) hq)))))
+    Γ ⊢[PRAAx] sum constantBody q (mean q) ≐ radiusPoint (totientT q) one :=
+  (constant_sum (mean q) q).eqTrans ((GaussianNaturalFraction.natScale_at_radius q (mean q)).eqTrans
+    (GaussianNaturalFraction.clear_radius (totientT q) q hq))
 
 /-- The actual centered table sums to the canonical zero code. -/
 theorem centered_cycle_zero (q : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
@@ -226,10 +221,7 @@ private theorem centered_partial_read (q m : PTm n) (hq : Γ ⊢[PRAAx] le one q
   have count : Γ ⊢[PRAAx] sum rowBody m (unitTable q) ≐ radiusPoint (q*bitCount q m) q := by
     ipra_rw [c0, ← radius_rescale (bitCount q m) one q (le_refl one) hq, mul_comm (bitCount q m) q, one_mul q]
   have density : Γ ⊢[PRAAx] sum constantBody m (mean q) ≐ radiusPoint (m*totientT q) q :=
-    (constant_sum (mean q) m).eqTrans ((natScale_as_product m (mean q)).eqTrans
-      ((qmul_congr (natural_radius m) (.eqRefl _)).eqTrans
-        ((radius_multiply m one (totientT q) q (le_refl one) hq).eqTrans
-          (radius_congr (.eqRefl _) (one_mul _)))))
+    (constant_sum (mean q) m).eqTrans (GaussianNaturalFraction.scaled_radius m (totientT q) q hq)
   ipra_rw [fold, finite_sum_difference rowBody constantBody m (unitTable q) (mean q), count, density]
 
 private theorem centered_partial_cap (q m : PTm n) (hq : Γ ⊢[PRAAx] le one q)

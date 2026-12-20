@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderRationalEntryResidue
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderRationalFold
 
@@ -11,10 +12,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderRationalEntryFa
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianDominantPairAlgebra (radiusPoint radius_congr radius_multiply radius_power radius_represents)
-open GaussianEuclideanDistanceName (fraction_represents)
-open GaussianEulerIncompleteFactorialDenominator (radius_rescale)
-open GaussianRationalHorner (canonical_unique ofGaussian_canonical qmul)
+open GaussianDominantPairAlgebra (radiusPoint radius_congr radius_multiply radius_power)
+open GaussianNaturalFraction (radius_embedding radius_rescale radius_scale_left)
+open GaussianRationalHorner (qmul)
 open GaussianRationalMetric (qsub)
 open GaussianRationalPowerAlgebra (commute_nested power_product qmul_commutative qmul_shuffle)
 open GaussianRationalReciprocal (power powerF)
@@ -22,13 +22,12 @@ open GaussianRationalRoundedPower (multiplication_difference)
 open GaussianRationalSyntheticDivision (qmul_congr qsub_congr)
 open GaussianReciprocalHorner (qmul_associative)
 open PrimeRemainderGeometricHinge
-  (arithmeticCoefficient crossing packedGrid packedPrimeHinge primeHinge primeRemainderHinge)
+  (arithmeticCoefficient crossing packedGrid primeHinge primeRemainderHinge)
 open PrimeRemainderHarmonicBound (SmoothingData)
 open PrimeRemainderNegativeEntry (negativeFactor)
 open PrimeRemainderRationalFold (entryValue)
 open PrimeRemainderRationalHinge (originalHinge)
 open PrimeRemainderRationalTerminal (columnEntry)
-open RationalGaussianEmbedding (embed_canonical embed_from_representation)
 open SignedGammaWindowSelection (Grid)
 open SignedGammaWindowSelection.Grid (scalarAt)
 
@@ -43,12 +42,8 @@ private theorem negative_factor_product (j S A t : PTm n) :
   let C := t*pw U j
   have hV : Γ ⊢[PRAAx] le one V := pw_one_le (Common.one_le_succ S) A
   have hW : Γ ⊢[PRAAx] le one W := pw_one_le hV j
-  have read : Γ ⊢[PRAAx] negativeFactor j S A t ≐ radiusPoint C W :=
-    canonical_unique _ _ _ W (embed_canonical _) (ofGaussian_canonical _ _ hW) hW
-      (embed_from_representation _ _ _ (fraction_represents C W hW)) (radius_represents C W hW)
   exact (qmul_congr (.eqRefl _) (radius_power U V j hV)).eqTrans
-    ((radius_multiply t one (pw U j) W (le_refl one) hW).eqTrans
-      ((radius_congr (.eqRefl _) (one_mul W)).eqTrans read.eqSymm))
+    ((radius_scale_left t (pw U j) W hW).eqTrans (radius_embedding C W hW).eqSymm)
 
 /-- Both actual terminal-free literal entries factor through the same
 arithmetic coefficient and the same positive node power. -/
@@ -93,8 +88,7 @@ theorem literal_entry_factorization (grid : Grid) (horizon U V : PTm 1) (data : 
       (power (radiusPoint (u*scalarAt h.smallBase y) (v*scalarAt h.largeBase y)) j) ≐ _
     rw [high,low]
     have factor : Γ ⊢[PRAAx] radiusPoint (cn*t) one ≐ qmul C s :=
-      ((radius_multiply cn one t one (le_refl one) (le_refl one)).eqTrans
-        (radius_congr (.eqRefl _) (one_mul one))).eqSymm
+      (radius_scale_left cn t one (le_refl one)).eqSymm
     have readPower := (congrAp2 powerF (.eqRefl j) negRate).eqTrans
       ((power_product w B j).eqTrans (qmul_commutative W Z))
     exact (qmul_congr factor readPower).eqTrans ((qmul_shuffle C s Z W).eqTrans

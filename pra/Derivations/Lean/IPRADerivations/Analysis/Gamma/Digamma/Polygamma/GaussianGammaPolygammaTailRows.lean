@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.Analysis.Trigonometry.SineProducts.Bounds.GaussianSineReflectionLower
 import IPRADerivations.Analysis.Polynomials.RootFinding.DominantTerms.DirectionSelection.GaussianDominantPairAlgebra
 import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianRationalInvertibleNorm
@@ -16,7 +17,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianGammaPolygammaTailRows
 
 open_ipra
 open ComplexLogarithmRemainder (scale oneCode normSq)
-open GaussianDominantPairAlgebra (radiusPoint radius_power radius_bounded radius_multiply radius_congr)
+open GaussianDominantPairAlgebra (radiusPoint radius_power radius_bounded radius_congr)
 open GaussianGammaEulerHeadLower (translated)
 open GaussianRationalHorner (ofGaussian ofGaussian_represents positive_product qmul)
 open GaussianRationalLowerBounds (lower lower_from_representation inverse_bound)
@@ -93,21 +94,8 @@ theorem term_factor (z B j m : PTm n) : Γ ⊢[PRAAx] term z B j m ≐ qmul (wei
   let u : PTm n := radiusPoint two one
   let v : PTm n := radiusPoint one two
   have h2 : Γ ⊢[PRAAx] le one (two : PTm n) := le_succ_self one
-  have oneCodeEq : Γ ⊢[PRAAx] GaussianRootAlgebra.equal (GaussianDominantPairAlgebra.radiusNumerator two) (scale two oneCode) := by
-    apply GaussianRootAlgebra.equal_of_values <;>
-      simp only [GaussianDominantPairAlgebra.radiusNumerator,ComplexLogarithmRemainder.eval_re_code,
-        ComplexLogarithmRemainder.eval_im_code,GaussianRootAlgebra.re_scale,GaussianRootAlgebra.im_scale,
-        GaussianRootAlgebra.re_one,GaussianRootAlgebra.im_one,ZT.toZ_ofNat] <;> ipra_simps <;> ring
-  have twoOverTwo : Γ ⊢[PRAAx] radiusPoint two two ≐ GaussianRationalReciprocal.qone :=
-    GaussianRationalHorner.canonical_unique _ _ _ two
-      (GaussianRationalHorner.ofGaussian_canonical _ _ h2)
-      (GaussianRationalHorner.ofGaussian_canonical _ _ (le_refl one)) h2
-      (GaussianRationalHorner.represents_congr (.eqRefl _) oneCodeEq (.eqRefl _)
-        (GaussianDominantPairAlgebra.radius_represents _ _ h2))
-      (GaussianRationalReciprocal.qone_represents_scaled two)
   have unitLaw : Γ ⊢[PRAAx] qmul u v ≐ GaussianRationalReciprocal.qone :=
-    (radius_multiply two one one two (le_refl one) h2).eqTrans
-      ((radius_congr (by ipra_ring) (one_mul two)).eqTrans twoOverTwo)
+    GaussianNaturalFraction.radius_reciprocal one two (le_refl one) h2
   have e := GaussianRationalInvertibleNorm.qmul_roundtrip u v inv unitLaw
     (GaussianRationalReciprocal.reciprocal_canonical (argument z B j))
   have scale : Γ ⊢[PRAAx] power u m ≐ weight m := (radius_power two one m (le_refl one)).eqTrans
