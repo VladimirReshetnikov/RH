@@ -5,7 +5,7 @@ import IPRADerivations.Core.InductTactics
 /-!
 # Goal-abstracted bounded induction and bounded decidability tactics
 
-This zero-fan-out leaf tactic module automates `Foundations/BoundedSyntax` and
+This tactic module automates `Foundations/BoundedSyntax` and
 `Foundations/BoundedSyntaxInduction` by synthesizing `BFm` representations and
 matching `formula A = P` automatically:
 
@@ -16,6 +16,8 @@ matching `formula A = P` automatically:
   through base and step subgoals (compatible with `ipra_step [ih]`);
 * `ipra_binduct_upto N (A)? (using [l₁, …])?`: bounded counterpart up to `N`, compatible
   with `ipra_step [ih, hlt]`;
+* `ipra_binduct_all` uses the body of a universal goal as the bounded invariant,
+  leaving its base and step with the substitutions intact.
 * `ipra_bounded P (x y) as code spec` derives the bounded syntax and
   its interpretation theorem directly from a named object formula.
 * `ipra_bdec (A)? (using [l₁, …])?`: close `Γ ⊢[PRAAx] φ ⋎ neg φ` by synthesizing
@@ -38,6 +40,15 @@ open scoped Fm
 
 /-! ## Kernel Helper Theorems -/
 
+/-- Prove a universal closure from a bounded code for its body. -/
+theorem binduct_all_of_eq {n : ℕ} {Γ : List (Fm PTm n)} (A : BFm (n + 1)) (P : Fm PTm (n + 1))
+    (hF : formula A = P)
+    (base : Γ ⊢[PRAAx] P.subst (Syn.inst zero))
+    (step : P :: Γ.map Fm.shift ⊢[PRAAx] P.subst (Syn.repl (succ (Syn.var 0)))) :
+    Γ ⊢[PRAAx] .all P := by
+  subst P
+  exact BoundedSyntaxInduction.induction A base step
+
 /-- Goal-matched unbounded bounded-formula induction. -/
 theorem binduct_of_eq {n : ℕ} {Γ : List (Fm PTm n)} (N : PTm n) (A : BFm (n + 1)) (P : Fm PTm (n + 1))
     (hF : formula A = P) {target : Fm PTm n} (heq : P.subst (Syn.inst N) = target)
@@ -45,8 +56,7 @@ theorem binduct_of_eq {n : ℕ} {Γ : List (Fm PTm n)} (N : PTm n) (A : BFm (n +
     (step : P :: Γ.map Fm.shift ⊢[PRAAx] P.subst (Syn.repl (succ (Syn.var 0)))) :
     Γ ⊢[PRAAx] target := by
   subst target
-  subst P
-  exact (BoundedSyntaxInduction.induction A base step).allE N
+  exact (binduct_all_of_eq A P hF base step).allE N
 
 /-- Goal-matched bounded induction up to `N`. -/
 theorem binduct_upto_of_eq {n : ℕ} {Γ : List (Fm PTm n)} (N : PTm n) (A : BFm (n + 1)) (P : Fm PTm (n + 1))
@@ -483,7 +493,7 @@ private def getFinArity? (e : Expr) : MetaM (Option Expr) := do
 mutual
 
 private partial def unshiftTm? (k k1 : Expr) (e : Expr) : MetaM (Option Expr) := do
-  let e ← instantiateMVars e
+  let e := (← instantiateMVars e).headBeta
   if e.isAppOfArity ``LeanProofs.ConciseIPRA.Syn.shift 4 then
     let x := e.getAppArgs[3]!
     if let some kx ← getPTmArity? x then
@@ -892,6 +902,34 @@ private def proveInstEqMVar (goal : MVarId) (eqTy : Expr)
 
 /-! ### Tactic Runners -/
 
+private def boundedCode (goal : MVarId) (n phi : Expr) (bfmTerm? : Option Term)
+    (userLs : Array (TSyntax ``Lean.Parser.Tactic.simpLemma)) (tacticName : String) :
+    TacticM (Expr × Expr) := do
+  let (bfmExpr, unfoldedDefs) ← match bfmTerm? with
+    | some t =>
+      let bfmTy := mkApp (mkConst ``LeanProofs.IPRA.Foundations.BoundedSyntax.BFm) n
+      let e ← goal.withContext (elabTermEnsuringType t bfmTy)
+      pure (e, (#[] : Array Name))
+    | none =>
+      goal.withContext ((synthBFm n phi).run #[])
+  let hFEqExpr ← goal.withContext do
+    let formulaA ← mkAppOptM ``LeanProofs.IPRA.Foundations.BoundedSyntax.formula #[some n, some bfmExpr]
+    let eqTy ← mkEq formulaA phi
+    proveFormulaEqMVar goal eqTy unfoldedDefs userLs tacticName
+  return (bfmExpr, hFEqExpr)
+
+/-- Prove a goal `Γ ⊢[PRAAx] .all P` by induction on the bound variable.
+The body `P` must be bounded. Both subgoals retain the original body and substitutions. -/
+elab "ipra_binduct_all" : tactic => withMainContext do
+  let goal ← getMainGoal
+  let (n, Γ, target) ← parsePrfGoal goal
+  unless target.isAppOf ``LeanProofs.ConciseIPRA.Fm.all do
+    throwError "ipra_binduct_all: expected a universal goal, got `{target}`"
+  let P := target.appArg!
+  let (A, hF) ← boundedCode goal (← mkAdd1 n) P none #[] "ipra_binduct_all"
+  let rule ← mkAppOptM ``binduct_all_of_eq #[some n, some Γ, some A, some P, some hF]
+  replaceMainGoal (← goal.apply rule)
+
 def runAutoBInduct (bounded : Bool) (nTerm : Term) (bfmTerm? : Option Term)
     (userLs : Array (TSyntax ``Lean.Parser.Tactic.simpLemma)) : TacticM Unit := do
   let tacticName := if bounded then "ipra_binduct_upto" else "ipra_binduct"
@@ -906,17 +944,7 @@ def runAutoBInduct (bounded : Bool) (nTerm : Term) (bfmTerm? : Option Term)
   if !found then
     throwError "{tacticName}: target term `{targetN}` does not occur in goal `{goalFm}`"
   let n1 ← goal.withContext (mkAdd1 n)
-  let (bfmExpr, unfoldedDefs) ← match bfmTerm? with
-    | some t =>
-      let bfmTy := mkApp (mkConst ``LeanProofs.IPRA.Foundations.BoundedSyntax.BFm) n1
-      let e ← goal.withContext (elabTermEnsuringType t bfmTy)
-      pure (e, (#[] : Array Name))
-    | none =>
-      goal.withContext ((synthBFm n1 P).run #[])
-  let hFEqExpr ← goal.withContext do
-    let formulaA ← mkAppOptM ``LeanProofs.IPRA.Foundations.BoundedSyntax.formula #[some n1, some bfmExpr]
-    let eqTy ← mkEq formulaA P
-    proveFormulaEqMVar goal eqTy unfoldedDefs userLs tacticName
+  let (bfmExpr, hFEqExpr) ← boundedCode goal n1 P bfmTerm? userLs tacticName
   let heqExpr ← goal.withContext do
     let instN ← mkAppOptM ``LeanProofs.ConciseIPRA.Syn.inst
       #[some (mkConst ``LeanProofs.ConciseIPRA.PTm), none, some n, some targetN]
@@ -972,17 +1000,7 @@ def runBDec (bfmTerm? : Option Term)
   let expectedNeg ← goal.withContext (mkAppOptM ``LeanProofs.IPRA.neg #[some n, some phi])
   unless ← goal.withContext (withNewMCtxDepth (isDefEq negPhi expectedNeg)) do
     throwError "ipra_bdec: right disjunct `{negPhi}` is not definitionally `neg {phi}`"
-  let (bfmExpr, unfoldedDefs) ← match bfmTerm? with
-    | some t =>
-      let bfmTy := mkApp (mkConst ``LeanProofs.IPRA.Foundations.BoundedSyntax.BFm) n
-      let e ← goal.withContext (elabTermEnsuringType t bfmTy)
-      pure (e, (#[] : Array Name))
-    | none =>
-      goal.withContext ((synthBFm n phi).run #[])
-  let hFEqExpr ← goal.withContext do
-    let formulaA ← mkAppOptM ``LeanProofs.IPRA.Foundations.BoundedSyntax.formula #[some n, some bfmExpr]
-    let eqTy ← mkEq formulaA phi
-    proveFormulaEqMVar goal eqTy unfoldedDefs userLs "ipra_bdec"
+  let (bfmExpr, hFEqExpr) ← boundedCode goal n phi bfmTerm? userLs "ipra_bdec"
   let rest ← getGoals
   let newGoals ← goal.withContext do
     let refineTerm ← mkAppOptM ``bdec_of_eq #[some n, some Γ, some bfmExpr, some phi, some hFEqExpr]

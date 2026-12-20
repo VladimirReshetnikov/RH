@@ -69,6 +69,34 @@ private example {n : ℕ} (N : PTm n) : BFm n := by
   fail_if_success ipra_reify (hasWitness N) using [nestedCode]
   exact witnessCode N
 
+-- A bound can use a local function for the shift under a binder.
+private example {n : ℕ} (N : PTm n) :
+    (show BFm n from by
+      ipra_reify (Fm.all (lt (var 0) ((fun t : PTm n => Syn.shift t) N) ⟶
+        var 0 ≐ var 0)) using []) = .all N (.eq (var 0) (var 0)) := rfl
+
+/-! ## Universal induction from the body of the goal -/
+
+private example {n : ℕ} {Γ : List (Fm PTm n)} :
+    Γ ⊢[PRAAx] .all (var 0 ≐ var 0) := by
+  let P : Fm PTm (n + 1) := var 0 ≐ var 0
+  change Γ ⊢[PRAAx] .all P
+  ipra_binduct_all
+  · exact .eqRefl _
+  · ipra_step [ih]
+    exact congrSucc ih
+
+-- Only the outer universal quantifier is discharged by induction.
+private example {n : ℕ} {Γ : List (Fm PTm n)} :
+    Γ ⊢[PRAAx] .all (.all (var 0 ≐ var 0)) := by
+  fail_if_success ipra_binduct_all
+  exact .allI (.allI (.eqRefl _))
+
+private example {n : ℕ} {Γ : List (Fm PTm n)} (N : PTm n) :
+    Γ ⊢[PRAAx] N ≐ N := by
+  fail_if_success ipra_binduct_all
+  exact .eqRefl _
+
 /-! ## `ipra_binduct` and `ipra_binduct_upto` positive checks -/
 
 -- 1. Simple bounded `.all` invariant with `ipra_binduct N` and `ipra_step [ih]`

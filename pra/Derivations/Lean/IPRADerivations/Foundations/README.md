@@ -126,6 +126,24 @@ theorem must have the form `formula (code xs) = P xs` with the same
 parameters in the same order. For a single decidability proof,
 `ipra_bdec` can construct the syntax internally.
 
+For a goal `Γ ⊢[PRAAx] .all P`, use `ipra_binduct_all` when the body
+`P` is bounded. Lean reads the invariant from the goal, derives its
+bounded code and checks the interpretation. The two subgoals keep the
+original substitutions, so a local definition of `P` remains visible.
+
+```lean
+example {n : ℕ} {Γ : List (Fm PTm n)} :
+    Γ ⊢[PRAAx] .all (var 0 ≐ var 0) := by
+  ipra_binduct_all
+  · exact .eqRefl _
+  · ipra_step [ih]
+    exact congrSucc ih
+```
+
+For a goal at a particular term `N`, use `ipra_binduct N`. If the
+induction step needs the bound `i < N`, use `ipra_binduct_upto N` and
+`ipra_step [ih, hi]` to name the induction hypothesis and the bound.
+
 ## Subdirectories
 
 | Subdirectory | Files | Focus |
