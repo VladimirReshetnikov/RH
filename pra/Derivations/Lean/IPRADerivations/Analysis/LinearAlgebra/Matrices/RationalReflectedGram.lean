@@ -31,8 +31,6 @@ open RationalMatrixTraceAndProjectors (matSub_congr_matEq matMul_sub_left matMul
 open RationalMetricTraceInequalities (selfAdjoint_sub selfAdjoint_sandwich selfAdjoint_add
   orthProjector_complement trace_sq_compression_le trace_selfAdjoint_sq_mul_sq_nonneg)
 open RationalAlgebra (multiply_congr)
-open private matMul_congr_matEq from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMetricTraceInequalities
 open RationalLocalDefect (matEq_eq_matNeg_of_matAdd_zero)
 open RationalLocalExceptional (matMul_neg_left matMul_neg_right matMul_add_right)
 open RationalBlockTriangular (matNeg_congr_matEq)
@@ -72,7 +70,7 @@ theorem neg_square (A s : PTm n) :
 theorem reflected_near {A s b : PTm n} (h : Γ ⊢[PRAAx] nearIdentity A s b) :
     Γ ⊢[PRAAx] nearIdentity (reflected A s) s b := by
   have e := reflected_error (Γ := Γ) A s
-  have sq := matEq_trans (matMul_congr_matEq e e) (neg_square _ s)
+  have sq := matEq_trans (matEq_matMul e e) (neg_square _ s)
   exact rationalLE_congr (multiply_congr (.eqRefl _) (matTrace_congr_matEq sq).eqSymm) (.eqRefl _) h
 
 theorem reflected_trace (A C s : PTm n) :

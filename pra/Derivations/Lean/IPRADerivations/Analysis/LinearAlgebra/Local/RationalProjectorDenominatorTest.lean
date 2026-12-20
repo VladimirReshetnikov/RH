@@ -137,11 +137,6 @@ private theorem up_inst_one (a : PTm n) :
 private theorem up2_one {l : ℕ} (σ : Fin n → PTm l) :
     Syn.up (Syn.up σ) (1 : Fin (n + 1 + 1)) = var 1 := rfl
 
-private theorem matMul_congr_matEq {A A' B B' M K N : PTm n}
-    (hA : Γ ⊢[PRAAx] matEq A A' M K) (hB : Γ ⊢[PRAAx] matEq B B' K N) :
-    Γ ⊢[PRAAx] matEq (matMul A B M K N) (matMul A' B' M K N) M N :=
-  matEq_trans (matMul_congr_left B M K N hA) (matMul_congr_right A' M K N hB)
-
 private theorem integralRect_matSub (p A B M N : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hA : Γ ⊢[PRAAx] integralRect p A M N) (hB : Γ ⊢[PRAAx] integralRect p B M N) :
     Γ ⊢[PRAAx] integralRect p (matSub A B M N) M N :=

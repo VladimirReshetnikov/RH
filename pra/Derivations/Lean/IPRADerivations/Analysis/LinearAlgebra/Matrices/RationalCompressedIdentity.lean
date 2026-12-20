@@ -30,8 +30,6 @@ open RationalMatrixTraceAndProjectors (matSub_congr_matEq matMul_sub_left matMul
 open RationalMetricTraceInequalities (selfAdjoint_sub selfAdjoint_sandwich selfAdjoint_add
   orthProjector_complement trace_sq_compression_le trace_selfAdjoint_sq_mul_sq_nonneg)
 open RationalAlgebra (multiply_congr)
-open private matMul_congr_matEq from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMetricTraceInequalities
 
 def restored (Q A s : PTm n) :=
   matAdd (matMul (matMul Q A s s s) Q s s s) (matSub (identityMat s) Q s s) s s
@@ -64,7 +62,7 @@ theorem restored_near {H Q A s b : PTm n}
     Γ ⊢[PRAAx] nearIdentity (restored Q A s) s b := by
   have eq := restored_error A pr.andE₁
   have smaller := trace_sq_compression_le H Q _ s sym pos pr (selfAdjoint_sub sa (selfAdjoint_id H s))
-  have tr := matTrace_congr_matEq (matMul_congr_matEq eq eq)
+  have tr := matTrace_congr_matEq (matEq_matMul eq eq)
   exact transitive (multiply_monotone _ _ _ (natCode_nonnegative _)
     (rationalLE_congr tr (.eqRefl _) smaller)) near
 

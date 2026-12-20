@@ -1402,11 +1402,6 @@ private theorem multiply_subtract (a b c : PTm n) :
 private theorem two_mul_eq (a : PTm n) : Γ ⊢[PRAAx] two * a ≐ a + a :=
   (LeanProofs.IPRA.succ_mul one a).eqTrans (congrAdd (LeanProofs.IPRA.one_mul a) (.eqRefl a))
 
-private theorem matMul_congr_matEq {A A' B B' M K N : PTm n}
-    (hA : Γ ⊢[PRAAx] matEq A A' M K) (hB : Γ ⊢[PRAAx] matEq B B' K N) :
-    Γ ⊢[PRAAx] matEq (matMul A B M K N) (matMul A' B' M K N) M N :=
-  matEq_trans (matMul_congr_left B M K N hA) (matMul_congr_right A' M K N hB)
-
 private theorem matSub_split (A B C M N : PTm n) :
     Γ ⊢[PRAAx] matEq (matSub A B M N) (matAdd (matSub A C M N) (matSub C B M N) M N) M N := by
   have p1 : Γ ⊢[PRAAx] matEq (matAdd (matSub A C M N) (matSub C B M N) M N)

@@ -97,8 +97,8 @@ open RationalMatrixAlgebra
     cell_congr identityMat subst_identityMat identityMat_at identityMat_diag identityMat_off
     diagMat subst_diagMat diagMat_at diagMat_diag diagMat_off
     matMul_diag_left matMul_diag_right
-    matEq matEq_intro matEq_at matEq_refl matEq_symm matEq_trans matEq_congr subst_matEq
-    matMul subst_matMul matMul_cell_embedding matMul_congr matMul_congr_left matMul_congr_right
+    matEq matEq_intro matEq_at matEq_refl matEq_symm matEq_trans matEq_of_eq matEq_congr subst_matEq
+    matMul subst_matMul matMul_cell_embedding matMul_congr matEq_matMul matMul_congr_left matMul_congr_right
     matMul_assoc matMul_id_left matMul_id_right qsum_single_term subst_up_shift
     determinant_congr determinant_congr_matEq determinant_matMul determinant_identityMat
     matEq_matMul_product)
@@ -130,7 +130,7 @@ open RationalKroneckerProduct
     transpose_matKron matMul_matKron metricGram_matKron gramMatrix_matKron
     determinant_matKron_id_left determinant_matKron_id_right determinant_matKron
     val_determinant_matKron nonzero_determinant_matKron ratInv_matKron
-    determinant_zero lt_factor_right kron_lt_mul kron_quo_lt matMul_congr_matEq)
+    determinant_zero lt_factor_right kron_lt_mul kron_quo_lt)
 open RationalBlockSchur
   (blk subst_blk blk_congr blk_at blk_congr_matEq matEq_of_blk
     blk_zeroMat blk_identityMat_diag blk_identityMat_off blk_matAdd blk_matNeg blk_matSub
@@ -179,10 +179,6 @@ private theorem scalarZero_wellFormed : Γ ⊢[PRAAx] wellFormed (scalarZero : P
 private theorem congrRecode {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) :
     Γ ⊢[PRAAx] recode a ≐ recode b := by
   ipra_congr (recode (var 0) : PTm 1) with [h] using [subst_recode]
-
-private theorem matEq_of_eq {A B : PTm n} (M N : PTm n) (h : Γ ⊢[PRAAx] A ≐ B) :
-    Γ ⊢[PRAAx] matEq A B M N :=
-  matEq_congr (.eqRefl A) h (.eqRefl M) (.eqRefl N) (matEq_refl A M N)
 
 private theorem scalar_one_nonzero : Γ ⊢[PRAAx] nonzero (scalarOne : PTm n) :=
   (value_of_representation two scalarOne one (ZT.ofNat one) prime_two
@@ -1908,7 +1904,7 @@ theorem inRegAlg_sub {E u h X Y : PTm n}
 theorem inRegAlg_mul {E u h X Y : PTm n} (hAlg : Γ ⊢[PRAAx] isRatAlg E u h)
     (hX : Γ ⊢[PRAAx] inRegAlg E u h X) (hY : Γ ⊢[PRAAx] inRegAlg E u h Y) :
     Γ ⊢[PRAAx] inRegAlg E u h (matMul X Y h h h) := by
-  have hMul := matEq_trans (matMul_congr_matEq hX hY)
+  have hMul := matEq_trans (matEq_matMul hX hY)
     (matEq_symm (regRep_algMul E u h (algCoords X u h) (algCoords Y u h) hAlg))
   have hC1 := matEq_trans (matMul_congr_left u h h one hMul)
     (algCoords_regRep E u h (algMul E h (algCoords X u h) (algCoords Y u h)) hAlg)
@@ -2461,7 +2457,7 @@ theorem basisTraceGram_adjoint_regRep (E u C h x : PTm n) (hS : Γ ⊢[PRAAx] is
           (matEq_trans m1 (matEq_trans m2 (matEq_trans m3 (matEq_trans m4 m5))))
         have f2 := matEq_symm (matMul_assoc (Γ := Δ) C₂ (matMul Lx C₂ h₂ h₂ h₂)
           (matMul C₂ EiC h₂ h₂ h₂) h₂ h₂ h₂ h₂)
-        have f3 := matMul_congr_matEq (matEq_symm hStar) hCi
+        have f3 := matEq_matMul (matEq_symm hStar) hCi
         exact matEq_trans f1 (matEq_trans f2 f3)
       have comb1 := matEq_trans s1 (matEq_trans s2 (matEq_trans s3 (matEq_trans s4 (matEq_trans s5 (matEq_trans s6 s7)))))
       exact matEq_trans comb1 (matMul_congr_right (entry E₂ j) h₂ h₂ h₂ t1)
@@ -2500,7 +2496,7 @@ theorem blk_blockMetric_diag (T v h r c : PTm n)
     (hr : Γ ⊢[PRAAx] lt r v) (hc : Γ ⊢[PRAAx] lt c v) (hrc : Γ ⊢[PRAAx] r ≐ c) :
     Γ ⊢[PRAAx] matEq (blk (blockMetric T v h) r c h) T h h :=
   matEq_trans (blk_matKron (identityMat v) T v v h r c hr hc)
-    (matEq_trans (matEq_of_eq h h (scaleMat_congr
+    (matEq_trans (matEq_of_eq (scaleMat_congr
         (identityMat_diag v r c hr hc hrc) (.eqRefl T) (.eqRefl h) (.eqRefl h)))
       (scaleMat_one T h h))
   where
@@ -2720,8 +2716,8 @@ theorem blk_starAdjoint_regRep (E u₀ C T B u v h r c x : PTm n)
   have hT₀nz : Γ ⊢[PRAAx] nonzero (determinant T₀ h) :=
     nonzero_of_rationalEq hTnz (rationalEq_symm (determinant_congr_matEq T T₀ h hTeq))
   have h1 := blk_starAdjoint T B u v h r c hr hc
-  have h2 := matMul_congr_matEq hInv
-    (matMul_congr_matEq (transpose_congr_matEq hB) hTeq)
+  have h2 := matEq_matMul hInv
+    (matEq_matMul (transpose_congr_matEq hB) hTeq)
   have hAdj := matMul_congr_right (ratInv T₀ h) h h h
     (basisTraceGram_adjoint_regRep E u₀ C h x hS)
   have hCancel := matEq_trans (matEq_symm (matMul_assoc (ratInv T₀ h) T₀ (regRep E h (algStar C h x)) h h h h))

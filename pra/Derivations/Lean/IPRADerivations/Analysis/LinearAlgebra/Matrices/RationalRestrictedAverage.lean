@@ -31,8 +31,6 @@ open RationalMatrixTraceAndProjectors (metricAdjoint_eq_of_self_adjoint)
 
 open RationalMatrixTraceAndProjectors (matTrace_mul_cyclic)
 open RationalMetricTraceInequalities (hsNormSq hsNormSq_right_projector_le rectMetricAdjoint_invol)
-open private matMul_congr_matEq from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMetricTraceInequalities
 open RationalGreedySubspaceSelection (matAvg subst_matAvg translateEnergyBody greedy199Param
   subst_greedy199Param inst2_translateEnergyBody)
 open RationalMatrixAverages (average_square_le pairLe testLe test subst_test)
@@ -50,12 +48,12 @@ ipra_subst moment [subst_test,subst_meanEnergy]
 
 theorem energy_congr {G H X Y m s : PTm n} (eq : Γ ⊢[PRAAx] matEq X Y m s) :
     Γ ⊢[PRAAx] matEq (energy G H X m s) (energy G H Y m s) m m :=
-  matMul_congr_matEq eq (RationalMetricTraceInequalities.rectMetricAdjoint_congr_matEq eq)
+  matEq_matMul eq (RationalMetricTraceInequalities.rectMetricAdjoint_congr_matEq eq)
 
 theorem test_congr {A B C D m : PTm n} (h : Γ ⊢[PRAAx] matEq A C m m)
     (e : Γ ⊢[PRAAx] matEq B D m m) :
     Γ ⊢[PRAAx] test A B m ≐ test C D m :=
-  matTrace_congr_matEq (matMul_congr_matEq h e)
+  matTrace_congr_matEq (matEq_matMul h e)
 
 theorem restrict_pair (U : PTm 2) (A i j y : PTm n) {G H Q m s : PTm n}
     (gs : Γ ⊢[PRAAx] symmetric G m) (gp : Γ ⊢[PRAAx] positivePivots G m)

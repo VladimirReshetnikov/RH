@@ -163,7 +163,7 @@ theorem qmul_middle_swap (a b c d : PTm n) :
 theorem matMul_congr_matEq {A A' B B' M K N : PTm n}
     (hA : Γ ⊢[PRAAx] matEq A A' M K) (hB : Γ ⊢[PRAAx] matEq B B' K N) :
     Γ ⊢[PRAAx] matEq (matMul A B M K N) (matMul A' B' M K N) M N :=
-  matEq_trans (matMul_congr_left B M K N hA) (matMul_congr_right A' M K N hB)
+  RationalMatrixAlgebra.matEq_matMul hA hB
 
 theorem determinant_zero (A : PTm n) :
     Γ ⊢[PRAAx] rationalEq (determinant A zero) scalarOne := by

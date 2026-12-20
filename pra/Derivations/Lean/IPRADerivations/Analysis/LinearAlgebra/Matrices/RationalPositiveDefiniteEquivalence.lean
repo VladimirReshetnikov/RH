@@ -64,7 +64,7 @@ open RationalMatrixAlgebra (cell_congr condVal_one
   identityMat subst_identityMat identityMat_diag identityMat_off
   diagMat subst_diagMat diagMat_diag diagMat_off
   matEq subst_matEq matEq_intro matEq_at matEq_refl matEq_symm matEq_trans matEq_congr
-  matMul subst_matMul matMul_congr_left matMul_congr_right matMul_assoc
+  matMul subst_matMul matEq_matMul matMul_congr_left matMul_congr_right matMul_assoc
   matMul_id_left matMul_id_right)
 open RationalBlockMatrices (subMat subst_subMat subMat_at
   hcatMat subst_hcatMat hcatMat_left hcatMat_right
@@ -199,11 +199,6 @@ private theorem positive_add_nonneg_left {a b : PTm n}
     (ha : Γ ⊢[PRAAx] rationalLE scalarZero a) (hb : Γ ⊢[PRAAx] positive b) :
     Γ ⊢[PRAAx] positive (add a b) :=
   positive_of_rationalEq (positive_add_nonneg hb ha) (rationalEq_of_eq (add_commutative b a))
-
-private theorem matMul_congr_matEq {A A' B B' M K N : PTm n}
-    (hA : Γ ⊢[PRAAx] matEq A A' M K) (hB : Γ ⊢[PRAAx] matEq B B' K N) :
-    Γ ⊢[PRAAx] matEq (matMul A B M K N) (matMul A' B' M K N) M N :=
-  matEq_trans (matMul_congr_left B M K N hA) (matMul_congr_right A' M K N hB)
 
 private theorem matEq_matAdd_hcatMat (A₁ B₁ A₂ B₂ M P Q : PTm n) :
     Γ ⊢[PRAAx] matEq
@@ -349,7 +344,7 @@ theorem quadForm_congr_matEq {H₁ H₂ u m : PTm n}
 theorem bilinearForm_congr_vec {H u₁ u₂ v₁ v₂ m : PTm n}
     (hu : Γ ⊢[PRAAx] matEq u₁ u₂ m one) (hv : Γ ⊢[PRAAx] matEq v₁ v₂ m one) :
     Γ ⊢[PRAAx] rationalEq (bilinearForm H u₁ v₁ m) (bilinearForm H u₂ v₂ m) :=
-  matEq_at (matMul_congr_matEq (matMul_congr_left H one m m (transpose_congr_matEq hu)) hv)
+  matEq_at (matEq_matMul (matMul_congr_left H one m m (transpose_congr_matEq hu)) hv)
     zero_lt_one zero_lt_one
 
 theorem quadForm_congr_vec {H u₁ u₂ m : PTm n}
@@ -366,7 +361,7 @@ theorem bilinearForm_symm {H u v m : PTm n} (hSym : Γ ⊢[PRAAx] symmetric H m)
     have t1 : Γ ⊢[PRAAx] _ := transpose_matMul (matMul (transpose u m one) H one m m) v one m one
     have t2 := matMul_congr_right (transpose v m one) one m one
       (matEq_trans (transpose_matMul (transpose u m one) H one m m)
-        (matMul_congr_matEq hHT (transpose_transpose u m one)))
+        (matEq_matMul hHT (transpose_transpose u m one)))
     have t3 : Γ ⊢[PRAAx] _ := matEq_symm (matMul_assoc (transpose v m one) H u one m m one)
     exact matEq_trans t1 (matEq_trans t2 t3)
   have h00 : Γ ⊢[PRAAx] _ := transpose_lookup M one one zero zero zero_lt_one zero_lt_one
@@ -742,7 +737,7 @@ theorem quadForm_blockDiagMat (A B x y p q : PTm n) :
         (matMul (transpose y q one) (matMul B y q q one) one q one) one one) one one := by
     have a1 : Γ ⊢[PRAAx] _ := matMul_assoc (transpose v (p + q) one) (blockDiagMat A B p q) v
       one (p + q) (p + q) one
-    have a2 := matMul_congr_matEq (transpose_vcatMat x y p q one) hMv
+    have a2 := matEq_matMul (transpose_vcatMat x y p q one) hMv
     have a3 : Γ ⊢[PRAAx] _ := matMul_hcat_vcat (transpose x p one) (transpose y q one)
       (matMul A x p p one) (matMul B y q q one) one p q one
     exact matEq_trans a1 (matEq_trans a2 a3)
@@ -774,7 +769,7 @@ theorem quadForm_vcat_zero_bot (M x p q : PTm n) :
       (matMul (matMul (transpose v (p + q) one) M one (p + q) (p + q)) v one (p + q) one)
       (matMul (transpose x p one) (matMul M₁₁ x p p one) one p one) one one := by
     have a1 : Γ ⊢[PRAAx] _ := matMul_assoc (transpose v (p + q) one) M v one (p + q) (p + q) one
-    have a2 := matMul_congr_matEq (transpose_vcatMat x z p q one) hMv
+    have a2 := matEq_matMul (transpose_vcatMat x z p q one) hMv
     have a3 : Γ ⊢[PRAAx] _ := matMul_hcat_vcat (transpose x p one) (transpose z q one)
       (matMul M₁₁ x p p one) (matMul M₂₁ x q p one) one p q one
     have a4 : Γ ⊢[PRAAx] _ := matMul_congr_left (matMul M₂₁ x q p one) one q one (transpose_zeroMat q one)
@@ -808,7 +803,7 @@ theorem quadForm_vcat_zero_top (M y p q : PTm n) :
       (matMul (matMul (transpose v (p + q) one) M one (p + q) (p + q)) v one (p + q) one)
       (matMul (transpose y q one) (matMul M₂₂ y q q one) one q one) one one := by
     have a1 : Γ ⊢[PRAAx] _ := matMul_assoc (transpose v (p + q) one) M v one (p + q) (p + q) one
-    have a2 := matMul_congr_matEq (transpose_vcatMat z y p q one) hMv
+    have a2 := matEq_matMul (transpose_vcatMat z y p q one) hMv
     have a3 : Γ ⊢[PRAAx] _ := matMul_hcat_vcat (transpose z p one) (transpose y q one)
       (matMul M₁₂ y p q one) (matMul M₂₂ y q q one) one p q one
     have a4 : Γ ⊢[PRAAx] _ := matMul_congr_left (matMul M₁₂ y p q one) one p one (transpose_zeroMat p one)
@@ -886,7 +881,7 @@ theorem quadForm_schur_split (M x y p q : PTm n)
     symmetric_principal_subMat (r := zero) (k := p) (m := p + q) hpq hSym
   have hKR_T : Γ ⊢[PRAAx] matEq (transpose KR p q) KL q p := by
     have t1 : Γ ⊢[PRAAx] _ := transpose_matMul (ratInv M₁₁ p) M₁₂ p p q
-    have t2 := matMul_congr_matEq (matEq_symm (subMat_bot_left_eq_transpose hSym))
+    have t2 := matEq_matMul (matEq_symm (subMat_bot_left_eq_transpose hSym))
       (symmetric_to_matEq_transpose (ratInv_symmetric M₁₁ p h11sym h11nz))
     exact matEq_trans t1 t2
   have hUT : Γ ⊢[PRAAx] matEq (transpose U (p + q) (p + q)) L (p + q) (p + q) := by

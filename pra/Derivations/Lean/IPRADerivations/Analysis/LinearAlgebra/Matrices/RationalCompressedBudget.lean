@@ -31,8 +31,6 @@ open RationalMatrixTraceAndProjectors (matSub_congr_matEq matMul_sub_left matMul
 open RationalMetricTraceInequalities (selfAdjoint_sub selfAdjoint_sandwich selfAdjoint_add
   orthProjector_complement trace_sq_compression_le trace_selfAdjoint_sq_mul_sq_nonneg)
 open RationalAlgebra (multiply_congr)
-open private matMul_congr_matEq from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMetricTraceInequalities
 
 open RationalLocalExceptional (matMul_add_right)
 open RationalDivision (rationalEq_of_eq rationalEq_trans rationalEq_recode add_zero_right)
@@ -46,7 +44,7 @@ theorem trace_add_projector (A : PTm n) {H C P s : PTm n}
     Γ ⊢[PRAAx] rationalLE (matTrace (matMul C A s s s) s)
       (matTrace (matMul C (matAdd A P s s) s s s) s) := by
   have nn := trace_selfAdjoint_sq_mul_sq_nonneg H C P s sym pos pc.andE₂ pp.andE₂
-  have cp := matTrace_congr_matEq (matMul_congr_matEq pc.andE₁ pp.andE₁)
+  have cp := matTrace_congr_matEq (matEq_matMul pc.andE₁ pp.andE₁)
   have h := add_monotone _ _ _ _ (reflexive (matTrace (matMul C A s s s) s))
     (rationalLE_congr (.eqRefl _) cp nn)
   have eq := (matTrace_congr_matEq (matMul_add_right (Γ := Γ) C A P s s s)).eqTrans

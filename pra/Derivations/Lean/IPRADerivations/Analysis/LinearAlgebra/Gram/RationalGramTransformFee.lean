@@ -76,7 +76,7 @@ open RationalIntegerNormalization (normalize normalize_preserves_value subst_nor
 open RationalLocalOptimalCarry (transpose_congr_matEq transpose_matMul)
 open RationalMatrixAlgebra (diagMat subst_diagMat diagMat_diag diagMat_off matMul_diag_left
   identityMat subst_identityMat matEq matEq_intro matEq_at matEq_refl matEq_symm matEq_trans
-  subst_matEq matMul subst_matMul matMul_cell matMul_congr matMul_congr_left matMul_congr_right
+  subst_matEq matMul subst_matMul matMul_cell matMul_congr matEq_matMul matMul_congr_left matMul_congr_right
   matMul_assoc matMul_id_left matMul_id_right matEq_matMul_product determinant_congr_matEq
   determinant_matMul determinant_identityMat wellFormed_congr wellFormedRect wellFormedRect_intro
   wellFormedRect_at)
@@ -456,11 +456,6 @@ private theorem gramMatrix_eq_matMul (H B m : PTm n) :
     matEq_symm (matEq_matMul_product P B m)
   exact matEq_trans hp2 (matMul_congr_left B m m m hp1)
 
-private theorem matMul_congr_matEq {A A' B B' m : PTm n}
-    (hA : Γ ⊢[PRAAx] matEq A A' m m) (hB : Γ ⊢[PRAAx] matEq B B' m m) :
-    Γ ⊢[PRAAx] matEq (matMul A B m m m) (matMul A' B' m m m) m m :=
-  matEq_trans (matMul_congr_left B m m m hA) (matMul_congr_right A' m m m hB)
-
 private theorem gramMatrix_congr_matEq {H H' B B' m : PTm n}
     (hH : Γ ⊢[PRAAx] matEq H H' m m) (hB : Γ ⊢[PRAAx] matEq B B' m m) :
     Γ ⊢[PRAAx] matEq (gramMatrix H B m) (gramMatrix H' B' m) m m := by
@@ -469,7 +464,7 @@ private theorem gramMatrix_congr_matEq {H H' B B' m : PTm n}
   have hMid : Γ ⊢[PRAAx] matEq
       (matMul (matMul (transpose B m m) H m m m) B m m m)
       (matMul (matMul (transpose B' m m) H' m m m) B' m m m) m m :=
-    matMul_congr_matEq (matMul_congr_matEq hBT hH) hB
+    matEq_matMul (matEq_matMul hBT hH) hB
   exact matEq_trans (gramMatrix_eq_matMul H B m)
     (matEq_trans hMid (matEq_symm (gramMatrix_eq_matMul H' B' m)))
 
@@ -492,7 +487,7 @@ theorem scaled_frame_certificate (a b : PTm 2) (U m x : PTm n)
         (matMul_congr_right (transpose U m m) m m m (transpose_diagMat m (invScaleList b m x))))
   have s1 : Γ ⊢[PRAAx] matEq (certified (abWeight a b) C m x)
       (matMul (matMul (matMul (transpose U m m) Dinv m m m) W m m m) (matMul Dinv U m m m) m m m) m m :=
-    matEq_trans (gramMatrix_eq_matMul W C m) (matMul_congr_matEq (matMul_congr_left W m m m hCT) hC)
+    matEq_trans (gramMatrix_eq_matMul W C m) (matEq_matMul (matMul_congr_left W m m m hCT) hC)
   have a1 : Γ ⊢[PRAAx] matEq
       (matMul (matMul (transpose U m m) Dinv m m m) W m m m)
       (matMul (transpose U m m) (matMul Dinv W m m m) m m m) m m :=
@@ -666,7 +661,7 @@ theorem transformed_gram_sameCells (H0 W C Y m : PTm n)
       (matMul (matMul (matMul (transpose Y m m) (transpose C m m) m m m) W m m m)
         (matMul C Y m m m) m m m) m m :=
     matEq_trans (gramMatrix_eq_matMul W Y' m)
-      (matMul_congr_matEq (matMul_congr_left W m m m hY'T) hY')
+      (matEq_matMul (matMul_congr_left W m m m hY'T) hY')
   have a1 : Γ ⊢[PRAAx] matEq
       (matMul (matMul (transpose Y m m) (transpose C m m) m m m) W m m m)
       (matMul (transpose Y m m) (matMul (transpose C m m) W m m m) m m m) m m :=
@@ -728,7 +723,7 @@ theorem transformed_witness_columns_sameCells (Dp C Y m : PTm n)
     matEq_symm (matEq_matMul_product C Y m)
   have s1 : Γ ⊢[PRAAx] matEq (product Dp' Y' m)
       (matMul (matMul Dp Cinv m m m) (matMul C Y m m m) m m m) m m :=
-    matEq_trans (matEq_symm (matEq_matMul_product Dp' Y' m)) (matMul_congr_matEq hDp' hY')
+    matEq_trans (matEq_symm (matEq_matMul_product Dp' Y' m)) (matEq_matMul hDp' hY')
   have s2 : Γ ⊢[PRAAx] matEq
       (matMul (matMul Dp Cinv m m m) (matMul C Y m m m) m m m)
       (matMul Dp (matMul (matMul Cinv C m m m) Y m m m) m m m) m m :=

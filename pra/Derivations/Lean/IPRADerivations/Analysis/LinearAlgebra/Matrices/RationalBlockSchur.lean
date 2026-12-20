@@ -80,8 +80,8 @@ open RationalMatrixAlgebra
     subst_up_shift
     identityMat subst_identityMat identityMat_at identityMat_diag identityMat_off
     diagMat subst_diagMat diagMat_at diagMat_diag diagMat_off matMul_diag_left
-    matEq matEq_intro matEq_at matEq_refl matEq_symm matEq_trans matEq_congr subst_matEq
-    matMul subst_matMul matMul_cell_embedding matMul_congr matMul_congr_left matMul_congr_right
+    matEq matEq_intro matEq_at matEq_refl matEq_symm matEq_trans matEq_of_eq matEq_congr subst_matEq
+    matMul subst_matMul matMul_cell_embedding matMul_congr matEq_matMul matMul_congr_left matMul_congr_right
     matMul_assoc matMul_id_left matMul_id_right qsum_single_term
     determinant_congr determinant_congr_matEq determinant_matMul determinant_identityMat)
 open RationalBlockMatrices
@@ -112,7 +112,7 @@ open RationalPositiveDefiniteInverse
   (ratInv subst_ratInv ratInv_mul_left ratInv_congr_matEq)
 open RationalKroneckerProduct
   (matKron subst_matKron matKron_at matKron_read matKron_congr_matEq matKron_id matMul_matKron
-    determinant_matKron lt_factor_right kron_quo_lt matMul_congr_matEq)
+    determinant_matKron lt_factor_right kron_quo_lt)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
 open RationalScalarPowerGaussianEmbedding (power subst_power power_zero power_succ)
 open RationalPrimeValuation (nonzero subst_nonzero value subst_value congr_value value_multiply)
@@ -241,10 +241,6 @@ private theorem zeroMat_congr {M M' N N' : PTm n}
     (hM : Γ ⊢[PRAAx] M ≐ M') (hN : Γ ⊢[PRAAx] N ≐ N') :
     Γ ⊢[PRAAx] zeroMat M N ≐ zeroMat M' N' := by
   ipra_congr (zeroMat (var 0) (var 1) : PTm 2) with [hM, hN] using [subst_zeroMat]
-
-private theorem matEq_of_eq {A B : PTm n} (M N : PTm n) (h : Γ ⊢[PRAAx] A ≐ B) :
-    Γ ⊢[PRAAx] matEq A B M N :=
-  matEq_congr (.eqRefl A) h (.eqRefl M) (.eqRefl N) (matEq_refl A M N)
 
 private theorem matEq_matAdd_hcatMat (A₁ B₁ A₂ B₂ M P Q : PTm n) :
     Γ ⊢[PRAAx] matEq
@@ -914,19 +910,19 @@ theorem matEq_vcat_hcat_subMat (A p q : PTm n) :
     le_congr (zero_add p).eqSymm (.eqRefl (p + q)) (le_add_right p q)
   have t1 := matEq_trans
     (matEq_nested_subMat A zero zero p (p + q) zero zero p p hzp hzpq)
-    (matEq_of_eq p p (subMat_congr_args (.eqRefl A) (zero_add zero) (zero_add zero)
+    (matEq_of_eq (subMat_congr_args (.eqRefl A) (zero_add zero) (zero_add zero)
       (.eqRefl p) (.eqRefl p)))
   have t2 := matEq_trans
     (matEq_nested_subMat A zero zero p (p + q) zero p p q hzp (le_refl (p + q)))
-    (matEq_of_eq p q (subMat_congr_args (.eqRefl A) (zero_add zero) (zero_add p)
+    (matEq_of_eq (subMat_congr_args (.eqRefl A) (zero_add zero) (zero_add p)
       (.eqRefl p) (.eqRefl q)))
   have b1 := matEq_trans
     (matEq_nested_subMat A p zero q (p + q) zero zero q p hzq hzpq)
-    (matEq_of_eq q p (subMat_congr_args (.eqRefl A) (add_zero p) (zero_add zero)
+    (matEq_of_eq (subMat_congr_args (.eqRefl A) (add_zero p) (zero_add zero)
       (.eqRefl q) (.eqRefl p)))
   have b2 := matEq_trans
     (matEq_nested_subMat A p zero q (p + q) zero p q q hzq (le_refl (p + q)))
-    (matEq_of_eq q q (subMat_congr_args (.eqRefl A) (add_zero p) (zero_add p)
+    (matEq_of_eq (subMat_congr_args (.eqRefl A) (add_zero p) (zero_add p)
       (.eqRefl q) (.eqRefl q)))
   exact matEq_trans hv (matEq_vcatMat
     (matEq_trans ht (matEq_hcatMat t1 t2))
@@ -956,7 +952,7 @@ theorem blockSchur_congr_matEq {A B p q : PTm n}
   have e22 : Γ ⊢[PRAAx] matEq (subMat A p p q q) (subMat B p p q q) q q :=
     matEq_subMat (le_refl (p + q)) (le_refl (p + q)) hAB
   have eInv := ratInv_congr_matEq e11 hA11
-  exact matSub_congr_matEq e22 (matMul_congr_matEq (matMul_congr_matEq e21 eInv) e12)
+  exact matSub_congr_matEq e22 (matEq_matMul (matEq_matMul e21 eInv) e12)
 
 /-- Block lower-unit elimination factorizes `(p + q) × (p + q)` matrices into block upper triangular
 form with diagonal blocks `A₁₁` and `blockSchur A p q`. -/
@@ -1526,17 +1522,17 @@ theorem blk_matMul_single (C B u v h r c : PTm n)
   have hcol := matMul_subMat_cols (subMat C (r * h) zero h h) B h h (c * h) h (v * h)
     (Order.mul_add_le_mul_of_lt hc)
   have hC : Γ ⊢[PRAAx] matEq (subMat C (r * h) zero h h) (blk C r zero h) h h :=
-    matEq_of_eq h h (subMat_congr_args (.eqRefl C) (.eqRefl (r * h)) (zero_mul h).eqSymm (.eqRefl h) (.eqRefl h))
+    matEq_of_eq (subMat_congr_args (.eqRefl C) (.eqRefl (r * h)) (zero_mul h).eqSymm (.eqRefl h) (.eqRefl h))
   have hB : Γ ⊢[PRAAx] matEq (subMat B zero (c * h) h h) (blk B zero c h) h h :=
-    matEq_of_eq h h (subMat_congr_args (.eqRefl B) (zero_mul h).eqSymm (.eqRefl (c * h)) (.eqRefl h) (.eqRefl h))
-  have h1 := matMul_congr_matEq hC hB
+    matEq_of_eq (subMat_congr_args (.eqRefl B) (zero_mul h).eqSymm (.eqRefl (c * h)) (.eqRefl h) (.eqRefl h))
+  have h1 := matEq_matMul hC hB
   have h2 := matEq_trans (matEq_symm h1) hcol
   have hzh : Γ ⊢[PRAAx] le (zero + h) h := le_congr (zero_add h).eqSymm (.eqRefl h) (le_refl h)
   have h3 := matEq_trans h2 (matEq_subMat hzh (Order.mul_add_le_mul_of_lt hc) hrow)
   have h4 := matEq_trans
     (matEq_nested_subMat (matMul C B (u * h) h (v * h)) (r * h) zero h (v * h) zero (c * h) h h
       hzh (Order.mul_add_le_mul_of_lt hc))
-    (matEq_of_eq h h (subMat_congr_args (.eqRefl _) (add_zero (r * h)) (zero_add (c * h))
+    (matEq_of_eq (subMat_congr_args (.eqRefl _) (add_zero (r * h)) (zero_add (c * h))
       (.eqRefl h) (.eqRefl h)))
   exact matEq_symm (matEq_trans h3 h4)
 
@@ -1559,31 +1555,31 @@ theorem blk_blockSchur (A v h r c : PTm n) (hr : Γ ⊢[PRAAx] lt r v) (hc : Γ 
     matEq_trans
       (matEq_nested_subMat A h h (v * h) (v * h) (r * h) (c * h) h h
         (Order.mul_add_le_mul_of_lt hr) (Order.mul_add_le_mul_of_lt hc))
-      (matEq_of_eq h h (subMat_congr_args (.eqRefl A) (ipra_succ_mul_add_comm r h).eqSymm
+      (matEq_of_eq (subMat_congr_args (.eqRefl A) (ipra_succ_mul_add_comm r h).eqSymm
         (ipra_succ_mul_add_comm c h).eqSymm (.eqRefl h) (.eqRefl h)))
   have hm := blk_matMul_single K A₁₂ v v h r c hr hc
   have hK : Γ ⊢[PRAAx] matEq (blk K r zero h)
       (matMul (blk A (succ r) zero h) (ratInv (blk A zero zero h) h) h h h) h h := by
     have hKrow := matMul_subMat_rows A₂₁ (ratInv A₁₁ h) (r * h) h (v * h) h h (Order.mul_add_le_mul_of_lt hr)
     have hK1 : Γ ⊢[PRAAx] matEq (blk K r zero h) (subMat K (r * h) zero h h) h h :=
-      matEq_of_eq h h (subMat_congr_args (.eqRefl K) (.eqRefl (r * h)) (zero_mul h) (.eqRefl h) (.eqRefl h))
+      matEq_of_eq (subMat_congr_args (.eqRefl K) (.eqRefl (r * h)) (zero_mul h) (.eqRefl h) (.eqRefl h))
     have hA21_blk : Γ ⊢[PRAAx] matEq (subMat A₂₁ (r * h) zero h h) (blk A (succ r) zero h) h h :=
       matEq_trans
         (matEq_nested_subMat A h zero (v * h) h (r * h) zero h h (Order.mul_add_le_mul_of_lt hr) hzh)
-        (matEq_of_eq h h (subMat_congr_args (.eqRefl A) (ipra_succ_mul_add_comm r h).eqSymm
+        (matEq_of_eq (subMat_congr_args (.eqRefl A) (ipra_succ_mul_add_comm r h).eqSymm
           ((zero_add zero).eqTrans (zero_mul h).eqSymm) (.eqRefl h) (.eqRefl h)))
     have hInv : Γ ⊢[PRAAx] ratInv A₁₁ h ≐ ratInv (blk A zero zero h) h := by
       have hA11_eq : Γ ⊢[PRAAx] A₁₁ ≐ blk A zero zero h :=
         subMat_congr_args (.eqRefl A) (zero_mul h).eqSymm (zero_mul h).eqSymm (.eqRefl h) (.eqRefl h)
       ipra_congr (ratInv (var 0) (var 1) : PTm 2) with [hA11_eq, .eqRefl h] using [subst_ratInv]
     exact matEq_trans hK1 (matEq_trans (matEq_symm hKrow)
-      (matMul_congr_matEq hA21_blk (matEq_of_eq h h hInv)))
+      (matEq_matMul hA21_blk (matEq_of_eq hInv)))
   have h12 : Γ ⊢[PRAAx] matEq (blk A₁₂ zero c h) (blk A zero (succ c) h) h h :=
     matEq_trans
       (matEq_nested_subMat A zero h h (v * h) (zero * h) (c * h) h h hz0h (Order.mul_add_le_mul_of_lt hc))
-      (matEq_of_eq h h (subMat_congr_args (.eqRefl A) (zero_add (zero * h))
+      (matEq_of_eq (subMat_congr_args (.eqRefl A) (zero_add (zero * h))
         (ipra_succ_mul_add_comm c h).eqSymm (.eqRefl h) (.eqRefl h)))
-  exact matEq_trans hsub (matSub_congr_matEq e22 (matEq_trans hm (matMul_congr_matEq hK h12)))
+  exact matEq_trans hsub (matSub_congr_matEq e22 (matEq_trans hm (matEq_matMul hK h12)))
 
 /-- Schur determinant factorization for a `(succ v) * h` block matrix. -/
 theorem determinant_blockSchur_succ (A v h : PTm n)
@@ -1615,7 +1611,7 @@ theorem determinant_zero_first_block_col_succ (A v h : PTm n) (hh : Γ ⊢[PRAAx
       Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift, PTm.subst_succ, PTm.subst_zero] at h0imp
     exact h0imp.impE h0lt
   have hA11 : Γ ⊢[PRAAx] matEq (subMat A zero zero h h) (zeroMat h h) h h :=
-    matEq_trans (matEq_of_eq h h (subMat_congr_args (.eqRefl A) (zero_mul h).eqSymm (zero_mul h).eqSymm
+    matEq_trans (matEq_of_eq (subMat_congr_args (.eqRefl A) (zero_mul h).eqSymm (zero_mul h).eqSymm
       (.eqRefl h) (.eqRefl h))) hb0
   have h1mul : Γ ⊢[PRAAx] one * h ≐ h := LeanProofs.IPRA.one_mul h
   have hA21' : Γ ⊢[PRAAx] matEq (subMat A h zero (v * h) h) (zeroMat (v * h) h) (v * h) (one * h) := by
@@ -1647,15 +1643,15 @@ theorem determinant_zero_first_block_col_succ (A v h : PTm n) (hh : Γ ⊢[PRAAx
         (.eqRefl h₂) (le_refl h₂)
     have hL : Δ ⊢[PRAAx] matEq (blk (subMat A₂ h₂ zero (v₂ * h₂) h₂) (var 1) (var 0) h₂)
         (blk A₂ (succ (var 1)) zero h₂) h₂ h₂ :=
-      matEq_trans (matEq_of_eq h₂ h₂ (blk_congr (.eqRefl _) (.eqRefl _) hc0 (.eqRefl _)))
+      matEq_trans (matEq_of_eq (blk_congr (.eqRefl _) (.eqRefl _) hc0 (.eqRefl _)))
         (matEq_trans
           (matEq_nested_subMat A₂ h₂ zero (v₂ * h₂) h₂ (var 1 * h₂) (zero * h₂) h₂ h₂
             (Order.mul_add_le_mul_of_lt hr) hzc)
-          (matEq_of_eq h₂ h₂ (subMat_congr_args (.eqRefl A₂) (ipra_succ_mul_add_comm (var 1) h₂).eqSymm
+          (matEq_of_eq (subMat_congr_args (.eqRefl A₂) (ipra_succ_mul_add_comm (var 1) h₂).eqSymm
             (zero_add (zero * h₂)) (.eqRefl h₂) (.eqRefl h₂))))
     have hR : Δ ⊢[PRAAx] matEq (blk (zeroMat (v₂ * h₂) h₂) (var 1) (var 0) h₂) (zeroMat h₂ h₂) h₂ h₂ :=
       matEq_trans
-        (matEq_of_eq h₂ h₂ (blk_congr (zeroMat_congr (.eqRefl (v₂ * h₂)) (LeanProofs.IPRA.one_mul h₂).eqSymm)
+        (matEq_of_eq (blk_congr (zeroMat_congr (.eqRefl (v₂ * h₂)) (LeanProofs.IPRA.one_mul h₂).eqSymm)
           (.eqRefl _) (.eqRefl _) (.eqRefl _)))
         (blk_zeroMat v₂ one h₂ (var 1) (var 0) hr hc)
     have main : Δ ⊢[PRAAx] matEq (blk (subMat A₂ h₂ zero (v₂ * h₂) h₂) (var 1) (var 0) h₂)

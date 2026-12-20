@@ -91,7 +91,7 @@ open RationalSupMetric (numeratorOf denominatorOf subst_numeratorOf subst_denomi
 open RationalMatrixAlgebra (cell_congr identityMat subst_identityMat identityMat_at
   identityMat_diag identityMat_off diagMat subst_diagMat matEq subst_matEq matEq_intro matEq_at
   matEq_refl matEq_symm matEq_trans matEq_of_eq matMul subst_matMul matMul_cell_embedding
-  matMul_congr matMul_congr_left matMul_congr_right matMul_assoc matMul_id_left matMul_id_right
+  matMul_congr matEq_matMul matMul_congr_left matMul_congr_right matMul_assoc matMul_id_left matMul_id_right
   matMul_diag_left matMul_diag_right determinant_congr determinant_congr_matEq determinant_matMul
   determinant_identityMat)
 open RationalBlockMatrices (subMat subst_subMat subMat_at
@@ -315,11 +315,6 @@ private theorem nonneg_part_represents {a : PTm n}
   simp only [ZT.toZ]
   simp only [Q.mk_add, map_add] at hnd
   linear_combination -Groth.ι (Q.mk Γ (denominatorOf a)) * hnd
-
-private theorem matMul_congr_matEq {A A' B B' M K N : PTm n}
-    (hA : Γ ⊢[PRAAx] matEq A A' M K) (hB : Γ ⊢[PRAAx] matEq B B' K N) :
-    Γ ⊢[PRAAx] matEq (matMul A B M K N) (matMul A' B' M K N) M N :=
-  matEq_trans (matMul_congr_left B M K N hA) (matMul_congr_right A' M K N hB)
 
 private theorem rationalEq_mul_one_left (a : PTm n) :
     Γ ⊢[PRAAx] rationalEq (multiply scalarOne a) a :=
@@ -914,7 +909,7 @@ theorem posDef_le_trace_id {A m : PTm n}
         have r5 : Δ₂ ⊢[PRAAx] _ := matEq_of_eq (M := one) (N := one)
           (subMat_congr_args (.eqRefl LLT₂) (zero_add k) (add_zero k) (.eqRefl one) (.eqRefl one))
         exact matEq_trans r1 (matEq_trans r3 (matEq_trans r4 r5))
-      have b4 := matEq_at (matEq_trans (matMul_congr_matEq b1 b2) b3) zero_lt_one zero_lt_one
+      have b4 := matEq_at (matEq_trans (matEq_matMul b1 b2) b3) zero_lt_one zero_lt_one
       have b5 : Δ₂ ⊢[PRAAx] _ := (subMat_at LLT₂ k k one one zero zero zero_lt_one zero_lt_one).eqTrans
         (cell_congr (.eqRefl LLT₂) (add_zero k) (add_zero k))
       exact rationalEq_trans b4 (rationalEq_of_eq b5)
@@ -1233,11 +1228,11 @@ theorem swapMat_conj_ratInv (A m r s : PTm n)
   have hInv2 := ratInv_matMul A P m hAnz hPnz
   have hEq0 := matEq_trans
     (matMul_congr_left (ratInv (transpose P m m) m) m m m hInv2)
-    (matMul_congr_matEq (matMul_congr_left (ratInv A m) m m m hPinv) hPTinv)
+    (matEq_matMul (matMul_congr_left (ratInv A m) m m m hPinv) hPTinv)
   have hSymP : Γ ⊢[PRAAx] _ := transpose_swapMat m r s
   have hFin2 : Γ ⊢[PRAAx] matEq (matMul (matMul P (ratInv A m) m m m) (transpose P m m) m m m)
       (metricGram (ratInv A m) P m m) m m :=
-    matMul_congr_matEq
+    matEq_matMul
       (matMul_congr_left (ratInv A m) m m m (matEq_symm hSymP))
       hSymP
   exact matEq_trans (ratInv_congr_matEq (matMul_assoc (transpose P m m) A P m m m m)
@@ -1446,7 +1441,7 @@ theorem ratInv_last_diag_eq_det_div (M m : PTm n)
       PTm.subst_add] using rationalEq_of_eq (s1.eqTrans (b1.eqTrans b2))
   have hSK22_id : Γ ⊢[PRAAx] matEq (matMul S K₂₂ one one one) (identityMat one) one one :=
     matEq_trans (matEq_symm hBlockMul)
-      (matEq_trans (matMul_congr_matEq (matEq_symm hBotRow) (matEq_symm hRightCol))
+      (matEq_trans (matEq_matMul (matEq_symm hBotRow) (matEq_symm hRightCol))
         (matEq_trans hSubMul (matEq_trans (matEq_subMat (le_refl (m + one)) (le_refl (m + one)) hProd) hLbr)))
   have hDetSK22 := rationalEq_trans (rationalEq_symm (determinant_matMul S K₂₂ one))
     (rationalEq_trans (determinant_congr_matEq _ _ one hSK22_id) (determinant_identityMat one))
@@ -1961,7 +1956,7 @@ private theorem quadForm_congr_vec {H u₁ u₂ m : PTm n} (hu : Γ ⊢[PRAAx] m
     Γ ⊢[PRAAx] rationalEq (quadForm H u₁ m) (quadForm H u₂ m) := by
   unfold quadForm bilinearForm
   have hT := transpose_congr_matEq hu
-  have hM : Γ ⊢[PRAAx] _ := matMul_congr_matEq (matMul_congr_left H one m m hT) hu
+  have hM : Γ ⊢[PRAAx] _ := matEq_matMul (matMul_congr_left H one m m hT) hu
   exact matEq_at hM zero_lt_one zero_lt_one
 
 /-- Quadratic form on `colVec U k m` equals the `(k, k)` entry of `metricGram H U m r = Uᵀ H U`. -/

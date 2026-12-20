@@ -79,7 +79,7 @@ open RationalMatrixAlgebra (cell_congr isEq_self isEq_of_eq isEq_of_ne condVal_o
   diagMat_off unimodular unimodular_det_unit wellFormed_congr wellFormedRect wellFormedRect_matMul
   integralRect integralRectRow integralRect_intro integralRect_at integralRect_congr_matEq integralRect_matMul
   integralRect_identityMat integralMatrix_of_integralRect subst_integralRect integral_congr
-  integral_zero matEq matEqRow matEq_intro matEq_at matEq_refl matEq_symm matEq_trans subst_matEq
+  integral_zero matEq matEqRow matEq_intro matEq_at matEq_refl matEq_symm matEq_trans matEq_of_eq subst_matEq
   matMul matMul_congr matMul_congr_left matMul_congr_right matMul_assoc matMul_id_left
   matMul_id_right matMul_cell_embedding subst_matMul qsum_split addShiftBody addShiftBody_at
   determinant_congr determinant_congr_matEq determinant_matMul determinant_identityMat
@@ -913,17 +913,6 @@ theorem matEq_shiftPerm_vcat (A B p q N : PTm n) :
       exact rationalEq_of_eq (hV.eqTrans hA.eqSymm)
   simpa only [Δ, V₂, A₂, B₂, p₂, q₂, N₂, Syn.shift, subst_matMul, subst_shiftPermMat,
     subst_vcatMat, PTm.subst_add] using rationalEq_trans hPerm hSide
-
-private theorem matEq_of_eq {A B M N : PTm n} (h : Γ ⊢[PRAAx] A ≐ B) :
-    Γ ⊢[PRAAx] matEq A B M N := by
-  refine matEq_intro A B M N ?_
-  let M₂ := Syn.shift (Syn.shift M)
-  let N₂ := Syn.shift (Syn.shift N)
-  let Δ := lt (var 0) N₂ :: lt (var 1) M₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have h₂ : Δ ⊢[PRAAx] Syn.shift (Syn.shift A) ≐ Syn.shift (Syn.shift B) := by
-    simpa only [Δ, Fm.shift, List.map_map, Function.comp_apply, Fm.subst_eq, Syn.shift] using
-      h.shift.shift.wk.wk
-  exact rationalEq_of_eq (cell_congr h₂ (.eqRefl (var 1)) (.eqRefl (var 0)))
 
 private theorem integralRect_congr_dims {p A M M' N N' : PTm n}
     (hM : Γ ⊢[PRAAx] M ≐ M') (hN : Γ ⊢[PRAAx] N ≐ N')

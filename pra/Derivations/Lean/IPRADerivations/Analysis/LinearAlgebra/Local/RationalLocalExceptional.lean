@@ -94,7 +94,7 @@ open RationalMatrixAlgebra (isLt condVal isLt_congr isLt_of_lt isLt_of_le isLt_c
   integralRect integralRect_intro integralRect_at integralRect_congr_matEq integralRect_matMul
   integralRect_identityMat integralRect_diagMat integralMatrix_of_integralRect subst_integralRect
   integral_congr integral_zero integral_one integral_of_rationalEq
-  matEq matEq_intro matEq_at matEq_refl matEq_symm matEq_trans matEq_congr subst_matEq
+  matEq matEq_intro matEq_at matEq_refl matEq_symm matEq_trans matEq_of_eq matEq_congr subst_matEq
   matMul matMul_congr matMul_congr_left matMul_congr_right matMul_assoc matMul_id_left
   matMul_id_right matMul_diag_right matMul_diag_left matMul_cell_embedding qsum_single_term
   subst_matMul determinant_congr_matEq determinant_matMul determinant_identityMat)
@@ -168,17 +168,6 @@ private theorem fin_succ_one {k : ℕ} : Fin.succ (1 : Fin (k + 1 + 1)) = (2 : F
 
 private theorem subst_one {l : ℕ} (σ : Fin n → PTm l) : Syn.subst σ (one : PTm n) = one := by
   simp only [one, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
-
-private theorem matEq_of_eq {A B : PTm n} (M N : PTm n) (h : Γ ⊢[PRAAx] A ≐ B) :
-    Γ ⊢[PRAAx] matEq A B M N := by
-  refine matEq_intro A B M N ?_
-  have h₂ : (lt (var 0) (Syn.shift (Syn.shift N)) :: lt (var 1) (Syn.shift (Syn.shift M)) ::
-      Γ.map (Fm.shift ∘ Fm.shift)) ⊢[PRAAx]
-      cell (Syn.shift (Syn.shift A)) (var 1) (var 0) ≐
-      cell (Syn.shift (Syn.shift B)) (var 1) (var 0) :=
-    cell_congr (by simpa only [List.map_map, Fm.shift, Syn.shift, Fm.subst_eq] using h.shift.shift.wk.wk)
-      (.eqRefl (var 1)) (.eqRefl (var 0))
-  exact rationalEq_of_eq h₂
 
 private theorem matEq_subMat_zero_id (A M N : PTm n) :
     Γ ⊢[PRAAx] matEq (subMat A zero zero M N) A M N := by
@@ -3116,7 +3105,7 @@ theorem retract_smith_decompose (p Q0 P0 B0 N R K u0 : PTm n)
         ipra_congr (matMul (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
           with [.eqRefl Linv, .eqRefl SR, .eqRefl N, (eq_add_of_le hrN).eqSymm, .eqRefl K]
           using [subst_matMul]
-      have q3 := matEq_of_eq N K q3eq
+      have q3 := matEq_of_eq (M := N) (N := K) q3eq
       exact matEq_trans q1 (matEq_trans q2 (matEq_trans q3 (matEq_symm hB'Fac)))
     have hTail : Γ ⊢[PRAAx] matEq (matAdd (matMul V Ctop N r K) (scaleMat u0 E N K) N K) B' N K :=
       matEq_trans (matAdd_congr_matEq (matEq_refl (matMul V Ctop N r K) N K) hu0E) hTailSum

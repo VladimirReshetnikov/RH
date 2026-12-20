@@ -80,7 +80,7 @@ open RationalLocalOptimalCarry (transpose_congr_matEq transpose_transpose transp
 open RationalMatrixAlgebra (cell_congr identityMat subst_identityMat identityMat_diag
   diagMat subst_diagMat matMul_diag_left matMul_diag_right
   matEq matEq_intro matEq_at matEq_refl matEq_symm matEq_trans subst_matEq
-  matMul subst_matMul matMul_cell_embedding matMul_congr matMul_congr_left matMul_congr_right
+  matMul subst_matMul matMul_cell_embedding matMul_congr matEq_matMul matMul_congr_left matMul_congr_right
   matMul_assoc matMul_id_left matMul_id_right
   determinant_congr_matEq determinant_matMul)
 open RationalNonnegativeFiniteSums (sum_nonnegative product_nonnegative)
@@ -109,11 +109,6 @@ private theorem subst_up_shift' {l : ℕ} (σ : Fin n → PTm l) (t : PTm n) :
   rw [Syn.subst_shift, Syn.shift_subst]; simp
 
 private theorem zero_lt_one : Γ ⊢[PRAAx] lt zero one := le_refl one
-
-private theorem matMul_congr_matEq {A A' B B' M K N : PTm n}
-    (hA : Γ ⊢[PRAAx] matEq A A' M K) (hB : Γ ⊢[PRAAx] matEq B B' K N) :
-    Γ ⊢[PRAAx] matEq (matMul A B M K N) (matMul A' B' M K N) M N :=
-  matEq_trans (matMul_congr_left B M K N hA) (matMul_congr_right A' M K N hB)
 
 private theorem product_nonneg' {a b : PTm n}
     (ha : Γ ⊢[PRAAx] rationalLE scalarZero a) (hb : Γ ⊢[PRAAx] rationalLE scalarZero b) :
@@ -730,7 +725,7 @@ theorem metricGram_symmetric (G V m r : PTm n) (hGsym : Γ ⊢[PRAAx] symmetric 
   have p2 : Γ ⊢[PRAAx] matEq (transpose (matMul (transpose V m r) G r m m) r m)
       (matMul G V m m r) m r :=
     matEq_trans (transpose_matMul (transpose V m r) G r m m)
-      (matMul_congr_matEq hGT (transpose_transpose V m r))
+      (matEq_matMul hGT (transpose_transpose V m r))
   have p3 : Γ ⊢[PRAAx] matEq
       (matMul (transpose V m r) (matMul G V m m r) r m r)
       (metricGram G V m r) r r :=
@@ -907,7 +902,7 @@ theorem metricProjector_self_adjoint (G V m r : PTm n)
       matEq_symm (matMul_assoc V Kinv (transpose V m r) m r r m)
     exact matEq_trans t1 (matEq_trans (matMul_congr_right V m r m t2) t3)
   have hPT : Γ ⊢[PRAAx] matEq (transpose P m m) (matMul G M m m m) m m :=
-    matEq_trans (transpose_matMul M G m m m) (matMul_congr_matEq hGT hMT)
+    matEq_trans (transpose_matMul M G m m m) (matEq_matMul hGT hMT)
   exact matEq_symm (matEq_trans (matMul_congr_left G m m m hPT)
     (matMul_assoc G M G m m m m))
 
@@ -1014,7 +1009,7 @@ theorem metricProjector_pythagoras (G V u m r : PTm n)
         (matMul (matMul (transpose u m one) G one m m) u one m one)
         (matMul (matMul (transpose (matAdd p q m one) m one) G one m m) (matAdd p q m one) one m one)
         one one :=
-      matMul_congr_matEq (matMul_congr_left G one m m (transpose_congr_matEq hSum)) hSum
+      matEq_matMul (matMul_congr_left G one m m (transpose_congr_matEq hSum)) hSum
     exact matEq_at m1 zero_lt_one zero_lt_one
   have cross_zero : ∀ A B : PTm n,
       (Γ ⊢[PRAAx] matEq (matMul G A m m m) (matMul (transpose A m m) G m m m) m m) →
@@ -1095,8 +1090,8 @@ theorem metricAdjoint_invol (G A m : PTm n) (hGsym : Γ ⊢[PRAAx] symmetric G m
       (matMul G (matMul A Ginv m m m) m m m) m m := by
     have p1 : Γ ⊢[PRAAx] _ := transpose_matMul (matMul Ginv (transpose A m m) m m m) G m m m
     have p2 : Γ ⊢[PRAAx] _ := matEq_trans (transpose_matMul Ginv (transpose A m m) m m m)
-      (matMul_congr_matEq (transpose_transpose A m m) hGinvSym)
-    exact matEq_trans p1 (matMul_congr_matEq hGT p2)
+      (matEq_matMul (transpose_transpose A m m) hGinvSym)
+    exact matEq_trans p1 (matEq_matMul hGT p2)
   have h1 : Γ ⊢[PRAAx] _ := matMul_congr_left G m m m
     (matMul_congr_right Ginv m m m hT1)
   have h2 : Γ ⊢[PRAAx] matEq (matMul (matMul Ginv (matMul G (matMul A Ginv m m m) m m m) m m m) G m m m)

@@ -28,8 +28,6 @@ open RationalMatrixTraceAndProjectors (metricAdjoint_eq_of_self_adjoint)
 
 open RationalMatrixTraceAndProjectors (matTrace_mul_cyclic)
 open RationalMetricTraceInequalities (hsNormSq hsNormSq_right_projector_le rectMetricAdjoint_invol)
-open private matMul_congr_matEq from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMetricTraceInequalities
 open RationalMetricTraceInequalities (isMetricIsometry)
 open RationalIndependentColumns (induced_left_inverse)
 open RationalMatrixAverages (test)

@@ -309,11 +309,11 @@ private theorem add_succ_eq_succ_add (a b : PTm n) :
 theorem matMul_congr_matEq {A A' B B' M K N : PTm n}
     (hA : Γ ⊢[PRAAx] matEq A A' M K) (hB : Γ ⊢[PRAAx] matEq B B' K N) :
     Γ ⊢[PRAAx] matEq (matMul A B M K N) (matMul A' B' M K N) M N :=
-  matEq_trans (matMul_congr_left B M K N hA) (matMul_congr_right A' M K N hB)
+  RationalMatrixAlgebra.matEq_matMul hA hB
 
 theorem matEq_of_eq {A B M N : PTm n} (h : Γ ⊢[PRAAx] A ≐ B) :
     Γ ⊢[PRAAx] matEq A B M N :=
-  matEq_congr (.eqRefl A) h (.eqRefl M) (.eqRefl N) (matEq_refl A M N)
+  RationalMatrixAlgebra.matEq_of_eq h
 
 private theorem congrMatMul {A A' B B' M M' K K' N N' : PTm n}
     (hA : Γ ⊢[PRAAx] A ≐ A') (hB : Γ ⊢[PRAAx] B ≐ B')

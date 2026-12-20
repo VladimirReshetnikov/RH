@@ -87,7 +87,7 @@ open RationalMatrixAlgebra (cell_congr subst_succ_eq_shift subst_up_shift
   wellFormedRect_matMul integralRect integralRect_intro integralRect_at
   integralRect_congr_matEq integralRect_matMul integralRect_identityMat
   integralMatrix_of_integralRect subst_integralRect
-  matEq matEq_intro matEq_at matEq_refl matEq_symm matEq_trans subst_matEq
+  matEq matEq_intro matEq_at matEq_refl matEq_symm matEq_trans matEq_of_eq subst_matEq
   matMul matMul_congr_left matMul_congr_right matMul_assoc matMul_id_left
   matMul_id_right subst_matMul determinant_congr_matEq determinant_matMul)
 open RationalBlockMatrices (subMat subst_subMat hcatMat subst_hcatMat integralRect_hcatMat
@@ -168,11 +168,6 @@ private theorem diagValSum_congr_k {p A k1 k2 : PTm n} (hk : Γ ⊢[PRAAx] k1 �
   have hnv : Γ ⊢[PRAAx] (diagValSum p A k1).neg ≐ (diagValSum p A k2).neg := by
     simpa only [hneg, hneg'] using Prf.eqCongr (diagValSum (var 0) (var 1) (var 2)).neg hσ
   exact ZT.derive (by simp only [ZT.toZ, natEq hpv, natEq hnv])
-
-private theorem matEq_of_eq {A B M N : PTm n} (h : Γ ⊢[PRAAx] A ≐ B) :
-    Γ ⊢[PRAAx] matEq A B M N := by
-  ipra_eqSubsts (matEq (var 0) (var 1) (var 2) (var 3) : Fm PTm 4)
-    with [.eqRefl A, h, .eqRefl M, .eqRefl N] from matEq_refl A M N using [subst_matEq]
 
 private theorem integral_val_nonneg {p x : PTm n} (hp : Γ ⊢[PRAAx] prime p)
     (hx : Γ ⊢[PRAAx] integral p x) : Γ ⊢[PRAAx] zle (ZT.ofNat zero) (value p x) := by

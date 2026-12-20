@@ -81,7 +81,7 @@ open RationalMatrixAlgebra (identityMat subst_identityMat identityMat_at identit
   identityMat_off diagMat subst_diagMat diagMat_at diagMat_diag diagMat_off
   matMul_diag_left matMul_diag_right
   matEq subst_matEq matEq_intro matEq_at matEq_refl matEq_symm matEq_trans matEq_of_eq
-  matMul subst_matMul matMul_cell_embedding matMul_congr matMul_congr_left matMul_congr_right
+  matMul subst_matMul matMul_cell_embedding matMul_congr matEq_matMul matMul_congr_left matMul_congr_right
   matMul_assoc matMul_id_left matMul_id_right
   determinant_congr determinant_congr_matEq determinant_matMul determinant_identityMat
   qsum_single_term)
@@ -225,16 +225,11 @@ private theorem rationalEq_add_zero_left (a : PTm n) :
     Γ ⊢[PRAAx] rationalEq (add scalarZero a) a :=
   rationalEq_trans (rationalEq_of_eq (add_zero_left a)) (rationalEq_recode a)
 
-private theorem matMul_congr_matEq {A A' B B' M K N : PTm n}
-    (hA : Γ ⊢[PRAAx] matEq A A' M K) (hB : Γ ⊢[PRAAx] matEq B B' K N) :
-    Γ ⊢[PRAAx] matEq (matMul A B M K N) (matMul A' B' M K N) M N :=
-  matEq_trans (matMul_congr_left B M K N hA) (matMul_congr_right A' M K N hB)
-
 private theorem quadForm_congr_vec {H u₁ u₂ m : PTm n} (hu : Γ ⊢[PRAAx] matEq u₁ u₂ m one) :
     Γ ⊢[PRAAx] rationalEq (quadForm H u₁ m) (quadForm H u₂ m) := by
   unfold quadForm bilinearForm
   have hT := transpose_congr_matEq hu
-  have hM : Γ ⊢[PRAAx] _ := matMul_congr_matEq (matMul_congr_left H one m m hT) hu
+  have hM : Γ ⊢[PRAAx] _ := matEq_matMul (matMul_congr_left H one m m hT) hu
   exact matEq_at hM zero_lt_one zero_lt_one
 
 private theorem symmetric_identityMat (m : PTm n) : Γ ⊢[PRAAx] symmetric (identityMat m) m :=
@@ -1303,7 +1298,7 @@ private theorem schur_add_bottom_right_det (M B k : PTm n)
       (cell (matMul (matMul (subMat H k zero one k) (ratInv (subMat H zero zero k k) k) one k k)
         (subMat H zero k k one) one k one) zero zero) := by
     have hInv := ratInv_congr_matEq hH11_match hH0_11nz
-    have hMul := matMul_congr_matEq (matMul_congr_matEq hH21_match hInv) hH12_match
+    have hMul := matEq_matMul (matEq_matMul hH21_match hInv) hH12_match
     exact matEq_at hMul zero_lt_one zero_lt_one
   have hk_lt : Γ ⊢[PRAAx] lt k (k + one) := Order.le_of_eq (succ_eq_add_one k)
   have h22_H : Γ ⊢[PRAAx] rationalEq (cell (subMat H k k one one) zero zero) (cell H k k) :=

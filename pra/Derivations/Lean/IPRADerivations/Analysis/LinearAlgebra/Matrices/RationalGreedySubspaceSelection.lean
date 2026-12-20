@@ -84,8 +84,8 @@ open RationalGaussianEmbedding (scalarZero scalarOne subst_scalarZero subst_scal
 open RationalMatrixAlgebra (isEq isLt condVal subst_isEq subst_isLt subst_condVal
   isLt_of_lt isLt_of_le isLt_congr condVal_one condVal_zero condVal_congr cell_congr
   identityMat subst_identityMat identityMat_at matEq subst_matEq matEq_intro matEq_at
-  matEq_refl matEq_symm matEq_trans matEq_congr matMul subst_matMul matMul_congr
-  matMul_congr_left matMul_congr_right matMul_assoc matMul_id_left matMul_id_right)
+  matEq_refl matEq_symm matEq_trans matEq_of_eq matEq_congr matMul subst_matMul matMul_congr
+  matEq_matMul matMul_congr_left matMul_congr_right matMul_assoc matMul_id_left matMul_id_right)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
 open RationalSymmetricFactorization (symmetric subst_symmetric positivePivots
   subst_positivePivots symmetric_positive_nonzero)
@@ -154,15 +154,6 @@ private theorem matMul_zero_right (A M K N : PTm n) :
     Γ ⊢[PRAAx] matEq (matMul A (zeroMat K N) M K N) (zeroMat M N) M N :=
   RationalBlockTriangular.matMul_zero_right M K N A
 
-private theorem matMul_congr_matEq {A A' B B' M K N : PTm n}
-    (hA : Γ ⊢[PRAAx] matEq A A' M K) (hB : Γ ⊢[PRAAx] matEq B B' K N) :
-    Γ ⊢[PRAAx] matEq (matMul A B M K N) (matMul A' B' M K N) M N :=
-  matEq_trans (matMul_congr_left B M K N hA) (matMul_congr_right A' M K N hB)
-
-private theorem matEq_of_eq {A B M N : PTm n} (h : Γ ⊢[PRAAx] A ≐ B) :
-    Γ ⊢[PRAAx] matEq A B M N :=
-  matEq_congr (.eqRefl A) h (.eqRefl M) (.eqRefl N) (matEq_refl A M N)
-
 private theorem rationalEq_of_repr {x y : PTm n} {ux uy : ZT n} {Dx Dy : PTm n}
     (hx : Γ ⊢[PRAAx] represents x ux Dx) (hy : Γ ⊢[PRAAx] represents y uy Dy)
     (hDx : Γ ⊢[PRAAx] le one Dx) (hDy : Γ ⊢[PRAAx] le one Dy)
@@ -194,7 +185,7 @@ private theorem rectMetricAdjoint_eq_self_of_selfAdjoint {G A m : PTm n}
 private theorem quadForm_congr_vec {G u u' m : PTm n}
     (h : Γ ⊢[PRAAx] matEq u u' m one) :
     Γ ⊢[PRAAx] rationalEq (quadForm G u m) (quadForm G u' m) :=
-  matEq_at (matMul_congr_matEq (matMul_congr_left G one m m (transpose_congr_matEq h)) h)
+  matEq_at (matEq_matMul (matMul_congr_left G one m m (transpose_congr_matEq h)) h)
     zero_lt_one zero_lt_one
 
 private theorem subst_up_shift {j k : ℕ} (σ : Fin j → PTm k) (t : PTm j) :
@@ -248,8 +239,8 @@ private theorem rectMetricAdjoint_involution {G₁ G₂ A M N : PTm n}
       (matMul G₁ (matMul A (ratInv G₂ N) M N N) M M N) M N := by
     have t1 := transpose_matMul (Γ := Γ) (matMul (ratInv G₂ N) (transpose A M N) N N M) G₁ N M M
     have t2 := transpose_matMul (Γ := Γ) (ratInv G₂ N) (transpose A M N) N N M
-    have t3 := matMul_congr_matEq (transpose_transpose A M N) hInv₂T
-    exact matEq_trans t1 (matMul_congr_matEq hG₁T (matEq_trans t2 t3))
+    have t3 := matEq_matMul (transpose_transpose A M N) hInv₂T
+    exact matEq_trans t1 (matEq_matMul hG₁T (matEq_trans t2 t3))
   have p1 : Γ ⊢[PRAAx] _ := matMul_congr_left G₂ M N N (matMul_congr_right (ratInv G₁ M) M M N hTr1)
   have p2 : Γ ⊢[PRAAx] _ := matMul_congr_left G₂ M N N
     (matEq_symm (matMul_assoc (ratInv G₁ M) G₁ (matMul A (ratInv G₂ N) M N N) M M M N))
@@ -283,7 +274,7 @@ private theorem selfAdjoint_absorb_right_of_left {G P A m : PTm n}
     Γ ⊢[PRAAx] matEq (matMul A P m m m) A m m := by
   have hAdj := rectMetricAdjoint_congr_matEq (G₁ := G) (G₂ := G) hPA
   have hL := matEq_trans (rectMetricAdjoint_mul G G G P A m m m hGnz)
-    (matMul_congr_matEq (rectMetricAdjoint_eq_self_of_selfAdjoint hGnz hA)
+    (matEq_matMul (rectMetricAdjoint_eq_self_of_selfAdjoint hGnz hA)
       (rectMetricAdjoint_eq_self_of_selfAdjoint hGnz hP))
   exact matEq_trans (matEq_symm hL) (matEq_trans hAdj (rectMetricAdjoint_eq_self_of_selfAdjoint hGnz hA))
 
@@ -1940,7 +1931,7 @@ theorem kernelCompProj_sub_complement (G Pamb V₀ W m r₀ k : PTm n)
     have hQadj := rectMetricAdjoint_eq_self_of_selfAdjoint hGnz hQW_orth.andE₂
     have hCadj := rectMetricAdjoint_eq_self_of_selfAdjoint hGnz hC.andE₂
     have hAdj := matEq_trans (rectMetricAdjoint_mul G G G QW C m m m hGnz)
-      (matMul_congr_matEq hCadj hQadj)
+      (matEq_matMul hCadj hQadj)
     have hProd1 := matEq_trans (matMul_congr_left (matMul QW C m m m) m m m hAdj)
       (matMul_assoc C QW (matMul QW C m m m) m m m m)
     have hQ2 := matEq_trans (matEq_symm (matMul_assoc QW QW C m m m m))
@@ -2852,15 +2843,15 @@ theorem source_kernel_complement_projector (G G0 Pamb V0 W m r0 s : PTm n)
     have p2 : Γ ⊢[PRAAx] _ := rectMetricAdjoint_mul G0 G G (rectMetricAdjoint G G0 W m s) C s m m hGnz
     have pC := rectMetricAdjoint_eq_self_of_selfAdjoint hGnz hC_orth.andE₂
     have pW := rectMetricAdjoint_involution hGsym hGnz hG0sym hG0nz (A := W) (M := m) (N := s)
-    have pMid := matEq_trans p2 (matMul_congr_matEq pC pW)
-    exact matEq_trans p1 (matMul_congr_matEq pMid pCk)
+    have pMid := matEq_trans p2 (matEq_matMul pC pW)
+    exact matEq_trans p1 (matEq_matMul pMid pCk)
   have hAdjR : Γ ⊢[PRAAx] matEq
       (rectMetricAdjoint G0 G (matMul (rectMetricAdjoint G G0 W m s) C s m m) s m)
       (matMul C W m m s) m s := by
     have p2 : Γ ⊢[PRAAx] _ := rectMetricAdjoint_mul G0 G G (rectMetricAdjoint G G0 W m s) C s m m hGnz
     have pC := rectMetricAdjoint_eq_self_of_selfAdjoint hGnz hC_orth.andE₂
     have pW := rectMetricAdjoint_involution hGsym hGnz hG0sym hG0nz (A := W) (M := m) (N := s)
-    exact matEq_trans p2 (matMul_congr_matEq pC pW)
+    exact matEq_trans p2 (matEq_matMul pC pW)
   have hCWCk : Γ ⊢[PRAAx] matEq (matMul (matMul C W m m s) Ck m s s) (matMul C W m m s) m s :=
     matEq_trans (matEq_symm hAdjL) (matEq_trans hAdjEq hAdjR)
   have hKSub := kernelCompProj_sub_complement G Pamb V0 W m r0 s
@@ -3148,7 +3139,7 @@ theorem greedy_199_200_step_gain_of_budget (U : PTm 2)
       matSub_congr_matEq (matEq_refl _ m m) (matEq_symm (scaleMat_one Pamb m m))
     have hZ2_eq : Γ ⊢[PRAAx] rZ2 ≐ matTrace (matMul (matSub (scaleMat c Eavg m m) (scaleMat scalarOne Pamb m m) m m)
         (matSub (scaleMat c Eavg m m) (scaleMat scalarOne Pamb m m) m m) m m m) m :=
-      matTrace_congr_matEq (matMul_congr_matEq hZ_sc hZ_sc)
+      matTrace_congr_matEq (matEq_matMul hZ_sc hZ_sc)
     have hLin := matTrace_linear_sub_sq (Γ := Γ) Eavg Pamb c scalarOne m
     have hTrEP : Γ ⊢[PRAAx] matTrace (matMul Eavg Pamb m m m) m ≐ rA :=
       matTrace_congr_matEq hEPamb

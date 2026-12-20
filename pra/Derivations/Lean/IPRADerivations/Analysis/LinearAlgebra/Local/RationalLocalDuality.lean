@@ -88,7 +88,7 @@ open RationalMatrixAlgebra (subst_up_shift subst_succ_eq_shift
   identityMat subst_identityMat wellFormedRect_identityMat determinant_identityMat
   determinant_congr_matEq determinant_matMul
   matEq matEq_intro matEq_at matEq_refl matEq_symm matEq_trans matEq_of_eq subst_matEq
-  matMul matMul_congr matMul_congr_left matMul_congr_right matMul_assoc
+  matMul matMul_congr matEq_matMul matMul_congr_left matMul_congr_right matMul_assoc
   matMul_id_left matMul_id_right subst_matMul
   wellFormedRect wellFormedRect_matMul
   integralRect integralRect_intro integralRect_at integralRect_congr_matEq
@@ -157,11 +157,6 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 private theorem subst_one {l : ℕ} (σ : Fin n → PTm l) :
     Syn.subst σ (one : PTm n) = one := by
   simp only [one, PTm.subst_succ, PTm.subst_zero]
-
-private theorem matMul_congr_matEq {A₁ A₂ B₁ B₂ M K N : PTm n}
-    (hA : Γ ⊢[PRAAx] matEq A₁ A₂ M K) (hB : Γ ⊢[PRAAx] matEq B₁ B₂ K N) :
-    Γ ⊢[PRAAx] matEq (matMul A₁ B₁ M K N) (matMul A₂ B₂ M K N) M N :=
-  matEq_trans (matMul_congr_left B₁ M K N hA) (matMul_congr_right A₂ M K N hB)
 
 private def integralB {m : ℕ} (p x : PTm m) : BFm m :=
   .not (.eq (rem (denominatorOf x) p) zero)
@@ -260,7 +255,7 @@ theorem peDivRect_det_unimodular (p e A B r : PTm n) (hp : Γ ⊢[PRAAx] prime p
   have hDE : Γ ⊢[PRAAx] matEq D (scaleMat (pPow p e) E r r) r r :=
     matEq_symm (scaleMat_pPow_pInvPow p e D r r hp)
   have hE'Eq : Γ ⊢[PRAAx] matEq E' (scaleMat s (matMul E Adj r r r) r r) r r := by
-    have p1 := matMul_congr_matEq hDE (matEq_trans hInvEq (matEq_symm hAdjInv))
+    have p1 := matEq_matMul hDE (matEq_trans hInvEq (matEq_symm hAdjInv))
     have p2 : Γ ⊢[PRAAx] _ := scaleMat_mul_right (pPow p e) E (scaleMat (reciprocal d) Adj r r) r r r
     have p3 : Γ ⊢[PRAAx] _ := scaleMat_congr_matEq (rationalEq_refl (pPow p e))
       (scaleMat_mul_left (reciprocal d) E Adj r r r)
@@ -1268,7 +1263,7 @@ theorem dualModLattice_inv (p L r e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
         (scaleMat_congr_matEq (rationalEq_refl _) (transpose_transpose L r r))
     have hDT_T : Γ ⊢[PRAAx] matEq (transpose D r r) (scaleMat (pPow p e) (localSmithInv p L r) r r) r r :=
       transpose_transpose (scaleMat (pPow p e) (localSmithInv p L r) r r) r r
-    have s1 := matEq_trans t1 (matMul_congr_matEq hTgtT hDT_T)
+    have s1 := matEq_trans t1 (matEq_matMul hTgtT hDT_T)
     have s2 : Γ ⊢[PRAAx] _ := scaleMat_mul_right (pInvPow p e) L (scaleMat (pPow p e) (localSmithInv p L r) r r) r r r
     have s3 : Γ ⊢[PRAAx] _ := scaleMat_congr_matEq (rationalEq_refl (pInvPow p e))
       (scaleMat_mul_left (pPow p e) L (localSmithInv p L r) r r r)

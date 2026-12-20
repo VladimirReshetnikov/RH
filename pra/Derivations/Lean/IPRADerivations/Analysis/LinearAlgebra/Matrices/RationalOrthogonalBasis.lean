@@ -97,8 +97,8 @@ open RationalMatrixAlgebra (isEq isLt condVal subst_isEq subst_isLt subst_condVa
   isEq_of_eq isEq_of_ne eq_of_isEq_one isLt_of_lt isLt_of_le isLt_congr condVal_one condVal_zero condVal_congr
   cell_congr identityMat subst_identityMat identityMat_at identityMat_diag identityMat_off
   diagMat subst_diagMat diagMat_diag diagMat_off matMul_diag_left matMul_diag_right
-  matEq subst_matEq matEq_intro matEq_at matEq_refl matEq_symm matEq_trans matEq_congr
-  matMul subst_matMul matMul_cell_embedding matMul_congr matMul_congr_left matMul_congr_right
+  matEq subst_matEq matEq_intro matEq_at matEq_refl matEq_symm matEq_trans matEq_of_eq matEq_congr
+  matMul subst_matMul matMul_cell_embedding matMul_congr matEq_matMul matMul_congr_left matMul_congr_right
   matMul_assoc matMul_id_left matMul_id_right matEq_matMul_product
   determinant_congr determinant_congr_matEq determinant_matMul determinant_identityMat qsum_single_term)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
@@ -550,11 +550,6 @@ theorem quadForm_zero_iff_vecZero (G v m : PTm n)
     have h0 := matEq_at hZ zero_lt_one zero_lt_one
     have hz0 := zeroMat_at (Γ := Δ) one one zero zero zero_lt_one zero_lt_one
     exact rationalEq_trans h0 (rationalEq_of_eq hz0)
-
-private theorem matMul_congr_matEq {A A' B B' M K N : PTm n}
-    (hA : Γ ⊢[PRAAx] matEq A A' M K) (hB : Γ ⊢[PRAAx] matEq B B' K N) :
-    Γ ⊢[PRAAx] matEq (matMul A B M K N) (matMul A' B' M K N) M N :=
-  matEq_trans (matMul_congr_left B M K N hA) (matMul_congr_right A' M K N hB)
 
 private theorem matSub_add_cancel (A B M N : PTm n) :
     Γ ⊢[PRAAx] matEq (matSub (matAdd A B M N) B M N) A M N := by
@@ -1244,7 +1239,7 @@ theorem subMat_residual_eq_blockSchur (M p q : PTm n)
       have s1 := subMat_matMul (Γ := Γ) (transpose U p N) (matMul D U p p N) zero zero p p N p N hzpN hzpN
       have t1 := transpose_subMat (Γ := Γ) U p N zero p hzpN
       have u1 := matMul_subMat_cols (Γ := Γ) D U p p zero p N hzpN
-      exact matEq_trans s1 (matMul_congr_matEq t1 (matEq_symm u1))
+      exact matEq_trans s1 (matEq_matMul t1 (matEq_symm u1))
     have hZero11 : Γ ⊢[PRAAx] matEq (subMat (matAdd UD (residual M N p) N N) zero zero p p)
         (subMat UD zero zero p p) p p := by
       refine matEq_intro _ _ p p ?_
@@ -1285,7 +1280,7 @@ theorem subMat_residual_eq_blockSchur (M p q : PTm n)
       have s1 := subMat_matMul (Γ := Γ) (transpose U p N) (matMul D U p p N) zero p p q N p N hzpN hNle
       have t1 := transpose_subMat (Γ := Γ) U p N zero p hzpN
       have u2 := matMul_subMat_cols (Γ := Γ) D U p p p q N hNle
-      exact matEq_trans s1 (matMul_congr_matEq t1 (matEq_symm u2))
+      exact matEq_trans s1 (matEq_matMul t1 (matEq_symm u2))
     have hZero12 : Γ ⊢[PRAAx] matEq (subMat (matAdd UD (residual M N p) N N) zero p p q)
         (subMat UD zero p p q) p q := by
       refine matEq_intro _ _ p q ?_
@@ -1330,7 +1325,7 @@ theorem subMat_residual_eq_blockSchur (M p q : PTm n)
       have s1 := subMat_matMul (Γ := Γ) (transpose U p N) (matMul D U p p N) p p q q N p N hNle hNle
       have t2 := transpose_subMat (Γ := Γ) U p N p q hNle
       have u2 := matMul_subMat_cols (Γ := Γ) D U p p p q N hNle
-      exact matEq_trans s1 (matMul_congr_matEq t2 (matEq_symm u2))
+      exact matEq_trans s1 (matEq_matMul t2 (matEq_symm u2))
     have hSplit : Γ ⊢[PRAAx] matEq
         (matAdd (subMat UD p p q q) (subMat (residual M N p) p p q q) q q)
         (subMat (matAdd UD (residual M N p) N N) p p q q) q q := by
@@ -1443,7 +1438,7 @@ theorem subMat_residual_eq_blockSchur (M p q : PTm n)
   have hM21Fac : Γ ⊢[PRAAx] matEq M21 (matMul (matMul (transpose U2 p q) D q p p) U1 q p p) q p := by
     have t1 := transpose_congr_matEq hM12_eq
     have t2 := transpose_matMul (Γ := Γ) (transpose U1 p p) (matMul D U2 p p q) p p q
-    have t3 := matMul_congr_matEq (transpose_matMul (Γ := Γ) D U2 p p q) (transpose_transpose (Γ := Γ) U1 p p)
+    have t3 := matEq_matMul (transpose_matMul (Γ := Γ) D U2 p p q) (transpose_transpose (Γ := Γ) U1 p p)
     have t4 := matMul_congr_left U1 q p p
       (matMul_congr_right (transpose U2 p q) q p p (transpose_diagMat (Γ := Γ) p (pivotSeq M N p)))
     exact matEq_trans hM21T (matEq_trans t1 (matEq_trans t2 (matEq_trans t3 t4)))
@@ -1451,7 +1446,7 @@ theorem subMat_residual_eq_blockSchur (M p q : PTm n)
       matEq (matMul (matMul M21 (ratInv M11 p) q p p) M12 q p q)
         (matMul (transpose U2 p q) (matMul D U2 p p q) q p q) q q := by
     have s0 := matMul_assoc (Γ := Γ) M21 (ratInv M11 p) M12 q p p q
-    have s1 := matMul_congr_matEq hM21Fac hSolve
+    have s1 := matEq_matMul hM21Fac hSolve
     have s2 := matMul_assoc (Γ := Γ) (matMul (transpose U2 p q) D q p p) U1 (matMul (ratInv U1 p) U2 p p q) q p p q
     have s3 := matEq_trans (matEq_symm (matMul_assoc (Γ := Γ) U1 (ratInv U1 p) U2 p p p q))
       (matEq_trans (matMul_congr_left U2 p p q (ratInv_mul_right U1 p hU1NZ)) (matMul_id_left U2 p q))
@@ -1699,8 +1694,8 @@ private theorem metricGram_congr_matEq {G G' V V' m r : PTm n}
     (hG : Γ ⊢[PRAAx] matEq G G' m m) (hV : Γ ⊢[PRAAx] matEq V V' m r) :
     Γ ⊢[PRAAx] matEq (metricGram G V m r) (metricGram G' V' m r) r r := by
   unfold metricGram
-  exact matMul_congr_matEq
-    (matMul_congr_matEq (transpose_congr_matEq hV) hG) hV
+  exact matEq_matMul
+    (matEq_matMul (transpose_congr_matEq hV) hG) hV
 
 private theorem matEq_of_matSub_zero {A B M N : PTm n}
     (h : Γ ⊢[PRAAx] matEq (matSub A B M N) (zeroMat M N) M N) :
@@ -1861,19 +1856,19 @@ theorem blockSchur_metricGram_appendCol (G V w m r : PTm n)
   have hM11 : Γ ⊢[PRAAx] matEq (subMat M zero zero r r) (metricGram G V m r) r r := by
     unfold M metricGram
     exact matEq_trans (subMat_matMul L_M V' zero zero r r R m R hzr hzr)
-      (matMul_congr_matEq hLTop (subMat_hcat_left V w m r one))
+      (matEq_matMul hLTop (subMat_hcat_left V w m r one))
   have hM12 : Γ ⊢[PRAAx] matEq (subMat M zero r r one) (matMul LV w r m one) r one := by
     unfold M metricGram
     exact matEq_trans (subMat_matMul L_M V' zero r r one R m R hzr hr1)
-      (matMul_congr_matEq hLTop (subMat_hcat_right V w m r one))
+      (matEq_matMul hLTop (subMat_hcat_right V w m r one))
   have hM21 : Γ ⊢[PRAAx] matEq (subMat M r zero one r) (matMul Lv V one m r) one r := by
     unfold M metricGram
     exact matEq_trans (subMat_matMul L_M V' r zero one r R m R hr1 hzr)
-      (matMul_congr_matEq hLBot (subMat_hcat_left V w m r one))
+      (matEq_matMul hLBot (subMat_hcat_left V w m r one))
   have hM22 : Γ ⊢[PRAAx] matEq (subMat M r r one one) (matMul Lv w one m one) one one := by
     unfold M metricGram
     exact matEq_trans (subMat_matMul L_M V' r r one one R m R hr1 hr1)
-      (matMul_congr_matEq hLBot (subMat_hcat_right V w m r one))
+      (matEq_matMul hLBot (subMat_hcat_right V w m r one))
   have hM11NZ : Γ ⊢[PRAAx] nonzero (determinant (subMat M zero zero r r) r) :=
     nonzero_of_rationalEq hGramNZ (determinant_congr_matEq _ _ r hM11)
   have hInv : Γ ⊢[PRAAx] matEq (ratInv (subMat M zero zero r r) r) (ratInv (metricGram G V m r) r) r r :=
@@ -1919,7 +1914,7 @@ theorem blockSchur_metricGram_appendCol (G V w m r : PTm n)
       (matMul (ratInv (metricGram G V m r) r) (matMul LV w r m one) r r one) one m r one)
     have a3 := matEq_symm (matMul_assoc (Γ := Γ) (matMul Lv V one m r) (ratInv (metricGram G V m r) r)
       (matMul LV w r m one) one r r one)
-    have a4 := matMul_congr_matEq (matMul_congr_matEq (matEq_symm hM21) (matEq_symm hInv))
+    have a4 := matEq_matMul (matEq_matMul (matEq_symm hM21) (matEq_symm hInv))
       (matEq_symm hM12)
     exact matEq_trans a1 (matEq_trans a2 (matEq_trans a3 a4))
   have hBlock : Γ ⊢[PRAAx] matEq (matMul (matMul (transpose u m one) G one m m) u one m one)
@@ -1954,7 +1949,7 @@ theorem gram_appendCol_positivePivots (G V w m r : PTm n)
   have hM11 : Γ ⊢[PRAAx] matEq (subMat M zero zero r r) (metricGram G V m r) r r := by
     unfold M metricGram
     exact matEq_trans (subMat_matMul L_M V' zero zero r r R m R hzr hzr)
-      (matMul_congr_matEq hLTop (subMat_hcat_left V w m r one))
+      (matEq_matMul hLTop (subMat_hcat_left V w m r one))
   have hPos1 : Γ ⊢[PRAAx] positivePivots (subMat M zero zero r r) r :=
     positivePivots_congr_matEq (matEq_symm hM11) hGramPos
   have hGramNZ : Γ ⊢[PRAAx] nonzero (determinant (metricGram G V m r) r) :=
@@ -2307,7 +2302,7 @@ private theorem cancel_G_left {G A B m : PTm n}
 theorem orthProjector_congr_matEq {G P P' m : PTm n}
     (hPP' : Γ ⊢[PRAAx] matEq P P' m m) (hP : Γ ⊢[PRAAx] orthProjector G P m) :
     Γ ⊢[PRAAx] orthProjector G P' m :=
-  .andI (matEq_trans (matMul_congr_matEq (matEq_symm hPP') (matEq_symm hPP'))
+  .andI (matEq_trans (matEq_matMul (matEq_symm hPP') (matEq_symm hPP'))
     (matEq_trans hP.andE₁ hPP')) (selfAdjoint_congr_matEq hPP' hP.andE₂)
 
 theorem orthProjector_absorb_right_of_left (G P Q m : PTm n)
@@ -2530,14 +2525,10 @@ theorem metricProjector_congr_cols {G V m r r' : PTm n} (hr : Γ ⊢[PRAAx] r �
   ipra_congr (metricProjector (var 0) (var 1) (var 2) (var 3) : PTm 4)
     with [.eqRefl G, .eqRefl V, .eqRefl m, hr] using [subst_metricProjector]
 
-private theorem matEq_of_eq {A B M N : PTm n} (h : Γ ⊢[PRAAx] A ≐ B) :
-    Γ ⊢[PRAAx] matEq A B M N :=
-  matEq_congr (.eqRefl A) h (.eqRefl M) (.eqRefl N) (matEq_refl A M N)
-
 private theorem quadForm_congr_vec {G u u' m : PTm n}
     (h : Γ ⊢[PRAAx] matEq u u' m one) :
     Γ ⊢[PRAAx] rationalEq (quadForm G u m) (quadForm G u' m) :=
-  matEq_at (matMul_congr_matEq (matMul_congr_left G one m m (transpose_congr_matEq h)) h)
+  matEq_at (matEq_matMul (matMul_congr_left G one m m (transpose_congr_matEq h)) h)
     zero_lt_one zero_lt_one
 
 private theorem positive_metricGram_1x1 {G u m : PTm n}
@@ -2693,8 +2684,8 @@ theorem metricProjector_appendCol_orth_eq_add (G K u m r : PTm n)
   have hPResEq : Γ ⊢[PRAAx] matEq (metricProjector G res m one) (metricProjector G u m one) m m := by
     have e1 := metricProjector_eq_explicit (Γ := Γ) G res m one
     have e2 := metricProjector_eq_explicit (Γ := Γ) G u m one
-    have eMid := matMul_congr_matEq hResEq
-      (matMul_congr_matEq hInvEq (matMul_congr_left G one m m (transpose_congr_matEq hResEq)))
+    have eMid := matEq_matMul hResEq
+      (matEq_matMul hInvEq (matMul_congr_left G one m m (transpose_congr_matEq hResEq)))
     exact matEq_trans e1 (matEq_trans eMid (matEq_symm e2))
   exact matEq_trans hMain (matAdd_congr_matEq (matEq_refl _ m m) hPResEq)
 
@@ -3348,7 +3339,7 @@ private theorem absorbCols_invariant (G V₀ W m r₀ k : PTm n)
           have hzm : ΔP ⊢[PRAAx] le (zero + m₁) m₁ := le_congr (zero_add m₁).eqSymm (.eqRefl m₁) (le_refl m₁)
           have hr1 : ΔP ⊢[PRAAx] le (r + one) (r + one) := le_refl (r + one)
           have hSubW : ΔP ⊢[PRAAx] matEq (subMat V' zero r m₁ one) w m₁ one := subMat_hcat_right V w m₁ r one
-          have s1 := matMul_congr_matEq (matEq_of_eq (M := m₁) (N := m₁) hPV'sum_eq) (matEq_symm hSubW)
+          have s1 := matEq_matMul (matEq_of_eq (M := m₁) (N := m₁) hPV'sum_eq) (matEq_symm hSubW)
           have s2 := matMul_subMat_cols (metricProjector G₁ V' m₁ (r + one)) V' m₁ m₁ r one (r + one) hr1
           have s3 := matEq_subMat hzm hr1 hPV'sum_V'
           exact matEq_trans s1 (matEq_trans s2 (matEq_trans s3 hSubW))
