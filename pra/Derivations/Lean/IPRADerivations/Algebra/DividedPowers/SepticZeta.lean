@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.ResidueReflection
 import IPRADerivations.Algebra.FiniteSeries.SepticFrobenius
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.PrimitiveFrobenius
 import IPRADerivations.Core.ParityArith
@@ -35,20 +36,7 @@ theorem pred_add_one (x : PTm n) : Γ ⊢[PRAAx] pred (x + one) ≐ x :=
 theorem pw_double (a j : PTm n) : Γ ⊢[PRAAx] pw a (j + j) ≐ pw (a * a) j :=
   (pw_add a j j).eqTrans (pw_mul_bases a a j).eqSymm
 
-/-- `(p − 1)² ≡ 1 (mod p)`. -/
-theorem pred_square_rem (p : PTm n) (h2 : Γ ⊢[PRAAx] le two p) :
-    Γ ⊢[PRAAx] rem (pred p * pred p) p ≐ one := by
-  have pos := le_trans Common.one_le_two h2
-  have hM := Common.pos_of_one_le pos
-  have hp2 : Γ ⊢[PRAAx] p ≐ succ (succ (monus p two)) :=
-    (eq_add_of_le h2).eqTrans (by ipra_ring)
-  have e : Γ ⊢[PRAAx] pred p * pred p ≐ p * monus p two + one := by
-    have pp : Γ ⊢[PRAAx] pred p ≐ succ (monus p two) := (congrPred hp2).eqTrans (pred_succ _)
-    refine (congrMul pp pp).eqTrans ?_
-    refine Prf.eqTrans ?_ (congrAdd (congrMul hp2.eqSymm (.eqRefl _)) (.eqRefl _))
-    apply deriveNat; ipra_simps; ring
-  exact (congrAp2 remF e (.eqRefl _)).eqTrans
-    (div_mod_unique_at (x := p * monus p two + one) (q := monus p two) (r := one) hM (.eqRefl _) h2).andE₂
+export LeanProofs.IPRA.AnalyticNumberTheory.ModularArithmetic (pred_square_rem)
 
 /-- `ζ² ≡ −1` for `ζ = 63^j` and `p = 4j + 1`. -/
 theorem septic_zeta_square (p j : PTm n) (hp : Γ ⊢[PRAAx] prime p) (hodd : Γ ⊢[PRAAx] par p ≐ one)
@@ -66,12 +54,12 @@ theorem septic_zeta_square (p j : PTm n) (hp : Γ ⊢[PRAAx] prime p) (hodd : Γ
   have zz : Γ ⊢[PRAAx] pw (num 63) j * pw (num 63) j ≐ pw (num 63) (half p) :=
     (pw_add _ _ _).eqSymm.eqTrans (congrAp2 powF half2.eqSymm (.eqRefl _))
   -- `63 ≡ ((p−1)·7)·((p−1)·9)`
-  have sq1 := pred_square_rem p h2
+  have sq1 := ModularArithmetic.pred_square_congr p hM
   have e63 : Γ ⊢[PRAAx] (pred p * num 7) * (pred p * num 9) ≐ (pred p * pred p) * num 63 := by
     apply deriveNat; ipra_simps; ring
   have r63 : Γ ⊢[PRAAx] rem ((pred p * num 7) * (pred p * num 9)) p ≐ rem (num 63) p :=
     (congrAp2 remF e63 (.eqRefl _)).eqTrans
-      ((rem_mul_congr2 hM (sq1.eqTrans (Euler.rem_small h2 h2).eqSymm) (.eqRefl _)).eqTrans
+      ((rem_mul_congr2 hM sq1 (.eqRefl _)).eqTrans
         (congrAp2 remF (one_mul _) (.eqRefl _)))
   -- `((p−1)·9)^(2j) ≡ 1`
   have three : Γ ⊢[PRAAx] neg (dvd p (num 3)) :=
@@ -86,7 +74,7 @@ theorem septic_zeta_square (p j : PTm n) (hp : Γ ⊢[PRAAx] prime p) (hodd : Γ
         ((congrAp2 powF (.eqRefl _) e9).eqTrans ((pw_mul_bases _ _ _).eqTrans
           ((pw_add _ _ _).eqSymm.eqTrans (congrAp2 powF p4 (.eqRefl _))))))
     refine (congrAp2 remF a (.eqRefl _)).eqTrans ?_
-    refine (rem_mul_congr2 hM (Order.pw_rem_congr hM (sq1.eqTrans (Euler.rem_small h2 h2).eqSymm) j)
+    refine (rem_mul_congr2 hM (Order.pw_rem_congr hM sq1 j)
       f3).eqTrans ?_
     exact (congrAp2 remF ((congrMul (pw_base_one j) (.eqRefl _)).eqTrans (one_mul _)) (.eqRefl _)).eqTrans
       (Euler.rem_small h2 h2)
@@ -201,7 +189,6 @@ theorem twist_fixed_zero (p z x l : PTm n) (hp : Γ ⊢[PRAAx] prime p) (big : �
   have z1 := OrderProduct.rem_cancel hM.wk prod unitx
   exact .botE _ (notOne.wk.impE (z1.eqTrans one_small.wk))
 
-#print axioms pred_square_rem
 #print axioms septic_zeta_square
 #print axioms zeta_ne_one
 #print axioms zeta_cube_ne_one

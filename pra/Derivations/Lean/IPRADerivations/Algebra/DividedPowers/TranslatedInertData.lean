@@ -1,5 +1,5 @@
 import IPRADerivations.Algebra.FiniteSeries.TranslatedSpeed
-import IPRADerivations.Algebra.DividedPowers.SepticZeta
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.ResidueReflection
 import IPRADerivations.Algebra.PolynomialWords.QuadraticIrreducible
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.NonzeroResidue
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.ExponentialScales
@@ -34,6 +34,7 @@ open Primes (prime)
 open ModularArithmetic (primePowerInverse prime_power_inverse not_dvd_of_lt)
 open ExponentialScales (inertDegree)
 open LeanProofs.IPRA.DiophantineNumberTheory.ModularCertificate (rem_mul_congr2)
+open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_self')
 open Coefficients
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -42,27 +43,21 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 theorem weighted_unit_inverse (q j b : PTm n) (hq : Γ ⊢[PRAAx] le two q)
     (hjb : Γ ⊢[PRAAx] rem (j * b) q ≐ one) :
     Γ ⊢[PRAAx] rem ((pred q * j) * (pred q * b)) q ≐ one := by
-  have pos := le_trans Common.one_le_two hq
-  have hM := Common.pos_of_one_le pos
+  have hM := Common.pos_of_two_le hq
   have e : Γ ⊢[PRAAx] (pred q * j) * (pred q * b) ≐ (pred q * pred q) * (j * b) := by ipra_ring
   refine (congrAp2 remF e (.eqRefl _)).eqTrans ?_
-  refine (rem_mul_congr2 hM ((pred_square_rem q hq).eqTrans (Euler.rem_small hq hq).eqSymm)
-    (hjb.eqTrans (Euler.rem_small hq hq).eqSymm)).eqTrans ?_
-  exact (congrAp2 remF (one_mul _) (.eqRefl _)).eqTrans (Euler.rem_small hq hq)
+  refine (rem_mul_congr2 hM (ModularArithmetic.pred_square_congr q hM) (.eqRefl _)).eqTrans ?_
+  exact (congrAp2 remF (one_mul _) (.eqRefl q)).eqTrans hjb
 
 /-- Two is nonzero modulo an odd number that is at least two. -/
 theorem two_nonzero_of_odd (p : PTm n) (h2 : Γ ⊢[PRAAx] le two p)
     (odd : Γ ⊢[PRAAx] rem p two ≐ one) :
     Γ ⊢[PRAAx] neg (rem two p ≐ zero) := by
-  refine .orE (lt_or_eq_of_le h2) (not_dvd_of_lt Common.one_le_two Prf.hyp0) ?_
-  have hM : (two ≐ p) :: Γ ⊢[PRAAx] (two : PTm n) ≐ succ (pred two) :=
-    Common.pos_of_one_le Common.one_le_two
-  have rr : (two ≐ p) :: Γ ⊢[PRAAx] rem (two * one + zero) two ≐ zero :=
-    (div_mod_unique_at (x := two * one + zero) (q := one) (r := zero) hM (.eqRefl _)
-      (le_trans Common.one_le_two (le_refl two))).andE₂
-  have e : (two ≐ p) :: Γ ⊢[PRAAx] rem p two ≐ zero :=
-    (congrAp2 remF (Prf.hyp0.eqSymm.eqTrans (by ipra_ring)) (.eqRefl two)).eqTrans rr
-  exact succ_ne_zero' _ (a := zero) (odd.wk.eqSymm.eqTrans e)
+  ipra_rcases lt_or_eq_of_le h2 as lt | eq with [odd]
+  · exact not_dvd_of_lt Common.one_le_two lt
+  · have e := (congrAp2 remF eq.eqSymm (.eqRefl two)).eqTrans
+      (dvd_self' Common.two_pos)
+    exact succ_ne_zero' _ (a := zero) (odd.eqSymm.eqTrans e)
 
 /-- The inert degree is at least two. -/
 theorem inert_degree_two (p : PTm n) (h2 : Γ ⊢[PRAAx] le two p) :

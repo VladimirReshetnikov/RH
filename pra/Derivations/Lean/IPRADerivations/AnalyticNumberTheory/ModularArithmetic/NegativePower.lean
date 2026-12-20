@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.Order
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.ResidueReflection
 import IPRADerivations.DiophantineNumberTheory.ModularCertificate
 import IPRADerivations.Core.CertificateTactics
 
@@ -16,7 +17,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
 open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_of_eq')
 open LeanProofs.IPRA.DiophantineNumberTheory.ModularCertificate (rem_add_congr)
-open LeanProofs.IPRA.Foundations.ChineseRemainder (rem_eq_of_eq rem_mul_congr_both rem_pow_congr)
+open LeanProofs.IPRA.Foundations.ChineseRemainder (rem_mul_congr_both rem_pow_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -41,9 +42,7 @@ theorem negative_product (p H e : PTm n) (hH : Γ ⊢[PRAAx] le one H)
   have pos := Common.pos_of_one_le hH
   let u := monus H one
   let k := e * pred (phi H)
-  have sign : Γ ⊢[PRAAx] rem (u*u) H ≐ rem one H := by
-    refine rem_eq_of_eq pos (k₁ := one) (k₂ := u) ?_
-    ipra_lc (1 - 𝔞 u) * natEq (eq_add_of_le hH)
+  have sign := reflected_square H pos
   have exp : Γ ⊢[PRAAx] e+k ≐ phi H * e := by
     unfold k
     ipra_lc -𝔞 e * natEq (phi_pos pos)
