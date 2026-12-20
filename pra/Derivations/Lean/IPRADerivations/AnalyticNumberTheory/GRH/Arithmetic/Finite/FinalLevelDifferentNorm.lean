@@ -2,7 +2,8 @@ import IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalDeterminantPr
 import IPRADerivations.Analysis.Polynomials.CompanionMatrices.RationalMonicConstantNorm
 import IPRADerivations.Analysis.Polynomials.CompanionMatrices.RationalMonicConvolutionNorm
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.FinalLevelTargetPower
-import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Analysis.RationalArithmetic.Representations.RationalRepresentationOrder
+import IPRADerivations.Core.OrderTactics
 
 /-! Compute the powered target's field discriminant from the scalar
 norm of the relative different. For the cyclotomic polynomial `F`,
@@ -18,71 +19,28 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.FinalLevelDifferentNorm
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_of_eq')
-open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_congr)
+open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open FinalLevelTargetPower (levelPower)
 open GaussianPolynomialMonicCompanion (rowShape)
-open GaussianRationalHorner (scalar_congr)
 open GaussianRationalSyntheticBounds (natCode)
-open RationalArithmetic (multiply multiply_value represents)
-open RationalArgmin (rationalEq)
+open RationalArithmetic (represents)
 open RationalDeterminantPrimeIntegral (determinant_denominator_one integerMatrix)
-open RationalGaussianEmbedding (embed scalarZero rational_cross)
+open RationalGaussianEmbedding (embed scalarZero)
 open RationalMonicConstantNorm (constantValues norm_of_natural_constant)
 open RationalMonicConvolutionNorm (norm_multiply_remainder)
 open RationalMonicScalarNorm (multiplicationMatrix norm)
 open RationalMonicSplitProduct (productRemainder product_remainder_shape)
-open RationalNormalForm (absolute_scale_right denominator_positive)
-open RationalSupMetric (denominatorOf numeratorOf)
+open RationalRepresentationOrder (represents_numerator_of_denominator_one zabs_mul_of_rationalEq)
+open RationalSupMetric (numeratorOf)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private def magnitude (x : PTm n) : PTm n := zabs (numeratorOf x)
-
-def normMagnitude (F G f : PTm n) : PTm n := magnitude (norm F G f)
+def normMagnitude (F G f : PTm n) : PTm n := zabs (numeratorOf (norm F G f))
 
 /-- If `F` is the cyclotomic polynomial over the quadratic field and
 `G` its relative different row, the discriminant is `d^f |N(G)|²`. -/
 def discriminant (F G d f : PTm n) : PTm n := pw d f*pw (normMagnitude F G f) two
-
-private theorem magnitude_represents (r : PTm n) (a : ZT n) (h : Γ ⊢[PRAAx] represents r a one) :
-    Γ ⊢[PRAAx] magnitude r ≐ zabs a*denominatorOf r := by
-  exact (Common.mul_one_right _).eqSymm.eqTrans
-    ((absolute_scale_right (numeratorOf r) one).eqSymm.eqTrans
-      ((zabs_congr (ZT.toZ_eq h).symm).eqTrans (absolute_scale_right a (denominatorOf r))))
-
-private theorem magnitude_product (r x y : PTm n) (a : ZT n)
-    (hx : Γ ⊢[PRAAx] denominatorOf x ≐ one) (hy : Γ ⊢[PRAAx] denominatorOf y ≐ one)
-    (h : Γ ⊢[PRAAx] rationalEq r (multiply x y)) (ha : Γ ⊢[PRAAx] represents r a one) :
-    Γ ⊢[PRAAx] magnitude x*magnitude y ≐ zabs a := by
-  let v := multiply x y
-  let R := denominatorOf r
-  let V := denominatorOf v
-  let X := magnitude x
-  let Y := magnitude y
-  let A := zabs a
-  have rv : Γ ⊢[PRAAx] represents v (numeratorOf x*numeratorOf y) one :=
-    scalar_congr (.eqRefl _) (ZT.derive rfl) ((congrMul hx hy).eqTrans (one_mul one)) (multiply_value x y)
-  have value : Γ ⊢[PRAAx] magnitude v ≐ (X*Y)*V :=
-    (magnitude_represents v _ rv).eqTrans (congrMul (Foundations.GapDecision.zabs_mul _ _) (.eqRefl V))
-  have cross : Γ ⊢[PRAAx] magnitude r*V ≐ magnitude v*R :=
-    (absolute_scale_right (numeratorOf r) V).eqSymm.eqTrans
-      ((zabs_congr (ZT.toZ_eq (rational_cross r v h))).eqTrans (absolute_scale_right (numeratorOf v) R))
-  have combined : Γ ⊢[PRAAx] (A*R)*V ≐ ((X*Y)*V)*R :=
-    (congrMul (magnitude_represents r a ha).eqSymm (.eqRefl V)).eqTrans
-      (cross.eqTrans (congrMul value (.eqRefl R)))
-  have scaled : Γ ⊢[PRAAx] (R*V)*A ≐ (R*V)*(X*Y) :=
-    (show Γ ⊢[PRAAx] (R*V)*A ≐ (A*R)*V by ipra_ring).eqTrans
-      (combined.eqTrans (by ipra_ring))
-  have positive := Common.one_le_mul R V (denominator_positive (Γ := Γ) r) (denominator_positive v)
-  exact (mul_eq_cancel_at (Common.pos_of_one_le positive) scaled).eqSymm
-
-private theorem positive_left_factor (x y : PTm n) (h : Γ ⊢[PRAAx] le one (x*y)) :
-    Γ ⊢[PRAAx] le one x := by
-  refine .orE (zero_or_succ x) ?_ (Order.zero_lt_of_eq_succ Prf.hyp0)
-  ipra_branch xZero with [h]
-  have impossible := le_congr (.eqRefl one) ((congrMul xZero (.eqRefl y)).eqTrans (zero_mul y)) h
-  exact lt_irrefl zero _ impossible
 
 /-- With integer multiplication matrices, the exact product of the
 relative different and its computed cofactor gives a nonzero norm
@@ -96,9 +54,10 @@ theorem cofactor_norm_product (F G H f q : PTm n) (a : ZT n)
     (hValue : Γ ⊢[PRAAx] represents (norm F (productRemainder F G H f) f) a one)
     (hPower : Γ ⊢[PRAAx] zabs a ≐ pw q f) :
     Γ ⊢[PRAAx] normMagnitude F G f*normMagnitude F H f ≐ pw q f :=
-  (magnitude_product _ _ _ a (determinant_denominator_one _ _ gInt)
-    (determinant_denominator_one _ _ hInt) (norm_multiply_remainder F G H f hf len fRows gRows hRows)
-    hValue).eqTrans hPower
+  (zabs_mul_of_rationalEq
+    (represents_numerator_of_denominator_one (determinant_denominator_one _ _ gInt))
+    (represents_numerator_of_denominator_one (determinant_denominator_one _ _ hInt))
+    (norm_multiply_remainder F G H f hf len fRows gRows hRows) hValue).eqTrans hPower
 
 /-- The resulting integer discriminant is positive and satisfies the
 original conductor payment, with the divisor of `q^f` retained. -/
@@ -111,8 +70,8 @@ theorem discriminant_bounds (F G H q d f : PTm n)
   let X := normMagnitude F G f
   let Y := normMagnitude F H f
   have prodPos : Γ ⊢[PRAAx] le one (X*Y) := le_congr (.eqRefl _) product.eqSymm (pw_one_le hq f)
-  have Xpos := positive_left_factor X Y prodPos
-  have Ypos := positive_left_factor Y X (le_congr (.eqRefl _) (mul_comm X Y) prodPos)
+  have Xpos := OrderTactics.one_le_of_mul_left prodPos
+  have Ypos := OrderTactics.one_le_of_mul_right prodPos
   have Xle : Γ ⊢[PRAAx] le X (pw q f) := le_congr (Common.mul_one_right X) product (mul_le_mul_left X Ypos)
   have powD := pw_one_le hd f
   have lo : Γ ⊢[PRAAx] le one C := Common.one_le_mul _ _ powD (pw_one_le Xpos two)

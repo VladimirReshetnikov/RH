@@ -18,7 +18,6 @@ open CyclotomicTowerNormBound (bound)
 open FinalLevelDifferentNorm (normMagnitude discriminant)
 open FinalLevelTargetPower (levelPower)
 open GaussianPolynomialMonicCompanion (rowShape)
-open private positive_left_factor from IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Finite.FinalLevelDifferentNorm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -26,17 +25,14 @@ theorem positive_norm (F G d f : PTm n)
     (h : Γ ⊢[PRAAx] le one (discriminant F G d f)) :
     Γ ⊢[PRAAx] le one (normMagnitude F G f) := by
   let N := normMagnitude F G f
-  have h2 := positive_left_factor (pw N two) (pw d f)
-    (le_congr (.eqRefl _) (mul_comm (pw d f) (pw N two)) h)
-  have e : Γ ⊢[PRAAx] pw N two ≐ N*pw N one :=
-    (pw_succ N one).eqTrans (by ipra_ring)
-  exact positive_left_factor N _ (le_congr (.eqRefl _) e h2)
+  have h2 : Γ ⊢[PRAAx] le one (pw N two) := OrderTactics.one_le_of_mul_right h
+  exact OrderTactics.one_le_of_mul_right (le_congr (.eqRefl _) (pw_succ N one) h2)
 
 theorem level_bound (F G d f R : PTm n)
     (h : Γ ⊢[PRAAx] le one (discriminant F G d f))
     (lo : Γ ⊢[PRAAx] le (pw R f) (normMagnitude F G f)) :
     Γ ⊢[PRAAx] le (pw R (levelPower f)) (discriminant F G d f) := by
-  have p := positive_left_factor (pw d f) (pw (normMagnitude F G f) two) h
+  have p : Γ ⊢[PRAAx] le one (pw d f) := OrderTactics.one_le_of_mul_left h
   exact le_trans (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right _ p))
     (discriminant_lower F G d f R lo)
 

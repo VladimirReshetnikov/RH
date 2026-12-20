@@ -16,6 +16,7 @@ namespace LeanProofs.IPRA.Analysis.RationalRepresentationOrder
 
 open_ipra
 open LeanProofs.IPRA.AlgebraTactics (zt_mul_le_cancel_nat_left)
+open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_congr)
 open GaussianRationalSyntheticBounds (natCode natCode_represents natCode_nonnegative)
 open RationalAlgebra (positive_product)
 open RationalArgmin (rationalLE rationalEq denominator_positive eq_le to_zle)
@@ -58,6 +59,24 @@ theorem represents_of_rationalEq {q r : PTm n} {u : ZT n} {D : PTm n}
     (hr : Γ ⊢[PRAAx] represents r u D) :
     Γ ⊢[PRAAx] represents q u D := by
   ipra_lc [represents] -ZT.toZ_eq (zt_eq_of_rationalEq_repr (represents_self q) hr hqr)
+
+/-- An integral code represents its decoded numerator with denominator one. -/
+theorem represents_numerator_of_denominator_one {x : PTm n}
+    (h : Γ ⊢[PRAAx] denominatorOf x ≐ one) :
+    Γ ⊢[PRAAx] represents x (numeratorOf x) one :=
+  GaussianRationalHorner.scalar_congr (.eqRefl _) (ZT.derive rfl) h (represents_self x)
+
+/-- Multiplicativity of absolute values for three integer representatives.
+The rational codes need not themselves have denominator one. -/
+theorem zabs_mul_of_rationalEq {r x y : PTm n} {a b c : ZT n}
+    (hx : Γ ⊢[PRAAx] represents x b one) (hy : Γ ⊢[PRAAx] represents y c one)
+    (h : Γ ⊢[PRAAx] rationalEq r (multiply x y)) (hr : Γ ⊢[PRAAx] represents r a one) :
+    Γ ⊢[PRAAx] zabs b * zabs c ≐ zabs a := by
+  have prod := represents_multiply x y b c one one hx hy
+  have eq := ZT.toZ_eq (zt_eq_of_rationalEq_repr hr prod h)
+  refine (Foundations.GapDecision.zabs_mul b c).eqSymm.eqTrans (zabs_congr ?_)
+  simp only [ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_mul, Q.mk_one, map_mul, map_one] at eq ⊢
+  linear_combination -eq
 
 theorem nonneg_num_of_rationalLE_zero {a : PTm n}
     (h : Γ ⊢[PRAAx] rationalLE scalarZero a) :
@@ -125,6 +144,8 @@ theorem nat_ratio_represents (p q : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
 #print axioms zle_of_rationalLE_repr
 #print axioms zt_eq_of_rationalEq_repr
 #print axioms represents_of_rationalEq
+#print axioms represents_numerator_of_denominator_one
+#print axioms zabs_mul_of_rationalEq
 #print axioms nonneg_part_represents
 #print axioms rationalEq_zero_of_num_eq
 #print axioms nat_ratio_represents
