@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.ZeroTerms
 import IPRADerivations.Analysis.RationalArithmetic.RationalDivision
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTriangularDeterminant
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGramCertificate
@@ -54,21 +55,23 @@ open RationalDivision (subtract divide positive subst_subtract subst_divide subs
   rationalEq_of_eq rationalEq_refl rationalEq_symm rationalEq_trans rationalEq_recode
   recode_eq_of_rationalEq add_rationalEq_congr multiply_rationalEq_congr subtract_rationalEq_congr
   rationalEq_add_congr rationalEq_multiply_congr rationalEq_subtract_congr
-  add_zero_left add_zero_right add_subtract_cancel_left subtract_self subtract_zero_right
-  multiply_zero_left multiply_zero_right multiply_one_left multiply_one_right
-  multiply_reciprocal_right divide_self divide_zero_left divide_multiply_right
+  add_subtract_cancel_left subtract_self subtract_zero_right
+  rationalEq_add_zero_left rationalEq_add_zero_right multiply_eq_zero_left rationalEq_multiply_zero_left
+  multiply_zero_right multiply_one_left multiply_one_right
+  multiply_reciprocal_right divide_self divide_multiply_right
   mul_divide_mul_cancel positive_nonzero positive_scaled_weight)
 open RationalFiniteSum (canonical_equal)
-open RationalGaussianEmbedding (scalarZero scalarOne embed embed_congr embed_equal embed_eq_iff
+open RationalGaussianEmbedding (scalarZero embed embed_congr embed_equal embed_eq_iff
   embed_zero embed_multiply embed_canonical subst_scalarZero subst_scalarOne subst_embed
-  scalar_recode_zero scalar_recode_equal)
+  scalar_recode_equal)
 open RationalGramCertificate (sameCells sameRow factored_nonzero subst_sameCells subst_sameRow)
 open RationalGramDiagonal (weightList metric positiveWeights certified weight_entry
   subst_positiveWeights subst_certified subst_metric subst_weightList)
 open RationalGramHadamard (weight weight_at)
 open RationalMatrixProductDeterminant (product_cell_embedding subst_product)
 open RationalNormalForm (wellFormed normalize_well_formed normalize_fixed_point)
-open RationalPrimeValuation (nonzero subst_nonzero value_of_representation value_multiply congr_value)
+open RationalPrimeValuation (nonzero subst_nonzero value_multiply congr_value)
+open RationalRepresentationOrder (scalar_one_nonzero)
 open RationalRepresentations (represents_self represents_add represents_multiply)
 open RationalRowSpanGaussianEmbedding (matrix matrix_lookup subst_matrix)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
@@ -247,42 +250,18 @@ private theorem div_mul_cancel_left (a b : PTm n) (ha : Γ ⊢[PRAAx] nonzero a)
 /-- Finite rational sum over `0` terms has rational value `0`. -/
 theorem sum_eq_zero_at (A : PTm 2) (x : PTm n) :
     Γ ⊢[PRAAx] rationalEq (RationalFiniteSum.sum A zero x) scalarZero :=
-  (embed_eq_iff (RationalFiniteSum.sum A zero x) scalarZero).iffMp
-    ((RationalGaussianRealPart.embed_sum A zero x).eqTrans
-      ((GaussianRationalFiniteSum.sum_zero _ _).eqTrans embed_zero.eqSymm))
+  rationalEq_of_eq (RationalGaussianRealPart.rational_sum_zero A x)
 
 /-- A finite rational sum whose terms `< N` are all rationally zero is rationally zero. -/
 theorem sum_zero_of_all_zero (A : PTm 2) (N x : PTm n)
     (h : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶
       rationalEq (RationalFiniteSum.term A (var 0) (Syn.shift x)) scalarZero)) :
     Γ ⊢[PRAAx] rationalEq (RationalFiniteSum.sum A N x) scalarZero := by
-  let zB : PTm 2 := scalarZero
-  have teq : Γ ⊢[PRAAx] RationalFiniteSum.termwiseEq A zB N x x := by
-    refine .allI (.impI ?_)
-    have e := h.allOpen.wk.impE Prf.hyp0
-    simpa only [RationalFiniteSum.term, zB, inst2, subst_scalarZero] using e
-  have sumExt := RationalFiniteSum.sum_ext A zB N x x teq
-  have allZ : Γ ⊢[PRAAx] .all (rationalEq (RationalFiniteSum.sum zB (var 0) (Syn.shift x)) scalarZero) := by
-    ipra_qfind (trivial) [subst_rationalEq, RationalFiniteSum.subst_sum, subst_scalarZero,
-        Syn.subst_shift, Syn.shift_subst]
-    · exact sum_eq_zero_at zB _
-    · let Δ := rationalEq (RationalFiniteSum.sum zB (var 0) (Syn.shift x)) scalarZero :: Γ.map Fm.shift
-      have ih : Δ ⊢[PRAAx] rationalEq (RationalFiniteSum.sum zB (var 0) (Syn.shift x)) scalarZero :=
-        Prf.hyp0
-      have eqS := RationalFiniteSum.sum_succ (Γ := Δ) zB (var 0) (Syn.shift x)
-      have t0 : RationalFiniteSum.term zB (var 0) (Syn.shift x) = (scalarZero : PTm (n + 1)) := by
-        simp [RationalFiniteSum.term, zB, inst2]
-      have az : Δ ⊢[PRAAx]
-          add (RationalFiniteSum.sum zB (var 0) (Syn.shift x)) scalarZero ≐ recode scalarZero :=
-        (add_rationalEq_congr ih (rationalEq_refl scalarZero)).eqTrans (add_zero_left scalarZero)
-      have step : Δ ⊢[PRAAx] add (RationalFiniteSum.sum zB (var 0) (Syn.shift x))
-            (RationalFiniteSum.term zB (var 0) (Syn.shift x)) ≐ scalarZero := by
-        rw [t0]
-        exact az.eqTrans (scalar_recode_zero (n := n + 1))
-      exact rationalEq_of_eq (eqS.eqTrans step)
-  have hit : Γ ⊢[PRAAx] rationalEq (RationalFiniteSum.sum zB N x) scalarZero := by
-    ipra_simpa_inst [subst_rationalEq, RationalFiniteSum.subst_sum, subst_scalarZero] using allZ.allE N
-  exact rationalEq_trans (rationalEq_of_eq sumExt) hit
+  refine rationalEq_of_eq ((RationalFiniteSum.sum_ext A scalarZero N x x ?_).eqTrans
+    (RationalSumZero.sum_of_zero scalarZero N x ?_))
+  · simpa only [RationalFiniteSum.termwiseEq, RationalFiniteSum.term, inst2, subst_scalarZero] using h
+  · simp only [inst2, subst_scalarZero]
+    exact .allI (.impI (.eqRefl _))
 
 /-! ## Symmetry and zero-prefix invariance of residuals -/
 
@@ -444,12 +423,9 @@ theorem residual_zero_prefix (H m t : PTm n)
         have hRit := zero_prefix_at ihZP.wk hiOld htLt.wk
         have hRti := rationalEq_trans
           (symmetric_at (residual_symmetric H₃ m₃ t₃ hSym'₃.wk) htLt.wk hiLtM) hRit
-        have hDiv0 := rationalEq_of_eq
-          ((multiply_congr
-            ((multiply_rationalEq_congr hRti (rationalEq_refl (cell R₃ t₃ j₃))).eqTrans
-              (multiply_zero_left (cell R₃ t₃ j₃)))
-            (.eqRefl (RationalDivision.reciprocal (cell R₃ t₃ t₃)))).eqTrans
-            (divide_zero_left (cell R₃ t₃ t₃)))
+        have hDiv0 : (lt i₃ t₃ :: Δ₃) ⊢[PRAAx]
+            rationalEq (divide (multiply (cell R₃ t₃ i₃) (cell R₃ t₃ j₃)) (cell R₃ t₃ t₃)) scalarZero :=
+          rationalEq_multiply_zero_left (rationalEq_multiply_zero_left hRti)
         have stepEq := (cell_congr (residual_succ H₃ m₃ t₃) (.eqRefl i₃) (.eqRefl j₃)).eqTrans
           (schur_step_cell R₃ m₃ t₃ i₃ j₃ hiLtM hj.wk)
         exact rationalEq_of_eq
@@ -524,15 +500,8 @@ theorem unit_factor_upper_triangular (H m : PTm n)
   ipra_enter [hr, hc, hcr] with [hSym' := hSym, hNZ' := hNZ]
     using [subst_unitFactor, subst_symmetric, subst_nonzeroPivots, subst_cell, subst_rationalEq,
       subst_scalarZero]
-  let H' := Syn.shift (Syn.shift H)
-  let m' := Syn.shift (Syn.shift m)
-  let r' : PTm (n + 2) := var 1
-  let c' : PTm (n + 2) := var 0
-  have e := unit_factor_cell H' m' r' c' hr hc
-  have z := residual_zero_col H' m' r' r' c' hSym' hNZ' (le_of_lt hr) hr hcr
-  have div0 : _ ⊢[PRAAx] divide (cell (residual H' m' r') r' c') (pivot H' m' r') ≐ scalarZero :=
-    (multiply_rationalEq_congr z (rationalEq_refl _)).eqTrans (multiply_zero_left _)
-  exact rationalEq_of_eq (e.eqTrans div0)
+  have z := residual_zero_col _ _ _ _ _ hSym' hNZ' (le_of_lt hr) hr hcr
+  exact rationalEq_of_eq ((unit_factor_cell _ _ _ _ hr hc).eqTrans (multiply_eq_zero_left z))
 
 /-- Every diagonal entry `U_{i, i}` (`i < m`) equals `1`. -/
 theorem unit_factor_unit_diagonal (H m : PTm n) (hNZ : Γ ⊢[PRAAx] nonzeroPivots H m) :
@@ -540,30 +509,15 @@ theorem unit_factor_unit_diagonal (H m : PTm n) (hNZ : Γ ⊢[PRAAx] nonzeroPivo
   unfold unitDiagonal
   ipra_enter [hi] with [hNZ' := hNZ]
     using [subst_unitFactor, subst_nonzeroPivots, subst_cell, subst_rationalEq, subst_scalarOne]
-  let H' := Syn.shift H
-  let m' := Syn.shift m
-  let i' : PTm (n + 1) := var 0
-  have e := unit_factor_cell H' m' i' i' hi hi
-  have d := divide_self (pivot H' m' i') (nonzero_pivot_at hNZ' hi)
-  exact rationalEq_of_eq (e.eqTrans d)
-
-private theorem scalar_one_nonzero : Γ ⊢[PRAAx] nonzero (scalarOne : PTm n) :=
-  (value_of_representation two scalarOne one (ZT.ofNat one) prime_two
-    (le_congr (.eqRefl _) (Foundations.GapDecision.zabs_ofNat one).eqSymm (le_refl one))
-    (le_refl one) (RationalIntegerNormalization.normalize_preserves_value (ZT.ofNat one) one (le_refl one))).andE₁
+  exact rationalEq_of_eq ((unit_factor_cell _ _ _ _ hi hi).eqTrans
+    (divide_self _ (nonzero_pivot_at hNZ' hi)))
 
 /-- Every diagonal entry `U_{i, i}` (`i < m`) is nonzero. -/
 theorem unit_factor_nonzero_diagonal (H m : PTm n) (hNZ : Γ ⊢[PRAAx] nonzeroPivots H m) :
     Γ ⊢[PRAAx] nonzeroDiagonal (unitFactor H m) m := by
-  unfold nonzeroDiagonal
-  ipra_enter [hi] with [hNZ' := hNZ]
-    using [subst_unitFactor, subst_nonzeroPivots, subst_cell, subst_nonzero]
-  let H' := Syn.shift H
-  let m' := Syn.shift m
-  let i' : PTm (n + 1) := var 0
-  have e := unit_factor_cell H' m' i' i' hi hi
-  have d := divide_self (pivot H' m' i') (nonzero_pivot_at hNZ' hi)
-  exact (congr_value two _ _ prime_two scalar_one_nonzero (rationalEq_of_eq (e.eqTrans d))).andE₁
+  refine .allI (.impI ?_)
+  have e := (unit_factor_unit_diagonal H m hNZ).allOpen.wk.impE Prf.hyp0
+  exact (congr_value two _ _ prime_two scalar_one_nonzero e).andE₁
 
 /-! ## Natural-weight scaling and `scaledFactor` -/
 
@@ -788,11 +742,7 @@ theorem cholesky_telescoping (H m t i j : PTm n)
       have zSum := sum_eq_zero_at (Γ := Δ₀) choleskyTermBody (choleskyData H m i j)
       have zRes : Δ₀ ⊢[PRAAx] rationalEq (cell (residual H m zero) i j) (cell H i j) :=
         rationalEq_of_eq (cell_congr (residual_zero H m) (.eqRefl i) (.eqRefl j))
-      have sumEq : Δ₀ ⊢[PRAAx]
-          add (choleskySum H m zero i j) (cell (residual H m zero) i j) ≐ add scalarZero (cell H i j) :=
-        add_rationalEq_congr zSum zRes
-      exact rationalEq_trans (rationalEq_of_eq (sumEq.eqTrans (add_zero_left (cell H i j))))
-        (rationalEq_recode _)
+      exact rationalEq_trans (rationalEq_add_congr zSum zRes) (rationalEq_add_zero_left _)
     · refine .impI ?_
       let t' : PTm (n + 1) := var 0
       let H' := Syn.shift H
@@ -862,10 +812,8 @@ theorem cholesky_sum_identity (H m i j : PTm n)
     Γ ⊢[PRAAx] rationalEq (choleskySum H m m i j) (cell H i j) := by
   have tele := cholesky_telescoping H m m i j hPos hi hj (le_refl m)
   have zEnd := residual_final_zero H m i j hSym (positive_pivots_nonzero H m hPos) hi hj
-  have drop0 : Γ ⊢[PRAAx]
-      add (choleskySum H m m i j) (cell (residual H m m) i j) ≐ recode (choleskySum H m m i j) :=
-    (add_rationalEq_congr (rationalEq_refl _) zEnd).eqTrans (add_zero_right _)
-  exact rationalEq_trans (rationalEq_symm (rationalEq_trans (rationalEq_of_eq drop0) (rationalEq_recode _))) tele
+  exact rationalEq_trans (rationalEq_symm (rationalEq_add_zero_right _))
+    (rationalEq_trans (rationalEq_add_congr (rationalEq_refl _) (rationalEq_symm zEnd)) tele)
 
 /-! ## Cellwise bridge to `certified` and `weightedGram` -/
 

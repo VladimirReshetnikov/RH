@@ -12,7 +12,7 @@ namespace LeanProofs.IPRA.Analysis.RationalDeterminantOrder
 open_ipra
 open GaussianPolynomialDeterminantTerms (subst_cell)
 open RationalArgmin (rationalLE subst_rationalEq)
-open RationalDivision (rationalEq_refl rationalEq_of_eq multiply_rationalEq_congr multiply_zero_right)
+open RationalDivision (rationalEq_refl rationalEq_of_eq multiply_eq_zero_right)
 open RationalGaussianEmbedding (subst_scalarZero)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (metricGram)
@@ -32,9 +32,7 @@ theorem scale_diagonal (s : PTm n) {Z m : PTm n} (h : Γ ⊢[PRAAx] isDiagMat Z 
   ipra_enter [hi,hj,ne] with [h] using [subst_isDiagMat,subst_scaleMat,subst_cell,
     subst_rationalEq,subst_scalarZero]
   apply rationalEq_of_eq
-  exact (scaleMat_at _ _ _ _ _ _ hi hj).eqTrans
-    ((multiply_rationalEq_congr (rationalEq_refl _) (isDiagMat_at h hi hj ne)).eqTrans
-      (multiply_zero_right _))
+  exact (scaleMat_at _ _ _ _ _ _ hi hj).eqTrans (multiply_eq_zero_right (isDiagMat_at h hi hj ne))
 
 theorem determinant_le_of_scaled_add (G C b D S m s : PTm n)
     (sg : Γ ⊢[PRAAx] symmetric G b) (pg : Γ ⊢[PRAAx] positivePivots G b)

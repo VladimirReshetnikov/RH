@@ -65,7 +65,7 @@ open RationalDeterminantGramMatrix (gramMatrix subst_gramMatrix gram_matrix_valu
 open RationalDeterminantPrimeIntegral (integral subst_integral integralMatrix subst_integralMatrix
   integralRow subst_integralRow integerMatrix subst_integerMatrix integerRow subst_integerRow)
 open RationalDivision (rationalEq_of_eq rationalEq_refl rationalEq_symm rationalEq_trans
-  rationalEq_multiply_congr multiply_zero_right)
+  rationalEq_multiply_congr multiply_eq_zero_right rationalEq_multiply_zero_right)
 open RationalGaussianEmbedding (scalarZero scalarOne subst_scalarZero subst_scalarOne
   rational_cross)
 open RationalGramBound (ratio ratio_represents)
@@ -434,13 +434,9 @@ theorem invScale_metric_sandwich (a b : PTm 2) (m x : PTm n)
           diagMat_off m₂ Sinv (var 1) (var 0) Prf.hyp1.wk Prf.hyp0.wk Prf.hyp0
         have hP0 : Δn ⊢[PRAAx] cell (diagMat m₂ Spiv) (var 1) (var 0) ≐ scalarZero :=
           diagMat_off m₂ Spiv (var 1) (var 0) Prf.hyp1.wk Prf.hyp0.wk Prf.hyp0
-        have hZ : Δn ⊢[PRAAx]
-            multiply (entry Sinv (var 1))
-              (multiply (entry Sw (var 1)) (cell Dinv₂ (var 1) (var 0))) ≐ scalarZero :=
-          (multiply_congr (.eqRefl _)
-            ((multiply_congr (.eqRefl _) hD0).eqTrans (multiply_zero_right _))).eqTrans
-            (multiply_zero_right _)
-        exact rationalEq_trans hComb.wk (rationalEq_of_eq (hZ.eqTrans hP0.eqSymm))
+        exact rationalEq_trans hComb.wk (rationalEq_of_eq
+          ((multiply_eq_zero_right (rationalEq_multiply_zero_right (rationalEq_of_eq hD0))).eqTrans
+            hP0.eqSymm))
     simpa only [Δ, m₂, x₂, Dinv, Wdiag, Dinv₂, Wdiag₂, Sinv, Sw, Spiv, invScaleDiag, Syn.shift,
       subst_matMul, subst_diagMat, subst_invScaleList, subst_weightList, subst_pivotRatioList]
       using hres

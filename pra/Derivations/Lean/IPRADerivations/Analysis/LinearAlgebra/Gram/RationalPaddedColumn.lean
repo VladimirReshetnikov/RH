@@ -18,7 +18,7 @@ open RationalArgmin (rationalEq subst_rationalEq)
 open RationalArithmetic (multiply)
 open RationalBlockTriangular (zeroMat_at)
 open RationalDivision (rationalEq_refl rationalEq_trans rationalEq_symm rationalEq_of_eq
-  multiply_rationalEq_congr multiply_zero_left)
+  multiply_rationalEq_congr multiply_eq_zero_left)
 open RationalFiniteSum (sum_ext termwiseEq)
 open RationalGaussianEmbedding (scalarZero)
 open RationalMatrixAlgebra
@@ -36,9 +36,7 @@ private theorem term (tail : Γ ⊢[PRAAx] tailZero A m r p) (eq : Γ ⊢[PRAAx]
     rationalEq_trans (rationalEq_of_eq (colVec_at A m k i hi).eqSymm)
       (rationalEq_trans (matEq_at (tail_at tail hk bot) hi (le_refl one))
         (rationalEq_of_eq (zeroMat_at m one i zero hi (le_refl one))))
-  have vanish (x : PTm n) := (multiply_rationalEq_congr zeroEntry
-    (rationalEq_refl x)).eqTrans (multiply_zero_left x)
-  exact (vanish _).eqTrans (vanish _).eqSymm
+  exact (multiply_eq_zero_left zeroEntry).eqTrans (multiply_eq_zero_left zeroEntry).eqSymm
 
 theorem truncate_at (tail : Γ ⊢[PRAAx] tailZero A m r p) (eq : Γ ⊢[PRAAx] agreeTop Y J p N)
     (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRAAx] lt j N) :
