@@ -5,6 +5,7 @@ Back to [`Core/README.md`](README.md) and [`pra/Derivations/README.md`](../../..
 | Module | Contents |
 |---|---|
 | [`Core/Basic`](Basic.lean) | Symbols for `+`, `*`, predecessor and truncated subtraction, their defining equations at arbitrary terms, congruence, quantifier-free induction on an open formula (`ind`), and instantiation of closed derivations (`inst`) |
+| [`Core/Chain`](Chain.lean) | Compose equality proofs with `ipra_chain [p, q, r]`, or specify a rule such as `ipra_chain le_trans [p, q, r]`. |
 | [`Core/Conjunction`](Conjunction.lean) | The term `ipra_and [a, b, c]` builds a right-associated conjunction with `Prf.andI`. Each entry can itself prove a conjunction or be a goal left by `refine`. |
 | [`Core/Semiring`](Semiring.lean) | The commutative-semiring laws, additive cancellation and the successor axioms at arbitrary terms, each derived by induction |
 | [`Core/Quotient`](Quotient.lean) | Terms modulo provable equality under a context `Γ` form a cancellative commutative semiring `Q Γ` |

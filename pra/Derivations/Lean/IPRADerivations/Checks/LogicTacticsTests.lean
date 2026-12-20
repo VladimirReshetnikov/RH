@@ -2,10 +2,11 @@ import IPRADerivations.Core.Conjunction
 import IPRADerivations.Core.LogicTactics
 
 /-!
-# Regression suite for `Core/LogicTactics` and `Core/Conjunction`
+# Regression suite for `Core/LogicTactics`, `Core/Chain` and `Core/Conjunction`
 
 Standalone positive and negative regression checks cover the following forms.
 
+* `ipra_chain` with default and explicit relations, holes and mismatched intermediate terms
 * `ipra_and` with two entries, a nested conjunct, proof holes and out-of-order terms
 * `ipra_tauto`: intuitionistic tautologies, nested `⋏`/`⋎`/`⟶`/`neg`/`⊥` destructuring,
   sequent harvesting, `[]` and 1–2 `Fm.shift` weakening, equality-graph BFS (`eqRefl`/
@@ -29,7 +30,7 @@ namespace LeanProofs.IPRA.Checks.LogicTacticsTests
 
 open_ipra
 open LeanProofs.ConciseIPRA
-open ConciseIPRA.PTm (zero succ)
+open ConciseIPRA.PTm (zero)
 open Syn
 open scoped Fm
 
@@ -143,6 +144,22 @@ private example {n : ℕ} {Γ : List (Fm PTm n)} (a b c : PTm n) (A B : Fm PTm n
   · ipra_rcases hExOne as hp with [hUse]
     have _ := hp
     exact hUse
+
+/-! ## `ipra_chain` links consecutive endpoints and leaves missing steps as goals. -/
+
+private example {n : ℕ} {Γ : List (Fm PTm n)} (a b c d : PTm n)
+    (hab : Γ ⊢[PRAAx] a ≐ b) (hcb : Γ ⊢[PRAAx] c ≐ b) (hcd : Γ ⊢[PRAAx] c ≐ d) :
+    Γ ⊢[PRAAx] a ≐ d := by
+  fail_if_success exact ipra_chain [hab, hcb, hcd]
+  refine ipra_chain [hab, ?_, hcd]
+  exact hcb.eqSymm
+
+private example {n : ℕ} {Γ : List (Fm PTm n)} (a b c d e : PTm n)
+    (hab : Γ ⊢[PRAAx] le a b) (hbc : Γ ⊢[PRAAx] le b c)
+    (hcd : Γ ⊢[PRAAx] le c d) (hde : Γ ⊢[PRAAx] le d e) :
+    Γ ⊢[PRAAx] le a e := by
+  fail_if_success exact ipra_chain [hab, hbc, hcd, hde]
+  exact ipra_chain le_trans [hab, hbc, ipra_chain le_trans [hcd, hde]]
 
 /-! ## `ipra_and` preserves each supplied proof as a single conjunct. -/
 

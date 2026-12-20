@@ -4,6 +4,20 @@ Back to [`IPRADerivations/README.md`](../README.md).
 
 `Core` provides the arithmetic and proof tactics used by every [subject area](../README.md#areas).
 
+## Chaining derivations
+
+[`ipra_chain`](Chain.lean) takes the steps of a proof in order. For equalities,
+`ipra_chain [ha, hb, hc]` builds `ha.eqTrans (hb.eqTrans hc)`. Give the rule
+explicitly for other relations. For example, if `hab` proves `a ≤ b` and `hcd`
+proves `c ≤ d`, this leaves the goal `b ≤ c`.
+
+```lean
+refine ipra_chain le_trans [hab, ?_, hcd]
+```
+
+The [regression tests](../Checks/LogicTacticsTests.lean) include nested
+chains and examples where the endpoints fail to match.
+
 ## Layers
 
 - [Shift unary and binary terms under a binder](ShiftInstantiation.lean).
