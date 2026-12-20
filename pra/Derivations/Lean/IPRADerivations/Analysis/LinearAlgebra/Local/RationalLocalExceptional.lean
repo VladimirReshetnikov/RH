@@ -61,7 +61,7 @@ open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
 open RationalGaussianEmbedding
   (scalarZero scalarOne subst_scalarZero subst_scalarOne embed embed_eq_iff embed_canonical embed_zero
    embed_multiply)
-open RationalSupMetric (numeratorOf subst_numeratorOf subst_denominatorOf)
+open RationalSupMetric (numeratorOf subst_numeratorOf)
 open RationalAlgebra
   (add_congr add_associative multiply_congr multiply_commutative multiply_associative multiply_add
    multiply_negative negative_congr)
@@ -78,7 +78,7 @@ open RationalDeterminantPrimeIntegral (integral integral_negative subst_integral
 open RationalDeterminantPrimeFloor (integral_nonnegative)
 open RationalPrimeSumFloor (atLeast subst_atLeast scale_iff floor_of_equal)
 open RationalPrimeValuation
-  (value_eq_congr nonzero subst_nonzero value subst_value ratio subst_ratio congr_value value_multiply)
+  (nonzero subst_nonzero value subst_value ratio subst_ratio congr_value value_multiply)
 open RationalPrimeValuationOrder
   (value_one atLeast_mono atLeast_congr_bound atLeast_zero_of_integral atLeast_scalarZero
    atLeast_of_rationalEq_zero atLeast_negative atLeast_add atLeast_multiply atLeast_divide
@@ -3195,89 +3195,11 @@ private theorem diagValSum_eq_ofNat_sum (p S m : PTm n) (hp : Γ ⊢[PRAAx] prim
     (hnz : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift m) ⟶
       nonzero (cell (Syn.shift S) (var 0) (var 0)))) :
     Γ ⊢[PRAAx] ZT.eq (diagValSum p S m) (ZT.ofNat (ap2 (sumF smithDiagExpBody) m (pairT p S))) := by
-  let p₁ := Syn.shift p; let S₁ := Syn.shift S; let m₁ := Syn.shift m
-  let invFm : Fm PTm (n + 1) := le (var 0) m₁ ⟶
-    ZT.eq (diagValSum p₁ S₁ (var 0)) (ZT.ofNat (ap2 (sumF smithDiagExpBody) (var 0) (pairT p₁ S₁)))
-  have hall : Γ ⊢[PRAAx] .all invFm := by
-    ipra_qfind (by trivial) [invFm, p₁, S₁, m₁, Fm.subst_imp, subst_le, ZT.subst_eq,
-      subst_diagValSum, ZT.subst_ofNat, subst_ap2, subst_pairT]
-    · refine .impI ?_
-      have hs0 : (le zero m :: Γ) ⊢[PRAAx] ap2 (sumF smithDiagExpBody) zero (pairT p S) ≐ zero :=
-        sum_zero smithDiagExpBody (pairT p S)
-      refine ZT.derive ?_
-      rw [toZ_diagValSum_zero, ZT.toZ_ofNat]
-      simp only [natEq hs0, Q.mk_zero, map_zero, _root_.sub_zero]
-    · refine .impI ?_
-      let Δ := le (succ (var 0)) m₁ :: invFm :: Γ.map Fm.shift
-      change Δ ⊢[PRAAx] ZT.eq (diagValSum p₁ S₁ (succ (var 0)))
-        (ZT.ofNat (ap2 (sumF smithDiagExpBody) (succ (var 0)) (pairT p₁ S₁)))
-      have hp₁ : Δ ⊢[PRAAx] prime p₁ := by
-        simpa only [Δ, p₁, Fm.shift, subst_prime, Syn.shift] using hp.shift.wk.wk
-      have hlt : Δ ⊢[PRAAx] lt (var 0) m₁ := Prf.hyp0
-      have hih : Δ ⊢[PRAAx] ZT.eq (diagValSum p₁ S₁ (var 0))
-          (ZT.ofNat (ap2 (sumF smithDiagExpBody) (var 0) (pairT p₁ S₁))) :=
-        Prf.impE (Prf.hyp1 : Δ ⊢[PRAAx] _) (le_of_lt hlt)
-      have hcellInt : Δ ⊢[PRAAx] integral p₁ (cell S₁ (var 0) (var 0)) := by
-        have h1 : Δ ⊢[PRAAx] lt (var 0) m₁ ⟶ integral p₁ (cell S₁ (var 0) (var 0)) := by
-          simpa only [Δ, p₁, S₁, m₁, Fm.shift, Fm.subst_imp, subst_lt, subst_integral,
-            subst_cell, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift, Syn.up_zero,
-            RationalMatrixAlgebra.subst_up_shift, subst_succ_eq_shift] using
-            hInt.shift.wk.wk.allE (var 0)
-        exact Prf.impE h1 hlt
-      have hcellNz : Δ ⊢[PRAAx] nonzero (cell S₁ (var 0) (var 0)) := by
-        have h1 : Δ ⊢[PRAAx] lt (var 0) m₁ ⟶ nonzero (cell S₁ (var 0) (var 0)) := by
-          simpa only [Δ, S₁, m₁, Fm.shift, Fm.subst_imp, subst_lt, subst_nonzero,
-            subst_cell, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift, Syn.up_zero,
-            RationalMatrixAlgebra.subst_up_shift, subst_succ_eq_shift] using
-            hnz.shift.wk.wk.allE (var 0)
-        exact Prf.impE h1 hlt
-      have hvNat := natVal_eq_value hp₁ hcellInt hcellNz
-      have hsSucc : Δ ⊢[PRAAx] ap2 (sumF smithDiagExpBody) (succ (var 0)) (pairT p₁ S₁) ≐
-          ap2 (sumF smithDiagExpBody) (var 0) (pairT p₁ S₁) + natVal p₁ (cell S₁ (var 0) (var 0)) :=
-        (sum_succ' smithDiagExpBody (var 0) (pairT p₁ S₁)).eqTrans
-          (congrAdd (.eqRefl _) (smithDiagExpBody_at p₁ S₁ (var 0)))
-      refine ZT.derive ?_
-      have eih := ZT.toZ_eq hih
-      have ev := ZT.toZ_eq hvNat
-      have es := natEq hsSucc
-      rw [toZ_diagValSum_succ, eih]
-      simp only [ZT.toZ, ZT.ofNat, Q.mk_add, Q.mk_zero, map_add, map_zero, _root_.sub_zero] at ev es ⊢
-      linear_combination -ev - es
-  have hInst : Γ ⊢[PRAAx] le m m ⟶
-      ZT.eq (diagValSum p S m) (ZT.ofNat (ap2 (sumF smithDiagExpBody) m (pairT p S))) := by
-    simpa only [invFm, p₁, S₁, m₁, Fm.subst_imp, subst_le, ZT.subst_eq, subst_diagValSum,
-      ZT.subst_ofNat, subst_ap2, subst_pairT, Syn.subst_var, Syn.inst_zero,
-      Syn.subst_inst_shift] using hall.allE m
-  exact Prf.impE hInst (le_refl m)
-
-private theorem diagValSum_subMat_zero (p S N : PTm n) :
-    Γ ⊢[PRAAx] ZT.eq (diagValSum p (subMat S zero zero N N) N) (diagValSum p S N) := by
-  let p₁ := Syn.shift p; let S₁ := Syn.shift S; let N₁ := Syn.shift N
-  let T₁ := subMat S₁ zero zero N₁ N₁
-  let invFm : Fm PTm (n + 1) := le (var 0) N₁ ⟶
-    ZT.eq (diagValSum p₁ T₁ (var 0)) (diagValSum p₁ S₁ (var 0))
-  have hall : Γ ⊢[PRAAx] .all invFm := by
-    ipra_qfind (by trivial) [invFm, T₁, p₁, S₁, N₁, Fm.subst_imp, subst_le, ZT.subst_eq,
-      subst_diagValSum, subst_subMat, ConciseIPRA.PTm.subst_zero]
-    · refine .impI ?_
-      refine ZT.derive ?_
-      rw [toZ_diagValSum_zero, toZ_diagValSum_zero]
-    · refine .impI ?_
-      let Δ := le (succ (var 0)) N₁ :: invFm :: Γ.map Fm.shift
-      change Δ ⊢[PRAAx] ZT.eq (diagValSum p₁ T₁ (succ (var 0))) (diagValSum p₁ S₁ (succ (var 0)))
-      have hlt : Δ ⊢[PRAAx] lt (var 0) N₁ := Prf.hyp0
-      have hih : Δ ⊢[PRAAx] ZT.eq (diagValSum p₁ T₁ (var 0)) (diagValSum p₁ S₁ (var 0)) :=
-        Prf.impE (Prf.hyp1 : Δ ⊢[PRAAx] _) (le_of_lt hlt)
-      have hcell := subMat_zero_at S₁ N₁ N₁ (var 0) (var 0) hlt hlt
-      have hv := value_eq_congr (.eqRefl p₁) hcell
-      refine ZT.derive ?_
-      rw [toZ_diagValSum_succ, toZ_diagValSum_succ, ZT.toZ_eq hih, ZT.toZ_eq hv]
-  have hInst : Γ ⊢[PRAAx] le N N ⟶
-      ZT.eq (diagValSum p (subMat S zero zero N N) N) (diagValSum p S N) := by
-    simpa only [invFm, T₁, p₁, S₁, N₁, Fm.subst_imp, subst_le, ZT.subst_eq, subst_diagValSum,
-      subst_subMat, ConciseIPRA.PTm.subst_zero, Syn.subst_var, Syn.inst_zero,
-      Syn.subst_inst_shift] using hall.allE N
-  exact Prf.impE hInst (le_refl N)
+  refine RationalLocalSmith.diagValSum_ofNat smithDiagExpBody p S m ?_
+  ipra_enter [hi] with [hp] using [subst_prime]
+  have hv := natVal_eq_value hp (hInt.allOpen.wk.impE hi) (hnz.allOpen.wk.impE hi)
+  refine ZT.eq_trans (ZT.eq_symm hv) ?_
+  exact ZT.ofNat_congr (smithDiagExpBody_at (Syn.shift p) (Syn.shift S) (var 0)).eqSymm
 
 /-- For a `p`-integral full-column-rank matrix `T` (`M × N`, `N ≤ M`), `rowLatticeVal p T M N`
 equals the integral Smith diagonal valuation sum `diagValSum p (smithS p T M N) N`, as well as
@@ -3439,7 +3361,7 @@ theorem rowLatticeVal_eq_diagValSum_smithS (p T M N : PTm n)
     exact nonzero_of_rationalEq hnzC (rationalEq_of_eq hcell.eqSymm)
   have hStopDV := (determinant_diag_val p Stop N hp hdiagStop hnzStopAll).andE₂
   have hValDiag : Γ ⊢[PRAAx] ZT.eq (rowLatticeVal p T M N) (diagValSum p S N) :=
-    ZT.eq_trans (ZT.eq_trans hStop_val hStopDV) (diagValSum_subMat_zero p S N)
+    ZT.eq_trans (ZT.eq_trans hStop_val hStopDV) (RationalLocalLattice.diagValSum_subMat_zero p S N)
   have hSDiagInt : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶
       integral (Syn.shift p) (cell (Syn.shift S) (var 0) (var 0))) := by
     refine .allI (.impI ?_)

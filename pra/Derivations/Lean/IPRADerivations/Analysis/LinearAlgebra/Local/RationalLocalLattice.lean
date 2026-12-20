@@ -61,14 +61,15 @@ open RationalBlockMatrices
   (subMat subst_subMat subMat_at hcatMat subst_hcatMat hcatMat_left hcatMat_right integralRect_hcatMat
    vcatMat subst_vcatMat vcatMat_top blockDiagMat subst_blockDiagMat blockDiagMat_tl blockDiagMat_tr
    blockDiagMat_bl blockDiagMat_br determinant_blockDiag)
-open RationalPrimeValuation (value_eq_congr nonzero subst_nonzero value subst_value ratio subst_ratio
-  value_ratio value_power congr_value value_multiply)
+open RationalPrimeValuation
+  (nonzero subst_nonzero value subst_value ratio subst_ratio value_ratio value_power congr_value
+   value_multiply)
 open RationalPrimeValuationOrder (zle_refl zle_congr zle_add nonzero_of_rationalEq)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
 open RationalScalarPowerGaussianEmbedding (power subst_power)
 open RationalLocalSmith
-  (isDiagMat isDiagMat_intro subst_isDiagMat diagValSum subst_diagValSum toZ_diagValSum_zero
-   toZ_diagValSum_succ nonzero_multiply_iff determinant_diag_val diagProd_nonzero_iff)
+  (isDiagMat isDiagMat_intro subst_isDiagMat diagValSum subst_diagValSum nonzero_multiply_iff
+   determinant_diag_val diagProd_nonzero_iff)
 open RationalLocalInversion
   (scaleMat subst_scaleMat scaleMat_congr_matEq scaleMat_mul_left determinant_scaleMat ratSmithL
    ratSmithLinv ratSmithR ratSmithRinv ratSmithS subst_ratSmithL subst_ratSmithLinv subst_ratSmithR
@@ -482,38 +483,11 @@ private theorem isDiagMat_subMat_ratSmithS (p T M N : PTm n) (hp : Γ ⊢[PRAAx]
   simpa only [Δ, p₂, T₂, M₂, N₂, S₂, Syn.shift, subst_subMat, subst_ratSmithS,
     ConciseIPRA.PTm.subst_zero] using hres
 
-private theorem diagValSum_subMat_zero (p S N : PTm n) :
+theorem diagValSum_subMat_zero (p S N : PTm n) :
     Γ ⊢[PRAAx] ZT.eq (diagValSum p (subMat S zero zero N N) N) (diagValSum p S N) := by
-  let p₁ := Syn.shift p
-  let S₁ := Syn.shift S
-  let N₁ := Syn.shift N
-  let T₁ := subMat S₁ zero zero N₁ N₁
-  let invFm : Fm PTm (n + 1) := le (var 0) N₁ ⟶
-    ZT.eq (diagValSum p₁ T₁ (var 0)) (diagValSum p₁ S₁ (var 0))
-  have hall : Γ ⊢[PRAAx] .all invFm := by
-    ipra_qfind (by trivial) [invFm, T₁, p₁, S₁, N₁, Fm.subst_imp, subst_le, ZT.subst_eq,
-      subst_diagValSum, subst_subMat, ConciseIPRA.PTm.subst_zero]
-    · refine .impI ?_
-      let Δ₀ := le zero N :: Γ
-      change Δ₀ ⊢[PRAAx] ZT.eq (diagValSum p (subMat S zero zero N N) zero) (diagValSum p S zero)
-      refine ZT.derive ?_
-      rw [toZ_diagValSum_zero, toZ_diagValSum_zero]
-    · refine .impI ?_
-      let Δ := le (succ (var 0)) N₁ :: invFm :: Γ.map Fm.shift
-      change Δ ⊢[PRAAx] ZT.eq (diagValSum p₁ T₁ (succ (var 0))) (diagValSum p₁ S₁ (succ (var 0)))
-      have hlt : Δ ⊢[PRAAx] lt (var 0) N₁ := Prf.hyp0
-      have hih : Δ ⊢[PRAAx] ZT.eq (diagValSum p₁ T₁ (var 0)) (diagValSum p₁ S₁ (var 0)) :=
-        Prf.impE (Prf.hyp1 : Δ ⊢[PRAAx] _) (le_of_lt hlt)
-      have hcell := subMat_zero_at S₁ N₁ N₁ (var 0) (var 0) hlt hlt
-      have hv := value_eq_congr (.eqRefl p₁) hcell
-      refine ZT.derive ?_
-      rw [toZ_diagValSum_succ, toZ_diagValSum_succ, ZT.toZ_eq hih, ZT.toZ_eq hv]
-  have hInst : Γ ⊢[PRAAx] le N N ⟶
-      ZT.eq (diagValSum p (subMat S zero zero N N) N) (diagValSum p S N) := by
-    simpa only [invFm, T₁, p₁, S₁, N₁, Fm.subst_imp, subst_le, ZT.subst_eq, subst_diagValSum,
-      subst_subMat, ConciseIPRA.PTm.subst_zero, Syn.subst_var, Syn.inst_zero,
-      Syn.subst_inst_shift] using hall.allE N
-  exact Prf.impE hInst (le_refl N)
+  refine RationalLocalSmith.diagValSum_congr _ _ _ _ ?_
+  ipra_enter [hi] using [subst_subMat]
+  exact subMat_zero_at _ _ _ _ _ hi hi
 
 theorem rowBasis_det_val (p T M N : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hNM : Γ ⊢[PRAAx] le N M) (hrank : Γ ⊢[PRAAx] hasFullColRank p T M N) :

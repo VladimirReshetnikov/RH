@@ -36,7 +36,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open RationalArgmin (rationalEq)
-open RationalArithmetic (multiply subst_add subst_multiply)
+open RationalArithmetic (multiply subst_multiply)
 open RationalDeterminantPrimeIntegral (integral)
 open RationalDivision (rationalEq_of_eq rationalEq_refl rationalEq_symm rationalEq_trans
   rationalEq_recode rationalEq_multiply_congr multiply_zero_left multiply_zero_right
@@ -55,12 +55,11 @@ open RationalPrimeValuation (value_eq_congr nonzero subst_nonzero value subst_va
 open RationalPrimeValuationOrder (not_nonzero_of_rationalEq_zero nonzero_of_rationalEq value_one)
 open RationalScalarDeterminantGaussianEmbedding (product determinant subst_product subst_determinant
   product_zero product_succ empty_determinant)
-open RationalSupMetric (numeratorOf subst_numeratorOf subst_denominatorOf)
+open RationalSupMetric (numeratorOf subst_numeratorOf)
 open RationalPivotElimination
   (packState stS stL stLinv stR stRinv subst_packState subst_stS subst_stL subst_stLinv subst_stR
-   subst_stRinv smithOneStep smithOneStep_congr subst_smithOneStep smithPrefixZero_at subst_smithPrefixZero
-   smithDivChain smithDivChain_at subst_smithDivChain smithInv subst_smithInvCore subst_smithInv
-   smithInv_zero smithOneStep_preserves)
+   subst_stRinv smithOneStep smithOneStep_congr subst_smithOneStep smithPrefixZero_at smithDivChain
+   smithDivChain_at subst_smithDivChain smithInv subst_smithInv smithInv_zero smithOneStep_preserves)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -391,6 +390,34 @@ private theorem diagValBody_at (p A k : PTm n) :
       Matrix.cons_val_zero, Matrix.cons_val_one]
   rw [hsub]
   exact ZT.toZ_eq (value_eq_congr (fst_pair p A) (cell_congr (snd_pair p A) (.eqRefl k) (.eqRefl k)))
+
+/-- Only the first `m` diagonal entries affect the valuation sum. -/
+theorem diagValSum_congr (p A B m : PTm n)
+    (h : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift m) ⟶
+      cell (Syn.shift A) (var 0) (var 0) ≐ cell (Syn.shift B) (var 0) (var 0))) :
+    Γ ⊢[PRAAx] ZT.eq (diagValSum p A m) (diagValSum p B m) := by
+  refine ZT.derive (ZB.toZ_sum_congr diagValBody diagValBody (pairT p A) (pairT p B) m
+    (.allI (.impI ?_)))
+  rw [shift_pairT, shift_pairT]
+  refine ZT.derive ?_
+  rw [diagValBody_at, diagValBody_at]
+  exact ZT.toZ_eq (value_eq_congr (.eqRefl _) (h.allOpen.wk.impE Prf.hyp0))
+
+/-- Read a diagonal valuation sum as a natural sum when the body `f`
+computes the valuation of each diagonal entry in range. -/
+theorem diagValSum_ofNat (f : PTm 2) (p A m : PTm n)
+    (h : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift m) ⟶
+      ZT.eq (value (Syn.shift p) (cell (Syn.shift A) (var 0) (var 0)))
+        (ZT.ofNat (inst2 f (var 0) (pairT (Syn.shift p) (Syn.shift A)))))) :
+    Γ ⊢[PRAAx] ZT.eq (diagValSum p A m) (ZT.ofNat (ap2 (sumF f) m (pairT p A))) := by
+  refine ZT.derive ?_
+  rw [ZT.toZ_ofNat, ← ZB.toZ_sum_ofNat]
+  refine ZB.toZ_sum_congr diagValBody (ZB.ofNat f) (pairT p A) (pairT p A) m (.allI (.impI ?_))
+  rw [shift_pairT]
+  refine ZT.derive ?_
+  rw [diagValBody_at]
+  simp only [ZB.val, ZB.ofNat, inst2, PTm.subst_zero]
+  exact ZT.toZ_eq (h.allOpen.wk.impE Prf.hyp0)
 
 theorem toZ_diagValSum_zero (p A : PTm n) : ZT.toZ Γ (diagValSum p A zero) = 0 :=
   ZB.toZ_sum_zero diagValBody (pairT p A)

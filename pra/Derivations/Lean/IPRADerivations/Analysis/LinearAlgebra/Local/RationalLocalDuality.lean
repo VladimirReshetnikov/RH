@@ -51,8 +51,6 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
-open LeanProofs.IPRA.Foundations.BoundedSyntaxInduction (induction_of_formula)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
 open RationalScalarPowerGaussianEmbedding (power)
@@ -106,15 +104,14 @@ open RationalLocalSmith
   (nonzero_multiply_iff smithS smithL smithLinv smithR smithRinv subst_smithS subst_smithL subst_smithLinv
    subst_smithR subst_smithRinv local_smith_unimodular_left local_smith_unimodular_right
    local_smith_integral local_smith_factorization isDiagMat_smithS diagValSum subst_diagValSum
-   toZ_diagValSum_zero toZ_diagValSum_succ local_smith_square_nonzero_iff local_smith_square_det_val)
+   local_smith_square_nonzero_iff local_smith_square_det_val)
 open RationalLocalLattice
   (rowBasisCoord subst_rowBasisCoord rowBasisSpan subst_rowBasisSpan rowBasisCoord_integral rowBasis_det_val
    integralRect_subMat_zero)
 open RationalLocalDefect (integralRect_subMat matEq_hcat_subMat matMul_subMat_rows matEq_vcat_subMat)
 open RationalLocalClearing (isRectDiagMat subst_isRectDiagMat matMul_rectDiag_right_lt)
 open RationalLocalEigenvalueCount
-  (bitSum subst_bitSum bitSum_zero bitSum_succ nthBitPos subst_nthBitPos nthBitPos_spec
-   nthBitPos_strict_mono)
+  (bitSum subst_bitSum nthBitPos subst_nthBitPos nthBitPos_spec nthBitPos_strict_mono)
 open RationalLocalExceptional
   (natVal subst_natVal matMul_add_left pDivRect subst_pDivRect pDivRect_intro nearId_add_unimodular
    matInv_unique adjMat subst_adjMat integralRect_adjMat)
@@ -1751,57 +1748,17 @@ theorem relLen_pPowTorsionPreimage_le (p A B t r e : PTm n) (hp : Γ ⊢[PRAAx] 
     (hA : Γ ⊢[PRAAx] isModLattice p A r e) (hB : Γ ⊢[PRAAx] isModLattice p B r e) :
     Γ ⊢[PRAAx] le (relLen p (pPowTorsionPreimage p A B t r e) B r e)
       (t * relLen p (pPowTorsionPreimage p A B one r e) B r e) := by
-  let p₁ := Syn.shift p; let A₁ := Syn.shift A; let B₁ := Syn.shift B
-  let r₁ := Syn.shift r; let e₁ := Syn.shift e
-  let T1₁ := pPowTorsionPreimage p₁ A₁ B₁ one r₁ e₁
-  let invB : BFm (n + 1) :=
-    BFm.le (relLen p₁ (pPowTorsionPreimage p₁ A₁ B₁ (var 0) r₁ e₁) B₁ r₁ e₁)
-      ((var 0) * relLen p₁ T1₁ B₁ r₁ e₁)
-  have hForm : formula invB =
-      le (relLen p₁ (pPowTorsionPreimage p₁ A₁ B₁ (var 0) r₁ e₁) B₁ r₁ e₁)
-        ((var 0) * relLen p₁ T1₁ B₁ r₁ e₁) := rfl
-  have hall : Γ ⊢[PRAAx] .all (formula invB) := by
-    refine induction_of_formula invB hForm ?_ ?_
-    · have h0 := pPowTorsionPreimage_zero p A B r e hp hA hB
-      have hT0 := (isModLattice_pPowTorsionPreimage p A B zero r e hp hA hB).andE₁
-      have hLen0 := relLen_eq_zero_of_sub hp hT0 hB h0.andE₁
-      have hLe0 : Γ ⊢[PRAAx] le (relLen p (pPowTorsionPreimage p A B zero r e) B r e)
-          (zero * relLen p (pPowTorsionPreimage p A B one r e) B r e) :=
-        le_congr hLen0.eqSymm (zero_mul _).eqSymm (zero_le zero)
-      simpa only [hForm, p₁, A₁, B₁, r₁, e₁, T1₁, subst_le, subst_relLen,
-        subst_pPowTorsionPreimage, subst_one, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift,
-        PTm.subst_zero, PTm.subst_mul] using hLe0
-    · let Δ := le (relLen p₁ (pPowTorsionPreimage p₁ A₁ B₁ (var 0) r₁ e₁) B₁ r₁ e₁)
-          ((var 0) * relLen p₁ T1₁ B₁ r₁ e₁) :: Γ.map Fm.shift
-      have hp₁ : Δ ⊢[PRAAx] prime p₁ := by
-        simpa only [p₁, Fm.shift, subst_prime, Syn.shift] using hp.shift.wk
-      have hA₁ : Δ ⊢[PRAAx] isModLattice p₁ A₁ r₁ e₁ := by
-        simpa only [p₁, A₁, r₁, e₁, Fm.shift, subst_isModLattice, Syn.shift] using hA.shift.wk
-      have hB₁ : Δ ⊢[PRAAx] isModLattice p₁ B₁ r₁ e₁ := by
-        simpa only [p₁, B₁, r₁, e₁, Fm.shift, subst_isModLattice, Syn.shift] using hB.shift.wk
-      have hT0 := (isModLattice_pPowTorsionPreimage p₁ A₁ B₁ (var 0) r₁ e₁ hp₁ hA₁ hB₁).andE₁
-      have hTs := (isModLattice_pPowTorsionPreimage p₁ A₁ B₁ (succ (var 0)) r₁ e₁ hp₁ hA₁ hB₁).andE₁
-      have hTri : Δ ⊢[PRAAx] le (relLen p₁ (pPowTorsionPreimage p₁ A₁ B₁ (succ (var 0)) r₁ e₁) B₁ r₁ e₁)
-          (relLen p₁ (pPowTorsionPreimage p₁ A₁ B₁ (succ (var 0)) r₁ e₁)
-            (pPowTorsionPreimage p₁ A₁ B₁ (var 0) r₁ e₁) r₁ e₁ +
-           relLen p₁ (pPowTorsionPreimage p₁ A₁ B₁ (var 0) r₁ e₁) B₁ r₁ e₁) :=
-        relLen_trans p₁ _ _ B₁ r₁ e₁ hp₁ hTs hT0 hB₁
-      have hStep := relLen_pPowTorsionPreimage_step p₁ A₁ B₁ (var 0) r₁ e₁ hp₁ hA₁ hB₁
-      have hIH : Δ ⊢[PRAAx] le (relLen p₁ (pPowTorsionPreimage p₁ A₁ B₁ (var 0) r₁ e₁) B₁ r₁ e₁)
-          ((var 0) * relLen p₁ T1₁ B₁ r₁ e₁) := Prf.hyp0
-      have hAdd := add_le_add₂ hStep hIH
-      have hMul : Δ ⊢[PRAAx] relLen p₁ T1₁ B₁ r₁ e₁ + (var 0) * relLen p₁ T1₁ B₁ r₁ e₁ ≐
-          succ (var 0) * relLen p₁ T1₁ B₁ r₁ e₁ :=
-        (add_comm _ _).eqTrans (succ_mul (var 0) (relLen p₁ T1₁ B₁ r₁ e₁)).eqSymm
-      have hRes : Δ ⊢[PRAAx] le (relLen p₁ (pPowTorsionPreimage p₁ A₁ B₁ (succ (var 0)) r₁ e₁) B₁ r₁ e₁)
-          (succ (var 0) * relLen p₁ T1₁ B₁ r₁ e₁) :=
-        le_trans hTri (le_congr (.eqRefl _) hMul hAdd)
-      simpa only [Δ, hForm, p₁, A₁, B₁, r₁, e₁, T1₁, subst_le, subst_relLen,
-        subst_pPowTorsionPreimage, subst_one, Syn.subst_var, Syn.repl_zero, subst_repl_shift,
-        PTm.subst_zero, PTm.subst_succ, PTm.subst_mul] using hRes
-  simpa only [hForm, p₁, A₁, B₁, r₁, e₁, T1₁, subst_le, subst_relLen,
-    subst_pPowTorsionPreimage, subst_one, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift,
-    PTm.subst_zero, PTm.subst_succ, PTm.subst_mul] using hall.allE t
+  ipra_binduct t using [subst_relLen, subst_pPowTorsionPreimage, subst_one]
+  · have h0 := pPowTorsionPreimage_zero p A B r e hp hA hB
+    have hT0 := (isModLattice_pPowTorsionPreimage p A B zero r e hp hA hB).andE₁
+    have hLen0 := relLen_eq_zero_of_sub hp hT0 hB h0.andE₁
+    exact le_congr hLen0.eqSymm (zero_mul _).eqSymm (zero_le zero)
+  · ipra_step [ih] with [hp, hA, hB] using [subst_prime, subst_isModLattice]
+    have ht := (isModLattice_pPowTorsionPreimage _ _ _ (var 0) _ _ hp hA hB).andE₁
+    have hs := (isModLattice_pPowTorsionPreimage _ _ _ (succ (var 0)) _ _ hp hA hB).andE₁
+    have step := relLen_pPowTorsionPreimage_step _ _ _ (var 0) _ _ hp hA hB
+    refine le_trans (relLen_trans _ _ _ _ _ _ hp hs ht hB) ?_
+    exact le_congr (.eqRefl _) ((add_comm _ _).eqTrans (succ_mul _ _).eqSymm) (add_le_add₂ step ih)
 
 /-! ### Section 3b: Constructive `0/1` Smith Diagonal Witness (`pTorsionWitnessMat`) -/
 
@@ -1831,6 +1788,14 @@ private theorem inst2_smithOneBitBody (i p S : PTm n) :
   exact isEq_congr
     (natVal_congr (fst_pair p S) (cell_congr (snd_pair p S) (.eqRefl i) (.eqRefl i)))
     (.eqRefl one)
+
+private theorem smithOneBitBody_of_binary (i p S : PTm n)
+    (h : Γ ⊢[PRAAx] (natVal p (cell S i i) ≐ zero) ⋎ (natVal p (cell S i i) ≐ one)) :
+    Γ ⊢[PRAAx] inst2 smithOneBitBody i (pairT p S) ≐ natVal p (cell S i i) := by
+  refine (inst2_smithOneBitBody i p S).eqTrans (.orE h ?_ ?_)
+  · exact (isEq_congr Prf.hyp0 (.eqRefl one)).eqTrans
+      ((isEq_of_ne (.impI (succ_ne_zero Prf.hyp0.eqSymm))).eqTrans Prf.hyp0.eqSymm)
+  · exact (isEq_congr Prf.hyp0 (.eqRefl one)).eqTrans ((isEq_self one).eqTrans Prf.hyp0.eqSymm)
 
 /-- Number of diagonal invariant factors of `(T ∩ B) · T⁻¹` with `natVal = 1`. -/
 def pTorsionRank (p T B r : PTm n) : PTm n :=
@@ -2157,102 +2122,13 @@ theorem pTorsion_smith_witness (p T B r e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
   have hSNzAll := (local_smith_square_nonzero_iff p M r hp hMInt).iffMp hMNz
   have hSumDet := (local_smith_square_det_val p M r hp hMInt hMNz).andE₂
   have hDiagSumEq : Γ ⊢[PRAAx] ZT.eq (diagValSum p S r) (ZT.ofNat d) := by
-    let p₁ := Syn.shift p; let S₁ := Syn.shift S; let r₁ := Syn.shift r
-    have hStepVal : ∀ {m : ℕ} {Δ : List (Fm PTm m)} (pm Sm rm km : PTm m),
-        (Δ ⊢[PRAAx] prime pm) → (Δ ⊢[PRAAx] integralRect pm Sm rm rm) →
-        (Δ ⊢[PRAAx] .all (lt (var 0) (Syn.shift rm) ⟶ nonzero (cell (Syn.shift Sm) (var 0) (var 0)))) →
-        (Δ ⊢[PRAAx] .all (lt (var 0) (Syn.shift rm) ⟶
-          (natVal (Syn.shift pm) (cell (Syn.shift Sm) (var 0) (var 0)) ≐ zero) ⋎
-          (natVal (Syn.shift pm) (cell (Syn.shift Sm) (var 0) (var 0)) ≐ one))) →
-        (Δ ⊢[PRAAx] lt km rm) →
-        (Δ ⊢[PRAAx] ZT.eq (value pm (cell Sm km km))
-          (ZT.ofNat (inst2 smithOneBitBody km (pairT pm Sm)))) := by
-      intro m Δ pm Sm rm km hpm hSm hNz h01 hlt
-      have hNz_k : Δ ⊢[PRAAx] nonzero (cell Sm km km) := by
-        have ha := hNz.allE km
-        have ha' : Δ ⊢[PRAAx] lt km rm ⟶ nonzero (cell Sm km km) := by
-          simpa only [Fm.subst_imp, subst_lt, subst_nonzero, subst_cell, Syn.subst_var,
-            Syn.inst_zero, Syn.subst_inst_shift] using ha
-        exact Prf.impE ha' hlt
-      have hInt_k : Δ ⊢[PRAAx] integral pm (cell Sm km km) := integralRect_at hSm hlt hlt
-      have h01_k : Δ ⊢[PRAAx] (natVal pm (cell Sm km km) ≐ zero) ⋎
-          (natVal pm (cell Sm km km) ≐ one) := by
-        have ha := h01.allE km
-        have ha' : Δ ⊢[PRAAx] lt km rm ⟶
-            (natVal pm (cell Sm km km) ≐ zero) ⋎ (natVal pm (cell Sm km km) ≐ one) := by
-          simpa only [Fm.subst_imp, Fm.subst_or, Fm.subst_eq, subst_lt, subst_natVal,
-            subst_cell, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift, PTm.subst_zero,
-            subst_one] using ha
-        exact Prf.impE ha' hlt
-      have hBitEq : Δ ⊢[PRAAx] inst2 smithOneBitBody km (pairT pm Sm) ≐ natVal pm (cell Sm km km) := by
-        have hI := inst2_smithOneBitBody km pm Sm (Γ := Δ)
-        refine .orE h01_k ?_ ?_
-        · exact hI.wk.eqTrans ((isEq_congr Prf.hyp0 (.eqRefl one)).eqTrans
-            ((isEq_of_ne (.impI (succ_ne_zero Prf.hyp0.eqSymm))).eqTrans Prf.hyp0.eqSymm))
-        · exact hI.wk.eqTrans ((isEq_congr Prf.hyp0 (.eqRefl one)).eqTrans
-            ((isEq_self one).eqTrans Prf.hyp0.eqSymm))
-      exact ZT.eq_trans (ZT.eq_symm (natVal_eq_value pm (cell Sm km km) hpm hInt_k hNz_k))
-        (ZT.derive (by simp only [ZT.toZ_ofNat]; rw [natEq hBitEq]))
-    let indB : BFm (n + 1) :=
-      BFm.imp (BFm.le (var 0) r₁)
-        (BFm.eq ((diagValSum p₁ S₁ (var 0)).pos + zero)
-          (bitSum smithOneBitBody (pairT p₁ S₁) (var 0) + (diagValSum p₁ S₁ (var 0)).neg))
-    have hIndForm : formula indB =
-        (le (var 0) r₁ ⟶ ZT.eq (diagValSum p₁ S₁ (var 0))
-          (ZT.ofNat (bitSum smithOneBitBody (pairT p₁ S₁) (var 0)))) := rfl
-    have hSubstEq : ∀ {m l : ℕ} (σ : Fin m → PTm l) (u v : ZT m),
-        (ZT.eq u v).subst σ = ZT.eq (ZT.subst σ u) (ZT.subst σ v) := fun _ _ _ => by simp only [ZT.eq, ZT.subst, Fm.subst_eq, PTm.subst_add]
-    have hall_ind : Γ ⊢[PRAAx] .all (formula indB) := by
-      refine induction_of_formula indB hIndForm ?_ ?_
-      · simp only [hIndForm, p₁, S₁, r₁, Fm.subst_imp, subst_le, hSubstEq, subst_diagValSum,
-          ZT.subst_ofNat, subst_bitSum, subst_pairT, Syn.subst_var, Syn.inst_zero,
-          Syn.subst_inst_shift, PTm.subst_zero]
-        refine .impI ?_
-        refine ZT.derive ?_
-        rw [toZ_diagValSum_zero, ZT.toZ_ofNat, natEq (bitSum_zero smithOneBitBody (pairT p S)),
-          Q.mk_zero, map_zero]
-      · simp only [hIndForm, Fm.subst_imp, subst_le, hSubstEq, subst_diagValSum,
-          ZT.subst_ofNat, subst_bitSum, subst_pairT, Syn.subst_var, Syn.repl_zero,
-          PTm.subst_succ]
-        simp only [p₁, S₁, r₁, subst_repl_shift]
-        refine .impI ?_
-        let Δ := le (succ (var 0)) (Syn.shift r) ::
-          (le (var 0) (Syn.shift r) ⟶ ZT.eq (diagValSum (Syn.shift p) (Syn.shift S) (var 0))
-            (ZT.ofNat (bitSum smithOneBitBody (pairT (Syn.shift p) (Syn.shift S)) (var 0)))) :: Γ.map Fm.shift
-        have hlt : Δ ⊢[PRAAx] lt (var 0) (Syn.shift r) := Prf.hyp0
-        have hle : Δ ⊢[PRAAx] le (var 0) (Syn.shift r) := le_of_lt hlt
-        have hIH : Δ ⊢[PRAAx] ZT.eq (diagValSum (Syn.shift p) (Syn.shift S) (var 0))
-            (ZT.ofNat (bitSum smithOneBitBody (pairT (Syn.shift p) (Syn.shift S)) (var 0))) :=
-          Prf.impE (Prf.hyp1 : Δ ⊢[PRAAx] _) hle
-        have hp₁ : Δ ⊢[PRAAx] prime (Syn.shift p) := by
-          simpa only [Δ, Fm.shift, subst_prime, Syn.shift] using hp.shift.wk.wk
-        have hS₁ : Δ ⊢[PRAAx] integralRect (Syn.shift p) (Syn.shift S) (Syn.shift r) (Syn.shift r) := by
-          simpa only [Δ, Fm.shift, subst_integralRect, Syn.shift] using hSInt.shift.wk.wk
-        have hNz₁ : Δ ⊢[PRAAx] .all (lt (var 0) (Syn.shift (Syn.shift r)) ⟶
-            nonzero (cell (Syn.shift (Syn.shift S)) (var 0) (var 0))) := by
-          simpa only [Δ, Fm.shift, Fm.subst_all, Fm.subst_imp, subst_lt, subst_nonzero,
-            subst_cell, Syn.subst_var, Syn.up_zero, subst_up_shift, subst_succ_eq_shift] using
-            hSNzAll.shift.wk.wk
-        have h01₁ : Δ ⊢[PRAAx] .all (lt (var 0) (Syn.shift (Syn.shift r)) ⟶
-            (natVal (Syn.shift (Syn.shift p)) (cell (Syn.shift (Syn.shift S)) (var 0) (var 0)) ≐ zero) ⋎
-            (natVal (Syn.shift (Syn.shift p)) (cell (Syn.shift (Syn.shift S)) (var 0) (var 0)) ≐ one)) := by
-          simpa only [Δ, Fm.shift, Fm.subst_all, Fm.subst_imp, Fm.subst_or, Fm.subst_eq,
-            subst_lt, subst_natVal, subst_cell, Syn.subst_var, Syn.up_zero, subst_up_shift,
-            subst_succ_eq_shift, PTm.subst_zero, subst_one] using hS01.shift.wk.wk
-        have hStep := hStepVal (Syn.shift p) (Syn.shift S) (Syn.shift r) (var 0) hp₁ hS₁ hNz₁ h01₁ hlt
-        refine ZT.derive ?_
-        have eIH := ZT.toZ_eq hIH
-        have eSt := ZT.toZ_eq hStep
-        have eBit := natEq (bitSum_succ smithOneBitBody (pairT (Syn.shift p) (Syn.shift S)) (var 0) (Γ := Δ))
-        rw [toZ_diagValSum_succ, ZT.toZ_ofNat, eBit]
-        simp only [ZT.toZ_ofNat, Q.mk_add, map_add] at eIH eSt ⊢
-        linear_combination eIH + eSt
-    have hInst : Γ ⊢[PRAAx] le r r ⟶
-        ZT.eq (diagValSum p S r) (ZT.ofNat (bitSum smithOneBitBody (pairT p S) r)) := by
-      simpa only [hIndForm, p₁, S₁, r₁, Fm.subst_imp, subst_le, hSubstEq, subst_diagValSum,
-        ZT.subst_ofNat, subst_bitSum, subst_pairT, Syn.subst_var, Syn.inst_zero,
-        Syn.subst_inst_shift] using hall_ind.allE r
-    exact Prf.impE hInst (le_refl r)
+    refine RationalLocalSmith.diagValSum_ofNat smithOneBitBody p S r ?_
+    ipra_enter [hi] with [hp, hSInt] using [subst_prime, subst_integralRect]
+    have hnz := hSNzAll.allOpen.wk.impE hi
+    have hv := natVal_eq_value _ _ hp (integralRect_at hSInt hi hi) hnz
+    refine ZT.eq_trans (ZT.eq_symm hv) ?_
+    have bit := smithOneBitBody_of_binary (var 0) (Syn.shift p) (Syn.shift S) (hS01.allOpen.wk.impE hi)
+    exact ZT.ofNat_congr bit.eqSymm
   have hd_eq : Γ ⊢[PRAAx] d ≐ relLen p T B r e := by
     apply ZT.ofNat_inj
     exact ZT.eq_trans (ZT.eq_symm hDiagSumEq) (ZT.eq_trans (ZT.eq_symm hSumDet) hDetRel)

@@ -2047,6 +2047,15 @@ For a symmetric metric with positive pivots, the
 
 ## p-Local Smith normal form, lattices, and optimal carry
 
+To compare the sums of the first `m` diagonal valuations of two matrices,
+[`diagValSum_congr`](Local/RationalLocalSmith.lean) needs only equality of
+their diagonal entries for `i < m`. For example, taking a
+[leading submatrix](Local/RationalLocalLattice.lean) preserves this sum.
+If a natural-valued function computes each valuation,
+[`diagValSum_ofNat`](Local/RationalLocalSmith.lean) turns the integer sum
+into a natural sum. The [binary case](Local/RationalLocalDuality.lean)
+uses this to count the entries with valuation one.
+
 For a prime `p`, taking `p`-integral linear combinations of the rows
 cannot increase the cost of clearing the columns. The lemma
 [`clearCost_le_of_integral_factor`](Local/RationalLocalClearing.lean)
