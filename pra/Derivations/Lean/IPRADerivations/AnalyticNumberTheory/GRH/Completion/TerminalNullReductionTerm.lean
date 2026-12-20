@@ -73,7 +73,7 @@ theorem projected_term_agrees (i : PTm 1) (hp : Γ ⊢[PRAAx] prime a.p)
   rw [visible_body_at]
   refine q_agree_congr ((visible_congr (a.site_coordinate_at H s v t i)).eqTrans
     ((visible_mul _ _).eqTrans (qmul_commutative _ _))).eqSymm h.eqSymm ?_
-  refine q_agree_mul hp (visible_integral _ _ hp) (visible_integral _ _ hp) ?_ ?_
+  refine q_agree_natural_qmul hp ?_ ?_
   · exact q_agree_congr (.eqRefl _) e.eqSymm (q_agree_self _ _ hp)
   · exact visible_basis _ _ _ _ _ _ hp hi
 

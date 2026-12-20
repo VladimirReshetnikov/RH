@@ -40,8 +40,7 @@ theorem agrees_term (p F S H Q A l J c D B v w : PTm n)
   refine q_agree_congr ((visible_congr (projected_term_at _ _ _ _ _ _ _ _ _)).eqTrans
     ((visible_mul _ _).eqTrans (qmul_commutative _ _))).eqSymm
     (row_at p F S H Q A l J c U D B v w).eqSymm ?_
-  exact q_agree_mul hp (visible_integral _ _ hp) (visible_integral _ _ hp)
-    (q_agree_self _ _ hp) (weight_tuple p F H J c D B v Q w hp hF hB)
+  exact q_agree_natural_qmul hp (q_agree_self _ _ hp) (weight_tuple p F H J c D B v Q w hp hF hB)
 
 #print axioms agrees_term
 

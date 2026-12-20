@@ -10,22 +10,17 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.SourceEvalu
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianRationalHorner (qmul subst_qmul)
+open GaussianRationalHorner (qmul)
 open GaussianRationalSyntheticDivision (qmul_congr)
-open GaussianRationalFubini (row column rowBody rowSumBody columnBody columnSumBody row_entry
-  column_entry row_sum_at column_sum_at columnFirst rowFirst fubini)
-open GaussianRationalFiniteSum (sum sum_multiply multiply_body_at)
-open GaussianReciprocalHorner (qmul_associative)
-open GaussianRationalPowerAlgebra (qmul_commutative)
-open MinorLift (weight subst_weight points subst_points square fullData subst_fullData)
-open MinorSite (wordValue subst_wordValue sumTerm subst_sumTerm)
-open MinorSource (words subst_words)
+open GaussianRationalFubini (rowBody columnSumBody row_entry column_sum_at columnFirst)
+open GaussianRationalFiniteSum (sum_multiply multiply_body_at)
+open MinorLift (points square fullData subst_fullData)
+open MinorSource (words)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem exchange (x y z : PTm n) : Γ ⊢[PRAAx] qmul x (qmul y z) ≐ qmul y (qmul x z) :=
-  (qmul_associative _ _ _).eqSymm.eqTrans
-    ((qmul_congr (qmul_commutative _ _) (.eqRefl _)).eqTrans (qmul_associative _ _ _))
+  GaussianRationalPowerAlgebra.commute_nested x y z
 
 theorem row_value (X D Q d F m v : PTm n) :
     Γ ⊢[PRAAx] GaussianRationalFubini.row grid v (pw m Q) (parameters X D Q d F m) ≐

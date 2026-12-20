@@ -43,8 +43,8 @@ theorem value_dot_row (E : PTm 2) (p F S H Q b m d z Y s i k x t l : PTm n)
       (inst2 (rowSumBody (powerGrid E)) l (pairT m (unitData x t A i))) := by
   intro R A
   refine q_agree_congr (visible_monomial R t l).eqSymm (power_row E m x t A i l).eqSymm ?_
-  exact q_agree_mul hp (visible_integral _ _ hp) (visible_integral _ _ hp)
-    (q_agree_self _ _ hp) (ReplayLinear.unit_dot E p F S H Q b m d z Y s i k x l hp hs hi hl rows)
+  exact q_agree_natural_qmul hp (q_agree_self _ _ hp)
+    (ReplayLinear.unit_dot E p F S H Q b m d z Y s i k x l hp hs hi hl rows)
 
 theorem value_dot (E : PTm 2) (p F S H Q b m d z Y s i k x t : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hs : Γ ⊢[PRAAx] lt s Q) (hi : Γ ⊢[PRAAx] lt i b)

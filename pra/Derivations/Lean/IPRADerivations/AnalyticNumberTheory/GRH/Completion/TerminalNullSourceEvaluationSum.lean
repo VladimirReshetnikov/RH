@@ -13,24 +13,12 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open Primes (prime)
 open MinorAxis (setup)
-open MinorSource (family words width active)
-open GaussianRationalHorner (qzero qmul)
-open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_left)
-open GaussianRationalFubini (rowSumBody row_sum_at)
-open HeckeColengthResidueSums (coordinateBody coordinate_body_at)
-open RationalGaussianRealPart (embedBody)
-open GaussianRationalSyntheticBounds (natCode)
-open GaussianRationalFubini (columnFirst rowFirst fubini)
+open GaussianRationalFubini (rowSumBody)
 open HeckeColengthResidueSums (weightedVector weighted_vector_at)
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
-open TerminalModelNumerals (Generated)
-open TerminalModelInstances (all_iff)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
-
-variable {n : ℕ} {Γ : List (Fm PTm n)}
+open LeanProofs.IPRA.Foundations.GeneratedModels (Generated theory of_derivation)
+open LeanProofs.IPRA.Foundations.MaximalContexts (item)
 
 variable {M : PRAModel} {x : M.V} (a : FamilyNetwork 1)
 
@@ -52,28 +40,19 @@ theorem coordinate_agrees (g : Generated M x) (P b l T d J z : PTm 1)
   let B := rowSumBody grid
   let p := pairT (var 0 : PTm 1) l
   let q := pairT (nodes a) (axis a P b l T d z)
-  have nil : Uses (theory M x) [] := by simp [Uses]
-  have ctx := prepend hp (prepend hl (prepend h (prepend ok (prepend wide nil))))
-  have terms : Fm.all (lt (var 0) (Syn.shift a.fullWords) ⟶
-      qAgrees (Syn.shift a.p) (Syn.shift (succ P)) (inst2 A (var 0) (Syn.shift p))
-        (inst2 B (var 0) (Syn.shift q))) ∈ theory M x := by
-    rw [all_iff g]
-    simp only [Fm.subst_imp,subst_lt,subst_qAgrees,subst_inst2,Syn.subst_inst_shift,
-      Syn.subst_var,Syn.inst_zero]
+  have sum := sum_in_model g A B a.p (succ P) a.fullWords p q hp (by
     intro v hv
-    change lt v a.fullWords ∈ theory M x at hv
-    change qAgrees a.p (succ P) (inst2 A v p) (inst2 B v q) ∈ theory M x
-    have u := prepend hv ctx
-    exact close (maximal M x) u (word_agrees a P b l T d J z v (item u 1) (item u 2)
-      (item u 3) (item u 4) (item u 0) (item u 5))
-  have use := prepend terms ctx
-  apply close (maximal M x) use
+    have ctx := ipra_uses [hp, hl, h, ok, hv, wide]
+    exact of_derivation ctx (word_agrees a P b l T d J z v (item ctx 0) (item ctx 1)
+      (item ctx 2) (item ctx 3) (item ctx 4) (item ctx 5)))
+  have use := ipra_uses [hp, hl, sum]
+  apply of_derivation use
   have first := weighted_vector_at (rows a P T d J z) (VectorJet.samples a (succ P) b)
-    (pw a.p (succ P)) a.degree a.fullWords (var 0) l (item use 2)
-  refine q_agree_trans (item use 1) (visible_remainder _ _ _ _ (item use 1) first) ?_
+    (pw a.p (succ P)) a.degree a.fullWords (var 0) l (item use 1)
+  refine q_agree_trans (item use 0) (visible_remainder _ _ _ _ (item use 0) first) ?_
   refine q_agree_congr (visible_sum _ _ _).eqSymm
     (GaussianRationalFubini.fubini grid a.fullWords (nodes a) (axis a P b l T d z)) ?_
-  exact q_agree_sum A B a.p (succ P) a.fullWords p q (item use 1) (item use 0)
+  exact item use 2
 
 #print axioms coordinate_agrees
 

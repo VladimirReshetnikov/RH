@@ -11,10 +11,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.SourceEvalu
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open Primes (prime)
 open MinorAxis (setup)
-open MinorSource (family words width active)
+open MinorSource (width active)
 open GaussianRationalHorner (qzero qmul)
 open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_left)
 open GaussianRationalFubini (rowSumBody row_sum_at)
@@ -64,7 +63,7 @@ theorem word_agrees (P b l T d J z v : PTm 1) (hp : Δ ⊢[PRAAx] prime a.p)
   ipra_cases (eq_or_ne (firstRejected a.Q a.fullBase a.records v) a.Q) as [yes,no]
     with [hp,hl,h,ok,hv,wide]
   · have fit := retained_of_end _ _ _ _ yes
-    refine q_agree_mul hp (visible_integral _ _ hp) (visible_integral _ _ hp)
+    refine q_agree_natural_qmul hp
       (source_weight a.p (succ P) T a.records a.Q d J z v hp h ok hv fit wide) ?_
     exact q_agree_mono hp (le_succ_self _) (sample_agrees a (succ P) b l v hp hl fit)
   · have bad : _ ⊢[PRAAx] neg (retainedFits a.Q a.fullBase a.records v) :=

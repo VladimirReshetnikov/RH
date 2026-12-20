@@ -14,24 +14,12 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open Primes (prime)
 open MinorAxis (setup)
-open MinorSource (family words width active)
-open GaussianRationalHorner (qzero qmul)
-open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_left)
-open GaussianRationalFubini (rowSumBody row_sum_at)
-open HeckeColengthResidueSums (coordinateBody coordinate_body_at)
-open RationalGaussianRealPart (embedBody)
-open GaussianRationalSyntheticBounds (natCode)
-open GaussianRationalFubini (columnFirst rowFirst fubini)
-open HeckeColengthResidueSums (weightedVector weighted_vector_at)
+open MinorSource (width)
+open GaussianRationalHorner (qmul)
+open GaussianRationalSyntheticDivision (qmul_congr)
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
-open TerminalModelNumerals (Generated)
-open TerminalModelInstances (all_iff)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
-
-variable {n : ℕ} {Γ : List (Fm PTm n)}
+open LeanProofs.IPRA.Foundations.GeneratedModels (Generated theory of_derivation)
 
 variable {Δ : List (Fm PTm 1)} {M : PRAModel} {x : M.V} (a : FamilyNetwork 1)
 
@@ -59,11 +47,9 @@ theorem record_coordinate (g : Generated M x) (P b l E V G C N d c J z : PTm 1)
       (qmul (visibleNat c) (determinantSum a P b l T N d z)) ∈ theory M x := by
   intro T
   have base := scaled_coordinate a g P b l T d c J z hp hl h ok wide
-  have use := prepend h (prepend ok (prepend base (by simp [Uses] : Uses (theory M x) [])))
-  apply close (maximal M x) use
-  exact q_agree_congr (.eqRefl _)
-    (qmul_congr (.eqRefl _) (record_expanded a P b l E V G C N d z (item use 0) (item use 1)))
-    (item use 2)
+  exact of_derivation (ipra_uses [h, ok, base]) (q_agree_congr (.eqRefl _)
+    (qmul_congr (.eqRefl _) (record_expanded a P b l E V G C N d z Prf.hyp0 Prf.hyp1))
+    Prf.hyp2)
 
 #print axioms record_expanded
 #print axioms record_coordinate

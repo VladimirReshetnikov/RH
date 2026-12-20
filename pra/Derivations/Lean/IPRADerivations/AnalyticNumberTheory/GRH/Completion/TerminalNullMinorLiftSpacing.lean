@@ -40,8 +40,7 @@ theorem cell_residue (p k F W l D b r : PTm n) (hp : Γ ⊢[PRAAx] prime p)
   have e := (visible_congr (polynomial_vector_at (pw p k) F W P d l hl)).eqTrans
     (visible_mul _ _)
   refine q_agree_congr e.eqSymm (.eqRefl _) ?_
-  exact q_agree_mul hp (visible_integral _ _ hp) (visible_integral _ _ hp)
-    (q_agree_self _ _ hp) (coefficient_residue p k D b r _ hp)
+  exact q_agree_natural_qmul hp (q_agree_self _ _ hp) (coefficient_residue p k D b r _ hp)
 
 #print axioms cell_residue
 

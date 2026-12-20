@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.GeneratedModels.Derivations
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullSourceJetFull
 
 /-! For the derivative table of a filling family, the source row
@@ -14,42 +15,13 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open TerminalModelGuard (theory maximal)
-open TerminalModelInstances (all_iff)
-open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
-open HeckeColengthResidueSums (weightedVector weighted_vector_at coordinateBody coordinate_body_at)
-open HeckeColengthPackedMinor (width)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open LeanProofs.IPRA.Foundations.GeneratedModels (Generated theory of_derivation)
 open Primes (prime)
-open Valuation (val)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open TerminalJetExponential (scales)
-open RationalSupMetric (numeratorOf denominatorOf)
 open RationalPrimeValuation (nonzero)
-open TerminalSourceFamilyTable (horizon)
-open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit subst_digit)
-open RationalArithmetic (multiply subst_multiply)
-open RationalAlgebra (multiply_congr)
-open RationalIntegerNormalization (normalize)
-open RationalFiniteFubini (subst_row subst_column)
-open TerminalJetChain (column_pair pairing pushes pullback_at adjoint_scale covariant)
-open TerminalJetChain (pulls value_eq)
-open TerminalFillingTraceLabelCounts (traceHeightSum degreeCounts)
-open TerminalJetDivisibility (coordinates factorialTerms coefficient)
-open TerminalFillingKronecker (totalDegree)
-open GaussianRationalHorner (qzero)
-open RationalSupMetric (rowDenominator)
-open TerminalJetDivisibility (coordinates_at subst_coefficient)
-open RationalIntegerNormalization (normalize_preserves_value)
-open RationalAlgebra (multiply_associative multiply_commutative)
-open RationalSignedCommonDenominator (represented_normalize)
-open TerminalJetExponential (rationalJet rational_body_at)
-open RationalArithmetic (multiply_guard)
-
-variable {Γ : List (Fm PTm 1)}
+open TerminalFillingTraceLabelCounts (traceHeightSum)
 
 variable {M : PRAModel} {x : M.V} (a : FamilyNetwork 1)
     (g : Generated M x) (hp : prime a.p ∈ theory M x)
@@ -86,8 +58,7 @@ theorem filling_derivative_estimate (S V r w : PTm 1) (A : PTm 2) (s U : PTm 1) 
   refine a.action_estimate g hp D I C hI hs perm lim b hb ok R i hi fits hq S V r w
     (jetFunctional d U G) (fillingMatrix A s d) (commonWidth A s d a.words) ?_ layout cmp
   intro j hj _fits
-  have ctx := prepend hj (by simp [Uses] : Uses (theory M x) [])
-  exact close (maximal M x) ctx (action_table_at _ _ _ _ _ (item ctx 0))
+  exact of_derivation (ipra_uses [hj]) (action_table_at _ _ _ _ _ Prf.hyp0)
 
 #print axioms filling_derivative_estimate
 
