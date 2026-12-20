@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRadiusBounds
 import IPRADerivations.Analysis.Euler.HarmonicLogarithms.Algebra.HarmonicCommonScale
 import IPRADerivations.Analysis.Euler.HarmonicLogarithms.Algebra.GaussianHarmonicIntervalPower
 
@@ -9,16 +10,14 @@ set_option maxHeartbeats 430000
 namespace LeanProofs.IPRA.Analysis.SampledIntegerLogarithm
 
 open_ipra
-open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S)
-open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (S_mono)
 open Products (fact)
 open HarmonicLogSample (logSample)
 open GammaEulerConstantName (mesh mesh_positive)
 open GammaEulerMesh (factorial_positive)
-open RationalHarmonicInterval (interval common_value horizon subst_interval)
-open RationalGaussianEmbedding (embed embed_canonical embed_from_representation)
-open GaussianDominantPairAlgebra (radiusPoint radius_represents radius_congr)
-open GaussianRationalHorner (qadd qzero canonical_unique ofGaussian_canonical scalar_congr)
+open RationalHarmonicInterval (interval subst_interval)
+open RationalGaussianEmbedding (embed)
+open GaussianDominantPairAlgebra (radius_congr)
+open GaussianRationalHorner (qadd qzero)
 open GaussianRationalNaturalScale (natScale natScale_congr)
 open GaussianRationalSyntheticDivision (qadd_congr)
 open GaussianRationalMetric (distanceBounded)
@@ -35,28 +34,11 @@ theorem interval_at_one (l N : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
   let Q := mesh l
   let J := N+one
   let F := fact (Q*J)
-  let A := commonLogNumerator Q J N
-  let I := interval N one Q
-  have hF := factorial_positive (Γ := Γ) (Q*J)
-  have hQN : Γ ⊢[PRAAx] le Q (Q*N) :=
-    le_congr (Common.mul_one_right Q) (.eqRefl _) (mul_le_mul_left Q hN)
-  have numerator : Γ ⊢[PRAAx] ZT.eq (RationalHarmonicInterval.numerator N one Q (horizon N one Q)) (ZT.ofNat A) := by
-    have expanded := natEq (eq_add_of_le (S_mono F hQN))
-    have index : Groth.ι (IPRA.Q.mk Γ (S (Q*one) F)) = Groth.ι (IPRA.Q.mk Γ (S Q F)) :=
-      natEq (congrAp2 (sumF LeanProofs.IPRA.AnalyticNumberTheory.Harmonic.hB)
-        (Common.mul_one_right Q) (.eqRefl F))
-    apply ZT.derive
-    change Groth.ι (IPRA.Q.mk Γ (S (Q*N) F)) - Groth.ι (IPRA.Q.mk Γ (S (Q*one) F)) =
-      Groth.ι (IPRA.Q.mk Γ A) - Groth.ι (IPRA.Q.mk Γ zero)
-    simp only [A,commonLogNumerator,IPRA.Q.mk_zero,map_zero,sub_zero]
-    simp only [IPRA.Q.mk_add,map_add] at expanded
-    linear_combination expanded-index
-  have repr : Γ ⊢[PRAAx] RationalArithmetic.represents I (ZT.ofNat A) F :=
-    scalar_congr (.eqRefl _) numerator (.eqRefl _) (common_value N one Q (horizon N one Q))
-  have common : Γ ⊢[PRAAx] embed I ≐ radiusPoint A F :=
-    canonical_unique _ _ _ F (embed_canonical _) (ofGaussian_canonical _ _ hF) hF
-      (embed_from_representation _ _ _ repr) (radius_represents A F hF)
-  exact common.eqTrans (log_at_common_scale l N J hN (le_add_right N one)).eqSymm
+  have idx := congrAp2 (sumF LeanProofs.IPRA.AnalyticNumberTheory.Harmonic.hB)
+    (Common.mul_one_right (Γ := Γ) Q) (.eqRefl F)
+  exact (HarmonicCommonScale.interval_at_factorial N one Q (Q*J) hN).eqTrans
+    ((radius_congr (congrMonus (.eqRefl _) idx) (.eqRefl F)).eqTrans
+      (log_at_common_scale l N J hN (le_add_right N one)).eqSymm)
 
 private theorem meshBudget (l : PTm n) : Γ ⊢[PRAAx] le (unit l) (mesh l) :=
   le_congr (one_mul _ ) (.eqRefl _) (mul_le_mul_right (unit l) (Common.one_le_succ (num 3)))
@@ -74,7 +56,7 @@ theorem log_one (l : PTm n) : Γ ⊢[PRAAx] logSample l one ≐ qzero := by
   have numZero : Γ ⊢[PRAAx] commonLogNumerator Q one one ≐ zero :=
     (congrMonus (congrAp2 (sumF LeanProofs.IPRA.AnalyticNumberTheory.Harmonic.hB)
       (Common.mul_one_right (Γ := Γ) Q) (.eqRefl F)) (.eqRefl _)).eqTrans (monus_self _)
-  have zeroAtF := GaussianCommonDenominatorSum.zero_radius F hF
+  have zeroAtF := GaussianRadiusBounds.zero_radius F hF
   exact (log_at_common_scale l one one (le_refl _) (le_refl _)).eqTrans
     ((radius_congr numZero (.eqRefl _)).eqTrans zeroAtF)
 

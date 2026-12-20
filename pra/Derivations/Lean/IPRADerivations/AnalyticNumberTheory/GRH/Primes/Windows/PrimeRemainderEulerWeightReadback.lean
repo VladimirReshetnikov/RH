@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Euler.HarmonicLogarithms.Algebra.HarmonicCommonScale
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Kernel.RetainedWeightedMangoldtAgreement
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderObservedEntryFold
 import IPRADerivations.AnalyticNumberTheory.GRH.Euler.PrimePowers.RetainedEulerWeightedProduct
@@ -15,16 +16,14 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderEulerWeightRead
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Analysis.Products (fact)
-open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S)
-open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (wt wt_at S_mono)
+open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (wt wt_at)
 open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (Lam)
-open LeanProofs.IPRA.AnalyticNumberTheory.MeshChange (S_denom)
-open LeanProofs.IPRA.Foundations.BoundedSyntax (bit_cases)
-open GaussianRationalHorner (qmul qzero canonical_unique ofGaussian_canonical ofGaussian_represents)
+open GaussianDominantPairAlgebra (radiusPoint radius_congr radius_multiply)
+open GaussianNaturalFraction (radius_embedding radius_rescale)
+open GaussianRationalHorner (qmul qzero ofGaussian_canonical)
 open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_left)
-open RationalGaussianEmbedding (embed embed_congr embed_canonical native embed_from_representation embed_multiply)
-open GaussianEuclideanDistanceName (fraction fraction_represents)
-open RationalNonnegativePowers (fraction_congr fraction_multiply)
+open RationalGaussianEmbedding (embed)
+open GaussianEuclideanDistanceName (fraction)
 open GammaEulerMesh (factorial_positive factorial_quotient)
 open StandardGaussianFiniteFolds (naturalPoint)
 open RetainedPrimePowerCoefficients (indicator base indicator_support)
@@ -34,57 +33,19 @@ open ComplexPhase (logSample)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk _ t)
-
-private theorem natural_fraction (a : PTm n) :
-    Γ ⊢[PRAAx] naturalPoint a ≐ embed (fraction a one) :=
-  canonical_unique _ _ (native (ZT.ofNat a)) one (ofGaussian_canonical _ _ (le_refl one))
-    (embed_canonical _) (le_refl one) (ofGaussian_represents _ _ (le_refl one))
-    (embed_from_representation _ _ _ (fraction_represents _ _ (le_refl one)))
-
-private theorem scaled_fraction (a b D : PTm n) (hD : Γ ⊢[PRAAx] le one D) :
-    Γ ⊢[PRAAx] qmul (naturalPoint a) (embed (fraction b D)) ≐ embed (fraction (a*b) D) :=
-  (qmul_congr (natural_fraction a) (.eqRefl _)).eqTrans
-    ((embed_multiply _ _).eqSymm.eqTrans
-      ((embed_congr (fraction_multiply a one b D (le_refl one) hD)).eqTrans
-        (embed_congr (fraction_congr (.eqRefl _) (one_mul _)))))
-
 theorem natural_congr {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) :
-    Γ ⊢[PRAAx] naturalPoint a ≐ naturalPoint b := by
-  ipra_congr (naturalPoint (var 0) : PTm 1) with [h] using [NonprincipalExponentCoefficient.subst_naturalPoint]
+    Γ ⊢[PRAAx] naturalPoint a ≐ naturalPoint b :=
+  radius_congr h (.eqRefl one)
 
-theorem natural_zero : Γ ⊢[PRAAx] naturalPoint (zero : PTm n) ≐ qzero :=
-  canonical_unique _ _ _ one (ofGaussian_canonical _ _ (le_refl one))
-    (GaussianRationalSyntheticDivision.qzero_canonical) (le_refl _) (ofGaussian_represents _ _ (le_refl _))
-    (GaussianRationalHorner.zero_represents _)
+theorem natural_zero : Γ ⊢[PRAAx] naturalPoint (zero : PTm n) ≐ qzero := .eqRefl _
 
 /-- Reading at any later exact factorial changes neither the harmonic
 numerator's value nor its canonical Gaussian logarithm code. -/
 theorem harmonic_log_at_factorial (l t L : PTm n) (ht : Γ ⊢[PRAAx] le one t)
     (hL : Γ ⊢[PRAAx] le (GammaEulerConstantName.mesh l*t) L) :
-    Γ ⊢[PRAAx] embed (fraction (logNum (GammaEulerConstantName.mesh l) (fact L) t) (fact L)) ≐ logSample l t := by
-  let M := GammaEulerConstantName.mesh l
-  let P := M*t
-  let F := fact L
-  let G := fact P
-  let d := logNum M F t
-  have hM : Γ ⊢[PRAAx] le M P := le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left M ht)
-  have sum := natEq (eq_add_of_le (S_mono F hM))
-  have upper := natEq (S_denom (le_refl P) hL)
-  have lower := natEq (S_denom hM hL)
-  apply embed_congr
-  apply RationalFiniteSum.canonical_equal _ _ (ZT.ofNat d) (GammaMeshRobinLogBridge.harmonicNumerator t M) F G
-    (RationalNormalForm.normalize_well_formed _ _ (factorial_positive L))
-    (RationalNormalForm.normalize_well_formed _ _ (factorial_positive P))
-    (fraction_represents _ _ (factorial_positive L))
-    (RationalIntegerNormalization.normalize_preserves_value _ _ (factorial_positive P))
-    (factorial_positive L) (factorial_positive P)
-  apply ZT.derive
-  simp only [ZT.toZ_mul,ZT.toZ_ofNat]
-  simp only [GammaMeshRobinLogBridge.harmonicNumerator,ZT.toZ]
-  dsimp only [P,G,F,d,logNum] at sum upper lower ⊢
-  ipra_simps
-  linear_combination upper - lower - 𝔞 (fact (M*t))*sum
+    Γ ⊢[PRAAx] embed (fraction (logNum (GammaEulerConstantName.mesh l) (fact L) t) (fact L)) ≐ logSample l t :=
+  (radius_embedding _ _ (factorial_positive L)).eqTrans
+    (HarmonicCommonScale.log_at_factorial t (GammaEulerConstantName.mesh l) L ht hL).eqSymm
 
 private theorem indicator_cases (t : PTm n) : Γ ⊢[PRAAx] (indicator t ≐ zero) ⋎ (indicator t ≐ one) := by
   unfold indicator
@@ -114,7 +75,10 @@ theorem mangoldt_at_factorial (l t L : PTm n)
       (congrMul (.eqRefl I) (wt_at (base t) M F))
   have start : Γ ⊢[PRAAx] embed (fraction (Lam wt t (pairT M F)) F) ≐
       qmul (naturalPoint I) (embed (fraction d F)) :=
-    (embed_congr (fraction_congr read (.eqRefl _))).eqTrans (scaled_fraction I d F hF).eqSymm
+    (radius_embedding _ F hF).eqTrans ((radius_congr read (.eqRefl _)).eqTrans
+      ((GaussianNaturalFraction.scaled_radius I d F hF).eqSymm.eqTrans
+        ((GaussianNaturalFraction.natScale_at_radius I _).eqTrans
+          (qmul_congr (.eqRefl _) (radius_embedding d F hF).eqSymm))))
   refine start.eqTrans ?_
   refine (indicator_cases t).orE ?_ ?_
   · have I0 : (I ≐ zero)::Γ ⊢[PRAAx] naturalPoint I ≐ qzero := (natural_congr Prf.hyp0).eqTrans natural_zero
@@ -137,8 +101,8 @@ open PrimeRemainderEntryCoefficient (normalizedSample)
 
 private theorem natural_mul (a b : PTm n) : Γ ⊢[PRAAx]
     qmul (naturalPoint a) (naturalPoint b) ≐ naturalPoint (a*b) :=
-  (qmul_congr (.eqRefl (naturalPoint a)) (natural_fraction b)).eqTrans
-    ((scaled_fraction a b one (le_refl _)).eqTrans (natural_fraction (a*b)).eqSymm)
+  (radius_multiply a one b one (le_refl one) (le_refl one)).eqTrans
+    (radius_congr (.eqRefl _) (one_mul one))
 
 private theorem clear_weight (l t L : PTm n) (hL : Γ ⊢[PRAAx] le (GammaEulerConstantName.mesh l*t) L) :
     let F := fact L
@@ -146,12 +110,11 @@ private theorem clear_weight (l t L : PTm n) (hL : Γ ⊢[PRAAx] le (GammaEulerC
     Γ ⊢[PRAAx] qmul (naturalPoint F) (logWeight l t) ≐ naturalPoint A := by
   intro F A
   have hF := factorial_positive (Γ := Γ) L
-  have cancel : Γ ⊢[PRAAx] embed (fraction (F*A) F) ≐ embed (fraction A one) :=
-    (GaussianStirlingOddCoefficients.fraction_embed _ _ hF).eqTrans
-      ((GaussianStirlingOddCoefficients.fraction_equal (F*A) F A one hF (le_refl _) (by ipra_ring)).eqTrans
-        (GaussianStirlingOddCoefficients.fraction_embed _ _ (le_refl _)).eqSymm)
-  exact (qmul_congr (.eqRefl _) (mangoldt_at_factorial l t L hL).eqSymm).eqTrans
-    ((scaled_fraction F A F hF).eqTrans (cancel.eqTrans (natural_fraction A).eqSymm))
+  have weight : Γ ⊢[PRAAx] logWeight l t ≐ radiusPoint A F :=
+    (mangoldt_at_factorial l t L hL).eqSymm.eqTrans (radius_embedding A F hF)
+  exact (qmul_congr (.eqRefl (naturalPoint F)) weight).eqTrans
+    ((radius_multiply F one A F (le_refl one) hF).eqTrans
+      ((radius_congr (mul_comm F A) (.eqRefl _)).eqTrans (radius_rescale A one F (le_refl one) hF)))
 
 /-- The finite strict-right Euler weight without a character. The
 logarithm of the prime base and the logarithm of the integer use the
