@@ -72,14 +72,6 @@ open RationalPivotElimination (packState stS stL stLinv stR stRinv
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem fin_succ_zero {k : ℕ} : Fin.succ (0 : Fin (k + 1)) = (1 : Fin (k + 1 + 1)) := rfl
-private theorem fin_succ_one {k : ℕ} : Fin.succ (1 : Fin (k + 1 + 1)) = (2 : Fin (k + 1 + 1 + 1)) := rfl
-@[simp] private theorem up_inst_zero (a : PTm n) : Syn.up (Syn.inst a) (0 : Fin (n + 1 + 1)) = var 0 := rfl
-@[simp] private theorem up_inst_one (a : PTm n) : Syn.up (Syn.inst a) (1 : Fin (n + 1 + 1)) = Syn.shift a := rfl
-
-private theorem subst_one {l : ℕ} (σ : Fin n → PTm l) : Syn.subst σ (one : PTm n) = one := by
-  simp only [one, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
-
 /-! ## Section 1: Minimum of two natural-number terms -/
 
 /-- Minimum of two natural-number terms `minNat M N`. -/
@@ -323,41 +315,17 @@ theorem smithState_inv (p A M N k : PTm n)
     · simp only [p₁, A₁, M₁, N₁, subst_smithStepInvFm, Syn.subst_var, Syn.inst_zero,
         Syn.subst_inst_shift]
       refine .impI ?_
-      have h0 : (le zero (minNat M N) :: Γ) ⊢[PRAAx]
-          smithInv p A M N
-            (packState A (identityMat M) (identityMat M) (identityMat N) (identityMat N)) zero :=
-        smithInv_zero p A M N hp.wk hA.wk
-      exact smithInv_congr_st (smithState_zero p A M N).eqSymm h0
-    · have hrepl : ∀ t : PTm n, Syn.subst (Syn.repl (succ (var 0))) (Syn.shift t) = Syn.shift t := by
-        intro t
-        calc
-          Syn.subst (Syn.repl (succ (var 0))) (Syn.shift t) =
-              Syn.subst (fun i => Syn.repl (succ (var 0)) i.succ) t := Syn.subst_shift _ t
-          _ = Syn.shift t := by simp [Syn.repl, Syn.shift]
-      have hstep : (smithStepInvFm p₁ A₁ M₁ N₁ (var 0) :: Γ.map Fm.shift) ⊢[PRAAx]
-          smithStepInvFm p₁ A₁ M₁ N₁ (succ (var 0)) := by
-        refine .impI ?_
-        let Δ := le (succ (var 0)) (minNat M₁ N₁) :: smithStepInvFm p₁ A₁ M₁ N₁ (var 0) :: Γ.map Fm.shift
-        have hltMin : Δ ⊢[PRAAx] lt (var 0) (minNat M₁ N₁) := Prf.hyp0
-        have hkM : Δ ⊢[PRAAx] lt (var 0) M₁ := lt_of_lt_of_le hltMin (minNat_le_left M₁ N₁)
-        have hkN : Δ ⊢[PRAAx] lt (var 0) N₁ := lt_of_lt_of_le hltMin (minNat_le_right M₁ N₁)
-        have hle : Δ ⊢[PRAAx] le (var 0) (minNat M₁ N₁) := le_of_lt hltMin
-        have hih : Δ ⊢[PRAAx] smithInv p₁ A₁ M₁ N₁ (smithState p₁ A₁ M₁ N₁ (var 0)) (var 0) :=
-          Prf.impE (Prf.hyp1 : Δ ⊢[PRAAx] _) hle
-        have hp₁ : Δ ⊢[PRAAx] prime p₁ := by
-          simpa only [Δ, p₁, Fm.shift, AnalyticNumberTheory.Fermat.subst_prime, Syn.shift] using
-            hp.shift.wk.wk
-        have hpres := smithOneStep_preserves p₁ A₁ M₁ N₁ (var 0) (smithState p₁ A₁ M₁ N₁ (var 0))
-          hp₁ hkM hkN hih
-        exact smithInv_congr_st (smithState_succ p₁ A₁ M₁ N₁ (var 0)).eqSymm hpres
-      simpa only [p₁, A₁, M₁, N₁, subst_smithStepInvFm, hrepl p, hrepl A, hrepl M, hrepl N,
-        Syn.subst_var, Syn.repl, Fin.cases_zero] using hstep
-  have hit := hall.allE k
-  have hit' : Γ ⊢[PRAAx] smithStepInvFm p A M N k := by
-    rw [formula_smithStepInvB] at hit
-    simpa only [p₁, A₁, M₁, N₁, subst_smithStepInvFm, Syn.subst_var, Syn.inst_zero,
-      Syn.subst_inst_shift] using hit
-  exact Prf.impE hit' hk
+      exact smithInv_congr_st (smithState_zero p A M N).eqSymm (smithInv_zero p A M N hp.wk hA.wk)
+    · simp only [p₁, A₁, M₁, N₁, subst_smithStepInvFm, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
+      refine .impI ?_
+      ipra_step [ih, hnext] with [hp] using [smithStepInvFm, AnalyticNumberTheory.Fermat.subst_prime]
+      have hlt : _ ⊢[PRAAx] lt (var 0) (minNat M₁ N₁) := hnext
+      exact smithInv_congr_st (smithState_succ p₁ A₁ M₁ N₁ (var 0)).eqSymm
+        (smithOneStep_preserves _ _ _ _ _ _ hp
+          (lt_of_lt_of_le hlt (minNat_le_left M₁ N₁))
+          (lt_of_lt_of_le hlt (minNat_le_right M₁ N₁))
+          (ih.impE (le_of_lt hlt)))
+  ipra_elim hall at k with [hk] using [B, formula_smithStepInvB, p₁, A₁, M₁, N₁, smithStepInvFm]
 
 /-- Main rectangular `p`-local Smith Normal Form invariant theorem. -/
 theorem local_smith_normal_form (p A M N : PTm n)
@@ -427,19 +395,9 @@ ipra_subst isDiagMat [Syn.subst_shift, Syn.shift_subst]
 theorem isDiagMat_at {A m i j : PTm n} (h : Γ ⊢[PRAAx] isDiagMat A m)
     (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRAAx] lt j m) (hne : Γ ⊢[PRAAx] neg (i ≐ j)) :
     Γ ⊢[PRAAx] rationalEq (cell A i j) scalarZero := by
-  have h1 : Γ ⊢[PRAAx] lt i m ⟶ .all (lt (var 0) (Syn.shift m) ⟶
-      neg (Syn.shift i ≐ var 0) ⟶
-      rationalEq (cell (Syn.shift A) (Syn.shift i) (var 0)) scalarZero) := by
-    simpa only [isDiagMat, Fm.subst_imp, Fm.subst_all, subst_neg, Fm.subst_eq, subst_lt,
-      RationalArgmin.subst_rationalEq, subst_cell, subst_scalarZero, Syn.subst_var,
-      Syn.inst_zero, Syn.subst_inst_shift, Syn.up_zero,
-      RationalMatrixAlgebra.subst_up_shift, fin_succ_zero, up_inst_zero, up_inst_one] using h.allE i
-  have h2 := (Prf.impE h1 hi).allE j
-  have h3 : Γ ⊢[PRAAx] lt j m ⟶ neg (i ≐ j) ⟶ rationalEq (cell A i j) scalarZero := by
-    simpa only [Fm.subst_imp, subst_neg, Fm.subst_eq, subst_lt,
-      RationalArgmin.subst_rationalEq, subst_cell, subst_scalarZero, Syn.subst_var,
-      Syn.inst_zero, Syn.subst_inst_shift] using h2
-  exact .impE (.impE h3 hj) hne
+  have row := h.allE i
+  simp [RationalMatrixAlgebra.subst_up_shift] at row
+  ipra_elim (row.impE hi) at j with [hj, hne]
 
 theorem isDiagMat_intro (A m : PTm n)
     (h : let m₂ := Syn.shift (Syn.shift m)
@@ -447,27 +405,16 @@ theorem isDiagMat_intro (A m : PTm n)
       let Δ := neg (var 1 ≐ var 0) :: lt (var 0) m₂ :: lt (var 1) m₂ :: Γ.map (Fm.shift ∘ Fm.shift)
       Δ ⊢[PRAAx] rationalEq (cell A₂ (var 1) (var 0)) scalarZero) :
     Γ ⊢[PRAAx] isDiagMat A m := by
-  refine .allI (.impI (.allI (.impI (.impI ?_))))
-  simpa only [List.map_cons, List.map_map, Fm.shift, Function.comp_apply, subst_lt,
-    Syn.subst_var, subst_succ_eq_shift, fin_succ_zero] using h
+  unfold isDiagMat
+  ipra_enter [_hi, _hj, _hne] using [Fin.succ_zero_eq_one]
+  simpa [Fm.shift, Syn.shift] using h
 
 theorem isDiagMat_smithS (p A m : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hA : Γ ⊢[PRAAx] integralRect p A m m) :
     Γ ⊢[PRAAx] isDiagMat (smithS p A m m) m := by
-  refine isDiagMat_intro (smithS p A m m) m ?_
-  let m₂ := Syn.shift (Syn.shift m)
-  let p₂ := Syn.shift (Syn.shift p)
-  let A₂ := Syn.shift (Syn.shift A)
-  let Δ := neg (var 1 ≐ var 0) :: lt (var 0) m₂ :: lt (var 1) m₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hp₂ : Δ ⊢[PRAAx] prime p₂ := by
-    simpa only [Δ, p₂, Fm.shift, List.map_map, Function.comp_apply,
-      AnalyticNumberTheory.Fermat.subst_prime, Syn.shift] using hp.shift.shift.wk.wk.wk
-  have hA₂ : Δ ⊢[PRAAx] integralRect p₂ A₂ m₂ m₂ := by
-    simpa only [Δ, p₂, A₂, m₂, Fm.shift, List.map_map, Function.comp_apply,
-      subst_integralRect, Syn.shift] using hA.shift.shift.wk.wk.wk
-  have res := local_smith_off_diag_zero p₂ A₂ m₂ m₂ (var 1) (var 0) hp₂ hA₂
-    Prf.hyp1.wk Prf.hyp1 Prf.hyp0
-  simpa only [Δ, p₂, A₂, m₂, subst_smithS, Syn.shift] using res
+  unfold isDiagMat
+  ipra_enter [hi, hj, hne] with [hp, hA] using [AnalyticNumberTheory.Fermat.subst_prime, Fin.succ_zero_eq_one]
+  exact local_smith_off_diag_zero _ _ _ _ _ _ hp hA hi hj hne
 
 private def diagEntryBody : PTm 2 := cell (var 1) (var 0) (var 0)
 
@@ -548,9 +495,6 @@ theorem nonzero_multiply_iff (a b : PTm n) :
       exact not_nonzero_of_rationalEq_zero (rationalEq_symm hz) Prf.hyp1
   · exact (value_multiply two a b prime_two Prf.hyp0.andE₁ Prf.hyp0.andE₂).andE₁
 
-private theorem succ_eq_add_one (k : PTm n) : Γ ⊢[PRAAx] k + one ≐ succ k :=
-  (add_succ k zero).eqTrans (congrSucc (add_zero k))
-
 /-- Determinant of an `m × m` diagonal matrix equals the product of its diagonal entries. -/
 theorem determinant_diag_eq_prod (A m : PTm n) (hdiag : Γ ⊢[PRAAx] isDiagMat A m) :
     Γ ⊢[PRAAx] rationalEq (determinant A m) (diagProd A m) := by
@@ -591,16 +535,16 @@ theorem determinant_diag_eq_prod (A m : PTm n) (hdiag : Γ ⊢[PRAAx] isDiagMat 
             (cell (blockDiagMat A₃ B₃ (var 2) one) (var 1) (var 0)) := by
           have hm₃ : E ⊢[PRAAx] lt (var 2) m₃ := by
             simpa only [E, m₃, List.map_map, Function.comp_apply, Syn.shift, Syn.subst_var,
-              fin_succ_zero, fin_succ_one] using (Order.shift_lt (Order.shift_lt hkltm)).wk.wk
+              Fin.succ_zero_eq_one, Fin.succ_one_eq_two] using (Order.shift_lt (Order.shift_lt hkltm)).wk.wk
           have hdiag₃ : E ⊢[PRAAx] isDiagMat A₃ m₃ := by
             simpa only [E, A₃, m₃, Fm.shift, List.map_map, Function.comp_apply,
               subst_isDiagMat, Syn.shift] using hdiag₁.shift.shift.wk.wk
           have hiE : E ⊢[PRAAx] lt (var 1) (var 2 + one) := Prf.hyp1
           have hjE : E ⊢[PRAAx] lt (var 0) (var 2 + one) := Prf.hyp0
           have hiSucc : E ⊢[PRAAx] lt (var 1) (succ (var 2)) :=
-            lt_congr (.eqRefl (var 1)) (succ_eq_add_one (var 2)) hiE
+            lt_congr (.eqRefl (var 1)) (succ_eq_add_one (var 2)).eqSymm hiE
           have hjSucc : E ⊢[PRAAx] lt (var 0) (succ (var 2)) :=
-            lt_congr (.eqRefl (var 0)) (succ_eq_add_one (var 2)) hjE
+            lt_congr (.eqRefl (var 0)) (succ_eq_add_one (var 2)).eqSymm hjE
           have him : E ⊢[PRAAx] lt (var 1) m₃ := lt_of_le_of_lt (Order.le_of_lt_succ hiSucc) hm₃
           have hjm : E ⊢[PRAAx] lt (var 0) m₃ := lt_of_le_of_lt (Order.le_of_lt_succ hjSucc) hm₃
           refine .orE (lt_or_le (var 1) (var 2)) ?_ ?_
@@ -643,19 +587,15 @@ theorem determinant_diag_eq_prod (A m : PTm n) (hdiag : Γ ⊢[PRAAx] isDiagMat 
                 cell_congr (.eqRefl A₃) hik hjk
               exact rationalEq_of_eq (hAd.eqTrans (hBbr.eqTrans hB00).eqSymm)
         simpa only [E, A₃, B₃, d₃, B, d, subst_blockDiagMat, subst_extendDiag1, subst_identityMat,
-          PTm.subst_add, subst_cell, subst_one, ConciseIPRA.PTm.subst_zero,
-          Syn.shift, Syn.subst_var, fin_succ_zero, fin_succ_one] using hgoal
-      have hdet1 : Δ ⊢[PRAAx] _ := rationalEq_of_eq (determinant_congr (.eqRefl A₁) (succ_eq_add_one (var 0)).eqSymm)
+          PTm.subst_add, subst_cell, one, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero,
+          Syn.shift, Syn.subst_var, Fin.succ_zero_eq_one, Fin.succ_one_eq_two] using hgoal
+      have hdet1 : Δ ⊢[PRAAx] _ := rationalEq_of_eq (determinant_congr (.eqRefl A₁) (succ_eq_add_one (var 0)))
       have hdet2 := determinant_congr_matEq A₁ (blockDiagMat A₁ B (var 0) one) ((var 0) + one) hmat
       have hdet3 : Δ ⊢[PRAAx] _ := determinant_blockDiag A₁ B (var 0) one
       have hdet4 := rationalEq_multiply_congr hih hB
       have hdet5 : Δ ⊢[PRAAx] _ := rationalEq_of_eq (diagProd_succ A₁ (var 0)).eqSymm
       exact rationalEq_trans hdet1 (rationalEq_trans hdet2 (rationalEq_trans hdet3 (rationalEq_trans hdet4 hdet5)))
-  have hInst : Γ ⊢[PRAAx] le m m ⟶ rationalEq (determinant A m) (diagProd A m) := by
-    simpa only [invFm, Fm.subst_imp, subst_le, RationalArgmin.subst_rationalEq,
-      subst_determinant, subst_diagProd, Syn.subst_var, Syn.inst_zero,
-      Syn.subst_inst_shift] using hall.allE m
-  exact Prf.impE hInst (le_refl m)
+  ipra_elim hall at m with [le_refl m] using [invFm]
 
 /-- Product of diagonal entries is nonzero iff every diagonal entry below `m` is nonzero. -/
 theorem diagProd_nonzero_iff (A m : PTm n) :
@@ -692,7 +632,7 @@ theorem diagProd_nonzero_iff (A m : PTm n) :
               have hc : ((var 1 ≐ var 0) :: Δs) ⊢[PRAAx]
                   rationalEq (cell A₂ (var 1) (var 1)) scalarZero := by
                 simpa only [Δs, Δz, A₂, Fm.shift, RationalArgmin.subst_rationalEq, subst_cell,
-                  subst_scalarZero, Syn.subst_var, subst_succ_eq_shift, fin_succ_zero] using
+                  subst_scalarZero, Syn.subst_var, subst_succ_eq_shift, Fin.succ_zero_eq_one] using
                   (Prf.hyp0 : Δz ⊢[PRAAx] _).shift.wk.wk.wk
               exact rationalEq_trans (rationalEq_of_eq (cell_congr (.eqRefl A₂) Prf.hyp0.eqSymm Prf.hyp0.eqSymm)) hc
             have hm := rationalEq_multiply_congr (rationalEq_refl (diagProd A₂ (var 0))) hzCell
@@ -701,11 +641,7 @@ theorem diagProd_nonzero_iff (A m : PTm n) :
         exact hstep
     have hzInst : Δz ⊢[PRAAx] rationalEq (diagProd A₁ m₁) scalarZero := by
       have hlt : Δz ⊢[PRAAx] lt (var 0) m₁ := Prf.hyp1
-      have h1 : Δz ⊢[PRAAx] lt (var 0) m₁ ⟶ rationalEq (diagProd A₁ m₁) scalarZero := by
-        simpa only [invFm, A₂, Fm.subst_imp, subst_lt, RationalArgmin.subst_rationalEq,
-          subst_diagProd, subst_scalarZero, Syn.subst_var, Syn.inst_zero,
-          Syn.subst_inst_shift] using hzAll.allE m₁
-      exact Prf.impE h1 hlt
+      ipra_elim hzAll at m₁ with [hlt] using [invFm, A₂]
     have hnzProd : Δz ⊢[PRAAx] nonzero (diagProd A₁ m₁) := (Prf.hyp1 : Δ ⊢[PRAAx] _).wk
     exact not_nonzero_of_rationalEq_zero hzInst hnzProd
   · let invFm := le (var 0) (Syn.shift m) ⟶ nonzero (diagProd (Syn.shift A) (var 0))
@@ -732,18 +668,11 @@ theorem diagProd_nonzero_iff (A m : PTm n) :
             subst_cell, Syn.subst_var, Syn.up_zero, RationalMatrixAlgebra.subst_up_shift,
             subst_succ_eq_shift] using (Prf.hyp1.wk : Δ ⊢[PRAAx] _)
         have hcell : Δ ⊢[PRAAx] nonzero (cell A₁ (var 0) (var 0)) := by
-          have hallE : Δ ⊢[PRAAx] lt (var 0) m₁ ⟶ nonzero (cell A₁ (var 0) (var 0)) := by
-            simpa only [Fm.subst_imp, subst_lt, subst_nonzero, subst_cell, Syn.subst_var,
-              Syn.inst_zero, Syn.subst_inst_shift] using hAll₁.allE (var 0)
-          exact Prf.impE hallE hltm
+          ipra_elim hAll₁ at (var 0) with [hltm]
         have hprod := (nonzero_multiply_iff (diagProd A₁ (var 0)) (cell A₁ (var 0) (var 0))).iffMpr
           (.andI hih hcell)
         exact nonzero_of_rationalEq hprod (rationalEq_of_eq (diagProd_succ A₁ (var 0)))
-    have hInst : (.all (lt (var 0) (Syn.shift m) ⟶ nonzero (cell (Syn.shift A) (var 0) (var 0))) :: Γ) ⊢[PRAAx]
-        le m m ⟶ nonzero (diagProd A m) := by
-      simpa only [invFm, Fm.subst_imp, subst_le, subst_nonzero, subst_diagProd, Syn.subst_var,
-        Syn.inst_zero, Syn.subst_inst_shift] using hall.allE m
-    exact Prf.impE hInst (le_refl m)
+    ipra_elim hall at m with [le_refl m] using [invFm]
 
 /-- If every diagonal entry `< m` is nonzero, the diagonal product is nonzero and its
 `p`-adic valuation equals the sum of the diagonal `p`-adic valuations. -/
@@ -784,10 +713,7 @@ theorem diagProd_val (p A m : PTm n) (hp : Γ ⊢[PRAAx] prime p)
           ZT.eq (value p₁ (diagProd A₁ (var 0))) (diagValSum p₁ A₁ (var 0)) :=
         Prf.impE (Prf.hyp1 : Δ ⊢[PRAAx] _) (le_of_lt hltm)
       have hcell : Δ ⊢[PRAAx] nonzero (cell A₁ (var 0) (var 0)) := by
-        have h1 : Δ ⊢[PRAAx] lt (var 0) m₁ ⟶ nonzero (cell A₁ (var 0) (var 0)) := by
-          simpa only [Fm.subst_imp, subst_lt, subst_nonzero, subst_cell, Syn.subst_var,
-            Syn.inst_zero, Syn.subst_inst_shift] using hnz₁.allE (var 0)
-        exact Prf.impE h1 hltm
+        ipra_elim hnz₁ at (var 0) with [hltm]
       have hmul := value_multiply p₁ (diagProd A₁ (var 0)) (cell A₁ (var 0) (var 0)) hp₁ hih.andE₁ hcell
       have hc := congr_value p₁ (diagProd A₁ (succ (var 0)))
         (multiply (diagProd A₁ (var 0)) (cell A₁ (var 0) (var 0))) hp₁ hmul.andE₁
@@ -795,12 +721,7 @@ theorem diagProd_val (p A m : PTm n) (hp : Γ ⊢[PRAAx] prime p)
       refine .andI hc.andE₁ (ZT.derive ?_)
       rw [ZT.toZ_eq hc.andE₂, ZT.toZ_eq hmul.andE₂, ZT.toZ_add, ZT.toZ_eq hih.andE₂,
         toZ_diagValSum_succ]
-  have hInst : Γ ⊢[PRAAx] le m m ⟶
-      nonzero (diagProd A m) ⋏ ZT.eq (value p (diagProd A m)) (diagValSum p A m) := by
-    simpa only [invFm, Fm.subst_imp, Fm.subst_and, subst_le, subst_nonzero, ZT.subst_eq,
-      subst_value, subst_diagProd, subst_diagValSum, Syn.subst_var, Syn.inst_zero,
-      Syn.subst_inst_shift] using hall.allE m
-  exact Prf.impE hInst (le_refl m)
+  ipra_elim hall at m with [le_refl m] using [invFm, ZT.subst_eq]
 
 /-- For any diagonal `m × m` matrix with all diagonal entries `< m` nonzero, its determinant is
 nonzero and has `p`-adic valuation equal to `diagValSum p A m`. -/

@@ -72,21 +72,6 @@ open RationalSupMetric (numeratorOf subst_numeratorOf)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem fin_succ_zero {k : ℕ} : Fin.succ (0 : Fin (k + 1)) = (1 : Fin (k + 1 + 1)) := rfl
-private theorem fin_succ_one {k : ℕ} : Fin.succ (1 : Fin (k + 1 + 1)) = (2 : Fin (k + 1 + 1 + 1)) := rfl
-@[simp] private theorem up_inst_zero (a : PTm n) : Syn.up (Syn.inst a) (0 : Fin (n + 1 + 1)) = var 0 := rfl
-@[simp] private theorem up_inst_one (a : PTm n) : Syn.up (Syn.inst a) (1 : Fin (n + 1 + 1)) = Syn.shift a := rfl
-@[simp] private theorem up2_inst_one (a : PTm n) :
-    Syn.up (Syn.up (Syn.inst a)) (1 : Fin (n + 1 + 1 + 1)) = var 1 := rfl
-@[simp] private theorem up2_inst_two (a : PTm n) :
-    Syn.up (Syn.up (Syn.inst a)) (2 : Fin (n + 1 + 1 + 1)) = Syn.shift (Syn.shift a) := rfl
-@[simp] private theorem up3_zero {m : ℕ} (σ : Fin n → PTm m) :
-    Syn.up (Syn.up (Syn.up σ)) (0 : Fin (n + 1 + 1 + 1)) = var 0 := rfl
-@[simp] private theorem up3_one {m : ℕ} (σ : Fin n → PTm m) :
-    Syn.up (Syn.up (Syn.up σ)) (1 : Fin (n + 1 + 1 + 1)) = var 1 := rfl
-@[simp] private theorem up3_two {m : ℕ} (σ : Fin n → PTm m) :
-    Syn.up (Syn.up (Syn.up σ)) (2 : Fin (n + 1 + 1 + 1)) = var 2 := rfl
-
 /-! ## Private `IPRA` arithmetic and rational helpers -/
 
 private theorem ipra_add_monus_lt {k i M : PTm n} (hki : Γ ⊢[PRAAx] le k i)
@@ -1331,34 +1316,9 @@ theorem smithPrefixZero_at {M N S k i j : PTm n}
     (hi : Γ ⊢[PRAAx] lt i M) (hj : Γ ⊢[PRAAx] lt j N)
     (hpref : Γ ⊢[PRAAx] lt i k ⋎ lt j k) (hne : Γ ⊢[PRAAx] neg (i ≐ j)) :
     Γ ⊢[PRAAx] rationalEq (cell S i j) scalarZero := by
-  have h1 : Γ ⊢[PRAAx] lt i M ⟶ .all (lt (var 0) (Syn.shift N) ⟶
-      (lt (Syn.shift i) (Syn.shift k) ⋎ lt (var 0) (Syn.shift k)) ⟶
-      neg (Syn.shift i ≐ var 0) ⟶
-      rationalEq (cell (Syn.shift S) (Syn.shift i) (var 0)) scalarZero) := by
-    simpa only [smithPrefixZero, Fm.subst_imp, Fm.subst_all, Fm.subst_or, subst_neg, Fm.subst_eq,
-      subst_lt, RationalArgmin.subst_rationalEq, subst_cell, subst_scalarZero,
-      Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift,
-      Syn.up_zero, RationalMatrixAlgebra.subst_up_shift, up_inst_zero, up_inst_one] using h.allE i
-  have h2 := (Prf.impE h1 hi).allE j
-  have h3 : Γ ⊢[PRAAx] lt j N ⟶ (lt i k ⋎ lt j k) ⟶ neg (i ≐ j) ⟶
-      rationalEq (cell S i j) scalarZero := by
-    simpa only [Fm.subst_imp, Fm.subst_or, subst_neg, Fm.subst_eq, subst_lt,
-      RationalArgmin.subst_rationalEq, subst_cell, subst_scalarZero,
-      Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using h2
-  exact .impE (.impE (.impE h3 hj) hpref) hne
-
-private theorem smithPrefixZero_intro (M N S k : PTm n)
-    (h : let M₂ := Syn.shift (Syn.shift M)
-      let N₂ := Syn.shift (Syn.shift N)
-      let S₂ := Syn.shift (Syn.shift S)
-      let k₂ := Syn.shift (Syn.shift k)
-      let Δ := neg (var 1 ≐ var 0) :: (lt (var 1) k₂ ⋎ lt (var 0) k₂) ::
-        lt (var 0) N₂ :: lt (var 1) M₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-      Δ ⊢[PRAAx] rationalEq (cell S₂ (var 1) (var 0)) scalarZero) :
-    Γ ⊢[PRAAx] smithPrefixZero M N S k := by
-  refine .allI (.impI (.allI (.impI (.impI (.impI ?_)))))
-  simpa only [List.map_cons, List.map_map, Fm.shift, Function.comp_apply, subst_lt,
-    Syn.subst_var, subst_succ_eq_shift, fin_succ_zero] using h
+  have row := h.allE i
+  simp [RationalMatrixAlgebra.subst_up_shift] at row
+  ipra_elim (row.impE hi) at j with [hj, hpref, hne]
 
 /-- For every `t < k` and `t ≤ i < M`, `t ≤ j < N`, `S[t,t]` `p`-divides `S[i,j]`
 (and if `S[t,t] ~ 0` then `S[i,j] ~ 0`). -/
@@ -1376,10 +1336,7 @@ def smithDivChain (p M N S k : PTm n) : Fm PTm n :=
 @[simp] theorem subst_smithDivChain {l : ℕ} (σ : Fin n → PTm l) (p M N S k : PTm n) :
     (smithDivChain p M N S k).subst σ =
       smithDivChain (Syn.subst σ p) (Syn.subst σ M) (Syn.subst σ N) (Syn.subst σ S) (Syn.subst σ k) := by
-  simp only [smithDivChain, Fm.subst_all, Fm.subst_imp, Fm.subst_and, Fm.subst_eq, subst_lt,
-    subst_le, subst_atLeast, subst_value, RationalArgmin.subst_rationalEq, subst_cell,
-    subst_scalarZero, Syn.subst_var, Syn.up_zero, up3_zero, up3_one, up3_two,
-    RationalMatrixAlgebra.subst_up_shift, Fin.isValue]
+  simp [smithDivChain, RationalMatrixAlgebra.subst_up_shift, Fin.succ_zero_eq_one, Fin.succ_one_eq_two]
 
 theorem smithDivChain_at {p M N S k t i j : PTm n}
     (h : Γ ⊢[PRAAx] smithDivChain p M N S k)
@@ -1387,54 +1344,11 @@ theorem smithDivChain_at {p M N S k t i j : PTm n}
     (hti : Γ ⊢[PRAAx] le t i) (htj : Γ ⊢[PRAAx] le t j) :
     Γ ⊢[PRAAx] atLeast p (value p (cell S t t)) (cell S i j) ⋏
       (rationalEq (cell S t t) scalarZero ⟶ rationalEq (cell S i j) scalarZero) := by
-  have ha := h.allE t
-  have ha' : Γ ⊢[PRAAx] lt t k ⟶ .all (lt (var 0) (Syn.shift M) ⟶
-      .all (lt (var 0) (Syn.shift (Syn.shift N)) ⟶
-        le (Syn.shift (Syn.shift t)) (var 1) ⟶ le (Syn.shift (Syn.shift t)) (var 0) ⟶
-          atLeast (Syn.shift (Syn.shift p))
-            (value (Syn.shift (Syn.shift p))
-              (cell (Syn.shift (Syn.shift S)) (Syn.shift (Syn.shift t)) (Syn.shift (Syn.shift t))))
-            (cell (Syn.shift (Syn.shift S)) (var 1) (var 0)) ⋏
-          (rationalEq (cell (Syn.shift (Syn.shift S)) (Syn.shift (Syn.shift t))
-              (Syn.shift (Syn.shift t))) scalarZero ⟶
-            rationalEq (cell (Syn.shift (Syn.shift S)) (var 1) (var 0)) scalarZero))) := by
-    simpa only [smithDivChain, Fm.subst_imp, Fm.subst_all, Fm.subst_and, subst_lt, subst_le,
-      subst_atLeast, subst_value, subst_cell, RationalArgmin.subst_rationalEq, subst_scalarZero,
-      Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift,
-      Syn.up_zero, RationalMatrixAlgebra.subst_up_shift,
-      up_inst_zero, up_inst_one, up2_inst_one, up2_inst_two] using ha
-  have h1' := Prf.impE ha' ht
-  have h2 := h1'.allE i
-  have h2' : Γ ⊢[PRAAx] lt i M ⟶ .all (lt (var 0) (Syn.shift N) ⟶
-      le (Syn.shift t) (Syn.shift i) ⟶ le (Syn.shift t) (var 0) ⟶
-        atLeast (Syn.shift p) (value (Syn.shift p) (cell (Syn.shift S) (Syn.shift t) (Syn.shift t)))
-          (cell (Syn.shift S) (Syn.shift i) (var 0)) ⋏
-        (rationalEq (cell (Syn.shift S) (Syn.shift t) (Syn.shift t)) scalarZero ⟶
-          rationalEq (cell (Syn.shift S) (Syn.shift i) (var 0)) scalarZero)) := by
-    simpa only [Fm.subst_imp, Fm.subst_all, Fm.subst_and, subst_lt, subst_le, subst_atLeast,
-      subst_value, subst_cell, RationalArgmin.subst_rationalEq, subst_scalarZero, Syn.subst_var,
-      Syn.inst_zero, Syn.subst_inst_shift, Syn.up_zero,
-      RationalMatrixAlgebra.subst_up_shift, up_inst_zero, up_inst_one] using h2
-  have h3 := (Prf.impE h2' hi).allE j
-  have h3' : Γ ⊢[PRAAx] lt j N ⟶ le t i ⟶ le t j ⟶
-      atLeast p (value p (cell S t t)) (cell S i j) ⋏
-        (rationalEq (cell S t t) scalarZero ⟶ rationalEq (cell S i j) scalarZero) := by
-    simpa only [Fm.subst_imp, Fm.subst_and, subst_lt, subst_le, subst_atLeast, subst_value,
-      subst_cell, RationalArgmin.subst_rationalEq, subst_scalarZero, Syn.subst_var, Syn.inst_zero,
-      Syn.subst_inst_shift] using h3
-  exact .impE (.impE (.impE h3' hj) hti) htj
-
-private theorem smithDivChain_intro (p M N S k : PTm n)
-    (h : let s3 := fun (x : PTm n) => Syn.shift (Syn.shift (Syn.shift x))
-      let Δ := le (var 2) (var 0) :: le (var 2) (var 1) :: lt (var 0) (s3 N) ::
-        lt (var 1) (s3 M) :: lt (var 2) (s3 k) :: Γ.map (Fm.shift ∘ Fm.shift ∘ Fm.shift)
-      Δ ⊢[PRAAx] atLeast (s3 p) (value (s3 p) (cell (s3 S) (var 2) (var 2))) (cell (s3 S) (var 1) (var 0)) ⋏
-        (rationalEq (cell (s3 S) (var 2) (var 2)) scalarZero ⟶
-          rationalEq (cell (s3 S) (var 1) (var 0)) scalarZero)) :
-    Γ ⊢[PRAAx] smithDivChain p M N S k := by
-  refine .allI (.impI (.allI (.impI (.allI (.impI (.impI (.impI ?_)))))))
-  simpa only [List.map_cons, List.map_map, Function.comp_assoc, Fm.shift, Function.comp_apply,
-    subst_lt, Syn.subst_var, subst_succ_eq_shift, fin_succ_zero, fin_succ_one] using h
+  have step := h.allE t
+  simp [RationalMatrixAlgebra.subst_up_shift, Fin.succ_zero_eq_one] at step
+  have row := (step.impE ht).allE i
+  simp [RationalMatrixAlgebra.subst_up_shift] at row
+  ipra_elim (row.impE hi) at j with [hj, hti, htj]
 
 /-- Componentwise Smith Normal Form invariant for `(S, L, Linv, R, Rinv)` at prefix step `k`. -/
 def smithInvCore (p A M N S L Linv R Rinv k : PTm n) : Fm PTm n :=
@@ -1468,31 +1382,16 @@ theorem smithInv_zero (p A M N : PTm n)
       (packState A (identityMat M) (identityMat M) (identityMat N) (identityMat N)) zero := by
   have hc : Γ ⊢[PRAAx] smithInvCore p A M N A (identityMat M) (identityMat M)
       (identityMat N) (identityMat N) zero := by
-    have hmEq : Γ ⊢[PRAAx] matEq A (matMul (matMul (identityMat M) A M M N) (identityMat N) M N N) M N := by
-      have h1 : Γ ⊢[PRAAx] matEq (matMul (matMul (identityMat M) A M M N) (identityMat N) M N N)
-          (matMul A (identityMat N) M N N) M N :=
-        matMul_congr_left (identityMat N) M N N (matMul_id_left A M N)
-      have h2 : Γ ⊢[PRAAx] matEq (matMul A (identityMat N) M N N) A M N := matMul_id_right A M N
-      exact matEq_symm (matEq_trans h1 h2)
+    have hmEq : Γ ⊢[PRAAx] matEq A (matMul (matMul (identityMat M) A M M N) (identityMat N) M N N) M N :=
+      matEq_symm (matEq_trans (matMul_id_right _ _ _) (matMul_id_left A M N))
     have hpref : Γ ⊢[PRAAx] smithPrefixZero M N A zero := by
-      refine smithPrefixZero_intro M N A zero ?_
-      have hdisj : (neg (var 1 ≐ var 0) ::
-          (lt (var 1) (Syn.shift (Syn.shift zero)) ⋎ lt (var 0) (Syn.shift (Syn.shift zero))) ::
-          lt (var 0) (Syn.shift (Syn.shift N)) :: lt (var 1) (Syn.shift (Syn.shift M)) ::
-          Γ.map (Fm.shift ∘ Fm.shift)) ⊢[PRAAx] lt (var 1) zero ⋎ lt (var 0) zero := by
-        simpa only [Syn.shift, ConciseIPRA.PTm.subst_zero] using Prf.hyp1
+      unfold smithPrefixZero
+      ipra_enter [_hi, _hj, hdisj]
       exact .orE hdisj (lt_zero_absurd _ Prf.hyp0) (lt_zero_absurd _ Prf.hyp0)
     have hdiv : Γ ⊢[PRAAx] smithDivChain p M N A zero := by
-      refine smithDivChain_intro p M N A zero ?_
-      let Δz := (le (var 2) (var 0) :: le (var 2) (var 1) ::
-          lt (var 0) (Syn.shift (Syn.shift (Syn.shift N))) ::
-          lt (var 1) (Syn.shift (Syn.shift (Syn.shift M))) ::
-          lt (var 2) (Syn.shift (Syn.shift (Syn.shift zero))) ::
-          Γ.map (Fm.shift ∘ Fm.shift ∘ Fm.shift))
-      have hlt0 : Δz ⊢[PRAAx] lt (var 2) zero := by
-        simpa only [Δz, Syn.shift, ConciseIPRA.PTm.subst_zero] using
-          (Prf.hyp1.wk.wk.wk : Δz ⊢[PRAAx] lt (var 2) (Syn.shift (Syn.shift (Syn.shift zero))))
-      exact lt_zero_absurd _ hlt0
+      unfold smithDivChain
+      ipra_enter [ht]
+      exact lt_zero_absurd _ ht
     exact .andI (unimodular_identity p M hp) (.andI (unimodular_identity p N hp)
       (.andI hA (.andI hmEq (.andI hpref hdiv))))
   exact smithInvCore_congr (stS_pack _ _ _ _ _).eqSymm (stL_pack _ _ _ _ _).eqSymm
@@ -2101,84 +2000,24 @@ private theorem smithOneStep_zero_branch (p A M N k st : PTm n)
           hjc.wk hj.wk Prf.hyp0
       exact succ_ne_zero (hbit.eqSymm.eqTrans hz'.wk)
   have hPref' : Γ ⊢[PRAAx] smithPrefixZero M N S (succ k) := by
-    refine smithPrefixZero_intro M N S (succ k) ?_
-    let M₂ := Syn.shift (Syn.shift M)
-    let N₂ := Syn.shift (Syn.shift N)
-    let S₂ := Syn.shift (Syn.shift S)
+    -- Outside the old prefix both indices lie in the zero tail.
+    unfold smithPrefixZero
+    ipra_enter [hi, hj, _pref, hne] with [hPref, hz, hkM, hkN] using [S, Fin.succ_zero_eq_one]
     let k₂ := Syn.shift (Syn.shift k)
-    let p₂ := Syn.shift (Syn.shift p)
-    let Δ := neg (var 1 ≐ var 0) :: (lt (var 1) (succ k₂) ⋎ lt (var 0) (succ k₂)) ::
-      lt (var 0) N₂ :: lt (var 1) M₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-    have hres : Δ ⊢[PRAAx] rationalEq (cell S₂ (var 1) (var 0)) scalarZero := by
-      have hz₂ : Δ ⊢[PRAAx] hasPivotBit p₂ M₂ N₂ k₂ S₂ ≐ zero := by
-        simpa only [Δ, p₂, M₂, N₂, S₂, k₂, Fm.shift, Function.comp_apply, List.map_map, Fm.subst_eq,
-          subst_hasPivotBit, ConciseIPRA.PTm.subst_zero, subst_succ_eq_shift] using
-          hz.shift.shift.wk.wk.wk.wk
-      have hkM₂ : Δ ⊢[PRAAx] lt k₂ M₂ := by
-        simpa only [Δ, k₂, M₂, Fm.shift, Function.comp_apply, List.map_map, subst_lt,
-          subst_succ_eq_shift] using hkM.shift.shift.wk.wk.wk.wk
-      have hkN₂ : Δ ⊢[PRAAx] lt k₂ N₂ := by
-        simpa only [Δ, k₂, N₂, Fm.shift, Function.comp_apply, List.map_map, subst_lt,
-          subst_succ_eq_shift] using hkN.shift.shift.wk.wk.wk.wk
-      have hP₂ : Δ ⊢[PRAAx] smithPrefixZero M₂ N₂ S₂ k₂ := by
-        simpa only [Δ, M₂, N₂, S₂, k₂, Fm.shift, Function.comp_apply, List.map_map,
-          subst_smithPrefixZero, subst_succ_eq_shift] using hPref.shift.shift.wk.wk.wk.wk
-      have hi₂ : Δ ⊢[PRAAx] lt (var 1) M₂ := Prf.hyp1.wk.wk
-      have hj₂ : Δ ⊢[PRAAx] lt (var 0) N₂ := Prf.hyp1.wk
-      have hpf₂ : Δ ⊢[PRAAx] lt (var 1) (succ k₂) ⋎ lt (var 0) (succ k₂) := Prf.hyp1
-      have hne₂ : Δ ⊢[PRAAx] neg (var 1 ≐ var 0) := Prf.hyp0
-      refine .orE hpf₂ ?_ ?_
-      · refine .orE (Order.lt_succ_cases (Prf.hyp0 : (lt (var 1) (succ k₂) :: Δ) ⊢[PRAAx] _)) ?_ ?_
-        · exact smithPrefixZero_at hP₂.wk.wk hi₂.wk.wk hj₂.wk.wk (.orI₁ Prf.hyp0) hne₂.wk.wk
-        · refine .orE (lt_or_le (var 0) k₂) ?_ ?_
-          · exact smithPrefixZero_at hP₂.wk.wk.wk hi₂.wk.wk.wk hj₂.wk.wk.wk
-              (.orI₂ Prf.hyp0) hne₂.wk.wk.wk
-          · exact hTailZero p₂ M₂ N₂ k₂ S₂ (var 1) (var 0) hz₂.wk.wk.wk hkM₂.wk.wk.wk hkN₂.wk.wk.wk
-              (le_congr (.eqRefl _) Prf.hyp1.eqSymm (le_refl k₂)) hi₂.wk.wk.wk Prf.hyp0 hj₂.wk.wk.wk
-      · refine .orE (Order.lt_succ_cases (Prf.hyp0 : (lt (var 0) (succ k₂) :: Δ) ⊢[PRAAx] _)) ?_ ?_
-        · exact smithPrefixZero_at hP₂.wk.wk hi₂.wk.wk hj₂.wk.wk (.orI₂ Prf.hyp0) hne₂.wk.wk
-        · refine .orE (lt_or_le (var 1) k₂) ?_ ?_
-          · exact smithPrefixZero_at hP₂.wk.wk.wk hi₂.wk.wk.wk hj₂.wk.wk.wk
-              (.orI₁ Prf.hyp0) hne₂.wk.wk.wk
-          · exact hTailZero p₂ M₂ N₂ k₂ S₂ (var 1) (var 0) hz₂.wk.wk.wk hkM₂.wk.wk.wk hkN₂.wk.wk.wk
-              Prf.hyp0 hi₂.wk.wk.wk (le_congr (.eqRefl _) Prf.hyp1.eqSymm (le_refl k₂)) hj₂.wk.wk.wk
-    simpa only [Δ, M₂, N₂, S₂, k₂, Syn.shift, ConciseIPRA.PTm.subst_succ] using hres
+    ipra_cases (lt_or_le (var 1) k₂) as hik with [hPref, hi, hj, hne, hz, hkM, hkN]
+    · exact smithPrefixZero_at hPref hi hj (.orI₁ hik) hne
+    · ipra_cases (lt_or_le (var 0) k₂) as hjk with [hPref, hi, hj, hne, hz, hkM, hkN, hik]
+      · exact smithPrefixZero_at hPref hi hj (.orI₂ hjk) hne
+      · exact hTailZero _ _ _ _ _ _ _ hz hkM hkN hik hi hjk hj
   have hDiv' : Γ ⊢[PRAAx] smithDivChain p M N S (succ k) := by
-    refine smithDivChain_intro p M N S (succ k) ?_
-    let s3 := fun (x : PTm n) => Syn.shift (Syn.shift (Syn.shift x))
-    let Δ := le (var 2) (var 0) :: le (var 2) (var 1) :: lt (var 0) (s3 N) ::
-      lt (var 1) (s3 M) :: lt (var 2) (succ (s3 k)) ::
-      Γ.map (Fm.shift ∘ Fm.shift ∘ Fm.shift)
-    have hres : Δ ⊢[PRAAx] atLeast (s3 p) (value (s3 p) (cell (s3 S) (var 2) (var 2)))
-          (cell (s3 S) (var 1) (var 0)) ⋏
-        (rationalEq (cell (s3 S) (var 2) (var 2)) scalarZero ⟶
-          rationalEq (cell (s3 S) (var 1) (var 0)) scalarZero) := by
-      have hz₃ : Δ ⊢[PRAAx] hasPivotBit (s3 p) (s3 M) (s3 N) (s3 k) (s3 S) ≐ zero := by
-        simpa only [Δ, s3, Fm.shift, List.map_map, Function.comp_apply, Fm.subst_eq,
-          subst_hasPivotBit, ConciseIPRA.PTm.subst_zero, subst_succ_eq_shift] using
-          hz.shift.shift.shift.wk.wk.wk.wk.wk
-      have hkM₃ : Δ ⊢[PRAAx] lt (s3 k) (s3 M) := by
-        simpa only [Δ, s3, Fm.shift, List.map_map, Function.comp_apply, subst_lt,
-          subst_succ_eq_shift] using hkM.shift.shift.shift.wk.wk.wk.wk.wk
-      have hkN₃ : Δ ⊢[PRAAx] lt (s3 k) (s3 N) := by
-        simpa only [Δ, s3, Fm.shift, List.map_map, Function.comp_apply, subst_lt,
-          subst_succ_eq_shift] using hkN.shift.shift.shift.wk.wk.wk.wk.wk
-      have hD₃ : Δ ⊢[PRAAx] smithDivChain (s3 p) (s3 M) (s3 N) (s3 S) (s3 k) := by
-        simpa only [Δ, s3, Fm.shift, List.map_map, Function.comp_apply, subst_smithDivChain,
-          subst_succ_eq_shift] using hDiv.shift.shift.shift.wk.wk.wk.wk.wk
-      have ht₃ : Δ ⊢[PRAAx] lt (var 2) (succ (s3 k)) := Prf.hyp1.wk.wk.wk
-      have hi₃ : Δ ⊢[PRAAx] lt (var 1) (s3 M) := Prf.hyp1.wk.wk
-      have hj₃ : Δ ⊢[PRAAx] lt (var 0) (s3 N) := Prf.hyp1.wk
-      have hti₃ : Δ ⊢[PRAAx] le (var 2) (var 1) := Prf.hyp1
-      have htj₃ : Δ ⊢[PRAAx] le (var 2) (var 0) := Prf.hyp0
-      refine .orE (Order.lt_succ_cases ht₃) ?_ ?_
-      · exact smithDivChain_at hD₃.wk Prf.hyp0 hi₃.wk hj₃.wk hti₃.wk htj₃.wk
-      · have hzij : ((var 2 ≐ s3 k) :: Δ) ⊢[PRAAx] rationalEq (cell (s3 S) (var 1) (var 0)) scalarZero :=
-          hTailZero (s3 p) (s3 M) (s3 N) (s3 k) (s3 S) (var 1) (var 0) hz₃.wk hkM₃.wk hkN₃.wk
-            (le_congr Prf.hyp0 (.eqRefl _) hti₃.wk) hi₃.wk
-            (le_congr Prf.hyp0 (.eqRefl _) htj₃.wk) hj₃.wk
-        exact .andI (atLeast_of_rationalEq_zero _ _ _ hzij) (.impI hzij.wk)
-    simpa only [Δ, s3, Syn.shift, ConciseIPRA.PTm.subst_succ] using hres
+    unfold smithDivChain
+    ipra_enter [ht, hi, hj, hti, htj] with [hDiv, hz, hkM, hkN] using
+      [S, Fin.succ_zero_eq_one, Fin.succ_one_eq_two]
+    ipra_cases (Order.lt_succ_cases ht) as ht' with [hDiv, hi, hj, hti, htj, hz, hkM, hkN]
+    · exact smithDivChain_at hDiv ht' hi hj hti htj
+    · have hij := hTailZero _ _ _ _ _ _ _ hz hkM hkN
+        (le_congr ht' (.eqRefl _) hti) hi (le_congr ht' (.eqRefl _) htj) hj
+      exact .andI (atLeast_of_rationalEq_zero _ _ _ hij) (.impI hij.wk)
   have hcore : Γ ⊢[PRAAx] smithInvCore p A M N S (stL st) (stLinv st) (stR st) (stRinv st) (succ k) :=
     .andI hL (.andI hR (.andI hInt (.andI hFac (.andI hPref' hDiv'))))
   exact smithInvCore_congr (congrFst hstepEq.eqSymm)
@@ -2228,56 +2067,18 @@ private theorem smithOneStep_one_branch (p A M N k st : PTm n)
     condVal_one h1
   have hv_int : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift M) ⟶ lt (Syn.shift k) (var 0) ⟶
       integral (Syn.shift p) (entry (Syn.shift v) (var 0))) := by
-    refine .allI (.impI (.impI ?_))
-    let p₁ := Syn.shift p
-    let M₁ := Syn.shift M
-    let N₁ := Syn.shift N
-    let k₁ := Syn.shift k
-    let S₁ := Syn.shift S
-    let i : PTm (n + 1) := var 0
-    let Δ := lt k₁ i :: lt i M₁ :: Γ.map Fm.shift
-    have hp₁ : Δ ⊢[PRAAx] prime p₁ := by
-      simpa only [Δ, p₁, Fm.shift, AnalyticNumberTheory.Fermat.subst_prime,
-        subst_succ_eq_shift] using hp.shift.wk.wk
-    have h1₁ : Δ ⊢[PRAAx] hasPivotBit p₁ M₁ N₁ k₁ S₁ ≐ one := by
-      simpa only [Δ, p₁, M₁, N₁, k₁, S₁, Fm.shift, Fm.subst_eq, subst_hasPivotBit,
-        one, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero,
-        subst_succ_eq_shift] using h1.shift.wk.wk
-    have he₁ := hasPivotBit_one_elim p₁ M₁ N₁ k₁ S₁ h1₁
-    have hB_kk := smithAfterSwap_kk_nonzero p₁ M₁ N₁ k₁ S₁ h1₁
-    have hmin := smithAfterSwap_tail_min p₁ M₁ N₁ k₁ S₁ i k₁ hp₁ h1₁
-      (le_of_lt Prf.hyp0) Prf.hyp1 (le_refl k₁) he₁.andE₂.andE₁
-    have hret := integral_congr (.eqRefl p₁)
-      (colElimVec_at (smithAfterSwap p₁ M₁ N₁ k₁ S₁) k₁ M₁ i Prf.hyp1).eqSymm
-      (integral_negative p₁ _ hp₁ (integral_divide_of_le hp₁ hB_kk hmin))
-    have hret' : Δ ⊢[PRAAx] integral p₁ (entry (smithColElimV p₁ M₁ N₁ k₁ S₁) (var 0)) := hret
-    simpa only [Δ, p₁, M₁, N₁, k₁, S₁, i, v, Syn.shift, subst_smithColElimV] using hret'
+    ipra_enter [hi, hki] with [hp, h1, hkN] using [v, S, AnalyticNumberTheory.Fermat.subst_prime]
+    have hnz := smithAfterSwap_kk_nonzero _ _ _ _ _ h1
+    have hmin := smithAfterSwap_tail_min _ _ _ _ _ _ _ hp h1 (le_of_lt hki) hi (le_refl _) hkN
+    exact integral_congr (.eqRefl _) (colElimVec_at _ _ _ _ hi).eqSymm
+      (integral_negative _ _ hp (integral_divide_of_le hp hnz hmin))
   have hw_int : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶ lt (Syn.shift k) (var 0) ⟶
       integral (Syn.shift p) (entry (Syn.shift w) (var 0))) := by
-    refine .allI (.impI (.impI ?_))
-    let p₁ := Syn.shift p
-    let M₁ := Syn.shift M
-    let N₁ := Syn.shift N
-    let k₁ := Syn.shift k
-    let S₁ := Syn.shift S
-    let j : PTm (n + 1) := var 0
-    let Δ := lt k₁ j :: lt j N₁ :: Γ.map Fm.shift
-    have hp₁ : Δ ⊢[PRAAx] prime p₁ := by
-      simpa only [Δ, p₁, Fm.shift, AnalyticNumberTheory.Fermat.subst_prime,
-        subst_succ_eq_shift] using hp.shift.wk.wk
-    have h1₁ : Δ ⊢[PRAAx] hasPivotBit p₁ M₁ N₁ k₁ S₁ ≐ one := by
-      simpa only [Δ, p₁, M₁, N₁, k₁, S₁, Fm.shift, Fm.subst_eq, subst_hasPivotBit,
-        one, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero,
-        subst_succ_eq_shift] using h1.shift.wk.wk
-    have he₁ := hasPivotBit_one_elim p₁ M₁ N₁ k₁ S₁ h1₁
-    have hB_kk := smithAfterSwap_kk_nonzero p₁ M₁ N₁ k₁ S₁ h1₁
-    have hmin := smithAfterSwap_tail_min p₁ M₁ N₁ k₁ S₁ k₁ j hp₁ h1₁
-      (le_refl k₁) he₁.andE₁ (le_of_lt Prf.hyp0) Prf.hyp1
-    have hret := integral_congr (.eqRefl p₁)
-      (rowElimVec_at (smithAfterSwap p₁ M₁ N₁ k₁ S₁) k₁ N₁ j Prf.hyp1).eqSymm
-      (integral_negative p₁ _ hp₁ (integral_divide_of_le hp₁ hB_kk hmin))
-    have hret' : Δ ⊢[PRAAx] integral p₁ (entry (smithRowElimV p₁ M₁ N₁ k₁ S₁) (var 0)) := hret
-    simpa only [Δ, p₁, M₁, N₁, k₁, S₁, j, w, Syn.shift, subst_smithRowElimV] using hret'
+    ipra_enter [hj, hkj] with [hp, h1, hkM] using [w, S, AnalyticNumberTheory.Fermat.subst_prime]
+    have hnz := smithAfterSwap_kk_nonzero _ _ _ _ _ h1
+    have hmin := smithAfterSwap_tail_min _ _ _ _ _ _ _ hp h1 (le_refl _) hkM (le_of_lt hkj) hj
+    exact integral_congr (.eqRefl _) (rowElimVec_at _ _ _ _ hj).eqSymm
+      (integral_negative _ _ hp (integral_divide_of_le hp hnz hmin))
   have hL' : Γ ⊢[PRAAx] unimodular p L' Linv' M :=
     unimodular_comp p EL ELinv (matMul PL L M M M) (matMul Linv PL M M M) M hp
       (unimodular_colPivotElim p M k v hp hv_int)
@@ -2308,75 +2109,21 @@ private theorem smithOneStep_one_branch (p A M N k st : PTm n)
     exact matEq_trans (matMul_congr_left ER M N N h4eq)
       (matMul_assoc (matMul L' A M M N) (matMul R PR N N N) ER M N N N)
   have hInt' : Γ ⊢[PRAAx] integralRect p S' M N := by
-    refine integralRect_intro p S' M N ?_
-    let s2 := fun (x : PTm n) => Syn.shift (Syn.shift x)
-    let Δ := lt (var 0) (s2 N) :: lt (var 1) (s2 M) :: Γ.map (Fm.shift ∘ Fm.shift)
-    have hp₂ : Δ ⊢[PRAAx] prime (s2 p) := by
-      simpa only [Δ, s2, Fm.shift, List.map_map, Function.comp_apply,
-        AnalyticNumberTheory.Fermat.subst_prime, subst_succ_eq_shift] using hp.shift.shift.wk.wk
-    have hI₂ : Δ ⊢[PRAAx] integralRect (s2 p) (s2 S) (s2 M) (s2 N) := by
-      simpa only [Δ, s2, Fm.shift, List.map_map, Function.comp_apply, subst_integralRect,
-        subst_succ_eq_shift] using hInt.shift.shift.wk.wk
-    have h1₂ : Δ ⊢[PRAAx] hasPivotBit (s2 p) (s2 M) (s2 N) (s2 k) (s2 S) ≐ one := by
-      simpa only [Δ, s2, Fm.shift, List.map_map, Function.comp_apply, Fm.subst_eq,
-        subst_hasPivotBit, one, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero,
-        subst_succ_eq_shift] using h1.shift.shift.wk.wk
-    have hres := smithNextS_int_at (s2 p) (s2 M) (s2 N) (s2 k) (s2 S) (var 1) (var 0) hp₂ hI₂ h1₂
-      Prf.hyp1 Prf.hyp0
-    simpa only [Δ, s2, S', subst_smithNextS, Syn.shift] using hres
+    unfold integralRect RationalMatrixAlgebra.integralRectRow
+    ipra_enter [hi, hj] with [hp, hInt, h1] using
+      [S', S, AnalyticNumberTheory.Fermat.subst_prime, Fin.succ_zero_eq_one]
+    exact smithNextS_int_at _ _ _ _ _ _ _ hp hInt h1 hi hj
   have hPref' : Γ ⊢[PRAAx] smithPrefixZero M N S' (succ k) := by
-    refine smithPrefixZero_intro M N S' (succ k) ?_
-    let s2 := fun (x : PTm n) => Syn.shift (Syn.shift x)
-    let Δ := neg (var 1 ≐ var 0) :: (lt (var 1) (succ (s2 k)) ⋎ lt (var 0) (succ (s2 k))) ::
-      lt (var 0) (s2 N) :: lt (var 1) (s2 M) :: Γ.map (Fm.shift ∘ Fm.shift)
-    have hres : Δ ⊢[PRAAx] rationalEq (cell (smithNextS (s2 p) (s2 M) (s2 N) (s2 k) (s2 S))
-        (var 1) (var 0)) scalarZero := by
-      have hP₂ : Δ ⊢[PRAAx] smithPrefixZero (s2 M) (s2 N) (s2 S) (s2 k) := by
-        simpa only [Δ, s2, Fm.shift, List.map_map, Function.comp_apply, subst_smithPrefixZero,
-          subst_succ_eq_shift] using hPref.shift.shift.wk.wk.wk.wk
-      have h1₂ : Δ ⊢[PRAAx] hasPivotBit (s2 p) (s2 M) (s2 N) (s2 k) (s2 S) ≐ one := by
-        simpa only [Δ, s2, Fm.shift, List.map_map, Function.comp_apply, Fm.subst_eq,
-          subst_hasPivotBit, one, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero,
-          subst_succ_eq_shift] using h1.shift.shift.wk.wk.wk.wk
-      exact smithNextS_pref_zero (s2 p) (s2 M) (s2 N) (s2 k) (s2 S) (var 1) (var 0) hP₂ h1₂
-        Prf.hyp1.wk.wk Prf.hyp1.wk Prf.hyp1 Prf.hyp0
-    simpa only [Δ, s2, S', subst_smithNextS, Syn.shift, ConciseIPRA.PTm.subst_succ] using hres
+    unfold smithPrefixZero
+    ipra_enter [hi, hj, hpf, hne] with [hPref, h1] using [S', S, Fin.succ_zero_eq_one]
+    exact smithNextS_pref_zero _ _ _ _ _ _ _ hPref h1 hi hj hpf hne
   have hDiv' : Γ ⊢[PRAAx] smithDivChain p M N S' (succ k) := by
-    refine smithDivChain_intro p M N S' (succ k) ?_
-    let s3 := fun (x : PTm n) => Syn.shift (Syn.shift (Syn.shift x))
-    let Δ := le (var 2) (var 0) :: le (var 2) (var 1) :: lt (var 0) (s3 N) ::
-      lt (var 1) (s3 M) :: lt (var 2) (succ (s3 k)) ::
-      Γ.map (Fm.shift ∘ Fm.shift ∘ Fm.shift)
-    have hres : Δ ⊢[PRAAx] atLeast (s3 p) (value (s3 p) (cell (smithNextS (s3 p) (s3 M) (s3 N) (s3 k) (s3 S)) (var 2) (var 2)))
-          (cell (smithNextS (s3 p) (s3 M) (s3 N) (s3 k) (s3 S)) (var 1) (var 0)) ⋏
-        (rationalEq (cell (smithNextS (s3 p) (s3 M) (s3 N) (s3 k) (s3 S)) (var 2) (var 2)) scalarZero ⟶
-          rationalEq (cell (smithNextS (s3 p) (s3 M) (s3 N) (s3 k) (s3 S)) (var 1) (var 0)) scalarZero) := by
-      have hp₃ : Δ ⊢[PRAAx] prime (s3 p) := by
-        simpa only [Δ, s3, Fm.shift, List.map_map, Function.comp_apply,
-          AnalyticNumberTheory.Fermat.subst_prime, subst_succ_eq_shift] using
-          hp.shift.shift.shift.wk.wk.wk.wk.wk
-      have hP₃ : Δ ⊢[PRAAx] smithPrefixZero (s3 M) (s3 N) (s3 S) (s3 k) := by
-        simpa only [Δ, s3, Fm.shift, List.map_map, Function.comp_apply, subst_smithPrefixZero,
-          subst_succ_eq_shift] using hPref.shift.shift.shift.wk.wk.wk.wk.wk
-      have hD₃ : Δ ⊢[PRAAx] smithDivChain (s3 p) (s3 M) (s3 N) (s3 S) (s3 k) := by
-        simpa only [Δ, s3, Fm.shift, List.map_map, Function.comp_apply, subst_smithDivChain,
-          subst_succ_eq_shift] using hDiv.shift.shift.shift.wk.wk.wk.wk.wk
-      have h1₃ : Δ ⊢[PRAAx] hasPivotBit (s3 p) (s3 M) (s3 N) (s3 k) (s3 S) ≐ one := by
-        simpa only [Δ, s3, Fm.shift, List.map_map, Function.comp_apply,
-          Fm.subst_eq, subst_hasPivotBit, one, ConciseIPRA.PTm.subst_succ,
-          ConciseIPRA.PTm.subst_zero, subst_succ_eq_shift] using
-          h1.shift.shift.shift.wk.wk.wk.wk.wk
-      have ht₃ : Δ ⊢[PRAAx] lt (var 2) (succ (s3 k)) := Prf.hyp1.wk.wk.wk
-      have hi₃ : Δ ⊢[PRAAx] lt (var 1) (s3 M) := Prf.hyp1.wk.wk
-      have hj₃ : Δ ⊢[PRAAx] lt (var 0) (s3 N) := Prf.hyp1.wk
-      have hti₃ : Δ ⊢[PRAAx] le (var 2) (var 1) := Prf.hyp1
-      have htj₃ : Δ ⊢[PRAAx] le (var 2) (var 0) := Prf.hyp0
-      exact .orE (Order.lt_succ_cases ht₃)
-        (smithNextS_div_lt (s3 p) (s3 M) (s3 N) (s3 k) (s3 S) (var 2) (var 1) (var 0)
-          hp₃.wk hD₃.wk h1₃.wk Prf.hyp0 hti₃.wk hi₃.wk htj₃.wk hj₃.wk)
-        (smithNextS_div_eq (s3 p) (s3 M) (s3 N) (s3 k) (s3 S) (var 2) (var 1) (var 0)
-          hp₃.wk hP₃.wk h1₃.wk Prf.hyp0 hti₃.wk hi₃.wk htj₃.wk hj₃.wk)
-    simpa only [Δ, s3, S', subst_smithNextS, Syn.shift, ConciseIPRA.PTm.subst_succ] using hres
+    unfold smithDivChain
+    ipra_enter [ht, hi, hj, hti, htj] with [hp, hPref, hDiv, h1] using
+      [S', S, AnalyticNumberTheory.Fermat.subst_prime, Fin.succ_zero_eq_one, Fin.succ_one_eq_two]
+    ipra_cases (Order.lt_succ_cases ht) as ht' with [hp, hPref, hDiv, h1, hti, hi, htj, hj]
+    · exact smithNextS_div_lt _ _ _ _ _ _ _ _ hp hDiv h1 ht' hti hi htj hj
+    · exact smithNextS_div_eq _ _ _ _ _ _ _ _ hp hPref h1 ht' hti hi htj hj
   have hcore : Γ ⊢[PRAAx] smithInvCore p A M N S' L' Linv' R' Rinv' (succ k) :=
     .andI hL' (.andI hR' (.andI hInt' (.andI hFac' (.andI hPref' hDiv'))))
   exact smithInvCore_congr
