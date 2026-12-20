@@ -39,13 +39,10 @@ open RationalDeterminantValuation (det_val_of_matEq det_val_mul_right det_val_sp
 open LeanProofs.IPRA (two one)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
+open GaussianPolynomialDeterminantTerms (subst_cell)
 open GaussianRationalHorner (qmul)
-open GaussianRationalMatrixFiniteSums (scalarDot scalarData scalarBody scalar_body_at
-  subst_scalarData)
 open GaussianRationalRowIndependence (transpose subst_transpose transpose_lookup)
-open RationalRowSpanGaussianEmbedding (matrix subst_matrix matrix_lookup)
-open RationalGaussianEmbedding (scalarOne embed embed_eq_iff embed_congr embed_multiply)
+open RationalGaussianEmbedding (scalarOne embed embed_congr embed_multiply)
 open RationalAlgebra (multiply_commutative)
 open RationalArgmin (rationalEq subst_rationalEq)
 open RationalArithmetic (multiply)
@@ -53,15 +50,13 @@ open RationalDeterminantGramMatrix (determinant_transpose gramMatrix gram_matrix
 open RationalDeterminantPrimeFloor (integral_nonnegative two_sided_floor)
 open RationalDeterminantPrimeIntegral (integral subst_integral integralMatrix)
 open RationalDivision (rationalEq_refl rationalEq_symm rationalEq_trans rationalEq_of_eq)
-open RationalMatrixAlgebra
-  (matMul_inverse_pair_left matMul_inverse_pair_right matMul_replace_left matMul_replace_right
-   wellFormedRect wellFormedRow wellFormedRect_at wellFormedRect_matMul subst_wellFormedRect
-   wellFormed_congr integralRect integralRectRow integralRect_at integralRect_congr_matEq
-   integralRect_matMul integralRect_identityMat integralMatrix_of_integralRect subst_integralRect
-   integral_congr matEq matEqRow matEq_intro matEq_at rationalEq_of_lookups matEq_refl matEq_symm
-   matEq_trans subst_matEq matMul matMul_congr_left matMul_congr_right matMul_assoc matMul_id_right
-   matMul_cell_embedding subst_matMul identityMat determinant_congr_matEq determinant_matMul
-   determinant_identityMat)
+open RationalMatrixAlgebra (matMul_inverse_pair_left matMul_inverse_pair_right matMul_replace_left
+  matMul_replace_right wellFormedRect wellFormedRow wellFormedRect_at wellFormedRect_matMul
+  subst_wellFormedRect wellFormed_congr integralRect integralRectRow integralRect_at
+  integralRect_congr_matEq integralRect_matMul integralRect_identityMat integralMatrix_of_integralRect
+  subst_integralRect integral_congr matEq matEqRow matEq_at rationalEq_of_lookups matEq_refl matEq_symm
+  matEq_trans subst_matEq matMul matMul_congr_left matMul_congr_right matMul_assoc matMul_id_right
+  subst_matMul identityMat determinant_congr_matEq determinant_matMul determinant_identityMat)
 open RationalBlockMatrices (subMat hcatMat vcatMat integralRect_hcatMat)
 open RationalPrimeValuation (nonzero value subst_value ratio subst_ratio congr_value
   value_multiply)
@@ -143,104 +138,14 @@ theorem transpose_transpose (A M N : PTm n) :
 theorem transpose_matMul (A B M K N : PTm n) :
     Γ ⊢[PRAAx] matEq (transpose (matMul A B M K N) M N)
       (matMul (transpose B K N) (transpose A M K) N K M) N M := by
-  refine matEq_intro (transpose (matMul A B M K N) M N)
-    (matMul (transpose B K N) (transpose A M K) N K M) N M ?_
-  let A₂ := Syn.shift (Syn.shift A)
-  let B₂ := Syn.shift (Syn.shift B)
-  let M₂ := Syn.shift (Syn.shift M)
-  let K₂ := Syn.shift (Syn.shift K)
-  let N₂ := Syn.shift (Syn.shift N)
-  let Δ := lt (var 0) M₂ :: lt (var 1) N₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hi : Δ ⊢[PRAAx] lt (var 1) N₂ := Prf.hyp1
-  have hj : Δ ⊢[PRAAx] lt (var 0) M₂ := Prf.hyp0
-  have hL1 : Δ ⊢[PRAAx] embed (cell (transpose (matMul A₂ B₂ M₂ K₂ N₂) M₂ N₂) (var 1) (var 0)) ≐
-      embed (cell (matMul A₂ B₂ M₂ K₂ N₂) (var 0) (var 1)) :=
-    embed_congr (transpose_lookup (matMul A₂ B₂ M₂ K₂ N₂) M₂ N₂ (var 1) (var 0) hi hj)
-  have hL2 : Δ ⊢[PRAAx] embed (cell (matMul A₂ B₂ M₂ K₂ N₂) (var 0) (var 1)) ≐
-      scalarDot (matrix A₂ M₂ K₂) (matrix B₂ K₂ N₂) K₂ (var 0) (var 1) :=
-    matMul_cell_embedding (Γ := Δ) A₂ B₂ M₂ K₂ N₂ (var 0) (var 1) hj hi
-  have hR1 : Δ ⊢[PRAAx] embed (cell (matMul (transpose B₂ K₂ N₂) (transpose A₂ M₂ K₂) N₂ K₂ M₂)
-      (var 1) (var 0)) ≐
-      scalarDot (matrix (transpose B₂ K₂ N₂) N₂ K₂) (matrix (transpose A₂ M₂ K₂) K₂ M₂) K₂
-        (var 1) (var 0) :=
-    matMul_cell_embedding (Γ := Δ) (transpose B₂ K₂ N₂) (transpose A₂ M₂ K₂)
-      N₂ K₂ M₂ (var 1) (var 0) hi hj
-  have hDot : Δ ⊢[PRAAx] scalarDot (matrix A₂ M₂ K₂) (matrix B₂ K₂ N₂) K₂ (var 0) (var 1) ≐
-      scalarDot (matrix (transpose B₂ K₂ N₂) N₂ K₂) (matrix (transpose A₂ M₂ K₂) K₂ M₂) K₂
-        (var 1) (var 0) := by
-    change Δ ⊢[PRAAx]
-      GaussianRationalFiniteSum.sum scalarBody K₂
-        (scalarData (matrix A₂ M₂ K₂) (matrix B₂ K₂ N₂) (var 0) (var 1)) ≐
-      GaussianRationalFiniteSum.sum scalarBody K₂
-        (scalarData (matrix (transpose B₂ K₂ N₂) N₂ K₂)
-          (matrix (transpose A₂ M₂ K₂) K₂ M₂) (var 1) (var 0))
-    refine GaussianRationalFiniteSum.sum_congr_bounded scalarBody scalarBody K₂
-      (scalarData (matrix A₂ M₂ K₂) (matrix B₂ K₂ N₂) (var 0) (var 1))
-      (scalarData (matrix (transpose B₂ K₂ N₂) N₂ K₂)
-        (matrix (transpose A₂ M₂ K₂) K₂ M₂) (var 1) (var 0)) ?_
-    refine .allI (.impI ?_)
-    let A₃ := Syn.shift A₂
-    let B₃ := Syn.shift B₂
-    let M₃ := Syn.shift M₂
-    let K₃ := Syn.shift K₂
-    let N₃ := Syn.shift N₂
-    let Δ' := lt (var 0) K₃ :: Δ.map Fm.shift
-    have fz : Fin.succ (0 : Fin (n + 1 + 1)) = (1 : Fin (n + 1 + 1 + 1)) := rfl
-    have fo : Fin.succ (1 : Fin (n + 1 + 1)) = (2 : Fin (n + 1 + 1 + 1)) := rfl
-    have hk : Δ' ⊢[PRAAx] lt (var 0) K₃ := Prf.hyp0
-    have hi₃ : Δ' ⊢[PRAAx] lt (var 2) N₃ := by
-      simpa only [Δ', N₃, Fm.shift, subst_lt, Syn.subst_var, fo, Syn.shift] using hi.shift.wk
-    have hj₃ : Δ' ⊢[PRAAx] lt (var 1) M₃ := by
-      simpa only [Δ', M₃, Fm.shift, subst_lt, Syn.subst_var, fz, Syn.shift] using hj.shift.wk
-    have hbL : Δ' ⊢[PRAAx] inst2 scalarBody (var 0)
-        (Syn.shift (scalarData (matrix A₂ M₂ K₂) (matrix B₂ K₂ N₂) (var 0) (var 1))) ≐
-        qmul (embed (cell A₃ (var 1) (var 0))) (embed (cell B₃ (var 0) (var 2))) := by
-      have ha : Δ' ⊢[PRAAx] inst2 scalarBody (var 0)
-          (scalarData (matrix A₃ M₃ K₃) (matrix B₃ K₃ N₃) (var 1) (var 2)) ≐
-          qmul (cell (matrix A₃ M₃ K₃) (var 1) (var 0))
-            (cell (matrix B₃ K₃ N₃) (var 0) (var 2)) :=
-        scalar_body_at (matrix A₃ M₃ K₃) (matrix B₃ K₃ N₃) (var 1) (var 2) (var 0)
-      have ha' : Δ' ⊢[PRAAx] inst2 scalarBody (var 0)
-          (Syn.shift (scalarData (matrix A₂ M₂ K₂) (matrix B₂ K₂ N₂) (var 0) (var 1))) ≐
-          qmul (cell (matrix A₃ M₃ K₃) (var 1) (var 0))
-            (cell (matrix B₃ K₃ N₃) (var 0) (var 2)) := by
-        simpa only [A₃, B₃, M₃, K₃, N₃, Syn.shift, subst_scalarData, subst_matrix,
-          Syn.subst_var, fz, fo] using ha
-      have hm1 := matrix_lookup A₃ M₃ K₃ (var 1) (var 0) hj₃ hk
-      have hm2 := matrix_lookup B₃ K₃ N₃ (var 0) (var 2) hk hi₃
-      exact ha'.eqTrans (GaussianRationalSyntheticDivision.qmul_congr hm1 hm2)
-    have hbR : Δ' ⊢[PRAAx] inst2 scalarBody (var 0)
-        (Syn.shift (scalarData (matrix (transpose B₂ K₂ N₂) N₂ K₂)
-          (matrix (transpose A₂ M₂ K₂) K₂ M₂) (var 1) (var 0))) ≐
-        qmul (embed (cell B₃ (var 0) (var 2))) (embed (cell A₃ (var 1) (var 0))) := by
-      have ha : Δ' ⊢[PRAAx] inst2 scalarBody (var 0)
-          (scalarData (matrix (transpose B₃ K₃ N₃) N₃ K₃)
-            (matrix (transpose A₃ M₃ K₃) K₃ M₃) (var 2) (var 1)) ≐
-          qmul (cell (matrix (transpose B₃ K₃ N₃) N₃ K₃) (var 2) (var 0))
-            (cell (matrix (transpose A₃ M₃ K₃) K₃ M₃) (var 0) (var 1)) :=
-        scalar_body_at (matrix (transpose B₃ K₃ N₃) N₃ K₃)
-          (matrix (transpose A₃ M₃ K₃) K₃ M₃) (var 2) (var 1) (var 0)
-      have ha' : Δ' ⊢[PRAAx] inst2 scalarBody (var 0)
-          (Syn.shift (scalarData (matrix (transpose B₂ K₂ N₂) N₂ K₂)
-            (matrix (transpose A₂ M₂ K₂) K₂ M₂) (var 1) (var 0))) ≐
-          qmul (cell (matrix (transpose B₃ K₃ N₃) N₃ K₃) (var 2) (var 0))
-            (cell (matrix (transpose A₃ M₃ K₃) K₃ M₃) (var 0) (var 1)) := by
-        simpa only [A₃, B₃, M₃, K₃, N₃, Syn.shift, subst_scalarData, subst_matrix,
-          subst_transpose, Syn.subst_var, fz, fo] using ha
-      have hm1 := (matrix_lookup (transpose B₃ K₃ N₃) N₃ K₃ (var 2) (var 0) hi₃ hk).eqTrans
-        (embed_congr (transpose_lookup B₃ K₃ N₃ (var 2) (var 0) hi₃ hk))
-      have hm2 := (matrix_lookup (transpose A₃ M₃ K₃) K₃ M₃ (var 0) (var 1) hk hj₃).eqTrans
-        (embed_congr (transpose_lookup A₃ M₃ K₃ (var 0) (var 1) hk hj₃))
-      exact ha'.eqTrans (GaussianRationalSyntheticDivision.qmul_congr hm1 hm2)
-    have hcomm := qmul_embed_comm (Γ := Δ') (cell A₃ (var 1) (var 0)) (cell B₃ (var 0) (var 2))
-    simpa only [Δ', K₃, Syn.shift] using hbL.eqTrans (hcomm.eqTrans hbR.eqSymm)
-  have hEmbed : Δ ⊢[PRAAx]
-      embed (cell (transpose (matMul A₂ B₂ M₂ K₂ N₂) M₂ N₂) (var 1) (var 0)) ≐
-      embed (cell (matMul (transpose B₂ K₂ N₂) (transpose A₂ M₂ K₂) N₂ K₂ M₂) (var 1) (var 0)) :=
-    hL1.eqTrans (hL2.eqTrans (hDot.eqTrans hR1.eqSymm))
-  have hRat := (embed_eq_iff _ _).iffMp hEmbed
-  simpa only [Δ, A₂, B₂, M₂, K₂, N₂, Syn.shift, subst_transpose, subst_matMul, subst_cell,
-    Syn.subst_var] using hRat
+  unfold matEq matEqRow
+  ipra_enter [hi, hj] using [subst_cell, subst_rationalEq, subst_transpose, subst_matMul]
+  refine rationalEq_of_eq ((transpose_lookup _ _ _ _ _ hi hj).eqTrans ?_)
+  refine RationalMatrixAlgebra.matMul_cell_ext hj hi hi hj ?_
+  ipra_enter [hk] with [hi, hj] using [subst_cell, subst_transpose, RationalArithmetic.subst_multiply]
+  exact (multiply_commutative _ _).eqTrans
+    (RationalAlgebra.multiply_congr (transpose_lookup _ _ _ _ _ hi hk).eqSymm
+      (transpose_lookup _ _ _ _ _ hk hj).eqSymm)
 
 /-- `clearCost` is invariant under rectangular matrix equality `matEq`. -/
 theorem clearCost_congr_matEq (p A B M N : PTm n)

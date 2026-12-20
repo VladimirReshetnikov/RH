@@ -1064,6 +1064,7 @@ import IPRADerivations.Algebra.FiniteSeries.RationalPhaseFamily
 import IPRADerivations.Algebra.FiniteSeries.RationalPhaseAverage
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullCouplingThetaThreePhaseAverage
 import IPRADerivations.Algebra.FiniteAlgebra.CyclicTensor
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.RationalZeroPadding
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.SingleTerm
 import IPRADerivations.Algebra.FiniteAlgebra.RationalBasisProduct
 import IPRADerivations.Algebra.FiniteAlgebra.CyclicRotation

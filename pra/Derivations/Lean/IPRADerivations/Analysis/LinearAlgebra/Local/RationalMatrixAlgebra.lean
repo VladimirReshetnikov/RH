@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.RationalZeroPadding
 import IPRADerivations.Core.LogicTactics
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixProductDeterminant
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalDeterminantPrimeIntegral
@@ -28,26 +29,23 @@ open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalFiberVandermonde (table subst_table table_lookup)
 open GaussianRationalHorner
   (qzero subst_qzero qadd subst_qadd qmul subst_qmul canonical subst_canonical canonical_congr
-    qmul_canonical qadd_canonical)
-open GaussianRationalSyntheticDivision
-  (qone subst_qone qone_canonical qzero_canonical qzero_add qadd_congr qmul_congr)
+   qadd_canonical)
+open GaussianRationalSyntheticDivision (qone subst_qone qzero_canonical qzero_add qadd_congr qmul_congr)
 open GaussianReciprocalHorner (qadd_zero_right qmul_one_right qadd_commutative)
 open GaussianRationalSumAlgebra (qadd_associative)
 open GaussianRationalFiniteSum (sum subst_sum)
 open GaussianRationalMatrixFiniteSums
-  (scalarDot subst_scalarDot matrixProduct subst_matrixProduct product_lookup scalarBody
-    scalarData subst_scalarData scalar_body_at scalar_dot_zero scalar_dot_succ)
+  (scalarDot subst_scalarDot matrixProduct subst_matrixProduct product_lookup scalarBody scalarData
+   subst_scalarData scalar_body_at)
 open RationalRowSpanGaussianEmbedding
   (matrix subst_matrix matrix_lookup combinationAt subst_combinationAt combination_congr
     combination_embedding columnBody)
 open RationalGaussianEmbedding
   (scalarZero scalarOne embed subst_embed embed_eq_iff embed_congr embed_equal embed_zero
     embed_one embed_multiply embed_canonical)
-open GaussianScalarDeterminant (scalarDet scalarRowEqual scalarCellsEqual subst_scalarCellsEqual
-    scalar_det_congr)
+open GaussianScalarDeterminant (scalarRowEqual scalarCellsEqual subst_scalarCellsEqual scalar_det_congr)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant determinant_embedding)
-open RationalMatrixProductDeterminant
-  (product subst_product product_cell product_cell_embedding determinant_product)
+open RationalMatrixProductDeterminant (product subst_product product_cell determinant_product)
 open GaussianRationalRightMapRank (rightMap subst_rightMap right_map_cell)
 open GaussianRationalRightMapComposition (right_map_assoc_at)
 open GaussianScalarIdentityDeterminant (identityTable identity_lookup identity_det)
@@ -60,8 +58,8 @@ open RationalPrimeValuationOrder (not_dvd_one_of_prime)
 open RationalArgmin (rationalEq subst_rationalEq)
 open RationalDivision (rationalEq_refl rationalEq_symm rationalEq_trans rationalEq_of_eq rationalEq_recode
   multiply_zero_left multiply_zero_right multiply_one_left multiply_one_right)
-open RationalArithmetic (add multiply negative select subst_select)
-open RationalAlgebra (add_congr multiply_congr negative_congr)
+open RationalArithmetic (multiply select subst_select)
+open RationalAlgebra (multiply_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -830,6 +828,64 @@ theorem wellFormedRect_identityMat (m : PTm n) :
   ipra_cases (eq_or_ne i j) as [he, hne] with [hi, hj]
   · exact wellFormed_congr (identityMat_diag _ _ _ hi hj he) wellFormed_scalarOne
   · exact wellFormed_congr (identityMat_off _ _ _ hi hj hne) wellFormed_scalarZero
+
+/-- Equal summands give literally equal product entries. Only the inner dimension
+must agree, so the two entries can belong to different rectangles. -/
+theorem matMul_cell_ext {A B C D M N P Q K i j r s : PTm n}
+    (hi : Γ ⊢[PRAAx] lt i M) (hj : Γ ⊢[PRAAx] lt j N)
+    (hr : Γ ⊢[PRAAx] lt r P) (hs : Γ ⊢[PRAAx] lt s Q)
+    (terms : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift K) ⟶
+      multiply (cell (Syn.shift A) (Syn.shift i) (var 0)) (cell (Syn.shift B) (var 0) (Syn.shift j)) ≐
+      multiply (cell (Syn.shift C) (Syn.shift r) (var 0)) (cell (Syn.shift D) (var 0) (Syn.shift s)))) :
+    Γ ⊢[PRAAx] cell (matMul A B M K N) i j ≐ cell (matMul C D P K Q) r s := by
+  refine (matMul_cell _ _ _ _ _ _ _ hi hj).eqTrans ?_
+  refine Prf.eqTrans ?_ (matMul_cell _ _ _ _ _ _ _ hr hs).eqSymm
+  unfold combinationAt
+  refine RationalFiniteSum.sum_ext columnBody columnBody K _ _ ?_
+  unfold RationalFiniteSum.termwiseEq
+  ipra_enter [hk] using [GaussianRationalRowSpan.subst_columnData, subst_entry,
+    RationalFiniteSum.subst_term, subst_rationalEq]
+  exact rationalEq_of_eq ((matMul_term _ _ _ _ _).eqTrans
+    ((terms.allOpen.wk.impE hk).eqTrans (matMul_term _ _ _ _ _).eqSymm))
+
+/-- Drop a zero tail of summands and compare the remaining prefix. -/
+theorem matMul_cell_prefix {A B C D M K N P m Q i j r s : PTm n}
+    (hi : Γ ⊢[PRAAx] lt i M) (hj : Γ ⊢[PRAAx] lt j N)
+    (hr : Γ ⊢[PRAAx] lt r P) (hs : Γ ⊢[PRAAx] lt s Q) (hm : Γ ⊢[PRAAx] le m K)
+    (tail : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift K) ⟶ le (Syn.shift m) (var 0) ⟶
+      multiply (cell (Syn.shift A) (Syn.shift i) (var 0)) (cell (Syn.shift B) (var 0) (Syn.shift j)) ≐ scalarZero))
+    (head : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift m) ⟶
+      multiply (cell (Syn.shift A) (Syn.shift i) (var 0)) (cell (Syn.shift B) (var 0) (Syn.shift j)) ≐
+      multiply (cell (Syn.shift C) (Syn.shift r) (var 0)) (cell (Syn.shift D) (var 0) (Syn.shift s)))) :
+    Γ ⊢[PRAAx] rationalEq (cell (matMul A B M K N) i j) (cell (matMul C D P m Q) r s) := by
+  refine rationalEq_of_eq (Prf.eqTrans ?_ (matMul_cell_ext hi hj hr hs head))
+  refine (matMul_cell _ _ _ _ _ _ _ hi hj).eqTrans (Prf.eqTrans ?_ (matMul_cell _ _ _ _ _ _ _ hi hj).eqSymm)
+  unfold combinationAt
+  refine RationalSumZero.drop_tail columnBody m K _ hm ?_
+  unfold RationalSumZero.zeroTail
+  ipra_enter [hk, hmk] using [GaussianRationalRowSpan.subst_columnData,subst_entry,subst_inst2]
+  exact (matMul_term _ _ _ _ _).eqTrans ((tail.allOpen.wk.wk.impE hk).impE hmk)
+
+/-- Drop a zero prefix of summands and compare the shifted suffix. -/
+theorem matMul_cell_suffix {A B C D M u v N P Q i j r s : PTm n}
+    (hi : Γ ⊢[PRAAx] lt i M) (hj : Γ ⊢[PRAAx] lt j N)
+    (hr : Γ ⊢[PRAAx] lt r P) (hs : Γ ⊢[PRAAx] lt s Q)
+    (head : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift u) ⟶
+      multiply (cell (Syn.shift A) (Syn.shift i) (var 0)) (cell (Syn.shift B) (var 0) (Syn.shift j)) ≐ scalarZero))
+    (tail : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift v) ⟶
+      multiply (cell (Syn.shift A) (Syn.shift i) (Syn.shift u + var 0))
+        (cell (Syn.shift B) (Syn.shift u + var 0) (Syn.shift j)) ≐
+      multiply (cell (Syn.shift C) (Syn.shift r) (var 0)) (cell (Syn.shift D) (var 0) (Syn.shift s)))) :
+    Γ ⊢[PRAAx] rationalEq (cell (matMul A B M (u + v) N) i j) (cell (matMul C D P v Q) r s) := by
+  refine rationalEq_of_eq ((matMul_cell _ _ _ _ _ _ _ hi hj).eqTrans ?_)
+  refine Prf.eqTrans ?_ (matMul_cell _ _ _ _ _ _ _ hr hs).eqSymm
+  unfold combinationAt
+  refine RationalSumZero.drop_prefix columnBody columnBody u v _ _ ?_ ?_
+  · ipra_enter [hk] using [GaussianRationalRowSpan.subst_columnData,subst_entry,subst_inst2]
+    exact (matMul_term _ _ _ _ _).eqTrans (head.allOpen.wk.impE hk)
+  · ipra_enter [hk] using [GaussianRationalRowSpan.subst_columnData,subst_entry,subst_inst2]
+    exact (matMul_term _ _ _ _ _).eqTrans
+      ((tail.allOpen.wk.impE hk).eqTrans (matMul_term _ _ _ _ _).eqSymm)
 
 /-- A product entry vanishes if each of its summands vanishes. -/
 theorem matMul_cell_zero {A B M N K i j : PTm n}

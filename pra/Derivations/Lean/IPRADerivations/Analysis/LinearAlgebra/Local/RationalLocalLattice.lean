@@ -38,14 +38,9 @@ namespace LeanProofs.IPRA.Analysis.RationalLocalLattice
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalHorner (qzero subst_qzero subst_qadd subst_canonical)
-open GaussianRationalSyntheticDivision (qzero_add qadd_congr qmul_congr qmul_zero_right)
-open GaussianReciprocalHorner (qadd_zero_right)
-open GaussianRationalMatrixFiniteSums (sum_zero_of_terms scalarDot subst_scalarDot scalarBody scalarData
-  subst_scalarData scalar_body_at)
-open RationalRowSpanGaussianEmbedding (matrix subst_matrix matrix_lookup)
-open RationalGaussianEmbedding (scalarZero subst_embed embed_eq_iff embed_congr embed_equal embed_zero)
+open RationalGaussianEmbedding (scalarZero)
 open RationalArgmin (rationalEq subst_rationalEq)
+open RationalAlgebra (multiply_congr)
 open RationalArithmetic (multiply subst_multiply)
 open RationalDeterminantPrimeFloor (integral_nonnegative two_sided_floor)
 open RationalDeterminantPrimeIntegral (integral integralMatrix subst_integral)
@@ -54,14 +49,13 @@ open RationalDivision
   (rationalEq_of_eq rationalEq_refl rationalEq_symm rationalEq_trans rationalEq_recode
    rationalEq_multiply_congr multiply_one_right)
 open RationalMatrixAlgebra
-  (subst_condVal cell_congr matEq matEq_intro matEq_at matEq_symm matEq_trans subst_matEq matMul
-   matMul_congr_left matMul_congr_right matMul_assoc matMul_id_left matMul_id_right matMul_cell_embedding
-   matMul_square_cell matEq_matMul_product subst_matMul addShiftBody addShiftBody_at qsum_split qsum_congr
-   qsum_canonical wellFormed_congr wellFormedRect wellFormedRect_intro wellFormedRect_at
-   wellFormedRect_matMul integralRect integralRect_intro integralRect_at integralRect_congr_matEq
-   integralRect_matMul integralRect_identityMat integralMatrix_of_integralRect integral_congr
-   subst_integralRect identityMat subst_identityMat unimodular_det_unit determinant_congr_matEq
-   determinant_matMul determinant_identityMat)
+  (cell_congr matEq matEqRow matEq_intro matEq_at matEq_symm matEq_trans subst_matEq matMul
+   matMul_congr_left matMul_congr_right matMul_assoc matMul_id_left matMul_id_right matMul_cell_ext
+   matMul_cell_prefix matMul_cell_suffix matMul_square_cell matEq_matMul_product subst_matMul
+   wellFormed_congr wellFormedRect wellFormedRect_intro wellFormedRect_at wellFormedRect_matMul integralRect
+   integralRect_intro integralRect_at integralRect_congr_matEq integralRect_matMul integralRect_identityMat
+   integralMatrix_of_integralRect integral_congr subst_integralRect identityMat subst_identityMat
+   unimodular_det_unit determinant_congr_matEq determinant_matMul determinant_identityMat)
 open RationalMatrixProductDeterminant (product subst_product)
 open RationalBlockMatrices
   (subMat subst_subMat subMat_at hcatMat subst_hcatMat hcatMat_left hcatMat_right integralRect_hcatMat
@@ -72,9 +66,8 @@ open RationalPrimeValuation (value_eq_congr nonzero subst_nonzero value subst_va
 open RationalPrimeValuationOrder (zle_refl zle_congr zle_add nonzero_of_rationalEq)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
 open RationalScalarPowerGaussianEmbedding (power subst_power)
-open RationalSupMetric (subst_numeratorOf subst_denominatorOf)
 open RationalLocalSmith
-  (subst_minNat isDiagMat isDiagMat_intro subst_isDiagMat diagValSum subst_diagValSum toZ_diagValSum_zero
+  (isDiagMat isDiagMat_intro subst_isDiagMat diagValSum subst_diagValSum toZ_diagValSum_zero
    toZ_diagValSum_succ nonzero_multiply_iff determinant_diag_val diagProd_nonzero_iff)
 open RationalLocalInversion
   (scaleMat subst_scaleMat scaleMat_congr_matEq scaleMat_mul_left determinant_scaleMat ratSmithL
@@ -88,63 +81,7 @@ open RationalLocalClearing
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-/-! ## Section 1: Finite sum cuts/shifts, submatrices, block multiplication, and scaling -/
-
-private theorem qsum_cut_at (body : PTm 2) (m M x : PTm n) (hm : Γ ⊢[PRAAx] le m M)
-    (hz : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift M) ⟶ le (Syn.shift m) (var 0) ⟶
-      inst2 body (var 0) (Syn.shift x) ≐ qzero)) :
-    Γ ⊢[PRAAx] GaussianRationalFiniteSum.sum body M x ≐ GaussianRationalFiniteSum.sum body m x := by
-  have htail : Γ ⊢[PRAAx] GaussianRationalFiniteSum.sum (addShiftBody body) (PTm.monus M m)
-      (pairT m x) ≐ qzero := by
-    refine sum_zero_of_terms (addShiftBody body) (PTm.monus M m) (pairT m x) (.allI (.impI ?_))
-    let m₁ := Syn.shift m
-    let M₁ := Syn.shift M
-    let x₁ := Syn.shift x
-    let k : PTm (n + 1) := var 0
-    let Δ := lt k (PTm.monus M₁ m₁) :: Γ.map Fm.shift
-    have hm₁ : Δ ⊢[PRAAx] le m₁ M₁ := by
-      simpa only [Δ, m₁, M₁, Fm.shift, subst_le, Syn.shift] using hm.shift.wk
-    have hltSum : Δ ⊢[PRAAx] lt (m₁ + k) (m₁ + PTm.monus M₁ m₁) :=
-      le_congr (add_succ m₁ k) (.eqRefl _) (LeanProofs.IPRA.add_le_add_left m₁ Prf.hyp0)
-    have hltM : Δ ⊢[PRAAx] lt (m₁ + k) M₁ :=
-      lt_congr (.eqRefl _) (eq_add_of_le hm₁).eqSymm hltSum
-    have hleM : Δ ⊢[PRAAx] le m₁ (m₁ + k) := le_add_right m₁ k
-    have hzInst : Δ ⊢[PRAAx] lt (m₁ + k) M₁ ⟶ le m₁ (m₁ + k) ⟶
-        inst2 body (m₁ + k) x₁ ≐ qzero := by
-      simpa only [Δ, m₁, M₁, x₁, Fm.subst_imp, subst_lt, subst_le, Fm.subst_eq, subst_inst2,
-        subst_qzero, Syn.subst_var, Syn.repl_zero, Syn.subst_shift, Syn.repl_succ,
-        Fm.subst_shift, List.map_map, Function.comp_def] using!
-        (hz.allOpen.subst (Syn.repl (m₁ + k))).wk
-    have hterm := Prf.impE (Prf.impE hzInst hltM) hleM
-    have hsh := addShiftBody_at (Γ := Δ) body m₁ k x₁
-    simpa only [Δ, m₁, M₁, x₁, k, Syn.shift, PTm.subst_monus, subst_pairT] using hsh.eqTrans hterm
-  exact (qsum_congr (eq_add_of_le hm) (.eqRefl x)).eqTrans
-    ((qsum_split body m (PTm.monus M m) x).eqTrans
-      ((qadd_congr (.eqRefl _) htail).eqTrans (qadd_zero_right _ (qsum_canonical body m x))))
-
-private theorem qsum_shift_eq (body1 body2 : PTm 2) (u c x1 x2 : PTm n)
-    (hpref : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift u) ⟶
-      inst2 body1 (var 0) (Syn.shift x1) ≐ qzero))
-    (hshift : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift c) ⟶
-      inst2 body1 (Syn.shift u + var 0) (Syn.shift x1) ≐ inst2 body2 (var 0) (Syn.shift x2))) :
-    Γ ⊢[PRAAx] GaussianRationalFiniteSum.sum body1 (u + c) x1 ≐
-      GaussianRationalFiniteSum.sum body2 c x2 := by
-  have hzPref := sum_zero_of_terms body1 u x1 hpref
-  have hcongr : Γ ⊢[PRAAx] GaussianRationalFiniteSum.sum (addShiftBody body1) c (pairT u x1) ≐
-      GaussianRationalFiniteSum.sum body2 c x2 := by
-    refine GaussianRationalFiniteSum.sum_congr_bounded (addShiftBody body1) body2 c
-      (pairT u x1) x2 (.allI (.impI ?_))
-    let u₁ := Syn.shift u
-    let c₁ := Syn.shift c
-    let x1₁ := Syn.shift x1
-    let x2₁ := Syn.shift x2
-    let k : PTm (n + 1) := var 0
-    let Δ := lt k c₁ :: Γ.map Fm.shift
-    have hStep := Prf.impE hshift.allOpen.wk (Prf.hyp0 : Δ ⊢[PRAAx] lt k c₁)
-    have hRes := (addShiftBody_at (Γ := Δ) body1 u₁ k x1₁).eqTrans hStep
-    simpa only [Δ, u₁, c₁, x1₁, x2₁, k, Syn.shift, subst_pairT] using hRes
-  exact (qsum_split body1 u c x1).eqTrans
-    ((qadd_congr hzPref hcongr).eqTrans (qzero_add _ (qsum_canonical body2 c x2)))
+/-! ## Section 1: Submatrices, block multiplication, and scaling -/
 
 theorem subMat_zero_at (A M N i j : PTm n)
     (hi : Γ ⊢[PRAAx] lt i M) (hj : Γ ⊢[PRAAx] lt j N) :
@@ -212,57 +149,24 @@ theorem matEq_subMat_zero {A B M N M' N' : PTm n}
   have hres := rationalEq_trans hL (rationalEq_trans (matEq_at hAB₂ hi' hj') hR)
   simpa only [Δ, A₂, B₂, M₂, N₂, Syn.shift, subst_subMat, ConciseIPRA.PTm.subst_zero] using hres
 
+/-- Slicing the row range of the left factor restricts exactly the same rows
+of the product. No bound on the entries or positivity of the dimensions is needed. -/
+theorem matMul_row_slice (A B r m M K N : PTm n) (hm : Γ ⊢[PRAAx] le (r + m) M) :
+    Γ ⊢[PRAAx] matEq (matMul (subMat A r zero m K) B m K N)
+      (subMat (matMul A B M K N) r zero m N) m N := by
+  unfold matEq matEqRow
+  ipra_enter [hi, hj] with [hm] using [subst_cell, subst_rationalEq, subst_matMul, subst_subMat]
+  refine rationalEq_symm (rationalEq_of_eq ((subMat_at _ _ _ _ _ _ _ hi hj).eqTrans ?_))
+  refine (cell_congr (.eqRefl _) (.eqRefl _) (zero_add _)).eqTrans ?_
+  refine matMul_cell_ext (lt_of_lt_of_le (Order.add_lt_add_left _ hi) hm) hj hi hj ?_
+  ipra_enter [hk] with [hi] using [subst_cell, subst_subMat, subst_multiply]
+  exact multiply_congr ((subMat_at _ _ _ _ _ _ _ hi hk).eqTrans
+    (cell_congr (.eqRefl _) (.eqRefl _) (zero_add _))).eqSymm (.eqRefl _)
+
 theorem matMul_topRows (A B m M K N : PTm n) (hm : Γ ⊢[PRAAx] le m M) :
     Γ ⊢[PRAAx] matEq (matMul (subMat A zero zero m K) B m K N)
-      (subMat (matMul A B M K N) zero zero m N) m N := by
-  refine matEq_intro _ _ _ _ ?_
-  let A₂ := Syn.shift (Syn.shift A)
-  let B₂ := Syn.shift (Syn.shift B)
-  let m₂ := Syn.shift (Syn.shift m)
-  let M₂ := Syn.shift (Syn.shift M)
-  let K₂ := Syn.shift (Syn.shift K)
-  let N₂ := Syn.shift (Syn.shift N)
-  let Δ := lt (var 0) N₂ :: lt (var 1) m₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hm₂ : Δ ⊢[PRAAx] le m₂ M₂ := by
-    simpa only [Δ, m₂, M₂, Fm.shift, List.map_map, Function.comp_apply, subst_le, Syn.shift] using
-      hm.shift.shift.wk.wk
-  have hiM : Δ ⊢[PRAAx] lt (var 1) M₂ := lt_of_lt_of_le Prf.hyp1 hm₂
-  have hAcells : Δ ⊢[PRAAx] .all (lt (var 0) (Syn.shift K₂) ⟶
-      cell (Syn.shift (matrix (subMat A₂ zero zero m₂ K₂) m₂ K₂)) (Syn.shift (var 1)) (var 0) ≐
-      cell (Syn.shift (matrix A₂ M₂ K₂)) (Syn.shift (var 1)) (var 0)) := by
-    refine .allI (.impI ?_)
-    let Δ' := lt (var 0) (Syn.shift K₂) :: Δ.map Fm.shift
-    have hi : Δ' ⊢[PRAAx] lt (Syn.shift (var 1)) (Syn.shift m₂) := by
-      simpa only [Δ', Fm.shift, subst_lt, Syn.shift] using (Prf.hyp1 : Δ ⊢[PRAAx] _).shift.wk
-    have hiM' : Δ' ⊢[PRAAx] lt (Syn.shift (var 1)) (Syn.shift M₂) := by
-      simpa only [Δ', Fm.shift, subst_lt, Syn.shift] using hiM.shift.wk
-    have hk : Δ' ⊢[PRAAx] lt (var 0) (Syn.shift K₂) := Prf.hyp0
-    have hLcell := matrix_lookup (Γ := Δ') (Syn.shift (subMat A₂ zero zero m₂ K₂)) (Syn.shift m₂)
-      (Syn.shift K₂) (Syn.shift (var 1)) (var 0) hi hk
-    have hsub : Δ' ⊢[PRAAx] cell (Syn.shift (subMat A₂ zero zero m₂ K₂)) (Syn.shift (var 1)) (var 0) ≐
-        cell (Syn.shift A₂) (Syn.shift (var 1)) (var 0) := by
-      simpa only [Syn.shift, subst_subMat, ConciseIPRA.PTm.subst_zero] using
-        subMat_zero_at (Γ := Δ') (Syn.shift A₂) (Syn.shift m₂) (Syn.shift K₂)
-          (Syn.shift (var 1)) (var 0) hi hk
-    have hRcell := matrix_lookup (Γ := Δ') (Syn.shift A₂) (Syn.shift M₂) (Syn.shift K₂)
-      (Syn.shift (var 1)) (var 0) hiM' hk
-    have hres := hLcell.eqTrans ((embed_congr hsub).eqTrans hRcell.eqSymm)
-    simpa only [Δ', Syn.shift, subst_matrix] using hres
-  have hBrefl : Δ ⊢[PRAAx] .all (lt (var 0) (Syn.shift K₂) ⟶
-      cell (Syn.shift (matrix B₂ K₂ N₂)) (var 0) (Syn.shift (var 0)) ≐
-      cell (Syn.shift (matrix B₂ K₂ N₂)) (var 0) (Syn.shift (var 0))) :=
-    .allI (.impI (.eqRefl _))
-  have hdot := RationalMatrixAlgebra.scalar_dot_congr_cells
-    (matrix (subMat A₂ zero zero m₂ K₂) m₂ K₂) (matrix A₂ M₂ K₂)
-    (matrix B₂ K₂ N₂) (matrix B₂ K₂ N₂) K₂ (var 1) (var 0) hAcells hBrefl
-  have hL := matMul_cell_embedding (Γ := Δ) (subMat A₂ zero zero m₂ K₂) B₂ m₂ K₂ N₂ (var 1) (var 0)
-    Prf.hyp1 Prf.hyp0
-  have hR := (embed_congr (subMat_zero_at (Γ := Δ) (matMul A₂ B₂ M₂ K₂ N₂) m₂ N₂ (var 1) (var 0)
-    Prf.hyp1 Prf.hyp0)).eqTrans
-    (matMul_cell_embedding (Γ := Δ) A₂ B₂ M₂ K₂ N₂ (var 1) (var 0) hiM Prf.hyp0)
-  have heq := (embed_eq_iff _ _).iffMp ((hL.eqTrans hdot).eqTrans hR.eqSymm)
-  simpa only [Δ, A₂, B₂, m₂, M₂, K₂, N₂, Syn.shift, subst_matMul, subst_subMat,
-    ConciseIPRA.PTm.subst_zero] using heq
+      (subMat (matMul A B M K N) zero zero m N) m N :=
+  matMul_row_slice A B zero m M K N (le_congr (zero_add m).eqSymm (.eqRefl _) hm)
 
 /-- Rows `m ≤ i < M` (across columns `j < N`) of matrix `W` are rationally zero. -/
 def zeroRowsFrom (W m M N : PTm n) : Fm PTm n :=
@@ -304,398 +208,58 @@ theorem matMul_zeroTail_eq_leftCols (U W P m M N : PTm n)
     (hm : Γ ⊢[PRAAx] le m M) (hz : Γ ⊢[PRAAx] zeroRowsFrom W m M N) :
     Γ ⊢[PRAAx] matEq (matMul U W P M N)
       (matMul (subMat U zero zero P m) (subMat W zero zero m N) P m N) P N := by
-  refine matEq_intro _ _ _ _ ?_
-  let U₂ := Syn.shift (Syn.shift U)
-  let W₂ := Syn.shift (Syn.shift W)
-  let P₂ := Syn.shift (Syn.shift P)
-  let m₂ := Syn.shift (Syn.shift m)
-  let M₂ := Syn.shift (Syn.shift M)
-  let N₂ := Syn.shift (Syn.shift N)
-  let Δ := lt (var 0) N₂ :: lt (var 1) P₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hm₂ : Δ ⊢[PRAAx] le m₂ M₂ := by
-    simpa only [Δ, m₂, M₂, Fm.shift, List.map_map, Function.comp_apply, subst_le, Syn.shift] using
-      hm.shift.shift.wk.wk
-  have hz₂ : Δ ⊢[PRAAx] zeroRowsFrom W₂ m₂ M₂ N₂ := by
-    simpa only [Δ, W₂, m₂, M₂, N₂, Fm.shift, List.map_map, Function.comp_apply,
-      subst_zeroRowsFrom, Syn.shift] using hz.shift.shift.wk.wk
-  have hcut : Δ ⊢[PRAAx] scalarDot (matrix U₂ P₂ M₂) (matrix W₂ M₂ N₂) M₂ (var 1) (var 0) ≐
-      scalarDot (matrix U₂ P₂ M₂) (matrix W₂ M₂ N₂) m₂ (var 1) (var 0) := by
-    refine qsum_cut_at scalarBody m₂ M₂ (scalarData (matrix U₂ P₂ M₂) (matrix W₂ M₂ N₂) (var 1) (var 0)) hm₂ ?_
-    refine .allI (.impI (.impI ?_))
-    let Δ' := le (Syn.shift m₂) (var 0) :: lt (var 0) (Syn.shift M₂) :: Δ.map Fm.shift
-    have hj' : Δ' ⊢[PRAAx] lt (Syn.shift (var 0)) (Syn.shift N₂) := by
-      simpa only [Δ', Fm.shift, subst_lt, Syn.shift] using (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) N₂).shift.wk.wk
-    have hz₂' : Δ' ⊢[PRAAx] zeroRowsFrom (Syn.shift W₂) (Syn.shift m₂) (Syn.shift M₂) (Syn.shift N₂) := by
-      simpa only [Δ', Fm.shift, subst_zeroRowsFrom, Syn.shift] using hz₂.shift.wk.wk
-    have hzW : Δ' ⊢[PRAAx] rationalEq (cell (Syn.shift W₂) (var 0) (Syn.shift (var 0))) scalarZero :=
-      zeroRowsFrom_at hz₂' Prf.hyp1 Prf.hyp0 hj'
-    have hWk : Δ' ⊢[PRAAx] cell (Syn.shift (matrix W₂ M₂ N₂)) (var 0) (Syn.shift (var 0)) ≐ qzero := by
-      have hml := matrix_lookup (Γ := Δ') (Syn.shift W₂) (Syn.shift M₂) (Syn.shift N₂)
-        (var 0) (Syn.shift (var 0)) Prf.hyp1 hj'
-      have hres := hml.eqTrans ((embed_equal _ _ hzW).eqTrans embed_zero)
-      simpa only [Syn.shift, subst_matrix] using hres
-    have hbody := scalar_body_at (Γ := Δ') (Syn.shift (matrix U₂ P₂ M₂)) (Syn.shift (matrix W₂ M₂ N₂))
-      (Syn.shift (var 1)) (Syn.shift (var 0)) (var 0)
-    have hres := hbody.eqTrans ((qmul_congr (.eqRefl _) hWk).eqTrans (qmul_zero_right _))
-    simpa only [Δ', Syn.shift, subst_scalarData, subst_matrix] using hres
-  have hcongr : Δ ⊢[PRAAx] scalarDot (matrix U₂ P₂ M₂) (matrix W₂ M₂ N₂) m₂ (var 1) (var 0) ≐
-      scalarDot (matrix (subMat U₂ zero zero P₂ m₂) P₂ m₂)
-        (matrix (subMat W₂ zero zero m₂ N₂) m₂ N₂) m₂ (var 1) (var 0) := by
-    refine GaussianRationalFiniteSum.sum_congr_bounded scalarBody scalarBody m₂
-      (scalarData (matrix U₂ P₂ M₂) (matrix W₂ M₂ N₂) (var 1) (var 0))
-      (scalarData (matrix (subMat U₂ zero zero P₂ m₂) P₂ m₂)
-        (matrix (subMat W₂ zero zero m₂ N₂) m₂ N₂) (var 1) (var 0)) (.allI (.impI ?_))
-    let Δ' := lt (var 0) (Syn.shift m₂) :: Δ.map Fm.shift
-    have hi' : Δ' ⊢[PRAAx] lt (Syn.shift (var 1)) (Syn.shift P₂) := by
-      simpa only [Δ', Fm.shift, subst_lt, Syn.shift] using (Prf.hyp1 : Δ ⊢[PRAAx] lt (var 1) P₂).shift.wk
-    have hj' : Δ' ⊢[PRAAx] lt (Syn.shift (var 0)) (Syn.shift N₂) := by
-      simpa only [Δ', Fm.shift, subst_lt, Syn.shift] using (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) N₂).shift.wk
-    have hm₂' : Δ' ⊢[PRAAx] le (Syn.shift m₂) (Syn.shift M₂) := by
-      simpa only [Δ', Fm.shift, subst_le, Syn.shift] using hm₂.shift.wk
-    have hkM : Δ' ⊢[PRAAx] lt (var 0) (Syn.shift M₂) := lt_of_lt_of_le Prf.hyp0 hm₂'
-    have hUk : Δ' ⊢[PRAAx] cell (Syn.shift (matrix U₂ P₂ M₂)) (Syn.shift (var 1)) (var 0) ≐
-        cell (Syn.shift (matrix (subMat U₂ zero zero P₂ m₂) P₂ m₂)) (Syn.shift (var 1)) (var 0) := by
-      have hLcell := matrix_lookup (Γ := Δ') (Syn.shift U₂) (Syn.shift P₂) (Syn.shift M₂)
-        (Syn.shift (var 1)) (var 0) hi' hkM
-      have hsub : Δ' ⊢[PRAAx] cell (Syn.shift U₂) (Syn.shift (var 1)) (var 0) ≐
-          cell (Syn.shift (subMat U₂ zero zero P₂ m₂)) (Syn.shift (var 1)) (var 0) := by
-        simpa only [Syn.shift, subst_subMat, ConciseIPRA.PTm.subst_zero] using
-          (subMat_zero_at (Γ := Δ') (Syn.shift U₂) (Syn.shift P₂) (Syn.shift m₂)
-            (Syn.shift (var 1)) (var 0) hi' Prf.hyp0).eqSymm
-      have hRcell := matrix_lookup (Γ := Δ') (Syn.shift (subMat U₂ zero zero P₂ m₂))
-        (Syn.shift P₂) (Syn.shift m₂) (Syn.shift (var 1)) (var 0) hi' Prf.hyp0
-      have hres := hLcell.eqTrans ((embed_congr hsub).eqTrans hRcell.eqSymm)
-      simpa only [Syn.shift, subst_matrix] using hres
-    have hWk : Δ' ⊢[PRAAx] cell (Syn.shift (matrix W₂ M₂ N₂)) (var 0) (Syn.shift (var 0)) ≐
-        cell (Syn.shift (matrix (subMat W₂ zero zero m₂ N₂) m₂ N₂)) (var 0) (Syn.shift (var 0)) := by
-      have hLcell := matrix_lookup (Γ := Δ') (Syn.shift W₂) (Syn.shift M₂) (Syn.shift N₂)
-        (var 0) (Syn.shift (var 0)) hkM hj'
-      have hsub : Δ' ⊢[PRAAx] cell (Syn.shift W₂) (var 0) (Syn.shift (var 0)) ≐
-          cell (Syn.shift (subMat W₂ zero zero m₂ N₂)) (var 0) (Syn.shift (var 0)) := by
-        simpa only [Syn.shift, subst_subMat, ConciseIPRA.PTm.subst_zero] using
-          (subMat_zero_at (Γ := Δ') (Syn.shift W₂) (Syn.shift m₂) (Syn.shift N₂)
-            (var 0) (Syn.shift (var 0)) Prf.hyp0 hj').eqSymm
-      have hRcell := matrix_lookup (Γ := Δ') (Syn.shift (subMat W₂ zero zero m₂ N₂))
-        (Syn.shift m₂) (Syn.shift N₂) (var 0) (Syn.shift (var 0)) Prf.hyp0 hj'
-      have hres := hLcell.eqTrans ((embed_congr hsub).eqTrans hRcell.eqSymm)
-      simpa only [Syn.shift, subst_matrix] using hres
-    have hL := scalar_body_at (Γ := Δ') (Syn.shift (matrix U₂ P₂ M₂)) (Syn.shift (matrix W₂ M₂ N₂))
-      (Syn.shift (var 1)) (Syn.shift (var 0)) (var 0)
-    have hR := scalar_body_at (Γ := Δ') (Syn.shift (matrix (subMat U₂ zero zero P₂ m₂) P₂ m₂))
-      (Syn.shift (matrix (subMat W₂ zero zero m₂ N₂) m₂ N₂)) (Syn.shift (var 1)) (Syn.shift (var 0)) (var 0)
-    have hres := hL.eqTrans ((qmul_congr hUk hWk).eqTrans hR.eqSymm)
-    simpa only [Δ', Syn.shift, subst_scalarData, subst_matrix] using hres
-  have hLcell := matMul_cell_embedding (Γ := Δ) U₂ W₂ P₂ M₂ N₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0
-  have hRcell := matMul_cell_embedding (Γ := Δ) (subMat U₂ zero zero P₂ m₂) (subMat W₂ zero zero m₂ N₂)
-    P₂ m₂ N₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0
-  have heq := (embed_eq_iff _ _).iffMp ((hLcell.eqTrans (hcut.eqTrans hcongr)).eqTrans hRcell.eqSymm)
-  simpa only [Δ, U₂, W₂, P₂, m₂, M₂, N₂, Syn.shift, subst_matMul, subst_subMat,
-    ConciseIPRA.PTm.subst_zero] using heq
+  unfold matEq matEqRow
+  ipra_enter [hi, hj] with [hm, hz] using
+    [subst_cell, subst_rationalEq, subst_matMul, subst_subMat, subst_zeroRowsFrom]
+  refine matMul_cell_prefix hi hj hi hj hm ?_ ?_
+  · ipra_enter [hk, hmk] with [hz, hj] using
+      [subst_cell, subst_zeroRowsFrom, subst_multiply, RationalGaussianEmbedding.subst_scalarZero]
+    exact RationalDivision.multiply_eq_zero_right (zeroRowsFrom_at hz hk hmk hj)
+  · ipra_enter [hk] with [hi, hj] using [subst_cell, subst_subMat, subst_multiply]
+    exact multiply_congr (subMat_zero_at _ _ _ _ _ hi hk).eqSymm (subMat_zero_at _ _ _ _ _ hk hj).eqSymm
 
 theorem matMul_hcat_right (A Y Z M K u c : PTm n) :
     Γ ⊢[PRAAx] matEq (matMul A (hcatMat Y Z K u c) M K (u + c))
       (hcatMat (matMul A Y M K u) (matMul A Z M K c) M u c) M (u + c) := by
-  refine matEq_intro _ _ _ _ ?_
-  let A₂ := Syn.shift (Syn.shift A)
-  let Y₂ := Syn.shift (Syn.shift Y)
-  let Z₂ := Syn.shift (Syn.shift Z)
-  let M₂ := Syn.shift (Syn.shift M)
-  let K₂ := Syn.shift (Syn.shift K)
-  let u₂ := Syn.shift (Syn.shift u)
-  let c₂ := Syn.shift (Syn.shift c)
-  let Δ := lt (var 0) (u₂ + c₂) :: lt (var 1) M₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  refine .orE (lt_or_le (var 0) u₂) ?_ ?_
-  · let Δl := lt (var 0) u₂ :: Δ
-    have hYcols : Δl ⊢[PRAAx] .all (lt (var 0) (Syn.shift K₂) ⟶
-        cell (Syn.shift (matrix (hcatMat Y₂ Z₂ K₂ u₂ c₂) K₂ (u₂ + c₂))) (var 0) (Syn.shift (var 0)) ≐
-        cell (Syn.shift (matrix Y₂ K₂ u₂)) (var 0) (Syn.shift (var 0))) := by
-      refine .allI (.impI ?_)
-      let Δ' := lt (var 0) (Syn.shift K₂) :: Δl.map Fm.shift
-      have hk : Δ' ⊢[PRAAx] lt (var 0) (Syn.shift K₂) := Prf.hyp0
-      have hj : Δ' ⊢[PRAAx] lt (Syn.shift (var 0)) (Syn.shift u₂) := by
-        simpa only [Δ', Fm.shift, subst_lt, Syn.shift] using (Prf.hyp0 : Δl ⊢[PRAAx] _).shift.wk
-      have hjSum : Δ' ⊢[PRAAx] lt (Syn.shift (var 0)) (Syn.shift (u₂ + c₂)) := by
-        simpa only [Δ', Fm.shift, subst_lt, Syn.shift] using (Prf.hyp0.wk : Δl ⊢[PRAAx] lt (var 0) (u₂ + c₂)).shift.wk
-      have hLcell := matrix_lookup (Γ := Δ') (Syn.shift (hcatMat Y₂ Z₂ K₂ u₂ c₂)) (Syn.shift K₂)
-        (Syn.shift (u₂ + c₂)) (var 0) (Syn.shift (var 0)) hk hjSum
-      have hc : Δ' ⊢[PRAAx] cell (Syn.shift (hcatMat Y₂ Z₂ K₂ u₂ c₂)) (var 0) (Syn.shift (var 0)) ≐
-          cell (Syn.shift Y₂) (var 0) (Syn.shift (var 0)) := by
-        simpa only [Syn.shift, subst_hcatMat, PTm.subst_add] using
-          hcatMat_left (Syn.shift Y₂) (Syn.shift Z₂) (Syn.shift K₂) (Syn.shift u₂) (Syn.shift c₂)
-            (var 0) (Syn.shift (var 0)) hk hj
-      have hRcell := matrix_lookup (Γ := Δ') (Syn.shift Y₂) (Syn.shift K₂) (Syn.shift u₂)
-        (var 0) (Syn.shift (var 0)) hk hj
-      have hres := hLcell.eqTrans ((embed_congr hc).eqTrans hRcell.eqSymm)
-      simpa only [Δ', Syn.shift, subst_matrix] using hres
-    have hArefl : Δl ⊢[PRAAx] .all (lt (var 0) (Syn.shift K₂) ⟶
-        cell (Syn.shift (matrix A₂ M₂ K₂)) (Syn.shift (var 1)) (var 0) ≐
-        cell (Syn.shift (matrix A₂ M₂ K₂)) (Syn.shift (var 1)) (var 0)) :=
-      .allI (.impI (.eqRefl _))
-    have hdot := RationalMatrixAlgebra.scalar_dot_congr_cells
-      (matrix A₂ M₂ K₂) (matrix A₂ M₂ K₂) (matrix (hcatMat Y₂ Z₂ K₂ u₂ c₂) K₂ (u₂ + c₂))
-      (matrix Y₂ K₂ u₂) K₂ (var 1) (var 0) hArefl hYcols
-    have hL := matMul_cell_embedding (Γ := Δl) A₂ (hcatMat Y₂ Z₂ K₂ u₂ c₂) M₂ K₂ (u₂ + c₂)
-      (var 1) (var 0) Prf.hyp1.wk Prf.hyp0.wk
-    have hR := (embed_congr (hcatMat_left (Γ := Δl) (matMul A₂ Y₂ M₂ K₂ u₂) (matMul A₂ Z₂ M₂ K₂ c₂)
-      M₂ u₂ c₂ (var 1) (var 0) Prf.hyp1.wk Prf.hyp0)).eqTrans
-      (matMul_cell_embedding (Γ := Δl) A₂ Y₂ M₂ K₂ u₂ (var 1) (var 0) Prf.hyp1.wk Prf.hyp0)
-    have heq := (embed_eq_iff _ _).iffMp ((hL.eqTrans hdot).eqTrans hR.eqSymm)
-    simpa only [Δl, Δ, A₂, Y₂, Z₂, M₂, K₂, u₂, c₂, Syn.shift, subst_matMul, subst_hcatMat,
-      PTm.subst_add] using heq
-  · let Δr := le u₂ (var 0) :: Δ
-    have hjc : Δr ⊢[PRAAx] lt (PTm.monus (var 0) u₂) c₂ :=
-      Order.monus_lt_of_le_of_lt_add (Prf.hyp0 : Δr ⊢[PRAAx] _) (Prf.hyp0.wk : Δr ⊢[PRAAx] _)
-    have hZcols : Δr ⊢[PRAAx] .all (lt (var 0) (Syn.shift K₂) ⟶
-        cell (Syn.shift (matrix (hcatMat Y₂ Z₂ K₂ u₂ c₂) K₂ (u₂ + c₂))) (var 0) (Syn.shift (var 0)) ≐
-        cell (Syn.shift (matrix Z₂ K₂ c₂)) (var 0) (Syn.shift (PTm.monus (var 0) u₂))) := by
-      refine .allI (.impI ?_)
-      let Δ' := lt (var 0) (Syn.shift K₂) :: Δr.map Fm.shift
-      have hk : Δ' ⊢[PRAAx] lt (var 0) (Syn.shift K₂) := Prf.hyp0
-      have huj : Δ' ⊢[PRAAx] le (Syn.shift u₂) (Syn.shift (var 0)) := by
-        simpa only [Δ', Fm.shift, subst_le, Syn.shift] using (Prf.hyp0 : Δr ⊢[PRAAx] _).shift.wk
-      have hjSum : Δ' ⊢[PRAAx] lt (Syn.shift (var 0)) (Syn.shift (u₂ + c₂)) := by
-        simpa only [Δ', Fm.shift, subst_lt, Syn.shift] using (Prf.hyp0.wk : Δr ⊢[PRAAx] lt (var 0) (u₂ + c₂)).shift.wk
-      have hjc' : Δ' ⊢[PRAAx] lt (Syn.shift (PTm.monus (var 0) u₂)) (Syn.shift c₂) := by
-        simpa only [Δ', Fm.shift, subst_lt, PTm.subst_monus, Syn.shift] using hjc.shift.wk
-      have hLcell := matrix_lookup (Γ := Δ') (Syn.shift (hcatMat Y₂ Z₂ K₂ u₂ c₂)) (Syn.shift K₂)
-        (Syn.shift (u₂ + c₂)) (var 0) (Syn.shift (var 0)) hk hjSum
-      have hc : Δ' ⊢[PRAAx] cell (Syn.shift (hcatMat Y₂ Z₂ K₂ u₂ c₂)) (var 0) (Syn.shift (var 0)) ≐
-          cell (Syn.shift Z₂) (var 0) (Syn.shift (PTm.monus (var 0) u₂)) := by
-        have hbr := hcatMat_right (Γ := Δ') (Syn.shift Y₂) (Syn.shift Z₂) (Syn.shift K₂) (Syn.shift u₂)
-          (Syn.shift c₂) (var 0) (Syn.shift (var 0)) hk huj
-          (by simpa only [Syn.shift, PTm.subst_add] using hjSum)
-        simpa only [Δ', Syn.shift, subst_hcatMat, PTm.subst_add, PTm.subst_monus] using hbr
-      have hRcell := matrix_lookup (Γ := Δ') (Syn.shift Z₂) (Syn.shift K₂) (Syn.shift c₂)
-        (var 0) (Syn.shift (PTm.monus (var 0) u₂)) hk hjc'
-      have hres := hLcell.eqTrans ((embed_congr hc).eqTrans hRcell.eqSymm)
-      simpa only [Δ', Syn.shift, subst_matrix] using hres
-    have hdot : Δr ⊢[PRAAx] scalarDot (matrix A₂ M₂ K₂)
-        (matrix (hcatMat Y₂ Z₂ K₂ u₂ c₂) K₂ (u₂ + c₂)) K₂ (var 1) (var 0) ≐
-        scalarDot (matrix A₂ M₂ K₂) (matrix Z₂ K₂ c₂) K₂ (var 1) (PTm.monus (var 0) u₂) := by
-      refine GaussianRationalFiniteSum.sum_congr_bounded scalarBody scalarBody K₂
-        (scalarData (matrix A₂ M₂ K₂) (matrix (hcatMat Y₂ Z₂ K₂ u₂ c₂) K₂ (u₂ + c₂)) (var 1) (var 0))
-        (scalarData (matrix A₂ M₂ K₂) (matrix Z₂ K₂ c₂) (var 1) (PTm.monus (var 0) u₂))
-        (.allI (.impI ?_))
-      let Δ' := lt (var 0) (Syn.shift K₂) :: Δr.map Fm.shift
-      have hZk : Δ' ⊢[PRAAx] cell (Syn.shift (matrix (hcatMat Y₂ Z₂ K₂ u₂ c₂) K₂ (u₂ + c₂)))
-          (var 0) (Syn.shift (var 0)) ≐
-          cell (Syn.shift (matrix Z₂ K₂ c₂)) (var 0) (Syn.shift (PTm.monus (var 0) u₂)) :=
-        Prf.impE hZcols.allOpen.wk (Prf.hyp0 : Δ' ⊢[PRAAx] _)
-      have hLbody := scalar_body_at (Γ := Δ') (Syn.shift (matrix A₂ M₂ K₂))
-        (Syn.shift (matrix (hcatMat Y₂ Z₂ K₂ u₂ c₂) K₂ (u₂ + c₂))) (Syn.shift (var 1)) (Syn.shift (var 0)) (var 0)
-      have hRbody := scalar_body_at (Γ := Δ') (Syn.shift (matrix A₂ M₂ K₂))
-        (Syn.shift (matrix Z₂ K₂ c₂)) (Syn.shift (var 1)) (Syn.shift (PTm.monus (var 0) u₂)) (var 0)
-      have hres := hLbody.eqTrans ((qmul_congr (.eqRefl _) hZk).eqTrans hRbody.eqSymm)
-      simpa only [Δ', Syn.shift, subst_scalarData] using hres
-    have hL := matMul_cell_embedding (Γ := Δr) A₂ (hcatMat Y₂ Z₂ K₂ u₂ c₂) M₂ K₂ (u₂ + c₂)
-      (var 1) (var 0) Prf.hyp1.wk Prf.hyp0.wk
-    have hR := (embed_congr (hcatMat_right (Γ := Δr) (matMul A₂ Y₂ M₂ K₂ u₂) (matMul A₂ Z₂ M₂ K₂ c₂)
-      M₂ u₂ c₂ (var 1) (var 0) Prf.hyp1.wk Prf.hyp0 Prf.hyp0.wk)).eqTrans
-      (matMul_cell_embedding (Γ := Δr) A₂ Z₂ M₂ K₂ c₂ (var 1) (PTm.monus (var 0) u₂) Prf.hyp1.wk hjc)
-    have heq := (embed_eq_iff _ _).iffMp ((hL.eqTrans hdot).eqTrans hR.eqSymm)
-    simpa only [Δr, Δ, A₂, Y₂, Z₂, M₂, K₂, u₂, c₂, Syn.shift, subst_matMul, subst_hcatMat,
-      PTm.subst_add] using heq
+  unfold matEq matEqRow
+  ipra_enter [hi, hj] using [subst_cell, subst_rationalEq, subst_hcatMat, subst_matMul]
+  ipra_scope [_, j] _ _ shifting [u]
+  ipra_cases (lt_or_le j u') as [leftCol, rightCol] with [hi, hj]
+  · refine rationalEq_of_eq (Prf.eqTrans ?_ (hcatMat_left _ _ _ _ _ _ _ hi leftCol).eqSymm)
+    refine matMul_cell_ext hi hj hi leftCol ?_
+    ipra_enter [hk] with [leftCol] using [subst_cell, subst_hcatMat, subst_multiply]
+    exact multiply_congr (.eqRefl _) (hcatMat_left _ _ _ _ _ _ _ hk leftCol)
+  · refine rationalEq_of_eq (Prf.eqTrans ?_ (hcatMat_right _ _ _ _ _ _ _ hi rightCol hj).eqSymm)
+    refine matMul_cell_ext hi hj hi (Order.monus_lt_of_le_of_lt_add rightCol hj) ?_
+    ipra_enter [hk] with [hj, rightCol] using [subst_cell, subst_hcatMat, subst_multiply]
+    exact multiply_congr (.eqRefl _) (hcatMat_right _ _ _ _ _ _ _ hk rightCol hj)
 
 theorem matMul_hcat_blockDiag (Y Z U V M u c : PTm n) :
     Γ ⊢[PRAAx] matEq (matMul (hcatMat Y Z M u c) (blockDiagMat U V u c) M (u + c) (u + c))
       (hcatMat (matMul Y U M u u) (matMul Z V M c c) M u c) M (u + c) := by
-  refine matEq_intro _ _ _ _ ?_
-  let Y₂ := Syn.shift (Syn.shift Y)
-  let Z₂ := Syn.shift (Syn.shift Z)
-  let U₂ := Syn.shift (Syn.shift U)
-  let V₂ := Syn.shift (Syn.shift V)
-  let M₂ := Syn.shift (Syn.shift M)
-  let u₂ := Syn.shift (Syn.shift u)
-  let c₂ := Syn.shift (Syn.shift c)
-  let Δ := lt (var 0) (u₂ + c₂) :: lt (var 1) M₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  refine .orE (lt_or_le (var 0) u₂) ?_ ?_
-  · let Δl := lt (var 0) u₂ :: Δ
-    let Pmat := hcatMat Y₂ Z₂ M₂ u₂ c₂
-    let Qmat := blockDiagMat U₂ V₂ u₂ c₂
-    have hcut : Δl ⊢[PRAAx] scalarDot (matrix Pmat M₂ (u₂ + c₂))
-        (matrix Qmat (u₂ + c₂) (u₂ + c₂)) (u₂ + c₂) (var 1) (var 0) ≐
-        scalarDot (matrix Pmat M₂ (u₂ + c₂)) (matrix Qmat (u₂ + c₂) (u₂ + c₂)) u₂ (var 1) (var 0) := by
-      refine qsum_cut_at scalarBody u₂ (u₂ + c₂)
-        (scalarData (matrix Pmat M₂ (u₂ + c₂)) (matrix Qmat (u₂ + c₂) (u₂ + c₂)) (var 1) (var 0))
-        (le_add_right u₂ c₂) ?_
-      refine .allI (.impI (.impI ?_))
-      let Δ' := le (Syn.shift u₂) (var 0) :: lt (var 0) (Syn.shift (u₂ + c₂)) :: Δl.map Fm.shift
-      have hj' : Δ' ⊢[PRAAx] lt (Syn.shift (var 0)) (Syn.shift u₂) := by
-        simpa only [Δ', Fm.shift, subst_lt, Syn.shift] using (Prf.hyp0 : Δl ⊢[PRAAx] _).shift.wk.wk
-      have hjSum' : Δ' ⊢[PRAAx] lt (Syn.shift (var 0)) (Syn.shift (u₂ + c₂)) :=
-        lt_of_lt_of_le hj' (by simpa only [Syn.shift, PTm.subst_add] using le_add_right (Syn.shift u₂) (Syn.shift c₂))
-      have hBL : Δ' ⊢[PRAAx] cell (Syn.shift Qmat) (var 0) (Syn.shift (var 0)) ≐ scalarZero := by
-        have hkAdd : Δ' ⊢[PRAAx] lt (var 0) (Syn.shift u₂ + Syn.shift c₂) :=
-          lt_congr (.eqRefl _) (by simp only [Syn.shift, PTm.subst_add]; exact .eqRefl _)
-            (Prf.hyp1 : Δ' ⊢[PRAAx] lt (var 0) (Syn.shift (u₂ + c₂)))
-        simpa only [Δ', Qmat, Syn.shift, subst_blockDiagMat] using
-          blockDiagMat_bl (Γ := Δ') (Syn.shift U₂) (Syn.shift V₂) (Syn.shift u₂) (Syn.shift c₂)
-            (var 0) (Syn.shift (var 0)) Prf.hyp0 hkAdd hj'
-      have hQ0 : Δ' ⊢[PRAAx] cell (Syn.shift (matrix Qmat (u₂ + c₂) (u₂ + c₂)))
-          (var 0) (Syn.shift (var 0)) ≐ qzero := by
-        have hml := matrix_lookup (Γ := Δ') (Syn.shift Qmat) (Syn.shift (u₂ + c₂))
-          (Syn.shift (u₂ + c₂)) (var 0) (Syn.shift (var 0)) Prf.hyp1 hjSum'
-        have hres := hml.eqTrans ((embed_congr hBL).eqTrans embed_zero)
-        simpa only [Δ', Syn.shift, subst_matrix] using hres
-      have hbody := scalar_body_at (Γ := Δ') (Syn.shift (matrix Pmat M₂ (u₂ + c₂)))
-        (Syn.shift (matrix Qmat (u₂ + c₂) (u₂ + c₂))) (Syn.shift (var 1)) (Syn.shift (var 0)) (var 0)
-      have hres := hbody.eqTrans ((qmul_congr (.eqRefl _) hQ0).eqTrans (qmul_zero_right _))
-      simpa only [Δ', Syn.shift, subst_scalarData, subst_matrix] using hres
-    have hcongr : Δl ⊢[PRAAx] scalarDot (matrix Pmat M₂ (u₂ + c₂))
-        (matrix Qmat (u₂ + c₂) (u₂ + c₂)) u₂ (var 1) (var 0) ≐
-        scalarDot (matrix Y₂ M₂ u₂) (matrix U₂ u₂ u₂) u₂ (var 1) (var 0) := by
-      refine GaussianRationalFiniteSum.sum_congr_bounded scalarBody scalarBody u₂
-        (scalarData (matrix Pmat M₂ (u₂ + c₂)) (matrix Qmat (u₂ + c₂) (u₂ + c₂)) (var 1) (var 0))
-        (scalarData (matrix Y₂ M₂ u₂) (matrix U₂ u₂ u₂) (var 1) (var 0)) (.allI (.impI ?_))
-      let Δ' := lt (var 0) (Syn.shift u₂) :: Δl.map Fm.shift
-      have hi' : Δ' ⊢[PRAAx] lt (Syn.shift (var 1)) (Syn.shift M₂) := by
-        simpa only [Δ', Fm.shift, subst_lt, Syn.shift] using (Prf.hyp1.wk : Δl ⊢[PRAAx] _).shift.wk
-      have hj' : Δ' ⊢[PRAAx] lt (Syn.shift (var 0)) (Syn.shift u₂) := by
-        simpa only [Δ', Fm.shift, subst_lt, Syn.shift] using (Prf.hyp0 : Δl ⊢[PRAAx] _).shift.wk
-      have hkSum : Δ' ⊢[PRAAx] lt (var 0) (Syn.shift (u₂ + c₂)) :=
-        lt_of_lt_of_le Prf.hyp0 (by simpa only [Syn.shift, PTm.subst_add] using le_add_right (Syn.shift u₂) (Syn.shift c₂))
-      have hjSum : Δ' ⊢[PRAAx] lt (Syn.shift (var 0)) (Syn.shift (u₂ + c₂)) :=
-        lt_of_lt_of_le hj' (by simpa only [Syn.shift, PTm.subst_add] using le_add_right (Syn.shift u₂) (Syn.shift c₂))
-      have hPk : Δ' ⊢[PRAAx] cell (Syn.shift (matrix Pmat M₂ (u₂ + c₂))) (Syn.shift (var 1)) (var 0) ≐
-          cell (Syn.shift (matrix Y₂ M₂ u₂)) (Syn.shift (var 1)) (var 0) := by
-        have hc : Δ' ⊢[PRAAx] cell (Syn.shift Pmat) (Syn.shift (var 1)) (var 0) ≐
-            cell (Syn.shift Y₂) (Syn.shift (var 1)) (var 0) := by
-          simpa only [Δ', Pmat, Syn.shift, subst_hcatMat, PTm.subst_add] using
-            hcatMat_left (Γ := Δ') (Syn.shift Y₂) (Syn.shift Z₂) (Syn.shift M₂) (Syn.shift u₂) (Syn.shift c₂)
-              (Syn.shift (var 1)) (var 0) hi' Prf.hyp0
-        have hLcell := matrix_lookup (Γ := Δ') (Syn.shift Pmat) (Syn.shift M₂) (Syn.shift (u₂ + c₂))
-          (Syn.shift (var 1)) (var 0) hi' hkSum
-        have hRcell := matrix_lookup (Γ := Δ') (Syn.shift Y₂) (Syn.shift M₂) (Syn.shift u₂)
-          (Syn.shift (var 1)) (var 0) hi' Prf.hyp0
-        have hres := hLcell.eqTrans ((embed_congr hc).eqTrans hRcell.eqSymm)
-        simpa only [Δ', Syn.shift, subst_matrix] using hres
-      have hQk : Δ' ⊢[PRAAx] cell (Syn.shift (matrix Qmat (u₂ + c₂) (u₂ + c₂))) (var 0) (Syn.shift (var 0)) ≐
-          cell (Syn.shift (matrix U₂ u₂ u₂)) (var 0) (Syn.shift (var 0)) := by
-        have hc : Δ' ⊢[PRAAx] cell (Syn.shift Qmat) (var 0) (Syn.shift (var 0)) ≐
-            cell (Syn.shift U₂) (var 0) (Syn.shift (var 0)) := by
-          simpa only [Δ', Qmat, Syn.shift, subst_blockDiagMat] using
-            blockDiagMat_tl (Γ := Δ') (Syn.shift U₂) (Syn.shift V₂) (Syn.shift u₂) (Syn.shift c₂)
-              (var 0) (Syn.shift (var 0)) Prf.hyp0 hj'
-        have hLcell := matrix_lookup (Γ := Δ') (Syn.shift Qmat) (Syn.shift (u₂ + c₂)) (Syn.shift (u₂ + c₂))
-          (var 0) (Syn.shift (var 0)) hkSum hjSum
-        have hRcell := matrix_lookup (Γ := Δ') (Syn.shift U₂) (Syn.shift u₂) (Syn.shift u₂)
-          (var 0) (Syn.shift (var 0)) Prf.hyp0 hj'
-        have hres := hLcell.eqTrans ((embed_congr hc).eqTrans hRcell.eqSymm)
-        simpa only [Δ', Syn.shift, subst_matrix] using hres
-      have hL := scalar_body_at (Γ := Δ') (Syn.shift (matrix Pmat M₂ (u₂ + c₂)))
-        (Syn.shift (matrix Qmat (u₂ + c₂) (u₂ + c₂))) (Syn.shift (var 1)) (Syn.shift (var 0)) (var 0)
-      have hR := scalar_body_at (Γ := Δ') (Syn.shift (matrix Y₂ M₂ u₂))
-        (Syn.shift (matrix U₂ u₂ u₂)) (Syn.shift (var 1)) (Syn.shift (var 0)) (var 0)
-      have hres := hL.eqTrans ((qmul_congr hPk hQk).eqTrans hR.eqSymm)
-      simpa only [Δ', Syn.shift, subst_scalarData, subst_matrix] using hres
-    have hL := matMul_cell_embedding (Γ := Δl) Pmat Qmat M₂ (u₂ + c₂) (u₂ + c₂) (var 1) (var 0)
-      Prf.hyp1.wk Prf.hyp0.wk
-    have hR := (embed_congr (hcatMat_left (Γ := Δl) (matMul Y₂ U₂ M₂ u₂ u₂) (matMul Z₂ V₂ M₂ c₂ c₂)
-      M₂ u₂ c₂ (var 1) (var 0) Prf.hyp1.wk Prf.hyp0)).eqTrans
-      (matMul_cell_embedding (Γ := Δl) Y₂ U₂ M₂ u₂ u₂ (var 1) (var 0) Prf.hyp1.wk Prf.hyp0)
-    have heq := (embed_eq_iff _ _).iffMp ((hL.eqTrans (hcut.eqTrans hcongr)).eqTrans hR.eqSymm)
-    simpa only [Δl, Δ, Pmat, Qmat, Y₂, Z₂, U₂, V₂, M₂, u₂, c₂, Syn.shift, subst_matMul,
-      subst_hcatMat, subst_blockDiagMat, PTm.subst_add] using heq
-  · let Δr := le u₂ (var 0) :: Δ
-    let Pmat := hcatMat Y₂ Z₂ M₂ u₂ c₂
-    let Qmat := blockDiagMat U₂ V₂ u₂ c₂
-    have hjc : Δr ⊢[PRAAx] lt (PTm.monus (var 0) u₂) c₂ :=
-      Order.monus_lt_of_le_of_lt_add (Prf.hyp0 : Δr ⊢[PRAAx] _) (Prf.hyp0.wk : Δr ⊢[PRAAx] _)
-    have hdot : Δr ⊢[PRAAx] scalarDot (matrix Pmat M₂ (u₂ + c₂))
-        (matrix Qmat (u₂ + c₂) (u₂ + c₂)) (u₂ + c₂) (var 1) (var 0) ≐
-        scalarDot (matrix Z₂ M₂ c₂) (matrix V₂ c₂ c₂) c₂ (var 1) (PTm.monus (var 0) u₂) := by
-      refine qsum_shift_eq scalarBody scalarBody u₂ c₂
-        (scalarData (matrix Pmat M₂ (u₂ + c₂)) (matrix Qmat (u₂ + c₂) (u₂ + c₂)) (var 1) (var 0))
-        (scalarData (matrix Z₂ M₂ c₂) (matrix V₂ c₂ c₂) (var 1) (PTm.monus (var 0) u₂)) ?_ ?_
-      · refine .allI (.impI ?_)
-        let Δ' := lt (var 0) (Syn.shift u₂) :: Δr.map Fm.shift
-        have huj' : Δ' ⊢[PRAAx] le (Syn.shift u₂) (Syn.shift (var 0)) := by
-          simpa only [Δ', Fm.shift, subst_le, Syn.shift] using (Prf.hyp0 : Δr ⊢[PRAAx] _).shift.wk
-        have hkSum : Δ' ⊢[PRAAx] lt (var 0) (Syn.shift (u₂ + c₂)) :=
-          lt_of_lt_of_le Prf.hyp0 (by simpa only [Syn.shift, PTm.subst_add] using le_add_right (Syn.shift u₂) (Syn.shift c₂))
-        have hjSum' : Δ' ⊢[PRAAx] lt (Syn.shift (var 0)) (Syn.shift (u₂ + c₂)) := by
-          simpa only [Δ', Fm.shift, subst_lt, Syn.shift] using (Prf.hyp0.wk : Δr ⊢[PRAAx] lt (var 0) (u₂ + c₂)).shift.wk
-        have hTR : Δ' ⊢[PRAAx] cell (Syn.shift Qmat) (var 0) (Syn.shift (var 0)) ≐ scalarZero := by
-          simpa only [Δ', Qmat, Syn.shift, subst_blockDiagMat] using
-            blockDiagMat_tr (Γ := Δ') (Syn.shift U₂) (Syn.shift V₂) (Syn.shift u₂) (Syn.shift c₂)
-              (var 0) (Syn.shift (var 0)) Prf.hyp0 huj'
-              (by simpa only [Syn.shift, PTm.subst_add] using hjSum')
-        have hQ0 : Δ' ⊢[PRAAx] cell (Syn.shift (matrix Qmat (u₂ + c₂) (u₂ + c₂)))
-            (var 0) (Syn.shift (var 0)) ≐ qzero := by
-          have hml := matrix_lookup (Γ := Δ') (Syn.shift Qmat) (Syn.shift (u₂ + c₂))
-            (Syn.shift (u₂ + c₂)) (var 0) (Syn.shift (var 0)) hkSum hjSum'
-          have hres := hml.eqTrans ((embed_congr hTR).eqTrans embed_zero)
-          simpa only [Δ', Syn.shift, subst_matrix] using hres
-        have hbody := scalar_body_at (Γ := Δ') (Syn.shift (matrix Pmat M₂ (u₂ + c₂)))
-          (Syn.shift (matrix Qmat (u₂ + c₂) (u₂ + c₂))) (Syn.shift (var 1)) (Syn.shift (var 0)) (var 0)
-        have hres := hbody.eqTrans ((qmul_congr (.eqRefl _) hQ0).eqTrans (qmul_zero_right _))
-        simpa only [Δ', Syn.shift, subst_scalarData, subst_matrix] using hres
-      · refine .allI (.impI ?_)
-        let Δ' := lt (var 0) (Syn.shift c₂) :: Δr.map Fm.shift
-        let idx := Syn.shift u₂ + var 0
-        have hi' : Δ' ⊢[PRAAx] lt (Syn.shift (var 1)) (Syn.shift M₂) := by
-          simpa only [Δ', Fm.shift, subst_lt, Syn.shift] using (Prf.hyp1.wk : Δr ⊢[PRAAx] _).shift.wk
-        have huj' : Δ' ⊢[PRAAx] le (Syn.shift u₂) (Syn.shift (var 0)) := by
-          simpa only [Δ', Fm.shift, subst_le, Syn.shift] using (Prf.hyp0 : Δr ⊢[PRAAx] _).shift.wk
-        have hjSum' : Δ' ⊢[PRAAx] lt (Syn.shift (var 0)) (Syn.shift (u₂ + c₂)) := by
-          simpa only [Δ', Fm.shift, subst_lt, Syn.shift] using (Prf.hyp0.wk : Δr ⊢[PRAAx] lt (var 0) (u₂ + c₂)).shift.wk
-        have hjc' : Δ' ⊢[PRAAx] lt (Syn.shift (PTm.monus (var 0) u₂)) (Syn.shift c₂) := by
-          simpa only [Δ', Fm.shift, subst_lt, PTm.subst_monus, Syn.shift] using hjc.shift.wk
-        have hleIdx : Δ' ⊢[PRAAx] le (Syn.shift u₂) idx := le_add_right _ _
-        have hltIdx : Δ' ⊢[PRAAx] lt idx (Syn.shift (u₂ + c₂)) := by
-          have h1 : Δ' ⊢[PRAAx] lt idx (Syn.shift u₂ + Syn.shift c₂) :=
-            le_congr (add_succ (Syn.shift u₂) (var 0)) (.eqRefl _) (LeanProofs.IPRA.add_le_add_left _ Prf.hyp0)
-          simpa only [Syn.shift, PTm.subst_add] using h1
-        have hmon : Δ' ⊢[PRAAx] PTm.monus idx (Syn.shift u₂) ≐ var 0 := add_monus' (var 0) (Syn.shift u₂)
-        have hPk : Δ' ⊢[PRAAx] cell (Syn.shift (matrix Pmat M₂ (u₂ + c₂))) (Syn.shift (var 1)) idx ≐
-            cell (Syn.shift (matrix Z₂ M₂ c₂)) (Syn.shift (var 1)) (var 0) := by
-          have hc : Δ' ⊢[PRAAx] cell (Syn.shift Pmat) (Syn.shift (var 1)) idx ≐
-              cell (Syn.shift Z₂) (Syn.shift (var 1)) (var 0) := by
-            have hbr := hcatMat_right (Γ := Δ') (Syn.shift Y₂) (Syn.shift Z₂) (Syn.shift M₂) (Syn.shift u₂)
-              (Syn.shift c₂) (Syn.shift (var 1)) idx hi' hleIdx (by simpa only [Syn.shift, PTm.subst_add] using hltIdx)
-            have hbr' : Δ' ⊢[PRAAx] cell (Syn.shift Pmat) (Syn.shift (var 1)) idx ≐
-                cell (Syn.shift Z₂) (Syn.shift (var 1)) (PTm.monus idx (Syn.shift u₂)) := by
-              simpa only [Pmat, Syn.shift, subst_hcatMat, PTm.subst_add] using hbr
-            exact hbr'.eqTrans (cell_congr (.eqRefl _) (.eqRefl _) hmon)
-          have hLcell := matrix_lookup (Γ := Δ') (Syn.shift Pmat) (Syn.shift M₂) (Syn.shift (u₂ + c₂))
-            (Syn.shift (var 1)) idx hi' hltIdx
-          have hRcell := matrix_lookup (Γ := Δ') (Syn.shift Z₂) (Syn.shift M₂) (Syn.shift c₂)
-            (Syn.shift (var 1)) (var 0) hi' Prf.hyp0
-          have hres := hLcell.eqTrans ((embed_congr hc).eqTrans hRcell.eqSymm)
-          simpa only [Δ', Syn.shift, subst_matrix] using hres
-        have hQk : Δ' ⊢[PRAAx] cell (Syn.shift (matrix Qmat (u₂ + c₂) (u₂ + c₂))) idx (Syn.shift (var 0)) ≐
-            cell (Syn.shift (matrix V₂ c₂ c₂)) (var 0) (Syn.shift (PTm.monus (var 0) u₂)) := by
-          have hc : Δ' ⊢[PRAAx] cell (Syn.shift Qmat) idx (Syn.shift (var 0)) ≐
-              cell (Syn.shift V₂) (var 0) (Syn.shift (PTm.monus (var 0) u₂)) := by
-            have hbr := blockDiagMat_br (Γ := Δ') (Syn.shift U₂) (Syn.shift V₂) (Syn.shift u₂) (Syn.shift c₂)
-              idx (Syn.shift (var 0)) hleIdx (by simpa only [Syn.shift, PTm.subst_add] using hltIdx)
-              huj' (by simpa only [Syn.shift, PTm.subst_add] using hjSum')
-            have hbr' : Δ' ⊢[PRAAx] cell (Syn.shift Qmat) idx (Syn.shift (var 0)) ≐
-                cell (Syn.shift V₂) (PTm.monus idx (Syn.shift u₂))
-                  (PTm.monus (Syn.shift (var 0)) (Syn.shift u₂)) := by
-              simpa only [Qmat, Syn.shift, subst_blockDiagMat] using hbr
-            exact hbr'.eqTrans (cell_congr (.eqRefl _) hmon
-              (by simp only [Syn.shift, PTm.subst_monus]; exact .eqRefl _))
-          have hLcell := matrix_lookup (Γ := Δ') (Syn.shift Qmat) (Syn.shift (u₂ + c₂))
-            (Syn.shift (u₂ + c₂)) idx (Syn.shift (var 0)) hltIdx hjSum'
-          have hRcell := matrix_lookup (Γ := Δ') (Syn.shift V₂) (Syn.shift c₂) (Syn.shift c₂)
-            (var 0) (Syn.shift (PTm.monus (var 0) u₂)) Prf.hyp0 hjc'
-          have hres := hLcell.eqTrans ((embed_congr hc).eqTrans hRcell.eqSymm)
-          simpa only [Δ', Syn.shift, subst_matrix] using hres
-        have hL := scalar_body_at (Γ := Δ') (Syn.shift (matrix Pmat M₂ (u₂ + c₂)))
-          (Syn.shift (matrix Qmat (u₂ + c₂) (u₂ + c₂))) (Syn.shift (var 1)) (Syn.shift (var 0)) idx
-        have hR := scalar_body_at (Γ := Δ') (Syn.shift (matrix Z₂ M₂ c₂))
-          (Syn.shift (matrix V₂ c₂ c₂)) (Syn.shift (var 1)) (Syn.shift (PTm.monus (var 0) u₂)) (var 0)
-        have hres := hL.eqTrans ((qmul_congr hPk hQk).eqTrans hR.eqSymm)
-        simpa only [Δ', idx, Syn.shift, subst_scalarData, subst_matrix] using hres
-    have hL := matMul_cell_embedding (Γ := Δr) Pmat Qmat M₂ (u₂ + c₂) (u₂ + c₂) (var 1) (var 0)
-      Prf.hyp1.wk Prf.hyp0.wk
-    have hR := (embed_congr (hcatMat_right (Γ := Δr) (matMul Y₂ U₂ M₂ u₂ u₂) (matMul Z₂ V₂ M₂ c₂ c₂)
-      M₂ u₂ c₂ (var 1) (var 0) Prf.hyp1.wk Prf.hyp0 Prf.hyp0.wk)).eqTrans
-      (matMul_cell_embedding (Γ := Δr) Z₂ V₂ M₂ c₂ c₂ (var 1) (PTm.monus (var 0) u₂) Prf.hyp1.wk hjc)
-    have heq := (embed_eq_iff _ _).iffMp ((hL.eqTrans hdot).eqTrans hR.eqSymm)
-    simpa only [Δr, Δ, Pmat, Qmat, Y₂, Z₂, U₂, V₂, M₂, u₂, c₂, Syn.shift, subst_matMul,
-      subst_hcatMat, subst_blockDiagMat, PTm.subst_add] using heq
+  unfold matEq matEqRow
+  ipra_enter [hi, hj] using [subst_cell, subst_rationalEq, subst_matMul, subst_hcatMat, subst_blockDiagMat]
+  ipra_scope [_, j] _ _ shifting [u]
+  ipra_cases (lt_or_le j u') as [leftCol, rightCol] with [hi, hj]
+  · refine rationalEq_trans ?_ (rationalEq_of_eq (hcatMat_left _ _ _ _ _ _ _ hi leftCol).eqSymm)
+    refine matMul_cell_prefix hi hj hi leftCol (le_add_right _ _) ?_ ?_
+    · ipra_enter [hk, huk] with [leftCol] using
+        [subst_cell, subst_multiply, subst_hcatMat, subst_blockDiagMat, RationalGaussianEmbedding.subst_scalarZero]
+      exact RationalDivision.multiply_eq_zero_right (rationalEq_of_eq (blockDiagMat_bl _ _ _ _ _ _ huk hk leftCol))
+    · ipra_enter [hk] with [hi, leftCol] using [subst_cell, subst_multiply, subst_hcatMat, subst_blockDiagMat]
+      exact multiply_congr (hcatMat_left _ _ _ _ _ _ _ hi hk) (blockDiagMat_tl _ _ _ _ _ _ hk leftCol)
+  · refine rationalEq_trans ?_ (rationalEq_of_eq (hcatMat_right _ _ _ _ _ _ _ hi rightCol hj).eqSymm)
+    refine matMul_cell_suffix hi hj hi (Order.monus_lt_of_le_of_lt_add rightCol hj) ?_ ?_
+    · ipra_enter [hk] with [hj, rightCol] using
+        [subst_cell, subst_multiply, subst_hcatMat, subst_blockDiagMat, RationalGaussianEmbedding.subst_scalarZero]
+      exact RationalDivision.multiply_eq_zero_right (rationalEq_of_eq (blockDiagMat_tr _ _ _ _ _ _ hk rightCol hj))
+    · ipra_enter [hk] with [hi, hj, rightCol] using
+        [subst_cell, subst_multiply, subst_hcatMat, subst_blockDiagMat, PTm.subst_monus]
+      refine multiply_congr ?_ ?_
+      · refine (hcatMat_right _ _ _ _ _ _ _ hi (le_add_right _ _) (Order.add_lt_add_left _ hk)).eqTrans ?_
+        exact cell_congr (.eqRefl _) (.eqRefl _) (add_monus' _ _)
+      · refine (blockDiagMat_br _ _ _ _ _ _ (le_add_right _ _) (Order.add_lt_add_left _ hk) rightCol hj).eqTrans ?_
+        exact cell_congr (.eqRefl _) (add_monus' _ _) (.eqRefl _)
 
 /-- Canonical projection `M₁ × (M₁ + M₂)` selecting the top `M₁` rows of a vertical stack. -/
 def rowEmbedTop (M1 M2 : PTm n) : PTm n :=

@@ -139,6 +139,22 @@ In `RationalMatrixAlgebra`, `matMul_cell` identifies entry `(i,j)` of
 `matMul A B M N K` with the dot product of row `i` of `A` and column
 `j` of `B` over the shared dimension `N`.
 
+### Comparing two product entries
+
+In [`RationalMatrixAlgebra`](Local/RationalMatrixAlgebra.lean),
+`matMul_cell_ext` proves equality of two dot products by comparing
+the summands at each inner index. Only the inner dimensions have to
+agree. The rows, columns and outer dimensions can differ. The
+[transpose law](Local/RationalLocalOptimalCarry.lean) uses commutativity
+of each scalar product after swapping the two indices.
+
+When the inner dimensions differ, `matMul_cell_prefix` discards a zero
+tail and `matMul_cell_suffix` discards a zero prefix. The remaining terms
+must agree in order. For example, multiplying `[Y Z]` by a block diagonal
+matrix with blocks `U` and `V` gives `[YU ZV]`. The
+[proof](Local/RationalLocalLattice.lean) uses the prefix for columns of
+`YU` and the suffix for columns of `ZV`.
+
 ### Splitting a rectangle into blocks
 
 A slice `subMat A r c m n` starts at row `r` and column `c` and has size

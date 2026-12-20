@@ -57,11 +57,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
-open GaussianRationalSyntheticDivision (qmul_congr)
-open GaussianRationalMatrixFiniteSums (scalar_body_at subst_scalarData)
-open RationalRowSpanGaussianEmbedding (matrix subst_matrix matrix_lookup)
-open RationalGaussianEmbedding
-  (scalarZero scalarOne subst_scalarZero subst_scalarOne embed embed_eq_iff embed_congr)
+open RationalGaussianEmbedding (scalarZero scalarOne subst_scalarZero subst_scalarOne)
 open RationalAlgebra (add_congr multiply_congr)
 open RationalArgmin (rationalEq subst_rationalEq)
 open RationalArithmetic (multiply subst_multiply multiply_guard)
@@ -71,15 +67,15 @@ open RationalDivision
 open RationalDeterminantPrimeIntegral (integral subst_integral)
 open RationalDeterminantPrimeFloor (integral_nonnegative)
 open RationalPrimeIntegralSum (integral_of_nonnegative)
-open RationalMatrixAlgebra
-  (matMul_inverse_pair_left matMul_replace_left matMul_replace_right cell_congr isEq_self isEq_of_eq
-   condVal_one condVal_zero identityMat subst_identityMat identityMat_at identityMat_off diagMat_diag
-   diagMat_off unimodular unimodular_det_unit wellFormedRect_matMul integralRect integralRectRow
-   integralRect_intro integralRect_at integralRect_congr_matEq integralRect_matMul integralRect_identityMat
-   integralMatrix_of_integralRect subst_integralRect integral_congr integral_zero matEq matEqRow matEq_intro
-   matEq_at matEq_refl matEq_symm matEq_trans matEq_of_eq subst_matEq matMul matMul_congr matMul_congr_left
-   matMul_congr_right matMul_assoc matMul_id_left matMul_id_right matMul_cell_embedding subst_matMul
-   determinant_congr determinant_congr_matEq determinant_identityMat subst_succ_eq_shift)
+open RationalMatrixAlgebra (matMul_inverse_pair_left matMul_replace_left matMul_replace_right cell_congr
+  isEq_self isEq_of_eq condVal_one condVal_zero identityMat subst_identityMat identityMat_at
+  identityMat_off diagMat_diag diagMat_off unimodular unimodular_det_unit wellFormedRect_matMul
+  integralRect integralRectRow integralRect_intro integralRect_at integralRect_congr_matEq
+  integralRect_matMul integralRect_identityMat integralMatrix_of_integralRect subst_integralRect
+  integral_congr integral_zero matEq matEqRow matEq_intro matEq_at matEq_refl matEq_symm matEq_trans
+  matEq_of_eq subst_matEq matMul matMul_congr matMul_congr_left matMul_congr_right matMul_assoc
+  matMul_id_left matMul_id_right subst_matMul determinant_congr determinant_congr_matEq
+  determinant_identityMat subst_succ_eq_shift)
 open RationalBlockMatrices
   (subMat subst_subMat subMat_at hcatMat subst_hcatMat hcatMat_left hcatMat_right integralRect_hcatMat
    vcatMat subst_vcatMat vcatMat_top vcatMat_bot integralRect_vcatMat blockDiagMat subst_blockDiagMat
@@ -300,129 +296,20 @@ theorem matEq_subMat_of_hcat {A X Y r m u v : PTm n}
 
 theorem matMul_subMat_rows (A B r0 m M K N : PTm n) (hm : Γ ⊢[PRAAx] le (r0 + m) M) :
     Γ ⊢[PRAAx] matEq (matMul (subMat A r0 zero m K) B m K N)
-      (subMat (matMul A B M K N) r0 zero m N) m N := by
-  refine matEq_intro _ _ m N ?_
-  let A₂ := Syn.shift (Syn.shift A)
-  let B₂ := Syn.shift (Syn.shift B)
-  let r0₂ := Syn.shift (Syn.shift r0)
-  let m₂ := Syn.shift (Syn.shift m)
-  let M₂ := Syn.shift (Syn.shift M)
-  let K₂ := Syn.shift (Syn.shift K)
-  let N₂ := Syn.shift (Syn.shift N)
-  let S₂ := subMat A₂ r0₂ zero m₂ K₂
-  let Δ := lt (var 0) N₂ :: lt (var 1) m₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hm₂ : Δ ⊢[PRAAx] le (r0₂ + m₂) M₂ := by
-    simpa only [Δ, r0₂, m₂, M₂, Fm.shift, List.map_map, Function.comp_apply,
-      subst_le, PTm.subst_add, Syn.shift] using hm.shift.shift.wk.wk
-  have hRowM : Δ ⊢[PRAAx] lt (r0₂ + var 1) M₂ :=
-    lt_of_lt_of_le (Order.add_lt_add_left _ Prf.hyp1) hm₂
-  have hL : Δ ⊢[PRAAx] embed (cell (matMul S₂ B₂ m₂ K₂ N₂) (var 1) (var 0)) ≐
-      GaussianRationalMatrixFiniteSums.scalarDot
-        (matrix S₂ m₂ K₂) (matrix B₂ K₂ N₂) K₂ (var 1) (var 0) :=
-    matMul_cell_embedding S₂ B₂ m₂ K₂ N₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0
-  have hSum : Δ ⊢[PRAAx]
-      GaussianRationalMatrixFiniteSums.scalarDot (matrix S₂ m₂ K₂) (matrix B₂ K₂ N₂) K₂ (var 1) (var 0) ≐
-      GaussianRationalMatrixFiniteSums.scalarDot (matrix A₂ M₂ K₂) (matrix B₂ K₂ N₂) K₂ (r0₂ + var 1) (var 0) := by
-    unfold GaussianRationalMatrixFiniteSums.scalarDot
-    refine GaussianRationalFiniteSum.sum_congr_bounded _ _ K₂ _ _ ?_
-    refine .allI (.impI ?_)
-    let A₃ := Syn.shift A₂; let B₃ := Syn.shift B₂; let r0₃ := Syn.shift r0₂
-    let m₃ := Syn.shift m₂; let M₃ := Syn.shift M₂; let K₃ := Syn.shift K₂; let N₃ := Syn.shift N₂
-    let S₃ := subMat A₃ r0₃ zero m₃ K₃
-    let k : PTm (n + 3) := var 0
-    let i' : PTm (n + 3) := var 2
-    let j' : PTm (n + 3) := var 1
-    let Δ' := lt k K₃ :: Δ.map Fm.shift
-    have hi' : Δ' ⊢[PRAAx] lt i' m₃ := by
-      simpa only [Δ', Δ, List.map_cons, i', m₃, m₂, Fm.shift, subst_lt, Syn.shift,
-        Syn.subst_var, Fin.succ_one_eq_two] using (Prf.hyp1 : Δ ⊢[PRAAx] lt (var 1) m₂).shift.wk
-    have hRowM' : Δ' ⊢[PRAAx] lt (r0₃ + i') M₃ := by
-      simpa only [Δ', Δ, List.map_cons, i', r0₃, M₃, Fm.shift, subst_lt, PTm.subst_add,
-        Syn.shift, Syn.subst_var, Fin.succ_one_eq_two] using hRowM.shift.wk
-    have hAcell : Δ' ⊢[PRAAx] cell (matrix S₃ m₃ K₃) i' k ≐ cell (matrix A₃ M₃ K₃) (r0₃ + i') k :=
-      (matrix_lookup S₃ m₃ K₃ i' k hi' Prf.hyp0).eqTrans
-        ((embed_congr ((subMat_at A₃ r0₃ zero m₃ K₃ i' k hi' Prf.hyp0).eqTrans
-          (cell_congr (.eqRefl A₃) (.eqRefl _) (zero_add k)))).eqTrans
-          (matrix_lookup A₃ M₃ K₃ (r0₃ + i') k hRowM' Prf.hyp0).eqSymm)
-    have hLb := scalar_body_at (Γ := Δ') (matrix S₃ m₃ K₃) (matrix B₃ K₃ N₃) i' j' k
-    have hRb := scalar_body_at (Γ := Δ') (matrix A₃ M₃ K₃) (matrix B₃ K₃ N₃) (r0₃ + i') j' k
-    simpa only [Δ', S₃, S₂, A₃, B₃, r0₃, m₃, M₃, K₃, N₃, k, i', j', Syn.shift,
-      Syn.subst_var, Fin.succ_one_eq_two, Fin.succ_zero_eq_one,
-      subst_scalarData, subst_matrix, subst_subMat, ConciseIPRA.PTm.subst_zero, PTm.subst_add] using
-      hLb.eqTrans ((qmul_congr hAcell (.eqRefl _)).eqTrans hRb.eqSymm)
-  have hRsub : Δ ⊢[PRAAx] embed (cell (subMat (matMul A₂ B₂ M₂ K₂ N₂) r0₂ zero m₂ N₂) (var 1) (var 0)) ≐
-      embed (cell (matMul A₂ B₂ M₂ K₂ N₂) (r0₂ + var 1) (var 0)) :=
-    embed_congr ((subMat_at (matMul A₂ B₂ M₂ K₂ N₂) r0₂ zero m₂ N₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0).eqTrans
-      (cell_congr (.eqRefl _) (.eqRefl _) (zero_add (var 0))))
-  have hR : Δ ⊢[PRAAx] embed (cell (subMat (matMul A₂ B₂ M₂ K₂ N₂) r0₂ zero m₂ N₂) (var 1) (var 0)) ≐
-      GaussianRationalMatrixFiniteSums.scalarDot (matrix A₂ M₂ K₂) (matrix B₂ K₂ N₂) K₂ (r0₂ + var 1) (var 0) :=
-    hRsub.eqTrans (matMul_cell_embedding A₂ B₂ M₂ K₂ N₂ (r0₂ + var 1) (var 0) hRowM Prf.hyp0)
-  have req := (embed_eq_iff (Γ := Δ) _ _).iffMp ((hL.eqTrans hSum).eqTrans hR.eqSymm)
-  simpa only [Δ, S₂, A₂, B₂, r0₂, m₂, M₂, K₂, N₂, Syn.shift, subst_matMul, subst_subMat,
-    ConciseIPRA.PTm.subst_zero] using req
+      (subMat (matMul A B M K N) r0 zero m N) m N :=
+  RationalLocalLattice.matMul_row_slice A B r0 m M K N hm
 
 theorem matMul_subMat_cols (A B M K c0 kN N : PTm n) (hn : Γ ⊢[PRAAx] le (c0 + kN) N) :
     Γ ⊢[PRAAx] matEq (matMul A (subMat B zero c0 K kN) M K kN)
       (subMat (matMul A B M K N) zero c0 M kN) M kN := by
-  refine matEq_intro _ _ M kN ?_
-  let A₂ := Syn.shift (Syn.shift A)
-  let B₂ := Syn.shift (Syn.shift B)
-  let M₂ := Syn.shift (Syn.shift M)
-  let K₂ := Syn.shift (Syn.shift K)
-  let c0₂ := Syn.shift (Syn.shift c0)
-  let kN₂ := Syn.shift (Syn.shift kN)
-  let N₂ := Syn.shift (Syn.shift N)
-  let S₂ := subMat B₂ zero c0₂ K₂ kN₂
-  let Δ := lt (var 0) kN₂ :: lt (var 1) M₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hn₂ : Δ ⊢[PRAAx] le (c0₂ + kN₂) N₂ := by
-    simpa only [Δ, c0₂, kN₂, N₂, Fm.shift, List.map_map, Function.comp_apply,
-      subst_le, PTm.subst_add, Syn.shift] using hn.shift.shift.wk.wk
-  have hColN : Δ ⊢[PRAAx] lt (c0₂ + var 0) N₂ :=
-    lt_of_lt_of_le (Order.add_lt_add_left _ Prf.hyp0) hn₂
-  have hL : Δ ⊢[PRAAx] embed (cell (matMul A₂ S₂ M₂ K₂ kN₂) (var 1) (var 0)) ≐
-      GaussianRationalMatrixFiniteSums.scalarDot
-        (matrix A₂ M₂ K₂) (matrix S₂ K₂ kN₂) K₂ (var 1) (var 0) :=
-    matMul_cell_embedding A₂ S₂ M₂ K₂ kN₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0
-  have hSum : Δ ⊢[PRAAx]
-      GaussianRationalMatrixFiniteSums.scalarDot (matrix A₂ M₂ K₂) (matrix S₂ K₂ kN₂) K₂ (var 1) (var 0) ≐
-      GaussianRationalMatrixFiniteSums.scalarDot (matrix A₂ M₂ K₂) (matrix B₂ K₂ N₂) K₂ (var 1) (c0₂ + var 0) := by
-    unfold GaussianRationalMatrixFiniteSums.scalarDot
-    refine GaussianRationalFiniteSum.sum_congr_bounded _ _ K₂ _ _ ?_
-    refine .allI (.impI ?_)
-    let A₃ := Syn.shift A₂; let B₃ := Syn.shift B₂; let M₃ := Syn.shift M₂
-    let K₃ := Syn.shift K₂; let c0₃ := Syn.shift c0₂; let kN₃ := Syn.shift kN₂; let N₃ := Syn.shift N₂
-    let S₃ := subMat B₃ zero c0₃ K₃ kN₃
-    let k : PTm (n + 3) := var 0
-    let i' : PTm (n + 3) := var 2
-    let j' : PTm (n + 3) := var 1
-    let Δ' := lt k K₃ :: Δ.map Fm.shift
-    have hj' : Δ' ⊢[PRAAx] lt j' kN₃ := by
-      simpa only [Δ', Δ, List.map_cons, j', kN₃, kN₂, Fm.shift, subst_lt, Syn.shift,
-        Syn.subst_var, Fin.succ_zero_eq_one] using (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) kN₂).shift.wk
-    have hColN' : Δ' ⊢[PRAAx] lt (c0₃ + j') N₃ := by
-      simpa only [Δ', Δ, List.map_cons, j', c0₃, N₃, Fm.shift, subst_lt, PTm.subst_add,
-        Syn.shift, Syn.subst_var, Fin.succ_zero_eq_one] using hColN.shift.wk
-    have hBcell : Δ' ⊢[PRAAx] cell (matrix S₃ K₃ kN₃) k j' ≐ cell (matrix B₃ K₃ N₃) k (c0₃ + j') :=
-      (matrix_lookup S₃ K₃ kN₃ k j' Prf.hyp0 hj').eqTrans
-        ((embed_congr ((subMat_at B₃ zero c0₃ K₃ kN₃ k j' Prf.hyp0 hj').eqTrans
-          (cell_congr (.eqRefl B₃) (zero_add k) (.eqRefl _)))).eqTrans
-          (matrix_lookup B₃ K₃ N₃ k (c0₃ + j') Prf.hyp0 hColN').eqSymm)
-    have hLb := scalar_body_at (Γ := Δ') (matrix A₃ M₃ K₃) (matrix S₃ K₃ kN₃) i' j' k
-    have hRb := scalar_body_at (Γ := Δ') (matrix A₃ M₃ K₃) (matrix B₃ K₃ N₃) i' (c0₃ + j') k
-    simpa only [Δ', S₃, S₂, A₃, B₃, M₃, K₃, c0₃, kN₃, N₃, k, i', j', Syn.shift,
-      Syn.subst_var, Fin.succ_one_eq_two, Fin.succ_zero_eq_one,
-      subst_scalarData, subst_matrix, subst_subMat, ConciseIPRA.PTm.subst_zero, PTm.subst_add] using
-      hLb.eqTrans ((qmul_congr (.eqRefl _) hBcell).eqTrans hRb.eqSymm)
-  have hRsub : Δ ⊢[PRAAx] embed (cell (subMat (matMul A₂ B₂ M₂ K₂ N₂) zero c0₂ M₂ kN₂) (var 1) (var 0)) ≐
-      embed (cell (matMul A₂ B₂ M₂ K₂ N₂) (var 1) (c0₂ + var 0)) :=
-    embed_congr ((subMat_at (matMul A₂ B₂ M₂ K₂ N₂) zero c0₂ M₂ kN₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0).eqTrans
-      (cell_congr (.eqRefl _) (zero_add (var 1)) (.eqRefl _)))
-  have hR : Δ ⊢[PRAAx] embed (cell (subMat (matMul A₂ B₂ M₂ K₂ N₂) zero c0₂ M₂ kN₂) (var 1) (var 0)) ≐
-      GaussianRationalMatrixFiniteSums.scalarDot (matrix A₂ M₂ K₂) (matrix B₂ K₂ N₂) K₂ (var 1) (c0₂ + var 0) :=
-    hRsub.eqTrans (matMul_cell_embedding A₂ B₂ M₂ K₂ N₂ (var 1) (c0₂ + var 0) Prf.hyp1 hColN)
-  have req := (embed_eq_iff (Γ := Δ) _ _).iffMp ((hL.eqTrans hSum).eqTrans hR.eqSymm)
-  simpa only [Δ, S₂, A₂, B₂, M₂, K₂, c0₂, kN₂, N₂, Syn.shift, subst_matMul, subst_subMat,
-    ConciseIPRA.PTm.subst_zero] using req
+  unfold matEq matEqRow
+  ipra_enter [hi, hj] with [hn] using [subst_cell, subst_rationalEq, subst_matMul, subst_subMat]
+  refine rationalEq_symm (rationalEq_of_eq ((subMat_at _ _ _ _ _ _ _ hi hj).eqTrans ?_))
+  refine (cell_congr (.eqRefl _) (zero_add _) (.eqRefl _)).eqTrans ?_
+  refine RationalMatrixAlgebra.matMul_cell_ext hi (lt_of_lt_of_le (Order.add_lt_add_left _ hj) hn) hi hj ?_
+  ipra_enter [hk] with [hj] using [subst_cell, subst_subMat, subst_multiply]
+  exact multiply_congr (.eqRefl _) ((subMat_at _ _ _ _ _ _ _ hk hj).eqTrans
+    (cell_congr (.eqRefl _) (zero_add _) (.eqRefl _))).eqSymm
 
 theorem matEq_blockLowerTri_of_subMat_zero (M p q : PTm n)
     (h : Γ ⊢[PRAAx] matEq (subMat M zero p p q) (zeroMat p q) p q) :
