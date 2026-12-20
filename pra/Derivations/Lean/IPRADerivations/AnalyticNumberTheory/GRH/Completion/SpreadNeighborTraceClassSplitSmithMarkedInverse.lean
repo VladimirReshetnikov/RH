@@ -12,17 +12,16 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
+open GaussianIntegerCells (canonicalCells_of_integerCells)
 open GaussianRationalRightMapRank (rightMap subst_rightMap)
 open SpreadCodedMatrixAlgebra
-open SpreadMatrixTrace (same chain flip pre post assoc)
+open SpreadMatrixTrace (same)
 variable {n : ℕ} {Γ : List (Fm PTm n)} {N X Y Z A B E F G H c : PTm n}
-open SpreadNeighborSplitChart (halfRank progression tower_room above_disc)
-open SpreadNeighborSplitWeak (width modulus seed change_chart)
+open SpreadNeighborSplitChart (halfRank progression)
+open SpreadNeighborSplitWeak (width modulus)
 open SpreadNeighborTraceForm (pull)
-open SpreadCodedTraceFamily (omegaMat)
 open SpreadCodedTowerHenselSeed (matIntegral_of_integerCells)
 open SpreadCodedCyclotomicGramInverse (towerLattice)
-open SpreadCodedHermitianNewton (pull_congr)
 open SpreadCodedPAdicIntegrality
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 variable {p k : PTm n}
@@ -54,7 +53,7 @@ theorem exact_away (s e : PTm n) {q : PTm n} (hp : Γ ⊢[PRAAx] le one p)
   have v := (inverse_transition s e hp hk).andE₁
   have h := intertwine_same v (intertwine_id (omegaMat_canonical (halfRank s e)))
   have z := coded_isometry_symm (towerLattice s e) (form s e p k) (outbound s e p k)
-    (inbound s e p k) (width s e) (integer_canonical (tower_integer s e)) (same_refl _ _ _) v
+    (inbound s e p k) (width s e) (canonicalCells_of_integerCells (tower_integer s e)) (same_refl _ _ _) v
   exact .andI (transition_away s e hp hk hq hd).andE₂ (.andI h (.andI z (partner_return s e hp hk)))
 
 #print axioms simultaneous_inverse

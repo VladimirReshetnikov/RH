@@ -63,15 +63,8 @@ theorem undo_integer (u t : PTm n) : Γ ⊢[PRAAx] integerCells (undo u t) u :=
 theorem right_integer (p t : PTm n) : Γ ⊢[PRAAx] integerCells (right p t) (pred p) :=
   integerCells_matAdd (integerCells_primeInv p) (spike_int (pred p) t isIntCell_qzero)
 
-theorem adjoint_integer (h : Γ ⊢[PRAAx] integerCells A u) : Γ ⊢[PRAAx] integerCells (adjoint A u u) u :=
-  integerCells_adjoint h
-
-theorem map_integer (a : Γ ⊢[PRAAx] integerCells A u) (b : Γ ⊢[PRAAx] integerCells B u) :
-    Γ ⊢[PRAAx] integerCells (rightMap A B u u u) u :=
-  integerCells_rightMap a b
-
 theorem back_integer (u t : PTm n) : Γ ⊢[PRAAx] integerCells (back u t) u :=
-  map_integer (left_integer u t) (adjoint_integer (left_integer u t))
+  integerCells_rightMap (left_integer u t) (integerCells_adjoint (left_integer u t))
 
 #print axioms left_at
 #print axioms undo_at
@@ -79,8 +72,6 @@ theorem back_integer (u t : PTm n) : Γ ⊢[PRAAx] integerCells (back u t) u :=
 #print axioms left_integer
 #print axioms undo_integer
 #print axioms right_integer
-#print axioms adjoint_integer
-#print axioms map_integer
 #print axioms back_integer
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith

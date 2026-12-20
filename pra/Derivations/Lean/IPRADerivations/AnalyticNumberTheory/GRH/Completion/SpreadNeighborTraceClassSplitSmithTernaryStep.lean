@@ -11,23 +11,24 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith.Tern
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_congr zabs_scale zabs_tri zabs_neg subst_zabs)
-open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm)
-open RationalSupMetric (numeratorOf subst_numeratorOf)
+open GaussianIntegerCells (canonicalCells_of_integerCells)
+open LeanProofs.IPRA.Foundations.GapDecision (subst_zabs)
+open RationalSupMetric (subst_numeratorOf)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalRightMapRank (rightMap subst_rightMap)
-open GaussianRationalHorner (qmul qadd subst_qmul subst_qadd)
-open GaussianRationalMetric (qsub subst_qsub)
-open GaussianRationalSyntheticDivision (qmul_congr qadd_congr qsub_congr)
-open SpreadCodedKroneckerDeterminant (isIntCell isIntCell_congr integerCells integerRow integerCells_at
-  subst_integerCells subst_integerRow subst_isIntCell isIntCell_signed eq_signed_of_isIntCell)
-open SpreadMatrixTrace (same row read chain flip pre post assoc subst_same)
+open GaussianRationalHorner (subst_qmul subst_qadd)
+open GaussianRationalMetric (subst_qsub)
+open GaussianRationalSyntheticDivision (qmul_congr qsub_congr)
+open SpreadCodedKroneckerDeterminant
+  (isIntCell isIntCell_congr integerCells integerCells_at subst_integerCells subst_integerRow
+   subst_isIntCell)
+open SpreadMatrixTrace (same read chain flip pre assoc subst_same)
 open SpreadCodedMatrixAlgebra
-open SourceCoefficientReductionSignedScalar (signed signed_add signed_mul signed_neg signed_congr subst_signed)
+open SourceCoefficientReductionSignedScalar (signed subst_signed)
 open SpreadCodedAdaptedNeighbor (integerCells_rightMap)
 
 variable {A B D N X Y U V i j a b : PTm n}
@@ -46,7 +47,7 @@ theorem start_stage (D : PTm n) (x : Γ ⊢[PRAAx] integerCells X N) :
     Γ ⊢[PRAAx] same (stage D N zero X) X N N := by
   unfold stage
   ipra_rw [iter_zero] using [subst_same,subst_rightMap]
-  exact rightMap_id_left _ _ _ (integer_canonical x)
+  exact rightMap_id_left _ _ _ (canonicalCells_of_integerCells x)
 
 theorem stage_step (j : PTm n) (h : Γ ⊢[PRAAx] incline D N Y X) :
     Γ ⊢[PRAAx] same (matSub (stage D N j Y) (stage D N j X) N N)

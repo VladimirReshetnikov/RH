@@ -35,114 +35,51 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
-open LeanProofs.IPRA.Foundations.GuardedTotalization (sel_one sel_zero)
-open RationalSupMetric (subst_numeratorOf subst_denominatorOf)
-open RationalGaussianEmbedding (subst_embed)
-open GaussianRationalHorner
-  (qzero qadd qmul canonical canonical_congr ofGaussian subst_qzero subst_qadd subst_qmul subst_ofGaussian)
-open GaussianRationalSyntheticDivision (qone qadd_congr qmul_congr qmul_zero_left subst_qone)
-open GaussianRationalMetric (qnegative qsub subst_qnegative subst_qsub)
-open GaussianRationalConjugation
-  (point point_congr point_canonical point_add point_mul point_zero point_one point_negative subst_point)
-open GaussianRationalPowerAlgebra (qmul_commutative)
-open GaussianReciprocalHorner (qmul_one_right)
+open GaussianRationalHorner (qadd qmul canonical ofGaussian subst_ofGaussian)
+open GaussianRationalSyntheticDivision (qone qadd_congr qmul_congr)
+open GaussianRationalMetric (qsub)
+open GaussianRationalConjugation (point)
 open GaussianRationalNaturalScale
   (naturalPoint natural_point_one natural_point_add natural_point_mul subst_naturalPoint)
-open GaussianTranslatedNonconstant (recode_eq subst_recode)
-open GaussianRationalValueEquality (recode_equal_of_equal_values subst_valueEqual)
 open ComplexLogarithmRemainder (oneCode)
-open GaussianRationalFiberVandermonde (delta subst_table subst_delta)
-open GaussianRationalLagrangeCardinals (delta_equal delta_unequal)
-open GaussianPolynomialDeterminantTerms (subst_cell)
-open GaussianRationalRightMapRank (rightMap subst_rightMap)
-open GaussianRationalMatrixFiniteSums (matrixProduct subst_scalarData)
-open GaussianScalarDeterminant
-  (scalarCellsEqual scalar_cell_at subst_scalarCellsEqual subst_scalarRowEqual)
-open GaussianScalarDiagonalDeterminant (diagonal diagonal_lookup weight_upper subst_diagonal)
-open SpreadOrthogonalProjector (adjoint adjoint_at subst_adjoint)
-open SpreadMatrixTrace (same row read flip chain pre post star reverse_product subst_same subst_row)
+open GaussianRationalRightMapRank (rightMap)
+open GaussianRationalMatrixFiniteSums (matrixProduct)
+open GaussianScalarDeterminant (scalarCellsEqual)
+open GaussianScalarDiagonalDeterminant (diagonal)
+open SpreadOrthogonalProjector (adjoint)
+open SpreadMatrixTrace (same row flip chain)
 open SpreadNeighborTraceForm (pull subst_pull)
 open SpreadNeighborPullAdjoint (self_adjoint_pull)
 open SpreadNeighborOrdinaryBlock (block block01 block10 subst_block)
 open SpreadNeighborOrdinaryConductor
   (bases exponents bases_guard conductor degree_totient power_product)
 open SpreadCodedMatrixAlgebra
-  (matAdd matSub matScale matId canonicalCells matAdd_at matSub_at matScale_at matId_at matAdd_congr
-   matScale_congr matSub_canonical matScale_canonical rightMap_canonical canonical_at canonical_of_same
-   same_refl matScale_mul sameBit sameBit_of_same same_of_sameBit subst_sameBit adjoint_id self_adjoint_sub
-   self_adjoint_scale subst_matAdd subst_matSub subst_matScale subst_matId subst_canonicalCells
-   subst_canonicalRow)
-open SpreadCodedHermitianNewton (qtwo qfour subst_qtwo subst_qfour)
+  (matAdd matSub matScale matId canonicalCells matAdd_at matSub_at matScale_at matAdd_congr matScale_congr
+   matSub_canonical rightMap_canonical canonical_at same_refl matScale_mul self_adjoint_sub
+   self_adjoint_scale subst_matAdd subst_matSub subst_matScale)
+open SpreadCodedHermitianNewton (qtwo qfour)
 open SpreadCodedPAdicIntegrality
   (qDivisible qIntegral matDivisible matDivisibleRow matIntegral qIntegral_congr matDivisible_at
-   matDivisible_mono subst_qDivisible subst_qIntegral subst_matDivisible subst_matDivisibleRow
-   subst_matIntegral)
+   matDivisible_mono subst_matDivisible)
 open SpreadCodedHenselLift (henselF subst_henselF)
 open SpreadCodedHenselConvergence (coded_hensel_padic_lift coded_hensel_congruent_init)
 open SpreadCodedKroneckerDeterminant
-  (integerCells kron isKron kron_isKron isKron_at integerCells_of_isKron matrixProduct_kron_diagonal
-   adjBlock block_mul_adjBlock integerCells_block integerCells_adjBlock subst_isIntCell subst_integerRow
-   subst_integerCells subst_kron subst_isKron subst_adjBlock)
+  (integerCells kron kron_isKron integerCells_of_isKron matrixProduct_kron_diagonal adjBlock
+   block_mul_adjBlock integerCells_block integerCells_adjBlock subst_kron subst_adjBlock)
 open SpreadCodedCyclotomicGramInverse
-  (idMat scaleDiag subst_idMat subst_scaleDiag delta_symm_eq primeBlock primeInv primeBlock_at primeInv_at
-   subst_primeBlock subst_primeInv ppForm ppInv subst_ppForm subst_ppInv iterWidth iterModulus iterForm
-   iterInv subst_iterWidth subst_iterModulus subst_iterForm subst_iterInv subst_iterInvSpec iterWidth_zero
-   iterWidth_succ iterForm_zero iterForm_succ iterInv_zero iterInv_succ iter_spec ordinaryLattice towerAlpha
-   towerBeta towerLattice tower_dimension_eq tower_scale_eq tower_coprime_of_room)
+  (primeBlock primeInv ppForm ppInv iterWidth iterModulus iterForm iterInv subst_iterWidth subst_iterForm
+   subst_iterInv iter_spec ordinaryLattice towerAlpha towerBeta towerLattice tower_dimension_eq
+   tower_scale_eq tower_coprime_of_room)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-! ## Section 1: Representation Bridges and Dimension Congruence -/
 
-open SpreadCodedHermitianLift (same_of_eq)
-
-theorem same_of_scalarCellsEqual {A B m : PTm n}
-    (hEq : Γ ⊢[PRAAx] scalarCellsEqual A B m)
-    (hA : Γ ⊢[PRAAx] canonicalCells A m m)
-    (hB : Γ ⊢[PRAAx] canonicalCells B m m) :
-    Γ ⊢[PRAAx] same A B m m := by
-  unfold same row
-  ipra_enter [hi, hj] with [hEq, hA, hB]
-    using [subst_scalarCellsEqual, subst_canonicalCells, subst_cell]
-  have hRecA := recode_eq _ (canonical_at hA hi hj)
-  have hRecB := recode_eq _ (canonical_at hB hi hj)
-  have hRecEq := recode_equal_of_equal_values _ _ (scalar_cell_at _ _ _ _ _ hEq hi hj)
-  exact hRecA.eqSymm.eqTrans (hRecEq.eqTrans hRecB)
+export GaussianKroneckerOperations
+  (same_of_scalarCellsEqual diagonal_same_matScale_id diagonal_canonical
+   rightMap_scale_id_of_product_diagonal rightMap_commute_of_self_adjoint)
 
 export GaussianIntegerCells (rightMap_same_matrixProduct matrixProduct_canonical)
-
-theorem diagonal_same_matScale_id (c m : PTm n) :
-    Γ ⊢[PRAAx] same (diagonal c m m) (matScale c (matId m) m m) m m := by
-  unfold same row
-  ipra_enter [hi, hj] using [subst_diagonal, subst_matScale, subst_matId]
-  have hD := (diagonal_lookup (Syn.shift (Syn.shift c)) (Syn.shift (Syn.shift m))
-      (Syn.shift (Syn.shift m)) (var 1) (var 0) hi hj).eqTrans
-    ((qmul_congr (.eqRefl _) (weight_upper _ _ _ hi)).eqTrans (qmul_commutative _ _))
-  have hS := (matScale_at (Syn.shift (Syn.shift c)) (matId (Syn.shift (Syn.shift m)))
-      (Syn.shift (Syn.shift m)) (Syn.shift (Syn.shift m)) (var 1) (var 0) hi hj).eqTrans
-    (qmul_congr (.eqRefl _) (matId_at _ _ _ hi hj))
-  exact hD.eqTrans hS.eqSymm
-
-theorem diagonal_canonical (c m : PTm n) :
-    Γ ⊢[PRAAx] canonicalCells (diagonal c m m) m m :=
-  canonical_of_same (diagonal_same_matScale_id c m) (matScale_canonical c (matId m) m m)
-
-theorem rightMap_scale_id_of_product_diagonal {A B c m : PTm n}
-    (h : Γ ⊢[PRAAx] scalarCellsEqual (matrixProduct A B m) (diagonal c m m) m) :
-    Γ ⊢[PRAAx] same (rightMap A B m m m) (matScale c (matId m) m m) m m :=
-  chain (rightMap_same_matrixProduct A B m)
-    (chain (same_of_scalarCellsEqual h (matrixProduct_canonical A B m) (diagonal_canonical c m))
-      (diagonal_same_matScale_id c m))
-
-theorem rightMap_commute_of_self_adjoint {G A δ N : PTm n}
-    (hG : Γ ⊢[PRAAx] same (adjoint G N N) G N N)
-    (hA : Γ ⊢[PRAAx] same (adjoint A N N) A N N)
-    (hδ : Γ ⊢[PRAAx] point δ ≐ δ)
-    (hGA : Γ ⊢[PRAAx] same (rightMap G A N N N) (matScale δ (matId N) N N) N N) :
-    Γ ⊢[PRAAx] same (rightMap A G N N N) (matScale δ (matId N) N N) N N := by
-  have h1 := chain (star hGA) (self_adjoint_scale hδ (adjoint_id N))
-  have h2 := chain (reverse_product G A N N N) (chain (post (adjoint G N N) N hA) (pre A N hG))
-  exact chain (flip h2) h1
 
 export GaussianIntegerCells
   (qIntegral_of_isIntCell matIntegral_of_integerCells same_congr_dim self_adjoint_congr_dim
@@ -152,9 +89,11 @@ export GaussianIntegerCells
 
 export GaussianPrimeScaling (point_naturalPoint point_ofGaussian_oneCode)
 
-theorem point_qnegative_qone :
-    Γ ⊢[PRAAx] point (qnegative (qone : PTm n)) ≐ qnegative qone :=
-  (point_negative qone).eqTrans (RationalGaussianEmbedding.negative_congr point_one)
+export GaussianKroneckerOperations (point_qnegative_qone self_adjoint_diagonal self_adjoint_kron)
+
+export SpreadCodedCyclotomicGramInverse
+  (self_adjoint_idMat self_adjoint_scaleDiag self_adjoint_primeBlock self_adjoint_primeInv
+   self_adjoint_ppForm self_adjoint_ppInv self_adjoint_iter)
 
 open SpreadCodedKroneckerDeterminant (adjBlock01 adjBlock10)
 
@@ -164,204 +103,6 @@ theorem self_adjoint_block : Γ ⊢[PRAAx] same (adjoint block two two) block tw
 theorem self_adjoint_adjBlock : Γ ⊢[PRAAx] same (adjoint adjBlock two two) adjBlock two two :=
   GaussianSmallTables.self_adjoint_of_integerCells_two integerCells_adjBlock
     (adjBlock01.eqTrans adjBlock10.eqSymm)
-
-theorem self_adjoint_diagonal {c m : PTm n} (hc : Γ ⊢[PRAAx] point c ≐ c) :
-    Γ ⊢[PRAAx] same (adjoint (diagonal c m m) m m) (diagonal c m m) m m := by
-  unfold same row
-  ipra_enter [hi, hj] with [hc] using [subst_adjoint, subst_diagonal, subst_point]
-  let c' := Syn.shift (Syn.shift c)
-  let m' := Syn.shift (Syn.shift m)
-  let Δ := lt (var 0) m' :: lt (var 1) m' :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hji := (diagonal_lookup c' m' m' (var 0) (var 1) hj hi).eqTrans
-    ((qmul_congr (.eqRefl _) (weight_upper c' m' (var 0) hj)).eqTrans
-      (qmul_congr (delta_symm_eq (var 0) (var 1)) (.eqRefl _)))
-  have hij := (diagonal_lookup c' m' m' (var 1) (var 0) hi hj).eqTrans
-    (qmul_congr (.eqRefl _) (weight_upper c' m' (var 1) hi))
-  have hPt : Δ ⊢[PRAAx] point (qmul (delta (var 1) (var 0)) c') ≐ qmul (delta (var 1) (var 0)) c' := by
-    refine .orE (eq_or_ne (var 1) (var 0)) ?_ ?_
-    · have hD : ((var 1 ≐ var 0) :: Δ) ⊢[PRAAx] qmul (delta (var 1) (var 0)) c' ≐ c' :=
-        (qmul_congr (delta_equal (var 1) (var 0) Prf.hyp0) (.eqRefl c')).eqTrans
-          ((qmul_commutative _ _).eqTrans (qmul_one_right c' (canonical_congr hc.eqSymm.wk (point_canonical c'))))
-      exact (point_congr hD).eqTrans (hc.wk.eqTrans hD.eqSymm)
-    · have hD : (neg (var 1 ≐ var 0) :: Δ) ⊢[PRAAx] qmul (delta (var 1) (var 0)) c' ≐ qzero :=
-        (qmul_congr (delta_unequal (var 1) (var 0) Prf.hyp0) (.eqRefl c')).eqTrans (qmul_zero_left c')
-      exact (point_congr hD).eqTrans (point_zero.eqTrans hD.eqSymm)
-  exact (adjoint_at (diagonal c' m' m') m' m' (var 0) (var 1) hj hi).eqTrans
-    ((point_congr hji).eqTrans (hPt.eqTrans hij.eqSymm))
-
-theorem self_adjoint_idMat (m : PTm n) :
-    Γ ⊢[PRAAx] same (adjoint (idMat m) m m) (idMat m) m m :=
-  self_adjoint_diagonal point_one
-
-theorem self_adjoint_scaleDiag (m : PTm n) :
-    Γ ⊢[PRAAx] same (adjoint (scaleDiag m) m m) (scaleDiag m) m m :=
-  self_adjoint_diagonal (point_naturalPoint m)
-
-theorem self_adjoint_primeBlock (p : PTm n) :
-    Γ ⊢[PRAAx] same (adjoint (primeBlock p) (pred p) (pred p)) (primeBlock p) (pred p) (pred p) := by
-  unfold same row
-  ipra_enter [hi, hj] using [subst_adjoint, subst_primeBlock, PTm.subst_pred]
-  let p' := Syn.shift (Syn.shift p)
-  let Δ := lt (var 0) (pred p') :: lt (var 1) (pred p') :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hAdj := adjoint_at (primeBlock p') (pred p') (pred p') (var 0) (var 1) hj hi
-  have hji := primeBlock_at p' (var 0) (var 1) hj hi
-  have hij := primeBlock_at p' (var 1) (var 0) hi hj
-  refine hAdj.eqTrans ((point_congr hji).eqTrans (Prf.eqTrans ?_ hij.eqSymm))
-  refine .orE (eq_or_ne (var 1) (var 0)) ?_ ?_
-  · have h1 := sel_one (Γ := (var 1 ≐ var 0) :: Δ) (a := naturalPoint (pred p')) (d := qnegative qone)
-      (eqb_of_eq Prf.hyp0.eqSymm)
-    have h2 := sel_one (Γ := (var 1 ≐ var 0) :: Δ) (a := naturalPoint (pred p')) (d := qnegative qone)
-      (eqb_of_eq Prf.hyp0)
-    exact (point_congr h1).eqTrans ((point_naturalPoint (pred p')).eqTrans h2.eqSymm)
-  · have hne : neg (var 1 ≐ var 0) :: Δ ⊢[PRAAx] neg (var 0 ≐ var 1) := Order.ne_symm Prf.hyp0
-    have h1 := sel_zero (Γ := neg (var 1 ≐ var 0) :: Δ) (a := naturalPoint (pred p')) (d := qnegative qone)
-      (eqb_of_ne hne)
-    have h2 := sel_zero (Γ := neg (var 1 ≐ var 0) :: Δ) (a := naturalPoint (pred p')) (d := qnegative qone)
-      (eqb_of_ne Prf.hyp0)
-    exact (point_congr h1).eqTrans (point_qnegative_qone.eqTrans h2.eqSymm)
-
-theorem self_adjoint_primeInv (p : PTm n) :
-    Γ ⊢[PRAAx] same (adjoint (primeInv p) (pred p) (pred p)) (primeInv p) (pred p) (pred p) := by
-  unfold same row
-  ipra_enter [hi, hj] using [subst_adjoint, subst_primeInv, PTm.subst_pred]
-  let p' := Syn.shift (Syn.shift p)
-  let Δ := lt (var 0) (pred p') :: lt (var 1) (pred p') :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hAdj := adjoint_at (primeInv p') (pred p') (pred p') (var 0) (var 1) hj hi
-  have hji := primeInv_at p' (var 0) (var 1) hj hi
-  have hij := primeInv_at p' (var 1) (var 0) hi hj
-  have hPtDelta : Δ ⊢[PRAAx] point (delta (var 0) (var 1)) ≐ delta (var 0) (var 1) := by
-    refine .orE (eq_or_ne (var 0) (var 1)) ?_ ?_
-    · exact (point_congr (delta_equal (var 0) (var 1) Prf.hyp0)).eqTrans
-        (point_one.eqTrans (delta_equal (var 0) (var 1) Prf.hyp0).eqSymm)
-    · exact (point_congr (delta_unequal (var 0) (var 1) Prf.hyp0)).eqTrans
-        (point_zero.eqTrans (delta_unequal (var 0) (var 1) Prf.hyp0).eqSymm)
-  exact hAdj.eqTrans ((point_congr hji).eqTrans ((point_add _ _).eqTrans
-    ((qadd_congr (hPtDelta.eqTrans (delta_symm_eq (var 0) (var 1))) point_one).eqTrans hij.eqSymm)))
-
-private theorem lt_factor_right {r m1 m2 : PTm n} (hr : Γ ⊢[PRAAx] lt r (m1 * m2)) :
-    Γ ⊢[PRAAx] m2 ≐ succ (pred m2) := by
-  refine .orE (zero_or_succ m2) ?_ Prf.hyp0
-  have hm0 : (m2 ≐ zero) :: Γ ⊢[PRAAx] lt r zero :=
-    lt_congr (.eqRefl r)
-      ((by ipra_congr (var 0 * var 1 : PTm 2) with [.eqRefl m1, Prf.hyp0] :
-        (m2 ≐ zero) :: Γ ⊢[PRAAx] m1 * m2 ≐ m1 * zero).eqTrans (mul_zero m1))
-      hr.wk
-  exact .botE _ (lt_irrefl _ _ (lt_of_le_of_lt (zero_le r) hm0))
-
-theorem self_adjoint_kron {K A B m1 m2 : PTm n}
-    (hK : Γ ⊢[PRAAx] isKron K A B m1 m1 m2 m2)
-    (hA : Γ ⊢[PRAAx] same (adjoint A m1 m1) A m1 m1)
-    (hB : Γ ⊢[PRAAx] same (adjoint B m2 m2) B m2 m2) :
-    Γ ⊢[PRAAx] same (adjoint K (m1 * m2) (m1 * m2)) K (m1 * m2) (m1 * m2) := by
-  unfold same row
-  ipra_enter [hi, hj] with [hK, hA, hB]
-    using [subst_same, subst_adjoint, PTm.subst_mul, subst_isKron]
-  let K' := Syn.shift (Syn.shift K)
-  let A' := Syn.shift (Syn.shift A)
-  let B' := Syn.shift (Syn.shift B)
-  let m1' := Syn.shift (Syn.shift m1)
-  let m2' := Syn.shift (Syn.shift m2)
-  have hm2 : _ ⊢[PRAAx] m2' ≐ succ (pred m2') := lt_factor_right hi
-  have hdi := div_mod_at (x := var 1) hm2
-  have hdj := div_mod_at (x := var 0) hm2
-  have hqi := Division.quo_lt_of_lt_mul hm2 (lt_congr (.eqRefl _) (mul_comm _ _) hi)
-  have hqj := Division.quo_lt_of_lt_mul hm2 (lt_congr (.eqRefl _) (mul_comm _ _) hj)
-  have hAdjK := adjoint_at K' (m1' * m2') (m1' * m2') (var 0) (var 1) hj hi
-  have hKji := isKron_at hK hj hi
-  have hKij := isKron_at hK hi hj
-  have hAdjA := (adjoint_at A' m1' m1' (quo (var 0) m2') (quo (var 1) m2') hqj hqi).eqSymm.eqTrans
-    (read hA hqi hqj)
-  have hAdjB := (adjoint_at B' m2' m2' (rem (var 0) m2') (rem (var 1) m2') hdj.andE₂ hdi.andE₂).eqSymm.eqTrans
-    (read hB hdi.andE₂ hdj.andE₂)
-  exact hAdjK.eqTrans ((point_congr hKji).eqTrans
-    ((point_mul _ _).eqTrans ((qmul_congr hAdjA hAdjB).eqTrans hKij.eqSymm)))
-
-theorem self_adjoint_ppForm (p e : PTm n) :
-    Γ ⊢[PRAAx] same (adjoint (ppForm p e) (pw p e * pred p) (pw p e * pred p))
-      (ppForm p e) (pw p e * pred p) (pw p e * pred p) :=
-  self_adjoint_kron (kron_isKron _ _ _ _ _ _) (self_adjoint_scaleDiag _) (self_adjoint_primeBlock p)
-
-theorem self_adjoint_ppInv (p e : PTm n) :
-    Γ ⊢[PRAAx] same (adjoint (ppInv p e) (pw p e * pred p) (pw p e * pred p))
-      (ppInv p e) (pw p e * pred p) (pw p e * pred p) :=
-  self_adjoint_kron (kron_isKron _ _ _ _ _ _) (self_adjoint_idMat _) (self_adjoint_primeInv p)
-
-private def iterSelfAdjointBit (P E : PTm 2) (k x : PTm n) : Fm PTm n :=
-  sameBit (adjoint (iterForm P E k x) (iterWidth P E k x) (iterWidth P E k x))
-    (iterForm P E k x) (iterWidth P E k x) (iterWidth P E k x) ≐ one ⋏
-  sameBit (adjoint (iterInv P E k x) (iterWidth P E k x) (iterWidth P E k x))
-    (iterInv P E k x) (iterWidth P E k x) (iterWidth P E k x) ≐ one
-
-ipra_subst iterSelfAdjointBit [subst_sameBit, subst_adjoint, subst_iterForm, subst_iterInv,
-  subst_iterWidth]
-
-private theorem iterSelfAdjointBit_QF (P E : PTm 2) (k x : PTm n) :
-    (iterSelfAdjointBit P E k x).QF :=
-  ⟨trivial, trivial⟩
-
-private theorem iterSelfAdjoint_zero (P E : PTm 2) (x : PTm n) :
-    Γ ⊢[PRAAx] iterSelfAdjointBit P E zero x := by
-  have hw0 := iterWidth_zero (Γ := Γ) P E x
-  have hc0 := iterForm_zero (Γ := Γ) P E x
-  have hg0 := iterInv_zero (Γ := Γ) P E x
-  have hAdjC : Γ ⊢[PRAAx] adjoint (idMat one) one one ≐
-      adjoint (iterForm P E zero x) (iterWidth P E zero x) (iterWidth P E zero x) := by
-    ipra_congr (adjoint (var 0) (var 1) (var 1) : PTm 2) with [hc0.eqSymm, hw0.eqSymm] using [subst_adjoint]
-  have hAdjG : Γ ⊢[PRAAx] adjoint (idMat one) one one ≐
-      adjoint (iterInv P E zero x) (iterWidth P E zero x) (iterWidth P E zero x) := by
-    ipra_congr (adjoint (var 0) (var 1) (var 1) : PTm 2) with [hg0.eqSymm, hw0.eqSymm] using [subst_adjoint]
-  have hC : Γ ⊢[PRAAx] same (adjoint (iterForm P E zero x) (iterWidth P E zero x) (iterWidth P E zero x))
-      (iterForm P E zero x) (iterWidth P E zero x) (iterWidth P E zero x) :=
-    chain (same_of_eq hAdjC.eqSymm)
-      (chain (same_congr_dim hw0.eqSymm hw0.eqSymm (self_adjoint_idMat one)) (same_of_eq hc0.eqSymm))
-  have hG : Γ ⊢[PRAAx] same (adjoint (iterInv P E zero x) (iterWidth P E zero x) (iterWidth P E zero x))
-      (iterInv P E zero x) (iterWidth P E zero x) (iterWidth P E zero x) :=
-    chain (same_of_eq hAdjG.eqSymm)
-      (chain (same_congr_dim hw0.eqSymm hw0.eqSymm (self_adjoint_idMat one)) (same_of_eq hg0.eqSymm))
-  exact .andI (sameBit_of_same hC) (sameBit_of_same hG)
-
-private theorem iterSelfAdjoint_step (P E : PTm 2) (k x : PTm n)
-    (hih : Γ ⊢[PRAAx] iterSelfAdjointBit P E k x) :
-    Γ ⊢[PRAAx] iterSelfAdjointBit P E (succ k) x := by
-  let p := inst2 P k x
-  let e := inst2 E k x
-  let w := iterWidth P E k x
-  let w' := pw p e * pred p
-  let wNext := iterWidth P E (succ k) x
-  have hC_k := same_of_sameBit hih.andE₁
-  have hG_k := same_of_sameBit hih.andE₂
-  have hwStep := iterWidth_succ (Γ := Γ) P E k x
-  have hCStep := iterForm_succ (Γ := Γ) P E k x
-  have hGStep := iterInv_succ (Γ := Γ) P E k x
-  have hKronC := kron_isKron (Γ := Γ) (iterForm P E k x) (ppForm p e) w w w' w'
-  have hKronG := kron_isKron (Γ := Γ) (iterInv P E k x) (ppInv p e) w w w' w'
-  have hNextC0 := self_adjoint_kron hKronC hC_k (self_adjoint_ppForm p e)
-  have hNextG0 := self_adjoint_kron hKronG hG_k (self_adjoint_ppInv p e)
-  have hAdjC : Γ ⊢[PRAAx] adjoint (kron (iterForm P E k x) (ppForm p e) w w w' w') (w * w') (w * w') ≐
-      adjoint (iterForm P E (succ k) x) wNext wNext := by
-    ipra_congr (adjoint (var 0) (var 1) (var 1) : PTm 2) with [hCStep.eqSymm, hwStep.eqSymm] using [subst_adjoint]
-  have hAdjG : Γ ⊢[PRAAx] adjoint (kron (iterInv P E k x) (ppInv p e) w w w' w') (w * w') (w * w') ≐
-      adjoint (iterInv P E (succ k) x) wNext wNext := by
-    ipra_congr (adjoint (var 0) (var 1) (var 1) : PTm 2) with [hGStep.eqSymm, hwStep.eqSymm] using [subst_adjoint]
-  have hNextC := chain (same_of_eq hAdjC.eqSymm)
-    (chain (same_congr_dim hwStep.eqSymm hwStep.eqSymm hNextC0) (same_of_eq hCStep.eqSymm))
-  have hNextG := chain (same_of_eq hAdjG.eqSymm)
-    (chain (same_congr_dim hwStep.eqSymm hwStep.eqSymm hNextG0) (same_of_eq hGStep.eqSymm))
-  exact .andI (sameBit_of_same hNextC) (sameBit_of_same hNextG)
-
-theorem self_adjoint_iter (P E : PTm 2) (L x : PTm n) :
-    Γ ⊢[PRAAx]
-      same (adjoint (iterForm P E L x) (iterWidth P E L x) (iterWidth P E L x))
-        (iterForm P E L x) (iterWidth P E L x) (iterWidth P E L x) ⋏
-      same (adjoint (iterInv P E L x) (iterWidth P E L x) (iterWidth P E L x))
-        (iterInv P E L x) (iterWidth P E L x) (iterWidth P E L x) := by
-  have all : Γ ⊢[PRAAx] .all (iterSelfAdjointBit P E (var 0) (Syn.shift x)) := by
-    ipra_qfind (iterSelfAdjointBit_QF _ _ _ _) [subst_iterSelfAdjointBit]
-    · exact iterSelfAdjoint_zero P E x
-    · exact iterSelfAdjoint_step P E (var 0) (Syn.shift x) Prf.hyp0
-  have hL : Γ ⊢[PRAAx] iterSelfAdjointBit P E L x := by
-    ipra_simpa_inst [subst_iterSelfAdjointBit] using all.allE L
-  exact .andI (same_of_sameBit hL.andE₁) (same_of_sameBit hL.andE₂)
 
 def generalLattice (P E : PTm 2) (L x : PTm n) : PTm n :=
   kron block (iterForm P E L x) two two (iterWidth P E L x) (iterWidth P E L x)

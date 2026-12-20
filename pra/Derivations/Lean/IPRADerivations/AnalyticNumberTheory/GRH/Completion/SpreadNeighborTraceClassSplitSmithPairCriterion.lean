@@ -11,10 +11,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
-open GaussianIntegerCells (integerCells_congr_same)
-open GaussianRationalRightMapRank (subst_rightMap)
-open GaussianPolynomialDeterminantTerms (subst_cell)
-open GaussianRationalNaturalScale (subst_naturalPoint)
+open GaussianIntegerCells (integerCells_congr_same canonicalCells_of_integerCells)
 open SpreadCodedMatrixAlgebra
 open SpreadMatrixTrace (same chain flip subst_same)
 open SpreadNeighborSplitChart (halfRank)
@@ -87,8 +84,8 @@ theorem admissible_readback (h : Γ ⊢[PRAAx] admissible s e p k q l A B) :
   have m := maps_of_admissible s e hp hk hq hl h
   have pair := neighbor_similitude s e a hk b hl m.andE₁ m.andE₂.andE₁ m.andE₂.andE₂
   have r := cleared_recover s e a hk b hl (codedRealify_canonical A B W)
-  exact codedRealify_inj (integer_canonical pair.andE₁) (integer_canonical pair.andE₂.andE₁)
-    (integer_canonical h.andE₁) (integer_canonical h.andE₂.andE₁)
+  exact codedRealify_inj (canonicalCells_of_integerCells pair.andE₁) (canonicalCells_of_integerCells pair.andE₂.andE₁)
+    (canonicalCells_of_integerCells h.andE₁) (canonicalCells_of_integerCells h.andE₂.andE₁)
     (chain (flip pair.andE₂.andE₂.andE₁) r)
 
 #print axioms maps_of_admissible

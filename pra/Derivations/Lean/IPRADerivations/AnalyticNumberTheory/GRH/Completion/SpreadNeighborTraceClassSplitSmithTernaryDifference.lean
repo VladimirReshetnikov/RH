@@ -12,24 +12,21 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith.Tern
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_congr zabs_scale zabs_tri zabs_neg subst_zabs)
-open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm)
-open RationalSupMetric (numeratorOf subst_numeratorOf)
+open GaussianIntegerCells (canonicalCells_of_integerCells)
+open LeanProofs.IPRA.Foundations.GapDecision (subst_zabs)
+open RationalSupMetric (subst_numeratorOf)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
+open GaussianPolynomialDeterminantTerms (subst_cell)
 open GaussianRationalRightMapRank (rightMap subst_rightMap)
-open GaussianRationalHorner (qmul qadd subst_qmul subst_qadd)
-open GaussianRationalMetric (qsub subst_qsub)
-open GaussianRationalSyntheticDivision (qmul_congr qadd_congr qsub_congr)
-open SpreadCodedKroneckerDeterminant (isIntCell isIntCell_congr integerCells integerRow integerCells_at
-  subst_integerCells subst_integerRow subst_isIntCell isIntCell_signed eq_signed_of_isIntCell)
-open SpreadMatrixTrace (same row read chain flip pre post assoc subst_same)
+open GaussianRationalHorner (subst_qmul subst_qadd)
+open GaussianRationalMetric (subst_qsub)
+open SpreadCodedKroneckerDeterminant (integerCells subst_integerCells subst_integerRow subst_isIntCell)
+open SpreadMatrixTrace (same chain flip pre post assoc subst_same)
 open SpreadCodedMatrixAlgebra
-open SourceCoefficientReductionSignedScalar (signed signed_add signed_mul signed_neg signed_congr subst_signed)
-open SpreadCodedAdaptedNeighbor (integerCells_rightMap)
+open SourceCoefficientReductionSignedScalar (signed subst_signed)
 
 variable {A B D N X Y U V i j a b : PTm n}
 local notation "triple" => signed (num 3) zero
@@ -57,12 +54,12 @@ theorem invert_diff (h : Γ ⊢[PRAAx] diff N D A B) (b : Γ ⊢[PRAAx] inverseP
 
 theorem incline_of_diff (h : Γ ⊢[PRAAx] diff N D A (matId N)) (x : Γ ⊢[PRAAx] integerCells X N)
     (y : Γ ⊢[PRAAx] same Y (rightMap A X N N N) N N) : Γ ⊢[PRAAx] incline D N Y X :=
-  copy_diff y (flip (rightMap_id_left _ _ _ (integer_canonical x))) (right_diff X h)
+  copy_diff y (flip (rightMap_id_left _ _ _ (canonicalCells_of_integerCells x))) (right_diff X h)
 
 theorem cancel_diff (a : Γ ⊢[PRAAx] integerCells A N) (b : Γ ⊢[PRAAx] inversePair B V N)
     (h : Γ ⊢[PRAAx] same (rightMap (rightMap A V N N N) B N N N) B N N) :
     Γ ⊢[PRAAx] same A B N N :=
-  chain (flip (rightMap_id_right _ _ _ (integer_canonical a)))
+  chain (flip (rightMap_id_right _ _ _ (canonicalCells_of_integerCells a)))
     (chain (pre A N (flip b.andE₂)) (chain (flip (assoc _ _ _ _ _ _ _)) h))
 
 #print axioms right_diff

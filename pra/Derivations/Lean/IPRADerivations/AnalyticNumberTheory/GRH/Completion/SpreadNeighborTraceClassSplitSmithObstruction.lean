@@ -13,9 +13,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
-open GaussianRationalRightMapRank (rightMap subst_rightMap)
+open GaussianIntegerCells (canonicalCells_of_integerCells)
+open GaussianRationalRightMapRank (subst_rightMap)
 open SpreadCodedMatrixAlgebra
-open SpreadMatrixTrace (same chain flip pre post assoc)
 variable {n : ℕ} {Γ : List (Fm PTm n)} {N X Y Z A B E F G H c : PTm n}
 open SpreadNeighborSplitChart (halfRank progression tower_room above_disc)
 open SpreadNeighborSplitWeak (width modulus seed change_chart)
@@ -55,14 +55,14 @@ theorem projected_seed (s e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
   have t := integral_frame s e p hk
   ipra_rcases t as ⟨x,y,g,_⟩
   have v := normalizer_integral (halfRank s e) hp (above_disc hp (tower_room s e hp a).andE₁ a)
-  have d := matDivisible_of_same (correction_value (transported s e p k) (integer_canonical y))
+  have d := matDivisible_of_same (correction_value (transported s e p k) (canonicalCells_of_integerCells y))
     (matDivisible_congr_exp (add_zero one) (matDivisible_rightMap hp h v))
   have c : Γ ⊢[PRAAx] canonicalCells (projected s e p k) (width s e) (width s e) :=
     rightMap_canonical _ _ _ _ _
   have f := matIntegral_of_integerCells hp y
   have u := divisible_head hp c f (matIntegral_of_divisible hp d)
   have b := tower_integer (Γ := Γ) s e
-  have z := seed hp (integer_canonical b) (matIntegral_of_integerCells hp b)
+  have z := seed hp (canonicalCells_of_integerCells b) (matIntegral_of_integerCells hp b)
     (matIntegral_of_integerCells hp x) f g (chart_support s e hp hk a)
   have q := matDivisible_of_same (matSub_congr
     (pull_congr (same_form s e p k) (same_refl (towerBack s e p k) _ _))

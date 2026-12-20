@@ -11,31 +11,22 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
-open GaussianRationalRightMapRank (rightMap subst_rightMap)
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalNaturalScale (naturalPoint natural_point_mul subst_naturalPoint)
-open GaussianRationalHorner (qmul)
-open GaussianRationalSyntheticDivision (qmul_congr qsub_congr)
+open GaussianIntegerCells (canonicalCells_of_integerCells)
+open GaussianRationalRightMapRank (subst_rightMap)
+open GaussianPolynomialDeterminantTerms (subst_cell)
+open GaussianRationalNaturalScale (subst_naturalPoint)
 open SpreadCodedMatrixAlgebra
-open SpreadMatrixTrace (same chain flip pre post assoc read subst_same)
-open SpreadNeighborSplitChart (halfRank progression)
+open SpreadMatrixTrace (same chain subst_same)
+open SpreadNeighborSplitChart (halfRank)
 open SpreadNeighborSplitWeak (width modulus)
-open SpreadNeighborTraceForm (pull compose)
-open SpreadCodedKroneckerDeterminant (integerCells integerRow integerCells_at isIntCell_congr
-  subst_integerCells subst_isIntCell isIntCell_natural isIntCell_qmul isIntCell_qone)
-open SpreadCodedTowerHenselSeed (towerLatticeInv point_naturalPoint qmul_naturalPoint_ofGaussian_oneCode)
+open SpreadNeighborTraceForm (pull)
+open SpreadCodedKroneckerDeterminant (integerCells subst_integerCells)
 open SpreadCodedCyclotomicGramInverse (towerLattice)
-open SpreadCodedHermitianNewton (pull_congr)
-open SpreadCodedAdaptedNeighbor (integerCells_rightMap)
-open SpreadOrthogonalProjector (adjoint)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs)
-open RationalSupMetric (numeratorOf)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {N X Y Z A B E F G H c p k q j i : PTm n}
 open SpreadCodedTraceFamily
 open SpreadCodedShellBounds (kron_canonical)
 open SpreadCodedKroneckerDeterminant (kron)
-open SpreadNeighborSplitChart (residual)
 open SpreadNeighborOrdinaryBlock (block)
 open SpreadCodedCyclotomicGramInverse (towerAlpha towerBeta)
 open SpreadNeighborOrdinaryConductor (bases exponents)
@@ -78,8 +69,8 @@ theorem doubled_tower (s e : PTm n) (int : Γ ⊢[PRAAx] integerCells X (width s
     Γ ⊢[PRAAx] same X (doubled (unrealify0 X W) W) (width s e) (width s e) := by
   intro W
   have a := tower_commute_of_two_forms s e (towerLattice s e) X (omegaMat W)
-    (integer_canonical int) (omegaMat_canonical _) iso u
-  have b := codedRealify_of_commute_omegaMat (integer_canonical int) a
+    (canonicalCells_of_integerCells int) (omegaMat_canonical _) iso u
+  have b := codedRealify_of_commute_omegaMat (canonicalCells_of_integerCells int) a
   exact chain b (chain (codedRealify_congr (same_refl _ _ _) (lower_block s e iso int))
     (doubled_real _ _))
 

@@ -12,11 +12,11 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
+open GaussianIntegerCells (canonicalCells_of_integerCells)
 open GaussianRationalRightMapRank (rightMap subst_rightMap)
 open SpreadCodedMatrixAlgebra
 open SpreadMatrixTrace (same chain flip pre post assoc subst_same)
 open SpreadCodedKroneckerDeterminant (integerCells)
-open SpreadCodedAdaptedNeighbor (integerCells_rightMap)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {X Y U V N : PTm n}
 
@@ -32,9 +32,9 @@ theorem inverse_unique (a : Γ ⊢[PRAAx] integerCells Y N) (b : Γ ⊢[PRAAx] i
     (h : Γ ⊢[PRAAx] inversePair X Y N) (g : Γ ⊢[PRAAx] inversePair U V N)
     (d : Γ ⊢[PRAAx] same X U N N) : Γ ⊢[PRAAx] same Y V N N := by
   have t := chain (post V N d) g.andE₁
-  exact chain (flip (rightMap_id_right _ _ _ (integer_canonical a))) (chain (pre Y N (flip t))
+  exact chain (flip (rightMap_id_right _ _ _ (canonicalCells_of_integerCells a))) (chain (pre Y N (flip t))
     (chain (flip (assoc Y X V N N N N)) (chain (post V N h.andE₂)
-      (rightMap_id_left _ _ _ (integer_canonical b)))))
+      (rightMap_id_left _ _ _ (canonicalCells_of_integerCells b)))))
 
 private theorem cancel_middle (x : Γ ⊢[PRAAx] integerCells X N)
     (h : Γ ⊢[PRAAx] same (rightMap U V N N N) (matId N) N N)
@@ -42,7 +42,7 @@ private theorem cancel_middle (x : Γ ⊢[PRAAx] integerCells X N)
     Γ ⊢[PRAAx] same (rightMap (rightMap X U N N N) (rightMap V Y N N N) N N N)
       (matId N) N N := by
   have e := chain (assoc X U V N N N N) (chain (pre X N h)
-    (rightMap_id_right _ _ _ (integer_canonical x)))
+    (rightMap_id_right _ _ _ (canonicalCells_of_integerCells x)))
   exact chain (flip (assoc (rightMap X U N N N) V Y N N N N)) (chain (post Y N e) g)
 
 theorem inverse_compose (x : Γ ⊢[PRAAx] integerCells X N) (v : Γ ⊢[PRAAx] integerCells V N)

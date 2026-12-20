@@ -12,10 +12,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
-open GaussianIntegerCells (integerCells_congr_same)
+open GaussianIntegerCells (integerCells_congr_same canonicalCells_of_integerCells)
 open GaussianRationalRightMapRank (rightMap subst_rightMap)
-open GaussianPolynomialDeterminantTerms (subst_cell)
-open GaussianRationalNaturalScale (subst_naturalPoint)
 open SpreadCodedMatrixAlgebra
 open SpreadMatrixTrace (same chain flip pre post assoc read subst_same)
 open SpreadNeighborSplitChart (halfRank)
@@ -42,7 +40,7 @@ theorem doubled_readback (a : Γ ⊢[PRAAx] integerCells A N) :
       Δ ⊢[PRAAx] lt i (two*w) :=
     lt_of_lt_of_le h (le_congr (.eqRefl w) (by ipra_ring) (le_add_right w w))
   exact (unrealify0_at _ _ _ _ hi hj).eqTrans
-    ((read d (u hi) (u hj)).eqSymm.eqTrans (codedRealify_block00 (integer_canonical a) hi hj))
+    ((read d (u hi) (u hj)).eqSymm.eqTrans (codedRealify_block00 (canonicalCells_of_integerCells a) hi hj))
 
 theorem doubled_commutes (a : Γ ⊢[PRAAx] integerCells A N) :
     let U := doubled A N
@@ -52,7 +50,7 @@ theorem doubled_commutes (a : Γ ⊢[PRAAx] integerCells A N) :
   intro U Ω m
   have d := doubled_real (Γ := Γ) A N
   exact chain (post Ω m (flip d)) (chain
-    (codedRealify_commute_omegaMat (integer_canonical a) (matZero_canonical _ _)) (pre Ω m d))
+    (codedRealify_commute_omegaMat (canonicalCells_of_integerCells a) (matZero_canonical _ _)) (pre Ω m d))
 
 theorem doubled_lift (s e : PTm n) (a : Γ ⊢[PRAAx] integerCells A (halfRank s e))
     (iso : Γ ⊢[PRAAx] same (pull (residual s e) A (halfRank s e)) (residual s e)
@@ -71,7 +69,7 @@ theorem doubled_lift (s e : PTm n) (a : Γ ⊢[PRAAx] integerCells A (halfRank s
   have t := integerCells_congr_same (flip (doubled_real A W)) (integerCells_codedRealify a (integerCells_matZero W))
   have p := chain (codedTraceForm_zero_part _ _ (rightMap_canonical _ _ _ _ _))
     (chain (kron_same_of_same (same_refl block two two) iso)
-      (flip (codedTraceForm_zero_part C W (integer_canonical (residual_integer s e)))))
+      (flip (codedTraceForm_zero_part C W (canonicalCells_of_integerCells (residual_integer s e)))))
   have g := chain (doubled_pull (Γ := Γ) s e A) (chain p (flip (tower_lattice_eq_codedTraceForm s e)))
   have f := chain (assoc G Ω U N N N N)
     (chain (pre G N (flip (doubled_commutes a))) (flip (assoc G U Ω N N N N)))

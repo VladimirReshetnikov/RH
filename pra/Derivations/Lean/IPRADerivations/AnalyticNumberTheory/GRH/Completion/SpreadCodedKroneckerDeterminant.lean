@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianSmallProducts
-import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianKroneckerDeterminant
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianKroneckerOperations
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborDeterminantDivisor
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborOrdinaryBlock
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadCodedLatticeGeometry
@@ -17,6 +17,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadCodedKroneckerDetermina
 
 open_ipra
 open LeanProofs.IPRA.Analysis
+open GaussianKroneckerOperations (scalarCellsEqual_of_same)
 open RationalSupMetric (subst_denominatorOf)
 open RationalGaussianEmbedding (subst_embed)
 open GaussianPositiveRealArithmetic (positive positive_congr subst_positive)
@@ -40,7 +41,7 @@ open SpreadNeighborOrdinaryBlock
 open TerminalRowWeightedGram (subst_weightedAdjoint)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 
-open private l02 l12 l03 l13 l23 scalarCellsEqual_of_same from
+open private l02 l12 l03 l13 l23 from
   IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianKroneckerDeterminant
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -144,7 +145,7 @@ theorem block_mul_adjBlock :
       (qmul_congr (delta_equal one one (.eqRefl one)) (GaussianScalarDiagonalDeterminant.weight_upper _ two one l12))
     exact hL.eqTrans ((by unfold naturalPoint; ipra_gauss_eq :
       Γ ⊢[PRAAx] _ ≐ _).eqTrans hR.eqSymm)
-  exact scalarCellsEqual_of_same (same_of_cells h00 h01 h10 h11)
+  exact scalarCellsEqual_of_same _ _ _ (same_of_cells h00 h01 h10 h11)
 
 private theorem qnegative_congr {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) :
     Γ ⊢[PRAAx] qnegative a ≐ qnegative b := by
@@ -201,7 +202,7 @@ private theorem adjGram11 :
 
 theorem adjBlock_gram :
     Γ ⊢[PRAAx] scalarCellsEqual adjBlock (gram adjPrimal (succ two) two) two :=
-  scalarCellsEqual_of_same
+  scalarCellsEqual_of_same _ _ _
     (same_of_cells (adjBlock00.eqTrans adjGram00.eqSymm) (adjBlock01.eqTrans adjGram01.eqSymm)
       (adjBlock10.eqTrans adjGram10.eqSymm) (adjBlock11.eqTrans adjGram11.eqSymm))
 

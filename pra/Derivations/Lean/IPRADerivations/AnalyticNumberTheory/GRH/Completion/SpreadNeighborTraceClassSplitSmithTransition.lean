@@ -12,17 +12,12 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
-open GaussianPolynomialDeterminantTerms (subst_cell)
+open GaussianIntegerCells (canonicalCells_of_integerCells)
 open GaussianRationalRightMapRank (rightMap subst_rightMap)
 open SpreadCodedMatrixAlgebra
 open SpreadCodedKroneckerDeterminant
-open SpreadOrthogonalProjector (subst_adjoint)
 open SpreadMatrixTrace (same chain pre post flip subst_same)
-open GaussianRationalHorner (subst_qmul subst_qadd subst_qzero)
 open GaussianRationalSyntheticDivision (qone subst_qone)
-open GaussianRationalMetric (subst_qsub)
-open GaussianRationalFiberVandermonde (subst_table subst_delta)
-open SpreadCodedCyclotomicGramInverse (subst_primeBlock subst_primeInv)
 open SpreadNeighborSplitChart
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {p u t i j k w : PTm n} {A B C X Y : PTm n}
@@ -31,7 +26,6 @@ variable {a b x y r : PTm n} {L R H K T : PTm n}
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
 open SpreadNeighborTraceForm (pull subst_pull)
-open SpreadNeighborSplitWeak (subst_supported)
 open SpreadCodedPAdicIntegrality
 open SpreadNeighborSplitWeak (width neighbor)
 open SpreadCodedCyclotomicGramInverse (towerLattice)
@@ -78,7 +72,7 @@ theorem inverse_transition (s e : PTm n) (hp : Γ ⊢[PRAAx] le one p)
   ipra_rcases h as ⟨_,b,c,d⟩
   have v := qmul_naturalPoint_ofGaussian_oneCode hp
   have a := GaussianIntegerCell.canonical_of_isIntCell (Γ := Γ) (isIntCell_natural p)
-  exact .andI (composite_inverse c (diagSplit_mul_inv v _ _) (integer_canonical b))
+  exact .andI (composite_inverse c (diagSplit_mul_inv v _ _) (canonicalCells_of_integerCells b))
     (composite_inverse (diagSplit_mul_inv ((qmul_commutative _ _).eqTrans v) _ _) d
       (diagSplit_canonical a (ofGaussian_canonical _ _ hp)
         GaussianRationalSyntheticDivision.qone_canonical _ _))
@@ -88,7 +82,7 @@ theorem return_isometry (s e : PTm n) (hp : Γ ⊢[PRAAx] le one p)
     let N := width s e
     let G' := neighbor s e (towerChart s e p k) p k
     Γ ⊢[PRAAx] same (pull G' (inbound s e p k) N) (towerLattice s e) N N :=
-  coded_isometry_symm _ _ (outbound s e p k) _ _ (integer_canonical (tower_integer s e))
+  coded_isometry_symm _ _ (outbound s e p k) _ _ (canonicalCells_of_integerCells (tower_integer s e))
     (compose _ _ _ _) (inverse_transition s e hp hk).andE₁
 
 theorem transition_away (s e : PTm n) (hp : Γ ⊢[PRAAx] le one p)

@@ -12,6 +12,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
+open GaussianIntegerCells (canonicalCells_of_integerCells)
 open GaussianMatrixTransport (transport transport_mid transport_roundtrip subst_transport)
 open SpreadCodedMatrixAlgebra
 open SpreadMatrixTrace (same chain flip subst_same)
@@ -63,7 +64,7 @@ theorem zero_decode (hi : Γ ⊢[PRAAx] lt i (isoCount s e p zero q zero)) :
   have t := unit_complete s e (stabilizes_between s e b f)
   exact .andI t.andE₁ (chain (transport_mid _ _ t.andE₂)
     (transport_roundtrip (inverse_transition s e a (zero_le _)).andE₂
-      (inverse_transition s e b (zero_le _)).andE₂ (integer_canonical f.andE₁)))
+      (inverse_transition s e b (zero_le _)).andE₂ (canonicalCells_of_integerCells f.andE₁)))
 
 theorem zero_label_injective (hi : Γ ⊢[PRAAx] lt i (isoCount s e p zero q zero))
     (hj : Γ ⊢[PRAAx] lt j (isoCount s e p zero q zero))

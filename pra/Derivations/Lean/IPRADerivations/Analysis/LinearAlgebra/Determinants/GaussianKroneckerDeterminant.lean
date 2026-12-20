@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.DivisionBounds
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianIntegerCells
 import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalMultiples
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianDeterminantDivisors
@@ -19,6 +20,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadCodedKroneckerDetermina
 
 open_ipra
 open LeanProofs.IPRA.Analysis
+open LeanProofs.IPRA.Foundations.DivisionBounds (rectangle_bounds)
+open GaussianIntegerCells (integerRect integerRect_at subst_integerRect rightMap_same_matrixProduct)
 open GaussianNaturalMultiples (signed_natural)
 open GaussianIntegerCell (denominatorOf_congr isIntCell_embed isIntCell_nonneg_signed)
 open RationalSupMetric (numeratorOf subst_denominatorOf)
@@ -27,24 +30,23 @@ open GaussianPositiveRealArithmetic
   (positive positive_congr positive_multiply positive_sum positiveTerms positive_natural positive_embed
    subst_positive)
 open GaussianRationalNormSquareTransport (actual_squared_norm)
-open GaussianRationalHorner (qmul canonical subst_qzero subst_qadd subst_qmul)
-open GaussianRationalSyntheticDivision
-  (qone qone_canonical qmul_congr qmul_zero_left qmul_zero_right subst_qone)
-open GaussianRationalMetric (subst_qnegative qnormSq_represents)
-open GaussianRationalConjugation (point point_congr point_mul subst_point)
+open GaussianRationalHorner (qmul canonical subst_qmul)
+open GaussianRationalSyntheticDivision (qone qone_canonical qmul_congr qmul_zero_left qmul_zero_right)
+open GaussianRationalMetric (qnormSq_represents)
+open GaussianRationalConjugation (point point_congr point_mul)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianReciprocalHorner (qmul_associative qmul_one_right)
 open GaussianRationalNaturalScale (naturalPoint natural_point_mul subst_naturalPoint)
 open GaussianRationalL1 (raw_represents raw_den_positive)
 open GaussianRationalValueEquality
   (valueEqual value_equal_of_code value_equal_refl recode_equal_of_equal_values qmul_right_recode_equal)
-open GaussianRationalFiniteSum (multiply_body_at sum_multiply subst_sum)
+open GaussianRationalFiniteSum (multiply_body_at sum_multiply)
 open GaussianRationalBlockSums (block_body_at sum_blocks)
 open GaussianRationalFiberVandermonde (table table_lookup subst_table)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalRightMapRank (right_map_cell)
+open GaussianRationalRightMapRank (rightMap right_map_cell subst_rightMap)
 open GaussianRationalMatrixFiniteSums
-  (scalarData scalarBody scalar_body_at matrixProduct product_lookup subst_scalarData subst_matrixProduct)
+  (scalarData scalarBody scalar_body_at matrixProduct subst_scalarData subst_matrixProduct)
 open GaussianScalarDeterminant (scalarDet scalarCellsEqual scalarRowEqual scalar_det_congr
   scalar_cell_at subst_scalarDet)
 open GaussianScalarDeterminantMultiplication (scalar_det_multiply)
@@ -53,7 +55,7 @@ open GaussianScalarDiagonalDeterminant (diagonal diagonal_lookup)
 open GaussianRationalLagrangeCardinals (delta_equal delta_unequal)
 open SourceCoefficientReductionSignedScalar (signed signed_congr signed_mul)
 open SpreadOrthogonalProjector (adjoint gram adjoint_at subst_adjoint subst_gram)
-open SpreadMatrixTrace (same read subst_same)
+open SpreadMatrixTrace (same row read subst_same)
 open SpreadNeighborDeterminantDivisor (signed_balance scalar_product_det prime_to_scalar)
 open TerminalRowWeightedGram (weightedAdjoint weightedGram weighted_adjoint_at subst_weightedAdjoint)
 open TerminalRowMinorGram (crossGram exteriorWeight exteriorData exterior_gram_at minorPairTable)
@@ -75,12 +77,10 @@ private theorem norm_positive (q : PTm n) : Γ ⊢[PRAAx] positive (qmul q (poin
         (qnormSq_represents _ _ _ hd (raw_represents _))))
 
 private theorem qmul_middle_swap (a b c d : PTm n) :
-    Γ ⊢[PRAAx] qmul (qmul a b) (qmul c d) ≐ qmul (qmul a c) (qmul b d) := by
-  have h1 : Γ ⊢[PRAAx] qmul b (qmul c d) ≐ qmul c (qmul b d) :=
-    (qmul_associative b c d).eqSymm.eqTrans
-      ((qmul_congr (qmul_commutative b c) (.eqRefl d)).eqTrans (qmul_associative c b d))
-  exact (qmul_associative a b (qmul c d)).eqTrans
-    ((qmul_congr (.eqRefl a) h1).eqTrans (qmul_associative a c (qmul b d)).eqSymm)
+    Γ ⊢[PRAAx] qmul (qmul a b) (qmul c d) ≐ qmul (qmul a c) (qmul b d) :=
+  (qmul_associative a b (qmul c d)).eqTrans
+    ((qmul_congr (.eqRefl a) (GaussianRationalPowerAlgebra.commute_nested b c d)).eqTrans
+      (qmul_associative a c (qmul b d)).eqSymm)
 
 private theorem qmul_valueEqual {a a' b b' : PTm n}
     (ha : Γ ⊢[PRAAx] valueEqual a a') (hb : Γ ⊢[PRAAx] valueEqual b b') :
@@ -340,22 +340,8 @@ ipra_subst isKron [Syn.subst_shift, Syn.shift_subst, subst_isKronRow]
 
 private theorem kron_lt_mul {i1 m1 i2 m2 : PTm n}
     (hi1 : Γ ⊢[PRAAx] lt i1 m1) (hi2 : Γ ⊢[PRAAx] lt i2 m2) :
-    Γ ⊢[PRAAx] lt (m2 * i1 + i2) (m1 * m2) := by
-  let d1 := monus m1 (succ i1)
-  let d2 := monus m2 (succ i2)
-  have h1 := eq_add_of_le hi1
-  have h2 := eq_add_of_le hi2
-  have hStep1 : Γ ⊢[PRAAx] m1 * m2 ≐ (m2 * i1 + m2) + m2 * d1 :=
-    (congrMul h1 (.eqRefl m2)).eqTrans
-      ((congrMul (congrAdd (succ_eq_add_one i1) (.eqRefl d1)) (.eqRefl m2)).eqTrans (by ipra_ring))
-  have hStep2 : Γ ⊢[PRAAx] (m2 * i1 + m2) + m2 * d1 ≐ (m2 * i1 + ((i2 + one) + d2)) + m2 * d1 :=
-    congrAdd (congrAdd (.eqRefl _) (h2.eqTrans (congrAdd (succ_eq_add_one i2) (.eqRefl d2)))) (.eqRefl _)
-  have hStep3 : Γ ⊢[PRAAx] (m2 * i1 + ((i2 + one) + d2)) + m2 * d1 ≐
-      succ (m2 * i1 + i2) + (d2 + m2 * d1) :=
-    (by ipra_ring : Γ ⊢[PRAAx] (m2 * i1 + ((i2 + one) + d2)) + m2 * d1 ≐
-        ((m2 * i1 + i2) + one) + (d2 + m2 * d1)).eqTrans
-      (congrAdd (succ_eq_add_one _).eqSymm (.eqRefl _))
-  exact le_of_eq_add (hStep1.eqTrans (hStep2.eqTrans hStep3))
+    Γ ⊢[PRAAx] lt (m2 * i1 + i2) (m1 * m2) :=
+  lt_congr (congrAdd (mul_comm i1 m2) (.eqRefl i2)) (.eqRefl _) (Order.mul_add_lt_mul hi1 hi2)
 
 private theorem kron_body_at (A B m2 n2 r c : PTm n) :
     Γ ⊢[PRAAx] inst3 kronBody r c (pairT (pairT A B) (pairT m2 n2)) ≐
@@ -398,9 +384,7 @@ theorem kron_isKron (A B m1 n1 m2 n2 : PTm n) :
   unfold isKron
   ipra_enter [hi1] using [subst_kron, subst_isKronRow]
   unfold isKronRow
-  ipra_enter [hi2] with [hi1] using [subst_kron, subst_cell, subst_qmul]
-  ipra_enter [hj1] with [hi1, hi2] using [subst_kron, subst_cell, subst_qmul]
-  ipra_enter [hj2] with [hi1, hi2, hj1] using [subst_kron, subst_cell, subst_qmul]
+  ipra_enter [hi2, hj1, hj2] with [hi1] using [subst_kron, subst_cell, subst_qmul]
   exact kron_read _ _ _ _ _ _ _ _ _ _ hi1 hi2 hj1 hj2
 
 private theorem subst_up_shift {n m : ℕ} (σ : Fin n → PTm m) (t : PTm n) :
@@ -431,14 +415,8 @@ theorem isKron_read {K A B m1 n1 m2 n2 i1 i2 j1 j2 : PTm n}
   ipra_elim h2 at j2 with [hj2] using [subst_cell, subst_qmul]
 
 private theorem lt_factor_right {r m1 m2 : PTm n} (hr : Γ ⊢[PRAAx] lt r (m1 * m2)) :
-    Γ ⊢[PRAAx] m2 ≐ succ (pred m2) := by
-  refine .orE (zero_or_succ m2) ?_ Prf.hyp0
-  have hm0 : (m2 ≐ zero) :: Γ ⊢[PRAAx] lt r zero :=
-    lt_congr (.eqRefl r)
-      ((by ipra_congr (var 0 * var 1 : PTm 2) with [.eqRefl m1, Prf.hyp0] :
-        (m2 ≐ zero) :: Γ ⊢[PRAAx] m1 * m2 ≐ m1 * zero).eqTrans (mul_zero m1))
-      hr.wk
-  exact .botE _ (lt_irrefl _ _ (lt_of_le_of_lt (zero_le r) hm0))
+    Γ ⊢[PRAAx] m2 ≐ succ (pred m2) :=
+  Common.pos_of_one_le (OrderTactics.one_le_of_mul_right (le_trans (Common.one_le_succ r) hr))
 
 theorem isKron_at {K A B m1 n1 m2 n2 r c : PTm n}
     (h : Γ ⊢[PRAAx] isKron K A B m1 n1 m2 n2)
@@ -456,18 +434,23 @@ theorem isKron_at {K A B m1 n1 m2 n2 r c : PTm n}
       with [.eqRefl K, hdr.andE₁.eqSymm, hdc.andE₁.eqSymm] using [subst_cell]
   exact hCellEq.eqSymm.eqTrans hRead
 
+theorem integerRect_of_isKron {K A B m1 n1 m2 n2 : PTm n}
+    (hK : Γ ⊢[PRAAx] isKron K A B m1 n1 m2 n2)
+    (hA : Γ ⊢[PRAAx] integerRect A m1 n1) (hB : Γ ⊢[PRAAx] integerRect B m2 n2) :
+    Γ ⊢[PRAAx] integerRect K (m1 * m2) (n1 * n2) := by
+  unfold integerRect integerRow
+  ipra_enter [hi, hj] with [hK, hA, hB]
+    using [subst_isIntCell, subst_cell, subst_isKron, subst_integerRect, PTm.subst_mul]
+  have r := rectangle_bounds _ _ _ hi
+  have c := rectangle_bounds _ _ _ hj
+  exact isIntCell_congr (isKron_at hK hi hj).eqSymm
+    (isIntCell_qmul (integerRect_at hA r.andE₁ c.andE₁) (integerRect_at hB r.andE₂ c.andE₂))
+
 theorem integerCells_of_isKron {K A B m1 m2 : PTm n}
     (hK : Γ ⊢[PRAAx] isKron K A B m1 m1 m2 m2)
     (hA : Γ ⊢[PRAAx] integerCells A m1) (hB : Γ ⊢[PRAAx] integerCells B m2) :
-    Γ ⊢[PRAAx] integerCells K (m1 * m2) := by
-  unfold integerCells integerRow
-  ipra_enter [hi, hj] with [hK, hA, hB] using [subst_isIntCell, subst_cell, subst_isKron, subst_integerCells, PTm.subst_mul]
-  exact isIntCell_congr (isKron_at hK hi hj).eqSymm
-    (isIntCell_qmul
-      (integerCells_at hA
-        (Division.quo_lt_of_lt_mul (lt_factor_right hi) (lt_congr (.eqRefl _) (mul_comm _ _) hi))
-        (Division.quo_lt_of_lt_mul (lt_factor_right hj) (lt_congr (.eqRefl _) (mul_comm _ _) hj)))
-      (integerCells_at hB (div_mod_at (lt_factor_right hi)).andE₂ (div_mod_at (lt_factor_right hj)).andE₂))
+    Γ ⊢[PRAAx] integerCells K (m1 * m2) :=
+  integerRect_of_isKron hK hA hB
 
 theorem scalarCellsEqual_of_isKron {K1 K2 A1 A2 B1 B2 m1 m2 : PTm n}
     (h1 : Γ ⊢[PRAAx] isKron K1 A1 B1 m1 m1 m2 m2)
@@ -479,182 +462,131 @@ theorem scalarCellsEqual_of_isKron {K1 K2 A1 A2 B1 B2 m1 m2 : PTm n}
   ipra_enter [hi, hj] with [h1, h2, hA, hB] using [subst_cell, subst_isKron, PTm.subst_mul]
   have e1 := isKron_at h1 hi hj
   have e2 := isKron_at h2 hi hj
-  have hm2 := lt_factor_right hi
-  have hqi := Division.quo_lt_of_lt_mul hm2 (lt_congr (.eqRefl _) (mul_comm _ _) hi)
-  have hqj := Division.quo_lt_of_lt_mul hm2 (lt_congr (.eqRefl _) (mul_comm _ _) hj)
-  have hri := (div_mod_at (x := var 1) hm2).andE₂
-  have hrj := (div_mod_at (x := var 0) hm2).andE₂
-  have hvA := scalar_cell_at _ _ _ _ _ hA hqi hqj
-  have hvB := scalar_cell_at _ _ _ _ _ hB hri hrj
+  have r := rectangle_bounds _ _ _ hi
+  have c := rectangle_bounds _ _ _ hj
+  have hvA := scalar_cell_at _ _ _ _ _ hA r.andE₁ c.andE₁
+  have hvB := scalar_cell_at _ _ _ _ _ hB r.andE₂ c.andE₂
   exact value_equal_of_code (e1.eqTrans ((qmul_valueEqual hvA hvB).eqTrans e2.eqSymm))
 
-private theorem scalarCellsEqual_of_same {A B m : PTm n} (h : Γ ⊢[PRAAx] same A B m m) :
-    Γ ⊢[PRAAx] scalarCellsEqual A B m := by
-  unfold scalarCellsEqual scalarRowEqual
-  ipra_enter [hi, hj] with [h] using [subst_same]
-  exact value_equal_of_code (read h hi hj)
+/-- The two factors determine every entry of a rectangular Kronecker product. -/
+theorem same_of_isKron {K K' A A' B B' m1 n1 m2 n2 : PTm n}
+    (h : Γ ⊢[PRAAx] isKron K A B m1 n1 m2 n2)
+    (h' : Γ ⊢[PRAAx] isKron K' A' B' m1 n1 m2 n2)
+    (ha : Γ ⊢[PRAAx] same A A' m1 n1) (hb : Γ ⊢[PRAAx] same B B' m2 n2) :
+    Γ ⊢[PRAAx] same K K' (m1 * m2) (n1 * n2) := by
+  unfold same row
+  ipra_enter [hi, hj] with [h, h', ha, hb] using [subst_isKron, subst_same, subst_cell, PTm.subst_mul]
+  have r := rectangle_bounds _ _ _ hi
+  have c := rectangle_bounds _ _ _ hj
+  exact (isKron_at h hi hj).eqTrans
+    ((qmul_congr (read ha r.andE₁ c.andE₁) (read hb r.andE₂ c.andE₂)).eqTrans
+      (isKron_at h' hi hj).eqSymm)
 
-theorem matrixProduct_of_isKron {K1 K2 A1 A2 B1 B2 m1 m2 : PTm n}
-    (h1 : Γ ⊢[PRAAx] isKron K1 A1 A2 m1 m1 m2 m2)
-    (h2 : Γ ⊢[PRAAx] isKron K2 B1 B2 m1 m1 m2 m2) :
-    Γ ⊢[PRAAx] isKron (matrixProduct K1 K2 (m1 * m2))
-      (matrixProduct A1 B1 m1) (matrixProduct A2 B2 m2) m1 m1 m2 m2 := by
-  unfold isKron
-  ipra_enter [hi1] with [h1, h2] using [subst_isKron, subst_matrixProduct, PTm.subst_mul, subst_isKronRow]
-  unfold isKronRow
-  ipra_enter [hi2] with [hi1, h1, h2] using [subst_isKron, subst_matrixProduct, PTm.subst_mul, subst_cell, subst_qmul]
-  ipra_enter [hj1] with [hi1, hi2, h1, h2] using [subst_isKron, subst_matrixProduct, PTm.subst_mul, subst_cell, subst_qmul]
-  ipra_enter [hj2] with [hi1, hi2, hj1, h1, h2] using [subst_isKron, subst_matrixProduct, PTm.subst_mul, subst_cell, subst_qmul]
+theorem isKron_congr_same {K K' A A' B B' m1 n1 m2 n2 : PTm n}
+    (h : Γ ⊢[PRAAx] isKron K A B m1 n1 m2 n2)
+    (hk : Γ ⊢[PRAAx] same K K' (m1 * m2) (n1 * n2))
+    (ha : Γ ⊢[PRAAx] same A A' m1 n1) (hb : Γ ⊢[PRAAx] same B B' m2 n2) :
+    Γ ⊢[PRAAx] isKron K' A' B' m1 n1 m2 n2 := by
+  unfold isKron isKronRow
+  ipra_enter [hi1, hi2, hj1, hj2] with [h, hk, ha, hb]
+    using [subst_isKron, subst_same, subst_cell, subst_qmul, PTm.subst_mul, PTm.subst_add]
+  exact (read hk (kron_lt_mul hi1 hi2) (kron_lt_mul hj1 hj2)).eqSymm.eqTrans
+    ((isKron_read h hi1 hi2 hj1 hj2).eqTrans (qmul_congr (read ha hi1 hj1) (read hb hi2 hj2)))
+
+theorem adjoint_of_isKron {K A B m1 n1 m2 n2 : PTm n}
+    (h : Γ ⊢[PRAAx] isKron K A B m1 n1 m2 n2) :
+    Γ ⊢[PRAAx] isKron (adjoint K (m1 * m2) (n1 * n2))
+      (adjoint A m1 n1) (adjoint B m2 n2) n1 m1 n2 m2 := by
+  unfold isKron isKronRow
+  ipra_enter [hi1, hi2, hj1, hj2] with [h]
+    using [subst_isKron, subst_adjoint, subst_cell, subst_qmul, PTm.subst_mul, PTm.subst_add]
+  exact (adjoint_at _ _ _ _ _ (kron_lt_mul hj1 hj2) (kron_lt_mul hi1 hi2)).eqTrans
+    ((point_congr (isKron_read h hj1 hj2 hi1 hi2)).eqTrans ((point_mul _ _).eqTrans
+      (qmul_congr (adjoint_at _ _ _ _ _ hj1 hi1).eqSymm (adjoint_at _ _ _ _ _ hj2 hi2).eqSymm)))
+
+/-- The mixed-product law for two rectangular Kronecker products. -/
+theorem rightMap_of_isKron {K1 K2 A1 A2 B1 B2 m1 t1 n1 m2 t2 n2 : PTm n}
+    (h1 : Γ ⊢[PRAAx] isKron K1 A1 A2 m1 t1 m2 t2)
+    (h2 : Γ ⊢[PRAAx] isKron K2 B1 B2 t1 n1 t2 n2) :
+    Γ ⊢[PRAAx] isKron (rightMap K1 K2 (m1 * m2) (t1 * t2) (n1 * n2))
+      (rightMap A1 B1 m1 t1 n1) (rightMap A2 B2 m2 t2 n2) m1 n1 m2 n2 := by
+  unfold isKron isKronRow
+  ipra_enter [hi1, hi2, hj1, hj2] with [h1, h2]
+    using [subst_isKron, subst_rightMap, subst_cell, subst_qmul, PTm.subst_mul, PTm.subst_add]
   let s4 (t : PTm n) : PTm (n + 4) := Syn.shift (Syn.shift (Syn.shift (Syn.shift t)))
   let r := s4 m2 * var 3 + var 2
-  let c := s4 m2 * var 1 + var 0
+  let c := s4 n2 * var 1 + var 0
   have hr := kron_lt_mul hi1 hi2
   have hc := kron_lt_mul hj1 hj2
-  have hProd := product_lookup (s4 K1) (s4 K2) (s4 m1 * s4 m2) r c hr hc
-  let C := cell (matrixProduct (s4 A2) (s4 B2) (s4 m2)) (var 2) (var 0)
-  have hProdA := product_lookup (s4 A1) (s4 B1) (s4 m1) (var 3) (var 1) hi1 hj1
-  refine hProd.eqTrans ((GaussianRationalFiniteSum.sum_index_congr scalarBody (mul_comm (s4 m1) (s4 m2))
-      (.eqRefl _)).eqTrans ((sum_blocks scalarBody (s4 m2) (s4 m1) _).eqTrans
-        (Prf.eqTrans ?_ ((sum_multiply scalarBody C (s4 m1) (scalarData (s4 A1) (s4 B1) (var 3) (var 1))).eqTrans
+  have hProd := right_map_cell (s4 K1) (s4 K2) (s4 m1 * s4 m2) (s4 t1 * s4 t2) (s4 n1 * s4 n2) r c hr hc
+  let C := cell (rightMap (s4 A2) (s4 B2) (s4 m2) (s4 t2) (s4 n2)) (var 2) (var 0)
+  have hProdA := right_map_cell (s4 A1) (s4 B1) (s4 m1) (s4 t1) (s4 n1) (var 3) (var 1) hi1 hj1
+  refine hProd.eqTrans ((GaussianRationalFiniteSum.sum_index_congr scalarBody (mul_comm (s4 t1) (s4 t2))
+      (.eqRefl _)).eqTrans ((sum_blocks scalarBody (s4 t2) (s4 t1) _).eqTrans
+        (Prf.eqTrans ?_ ((sum_multiply scalarBody C (s4 t1) (scalarData (s4 A1) (s4 B1) (var 3) (var 1))).eqTrans
           ((qmul_commutative C _).eqTrans (qmul_congr hProdA.eqSymm (.eqRefl C)))))))
-  refine GaussianRationalFiniteSum.sum_congr_bounded _ _ (s4 m1) _ _ ?_
+  refine GaussianRationalFiniteSum.sum_congr_bounded _ _ (s4 t1) _ _ ?_
   ipra_enter [hk1] with [hi1, hi2, hj1, hj2, h1, h2]
     using [r, c, C, s4, subst_inst2, subst_pairT, PTm.subst_mul, PTm.subst_add,
-      subst_scalarData, subst_cell, subst_matrixProduct, subst_isKron]
+      subst_scalarData, subst_cell, subst_rightMap, subst_isKron]
   let s5 (t : PTm n) : PTm (n + 5) := Syn.shift (s4 t)
   let r5 := s5 m2 * var 4 + var 3
-  let c5 := s5 m2 * var 2 + var 1
-  let C5 := cell (matrixProduct (s5 A2) (s5 B2) (s5 m2)) (var 3) (var 1)
+  let c5 := s5 n2 * var 2 + var 1
+  let C5 := cell (rightMap (s5 A2) (s5 B2) (s5 m2) (s5 t2) (s5 n2)) (var 3) (var 1)
   let fac := qmul (cell (s5 A1) (var 4) (var 0)) (cell (s5 B1) (var 0) (var 2))
-  have hProdB := product_lookup (s5 A2) (s5 B2) (s5 m2) (var 3) (var 1) hi2 hj2
-  refine (block_body_at scalarBody (s5 m2) (var 0) (scalarData (s5 K1) (s5 K2) r5 c5)).eqTrans
-    (Prf.eqTrans ?_ ((sum_multiply scalarBody fac (s5 m2) (scalarData (s5 A2) (s5 B2) (var 3) (var 1))).eqTrans
+  have hProdB := right_map_cell (s5 A2) (s5 B2) (s5 m2) (s5 t2) (s5 n2) (var 3) (var 1) hi2 hj2
+  refine (block_body_at scalarBody (s5 t2) (var 0) (scalarData (s5 K1) (s5 K2) r5 c5)).eqTrans
+    (Prf.eqTrans ?_ ((sum_multiply scalarBody fac (s5 t2) (scalarData (s5 A2) (s5 B2) (var 3) (var 1))).eqTrans
       ((qmul_congr (.eqRefl fac) hProdB.eqSymm).eqTrans ((qmul_commutative fac C5).eqTrans
         ((qmul_congr (.eqRefl C5) (scalar_body_at (s5 A1) (s5 B1) (var 4) (var 2) (var 0)).eqSymm).eqTrans
           (multiply_body_at scalarBody C5 (var 0) _).eqSymm)))))
-  refine GaussianRationalFiniteSum.sum_congr_bounded _ _ (s5 m2) _ _ ?_
+  refine GaussianRationalFiniteSum.sum_congr_bounded _ _ (s5 t2) _ _ ?_
   ipra_enter [hk2] with [hi1, hi2, hj1, hj2, hk1, h1, h2]
     using [r5, c5, fac, s5, s4, subst_inst2, subst_pairT, PTm.subst_mul, PTm.subst_add,
       subst_scalarData, subst_cell, subst_qmul, subst_isKron]
   let s6 (t : PTm n) : PTm (n + 6) := Syn.shift (s5 t)
   let r6 := s6 m2 * var 5 + var 4
-  let c6 := s6 m2 * var 3 + var 2
+  let c6 := s6 n2 * var 3 + var 2
   let fac6 := qmul (cell (s6 A1) (var 5) (var 1)) (cell (s6 B1) (var 1) (var 3))
-  exact (LeanProofs.IPRA.inst2_offB_pair scalarBody (var 0) (s6 m2 * var 1)
+  exact (LeanProofs.IPRA.inst2_offB_pair scalarBody (var 0) (s6 t2 * var 1)
       (scalarData (s6 K1) (s6 K2) r6 c6)).eqTrans
-    ((scalar_body_at (s6 K1) (s6 K2) r6 c6 (s6 m2 * var 1 + var 0)).eqTrans
+    ((scalar_body_at (s6 K1) (s6 K2) r6 c6 (s6 t2 * var 1 + var 0)).eqTrans
       ((qmul_congr (isKron_read h1 hi1 hi2 hk1 hk2) (isKron_read h2 hk1 hk2 hj1 hj2)).eqTrans
         ((qmul_middle_swap _ _ _ _).eqTrans
           ((qmul_congr (.eqRefl fac6) (scalar_body_at (s6 A2) (s6 B2) (var 4) (var 2) (var 0)).eqSymm).eqTrans
             (multiply_body_at scalarBody fac6 (var 0) _).eqSymm))))
 
+theorem matrixProduct_of_isKron {K1 K2 A1 A2 B1 B2 m1 m2 : PTm n}
+    (h1 : Γ ⊢[PRAAx] isKron K1 A1 A2 m1 m1 m2 m2)
+    (h2 : Γ ⊢[PRAAx] isKron K2 B1 B2 m1 m1 m2 m2) :
+    Γ ⊢[PRAAx] isKron (matrixProduct K1 K2 (m1 * m2))
+      (matrixProduct A1 B1 m1) (matrixProduct A2 B2 m2) m1 m1 m2 m2 :=
+  isKron_congr_same (rightMap_of_isKron h1 h2) (rightMap_same_matrixProduct K1 K2 (m1 * m2))
+    (rightMap_same_matrixProduct A1 B1 m1) (rightMap_same_matrixProduct A2 B2 m2)
+
 theorem gram_kron {K A B b1 m1 b2 m2 : PTm n}
     (hK : Γ ⊢[PRAAx] isKron K A B b1 m1 b2 m2) :
     Γ ⊢[PRAAx] isKron (gram K (b1 * b2) (m1 * m2))
-      (gram A b1 m1) (gram B b2 m2) m1 m1 m2 m2 := by
-  unfold isKron
-  ipra_enter [hi1] with [hK] using [subst_isKron, subst_gram, PTm.subst_mul, subst_isKronRow]
-  unfold isKronRow
-  ipra_enter [hi2] with [hi1, hK] using [subst_isKron, subst_gram, PTm.subst_mul, subst_cell, subst_qmul]
-  ipra_enter [hj1] with [hi1, hi2, hK] using [subst_isKron, subst_gram, PTm.subst_mul, subst_cell, subst_qmul]
-  ipra_enter [hj2] with [hi1, hi2, hj1, hK] using [subst_isKron, subst_gram, PTm.subst_mul, subst_cell, subst_qmul]
-  let s4 (t : PTm n) : PTm (n + 4) := Syn.shift (Syn.shift (Syn.shift (Syn.shift t)))
-  let r := s4 m2 * var 3 + var 2
-  let c := s4 m2 * var 1 + var 0
-  have hr := kron_lt_mul hi1 hi2
-  have hc := kron_lt_mul hj1 hj2
-  have hCell := right_map_cell (adjoint (s4 K) (s4 b1 * s4 b2) (s4 m1 * s4 m2))
-    (s4 K) (s4 m1 * s4 m2) (s4 b1 * s4 b2) (s4 m1 * s4 m2) r c hr hc
-  have hGramA := right_map_cell (adjoint (s4 A) (s4 b1) (s4 m1))
-    (s4 A) (s4 m1) (s4 b1) (s4 m1) (var 3) (var 1) hi1 hj1
-  let C := cell (gram (s4 B) (s4 b2) (s4 m2)) (var 2) (var 0)
-  unfold gram weightedGram
-  refine hCell.eqTrans ((GaussianRationalFiniteSum.sum_index_congr scalarBody (mul_comm (s4 b1) (s4 b2))
-      (.eqRefl _)).eqTrans ((sum_blocks scalarBody (s4 b2) (s4 b1) _).eqTrans
-        (Prf.eqTrans ?_ ((sum_multiply scalarBody C (s4 b1)
-            (scalarData (adjoint (s4 A) (s4 b1) (s4 m1)) (s4 A) (var 3) (var 1))).eqTrans
-          ((qmul_commutative C _).eqTrans (qmul_congr hGramA.eqSymm (.eqRefl C)))))))
-  refine GaussianRationalFiniteSum.sum_congr_bounded _ _ (s4 b1) _ _ ?_
-  ipra_enter [hk1] with [hi1, hi2, hj1, hj2, hK]
-    using [r, c, C, s4, subst_inst2, subst_pairT, PTm.subst_mul, PTm.subst_add,
-      subst_scalarData, subst_adjoint, subst_cell, subst_gram, subst_isKron]
-  let s5 (t : PTm n) : PTm (n + 5) := Syn.shift (s4 t)
-  let r5 := s5 m2 * var 4 + var 3
-  let c5 := s5 m2 * var 2 + var 1
-  let C5 := cell (gram (s5 B) (s5 b2) (s5 m2)) (var 3) (var 1)
-  let fac := qmul (cell (adjoint (s5 A) (s5 b1) (s5 m1)) (var 4) (var 0)) (cell (s5 A) (var 0) (var 2))
-  have hGramB := right_map_cell (adjoint (s5 B) (s5 b2) (s5 m2))
-    (s5 B) (s5 m2) (s5 b2) (s5 m2) (var 3) (var 1) hi2 hj2
-  refine (block_body_at scalarBody (s5 b2) (var 0)
-      (scalarData (adjoint (s5 K) (s5 b1 * s5 b2) (s5 m1 * s5 m2)) (s5 K) r5 c5)).eqTrans
-    (Prf.eqTrans ?_ ((sum_multiply scalarBody fac (s5 b2)
-        (scalarData (adjoint (s5 B) (s5 b2) (s5 m2)) (s5 B) (var 3) (var 1))).eqTrans
-      ((qmul_congr (.eqRefl fac) hGramB.eqSymm).eqTrans ((qmul_commutative fac C5).eqTrans
-        ((qmul_congr (.eqRefl C5)
-            (scalar_body_at (adjoint (s5 A) (s5 b1) (s5 m1)) (s5 A) (var 4) (var 2) (var 0)).eqSymm).eqTrans
-          (multiply_body_at scalarBody C5 (var 0) _).eqSymm)))))
-  refine GaussianRationalFiniteSum.sum_congr_bounded _ _ (s5 b2) _ _ ?_
-  ipra_enter [hk2] with [hi1, hi2, hj1, hj2, hk1, hK]
-    using [r5, c5, fac, s5, s4, subst_inst2, subst_pairT, PTm.subst_mul, PTm.subst_add,
-      subst_scalarData, subst_adjoint, subst_cell, subst_qmul, subst_isKron]
-  let s6 (t : PTm n) : PTm (n + 6) := Syn.shift (s5 t)
-  let r6 := s6 m2 * var 5 + var 4
-  let c6 := s6 m2 * var 3 + var 2
-  let k6 := s6 b2 * var 1 + var 0
-  let fac6 := qmul (cell (adjoint (s6 A) (s6 b1) (s6 m1)) (var 5) (var 1)) (cell (s6 A) (var 1) (var 3))
-  have hk' := kron_lt_mul hk1 hk2
-  have hr' := kron_lt_mul hi1 hi2
-  have hAdjK := adjoint_at (s6 K) (s6 b1 * s6 b2) (s6 m1 * s6 m2) k6 r6 hk' hr'
-  have hKrR := isKron_read hK hk1 hk2 hi1 hi2
-  have hKrC := isKron_read hK hk1 hk2 hj1 hj2
-  have hAdjA := adjoint_at (s6 A) (s6 b1) (s6 m1) (var 1) (var 5) hk1 hi1
-  have hAdjB := adjoint_at (s6 B) (s6 b2) (s6 m2) (var 0) (var 4) hk2 hi2
-  have hPtK := (point_congr hKrR).eqTrans ((point_mul _ _).eqTrans (qmul_congr hAdjA.eqSymm hAdjB.eqSymm))
-  exact (LeanProofs.IPRA.inst2_offB_pair scalarBody (var 0) (s6 b2 * var 1)
-      (scalarData (adjoint (s6 K) (s6 b1 * s6 b2) (s6 m1 * s6 m2)) (s6 K) r6 c6)).eqTrans
-    ((scalar_body_at (adjoint (s6 K) (s6 b1 * s6 b2) (s6 m1 * s6 m2)) (s6 K) r6 c6 k6).eqTrans
-      ((qmul_congr (hAdjK.eqTrans hPtK) hKrC).eqTrans ((qmul_middle_swap _ _ _ _).eqTrans
-        ((qmul_congr (.eqRefl fac6)
-            (scalar_body_at (adjoint (s6 B) (s6 b2) (s6 m2)) (s6 B) (var 4) (var 2) (var 0)).eqSymm).eqTrans
-          (multiply_body_at scalarBody fac6 (var 0) _).eqSymm))))
+      (gram A b1 m1) (gram B b2 m2) m1 m1 m2 m2 :=
+  rightMap_of_isKron (adjoint_of_isKron hK) hK
 
-private theorem eq_or_ne_nat (a b : PTm n) : Γ ⊢[PRAAx] (a ≐ b) ⋎ neg (a ≐ b) := by
-  refine .orE (le_total a b) ?_ ?_
-  · refine .orE (lt_or_eq_of_le (Prf.hyp0 : le a b :: Γ ⊢[PRAAx] le a b)) ?_ (.orI₁ Prf.hyp0)
-    refine .orI₂ (.impI ?_)
-    exact lt_irrefl _ _ (lt_congr Prf.hyp0 (.eqRefl b) Prf.hyp1)
-  · refine .orE (lt_or_eq_of_le (Prf.hyp0 : le b a :: Γ ⊢[PRAAx] le b a)) ?_ (.orI₁ Prf.hyp0.eqSymm)
-    refine .orI₂ (.impI ?_)
-    exact lt_irrefl _ _ (lt_congr (.eqRefl b) Prf.hyp0 Prf.hyp1)
-
-private theorem delta_kron_mul (m2 i j : PTm n) (hm2 : Γ ⊢[PRAAx] m2 ≐ succ (pred m2)) :
+theorem delta_kron_mul (m2 i j : PTm n) (hm2 : Γ ⊢[PRAAx] m2 ≐ succ (pred m2)) :
     Γ ⊢[PRAAx] qmul (GaussianRationalFiberVandermonde.delta (quo i m2) (quo j m2))
         (GaussianRationalFiberVandermonde.delta (rem i m2) (rem j m2)) ≐
       GaussianRationalFiberVandermonde.delta i j := by
-  have hdr := div_mod_at (x := i) hm2
-  have hdc := div_mod_at (x := j) hm2
-  let i1 := quo i m2
-  let i2 := rem i m2
-  let j1 := quo j m2
-  let j2 := rem j m2
-  refine .orE (eq_or_ne_nat i1 j1) ?_ ?_
-  · refine .orE (eq_or_ne_nat i2 j2) ?_ ?_
-    · have hMid : (i2 ≐ j2) :: (i1 ≐ j1) :: Γ ⊢[PRAAx] m2 * i1 + i2 ≐ m2 * j1 + j2 := by
-        ipra_congr (var 0 * var 1 + var 2 : PTm 3) with [.eqRefl m2, Prf.hyp1, Prf.hyp0]
-      have heq : (i2 ≐ j2) :: (i1 ≐ j1) :: Γ ⊢[PRAAx] i ≐ j :=
-        hdr.andE₁.wk.wk.eqTrans (hMid.eqTrans hdc.andE₁.wk.wk.eqSymm)
-      exact (qmul_congr (delta_equal _ _ Prf.hyp1) (delta_equal _ _ Prf.hyp0)).eqTrans
-        ((qmul_one_right _ qone_canonical).eqTrans (delta_equal _ _ heq).eqSymm)
-    · refine (qmul_congr (.eqRefl _) (delta_unequal _ _ Prf.hyp0)).eqTrans
-        ((qmul_zero_right _).eqTrans (delta_unequal _ _ (.impI ?_)).eqSymm)
-      have hDec : (i ≐ j) :: neg (i2 ≐ j2) :: (i1 ≐ j1) :: Γ ⊢[PRAAx] m2 * i1 + i2 ≐ m2 * j1 + j2 :=
-        hdr.andE₁.wk.wk.wk.eqSymm.eqTrans (Prf.hyp0.eqTrans hdc.andE₁.wk.wk.wk)
-      exact .impE Prf.hyp1 (euclid_unique hDec hdr.andE₂.wk.wk.wk hdc.andE₂.wk.wk.wk).andE₂
-  · refine (qmul_congr (delta_unequal _ _ Prf.hyp0) (.eqRefl _)).eqTrans
-      ((qmul_zero_left _).eqTrans (delta_unequal _ _ (.impI ?_)).eqSymm)
-    have hDec : (i ≐ j) :: neg (i1 ≐ j1) :: Γ ⊢[PRAAx] m2 * i1 + i2 ≐ m2 * j1 + j2 :=
-      hdr.andE₁.wk.wk.eqSymm.eqTrans (Prf.hyp0.eqTrans hdc.andE₁.wk.wk)
-    exact .impE Prf.hyp1 (euclid_unique hDec hdr.andE₂.wk.wk hdc.andE₂.wk.wk).andE₁
+  refine .orE (eq_or_ne i j) ?_ ?_
+  · exact (qmul_congr
+        (delta_equal _ _ (congrAp2 quoF Prf.hyp0 (.eqRefl m2)))
+        (delta_equal _ _ (congrAp2 remF Prf.hyp0 (.eqRefl m2)))).eqTrans
+      ((qmul_one_right qone qone_canonical).eqTrans (delta_equal _ _ Prf.hyp0).eqSymm)
+  · refine Prf.eqTrans ?_ (delta_unequal _ _ Prf.hyp0).eqSymm
+    refine .orE (eq_or_ne (quo i m2) (quo j m2)) ?_ ?_
+    · refine (qmul_congr (.eqRefl _) (delta_unequal _ _ (.impI ?_))).eqTrans (qmul_zero_right _)
+      have hi := (div_mod_at (x := i) hm2).andE₁
+      have hj := (div_mod_at (x := j) hm2).andE₁
+      exact .impE Prf.hyp2 (hi.wk.wk.wk.eqTrans
+        ((congrAdd (congrMul (.eqRefl m2) Prf.hyp1) Prf.hyp0).eqTrans hj.wk.wk.wk.eqSymm))
+    · exact (qmul_congr (delta_unequal _ _ Prf.hyp0) (.eqRefl _)).eqTrans (qmul_zero_left _)
 
 theorem matrixProduct_kron_diagonal {K1 K2 A1 A2 B1 B2 m1 m2 d1 d2 : PTm n}
     (h1 : Γ ⊢[PRAAx] isKron K1 A1 A2 m1 m1 m2 m2)
@@ -692,6 +624,10 @@ theorem matrixProduct_kron_diagonal {K1 K2 A1 A2 B1 B2 m1 m2 d1 d2 : PTm n}
 
 #print axioms scalarDet_integer
 #print axioms positive_scalarDet_gram
+#print axioms integerRect_of_isKron
+#print axioms same_of_isKron
+#print axioms adjoint_of_isKron
+#print axioms rightMap_of_isKron
 #print axioms matrixProduct_kron_diagonal
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadCodedKroneckerDeterminant

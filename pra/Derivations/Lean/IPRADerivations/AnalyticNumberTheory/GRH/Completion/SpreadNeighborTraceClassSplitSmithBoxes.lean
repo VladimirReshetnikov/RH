@@ -13,20 +13,16 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
-open GaussianIntegerCells (integerCells_congr_same)
-open GaussianMatrixTransport (clearMap)
+open GaussianMatrixTransport (clearMap clear_pre clear_post)
 open GaussianRationalRightMapRank (rightMap subst_rightMap)
-open GaussianPolynomialDeterminantTerms (subst_cell)
-open GaussianRationalNaturalScale (subst_naturalPoint)
 open SpreadCodedMatrixAlgebra
-open SpreadMatrixTrace (same chain flip subst_same)
+open SpreadMatrixTrace (same chain subst_same)
 open SpreadNeighborSplitChart (halfRank)
 open SpreadNeighborSplitWeak (width)
 open SpreadNeighborTraceForm (pull compose)
 open SpreadCodedKroneckerDeterminant (integerCells subst_integerCells)
 open SpreadCodedCyclotomicGramInverse (towerLattice)
 open SpreadCodedHermitianNewton (pull_congr)
-open SpreadCodedAdaptedNeighbor (integerCells_rightMap)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {N X Y Z A B E F G H c p k q j i : PTm n}
 
@@ -51,7 +47,7 @@ theorem to_base_box (s e : PTm n) (hp : Γ ⊢[PRAAx] le one p)
     Γ ⊢[PRAAx] integerCells (clearMap Y p N) N ⋏ lt (magnitude (clearMap Y p N) i j) (num 124*p) := by
   intro N Y
   have u := (cleared_bases s e hp hk).andE₂
-  have t := integerCells_congr_same (flip (rightMap_scale_right _ _ _ _ _ _)) (integerCells_rightMap x u)
+  have t := clear_pre x u
   have b := chain (pull_congr (chain h (same_form s e p k)) (same_refl (inbound s e p k) N N))
     (return_isometry s e hp hk)
   exact .andI t (ambient_box s e hp (chain (compose _ _ _ _) b) t hi hj)
@@ -65,7 +61,7 @@ theorem from_base_box (s e : PTm n) (hp : Γ ⊢[PRAAx] le one p)
     Γ ⊢[PRAAx] integerCells (clearMap Y p N) N ⋏ lt (magnitude (clearMap Y p N) i j) (num 124*p) := by
   intro N Y
   have u := (cleared_bases s e hp hk).andE₁
-  have t := integerCells_congr_same (flip (rightMap_scale_left _ _ _ _ _ _)) (integerCells_rightMap u x)
+  have t := clear_post u x
   exact .andI t (ambient_box s e hp (chain (compose _ _ _ _) h) t hi hj)
 
 #print axioms between_box

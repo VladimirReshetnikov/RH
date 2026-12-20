@@ -12,20 +12,15 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith.Deno
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
-open GaussianIntegerCells (integerCells_congr_same)
-open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
+open GaussianIntegerCells (integerCells_congr_same canonicalCells_of_integerCells)
 open GaussianPolynomialDeterminantTerms (subst_cell)
 open GaussianRationalRightMapRank (rightMap subst_rightMap)
-open GaussianRationalHorner (subst_qmul subst_qadd)
-open GaussianRationalMetric (subst_qsub)
-open GaussianRationalNaturalScale (subst_naturalPoint)
 open SpreadCodedKroneckerDeterminant
 open SpreadMatrixTrace (same chain flip pre post assoc subst_same)
 open SpreadCodedMatrixAlgebra
 open SpreadCodedAdaptedNeighbor (integerCells_rightMap)
 open SpreadNeighborSplitChart
 open SpreadNeighborSplitWeak (width)
-open SpreadCodedLatticeGeometry (subst_diagSplit subst_splitDiagVal)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 variable {A B D N X Y U V L R K H J i j a b c p k q l u x y w : PTm n}
@@ -43,7 +38,7 @@ theorem residual_product (hk : Γ ⊢[PRAAx] le k u)
 theorem reverse_integer (a : Γ ⊢[PRAAx] integerCells K u)
     (h : Γ ⊢[PRAAx] same (rightMap K R u u u) (matId u) u u) :
     Γ ⊢[PRAAx] same (rightMap R K u u u) (matId u) u u := by
-  have e := rightMap_id_left _ _ _ (integer_canonical a)
+  have e := rightMap_id_left _ _ _ (canonicalCells_of_integerCells a)
   have t := reverse_pair (right_map_shape _ _ _ _ _) (chain (post R u e) h)
   exact chain (pre R u (flip e)) t
 

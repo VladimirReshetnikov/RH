@@ -12,32 +12,22 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith.Slim
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
-open GaussianIntegerCells (integerCells_congr_same)
+open GaussianIntegerCells (integerCells_congr_same canonicalCells_of_integerCells)
 open GaussianMatrixTransport (clearMap clear_integer transport_finish)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalRightMapRank (rightMap subst_rightMap)
-open GaussianRationalHorner (subst_qmul subst_qadd)
-open GaussianRationalMetric (subst_qsub)
 open GaussianRationalNaturalScale (naturalPoint subst_naturalPoint)
 open SpreadCodedKroneckerDeterminant
-open SpreadMatrixTrace (assoc subst_same)
+open SpreadMatrixTrace (assoc)
 open SpreadCodedMatrixAlgebra
 open SpreadNeighborSplitChart
 open SpreadNeighborSplitWeak (width)
-open SpreadCodedLatticeGeometry (subst_diagSplit subst_splitDiagVal)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 variable {A B D N X Y U V L R K H J i j a b c p k q l u x y w : PTm n}
 variable {C P F G W E Z M t m d r : PTm n}
-open LeanProofs.IPRA.Foundations.GapDecision (subst_zabs)
-open SourceCoefficientReductionSignedScalar (subst_signed)
-open RationalSupMetric (subst_numeratorOf)
-open Ternary (subst_numOf)
-open GaussianRationalHorner (subst_qzero)
-open GaussianRationalSyntheticDivision (subst_qone)
-open GaussianRationalFiberVandermonde (subst_delta)
 
 open SpreadCodedTraceFamily (unrealify0)
 
@@ -51,7 +41,7 @@ theorem test_column (s e q : PTm n)
   have v := valid_tower (Γ := Γ) s e
   unfold valid compatible at v
   ipra_rcases v as ⟨_,_,_,_,h,_,_⟩
-  exact frame_tail _ (integer_canonical (SpreadNeighborSplitChart.back_integer _ _)) h hk hj
+  exact frame_tail _ (canonicalCells_of_integerCells (SpreadNeighborSplitChart.back_integer _ _)) h hk hj
 
 theorem frame_entry (s e : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     (hk : Γ ⊢[PRAAx] le k j) (hj : Γ ⊢[PRAAx] lt j (halfRank s e))

@@ -12,16 +12,10 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith
 open_ipra exports
 open LeanProofs.IPRA.Analysis
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalRightMapRank (subst_rightMap)
 open SpreadCodedMatrixAlgebra
 open SpreadCodedKroneckerDeterminant
-open SpreadOrthogonalProjector (subst_adjoint)
 open SpreadMatrixTrace (same subst_same)
-open GaussianRationalHorner (qmul subst_qmul subst_qadd subst_qzero)
-open GaussianRationalSyntheticDivision (subst_qone)
-open GaussianRationalMetric (subst_qsub)
-open GaussianRationalFiberVandermonde (subst_table subst_delta)
-open SpreadCodedCyclotomicGramInverse (subst_primeBlock subst_primeInv)
+open GaussianRationalHorner (qmul subst_qmul)
 open SpreadNeighborSplitChart
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {p u t i j k w : PTm n} {A B C X Y : PTm n}
@@ -31,13 +25,8 @@ open RationalArithmetic (select select_zero select_one)
 variable {a b x y r : PTm n} {L R H K T : PTm n}
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
-open SpreadNeighborTraceForm (subst_pull)
 open SpreadNeighborSplitWeak (supported subst_supported fixed)
 open SpreadCodedPAdicIntegrality
-
-theorem integer_canonical (h : Γ ⊢[PRAAx] integerCells L u) :
-    Γ ⊢[PRAAx] canonicalCells L u u :=
-  GaussianIntegerCells.canonicalCells_of_integerCells h
 
 private theorem oriented (hk : Γ ⊢[PRAAx] le k u)
     (l : Γ ⊢[PRAAx] place u k zero x ≐ i) (r : Γ ⊢[PRAAx] place u k one y ≐ j) :
@@ -74,7 +63,6 @@ theorem blocks (hp : Γ ⊢[PRAAx] prime p) (hk : Γ ⊢[PRAAx] le k u)
     · ipra_rw [select_one _ _ _ w,w] using [subst_supported,subst_pairFrame,subst_cell,subst_qmul]
       exact same_packet hp hb hr hx hy ho
 
-#print axioms integer_canonical
 #print axioms blocks
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith

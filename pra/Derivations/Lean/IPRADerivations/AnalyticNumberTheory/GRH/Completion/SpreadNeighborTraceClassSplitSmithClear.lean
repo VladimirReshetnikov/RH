@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianMatrixTransport
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassSplitSmithObstruction
 
 /-! One factor p clears either diagonal scaling. Thus two factors
@@ -11,14 +12,14 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
+open GaussianMatrixTransport (clear_pre clear_post)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open GaussianIntegerCell (isIntCell_congr isIntCell_qmul isIntCell_qone isIntCell_natural)
-open GaussianIntegerCells (integerCells integerCells_congr_same integerCells_rightMap matIntegral_of_integerCells)
+open GaussianIntegerCells (integerCells matIntegral_of_integerCells)
 open GaussianRationalNaturalScale (naturalPoint)
 open GaussianPrimeScaling (qmul_naturalPoint_ofGaussian_oneCode)
 open RationalPrimeDivisibility (matIntegral)
-open SpreadCodedMatrixAlgebra (matScale rightMap_scale_left rightMap_scale_right)
-open SpreadMatrixTrace (flip)
+open SpreadCodedMatrixAlgebra (matScale)
 open SpreadNeighborSplitChart (halfRank)
 open SpreadNeighborSplitWeak (width)
 open SpreadCodedLatticeGeometry (integerCells_scale_diagSplit)
@@ -37,8 +38,7 @@ theorem cleared_bases (s e : PTm n) (hp : Γ ⊢[PRAAx] le one p)
   have d := isIntCell_qmul a isIntCell_qone
   have u := integerCells_scale_diagSplit k (width s e) (isIntCell_qmul a a) b d
   have v := integerCells_scale_diagSplit k (width s e) b (isIntCell_qmul a a) d
-  exact .andI (integerCells_congr_same (flip (rightMap_scale_right _ _ _ _ _ _)) (integerCells_rightMap t.andE₁ u))
-    (integerCells_congr_same (flip (rightMap_scale_left _ _ _ _ _ _)) (integerCells_rightMap v t.andE₂.andE₁))
+  exact .andI (clear_pre t.andE₁ u) (clear_post v t.andE₂.andE₁)
 
 theorem clear_transition (s e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hk : Γ ⊢[PRAAx] le k (halfRank s e)) :

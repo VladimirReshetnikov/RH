@@ -12,6 +12,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
+open GaussianIntegerCells (canonicalCells_of_integerCells)
 open GaussianMatrixTransport (subst_transport subst_clearMap subst_divideMap)
 open GaussianRationalRightMapRank (rightMap subst_rightMap)
 open SpreadCodedMatrixAlgebra
@@ -78,7 +79,7 @@ theorem move_cancel (h : Γ ⊢[PRAAx] isometry s e t m p k X Y)
   have z := (iso_sound s e hp hk hq hl g).andE₁.andE₁
   exact iso_unique s e hp hk hq hl b.andE₁ g
     (chain b.andE₂ (chain (pre Y N a.andE₂) (chain (flip (assoc Y X A N N N N))
-      (chain (post A N h.andE₂.andE₂.andE₂) (rightMap_id_left _ _ _ (integer_canonical z))))))
+      (chain (post A N h.andE₂.andE₂.andE₂) (rightMap_id_left _ _ _ (canonicalCells_of_integerCells z))))))
 
 #print axioms iso_flip
 #print axioms move_spec

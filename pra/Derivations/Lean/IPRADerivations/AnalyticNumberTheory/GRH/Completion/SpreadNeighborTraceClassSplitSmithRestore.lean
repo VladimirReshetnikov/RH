@@ -12,10 +12,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
+open GaussianIntegerCells (canonicalCells_of_integerCells)
 open GaussianMatrixTransport (clearMap divideMap divide_pull)
-open GaussianRationalRightMapRank (subst_rightMap)
-open GaussianPolynomialDeterminantTerms (subst_cell)
-open GaussianRationalNaturalScale (subst_naturalPoint)
 open SpreadCodedMatrixAlgebra
 open SpreadMatrixTrace (same chain flip pre post subst_same)
 open SpreadNeighborSplitChart (halfRank)
@@ -55,14 +53,14 @@ theorem rational_cm (s e : PTm n) (hc : Γ ⊢[PRAAx] le one c)
   let U := codedRealify A B W
   let T := omegaMat W
   have u := codedRealify_canonical (Γ := Γ) A B W
-  have pair := coded_trace_family_of_hermitian_isometry (integer_canonical a)
-    (integer_canonical b) h.andE₁ h.andE₂
+  have pair := coded_trace_family_of_hermitian_isometry (canonicalCells_of_integerCells a)
+    (canonicalCells_of_integerCells b) h.andE₁ h.andE₂
   have g := tower_lattice_eq_codedTraceForm (Γ := Γ) s e
   have sc := tower_scale (Γ := Γ) s e (c*c)
   have f := chain (pull_congr g (same_refl U N N)) (chain pair.andE₁ (flip sc))
   have r := chain (pull_congr (post T N g) (same_refl U N N))
     (chain pair.andE₂ (chain (post T N (flip sc)) (rightMap_scale_left _ _ _ _ _ _)))
-  exact .andI (divide_pull hc u (integer_canonical (tower_integer _ _)) f)
+  exact .andI (divide_pull hc u (canonicalCells_of_integerCells (tower_integer _ _)) f)
     (divide_pull hc u (rightMap_canonical _ _ _ _ _) r)
 
 #print axioms tower_scale

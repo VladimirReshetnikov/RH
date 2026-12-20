@@ -14,12 +14,13 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
-open GaussianRationalRightMapRank (rightMap subst_rightMap)
+open GaussianIntegerCells (canonicalCells_of_integerCells)
+open GaussianRationalRightMapRank (subst_rightMap)
 open SpreadCodedMatrixAlgebra
-open SpreadMatrixTrace (same chain flip pre post assoc)
+open SpreadMatrixTrace (chain flip post assoc)
 variable {n : ℕ} {Γ : List (Fm PTm n)} {N X Y Z A B E F G H c : PTm n}
-open SpreadNeighborSplitChart (halfRank progression tower_room above_disc)
-open SpreadNeighborSplitWeak (width modulus seed change_chart)
+open SpreadNeighborSplitChart (halfRank progression)
+open SpreadNeighborSplitWeak (width modulus seed)
 open SpreadNeighborTraceForm (pull)
 open SpreadCodedTraceFamily (omegaMat)
 open SpreadCodedTowerHenselSeed (matIntegral_of_integerCells)
@@ -42,7 +43,7 @@ theorem defect_divisible (s e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
   have f := integral_frame s e p hk
   ipra_rcases f as ⟨x,y,g,j⟩
   have b := tower_integer (Γ := Γ) s e
-  have z := seed hp (integer_canonical b) (matIntegral_of_integerCells hp b)
+  have z := seed hp (canonicalCells_of_integerCells b) (matIntegral_of_integerCells hp b)
     (matIntegral_of_integerCells hp x) (matIntegral_of_integerCells hp y) g (chart_support s e hp hk a)
   have q := matDivisible_of_same (matSub_congr
     (pull_congr (same_form s e p k) (same_refl V N N)) (same_refl (towerLattice s e) N N)) z.andE₂

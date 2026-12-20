@@ -12,13 +12,11 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
-open GaussianIntegerCells (integerCells_congr_same)
+open GaussianIntegerCells (integerCells_congr_same canonicalCells_of_integerCells)
 open GaussianMatrixTransport (clear_divide)
-open GaussianRationalRightMapRank (subst_rightMap)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalNaturalScale (subst_naturalPoint)
 open SpreadCodedMatrixAlgebra
-open SpreadMatrixTrace (read subst_same)
+open SpreadMatrixTrace (read)
 open SpreadNeighborSplitChart (halfRank)
 open SpreadNeighborSplitWeak (modulus)
 open SpreadCodedKroneckerDeterminant (integerCells subst_integerCells)
@@ -62,9 +60,9 @@ theorem pair_box (s e : PTm n) (hc : Γ ⊢[PRAAx] le one c)
   have d := clear_divide hc (codedRealify_canonical A B (halfRank s e))
   have int := integerCells_congr_same d (integerCells_codedRealify a b)
   have p := (read d (first_lt s e hi) (first_lt s e hj)).eqTrans
-    (codedRealify_block00 (integer_canonical a) hi hj)
+    (codedRealify_block00 (canonicalCells_of_integerCells a) hi hj)
   have q := (read d (second_lt s e hi) (first_lt s e hj)).eqTrans
-    (codedRealify_block10 (integer_canonical b) hi hj)
+    (codedRealify_block10 (canonicalCells_of_integerCells b) hi hj)
   exact .andI (lt_congr (magnitude_congr p) (.eqRefl _) (small_box s e hc t int (first_lt s e hi) hj))
     (lt_congr (congrMul (.eqRefl _) (magnitude_congr q)) (.eqRefl _)
       (lower_cancel s e _ hc (lower_square s e t int hi hj)))

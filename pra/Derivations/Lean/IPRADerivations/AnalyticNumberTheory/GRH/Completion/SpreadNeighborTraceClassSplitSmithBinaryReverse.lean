@@ -10,27 +10,19 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith.Bina
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
-open GaussianMatrixTransport (clearMap transport cancel_front subst_clearMap)
-open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
-open GaussianPolynomialDeterminantTerms (subst_cell)
+open GaussianIntegerCells (canonicalCells_of_integerCells)
+open GaussianMatrixTransport (clearMap transport subst_clearMap)
 open GaussianRationalRightMapRank (rightMap subst_rightMap)
-open GaussianRationalHorner (subst_qmul subst_qadd)
-open GaussianRationalMetric (subst_qsub)
-open GaussianRationalNaturalScale (natural_point_one subst_naturalPoint)
+open GaussianRationalNaturalScale (natural_point_one)
 open SpreadCodedKroneckerDeterminant
 open SpreadMatrixTrace (same chain flip pre post assoc subst_same)
 open SpreadCodedMatrixAlgebra
 open SpreadNeighborSplitChart
 open SpreadNeighborSplitWeak (width)
-open SpreadCodedLatticeGeometry (subst_diagSplit subst_splitDiagVal)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 variable {A B D N X Y U V L R K H J i j a b c p k q l u x y w : PTm n}
 variable {C P F G W E Z M t m d r : PTm n}
-open GaussianRationalHorner (subst_qzero)
-open GaussianRationalSyntheticDivision (subst_qone)
-open GaussianRationalFiberVandermonde (subst_delta)
-open SpreadCodedTraceFamily (subst_codedRealify)
 variable {Q : PTm n}
 
 theorem composite (ac : Γ ⊢[PRAAx] canonicalCells A N N)
@@ -46,7 +38,7 @@ theorem reverse_transport
     (g : Γ ⊢[PRAAx] same (rightMap A U N N N) (matId N) N N)
     (t : Γ ⊢[PRAAx] same (rightMap X Y N N N) (matId N) N N) :
     Γ ⊢[PRAAx] same (rightMap (transport A X B N) (transport V Y U N) N N N) (matId N) N N := by
-  have v := composite (integer_canonical x) b t
+  have v := composite (canonicalCells_of_integerCells x) b t
   exact chain (pre (transport A X B N) N (flip (assoc V Y U N N N N))) (composite a v g)
 
 def raw (s e p k q l X : PTm n) := clearMap (between s e p k q l X) one (width s e)

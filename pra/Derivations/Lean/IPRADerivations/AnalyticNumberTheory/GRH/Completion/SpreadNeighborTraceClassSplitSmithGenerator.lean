@@ -12,15 +12,16 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
-open GaussianRationalRightMapRank (rightMap subst_rightMap)
+open GaussianIntegerCells (canonicalCells_of_integerCells)
+open GaussianRationalRightMapRank (subst_rightMap)
 open SpreadCodedMatrixAlgebra
-open SpreadMatrixTrace (same chain flip pre post assoc)
+open SpreadMatrixTrace (same chain flip pre post)
 variable {n : ℕ} {Γ : List (Fm PTm n)} {N X Y Z A B E F G H c : PTm n}
 open SpreadOrthogonalProjector (adjoint)
-open SpreadNeighborSplitChart (halfRank tower_data residual)
-open SpreadNeighborSplitWeak (width modulus)
+open SpreadNeighborSplitChart (halfRank tower_data)
+open SpreadNeighborSplitWeak (width)
 open SpreadCodedCyclotomicGramInverse (towerLattice)
-open SpreadCodedTraceFamily (omegaMat omegaBarMat omegaMat_sub_id omegaMat_canonical)
+open SpreadCodedTraceFamily (omegaMat omegaBarMat)
 open SpreadCodedTowerHenselSeed (towerLatticeInv)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 variable {p k : PTm n}
@@ -71,7 +72,7 @@ theorem inverse_action (s e : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
   have h := tower_lattice_inverse_pair_exact (Γ := Γ) s e
   ipra_rcases h as ⟨hd,_,a,hs,t,b⟩
   have hA := self_gram t
-  exact intertwine_scaled_inverse hd (tower_action s e hp) (integer_canonical a) b
+  exact intertwine_scaled_inverse hd (tower_action s e hp) (canonicalCells_of_integerCells a) b
     (rightMap_commute_of_self_adjoint hA hs (point_naturalPoint _) b)
 
 #print axioms tower_action

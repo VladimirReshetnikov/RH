@@ -33,16 +33,16 @@ open LeanProofs.IPRA.Foundations.GapDecision (zabs subst_zabs)
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
 open ComplexLogarithmRemainder (oneCode)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalConjugation (point_mul point_zero point_one point_congr subst_point)
-open GaussianRationalFiberVandermonde (table table_lookup subst_table delta_canonical subst_delta)
+open GaussianRationalConjugation (point_zero point_one point_congr)
+open GaussianRationalFiberVandermonde (table table_lookup subst_table delta_canonical)
 open GaussianRationalFullRowInverse (inverse inverse_cell)
 open GaussianRationalHorner
-  (qzero qadd qmul canonical canonical_congr qmul_canonical ofGaussian subst_qzero subst_qadd subst_qmul)
+  (qzero qadd qmul canonical canonical_congr qmul_canonical ofGaussian subst_qzero)
 open GaussianRationalLagrangeCardinals (delta_equal delta_unequal)
 open GaussianRationalMatrixFiniteSums
-  (matrixProduct scalarBody scalarData scalarDot subst_scalarData scalar_body_at deltaSum delta_body_at
+  (scalarBody scalarData scalarDot subst_scalarData scalar_body_at deltaSum delta_body_at
    sum_delta_canonical sum_zero_of_terms zeroTerms)
-open GaussianRationalMetric (subst_qsub qnegative subst_qnegative)
+open GaussianRationalMetric (qnegative subst_qnegative)
 open GaussianRationalNaturalScale (naturalPoint subst_naturalPoint)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalRankNullityCriterion (rank rank_bound)
@@ -50,7 +50,7 @@ open GaussianRationalRightInverseRank (identityCells identityRow)
 open GaussianRationalRightMapRank (rightMap right_map_cell right_map_shape rank_right_map_le subst_rightMap)
 open GaussianRationalRowIndependence (transpose transpose_shape transpose_lookup subst_transpose)
 open GaussianRationalSyntheticDivision
-  (qone qone_canonical qzero_canonical qmul_congr qsub_congr qadd_congr qmul_zero_left qmul_zero_right subst_qone)
+  (qone qmul_congr qsub_congr qadd_congr qmul_zero_left qmul_zero_right subst_qone)
 open GaussianRationalTransposeRank (identity_rank)
 open GaussianReciprocalHorner (qmul_associative qmul_one_right qadd_zero_right)
 open GaussianScalarColumnSelection (cell_congr)
@@ -60,28 +60,27 @@ open SpreadCodedCyclotomicGramInverse
   (iterWidth iter_spec ordinaryCycForm towerAlpha towerBeta towerLattice tower_width_eq)
 open SpreadCodedHermitianNewton (pull_congr)
 open SpreadCodedKroneckerDeterminant
-  (kron kron_isKron kron_read isKron_at integerCells subst_integerCells subst_integerRow integerCells_at
-   isIntCell_congr isIntCell_qnegative isIntCell_qzero integerCells_of_isKron adjBlock subst_adjBlock
-   subst_kron)
+  (kron kron_isKron kron_read integerCells subst_integerCells integerCells_at isIntCell_congr
+   isIntCell_qnegative isIntCell_qzero integerCells_of_isKron adjBlock subst_adjBlock subst_kron)
 open SpreadCodedMatrixAlgebra
   (matAdd matSub matScale matId canonicalCells matAdd_at matSub_at matScale_at matId_at matAdd_canonical
-   matSub_canonical matScale_canonical matId_canonical rightMap_canonical canonical_at canonical_of_same
-   same_refl adjoint_canonical adjoint_id adjoint_add rightMap_id_left rightMap_id_right rightMap_add_left
-   rightMap_add_right rightMap_sub_right rightMap_scale_left rightMap_scale_right matAdd_congr matSub_congr
-   matScale_congr matScale_mul matScale_one matAdd_comm subst_matAdd subst_matSub subst_matScale subst_matId
-   subst_canonicalCells subst_canonicalRow)
+   matSub_canonical matScale_canonical matId_canonical rightMap_canonical canonical_at
+   canonical_of_same same_refl adjoint_canonical adjoint_id adjoint_add rightMap_id_left
+   rightMap_id_right rightMap_add_left rightMap_add_right rightMap_sub_right rightMap_scale_left
+   rightMap_scale_right matAdd_congr matSub_congr matScale_congr matScale_mul matScale_one subst_matAdd
+   subst_matSub subst_matScale subst_matId subst_canonicalCells)
 open SpreadCodedShellBounds
   (kron_canonical integerCells_congr_dim tower_lattice_inverse_pair_exact)
 open SpreadCodedSplitNeighborDeterminant (coded_isometry_symm)
 open SpreadCodedTowerBoxes
   (coded_isometry_explicit_left_inverse tower_lattice_automorphism_const_bound)
 open SpreadCodedTowerHenselSeed
-  (generalLattice towerLatticeInv qmul_naturalPoint_ofGaussian_oneCode self_adjoint_block self_adjoint_kron
-   rightMap_same_matrixProduct)
-open SpreadMatrixTrace (same row subst_same subst_row read flip chain pre post assoc)
-open SpreadNeighborOrdinaryBlock (lt_two_cases block block00 block01 block10 block11 subst_block)
+  (generalLattice towerLatticeInv qmul_naturalPoint_ofGaussian_oneCode self_adjoint_block
+   self_adjoint_kron)
+open SpreadMatrixTrace (same row subst_same read flip chain pre post assoc)
+open SpreadNeighborOrdinaryBlock (block block00 block01 block10 block11 subst_block)
 open SpreadNeighborOrdinaryConductor (bases exponents bases_guard)
-open SpreadNeighborTraceForm (pull subst_pull)
+open SpreadNeighborTraceForm (pull)
 open SpreadOrthogonalProjector (adjoint subst_adjoint adjoint_at)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -119,156 +118,10 @@ private theorem cellc (A : PTm n) {i j a b : PTm n} (hi : Γ ⊢[PRAAx] i ≐ a)
 private theorem mul_zero_add (W x : PTm n) : Γ ⊢[PRAAx] W * zero + x ≐ x := by ipra_ring
 private theorem mul_one_add (W x : PTm n) : Γ ⊢[PRAAx] W * one + x ≐ W + x := by ipra_ring
 
-private theorem lt_two_mul_left {i W : PTm n} (hi : Γ ⊢[PRAAx] lt i W) :
-    Γ ⊢[PRAAx] lt i (two * W) :=
-  lt_of_lt_of_le hi
-    (le_congr (.eqRefl W) (by ipra_ring : Γ ⊢[PRAAx] W + W ≐ two * W) (le_add_right W W))
+open GaussianKroneckerOperations (lt_two_mul_left lt_two_mul_right same_two_blocks)
 
-private theorem lt_two_mul_right {i W : PTm n} (hi : Γ ⊢[PRAAx] lt i W) :
-    Γ ⊢[PRAAx] lt (W + i) (two * W) := by
-  let r := monus W (succ i)
-  have hSum : Γ ⊢[PRAAx] two * W ≐ succ (W + i) + r :=
-    (by ipra_ring : Γ ⊢[PRAAx] two * W ≐ W + W).eqTrans
-      ((congrAdd (.eqRefl W) (eq_add_of_le hi)).eqTrans
-        ((congrAdd (.eqRefl W) (congrAdd (succ_eq_add_one i) (.eqRefl r))).eqTrans
-          ((by ipra_ring : Γ ⊢[PRAAx] W + ((i + one) + r) ≐ ((W + i) + one) + r).eqTrans
-            (congrAdd (succ_eq_add_one (W + i)).eqSymm (.eqRefl r)))))
-  exact le_of_eq_add hSum
-
-private theorem lt_factor_right {r m1 m2 : PTm n} (hr : Γ ⊢[PRAAx] lt r (m1 * m2)) :
-    Γ ⊢[PRAAx] m2 ≐ succ (pred m2) := by
-  refine .orE (zero_or_succ m2) ?_ Prf.hyp0
-  have hm0 : (m2 ≐ zero) :: Γ ⊢[PRAAx] lt r zero :=
-    lt_congr (.eqRefl r) ((congrMul (.eqRefl m1) Prf.hyp0).eqTrans (mul_zero m1)) hr.wk
-  exact .botE _ (lt_irrefl _ _ (lt_of_le_of_lt (zero_le r) hm0))
-
-private theorem lt_factor_two_right {r W : PTm n} (hr : Γ ⊢[PRAAx] lt r (two * W)) :
-    Γ ⊢[PRAAx] le one W := by
-  have hm2 := lt_factor_right hr
-  exact le_congr (.eqRefl one) hm2.eqSymm (Common.one_le_succ (pred W))
-
-private theorem quo_lt_two {r W : PTm n} (hW : Γ ⊢[PRAAx] le one W)
-    (hr : Γ ⊢[PRAAx] lt r (two * W)) :
-    Γ ⊢[PRAAx] lt (quo r W) two :=
-  Division.quo_lt_of_lt_mul (Common.pos_of_one_le hW) (lt_congr (.eqRefl r) (mul_comm two W) hr)
-
-private theorem subst_up_shift_local {m n : Nat} (σ : Fin m → PTm n) (x : PTm m) :
-    Syn.subst (Syn.up σ) (Syn.shift x) = Syn.shift (Syn.subst σ x) := by
-  rw [Syn.subst_shift, Syn.shift_subst]
-  simp
-
-def blockEq00 (A B W : PTm n) : Fm PTm n :=
-  .all (lt (var 0) (Syn.shift W) ⟶
-    .all (lt (var 0) (Syn.shift (Syn.shift W)) ⟶
-      cell (Syn.shift (Syn.shift A)) (var 1) (var 0) ≐
-        cell (Syn.shift (Syn.shift B)) (var 1) (var 0)))
-
-ipra_subst blockEq00 [subst_up_shift_local, subst_cell]
-
-def blockEq01 (A B W : PTm n) : Fm PTm n :=
-  .all (lt (var 0) (Syn.shift W) ⟶
-    .all (lt (var 0) (Syn.shift (Syn.shift W)) ⟶
-      cell (Syn.shift (Syn.shift A)) (var 1) (Syn.shift (Syn.shift W) + var 0) ≐
-        cell (Syn.shift (Syn.shift B)) (var 1) (Syn.shift (Syn.shift W) + var 0)))
-
-ipra_subst blockEq01 [subst_up_shift_local, subst_cell, PTm.subst_add]
-
-def blockEq10 (A B W : PTm n) : Fm PTm n :=
-  .all (lt (var 0) (Syn.shift W) ⟶
-    .all (lt (var 0) (Syn.shift (Syn.shift W)) ⟶
-      cell (Syn.shift (Syn.shift A)) (Syn.shift (Syn.shift W) + var 1) (var 0) ≐
-        cell (Syn.shift (Syn.shift B)) (Syn.shift (Syn.shift W) + var 1) (var 0)))
-
-ipra_subst blockEq10 [subst_up_shift_local, subst_cell, PTm.subst_add]
-
-def blockEq11 (A B W : PTm n) : Fm PTm n :=
-  .all (lt (var 0) (Syn.shift W) ⟶
-    .all (lt (var 0) (Syn.shift (Syn.shift W)) ⟶
-      cell (Syn.shift (Syn.shift A)) (Syn.shift (Syn.shift W) + var 1) (Syn.shift (Syn.shift W) + var 0) ≐
-        cell (Syn.shift (Syn.shift B)) (Syn.shift (Syn.shift W) + var 1) (Syn.shift (Syn.shift W) + var 0)))
-
-ipra_subst blockEq11 [subst_up_shift_local, subst_cell, PTm.subst_add]
-
-private theorem same_two_blocks_00 {A B W i j : PTm n}
-    (h : Γ ⊢[PRAAx] blockEq00 A B W)
-    (hi : Γ ⊢[PRAAx] lt i W) (hj : Γ ⊢[PRAAx] lt j W) :
-    Γ ⊢[PRAAx] cell A i j ≐ cell B i j := by
-  unfold blockEq00 at h
-  have h1 : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift W) ⟶
-      cell (Syn.shift A) (Syn.shift i) (var 0) ≐ cell (Syn.shift B) (Syn.shift i) (var 0)) := by
-    ipra_elim h at i with [hi] using [subst_up_shift_local, subst_cell]
-  ipra_elim h1 at j with [hj] using [subst_cell]
-
-private theorem same_two_blocks_01 {A B W i j : PTm n}
-    (h : Γ ⊢[PRAAx] blockEq01 A B W)
-    (hi : Γ ⊢[PRAAx] lt i W) (hj : Γ ⊢[PRAAx] lt j W) :
-    Γ ⊢[PRAAx] cell A i (W + j) ≐ cell B i (W + j) := by
-  unfold blockEq01 at h
-  have h1 : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift W) ⟶
-      cell (Syn.shift A) (Syn.shift i) (Syn.shift W + var 0) ≐
-        cell (Syn.shift B) (Syn.shift i) (Syn.shift W + var 0)) := by
-    ipra_elim h at i with [hi] using [subst_up_shift_local, subst_cell, PTm.subst_add]
-  ipra_elim h1 at j with [hj] using [subst_cell, PTm.subst_add]
-
-private theorem same_two_blocks_10 {A B W i j : PTm n}
-    (h : Γ ⊢[PRAAx] blockEq10 A B W)
-    (hi : Γ ⊢[PRAAx] lt i W) (hj : Γ ⊢[PRAAx] lt j W) :
-    Γ ⊢[PRAAx] cell A (W + i) j ≐ cell B (W + i) j := by
-  unfold blockEq10 at h
-  have h1 : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift W) ⟶
-      cell (Syn.shift A) (Syn.shift W + Syn.shift i) (var 0) ≐
-        cell (Syn.shift B) (Syn.shift W + Syn.shift i) (var 0)) := by
-    ipra_elim h at i with [hi] using [subst_up_shift_local, subst_cell, PTm.subst_add]
-  ipra_elim h1 at j with [hj] using [subst_cell, PTm.subst_add]
-
-private theorem same_two_blocks_11 {A B W i j : PTm n}
-    (h : Γ ⊢[PRAAx] blockEq11 A B W)
-    (hi : Γ ⊢[PRAAx] lt i W) (hj : Γ ⊢[PRAAx] lt j W) :
-    Γ ⊢[PRAAx] cell A (W + i) (W + j) ≐ cell B (W + i) (W + j) := by
-  unfold blockEq11 at h
-  have h1 : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift W) ⟶
-      cell (Syn.shift A) (Syn.shift W + Syn.shift i) (Syn.shift W + var 0) ≐
-        cell (Syn.shift B) (Syn.shift W + Syn.shift i) (Syn.shift W + var 0)) := by
-    ipra_elim h at i with [hi] using [subst_up_shift_local, subst_cell, PTm.subst_add]
-  ipra_elim h1 at j with [hj] using [subst_cell, PTm.subst_add]
-
-private theorem same_two_blocks {A B W : PTm n}
-    (h00 : Γ ⊢[PRAAx] blockEq00 A B W)
-    (h01 : Γ ⊢[PRAAx] blockEq01 A B W)
-    (h10 : Γ ⊢[PRAAx] blockEq10 A B W)
-    (h11 : Γ ⊢[PRAAx] blockEq11 A B W) :
-    Γ ⊢[PRAAx] same A B (two * W) (two * W) := by
-  unfold same row
-  ipra_enter [hr, hc] with [h00, h01, h10, h11] using
-    [subst_blockEq00, subst_blockEq01, subst_blockEq10, subst_blockEq11, subst_cell, PTm.subst_mul]
-  let A' := Syn.shift (Syn.shift A)
-  let B' := Syn.shift (Syn.shift B)
-  let W' := Syn.shift (Syn.shift W)
-  have hW := lt_factor_two_right hr
-  have hWPos := Common.pos_of_one_le hW
-  have hdr := div_mod_at (x := var 1) hWPos
-  have hdc := div_mod_at (x := var 0) hWPos
-  have hqr := quo_lt_two hW hr
-  have hqc := quo_lt_two hW hc
-  ipra_rcases lt_two_cases hqr as r0 | r1 with [hdr, hdc, hqc, h00, h01, h10, h11]
-  · have hrEq := hdr.andE₁.eqTrans ((congrAdd (congrMul (.eqRefl _) r0) (.eqRefl _)).eqTrans
-      (mul_zero_add W' (rem (var 1) W')))
-    ipra_rcases lt_two_cases hqc as c0 | c1 with [hrEq, hdr, hdc, h00, h01]
-    · have hcEq := hdc.andE₁.eqTrans ((congrAdd (congrMul (.eqRefl _) c0) (.eqRefl _)).eqTrans
-        (mul_zero_add W' (rem (var 0) W')))
-      exact (cellc A' hrEq hcEq).eqTrans ((same_two_blocks_00 h00 hdr.andE₂ hdc.andE₂).eqTrans (cellc B' hrEq.eqSymm hcEq.eqSymm))
-    · have hcEq := hdc.andE₁.eqTrans ((congrAdd (congrMul (.eqRefl _) c1) (.eqRefl _)).eqTrans
-        (mul_one_add W' (rem (var 0) W')))
-      exact (cellc A' hrEq hcEq).eqTrans ((same_two_blocks_01 h01 hdr.andE₂ hdc.andE₂).eqTrans (cellc B' hrEq.eqSymm hcEq.eqSymm))
-  · have hrEq := hdr.andE₁.eqTrans ((congrAdd (congrMul (.eqRefl _) r1) (.eqRefl _)).eqTrans
-      (mul_one_add W' (rem (var 1) W')))
-    ipra_rcases lt_two_cases hqc as c0 | c1 with [hrEq, hdr, hdc, h10, h11]
-    · have hcEq := hdc.andE₁.eqTrans ((congrAdd (congrMul (.eqRefl _) c0) (.eqRefl _)).eqTrans
-        (mul_zero_add W' (rem (var 0) W')))
-      exact (cellc A' hrEq hcEq).eqTrans ((same_two_blocks_10 h10 hdr.andE₂ hdc.andE₂).eqTrans (cellc B' hrEq.eqSymm hcEq.eqSymm))
-    · have hcEq := hdc.andE₁.eqTrans ((congrAdd (congrMul (.eqRefl _) c1) (.eqRefl _)).eqTrans
-        (mul_one_add W' (rem (var 0) W')))
-      exact (cellc A' hrEq hcEq).eqTrans ((same_two_blocks_11 h11 hdr.andE₂ hdc.andE₂).eqTrans (cellc B' hrEq.eqSymm hcEq.eqSymm))
+export GaussianKroneckerOperations
+  (blockEq00 blockEq01 blockEq10 blockEq11 subst_blockEq00 subst_blockEq01 subst_blockEq10 subst_blockEq11)
 
 /-! ## Section 1: Unconditional Two-Sided Inverses & General Two-Form Commutation -/
 
@@ -470,218 +323,10 @@ end TwoSidedInverses
 
 section CodedCMOrder
 
-def matZero (M N : PTm n) : PTm n := table qzero M N zero
-
-ipra_subst matZero [subst_table, subst_qzero]
-
-theorem matZero_at (M N i j : PTm n) (hi : Γ ⊢[PRAAx] lt i M) (hj : Γ ⊢[PRAAx] lt j N) :
-    Γ ⊢[PRAAx] cell (matZero M N) i j ≐ qzero :=
-  (table_lookup qzero M N zero i j hi hj).eqTrans
-    (by simp only [subst_qzero]; exact .eqRefl _)
-
-theorem matZero_canonical (M N : PTm n) : Γ ⊢[PRAAx] canonicalCells (matZero M N) M N := by
-  unfold canonicalCells SpreadCodedMatrixAlgebra.canonicalRow
-  ipra_enter [hi, hj] using [subst_matZero]
-  exact canonical_congr (matZero_at _ _ _ _ hi hj) qzero_canonical
-
-theorem integerCells_matZero (M : PTm n) : Γ ⊢[PRAAx] integerCells (matZero M M) M := by
-  unfold integerCells SpreadCodedKroneckerDeterminant.integerRow
-  ipra_enter [hi, hj] using [subst_matZero, subst_cell]
-  exact isIntCell_congr (matZero_at _ _ _ _ hi hj).eqSymm isIntCell_qzero
-
-theorem matAdd_zero_right {A M N : PTm n} (hA : Γ ⊢[PRAAx] canonicalCells A M N) :
-    Γ ⊢[PRAAx] same (matAdd A (matZero M N) M N) A M N := by
-  unfold same row
-  ipra_enter [hi, hj] with [hA] using [subst_matAdd, subst_matZero, subst_canonicalCells]
-  exact (matAdd_at _ _ _ _ _ _ hi hj).eqTrans
-    ((qadd_congr (.eqRefl _) (matZero_at _ _ _ _ hi hj)).eqTrans
-      (qadd_zero_right _ (canonical_at hA hi hj)))
-
-theorem matAdd_zero_left {A M N : PTm n} (hA : Γ ⊢[PRAAx] canonicalCells A M N) :
-    Γ ⊢[PRAAx] same (matAdd (matZero M N) A M N) A M N :=
-  chain (matAdd_comm (matZero M N) A M N) (matAdd_zero_right hA)
-
-theorem kron_same_of_same {A1 A2 B1 B2 m1 m2 : PTm n}
-    (hA : Γ ⊢[PRAAx] same A1 A2 m1 m1) (hB : Γ ⊢[PRAAx] same B1 B2 m2 m2) :
-    Γ ⊢[PRAAx] same (kron A1 B1 m1 m1 m2 m2) (kron A2 B2 m1 m1 m2 m2) (m1 * m2) (m1 * m2) := by
-  unfold same row
-  ipra_enter [hr, hc] with [hA, hB] using [subst_same, subst_kron, PTm.subst_mul]
-  have hm2Pos := lt_factor_right hr
-  have hqi := Division.quo_lt_of_lt_mul hm2Pos (lt_congr (.eqRefl _) (mul_comm _ _) hr)
-  have hqj := Division.quo_lt_of_lt_mul hm2Pos (lt_congr (.eqRefl _) (mul_comm _ _) hc)
-  have hri := (div_mod_at (x := var 1) hm2Pos).andE₂
-  have hrj := (div_mod_at (x := var 0) hm2Pos).andE₂
-  exact (isKron_at (kron_isKron _ _ _ _ _ _) hr hc).eqTrans
-    ((qmul_congr (read hA hqi hqj) (read hB hri hrj)).eqTrans
-      (isKron_at (kron_isKron _ _ _ _ _ _) hr hc).eqSymm)
-
-theorem kron_matId (m1 m2 : PTm n) :
-    Γ ⊢[PRAAx] same (kron (matId m1) (matId m2) m1 m1 m2 m2) (matId (m1 * m2)) (m1 * m2) (m1 * m2) := by
-  unfold same row
-  ipra_enter [hi, hj] using [subst_kron, subst_matId, PTm.subst_mul]
-  let m2' := Syn.shift (Syn.shift m2)
-  have hm2Pos := lt_factor_right hi
-  have hdi := div_mod_at (x := var 1) hm2Pos
-  have hdj := div_mod_at (x := var 0) hm2Pos
-  have hqi := Division.quo_lt_of_lt_mul hm2Pos (lt_congr (.eqRefl _) (mul_comm _ _) hi)
-  have hqj := Division.quo_lt_of_lt_mul hm2Pos (lt_congr (.eqRefl _) (mul_comm _ _) hj)
-  have hK := (isKron_at (kron_isKron _ _ _ _ _ _) hi hj).eqTrans
-    (qmul_congr (matId_at _ _ _ hqi hqj) (matId_at _ _ _ hdi.andE₂ hdj.andE₂))
-  refine hK.eqTrans (Prf.eqTrans ?_ (matId_at _ _ _ hi hj).eqSymm)
-  refine .orE (eq_or_ne (var 1) (var 0)) ?_ ?_
-  · exact (qmul_congr
-        (delta_equal _ _ (congrAp2 quoF Prf.hyp0 (.eqRefl m2')))
-        (delta_equal _ _ (congrAp2 remF Prf.hyp0 (.eqRefl m2')))).eqTrans
-      ((qmul_one_right qone qone_canonical).eqTrans (delta_equal _ _ Prf.hyp0).eqSymm)
-  · refine Prf.eqTrans ?_ (delta_unequal _ _ Prf.hyp0).eqSymm
-    refine .orE (eq_or_ne (quo (var 1) m2') (quo (var 0) m2')) ?_ ?_
-    · refine (qmul_congr (.eqRefl _) (delta_unequal _ _ (.impI ?_))).eqTrans (qmul_zero_right _)
-      exact .impE Prf.hyp2
-        (hdi.andE₁.wk.wk.wk.eqTrans
-          ((congrAdd (congrMul (.eqRefl m2') Prf.hyp1) Prf.hyp0).eqTrans hdj.andE₁.wk.wk.wk.eqSymm))
-    · exact (qmul_congr (delta_unequal _ _ Prf.hyp0) (.eqRefl _)).eqTrans (qmul_zero_left _)
-
-theorem rightMap_kron (A1 A2 B1 B2 m1 m2 : PTm n) :
-    Γ ⊢[PRAAx]
-      same (rightMap (kron A1 A2 m1 m1 m2 m2) (kron B1 B2 m1 m1 m2 m2) (m1 * m2) (m1 * m2) (m1 * m2))
-        (kron (rightMap A1 B1 m1 m1 m1) (rightMap A2 B2 m2 m2 m2) m1 m1 m2 m2) (m1 * m2) (m1 * m2) := by
-  have h1 := rightMap_same_matrixProduct (Γ := Γ) (kron A1 A2 m1 m1 m2 m2) (kron B1 B2 m1 m1 m2 m2) (m1 * m2)
-  have hKron := SpreadCodedKroneckerDeterminant.matrixProduct_of_isKron
-    (kron_isKron (Γ := Γ) A1 A2 m1 m1 m2 m2) (kron_isKron (Γ := Γ) B1 B2 m1 m1 m2 m2)
-  have h2 : Γ ⊢[PRAAx]
-      same (matrixProduct (kron A1 A2 m1 m1 m2 m2) (kron B1 B2 m1 m1 m2 m2) (m1 * m2))
-        (kron (matrixProduct A1 B1 m1) (matrixProduct A2 B2 m2) m1 m1 m2 m2) (m1 * m2) (m1 * m2) := by
-    unfold same row
-    ipra_enter [hr, hc] with [hKron] using [subst_cell, subst_kron, PTm.subst_mul,
-      SpreadCodedKroneckerDeterminant.subst_isKron, GaussianRationalMatrixFiniteSums.subst_matrixProduct]
-    exact (isKron_at hKron hr hc).eqTrans (isKron_at (kron_isKron _ _ _ _ _ _) hr hc).eqSymm
-  have h3 := kron_same_of_same
-    (flip (rightMap_same_matrixProduct (Γ := Γ) A1 B1 m1))
-    (flip (rightMap_same_matrixProduct (Γ := Γ) A2 B2 m2))
-  exact chain h1 (chain h2 h3)
-
-theorem adjoint_kron (A B m1 m2 : PTm n) :
-    Γ ⊢[PRAAx]
-      same (adjoint (kron A B m1 m1 m2 m2) (m1 * m2) (m1 * m2))
-        (kron (adjoint A m1 m1) (adjoint B m2 m2) m1 m1 m2 m2) (m1 * m2) (m1 * m2) := by
-  unfold same row
-  ipra_enter [hr, hc] using [subst_adjoint, subst_kron, PTm.subst_mul]
-  have hm2Pos := lt_factor_right hr
-  have hqr := Division.quo_lt_of_lt_mul hm2Pos (lt_congr (.eqRefl _) (mul_comm _ _) hr)
-  have hqc := Division.quo_lt_of_lt_mul hm2Pos (lt_congr (.eqRefl _) (mul_comm _ _) hc)
-  have hrr := (div_mod_at (x := var 1) hm2Pos).andE₂
-  have hrc := (div_mod_at (x := var 0) hm2Pos).andE₂
-  exact ((adjoint_at _ _ _ (var 0) (var 1) hc hr).eqTrans
-      ((point_congr (isKron_at (kron_isKron _ _ _ _ _ _) hc hr)).eqTrans (point_mul _ _))).eqTrans
-    ((qmul_congr
-        (adjoint_at _ _ _ (quo (var 0) _) (quo (var 1) _) hqc hqr).eqSymm
-        (adjoint_at _ _ _ (rem (var 0) _) (rem (var 1) _) hrc hrr).eqSymm).eqTrans
-      (isKron_at (kron_isKron _ _ _ _ _ _) hr hc).eqSymm)
-
-theorem matAdd_kron_left (A1 A2 B m1 m2 : PTm n) :
-    Γ ⊢[PRAAx]
-      same (matAdd (kron A1 B m1 m1 m2 m2) (kron A2 B m1 m1 m2 m2) (m1 * m2) (m1 * m2))
-        (kron (matAdd A1 A2 m1 m1) B m1 m1 m2 m2) (m1 * m2) (m1 * m2) := by
-  unfold same row
-  ipra_enter [hr, hc] using [subst_matAdd, subst_kron, PTm.subst_mul]
-  have hm2Pos := lt_factor_right hr
-  have hqr := Division.quo_lt_of_lt_mul hm2Pos (lt_congr (.eqRefl _) (mul_comm _ _) hr)
-  have hqc := Division.quo_lt_of_lt_mul hm2Pos (lt_congr (.eqRefl _) (mul_comm _ _) hc)
-  refine ((matAdd_at _ _ _ _ _ _ hr hc).eqTrans
-      (qadd_congr (isKron_at (kron_isKron _ _ _ _ _ _) hr hc)
-        (isKron_at (kron_isKron _ _ _ _ _ _) hr hc))).eqTrans
-    (Prf.eqTrans ?_ ((isKron_at (kron_isKron _ _ _ _ _ _) hr hc).eqTrans
-      (qmul_congr (matAdd_at _ _ _ _ _ _ hqr hqc) (.eqRefl _))).eqSymm)
-  ipra_gauss_eq
-
-theorem matAdd_kron_right (A B1 B2 m1 m2 : PTm n) :
-    Γ ⊢[PRAAx]
-      same (matAdd (kron A B1 m1 m1 m2 m2) (kron A B2 m1 m1 m2 m2) (m1 * m2) (m1 * m2))
-        (kron A (matAdd B1 B2 m2 m2) m1 m1 m2 m2) (m1 * m2) (m1 * m2) := by
-  unfold same row
-  ipra_enter [hr, hc] using [subst_matAdd, subst_kron, PTm.subst_mul]
-  have hm2Pos := lt_factor_right hr
-  have hrr := (div_mod_at (x := var 1) hm2Pos).andE₂
-  have hrc := (div_mod_at (x := var 0) hm2Pos).andE₂
-  refine ((matAdd_at _ _ _ _ _ _ hr hc).eqTrans
-      (qadd_congr (isKron_at (kron_isKron _ _ _ _ _ _) hr hc)
-        (isKron_at (kron_isKron _ _ _ _ _ _) hr hc))).eqTrans
-    (Prf.eqTrans ?_ ((isKron_at (kron_isKron _ _ _ _ _ _) hr hc).eqTrans
-      (qmul_congr (.eqRefl _) (matAdd_at _ _ _ _ _ _ hrr hrc))).eqSymm)
-  ipra_gauss_eq
-
-theorem matScale_kron_left (c A B m1 m2 : PTm n) :
-    Γ ⊢[PRAAx]
-      same (matScale c (kron A B m1 m1 m2 m2) (m1 * m2) (m1 * m2))
-        (kron (matScale c A m1 m1) B m1 m1 m2 m2) (m1 * m2) (m1 * m2) := by
-  unfold same row
-  ipra_enter [hr, hc] using [subst_matScale, subst_kron, PTm.subst_mul]
-  have hm2Pos := lt_factor_right hr
-  have hqr := Division.quo_lt_of_lt_mul hm2Pos (lt_congr (.eqRefl _) (mul_comm _ _) hr)
-  have hqc := Division.quo_lt_of_lt_mul hm2Pos (lt_congr (.eqRefl _) (mul_comm _ _) hc)
-  refine ((matScale_at _ _ _ _ _ _ hr hc).eqTrans
-      (qmul_congr (.eqRefl _) (isKron_at (kron_isKron _ _ _ _ _ _) hr hc))).eqTrans
-    (Prf.eqTrans ?_ ((isKron_at (kron_isKron _ _ _ _ _ _) hr hc).eqTrans
-      (qmul_congr (matScale_at _ _ _ _ _ _ hqr hqc) (.eqRefl _))).eqSymm)
-  ipra_gauss_eq
-
-theorem matScale_kron_right (c A B m1 m2 : PTm n) :
-    Γ ⊢[PRAAx]
-      same (matScale c (kron A B m1 m1 m2 m2) (m1 * m2) (m1 * m2))
-        (kron A (matScale c B m2 m2) m1 m1 m2 m2) (m1 * m2) (m1 * m2) := by
-  unfold same row
-  ipra_enter [hr, hc] using [subst_matScale, subst_kron, PTm.subst_mul]
-  have hm2Pos := lt_factor_right hr
-  have hrr := (div_mod_at (x := var 1) hm2Pos).andE₂
-  have hrc := (div_mod_at (x := var 0) hm2Pos).andE₂
-  refine ((matScale_at _ _ _ _ _ _ hr hc).eqTrans
-      (qmul_congr (.eqRefl _) (isKron_at (kron_isKron _ _ _ _ _ _) hr hc))).eqTrans
-    (Prf.eqTrans ?_ ((isKron_at (kron_isKron _ _ _ _ _ _) hr hc).eqTrans
-      (qmul_congr (.eqRefl _) (matScale_at _ _ _ _ _ _ hrr hrc))).eqSymm)
-  ipra_gauss_eq
-
-theorem matSub_kron_left (A1 A2 B m1 m2 : PTm n) :
-    Γ ⊢[PRAAx]
-      same (matSub (kron A1 B m1 m1 m2 m2) (kron A2 B m1 m1 m2 m2) (m1 * m2) (m1 * m2))
-        (kron (matSub A1 A2 m1 m1) B m1 m1 m2 m2) (m1 * m2) (m1 * m2) := by
-  unfold same row
-  ipra_enter [hr, hc] using [subst_matSub, subst_kron, PTm.subst_mul]
-  have hm2Pos := lt_factor_right hr
-  have hqr := Division.quo_lt_of_lt_mul hm2Pos (lt_congr (.eqRefl _) (mul_comm _ _) hr)
-  have hqc := Division.quo_lt_of_lt_mul hm2Pos (lt_congr (.eqRefl _) (mul_comm _ _) hc)
-  refine ((matSub_at _ _ _ _ _ _ hr hc).eqTrans
-      (qsub_congr (isKron_at (kron_isKron _ _ _ _ _ _) hr hc)
-        (isKron_at (kron_isKron _ _ _ _ _ _) hr hc))).eqTrans
-    (Prf.eqTrans ?_ ((isKron_at (kron_isKron _ _ _ _ _ _) hr hc).eqTrans
-      (qmul_congr (matSub_at _ _ _ _ _ _ hqr hqc) (.eqRefl _))).eqSymm)
-  ipra_gauss_eq
-
-theorem matSub_kron_right (A B1 B2 m1 m2 : PTm n) :
-    Γ ⊢[PRAAx]
-      same (matSub (kron A B1 m1 m1 m2 m2) (kron A B2 m1 m1 m2 m2) (m1 * m2) (m1 * m2))
-        (kron A (matSub B1 B2 m2 m2) m1 m1 m2 m2) (m1 * m2) (m1 * m2) := by
-  unfold same row
-  ipra_enter [hr, hc] using [subst_matSub, subst_kron, PTm.subst_mul]
-  have hm2Pos := lt_factor_right hr
-  have hrr := (div_mod_at (x := var 1) hm2Pos).andE₂
-  have hrc := (div_mod_at (x := var 0) hm2Pos).andE₂
-  refine ((matSub_at _ _ _ _ _ _ hr hc).eqTrans
-      (qsub_congr (isKron_at (kron_isKron _ _ _ _ _ _) hr hc)
-        (isKron_at (kron_isKron _ _ _ _ _ _) hr hc))).eqTrans
-    (Prf.eqTrans ?_ ((isKron_at (kron_isKron _ _ _ _ _ _) hr hc).eqTrans
-      (qmul_congr (.eqRefl _) (matSub_at _ _ _ _ _ _ hrr hrc))).eqSymm)
-  ipra_gauss_eq
-
-theorem kron_matZero_right (A m1 m2 : PTm n) :
-    Γ ⊢[PRAAx] same (kron A (matZero m2 m2) m1 m1 m2 m2) (matZero (m1 * m2) (m1 * m2)) (m1 * m2) (m1 * m2) := by
-  unfold same row
-  ipra_enter [hr, hc] using [subst_kron, subst_matZero, PTm.subst_mul]
-  have hm2Pos := lt_factor_right hr
-  have hrr := (div_mod_at (x := var 1) hm2Pos).andE₂
-  have hrc := (div_mod_at (x := var 0) hm2Pos).andE₂
-  exact ((isKron_at (kron_isKron _ _ _ _ _ _) hr hc).eqTrans
-      ((qmul_congr (.eqRefl _) (matZero_at _ _ _ _ hrr hrc)).eqTrans (qmul_zero_right _))).eqTrans
-    (matZero_at _ _ _ _ hr hc).eqSymm
+export GaussianKroneckerOperations
+  (matZero subst_matZero matZero_at matZero_canonical integerCells_matZero matAdd_zero_right matAdd_zero_left
+   kron_same_of_same kron_matId rightMap_kron adjoint_kron matAdd_kron_left matAdd_kron_right
+   matScale_kron_left matScale_kron_right matSub_kron_left matSub_kron_right kron_matZero_right)
 
 /-- Coded multiplication matrix `Ω = [[0, -2310], [1, 1]]` for `ω = (1 + √-9239)/2`
 satisfying `ω² - ω + 2310 = 0`. -/

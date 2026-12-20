@@ -22,16 +22,15 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open ComplexLogarithmRemainder (oneCode zeroCode)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianPositiveRealArithmetic
-  (positive positive_congr positive_zero positive_sum positiveTerms subst_positiveTerms)
+open GaussianPositiveRealArithmetic (positive positive_congr positive_zero positive_sum positiveTerms)
 open GaussianRationalConjugation
   (point point_congr point_canonical point_represents point_one subst_point)
 open GaussianRationalConjugationFiniteOperations (point_sum point_body_at)
 open GaussianRationalFiniteSum
   (sum sum_multiply multiplyBody multiply_body_at)
 open GaussianRationalHorner
-  (qzero qadd qmul canonical canonical_congr canonical_unique qmul_canonical ofGaussian represents_congr
-   zero_represents subst_qzero subst_qadd subst_qmul)
+  (qzero qadd qmul canonical canonical_congr canonical_unique ofGaussian represents_congr zero_represents
+   subst_qzero subst_qmul)
 open GaussianRationalL1 (rawDen rawGaussian raw_den_positive raw_represents)
 open GaussianRationalMatrixFiniteSums (scalarBody scalarData scalar_body_at subst_scalarData)
 open GaussianRationalMetric (qsub qnegative qsub_canonical)
@@ -51,8 +50,8 @@ open SpreadCodedCyclotomicGramInverse
   (towerLattice towerAlpha towerBeta iterWidth iterModulus iterInvFrame iter_spec
    tower_dimension_eq tower_scale_eq)
 open SpreadCodedKroneckerDeterminant
-  (kron kron_isKron isKron_at integerCells integerCells_at scalarCellsEqual_of_isKron gram_kron adjBlock
-   adjBlock_gram adjPrimal subst_kron subst_integerCells)
+  (kron kron_isKron integerCells integerCells_at scalarCellsEqual_of_isKron gram_kron adjBlock
+   adjBlock_gram adjPrimal)
 open SpreadCodedLatticeGeometry
   (diagSplit diagSplit_at subst_diagSplit splitDiagEntry_eq splitDiagEntry_ne
    splitDiagVal_lt splitDiagVal_mid splitDiagVal_tail splitDiagVal_congr_args
@@ -66,7 +65,7 @@ open SpreadCodedTowerHenselSeed
   (generalLattice generalLatticeInv towerLatticeInv general_lattice_inverse_pair
    qmul_naturalPoint_ofGaussian_oneCode point_naturalPoint point_ofGaussian_oneCode same_of_scalarCellsEqual
    same_congr_dim rightMap_scale_id_congr)
-open SpreadMatrixTrace (same read chain flip pre post assoc reverse_product subst_same)
+open SpreadMatrixTrace (same read chain flip pre post assoc reverse_product)
 open SpreadNeighborOrdinaryConductor (bases exponents bases_guard)
 open SpreadNeighborPullAdjoint (self_adjoint_pull)
 open SpreadNeighborTraceForm (pull)
@@ -578,11 +577,7 @@ end GeneralCodedShellBounds
 
 section TowerShellBounds
 
-theorem kron_canonical (A B m1 n1 m2 n2 : PTm n) :
-    Γ ⊢[PRAAx] canonicalCells (kron A B m1 n1 m2 n2) (m1 * m2) (n1 * n2) := by
-  unfold canonicalCells SpreadCodedMatrixAlgebra.canonicalRow
-  ipra_enter [hi, hj] using [subst_kron, PTm.subst_mul, subst_cell]
-  exact canonical_congr (isKron_at (kron_isKron _ _ _ _ _ _) hi hj) (qmul_canonical _ _)
+export GaussianKroneckerOperations (kron_canonical)
 
 export GaussianIntegerCells (integerCells_congr_dim)
 

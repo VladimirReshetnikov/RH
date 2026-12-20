@@ -12,10 +12,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
-open GaussianIntegerCells (integerCells_congr_same)
+open GaussianIntegerCells (integerCells_congr_same canonicalCells_of_integerCells)
 open GaussianMatrixTransport (clearMap clear_product clear_divide)
-open GaussianRationalRightMapRank (subst_rightMap)
-open GaussianPolynomialDeterminantTerms (subst_cell)
 open GaussianRationalNaturalScale (naturalPoint natural_point_mul subst_naturalPoint)
 open GaussianRationalHorner (qmul)
 open SpreadCodedMatrixAlgebra
@@ -52,7 +50,7 @@ theorem recover_denominator (s e : PTm n) {l : PTm n} (hp : Γ ⊢[PRAAx] le one
     (hl : Γ ⊢[PRAAx] le l (halfRank s e)) (x : Γ ⊢[PRAAx] integerCells X (width s e)) :
     let N := width s e
     Γ ⊢[PRAAx] integerCells (clearMap (recover s e p k q l X) (p*(p*q*q)) N) N := by
-  have d := integerCells_congr_same (clear_divide (Common.one_le_mul _ _ hp hq) (integer_canonical x)) x
+  have d := integerCells_congr_same (clear_divide (Common.one_le_mul _ _ hp hq) (canonicalCells_of_integerCells x)) x
   exact clear_product (cleared_bases s e hp hk).andE₂
     (clear_product d (cleared_bases s e hq hl).andE₁)
 

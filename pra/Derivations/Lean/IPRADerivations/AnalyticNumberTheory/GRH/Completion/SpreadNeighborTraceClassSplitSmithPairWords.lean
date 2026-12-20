@@ -12,7 +12,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
-open GaussianIntegerCells (integerCells_congr_same)
+open GaussianIntegerCells (integerCells_congr_same canonicalCells_of_integerCells)
 open GaussianMatrixTransport (transport_mid)
 open SpreadCodedMatrixAlgebra
 open SpreadMatrixTrace (same chain flip)
@@ -78,9 +78,9 @@ theorem candidate_unique (hu : Γ ⊢[PRAAx] lt u (volume (p*q) (halfRank s e)))
     (codedRealify_canonical (readA (p*q) W w) (readB (p*q) W w) W)
   have d := chain (flip (r u))
     (chain (matScale_congr (.eqRefl _) (transport_mid _ _ h)) (r v))
-  have z := codedRealify_inj (integer_canonical (grid_integer _ _ _))
-    (integer_canonical (grid_integer _ _ _)) (integer_canonical (grid_integer _ _ _))
-    (integer_canonical (grid_integer _ _ _)) d
+  have z := codedRealify_inj (canonicalCells_of_integerCells (grid_integer _ _ _))
+    (canonicalCells_of_integerCells (grid_integer _ _ _)) (canonicalCells_of_integerCells (grid_integer _ _ _))
+    (canonicalCells_of_integerCells (grid_integer _ _ _)) d
   exact pair_word_unique (half_pos s e) hu hv z.andE₁ z.andE₂
 
 #print axioms map_word

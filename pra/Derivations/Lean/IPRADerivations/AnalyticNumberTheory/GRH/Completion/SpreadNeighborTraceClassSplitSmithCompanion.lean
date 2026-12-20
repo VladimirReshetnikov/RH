@@ -12,6 +12,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
+open GaussianIntegerCells (integerCells_rightMap canonicalCells_of_integerCells)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open RationalArithmetic (select_one)
 open SpreadCodedAdaptedNeighbor (adaptedSplitForm_eq_pull)
@@ -47,8 +48,8 @@ theorem partner_seed (s e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
   have t := integral_frame s e p hk
   ipra_rcases t as ⟨x,y,g,_⟩
   have b : Γ ⊢[PRAAx] integerCells (basePartner s e) (width s e) :=
-    map_integer (tower_integer s e) (omegaMat_integer _)
-  have u := seed hp (integer_canonical b) (matIntegral_of_integerCells hp b)
+    integerCells_rightMap (tower_integer s e) (omegaMat_integer _)
+  have u := seed hp (canonicalCells_of_integerCells b) (matIntegral_of_integerCells hp b)
     (matIntegral_of_integerCells hp x) (matIntegral_of_integerCells hp y) g
     (partner_support s e hp hk a)
   have v := adaptedSplitForm_eq_pull (Γ := Γ) (basePartner s e) (towerChart s e p k) p k (width s e)

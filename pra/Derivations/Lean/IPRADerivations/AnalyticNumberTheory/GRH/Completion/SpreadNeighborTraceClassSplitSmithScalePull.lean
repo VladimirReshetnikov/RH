@@ -20,7 +20,7 @@ open RationalSupMetric (numeratorOf)
 open GaussianRationalSyntheticDivision (qmul_congr qsub_congr)
 open GaussianPolynomialDeterminantTerms (cell)
 open GaussianPositiveRealArithmetic (positive_congr)
-open GaussianIntegerCells (integerCells integerCells_at)
+open GaussianIntegerCells (integerCells integerCells_at canonicalCells_of_integerCells)
 open SpreadCodedMatrixAlgebra (matScale matScale_at matScale_congr subst_matScale)
 open SpreadCodedLatticeGeometry (pull_scale_natural)
 open SpreadMatrixTrace (same chain)
@@ -51,7 +51,7 @@ theorem scaled_square_of_diagonal (s e : PTm n) {u v : PTm n}
   let U := clearMap X c (width s e)
   let H := matScale (naturalPoint (c*c)) G (width s e) (width s e)
   have h := chain (pull_scale_natural G X (width s e) c) (matScale_congr (.eqRefl _) iso)
-  have b := tower_lattice_isometry_bound s e U H i j (integer_canonical int) h hi hj
+  have b := tower_lattice_isometry_bound s e U H i j (canonicalCells_of_integerCells int) h hi hj
   have r := (matScale_at (naturalPoint (c*c)) G _ _ _ _ hj hj).eqTrans
     ((qmul_congr (.eqRefl (naturalPoint (c*c))) hv).eqTrans (natural_point_mul _ _))
   have t := (qmul_congr hu r).eqTrans (natural_point_mul _ _)

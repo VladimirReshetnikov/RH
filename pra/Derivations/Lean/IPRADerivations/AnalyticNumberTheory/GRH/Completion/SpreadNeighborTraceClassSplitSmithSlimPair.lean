@@ -11,30 +11,18 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith.Slim
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
+open GaussianIntegerCells (canonicalCells_of_integerCells)
 open GaussianMatrixTransport (transport)
-open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
-open GaussianPolynomialDeterminantTerms (subst_cell)
 open GaussianRationalRightMapRank (rightMap subst_rightMap)
-open GaussianRationalHorner (subst_qmul subst_qadd)
-open GaussianRationalMetric (subst_qsub)
-open GaussianRationalNaturalScale (subst_naturalPoint)
 open SpreadCodedKroneckerDeterminant
 open SpreadMatrixTrace (same chain post subst_same)
 open SpreadCodedMatrixAlgebra
 open SpreadCodedAdaptedNeighbor (integerCells_rightMap)
 open SpreadNeighborSplitChart
-open SpreadCodedLatticeGeometry (subst_diagSplit subst_splitDiagVal)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 variable {A B D N X Y U V L R K H J i j a b c p k q l u x y w : PTm n}
 variable {C P F G W E Z M t m d r : PTm n}
-open LeanProofs.IPRA.Foundations.GapDecision (subst_zabs)
-open SourceCoefficientReductionSignedScalar (subst_signed)
-open RationalSupMetric (subst_numeratorOf)
-open Ternary (subst_numOf)
-open GaussianRationalHorner (subst_qzero)
-open GaussianRationalSyntheticDivision (subst_qone)
-open GaussianRationalFiberVandermonde (subst_delta)
 
 open SpreadCodedTraceFamily (codedRealify omegaBlock integerCells_omegaBlock)
 
@@ -60,7 +48,7 @@ theorem aligned_column (x w : PTm n) (h : Γ ⊢[PRAAx] same X (codedRealify A B
       (two*u) j := by
   have f : Γ ⊢[PRAAx] integerCells (frame x w) two := four_integer _ _ _ _
   have y := integerCells_rightMap integerCells_omegaBlock f
-  have z := aligned L (integer_canonical f) h
+  have z := aligned L (canonicalCells_of_integerCells f) h
   have a := real_column y (rightMap_canonical _ _ _ _ _) z b v hj
   exact first_column f y z a b hj
 

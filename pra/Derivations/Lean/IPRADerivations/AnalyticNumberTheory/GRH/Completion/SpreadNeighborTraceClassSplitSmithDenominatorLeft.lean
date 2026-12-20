@@ -11,13 +11,10 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith.Deno
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
-open GaussianIntegerCells (integerCells_congr_same)
+open GaussianIntegerCells (integerCells_congr_same canonicalCells_of_integerCells)
 open GaussianMatrixTransport (cancel_front)
-open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
 open GaussianPolynomialDeterminantTerms (subst_cell)
 open GaussianRationalRightMapRank (rightMap subst_rightMap)
-open GaussianRationalHorner (subst_qmul subst_qadd)
-open GaussianRationalMetric (subst_qsub)
 open GaussianRationalNaturalScale (subst_naturalPoint)
 open SpreadCodedKroneckerDeterminant
 open SpreadMatrixTrace (same flip assoc subst_same)
@@ -25,7 +22,7 @@ open SpreadCodedMatrixAlgebra
 open SpreadCodedAdaptedNeighbor (integerCells_rightMap)
 open SpreadNeighborSplitChart
 open SpreadNeighborSplitWeak (width)
-open SpreadCodedLatticeGeometry (subst_diagSplit subst_splitDiagVal)
+open SpreadCodedLatticeGeometry (subst_diagSplit)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 variable {A B D N X Y U V L R K H J i j a b c p k q l u x y w : PTm n}
@@ -43,7 +40,7 @@ theorem first_integral (hp : Γ ⊢[PRAAx] le one p) (hk : Γ ⊢[PRAAx] le k u)
       (unchart (SpreadNeighborSplitChart.back x w) H K u k) X (two*u) (two*u) (two*u))
       (two*u) (two*u) (two*u)) (two*u)) :
     Γ ⊢[PRAAx] integerCells (rightMap H D u u u) u := by
-  have r := integer_canonical (Γ := Γ) (SpreadNeighborSplitChart.back_integer x w)
+  have r := canonicalCells_of_integerCells (Γ := Γ) (SpreadNeighborSplitChart.back_integer x w)
   unfold integerCells integerRow
   ipra_enter [hi,hj] with [hp,hk,a,b,f,h,r] using [subst_isIntCell,subst_cell,subst_rightMap,subst_inward,
     subst_unchart,SpreadNeighborSplitChart.subst_back,subst_matAdd,subst_same,subst_doubled,subst_integerCells,

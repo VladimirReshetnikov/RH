@@ -13,37 +13,31 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalRightMapRank (rightMap right_map_cell subst_rightMap)
+open GaussianIntegerCells (canonicalCells_of_integerCells)
+open GaussianPolynomialDeterminantTerms (subst_cell)
+open GaussianRationalRightMapRank (rightMap subst_rightMap)
 open SpreadCodedMatrixAlgebra
 open SpreadCodedKroneckerDeterminant
-open SpreadOrthogonalProjector (adjoint adjoint_at subst_adjoint)
-open SpreadMatrixTrace (same read chain pre post flip subst_same)
-open GaussianRationalHorner (qmul subst_qmul qadd subst_qadd qzero subst_qzero canonical
-  canonical_congr qmul_canonical qadd_canonical)
-open GaussianRationalSyntheticDivision (qone subst_qone qmul_congr qadd_congr qsub_congr)
-open GaussianRationalMetric (qsub subst_qsub qsub_canonical)
-open GaussianRationalFiberVandermonde (table subst_table table_lookup delta subst_delta delta_canonical)
-open GaussianRationalLagrangeCardinals (delta_equal delta_unequal)
-open GaussianRationalConjugation (point point_add point_sub point_mul point_congr point_zero point_one)
-open SpreadCodedCyclotomicGramInverse (point_delta delta_symm_eq isIntCell_delta primeBlock
-  primeInv primeInv_at primeBlock_cell_eq_sub subst_primeBlock subst_primeInv)
+open SpreadOrthogonalProjector (subst_adjoint)
+open SpreadMatrixTrace (same subst_same)
+open GaussianRationalHorner (subst_qmul subst_qadd subst_qzero)
+open GaussianRationalSyntheticDivision (subst_qone)
+open GaussianRationalMetric (subst_qsub)
+open GaussianRationalFiberVandermonde (subst_table subst_delta)
+open SpreadCodedCyclotomicGramInverse (subst_primeBlock subst_primeInv)
 open SpreadNeighborSplitChart
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {p u t i j k w : PTm n} {A B C X Y : PTm n}
 
-open SpreadNeighborOrdinaryBlock (lt_two_cases)
-open RationalArithmetic (select select_zero select_one)
 variable {a b x y r : PTm n} {L R H K T : PTm n}
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
 open SpreadNeighborTraceForm (pull subst_pull)
-open SpreadNeighborSplitWeak (model modelRow supported subst_supported fixed)
+open SpreadNeighborSplitWeak (model subst_supported)
 open SpreadCodedPAdicIntegrality
-open SpreadNeighborSplitWeak (width modulus gram neighbor tower_determinant hensel_of_model)
+open SpreadNeighborSplitWeak (width modulus gram neighbor hensel_of_model)
 open SpreadCodedCyclotomicGramInverse (towerLattice)
 open SpreadCodedTowerHenselSeed (matIntegral_of_integerCells henselLiftOfApprox towerLatticeInv)
-open GaussianScalarDeterminant (scalarDet)
 
 theorem chart_support (s e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hk : Γ ⊢[PRAAx] le k (halfRank s e))
@@ -78,7 +72,7 @@ theorem integral_lift (s e r : PTm n) (hp : Γ ⊢[PRAAx] prime p)
   ipra_rcases v as ⟨u,f,g,_⟩
   exact .andI u (.andI f (.andI g
     (hensel_of_model s e _ p k one _ r hp (le_refl one) (tower_room s e hp a).andE₂
-      (matIntegral_of_integerCells hp u) (integer_canonical f) (matIntegral_of_integerCells hp f)
+      (matIntegral_of_integerCells hp u) (canonicalCells_of_integerCells f) (matIntegral_of_integerCells hp f)
       g (chart_support s e hp hk a))))
 
 #print axioms chart_support

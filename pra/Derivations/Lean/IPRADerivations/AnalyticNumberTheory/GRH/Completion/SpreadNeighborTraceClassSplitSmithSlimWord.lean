@@ -12,30 +12,18 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith.Slim
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
+open GaussianIntegerCells (canonicalCells_of_integerCells)
 open GaussianMatrixTransport (transport_mid transport_roundtrip)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
-open GaussianPolynomialDeterminantTerms (subst_cell)
-open GaussianRationalRightMapRank (subst_rightMap)
-open GaussianRationalHorner (subst_qmul subst_qadd)
-open GaussianRationalMetric (subst_qsub)
-open GaussianRationalNaturalScale (subst_naturalPoint)
 open SpreadCodedKroneckerDeterminant
 open SpreadMatrixTrace (same read chain flip post subst_same)
 open SpreadCodedMatrixAlgebra
 open SpreadNeighborSplitChart
-open SpreadCodedLatticeGeometry (subst_diagSplit subst_splitDiagVal)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 variable {A B D N X Y U V L R K H J i j a b c p k q l u x y w : PTm n}
 variable {C P F G W E Z M t m d r : PTm n}
-open LeanProofs.IPRA.Foundations.GapDecision (subst_zabs)
-open SourceCoefficientReductionSignedScalar (subst_signed)
-open RationalSupMetric (subst_numeratorOf)
-open Ternary (subst_numOf)
-open GaussianRationalHorner (subst_qzero)
-open GaussianRationalSyntheticDivision (subst_qone)
-open GaussianRationalFiberVandermonde (subst_delta)
 open Denominator (prime_pos)
 
 open Denominator (unscale_both)
@@ -94,8 +82,8 @@ theorem code_unique (g : Γ ⊢[PRAAx] lt j (isoCount s e p zero q k))
   have x := (inverse_transition s e (prime_pos hp) (zero_le _)).andE₂
   have y := (inverse_transition s e (prime_pos hq) hk).andE₂
   exact iso_unique s e hp (zero_le _) hq hk h g
-    (chain (flip (transport_roundtrip x y (integer_canonical a.andE₁)))
-      (chain (transport_mid _ _ e') (transport_roundtrip x y (integer_canonical b.andE₁))))
+    (chain (flip (transport_roundtrip x y (canonicalCells_of_integerCells a.andE₁)))
+      (chain (transport_mid _ _ e') (transport_roundtrip x y (canonicalCells_of_integerCells b.andE₁))))
 
 #print axioms weight_congr
 #print axioms flags_congr

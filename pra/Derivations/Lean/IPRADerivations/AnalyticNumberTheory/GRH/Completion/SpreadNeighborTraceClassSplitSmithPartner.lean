@@ -12,17 +12,11 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
-open GaussianPolynomialDeterminantTerms (subst_cell)
+open GaussianIntegerCells (integerCells_pull integerCells_rightMap)
 open GaussianRationalRightMapRank (rightMap subst_rightMap)
 open SpreadCodedMatrixAlgebra
 open SpreadCodedKroneckerDeterminant
-open SpreadOrthogonalProjector (subst_adjoint)
 open SpreadMatrixTrace (same flip subst_same)
-open GaussianRationalHorner (subst_qmul subst_qadd subst_qzero)
-open GaussianRationalSyntheticDivision (subst_qone)
-open GaussianRationalMetric (subst_qsub)
-open GaussianRationalFiberVandermonde (subst_table subst_delta)
-open SpreadCodedCyclotomicGramInverse (subst_primeBlock subst_primeInv)
 open SpreadNeighborSplitChart
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {p u t i j k w : PTm n} {A B C X Y : PTm n}
@@ -83,8 +77,8 @@ theorem partner_integer (s e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     Γ ⊢[PRAAx] integerCells (partner s e p k) (width s e) := by
   have t := (integral_frame s e p hk).andE₁
   have b : Γ ⊢[PRAAx] integerCells (basePartner s e) (width s e) :=
-    map_integer (tower_integer s e) (omegaMat_integer _)
-  have h := scaled_integer hp (map_integer (adjoint_integer t) (map_integer b t))
+    integerCells_rightMap (tower_integer s e) (omegaMat_integer _)
+  have h := scaled_integer hp (integerCells_pull b t)
     (partner_support s e hp hk a)
   have u := adaptedSplitForm_eq_pull (Γ := Γ) (basePartner s e) (towerChart s e p k) p k (width s e)
   exact GaussianIntegerCells.integerCells_congr_same u h

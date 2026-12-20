@@ -12,11 +12,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
-open GaussianIntegerCells (integerCells_congr_same)
+open GaussianIntegerCells (integerCells_congr_same canonicalCells_of_integerCells)
 open GaussianMatrixTransport (clearMap)
-open GaussianRationalRightMapRank (subst_rightMap)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalNaturalScale (subst_naturalPoint)
 open SpreadCodedMatrixAlgebra
 open SpreadMatrixTrace (same chain read subst_same)
 open SpreadNeighborSplitChart (halfRank)
@@ -75,7 +73,7 @@ theorem tower_lower_zero (s e : PTm n)
     Γ ⊢[PRAAx] cell X (halfRank s e + i) j ≐ qzero := by
   have h : Γ ⊢[PRAAx] same (clearMap X one (width s e)) X (width s e) (width s e) :=
     chain (matScale_congr natural_point_one (same_refl _ _ _))
-      (matScale_one _ _ _ (integer_canonical int))
+      (matScale_one _ _ _ (canonicalCells_of_integerCells int))
   have y := integerCells_congr_same h int
   have u := lower_cancel s e _ (le_refl one) (lower_square s e iso y hi hj)
   have z := zero_of_short y (second_lt s e hi) (first_lt s e hj) (lt_of_lt_of_le u (by ipra_le!))

@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalMultiples
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.NonzeroResidue
-import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianKroneckerDeterminant
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianKroneckerOperations
 import IPRADerivations.Analysis.Polynomials.Coefficients.GaussianRationalCoefficientScaling
 import IPRADerivations.Foundations.BoundedInductTactic
 import IPRADerivations.Core.OrderTactics
@@ -26,7 +26,7 @@ open GaussianRationalHorner
 open GaussianRationalSyntheticDivision
   (qone qzero_canonical qone_canonical qadd_congr qmul_congr qmul_zero_right qzero_add subst_qone)
 open GaussianRationalMetric (qnegative qnegative_canonical subst_qnegative)
-open GaussianRationalConjugation (point_congr point_one subst_point)
+open GaussianRationalConjugation (point_congr point_one)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianReciprocalHorner (qmul_one_right qadd_zero_right qadd_commutative)
 open GaussianRationalSumAlgebra (qadd_associative)
@@ -43,8 +43,7 @@ open GaussianRationalMatrixFiniteSums
   (scalarData scalarBody scalar_body_at deltaSum delta_body_at sum_delta_canonical matrixProduct
    product_lookup subst_scalarData subst_matrixProduct)
 open GaussianScalarDeterminant
-  (scalarCellsEqual scalarRowEqual subst_scalarDet scalar_cell_at subst_scalarCellsEqual
-   subst_scalarRowEqual)
+  (scalarCellsEqual scalarRowEqual scalar_cell_at subst_scalarCellsEqual subst_scalarRowEqual)
 open GaussianScalarDiagonalDeterminant (diagonal diagonal_lookup subst_diagonal weight_upper)
 open GaussianRationalValueEquality (value_equal_of_code value_equal_trans subst_valueEqual)
 open SpreadOrthogonalProjector (adjoint gram adjoint_at subst_adjoint subst_gram)
@@ -52,8 +51,15 @@ open TerminalRowWeightedGram (weightedGram)
 open SpreadCodedKroneckerDeterminant
   (integerRow integerCells isIntCell_congr isIntCell_qone isIntCell_qnegative isIntCell_qadd
    isIntCell_natural kron kron_isKron integerCells_of_isKron scalarCellsEqual_of_isKron gram_kron
-   matrixProduct_kron_diagonal subst_isIntCell subst_integerRow subst_integerCells subst_kron subst_isKron
-   subst_detPos subst_detNeg)
+   matrixProduct_kron_diagonal subst_isIntCell subst_integerRow subst_integerCells subst_kron)
+
+open GaussianIntegerCells (rightMap_same_matrixProduct adjoint_at_integerRect)
+open GaussianKroneckerOperations (scalarCellsEqual_of_same diagonal_same_matScale_id diagonal_canonical
+  self_adjoint_diagonal self_adjoint_kron)
+open GaussianPrimeScaling (point_naturalPoint)
+open SpreadCodedMatrixAlgebra (matId matScale_one matId_canonical rightMap_id_right
+  sameBit sameBit_of_same same_of_sameBit subst_sameBit)
+open SpreadMatrixTrace (same row chain pre post flip)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -116,97 +122,29 @@ private theorem deltaDF_at (k x : PTm n) :
   simp only [inst2, subst_delta, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
   exact .eqRefl _
 
-private theorem idMat_gram_sum {t i j : PTm n} (hi : Γ ⊢[PRAAx] lt i t)
-    (hj : Γ ⊢[PRAAx] lt j t) :
-    Γ ⊢[PRAAx] GaussianRationalFiniteSum.sum scalarBody t
-        (scalarData (adjoint (idMat t) t t) (idMat t) i j) ≐
-      deltaSum (delta (var 1) (var 0) : PTm 2) t j i := by
-  let dF : PTm 2 := delta (var 1) (var 0)
-  refine GaussianRationalFiniteSum.sum_congr_bounded _ _ t _ _ ?_
-  ipra_enter [hk] with [hi, hj] using [dF, subst_inst2, subst_pairT, subst_scalarData,
-    subst_adjoint, subst_idMat, subst_delta]
-  let t3 := Syn.shift t
-  let i3 := Syn.shift i
-  let j3 := Syn.shift j
-  have hD1 := (diagonal_lookup qone t3 t3 (var 0) i3 hk hi).eqTrans
-    ((qmul_congr (.eqRefl _) (weight_upper qone t3 (var 0) hk)).eqTrans
-      (qmul_one_right _ (delta_canonical _ _)))
-  have hD2 := (diagonal_lookup qone t3 t3 (var 0) j3 hk hj).eqTrans
-    ((qmul_congr (.eqRefl _) (weight_upper qone t3 (var 0) hk)).eqTrans
-      (qmul_one_right _ (delta_canonical _ _)))
-  have hAdj := (adjoint_at (idMat t3) t3 t3 (var 0) i3 hk hi).eqTrans
-    ((point_congr hD1).eqTrans ((point_delta (var 0) i3).eqTrans (delta_symm_eq (var 0) i3)))
-  have hTerm := (scalar_body_at (adjoint (idMat t3) t3 t3) (idMat t3) i3 j3 (var 0)).eqTrans
-    ((qmul_congr hAdj hD2).eqTrans
-      ((qmul_commutative _ _).eqTrans
-        ((qmul_congr (delta_symm_eq (var 0) j3) (.eqRefl _)).eqTrans
-          (qmul_congr (.eqRefl _) (deltaDF_at (var 0) i3).eqSymm))))
-  exact hTerm.eqTrans (delta_body_at dF j3 (var 0) i3).eqSymm
+theorem idMat_same_matId (t : PTm n) :
+    Γ ⊢[PRAAx] same (idMat t) (matId t) t t :=
+  chain (diagonal_same_matScale_id qone t) (matScale_one _ _ _ (matId_canonical t))
+
+theorem self_adjoint_idMat (m : PTm n) :
+    Γ ⊢[PRAAx] same (adjoint (idMat m) m m) (idMat m) m m :=
+  self_adjoint_diagonal point_one
+
+theorem self_adjoint_scaleDiag (m : PTm n) :
+    Γ ⊢[PRAAx] same (adjoint (scaleDiag m) m m) (scaleDiag m) m m :=
+  self_adjoint_diagonal (point_naturalPoint m)
 
 theorem idMat_gram (t : PTm n) :
-    Γ ⊢[PRAAx] scalarCellsEqual (idMat t) (gram (idMat t) t t) t := by
-  unfold scalarCellsEqual scalarRowEqual
-  ipra_enter [hi, hj] using [subst_cell, subst_idMat, subst_gram]
-  let t' := Syn.shift (Syn.shift t)
-  have hId := (diagonal_lookup qone t' t' (var 1) (var 0) hi hj).eqTrans
-    ((qmul_congr (.eqRefl _) (weight_upper qone t' (var 1) hi)).eqTrans
-      (qmul_one_right _ (delta_canonical _ _)))
-  unfold gram weightedGram
-  have hGram := right_map_cell (adjoint (idMat t') t' t') (idMat t') t' t' t' (var 1) (var 0) hi hj
-  have hSum := idMat_gram_sum hi hj
-  have hSel := (sum_delta_canonical (delta (var 1) (var 0) : PTm 2) t' (var 0) (var 1) hj
-    (canonical_congr (deltaDF_at (var 0) (var 1)) (delta_canonical (var 1) (var 0)))).eqTrans
-    (deltaDF_at (var 0) (var 1))
-  exact value_equal_of_code (hId.eqTrans (hGram.eqTrans (hSum.eqTrans hSel)).eqSymm)
-
-private def scaleMulRhsF : PTm 2 :=
-  qmul (naturalPoint (sndT (var 1))) (delta (fstT (var 1)) (var 0))
-
-private theorem scaleMulRhsF_at {t i j : PTm n} :
-    Γ ⊢[PRAAx] inst2 scaleMulRhsF j (pairT i t) ≐ qmul (naturalPoint t) (delta i j) := by
-  simp only [scaleMulRhsF, inst2, subst_qmul, subst_naturalPoint, subst_delta, subst_fstT,
-    subst_sndT, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
-  exact qmul_congr
-    (by ipra_congr (naturalPoint (var 0) : PTm 1) with [snd_pair i t] using [subst_naturalPoint])
-    (by ipra_congr (delta (var 0) (var 1) : PTm 2) with [fst_pair i t, .eqRefl j] using [subst_delta])
-
-private theorem scaleDiag_mul_id_sum {t i j : PTm n} (hi : Γ ⊢[PRAAx] lt i t)
-    (hj : Γ ⊢[PRAAx] lt j t) :
-    Γ ⊢[PRAAx] GaussianRationalFiniteSum.sum scalarBody t
-        (scalarData (scaleDiag t) (idMat t) i j) ≐
-      deltaSum scaleMulRhsF t j (pairT i t) := by
-  refine GaussianRationalFiniteSum.sum_congr_bounded _ _ t _ _ ?_
-  ipra_enter [hk] with [hi, hj] using [scaleMulRhsF, subst_inst2, subst_pairT, subst_scalarData,
-    subst_scaleDiag, subst_idMat, subst_delta]
-  let t3 := Syn.shift t
-  let i3 := Syn.shift i
-  let j3 := Syn.shift j
-  have hL := (diagonal_lookup (naturalPoint t3) t3 t3 i3 (var 0) hi hk).eqTrans
-    (qmul_congr (.eqRefl _) (weight_upper (naturalPoint t3) t3 i3 hi))
-  have hR := (diagonal_lookup qone t3 t3 (var 0) j3 hk hj).eqTrans
-    ((qmul_congr (.eqRefl _) (weight_upper qone t3 (var 0) hk)).eqTrans
-      (qmul_one_right _ (delta_canonical _ _)))
-  have hTerm := (scalar_body_at (scaleDiag t3) (idMat t3) i3 j3 (var 0)).eqTrans
-    ((qmul_congr hL hR).eqTrans ((qmul_commutative _ _).eqTrans
-      ((qmul_congr (delta_symm_eq (var 0) j3) (.eqRefl _)).eqTrans
-        (qmul_congr (.eqRefl _) (qmul_commutative (delta i3 (var 0)) (naturalPoint t3))))))
-  exact hTerm.eqTrans ((qmul_congr (.eqRefl _) (scaleMulRhsF_at (t := t3) (i := i3) (j := var 0)).eqSymm).eqTrans
-    (delta_body_at scaleMulRhsF j3 (var 0) (pairT i3 t3)).eqSymm)
+    Γ ⊢[PRAAx] scalarCellsEqual (idMat t) (gram (idMat t) t t) t :=
+  scalarCellsEqual_of_same _ _ _ (flip (chain (post (idMat t) t (self_adjoint_idMat t))
+    (chain (pre (idMat t) t (idMat_same_matId t))
+      (rightMap_id_right (idMat t) t t (diagonal_canonical qone t)))))
 
 theorem scaleDiag_mul_id (t : PTm n) :
-    Γ ⊢[PRAAx] scalarCellsEqual (matrixProduct (scaleDiag t) (idMat t) t) (diagonal (naturalPoint t) t t) t := by
-  unfold scalarCellsEqual scalarRowEqual
-  ipra_enter [hi, hj] using [subst_cell, subst_matrixProduct, subst_scaleDiag, subst_idMat,
-    subst_diagonal, subst_naturalPoint]
-  let t' := Syn.shift (Syn.shift t)
-  have hProd := product_lookup (scaleDiag t') (idMat t') t' (var 1) (var 0) hi hj
-  have hDiag := (diagonal_lookup (naturalPoint t') t' t' (var 1) (var 0) hi hj).eqTrans
-    ((qmul_congr (.eqRefl _) (weight_upper (naturalPoint t') t' (var 1) hi)).eqTrans
-      (qmul_commutative _ _))
-  have hSum := scaleDiag_mul_id_sum hi hj
-  have hSel := (sum_delta_canonical scaleMulRhsF t' (var 0) (pairT (var 1) t') hj
-    (canonical_congr scaleMulRhsF_at (qmul_canonical _ _))).eqTrans scaleMulRhsF_at
-  exact value_equal_of_code (hProd.eqTrans (hSum.eqTrans (hSel.eqTrans hDiag.eqSymm)))
+    Γ ⊢[PRAAx] scalarCellsEqual (matrixProduct (scaleDiag t) (idMat t) t) (diagonal (naturalPoint t) t t) t :=
+  scalarCellsEqual_of_same _ _ _ (chain (flip (rightMap_same_matrixProduct (scaleDiag t) (idMat t) t))
+    (chain (pre (scaleDiag t) t (idMat_same_matId t))
+      (rightMap_id_right (scaleDiag t) t t (diagonal_canonical (naturalPoint t) t))))
 
 private theorem neg_natural_succ (v : PTm n) :
     Γ ⊢[PRAAx] qadd (qnegative (naturalPoint v)) (qnegative qone) ≐
@@ -300,6 +238,27 @@ theorem integerCells_primeInv (p : PTm n) :
   ipra_enter [hi, hj] using [subst_isIntCell, subst_cell, subst_primeInv, PTm.subst_pred]
   exact isIntCell_congr (primeInv_at _ _ _ hi hj).eqSymm
     (isIntCell_qadd (isIntCell_delta _ _) isIntCell_qone)
+
+theorem self_adjoint_primeBlock (p : PTm n) :
+    Γ ⊢[PRAAx] same (adjoint (primeBlock p) (pred p) (pred p)) (primeBlock p) (pred p) (pred p) := by
+  unfold same row
+  ipra_enter [hi, hj] using [subst_adjoint, subst_primeBlock, PTm.subst_pred]
+  let q := Syn.shift (Syn.shift p)
+  refine (adjoint_at_integerRect (A := primeBlock q) (M := pred q) (N := pred q)
+    (integerCells_primeBlock q) hj hi).eqTrans ((primeBlock_at q _ _ hj hi).eqTrans
+      (Prf.eqTrans ?_ (primeBlock_at q _ _ hi hj).eqSymm))
+  refine .orE (eq_or_ne (var 1) (var 0)) ?_ ?_
+  · exact (sel_one (eqb_of_eq Prf.hyp0.eqSymm)).eqTrans (sel_one (eqb_of_eq Prf.hyp0)).eqSymm
+  · exact (sel_zero (eqb_of_ne (Order.ne_symm Prf.hyp0))).eqTrans (sel_zero (eqb_of_ne Prf.hyp0)).eqSymm
+
+theorem self_adjoint_primeInv (p : PTm n) :
+    Γ ⊢[PRAAx] same (adjoint (primeInv p) (pred p) (pred p)) (primeInv p) (pred p) (pred p) := by
+  unfold same row
+  ipra_enter [hi, hj] using [subst_adjoint, subst_primeInv, PTm.subst_pred]
+  let q := Syn.shift (Syn.shift p)
+  exact (adjoint_at_integerRect (A := primeInv q) (M := pred q) (N := pred q)
+    (integerCells_primeInv q) hj hi).eqTrans ((primeInv_at q _ _ hj hi).eqTrans
+      ((qadd_congr (delta_symm_eq _ _) (.eqRefl _)).eqTrans (primeInv_at q _ _ hi hj).eqSymm))
 
 theorem primeBlock_canonical {p i j : PTm n} (hi : Γ ⊢[PRAAx] lt i (pred p))
     (hj : Γ ⊢[PRAAx] lt j (pred p)) :
@@ -860,6 +819,70 @@ theorem iter_spec (P E : PTm 2) (L x : PTm n)
     have hProdNext := scalarCellsEqual_congr hProdNextEq hDiagNextEq hwStep.eqSymm hProdKron
     exact .andI hPosWNext (.andI hPosQNext (.andI hIntCNext (.andI hIntGNext (.andI hGramNext hProdNext))))
 
+/-! ## Self-adjoint iterated cyclotomic blocks -/
+
+theorem self_adjoint_ppForm (p e : PTm n) :
+    Γ ⊢[PRAAx] same (adjoint (ppForm p e) (pw p e * pred p) (pw p e * pred p))
+      (ppForm p e) (pw p e * pred p) (pw p e * pred p) :=
+  self_adjoint_kron (kron_isKron _ _ _ _ _ _) (self_adjoint_scaleDiag _) (self_adjoint_primeBlock p)
+
+theorem self_adjoint_ppInv (p e : PTm n) :
+    Γ ⊢[PRAAx] same (adjoint (ppInv p e) (pw p e * pred p) (pw p e * pred p))
+      (ppInv p e) (pw p e * pred p) (pw p e * pred p) :=
+  self_adjoint_kron (kron_isKron _ _ _ _ _ _) (self_adjoint_idMat _) (self_adjoint_primeInv p)
+
+private def iterSelfAdjointBit (P E : PTm 2) (k x : PTm n) : Fm PTm n :=
+  sameBit (adjoint (iterForm P E k x) (iterWidth P E k x) (iterWidth P E k x))
+    (iterForm P E k x) (iterWidth P E k x) (iterWidth P E k x) ≐ one ⋏
+  sameBit (adjoint (iterInv P E k x) (iterWidth P E k x) (iterWidth P E k x))
+    (iterInv P E k x) (iterWidth P E k x) (iterWidth P E k x) ≐ one
+
+ipra_subst iterSelfAdjointBit [subst_sameBit, subst_adjoint, subst_iterForm, subst_iterInv,
+  subst_iterWidth]
+
+private theorem iterSelfAdjointBit_QF (P E : PTm 2) (k x : PTm n) :
+    (iterSelfAdjointBit P E k x).QF :=
+  ⟨trivial, trivial⟩
+
+private theorem self_adjoint_bit_of_eq {A B m k : PTm n} (ha : Γ ⊢[PRAAx] A ≐ B)
+    (hm : Γ ⊢[PRAAx] m ≐ k) (h : Γ ⊢[PRAAx] same (adjoint B k k) B k k) :
+    Γ ⊢[PRAAx] sameBit (adjoint A m m) A m m ≐ one := by
+  ipra_rw [ha, hm] using [subst_sameBit, subst_adjoint]
+  exact sameBit_of_same h
+
+private theorem iterSelfAdjoint_zero (P E : PTm 2) (x : PTm n) :
+    Γ ⊢[PRAAx] iterSelfAdjointBit P E zero x :=
+  .andI (self_adjoint_bit_of_eq (iterForm_zero P E x) (iterWidth_zero P E x) (self_adjoint_idMat one))
+    (self_adjoint_bit_of_eq (iterInv_zero P E x) (iterWidth_zero P E x) (self_adjoint_idMat one))
+
+private theorem iterSelfAdjoint_step (P E : PTm 2) (k x : PTm n)
+    (hih : Γ ⊢[PRAAx] iterSelfAdjointBit P E k x) :
+    Γ ⊢[PRAAx] iterSelfAdjointBit P E (succ k) x := by
+  have hW := iterWidth_succ (Γ := Γ) P E k x
+  refine .andI (self_adjoint_bit_of_eq (iterForm_succ P E k x) hW ?_)
+    (self_adjoint_bit_of_eq (iterInv_succ P E k x) hW ?_)
+  · exact self_adjoint_kron (kron_isKron _ _ _ _ _ _) (same_of_sameBit hih.andE₁)
+      (self_adjoint_ppForm _ _)
+  · exact self_adjoint_kron (kron_isKron _ _ _ _ _ _) (same_of_sameBit hih.andE₂)
+      (self_adjoint_ppInv _ _)
+
+theorem self_adjoint_iter (P E : PTm 2) (L x : PTm n) :
+    Γ ⊢[PRAAx]
+      same (adjoint (iterForm P E L x) (iterWidth P E L x) (iterWidth P E L x))
+        (iterForm P E L x) (iterWidth P E L x) (iterWidth P E L x) ⋏
+      same (adjoint (iterInv P E L x) (iterWidth P E L x) (iterWidth P E L x))
+        (iterInv P E L x) (iterWidth P E L x) (iterWidth P E L x) := by
+  have all : Γ ⊢[PRAAx] .all (iterSelfAdjointBit P E (var 0) (Syn.shift x)) := by
+    ipra_qfind (iterSelfAdjointBit_QF _ _ _ _) [subst_iterSelfAdjointBit]
+    · exact iterSelfAdjoint_zero P E x
+    · exact iterSelfAdjoint_step P E (var 0) (Syn.shift x) Prf.hyp0
+  have hL : Γ ⊢[PRAAx] iterSelfAdjointBit P E L x := by
+    ipra_simpa_inst [subst_iterSelfAdjointBit] using all.allE L
+  exact .andI (same_of_sameBit hL.andE₁) (same_of_sameBit hL.andE₂)
+
+#print axioms idMat_gram
+#print axioms scaleDiag_mul_id
+#print axioms self_adjoint_iter
 #print axioms primeInv_gram
 #print axioms primeBlock_mul_inv
 #print axioms ppForm_mul_ppInv

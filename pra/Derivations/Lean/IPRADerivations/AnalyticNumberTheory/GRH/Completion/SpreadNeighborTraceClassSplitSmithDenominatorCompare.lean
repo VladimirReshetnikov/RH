@@ -11,22 +11,17 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith.Deno
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
-open GaussianIntegerCells (integerCells_congr_same)
+open GaussianIntegerCells (integerCells_congr_same canonicalCells_of_integerCells)
 open GaussianMatrixTransport (clearMap divide_clear transport cancel_front)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
-open GaussianPolynomialDeterminantTerms (subst_cell)
 open GaussianRationalRightMapRank (rightMap subst_rightMap)
-open GaussianRationalHorner (subst_qmul subst_qadd)
-open GaussianRationalMetric (subst_qsub)
-open GaussianRationalNaturalScale (subst_naturalPoint)
 open SpreadCodedKroneckerDeterminant
 open SpreadMatrixTrace (same chain flip pre post assoc subst_same)
 open SpreadCodedMatrixAlgebra
 open SpreadCodedAdaptedNeighbor (integerCells_rightMap)
 open SpreadNeighborSplitChart
 open SpreadNeighborSplitWeak (width)
-open SpreadCodedLatticeGeometry (subst_diagSplit subst_splitDiagVal)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 variable {A B D N X Y U V L R K H J i j a b c p k q l u x y w : PTm n}
@@ -41,7 +36,7 @@ theorem integral_change
   have f := chain (flip (cancel_front a (rightMap_canonical X B N N N)))
     (chain (pre U N h) (cancel_front a (rightMap_canonical J D N N N)))
   have r := chain (assoc J D V N N N N) (chain (pre J N b)
-    (rightMap_id_right _ _ _ (integer_canonical z)))
+    (rightMap_id_right _ _ _ (canonicalCells_of_integerCells z)))
   have t := chain (flip (assoc X B V N N N N)) (chain (post V N f) r)
   have d := chain (flip (cancel_front g (rightMap_canonical B V N N N))) (pre Y N t)
   exact integerCells_congr_same d (integerCells_rightMap y z)

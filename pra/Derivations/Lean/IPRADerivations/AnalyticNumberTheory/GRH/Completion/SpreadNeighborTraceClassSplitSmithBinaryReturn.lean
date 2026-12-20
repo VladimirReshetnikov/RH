@@ -10,27 +10,18 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith.Bina
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
-open GaussianIntegerCells (integerCells_congr_same)
+open GaussianIntegerCells (integerCells_congr_same canonicalCells_of_integerCells)
 open GaussianMatrixTransport (clear_integer transport_left_inverse cancel_front)
-open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
-open GaussianPolynomialDeterminantTerms (subst_cell)
 open GaussianRationalRightMapRank (rightMap subst_rightMap)
-open GaussianRationalHorner (subst_qmul subst_qadd)
-open GaussianRationalMetric (subst_qsub)
-open GaussianRationalNaturalScale (subst_naturalPoint)
 open SpreadCodedKroneckerDeterminant
 open SpreadMatrixTrace (same chain flip pre post assoc subst_same)
 open SpreadCodedMatrixAlgebra
 open SpreadNeighborSplitChart
 open SpreadNeighborSplitWeak (width)
-open SpreadCodedLatticeGeometry (subst_diagSplit subst_splitDiagVal)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 variable {A B D N X Y U V L R K H J i j a b c p k q l u x y w : PTm n}
 variable {C P F G W E Z M t m d r : PTm n}
-open GaussianRationalHorner (subst_qzero)
-open GaussianRationalSyntheticDivision (subst_qone)
-open GaussianRationalFiberVandermonde (subst_delta)
 open SpreadCodedTraceFamily (codedRealify subst_codedRealify)
 variable {Q : PTm n}
 
@@ -63,10 +54,10 @@ theorem return_frame :
   let K := dual s e
   let U := raw s e q k p zero Y
   have g := output_cm K (real_form s e _ _ hp (zero_le _) h.andE₂.andE₁)
-  have d := cancel_front (reverse_raw s e hp hq hk h).andE₂ (integer_canonical (both_integer s e q))
+  have d := cancel_front (reverse_raw s e hp hq hk h).andE₂ (canonicalCells_of_integerCells (both_integer s e q))
   have t := chain (assoc (doubled K W) U (paired s e p q k X) N N N N) (pre (doubled K W) N d)
   have c : Γ ⊢[PRAAx] canonicalCells (frameX s e q) two two :=
-    integer_canonical (four_integer _ _ _ _)
+    canonicalCells_of_integerCells (four_integer _ _ _ _)
   exact chain (post _ _ (flip g)) (chain t (chain (lift_left _ _ _ c)
     (kron_same_of_same (same_refl _ _ _) (dual_pair s e).andE₂)))
 

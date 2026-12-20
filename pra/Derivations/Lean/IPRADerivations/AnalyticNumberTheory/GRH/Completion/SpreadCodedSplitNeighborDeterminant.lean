@@ -20,24 +20,21 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
 open GaussianPositiveRealArithmetic (positive positive_congr)
 open GaussianPolynomialDeterminantTerms (cell)
-open GaussianRationalConjugation (point point_congr point_canonical point_one)
+open GaussianRationalConjugation (point point_congr point_one)
 open GaussianRationalFiniteProduct (qprod offset_at product_congr_bounded product_index_congr product_split)
 open GaussianRationalFiniteRoots (canonical_zero_of_represented_norm_zero)
-open GaussianRationalHorner (qzero qmul canonical canonical_congr qmul_canonical ofGaussian)
+open GaussianRationalHorner (qzero qmul canonical qmul_canonical ofGaussian)
 open GaussianRationalL1 (rawDen rawGaussian raw_den_positive raw_represents)
-open GaussianRationalNaturalScale (naturalPoint natural_point_one natural_point_mul)
+open GaussianRationalNaturalScale (naturalPoint)
 open GaussianRationalPowerAlgebra (qmul_commutative commute_nested)
-open GaussianRationalProductAlgebra
-  (oneTerms product_one_of_terms multiplyBody multiply_body_at product_multiply)
+open GaussianRationalProductAlgebra (oneTerms product_one_of_terms multiplyBody product_multiply)
 open GaussianRationalReciprocal (normNumerator reciprocal reciprocal_identity)
 open GaussianRationalRightMapRank (rightMap)
 open GaussianRationalRowElimination (shape)
 open GaussianRationalRankNullityCriterion (rank)
 open GaussianRationalSyntheticDivision (qone qone_canonical qzero_canonical qmul_congr)
-open GaussianRationalValueEquality (value_equal_of_code)
 open GaussianReciprocalHorner (qmul_associative qmul_one_right)
-open GaussianScalarDeterminant
-  (scalarDet scalar_det_canonical scalarCellsEqual scalarRowEqual scalar_det_congr)
+open GaussianScalarDeterminant (scalarDet scalar_det_canonical scalar_det_congr)
 open GaussianScalarDeterminantFullRank (scalar_det_nonzero_of_rank)
 open GaussianScalarDeterminantMultiplication (scalar_det_multiply)
 open GaussianScalarTriangularDeterminant
@@ -51,15 +48,14 @@ open SpreadCodedLatticeGeometry
   (diagSplit diagSplit_at subst_diagSplit splitDiagEntry_eq splitDiagEntry_ne
    splitDiagVal_lt splitDiagVal_mid splitDiagVal_tail splitNeighborForm coded_split_neighbor)
 open SpreadCodedMatrixAlgebra
-  (matScale matSub matId matScale_congr matScale_mul matScale_one matId_canonical
-   canonicalCells same_refl adjoint_id rightMap_id_left rightMap_id_right rightMap_scale_right
-   canonical_of_self_adjoint)
+  (matScale matSub matId matScale_congr matScale_mul matScale_one matId_canonical canonicalCells same_refl
+   adjoint_id rightMap_id_left rightMap_id_right rightMap_scale_right)
 open SpreadCodedPAdicIntegrality (matIntegral matDivisible)
 open SpreadCodedTowerHenselSeed
   (rightMap_same_matrixProduct qmul_naturalPoint_ofGaussian_oneCode self_adjoint_congr_dim
    general_lattice_inverse_pair towerLatticeInv henselLiftOfApprox
    tower_conductor_hensel_at_precision_of_room)
-open SpreadMatrixTrace (same read chain flip pre post subst_same)
+open SpreadMatrixTrace (same chain flip pre post)
 open SpreadNeighborOrdinaryConductor (bases exponents bases_guard)
 open SpreadNeighborPullAdjoint (self_adjoint_pull)
 open SpreadNeighborTraceForm (pull compose)
@@ -114,12 +110,7 @@ theorem scalarDet_canonical (A m : PTm n) :
     Γ ⊢[PRAAx] canonical (scalarDet A m) :=
   scalar_det_canonical A m
 
-theorem scalarCellsEqual_of_same (A B m : PTm n)
-    (h : Γ ⊢[PRAAx] same A B m m) :
-    Γ ⊢[PRAAx] scalarCellsEqual A B m := by
-  unfold scalarCellsEqual scalarRowEqual
-  ipra_enter [hi, hj] with [h] using [subst_same]
-  exact value_equal_of_code (read h hi hj)
+export GaussianKroneckerOperations (scalarCellsEqual_of_same)
 
 theorem scalarDet_of_same (A B m : PTm n)
     (h : Γ ⊢[PRAAx] same A B m m) :

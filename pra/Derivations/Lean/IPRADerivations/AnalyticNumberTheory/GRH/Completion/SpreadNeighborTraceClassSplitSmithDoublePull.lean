@@ -11,25 +11,19 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
+open GaussianIntegerCells (canonicalCells_of_integerCells)
 open GaussianRationalRightMapRank (rightMap subst_rightMap)
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalNaturalScale (naturalPoint natural_point_mul subst_naturalPoint)
-open GaussianRationalHorner (qmul)
-open GaussianRationalSyntheticDivision (qmul_congr qsub_congr)
+open GaussianPolynomialDeterminantTerms (subst_cell)
+open GaussianRationalNaturalScale (subst_naturalPoint)
 open SpreadCodedMatrixAlgebra
-open SpreadMatrixTrace (same chain flip pre post assoc read subst_same)
-open SpreadNeighborSplitChart (halfRank progression)
-open SpreadNeighborSplitWeak (width modulus)
-open SpreadNeighborTraceForm (pull compose)
-open SpreadCodedKroneckerDeterminant (integerCells integerRow integerCells_at isIntCell_congr
-  subst_integerCells subst_isIntCell isIntCell_natural isIntCell_qmul isIntCell_qone)
-open SpreadCodedTowerHenselSeed (towerLatticeInv point_naturalPoint qmul_naturalPoint_ofGaussian_oneCode)
+open SpreadMatrixTrace (same chain flip pre post subst_same)
+open SpreadNeighborSplitChart (halfRank)
+open SpreadNeighborSplitWeak (width)
+open SpreadNeighborTraceForm (pull)
+open SpreadCodedKroneckerDeterminant (integerCells subst_integerCells)
 open SpreadCodedCyclotomicGramInverse (towerLattice)
 open SpreadCodedHermitianNewton (pull_congr)
-open SpreadCodedAdaptedNeighbor (integerCells_rightMap)
 open SpreadOrthogonalProjector (adjoint)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs)
-open RationalSupMetric (numeratorOf)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {N X Y Z A B E F G H c p k q j i : PTm n}
 open SpreadCodedTraceFamily
@@ -60,7 +54,7 @@ theorem doubled_pull (s e A : PTm n) :
   let U := doubled A W
   let I := matId (two : PTm n)
   let V := kron (adjoint I two two) (adjoint A W W) two two W W
-  have hc := integer_canonical (residual_integer (Γ := Γ) s e)
+  have hc := canonicalCells_of_integerCells (residual_integer (Γ := Γ) s e)
   have g := chain (tower_lattice_eq_codedTraceForm (Γ := Γ) s e)
     (codedTraceForm_zero_part C W hc)
   have b := canonical_of_same (flip (self_adjoint_block (Γ := Γ))) (adjoint_canonical block two two)
@@ -87,7 +81,7 @@ theorem residual_isometry (s e : PTm n) (int : Γ ⊢[PRAAx] integerCells X (wid
   have x := doubled_tower s e int iso u
   have a := chain (flip (doubled_pull (Γ := Γ) s e A))
     (chain (pull_congr (same_refl _ _ _) (flip x)) (chain iso (tower_lattice_eq_codedTraceForm s e)))
-  have c := integer_canonical (residual_integer (Γ := Γ) s e)
+  have c := canonicalCells_of_integerCells (residual_integer (Γ := Γ) s e)
   exact .andI (unrealify0_integer int)
     (codedTraceForm_inj (rightMap_canonical _ _ _ _ _) (matZero_canonical W W)
       c (matZero_canonical W W) a).andE₁

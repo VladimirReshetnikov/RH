@@ -13,10 +13,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
+open GaussianIntegerCells (canonicalCells_of_integerCells)
 open GaussianMatrixTransport (transport transport_pull transport_mid)
-open GaussianRationalRightMapRank (subst_rightMap)
-open GaussianPolynomialDeterminantTerms (subst_cell)
-open GaussianRationalNaturalScale (subst_naturalPoint)
 open SpreadCodedMatrixAlgebra
 open SpreadMatrixTrace (same chain flip subst_same)
 open SpreadNeighborSplitChart (halfRank)
@@ -77,7 +75,7 @@ theorem recovered_pair (s e : PTm n) (hp : Γ ⊢[PRAAx] le one p)
     Γ ⊢[PRAAx] same (restorePair s e p k q l (unrealify0 U W) (unrealify1 U W)) X N N := by
   have v := (neighbor_similitude s e hp hk hq hl x h u).andE₂.andE₂.andE₁
   exact chain (transport_mid _ _ (matScale_congr (.eqRefl _) (flip v)))
-    (recover_cleared s e hp hk hq hl (integer_canonical x))
+    (recover_cleared s e hp hk hq hl (canonicalCells_of_integerCells x))
 
 #print axioms restore_traces
 #print axioms restore_pair

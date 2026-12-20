@@ -12,7 +12,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
-open GaussianIntegerCells (integerCells_congr_same)
+open GaussianIntegerCells (integerCells_congr_same canonicalCells_of_integerCells)
 open GaussianRationalRightMapRank (rightMap)
 open GaussianRationalSyntheticDivision (qone subst_qone)
 open GaussianRationalLagrangeCardinals (delta_equal delta_unequal)
@@ -59,7 +59,7 @@ theorem zero_maps (s e q : PTm n) (hp : Γ ⊢[PRAAx] le one p) :
     Γ ⊢[PRAAx] maps s e p zero q zero (zeroMap s e p q) := by
   let N := width s e
   have a := coded_isometry_symm (towerLattice s e) (form s e p zero)
-    (outbound s e p zero) (inbound s e p zero) N (integer_canonical (tower_integer s e))
+    (outbound s e p zero) (inbound s e p zero) N (canonicalCells_of_integerCells (tower_integer s e))
     (same_refl _ _ _) (inverse_transition s e hp (zero_le _)).andE₁
   exact .andI (integerCells_rightMap (zero_bases s e p).andE₂ (zero_bases s e q).andE₁)
     (.andI (coded_isometry_trans _ _ _ _ _ _ a (same_refl _ _ _))
