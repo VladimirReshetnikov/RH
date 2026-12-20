@@ -23621,6 +23621,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Local.RationalPivotElimination
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalSmith
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalDeterminantValuation
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalInversion
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalMatrixEntryBounds
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalScaledSolve
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLastFactor
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalWeightedScalar

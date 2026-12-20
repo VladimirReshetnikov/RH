@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalMatrixEntryBounds
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixTraceAndProjectors
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockAlgebraDeterminant
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalLoewnerAndFischer
@@ -130,13 +131,6 @@ open RationalBlockAlgebraDeterminant (isRatField isBlockAlgMat isBlockHermitian
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem fin_succ_zero {k : ℕ} : Fin.succ (0 : Fin (k + 1)) = (1 : Fin (k + 1 + 1)) := rfl
-private theorem up_inst_zero (a : PTm n) : Syn.up (Syn.inst a) (0 : Fin (n + 1 + 1)) = var 0 := rfl
-private theorem up_inst_one (a : PTm n) :
-    Syn.up (Syn.inst a) (1 : Fin (n + 1 + 1)) = Syn.shift a := rfl
-private theorem up2_one {l : ℕ} (σ : Fin n → PTm l) :
-    Syn.up (Syn.up σ) (1 : Fin (n + 1 + 1)) = var 1 := rfl
-
 private theorem integralRect_matSub (p A B M N : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hA : Γ ⊢[PRAAx] integralRect p A M N) (hB : Γ ⊢[PRAAx] integralRect p B M N) :
     Γ ⊢[PRAAx] integralRect p (matSub A B M N) M N :=
@@ -146,124 +140,8 @@ private theorem eq_zero_of_le_zero {x : PTm n} (h : Γ ⊢[PRAAx] le x zero) :
     Γ ⊢[PRAAx] x ≐ zero :=
   (monus_zero x).eqSymm.eqTrans h
 
-private theorem congr_fst {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) :
-    Γ ⊢[PRAAx] fstT a ≐ fstT b := by
-  simpa only [inst2, subst_fstT, Syn.subst_var, Matrix.cons_val_zero] using
-    congrInst2 (fstT (var 0)) h (.eqRefl zero)
-
-private theorem congr_snd {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) :
-    Γ ⊢[PRAAx] sndT a ≐ sndT b := by
-  simpa only [inst2, subst_sndT, Syn.subst_var, Matrix.cons_val_zero] using
-    congrInst2 (sndT (var 0)) h (.eqRefl zero)
-
-private theorem nzBit_zero' : Γ ⊢[PRAAx] nzBit (zero : PTm n) ≐ zero :=
-  Signum.sg_zero
-
-private theorem nzBit_succ' (t : PTm n) : Γ ⊢[PRAAx] nzBit (succ t) ≐ one :=
-  Signum.sg_succ t
-
-/-- Variable shift on signed integers `ZT`. -/
-def ztShift {m : ℕ} (z : ZT m) : ZT (m + 1) :=
-  ⟨Syn.shift z.pos, Syn.shift z.neg⟩
-
-@[simp] private theorem subst_ztShift {k l : ℕ} (σ : Fin k → PTm l) (z : ZT k) :
-    (ztShift z).subst (Syn.up σ) = ztShift (z.subst σ) := by
-  simp only [ztShift, ZT.subst, subst_up_shift]
-
-@[simp] private theorem inst_ztShift {k : ℕ} (a : PTm k) (z : ZT k) :
-    (ztShift z).subst (Syn.inst a) = z := by
-  simp only [ztShift, ZT.subst, Syn.subst_inst_shift]
-
-@[simp] private theorem ztShift_value {k : ℕ} (p x : PTm k) :
-    ztShift (value p x) = value (Syn.shift p) (Syn.shift x) :=
-  subst_value (fun i => var i.succ) p x
-
-@[simp] private theorem ztShift_ofNat {k : ℕ} (a : PTm k) :
-    ztShift (ZT.ofNat a) = ZT.ofNat (Syn.shift a) := by
-  simp only [ztShift, ZT.ofNat, Syn.shift, ConciseIPRA.PTm.subst_zero]
-
-/-- Universal matrix entrywise `p`-adic valuation bound formula
-`∀ i < P, ∀ j < Q, atLeast p s (cell B i j)`. -/
-def matEntryAtLeast (p : PTm n) (s : ZT n) (B P Q : PTm n) : Fm PTm n :=
-  .all (lt (var 0) (Syn.shift P) ⟶
-    .all (lt (var 0) (Syn.shift (Syn.shift Q)) ⟶
-      atLeast (Syn.shift (Syn.shift p))
-        (ztShift (ztShift s))
-        (cell (Syn.shift (Syn.shift B)) (var 1) (var 0))))
-
-@[simp] private theorem subst_matEntryAtLeast {l : ℕ} (σ : Fin n → PTm l)
-    (p : PTm n) (s : ZT n) (B P Q : PTm n) :
-    (matEntryAtLeast p s B P Q).subst σ =
-      matEntryAtLeast (Syn.subst σ p) (ZT.subst σ s)
-        (Syn.subst σ B) (Syn.subst σ P) (Syn.subst σ Q) := by
-  simp only [matEntryAtLeast, Fm.subst_all, Fm.subst_imp, subst_lt, subst_atLeast,
-    subst_cell, subst_ztShift, Syn.subst_var, Syn.up_zero, subst_up_shift, up2_one,
-    subst_succ_eq_shift]
-
-private theorem matEntryAtLeast_intro (p : PTm n) (s : ZT n) (B P Q : PTm n)
-    (h : (lt (var 0) (Syn.shift (Syn.shift Q)) :: lt (var 1) (Syn.shift (Syn.shift P)) ::
-      (Γ.map Fm.shift).map Fm.shift) ⊢[PRAAx]
-      atLeast (Syn.shift (Syn.shift p)) (ztShift (ztShift s))
-        (cell (Syn.shift (Syn.shift B)) (var 1) (var 0))) :
-    Γ ⊢[PRAAx] matEntryAtLeast p s B P Q := by
-  unfold matEntryAtLeast
-  refine .allI (.impI (.allI (.impI ?_)))
-  have hctx : (lt (var 0) (Syn.shift (Syn.shift Q)) ::
-      (lt (var 0) (Syn.shift P) :: Γ.map Fm.shift).map Fm.shift) =
-    (lt (var 0) (Syn.shift (Syn.shift Q)) :: lt (var 1) (Syn.shift (Syn.shift P)) ::
-      (Γ.map Fm.shift).map Fm.shift) := by
-    simp only [List.map_cons, Fm.shift, subst_lt, Syn.subst_var, fin_succ_zero, Syn.shift]
-  rwa [hctx]
-
-private theorem matEntryAtLeast_elim {p : PTm n} {s : ZT n} {B P Q i j : PTm n}
-    (h : Γ ⊢[PRAAx] matEntryAtLeast p s B P Q)
-    (hi : Γ ⊢[PRAAx] lt i P) (hj : Γ ⊢[PRAAx] lt j Q) :
-    Γ ⊢[PRAAx] atLeast p s (cell B i j) := by
-  have h1 : Γ ⊢[PRAAx] lt i P ⟶
-      .all (lt (var 0) (Syn.shift Q) ⟶
-        atLeast (Syn.shift p) (ztShift s)
-          (cell (Syn.shift B) (Syn.shift i) (var 0))) := by
-    simpa only [matEntryAtLeast, Fm.subst_imp, Fm.subst_all, subst_lt, subst_atLeast,
-      subst_ztShift, inst_ztShift, subst_cell, Syn.subst_var, Syn.inst_zero,
-      Syn.subst_inst_shift, Syn.up_zero, subst_up_shift, up_inst_zero, up_inst_one,
-      subst_succ_eq_shift] using h.allE i
-  have h2 : Γ ⊢[PRAAx] lt j Q ⟶ atLeast p s (cell B i j) := by
-    simpa only [Fm.subst_imp, subst_lt, subst_atLeast, inst_ztShift, subst_cell,
-      Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using (h1.impE hi).allE j
-  exact h2.impE hj
-
-private theorem matEntryAtLeast_congr_matEq_bound {p : PTm n} {s t : ZT n} {A B P Q : PTm n}
-    (hp : Γ ⊢[PRAAx] prime p)
-    (hst : Γ ⊢[PRAAx] ZT.eq s t)
-    (hAB : Γ ⊢[PRAAx] matEq A B P Q)
-    (hA : Γ ⊢[PRAAx] matEntryAtLeast p s A P Q) :
-    Γ ⊢[PRAAx] matEntryAtLeast p t B P Q := by
-  refine matEntryAtLeast_intro p t B P Q ?_
-  let p₂ := Syn.shift (Syn.shift p)
-  let s₂ := ztShift (ztShift s)
-  let t₂ := ztShift (ztShift t)
-  let A₂ := Syn.shift (Syn.shift A); let B₂ := Syn.shift (Syn.shift B)
-  let P₂ := Syn.shift (Syn.shift P); let Q₂ := Syn.shift (Syn.shift Q)
-  let Δ := lt (var 0) Q₂ :: lt (var 1) P₂ :: (Γ.map Fm.shift).map Fm.shift
-  have hp₂ : Δ ⊢[PRAAx] prime p₂ := by
-    simpa only [Δ, p₂, Fm.shift, subst_prime, Syn.shift] using hp.shift.shift.wk.wk
-  have hst₂ : Δ ⊢[PRAAx] ZT.eq t₂ s₂ := by
-    have htmp : Δ ⊢[PRAAx] ZT.eq s₂ t₂ := by
-      simpa only [Δ, s₂, t₂, ztShift, ZT.eq, Fm.shift, Fm.subst_eq, PTm.subst_add, Syn.shift]
-        using hst.shift.shift.wk.wk
-    exact ZT.derive (ZT.toZ_eq htmp).symm
-  have hAB₂ : Δ ⊢[PRAAx] matEq A₂ B₂ P₂ Q₂ := by
-    simpa only [Δ, A₂, B₂, P₂, Q₂, Fm.shift, subst_matEq, Syn.shift] using hAB.shift.shift.wk.wk
-  have hA₂ : Δ ⊢[PRAAx] matEntryAtLeast p₂ s₂ A₂ P₂ Q₂ := by
-    have hEqS : ZT.subst (fun i => var i.succ) (ZT.subst (fun i => var i.succ) s) = s₂ := rfl
-    have htmp := hA.shift.shift.wk (ψ := lt (var 1) P₂) |>.wk (ψ := lt (var 0) Q₂)
-    have heqA : ((matEntryAtLeast p s A P Q).shift).shift = matEntryAtLeast p₂ s₂ A₂ P₂ Q₂ := by
-      simp only [Fm.shift, subst_matEntryAtLeast, hEqS]; rfl
-    rwa [heqA] at htmp
-  have hCellA := matEntryAtLeast_elim hA₂ Prf.hyp1 Prf.hyp0
-  have hCellB := floor_of_equal p₂ (cell B₂ (var 1) (var 0)) (cell A₂ (var 1) (var 0)) s₂ hp₂
-    (rationalEq_symm (matEq_at hAB₂ Prf.hyp1 Prf.hyp0)) hCellA
-  exact atLeast_congr_bound hst₂ hCellB
+-- Retain the simplification rules available to clients of the projector tests.
+attribute [simp] subst_ztShift inst_ztShift ztShift_value ztShift_ofNat subst_matEntryAtLeast
 
 /-! ## Section 1: Prime-Independent Signed Adjugate & Metric Projector Denominator Test -/
 
@@ -324,40 +202,17 @@ theorem scaleMat_det_metricProjector (H C N r : PTm n) :
     Γ ⊢[PRAAx] matEq (scaleMat (determinant G r) (metricProjector H C N r) N N)
       (adjProjectorNum H C N r) N N := by
   intro G
-  let d := determinant G r
-  let Kinv := ratInv G r
-  have s1 : Γ ⊢[PRAAx] matEq
-      (matMul C (signedAdj G r) N r r)
-      (scaleMat d (matMul C Kinv N r r) N r) N r :=
-    scaleMat_mul_left d C Kinv N r r
-  have s2 : Γ ⊢[PRAAx] matEq
-      (matMul (matMul C (signedAdj G r) N r r) (transpose C N r) N r N)
-      (scaleMat d (matMul (matMul C Kinv N r r) (transpose C N r) N r N) N N) N N :=
-    matEq_trans (matMul_congr_left (transpose C N r) N r N s1)
-      (scaleMat_mul_right d (matMul C Kinv N r r) (transpose C N r) N r N)
-  have s3 : Γ ⊢[PRAAx] matEq
-      (adjProjectorNum H C N r)
-      (scaleMat d (metricProjector H C N r) N N) N N :=
-    matEq_trans (matMul_congr_left H N N N s2)
-      (scaleMat_mul_right d (matMul (matMul C Kinv N r r) (transpose C N r) N r N) H N N N)
-  exact matEq_symm s3
+  have h := scaleMat_mul_left (Γ := Γ) (determinant G r) C (ratInv G r) N r r
+  have hCt := matEq_trans (matMul_congr_left (transpose C N r) N r N h)
+    (scaleMat_mul_right _ _ _ _ _ _)
+  exact matEq_symm (matEq_trans (matMul_congr_left H N N N hCt) (scaleMat_mul_right _ _ _ _ _ _))
 
 /-- Equivalence between prime-independent `metricProjector H C N r` and `symmProj p C H N r`. -/
 theorem metricProjector_eq_symmProj (p H C N r : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hdetG : Γ ⊢[PRAAx] nonzero (determinant (metricGram H C N r) r)) :
     Γ ⊢[PRAAx] matEq (metricProjector H C N r) (symmProj p C H N r) N N := by
-  let G := metricGram H C N r
-  have hInv : Γ ⊢[PRAAx] matEq (ratInv G r) (ratSmithInv p G r) r r :=
-    ratInv_eq_ratSmithInv p G r hp hdetG
-  have s1 : Γ ⊢[PRAAx] matEq (metricProjector H C N r)
-      (matMul (matMul C (ratInv G r) N r r) (matMul (transpose C N r) H r N N) N r N) N N :=
-    matMul_assoc (matMul C (ratInv G r) N r r) (transpose C N r) H N r N N
-  have s2 : Γ ⊢[PRAAx] matEq
-      (matMul (matMul C (ratInv G r) N r r) (matMul (transpose C N r) H r N N) N r N)
-      (symmProj p C H N r) N N :=
-    matMul_congr_left (matMul (transpose C N r) H r N N) N r N
-      (matMul_congr_right C N r r hInv)
-  exact matEq_trans s1 s2
+  refine matEq_trans (matMul_assoc _ _ _ _ _ _ _) ?_
+  exact matMul_congr_left _ _ _ _ (matMul_congr_right _ _ _ _ (ratInv_eq_ratSmithInv p _ r hp hdetG))
 
 /-- Equivalence between `adjProjectorNum H C N r` and `C · adjMat p G r · (Cᵀ H)`. -/
 theorem adjProjectorNum_eq_adjMat_sandwich (p H C N r : PTm n) (hp : Γ ⊢[PRAAx] prime p)
@@ -367,14 +222,8 @@ theorem adjProjectorNum_eq_adjMat_sandwich (p H C N r : PTm n) (hp : Γ ⊢[PRAA
     Γ ⊢[PRAAx] matEq (adjProjectorNum H C N r)
       (matMul (matMul C (adjMat p G r) N r r) CtH N r N) N N := by
   intro G CtH
-  have s1 : Γ ⊢[PRAAx] matEq (adjProjectorNum H C N r)
-      (matMul (matMul C (signedAdj G r) N r r) CtH N r N) N N :=
-    matMul_assoc (matMul C (signedAdj G r) N r r) (transpose C N r) H N r N N
-  have s2 : Γ ⊢[PRAAx] matEq
-      (matMul (matMul C (signedAdj G r) N r r) CtH N r N)
-      (matMul (matMul C (adjMat p G r) N r r) CtH N r N) N N :=
-    matMul_congr_left CtH N r N (matMul_congr_right C N r r (signedAdj_eq_adjMat p G r hp hdetG))
-  exact matEq_trans s1 s2
+  refine matEq_trans (matMul_assoc _ _ _ _ _ _ _) ?_
+  exact matMul_congr_left CtH N r N (matMul_congr_right C N r r (signedAdj_eq_adjMat p G r hp hdetG))
 
 /-- **General Scaled Metric Projector Integrality Criterion (`sections/rh_reference.tex` §66)**:
 For any prime `p`, scalar `s` (e.g. `s = ratio p a b` for signed exponent `a - b`), and subspace
@@ -389,43 +238,8 @@ theorem metricProjector_scaled_integral_iff (p s H C N r : PTm n)
       (matEntryAtLeast p (value p (determinant G r))
         (scaleMat s (adjProjectorNum H C N r) N N) N N) := by
   intro G
-  let CtH := matMul (transpose C N r) H r N N
-  have hBase : Γ ⊢[PRAAx] Fm.iff
-      (integralRect p (scaleMat s (symmProj p C H N r) N N) N N)
-      (matEntryAtLeast p (value p (determinant G r))
-        (scaleMat s (matMul (matMul C (adjMat p G r) N r r) CtH N r N) N N) N N) := by
-    have hEqV : ztShift (ztShift (value p (determinant G r))) =
-        value (Syn.shift (Syn.shift p)) (determinant (Syn.shift (Syn.shift G)) (Syn.shift (Syn.shift r))) := by
-      simp only [ztShift_value, Syn.shift, subst_determinant]
-    have hGdef : G = matMul CtH C r N r := by
-      simp only [G, CtH, metricGram]
-    unfold matEntryAtLeast symmProj
-    rw [hEqV, hGdef]
-    exact scaled_inv_sandwich_integral_iff p s C (matMul CtH C r N r) CtH N r N hp hdetG
-  have hProjEq : Γ ⊢[PRAAx]
-      matEq (scaleMat s (metricProjector H C N r) N N) (scaleMat s (symmProj p C H N r) N N) N N :=
-    scaleMat_congr_matEq (rationalEq_refl s) (metricProjector_eq_symmProj p H C N r hp hdetG)
-  have hAdjEq : Γ ⊢[PRAAx]
-      matEq (scaleMat s (adjProjectorNum H C N r) N N)
-        (scaleMat s (matMul (matMul C (adjMat p G r) N r r) CtH N r N) N N) N N :=
-    scaleMat_congr_matEq (rationalEq_refl s) (adjProjectorNum_eq_adjMat_sandwich p H C N r hp hdetG)
-  let vg : ZT n := value p (determinant G r)
-  refine .andI (.impI ?_) (.impI ?_)
-  · let Δ1 : List (Fm PTm n) := integralRect p (scaleMat s (metricProjector H C N r) N N) N N :: Γ
-    have hSymInt := integralRect_congr_matEq p
-      (scaleMat s (symmProj p C H N r) N N) (scaleMat s (metricProjector H C N r) N N) N N
-      hp.wk (wellFormedRect_scaleMat s (symmProj p C H N r) N N) (matEq_symm hProjEq.wk)
-      (Prf.hyp0 : Δ1 ⊢[PRAAx] _)
-    have hMat := hBase.wk.iffMp hSymInt
-    exact matEntryAtLeast_congr_matEq_bound (s := vg) (t := vg) hp.wk (ZT.derive rfl)
-      (matEq_symm hAdjEq.wk) hMat
-  · let Δ2 : List (Fm PTm n) := matEntryAtLeast p vg (scaleMat s (adjProjectorNum H C N r) N N) N N :: Γ
-    have hMat := matEntryAtLeast_congr_matEq_bound (s := vg) (t := vg) hp.wk (ZT.derive rfl)
-      hAdjEq.wk (Prf.hyp0 : Δ2 ⊢[PRAAx] _)
-    have hSymInt := hBase.wk.iffMpr hMat
-    exact integralRect_congr_matEq p
-      (scaleMat s (metricProjector H C N r) N N) (scaleMat s (symmProj p C H N r) N N) N N
-      hp.wk (wellFormedRect_scaleMat s (metricProjector H C N r) N N) hProjEq.wk hSymInt
+  exact integralRect_scaleMat_iff_matEntryAtLeast s hp hdetG
+    (matEq_symm (scaleMat_det_metricProjector H C N r))
 
 /-- **Necessary-and-Sufficient Prime-Independent Projector Denominator Test
 (`sections/rh_reference.tex` lines 66–70, eq. (68))**:
@@ -483,30 +297,14 @@ then `d` is constructively `nonzero` and `v_p(d) ≤ e`. -/
 theorem det_nonzero_and_val_le_of_not_atLeast_succ (p d e : PTm n)
     (hNot : Γ ⊢[PRAAx] neg (atLeast p (ZT.ofNat (succ e)) d)) :
     Γ ⊢[PRAAx] nonzero d ⋏ zle (value p d) (ZT.ofNat e) := by
-  have hNz : Γ ⊢[PRAAx] nonzero d := by
-    refine .orE (zero_or_succ (zabs (numeratorOf d))) ?_ ?_
-    · let Δ0 : List (Fm PTm n) := (zabs (numeratorOf d) ≐ zero) :: Γ
-      have hEq0 : Δ0 ⊢[PRAAx] rationalEq d scalarZero :=
-        rationalEq_zero_of_zabs_eq_zero (a := d) (Prf.hyp0 : Δ0 ⊢[PRAAx] _)
-      have hAt : Δ0 ⊢[PRAAx] atLeast p (ZT.ofNat (succ e)) d :=
-        atLeast_of_rationalEq_zero p d (ZT.ofNat (succ e)) hEq0
-      exact .botE _ (hNot.wk.impE hAt)
-    · exact OrderTactics.one_le_of_ne_zero (.impI (succ_ne_zero' _ (Prf.hyp1.eqSymm.eqTrans Prf.hyp0)))
-  have hLe : Γ ⊢[PRAAx] zle (value p d) (ZT.ofNat e) := by
-    let lhs : PTm n := (value p d).pos + zero
-    let rhs : PTm n := e + (value p d).neg
-    refine .orE (le_total lhs rhs) Prf.hyp0 ?_
-    let Δ1 : List (Fm PTm n) := le rhs lhs :: Γ
-    refine .orE (lt_or_eq_of_le (Prf.hyp0 : Δ1 ⊢[PRAAx] le rhs lhs)) ?_ ?_
-    · let Δ : List (Fm PTm n) := lt rhs lhs :: Δ1
-      have hLt : Δ ⊢[PRAAx] le (succ rhs) lhs := Prf.hyp0
-      have hSuccLe : Δ ⊢[PRAAx] zle (ZT.ofNat (succ e)) (value p d) :=
-        le_congr (succ_add e (value p d).neg).eqSymm (.eqRefl lhs) hLt
-      have hAt : Δ ⊢[PRAAx] atLeast p (ZT.ofNat (succ e)) d := .impI hSuccLe.wk
-      exact .botE _ (hNot.wk.wk.impE hAt)
-    · let Δeq : List (Fm PTm n) := (rhs ≐ lhs) :: Δ1
-      exact le_congr (Prf.hyp0 : Δeq ⊢[PRAAx] rhs ≐ lhs) (.eqRefl rhs) (le_refl rhs)
-  exact .andI hNz hLe
+  refine .andI ?_ ?_
+  · refine OrderTactics.one_le_of_ne_zero (.impI (hNot.wk.impE ?_))
+    exact atLeast_of_rationalEq_zero p d _ (rationalEq_zero_of_zabs_eq_zero Prf.hyp0)
+  · let lhs := (value p d).pos + zero
+    let rhs := e + (value p d).neg
+    refine .orE (lt_or_le rhs lhs) ?_ Prf.hyp0
+    exact .botE _ (hNot.wk.impE (.impI
+      (le_congr (succ_add e (value p d).neg).eqSymm (.eqRefl lhs) Prf.hyp1)))
 
 /-- **Exhibited-Precision Projector Denominator Test (`sections/rh_reference.tex` line 70)**:
 Given an exhibited nonvanishing check `det(Cᵀ H C) ≢ 0 (mod p^{e+1})` and entrywise valuation
@@ -520,39 +318,7 @@ theorem metricProjector_denom_of_exhibited_precision (p H C N r a e : PTm n)
       integralRect p (scaleMat (ratio p a zero) (metricProjector H C N r) N N) N N := by
   let G := metricGram H C N r
   have hDet := det_nonzero_and_val_le_of_not_atLeast_succ p (determinant G r) e hExh
-  have hMono : Γ ⊢[PRAAx] matEntryAtLeast p (value p (determinant G r))
-      (scaleMat (ratio p a zero) (adjProjectorNum H C N r) N N) N N := by
-    refine matEntryAtLeast_intro p (value p (determinant G r))
-      (scaleMat (ratio p a zero) (adjProjectorNum H C N r) N N) N N ?_
-    let p₂ := Syn.shift (Syn.shift p)
-    let e₂ := Syn.shift (Syn.shift e)
-    let G₂ := Syn.shift (Syn.shift G); let r₂ := Syn.shift (Syn.shift r)
-    let B₂ := Syn.shift (Syn.shift (scaleMat (ratio p a zero) (adjProjectorNum H C N r) N N))
-    let N₂ := Syn.shift (Syn.shift N)
-    let Δ := lt (var 0) N₂ :: lt (var 1) N₂ :: (Γ.map Fm.shift).map Fm.shift
-    have hValLe₂ : Δ ⊢[PRAAx] zle (value p₂ (determinant G₂ r₂)) (ZT.ofNat e₂) := by
-      have htmp := hDet.andE₂.shift.shift.wk (ψ := lt (var 1) N₂) |>.wk (ψ := lt (var 0) N₂)
-      have heq1 : ((zle (value p (determinant G r)) (ZT.ofNat e)).shift).shift =
-          zle (value p₂ (determinant G₂ r₂)) (ZT.ofNat e₂) := by
-        have hsub : ∀ {k l : ℕ} (σ : Fin k → PTm l) (u v : ZT k),
-            (zle u v).subst σ = zle (ZT.subst σ u) (ZT.subst σ v) := by
-          intro k l σ u v; simp only [zle, ZT.subst, subst_le, PTm.subst_add]
-        rw [Fm.shift, Fm.shift, hsub, hsub, subst_value, subst_value]
-        simp only [ZT.ofNat, ZT.subst, ConciseIPRA.PTm.subst_zero, p₂, G₂, r₂, e₂,
-          Syn.shift, subst_determinant]
-      rwa [heq1] at htmp
-    have hEnt₂ : Δ ⊢[PRAAx] matEntryAtLeast p₂ (ZT.ofNat e₂) B₂ N₂ N₂ := by
-      have htmp := hEntries.shift.shift.wk (ψ := lt (var 1) N₂) |>.wk (ψ := lt (var 0) N₂)
-      have heq2 : ((matEntryAtLeast p (ZT.ofNat e)
-          (scaleMat (ratio p a zero) (adjProjectorNum H C N r) N N) N N).shift).shift =
-          matEntryAtLeast p₂ (ZT.ofNat e₂) B₂ N₂ N₂ := by
-        simp only [Fm.shift, subst_matEntryAtLeast, ZT.ofNat, ZT.subst,
-          ConciseIPRA.PTm.subst_zero]; rfl
-      rwa [heq2] at htmp
-    have hEqV : ztShift (ztShift (value p (determinant G r))) = value p₂ (determinant G₂ r₂) := by
-      simp only [ztShift_value, p₂, G₂, r₂, Syn.shift, subst_determinant]
-    rw [hEqV]
-    exact atLeast_mono hValLe₂ (matEntryAtLeast_elim hEnt₂ Prf.hyp1 Prf.hyp0)
+  have hMono := matEntryAtLeast_mono hDet.andE₂ hEntries
   exact .andI hDet.andE₁
     ((metricProjector_denom_iff_adjProjectorNum p H C N r a hp hDet.andE₁).iffMpr hMono)
 
@@ -572,71 +338,15 @@ theorem metricProjector_and_complement_denom_of_exhibited_le (p H C N r a e : PT
   let G := metricGram H C N r
   have hDet := det_nonzero_and_val_le_of_not_atLeast_succ p (determinant G r) e hExh
   have hAdjInt := integralRect_adjProjectorNum p H C N r hp hH hC hDet.andE₁
-  have hEntries : Γ ⊢[PRAAx] matEntryAtLeast p (ZT.ofNat e)
-      (scaleMat (ratio p a zero) (adjProjectorNum H C N r) N N) N N := by
-    refine matEntryAtLeast_intro p (ZT.ofNat e)
-      (scaleMat (ratio p a zero) (adjProjectorNum H C N r) N N) N N ?_
-    let p₂ := Syn.shift (Syn.shift p)
-    let a₂ := Syn.shift (Syn.shift a); let e₂ := Syn.shift (Syn.shift e)
-    let A₂ := Syn.shift (Syn.shift (adjProjectorNum H C N r))
-    let N₂ := Syn.shift (Syn.shift N)
-    let Δ := lt (var 0) N₂ :: lt (var 1) N₂ :: (Γ.map Fm.shift).map Fm.shift
-    have hp₂ : Δ ⊢[PRAAx] prime p₂ := by
-      simpa only [Δ, p₂, Fm.shift, subst_prime, Syn.shift] using hp.shift.shift.wk.wk
-    have hea₂ : Δ ⊢[PRAAx] le e₂ a₂ := by
-      simpa only [Δ, e₂, a₂, Fm.shift, subst_le, Syn.shift] using hea.shift.shift.wk.wk
-    have hAdj₂ : Δ ⊢[PRAAx] integralRect p₂ A₂ N₂ N₂ := by
-      simpa only [Δ, p₂, A₂, N₂, Fm.shift, subst_integralRect, Syn.shift]
-        using hAdjInt.shift.shift.wk.wk
-    have hA0 := atLeast_zero_of_integral hp₂ (integralRect_at hAdj₂ Prf.hyp1 Prf.hyp0)
-    have hVr := value_ratio p₂ a₂ zero hp₂
-    have hRatAt : Δ ⊢[PRAAx] atLeast p₂ (ZT.ofNat a₂) (ratio p₂ a₂ zero) :=
-      atLeast_congr_bound
-        (ZT.derive (by
-          rw [ZT.toZ_eq hVr.andE₂]
-          simp only [ZT.toZ, ZT.ofNat, LeanProofs.IPRA.Q.mk_zero, map_zero]))
-        (.impI (zle_refl _))
-    have hMul := atLeast_multiply hp₂ hRatAt hA0
-    have hLeBound : Δ ⊢[PRAAx] zle (ZT.ofNat e₂) (ZT.ofNat a₂ + ZT.ofNat zero) := by
-      have eL : Δ ⊢[PRAAx] e₂ ≐ (ZT.ofNat e₂).pos + (ZT.ofNat a₂ + ZT.ofNat zero).neg := by
-        change Δ ⊢[PRAAx] e₂ ≐ e₂ + (zero + zero)
-        apply deriveNat
-        simp only [LeanProofs.IPRA.Q.mk_add, LeanProofs.IPRA.Q.mk_zero, map_add, map_zero]
-        ring
-      have eR : Δ ⊢[PRAAx] a₂ ≐ (ZT.ofNat a₂ + ZT.ofNat zero).pos + (ZT.ofNat e₂).neg := by
-        change Δ ⊢[PRAAx] a₂ ≐ (a₂ + zero) + zero
-        apply deriveNat
-        simp only [LeanProofs.IPRA.Q.mk_add, LeanProofs.IPRA.Q.mk_zero, map_add, map_zero]
-        ring
-      exact le_congr eL eR hea₂
-    have hScEq : Syn.shift (Syn.shift (scaleMat (ratio p a zero) (adjProjectorNum H C N r) N N)) =
-        scaleMat (ratio p₂ a₂ zero) A₂ N₂ N₂ := by
-      simp only [p₂, a₂, A₂, N₂, Syn.shift, subst_scaleMat, subst_ratio,
-        ConciseIPRA.PTm.subst_zero]
-    have hCell := floor_of_equal p₂
-      (cell (scaleMat (ratio p₂ a₂ zero) A₂ N₂ N₂) (var 1) (var 0))
-      (multiply (ratio p₂ a₂ zero) (cell A₂ (var 1) (var 0)))
-      (ZT.ofNat e₂) hp₂
-      (rationalEq_of_eq (scaleMat_at (ratio p₂ a₂ zero) A₂ N₂ N₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0))
-      (atLeast_mono hLeBound hMul)
-    rw [← hScEq] at hCell
-    simpa only [ztShift_ofNat, e₂] using hCell
+  have hEntries := matEntryAtLeast_mono (ZT.ofNat_le hea)
+    (matEntryAtLeast_ratio_scaleMat_of_integral a hp hAdjInt)
   have hProjInt := (metricProjector_denom_of_exhibited_precision p H C N r a e hp hExh hEntries).andE₂
   have hIdInt : Γ ⊢[PRAAx] integralRect p (scaleMat (ratio p a zero) (identityMat N) N N) N N :=
     integralRect_scaleMat p (ratio p a zero) (identityMat N) N N hp
       (integral_ratio_zero p a hp) (integralRect_identityMat p N hp)
-  have hComplEq : Γ ⊢[PRAAx]
-      matEq (scaleMat (ratio p a zero) (metricComplementProjector H C N r) N N)
-        (matSub (scaleMat (ratio p a zero) (identityMat N) N N)
-          (scaleMat (ratio p a zero) (metricProjector H C N r) N N) N N) N N :=
-    scaleMat_sub (ratio p a zero) (identityMat N) (metricProjector H C N r) N N
-  have hComplInt : Γ ⊢[PRAAx]
-      integralRect p (scaleMat (ratio p a zero) (metricComplementProjector H C N r) N N) N N :=
-    integralRect_congr_matEq p _ _ N N hp
-      (wellFormedRect_scaleMat (ratio p a zero) (metricComplementProjector H C N r) N N)
-      hComplEq
-      (integralRect_matSub p _ _ N N hp hIdInt hProjInt)
-  exact .andI hProjInt hComplInt
+  have hSub := scaleMat_sub (Γ := Γ) (ratio p a zero) (identityMat N) (metricProjector H C N r) N N
+  exact .andI hProjInt (integralRect_congr_matEq p _ _ N N hp (wellFormedRect_scaleMat _ _ _ _)
+    hSub (integralRect_matSub p _ _ N N hp hIdInt hProjInt))
 
 /-! ## Section 3: Conjugate-Place `∗`-Hermitian Number-Field Projector Denominator Test -/
 
@@ -702,17 +412,8 @@ theorem traceForm_metricProjector_denom_iff_algNorm (p E uAlg C_star H_K V v w h
     ZT.derive ((ZT.toZ_eq hCongrVal.andE₂).trans (ZT.toZ_eq hValTF.andE₂))
   have hBase := metricProjector_denom_iff_adjProjectorNum p H_Q V (v * h) (w * h) a hp hCongrVal.andE₁
   let B := scaleMat (ratio p a zero) (adjProjectorNum H_Q V (v * h) (w * h)) (v * h) (v * h)
-  have hIff : Γ ⊢[PRAAx] Fm.iff
-      (integralRect p (scaleMat (ratio p a zero) (metricProjector H_Q V (v * h) (w * h))
-        (v * h) (v * h)) (v * h) (v * h))
-      (matEntryAtLeast p thresh B (v * h) (v * h)) := by
-    refine .andI (.impI ?_) (.impI ?_)
-    · exact matEntryAtLeast_congr_matEq_bound hp.wk hValEq.wk
-        (matEq_refl B (v * h) (v * h)) (hBase.wk.iffMp Prf.hyp0)
-    · exact hBase.wk.iffMpr
-        (matEntryAtLeast_congr_matEq_bound hp.wk (ZT.derive (ZT.toZ_eq hValEq.wk).symm)
-          (matEq_refl B (v * h) (v * h)) Prf.hyp0)
-  exact .andI (.andI hCongrVal.andE₁ hValEq) hIff
+  exact .andI (.andI hCongrVal.andE₁ hValEq)
+    (hBase.iffTrans (matEntryAtLeast_iff_of_congr hp hValEq (matEq_refl B _ _)))
 
 /-- At unramified primes (`v_p(det T₀) = 0`), the conjugate-place `∗`-Hermitian projector
 denominator threshold reduces directly to `v_p(N_{K/ℚ}(det_K(V* H_K V)))`. -/
@@ -747,12 +448,7 @@ theorem traceForm_metricProjector_denom_unramified_iff (p E uAlg C_star H_K V v 
     rw [ZT.toZ_eq hTunram]
     simp only [ZT.toZ_ofNat, LeanProofs.IPRA.Q.mk_zero, map_zero]
     ring
-  refine .andI (.impI ?_) (.impI ?_)
-  · exact matEntryAtLeast_congr_matEq_bound hp.wk hThreshEq.wk
-      (matEq_refl B (v * h) (v * h)) (hMain.wk.iffMp Prf.hyp0)
-  · exact hMain.wk.iffMpr
-      (matEntryAtLeast_congr_matEq_bound hp.wk (ZT.derive (ZT.toZ_eq hThreshEq.wk).symm)
-        (matEq_refl B (v * h) (v * h)) Prf.hyp0)
+  exact hMain.iffTrans (matEntryAtLeast_iff_of_congr hp hThreshEq (matEq_refl B _ _))
 
 /-! ## Section 4: Scalar Rank-One Line Projector & Line Pairing Denominator Criterion -/
 
@@ -770,30 +466,15 @@ ipra_subst lineProjector [subst_scaleMat, subst_reciprocal, subst_quadForm, subs
 
 private theorem matEq_one_by_one (S : PTm n) :
     Γ ⊢[PRAAx] matEq S (scaleMat (cell S zero zero) (identityMat one) one one) one one := by
-  refine matEq_intro _ _ one one ?_
-  let S₂ := Syn.shift (Syn.shift S)
-  let Δ := lt (var 0) one :: lt (var 1) one :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hi0 : Δ ⊢[PRAAx] (var 1 : PTm (n + 2)) ≐ zero :=
-    eq_zero_of_le_zero (Order.le_of_lt_succ Prf.hyp1)
-  have hj0 : Δ ⊢[PRAAx] (var 0 : PTm (n + 2)) ≐ zero :=
-    eq_zero_of_le_zero (Order.le_of_lt_succ Prf.hyp0)
-  have hS : Δ ⊢[PRAAx] cell S₂ (var 1) (var 0) ≐ cell S₂ zero zero :=
-    cell_congr (.eqRefl S₂) hi0 hj0
-  have hId : Δ ⊢[PRAAx] cell (identityMat one) (var 1) (var 0) ≐ scalarOne :=
-    (cell_congr (.eqRefl _) hi0 hj0).eqTrans
-      ((identityMat_at one zero zero (le_refl one) (le_refl one)).eqTrans (condVal_one (isEq_self zero)))
-  have hSc : Δ ⊢[PRAAx]
-      cell (scaleMat (cell S₂ zero zero) (identityMat one) one one) (var 1) (var 0) ≐
-        recode (cell S₂ zero zero) :=
-    (scaleMat_at (cell S₂ zero zero) (identityMat one) one one (var 1) (var 0) Prf.hyp1 Prf.hyp0).eqTrans
-      ((multiply_congr (.eqRefl _) hId).eqTrans (multiply_one_right (cell S₂ zero zero)))
-  have hRat : Δ ⊢[PRAAx] rationalEq (cell S₂ (var 1) (var 0))
-      (cell (scaleMat (cell S₂ zero zero) (identityMat one) one one) (var 1) (var 0)) :=
-    rationalEq_trans (rationalEq_of_eq hS)
-      (rationalEq_trans (rationalEq_symm (rationalEq_recode (cell S₂ zero zero)))
-        (rationalEq_of_eq hSc.eqSymm))
-  simpa only [Δ, S₂, one, Syn.shift, subst_scaleMat, subst_cell, subst_identityMat,
-    ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using hRat
+  unfold matEq RationalMatrixAlgebra.matEqRow
+  ipra_enter [hi, hj] using [subst_rationalEq, subst_scaleMat, subst_cell, subst_identityMat, one]
+  have hi0 := eq_zero_of_le_zero (Order.le_of_lt_succ hi)
+  have hj0 := eq_zero_of_le_zero (Order.le_of_lt_succ hj)
+  have hId := RationalMatrixAlgebra.identityMat_diag one _ _ hi hj (hi0.eqTrans hj0.eqSymm)
+  exact RationalMatrixAlgebra.rationalEq_of_lookups (cell_congr (.eqRefl _) hi0 hj0)
+    ((scaleMat_at _ _ _ _ _ _ hi hj).eqTrans
+      ((multiply_congr (.eqRefl _) hId).eqTrans (multiply_one_right _)))
+    (rationalEq_symm (rationalEq_recode _))
 
 /-- Equivalence between `1`-column `metricProjector H u N one` and `lineProjector H u N`, and
 between `adjProjectorNum H u N one` and `(uᵀ H u)`-free `lineRankOneNum H u N`. -/
@@ -810,55 +491,21 @@ theorem metricProjector_one_eq_lineProjector (H u N : PTm n)
   have hDetOne : Γ ⊢[PRAAx] rationalEq (determinant G one) q := determinant_one G
   have hDetNZ : Γ ⊢[PRAAx] nonzero (determinant G one) :=
     nonzero_of_rationalEq hq hDetOne
-  have hGmat : Γ ⊢[PRAAx] matEq G (scaleMat q (identityMat one) one one) one one :=
-    matEq_one_by_one G
-  have hRecMul : Γ ⊢[PRAAx]
-      matEq (matMul G (scaleMat (reciprocal q) (identityMat one) one one) one one one)
-        (identityMat one) one one := by
-    have s1 := matMul_congr_left (scaleMat (reciprocal q) (identityMat one) one one) one one one hGmat
-    have s2 := scaleMat_mul_right (Γ := Γ) q (identityMat one)
-      (scaleMat (reciprocal q) (identityMat one) one one) one one one
-    have s3 := scaleMat_congr_matEq (Γ := Γ) (rationalEq_refl q)
-      (matMul_id_left (scaleMat (reciprocal q) (identityMat one) one one) one one)
-    have s4 := scaleMat_scaleMat (Γ := Γ) q (reciprocal q) (identityMat one) one one
-    have s5 := scaleMat_congr_matEq (Γ := Γ) (rationalEq_of_eq (multiply_reciprocal_right q hq))
-      (matEq_refl (identityMat one) one one)
-    exact matEq_trans s1 (matEq_trans s2 (matEq_trans s3 (matEq_trans s4
-      (matEq_trans s5 (scaleMat_one (identityMat one) one one)))))
-  have hInvEq : Γ ⊢[PRAAx] matEq (ratInv G one)
-      (scaleMat (reciprocal q) (identityMat one) one one) one one :=
-    matInv_unique G (ratInv G one) (scaleMat (reciprocal q) (identityMat one) one one) one
-      (ratInv_mul_left G one hDetNZ) hRecMul
+  have hScaled : Γ ⊢[PRAAx] matEq (scaleMat q (ratInv G one) one one) (identityMat one) one one := by
+    refine matEq_trans ?_ (ratInv_mul_right G one hDetNZ)
+    refine matEq_symm (matEq_trans (matMul_congr_left _ _ _ _ (matEq_one_by_one G)) ?_)
+    exact matEq_trans (scaleMat_mul_right _ _ _ _ _ _)
+      (scaleMat_congr_matEq (rationalEq_refl _) (matMul_id_left _ _ _))
   have hSignedAdjOne : Γ ⊢[PRAAx] matEq (signedAdj G one) (identityMat one) one one :=
-    matEq_trans (scaleMat_congr_matEq hDetOne hInvEq)
-      (matEq_trans (scaleMat_scaleMat q (reciprocal q) (identityMat one) one one)
-        (matEq_trans (scaleMat_congr_matEq (rationalEq_of_eq (multiply_reciprocal_right q hq))
-          (matEq_refl (identityMat one) one one)) (scaleMat_one (identityMat one) one one)))
+    matEq_trans (scaleMat_congr_matEq hDetOne (matEq_refl _ _ _)) hScaled
   have hAdjNum : Γ ⊢[PRAAx] matEq (adjProjectorNum H u N one) (lineRankOneNum H u N) N N := by
-    have s1 : Γ ⊢[PRAAx] matEq (matMul u (signedAdj G one) N one one) u N one :=
-      matEq_trans (matMul_congr_right u N one one hSignedAdjOne) (matMul_id_right u N one)
-    have s2 : Γ ⊢[PRAAx] matEq
-        (matMul (matMul (matMul u (signedAdj G one) N one one) (transpose u N one) N one N) H N N N)
-        (matMul (matMul u (transpose u N one) N one N) H N N N) N N :=
-      matMul_congr_left H N N N (matMul_congr_left (transpose u N one) N one N s1)
-    exact matEq_trans s2 (matMul_assoc u (transpose u N one) H N one N N)
+    refine matEq_trans (matMul_assoc _ _ _ _ _ _ _) ?_
+    exact matMul_congr_left _ _ _ _ (matEq_trans
+      (matMul_congr_right u N one one hSignedAdjOne) (matMul_id_right u N one))
   have hProjEq : Γ ⊢[PRAAx] matEq (metricProjector H u N one) (lineProjector H u N) N N := by
-    have s1 : Γ ⊢[PRAAx] matEq (matMul u (ratInv G one) N one one)
-        (scaleMat (reciprocal q) u N one) N one :=
-      matEq_trans (matMul_congr_right u N one one hInvEq)
-        (matEq_trans (scaleMat_mul_left (reciprocal q) u (identityMat one) N one one)
-          (scaleMat_congr_matEq (rationalEq_refl _) (matMul_id_right u N one)))
-    have s2 : Γ ⊢[PRAAx] matEq
-        (matMul (matMul u (ratInv G one) N one one) (transpose u N one) N one N)
-        (scaleMat (reciprocal q) (matMul u (transpose u N one) N one N) N N) N N :=
-      matEq_trans (matMul_congr_left (transpose u N one) N one N s1)
-        (scaleMat_mul_right (reciprocal q) u (transpose u N one) N one N)
-    have s3 : Γ ⊢[PRAAx] matEq (metricProjector H u N one)
-        (scaleMat (reciprocal q) (matMul (matMul u (transpose u N one) N one N) H N N N) N N) N N :=
-      matEq_trans (matMul_congr_left H N N N s2)
-        (scaleMat_mul_right (reciprocal q) (matMul u (transpose u N one) N one N) H N N N)
-    exact matEq_trans s3
-      (scaleMat_congr_matEq (rationalEq_refl _) (matMul_assoc u (transpose u N one) H N one N N))
+    refine RationalLocalInversion.matEq_scaleMat_reciprocal hq ?_
+    exact matEq_trans (scaleMat_congr_matEq (rationalEq_symm hDetOne) (matEq_refl _ _ _))
+      (matEq_trans (scaleMat_det_metricProjector H u N one) hAdjNum)
   exact .andI hDetNZ (.andI hDetOne (.andI hAdjNum hProjEq))
 
 /-- **Necessary-and-Sufficient Scalar Rank-One Line Projector Denominator Criterion
@@ -872,33 +519,9 @@ theorem lineProjector_denom_iff_quadForm (p H u N a : PTm n)
       (integralRect p (scaleMat (ratio p a zero) (lineProjector H u N) N N) N N)
       (matEntryAtLeast p (value p (quadForm H u N))
         (scaleMat (ratio p a zero) (lineRankOneNum H u N) N N) N N) := by
-  have hLine := metricProjector_one_eq_lineProjector H u N hq
-  have hValEq := (congr_value p (determinant (metricGram H u N one) one) (quadForm H u N)
-    hp hq hLine.andE₂.andE₁).andE₂
-  have hBase := metricProjector_denom_iff_adjProjectorNum p H u N one a hp hLine.andE₁
-  have hProjSc : Γ ⊢[PRAAx]
-      matEq (scaleMat (ratio p a zero) (lineProjector H u N) N N)
-        (scaleMat (ratio p a zero) (metricProjector H u N one) N N) N N :=
-    scaleMat_congr_matEq (rationalEq_refl _) (matEq_symm hLine.andE₂.andE₂.andE₂)
-  have hNumSc : Γ ⊢[PRAAx]
-      matEq (scaleMat (ratio p a zero) (adjProjectorNum H u N one) N N)
-        (scaleMat (ratio p a zero) (lineRankOneNum H u N) N N) N N :=
-    scaleMat_congr_matEq (rationalEq_refl _) hLine.andE₂.andE₂.andE₁
-  refine .andI (.impI ?_) (.impI ?_)
-  · have hMInt := integralRect_congr_matEq p
-      (scaleMat (ratio p a zero) (metricProjector H u N one) N N)
-      (scaleMat (ratio p a zero) (lineProjector H u N) N N) N N hp.wk
-      (wellFormedRect_scaleMat (ratio p a zero) (metricProjector H u N one) N N)
-      (matEq_symm hProjSc.wk) Prf.hyp0
-    exact matEntryAtLeast_congr_matEq_bound hp.wk hValEq.wk hNumSc.wk (hBase.wk.iffMp hMInt)
-  · have hAdjEnt := matEntryAtLeast_congr_matEq_bound hp.wk
-      (ZT.derive (ZT.toZ_eq hValEq.wk).symm) (matEq_symm hNumSc.wk) Prf.hyp0
-    have hMInt := hBase.wk.iffMpr hAdjEnt
-    exact integralRect_congr_matEq p
-      (scaleMat (ratio p a zero) (lineProjector H u N) N N)
-      (scaleMat (ratio p a zero) (metricProjector H u N one) N N) N N hp.wk
-      (wellFormedRect_scaleMat (ratio p a zero) (lineProjector H u N) N N)
-      hProjSc.wk hMInt
+  exact integralRect_scaleMat_iff_matEntryAtLeast (ratio p a zero) hp hq
+    (matEq_symm (RationalLocalInversion.scaleMat_reciprocal hq
+      (matEq_refl (lineProjector H u N) N N)))
 
 /-! ## Section 5: Auxiliary Threshold Budget & Decidable Bounded-Menu Regular-Twist Compiler -/
 
@@ -917,23 +540,11 @@ theorem auxiliary_threshold_budget (v r x₁ b U : PTm n) :
   intro K auxCost
   have hFact : Γ ⊢[PRAAx] auxCost ≐ (PTm.monus v r) * (K + one) * b := by
     dsimp only [auxCost, K]
-    apply deriveNat
-    simp only [one, two, LeanProofs.IPRA.Q.mk_mul, LeanProofs.IPRA.Q.mk_add,
-      LeanProofs.IPRA.Q.mk_succ, LeanProofs.IPRA.Q.mk_zero, map_mul, map_add, map_one, map_zero]
-    ring
-  refine .andI hFact (.impI ?_)
-  let Δ := (le ((PTm.monus v r) * (K + one)) v ⋏ le b U) :: Γ
-  have h0 : Δ ⊢[PRAAx] le ((PTm.monus v r) * (K + one)) v ⋏ le b U := Prf.hyp0
-  have hProdLe : Δ ⊢[PRAAx] le ((PTm.monus v r) * (K + one) * b) (v * U) :=
-    le_trans (mul_le_mul_right b h0.andE₁) (mul_le_mul_left v h0.andE₂)
-  have hAuxLe : Δ ⊢[PRAAx] le auxCost (v * U) :=
-    le_congr hFact.wk.eqSymm (.eqRefl (v * U)) hProdLe
-  have hThree : Δ ⊢[PRAAx] le (auxCost + two * v * U) ((succ two) * v * U) := by
-    refine le_of_comb (sl hAuxLe) ?_ (nn_sl hAuxLe)
-    simp only [sl_def, two, LeanProofs.IPRA.Q.mk_add, LeanProofs.IPRA.Q.mk_mul,
-      LeanProofs.IPRA.Q.mk_succ, LeanProofs.IPRA.Q.mk_zero, map_add, map_mul, map_one, map_zero]
-    ring
-  exact .andI hAuxLe hThree
+    ipra_ring
+  refine .andI hFact ?_
+  ipra_enter [h] with [hFact]
+  have hAux := le_congr hFact.eqSymm (.eqRefl _) (Common.mul_le_mul h.andE₁ h.andE₂)
+  exact .andI hAux (le_congr (.eqRefl _) (by ipra_ring) (add_le_add_right (two * v * U) hAux))
 
 /-- Primitive-recursive `{0, 1}` failure indicator for `atLeast p k x`:
 equals `0` iff `nonzero x ⟶ zle k (value p x)`, and `1` iff `nonzero x` and `value p x < k`. -/
@@ -957,62 +568,28 @@ private theorem congr_atLeastFailBit {p p' : PTm n} {k k' : ZT n} {x x' : PTm n}
     (hp : Γ ⊢[PRAAx] p ≐ p') (hkp : Γ ⊢[PRAAx] k.pos ≐ k'.pos)
     (hkn : Γ ⊢[PRAAx] k.neg ≐ k'.neg) (hx : Γ ⊢[PRAAx] x ≐ x') :
     Γ ⊢[PRAAx] atLeastFailBit p k x ≐ atLeastFailBit p' k' x' := by
-  have hCongr : Γ ⊢[PRAAx]
-      Syn.subst ![p, k.pos, k.neg, x] (atLeastFailBit (var 0) ⟨var 1, var 2⟩ (var 3) : PTm 4) ≐
-      Syn.subst ![p', k'.pos, k'.neg, x'] (atLeastFailBit (var 0) ⟨var 1, var 2⟩ (var 3) : PTm 4) :=
-    Prf.eqCongr (atLeastFailBit (var 0) ⟨var 1, var 2⟩ (var 3) : PTm 4) fun idx => by
-      fin_cases idx
-      · exact hp
-      · exact hkp
-      · exact hkn
-      · exact hx
-  simp only [subst_atLeastFailBit, ZT.subst, Syn.subst_var] at hCongr
-  exact hCongr
+  ipra_congr (atLeastFailBit (var 0) ⟨var 1, var 2⟩ (var 3) : PTm 4)
+    with [hp, hkp, hkn, hx] using [subst_atLeastFailBit, ZT.subst]
 
 /-- Exact soundness of `atLeastFailBit`: `atLeastFailBit p k x ≐ zero ↔ atLeast p k x`. -/
 theorem atLeastFailBit_eq_zero_iff (p : PTm n) (k : ZT n) (x : PTm n) :
     Γ ⊢[PRAAx] Fm.iff (atLeastFailBit p k x ≐ zero) (atLeast p k x) := by
   let a : PTm n := zabs (numeratorOf x)
   let m : PTm n := PTm.monus (k.pos + (value p x).neg) ((value p x).pos + k.neg)
-  refine .andI (.impI ?_) (.impI ?_)
-  · refine .impI ?_
-    let Δ : List (Fm PTm n) := nonzero x :: (atLeastFailBit p k x ≐ zero) :: Γ
-    have hNz : Δ ⊢[PRAAx] le one a := Prf.hyp0
-    have hBit0 : Δ ⊢[PRAAx] nzBit a * nzBit m ≐ zero := Prf.hyp1
-    have ha1 : Δ ⊢[PRAAx] nzBit a ≐ one := by
-      refine .orE (zero_or_succ a) ?_ ?_
-      · let Δ0 : List (Fm PTm n) := (a ≐ zero) :: Δ
-        have h1le0 : Δ0 ⊢[PRAAx] le one zero :=
-          le_congr (.eqRefl one) (Prf.hyp0 : Δ0 ⊢[PRAAx] a ≐ zero) hNz.wk
-        exact succ_ne_zero' _ ((monus_zero one).eqSymm.eqTrans h1le0)
-      · let Δs : List (Fm PTm n) := (a ≐ succ (PTm.pred a)) :: Δ
-        exact (congrMonus (.eqRefl one) (congrMonus (.eqRefl one)
-          (Prf.hyp0 : Δs ⊢[PRAAx] a ≐ succ (PTm.pred a)))).eqTrans (nzBit_succ' (PTm.pred a))
-    have hmBit0 : Δ ⊢[PRAAx] nzBit m ≐ zero :=
-      (one_mul (nzBit m)).eqSymm.eqTrans
-        ((congrMul ha1.eqSymm (.eqRefl (nzBit m))).eqTrans hBit0)
-    refine .orE (zero_or_succ m) Prf.hyp0 ?_
-    let Δms : List (Fm PTm n) := (m ≐ succ (PTm.pred m)) :: Δ
-    have h10 : Δms ⊢[PRAAx] one ≐ zero :=
-      (nzBit_succ' (PTm.pred m)).eqSymm.eqTrans
-        ((congrMonus (.eqRefl one) (congrMonus (.eqRefl one)
-          (Prf.hyp0 : Δms ⊢[PRAAx] m ≐ succ (PTm.pred m)).eqSymm)).eqTrans hmBit0.wk)
-    exact succ_ne_zero' _ h10
-  · let Δ : List (Fm PTm n) := atLeast p k x :: Γ
-    have hAt : Δ ⊢[PRAAx] nonzero x ⟶ zle k (value p x) := Prf.hyp0
-    refine .orE (zero_or_succ a) ?_ ?_
-    · let Δ0 : List (Fm PTm n) := (a ≐ zero) :: Δ
-      have ha0 : Δ0 ⊢[PRAAx] nzBit a ≐ zero :=
-        (congrMonus (.eqRefl one) (congrMonus (.eqRefl one) (Prf.hyp0 : Δ0 ⊢[PRAAx] a ≐ zero))).eqTrans
-          nzBit_zero'
-      exact (congrMul ha0 (.eqRefl (nzBit m))).eqTrans (zero_mul (nzBit m))
-    · let Δs : List (Fm PTm n) := (a ≐ succ (PTm.pred a)) :: Δ
-      have hNz : Δs ⊢[PRAAx] nonzero x :=
-        OrderTactics.one_le_of_ne_zero (.impI (succ_ne_zero' _ (Prf.hyp1.eqSymm.eqTrans Prf.hyp0)))
-      have hm0 : Δs ⊢[PRAAx] m ≐ zero := hAt.wk.impE hNz
-      have hmBit0 : Δs ⊢[PRAAx] nzBit m ≐ zero :=
-        (congrMonus (.eqRefl one) (congrMonus (.eqRefl one) hm0)).eqTrans nzBit_zero'
-      exact (congrMul (.eqRefl (nzBit a)) hmBit0).eqTrans (mul_zero (nzBit a))
+  refine .andI ?_ ?_
+  · ipra_enter [hBit, hNz]
+    have hm := (one_mul (nzBit m)).eqSymm.eqTrans
+      ((congrMul (Common.sg_of_one_le (a := a) hNz).eqSymm (.eqRefl _)).eqTrans hBit)
+    ipra_cases (zero_or_succ m) as [hz, hs] with [hm]
+    · exact hz
+    · exact succ_ne_zero' _ ((Signum.sg_succ _).eqSymm.eqTrans
+        ((Common.congrSg hs.eqSymm).eqTrans hm))
+  · ipra_enter [hAt]
+    ipra_cases (zero_or_succ a) as [hz, hs] with [hAt]
+    · exact (congrMul ((Common.congrSg hz).eqTrans Signum.sg_zero) (.eqRefl _)).eqTrans (zero_mul _)
+    · have hNz := le_congr (.eqRefl one) hs.eqSymm (Order.succ_le_succ (zero_le _))
+      have hm : _ ⊢[PRAAx] m ≐ zero := hAt.impE hNz
+      exact (congrMul (.eqRefl _) ((Common.congrSg hm).eqTrans Signum.sg_zero)).eqTrans (mul_zero _)
 
 /-- Packed `1`-cell parameter `p ⊕ (k.pos ⊕ (k.neg ⊕ B))` for row/matrix failure sums. -/
 private def packAtLeastParam (p : PTm n) (k : ZT n) (B Q : PTm n) : PTm n :=
@@ -1045,125 +622,49 @@ def matrixAtLeastFailCount (p : PTm n) (k : ZT n) (B P Q : PTm n) : PTm n :=
         (Syn.subst σ B) (Syn.subst σ P) (Syn.subst σ Q) := by
   simp only [matrixAtLeastFailCount, packAtLeastParam, ZT.subst, subst_ap2, subst_pairT]
 
-private theorem congr_pair {a a' b b' : PTm n} (ha : Γ ⊢[PRAAx] a ≐ a') (hb : Γ ⊢[PRAAx] b ≐ b') :
-    Γ ⊢[PRAAx] pairT a b ≐ pairT a' b' := by
-  simpa only [inst2, subst_pairT, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one] using
-    congrInst2 (pairT (var 0) (var 1)) ha hb
+private theorem subst_packAtLeastParam {m : ℕ} (σ : Fin n → PTm m)
+    (p : PTm n) (k : ZT n) (B Q : PTm n) :
+    Syn.subst σ (packAtLeastParam p k B Q) =
+      packAtLeastParam (Syn.subst σ p) (k.subst σ) (Syn.subst σ B) (Syn.subst σ Q) := by
+  simp only [packAtLeastParam, ZT.subst, subst_pairT]
 
 private theorem inst2_rowAtLeastFailBody (p : PTm n) (k : ZT n) (B Q i j : PTm n) :
     Γ ⊢[PRAAx] inst2 rowAtLeastFailBody j (pairT i (packAtLeastParam p k B Q)) ≐
       atLeastFailBit p k (cell B i j) := by
-  let par := packAtLeastParam p k B Q
-  let arg := pairT i par
-  have e : inst2 rowAtLeastFailBody j arg =
-      atLeastFailBit (fstT (sndT arg))
-        ⟨fstT (sndT (sndT arg)), fstT (sndT (sndT (sndT arg)))⟩
-        (cell (fstT (sndT (sndT (sndT (sndT arg))))) (fstT arg) j) := by
-    change Syn.subst ![j, arg] rowAtLeastFailBody = _
-    simp only [rowAtLeastFailBody, subst_atLeastFailBit, ZT.subst, subst_cell, subst_fstT,
-      subst_sndT, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
-  rw [e]
-  have ePar : Γ ⊢[PRAAx] sndT arg ≐ par := snd_pair i par
-  have ep : Γ ⊢[PRAAx] fstT (sndT arg) ≐ p := (congr_fst ePar).eqTrans (fst_pair p _)
-  have es1 : Γ ⊢[PRAAx] sndT (sndT arg) ≐ pairT k.pos (pairT k.neg (pairT B Q)) :=
-    (congr_snd ePar).eqTrans (snd_pair p _)
-  have ekp : Γ ⊢[PRAAx] fstT (sndT (sndT arg)) ≐ k.pos :=
-    (congr_fst es1).eqTrans (fst_pair k.pos _)
-  have es2 : Γ ⊢[PRAAx] sndT (sndT (sndT arg)) ≐ pairT k.neg (pairT B Q) :=
-    (congr_snd es1).eqTrans (snd_pair k.pos _)
-  have ekn : Γ ⊢[PRAAx] fstT (sndT (sndT (sndT arg))) ≐ k.neg :=
-    (congr_fst es2).eqTrans (fst_pair k.neg _)
-  have es3 : Γ ⊢[PRAAx] sndT (sndT (sndT (sndT arg))) ≐ pairT B Q :=
-    (congr_snd es2).eqTrans (snd_pair k.neg _)
-  have eB : Γ ⊢[PRAAx] fstT (sndT (sndT (sndT (sndT arg)))) ≐ B :=
-    (congr_fst es3).eqTrans (fst_pair B Q)
-  have ei : Γ ⊢[PRAAx] fstT arg ≐ i := fst_pair i par
-  have ec : Γ ⊢[PRAAx] cell (fstT (sndT (sndT (sndT (sndT arg))))) (fstT arg) j ≐ cell B i j :=
-    cell_congr eB ei (.eqRefl j)
-  exact congr_atLeastFailBit ep ekp ekn ec
+  simp only [inst2, rowAtLeastFailBody, packAtLeastParam, subst_atLeastFailBit, ZT.subst, subst_cell,
+    subst_fstT, subst_sndT, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
+  refine congr_atLeastFailBit ?_ ?_ ?_ (cell_congr ?_ ?_ (.eqRefl _)) <;>
+    ipra_rw* [fst_pair, snd_pair] using [subst_fstT, subst_sndT]
 
 private theorem inst2_matAtLeastFailRowBody (p : PTm n) (k : ZT n) (B Q i : PTm n) :
     Γ ⊢[PRAAx] inst2 matAtLeastFailRowBody i (packAtLeastParam p k B Q) ≐
       ap2 (sumF rowAtLeastFailBody) Q (pairT i (packAtLeastParam p k B Q)) := by
-  let par := packAtLeastParam p k B Q
-  have e : inst2 matAtLeastFailRowBody i par =
-      ap2 (sumF rowAtLeastFailBody) (sndT (sndT (sndT (sndT par)))) (pairT i par) := by
-    change Syn.subst ![i, par] matAtLeastFailRowBody = _
-    simp only [matAtLeastFailRowBody, subst_ap2, subst_pairT, subst_sndT,
-      Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
-  rw [e]
-  have es1 : Γ ⊢[PRAAx] sndT par ≐ pairT k.pos (pairT k.neg (pairT B Q)) := snd_pair p _
-  have es2 : Γ ⊢[PRAAx] sndT (sndT par) ≐ pairT k.neg (pairT B Q) :=
-    (congr_snd es1).eqTrans (snd_pair k.pos _)
-  have es3 : Γ ⊢[PRAAx] sndT (sndT (sndT par)) ≐ pairT B Q :=
-    (congr_snd es2).eqTrans (snd_pair k.neg _)
-  have eQ : Γ ⊢[PRAAx] sndT (sndT (sndT (sndT par))) ≐ Q :=
-    (congr_snd es3).eqTrans (snd_pair B Q)
-  simpa only [inst2, subst_ap2, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one] using
-    congrInst2 (ap2 (sumF rowAtLeastFailBody) (var 0) (var 1)) eQ (.eqRefl (pairT i par))
+  simp only [inst2, matAtLeastFailRowBody, packAtLeastParam, subst_ap2, subst_pairT, subst_sndT,
+    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
+  ipra_rw* [snd_pair] using [subst_ap2, subst_sndT]
 
 /-- **Exact 2D Matrix Valuation-Bound Reflection (`sections/rh_reference.tex` lines 68–73)**:
 `matrixAtLeastFailCount p k B P Q ≐ zero` **if and only if** `matEntryAtLeast p k B P Q`. -/
 theorem matrixAtLeastFailCount_eq_zero_iff (p : PTm n) (k : ZT n) (B P Q : PTm n) :
     Γ ⊢[PRAAx] Fm.iff (matrixAtLeastFailCount p k B P Q ≐ zero) (matEntryAtLeast p k B P Q) := by
-  refine .andI (.impI ?_) (.impI ?_)
-  · refine matEntryAtLeast_intro p k B P Q ?_
-    let p₂ := Syn.shift (Syn.shift p)
-    let k₂ := ztShift (ztShift k)
-    let B₂ := Syn.shift (Syn.shift B)
-    let P₂ := Syn.shift (Syn.shift P); let Q₂ := Syn.shift (Syn.shift Q)
-    let Δ := lt (var 0) Q₂ :: lt (var 1) P₂ ::
-      ((((matrixAtLeastFailCount p k B P Q ≐ zero) :: Γ).map Fm.shift).map Fm.shift)
-    have hSum0 : Δ ⊢[PRAAx] matrixAtLeastFailCount p₂ k₂ B₂ P₂ Q₂ ≐ zero := by
-      have htmp := (Prf.hyp0 : ((matrixAtLeastFailCount p k B P Q ≐ zero) :: Γ) ⊢[PRAAx] _).shift.shift.wk
-        (ψ := lt (var 1) P₂) |>.wk (ψ := lt (var 0) Q₂)
-      have heq0 : (((matrixAtLeastFailCount p k B P Q ≐ zero).shift).shift) =
-          (matrixAtLeastFailCount p₂ k₂ B₂ P₂ Q₂ ≐ zero) := by
-        simp only [Fm.shift, Fm.subst_eq, subst_matrixAtLeastFailCount,
-          ConciseIPRA.PTm.subst_zero]; rfl
-      simpa only [Δ, List.map_cons] using (heq0 ▸ htmp)
-    have hRow0 := (inst2_matAtLeastFailRowBody (Γ := Δ) p₂ k₂ B₂ Q₂ (var 1)).eqSymm.eqTrans
-      (sum_zero_elim matAtLeastFailRowBody hSum0 Prf.hyp1)
-    have hCell0 := (inst2_rowAtLeastFailBody (Γ := Δ) p₂ k₂ B₂ Q₂ (var 1) (var 0)).eqSymm.eqTrans
-      (sum_zero_elim rowAtLeastFailBody hRow0 Prf.hyp0)
-    exact (atLeastFailBit_eq_zero_iff (Γ := Δ) p₂ k₂ (cell B₂ (var 1) (var 0))).iffMp hCell0
-  · let Δ := matEntryAtLeast p k B P Q :: Γ
-    have hAllRows : Δ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift P) ⟶
-        inst2 matAtLeastFailRowBody (var 0) (Syn.shift (packAtLeastParam p k B Q)) ≐ zero) := by
-      refine .allI (.impI ?_)
-      let i : PTm (n + 1) := var 0
-      let p₁ := Syn.shift p; let k₁ := ztShift k
-      let B₁ := Syn.shift B; let P₁ := Syn.shift P; let Q₁ := Syn.shift Q
-      let Δ₁ := lt i P₁ :: Δ.map Fm.shift
-      have hPar₁ : Syn.shift (packAtLeastParam p k B Q) = packAtLeastParam p₁ k₁ B₁ Q₁ := by
-        simp only [packAtLeastParam, p₁, k₁, ztShift, B₁, Q₁, Syn.shift, subst_pairT]
-      rw [hPar₁]
-      refine (inst2_matAtLeastFailRowBody (Γ := Δ₁) p₁ k₁ B₁ Q₁ i).eqTrans ?_
-      refine sum_zero_of_bounded rowAtLeastFailBody (pairT i (packAtLeastParam p₁ k₁ B₁ Q₁)) Q₁ ?_
-      refine .allI (.impI ?_)
-      let j : PTm (n + 1 + 1) := var 0
-      let i₂ := Syn.shift i
-      let p₂ := Syn.shift p₁; let k₂ := ztShift k₁
-      let B₂ := Syn.shift B₁; let P₂ := Syn.shift P₁; let Q₂ := Syn.shift Q₁
-      let Δ₂ := lt j Q₂ :: Δ₁.map Fm.shift
-      have hPar₂ : Syn.shift (pairT i (packAtLeastParam p₁ k₁ B₁ Q₁)) =
-          pairT i₂ (packAtLeastParam p₂ k₂ B₂ Q₂) := by
-        simp only [packAtLeastParam, i₂, p₂, k₂, ztShift, B₂, Q₂, Syn.shift, subst_pairT]
-      rw [hPar₂]
-      have hi₂ : Δ₂ ⊢[PRAAx] lt i₂ P₂ := by
-        simpa only [Δ₂, i₂, P₂, Fm.shift, subst_lt, Syn.shift] using
-          (Prf.hyp0 : Δ₁ ⊢[PRAAx] lt i P₁).shift.wk
-      have hMat₂ : Δ₂ ⊢[PRAAx] matEntryAtLeast p₂ k₂ B₂ P₂ Q₂ := by
-        have htmp := (Prf.hyp0 : Δ ⊢[PRAAx] matEntryAtLeast p k B P Q).shift.wk
-          (ψ := lt i P₁) |>.shift.wk (ψ := lt j Q₂)
-        have heqM : (((matEntryAtLeast p k B P Q).shift).shift) =
-            matEntryAtLeast p₂ k₂ B₂ P₂ Q₂ := by
-          simp only [Fm.shift, subst_matEntryAtLeast]; rfl
-        exact heqM ▸ htmp
-      have hAtCell := matEntryAtLeast_elim hMat₂ hi₂ Prf.hyp0
-      exact (inst2_rowAtLeastFailBody (Γ := Δ₂) p₂ k₂ B₂ Q₂ i₂ j).eqTrans
-        ((atLeastFailBit_eq_zero_iff (Γ := Δ₂) p₂ k₂ (cell B₂ i₂ j)).iffMpr hAtCell)
-    exact sum_zero_of_bounded matAtLeastFailRowBody (packAtLeastParam p k B Q) P hAllRows
+  refine .andI ?_ ?_
+  · ipra_enter [h]
+    unfold matEntryAtLeast
+    ipra_enter [hi, hj] with [h] using [subst_matrixAtLeastFailCount, subst_atLeast, subst_cell]
+    ipra_scope [i, j] _ Δ shifting [p, B, Q]
+    let k' := ztShift (ztShift k)
+    have hRow := (inst2_matAtLeastFailRowBody (Γ := Δ) p' k' B' Q' i).eqSymm.eqTrans
+      (sum_zero_elim matAtLeastFailRowBody h hi)
+    have hCell := (inst2_rowAtLeastFailBody (Γ := Δ) p' k' B' Q' i j).eqSymm.eqTrans
+      (sum_zero_elim rowAtLeastFailBody hRow hj)
+    exact (atLeastFailBit_eq_zero_iff _ _ _).iffMp hCell
+  · ipra_enter [h]
+    unfold matrixAtLeastFailCount
+    ipra_sum_zero [hi] with [h] using [subst_matEntryAtLeast, subst_packAtLeastParam]
+    refine (inst2_matAtLeastFailRowBody _ _ _ _ _).eqTrans ?_
+    ipra_sum_zero [hj] with [h, hi] using [subst_matEntryAtLeast, subst_packAtLeastParam, subst_pairT]
+    exact (inst2_rowAtLeastFailBody _ _ _ _ _ _).eqTrans
+      ((atLeastFailBit_eq_zero_iff _ _ _).iffMpr (matEntryAtLeast_elim h hi hj))
 
 /-- **Primitive-Recursive Projector Denominator Test (`sections/rh_reference.tex` lines 66–73)**:
 `p^a · metricProjector H C N r` is `p`-integral **if and only if** the single primitive-recursive
@@ -1178,12 +679,8 @@ theorem metricProjector_denom_iff_failCount_zero (p H C N r a : PTm n)
       (matrixAtLeastFailCount p (value p (determinant G r))
         (scaleMat (ratio p a zero) (adjProjectorNum H C N r) N N) N N ≐ zero) := by
   intro G
-  let B := scaleMat (ratio p a zero) (adjProjectorNum H C N r) N N
-  have h1 := metricProjector_denom_iff_adjProjectorNum p H C N r a hp hdetG
-  have h2 := matrixAtLeastFailCount_eq_zero_iff (Γ := Γ) p (value p (determinant G r)) B N N
-  exact .andI
-    (.impI (h2.wk.iffMpr (h1.wk.iffMp Prf.hyp0)))
-    (.impI (h1.wk.iffMpr (h2.wk.iffMp Prf.hyp0)))
+  exact (metricProjector_denom_iff_adjProjectorNum p H C N r a hp hdetG).iffTrans
+    (matrixAtLeastFailCount_eq_zero_iff _ _ _ _ _).iffSymm
 
 /-- **Primitive-Recursive Scalar Line Projector Denominator Test (`sections/rh_reference.tex` lines 49 & 70)**:
 `p^a · lineProjector H u N` is `p`-integral **if and only if**
@@ -1195,12 +692,8 @@ theorem lineProjector_denom_iff_failCount_zero (p H u N a : PTm n)
       (integralRect p (scaleMat (ratio p a zero) (lineProjector H u N) N N) N N)
       (matrixAtLeastFailCount p (value p (quadForm H u N))
         (scaleMat (ratio p a zero) (lineRankOneNum H u N) N N) N N ≐ zero) := by
-  let B := scaleMat (ratio p a zero) (lineRankOneNum H u N) N N
-  have h1 := lineProjector_denom_iff_quadForm p H u N a hp hq
-  have h2 := matrixAtLeastFailCount_eq_zero_iff (Γ := Γ) p (value p (quadForm H u N)) B N N
-  exact .andI
-    (.impI (h2.wk.iffMpr (h1.wk.iffMp Prf.hyp0)))
-    (.impI (h1.wk.iffMpr (h2.wk.iffMp Prf.hyp0)))
+  exact (lineProjector_denom_iff_quadForm p H u N a hp hq).iffTrans
+    (matrixAtLeastFailCount_eq_zero_iff _ _ _ _ _).iffSymm
 
 /-- Combined single-twist failure count for the three simultaneous local twist properties
 of `sections/rh_reference.tex` lines 41–50 at a fixed prime `p`, subspace `(H, C, N, r, a_sub)`,
@@ -1236,22 +729,14 @@ theorem regularTwistFailureSum_eq_zero_certifies
       (atLeast p ⟨zero, e_tw⟩ R_tw ⋏
         (integralRect p (scaleMat (ratio p a_sub zero) (metricProjector H C N r) N N) N N ⋏
           integralRect p (scaleMat (ratio p a_line zero) (lineProjector H u N) N N) N N)) := by
-  let G := metricGram H C N r
-  have nonpos_eq_zero : ∀ {x y : PTm n}, (Γ ⊢[PRAAx] x + y ≐ zero) →
-      (Γ ⊢[PRAAx] x ≐ zero) ∧ (Γ ⊢[PRAAx] y ≐ zero) := by
-    intro x y hxy
-    have hxLe : Γ ⊢[PRAAx] le x zero :=
-      le_congr (.eqRefl x) hxy (le_add_right x y)
-    have hyLe : Γ ⊢[PRAAx] le y zero :=
-      le_congr (.eqRefl y) hxy (le_add_left y x)
-    exact ⟨eq_zero_of_le_zero hxLe, eq_zero_of_le_zero hyLe⟩
-  have sA := nonpos_eq_zero hZero
-  have s12 := nonpos_eq_zero sA.1
-  have s345 := nonpos_eq_zero sA.2
-  have s45 := nonpos_eq_zero s345.2
-  have hAtAux := ((atLeastFailBit_eq_zero_iff p (ZT.ofNat zero) N_aux).iffMp s12.1).impE hAuxNZ
+  have hAux := Common.add_eq_zero_left hZero
+  have hRest := Common.add_eq_zero_right hZero
+  have hProj := Common.add_eq_zero_right hRest
+  have hAtAux := ((atLeastFailBit_eq_zero_iff p (ZT.ofNat zero) N_aux).iffMp
+    (Common.add_eq_zero_left hAux)).impE hAuxNZ
   have hRecNZ := RationalDivision.reciprocal_nonzero N_aux hAuxNZ
-  have hAtRec := ((atLeastFailBit_eq_zero_iff p (ZT.ofNat zero) (reciprocal N_aux)).iffMp s12.2).impE hRecNZ
+  have hAtRec := ((atLeastFailBit_eq_zero_iff p (ZT.ofNat zero) (reciprocal N_aux)).iffMp
+    (Common.add_eq_zero_right hAux)).impE hRecNZ
   have hValRec := RationalPrimeValuationOrder.value_reciprocal p N_aux hp hAuxNZ
   have hValLe0 : Γ ⊢[PRAAx] zle (value p N_aux) (ZT.ofNat zero) := by
     have hNegGe0 : Γ ⊢[PRAAx] zle (ZT.ofNat zero) (- value p N_aux) :=
@@ -1259,9 +744,11 @@ theorem regularTwistFailureSum_eq_zero_certifies
     exact le_congr (add_comm zero (value p N_aux).pos) (add_comm (value p N_aux).neg zero) hNegGe0
   have hAuxVal0 : Γ ⊢[PRAAx] ZT.eq (value p N_aux) (ZT.ofNat zero) :=
     RationalPrimeValuationOrder.zle_antisymm hValLe0 hAtAux
-  have hRatio := (atLeastFailBit_eq_zero_iff p ⟨zero, e_tw⟩ R_tw).iffMp s345.1
-  have hSubProj := (metricProjector_denom_iff_failCount_zero p H C N r a_sub hp hdetG).iffMpr s45.1
-  have hLineProj := (lineProjector_denom_iff_failCount_zero p H u N a_line hp hq).iffMpr s45.2
+  have hRatio := (atLeastFailBit_eq_zero_iff p ⟨zero, e_tw⟩ R_tw).iffMp (Common.add_eq_zero_left hRest)
+  have hSubProj := (metricProjector_denom_iff_failCount_zero p H C N r a_sub hp hdetG).iffMpr
+    (Common.add_eq_zero_left hProj)
+  have hLineProj := (lineProjector_denom_iff_failCount_zero p H u N a_line hp hq).iffMpr
+    (Common.add_eq_zero_right hProj)
   exact .andI hAuxVal0 (.andI hRatio (.andI hSubProj hLineProj))
 
 /-- **Joint Bounded-Menu Regular-Twist Selection (`sections/rh_reference.tex` lines 40–50 & 72–73)**:

@@ -1,6 +1,7 @@
 import IPRADerivations.Core.IntegerBounds
 import IPRADerivations.Core.OffsetOrder
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalDefect
+import IPRADerivations.Analysis.LinearAlgebra.Local.RationalMatrixEntryBounds
 import IPRADerivations.Foundations.BoundedSyntaxInduction
 import IPRADerivations.Core.SumLemmas
 import IPRADerivations.Core.SumOrder
@@ -3901,6 +3902,17 @@ theorem integralRect_adjMat (p A m : PTm n) (hp : Γ ⊢[PRAAx] prime p)
       (integralRect_matMul p Rmat (scaleMat d (diagInvMat S m) m m) m m m hp hUR.andE₁ hScaledDiagInt)
       hUL.andE₁)
 
+open RationalProjectorDenominatorTest (matEntryAtLeast ztShift_value integralRect_iff_matEntryAtLeast
+  integralRect_scaleMat_iff_matEntryAtLeast)
+
+/-- Moving the determinant out of the adjugate gives a common denominator for the sandwich. -/
+theorem adjMat_sandwich (p X M Y P m Q : PTm n) :
+    Γ ⊢[PRAAx] matEq (matMul (matMul X (adjMat p M m) P m m) Y P m Q)
+      (scaleMat (determinant M m)
+        (matMul (matMul X (ratSmithInv p M m) P m m) Y P m Q) P Q) P Q :=
+  matEq_trans (matMul_congr_left Y P m Q (scaleMat_mul_left _ _ _ _ _ _))
+    (scaleMat_mul_right _ _ _ _ _ _)
+
 /-- Fraction-field sandwich integrality criterion (`rh_reference.tex` §66):
 `X · M⁻¹ · Y` (`P × Q`) is `p`-integral iff every entry of `X · adj(M) · Y` has valuation
 at least `v_p(det M)`. -/
@@ -3915,103 +3927,9 @@ theorem inv_sandwich_integral_iff (p X M Y P m Q : PTm n) (hp : Γ ⊢[PRAAx] pr
               (determinant (Syn.shift (Syn.shift M)) (Syn.shift (Syn.shift m))))
             (cell (Syn.shift (Syn.shift
               (matMul (matMul X (adjMat p M m) P m m) Y P m Q))) (var 1) (var 0))))) := by
-  let d := determinant M m
-  let W := matMul (matMul X (ratSmithInv p M m) P m m) Y P m Q
-  let A := matMul (matMul X (adjMat p M m) P m m) Y P m Q
-  have hA_eq : Γ ⊢[PRAAx] matEq A (scaleMat d W P Q) P Q :=
-    matEq_trans (matMul_congr_left Y P m Q (scaleMat_mul_left d X (ratSmithInv p M m) P m m))
-      (scaleMat_mul_right d (matMul X (ratSmithInv p M m) P m m) Y P m Q)
-  have hW_eq : Γ ⊢[PRAAx] matEq W (scaleMat (reciprocal d) A P Q) P Q :=
-    matEq_symm (matEq_trans (scaleMat_congr_matEq (rationalEq_refl _) hA_eq)
-      (matEq_trans (scaleMat_scaleMat (reciprocal d) d W P Q)
-        (matEq_trans (scaleMat_congr_matEq (rationalEq_of_eq (multiply_reciprocal_left d hdet))
-          (matEq_refl W P Q)) (scaleMat_one W P Q))))
-  refine .andI (.impI ?_) (.impI ?_)
-  · refine .allI (.impI (.allI (.impI ?_)))
-    let p₂ := Syn.shift (Syn.shift p); let d₂ := determinant (Syn.shift (Syn.shift M)) (Syn.shift (Syn.shift m))
-    let W₂ := Syn.shift (Syn.shift W); let A₂ := Syn.shift (Syn.shift A)
-    let P₂ := Syn.shift (Syn.shift P); let Q₂ := Syn.shift (Syn.shift Q)
-    let Δ := lt (var 0) Q₂ :: lt (var 1) P₂ :: (integralRect p W P Q :: Γ).map (Fm.shift ∘ Fm.shift)
-    have hp₂ : Δ ⊢[PRAAx] prime p₂ := by
-      simpa only [Δ, p₂, Fm.shift, List.map_cons, List.map_map, Function.comp_apply,
-        subst_prime, Syn.shift] using hp.shift.shift.wk.wk.wk
-    have hWInt₂ : Δ ⊢[PRAAx] integralRect p₂ W₂ P₂ Q₂ := by
-      simpa only [Δ, p₂, W₂, P₂, Q₂, Fm.shift, List.map_cons, List.map_map, Function.comp_apply,
-        subst_integralRect, Syn.shift] using (Prf.hyp0 : (integralRect p W P Q :: Γ) ⊢[PRAAx] _).shift.shift.wk.wk
-    have hW0 := atLeast_zero_of_integral hp₂ (integralRect_at hWInt₂ Prf.hyp1 Prf.hyp0)
-    have hdAt : Δ ⊢[PRAAx] atLeast p₂ (value p₂ d₂) d₂ := .impI (zle_refl _)
-    have hmul := atLeast_congr_bound
-      (ZT.derive (by simp only [ZT.toZ_add, ZT.toZ_ofNat, LeanProofs.IPRA.Q.mk_zero, map_zero, _root_.add_zero]) :
-        Δ ⊢[PRAAx] ZT.eq (value p₂ d₂) (value p₂ d₂ + ZT.ofNat zero))
-      (atLeast_multiply hp₂ hdAt hW0)
-    have hA_eq₂ : Δ ⊢[PRAAx] matEq A₂ (scaleMat d₂ W₂ P₂ Q₂) P₂ Q₂ := by
-      simpa only [Δ, A₂, d₂, W₂, P₂, Q₂, d, Fm.shift, List.map_cons, List.map_map,
-        Function.comp_apply, subst_matEq, subst_scaleMat, subst_determinant, Syn.shift] using
-        hA_eq.shift.shift.wk.wk.wk
-    have hCellEq := rationalEq_trans (matEq_at hA_eq₂ Prf.hyp1 Prf.hyp0)
-      (rationalEq_of_eq (scaleMat_at d₂ W₂ P₂ Q₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0))
-    have hres : Δ ⊢[PRAAx] atLeast p₂ (value p₂ d₂) (cell A₂ (var 1) (var 0)) :=
-      floor_of_equal p₂ (cell A₂ (var 1) (var 0)) (multiply d₂ (cell W₂ (var 1) (var 0)))
-        (value p₂ d₂) hp₂ hCellEq hmul
-    simpa only [Δ, p₂, d₂, A₂, P₂, Q₂, W, A, Fm.shift, List.map_cons, List.map_map,
-      Function.comp_apply, subst_lt, Syn.subst_var, subst_succ_eq_shift, fin_succ_zero] using hres
-  · refine integralRect_intro p W P Q ?_
-    let p₂ := Syn.shift (Syn.shift p); let X₂ := Syn.shift (Syn.shift X)
-    let M₂ := Syn.shift (Syn.shift M); let Y₂ := Syn.shift (Syn.shift Y)
-    let P₂ := Syn.shift (Syn.shift P); let m₂ := Syn.shift (Syn.shift m); let Q₂ := Syn.shift (Syn.shift Q)
-    let d₂ := determinant M₂ m₂; let W₂ := Syn.shift (Syn.shift W); let A₂ := Syn.shift (Syn.shift A)
-    let H : Fm PTm n := .all (lt (var 0) (Syn.shift P) ⟶
-      .all (lt (var 0) (Syn.shift (Syn.shift Q)) ⟶
-        atLeast (Syn.shift (Syn.shift p))
-          (value (Syn.shift (Syn.shift p)) (determinant (Syn.shift (Syn.shift M)) (Syn.shift (Syn.shift m))))
-          (cell (Syn.shift (Syn.shift A)) (var 1) (var 0))))
-    let Δ := lt (var 0) Q₂ :: lt (var 1) P₂ :: (H :: Γ).map (Fm.shift ∘ Fm.shift)
-    have hp₂ : Δ ⊢[PRAAx] prime p₂ := by
-      simpa only [Δ, p₂, Fm.shift, List.map_cons, List.map_map, Function.comp_apply,
-        subst_prime, Syn.shift] using hp.shift.shift.wk.wk.wk
-    have hdet₂ : Δ ⊢[PRAAx] nonzero d₂ := by
-      simpa only [Δ, d₂, d, M₂, m₂, Fm.shift, List.map_cons, List.map_map, Function.comp_apply,
-        subst_nonzero, subst_determinant, Syn.shift] using hdet.shift.shift.wk.wk.wk
-    have hH₂ : Δ ⊢[PRAAx]
-        .all (lt (var 0) (Syn.shift P₂) ⟶
-          .all (lt (var 0) (Syn.shift (Syn.shift Q₂)) ⟶
-            atLeast (Syn.shift (Syn.shift p₂))
-              (value (Syn.shift (Syn.shift p₂)) (determinant (Syn.shift (Syn.shift M₂)) (Syn.shift (Syn.shift m₂))))
-              (cell (Syn.shift (Syn.shift A₂)) (var 1) (var 0)))) := by
-      simpa only [Δ, H, p₂, M₂, m₂, A₂, P₂, Q₂, Fm.shift, List.map_cons, List.map_map,
-        Function.comp_apply, Fm.subst_all, Fm.subst_imp, subst_lt, subst_atLeast, subst_value,
-        subst_determinant, subst_cell, Syn.subst_var, Syn.up_zero,
-        RationalMatrixAlgebra.subst_up_shift, up2_one, subst_succ_eq_shift] using
-        (Prf.hyp0 : (H :: Γ) ⊢[PRAAx] H).shift.shift.wk.wk
-    have h1 : Δ ⊢[PRAAx] lt (var 1) P₂ ⟶
-        .all (lt (var 0) (Syn.shift Q₂) ⟶
-          atLeast (Syn.shift p₂) (value (Syn.shift p₂) (determinant (Syn.shift M₂) (Syn.shift m₂)))
-            (cell (Syn.shift A₂) (Syn.shift (var 1)) (var 0))) := by
-      simpa only [Fm.subst_imp, Fm.subst_all, subst_lt, subst_atLeast, subst_value, subst_determinant,
-        subst_cell, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift, Syn.up_zero,
-        RationalMatrixAlgebra.subst_up_shift, up_inst_zero, up_inst_one, subst_succ_eq_shift] using
-        hH₂.allE (var 1)
-    have h2 : Δ ⊢[PRAAx] lt (var 0) Q₂ ⟶
-        atLeast p₂ (value p₂ d₂) (cell A₂ (var 1) (var 0)) := by
-      simpa only [d₂, Fm.subst_imp, subst_lt, subst_atLeast, subst_value, subst_determinant,
-        subst_cell, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using
-        (Prf.impE h1 Prf.hyp1).allE (var 0)
-    have hAat := Prf.impE h2 Prf.hyp0
-    have hdiv := integral_divide_of_le hp₂ hdet₂ hAat
-    have hW_eq₂ : Δ ⊢[PRAAx] matEq W₂ (scaleMat (reciprocal d₂) A₂ P₂ Q₂) P₂ Q₂ := by
-      simpa only [Δ, W₂, d₂, M₂, m₂, A₂, P₂, Q₂, d, Fm.shift, List.map_cons, List.map_map,
-        Function.comp_apply, subst_matEq, subst_scaleMat, subst_reciprocal, subst_determinant,
-        Syn.shift] using hW_eq.shift.shift.wk.wk.wk
-    have hCellEq := rationalEq_trans (matEq_at hW_eq₂ Prf.hyp1 Prf.hyp0)
-      (rationalEq_of_eq ((scaleMat_at (reciprocal d₂) A₂ P₂ Q₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0).eqTrans
-        (multiply_commutative (reciprocal d₂) (cell A₂ (var 1) (var 0)))))
-    have hwf := wellFormedRect_at
-      (wellFormedRect_matMul (Γ := Δ) (matMul X₂ (ratSmithInv p₂ M₂ m₂) P₂ m₂ m₂) Y₂ P₂ m₂ Q₂)
-      Prf.hyp1 Prf.hyp0
-    have hint := integral_of_rationalEq hp₂ (by
-      simpa only [W₂, W, X₂, M₂, Y₂, P₂, m₂, Q₂, p₂, Syn.shift, subst_matMul,
-        subst_ratSmithInv] using hwf) hCellEq hdiv
-    exact hint
+  have h := integralRect_iff_matEntryAtLeast hp hdet (wellFormedRect_matMul _ _ _ _ _)
+    (adjMat_sandwich p X M Y P m Q)
+  simpa only [matEntryAtLeast, ztShift_value, Syn.shift, subst_determinant] using h
 
 /-- Scaled sandwich integrality criterion (`rh_reference.tex` §66):
 `s · (X · M⁻¹ · Y)` (`P × Q`) is `p`-integral iff every entry of `s · (X · adj(M) · Y)` has
@@ -4028,105 +3946,8 @@ theorem scaled_inv_sandwich_integral_iff (p s X M Y P m Q : PTm n) (hp : Γ ⊢[
             (cell (Syn.shift (Syn.shift
               (scaleMat s (matMul (matMul X (adjMat p M m) P m m) Y P m Q) P Q)))
               (var 1) (var 0))))) := by
-  let Inv := ratSmithInv p M m
-  let Adj := adjMat p M m
-  let W := matMul (matMul X Inv P m m) Y P m Q
-  let Ws := matMul (matMul (scaleMat s X P m) Inv P m m) Y P m Q
-  let A := matMul (matMul X Adj P m m) Y P m Q
-  let As := matMul (matMul (scaleMat s X P m) Adj P m m) Y P m Q
-  have hW_eq : Γ ⊢[PRAAx] matEq (scaleMat s W P Q) Ws P Q :=
-    matEq_symm (matEq_trans (matMul_congr_left Y P m Q (scaleMat_mul_right s X Inv P m m))
-      (scaleMat_mul_right s (matMul X Inv P m m) Y P m Q))
-  have hA_eq : Γ ⊢[PRAAx] matEq (scaleMat s A P Q) As P Q :=
-    matEq_symm (matEq_trans (matMul_congr_left Y P m Q (scaleMat_mul_right s X Adj P m m))
-      (scaleMat_mul_right s (matMul X Adj P m m) Y P m Q))
-  have hBase := inv_sandwich_integral_iff p (scaleMat s X P m) M Y P m Q hp hdet
-  refine .andI (.impI ?_) (.impI ?_)
-  · have hWsInt : (integralRect p (scaleMat s W P Q) P Q :: Γ) ⊢[PRAAx] integralRect p Ws P Q :=
-      integralRect_congr_matEq p Ws (scaleMat s W P Q) P Q hp.wk
-        (wellFormedRect_matMul (matMul (scaleMat s X P m) Inv P m m) Y P m Q)
-        (matEq_symm hW_eq.wk) Prf.hyp0
-    have hAll := hBase.wk.iffMp hWsInt
-    refine .allI (.impI (.allI (.impI ?_)))
-    let p₂ := Syn.shift (Syn.shift p); let M₂ := Syn.shift (Syn.shift M); let m₂ := Syn.shift (Syn.shift m)
-    let P₂ := Syn.shift (Syn.shift P); let Q₂ := Syn.shift (Syn.shift Q)
-    let s₂ := Syn.shift (Syn.shift s); let A₂ := Syn.shift (Syn.shift A); let As₂ := Syn.shift (Syn.shift As)
-    let Δ := lt (var 0) Q₂ :: lt (var 1) P₂ ::
-      (integralRect p (scaleMat s W P Q) P Q :: Γ).map (Fm.shift ∘ Fm.shift)
-    have hp₂ : Δ ⊢[PRAAx] prime p₂ := by
-      simpa only [Δ, p₂, Fm.shift, List.map_cons, List.map_map, Function.comp_apply,
-        subst_prime, Syn.shift] using hp.shift.shift.wk.wk.wk
-    have h1 : Δ ⊢[PRAAx] lt (var 1) P₂ ⟶
-        .all (lt (var 0) (Syn.shift Q₂) ⟶
-          atLeast (Syn.shift p₂) (value (Syn.shift p₂) (determinant (Syn.shift M₂) (Syn.shift m₂)))
-            (cell (Syn.shift As₂) (Syn.shift (var 1)) (var 0))) := by
-      simpa only [Δ, p₂, M₂, m₂, P₂, Q₂, As₂, As, Fm.shift, List.map_cons, List.map_map,
-        Function.comp_apply, Fm.subst_imp, Fm.subst_all, subst_lt, subst_atLeast, subst_value,
-        subst_determinant, subst_cell, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift,
-        Syn.up_zero, RationalMatrixAlgebra.subst_up_shift, up_inst_zero, up_inst_one, up2_one,
-        subst_succ_eq_shift] using hAll.shift.shift.wk.wk.allE (var 1)
-    have h2 : Δ ⊢[PRAAx] lt (var 0) Q₂ ⟶
-        atLeast p₂ (value p₂ (determinant M₂ m₂)) (cell As₂ (var 1) (var 0)) := by
-      simpa only [Fm.subst_imp, subst_lt, subst_atLeast, subst_value, subst_determinant,
-        subst_cell, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using
-        (Prf.impE h1 Prf.hyp1).allE (var 0)
-    have hAsAt := Prf.impE h2 Prf.hyp0
-    have hA_eq₂ : Δ ⊢[PRAAx] matEq (scaleMat s₂ A₂ P₂ Q₂) As₂ P₂ Q₂ := by
-      simpa only [Δ, s₂, A₂, As₂, P₂, Q₂, Fm.shift, List.map_cons, List.map_map,
-        Function.comp_apply, subst_matEq, subst_scaleMat, Syn.shift] using hA_eq.shift.shift.wk.wk.wk
-    have hscEq : Syn.shift (Syn.shift (scaleMat s A P Q)) = scaleMat s₂ A₂ P₂ Q₂ := by
-      simp only [s₂, A₂, P₂, Q₂, Syn.shift, subst_scaleMat]
-    have res : Δ ⊢[PRAAx] atLeast p₂ (value p₂ (determinant M₂ m₂)) (cell (scaleMat s₂ A₂ P₂ Q₂) (var 1) (var 0)) :=
-      floor_of_equal p₂ _ _ (value p₂ (determinant M₂ m₂)) hp₂
-        (matEq_at hA_eq₂ Prf.hyp1 Prf.hyp0) hAsAt
-    rw [← hscEq] at res
-    simpa only [Δ, p₂, M₂, m₂, P₂, Q₂, W, Fm.shift, List.map_cons, List.map_map,
-      Function.comp_apply, subst_lt, Syn.subst_var, subst_succ_eq_shift, fin_succ_zero] using res
-  · let H : Fm PTm n := .all (lt (var 0) (Syn.shift P) ⟶
-      .all (lt (var 0) (Syn.shift (Syn.shift Q)) ⟶
-        atLeast (Syn.shift (Syn.shift p))
-          (value (Syn.shift (Syn.shift p)) (determinant (Syn.shift (Syn.shift M)) (Syn.shift (Syn.shift m))))
-          (cell (Syn.shift (Syn.shift (scaleMat s A P Q))) (var 1) (var 0))))
-    have hAllAs : (H :: Γ) ⊢[PRAAx] .all (lt (var 0) (Syn.shift P) ⟶
-        .all (lt (var 0) (Syn.shift (Syn.shift Q)) ⟶
-          atLeast (Syn.shift (Syn.shift p))
-            (value (Syn.shift (Syn.shift p)) (determinant (Syn.shift (Syn.shift M)) (Syn.shift (Syn.shift m))))
-            (cell (Syn.shift (Syn.shift As)) (var 1) (var 0)))) := by
-      refine .allI (.impI (.allI (.impI ?_)))
-      let p₂ := Syn.shift (Syn.shift p); let M₂ := Syn.shift (Syn.shift M); let m₂ := Syn.shift (Syn.shift m)
-      let P₂ := Syn.shift (Syn.shift P); let Q₂ := Syn.shift (Syn.shift Q)
-      let s₂ := Syn.shift (Syn.shift s); let A₂ := Syn.shift (Syn.shift A); let As₂ := Syn.shift (Syn.shift As)
-      let Δ := lt (var 0) Q₂ :: lt (var 1) P₂ :: (H :: Γ).map (Fm.shift ∘ Fm.shift)
-      have hp₂ : Δ ⊢[PRAAx] prime p₂ := by
-        simpa only [Δ, p₂, Fm.shift, List.map_cons, List.map_map, Function.comp_apply,
-          subst_prime, Syn.shift] using hp.shift.shift.wk.wk.wk
-      have h1 : Δ ⊢[PRAAx] lt (var 1) P₂ ⟶
-          .all (lt (var 0) (Syn.shift Q₂) ⟶
-            atLeast (Syn.shift p₂) (value (Syn.shift p₂) (determinant (Syn.shift M₂) (Syn.shift m₂)))
-              (cell (Syn.shift (scaleMat s₂ A₂ P₂ Q₂)) (Syn.shift (var 1)) (var 0))) := by
-        simpa only [Δ, H, p₂, M₂, m₂, P₂, Q₂, s₂, A₂, Fm.shift, List.map_cons, List.map_map,
-          Function.comp_apply, Fm.subst_imp, Fm.subst_all, subst_lt, subst_atLeast, subst_value,
-          subst_determinant, subst_cell, subst_scaleMat, Syn.subst_var, Syn.inst_zero,
-          Syn.subst_inst_shift, Syn.up_zero, RationalMatrixAlgebra.subst_up_shift, up_inst_zero,
-          up_inst_one, up2_one, subst_succ_eq_shift] using
-          (Prf.hyp0 : (H :: Γ) ⊢[PRAAx] H).shift.shift.wk.wk.allE (var 1)
-      have h2 : Δ ⊢[PRAAx] lt (var 0) Q₂ ⟶
-          atLeast p₂ (value p₂ (determinant M₂ m₂)) (cell (scaleMat s₂ A₂ P₂ Q₂) (var 1) (var 0)) := by
-        simpa only [Fm.subst_imp, subst_lt, subst_atLeast, subst_value, subst_determinant,
-          subst_cell, subst_scaleMat, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using
-          (Prf.impE h1 Prf.hyp1).allE (var 0)
-      have hScAt := Prf.impE h2 Prf.hyp0
-      have hA_eq₂ : Δ ⊢[PRAAx] matEq (scaleMat s₂ A₂ P₂ Q₂) As₂ P₂ Q₂ := by
-        simpa only [Δ, s₂, A₂, As₂, P₂, Q₂, Fm.shift, List.map_cons, List.map_map,
-          Function.comp_apply, subst_matEq, subst_scaleMat, Syn.shift] using hA_eq.shift.shift.wk.wk.wk
-      have res : Δ ⊢[PRAAx] atLeast p₂ (value p₂ (determinant M₂ m₂)) (cell As₂ (var 1) (var 0)) :=
-        floor_of_equal p₂ _ _ (value p₂ (determinant M₂ m₂)) hp₂
-          (rationalEq_symm (matEq_at hA_eq₂ Prf.hyp1 Prf.hyp0)) hScAt
-      simpa only [Δ, p₂, M₂, m₂, P₂, Q₂, As₂, As, Fm.shift, List.map_cons, List.map_map,
-        Function.comp_apply, subst_lt, Syn.subst_var, subst_succ_eq_shift, fin_succ_zero] using res
-    have hWsInt := hBase.wk.iffMpr hAllAs
-    exact integralRect_congr_matEq p (scaleMat s W P Q) Ws P Q hp.wk
-      (wellFormedRect_scaleMat s W P Q) hW_eq.wk hWsInt
+  have h := integralRect_scaleMat_iff_matEntryAtLeast s hp hdet (adjMat_sandwich p X M Y P m Q)
+  simpa only [matEntryAtLeast, ztShift_value, Syn.shift, subst_determinant] using h
 
 /-- Fraction-field orthogonal/Hermitian projection `P_C = C · (Cᵀ H C)⁻¹ · Cᵀ H` onto `C` (`N × m`)
 with respect to pairing `H` (`N × N`) (`rh_reference.tex` §66). -/
@@ -4231,6 +4052,7 @@ theorem symmProj_den_iff_adj_div (p C H N m a : PTm n) (hp : Γ ⊢[PRAAx] prime
 #print axioms adjMat_mul_right
 #print axioms adjMat_mul_left
 #print axioms integralRect_adjMat
+#print axioms adjMat_sandwich
 #print axioms inv_sandwich_integral_iff
 #print axioms scaled_inv_sandwich_integral_iff
 #print axioms subst_symmProj
