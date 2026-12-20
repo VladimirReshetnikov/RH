@@ -20,6 +20,9 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 theorem le_of_eq {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) : Γ ⊢[PRAAx] le a b :=
   le_congr h.eqSymm (.eqRefl b) (le_refl b)
 
+theorem zero_lt_one : Γ ⊢[PRAAx] lt (zero : PTm n) (succ zero) :=
+  le_refl (succ zero)
+
 /-- The only natural index below one is zero. -/
 theorem eq_zero_of_lt_one {a : PTm n} (h : Γ ⊢[PRAAx] lt a (succ zero)) :
     Γ ⊢[PRAAx] a ≐ zero :=
@@ -58,6 +61,7 @@ theorem mul_add_le_mul_of_lt {r u h : PTm n} (hr : Γ ⊢[PRAAx] lt r u) :
 
 #print axioms le_of_eq
 #print axioms mul_add_le_mul_of_lt
+#print axioms zero_lt_one
 #print axioms eq_zero_of_lt_one
 #print axioms lt_trans
 #print axioms lt_add_right
