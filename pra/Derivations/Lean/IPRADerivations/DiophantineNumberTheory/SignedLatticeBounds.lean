@@ -1,17 +1,16 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumJacobiSigmaParityInverse
+import IPRADerivations.DiophantineNumberTheory.SignedLatticeParity
+import IPRADerivations.Foundations.GapDecision
 
-/-! A square in the original signed indices lies inside the parity square. The inverse map sends this square into a square of twice the radius plus one. -/
+/-! # Bounds for squares under the two lattice parametrizations -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 180000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalVacuumJacobiSigmaParityBounds
+namespace LeanProofs.IPRA.DiophantineNumberTheory.SignedLatticeBounds
 
 open_ipra
-open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_ofNat zabs_tri zabs_neg zabs_scale zabs_congr)
-open TerminalVacuumJacobiSigmaParityIndex (column)
-open TerminalVacuumJacobiSigmaParityInverse (first second cover comesFrom)
+open SignedLatticeParity (column first second cover comesFrom)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -24,17 +23,16 @@ theorem minus (x y : ZT n) : Γ ⊢[PRAAx] le (zabs (x-y)) (zabs x+zabs y) :=
   le_congr (.eqRefl _) (congrAdd (.eqRefl _) (zabs_neg y)) (plus x (-y))
 
 theorem add_both {x y a b : PTm n} (h : Γ ⊢[PRAAx] le x a) (k : Γ ⊢[PRAAx] le y b) :
-    Γ ⊢[PRAAx] le (x+y) (a+b) := le_trans (add_le_add_right _ h) (add_le_add_left _ k)
+    Γ ⊢[PRAAx] le (x+y) (a+b) := Common.add_le_add h k
 
 private theorem half (L : PTm n) (z w : ZT n)
     (hw : Γ ⊢[PRAAx] le (zabs w) (L+L+one))
     (e : Γ ⊢[PRAAx] ZT.eq (ZT.ofNat two*z) w) :
     Γ ⊢[PRAAx] le (zabs z) L := by
   have h := le_congr ((zabs_congr (ZT.toZ_eq e).symm).eqTrans (zabs_scale _ _)) (.eqRefl _) hw
-  refine .orE (lt_or_le L (zabs z)) ?_ Prf.hyp0
-  ipra_branch bad with [h]
-  have impossible : lt L (zabs z) :: Γ ⊢[PRAAx] lt zero zero := by ipra_le sl h + 2*sl bad
-  exact lt_irrefl zero _ impossible
+  apply Order.le_of_lt_succ
+  apply Order.lt_of_mul_lt_mul_left (c := two)
+  ipra_le sl h
 
 private theorem branch (odd : Bool) (L : PTm n) (i j x y : ZT n)
     (hi : Γ ⊢[PRAAx] le (zabs i) L) (hj : Γ ⊢[PRAAx] le (zabs j) L)
@@ -46,10 +44,10 @@ private theorem branch (odd : Bool) (L : PTm n) (i j x y : ZT n)
   have q := ZT.toZ_eq h.andE₂
   have hu : Γ ⊢[PRAAx] le (zabs u) one := le_congr (zabs_ofNat one).eqSymm (.eqRefl _) (le_refl one)
   cases odd
-  · simp only [column,Bool.false_eq_true,if_false] at q
+  · simp only [column,Bool.false_eq_true,ite_false] at q
     exact .andI (half L x (i+j+u) (le_trans (plus _ _) (add_both a hu)) (by ipra_lc -e-q))
       (half L y (i-j-u) (le_trans (minus _ _) (add_both b hu)) (by ipra_lc -e+q))
-  · simp only [column,if_true] at q
+  · simp only [column,ite_true] at q
     exact .andI (half L x (i+j) (le_trans a (le_add_right _ _)) (by ipra_lc -e-q))
       (half L y (i-j) (le_trans b (le_add_right _ _)) (by ipra_lc -e+q))
 
@@ -83,4 +81,8 @@ theorem outside (L : PTm n) (i j : ZT n)
 #print axioms inside
 #print axioms outside
 
+end LeanProofs.IPRA.DiophantineNumberTheory.SignedLatticeBounds
+
+namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalVacuumJacobiSigmaParityBounds
+export LeanProofs.IPRA.DiophantineNumberTheory.SignedLatticeBounds (plus minus add_both inside outside)
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalVacuumJacobiSigmaParityBounds

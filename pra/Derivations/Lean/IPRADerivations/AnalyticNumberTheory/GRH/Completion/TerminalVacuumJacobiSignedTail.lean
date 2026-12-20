@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumJacobiCentreShiftBound
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumJacobiSignedInterval
+import IPRADerivations.DiophantineNumberTheory.SignedQuotientDisplacement
 
 /-! The fixed-address window changes by the same two-tail allowance
 at an upward or downward cut, with exact agreement inside an interval. -/

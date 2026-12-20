@@ -3,7 +3,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumJacobiC
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumJacobiGeometricWindow
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumJacobiComplexWindow
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumJacobiCentreShiftBound
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumJacobiQuotientInterval
+import IPRADerivations.DiophantineNumberTheory.SignedQuotientInterval
 
 /-! The signed complex Taylor error sums over the original fixed
 addresses while the new point lies at any of the three centers. -/

@@ -3,7 +3,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumJacobiC
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumJacobiGeometricWindow
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumJacobiComplexWindow
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumJacobiCentreShiftBound
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumJacobiQuotientInterval
+import IPRADerivations.DiophantineNumberTheory.SignedQuotientInterval
 
 /-! Sum the fixed-address Taylor error and pay the exact recentering
 terms from the actual high-frequency samples. -/

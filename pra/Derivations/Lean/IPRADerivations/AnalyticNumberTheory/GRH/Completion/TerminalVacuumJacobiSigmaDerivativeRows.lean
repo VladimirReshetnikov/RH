@@ -2,6 +2,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumJacobiD
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumJacobiSigmaRadialFactor
 import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierDriftFactorization
 import IPRADerivations.Core.AlgebraTactics
+import IPRADerivations.DiophantineNumberTheory.SignedQuotients
 
 /-! Read the two literal holomorphic derivative rows at the real
 half-period into one radial Gaussian with a common damping offset.
@@ -14,8 +15,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalVacuumJacobiSigmaDeri
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.DiophantineNumberTheory.MinkowskiCenters (integer_cancel)
-open LeanProofs.IPRA.DiophantineNumberTheory.SignedEuclidean (euclidean quotient remainder)
+open LeanProofs.IPRA.DiophantineNumberTheory.SignedQuotients (ofNat_lt)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_congr zabs_neg zabs_ofNat)
 open GaussianEulerDecayMesh (observation subst_observation observation_rescale)
 open GaussianRationalHorner (qmul)
@@ -33,24 +33,18 @@ open TerminalVacuumJacobiNativeSlope (slope_read)
 open TerminalVacuumJacobiOrigin (odd time timeDenominator)
 open TerminalVacuumJacobiSignedPhaseLinear (signed)
 open TerminalVacuumJacobiSummand (halfIndex wave)
-open TerminalVacuumSignedPhaseAdd (remainder_nat)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "Z0" => ZT.ofNat zero
 local notation "Z1" => ZT.ofNat one
 
-private theorem centre_zero : Γ ⊢[PRAAx] ZT.eq (quotient Z0 (two : PTm n)) Z0 := by
-  have balance := (euclidean Z0 two (Common.one_le_two (Γ := Γ))).andE₁
-  have digit := (remainder_nat two zero (Common.one_le_two (Γ := Γ))).eqTrans (rem_zero two)
-  apply integer_cancel two _ _ Common.one_le_two
-  ipra_lc -ZT.toZ_eq balance-natEq digit
-
 theorem frequency (back : Bool) (j : PTm n) :
     Γ ⊢[PRAAx] ZT.eq (halfIndex (mode back two Z0 j)) (signed back (odd j)) := by
   apply ZT.derive
-  have h := ZT.toZ_eq (centre_zero (Γ := Γ))
+  have h := ZT.toZ_eq (ofNat_lt (N := two) (r := zero) (Γ := Γ)
+    Common.one_le_two Common.one_le_two).andE₁
   cases back <;>
-    simp only [halfIndex,mode,stepIndex,signed,odd,Bool.false_eq_true,if_false,if_true,
+    simp only [halfIndex,mode,stepIndex,signed,odd,Bool.false_eq_true,ite_false,ite_true,
       ZT.toZ_add,ZT.toZ_mul,ZT.toZ_ofNat,ZT.toZ_neg,h] <;>
     ipra_simps <;> ring
 
@@ -61,7 +55,7 @@ private theorem wave_size (back : Bool) (j : PTm n) :
     have h := ZT.toZ_eq (frequency (Γ := Γ) back j)
     cases back <;>
       simp only [wave,ZT.toZ_add,ZT.toZ_mul,ZT.toZ_ofNat,h,signed,
-        Bool.false_eq_true,if_false,if_true,ZT.toZ_neg] <;> ipra_simps <;> ring
+        Bool.false_eq_true,ite_false,ite_true,ZT.toZ_neg] <;> ipra_simps <;> ring
   have read := zabs_congr (ZT.toZ_eq size)
   cases back
   · exact read.eqTrans (zabs_ofNat _)

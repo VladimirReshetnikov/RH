@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumJacobiNormalizedComplexWindow
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumJacobiQuotientInterval
+import IPRADerivations.DiophantineNumberTheory.SignedQuotientInterval
 
 /-! The literal complex difference quotient uses the same finite
 origin-normalized Jacobi derivative throughout the quotient interval. -/

@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **235 Lean modules** deriving elementary, algebraic, and Diophantine number theory theorems in `Prf PRAAx` from the packets in [`pra/docs/proofs/diophantine-number-theory/`](../../../../docs/proofs/diophantine-number-theory/README.md).
+This directory contains **241 Lean modules** deriving elementary, algebraic, and Diophantine number theory theorems in `Prf PRAAx` from the packets in [`pra/docs/proofs/diophantine-number-theory/`](../../../../docs/proofs/diophantine-number-theory/README.md).
 
 ## Signed division
 
@@ -10,6 +10,12 @@ This directory contains **235 Lean modules** deriving elementary, algebraic, and
 [Uniqueness](SignedQuotients.lean) determines both from any valid decomposition and gives the quotient
 after adding a multiple of the divisor. [Integer offsets](SignedQuotientOffsets.lean) use this
 translation law to enumerate indices on either side of the center.
+
+[Short forward steps](SignedQuotientInterval.lean) keep the quotient fixed or increase it by one.
+The [reflection law](SignedQuotientReflection.lean) and [signed displacement bound](SignedQuotientDisplacement.lean)
+also handle backward steps. [Lattice parity](SignedLatticeParity.lean) gives two coordinate maps with
+a common inverse. [Bounds in both directions](SignedLatticeBounds.lean) give [covering squares](SignedLatticeCoverage.lean)
+for every pair of directions.
 
 ## Signed divisibility
 

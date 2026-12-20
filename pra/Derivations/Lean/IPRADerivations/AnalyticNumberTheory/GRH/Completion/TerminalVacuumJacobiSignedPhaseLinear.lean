@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumJacobiPhaseLinear
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumSignedPhaseAdd
 import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.RootConjugateComplement
+import IPRADerivations.Foundations.SignedMagnitude
 
 /-! Both signs of the actual wrapped Jacobi increment use the same
 local pi normalization. Signed subtraction at zero remains a literal
@@ -28,7 +29,7 @@ open TwistThetaGaussianSchedule (pi_guard)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def signed (negative : Bool) (g : PTm n) : ZT n := if negative then -ZT.ofNat g else ZT.ofNat g
+export LeanProofs.IPRA.Foundations.SignedMagnitude (signed)
 
 def budget (x : PTm n) := TerminalVacuumJacobiPhaseLinear.budget x+conjugateBudget
 

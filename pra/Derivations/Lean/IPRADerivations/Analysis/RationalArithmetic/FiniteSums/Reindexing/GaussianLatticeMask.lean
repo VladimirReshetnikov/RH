@@ -1,22 +1,20 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumJacobiSigmaParityRadius
+import IPRADerivations.DiophantineNumberTheory.SignedLatticeCoverage
+import IPRADerivations.Analysis.Polynomials.Horner.GaussianRationalHorner
 
-/-! A computable mask for the parity rectangle viewed on the two original signed Jacobi indices. -/
+/-! # Masking Gaussian rationals outside a square of lattice coordinates -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 125000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalVacuumJacobiSigmaParityMask
+namespace LeanProofs.IPRA.Analysis.GaussianLatticeMask
 
 open_ipra
-open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.DiophantineNumberTheory.SignedEuclidean (quotient subst_quotient subst_remainder)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_ofNat zabs_tri zabs_neg zabs_scale zabs_congr subst_zabs)
-open TerminalVacuumJacobiIndex (mode stepIndex subst_mode)
-open TerminalVacuumJacobiSigmaParityInverse (first second)
-open TerminalVacuumJacobiSigmaParityBounds (plus add_both inside outside)
+open LeanProofs.IPRA.DiophantineNumberTheory.SignedQuotientOffsets (mode)
+open LeanProofs.IPRA.DiophantineNumberTheory.SignedLatticeParity (first second)
+open LeanProofs.IPRA.DiophantineNumberTheory.SignedLatticeCoverage (inBox subst_first subst_second width support)
+open LeanProofs.IPRA.Foundations.GapDecision (zabs subst_zabs)
 open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
 open GaussianRationalHorner (qzero)
-open TerminalVacuumJacobiSigmaParityRadius (inBox subst_first subst_second radius width core support)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -27,7 +25,12 @@ def mask (L : PTm n) (i j : ZT n) (z : PTm n) :=
   let u := sg (excess L i j)
   monus one u*z + u*qzero
 
-ipra_subst excess [subst_zabs,subst_first,subst_second]
+@[simp] theorem subst_excess {m : ℕ} (σ : Fin n → PTm m) (L : PTm n) (i j : ZT n) :
+    Syn.subst σ (excess L i j) = excess (Syn.subst σ L) (i.subst σ) (j.subst σ) := by
+  unfold excess
+  rw [PTm.subst_add]
+  simp only [PTm.subst_monus, subst_zabs, subst_first, subst_second]
+
 ipra_subst mask [sg, GaussianRationalHorner.subst_qzero]
 
 theorem fits (L : PTm n) (i j : ZT n) (h : Γ ⊢[PRAAx] inBox L i j) :
@@ -36,10 +39,8 @@ theorem fits (L : PTm n) (i j : ZT n) (h : Γ ⊢[PRAAx] inBox L i j) :
 
 theorem fits_of_zero (L : PTm n) (i j : ZT n) (h : Γ ⊢[PRAAx] excess L i j ≐ zero) :
     Γ ⊢[PRAAx] inBox L i j := by
-  let x := monus (zabs (first i j)) L
-  let y := monus (zabs (second i j)) L
-  exact .andI (le_antisymm (le_congr (.eqRefl _) h (le_add_right x y)) (zero_le _))
-    (le_antisymm (le_congr (.eqRefl _) h (le_add_left y x)) (zero_le _))
+  unfold excess at h
+  exact .andI (Common.add_eq_zero_left h) (Common.add_eq_zero_right h)
 
 theorem keep (L : PTm n) (i j : ZT n) (z : PTm n) (h : Γ ⊢[PRAAx] inBox L i j) :
     Γ ⊢[PRAAx] mask L i j z ≐ z := by
@@ -71,4 +72,9 @@ theorem clipped (left right : Bool) (N L j k z : PTm n) (b s : ZT n)
 #print axioms remove_term
 #print axioms clipped
 
+end LeanProofs.IPRA.Analysis.GaussianLatticeMask
+
+namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalVacuumJacobiSigmaParityMask
+export LeanProofs.IPRA.Analysis.GaussianLatticeMask
+  (excess mask subst_excess subst_mask fits fits_of_zero keep remove_term clipped)
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalVacuumJacobiSigmaParityMask

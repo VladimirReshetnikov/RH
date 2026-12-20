@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumJacobiSigmaReflectWindow
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumJacobiSigmaReflectQuotient
+import IPRADerivations.DiophantineNumberTheory.SignedQuotientReflection
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumJacobiTail
 
 /-! Reflection of the original finite Jacobi window. The lone unpaired

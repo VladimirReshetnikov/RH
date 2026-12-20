@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumJacobiSigmaParityMask
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.GaussianLatticeMask
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumJacobiSigmaParityRadial
 
 /-! Each omitted product of the original Jacobi samples is uniformly small at the chosen radial clock. -/

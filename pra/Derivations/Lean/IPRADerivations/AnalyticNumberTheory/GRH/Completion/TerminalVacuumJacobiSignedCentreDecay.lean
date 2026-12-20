@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumJacobiCentreShiftRate
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumJacobiSignedInterval
+import IPRADerivations.DiophantineNumberTheory.SignedQuotientDisplacement
 
 /-! The fixed mode address retains geometric Gaussian decay for both
 directions of center change. -/
@@ -34,7 +34,7 @@ private theorem lower_address (N j : PTm n) (b b' : ZT n)
   have read := ZT.toZ_eq (positive_at N (pred j) b' b down)
   have eq := natEq (Common.pos_of_one_le' j pos)
   apply ZT.derive
-  simp only [mode,stepIndex,Bool.false_eq_true,if_false,ZT.toZ_add,ZT.toZ_neg,ZT.toZ_ofNat] at read ⊢
+  simp only [mode,stepIndex,Bool.false_eq_true,ite_false,ZT.toZ_add,ZT.toZ_neg,ZT.toZ_ofNat] at read ⊢
   ipra_simps
   linear_combination eq-read
 
