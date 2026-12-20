@@ -43,7 +43,6 @@ open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit digit_bound)
 open LeanProofs.IPRA.Probability.ProductPower (dg)
 open LeanProofs.IPRA.Signum (sg)
 open SourceCoefficientReductionPivotColumnRaw (rawCoefficient raw_support)
-open SourceCoefficientReductionSemiEuler (leftData rightData left_data_at right_data_at)
 open SourceCoefficientReductionSemiLowAddress (rowsBelow rows_below_at)
 open SourceCoefficientReductionSemiMinor (colourRows colour_rows_at rows_below_of_colour)
 open SourceCoefficientReductionUniqueDigits (address_digit_at address_digit_absent_at)
@@ -119,35 +118,16 @@ theorem digits_split_at (b k q e i j a : PTm n) (h : Γ ⊢[PRAAx] digitsSplit b
     Γ ⊢[PRAAx] dg b (pairT a k) e ≐ dg b (pairT a k) i + dg b (pairT a k) j := by
   ipra_elim h at a with [ha] using [digitsSplit]
 
-private theorem pair_term (b Rc τ k q e i j a : PTm n) (h : Γ ⊢[PRAAx] digitsSplit b k q e i j)
-    (ha : Γ ⊢[PRAAx] lt a q) :
-    Γ ⊢[PRAAx] inst2 digitBody a (digitData b Rc τ k e) ≐
-      inst2 (addBody (leftData digitBody) (rightData digitBody)) a
-        (pairT (digitData b Rc τ k i) (digitData b Rc τ k j)) := by
-  rw [inst2_addBody]
-  exact (digit_body_at b Rc τ k e a).eqTrans
-    (((congrMul (.eqRefl (eqb (entry Rc a) τ)) (digits_split_at b k q e i j a h ha)).eqTrans
-      (mul_add _ _ _)).eqTrans
-      (congrAdd ((left_data_at digitBody _ _ a).eqTrans (digit_body_at b Rc τ k i a)).eqSymm
-        ((right_data_at digitBody _ _ a).eqTrans (digit_body_at b Rc τ k j a)).eqSymm))
-
 /-- If the digits at the labels of the column `k` split, the multiplicities add. -/
 theorem colour_digits_add (b Rc τ k q e i j : PTm n) (h : Γ ⊢[PRAAx] digitsSplit b k q e i j) :
     Γ ⊢[PRAAx] colourDigits b Rc τ k q e ≐ colourDigits b Rc τ k q i + colourDigits b Rc τ k q j := by
-  have whole : Γ ⊢[PRAAx] ap2 (sumF digitBody) q (digitData b Rc τ k e) ≐
-      ap2 (sumF (addBody (leftData digitBody) (rightData digitBody))) q
-        (pairT (digitData b Rc τ k i) (digitData b Rc τ k j)) := by
-    apply sum_congr_bounded; ipra_enter [ha] with [h]
-    exact pair_term _ _ _ _ _ _ _ _ (var 0) h ha
-  have left : Γ ⊢[PRAAx] ap2 (sumF (leftData digitBody)) q
-      (pairT (digitData b Rc τ k i) (digitData b Rc τ k j)) ≐ ap2 (sumF digitBody) q (digitData b Rc τ k i) := by
-    apply sum_congr_bounded; ipra_enter [_ha]
-    exact left_data_at digitBody _ _ (var 0)
-  have right : Γ ⊢[PRAAx] ap2 (sumF (rightData digitBody)) q
-      (pairT (digitData b Rc τ k i) (digitData b Rc τ k j)) ≐ ap2 (sumF digitBody) q (digitData b Rc τ k j) := by
-    apply sum_congr_bounded; ipra_enter [_ha]
-    exact right_data_at digitBody _ _ (var 0)
-  exact whole.eqTrans ((sum_add _ _ q _).eqTrans (congrAdd left right))
+  unfold colourDigits
+  refine PairedSum.sum_add_of ?_
+  ipra_enter [ha] with [h]
+  refine (digit_body_at _ _ _ _ _ (var 0)).eqTrans (Prf.eqTrans ?_
+    (congrAdd (digit_body_at _ _ _ _ _ (var 0)) (digit_body_at _ _ _ _ _ (var 0))).eqSymm)
+  unfold digitTerm
+  exact (congrMul (.eqRefl _) (digits_split_at _ _ _ _ _ _ _ h ha)).eqTrans (mul_add _ _ _)
 
 /-! ## The address of a word -/
 

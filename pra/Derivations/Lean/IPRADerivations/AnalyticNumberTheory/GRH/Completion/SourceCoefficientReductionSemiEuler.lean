@@ -1,7 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionPivotConvolution
 import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianSignedScalar
 import IPRADerivations.Analysis.Polynomials.Elimination.RowReduction.GaussianRationalRowElimination
-import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.GaussianProductRule
 
 /-!
 # Semi-invariant coefficient rows: the statements, and the Euler operator of one variable
@@ -114,8 +114,6 @@ For arbitrary terms in an arbitrary context:
 * `digitScalar b l e` is the Gaussian scalar of the digit `dg b l e`; `eulerRow C N b l` is the
   buffer of horizon `N` whose coefficient of degree `e` is `digitScalar b l e` times the coefficient
   of `C` (`euler_row_coefficient`): the coefficients of `x_l ∂/∂x_l` applied to `C`;
-* `sum_pair_add`: the Gaussian sum of two finite sums of the same length with different data is one
-  finite sum;
 * `euler_convolution`: the product rule. If at every split `i` of the degree `e` with two nonzero
   factor coefficients the digit of `e` is the sum of the digits of `i` and `e - i`
   (`digitSplits P Q N M b l e`), then `digitScalar b l e` times the Cauchy sum of `P` and `Q` at `e`
@@ -234,43 +232,16 @@ theorem euler_row_coefficient (C N b l e : PTm n) :
   .orE (lt_or_le N e) ((exponent_outside _ _ _ Prf.hyp0).eqTrans ((qmul_congr (.eqRefl _) (exponent_outside C N e Prf.hyp0)).eqTrans (qmul_zero_right _)).eqSymm)
     ((exponent_inside _ _ _ Prf.hyp0).eqTrans (euler_row_entry C N b l e Prf.hyp0))
 
-/-! ## Two finite sums with different data -/
+/-! ## Paired sums and the product rule for one split -/
 
-/-- The body `t` reading its data from the first component of a pair. -/
-def leftData (t : PTm 2) : PTm 2 := Syn.subst ![var 0, fstT (var 1)] t
+/-- The body reading its parameter from the first component of a pair. -/
+abbrev leftData (t : PTm 2) : PTm 2 := PairedSum.fstB t
 
-/-- The body `t` reading its data from the second component of a pair. -/
-def rightData (t : PTm 2) : PTm 2 := Syn.subst ![var 0, sndT (var 1)] t
+/-- The body reading its parameter from the second component of a pair. -/
+abbrev rightData (t : PTm 2) : PTm 2 := PairedSum.sndB t
 
-theorem left_data_at (t : PTm 2) (x y i : PTm n) :
-    Γ ⊢[PRAAx] inst2 (leftData t) i (pairT x y) ≐ inst2 t i x :=
-  (show inst2 (leftData t) i (pairT x y) = inst2 t i (fstT (pairT x y)) by
-    simp only [leftData, inst2, Syn.subst_subst]; congr 1; funext j; fin_cases j <;> simp) ▸ congrInst2 t (.eqRefl i) (fst_pair x y)
-
-theorem right_data_at (t : PTm 2) (x y i : PTm n) :
-    Γ ⊢[PRAAx] inst2 (rightData t) i (pairT x y) ≐ inst2 t i y :=
-  (show inst2 (rightData t) i (pairT x y) = inst2 t i (sndT (pairT x y)) by
-    simp only [rightData, inst2, Syn.subst_subst]; congr 1; funext j; fin_cases j <;> simp) ▸ congrInst2 t (.eqRefl i) (snd_pair x y)
-
-/-- The Gaussian sum of two finite sums of the same length, with the data `x` and `y`, is the
-finite sum of the termwise sums, with the data `pairT x y`. -/
-theorem sum_pair_add (t u : PTm 2) (m x y : PTm n) :
-    Γ ⊢[PRAAx] qadd (GaussianRationalFiniteSum.sum t m x) (GaussianRationalFiniteSum.sum u m y) ≐
-      GaussianRationalFiniteSum.sum (GaussianRationalFiniteSum.addBody (leftData t) (rightData u)) m (pairT x y) := by
-  ipra_qsum_congr [hi]
-  exact qadd_congr (left_data_at t _ _ (var 0)).eqSymm (right_data_at u _ _ (var 0)).eqSymm
-
-/-! ## The product rule for one split -/
-
-/-- `(a + c) (p q) = (a p) q + p (c q)`, where the scalar `s` is `a + c` unless `p` or `q` is zero. -/
-private theorem scalar_leibniz (s a c p q : PTm n)
-    (h : Γ ⊢[PRAAx] neg (p ≐ qzero) ⟶ neg (q ≐ qzero) ⟶ s ≐ qadd a c) :
-    Γ ⊢[PRAAx] qmul s (qmul p q) ≐ qadd (qmul (qmul a p) q) (qmul p (qmul c q)) := by
-  ipra_cases (eq_or_ne p qzero) as [hp0, hpne] with [h]
-  · ipra_gauss_eq with [hp0]
-  · ipra_cases (eq_or_ne q qzero) as [hq0, hqne] with [h, hpne]
-    · ipra_gauss_eq with [hq0]
-    · ipra_gauss_eq with [(h.impE hpne).impE hqne]
+export LeanProofs.IPRA.PairedSum (left_data_at right_data_at)
+export LeanProofs.IPRA.Analysis.GaussianProductRule (sum_pair_add scalar_leibniz)
 
 /-- At every split `i ≤ e` of the degree `e` with two nonzero factor coefficients, the digit of `e`
 at the label `l` is the sum of the digits of `i` and of `e - i`. -/

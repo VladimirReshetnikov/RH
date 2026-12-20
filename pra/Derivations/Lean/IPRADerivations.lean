@@ -1,5 +1,6 @@
 import IPRADerivations.Core.Basic
 import IPRADerivations.Core.Conjunction
+import IPRADerivations.Core.PairedData
 import IPRADerivations.Core.Semiring
 import IPRADerivations.Core.Quotient
 import IPRADerivations.Core.Integers
@@ -137,6 +138,7 @@ import IPRADerivations.Analysis.Logarithm.FiniteSeries.Remainders.ComplexLogarit
 import IPRADerivations.Analysis.Logarithm.FiniteSeries.Remainders.ComplexLogarithmCauchy
 import IPRADerivations.Analysis.Logarithm.Local.DyadicComplexLogarithm
 import IPRADerivations.Analysis.Logarithm.Local.ComplexLogarithmName
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.GaussianProductRule
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.RationalSummableTails
 import IPRADerivations.Analysis.Polynomials.RootFinding.RealRoots.PolynomialBisection
 import IPRADerivations.Analysis.FiniteOperations.PeriodicGrids.SignedGridStepBounds

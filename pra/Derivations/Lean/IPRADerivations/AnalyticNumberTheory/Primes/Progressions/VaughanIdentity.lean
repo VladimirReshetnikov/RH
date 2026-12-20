@@ -2,6 +2,7 @@ import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mangoldt.Mangold
 import IPRADerivations.Core.EvalTactics
 import IPRADerivations.Core.SumTactics
 import IPRADerivations.Core.Reindex
+import IPRADerivations.Core.PairedData
 
 /-!
 # The weighted Vaughan identity
@@ -32,6 +33,7 @@ The convolutions are bracketed as `μ * (𝟏 * Λ)`; associativity is `Convolut
 namespace LeanProofs.IPRA.AnalyticNumberTheory.VaughanIdentity
 
 open_ipra exports
+open LeanProofs.IPRA.PairedSum (sum_add_of)
 open LeanProofs.IPRA.AnalyticNumberTheory.MobiusBounds (shift_pos)
 open LeanProofs.IPRA.AnalyticNumberTheory.MobiusInversion (aP aN inst3_aP inst3_aN mobius_inversion)
 open LeanProofs.IPRA.AnalyticNumberTheory.MangoldtMobius (lamF QLP QLN inst2_lamF row_lam_mob lambda_mobius)
@@ -46,12 +48,6 @@ alias monus_le_self' := Common.monus_le_self
 /-- `[t = 0] + [t > 0] = 1` for the indicators `1 ∸ t` and `1 ∸ (1 ∸ t)`. -/
 theorem ind_split (t : PTm n) : Γ ⊢[PRAAx] monus one t + monus one (monus one t) ≐ one :=
   (eq_add_of_le (monus_le_self' one t)).eqSymm
-
-private theorem sum_add_of {f g h : PTm 2} {x y N : PTm n}
-    (hp : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
-      (inst2 f (var 0) (Syn.shift x) ≐ inst2 g (var 0) (Syn.shift y) + inst2 h (var 0) (Syn.shift y)))) :
-    Γ ⊢[PRAAx] ap2 (sumF f) N x ≐ ap2 (sumF g) N y + ap2 (sumF h) N y :=
-  (sum_congr_bounded f (addBody g h) x y N (by simpa [inst2_addBody] using hp)).eqTrans (sum_add g h N y)
 
 /-- `X = [t = 0] X + [t > 0] X`. -/
 theorem split_term (t X : PTm n) : Γ ⊢[PRAAx] X ≐ monus one t * X + monus one (monus one t) * X := by
