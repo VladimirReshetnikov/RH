@@ -146,13 +146,6 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 private theorem subst_one {l : ℕ} (σ : Fin n → PTm l) : Syn.subst σ (one : PTm n) = one := by
   simp only [one, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
 
-private theorem matEq_subMat_zero_id (A M N : PTm n) :
-    Γ ⊢[PRAAx] matEq (subMat A zero zero M N) A M N := by
-  refine matEq_intro _ A M N ?_
-  simpa only [Syn.shift, subst_subMat, ConciseIPRA.PTm.subst_zero] using
-    rationalEq_of_eq (subMat_zero_at (Syn.shift (Syn.shift A))
-      (Syn.shift (Syn.shift M)) (Syn.shift (Syn.shift N)) (var 1) (var 0) Prf.hyp1 Prf.hyp0)
-
 private theorem matEq_subMat_identityMat (r M : PTm n) (hr : Γ ⊢[PRAAx] le r M) :
     Γ ⊢[PRAAx] matEq (subMat (identityMat M) zero zero r r) (identityMat r) r r := by
   refine matEq_intro _ _ r r ?_

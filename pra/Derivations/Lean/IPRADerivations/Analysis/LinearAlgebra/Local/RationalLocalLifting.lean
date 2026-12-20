@@ -368,53 +368,8 @@ private theorem diagValSum_mono_subprefix (p A m k1 k2 : PTm n) (hp : Γ ⊢[PRA
 
 private theorem subMat_row_split_hcat (L r0 m N1 N2 : PTm n) :
     Γ ⊢[PRAAx] matEq (subMat L r0 zero m (N1 + N2))
-      (hcatMat (subMat L r0 zero m N1) (subMat L r0 N1 m N2) m N1 N2) m (N1 + N2) := by
-  refine matEq_intro _ _ m (N1 + N2) ?_
-  let L₂ := Syn.shift (Syn.shift L); let r0₂ := Syn.shift (Syn.shift r0)
-  let m₂ := Syn.shift (Syn.shift m); let N1₂ := Syn.shift (Syn.shift N1)
-  let N2₂ := Syn.shift (Syn.shift N2)
-  let Δ := lt (var 0) (N1₂ + N2₂) :: lt (var 1) m₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have e : Δ ⊢[PRAAx] cell (subMat L₂ r0₂ zero m₂ (N1₂ + N2₂)) (var 1) (var 0) ≐
-      cell (hcatMat (subMat L₂ r0₂ zero m₂ N1₂) (subMat L₂ r0₂ N1₂ m₂ N2₂) m₂ N1₂ N2₂)
-        (var 1) (var 0) := by
-    refine .orE (lt_or_le (var 0) N1₂) ?_ ?_
-    · let Δl := lt (var 0) N1₂ :: Δ
-      have h1 : Δl ⊢[PRAAx] cell (subMat L₂ r0₂ zero m₂ (N1₂ + N2₂)) (var 1) (var 0) ≐
-          cell L₂ (r0₂ + var 1) (zero + var 0) :=
-        RationalBlockMatrices.subMat_at L₂ r0₂ zero m₂ (N1₂ + N2₂) (var 1) (var 0)
-          Prf.hyp1.wk Prf.hyp0.wk
-      have h2 : Δl ⊢[PRAAx] cell (hcatMat (subMat L₂ r0₂ zero m₂ N1₂)
-            (subMat L₂ r0₂ N1₂ m₂ N2₂) m₂ N1₂ N2₂) (var 1) (var 0) ≐
-          cell (subMat L₂ r0₂ zero m₂ N1₂) (var 1) (var 0) :=
-        RationalBlockMatrices.hcatMat_left (subMat L₂ r0₂ zero m₂ N1₂)
-          (subMat L₂ r0₂ N1₂ m₂ N2₂) m₂ N1₂ N2₂ (var 1) (var 0) Prf.hyp1.wk Prf.hyp0
-      have h3 : Δl ⊢[PRAAx] cell (subMat L₂ r0₂ zero m₂ N1₂) (var 1) (var 0) ≐
-          cell L₂ (r0₂ + var 1) (zero + var 0) :=
-        RationalBlockMatrices.subMat_at L₂ r0₂ zero m₂ N1₂ (var 1) (var 0) Prf.hyp1.wk Prf.hyp0
-      exact h1.eqTrans (h2.eqTrans h3).eqSymm
-    · let Δr := le N1₂ (var 0) :: Δ
-      have hj : Δr ⊢[PRAAx] lt (PTm.monus (var 0) N1₂) N2₂ :=
-        Order.monus_lt_of_le_of_lt_add Prf.hyp0 Prf.hyp0.wk
-      have h1 : Δr ⊢[PRAAx] cell (subMat L₂ r0₂ zero m₂ (N1₂ + N2₂)) (var 1) (var 0) ≐
-          cell L₂ (r0₂ + var 1) (zero + var 0) :=
-        RationalBlockMatrices.subMat_at L₂ r0₂ zero m₂ (N1₂ + N2₂) (var 1) (var 0)
-          Prf.hyp1.wk Prf.hyp0.wk
-      have h2 : Δr ⊢[PRAAx] cell (hcatMat (subMat L₂ r0₂ zero m₂ N1₂)
-            (subMat L₂ r0₂ N1₂ m₂ N2₂) m₂ N1₂ N2₂) (var 1) (var 0) ≐
-          cell (subMat L₂ r0₂ N1₂ m₂ N2₂) (var 1) (PTm.monus (var 0) N1₂) :=
-        RationalBlockMatrices.hcatMat_right (subMat L₂ r0₂ zero m₂ N1₂)
-          (subMat L₂ r0₂ N1₂ m₂ N2₂) m₂ N1₂ N2₂ (var 1) (var 0) Prf.hyp1.wk Prf.hyp0 Prf.hyp0.wk
-      have h3 : Δr ⊢[PRAAx] cell (subMat L₂ r0₂ N1₂ m₂ N2₂) (var 1) (PTm.monus (var 0) N1₂) ≐
-          cell L₂ (r0₂ + var 1) (N1₂ + PTm.monus (var 0) N1₂) :=
-        RationalBlockMatrices.subMat_at L₂ r0₂ N1₂ m₂ N2₂ (var 1) (PTm.monus (var 0) N1₂)
-          Prf.hyp1.wk hj
-      have h4 : Δr ⊢[PRAAx] cell L₂ (r0₂ + var 1) (N1₂ + PTm.monus (var 0) N1₂) ≐
-          cell L₂ (r0₂ + var 1) (zero + var 0) :=
-        cell_congr (.eqRefl L₂) (.eqRefl _)
-          ((eq_add_of_le (Γ := Δr) Prf.hyp0).eqSymm.eqTrans (zero_add (var 0)).eqSymm)
-      exact h1.eqTrans (h2.eqTrans (h3.eqTrans h4)).eqSymm
-  simpa only [Δ, L₂, r0₂, m₂, N1₂, N2₂, Syn.shift, subst_subMat, subst_hcatMat,
-    ConciseIPRA.PTm.subst_zero, PTm.subst_add] using rationalEq_of_eq e
+      (hcatMat (subMat L r0 zero m N1) (subMat L r0 N1 m N2) m N1 N2) m (N1 + N2) :=
+  RationalLocalDefect.matEq_subMat_hcat L r0 zero m N1 N2 (zero_add N1)
 
 /-! ## Section 0: Local Matrix & Valuation Helpers -/
 
@@ -1066,22 +1021,9 @@ ipra_subst latticeInterFactor [subst_subMat, subst_matMul, subst_hcatMat, subst_
   subst_ratSmithLinv, subst_vcatMat]
 
 private theorem subMat_bot_top_left (L N : PTm n) :
-    Γ ⊢[PRAAx] matEq (subMat (subMat L N zero N (N + N)) zero zero N N) (subMat L N zero N N) N N := by
-  refine matEq_intro _ _ N N ?_
-  let L₂ := Syn.shift (Syn.shift L); let N₂ := Syn.shift (Syn.shift N)
-  let Δ := lt (var 0) N₂ :: lt (var 1) N₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have e1 : Δ ⊢[PRAAx] cell (subMat (subMat L₂ N₂ zero N₂ (N₂ + N₂)) zero zero N₂ N₂) (var 1) (var 0) ≐
-      cell (subMat L₂ N₂ zero N₂ (N₂ + N₂)) (var 1) (var 0) :=
-    subMat_zero_at _ N₂ N₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0
-  have e2 : Δ ⊢[PRAAx] cell (subMat L₂ N₂ zero N₂ (N₂ + N₂)) (var 1) (var 0) ≐
-      cell L₂ (N₂ + var 1) (zero + var 0) :=
-    RationalBlockMatrices.subMat_at L₂ N₂ zero N₂ (N₂ + N₂) (var 1) (var 0)
-      Prf.hyp1 (lt_of_lt_of_le Prf.hyp0 (le_add_right N₂ N₂))
-  have e3 : Δ ⊢[PRAAx] cell (subMat L₂ N₂ zero N₂ N₂) (var 1) (var 0) ≐
-      cell L₂ (N₂ + var 1) (zero + var 0) :=
-    RationalBlockMatrices.subMat_at L₂ N₂ zero N₂ N₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0
-  simpa only [Δ, L₂, N₂, Syn.shift, subst_subMat, ConciseIPRA.PTm.subst_zero, PTm.subst_add] using
-    rationalEq_of_eq ((e1.eqTrans e2).eqTrans e3.eqSymm)
+    Γ ⊢[PRAAx] matEq (subMat (subMat L N zero N (N + N)) zero zero N N) (subMat L N zero N N) N N :=
+  RationalLocalDefect.matEq_subMat_cols L N zero N (N + N) zero N
+    (le_congr (zero_add N).eqSymm (.eqRefl _) (le_add_right N N)) (zero_add zero)
 
 /-- **Left-factor containment & universal property** for `W := latticeInterBasis p A B N`:
 `W = U1 · A = (-U2) · B` with `p`-integral left factors, and any common left multiple

@@ -27,7 +27,7 @@ open RationalMetricGraph.Coordinates (chart_symmetric)
 open RationalStarAlgebraTraceForm (traceForm)
 open RationalSymmetricFactorization (symmetric)
 open private matNeg_neg from IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
-open private matEq_subMat_zero_id from IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalDefect
+open RationalOrthogonalBasis (subMat_full)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {F J L d p r g h P T N s u : PTm n}
 
@@ -38,7 +38,7 @@ theorem RationalMetricGraph.Coordinates.frame_perpendicular (x : Coordinates n) 
       (pairRows J F d (r+h)) (r+h) d) :
     Γ ⊢[PRAAx] perpendicular J F F d r (r+h) := by
   have z := matEq_eq_matNeg_of_matAdd_zero (matAdd_zero_left (Γ := Γ) (zeroMat (r+h) r) (r+h) r)
-  have unsigned := matEq_trans (matNeg_neg (Γ := Γ) _ d r) (matEq_subMat_zero_id F d r)
+  have unsigned := matEq_trans (matNeg_neg (Γ := Γ) _ d r) (subMat_full F d r)
   apply row_perp sym rows
   refine matEq_trans (matMul_congr_right _ _ _ _ (matEq_symm unsigned)) ?_
   exact matEq_trans (matMul_neg_right _ _ _ _ _)

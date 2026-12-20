@@ -43,15 +43,13 @@ open LeanProofs.IPRA (one offB)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.Foundations.MasterCertificate (sequence entry subst_sequence subst_entry sequence_decode)
 open GaussianPolynomialDeterminantTerms (cell subst_cell one_mul_canonical)
-open GaussianRationalFiberVandermonde (subst_table)
 open GaussianRationalRowIndependence (transpose subst_transpose transpose_lookup)
 open RationalRowSpanGaussianEmbedding (matrix subst_matrix matrix_lookup)
-open GaussianRationalMatrixFiniteSums
-  (subst_scalarDot scalarBody scalarData subst_scalarData scalar_body_at)
-open GaussianRationalHorner (qzero subst_qzero subst_qadd)
+open GaussianRationalMatrixFiniteSums (scalarBody scalarData subst_scalarData scalar_body_at)
+open GaussianRationalHorner (qzero subst_qzero)
 open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_left)
 open GaussianRationalFiniteSum (sum subst_sum sum_index_congr)
-open GaussianRationalBlockSums (blockBody subst_blockTotal block_body_at sum_blocks)
+open GaussianRationalBlockSums (blockBody block_body_at sum_blocks)
 open RationalGaussianEmbedding
   (scalarZero scalarOne embed subst_embed subst_scalarZero subst_scalarOne embed_congr embed_eq_iff
    embed_zero embed_one embed_canonical)
@@ -59,15 +57,15 @@ open RationalArithmetic (add multiply negative subst_add subst_multiply subst_ne
 open RationalAlgebra (add_congr multiply_congr negative_congr multiply_negative negative_involution)
 open RationalArgmin (rationalEq subst_rationalEq)
 open RationalDivision
-  (subst_subtract rationalEq_of_eq rationalEq_refl rationalEq_symm rationalEq_trans rationalEq_recode
-   rationalEq_add_congr rationalEq_multiply_congr rationalEq_negative_congr subtract_self multiply_zero_left
-   multiply_zero_right rationalEq_add_zero_left rationalEq_add_zero_right rationalEq_multiply_zero_left
+  (rationalEq_of_eq rationalEq_refl rationalEq_symm rationalEq_trans rationalEq_recode rationalEq_add_congr
+   rationalEq_multiply_congr rationalEq_negative_congr subtract_self multiply_zero_left multiply_zero_right
+   rationalEq_add_zero_left rationalEq_add_zero_right rationalEq_multiply_zero_left
    rationalEq_multiply_zero_right rationalEq_multiply_one_left rationalEq_multiply_one_right)
 open RationalLocalExceptional (matNeg_eq_scaleMat matMul_neg_left)
 open RationalLocalInversion (scaleMat subst_scaleMat scaleMat_at determinant_scaleMat)
 open RationalLocalLattice (matMul_hcat_right)
 open RationalLocalDefect (subMat_congr_args matEq_nested_subMat
-  matEq_subMat matEq_vcat_subMat matEq_hcat_subMat matMul_subMat_rows matMul_subMat_cols)
+  matEq_subMat matMul_subMat_rows matMul_subMat_cols)
 open RationalMatrixAlgebra
   (matMul_inverse_pair_right
    isEq subst_isEq condVal subst_condVal isEq_of_eq isEq_of_ne condVal_one condVal_zero condVal_congr
@@ -859,33 +857,8 @@ theorem matEq_vcat_hcat_subMat (A p q : PTm n) :
       (vcatMat
         (hcatMat (subMat A zero zero p p) (subMat A zero p p q) p p q)
         (hcatMat (subMat A p zero q p) (subMat A p p q q) q p q) p q (p + q))
-      (p + q) (p + q) := by
-  have hv := matEq_vcat_subMat (Γ := Γ) A p q (p + q)
-  have ht := matEq_hcat_subMat (Γ := Γ) (subMat A zero zero p (p + q)) p p q
-  have hb := matEq_hcat_subMat (Γ := Γ) (subMat A p zero q (p + q)) q p q
-  have hzp : Γ ⊢[PRAAx] le (zero + p) p := le_congr (zero_add p).eqSymm (.eqRefl p) (le_refl p)
-  have hzq : Γ ⊢[PRAAx] le (zero + q) q := le_congr (zero_add q).eqSymm (.eqRefl q) (le_refl q)
-  have hzpq : Γ ⊢[PRAAx] le (zero + p) (p + q) :=
-    le_congr (zero_add p).eqSymm (.eqRefl (p + q)) (le_add_right p q)
-  have t1 := matEq_trans
-    (matEq_nested_subMat A zero zero p (p + q) zero zero p p hzp hzpq)
-    (matEq_of_eq (subMat_congr_args (.eqRefl A) (zero_add zero) (zero_add zero)
-      (.eqRefl p) (.eqRefl p)))
-  have t2 := matEq_trans
-    (matEq_nested_subMat A zero zero p (p + q) zero p p q hzp (le_refl (p + q)))
-    (matEq_of_eq (subMat_congr_args (.eqRefl A) (zero_add zero) (zero_add p)
-      (.eqRefl p) (.eqRefl q)))
-  have b1 := matEq_trans
-    (matEq_nested_subMat A p zero q (p + q) zero zero q p hzq hzpq)
-    (matEq_of_eq (subMat_congr_args (.eqRefl A) (add_zero p) (zero_add zero)
-      (.eqRefl q) (.eqRefl p)))
-  have b2 := matEq_trans
-    (matEq_nested_subMat A p zero q (p + q) zero p q q hzq (le_refl (p + q)))
-    (matEq_of_eq (subMat_congr_args (.eqRefl A) (add_zero p) (zero_add p)
-      (.eqRefl q) (.eqRefl q)))
-  exact matEq_trans hv (matEq_vcatMat
-    (matEq_trans ht (matEq_hcatMat t1 t2))
-    (matEq_trans hb (matEq_hcatMat b1 b2)))
+      (p + q) (p + q) :=
+  RationalLocalDefect.matEq_rectangular_blocks A p q p q
 
 /-- Schur complement `A₂₂ - A₂₁ A₁₁⁻¹ A₁₂` of the top-left `p × p` block of `A`. -/
 def blockSchur (A p q : PTm n) : PTm n :=
@@ -1486,11 +1459,8 @@ theorem blk_matMul_single (C B u v h r c : PTm n)
   have h2 := matEq_trans (matEq_symm h1) hcol
   have hzh : Γ ⊢[PRAAx] le (zero + h) h := le_congr (zero_add h).eqSymm (.eqRefl h) (le_refl h)
   have h3 := matEq_trans h2 (matEq_subMat hzh (Order.mul_add_le_mul_of_lt hc) hrow)
-  have h4 := matEq_trans
-    (matEq_nested_subMat (matMul C B (u * h) h (v * h)) (r * h) zero h (v * h) zero (c * h) h h
-      hzh (Order.mul_add_le_mul_of_lt hc))
-    (matEq_of_eq (subMat_congr_args (.eqRefl _) (add_zero (r * h)) (zero_add (c * h))
-      (.eqRefl h) (.eqRefl h)))
+  have h4 := RationalLocalDefect.matEq_subMat_cols (matMul C B (u * h) h (v * h))
+    (r * h) zero h (v * h) (c * h) h (Order.mul_add_le_mul_of_lt hc) (zero_add (c * h))
   exact matEq_symm (matEq_trans h3 h4)
 
 /-- `(r, c)`-th `h × h` block of `blockSchur A h (v * h)` (`r, c < v`). -/

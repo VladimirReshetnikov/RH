@@ -25,7 +25,7 @@ open RationalBorderedColumns (leading_pairing minorBlock first_columns)
 open RationalMatrixAlgebra
 open RationalMetricPairing (pairing subst_pairing)
 open RationalStarAlgebraTraceForm (blockMetric)
-open private matEq_subMat_zero_id from IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalDefect
+open RationalOrthogonalBasis (subMat_full)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {G F B A D M W d j k h s t T V m : PTm n}
 
@@ -36,7 +36,7 @@ theorem prefix_pairing
     (eq : Γ ⊢[PRAAx] matEq (pairing G F B d (j+k))
       (matNeg (matMul W M (j+k) (j+k) (j+k)) (j+k) (j+k)) (j+k) (j+k)) :
     Γ ⊢[PRAAx] matEq (pairing G F B d j) (matNeg (matMul A (leading M j k) j j j) j j) j j := by
-  have cols (X : PTm n) := matEq_trans (first_columns (Γ := Γ) X d j k) (matEq_subMat_zero_id X d j)
+  have cols (X : PTm n) := matEq_trans (first_columns (Γ := Γ) X d j k) (subMat_full X d j)
   exact matEq_trans (matEq_symm (pairing_congr (matEq_refl G d d) (cols F) (cols B)))
     (leading_pairing split eq)
 

@@ -21,7 +21,7 @@ open RationalBorderedColumns (hcat_vanish)
 open RationalLocalDefect (matEq_hcat_subMat)
 open RationalLocalLattice (matMul_hcat_right matEq_subMat_zero)
 open RationalMatrixAlgebra
-open private matEq_subMat_zero_id from IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalDefect
+open RationalOrthogonalBasis (subMat_full)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {A B L j k d r t h i : PTm n}
 
@@ -46,7 +46,7 @@ theorem kills_prefix (eq : Γ ⊢[PRAAx] kills L A d r) (small : Γ ⊢[PRAAx] l
   have split := matEq_trans (matMul_congr_right L d d _ (matEq_hcat_subMat (Γ := Γ) A d j k))
     (matMul_hcat_right _ _ _ _ _ _ _)
   have parts := hcat_vanish (matEq_trans (matEq_symm split) eq)
-  exact matEq_trans (matMul_congr_right _ _ _ _ (matEq_symm (matEq_subMat_zero_id A d j))) parts.andE₁
+  exact matEq_trans (matMul_congr_right _ _ _ _ (matEq_symm (subMat_full A d j))) parts.andE₁
 
 theorem follow (first : Γ ⊢[PRAAx] kills L A d j)
     (other : Γ ⊢[PRAAx] kills L B d r)
@@ -70,11 +70,11 @@ theorem tail_of_steps (rows : Γ ⊢[PRAAx] steps A B d j h t)
   let w := j+k*h
   let L := test (front A d w) (front B d w) d j w
   have base := test_zero (Γ := Γ) (front A d w) (front B d w) d j w
-  have fa := matEq_subMat_zero_id (Γ := Γ) A d w
-  have fb := matEq_subMat_zero_id (Γ := Γ) B d w
-  have pj := matEq_trans (matEq_symm (matEq_subMat_zero_id (front A d w) d j))
+  have fa := subMat_full (Γ := Γ) A d w
+  have fb := subMat_full (Γ := Γ) B d w
+  have pj := matEq_trans (matEq_symm (subMat_full (front A d w) d j))
     (matEq_trans (matEq_subMat_zero (le_refl d) (le_add_right j (k*h)) fa)
-      (matEq_subMat_zero_id A d j))
+      (subMat_full A d j))
   have first := matEq_trans (matMul_congr_right L d d j (matEq_symm pj)) base.andE₁
   have other := matEq_trans (matMul_congr_right L d d w (matEq_symm fb)) base.andE₂
   exact of_test (matEq_trans (matMul_congr_right L d d w fa)

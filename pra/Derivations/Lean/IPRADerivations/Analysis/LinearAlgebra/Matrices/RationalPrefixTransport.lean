@@ -16,7 +16,7 @@ open_ipra
 open RationalLocalDefect (matMul_subMat_cols)
 open RationalLocalLattice (matEq_subMat_zero)
 open RationalMatrixAlgebra
-open private matEq_subMat_zero_id from IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalDefect
+open RationalOrthogonalBasis (subMat_full)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {X B F A U V b d w j m h k t : PTm n}
 
@@ -26,9 +26,9 @@ theorem product_prefix (small : Γ ⊢[PRAAx] le j w)
     (eq : Γ ⊢[PRAAx] matEq (matMul X B b d w) F b w) :
     Γ ⊢[PRAAx] matEq (matMul X B b d j) F b j := by
   have fit := le_congr (zero_add j).eqSymm (.eqRefl w) small
-  exact matEq_trans (matMul_congr_right X b d j (matEq_symm (matEq_subMat_zero_id B d j)))
+  exact matEq_trans (matMul_congr_right X b d j (matEq_symm (subMat_full B d j)))
     (matEq_trans (matMul_subMat_cols X B b d zero j w fit)
-      (matEq_trans (matEq_subMat_zero (le_refl b) small eq) (matEq_subMat_zero_id F b j)))
+      (matEq_trans (matEq_subMat_zero (le_refl b) small eq) (subMat_full F b j)))
 
 theorem transport_prefix (small : Γ ⊢[PRAAx] le j w)
     (map : Γ ⊢[PRAAx] matEq (matMul X B b d w) F b w)

@@ -22,7 +22,7 @@ open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (matSub subst_matSub matSub_self matSub_congr_matEq)
 open RationalMetricGraph (sub_add_exchange)
 open RationalMetricPairing (matEq_of_matSub_zero)
-open private matEq_subMat_zero_id from IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalDefect
+open RationalOrthogonalBasis (subMat_full)
 open private product from IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTailSystem
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {A B C D d j h m U V : PTm n}
@@ -51,7 +51,7 @@ private theorem difference (A B C D U V d j h m : PTm n) :
   have left := matEq_trans (split A U C) (matAdd_comm _ _ d m)
   refine matEq_trans (matSub_congr_matEq left (split B V D))
     (matEq_trans (sub_add_exchange _ _ _ _ d m) ?_)
-  have prefixB := matMul_congr_left V d j m (matEq_subMat_zero_id (Γ := Γ) B d j)
+  have prefixB := matMul_congr_left V d j m (subMat_full (Γ := Γ) B d j)
   exact matSub_congr_matEq (matEq_refl _ _ _) (matEq_trans
     (matSub_congr_matEq prefixB (matEq_refl _ _ _)) (matEq_symm (product A B V U d j m j)))
 

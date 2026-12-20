@@ -21,7 +21,7 @@ open RationalBlockTriangular (zeroMat subst_matNeg)
 open RationalInnerInverse (agrees subst_agrees on_kernel image_iff_annihilator)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (matMul_sub_right matSub_self matSub_congr_matEq subst_matSub)
-open private matEq_subMat_zero_id from IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalDefect
+open RationalOrthogonalBasis (subMat_full)
 open private product from IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTailSystem
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {A B C D d j h m : PTm n}
@@ -71,7 +71,7 @@ theorem advance_columns {U V : PTm n}
   let X := vcatMat U C j h m
   let Y := vcatMat V D j h m
   let L := test A B d w w
-  have right := matMul_congr_left Y d w m (matEq_subMat_zero_id (Γ := Γ) B d w)
+  have right := matMul_congr_left Y d w m (subMat_full (Γ := Γ) B d w)
   have ker := matEq_trans (product B A X Y d w m w)
     (matEq_trans (matSub_congr_matEq eq right) (matSub_self _ d m))
   have next := on_kernel agree ker

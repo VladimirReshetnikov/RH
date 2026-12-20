@@ -19,7 +19,7 @@ open RationalBorderedColumns (initial tailBlock recover_initial first_columns)
 open RationalLocalOptimalCarry (transpose_transpose transpose_congr_matEq transpose_matMul)
 open RationalMatrixAlgebra
 open RationalTailSystem (solvable solve subst_solvable)
-open private matEq_subMat_zero_id from IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalDefect
+open RationalOrthogonalBasis (subMat_full)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {G F B V U P X d j k w r m : PTm n}
 
@@ -47,7 +47,7 @@ theorem tail_perp (size : Γ ⊢[PRAAx] j+k ≐ w)
     (other : Γ ⊢[PRAAx] matEq (cross G B V d w m) (zeroMat w m) w m) :
     Γ ⊢[PRAAx] matEq (cross G F V d w m) (zeroMat w m) w m := by
   have eq := solve span
-  have top := matEq_trans (first_columns (Γ := Γ) F d j k) (matEq_subMat_zero_id F d j)
+  have top := matEq_trans (first_columns (Γ := Γ) F d j k) (subMat_full F d j)
   have nil := matEq_trans (cross_on_span G V m (matEq_symm eq))
     (matEq_trans (matMul_congr_right _ _ _ _ other) (matMul_zero_right _ _ _ _))
   have bottom := cross_on_span G V m (matEq_refl (Γ := Γ)

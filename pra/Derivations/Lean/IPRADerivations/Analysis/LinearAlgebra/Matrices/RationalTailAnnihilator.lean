@@ -22,7 +22,7 @@ open RationalLocalLattice (matMul_hcat_right)
 open RationalLocalExceptional (matMul_neg_right)
 open RationalMatrixAlgebra
 open RationalMetricPairing (matEq_of_matSub_zero)
-open private matEq_subMat_zero_id from IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalDefect
+open RationalOrthogonalBasis (subMat_full)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {L A B d r j k h : PTm n}
 
@@ -42,7 +42,7 @@ theorem test_zero (A B d j r : PTm n) :
     (annihilator_zero (system A B d j r) d (r+j)))
   have neg := matEq_trans (matEq_symm (matMul_neg_right L P d d j)) parts.andE₂
   have eq := matEq_of_matSub_zero (matEq_trans (matAdd_zero_left _ d j) neg)
-  exact .andI (matEq_trans (matMul_congr_right L d d j (matEq_symm (matEq_subMat_zero_id A d j)))
+  exact .andI (matEq_trans (matMul_congr_right L d d j (matEq_symm (subMat_full A d j)))
     (matEq_symm eq)) parts.andE₁
 
 theorem of_test (ok : Γ ⊢[PRAAx] kills (test A B d j r) A d (j+k)) :
@@ -63,7 +63,7 @@ theorem extend_kills (ok : Γ ⊢[PRAAx] solvable A B d j k r)
         (matEq_trans (matMul_congr_left V _ _ _ other) (matMul_zero_left _ _ _ _))))
   have head := matEq_trans (matMul_assoc L A (initial j k) d d (j+k) j)
     (matEq_trans (matMul_congr_right _ _ _ _ (first_columns A d j k))
-      (matEq_trans (matMul_congr_right _ _ _ _ (matEq_subMat_zero_id A d j)) first))
+      (matEq_trans (matMul_congr_right _ _ _ _ (subMat_full A d j)) first))
   exact matEq_trans (matEq_symm (recover_initial tail))
     (matEq_trans (matMul_congr_left _ _ _ _ head) (matMul_zero_left _ _ _ _))
 

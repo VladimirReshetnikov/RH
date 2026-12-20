@@ -19,7 +19,7 @@ open RationalBlockTriangular (zeroMat subst_zeroMat)
 open RationalLocalDefect (matEq_vcat_subMat)
 open RationalMatrixAlgebra
 open private drop_zero from IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPrefixCollision
-open private matEq_subMat_zero_id from IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalDefect
+open RationalOrthogonalBasis (subMat_full)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {A B U V C d j h m k t : PTm n}
 
@@ -57,7 +57,7 @@ private theorem shorten (row : Γ ⊢[PRAAx] supportedAt A B d (j+k) h m)
   have part := matMul_congr_right A d (w+h) m (matEq_vcat_subMat (Γ := Γ) U w h m)
   have both := matEq_trans (matEq_symm part) (matEq_trans eq (matEq_symm pad))
   have nil := supported_zero row (occurs_of_columns both)
-  have front := matMul_congr_right A d w m (matEq_subMat_zero_id (Γ := Γ) U w m)
+  have front := matMul_congr_right A d w m (subMat_full (Γ := Γ) U w m)
   exact matEq_trans (matEq_symm front) (matEq_trans (matEq_symm (drop_zero A _ nil))
     (matEq_trans (matEq_symm part) eq))
 

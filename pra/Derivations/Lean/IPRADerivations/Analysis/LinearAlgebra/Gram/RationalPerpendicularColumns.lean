@@ -16,7 +16,7 @@ open RationalBorderedColumns (initial first_columns)
 open RationalBorderMetric (cross_on_span)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (metricGram)
-open private matEq_subMat_zero_id from IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalDefect
+open RationalOrthogonalBasis (subMat_full)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {G A X d r w k : PTm n}
 
@@ -25,7 +25,7 @@ theorem initial_image (A d : PTm n) (small : Γ ⊢[PRAAx] le w r) :
   have dim := eq_add_of_le small
   have cut := first_columns (Γ := Γ) A d w (monus r w)
   ipra_rw [← dim] at cut using [subst_matEq,subst_matMul,RationalBlockMatrices.subst_subMat]
-  exact matEq_trans cut (matEq_subMat_zero_id A d w)
+  exact matEq_trans cut (subMat_full A d w)
 
 theorem perpendicular_left (small : Γ ⊢[PRAAx] le w r)
     (perp : Γ ⊢[PRAAx] perpendicular G A X d r k) :

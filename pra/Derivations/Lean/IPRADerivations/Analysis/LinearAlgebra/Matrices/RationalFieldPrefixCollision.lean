@@ -22,7 +22,7 @@ open RationalBlockRank (projection projection_columns projection_nontrivial proj
   slice_in_field row_field hcat_field)
 open RationalBlockTriangular (zeroMat subst_matNeg)
 open RationalMatrixAlgebra
-open private matEq_subMat_zero_id from IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalDefect
+open RationalOrthogonalBasis (subMat_full)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {E a A B d u v t j h : PTm n}
 
@@ -42,7 +42,7 @@ theorem prefix_cols (ha : Γ ⊢[PRAAx] isBlockAlgMat E a u v h A)
   have slice := slice_in_field ha (le_congr (zero_add u).eqSymm (.eqRefl u) (le_refl u))
     (le_congr (zero_add t).eqSymm (.eqRefl v) small)
   ipra_rw [zero_mul h] at slice using [subst_isBlockAlgMat,subst_subMat]
-  exact isBlockAlgMat_congr_matEq (matEq_subMat_zero_id _ _ _) slice
+  exact isBlockAlgMat_congr_matEq (subMat_full _ _ _) slice
 
 end RationalBlockRank
 
@@ -54,7 +54,7 @@ theorem system_field (ha : Γ ⊢[PRAAx] isBlockAlgMat E a u v h A)
     Γ ⊢[PRAAx] isBlockAlgMat E a u (t+t) h (system B A (u*h) d d) := by
   unfold system
   ipra_rw [width] using [subst_isBlockAlgMat,subst_hcatMat,subst_matNeg,subst_subMat]
-  have sub := isBlockAlgMat_congr_matEq (matEq_symm (matEq_subMat_zero_id _ _ _))
+  have sub := isBlockAlgMat_congr_matEq (matEq_symm (subMat_full _ _ _))
     (RationalBlockRank.prefix_cols hb small)
   exact hcat_field (RationalBlockRank.prefix_cols ha small) (isBlockAlgMat_neg sub)
 

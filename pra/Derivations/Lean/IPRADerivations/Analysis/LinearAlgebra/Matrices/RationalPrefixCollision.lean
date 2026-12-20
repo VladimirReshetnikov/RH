@@ -19,14 +19,14 @@ open RationalBorderPairing (vcat_zero)
 open RationalBorderedColumns (split_input)
 open RationalLocalDefect (matEq_vcat_subMat)
 open RationalMatrixAlgebra
-open private matEq_subMat_zero_id from IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalDefect
+open RationalOrthogonalBasis (subMat_full)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {A B P X Y C D d j h m : PTm n}
 
 private theorem drop_zero (A X : PTm n)
     (nil : Γ ⊢[PRAAx] matEq C (zeroMat h m) h m) :
     Γ ⊢[PRAAx] matEq (matMul A (vcatMat X C j h m) d (j+h) m) (matMul A X d j m) d m := by
-  have front := matMul_congr_left X d j m (matEq_subMat_zero_id (Γ := Γ) A d j)
+  have front := matMul_congr_left X d j m (subMat_full (Γ := Γ) A d j)
   have last := matEq_trans (matMul_congr_right (subMat A zero j d h) d h m nil)
     (matMul_zero_right _ _ _ _)
   exact matEq_trans (split_input A X C d j h m)

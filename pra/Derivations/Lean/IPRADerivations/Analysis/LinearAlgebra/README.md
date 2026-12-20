@@ -139,6 +139,23 @@ In `RationalMatrixAlgebra`, `matMul_cell` identifies entry `(i,j)` of
 `matMul A B M N K` with the dot product of row `i` of `A` and column
 `j` of `B` over the shared dimension `N`.
 
+### Splitting a rectangle into blocks
+
+A slice `subMat A r c m n` starts at row `r` and column `c` and has size
+`m × n`. For the rectangle of size `(p+q) × (u+v)`,
+[`matEq_rectangular_blocks`](Local/RationalLocalDefect.lean)
+proves that joining these four slices recovers `A` up to `matEq`.
+
+| | First `u` columns | Last `v` columns |
+|---|---|---|
+| First `p` rows | `subMat A zero zero p u` | `subMat A zero u p v` |
+| Last `q` rows | `subMat A p zero q u` | `subMat A p u q v` |
+
+The cuts are independent, and any block size can be zero.
+For a square matrix with matching cuts, a zero lower-left block gives
+an upper triangular block matrix. A zero upper-right block gives the
+lower triangular case.
+
 ### Rewriting a product of rational matrices
 
 Use [`ipra_mat_mul`](Matrices/RationalMatrixQuotient.lean) to reassociate

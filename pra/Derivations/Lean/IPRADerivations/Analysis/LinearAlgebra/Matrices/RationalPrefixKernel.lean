@@ -22,7 +22,7 @@ open RationalLocalDefect (matEq_vcat_subMat)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (matSub matSub_congr_matEq matSub_self)
 open RationalMetricPairing (matEq_of_matSub_zero)
-open private matEq_subMat_zero_id from IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalDefect
+open RationalOrthogonalBasis (subMat_full)
 open private product from IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTailSystem
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {A B X Y d w m P : PTm n}
@@ -36,7 +36,7 @@ theorem joint_product (A B X Y d w m : PTm n) :
     Γ ⊢[PRAAx] matEq (matMul (system B A d w w) (vcatMat X Y w w m) d (w+w) m)
       (matSub (matMul A X d w m) (matMul B Y d w m) d m) d m :=
   matEq_trans (product B A X Y d w m w) (matSub_congr_matEq (matEq_refl _ _ _)
-    (matMul_congr_left Y _ _ _ (matEq_subMat_zero_id B d w)))
+    (matMul_congr_left Y _ _ _ (subMat_full B d w)))
 
 theorem common_of_kernel (ker : Γ ⊢[PRAAx] matEq (matMul (system B A d w w) P d (w+w) m)
     (zeroMat d m) d m) :
