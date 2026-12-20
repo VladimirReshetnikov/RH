@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.LocalArithmetic.HeckeColengthIrreducibleTestReading
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.LocalArithmetic.HeckeColengthMonicDivisibilityReading
+import IPRADerivations.Algebra.PolynomialWords.MonicDivisibilityReading
 import IPRADerivations.Analysis.LinearAlgebra.StandardModel.RuntimeDeterminantPermutationReading
 import Mathlib.FieldTheory.Finite.GaloisField
 import Mathlib.FieldTheory.PrimitiveElement
@@ -19,7 +19,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Riemann
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms naturalTerms_sound)
 open PacketLanguage
 open StandardArithmetic (eval_pw holds_le holds_lt)
-open StandardGaussianFiniteFolds (eval_numeral)
+open LeanProofs.IPRA.Foundations.StandardNumeralEvaluation (eval_num)
 open RuntimeDeterminantPermutationReading (digits_of_list)
 open HeckeColengthMonicArithmeticReading (residue_word_polynomial_coeff)
 open HeckeColengthMonicTensorReading (residueMonicPolynomial)
@@ -52,9 +52,9 @@ theorem exists_monic_residue_word {p : ℕ} [Fact p.Prime] {F : (ZMod p)[X]} (hF
     rcases lt_trichotomy i F.natDegree with hi | rfl | hi
     · have h := digits_of_list p prime.one_lt xs i (by simpa only [xs, List.length_ofFn] using hi) bounded
       have read : (W / p^i) % p = (F.coeff i).val := h.trans (List.getElem_ofFn ..)
-      rw [if_neg (ne_of_lt hi), if_pos hi, _root_.zero_add, read, ZMod.natCast_zmod_val]
-    · rw [if_pos rfl, if_neg (Nat.lt_irrefl _), Nat.cast_zero, _root_.add_zero, hF.coeff_natDegree]
-    · rw [if_neg (ne_of_gt hi), if_neg (not_lt_of_gt hi), Nat.cast_zero, _root_.zero_add,
+      rw [ite_eq_right (ne_of_lt hi), ite_eq_left hi, _root_.zero_add, read, ZMod.natCast_zmod_val]
+    · rw [ite_eq_left rfl, ite_eq_right (Nat.lt_irrefl _), Nat.cast_zero, _root_.add_zero, hF.coeff_natDegree]
+    · rw [ite_eq_right (ne_of_gt hi), ite_eq_right (not_lt_of_gt hi), Nat.cast_zero, _root_.zero_add,
         coeff_eq_zero_of_natDegree_lt hi]
 
 /-- The packet recognizes exactly the irreducible monic polynomials
@@ -81,31 +81,31 @@ theorem monic_irreducible_bit_iff (p d W : PTm k) (e : Fin k → ℕ)
     have low : f.natDegree-1 < termValue d e-1 := by omega
     let a : PTm k := num (f.natDegree-1)+num 1
     have da : termValue a e = f.natDegree := by
-      simp only [a, StandardArithmetic.eval_add, eval_numeral]
+      simp only [a, StandardArithmetic.eval_add, eval_num]
       omega
     obtain ⟨A, hA, reprA⟩ := exists_monic_residue_word hf
     obtain ⟨B, hB, reprB⟩ := exists_monic_residue_word hg
     have degB : termValue d e-termValue a e = g.natDegree := by omega
     have proper : f.natDegree-1+1 = f.natDegree := by omega
     have passFactor := divides_of_monic_factor p a (num A) d W (num B) e (by omega)
-      (by simpa only [eval_numeral, da] using hA) hW (by simpa only [eval_numeral, degB] using hB)
+      (by simpa only [eval_num, da] using hA) hW (by simpa only [eval_num, degB] using hB)
       (by
-        rw [degB, da, eval_numeral, eval_numeral, reprA, reprB]
+        rw [degB, da, eval_num, eval_num, reprA, reprB]
         exact eq.symm)
     exact Nat.zero_ne_one ((pass (f.natDegree-1) low A (by rw [proper]; exact hA)).symm.trans passFactor)
   · rintro ⟨_, irred⟩ t ht A hA
     let a : PTm k := num t+num 1
     let test := app PacketPolynomial.divides (five p a (num A) d W)
-    have da : termValue a e = t+1 := by simp [a, StandardArithmetic.eval_add, eval_numeral]
+    have da : termValue a e = t+1 := by simp [a, StandardArithmetic.eval_add, eval_num]
     have upper : termValue test e ≤ 1 := by
-      simpa only [show termValue (one : PTm k) e = 1 from eval_numeral 1 e] using
+      simpa only [show termValue (one : PTm k) e = 1 from eval_num 1 e] using
         (holds_le test one e).1 (naturalTerms_sound (divides_le_one (Γ := []) p a (num A) d W) e (by simp))
     by_contra! nonzero
     have yes : termValue test e = 1 := by
       change termValue test e ≠ 0 at nonzero
       omega
     obtain ⟨_, B, _, factored⟩ := monic_factor_of_divides p a (num A) d W e
-      (by simpa only [da, eval_numeral] using hA) hW yes
+      (by simpa only [da, eval_num] using hA) hW yes
     have choices := irred _ _ (residue_monic_polynomial_monic _ _) (residue_monic_polynomial_monic _ _)
       factored.symm
     simp only [residue_monic_polynomial_natDegree, da] at choices
@@ -130,18 +130,18 @@ theorem first_monic_irreducible_word_reads (p d : PTm k) (e : Fin k → ℕ)
   change W < q^f.natDegree at bounded
   change residueMonicPolynomial q f.natDegree W = f at repr
   have hw : termValue (num W : PTm k) e < q^n := by
-    rw [eval_numeral, ← deg]
+    rw [eval_num, ← deg]
     exact bounded
   have yes : termValue (monicIrreducibleBit p d (num W)) e = 1 :=
     (monic_irreducible_bit_iff p d (num W) e hd hw).2 (by
-      rw [eval_numeral]
+      rw [eval_num]
       change Irreducible (residueMonicPolynomial q n W)
       rw [← deg, repr]
       exact minpoly.irreducible integral)
   let F := firstMonicIrreducibleWord p d
   let pass := monicIrreducibleBit p d (num W)
   let Δ := [pass ≐ one, lt (num W) (pw p d)]
-  have hPass : naturalTerms.Holds (pass ≐ one) e := yes.trans (eval_numeral 1 e).symm
+  have hPass : naturalTerms.Holds (pass ≐ one) e := yes.trans (eval_num 1 e).symm
   have hBound := (holds_lt (num W) (pw p d) e).2 (by rw [eval_pw]; exact hw)
   have bound : termValue F e < q^n := by
     simpa only [eval_pw] using (holds_lt F (pw p d) e).1
@@ -150,6 +150,6 @@ theorem first_monic_irreducible_word_reads (p d : PTm k) (e : Fin k → ℕ)
   have hFound := (holds_lt F (pw p d) e).2 (by rw [eval_pw]; exact bound)
   have read := naturalTerms_sound (first_monic_irreducible_word_passes (Γ := [lt F (pw p d)]) p d
     Prf.hyp0) e (by simp [hFound])
-  exact ⟨bound, (monic_irreducible_bit_iff p d F e hd bound).1 (read.trans (eval_numeral 1 e))⟩
+  exact ⟨bound, (monic_irreducible_bit_iff p d F e hd bound).1 (read.trans (eval_num 1 e))⟩
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthIrreducibleWordReading

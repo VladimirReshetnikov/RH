@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.StandardModel.RadixWords
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Source.HeckeColengthExponentWords
 
 /-!
@@ -16,7 +17,9 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations
 open StandardArithmetic (eval_pw eval_mul eval_succ holds_lt)
 open LeanProofs.IPRA.Foundations.StandardNumeralEvaluation (eval_num)
-open RuntimeDeterminantPermutationReading (digits_of_list eval_entry)
+open RadixWords (digits_of_list)
+open StandardSequence (entryValue eval_entry)
+export RadixWords (word_eq_of_digits)
 open HeckeColengthExponentWords
   (letterCount variableCount degree blockDegree exponentWordValid exponentCount exponentWords
     exponentPosition exponentWordBound retained_exponent_bound retained_exponent_valid listed_exponent_word
@@ -32,22 +35,6 @@ variable {k : ℕ}
 /-- The degree-checked array indexed by original letter and variable. -/
 abbrev HomogeneousExponents (N K n : ℕ) :=
   {a : Fin N → Fin K → ℕ // ∀ s, ∑ b, a s b = n}
-
-/-- A bounded radix word is determined by all its live digits. -/
-theorem word_eq_of_digits {q N a b : ℕ} (hq : 0 < q) (ha : a < q^N) (hb : b < q^N)
-    (h : ∀ i : Fin N, (a / q^i.val) % q = (b / q^i.val) % q) : a = b := by
-  induction N generalizing a b with
-  | zero => simp only [pow_zero] at ha hb; omega
-  | succ N ih =>
-    have qa : a / q < q^N := (Nat.div_lt_iff_lt_mul hq).2 (by simpa only [pow_succ] using ha)
-    have qb : b / q < q^N := (Nat.div_lt_iff_lt_mul hq).2 (by simpa only [pow_succ] using hb)
-    have qEq := ih qa qb (fun i => by
-      simpa only [Nat.div_div_eq_div_mul, Fin.val_succ, pow_succ, Nat.mul_comm q _] using h i.succ)
-    have mEq : a % q = b % q := by simpa using h 0
-    calc
-      a = a % q + q * (a / q) := (Nat.mod_add_div _ _).symm
-      _ = b % q + q * (b / q) := by rw [mEq, qEq]
-      _ = b := Nat.mod_add_div _ _
 
 /-- Read the numeric word at a retained original ordinal. -/
 def wordAt (P : PTm k) (e : Fin k → ℕ) (i : Fin (termValue (exponentCount P) e)) : ℕ :=
@@ -160,7 +147,7 @@ private theorem retained_exponents_surjective (P : PTm k) (e : Fin k → ℕ) :
   have same : wordAt P e i = w := by
     unfold wordAt
     rw [eval_entry, eval_num]
-    change RuntimeDeterminantPermutationReading.entryValue (termValue (exponentWords P) e)
+    change entryValue (termValue (exponentWords P) e)
       (termValue (exponentPosition P W) e) = _
     rw [← eval_entry, show termValue (entry (exponentWords P) (exponentPosition P W)) e = termValue W e from found.2,
       eval_num]

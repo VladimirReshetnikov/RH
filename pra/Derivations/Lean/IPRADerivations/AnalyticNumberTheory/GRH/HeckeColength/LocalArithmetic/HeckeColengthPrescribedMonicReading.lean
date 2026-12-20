@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.LocalArithmetic.HeckeColengthMonicWordLift
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.LocalArithmetic.HeckeColengthMonicTensorReading
+import IPRADerivations.Algebra.FiniteAlgebra.Monic.MonicTensorReading
 
 /-!
 # Use the prescribed relation in the generated multiplication tensor
@@ -14,7 +14,7 @@ open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms_sound)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit)
 open StandardArithmetic (eval_pw holds_le holds_lt)
-open StandardGaussianFiniteFolds (eval_numeral)
+open LeanProofs.IPRA.Foundations.StandardNumeralEvaluation (eval_num)
 open HeckeColengthPackedMinor (modulus width read_digit)
 open HeckeColengthPackedProducts (productTable)
 open HeckeColengthIrreducibleSearch (firstMonicIrreducibleWord)
@@ -39,7 +39,7 @@ theorem prescribed_monic_word_bound (p h d : PTm k) (e : Fin k → ℕ)
   let q := pw p h
   let W := prescribedMonicWord p h d
   have hq := (holds_le one q e).2 (by
-    rw [show termValue (one : PTm k) e = 1 from eval_numeral 1 e, eval_pw]
+    rw [show termValue (one : PTm k) e = 1 from eval_num 1 e, eval_pw]
     exact pow_pos (Nat.zero_lt_of_lt hp) _)
   have bound := naturalTerms_sound
     (lift_monic_word_lt (Γ := [le one q]) p q d (firstMonicIrreducibleWord p d) Prf.hyp0) e
@@ -61,10 +61,10 @@ theorem prescribed_monic_word_polynomial (p h d : PTm k) (e : Fin k → ℕ)
   let P := firstMonicIrreducibleWord p d
   have positive : 0 < termValue q e := by rw [eval_pw]; exact pow_pos (Nat.zero_lt_of_lt hp) _
   have pLive := (holds_le one p e).2 (by
-    rw [show termValue (one : PTm k) e = 1 from eval_numeral 1 e]
+    rw [show termValue (one : PTm k) e = 1 from eval_num 1 e]
     exact Nat.zero_lt_of_lt hp)
   have hLive := (holds_le one h e).2 (by
-    rw [show termValue (one : PTm k) e = 1 from eval_numeral 1 e]
+    rw [show termValue (one : PTm k) e = 1 from eval_num 1 e]
     exact hh)
   unfold residueMonicPolynomial
   congr 1
@@ -74,13 +74,13 @@ theorem prescribed_monic_word_polynomial (p h d : PTm k) (e : Fin k → ℕ)
   simp only [Polynomial.finsetSum_coeff, Polynomial.coeff_monomial, Finsupp.single_apply, Finset.sum_ite_eq',
     Finset.mem_range]
   by_cases hi : i < termValue d e
-  · have iLive := (holds_lt (num i) d e).2 (by simpa only [eval_numeral] using hi)
+  · have iLive := (holds_lt (num i) d e).2 (by simpa only [eval_num] using hi)
     let Δ := [lt (num i) d, le one h, le one p]
     have ex := naturalTerms_sound (prescribed_monic_word_digit_at (Γ := Δ) p h d (num i)
       Prf.hyp0.wk.wk Prf.hyp0.wk Prf.hyp0) e (by simp [Δ, pLive, hLive, iLive])
     change termValue (digit q W (num i)) e = termValue (digit p P (num i)) e at ex
-    rw [read_digit q W (num i) e positive, read_digit p P (num i) e (by omega), eval_pw, eval_numeral] at ex
-    simp only [if_pos hi, ex, W, P]
+    rw [read_digit q W (num i) e positive, read_digit p P (num i) e (by omega), eval_pw, eval_num] at ex
+    simp only [ite_eq_left hi, ex, W, P]
   · simp [hi]
 
 /-- The actual generated tensor reads as multiplication of powers of

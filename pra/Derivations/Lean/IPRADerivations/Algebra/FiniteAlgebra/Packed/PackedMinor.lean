@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.StandardModel.RadixWords
 import IPRADerivations.AnalyticNumberTheory.Riemann.AggregateReading
 import IPRADerivations.Algebra.PolynomialWords.PolyStep
 import IPRADerivations.Foundations.StandardModel.StandardEuclideanReading
@@ -25,7 +26,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_decode subst_sequence)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit subst_digit)
-open StandardArithmetic (eval_add eval_mul eval_monus eval_quo eval_rem eval_pw holds_lt holds_le eval_eq_single)
+open StandardArithmetic (eval_add eval_mul eval_monus eval_rem holds_lt holds_le eval_eq_single)
 open StandardEuclideanReading (eval_eqb)
 
 set_option autoImplicit false
@@ -145,8 +146,8 @@ theorem selected_minor_coordinate_at (P v W i j l : PTm k)
       (augmented_cell_at P v i (selectedColumn P W j) l hl)
 
 theorem read_digit (q W i : PTm k) (e : Fin k → ℕ) (hq : 0 < termValue q e) :
-    termValue (digit q W i) e = (termValue W e / (termValue q e)^(termValue i e)) % termValue q e := by
-  rw [digit, eval_rem _ _ _ hq, eval_quo _ _ _ (by rw [eval_pw]; exact Nat.pow_pos hq), eval_pw]
+    termValue (digit q W i) e = (termValue W e / (termValue q e)^(termValue i e)) % termValue q e :=
+  LeanProofs.IPRA.Foundations.RadixWords.eval_digit q W i e hq
 
 /-- The actual residue entry reads the same packed native coordinate. -/
 theorem read_augmented_coordinate (P v i c l : PTm k) (e : Fin k → ℕ)
@@ -161,10 +162,10 @@ theorem read_augmented_coordinate (P v i c l : PTm k) (e : Fin k → ℕ)
           (termValue (modulus P) e)^termValue l e) % termValue (modulus P) e)) % termValue (modulus P) e
       else 0 := by
   by_cases h : termValue c e < termValue (order P) e
-  · rw [if_pos h, eval_eq_single e ((holds_lt c (order P) e).2 h)
+  · rw [ite_eq_left h, eval_eq_single e ((holds_lt c (order P) e).2 h)
       (augmented_coordinate_original P v i c l Prf.hyp0), originalCoordinate, read_digit _ _ _ e hq]
     simp only [eval_add, eval_mul]
-  · rw [if_neg h, eval_eq_single e ((holds_le (order P) c e).2 (Nat.le_of_not_gt h))
+  · rw [ite_eq_right h, eval_eq_single e ((holds_le (order P) c e).2 (Nat.le_of_not_gt h))
       (augmented_coordinate_identity P v i c l Prf.hyp0), identityCoordinate, eval_rem _ _ _ hq]
     simp only [eval_mul, StandardEuclideanReading.eval_eqb, eval_monus, read_digit _ _ _ e hq]
     split_ifs <;> simp

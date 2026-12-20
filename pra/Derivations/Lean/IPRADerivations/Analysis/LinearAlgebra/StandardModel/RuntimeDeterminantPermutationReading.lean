@@ -1,8 +1,8 @@
+import IPRADerivations.Foundations.StandardModel.RadixWords
 import IPRADerivations.Foundations.StandardModel.StandardSequence
 import IPRADerivations.Foundations.StandardModel.StandardNumeralEvaluation
 import IPRADerivations.Analysis.Polynomials.Determinants.GaussianPolynomialDeterminant
 import Mathlib.Data.List.OfFn
-import Mathlib.Data.Nat.Digits.Lemmas
 import Mathlib.GroupTheory.Perm.Finite
 
 /-!
@@ -14,7 +14,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RuntimeDeterminantPermutation
 open_ipra
 open LeanProofs.ConciseIPRA (TermModel)
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms naturalTerms_sound)
-open StandardArithmetic (holds_le holds_lt eval_pw eval_monus eval_succ eval_zero eval_quo eval_rem eval_var eval_shift)
+open LeanProofs.IPRA.Foundations.RadixWords (eval_digit)
+open StandardArithmetic (holds_le holds_lt eval_pw eval_monus eval_succ eval_zero eval_var eval_shift)
 open LeanProofs.IPRA.Foundations.StandardNumeralEvaluation (eval_num)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminant (wordCode)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
@@ -27,6 +28,7 @@ open scoped Fm
 
 variable {k : ℕ}
 
+export LeanProofs.IPRA.Foundations.RadixWords (digits_of_list)
 export LeanProofs.IPRA.Foundations.StandardSequence (entryValue eval_entry)
 
 private theorem tuple_iff (P m : PTm k) (e : Fin k → ℕ) :
@@ -90,11 +92,6 @@ theorem retainedPermutation_digit (m : PTm k) (e : Fin k → ℕ)
     (s : Fin (termValue (count m) e)) (i : Fin (termValue m e)) :
     (retainedPermutation m e s i).val = termValue (digit m (wordCode m (num s.val)) (num i.val)) e := rfl
 
-private theorem numerical_digit (m w i : PTm k) (e : Fin k → ℕ) (hm : 0 < termValue m e) :
-    termValue (digit m w i) e = (termValue w e / termValue m e ^ termValue i e) % termValue m e := by
-  have hp : 0 < termValue (pw m i) e := by rw [eval_pw]; exact Nat.pow_pos hm
-  rw [digit,eval_rem _ _ e hm,eval_quo _ _ e hp,eval_pw]
-
 private theorem retained_within (m : PTm k) (e : Fin k → ℕ) (s : Fin (termValue (count m) e)) :
     naturalTerms.Holds (lt (wordCode m (num s.val)) (horizon m)) e :=
   naturalTerms_sound
@@ -124,15 +121,6 @@ theorem retainedPermutation_injective (m : PTm k) (e : Fin k → ℕ) :
   change termValue (num s.val : PTm k) e = termValue (num t.val : PTm k) e at result
   simpa only [eval_num] using result
 
-/-- Read the indexed digit of a bounded list in ordinary radix notation. -/
-theorem digits_of_list (b : ℕ) (hb : 1 < b) (xs : List ℕ) (j : ℕ) (hj : j < xs.length)
-    (hd : ∀ x ∈ xs, x < b) :
-    (Nat.ofDigits b xs / b ^ j) % b = xs[j] := by
-  rw [Nat.ofDigits_div_pow_eq_ofDigits_drop j (by omega) xs hd, Nat.ofDigits_mod_eq_head!]
-  have hdrop : 0 < (xs.drop j).length := by simp only [List.length_drop]; omega
-  rw [List.head!_eq_getElem!, getElem!_pos (xs.drop j) 0 hdrop, List.getElem_drop]
-  simpa only [Nat.add_zero] using Nat.mod_eq_of_lt (hd _ (List.getElem_mem hj))
-
 theorem retainedPermutation_surjective (m : PTm k) (e : Fin k → ℕ) :
     Function.Surjective (retainedPermutation m e) := by
   intro σ
@@ -145,7 +133,7 @@ theorem retainedPermutation_surjective (m : PTm k) (e : Fin k → ℕ) :
       obtain ⟨i,rfl⟩ := List.mem_ofFn.mp hx
       exact (σ i).isLt
     have digitAt (i : Fin b) : termValue (digit m W (num i.val)) e = (σ i).val := by
-      rw [numerical_digit _ _ _ e (by omega), eval_num, eval_num]
+      rw [eval_digit _ _ _ e (by omega), eval_num, eval_num]
       have h := digits_of_list b hb xs i.val (by simpa only [xs,List.length_ofFn] using i.isLt) digitBound
       simpa only [xs,List.getElem_ofFn] using h
     have wordAt (i : ℕ) (hi : i < b) : entryValue (termValue P e) i = (σ ⟨i,hi⟩).val :=
@@ -180,8 +168,8 @@ theorem retainedPermutation_surjective (m : PTm k) (e : Fin k → ℕ) :
       rw [← eval_entry,pEq]
       exact naturalTerms_sound encoded e (by simp) bound
     ext i
-    rw [retainedPermutation_digit, numerical_digit _ _ _ e (by omega), eq,
-      ← numerical_digit _ _ _ e (by omega)]
+    rw [retainedPermutation_digit, eval_digit _ _ _ e (by omega), eq,
+      ← eval_digit _ _ _ e (by omega)]
     exact digitAt i
   · have h := naturalTerms_sound (words_nonempty (Γ := []) m) e (by simp)
     have hne : 0 < termValue (count m) e := (holds_le _ _ e).1 h

@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Smith.Elimination.HeckeColengthPackedSmithInput
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Carry.HeckeColengthRectangularCertificateReading
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.LocalArithmetic.HeckeColengthMonicTensorReading
+import IPRADerivations.Algebra.FiniteAlgebra.Monic.MonicTensorReading
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.LocalArithmetic.HeckeColengthMonicUnitDigits
 import IPRADerivations.Foundations.StandardModel.StandardEuclideanReading
 
@@ -14,7 +14,7 @@ open PacketLanguage (primeCode)
 open RiemannIPRA (termValue naturalTerms naturalTerms_sound)
 open StandardArithmetic (holds_lt holds_le eval_pw eval_zero)
 open StandardEuclideanReading (eval_eqb)
-open StandardGaussianFiniteFolds (eval_numeral)
+open LeanProofs.IPRA.Foundations.StandardNumeralEvaluation (eval_num)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open HeckeColengthColumnPrefixDeterminant (columnExponentSum)
 open HeckeColengthIrreducibleSearch (firstMonicIrreducibleWord)
@@ -100,15 +100,11 @@ theorem read_prescribed_packed_smith_carrier (p D S W E n r H : PTm k)
   have unitDigit (l : Fin (termValue d e)) : termValue (entry (unitVector P) (num l.val)) e =
       if l.val = 0 then 1 else 0 := by
     let Δ := lt (num l.val) d :: Γ
-    have hl := (holds_lt (num l.val) d e).2 (by simpa only [eval_numeral] using l.isLt)
+    have hl := (holds_lt (num l.val) d e).2 (by simpa only [eval_num] using l.isLt)
     have prf := monic_raw_unit_digit_at (Γ := Δ) q D F S (num l.val) q₂.wk hD.wk fit.wk Prf.hyp0
     have same : termValue (entry (unitVector P) (num l.val)) e = termValue (eqb (num l.val) zero) e :=
-      naturalTerms_sound prf e (by
-        intro a ha
-        rcases List.mem_cons.mp ha with h | h
-        · exact h.symm ▸ hl
-        · exact hΓ _ h)
-    rw [same, eval_eqb, eval_numeral, eval_zero]
+      naturalTerms_sound prf e (List.forall_mem_cons.mpr ⟨hl, hΓ⟩)
+    rw [same, eval_eqb, eval_num, eval_zero]
   have unit : readResidueVector φ (unitVector P) d basis = 1 := by
     unfold readResidueVector
     simp_rw [unitDigit]

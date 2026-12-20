@@ -8,6 +8,9 @@ basis vectors. The width and the entries can be terms of iPRA.
 [RationalDifference](RationalDifference.lean) subtracts coordinate
 vectors while preserving a shared clearing factor.
 
+[MonicTensorReading](Monic/MonicTensorReading.lean) shows that the computed table
+multiplies powers of a root of the [encoded monic polynomial](../PolynomialWords/MonicWordReading.lean).
+
 [BasisOutside](Monic/BasisOutside.lean) proves that every power-basis
 vector beyond the retained coordinates has the zero code.
 
