@@ -37,7 +37,7 @@ theorem scalar_residue_lt (p k t : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
     Γ ⊢[PRAAx] lt (scalarResidue p k t) (pw p k) :=
   (div_mod_at (Common.pos_pw (Common.pos_of_two_le hp.andE₁) k)).andE₂
 
-private theorem denominator_inverse (p k t : PTm n) (hp : Γ ⊢[PRAAx] prime p)
+theorem denominator_inverse (p k t : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (ht : Γ ⊢[PRAAx] integral p t) : Γ ⊢[PRAAx]
     rem (denominatorOf t * PowerResidue.inv (denominatorOf t) (pw p k)) (pw p k) ≐ rem one (pw p k) := by
   have pos := Common.pos_of_one_le (RationalNormalForm.denominator_positive (Γ := Γ) t)
@@ -71,6 +71,7 @@ theorem scalar_residue (p k t : PTm n) (hp : Γ ⊢[PRAAx] prime p)
 
 #print axioms subst_scalarResidue
 #print axioms scalar_residue_lt
+#print axioms denominator_inverse
 #print axioms scalar_residue
 
 end LeanProofs.IPRA.Analysis.RationalPrimeDivisibility

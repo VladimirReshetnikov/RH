@@ -1,6 +1,7 @@
 import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.ScalarResidue
 import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.ValuationBounds
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalPrimeSumFloor
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.ScaledDivisibility
 import IPRADerivations.Combinatorics.LegendreFact
 import IPRADerivations.DiophantineNumberTheory.Divisibility.Signed
 import IPRADerivations.Core.LogicTactics
@@ -25,7 +26,7 @@ open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory
 open Primes (prime)
 open Valuation (val)
-open ValuationMul (val_unique val_congr not_val_lt)
+open ValuationMul (val_unique not_val_lt)
 open RationalSupMetric (numeratorOf denominatorOf)
 open RationalArithmetic (multiply)
 open RationalDeterminantPrimeIntegral (integral denominator_valuation_zero)
@@ -35,7 +36,7 @@ open GaussianRationalSyntheticBounds (natCode)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open LeanProofs.IPRA.Combinatorics.LegendreFact (pw_dvd_pw)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime
-  (dvd_add' dvd_sub' dvd_trans' dvd_mul' eq_of_dvd' dvd_of_eq' gcd_comm_one)
+  (dvd_trans' eq_of_dvd' dvd_of_eq')
 open LeanProofs.IPRA.DiophantineNumberTheory.SignedDivisibility (dvd_zabs_iff_of_dvd_sub)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -45,55 +46,16 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 theorem scalar_residue_dvd_iff (p k s t : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hsk : Γ ⊢[PRAAx] le s k) (ht : Γ ⊢[PRAAx] integral p t) :
     Γ ⊢[PRAAx] Fm.iff (dvd (pw p s) (scalarResidue p k t)) (dvd (pw p s) (zabs (numeratorOf t))) := by
-  have hp_pos := Common.pos_of_two_le hp.andE₁
-  ipra_cases (zero_or_succ k) as [hk0, hks] with [hp, hsk, ht, hp_pos]
-  · have hs0 : _ ⊢[PRAAx] s ≐ zero :=
-      le_antisymm (le_congr (.eqRefl s) hk0 hsk) (zero_le s)
-    have hps1 : _ ⊢[PRAAx] pw p s ≐ one :=
-      (congrAp2 powF hs0 (.eqRefl p)).eqTrans (pw_zero p)
-    have hd1 : ∀ x : PTm n, _ ⊢[PRAAx] dvd (pw p s) x := fun x =>
-      (congrAp2 remF (.eqRefl x) hps1).eqTrans (Euler.rem_one x)
-    exact .andI (.impI (hd1 _).wk) (.impI (hd1 _).wk)
-  · let Δk : List (Fm PTm n) := (k ≐ succ (pred k)) :: Γ
-    let q := pw p k
-    let m := pw p s
-    let D := denominatorOf t
-    let u := PowerResidue.inv D q
-    let c := residue q t
-    let r₀ := scalarResidue p k t
-    have hq_pos : Δk ⊢[PRAAx] q ≐ succ (pred q) := Common.pos_pw hp_pos k
-    have hm_pos : Δk ⊢[PRAAx] m ≐ succ (pred m) := Common.pos_pw hp_pos s
-    have hq2 : Δk ⊢[PRAAx] le two q :=
-      le_trans hp.andE₁ (le_base_pw (Common.one_le_of_pos hks))
-    have hm_dvd_q : Δk ⊢[PRAAx] dvd m q := pw_dvd_pw hp_pos hsk
-    have hD_pos : Δk ⊢[PRAAx] D ≐ succ (pred D) :=
-      Common.pos_of_one_le (RationalNormalForm.denominator_positive (Γ := Δk) t)
-    have hcop := Totient.coprime_pow hD_pos (gcd_comm_one hD_pos (gcd_prime hp ht)) k
-    have hinv_rem : Δk ⊢[PRAAx] rem (D * u) q ≐ one :=
-      (PowerResidue.inv_spec hq2 hcop).eqTrans
-        (Division.div_mod_of_lt hq_pos (lt_of_lt_of_le (le_refl two) hq2)).andE₂
-    have hDu_div : Δk ⊢[PRAAx] D * u ≐ q * quo (D * u) q + one :=
-      (div_mod_at (x := D * u) hq_pos).andE₁.eqTrans (congrAdd (.eqRefl _) hinv_rem)
-    have hcu_div : Δk ⊢[PRAAx] c * u ≐ q * quo (c * u) q + r₀ :=
-      (div_mod_at (x := c * u) hq_pos).andE₁
-    have hrel : Δk ⊢[PRAAx] c + q * (c * quo (D * u) q) ≐ D * r₀ + q * (quo (c * u) q * D) := by
-      ipra_lc 𝔞 D * natEq hcu_div - 𝔞 c * natEq hDu_div
-    have hq_m : ∀ w : PTm n, Δk ⊢[PRAAx] dvd m (q * w) := fun w => dvd_mul' hm_pos w hm_dvd_q
-    have hr_iff_c : Δk ⊢[PRAAx] Fm.iff (dvd m r₀) (dvd m c) := by
-      refine .andI (.impI ?_) (.impI ?_)
-      · have hdr : _ ⊢[PRAAx] dvd m (D * r₀) :=
-          dvd_congr (mul_comm r₀ D) (dvd_mul' hm_pos.wk D Prf.hyp0)
-        have hrhs := dvd_add' hm_pos.wk hdr (hq_m (quo (c * u) q * D)).wk
-        exact dvd_sub' hm_pos.wk (dvd_congr hrel.wk.eqSymm hrhs) (hq_m (c * quo (D * u) q)).wk
-      · have hcu : _ ⊢[PRAAx] dvd m (c * u) := dvd_mul' hm_pos.wk u Prf.hyp0
-        exact dvd_sub' hm_pos.wk (dvd_congr (hcu_div.wk.eqTrans (add_comm _ _)) hcu)
-          (hq_m (quo (c * u) q)).wk
-    have hpair := pair_difference_multiple q (fstT t) (Common.one_le_of_pos hq_pos)
-    have hm_pair : Δk ⊢[PRAAx] dvd m (zabs (ZT.ofNat c - numeratorOf t)) :=
-      dvd_trans' hm_pos hq_pos hm_dvd_q hpair
-    have hc_iff_num := dvd_zabs_iff_of_dvd_sub hm_pos hm_pair
-    exact .andI (.impI (hc_iff_num.andE₁.wk.impE (hr_iff_c.andE₁.wk.impE Prf.hyp0)))
-      (.impI (hr_iff_c.andE₂.wk.impE (hc_iff_num.andE₂.wk.impE Prf.hyp0)))
+  have pos := Common.pos_of_two_le hp.andE₁
+  have hm := Common.pos_pw pos s
+  have hq := Common.pos_pw pos k
+  have div := pw_dvd_pw pos hsk
+  have unit := ModularArithmetic.dvd_unit_residue_iff (residue (pw p k) t) hm hq div
+    (denominator_inverse p k t hp ht)
+  have diff := pair_difference_multiple (pw p k) (fstT t) (Common.one_le_of_pos hq)
+  have num := dvd_zabs_iff_of_dvd_sub hm (dvd_trans' hm hq div diff)
+  exact .andI (.impI (num.andE₁.wk.impE (unit.andE₁.wk.impE Prf.hyp0)))
+    (.impI (unit.andE₂.wk.impE (num.andE₂.wk.impE Prf.hyp0)))
 
 /-- Exact nonnegative valuation of a `p`-integral rational `t` from exact `p^r`-divisibility
 of `scalarResidue p k t` with `r < k`. -/
