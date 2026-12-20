@@ -21,7 +21,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianPiRationalScale
 
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
-open ComplexLogarithmRemainder (eval_im_code eval_re_code normSq normSq_neg)
+open ComplexLogarithmRemainder (normSq normSq_neg)
 open GaussianArctangentCayleyValues (imaginaryCode imaginaryPoint)
 open GaussianBoundedConstantProductName (constantF constant_regular ordinary_product_identity)
 open GaussianCoefficientNameBounds (bounded_radius_mono)
@@ -39,7 +39,7 @@ open GaussianRationalMetric (bounded bounded_iff qnegative qnegative_canonical q
 open GaussianRationalL1 (raw_represents raw_den_positive rawDen)
 open GaussianRationalReciprocal (bound_congr bounded_product)
 open GaussianRationalSyntheticDivision (qzero_add qmul_congr qsub_congr)
-open GaussianRootAlgebra (equal_of_values im_add im_neg re_add re_neg)
+open GaussianRootAlgebra (equal_of_values im_neg re_neg)
 open GaussianSineProductImaginaryLogDerivative (axisNumerator realNumerator)
 open GaussianSineProductImaginaryLogDerivativeTail (real_norm)
 
@@ -75,8 +75,7 @@ theorem point_add (s : Bool) (A B C : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
   have right := ofGaussian_represents (Γ := Γ) (native s (A+C)) B hB
   apply canonical_unique _ _ _ B (qadd_canonical _ _) (ofGaussian_canonical _ _ hB) hB (hrv := right)
   apply represents_congr (.eqRefl _) (hAB := .eqRefl _) (h := left)
-  cases s <;> apply equal_of_values <;>
-    simp [native, re_add, im_add, re_neg, im_neg, realNumerator, eval_re_code, eval_im_code, ZT.toZ_ofNat] <;> ring
+  cases s <;> dsimp [native] <;> ipra_gauss_ring [realNumerator]
 
 theorem point_negate (s : Bool) (A B : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
     Γ ⊢[PRAAx] qnegative (point s A B) ≐ point (!s) A B := by

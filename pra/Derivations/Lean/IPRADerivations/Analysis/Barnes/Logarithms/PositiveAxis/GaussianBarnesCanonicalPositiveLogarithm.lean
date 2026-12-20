@@ -25,8 +25,7 @@ open GaussianGammaFiniteApproximantName (exponentialInputData exponential_input)
 open GaussianNameArithmetic (addF addData add_fast)
 open GaussianNameBounds (U)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans)
-open GaussianRootAlgebra (equal equal_of_values re_sub im_sub re_scale im_scale re_one im_one)
-open ComplexLogarithmRemainder (eval_re_code eval_im_code)
+open GaussianRootAlgebra (equal)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -53,9 +52,7 @@ def expData (a b R : PTm n) : PTm n := exponentialInputData nameF (data a b R)
 
 private theorem center_equal (a b : PTm n) : Γ ⊢[PRAAx]
     equal (GaussianBarnesCanonicalHyperfactorial.center a b) (center a b) := by
-  apply equal_of_values <;>
-    simp only [GaussianBarnesCanonicalHyperfactorial.center,center,re_sub,im_sub,re_scale,im_scale,
-      re_one,im_one,eval_re_code,eval_im_code,ZT.toZ_sub,ZT.toZ_ofNat] <;> (try ipra_simps) <;> ring
+  ipra_gauss_ring [GaussianBarnesCanonicalHyperfactorial.center, center]
 
 theorem default_source (a b : PTm n) (ha : Γ ⊢[PRAAx] le one a) (hb : Γ ⊢[PRAAx] le one b) :
     Γ ⊢[PRAAx] source a b (a+b) := by

@@ -29,7 +29,7 @@ open GaussianRationalSyntheticDivision (qadd_congr qone)
 open GaussianRationalMetric (bounded distanceBounded qnegative_canonical qnegative_represents)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRationalDistanceOrder (distance_congr)
-open GaussianRootAlgebra (equal_of_values re_add im_add re_neg im_neg re_scale im_scale re_one im_one)
+open GaussianRootAlgebra (equal_of_values)
 open ComplexLogarithmRemainder (oneCode scale)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -47,11 +47,7 @@ theorem decay_point_add (a b c d : PTm n) (hb : Γ ⊢[PRAAx] le one b) (hd : Γ
   let Z := ComplexLogarithmRemainder.neg (scale (a*d+c*b) oneCode)
   have hbd := positive_product b d hb hd
   have e : Γ ⊢[PRAAx] GaussianRootAlgebra.equal (ComplexLogarithmRemainder.add (scale d A) (scale b C)) Z := by
-    apply equal_of_values
-    all_goals
-      simp only [A, C, Z, re_add, im_add, re_neg, im_neg, re_scale, im_scale, re_one, im_one]
-      ipra_simps
-      ring
+    ipra_gauss_ring [A, C, Z]
   have hy : Γ ⊢[PRAAx] represents y (scale b C) (b*d) :=
     represents_congr (.eqRefl _) (equal_of_values rfl rfl) (mul_comm d b)
       (represents_rescale y C d b (decay_point_represents c d hd))

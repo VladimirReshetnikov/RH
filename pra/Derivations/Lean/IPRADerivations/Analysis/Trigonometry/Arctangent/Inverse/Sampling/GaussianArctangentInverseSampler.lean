@@ -98,14 +98,9 @@ theorem index_spec (f : PR 2) (p x : PTm n) :
 
 theorem raw_represents (f : PR 2) (p x : PTm n) :
     Γ ⊢[PRAAx] represents (raw f p x) (scale (index f p x) oneCode) (mesh p) := by
-  let j := index f p x
-  let M := mesh p
-  apply represents_congr (.eqRefl _) ?_ (.eqRefl _)
-    (RationalGaussianEmbedding.embed_from_representation _ _ _
-      (RationalCubeMidpoint.fraction_represents j M (mesh_positive p)))
-  apply equal_of_values <;>
-    simp only [RationalGaussianEmbedding.native,eval_re_code,eval_im_code,re_scale,im_scale,re_one,im_one,ZT.toZ_ofNat] <;>
-    (try ipra_simps) <;> ring
+  have hm := mesh_positive (Γ := Γ) p
+  exact represents_congr (GaussianNaturalFraction.fraction_embedding (index f p x) _ hm).eqSymm
+    (GaussianRootAlgebra.equal_refl _) (.eqRefl _) (ofGaussian_represents _ _ hm)
 
 theorem raw_real_represents (f : PR 2) (p x : PTm n) :
     Γ ⊢[PRAAx] RationalArithmetic.represents (fstT (raw f p x)) (ZT.ofNat (index f p x)) (mesh p) := by

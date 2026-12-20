@@ -45,16 +45,8 @@ ipra_subst sourcePart
 theorem embedded_reciprocal (m k : PTm n) (hk : Γ ⊢[PRAAx] le one k) : Γ ⊢[PRAAx]
     embed (reciprocalPower m k) ≐ ofGaussian ComplexLogarithmRemainder.oneCode (pw k m) := by
   have den := GaussianFactorBudget.power_positive (Γ := Γ) k m hk
-  have rep := RationalGaussianEmbedding.embed_from_representation _ _ _ (fraction_represents one (pw k m) den)
-  have native : Γ ⊢[PRAAx] GaussianRootAlgebra.equal (RationalGaussianEmbedding.native (ZT.ofNat one : ZT n))
-      ComplexLogarithmRemainder.oneCode := by
-    apply GaussianRootAlgebra.equal_of_values <;>
-      simp only [RationalGaussianEmbedding.native,ComplexLogarithmRemainder.eval_re_code,
-        ComplexLogarithmRemainder.eval_im_code,GaussianRootAlgebra.re_one,GaussianRootAlgebra.im_one,ZT.toZ_ofNat] <;>
-      (try ipra_simps) <;> ring
-  exact canonical_unique _ _ _ _ (RationalGaussianEmbedding.embed_canonical _)
-    (GaussianRationalHorner.ofGaussian_canonical _ _ den) den
-    (represents_congr (.eqRefl _) native (.eqRefl _) rep) (GaussianRationalHorner.ofGaussian_represents _ _ den)
+  exact GaussianRationalHorner.cleared_input_exact _ _ _ (RationalGaussianEmbedding.embed_canonical _) den
+    (RationalGaussianEmbedding.embed_from_representation _ _ _ (fraction_represents one (pw k m) den))
 
 /-- The denominator k is separated from the SAME original fraction z/(Bk)
 inside its actual numerical power. -/

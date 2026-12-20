@@ -98,10 +98,7 @@ theorem correction_difference_represents (z B N : PTm n) (hB : Γ ⊢[PRAAx] le 
   have h := GaussianRationalMetric.qsub_represents _ _ _ _ _ (positive_product _ _ hB hN)
     (correction_represents z B N hB hN) (GaussianRationalReciprocal.qone_represents_scaled (B*N))
   apply GaussianRationalHorner.represents_congr (.eqRefl _) (hAB := .eqRefl _) (h := h)
-  apply GaussianRootAlgebra.equal_of_values <;>
-    simp only [GaussianRootAlgebra.re_sub,GaussianRootAlgebra.im_sub,GaussianRootAlgebra.re_scale,GaussianRootAlgebra.im_scale,
-      GaussianRootAlgebra.re_one,GaussianRootAlgebra.im_one,GaussianGammaEulerHeadLower.translated,shifted,
-      GaussianRootAlgebra.re_add,GaussianRootAlgebra.im_add] <;> (try ipra_simps) <;> ring
+  ipra_gauss_ring [GaussianGammaEulerHeadLower.translated, shifted]
 
 /-- The actual rational finite shift coefficient is 1+(z/B+1)/N in
 field value, with exact Euclidean error (R+1)/N. -/

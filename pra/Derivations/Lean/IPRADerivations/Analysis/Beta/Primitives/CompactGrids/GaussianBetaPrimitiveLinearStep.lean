@@ -32,7 +32,6 @@ open GaussianRationalPowerAlgebra (qmul_commutative qmul_shuffle)
 open GaussianReciprocalHorner (qmul_associative qmul_one_right)
 open GaussianRationalCoefficientScaling (qmul_add)
 open ComplexLogarithmRemainder (oneCode scale)
-open GaussianRootAlgebra (equal_of_values re_add im_add re_one im_one re_scale im_scale re_mul im_mul)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -53,8 +52,7 @@ theorem argument_step (a b c N : PTm n) (hb : Γ ⊢[PRAAx] le one b)
     (ofGaussian_represents _ _ hd) (ofGaussian_represents _ _ hd)
   have eq : Γ ⊢[PRAAx] GaussianRootAlgebra.equal
       (ComplexLogarithmRemainder.add (scale a oneCode) (scale c oneCode)) (scale (a+c) oneCode) := by
-    apply equal_of_values
-    all_goals simp only [re_add,im_add,re_scale,im_scale,re_one,im_one]; ipra_simps; ring
+    ipra_gauss_ring
   exact GaussianRationalHorner.cleared_input_exact _ _ D (qadd_canonical _ _) hd
     (represents_congr (.eqRefl _) eq (.eqRefl _) add)
 
@@ -68,8 +66,7 @@ theorem argument_ratio_step (a b c N : PTm n) (ha : Γ ⊢[PRAAx] le one a)
     (ofGaussian_represents _ _ ha) (ofGaussian_represents _ _ hd)
   have eq : Γ ⊢[PRAAx] GaussianRootAlgebra.equal
       (ComplexLogarithmRemainder.mul (scale c oneCode) (scale a oneCode)) (scale a (scale c oneCode)) := by
-    apply equal_of_values
-    all_goals simp only [re_mul,im_mul,re_scale,im_scale,re_one,im_one]; ring
+    ipra_gauss_ring
   exact canonical_unique _ _ _ (a*D) (qmul_canonical _ _) (ofGaussian_canonical _ _ hd) both
     (represents_congr (.eqRefl _) eq (.eqRefl _) prod)
     (represents_congr (.eqRefl _) (GaussianRootAlgebra.equal_refl _) (by ipra_ring)

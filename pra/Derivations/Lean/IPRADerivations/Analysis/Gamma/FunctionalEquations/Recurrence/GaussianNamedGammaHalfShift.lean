@@ -56,18 +56,11 @@ ipra_subst minusData [negativeHalf, half]
 ipra_subst plusData
 ipra_subst floorPoint [half]
 
-theorem half_exact : Γ ⊢[PRAAx] (half : PTm n) ≐ ofGaussian oneCode two := by
-  apply canonical_unique _ _ oneCode two (RationalGaussianEmbedding.embed_canonical _)
-    (GaussianRationalHorner.ofGaussian_canonical _ _ RationalAlgebra.two_positive) RationalAlgebra.two_positive
-    (hrv := GaussianRationalHorner.ofGaussian_represents _ _ RationalAlgebra.two_positive)
-  apply represents_congr (.eqRefl _) _ (.eqRefl _)
+theorem half_exact : Γ ⊢[PRAAx] (half : PTm n) ≐ ofGaussian oneCode two :=
+  GaussianRationalHorner.cleared_input_exact _ _ _ (RationalGaussianEmbedding.embed_canonical _)
+    RationalAlgebra.two_positive
     (RationalGaussianEmbedding.embed_from_representation _ _ _
-      (fraction_represents _ _ RationalAlgebra.two_positive))
-  apply GaussianRootAlgebra.equal_of_values
-  all_goals
-    simp only [RationalGaussianEmbedding.native,ComplexLogarithmRemainder.eval_re_code,
-      ComplexLogarithmRemainder.eval_im_code,GaussianRootAlgebra.re_one,GaussianRootAlgebra.im_one,ZT.toZ_ofNat]
-    ipra_simps <;> ring
+      (fraction_represents one two RationalAlgebra.two_positive))
 
 theorem three_halves_exact : Γ ⊢[PRAAx] (threeHalves : PTm n) ≐ ofGaussian (scale (num 3) oneCode) two := by
   have hD := RationalAlgebra.two_positive (Γ := Γ)

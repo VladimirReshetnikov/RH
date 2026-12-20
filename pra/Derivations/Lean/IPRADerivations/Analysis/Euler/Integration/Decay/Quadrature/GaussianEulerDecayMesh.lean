@@ -28,7 +28,7 @@ open GaussianRationalRiemannRefinement (termsDistance sum_distance)
 open GaussianRationalFiniteSum (sum)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianNameRingLaws (three)
-open GaussianRootAlgebra (equal equal_of_values re_scale im_scale re_one im_one)
+open GaussianRootAlgebra (equal)
 open ComplexLogarithmRemainder (oneCode scale)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -67,9 +67,7 @@ theorem observation_numerator_congr (a c b p : PTm n) (e : Γ ⊢[PRAAx] a ≐ c
 
 theorem observation_rescale (a b k p : PTm n) (hb : Γ ⊢[PRAAx] le one b) (hk : Γ ⊢[PRAAx] le one k) :
     Γ ⊢[PRAAx] observation (a*k) (b*k) p ≐ observation a b p := by
-  have h : Γ ⊢[PRAAx] equal (scale (a*k) oneCode) (scale k (scale a oneCode)) := by
-    apply equal_of_values
-    all_goals simp only [re_scale,im_scale,re_one,im_one]; ipra_simps; ring
+  have h : Γ ⊢[PRAAx] equal (scale (a*k) oneCode) (scale k (scale a oneCode)) := by ipra_gauss_ring
   have hf := positive_product b k hb hk
   have e := (GaussianGammaFiniteValueProperness.fraction_equal _ _ (b*k) hf h).eqTrans
     ((GaussianGammaEncodingRescaling.fraction_denominator_congr _ _ _ (mul_comm b k)).eqTrans

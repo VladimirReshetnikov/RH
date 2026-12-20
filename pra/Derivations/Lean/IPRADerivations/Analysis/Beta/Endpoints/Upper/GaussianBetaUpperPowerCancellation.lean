@@ -104,9 +104,7 @@ theorem coefficient_cancellation (z B : PTm n) (hB : Γ ⊢[PRAAx] le one B) : �
   apply represents_congr (.eqRefl _) (hAB := .eqRefl _)
     (h := GaussianRationalHorner.qadd_represents _ _ _ _ B hB (GaussianEulerIntegrandName.coefficient_represents z B hB)
       (qnegative_represents _ _ _ (GaussianRationalHorner.ofGaussian_represents z B hB)))
-  apply GaussianRootAlgebra.equal_of_values
-  all_goals simp only [GaussianRootAlgebra.re_add,GaussianRootAlgebra.im_add,GaussianRootAlgebra.re_sub,
-    GaussianRootAlgebra.im_sub,GaussianRootAlgebra.re_neg,GaussianRootAlgebra.im_neg]; ring
+  ipra_gauss_ring
 
 theorem exponent_sum (z B b N : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hb : Γ ⊢[PRAAx] le one b)
     (hN : Γ ⊢[PRAAx] le one N) : Γ ⊢[PRAAx]

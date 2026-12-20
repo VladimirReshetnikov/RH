@@ -23,7 +23,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicLogSquareSum (S_succ)
 open LeanProofs.IPRA.AnalyticNumberTheory.MeshChange (S_denom)
 open GammaEulerMesh (factorial_positive factorial_quotient)
 open GaussianGammaCanonicalExponent (harmonic harmonicPoint harmonic_represents harmonic_canonical)
-open GaussianRationalHorner (ofGaussian qadd positive_product)
+open GaussianRationalHorner (ofGaussian qadd)
 open RationalGaussianEmbedding (embed)
 open Products (fact)
 
@@ -57,10 +57,8 @@ theorem harmonic_increment (N : PTm n) : Γ ⊢[PRAAx]
     𝔞 (fact N)*natEq (factorial_quotient (Γ := Γ) (succ N) (succ N) (zero_lt_succ N) (le_refl _))
 
 theorem embedded_reciprocal (N : PTm n) : Γ ⊢[PRAAx] embed (reciprocal N) ≐ reciprocalPoint N :=
-  GaussianRationalHorner.canonical_unique _ _ _ _ (RationalGaussianEmbedding.embed_canonical _)
-    (GaussianRationalHorner.ofGaussian_canonical _ _ (zero_lt_succ N)) (zero_lt_succ N)
-    (RationalGaussianEmbedding.embed_from_representation _ _ _ (reciprocal_represents N))
-    (GaussianRationalHorner.ofGaussian_represents _ _ (zero_lt_succ N))
+  GaussianRationalHorner.cleared_input_exact _ _ _ (RationalGaussianEmbedding.embed_canonical _)
+    (zero_lt_succ N) (RationalGaussianEmbedding.embed_from_representation _ _ _ (reciprocal_represents N))
 
 theorem harmonic_point_increment (N : PTm n) : Γ ⊢[PRAAx]
     harmonicPoint (succ N) ≐ qadd (harmonicPoint N) (reciprocalPoint N) := by

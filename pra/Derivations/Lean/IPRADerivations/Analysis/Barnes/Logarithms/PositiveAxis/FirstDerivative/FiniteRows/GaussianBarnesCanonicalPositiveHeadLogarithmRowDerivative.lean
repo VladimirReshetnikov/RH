@@ -41,7 +41,7 @@ open GaussianRationalReciprocal (qone reciprocal reciprocal_canonical reciprocal
 open GaussianRationalRoundedPower (multiplication_difference)
 open GaussianRationalSyntheticDivision (qmul_congr qsub_congr)
 open GaussianReciprocalHorner (qmul_associative qmul_one_right)
-open GaussianRootAlgebra (equal equal_of_values sub)
+open GaussianRootAlgebra (equal sub)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -93,9 +93,7 @@ private theorem scaled_argument (A C B i : PTm n) (hB : Γ ⊢[PRAAx] le one B) 
   have ea := GaussianEulerDecayFactorBounds.fraction_is_radius_point (Γ := Γ) a D hD
   have ec := GaussianEulerDecayFactorBounds.fraction_is_radius_point (Γ := Γ) c D hD
   have same : Γ ⊢[PRAAx] equal (sub (radiusNumerator c) (radiusNumerator a)) h := by
-    apply equal_of_values <;> simp only [a,c,h,radiusNumerator,step,shiftedNumerator,
-      GaussianRootAlgebra.re_sub,GaussianRootAlgebra.im_sub,ComplexLogarithmRemainder.eval_re_code,
-      ComplexLogarithmRemainder.eval_im_code,ZT.toZ_ofNat,ZT.toZ_sub] <;> (try ipra_simps) <;> ring
+    ipra_gauss_ring [a, c, h, radiusNumerator, step, shiftedNumerator]
   have raw := GaussianRationalMetric.qsub_represents (Γ := Γ) (radiusPoint c D) (radiusPoint a D)
     (radiusNumerator c) (radiusNumerator a) D hD (radius_represents c D hD) (radius_represents a D hD)
   exact (qsub_congr ec ea).eqTrans

@@ -27,7 +27,7 @@ open GaussianImaginaryNameConjugation (imaginarySamples)
 open GaussianRationalHorner (represents represents_congr ofGaussian_represents qadd_represents qmul_represents
   qmul_canonical canonical_congr scalar_congr positive_product)
 open GaussianRationalNaturalScale (natural_product_value)
-open GaussianRootAlgebra (equal equal_of_values re_add im_add re_scale im_scale)
+open GaussianRootAlgebra (equal equal_of_values re_scale im_scale)
 open ComplexLogarithmRemainder (scale oneCode add mul re eval_re_code)
 open RationalGaussianEmbedding (scalarZero scalar_zero_represents)
 
@@ -35,7 +35,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 private theorem scale_add (a b : PTm n) :
     Γ ⊢[PRAAx] equal (add (scale a imaginaryCode) (scale b imaginaryCode)) (scale (a+b) imaginaryCode) := by
-  apply equal_of_values <;> simp only [re_add,im_add,re_scale,im_scale] <;> (try ipra_simps) <;> ring
+  ipra_gauss_ring
 
 private theorem same_scale {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) :
     Γ ⊢[PRAAx] equal (scale a imaginaryCode) (scale b imaginaryCode) := by
@@ -71,7 +71,7 @@ theorem axis_at (p r m x : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
   have hE := quarter_positive (Γ := Γ) w
   have e : Γ ⊢[PRAAx] equal (mul (scale r oneCode) (scale B imaginaryCode)) g :=
     GaussianRootAlgebra.equal_trans (natural_product_value r (scale B imaginaryCode))
-      (by dsimp only [g]; apply equal_of_values <;> simp only [re_scale,im_scale] <;> (try ipra_simps) <;> ring)
+      (by dsimp only [g]; ipra_gauss_ring)
   have hr := represents_congr (angle_at p r m x).eqSymm e (.eqRefl _)
     (qmul_represents (coefficient r m) _ _ _ m E hm hE (ofGaussian_represents _ _ hm) (full_turn_represents t x))
   have zr : Γ ⊢[PRAAx] ZT.eq (re g) (ZT.ofNat zero) := by

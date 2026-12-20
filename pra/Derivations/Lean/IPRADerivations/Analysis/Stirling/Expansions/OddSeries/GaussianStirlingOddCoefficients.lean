@@ -66,15 +66,8 @@ theorem fraction_add_same (a c b : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
     (represents_congr (.eqRefl _) e (.eqRefl _) rep)
 
 theorem fraction_embed (a b : PTm n) (hb : Γ ⊢[PRAAx] le one b) : Γ ⊢[PRAAx]
-    RationalGaussianEmbedding.embed (GaussianEuclideanDistanceName.fraction a b) ≐ fraction a b := by
-  have rr := RationalGaussianEmbedding.embed_from_representation _ _ _
-    (GaussianEuclideanDistanceName.fraction_represents a b hb)
-  have e : Γ ⊢[PRAAx] equal (RationalGaussianEmbedding.native (ZT.ofNat a)) (scale a oneCode) := by
-    apply equal_of_values <;>
-      simp only [RationalGaussianEmbedding.native,ComplexLogarithmRemainder.eval_re_code,ComplexLogarithmRemainder.eval_im_code,
-        re_scale,im_scale,re_one,im_one,ZT.toZ_ofNat] <;> (try ipra_simps) <;> ring
-  exact GaussianRationalHorner.cleared_input_exact _ _ _ (RationalGaussianEmbedding.embed_canonical _) hb
-    (represents_congr (.eqRefl _) e (.eqRefl _) rr)
+    RationalGaussianEmbedding.embed (GaussianEuclideanDistanceName.fraction a b) ≐ fraction a b :=
+  GaussianNaturalFraction.fraction_embedding a b hb
 
 private theorem fraction_one (a : PTm n) (ha : Γ ⊢[PRAAx] le one a) : Γ ⊢[PRAAx] fraction a a ≐ qone :=
   (GaussianRationalHorner.cleared_input_exact _ _ a qone_canonical ha

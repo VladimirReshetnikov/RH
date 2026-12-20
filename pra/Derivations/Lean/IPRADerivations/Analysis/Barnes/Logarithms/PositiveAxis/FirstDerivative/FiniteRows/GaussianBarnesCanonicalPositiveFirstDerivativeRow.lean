@@ -31,7 +31,7 @@ open GaussianRationalReciprocal (bounded_product bound_congr qone reciprocal)
 open GaussianRationalRoundedPower (multiplication_difference)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qsub_congr qzero_add)
 open GaussianReciprocalHorner (qadd_commutative qmul_associative qmul_one_right qsub_add_cancel)
-open GaussianRootAlgebra (equal equal_of_values sub)
+open GaussianRootAlgebra (equal sub)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -63,10 +63,7 @@ theorem offset_difference (A C B k : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hk : 
   let h := step A C
   let D := B*k
   have hD := positive_product B k hB hk
-  have stepEq : Γ ⊢[PRAAx] equal (sub c a) h := by
-    apply equal_of_values <;> simp only [a,c,h,center,step,GaussianRootAlgebra.re_sub,GaussianRootAlgebra.im_sub,
-      ComplexLogarithmRemainder.eval_re_code,ComplexLogarithmRemainder.eval_im_code,ZT.toZ_ofNat,ZT.toZ_sub] <;>
-      (try ipra_simps) <;> ring
+  have stepEq : Γ ⊢[PRAAx] equal (sub c a) h := by ipra_gauss_ring [a, c, h, center, step]
   have raw := GaussianRationalMetric.qsub_represents (Γ := Γ) (offset c B k) (offset a B k) c a D hD
     (ofGaussian_represents c D hD) (ofGaussian_represents a D hD)
   exact canonical_unique _ _ h D (qsub_canonical _ _) (ofGaussian_canonical _ _ hD) hD

@@ -150,10 +150,7 @@ private theorem linear_representation (z b s : PTm n) (hb : Γ ⊢[PRAAx] le one
 theorem plus_fraction (a b : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
     Γ ⊢[PRAAx] plusValue a b ≐ ofGaussian (native (b+a)) b := by
   apply linear_representation _ _ _ hb
-  apply GaussianRootAlgebra.equal_of_values <;>
-    simp only [native,GaussianRootAlgebra.re_add,GaussianRootAlgebra.im_add,GaussianRootAlgebra.re_scale,
-      GaussianRootAlgebra.im_scale,GaussianRootAlgebra.re_one,GaussianRootAlgebra.im_one] <;>
-    (try ipra_simps) <;> ring
+  ipra_gauss_ring [native]
 
 theorem minus_fraction (a b : PTm n) (h : Γ ⊢[PRAAx] source a b) :
     Γ ⊢[PRAAx] minusValue a b ≐ ofGaussian (native (monus b a)) b := by
@@ -174,10 +171,7 @@ private theorem multiply_real_fractions (a b c d : PTm n)
   refine canonical_unique _ _ _ _ (qmul_canonical _ _) (ofGaussian_canonical _ _ hbd) hbd
     (represents_congr (.eqRefl _) ?_ (.eqRefl _) (qmul_represents _ _ _ _ _ _ hb hd
       (ofGaussian_represents _ _ hb) (ofGaussian_represents _ _ hd))) (ofGaussian_represents _ _ hbd)
-  apply GaussianRootAlgebra.equal_of_values <;>
-    simp only [native,GaussianRootAlgebra.re_mul,GaussianRootAlgebra.im_mul,GaussianRootAlgebra.re_scale,
-      GaussianRootAlgebra.im_scale,GaussianRootAlgebra.re_one,GaussianRootAlgebra.im_one] <;>
-    (try ipra_simps) <;> ring
+  ipra_gauss_ring [native]
 
 theorem factor_inverse (a b : PTm n) (h : Γ ⊢[PRAAx] source a b) :
     Γ ⊢[PRAAx] qmul (minusValue a b) (inverseFactor a b) ≐ qone := by

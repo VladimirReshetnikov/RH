@@ -22,7 +22,6 @@ open GaussianRationalHorner (qadd qmul ofGaussian ofGaussian_represents represen
 open GaussianRationalSyntheticDivision (qadd_congr)
 open GaussianRationalMatrixFiniteSums (minusOne)
 open GaussianRationalMetric (qnegative qnegative_represents)
-open GaussianRootAlgebra (equal_of_values re_neg im_neg re_add im_add re_scale im_scale)
 open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
 open GaussianGammaFiniteApproximantName
   (logF log_regular logExponentF logExponentData log_exponent_regular exponential_input exponentialInputData
@@ -47,8 +46,7 @@ theorem negative_shift (z B : PTm n) (hB : Γ ⊢[PRAAx] le one B) : Γ ⊢[PRAA
   refine canonical_unique _ _ _ _ (GaussianRationalMetric.qnegative_canonical _)
     (GaussianRationalHorner.qadd_canonical _ _) hB ?_ right
   apply represents_congr (.eqRefl _) ?_ (.eqRefl _) left
-  apply equal_of_values <;> simp only [shifted,GaussianGammaEulerHeadLower.translated,re_neg,im_neg,re_add,im_add,re_scale,im_scale] <;>
-    (try ipra_simps) <;> ring
+  ipra_gauss_ring [shifted, GaussianGammaEulerHeadLower.translated]
 
 theorem constant_sum_cross (x y : PTm n) : Γ ⊢[PRAAx]
     crossEquivalent (addF constantF constantF) constantF (addData x y) (qadd x y) := by

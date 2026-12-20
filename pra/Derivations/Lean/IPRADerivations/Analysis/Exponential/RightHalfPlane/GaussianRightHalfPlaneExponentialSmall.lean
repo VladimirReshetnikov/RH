@@ -30,8 +30,8 @@ open GaussianRightHalfPlaneArgumentExponential (smallExpData)
 open GaussianRightHalfPlaneExponentialMargin (point productF productData height small_product_apart)
 open GaussianRightHalfPlaneRadialLogarithm (normNum normDen log_source)
 open GaussianRationalHorner (qmul qmul_canonical ofGaussian_represents qmul_represents positive_product)
-open ComplexLogarithmRemainder (code scale mul oneCode eval_re_code eval_im_code)
-open GaussianRootAlgebra (equal equal_of_values re_mul im_mul re_scale im_scale re_one im_one)
+open ComplexLogarithmRemainder (code scale mul oneCode)
+open GaussianRootAlgebra (equal)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "V" => GaussianRadiusExponentialName.nameF smallF
@@ -54,9 +54,7 @@ theorem finite_square (A B D : PTm n) (hA : Γ ⊢[PRAAx] le one A) (hD : Γ ⊢
   have rr := ofGaussian_represents (Γ := Γ) z D hD
   have right := GaussianRationalHorner.represents_rescale _ (mul z z) b a (qmul_represents r r z z D D hD hD rr rr)
   have e : Γ ⊢[PRAAx] equal (mul (scale a oneCode) c) (scale a (mul z z)) := by
-    apply equal_of_values <;>
-      simp only [a,z,c,numerator,re_mul,im_mul,re_scale,im_scale,re_one,im_one,eval_re_code,eval_im_code,
-        ZT.toZ_sub,ZT.toZ_ofNat] <;> (try ipra_simps) <;> ring
+    ipra_gauss_ring [a, z, c, numerator]
   exact GaussianRationalHorner.canonical_unique _ _ _ _ (qmul_canonical _ _) (qmul_canonical _ _)
     (positive_product _ _ h.andE₂ h.andE₁)
     (GaussianRationalHorner.represents_congr (.eqRefl _) e (.eqRefl _) left) right
