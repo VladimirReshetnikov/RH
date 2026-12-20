@@ -16,36 +16,30 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalRightMapRank (rightMap right_map_cell subst_rightMap)
+open GaussianPolynomialDeterminantTerms (subst_cell)
+open GaussianRationalRightMapRank (rightMap subst_rightMap)
 open SpreadCodedMatrixAlgebra
 open SpreadCodedKroneckerDeterminant
-open SpreadOrthogonalProjector (adjoint adjoint_at subst_adjoint)
-open SpreadMatrixTrace (same read chain pre post flip subst_same)
-open GaussianRationalHorner (qmul subst_qmul qadd subst_qadd qzero subst_qzero canonical
-  canonical_congr qmul_canonical qadd_canonical)
-open GaussianRationalSyntheticDivision (qone subst_qone qmul_congr qadd_congr qsub_congr)
-open GaussianRationalMetric (qsub subst_qsub qsub_canonical)
-open GaussianRationalFiberVandermonde (table subst_table table_lookup delta subst_delta delta_canonical)
-open GaussianRationalLagrangeCardinals (delta_equal delta_unequal)
-open GaussianRationalConjugation (point point_add point_sub point_mul point_congr point_zero point_one)
-open SpreadCodedCyclotomicGramInverse (point_delta delta_symm_eq isIntCell_delta primeBlock
-  primeInv primeInv_at primeBlock_cell_eq_sub subst_primeBlock subst_primeInv)
+open SpreadOrthogonalProjector (adjoint subst_adjoint)
+open SpreadMatrixTrace (same chain flip subst_same)
+open GaussianRationalHorner (subst_qmul subst_qadd qzero subst_qzero)
+open GaussianRationalSyntheticDivision (subst_qone)
+open GaussianRationalMetric (subst_qsub)
+open GaussianRationalFiberVandermonde (subst_table subst_delta)
+open SpreadCodedCyclotomicGramInverse (subst_primeBlock subst_primeInv)
 open SpreadNeighborSplitChart
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {p u t i j k w : PTm n} {A B C X Y : PTm n}
 
-open SpreadNeighborOrdinaryBlock (lt_two_cases)
-open RationalArithmetic (select select_zero select_one)
 variable {a b x y r : PTm n} {L R H K T : PTm n}
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
-open SpreadNeighborTraceForm (pull subst_pull)
-open SpreadNeighborSplitWeak (model modelRow supported subst_supported fixed)
+open SpreadNeighborTraceForm (subst_pull)
+open SpreadNeighborSplitWeak (model supported subst_supported)
 open SpreadCodedPAdicIntegrality
-open SpreadNeighborSplitWeak (width modulus gram neighbor tower_determinant hensel_of_model)
+open SpreadNeighborSplitWeak (width modulus neighbor)
 open SpreadCodedCyclotomicGramInverse (towerLattice)
-open SpreadCodedTowerHenselSeed (matIntegral_of_integerCells henselLiftOfApprox towerLatticeInv)
+open SpreadCodedTowerHenselSeed (towerLatticeInv)
 open GaussianScalarDeterminant (scalarDet)
 open GaussianRationalNaturalScale (naturalPoint natural_point_one)
 open SpreadCodedAdaptedNeighbor (adaptedSplitForm adaptedSplitInv adaptedSplitForm_eq_pull
@@ -61,13 +55,6 @@ def dual (s e p k : PTm n) :=
 theorem same_form (s e p k : PTm n) :
     Γ ⊢[PRAAx] same (form s e p k) (neighbor s e (towerChart s e p k) p k) (width s e) (width s e) :=
   adaptedSplitForm_eq_pull _ _ _ _ _
-
-private theorem copy_integer (h : Γ ⊢[PRAAx] same A B u u)
-    (b : Γ ⊢[PRAAx] integerCells B u) :
-    Γ ⊢[PRAAx] integerCells A u := by
-  unfold integerCells integerRow
-  ipra_enter [hi,hj] with [h,b] using [subst_same,subst_integerCells,subst_cell,subst_isIntCell]
-  exact isIntCell_congr (read h hi hj).eqSymm (integerCells_at b hi hj)
 
 theorem unit_return (s e p : PTm n) (hk : Γ ⊢[PRAAx] le k (halfRank s e)) :
     let N := width s e
@@ -94,7 +81,7 @@ theorem adapted_package (s e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
   ipra_rcases h as ⟨hd,_,_,symm,t,m⟩
   have inv := adapted_split_neighbor_gram_inv (k := k) hu (le_refl one) hv symm t m
   have det := adapted_split_neighbor_det_nonzero (k := k) hd hu (le_refl one) hv symm t m
-  have u := copy_integer (same_form s e p k) (neighbor_integer s e hp hk a)
+  have u := GaussianIntegerCells.integerCells_congr_same (same_form s e p k) (neighbor_integer s e hp hk a)
   have eq : Γ ⊢[PRAAx] naturalPoint (one*one*d) ≐ naturalPoint d := by
     ipra_rw [one_mul one,one_mul d] using [GaussianRationalNaturalScale.subst_naturalPoint]
   exact .andI u (.andI inv.andE₁ (.andI

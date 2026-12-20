@@ -23,7 +23,7 @@ open GaussianScalarDiagonalDeterminant (diagonal diagonal_lookup subst_diagonal 
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalConjugation (point)
 open GaussianIntegerCell
-  (isIntCell subst_isIntCell isIntCell_congr isIntCell_qadd isIntCell_qmul isIntCell_sum
+  (isIntCell subst_isIntCell isIntCell_congr isIntCell_qnegative isIntCell_qadd isIntCell_qmul isIntCell_sum
    isIntCell_point isIntCell_qone isIntCell_qzero isIntCell_of_mul_pow_isIntCell_and_qIntegral
    canonical_of_isIntCell isIntCell_represents_native)
 open GaussianRationalFiberVandermonde (delta)
@@ -38,7 +38,7 @@ open RationalPrimeDivisibility
 open GaussianTranslatedNonconstant (recode_eq)
 open SpreadCodedMatrixAlgebra
   (canonicalCells canonical_at canonical_of_same rightMap_canonical matAdd matAdd_at subst_matAdd
-   subst_canonicalCells matScale matScale_at subst_matScale matId matId_at subst_matId)
+   matSub matSub_at subst_matSub subst_canonicalCells matScale matScale_at subst_matScale matId matId_at subst_matId)
 open SpreadMatrixTrace (same row read flip subst_same)
 open SpreadNeighborPullAdjoint (double_adjoint_at)
 open SpreadNeighborTraceForm (pull)
@@ -86,6 +86,22 @@ theorem integerRect_matAdd {A B M N : PTm n}
   ipra_enter [hi, hj] with [hA, hB] using [subst_integerRect, subst_matAdd, subst_cell]
   exact isIntCell_congr (matAdd_at _ _ _ _ _ _ hi hj).eqSymm
     (isIntCell_qadd (integerRect_at hA hi hj) (integerRect_at hB hi hj))
+
+theorem integerRect_matSub {A B M N : PTm n}
+    (hA : Γ ⊢[PRAAx] integerRect A M N) (hB : Γ ⊢[PRAAx] integerRect B M N) :
+    Γ ⊢[PRAAx] integerRect (matSub A B M N) M N := by
+  unfold integerRect integerRow
+  ipra_enter [hi, hj] with [hA, hB] using [subst_integerRect, subst_matSub, subst_cell]
+  exact isIntCell_congr (matSub_at _ _ _ _ _ _ hi hj).eqSymm
+    (isIntCell_qadd (integerRect_at hA hi hj) (isIntCell_qnegative (integerRect_at hB hi hj)))
+
+theorem integerRect_matScale {c A M N : PTm n}
+    (hc : Γ ⊢[PRAAx] isIntCell c) (hA : Γ ⊢[PRAAx] integerRect A M N) :
+    Γ ⊢[PRAAx] integerRect (matScale c A M N) M N := by
+  unfold integerRect integerRow
+  ipra_enter [hi, hj] with [hc, hA] using [subst_isIntCell, subst_integerRect, subst_matScale, subst_cell]
+  exact isIntCell_congr (matScale_at _ _ _ _ _ _ hi hj).eqSymm
+    (isIntCell_qmul hc (integerRect_at hA hi hj))
 
 theorem adjoint_at_integerRect {A M N i j : PTm n}
     (hA : Γ ⊢[PRAAx] integerRect A M N) (hi : Γ ⊢[PRAAx] lt i M) (hj : Γ ⊢[PRAAx] lt j N) :
@@ -203,6 +219,16 @@ theorem integerCells_matAdd {A B m : PTm n}
     (hA : Γ ⊢[PRAAx] integerCells A m) (hB : Γ ⊢[PRAAx] integerCells B m) :
     Γ ⊢[PRAAx] integerCells (matAdd A B m m) m :=
   integerRect_matAdd (A := A) (B := B) (M := m) (N := m) hA hB
+
+theorem integerCells_matSub {A B m : PTm n}
+    (hA : Γ ⊢[PRAAx] integerCells A m) (hB : Γ ⊢[PRAAx] integerCells B m) :
+    Γ ⊢[PRAAx] integerCells (matSub A B m m) m :=
+  integerRect_matSub (A := A) (B := B) (M := m) (N := m) hA hB
+
+theorem integerCells_matScale {c A m : PTm n}
+    (hc : Γ ⊢[PRAAx] isIntCell c) (hA : Γ ⊢[PRAAx] integerCells A m) :
+    Γ ⊢[PRAAx] integerCells (matScale c A m m) m :=
+  integerRect_matScale (A := A) (M := m) (N := m) hc hA
 
 theorem integerCells_adjoint {A m : PTm n} (hA : Γ ⊢[PRAAx] integerCells A m) :
     Γ ⊢[PRAAx] integerCells (adjoint A m m) m :=

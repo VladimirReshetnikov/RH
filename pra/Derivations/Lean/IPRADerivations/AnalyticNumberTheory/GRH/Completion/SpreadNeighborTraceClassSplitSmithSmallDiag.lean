@@ -11,35 +11,22 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
-open GaussianRationalRightMapRank (rightMap subst_rightMap)
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
+open GaussianPolynomialDeterminantTerms (cell)
 open GaussianRationalNaturalScale (naturalPoint natural_point_mul subst_naturalPoint)
-open GaussianRationalHorner (qmul)
-open GaussianRationalSyntheticDivision (qmul_congr qsub_congr)
-open SpreadCodedMatrixAlgebra
-open SpreadMatrixTrace (same chain flip pre post assoc read subst_same)
-open SpreadNeighborSplitChart (halfRank progression)
-open SpreadNeighborSplitWeak (width modulus)
-open SpreadNeighborTraceForm (pull compose)
-open SpreadCodedKroneckerDeterminant (integerCells integerRow integerCells_at isIntCell_congr
-  subst_integerCells subst_isIntCell isIntCell_natural isIntCell_qmul isIntCell_qone)
-open SpreadCodedTowerHenselSeed (towerLatticeInv point_naturalPoint qmul_naturalPoint_ofGaussian_oneCode)
+open GaussianRationalSyntheticDivision (qmul_congr)
+open GaussianIntegerCells (integerCells)
+open SpreadMatrixTrace (same)
+open SpreadNeighborSplitChart (halfRank)
+open SpreadNeighborSplitWeak (width modulus tower_width)
+open SpreadNeighborTraceForm (pull)
 open SpreadCodedCyclotomicGramInverse (towerLattice)
-open SpreadCodedHermitianNewton (pull_congr)
-open SpreadCodedAdaptedNeighbor (integerCells_rightMap)
-open SpreadOrthogonalProjector (adjoint)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs)
-open RationalSupMetric (numeratorOf)
 
-variable {n : ℕ} {Γ : List (Fm PTm n)} {N X Y Z A B E F G H c p k q j i : PTm n}
-open SpreadCodedShellBounds (tower_lattice_isometry_bound int_box_of_positive_sub)
+variable {n : ℕ} {Γ : List (Fm PTm n)} {X c j i : PTm n}
 open SpreadCodedTowerBoxes (tower_lattice_inv_diag_bound iterForm_diag_at)
-open GaussianPositiveRealArithmetic (positive_congr)
 open SpreadCodedKroneckerDeterminant (kron_read)
 open SpreadNeighborOrdinaryBlock (block block00)
-open SpreadNeighborSplitWeak (tower_width)
 open SpreadCodedCyclotomicGramInverse
-  (towerAlpha towerBeta iterWidth iterForm ordinaryCycForm)
+  (towerAlpha towerBeta iterWidth iterForm)
 open SpreadNeighborOrdinaryConductor (bases exponents bases_guard tower_totient)
 open GaussianScalarColumnSelection (cell_congr)
 
@@ -73,21 +60,9 @@ theorem small_square (s e : PTm n)
     let a := magnitude (clearMap X c (width s e)) i j
     Γ ⊢[PRAAx] le (num 9239*modulus s e*(a*a))
       (num 147840*(c*c*(two*halfRank s e))) := by
-  intro a
-  let G := towerLattice s e
-  let U := clearMap X c (width s e)
-  let H := matScale (naturalPoint (c*c)) G (width s e) (width s e)
-  have h := chain (scale_pull G X (width s e) c) (matScale_congr (.eqRefl _) iso)
-  have j' := first_lt s e hj
-  have b := tower_lattice_isometry_bound s e U H i j (integer_canonical int) h hi j'
   have u := tower_lattice_inv_diag_bound s e i hi
-  have v := upper_diag s e hj
-  have r := (matScale_at (naturalPoint (c*c)) G _ _ _ _ j' j').eqTrans
-    ((qmul_congr (.eqRefl (naturalPoint (c*c))) v).eqTrans (natural_point_mul _ _))
-  have t := (qmul_congr u.andE₁ r).eqTrans (natural_point_mul _ _)
-  exact le_trans (int_box_of_positive_sub (integerCells_at int hi j')
-    (positive_congr (qsub_congr t (.eqRefl _)) b))
-      (Common.mul_le_mul u.andE₂.andE₂ (le_refl _))
+  exact le_trans (scaled_square_of_diagonal s e iso int hi (first_lt s e hj)
+    u.andE₁ (upper_diag s e hj)) (Common.mul_le_mul u.andE₂.andE₂ (le_refl _))
 
 theorem small_cancel (s e a : PTm n) (hc : Γ ⊢[PRAAx] le one c)
     (h : Γ ⊢[PRAAx] le (num 9239*modulus s e*(a*a))

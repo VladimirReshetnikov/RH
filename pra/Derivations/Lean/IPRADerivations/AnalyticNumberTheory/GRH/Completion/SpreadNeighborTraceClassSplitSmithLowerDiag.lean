@@ -11,47 +11,24 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
-open GaussianRationalRightMapRank (rightMap subst_rightMap)
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
+open GaussianPolynomialDeterminantTerms (cell)
 open GaussianRationalNaturalScale (naturalPoint natural_point_mul subst_naturalPoint)
-open GaussianRationalHorner (qmul)
-open GaussianRationalSyntheticDivision (qmul_congr qsub_congr)
-open SpreadCodedMatrixAlgebra
-open SpreadMatrixTrace (same chain flip pre post assoc read subst_same)
-open SpreadNeighborSplitChart (halfRank progression)
-open SpreadNeighborSplitWeak (width modulus)
-open SpreadNeighborTraceForm (pull compose)
-open SpreadCodedKroneckerDeterminant (integerCells integerRow integerCells_at isIntCell_congr
-  subst_integerCells subst_isIntCell isIntCell_natural isIntCell_qmul isIntCell_qone)
-open SpreadCodedTowerHenselSeed (towerLatticeInv point_naturalPoint qmul_naturalPoint_ofGaussian_oneCode)
+open GaussianRationalSyntheticDivision (qmul_congr)
+open GaussianIntegerCells (integerCells)
+open SpreadMatrixTrace (same)
+open SpreadNeighborSplitChart (halfRank)
+open SpreadNeighborSplitWeak (width modulus tower_width)
+open SpreadNeighborTraceForm (pull)
+open SpreadCodedTowerHenselSeed (towerLatticeInv)
 open SpreadCodedCyclotomicGramInverse (towerLattice)
-open SpreadCodedHermitianNewton (pull_congr)
-open SpreadCodedAdaptedNeighbor (integerCells_rightMap)
-open SpreadOrthogonalProjector (adjoint)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs)
-open RationalSupMetric (numeratorOf)
 
-variable {n : ℕ} {Γ : List (Fm PTm n)} {N X Y Z A B E F G H c p k q j i : PTm n}
-open SpreadCodedShellBounds (tower_lattice_isometry_bound int_box_of_positive_sub)
+variable {n : ℕ} {Γ : List (Fm PTm n)} {X c j i : PTm n}
 open SpreadCodedTowerBoxes (iterInv_diag_at)
-open GaussianPositiveRealArithmetic (positive_congr)
-open SpreadCodedKroneckerDeterminant (kron_read adjBlock)
-open SpreadNeighborSplitWeak (tower_width)
+open SpreadCodedKroneckerDeterminant (kron_read adjBlock adjBlock11)
 open SpreadCodedCyclotomicGramInverse
   (towerAlpha towerBeta iterWidth iterInv)
-open SpreadNeighborOrdinaryConductor (bases exponents bases_guard tower_totient)
+open SpreadNeighborOrdinaryConductor (bases exponents bases_guard)
 open GaussianScalarColumnSelection (cell_congr)
-
-private theorem adj11 : Γ ⊢[PRAAx] cell (adjBlock : PTm n) one one ≐ naturalPoint two := by
-  unfold adjBlock
-  have z : Γ ⊢[PRAAx] lt one two := by ipra_le!
-  refine (GaussianRationalFiberVandermonde.table_lookup _ two two zero one one z z).eqTrans ?_
-  simp only [RationalArithmetic.subst_select, subst_eqb,
-    GaussianRationalMetric.subst_qnegative, subst_naturalPoint,
-    PTm.subst_num, Syn.subst_var, ConciseIPRA.PTm.subst_zero, one, ConciseIPRA.PTm.subst_succ,
-    two, Matrix.cons_val_zero, Matrix.cons_val_one]
-  exact (RationalArithmetic.select_one _ _ _ (eqb_of_eq (.eqRefl one))).eqTrans
-      (RationalArithmetic.select_one _ _ _ (.eqRefl one))
 
 theorem lower_diag (s e : PTm n) (hi : Γ ⊢[PRAAx] lt i (halfRank s e)) :
     let k := halfRank s e + i
@@ -74,7 +51,7 @@ theorem lower_diag (s e : PTm n) (hi : Γ ⊢[PRAAx] lt i (halfRank s e)) :
       ipra_ring
     ipra_rw [e] using [subst_naturalPoint]
   exact (cell_congr (.eqRefl (towerLatticeInv s e)) a a).eqTrans
-    (t.eqTrans ((qmul_congr adj11 d).eqTrans ((natural_point_mul _ _).eqTrans r)))
+    (t.eqTrans ((qmul_congr adjBlock11 d).eqTrans ((natural_point_mul _ _).eqTrans r)))
 
 theorem second_lt (s e : PTm n) (hi : Γ ⊢[PRAAx] lt i (halfRank s e)) :
     Γ ⊢[PRAAx] lt (halfRank s e + i) (width s e) := by
@@ -88,22 +65,9 @@ theorem lower_square (s e : PTm n)
     (hi : Γ ⊢[PRAAx] lt i (halfRank s e)) (hj : Γ ⊢[PRAAx] lt j (halfRank s e)) :
     let a := magnitude (clearMap X c (width s e)) (halfRank s e + i) j
     Γ ⊢[PRAAx] le (num 9239*modulus s e*(a*a))
-      (num 64*(c*c*(two*halfRank s e))) := by
-  intro a
-  let G := towerLattice s e
-  let U := clearMap X c (width s e)
-  let H := matScale (naturalPoint (c*c)) G (width s e) (width s e)
-  have h := chain (scale_pull G X (width s e) c) (matScale_congr (.eqRefl _) iso)
-  have j' := first_lt s e hj
-  have i' := second_lt s e hi
-  have b := tower_lattice_isometry_bound s e U H _ _ (integer_canonical int) h i' j'
-  have u := lower_diag s e hi
-  have v := upper_diag s e hj
-  have r := (matScale_at (naturalPoint (c*c)) G _ _ _ _ j' j').eqTrans
-    ((qmul_congr (.eqRefl (naturalPoint (c*c))) v).eqTrans (natural_point_mul _ _))
-  have t := (qmul_congr u r).eqTrans (natural_point_mul _ _)
-  exact int_box_of_positive_sub (integerCells_at int i' j')
-    (positive_congr (qsub_congr t (.eqRefl _)) b)
+      (num 64*(c*c*(two*halfRank s e))) :=
+  scaled_square_of_diagonal s e iso int (second_lt s e hi) (first_lt s e hj)
+    (lower_diag s e hi) (upper_diag s e hj)
 
 #print axioms lower_diag
 #print axioms second_lt

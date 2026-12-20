@@ -12,50 +12,38 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalRightMapRank (rightMap right_map_cell subst_rightMap)
+open GaussianPolynomialDeterminantTerms (subst_cell)
+open GaussianRationalRightMapRank (rightMap subst_rightMap)
 open SpreadCodedMatrixAlgebra
 open SpreadCodedKroneckerDeterminant
-open SpreadOrthogonalProjector (adjoint adjoint_at subst_adjoint)
-open SpreadMatrixTrace (same read chain pre post flip subst_same)
-open GaussianRationalHorner (qmul subst_qmul qadd subst_qadd qzero subst_qzero canonical
-  canonical_congr qmul_canonical qadd_canonical)
-open GaussianRationalSyntheticDivision (qone subst_qone qmul_congr qadd_congr qsub_congr)
-open GaussianRationalMetric (qsub subst_qsub qsub_canonical)
-open GaussianRationalFiberVandermonde (table subst_table table_lookup delta subst_delta delta_canonical)
-open GaussianRationalLagrangeCardinals (delta_equal delta_unequal)
-open GaussianRationalConjugation (point point_add point_sub point_mul point_congr point_zero point_one)
-open SpreadCodedCyclotomicGramInverse (point_delta delta_symm_eq isIntCell_delta primeBlock
-  primeInv primeInv_at primeBlock_cell_eq_sub subst_primeBlock subst_primeInv)
+open SpreadOrthogonalProjector (subst_adjoint)
+open SpreadMatrixTrace (same chain pre post flip subst_same)
+open GaussianRationalHorner (subst_qmul subst_qadd subst_qzero)
+open GaussianRationalSyntheticDivision (qone subst_qone)
+open GaussianRationalMetric (subst_qsub)
+open GaussianRationalFiberVandermonde (subst_table subst_delta)
+open SpreadCodedCyclotomicGramInverse (subst_primeBlock subst_primeInv)
 open SpreadNeighborSplitChart
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {p u t i j k w : PTm n} {A B C X Y : PTm n}
 
-open SpreadNeighborOrdinaryBlock (lt_two_cases)
-open RationalArithmetic (select select_zero select_one)
 variable {a b x y r : PTm n} {L R H K T : PTm n}
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
 open SpreadNeighborTraceForm (pull subst_pull)
-open SpreadNeighborSplitWeak (model modelRow supported subst_supported fixed)
+open SpreadNeighborSplitWeak (subst_supported)
 open SpreadCodedPAdicIntegrality
-open SpreadNeighborSplitWeak (width modulus gram neighbor tower_determinant hensel_of_model)
+open SpreadNeighborSplitWeak (width neighbor)
 open SpreadCodedCyclotomicGramInverse (towerLattice)
-open SpreadCodedTowerHenselSeed (matIntegral_of_integerCells henselLiftOfApprox towerLatticeInv)
-open GaussianScalarDeterminant (scalarDet)
+open SpreadCodedTowerHenselSeed (matIntegral_of_integerCells)
 open GaussianRationalNaturalScale (naturalPoint)
 open GaussianRationalHorner (ofGaussian)
-open GaussianReciprocalHorner (qmul_one_right qmul_associative)
-open GaussianRationalPowerAlgebra (qmul_commutative commute_nested)
+open GaussianRationalPowerAlgebra (qmul_commutative)
 open ComplexLogarithmRemainder (oneCode)
 open SpreadCodedTowerHenselSeed (qmul_naturalPoint_ofGaussian_oneCode)
-open SpreadNeighborSplitWeak (factor middle blocks)
-open SpreadCodedLatticeGeometry (splitDiagVal_lt splitDiagVal_mid splitDiagVal_tail
-  qDivisible_mul_prime qDivisible_mul_inv_prime)
-open SpreadCodedLatticeGeometry (diagSplit subst_diagSplit diagSplit_at splitDiagEntry_eq splitDiagEntry_ne)
+open SpreadCodedLatticeGeometry (diagSplit subst_diagSplit)
 open SpreadCodedTowerHenselSeed (qIntegral_of_isIntCell)
-open GaussianRationalHorner (ofGaussian_canonical ofGaussian_represents)
-open LeanProofs.IPRA.AnalyticNumberTheory.Euler (rem_one)
+open GaussianRationalHorner (ofGaussian_canonical)
 variable {q : PTm n}
 
 open SpreadMatrixTrace (assoc)
@@ -89,8 +77,7 @@ theorem inverse_transition (s e : PTm n) (hp : Γ ⊢[PRAAx] le one p)
   have h := integral_frame s e p hk
   ipra_rcases h as ⟨_,b,c,d⟩
   have v := qmul_naturalPoint_ofGaussian_oneCode hp
-  have a := canonical_congr (eq_signed_of_isIntCell (Γ := Γ) (isIntCell_natural p))
-    (SourceCoefficientReductionSignedScalar.signed_canonical _ _)
+  have a := GaussianIntegerCell.canonical_of_isIntCell (Γ := Γ) (isIntCell_natural p)
   exact .andI (composite_inverse c (diagSplit_mul_inv v _ _) (integer_canonical b))
     (composite_inverse (diagSplit_mul_inv ((qmul_commutative _ _).eqTrans v) _ _) d
       (diagSplit_canonical a (ofGaussian_canonical _ _ hp)

@@ -8,7 +8,9 @@ A canonical Gaussian rational represents a [real integer](Embeddings/GaussianInt
 when its imaginary part vanishes and its real denominator is one.
 [Signed products](Embeddings/GaussianSignedProducts.lean) track divisibility.
 [Coprime cancellation](PrimeDivisibility/GaussianIntegerDescent.lean) recovers
-integrality from a positive multiple. [Prime power division](PrimeDivisibility/GaussianPrimeScaling.lean)
+integrality from a positive multiple. For an integer divisible locally by
+a prime power, the quotient by that power is again an integer.
+[Prime power division](PrimeDivisibility/GaussianPrimeScaling.lean)
 tracks the exponent that remains after division.
 
 ## Subdirectories

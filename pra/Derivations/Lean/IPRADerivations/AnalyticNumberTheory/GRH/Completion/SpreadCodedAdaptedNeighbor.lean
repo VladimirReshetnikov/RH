@@ -31,13 +31,13 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadCodedAdaptedNeighbor
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianNaturalMultiples (signed_natural)
-open GaussianIntegerCell (isIntCell_mul_eq_naturalPoint isIntCell_sq)
+open GaussianIntegerCell (isIntCell_mul_eq_naturalPoint isIntCell_sq isIntCell_qmul)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_mul')
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
 open ComplexLogarithmRemainder (oneCode)
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
+open GaussianPolynomialDeterminantTerms (cell)
 open GaussianPositiveRealArithmetic (positive positive_congr)
 open GaussianRationalConjugation (point point_one)
 open GaussianRationalHorner (qzero qmul canonical canonical_congr ofGaussian ofGaussian_canonical)
@@ -46,8 +46,7 @@ open GaussianRationalNaturalScale (naturalPoint natural_point_mul subst_naturalP
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalRightMapRank (rightMap subst_rightMap)
 open GaussianRationalSyntheticDivision
-  (qone qone_canonical qmul_congr qsub_congr qmul_zero_right subst_qone)
-open GaussianReciprocalHorner (qmul_one_right)
+  (qone qone_canonical qmul_congr qsub_congr subst_qone)
 open GaussianScalarDeterminant (scalarDet)
 open RationalSupMetric (numeratorOf)
 open SourceCoefficientReductionSignedScalar (signed signed_congr signed_mul)
@@ -57,16 +56,15 @@ open SpreadCodedCyclotomicGramInverse
 open SpreadCodedHermitianNewton (pull_congr)
 open SpreadCodedKroneckerDeterminant
   (isIntCell integerCells isIntCell_congr isIntCell_scalarDet eq_signed_of_isIntCell
-   isIntCell_natural isIntCell_qzero isIntCell_qone detPos detNeg detDisc scalarDet_integer
+   isIntCell_natural isIntCell_qone detPos detNeg detDisc scalarDet_integer
    scalarDet_nonneg_signed positive_scalarDet_gram)
 open SpreadCodedLatticeGeometry
-  (diagSplit diagSplit_at diagSplit_canonical splitDiagEntry splitDiagEntry_eq splitDiagEntry_ne
-   splitDiagVal_lt splitDiagVal_mid splitDiagVal_tail splitNeighborForm coded_split_neighbor
-   subst_diagSplit)
+  (integerCells_scale_diagSplit pull_scale_natural diagSplit diagSplit_canonical
+   splitNeighborForm coded_split_neighbor subst_diagSplit)
 open SpreadCodedMatrixAlgebra
   (matAdd matScale matId canonicalCells canonical_of_self_adjoint same_refl rightMap_canonical
    matScale_canonical matId_canonical matAdd_congr matScale_congr matScale_mul matScale_one
-   matScale_at adjoint_id adjoint_scale rightMap_id_left rightMap_id_right rightMap_add_left
+   adjoint_id adjoint_scale rightMap_id_left rightMap_id_right rightMap_add_left
    rightMap_add_right rightMap_scale_left rightMap_scale_right subst_matScale)
 open SpreadCodedShellBounds
   (natVal diagSplit_self_adjoint diagSplit_mul_inv coded_gram_inv_definite
@@ -88,7 +86,7 @@ open SpreadCodedTraceFamily
    codedTraceForm_canonical coded_trace_family_of_hermitian_isometry
    coded_cm_hermitian_of_trace_family tower_lattice_eq_codedTraceForm
    tower_cm_hermitian_of_trace_family)
-open SpreadMatrixTrace (same row read chain flip pre post assoc star reverse_product)
+open SpreadMatrixTrace (same read chain flip pre post assoc star reverse_product)
 open SpreadNeighborDeterminantDivisor (signed_balance)
 open SpreadNeighborOrdinaryConductor (bases exponents tower_totient)
 open SpreadNeighborPullAdjoint (self_adjoint_pull)
@@ -119,53 +117,6 @@ theorem prime_dvd_pw_local {r p e : PTm n}
     Γ ⊢[PRAAx] dvd r p :=
   LeanProofs.IPRA.AnalyticNumberTheory.FactorVector.prime_dvd_pw hr h
 
-private theorem integerCells_diagSplit_scaled {p k N : PTm n} :
-    Γ ⊢[PRAAx] integerCells (diagSplit (naturalPoint (p * p)) qone (naturalPoint p) k N) N := by
-  unfold integerCells SpreadCodedKroneckerDeterminant.integerRow
-  ipra_enter [hi, hj] using [subst_diagSplit, subst_naturalPoint, subst_qone, PTm.subst_mul, subst_cell]
-  refine isIntCell_congr (diagSplit_at _ _ _ _ _ _ _ hi hj).eqSymm ?_
-  refine .orE (eq_or_ne (var 1) (var 0)) ?_ ?_
-  · refine isIntCell_congr (splitDiagEntry_eq _ _ _ _ _ _ Prf.hyp0).eqSymm ?_
-    refine .orE (lt_or_le (var 1) (Syn.shift (Syn.shift k))) ?_ ?_
-    · exact isIntCell_congr (splitDiagVal_lt _ _ _ _ _ Prf.hyp0).eqSymm (isIntCell_natural _)
-    · refine .orE (lt_or_le (var 1) (Syn.shift (Syn.shift k) + Syn.shift (Syn.shift k))) ?_ ?_
-      · exact isIntCell_congr (splitDiagVal_mid _ _ _ _ _ Prf.hyp1 Prf.hyp0).eqSymm isIntCell_qone
-      · exact isIntCell_congr (splitDiagVal_tail _ _ _ _ _ Prf.hyp0).eqSymm (isIntCell_natural _)
-  · exact isIntCell_congr (splitDiagEntry_ne _ _ _ _ _ _ Prf.hyp0).eqSymm isIntCell_qzero
-
-private theorem same_matScale_diagSplit {p k N : PTm n} (hp : Γ ⊢[PRAAx] le one p) :
-    Γ ⊢[PRAAx]
-      same (matScale (naturalPoint p) (diagSplit (naturalPoint p) (ofGaussian oneCode p) qone k N) N N)
-        (diagSplit (naturalPoint (p * p)) qone (naturalPoint p) k N) N N := by
-  unfold same row
-  ipra_enter [hi, hj] with [hp]
-    using [subst_matScale, subst_diagSplit, subst_naturalPoint, subst_qone, PTm.subst_mul]
-  let p' := Syn.shift (Syn.shift p)
-  let k' := Syn.shift (Syn.shift k)
-  let N' := Syn.shift (Syn.shift N)
-  have hMat : _ ⊢[PRAAx]
-      cell (matScale (naturalPoint p') (diagSplit (naturalPoint p') (ofGaussian oneCode p') qone k' N') N' N')
-        (var 1) (var 0) ≐
-      qmul (naturalPoint p') (splitDiagEntry (naturalPoint p') (ofGaussian oneCode p') qone k' (var 1) (var 0)) :=
-    (matScale_at _ _ _ _ _ _ hi hj).eqTrans
-      (qmul_congr (.eqRefl _) (diagSplit_at _ _ _ _ _ _ _ hi hj))
-  refine hMat.eqTrans (Prf.eqTrans ?_ (diagSplit_at _ _ _ _ _ _ _ hi hj).eqSymm)
-  refine .orE (eq_or_ne (var 1) (var 0)) ?_ ?_
-  · refine (qmul_congr (.eqRefl _) (splitDiagEntry_eq _ _ _ _ _ _ Prf.hyp0)).eqTrans
-      (Prf.eqTrans ?_ (splitDiagEntry_eq _ _ _ _ _ _ Prf.hyp0).eqSymm)
-    refine .orE (lt_or_le (var 1) k') ?_ ?_
-    · exact (qmul_congr (.eqRefl _) (splitDiagVal_lt _ _ _ _ _ Prf.hyp0)).eqTrans
-        ((natural_point_mul p' p').eqTrans (splitDiagVal_lt _ _ _ _ _ Prf.hyp0).eqSymm)
-    · refine .orE (lt_or_le (var 1) (k' + k')) ?_ ?_
-      · exact (qmul_congr (.eqRefl _) (splitDiagVal_mid _ _ _ _ _ Prf.hyp1 Prf.hyp0)).eqTrans
-          ((qmul_naturalPoint_ofGaussian_oneCode hp.wk.wk.wk).eqTrans
-            (splitDiagVal_mid _ _ _ _ _ Prf.hyp1 Prf.hyp0).eqSymm)
-      · exact (qmul_congr (.eqRefl _) (splitDiagVal_tail _ _ _ _ _ Prf.hyp0)).eqTrans
-          ((qmul_one_right _ (ofGaussian_canonical _ _ (le_refl one))).eqTrans
-            (splitDiagVal_tail _ _ _ _ _ Prf.hyp0).eqSymm)
-  · exact (qmul_congr (.eqRefl _) (splitDiagEntry_ne _ _ _ _ _ _ Prf.hyp0)).eqTrans
-      ((qmul_zero_right _).eqTrans (splitDiagEntry_ne _ _ _ _ _ _ Prf.hyp0).eqSymm)
-
 theorem adapted_split_neighbor_integerCells {G U p k N : PTm n}
     (hp : Γ ⊢[PRAAx] prime p)
     (hG : Γ ⊢[PRAAx] integerCells G N)
@@ -175,37 +126,17 @@ theorem adapted_split_neighbor_integerCells {G U p k N : PTm n}
       integerCells (pull (pull G U N) (diagSplit (naturalPoint p) (ofGaussian oneCode p) qone k N) N) N := by
   let H := pull G U N
   let S := diagSplit (naturalPoint p) (ofGaussian oneCode p) qone k N
-  let Sp := diagSplit (naturalPoint (p * p)) qone (naturalPoint p) k N
   let G' := pull H S N
   have hp1 : Γ ⊢[PRAAx] le one p := le_trans (le_succ_self one) hp.andE₁
+  have a := isIntCell_natural (Γ := Γ) p
+  have b := isIntCell_congr (qmul_naturalPoint_ofGaussian_oneCode hp1).eqSymm isIntCell_qone
+  have hS := integerCells_scale_diagSplit k N (isIntCell_qmul a a) b (isIntCell_qmul a isIntCell_qone)
   have hPwTwo : Γ ⊢[PRAAx] pw p two ≐ p * p :=
     (pw_succ p one).eqTrans (congrMul (pw_one p) (.eqRefl p))
-  have hScalePull : Γ ⊢[PRAAx]
-      same (matScale (naturalPoint (pw p two)) G' N N) (pull H Sp N) N N := by
-    have hMulNat : Γ ⊢[PRAAx]
-        qmul (naturalPoint p) (naturalPoint p) ≐ naturalPoint (pw p two) :=
-      (natural_point_mul p p).eqTrans (natural_congr hPwTwo.eqSymm)
-    have hSp := same_matScale_diagSplit (Γ := Γ) (k := k) (N := N) hp1
-    have hAdj : Γ ⊢[PRAAx]
-        same (adjoint (matScale (naturalPoint p) S N N) N N)
-          (matScale (naturalPoint p) (adjoint S N N) N N) N N :=
-      chain (adjoint_scale (naturalPoint p) S N N)
-        (matScale_congr (point_naturalPoint p) (same_refl _ N N))
-    have hRHS : Γ ⊢[PRAAx]
-        same (pull H (matScale (naturalPoint p) S N N) N)
-          (matScale (naturalPoint (pw p two)) G' N N) N N :=
-      chain (post _ N hAdj)
-        (chain (pre _ N (rightMap_scale_right (naturalPoint p) H S N N N))
-          (chain (rightMap_scale_left (naturalPoint p) (adjoint S N N)
-              (matScale (naturalPoint p) (rightMap H S N N N) N N) N N N)
-            (chain (matScale_congr (.eqRefl _) (rightMap_scale_right (naturalPoint p) (adjoint S N N)
-                (rightMap H S N N N) N N N))
-              (chain (matScale_mul (naturalPoint p) (naturalPoint p) G' N N)
-                (matScale_congr hMulNat (same_refl G' N N))))))
-    exact chain (flip hRHS) (pull_congr (same_refl H N N) hSp)
+  have hScale := chain (pull_scale_natural H S N p)
+    (matScale_congr (natural_congr hPwTwo.eqSymm) (same_refl G' N N))
   have hScaledInt : Γ ⊢[PRAAx] integerCells (matScale (naturalPoint (pw p two)) G' N N) N :=
-    integerCells_congr_same hScalePull
-      (integerCells_pull (integerCells_pull hG hU) integerCells_diagSplit_scaled)
+    integerCells_congr_same (flip hScale) (integerCells_pull (integerCells_pull hG hU) hS)
   exact integerCells_of_matScale_pow_and_matIntegral hp
     (rightMap_canonical _ _ N N N) hScaledInt (coded_split_neighbor hp hForm)
 

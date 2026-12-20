@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianIntegerCells
 import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.GaussianPrimeScaling
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianMatrixValuation
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianPositiveRealArithmetic
@@ -438,6 +439,63 @@ theorem diagSplit_canonical {a b d : PTm n} (ha : Γ ⊢[PRAAx] canonical a)
   · exact canonical_congr (splitDiagEntry_eq _ _ _ _ _ _ Prf.hyp0)
       (splitDiagVal_canonical ha.wk hb.wk hd.wk _ _)
   · exact canonical_congr (splitDiagEntry_ne _ _ _ _ _ _ Prf.hyp0) qzero_canonical
+
+section IntegralScaling
+
+open GaussianIntegerCell (isIntCell subst_isIntCell isIntCell_congr isIntCell_qzero)
+open GaussianIntegerCells (integerCells integerRow)
+open GaussianRationalNaturalScale (natural_point_mul)
+open GaussianPrimeScaling (point_naturalPoint)
+open SpreadCodedMatrixAlgebra (adjoint_scale matScale_mul)
+
+/-- Scale both factors of a rectangular matrix product by natural numbers. -/
+theorem rightMap_scale_natural (p q A B M N K : PTm n) :
+    Γ ⊢[PRAAx] same (rightMap (matScale (naturalPoint p) A M N)
+        (matScale (naturalPoint q) B N K) M N K)
+      (matScale (naturalPoint (p*q)) (rightMap A B M N K) M K) M K :=
+  chain (rightMap_scale_left (naturalPoint p) A (matScale (naturalPoint q) B N K) M N K)
+    (chain (matScale_congr (.eqRefl _) (rightMap_scale_right _ _ _ _ _ _))
+      (chain (matScale_mul (naturalPoint p) (naturalPoint q) (rightMap A B M N K) M K)
+        (matScale_congr (natural_point_mul p q) (same_refl _ _ _))))
+
+theorem pull_scale_natural (G X N c : PTm n) :
+    let z := naturalPoint c
+    Γ ⊢[PRAAx] same (pull G (matScale z X N N) N)
+      (matScale (naturalPoint (c*c)) (pull G X N) N N) N N := by
+  intro z
+  have adj := chain (Γ := Γ) (adjoint_scale z X N N)
+    (matScale_congr (point_naturalPoint c) (same_refl _ _ _))
+  exact chain (post (rightMap G (matScale z X N N) N N N) N adj)
+    (chain (pre _ N (rightMap_scale_right z G X N N N))
+      (rightMap_scale_natural c c (adjoint X N N) (rightMap G X N N N) N N N))
+
+/-- To clear a split diagonal, it suffices to clear its three possible values. -/
+theorem integerCells_scale_diagSplit {c a b d : PTm n} (k N : PTm n)
+    (x : Γ ⊢[PRAAx] isIntCell (qmul c a)) (y : Γ ⊢[PRAAx] isIntCell (qmul c b))
+    (z : Γ ⊢[PRAAx] isIntCell (qmul c d)) :
+    Γ ⊢[PRAAx] integerCells (matScale c (diagSplit a b d k N) N N) N := by
+  unfold integerCells integerRow
+  ipra_enter [hi, hj] with [x, y, z] using [subst_matScale, subst_diagSplit,
+    subst_isIntCell, subst_qmul, subst_cell]
+  let w := Syn.shift (Syn.shift k)
+  refine isIntCell_congr (matScale_at _ _ _ _ _ _ hi hj).eqSymm ?_
+  refine isIntCell_congr (qmul_congr (.eqRefl _) (diagSplit_at _ _ _ _ _ _ _ hi hj)).eqSymm ?_
+  refine .orE (eq_or_ne (var 1) (var 0)) ?_ ?_
+  · refine isIntCell_congr (qmul_congr (.eqRefl _)
+      (splitDiagEntry_eq _ _ _ _ _ _ Prf.hyp0)).eqSymm ?_
+    refine .orE (lt_or_le (var 1) w) ?_ (.orE (lt_or_le (var 1) (w+w)) ?_ ?_)
+    · exact isIntCell_congr (qmul_congr (.eqRefl _) (splitDiagVal_lt _ _ _ _ _ Prf.hyp0)).eqSymm x.wk.wk
+    · exact isIntCell_congr (qmul_congr (.eqRefl _)
+        (splitDiagVal_mid _ _ _ _ _ Prf.hyp1 Prf.hyp0)).eqSymm y.wk.wk.wk
+    · exact isIntCell_congr (qmul_congr (.eqRefl _)
+        (splitDiagVal_tail _ _ _ _ _ Prf.hyp0)).eqSymm z.wk.wk.wk
+  · exact isIntCell_congr ((qmul_congr (.eqRefl _)
+      (splitDiagEntry_ne _ _ _ _ _ _ Prf.hyp0)).eqTrans (qmul_zero_right _)).eqSymm isIntCell_qzero
+
+#print axioms pull_scale_natural
+#print axioms integerCells_scale_diagSplit
+
+end IntegralScaling
 
 theorem adjoint_diagSplit (a b d k N : PTm n) :
     Γ ⊢[PRAAx]

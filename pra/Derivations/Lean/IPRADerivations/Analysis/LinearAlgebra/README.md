@@ -13,7 +13,10 @@ relation shifts the power basis and has prime-integral entries whenever
 the coefficients are prime-integral.
 
 [Matrices with real integer entries](Matrices/GaussianIntegerCells.lean) are closed
-under addition, multiplication and adjoints. [Bounds on squared entries](Gram/Frobenius/GaussianIntegerCellBounds.lean)
+under addition, subtraction, integer scaling, multiplication and adjoints.
+For a [split diagonal matrix](Gram/GaussianLatticeGeometry.lean), it suffices
+to check the three possible diagonal values after scaling.
+[Bounds on squared entries](Gram/Frobenius/GaussianIntegerCellBounds.lean)
 then give bounds on the signed numerators.
 
 [Full-rank rational systems](Matrices/RationalFullRankSolver.lean) are

@@ -2,7 +2,7 @@ import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianIntegerCel
 import IPRADerivations.Analysis.RationalArithmetic.Representations.GaussianRationalCommonDenominator
 import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianRationalInvertibleNorm
 import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
-import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.Gaussian
+import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.GaussianPrimeScaling
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.Totient
 
 /-! # Cancelling a multiplier coprime to a real denominator
@@ -20,11 +20,14 @@ open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (coprime_pow)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (gcd_comm_one eq_one_of_coprime_dvd)
-open RationalPrimeDivisibility (qIntegral)
-open GaussianRationalHorner (canonical qmul qmul_canonical qmul_represents)
+open LeanProofs.IPRA.AnalyticNumberTheory.ValuationMul (not_dvd_one)
+open ComplexLogarithmRemainder (oneCode)
+open GaussianPrimeScaling (qIntegral_mul_inv_scaled qmul_naturalPoint_ofGaussian_oneCode)
+open RationalPrimeDivisibility (qIntegral qIntegral_congr qDivisible)
+open GaussianRationalHorner (ofGaussian canonical qmul qmul_canonical qmul_represents)
 open GaussianRationalNaturalScale (naturalPoint)
 open GaussianNaturalFraction (radius_reciprocal natural_radius radius_embedding)
-open GaussianDominantPairAlgebra (radiusPoint radius_represents)
+open GaussianDominantPairAlgebra (radiusPoint radius_represents radius_congr)
 open GaussianRationalSyntheticDivision (qmul_congr qone)
 open GaussianRationalInvertibleNorm (qmul_roundtrip)
 open GaussianRationalCommonDenominator (has_den_of_representation has_den_congr)
@@ -65,6 +68,25 @@ theorem isIntCell_of_mul_pow_isIntCell_and_qIntegral {p e q : PTm n}
   exact isIntCell_of_coprime_multiplier (pw_one_le (le_trans (le_succ_self one) hp.andE₁) e)
     hCan hInt (coprime_pow hd cop e)
 
+/-- Divide an ordinary integer by a prime power certified to divide it locally. -/
+theorem isIntCell_div_prime_power {p m x : PTm n} (hp : Γ ⊢[PRAAx] prime p)
+    (h : Γ ⊢[PRAAx] isIntCell x) (d : Γ ⊢[PRAAx] qDivisible p m x) :
+    Γ ⊢[PRAAx] isIntCell (qmul (ofGaussian oneCode (pw p m)) x) := by
+  have hm := pw_one_le (le_trans (le_succ_self one) hp.andE₁) m
+  refine isIntCell_of_mul_pow_isIntCell_and_qIntegral (e := m) hp (qmul_canonical _ _) ?_ ?_
+  · exact isIntCell_congr (qmul_roundtrip _ _ _ (qmul_naturalPoint_ofGaussian_oneCode hm)
+      (canonical_of_isIntCell h)).eqSymm h
+  · exact qIntegral_congr p (qmul_congr (radius_congr (.eqRefl one) (one_mul (pw p m))) (.eqRefl x))
+      (qIntegral_mul_inv_scaled hp (le_refl one) (not_dvd_one hp.andE₁) d)
+
+theorem isIntCell_div_prime {p x : PTm n} (hp : Γ ⊢[PRAAx] prime p)
+    (h : Γ ⊢[PRAAx] isIntCell x) (d : Γ ⊢[PRAAx] qDivisible p one x) :
+    Γ ⊢[PRAAx] isIntCell (qmul (ofGaussian oneCode p) x) :=
+  isIntCell_congr (qmul_congr (radius_congr (.eqRefl one) (pw_one p)) (.eqRefl x))
+    (isIntCell_div_prime_power hp h d)
+
+#print axioms isIntCell_div_prime_power
+#print axioms isIntCell_div_prime
 #print axioms isIntCell_of_coprime_multiplier
 #print axioms isIntCell_of_mul_pow_isIntCell_and_qIntegral
 

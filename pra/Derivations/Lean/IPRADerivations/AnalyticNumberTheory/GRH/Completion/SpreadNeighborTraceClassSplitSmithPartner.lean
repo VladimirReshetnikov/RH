@@ -12,51 +12,33 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalRightMapRank (rightMap right_map_cell subst_rightMap)
+open GaussianPolynomialDeterminantTerms (subst_cell)
+open GaussianRationalRightMapRank (rightMap subst_rightMap)
 open SpreadCodedMatrixAlgebra
 open SpreadCodedKroneckerDeterminant
-open SpreadOrthogonalProjector (adjoint adjoint_at subst_adjoint)
-open SpreadMatrixTrace (same read chain pre post flip subst_same)
-open GaussianRationalHorner (qmul subst_qmul qadd subst_qadd qzero subst_qzero canonical
-  canonical_congr qmul_canonical qadd_canonical)
-open GaussianRationalSyntheticDivision (qone subst_qone qmul_congr qadd_congr qsub_congr)
-open GaussianRationalMetric (qsub subst_qsub qsub_canonical)
-open GaussianRationalFiberVandermonde (table subst_table table_lookup delta subst_delta delta_canonical)
-open GaussianRationalLagrangeCardinals (delta_equal delta_unequal)
-open GaussianRationalConjugation (point point_add point_sub point_mul point_congr point_zero point_one)
-open SpreadCodedCyclotomicGramInverse (point_delta delta_symm_eq isIntCell_delta primeBlock
-  primeInv primeInv_at primeBlock_cell_eq_sub subst_primeBlock subst_primeInv)
+open SpreadOrthogonalProjector (subst_adjoint)
+open SpreadMatrixTrace (same flip subst_same)
+open GaussianRationalHorner (subst_qmul subst_qadd subst_qzero)
+open GaussianRationalSyntheticDivision (subst_qone)
+open GaussianRationalMetric (subst_qsub)
+open GaussianRationalFiberVandermonde (subst_table subst_delta)
+open SpreadCodedCyclotomicGramInverse (subst_primeBlock subst_primeInv)
 open SpreadNeighborSplitChart
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {p u t i j k w : PTm n} {A B C X Y : PTm n}
 
-open SpreadNeighborOrdinaryBlock (lt_two_cases)
-open RationalArithmetic (select select_zero select_one)
 variable {a b x y r : PTm n} {L R H K T : PTm n}
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
 open SpreadNeighborTraceForm (pull subst_pull)
-open SpreadNeighborSplitWeak (model modelRow supported subst_supported fixed)
+open SpreadNeighborSplitWeak (model supported subst_supported)
 open SpreadCodedPAdicIntegrality
-open SpreadNeighborSplitWeak (width modulus gram neighbor tower_determinant hensel_of_model)
+open SpreadNeighborSplitWeak (width modulus)
 open SpreadCodedCyclotomicGramInverse (towerLattice)
-open SpreadCodedTowerHenselSeed (matIntegral_of_integerCells henselLiftOfApprox towerLatticeInv)
-open GaussianScalarDeterminant (scalarDet)
-open GaussianRationalNaturalScale (naturalPoint natural_point_one)
-open SpreadCodedAdaptedNeighbor (adaptedSplitForm adaptedSplitInv adaptedSplitForm_eq_pull
-  adapted_split_neighbor_gram_inv adapted_split_neighbor_det_nonzero)
-open SpreadCodedShellBounds (tower_lattice_inverse_pair_exact)
-open SpreadCodedTraceFamily (omegaBlock omegaMat omegaBlock_add_bar block_omega_adjoint
-  integerCells_omegaBlock omegaMat_integer)
-open SpreadNeighborOrdinaryBlock (block)
-open SpreadNeighborPullAdjoint (pull_adjoint)
-open SpreadMatrixTrace (reverse_product)
-open SpreadCodedTowerHenselSeed (self_adjoint_block)
-open SpreadCodedAdaptedNeighbor (isIntCell_point adaptedTracePartner)
+open SpreadCodedAdaptedNeighbor (adaptedSplitForm_eq_pull)
+open SpreadCodedTraceFamily (omegaBlock omegaMat omegaMat_integer)
+open SpreadCodedAdaptedNeighbor (adaptedTracePartner)
 
-open SpreadNeighborTraceForm (compose)
-open SpreadNeighborSplitWeak (scaled)
 
 def basePartner (s e : PTm n) := rightMap (towerLattice s e) (omegaMat (halfRank s e))
   (width s e) (width s e) (width s e)
@@ -95,13 +77,6 @@ theorem partner_support (s e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
       (qDivisible_congr _ _ (binary_norm hi (four01 X (X*W+one) one W)
         (four11 X (X*W+one) one W)).eqSymm (value_zero hp (cube_pos hp) (cube_power p) h.andE₂)))
 
-private theorem integer_copy (h : Γ ⊢[PRAAx] same A B u u)
-    (b : Γ ⊢[PRAAx] integerCells B u) :
-    Γ ⊢[PRAAx] integerCells A u := by
-  unfold integerCells integerRow
-  ipra_enter [hi,hj] with [h,b] using [subst_same,subst_integerCells,subst_cell,subst_isIntCell]
-  exact isIntCell_congr (read h hi hj).eqSymm (integerCells_at b hi hj)
-
 theorem partner_integer (s e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hk : Γ ⊢[PRAAx] le k (halfRank s e))
     (a : Γ ⊢[PRAAx] rem p (progression (modulus s e)) ≐ one) :
@@ -112,7 +87,7 @@ theorem partner_integer (s e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
   have h := scaled_integer hp (map_integer (adjoint_integer t) (map_integer b t))
     (partner_support s e hp hk a)
   have u := adaptedSplitForm_eq_pull (Γ := Γ) (basePartner s e) (towerChart s e p k) p k (width s e)
-  exact integer_copy u h
+  exact GaussianIntegerCells.integerCells_congr_same u h
 
 #print axioms partner_tensor
 #print axioms partner_support

@@ -12,20 +12,16 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith
 open_ipra exports
 open LeanProofs.IPRA.Analysis
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalRightMapRank (rightMap right_map_cell subst_rightMap)
+open GaussianRationalRightMapRank (subst_rightMap)
 open SpreadCodedMatrixAlgebra
 open SpreadCodedKroneckerDeterminant
-open SpreadOrthogonalProjector (adjoint adjoint_at subst_adjoint)
-open SpreadMatrixTrace (same read chain pre post flip subst_same)
-open GaussianRationalHorner (qmul subst_qmul qadd subst_qadd qzero subst_qzero canonical
-  canonical_congr qmul_canonical qadd_canonical)
-open GaussianRationalSyntheticDivision (qone subst_qone qmul_congr qadd_congr qsub_congr)
-open GaussianRationalMetric (qsub subst_qsub qsub_canonical)
-open GaussianRationalFiberVandermonde (table subst_table table_lookup delta subst_delta delta_canonical)
-open GaussianRationalLagrangeCardinals (delta_equal delta_unequal)
-open GaussianRationalConjugation (point point_add point_sub point_mul point_congr point_zero point_one)
-open SpreadCodedCyclotomicGramInverse (point_delta delta_symm_eq isIntCell_delta primeBlock
-  primeInv primeInv_at primeBlock_cell_eq_sub subst_primeBlock subst_primeInv)
+open SpreadOrthogonalProjector (subst_adjoint)
+open SpreadMatrixTrace (same subst_same)
+open GaussianRationalHorner (qmul subst_qmul subst_qadd subst_qzero)
+open GaussianRationalSyntheticDivision (subst_qone)
+open GaussianRationalMetric (subst_qsub)
+open GaussianRationalFiberVandermonde (subst_table subst_delta)
+open SpreadCodedCyclotomicGramInverse (subst_primeBlock subst_primeInv)
 open SpreadNeighborSplitChart
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {p u t i j k w : PTm n} {A B C X Y : PTm n}
@@ -35,16 +31,13 @@ open RationalArithmetic (select select_zero select_one)
 variable {a b x y r : PTm n} {L R H K T : PTm n}
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
-open SpreadNeighborTraceForm (pull subst_pull)
-open SpreadNeighborSplitWeak (model modelRow supported subst_supported fixed)
+open SpreadNeighborTraceForm (subst_pull)
+open SpreadNeighborSplitWeak (supported subst_supported fixed)
 open SpreadCodedPAdicIntegrality
 
 theorem integer_canonical (h : Γ ⊢[PRAAx] integerCells L u) :
-    Γ ⊢[PRAAx] canonicalCells L u u := by
-  unfold canonicalCells canonicalRow
-  ipra_enter [hi,hj] with [h] using [subst_integerCells]
-  exact canonical_congr (eq_signed_of_isIntCell (integerCells_at h hi hj))
-    (SourceCoefficientReductionSignedScalar.signed_canonical _ _)
+    Γ ⊢[PRAAx] canonicalCells L u u :=
+  GaussianIntegerCells.canonicalCells_of_integerCells h
 
 private theorem oriented (hk : Γ ⊢[PRAAx] le k u)
     (l : Γ ⊢[PRAAx] place u k zero x ≐ i) (r : Γ ⊢[PRAAx] place u k one y ≐ j) :
