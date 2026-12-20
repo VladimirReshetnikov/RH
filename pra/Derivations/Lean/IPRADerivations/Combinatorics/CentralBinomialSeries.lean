@@ -30,29 +30,12 @@ namespace LeanProofs.IPRA.Combinatorics.CentralBinomialSeries
 
 open_ipra
 open LeanProofs.IPRA.Combinatorics.Binomial
-open LeanProofs.IPRA.Combinatorics.CentralBinomialConvolution (central central_congr cBody inst2_c conv conv_eq)
+open LeanProofs.IPRA.Combinatorics.CentralBinomialConvolution (central cBody inst2_c conv_eq)
 
 variable {m : ℕ} {Γ : List (Fm PTm m)}
 
 theorem pw_congr {a a' b b' : PTm m} (h₁ : Γ ⊢[PRAAx] a ≐ a') (h₂ : Γ ⊢[PRAAx] b ≐ b') :
     Γ ⊢[PRAAx] pw a b ≐ pw a' b' := congrAp2 powF h₂ h₁
-
-/-! ## Three ring steps over arbitrary terms -/
-
-private theorem diag_ring {a b X Y Z : PTm m} (p : Γ ⊢[PRAAx] Z ≐ X * Y) :
-    Γ ⊢[PRAAx] a * X * (b * Y) ≐ Z * (a * b) := by
-  refine withEq p fun f => ?_
-  ipra_lc -(Groth.ι (Q.mk Γ a) * Groth.ι (Q.mk Γ b)) * f
-
-private theorem scale_out {c X Y Z : PTm m} (p : Γ ⊢[PRAAx] Z ≐ X * Y) :
-    Γ ⊢[PRAAx] c * Z ≐ X * (c * Y) := by
-  refine withEq p fun f => ?_
-  ipra_lc Groth.ι (Q.mk Γ c) * f
-
-private theorem regroup {c X Y Z T : PTm m} (p : Γ ⊢[PRAAx] Z ≐ X * Y) :
-    Γ ⊢[PRAAx] c * X * (Y * T) ≐ Z * (c * T) := by
-  refine withEq p fun f => ?_
-  ipra_lc -(Groth.ι (Q.mk Γ c) * Groth.ι (Q.mk Γ T)) * f
 
 /-! ## The summands -/
 
@@ -77,15 +60,13 @@ theorem inst2_r (i z : PTm m) :
 theorem t_at (j M x : PTm m) :
     Γ ⊢[PRAAx] inst2 tB j (pairT M x) ≐ central (M + j) * pw x j := by
   rw [inst2_t]
-  exact congrMul (central_congr (congrAdd (fst_pair _ _) (.eqRefl _)))
-    (pw_congr (snd_pair _ _) (.eqRefl _))
+  ipra_pair_simp
 
 theorem r_at (i J x : PTm m) :
     Γ ⊢[PRAAx] inst2 rB i (pairT J x) ≐
       central i * ap2 (sumF tB) i (pairT (succ (monus J i)) x) := by
   rw [inst2_r]
-  exact congrMul (.eqRefl _) (congrAp2 (sumF tB) (.eqRefl _)
-    (congrPairT (congrSucc (congrMonus (fst_pair _ _) (.eqRefl _))) (snd_pair _ _)))
+  ipra_pair_simp
 
 /-- `∑_{j ≤ J} C(2j, j) x^j`. -/
 abbrev series (J x : PTm m) : PTm m := ap2 (sumF sB) (succ J) x
@@ -104,18 +85,15 @@ theorem diag_point {i k x : PTm m} (h : Γ ⊢[PRAAx] lt i (succ k)) :
   have p := (pw_congr (.eqRefl x) e).eqTrans (pw_add x i (monus k i))
   refine (convB_at sB sB i k x).eqTrans ?_
   rw [inst2_s, inst2_s, inst2_c]
-  exact diag_ring p
+  ipra_rw! [p]
 
 /-- The anti-diagonal `k` of the square is `(4x)^k`. -/
 theorem diag_value (k x : PTm m) : Γ ⊢[PRAAx] inst2 (diagB sB sB) k x ≐ inst2 gB k x := by
-  have hp : Syn.shift (pw x k) = pw (Syn.shift x) (Syn.shift k) := by simp [Syn.shift]
-  have s : Γ ⊢[PRAAx] ap2 (sumF (convB sB sB)) (succ k) (pairT k x) ≐ pw x k * conv k :=
-    sum_scale_bounded (convB sB sB) cBody (succ k) (pw x k) k (pairT k x) (.allI (.impI (by
-      simp only [shift_pairT, shift_succ'', hp]
-      exact diag_point Prf.hyp0)))
   rw [inst2_diagB, inst2_g]
-  exact s.eqTrans ((congrMul (.eqRefl _) (conv_eq k)).eqTrans
-    ((mul_comm _ _).eqTrans (pw_mul_bases (num 4) x k).eqSymm))
+  refine .eqTrans (sum_scale_bounded (convB sB sB) cBody (succ k) (pw x k) k (pairT k x) ?_)
+    ((congrMul (.eqRefl _) (conv_eq k)).eqTrans ((mul_comm _ _).eqTrans (pw_mul_bases _ _ _).eqSymm))
+  ipra_enter [hi]
+  exact diag_point hi
 
 /-! ## The upper triangle -/
 
@@ -123,36 +101,30 @@ theorem off_point (j M x : PTm m) :
     Γ ⊢[PRAAx] inst2 (offB sB) j (pairT M x) ≐ pw x M * inst2 tB j (pairT M x) := by
   refine (inst2_offB_pair sB j M x).eqTrans ?_
   rw [inst2_s]
-  exact (scale_out (pw_add x M j)).eqTrans (congrMul (.eqRefl _) (t_at j M x).eqSymm)
+  ipra_rw! [pw_add x M j, t_at]
 
 /-- `∑_{j < i} C(2(M + j), M + j) x^(M + j) = x^M · ∑_{j < i} C(2(M + j), M + j) x^j`. -/
 theorem inner_sum (i M x : PTm m) :
     Γ ⊢[PRAAx] ap2 (sumF (offB sB)) i (pairT M x) ≐ pw x M * ap2 (sumF tB) i (pairT M x) := by
-  have hp : Syn.shift (pw x M) = pw (Syn.shift x) (Syn.shift M) := by simp [Syn.shift]
-  refine sum_scale_bounded (offB sB) tB i (pw x M) (pairT M x) (pairT M x) (.allI (.impI ?_))
-  simp only [shift_pairT, hp]
+  refine sum_scale_bounded _ _ _ _ _ _ ?_
+  ipra_enter [_hi]
   exact off_point _ _ _
 
 /-- For `i ≤ J`, the upper part of row `i` is `x^(J+1)` times the summand of the remainder. -/
 theorem up_point {i J x : PTm m} (h : Γ ⊢[PRAAx] lt i (succ J)) :
     Γ ⊢[PRAAx] inst2 (convUpperB sB sB) i (pairT J x) ≐ pw x (succ J) * inst2 rB i (pairT J x) := by
-  have e := eq_add_of_le (Order.le_of_lt_succ h)
   have len : Γ ⊢[PRAAx] succ J ≐ i + succ (monus J i) := by
-    refine withEq e fun f₁ => ?_
-    ipra_lc f₁
+    ipra_lc natEq (eq_add_of_le (Order.le_of_lt_succ h))
   have p := (pw_congr (.eqRefl x) len).eqTrans (pw_add x i (succ (monus J i)))
   refine (convUpperB_at sB sB i J x).eqTrans ?_
   rw [inst2_s]
-  refine (congrMul (.eqRefl _) (inner_sum i (succ (monus J i)) x)).eqTrans ?_
-  exact (regroup p).eqTrans (congrMul (.eqRefl _) (r_at i J x).eqSymm)
+  ipra_rw! [inner_sum, r_at, p]
 
 theorem upper_sum (J x : PTm m) :
     Γ ⊢[PRAAx] ap2 (sumF (convUpperB sB sB)) (succ J) (pairT J x) ≐ pw x (succ J) * upper J x := by
-  have hp : Syn.shift (pw x (succ J)) = pw (Syn.shift x) (succ (Syn.shift J)) := by simp [Syn.shift]
-  refine sum_scale_bounded (convUpperB sB sB) rB (succ J) (pw x (succ J)) (pairT J x) (pairT J x)
-    (.allI (.impI ?_))
-  simp only [shift_pairT, shift_succ'', hp]
-  exact up_point Prf.hyp0
+  refine sum_scale_bounded _ rB _ _ _ _ ?_
+  ipra_enter [hi]
+  exact up_point hi
 
 /-! ## The square of the truncated series -/
 
@@ -166,17 +138,13 @@ theorem series_square (J x : PTm m) :
 /-- `∑_{k ≤ J} (4x)^k + (4x)^(J+1) = 1 + 4x · ∑_{k ≤ J} (4x)^k`. -/
 theorem geom_step (J x : PTm m) :
     Γ ⊢[PRAAx] geom J x + pw (num 4 * x) (succ J) ≐ one + num 4 * x * geom J x := by
-  have hs : Syn.shift (num 4 * x) = num 4 * Syn.shift x := by simp [Syn.shift]
-  have a := sum_succ' (Γ := Γ) gB (succ J) x
-  have b := sum_shift (Γ := Γ) gB (succ J) x
-  rw [inst2_g] at a b
-  have c : Γ ⊢[PRAAx] ap2 (sumF (shiftBody gB)) (succ J) x ≐ num 4 * x * geom J x :=
-    sum_scale_bounded (shiftBody gB) gB (succ J) (num 4 * x) x x (.allI (.impI (by
-      rw [hs, inst2_shiftBody, inst2_g, inst2_g]
-      exact (pw_succ _ _).eqTrans (mul_comm _ _))))
-  refine withEq a fun e₁ => withEq b fun e₂ => withEq c fun e₃ =>
-    withEq (pw_zero (Γ := Γ) (num 4 * x)) fun e₄ => ?_
-  ipra_lc -e₁ + e₂ + e₃ + e₄
+  have balance := sum_shift_balance (Γ := Γ) gB (succ J) x
+  rw [inst2_g, inst2_g] at balance
+  have tail : Γ ⊢[PRAAx] ap2 (sumF (shiftBody gB)) (succ J) x ≐ num 4 * x * geom J x := by
+    refine sum_scale_bounded _ gB _ _ _ _ ?_
+    ipra_enter [_hi] using [inst2_shiftBody, inst2_g]
+    exact (pw_succ _ _).eqTrans (mul_comm _ _)
+  ipra_lc -natEq balance + natEq tail + natEq (pw_zero (Γ := Γ) (num 4 * x))
 
 /-- **The truncation of `(1 − 4x) · B(x)² = 1`**, written without subtraction:
 `(1 − 4x) · B_J(x)² = 1 − (4x)^(J+1) + (1 − 4x) · x^(J+1) R_J(x)`. -/
@@ -184,8 +152,8 @@ theorem inverse_sqrt_truncation (J x : PTm m) :
     Γ ⊢[PRAAx] series J x * series J x + pw (num 4 * x) (succ J) +
         num 4 * x * (pw x (succ J) * upper J x) ≐
       one + num 4 * x * (series J x * series J x) + pw x (succ J) * upper J x := by
-  refine withEq (series_square (Γ := Γ) J x) fun f₁ => withEq (geom_step (Γ := Γ) J x) fun f₂ => ?_
-  ipra_lc f₁ - (4 * Groth.ι (Q.mk Γ x)) * f₁ + f₂
+  ipra_rw [series_square J x]
+  ipra_lc natEq (geom_step (Γ := Γ) J x)
 
 /-- Variables: `0 = J`, `1 = x`. -/
 abbrev squareFormula : Fm PTm 2 :=
