@@ -13,45 +13,19 @@ set_option maxRecDepth 18000
 namespace LeanProofs.IPRA.Analysis
 
 open_ipra
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open RationalArgmin (rationalEq subst_rationalEq)
 open RationalArithmetic (subst_multiply)
 open RationalCyclicAction (commutes subst_commutes)
-open RationalDivision (rationalEq_of_eq rationalEq_trans rationalEq_recode multiply_one_left)
+open RationalDivision (rationalEq_trans rationalEq_recode multiply_one_left)
 open RationalLocalInversion (scalarMat subst_scalarMat determinant_scalarMat
   scaleMat_eq_mul_left scaleMat_eq_mul_right)
 open RationalMatrixAlgebra
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
 open RationalScalarPowerGaussianEmbedding (power_zero power_succ)
 
-variable {n : ℕ} {Γ : List (Fm PTm n)} {A B C D p q i j : PTm n}
+variable {n : ℕ} {Γ : List (Fm PTm n)} {A B C D p q : PTm n}
 
 namespace RationalBlockMatrices
-
-
-private theorem congr_at (a : Γ ⊢[PRAAx] matEq A C p p) (b : Γ ⊢[PRAAx] matEq B D q q)
-    (hi : Γ ⊢[PRAAx] lt i (p + q)) (hj : Γ ⊢[PRAAx] lt j (p + q)) :
-    Γ ⊢[PRAAx] rationalEq (cell (blockDiagMat A B p q) i j)
-      (cell (blockDiagMat C D p q) i j) := by
-  refine .orE (lt_or_le i p) (.orE (lt_or_le j p) ?_ ?_) (.orE (lt_or_le j p) ?_ ?_)
-  · exact rationalEq_trans (rationalEq_of_eq (blockDiagMat_tl A B p q i j Prf.hyp1 Prf.hyp0))
-      (rationalEq_trans (matEq_at a.wk.wk Prf.hyp1 Prf.hyp0)
-        (rationalEq_of_eq (blockDiagMat_tl C D p q i j Prf.hyp1 Prf.hyp0).eqSymm))
-  · exact rationalEq_of_eq ((blockDiagMat_tr A B p q i j Prf.hyp1 Prf.hyp0 hj.wk.wk).eqTrans
-      (blockDiagMat_tr C D p q i j Prf.hyp1 Prf.hyp0 hj.wk.wk).eqSymm)
-  · exact rationalEq_of_eq ((blockDiagMat_bl A B p q i j Prf.hyp1 hi.wk.wk Prf.hyp0).eqTrans
-      (blockDiagMat_bl C D p q i j Prf.hyp1 hi.wk.wk Prf.hyp0).eqSymm)
-  · exact rationalEq_trans (rationalEq_of_eq
-      (blockDiagMat_br A B p q i j Prf.hyp1 hi.wk.wk Prf.hyp0 hj.wk.wk))
-      (rationalEq_trans (matEq_at b.wk.wk (Order.monus_lt_of_le_of_lt_add Prf.hyp1 hi.wk.wk)
-        (Order.monus_lt_of_le_of_lt_add Prf.hyp0 hj.wk.wk)) (rationalEq_of_eq
-          (blockDiagMat_br C D p q i j Prf.hyp1 hi.wk.wk Prf.hyp0 hj.wk.wk).eqSymm))
-
-theorem blockDiagMat_congr_matEq (a : Γ ⊢[PRAAx] matEq A C p p) (b : Γ ⊢[PRAAx] matEq B D q q) :
-    Γ ⊢[PRAAx] matEq (blockDiagMat A B p q) (blockDiagMat C D p q) (p + q) (p + q) := by
-  unfold matEq matEqRow
-  ipra_enter [hi,hj] with [a,b] using [subst_matEq,subst_blockDiagMat,subst_cell,subst_rationalEq]
-  exact congr_at a b hi hj
 
 theorem blockDiagMat_commutes (a : Γ ⊢[PRAAx] commutes A C p) (b : Γ ⊢[PRAAx] commutes B D q) :
     Γ ⊢[PRAAx] commutes (blockDiagMat A B p q) (blockDiagMat C D p q) (p + q) :=
