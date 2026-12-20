@@ -1,3 +1,5 @@
+import IPRADerivations.Core.IntegerEquality
+import IPRADerivations.Core.RewriteTactics
 import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.RationalPrimeProductFormula
 import IPRADerivations.Analysis.RationalArithmetic.Powers.RationalScalarPowerGaussianEmbedding
 
@@ -45,6 +47,15 @@ def value (p x : PTm n) : ZT n :=
   change (⟨Syn.subst σ (value p x).pos, Syn.subst σ (value p x).neg⟩ : ZT l) = _
   simp only [value, AnalyticNumberTheory.FactorVector.subst_val,
     Foundations.GapDecision.subst_zabs, RationalSupMetric.subst_numeratorOf, RationalSupMetric.subst_denominatorOf]
+
+/-- Substituting equal codes preserves both components of the signed valuation. -/
+theorem value_eq_congr {p p' x x' : PTm n} (hp : Γ ⊢[PRAAx] p ≐ p')
+    (hx : Γ ⊢[PRAAx] x ≐ x') :
+    Γ ⊢[PRAAx] ZT.eq (value p x) (value p' x') := by
+  ipra_rw [hp, hx] using [subst_value]
+  exact ZT.eq_refl _
+
+#print axioms value_eq_congr
 
 /-- Two positive-denominator presentations give the same signed exponent.
 The nonzero guard transfers to the computed numerator. -/
