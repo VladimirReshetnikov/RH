@@ -44,7 +44,6 @@ open GaussianRationalNaturalScale (naturalPoint subst_naturalPoint)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalRankNullityCriterion (rank)
 open GaussianRationalRightMapRank (rightMap right_map_cell subst_rightMap)
-open GaussianRationalRowIndependence (subst_transpose)
 open GaussianRationalSyntheticDivision
   (qone qmul_congr qsub_congr qadd_congr qmul_zero_left qmul_zero_right qzero_add subst_qone)
 open GaussianReciprocalHorner (qmul_associative qadd_zero_right)
@@ -60,8 +59,8 @@ open SpreadCodedMatrixAlgebra
   (matAdd matSub matScale matId canonicalCells matAdd_at matSub_at matScale_at matId_at matAdd_canonical
    matSub_canonical matScale_canonical matId_canonical rightMap_canonical canonical_at canonical_of_same
    same_refl adjoint_canonical adjoint_id adjoint_add rightMap_id_left rightMap_id_right rightMap_add_left
-   rightMap_add_right rightMap_sub_right rightMap_scale_left rightMap_scale_right matAdd_congr matSub_congr
-   matScale_congr subst_matAdd subst_matSub subst_matScale subst_matId subst_canonicalCells)
+   rightMap_add_right rightMap_sub_right rightMap_scale_right matAdd_congr matSub_congr matScale_congr
+   subst_matAdd subst_matSub subst_matScale subst_matId subst_canonicalCells)
 open SpreadCodedShellBounds
   (kron_canonical integerCells_congr_dim tower_lattice_inverse_pair_exact)
 open SpreadCodedTowerBoxes (tower_lattice_automorphism_const_bound)
@@ -1212,19 +1211,14 @@ theorem codedTraceForm_inj {H0 H1 K0 K1 W : PTm n}
     Γ ⊢[PRAAx] same H0 K0 W W ⋏ same H1 K1 W W := by
   let N := two * W
   let A := adjBlockIdMat W
-  let c := naturalPoint (num 9239 : PTm n)
-  have cancelLeft : ∀ {X : PTm n},
-      (Γ ⊢[PRAAx] canonicalCells X N N) →
-      (Γ ⊢[PRAAx] same (rightMap A (rightMap (blockIdMat W) X N N N) N N N) (matScale c X N N) N N) := by
-    intro X hX
-    exact ipra_chain chain [flip (assoc A (blockIdMat W) X N N N N), post X N (blockIdMat_mul_adj W),
-      rightMap_scale_left c (matId N) X N N N, matScale_congr (.eqRefl c) (rightMap_id_left X N N hX)]
+  have inverse := blockIdMat_mul_adj (Γ := Γ) W
   have h9239 : Γ ⊢[PRAAx] le one (num 9239 : PTm n) := by ipra_le!
   have hH := codedRealify_canonical (Γ := Γ) H0 H1 W
   have hK := codedRealify_canonical (Γ := Γ) K0 K1 W
   apply codedRealify_inj hH0 hH1 hK0 hK1
   exact GaussianMatrixTransport.clear_injective h9239 hH hK
-    (ipra_chain chain [flip (cancelLeft hH), pre A N h, cancelLeft hK])
+    (ipra_chain chain [flip (GaussianMatrixTransport.cancel_scaled_front inverse hH), pre A N h,
+      GaussianMatrixTransport.cancel_scaled_front inverse hK])
 
 theorem coded_trace_family_of_hermitian_isometry {H0 H1 H0' H1' F0 F1 W : PTm n}
     (hF0 : Γ ⊢[PRAAx] canonicalCells F0 W W) (hF1 : Γ ⊢[PRAAx] canonicalCells F1 W W)

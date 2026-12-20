@@ -1,13 +1,12 @@
 import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianMatrixIsometry
-import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianIsometryDeterminant
+import IPRADerivations.Analysis.LinearAlgebra.Determinants.SpecialMatrices.GaussianSplitDeterminant
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadCodedTowerHenselSeed
-import IPRADerivations.Analysis.LinearAlgebra.Determinants.SpecialMatrices.GaussianScalarTriangularDeterminant
 
 /-!
-# Coded Split Neighbor Determinants & Tower Packages
+# Split neighbors of cyclotomic tower lattices
 
-Determinant, scalar-norm, and scaled-isometry laws for split neighbors and
-cyclotomic tower lattices in the coded GRH completion framework.
+Apply the determinant and integrality laws from `GaussianSplitDeterminant`
+to the tower lattice and the associated Hensel lifting problem.
 -/
 
 set_option autoImplicit false
@@ -18,239 +17,25 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
-open GaussianPositiveRealArithmetic (positive positive_congr)
-open GaussianPolynomialDeterminantTerms (cell)
-open GaussianRationalConjugation (point point_congr point_one)
-open GaussianRationalFiniteProduct (qprod offset_at product_congr_bounded product_index_congr product_split)
-open GaussianRationalHorner (qzero qmul ofGaussian)
+open GaussianRationalHorner (ofGaussian)
 open GaussianRationalNaturalScale (naturalPoint)
-open GaussianRationalProductAlgebra (oneTerms product_one_of_terms multiplyBody product_multiply)
-open GaussianRationalSyntheticDivision (qone qone_canonical qzero_canonical qmul_congr)
-open GaussianReciprocalHorner (qmul_one_right)
+open GaussianRationalSyntheticDivision (qone)
 open GaussianScalarDeterminant (scalarDet)
-open GaussianScalarTriangularDeterminant
-  (belowZeros belowRow subst_belowRow diagonalBody diagonalProduct diagonal_body_at upper_triangular_det)
-open GaussianTranslatedNonconstant (recode_congr recode_eq)
 open SpreadCodedCyclotomicGramInverse
   (towerLattice towerAlpha towerBeta tower_dimension_eq ordinary_tower_discriminant_coprime_of_room)
 open SpreadCodedKroneckerDeterminant (detDisc)
-open SpreadCodedLatticeGeometry
-  (diagSplit diagSplit_at subst_diagSplit splitDiagEntry_eq splitDiagEntry_ne
-   splitDiagVal_lt splitDiagVal_mid splitDiagVal_tail splitNeighborForm coded_split_neighbor)
-open SpreadCodedMatrixAlgebra (matSub canonicalCells same_refl)
+open SpreadCodedLatticeGeometry (diagSplit subst_diagSplit splitNeighborForm)
+open SpreadCodedMatrixAlgebra (matSub canonicalCells)
 open SpreadCodedPAdicIntegrality (matIntegral matDivisible)
 open SpreadCodedTowerHenselSeed
-  (qmul_naturalPoint_ofGaussian_oneCode self_adjoint_congr_dim general_lattice_inverse_pair towerLatticeInv
-   henselLiftOfApprox tower_conductor_hensel_at_precision_of_room)
+  (self_adjoint_congr_dim general_lattice_inverse_pair towerLatticeInv henselLiftOfApprox
+   tower_conductor_hensel_at_precision_of_room)
 open SpreadMatrixTrace (same)
 open SpreadNeighborOrdinaryConductor (bases exponents bases_guard)
-open SpreadNeighborPullAdjoint (self_adjoint_pull)
 open SpreadNeighborTraceForm (pull)
 open SpreadOrthogonalProjector (adjoint)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-section SplitNeighborDeterminant
-
-private theorem lt_add_of_lt_monus {m i N : PTm n}
-    (hm : Γ ⊢[PRAAx] le m N) (hi : Γ ⊢[PRAAx] lt i (monus N m)) :
-    Γ ⊢[PRAAx] lt (m + i) N := by
-  let r := monus (monus N m) (succ i)
-  have h1 : Γ ⊢[PRAAx] N ≐ m + (succ i + r) :=
-    (eq_add_of_le hm).eqTrans (congrAdd (.eqRefl m) (eq_add_of_le hi))
-  have h2 : Γ ⊢[PRAAx] m + (succ i + r) ≐ succ (m + i) + r :=
-    (congrAdd (.eqRefl m) (congrAdd (succ_eq_add_one i) (.eqRefl r))).eqTrans
-      ((by ipra_ring : Γ ⊢[PRAAx] m + ((i + one) + r) ≐ ((m + i) + one) + r).eqTrans
-        (congrAdd (succ_eq_add_one (m + i)).eqSymm (.eqRefl r)))
-  exact le_of_eq_add (h1.eqTrans h2)
-
-private theorem add_lt_add_left_local {m i k : PTm n}
-    (hi : Γ ⊢[PRAAx] lt i k) :
-    Γ ⊢[PRAAx] lt (m + i) (m + k) := by
-  let r := monus k (succ i)
-  have h1 : Γ ⊢[PRAAx] m + k ≐ m + (succ i + r) :=
-    congrAdd (.eqRefl m) (eq_add_of_le hi)
-  have h2 : Γ ⊢[PRAAx] m + (succ i + r) ≐ succ (m + i) + r :=
-    (congrAdd (.eqRefl m) (congrAdd (succ_eq_add_one i) (.eqRefl r))).eqTrans
-      ((by ipra_ring : Γ ⊢[PRAAx] m + ((i + one) + r) ≐ ((m + i) + one) + r).eqTrans
-        (congrAdd (succ_eq_add_one (m + i)).eqSymm (.eqRefl r)))
-  exact le_of_eq_add (h1.eqTrans h2)
-
-private def fstB : PTm 2 := fstT (var 1)
-private def sndB : PTm 2 := sndT (var 1)
-
-private theorem fstB_at (i a b : PTm n) :
-    Γ ⊢[PRAAx] inst2 fstB i (pairT a b) ≐ a := by
-  simp only [fstB, inst2, subst_fstT, Syn.subst_var, Matrix.cons_val_one]
-  exact fst_pair a b
-
-private theorem sndB_at (i a b : PTm n) :
-    Γ ⊢[PRAAx] inst2 sndB i (pairT a b) ≐ b := by
-  simp only [sndB, inst2, subst_sndT, Syn.subst_var, Matrix.cons_val_one]
-  exact snd_pair a b
-
-private theorem off_diagonal_body_at (k i D : PTm n) :
-    Γ ⊢[PRAAx] inst2 (offB diagonalBody) i (pairT k D) ≐ cell D (k + i) (k + i) := by
-  have h := offset_at (Γ := Γ) diagonalBody k i D
-  rw [diagonal_body_at] at h
-  exact h
-
-theorem diagSplit_belowZeros (a b d k N : PTm n) :
-    Γ ⊢[PRAAx] belowZeros (diagSplit a b d k N) N := by
-  unfold belowZeros
-  ipra_enter [hr] using [subst_belowRow, subst_diagSplit]
-  unfold belowRow
-  ipra_enter [hc, hlt] with [hr]
-    using [GaussianPolynomialDeterminantTerms.subst_cell, subst_diagSplit,
-      GaussianTranslatedNonconstant.subst_recode, GaussianRationalHorner.subst_qzero]
-  exact (recode_congr ((diagSplit_at _ _ _ _ _ (var 1) (var 0) hr hc).eqTrans
-    (splitDiagEntry_ne _ _ _ _ (var 1) (var 0)
-      (.impI (lt_irrefl _ _ (lt_congr (.eqRefl _) Prf.hyp0 hlt.wk)))))).eqTrans
-    (recode_eq qzero qzero_canonical)
-
-theorem scalarDet_diagSplit_unit (a b k N : PTm n)
-    (hab : Γ ⊢[PRAAx] qmul a b ≐ qone)
-    (hk : Γ ⊢[PRAAx] le (k + k) N) :
-    Γ ⊢[PRAAx] scalarDet (diagSplit a b qone k N) N ≐ qone := by
-  have hTri := upper_triangular_det (Γ := Γ) (diagSplit a b qone k N) N
-    (diagSplit_belowZeros (Γ := Γ) a b qone k N)
-  have hN : Γ ⊢[PRAAx] N ≐ (k + k) + monus N (k + k) := eq_add_of_le hk
-  have hSplitFull : Γ ⊢[PRAAx]
-      diagonalProduct (diagSplit a b qone k N) N ≐
-        qmul
-          (qmul (qprod diagonalBody k (diagSplit a b qone k N))
-            (qprod (offB diagonalBody) k (pairT k (diagSplit a b qone k N))))
-          (qprod (offB diagonalBody) (monus N (k + k))
-            (pairT (k + k) (diagSplit a b qone k N))) := by
-    unfold diagonalProduct
-    exact (product_index_congr diagonalBody hN (.eqRefl _)).eqTrans
-      ((product_split diagonalBody (k + k) (monus N (k + k)) (diagSplit a b qone k N)).eqTrans
-        (qmul_congr (product_split diagonalBody k k (diagSplit a b qone k N)) (.eqRefl _)))
-  have hTail : Γ ⊢[PRAAx]
-      qprod (offB diagonalBody) (monus N (k + k)) (pairT (k + k) (diagSplit a b qone k N)) ≐ qone := by
-    refine product_one_of_terms _ _ _ ?_
-    unfold oneTerms
-    ipra_enter [hi] with [hk]
-      using [PTm.subst_monus, PTm.subst_add, subst_pairT, subst_diagSplit,
-        GaussianRationalSyntheticDivision.subst_qone]
-    have hBound := lt_add_of_lt_monus hk hi
-    exact (off_diagonal_body_at (Syn.shift k + Syn.shift k) (var 0)
-        (diagSplit (Syn.shift a) (Syn.shift b) qone (Syn.shift k) (Syn.shift N))).eqTrans
-      ((diagSplit_at _ _ _ _ _ _ _ hBound hBound).eqTrans
-        ((splitDiagEntry_eq _ _ _ _ _ _ (.eqRefl _)).eqTrans
-          (splitDiagVal_tail _ _ _ _ _ (le_add_right _ _))))
-  have hPref1 : Γ ⊢[PRAAx]
-      qprod diagonalBody k (diagSplit a b qone k N) ≐ qprod fstB k (pairT a b) := by
-    refine product_congr_bounded _ _ _ _ _ ?_
-    unfold GaussianRationalFiniteSum.termsEqual
-    ipra_enter [hi] with [hk]
-      using [PTm.subst_add, subst_diagSplit, GaussianRationalSyntheticDivision.subst_qone, subst_pairT]
-    have hBound := lt_of_lt_of_le (lt_of_lt_of_le hi (le_add_right (Syn.shift k) (Syn.shift k))) hk
-    exact ((diagSplit_at _ _ _ _ _ _ _ hBound hBound).eqTrans
-      ((splitDiagEntry_eq _ _ _ _ _ _ (.eqRefl _)).eqTrans
-        (splitDiagVal_lt _ _ _ _ _ hi))).eqTrans (fstB_at _ _ _).eqSymm
-  have hPref2 : Γ ⊢[PRAAx]
-      qprod (offB diagonalBody) k (pairT k (diagSplit a b qone k N)) ≐ qprod sndB k (pairT a b) := by
-    refine product_congr_bounded _ _ _ _ _ ?_
-    unfold GaussianRationalFiniteSum.termsEqual
-    ipra_enter [hi] with [hk]
-      using [PTm.subst_add, subst_pairT, subst_diagSplit, GaussianRationalSyntheticDivision.subst_qone]
-    have hMidLt := add_lt_add_left_local (m := Syn.shift k) hi
-    have hBound := lt_of_lt_of_le hMidLt hk
-    exact ((off_diagonal_body_at (Syn.shift k) (var 0)
-        (diagSplit (Syn.shift a) (Syn.shift b) qone (Syn.shift k) (Syn.shift N))).eqTrans
-      ((diagSplit_at _ _ _ _ _ _ _ hBound hBound).eqTrans
-        ((splitDiagEntry_eq _ _ _ _ _ _ (.eqRefl _)).eqTrans
-          (splitDiagVal_mid _ _ _ _ _ (le_add_right _ _) hMidLt)))).eqTrans (sndB_at _ _ _).eqSymm
-  have hPrefOne : Γ ⊢[PRAAx] qprod (multiplyBody fstB sndB) k (pairT a b) ≐ qone := by
-    refine product_one_of_terms _ _ _ ?_
-    unfold oneTerms
-    ipra_enter [hi] with [hab]
-      using [subst_pairT, GaussianRationalSyntheticDivision.subst_qone, GaussianRationalHorner.subst_qmul]
-    exact (qmul_congr (fstB_at _ _ _) (sndB_at _ _ _)).eqTrans hab
-  have hPref : Γ ⊢[PRAAx]
-      qmul (qprod diagonalBody k (diagSplit a b qone k N))
-        (qprod (offB diagonalBody) k (pairT k (diagSplit a b qone k N))) ≐ qone :=
-    (qmul_congr hPref1 hPref2).eqTrans
-      ((product_multiply fstB sndB k (pairT a b)).eqSymm.eqTrans hPrefOne)
-  exact hTri.eqTrans (hSplitFull.eqTrans
-    ((qmul_congr hPref hTail).eqTrans (qmul_one_right qone qone_canonical)))
-
-theorem scalarDet_diagSplit_prime (p k N : PTm n)
-    (hp : Γ ⊢[PRAAx] le one p)
-    (hk : Γ ⊢[PRAAx] le (k + k) N) :
-    Γ ⊢[PRAAx]
-      scalarDet (diagSplit (naturalPoint p) (ofGaussian ComplexLogarithmRemainder.oneCode p) qone k N) N ≐
-        qone :=
-  scalarDet_diagSplit_unit (naturalPoint p) (ofGaussian ComplexLogarithmRemainder.oneCode p) k N
-    (qmul_naturalPoint_ofGaussian_oneCode hp) hk
-
-theorem coded_split_neighbor_det (p k G N : PTm n)
-    (hp : Γ ⊢[PRAAx] le one p)
-    (hk : Γ ⊢[PRAAx] le (k + k) N) :
-    Γ ⊢[PRAAx]
-      scalarDet
-        (pull G (diagSplit (naturalPoint p) (ofGaussian ComplexLogarithmRemainder.oneCode p) qone k N) N) N ≐
-        scalarDet G N := by
-  have hDet := scalarDet_diagSplit_prime p k N hp hk
-  have hUn : Γ ⊢[PRAAx]
-      qmul (point (scalarDet (diagSplit (naturalPoint p) (ofGaussian ComplexLogarithmRemainder.oneCode p) qone k N) N))
-        (scalarDet (diagSplit (naturalPoint p) (ofGaussian ComplexLogarithmRemainder.oneCode p) qone k N) N) ≐
-        qone :=
-    (qmul_congr ((point_congr hDet).eqTrans point_one) hDet).eqTrans (qmul_one_right qone qone_canonical)
-  exact coded_isometry_det_eq_of_unit_norm G _ _ N (same_refl _ N N) hUn
-
-theorem coded_split_neighbor_detDisc (p k G N : PTm n)
-    (hp : Γ ⊢[PRAAx] le one p)
-    (hk : Γ ⊢[PRAAx] le (k + k) N) :
-    Γ ⊢[PRAAx]
-      detDisc
-        (pull G (diagSplit (naturalPoint p) (ofGaussian ComplexLogarithmRemainder.oneCode p) qone k N) N) N ≐
-        detDisc G N :=
-  detDisc_of_scalarDet_eq _ G N (coded_split_neighbor_det p k G N hp hk)
-
-theorem coded_split_neighbor_package (p k G N : PTm n)
-    (hp : Γ ⊢[PRAAx] prime p)
-    (hk : Γ ⊢[PRAAx] le (k + k) N)
-    (hForm : Γ ⊢[PRAAx] splitNeighborForm p k G N)
-    (hSA : Γ ⊢[PRAAx] same (adjoint G N N) G N N) :
-    let X := diagSplit (naturalPoint p) (ofGaussian ComplexLogarithmRemainder.oneCode p) qone k N
-    let G' := pull G X N
-    Γ ⊢[PRAAx]
-      matIntegral p G' N N ⋏
-      (same (adjoint G' N N) G' N N ⋏
-       (scalarDet G' N ≐ scalarDet G N ⋏
-        detDisc G' N ≐ detDisc G N)) := by
-  have hp1 : Γ ⊢[PRAAx] le one p := le_trans (le_succ_self one) hp.andE₁
-  exact .andI (coded_split_neighbor hp hForm)
-    (.andI (self_adjoint_pull _ hSA)
-      (.andI (coded_split_neighbor_det p k G N hp1 hk)
-        (coded_split_neighbor_detDisc p k G N hp1 hk)))
-
-theorem coded_split_neighbor_det_positive (p k G N : PTm n)
-    (hp : Γ ⊢[PRAAx] le one p)
-    (hk : Γ ⊢[PRAAx] le (k + k) N)
-    (hPos : Γ ⊢[PRAAx] positive (scalarDet G N)) :
-    Γ ⊢[PRAAx]
-      positive
-        (scalarDet
-          (pull G (diagSplit (naturalPoint p) (ofGaussian ComplexLogarithmRemainder.oneCode p) qone k N) N) N) :=
-  positive_congr (coded_split_neighbor_det p k G N hp hk).eqSymm hPos
-
-theorem coded_split_neighbor_discriminant_coprime (p k G N r : PTm n)
-    (hp : Γ ⊢[PRAAx] le one p)
-    (hk : Γ ⊢[PRAAx] le (k + k) N)
-    (hCop : Γ ⊢[PRAAx] neg (rem (detDisc G N) r ≐ zero)) :
-    Γ ⊢[PRAAx]
-      neg
-        (rem
-          (detDisc
-            (pull G (diagSplit (naturalPoint p) (ofGaussian ComplexLogarithmRemainder.oneCode p) qone k N) N) N)
-          r ≐ zero) := by
-  have hDisc := coded_split_neighbor_detDisc p k G N hp hk
-  exact .impI (.impE hCop.wk ((congrAp2 remF hDisc.wk (.eqRefl r)).eqSymm.eqTrans Prf.hyp0))
-
-end SplitNeighborDeterminant
 
 section TowerSplitNeighborPackages
 
@@ -348,10 +133,6 @@ theorem tower_split_neighbor_hensel_of_room (s e p k m F r : PTm n)
 
 end TowerSplitNeighborPackages
 
-#print axioms scalarDet_diagSplit_unit
-#print axioms scalarDet_diagSplit_prime
-#print axioms coded_split_neighbor_package
-#print axioms coded_split_neighbor_det_positive
 #print axioms tower_split_neighbor_package_of_room
 #print axioms tower_split_neighbor_hensel_of_room
 

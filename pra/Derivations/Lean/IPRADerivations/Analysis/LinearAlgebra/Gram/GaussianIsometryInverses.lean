@@ -35,8 +35,8 @@ open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalTransposeRank (identity_rank)
 open GaussianTranslatedNonconstant (recode_eq recode_congr)
 open SpreadCodedMatrixAlgebra
-  (matScale matId canonicalCells matId_at matScale_canonical rightMap_canonical
-   rightMap_id_left rightMap_id_right rightMap_scale_left matScale_congr subst_matId)
+  (matScale matId canonicalCells matId_at matScale_canonical rightMap_canonical rightMap_id_right
+   rightMap_scale_left matScale_congr subst_matId)
 open SpreadCodedSplitNeighborDeterminant (coded_isometry_symm)
 open SpreadCodedTowerBoxes (coded_isometry_explicit_left_inverse)
 open SpreadMatrixTrace (same row subst_same read flip chain pre post assoc)
@@ -138,11 +138,7 @@ theorem coded_commute_of_two_forms_general {G' G A U Ω d N : PTm n}
       pre M N (flip (assoc G' Ω U N N N N)),
       assoc A (adjoint U N N) (rightMap (rightMap G' Ω N N N) U N N N) N N N N,
       pre A N hIsoΩ]
-  have scaled : Γ ⊢[PRAAx] same (rightMap A (rightMap G Ω N N N) N N N)
-      (matScale (naturalPoint d) Ω N N) N N :=
-    ipra_chain chain [flip (assoc A G Ω N N N N), post Ω N hAG,
-      rightMap_scale_left (naturalPoint d) (matId N) Ω N N N,
-      matScale_congr (.eqRefl _) (rightMap_id_left Ω N N hΩ)]
+  have scaled := GaussianMatrixTransport.cancel_scaled_front hAG hΩ
   have hLeftΩ : Γ ⊢[PRAAx] same (rightMap F_L (rightMap Ω U N N N) N N N) Ω N N :=
     ipra_chain chain [rightMap_scale_left invD (rightMap M G' N N N) (rightMap Ω U N N N) N N N,
       matScale_congr (.eqRefl invD) (chain transport scaled), divide_clear hd hΩ]

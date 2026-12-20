@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianNaturalDiagonalEntries
 import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianMatrixIsometry
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianIsometryDeterminant
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadCodedShellBounds
@@ -8,7 +9,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadCodedShellBound
 Extends `SpreadCodedShellBounds` and `SpreadCodedSplitNeighborDeterminant` with:
 1. Exact closed-form diagonal evaluations for `ppForm`, `ppInv`, `iterForm`, `iterInv`,
    `generalLattice`, `generalLatticeInv`, `towerLattice`, and `towerLatticeInv`, together with
-   positivity and injectivity of `naturalPoint`.
+   the natural diagonal bounds from `GaussianNaturalDiagonalEntries`.
 2. Determinant nonvanishing (`neg (scalarDet G N ≐ qzero)`), automorphism determinant-norm-one
    (`|det U|² = 1`), and explicit `O(N³)` coded left inverses for any lattice with a scaled inverse
    (`A G = d I`, `1 ≤ d`), specialized to `towerLattice s e` and its split neighbors.
@@ -26,32 +27,27 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadCodedTowerBoxes
 
 open_ipra
 open LeanProofs.IPRA.Analysis
+open GaussianSmallTables (natural_congr)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel_one)
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
-open ComplexLogarithmRemainder (oneCode scale eval_re_code eval_im_code)
+open ComplexLogarithmRemainder (oneCode scale)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianPositiveRealArithmetic
-  (positive positive_congr positive_add positive_multiply positive_from_representation)
-open GaussianRationalConjugation (point point_one)
+open GaussianPositiveRealArithmetic (positive positive_congr)
+open GaussianRationalConjugation (point)
 open GaussianRationalHorner
-  (qzero qadd qmul qmul_canonical canonical canonical_congr ofGaussian ofGaussian_canonical represents_congr
-   subst_qzero subst_qadd subst_qmul)
+  (qzero qadd qmul canonical ofGaussian ofGaussian_canonical subst_qzero subst_qadd subst_qmul)
 open GaussianRationalLagrangeCardinals (delta_equal)
-open GaussianRationalMetric (qsub qsub_canonical)
+open GaussianRationalMetric (qsub)
 open GaussianRationalNaturalScale
-  (naturalPoint natural_point_one natural_point_add natural_point_mul
-   natural_point_represents subst_naturalPoint)
+  (naturalPoint natural_point_one natural_point_add natural_point_mul subst_naturalPoint)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalRightMapRank (rightMap subst_rightMap)
 open GaussianRationalSyntheticDivision (qone qone_canonical qmul_congr qsub_congr qadd_congr subst_qone)
 open GaussianReciprocalHorner (qmul_one_right)
-open GaussianRootAlgebra (equal equal_of_values re_scale im_scale re_one im_one)
 open GaussianScalarColumnSelection (cell_congr)
 open GaussianScalarDeterminant (scalarDet)
 open GaussianScalarDiagonalDeterminant (diagonal diagonal_lookup weight_upper)
-open GaussianScalarTriangularDeterminant (subst_belowRow)
-open RationalGaussianEmbedding (native)
 open RationalSupMetric (numeratorOf)
 open SpreadCodedCyclotomicGramInverse
   (idMat scaleDiag primeBlock primeInv ppForm ppInv iterWidth iterForm iterInv iter_spec primeBlock_at
@@ -59,18 +55,16 @@ open SpreadCodedCyclotomicGramInverse
    subst_idMat subst_scaleDiag subst_primeBlock subst_primeInv subst_ppForm subst_ppInv subst_iterWidth
    subst_iterForm subst_iterInv iterWidth_zero iterWidth_succ iterForm_zero iterForm_succ iterInv_zero
    iterInv_succ)
-open SpreadCodedKroneckerDeterminant (kron kron_isKron isKron_at adjBlock subst_kron subst_adjBlock)
-open SpreadCodedLatticeGeometry
-  (diagSplit splitDiagVal_lt splitDiagVal_mid splitDiagVal_tail pull_diagSplit_at)
+open SpreadCodedKroneckerDeterminant (adjBlock subst_adjBlock)
+open SpreadCodedLatticeGeometry (diagSplit)
 open SpreadCodedMatrixAlgebra (matScale matId canonicalCells subst_matId subst_matScale)
 open SpreadCodedShellBounds
-  (natVal positive_cancel_natural intCell_eq_naturalPoint_of_positive int_box_of_positive_sub
-   tower_lattice_inverse_pair_exact tower_lattice_isometry_bound
-   tower_lattice_integer_automorphism_box tower_split_neighbor_isometry_bound)
+  (natVal intCell_eq_naturalPoint_of_positive tower_lattice_inverse_pair_exact
+   tower_lattice_isometry_bound tower_lattice_integer_automorphism_box
+   tower_split_neighbor_isometry_bound)
 open SpreadCodedSplitNeighborDeterminant (coded_automorphism_det_norm_one coded_split_neighbor_det)
 open SpreadCodedTowerHenselSeed
-  (generalLattice generalLatticeInv towerLatticeInv general_lattice_inverse_pair
-   qmul_naturalPoint_ofGaussian_oneCode point_naturalPoint point_ofGaussian_oneCode)
+  (generalLattice generalLatticeInv towerLatticeInv general_lattice_inverse_pair)
 open SpreadMatrixTrace (same subst_same)
 open SpreadNeighborOrdinaryBlock
   (lt_two_cases block block00 block11)
@@ -80,75 +74,9 @@ open SpreadOrthogonalProjector (adjoint)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-/-! ## Section 1: Natural-Point Positivity, Injectivity, and Exact Lattice Diagonals -/
+/-! ## Section 1: Exact lattice diagonals -/
 
 section ExactLatticeDiagonals
-
-theorem positive_naturalPoint (a : PTm n) : Γ ⊢[PRAAx] positive (naturalPoint a) := by
-  have hVal : Γ ⊢[PRAAx] equal (scale a oneCode) (native (ZT.ofNat a)) := by
-    apply equal_of_values
-    · simp only [re_scale, re_one, native, eval_re_code, ZT.toZ_ofNat]; ring
-    · simp only [im_scale, im_one, native, eval_im_code, ZT.toZ_ofNat, Q.mk_zero, map_zero]; ring
-  exact positive_from_representation (naturalPoint a) a one
-    (ofGaussian_canonical (scale a oneCode) one (le_refl one)) (le_refl one)
-    (represents_congr (.eqRefl _) hVal (.eqRefl one) (natural_point_represents a))
-
-theorem positive_ofGaussian_oneCode {p : PTm n} (hp : Γ ⊢[PRAAx] le one p) :
-    Γ ⊢[PRAAx] positive (ofGaussian oneCode p) := by
-  have hVal : Γ ⊢[PRAAx] equal oneCode (native (ZT.ofNat one)) := by
-    apply equal_of_values
-    · simp only [re_one, native, eval_re_code, ZT.toZ_ofNat, Q.mk_one, map_one]
-    · simp only [im_one, native, eval_im_code, ZT.toZ_ofNat, Q.mk_zero, map_zero]
-  exact positive_from_representation (ofGaussian oneCode p) one p
-    (ofGaussian_canonical oneCode p hp) hp
-    (represents_congr (.eqRefl _) hVal (.eqRefl p) (GaussianRationalHorner.ofGaussian_represents oneCode p hp))
-
-theorem naturalPoint_inj {a b : PTm n}
-    (h : Γ ⊢[PRAAx] naturalPoint a ≐ naturalPoint b) :
-    Γ ⊢[PRAAx] a ≐ b :=
-  GaussianRationalNaturalScale.natural_point_injective h
-
-theorem natVal_naturalPoint (a : PTm n) : Γ ⊢[PRAAx] natVal (naturalPoint a) ≐ a :=
-  naturalPoint_inj
-    (intCell_eq_naturalPoint_of_positive (SpreadCodedKroneckerDeterminant.isIntCell_natural a)
-      (positive_naturalPoint a)).eqSymm
-
-private theorem qsub_qadd_cancel_left {a b : PTm n}
-    (_ha : Γ ⊢[PRAAx] canonical a) (hb : Γ ⊢[PRAAx] canonical b) :
-    Γ ⊢[PRAAx] qsub (qadd a b) a ≐ b := by
-  ipra_gauss_eq with [_ha, hb]
-
-theorem positive_qsub_naturalPoint_of_le {a b : PTm n} (h : Γ ⊢[PRAAx] le a b) :
-    Γ ⊢[PRAAx] positive (qsub (naturalPoint b) (naturalPoint a)) := by
-  have hb : Γ ⊢[PRAAx] b ≐ a + monus b a := eq_add_of_le h
-  have hNb : Γ ⊢[PRAAx] naturalPoint b ≐ naturalPoint (a + monus b a) := by
-    ipra_congr (naturalPoint (var 0) : PTm 1) with [hb] using [subst_naturalPoint]
-  have hCa : Γ ⊢[PRAAx] canonical (naturalPoint a) :=
-    ofGaussian_canonical (scale a oneCode) one (le_refl one)
-  have hCm : Γ ⊢[PRAAx] canonical (naturalPoint (monus b a)) :=
-    ofGaussian_canonical (scale (monus b a) oneCode) one (le_refl one)
-  have hSub : Γ ⊢[PRAAx] qsub (naturalPoint b) (naturalPoint a) ≐ naturalPoint (monus b a) :=
-    (qsub_congr (hNb.eqTrans (natural_point_add a (monus b a)).eqSymm) (.eqRefl _)).eqTrans
-      (qsub_qadd_cancel_left hCa hCm)
-  exact positive_congr hSub.eqSymm (positive_naturalPoint (monus b a))
-
-theorem one_le_pw {a : PTm n} (ha : Γ ⊢[PRAAx] le one a) (e : PTm n) :
-    Γ ⊢[PRAAx] le one (pw a e) :=
-  pw_one_le ha e
-
-theorem kron_quo_lt {i m1 m2 : PTm n}
-    (hm2 : Γ ⊢[PRAAx] le one m2) (hi : Γ ⊢[PRAAx] lt i (m1 * m2)) :
-    Γ ⊢[PRAAx] lt (quo i m2) m1 :=
-  Division.quo_lt_of_lt_mul (Common.pos_of_one_le hm2) (lt_congr (.eqRefl i) (mul_comm m1 m2) hi)
-
-theorem kron_rem_lt {i m2 : PTm n} (hm2 : Γ ⊢[PRAAx] le one m2) :
-    Γ ⊢[PRAAx] lt (rem i m2) m2 :=
-  (div_mod_at (x := i) (Common.pos_of_one_le hm2)).andE₂
-
-theorem kron_diag_at (A B m1 m2 i : PTm n) (hi : Γ ⊢[PRAAx] lt i (m1 * m2)) :
-    Γ ⊢[PRAAx] cell (kron A B m1 m1 m2 m2) i i ≐
-      qmul (cell A (quo i m2) (quo i m2)) (cell B (rem i m2) (rem i m2)) :=
-  isKron_at (kron_isKron A B m1 m1 m2 m2) hi hi
 
 theorem idMat_diag {t i : PTm n} (hi : Γ ⊢[PRAAx] lt i t) :
     Γ ⊢[PRAAx] cell (idMat t) i i ≐ naturalPoint one := by
@@ -260,10 +188,6 @@ private theorem subst_iterInvDiagProp {m : ℕ} (σ : Fin n → PTm m) (P E : PT
       _ = _ := by simp only [pw, subst_ap2, two, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
   simp only [Fm.subst_all, Fm.subst_imp, Fm.subst_eq, subst_lt, Syn.subst_var, Syn.up_zero,
     subst_cell, subst_naturalPoint, hW, hI, hP]
-
-private theorem natural_congr {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) :
-    Γ ⊢[PRAAx] naturalPoint a ≐ naturalPoint b := by
-  ipra_congr (naturalPoint (var 0) : PTm 1) with [h] using [subst_naturalPoint]
 
 private theorem iterFormDiagProp_at {P E : PTm 2} {k x j : PTm n}
     (h : Γ ⊢[PRAAx] iterFormDiagProp P E k x)
@@ -608,217 +532,6 @@ end UniformConstantBox
 /-! ## Section 3: Split-Neighbor Diagonal Caps and Explicit Search Boxes -/
 
 section SplitNeighborBoxes
-
-theorem positive_qsub_naturalPoint_mul_invSq {p a : PTm n} (hp : Γ ⊢[PRAAx] le one p) :
-    Γ ⊢[PRAAx]
-      positive (qsub (naturalPoint (p * p * a))
-        (qmul (ofGaussian oneCode p) (qmul (naturalPoint a) (ofGaussian oneCode p)))) := by
-  have hp2 : Γ ⊢[PRAAx] le one (p * p) := Common.one_le_mul _ _ hp hp
-  have hScale : Γ ⊢[PRAAx]
-      qmul (naturalPoint (p * p))
-        (qsub (naturalPoint (p * p * a))
-          (qmul (ofGaussian oneCode p) (qmul (naturalPoint a) (ofGaussian oneCode p)))) ≐
-      qsub (naturalPoint (p * p * (p * p * a))) (naturalPoint a) := by
-    have hMulInv : Γ ⊢[PRAAx] qmul (naturalPoint p) (ofGaussian oneCode p) ≐ qone :=
-      qmul_naturalPoint_ofGaussian_oneCode hp
-    have hInvSq : Γ ⊢[PRAAx]
-        qmul (naturalPoint (p * p))
-          (qmul (ofGaussian oneCode p) (qmul (naturalPoint a) (ofGaussian oneCode p))) ≐
-        naturalPoint a := by
-      have hDist : Γ ⊢[PRAAx]
-          qmul (naturalPoint (p * p))
-            (qmul (ofGaussian oneCode p) (qmul (naturalPoint a) (ofGaussian oneCode p))) ≐
-          qmul (qmul (qmul (naturalPoint p) (ofGaussian oneCode p))
-              (qmul (naturalPoint p) (ofGaussian oneCode p)))
-            (naturalPoint a) := by
-        refine Prf.eqTrans (qmul_congr (natural_point_mul p p).eqSymm (.eqRefl _)) ?_
-        ipra_gauss_eq
-      refine hDist.eqTrans ((qmul_congr (qmul_congr hMulInv hMulInv) (.eqRefl _)).eqTrans ?_)
-      exact (qmul_congr (qmul_one_right qone qone_canonical) (.eqRefl _)).eqTrans
-        ((qmul_commutative qone _).eqTrans (qmul_one_right _ (ofGaussian_canonical _ _ (le_refl one))))
-    have hDistSub : Γ ⊢[PRAAx]
-        qmul (naturalPoint (p * p))
-          (qsub (naturalPoint (p * p * a))
-            (qmul (ofGaussian oneCode p) (qmul (naturalPoint a) (ofGaussian oneCode p)))) ≐
-        qsub (qmul (naturalPoint (p * p)) (naturalPoint (p * p * a)))
-          (qmul (naturalPoint (p * p))
-            (qmul (ofGaussian oneCode p) (qmul (naturalPoint a) (ofGaussian oneCode p)))) := by
-      ipra_gauss_eq
-    exact hDistSub.eqTrans (qsub_congr (natural_point_mul _ _) hInvSq)
-  have hLe : Γ ⊢[PRAAx] le a (p * p * (p * p * a)) :=
-    le_congr (one_mul a) (by ipra_ring) (mul_le_mul_right a (Common.one_le_mul _ _ hp2 hp2))
-  exact positive_cancel_natural hp2 (qsub_canonical _ _)
-    (positive_congr hScale.eqSymm (positive_qsub_naturalPoint_of_le hLe))
-
-private theorem split_neighbor_diag_upper_core {G B a0 b0 p k N j : PTm n}
-    (hp : Γ ⊢[PRAAx] le one p) (hj : Γ ⊢[PRAAx] lt j N)
-    (hDiagEq : Γ ⊢[PRAAx] cell G j j ≐ naturalPoint (natVal (cell G j j)))
-    (hDiagLe : Γ ⊢[PRAAx] le (natVal (cell G j j)) B)
-    (ha0 : Γ ⊢[PRAAx] point a0 ≐ a0)
-    (hb0 : Γ ⊢[PRAAx] point b0 ≐ b0)
-    (hBranchA : Γ ⊢[PRAAx]
-      (qmul a0 (qmul (naturalPoint (natVal (cell G j j))) a0) ≐
-          naturalPoint (p * p * natVal (cell G j j))) ⋎
-      (qmul a0 (qmul (naturalPoint (natVal (cell G j j))) a0) ≐
-          qmul (ofGaussian oneCode p) (qmul (naturalPoint (natVal (cell G j j))) (ofGaussian oneCode p))))
-    (hBranchB : Γ ⊢[PRAAx]
-      (qmul b0 (qmul (naturalPoint (natVal (cell G j j))) b0) ≐
-          naturalPoint (p * p * natVal (cell G j j))) ⋎
-      (qmul b0 (qmul (naturalPoint (natVal (cell G j j))) b0) ≐
-          qmul (ofGaussian oneCode p) (qmul (naturalPoint (natVal (cell G j j))) (ofGaussian oneCode p))))
-    (hPosA : Γ ⊢[PRAAx] positive a0) (hPosB : Γ ⊢[PRAAx] positive b0) :
-    let G' := pull G (diagSplit a0 b0 qone k N) N
-    Γ ⊢[PRAAx]
-      positive (qsub (naturalPoint (p * p * B)) (cell G' j j)) ⋏
-      canonical (cell G' j j) ⋏
-      positive (cell G' j j) := by
-  intro G'
-  let nVal := natVal (cell G j j)
-  have hp2 : Γ ⊢[PRAAx] le one (p * p) := Common.one_le_mul _ _ hp hp
-  have hLeB : Γ ⊢[PRAAx] le (p * p * nVal) (p * p * B) := mul_le_mul_left (p * p) hDiagLe
-  have hBranchPos : ∀ {u : PTm n},
-      (Γ ⊢[PRAAx]
-        (u ≐ naturalPoint (p * p * nVal)) ⋎
-        (u ≐ qmul (ofGaussian oneCode p) (qmul (naturalPoint nVal) (ofGaussian oneCode p)))) →
-      (Γ ⊢[PRAAx] positive (qsub (naturalPoint (p * p * B)) u)) := by
-    intro u hU
-    refine .orE hU ?_ ?_
-    · exact positive_congr (qsub_congr (.eqRefl _) Prf.hyp0.eqSymm)
-        (positive_qsub_naturalPoint_of_le hLeB.wk)
-    · have hSum : ((u ≐ qmul (ofGaussian oneCode p) (qmul (naturalPoint nVal) (ofGaussian oneCode p))) :: Γ) ⊢[PRAAx]
-          positive (qadd (qsub (naturalPoint (p * p * B)) (naturalPoint (p * p * nVal)))
-            (qsub (naturalPoint (p * p * nVal))
-              (qmul (ofGaussian oneCode p) (qmul (naturalPoint nVal) (ofGaussian oneCode p))))) :=
-        positive_add _ _ (positive_qsub_naturalPoint_of_le hLeB.wk)
-          (positive_qsub_naturalPoint_mul_invSq hp.wk)
-      have hSubEq : ((u ≐ qmul (ofGaussian oneCode p) (qmul (naturalPoint nVal) (ofGaussian oneCode p))) :: Γ) ⊢[PRAAx]
-          qadd (qsub (naturalPoint (p * p * B)) (naturalPoint (p * p * nVal)))
-            (qsub (naturalPoint (p * p * nVal))
-              (qmul (ofGaussian oneCode p) (qmul (naturalPoint nVal) (ofGaussian oneCode p)))) ≐
-          qsub (naturalPoint (p * p * B)) u :=
-        (by ipra_gauss_eq : _ ⊢[PRAAx]
-          qadd (qsub (naturalPoint (p * p * B)) (naturalPoint (p * p * nVal)))
-            (qsub (naturalPoint (p * p * nVal))
-              (qmul (ofGaussian oneCode p) (qmul (naturalPoint nVal) (ofGaussian oneCode p)))) ≐
-          qsub (naturalPoint (p * p * B))
-            (qmul (ofGaussian oneCode p) (qmul (naturalPoint nVal) (ofGaussian oneCode p)))).eqTrans
-          (qsub_congr (.eqRefl _) Prf.hyp0.eqSymm)
-      exact positive_congr hSubEq hSum
-  have hCell := (pull_diagSplit_at (k := k) ha0 hb0 point_one hj hj).eqTrans
-    (qmul_congr (.eqRefl _) (qmul_congr hDiagEq (.eqRefl _)))
-  have hCap : Γ ⊢[PRAAx] positive (qsub (naturalPoint (p * p * B)) (cell G' j j)) := by
-    refine .orE (lt_or_le j k) ?_ ?_
-    · have hEq : (lt j k :: Γ) ⊢[PRAAx] cell G' j j ≐ qmul a0 (qmul (naturalPoint nVal) a0) :=
-        hCell.wk.eqTrans (qmul_congr (splitDiagVal_lt _ _ _ _ _ Prf.hyp0)
-          (qmul_congr (.eqRefl _) (splitDiagVal_lt _ _ _ _ _ Prf.hyp0)))
-      exact positive_congr (qsub_congr (.eqRefl _) hEq.eqSymm) (hBranchPos hBranchA).wk
-    · refine .orE (lt_or_le j (k + k)) ?_ ?_
-      · have hEq : (lt j (k + k) :: le k j :: Γ) ⊢[PRAAx]
-            cell G' j j ≐ qmul b0 (qmul (naturalPoint nVal) b0) :=
-          hCell.wk.wk.eqTrans (qmul_congr (splitDiagVal_mid _ _ _ _ _ Prf.hyp1 Prf.hyp0)
-            (qmul_congr (.eqRefl _) (splitDiagVal_mid _ _ _ _ _ Prf.hyp1 Prf.hyp0)))
-        exact positive_congr (qsub_congr (.eqRefl _) hEq.eqSymm) (hBranchPos hBranchB).wk.wk
-      · have hEq : (le (k + k) j :: le k j :: Γ) ⊢[PRAAx] cell G' j j ≐ naturalPoint nVal :=
-          hCell.wk.wk.eqTrans
-            ((qmul_congr (splitDiagVal_tail _ _ _ _ _ Prf.hyp0)
-              (qmul_congr (.eqRefl _) (splitDiagVal_tail _ _ _ _ _ Prf.hyp0))).eqTrans
-              ((qmul_congr (.eqRefl _) (qmul_one_right _ (ofGaussian_canonical _ _ (le_refl one)))).eqTrans
-                ((qmul_commutative _ _).eqTrans
-                  (qmul_one_right _ (ofGaussian_canonical _ _ (le_refl one))))))
-        have hLeTail : Γ ⊢[PRAAx] le nVal (p * p * B) :=
-          le_trans hDiagLe (le_congr (one_mul B) (.eqRefl _) (mul_le_mul_right B hp2))
-        exact positive_congr (qsub_congr (.eqRefl _) hEq.eqSymm)
-          (positive_qsub_naturalPoint_of_le hLeTail.wk.wk)
-  have hCan : Γ ⊢[PRAAx] canonical (cell G' j j) :=
-    canonical_congr hCell (qmul_canonical _ _)
-  have hPos : Γ ⊢[PRAAx] positive (cell G' j j) := by
-    refine .orE (lt_or_le j k) ?_ ?_
-    · have hEq : (lt j k :: Γ) ⊢[PRAAx] cell G' j j ≐ qmul a0 (qmul (naturalPoint nVal) a0) :=
-        hCell.wk.eqTrans (qmul_congr (splitDiagVal_lt _ _ _ _ _ Prf.hyp0)
-          (qmul_congr (.eqRefl _) (splitDiagVal_lt _ _ _ _ _ Prf.hyp0)))
-      exact positive_congr hEq.eqSymm
-        (positive_multiply _ _ hPosA.wk (positive_multiply _ _ (positive_naturalPoint _) hPosA.wk))
-    · refine .orE (lt_or_le j (k + k)) ?_ ?_
-      · have hEq : (lt j (k + k) :: le k j :: Γ) ⊢[PRAAx]
-            cell G' j j ≐ qmul b0 (qmul (naturalPoint nVal) b0) :=
-          hCell.wk.wk.eqTrans (qmul_congr (splitDiagVal_mid _ _ _ _ _ Prf.hyp1 Prf.hyp0)
-            (qmul_congr (.eqRefl _) (splitDiagVal_mid _ _ _ _ _ Prf.hyp1 Prf.hyp0)))
-        exact positive_congr hEq.eqSymm
-          (positive_multiply _ _ hPosB.wk.wk
-            (positive_multiply _ _ (positive_naturalPoint _) hPosB.wk.wk))
-      · have hEq : (le (k + k) j :: le k j :: Γ) ⊢[PRAAx] cell G' j j ≐ naturalPoint nVal :=
-          hCell.wk.wk.eqTrans
-            ((qmul_congr (splitDiagVal_tail _ _ _ _ _ Prf.hyp0)
-              (qmul_congr (.eqRefl _) (splitDiagVal_tail _ _ _ _ _ Prf.hyp0))).eqTrans
-              ((qmul_congr (.eqRefl _) (qmul_one_right _ (ofGaussian_canonical _ _ (le_refl one)))).eqTrans
-                ((qmul_commutative _ _).eqTrans
-                  (qmul_one_right _ (ofGaussian_canonical _ _ (le_refl one))))))
-        exact positive_congr hEq.eqSymm (positive_naturalPoint _)
-  exact .andI hCap (.andI hCan hPos)
-
-private theorem split_mul_p_branch {p x : PTm n} :
-    Γ ⊢[PRAAx] qmul (naturalPoint p) (qmul (naturalPoint x) (naturalPoint p)) ≐
-      naturalPoint (p * p * x) :=
-  (qmul_congr (.eqRefl _) (natural_point_mul x p)).eqTrans
-    ((natural_point_mul p (x * p)).eqTrans (natural_congr (by ipra_ring)))
-
-theorem split_neighbor_diag_upper_S {G B p k N j : PTm n}
-    (hp : Γ ⊢[PRAAx] le one p) (hj : Γ ⊢[PRAAx] lt j N)
-    (hDiagEq : Γ ⊢[PRAAx] cell G j j ≐ naturalPoint (natVal (cell G j j)))
-    (hDiagLe : Γ ⊢[PRAAx] le (natVal (cell G j j)) B) :
-    let S := diagSplit (naturalPoint p) (ofGaussian oneCode p) qone k N
-    let G' := pull G S N
-    Γ ⊢[PRAAx]
-      positive (qsub (naturalPoint (p * p * B)) (cell G' j j)) ⋏
-      canonical (cell G' j j) ⋏
-      positive (cell G' j j) :=
-  split_neighbor_diag_upper_core hp hj hDiagEq hDiagLe
-    (point_naturalPoint p) (point_ofGaussian_oneCode hp)
-    (.orI₁ split_mul_p_branch) (.orI₂ (.eqRefl _))
-    (positive_naturalPoint p) (positive_ofGaussian_oneCode hp)
-
-theorem split_neighbor_diag_upper_Sinv {G B p k N j : PTm n}
-    (hp : Γ ⊢[PRAAx] le one p) (hj : Γ ⊢[PRAAx] lt j N)
-    (hDiagEq : Γ ⊢[PRAAx] cell G j j ≐ naturalPoint (natVal (cell G j j)))
-    (hDiagLe : Γ ⊢[PRAAx] le (natVal (cell G j j)) B) :
-    let Sinv := diagSplit (ofGaussian oneCode p) (naturalPoint p) qone k N
-    let G' := pull G Sinv N
-    Γ ⊢[PRAAx]
-      positive (qsub (naturalPoint (p * p * B)) (cell G' j j)) ⋏
-      canonical (cell G' j j) ⋏
-      positive (cell G' j j) :=
-  split_neighbor_diag_upper_core hp hj hDiagEq hDiagLe
-    (point_ofGaussian_oneCode hp) (point_naturalPoint p)
-    (.orI₂ (.eqRefl _)) (.orI₁ split_mul_p_branch)
-    (positive_ofGaussian_oneCode hp) (positive_naturalPoint p)
-
-theorem int_box_of_diag_caps {Ba Bg d a g x : PTm n}
-    (hIntX : Γ ⊢[PRAAx] SpreadCodedKroneckerDeterminant.isIntCell x)
-    (hPa : Γ ⊢[PRAAx] positive a)
-    (hBa : Γ ⊢[PRAAx] positive (qsub (naturalPoint Ba) a))
-    (hBg : Γ ⊢[PRAAx] positive (qsub (naturalPoint Bg) g))
-    (hBound : Γ ⊢[PRAAx] positive (qsub (qmul a g) (qmul (naturalPoint d) (qmul (point x) x)))) :
-    Γ ⊢[PRAAx] le (d * (zabs (numeratorOf (fstT x)) * zabs (numeratorOf (fstT x)))) (Ba * Bg) := by
-  have hSum : Γ ⊢[PRAAx]
-      positive (qadd (qadd (qmul (qsub (naturalPoint Ba) a) (naturalPoint Bg))
-          (qmul a (qsub (naturalPoint Bg) g)))
-        (qsub (qmul a g) (qmul (naturalPoint d) (qmul (point x) x)))) :=
-    positive_add _ _
-      (positive_add _ _ (positive_multiply _ _ hBa (positive_naturalPoint Bg))
-        (positive_multiply _ _ hPa hBg))
-      hBound
-  have hAlg : Γ ⊢[PRAAx]
-      qadd (qadd (qmul (qsub (naturalPoint Ba) a) (naturalPoint Bg))
-          (qmul a (qsub (naturalPoint Bg) g)))
-        (qsub (qmul a g) (qmul (naturalPoint d) (qmul (point x) x))) ≐
-      qsub (naturalPoint (Ba * Bg)) (qmul (naturalPoint d) (qmul (point x) x)) :=
-    (by ipra_gauss_eq : Γ ⊢[PRAAx]
-      qadd (qadd (qmul (qsub (naturalPoint Ba) a) (naturalPoint Bg))
-          (qmul a (qsub (naturalPoint Bg) g)))
-        (qsub (qmul a g) (qmul (naturalPoint d) (qmul (point x) x))) ≐
-      qsub (qmul (naturalPoint Ba) (naturalPoint Bg)) (qmul (naturalPoint d) (qmul (point x) x))).eqTrans
-      (qsub_congr (natural_point_mul Ba Bg) (.eqRefl _))
-  exact int_box_of_positive_sub hIntX (positive_congr hAlg hSum)
 
 theorem tower_to_split_neighbor_integer_box (s e p k X i j : PTm n)
     (hp : Γ ⊢[PRAAx] le one p)

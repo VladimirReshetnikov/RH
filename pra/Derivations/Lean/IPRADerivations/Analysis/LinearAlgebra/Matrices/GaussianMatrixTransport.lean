@@ -163,6 +163,15 @@ theorem transport_mid (U V : PTm n) (h : Γ ⊢[PRAAx] same X Y N N) :
     Γ ⊢[PRAAx] same (transport U X V N) (transport U Y V N) N N :=
   pre U N (post V N h)
 
+/-- If `U A = c I`, multiplying a canonical rectangular matrix by `A` and
+then by `U` scales every entry by `c`. -/
+theorem cancel_scaled_front {M : PTm n}
+    (u : Γ ⊢[PRAAx] same (rightMap U A N N N) (matScale c (matId N) N N) N N)
+    (x : Γ ⊢[PRAAx] canonicalCells X N M) :
+    Γ ⊢[PRAAx] same (rightMap U (rightMap A X N N M) N N M) (matScale c X N M) N M :=
+  ipra_chain chain [flip (assoc U A X N N N M), post X M u,
+    rightMap_scale_left c (matId N) X N N M, matScale_congr (.eqRefl c) (rightMap_id_left X N M x)]
+
 theorem cancel_front (u : Γ ⊢[PRAAx] same (rightMap U A N N N) (matId N) N N)
     (x : Γ ⊢[PRAAx] canonicalCells X N N) :
     Γ ⊢[PRAAx] same (rightMap U (rightMap A X N N N) N N N) X N N :=
@@ -226,6 +235,7 @@ theorem transport_return (v : Γ ⊢[PRAAx] same (rightMap B V N N N) (matId N) 
 #print axioms divide_pull
 #print axioms transport_pull
 #print axioms transport_integer
+#print axioms cancel_scaled_front
 #print axioms transport_roundtrip
 #print axioms transport_start
 #print axioms transport_return
