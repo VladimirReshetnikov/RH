@@ -1,4 +1,7 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderRationalEntryPowers
+import IPRADerivations.Analysis.Geometry.GeometricBounds.GaussianRationalGeometricGap
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRadiusBounds
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
+import IPRADerivations.Analysis.Geometry.GeometricBounds.GaussianGeometricPowerComparison
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderNegativeEntry
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.CharacterSamples.RawWeightPowerError
 import IPRADerivations.Core.OrderTactics
@@ -13,10 +16,12 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderRationalEntryRo
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianCoefficientNameBounds (bounded_radius_mono unit unit_positive)
-open GaussianDominantPairAlgebra
-  (radiusPoint radius_bounded radius_congr radius_multiply radius_power radiusNumerator)
-open GaussianEulerIncompleteFactorialDenominator (radius_rescale)
+open GaussianGeometricPowerComparison (powered_node_against_coarse_power)
+open GaussianRationalGeometricGap (coarseGap)
+open GaussianRadiusBounds (unit_radius)
+open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianDominantPairAlgebra (radiusPoint radius_bounded radius_congr radius_power radiusNumerator)
+open GaussianNaturalFraction (radius_scale_left radius_rescale radius_reciprocal)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric distance_triangle_same)
 open GaussianPositiveRealArithmetic (positive positive_from_representation positive_multiply positive_power)
 open GaussianNonnegativePowerDistance (inverse_unit_power_distance)
@@ -32,20 +37,13 @@ open GaussianRationalPowerDifference (bounded_power_integer unit_disk_power_diff
 open GaussianRationalReciprocal (power powerF qone)
 open GaussianRationalRoundedPower (distance_mul_left_one)
 open GaussianRationalSyntheticDivision (qmul_congr)
-open GaussianRationalTravelScaling (inverse_radius)
 open GaussianReciprocalHorner (qmul_one_right)
 open PrimeRemainderGeometricHinge (crossing primeHinge)
 open PrimeRemainderNegativeEntry (negativeFactor negative_factor_error)
-open PrimeRemainderRationalEntryPowers (powered_node_against_coarse_power)
-open PrimeRemainderRationalRateGap (coarseGap)
 open SignedGammaWindowSelection (Grid)
 open SignedGammaWindowSelection.Grid (scalarAt)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem radius_unit (U V : PTm n) (hV : Γ ⊢[PRAAx] le one V) (huv : Γ ⊢[PRAAx] le U V) :
-    Γ ⊢[PRAAx] bounded (radiusPoint U V) one one :=
-  bounded_radius_mono _ _ _ _ _ hV (le_refl one) (by ipra_le! with [huv]) (radius_bounded U V hV)
 
 /-- At the original first occupied row, the coarse geometric cutoff
 recovers the reciprocal of its integer prime-power argument. -/
@@ -68,7 +66,7 @@ theorem coarse_crossing_against_inverse (grid : Grid) (horizon p : PTm 1) (x : P
   let J := power w (A*j)
   have hB : Γ ⊢[PRAAx] le one B := by ipra_pos using [B]
   have hV : Γ ⊢[PRAAx] le one V := by ipra_pos [hB] using [V]
-  have hH : Γ ⊢[PRAAx] bounded H one one := radius_unit one t ht ht
+  have hH : Γ ⊢[PRAAx] bounded H one one := unit_radius one t ht ht
   have read : Γ ⊢[PRAAx] J ≐ radiusPoint U V :=
     (radius_power S B (A*j) hB).eqTrans (radius_congr (pw_pow S A j).eqSymm (pw_pow B A j).eqSymm)
   have fractionRead : Γ ⊢[PRAAx] negativeFactor j S A t ≐ radiusPoint (t*U) V :=
@@ -78,14 +76,13 @@ theorem coarse_crossing_against_inverse (grid : Grid) (horizon p : PTm 1) (x : P
       (GaussianDominantPairAlgebra.radius_represents (t*U) V hV)
   have readFactor : Γ ⊢[PRAAx] negativeFactor j S A t ≐ qmul T J :=
     fractionRead.eqTrans
-      (((qmul_congr (.eqRefl T) read).eqTrans ((radius_multiply t one U V (le_refl one) hV).eqTrans
-        (radius_congr (.eqRefl _) (one_mul V)))).eqSymm)
+      (((qmul_congr (.eqRefl T) read).eqTrans (radius_scale_left t U V hV)).eqSymm)
   have near : Γ ⊢[PRAAx] distanceBounded qone (qmul T J) A B :=
     distance_congr (.eqRefl _) readFactor (.eqRefl _) (.eqRefl _)
       (negative_factor_error grid horizon p x hS ha ht active)
   have scaled := distance_mul_left_one hB hH (distance_symmetric qone (qmul T J) A B hB near)
   have exactScale : Γ ⊢[PRAAx] qmul H (qmul T J) ≐ J :=
-    GaussianRationalInvertibleNorm.qmul_roundtrip H T J (inverse_radius t one ht (le_refl one))
+    GaussianRationalInvertibleNorm.qmul_roundtrip H T J (radius_reciprocal t one ht (le_refl one))
       (GaussianRationalReciprocal.power_canonical w (A*j))
   exact distance_congr exactScale (qmul_one_right H (ofGaussian_canonical _ _ ht)) (one_mul A) (.eqRefl B) scaled
 
@@ -115,9 +112,9 @@ theorem powered_entry_against_reciprocal (grid : Grid) (horizon p : PTm 1) (x Q 
   let D := S*B
   have hB : Γ ⊢[PRAAx] le one B := by ipra_pos using [B]
   have hD : Γ ⊢[PRAAx] le one D := by ipra_pos [hS, hB] using [D]
-  have hz := radius_unit U V hV huv
-  have hw := radius_unit S B hB (le_succ_self S)
-  have hT := radius_unit one t ht ht
+  have hz := unit_radius U V hV huv
+  have hw := unit_radius S B hB (le_succ_self S)
+  have hT := unit_radius one t ht ht
   have hPow (u k : PTm n) (hu : Γ ⊢[PRAAx] bounded u one one) : Γ ⊢[PRAAx] bounded (power u k) one one :=
     GaussianRationalReciprocal.bound_congr (.eqRefl _) (LeanProofs.IPRA.AnalyticNumberTheory.Order.pw_one_base k)
       (.eqRefl _) (bounded_power_integer u one k hu)
@@ -180,9 +177,9 @@ private theorem sampled_entry_power (K b m t : PTm n)
       (qmul_congr ((radius_power t one b (le_refl one)).eqTrans
         (radius_congr (.eqRefl _) (LeanProofs.IPRA.AnalyticNumberTheory.Order.pw_one_base b))) (.eqRefl U))
   have right : Γ ⊢[PRAAx] qmul Z V ≐ power (radiusPoint one t) m :=
-    (radius_multiply (pw t b) one one (pw t (b+m)) (le_refl one) hA).eqTrans
+    (radius_scale_left (pw t b) one (pw t (b+m)) hA).eqTrans
       ((radius_congr ((Common.mul_one_right _).eqTrans (one_mul _).eqSymm)
-        ((one_mul _).eqTrans ((pw_add t b m).eqTrans (mul_comm _ _)))).eqTrans
+        ((pw_add t b m).eqTrans (mul_comm _ _))).eqTrans
           ((radius_rescale one (pw t m) (pw t b) hM hB).eqTrans
             ((radius_power one t m ht).eqTrans (radius_congr
               (LeanProofs.IPRA.AnalyticNumberTheory.Order.pw_one_base m) (.eqRefl _))).eqSymm))

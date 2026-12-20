@@ -1,3 +1,5 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderCenterName
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRadiusLowerBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.MellinTwistClassSum
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Samples.PrincipalRealAxisHead
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderRationalEntryCaps
@@ -40,7 +42,7 @@ open PrimeRemainderLegendreSampleReadback (twistPhaseClock)
 open PrimeRemainderRationalEntryCaps (observed_weight_cap)
 open PrimeRemainderSignedLocalMean (meanFactor mean_factor_bound)
 open PrimeRemainderVariableFiniteEuler (entryWeight observedMean weightBody weightData weight_at)
-open PrimeRemainderZerothPoleComparison (radius_reciprocal)
+open GaussianRationalLowerBounds (reciprocal_radius)
 open PrimeWindowTowerCharactersPointwise (counterexample sum_distance_of_counterexample)
 open PrincipalRealAxisHead (phase_one real_weight)
 open RationalGaussianEmbedding (axis axis_congr axis_multiply embed_axis)
@@ -52,7 +54,7 @@ theorem mean_axis (q : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
     Γ ⊢[PRAAx] axis (meanFactor q) := by
   have pos : Γ ⊢[PRAAx] le one (phi q) := Common.one_le_of_pos
     (LeanProofs.IPRA.AnalyticNumberTheory.Order.phi_pos (Common.pos_of_one_le hq))
-  exact axis_congr (radius_reciprocal _ one pos (le_refl _)).eqSymm (radius_axis _ _ pos)
+  exact axis_congr (reciprocal_radius pos (le_refl one)).eqSymm (radius_axis _ _ pos)
 
 private theorem weight_axis (l K a b t : PTm n) : Γ ⊢[PRAAx] axis (entryWeight l K a b t) := by
   have eq : Γ ⊢[PRAAx] weightedPhase K zero a b zero zero one t ≐ weight K a b t :=

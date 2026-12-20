@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Geometry.GeometricBounds.GaussianRationalGeometricGap
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderRationalMeshEntryRows
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderRationalPrimeBridge
 
@@ -11,6 +12,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderRationalMeshPri
 
 open_ipra
 open LeanProofs.IPRA.Analysis
+open GaussianRationalGeometricGap (coarseGap)
 open LeanProofs.IPRA.Analysis.Products (fact)
 open CenteredGeometricPrimeMoment (harmonicSlope)
 open CharacterRootPhaseCutoffs (phasePrecisionFloor)
@@ -31,7 +33,7 @@ open PrimeRemainderRationalFold (normalizedSeries)
 open PrimeRemainderRationalMeshEntryRows (entry_rows_at_mesh)
 open PrimeRemainderRationalNegativeRate (literal_negative_rate_against_physical)
 open PrimeRemainderRationalPrimeBridge (prime_fold_against_finite)
-open PrimeRemainderRationalRateGap (coarseGap node_gap_against_physical)
+open PrimeRemainderRationalRateGap (node_gap_against_physical)
 open PrimeRemainderVariableFiniteEuler (observedMean)
 open PrimeRemainderVariableFiniteEulerName (realRootClock)
 open PrimeRemainderZerothGridSchedule (cutoffExponent horizonRatio)

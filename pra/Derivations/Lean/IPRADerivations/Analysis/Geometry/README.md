@@ -2,7 +2,15 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **29 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive analytic geometry estimates: disk names, Euclidean/Gaussian distances, geometric bounds, half-angles, and cubical Stokes estimates.
+This directory contains **35 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive analytic geometry estimates: disk names, Euclidean/Gaussian distances, geometric bounds, half-angles, and cubical Stokes estimates.
+
+[Geometric moments](GeometricBounds/GaussianGeometricMoments.lean) and
+[finite power series](GeometricBounds/GaussianNaturalPowerSeries.lean)
+give explicit finite sums. [Scaled gaps](GeometricBounds/GaussianRationalGeometricGap.lean)
+control [decay](GeometricBounds/GaussianGeometricPowerDecay.lean) and
+[comparison of powers](GeometricBounds/GaussianGeometricPowerComparison.lean).
+The [geometric quotient](GeometricBounds/GaussianGeometricSlope.lean)
+is compared directly with the number of terms.
 
 ## Subdirectories
 
@@ -10,7 +18,7 @@ This directory contains **29 Lean modules** (namespace `LeanProofs.IPRA.Analysis
 |---|---:|---|
 | `DiskNames/` | 3 | Regular names on complex disks. |
 | `Distances/` | 9 | Gaussian Euclidean distance names and bounds. |
-| `GeometricBounds/` | 9 | Elementary geometric inequalities and [finite geometric tails](GeometricBounds/RationalGeometricSuffixFactors.lean). |
+| `GeometricBounds/` | 15 | Elementary geometric inequalities and [finite geometric tails](GeometricBounds/RationalGeometricSuffixFactors.lean). |
 | `HalfAngles/` | 3 | Half-angle geometric estimates. |
 | `Stokes/` | 3 | Quantitative constructive cubical Stokes theorem estimates. |
 

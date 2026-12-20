@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Geometry.GeometricBounds.GaussianGeometricMoments
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderRationalMeshPrime
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderRationalObservedBound
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderRationalScaledPrime
@@ -13,6 +14,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderRationalScaledM
 
 open_ipra
 open LeanProofs.IPRA.Analysis
+open GaussianGeometricMoments (inverseMass inverse_mass_bound)
 open LeanProofs.IPRA.Analysis.Products (fact)
 open CenteredGeometricPrimeMoment (Data hData harmonicSlope)
 open CharacterRootPhaseCutoffs (phasePrecisionFloor)
@@ -29,7 +31,6 @@ open PrimeRemainderGeometricHinge (lastCutoff)
 open PrimeRemainderLegendreSampleReadback (twistPhaseClock)
 open PrimeRemainderObservedEntryFold (Observation active_cutoff_le_full)
 open PrimeRemainderRationalChargeAlignment (literal_inverse_mass_at_node)
-open PrimeRemainderRationalChargeComparison (inverseMass inverse_mass_bound)
 open PrimeRemainderRationalEntrySchedule
   (coarseFloor coarse_floor_payments entryError entryPrecision entry_precision_payment rootPrecision)
 open PrimeRemainderRationalMeshPrime (literal_mesh_prime_against_finite)

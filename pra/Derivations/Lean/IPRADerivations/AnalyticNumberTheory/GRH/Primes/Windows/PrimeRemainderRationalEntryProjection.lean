@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRadiusLowerBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderRationalEntryResidue
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RetainedCharacterCardinality
 
@@ -27,7 +28,7 @@ open PrimeRemainderHarmonicBound (twistedResidue)
 open PrimeRemainderLegendreSampleReadback (twistPhaseClock)
 open PrimeRemainderSignedLocalMean (meanFactor)
 open PrimeRemainderVariableFiniteEuler (entryWeight)
-open PrimeRemainderZerothPoleComparison (radius_reciprocal)
+open GaussianRationalLowerBounds (reciprocal_radius)
 open RetainedCharacterCardinality (augmented_count_eq_totient)
 open RetainedCharacterColumnCancellation (relativeColumnPrecision)
 
@@ -55,7 +56,7 @@ theorem residue_row_against_observed (q d p l K b m t s E : PTm n)
   have hH : Γ ⊢[PRAAx] le one H := Common.one_le_of_pos
     (LeanProofs.IPRA.AnalyticNumberTheory.Order.phi_pos (Common.pos_of_one_le hq))
   have factor : Γ ⊢[PRAAx] radiusPoint one (succ (count q)) ≐ meanFactor q :=
-    (radius_congr (.eqRefl one) (augmented_count_eq_totient q hq)).eqTrans (radius_reciprocal H one hH (le_refl one)).eqSymm
+    (radius_congr (.eqRefl one) (augmented_count_eq_totient q hq)).eqTrans (reciprocal_radius hH (le_refl one)).eqSymm
   have read : Γ ⊢[PRAAx] N ≐ qmul (meanFactor q) C := qmul_congr factor (.eqRefl C)
   have close : Γ ⊢[PRAAx] distanceBounded N B (twistCost+two) D :=
     normalized_signed_column_comparison q d p t s ht hq hd ho hc hp hr

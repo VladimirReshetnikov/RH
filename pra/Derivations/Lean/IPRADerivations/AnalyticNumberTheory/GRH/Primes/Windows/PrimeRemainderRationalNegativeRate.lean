@@ -1,5 +1,8 @@
+import IPRADerivations.Analysis.Geometry.GeometricBounds.GaussianGeometricPowerComparison
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRadiusBounds
+import IPRADerivations.Analysis.Geometry.GeometricBounds.GaussianRationalGeometricGap
 import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRadiusLowerBounds
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderRationalChargeAlignment
+import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderRationalRateGap
 import IPRADerivations.Analysis.Geometry.GeometricBounds.RationalGeometricSuffixFactors
 import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
 
@@ -13,101 +16,31 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderRationalNegativ
 
 open_ipra
 open LeanProofs.IPRA.Analysis
+open GaussianGeometricPowerComparison (growth_gap_against_exponent)
+open GaussianRationalGeometricGap
+  (coarseGap coarse_gap_distance coarse_gap_product coarse_gap_radius radius_chain)
+open GaussianRadiusBounds (unit_radius)
 open LeanProofs.IPRA.Analysis.Products (fact)
 open CenteredGeometricPrimeMoment (harmonicSlope)
 open GaussianDominantPairAlgebra
-  (radiusPoint radius_bounded radius_congr radius_multiply radius_power)
-open GaussianEulerIncompleteFactorialDenominator (radius_add_same radius_rescale)
+  (radiusPoint radius_bounded radius_congr radius_multiply)
+open GaussianNaturalFraction (radius_add_same radius_rescale)
 open GaussianNameArithmetic (product_distance sum_distance)
 open GaussianNameReciprocal (reciprocal_congr)
-open GaussianPolynomialDeterminantTerms (one_mul_canonical)
-open GaussianRationalCoefficientScaling (qmul_add)
-open GaussianRationalFiniteGeometric (geometricSum finite)
 open GaussianRationalHorner (ofGaussian_canonical qadd qmul)
-open GaussianRationalInvertibleNorm (qmul_roundtrip)
-open GaussianRationalLowerBounds (lower lower_congr radius_lower_one)
-open GaussianRationalMetric (bounded distanceBounded qsub qsub_canonical)
+open GaussianRationalLowerBounds (reciprocal_radius lower lower_congr radius_lower_one)
+open GaussianRationalDistanceOrder (distance_radius_mono_den)
+open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalQuotientPerturbation (quotient quotient_distance)
-open GaussianRationalReciprocal (bound_congr bounded_product_one_right power qone)
-open GaussianRationalRoundedPower (multiplication_difference)
+open GaussianRationalReciprocal (power qone)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qsub_congr)
-open GaussianRationalTravelScaling (inverse_radius)
-open GaussianReciprocalHorner (qmul_associative qmul_one_right)
-open GaussianReconstructionRoots (difference_chain)
-open PrimeRemainderRationalChargeMass (gap_readback)
-open PrimeRemainderRationalRateGap (coarseGap nodeGapCost node_gap_against_physical)
+open GaussianReciprocalHorner (qmul_one_right)
+open PrimeRemainderRationalRateGap (nodeGapCost node_gap_against_physical)
 open RationalGeometricSuffixFactors (gap_covers_common_mass)
-open PrimeRemainderZerothPoleComparison (radius_reciprocal)
 open SignedGammaExponentialRateStep (multiplier)
-open SignedGammaGeometricNormalization (geometric_sum_near_index)
 open SignedGammaRationalMeshBase (nodeDenominator nodeNumerator node_gap_budget node_ratio)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem unit_radius (P D : PTm n) (hD : Γ ⊢[PRAAx] le one D) (hle : Γ ⊢[PRAAx] le P D) :
-    Γ ⊢[PRAAx] bounded (radiusPoint P D) one one := by
-  ipra_radius_mono radius_bounded P D hD
-
-private theorem coarse_gap_radius (S U V : PTm n) (hV : Γ ⊢[PRAAx] le one V) (huv : Γ ⊢[PRAAx] le U V) :
-    Γ ⊢[PRAAx] coarseGap S (radiusPoint U V) ≐ radiusPoint (succ S*monus V U) V :=
-  (qmul_congr (.eqRefl _) (gap_readback U V hV huv)).eqTrans
-    ((radius_multiply (succ S) one (monus V U) V (le_refl one) hV).eqTrans
-      (radius_congr (.eqRefl _) (one_mul V)))
-
-private theorem coarse_gap_product (S z g : PTm n) (hz : Γ ⊢[PRAAx] GaussianRationalHorner.canonical z) :
-    Γ ⊢[PRAAx] coarseGap S (qmul z g) ≐ qadd (coarseGap S z) (qmul z (coarseGap S g)) := by
-  let C := radiusPoint (succ S) one
-  let gap := qsub qone g
-  have diff : Γ ⊢[PRAAx] qsub z (qmul z g) ≐ qmul z gap :=
-    (qsub_congr (qmul_one_right z hz).eqSymm (.eqRefl _)).eqTrans (multiplication_difference z qone g)
-  have split : Γ ⊢[PRAAx] qsub qone (qmul z g) ≐ qadd (qsub qone z) (qmul z gap) :=
-    (difference_chain qone z (qmul z g)).eqSymm.eqTrans (qadd_congr (.eqRefl _) diff)
-  exact (qmul_congr (.eqRefl C) split).eqTrans ((qmul_add _ _ _).eqTrans
-    (qadd_congr (.eqRefl _) (GaussianRationalPowerAlgebra.commute_nested C z gap)))
-
-private theorem gap_unit_distance (S z R : PTm n) (hS : Γ ⊢[PRAAx] le one S)
-    (hgap : Γ ⊢[PRAAx] bounded (coarseGap S z) R one) : Γ ⊢[PRAAx] distanceBounded z qone R S := by
-  let B := succ S
-  let g := qsub qone z
-  have hB : Γ ⊢[PRAAx] le one B := by ipra_pos
-  have shape : Γ ⊢[PRAAx] qmul (radiusPoint one B) (coarseGap S z) ≐ g :=
-    qmul_roundtrip (radiusPoint one B) (radiusPoint B one) g (inverse_radius B one hB (le_refl one))
-      (qsub_canonical _ _)
-  have d : Γ ⊢[PRAAx] distanceBounded qone z R B :=
-    bound_congr shape (one_mul R) (.eqRefl B)
-      (bounded_product_one_right hB (radius_bounded one B hB) hgap)
-  ipra_radius_mono d
-
-/-- The coarse-scaled gap of the original growth base power is its
-exponent, with an explicit error at the coarse grid denominator. -/
-theorem growth_gap_against_exponent (S A : PTm n) (hS : Γ ⊢[PRAAx] le one S) :
-    Γ ⊢[PRAAx] distanceBounded (coarseGap S (radiusPoint (pw S A) (pw (succ S) A)))
-      (radiusPoint A one) (A*A) S := by
-  let B := succ S
-  let v := radiusPoint S B
-  let g := power v A
-  let C := radiusPoint B one
-  have hB : Γ ⊢[PRAAx] le one B := by ipra_pos
-  have sub : Γ ⊢[PRAAx] qsub qone v ≐ radiusPoint one B :=
-    (gap_readback S B hB (le_succ_self S)).eqTrans
-      (radius_congr (Common.monus_of_eq (succ_eq_add_one S)) (.eqRefl _))
-  have near : Γ ⊢[PRAAx] distanceBounded v qone one B := by
-    ipra_dist_congr (bound_congr sub.eqSymm (.eqRefl one) (.eqRefl B) (radius_bounded one B hB) :
-      Γ ⊢[PRAAx] distanceBounded qone v one B)
-  have sum := geometric_sum_near_index v A one B hB (unit_radius S B hB (le_succ_self S)) near
-  have scaled : Γ ⊢[PRAAx] coarseGap S g ≐ geometricSum v A := by
-    let w := geometricSum v A
-    have inv : Γ ⊢[PRAAx] qmul C (qsub qone v) ≐ qone :=
-      (qmul_congr (.eqRefl C) sub).eqTrans (inverse_radius one B (le_refl one) hB)
-    have can : Γ ⊢[PRAAx] GaussianRationalHorner.canonical w :=
-      GaussianRationalFiniteSum.sum_canonical GaussianRationalFiniteGeometric.body A v
-    exact (qmul_congr (.eqRefl C) (finite v A).eqSymm).eqTrans
-      ((qmul_associative C (qsub qone v) w).eqSymm.eqTrans
-        ((qmul_congr inv (.eqRefl w)).eqTrans (one_mul_canonical w can)))
-  have atRatio : Γ ⊢[PRAAx] coarseGap S g ≐ coarseGap S (radiusPoint (pw S A) (pw B A)) :=
-    qmul_congr (.eqRefl C) (qsub_congr (.eqRefl qone) (radius_power S B A hB))
-  ipra_radius_mono sum
-  exact scaled.eqSymm.eqTrans atRatio
 
 private theorem factor_at_coarse_gaps (S U V X Y : PTm n)
     (hV : Γ ⊢[PRAAx] le one V) (hY : Γ ⊢[PRAAx] le one Y)
@@ -131,7 +64,7 @@ private theorem factor_at_coarse_gaps (S U V X Y : PTm n)
   have denom : Γ ⊢[PRAAx] coarseGap S (qmul z t) ≐ radiusPoint (B*H) (V*Y) :=
     (qmul_congr (.eqRefl C) (qsub_congr (.eqRefl qone) prod)).eqTrans
       (coarse_gap_radius S (U*X) (V*Y) hVY hle)
-  have inv := (reciprocal_congr denom).eqTrans (radius_reciprocal (B*H) (V*Y) (by ipra_pos) hVY)
+  have inv := (reciprocal_congr denom).eqTrans (reciprocal_radius (a := B*H) (by ipra_pos) hVY)
   have cancel := radius_rescale (G*Y) H (B*V) hH (by ipra_pos)
   exact (qmul_congr (coarse_gap_radius S U V hV (le_of_lt huv)) inv).eqTrans
     ((radius_multiply (B*G) V (V*Y) (B*H) hV (by ipra_pos)).eqTrans
@@ -140,9 +73,8 @@ private theorem factor_at_coarse_gaps (S U V X Y : PTm n)
 private theorem summed_rate_quotient (A m Q : PTm n)
     (hq : Γ ⊢[PRAAx] le one Q) (hm : Γ ⊢[PRAAx] le one (m+A*Q)) :
     Γ ⊢[PRAAx] quotient (radiusPoint m Q) (radiusPoint (m+A*Q) Q) ≐ radiusPoint m (m+A*Q) :=
-  (qmul_congr (.eqRefl _) (radius_reciprocal (m+A*Q) Q hm hq)).eqTrans
-    ((radius_multiply m Q Q (m+A*Q) hq hm).eqTrans
-      ((radius_congr (.eqRefl _) (mul_comm _ _)).eqTrans (radius_rescale m (m+A*Q) Q hm hq)))
+  (qmul_congr (.eqRefl _) (reciprocal_radius hm hq)).eqTrans
+    (radius_chain m Q (m+A*Q) hq hm)
 
 /-- The approximation cost for the negative rate from the two coarse
 scaled gaps and a bound on the physical numerator divided by Q. -/
@@ -173,7 +105,7 @@ theorem negative_rate_against_physical (S U V X Y A m Q C E F : PTm n)
   have hz : Γ ⊢[PRAAx] GaussianRationalHorner.canonical z := ofGaussian_canonical _ _ hV
   have leftCap : Γ ⊢[PRAAx] bounded left (E+C) one := by
     ipra_metric_chain [nearZ, cap] with [mul_le_mul_left E hS]
-  have nearOne := gap_unit_distance S z (E+C) hS leftCap
+  have nearOne := distance_radius_mono_den hS (le_succ_self S) (coarse_gap_distance S z (E+C) leftCap)
   have changeProd := product_distance g a z qone F (E+C) S one A hS nearG nearOne
     (unit_radius U V hV (le_of_lt huv)) (radius_bounded A one (le_refl one))
   have prod : Γ ⊢[PRAAx] distanceBounded (qmul z g) a (F+A*(E+C)) S := by

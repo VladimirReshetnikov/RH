@@ -1,3 +1,6 @@
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRadiusBounds
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
+import IPRADerivations.Analysis.Geometry.GeometricBounds.GaussianGeometricPowerDecay
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderRationalFold
 
 /-! On an occupied integer the terminal clipping pays its negative
@@ -11,7 +14,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderRationalTermina
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianCoefficientNameBounds (bounded_radius_mono unit unit_positive)
+open GaussianNaturalFraction (radius_scale_left)
+open GeometricPowerDecay (terminal_power_of_gap)
+open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianDominantPairAlgebra (radiusPoint radius_bounded radius_congr radius_multiply radius_power)
 open GaussianFastValueCut (distance_difference_same)
 open GaussianRationalDistanceOrder (distance_congr)
@@ -29,12 +34,11 @@ open PrimeRemainderGeometricHinge
   (arithmeticCoefficient crossing hingeBody packedPrimeHinge packed_horizon_at packedGrid prime_entry_at_boundary)
 open PrimeRemainderHarmonicBound (SmoothingData)
 open PrimeRemainderRationalColumnSuffix
-  (columnBoundary columnCoefficient columnDenominatorBase columnNumeratorBase large_base_positive
-    original_prime_clipped_on_common_mass small_base_le)
+  (columnBoundary columnCoefficient large_base_positive original_prime_clipped_on_common_mass small_base_le)
 open PrimeRemainderRationalFold (entryValue)
 open PrimeRemainderRationalHinge (originalHinge reweight)
 open RationalGeometricSuffixFactors (negative_suffix_factor_bounded)
-open PrimeRemainderRationalTerminal (columnEntry terminal_power_of_gap)
+open PrimeRemainderRationalTerminal (columnEntry)
 open SignedGammaWindowSelection (Grid)
 open SignedGammaWindowSelection.Grid (scalarAt)
 
@@ -49,15 +53,13 @@ private theorem terminal_factorization (u v P A c t N : PTm n)
   let T := power (radiusPoint u v) N
   let W := power (radiusPoint P A) N
   have coef : Γ ⊢[PRAAx] qmul a b ≐ radiusPoint (c*t) one :=
-    (radius_multiply c one t one (le_refl one) (le_refl one)).eqTrans
-      (radius_congr (.eqRefl _) (one_mul one))
+    radius_scale_left c t one (le_refl one)
   have rate : Γ ⊢[PRAAx] power (radiusPoint (u*P) (v*A)) N ≐ qmul T W :=
     (congrAp2 powerF (.eqRefl N) (radius_multiply u v P A hV hA).eqSymm).eqTrans
       (power_product (radiusPoint u v) (radiusPoint P A) N)
   have rest : Γ ⊢[PRAAx] qmul b W ≐ radiusPoint (t*pw P N) (pw A N) :=
     (qmul_congr (.eqRefl b) (radius_power P A N hA)).eqTrans
-      ((radius_multiply t one (pw P N) (pw A N) (le_refl one) (pw_one_le hA N)).eqTrans
-        (radius_congr (.eqRefl _) (one_mul _)))
+      (radius_scale_left t (pw P N) (pw A N) (pw_one_le hA N))
   exact (qmul_congr coef.eqSymm rate).eqTrans
     ((qmul_associative a b (qmul T W)).eqTrans (qmul_congr (.eqRefl a)
       ((qmul_congr (.eqRefl b) (qmul_commutative T W)).eqTrans
@@ -72,9 +74,7 @@ private theorem terminal_bound (u v P A c t B N r : PTm n)
   let D := pw A N
   let hU := unit_positive (Γ := Γ) r
   have hD := pw_one_le hA N
-  have factor : Γ ⊢[PRAAx] bounded (radiusPoint M D) one one :=
-    bounded_radius_mono _ _ _ _ _ hD (le_refl one)
-      (le_congr (Common.mul_one_right M).eqSymm (one_mul D).eqSymm inside) (radius_bounded M D hD)
+  have factor := GaussianRadiusBounds.unit_radius M D hD inside
   have powerBound := terminal_power_of_gap u v B N r hV hB huv gap hN
   have weighted := bounded_product_one_left hU (radius_bounded c one (le_refl one))
     (bounded_product_one_left hU factor powerBound)

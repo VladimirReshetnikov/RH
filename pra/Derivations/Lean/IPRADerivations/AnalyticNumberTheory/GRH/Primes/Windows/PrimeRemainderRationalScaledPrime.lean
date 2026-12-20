@@ -1,3 +1,5 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
+import IPRADerivations.Analysis.Geometry.GeometricBounds.GaussianGeometricMoments
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderRationalModelComposition
 
 /-! Independently pay the variable Euler observation and the coarse
@@ -10,6 +12,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderRationalScaledP
 
 open_ipra
 open LeanProofs.IPRA.Analysis
+open GaussianGeometricMoments (inverseMass)
 open LeanProofs.IPRA.Analysis.Products (fact)
 open CenteredGeometricPrimeMoment (Data hData)
 open CenteredGeometricPrimeModel (primeComponent prime_component_on_common_mass)
@@ -23,12 +26,11 @@ open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalRoundedPower (distance_mul_left_one)
 open GaussianRationalSyntheticDivision (qmul_congr)
-open GaussianRationalTravelScaling (inverse_radius)
+open GaussianNaturalFraction (radius_reciprocal)
 open GaussianReciprocalHorner (qmul_associative)
 open GaussianRootAdequacySchedule (binary_power_budget)
 open GaussianRootSchedule (binaryLength)
 open PrimeRemainderGeometricHinge (lastCutoff)
-open PrimeRemainderRationalChargeComparison (inverseMass)
 open PrimeRemainderRationalFold (normalizedSeries)
 open PrimeRemainderRationalModelComposition (scaledPrime)
 open SignedGammaWindowSelection.Grid (scalarAt)
@@ -54,7 +56,7 @@ private theorem exact_scale (data : Data) (U V : PTm 1) (x : PTm n)
   let Q := primeComponent data x z
   have hg := Common.one_le_monus_of_lt u v huv
   have eq := prime_component_on_common_mass (Γ := Γ) data U V x
-  have inv := inverse_radius g v hg hv
+  have inv := radius_reciprocal g v hg hv
   have exactInverse := qmul_roundtrip a b Q inv (qmul_canonical _ _)
   exact (qmul_congr (.eqRefl _) eq.eqSymm).eqTrans
     ((qmul_associative w a (qmul b Q)).eqTrans (qmul_congr (.eqRefl w) exactInverse))

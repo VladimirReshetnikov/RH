@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Geometry.GeometricBounds.GaussianRationalGeometricGap
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderRationalActiveFoldTerminal
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderRationalEntryCaps
 
@@ -11,6 +12,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderRationalActiveM
 
 open_ipra
 open LeanProofs.IPRA.Analysis
+open GaussianRationalGeometricGap (coarseGap)
 open LeanProofs.IPRA.Analysis.Products (fact)
 open CharacterRootPhaseCutoffs (phasePrecisionFloor subst_phasePrecisionFloor)
 open GaussianCoefficientNameBounds (unit)
@@ -40,7 +42,6 @@ open PrimeRemainderRationalEntryCaps (observed_weight_cap original_entry_caps)
 open PrimeRemainderRationalEntryRoot (entry_against_sampled_weight sampledEntry)
 open PrimeRemainderRationalFold (entryValue subst_entryValue)
 open PrimeRemainderRationalHinge (originalHinge)
-open PrimeRemainderRationalRateGap (coarseGap)
 open PrimeRemainderSignedLocalMean (meanFactor)
 open PrimeRemainderVariableFiniteEuler (entryWeight subst_entryWeight)
 open PrimeRemainderEulerWeightReadback (natural_congr)

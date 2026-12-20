@@ -1,3 +1,5 @@
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRadiusBounds
+import IPRADerivations.Analysis.Exponential.Polynomials.GaussianRationalPolynomialExponential
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.CenteredGeometricPrimeModel
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.EulerProduct
 import IPRADerivations.AnalyticNumberTheory.Riemann.PrimeCriteria.PowerResidue
@@ -14,6 +16,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CenteredGeometricPrimeModelGu
 
 open_ipra
 open LeanProofs.IPRA.Analysis
+open GaussianRadiusBounds (unit_radius)
 open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.AnalyticNumberTheory.EulerProduct (phi_one)
 open LeanProofs.IPRA.AnalyticNumberTheory.PowerResidue (gcd_one_left)
@@ -21,8 +24,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Totient (inst2_tot phi totBody)
 open CenteredGeometricPrimeModel (amplitudeScale normalizedModel original_model_normalized sourceDenominator)
 open CenteredGeometricPrimeMoment (Data common momentScale)
 open CenteredGeometricPrimeSource (sourceNeg sourcePos)
-open GammaEulerMesh (factorial_positive)
-open GaussianCoefficientNameBounds (bounded_radius_mono)
+open GaussianRationalPolynomialExponential (factorial_positive)
 open GaussianDominantPairAlgebra (radiusPoint radius_bounded radius_congr radius_multiply)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalHorner (qmul)
@@ -109,15 +111,11 @@ theorem scaled_normalizer_fractional_bound (data : Data) (x : PTm n)
 private theorem le_product_right (u v : PTm n) (hv : Γ ⊢[PRAAx] le one v) : Γ ⊢[PRAAx] le u (u*v) :=
   by ipra_le!
 
-private theorem unit_radius_of_le (u v : PTm n) (hv : Γ ⊢[PRAAx] le one v) (huv : Γ ⊢[PRAAx] le u v) :
-    Γ ⊢[PRAAx] bounded (radiusPoint u v) one one :=
-  bounded_radius_mono _ _ _ _ _ hv (le_refl one) (by ipra_le!) (radius_bounded u v hv)
-
 /-- The original coarse grid floor can pay the outer scale by itself. -/
 theorem physical_scale_unit (data : Data) (x : PTm n)
     (hfloor : Γ ⊢[PRAAx] le (pw (scalarAt data.grid.scale x) (num 3)) (succ (scalarAt data.grid.denominator x))) :
     Γ ⊢[PRAAx] bounded (physicalScale data x) one one :=
-  unit_radius_of_le _ _ (by ipra_pos) hfloor
+  unit_radius _ _ (by ipra_pos) hfloor
 
 /-- The complete model scale is in the unit disk if the coarse floor
 already pays the outer scale. -/
@@ -128,7 +126,7 @@ theorem scaled_normalizer_unit_of_grid (data : Data) (x : PTm n)
     (hfloor : Γ ⊢[PRAAx] le (pw (scalarAt data.grid.scale x) (num 3)) (succ (scalarAt data.grid.denominator x))) :
     Γ ⊢[PRAAx] bounded (scaledNormalizer data x) one one := by
   ipra_rcases model_denominators_positive data x ha hS hq as ⟨hAmp, _, _, hD⟩
-  exact unit_radius_of_le _ _ (scaled_denominator_positive data x ha hS hq)
+  exact unit_radius _ _ (scaled_denominator_positive data x ha hS hq)
     (le_trans hfloor (le_product_right _ _ (by ipra_pos)))
 
 /-- The original moment order can instead pay the cubic numerator from
@@ -144,7 +142,7 @@ theorem scaled_normalizer_unit_of_order (data : Data) (x : PTm n)
     le_trans (pw_le_pw_exp ha hK) (le_product_right _ _ (by ipra_pos))
   have hA : Γ ⊢[PRAAx] le (pw (scalarAt data.grid.scale x) (num 3)) (amplitudeScale data x) :=
     le_trans hP (le_product_right _ _ (by ipra_pos using [weightDenominator]))
-  exact unit_radius_of_le _ _ (scaled_denominator_positive data x ha hS hq)
+  exact unit_radius _ _ (scaled_denominator_positive data x ha hS hq)
     (le_trans hA (le_trans (le_product_right _ _ hD) (by ipra_le! using [scaledDenominator])))
 
 /-- Multiplying the literal signed model by its exact normalization

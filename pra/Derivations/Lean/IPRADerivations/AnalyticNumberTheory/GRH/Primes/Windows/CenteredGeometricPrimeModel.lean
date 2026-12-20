@@ -1,3 +1,6 @@
+import IPRADerivations.Analysis.Geometry.GeometricBounds.GaussianNaturalPowerSeries
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
+import IPRADerivations.Analysis.Exponential.Polynomials.GaussianRationalPolynomialExponential
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.CenteredGeometricPrimeSource
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderRationalFold
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.SignedGammaGeometricRowPayment
@@ -14,13 +17,14 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CenteredGeometricPrimeModel
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
 open LeanProofs.IPRA.Analysis
+open GaussianNaturalPowerSeries (powerSeries power_series_add power_series_coefficients_congr)
 open LeanProofs.IPRA.Analysis.Products (fact)
 open CenteredGeometricPrimeMoment (Data common hData momentScale)
 open CenteredGeometricPrimeSource (primeBody sourceNeg sourcePos source_neg_at source_pos_at)
-open GammaEulerMesh (factorial_positive)
+open GaussianRationalPolynomialExponential (factorial_positive)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianDominantPairAlgebra (radiusPoint radius_bounded radius_congr radius_multiply)
-open GaussianEulerIncompleteFactorialDenominator (radius_rescale)
+open GaussianNaturalFraction (radius_rescale)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalFiniteSum (sum)
 open GaussianRationalHorner (positive_product qadd qmul)
@@ -32,8 +36,7 @@ open GaussianReciprocalHorner (qmul_associative)
 open PrimeRemainderGeometricHinge (lastCutoff primeHinge)
 open PrimeRemainderRationalFold (entryBody largeBaseAt normalizedSeries original_prime_series_terminal_error terminalCostBody)
 open SignedGammaGeometricAmplitudeBound (weightDenominator)
-open SignedGammaGeometricPowerSeries
-  (nodeScale powerSeries power_series_add power_series_coefficients_congr power_series_scale scaledColumn)
+open SignedGammaGeometricPowerSeries (nodeScale power_series_scale scaledColumn)
 open SignedGammaGeometricRowPayment (modelValue)
 open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 open TerminalGainPrice (at_variable)

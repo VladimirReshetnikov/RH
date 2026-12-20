@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderHarmonicEntryReadback
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderWindowRowCutoff
 import IPRADerivations.Analysis.Series.Harmonic.RationalHarmonicIntervalVariation
@@ -18,7 +19,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S)
 open CenteredGeometricPrimeMoment (harmonicSlope)
 open GammaEulerMesh (factorial_positive)
 open GaussianDominantPairAlgebra (radiusPoint radius_congr)
-open GaussianEulerIncompleteFactorialDenominator (scaled_radius)
+open GaussianNaturalFraction (scaled_radius)
 open GaussianEulerWeightedHalfDecay (radius_embedding)
 open GaussianHarmonicIntervalPower (finite_power interval_self_zero interval_index_congr)
 open GaussianNameArithmetic (sum_distance)

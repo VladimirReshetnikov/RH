@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Geometry.GeometricBounds.GaussianGeometricPowerDecay
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.Taylor.QuarticTaylorBudgets
 
 /-!
@@ -49,18 +50,7 @@ theorem radius_numerators (J : PTm n) :
     (eq_add_of_le hV).eqTrans (by ipra_lc [b, outerNumerator, innerNumerator, V])
   exact .andI (by ipra_pos) (.andI (by ipra_le! with [he]) he)
 
-private theorem block_half (p v : PTm n) (hv : Γ ⊢[PRAAx] le (succ p) v) :
-    Γ ⊢[PRAAx] le (two*pw p v) (pw (succ p) v) := by
-  let b := succ p
-  let r := monus v b
-  have e : Γ ⊢[PRAAx] v ≐ b + r := eq_add_of_le hv
-  ipra_rw [congrAp2 powF e (.eqRefl p), congrAp2 powF e (.eqRefl b), pw_add p b r, pw_add b b r]
-  ipra_le! with [AnalyticNumberTheory.PhiLower.le_mul_mono (pw_bernoulli_half p) (pw_le_pw r (le_succ_self p))]
-
-theorem block_power (p v t : PTm n) (hv : Γ ⊢[PRAAx] le (succ p) v) :
-    Γ ⊢[PRAAx] le (pw two t*pw p (v*t)) (pw (succ p) (v*t)) :=
-  le_congr ((pw_mul_bases two (pw p v) t).eqTrans (congrMul (.eqRefl _) (pw_pow p v t)))
-    (pw_pow (succ p) v t) (pw_le_pw t (block_half p v hv))
+export LeanProofs.IPRA.Analysis.GeometricPowerDecay (block_power)
 
 /-- The literal term count pays the geometric remainder of a polynomial
 with outer-disk coefficient cap given by the report magnitude. -/

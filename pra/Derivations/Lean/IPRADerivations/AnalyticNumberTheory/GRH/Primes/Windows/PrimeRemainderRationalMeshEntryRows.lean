@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Geometry.GeometricBounds.GaussianRationalGeometricGap
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderRationalMeshEntryTransport
 import IPRADerivations.Core.BinderTactics
 
@@ -11,6 +12,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderRationalMeshEnt
 
 open_ipra
 open LeanProofs.IPRA.Analysis
+open GaussianRationalGeometricGap (coarseGap)
 open CharacterRootPhaseCutoffs (phasePrecisionFloor subst_phasePrecisionFloor)
 open GaussianCoefficientNameBounds (unit subst_unit)
 open GaussianDominantPairAlgebra (radiusPoint subst_radiusPoint)
@@ -27,7 +29,7 @@ open PrimeRemainderRationalActiveMeshEntry (terminal_free_entry_on_mesh)
 open PrimeRemainderRationalMeshEntryTransport
   (shift_coarseEntryPrice shift_node_gap shift_twist_phase shift_observed_input shift_entry_error)
 open PrimeRemainderRationalEntrySchedule (coarseEntryPrice entryError rootPrice)
-open PrimeRemainderRationalRateGap (coarseGap nodeGapCost)
+open PrimeRemainderRationalRateGap (nodeGapCost)
 open RetainedCharacterColumnCancellation (relativeColumnPrecision subst_relativeColumnPrecision)
 open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 

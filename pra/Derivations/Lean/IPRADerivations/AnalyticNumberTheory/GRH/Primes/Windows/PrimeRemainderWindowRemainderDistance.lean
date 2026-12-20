@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderWindowIntegerSmoothing
 import IPRADerivations.Core.OrderTactics
 import IPRADerivations.Analysis.RationalArithmetic.Distances.GaussianFractionDistance
@@ -22,7 +23,7 @@ open CenteredGeometricPrimeMoment (Data common hData harmonicSlope)
 open CenteredGeometricPrimeSource (sourceNeg sourcePos source_neg_at source_pos_at)
 open GaussianCoefficientNameBounds (bounded_radius_mono)
 open GaussianDominantPairAlgebra (radiusPoint radius_bounded radius_congr radius_multiply)
-open GaussianEulerIncompleteFactorialDenominator (radius_add_same radius_rescale)
+open GaussianNaturalFraction (radius_add_same radius_rescale)
 open GaussianFastValueCut (distance_difference)
 open GaussianNameArithmetic (sum_distance)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)

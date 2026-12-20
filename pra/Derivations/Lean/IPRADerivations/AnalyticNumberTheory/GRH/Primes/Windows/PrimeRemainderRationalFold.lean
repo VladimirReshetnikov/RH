@@ -1,3 +1,6 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.SignedGammaSignedSampleJet
+import IPRADerivations.Analysis.Integration.RiemannSums.GaussianRationalRiemannRefinement
+import IPRADerivations.Analysis.Geometry.GeometricBounds.GaussianNaturalPowerSeries
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderRationalTerminal
 import IPRADerivations.Core.BinderTactics
 
@@ -11,6 +14,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderRationalFold
 
 open_ipra
 open LeanProofs.IPRA.Analysis
+open GaussianNaturalPowerSeries (powerSeries)
 open GaussianCommonDenominatorSum (radiusBody radiusData radius_body_at radius_sum subst_radiusData)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianDominantPairAlgebra (radiusPoint radius_congr radius_multiply subst_radiusPoint)
@@ -29,7 +33,6 @@ open PrimeRemainderRationalColumnSuffix
 open PrimeRemainderRationalHinge (originalHinge power_series_hinge reweight unweightedRows)
 open PrimeRemainderRationalTerminal (columnEntry original_prime_clipped_terminal_error)
 open SignedGammaGeometricAmplitudeBound (sourceBound subst_sourceBound)
-open SignedGammaGeometricPowerSeries (powerSeries)
 open SignedGammaSignedSampleJet (source_bound_from_sum)
 open SignedGammaWindowSelection (Grid)
 open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)

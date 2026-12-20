@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Geometry.GeometricBounds.GaussianNaturalPowerSeries
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.SignedGammaGeometricPowerSeries
 import IPRADerivations.Analysis.Polynomials.RootFinding.Adequacy.GaussianRootAdequacySchedule
 import IPRADerivations.Core.BinderTactics
@@ -11,6 +12,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SignedGammaGeometricRowPaymen
 
 open_ipra
 open LeanProofs.IPRA.Analysis
+open GaussianNaturalPowerSeries (powerSeries)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianPolynomialForwardDifferenceGridError (rowBound)
@@ -19,7 +21,7 @@ open GaussianRationalHorner (qmul)
 open GaussianRationalMetric (bounded distanceBounded qsub)
 open GaussianRootSchedule (binaryLength)
 open SignedGammaGeometricAmplitudeBound (sourceBound weightDenominator)
-open SignedGammaGeometricPowerSeries (nodeBase nodeScale powerSeries signed_node_distance)
+open SignedGammaGeometricPowerSeries (nodeBase nodeScale signed_node_distance)
 open SignedGammaGeometricWeights (geometricGrid)
 open SignedGammaLiteralMomentReadback (amplitudeBody)
 open SignedGammaSignedSampleJet (signedSamples)

@@ -1,8 +1,10 @@
+import IPRADerivations.Analysis.Geometry.GeometricBounds.GaussianNaturalPowerSeries
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.SignedGammaExponentialRateStep
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.SignedGammaGeometricPowerSeries
 import IPRADerivations.Analysis.Geometry.GeometricBounds.RationalGeometricSuffixFactors
 import IPRADerivations.Analysis.Exponential.PositiveAxis.FiniteEstimates.GaussianPositiveExponentialProduct
-import IPRADerivations.Analysis.RationalArithmetic.Directions.GaussianRationalTravelScaling
+import IPRADerivations.Analysis.Names.Arithmetic.GaussianNameReciprocal
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRadiusLowerBounds
 import IPRADerivations.Core.LogicTactics
 import IPRADerivations.Core.OrderTactics
 import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
@@ -18,28 +20,24 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SignedGammaRationalMeshBase
 
 open_ipra
 open LeanProofs.IPRA.Analysis
+open GaussianNaturalPowerSeries (geometricNumerator powerSeries signed_series_at_ratio)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open GaussianDominantPairAlgebra
-  (radiusPoint radiusNumerator radius_congr radius_multiply radius_numerator_norm radius_power radius_represents)
+  (radiusPoint radius_congr radius_multiply radius_numerator_norm radius_power radius_represents)
 open GaussianPositiveExponentialProduct (positive_scalar_sum)
 open GaussianPositiveExponentialTermBound (actual_positive_fraction original_monomial_lower)
-open GaussianPositiveRealArithmetic (natural_representation)
-open GaussianRationalHorner (canonical_unique ofGaussian_canonical positive_product qmul represents_congr)
-open GaussianRationalInvertibleNorm (qmul_roundtrip)
-open GaussianRationalLowerBounds (lower lower_to_cleared lower_congr reciprocal_identity_of_lower)
-open GaussianRationalPowerAlgebra (qmul_commutative)
+open GaussianPositiveRealArithmetic (positive_as_radius)
+open GaussianRationalHorner (positive_product qmul)
+open GaussianRationalLowerBounds (lower lower_to_cleared lower_congr reciprocal_radius)
 open GaussianRationalMetric (distanceBounded qsub)
 open GaussianRationalPolynomialExponential (scalarBody scalarSum)
-open GaussianRationalReciprocal (power powerF qone reciprocal_canonical)
+open GaussianRationalReciprocal (power powerF)
 open GaussianRationalSyntheticDivision (qmul_congr qsub_congr)
-open GaussianRationalTravelScaling (inverse_radius)
-open GaussianReciprocalHorner (qmul_one_right)
+open GaussianNameReciprocal (reciprocal_congr)
 open RationalGeometricSuffixFactors (combined_gap gap_covers_common_mass negative_suffix_factor_distance)
-open RationalGaussianEmbedding (axis_roundtrip embed_from_representation)
 open RationalSupMetric (denominatorOf)
 open SignedGammaExponentialRateStep (input multiplier)
-open SignedGammaGeometricPowerSeries
-  (geometricNumerator nodeBase nodeScale powerSeries signed_node_as_power_series signed_series_at_ratio)
+open SignedGammaGeometricPowerSeries (nodeBase nodeScale signed_node_as_power_series)
 open SignedGammaGeometricWeights (geometricGrid)
 open SignedGammaLiteralMomentReadback (amplitudeBody)
 open SignedGammaSignedSampleJet (signedSamples)
@@ -63,32 +61,18 @@ theorem multiplier_ratio (A F Q K : PTm n)
   intro P D
   let x := input A F Q
   let y := scalarSum x K
-  let u := multiplier A F Q K
-  let v := radiusPoint P D
   have hP : Γ ⊢[PRAAx] le one P := RationalArgmin.denominator_positive _
   have hFQ : Γ ⊢[PRAAx] le one (F*Q) := positive_product F Q hF hQ
   have hy := positive_scalar_sum x K (actual_positive_fraction A (F*Q) hFQ)
   have canonical := GaussianRationalFiniteSum.sum_canonical (Γ := Γ) scalarBody (succ K) x
-  have read := (GaussianTranslatedNonconstant.recode_eq y canonical).eqSymm.eqTrans (axis_roundtrip y hy.andE₁)
-  have rep : Γ ⊢[PRAAx] GaussianRationalHorner.represents y (radiusNumerator D) P :=
-    represents_congr read.eqSymm (GaussianRootAlgebra.equal_refl _) (.eqRefl _)
-      (embed_from_representation _ _ _ (natural_representation (fstT y) hy.andE₂))
+  have shape : Γ ⊢[PRAAx] y ≐ radiusPoint D P := positive_as_radius y canonical hy
   have floor : Γ ⊢[PRAAx] lower y one one :=
     lower_congr (.eqRefl _) (pw_zero A) ((congrMul (fact_zero zero) (pw_zero (F*Q))).eqTrans (one_mul one))
       (original_monomial_lower A (F*Q) zero K hFQ (zero_le K))
-  have clear := lower_to_cleared y (radiusNumerator D) P one one hP (le_refl one) rep floor
+  have clear := lower_to_cleared _ _ P one one hP (le_refl one) (radius_represents D P hP)
+    (lower_congr shape (.eqRefl _) (.eqRefl _) floor)
   have order : Γ ⊢[PRAAx] le P D := nat_sqrt_mono (by ipra_le! with [clear, radius_numerator_norm D])
-  have hD := le_trans hP order
-  have shape : Γ ⊢[PRAAx] y ≐ radiusPoint D P :=
-    canonical_unique _ _ _ P canonical (ofGaussian_canonical _ _ hP) hP rep (radius_represents D P hP)
-  have inverse : Γ ⊢[PRAAx] qmul y u ≐ qone :=
-    reciprocal_identity_of_lower y one one (le_refl one) (le_refl one) floor
-  have switched : Γ ⊢[PRAAx] qmul v y ≐ qone :=
-    (qmul_congr (.eqRefl v) shape).eqTrans (inverse_radius D P hD hP)
-  have ratio : Γ ⊢[PRAAx] u ≐ v :=
-    (qmul_one_right u (reciprocal_canonical y)).eqSymm.eqTrans
-      ((qmul_congr (.eqRefl u) ((qmul_commutative y v).eqTrans switched).eqSymm).eqTrans
-        (qmul_roundtrip u y v ((qmul_commutative u y).eqTrans inverse) (ofGaussian_canonical _ _ hD)))
+  have ratio := (reciprocal_congr shape).eqTrans (reciprocal_radius (le_trans hP order) hP)
   exact .andI hP (.andI order ratio)
 
 def nodeNumerator (B A F Q K i : PTm n) : PTm n := B*pw (multiplierNumerator A F Q K) i

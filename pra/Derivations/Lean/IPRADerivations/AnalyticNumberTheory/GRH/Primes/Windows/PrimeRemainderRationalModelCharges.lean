@@ -1,3 +1,6 @@
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRadiusLowerBounds
+import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderRationalChargeComparison
+import IPRADerivations.Analysis.Geometry.GeometricBounds.GaussianGeometricMoments
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderRationalModelComposition
 
 /-! Compare the actual normalized physical center and harmonic pole
@@ -10,6 +13,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderRationalModelCh
 
 open_ipra
 open LeanProofs.IPRA.Analysis
+open GaussianGeometricMoments (center_terminal_error inverseMass linearSum)
 open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
 open CenteredGeometricPrimeMoment (Data harmonicSlope)
@@ -25,12 +29,11 @@ open GaussianRationalPowerAlgebra (commute_nested)
 open GaussianRationalRoundedPower (multiply_distance_bound)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianReciprocalHorner (qmul_associative)
-open PrimeRemainderRationalChargeComparison (center_terminal_error harmonic_infinite_error harmonic_terminal_error inverseMass)
-open PrimeRemainderRationalChargeMass (linearSum)
+open PrimeRemainderRationalChargeComparison (harmonic_infinite_error harmonic_terminal_error)
 open PrimeRemainderRationalModelComposition (scaledCenter scaledHarmonic)
 open PrimeRemainderSignedLocalMean (meanFactor mean_factor_bound)
 open PrimeRemainderZerothCenteredReadback (centerSample slopeSample)
-open PrimeRemainderZerothPoleComparison (radius_reciprocal)
+open GaussianRationalLowerBounds (reciprocal_radius)
 open SignedGammaWindowSelection.Grid (scalarAt)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -83,7 +86,7 @@ theorem scaled_harmonic_readback (data : Data) (x z M : PTm n)
   have hP : Γ ⊢[PRAAx] le one P := Common.one_le_of_pos
     (LeanProofs.IPRA.AnalyticNumberTheory.Order.phi_pos (Common.pos_of_one_le hq))
   have hF : Γ ⊢[PRAAx] le one F := factorial_positive _
-  have factor : Γ ⊢[PRAAx] S ≐ radiusPoint one P := radius_reciprocal P one hP (le_refl one)
+  have factor : Γ ⊢[PRAAx] S ≐ radiusPoint one P := reciprocal_radius hP (le_refl one)
   have slope : Γ ⊢[PRAAx] slopeSample data x ≐ qmul S H :=
     (radius_congr hs (.eqRefl (P*F))).eqTrans
       (((qmul_congr factor (.eqRefl H)).eqTrans ((radius_multiply one P Z F hP hF).eqTrans

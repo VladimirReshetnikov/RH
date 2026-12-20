@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Geometry.GeometricBounds.GaussianGeometricMoments
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.CenteredGeometricPrimeLiteralChart
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderMeshChargePayment
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderRationalChargeAlignment
@@ -14,6 +15,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CenteredGeometricPrimeMeshCha
 
 open_ipra
 open LeanProofs.IPRA.Analysis
+open GaussianGeometricMoments (inverseMass inverse_mass_bound)
 open LeanProofs.IPRA.Analysis.Products (fact)
 open CenteredGeometricPrimeMoment (Data harmonicSlope withHarmonicSlope)
 open CenteredGeometricPrimeSource (sourcePos sourceNeg)
@@ -32,7 +34,6 @@ open PrimeRemainderLocalMeshOperands (meshBase meshIncrement)
 open PrimeRemainderMeshChargePayment (chargeTarget chargeFloor inverseError coarse_payments terminal_payments)
 open PrimeRemainderNamedMeshClock (clock)
 open PrimeRemainderRationalChargeAlignment (literal_inverse_mass_at_node)
-open PrimeRemainderRationalChargeComparison (inverseMass inverse_mass_bound)
 open PrimeRemainderRationalModelCharges (scaled_center_against_named scaled_harmonic_against_pole)
 open PrimeRemainderRationalModelComposition (scaledCenter scaledHarmonic)
 open PrimeRemainderRationalPhysicalEntryFold (physicalNumerator physicalDenominator)

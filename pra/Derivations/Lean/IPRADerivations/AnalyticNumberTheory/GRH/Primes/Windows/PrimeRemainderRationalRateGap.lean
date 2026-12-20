@@ -1,6 +1,10 @@
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRadiusLowerBounds
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRadiusBounds
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
+import IPRADerivations.Analysis.Geometry.GeometricBounds.GaussianGeometricSlope
+import IPRADerivations.Analysis.Geometry.GeometricBounds.GaussianRationalGeometricGap
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.SignedGammaRationalMeshBase
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.SignedGammaGeometricNormalization
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderZerothPoleComparison
+import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderZerothChargeBounds
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianDeterminantSignTransport
 
 /-! Compare the actual reciprocal exponential gap to the cubic rate
@@ -13,35 +17,33 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderRationalRateGap
 
 open_ipra
 open LeanProofs.IPRA.Analysis
+open GaussianGeometricSlope (geometric_sum_near_index)
+open GaussianRationalGeometricGap (coarseGap coarse_gap_factor radius_chain)
 open LeanProofs.IPRA.Analysis.Products (fact)
 open CenteredGeometricPrimeMoment (harmonicSlope harmonic_slope_bounds)
 open GaussianDeterminantSignTransport (negative_involution)
-open GaussianDominantPairAlgebra (radiusPoint radius_bounded radius_congr radius_multiply)
-open GaussianCoefficientNameBounds (bounded_radius_mono)
-open GaussianEulerIncompleteFactorialDenominator (radius_add_same radius_rescale)
+open GaussianDominantPairAlgebra (radiusPoint radius_bounded radius_congr)
+open GaussianRadiusBounds (radius_cross unit_radius)
+open GaussianNaturalFraction (radius_scale_left diagonal_point radius_add_same radius_rescale)
 open GaussianNameArithmetic (product_distance sum_distance)
 open GaussianInverseBinomialRows (negative_product)
 open GaussianNamedDifference (negative_distance)
 open GaussianNameReciprocal (reciprocal_congr)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_radius_mono_den distance_triangle_same norm_from_distance_same)
-open GaussianRationalCoefficientScaling (qmul_add)
-open GaussianRationalFiniteGeometric (finite geometricSum)
+open GaussianRationalFiniteGeometric (geometricSum)
 open GaussianRationalHorner (ofGaussian_canonical positive_product qadd qmul)
 open GaussianRationalMetric (bounded distanceBounded qnegative qsub)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalPowerDifference (distance_refl_zero)
 open GaussianRationalPolynomialExponential (scalarSum)
-open GaussianRationalReciprocal (bound_congr power qone reciprocal)
-open GaussianRationalRoundedPower (distance_mul_left_one multiplication_difference)
+open GaussianRationalReciprocal (power qone reciprocal)
+open GaussianRationalRoundedPower (distance_mul_left_one)
 open GaussianRationalQuotientPerturbation (quotient)
-open GaussianRationalSyntheticDivision (qadd_congr qadd_sub_cancel qmul_congr reverse_difference qsub_congr)
-open GaussianRationalTravelScaling (diagonal_point inverse_radius)
-open GaussianReciprocalHorner (qmul_associative qmul_one_right)
-open GaussianReconstructionRoots (difference_chain)
+open GaussianRationalSyntheticDivision (qadd_congr qmul_congr reverse_difference)
+open GaussianReciprocalHorner (qmul_associative)
 open PrimeRemainderZerothChargeBounds (harmonic_slope_payment)
-open PrimeRemainderZerothPoleComparison (radius_reciprocal)
+open GaussianRationalLowerBounds (reciprocal_radius)
 open SignedGammaExponentialRateStep (input multiplier multiplier_step)
-open SignedGammaGeometricNormalization (geometric_sum_near_index)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -84,7 +86,7 @@ theorem multiplier_gap_against_cube (a S Q M L K : PTm n)
     multiplier_step (S*Z) F D A K hF hD slope small hK
   have eq : Γ ⊢[PRAAx] v ≐ u := scaled_multiplier Z F S Q K hF hS hQ
   have inverse : Γ ⊢[PRAAx] reciprocal (radiusPoint one D) ≐ W :=
-    radius_reciprocal one D (le_refl one) hD
+    reciprocal_radius (le_refl one) hD
   have left : Γ ⊢[PRAAx] qnegative (quotient (qsub v qone) (radiusPoint one D)) ≐ qmul W (qsub qone u) :=
     (negative_product (qsub v qone) (reciprocal (radiusPoint one D))).eqTrans
       ((qmul_congr (reverse_difference v qone).eqSymm inverse).eqTrans
@@ -103,40 +105,6 @@ theorem multiplier_gap_against_cube (a S Q M L K : PTm n)
   exact .andI (GaussianRationalReciprocal.bound_congr eq (.eqRefl _) (.eqRefl _) obs.andE₁)
     (.andI (distance_congr eq (.eqRefl _) (.eqRefl _) (.eqRefl _) obs.andE₂.andE₁)
       (distance_triangle_same _ _ _ _ _ _ hS rate' slopeNear))
-
-def coarseGap (S z : PTm n) : PTm n := qmul (radiusPoint (succ S) one) (qsub qone z)
-
-/-- Exact reduction of the scaled gap of the actual product base to
-the centered rate multiplier. -/
-theorem coarse_gap_factor (S u i : PTm n) :
-    let v := radiusPoint S (succ S)
-    let z := qmul v (power u i)
-    Γ ⊢[PRAAx] coarseGap S z ≐ qadd qone
-      (qmul (radiusPoint S one) (qmul (qsub qone u) (geometricSum u i))) := by
-  intro v z
-  let C := radiusPoint (succ S) one
-  let w := power u i
-  let B := qsub qone v
-  let X := qsub qone w
-  have hA : Γ ⊢[PRAAx] le one (succ S) := Common.one_le_succ S
-  have sum : Γ ⊢[PRAAx] qadd v (radiusPoint one (succ S)) ≐ qone :=
-    (radius_add_same S one (succ S) hA).eqTrans
-      ((radius_congr (succ_eq_add_one S).eqSymm (.eqRefl _)).eqTrans (diagonal_point _ hA))
-  have coarse : Γ ⊢[PRAAx] B ≐ radiusPoint one (succ S) :=
-    (qsub_congr sum.eqSymm (.eqRefl v)).eqTrans (qadd_sub_cancel _ _ (ofGaussian_canonical _ _ hA))
-  have split : Γ ⊢[PRAAx] qadd B (qmul v X) ≐ qsub qone z :=
-    (qadd_congr (.eqRefl B) ((multiplication_difference v qone w).eqSymm.eqTrans
-      (qsub_congr (qmul_one_right v (ofGaussian_canonical _ _ hA)) (.eqRefl z)))).eqTrans
-        (difference_chain qone v z)
-  have p : Γ ⊢[PRAAx] qmul C B ≐ qone :=
-    (qmul_congr (.eqRefl C) coarse).eqTrans (inverse_radius one (succ S) (le_refl one) hA)
-  have c : Γ ⊢[PRAAx] qmul C v ≐ radiusPoint S one :=
-    ((radius_multiply (succ S) one S (succ S) (le_refl one) hA).eqTrans
-      (radius_congr (mul_comm (succ S) S) (.eqRefl _))).eqTrans
-        (radius_rescale S one (succ S) (le_refl one) hA)
-  exact (qmul_congr (.eqRefl C) split.eqSymm).eqTrans ((qmul_add _ _ _).eqTrans
-    (qadd_congr p ((qmul_associative C v X).eqSymm.eqTrans
-      (qmul_congr c (finite u i).eqSymm))))
 
 private def stepCost (A : PTm n) : PTm n := num 3*A*A+A
 
@@ -174,26 +142,21 @@ theorem node_gap_against_physical (a S Q M L K i : PTm n)
   have hX : Γ ⊢[PRAAx] bounded X (C+A) one :=
     norm_from_distance_same (le_refl one) stepUnit (radius_bounded A one (le_refl one))
   have hI : Γ ⊢[PRAAx] bounded I i one := radius_bounded i one (le_refl one)
-  have hR : Γ ⊢[PRAAx] bounded R one one :=
-    bounded_radius_mono _ _ _ _ _ hQ (le_refl one)
-      (le_congr (one_mul one).eqSymm (one_mul Q).eqSymm hQ) (radius_bounded one Q hQ)
+  have hR := unit_radius one Q hQ hQ
   have product := product_distance W I X Y B C S (C+A) i hS sum step hX hI
   have gain := distance_mul_left_one hS hR product
   have left : Γ ⊢[PRAAx] qmul R (qmul W X) ≐ qmul (radiusPoint S one) (qmul (qsub qone u) W) := by
     let T := radiusPoint D one
     let Z := qsub qone u
     have factor : Γ ⊢[PRAAx] qmul R T ≐ radiusPoint S one :=
-      ((radius_multiply one Q D one hQ (le_refl one)).eqTrans
-        (radius_congr (one_mul D) (mul_comm Q one))).eqTrans
-          (radius_rescale S one Q (le_refl one) hQ)
+      (qmul_commutative R T).eqTrans ((radius_chain D one Q (le_refl one) hQ).eqTrans
+        (radius_cross hQ (le_refl one) (Common.mul_one_right D)))
     exact ((qmul_congr (.eqRefl R) ((qmul_commutative W X).eqTrans
       (qmul_associative T Z W))).eqTrans (qmul_associative R T (qmul Z W)).eqSymm).eqTrans
         (qmul_congr factor (.eqRefl _))
   have right : Γ ⊢[PRAAx] qmul R (qmul I Y) ≐ radiusPoint (A*i) Q :=
-    (qmul_congr (.eqRefl R) ((radius_multiply i one A one (le_refl one) (le_refl one)).eqTrans
-      (radius_congr (mul_comm i A) (one_mul one)))).eqTrans
-        ((radius_multiply one Q (A*i) one hQ (le_refl one)).eqTrans
-          (radius_congr (one_mul (A*i)) (Common.mul_one_right Q)))
+    (qmul_congr (.eqRefl R) ((qmul_commutative I Y).eqTrans (radius_scale_left A i one (le_refl one)))).eqTrans
+      ((qmul_commutative _ _).eqTrans (radius_chain (A*i) one Q (le_refl one) hQ))
   have near := distance_congr left right (one_mul (nodeGapCost A i)) (.eqRefl S) gain
   have total := sum_distance qone qone _ _ zero (nodeGapCost A i) S hS
     (distance_refl_zero qone S hS) near

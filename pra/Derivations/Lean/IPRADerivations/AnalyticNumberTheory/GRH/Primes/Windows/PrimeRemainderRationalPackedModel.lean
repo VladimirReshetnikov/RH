@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Geometry.GeometricBounds.GaussianNaturalPowerSeries
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderRationalPackedSource
 import IPRADerivations.Core.BinderTactics
 
@@ -11,6 +12,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderRationalPackedM
 
 open_ipra
 open LeanProofs.IPRA.Analysis
+open GaussianNaturalPowerSeries (powerSeries power_series_row)
 open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
 open CenteredGeometricPrimeMoment (Data common momentScale)
@@ -24,7 +26,7 @@ open GaussianRationalSyntheticDivision (qmul_congr qsub_congr)
 open PrimeRemainderRationalPackedSource
   (liftArithmetic liftGrid liftScalar liftSource lifted_common_at lifted_prime_body_at lifted_source_neg_at
     lifted_source_pos_at scalar_lift_at)
-open SignedGammaGeometricPowerSeries (nodeScale powerSeries power_series_row)
+open SignedGammaGeometricPowerSeries (nodeScale)
 open SignedGammaGeometricRowPayment (modelValue)
 open SignedGammaWindowSelection.Grid (scalarAt)
 

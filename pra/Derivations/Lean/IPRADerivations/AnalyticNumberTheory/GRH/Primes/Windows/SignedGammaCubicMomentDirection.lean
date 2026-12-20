@@ -31,7 +31,7 @@ open GaussianNaturalFraction (radius_rescale radius_scale_left)
 open GaussianInverseBinomialRows (negative_product)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric)
 open GaussianRationalHorner (qmul)
-open GaussianRationalLowerBounds (lower lower_congr negative_radius_lower_of_cross radius_lower_of_pos product_lower)
+open GaussianRationalLowerBounds (reciprocal_radius lower lower_congr negative_radius_lower_of_cross radius_lower_of_pos product_lower)
 open GaussianRationalMetric (bounded distanceBounded qnegative qsub)
 open GaussianRationalNaturalScale (natScale)
 open GaussianRationalPowerAlgebra (power_product qmul_commutative swap_last)
@@ -43,7 +43,6 @@ open GaussianReciprocalHorner (qmul_associative)
 open PrimeRemainderHarmonicEntryReadback (mesh)
 open PrimeRemainderNamedMeshClock (clock)
 open PrimeRemainderRationalRateGap (scaled_multiplier)
-open PrimeRemainderZerothPoleComparison (radius_reciprocal)
 open RightGridVertexMargin (lower_of_distance)
 open SignedGammaComputedMesh (harmonicClock meshPairAt namedNodes precision)
 open SignedGammaExponentialRateStep (multiplier multiplier_step)
@@ -67,7 +66,7 @@ private theorem scaled_step_value (u S Q A : PTm n) (hQ : Γ ⊢[PRAAx] le one Q
   let p := radiusPoint S A
   let r := radiusPoint Q one
   have step : Γ ⊢[PRAAx] quotient d (radiusPoint one Q) ≐ qmul r d :=
-    (qmul_congr (.eqRefl d) (radius_reciprocal one Q (le_refl one) hQ)).eqTrans (qmul_commutative d r)
+    (qmul_congr (.eqRefl d) (reciprocal_radius (le_refl one) hQ)).eqTrans (qmul_commutative d r)
   have product : Γ ⊢[PRAAx] qmul p r ≐ radiusPoint (S*Q) A :=
     (radius_multiply S A Q one hA (le_refl one)).eqTrans (radius_congr (.eqRefl _) (Common.mul_one_right A))
   exact (qmul_congr (.eqRefl p) step).eqTrans
@@ -136,7 +135,7 @@ theorem cubic_divided_step_lower (S a Q N l L j T : PTm n)
       (radius_congr (one_mul B) (Common.mul_one_right A))
   have rateRead : Γ ⊢[PRAAx] qmul r t ≐
       qmul (radiusPoint S A) (quotient (qsub u qone) (radiusPoint one Q)) :=
-    (qmul_congr (.eqRefl r) ((qmul_congr (.eqRefl _) (radius_reciprocal one B (le_refl one) hB)).eqTrans
+    (qmul_congr (.eqRefl r) ((qmul_congr (.eqRefl _) (reciprocal_radius (le_refl one) hB)).eqTrans
       (qmul_commutative _ _))).eqTrans
       ((qmul_associative r (radiusPoint B one) (qsub v qone)).eqSymm.eqTrans
         ((qmul_congr combine (qsub_congr vRead (.eqRefl qone))).eqTrans (scaled_step_value u S Q A hQ hA).eqSymm))

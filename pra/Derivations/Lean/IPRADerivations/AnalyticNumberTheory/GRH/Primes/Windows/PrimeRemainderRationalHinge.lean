@@ -1,6 +1,6 @@
+import IPRADerivations.Analysis.Geometry.GeometricBounds.GaussianNaturalPowerSeries
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderGeometricHinge
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.SignedGammaGeometricPowerSeries
-import IPRADerivations.Analysis.Euler.Integration.Incomplete.IntegerValues.GaussianEulerIncompleteFactorialDenominator
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 
 /-! The clipped prime hinge can use an arbitrary rational geometric
 weight without changing its underlying arithmetic column or entry row. -/
@@ -12,16 +12,17 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderRationalHinge
 
 open_ipra
 open LeanProofs.IPRA.Analysis
+open GaussianNaturalPowerSeries
+  (geometricNumerator geometricNumeratorBody geometricNumeratorData
+    geometric_numerator_row powerSeries power_series_at_ratio subst_geometricNumeratorData)
 open PrimeRemainderGeometricHinge
   (Hinge arithmeticCoefficient crossing hingeBody hingeMatrix momentNumerator moment_transform
     negativeTransform positiveTransform primeHinge primeRemainderHinge)
 open PrimeRemainderHarmonicBound (SmoothingData)
 open SignedGammaWindowSelection (Grid)
 open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
-open SignedGammaGeometricPowerSeries (geometricNumerator geometricNumeratorBody geometricNumeratorData
-  geometric_numerator_row powerSeries power_series_at_ratio subst_geometricNumeratorData)
 open GaussianDominantPairAlgebra (radiusPoint radius_congr)
-open GaussianEulerIncompleteFactorialDenominator (radius_add_same)
+open GaussianNaturalFraction (radius_add_same)
 open GaussianRationalHorner (ofGaussian_canonical)
 open GaussianRationalMetric (qsub)
 open GaussianRationalSyntheticDivision (qadd_sub_cancel qsub_congr)

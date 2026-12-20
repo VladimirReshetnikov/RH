@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Geometry.GeometricBounds.GaussianNaturalPowerSeries
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderRationalModelComposition
 import IPRADerivations.Analysis.Polynomials.Evaluation.GaussianRealPolynomial
 import IPRADerivations.Analysis.Euler.VerticalBounds.Integrands.GaussianEulerVerticalExponentialSquare
@@ -12,6 +13,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderRationalModelPr
 
 open_ipra
 open LeanProofs.IPRA.Analysis
+open GaussianNaturalPowerSeries (geometricNumerator powerSeries power_series_at_ratio)
 open CenteredGeometricPrimeMoment (Data)
 open CenteredGeometricPrimeModelGuard
   (scaledDenominator scaledNormalizer scaled_denominator_positive)
@@ -20,8 +22,7 @@ open GaussianDominantPairAlgebra (radiusPoint)
 open GaussianEulerVerticalExponentialSquare (projection_idempotent)
 open GaussianGammaRealValues (projection projection_distance)
 open GaussianRationalDistanceOrder (distance_congr distance_triangle_same)
-open GaussianRationalHorner
-  (canonical ofGaussian_canonical qadd qmul qmul_canonical)
+open GaussianRationalHorner (canonical ofGaussian_canonical qmul qmul_canonical)
 open GaussianRationalMetric (distanceBounded qnegative qsub)
 open PrimeRemainderCenteredTransform (transform)
 open PrimeRemainderEulerMeanRows (poleAndConstant)
@@ -36,7 +37,7 @@ open PrimeRemainderVariableFiniteTransform (transform_readback)
 open RationalGaussianEmbedding
   (axis axis_add axis_congr axis_multiply axis_negative canonical_axis_roundtrip)
 open RationalGaussianRealPart (embed_congr)
-open SignedGammaGeometricPowerSeries (geometricNumerator nodeScale powerSeries power_series_at_ratio)
+open SignedGammaGeometricPowerSeries (nodeScale)
 open SignedGammaGeometricRowPayment (modelValue)
 open SignedGammaWindowSelection.Grid (scalarAt)
 

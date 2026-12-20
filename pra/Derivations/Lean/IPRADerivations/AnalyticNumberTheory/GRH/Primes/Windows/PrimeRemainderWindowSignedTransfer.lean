@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.CenteredGeometricPrimeWindow
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderWindowFloorPayment
 import IPRADerivations.Core.LogicTactics
@@ -27,7 +28,7 @@ open CenteredGeometricPrimeWindow (matchingParameters)
 open GammaEulerMesh (factorial_positive)
 open ComplexLogarithmRemainder (normSq normSq_eval eval_re_code eval_im_code)
 open GaussianDominantPairAlgebra (radiusNumerator radiusPoint radius_represents subst_radiusPoint)
-open GaussianEulerIncompleteFactorialDenominator (radius_rescale)
+open GaussianNaturalFraction (radius_rescale)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric)
 open GaussianRationalHorner (represents represents_congr)
 open GaussianRationalMetric (bounded_to_cleared distanceBounded qsub qsub_represents subst_qsub)

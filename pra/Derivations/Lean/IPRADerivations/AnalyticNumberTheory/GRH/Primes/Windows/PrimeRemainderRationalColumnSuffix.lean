@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderRationalHinge
 import IPRADerivations.Analysis.Geometry.GeometricBounds.RationalGeometricSuffixFactors
 import IPRADerivations.Core.BinderTactics
@@ -14,8 +15,8 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianCommonDenominatorSum
   (radiusBody radiusData radius_body_at radius_sum subst_radiusData)
-open GaussianDominantPairAlgebra (radiusPoint radius_congr radius_multiply radius_power subst_radiusPoint)
-open GaussianEulerIncompleteFactorialDenominator (radius_add_same radius_rescale)
+open GaussianDominantPairAlgebra (radiusPoint radius_congr radius_power subst_radiusPoint)
+open GaussianNaturalFraction (radius_scale_left radius_add_same radius_rescale)
 open GaussianRationalFiniteGeometric (body body_at geometricSum)
 open GaussianRationalFiniteSum (multiplyBody multiply_body_at sum_multiply termsEqual)
 open GaussianRationalHorner (ofGaussian_canonical positive_product qmul subst_qmul)
@@ -46,8 +47,7 @@ private theorem normalized_power_row (C U V k N : PTm n) (hV : Γ ⊢[PRAAx] le 
   have read : Γ ⊢[PRAAx] qmul (radiusPoint C one) (power (radiusPoint U V) k) ≐
       radiusPoint (C*pw U k) A :=
     (qmul_congr (.eqRefl _) (radius_power U V k hV)).eqTrans
-      ((radius_multiply C one (pw U k) A (le_refl one) (pw_one_le hV k)).eqTrans
-        (radius_congr (.eqRefl _) (one_mul A)))
+      (radius_scale_left C (pw U k) A (pw_one_le hV k))
   exact (radius_congr (.eqRefl _) shape).eqTrans
     ((radius_rescale (C*pw U k) A B (pw_one_le hV k) (pw_one_le hV (monus N k))).eqTrans read.eqSymm)
 

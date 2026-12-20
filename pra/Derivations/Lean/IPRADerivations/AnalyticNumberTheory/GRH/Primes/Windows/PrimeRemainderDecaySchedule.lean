@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Geometry.GeometricBounds.GaussianGeometricPowerDecay
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderDecayGlobalBound
 
 /-! Choose precision and grid floors for the uniform signed entry-radius. -/
@@ -88,28 +89,7 @@ theorem negative_fold_at_precision (data : Observation) (smoothing : SmoothingDa
   exact distance_radius_mono _ _ A D (fact N*F) T (Common.one_le_succ _) hT
     (le_congr (by unfold A negativeCost; ipra_ring) (.eqRefl _) pay) radius
 
-theorem dyadic_homogeneous (S r H : PTm n)
-    (hS : Γ ⊢[PRAAx] le one S) (hH : Γ ⊢[PRAAx] le (S*r) H) :
-    Γ ⊢[PRAAx] le (unit r*pw S H) (pw (succ S) H) := by
-  have Ssucc := Common.pos_of_one_le hS
-  have half : Γ ⊢[PRAAx] le (two*pw S S) (pw (succ S) S) := by
-    have switch : Γ ⊢[PRAAx] S*pw S (pred S) ≐ pw S S :=
-      (mul_comm S _).eqTrans ((pw_succ S (pred S)).eqSymm.eqTrans (congrAp2 powF Ssucc.eqSymm (.eqRefl _)))
-    have atPred := pw_bernoulli_unit (Γ := Γ) S (pred S)
-    have lo : Γ ⊢[PRAAx] pw S (succ (pred S))+succ (pred S)*pw S (pred S) ≐ two*pw S S :=
-      (congrAdd (congrAp2 powF Ssucc.eqSymm (.eqRefl _))
-        ((congrMul Ssucc.eqSymm (.eqRefl _)).eqTrans switch)).eqTrans (by ipra_ring)
-    exact le_congr lo (congrAp2 powF Ssucc.eqSymm (.eqRefl _)) atPred
-  have powHalf : Γ ⊢[PRAAx] le (unit r*pw S (S*r)) (pw (succ S) (S*r)) :=
-    le_congr ((pw_mul_bases two (pw S S) r).eqTrans (congrMul (.eqRefl _) (pw_pow S S r)))
-      (pw_pow (succ S) S r) (pw_le_pw r half)
-  let j := monus H (S*r)
-  have split : Γ ⊢[PRAAx] H ≐ S*r+j := eq_add_of_le hH
-  have read (a : PTm n) : Γ ⊢[PRAAx] pw a H ≐ pw a (S*r)*pw a j :=
-    (congrAp2 powF split (.eqRefl _)).eqTrans (pw_add a (S*r) j)
-  have tail := pw_le_pw (Γ := Γ) j (le_succ_self S)
-  exact le_congr ((mul_assoc (unit r) _ _).eqTrans (congrMul (.eqRefl _) (read S).eqSymm))
-    (read (succ S)).eqSymm (Common.mul_le_mul powHalf tail)
+export GeometricPowerDecay (dyadic_homogeneous)
 
 private theorem cutoff_at (grid : Grid) (horizon : PTm 1) (x : PTm n) :
     let S := scalarAt grid.denominator x

@@ -1,11 +1,11 @@
+import IPRADerivations.Analysis.Geometry.GeometricBounds.GaussianGeometricSlope
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.SignedGammaGeometricDifferences
 import IPRADerivations.Analysis.Integration.RiemannSums.GaussianRationalRiemannRefinement
 import IPRADerivations.Analysis.Exponential.FiniteSeries.Products.GaussianScalarExponentialProductTail
-import IPRADerivations.Analysis.Euler.Integration.Incomplete.IntegerValues.GaussianEulerIncompleteFactorialDenominator
 import IPRADerivations.Analysis.Polynomials.FiniteDifferences.GaussianPolynomialForwardDifferenceNormalization
-
 import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.GaussianRationalRowBudgetSum
+
 /-!
 # Normalize the geometric factors at the original arithmetic indices
 
@@ -21,183 +21,29 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SignedGammaGeometricNormaliza
 
 open_ipra
 open LeanProofs.IPRA.Analysis
+open GaussianGeometricSlope (slope subst_slope power_error_at_prefix)
 open GaussianPolynomialForwardDifferenceNormalization (normalized inversePower subst_inversePower)
-open GaussianRationalFiniteSum (multiplyBody multiply_body_at sum_congr_bounded sum_multiply termsEqual)
+open GaussianRationalFiniteSum (multiplyBody multiply_body_at sum_multiply termsEqual)
 open GaussianRationalMetric (subst_qsub)
 open GaussianRationalPowerAlgebra (commute_nested power_product)
 open GaussianRationalReciprocal (subst_power)
 open GaussianRationalRoundedPower (distance_mul_left_one)
 open SignedGammaGeometricDifferences (term rowBody row_at samples finite_difference)
-open GaussianDominantPairAlgebra (radiusPoint radius_bounded radius_congr radius_one)
-open GaussianNameArithmetic (sum_difference sum_difference_cancel_left)
+open GaussianDominantPairAlgebra (radiusPoint radius_bounded)
 open GaussianPolynomialDeterminantTerms (one_mul_canonical)
-open GaussianRationalCoefficientScaling (qmul_add)
-open GaussianRationalDistanceOrder
-  (distance_congr distance_radius_mono distance_radius_mono_same norm_from_distance_same)
+open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalFiniteSum (sum)
-open GaussianRationalHorner (qadd qmul)
-open GaussianRationalLowerBounds (lower reciprocal_identity_of_lower)
+open GaussianRationalHorner (qmul)
+open GaussianRationalLowerBounds (lower)
 open GaussianRationalMetric (bounded distanceBounded qsub subst_distanceBounded)
-open GaussianRationalPowerAlgebra (qmul_commutative)
-open GaussianRationalPowerDifference (budget power_distance_bound unit_disk_power_difference)
-open GaussianRationalReciprocal (power power_canonical power_succ power_zero qone qone_bounded reciprocal)
-open GaussianRationalRiemannRefinement (constantBody termsDistance)
+open GaussianRationalPowerDifference (budget)
+open GaussianRationalReciprocal (power power_canonical power_zero qone reciprocal)
+open GaussianRationalRiemannRefinement (termsDistance)
 open GaussianScalarExponentialProductTail (termsBounded term_bound_at subst_termsBounded)
-open GaussianRationalRoundedPower (multiplication_difference qone_power)
-open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qmul_zero_right qsub_congr)
-open GaussianReciprocalHorner (qadd_commutative qmul_associative qmul_one_right)
+open GaussianRationalSyntheticDivision (qmul_congr)
+open GaussianReciprocalHorner (qmul_associative)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private def powerBody : PTm 2 := power (var 1) (var 0)
-
-def geometricSum (u i : PTm n) : PTm n := sum powerBody i u
-
-ipra_subst geometricSum
-
-def slope (u i : PTm n) : PTm n := qmul (reciprocal (qsub u qone)) (qsub (power u i) qone)
-
-ipra_subst slope
-
-private theorem geometric_sum_succ (u i : PTm n) :
-    Γ ⊢[PRAAx] geometricSum u (succ i) ≐ qadd (geometricSum u i) (power u i) := by
-  simpa only [geometricSum,powerBody,inst2,GaussianRationalReciprocal.subst_power,
-    Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one] using
-    (GaussianRationalFiniteSum.sum_succ (Γ := Γ) powerBody i u)
-
-private theorem telescope (a b c : PTm n) :
-    Γ ⊢[PRAAx] qsub a c ≐ qadd (qsub b c) (qsub a b) :=
-  ((qsub_congr (.eqRefl (qadd b a)) (qadd_commutative c b)).eqTrans
-    (sum_difference_cancel_left b a c)).eqSymm.eqTrans (sum_difference b c a b)
-
-private theorem power_increment (u i : PTm n) :
-    Γ ⊢[PRAAx] qsub (power u (succ i)) (power u i) ≐ qmul (power u i) (qsub u qone) :=
-  (qsub_congr (power_succ u i) (qmul_one_right (power u i) (power_canonical u i)).eqSymm).eqTrans
-    (multiplication_difference (power u i) u qone)
-
-private def factorLaw (u i : PTm n) : Fm PTm n :=
-  qmul (qsub u qone) (geometricSum u i) ≐ qsub (power u i) qone
-
-ipra_subst factorLaw
-
-private theorem factor_base (u : PTm n) : Γ ⊢[PRAAx] factorLaw u zero := by
-  unfold factorLaw geometricSum
-  exact ((qmul_congr (.eqRefl _) (GaussianRationalFiniteSum.sum_zero powerBody u)).eqTrans
-    (qmul_zero_right _)).eqTrans
-    ((qsub_congr (power_zero u) (.eqRefl qone)).eqTrans (GaussianCoefficientNormOrder.qsub_self qone)).eqSymm
-
-private theorem factor_succ (u i : PTm n) (ih : Γ ⊢[PRAAx] factorLaw u i) :
-    Γ ⊢[PRAAx] factorLaw u (succ i) := by
-  unfold factorLaw at ih ⊢
-  let d := qsub u qone
-  let X := power u i
-  have step : Γ ⊢[PRAAx] qmul d X ≐ qsub (power u (succ i)) X :=
-    (qmul_commutative d X).eqTrans (power_increment u i).eqSymm
-  exact (qmul_congr (.eqRefl d) (geometric_sum_succ u i)).eqTrans
-    ((qmul_add d (geometricSum u i) X).eqTrans
-      ((qadd_congr ih step).eqTrans (telescope (power u (succ i)) X qone).eqSymm))
-
-theorem geometric_factor (u i : PTm n) :
-    Γ ⊢[PRAAx] qmul (qsub u qone) (geometricSum u i) ≐ qsub (power u i) qone := by
-  have all : Γ ⊢[PRAAx] .all (factorLaw (Syn.shift u) (var 0)) := by
-    ipra_qfind [subst_factorLaw]
-    · exact factor_base u
-    · exact factor_succ (Syn.shift u) (var 0) Prf.hyp0
-  change Γ ⊢[PRAAx] factorLaw u i
-  simpa only [subst_factorLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using all.allE i
-
-theorem slope_eq_sum (u i D : PTm n) (hD : Γ ⊢[PRAAx] le one D)
-    (h : Γ ⊢[PRAAx] lower (qsub u qone) one D) :
-    Γ ⊢[PRAAx] slope u i ≐ geometricSum u i := by
-  let d := qsub u qone
-  let v := reciprocal d
-  let S := geometricSum u i
-  have inverse : Γ ⊢[PRAAx] qmul v d ≐ qone :=
-    (qmul_commutative v d).eqTrans (reciprocal_identity_of_lower d one D (le_refl one) hD h)
-  exact (qmul_congr (.eqRefl v) (geometric_factor u i).eqSymm).eqTrans
-    ((qmul_associative v d S).eqSymm.eqTrans
-      ((qmul_congr inverse (.eqRefl S)).eqTrans
-        (one_mul_canonical S (GaussianRationalFiniteSum.sum_canonical powerBody i u))))
-
-private theorem constant_sum_index (i : PTm n) :
-    Γ ⊢[PRAAx] sum constantBody i qone ≐ radiusPoint i one := by
-  have unit := (radius_one (Γ := Γ) (n := n)).eqSymm
-  exact (GaussianRationalRiemannRefinement.constant_sum qone i).eqTrans
-    ((GaussianRationalNaturalScale.natScale_congr (.eqRefl i) unit).eqTrans
-      ((GaussianEulerIncompleteFactorialDenominator.scaled_radius i one one (le_refl one)).eqTrans
-        (radius_congr (Common.mul_one_right i) (.eqRefl one))))
-
-/-- Each unit-disk factor in the geometric sum differs from one by at most
-its exponent times the input step bound. The sum pays a quadratic budget. -/
-theorem geometric_sum_near_index (u i A B : PTm n)
-    (hB : Γ ⊢[PRAAx] le one B) (hu : Γ ⊢[PRAAx] bounded u one one)
-    (hstep : Γ ⊢[PRAAx] distanceBounded u qone A B) :
-    Γ ⊢[PRAAx] distanceBounded (geometricSum u i) (radiusPoint i one) (i*(i*A)) B := by
-  have rows : Γ ⊢[PRAAx] termsDistance powerBody constantBody i u qone (i*A) B := by
-    refine .allI (.impI ?_)
-    let I := Syn.shift i
-    let U := Syn.shift u
-    let A' := Syn.shift A
-    let B' := Syn.shift B
-    let j : PTm (n+1) := var 0
-    let Δ := lt j I :: Γ.map Fm.shift
-    have hB' : Δ ⊢[PRAAx] le one B' := (Order.shift_one_le hB).wk
-    have hU : Δ ⊢[PRAAx] bounded U one one := by
-      have shape : Δ ⊢[PRAAx] bounded U (Syn.shift one) one := (GaussianRationalMetric.shift_bounded_one hu).wk
-      simpa only [Syn.shift,one,PTm.subst_succ,PTm.subst_zero] using shape
-    have hnear : Δ ⊢[PRAAx] distanceBounded U qone A' B' := by
-      simpa only [Δ,U,A',B',Fm.shift,Syn.shift,subst_distanceBounded,GaussianRationalReciprocal.subst_qone]
-        using hstep.shift.wk
-    have near := unit_disk_power_difference U qone A' B' j hB' hU qone_bounded hnear
-    have rad : Δ ⊢[PRAAx] le (j*A') (I*A') :=
-      mul_le_mul_right A' (le_of_lt (Prf.hyp0 : Δ ⊢[PRAAx] lt j I))
-    have onePower : Δ ⊢[PRAAx] power qone j ≐ qone := by
-      simpa only [GaussianRationalSyntheticDivision.qone,GaussianRationalReciprocal.qone] using
-        qone_power (Γ := Δ) j
-    have here := distance_radius_mono_same hB' rad
-      (distance_congr (.eqRefl _) onePower (.eqRefl _) (.eqRefl _) near)
-    simpa only [termsDistance,Δ,U,A',B',I,j,Syn.shift,PTm.subst_mul,GaussianRationalReciprocal.subst_qone,
-      powerBody,constantBody,inst2,GaussianRationalReciprocal.subst_power,
-      Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one] using here
-  exact distance_congr (.eqRefl _) (constant_sum_index i) (.eqRefl _) (.eqRefl _)
-    (GaussianRationalRiemannRefinement.sum_distance powerBody constantBody i u qone (i*A) B hB rows)
-
-private theorem power_error_at_prefix (u i N k A B D : PTm n)
-    (hB : Γ ⊢[PRAAx] le one B) (hD : Γ ⊢[PRAAx] le one D)
-    (hu : Γ ⊢[PRAAx] bounded u one one)
-    (hne : Γ ⊢[PRAAx] lower (qsub u qone) one D)
-    (hstep : Γ ⊢[PRAAx] distanceBounded u qone A B)
-    (hi : Γ ⊢[PRAAx] le i N) (hsmall : Γ ⊢[PRAAx] le (N*A) B) :
-    Γ ⊢[PRAAx] distanceBounded (power (slope u i) k) (power (radiusPoint i one) k)
-      (budget (N+N) (N*(N*A)) k) B := by
-  let I := radiusPoint i one
-  let L := slope u i
-  have size : Γ ⊢[PRAAx] le (i*A) (N*A) := mul_le_mul_right A hi
-  have orig : Γ ⊢[PRAAx] distanceBounded L I (i*(i*A)) B :=
-    distance_congr (slope_eq_sum u i D hD hne).eqSymm (.eqRefl I) (.eqRefl _) (.eqRefl _)
-      (geometric_sum_near_index u i A B hB hu hstep)
-  have nearAtOne : Γ ⊢[PRAAx] distanceBounded L I i one :=
-    distance_radius_mono _ _ _ _ _ _ hB (le_refl one)
-      (le_congr (Common.mul_one_right _).eqSymm (.eqRefl _)
-        (mul_le_mul_left i (le_trans size hsmall))) orig
-  have enlarged := distance_radius_mono_same hB
-    (AnalyticNumberTheory.PhiLower.le_mul_mono hi size) orig
-  have hI := radius_bounded i one (le_refl (Γ := Γ) one)
-  have hL : Γ ⊢[PRAAx] bounded L (N+N) one :=
-    GaussianCoefficientNameBounds.bounded_radius_mono_same (le_refl one)
-      (add_le_add₂ hi hi) (norm_from_distance_same (le_refl one) nearAtOne hI)
-  have hi' : Γ ⊢[PRAAx] le i (N+N) := le_trans hi (le_add_right N N)
-  exact power_distance_bound L I (N+N) (N*(N*A)) B k hB hL
-    (GaussianCoefficientNameBounds.bounded_radius_mono_same (le_refl one) hi' hI) enlarged
-
-theorem normalized_power_near_index (u i k A B D : PTm n)
-    (hB : Γ ⊢[PRAAx] le one B) (hD : Γ ⊢[PRAAx] le one D)
-    (hu : Γ ⊢[PRAAx] bounded u one one)
-    (hne : Γ ⊢[PRAAx] lower (qsub u qone) one D)
-    (hstep : Γ ⊢[PRAAx] distanceBounded u qone A B) (hsmall : Γ ⊢[PRAAx] le (i*A) B) :
-    Γ ⊢[PRAAx] distanceBounded (power (slope u i) k) (power (radiusPoint i one) k)
-      (budget (i+i) (i*(i*A)) k) B :=
-  power_error_at_prefix u i i k A B D hB hD hu hne hstep (le_refl i) hsmall
 
 /-- One row of the normalized difference. The parameter keeps the original
 coefficient input and geometric rate, together with the order. -/

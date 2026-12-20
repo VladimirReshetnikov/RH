@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderObservedEntryFold
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.CenteredGeometricPrimeModelGuard
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderRationalPhysicalRatioPrograms
 
@@ -18,8 +19,8 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
 open LeanProofs.IPRA.Analysis.Products (fact)
 open GeometricPrimeCoefficientMass (coefficient_at)
 open PrimeRemainderGeometricHinge
-  (arithmeticCoefficient hingeBody hingeMatrix lastCutoff packed_denominator_at packed_horizon_at packed_scale_at
-    packedGrid packedPrimeHinge primeHinge primeRemainderHinge)
+  (arithmeticCoefficient hingeBody hingeMatrix lastCutoff packed_denominator_at packed_horizon_at
+   packed_scale_at packedGrid primeHinge primeRemainderHinge)
 open PrimeRemainderRationalHinge (originalHinge unweighted_row_at)
 open PrimeRemainderHarmonicBound (SmoothingData)
 open PrimeRemainderObservedEntryFold (Observation)

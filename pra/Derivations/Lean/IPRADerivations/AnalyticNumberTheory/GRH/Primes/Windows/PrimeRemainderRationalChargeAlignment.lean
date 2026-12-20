@@ -1,5 +1,4 @@
-import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRadiusLowerBounds
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderRationalChargeMass
+import IPRADerivations.Analysis.Geometry.GeometricBounds.GaussianRationalGeometricGap
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderRationalRateGap
 
 /-! The literal finite charges use the inverse gap of their own node.
@@ -12,65 +11,21 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderRationalChargeA
 
 open_ipra
 open LeanProofs.IPRA.Analysis
+open GaussianRationalGeometricGap (inverse_mass_against_rate coarseGap)
 open LeanProofs.IPRA.Analysis.Products (fact)
 open CenteredGeometricPrimeMoment (harmonicSlope)
-open GaussianDominantPairAlgebra
-  (radiusPoint radius_bounded radius_congr radius_multiply)
-open GaussianEulerIncompleteFactorialDenominator (radius_rescale)
-open GaussianNameReciprocal (inverse_distance reciprocal_congr)
+open GaussianDominantPairAlgebra (radiusPoint radius_congr)
+open GaussianNaturalFraction (radius_rescale)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalHorner (positive_product qmul)
-open GaussianRationalLowerBounds (lower lower_congr radius_lower_one)
 open GaussianRationalMetric (distanceBounded)
-open GaussianRationalReciprocal (power qone reciprocal)
-open GaussianRationalRoundedPower (distance_mul_left_one)
+open GaussianRationalReciprocal (power qone)
 open GaussianRationalSyntheticDivision (qmul_congr qsub_congr)
-open PrimeRemainderRationalChargeMass (gap_readback)
-open PrimeRemainderRationalRateGap (coarseGap nodeGapCost node_gap_against_physical)
-open PrimeRemainderZerothPoleComparison (radius_reciprocal)
+open PrimeRemainderRationalRateGap (nodeGapCost node_gap_against_physical)
 open SignedGammaExponentialRateStep (multiplier)
 open SignedGammaRationalMeshBase (nodeDenominator nodeNumerator node_gap_budget node_ratio)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-/-- The original fixed mass divided by the current node gap tends to
-1/t after the factor a³ used by the centered transform. -/
-theorem inverse_mass_against_rate (A S U V b m E : PTm n)
-    (hA : Γ ⊢[PRAAx] le one A) (hS : Γ ⊢[PRAAx] le one S)
-    (hV : Γ ⊢[PRAAx] le one V) (hb : Γ ⊢[PRAAx] le one b) (hm : Γ ⊢[PRAAx] le one m)
-    (huv : Γ ⊢[PRAAx] lt U V) (hGap : Γ ⊢[PRAAx] le V (succ S*monus V U))
-    (hRate : Γ ⊢[PRAAx] le b (A*m))
-    (near : Γ ⊢[PRAAx] distanceBounded (coarseGap S (radiusPoint U V)) (radiusPoint (A*m) b) E S) :
-    Γ ⊢[PRAAx] distanceBounded (qmul (radiusPoint A (succ S)) (radiusPoint V (monus V U)))
-      (radiusPoint b m) (A*E) S := by
-  let G := monus V U
-  let W := succ S*G
-  let X := coarseGap S (radiusPoint U V)
-  let Y := radiusPoint (A*m) b
-  let Z := radiusPoint A one
-  have hG : Γ ⊢[PRAAx] le one G := Common.one_le_monus_of_lt U V huv
-  have hB : Γ ⊢[PRAAx] le one (succ S) := Common.one_le_succ S
-  have hW : Γ ⊢[PRAAx] le one W := positive_product _ _ hB hG
-  have hAM : Γ ⊢[PRAAx] le one (A*m) := positive_product _ _ hA hm
-  have x : Γ ⊢[PRAAx] X ≐ radiusPoint W V :=
-    (qmul_congr (.eqRefl _) (gap_readback U V hV (le_of_lt huv))).eqTrans
-      ((radius_multiply (succ S) one G V (le_refl one) hV).eqTrans
-        (radius_congr (.eqRefl W) (one_mul V)))
-  have loX : Γ ⊢[PRAAx] lower X one one :=
-    lower_congr x.eqSymm (.eqRefl _) (.eqRefl _) (radius_lower_one hV hGap)
-  have loY : Γ ⊢[PRAAx] lower Y one one := radius_lower_one hb hRate
-  have reciprocalNear := inverse_distance X Y one E S (le_refl one) hS loX loY near
-  have scaled := distance_mul_left_one hS (radius_bounded A one (le_refl one)) reciprocalNear
-  have left : Γ ⊢[PRAAx] qmul Z (reciprocal X) ≐ qmul (radiusPoint A (succ S)) (radiusPoint V G) :=
-    (qmul_congr (.eqRefl Z) ((reciprocal_congr x).eqTrans (radius_reciprocal W V hW hV))).eqTrans
-      ((radius_multiply A one V W (le_refl one) hW).eqTrans
-        ((radius_congr (.eqRefl _) (one_mul W)).eqTrans (radius_multiply A (succ S) V G hB hG).eqSymm))
-  have right : Γ ⊢[PRAAx] qmul Z (reciprocal Y) ≐ radiusPoint b m :=
-    (qmul_congr (.eqRefl Z) (radius_reciprocal (A*m) b hAM hb)).eqTrans
-      ((radius_multiply A one b (A*m) (le_refl one) hAM).eqTrans
-        ((radius_congr (mul_comm A b) ((one_mul _).eqTrans (mul_comm A m))).eqTrans
-          (radius_rescale b m A hm hA)))
-  exact distance_congr left right (by ipra_ring) (.eqRefl S) scaled
 
 /-- Read the actual inverse mass at every original rational node as
 the inverse of its physical parameter 1/a³+i/Q, with a coarse error. -/

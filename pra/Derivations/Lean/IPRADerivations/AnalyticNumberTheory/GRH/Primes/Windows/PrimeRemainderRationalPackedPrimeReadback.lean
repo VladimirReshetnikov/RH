@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Geometry.GeometricBounds.GaussianNaturalPowerSeries
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderRationalPackedModel
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderRationalPackedRate
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderRationalModelComposition
@@ -12,14 +13,14 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderRationalPackedP
 
 open_ipra
 open LeanProofs.IPRA.Analysis
+open GaussianNaturalPowerSeries (powerSeries)
 open LeanProofs.IPRA.Analysis.Products (fact)
 open CenteredGeometricPrimeMoment (Data common)
 open CenteredGeometricPrimeModel (primeComponent)
 open CenteredGeometricPrimeModelGuard (physicalScale)
-open CenteredGeometricPrimeSource (primeBody)
 open GaussianDominantPairAlgebra (radiusPoint radius_congr subst_radiusPoint)
 open GaussianRationalFiniteSum (subst_sum)
-open GaussianRationalHorner (qmul subst_qmul)
+open GaussianRationalHorner (subst_qmul)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open PrimeRemainderGeometricHinge (lastCutoff primeHinge)
 open PrimeRemainderRationalModelComposition (scaledPrime)
@@ -28,7 +29,6 @@ open PrimeRemainderRationalPackedRate
   (packedDenominator packedNumerator packed_denominator_at packed_numerator_at)
 open PrimeRemainderRationalPackedSource (liftGrid liftSource lifted_common_at scalar_lift_at)
 open PrimeRemainderRationalPhysicalEntryFold (physicalDenominator physicalNumerator)
-open SignedGammaGeometricPowerSeries (powerSeries)
 open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 
 variable {n m : ℕ} {Γ : List (Fm PTm n)}

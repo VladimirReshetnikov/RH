@@ -1,5 +1,5 @@
+import IPRADerivations.Analysis.Geometry.GeometricBounds.GaussianGeometricPowerDecay
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderZerothSuffix
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderDecaySchedule
 
 /-! Exponential terminal control on the literal clipped geometric grid.
 The actual terminal cutoff pays the extra prime multiplier of the
@@ -17,16 +17,13 @@ open GaussianDominantPairAlgebra (radius_bounded radiusPoint)
 open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (bounded)
 open GeometricMomentBoundary (primeGeometry)
-open PrimeRemainderDecaySchedule (last_cutoff_ge_dyadic)
-open PrimeRemainderGeometricHinge (crossing lastCutoff primeHinge prime_entry_at_boundary)
+open PrimeRemainderGeometricHinge (crossing primeHinge prime_entry_at_boundary)
 open SignedGammaWindowSelection (Grid)
 open SignedGammaWindowSelection.Grid (scalarAt)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-/-- The pure geometric weight at the exact horizon has a dyadic tail.
-Use the existing cutoff comparison with unit scale and the same
-denominator and horizon. -/
+/-- The pure geometric weight at the exact horizon has a dyadic tail. -/
 theorem geometric_terminal_power (grid : Grid) (horizon : PTm 1) (r x : PTm n)
     (hS : Γ ⊢[PRAAx] le one (scalarAt grid.denominator x))
     (hH : Γ ⊢[PRAAx] le (scalarAt grid.denominator x*r) (scalarAt horizon x)) :
@@ -34,28 +31,7 @@ theorem geometric_terminal_power (grid : Grid) (horizon : PTm 1) (r x : PTm n)
     let H := scalarAt horizon x
     Γ ⊢[PRAAx] le (unit r*pw S H) (pw (succ S) H) := by
   intro S H
-  let G : Grid := { grid with scale := one }
-  let e : PTm n := pw one (num 3)
-  have scale : scalarAt G.scale x = one := by
-    simp only [G,scalarAt,PTm.subst_succ,PTm.subst_zero]
-  have eh : Γ ⊢[PRAAx] e ≐ one := pw_numeral 1 3
-  have enough : Γ ⊢[PRAAx] le (scalarAt G.denominator x*r) (pw (scalarAt G.scale x) (num 3)*scalarAt horizon x) := by
-    rw [scale]
-    exact le_congr (.eqRefl _) ((congrMul eh (.eqRefl H)).eqTrans (one_mul H)).eqSymm hH
-  have cutoff := last_cutoff_ge_dyadic G horizon r x hS enough
-  have cut : scalarAt (lastCutoff G horizon) x = quo (pw (pw (succ S) e) H) (pw (pw S e) H) := by
-    simp only [G,S,H,e,lastCutoff,primeHinge,scalarAt,subst_ap2,PTm.subst_num,
-      PTm.subst_succ,PTm.subst_zero]
-  rw [cut] at cutoff
-  have base (B : PTm n) : Γ ⊢[PRAAx] pw (pw B e) H ≐ pw B H :=
-    congrAp2 powF (.eqRefl H) ((congrAp2 powF eh (.eqRefl B)).eqTrans (pw_one B))
-  have recode : Γ ⊢[PRAAx] quo (pw (pw (succ S) e) H) (pw (pw S e) H) ≐
-      quo (pw (succ S) H) (pw S H) := by
-    ipra_congr (quo (var 0) (var 1) : PTm 2) with [base (succ S),base S] using [subst_ap2]
-  have fit : Γ ⊢[PRAAx] le (unit r) (quo (pw (succ S) H) (pw S H)) :=
-    le_congr (.eqRefl _) recode cutoff
-  exact le_congr (mul_comm _ _) (.eqRefl _) (le_trans (mul_le_mul_left (pw S H) fit)
-    (Division.mul_quo_le (Common.pos_of_one_le (pw_one_le hS H))))
+  exact GeometricPowerDecay.dyadic_homogeneous S r H hS hH
 
 /-- Either original terminal row has size at most the pure geometric
 tail. For the negative row, actual entry pays the prime multiplier. -/
@@ -85,9 +61,9 @@ theorem terminal_weight_bound (positive : Bool) (grid : Grid) (horizon p : PTm 1
   have bound : Γ ⊢[PRAAx] le Z (num 9*pw S H*pw U H) := by
     cases positive
     · have cf : scalarAt g.coefficient x = num 9*scalarAt p x := by
-        simp only [g,primeGeometry,Bool.false_eq_true,if_false,scalarAt,PTm.subst_num,PTm.subst_mul]
+        simp only [g,primeGeometry,Bool.false_eq_true,ite_false,scalarAt,PTm.subst_num,PTm.subst_mul]
       have rate : B = S*V := by
-        simp only [B,g,primeGeometry,primeHinge,S,E,V,scalarAt,Bool.false_eq_true,if_false,PTm.subst_mul,
+        simp only [B,g,primeGeometry,primeHinge,S,E,V,scalarAt,Bool.false_eq_true,ite_false,PTm.subst_mul,
           PTm.subst_num,subst_ap2]
       have entry : Γ ⊢[PRAAx] le (scalarAt p x*pw V H) (pw U H) :=
         by simpa only [S,E,U,V,H,primeHinge,scalarAt,PTm.subst_num,PTm.subst_succ,subst_ap2] using
@@ -99,9 +75,9 @@ theorem terminal_weight_bound (positive : Bool) (grid : Grid) (horizon p : PTm 1
           (num 9*scalarAt p x)*(pw S H*pw V H)).eqTrans (congrMul (.eqRefl _) (pw_mul_bases S V H).eqSymm))
         (.eqRefl _) (mul_le_mul_left (num 9*pw S H) entry)
     · have cf : scalarAt g.coefficient x = num 9 := by
-        simp only [g,primeGeometry,if_true,scalarAt,PTm.subst_num]
+        simp only [g,primeGeometry,ite_true,scalarAt,PTm.subst_num]
       have rate : B = S*U := by
-        simp only [B,g,primeGeometry,primeHinge,S,E,U,scalarAt,if_true,PTm.subst_mul,
+        simp only [B,g,primeGeometry,primeHinge,S,E,U,scalarAt,ite_true,PTm.subst_mul,
           PTm.subst_num,PTm.subst_succ,subst_ap2]
       unfold Z
       rw [cf,rate]
