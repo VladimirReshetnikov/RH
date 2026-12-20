@@ -12,13 +12,11 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.FamilyNetwork
 
 open_ipra
-open LeanProofs.IPRA.Foundations.GeneratedModels (of_derivation)
 open LeanProofs.IPRA.Analysis
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory)
-open TerminalModelNumerals (Generated)
-open TerminalRateAccount (item)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
+open LeanProofs.IPRA.Foundations.MaximalContexts (item)
 open Primes (prime)
 open TerminalJetChain (value_eq)
 open TerminalFillingTraceLabelCounts (traceHeightSum degreeCounts)
@@ -26,8 +24,6 @@ open TerminalJetDivisibility (coefficient)
 open TerminalFillingKronecker (totalDegree)
 open GaussianRationalHorner (qzero)
 open RationalSupMetric (rowDenominator)
-
-variable {Γ : List (Fm PTm 1)}
 
 variable {M : PRAModel} {x : M.V} (a : FamilyNetwork 1)
 
@@ -41,7 +37,7 @@ def poweredAction (D I : PTm 1) (Ω : Set (Fm PTm 1)) (N S V r H : PTm 1)
     a.poweredCoefficient D I Ω H
       (RationalFiniteFubini.row (TerminalJetChain.second R Z) j J (var 0))
 
-theorem gaussian_of_actions (g : Generated M x) (hp : prime a.p ∈ theory M x)
+theorem gaussian_of_actions (hp : prime a.p ∈ theory M x)
     (D I N S V r P H c : PTm 1) (hD : le one D ∈ theory M x)
     (R : PTm 2) (K Z : PTm 3) (J : PTm 1) (f : ZB) (y : PTm 1)
     (rows : a.rowsRealized (theory M x) P R K J)
@@ -53,8 +49,8 @@ theorem gaussian_of_actions (g : Generated M x) (hp : prime a.p ∈ theory M x)
   · intro j hj live degree
     rw [apply_rows_at,slot_inst]
     exact a.powered_replay D I H _ hp hD (terms j hj live degree)
-  · have data := ipra_uses [a.realized_rows g P R K J rows,
-    a.realized_columns g N S V r K Z J c f y cols]
+  · have data := ipra_uses [a.realized_rows P R K J rows,
+      a.realized_columns N S V r K Z J c f y cols]
     apply of_derivation data
     have eq := a.schur_matrix_value N S V r P R K Z J c f y (item data 0) (item data 1)
     refine a.rational_schur_match P f y H c _ (value_eq (Prf.eqTrans ?_ eq))

@@ -1,4 +1,3 @@
-import IPRADerivations.Foundations.GeneratedModels.Derivations
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullRowWitness
 
 /-! Choose the coordinate and row before asking for the jet comparison. An expansion at either the full sum or its live weighted contribution suffices for the same local inequality. -/
@@ -10,21 +9,14 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.FrameData
 
 open_ipra
-open LeanProofs.IPRA.Foundations.GeneratedModels (of_derivation)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory)
 open LeanProofs.IPRA.Analysis
-open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open TerminalModelGuard (theory)
-open TerminalModelNumerals (Generated)
-open TerminalRateAccount (prepend item)
 open Primes (prime)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open TerminalJetExponential (scales)
-open RationalSupMetric (numeratorOf denominatorOf)
+open RationalSupMetric (denominatorOf)
 open RationalPrimeValuation (nonzero)
-
-variable {Γ : List (Fm PTm 1)}
 
 variable {M : PRAModel} {x : M.V} (a : FrameData 1)
     (hp : prime a.p ∈ theory M x) (h : a.family.valid ∈ theory M x)
@@ -33,7 +25,7 @@ variable {M : PRAModel} {x : M.V} (a : FrameData 1)
 
 include hp h hi hq cap
 
-theorem product_estimate (g : Generated M x) (D I C d w : PTm 1)
+theorem product_estimate (D I C d w : PTm 1)
     (hs : scales a.p D I C ∈ theory M x)
     (perm : a.permutation ∈ theory M x) (limited : a.limited ∈ theory M x) :
     let u := a.shift D I d w
@@ -46,18 +38,12 @@ theorem product_estimate (g : Generated M x) (D I C d w : PTm 1)
          jetExpansion (theory M x) a.p H d cost (denominatorOf q) (a.contribution u R i l j)) →
         clearedEstimate a.p a.J D I C d cost w a.fees q ∈ theory M x) := by
   intro u H q
-  obtain ⟨l,j,hl,hj,nz,term⟩ := a.contribution_witness hp h R i hi hq cap g u
+  obtain ⟨l,j,hl,hj,nz,term⟩ := a.contribution_witness hp h R i hi hq cap u
   refine ⟨l,j,hl,hj,nz,term,?_⟩
   intro cost jet
-  have bound (z : PTm 1) (live : (z ≐ zero) ∉ theory M x)
-      (exp : jetExpansion (theory M x) a.p H d cost (denominatorOf q) z) :
-      clearedEstimate a.p a.J D I C d cost w a.fees q ∈ theory M x := by
-    have order := order_of_expansion a.p (zabs (numeratorOf q)) u d cost _ z hp hq live exp
-    have data := ipra_uses [perm, limited, order]
-    have use := prepend hp (prepend hs data)
-    exact of_derivation use (recover_price a.p a.J D I C d cost w a.cost a.fees q
-      (item use 0) (item use 1) (a.price (item use 0) (item use 2) (item use 3)) (item use 4))
-  exact jet.elim (bound _ nz) (bound _ term)
+  exact jet.elim
+    (a.estimate_of_expansion hp R i hq D I C d w hs perm limited nz)
+    (a.estimate_of_expansion hp R i hq D I C d w hs perm limited term)
 
 #print axioms product_estimate
 

@@ -12,14 +12,11 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
 
 open_ipra
-open LeanProofs.IPRA.Foundations.GeneratedModels (of_derivation)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
+open LeanProofs.IPRA.Foundations.MaximalContexts (item)
 open LeanProofs.IPRA.Analysis
-open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open TerminalModelGuard (theory)
-open TerminalModelNumerals (Generated)
-open TerminalRateAccount (prepend item)
 open HeckeColengthPackedMinor (width)
 open Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val)
@@ -28,14 +25,12 @@ open TerminalJetExponential (scales)
 open RationalSupMetric (numeratorOf denominatorOf)
 open RationalPrimeValuation (nonzero)
 
-variable {Γ : List (Fm PTm 1)}
-
 variable {M : PRAModel} {x : M.V}
 
 def scaledTarget (p J D I d w t q : PTm 1) :=
   pw p (shiftPrice p J D I d w t)*zabs (numeratorOf q)
 
-theorem network_estimate (g : Generated M x) (p J D I C d w q F S m U M₀ K A B E N r Q Y i : PTm 1)
+theorem network_estimate (p J D I C d w q F S m U M₀ K A B E N r Q Y i : PTm 1)
     (hp : prime p ∈ theory M x) (hs : scales p D I C ∈ theory M x)
     (hq : nonzero q ∈ theory M x) (hF : le one F ∈ theory M x)
     (perm : routes A B Q r ∈ theory M x) (limited : boundedEdges E J r ∈ theory M x)
@@ -51,13 +46,12 @@ theorem network_estimate (g : Generated M x) (p J D I C d w q F S m U M₀ K A B
       (∀ cost : PTm 1, jetExpansion (theory M x) p H d cost (denominatorOf q) (entry V l) →
         clearedEstimate p J D I C d cost w (directedFees p J M₀ K A B E N r Q) q ∈ theory M x) := by
   intro t X H Z V target
-  obtain ⟨l,hl,nz,bound⟩ := one_coordinate_bound g p (zabs (numeratorOf q))
+  obtain ⟨l,hl,nz,bound⟩ := one_coordinate_bound p (zabs (numeratorOf q))
     (shiftPrice p J D I d w t) F S m J U M₀ K A B E N r Q Y i hp hq hF hi target
   refine ⟨l,hl,nz,?_⟩
   intro cost jet
   have order := bound d cost (denominatorOf q) jet
-  have data := ipra_uses [perm, limited, order]
-  have use := prepend hp (prepend hs (prepend hF data))
+  have use := ipra_uses [hp, hs, hF, perm, limited, order]
   apply of_derivation use
   have fees := network_bound p F S m J U M₀ K A B E N r Q
     (item use 0) (item use 2) (item use 3) (item use 4)

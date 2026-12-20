@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.GeneratedModels.Derivations
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullAccuracyModel
 
 /-! The changed derivative estimate only needs weighted errors at the original precision. The projection and power replay use the increased precision. -/
@@ -9,10 +10,9 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.FamilyNetwork
 
 open_ipra
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
 open LeanProofs.IPRA.Analysis
-open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open LeanProofs.IPRA.Foundations.GeneratedModels (Generated theory of_derivation)
 open Primes (prime)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open TerminalFillingTraceLabelCounts (traceHeightSum)
@@ -21,14 +21,14 @@ open RationalPrimeValuation (nonzero)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 
 variable {M : PRAModel} {x : M.V} (a : FamilyNetwork 1)
-    (g : Generated M x) (hp : prime a.p ∈ theory M x)
+    (hp : prime a.p ∈ theory M x)
     (D I C : PTm 1) (hI : le I D ∈ theory M x) (hs : scales a.p D I C ∈ theory M x)
     (perm : a.permutation ∈ theory M x) (lim : a.limited ∈ theory M x)
     (b : PTm 1) (hb : le b a.N ∈ theory M x) (ok : a.valid (theory M x))
     (i : PTm 1) (hi : lt i a.words ∈ theory M x)
     (fits : tupleFits a.Q a.base a.records i ∈ theory M x)
 
-include g hp hI hs perm lim hb ok hi fits
+include hp hI hs perm lim hb ok hi fits
 
 theorem weighted_derivative_estimate (v S V r w : PTm 1) (A : PTm 2) (s U : PTm 1) (G : PTm 2)
     (hq : nonzero (entry (a.changedRow A s (traceHeightSum V r r) U G) i) ∈ theory M x)
@@ -52,7 +52,7 @@ theorem weighted_derivative_estimate (v S V r w : PTm 1) (A : PTm 2) (s U : PTm 
       (entry (a.changedRow A s d U G) i) ∈ theory M x := by
   let d := traceHeightSum V r r
   let R := a.changedRow A s d U G
-  refine a.projected_precision_estimate g hp D I C hI hs perm lim b hb ok R i hi fits hq
+  refine a.projected_precision_estimate hp D I C hI hs perm lim b hb ok R i hi fits hq
     v S V r w layout ?_
   intro d' u H P l hl t survives
   obtain ⟨Z,cols,terms⟩ := cmp l hl survives

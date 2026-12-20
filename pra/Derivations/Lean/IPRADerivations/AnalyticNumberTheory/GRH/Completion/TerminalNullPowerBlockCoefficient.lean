@@ -12,18 +12,14 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.FamilyNetwork
 
 open_ipra
-open LeanProofs.IPRA.Foundations.GeneratedModels (of_derivation)
 open LeanProofs.IPRA.Analysis
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory)
-open TerminalModelNumerals (Generated)
-open TerminalRateAccount (item)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
+open LeanProofs.IPRA.Foundations.MaximalContexts (item)
 open Primes (prime)
 open TerminalJetExponential (scales)
 open RationalDeterminantPrimeIntegral (integral)
-
-variable {Γ : List (Fm PTm 1)}
 
 variable {M : PRAModel} {x : M.V} (a : FamilyNetwork 1)
 
@@ -42,12 +38,12 @@ theorem powered_replay (D I H z : PTm 1) (hp : prime a.p ∈ theory M x)
   exact of_derivation use ((item use 2).eqTrans
     (power_sum_eq _ _ _ _ _ (item use 0) pos (item use 1)))
 
-theorem powered_integral (g : Generated M x) (D I C H z : PTm 1)
+theorem powered_integral (D I C H z : PTm 1)
     (hp : prime a.p ∈ theory M x) (hI : le I D ∈ theory M x) (hs : scales a.p D I C ∈ theory M x)
     (perm : a.permutation ∈ theory M x) (lim : a.limited ∈ theory M x)
     (data : a.poweredCoefficient D I (theory M x) H z) :
     integral a.p z ∈ theory M x :=
-  a.replayed_integral g hp D I C hI hs perm lim H z (a.powered_replay D I H z hp hs.1 data)
+  a.replayed_integral hp D I C hI hs perm lim H z (a.powered_replay D I H z hp hs.1 data)
 
 #print axioms powered_replay
 #print axioms powered_integral

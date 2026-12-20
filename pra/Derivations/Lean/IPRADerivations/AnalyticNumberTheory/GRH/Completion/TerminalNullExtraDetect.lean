@@ -13,26 +13,21 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.FamilyNetwork
 
 open_ipra
-open LeanProofs.IPRA.Foundations.GeneratedModels (of_derivation)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
+open LeanProofs.IPRA.Foundations.MaximalContexts (item)
 open LeanProofs.IPRA.Analysis
-open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open TerminalModelGuard (theory)
-open TerminalModelNumerals (Generated)
-open TerminalRateAccount (item)
 open Primes (prime)
 open RationalPrimeValuation (nonzero)
 
-variable {Γ : List (Fm PTm 1)}
-
 variable {M : PRAModel} {x : M.V} (a : FamilyNetwork 1)
-    (g : Generated M x) (hp : prime a.p ∈ theory M x)
+    (hp : prime a.p ∈ theory M x)
 variable (b : PTm 1) (hb : le b a.N ∈ theory M x) (ok : a.valid (theory M x))
     (R i : PTm 1) (hi : lt i a.words ∈ theory M x)
     (fits : tupleFits a.Q a.base a.records i ∈ theory M x) (hq : nonzero (entry R i) ∈ theory M x)
 include hb ok hi fits hq
-include g hp
+include hp
 
 theorem extra_detect (u : PTm 1) :
     let H := rowOrder a.p u R i
@@ -40,7 +35,7 @@ theorem extra_detect (u : PTm 1) :
     ∃ l : PTm 1, lt l a.degree ∈ theory M x ∧
       (rem (entry Z l) (pw a.p (succ H)) ≐ zero) ∉ theory M x := by
   intro H Z
-  obtain ⟨l,hl,live⟩ := a.shifted_detect g hp b hb ok R i hi fits hq u
+  obtain ⟨l,hl,live⟩ := a.shifted_detect hp b hb ok R i hi fits hq u
   refine ⟨l,hl,?_⟩
   have nz : neg (rem (entry (a.schurSum (succ H) b (a.weights (succ H) (succ u) R)) l)
       (pw a.p (succ (succ H))) ≐ zero) ∈ theory M x := live

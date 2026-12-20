@@ -11,18 +11,14 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
 
 open_ipra
-open LeanProofs.IPRA.Foundations.GeneratedModels (of_derivation)
 open LeanProofs.IPRA.Analysis
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open TerminalModelGuard (theory)
-open TerminalModelNumerals (Generated)
-open TerminalRateAccount (item)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
+open LeanProofs.IPRA.Foundations.MaximalContexts (item)
 open Primes (prime)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit)
-
-variable {Γ : List (Fm PTm 1)}
 
 variable {M : PRAModel} {x : M.V}
 
@@ -34,11 +30,11 @@ variable (P T D w v : PTm 1)
 
 include hp fit sites
 
-theorem tuple_delta (g : Generated M x) (hD : le one D ∈ theory M x)
+theorem tuple_delta (hD : le one D ∈ theory M x)
     (hv : lt v (pw D Q) ∈ theory M x) (early : le w v ∈ theory M x) :
     lt (bandIndex p J c P Q) F ∈ theory M x ∧
     (entry (bandProduct p F S H T Q) (bandIndex p J c P Q) ≐ eqb w v) ∈ theory M x := by
-  obtain ⟨hl,read⟩ := replayed_product g p F S H m J c U Y K A B E N r Q P T hp fit
+  obtain ⟨hl,read⟩ := replayed_product p F S H m J c U Y K A B E N r Q P T hp fit
     (fun s hs => tuple_site_realized (sites s hs))
   refine ⟨hl,?_⟩
   have use := ipra_uses [early]
@@ -49,7 +45,7 @@ theorem tuple_delta (g : Generated M x) (hD : le one D ∈ theory M x)
     exact of_derivation ctx ((item ctx 0).eqTrans
       ((congrAp2 remF (item ctx 1) (.eqRefl _)).eqTrans
         ((rem_zero _).eqTrans (eqb_of_ne (Common.ne_of_lt (item ctx 2))).eqSymm)))
-  · have u := tuple_scalar_same p F S H m J c U Y K A B E N r Q hp fit P T D w v sites g same
+  · have u := tuple_scalar_same p F S H m J c U Y K A B E N r Q hp fit P T D w v sites same
     have ctx := ipra_uses [read, u, (show (w ≐ v) ∈ theory M x from same), hp]
     apply of_derivation ctx
     have hq : _ ⊢[PRAAx] le two (pw p (succ H)) :=

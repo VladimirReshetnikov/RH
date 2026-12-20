@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.GeneratedModels.Derivations
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullReplayLinearLocal
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullReplayLinearGuardSparse
 
@@ -10,27 +11,18 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.ReplayLinear
 
 open_ipra
+open LeanProofs.IPRA.Foundations.GeneratedModels (Generated theory of_derivation)
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open Primes (prime)
 open MinorAxis (setup)
 open MinorSource (records sites targets width)
 open MinorSubst (volume)
 open TerminalFillingTraceLabelCounts (traceHeightSum)
-open HeckeColengthResidueSums (scalarVector scalar_vector_at scalar_vector_coordinates)
-open GaussianRationalHorner (qmul)
-open SourceEvaluation (determinantSum fillings extent)
-open LeanProofs.ConciseIPRA
+open SourceEvaluation (fillings extent)
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
-open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
 open TerminalJetExponential (scales)
 open RationalPrimeValuation (nonzero)
-
-variable {Γ : List (Fm PTm 1)}
 
 variable {M : PRAModel} {x : M.V} (a : FamilyNetwork 1)
     (g : Generated M x) (hp : prime a.p ∈ theory M x)
@@ -64,18 +56,17 @@ theorem record_estimate (E V G Z w : PTm 1) (L : PTm 2)
     clearedEstimate a.p a.J D I C d (slotCost a.p a.Q b d) w a.fees (entry R i) ∈ theory M x := by
   intro T S Y r d A U R F u H J P hq tests
   obtain ⟨W,X,paid,interp,test⟩ := tests
-  have nil : Uses (theory M x) [] := by simp [Uses]
-  have layout := close (maximal M x) (prepend shape nil)
-    (ReplaySource.stacked_layout a.records E V G Z a.m a.Q b (item (prepend shape nil) 0))
-  have room := close (maximal M x) nil (grid_room a b T d)
-  have wide : le (extent a T d) J ∈ theory M x := close (maximal M x) nil (le_add_right _ _)
-  refine VectorGrid.derivative_estimate a g hp D I C hI hs perm lim b hb ok i hi fits
+  have layout := of_derivation (ipra_uses [shape])
+    (ReplaySource.stacked_layout a.records E V G Z a.m a.Q b Prf.hyp0)
+  have room := of_derivation (M := M) (x := x) .nil (grid_room a b T d)
+  have wide : le (extent a T d) J ∈ theory M x := of_derivation .nil (le_add_right _ _)
+  refine VectorGrid.derivative_estimate a hp D I C hI hs perm lim b hb ok i hi fits
     S Y r w A r U L hq layout J wide ?_
   exact paired_tests a g H P W b X E V G Z u J F hp hb ok shape paid
-    (close (maximal M x) nil (le_refl P)) wide room
+    (of_derivation .nil (le_refl P)) wide room
     (agreement_of_local a g P b E V G Z X d hp ok shape interp)
     (test_at_of_common a H (succ P) _ U b S Y r J F hp room
-      (close (maximal M x) nil (le_succ_self P)) test)
+      (of_derivation .nil (le_succ_self P)) test)
 
 #print axioms record_estimate
 

@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.GeneratedModels.Derivations
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullTupleDetection
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullReplayEstimate
 
@@ -10,13 +11,11 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.FamilyNetwork
 
 open_ipra
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
+open LeanProofs.IPRA.Foundations.MaximalContexts (item)
 open LeanProofs.IPRA.Analysis
-open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
-open TerminalModelNumerals (Generated)
-open LeanProofs.IPRA.Foundations.MaximalContexts (item)
 open Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs)
@@ -25,11 +24,9 @@ open RationalSupMetric (numeratorOf denominatorOf)
 open RationalPrimeValuation (nonzero)
 open HeckeColengthMonicResidueRepack (packResidueVector)
 
-variable {Γ : List (Fm PTm 1)}
-
 variable {M : PRAModel} {x : M.V} (a : FamilyNetwork 1)
     (hp : prime a.p ∈ theory M x)
-variable (g : Generated M x) (D I C d w : PTm 1)
+variable (D I C d w : PTm 1)
     (hs : scales a.p D I C ∈ theory M x)
     (perm : a.permutation ∈ theory M x) (lim : a.limited ∈ theory M x)
 include hs perm lim
@@ -48,7 +45,7 @@ theorem of_live_jet (q cost z : PTm 1) (hq : nonzero q ∈ theory M x)
 
 variable (ok : a.valid (theory M x)) (R i : PTm 1) (hi : lt i a.words ∈ theory M x)
     (fits : tupleFits a.Q a.base a.records i ∈ theory M x) (hq : nonzero (entry R i) ∈ theory M x)
-include g ok hi fits hq
+include ok hi fits hq
 
 theorem estimate (cost : PTm 1)
     (jets :
@@ -58,7 +55,7 @@ theorem estimate (cost : PTm 1)
       JetCombination (theory M x) a.p H d cost (denominatorOf (entry R i))
         (entry (a.total H W) (a.address H W))) :
     clearedEstimate a.p a.J D I C d cost w a.fees (entry R i) ∈ theory M x := by
-  have live := (a.detect hp ok R i hi fits hq g (a.shift D I d w)).2
+  have live := (a.detect hp ok R i hi fits hq (a.shift D I d w)).2
   exact a.of_live_jet hp D I C d w hs perm lim _ cost _ hq live jets
 
 theorem twisted_estimate (X : PTm 1)
@@ -71,7 +68,7 @@ theorem twisted_estimate (X : PTm 1)
       (∀ cost : PTm 1, JetCombination (theory M x) a.p H d cost (denominatorOf (entry R i)) (entry Y l) →
         clearedEstimate a.p a.J D I C d cost w a.fees (entry R i) ∈ theory M x) := by
   intro u H W Y
-  obtain ⟨l,hl,live⟩ := a.detect_twisted hp ok R i hi fits hq g u X nz
+  obtain ⟨l,hl,live⟩ := a.detect_twisted hp ok R i hi fits hq u X nz
   exact ⟨l,hl,live,fun cost => a.of_live_jet hp D I C d w hs perm lim _ cost _ hq live⟩
 
 #print axioms of_live_jet

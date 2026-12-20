@@ -1,8 +1,10 @@
+import IPRADerivations.Foundations.GeneratedModels.TermInduction
 import IPRADerivations.Foundations.GeneratedModels.Derivations
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullBandInduction
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullBandReplay
 
-/-! A simultaneous coefficient identity for an internally finite list of replayed products. Use generation to supply the local comparisons one site at a time. -/
+/-! A simultaneous coefficient identity for an internally finite list of replayed products.
+It suffices to check each site named by a term at the model point. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 2000000
@@ -11,19 +13,15 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
 
 open_ipra
-open LeanProofs.IPRA.Foundations.GeneratedModels (of_derivation)
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open Primes (prime)
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory)
-open TerminalModelInstances (all_iff)
-open TerminalModelNumerals (Generated)
-open TerminalRateAccount (prepend item)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
+open LeanProofs.IPRA.Foundations.GeneratedModels.TermHull (bounded)
+open LeanProofs.IPRA.Foundations.MaximalContexts (item)
 open TerminalSourceFamilyTable (horizon)
-
-variable {Γ : List (Fm PTm 1)}
 
 variable {M : PRAModel} {x : M.V}
 
@@ -37,7 +35,7 @@ def siteRealized (Ω : Set (Fm PTm 1)) (p F S H m J c U Y K A B E N r P T s : PT
     (entry P s ≐ entry f.pivots j) ∈ Ω ∧
     (entry T s ≐ transportTerm p F S H V f.diagram f.marking f.fibres f.count f.size i) ∈ Ω
 
-theorem replayed_product (g : Generated M x) (p F S H m J c U Y K A B E N r Q P T : PTm 1)
+theorem replayed_product (p F S H m J c U Y K A B E N r Q P T : PTm 1)
     (hp : prime p ∈ theory M x) (fit : le (pw p J * pw (pw p c) Q) F ∈ theory M x)
     (sites : ∀ s : PTm 1, lt s Q ∈ theory M x →
       siteRealized (theory M x) p F S H m J c U Y K A B E N r P T s) :
@@ -46,14 +44,12 @@ theorem replayed_product (g : Generated M x) (p F S H m J c U Y K A B E N r Q P 
       rem (bandScalar p J c P T Q) (pw p (succ H))) ∈ theory M x := by
   have steps : bandSteps p F S H J c P T Q ∈ theory M x := by
     unfold bandSteps
-    rw [all_iff g]
-    simp only [Fm.subst_imp,subst_lt,subst_bandAdvance,Syn.subst_inst_shift,Syn.subst_var,Syn.inst_zero]
+    refine bounded M x _ ?_ Q ?_
+    · exact ⟨⟨trivial,trivial⟩,trivial,trivial,trivial⟩
+    simp only [subst_bandAdvance,Syn.subst_inst_shift,Syn.subst_var,Syn.inst_zero]
     intro s hs
-    change lt s Q ∈ theory M x at hs
     obtain ⟨f,i,j,valid,hm,hN,room,rect,hi,hj,pivot,row⟩ := sites s hs
-    have fields := ipra_uses [hi, hj, pivot, row]
-    have size := prepend hs (prepend fit (prepend room (prepend rect fields)))
-    have use := prepend hp (prepend valid (prepend hm (prepend hN size)))
+    have use := ipra_uses [hp, valid, hm, hN, hs, fit, room, rect, hi, hj, pivot, row]
     exact of_derivation use (f.replay_advance p F S H m J c U Y K A B E N r Q s
       (item use 0) (item use 1) (item use 2) (item use 3) (item use 4) (item use 5) (item use 6) (item use 7)
       P T i j (item use 8) (item use 9) (item use 10) (item use 11))

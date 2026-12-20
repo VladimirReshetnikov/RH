@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.GeneratedModels.Derivations
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullBlendAccuracy
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullBlendRow
 
@@ -10,17 +11,15 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.Blend
 
 open_ipra
+open LeanProofs.IPRA.Foundations.GeneratedModels (Generated theory of_derivation)
 open LeanProofs.IPRA.Analysis
 open RationalFiniteSum (sum)
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
-open TerminalModelNumerals (Generated)
 open MinorSource (family width sites targets)
 open MinorAxis (setup)
 open TerminalFillingTraceLabelCounts (traceHeightSum)
 open ImageReadout (inputs)
-open MinorSubst (volume directionKernel subst_directionKernel pullbackEntry subst_pullbackEntry
-  pullbackTerms pullback_terms_at sourcePullback direction_row_jet)
+open MinorSubst (volume)
 open TerminalFillingTraceLabelCounts (degreeCounts)
 open TerminalFillingKronecker (totalDegree)
 open MinorSource (records records_addressed)
@@ -76,7 +75,7 @@ theorem derivative_estimate (g : Generated M x) (hp : prime a.p ∈ theory M x)
   let S := sites T a.records a.Q
   let V := targets T a.records a.Q
   have addr := of_derivation (M := M) (x := x) .nil (records_addressed a.records E B G C m a.Q b)
-  refine a.ordinary_derivative_estimate g hp D I K hI hs perm lim b hb ok i hi fits
+  refine a.ordinary_derivative_estimate hp D I K hI hs perm lim b hb ok i hi fits
     S V r w A r U F hq (record_layout a T G C m b shape addr) ?_
   intro _ _ _ _ _ _ _ l hl _ detected
   obtain ⟨L,Z,W,live,action⟩ := test l hl detected

@@ -1,3 +1,5 @@
+import IPRADerivations.Foundations.GeneratedModels.Derivations
+import IPRADerivations.Foundations.GeneratedModels.TermInduction
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullTwistFactors
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullTwistModel
 
@@ -11,14 +13,11 @@ set_option maxRecDepth 7200
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
 
 open_ipra
-open LeanProofs.ConciseIPRA
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
+open LeanProofs.IPRA.Foundations.MaximalContexts (item)
+open LeanProofs.IPRA.Foundations.GeneratedModels.TermHull (bounded)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
-open TerminalModelInstances (all_iff)
-open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
 open HeckeColengthMonicResidueRepack (packResidueVector subst_packResidueVector)
 open Primes (prime)
 
@@ -56,7 +55,7 @@ theorem twist_body_live (p F S H X D s : PTm n)
 
 variable {M : PRAModel} {x : M.V}
 
-theorem twist_product_witness (g : Generated M x) (p F S H X D Q Y i : PTm 1)
+theorem twist_product_witness (p F S H X D Q Y i : PTm 1)
     (hp : prime p ∈ theory M x) (hF : le one F ∈ theory M x)
     (sites : ∀ s : PTm 1, lt s Q ∈ theory M x →
       (entry D s ≐ zero) ∈ theory M x ∨ (packResidueVector p F (entry X s) ≐ zero) ∉ theory M x)
@@ -64,18 +63,19 @@ theorem twist_product_witness (g : Generated M x) (p F S H X D Q Y i : PTm 1)
     (live : (rem (entry Y i) (pw p (succ H)) ≐ zero) ∉ theory M x) :
     ∃ l : PTm 1, lt l F ∈ theory M x ∧
       (rem (entry (liftMul p F S H (twistProduct p F S H X D Q) Y) l) (pw p (succ H)) ≐ zero) ∉ theory M x := by
-  apply twist_witness_mod g p F S H _ Y i hp hF _ hi live
+  apply twist_witness_mod p F S H _ Y i hp hF _ hi live
   have all : twistFactors twistBody p F Q (twistData p F S H X D) ∈ theory M x := by
     unfold twistFactors
-    rw [all_iff g]
-    simp only [Fm.subst_imp,neg,Fm.subst_eq,subst_lt,subst_packResidueVector,subst_inst2,
+    refine bounded M x _ ?_ Q ?_
+    · exact ⟨trivial,trivial⟩
+    simp only [neg,Fm.subst_imp,Fm.subst_eq,subst_packResidueVector,subst_inst2,
       Syn.subst_inst_shift,Syn.subst_var,Syn.inst_zero,PTm.subst_zero]
     intro s hs
     have ok : ((entry D s ≐ zero) ⋎ neg (packResidueVector p F (entry X s) ≐ zero)) ∈ theory M x := sites s hs
-    have use := prepend ok (prepend hp (prepend hF (by simp [Uses] : Uses (theory M x) [])))
-    exact close (maximal M x) use (twist_body_live p F S H X D s (item use 1) (item use 2) (item use 0))
-  have use := prepend all (prepend hp (prepend hF (by simp [Uses] : Uses (theory M x) [])))
-  exact close (maximal M x) use (twist_fold_nonzero twistBody p F S H Q _ (item use 1)
+    have use := ipra_uses [ok, hp, hF]
+    exact of_derivation use (twist_body_live p F S H X D s (item use 1) (item use 2) (item use 0))
+  have use := ipra_uses [all, hp, hF]
+  exact of_derivation use (twist_fold_nonzero twistBody p F S H Q _ (item use 1)
     (item use 2) (item use 0))
 
 #print axioms twist_body_at

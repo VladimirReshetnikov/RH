@@ -1,7 +1,8 @@
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.RationalKernelCovariance
+import IPRADerivations.Foundations.GeneratedModels.BoundedConnectives
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullTransposePolynomial
 
-/-! The action equations may be checked separately at each internal
-word and monomial of a generated arithmetic model. -/
+/-! Check the two action equations at term indices of a pointed arithmetic model. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1780000
@@ -14,14 +15,10 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open TerminalModelGuard (theory)
-open TerminalModelInstances (all_iff)
-open TerminalModelNumerals (Generated)
-open RationalArithmetic (multiply subst_multiply)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory)
+open LeanProofs.IPRA.Foundations.GeneratedModels.TermHull (bounded_test_iff)
+open RationalArithmetic (multiply)
 open RationalIntegerNormalization (normalize)
-open TerminalJetChain (covariant)
-
-variable {Γ : List (Fm PTm 1)}
 
 variable {M : PRAModel} {x : M.V} (a : FamilyNetwork 1)
 
@@ -36,22 +33,21 @@ def columnsRealized (Ω : Set (Fm PTm 1)) (N S V r : PTm 1) (K Z : PTm 3)
       j (slotTerms N S V r) (var 0) ≐
       multiply (normalize (ZT.ofNat c) one) (inst2 (a.schurPolynomial K f y) j (var 0))) ∈ Ω
 
-theorem realized_rows (g : Generated M x) (P : PTm 1) (R : PTm 2) (K : PTm 3) (J : PTm 1)
+theorem realized_rows (P : PTm 1) (R : PTm 2) (K : PTm 3) (J : PTm 1)
     (h : a.rowsRealized (theory M x) P R K J) :
     readsRow R K a.Q a.base a.records P J (var 0) ∈ theory M x := by
-  rw [readsRow,all_iff g]
-  simp only [Fm.subst_imp,Fm.subst_eq,subst_lt,subst_tupleFits,subst_entry,
+  unfold readsRow
+  refine (bounded_test_iff M x _ ?_ a.words).mpr ?_
+  · exact .imp (.all (Syn.shift a.Q) (.qf trivial)) (.qf trivial)
+  simp only [Fm.subst_imp,Fm.subst_eq,subst_tupleFits,subst_entry,
     RationalFiniteFubini.subst_row,Syn.subst_inst_shift,Syn.subst_var,Syn.inst_zero]
   exact h
 
-theorem realized_columns (g : Generated M x) (N S V r : PTm 1) (K Z : PTm 3)
+theorem realized_columns (N S V r : PTm 1) (K Z : PTm 3)
     (J c : PTm 1) (f : ZB) (y : PTm 1)
     (h : a.columnsRealized (theory M x) N S V r K Z J c f y) :
-    a.comparesColumns N S V r K Z J c f y ∈ theory M x := by
-  rw [comparesColumns,covariant,all_iff g]
-  simp only [Fm.subst_imp,Fm.subst_eq,subst_lt,subst_inst2,subst_multiply,
-    RationalFiniteFubini.subst_column,Syn.subst_inst_shift,Syn.subst_var,Syn.inst_zero]
-  exact h
+    a.comparesColumns N S V r K Z J c f y ∈ theory M x :=
+  RationalKernel.covariant_in_model h
 
 #print axioms realized_rows
 #print axioms realized_columns

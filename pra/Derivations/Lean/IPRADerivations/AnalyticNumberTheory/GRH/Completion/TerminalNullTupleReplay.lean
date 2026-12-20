@@ -12,12 +12,10 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.FamilyNetwork
 
 open_ipra
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory)
 open LeanProofs.IPRA.Analysis
-open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open TerminalModelGuard (theory)
-open TerminalModelNumerals (Generated)
 open Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val)
 open TerminalJetExponential (scales)
@@ -26,10 +24,8 @@ open RationalPrimeValuation (nonzero)
 open TerminalJetDivisibility (homogeneous factorialTerms)
 open TerminalJetExponential (rationalJet)
 
-variable {Γ : List (Fm PTm 1)}
-
 variable {M : PRAModel} {x : M.V} (a : FamilyNetwork 1)
-    (g : Generated M x) (hp : prime a.p ∈ theory M x)
+    (hp : prime a.p ∈ theory M x)
     (D I C : PTm 1) (hI : le I D ∈ theory M x) (hs : scales a.p D I C ∈ theory M x)
     (perm : a.permutation ∈ theory M x) (lim : a.limited ∈ theory M x)
 
@@ -40,7 +36,7 @@ def replayedJet (Ω : Set (Fm PTm 1)) (H d cost W z : PTm 1) : Prop :=
     (∀ i : PTm 1, lt i m ∈ Ω → a.replayedCoefficient D I Ω H (inst2 G i y)) ∧
     matchesJet a.p H W z (rationalJet (factorialTerms A N) G Q m y) ∈ Ω
 
-include g hp hI hs perm lim
+include hp hI hs perm lim
 
 theorem of_replayed_jet (q d cost w z : PTm 1) (hq : nonzero q ∈ theory M x)
     (live : (rem z (pw a.p (succ (val a.p (scaledTarget a.p a.J D I d w a.cost q)))) ≐ zero) ∉ theory M x)
@@ -49,7 +45,7 @@ theorem of_replayed_jet (q d cost w z : PTm 1) (hq : nonzero q ∈ theory M x)
     clearedEstimate a.p a.J D I C d cost w a.fees q ∈ theory M x := by
   obtain ⟨A,G,Q,N,b,L,m,y,hd,hc,small,hom,rows,eq⟩ := jet
   exact a.of_rational_jet hp D I C d w hs perm lim q cost z hq live A G Q N b L m y hd hc small hom
-    (a.replayed_terms g hp D I C hI hs perm lim _ G m y rows) eq
+    (a.replayed_terms hp D I C hI hs perm lim _ G m y rows) eq
 
 variable (b : PTm 1) (hb : le b a.N ∈ theory M x) (ok : a.valid (theory M x))
     (R i : PTm 1) (hi : lt i a.words ∈ theory M x)
@@ -64,8 +60,8 @@ theorem schur_replayed_estimate (d w : PTm 1) :
       (∀ cost : PTm 1, a.replayedJet D I (theory M x) H d cost (denominatorOf (entry R i)) (entry Z l) →
         clearedEstimate a.p a.J D I C d cost w a.fees (entry R i) ∈ theory M x) := by
   intro u H Z
-  obtain ⟨l,hl,live⟩ := a.schur_detect g hp ok b hb R i hi fits hq u
-  exact ⟨l,hl,live,fun cost => a.of_replayed_jet g hp D I C hI hs perm lim _ d cost w _ hq live⟩
+  obtain ⟨l,hl,live⟩ := a.schur_detect hp ok b hb R i hi fits hq u
+  exact ⟨l,hl,live,fun cost => a.of_replayed_jet hp D I C hI hs perm lim _ d cost w _ hq live⟩
 
 #print axioms of_replayed_jet
 #print axioms schur_replayed_estimate

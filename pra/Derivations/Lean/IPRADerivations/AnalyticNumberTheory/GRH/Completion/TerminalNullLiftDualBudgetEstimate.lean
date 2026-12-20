@@ -11,6 +11,7 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.LiftDual
 
 open_ipra
+open LeanProofs.IPRA.Foundations.GeneratedModels (Generated theory of_derivation)
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open Primes (prime)
@@ -19,17 +20,13 @@ open MinorSource (records sites targets width)
 open MinorSubst (volume)
 open TerminalFillingTraceLabelCounts (traceHeightSum)
 open SourceEvaluation (fillings extent)
-open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open LeanProofs.IPRA.Foundations.GeneratedModels (Generated theory of_derivation)
 open TerminalJetExponential (scales)
 open RationalPrimeValuation (nonzero)
 open ReplayLinear (network gridWidth)
 open ReplayLinear (substitution)
 open ReplayLinear (grid_room agreement_of_local replay_tests multiplier)
 open SiteRead (unitInput local_agreement labels)
-
-variable {Γ : List (Fm PTm 1)}
 
 variable {M : PRAModel} {x : M.V} (a : FamilyNetwork 1)
 
@@ -79,7 +76,7 @@ theorem budget_estimate_at (E V G Z W w : PTm 1) (L : PTm 2)
   have enough : le P (succ P) ∈ theory M x := of_derivation .nil (le_succ_self P)
   have eq := agreement_of_local a g P b E V G Z X d hp ok shape
     (local_agreement a g P E V G Z b d hp hb ok lab shape)
-  refine VectorGrid.derivative_estimate a g hp D I C hI hs perm lim b hb ok i hi fits
+  refine VectorGrid.derivative_estimate a hp D I C hI hs perm lim b hb ok i hi fits
     S Y r w A r U L hq layout J wide ⟨B,?_,?_⟩
   · have low := of_derivation (M := M) (x := x) .nil
       (le_trans (VectorGrid.depth_lower (succ H + guardDigits a.p F J) J zero)

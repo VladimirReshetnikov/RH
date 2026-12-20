@@ -11,26 +11,21 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.FamilyNetwork
 
 open_ipra
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory)
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open Primes (prime)
 open RationalPrimeValuation (nonzero)
-open RationalSupMetric (numeratorOf denominatorOf rowDenominator)
-open LeanProofs.ConciseIPRA
+open RationalSupMetric (rowDenominator)
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs)
-open TerminalModelNumerals (Generated)
 open TerminalFillingTraceLabelCounts (traceHeightSum)
 open TerminalJetExponential (scales)
 
 variable {M : PRAModel} {x : M.V} (a : FamilyNetwork 1)
 
 theorem projected_precision_estimate
-    (g : Generated M x) (hp : prime a.p ∈ theory M x)
+    (hp : prime a.p ∈ theory M x)
     (D I C : PTm 1) (hI : le I D ∈ theory M x) (hs : scales a.p D I C ∈ theory M x)
     (perm : a.permutation ∈ theory M x) (lim : a.limited ∈ theory M x)
     (b : PTm 1) (hb : le b a.N ∈ theory M x) (ok : a.valid (theory M x))
@@ -49,7 +44,7 @@ theorem projected_precision_estimate
           a.precisionComparison D I (theory M x) b S V r H K (pw a.p u) (rowDenominator R a.words) t) :
     let d := traceHeightSum V r r
     clearedEstimate a.p a.J D I C d (slotCost a.p a.Q b d) w a.fees (entry R i) ∈ theory M x := by
-  refine a.lifted_precision_estimate g hp D I C hI hs perm lim b hb ok R i hi fits hq v S V r w layout ?_
+  refine a.lifted_precision_estimate hp D I C hI hs perm lim b hb ok R i hi fits hq v S V r w layout ?_
   intro d u H K l hl
   exact ⟨a.projectedLift K b l,var 0,a.projected_reads K b l hp hl,cmp l hl⟩
 

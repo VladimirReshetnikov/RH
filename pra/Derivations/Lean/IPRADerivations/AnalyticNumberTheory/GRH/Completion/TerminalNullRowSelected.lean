@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullRowResidue
+import IPRADerivations.Algebra.FiniteAlgebra.ResidueContributions
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPivotEstimate
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullRowFrame
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullFillingSite
 
@@ -8,7 +9,12 @@ set_option autoImplicit false
 set_option maxHeartbeats 1800000
 set_option maxRecDepth 7000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.FrameData
+namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
+
+export LeanProofs.IPRA.Algebra.FiniteAlgebra
+  (weightedContribution subst_weightedContribution weighted_zero live_contribution)
+
+namespace FrameData
 
 open_ipra
 open LeanProofs.IPRA.Analysis
@@ -61,4 +67,6 @@ theorem contribution_eq (u R i l j : PTm n)
 #print axioms selected_product
 #print axioms contribution_eq
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.FrameData
+end FrameData
+
+end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame

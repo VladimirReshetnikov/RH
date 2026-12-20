@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.GeneratedModels.Derivations
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPrecisionJet
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPrecisionWitness
 
@@ -11,26 +12,22 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.FamilyNetwork
 
 open_ipra
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
+open LeanProofs.IPRA.Foundations.MaximalContexts (item)
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open Primes (prime)
 open RationalPrimeValuation (nonzero)
-open RationalSupMetric (numeratorOf denominatorOf rowDenominator)
-open LeanProofs.ConciseIPRA
+open RationalSupMetric (rowDenominator)
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs)
-open TerminalModelNumerals (Generated)
 open TerminalFillingTraceLabelCounts (traceHeightSum)
 open TerminalJetExponential (scales)
 
 variable {M : PRAModel} {x : M.V} (a : FamilyNetwork 1)
 
 theorem lifted_precision_estimate
-    (g : Generated M x) (hp : prime a.p ∈ theory M x)
+    (hp : prime a.p ∈ theory M x)
     (D I C : PTm 1) (hI : le I D ∈ theory M x) (hs : scales a.p D I C ∈ theory M x)
     (perm : a.permutation ∈ theory M x) (lim : a.limited ∈ theory M x)
     (b : PTm 1) (hb : le b a.N ∈ theory M x) (ok : a.valid (theory M x))
@@ -54,17 +51,17 @@ theorem lifted_precision_estimate
   let T := clearRow R a.words
   let u := a.shift D I d w
   let H := rowOrder a.p u T i
-  obtain ⟨l,hl,choose⟩ := a.precision_witness g hp b hb ok R i hi fits hq u v
+  obtain ⟨l,hl,choose⟩ := a.precision_witness hp b hb ok R i hi fits hq u v
   obtain ⟨f,y,read,compare⟩ := cmp l hl
   have live := choose f y read
-  have use := prepend hp (prepend hi (prepend hq (by simp [Uses] : Uses (theory M x) [])))
-  have den := close (maximal M x) use (clear_denominator R a.words i (item use 1))
-  have nz := close (maximal M x) use
+  have use := ipra_uses [hp, hi, hq]
+  have den := of_derivation use (clear_denominator R a.words i (item use 1))
+  have nz := of_derivation use
     (clear_value a.p R a.words i (item use 0) (item use 1) (item use 2)).andE₁
-  have result := a.precision_jet g hp D I C hI hs perm lim T i b S V r w (H+v)
+  have result := a.precision_jet hp D I C hI hs perm lim T i b S V r w (H+v)
     (rowDenominator R a.words) (a.liftedSchur R f y) nz den layout live (compare live)
-  have ctx := prepend result use
-  exact close (maximal M x) ctx (estimate_of_clear _ _ _ _ _ _ _ _ _ _ _ _
+  have ctx := ipra_uses [result, hp, hi, hq]
+  exact of_derivation ctx (estimate_of_clear _ _ _ _ _ _ _ _ _ _ _ _
     (item ctx 1) (item ctx 2) (item ctx 3) (item ctx 0))
 
 #print axioms lifted_precision_estimate

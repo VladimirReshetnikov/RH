@@ -12,15 +12,12 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.FamilyNetwork
 
 open_ipra
-open LeanProofs.IPRA.Foundations.GeneratedModels (of_derivation)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
+open LeanProofs.IPRA.Foundations.MaximalContexts (item)
 open LeanProofs.IPRA.Analysis
-open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open TerminalModelGuard (theory)
-open TerminalModelNumerals (Generated)
-open TerminalRateAccount (item)
 open Primes (prime)
 open RationalPrimeValuation (nonzero)
 
@@ -39,12 +36,12 @@ theorem schur_vanish_eq (a : FamilyNetwork 1) (K L b u R l : PTm 1) (e : Γ ⊢[
     (congrAp2 powF (congrSucc e) (.eqRefl _))).eqTrans hz
 
 variable {M : PRAModel} {x : M.V} (a : FamilyNetwork 1)
-    (g : Generated M x) (hp : prime a.p ∈ theory M x)
+    (hp : prime a.p ∈ theory M x)
 variable (b : PTm 1) (hb : le b a.N ∈ theory M x) (ok : a.valid (theory M x))
     (R i : PTm 1) (hi : lt i a.words ∈ theory M x)
     (fits : tupleFits a.Q a.base a.records i ∈ theory M x) (hq : nonzero (entry R i) ∈ theory M x)
 include hb ok hi fits hq
-include g hp
+include hp
 
 theorem shifted_detect (u : PTm 1) :
     let H := rowOrder a.p u R i
@@ -52,7 +49,7 @@ theorem shifted_detect (u : PTm 1) :
     ∃ l : PTm 1, lt l a.degree ∈ theory M x ∧
       (rem (entry Z l) (pw a.p (succ (succ H))) ≐ zero) ∉ theory M x := by
   intro H Z
-  obtain ⟨l,hl,live⟩ := a.schur_detect g hp ok b hb R i hi fits hq (succ u)
+  obtain ⟨l,hl,live⟩ := a.schur_detect hp ok b hb R i hi fits hq (succ u)
   refine ⟨l,hl,?_⟩
   intro vanish
   have use := ipra_uses [hp, hq, vanish]

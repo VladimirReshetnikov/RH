@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.GeneratedModels.TermInduction
 import IPRADerivations.Foundations.GeneratedModels.Derivations
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullTupleDelta
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullTupleIsolate
@@ -11,19 +12,15 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
 
 open_ipra
-open LeanProofs.IPRA.Foundations.GeneratedModels (of_derivation)
 open LeanProofs.IPRA.Analysis
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open TerminalModelGuard (theory)
-open TerminalModelInstances (all_iff)
-open TerminalModelNumerals (Generated)
-open TerminalRateAccount (prepend item)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
+open LeanProofs.IPRA.Foundations.GeneratedModels.TermHull (bounded)
+open LeanProofs.IPRA.Foundations.MaximalContexts (item)
 open Primes (prime)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit)
-
-variable {Γ : List (Fm PTm 1)}
 
 def tupleSupported (Ω : Set (Fm PTm 1)) (p F S H m J c U Y K A B E N r Q P T D W : PTm 1) : Prop :=
   let q := pw p (succ H)
@@ -40,19 +37,18 @@ variable (p F S H m J c U Y K A B E N r Q : PTm 1)
 
 include hp fit hD data
 
-theorem supported_triangle (g : Generated M x)
+theorem supported_triangle
     (hv : lt (lastResidue (pw p (succ H)) W (pw D Q)) (pw D Q) ∈ theory M x) :
     tupleTriangle p F S H Q W T (pw D Q) (bandIndex p J c P Q) ∈ theory M x := by
   unfold tupleTriangle
-  rw [all_iff g]
-  simp only [Fm.subst_imp,subst_lt,subst_tupleAt,Syn.subst_inst_shift,Syn.subst_var,Syn.inst_zero]
-  intro w hw
-  change tupleAt p F S H Q W T (pw D Q) (bandIndex p J c P Q) w ∈ theory M x
-  intro live early
+  refine bounded M x _ ?_ (pw D Q) ?_
+  · exact ⟨⟨trivial,trivial⟩,trivial,trivial⟩
+  simp only [subst_tupleAt,Syn.subst_inst_shift,Syn.subst_var,Syn.inst_zero]
+  intro w hw live early
   exact (tuple_delta p F S H m J c U Y K A B E N r Q hp fit P (entry T w) D w _
-    (data w hw live) g hD hv early).2
+    (data w hw live) hD hv early).2
 
-theorem supported_read (g : Generated M x) (i : PTm 1) (hi : lt i (pw D Q) ∈ theory M x)
+theorem supported_read (i : PTm 1) (hi : lt i (pw D Q) ∈ theory M x)
     (nz : (rem (entry W i) (pw p (succ H)) ≐ zero) ∉ theory M x) :
     let q := pw p (succ H)
     let v := lastResidue q W (pw D Q)
@@ -63,10 +59,10 @@ theorem supported_read (g : Generated M x) (i : PTm 1) (hi : lt i (pw D Q) ∈ t
   have live : neg (rem (entry W i) q ≐ zero) ∈ theory M x := nz
   have use := ipra_uses [hi, live]
   have last := of_derivation use (last_residue q W _ _ (item use 0) (item use 1))
-  have hl := (replayed_product g p F S H m J c U Y K A B E N r Q P (entry T v) hp fit
+  have hl := (replayed_product p F S H m J c U Y K A B E N r Q P (entry T v) hp fit
     (fun s hs => tuple_site_realized (data v last.1 last.2.1 s hs))).1
-  have tri := supported_triangle p F S H m J c U Y K A B E N r Q hp fit P T D W hD data g last.1
-  have ctx := prepend hp (prepend hl (prepend tri use))
+  have tri := supported_triangle p F S H m J c U Y K A B E N r Q hp fit P T D W hD data last.1
+  have ctx := ipra_uses [hp, hl, tri, hi, live]
   exact ⟨hl,of_derivation ctx (tuple_isolate p F S H Q W T _ l i
     (item ctx 0) (item ctx 1) (item ctx 3) (item ctx 4) (item ctx 2)),last.2.1⟩
 

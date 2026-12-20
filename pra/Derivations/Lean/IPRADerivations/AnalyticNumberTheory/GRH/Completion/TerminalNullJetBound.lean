@@ -10,19 +10,14 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
 
 open_ipra
-open LeanProofs.IPRA.Foundations.GeneratedModels (of_derivation)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory maximal of_derivation)
+open LeanProofs.IPRA.Foundations.MaximalContexts (item)
 open LeanProofs.IPRA.Analysis
-open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open TerminalModelGuard (theory maximal)
-open TerminalModelNumerals (Generated)
-open TerminalRateAccount (item)
 open HeckeColengthPackedMinor (width)
 open Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val)
-
-variable {Γ : List (Fm PTm 1)}
 
 variable {M : PRAModel} {x : M.V}
 
@@ -35,7 +30,7 @@ theorem order_of_expansion (p X w b cost W a : PTm 1)
     (lt_or_le (monus p one*(w+val p X+cost)) (b+monus p one*val p W))
   exact Or.resolve_left cases (fun low => live (expansion_zero p X w b cost W a hp hx low jet))
 
-theorem one_coordinate_bound (g : Generated M x) (p X w D S m J U M₀ K A B E N r Q Y i : PTm 1)
+theorem one_coordinate_bound (p X w D S m J U M₀ K A B E N r Q Y i : PTm 1)
     (hp : prime p ∈ theory M x) (hx : le one X ∈ theory M x)
     (hD : le one D ∈ theory M x) (hi : lt i D ∈ theory M x)
     (target : let q := pw p (succ (val p (pw p w*X)))
@@ -56,7 +51,7 @@ theorem one_coordinate_bound (g : Generated M x) (p X w D S m J U M₀ K A B E N
       (le_trans Common.one_le_two (item use 0).andE₁) w) (item use 1)
     exact (Valuation.val_not_dvd (item use 0).andE₁ (Common.pos_of_one_le pos)).impE
       ((item use 2).eqSymm.eqTrans (item use 3))
-  obtain ⟨l,hl,nz⟩ := surviving_coordinate g p D S H m J U M₀ K A B E N r Q Y i hp hD hi live
+  obtain ⟨l,hl,nz⟩ := surviving_coordinate p D S H m J U M₀ K A B E N r Q Y i hp hD hi live
   exact ⟨l,hl,nz,fun b cost W => order_of_expansion p X w b cost W _ hp hx nz⟩
 
 #print axioms order_of_expansion

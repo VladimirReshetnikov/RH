@@ -1,8 +1,7 @@
 import IPRADerivations.Foundations.GeneratedModels.Derivations
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullRowSelected
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullRowLive
 
-/-! At the precision chosen by the target entry, select a live coordinate and a live signed summand of the determinant product. Both selections are local to the generated model. -/
+/-! At the precision chosen by the target entry, select a live coordinate and a live signed summand of the determinant product. Both selections are local to the model point. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1900000
@@ -11,19 +10,14 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.FrameData
 
 open_ipra
-open LeanProofs.IPRA.Foundations.GeneratedModels (of_derivation)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
+open LeanProofs.IPRA.Foundations.MaximalContexts (item)
 open LeanProofs.IPRA.Analysis
-open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open TerminalModelGuard (theory)
-open TerminalModelNumerals (Generated)
-open TerminalRateAccount (prepend item)
 open Primes (prime)
 open RationalPrimeValuation (nonzero)
-
-variable {Γ : List (Fm PTm 1)}
 
 variable {M : PRAModel} {x : M.V} (a : FrameData 1)
     (hp : prime a.p ∈ theory M x) (h : a.family.valid ∈ theory M x)
@@ -32,24 +26,24 @@ variable {M : PRAModel} {x : M.V} (a : FrameData 1)
 
 include hp h hi hq cap
 
-theorem product_witness (g : Generated M x) (u : PTm 1) :
+theorem product_witness (u : PTm 1) :
     ∃ l : PTm 1, lt l a.degree ∈ theory M x ∧ (entry (a.products u R i) l ≐ zero) ∉ theory M x := by
-  obtain ⟨l,hl,nz⟩ := a.detecting_coordinate hp h R i hi hq g u
+  obtain ⟨l,hl,nz⟩ := a.detecting_coordinate hp h R i hi hq u
   have use := ipra_uses [hp, h, cap, hl]
   refine ⟨l,of_derivation use (lt_congr (.eqRefl _) (lift_fields a.p a.degree a.S (rowOrder a.p u R i)).andE₂ (item use 3)),?_⟩
   intro bad
-  have t := prepend bad use
+  have t := ipra_uses [bad, hp, h, cap, hl]
   have eq := a.changed_products u R i (item t 1) (item t 2) (item t 3)
   exact nz (of_derivation t ((entry_congr eq (.eqRefl l)).eqTrans (item t 0)))
 
-theorem contribution_witness (g : Generated M x) (u : PTm 1) :
+theorem contribution_witness (u : PTm 1) :
     ∃ l j : PTm 1, lt l a.degree ∈ theory M x ∧ lt j a.family.size ∈ theory M x ∧
       (entry (a.products u R i) l ≐ zero) ∉ theory M x ∧ (a.contribution u R i l j ≐ zero) ∉ theory M x := by
-  obtain ⟨l,hl,nz⟩ := a.product_witness hp h R i hi hq cap g u
+  obtain ⟨l,hl,nz⟩ := a.product_witness hp h R i hi hq cap u
   let H := rowOrder a.p u R i
   have use := ipra_uses [hp]
   have pos := of_derivation use (pw_one_le (le_trans Common.one_le_two (item use 0).andE₁) (succ H))
-  obtain ⟨j,hj,live⟩ := live_contribution g changedWeight changedBody _ _ a.family.size
+  obtain ⟨j,hj,live⟩ := live_contribution changedWeight changedBody _ _ a.family.size
     (a.productData u R i) l pos hl nz
   refine ⟨l,j,hl,hj,nz,?_⟩
   intro bad

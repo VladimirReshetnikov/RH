@@ -11,17 +11,13 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
 
 open_ipra
-open LeanProofs.IPRA.Foundations.GeneratedModels (of_derivation)
 open LeanProofs.IPRA.Analysis
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory)
-open TerminalModelNumerals (Generated)
-open TerminalRateAccount (prepend item)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
+open LeanProofs.IPRA.Foundations.MaximalContexts (prepend item)
 open Primes (prime)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit)
-
-variable {Γ : List (Fm PTm 1)}
 
 variable {M : PRAModel} {x : M.V}
 
@@ -33,9 +29,9 @@ variable (P T D w v : PTm 1)
 
 include hp fit sites
 
-theorem tuple_scalar_same (g : Generated M x) (eq : (w ≐ v) ∈ theory M x) :
+theorem tuple_scalar_same (eq : (w ≐ v) ∈ theory M x) :
     (bandScalar p J c P T Q ≐ one) ∈ theory M x := by
-  apply band_scalar_one_mem g
+  refine band_scalar_one_mem p J c P T Q ?_
   intro s hs
   have use := ipra_uses [eq]
   have e : [w ≐ v] ⊢[PRAAx] digit D w s ≐ digit D v s := by

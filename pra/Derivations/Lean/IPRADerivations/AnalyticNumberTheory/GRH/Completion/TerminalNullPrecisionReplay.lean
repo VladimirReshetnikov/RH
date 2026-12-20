@@ -1,3 +1,5 @@
+import IPRADerivations.Foundations.GeneratedModels.BoundedConnectives
+import IPRADerivations.Foundations.GeneratedModels.Derivations
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPrecisionModel
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPrecisionReduction
 
@@ -16,11 +18,9 @@ open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
-open TerminalModelInstances (all_iff)
-open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
+open LeanProofs.IPRA.Foundations.GeneratedModels.TermHull (bounded_test_iff)
+open LeanProofs.IPRA.Foundations.MaximalContexts (item)
 open TerminalJetExponential (scales)
 open RationalDeterminantPrimeIntegral (integral)
 open RationalDeterminantPrimeCongruence (sameResidueModulo)
@@ -36,7 +36,7 @@ def outerExpansionRealized (Ω : Set (Fm PTm 1))
       outerFactorRealized Ω p F S H m J N U Y K A B E r Q D I
         (entry (fstT (entry L i)) j) (entry (sndT (entry X i)) j)
 
-theorem replayed_precision (gen : Generated M x)
+theorem replayed_precision
     (p F S H m J N U Y K A B E r Q D I L X T R : PTm 1)
     (hp : prime p ∈ theory M x) (hF : le one F ∈ theory M x) (hI : le I D ∈ theory M x)
     (perm : routes A B Q r ∈ theory M x) (limited : boundedEdges E J r ∈ theory M x)
@@ -44,20 +44,20 @@ theorem replayed_precision (gen : Generated M x)
     expansionPrecision p (succ H) (pw p J) D I L X
       (reselect (pw p (succ (succ H))) L X R T) T ∈ theory M x := by
   unfold expansionPrecision
-  rw [all_iff gen]
-  simp only [Fm.subst_imp,subst_lt,subst_expansionMatch,subst_entry,Syn.subst_inst_shift,
+  refine (bounded_test_iff M x _ ?_ T).mpr ?_
+  · exact .and (.qf ⟨⟨trivial,trivial⟩,⟨trivial,trivial⟩,trivial⟩)
+      (.and (.all _ (.qf ⟨trivial,trivial⟩)) (.all _ (.qf trivial)))
+  simp only [subst_expansionMatch,subst_entry,Syn.subst_inst_shift,
     Syn.subst_var,Syn.inst_zero]
   intro i hi
-  change lt i T ∈ theory M x at hi
   obtain ⟨weight,factors⟩ := rows i hi
-  have grade := replayed_grade gen p F S (succ H) m J N U Y K A B E r Q D I
+  have grade := replayed_grade p F S (succ H) m J N U Y K A B E r Q D I
     (fstT (entry L i)) (sndT (entry X i)) (sndT (entry L i)) hp hF hI perm limited factors
-  have nil : Uses (theory M x) [] := by simp [Uses]
-  have use := prepend hp (prepend hi (prepend weight (prepend grade nil)))
-  exact close (maximal M x) use (reselect_match p (succ H) (pw p J) D I L X R T i
+  have use := ipra_uses [hp, hi, weight, grade]
+  exact of_derivation use (reselect_match p (succ H) (pw p J) D I L X R T i
     (item use 0) (item use 1) (item use 2) (item use 3))
 
-theorem replayed_expansion (gen : Generated M x)
+theorem replayed_expansion
     (p F S H m J N U Y K A B E r Q D I C L X T R : PTm 1)
     (hp : prime p ∈ theory M x) (hF : le one F ∈ theory M x) (hI : le I D ∈ theory M x)
     (scale : scales p D I C ∈ theory M x)
@@ -65,12 +65,11 @@ theorem replayed_expansion (gen : Generated M x)
     (rows : outerExpansionRealized (theory M x) p F S (succ H) m J N U Y K A B E r Q D I L X T) :
     sameResidueModulo p (pw p (succ H)) (expansionSum p (pw p J) D L X T)
       (expansionSum p (pw p J) D L (reselect (pw p (succ (succ H))) L X R T) T) ∈ theory M x := by
-  have agree := replayed_precision gen p F S H m J N U Y K A B E r Q D I L X T R
+  have agree := replayed_precision p F S H m J N U Y K A B E r Q D I L X T R
     hp hF hI perm limited rows
-  have nil : Uses (theory M x) [] := by simp [Uses]
-  have use := prepend hp (prepend hI (prepend scale (prepend agree nil)))
+  have use := ipra_uses [hp, hI, scale, agree]
   have pos := pw_one_le (le_trans Common.one_le_two (item use 0).andE₁) J
-  exact close (maximal M x) use (precision_sum _ _ _ _ _ _ _ _ _ _
+  exact of_derivation use (precision_sum _ _ _ _ _ _ _ _ _ _
     (item use 0) pos (item use 2) (item use 1) (item use 3))
 
 #print axioms replayed_precision

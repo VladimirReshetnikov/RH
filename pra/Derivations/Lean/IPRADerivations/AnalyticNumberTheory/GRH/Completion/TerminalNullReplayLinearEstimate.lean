@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.GeneratedModels.Derivations
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullReplayLinearTest
 
 /-! A lifted linear map suffices. Use its actual coefficient matrix for both the point comparison and the derivative rows. -/
@@ -9,26 +10,14 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.ReplayLinear
 
 open_ipra
+open LeanProofs.IPRA.Foundations.GeneratedModels (Generated theory of_derivation)
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open HeckeColengthResidueSums (weightedVector weighted_vector_at weightedCoordinate coordinateBody
-  coordinate_body_at scalarVector scalar_vector_at)
-open VectorJet (residue subst_residue fixedColumn fixed_column_at weights weights_at combine)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open Primes (prime)
 open TerminalFillingTraceLabelCounts (traceHeightSum)
-open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
-open TerminalModelNumerals (Generated)
-open TerminalModelInstances (all_iff)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
-open MinorSubst (volume)
 open TerminalJetExponential (scales)
 open RationalPrimeValuation (nonzero)
-
-variable {Γ : List (Fm PTm 1)}
 
 variable {M : PRAModel} {x : M.V} (a : FamilyNetwork 1)
     (g : Generated M x) (hp : prime a.p ∈ theory M x)
@@ -61,12 +50,12 @@ theorem derivative_estimate (S V r w : PTm 1) (A : PTm 2) (s U : PTm 1) (G : PTm
     clearedEstimate a.p a.J D I C d (slotCost a.p a.Q b d) w a.fees
       (entry (a.changedRow A s d U G) i) ∈ theory M x := by
   obtain ⟨Y,eq,test⟩ := cmp
-  refine VectorGrid.derivative_estimate a g hp D I C hI hs perm lim b hb ok i hi fits
+  refine VectorGrid.derivative_estimate a hp D I C hI hs perm lim b hb ok i hi fits
     S V r w A s U G hq layout J wide ?_
   intro d R F u H k P
   refine ⟨substitution a P b d Y U,?_,LiftSubst.rows_of_test a H Y U b S V r J F hp test room⟩
   refine vector_tests a g hp k P b S V r A s Y U J (pw a.p u) room ?_ eq
-  exact close (maximal M x) (by simp [Uses] : Uses (theory M x) [])
+  exact of_derivation .nil
     (le_trans (VectorGrid.depth_lower k J zero) (le_trans (le_add_left _ _) (le_succ_self P)))
 
 #print axioms derivative_estimate

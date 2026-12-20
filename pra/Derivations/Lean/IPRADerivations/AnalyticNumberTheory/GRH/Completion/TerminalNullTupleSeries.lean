@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.GeneratedModels.TermInduction
 import IPRADerivations.Foundations.GeneratedModels.Derivations
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullTupleRationalEstimate
 
@@ -12,22 +13,18 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.FamilyNetwork
 
 open_ipra
-open LeanProofs.IPRA.Foundations.GeneratedModels (of_derivation)
 open LeanProofs.IPRA.Analysis
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory)
-open TerminalModelInstances (all_iff)
-open TerminalModelNumerals (Generated)
-open TerminalRateAccount (item)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
+open LeanProofs.IPRA.Foundations.GeneratedModels.TermHull (bounded)
+open LeanProofs.IPRA.Foundations.MaximalContexts (item)
 open Primes (prime)
 open TerminalJetExponential (scales)
 open RationalDeterminantPrimeIntegral (integral integralTerms subst_integral)
 
-variable {Γ : List (Fm PTm 1)}
-
 variable {M : PRAModel} {x : M.V} (a : FamilyNetwork 1)
-    (g : Generated M x) (hp : prime a.p ∈ theory M x)
+    (hp : prime a.p ∈ theory M x)
     (D I C : PTm 1) (hI : le I D ∈ theory M x) (hs : scales a.p D I C ∈ theory M x)
     (perm : a.permutation ∈ theory M x) (lim : a.limited ∈ theory M x)
 
@@ -42,19 +39,16 @@ def replayedCoefficient (Ω : Set (Fm PTm 1)) (H t : PTm 1) : Prop :=
 private theorem of_equal {s t : PTm 1} (eq : (s ≐ t) ∈ theory M x)
     (ht : integral a.p t ∈ theory M x) : integral a.p s ∈ theory M x := by
   have use := ipra_uses [eq, ht]
-  apply of_derivation use
-  have h : [s ≐ t,integral a.p t] ⊢[PRAAx] s ≐ t := item use 0
-  ipra_rw [h] using [subst_integral]
-  exact item use 1
+  exact of_derivation use (RationalMatrixAlgebra.integral_congr (.eqRefl a.p)
+    (item use 0).eqSymm (item use 1))
 
-include g hp hI hs perm lim
+include hp hI hs perm lim
 
 theorem replayed_integral (H t : PTm 1)
     (row : a.replayedCoefficient D I (theory M x) H t) : integral a.p t ∈ theory M x := by
   obtain ⟨L,X,T,rows,eq⟩ := row
-  have ctx := ipra_uses [hp]
-  have pos := of_derivation ctx (a.positive (item ctx 0))
-  have agree := replayed_expansion g a.p a.degree a.S H a.m a.J a.N a.directions a.marks a.counts
+  have pos := of_derivation (ipra_uses [hp]) (a.positive Prf.hyp0)
+  have agree := replayed_expansion (M := M) (x := x) a.p a.degree a.S H a.m a.J a.N a.directions a.marks a.counts
     a.forward a.inverse a.edges a.r a.Q D I C L X T
   rcases eq with raw | ⟨R,edited⟩
   · exact a.of_equal raw (agree zero hp pos hI hs perm lim rows).1
@@ -65,11 +59,12 @@ theorem replayed_terms (H : PTm 1) (G : PTm 2) (m y : PTm 1)
       a.replayedCoefficient D I (theory M x) H (inst2 G i y)) :
     integralTerms G a.p y m ∈ theory M x := by
   unfold integralTerms
-  rw [all_iff g]
-  simp only [Fm.subst_imp,subst_lt,subst_integral,subst_inst2,Syn.subst_inst_shift,
+  refine bounded M x _ ?_ m ?_
+  · exact ⟨trivial,trivial⟩
+  simp only [subst_integral,subst_inst2,Syn.subst_inst_shift,
     Syn.subst_var,Syn.inst_zero]
   intro i hi
-  exact a.replayed_integral g hp D I C hI hs perm lim H _ (rows i hi)
+  exact a.replayed_integral hp D I C hI hs perm lim H _ (rows i hi)
 
 #print axioms replayed_integral
 #print axioms replayed_terms

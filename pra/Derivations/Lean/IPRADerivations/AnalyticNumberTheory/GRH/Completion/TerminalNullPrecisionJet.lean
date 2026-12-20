@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.GeneratedModels.Derivations
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPrecisionComparison
 
 /-! Only the proof of integrality uses the replay precision. The jet
@@ -12,17 +13,14 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.FamilyNetwo
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open Primes (prime)
 open RationalPrimeValuation (nonzero)
-open RationalSupMetric (numeratorOf denominatorOf rowDenominator)
+open RationalSupMetric (denominatorOf)
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
+open LeanProofs.IPRA.Foundations.MaximalContexts (item)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs)
-open TerminalModelNumerals (Generated)
 open TerminalFillingTraceLabelCounts (traceHeightSum)
 open TerminalJetDivisibility (coordinates)
 open TerminalJetExponential (scales)
@@ -30,7 +28,7 @@ open TerminalJetExponential (scales)
 variable {M : PRAModel} {x : M.V} (a : FamilyNetwork 1)
 
 theorem precision_jet
-    (g : Generated M x) (hp : prime a.p ∈ theory M x)
+    (hp : prime a.p ∈ theory M x)
     (D I C : PTm 1) (hI : le I D ∈ theory M x) (hs : scales a.p D I C ∈ theory M x)
     (perm : a.permutation ∈ theory M x) (lim : a.limited ∈ theory M x)
     (R i N S V r w K W : PTm 1) (t : ZT 1)
@@ -49,21 +47,19 @@ theorem precision_jet
   let U := slotCount a.Q N
   let L := slotDigits a.p d
   obtain ⟨G,z,terms,seen,eq⟩ := a.precision_terms D I N S V r H K (pw a.p u) W t hp layout live cmp
-  have nil : Uses (theory M x) [] := by simp [Uses]
-  have use := prepend hp (prepend layout nil)
-  have ctx := prepend den (prepend eq nil)
-  have matchAt := close (maximal M x) ctx (change_multiplier a.p H (denominatorOf (entry R i)) W z
+  have ctx := ipra_uses [den, eq]
+  have matchAt := of_derivation ctx (change_multiplier a.p H (denominatorOf (entry R i)) W z
     (slotJet a.Q N S V r G) (item ctx 0) (item ctx 1))
-  have int := a.replayed_terms g hp D I C hI hs perm lim K G (slotTerms N S V r) (var 0) terms
+  have int := a.replayed_terms hp D I C hI hs perm lim K G (slotTerms N S V r) (var 0) terms
   refine a.of_rational_jet hp D I C d w hs perm lim (entry R i) _ z hq seen
     (TerminalJetDivisibility.exponents d U) G (coordinates false F r d) U (traceHeightSum F r r) L (slotTerms N S V r)
     (var 0) ?_ ?_ ?_ ?_ int matchAt
-  · exact close (maximal M x) use (le_congr (slot_boxes N S V r) (.eqRefl _) (le_refl _))
+  · exact of_derivation .nil (le_congr (slot_boxes N S V r) (.eqRefl _) (le_refl _))
   · rw [slot_inst]
-    exact close (maximal M x) use (le_refl _)
-  · exact close (maximal M x) use
-      (lt_congr (slot_boxes N S V r).eqSymm (.eqRefl _) (slot_small a.p d (item use 0)))
-  · exact close (maximal M x) use (slot_homogeneous a.Q N S V r (item use 1))
+    exact of_derivation .nil (le_refl _)
+  · exact of_derivation (ipra_uses [hp])
+      (lt_congr (slot_boxes N S V r).eqSymm (.eqRefl _) (slot_small a.p d Prf.hyp0))
+  · exact of_derivation (ipra_uses [layout]) (slot_homogeneous a.Q N S V r Prf.hyp0)
 
 #print axioms precision_jet
 

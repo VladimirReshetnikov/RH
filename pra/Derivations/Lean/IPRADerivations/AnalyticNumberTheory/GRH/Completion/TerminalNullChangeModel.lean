@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullChangeDerivative
 
-/-! Read the changed polynomial identity one source coefficient at a time in a generated model. -/
+/-! Check the changed polynomial identity coefficient by coefficient at a model point. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1780000
@@ -12,14 +12,9 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory)
-open TerminalModelInstances (all_iff)
-open TerminalModelNumerals (Generated)
-open RationalArithmetic (multiply subst_multiply)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory)
+open RationalArithmetic (multiply)
 open RationalIntegerNormalization (normalize)
-open TerminalJetChain (covariant)
-
-variable {Γ : List (Fm PTm 1)}
 
 variable {M : PRAModel} {x : M.V} (a : FamilyNetwork 1)
 
@@ -31,14 +26,11 @@ def changedColumns (Ω : Set (Fm PTm 1)) (N S V r : PTm 1) (K Z : PTm 3)
       multiply (normalize (ZT.ofNat c) one)
         (inst2 (changeWeights a a.pivotMatrix K a.fullWords f y) j (var 0))) ∈ Ω
 
-theorem realized_changes (g : Generated M x) (N S V r : PTm 1) (K Z : PTm 3)
+theorem realized_changes (N S V r : PTm 1) (K Z : PTm 3)
     (J c : PTm 1) (f : ZB) (y : PTm 1)
     (h : a.changedColumns (theory M x) N S V r K Z J c f y) :
-    a.afterChange N S V r a.pivotMatrix K Z a.fullWords J c f y ∈ theory M x := by
-  rw [afterChange,covariant,all_iff g]
-  simp only [Fm.subst_imp,Fm.subst_eq,subst_lt,subst_inst2,subst_multiply,
-    RationalFiniteFubini.subst_column,Syn.subst_inst_shift,Syn.subst_var,Syn.inst_zero]
-  exact h
+    a.afterChange N S V r a.pivotMatrix K Z a.fullWords J c f y ∈ theory M x :=
+  RationalKernel.covariant_in_model h
 
 #print axioms realized_changes
 
