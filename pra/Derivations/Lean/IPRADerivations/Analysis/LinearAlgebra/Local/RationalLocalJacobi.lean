@@ -42,7 +42,7 @@ open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalRowIndependence (transpose subst_transpose transpose_lookup)
 open RationalArgmin (rationalEq subst_rationalEq)
 open RationalArithmetic (add multiply subst_add subst_multiply)
-open RationalAlgebra (add_congr add_commutative multiply_congr multiply_commutative
+open RationalAlgebra (add_commutative multiply_congr multiply_commutative
   multiply_associative)
 open RationalScalarPowerGaussianEmbedding (power subst_power)
 open RationalDivision (divide subtract reciprocal reciprocal_guard multiply_one_right
@@ -67,7 +67,7 @@ open RationalMatrixAlgebra (subst_up_shift subst_succ_eq_shift cell_congr
   determinant_congr determinant_congr_matEq determinant_matMul determinant_identityMat)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
 open RationalBlockMatrices (subMat subst_subMat subMat_at hcatMat subst_hcatMat
-  hcatMat_left hcatMat_right integralRect_hcatMat vcatMat subst_vcatMat
+  integralRect_hcatMat vcatMat subst_vcatMat
   vcatMat_top vcatMat_bot integralRect_vcatMat blockDiagMat subst_blockDiagMat
   blockDiagMat_tl blockDiagMat_tr blockDiagMat_bl blockDiagMat_br integralRect_blockDiagMat
   blockDiagMat_mul determinant_blockDiag
@@ -111,13 +111,13 @@ open RationalLocalExceptional (matMul_add_left matMul_add_right matMul_neg_left 
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-/-! ## Private Arithmetic and Submatrix Helpers -/
+/-! ## Arithmetic and submatrix lemmas -/
 
 theorem subMat_congr {A A' r0 r0' c0 c0' M M' N N' : PTm n}
     (hA : Γ ⊢[PRAAx] A ≐ A') (hr0 : Γ ⊢[PRAAx] r0 ≐ r0') (hc0 : Γ ⊢[PRAAx] c0 ≐ c0')
     (hM : Γ ⊢[PRAAx] M ≐ M') (hN : Γ ⊢[PRAAx] N ≐ N') :
-    Γ ⊢[PRAAx] subMat A r0 c0 M N ≐ subMat A' r0' c0' M' N' := by
-  ipra_congr (subMat (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5) with [hA, hr0, hc0, hM, hN]
+    Γ ⊢[PRAAx] subMat A r0 c0 M N ≐ subMat A' r0' c0' M' N' :=
+  RationalLocalDefect.subMat_congr_args hA hr0 hc0 hM hN
 
 theorem integralRect_dim_congr {p A M M' N N' : PTm n}
     (hM : Γ ⊢[PRAAx] M ≐ M') (hN : Γ ⊢[PRAAx] N ≐ N')
@@ -132,15 +132,8 @@ theorem matEq_of_eq {A B M N : PTm n} (h : Γ ⊢[PRAAx] A ≐ B) :
 theorem subMat_subMat (A r0 c0 M N r1 c1 m k : PTm n)
     (hm : Γ ⊢[PRAAx] le (r1 + m) M) (hn : Γ ⊢[PRAAx] le (c1 + k) N) :
     Γ ⊢[PRAAx] matEq (subMat (subMat A r0 c0 M N) r1 c1 m k)
-      (subMat A (r0 + r1) (c0 + c1) m k) m k := by
-  unfold matEq matEqRow
-  ipra_enter [hi, hj] with [hm, hn] using [subst_cell, subst_rationalEq, subst_subMat]
-  refine rationalEq_of_eq ((subMat_at _ _ _ _ _ _ _ hi hj).eqTrans ?_)
-  refine (subMat_at _ _ _ _ _ _ _
-    (lt_of_lt_of_le (Order.add_lt_add_left _ hi) hm)
-    (lt_of_lt_of_le (Order.add_lt_add_left _ hj) hn)).eqTrans ?_
-  exact (cell_congr (.eqRefl _) (add_assoc _ _ _).eqSymm (add_assoc _ _ _).eqSymm).eqTrans
-    (subMat_at _ _ _ _ _ _ _ hi hj).eqSymm
+      (subMat A (r0 + r1) (c0 + c1) m k) m k :=
+  RationalLocalDefect.matEq_nested_subMat A r0 c0 M N r1 c1 m k hm hn
 
 theorem matEq_subMat_identityMat (r M : PTm n) (hr : Γ ⊢[PRAAx] le r M) :
     Γ ⊢[PRAAx] matEq (subMat (identityMat M) zero zero r r) (identityMat r) r r := by
@@ -228,56 +221,8 @@ theorem blocks_mul_blocks (X Y Z W A B C D p q r s u v : PTm n) :
 /-- Distributivity of `matAdd` over `hcatMat`. -/
 theorem matAdd_hcatMat (A1 A2 B1 B2 M u c : PTm n) :
     Γ ⊢[PRAAx] matEq (matAdd (hcatMat A1 A2 M u c) (hcatMat B1 B2 M u c) M (u + c))
-      (hcatMat (matAdd A1 B1 M u) (matAdd A2 B2 M c) M u c) M (u + c) := by
-  refine matEq_intro _ _ M (u + c) ?_
-  let A1₂ := Syn.shift (Syn.shift A1); let A2₂ := Syn.shift (Syn.shift A2)
-  let B1₂ := Syn.shift (Syn.shift B1); let B2₂ := Syn.shift (Syn.shift B2)
-  let M₂ := Syn.shift (Syn.shift M); let u₂ := Syn.shift (Syn.shift u); let c₂ := Syn.shift (Syn.shift c)
-  let Δ := lt (var 0) (u₂ + c₂) :: lt (var 1) M₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hLsum : Δ ⊢[PRAAx]
-      cell (matAdd (hcatMat A1₂ A2₂ M₂ u₂ c₂) (hcatMat B1₂ B2₂ M₂ u₂ c₂) M₂ (u₂ + c₂)) (var 1) (var 0) ≐
-      add (cell (hcatMat A1₂ A2₂ M₂ u₂ c₂) (var 1) (var 0))
-        (cell (hcatMat B1₂ B2₂ M₂ u₂ c₂) (var 1) (var 0)) :=
-    matAdd_at (hcatMat A1₂ A2₂ M₂ u₂ c₂) (hcatMat B1₂ B2₂ M₂ u₂ c₂) M₂ (u₂ + c₂)
-      (var 1) (var 0) Prf.hyp1 Prf.hyp0
-  have eq : Δ ⊢[PRAAx]
-      cell (matAdd (hcatMat A1₂ A2₂ M₂ u₂ c₂) (hcatMat B1₂ B2₂ M₂ u₂ c₂) M₂ (u₂ + c₂)) (var 1) (var 0) ≐
-      cell (hcatMat (matAdd A1₂ B1₂ M₂ u₂) (matAdd A2₂ B2₂ M₂ c₂) M₂ u₂ c₂) (var 1) (var 0) := by
-    refine .orE (LeanProofs.IPRA.lt_or_le (var 0) u₂) ?_ ?_
-    · let Δl := lt (var 0) u₂ :: Δ
-      have hA : Δl ⊢[PRAAx] cell (hcatMat A1₂ A2₂ M₂ u₂ c₂) (var 1) (var 0) ≐ cell A1₂ (var 1) (var 0) :=
-        hcatMat_left A1₂ A2₂ M₂ u₂ c₂ (var 1) (var 0) Prf.hyp1.wk Prf.hyp0
-      have hB : Δl ⊢[PRAAx] cell (hcatMat B1₂ B2₂ M₂ u₂ c₂) (var 1) (var 0) ≐ cell B1₂ (var 1) (var 0) :=
-        hcatMat_left B1₂ B2₂ M₂ u₂ c₂ (var 1) (var 0) Prf.hyp1.wk Prf.hyp0
-      have hR1 : Δl ⊢[PRAAx]
-          cell (hcatMat (matAdd A1₂ B1₂ M₂ u₂) (matAdd A2₂ B2₂ M₂ c₂) M₂ u₂ c₂) (var 1) (var 0) ≐
-          cell (matAdd A1₂ B1₂ M₂ u₂) (var 1) (var 0) :=
-        hcatMat_left (matAdd A1₂ B1₂ M₂ u₂) (matAdd A2₂ B2₂ M₂ c₂) M₂ u₂ c₂ (var 1) (var 0)
-          Prf.hyp1.wk Prf.hyp0
-      have hR2 : Δl ⊢[PRAAx] cell (matAdd A1₂ B1₂ M₂ u₂) (var 1) (var 0) ≐
-          add (cell A1₂ (var 1) (var 0)) (cell B1₂ (var 1) (var 0)) :=
-        matAdd_at A1₂ B1₂ M₂ u₂ (var 1) (var 0) Prf.hyp1.wk Prf.hyp0
-      exact hLsum.wk.eqTrans ((add_congr hA hB).eqTrans (hR1.eqTrans hR2).eqSymm)
-    · let Δr := le u₂ (var 0) :: Δ
-      have hjc : Δr ⊢[PRAAx] lt (PTm.monus (var 0) u₂) c₂ :=
-        Order.monus_lt_of_le_of_lt_add Prf.hyp0 Prf.hyp0.wk
-      have hA : Δr ⊢[PRAAx] cell (hcatMat A1₂ A2₂ M₂ u₂ c₂) (var 1) (var 0) ≐
-          cell A2₂ (var 1) (PTm.monus (var 0) u₂) :=
-        hcatMat_right A1₂ A2₂ M₂ u₂ c₂ (var 1) (var 0) Prf.hyp1.wk Prf.hyp0 Prf.hyp0.wk
-      have hB : Δr ⊢[PRAAx] cell (hcatMat B1₂ B2₂ M₂ u₂ c₂) (var 1) (var 0) ≐
-          cell B2₂ (var 1) (PTm.monus (var 0) u₂) :=
-        hcatMat_right B1₂ B2₂ M₂ u₂ c₂ (var 1) (var 0) Prf.hyp1.wk Prf.hyp0 Prf.hyp0.wk
-      have hR1 : Δr ⊢[PRAAx]
-          cell (hcatMat (matAdd A1₂ B1₂ M₂ u₂) (matAdd A2₂ B2₂ M₂ c₂) M₂ u₂ c₂) (var 1) (var 0) ≐
-          cell (matAdd A2₂ B2₂ M₂ c₂) (var 1) (PTm.monus (var 0) u₂) :=
-        hcatMat_right (matAdd A1₂ B1₂ M₂ u₂) (matAdd A2₂ B2₂ M₂ c₂) M₂ u₂ c₂ (var 1) (var 0)
-          Prf.hyp1.wk Prf.hyp0 Prf.hyp0.wk
-      have hR2 : Δr ⊢[PRAAx] cell (matAdd A2₂ B2₂ M₂ c₂) (var 1) (PTm.monus (var 0) u₂) ≐
-          add (cell A2₂ (var 1) (PTm.monus (var 0) u₂)) (cell B2₂ (var 1) (PTm.monus (var 0) u₂)) :=
-        matAdd_at A2₂ B2₂ M₂ c₂ (var 1) (PTm.monus (var 0) u₂) Prf.hyp1.wk hjc
-      exact hLsum.wk.eqTrans ((add_congr hA hB).eqTrans (hR1.eqTrans hR2).eqSymm)
-  simpa only [Δ, A1₂, A2₂, B1₂, B2₂, M₂, u₂, c₂, Syn.shift, subst_matAdd, subst_hcatMat,
-    PTm.subst_add] using rationalEq_of_eq eq
+      (hcatMat (matAdd A1 B1 M u) (matAdd A2 B2 M c) M u c) M (u + c) :=
+  RationalLocalDefect.matEq_matAdd_hcat A1 A2 B1 B2 M u c
 
 /-- Distributivity of `matAdd` over `vcatMat`. -/
 theorem matAdd_vcatMat (A1 A2 B1 B2 p q N : PTm n) :

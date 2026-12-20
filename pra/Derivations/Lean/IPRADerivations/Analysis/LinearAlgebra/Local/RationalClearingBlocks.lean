@@ -22,10 +22,9 @@ open RationalBlockMatrices (subMat subst_subMat)
 open RationalBlockTriangular (matEq_hcatMat)
 open RationalMatrixAlgebra
 open RationalLocalSmith (minNat_le_right)
-open RationalLocalDefect (matEq_hcat_subMat)
+open RationalLocalDefect (matEq_nested_subMat matEq_hcat_subMat)
 open RationalLocalOptimalCarry (clearCost_congr_matEq)
 open RationalOrthogonalBasis (subMat_full)
-open private subMat_subMat from IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalDefect
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -42,7 +41,7 @@ theorem prefix_split (W m i k : PTm n) :
   have h (j d : PTm n) (fit : Γ ⊢[PRAAx] le (j+d) (i+k)) :
       Γ ⊢[PRAAx] matEq (subMat (subMat W zero zero m (i+k)) zero j m d)
         (subMat W zero j m d) m d := by
-    have t := subMat_subMat W zero zero m (i+k) zero j m d
+    have t := matEq_nested_subMat W zero zero m (i+k) zero j m d
       (le_congr (zero_add m).eqSymm (.eqRefl _) (le_refl m)) fit
     ipra_rw [zero_add zero,zero_add j] at t using [subst_matEq,subst_subMat]
     exact t

@@ -12,12 +12,10 @@ open_ipra
 open RationalBlockMatrices (vcatMat subMat subst_subMat)
 open RationalBlockTriangular (blockUpperTri matAdd matEq_vcatMat matMul_vcat_left
   matMul_hcat_vcat matAdd_congr_matEq matMul_zero_left matAdd_zero_left)
-open RationalLocalDefect (matEq_vcat_subMat)
+open RationalLocalDefect (matEq_nested_subMat matEq_vcat_subMat)
 open RationalLocalExceptional (matMul_neg_left)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (matSub)
-open private subMat_subMat from
-  IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalDefect
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -48,8 +46,8 @@ theorem stack_rows (Y p b t : PTm n) :
       (subMat Y (p+b) zero p t) p b t) Y (p+(b+p)) t := by
   have r : Γ ⊢[PRAAx] le (zero+b) (b+p) := le_congr (zero_add b).eqSymm (.eqRefl _) (le_add_right b p)
   have c : Γ ⊢[PRAAx] le (zero+t) t := le_congr (zero_add t).eqSymm (.eqRefl _) (le_refl t)
-  have mid := subMat_subMat Y p zero (b+p) t zero zero b t r c
-  have last := subMat_subMat Y p zero (b+p) t b zero p t (le_refl _) c
+  have mid := matEq_nested_subMat Y p zero (b+p) t zero zero b t r c
+  have last := matEq_nested_subMat Y p zero (b+p) t b zero p t (le_refl _) c
   ipra_rw [add_zero p,add_zero zero] at mid using [subst_matEq,subst_subMat]
   ipra_rw [add_zero zero] at last using [subst_matEq,subst_subMat]
   exact matEq_symm (matEq_trans (matEq_vcat_subMat Y p (b+p) t)

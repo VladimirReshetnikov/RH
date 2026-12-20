@@ -77,6 +77,24 @@ separately, as in `step_right_simplify` in the
   exact scalar_step1 _ _ _ _ _
 ```
 
+## Moving between local and global indices
+
+Use [`Core/OffsetOrder`](Lean/IPRADerivations/Core/OffsetOrder.lean) when a block of
+length `m` starts at offset `r` in a larger interval of length `M`. Given
+`hi : Γ ⊢[PRAAx] lt i m` and `hm : Γ ⊢[PRAAx] le (r + m) M`, the global index
+is in range by
+
+```lean
+  have hi' : Γ ⊢[PRAAx] lt (r + i) M :=
+    lt_of_lt_of_le (Order.add_lt_add_left r hi) hm
+```
+
+In the other direction, `Order.monus_lt_of_le_of_lt_add hlo hhi` turns
+`r ≤ j` and `j < r + m` into `j ∸ r < m`. If the index already has the form
+`r + i`, use `add_monus' i r` to recover `i`. See
+[`matEq_nested_subMat` and `matEq_matAdd_hcat`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalLocalDefect.lean)
+for both directions under row and column binders.
+
 ## Working patterns for finite sums and signed quantities
 
 Most packet theorems reduce to statements about bounded sums `ap2 (sumF body) N x`, where `body : PTm 2` has the
@@ -91,6 +109,8 @@ are the ones that recur; each is a derived iPRA theorem, not a metatheoretic sho
 | Sum of two bodies | `sum_add` (`addBody`), `sum_add2`, `sum_mix` (separate parameters) | [`Core/SumLemmas`](Lean/IPRADerivations/Core/SumLemmas.lean), [`AnalyticNumberTheory/ArithmeticFunctions/Mangoldt/FactorialLambda`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Mangoldt/FactorialLambda.lean), [`Foundations/SignedSums`](Lean/IPRADerivations/Foundations/SignedSums.lean) |
 | A factor that does not depend on the index | `sum_scale`, `sum_const_mul` | [`Probability/Independence`](Lean/IPRADerivations/Probability/Independence.lean), [`Probability/Lotus`](Lean/IPRADerivations/Probability/Lotus.lean) |
 | Termwise inequality, a summand below the sum | `sum_le`, `term_le_sum` | [`Analysis/RationalArithmetic/Powers/PowerSums`](Lean/IPRADerivations/Analysis/RationalArithmetic/Powers/PowerSums.lean), [`Core/SumLemmas`](Lean/IPRADerivations/Core/SumLemmas.lean) |
+| Compare `a * f(i,x) ≤ b * g(i,y)` below `N` | `sum_scaled_le_scaled`, or `sum_le_scaled_sum` for an unscaled left side | [`Core/ScaledSumOrder`](Lean/IPRADerivations/Core/ScaledSumOrder.lean) |
+| Sum the uniform bound `a * f(i,x) ≤ L` to obtain `a * ∑ f ≤ N * L` | `sum_scaled_le_uniform_bound` | [`Core/ScaledSumOrder`](Lean/IPRADerivations/Core/ScaledSumOrder.lean) |
 | Splitting the range, dropping a vanishing tail | `sum_split`, `sum_ext` | [`Core/SumSplit`](Lean/IPRADerivations/Core/SumSplit.lean), [`AnalyticNumberTheory/ArithmeticFunctions/Mobius/MobiusBounds`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Mobius/MobiusBounds.lean) |
 | Selecting one index | `sum_delta` | [`Core/Fubini`](Lean/IPRADerivations/Core/Fubini.lean) |
 | Exchanging two sums | `fubini` (bodies `rowB`, `colB`, `oB`, `pB` of a three-variable body) | [`Core/Fubini`](Lean/IPRADerivations/Core/Fubini.lean) |
@@ -104,6 +124,18 @@ are the ones that recur; each is a derived iPRA theorem, not a metatheoretic sho
 | Permutations and involutions of the index set | `sum_perm`, `prod_perm`, `pair_count`, `pair_prod` | [`AnalyticNumberTheory/ArithmeticFunctions/Totient/Totatives`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Totient/Totatives.lean), [`Core/Permutation`](Lean/IPRADerivations/Core/Permutation.lean), [`Foundations/InvolutionPairing`](Lean/IPRADerivations/Foundations/InvolutionPairing.lean) |
 | Numerals: order, products, primality by a trial-division certificate | `num_le`, `num_lt`, `num_mul`, `prime_num` | [`Foundations/NumeralPrimes`](Lean/IPRADerivations/Foundations/NumeralPrimes.lean) |
 | Divisibility by comparing valuations at every prime (no product is split) | `dvd_of_val_le`, `val_PE`, `pri_dvd`, `cb_dvd` | [`AnalyticNumberTheory/ArithmeticFunctions/Factorization/BinomialLcm`](Lean/IPRADerivations/AnalyticNumberTheory/ArithmeticFunctions/Factorization/BinomialLcm.lean), [`AnalyticNumberTheory/Primes/Counting/PrimorialUpper`](Lean/IPRADerivations/AnalyticNumberTheory/Primes/Counting/PrimorialUpper.lean), [`AnalyticNumberTheory/Primes/Bertrand/BertrandFactor`](Lean/IPRADerivations/AnalyticNumberTheory/Primes/Bertrand/BertrandFactor.lean) |
+
+In `sum_scaled_le_scaled`, either scale factor may be zero. Supply the
+pointwise proof under the bounded binder. For a sum of two upper bounds, use
+[`sum_scaled_le_weighted_pair`](Lean/IPRADerivations/Core/SumOrder.lean).
+The [concentration proofs](Lean/IPRADerivations/Probability/IndependentConcentrationAndNetSelection.lean)
+use `ipra_enter_only` in `popoviciu_variance_bound` to preserve the terms for
+ring reasoning, and the uniform rule in `scaled_union_bound`.
+
+For signed representatives `represents x ux Dx` and `represents y uy Dy`,
+[`zle_of_rationalLE_repr`](Lean/IPRADerivations/Analysis/RationalArithmetic/Representations/RationalRepresentationOrder.lean)
+turns `rationalLE x y` into the signed comparison `Dy * ux ≤ Dx * uy`.
+Use `zt_eq_of_rationalEq_repr` for equality with the same representatives.
 
 The same few techniques carry these rules through a proof:
 

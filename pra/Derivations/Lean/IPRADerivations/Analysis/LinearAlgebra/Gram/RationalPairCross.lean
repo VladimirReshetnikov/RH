@@ -14,13 +14,12 @@ open RationalBlockSchur (blk)
 open RationalBlockTriangular (matEq_hcatMat)
 open RationalBorderPairing (pairing_rows)
 open RationalLiftChainExchange (metricGram_congr_matEq)
-open RationalLocalDefect (matEq_subMat matEq_subMat_vcat_top matEq_subMat_vcat_bot)
+open RationalLocalDefect (matEq_subMat_hcat_left_gen matEq_subMat_hcat_right_gen
+  matEq_subMat matEq_subMat_vcat_top matEq_subMat_vcat_bot)
 open RationalLocalLattice (matMul_hcat_right)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (metricGram subst_metricGram)
 open RationalMetricPairing (pairing subst_pairing)
-open private matEq_subMat_hcat_left_gen matEq_subMat_hcat_right_gen from
-  IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalDefect
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {Y Z W b h : PTm n}
 

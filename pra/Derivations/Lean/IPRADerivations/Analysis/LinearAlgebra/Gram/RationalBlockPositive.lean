@@ -18,14 +18,13 @@ open RationalBlockPartitions (block_rows interchange top upper)
 open RationalBlockSchur (blockSchur)
 open RationalBlockTriangular (matAdd matAdd_congr_matEq zeroMat matMul_zero_right)
 open RationalLiftChainExchange (metricGram_id_basis)
-open RationalLocalDefect (matEq_subMat matEq_subMat_vcat_top matEq_subMat_vcat_bot)
+open RationalLocalDefect (matEq_subMat_hcat_left_gen matEq_subMat_hcat_right_gen
+  matEq_subMat matEq_subMat_vcat_top matEq_subMat_vcat_bot)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (matSub_zero_right matSub_congr_matEq)
 open RationalOrthogonalBasis (positivePivots_bordered_mp positivePivots_congr_matEq
   positivePivots_metricGram_of_leftInv)
 open RationalSymmetricFactorization (symmetric positivePivots)
-open private matEq_subMat_hcat_left_gen matEq_subMat_hcat_right_gen from
-  IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalDefect
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {A B p q : PTm n}
 
