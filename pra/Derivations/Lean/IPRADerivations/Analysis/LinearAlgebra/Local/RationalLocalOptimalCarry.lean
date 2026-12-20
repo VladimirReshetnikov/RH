@@ -46,17 +46,17 @@ open GaussianRationalRowIndependence (transpose subst_transpose transpose_lookup
 open RationalRowSpanGaussianEmbedding (matrix subst_matrix matrix_lookup)
 open RationalGaussianEmbedding (scalarOne embed embed_eq_iff embed_congr embed_multiply)
 open RationalAlgebra (multiply_commutative)
-open RationalArgmin (rationalEq)
+open RationalArgmin (rationalEq subst_rationalEq)
 open RationalArithmetic (multiply)
 open RationalDeterminantGramMatrix (determinant_transpose gramMatrix gram_matrix_floor)
 open RationalDeterminantPrimeFloor (integral_nonnegative two_sided_floor)
-open RationalDeterminantPrimeIntegral (integral integralMatrix)
-open RationalDivision (rationalEq_refl rationalEq_symm rationalEq_trans rationalEq_of_eq
-  rationalEq_multiply_congr)
-open RationalMatrixAlgebra (wellFormedRect wellFormedRect_intro wellFormedRect_at
-  wellFormedRect_matMul subst_wellFormedRect wellFormed_congr integralRect integralRect_intro
+open RationalDeterminantPrimeIntegral (integral subst_integral integralMatrix)
+open RationalDivision (rationalEq_refl rationalEq_symm rationalEq_trans rationalEq_of_eq)
+open RationalMatrixAlgebra (wellFormedRect wellFormedRow wellFormedRect_at
+  wellFormedRect_matMul subst_wellFormedRect wellFormed_congr integralRect integralRectRow
   integralRect_at integralRect_congr_matEq integralRect_matMul integralRect_identityMat
-  integralMatrix_of_integralRect subst_integralRect integral_congr matEq matEq_intro matEq_at
+  integralMatrix_of_integralRect subst_integralRect integral_congr matEq matEqRow matEq_intro matEq_at
+  rationalEq_of_lookups
   matEq_refl matEq_symm matEq_trans subst_matEq matMul matMul_congr_left matMul_congr_right
   matMul_assoc matMul_id_left matMul_id_right matMul_cell_embedding subst_matMul identityMat
   determinant_congr_matEq determinant_matMul determinant_identityMat)
@@ -66,7 +66,7 @@ open RationalPrimeValuation (nonzero value subst_value ratio subst_ratio congr_v
 open RationalPrimeValuationOrder (value_one zle_refl zle_trans zle_congr zle_add zle_neg
   zle_antisymm nonzero_of_rationalEq)
 open RationalLocalSmith (nonzero_multiply_iff)
-open RationalLocalInversion (scaleMat subst_scaleMat scaleMat_at scaleMat_mul_left
+open RationalLocalInversion (scaleMat subst_scaleMat scaleMat_congr_matEq scaleMat_mul_left
   scaleMat_mul_right integralRect_scaleMat wellFormedRect_scaleMat ratSmithInv
   subst_ratSmithInv ratSmithInv_mul_right ratSmithInv_mul_left)
 open RationalLocalClearing (clearCost subst_clearCost colClearMat subst_colClearMat
@@ -97,34 +97,6 @@ private theorem zt_zle_two_mul {u v : ZT n} (h : Γ ⊢[PRAAx] zle u v) :
     Γ ⊢[PRAAx] zle (ZT.ofNat two * u) (ZT.ofNat two * v) :=
   zle_congr (ZT.eq_symm (zt_two_mul_add u)) (ZT.eq_symm (zt_two_mul_add v)) (zle_add h h)
 
-private theorem scaleMat_congr_matEq {s : PTm n} {A B M N : PTm n}
-    (h : Γ ⊢[PRAAx] matEq A B M N) :
-    Γ ⊢[PRAAx] matEq (scaleMat s A M N) (scaleMat s B M N) M N := by
-  refine matEq_intro (scaleMat s A M N) (scaleMat s B M N) M N ?_
-  let s₂ := Syn.shift (Syn.shift s)
-  let A₂ := Syn.shift (Syn.shift A)
-  let B₂ := Syn.shift (Syn.shift B)
-  let M₂ := Syn.shift (Syn.shift M)
-  let N₂ := Syn.shift (Syn.shift N)
-  let Δ := lt (var 0) N₂ :: lt (var 1) M₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have h₂ : Δ ⊢[PRAAx] matEq A₂ B₂ M₂ N₂ := by
-    simpa only [Δ, A₂, B₂, M₂, N₂, Fm.shift, List.map_map, Function.comp_apply,
-      subst_matEq, Syn.shift] using h.shift.shift.wk.wk
-  have hL : Δ ⊢[PRAAx] cell (scaleMat s₂ A₂ M₂ N₂) (var 1) (var 0) ≐
-      multiply s₂ (cell A₂ (var 1) (var 0)) :=
-    scaleMat_at s₂ A₂ M₂ N₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0
-  have hR : Δ ⊢[PRAAx] cell (scaleMat s₂ B₂ M₂ N₂) (var 1) (var 0) ≐
-      multiply s₂ (cell B₂ (var 1) (var 0)) :=
-    scaleMat_at s₂ B₂ M₂ N₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0
-  have hc := matEq_at h₂ Prf.hyp1 Prf.hyp0
-  have hmul : Δ ⊢[PRAAx] rationalEq (multiply s₂ (cell A₂ (var 1) (var 0)))
-      (multiply s₂ (cell B₂ (var 1) (var 0))) :=
-    rationalEq_multiply_congr (rationalEq_refl s₂) hc
-  have hres := rationalEq_trans (rationalEq_of_eq hL)
-    (rationalEq_trans hmul (rationalEq_of_eq hR.eqSymm))
-  simpa only [Δ, s₂, A₂, B₂, M₂, N₂, Syn.shift, subst_scaleMat, subst_cell,
-    Syn.subst_var] using hres
-
 /-! ## Section 1: Rectangular transpose laws, clearing congruence, and quadratic form floor -/
 
 /-- Embedded scalar multiplication is commutative. -/
@@ -137,74 +109,33 @@ theorem qmul_embed_comm (a b : PTm n) :
 theorem wellFormedRect_transpose (A M N : PTm n)
     (hA : Γ ⊢[PRAAx] wellFormedRect A M N) :
     Γ ⊢[PRAAx] wellFormedRect (transpose A M N) N M := by
-  refine wellFormedRect_intro (transpose A M N) N M ?_
-  let A₂ := Syn.shift (Syn.shift A)
-  let M₂ := Syn.shift (Syn.shift M)
-  let N₂ := Syn.shift (Syn.shift N)
-  let Δ := lt (var 0) M₂ :: lt (var 1) N₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hA₂ : Δ ⊢[PRAAx] wellFormedRect A₂ M₂ N₂ := by
-    simpa only [Δ, A₂, M₂, N₂, Fm.shift, List.map_map, Function.comp_apply,
-      subst_wellFormedRect, Syn.shift] using hA.shift.shift.wk.wk
-  have hcell : Δ ⊢[PRAAx] cell (transpose A₂ M₂ N₂) (var 1) (var 0) ≐ cell A₂ (var 0) (var 1) :=
-    transpose_lookup A₂ M₂ N₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0
-  have hw := wellFormedRect_at hA₂ Prf.hyp0 Prf.hyp1
-  simpa only [Δ, A₂, M₂, N₂, Syn.shift, subst_transpose, subst_cell, Syn.subst_var] using
-    wellFormed_congr hcell hw
+  unfold wellFormedRect wellFormedRow
+  ipra_enter [hi, hj] with [hA] using
+    [subst_cell, subst_transpose, RationalNormalForm.subst_wellFormed, subst_wellFormedRect]
+  exact wellFormed_congr (transpose_lookup _ _ _ _ _ hi hj) (wellFormedRect_at hA hj hi)
 
 /-- Transposing a `p`-integral `M × N` matrix yields a `p`-integral `N × M` matrix. -/
 theorem integralRect_transpose (p A M N : PTm n)
     (hA : Γ ⊢[PRAAx] integralRect p A M N) :
     Γ ⊢[PRAAx] integralRect p (transpose A M N) N M := by
-  refine integralRect_intro p (transpose A M N) N M ?_
-  let p₂ := Syn.shift (Syn.shift p)
-  let A₂ := Syn.shift (Syn.shift A)
-  let M₂ := Syn.shift (Syn.shift M)
-  let N₂ := Syn.shift (Syn.shift N)
-  let Δ := lt (var 0) M₂ :: lt (var 1) N₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hA₂ : Δ ⊢[PRAAx] integralRect p₂ A₂ M₂ N₂ := by
-    simpa only [Δ, p₂, A₂, M₂, N₂, Fm.shift, List.map_map, Function.comp_apply,
-      subst_integralRect, Syn.shift] using hA.shift.shift.wk.wk
-  have hcell : Δ ⊢[PRAAx] cell (transpose A₂ M₂ N₂) (var 1) (var 0) ≐ cell A₂ (var 0) (var 1) :=
-    transpose_lookup A₂ M₂ N₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0
-  have hi := integralRect_at hA₂ Prf.hyp0 Prf.hyp1
-  simpa only [Δ, p₂, A₂, M₂, N₂, Syn.shift, subst_transpose, subst_cell, Syn.subst_var] using
-    integral_congr (.eqRefl p₂) hcell.eqSymm hi
+  unfold integralRect integralRectRow
+  ipra_enter [hi, hj] with [hA] using [subst_cell, subst_transpose, subst_integral, subst_integralRect]
+  exact integral_congr (.eqRefl _) (transpose_lookup _ _ _ _ _ hi hj).eqSymm (integralRect_at hA hj hi)
 
 /-- Rectangular matrix equality is preserved by `transpose`. -/
 theorem transpose_congr_matEq {A B M N : PTm n} (h : Γ ⊢[PRAAx] matEq A B M N) :
     Γ ⊢[PRAAx] matEq (transpose A M N) (transpose B M N) N M := by
-  refine matEq_intro (transpose A M N) (transpose B M N) N M ?_
-  let A₂ := Syn.shift (Syn.shift A)
-  let B₂ := Syn.shift (Syn.shift B)
-  let M₂ := Syn.shift (Syn.shift M)
-  let N₂ := Syn.shift (Syn.shift N)
-  let Δ := lt (var 0) M₂ :: lt (var 1) N₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have h₂ : Δ ⊢[PRAAx] matEq A₂ B₂ M₂ N₂ := by
-    simpa only [Δ, A₂, B₂, M₂, N₂, Fm.shift, List.map_map, Function.comp_apply,
-      subst_matEq, Syn.shift] using h.shift.shift.wk.wk
-  have hL : Δ ⊢[PRAAx] cell (transpose A₂ M₂ N₂) (var 1) (var 0) ≐ cell A₂ (var 0) (var 1) :=
-    transpose_lookup A₂ M₂ N₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0
-  have hR : Δ ⊢[PRAAx] cell (transpose B₂ M₂ N₂) (var 1) (var 0) ≐ cell B₂ (var 0) (var 1) :=
-    transpose_lookup B₂ M₂ N₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0
-  have hres := rationalEq_trans (rationalEq_of_eq hL)
-    (rationalEq_trans (matEq_at h₂ Prf.hyp0 Prf.hyp1) (rationalEq_of_eq hR.eqSymm))
-  simpa only [Δ, A₂, B₂, M₂, N₂, Syn.shift, subst_transpose, subst_cell, Syn.subst_var] using hres
+  unfold matEq matEqRow
+  ipra_enter [hi, hj] with [h] using [subst_cell, subst_transpose, subst_rationalEq, subst_matEq]
+  refine rationalEq_of_lookups (transpose_lookup _ _ _ _ _ hi hj) (transpose_lookup _ _ _ _ _ hi hj) ?_
+  exact matEq_at h hj hi
 
 /-- Double transpose recovers the original rectangular matrix entries. -/
 theorem transpose_transpose (A M N : PTm n) :
     Γ ⊢[PRAAx] matEq (transpose (transpose A M N) N M) A M N := by
-  refine matEq_intro (transpose (transpose A M N) N M) A M N ?_
-  let A₂ := Syn.shift (Syn.shift A)
-  let M₂ := Syn.shift (Syn.shift M)
-  let N₂ := Syn.shift (Syn.shift N)
-  let Δ := lt (var 0) N₂ :: lt (var 1) M₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have h1 : Δ ⊢[PRAAx] cell (transpose (transpose A₂ M₂ N₂) N₂ M₂) (var 1) (var 0) ≐
-      cell (transpose A₂ M₂ N₂) (var 0) (var 1) :=
-    transpose_lookup (transpose A₂ M₂ N₂) N₂ M₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0
-  have h2 : Δ ⊢[PRAAx] cell (transpose A₂ M₂ N₂) (var 0) (var 1) ≐ cell A₂ (var 1) (var 0) :=
-    transpose_lookup A₂ M₂ N₂ (var 0) (var 1) Prf.hyp0 Prf.hyp1
-  simpa only [Δ, A₂, M₂, N₂, Syn.shift, subst_transpose, subst_cell, Syn.subst_var] using
-    rationalEq_of_eq (h1.eqTrans h2)
+  unfold matEq matEqRow
+  ipra_enter [hi, hj] using [subst_cell, subst_transpose, subst_rationalEq]
+  exact rationalEq_of_eq ((transpose_lookup _ _ _ _ _ hi hj).eqTrans (transpose_lookup _ _ _ _ _ hj hi))
 
 /-- Rectangular transpose reverses matrix multiplication: `(A · B)ᵀ = Bᵀ · Aᵀ`. -/
 theorem transpose_matMul (A B M K N : PTm n) :
@@ -791,10 +722,10 @@ theorem auxClearCost_le_mul_of_scaled_integral (p T Z M N c b : PTm n)
       scaleMat_mul_left s (matMul R Z N N c) (identityMat c) N c c
     have h2 : Γ ⊢[PRAAx] matEq (scaleMat s (matMul (matMul R Z N N c) (identityMat c) N c c) N c)
         (scaleMat s (matMul R Z N N c) N c) N c :=
-      scaleMat_congr_matEq (matMul_id_right (matMul R Z N N c) N c)
+      scaleMat_congr_matEq (rationalEq_refl _) (matMul_id_right (matMul R Z N N c) N c)
     have h3 : Γ ⊢[PRAAx] matEq (scaleMat s (matMul R Z N N c) N c)
         (scaleMat s (matMul C (matMul T Z M N c) N M c) N c) N c :=
-      scaleMat_congr_matEq (matMul_assoc C T Z N M N c)
+      scaleMat_congr_matEq (rationalEq_refl _) (matMul_assoc C T Z N M N c)
     have h4 : Γ ⊢[PRAAx] matEq (scaleMat s (matMul C (matMul T Z M N c) N M c) N c)
         (matMul C (scaleMat s (matMul T Z M N c) M c) N M c) N c :=
       matEq_symm (scaleMat_mul_left s C (matMul T Z M N c) N M c)
@@ -1007,7 +938,7 @@ theorem filteredCarryCost_le_optCarryCost (p T Y Z M u c : PTm n) (k : ZT n)
           (matMul C (matMul (matMul T Y M N u) U0 M u u) N M u) N u :=
         matMul_assoc C (matMul T Y M N u) U0 N M u u
       exact matEq_trans ha (matEq_trans hb hc)
-    exact matEq_trans (scaleMat_congr_matEq h1)
+    exact matEq_trans (scaleMat_congr_matEq (rationalEq_refl _) h1)
       (matEq_symm (scaleMat_mul_left s C (matMul (matMul T Y M N u) U0 M u u) N M u))
   have hCleared := integralRect_congr_matEq p
     (scaleMat s (matMul (matMul D Y N N u) U0 N u u) N u)
@@ -1200,7 +1131,7 @@ theorem filteredStackGain_monotone (p T1 T2 Y Z E M1 M2 u c : PTm n) (k : ZT n)
     have h5 : Γ ⊢[PRAAx] matEq
         (scaleMat s (matMul (matMul Qmat (matMul D2 Y N N u) N N u) U1 N u u) N u)
         (scaleMat s (matMul (matMul D1 Y N N u) U1 N u u) N u) N u :=
-      scaleMat_congr_matEq (matMul_congr_left U1 N u u h4)
+      scaleMat_congr_matEq (rationalEq_refl _) (matMul_congr_left U1 N u u h4)
     exact matEq_trans h1 (matEq_trans h2 (matEq_trans h3 h5))
   have hQX_int : Γ ⊢[PRAAx] integralRect p (matMul Qmat X N N u) N u :=
     integralRect_congr_matEq p (matMul Qmat X N N u)

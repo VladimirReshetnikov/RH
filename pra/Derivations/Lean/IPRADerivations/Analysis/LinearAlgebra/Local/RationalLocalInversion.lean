@@ -31,9 +31,9 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (sequence entry subst_sequenc
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalFiberVandermonde (table subst_table table_lookup)
 open RationalAlgebra (multiply_congr multiply_commutative multiply_associative)
-open RationalArgmin (rationalEq rationalEq_congr)
+open RationalArgmin (rationalEq rationalEq_congr subst_rationalEq)
 open RationalArithmetic (multiply subst_multiply multiply_guard)
-open RationalDeterminantPrimeIntegral (integral integral_multiply denominator_valuation_zero)
+open RationalDeterminantPrimeIntegral (integral subst_integral integral_multiply denominator_valuation_zero)
 open RationalDivision (divide reciprocal reciprocal_guard reciprocal_nonzero
   multiply_reciprocal_right multiply_reciprocal_left multiply_one_left multiply_one_right
   multiply_zero_left multiply_zero_right rationalEq_of_eq rationalEq_refl rationalEq_symm
@@ -41,7 +41,8 @@ open RationalDivision (divide reciprocal reciprocal_guard reciprocal_nonzero
 open RationalGaussianEmbedding (scalarZero scalarOne subst_scalarZero subst_scalarOne)
 open RationalMatrixAlgebra (isEq isLt condVal isEq_of_eq isEq_of_ne isLt_of_lt isLt_of_le
   condVal_one condVal_zero subst_isEq subst_isLt subst_condVal subst_succ_eq_shift cell_congr
-  matEq matEq_intro matEq_at matEq_refl matEq_symm matEq_trans subst_matEq
+  matEq matEqRow matEq_intro matEq_at matEq_refl matEq_symm matEq_trans subst_matEq
+  rationalEq_of_lookups wellFormedRow integralRectRow
   matMul matMul_congr_left matMul_congr_right matMul_assoc matMul_id_left matMul_id_right
   subst_matMul wellFormed_congr wellFormedRect wellFormedRect_intro wellFormedRect_at
   subst_wellFormedRect integralRect integralRect_intro integralRect_at integralRect_congr_matEq
@@ -73,8 +74,6 @@ open RationalLocalSmith (minNat subst_minNat minNat_le_left minNat_le_right minN
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem fin_succ_zero {k : ℕ} : Fin.succ (0 : Fin (k + 1)) = (1 : Fin (k + 1 + 1)) := rfl
-
 /-! ## Section 1: Matrix scaling and diagonal reciprocal matrices -/
 
 private def scaleBody : PTm 3 :=
@@ -96,43 +95,17 @@ theorem scaleMat_at (s A M N i j : PTm n) (hi : Γ ⊢[PRAAx] lt i M)
 
 theorem wellFormedRect_scaleMat (s A M N : PTm n) :
     Γ ⊢[PRAAx] wellFormedRect (scaleMat s A M N) M N := by
-  refine wellFormedRect_intro (scaleMat s A M N) M N ?_
-  let s₂ := Syn.shift (Syn.shift s)
-  let A₂ := Syn.shift (Syn.shift A)
-  let M₂ := Syn.shift (Syn.shift M)
-  let N₂ := Syn.shift (Syn.shift N)
-  let Δ := lt (var 0) N₂ :: lt (var 1) M₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hcell : Δ ⊢[PRAAx] cell (scaleMat s₂ A₂ M₂ N₂) (var 1) (var 0) ≐
-      multiply s₂ (cell A₂ (var 1) (var 0)) :=
-    scaleMat_at s₂ A₂ M₂ N₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0
-  have hgoal : Δ ⊢[PRAAx] RationalNormalForm.wellFormed
-      (cell (scaleMat s₂ A₂ M₂ N₂) (var 1) (var 0)) :=
-    wellFormed_congr hcell (multiply_guard s₂ (cell A₂ (var 1) (var 0)))
-  simpa only [Δ, s₂, A₂, M₂, N₂, Syn.shift, subst_scaleMat] using hgoal
+  unfold wellFormedRect wellFormedRow
+  ipra_enter [hi, hj] using [subst_cell, RationalNormalForm.subst_wellFormed, subst_scaleMat]
+  exact wellFormed_congr (scaleMat_at _ _ _ _ _ _ hi hj) (multiply_guard _ _)
 
 theorem scaleMat_congr_matEq {s t A B M N : PTm n}
     (hs : Γ ⊢[PRAAx] rationalEq s t) (hAB : Γ ⊢[PRAAx] matEq A B M N) :
     Γ ⊢[PRAAx] matEq (scaleMat s A M N) (scaleMat t B M N) M N := by
-  refine matEq_intro _ _ _ _ ?_
-  let s₂ := Syn.shift (Syn.shift s)
-  let t₂ := Syn.shift (Syn.shift t)
-  let A₂ := Syn.shift (Syn.shift A)
-  let B₂ := Syn.shift (Syn.shift B)
-  let M₂ := Syn.shift (Syn.shift M)
-  let N₂ := Syn.shift (Syn.shift N)
-  let Δ := lt (var 0) N₂ :: lt (var 1) M₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hs₂ : Δ ⊢[PRAAx] rationalEq s₂ t₂ := by
-    simpa only [Δ, s₂, t₂, Fm.shift, List.map_map, Function.comp_apply,
-      RationalArgmin.subst_rationalEq, Syn.shift] using hs.shift.shift.wk.wk
-  have hAB₂ : Δ ⊢[PRAAx] matEq A₂ B₂ M₂ N₂ := by
-    simpa only [Δ, A₂, B₂, M₂, N₂, Fm.shift, List.map_map, Function.comp_apply,
-      subst_matEq, Syn.shift] using hAB.shift.shift.wk.wk
-  have hL : Δ ⊢[PRAAx] _ := scaleMat_at s₂ A₂ M₂ N₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0
-  have hR : Δ ⊢[PRAAx] _ := scaleMat_at t₂ B₂ M₂ N₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0
-  have hC := matEq_at hAB₂ Prf.hyp1 Prf.hyp0
-  have hm := rationalEq_multiply_congr hs₂ hC
-  have hres := rationalEq_trans (rationalEq_of_eq hL) (rationalEq_trans hm (rationalEq_of_eq hR.eqSymm))
-  simpa only [Δ, s₂, t₂, A₂, B₂, M₂, N₂, Syn.shift, subst_scaleMat] using hres
+  unfold matEq matEqRow
+  ipra_enter [hi, hj] with [hs, hAB] using [subst_cell, subst_rationalEq, subst_scaleMat, subst_matEq]
+  refine rationalEq_of_lookups (scaleMat_at _ _ _ _ _ _ hi hj) (scaleMat_at _ _ _ _ _ _ hi hj) ?_
+  exact rationalEq_multiply_congr hs (matEq_at hAB hi hj)
 
 /-- Constant vector of length `m` whose entries equal `s`. -/
 def constVec (s m : PTm n) : PTm n := sequence (var 1) m s
@@ -151,34 +124,19 @@ ipra_subst scalarMat
 
 theorem scaleMat_eq_mul_left (s A M N : PTm n) :
     Γ ⊢[PRAAx] matEq (scaleMat s A M N) (matMul (scalarMat s M) A M M N) M N := by
-  refine matEq_intro _ _ _ _ ?_
-  let s₂ := Syn.shift (Syn.shift s)
-  let A₂ := Syn.shift (Syn.shift A)
-  let M₂ := Syn.shift (Syn.shift M)
-  let N₂ := Syn.shift (Syn.shift N)
-  let Δ := lt (var 0) N₂ :: lt (var 1) M₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hsc : Δ ⊢[PRAAx] _ := scaleMat_at s₂ A₂ M₂ N₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0
-  have hmul : Δ ⊢[PRAAx] _ := matMul_diag_left (constVec s₂ M₂) A₂ M₂ N₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0
-  have hcv := constVec_at s₂ M₂ (var 1) (Prf.hyp1 : Δ ⊢[PRAAx] _)
-  have heq := multiply_congr hcv (.eqRefl (cell A₂ (var 1) (var 0)))
-  have hres := rationalEq_trans (rationalEq_of_eq (hsc.eqTrans heq.eqSymm)) (rationalEq_symm hmul)
-  simpa only [Δ, s₂, A₂, M₂, N₂, Syn.shift, subst_scaleMat, subst_matMul, scalarMat, subst_diagMat, subst_constVec] using hres
+  unfold matEq matEqRow
+  ipra_enter [hi, hj] using [subst_cell, subst_rationalEq, subst_scaleMat, subst_matMul, subst_scalarMat]
+  refine rationalEq_trans (rationalEq_of_eq ((scaleMat_at _ _ _ _ _ _ hi hj).eqTrans ?_))
+    (rationalEq_symm (matMul_diag_left _ _ _ _ _ _ hi hj))
+  exact multiply_congr (constVec_at _ _ _ hi).eqSymm (.eqRefl _)
 
 theorem scaleMat_eq_mul_right (s A M N : PTm n) :
     Γ ⊢[PRAAx] matEq (scaleMat s A M N) (matMul A (scalarMat s N) M N N) M N := by
-  refine matEq_intro _ _ _ _ ?_
-  let s₂ := Syn.shift (Syn.shift s)
-  let A₂ := Syn.shift (Syn.shift A)
-  let M₂ := Syn.shift (Syn.shift M)
-  let N₂ := Syn.shift (Syn.shift N)
-  let Δ := lt (var 0) N₂ :: lt (var 1) M₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hsc : Δ ⊢[PRAAx] _ := scaleMat_at s₂ A₂ M₂ N₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0
-  have hmul : Δ ⊢[PRAAx] _ := matMul_diag_right A₂ (constVec s₂ N₂) M₂ N₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0
-  have hcv := constVec_at s₂ N₂ (var 0) (Prf.hyp0 : Δ ⊢[PRAAx] _)
-  have heq := (hsc.eqTrans (multiply_commutative s₂ (cell A₂ (var 1) (var 0)))).eqTrans
-    (multiply_congr (.eqRefl (cell A₂ (var 1) (var 0))) hcv.eqSymm)
-  have hres := rationalEq_trans (rationalEq_of_eq heq) (rationalEq_symm hmul)
-  simpa only [Δ, s₂, A₂, M₂, N₂, Syn.shift, subst_scaleMat, subst_matMul, scalarMat, subst_diagMat, subst_constVec] using hres
+  unfold matEq matEqRow
+  ipra_enter [hi, hj] using [subst_cell, subst_rationalEq, subst_scaleMat, subst_matMul, subst_scalarMat]
+  refine rationalEq_trans (rationalEq_of_eq ((scaleMat_at _ _ _ _ _ _ hi hj).eqTrans ?_))
+    (rationalEq_symm (matMul_diag_right _ _ _ _ _ _ hi hj))
+  exact (multiply_commutative _ _).eqTrans (multiply_congr (.eqRefl _) (constVec_at _ _ _ hj).eqSymm)
 
 theorem scaleMat_mul_left (s L A M K N : PTm n) :
     Γ ⊢[PRAAx] matEq (matMul L (scaleMat s A K N) M K N) (scaleMat s (matMul L A M K N) M N) M N := by
@@ -196,57 +154,29 @@ theorem scaleMat_mul_right (s A R M K N : PTm n) :
 
 theorem scaleMat_scaleMat (s t A M N : PTm n) :
     Γ ⊢[PRAAx] matEq (scaleMat s (scaleMat t A M N) M N) (scaleMat (multiply s t) A M N) M N := by
-  refine matEq_intro _ _ _ _ ?_
-  let s₂ := Syn.shift (Syn.shift s)
-  let t₂ := Syn.shift (Syn.shift t)
-  let A₂ := Syn.shift (Syn.shift A)
-  let M₂ := Syn.shift (Syn.shift M)
-  let N₂ := Syn.shift (Syn.shift N)
-  let Δ := lt (var 0) N₂ :: lt (var 1) M₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have h1 : Δ ⊢[PRAAx] _ := scaleMat_at s₂ (scaleMat t₂ A₂ M₂ N₂) M₂ N₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0
-  have h2 : Δ ⊢[PRAAx] _ := scaleMat_at t₂ A₂ M₂ N₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0
-  have h3 : Δ ⊢[PRAAx] _ := scaleMat_at (multiply s₂ t₂) A₂ M₂ N₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0
-  have hmid := (multiply_congr (.eqRefl s₂) h2).eqTrans (multiply_associative s₂ t₂ (cell A₂ (var 1) (var 0))).eqSymm
-  have hres := rationalEq_of_eq ((h1.eqTrans hmid).eqTrans h3.eqSymm)
-  simpa only [Δ, s₂, t₂, A₂, M₂, N₂, Syn.shift, subst_scaleMat, subst_multiply] using hres
+  unfold matEq matEqRow
+  ipra_enter [hi, hj] using [subst_cell, subst_rationalEq, subst_scaleMat, subst_multiply]
+  refine rationalEq_of_eq ((scaleMat_at _ _ _ _ _ _ hi hj).eqTrans ?_)
+  refine (multiply_congr (.eqRefl _) (scaleMat_at _ _ _ _ _ _ hi hj)).eqTrans ?_
+  exact ((scaleMat_at _ _ _ _ _ _ hi hj).eqTrans (multiply_associative _ _ _)).eqSymm
 
 theorem scaleMat_one (A M N : PTm n) :
     Γ ⊢[PRAAx] matEq (scaleMat scalarOne A M N) A M N := by
-  refine matEq_intro _ _ _ _ ?_
-  let A₂ := Syn.shift (Syn.shift A)
-  let M₂ := Syn.shift (Syn.shift M)
-  let N₂ := Syn.shift (Syn.shift N)
-  let Δ := lt (var 0) N₂ :: lt (var 1) M₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have h1 : Δ ⊢[PRAAx] _ := scaleMat_at scalarOne A₂ M₂ N₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0
-  have h2 := multiply_one_left (Γ := Δ) (cell A₂ (var 1) (var 0))
-  have hres := rationalEq_trans (rationalEq_of_eq (h1.eqTrans h2)) (rationalEq_recode _)
-  simpa only [Δ, A₂, M₂, N₂, Syn.shift, subst_scaleMat, subst_scalarOne] using hres
+  unfold matEq matEqRow
+  ipra_enter [hi, hj] using [subst_cell, subst_rationalEq, subst_scaleMat, subst_scalarOne]
+  exact rationalEq_trans
+    (rationalEq_of_eq ((scaleMat_at _ _ _ _ _ _ hi hj).eqTrans (multiply_one_left _)))
+    (rationalEq_recode _)
 
 theorem integralRect_scaleMat (p s A M N : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hs : Γ ⊢[PRAAx] integral p s)
     (hA : Γ ⊢[PRAAx] integralRect p A M N) :
     Γ ⊢[PRAAx] integralRect p (scaleMat s A M N) M N := by
-  refine integralRect_intro p (scaleMat s A M N) M N ?_
-  let p₂ := Syn.shift (Syn.shift p)
-  let s₂ := Syn.shift (Syn.shift s)
-  let A₂ := Syn.shift (Syn.shift A)
-  let M₂ := Syn.shift (Syn.shift M)
-  let N₂ := Syn.shift (Syn.shift N)
-  let Δ := lt (var 0) N₂ :: lt (var 1) M₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hp₂ : Δ ⊢[PRAAx] prime p₂ := by
-    simpa only [Δ, p₂, Fm.shift, List.map_map, Function.comp_apply,
-      AnalyticNumberTheory.Fermat.subst_prime, Syn.shift] using hp.shift.shift.wk.wk
-  have hs₂ : Δ ⊢[PRAAx] integral p₂ s₂ := by
-    simpa only [Δ, p₂, s₂, Fm.shift, List.map_map, Function.comp_apply,
-      RationalDeterminantPrimeIntegral.subst_integral, Syn.shift] using hs.shift.shift.wk.wk
-  have hA₂ : Δ ⊢[PRAAx] integralRect p₂ A₂ M₂ N₂ := by
-    simpa only [Δ, p₂, A₂, M₂, N₂, Fm.shift, List.map_map, Function.comp_apply,
-      subst_integralRect, Syn.shift] using hA.shift.shift.wk.wk
-  have hcell : Δ ⊢[PRAAx] _ := scaleMat_at s₂ A₂ M₂ N₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0
-  have hm := integral_multiply p₂ s₂ (cell A₂ (var 1) (var 0)) hp₂ hs₂
-    (integralRect_at hA₂ Prf.hyp1 Prf.hyp0)
-  have hres := integral_congr (.eqRefl p₂) hcell.eqSymm hm
-  simpa only [Δ, p₂, s₂, A₂, M₂, N₂, Syn.shift, subst_scaleMat] using hres
+  unfold integralRect integralRectRow
+  ipra_enter [hi, hj] with [hp, hs, hA] using
+    [subst_cell, subst_scaleMat, subst_integral, subst_integralRect, AnalyticNumberTheory.Fermat.subst_prime]
+  exact integral_congr (.eqRefl _) (scaleMat_at _ _ _ _ _ _ hi hj).eqSymm
+    (integral_multiply _ _ _ hp hs (integralRect_at hA hi hj))
 
 theorem determinant_scalarMat (s m : PTm n) :
     Γ ⊢[PRAAx] rationalEq (determinant (scalarMat s m) m) (power s m) := by
