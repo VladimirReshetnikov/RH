@@ -55,25 +55,19 @@ open_ipra
 open LeanProofs.IPRA (one two)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val)
-open LeanProofs.IPRA.AnalyticNumberTheory.ValuationMul (val_congr val_unique val_one not_dvd_one)
-open LeanProofs.IPRA.Foundations.BoundedDecision (cases_num)
+open LeanProofs.IPRA.AnalyticNumberTheory.ValuationMul (val_congr val_unique val_one)
+open LeanProofs.IPRA.Foundations.BackwardViability (bit_of_lt_two)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_ofNat)
 open LeanProofs.IPRA.Foundations.NumeralPrimes (num_le num_lt num_mul not_dvd_num prime_num
-  shift_num subst_num)
+  subst_num)
 open LeanProofs.IPRA.Foundations.SignedPriceAccounting (zlt)
 open LeanProofs.IPRA.Foundations.SignedNetBudget (valuationFee stackFee valuation_fee_le_stack
   weightedNatZB)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalFiberVandermonde (table subst_table table_lookup)
-open GaussianRationalFiniteSum (sum_zero sum_succ)
-open GaussianRationalHorner (qmul)
-open GaussianRationalMatrixFiniteSums (scalarDot scalarBody scalarData scalar_body_at
-  scalar_dot_zero scalar_dot_succ)
 open GaussianRationalRowIndependence (transpose)
-open GaussianRationalSyntheticDivision (qzero_add qadd_congr qmul_congr)
-open RationalRowSpanGaussianEmbedding (matrix matrix_lookup)
-open RationalGaussianEmbedding (scalarZero scalarOne embed embed_eq_iff embed_congr
-  embed_add embed_multiply embed_canonical)
+open RationalGaussianEmbedding (scalarZero scalarOne)
 open RationalAlgebra (positive_product)
 open RationalArgmin (rationalEq subst_rationalEq)
 open RationalArithmetic (add multiply represents value_equality)
@@ -81,7 +75,7 @@ open RationalDeterminantGramMatrix (gramMatrix gram_matrix_value determinant_tra
 open RationalDeterminantPrimeIntegral (integral subst_integral integral_normalize
   denominator_valuation_zero)
 open RationalDivision (rationalEq_refl rationalEq_symm rationalEq_trans rationalEq_of_eq
-  rationalEq_multiply_congr add_rationalEq_congr multiply_one_left)
+  rationalEq_multiply_congr rationalEq_add_congr add_rationalEq_congr multiply_one_left)
 open RationalIntegerNormalization (normalize normalize_preserves_value subst_normalize)
 open RationalPrimeValuation (nonzero value ratio value_ratio value_of_representation congr_value
   value_multiply)
@@ -93,16 +87,17 @@ open RationalTriangularDeterminant (upperTriangular upperTriangularRow lowerTria
   lower_triangular_determinant subst_upperTriangularRow subst_lowerTriangularRow)
 open RationalMatrixAlgebra (condVal condVal_one condVal_zero condVal_congr subst_condVal
   isEq isEq_of_eq isEq_of_ne isEq_congr subst_isEq cell_congr
-  matEq matEq_intro matEq_at matEq_symm matEq_trans
+  matEq matEqRow matEq_at matEq_symm matEq_trans
   matMul matMul_congr_left matMul_congr_right matMul_assoc matMul_id_left matMul_id_right
-  matMul_cell_embedding wellFormedRect_matMul
-  integralRect integralRect_intro integralRect_at integralRect_congr_matEq integralRect_matMul
+  matMul_cell matMul_cell_single wellFormedRect_matMul wellFormedRect_at integral_of_rationalEq
+  integralRect integralRectRow integralRect_at integralRect_congr_matEq integralRect_matMul
   integralRect_identityMat integral_congr
   identityMat identityMat_diag identityMat_off determinant_congr_matEq determinant_matMul
   determinant_identityMat)
 open RationalBlockMatrices (subMat subMat_at hcatMat integralRect_hcatMat vcatMat vcatMat_top
   vcatMat_bot integralRect_vcatMat)
-open RationalLocalInversion (scaleMat scaleMat_at scaleMat_mul_left scaleMat_mul_right
+open RationalLocalDefect (integralRect_subMat matMul_subMat_rows)
+open RationalLocalInversion (scaleMat scaleMat_at scaleMat_mul_left
   integralRect_scaleMat wellFormedRect_scaleMat)
 open RationalLocalLattice (hasFullColRank filteredRowCost filteredRowBasisCoord filteredRowBasis
   filteredRowBasisCoord_integral filteredRowBasis_eq_coord_T filteredRowBasis_clears_aux
@@ -114,11 +109,6 @@ open RationalLocalGramBridge (gram_floor_of_filtered_gain)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (LeanProofs.IPRA.Q.mk _ t)
-
-private theorem rationalEq_add_congr {a b c d : PTm n}
-    (h1 : Γ ⊢[PRAAx] rationalEq a b) (h2 : Γ ⊢[PRAAx] rationalEq c d) :
-    Γ ⊢[PRAAx] rationalEq (add a c) (add b d) :=
-  rationalEq_of_eq (add_rationalEq_congr h1 h2)
 
 /-! ## Section 1: Fast Certified Fraction Helpers & Small Matrix Constructors -/
 
@@ -392,85 +382,48 @@ theorem mat2x2_11 (a00 a01 a10 a11 : PTm n) :
     ((condVal_zero (isEq_of_ne (num_ne (a := 1) (b := 0) (by decide)))).eqTrans
       (condVal_zero (isEq_of_ne (num_ne (a := 1) (b := 0) (by decide)))))
 
+private theorem integral_choice {p i j a b : PTm n}
+    (ha : Γ ⊢[PRAAx] integral p a) (hb : Γ ⊢[PRAAx] integral p b) :
+    Γ ⊢[PRAAx] integral p (condVal (isEq i j) a b) :=
+  .orE (eq_or_ne i j)
+    (integral_congr (.eqRefl _) (condVal_one (isEq_of_eq Prf.hyp0)).eqSymm ha.wk)
+    (integral_congr (.eqRefl _) (condVal_zero (isEq_of_ne Prf.hyp0)).eqSymm hb.wk)
+
 theorem integralRect_mat2x2 (p a00 a01 a10 a11 : PTm n)
     (h00 : Γ ⊢[PRAAx] integral p a00) (h01 : Γ ⊢[PRAAx] integral p a01)
     (h10 : Γ ⊢[PRAAx] integral p a10) (h11 : Γ ⊢[PRAAx] integral p a11) :
     Γ ⊢[PRAAx] integralRect p (mat2x2 a00 a01 a10 a11) two two := by
-  refine integralRect_intro p (mat2x2 a00 a01 a10 a11) two two ?_
-  let s2 (t : PTm n) := Syn.subst (fun i => var i.succ) (Syn.subst (fun i => var i.succ) t)
-  let Δ := lt (var 0) two :: lt (var 1) two :: Γ.map (Fm.shift ∘ Fm.shift)
-  have p00 : Δ ⊢[PRAAx] integral (s2 p) (s2 a00) := by
-    simpa only [Δ, s2, Fm.shift, List.map_map, Function.comp_apply, subst_integral, Syn.shift] using
-      h00.shift.shift.wk.wk
-  have p01 : Δ ⊢[PRAAx] integral (s2 p) (s2 a01) := by
-    simpa only [Δ, s2, Fm.shift, List.map_map, Function.comp_apply, subst_integral, Syn.shift] using
-      h01.shift.shift.wk.wk
-  have p10 : Δ ⊢[PRAAx] integral (s2 p) (s2 a10) := by
-    simpa only [Δ, s2, Fm.shift, List.map_map, Function.comp_apply, subst_integral, Syn.shift] using
-      h10.shift.shift.wk.wk
-  have p11 : Δ ⊢[PRAAx] integral (s2 p) (s2 a11) := by
-    simpa only [Δ, s2, Fm.shift, List.map_map, Function.comp_apply, subst_integral, Syn.shift] using
-      h11.shift.shift.wk.wk
-  have hiLe : Δ ⊢[PRAAx] le (var 1) (num 1) := Order.le_of_lt_succ Prf.hyp1
-  have hjLe : Δ ⊢[PRAAx] le (var 0) (num 1) := Order.le_of_lt_succ Prf.hyp0
-  have hGoal : Δ ⊢[PRAAx] integral (s2 p)
-      (cell (mat2x2 (s2 a00) (s2 a01) (s2 a10) (s2 a11)) (var 1) (var 0)) := by
-    refine cases_num 1 hiLe (fun ri hri => .impI ?_)
-    refine cases_num 1 hjLe.wk (fun cj hcj => .impI ?_)
-    have hc : (var 0 ≐ num cj) :: (var 1 ≐ num ri) :: Δ ⊢[PRAAx]
-        cell (mat2x2 (s2 a00) (s2 a01) (s2 a10) (s2 a11)) (var 1) (var 0) ≐
-          cell (mat2x2 (s2 a00) (s2 a01) (s2 a10) (s2 a11)) (num ri) (num cj) :=
-      cell_congr (.eqRefl _) Prf.hyp1 Prf.hyp0
-    rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hri with rfl | rfl <;>
-      rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hcj with rfl | rfl
-    · exact integral_congr (.eqRefl _) (hc.eqTrans (mat2x2_00 _ _ _ _)).eqSymm p00.wk.wk
-    · exact integral_congr (.eqRefl _) (hc.eqTrans (mat2x2_01 _ _ _ _)).eqSymm p01.wk.wk
-    · exact integral_congr (.eqRefl _) (hc.eqTrans (mat2x2_10 _ _ _ _)).eqSymm p10.wk.wk
-    · exact integral_congr (.eqRefl _) (hc.eqTrans (mat2x2_11 _ _ _ _)).eqSymm p11.wk.wk
-  simpa only [Δ, s2, Syn.shift, subst_mat2x2, PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using hGoal
+  unfold integralRect integralRectRow
+  ipra_enter [hi, hj] with [h00, h01, h10, h11] using [subst_mat2x2, subst_cell, subst_integral]
+  refine integral_congr (.eqRefl _) (mat2x2_at _ _ _ _ _ _ hi hj).eqSymm ?_
+  exact integral_choice (integral_choice h00 h01) (integral_choice h10 h11)
 
 theorem integralRect_mat1x2 (p a00 a01 : PTm n)
     (h00 : Γ ⊢[PRAAx] integral p a00) (h01 : Γ ⊢[PRAAx] integral p a01) :
     Γ ⊢[PRAAx] integralRect p (mat1x2 a00 a01) one two := by
-  refine integralRect_intro p (mat1x2 a00 a01) one two ?_
-  let s2 (t : PTm n) := Syn.subst (fun i => var i.succ) (Syn.subst (fun i => var i.succ) t)
-  let Δ := lt (var 0) two :: lt (var 1) one :: Γ.map (Fm.shift ∘ Fm.shift)
-  have p00 : Δ ⊢[PRAAx] integral (s2 p) (s2 a00) := by
-    simpa only [Δ, s2, Fm.shift, List.map_map, Function.comp_apply, subst_integral, Syn.shift] using
-      h00.shift.shift.wk.wk
-  have p01 : Δ ⊢[PRAAx] integral (s2 p) (s2 a01) := by
-    simpa only [Δ, s2, Fm.shift, List.map_map, Function.comp_apply, subst_integral, Syn.shift] using
-      h01.shift.shift.wk.wk
-  have hL := mat1x2_at (Γ := Δ) (s2 a00) (s2 a01) (var 1) (var 0) Prf.hyp1 Prf.hyp0
-  have hjLe : Δ ⊢[PRAAx] le (var 0) (num 1) := Order.le_of_lt_succ Prf.hyp0
-  have hGoal : Δ ⊢[PRAAx] integral (s2 p) (cell (mat1x2 (s2 a00) (s2 a01)) (var 1) (var 0)) := by
-    refine cases_num 1 hjLe (fun cj hcj => .impI ?_)
-    rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hcj with rfl | rfl
-    · exact integral_congr (.eqRefl _) (hL.wk.eqTrans (condVal_one (isEq_of_eq Prf.hyp0))).eqSymm p00.wk
-    · have hne : (var 0 ≐ one) :: Δ ⊢[PRAAx] neg (var 0 ≐ zero) :=
-        .impI ((num_ne (a := 1) (b := 0) (by decide)).impE (Prf.hyp1.eqSymm.eqTrans Prf.hyp0))
-      exact integral_congr (.eqRefl _) (hL.wk.eqTrans (condVal_zero (isEq_of_ne hne))).eqSymm p01.wk
-  simpa only [Δ, s2, Syn.shift, subst_mat1x2, PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using hGoal
+  unfold integralRect integralRectRow
+  ipra_enter [hi, hj] with [h00, h01] using [subst_mat1x2, subst_cell, subst_integral]
+  exact integral_congr (.eqRefl _) (mat1x2_at _ _ _ _ hi hj).eqSymm (integral_choice h00 h01)
+
+private theorem integralRect_two_one {p A : PTm n}
+    (h0 : Γ ⊢[PRAAx] integral p (cell A zero zero))
+    (h1 : Γ ⊢[PRAAx] integral p (cell A one zero)) :
+    Γ ⊢[PRAAx] integralRect p A two one := by
+  unfold integralRect integralRectRow
+  ipra_enter [hi, hj] with [h0, h1] using [subst_cell, subst_integral]
+  ipra_rw [Order.eq_zero_of_lt_one hj] using [subst_cell, subst_integral]
+  ipra_rcases bit_of_lt_two hi as ei | ei with [h0, h1]
+  · exact integral_congr (.eqRefl _) (cell_congr (.eqRefl _) ei.eqSymm (.eqRefl _)) h0
+  · exact integral_congr (.eqRefl _) (cell_congr (.eqRefl _) ei.eqSymm (.eqRefl _)) h1
 
 /-- Explicit `1`-column matrix product cell formula. -/
 theorem matMul_cell_one (A B M K i j : PTm n)
     (hi : Γ ⊢[PRAAx] lt i M) (hj : Γ ⊢[PRAAx] lt j K) :
     Γ ⊢[PRAAx] rationalEq (cell (matMul A B M one K) i j)
       (multiply (cell A i zero) (cell B zero j)) := by
-  let X := matrix A M one
-  let Y := matrix B one K
-  let t0 := multiply (cell A i zero) (cell B zero j)
-  have h0lt : Γ ⊢[PRAAx] lt zero one := num_lt (a := 0) (b := 1) (by decide)
-  have hEmb := matMul_cell_embedding A B M one K i j hi hj
-  have hTerm0 : Γ ⊢[PRAAx] qmul (cell X i zero) (cell Y zero j) ≐ embed t0 :=
-    (qmul_congr (matrix_lookup A M one i zero hi h0lt)
-      (matrix_lookup B one K zero j h0lt hj)).eqTrans
-      (embed_multiply (cell A i zero) (cell B zero j)).eqSymm
-  have hSum : Γ ⊢[PRAAx] scalarDot X Y one i j ≐ embed t0 :=
-    (scalar_dot_succ X Y zero i j).eqTrans
-      ((qadd_congr (scalar_dot_zero X Y i j) hTerm0).eqTrans
-        (qzero_add (embed t0) (embed_canonical t0)))
-  exact (embed_eq_iff (cell (matMul A B M one K) i j) t0).iffMp (hEmb.eqTrans hSum)
+  refine rationalEq_of_eq (matMul_cell_single hi hj Order.zero_lt_one ?_)
+  ipra_enter [hk, hne]
+  exact .botE _ (.impE hne (Order.eq_zero_of_lt_one hk))
 
 /-- Explicit `2`-column matrix product cell formula. -/
 theorem matMul_cell_two (A B M K i j : PTm n)
@@ -478,29 +431,27 @@ theorem matMul_cell_two (A B M K i j : PTm n)
     Γ ⊢[PRAAx] rationalEq (cell (matMul A B M two K) i j)
       (add (multiply (cell A i zero) (cell B zero j))
         (multiply (cell A i one) (cell B one j))) := by
-  let X := matrix A M two
-  let Y := matrix B two K
-  let t0 := multiply (cell A i zero) (cell B zero j)
-  let t1 := multiply (cell A i one) (cell B one j)
-  have h0lt : Γ ⊢[PRAAx] lt zero two := num_lt (a := 0) (b := 2) (by decide)
-  have h1lt : Γ ⊢[PRAAx] lt one two := num_lt (a := 1) (b := 2) (by decide)
-  have hEmb := matMul_cell_embedding A B M two K i j hi hj
-  have hTerm0 : Γ ⊢[PRAAx] qmul (cell X i zero) (cell Y zero j) ≐ embed t0 :=
-    (qmul_congr (matrix_lookup A M two i zero hi h0lt)
-      (matrix_lookup B two K zero j h0lt hj)).eqTrans
-      (embed_multiply (cell A i zero) (cell B zero j)).eqSymm
-  have hTerm1 : Γ ⊢[PRAAx] qmul (cell X i one) (cell Y one j) ≐ embed t1 :=
-    (qmul_congr (matrix_lookup A M two i one hi h1lt)
-      (matrix_lookup B two K one j h1lt hj)).eqTrans
-      (embed_multiply (cell A i one) (cell B one j)).eqSymm
-  have hSum1 : Γ ⊢[PRAAx] scalarDot X Y one i j ≐ embed t0 :=
-    (scalar_dot_succ X Y zero i j).eqTrans
-      ((qadd_congr (scalar_dot_zero X Y i j) hTerm0).eqTrans
-        (qzero_add (embed t0) (embed_canonical t0)))
-  have hSum2 : Γ ⊢[PRAAx] scalarDot X Y two i j ≐ embed (add t0 t1) :=
-    (scalar_dot_succ X Y one i j).eqTrans
-      ((qadd_congr hSum1 hTerm1).eqTrans (embed_add t0 t1).eqSymm)
-  exact (embed_eq_iff (cell (matMul A B M two K) i j) (add t0 t1)).iffMp (hEmb.eqTrans hSum2)
+  let y := GaussianRationalRowSpan.columnData B (entry A i) j
+  let f := RationalRowSpanGaussianEmbedding.columnBody
+  have term (k : PTm n) : Γ ⊢[PRAAx] RationalFiniteSum.term f k y ≐
+      multiply (cell A i k) (cell B k j) :=
+    RationalRowSpanGaussianEmbedding.column_body_at B (entry A i) j k
+  refine rationalEq_of_eq ((matMul_cell A B M two K i j hi hj).eqTrans
+    ((RationalFiniteSum.sum_succ f one y).eqTrans (add_rationalEq_congr ?_ (rationalEq_of_eq (term one)))))
+  refine rationalEq_trans (rationalEq_of_eq ?_) (RationalDivision.rationalEq_recode _)
+  exact (RationalFiniteSum.sum_succ f zero y).eqTrans
+    ((RationalAlgebra.add_congr (RationalGaussianRealPart.rational_sum_zero f y) (term zero)).eqTrans
+      (RationalDivision.add_zero_left _))
+
+private theorem agree_two_columns {A B i j : PTm n} (hj : Γ ⊢[PRAAx] lt j two)
+    (h0 : Γ ⊢[PRAAx] rationalEq (cell A i zero) (cell B i zero))
+    (h1 : Γ ⊢[PRAAx] rationalEq (cell A i one) (cell B i one)) :
+    Γ ⊢[PRAAx] rationalEq (cell A i j) (cell B i j) := by
+  ipra_rcases bit_of_lt_two hj as e | e with [h0, h1]
+  · ipra_rw [e] using [subst_cell, subst_rationalEq]
+    exact h0
+  · ipra_rw [e] using [subst_cell, subst_rationalEq]
+    exact h1
 
 /-- `matEq` criterion for `2 × 2` matrices from the four cell equalities. -/
 theorem matEq_2x2_of_cells (A B : PTm n)
@@ -509,71 +460,23 @@ theorem matEq_2x2_of_cells (A B : PTm n)
     (h10 : Γ ⊢[PRAAx] rationalEq (cell A one zero) (cell B one zero))
     (h11 : Γ ⊢[PRAAx] rationalEq (cell A one one) (cell B one one)) :
     Γ ⊢[PRAAx] matEq A B two two := by
-  refine matEq_intro A B two two ?_
-  let s2 (t : PTm n) := Syn.subst (fun i => var i.succ) (Syn.subst (fun i => var i.succ) t)
-  let Δ := lt (var 0) two :: lt (var 1) two :: Γ.map (Fm.shift ∘ Fm.shift)
-  have q00 : Δ ⊢[PRAAx] rationalEq (cell (s2 A) zero zero) (cell (s2 B) zero zero) := by
-    simpa only [Δ, s2, Fm.shift, List.map_map, Function.comp_apply, subst_rationalEq,
-      subst_cell, ConciseIPRA.PTm.subst_zero, Syn.shift] using h00.shift.shift.wk.wk
-  have q01 : Δ ⊢[PRAAx] rationalEq (cell (s2 A) zero one) (cell (s2 B) zero one) := by
-    simpa only [Δ, s2, Fm.shift, List.map_map, Function.comp_apply, subst_rationalEq,
-      subst_cell, PTm.subst_succ, ConciseIPRA.PTm.subst_zero, Syn.shift] using h01.shift.shift.wk.wk
-  have q10 : Δ ⊢[PRAAx] rationalEq (cell (s2 A) one zero) (cell (s2 B) one zero) := by
-    simpa only [Δ, s2, Fm.shift, List.map_map, Function.comp_apply, subst_rationalEq,
-      subst_cell, PTm.subst_succ, ConciseIPRA.PTm.subst_zero, Syn.shift] using h10.shift.shift.wk.wk
-  have q11 : Δ ⊢[PRAAx] rationalEq (cell (s2 A) one one) (cell (s2 B) one one) := by
-    simpa only [Δ, s2, Fm.shift, List.map_map, Function.comp_apply, subst_rationalEq,
-      subst_cell, PTm.subst_succ, ConciseIPRA.PTm.subst_zero, Syn.shift] using h11.shift.shift.wk.wk
-  have hiLe : Δ ⊢[PRAAx] le (var 1) (num 1) := Order.le_of_lt_succ Prf.hyp1
-  have hjLe : Δ ⊢[PRAAx] le (var 0) (num 1) := Order.le_of_lt_succ Prf.hyp0
-  have hGoal : Δ ⊢[PRAAx] rationalEq (cell (s2 A) (var 1) (var 0)) (cell (s2 B) (var 1) (var 0)) := by
-    refine cases_num 1 hiLe (fun ri hri => .impI ?_)
-    refine cases_num 1 hjLe.wk (fun cj hcj => .impI ?_)
-    have cA : (var 0 ≐ num cj) :: (var 1 ≐ num ri) :: Δ ⊢[PRAAx]
-        rationalEq (cell (s2 A) (var 1) (var 0)) (cell (s2 A) (num ri) (num cj)) :=
-      rationalEq_of_eq (cell_congr (.eqRefl _) Prf.hyp1 Prf.hyp0)
-    have cB : (var 0 ≐ num cj) :: (var 1 ≐ num ri) :: Δ ⊢[PRAAx]
-        rationalEq (cell (s2 B) (num ri) (num cj)) (cell (s2 B) (var 1) (var 0)) :=
-      rationalEq_of_eq (cell_congr (.eqRefl _) Prf.hyp1.eqSymm Prf.hyp0.eqSymm)
-    rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hri with rfl | rfl <;>
-      rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hcj with rfl | rfl
-    · exact rationalEq_trans cA (rationalEq_trans q00.wk.wk cB)
-    · exact rationalEq_trans cA (rationalEq_trans q01.wk.wk cB)
-    · exact rationalEq_trans cA (rationalEq_trans q10.wk.wk cB)
-    · exact rationalEq_trans cA (rationalEq_trans q11.wk.wk cB)
-  simpa only [Δ, s2, Syn.shift, PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using hGoal
+  unfold matEq matEqRow
+  ipra_enter [hi, hj] with [h00, h01, h10, h11] using [subst_cell, subst_rationalEq]
+  ipra_rcases bit_of_lt_two hi as e | e with [hj, h00, h01, h10, h11]
+  · ipra_rw [e] using [subst_cell, subst_rationalEq]
+    exact agree_two_columns hj h00 h01
+  · ipra_rw [e] using [subst_cell, subst_rationalEq]
+    exact agree_two_columns hj h10 h11
 
 /-- `matEq` criterion for `1 × 2` row matrices from the two cell equalities. -/
 theorem matEq_1x2_of_cells (A B : PTm n)
     (h00 : Γ ⊢[PRAAx] rationalEq (cell A zero zero) (cell B zero zero))
     (h01 : Γ ⊢[PRAAx] rationalEq (cell A zero one) (cell B zero one)) :
     Γ ⊢[PRAAx] matEq A B one two := by
-  refine matEq_intro A B one two ?_
-  let s2 (t : PTm n) := Syn.subst (fun i => var i.succ) (Syn.subst (fun i => var i.succ) t)
-  let Δ := lt (var 0) two :: lt (var 1) one :: Γ.map (Fm.shift ∘ Fm.shift)
-  have q00 : Δ ⊢[PRAAx] rationalEq (cell (s2 A) zero zero) (cell (s2 B) zero zero) := by
-    simpa only [Δ, s2, Fm.shift, List.map_map, Function.comp_apply, subst_rationalEq,
-      subst_cell, ConciseIPRA.PTm.subst_zero, Syn.shift] using h00.shift.shift.wk.wk
-  have q01 : Δ ⊢[PRAAx] rationalEq (cell (s2 A) zero one) (cell (s2 B) zero one) := by
-    simpa only [Δ, s2, Fm.shift, List.map_map, Function.comp_apply, subst_rationalEq,
-      subst_cell, PTm.subst_succ, ConciseIPRA.PTm.subst_zero, Syn.shift] using h01.shift.shift.wk.wk
-  have hiLe : Δ ⊢[PRAAx] le (var 1) (num 0) := Order.le_of_lt_succ Prf.hyp1
-  have hjLe : Δ ⊢[PRAAx] le (var 0) (num 1) := Order.le_of_lt_succ Prf.hyp0
-  have hGoal : Δ ⊢[PRAAx] rationalEq (cell (s2 A) (var 1) (var 0)) (cell (s2 B) (var 1) (var 0)) := by
-    refine cases_num 0 hiLe (fun ri hri => .impI ?_)
-    have hri0 : ri = 0 := by omega
-    subst hri0
-    refine cases_num 1 hjLe.wk (fun cj hcj => .impI ?_)
-    have cA : (var 0 ≐ num cj) :: (var 1 ≐ zero) :: Δ ⊢[PRAAx]
-        rationalEq (cell (s2 A) (var 1) (var 0)) (cell (s2 A) zero (num cj)) :=
-      rationalEq_of_eq (cell_congr (.eqRefl _) Prf.hyp1 Prf.hyp0)
-    have cB : (var 0 ≐ num cj) :: (var 1 ≐ zero) :: Δ ⊢[PRAAx]
-        rationalEq (cell (s2 B) zero (num cj)) (cell (s2 B) (var 1) (var 0)) :=
-      rationalEq_of_eq (cell_congr (.eqRefl _) Prf.hyp1.eqSymm Prf.hyp0.eqSymm)
-    rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hcj with rfl | rfl
-    · exact rationalEq_trans cA (rationalEq_trans q00.wk.wk cB)
-    · exact rationalEq_trans cA (rationalEq_trans q01.wk.wk cB)
-  simpa only [Δ, s2, Syn.shift, PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using hGoal
+  unfold matEq matEqRow
+  ipra_enter [hi, hj] with [h00, h01] using [subst_cell, subst_rationalEq]
+  ipra_rw [Order.eq_zero_of_lt_one hi] using [subst_cell, subst_rationalEq]
+  exact agree_two_columns hj h00 h01
 
 /-- Determinant of any `1 × 1` matrix equals its `(0, 0)` cell. -/
 theorem determinant_1x1 (A : PTm n) :
@@ -619,6 +522,13 @@ private theorem diagonalProduct_two (A : PTm n) :
           (RationalDivision.rationalEq_recode (cell A zero zero))))
       (rationalEq_refl (cell A one one)))
 
+private theorem ordered_bits {i j : PTm n}
+    (hij : Γ ⊢[PRAAx] lt i j) (hj : Γ ⊢[PRAAx] lt j two) :
+    Γ ⊢[PRAAx] (i ≐ zero) ⋏ (j ≐ one) := by
+  have leOne := Order.le_of_lt_succ hj
+  exact .andI (Order.eq_zero_of_lt_one (lt_of_lt_of_le hij leOne))
+    (le_antisymm leOne (le_trans (Order.succ_le_succ (zero_le i)) hij))
+
 /-- Determinant of a `2 × 2` upper-triangular matrix `((a00, a01), (0, a11))`. -/
 theorem determinant_upper_2x2 (a00 a01 a11 : PTm n) :
     Γ ⊢[PRAAx] rationalEq (determinant (mat2x2 a00 a01 scalarZero a11) two)
@@ -629,17 +539,8 @@ theorem determinant_upper_2x2 (a00 a01 a11 : PTm n) :
     ipra_enter [hr, _hc, hcr] using [U, subst_upperTriangularRow, subst_rationalEq, subst_cell,
       subst_mat2x2, RationalGaussianEmbedding.subst_scalarZero, PTm.subst_succ,
       ConciseIPRA.PTm.subst_zero]
-    let s2 (t : PTm n) := Syn.subst (fun i => var i.succ) (Syn.subst (fun i => var i.succ) t)
-    refine cases_num 1 (Order.le_of_lt_succ hr) (fun ri hri => .impI ?_)
-    rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hri with rfl | rfl
-    · exact .botE _ (lt_irrefl zero Fm.bot
-        (lt_of_le_of_lt (zero_le _) (lt_of_lt_of_le hcr.wk (le_congr (.eqRefl _) Prf.hyp0 (le_refl _)))))
-    · refine cases_num 0 (Order.le_of_lt_succ (lt_congr (.eqRefl _) Prf.hyp0 hcr.wk))
-        (fun cj hcj => .impI ?_)
-      have hcj0 : cj = 0 := by omega
-      subst hcj0
-      exact rationalEq_of_eq ((cell_congr (.eqRefl _) Prf.hyp1 Prf.hyp0).eqTrans
-        (mat2x2_10 (s2 a00) (s2 a01) scalarZero (s2 a11)))
+    have e := ordered_bits hcr hr
+    exact rationalEq_of_eq ((cell_congr (.eqRefl _) e.andE₂ e.andE₁).eqTrans (mat2x2_10 _ _ _ _))
   exact rationalEq_trans (upper_triangular_determinant U two hUp)
     (rationalEq_trans (diagonalProduct_two U)
       (rationalEq_multiply_congr
@@ -656,17 +557,8 @@ theorem determinant_lower_2x2 (a00 a10 a11 : PTm n) :
     ipra_enter [_hr, hc, hrc] using [L, subst_lowerTriangularRow, subst_rationalEq, subst_cell,
       subst_mat2x2, RationalGaussianEmbedding.subst_scalarZero, PTm.subst_succ,
       ConciseIPRA.PTm.subst_zero]
-    let s2 (t : PTm n) := Syn.subst (fun i => var i.succ) (Syn.subst (fun i => var i.succ) t)
-    refine cases_num 1 (Order.le_of_lt_succ hc) (fun cj hcj => .impI ?_)
-    rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hcj with rfl | rfl
-    · exact .botE _ (lt_irrefl zero Fm.bot
-        (lt_of_le_of_lt (zero_le _) (lt_of_lt_of_le hrc.wk (le_congr (.eqRefl _) Prf.hyp0 (le_refl _)))))
-    · refine cases_num 0 (Order.le_of_lt_succ (lt_congr (.eqRefl _) Prf.hyp0 hrc.wk))
-        (fun ri hri => .impI ?_)
-      have hri0 : ri = 0 := by omega
-      subst hri0
-      exact rationalEq_of_eq ((cell_congr (.eqRefl _) Prf.hyp0 Prf.hyp1).eqTrans
-        (mat2x2_01 (s2 a00) scalarZero (s2 a10) (s2 a11)))
+    have e := ordered_bits hrc hc
+    exact rationalEq_of_eq ((cell_congr (.eqRefl _) e.andE₁ e.andE₂).eqTrans (mat2x2_01 _ _ _ _))
   exact rationalEq_trans (lower_triangular_determinant L two hLow)
     (rationalEq_trans (diagonalProduct_two L)
       (rationalEq_multiply_congr
@@ -1031,40 +923,18 @@ private theorem Z0_cells :
       ((cell_congr (.eqRefl B0) (zero_add one) (add_zero one)).eqTrans B0_11))
 
 private theorem Z0_integral_at_3 : Γ ⊢[PRAAx] integralRect (num 3) Z0 two one := by
-  refine integralRect_intro (num 3) Z0 two one ?_
-  let Δ := lt (var 0) one :: lt (var 1) two :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hGoal : Δ ⊢[PRAAx] integral (num 3) (cell Z0 (var 1) (var 0)) := by
-    refine cases_num 1 (Order.le_of_lt_succ Prf.hyp1) (fun ri hri => .impI ?_)
-    refine cases_num 0 (Order.le_of_lt_succ Prf.hyp0).wk (fun cj hcj => .impI ?_)
-    have hcj0 : cj = 0 := by omega
-    subst hcj0
-    have hc : (var 0 ≐ zero) :: (var 1 ≐ num ri) :: Δ ⊢[PRAAx]
-        cell Z0 (var 1) (var 0) ≐ cell Z0 (num ri) zero :=
-      cell_congr (.eqRefl _) Prf.hyp1 Prf.hyp0
-    rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hri with rfl | rfl
-    · exact integral_congr (.eqRefl _) (hc.eqTrans Z0_cells.andE₁).eqSymm
-        (integral_qfrac_num 3 7 (ZT.ofNat one) prime_3 (by decide) (by decide))
-    · exact integral_congr (.eqRefl _) (hc.eqTrans Z0_cells.andE₂).eqSymm
-        (integral_qfrac_num 3 7 (ZT.ofNat two) prime_3 (by decide) (by decide))
-  simpa only [Δ, Syn.shift, subst_Z0, subst_num, PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using hGoal
+  exact integralRect_two_one
+    (integral_congr (.eqRefl _) Z0_cells.andE₁.eqSymm
+      (integral_qfrac_num 3 7 (ZT.ofNat one) prime_3 (by decide) (by decide)))
+    (integral_congr (.eqRefl _) Z0_cells.andE₂.eqSymm
+      (integral_qfrac_num 3 7 (ZT.ofNat two) prime_3 (by decide) (by decide)))
 
 private theorem Y0_integral_at_7 : Γ ⊢[PRAAx] integralRect (num 7) Y0 two one := by
-  refine integralRect_intro (num 7) Y0 two one ?_
-  let Δ := lt (var 0) one :: lt (var 1) two :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hGoal : Δ ⊢[PRAAx] integral (num 7) (cell Y0 (var 1) (var 0)) := by
-    refine cases_num 1 (Order.le_of_lt_succ Prf.hyp1) (fun ri hri => .impI ?_)
-    refine cases_num 0 (Order.le_of_lt_succ Prf.hyp0).wk (fun cj hcj => .impI ?_)
-    have hcj0 : cj = 0 := by omega
-    subst hcj0
-    have hc : (var 0 ≐ zero) :: (var 1 ≐ num ri) :: Δ ⊢[PRAAx]
-        cell Y0 (var 1) (var 0) ≐ cell Y0 (num ri) zero :=
-      cell_congr (.eqRefl _) Prf.hyp1 Prf.hyp0
-    rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hri with rfl | rfl
-    · exact integral_congr (.eqRefl _) (hc.eqTrans Y0_cells.andE₁).eqSymm
-        (integral_qfrac_num 7 1 (ZT.ofNat (num 6)) prime_7 (by decide) (by decide))
-    · exact integral_congr (.eqRefl _) (hc.eqTrans Y0_cells.andE₂).eqSymm
-        (integral_qfrac_num 7 1 (ZT.ofNat (num 3)) prime_7 (by decide) (by decide))
-  simpa only [Δ, Syn.shift, subst_Y0, subst_num, PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using hGoal
+  exact integralRect_two_one
+    (integral_congr (.eqRefl _) Y0_cells.andE₁.eqSymm
+      (integral_qfrac_num 7 1 (ZT.ofNat (num 6)) prime_7 (by decide) (by decide)))
+    (integral_congr (.eqRefl _) Y0_cells.andE₂.eqSymm
+      (integral_qfrac_num 7 1 (ZT.ofNat (num 3)) prime_7 (by decide) (by decide)))
 
 private theorem T0_integral_at_3 : Γ ⊢[PRAAx] integralRect (num 3) T0_three two two :=
   integralRect_mat2x2 (num 3) scalarOne scalarZero scalarZero (nfrac (num 3) one)
@@ -1297,67 +1167,31 @@ private theorem T0_rowCost_at_3 :
     hc.andE₁ hQcoordInt hSpan)).symm.trans ((ZT.toZ_eq hc.andE₂).trans (ZT.toZ_eq hv3_3.andE₂)))
   exact .andI hRank hEq
 
-private theorem T0_scaled_TY_integral_at_3 :
+-- Scaling the target column first gives (2, 1), so any integral menu preserves integrality.
+private theorem scaled_TY_integral_at_3 {T M : PTm n}
+    (hT : Γ ⊢[PRAAx] integralRect (num 3) T M two) :
     Γ ⊢[PRAAx] integralRect (num 3)
-      (scaleMat (ratio (num 3) zero one) (matMul T0_three Y0 two two one) two one) two one := by
-  refine integralRect_intro (num 3) _ two one ?_
-  let Δ := lt (var 0) one :: lt (var 1) two :: Γ.map (Fm.shift ∘ Fm.shift)
-  have h0lt2 : Δ ⊢[PRAAx] lt zero two := num_lt (a := 0) (b := 2) (by decide)
-  have h1lt2 : Δ ⊢[PRAAx] lt one two := num_lt (a := 1) (b := 2) (by decide)
-  have h0lt1 : Δ ⊢[PRAAx] lt zero one := num_lt (a := 0) (b := 1) (by decide)
-  have hGoal : Δ ⊢[PRAAx] integral (num 3)
-      (cell (scaleMat (ratio (num 3) zero one) (matMul T0_three Y0 two two one) two one)
-        (var 1) (var 0)) := by
-    refine cases_num 1 (Order.le_of_lt_succ Prf.hyp1) (fun ri hri => .impI ?_)
-    refine cases_num 0 (Order.le_of_lt_succ Prf.hyp0).wk (fun cj hcj => .impI ?_)
-    have hcj0 : cj = 0 := by omega
-    subst hcj0
-    have hc : (var 0 ≐ zero) :: (var 1 ≐ num ri) :: Δ ⊢[PRAAx]
-        cell (scaleMat (ratio (num 3) zero one) (matMul T0_three Y0 two two one) two one) (var 1) (var 0) ≐
-        cell (scaleMat (ratio (num 3) zero one) (matMul T0_three Y0 two two one) two one) (num ri) zero :=
-      cell_congr (.eqRefl _) Prf.hyp1 Prf.hyp0
-    rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hri with rfl | rfl
-    · let Γ0 := (var 0 ≐ zero) :: (var 1 ≐ zero) :: Δ
-      have eSc := scaleMat_at (Γ := Γ0) (ratio (num 3) zero one) (matMul T0_three Y0 two two one)
-        two one zero zero h0lt2.wk.wk h0lt1.wk.wk
-      have eMul := matMul_cell_two (Γ := Γ0) T0_three Y0 two one zero zero h0lt2.wk.wk h0lt1.wk.wk
-      have c := rationalEq_add_congr (Γ := Γ0)
-        (rationalEq_multiply_congr (rationalEq_of_eq T0_00) (rationalEq_of_eq Y0_cells.andE₁))
-        (rationalEq_multiply_congr (rationalEq_of_eq T0_01) (rationalEq_of_eq Y0_cells.andE₂))
-      have d := qfrac_dot2_eq (Γ := Γ0) 1 6 0 3 6 1 1 1 1 1
-        (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-      have m := qfrac_mul_eq (Γ := Γ0) 1 6 2 3 1 1
-        (by decide) (by decide) (by decide) (by decide)
-      have eVal := rationalEq_trans (rationalEq_of_eq eSc)
-        (rationalEq_trans
-          (rationalEq_multiply_congr (rationalEq_of_eq ratio_3_0_1_eq)
-            (rationalEq_trans eMul (rationalEq_trans c d))) m)
-      exact integral_congr (.eqRefl _) hc.eqSymm
-        (RationalMatrixAlgebra.integral_of_rationalEq prime_3
-          (RationalMatrixAlgebra.wellFormedRect_at (wellFormedRect_scaleMat _ _ two one) h0lt2.wk.wk h0lt1.wk.wk)
-          eVal (integral_qfrac_num 3 1 (ZT.ofNat two) prime_3 (by decide) (by decide)))
-    · let Γ1 := (var 0 ≐ zero) :: (var 1 ≐ one) :: Δ
-      have eSc := scaleMat_at (Γ := Γ1) (ratio (num 3) zero one) (matMul T0_three Y0 two two one)
-        two one one zero h1lt2.wk.wk h0lt1.wk.wk
-      have eMul := matMul_cell_two (Γ := Γ1) T0_three Y0 two one one zero h1lt2.wk.wk h0lt1.wk.wk
-      have c := rationalEq_add_congr (Γ := Γ1)
-        (rationalEq_multiply_congr (rationalEq_of_eq T0_10) (rationalEq_of_eq Y0_cells.andE₁))
-        (rationalEq_multiply_congr (rationalEq_of_eq T0_11) (rationalEq_of_eq Y0_cells.andE₂))
-      have d := qfrac_dot2_eq (Γ := Γ1) 0 6 3 3 9 1 1 1 1 1
-        (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-      have m := qfrac_mul_eq (Γ := Γ1) 1 9 3 3 1 1
-        (by decide) (by decide) (by decide) (by decide)
-      have eVal := rationalEq_trans (rationalEq_of_eq eSc)
-        (rationalEq_trans
-          (rationalEq_multiply_congr (rationalEq_of_eq ratio_3_0_1_eq)
-            (rationalEq_trans eMul (rationalEq_trans c d))) m)
-      exact integral_congr (.eqRefl _) hc.eqSymm
-        (RationalMatrixAlgebra.integral_of_rationalEq prime_3
-          (RationalMatrixAlgebra.wellFormedRect_at (wellFormedRect_scaleMat _ _ two one) h1lt2.wk.wk h0lt1.wk.wk)
-          eVal (integral_qfrac_num 3 1 (ZT.ofNat (num 3)) prime_3 (by decide) (by decide)))
-  simpa only [Δ, Syn.shift, RationalLocalInversion.subst_scaleMat, RationalPrimeValuation.subst_ratio,
-    RationalMatrixAlgebra.subst_matMul, subst_T0_three, subst_Y0, subst_num,
-    PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using hGoal
+      (scaleMat (ratio (num 3) zero one) (matMul T Y0 M two one) M one) M one := by
+  let s : PTm n := ratio (num 3) zero one
+  refine integralRect_congr_matEq _ _ _ _ _ prime_3 (wellFormedRect_scaleMat _ _ _ _)
+    (matEq_symm (scaleMat_mul_left s T Y0 M two one))
+    (integralRect_matMul _ _ _ _ _ _ prime_3 hT ?_)
+  have h0 : Γ ⊢[PRAAx] lt zero two := num_lt (a := 0) (b := 2) (by decide)
+  have h1 : Γ ⊢[PRAAx] lt one two := le_refl two
+  have hw := wellFormedRect_scaleMat (Γ := Γ) s Y0 two one
+  refine integralRect_two_one ?_ ?_
+  · refine integral_of_rationalEq prime_3 (wellFormedRect_at hw h0 Order.zero_lt_one) ?_
+      (integral_qfrac_num 3 1 (ZT.ofNat two) prime_3 (by decide) (by decide))
+    exact rationalEq_trans (rationalEq_of_eq (scaleMat_at s Y0 two one zero zero h0 Order.zero_lt_one))
+      (rationalEq_trans (rationalEq_multiply_congr (rationalEq_of_eq ratio_3_0_1_eq)
+        (rationalEq_of_eq Y0_cells.andE₁))
+        (qfrac_mul_eq 1 6 2 3 1 1 (by decide) (by decide) (by decide) (by decide)))
+  · refine integral_of_rationalEq prime_3 (wellFormedRect_at hw h1 Order.zero_lt_one) ?_
+      (integral_qfrac_num 3 1 (ZT.ofNat one) prime_3 (by decide) (by decide))
+    exact rationalEq_trans (rationalEq_of_eq (scaleMat_at s Y0 two one one zero h1 Order.zero_lt_one))
+      (rationalEq_trans (rationalEq_multiply_congr (rationalEq_of_eq ratio_3_0_1_eq)
+        (rationalEq_of_eq Y0_cells.andE₂))
+        (qfrac_mul_eq 1 3 1 3 1 1 (by decide) (by decide) (by decide) (by decide)))
 
 /-- **Menu `T₀ = diag(1, 3)` at `p = 3` (`sections/rh_order.tex` line 166)**:
 `T₀` has full column rank, `filteredRowCost = 1`, `filteredCarryCost (k = 1) = 0`,
@@ -1392,7 +1226,7 @@ theorem three_initial_menu_filtered_bound (k : ZT n) :
       (integralRect_congr_matEq (num 3) _ _ two one prime_3 (wellFormedRect_scaleMat _ _ two one)
         (RationalLocalInversion.scaleMat_congr_matEq (rationalEq_refl _) (RationalMatrixAlgebra.matEq_of_eq
           (RationalMatrixAlgebra.matMul_congr (.eqRefl _) hYeq (.eqRefl _) one_add_one (.eqRefl _))))
-        T0_scaled_TY_integral_at_3)
+        (scaled_TY_integral_at_3 T0_integral_at_3))
   have hGain1 : Γ ⊢[PRAAx] ZT.eq (filteredStackGain (num 3) T0_three Y Z two one one (ZT.ofNat one))
       (ZT.ofNat zero) := by
     apply ZT.derive; dsimp only [filteredStackGain]
@@ -1487,90 +1321,61 @@ theorem three_initial_menu_filtered_bound (k : ZT n) :
       (ZT.derive rfl) hRaw
   exact .andI hRC.andE₁ (.andI hRC.andE₂ (.andI hCarry0 (.andI hGain1 (.andI hGainLe0 hGramFloor0))))
 
+-- Row zero of C1 selects row zero of the enlarged menu, and row one selects row two.
+private theorem C1_select_at {i j k : PTm n}
+    (hi : Γ ⊢[PRAAx] lt i two) (hj : Γ ⊢[PRAAx] lt j (two + one))
+    (pick : Γ ⊢[PRAAx] condVal (isEq i zero) zero two ≐ k) :
+    Γ ⊢[PRAAx] cell C1_select i j ≐ condVal (isEq j k) scalarOne scalarZero := by
+  refine (table_lookup C1_selectBody two (two + one) zero i j hi hj).eqTrans ?_
+  simp only [C1_selectBody, inst3, subst_condVal, subst_isEq,
+    RationalGaussianEmbedding.subst_scalarOne, RationalGaussianEmbedding.subst_scalarZero,
+    PTm.subst_succ, ConciseIPRA.PTm.subst_zero, Syn.subst_var,
+    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two]
+  ipra_rcases eq_or_ne i zero as h | h with [pick]
+  · have flag := isEq_of_eq h
+    exact (condVal_one flag).eqTrans
+      (condVal_congr (isEq_congr (.eqRefl j) ((condVal_one flag).eqSymm.eqTrans pick))
+        (.eqRefl _) (.eqRefl _))
+  · have flag := isEq_of_ne h
+    exact (condVal_zero flag).eqTrans
+      (condVal_congr (isEq_congr (.eqRefl j) ((condVal_zero flag).eqSymm.eqTrans pick))
+        (.eqRefl _) (.eqRefl _))
+
+private theorem C1_select_mul_at {i j k : PTm n}
+    (hi : Γ ⊢[PRAAx] lt i two) (hj : Γ ⊢[PRAAx] lt j two)
+    (hk : Γ ⊢[PRAAx] lt k (two + one))
+    (pick : Γ ⊢[PRAAx] condVal (isEq i zero) zero two ≐ k) :
+    Γ ⊢[PRAAx] rationalEq (cell (matMul C1_select T1_three two (two + one) two) i j)
+      (cell T1_three k j) := by
+  have diag := (C1_select_at hi hk pick).eqTrans (condVal_one (isEq_of_eq (.eqRefl k)))
+  refine rationalEq_trans (rationalEq_of_eq ?_) (RationalDivision.rationalEq_recode _)
+  refine (matMul_cell_single hi hj hk ?_).eqTrans
+    ((RationalAlgebra.multiply_congr diag (.eqRefl _)).eqTrans (multiply_one_left _))
+  ipra_enter [hl, hne] with [hi, pick] using [subst_condVal, subst_isEq]
+  have off := (C1_select_at hi hl pick).eqTrans (condVal_zero (isEq_of_ne hne))
+  exact (RationalAlgebra.multiply_congr off (.eqRefl _)).eqTrans (RationalDivision.multiply_zero_left _)
+
 private theorem C1_select_integral_and_mul_T1 :
     Γ ⊢[PRAAx] integralRect (num 3) C1_select two (two + one) ⋏
       matEq (matMul C1_select T1_three two (two + one) two) (identityMat two) two two := by
   let M : PTm n := two + one
   have hC1Int : Γ ⊢[PRAAx] integralRect (num 3) C1_select two M := by
-    refine integralRect_intro (num 3) C1_select two M ?_
-    let Δ := lt (var 0) (two + one) :: lt (var 1) two :: Γ.map (Fm.shift ∘ Fm.shift)
-    have hM3 : Δ ⊢[PRAAx] lt (var 0) (num 3) := lt_congr (.eqRefl _) two_add_one Prf.hyp0
-    have hGoal : Δ ⊢[PRAAx] integral (num 3) (cell C1_select (var 1) (var 0)) := by
-      have hLook := table_lookup (Γ := Δ) C1_selectBody two (two + one) zero (var 1) (var 0) Prf.hyp1 Prf.hyp0
-      refine cases_num 1 (Order.le_of_lt_succ Prf.hyp1) (fun ri hri => .impI ?_)
-      refine cases_num 2 (Order.le_of_lt_succ hM3).wk (fun cj hcj => .impI ?_)
-      have hri_cases : ri = 0 ∨ ri = 1 := by omega
-      have hcj_cases : cj = 0 ∨ cj = 1 ∨ cj = 2 := by omega
-      have eBody : (var 0 ≐ num cj) :: (var 1 ≐ num ri) :: Δ ⊢[PRAAx]
-          cell C1_select (var 1) (var 0) ≐
-            condVal (isEq (num ri) zero)
-              (condVal (isEq (num cj) zero) scalarOne scalarZero)
-              (condVal (isEq (num cj) two) scalarOne scalarZero) := by
-        refine hLook.wk.wk.eqTrans ?_
-        simp only [C1_selectBody, inst3, subst_condVal, subst_isEq,
-          RationalGaussianEmbedding.subst_scalarOne, RationalGaussianEmbedding.subst_scalarZero,
-          PTm.subst_succ, ConciseIPRA.PTm.subst_zero, Syn.subst_var,
-          Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two]
-        exact condVal_congr (isEq_congr Prf.hyp1 (.eqRefl zero))
-          (condVal_congr (isEq_congr Prf.hyp0 (.eqRefl zero)) (.eqRefl _) (.eqRefl _))
-          (condVal_congr (isEq_congr Prf.hyp0 (.eqRefl two)) (.eqRefl _) (.eqRefl _))
-      rcases hri_cases with rfl | rfl <;> rcases hcj_cases with rfl | rfl | rfl
-      · exact integral_congr (.eqRefl _)
-          (eBody.eqTrans ((condVal_one (isEq_of_eq (.eqRefl zero))).eqTrans
-            (condVal_one (isEq_of_eq (.eqRefl zero))))).eqSymm
-          (RationalMatrixAlgebra.integral_one (num 3) prime_3)
-      · exact integral_congr (.eqRefl _)
-          (eBody.eqTrans ((condVal_one (isEq_of_eq (.eqRefl zero))).eqTrans
-            (condVal_zero (isEq_of_ne (num_ne (a := 1) (b := 0) (by decide)))))).eqSymm
-          (RationalMatrixAlgebra.integral_zero (num 3) prime_3)
-      · exact integral_congr (.eqRefl _)
-          (eBody.eqTrans ((condVal_one (isEq_of_eq (.eqRefl zero))).eqTrans
-            (condVal_zero (isEq_of_ne (num_ne (a := 2) (b := 0) (by decide)))))).eqSymm
-          (RationalMatrixAlgebra.integral_zero (num 3) prime_3)
-      · exact integral_congr (.eqRefl _)
-          (eBody.eqTrans ((condVal_zero (isEq_of_ne (num_ne (a := 1) (b := 0) (by decide)))).eqTrans
-            (condVal_zero (isEq_of_ne (num_ne (a := 0) (b := 2) (by decide)))))).eqSymm
-          (RationalMatrixAlgebra.integral_zero (num 3) prime_3)
-      · exact integral_congr (.eqRefl _)
-          (eBody.eqTrans ((condVal_zero (isEq_of_ne (num_ne (a := 1) (b := 0) (by decide)))).eqTrans
-            (condVal_zero (isEq_of_ne (num_ne (a := 1) (b := 2) (by decide)))))).eqSymm
-          (RationalMatrixAlgebra.integral_zero (num 3) prime_3)
-      · exact integral_congr (.eqRefl _)
-          (eBody.eqTrans ((condVal_zero (isEq_of_ne (num_ne (a := 1) (b := 0) (by decide)))).eqTrans
-            (condVal_one (isEq_of_eq (.eqRefl two))))).eqSymm
-          (RationalMatrixAlgebra.integral_one (num 3) prime_3)
-    simpa only [Δ, M, Syn.shift, subst_C1_select, subst_num, PTm.subst_add, PTm.subst_succ,
-      ConciseIPRA.PTm.subst_zero] using hGoal
+    unfold integralRect integralRectRow
+    ipra_enter [hi, hj] using [M, subst_integral, subst_cell, subst_C1_select]
+    refine integral_congr (.eqRefl _) (C1_select_at hi hj (.eqRefl _)).eqSymm ?_
+    exact integral_choice (RationalMatrixAlgebra.integral_one _ prime_3)
+      (RationalMatrixAlgebra.integral_zero _ prime_3)
   have hC1T1 : Γ ⊢[PRAAx] matEq (matMul C1_select T1_three two M two) (identityMat two) two two := by
     have h0lt2 : Γ ⊢[PRAAx] lt zero two := num_lt (a := 0) (b := 2) (by decide)
     have h1lt2 : Γ ⊢[PRAAx] lt one two := num_lt (a := 1) (b := 2) (by decide)
     have h0lt1 : Γ ⊢[PRAAx] lt zero one := num_lt (a := 0) (b := 1) (by decide)
     have h0ltM : Γ ⊢[PRAAx] lt zero M := lt_congr (.eqRefl _) two_add_one.eqSymm (num_lt (a := 0) (b := 3) (by decide))
-    have h1ltM : Γ ⊢[PRAAx] lt one M := lt_congr (.eqRefl _) two_add_one.eqSymm (num_lt (a := 1) (b := 3) (by decide))
-    have h2ltM : Γ ⊢[PRAAx] lt two M := lt_congr (.eqRefl _) two_add_one.eqSymm (num_lt (a := 2) (b := 3) (by decide))
-    have c1_at (r c : ℕ) (hr : Γ ⊢[PRAAx] lt (num r) two) (hc : Γ ⊢[PRAAx] lt (num c) M) :
-        Γ ⊢[PRAAx] cell C1_select (num r) (num c) ≐
-          condVal (isEq (num r) zero)
-            (condVal (isEq (num c) zero) scalarOne scalarZero)
-            (condVal (isEq (num c) two) scalarOne scalarZero) := by
-      refine (table_lookup C1_selectBody two M zero (num r) (num c) hr hc).eqTrans ?_
-      simp only [C1_selectBody, inst3, subst_condVal, subst_isEq,
-        RationalGaussianEmbedding.subst_scalarOne, RationalGaussianEmbedding.subst_scalarZero,
-        PTm.subst_succ, ConciseIPRA.PTm.subst_zero, Syn.subst_var,
-        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two]
-      exact .eqRefl _
-    have c00 := (c1_at 0 0 h0lt2 h0ltM).eqTrans ((condVal_one (isEq_of_eq (.eqRefl zero))).eqTrans
-      (condVal_one (isEq_of_eq (.eqRefl zero))))
-    have c01 := (c1_at 0 1 h0lt2 h1ltM).eqTrans ((condVal_one (isEq_of_eq (.eqRefl zero))).eqTrans
-      (condVal_zero (isEq_of_ne (num_ne (a := 1) (b := 0) (by decide)))))
-    have c02 := (c1_at 0 2 h0lt2 h2ltM).eqTrans ((condVal_one (isEq_of_eq (.eqRefl zero))).eqTrans
-      (condVal_zero (isEq_of_ne (num_ne (a := 2) (b := 0) (by decide)))))
-    have c10 := (c1_at 1 0 h1lt2 h0ltM).eqTrans ((condVal_zero (isEq_of_ne (num_ne (a := 1) (b := 0) (by decide)))).eqTrans
-      (condVal_zero (isEq_of_ne (num_ne (a := 0) (b := 2) (by decide)))))
-    have c11 := (c1_at 1 1 h1lt2 h1ltM).eqTrans ((condVal_zero (isEq_of_ne (num_ne (a := 1) (b := 0) (by decide)))).eqTrans
-      (condVal_zero (isEq_of_ne (num_ne (a := 1) (b := 2) (by decide)))))
-    have c12 := (c1_at 1 2 h1lt2 h2ltM).eqTrans ((condVal_zero (isEq_of_ne (num_ne (a := 1) (b := 0) (by decide)))).eqTrans
-      (condVal_one (isEq_of_eq (.eqRefl two))))
+    have h2ltM : Γ ⊢[PRAAx] lt two M := lt_congr (.eqRefl _) two_add_one.eqSymm
+      (num_lt (a := 2) (b := 3) (by decide))
+    have sel0 : Γ ⊢[PRAAx] condVal (isEq zero zero) zero two ≐ zero :=
+      condVal_one (isEq_of_eq (.eqRefl _))
+    have sel1 : Γ ⊢[PRAAx] condVal (isEq one zero) zero two ≐ two :=
+      condVal_zero (isEq_of_ne (num_ne (a := 1) (b := 0) (by decide)))
     have t00 := (vcatMat_top T0_three row01 two one two zero zero h0lt2 h0lt2).eqTrans T0_00
     have t01 := (vcatMat_top T0_three row01 two one two zero one h0lt2 h1lt2).eqTrans T0_01
     have h2m2 : Γ ⊢[PRAAx] monus two two ≐ zero := Common.monus_of_eq (add_zero two).eqSymm
@@ -1582,200 +1387,18 @@ private theorem C1_select_integral_and_mul_T1 :
       ((cell_congr (.eqRefl row01) h2m2 (.eqRefl one)).eqTrans
         ((mat1x2_at scalarZero scalarOne zero one h0lt1 h1lt2).eqTrans
           (condVal_zero (isEq_of_ne (num_ne (a := 1) (b := 0) (by decide))))))
-    have dot3 (i j : PTm n) (hi : Γ ⊢[PRAAx] lt i two) (hj : Γ ⊢[PRAAx] lt j two) :
-        Γ ⊢[PRAAx] rationalEq (cell (matMul C1_select T1_three two M two) i j)
-          (add (add (multiply (cell C1_select i zero) (cell T1_three zero j))
-                    (multiply (cell C1_select i one) (cell T1_three one j)))
-               (multiply (cell C1_select i two) (cell T1_three two j))) := by
-      have hDim : Γ ⊢[PRAAx] matMul C1_select T1_three two M two ≐
-          matMul C1_select T1_three two (num 3) two :=
-        RationalMatrixAlgebra.matMul_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) two_add_one (.eqRefl _)
-      let X : PTm n := matrix C1_select two (num 3)
-      let Ym : PTm n := matrix T1_three (num 3) two
-      let p0 := multiply (cell C1_select i zero) (cell T1_three zero j)
-      let p1 := multiply (cell C1_select i one) (cell T1_three one j)
-      let p2 := multiply (cell C1_select i two) (cell T1_three two j)
-      have h03 : Γ ⊢[PRAAx] lt zero (num 3) := num_lt (a := 0) (b := 3) (by decide)
-      have h13 : Γ ⊢[PRAAx] lt one (num 3) := num_lt (a := 1) (b := 3) (by decide)
-      have h23 : Γ ⊢[PRAAx] lt two (num 3) := num_lt (a := 2) (b := 3) (by decide)
-      have hEmb := (embed_congr (cell_congr hDim (.eqRefl i) (.eqRefl j))).eqTrans
-        (matMul_cell_embedding C1_select T1_three two (num 3) two i j hi hj)
-      have tm0 : Γ ⊢[PRAAx] qmul (cell X i zero) (cell Ym zero j) ≐ embed p0 :=
-        (qmul_congr (matrix_lookup _ _ _ i zero hi h03) (matrix_lookup _ _ _ zero j h03 hj)).eqTrans
-          (embed_multiply _ _).eqSymm
-      have tm1 : Γ ⊢[PRAAx] qmul (cell X i one) (cell Ym one j) ≐ embed p1 :=
-        (qmul_congr (matrix_lookup _ _ _ i one hi h13) (matrix_lookup _ _ _ one j h13 hj)).eqTrans
-          (embed_multiply _ _).eqSymm
-      have tm2 : Γ ⊢[PRAAx] qmul (cell X i two) (cell Ym two j) ≐ embed p2 :=
-        (qmul_congr (matrix_lookup _ _ _ i two hi h23) (matrix_lookup _ _ _ two j h23 hj)).eqTrans
-          (embed_multiply _ _).eqSymm
-      have s1 : Γ ⊢[PRAAx] scalarDot X Ym one i j ≐ embed p0 :=
-        (scalar_dot_succ X Ym zero i j).eqTrans
-          ((qadd_congr (scalar_dot_zero X Ym i j) tm0).eqTrans
-            (qzero_add (embed p0) (embed_canonical p0)))
-      have s2 : Γ ⊢[PRAAx] scalarDot X Ym two i j ≐ embed (add p0 p1) :=
-        (scalar_dot_succ X Ym one i j).eqTrans
-          ((qadd_congr s1 tm1).eqTrans (embed_add p0 p1).eqSymm)
-      have s3 : Γ ⊢[PRAAx] scalarDot X Ym (num 3) i j ≐ embed (add (add p0 p1) p2) :=
-        (scalar_dot_succ X Ym two i j).eqTrans
-          ((qadd_congr s2 tm2).eqTrans (embed_add (add p0 p1) p2).eqSymm)
-      exact (embed_eq_iff (cell (matMul C1_select T1_three two M two) i j) (add (add p0 p1) p2)).iffMp
-        (hEmb.eqTrans s3)
-    have zMul (x : PTm n) : Γ ⊢[PRAAx] rationalEq (multiply scalarZero x) scalarZero :=
-      rationalEq_of_eq (RationalDivision.multiply_zero_left x)
-    have addZ (x : PTm n) : Γ ⊢[PRAAx] rationalEq (add x scalarZero) x :=
-      rationalEq_trans (rationalEq_of_eq (RationalDivision.add_zero_right x))
-        (RationalDivision.rationalEq_recode x)
-    have zAdd (x : PTm n) : Γ ⊢[PRAAx] rationalEq (add scalarZero x) x :=
-      rationalEq_trans (rationalEq_of_eq (RationalDivision.add_zero_left x))
-        (RationalDivision.rationalEq_recode x)
     refine matEq_2x2_of_cells _ _ ?_ ?_ ?_ ?_
-    · exact rationalEq_trans (dot3 zero zero h0lt2 h0lt2)
-        (rationalEq_trans
-          (rationalEq_add_congr
-            (rationalEq_trans
-              (rationalEq_add_congr
-                (rationalEq_trans (rationalEq_multiply_congr (rationalEq_of_eq c00) (rationalEq_of_eq t00))
-                  (qfrac_mul_eq 1 1 1 1 1 1 (by decide) (by decide) (by decide) (by decide)))
-                (rationalEq_trans (rationalEq_multiply_congr (rationalEq_of_eq c01) (rationalEq_refl _)) (zMul _)))
-              (addZ _))
-            (rationalEq_trans (rationalEq_multiply_congr (rationalEq_of_eq c02) (rationalEq_refl _)) (zMul _)))
-          (rationalEq_trans (addZ _)
-            (rationalEq_of_eq (identityMat_diag two zero zero h0lt2 h0lt2 (.eqRefl zero)).eqSymm)))
-    · exact rationalEq_trans (dot3 zero one h0lt2 h1lt2)
-        (rationalEq_trans
-          (rationalEq_add_congr
-            (rationalEq_trans
-              (rationalEq_add_congr
-                (rationalEq_trans (rationalEq_multiply_congr (rationalEq_of_eq c00) (rationalEq_of_eq t01))
-                  (qfrac_mul_eq 1 0 0 1 1 1 (by decide) (by decide) (by decide) (by decide)))
-                (rationalEq_trans (rationalEq_multiply_congr (rationalEq_of_eq c01) (rationalEq_refl _)) (zMul _)))
-              (addZ _))
-            (rationalEq_trans (rationalEq_multiply_congr (rationalEq_of_eq c02) (rationalEq_refl _)) (zMul _)))
-          (rationalEq_trans (addZ _)
-            (rationalEq_of_eq (identityMat_off two zero one h0lt2 h1lt2 (num_ne (a := 0) (b := 1) (by decide))).eqSymm)))
-    · exact rationalEq_trans (dot3 one zero h1lt2 h0lt2)
-        (rationalEq_trans
-          (rationalEq_add_congr
-            (rationalEq_trans
-              (rationalEq_add_congr
-                (rationalEq_trans (rationalEq_multiply_congr (rationalEq_of_eq c10) (rationalEq_refl _)) (zMul _))
-                (rationalEq_trans (rationalEq_multiply_congr (rationalEq_of_eq c11) (rationalEq_refl _)) (zMul _)))
-              (addZ _))
-            (rationalEq_trans (rationalEq_multiply_congr (rationalEq_of_eq c12) (rationalEq_of_eq t20))
-              (qfrac_mul_eq 1 0 0 1 1 1 (by decide) (by decide) (by decide) (by decide))))
-          (rationalEq_trans (zAdd _)
-            (rationalEq_of_eq (identityMat_off two one zero h1lt2 h0lt2 (num_ne (a := 1) (b := 0) (by decide))).eqSymm)))
-    · exact rationalEq_trans (dot3 one one h1lt2 h1lt2)
-        (rationalEq_trans
-          (rationalEq_add_congr
-            (rationalEq_trans
-              (rationalEq_add_congr
-                (rationalEq_trans (rationalEq_multiply_congr (rationalEq_of_eq c10) (rationalEq_refl _)) (zMul _))
-                (rationalEq_trans (rationalEq_multiply_congr (rationalEq_of_eq c11) (rationalEq_refl _)) (zMul _)))
-              (addZ _))
-            (rationalEq_trans (rationalEq_multiply_congr (rationalEq_of_eq c12) (rationalEq_of_eq t21))
-              (qfrac_mul_eq 1 1 1 1 1 1 (by decide) (by decide) (by decide) (by decide))))
-          (rationalEq_trans (zAdd _)
-            (rationalEq_of_eq (identityMat_diag two one one h1lt2 h1lt2 (.eqRefl one)).eqSymm)))
+    · exact rationalEq_trans (C1_select_mul_at h0lt2 h0lt2 h0ltM sel0)
+        (rationalEq_of_eq (t00.eqTrans (identityMat_diag _ _ _ h0lt2 h0lt2 (.eqRefl _)).eqSymm))
+    · exact rationalEq_trans (C1_select_mul_at h0lt2 h1lt2 h0ltM sel0)
+        (rationalEq_of_eq (t01.eqTrans (identityMat_off _ _ _ h0lt2 h1lt2
+          (Common.ne_of_lt Order.zero_lt_one)).eqSymm))
+    · exact rationalEq_trans (C1_select_mul_at h1lt2 h0lt2 h2ltM sel1)
+        (rationalEq_of_eq (t20.eqTrans (identityMat_off _ _ _ h1lt2 h0lt2
+          (Order.ne_symm (Common.ne_of_lt Order.zero_lt_one))).eqSymm))
+    · exact rationalEq_trans (C1_select_mul_at h1lt2 h1lt2 h2ltM sel1)
+        (rationalEq_of_eq (t21.eqTrans (identityMat_diag _ _ _ h1lt2 h1lt2 (.eqRefl _)).eqSymm))
   exact .andI hC1Int hC1T1
-
-private theorem T1_scaled_TY_integral_at_3 :
-    Γ ⊢[PRAAx] integralRect (num 3)
-      (scaleMat (ratio (num 3) zero one) (matMul T1_three Y0 (two + one) two one) (two + one) one)
-      (two + one) one := by
-  refine integralRect_intro (num 3) _ (two + one) one ?_
-  let Δ := lt (var 0) one :: lt (var 1) (two + one) :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hM3 : Δ ⊢[PRAAx] lt (var 1) (num 3) := lt_congr (.eqRefl _) two_add_one Prf.hyp1
-  have h0lt2 : Δ ⊢[PRAAx] lt zero two := num_lt (a := 0) (b := 2) (by decide)
-  have h1lt2 : Δ ⊢[PRAAx] lt one two := num_lt (a := 1) (b := 2) (by decide)
-  have h0lt1 : Δ ⊢[PRAAx] lt zero one := num_lt (a := 0) (b := 1) (by decide)
-  have h0ltM : Δ ⊢[PRAAx] lt zero (two + one) := lt_congr (.eqRefl _) two_add_one.eqSymm (num_lt (a := 0) (b := 3) (by decide))
-  have h1ltM : Δ ⊢[PRAAx] lt one (two + one) := lt_congr (.eqRefl _) two_add_one.eqSymm (num_lt (a := 1) (b := 3) (by decide))
-  have h2ltM : Δ ⊢[PRAAx] lt two (two + one) := lt_congr (.eqRefl _) two_add_one.eqSymm (num_lt (a := 2) (b := 3) (by decide))
-  have h2m2 : Δ ⊢[PRAAx] monus two two ≐ zero := Common.monus_of_eq (add_zero two).eqSymm
-  have hGoal : Δ ⊢[PRAAx] integral (num 3)
-      (cell (scaleMat (ratio (num 3) zero one) (matMul T1_three Y0 (two + one) two one) (two + one) one)
-        (var 1) (var 0)) := by
-    refine cases_num 2 (Order.le_of_lt_succ hM3) (fun ri hri => .impI ?_)
-    refine cases_num 0 (Order.le_of_lt_succ Prf.hyp0).wk (fun cj hcj => .impI ?_)
-    have hcj0 : cj = 0 := by omega
-    subst hcj0
-    have hc : (var 0 ≐ zero) :: (var 1 ≐ num ri) :: Δ ⊢[PRAAx]
-        cell (scaleMat (ratio (num 3) zero one) (matMul T1_three Y0 (two + one) two one) (two + one) one) (var 1) (var 0) ≐
-        cell (scaleMat (ratio (num 3) zero one) (matMul T1_three Y0 (two + one) two one) (two + one) one) (num ri) zero :=
-      cell_congr (.eqRefl _) Prf.hyp1 Prf.hyp0
-    have hri_cases : ri = 0 ∨ ri = 1 ∨ ri = 2 := by omega
-    rcases hri_cases with rfl | rfl | rfl
-    · let Γ0 := (var 0 ≐ zero) :: (var 1 ≐ zero) :: Δ
-      have eSc := scaleMat_at (Γ := Γ0) (ratio (num 3) zero one) (matMul T1_three Y0 (two + one) two one)
-        (two + one) one zero zero h0ltM.wk.wk h0lt1.wk.wk
-      have eMul := matMul_cell_two (Γ := Γ0) T1_three Y0 (two + one) one zero zero h0ltM.wk.wk h0lt1.wk.wk
-      have t0 := (vcatMat_top (Γ := Γ0) T0_three row01 two one two zero zero h0lt2.wk.wk h0lt2.wk.wk).eqTrans T0_00
-      have t1 := (vcatMat_top (Γ := Γ0) T0_three row01 two one two zero one h0lt2.wk.wk h1lt2.wk.wk).eqTrans T0_01
-      have c := rationalEq_add_congr (Γ := Γ0)
-        (rationalEq_multiply_congr (rationalEq_of_eq t0) (rationalEq_of_eq Y0_cells.andE₁))
-        (rationalEq_multiply_congr (rationalEq_of_eq t1) (rationalEq_of_eq Y0_cells.andE₂))
-      have d := qfrac_dot2_eq (Γ := Γ0) 1 6 0 3 6 1 1 1 1 1
-        (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-      have m := qfrac_mul_eq (Γ := Γ0) 1 6 2 3 1 1
-        (by decide) (by decide) (by decide) (by decide)
-      have eVal := rationalEq_trans (rationalEq_of_eq eSc)
-        (rationalEq_trans (rationalEq_multiply_congr (rationalEq_of_eq ratio_3_0_1_eq)
-          (rationalEq_trans eMul (rationalEq_trans c d))) m)
-      exact integral_congr (.eqRefl _) hc.eqSymm
-        (RationalMatrixAlgebra.integral_of_rationalEq prime_3
-          (RationalMatrixAlgebra.wellFormedRect_at (wellFormedRect_scaleMat _ _ (two + one) one) h0ltM.wk.wk h0lt1.wk.wk)
-          eVal (integral_qfrac_num 3 1 (ZT.ofNat two) prime_3 (by decide) (by decide)))
-    · let Γ1 := (var 0 ≐ zero) :: (var 1 ≐ one) :: Δ
-      have eSc := scaleMat_at (Γ := Γ1) (ratio (num 3) zero one) (matMul T1_three Y0 (two + one) two one)
-        (two + one) one one zero h1ltM.wk.wk h0lt1.wk.wk
-      have eMul := matMul_cell_two (Γ := Γ1) T1_three Y0 (two + one) one one zero h1ltM.wk.wk h0lt1.wk.wk
-      have t0 := (vcatMat_top (Γ := Γ1) T0_three row01 two one two one zero h1lt2.wk.wk h0lt2.wk.wk).eqTrans T0_10
-      have t1 := (vcatMat_top (Γ := Γ1) T0_three row01 two one two one one h1lt2.wk.wk h1lt2.wk.wk).eqTrans T0_11
-      have c := rationalEq_add_congr (Γ := Γ1)
-        (rationalEq_multiply_congr (rationalEq_of_eq t0) (rationalEq_of_eq Y0_cells.andE₁))
-        (rationalEq_multiply_congr (rationalEq_of_eq t1) (rationalEq_of_eq Y0_cells.andE₂))
-      have d := qfrac_dot2_eq (Γ := Γ1) 0 6 3 3 9 1 1 1 1 1
-        (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-      have m := qfrac_mul_eq (Γ := Γ1) 1 9 3 3 1 1
-        (by decide) (by decide) (by decide) (by decide)
-      have eVal := rationalEq_trans (rationalEq_of_eq eSc)
-        (rationalEq_trans (rationalEq_multiply_congr (rationalEq_of_eq ratio_3_0_1_eq)
-          (rationalEq_trans eMul (rationalEq_trans c d))) m)
-      exact integral_congr (.eqRefl _) hc.eqSymm
-        (RationalMatrixAlgebra.integral_of_rationalEq prime_3
-          (RationalMatrixAlgebra.wellFormedRect_at (wellFormedRect_scaleMat _ _ (two + one) one) h1ltM.wk.wk h0lt1.wk.wk)
-          eVal (integral_qfrac_num 3 1 (ZT.ofNat (num 3)) prime_3 (by decide) (by decide)))
-    · let Γ2 := (var 0 ≐ zero) :: (var 1 ≐ two) :: Δ
-      have eSc := scaleMat_at (Γ := Γ2) (ratio (num 3) zero one) (matMul T1_three Y0 (two + one) two one)
-        (two + one) one two zero h2ltM.wk.wk h0lt1.wk.wk
-      have eMul := matMul_cell_two (Γ := Γ2) T1_three Y0 (two + one) one two zero h2ltM.wk.wk h0lt1.wk.wk
-      have t0 := (vcatMat_bot (Γ := Γ2) T0_three row01 two one two two zero (le_refl two) h2ltM.wk.wk h0lt2.wk.wk).eqTrans
-        ((cell_congr (.eqRefl row01) h2m2.wk.wk (.eqRefl zero)).eqTrans
-          ((mat1x2_at scalarZero scalarOne zero zero h0lt1.wk.wk h0lt2.wk.wk).eqTrans
-            (condVal_one (isEq_of_eq (.eqRefl zero)))))
-      have t1 := (vcatMat_bot (Γ := Γ2) T0_three row01 two one two two one (le_refl two) h2ltM.wk.wk h1lt2.wk.wk).eqTrans
-        ((cell_congr (.eqRefl row01) h2m2.wk.wk (.eqRefl one)).eqTrans
-          ((mat1x2_at scalarZero scalarOne zero one h0lt1.wk.wk h1lt2.wk.wk).eqTrans
-            (condVal_zero (isEq_of_ne (num_ne (a := 1) (b := 0) (by decide))))))
-      have c := rationalEq_add_congr (Γ := Γ2)
-        (rationalEq_multiply_congr (rationalEq_of_eq t0) (rationalEq_of_eq Y0_cells.andE₁))
-        (rationalEq_multiply_congr (rationalEq_of_eq t1) (rationalEq_of_eq Y0_cells.andE₂))
-      have d := qfrac_dot2_eq (Γ := Γ2) 0 6 1 3 3 1 1 1 1 1
-        (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-      have m := qfrac_mul_eq (Γ := Γ2) 1 3 1 3 1 1
-        (by decide) (by decide) (by decide) (by decide)
-      have eVal := rationalEq_trans (rationalEq_of_eq eSc)
-        (rationalEq_trans (rationalEq_multiply_congr (rationalEq_of_eq ratio_3_0_1_eq)
-          (rationalEq_trans eMul (rationalEq_trans c d))) m)
-      exact integral_congr (.eqRefl _) hc.eqSymm
-        (RationalMatrixAlgebra.integral_of_rationalEq prime_3
-          (RationalMatrixAlgebra.wellFormedRect_at (wellFormedRect_scaleMat _ _ (two + one) one) h2ltM.wk.wk h0lt1.wk.wk)
-          eVal (integral_qfrac_num 3 1 (ZT.ofNat one) prime_3 (by decide) (by decide)))
-  simpa only [Δ, Syn.shift, RationalLocalInversion.subst_scaleMat, RationalPrimeValuation.subst_ratio,
-    RationalMatrixAlgebra.subst_matMul, subst_T1_three, subst_Y0, subst_num,
-    PTm.subst_add, PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using hGoal
 
 /-- **Enlarged Menu `T₁ = diag(1, 3) ∪ {(0, 1)}` at `p = 3` (`sections/rh_order.tex` line 166)**:
 Keeping `B₀`, `H₀`, and `Q₀` fixed while adding row `(0, 1)` to `T₀ = diag(1, 3)` lowers
@@ -1839,7 +1462,7 @@ theorem three_enlarged_menu_filtered_bound (k : ZT n) :
       (integralRect_congr_matEq (num 3) _ _ M one prime_3 (wellFormedRect_scaleMat _ _ M one)
         (RationalLocalInversion.scaleMat_congr_matEq (rationalEq_refl _) (RationalMatrixAlgebra.matEq_of_eq
           (RationalMatrixAlgebra.matMul_congr (.eqRefl _) hYeq (.eqRefl _) one_add_one (.eqRefl _))))
-        T1_scaled_TY_integral_at_3)
+        (scaled_TY_integral_at_3 T1_integral_at_3))
   have hGain1 : Γ ⊢[PRAAx] ZT.eq (filteredStackGain (num 3) T1_three Y Z M one one (ZT.ofNat one))
       (ZT.ofNat one) := by
     apply ZT.derive; dsimp only [filteredStackGain]
@@ -1848,25 +1471,8 @@ theorem three_enlarged_menu_filtered_bound (k : ZT n) :
     ring
   -- Global upper bound `filteredStackGain k ≤ 1` via row `E2_select = subMat C1_select 1 0 1 M` (`(0, 0, 1)`)
   have hE2Int : Γ ⊢[PRAAx] integralRect (num 3) E2_select one M := by
-    refine integralRect_intro (num 3) E2_select one M ?_
-    let Δ := lt (var 0) (two + one) :: lt (var 1) one :: Γ.map (Fm.shift ∘ Fm.shift)
-    have h1add : Δ ⊢[PRAAx] lt (one + var 1) two := by
-      refine cases_num 0 (Order.le_of_lt_succ Prf.hyp1) (fun ri hri => .impI ?_)
-      have hri0 : ri = 0 := by omega
-      subst hri0
-      exact lt_congr ((congrAdd (.eqRefl one) Prf.hyp0).eqTrans (add_zero one)).eqSymm
-        (.eqRefl two) (num_lt (a := 1) (b := 2) (by decide))
-    have hj0 : Δ ⊢[PRAAx] lt (zero + var 0) (two + one) :=
-      lt_congr (zero_add (var 0)).eqSymm (.eqRefl _) Prf.hyp0
-    have hC1_Δ : Δ ⊢[PRAAx] integralRect (num 3) C1_select two (two + one) := by
-      simpa only [Δ, M, Fm.shift, List.map_map, Function.comp_apply,
-        RationalMatrixAlgebra.subst_integralRect, subst_C1_select, subst_num, PTm.subst_add,
-        PTm.subst_succ, ConciseIPRA.PTm.subst_zero, Syn.shift] using hC1.andE₁.shift.shift.wk.wk
-    have hGoal : Δ ⊢[PRAAx] integral (num 3) (cell E2_select (var 1) (var 0)) :=
-      integral_congr (.eqRefl _) (subMat_at C1_select one zero one (two + one) (var 1) (var 0)
-        Prf.hyp1 Prf.hyp0).eqSymm (integralRect_at hC1_Δ h1add hj0)
-    simpa only [Δ, M, Syn.shift, subst_E2_select, subst_num, PTm.subst_add, PTm.subst_succ,
-      ConciseIPRA.PTm.subst_zero] using hGoal
+    exact integralRect_subMat _ C1_select one zero one M two M (Order.le_of_eq one_add_one)
+      (Order.le_of_eq (zero_add M)) hC1.andE₁
   have hE2T1Z : Γ ⊢[PRAAx] integralRect (num 3)
       (matMul (matMul E2_select T1_three one M N) Z one N one) one one :=
     integralRect_matMul (num 3) _ Z one N one prime_3
@@ -1881,39 +1487,11 @@ theorem three_enlarged_menu_filtered_bound (k : ZT n) :
   have hSubRow (j : ℕ) (hj : Γ ⊢[PRAAx] lt (num j) two) :
       Γ ⊢[PRAAx] rationalEq (cell (matMul E2_select T1_three one M two) zero (num j))
         (cell (matMul C1_select T1_three two M two) one (num j)) := by
-    have hDim1 : Γ ⊢[PRAAx] matMul E2_select T1_three one M two ≐ matMul E2_select T1_three one (num 3) two :=
-      RationalMatrixAlgebra.matMul_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) two_add_one (.eqRefl _)
-    have hDim2 : Γ ⊢[PRAAx] matMul C1_select T1_three two M two ≐
-        matMul C1_select T1_three two (num 3) two :=
-      RationalMatrixAlgebra.matMul_congr (.eqRefl _) (.eqRefl _) (.eqRefl _) two_add_one (.eqRefl _)
-    have hEmb1 := (embed_congr (cell_congr hDim1 (.eqRefl _) (.eqRefl _))).eqTrans
-      (matMul_cell_embedding E2_select T1_three one (num 3) two zero (num j) h0lt1 hj)
-    have hEmb2 := (embed_congr (cell_congr hDim2 (.eqRefl _) (.eqRefl _))).eqTrans
-      (matMul_cell_embedding C1_select T1_three two (num 3) two one (num j) h1lt2 hj)
-    have hDot : Γ ⊢[PRAAx]
-        scalarDot (matrix E2_select one (num 3)) (matrix T1_three (num 3) two) (num 3) zero (num j) ≐
-        scalarDot (matrix C1_select two (num 3)) (matrix T1_three (num 3) two) (num 3) one (num j) := by
-      unfold scalarDot
-      refine GaussianRationalFiniteSum.sum_congr_bounded scalarBody scalarBody (num 3) _ _ ?_
-      ipra_enter [hk]
-      let k0 : PTm (n + 1) := var 0
-      let Δ : List (Fm PTm (n + 1)) := lt (var 0) (num 3) :: List.map Fm.shift Γ
-      have hk3 : Δ ⊢[PRAAx] lt k0 (num 3) := by simpa only [Δ, k0, shift_num] using hk
-      have hkM : Δ ⊢[PRAAx] lt k0 (two + one) := lt_congr (.eqRefl _) two_add_one.eqSymm hk3
-      have hSub := (subMat_at C1_select one zero one (two + one) zero k0
-        (num_lt (a := 0) (b := 1) (by decide)) hkM).eqTrans
-        (cell_congr (.eqRefl C1_select) (add_zero one) (zero_add k0))
-      have hL := (matrix_lookup E2_select one (num 3) zero k0 (num_lt (a := 0) (b := 1) (by decide)) hk3).eqTrans
-        ((embed_congr hSub).eqTrans
-          (matrix_lookup C1_select two (num 3) one k0 (num_lt (a := 1) (b := 2) (by decide)) hk3).eqSymm)
-      have e := (scalar_body_at (matrix E2_select one (num 3)) (matrix T1_three (num 3) two) zero (num j) k0).eqTrans
-        ((qmul_congr hL (.eqRefl _)).eqTrans
-          (scalar_body_at (matrix C1_select two (num 3)) (matrix T1_three (num 3) two) one (num j) k0).eqSymm)
-      simpa only [k0, M, Syn.shift, GaussianRationalMatrixFiniteSums.subst_scalarData,
-        RationalRowSpanGaussianEmbedding.subst_matrix, subst_E2_select,
-        subst_C1_select, subst_T1_three, subst_num, PTm.subst_add, PTm.subst_succ,
-        ConciseIPRA.PTm.subst_zero] using e
-    exact (embed_eq_iff _ _).iffMp (hEmb1.eqTrans (hDot.eqTrans hEmb2.eqSymm))
+    have rows := matMul_subMat_rows (Γ := Γ) C1_select T1_three one one two M two
+      (Order.le_of_eq one_add_one)
+    exact rationalEq_trans (matEq_at rows h0lt1 hj)
+      (rationalEq_of_eq ((subMat_at _ one zero one two zero (num j) h0lt1 hj).eqTrans
+        (cell_congr (.eqRefl _) (add_zero one) (zero_add (num j)))))
   have r00 : Γ ⊢[PRAAx] cell row01 zero zero ≐ scalarZero :=
     (mat1x2_at (Γ := Γ) scalarZero scalarOne zero zero h0lt1 h0lt2).eqTrans
       (condVal_one (isEq_of_eq (.eqRefl zero)))
@@ -1991,47 +1569,26 @@ private theorem D7_clears_Z0_and_inverts :
   have hD7Z_int : Γ ⊢[PRAAx] integralRect (num 7)
       (matMul (matMul D7_seven (identityMat two) two two two) Z0 two two one) two one := by
     have hRhs : Γ ⊢[PRAAx] integralRect (num 7) (matMul D7_seven Z0 two two one) two one := by
-      refine integralRect_intro (num 7) _ two one ?_
-      let Δ := lt (var 0) one :: lt (var 1) two :: Γ.map (Fm.shift ∘ Fm.shift)
-      have h0lt2 : Δ ⊢[PRAAx] lt zero two := num_lt (a := 0) (b := 2) (by decide)
-      have h1lt2 : Δ ⊢[PRAAx] lt one two := num_lt (a := 1) (b := 2) (by decide)
-      have h0lt1 : Δ ⊢[PRAAx] lt zero one := num_lt (a := 0) (b := 1) (by decide)
-      have hGoal : Δ ⊢[PRAAx] integral (num 7) (cell (matMul D7_seven Z0 two two one) (var 1) (var 0)) := by
-        refine cases_num 1 (Order.le_of_lt_succ Prf.hyp1) (fun ri hri => .impI ?_)
-        refine cases_num 0 (Order.le_of_lt_succ Prf.hyp0).wk (fun cj hcj => .impI ?_)
-        have hcj0 : cj = 0 := by omega
-        subst hcj0
-        have hc : (var 0 ≐ zero) :: (var 1 ≐ num ri) :: Δ ⊢[PRAAx]
-            cell (matMul D7_seven Z0 two two one) (var 1) (var 0) ≐
-            cell (matMul D7_seven Z0 two two one) (num ri) zero :=
-          cell_congr (.eqRefl _) Prf.hyp1 Prf.hyp0
-        rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hri with rfl | rfl
-        · let Γ0 := (var 0 ≐ zero) :: (var 1 ≐ zero) :: Δ
-          have m := matMul_cell_two (Γ := Γ0) D7_seven Z0 two one zero zero h0lt2.wk.wk h0lt1.wk.wk
-          have c := rationalEq_add_congr (Γ := Γ0)
+      have h0 : Γ ⊢[PRAAx] lt zero two := num_lt (a := 0) (b := 2) (by decide)
+      have h1 : Γ ⊢[PRAAx] lt one two := le_refl two
+      have hw := wellFormedRect_matMul (Γ := Γ) D7_seven Z0 two two one
+      refine integralRect_two_one ?_ ?_
+      · refine integral_of_rationalEq prime_7 (wellFormedRect_at hw h0 Order.zero_lt_one) ?_
+          (integral_qfrac_num 7 1 (ZT.ofNat zero) prime_7 (by decide) (by decide))
+        exact rationalEq_trans (matMul_cell_two _ _ _ _ _ _ h0 Order.zero_lt_one)
+          (rationalEq_trans (rationalEq_add_congr
             (rationalEq_multiply_congr (rationalEq_of_eq D7_00) (rationalEq_of_eq Z0_cells.andE₁))
-            (rationalEq_multiply_congr (rationalEq_of_eq D7_01) (rationalEq_of_eq Z0_cells.andE₂))
-          have r := qfrac_dot2_eq (Γ := Γ0) 2 1 (-1) 2 0 1 7 1 7 1
-            (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-          exact integral_congr (.eqRefl _) hc.eqSymm
-            (RationalMatrixAlgebra.integral_of_rationalEq prime_7
-              (RationalMatrixAlgebra.wellFormedRect_at (wellFormedRect_matMul _ _ _ _ _) h0lt2.wk.wk h0lt1.wk.wk)
-              (rationalEq_trans m (rationalEq_trans c r))
-              (RationalMatrixAlgebra.integral_zero (num 7) prime_7))
-        · let Γ1 := (var 0 ≐ zero) :: (var 1 ≐ one) :: Δ
-          have m := matMul_cell_two (Γ := Γ1) D7_seven Z0 two one one zero h1lt2.wk.wk h0lt1.wk.wk
-          have c := rationalEq_add_congr (Γ := Γ1)
+            (rationalEq_multiply_congr (rationalEq_of_eq D7_01) (rationalEq_of_eq Z0_cells.andE₂)))
+            (qfrac_dot2_eq 2 1 (-1) 2 0 1 7 1 7 1
+              (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)))
+      · refine integral_of_rationalEq prime_7 (wellFormedRect_at hw h1 Order.zero_lt_one) ?_
+          (integral_qfrac_num 7 1 (ZT.ofNat two) prime_7 (by decide) (by decide))
+        exact rationalEq_trans (matMul_cell_two _ _ _ _ _ _ h1 Order.zero_lt_one)
+          (rationalEq_trans (rationalEq_add_congr
             (rationalEq_multiply_congr (rationalEq_of_eq D7_10) (rationalEq_of_eq Z0_cells.andE₁))
-            (rationalEq_multiply_congr (rationalEq_of_eq D7_11) (rationalEq_of_eq Z0_cells.andE₂))
-          have r := qfrac_dot2_eq (Γ := Γ1) 0 1 7 2 2 1 7 1 7 1
-            (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-          exact integral_congr (.eqRefl _) hc.eqSymm
-            (RationalMatrixAlgebra.integral_of_rationalEq prime_7
-              (RationalMatrixAlgebra.wellFormedRect_at (wellFormedRect_matMul _ _ _ _ _) h1lt2.wk.wk h0lt1.wk.wk)
-              (rationalEq_trans m (rationalEq_trans c r))
-              (integral_qfrac_num 7 1 (ZT.ofNat two) prime_7 (by decide) (by decide)))
-      simpa only [Δ, Syn.shift, RationalMatrixAlgebra.subst_matMul, subst_D7_seven, subst_Z0,
-        subst_num, PTm.subst_succ, ConciseIPRA.PTm.subst_zero] using hGoal
+            (rationalEq_multiply_congr (rationalEq_of_eq D7_11) (rationalEq_of_eq Z0_cells.andE₂)))
+            (qfrac_dot2_eq 0 1 7 2 2 1 7 1 7 1
+              (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)))
     exact integralRect_congr_matEq (num 7) _ _ two one prime_7
       (wellFormedRect_matMul _ _ _ _ _)
       (matMul_congr_left Z0 two two one (matMul_id_right D7_seven two two)) hRhs
@@ -2307,10 +1864,10 @@ theorem two_prime_schedule_recomputation_and_sum_comparison
         subst_num, ConciseIPRA.PTm.subst_zero, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
     rw [e]
     by_cases hjk : j = k
-    · subst hjk; rw [if_pos rfl, natEq (condVal_one (Γ := Γ) (isEq_of_eq (.eqRefl (num j)))), ZT.toZ_ofNat]
+    · subst hjk; rw [ite_eq_left rfl, natEq (condVal_one (Γ := Γ) (isEq_of_eq (.eqRefl (num j)))), ZT.toZ_ofNat]
       dsimp only [hs]
       simp only [LeanProofs.IPRA.Q.mk_mul, map_mul, hFst, hSnd]
-    · rw [if_neg hjk, natEq (condVal_zero (Γ := Γ) (isEq_of_ne (num_ne hjk)))]
+    · rw [ite_eq_right hjk, natEq (condVal_zero (Γ := Γ) (isEq_of_ne (num_ne hjk)))]
       simp only [LeanProofs.IPRA.Q.mk_zero, map_zero]
   have evalBefore (j : ℕ) :
       ZT.toZ Γ (scheduleBeforeZB.val (num j) hs) =
@@ -2332,25 +1889,25 @@ theorem two_prime_schedule_recomputation_and_sum_comparison
     rw [evalIndicator 7 2 j, evalIndicator 3 4 j]; rfl
   have p1 : Γ ⊢[PRAAx] ZT.eq (scheduleBeforeZB.val (num 3) hs)
       (stackFee H S one one zero zero zero (ZT.ofNat one) (ZT.ofNat zero) (ZT.ofNat one) (ZT.ofNat zero)) := by
-    apply ZT.derive; rw [evalBefore 3, if_neg (by decide : (3 : ℕ) ≠ 7)]; unfold stackFee
+    apply ZT.derive; rw [evalBefore 3, ite_eq_right (by decide : (3 : ℕ) ≠ 7)]; unfold stackFee
     simp only [ZT.toZ_add, ZT.toZ_sub, ZT.toZ_mul, ZT.toZ_ofNat, two, one,
       LeanProofs.IPRA.Q.mk_mul, LeanProofs.IPRA.Q.mk_succ, LeanProofs.IPRA.Q.mk_zero,
       map_mul, map_add, map_one, map_zero]; ring
   have p2 : Γ ⊢[PRAAx] ZT.eq (scheduleAfterZB.val (num 3) hs)
       (stackFee H S one one zero zero zero (ZT.ofNat one) (ZT.ofNat zero) (ZT.ofNat zero) (ZT.ofNat zero)) := by
-    apply ZT.derive; rw [evalAfter 3, if_neg (by decide : (3 : ℕ) ≠ 7), if_pos rfl]; unfold stackFee
+    apply ZT.derive; rw [evalAfter 3, ite_eq_right (by decide : (3 : ℕ) ≠ 7), ite_eq_left rfl]; unfold stackFee
     simp only [ZT.toZ_add, ZT.toZ_sub, ZT.toZ_mul, ZT.toZ_ofNat, two, one,
       LeanProofs.IPRA.Q.mk_mul, LeanProofs.IPRA.Q.mk_succ, LeanProofs.IPRA.Q.mk_zero,
       map_mul, map_add, map_one, map_zero]; ring
   have p3 : Γ ⊢[PRAAx] ZT.eq (scheduleBeforeZB.val (num 7) hs)
       (stackFee H S one one zero zero zero (ZT.ofNat zero) (ZT.ofNat zero) (ZT.ofNat one) (ZT.ofNat zero)) := by
-    apply ZT.derive; rw [evalBefore 7, if_pos rfl]; unfold stackFee
+    apply ZT.derive; rw [evalBefore 7, ite_eq_left rfl]; unfold stackFee
     simp only [ZT.toZ_add, ZT.toZ_sub, ZT.toZ_mul, ZT.toZ_ofNat, two, one,
       LeanProofs.IPRA.Q.mk_mul, LeanProofs.IPRA.Q.mk_succ, LeanProofs.IPRA.Q.mk_zero,
       map_mul, map_add, map_one, map_zero]; ring
   have p4 : Γ ⊢[PRAAx] ZT.eq (scheduleAfterZB.val (num 7) hs)
       (stackFee H S one one zero zero zero (ZT.ofNat zero) (ZT.ofNat zero) (ZT.ofNat one) (ZT.ofNat zero)) := by
-    apply ZT.derive; rw [evalAfter 7, if_pos rfl, if_neg (by decide : (7 : ℕ) ≠ 3)]; unfold stackFee
+    apply ZT.derive; rw [evalAfter 7, ite_eq_left rfl, ite_eq_right (by decide : (7 : ℕ) ≠ 3)]; unfold stackFee
     simp only [ZT.toZ_add, ZT.toZ_sub, ZT.toZ_mul, ZT.toZ_ofNat, two, one,
       LeanProofs.IPRA.Q.mk_mul, LeanProofs.IPRA.Q.mk_succ, LeanProofs.IPRA.Q.mk_zero,
       map_mul, map_add, map_one, map_zero]; ring
@@ -2368,10 +1925,10 @@ theorem two_prime_schedule_recomputation_and_sum_comparison
     exact zle_congr (ZT.derive rfl) (ZT.derive (ZT.toZ_eq p2).symm) hV
   have p6 : Γ ⊢[PRAAx] zle (scheduleAfterZB.val (num 3) hs) (scheduleBeforeZB.val (num 3) hs) := by
     refine LeanProofs.IPRA.zle_of_comb (𝔞(two * H * S)) ?_ (nn_term _)
-    rw [evalBefore 3, evalAfter 3, if_neg (by decide : (3 : ℕ) ≠ 7), if_pos rfl, ZT.toZ_ofNat]; ring
+    rw [evalBefore 3, evalAfter 3, ite_eq_right (by decide : (3 : ℕ) ≠ 7), ite_eq_left rfl, ZT.toZ_ofNat]; ring
   have p7 : Γ ⊢[PRAAx] ZT.eq (valuationFee H S one one zero zero zero (value (num 7) Q0))
       (scheduleAfterZB.val (num 7) hs) := by
-    apply ZT.derive; rw [evalAfter 7, if_pos rfl, if_neg (by decide : (7 : ℕ) ≠ 3)]; unfold valuationFee
+    apply ZT.derive; rw [evalAfter 7, ite_eq_left rfl, ite_eq_right (by decide : (7 : ℕ) ≠ 3)]; unfold valuationFee
     simp only [ZT.toZ_sub, ZT.toZ_mul, ZT.toZ_eq hvQ7, ZT.toZ_neg, ZT.toZ_ofNat, two, one,
       LeanProofs.IPRA.Q.mk_mul, LeanProofs.IPRA.Q.mk_succ, LeanProofs.IPRA.Q.mk_zero,
       map_mul, map_add, map_one, map_zero]; ring
@@ -2417,22 +1974,22 @@ theorem two_prime_schedule_recomputation_and_sum_comparison
   have eExactSum : ZT.toZ Γ W_exact =
       ZT.toZ Γ (ZT.ofNat (two * H * S * w7) - ZT.ofNat (num 4 * H * S * w3)) := by
     dsimp only [W_exact]
-    rw [unroll8 exactValuationFloorZB (fun j _ hj3 hj7 => by rw [evalExact j, if_neg hj7, if_neg hj3]; ring),
+    rw [unroll8 exactValuationFloorZB (fun j _ hj3 hj7 => by rw [evalExact j, ite_eq_right hj7, ite_eq_right hj3]; ring),
       evalExact 3, evalExact 7]
-    simp only [if_neg (by decide : (3 : ℕ) ≠ 7), if_pos rfl, if_neg (by decide : (7 : ℕ) ≠ 3),
+    simp only [ite_eq_right (by decide : (3 : ℕ) ≠ 7), ite_eq_left rfl, ite_eq_right (by decide : (7 : ℕ) ≠ 3),
       ite_true, ite_false, ZT.toZ_sub, ZT.toZ_ofNat, LeanProofs.IPRA.Q.mk_mul, map_mul]; ring
   have eBeforeSum : ZT.toZ Γ W_before = ZT.toZ Γ (ZT.ofNat (two * H * S * w7)) := by
     dsimp only [W_before]
-    rw [unroll8 scheduleBeforeZB (fun j _ _ hj7 => by rw [evalBefore j, if_neg hj7]),
+    rw [unroll8 scheduleBeforeZB (fun j _ _ hj7 => by rw [evalBefore j, ite_eq_right hj7]),
       evalBefore 3, evalBefore 7]
-    simp only [if_neg (by decide : (3 : ℕ) ≠ 7), if_pos rfl, ite_true, ite_false, ZT.toZ_ofNat,
+    simp only [ite_eq_right (by decide : (3 : ℕ) ≠ 7), ite_eq_left rfl, ite_true, ite_false, ZT.toZ_ofNat,
       LeanProofs.IPRA.Q.mk_mul, map_mul]; ring
   have eAfterSum : ZT.toZ Γ W_after =
       ZT.toZ Γ (ZT.ofNat (two * H * S * w7) - ZT.ofNat (two * H * S * w3)) := by
     dsimp only [W_after]
-    rw [unroll8 scheduleAfterZB (fun j _ hj3 hj7 => by rw [evalAfter j, if_neg hj7, if_neg hj3]; ring),
+    rw [unroll8 scheduleAfterZB (fun j _ hj3 hj7 => by rw [evalAfter j, ite_eq_right hj7, ite_eq_right hj3]; ring),
       evalAfter 3, evalAfter 7]
-    simp only [if_neg (by decide : (3 : ℕ) ≠ 7), if_pos rfl, if_neg (by decide : (7 : ℕ) ≠ 3),
+    simp only [ite_eq_right (by decide : (3 : ℕ) ≠ 7), ite_eq_left rfl, ite_eq_right (by decide : (7 : ℕ) ≠ 3),
       ite_true, ite_false, ZT.toZ_sub, ZT.toZ_ofNat, LeanProofs.IPRA.Q.mk_mul, map_mul]; ring
   have sDiff : Γ ⊢[PRAAx] ZT.eq (W_before - W_after) (ZT.ofNat (two * H * S * w3)) :=
     ZT.derive (by rw [ZT.toZ_sub, eBeforeSum, eAfterSum]; simp only [ZT.toZ_sub]; ring)
