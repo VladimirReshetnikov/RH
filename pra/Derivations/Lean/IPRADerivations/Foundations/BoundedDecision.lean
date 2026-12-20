@@ -2,26 +2,20 @@ import IPRADerivations.Core.Evaluation
 import IPRADerivations.Core.Pairing
 import IPRADerivations.Core.Signum
 import IPRADerivations.Core.Header
+import IPRADerivations.Foundations.BoundedCases
 
 /-!
 # Bounded decision of equations between terms
 
-A reusable piece of the embedding framework: a finite case analysis performed in the metatheory
-becomes a derivation in iPRA. If an equation `s = t` between terms in `m` variables holds at
-every valuation by numerals `≤ B` (a fact about the standard values `PTm.ev`, checked in Lean by
-any means, for example by `decide`), then iPRA derives `s[σ] = t[σ]` for all terms `σ i` with
-`σ i ≤ B`.
+Suppose `s = t` holds at every valuation of `m` variables by numerals at most `B`.
+Given terms `σ i` provably bounded by `B`, `bounded_decide` derives `s[σ] = t[σ]` in iPRA.
 
-* `cases_num`: from `c ≤ B` (a numeral) and derivations of `c = j ⟶ φ` for every `j ≤ B`,
-  derive `φ`: the bounded case split, by recursion on `B` in the metatheory;
-* `decide_at`: if `σ i = num (ρ i)` for every `i` and `ev ρ s = ev ρ t`, then `s[σ] = t[σ]`,
-  through the evaluation theorem `eval_eq` of `Core/Evaluation`;
-* `bounded_decide`: the theorem above, by case splits on the variables one at a time;
-* `vals`, `mem_vals`, `bounded_decide_list`: the same with the hypothesis as a Boolean check over
-  the explicit list of valuations, so that it can be discharged by `decide`;
+`BoundedCases.bounded_cases` assigns the variables one numeral at a time.
+In each of the `(B + 1)^m` branches, `decide_at` turns the equality of the
+evaluated terms into a derivation using `eval_eq`.
 
-Each instance is one derivation of iPRA; its size grows like `(B + 1)^m`, but the statement is
-uniform in the context and in the terms `σ`.
+`bounded_decide_list` checks the explicit list `vals m B`, so that Lean's
+`decide` can discharge the evaluation premise for concrete inputs.
 -/
 
 namespace LeanProofs.IPRA.Foundations.BoundedDecision
@@ -30,21 +24,8 @@ open_ipra exports
 
 variable {n : ℕ}
 
-/-- `c < j + 1` gives `c ≤ j`. -/
-theorem le_of_lt_succ {Γ : List (Fm PTm n)} {i j : PTm n} (h : Γ ⊢[PRAAx] lt i (succ j)) :
-    Γ ⊢[PRAAx] le i j :=
-  Order.le_of_lt_succ h
-
-/-- The bounded case split: from `c ≤ B` and `c = j ⟶ φ` for every `j ≤ B`, derive `φ`. -/
-theorem cases_num (B : ℕ) {Γ : List (Fm PTm n)} {c : PTm n} {φ : Fm PTm n}
-    (hc : Γ ⊢[PRAAx] le c (num B)) (k : ∀ j, j ≤ B → (Γ ⊢[PRAAx] (c ≐ num j) ⟶ φ)) :
-    Γ ⊢[PRAAx] φ := by
-  induction B generalizing Γ with
-  | zero => exact .impE (k 0 le_rfl) ((monus_zero c).eqSymm.eqTrans hc)
-  | succ B ih =>
-    refine .orE (lt_or_eq_of_le hc) ?_ ?_
-    · exact ih (le_of_lt_succ Prf.hyp0) (fun j hj => (k j (by omega)).wk)
-    · exact .impE (k (B + 1) le_rfl).wk Prf.hyp0
+export LeanProofs.IPRA.Order (le_of_lt_succ)
+export LeanProofs.IPRA.Foundations.BoundedCases (cases_num)
 
 /-- If `σ i = num (ρ i)` and the two sides have the same value at `ρ`, then `s[σ] = t[σ]`. -/
 theorem decide_at {m : ℕ} {Γ : List (Fm PTm n)} (s t : PTm m) (σ : Fin m → PTm n)
@@ -54,38 +35,14 @@ theorem decide_at {m : ℕ} {Γ : List (Fm PTm n)} (s t : PTm m) (σ : Fin m →
   have c₂ := Prf.eqCongr (Γ := Γ) t (σ := σ) (σ' := fun i => num (ρ i)) hσ
   exact c₁.eqTrans ((eval_eq ρ s t h).eqTrans c₂.eqSymm)
 
-/-- The induction behind `bounded_decide`: the variables with index `≥ k` are already fixed to
-numerals by the context. -/
-theorem decide_aux {m : ℕ} (B : ℕ) (s t : PTm m) (σ : Fin m → PTm n)
-    (h : ∀ ρ : Fin m → ℕ, (∀ i, ρ i ≤ B) → PTm.ev ρ s = PTm.ev ρ t) (k : ℕ) (hk : k ≤ m)
-    {Γ : List (Fm PTm n)} (ρ : Fin m → ℕ) (hρ : ∀ i, ρ i ≤ B)
-    (hdet : ∀ i : Fin m, k ≤ i.val → (Γ ⊢[PRAAx] σ i ≐ num (ρ i)))
-    (hle : ∀ i, Γ ⊢[PRAAx] le (σ i) (num B)) : Γ ⊢[PRAAx] Syn.subst σ s ≐ Syn.subst σ t := by
-  induction k generalizing Γ ρ with
-  | zero => exact decide_at s t σ ρ (fun i => hdet i (Nat.zero_le _)) (h ρ hρ)
-  | succ k ih =>
-    refine cases_num B (hle ⟨k, by omega⟩) (fun j hj => .impI ?_)
-    refine ih (by omega) (fun i => if i.val = k then j else ρ i) ?_ ?_ (fun i => (hle i).wk)
-    · intro i
-      by_cases hi : i.val = k
-      · simp [hi, hj]
-      · simp [hi, hρ i]
-    · intro i hi
-      by_cases hik : i.val = k
-      · have e : i = ⟨k, by omega⟩ := Fin.ext hik
-        rw [if_pos hik, e]
-        exact Prf.hyp0
-      · have hi' : k + 1 ≤ i.val := by omega
-        simpa [hik] using (hdet i hi').wk
-
 /-- Bounded decision: if `s = t` holds at every valuation by numerals `≤ B`, then iPRA derives
 `s[σ] = t[σ]` whenever every `σ i ≤ B`. -/
 theorem bounded_decide {m : ℕ} (B : ℕ) (s t : PTm m)
     (h : ∀ ρ : Fin m → ℕ, (∀ i, ρ i ≤ B) → PTm.ev ρ s = PTm.ev ρ t)
     {Γ : List (Fm PTm n)} (σ : Fin m → PTm n) (hle : ∀ i, Γ ⊢[PRAAx] le (σ i) (num B)) :
     Γ ⊢[PRAAx] Syn.subst σ s ≐ Syn.subst σ t :=
-  decide_aux B s t σ h m le_rfl (fun _ => 0) (fun _ => Nat.zero_le _)
-    (fun i hi => absurd i.isLt (by omega)) hle
+  BoundedCases.bounded_cases B σ _ hle fun ρ hρ _ _ hσ =>
+    decide_at s t σ ρ hσ (h ρ hρ)
 
 /-- The valuations of `m` variables by numerals `≤ B`, as a list. -/
 def vals : (m : ℕ) → ℕ → List (Fin m → ℕ)

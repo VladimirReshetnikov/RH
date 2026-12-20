@@ -201,13 +201,11 @@ theorem ev_injPat_zero (hdm : m < d) (ρ : Fin (d * m) → ℕ) (h01 : ∀ i, ρ
     have hp : ∏ j : Fin m, (1 - ρ (ix d m c j)) = 0 := by omega
     obtain ⟨j, _, hj⟩ := Finset.prod_eq_zero_iff.mp hp
     exact ⟨j, by have := h01 (ix d m c j); omega⟩
-  · rcases lt_or_gt_of_ne hcc with hlt | hlt
-    · have h := hcf j c c'
-      simp only [colFac, if_pos hlt, ev_monus, ev_mul, ev_var, ev_succ, ev_zero, h₁, h₂] at h
-      exact h (by norm_num)
-    · have h := hcf j c' c
-      simp only [colFac, if_pos hlt, ev_monus, ev_mul, ev_var, ev_succ, ev_zero, h₁, h₂] at h
-      exact h (by norm_num)
+  · have clash (x y : Fin d) (lt : x < y) (hx : ρ (ix d m x j) = 1)
+        (hy : ρ (ix d m y j) = 1) : False := by
+      apply hcf j x y
+      simp [colFac, lt, ev_monus, ev_mul, ev_var, ev_succ, ev_zero, hx, hy]
+    exact (lt_or_gt_of_ne hcc).elim (fun h => clash _ _ h h₁ h₂) (fun h => clash _ _ h h₂ h₁)
 
 theorem fprod_one {k : ℕ} {f : Fin k → PTm n} (h : ∀ i, Γ ⊢[PRAAx] f i ≐ one) :
     Γ ⊢[PRAAx] fprod k f ≐ one := by
