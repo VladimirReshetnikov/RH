@@ -1,3 +1,4 @@
+import ConciseIPRA.Interpretation
 import IPRADerivations.Core.Order
 
 /-!
@@ -13,13 +14,13 @@ iPRA (`Core/Order.eq_or_ne`), no double negation is needed at the atoms.
 * `trN`, `trN_subst`, `trN_shift`, `trN_QF`: the translation, its commutation with substitution, and that it
   keeps quantifier-free formulas quantifier-free;
 * `stable` (`thm:negative-stability`): for every formula `A`, iPRA proves `¬¬A^N → A^N`;
-* `qf_dec`, `qf_recovery` (`thm:qf-recovery`): every quantifier-free formula is decidable, and
+* `qf_dec`, `qf_iff`, `qf_recovery` (`thm:qf-recovery`): every quantifier-free formula is decidable, and
   `A^N ↔ A` for quantifier-free `A`;
 * `CPRAAx`: classical PRA, the axioms of iPRA together with every instance of `A ∨ ¬A`;
 * `proof_translation` (`thm:proof-translation`): `Γ ⊢_{CPRA} A` gives `Γ^N ⊢_{iPRA} A^N`, by induction on
   the classical derivation;
 * `qf_conservative`: a quantifier-free theorem of classical PRA is a theorem of iPRA;
-* `Retained`, `retained_equivalence` (`thm:retained-equivalence`), `lift_classical` and `retained_transfer`
+* `Retained`, `retained_iff`, `retained_equivalence` (`thm:retained-equivalence`), `lift_classical` and `retained_transfer`
   (`thm:retained-transfer`): on sequents of retained formulas (quantifier-free formulas closed under `∧`, `→`,
   `∀`) classical and intuitionistic PRA prove the same.
 -/
@@ -51,14 +52,9 @@ theorem map_trN_shift {n : ℕ} (Γ : List (Fm PTm n)) :
     (Γ.map Fm.shift).map trN = (Γ.map trN).map Fm.shift := by
   simp only [List.map_map, Function.comp_def, trN_shift]
 
-theorem trN_QF : {n : ℕ} → (φ : Fm PTm n) → φ.QF → (trN φ).QF
-  | _, .eq _ _, _ => trivial
-  | _, .bot, _ => trivial
-  | _, .and φ ψ, h => ⟨trN_QF φ h.1, trN_QF ψ h.2⟩
-  | _, .or φ ψ, h => ⟨⟨⟨trN_QF φ h.1, trivial⟩, ⟨trN_QF ψ h.2, trivial⟩⟩, trivial⟩
-  | _, .imp φ ψ, h => ⟨trN_QF φ h.1, trN_QF ψ h.2⟩
-  | _, .all _, h => h.elim
-  | _, .ex _, h => h.elim
+theorem trN_QF : {n : ℕ} → (φ : Fm PTm n) → φ.QF → (trN φ).QF := by
+  intro n φ h
+  induction φ <;> simp_all [Fm.QF, trN, neg]
 
 /-! ## Stability -/
 
@@ -93,15 +89,8 @@ theorem stable : {n : ℕ} → (φ : Fm PTm n) → {Γ : List (Fm PTm n)} → Γ
     exact .impE hyp2 (.impI (.impE Prf.hyp1 (.impE Prf.hyp0 hyp2)))
   | _, .all φ, Γ => by
     refine .impI (.allI (.impE (stable φ) (.impI ?_)))
-    have nn : (neg (trN φ) :: (neg (neg (Fm.all (trN φ))) :: Γ).map Fm.shift) ⊢[PRAAx]
-        (neg (neg (Fm.all (trN φ)))).shift := .hyp (by simp)
-    refine .impE nn (.impI ?_)
-    have f : (Fm.all ((trN φ).subst (Syn.up (fun i => Syn.var i.succ))) ::
-        neg (trN φ) :: (neg (neg (Fm.all (trN φ))) :: Γ).map Fm.shift) ⊢[PRAAx]
-        Fm.all ((trN φ).subst (Syn.up (fun i => Syn.var i.succ))) := Prf.hyp0
-    have g := Prf.allE (Syn.var 0) f
-    rw [shift_up_inst] at g
-    exact .impE Prf.hyp1 g
+    refine .impE Prf.hyp1 (.impI (.impE Prf.hyp1 ?_))
+    exact (Prf.allOpen (Γ := [Fm.all (trN φ)]) Prf.hyp0).weaken (by simp [trN, Fm.shift])
   | _, .ex φ, Γ => neg_stable _
 
 /-! ## Quantifier-free formulas -/
@@ -125,29 +114,28 @@ theorem qf_dec : {n : ℕ} → (φ : Fm PTm n) → φ.QF → {Γ : List (Fm PTm 
   | _, .all _, h, _ => h.elim
   | _, .ex _, h, _ => h.elim
 
-/-- `thm:qf-recovery`: `A^N ↔ A` for quantifier-free `A`. -/
-theorem qf_recovery : {n : ℕ} → (φ : Fm PTm n) → φ.QF → {Γ : List (Fm PTm n)} →
-    (Γ ⊢[PRAAx] trN φ ⟶ φ) ∧ (Γ ⊢[PRAAx] φ ⟶ trN φ)
-  | _, .eq s t, _, Γ => ⟨.impI Prf.hyp0, .impI Prf.hyp0⟩
-  | _, .bot, _, Γ => ⟨.impI Prf.hyp0, .impI Prf.hyp0⟩
-  | _, .and φ ψ, h, Γ =>
-    ⟨.impI (.andI (.impE (qf_recovery φ h.1).1 (.andE₁ Prf.hyp0)) (.impE (qf_recovery ψ h.2).1 (.andE₂ Prf.hyp0))),
-     .impI (.andI (.impE (qf_recovery φ h.1).2 (.andE₁ Prf.hyp0)) (.impE (qf_recovery ψ h.2).2 (.andE₂ Prf.hyp0)))⟩
-  | _, .or φ ψ, h, Γ => by
-    refine ⟨.impI ?_, .impI ?_⟩
-    · refine .orE (qf_dec φ h.1) (.orI₁ Prf.hyp0) ?_
-      refine .orE (qf_dec ψ h.2) (.orI₂ Prf.hyp0) ?_
-      refine .botE _ (.impE hyp2 (.andI (.impI ?_) (.impI ?_)))
-      · exact .impE hyp2 (.impE (qf_recovery φ h.1).1 Prf.hyp0)
-      · exact .impE Prf.hyp1 (.impE (qf_recovery ψ h.2).1 Prf.hyp0)
-    · refine .impI (.orE Prf.hyp1 ?_ ?_)
-      · exact .impE (.andE₁ Prf.hyp1) (.impE (qf_recovery φ h.1).2 Prf.hyp0)
-      · exact .impE (.andE₂ Prf.hyp1) (.impE (qf_recovery ψ h.2).2 Prf.hyp0)
-  | _, .imp φ ψ, h, Γ =>
-    ⟨.impI (.impI (.impE (qf_recovery ψ h.2).1 (.impE Prf.hyp1 (.impE (qf_recovery φ h.1).2 Prf.hyp0)))),
-     .impI (.impI (.impE (qf_recovery ψ h.2).2 (.impE Prf.hyp1 (.impE (qf_recovery φ h.1).1 Prf.hyp0))))⟩
+/-- Only disjunction needs decidability to recover its translation. -/
+theorem qf_iff : {n : ℕ} → (φ : Fm PTm n) → φ.QF → {Γ : List (Fm PTm n)} →
+    Γ ⊢[PRAAx] Fm.iff (trN φ) φ
+  | _, .eq _ _, _, _ => Prf.iffRefl _
+  | _, .bot, _, _ => Prf.iffRefl _
+  | _, .and φ ψ, h, _ => Prf.iffAnd (qf_iff φ h.1) (qf_iff ψ h.2)
+  | _, .imp φ ψ, h, _ => Prf.iffImp (qf_iff φ h.1) (qf_iff ψ h.2)
+  | _, .or φ ψ, h, _ => by
+    refine Prf.iffTrans ?_ (Prf.iffOr (qf_iff φ h.1) (qf_iff ψ h.2))
+    refine Prf.iffI (.impI ?_) (.impI (.impI (.orE Prf.hyp1 ?_ ?_)))
+    · refine .orE (qf_dec (trN φ) (trN_QF φ h.1)) (.orI₁ Prf.hyp0) ?_
+      refine .orE (qf_dec (trN ψ) (trN_QF ψ h.2)) (.orI₂ Prf.hyp0) ?_
+      exact .botE _ (.impE hyp2 (.andI Prf.hyp1 Prf.hyp0))
+    · exact .impE (.andE₁ Prf.hyp1) Prf.hyp0
+    · exact .impE (.andE₂ Prf.hyp1) Prf.hyp0
   | _, .all _, h, _ => h.elim
   | _, .ex _, h, _ => h.elim
+
+/-- `thm:qf-recovery`: `A^N ↔ A` for quantifier-free `A`. -/
+theorem qf_recovery : {n : ℕ} → (φ : Fm PTm n) → φ.QF → {Γ : List (Fm PTm n)} →
+    (Γ ⊢[PRAAx] trN φ ⟶ φ) ∧ (Γ ⊢[PRAAx] φ ⟶ trN φ) :=
+  fun {_} φ h {_} => ⟨(qf_iff φ h).andE₁, (qf_iff φ h).andE₂⟩
 
 /-! ## Translation of classical derivations -/
 
@@ -211,8 +199,7 @@ theorem proof_translation {n : ℕ} {Γ : List (Fm PTm n)} {φ : Fm PTm n} (h : 
 /-- A quantifier-free theorem of classical PRA is a theorem of iPRA. -/
 theorem qf_conservative {n : ℕ} {φ : Fm PTm n} (hφ : φ.QF) (h : ([] : List (Fm PTm n)) ⊢[CPRAAx] φ) :
     ([] : List (Fm PTm n)) ⊢[PRAAx] φ :=
-  .impE (qf_recovery φ hφ).1 (proof_translation h)
-
+  (qf_iff φ hφ).iffMp (proof_translation h)
 
 /-! ## The retained class -/
 
@@ -223,51 +210,44 @@ inductive Retained : {n : ℕ} → Fm PTm n → Prop
   | imp {n : ℕ} {φ ψ : Fm PTm n} (h₁ : Retained φ) (h₂ : Retained ψ) : Retained (φ ⟶ ψ)
   | all {n : ℕ} {φ : Fm PTm (n + 1)} (h : Retained φ) : Retained (Fm.all φ)
 
+/-- The retained constructors preserve provable equivalence with the translation. -/
+theorem retained_iff {n : ℕ} {φ : Fm PTm n} (h : Retained φ) :
+    ∀ {Γ : List (Fm PTm n)}, Γ ⊢[PRAAx] Fm.iff (trN φ) φ := by
+  induction h with intro Γ
+  | qf h => exact qf_iff _ h
+  | and _ _ ih₁ ih₂ => exact Prf.iffAnd ih₁ ih₂
+  | imp _ _ ih₁ ih₂ => exact Prf.iffImp ih₁ ih₂
+  | all _ ih => exact Prf.iffAll ih
+
 /-- `thm:retained-equivalence`: `A^N ↔ A` for retained `A`. -/
 theorem retained_equivalence {n : ℕ} {φ : Fm PTm n} (h : Retained φ) :
-    ∀ {Γ : List (Fm PTm n)}, (Γ ⊢[PRAAx] trN φ ⟶ φ) ∧ (Γ ⊢[PRAAx] φ ⟶ trN φ) := by
-  induction h with
-  | qf h => exact fun {Γ} => qf_recovery _ h
-  | and _ _ ih₁ ih₂ =>
-    exact fun {Γ} =>
-      ⟨.impI (.andI (.impE ih₁.1 (.andE₁ Prf.hyp0)) (.impE ih₂.1 (.andE₂ Prf.hyp0))),
-       .impI (.andI (.impE ih₁.2 (.andE₁ Prf.hyp0)) (.impE ih₂.2 (.andE₂ Prf.hyp0)))⟩
-  | imp _ _ ih₁ ih₂ =>
-    exact fun {Γ} =>
-      ⟨.impI (.impI (.impE ih₂.1 (.impE Prf.hyp1 (.impE ih₁.2 Prf.hyp0)))),
-       .impI (.impI (.impE ih₂.2 (.impE Prf.hyp1 (.impE ih₁.1 Prf.hyp0))))⟩
-  | all _ ih =>
-    exact fun {Γ} =>
-      ⟨.impI (.allI (.impE ih.1 (Prf.allOpen Prf.hyp0))), .impI (.allI (.impE ih.2 (Prf.allOpen Prf.hyp0)))⟩
+    ∀ {Γ : List (Fm PTm n)}, (Γ ⊢[PRAAx] trN φ ⟶ φ) ∧ (Γ ⊢[PRAAx] φ ⟶ trN φ) :=
+  fun {_} => ⟨(retained_iff h).andE₁, (retained_iff h).andE₂⟩
 
 /-- Every iPRA derivation is a derivation of classical PRA. -/
 theorem lift_classical {n : ℕ} {Γ : List (Fm PTm n)} {φ : Fm PTm n} (h : Γ ⊢[PRAAx] φ) : Γ ⊢[CPRAAx] φ := by
-  induction h with
-  | hyp h => exact .hyp h
-  | ax h σ => exact .ax (Or.inl h) σ
-  | botE φ _ ih => exact .botE φ ih
-  | andI _ _ ih₁ ih₂ => exact .andI ih₁ ih₂
-  | andE₁ _ ih => exact .andE₁ ih
-  | andE₂ _ ih => exact .andE₂ ih
-  | orI₁ _ ih => exact .orI₁ ih
-  | orI₂ _ ih => exact .orI₂ ih
-  | orE _ _ _ ih ih₁ ih₂ => exact .orE ih ih₁ ih₂
-  | impI _ ih => exact .impI ih
-  | impE _ _ ih₁ ih₂ => exact .impE ih₁ ih₂
-  | allI _ ih => exact .allI ih
-  | allE t _ ih => exact .allE t ih
-  | exI t _ ih => exact .exI t ih
-  | exE _ _ ih₁ ih₂ => exact .exE ih₁ ih₂
-  | eqRefl t => exact .eqRefl t
-  | eqSubst φ σ σ' _ _ ih₁ ih₂ => exact .eqSubst φ σ σ' ih₁ ih₂
+  have map_id {k : ℕ} : (Fm.map (fun _ t => t) : Fm PTm k → Fm PTm k) = id := by
+    funext ψ
+    induction ψ <;> simp [Fm.map, *]
+  let inclusion : Interp PRAAx CPRAAx :=
+    { f := fun _ t => t
+      f_var := fun _ => rfl
+      f_subst := fun _ _ => .eqRefl _
+      f_ax := by
+        intro k ψ hψ
+        change [] ⊢[CPRAAx] ψ.map (fun _ t => t)
+        rw [map_id]
+        exact .axm (Or.inl hψ) }
+  have lifted := inclusion.sound h
+  change Γ.map (Fm.map (fun _ t => t)) ⊢[CPRAAx] φ.map (fun _ t => t) at lifted
+  simpa only [map_id, List.map_id, id_eq] using lifted
 
 /-- `thm:retained-transfer`: on retained sequents classical and intuitionistic PRA prove the same. -/
 theorem retained_transfer {n : ℕ} {Γ : List (Fm PTm n)} {φ : Fm PTm n} (hΓ : ∀ ψ ∈ Γ, Retained ψ)
     (hφ : Retained φ) (h : Γ ⊢[CPRAAx] φ) : Γ ⊢[PRAAx] φ := by
-  have t := (proof_translation h).trans (Δ := Γ) (by
-    intro χ hχ
-    obtain ⟨ψ, hψ, rfl⟩ := List.mem_map.mp hχ
-    exact .impE (retained_equivalence (hΓ ψ hψ)).2 (.hyp hψ))
-  exact .impE (retained_equivalence hφ).1 t
+  refine (retained_iff hφ).iffMp ((proof_translation h).trans ?_)
+  intro χ hχ
+  obtain ⟨ψ, hψ, rfl⟩ := List.mem_map.mp hχ
+  exact (retained_iff (hΓ ψ hψ)).iffMpr (.hyp hψ)
 
 end LeanProofs.IPRA.Foundations.NegativeTranslation
