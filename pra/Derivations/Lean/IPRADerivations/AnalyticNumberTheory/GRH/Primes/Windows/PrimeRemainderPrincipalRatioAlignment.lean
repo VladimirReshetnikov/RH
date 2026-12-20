@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRadiusLowerBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderPrincipalSlopeAlignment
 import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRationalWeightedApartness
 
@@ -12,13 +13,13 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderPrincipalRatioA
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianDominantPairAlgebra (radiusPoint radius_numerator_norm radius_represents)
+open GaussianDominantPairAlgebra (radiusPoint)
 open GaussianInverseBinomialRows (negative_congr negative_product)
 open GaussianRationalDistanceOrder (distance_radius_mono distance_symmetric)
 open GaussianRationalFiniteSum (sum_canonical)
 open GaussianRationalHorner (positive_product qmul)
 open GaussianRationalInvertibleNorm (qmul_roundtrip)
-open GaussianRationalLowerBounds (lower lower_congr lower_from_representation product_lower)
+open GaussianRationalLowerBounds (lower lower_congr radius_lower_one product_lower)
 open GaussianRationalMetric (bounded distanceBounded qsub)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalQuotientPerturbation (quotient quotient_distance)
@@ -45,12 +46,6 @@ def quotientBudget (q J : PTm n) : PTm n :=
   rawFloor q+derivativeCap q J*(rawFloor q*poleDenominator q)
 
 def workingPrecision (r q J : PTm n) : PTm n := r+binaryLength (quotientBudget q J)
-
-/-- The reciprocal of the positive pole displacement has unit floor. -/
-private theorem inverse_pole_floor (b g : PTm n) (hg : Γ ⊢[PRAAx] le one g)
-    (hgb : Γ ⊢[PRAAx] le g b) : Γ ⊢[PRAAx] lower (radiusPoint b g) one one :=
-  lower_from_representation _ _ _ _ _ hg (le_refl _) (radius_represents b g hg)
-    (le_congr (by ipra_ring) (((congrMul (one_mul one) (.eqRefl _)).eqTrans (one_mul _)).eqTrans (radius_numerator_norm b)).eqSymm (Common.mul_le_mul hgb hgb))
 
 /-- On every variable positive rational inside the original collar, the
 same computed finite value and first moment give the regularized report
@@ -109,7 +104,7 @@ theorem report_against_raw_ratio (r q J u p K b g : PTm n)
   have unlock : Γ ⊢[PRAAx] qmul v Y ≐ W := qmul_roundtrip v x W (inverse_radius g b hg hb) W_can
   have W_floor : Γ ⊢[PRAAx] lower W one H :=
     lower_congr unlock (one_mul one) (one_mul H)
-      (product_lower v Y one one one H (le_refl _) hH (inverse_pole_floor b g hg hgb) model)
+      (product_lower v Y one one one H (le_refl _) hH (radius_lower_one hg hgb) model)
   have cap : Γ ⊢[PRAAx] bounded z C one :=
     scheduled_derivative_bounded q J k (centeredVertex J b zero a zero) hq
       (centered_vertex_three_eighths_gap J b zero a zero hb

@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRadiusLowerBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderCenterClock
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderCenterRow
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderTwistValidity
@@ -18,12 +19,11 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_sequence)
 open GaussianCoefficientNameBounds (unit unit_positive subst_unit)
-open GaussianDominantPairAlgebra (radiusNumerator radius_numerator_norm radius_represents)
 open GaussianExponentialReference (dyadic_rescale)
 open GaussianNamedDifference (difference_distance)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalFiniteSum (sum)
-open GaussianRationalLowerBounds (lower lower_from_representation inverse_bound)
+open GaussianRationalLowerBounds (inverse_totient_bound)
 open GaussianRationalMetric (distanceBounded qsub)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalPowerDifference (distance_refl_zero)
@@ -88,19 +88,6 @@ private theorem compared_rows (p q d J T s t : PTm n)
     distance_congr left.eqSymm right.eqSymm (by ipra_ring : Δ ⊢[PRAAx] one+one ≐ two) (.eqRefl W) near
   simpa only [S,U,W,Δ,L,i,sh,Syn.shift,subst_rowParameter,subst_unit,PTm.subst_succ,PTm.subst_zero,one,two] using result
 
-private theorem constant_norm_reciprocal (q : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
-    Γ ⊢[PRAAx] GaussianRationalMetric.bounded (reciprocal (naturalPoint (phi q))) one one := by
-  let P := phi q
-  let V := naturalPoint P
-  have hphi : Γ ⊢[PRAAx] le one P := Common.one_le_of_pos
-    (LeanProofs.IPRA.AnalyticNumberTheory.Order.phi_pos (Common.pos_of_one_le hq))
-  have floor : Γ ⊢[PRAAx] lower V one one :=
-    lower_from_representation V (radiusNumerator P) one one one (le_refl _) (le_refl _)
-      (radius_represents P one (le_refl _))
-      (le_congr (by ipra_ring) ((radius_numerator_norm P).eqSymm.eqTrans (by ipra_ring))
-        (Common.mul_le_mul hphi hphi))
-  exact inverse_bound V one one (le_refl _) (le_refl _) floor
-
 private theorem compare_centers (p q d J T s t : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (hd : Γ ⊢[PRAAx] d ≐ succ (pred d))
     (hT : Γ ⊢[PRAAx] liveTable q d T)
@@ -117,7 +104,7 @@ private theorem compare_centers (p q d J T s t : PTm n)
     sum_distance rowBody rowBody N _ _ two H hH rows
   have delta := difference_distance P Q qone qone (N*two) zero H hH near
     (distance_refl_zero qone H hH)
-  have scale := distance_mul_left_one hH (constant_norm_reciprocal q hq) delta
+  have scale := distance_mul_left_one hH (inverse_totient_bound hq) delta
   exact distance_congr (qmul_commutative (reciprocal V) (qsub P qone))
     (qmul_commutative (reciprocal V) (qsub Q qone))
     (by ipra_ring : Γ ⊢[PRAAx] one*(N*two+zero) ≐ two*N) (.eqRefl _) scale

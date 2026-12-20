@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRadiusLowerBounds
 import IPRADerivations.Analysis.Exponential.Estimates.GaussianExponentialLinearRemainder
 import IPRADerivations.Analysis.Exponential.PositiveAxis.FiniteEstimates.GaussianPositiveExponentialTermBound
 import IPRADerivations.Analysis.Names.Differences.GaussianNamedDifference
@@ -22,7 +23,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (bounded_radius_mono)
 open GaussianDominantPairAlgebra
-  (radiusPoint radiusNumerator radius_bounded radius_congr radius_multiply radius_numerator_norm radius_represents)
+  (radiusPoint radiusNumerator radius_bounded radius_congr radius_multiply)
 open GaussianEulerBetaPrimitivePascal (right_product_difference)
 open GaussianExponentialLinearRemainder (original_finite_linear_remainder)
 open GaussianRationalPolynomialExponential (scalarSum)
@@ -32,7 +33,7 @@ open GaussianRationalDistanceOrder
   (distance_congr distance_radius_mono distance_triangle_same norm_from_distance_same)
 open GaussianRationalHorner (canonical ofGaussian_canonical positive_product qadd qmul qzero)
 open GaussianRationalLowerBounds
-  (inverse_bound lower lower_congr lower_from_representation reciprocal_identity_of_lower)
+  (inverse_bound lower lower_congr radius_lower_of_pos reciprocal_identity_of_lower)
 open GaussianRationalMetric (bounded distanceBounded qnegative qnegative_canonical qsub)
 open GaussianRationalPowerAlgebra (qmul_commutative swap_last)
 open GaussianRationalPowerDifference (distance_refl_zero)
@@ -54,12 +55,8 @@ private theorem radius_canonical (A F : PTm n) (hF : Γ ⊢[PRAAx] le one F) :
   ofGaussian_canonical (radiusNumerator A) F hF
 
 theorem fine_step_lower (S : PTm n) (hS : Γ ⊢[PRAAx] le one S) :
-    Γ ⊢[PRAAx] lower (radiusPoint one S) one S := by
-  have norm := (radius_numerator_norm (Γ := Γ) (one : PTm n)).eqTrans (one_mul one)
-  exact lower_from_representation (radiusPoint one S) (radiusNumerator one) S one S hS hS
-    (radius_represents one S hS) (le_congr
-      (by ipra_ring : Γ ⊢[PRAAx] S*S ≐ one*one*(S*S))
-      (congrMul (.eqRefl (S*S)) norm.eqSymm) (le_of_eq_add (d := zero) (by ipra_ring)))
+    Γ ⊢[PRAAx] lower (radiusPoint one S) one S :=
+  radius_lower_of_pos (le_refl one) hS
 
 private theorem positive_exponential_floor (A F S K : PTm n)
     (hF : Γ ⊢[PRAAx] le one F) (hS : Γ ⊢[PRAAx] le one S) :

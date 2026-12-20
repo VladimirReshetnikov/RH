@@ -15,8 +15,8 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
 open CenteredGeometricPrimeMoment (Data harmonicSlope)
 open CenteredGeometricPrimeModelGuard (physicalScale)
 open GammaEulerMesh (factorial_positive)
-open GaussianCoefficientNameBounds (bounded_radius_mono unit unit_positive)
-open GaussianDominantPairAlgebra (radiusPoint radius_bounded radius_congr radius_multiply)
+open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianDominantPairAlgebra (radiusPoint radius_congr radius_multiply)
 open GaussianNameArithmetic (product_distance)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_triangle_same)
 open GaussianRationalHorner (positive_product qmul)
@@ -28,23 +28,12 @@ open GaussianReciprocalHorner (qmul_associative)
 open PrimeRemainderRationalChargeComparison (center_terminal_error harmonic_infinite_error harmonic_terminal_error inverseMass)
 open PrimeRemainderRationalChargeMass (linearSum)
 open PrimeRemainderRationalModelComposition (scaledCenter scaledHarmonic)
-open PrimeRemainderSignedLocalMean (meanFactor)
+open PrimeRemainderSignedLocalMean (meanFactor mean_factor_bound)
 open PrimeRemainderZerothCenteredReadback (centerSample slopeSample)
 open PrimeRemainderZerothPoleComparison (radius_reciprocal)
 open SignedGammaWindowSelection.Grid (scalarAt)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem mean_factor_bound (q : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
-    Γ ⊢[PRAAx] bounded (meanFactor q) one one := by
-  let T := phi q
-  have hT : Γ ⊢[PRAAx] le one T := Common.one_le_of_pos
-    (LeanProofs.IPRA.AnalyticNumberTheory.Order.phi_pos (Common.pos_of_one_le hq))
-  have small : Γ ⊢[PRAAx] bounded (radiusPoint one T) one one :=
-    bounded_radius_mono _ _ _ _ _ hT (le_refl one)
-      (le_congr (one_mul one).eqSymm (one_mul T).eqSymm hT) (radius_bounded one T hT)
-  exact GaussianRationalReciprocal.bound_congr (radius_reciprocal T one hT (le_refl one)).eqSymm
-    (.eqRefl _) (.eqRefl _) small
 
 /-- The literal signed stored center, including its finite geometric
 mass, approaches the named center multiplied by the physical inverse rate. -/

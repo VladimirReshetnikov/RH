@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRadiusLowerBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderRealMean
 import IPRADerivations.Analysis.Beta.EulerProducts.GaussianEulerBetaPrimitivePascal
 
@@ -13,15 +14,15 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open GaussianDominantPairAlgebra (radiusNumerator radiusPoint radius_numerator_norm radius_represents)
+open GaussianDominantPairAlgebra (radiusPoint)
 open GaussianEulerBetaPrimitivePascal (right_product_difference)
 open GaussianNamedDifference (difference_distance negative_distance)
 open GaussianNameArithmetic (sum_difference sum_distance)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalFiniteSum (sum sum_succ)
 open GaussianRationalHorner (qadd qadd_canonical qzero)
-open GaussianRationalLowerBounds (inverse_bound lower lower_from_representation)
-open GaussianRationalMetric (bounded distanceBounded qnegative qsub)
+open GaussianRationalLowerBounds (inverse_totient_bound)
+open GaussianRationalMetric (distanceBounded qnegative qsub)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalPowerDifference (distance_refl_zero)
 open GaussianRationalQuotientPerturbation (quotient)
@@ -111,19 +112,6 @@ theorem with_principal_euler (s q d b g E : PTm n) :
   exact (qmul_congr ((qsub_congr group (.eqRefl _)).eqTrans correction.eqSymm) (.eqRefl _)).eqTrans
     (right_product_difference C (qadd P qone) (reciprocal V))
 
-private theorem normalizer_bound (q : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
-    Γ ⊢[PRAAx] bounded (reciprocal (naturalPoint (phi q))) one one := by
-  let P := phi q
-  let V := naturalPoint P
-  have hphi : Γ ⊢[PRAAx] le one P := Common.one_le_of_pos
-    (LeanProofs.IPRA.AnalyticNumberTheory.Order.phi_pos (Common.pos_of_one_le hq))
-  have floor : Γ ⊢[PRAAx] lower V one one :=
-    lower_from_representation V (radiusNumerator P) one one one (le_refl _) (le_refl _)
-      (radius_represents P one (le_refl _))
-      (le_congr (by ipra_ring) ((radius_numerator_norm P).eqSymm.eqTrans (by ipra_ring))
-        (Common.mul_le_mul hphi hphi))
-  exact inverse_bound V one one (le_refl _) (le_refl _) floor
-
 /-- Replace the only principal report by its cofinal Euler operand.
 The twisted final row and every retained row are exactly unchanged. -/
 theorem observation_against_euler_operand (s u q d J b g E A D : PTm n)
@@ -143,7 +131,7 @@ theorem observation_against_euler_operand (s u q d J b g E A D : PTm n)
   have last := difference_distance P Q T T A zero D hD neg (distance_refl_zero T D hD)
   have total := sum_distance R R _ _ zero (A+zero) D hD (distance_refl_zero R D hD) last
   have num := difference_distance _ _ qone qone (zero+(A+zero)) zero D hD total (distance_refl_zero qone D hD)
-  have scaled := distance_mul_left_one hD (normalizer_bound q hq) num
+  have scaled := distance_mul_left_one hD (inverse_totient_bound hq) num
   exact distance_congr
     ((qmul_commutative V (qsub (qadd R (qsub P T)) qone)).eqTrans (observation_split s u q d J b g).eqSymm)
     ((qmul_commutative V (qsub (qadd R (qsub Q T)) qone)).eqTrans (with_principal_euler s q d b g E))

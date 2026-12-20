@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRadiusLowerBounds
 import IPRADerivations.Core.BinderTactics
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.CenteredGeometricPrimeMoment
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderPrincipalLogDerivative
@@ -24,10 +25,9 @@ open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_zero sel_one)
 open CenteredGeometricPrimeMoment (Data withHarmonicSlope)
 open ComplexLogarithmRemainder (code re normSq)
 open DyadicComplexLogarithm (coordinate_error remainder_bound remainderCoordinate roundedCoordinate)
-open GaussianDominantPairAlgebra (radiusNumerator radius_numerator_norm radius_represents)
 open GaussianRationalFiniteSum (sum)
 open GaussianRationalHorner (canonical qmul qmul_canonical)
-open GaussianRationalLowerBounds (lower lower_from_representation reciprocal_identity_of_lower)
+open GaussianRationalLowerBounds (totient_radius_lower reciprocal_identity_of_lower)
 open GaussianRationalL1 (rawDen rawGaussian raw_den_positive raw_represents)
 open GaussianRationalMetric (bounded bounded_to_cleared qsub qsub_canonical)
 open GaussianRationalPowerAlgebra (qmul_commutative)
@@ -89,15 +89,9 @@ theorem center_cleared (s q d J T : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
   let P := phi q
   let V := naturalPoint P
   let u := qsub (sum rowBody (succ (count q)) p) qone
-  have hphi : Γ ⊢[PRAAx] le one P := Common.one_le_of_pos
-    (LeanProofs.IPRA.AnalyticNumberTheory.Order.phi_pos (Common.pos_of_one_le hq))
-  have floor : Γ ⊢[PRAAx] lower V one one :=
-    lower_from_representation V (radiusNumerator P) one one one (le_refl _) (le_refl _)
-      (radius_represents P one (le_refl _))
-      (le_congr (by ipra_ring) ((radius_numerator_norm P).eqSymm.eqTrans (by ipra_ring))
-        (Common.mul_le_mul hphi hphi))
   have inv : Γ ⊢[PRAAx] qmul (reciprocal V) V ≐ qone :=
-    (qmul_commutative _ _).eqTrans (reciprocal_identity_of_lower V one one (le_refl _) (le_refl _) floor)
+    (qmul_commutative _ _).eqTrans
+      (reciprocal_identity_of_lower V one one (le_refl _) (le_refl _) (totient_radius_lower hq))
   exact (qmul_associative u (reciprocal V) V).eqTrans ((qmul_congr (.eqRefl _) inv).eqTrans
     (qmul_one_right u (qsub_canonical _ _)))
 

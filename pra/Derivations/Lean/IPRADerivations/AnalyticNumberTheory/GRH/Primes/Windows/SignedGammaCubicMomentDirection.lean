@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRadiusLowerBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.CenteredGeometricPrimeNormalizedMoment
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.SignedGammaMomentDirection
 import IPRADerivations.Core.LogicTactics
@@ -23,19 +24,18 @@ open CenteredGeometricPrimeNormalizedMoment (original_moment_against_normalized_
 open CenteredGeometricPrimeSource (sourcePos sourceNeg)
 open GammaEulerMesh (factorial_positive)
 open GaussianBarnesCanonicalFactorApartness (power_lower)
-open GaussianDominantPairAlgebra (radiusPoint radius_bounded radius_congr radius_multiply radius_numerator_norm
-  radiusNumerator radius_power radius_represents)
+open GaussianDominantPairAlgebra (radiusPoint radius_bounded radius_congr radius_multiply
+  radius_power)
 open GaussianEulerIncompleteFactorialDenominator (radius_rescale)
 open GaussianInverseBinomialRows (negative_product)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric)
 open GaussianRationalHorner (qmul)
-open GaussianRationalLowerBounds (lower lower_congr lower_from_representation product_lower)
+open GaussianRationalLowerBounds (lower lower_congr negative_radius_lower_of_cross radius_lower_of_pos product_lower)
 open GaussianRationalMetric (bounded distanceBounded qnegative qsub)
 open GaussianRationalNaturalScale (natScale)
 open GaussianRationalPowerAlgebra (power_product qmul_commutative swap_last)
 open GaussianRationalQuotientPerturbation (quotient)
 open GaussianRationalReciprocal (power qone)
-open GaussianRationalRelativeTwoTerm (norm_negative)
 open GaussianRationalRoundedPower (distance_mul_left)
 open GaussianRationalSyntheticDivision (qmul_congr qsub_congr)
 open GaussianReciprocalHorner (qmul_associative)
@@ -76,16 +76,8 @@ private theorem scaled_negative_slope_lower (Z D : PTm n) (hD : Γ ⊢[PRAAx] le
     (h : Γ ⊢[PRAAx] le D (two*Z)) :
     Γ ⊢[PRAAx] lower (qnegative (radiusPoint Z D)) two (two*two) := by
   have h4 : Γ ⊢[PRAAx] le one (two*two : PTm n) := by ipra_pos
-  have z := mul_le_mul_left two h
-  have square := Common.mul_le_mul z z
-  have left : Γ ⊢[PRAAx] (two*D)*(two*D) ≐ two*two*(D*D) := by ipra_ring
-  have right : Γ ⊢[PRAAx] (two*(two*Z))*(two*(two*Z)) ≐
-      (two*two)*(two*two)*ComplexLogarithmRemainder.normSq (radiusNumerator Z) :=
-    (by ipra_ring : Γ ⊢[PRAAx] (two*(two*Z))*(two*(two*Z)) ≐ ((two*two)*(two*two))*(Z*Z)).eqTrans
-      (congrMul (.eqRefl _) (radius_numerator_norm Z).eqSymm)
-  have norm := lower_from_representation _ _ _ _ _ hD h4 (radius_represents Z D hD)
-    (le_congr left right square)
-  exact RationalArgmin.rationalLE_congr (.eqRefl _) (norm_negative (radiusPoint Z D)).eqSymm norm
+  exact negative_radius_lower_of_cross hD h4
+    (le_congr (.eqRefl _) (by ipra_ring) (mul_le_mul_left two h))
 
 /-- The literal step multiplied by S/a³ has magnitude at least 1/4
 at the already required independent fine floor. -/
@@ -148,12 +140,6 @@ theorem cubic_divided_step_lower (S a Q N l L j T : PTm n)
       ((qmul_associative r (radiusPoint B one) (qsub v qone)).eqSymm.eqTrans
         ((qmul_congr combine (qsub_congr vRead (.eqRefl qone))).eqTrans (scaled_step_value u S Q A hQ hA).eqSymm))
   exact lower_congr rateRead (.eqRefl _) (.eqRefl _) low
-
-private theorem reciprocal_radius_lower (D : PTm n) (hD : Γ ⊢[PRAAx] le one D) :
-    Γ ⊢[PRAAx] lower (radiusPoint one D) one D := by
-  apply lower_from_representation _ _ _ _ _ hD hD (radius_represents one D hD)
-  exact le_congr (.eqRefl _) (congrMul (.eqRefl _) (radius_numerator_norm one).eqSymm)
-    (le_congr (.eqRefl _) (by ipra_ring) (le_refl _))
 
 /-- Clearing the coarse rate at S/a³ puts its cubic power on both
 exact natural moment columns. -/
@@ -225,7 +211,7 @@ theorem moment_directions_of_cubic_step (p m U V S A K u Q c E C H B : PTm n)
   have floor : Γ ⊢[PRAAx] lower t one R := power_lower _ (two*two) K h4 low
   have scaledFloor : Γ ⊢[PRAAx] lower w one (R*D) :=
     lower_congr (.eqRefl _) (one_mul one) (.eqRefl _)
-      (product_lower t (radiusPoint one D) one R one D hR hD floor (reciprocal_radius_lower D hD))
+      (product_lower t (radiusPoint one D) one R one D hR hD floor (radius_lower_of_pos (le_refl one) hD))
   have close := distance_congr (cubic_weight_readback p m U V S A K r hV hS hA)
     (.eqRefl _) (.eqRefl _) (.eqRefl _) near
   ipra_rcases moment_directions_of_scaled_comparison (X*p) (X*m) w c E Q C H (R*D) (X*B)

@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRadiusLowerBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderTaylorMeanRows
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderRealMeanName
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderCenteredName
@@ -14,13 +15,12 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianDominantPairAlgebra (radiusNumerator radius_numerator_norm radius_represents)
 open GaussianExponentialReference (dyadic_rescale)
 open GaussianNamedDifference (difference_distance)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_triangle_same)
 open GaussianRationalFiniteSum (sum)
-open GaussianRationalLowerBounds (lower_from_representation inverse_bound)
-open GaussianRationalMetric (bounded distanceBounded qsub)
+open GaussianRationalLowerBounds (inverse_totient_bound)
+open GaussianRationalMetric (distanceBounded qsub)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalPowerDifference (distance_refl_zero)
 open GaussianRationalQuotientPerturbation (quotient)
@@ -108,14 +108,6 @@ private theorem compared_rows (r t k u q d J b g : PTm n)
           (le_trans (le_trans (le_add_left _ _) (le_add_right _ _)) ht)))))
   · ipra_ring
 
-private theorem totient_inverse_bound (q : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
-    Γ ⊢[PRAAx] bounded (reciprocal (naturalPoint (phi q))) one one :=
-  have hphi := Common.one_le_of_pos (LeanProofs.IPRA.AnalyticNumberTheory.Order.phi_pos (Common.pos_of_one_le hq))
-  inverse_bound _ one one (le_refl _) (le_refl _)
-    (lower_from_representation _ (radiusNumerator (phi q)) one one one (le_refl _) (le_refl _)
-      (radius_represents _ one (le_refl _))
-      (le_congr (by ipra_ring) ((radius_numerator_norm _).eqSymm.eqTrans (by ipra_ring)) (Common.mul_le_mul hphi hphi)))
-
 /-- The entire original Taylor evaluator fold at one physical argument. -/
 def observation (k u q d J b g : PTm n) : PTm n :=
   quotient (qsub (sum rowBody (succ (count q)) (parameters k u q d J b g)) qone) (naturalPoint (phi q))
@@ -134,7 +126,7 @@ theorem observation_against_progression (r t k u q d J b g : PTm n)
     (distance_congr (qmul_commutative (reciprocal (naturalPoint (phi q))) _)
       (qmul_commutative (reciprocal (naturalPoint (phi q))) _) (by ipra_ring : Γ ⊢[PRAAx] one*(N*two+zero) ≐ two*N)
       (.eqRefl _)
-      (distance_mul_left_one hU (totient_inverse_bound q hq)
+      (distance_mul_left_one hU (inverse_totient_bound hq)
         (difference_distance _ _ qone qone (N*two) zero _ hU
           (sum_distance _ _ N _ _ two _ hU (compared_rows r t k u q d J b g hq hd ho hc hb hg h3 ht hk))
           (distance_refl_zero qone _ hU))))

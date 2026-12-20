@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRadiusLowerBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderRationalChargeAlignment
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderRationalSuffixFactors
 import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
@@ -15,7 +16,7 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Analysis.Products (fact)
 open CenteredGeometricPrimeMoment (harmonicSlope)
 open GaussianDominantPairAlgebra
-  (radiusPoint radius_bounded radius_congr radius_multiply radius_numerator_norm radius_power radius_represents)
+  (radiusPoint radius_bounded radius_congr radius_multiply radius_power)
 open GaussianEulerIncompleteFactorialDenominator (radius_add_same radius_rescale)
 open GaussianNameArithmetic (product_distance sum_distance)
 open GaussianNameReciprocal (reciprocal_congr)
@@ -24,7 +25,7 @@ open GaussianRationalCoefficientScaling (qmul_add)
 open GaussianRationalFiniteGeometric (geometricSum finite)
 open GaussianRationalHorner (ofGaussian_canonical qadd qmul)
 open GaussianRationalInvertibleNorm (qmul_roundtrip)
-open GaussianRationalLowerBounds (lower lower_congr lower_from_representation)
+open GaussianRationalLowerBounds (lower lower_congr radius_lower_one)
 open GaussianRationalMetric (bounded distanceBounded qsub qsub_canonical)
 open GaussianRationalQuotientPerturbation (quotient quotient_distance)
 open GaussianRationalReciprocal (bound_congr bounded_product_one_right power qone)
@@ -46,12 +47,6 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 private theorem unit_radius (P D : PTm n) (hD : Γ ⊢[PRAAx] le one D) (hle : Γ ⊢[PRAAx] le P D) :
     Γ ⊢[PRAAx] bounded (radiusPoint P D) one one := by
   ipra_radius_mono radius_bounded P D hD
-
-private theorem unit_floor (P D : PTm n) (hD : Γ ⊢[PRAAx] le one D) (hle : Γ ⊢[PRAAx] le D P) :
-    Γ ⊢[PRAAx] lower (radiusPoint P D) one one :=
-  lower_from_representation _ _ D one one hD (le_refl one) (radius_represents P D hD)
-    (le_congr (by ipra_ring) ((congrMul (.eqRefl _) (radius_numerator_norm P)).eqTrans (by ipra_ring)).eqSymm
-      (Common.mul_le_mul hle hle))
 
 private theorem coarse_gap_radius (S U V : PTm n) (hV : Γ ⊢[PRAAx] le one V) (huv : Γ ⊢[PRAAx] le U V) :
     Γ ⊢[PRAAx] coarseGap S (radiusPoint U V) ≐ radiusPoint (succ S*monus V U) V :=
@@ -195,9 +190,9 @@ theorem negative_rate_against_physical (S U V X Y A m Q C E F : PTm n)
   have Dread : Γ ⊢[PRAAx] D ≐ radiusPoint (succ S*G) (V*Y) :=
     (qmul_congr (.eqRefl _) (qsub_congr (.eqRefl qone) (radius_multiply U V X Y hV hY))).eqTrans
       (coarse_gap_radius S (U*X) (V*Y) hVY (Common.mul_le_mul (le_of_lt huv) hxy))
-  have loD : Γ ⊢[PRAAx] lower D one one := lower_congr Dread.eqSymm (.eqRefl _) (.eqRefl _) (unit_floor _ _ hVY hgapD)
+  have loD : Γ ⊢[PRAAx] lower D one one := lower_congr Dread.eqSymm (.eqRefl _) (.eqRefl _) (radius_lower_one hVY hgapD)
   have hR : Γ ⊢[PRAAx] le Q (m+A*Q) := le_trans hm (le_add_right _ _)
-  have loR : Γ ⊢[PRAAx] lower R one one := unit_floor _ _ hQ hR
+  have loR : Γ ⊢[PRAAx] lower R one one := radius_lower_one hQ hR
   have near := quotient_distance left right D R E (E+(F+A*(E+C))) one one C S
     (le_refl one) (le_refl one) hS loD loR cap nearZ nearD
   ipra_dist_congr near with

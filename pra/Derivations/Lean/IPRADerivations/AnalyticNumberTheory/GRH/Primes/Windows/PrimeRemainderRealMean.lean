@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRadiusLowerBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderRealMeanRows
 import IPRADerivations.Analysis.Integration.RiemannSums.GaussianRationalRiemannRefinement
 
@@ -14,13 +15,12 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open GaussianCoefficientNameBounds (unit unit_positive subst_unit)
-open GaussianDominantPairAlgebra (radiusNumerator radius_numerator_norm radius_represents)
 open GaussianExponentialReference (dyadic_rescale)
 open GaussianNamedDifference (difference_distance)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalFiniteSum (sum)
-open GaussianRationalLowerBounds (lower lower_from_representation inverse_bound)
-open GaussianRationalMetric (bounded distanceBounded qsub)
+open GaussianRationalLowerBounds (inverse_totient_bound)
+open GaussianRationalMetric (distanceBounded qsub)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalPowerDifference (distance_refl_zero)
 open GaussianRationalQuotientPerturbation (quotient)
@@ -103,19 +103,6 @@ private theorem compared_rows (p s t u v q d J b g : PTm n)
     (by ipra_ring : Δ ⊢[PRAAx] num 4+num 4 ≐ num 8) (.eqRefl _) diff
   simpa [Δ,H,i,sh,Syn.shift,subst_parameters,subst_unit,PTm.subst_num,PTm.subst_succ] using r
 
-private theorem totient_inverse_bound (q : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
-    Γ ⊢[PRAAx] bounded (reciprocal (naturalPoint (phi q))) one one := by
-  let P := phi q
-  let V := naturalPoint P
-  have hphi : Γ ⊢[PRAAx] le one P := Common.one_le_of_pos
-    (LeanProofs.IPRA.AnalyticNumberTheory.Order.phi_pos (Common.pos_of_one_le hq))
-  have floor : Γ ⊢[PRAAx] lower V one one :=
-    lower_from_representation V (radiusNumerator P) one one one (le_refl _) (le_refl _)
-      (radius_represents P one (le_refl _))
-      (le_congr (by ipra_ring) ((radius_numerator_norm P).eqSymm.eqTrans (by ipra_ring))
-        (Common.mul_le_mul hphi hphi))
-  exact inverse_bound V one one (le_refl _) (le_refl _) floor
-
 /-- The original subtraction of one is inside the numerator, and the
 whole augmented character sum is divided by the original φ(q). -/
 def observation (s u q d J b g : PTm n) : PTm n :=
@@ -144,7 +131,7 @@ theorem observations_at_precision (r s t u v q d J b g : PTm n)
   have rows := compared_rows p s t u v q d J b g hq hd ho hc hb hg h3 near hs ht hu hv
   have joined : Γ ⊢[PRAAx] distanceBounded P Q (N*num 8) H := sum_distance rowBody rowBody N _ _ _ H hH rows
   have delta := difference_distance P Q qone qone (N*num 8) zero H hH joined (distance_refl_zero qone H hH)
-  have scaled := distance_mul_left_one hH (totient_inverse_bound q hq) delta
+  have scaled := distance_mul_left_one hH (inverse_totient_bound hq) delta
   have cmp : Γ ⊢[PRAAx] distanceBounded (observation s u q d J b g)
       (observation t v q d J b g) (num 8*N) H :=
     distance_congr (qmul_commutative (reciprocal V) (qsub P qone))

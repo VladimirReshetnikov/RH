@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRadiusLowerBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.SignedGammaPhysicalModelRows
 import IPRADerivations.Core.BinderTactics
 
@@ -15,12 +16,12 @@ open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open ComplexLogarithmRemainder (eval_re_code eval_im_code scale)
-open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_numerator_norm radius_represents)
+open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_represents)
 open GaussianPolynomialForwardDifferenceGrid (point sample_lookup samples)
 open GaussianPolynomialForwardDifferenceGridError (row_at rowBound)
 open GaussianRationalDistanceOrder (distance_congr distance_triangle_same)
 open GaussianRationalHorner (canonical_unique evaluate ofGaussian_canonical qmul qzero represents_congr)
-open GaussianRationalLowerBounds (lower lower_from_representation)
+open GaussianRationalLowerBounds (lower radius_lower_of_pos)
 open GaussianRationalMetric (bounded distanceBounded qsub)
 open GaussianRationalNaturalScale (natScale_canonical natScale_represents natScale)
 open GaussianRationalQuotientPerturbation (quotient)
@@ -114,14 +115,6 @@ theorem literal_rows_against_chart (grid : Grid) (H : PTm 1) (fpos fneg f : PTm 
   exact distance_triangle_same _ _ _ _ _ _ (pw_one_le hQ N) orig
     (distance_congr mdl.eqSymm atChart.eqSymm (.eqRefl _) (.eqRefl _) cmp)
 
-private theorem fine_step_lower (Q : PTm n) (hQ : Γ ⊢[PRAAx] le one Q) :
-    Γ ⊢[PRAAx] GaussianNameReciprocal.lower (radiusPoint one Q) Q := by
-  have raw : Γ ⊢[PRAAx] lower (radiusPoint one Q) one Q :=
-    lower_from_representation _ _ Q one Q hQ hQ (radius_represents one Q hQ)
-      (le_congr (by ipra_ring)
-        (congrMul (.eqRefl _) (radius_numerator_norm one).eqSymm) (le_refl (Q*Q*(one*one))))
-  exact raw
-
 /-- The paid physical comparisons yield the original signed
 gamma moment against the top coefficient at every encoded order. -/
 theorem signed_moment_against_physical_chart (grid : Grid) (H : PTm 1) (fpos fneg f : PTm 2)
@@ -152,7 +145,7 @@ theorem signed_moment_against_physical_chart (grid : Grid) (H : PTm 1) (fpos fne
         momentError N K L (amplitudeCap grid H x Uneg) A+pw two K*(E+F)) Q := by
   intro x g N K Upos Uneg R
   exact signed_against_single_chart grid H fpos fneg p C (radiusPoint one Q) Q L Upos Uneg A D (E+F)
-    hQ hD hu hd (fine_step_lower Q hQ) hstep hsmall hL
+    hQ hD hu hd (radius_lower_of_pos (le_refl one) hQ) hstep hsmall hL
     (source_bound_from_sum fpos N x) (source_bound_from_sum fneg N x) hC
     (literal_rows_against_chart grid H fpos fneg f p y W C Q E F hQ literal model chart)
 

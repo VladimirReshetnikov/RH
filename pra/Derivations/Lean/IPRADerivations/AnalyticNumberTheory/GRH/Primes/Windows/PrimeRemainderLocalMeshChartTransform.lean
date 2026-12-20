@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRadiusLowerBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderLocalMeshOperands
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderCenteredTransform
 
@@ -13,14 +14,12 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open CountedDiskPrincipalPoleCollar (polePoint)
 open GaussianCoefficientNameBounds (unit)
-open GaussianDominantPairAlgebra
-  (radiusPoint radiusNumerator radius_congr radius_one radius_numerator_norm radius_represents)
-open GaussianEulerIncompleteFactorialDenominator (radius_add_same radius_rescale)
+open GaussianEulerIncompleteFactorialDenominator (radius_add_same)
 open GaussianNamedDifference (difference_distance)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalHorner (evaluate positive_product qadd qmul)
 open GaussianRationalInvertibleNorm (qmul_roundtrip)
-open GaussianRationalLowerBounds (inverse_bound lower lower_congr lower_from_representation
+open GaussianRationalLowerBounds (inverse_bound lower lower_congr radius_lower_one
   product_lower reciprocal_identity_of_lower)
 open GaussianRationalMetric (distanceBounded qsub)
 open GaussianRationalPowerAlgebra (qmul_commutative qmul_shuffle)
@@ -28,6 +27,7 @@ open GaussianRationalQuotientPerturbation (quotient)
 open GaussianRationalReciprocal (qone reciprocal reciprocal_canonical)
 open GaussianRationalRoundedPower (distance_mul_left_one)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qsub_congr)
+open GaussianRationalTravelScaling (diagonal_point)
 open GaussianReciprocalHorner (qmul_associative qmul_one_right)
 open PrimeRemainderCenteredTransform (transform)
 open PrimeRemainderLocalMeshOperands
@@ -45,19 +45,10 @@ theorem fine_shift_lower (a g S j : PTm n)
     Γ ⊢[PRAAx] lower (qadd qone (physicalPoint a g S j)) one one := by
   let b := meshBase a S
   let u := meshIncrement a g S j
-  let w := b+u
   have hb := mesh_base_positive a S ha hS
-  have oneAt : Γ ⊢[PRAAx] radiusPoint b b ≐ qone :=
-    (radius_congr (one_mul b).eqSymm (one_mul b).eqSymm).eqTrans
-      ((radius_rescale one one b (le_refl _) hb).eqTrans radius_one)
-  have point : Γ ⊢[PRAAx] qadd qone (physicalPoint a g S j) ≐ radiusPoint w b :=
-    (qadd_congr oneAt.eqSymm (physical_point_at_ratio a g S j ha hS)).eqTrans (radius_add_same b u b hb)
-  have hw : Γ ⊢[PRAAx] le b w := le_add_right b u
-  have squares := LeanProofs.IPRA.AnalyticNumberTheory.PhiLower.le_mul_mono hw hw
-  have lowerPoint := lower_from_representation (radiusPoint w b) (radiusNumerator w) b one one
-    hb (le_refl _) (radius_represents w b hb)
-    (le_congr (by ipra_ring) ((radius_numerator_norm w).eqSymm.eqTrans (by ipra_ring)) squares)
-  exact lower_congr point.eqSymm (.eqRefl _) (.eqRefl _) lowerPoint
+  have point := (qadd_congr (diagonal_point b hb).eqSymm (physical_point_at_ratio a g S j ha hS)).eqTrans
+    (radius_add_same b u b hb)
+  exact lower_congr point.eqSymm (.eqRefl _) (.eqRefl _) (radius_lower_one hb (le_add_right b u))
 
 private theorem quotient_product (p f q U V : PTm n)
     (hU : Γ ⊢[PRAAx] le one U) (hV : Γ ⊢[PRAAx] le one V)

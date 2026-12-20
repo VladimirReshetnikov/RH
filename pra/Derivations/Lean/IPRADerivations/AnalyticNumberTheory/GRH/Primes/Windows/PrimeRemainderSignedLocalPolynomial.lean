@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRadiusLowerBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderOriginalLocalReadback
 import IPRADerivations.Analysis.Polynomials.Representation.GaussianRationalPolynomialBuffers
 import IPRADerivations.Analysis.Polynomials.Coefficients.GaussianRationalCoefficientScaling
@@ -14,13 +15,13 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderSignedLocalPoly
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_congr radius_numerator_norm radius_represents)
+open GaussianDominantPairAlgebra (radiusPoint radius_congr)
 open GaussianEulerIncompleteFactorialDenominator (radius_add_same radius_rescale)
 open GaussianFastValueCut (distance_difference_same)
 open GaussianRationalCoefficientScaling (scaled scaled_length evaluation_linearity)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalHorner (evaluate positive_product qmul)
-open GaussianRationalLowerBounds (lower lower_congr lower_from_representation reciprocal_identity_of_lower)
+open GaussianRationalLowerBounds (lower lower_congr radius_lower_of_cross reciprocal_identity_of_lower)
 open GaussianRationalMatrixFiniteSums (minusOne negative_as_minusOne)
 open GaussianRationalMetric (distanceBounded qsub qsub_canonical)
 open GaussianRationalPolynomialBuffers (added added_length added_evaluation)
@@ -128,12 +129,8 @@ theorem physical_point_lower (a g S j : PTm n)
       (radius_add_same (g*S) (j*M) F hF)
   have order : Γ ⊢[PRAAx] le S W :=
     le_trans (le_congr (one_mul S) (.eqRefl _) (mul_le_mul_right S hg)) (le_add_right _ _)
-  have squares := LeanProofs.IPRA.AnalyticNumberTheory.PhiLower.le_mul_mono order order
-  have paid := LeanProofs.IPRA.AnalyticNumberTheory.PhiLower.le_mul_mono (le_refl (M*M)) squares
-  have h := lower_from_representation z (radiusNumerator W) F one M hF hM (radius_represents W F hF)
-    (le_congr (by unfold F; ipra_ring)
-      (congrMul (.eqRefl (M*M)) (radius_numerator_norm W).eqSymm) paid)
-  exact lower_congr e.eqSymm (.eqRefl _) (.eqRefl _) h
+  exact lower_congr e.eqSymm (.eqRefl _) (.eqRefl _)
+    (radius_lower_of_cross hF hM (le_congr (one_mul F).eqSymm (.eqRefl _) (mul_le_mul_left M order)))
 
 /-- The normalized exact canceled observation of the principal and
 twisted retained charts is approximated at every paid independent fine

@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRadiusLowerBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderRetainedLocalRows
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderTwistValidity
 
@@ -14,14 +15,14 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_decode)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_numerator_norm radius_represents)
+open GaussianDominantPairAlgebra (radiusPoint)
 open GaussianFastValueCut (distance_difference_same)
 open GaussianNameArithmetic (sum_distance)
 open GaussianPolynomialDeterminantTerms (one_mul_canonical)
 open GaussianRationalCoefficientScaling (scaled scaled_length evaluation_linearity)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalHorner (evaluate qadd qmul)
-open GaussianRationalLowerBounds (lower_from_representation reciprocal_identity_of_lower inverse_bound)
+open GaussianRationalLowerBounds (inverse_totient_bound reciprocal_identity_of_lower)
 open GaussianRationalMatrixFiniteSums (minusOne negative_as_minusOne)
 open GaussianRationalMetric (bounded distanceBounded qsub)
 open GaussianRationalPolynomialBuffers (added added_length added_evaluation)
@@ -119,16 +120,8 @@ theorem normalized_polynomial_length (q d J L sBase sTwist a g K : PTm n) :
   (scaled_length _ _).eqTrans (added_length _ _ _)
 
 theorem mean_factor_bound (q : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
-    Γ ⊢[PRAAx] bounded (meanFactor q) one one := by
-  let P := phi q
-  let V := naturalPoint P
-  have hphi : Γ ⊢[PRAAx] le one P := Common.one_le_of_pos
-    (LeanProofs.IPRA.AnalyticNumberTheory.Order.phi_pos (Common.pos_of_one_le hq))
-  have floor := lower_from_representation V (radiusNumerator P) one one one (le_refl one) (le_refl one)
-    (radius_represents P one (le_refl one))
-    (le_congr (by ipra_ring) ((radius_numerator_norm P).eqSymm.eqTrans (by ipra_ring))
-      (Common.mul_le_mul hphi hphi))
-  exact inverse_bound V one one (le_refl one) (le_refl one) floor
+    Γ ⊢[PRAAx] bounded (meanFactor q) one one :=
+  inverse_totient_bound hq
 
 private theorem principal_value_against (q J L a g S j T K : PTm n)
     (hq : Γ ⊢[PRAAx] le one q) (hL : Γ ⊢[PRAAx] le (num 8) L)

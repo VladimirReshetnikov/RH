@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRadiusLowerBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderEulerMeanRows
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderCenteredName
 
@@ -12,14 +13,14 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderEulerPoleCharge
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
-open GaussianDominantPairAlgebra (radiusPoint radius_numerator_norm radius_represents)
+open GaussianDominantPairAlgebra (radiusPoint)
 open GaussianEulerBetaPrimitivePascal (right_product_difference)
 open GaussianEulerIncompleteFactorialDenominator (radius_add_same)
 open GaussianNamedDifference (difference_distance)
 open GaussianRationalCoefficientScaling (qmul_add)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalHorner (ofGaussian_canonical qadd qmul)
-open GaussianRationalLowerBounds (lower lower_congr lower_from_representation reciprocal_identity_of_lower)
+open GaussianRationalLowerBounds (lower lower_congr radius_lower_one reciprocal_identity_of_lower)
 open GaussianRationalMetric (distanceBounded qsub)
 open GaussianRationalPowerAlgebra (swap_last)
 open GaussianRationalPowerDifference (distance_refl_zero)
@@ -39,17 +40,9 @@ def poleCharge (q b g : PTm n) : PTm n :=
   quotient (radiusPoint b g) (naturalPoint (phi q))
 
 private theorem real_shift_floor (b g : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
-    Γ ⊢[PRAAx] lower (qadd qone (radiusPoint g b)) one one := by
-  let u := qadd qone (radiusPoint g b)
-  have repr : Γ ⊢[PRAAx] u ≐ radiusPoint (b+g) b :=
-    (qadd_congr (diagonal_point b hb).eqSymm (.eqRefl _)).eqTrans (radius_add_same b g b hb)
-  have h : Γ ⊢[PRAAx] le (b*b) ((b+g)*(b+g)) :=
-    Common.mul_le_mul (le_add_right b g) (le_add_right b g)
-  exact lower_congr repr.eqSymm (.eqRefl _) (.eqRefl _)
-    (lower_from_representation _ _ _ _ _ hb (le_refl _) (radius_represents (b+g) b hb)
-      (le_congr (by ipra_ring : Γ ⊢[PRAAx] b*b ≐ one*one*(b*b))
-        (((congrMul (one_mul one) (.eqRefl _)).eqTrans (one_mul _)).eqTrans
-          (radius_numerator_norm (b+g))).eqSymm h))
+    Γ ⊢[PRAAx] lower (qadd qone (radiusPoint g b)) one one :=
+  lower_congr ((qadd_congr (diagonal_point b hb).eqSymm (.eqRefl _)).eqTrans
+    (radius_add_same b g b hb)).eqSymm (.eqRefl _) (.eqRefl _) (radius_lower_one hb (le_add_right b g))
 
 /-- Dividing the combined pole-and-one charge by 1+t leaves the
 original reciprocal rate, with the totient normalization unchanged. -/

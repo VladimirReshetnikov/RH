@@ -2,7 +2,7 @@ import IPRADerivations.Analysis.Barnes.CanonicalProducts.FiniteProducts.Gaussian
 import IPRADerivations.Analysis.Barnes.Taylor.RelativeExpansions.HigherOrders.GaussianBarnesCanonicalHigherRows
 import IPRADerivations.Analysis.Beta.EulerProducts.GaussianEulerBetaProductPascal
 import IPRADerivations.Analysis.Exponential.PositiveAxis.FiniteEstimates.GaussianPositiveExponentialTermBound
-import IPRADerivations.Analysis.RationalArithmetic.Directions.GaussianRationalTravelScaling
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRadiusLowerBounds
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianScalarColumnSelection
 
 /-!
@@ -22,15 +22,15 @@ open_ipra
 open ComplexLogarithmRemainder (code)
 open GaussianBarnesCanonicalFactor (base)
 open GaussianBarnesCanonicalHigherRows (derivative)
-open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_congr radius_represents radius_numerator_norm
+open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_congr radius_represents
   radius_multiply radius_power radius_bounded)
 open GaussianEulerIncompleteFactorialDenominator (radius_rescale)
 open GaussianPositiveRealArithmetic (positive)
 open GaussianRationalHorner (canonical canonical_unique ofGaussian_canonical positive_product qadd_canonical
   qmul qmul_canonical represents_congr)
-open GaussianRationalLowerBounds (lower lower_from_representation)
+open GaussianRationalLowerBounds (lower radius_lower_of_pos reciprocal_radius)
 open GaussianRationalMetric (bounded qnegative)
-open GaussianRationalReciprocal (power power_succ reciprocal reciprocal_canonical reciprocal_identity)
+open GaussianRationalReciprocal (power power_succ reciprocal reciprocal_canonical)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRootAlgebra (equal equal_of_values)
 open LeanProofs.IPRA.Analysis.Products (fact)
@@ -92,20 +92,6 @@ theorem base_at (A B i : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
     (represents_congr (.eqRefl _) same (.eqRefl _) (GaussianBarnesCanonicalBase.base_represents _ _ _ hB (zero_lt_succ i)))
     (radius_represents c d hd)
 
-private theorem radius_floor (a b : PTm n) (ha : Γ ⊢[PRAAx] le one a) (hb : Γ ⊢[PRAAx] le one b) :
-    Γ ⊢[PRAAx] lower (radiusPoint a b) one b := by
-  apply lower_from_representation _ _ _ _ _ hb hb (radius_represents a b hb)
-  exact le_congr (mul_comm (b*b) (one*one)) (congrMul (.eqRefl (b*b)) (radius_numerator_norm a).eqSymm)
-    (LeanProofs.IPRA.Common.mul_le_mul (le_refl (b*b)) (LeanProofs.IPRA.Common.mul_le_mul ha ha))
-
-private theorem reciprocal_radius (a b : PTm n) (ha : Γ ⊢[PRAAx] le one a) (hb : Γ ⊢[PRAAx] le one b) :
-    Γ ⊢[PRAAx] reciprocal (radiusPoint a b) ≐ radiusPoint b a := by
-  have nonzero := GaussianNameReciprocal.lower_norm_positive (radiusPoint a b) b hb (radius_floor a b ha hb)
-  exact GaussianEulerBetaProductPascal.inverse_unique _ _ _
-    (reciprocal_canonical _) (ofGaussian_canonical _ _ ha)
-    (reciprocal_identity _ nonzero)
-    ((GaussianRationalPowerAlgebra.qmul_commutative _ _).eqTrans (GaussianRationalTravelScaling.inverse_radius a b ha hb))
-
 private theorem signed_cube (q : PTm n) (hq : Γ ⊢[PRAAx] canonical q) :
     Γ ⊢[PRAAx] qnegative (power (qnegative q) (succ two)) ≐ power q (succ two) := by
   let t := qmul q q
@@ -141,7 +127,7 @@ theorem derivative_at (A B i : PTm n) (hA : Γ ⊢[PRAAx] le one A) (hB : Γ ⊢
   have hv : Γ ⊢[PRAAx] q ≐ radiusPoint d c := by
     have move : Γ ⊢[PRAAx] q ≐ reciprocal (radiusPoint c d) :=
       GaussianNameReciprocal.reciprocal_congr (base_at A B i hB)
-    exact move.eqTrans (reciprocal_radius c d hc hd)
+    exact move.eqTrans (reciprocal_radius hc hd)
   have cube : Γ ⊢[PRAAx] qnegative (power (qnegative q) (succ two)) ≐ radiusPoint (pw d (succ two)) Y :=
     (signed_cube q (reciprocal_canonical _)).eqTrans
       ((congrAp2 GaussianRationalReciprocal.powerF (.eqRefl _) hv).eqTrans (radius_power d c (succ two) hc))
@@ -165,7 +151,7 @@ theorem positive_floor (A B i : PTm n) (hA : Γ ⊢[PRAAx] le one A) (hB : Γ �
   have hP : Γ ⊢[PRAAx] le one (numerator B i) :=
     positive_product _ _ (positive_product _ _ (le_succ_self one) (zero_lt_succ i))
       (GaussianFactorBudget.power_positive _ _ hB)
-  exact .andI (GaussianPositiveExponentialTermBound.actual_positive_fraction _ _ hD) (radius_floor _ _ hP hD)
+  exact .andI (GaussianPositiveExponentialTermBound.actual_positive_fraction _ _ hD) (radius_lower_of_pos hP hD)
 
 theorem square_bound (A B i : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hBA : Γ ⊢[PRAAx] le B A) :
     let c := shiftedNumerator A B i

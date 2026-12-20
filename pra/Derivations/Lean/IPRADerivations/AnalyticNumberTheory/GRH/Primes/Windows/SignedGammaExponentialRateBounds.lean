@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRadiusLowerBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.SignedGammaExponentialRateStep
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.CenteredGeometricPrimeMoment
 import IPRADerivations.Analysis.Gamma.EulerProducts.GammaEulerMesh
@@ -19,11 +20,10 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SignedGammaExponentialRateBou
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
-open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_numerator_norm radius_represents)
+open GaussianDominantPairAlgebra (radiusPoint)
 open GaussianRationalDistanceOrder (distance_symmetric)
 open GaussianRationalHorner (qmul)
-open GaussianRationalLowerBounds (lower lower_congr lower_from_representation product_lower reciprocal_identity_of_lower)
+open GaussianRationalLowerBounds (lower lower_congr negative_radius_lower_of_cross product_lower reciprocal_identity_of_lower)
 open GaussianRationalMetric (bounded distanceBounded qnegative qsub qsub_canonical)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalQuotientPerturbation (quotient)
@@ -37,16 +37,8 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 private theorem negative_slope_lower (A F L : PTm n)
     (hF : Γ ⊢[PRAAx] le one F) (hL : Γ ⊢[PRAAx] le one L) (hRate : Γ ⊢[PRAAx] le F (A*L)) :
     Γ ⊢[PRAAx] lower (qnegative (radiusPoint A F)) two (two*L) := by
-  let D := two * L
-  let w := radiusPoint A F
-  have hD : Γ ⊢[PRAAx] le one D := by ipra_pos
-  have rate : Γ ⊢[PRAAx] le (two * F) (A * D) := by ipra_le! with [hRate] using [D]
-  have sq : Γ ⊢[PRAAx] le (two * two * (F * F))
-      (D * D * ComplexLogarithmRemainder.normSq (radiusNumerator A)) := by
-    ipra_rw [radius_numerator_norm A]
-    ipra_le! with [le_mul_mono rate rate]
-  exact RationalArgmin.rationalLE_congr (.eqRefl _) (GaussianRationalRelativeTwoTerm.norm_negative w).eqSymm
-    (lower_from_representation w (radiusNumerator A) F two D hF hD (radius_represents A F hF) sq)
+  have hD : Γ ⊢[PRAAx] le one (two*L) := by ipra_pos
+  exact negative_radius_lower_of_cross hF hD (by ipra_le! with [hRate])
 
 /-- Pay the rate-step comparison with one physical clock and get both
 apartness requirements and the uniform quotient cap for the moment

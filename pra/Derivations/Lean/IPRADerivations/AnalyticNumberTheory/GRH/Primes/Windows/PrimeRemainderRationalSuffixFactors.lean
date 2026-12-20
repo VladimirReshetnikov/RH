@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRadiusLowerBounds
 import IPRADerivations.Analysis.Geometry.GeometricBounds.GaussianRationalFiniteGeometric
 import IPRADerivations.Analysis.Euler.Integration.Incomplete.IntegerValues.GaussianEulerIncompleteFactorialDenominator
 import IPRADerivations.Analysis.RationalArithmetic.Directions.GaussianRationalTravelScaling
@@ -15,14 +16,14 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderRationalSuffixF
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_bounded radius_congr radius_multiply radius_numerator_norm radius_represents)
+open GaussianDominantPairAlgebra (radiusPoint radius_bounded radius_congr radius_multiply)
 open GaussianEulerIncompleteFactorialDenominator (radius_add_same radius_rescale)
 open GaussianFastValueCut (distance_difference_same)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalFiniteGeometric (geometricSum)
 open GaussianRationalHorner (ofGaussian_canonical positive_product qmul qmul_canonical)
 open GaussianRationalInvertibleNorm (qmul_roundtrip)
-open GaussianRationalLowerBounds (lower lower_congr lower_from_representation reciprocal_identity_of_lower)
+open GaussianRationalLowerBounds (lower lower_congr radius_lower_of_cross reciprocal_identity_of_lower)
 open GaussianRationalMetric (bounded distanceBounded qsub)
 open GaussianRationalPowerAlgebra (commute_nested power_add)
 open GaussianRationalPowerDifference (distance_refl_zero)
@@ -155,18 +156,10 @@ private theorem combined_complement_lower (U V X Y B : PTm n)
     (hV : Γ ⊢[PRAAx] le one V) (hY : Γ ⊢[PRAAx] le one Y) (hB : Γ ⊢[PRAAx] le one B)
     (huv : Γ ⊢[PRAAx] le U V) (hxy : Γ ⊢[PRAAx] le X Y)
     (hgap : Γ ⊢[PRAAx] le (V*Y) (B*monus (V*Y) (U*X))) :
-    Γ ⊢[PRAAx] lower (qsub qone (qmul (radiusPoint X Y) (radiusPoint U V))) one B := by
-  let D := V*Y
-  let G := monus D (U*X)
-  have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ hV hY
-  have rad := lower_from_representation (radiusPoint G D) (radiusNumerator G) D one B hD hB
-    (radius_represents G D hD)
-    (le_congr (by ipra_ring)
-      ((by ipra_ring : Γ ⊢[PRAAx] (B*G)*(B*G) ≐ B*B*(G*G)).eqTrans
-        (congrMul (.eqRefl _) (radius_numerator_norm G).eqSymm))
-      (sq_le_sq (show Γ ⊢[PRAAx] le D (B*G) from hgap)))
-  exact lower_congr (combined_complement U V X Y hV hY huv hxy).eqSymm
-    (.eqRefl one) (.eqRefl B) rad
+    Γ ⊢[PRAAx] lower (qsub qone (qmul (radiusPoint X Y) (radiusPoint U V))) one B :=
+  lower_congr (combined_complement U V X Y hV hY huv hxy).eqSymm (.eqRefl one) (.eqRefl B)
+    (radius_lower_of_cross (positive_product _ _ hV hY) hB
+      (le_congr (one_mul _).eqSymm (.eqRefl _) hgap))
 
 /-- The normalized negative factor is the literal rational quotient
 of the two departures from one. -/

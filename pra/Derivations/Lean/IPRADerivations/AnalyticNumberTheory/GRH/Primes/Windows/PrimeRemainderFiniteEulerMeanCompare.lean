@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRadiusLowerBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderFiniteEulerMean
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderEulerMeanRows
 
@@ -13,21 +14,21 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
 open GaussianCoefficientNameBounds (bounded_radius_mono_den)
-open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_bounded radius_multiply radius_numerator_norm radius_represents)
+open GaussianDominantPairAlgebra (radiusPoint radius_bounded radius_multiply)
 open GaussianNameArithmetic (sum_distance)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalFubini (column columnSumBody columnFirst column_first_succ column_first_canonical)
-open GaussianRationalHorner (qmul qadd ofGaussian_canonical)
+open GaussianRationalHorner (qmul qadd)
 open GaussianRationalInvertibleNorm (qmul_roundtrip)
-open GaussianRationalLowerBounds (lower lower_from_representation reciprocal_identity_of_lower)
+open GaussianRationalLowerBounds (reciprocal_radius)
 open GaussianRationalMetric (bounded distanceBounded qsub)
 open GaussianRationalPowerAlgebra (qmul_commutative)
-open GaussianRationalReciprocal (qone reciprocal)
+open GaussianRationalReciprocal (qone)
 open GaussianRationalRiemannRefinement (termsDistance)
 open GaussianRationalRoundedPower (distance_mul_left_one)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalTravelScaling (inverse_radius)
-open GaussianReciprocalHorner (qmul_associative qmul_one_right)
+open GaussianReciprocalHorner (qmul_associative)
 open GeneratedExponentTables (count)
 open PrimeRemainderDirectTwistedFubini (matrix normalized_character_first observedBody parameters)
 open PrimeRemainderDirectTwistedPrefix (activeCutoff directProjection)
@@ -35,7 +36,6 @@ open PrimeRemainderEulerMeanRows (retainedRows finalTwist strictRightEulerMean)
 open PrimeRemainderHarmonicBound (SmoothingData)
 open PrimeRemainderObservedEntryFold (Observation)
 open SignedGammaWindowSelection.Grid (scalarAt)
-open StandardGaussianFiniteFolds (naturalPoint)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -58,21 +58,6 @@ private theorem rescale (C P Z : PTm n) (hC : Γ ⊢[PRAAx] le one C) (hP : Γ �
     (qmul_commutative A B).eqTrans (inverse_radius C one hC (le_refl one))
   exact (qmul_congr factors.eqSymm (.eqRefl _)).eqTrans
     ((qmul_associative F A (qmul B Z)).eqTrans (qmul_congr (.eqRefl _) (qmul_roundtrip A B Z inv hZ)))
-
-private theorem reciprocal_at (P : PTm n) (hP : Γ ⊢[PRAAx] le one P) :
-    Γ ⊢[PRAAx] radiusPoint one P ≐ reciprocal (naturalPoint P) := by
-  let V := naturalPoint P
-  let F := radiusPoint one P
-  have floor : Γ ⊢[PRAAx] lower V one one :=
-    lower_from_representation V (radiusNumerator P) one one one (le_refl _) (le_refl _)
-      (radius_represents P one (le_refl _))
-      (le_congr (by ipra_ring) ((radius_numerator_norm P).eqSymm.eqTrans (by ipra_ring)) (Common.mul_le_mul hP hP))
-  have inv : Γ ⊢[PRAAx] qmul V (reciprocal V) ≐ qone :=
-    reciprocal_identity_of_lower V one one (le_refl _) (le_refl _) floor
-  have unitF : Γ ⊢[PRAAx] qmul F V ≐ qone := inverse_radius P one hP (le_refl one)
-  exact (((qmul_one_right F (ofGaussian_canonical _ _ hP)).eqSymm.eqTrans
-    (qmul_congr (.eqRefl _) inv.eqSymm)).eqTrans (qmul_roundtrip F V (reciprocal V) unitF
-      (GaussianRationalReciprocal.reciprocal_canonical V)))
 
 /-- Fold the original retained columns and the final principal column
 into the same totient-normalized mean as the named analytic expression. -/
@@ -109,7 +94,7 @@ theorem projection_against_named_mean (data : Observation) (smoothing : Smoothin
     (qmul_congr (.eqRefl _) (normalized_character_first data smoothing x p)).eqTrans
       (rescale C P Z hC hP (column_first_canonical m X C v))
   have right : Γ ⊢[PRAAx] qmul (radiusPoint one P) N ≐ strictRightEulerMean s q d b one E :=
-    (qmul_commutative _ _).eqTrans (qmul_congr (.eqRefl _) (reciprocal_at P hP))
+    (qmul_commutative _ _).eqTrans (qmul_congr (.eqRefl _) (reciprocal_radius hP (le_refl one)).eqSymm)
   exact distance_congr left.eqSymm right (one_mul _) (.eqRefl _) scaled
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderFiniteEulerMeanCompare

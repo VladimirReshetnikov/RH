@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRadiusLowerBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderRationalChargeMass
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderRationalRateGap
 
@@ -14,12 +15,12 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Analysis.Products (fact)
 open CenteredGeometricPrimeMoment (harmonicSlope)
 open GaussianDominantPairAlgebra
-  (radiusPoint radius_bounded radius_congr radius_multiply radius_numerator_norm radius_represents)
+  (radiusPoint radius_bounded radius_congr radius_multiply)
 open GaussianEulerIncompleteFactorialDenominator (radius_rescale)
 open GaussianNameReciprocal (inverse_distance reciprocal_congr)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalHorner (positive_product qmul)
-open GaussianRationalLowerBounds (lower lower_congr lower_from_representation)
+open GaussianRationalLowerBounds (lower lower_congr radius_lower_one)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalReciprocal (power qone reciprocal)
 open GaussianRationalRoundedPower (distance_mul_left_one)
@@ -31,12 +32,6 @@ open SignedGammaExponentialRateStep (multiplier)
 open SignedGammaRationalMeshBase (nodeDenominator nodeNumerator node_gap_budget node_ratio)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem unit_floor (U V : PTm n) (hV : Γ ⊢[PRAAx] le one V) (hVU : Γ ⊢[PRAAx] le V U) :
-    Γ ⊢[PRAAx] lower (radiusPoint U V) one one :=
-  lower_from_representation _ _ V one one hV (le_refl one) (radius_represents U V hV)
-    (le_congr (by ipra_ring) ((congrMul (.eqRefl _) (radius_numerator_norm U)).eqTrans (by ipra_ring)).eqSymm
-      (Common.mul_le_mul hVU hVU))
 
 /-- The original fixed mass divided by the current node gap tends to
 1/t after the factor a³ used by the centered transform. -/
@@ -62,8 +57,8 @@ theorem inverse_mass_against_rate (A S U V b m E : PTm n)
       ((radius_multiply (succ S) one G V (le_refl one) hV).eqTrans
         (radius_congr (.eqRefl W) (one_mul V)))
   have loX : Γ ⊢[PRAAx] lower X one one :=
-    lower_congr x.eqSymm (.eqRefl _) (.eqRefl _) (unit_floor W V hV hGap)
-  have loY : Γ ⊢[PRAAx] lower Y one one := unit_floor (A*m) b hb hRate
+    lower_congr x.eqSymm (.eqRefl _) (.eqRefl _) (radius_lower_one hV hGap)
+  have loY : Γ ⊢[PRAAx] lower Y one one := radius_lower_one hb hRate
   have reciprocalNear := inverse_distance X Y one E S (le_refl one) hS loX loY near
   have scaled := distance_mul_left_one hS (radius_bounded A one (le_refl one)) reciprocalNear
   have left : Γ ⊢[PRAAx] qmul Z (reciprocal X) ≐ qmul (radiusPoint A (succ S)) (radiusPoint V G) :=

@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRadiusLowerBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderZerothChargeBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderEulerPoleCharge
 
@@ -15,18 +16,17 @@ open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
 open CenteredGeometricPrimeMoment (harmonicSlope)
 open GaussianCoefficientNameBounds (bounded_radius_mono unit unit_positive)
-open GaussianDominantPairAlgebra (radius_bounded radius_congr radius_multiply radius_numerator_norm radius_represents radiusPoint)
-open GaussianEulerBetaProductPascal (inverse_unique)
+open GaussianDominantPairAlgebra (radius_bounded radius_congr radius_multiply radiusPoint)
 open GaussianEulerIncompleteFactorialDenominator (radius_add_same)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_triangle_same)
-open GaussianRationalHorner (ofGaussian_canonical positive_product qadd qmul)
-open GaussianRationalLowerBounds (lower lower_from_representation reciprocal_identity_of_lower)
+open GaussianRationalHorner (positive_product qadd qmul)
+open GaussianRationalLowerBounds (reciprocal_radius)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalPowerAlgebra (qmul_commutative)
-open GaussianRationalReciprocal (qone reciprocal reciprocal_canonical)
+open GaussianRationalReciprocal (qone reciprocal)
 open GaussianRationalRoundedPower (distance_mul_left multiply_distance_bound)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr)
-open GaussianRationalTravelScaling (diagonal_point inverse_radius)
+open GaussianRationalTravelScaling (diagonal_point)
 open GaussianReciprocalHorner (qmul_associative)
 open PrimeRemainderEulerPoleCharge (poleCharge)
 open PrimeRemainderZerothChargeBounds (harmonic_slope_payment linearMass mass_errors)
@@ -35,20 +35,10 @@ open SignedGammaWindowSelection.Grid (scalarAt)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem radius_lower (m d : PTm n)
-    (hd : Γ ⊢[PRAAx] le one d) (hm : Γ ⊢[PRAAx] le one m) :
-    Γ ⊢[PRAAx] lower (radiusPoint m d) one d := by
-  have sq : Γ ⊢[PRAAx] le one (ComplexLogarithmRemainder.normSq (GaussianDominantPairAlgebra.radiusNumerator m)) :=
-    le_congr (one_mul one) (radius_numerator_norm m).eqSymm (Common.mul_le_mul hm hm)
-  exact lower_from_representation _ _ d one d hd hd (radius_represents m d hd)
-    (le_congr (by ipra_ring) (.eqRefl _) (mul_le_mul_left (d*d) sq))
-
 theorem radius_reciprocal (m d : PTm n)
     (hm : Γ ⊢[PRAAx] le one m) (hd : Γ ⊢[PRAAx] le one d) :
     Γ ⊢[PRAAx] reciprocal (radiusPoint m d) ≐ radiusPoint d m :=
-  inverse_unique _ _ _ (reciprocal_canonical _) (ofGaussian_canonical _ _ hm)
-    (reciprocal_identity_of_lower _ one d (le_refl one) hd (radius_lower m d hd hm))
-    (inverse_radius d m hd hm)
+  reciprocal_radius hm hd
 
 theorem shifted_reciprocal (b : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
     Γ ⊢[PRAAx] reciprocal (qadd qone (radiusPoint one b)) ≐ radiusPoint b (succ b) := by

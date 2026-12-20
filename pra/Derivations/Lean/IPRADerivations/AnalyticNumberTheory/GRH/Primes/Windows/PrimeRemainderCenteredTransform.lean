@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRadiusLowerBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderCenterName
 import IPRADerivations.Analysis.Euler.Integration.Incomplete.IntegerValues.GaussianEulerIncompleteFactorialDenominator
 import IPRADerivations.Analysis.Beta.EulerProducts.GaussianEulerBetaPrimitivePascal
@@ -13,21 +14,21 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderCenteredTransfo
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_numerator_norm radius_represents)
+open GaussianDominantPairAlgebra (radiusPoint)
 open GaussianExponentialReference (dyadic_rescale)
 open GaussianNamedDifference (difference_distance)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalHorner (qadd)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qsub_congr qadd_sub_cancel qmul_zero_left qzero_add reverse_difference)
-open GaussianEulerIncompleteFactorialDenominator (radius_add_same radius_rescale)
-open GaussianRationalLowerBounds (lower lower_congr lower_from_representation inverse_bound)
+open GaussianEulerIncompleteFactorialDenominator (radius_add_same)
+open GaussianRationalLowerBounds (lower lower_congr radius_lower_one radius_lower_of_pos inverse_bound)
 open GaussianRationalMetric (distanceBounded qsub)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalPowerDifference (distance_refl_zero)
 open GaussianRationalQuotientPerturbation (quotient)
-open ComplexLogarithmRemainder (normSq)
 open GaussianRationalReciprocal (qone reciprocal)
 open GaussianRationalRoundedPower (distance_mul_left_one)
+open GaussianRationalTravelScaling (diagonal_point)
 open GaussianRootSchedule (binaryLength binary_length_correct)
 open PrimeRemainderCenterCofinality (centerClock)
 open PrimeRemainderCenterName (source observation_against_name nameF data)
@@ -52,36 +53,15 @@ ipra_subst rate
 ipra_subst transform
 
 private theorem rate_lower (a g : PTm n) (ha : Γ ⊢[PRAAx] le one a)
-    (hg : Γ ⊢[PRAAx] le one g) : Γ ⊢[PRAAx] lower (rateAt a g) one (pw a (num 3)) := by
-  let A := pw a (num 3)
-  have hA : Γ ⊢[PRAAx] le one A := pw_one_le ha (num 3)
-  have norm : Γ ⊢[PRAAx] le one (normSq (radiusNumerator g)) :=
-    le_congr (one_mul one) (radius_numerator_norm g).eqSymm
-      (AnalyticNumberTheory.PhiLower.le_mul_mono hg hg)
-  exact lower_from_representation (rateAt a g) (radiusNumerator g) A one A hA hA
-    (radius_represents g A hA)
-    (le_congr (by ipra_ring) (.eqRefl _)
-      (AnalyticNumberTheory.PhiLower.le_mul_mono (le_refl (A*A)) norm))
+    (hg : Γ ⊢[PRAAx] le one g) : Γ ⊢[PRAAx] lower (rateAt a g) one (pw a (num 3)) :=
+  radius_lower_of_pos hg (pw_one_le ha (num 3))
 
 private theorem unit_shift_lower (a g : PTm n) (ha : Γ ⊢[PRAAx] le one a) :
     Γ ⊢[PRAAx] lower (qadd qone (rateAt a g)) one one := by
-  let A := pw a (num 3)
-  let N := A+g
-  have hA : Γ ⊢[PRAAx] le one A := pw_one_le ha (num 3)
-  have scale : Γ ⊢[PRAAx] radiusPoint A A ≐ qone :=
-    (GaussianDominantPairAlgebra.radius_congr (one_mul A).eqSymm (one_mul A).eqSymm).eqTrans
-      ((radius_rescale one one A (le_refl one) hA).eqTrans GaussianDominantPairAlgebra.radius_one)
-  have shift : Γ ⊢[PRAAx] qadd qone (rateAt a g) ≐ radiusPoint N A :=
-    (qadd_congr scale.eqSymm (.eqRefl _)).eqTrans (radius_add_same A g A hA)
-  have hAN : Γ ⊢[PRAAx] le A N := le_of_eq_add (d := g) (.eqRefl _)
-  have sq : Γ ⊢[PRAAx] le (A*A) (N*N) :=
-    LeanProofs.IPRA.AnalyticNumberTheory.PhiLower.le_mul_mono hAN hAN
-  have near := lower_from_representation (radiusPoint N A) (radiusNumerator N) A one one
-    hA (le_refl one) (radius_represents N A hA) (le_congr
-      (by ipra_ring : Γ ⊢[PRAAx] A*A ≐ one*one*(A*A))
-      ((radius_numerator_norm N).eqSymm.eqTrans
-        (by ipra_ring : Γ ⊢[PRAAx] normSq (radiusNumerator N) ≐ one*one*normSq (radiusNumerator N))) sq)
-  exact lower_congr shift.eqSymm (.eqRefl _) (.eqRefl _) near
+  let b := pw a (num 3)
+  have hb := pw_one_le ha (num 3)
+  exact lower_congr ((qadd_congr (diagonal_point b hb).eqSymm (.eqRefl _)).eqTrans
+    (radius_add_same b g b hb)).eqSymm (.eqRefl _) (.eqRefl _) (radius_lower_one hb (le_add_right b g))
 
 /-- At any positive node of the original cubic mesh, errors in the two independent observations
 are amplified by at most the common denominator (a³). -/
