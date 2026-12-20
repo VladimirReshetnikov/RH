@@ -32,6 +32,48 @@ the valuation of a matrix power with a scalar factor. The
 [local test](Matrices/RationalDeterminantLocalTest.lean) restricts the primes
 where this calculation is needed.
 
+## How matrices are represented
+
+When the row and column counts are arithmetic terms, the entire matrix
+is a single natural number. Its term `A : PTm n` can use `n` free variables.
+The dimensions `M` and `N` are separate terms.
+
+### A matrix is a sequence of rows
+
+A [sequence](../../Foundations/MasterCertificate.lean) pairs its length
+with a stack of its entries in reverse order. For example, write
+`S(a,b) = pairT 2 (pairT b (pairT a 0))`, using numerals for readability.
+Then the matrix with rows `[a,b]` and `[c,d]` has code
+`A = S(S(a,b), S(c,d))`. Indices start at zero. For example,
+`entry A 1` reads the second row and `entry (entry A 1) 0` reads `c`.
+The general [accessor](../Polynomials/Determinants/GaussianPolynomialDeterminantTerms.lean)
+is `cell A i j := entry (entry A i) j`.
+
+Use [`table f M N x`](../Polynomials/Elimination/Vandermonde/GaussianRationalFiberVandermonde.lean)
+to construct an `M × N` matrix. The term `f : PTm 3` has slots for the row,
+column and a parameter. Given iPRA proofs of `i < M` and `j < N`,
+`table_lookup` derives
+
+```lean
+Γ ⊢[PRAAx] cell (table f M N x) i j ≐ Syn.subst ![i,j,x] f
+```
+
+The bounds matter because the decoding functions are total.
+[`same`](Gram/SpreadMatrixEquality.lean) compares entry codes over the
+specified rectangle. [`matEq`](Local/RationalMatrixAlgebra.lean) uses
+`rationalEq` there, so different fraction codes can represent the same value.
+In the same file, `matMul_cell` identifies entry `(i,j)` of
+`matMul A B M N K` with the dot product of row `i` of `A` and column
+`j` of `B` over the shared dimension `N`.
+
+### Square integer matrices of fixed size
+
+When Lean knows the size `k`, [`Core.LinearAlgebra`](../../Core/LinearAlgebra.lean)
+offers `LeanProofs.IPRA.Mat k n := Fin k → Fin k → ZT n`. Each entry is an
+integer term. `Mat.eqFm` forms a conjunction of `k²` entry equalities.
+`Mat.derive` turns an equality of the corresponding Mathlib matrices over
+the ring `Groth (Q Γ)` into an iPRA derivation of that conjunction.
+
 ## Subdirectories
 
 | Subdirectory | Lean files | Focus |
