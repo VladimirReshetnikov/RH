@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueRowMovement
+import IPRADerivations.Algebra.FiniteAlgebra.ResidueRowMovement
 import IPRADerivations.Foundations.RuntimePermutationDeletion
 
 /-!
@@ -12,13 +12,13 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthResidueRowLayout
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr add_lt_left)
+open LeanProofs.IPRA.Foundations.SequenceComposition (add_lt_left)
 open LeanProofs.IPRA.Foundations.RuntimeAdjacentPermutationSwap
-  (tau tau_before tau_left tau_right tau_after tau_congr)
+  (tau_before tau_left tau_right tau_after tau_congr)
 open LeanProofs.IPRA.Foundations.RuntimePermutationDeletion (slot slot_before slot_after)
 open HeckeColengthResidueRowPair (exchangeResidueRows exchange_residue_rows_cell_at)
 open HeckeColengthResidueRowMovement
-  (moveResidueRow subst_moveResidueRow move_residue_row_zero move_residue_row_succ move_residue_row_cells)
+  (moveResidueRow subst_moveResidueRow move_residue_row_zero move_residue_row_succ move_residue_row_cells cell_congr)
 
 set_option autoImplicit false
 set_option maxHeartbeats 550000
@@ -31,11 +31,6 @@ private def rowState (A B i s r c : PTm k) : Fm PTm k :=
       ((le i r ⋏ lt r s) ⟶ cell B r c ≐ cell A (succ r) c))
 
 ipra_subst rowState [subst_cell, subst_le, subst_lt, ConciseIPRA.PTm.subst_succ]
-
-private theorem cell_congr {A B r s : PTm k} (c : PTm k)
-    (h : Γ ⊢[PRAAx] A ≐ B) (hr : Γ ⊢[PRAAx] r ≐ s) :
-    Γ ⊢[PRAAx] cell A r c ≐ cell B s c :=
-  entry_congr (entry_congr h hr) (.eqRefl c)
 
 private theorem advance_rows (A m i t r c : PTm k)
     (hr : Γ ⊢[PRAAx] lt r m) (hc : Γ ⊢[PRAAx] lt c m)
@@ -80,34 +75,14 @@ private theorem advance_rows (A m i t r c : PTm k)
 private theorem moved_rows (A m i N r c : PTm k)
     (hN : Γ ⊢[PRAAx] lt (i+N) m) (hr : Γ ⊢[PRAAx] lt r m) (hc : Γ ⊢[PRAAx] lt c m) :
     Γ ⊢[PRAAx] rowState A (moveResidueRow A m i N) i (i+N) r c := by
-  let A' := Syn.shift A
-  let m' := Syn.shift m
-  let i' := Syn.shift i
-  let N' := Syn.shift N
-  let r' := Syn.shift r
-  let c' := Syn.shift c
-  let t : PTm (k+1) := var 0
-  let I : Fm PTm (k+1) := rowState A' (moveResidueRow A' m' i' t) i' (i'+t) r' c'
-  have atN : Γ ⊢[PRAAx] I.subst (Syn.inst N) := by
-    refine qfIndUpTo N (by exact ⟨trivial, ⟨⟨⟨trivial, trivial⟩, trivial⟩, ⟨⟨trivial, trivial⟩, trivial⟩⟩⟩) ?_ ?_
-    · have start := move_residue_row_zero (Γ := Γ) A m i
-      have base : Γ ⊢[PRAAx] rowState A (moveResidueRow A m i zero) i (i+zero) r c := by
-        refine .andI (cell_congr c start (add_zero i)) (.andI (.impI (cell_congr c start.wk (.eqRefl r))) (.impI ?_))
-        have h : (le i r ⋏ lt r (i+zero)) :: Γ ⊢[PRAAx] le i r ⋏ lt r (i+zero) := Prf.hyp0
-        exact le_lt_absurd _ h.andE₁ (lt_congr (.eqRefl r) (add_zero i) h.andE₂)
-      simpa only [I, A', m', i', r', c', t, subst_rowState, subst_moveResidueRow, PTm.subst_add,
-        Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using base
-    · refine .impI ?_
-      let Δ := lt t N' :: I :: Γ.map Fm.shift
-      have bound : Δ ⊢[PRAAx] lt (i'+N') m' := by
-        simpa only [Δ, i', N', m', Syn.shift, PTm.subst_add] using (Order.shift_lt hN).wk.wk
-      have active := lt_of_le_of_lt (add_lt_left i' (Prf.hyp0 : Δ ⊢[PRAAx] lt t N')) bound
-      have step := advance_rows A' m' i' t r' c' (Order.shift_lt hr).wk.wk (Order.shift_lt hc).wk.wk
-        active (Prf.hyp0.wk : Δ ⊢[PRAAx] I)
-      simpa only [I, A', m', i', r', c', t, subst_rowState, subst_moveResidueRow, PTm.subst_add,
-        Syn.subst_var, Syn.repl_zero, subst_repl_shift] using step
-  simpa only [I, A', m', i', r', c', t, subst_rowState, subst_moveResidueRow, PTm.subst_add,
-    Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using atN
+  unfold rowState
+  ipra_induct_upto N using [subst_cell, subst_moveResidueRow]
+  · have start := move_residue_row_zero (Γ := Γ) A m i
+    refine .andI (cell_congr c start (add_zero i)) (.andI (.impI (cell_congr c start.wk (.eqRefl r))) (.impI ?_))
+    have h : (le i r ⋏ lt r (i+zero)) :: Γ ⊢[PRAAx] le i r ⋏ lt r (i+zero) := Prf.hyp0
+    exact le_lt_absurd _ h.andE₁ (lt_congr (.eqRefl r) (add_zero i) h.andE₂)
+  · ipra_step [ih, ht] with [hN, hr, hc]
+    exact advance_rows _ _ _ (var 0) _ _ hr hc (lt_of_le_of_lt (add_lt_left (Syn.shift i) ht) hN) ih
 
 /-- The selected row is the last row of its bounded movement. -/
 theorem moved_residue_last_row (A m i c : PTm k)

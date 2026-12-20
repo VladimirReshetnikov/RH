@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueLaplace
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueOrderedMinor
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueRowSign
+import IPRADerivations.Algebra.FiniteAlgebra.ResidueRowSign
 
 /-!
 # Expand the computed residue determinant at an arbitrary pivot row
@@ -14,7 +14,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthResiduePivotLapl
 open_ipra exports
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
 open LeanProofs.IPRA.Analysis.GaussianScalarDeterminantLastRowProduct (minorTable)
-open LeanProofs.IPRA.Foundations.GuardedTotalization (sel_zero)
+open LeanProofs.IPRA.AnalyticNumberTheory.ResidueSigns (residue_sign_cancel)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.RuntimePermutationDeletion (slot slot_bound slot_different)
 open HeckeColengthMonicTensor (monicProductWord)
@@ -74,9 +74,6 @@ private theorem cleared_after_movement (A m p c D : PTm k)
   simpa only [Δ, r, A', m', p', c', D', Syn.shift, subst_moveResidueRow, PTm.subst_monus,
     ConciseIPRA.PTm.subst_succ] using zero_coordinates_congr D' read.eqSymm clear
 
-private theorem parity_double (a : PTm k) : Γ ⊢[PRAAx] par (a+a) ≐ zero :=
-  (congrAp1 parF (by ipra_ring : Γ ⊢[PRAAx] a+a ≐ zero+two*a)).eqTrans ((par_add_two zero a).eqTrans par_zero)
-
 private theorem pivot_sign (m p c N : PTm k) (length : Γ ⊢[PRAAx] p+N ≐ m) :
     Γ ⊢[PRAAx] par (par N+par (m+c)) ≐ par (p+c) := by
   have sum : Γ ⊢[PRAAx] N+(m+c) ≐ (p+c)+two*N :=
@@ -123,10 +120,8 @@ theorem monic_residue_pivot_laplace (q D F S U A m p c l : PTm k)
       (cleared_after_movement A m p c D₀ hp hc cleared)).eqTrans
       (congrAp2 remF (congrMul (.eqRefl b) cofactor) (.eqRefl q₀))
   have undo : Γ ⊢[PRAAx] rem (s*determinant B) q₀ ≐ determinant A :=
-    (congrAp2 remF (congrMul (.eqRefl s) moved) (.eqRefl q₀)).eqTrans
-      ((residue_sign_nested q₀ (par N) (par N) (determinant A) positive (par_cases N) (par_cases N)).eqTrans
-        ((congrAp2 remF ((congrMul (sel_zero (parity_double (par N))) (.eqRefl (determinant A))).eqTrans
-          (one_mul _)) (.eqRefl q₀)).eqTrans (residue_determinant_coordinate_reduced q₀ T D₀ U A (succ m) l positive hl)))
+    residue_sign_cancel q₀ (par N) (determinant A) (determinant B) positive (par_cases N)
+      (residue_determinant_coordinate_reduced q₀ T D₀ U A (succ m) l positive hl) moved
   exact undo.eqSymm.eqTrans ((congrAp2 remF (congrMul (.eqRefl s) fromLast) (.eqRefl q₀)).eqTrans
     ((residue_sign_nested q₀ (par N) (par (m+c)) x positive (par_cases N) (par_cases (m+c))).eqTrans
       (congrAp2 remF (congrMul (residue_sign_bit_congr q₀ (pivot_sign m p c N length)) (.eqRefl x)) (.eqRefl q₀))))

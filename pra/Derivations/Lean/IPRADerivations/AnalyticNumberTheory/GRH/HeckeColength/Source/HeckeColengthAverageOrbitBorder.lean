@@ -1,7 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Source.HeckeColengthAverageOrbitRankSearch
 import IPRADerivations.Foundations.RuntimeWordAppend
 import IPRADerivations.Core.Pigeonhole
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueRowMovement
+import IPRADerivations.Algebra.FiniteAlgebra.ResidueRowMovement
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueDeterminantCongruence
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueMatrixRelation
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueLaplace
@@ -463,9 +463,7 @@ theorem computed_average_trace_bordered_column_relation_all_rows (p K d a r t c 
     selected.andE₁).andE₁
   have lower : Γ ⊢[PRAAx] entry minor zero ≐ det :=
     orbit_border_last_minor_det_at q T D U G K d n w i j zero q1 live selected.andE₁ hi hj
-  have signZero : Γ ⊢[PRAAx] par (n+n) ≐ zero :=
-    (congrAp1 parF (by ipra_ring : Γ ⊢[PRAAx] n+n ≐ two*n)).eqTrans (par_double n)
-  have signOne : Γ ⊢[PRAAx] residueSignBit q (par (n+n)) ≐ one := sel_zero signZero
+  have signOne : Γ ⊢[PRAAx] residueSignBit q (par (n+n)) ≐ one := sel_zero (par_self_add n)
   have read := scalar_residue_product_coordinate R (cell A n n) minor q2 fields.andE₂.andE₁
   have multiply := congrMul (entry_congr corner (.eqRefl zero)) lower
   have cofactor : Γ ⊢[PRAAx] residueLastRowCofactor q T D U A n zero n ≐

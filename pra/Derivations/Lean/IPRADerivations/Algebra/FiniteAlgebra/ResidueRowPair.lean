@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.ResidueSigns
 import IPRADerivations.Algebra.FiniteAlgebra.ResidueDeterminant
 import IPRADerivations.Foundations.RuntimePermutationInvolution
 import IPRADerivations.Foundations.RuntimePermutationInverseParity
@@ -13,6 +14,8 @@ preserves the rank range, reverses parity, and is its own inverse.
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthResidueRowPair
 
 open_ipra exports
+open LeanProofs.IPRA.AnalyticNumberTheory.ResidueSigns (residueSignBit rem_neg_of_sum_zero residue_sign_zero_iff)
+open LeanProofs.IPRA.Foundations.GuardedTotalization (sel_one)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminant (wordCode subst_wordCode)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
 open LeanProofs.IPRA.Analysis.GaussianRationalFiberVandermonde (table subst_table table_lookup)
@@ -36,15 +39,6 @@ set_option autoImplicit false
 set_option maxHeartbeats 480000
 
 variable {k : ℕ} {Γ : List (Fm PTm k)}
-
-private theorem retained_rank_under_shift {Δ : List (Fm PTm (k+1))} (m : PTm k) {s : PTm (k+1)}
-    (h : Δ ⊢[PRAAx] lt s (Syn.shift (count m))) :
-    Δ ⊢[PRAAx] lt s (count (Syn.shift m)) := by
-  simpa only [Syn.shift, subst_count] using h
-
-private theorem shift_live_adjacent {j m : PTm k} (h : Γ ⊢[PRAAx] lt (succ j) m) :
-    Γ.map Fm.shift ⊢[PRAAx] lt (succ (Syn.shift j)) (Syn.shift m) := by
-  simpa only [Syn.shift, ConciseIPRA.PTm.subst_succ] using Order.shift_lt h
 
 private theorem retained_bit (m s : PTm k) (hs : Γ ⊢[PRAAx] lt s (count m)) :
     Γ ⊢[PRAAx] permutationBit m (wordCode m s) ≐ one :=
@@ -126,7 +120,7 @@ def equalResidueRows (A m i j : PTm k) : Fm PTm k :=
 
 ipra_subst equalResidueRows [subst_cell, Syn.subst_shift, Syn.shift_subst]
 
-private theorem equal_residue_rows_at (A m i j c : PTm k)
+theorem equal_residue_rows_at (A m i j c : PTm k)
     (h : Γ ⊢[PRAAx] equalResidueRows A m i j) (hc : Γ ⊢[PRAAx] lt c m) :
     Γ ⊢[PRAAx] cell A i c ≐ cell A j c := by
   ipra_elim h at c with [hc] using [equalResidueRows]
@@ -297,9 +291,7 @@ theorem exchange_residue_rows_cell_at (A m j r c : PTm k)
     (hr : Γ ⊢[PRAAx] lt r m) (hc : Γ ⊢[PRAAx] lt c m) :
     Γ ⊢[PRAAx] cell (exchangeResidueRows A m j) r c ≐ cell A (tau j r) c := by
   refine (table_lookup exchangedCellBody m m (pairT A j) r c hr hc).eqTrans ?_
-  simp only [exchangedCellBody, subst_cell, subst_tau, subst_fstT, subst_sndT, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two]
-  exact entry_congr (entry_congr (fst_pair A j) (tau_congr (snd_pair A j) (.eqRefl r))) (.eqRefl c)
+  ipra_eval [exchangedCellBody, subst_cell, subst_tau]
 
 /-- A row exchange in the table has the same folded factors as the
 row-label exchange of its retained rank in the original table. -/
@@ -393,6 +385,17 @@ theorem residue_determinant_exchange_sum_zero (q T D U A m j l : PTm k)
   · exact .allI (.impI ((rules.allOpen.wk.impE Prf.hyp0).andE₁))
   · exact .allI (.impI ((rules.allOpen.wk.impE Prf.hyp0).andE₂))
 
+/-- The sign of one swap, in the same notation as an arbitrary movement. -/
+theorem exchange_by_sign (q T D U A m j l : PTm k)
+    (hq : Γ ⊢[PRAAx] le one q) (hl : Γ ⊢[PRAAx] lt l D) (hj : Γ ⊢[PRAAx] lt (succ j) m) :
+    Γ ⊢[PRAAx] entry (residueDeterminant q T D U (exchangeResidueRows A m j) m) l ≐
+      rem (residueSignBit q one * entry (residueDeterminant q T D U A m) l) q := by
+  have reduced := residue_determinant_coordinate_reduced q T D U (exchangeResidueRows A m j) m l hq hl
+  have opposite := rem_neg_of_sum_zero q _ _ hq (residue_determinant_exchange_sum_zero q T D U A m j l hq hl hj)
+  have weight : Γ ⊢[PRAAx] residueSignBit q one ≐ monus q one := sel_one (.eqRefl one)
+  exact reduced.eqSymm.eqTrans (opposite.eqTrans
+    (congrAp2 remF (congrMul weight.eqSymm (.eqRefl _)) (.eqRefl q)))
+
 /-- Detecting zero in a live determinant coordinate is invariant under
 an adjacent row exchange of the actual residue table. -/
 theorem residue_determinant_exchange_zero_iff (q T D U A m j l : PTm k)
@@ -400,18 +403,8 @@ theorem residue_determinant_exchange_zero_iff (q T D U A m j l : PTm k)
     let a := entry (residueDeterminant q T D U A m) l
     let b := entry (residueDeterminant q T D U (exchangeResidueRows A m j) m) l
     Γ ⊢[PRAAx] Fm.iff (a ≐ zero) (b ≐ zero) := by
-  let E := exchangeResidueRows A m j
-  let a := entry (residueDeterminant q T D U A m) l
-  let b := entry (residueDeterminant q T D U E m) l
-  have original := residue_determinant_coordinate_reduced q T D U A m l hq hl
-  have changed := residue_determinant_coordinate_reduced q T D U E m l hq hl
-  have pair := residue_determinant_exchange_sum_zero q T D U A m j l hq hl hj
-  refine .iffI ?_ ?_
-  · ipra_enter [ha] with [changed, pair]
-    have eq := (congrAdd (.eqRefl b) ha).eqTrans (add_zero b)
-    exact changed.eqSymm.eqTrans ((congrAp2 remF eq.eqSymm (.eqRefl q)).eqTrans pair)
-  · ipra_enter [hb] with [original, pair]
-    have eq := (congrAdd hb (.eqRefl a)).eqTrans (zero_add a)
-    exact original.eqSymm.eqTrans ((congrAp2 remF eq.eqSymm (.eqRefl q)).eqTrans pair)
+  exact residue_sign_zero_iff q one _ _ hq (.orI₂ (.eqRefl one))
+    (residue_determinant_coordinate_reduced q T D U A m l hq hl)
+    (exchange_by_sign q T D U A m j l hq hl hj)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthResidueRowPair

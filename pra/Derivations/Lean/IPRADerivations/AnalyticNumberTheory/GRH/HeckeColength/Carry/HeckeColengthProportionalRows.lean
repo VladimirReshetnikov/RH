@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.LocalArithmetic.HeckeColengthMonicFoldScale
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Residue.HeckeColengthResidueRowMovement
+import IPRADerivations.Algebra.FiniteAlgebra.ResidueRowMovement
 
 /-!
 # Proportional rows in the original monic residue determinant
@@ -287,11 +287,11 @@ private theorem monic_determinant_zero_of_ordered_proportional_rows (q D F S U K
     cases reverse
     · have original := agree.allOpen.wk.impE hc
       simpa only [Δ, A', m', i', j', N', c, r, B, Syn.shift, subst_moveResidueRow, PTm.subst_add,
-        ConciseIPRA.PTm.subst_succ, Bool.false_eq_true, if_false] using left.eqTrans (original.eqTrans
+        ConciseIPRA.PTm.subst_succ, Bool.false_eq_true, ite_false] using left.eqTrans (original.eqTrans
           (product_right_congr (Syn.shift q₀) (Syn.shift T) (Syn.shift D₀) (Syn.shift K) right.eqSymm))
     · have original := agree.allOpen.wk.impE hc
       simpa only [Δ, A', m', i', j', N', c, r, B, Syn.shift, subst_moveResidueRow, PTm.subst_add,
-        ConciseIPRA.PTm.subst_succ, if_true] using right.eqTrans (original.eqTrans
+        ConciseIPRA.PTm.subst_succ, ite_true] using right.eqTrans (original.eqTrans
           (product_right_congr (Syn.shift q₀) (Syn.shift T) (Syn.shift D₀) (Syn.shift K) left.eqSymm))
   have vanishes : Γ ⊢[PRAAx] entry (residueDeterminant q₀ T D₀ U B m) l ≐ zero := by
     cases reverse

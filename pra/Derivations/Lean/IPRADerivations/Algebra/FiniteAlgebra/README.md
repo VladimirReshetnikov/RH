@@ -107,6 +107,13 @@ assembles the results into vectors and iterates multiplication.
   the sum of its scaled radix powers.
 - [ResidueDeterminant](ResidueDeterminant.lean) computes a signed
   permutation sum, proves row addition and reads its determinant.
+- [Swapping adjacent rows](ResidueRowPair.lean) negates each determinant
+  coordinate. The [sign of a sequence of swaps](ResidueRowSign.lean)
+  depends on its parity. Since each [sign](../../AnalyticNumberTheory/ModularArithmetic/ResidueSigns.lean)
+  acts as an involution, [moving a row](ResidueRowMovement.lean)
+  preserves vanishing, including for even moduli. The
+  [resulting layout](ResidueRowLayout.lean) preserves the order of
+  the rows left behind.
 
 ## Rational representatives
 
