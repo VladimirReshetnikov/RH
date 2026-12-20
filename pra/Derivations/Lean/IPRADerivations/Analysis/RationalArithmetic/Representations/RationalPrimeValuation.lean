@@ -1,6 +1,5 @@
 import IPRADerivations.Core.IntegerEquality
 import IPRADerivations.Core.RewriteTactics
-import IPRADerivations.Foundations.SplitBranches
 import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.RationalPrimeProductFormula
 import IPRADerivations.Analysis.RationalArithmetic.Powers.RationalScalarPowerGaussianEmbedding
 
@@ -19,7 +18,6 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.RationalPrimeValuation
 
 open_ipra
-open LeanProofs.IPRA.Foundations.SplitBranches (factor_pos_left factor_pos_right)
 open RationalSupMetric (numeratorOf denominatorOf)
 open RationalNormalForm (denominator_positive absolute_scale_right)
 open RationalIntegerNormalization (normalize normalize_preserves_value positivePart_congr negativePart_congr)
@@ -70,10 +68,10 @@ theorem nonzero_iff_of_representation {x D : PTm n} {a : ZT n}
     Γ ⊢[PRAAx] Fm.iff (nonzero x) (le one (zabs a)) := by
   have cross := absolute_cross h
   refine .andI (.impI ?_) (.impI ?_)
-  · have h := le_congr (.eqRefl _) cross.wk.eqSymm (RationalAlgebra.positive_product Prf.hyp0 hD.wk)
-    exact Common.one_le_of_pos (factor_pos_left (Common.pos_of_one_le h))
-  · have h := le_congr (.eqRefl _) cross.wk (RationalAlgebra.positive_product Prf.hyp0 (denominator_positive x))
-    exact Common.one_le_of_pos (factor_pos_left (Common.pos_of_one_le h))
+  · exact Order.lt_of_mul_lt_mul_right (lt_congr (zero_mul _).eqSymm cross.wk.eqSymm
+      (RationalAlgebra.positive_product Prf.hyp0 hD.wk))
+  · exact Order.lt_of_mul_lt_mul_right (lt_congr (zero_mul _).eqSymm cross.wk
+      (RationalAlgebra.positive_product Prf.hyp0 (denominator_positive x)))
 
 theorem nonzero_iff_of_rationalEq {x y : PTm n} (h : Γ ⊢[PRAAx] rationalEq x y) :
     Γ ⊢[PRAAx] Fm.iff (nonzero x) (nonzero y) :=
@@ -87,8 +85,10 @@ theorem nonzero_mul_iff (x y : PTm n) :
     (RationalArithmetic.product_denominator_positive x y) (multiply_value x y)
   have eq := zabs_mul (Γ := Γ) (numeratorOf x) (numeratorOf y)
   refine .andI (.impI ?_) (.impI ?_)
-  · have both := Common.pos_of_one_le (le_congr (.eqRefl _) eq.wk (rep.wk.iffMp Prf.hyp0))
-    exact .andI (Common.one_le_of_pos (factor_pos_left both)) (Common.one_le_of_pos (factor_pos_right both))
+  · have both := le_congr (.eqRefl _) eq.wk (rep.wk.iffMp Prf.hyp0)
+    exact .andI
+      (Order.lt_of_mul_lt_mul_right (lt_congr (zero_mul _).eqSymm (.eqRefl _) both))
+      (Order.lt_of_mul_lt_mul_left (lt_congr (mul_zero _).eqSymm (.eqRefl _) both))
   · exact rep.wk.iffMpr (le_congr (.eqRefl _) eq.wk.eqSymm
       (RationalAlgebra.positive_product Prf.hyp0.andE₁ Prf.hyp0.andE₂))
 

@@ -312,9 +312,7 @@ theorem reciprocal_nonzero_iff (a : PTm n) :
     (normalize_preserves_value (ZT.ofNat (denominatorOf a) * numeratorOf a) _ (Common.one_le_succ _))
   have eq := Foundations.GapDecision.zabs_scale (Γ := Γ) (denominatorOf a) (numeratorOf a)
   refine .andI (.impI ?_) (.impI ?_)
-  · apply Common.one_le_of_pos
-    exact Foundations.SplitBranches.factor_pos_right (Common.pos_of_one_le
-      (le_congr (.eqRefl _) eq.wk (rep.wk.iffMp Prf.hyp0)))
+  · exact Order.lt_of_mul_lt_mul_left (lt_congr (mul_zero _).eqSymm eq.wk (rep.wk.iffMp Prf.hyp0))
   · exact rep.wk.iffMpr (le_congr (.eqRefl _) eq.wk.eqSymm
       (positive_product (denominator_positive a) Prf.hyp0))
 
