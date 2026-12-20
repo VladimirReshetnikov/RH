@@ -874,33 +874,34 @@ instance fmCountable (n : ℕ) : Countable (Fm CTm n) :=
 
 /-! ## Henkin chain, Zorn maximal consistent extension, and quotient model -/
 
-/-- Recursive Henkin completion stages `(T_k, bound_k)`. -/
-noncomputable def henkinChain (T₀ : Set (Fm CTm 0)) (enum : ℕ → Fm CTm 1) :
+/-- Stages of Henkin completion starting with a bound `b` on the constants in the initial theory.
+All new witnesses use indices at least `b`. -/
+noncomputable def henkinChainFrom (b : ℕ) (T₀ : Set (Fm CTm 0)) (enum : ℕ → Fm CTm 1) :
     ℕ → Set (Fm CTm 0) × ℕ
-  | 0 => (T₀, 0)
+  | 0 => (T₀, b)
   | k + 1 =>
-    let st := henkinChain T₀ enum k
+    let st := henkinChainFrom b T₀ enum k
     let ck := max st.2 (maxConstFm (enum k))
     (insert (Fm.ex (enum k) ⟶ (enum k).subst (Syn.inst (CTm.const ck))) st.1, ck + 1)
 
-theorem henkinChain_mono (T₀ : Set (Fm CTm 0)) (enum : ℕ → Fm CTm 1) :
-    ∀ {k₁ k₂ : ℕ}, k₁ ≤ k₂ → (henkinChain T₀ enum k₁).1 ⊆ (henkinChain T₀ enum k₂).1
+theorem henkinChainFrom_mono (b : ℕ) (T₀ : Set (Fm CTm 0)) (enum : ℕ → Fm CTm 1) :
+    ∀ {k₁ k₂ : ℕ}, k₁ ≤ k₂ → (henkinChainFrom b T₀ enum k₁).1 ⊆ (henkinChainFrom b T₀ enum k₂).1
   | _, _, h => by
     induction h with
     | refl => exact Set.Subset.rfl
     | step _ ih => exact Set.Subset.trans ih (Set.subset_insert _ _)
 
-theorem henkinChain_bound (T₀ : Set (Fm CTm 0)) (hT₀ : ∀ ψ ∈ T₀, maxConstFm ψ = 0)
+theorem henkinChainFrom_bound (b : ℕ) (T₀ : Set (Fm CTm 0)) (hT₀ : ∀ ψ ∈ T₀, maxConstFm ψ ≤ b)
     (enum : ℕ → Fm CTm 1) (k : ℕ) :
-    ∀ ψ ∈ (henkinChain T₀ enum k).1, maxConstFm ψ ≤ (henkinChain T₀ enum k).2 := by
+    ∀ ψ ∈ (henkinChainFrom b T₀ enum k).1, maxConstFm ψ ≤ (henkinChainFrom b T₀ enum k).2 := by
   induction k with
   | zero =>
     intro ψ hψ
-    exact Nat.le_of_eq (hT₀ ψ hψ)
+    exact hT₀ ψ hψ
   | succ k ih =>
     intro ψ hψ
-    dsimp [henkinChain] at hψ ⊢
-    set st := henkinChain T₀ enum k
+    dsimp [henkinChainFrom] at hψ ⊢
+    set st := henkinChainFrom b T₀ enum k
     set ck := max st.2 (maxConstFm (enum k))
     rcases Set.mem_insert_iff.mp hψ with rfl | htail
     · simp only [maxConstFm, Nat.max_le]
@@ -911,30 +912,54 @@ theorem henkinChain_bound (T₀ : Set (Fm CTm 0)) (hT₀ : ∀ ψ ∈ T₀, maxC
       exact Nat.le_refl (ck + 1)
     · exact Nat.le_trans (ih ψ htail) (Nat.le_trans (Nat.le_max_left _ _) (Nat.le_succ _))
 
-theorem henkinChain_consistent (T₀ : Set (Fm CTm 0)) (hCons : ConsistentC T₀)
-    (hT₀ : ∀ ψ ∈ T₀, maxConstFm ψ = 0) (enum : ℕ → Fm CTm 1) (k : ℕ) :
-    ConsistentC (henkinChain T₀ enum k).1 := by
+theorem henkinChainFrom_consistent (b : ℕ) (T₀ : Set (Fm CTm 0)) (hCons : ConsistentC T₀)
+    (hT₀ : ∀ ψ ∈ T₀, maxConstFm ψ ≤ b) (enum : ℕ → Fm CTm 1) (k : ℕ) :
+    ConsistentC (henkinChainFrom b T₀ enum k).1 := by
   induction k with
   | zero => exact hCons
   | succ k ih =>
-    dsimp [henkinChain]
-    set st := henkinChain T₀ enum k
+    dsimp [henkinChainFrom]
+    set st := henkinChainFrom b T₀ enum k
     set ck := max st.2 (maxConstFm (enum k))
     have hb : ∀ ψ ∈ st.1, maxConstFm ψ ≤ ck := fun ψ hψ =>
-      Nat.le_trans (henkinChain_bound T₀ hT₀ enum k ψ hψ) (Nat.le_max_left _ _)
+      Nat.le_trans (henkinChainFrom_bound b T₀ hT₀ enum k ψ hψ) (Nat.le_max_left _ _)
     change ConsistentC (insert (Fm.ex (enum k) ⟶ (enum k).subst (Syn.inst (CTm.const ck))) st.1)
     exact consistent_add_henkin (T := st.1) (c := ck) (φ := enum k) ih hb
       (Nat.le_max_right st.2 (maxConstFm (enum k)))
 
-theorem henkinChain_union_consistent (T₀ : Set (Fm CTm 0)) (hCons : ConsistentC T₀)
-    (hT₀ : ∀ ψ ∈ T₀, maxConstFm ψ = 0) (enum : ℕ → Fm CTm 1) :
-    ConsistentC (⋃ k : ℕ, (henkinChain T₀ enum k).1) := by
-  let stage (k : ℕ) := (henkinChain T₀ enum k).1
-  have mono : Monotone stage := fun _ _ h => henkinChain_mono T₀ enum h
+theorem henkinChainFrom_union_consistent (b : ℕ) (T₀ : Set (Fm CTm 0)) (hCons : ConsistentC T₀)
+    (hT₀ : ∀ ψ ∈ T₀, maxConstFm ψ ≤ b) (enum : ℕ → Fm CTm 1) :
+    ConsistentC (⋃ k : ℕ, (henkinChainFrom b T₀ enum k).1) := by
+  let stage (k : ℕ) := (henkinChainFrom b T₀ enum k).1
+  have mono : Monotone stage := fun _ _ h => henkinChainFrom_mono b T₀ enum h
   apply MaximalContexts.General.consistent_sUnion (Ax := CPRAExt) (C := Set.range stage)
     mono.isChain_range (Set.range_nonempty _)
   rintro _ ⟨k, rfl⟩
-  exact henkinChain_consistent T₀ hCons hT₀ enum k
+  exact henkinChainFrom_consistent b T₀ hCons hT₀ enum k
+
+/-- Henkin completion when the initial theory has no constants. -/
+noncomputable def henkinChain (T₀ : Set (Fm CTm 0)) (enum : ℕ → Fm CTm 1) :
+    ℕ → Set (Fm CTm 0) × ℕ :=
+  henkinChainFrom 0 T₀ enum
+
+theorem henkinChain_mono (T₀ : Set (Fm CTm 0)) (enum : ℕ → Fm CTm 1) :
+    ∀ {k₁ k₂ : ℕ}, k₁ ≤ k₂ → (henkinChain T₀ enum k₁).1 ⊆ (henkinChain T₀ enum k₂).1 :=
+  fun {_ _} h => henkinChainFrom_mono 0 T₀ enum h
+
+theorem henkinChain_bound (T₀ : Set (Fm CTm 0)) (hT₀ : ∀ ψ ∈ T₀, maxConstFm ψ = 0)
+    (enum : ℕ → Fm CTm 1) (k : ℕ) :
+    ∀ ψ ∈ (henkinChain T₀ enum k).1, maxConstFm ψ ≤ (henkinChain T₀ enum k).2 :=
+  henkinChainFrom_bound 0 T₀ (fun ψ h => Nat.le_of_eq (hT₀ ψ h)) enum k
+
+theorem henkinChain_consistent (T₀ : Set (Fm CTm 0)) (hCons : ConsistentC T₀)
+    (hT₀ : ∀ ψ ∈ T₀, maxConstFm ψ = 0) (enum : ℕ → Fm CTm 1) (k : ℕ) :
+    ConsistentC (henkinChain T₀ enum k).1 :=
+  henkinChainFrom_consistent 0 T₀ hCons (fun ψ h => Nat.le_of_eq (hT₀ ψ h)) enum k
+
+theorem henkinChain_union_consistent (T₀ : Set (Fm CTm 0)) (hCons : ConsistentC T₀)
+    (hT₀ : ∀ ψ ∈ T₀, maxConstFm ψ = 0) (enum : ℕ → Fm CTm 1) :
+    ConsistentC (⋃ k : ℕ, (henkinChain T₀ enum k).1) :=
+  henkinChainFrom_union_consistent 0 T₀ hCons (fun ψ h => Nat.le_of_eq (hT₀ ψ h)) enum
 
 /-- Union chain lemma for maximal consistent extensions in `CPRAExt`. -/
 theorem chain_supportC {C : Set (Set (Fm CTm 0))} (chain : IsChain (· ⊆ ·) C)
@@ -1192,6 +1217,25 @@ noncomputable def modelOfHenkin {S : Set (Fm CTm 0)} (max : Maximal ConsistentC 
     rw [show σ = Syn.var from funext fun i => i.elim0, Fm.subst_id]
   rw [hsub]
 
+/-- Extend a consistent theory whose constants have a common bound to a maximal
+consistent theory with a closed witness for every existential formula it contains. -/
+theorem henkin_extend (T : Set (Fm CTm 0)) (ok : ConsistentC T)
+    {b : ℕ} (bd : ∀ ψ ∈ T, maxConstFm ψ ≤ b) :
+    ∃ S : Set (Fm CTm 0), T ⊆ S ∧ Maximal ConsistentC S ∧
+      ∀ ψ : Fm CTm 1, Fm.ex ψ ∈ S → ∃ t : CTm 0, ψ.subst (Syn.inst t) ∈ S := by
+  let : Nonempty (Fm CTm 1) := ⟨Fm.bot⟩
+  obtain ⟨enum, onto⟩ := exists_surjective_nat (Fm CTm 1)
+  obtain ⟨S, sub, mx⟩ := zorn_extendC (henkinChainFrom_union_consistent b T ok bd enum)
+  have incl (k : ℕ) : (henkinChainFrom b T enum k).1 ⊆ S :=
+    fun _ h => sub (Set.mem_iUnion.mpr ⟨k, h⟩)
+  refine ⟨S, incl 0, mx, ?_⟩
+  intro ψ hex
+  obtain ⟨k, rfl⟩ := onto ψ
+  let c := max (henkinChainFrom b T enum k).2 (maxConstFm (enum k))
+  have ax : (Fm.ex (enum k) ⟶ (enum k).subst (Syn.inst (CTm.const c))) ∈ S :=
+    incl (k + 1) (Set.mem_insert _ _)
+  exact ⟨CTm.const c, (max_imp_iff mx _ _).mp ax hex⟩
+
 /-! ## Completeness and transfer theorems for `CPRAAx` and `PRAAx` -/
 
 /-- Completeness of classical `PRA` with respect to countable models of `iPRA`:
@@ -1216,29 +1260,11 @@ theorem cpra_of_models {φ : Fm PTm 0}
       have := hUses a ha
       rw [Set.mem_singleton_iff] at this
       simp [this]
-  have hT₀Bound : ∀ ψ ∈ T₀, maxConstFm ψ = 0 := by
-    intro ψ hψ
-    rw [Set.mem_singleton_iff] at hψ
-    subst hψ
-    exact maxConstFm_embedFm _
-  let : Nonempty (Fm CTm 1) := ⟨Fm.bot⟩
-  obtain ⟨enum, henum⟩ := exists_surjective_nat (Fm CTm 1)
-  have hU : ConsistentC (⋃ k : ℕ, (henkinChain T₀ enum k).1) :=
-    henkinChain_union_consistent T₀ hT₀Cons hT₀Bound enum
-  obtain ⟨S, hTS, hMax⟩ := zorn_extendC hU
-  have hwit : ∀ ψ : Fm CTm 1, Fm.ex ψ ∈ S → ∃ t : CTm 0, ψ.subst (Syn.inst t) ∈ S := by
-    intro ψ hex
-    obtain ⟨k, rfl⟩ := henum ψ
-    set st := henkinChain T₀ enum k
-    set ck := max st.2 (maxConstFm (enum k))
-    have hAx : (Fm.ex (enum k) ⟶ (enum k).subst (Syn.inst (CTm.const ck))) ∈ S :=
-      hTS (Set.mem_iUnion.mpr ⟨k + 1, Set.mem_insert _ _⟩)
-    exact ⟨CTm.const ck, max_closeC hMax
-      (Γ := [Fm.ex (enum k), Fm.ex (enum k) ⟶ (enum k).subst (Syn.inst (CTm.const ck))])
-      (by simp [UsesC, hex, hAx]) (.impE Prf.hyp1 Prf.hyp0)⟩
+  have hT₀Bound : ∀ ψ ∈ T₀, maxConstFm ψ ≤ 0 := by
+    simp [T₀, maxConstFm_embedFm]
+  obtain ⟨S, sub, hMax, hwit⟩ := henkin_extend T₀ hT₀Cons hT₀Bound
   obtain ⟨M, hM⟩ := modelOfHenkin hMax hwit
-  have hNegIn : embedFm (φ ⟶ Fm.bot) ∈ S :=
-    hTS (Set.mem_iUnion.mpr ⟨0, by simp [henkinChain, T₀]⟩)
+  have hNegIn : embedFm (φ ⟶ Fm.bot) ∈ S := sub (Set.mem_singleton _)
   have hNegHolds := (hM (φ ⟶ Fm.bot)).2 hNegIn
   exact hNegHolds (h M)
 
