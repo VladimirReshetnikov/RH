@@ -1,3 +1,4 @@
+import IPRADerivations.Core.EvalTactics
 import IPRADerivations.Foundations.RadixUniqueness
 import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Foundations.RuntimeWordAppend
@@ -22,10 +23,7 @@ def first (P D w : PTm n) := Search.mu test D (pairT P w)
 
 theorem test_at (P w i : PTm n) :
     Γ ⊢[PRAAx] inst2 test i (pairT P w) ≐ eqb (digit P w i) zero := by
-  simp only [test,inst2,subst_eqb,subst_digit,subst_fstT,subst_sndT,Syn.subst_var,
-    Matrix.cons_val_zero,Matrix.cons_val_one,ConciseIPRA.PTm.subst_zero]
-  ipra_congr (eqb (digit (var 0) (var 1) (var 2)) zero : PTm 3)
-    with [fst_pair P w,snd_pair P w,.eqRefl i] using [subst_digit]
+  ipra_eval [test, subst_eqb, subst_digit]
 
 /-- The identity word has the zero coordinate in every position. -/
 theorem digit_at_zero (P j : PTm n) :

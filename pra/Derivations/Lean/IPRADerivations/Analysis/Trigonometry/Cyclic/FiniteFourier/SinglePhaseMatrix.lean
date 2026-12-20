@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumTorusMatrix
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumPhaseWord
+import IPRADerivations.Analysis.Trigonometry.Cyclic.FiniteFourier.TorusMatrix
+import IPRADerivations.Analysis.Trigonometry.Cyclic.FiniteFourier.PhaseWord
 
 /-! The Fourier sum uses single root samples at the complete additive
 frequency. The comparison with the tensor phase is funded once over
@@ -62,9 +62,9 @@ private theorem row_distance (f u : PTm 2) (p P D j M x A s : PTm n)
   let i : PTm (n+1) := var 0
   let y := data (S p) (S P) (S D) (S x)
   let Δ := lt i (S M) :: Γ.map Fm.shift
-  have left := congrInst3 (Γ := Δ) (TerminalVacuumTorusMatrix.matrix f u) (fst_pair (S j) y) (.eqRefl i)
-    (snd_pair (S j) y)
-  have right := congrInst3 (Γ := Δ) (body f u) (fst_pair (S j) y) (.eqRefl i) (snd_pair (S j) y)
+  have left := row_entry (Γ := Δ) (TerminalVacuumTorusMatrix.matrix f u) (S j) i y
+  have right := row_entry (Γ := Δ) (body f u) (S j) i y
+  rw [GaussianRationalFubini.row_body_at] at left right
   exact distance_congr left.eqSymm right.eqSymm (.eqRefl _) (.eqRefl _)
     (entry_distance f u (S p) (S P) (S D) (S j) i (S x) (S A) (S s) hP hp amp)
 

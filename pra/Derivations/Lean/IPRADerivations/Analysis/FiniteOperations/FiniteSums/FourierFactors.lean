@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumFourierNamedSelection
+import IPRADerivations.Analysis.FiniteOperations.FiniteSums.FourierNamedSelection
 import IPRADerivations.Analysis.Names.Arithmetic.GaussianNameRingLaws
 import IPRADerivations.Analysis.Names.FiniteOperations.Products.Families.GaussianNamedFiniteProductFamilyAlgebra
 
@@ -15,7 +15,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianDominantPairAlgebra (radiusPoint)
 open GaussianEuclideanDistanceName (pointCN)
-open GaussianGammaCanonicalExponent (constantF constant_regular)
+open GaussianBoundedConstantProductName (constantF constant_regular)
 open GaussianNameArithmetic (multiplyF multiplyData multiply_equivalent)
 open GaussianNameEquivalence (crossEquivalent cross_refl cross_symm cross_trans cross_to_diagonal)
 open GaussianNameRingLaws (constant_zero_cross constant_zero_multiply multiply_constant_zero)

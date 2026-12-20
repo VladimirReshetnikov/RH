@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumTorusCycles
+import IPRADerivations.Analysis.Trigonometry.Cyclic.FiniteFourier.TorusCycles
 import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianPowers.GaussianRationalRoundedPower
 import IPRADerivations.Core.OrderTactics
 
@@ -53,13 +53,7 @@ ipra_subst allowance [cap,cyclicProductBudget,CharacterRootWrappedProduct.wrapBu
 /-- A live exponent summand is the corresponding coordinate product. -/
 theorem exponent_at (P w r i : PTm n) :
     Γ ⊢[PRAAx] inst2 exponentBody i (data P w r) ≐ entry w i*digit P r i := by
-  simp only [exponentBody,inst2,subst_digit,subst_entry,subst_fstT,subst_sndT,Syn.subst_var,
-    Matrix.cons_val_zero,Matrix.cons_val_one,PTm.subst_mul]
-  unfold data
-  have fields := snd_pair (Γ := Γ) P (pairT w r)
-  ipra_congr (entry (var 0) (var 1)*digit (var 2) (var 3) (var 1) : PTm 4)
-    with [(congrFst fields).eqTrans (fst_pair _ _),.eqRefl i,fst_pair _ _,
-      (congrSnd fields).eqTrans (snd_pair _ _)] using [subst_entry,subst_digit]
+  ipra_eval [exponentBody, data, subst_entry, subst_digit]
 
 private theorem root_congr (p P : PTm n) {i j : PTm n} (eq : Γ ⊢[PRAAx] i ≐ j) :
     Γ ⊢[PRAAx] rootSample p P i ≐ rootSample p P j := by

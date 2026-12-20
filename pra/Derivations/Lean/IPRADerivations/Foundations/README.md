@@ -2,12 +2,12 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **553 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **554 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Main themes
 - [Standard numeral evaluation](StandardModel/StandardNumeralEvaluation.lean) reads numerals with `eval_num` and `eval_one`. Use `prove_eq_at_numerals` to turn equality at a fixed valuation into a closed iPRA derivation.
 - [Finite products](StandardModel/StandardFolds.lean) evaluate the product program by reading its body at each natural index.
-- [Finite radix vectors](StandardModel/FiniteRadix.lean) recover every digit of an encoded vector and bound its size. [Radix words](StandardModel/RadixWords.lean) connect the iPRA digit operation to ordinary base expansion and show that the digits determine a bounded word.
+- [Finite radix vectors](StandardModel/FiniteRadix.lean) recover every digit of an encoded vector and bound its size. [Radix words](StandardModel/RadixWords.lean) connect the iPRA digit operation to ordinary base expansion and show that the digits determine a bounded word. For any nonzero word in range, the [digit search](RadixNonzeroDigit.lean) finds a nonzero coordinate.
 - [Sequence lookup](StandardModel/StandardSequence.lean) gives the same value whenever the sequence code and index agree, even across environments of different arities.
 - [Signed floor division](SignedFloorOffset.lean) handles fixed charges. If a natural multiple of the quotient exceeds a nonnegative charge, the dividend is at least the denominator.
 

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumTracePhase
+import IPRADerivations.Analysis.Trigonometry.Cyclic.FiniteFourier.TracePhase
 import IPRADerivations.DiophantineNumberTheory.SignedEuclidean
 
 /-! The Fourier inversion uses the commutator of the *negative*

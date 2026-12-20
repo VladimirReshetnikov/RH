@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumTorusInversion
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumSinglePhaseMatrix
+import IPRADerivations.Analysis.Trigonometry.Cyclic.FiniteFourier.TorusInversion
+import IPRADerivations.Analysis.Trigonometry.Cyclic.FiniteFourier.SinglePhaseMatrix
 
 /-! The finite vacuum inversion uses one root sample at the entire
 torsion phase, with a common precision for the cofinal sum. -/

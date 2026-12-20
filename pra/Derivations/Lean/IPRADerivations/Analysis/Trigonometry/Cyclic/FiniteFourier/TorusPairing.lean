@@ -1,6 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumTorusAverage
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumTorusDigits
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadFrequencyPairing
+import IPRADerivations.Analysis.Trigonometry.Cyclic.FiniteFourier.TorusAverage
+import IPRADerivations.Foundations.RadixNonzeroDigit
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.FrequencyPairing
 
 /-! Generate the frequency vector of each actual torsion word using
 the accepted additive pairing. A bounded search selects one of its

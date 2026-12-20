@@ -1,6 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumFourierSelection
+import IPRADerivations.Analysis.FiniteOperations.FiniteSums.FourierSelection
 import IPRADerivations.Analysis.Names.FiniteOperations.Sums.Families.GaussianNamedFiniteSumFamily
-import IPRADerivations.Analysis.Gamma.EulerProducts.CanonicalProducts.GaussianGammaCanonicalExponent
+import IPRADerivations.Analysis.Names.FiniteOperations.Products.Bounds.GaussianBoundedConstantProductName
 import IPRADerivations.Foundations.PowerTactics
 
 /-! The original fast finite-sum clock pays the error in the Fourier
@@ -17,7 +17,7 @@ open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
 open GaussianDominantPairAlgebra (radiusPoint)
 open GaussianFastValueCut (exponent query_budget)
-open GaussianGammaCanonicalExponent (constantF constant_at)
+open GaussianBoundedConstantProductName (constantF constant_at)
 open GaussianNameEquivalence (crossEquivalent cross_diagonal_at cross_symm)
 open GaussianNamedFiniteSumFamily (data nameF observation body term_at sample_at)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)

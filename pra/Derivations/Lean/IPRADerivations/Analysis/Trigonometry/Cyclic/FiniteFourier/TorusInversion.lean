@@ -1,6 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumTorusMatrix
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumTorusPairing
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumFourierSelection
+import IPRADerivations.Analysis.Trigonometry.Cyclic.FiniteFourier.TorusMatrix
+import IPRADerivations.Analysis.Trigonometry.Cyclic.FiniteFourier.TorusPairing
+import IPRADerivations.Analysis.FiniteOperations.FiniteSums.FourierSelection
 import IPRADerivations.Analysis.Euler.Integration.Decay.GaussianEulerDecayFactorBounds
 
 /-! The original position-first Fourier inversion on a coded torsion

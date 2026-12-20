@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumSinglePhaseMatrix
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumTorusPairing
+import IPRADerivations.Analysis.Trigonometry.Cyclic.FiniteFourier.SinglePhaseMatrix
+import IPRADerivations.Analysis.Trigonometry.Cyclic.FiniteFourier.TorusPairing
 
 /-! Read the inversion phase as the bilinear contraction of the
 translation digits and the supplied lattice form. Columns are indexed

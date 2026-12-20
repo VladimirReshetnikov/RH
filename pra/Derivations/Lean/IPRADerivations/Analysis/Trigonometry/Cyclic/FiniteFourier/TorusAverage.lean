@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumTorusOffDiagonal
+import IPRADerivations.Analysis.Trigonometry.Cyclic.FiniteFourier.TorusOffDiagonal
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.GaussianRationalFubini
 
 /-! Finite Fourier averaging in the order used after commuting the
@@ -53,14 +53,7 @@ ipra_subst TerminalVacuumTorusOffDiagonal.precision [TerminalVacuumTorusOffDiago
 
 theorem term_at (f u : PTm 2) (p P D j x : PTm n) :
     Γ ⊢[PRAAx] inst2 (body f u) j (data p P D x) ≐ term f u p P D j x := by
-  simp only [body,inst2,subst_term,subst_fstT,subst_sndT,Syn.subst_var,
-    Matrix.cons_val_zero,Matrix.cons_val_one]
-  unfold data
-  have a := fst_pair (Γ := Γ) (pairT p P) (pairT D x)
-  have b := snd_pair (Γ := Γ) (pairT p P) (pairT D x)
-  ipra_congr (term f u (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
-    with [(congrFst a).eqTrans (fst_pair _ _),(congrSnd a).eqTrans (snd_pair _ _),
-      (congrFst b).eqTrans (fst_pair _ _),.eqRefl j,(congrSnd b).eqTrans (snd_pair _ _)] using [subst_term]
+  ipra_eval [body, data, subst_term]
 
 def live (f i : PTm 2) (P D N x : PTm n) : Fm PTm n :=
   .all (lt (var 0) (Syn.shift N) ⟶

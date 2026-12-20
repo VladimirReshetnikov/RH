@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborFirstFailure
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumTorusAverage
+import IPRADerivations.Analysis.Trigonometry.Cyclic.FiniteFourier.TorusAverage
 
 /-! A word contributes one frequency for each quadratic trace
 constraint. We use the unreduced natural representative of the

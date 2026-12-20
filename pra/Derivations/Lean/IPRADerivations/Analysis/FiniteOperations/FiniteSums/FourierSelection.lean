@@ -33,12 +33,8 @@ def chosen (f : PTm 2) (N x M : PTm n) := Search.mu (testBody f) N (data x M (tw
 
 theorem test_at (f : PTm 2) (i x M D : PTm n) :
     Γ ⊢[PRAAx] inst2 (testBody f) i (data x M D) ≐ check (inst2 f i x) M D := by
-  change Γ ⊢[PRAAx] Syn.subst ![i,data x M D] (testBody f) ≐ check (inst2 f i x) M D
-  simp only [testBody,check,subst_ap3,subst_inst2,subst_fstT,subst_sndT,
-    Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
-  exact congrAp3 _ (congrInst2 f (.eqRefl i) (fst_pair _ _))
-    ((congrFst (snd_pair x (pairT M D))).eqTrans (fst_pair M D))
-    ((congrSnd (snd_pair x (pairT M D))).eqTrans (snd_pair M D))
+  ipra_eval [testBody, data, check]
+  exact congrAp3 _ (congrInst2 f (.eqRefl i) (fst_pair x (pairT M D))) (.eqRefl M) (.eqRefl D)
 
 private theorem small_sum_impossible (f : PTm 2) (N x M : PTm n)
     (hN : Γ ⊢[PRAAx] le one N) (hM : Γ ⊢[PRAAx] le one M)

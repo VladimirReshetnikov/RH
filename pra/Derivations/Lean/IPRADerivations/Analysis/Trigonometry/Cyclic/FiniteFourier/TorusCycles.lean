@@ -16,8 +16,8 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open GaussianRationalFiniteProduct (qprod product_congr_bounded)
-open GaussianRationalFiniteSum (sum sum_congr_bounded termsEqual)
-open GaussianRationalFubini (row rowSumBody row_sum_at)
+open GaussianRationalFiniteSum (termsEqual)
+open GaussianRationalFubini (row row_sum_at)
 open GaussianRationalNaturalScale (naturalPoint)
 open GaussianRationalTupleExpansion (tupleSum expansion_total)
 open CharacterAdditiveCycleCancellation (additiveCycle identity_additive_cycle)
@@ -44,35 +44,14 @@ private theorem subst_cycle {m : ℕ} (σ : Fin n → PTm m) (p P k : PTm n) :
       additiveCycle (Syn.subst σ p) (Syn.subst σ P) (Syn.subst σ k) := by
   simp only [additiveCycle,GaussianRationalFiniteSum.subst_sum,CharacterAdditiveCycleCancellation.subst_data]
 
-private theorem tensor_at (p P w i j : PTm n) :
-    Γ ⊢[PRAAx] inst3 tensorBody i j (data p P w) ≐
-      inst2 CharacterAdditiveCycleCancellation.body j (CharacterAdditiveCycleCancellation.data p P (entry w i)) := by
-  have right : Γ ⊢[PRAAx] inst2 CharacterAdditiveCycleCancellation.body j
-      (CharacterAdditiveCycleCancellation.data p P (entry w i)) ≐ term p P (entry w i) j :=
-    CharacterAdditiveCycleCancellation.row_at p P (entry w i) j
-  refine Prf.eqTrans ?_ right.eqSymm
-  simp only [tensorBody,inst3,subst_term,subst_fstT,subst_sndT,subst_entry,
-    Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,Matrix.head_cons,Matrix.tail_cons]
-  have h := snd_pair (Γ := Γ) p (pairT P w)
-  unfold data
-  ipra_congr (term (var 0) (var 1) (entry (var 2) (var 3)) (var 4) : PTm 5)
-    with [fst_pair _ _,(congrFst h).eqTrans (fst_pair _ _),(congrSnd h).eqTrans (snd_pair _ _),
-      .eqRefl i,.eqRefl j] using [subst_term]
-
 /-- Read one literal coordinate phase at the raw word digit. -/
 theorem tensor_term_at (p P w i j : PTm n) :
-    Γ ⊢[PRAAx] inst3 tensorBody i j (data p P w) ≐ term p P (entry w i) j :=
-  (tensor_at p P w i j).eqTrans (CharacterAdditiveCycleCancellation.row_at p P (entry w i) j)
+    Γ ⊢[PRAAx] inst3 tensorBody i j (data p P w) ≐ term p P (entry w i) j := by
+  ipra_eval [tensorBody, data, subst_term, subst_entry]
 
 theorem axis_at (p P w i : PTm n) :
     Γ ⊢[PRAAx] inst2 axisBody i (data p P w) ≐ additiveCycle p P (entry w i) := by
-  simp only [axisBody,inst2,subst_cycle,subst_fstT,subst_sndT,subst_entry,
-    Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
-  have h := snd_pair (Γ := Γ) p (pairT P w)
-  unfold data
-  ipra_congr (additiveCycle (var 0) (var 1) (entry (var 2) (var 3)) : PTm 4)
-    with [fst_pair _ _, (congrFst h).eqTrans (fst_pair _ _),
-      (congrSnd h).eqTrans (snd_pair _ _),.eqRefl i] using [subst_cycle]
+  ipra_eval [axisBody, data, subst_cycle, subst_entry]
 
 private theorem row_at (p P w i : PTm n) :
     Γ ⊢[PRAAx] row tensorBody i P (data p P w) ≐ additiveCycle p P (entry w i) := by
@@ -82,8 +61,10 @@ private theorem row_at (p P w i : PTm n) :
   ipra_enter [_panel] using [subst_data]
   let S (a : PTm n) := Syn.shift a
   let j : PTm (n+1) := var 0
-  exact (congrInst3 tensorBody (fst_pair (S i) (data (S p) (S P) (S w))) (.eqRefl j)
-    (snd_pair (S i) (data (S p) (S P) (S w)))).eqTrans (tensor_at (S p) (S P) (S w) (S i) j)
+  rw [← GaussianRationalFubini.row_body_at]
+  exact (GaussianRationalFubini.row_entry tensorBody (S i) j (data (S p) (S P) (S w))).eqTrans
+    ((tensor_term_at (S p) (S P) (S w) (S i) j).eqTrans
+      (CharacterAdditiveCycleCancellation.row_at (S p) (S P) (entry (S w) (S i)) j).eqSymm)
 
 /-- The additive character sum over all radix words is the finite
 product of the one-coordinate sums at its actual frequencies. -/
