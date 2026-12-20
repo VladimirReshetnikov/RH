@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Bounds.PrincipalApproximantBounds
+import IPRADerivations.AnalyticNumberTheory.Zeta.PrincipalApproximantBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedPrincipalAverageBudget
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.QuadraticContourInputs
 

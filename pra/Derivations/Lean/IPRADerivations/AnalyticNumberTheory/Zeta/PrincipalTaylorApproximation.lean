@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Bounds.PrincipalApproximantBounds
+import IPRADerivations.Analysis.Complex.RoundedTaylorApproximation
+import IPRADerivations.AnalyticNumberTheory.Zeta.PrincipalApproximantBounds
 
 /-!
 # Taylor polynomial from a finite principal approximant

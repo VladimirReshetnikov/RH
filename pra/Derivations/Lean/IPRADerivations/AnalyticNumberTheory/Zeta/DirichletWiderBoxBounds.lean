@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.Zeta.NonprincipalApproximantDiskBounds
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Bounds.PrincipalApproximantBounds
+import IPRADerivations.AnalyticNumberTheory.Zeta.PrincipalApproximantBounds
 
 /-!
 # Uniform upper bound for the wider Dirichlet boxes

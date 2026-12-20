@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Taylor.PrincipalTaylorApproximation
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Bounds.PrincipalSplitLogDerivative
+import IPRADerivations.AnalyticNumberTheory.Zeta.PrincipalTaylorApproximation
+import IPRADerivations.AnalyticNumberTheory.Zeta.PrincipalSplitLogDerivative
 
 /-!
 # Report comparisons for the concrete principal Taylor polynomial

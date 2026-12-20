@@ -1,7 +1,7 @@
 import IPRADerivations.Analysis.Complex.DerivativeEstimates
+import IPRADerivations.Analysis.Complex.TaylorDisk
 import IPRADerivations.AnalyticNumberTheory.Zeta.RegularizedZetaPartialLimit
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Bounds.PrincipalRegularizedFactors
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.Taylor.QuarticTaylorApproximation
+import IPRADerivations.AnalyticNumberTheory.Zeta.PrincipalRegularizedFactors
 
 /-!
 # Bounds for the actual regularized principal function
@@ -17,7 +17,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalApproximantBounds
 
 open Complex DirichletCharacter Metric Set
 open LeanProofs.IPRA.Analysis.ComplexEstimates (norm_deriv_le_of_rectangle)
-open OneSidedPrincipalEulerFactors (principalEulerFactor regularized_principal_euler_factors)
+open OneSidedPrincipalEulerFactors (principalEulerFactor regularized_principal_euler_factors
+  hasDerivAt_principalEulerFactor)
 open PrincipalRegularizedFactors (norm_principal_at_two norm_principal_factor_product_le
   norm_regularized_principal_le)
 open RegularizedZetaPartialSums (partialSum partialSum_error_le)
@@ -32,10 +33,8 @@ theorem differentiable_principalPartial (q N : ℕ) : Differentiable ℂ (princi
   unfold principalPartial
   apply Differentiable.mul _ (RegularizedZetaPartialSums.differentiable_partial N)
   apply Differentiable.fun_finsetProd
-  intro p hp
-  unfold principalEulerFactor
-  exact (differentiable_const _).sub
-    (differentiable_id.neg.const_cpow (Or.inl (Nat.cast_ne_zero.2 (Nat.prime_of_mem_primeFactors hp).ne_zero)))
+  intro p hp z
+  exact (hasDerivAt_principalEulerFactor (Nat.prime_of_mem_primeFactors hp).one_lt z).differentiableAt
 
 theorem principalPartial_error_le (q : ℕ) [NeZero q] (N : ℕ) (hN : 0 < N)
     {z : ℂ} (hz : 0 < z.re) :

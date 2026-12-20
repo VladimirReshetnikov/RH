@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedPrincipalPole
+import IPRADerivations.Analysis.Complex.OneSidedSplitPolynomial
+import IPRADerivations.AnalyticNumberTheory.Perron.OneSidedPerronInversion
 import Mathlib.NumberTheory.LSeries.Nonvanishing
 
 /-!
@@ -28,16 +29,14 @@ theorem regularized_principal_euler_factors (q : ℕ) [NeZero q] (z : ℂ) :
 
 theorem principalEulerFactor_ne_zero {p : ℕ} (hp : 1 < p) {z : ℂ} (hz : 0 < z.re) :
     principalEulerFactor p z ≠ 0 := by
-  have hp' : (1 : ℝ) < p := by exact_mod_cast hp
   have hnorm : ‖(p : ℂ)^(-z)‖ < 1 := by
-    rw [← Complex.ofReal_natCast, Complex.norm_cpow_eq_rpow_re_of_pos (zero_lt_one.trans hp'),
-      Complex.neg_re]
-    exact Real.rpow_lt_one_of_one_lt_of_neg hp' (neg_lt_zero.mpr hz)
+    rw [Complex.norm_natCast_cpow_of_pos (zero_lt_one.trans hp), Complex.neg_re]
+    exact Real.rpow_lt_one_of_one_lt_of_neg (by exact_mod_cast hp) (neg_lt_zero.mpr hz)
   intro h
   rw [(sub_eq_zero.1 h).symm, norm_one] at hnorm
   exact hnorm.false
 
-private theorem hasDerivAt_principalEulerFactor {p : ℕ} (hp : 1 < p) (z : ℂ) :
+theorem hasDerivAt_principalEulerFactor {p : ℕ} (hp : 1 < p) (z : ℂ) :
     HasDerivAt (principalEulerFactor p) ((p : ℂ)^(-z)*Complex.log (p : ℂ)) z := by
   have h := (hasDerivAt_const z (1 : ℂ)).fun_sub
     ((hasDerivAt_id z).neg.const_cpow (Or.inl (Nat.cast_ne_zero.2 (zero_lt_one.trans hp).ne')))

@@ -1,6 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedPrincipalEulerFactors
+import IPRADerivations.AnalyticNumberTheory.Zeta.OneSidedPrincipalEulerFactors
 import IPRADerivations.AnalyticNumberTheory.Zeta.NonprincipalApproximantDiskBounds
-import Mathlib.Data.Nat.Factorization.Basic
+import IPRADerivations.AnalyticNumberTheory.Zeta.EulerFactorBounds
 
 /-!
 # Principal center and imprimitive norm bounds
@@ -30,18 +30,8 @@ theorem norm_principal_at_two (q : ℕ) [NeZero q] {z : ℂ} (hz : z.re = 2) :
 right of the imaginary axis. -/
 theorem norm_principal_factor_product_le (q : ℕ) [NeZero q] {z : ℂ} (hz : 0 < z.re) :
     ‖∏ p ∈ q.primeFactors, principalEulerFactor p z‖ ≤ (q : ℝ) := by
-  rw [norm_prod]
-  have hprod : ((∏ p ∈ q.primeFactors, p : ℕ) : ℝ) ≤ q :=
-    Nat.cast_le.mpr (Nat.le_of_dvd (NeZero.pos q) (Nat.prod_primeFactors_dvd q))
-  refine _root_.le_trans ?_ (by simpa only [Nat.cast_prod] using hprod)
-  gcongr with p hp
-  have hp₁ : (1 : ℝ) < p := by exact_mod_cast (Nat.prime_of_mem_primeFactors hp).one_lt
-  have hp₂ : (2 : ℝ) ≤ p := by exact_mod_cast (Nat.prime_of_mem_primeFactors hp).two_le
-  have hpow : ‖(p : ℂ) ^ (-z)‖ < 1 := by
-    rw [← Complex.ofReal_natCast, Complex.norm_cpow_eq_rpow_re_of_pos (zero_lt_one.trans hp₁),
-      Complex.neg_re]
-    exact Real.rpow_lt_one_of_one_lt_of_neg hp₁ (neg_lt_zero.2 hz)
-  exact (norm_sub_le (1 : ℂ) _).trans (by rw [norm_one]; linarith)
+  simpa only [principalEulerFactor, one_mul] using
+    EulerFactorBounds.norm_euler_product_le q (fun _ => 1) (fun _ => norm_one.le) hz.le
 
 /-- A bound on the single zeta principal regularization transfers to
 every imprimitive principal factor without changing its geometry. -/

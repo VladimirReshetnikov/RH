@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.Complex.TaylorDerivativeComparison
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.RightLine.PrincipalRightBoxGrid
+import IPRADerivations.AnalyticNumberTheory.Zeta.PrincipalRightBoxGrid
 
 /-!
 # Principal logarithmic derivative on the finite certified right box

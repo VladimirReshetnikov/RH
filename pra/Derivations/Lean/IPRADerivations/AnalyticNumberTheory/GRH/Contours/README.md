@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md) and [`AnalyticNumberTheory/README.md`](../../README.md).
 
-This family contains **349 Lean modules**. Finite rational grids, side and rectangle decompositions, logarithmic-derivative integrals, pole and winding contributions, original report schedules, and aggregate error bounds.
+This family contains **348 Lean modules**. Finite rational grids, side and rectangle decompositions, logarithmic-derivative integrals, pole and winding contributions, original report schedules, and aggregate error bounds.
 
 ## Subdirectories
 
@@ -11,7 +11,7 @@ This family contains **349 Lean modules**. Finite rational grids, side and recta
 | `Horizontal/` | 93 | Top and bottom horizontal contour segments and error estimates. |
 | `Kernel/` | 33 | Contour integration kernels and weight bounds. |
 | `Left/` | 69 | Left vertical contour segments near the critical line. |
-| `Rectangles/` | 45 | Rectangle decompositions, grid alignments, and box-level assemblies. |
+| `Rectangles/` | 44 | Rectangle decompositions, grid alignments, and box-level assemblies. |
 | `Residues/` | 91 | Pole, winding, and residue contributions on finite contour grids. |
 | `Right/` | 18 | Right vertical contour segments in the convergence half-plane. |
 

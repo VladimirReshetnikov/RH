@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.Zeta.EulerFactorBounds
 import IPRADerivations.AnalyticNumberTheory.Primes.Progressions.OneSidedCharacterTransfer
 import Mathlib.Data.Nat.Factorization.Basic
 import Mathlib.Data.Nat.Prime.Int
@@ -224,15 +225,8 @@ theorem lower_margin_of_changeLevel {d q : ℕ} [NeZero d] [NeZero q] (hdq : d �
     _ ≤ ∏ _p ∈ deletedPrimes d q, (2 : ℝ) := by
       rw [norm_prod]
       refine Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _) fun p hp => ?_
-      have hp' := prime_of_mem_deletedPrimes hp
-      have hpow : ‖(p : ℂ)^(-z)‖ ≤ 1 := by
-        rw [Complex.norm_natCast_cpow_of_pos hp'.pos,Complex.neg_re]
-        exact Real.rpow_le_one_of_one_le_of_nonpos (by exact_mod_cast hp'.one_lt.le)
-          (neg_nonpos.2 hre)
-      refine (norm_sub_le _ _).trans ?_
-      rw [norm_mul,norm_one]
-      exact (_root_.add_le_add le_rfl
-        (mul_le_mul (ψ.norm_le_one _) hpow (norm_nonneg _) zero_le_one)).trans_eq (by norm_num)
+      exact EulerFactorBounds.norm_euler_factor_le_two (prime_of_mem_deletedPrimes hp).pos
+        (ψ.norm_le_one _) hre
     _ = (2 : ℝ)^(deletedPrimes d q).card := by simp
     _ ≤ _ := by exact_mod_cast two_pow_deletedPrimes_card_le_quotient hdq
   refine (div_le_iff₀ (show (0 : ℝ) < (q/d : ℕ) by exact_mod_cast quotient_pos hdq)).2 ?_

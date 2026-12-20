@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.Complex.TaylorRectangle
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Bounds.PrincipalApproximantBounds
+import IPRADerivations.AnalyticNumberTheory.Zeta.PrincipalApproximantBounds
 
 /-!
 # Finite principal grid for the exact right-hand box

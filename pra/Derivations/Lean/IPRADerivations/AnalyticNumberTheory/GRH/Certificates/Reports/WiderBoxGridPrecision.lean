@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.Complex.WiderBoxMargin
 import IPRADerivations.AnalyticNumberTheory.Zeta.DirichletRightStripMargin
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.DirichletWiderBoxBounds
+import IPRADerivations.AnalyticNumberTheory.Zeta.DirichletWiderBoxBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Nonprincipal.Bounds.NonprincipalRightGridCompleteness
 
 /-!
