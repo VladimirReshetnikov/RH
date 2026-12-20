@@ -2,16 +2,21 @@
 
 Back to [`GRH/README.md`](../README.md) and [`AnalyticNumberTheory/README.md`](../../README.md).
 
-This family contains **269 Lean modules**. Local residue algebras, original source coordinates, carrying matrices, bounded Smith elimination, determinant and exponent invariants, and realized factorizations.
+This family contains **266 Lean modules**. Local residue algebras, original source coordinates, carrying matrices, bounded Smith elimination, determinant and exponent invariants, and realized factorizations.
 
 See also [packed finite algebras](../../../Algebra/FiniteAlgebra/README.md#packed-determinants-and-symmetric-powers) for selected minors, the tensor unit search, pivot products and symmetric powers.
+
+The [cofactor inverse](../../ModularArithmetic/CofactorInverse.lean),
+[scalar quotient](../../ModularArithmetic/ScalarQuotient.lean), and
+[interpretation in the standard model](../../ModularArithmetic/ScalarQuotientReading.lean)
+work at any prime-power precision.
 
 ## Subdirectories
 
 | Subdirectory | Lean files | Focus |
 |---|---:|---|
 | `Carry/` | 49 | Carrying matrices and local carry-propagation bounds. |
-| `LocalArithmetic/` | 26 | Local p-adic / modular arithmetic for Hecke-colength computations. |
+| `LocalArithmetic/` | 23 | Local p-adic / modular arithmetic for Hecke-colength computations. |
 | `Residue/` | 51 | Local residue-algebra structures and coordinate reductions. |
 | `Smith/` | 89 | Bounded Smith normal form: elimination (`Elimination/`), inverses (`Inverse/`), and projections (`Projection/`). |
 | `Source/` | 54 | Original source-coordinate packing and local realizations. |

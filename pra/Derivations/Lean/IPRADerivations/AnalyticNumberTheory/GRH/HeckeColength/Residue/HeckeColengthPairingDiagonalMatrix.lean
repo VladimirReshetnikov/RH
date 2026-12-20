@@ -20,7 +20,7 @@ open HeckeColengthCarryCoefficientSum (carryDotSum dotBody dotData subst_dotData
 open HeckeColengthResidueMatrixProduct (residueMatrixProduct residue_matrix_product_at)
 open HeckeColengthResidueZeroFold (packed_zero_coordinates product_vector_zero)
 open TerminalJetResidueProducts (zero_coordinates_at zero_coordinates_congr)
-open HeckeColengthDiagonalWeights (pairingWeight subst_pairingWeight)
+open LeanProofs.IPRA.AnalyticNumberTheory.ModularArithmetic (pairingWeight subst_pairingWeight)
 open HeckeColengthExponentWords (variableCount degree exponentCount exponentWords subst_exponentCount subst_exponentWords)
 open HeckeColengthMonicTensor (monicProductWord subst_monicProductWord)
 open HeckeColengthMonicUnitReading (monic_tensor_unit_search_succeeds)

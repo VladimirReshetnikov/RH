@@ -1,7 +1,7 @@
-import IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalDeterminantPrimeCongruence
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullGradedCoupling
-import IPRADerivations.Analysis.Exponential.FiniteSeries.Graded.Integral
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalJetExponential
+import IPRADerivations.Analysis.RationalArithmetic.Representations.RationalPrimeCongruence
+import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.ClearedFraction
+import IPRADerivations.Core.OrderTactics
+import IPRADerivations.Core.LogicTactics
 
 /-! Losing the valuation of a common denominator suffices for
 congruence of the normalized fractions. The cancellation removes a
@@ -11,20 +11,10 @@ set_option autoImplicit false
 set_option maxHeartbeats 1450000
 set_option maxRecDepth 7300
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
+namespace LeanProofs.IPRA.Analysis.RationalPrimeDivisibility
 
 open_ipra
-export LeanProofs.IPRA.Analysis.GradedExponential
-  (gradedList subst_gradedList graded_list_at gradedFactors gradedShifts gradeOutput
-   subst_gradedFactors subst_gradedShifts subst_gradeOutput graded_product graded_product_shift
-   exponentialGrade exponentialWhole exponentialOrder subst_exponentialGrade
-   subst_exponentialWhole subst_exponentialOrder graded_surplus graded_exponential_cover
-   graded_numerator gradedExponentialTerm subst_gradedExponentialTerm expansionTerm
-   subst_expansionTerm graded_exponential_integral)
-
-export LeanProofs.IPRA.Analysis.RationalPrimeDivisibility (graded_fraction_integral)
-
-open LeanProofs.IPRA.Analysis
+open LeanProofs.IPRA.AnalyticNumberTheory
 open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_congr zabs_scale)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_of_eq' dvd_mul')
 open RationalSupMetric (numeratorOf denominatorOf)
@@ -33,6 +23,7 @@ open RationalPrimeCongruence (congruent absoluteCrossDifference)
 open RationalNormalForm (absolute_scale_right)
 open RationalIntegerNormalization (normalize normalize_preserves_value)
 open Primes (prime)
+open LeanProofs.IPRA.Foundations.ChineseRemainder (eq_add_quo_of_rem_eq)
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val pw_pos')
 open ValuationMul (val_mul)
 open ValuationAdd (le_val_of_dvd dvd_of_le_val)
@@ -83,9 +74,9 @@ theorem precision_remainder (M x y : PTm n) (hM : Γ ⊢[PRAAx] le one M)
   refine .eqTrans ?_ (zabs_scale M q)
   apply zabs_congr
   simp only [q,ZT.toZ_sub,ZT.toZ_mul,ZT.toZ_ofNat]
-  rw [natEq (div_mod_at (x := x) pos).andE₁, natEq (div_mod_at (x := y) pos).andE₁]
-  simp only [Q.mk_add,Q.mk_mul,map_add,map_mul,natEq h]
-  ring
+  have eq := natEq (eq_add_quo_of_rem_eq pos h)
+  simp only [Q.mk_add,Q.mk_mul,map_add,map_mul] at eq
+  linear_combination eq
 
 theorem precision_natural_fraction (p k d x y : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hd : Γ ⊢[PRAAx] le one d)
@@ -100,4 +91,4 @@ theorem precision_natural_fraction (p k d x y : PTm n) (hp : Γ ⊢[PRAAx] prime
 #print axioms precision_remainder
 #print axioms precision_natural_fraction
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
+end LeanProofs.IPRA.Analysis.RationalPrimeDivisibility

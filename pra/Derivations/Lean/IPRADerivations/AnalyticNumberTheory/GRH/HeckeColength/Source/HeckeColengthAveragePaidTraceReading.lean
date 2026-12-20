@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Source.HeckeColengthAverageCandidateSource
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.LocalArithmetic.HeckeColengthPaidScalarQuotientReading
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.ScalarQuotientReading
 
 /-! Read the exact scalar data supplied by the computed trace to the
 native paid source minor, including its determinant's precision loss. -/
@@ -19,7 +19,7 @@ open HeckeColengthAverageScalarDetReading (average_scalar_modulus_reads)
 open HeckeColengthAverageSelectedTrace (selectedAverageTraceNumerator)
 open HeckeColengthExponentWords (exponentCount)
 open HeckeColengthPackedMinor (modulus)
-open HeckeColengthPaidScalarQuotientReading (paid_scalar_quotient_matches_cofactor)
+open LeanProofs.IPRA.AnalyticNumberTheory.ModularArithmetic (paid_scalar_quotient_matches_cofactor)
 open StandardArithmetic (holds_lt holds_le eval_pw eval_add eval_succ eval_factF)
 open LeanProofs.IPRA.Foundations.RuntimePermutationFactorialBound (factorial)
 

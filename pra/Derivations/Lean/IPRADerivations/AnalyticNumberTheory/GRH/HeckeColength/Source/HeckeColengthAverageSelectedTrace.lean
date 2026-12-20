@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.LocalArithmetic.HeckeColengthPaidScalarQuotient
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.ScalarQuotient
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Source.HeckeColengthAverageDualMatrix
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Source.HeckeColengthAverageOrbitGenerators
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Source.HeckeColengthAverageTraceNumerator
@@ -21,7 +21,7 @@ open HeckeColengthAverageMomentWeight (momentProfile subst_momentProfile)
 open HeckeColengthAverageOrbitGenerators (orbitGeneratorMatrix subst_orbitGeneratorMatrix)
 open HeckeColengthAverageTraceNumerator (orbitTraceNumerator orbit_trace_numerator_reads replaceActionColumn)
 open HeckeColengthExponentWords (exponentCount subst_exponentCount)
-open HeckeColengthPaidScalarQuotient (paidScalarQuotient paid_scalar_quotient_reads)
+open LeanProofs.IPRA.AnalyticNumberTheory.ModularArithmetic (paidScalarQuotient paid_scalar_quotient_reads)
 open HeckeColengthPackedMinor (modulus width unitWord)
 open HeckeColengthPackedProducts (productTable subst_productTable)
 open HeckeColengthPivotMatrix (unitVector)

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.LocalArithmetic.HeckeColengthDiagonalWeights
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.CofactorInverse
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Source.HeckeColengthPairingMultinomial
 
 /-! The two original Hecke diagonal weights are computed for each
@@ -7,11 +7,10 @@ literal retained exponent column at its prescribed prime precision. -/
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthPairingDiagonalProvider
 
 open_ipra exports
-open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val cof_eq_succ_pred cof_not_dvd pw_pos')
-open LeanProofs.IPRA.Foundations.ChineseRemainder (rem_mul_right_congr)
+open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open HeckeColengthDiagonalWeights (pairingWeight inverseResidue inverse_residue_mul
-  pairing_weight_mul_denominator)
+open LeanProofs.IPRA.AnalyticNumberTheory.ModularArithmetic (pairingWeight pairing_weight_mul_denominator)
+export LeanProofs.IPRA.AnalyticNumberTheory.ModularArithmetic (pairing_weight_mul_cofactor)
 open HeckeColengthExponentWords (letterCount variableCount degree exponentCount exponentWords)
 open HeckeColengthPairingMultinomial (pairingDenominator retained_pairing_denominator_budget)
 
@@ -25,27 +24,6 @@ variable {k : ℕ} {Γ : List (Fm PTm k)}
 def pairingPower (P f : PTm k) : PTm k := letterCount P * (pw (variableCount P) two * f)
 ipra_subst pairingPower [PTm.subst_mul, pw, subst_ap2, subst_fstT, subst_sndT, two,
   ConciseIPRA.PTm.subst_zero, ConciseIPRA.PTm.subst_succ]
-
-/-- The exact scalar congruence before multiplying back the prime
-part. This determines the residue of the original integral ratio
-even if the denominator has nonzero valuation. -/
-theorem pairing_weight_mul_cofactor (p h R b : PTm k) (hp : Γ ⊢[PRAAx] prime p)
-    (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) :
-    let t := val p b
-    let u := quo b (pw p t)
-    let q := pw p h
-    Γ ⊢[PRAAx] rem (pairingWeight p h R b*u) q ≐ rem (pw p (monus R t)) q := by
-  intro t u q
-  let s := pw p (monus R t)
-  let v := inverseResidue u q
-  have hq := pw_pos' (prime_eq_succ_pred hp) h
-  have hu : Γ ⊢[PRAAx] u ≐ succ (pred u) := cof_eq_succ_pred hp.andE₁ hb
-  have cop := AnalyticNumberTheory.Totient.coprime_pow hu (gcd_comm_one hu (gcd_prime hp (cof_not_dvd hp.andE₁ hb))) h
-  have inv := inverse_residue_mul u q hq cop
-  have openWeight := rem_mul_right_congr u hq (rem_rem' (s*v) hq)
-  have ordered : Γ ⊢[PRAAx] (s*v)*u ≐ (v*u)*s := by ipra_ring
-  exact openWeight.eqTrans ((congrAp2 remF ordered (.eqRefl q)).eqTrans
-    ((rem_mul_right_congr s hq inv).eqTrans (congrAp2 remF ((mul_comm one s).eqTrans (Common.mul_one_right s)) (.eqRefl q))))
 
 /-- The actual retained source denominator has positive value and a
 valuation within the original square-in-rank payment. -/

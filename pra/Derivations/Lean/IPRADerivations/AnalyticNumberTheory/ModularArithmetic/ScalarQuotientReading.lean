@@ -1,24 +1,23 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.LocalArithmetic.HeckeColengthPaidScalarQuotient
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.ScalarQuotient
 import IPRADerivations.Foundations.StandardModel.StandardArithmetic
-import Mathlib.Data.ZMod.Basic
+import Mathlib.Data.Nat.ModEq
 
-/-! Read the actual paid scalar quotient at the source residue precision. -/
+/-! Read the scalar quotient and its cofactor congruence as ordinary arithmetic. -/
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthPaidScalarQuotientReading
+namespace LeanProofs.IPRA.AnalyticNumberTheory.ModularArithmetic
 
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms naturalTerms_sound)
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val cof_eq cof_not_dvd)
-open HeckeColengthPaidScalarQuotient (paidScalarQuotient paid_scalar_quotient_cofactor)
-open StandardArithmetic (eval_pw eval_mul eval_rem eval_quo holds_prime_of_prime)
+open GRH.StandardArithmetic (eval_pw eval_mul eval_rem eval_quo holds_prime_of_prime)
 
 set_option autoImplicit false
 set_option maxHeartbeats 400000
 
 variable {k : ℕ}
 
-/-- Read the actual quotient's cofactor congruence in the signed
-integers used by the original native source. -/
+/-- The cofactor is coprime to the prime. Its product with the quotient
+agrees with the divided numerator modulo the requested prime power. -/
 theorem paid_scalar_quotient_matches_cofactor (p h d Y : PTm k) (e : Fin k → ℕ)
     (hp : Nat.Prime (termValue p e)) (hd : 0 < termValue d e) :
     let p' := termValue p e
@@ -52,11 +51,10 @@ theorem paid_scalar_quotient_matches_cofactor (p h d Y : PTm k) (e : Fin k → �
   simp only [eval_rem _ _ e hq, eval_mul, eval_quo _ _ e ha] at pay
   rw [show termValue a e = p'^v from eval_pw _ _ e, show termValue Q e = q from eval_pw _ _ e] at pay
   change (X*u) % q = (termValue Y e / p'^v) % q at pay
-  have m := congrArg (fun n : ℕ => (n : ZMod q)) pay
-  rw [ZMod.natCast_mod, ZMod.natCast_mod, Nat.cast_mul] at m
+  have eq : Nat.ModEq q (termValue Y e / p'^v) (X*u) := pay.symm
   refine ⟨fac, cop, ?_⟩
-  have qCast : (q : ℤ) = (p' : ℤ)^(termValue h e) := Nat.cast_pow _ _
-  rw [← qCast, ← ZMod.intCast_zmod_eq_zero_iff_dvd, Int.cast_sub, Int.cast_mul,
-    Int.cast_natCast, Int.cast_natCast, Int.cast_natCast, _root_.mul_comm (u : ZMod q), m, sub_self]
+  simpa only [q, Nat.cast_pow, Nat.cast_mul, _root_.mul_comm (X : ℤ) (u : ℤ)] using eq.dvd
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthPaidScalarQuotientReading
+#print axioms paid_scalar_quotient_matches_cofactor
+
+end LeanProofs.IPRA.AnalyticNumberTheory.ModularArithmetic

@@ -28,7 +28,7 @@ open HeckeColengthAverageMomentWeight (momentProfile)
 open HeckeColengthAverageOrbitGenerators (orbitGeneratorMatrix)
 open HeckeColengthExponentWords (exponentCount)
 open HeckeColengthResidueMatrixProduct (residueMatrixProductDims)
-open HeckeColengthDiagonalWeights (inverseResidue)
+open LeanProofs.IPRA.AnalyticNumberTheory.ModularArithmetic (inverseResidue)
 open HeckeColengthPackedProducts (productTable)
 open HeckeColengthPivotMatrix (unitVector)
 open HeckeColengthAverageSelectedTrace (packOrbitGenerators selectOrbitMinor selectedAverageTraceDenominator selectedAverageTraceNumerator

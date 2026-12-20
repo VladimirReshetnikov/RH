@@ -9,7 +9,7 @@ open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue)
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open HeckeColengthDiagonalWeights (pairingWeight subst_pairingWeight pairing_weight_mul_denominator)
+open LeanProofs.IPRA.AnalyticNumberTheory.ModularArithmetic (pairingWeight subst_pairingWeight pairing_weight_mul_denominator)
 open HeckeColengthExponentReading (exponentEquiv)
 open HeckeColengthExponentWords (exponentProfile subst_exponentProfile degree letterCount variableCount exponentCount exponentWords subst_exponentWords)
 open HeckeColengthPairingDiagonalProvider (pairing_weight_mul_cofactor)
