@@ -195,14 +195,7 @@ theorem embedTerm_up {n m : ℕ} (σ : Fin n → PTm m) :
 
 theorem embedFm_subst {n m : ℕ} (σ : Fin n → PTm m) (φ : Fm PTm n) :
     embedFm (φ.subst σ) = (embedFm φ).subst (fun i => embedTerm (σ i)) := by
-  induction φ generalizing m with
-  | eq s t => simp [embedFm, embedTerm_subst]
-  | bot => rfl
-  | and _ _ ih₁ ih₂ => simp [embedFm, ih₁, ih₂]
-  | or _ _ ih₁ ih₂ => simp [embedFm, ih₁, ih₂]
-  | imp _ _ ih₁ ih₂ => simp [embedFm, ih₁, ih₂]
-  | all _ ih => simp [embedFm, ih, embedTerm_up]
-  | ex _ ih => simp [embedFm, ih, embedTerm_up]
+  induction φ generalizing m <;> simp [embedFm, embedTerm_subst, embedTerm_up, *]
 
 /-- Classical PRA in the constant-extended language `CTm`. -/
 inductive CPRAExt : Theory CTm
@@ -249,14 +242,7 @@ theorem eraseC_up {n m : ℕ} (σ : Fin n → CTm m) :
 
 theorem eraseCFm_subst {n m : ℕ} (σ : Fin n → CTm m) (φ : Fm CTm n) :
     eraseCFm (φ.subst σ) = (eraseCFm φ).subst (fun i => eraseC (σ i)) := by
-  induction φ generalizing m with
-  | eq _ _ => simp [eraseCFm, eraseC_subst]
-  | bot => rfl
-  | and _ _ ih₁ ih₂ => simp [eraseCFm, ih₁, ih₂]
-  | or _ _ ih₁ ih₂ => simp [eraseCFm, ih₁, ih₂]
-  | imp _ _ ih₁ ih₂ => simp [eraseCFm, ih₁, ih₂]
-  | all _ ih => simp [eraseCFm, ih, eraseC_up]
-  | ex _ ih => simp [eraseCFm, ih, eraseC_up]
+  induction φ generalizing m <;> simp [eraseCFm, eraseC_subst, eraseC_up, *]
 
 theorem eraseCFm_shift {n : ℕ} (φ : Fm CTm n) :
     eraseCFm φ.shift = (eraseCFm φ).shift :=
@@ -264,8 +250,7 @@ theorem eraseCFm_shift {n : ℕ} (φ : Fm CTm n) :
 
 theorem map_shift_eraseCFm {n : ℕ} (Γ : List (Fm CTm n)) :
     (Γ.map Fm.shift).map eraseCFm = (Γ.map eraseCFm).map Fm.shift := by
-  simp only [List.map_map]
-  congr 1; funext χ; exact eraseCFm_shift χ
+  simp only [List.map_map, Function.comp_def, eraseCFm_shift]
 
 theorem eraseC_embedTerm {n : ℕ} (t : PTm n) : eraseC (embedTerm t) = t := by
   induction t with
@@ -273,14 +258,7 @@ theorem eraseC_embedTerm {n : ℕ} (t : PTm n) : eraseC (embedTerm t) = t := by
   | app _ _ ih => simp [ih]
 
 theorem eraseCFm_embedFm {n : ℕ} (φ : Fm PTm n) : eraseCFm (embedFm φ) = φ := by
-  induction φ with
-  | eq _ _ => simp [embedFm, eraseCFm, eraseC_embedTerm]
-  | bot => rfl
-  | and _ _ ih₁ ih₂ => simp [embedFm, eraseCFm, ih₁, ih₂]
-  | or _ _ ih₁ ih₂ => simp [embedFm, eraseCFm, ih₁, ih₂]
-  | imp _ _ ih₁ ih₂ => simp [embedFm, eraseCFm, ih₁, ih₂]
-  | all _ ih => simp [embedFm, eraseCFm, ih]
-  | ex _ ih => simp [embedFm, eraseCFm, ih]
+  induction φ <;> simp [embedFm, eraseCFm, eraseC_embedTerm, *]
 
 theorem eraseC_inst {n : ℕ} (t : CTm n) :
     (fun i => eraseC (Syn.inst t i)) = Syn.inst (eraseC t) := by
@@ -289,52 +267,29 @@ theorem eraseC_inst {n : ℕ} (t : CTm n) :
 
 theorem eraseC_prf {n : ℕ} {Γ : List (Fm CTm n)} {φ : Fm CTm n} (h : Γ ⊢[CPRAExt] φ) :
     Γ.map eraseCFm ⊢[CPRAAx] eraseCFm φ := by
-  induction h with
-  | hyp h => exact .hyp (List.mem_map_of_mem h)
-  | ax ha _ =>
-    rw [eraseCFm_subst]
-    cases ha with
-    | pra hp =>
-      rw [eraseCFm_embedFm]
-      exact .ax (Or.inl hp) _
-    | em ψ =>
-      exact .ax (Or.inr ⟨eraseCFm ψ, rfl⟩) _
-  | botE _ _ ih => exact .botE _ ih
-  | andI _ _ ih₁ ih₂ => exact .andI ih₁ ih₂
-  | andE₁ _ ih => exact .andE₁ ih
-  | andE₂ _ ih => exact .andE₂ ih
-  | orI₁ _ ih => exact .orI₁ ih
-  | orI₂ _ ih => exact .orI₂ ih
-  | orE _ _ _ ih ih₁ ih₂ => exact .orE ih ih₁ ih₂
-  | impI _ ih => exact .impI ih
-  | impE _ _ ih₁ ih₂ => exact .impE ih₁ ih₂
-  | allI _ ih =>
-    rw [map_shift_eraseCFm] at ih
-    exact .allI ih
-  | allE t _ ih =>
-    rw [eraseCFm_subst, eraseC_inst]
-    exact .allE (eraseC t) ih
-  | exI t _ ih =>
-    rw [eraseCFm_subst, eraseC_inst] at ih
-    exact .exI (eraseC t) ih
-  | exE _ _ ih₁ ih₂ =>
-    simp only [List.map_cons, eraseCFm_shift, map_shift_eraseCFm] at ih₂
-    exact .exE ih₁ ih₂
-  | eqRefl t => exact .eqRefl (eraseC t)
-  | eqSubst ψ _ _ _ _ ih₁ ih₂ =>
-    rw [eraseCFm_subst] at ih₂ ⊢
-    exact .eqSubst (eraseCFm ψ) _ _ ih₁ ih₂
+  have map_erase {k : ℕ} : (Fm.map (fun i => @eraseC i) : Fm CTm k → Fm PTm k) = eraseCFm := by
+    funext ψ
+    induction ψ <;> simp [Fm.map, eraseCFm, *]
+  let erasure : Interp CPRAExt CPRAAx :=
+    { f := fun i => @eraseC i
+      f_var := fun _ => rfl
+      f_subst := fun σ t => by rw [eraseC_subst]; exact .eqRefl _
+      f_ax := by
+        intro k ψ hψ
+        rw [map_erase]
+        cases hψ with
+        | pra hp =>
+          rw [eraseCFm_embedFm]
+          exact .axm (Or.inl hp)
+        | em χ => exact .axm (Or.inr ⟨eraseCFm χ, rfl⟩) }
+  have lifted := erasure.sound h
+  change Γ.map (Fm.map (fun i => @eraseC i)) ⊢[CPRAAx] φ.map (fun i => @eraseC i) at lifted
+  simpa only [map_erase] using lifted
 
 /-- `CPRAExt` is a conservative extension of `CPRAAx`. -/
 theorem cpraExt_conservative {n : ℕ} {Γ : List (Fm PTm n)} {φ : Fm PTm n}
     (h : Γ.map embedFm ⊢[CPRAExt] embedFm φ) : Γ ⊢[CPRAAx] φ := by
-  have h1 := eraseC_prf h
-  have hmap : (Γ.map embedFm).map eraseCFm = Γ := by
-    simp only [List.map_map]
-    conv_rhs => rw [← List.map_id Γ]
-    congr 1; funext χ; exact eraseCFm_embedFm χ
-  rw [hmap, eraseCFm_embedFm] at h1
-  exact h1
+  simpa [Function.comp_def, eraseCFm_embedFm] using eraseC_prf h
 
 /-! ## Constant-bound measure and constant-to-variable replacement -/
 
@@ -374,14 +329,9 @@ theorem maxConstTerm_embedTerm {n : ℕ} : ∀ t : PTm n, maxConstTerm (embedTer
   | .app _ ts =>
     Nat.eq_zero_of_le_zero (finMax_le (fun i => Nat.le_of_eq (maxConstTerm_embedTerm (ts i))))
 
-theorem maxConstFm_embedFm : {n : ℕ} → (φ : Fm PTm n) → maxConstFm (embedFm φ) = 0
-  | _, .eq s t => by simp [embedFm, maxConstFm, maxConstTerm_embedTerm]
-  | _, .bot => rfl
-  | _, .and φ ψ => by simp [embedFm, maxConstFm, maxConstFm_embedFm φ, maxConstFm_embedFm ψ]
-  | _, .or φ ψ => by simp [embedFm, maxConstFm, maxConstFm_embedFm φ, maxConstFm_embedFm ψ]
-  | _, .imp φ ψ => by simp [embedFm, maxConstFm, maxConstFm_embedFm φ, maxConstFm_embedFm ψ]
-  | _, .all φ => maxConstFm_embedFm φ
-  | _, .ex φ => maxConstFm_embedFm φ
+theorem maxConstFm_embedFm : {n : ℕ} → (φ : Fm PTm n) → maxConstFm (embedFm φ) = 0 := by
+  intro n φ
+  induction φ <;> simp [embedFm, maxConstFm, maxConstTerm_embedTerm, *]
 
 theorem maxConstTerm_subst {n m B : ℕ} {σ : Fin n → CTm m}
     (hσ : ∀ i, maxConstTerm (σ i) ≤ B) :
@@ -493,14 +443,7 @@ theorem liftSub_up (c : ℕ) {n m : ℕ} (σ : Fin n → CTm m) :
 
 theorem replaceConstFm_subst (c : ℕ) {n m : ℕ} (σ : Fin n → CTm m) (φ : Fm CTm n) :
     replaceConstFm c (φ.subst σ) = (replaceConstFm c φ).subst (liftSub c σ) := by
-  induction φ generalizing m with
-  | eq _ _ => simp [replaceConstFm, replaceConst_subst]
-  | bot => rfl
-  | and _ _ ih₁ ih₂ => simp [replaceConstFm, ih₁, ih₂]
-  | or _ _ ih₁ ih₂ => simp [replaceConstFm, ih₁, ih₂]
-  | imp _ _ ih₁ ih₂ => simp [replaceConstFm, ih₁, ih₂]
-  | all _ ih => simp [replaceConstFm, ih, liftSub_up]
-  | ex _ ih => simp [replaceConstFm, ih, liftSub_up]
+  induction φ generalizing m <;> simp [replaceConstFm, replaceConst_subst, liftSub_up, *]
 
 theorem replaceConstFm_shift (c : ℕ) {n : ℕ} (φ : Fm CTm n) :
     replaceConstFm c φ.shift = (replaceConstFm c φ).shift := by
@@ -513,8 +456,7 @@ theorem replaceConstFm_shift (c : ℕ) {n : ℕ} (φ : Fm CTm n) :
 
 theorem map_shift_replaceConstFm (c : ℕ) {n : ℕ} (Γ : List (Fm CTm n)) :
     (Γ.map Fm.shift).map (replaceConstFm c) = (Γ.map (replaceConstFm c)).map Fm.shift := by
-  simp only [List.map_map]
-  congr 1; funext χ; exact replaceConstFm_shift c χ
+  simp only [List.map_map, Function.comp_def, replaceConstFm_shift]
 
 theorem liftSub_inst (c : ℕ) {n : ℕ} (t : CTm n) :
     liftSub c (Syn.inst t) = Syn.inst (replaceConst c t) := by
@@ -632,22 +574,27 @@ def UsesC {n : ℕ} (S : Set (Fm CTm n)) (Δ : List (Fm CTm n)) : Prop :=
 def ConsistentC (S : Set (Fm CTm 0)) : Prop :=
   ∀ {Δ}, UsesC S Δ → ¬ (Δ ⊢[CPRAExt] Fm.bot)
 
+/-- Collect the assumptions in S and leave the extra formula at the head. -/
+private theorem split_insert_context {n : ℕ} {S : Set (Fm CTm n)} {φ : Fm CTm n}
+    {Δ : List (Fm CTm n)} (use : UsesC (insert φ S) Δ) :
+    ∃ Γ, UsesC S Γ ∧ Δ ⊆ φ :: Γ := by
+  classical
+  refine ⟨Δ.filter (· ≠ φ), ?_, ?_⟩
+  · intro a ha
+    obtain ⟨mem, ne⟩ := List.mem_filter.mp ha
+    exact (Set.mem_insert_iff.mp (use a mem)).resolve_left (of_decide_eq_true ne)
+  · intro a ha
+    by_cases e : a = φ
+    · exact List.mem_cons.mpr (.inl e)
+    · exact List.mem_cons_of_mem _ (List.mem_filter.mpr ⟨ha, decide_eq_true e⟩)
+
 theorem consistent_add_henkin {T : Set (Fm CTm 0)} {c : ℕ} {φ : Fm CTm 1}
     (hCons : ConsistentC T) (hT : ∀ ψ ∈ T, maxConstFm ψ ≤ c) (hφ : maxConstFm φ ≤ c) :
     ConsistentC (insert (Fm.ex φ ⟶ φ.subst (Syn.inst (CTm.const c))) T) := by
   classical
   intro Δ hUses hBot
   let henk : Fm CTm 0 := Fm.ex φ ⟶ φ.subst (Syn.inst (CTm.const c))
-  let Δ' := Δ.filter (· ≠ henk)
-  have hUses' : UsesC T Δ' := by
-    intro a ha
-    obtain ⟨hmem, hne⟩ := List.mem_filter.mp ha
-    exact (Set.mem_insert_iff.mp (hUses a hmem)).resolve_left (of_decide_eq_true hne)
-  have hSub : Δ ⊆ henk :: Δ' := by
-    intro a ha
-    by_cases e : a = henk
-    · exact List.mem_cons.mpr (.inl e)
-    · exact List.mem_cons_of_mem _ (List.mem_filter.mpr ⟨ha, decide_eq_true e⟩)
+  obtain ⟨Δ', hUses', hSub⟩ := split_insert_context hUses
   have hBot' : henk :: Δ' ⊢[CPRAExt] Fm.bot := hBot.weaken hSub
   have hShift0 := replaceConst_prf c hBot'
   have hExEq : replaceConstFm c (Fm.ex φ) = (Fm.ex φ).shift :=
@@ -732,8 +679,8 @@ instance prLevelCountable : ∀ d : ℕ, Countable (PRLevel d)
       rw [← heq] at hy
       exact Subtype.ext (Option.some.inj (hx.symm.trans hy))
   | d + 1 => by
-    letI : Countable (PRLevel d) := prLevelCountable d
-    letI : ∀ m : ℕ, Countable { p : PR m // prDepth p ≤ d } := fun m =>
+    let : Countable (PRLevel d) := prLevelCountable d
+    let : ∀ m : ℕ, Countable { p : PR m // prDepth p ≤ d } := fun m =>
       Function.Injective.countable
         (f := fun x : { p : PR m // prDepth p ≤ d } => (⟨⟨m, x.1⟩, x.2⟩ : PRLevel d))
         (by
@@ -813,7 +760,7 @@ instance ctmLevelCountable (n : ℕ) : ∀ d : ℕ, Countable (CTmLevel n d)
       rw [← heq] at hy
       exact Subtype.ext (hx.symm.trans hy)
   | d + 1 => by
-    letI : Countable (CTmLevel n d) := ctmLevelCountable n d
+    let : Countable (CTmLevel n d) := ctmLevelCountable n d
     let T := Fin n ⊕ ℕ ⊕ (Σ k : ℕ, PR k × (Fin k → CTmLevel n d))
     let emb : CTmLevel n (d + 1) → T := fun ⟨t, ht⟩ =>
       match t, ht with
@@ -888,8 +835,8 @@ instance fmLevelCountable : ∀ d : ℕ, Countable (FmLevel d)
       rw [← heq] at hy
       exact Subtype.ext (hx.symm.trans hy)
   | d + 1 => by
-    letI : Countable (FmLevel d) := fmLevelCountable d
-    letI : ∀ n : ℕ, Countable { φ : Fm CTm n // fmDepth φ ≤ d } := fun n =>
+    let : Countable (FmLevel d) := fmLevelCountable d
+    let : ∀ n : ℕ, Countable { φ : Fm CTm n // fmDepth φ ≤ d } := fun n =>
       Function.Injective.countable
         (f := fun x : { φ : Fm CTm n // fmDepth φ ≤ d } => (⟨⟨n, x.1⟩, x.2⟩ : FmLevel d))
         (by rintro ⟨a, _⟩ ⟨b, _⟩ h; cases h; rfl)
@@ -1042,29 +989,6 @@ theorem zorn_extendC {T : Set (Fm CTm 0)} (ok : ConsistentC T) :
   obtain ⟨s, hs, use⟩ := chain_supportC chain live h
   exact good hs use
 
-theorem max_closeC {S : Set (Fm CTm 0)} (max : Maximal ConsistentC S) {Γ : List (Fm CTm 0)}
-    {φ : Fm CTm 0} (use : UsesC S Γ) (proof : Γ ⊢[CPRAExt] φ) : φ ∈ S := by
-  classical
-  by_contra h
-  have bad : ¬ ConsistentC (insert φ S) := fun ok =>
-    h (max.2 ok (Set.subset_insert _ _) (Set.mem_insert _ _))
-  unfold ConsistentC at bad
-  push Not at bad
-  obtain ⟨Δ, use', bot⟩ := bad
-  let Δ' := Δ.filter (· ≠ φ)
-  have hkeep : UsesC S (Γ ++ Δ') := by
-    intro a ha
-    rcases List.mem_append.mp ha with hΓ | hΔ'
-    · exact use a hΓ
-    · obtain ⟨mem, ne⟩ := List.mem_filter.mp hΔ'
-      exact (Set.mem_insert_iff.mp (use' a mem)).resolve_left (of_decide_eq_true ne)
-  have hsub : Δ ⊆ φ :: (Γ ++ Δ') := by
-    intro a ha
-    by_cases e : a = φ
-    · exact List.mem_cons.mpr (.inl e)
-    · exact List.mem_cons_of_mem _ (List.mem_append.mpr (.inr (List.mem_filter.mpr ⟨ha, decide_eq_true e⟩)))
-  exact max.1 hkeep (.impE (.impI (bot.weaken hsub)) (proof.weaken (by simp)))
-
 theorem max_not_botC {S : Set (Fm CTm 0)} (ok : ConsistentC S) : Fm.bot ∉ S :=
   fun h => ok (Δ := [Fm.bot]) (by simp [UsesC, h]) Prf.hyp0
 
@@ -1076,14 +1000,16 @@ theorem max_refuteC {S : Set (Fm CTm 0)} (max : Maximal ConsistentC S) {φ : Fm 
   unfold ConsistentC at bad
   push Not at bad
   obtain ⟨Δ, use, bot⟩ := bad
-  refine ⟨Δ.filter (· ≠ φ), ?_, .impI (bot.weaken ?_)⟩
-  · intro a ha
-    obtain ⟨mem, ne⟩ := List.mem_filter.mp ha
-    exact (Set.mem_insert_iff.mp (use a mem)).resolve_left (of_decide_eq_true ne)
-  · intro a ha
-    by_cases e : a = φ
-    · exact List.mem_cons.mpr (.inl e)
-    · exact List.mem_cons_of_mem _ (List.mem_filter.mpr ⟨ha, decide_eq_true e⟩)
+  obtain ⟨Γ, hΓ, sub⟩ := split_insert_context use
+  exact ⟨Γ, hΓ, .impI (bot.weaken sub)⟩
+
+theorem max_closeC {S : Set (Fm CTm 0)} (max : Maximal ConsistentC S) {Γ : List (Fm CTm 0)}
+    {φ : Fm CTm 0} (use : UsesC S Γ) (proof : Γ ⊢[CPRAExt] φ) : φ ∈ S := by
+  by_contra h
+  obtain ⟨Δ, use', refute⟩ := max_refuteC max h
+  refine max.1 (Δ := Γ ++ Δ) ?_ (.impE (refute.weaken (by simp)) (proof.weaken (by simp)))
+  intro a ha
+  exact (List.mem_append.mp ha).elim (use a) (use' a)
 
 theorem max_mem_or_neg {S : Set (Fm CTm 0)} (max : Maximal ConsistentC S) (φ : Fm CTm 0) :
     φ ∈ S ∨ (φ ⟶ Fm.bot) ∈ S := by
@@ -1356,7 +1282,7 @@ theorem cpra_of_models {φ : Fm PTm 0}
     rw [Set.mem_singleton_iff] at hψ
     subst hψ
     exact maxConstFm_embedFm _
-  letI : Nonempty (Fm CTm 1) := ⟨Fm.bot⟩
+  let : Nonempty (Fm CTm 1) := ⟨Fm.bot⟩
   obtain ⟨enum, henum⟩ := exists_surjective_nat (Fm CTm 1)
   have hU : ConsistentC (⋃ k : ℕ, (henkinChain T₀ enum k).1) :=
     henkinChain_union_consistent T₀ hT₀Cons hT₀Bound enum
