@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Residues.RetainedCrossedRootRadialDifference
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.ComplexPhaseQuadraticVariation
+import IPRADerivations.Analysis.Exponential.Names.Phases.ComplexPhaseQuadraticVariation
 
 /-! The first-power estimate for the numerator of the literal retained kernel. -/
 

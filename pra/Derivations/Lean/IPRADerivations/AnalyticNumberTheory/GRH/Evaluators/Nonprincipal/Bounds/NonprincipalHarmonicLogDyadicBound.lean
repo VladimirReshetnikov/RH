@@ -1,8 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.CharacterSamples.RawCharacterHarmonicExponentialReading
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Nonprincipal.Taylor.NonprincipalTaylorWeightBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.ComplexQuarticDyadicTail
-import IPRADerivations.Analysis.Series.Harmonic.RationalHarmonicDyadicUpper
-import IPRADerivations.Analysis.Polynomials.RootFinding.DominantTerms.DirectionSelection.GaussianDominantPairAlgebra
+import IPRADerivations.Analysis.Exponential.Names.Phases.ComplexPhaseVariation
 
 /-! # A dyadic radius for the literal harmonic log sample -/
 
@@ -12,55 +11,14 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.NonprincipalHarmonicLogDyadic
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S)
-open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (S_mono)
-open GammaMeshRobinLogBridge (harmonicLog harmonicNumerator)
-open GaussianRationalHorner (qmul scalar_congr)
-open GaussianRationalMetric (bounded bounded_of_same_denominator)
+open GaussianRationalHorner (qmul)
+open GaussianRationalMetric (bounded)
 open GaussianRationalReciprocal (bound_congr bounded_product bounded_product_one)
-open GaussianRationalPolynomialExponential (factorial_positive)
-open RationalGaussianEmbedding (embed embed_from_representation)
-open RationalIntegerNormalization (normalize_preserves_value)
 open QuarticTaylorCoefficientProgram (negativeLog)
-open Products (fact)
+
+export ComplexPhaseVariation (harmonic_log_bounded log_sample_bounded)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)
-
-/-- The exact normalized harmonic difference is at most t if its argument
-is at most 2^t. The bound is uniform in every positive mesh Q. -/
-theorem harmonic_log_bounded (N Q t : PTm n) (hN : Γ ⊢[PRAAx] le one N)
-    (hQ : Γ ⊢[PRAAx] le one Q) (hNt : Γ ⊢[PRAAx] le N (pw two t)) :
-    Γ ⊢[PRAAx] bounded (embed (harmonicLog N Q)) t one := by
-  let U := Q*N
-  let F := fact U
-  let d := monus (S U F) (S Q F)
-  have hU : Γ ⊢[PRAAx] le Q U :=
-    le_congr (Common.mul_one_right Q) (.eqRefl _) (mul_le_mul_left Q hN)
-  have sn : Γ ⊢[PRAAx] S U F ≐ S Q F+d := eq_add_of_le (S_mono F hU)
-  have full := RationalHarmonicDyadicUpper.offset_upper Q N t F hQ hNt
-  have cap : Γ ⊢[PRAAx] le d (t*F) := by
-    have e := natEq sn
-    ipra_le sl full with e
-  have signed : Γ ⊢[PRAAx] ZT.eq (harmonicNumerator N Q) (ZT.ofNat d) := by
-    have e := natEq sn
-    apply ZT.derive
-    change 𝔞(S U F)-𝔞(S Q F) = ZT.toZ Γ (ZT.ofNat d)
-    simp only [ZT.toZ_ofNat,LeanProofs.IPRA.Q.mk_add,map_add] at e ⊢
-    linear_combination e
-  have hF := factorial_positive (Γ := Γ) U
-  have rep := embed_from_representation (harmonicLog N Q) (ZT.ofNat d) F
-    (scalar_congr (.eqRefl _) signed (.eqRefl _) (normalize_preserves_value _ _ hF))
-  have near := bounded_of_same_denominator hF rep
-    (le_congr (GaussianDominantPairAlgebra.radius_numerator_norm d).eqSymm (.eqRefl _) (le_refl (d*d)))
-  exact GaussianCoefficientNameBounds.bounded_radius_mono _ _ _ _ _ hF (le_refl one)
-    (le_congr (Common.mul_one_right d).eqSymm (.eqRefl _) cap) near
-
-/-- A logarithm cap for the original literal mesh sampler at every clock. -/
-theorem log_sample_bounded (p N t : PTm n) (hN : Γ ⊢[PRAAx] le one N)
-    (hNt : Γ ⊢[PRAAx] le N (pw two t)) : Γ ⊢[PRAAx]
-    bounded (ComplexPhase.logSample p N) t one :=
-  harmonic_log_bounded N (GammaEulerConstantName.mesh p) t hN (GammaEulerConstantName.mesh_positive p) hNt
 
 theorem negative_log_bounded (p N t : PTm n) (hN : Γ ⊢[PRAAx] le one N)
     (hNt : Γ ⊢[PRAAx] le N (pw two t)) : Γ ⊢[PRAAx] bounded (negativeLog p N) t one :=

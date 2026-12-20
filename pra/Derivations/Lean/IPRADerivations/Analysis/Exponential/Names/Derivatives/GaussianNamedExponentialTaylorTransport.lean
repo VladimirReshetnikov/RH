@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.Exponential.Names.Derivatives.GaussianNamedExponentialShiftDerivative
 import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.GaussianCyclicExponentialSamples
-import IPRADerivations.Analysis.Polynomials.RootFinding.FundamentalTheorem.Trajectory.GaussianGeneralFTAConstants
+import IPRADerivations.Analysis.Names.Approximation.GaussianSampleRadius
 import IPRADerivations.Analysis.Gamma.FunctionalEquations.ReciprocalGamma.GaussianGammaAdjacentCutoff
 import IPRADerivations.Analysis.Names.Rates.Transport.GaussianNamedRateRadius
 import IPRADerivations.Analysis.Names.Rates.Transport.GaussianNamedRateComposition
@@ -60,19 +60,8 @@ theorem exponential_samples (f : PR 2) (R x : PTm n) (hf : Γ ⊢[PRAAx] input f
 
 theorem radius_from_sample (f : PR 2) (x S : PTm n)
     (hf : Γ ⊢[PRAAx] GaussianRationalMetric.bounded (ap2 f zero x) S one) :
-    Γ ⊢[PRAAx] le (U f x) (two*S+two) := by
-  let q := ap2 f zero x
-  let C := GaussianRationalL1.qL1 q
-  let d := RationalSupMetric.denominatorOf C
-  let a := RationalIntegerNormalization.positivePart (RationalSupMetric.numeratorOf C)
-  let M := two*S
-  have hd := RationalArgmin.denominator_positive (Γ := Γ) C
-  have order := GaussianRationalL1Algebra.qL1_of_bounded q S one (le_refl one) hf
-  have clear := GaussianRationalMetric.comparison_to_cleared C (GaussianEuclideanDistanceName.fraction M one) a M d one
-    (GaussianGeneralFTAConstants.l1_natural_representation q)
-    (GaussianEuclideanDistanceName.fraction_represents M one (le_refl _)) order
-  have numle : Γ ⊢[PRAAx] le a (d*M) := le_congr (one_mul _) (mul_comm _ _) clear
-  exact add_le_add_right two (GaussianDescentClockArithmetic.ceiling_least a d M hd numle)
+    Γ ⊢[PRAAx] le (U f x) (two*S+two) :=
+  GaussianSampleRadius.radius_le f x S hf
 
 theorem rate (f g ℓ : PR 2) (R R₀ R₁ x v y w A B C : PTm n)
     (hR : Γ ⊢[PRAAx] le one R) (hf : Γ ⊢[PRAAx] input f R x)

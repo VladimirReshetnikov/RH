@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.ComplexPhase
-import IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussian
+import IPRADerivations.Analysis.Exponential.Names.Phases.ComplexPhase
+import IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussianNormSquare
 import Mathlib.NumberTheory.Harmonic.EulerMascheroni
 
 /-!
@@ -22,8 +22,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB)
 open StandardArithmetic StandardGaussian
 open Products (fact)
 open RationalSupMetric (denominatorOf)
-open ComplexLogarithmRemainder (re)
-open Filter Topology
+open Filter _root_.Topology
 open scoped Fm BigOperators
 
 variable {k : Nat}
@@ -37,9 +36,7 @@ theorem eval_harmonic_sum (N F : PTm k) (e : Fin k → Nat) :
     termValue (S N F) e = ∑ i ∈ Finset.range (termValue N e), termValue F e / (i+1) := by
   rw [eval_sumF]
   refine Finset.sum_congr rfl (fun i _ => ?_)
-  have hp : 0 < termValue (succ (var 0 : PTm 2)) ![i,termValue F e] := by
-    change 0 < i+1
-    omega
+  have hp : 0 < termValue (succ (var 0 : PTm 2)) ![i,termValue F e] := Nat.succ_pos i
   simpa only [hB, eval_var, eval_succ, Matrix.cons_val_zero, Matrix.cons_val_one,
     Matrix.head_cons] using eval_quo (var 1 : PTm 2) (succ (var 0)) ![i,termValue F e] hp
 
@@ -64,13 +61,11 @@ theorem read_harmonicLog (N Q : PTm k) (e : Fin k → Nat)
     dsimp only [F]
     rw [eval_fact]
     exact Nat.factorial_pos _
-  have hrep := RationalIntegerNormalization.normalize_preserves_value
-    (Γ := ([] : List (Fm PTm k))) (GammaMeshRobinLogBridge.harmonicNumerator N Q) F
-    (GammaEulerMesh.factorial_positive _)
-  have h := read_represented _ _ _ e hrep hp
+  have h := StandardGaussianNormSquare.read_normalize
+    (GammaMeshRobinLogBridge.harmonicNumerator N Q) F e hp
   have hle : termValue Q e ≤ termValue (Q*N) e := by
     rw [eval_mul]
-    simpa only [Nat.mul_one] using Nat.mul_le_mul_left (termValue Q e) (Nat.succ_le_of_lt hN)
+    exact Nat.le_mul_of_pos_right _ hN
   change readRational (GammaMeshRobinLogBridge.harmonicLog N Q) e = _ at h
   simp only [GammaMeshRobinLogBridge.harmonicNumerator, readInteger, F] at h
   rw [h, read_scaled_harmonic (Q*N) (Q*N) e le_rfl, read_scaled_harmonic Q (Q*N) e hle,
@@ -78,7 +73,9 @@ theorem read_harmonicLog (N Q : PTm k) (e : Fin k → Nat)
 
 private theorem read_embed (q : PTm k) (e : Fin k → Nat) :
     readGaussian (RationalGaussianEmbedding.embed q) e = (readRational q e : ℂ) := by
-  have hp : 0 < termValue (denominatorOf q) e := by rw [denominatorOf, eval_succ]; omega
+  have hp : 0 < termValue (denominatorOf q) e := by
+    rw [denominatorOf, eval_succ]
+    exact Nat.succ_pos _
   have rep := RationalGaussianEmbedding.embed_represents (Γ := ([] : List (Fm PTm k))) q
   rw [readGaussian_represented _ _ _ e rep hp, RationalGaussianEmbedding.native,
     (read_code _ _ e).1, (read_code _ _ e).2, readInteger_nat, eval_zero, Nat.cast_zero, _root_.zero_div]
@@ -101,14 +98,14 @@ theorem harmonic_gap_log_bounds (N Q : Nat) (hN : 0 < N) (hQ : 0 < Q) :
     let gap := (harmonic (Q * N) : ℝ) - harmonic Q
     0 ≤ gap ∧ gap ≤ Real.log N ∧ Real.log N - gap ≤ 1/(Q : ℝ) := by
   have hQN : 0 < Q*N := Nat.mul_pos hQ hN
-  have hle : Q ≤ Q*N := by simpa using Nat.mul_le_mul_left Q (Nat.succ_le_of_lt hN)
+  have hle : Q ≤ Q*N := Nat.le_mul_of_pos_right Q hN
   have hq : (0 : ℝ) < Q := by exact_mod_cast hQ
   have hn : (0 : ℝ) < N := by exact_mod_cast hN
   have hqn : (0 : ℝ) < ↑(Q*N) := by exact_mod_cast hQN
   have hlog : Real.log (↑(Q*N) : ℝ) = Real.log Q + Real.log N := by
     rw [Nat.cast_mul, Real.log_mul hq.ne' hn.ne']
   have hupper := Real.strictAnti_eulerMascheroniSeq'.antitone hle
-  simp only [Real.eulerMascheroniSeq', hQ.ne', hQN.ne', if_false, hlog] at hupper
+  simp only [Real.eulerMascheroniSeq', hQ.ne', hQN.ne', ite_false, hlog] at hupper
   have hlower := Real.strictMono_eulerMascheroniSeq.monotone hle
   simp only [Real.eulerMascheroniSeq] at hlower
   have hplus := Real.log_le_log hqn (show (↑(Q*N) : ℝ) ≤ ↑(Q*N)+1 by linarith)
@@ -143,7 +140,7 @@ theorem read_logSample_bounds (p N : PTm k) (e : Fin k → Nat) (hN : 0 < termVa
 theorem tendsto_harmonic_gap_log (N : Nat) (hN : 0 < N) :
     Tendsto (fun Q : Nat => (harmonic (Q * N) : ℝ) - harmonic Q) atTop (nhds (Real.log N)) := by
   have hc : Tendsto (fun Q : Nat => Q * N) atTop atTop :=
-    tendsto_atTop_mono (fun Q => by simpa using Nat.mul_le_mul_left Q (Nat.succ_le_of_lt hN)) tendsto_id
+    tendsto_atTop_mono (fun Q => Nat.le_mul_of_pos_right Q hN) tendsto_id
   have h := ((Real.tendsto_harmonic_sub_log.comp hc).sub Real.tendsto_harmonic_sub_log).add_const (Real.log N)
   rw [sub_self, _root_.zero_add] at h
   refine h.congr' ?_

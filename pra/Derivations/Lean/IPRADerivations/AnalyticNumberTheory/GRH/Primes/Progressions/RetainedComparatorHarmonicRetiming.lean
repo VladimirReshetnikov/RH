@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.ComplexPhase
+import IPRADerivations.Analysis.Exponential.Names.Phases.ComplexPhase
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.HarmonicDyadic
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RatioEndpoint
 import IPRADerivations.Analysis.Logarithm.PositiveAxis.GaussianPositiveRationalLogarithmProperness

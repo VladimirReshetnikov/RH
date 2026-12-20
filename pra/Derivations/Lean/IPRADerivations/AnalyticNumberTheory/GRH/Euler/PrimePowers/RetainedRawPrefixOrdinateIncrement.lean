@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.RetainedPhaseIncrementSamples
+import IPRADerivations.Analysis.Exponential.Names.Phases.ComplexPhaseIncrementSamples
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.CharacterSamples.RawCharacterRightStripTail
 import IPRADerivations.Analysis.Series.ReciprocalSquares.GaussianReciprocalSquarePrefixDistance
 import IPRADerivations.Core.OrderTactics

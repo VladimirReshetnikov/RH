@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.ClosedFormsExponent
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.ClosedFormsLogSum
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.MellinCostRow
+import IPRADerivations.Analysis.Names.Approximation.GaussianSampleRadius
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
 import IPRADerivations.Foundations.PowerTactics
 
@@ -23,7 +23,7 @@ With `Λ(T) = radius(1, T) = (T + 1) + 25` the compact cap of the named logarith
 
 * `coefficient_bound`: `|z/B| ≤ R` from `|z| ≤ R·B`;
 * `exponent_sample_bound`: every sample of `E` at `y = a/b ∈ [1, T]` has modulus at most `R·Λ(T)`;
-* `exponent_radius_le`: the disk of `E` is `U(E) ≤ 2·R·Λ(T) + 2` (`MellinCostRow.radius_le`);
+* `exponent_radius_le`: the disk of `E` is `U(E) ≤ 2·R·Λ(T) + 2` (`GaussianSampleRadius.radius_le`);
 * `power_bound_program`: **`U(powerF, powerData(z/B + 1, B, a, b)) ≤ powerCapBound R T =
   2·3^{2·R·Λ(T)+2} + 2`** for `1 ≤ b ≤ a ≤ T·b` and `|z| ≤ R·B`: the zeroth sample of the
   exponential name has modulus at most `3^{U(E)}`
@@ -104,14 +104,14 @@ theorem exponent_sample_bound (p z R B a b T : PTm n) (hz : Γ ⊢[PRAAx] source
 theorem exponent_radius_le (z R B a b T : PTm n) (hz : Γ ⊢[PRAAx] source z R B one)
     (hd : Γ ⊢[PRAAx] GaussianCompactLogarithmBounds.domain a b one T) :
     Γ ⊢[PRAAx] le (powerRadius (shifted z B) B a b) (exponentCap R T) :=
-  MellinCostRow.radius_le powerExponentF (powerExponentData (shifted z B) B a b) (R*logCap T)
+  GaussianSampleRadius.radius_le powerExponentF (powerExponentData (shifted z B) B a b) (R*logCap T)
     (exponent_sample_bound zero z R B a b T hz hd)
 
 /-- **The bound program of the Mellin power name** at a node `a/b ∈ [1, T]`. -/
 theorem power_bound_program (z R B a b T : PTm n) (hz : Γ ⊢[PRAAx] source z R B one)
     (hd : Γ ⊢[PRAAx] GaussianCompactLogarithmBounds.domain a b one T) :
     Γ ⊢[PRAAx] le (GaussianNameBounds.U powerF (powerData (shifted z B) B a b)) (powerCapBound R T) :=
-  MellinCostRow.radius_le powerF (powerData (shifted z B) B a b) (pw (num 3) (exponentCap R T))
+  GaussianSampleRadius.radius_le powerF (powerData (shifted z B) B a b) (pw (num 3) (exponentCap R T))
     (GaussianCoefficientNameBounds.bounded_radius_mono_one
       (pw_le_pw_exp (Common.one_le_succ (num 2)) (exponent_radius_le z R B a b T hz hd))
       (GaussianCyclicExponentialSamples.exponential_bound powerExponentF (powerRadius (shifted z B) B a b)

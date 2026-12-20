@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.ComplexPhase
+import IPRADerivations.Analysis.Exponential.Names.Phases.ComplexPhase
 import IPRADerivations.Analysis.Exponential.IntegerPowers.GaussianBoundedIntegerExponential
 import IPRADerivations.Analysis.Exponential.IntegerPowers.GaussianRobinMeshExponential
 

@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Residues.RetainedCrossedRootBin
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.ComplexPhaseMagnitude
+import IPRADerivations.Analysis.Exponential.Names.Phases.ComplexPhaseMagnitude
 import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.PowerCleared
 
 /-! A cleared power bound on the actual kernel sample at the original crossed-root cutoff. -/

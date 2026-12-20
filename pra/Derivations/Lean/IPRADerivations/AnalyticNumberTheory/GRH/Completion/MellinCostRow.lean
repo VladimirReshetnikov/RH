@@ -1,8 +1,10 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.MellinBridgeSum
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.MellinRowCost
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Nonprincipal.Bounds.NonprincipalHarmonicLogDyadicBound
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.ComplexPhaseMagnitude
+import IPRADerivations.Analysis.Exponential.Names.Phases.ComplexPhaseOrdinateIncrement
+import IPRADerivations.Analysis.Names.Approximation.GaussianSampleRadius
 import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.GaussianCyclicExponentialSamples
 import IPRADerivations.Analysis.Polynomials.RootFinding.Adequacy.GaussianRootScheduleOrder
+import IPRADerivations.Core.OrderTactics
 
 /-!
 # The moduli of the rows of the Mellin bridge are at most `2·3^{6·bl(N)+2} + 37`
@@ -49,7 +51,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.MellinCostRow
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianRationalMetric (bounded)
 open GaussianRootSchedule (binaryLength binary_length_correct)
 open MellinBridgeSum (costSum costBody costData cost_body_at)
 open RawCharacterWeightedPhaseAgreement (rowCost)
@@ -59,22 +60,8 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-! ### Disks of names from their zeroth samples -/
 
-/-- The integer ceiling of the `ℓ¹` norm is at most twice a Euclidean radius. -/
-theorem ceil_l1_le (z M : PTm n) (h : Γ ⊢[PRAAx] bounded z M one) :
-    Γ ⊢[PRAAx] le (GaussianGeneralFTAConstants.ceilL1 z) (two*M) :=
-  GaussianDescentClockArithmetic.ceiling_least _ _ _ (RationalArgmin.denominator_positive _)
-    (le_congr (one_mul _) (mul_comm _ _)
-      (GaussianRationalMetric.comparison_to_cleared _ _ _ _ _ _
-        (GaussianGeneralFTAConstants.l1_natural_representation z)
-        (GaussianEuclideanDistanceName.fraction_represents (two*M) one (le_refl one))
-        (GaussianRationalL1Algebra.qL1_of_bounded z M one (le_refl one) h)))
-
-/-- The computed disk `U f x` of a name is at most `2M + 2` once its zeroth sample has modulus
-at most `M`. -/
-theorem radius_le (f : PR 2) (x M : PTm n) (h : Γ ⊢[PRAAx] bounded (ap2 f zero x) M one) :
-    Γ ⊢[PRAAx] le (GaussianNameBounds.U f x) (two*M+two) := by
-  unfold GaussianNameBounds.U GaussianNameBounds.ceiling GaussianNameBounds.initial
-  exact add_le_add_right two (ceil_l1_le _ M h)
+alias ceil_l1_le := GaussianSampleRadius.ceil_l1_le
+alias radius_le := GaussianSampleRadius.radius_le
 
 /-! ### The phase -/
 
@@ -82,9 +69,7 @@ theorem radius_le (f : PR 2) (x M : PTm n) (h : Γ ⊢[PRAAx] bounded (ap2 f zer
 theorem phase_radius_le (N tpos tneg den : PTm n) (hN : Γ ⊢[PRAAx] le one N)
     (hd : Γ ⊢[PRAAx] le one den) :
     Γ ⊢[PRAAx] le (GaussianNameBounds.U ComplexPhase.nameF (ComplexPhase.data N tpos tneg den)) (num 8) :=
-  le_congr (.eqRefl _) (by ipra_ring)
-    (radius_le ComplexPhase.nameF (ComplexPhase.data N tpos tneg den) (num 3)
-      (ComplexPhaseMagnitude.sample_bound_three zero N tpos tneg den (.andI hN hd)))
+  ComplexPhaseOrdinateIncrement.phase_radius_bound N tpos tneg den hN hd
 
 /-! ### The real weight -/
 

@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.GaussianTaylorSplitLogDerivative
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.ComplexPhase
+import IPRADerivations.Analysis.Exponential.Names.Phases.ComplexPhase
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.GaussianRationalFubini
 
 /-!

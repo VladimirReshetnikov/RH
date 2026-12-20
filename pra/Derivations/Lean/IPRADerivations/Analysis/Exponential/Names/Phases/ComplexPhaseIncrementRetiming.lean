@@ -1,5 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.RetainedPhaseIncrementSamples
-import IPRADerivations.AnalyticNumberTheory.GRH.Euler.PrimePowers.RetainedPrimePowerObservationRetiming
+import IPRADerivations.Analysis.Exponential.Names.Phases.ComplexPhaseIncrementSamples
 
 /-! Bring the linear phase term to the Dirichlet sum's phase and logarithm clocks. -/
 
@@ -22,9 +21,8 @@ open GaussianRationalMetric (distanceBounded)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalRoundedPower (distance_mul_left)
 open GaussianReciprocalHorner (qmul_associative)
-open NonprincipalHarmonicLogDyadicBound (log_sample_bounded)
+open ComplexPhaseVariation (log_sample_bounded log_sample_distance)
 open RetainedPhaseIncrementSamples (linearSample phaseClock)
-open RetainedPrimePowerObservationRetiming (log_later)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -50,8 +48,7 @@ theorem linear_sample_retime (s p l v N tpos tneg D B : PTm n)
   have hv := unit_positive (Γ := Γ) v
   have phase := distance_radius_mono_den hv (unit_monotone hvp)
     (ComplexPhase.later_error p P N tpos tneg D hN (le_trans hps hP))
-  have log := distance_radius_mono_den hv (unit_monotone hvl)
-    (log_later N l L hN (le_trans hls (le_trans hP hL)))
+  have log := log_sample_distance N v L l hN (le_trans hvl (le_trans hls (le_trans hP hL))) hvl
   have near := product_distance a b u w one two (unit v) B (num 3) hv phase log
     (log_sample_bounded L N B hN hB) (sample_bound_three p N tpos tneg D (.andI hN hD))
   have scaled := distance_mul_left hD hv (step_coefficient_bound D hD) near

@@ -1,14 +1,14 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Nonprincipal.Taylor.NonprincipalTaylorCoefficientProgram
-import IPRADerivations.Analysis.Series.Harmonic.RationalHarmonicIntervalVariation
-
+import IPRADerivations.Analysis.Exponential.Names.Phases.ComplexPhaseVariation
+import IPRADerivations.Foundations.DyadicGain
 import IPRADerivations.Analysis.RationalArithmetic.Scaling.GaussianRationalDivisionByNatural
 
 /-!
 # Finite bounds for the actual nonprincipal Taylor weights
 
 The logarithm program embeds a single factorial-cleared harmonic
-difference. Its finite rectangle comparison bounds that very
-observation by the positive integer time. This supplies the radius
+difference. The dyadic estimate and `n ≤ 2^n` bound this sample by `n`
+for positive integer inputs. This supplies the radius
 of each original coefficient weight independently of the character
 row that it multiplies.
 -/
@@ -20,64 +20,28 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.NonprincipalTaylorWeightBound
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S)
-open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (S_mono)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open ComplexLogarithmRemainder (code oneCode normSq normSq_code)
-open GammaMeshRobinLogBridge (harmonicLog harmonicNumerator)
-open GaussianCoefficientNameBounds (bounded_radius_mono bounded_radius_mono_den bounded_radius_mono_one)
+open GammaMeshRobinLogBridge (harmonicLog)
+open GaussianCoefficientNameBounds (bounded_radius_mono_den bounded_radius_mono_one)
 open GaussianFactorBudget (power_positive)
-open GaussianRationalHorner (ofGaussian qmul ofGaussian_represents scalar_congr positive_product)
+open GaussianRationalHorner (ofGaussian qmul ofGaussian_represents positive_product)
 open GaussianRationalMetric (bounded bounded_of_same_denominator)
 open GaussianRationalPolynomialExponential (factorial_positive)
 open GaussianRationalReciprocal (power bounded_power bounded_product_one bound_congr)
 open NonprincipalTaylorCoefficientProgram (summand)
 open QuarticTaylorCoefficientProgram (negativeLog)
-open RationalGaussianEmbedding (embed native embed_from_representation)
-open RationalHarmonicIntervalVariation (harmonic_increment)
-open RationalIntegerNormalization (normalize_preserves_value)
+open RationalGaussianEmbedding (embed)
 open Products (fact)
 
 variable {k : ℕ} {Γ : List (Fm PTm k)}
-local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)
 
 /-- The exact harmonic sample has radius at most its positive integer argument. -/
 theorem harmonic_log_bounded (n Q : PTm k)
     (hn : Γ ⊢[PRAAx] le one n) (hQ : Γ ⊢[PRAAx] le one Q) :
-    Γ ⊢[PRAAx] bounded (embed (harmonicLog n Q)) n one := by
-  let u := Q*n
-  let F := fact u
-  let d := monus (S u F) (S Q F)
-  have vu : Γ ⊢[PRAAx] le Q u :=
-    le_congr (Common.mul_one_right Q) (.eqRefl _) (mul_le_mul_left Q hn)
-  have sn : Γ ⊢[PRAAx] S u F ≐ S Q F+d := eq_add_of_le (S_mono F vu)
-  have weak : Γ ⊢[PRAAx] le (Q*S u F) (Q*S Q F+u*F) :=
-    le_trans (harmonic_increment u Q F vu)
-      (add_le_add₂ (le_refl _) (mul_le_mul_right F (Common.monus_le_self u Q)))
-  have delta : Γ ⊢[PRAAx] le (Q*d) (u*F) := by
-    have e := natEq sn
-    ipra_le sl weak with 𝔞 Q*e
-  have cap : Γ ⊢[PRAAx] le d (n*F) := RationalValueBounds.positive_cancel hQ
-    (le_congr (.eqRefl _) (by dsimp only [u]; ipra_ring) delta)
-  have hF := factorial_positive (Γ := Γ) u
-  have signed : Γ ⊢[PRAAx] ZT.eq (harmonicNumerator n Q) (ZT.ofNat d) := by
-    have e := natEq sn
-    apply ZT.derive
-    change 𝔞(S u F)-𝔞(S Q F) = ZT.toZ Γ (ZT.ofNat d)
-    simp only [ZT.toZ_ofNat]
-    simp only [LeanProofs.IPRA.Q.mk_add,map_add] at e
-    linear_combination e
-  have rep := embed_from_representation (harmonicLog n Q) (ZT.ofNat d) F
-    (scalar_congr (.eqRefl _) signed (.eqRefl _) (normalize_preserves_value _ _ hF))
-  have norm : Γ ⊢[PRAAx] normSq (native (ZT.ofNat d)) ≐ d*d := by
-    apply deriveNat
-    simp only [native,normSq_code,ZT.toZ_ofNat]
-    ipra_simps
-    ring
-  have near := bounded_of_same_denominator hF rep
-    (le_congr norm.eqSymm (.eqRefl _) (le_refl (d*d)))
-  exact bounded_radius_mono _ _ _ _ _ hF (le_refl one)
-    (le_congr (Common.mul_one_right d).eqSymm (.eqRefl _) cap) near
+    Γ ⊢[PRAAx] bounded (embed (harmonicLog n Q)) n one :=
+  ComplexPhaseVariation.harmonic_log_bounded n Q n hn hQ
+    (LeanProofs.IPRA.Foundations.DyadicGain.amplitude_absorb n)
 
 theorem negative_unit_bounded : Γ ⊢[PRAAx]
     bounded (ofGaussian (code (-(ZT.ofNat (one : PTm k))) (ZT.ofNat zero)) one) one one := by

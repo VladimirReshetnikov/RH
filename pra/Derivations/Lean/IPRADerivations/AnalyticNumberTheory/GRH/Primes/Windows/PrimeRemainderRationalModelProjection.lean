@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderRationalModelComposition
 import IPRADerivations.Analysis.Polynomials.Evaluation.GaussianRealPolynomial
+import IPRADerivations.Analysis.Euler.VerticalBounds.Integrands.GaussianEulerVerticalExponentialSquare
 
 /-! The original signed model is real at a rational node. Its comparison
 with a Gaussian centered transform needs only the real part of the center. -/

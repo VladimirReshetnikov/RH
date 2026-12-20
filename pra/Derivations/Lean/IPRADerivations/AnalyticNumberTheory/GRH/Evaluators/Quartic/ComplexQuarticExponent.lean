@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.RootWeightExponent
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.ComplexQuarticEvaluator
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.ComplexPhaseMagnitude
+import IPRADerivations.Analysis.Exponential.Names.Phases.ComplexPhaseMagnitude
 
 /-!
 # Real-exponent variation of the compiled complex quartic prefix

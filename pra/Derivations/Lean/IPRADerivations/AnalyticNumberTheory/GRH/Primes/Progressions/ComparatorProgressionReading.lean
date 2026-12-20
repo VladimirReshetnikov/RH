@@ -3,7 +3,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.ComparatorHa
 import IPRADerivations.AnalyticNumberTheory.GRH.Euler.PrimePowers.PrimePowerCutoffTableReading
 import IPRADerivations.AnalyticNumberTheory.GRH.Certificates.Reports.LiteralPrimeProductReading
 import IPRADerivations.Foundations.StandardModel.StandardEuclideanReading
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.HarmonicLogReading
+import IPRADerivations.Analysis.Exponential.Names.Phases.HarmonicLogReading
 
 /-!
 # Standard reading of the actual comparator progression weights

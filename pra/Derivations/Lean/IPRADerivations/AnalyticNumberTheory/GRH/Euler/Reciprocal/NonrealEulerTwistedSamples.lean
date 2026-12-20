@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.ComplexPhaseOrdinateDoubling
+import IPRADerivations.Analysis.Exponential.Names.Phases.ComplexPhaseOrdinateDoubling
 import IPRADerivations.AnalyticNumberTheory.GRH.Euler.Reciprocal.NonrealEulerRetainedFactorRows
 
 /-! The Euler samples at a signed ordinate and at its double satisfy

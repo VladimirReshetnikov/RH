@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.ComplexPhase
+import IPRADerivations.Analysis.Exponential.Names.Phases.ComplexPhase
 import IPRADerivations.Analysis.Exponential.Names.Identities.GaussianExponentialRealPart
 import IPRADerivations.Analysis.Exponential.Names.Identities.GaussianExponentialInverse
 import IPRADerivations.Analysis.Exponential.PositiveAxis.NamedValues.GaussianNamedPositiveExponentialOrder
@@ -24,7 +24,7 @@ open GaussianRationalNaturalScale (natScale)
 open RationalGaussianEmbedding (native)
 open RationalSupMetric (numeratorOf denominatorOf)
 open ComplexLogarithmRemainder (re zeroCode)
-open GaussianRootAlgebra (equal equal_of_values re_mul re_scale im_scale re_zero im_zero)
+open GaussianRootAlgebra (equal equal_of_values re_mul re_zero im_zero)
 open GaussianNameRingLaws (zeroF oneF zero_at one_at zero_fast)
 open GaussianNameEquivalence (crossEquivalent cross_trans)
 open GaussianRationalMetric (bounded qnormSq)
@@ -36,11 +36,18 @@ open GaussianRationalDistanceOrder (distance_congr)
 
 variable {n : Nat} {Γ : List (Fm PTm n)}
 
+/-- Recoding the product in a phase exponent preserves its literal Gaussian value. -/
+theorem exponent_product (p N tpos tneg den : PTm n) : Γ ⊢[PRAAx]
+    ap2 ComplexPhase.exponentF p (ComplexPhase.exponentData N tpos tneg den) ≐
+      GaussianRationalHorner.qmul (ComplexPhase.logSample (ComplexPhase.logClock p N tpos tneg den) N)
+        (ComplexPhase.coefficient tpos tneg den) :=
+  (ComplexPhase.exponent_at p N tpos tneg den).eqTrans
+    (GaussianExponentialReference.recode_fixed _ (GaussianRationalHorner.qmul_canonical _ _))
+
 /-- The exact real projection of every input to the phase exponential is zero. -/
 theorem exponent_projection_zero (p N tpos tneg den : PTm n) (hden : Γ ⊢[PRAAx] le one den) :
     Γ ⊢[PRAAx] projection (ap2 ComplexPhase.exponentF p (ComplexPhase.exponentData N tpos tneg den)) ≐ qzero := by
   let h := GammaMeshRobinLogBridge.harmonicLog N (GammaEulerConstantName.mesh (ComplexPhase.logClock p N tpos tneg den))
-  let raw := GaussianRationalHorner.qmul (RationalGaussianEmbedding.embed h) (ComplexPhase.coefficient tpos tneg den)
   have hE := RationalArgmin.denominator_positive (Γ := Γ) h
   have hzero : Γ ⊢[PRAAx] equal (native (re (ComplexLogarithmRemainder.mul
       (native (numeratorOf h)) (ComplexLogarithmRemainder.neg (ComplexPhase.numerator tpos tneg))))) zeroCode := by
@@ -49,8 +56,7 @@ theorem exponent_projection_zero (p N tpos tneg den : PTm n) (hden : Γ ⊢[PRAA
         ComplexLogarithmRemainder.eval_re_code, ComplexLogarithmRemainder.eval_im_code,
         ZT.toZ_ofNat, re_zero, im_zero] <;> ipra_simps
     ring
-  exact (RationalGaussianRealPart.embed_congr (congrFst ((ComplexPhase.exponent_at p N tpos tneg den).eqTrans
-    (GaussianExponentialReference.recode_fixed raw (GaussianRationalHorner.qmul_canonical _ _))))).eqTrans
+  exact (RationalGaussianRealPart.embed_congr (congrFst (exponent_product p N tpos tneg den))).eqTrans
     (GaussianRationalHorner.canonical_unique _ _ _ _ (RationalGaussianEmbedding.embed_canonical _)
       (GaussianRationalHorner.ofGaussian_canonical _ _ (le_refl _)) (positive_product _ _ hE hden)
       (GaussianRationalHorner.represents_congr (.eqRefl _) hzero (.eqRefl _)
@@ -59,14 +65,9 @@ theorem exponent_projection_zero (p N tpos tneg den : PTm n) (hden : Γ ⊢[PRAA
             (RationalGaussianEmbedding.embed_represents h) (ComplexPhase.coefficient_represents tpos tneg den hden))))
       (GaussianRationalHorner.zero_represents _))
 
-private theorem natScale_qzero (t : PTm n) : Γ ⊢[PRAAx] natScale t (qzero : PTm n) ≐ qzero := by
-  have hz : Γ ⊢[PRAAx] equal (ComplexLogarithmRemainder.scale t zeroCode) zeroCode := by
-    apply equal_of_values <;> simp only [re_scale, im_scale, re_zero, im_zero] <;> ring
-  exact GaussianRationalHorner.canonical_unique _ _ zeroCode one (GaussianRationalNaturalScale.natScale_canonical _ _)
-    (GaussianRationalHorner.ofGaussian_canonical _ _ (le_refl _)) (le_refl _)
-    (GaussianRationalHorner.represents_congr (.eqRefl _) hz (.eqRefl _)
-      (GaussianRationalNaturalScale.natScale_represents t qzero zeroCode one (le_refl _) (GaussianRationalHorner.zero_represents one)))
-    (GaussianRationalHorner.zero_represents _)
+private theorem natScale_qzero (t : PTm n) : Γ ⊢[PRAAx] natScale t (qzero : PTm n) ≐ qzero :=
+  (GaussianRationalNaturalScale.natScale_as_product t qzero).eqTrans
+    (GaussianRationalSyntheticDivision.qmul_zero_right _)
 
 private theorem double_real_zero (p N tpos tneg den : PTm n) (hden : Γ ⊢[PRAAx] le one den) : Γ ⊢[PRAAx]
     ap2 (doubleRealF ComplexPhase.exponentF) p (doubleRealData (ComplexPhase.exponentData N tpos tneg den)) ≐ qzero :=
@@ -127,14 +128,14 @@ theorem sample_bound (p N tpos tneg den : PTm n) (h : Γ ⊢[PRAAx] ComplexPhase
   let r := succ (p+p)
   let s := squarePrecision ComplexPhase.nameF r (ComplexPhase.data N tpos tneg den)
   have hu : Γ ⊢[PRAAx] unit r ≐ two * unit (p+p) := (pw_succ two (p+p)).eqTrans (mul_comm _ _)
+  have cost : Γ ⊢[PRAAx] le ((unit r+unit r)*unit (p+p)) (unit r*unit r) := by
+    ipra_rw [hu]
+    exact le_of_eq_add (d := zero) (by ipra_ring)
   have hnorm := GaussianSquaredNormUpper.bound_of_dyadic_squared_upper (ComplexPhase.sample s N tpos tneg den) _ one one p
     (le_refl _) unit_scalar_represents
-    (RationalValueBounds.upper_mono _ _ _ _ one (unit (p+p))
-      (positive_product _ _ (unit_positive r) (unit_positive r)) (later_squared_upper r N tpos tneg den h)
-      (le_of_eq_add (d := zero) ((((congrMul (congrAdd hu hu) (.eqRefl _)).eqTrans
-        ((by ipra_ring : Γ ⊢[PRAAx] ((two*unit (p+p))+(two*unit (p+p)))*unit (p+p) ≐
-            one*((two*unit (p+p))*(two*unit (p+p)))).eqTrans
-          (congrMul (.eqRefl one) (congrMul hu hu)).eqSymm))).eqSymm.eqTrans (add_zero _).eqSymm)))
+    (RationalValueBounds.upper_mono_one
+      (positive_product _ _ (unit_positive r) (unit_positive r)) cost
+      (later_squared_upper r N tpos tneg den h))
   have up := unit_positive (Γ := Γ) p
   exact bound_congr (.eqRefl _) (by ipra_ring) (.eqRefl _)
     ((GaussianReconstructionRoots.distance_zero_iff _ _ _ up).iffMp

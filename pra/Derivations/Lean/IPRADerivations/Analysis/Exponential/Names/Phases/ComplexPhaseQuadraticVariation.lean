@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.ComplexPhaseVariation
+import IPRADerivations.Analysis.Exponential.Names.Phases.ComplexPhaseVariation
 import IPRADerivations.Analysis.Exponential.Estimates.GaussianExponentialLinearRemainder
 import IPRADerivations.Analysis.Exponential.Names.LocalEstimates.GaussianNamedExponentialLinearRate
 import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics

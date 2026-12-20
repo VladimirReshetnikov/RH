@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.MellinCostRow
+import IPRADerivations.Analysis.Names.Approximation.GaussianSampleRadius
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaFrozenKernelCell
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaRightCompactVariation
 import IPRADerivations.Core.OrderTactics
@@ -76,7 +76,7 @@ private theorem phase_radius (z R B a b j E T : PTm n)
   have read := (multiply_at (Γ := Γ) constantF powerF m x zero).eqTrans
     ((recode_congr (qmul_congr (constant_at h m) (.eqRefl w))).eqTrans
       (GaussianExponentialReference.recode_fixed _ (qmul_canonical _ _)))
-  apply MellinCostRow.radius_le
+  apply GaussianSampleRadius.radius_le
   exact bound_congr read.eqSymm (.eqRefl _) (.eqRefl _)
     (bounded_product_one (monomial_bound a b j E T ht hT hj)
       (original_power_observation h z R B E T a b hs ht))

@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.RetainedVerticalMeshCells
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.ComplexPhaseVariation
+import IPRADerivations.Analysis.Exponential.Names.Phases.ComplexPhaseVariation
 import IPRADerivations.Probability.RepresentedExpectation
 
 /-! # Actual vertical phase observations on a refined ordinate cell -/

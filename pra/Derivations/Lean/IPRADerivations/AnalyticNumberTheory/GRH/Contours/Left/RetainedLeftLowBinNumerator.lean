@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftPowerAmplitude
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Residues.RetainedCrossedRootRadialDifference
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.ComplexPhaseQuadraticVariation
+import IPRADerivations.Analysis.Exponential.Names.Phases.ComplexPhaseQuadraticVariation
 import IPRADerivations.Core.OrderTactics
 import IPRADerivations.Foundations.PowerTactics
 

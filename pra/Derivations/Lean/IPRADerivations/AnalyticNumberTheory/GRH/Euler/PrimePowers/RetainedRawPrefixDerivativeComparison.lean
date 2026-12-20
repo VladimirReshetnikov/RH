@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Euler.PrimePowers.RetainedRawPrefixOrdinateIncrement
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.RetainedPhaseIncrementRetiming
+import IPRADerivations.Analysis.Exponential.Names.Phases.ComplexPhaseIncrementRetiming
 import IPRADerivations.AnalyticNumberTheory.GRH.Euler.PrimePowers.RetainedEulerSummedConvolution
 import IPRADerivations.AnalyticNumberTheory.GRH.Euler.RightLine.RetainedRightOrdinateDifference
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Bounds.RootWeightRational

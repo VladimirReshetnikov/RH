@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.ComplexPhase
+import IPRADerivations.Analysis.Exponential.Names.Phases.ComplexPhase
 import IPRADerivations.Analysis.Polynomials.Translation.GaussianInverseBinomialRows
 
 /-! Proportional ordinate recoding leaves the exact canonical phase

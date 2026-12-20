@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaOrdinaryRightGammaFactor
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.MellinCostRow
+import IPRADerivations.Analysis.Names.Approximation.GaussianSampleRadius
 import IPRADerivations.Analysis.Polynomials.RootFinding.Adequacy.GaussianRootScheduleOrder
 
 /-! Radius-only bounds for the ordinary Gamma cutoff and frozen Pi clock.
@@ -97,7 +97,7 @@ def scaleClockCap (s R : PTm n) : PTm n :=
 theorem inverse_cap_bound (z R B A : PTm n) (hz : Γ ⊢[PRAAx] source z R B A) :
     Γ ⊢[PRAAx] le (inverseCap z R B) (inverseCapBound R) := by
   let w := ofGaussian z B
-  have cap := MellinCostRow.radius_le scaleF (scaleData R w) (scaleCap R)
+  have cap := GaussianSampleRadius.radius_le scaleF (scaleData R w) (scaleCap R)
     (scale_sample_cap zero R w (chart_disk z R B A hz))
   exact le_congr (.eqRefl _) (by unfold inverseCapBound; ipra_ring) (add_le_add_right (num 3) cap)
 
@@ -112,7 +112,7 @@ theorem scale_clock_cap (s R w : PTm n) (hw : Γ ⊢[PRAAx] bounded w R one) :
   let X := exponentRadius R
   have source := negative_input exponentF X (exponentData R w) (exponent_input R w hw)
   have raw := GaussianRadiusExponentialName.bounded_samples_at f X x zero source.andE₂
-  have upper := MellinCostRow.radius_le f x X raw
+  have upper := GaussianSampleRadius.radius_le f x X raw
   have cap : Γ ⊢[PRAAx] le (radius f x) (two*X+num 5) :=
     le_congr (.eqRefl _) (by ipra_ring) (add_le_add_right (num 3) upper)
   have power : Γ ⊢[PRAAx] le (factor (radius f x)) (factor (two*X+num 5)) :=
@@ -129,7 +129,7 @@ theorem kernel_clock_cap (s z R B A : PTm n) (hz : Γ ⊢[PRAAx] source z R B A)
   let G := exponent (two*gammaCap R A+two) s
   have bound := scale_clock_cap g R w (chart_disk z R B A hz)
   have time : Γ ⊢[PRAAx] le g G :=
-    exponent_mono (MellinCostRow.radius_le gammaF (gammaData z R B A) (gammaCap R A)
+    exponent_mono (GaussianSampleRadius.radius_le gammaF (gammaData z R B A) (gammaCap R A)
       (gamma_sample_cap zero z R B A hz)) (le_refl s)
   exact le_trans bound (exponent_mono (le_refl R) (exponent_mono (le_refl _) time))
 

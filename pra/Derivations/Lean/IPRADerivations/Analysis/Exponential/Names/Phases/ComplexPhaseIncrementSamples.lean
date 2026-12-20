@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.ComplexPhaseOrdinateIncrement
+import IPRADerivations.Analysis.Exponential.Names.Phases.ComplexPhaseOrdinateIncrement
 import IPRADerivations.Analysis.Names.Rates.Perturbations.GaussianNamedSmallPerturbationTransport
 
 /-! Read the phase increment on the literal sampled phase and harmonic-log clocks. -/
@@ -15,9 +15,9 @@ open ComplexPhaseOrdinateIncrement (phase_succ_rate)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianNameArithmetic (multiplyF multiplyData)
 open GaussianNamedInverseRate (rate_at rateDenominator rateNumerator denominator_positive)
-open GaussianNamedSmallPerturbationTransport (productClock product_at recode_fixed)
+open GaussianNamedSmallPerturbationTransport (productClock product_at)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric distance_triangle_same)
-open GaussianRationalHorner (qmul qmul_canonical positive_product)
+open GaussianRationalHorner (qmul positive_product)
 open GaussianRationalMetric (distanceBounded qsub)
 open GaussianRationalSyntheticDivision (qmul_congr)
 
@@ -38,13 +38,9 @@ multiplication program. Both normalization steps cancel on canonical products. -
 theorem linear_sample_at (s N tpos tneg D : PTm n) :
     Γ ⊢[PRAAx] ap2 (multiplyF nameF exponentF) s
       (multiplyData nameF exponentF (data N tpos tneg D) (exponentData N one zero D)) ≐
-      linearSample s N tpos tneg D := by
-  let p := phaseClock s N tpos tneg D
-  let z := qmul (logSample (logClock p N one zero D) N) (coefficient one zero D)
-  have read : Γ ⊢[PRAAx] ap2 exponentF p (exponentData N one zero D) ≐ z :=
-    (ComplexPhase.exponent_at p N one zero D).eqTrans (recode_fixed z (qmul_canonical _ _))
-  exact (product_at nameF exponentF (data N tpos tneg D) (exponentData N one zero D) s).eqTrans
-    (qmul_congr (.eqRefl _) read)
+      linearSample s N tpos tneg D :=
+  (product_at nameF exponentF (data N tpos tneg D) (exponentData N one zero D) s).eqTrans
+    (qmul_congr (.eqRefl _) (ComplexPhaseMagnitude.exponent_product (phaseClock s N tpos tneg D) N one zero D))
 
 def errorDenominator (D p s : PTm n) : PTm n := D*D*unit p*unit s
 

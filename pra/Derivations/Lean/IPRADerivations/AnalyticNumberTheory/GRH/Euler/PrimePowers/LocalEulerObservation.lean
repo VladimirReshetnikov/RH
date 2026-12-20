@@ -1,7 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Nonprincipal.Taylor.NonprincipalExponentCoefficient
 import IPRADerivations.AnalyticNumberTheory.Zeta.PrincipalRightBoxGrid
 import IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussianNormSquare
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.HarmonicLogReading
+import IPRADerivations.Analysis.Exponential.Names.Phases.HarmonicLogReading
 import IPRADerivations.Analysis.Exponential.Estimates.GaussianRationalExponentialTail
 
 /-!

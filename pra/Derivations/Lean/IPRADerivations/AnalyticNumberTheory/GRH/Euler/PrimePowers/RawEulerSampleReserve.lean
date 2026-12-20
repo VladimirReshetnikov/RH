@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.ComplexQuarticVariation
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.ComplexPhaseMagnitude
+import IPRADerivations.Analysis.Exponential.Names.Phases.ComplexPhaseMagnitude
 
 /-!
 # Strict magnitude reserve for the scheduled raw Euler weight

@@ -1,5 +1,5 @@
 import IPRADerivations.Foundations.StandardModel.StandardNumeralEvaluation
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.ComplexPhaseReading
+import IPRADerivations.Analysis.Exponential.Names.Phases.ComplexPhaseReading
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.ComplexQuarticPrecision
 import IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussianDistance
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.QuarticCharacterReading

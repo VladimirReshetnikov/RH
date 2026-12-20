@@ -1,6 +1,7 @@
 import IPRADerivations.Analysis.Polynomials.Evaluation.GaussianRealPolynomial
 import IPRADerivations.Analysis.FiniteOperations.PeriodicGrids.Observations.GaussianSignedObservationReadback
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderZerothCenteredEuler
+import IPRADerivations.Analysis.Euler.VerticalBounds.Integrands.GaussianEulerVerticalExponentialSquare
 
 /-! Real-coordinate comparison for the actual zeroth centered prime value. -/
 

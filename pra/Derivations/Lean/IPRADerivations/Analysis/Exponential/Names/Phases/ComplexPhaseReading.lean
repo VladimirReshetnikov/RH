@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.HarmonicLogReading
+import IPRADerivations.Analysis.Exponential.Names.Phases.HarmonicLogReading
 import IPRADerivations.Analysis.Exponential.StandardGaussianExponential
 
 /-!
@@ -9,11 +9,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.ComplexPhaseReading
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms_sound)
+open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue)
 open StandardArithmetic
-open StandardGaussian (readGaussian readGaussian_congr readGaussian_inst2 readInteger readInteger_nat
-  readGaussianInteger_neg readGaussianInteger_code read_code_fraction_model)
-open GaussianRationalHorner (represents)
+open StandardGaussian (readGaussian readGaussian_congr readGaussian_inst2 readInteger readInteger_nat)
 open Filter
 open scoped BigOperators
 
@@ -32,14 +30,11 @@ noncomputable def phaseCoefficient (tpos tneg den : Nat) : ℂ :=
 theorem read_coefficient (tpos tneg den : PTm k) (e : Fin k → Nat) (hden : 0 < termValue den e) :
     readGaussian (ComplexPhase.coefficient tpos tneg den) e =
       phaseCoefficient (termValue tpos e) (termValue tneg e) (termValue den e) := by
-  have rule : ([] : List (Fm PTm k)) ⊢[PRAAx] le one den ⟶
-      represents (ComplexPhase.coefficient tpos tneg den)
-        (ComplexLogarithmRemainder.neg (ComplexPhase.numerator tpos tneg)) den :=
-    .impI (ComplexPhase.coefficient_represents tpos tneg den Prf.hyp0)
-  have h := naturalTerms_sound rule e (by simp) ((holds_le _ _ e).2 hden)
-  rw [read_code_fraction_model _ _ _ e h hden, readGaussianInteger_neg, ComplexPhase.numerator,
-    readGaussianInteger_code, readInteger_nat, eval_zero, Nat.cast_zero, readInteger, phaseCoefficient]
-  apply Complex.ext <;> simp [Complex.mul_re, Complex.mul_im, neg_div]
+  rw [ComplexPhase.coefficient, StandardGaussian.read_qnegative, ComplexPhase.numerator,
+    GaussianRationalHorner.ofGaussian, StandardGaussianNormSquare.read_normalized_pair _ _ _ e hden,
+    (StandardGaussian.read_code _ _ e).1, (StandardGaussian.read_code _ _ e).2,
+    readInteger_nat, eval_zero, Nat.cast_zero, readInteger, phaseCoefficient]
+  apply Complex.ext <;> simp [Complex.mul_re, Complex.mul_im]
 
 /-- The precision of the actual logarithm observation used in one phase sample. -/
 def logQueryPrecision (p N tpos tneg den : PTm k) : PTm k :=

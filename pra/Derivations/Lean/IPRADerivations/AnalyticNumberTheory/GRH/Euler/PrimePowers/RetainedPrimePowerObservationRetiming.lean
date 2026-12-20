@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Euler.PrimePowers.RetainedPrimePowerEulerLine
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.CharacterSamples.RawCharacterWeightPrecision
+import IPRADerivations.Analysis.Exponential.Names.Phases.ComplexPhaseVariation
 
 /-! Refining the actual prime-power coefficient observations in iPRA. -/
 
@@ -15,8 +16,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (lpf_congr)
 open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono_one)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr)
-open GaussianEuclideanDistanceName (point_cn_at)
-open GaussianGammaFiniteApproximantName (logF log_regular log_sample_at)
+open ComplexPhaseVariation (log_sample_distance log_sample_bounded)
 open GeneratedExponentTables (count)
 open CharacterMeanZeroTable (rowBody row_body_at)
 open CharacterRootPhaseCutoffs (phasePrecisionFloor productBudget)
@@ -31,11 +31,8 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- Retiming the original harmonic-log mesh at a fixed positive argument. -/
 theorem log_later (N l l' : PTm n) (hN : Γ ⊢[PRAAx] le one N) (hl : Γ ⊢[PRAAx] le l l') :
-    Γ ⊢[PRAAx] distanceBounded (logSample l' N) (logSample l N) two (unit l) := by
-  have exactNear := distance_congr (log_sample_at l' N) (log_sample_at l N) (.eqRefl _) (.eqRefl _)
-    (point_cn_at logF N l' l (log_regular N hN))
-  ipra_radius_mono exactNear with [GaussianExponentialReference.unit_monotone hl]
-    using [GaussianEuclideanPointDistance.unit, unit]
+    Γ ⊢[PRAAx] distanceBounded (logSample l' N) (logSample l N) two (unit l) :=
+  log_sample_distance N l l' l hN hl (le_refl _)
 
 /-- The live row of the actual generated exponent packet, at the same
 integer argument and two ordered character precisions. -/
@@ -55,12 +52,8 @@ private theorem base_bound (N B : PTm n)
     (hB : Γ ⊢[PRAAx] le two (unit B)) (hN : Γ ⊢[PRAAx] le N (unit B)) :
     Γ ⊢[PRAAx] le (base N) (unit B) := by
   ipra_rcases le_total N two as hle | hge with [hB, hN]
-  · have e : (le N two :: Γ) ⊢[PRAAx] base N ≐ base zero :=
-      lpf_congr (congrSucc (congrSucc (hle.eqTrans (zero_monus two).eqSymm)))
-    have cap : (le N two :: Γ) ⊢[PRAAx] le (base zero) two :=
-      le_congr (lpf_congr (congrSucc (congrSucc (zero_monus two))).eqSymm) (.eqRefl _)
-        (LeanProofs.IPRA.AnalyticNumberTheory.Primes.lpf_dvd zero).andE₂
-    ipra_le! with [e, cap, hB]
+  · exact le_trans (le_congr (lpf_congr (congrSucc (congrSucc hle))).eqSymm (.eqRefl _)
+      (LeanProofs.IPRA.AnalyticNumberTheory.Primes.lpf_dvd zero).andE₂) hB
   · exact le_trans (base_divides N hge).andE₂ hN
 
 private theorem indicator_bound (N : PTm n) : Γ ⊢[PRAAx] le (indicator N) one := by
@@ -82,12 +75,11 @@ theorem coefficient_later (q ordinal c c' l l' N B v : PTm n)
     Γ ⊢[PRAAx] distanceBounded (coefficient q ordinal c' l' N)
       (coefficient q ordinal c l N) (productBudget*B+num 4) (unit v) := by
   let b := base N
-  have hb : Γ ⊢[PRAAx] le one b := by ipra_pos [(base_prime (Γ := Γ) N).andE₁] using [b]
+  have hb : Γ ⊢[PRAAx] le one b := le_trans Common.one_le_two (base_prime N).andE₁
   have charBound : Γ ⊢[PRAAx] bounded (sample q ordinal c N) two one := by
     ipra_radius_mono LocalEulerScheduledUnit.sample_unit_reserve q ordinal c N (Common.pos_of_one_le hq) hi hc
-  have logBound := NonprincipalHarmonicLogDyadicBound.log_sample_bounded l' b B hb (base_bound N B hB hN)
-  have logNear : Γ ⊢[PRAAx] distanceBounded (logSample l' b) (logSample l b) two (unit v) := by
-    ipra_radius_mono log_later b l l' hb hll with [GaussianExponentialReference.unit_monotone hlv]
+  have logBound := log_sample_bounded l' b B hb (base_bound N B hB hN)
+  have logNear := log_sample_distance b v l' l hb (le_trans hlv hll) hlv
   have weighted := product_distance _ _ _ _ _ _ _ _ _ (unit_positive v)
     (character_later q ordinal c c' N v hq hi hcv hcc) logNear logBound charBound
   have mask := bounded_radius_mono_one (Γ := Γ) (indicator_bound N) (CharacterPiRadius.natural_point_bounded (indicator N))
