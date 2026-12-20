@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.GeneratedModels.Derivations
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalStableCanonical
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalStableAdjustments
 
@@ -13,29 +14,16 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
 open TerminalModelNumerals (Generated)
-open TerminalModelInstances (ex_iff all_iff)
-open TerminalContext (close Uses)
-open TerminalRateAccount (prepend item row)
+open TerminalModelInstances (ex_iff)
 open TerminalOriginalPrimeExponent (SourceData)
-open TerminalCorrectedGram (Data)
-open TerminalGainPrice (at_variable)
-open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
-open TerminalIndexSplit (chargedAction subst_chargedAction vectorWitness)
-open TerminalStandardBasis (simple subst_simple)
-open TerminalStandardTail (valid)
-open TerminalModelPrimes (charge regularAt regular_iff positive_iff integral_iff pole contributes support relation_iff)
-open TerminalPrimeRecurrence (required residual choices check of_check inactive shallow bonus deep)
-open TerminalLatticeSample (fixed cutoff)
+open TerminalPrimeRecurrence (residual check)
+open TerminalLatticeSample (fixed)
 open Primes (prime)
 open TerminalIndexSplit (directPos directNeg)
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open RationalPrimeValuation (nonzero)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
-open TerminalWeightedOrbit (maps)
-
-variable {Γ : List (Fm PTm 1)}
 
 variable {M : PRAModel} {x : M.V}
 
@@ -47,10 +35,9 @@ theorem single_iff (gen : Generated M x) (p a b A m : PTm 1) (hp : prime p ∈ t
   rw [← adapted_iff gen,charts,ex_iff gen]
   simp only [subst_chart,Syn.subst_inst_shift,Syn.subst_var,Syn.inst_zero]
   refine exists_congr fun B => ?_
-  have use := prepend hp (by simp [Uses] : Uses (theory M x) [])
-  have v := close (maximal M x) use (canonical_iff p a b A B m (item use 0))
-  have w : chart p a b A B m ∈ theory M x ↔ fits p a b A B m ∈ theory M x := ⟨v.1,v.2⟩
-  rw [w,← prices_iff gen]
+  have w : chart p a b A B m ∈ theory M x ↔ fits p a b A B m ∈ theory M x :=
+    iff_def.mpr (of_derivation (ipra_uses [hp]) (canonical_iff p a b A B m Prf.hyp0))
+  rw [w,← prices_iff]
   exact Iff.rfl
 
 variable (s : SourceData) (P τ h k r : PTm 1) (d : TerminalTraceGram.Data 1) (L : PTm 1)
@@ -64,11 +51,8 @@ def changes (Ω : Set (Fm PTm 1)) :=
 
 theorem changes_iff (gen : Generated M x) :
     adjustments s P τ h k r d L (theory M x) ↔ changes s P τ h k r d L (theory M x) := by
-  constructor
-  · intro hs p need bad a b fail
-    exact (single_iff gen p a b _ _ need.1.2.1).mp (hs p need bad fail)
-  · intro hs p need bad a b fail
-    exact (single_iff gen p a b _ _ need.1.2.1).mpr (hs p need bad fail)
+  refine forall_congr' fun p => imp_congr_right fun need => imp_congr_right fun _ => ?_
+  exact imp_congr_right fun _ => single_iff gen p _ _ _ _ need.1.2.1
 
 #print axioms single_iff
 #print axioms changes_iff

@@ -14,24 +14,18 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
+open TerminalModelGuard (theory)
 open TerminalModelNumerals (Generated)
 open TerminalModelInstances (ex_iff all_iff)
-open TerminalContext (close Uses)
-open TerminalRateAccount (prepend item row)
+open TerminalRateAccount (row)
 open TerminalOriginalPrimeExponent (SourceData)
 open TerminalCorrectedGram (Data)
 open TerminalGainPrice (at_variable)
-open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
-open TerminalIndexSplit (chargedAction subst_chargedAction vectorWitness)
-open TerminalStandardBasis (simple subst_simple)
-open TerminalStandardTail (valid)
-open TerminalModelPrimes (charge regularAt regular_iff positive_iff integral_iff pole contributes support relation_iff)
-open TerminalPrimeRecurrence (required residual choices check of_check inactive shallow bonus deep)
-open TerminalLatticeSample (fixed cutoff)
+open SignedGammaWindowSelection.Grid (subst_scalarAt)
+open TerminalIndexSplit (chargedAction subst_chargedAction)
+open TerminalStandardBasis (subst_simple)
+open TerminalModelPrimes (charge regularAt regular_iff positive_iff integral_iff pole)
 open Primes (prime)
-
-variable {Γ : List (Fm PTm 1)}
 
 variable {M : PRAModel} {x : M.V}
 
@@ -58,20 +52,12 @@ theorem needed_iff (gen : Generated M x) (hm : le one a.degree ∈ theory M x) (
   refine forall_congr' fun p => ?_
   simp only [Fm.subst_imp,neg,Fm.subst_bot,subst_lt,Fermat.subst_prime,subst_simple,
     subst_scalarAt,subst_admits,subst_chargedAction,Syn.subst_inst_shift,Syn.subst_var,Syn.inst_zero]
-  have e := regular_iff s P τ h r a v gen hm p
-  rw [integral_iff gen] at e
+  have e := regular_iff s P τ h r a v hm p
+  rw [integral_iff] at e
   rw [positive_iff,← lattice_iff gen]
   simp only [regularAt,at_variable] at e ⊢
-  constructor
-  · intro H hi hp bad
-    apply H hi hp
-    intro g
-    exact bad.elim (fun no => no (e.mp g).2) (e.mp g).1
-  · intro H hi hp bad
-    refine H hi hp ?_
-    by_cases b : pole (theory M x) p (a.A r) a.degree
-    · exact Or.inr b
-    exact Or.inl (fun q => bad (e.mpr ⟨b,q⟩))
+  refine imp_congr Iff.rfl (imp_congr Iff.rfl (imp_congr_left ?_))
+  exact (not_congr e).trans (by tauto)
 
 #print axioms lattice_iff
 #print axioms needed_iff

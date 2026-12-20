@@ -15,22 +15,14 @@ open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
 open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
 open TerminalModelNumerals (Generated)
-open TerminalModelInstances (ex_iff all_iff)
 open TerminalRateAccount (row)
 open LeanProofs.IPRA.Foundations.MaximalContexts (item)
 open TerminalOriginalPrimeExponent (SourceData)
-open TerminalCorrectedGram (Data)
-open TerminalGainPrice (at_variable)
-open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
-open TerminalIndexSplit (chargedAction subst_chargedAction vectorWitness)
-open TerminalStandardBasis (simple subst_simple)
+open TerminalIndexSplit (chargedAction)
 open TerminalStandardTail (valid)
-open TerminalModelPrimes (charge regularAt regular_iff positive_iff integral_iff pole contributes support relation_iff)
-open TerminalPrimeRecurrence (required residual choices check of_check inactive shallow bonus deep)
-open TerminalLatticeSample (fixed cutoff)
-open Primes (prime)
-
-variable {Γ : List (Fm PTm 1)}
+open TerminalModelPrimes (integral_iff pole contributes support)
+open TerminalPrimeRecurrence (check of_check inactive shallow bonus deep)
+open TerminalLatticeSample (fixed)
 
 variable {M : PRAModel} {x : M.V}
 variable (s : SourceData) (P τ h k r : PTm 1) (d : TerminalTraceGram.Data 1) (L : PTm 1)
@@ -45,14 +37,12 @@ theorem lattices_of_demands (gen : Generated M x)
   let Y := chargedAction s τ h r a p (var 0)
   by_cases bad : pole (theory M x) p Y d.degree
   case neg =>
-    have clean := (integral_iff gen _ _ _).mpr bad
-    have use := ipra_uses [clean, hp]
-    exact (lattice_iff gen _ _ _).mp (of_derivation use
-      (of_integral _ _ _ (item use 1) (item use 0)))
+    have clean := (integral_iff _ _ _).mpr bad
+    exact (lattice_iff gen _ _ _).mp (of_derivation (ipra_uses [hp, clean])
+      (of_integral _ _ _ Prf.hyp0 Prf.hyp1))
   by_cases paid : check s τ h r a p ∈ theory M x
-  · have use := ipra_uses [paid, hm, hp]
-    exact of_relation s τ h r d L gen hm p hp (of_derivation use
-      (of_check s τ h r a p (item use 2) (item use 1) (item use 0)))
+  · exact of_relation s τ h r d L gen hm p hp (of_derivation (ipra_uses [hp, hm, paid])
+      (of_check s τ h r a p Prf.hyp0 Prf.hyp1 Prf.hyp2))
   refine hs p ⟨⟨hi,hp,?_⟩,?_⟩ paid bad
   · rcases exceptional with e | b
     · exact Or.inl ⟨e,support s ok P τ h r (a.auxiliary r) d.columns p hp e⟩
@@ -63,9 +53,9 @@ theorem lattices_of_demands (gen : Generated M x)
   by_contra no
   have clean : neg (deep s τ h r a p (bonus s p)) ∈ theory M x := no
   have free := inactive s p ok hp src
-  have use := ipra_uses [clean, free, level, ok, hp]
+  have use := ipra_uses [hp, ok, level, free, clean]
   exact paid (of_derivation use (shallow s p τ h r a
-    (item use 4) (item use 3) (item use 2) (item use 1) (item use 0)))
+    (item use 0) (item use 1) (item use 2) (item use 3) (item use 4)))
 
 #print axioms lattices_of_demands
 

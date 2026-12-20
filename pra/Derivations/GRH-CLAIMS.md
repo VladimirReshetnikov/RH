@@ -9095,7 +9095,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalModelPrimeVectors`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalModelPrimeVectors.lean) | At a generator, characterize the local vector test by prime-by-prime choices of a polynomial relation for the first orbit at each exceptional prime. |
 | [`GRH/Completion/TerminalModelPrimeDebit`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalModelPrimeDebit.lean) | Evaluate the two assigned rows at each prime and prove in iPRA that the resulting signed requirement is independent of the embedding. |
 | [`GRH/Completion/TerminalModelPrimeChecks`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalModelPrimeChecks.lean) | For the assigned rows, replace all the embedding tests at a regular prime by one signed comparison and integrality of the corrected matrix. |
-| [`GRH/Completion/TerminalModelPrimePoles`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalModelPrimePoles.lean) | Detect failed integrality by a term naming an entry whose denominator is divisible by the prime. Detect a failed bound by a strict positive debit. |
+| [`Analysis/LinearAlgebra/Local/RationalPrimeMatrixTests`](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimeMatrixTests.lean) | Check both indices by bounded search. A failed integrality test yields terms for an entry whose denominator is divisible by the prime. |
 | [`GRH/Completion/TerminalModelPrimeExceptions`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalModelPrimeExceptions.lean) | Characterize the vector branch by first-orbit relations at primes below the cutoff with positive debit or an entry denominator divisible by that prime. Deduce the sample’s local test at any grid. |
 | [`GRH/Completion/TerminalModelPrimeSummand`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalModelPrimeSummand.lean) | At a model generator extract a contributing term even for a nonstandard bounded sum, and transport nonvanishing through products and sums. |
 | [`GRH/Completion/TerminalModelPrimeContributor`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalModelPrimeContributor.lean) | Recover a specific unit place and exponent from nonzero aggregate gain. Retain the class-one constraint on the first sum and the place-dependent weight on the second. |
@@ -9162,7 +9162,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalStableUncharge`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalStableUncharge.lean) | Recover an unscaled coordinate matrix with all required numerator divisibilities on the same basis. |
 | [`GRH/Completion/TerminalStableChart`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalStableChart.lean) | Prove the exact change-of-basis criterion for the charged action using the two original exponents. |
 | [`GRH/Completion/TerminalStableStandard`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalStableStandard.lean) | Identify integrality of the charged action with the same divisibility tests in the initial basis. |
-| [`GRH/Completion/TerminalStablePrices`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalStablePrices.lean) | Read the two matrix codes and all numerator tests using elementwise quantification in a generated model. |
+| [`GRH/Completion/TerminalStablePrices`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalStablePrices.lean) | Choose the two matrix codes using generation, then check the bounded numerator tests at the given point. |
 | [`GRH/Completion/TerminalStableComparison`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalStableComparison.lean) | Match the standard-basis and arbitrary-basis divisibilities with pole avoidance and lattice existence. |
 | [`GRH/Completion/TerminalStableAdjustments`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalStableAdjustments.lean) | Reduce the entire family of stable lattices to basis changes at residual primes failing both inexpensive tests. |
 | [`GRH/Completion/TerminalStableInverse`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalStableInverse.lean) | Construct the two-sided rational inverse of a nonsingular basis by solving against the unit matrix. |
@@ -13203,7 +13203,7 @@ one can work prime by prime in the generated model. Below the probe
 cutoff, a prime needs a [polynomial relation](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalModelPrimeVectors.lean)
 on the first orbit of the charged action exactly when the [common
 debit](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalModelPrimeDebit.lean) is positive or the prime [divides an
-entry denominator](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalModelPrimePoles.lean) of the unpowered corrected
+entry denominator](Lean/IPRADerivations/Analysis/LinearAlgebra/Local/RationalPrimeMatrixTests.lean) of the unpowered corrected
 matrix. The relation can depend on the prime. This tests the combined
 Gram and scalar product, so checking only the denominator of the
 volume entry would be insufficient.

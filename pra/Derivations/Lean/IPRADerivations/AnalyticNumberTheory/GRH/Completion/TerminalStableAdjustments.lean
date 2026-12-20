@@ -12,29 +12,14 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
+open TerminalModelGuard (theory)
 open TerminalModelNumerals (Generated)
-open TerminalModelInstances (ex_iff all_iff)
-open TerminalContext (close Uses)
-open TerminalRateAccount (prepend item row)
+open TerminalRateAccount (row)
 open TerminalOriginalPrimeExponent (SourceData)
-open TerminalCorrectedGram (Data)
-open TerminalGainPrice (at_variable)
-open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
-open TerminalIndexSplit (chargedAction subst_chargedAction vectorWitness)
-open TerminalStandardBasis (simple subst_simple)
 open TerminalStandardTail (valid)
-open TerminalModelPrimes (charge regularAt regular_iff positive_iff integral_iff pole contributes support relation_iff)
-open TerminalPrimeRecurrence (required residual choices check of_check inactive shallow bonus deep)
-open TerminalLatticeSample (fixed cutoff)
-open Primes (prime)
+open TerminalPrimeRecurrence (residual choices check)
+open TerminalLatticeSample (fixed)
 open TerminalIndexSplit (directPos directNeg)
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open RationalPrimeValuation (nonzero)
-open RationalScalarDeterminantGaussianEmbedding (determinant)
-open TerminalWeightedOrbit (maps)
-
-variable {Γ : List (Fm PTm 1)}
 
 variable {M : PRAModel} {x : M.V}
 variable (s : SourceData) (P τ h k r : PTm 1) (d : TerminalTraceGram.Data 1) (L : PTm 1)
@@ -49,15 +34,9 @@ def adjustments (Ω : Set (Fm PTm 1)) :=
 theorem adjustments_iff (gen : Generated M x) :
     demands s P τ h k r d L (theory M x) ↔ adjustments s P τ h k r d L (theory M x) := by
   let f := fixed d L r
-  constructor
-  · intro hs p need bad a b fail
-    have std := original_prices s τ h r f gen p need.1.2.1
-    exact (basis_prices s τ h r f gen p need.1.2.1).mp
-      (hs p need bad (not_not.mp (mt std.mp fail)))
-  · intro hs p need bad Y poleAt
-    have std := original_prices s τ h r f gen p need.1.2.1
-    exact (basis_prices s τ h r f gen p need.1.2.1).mpr
-      (hs p need bad fun clean => std.mpr clean poleAt)
+  refine forall_congr' fun p => imp_congr_right fun need => imp_congr_right fun _ => ?_
+  have std := original_prices s τ h r f p need.1.2.1
+  exact imp_congr (not_not.symm.trans (not_congr std)) (basis_prices s τ h r f gen p need.1.2.1)
 
 theorem of_choices (gen : Generated M x) (hm : le one d.degree ∈ theory M x)
     (old : choices s P τ h k r d L (theory M x)) :
