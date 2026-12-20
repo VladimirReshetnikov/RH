@@ -1,3 +1,4 @@
+import IPRADerivations.Core.BindTactic
 import IPRADerivations.Algebra.FiniteSeries.PolyRamifiedTowerIso
 import IPRADerivations.Foundations.BoundedSyntaxInduction
 
@@ -49,8 +50,7 @@ open_ipra
 open Coefficients
 open LeanProofs.IPRA.Foundations.MasterCertificate
   (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition
-  (entry_congr sequence_congr_bounded)
+open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
 
 variable [Coefficients] {n : ℕ} {Γ : List (Fm PTm n)}
@@ -111,7 +111,7 @@ private theorem prtr_polyModPow_eq_of_mod_eq [ModularCoefficients] [UnitalCoeffi
   · exact (poly_modPow_zero q F R S N G1 d A).eqTrans
       ((prtr_polyMod_eq_of_mod_eq q F R S N G1 G2 d _ hq hF hR hG1 hG2 hG_eq).eqTrans
         (poly_modPow_zero q F R S N G2 d A).eqSymm)
-  · ipra_step [ih] with [hq, hF, hR, hG1, hG2, hG_eq] using [subst_polyModPow]
+  · ipra_step [ih] with [hq, hF, hR, hG1, hG2, hG_eq]
     ipra_scope m' sh Δ shifting [q, F, R, S, N, G1, G2, d, A]
     exact (poly_modPow_succ q' F' R' S' N' G1' d' A' m').eqTrans
       ((prtr_polyModMul_eq_of_mod_eq q' F' R' S' N' G1' G2' d' _ A' hq hF hR hG1 hG2 hG_eq).eqTrans
@@ -128,7 +128,7 @@ private theorem prtr_polyCompMod_eq_of_mod_eq [ModularCoefficients] [UnitalCoeff
   ipra_induct m using [subst_polyCompMod]
   · exact (poly_compMod_zero q F R S N G1 d P A).eqTrans
       (poly_compMod_zero q F R S N G2 d P A).eqSymm
-  · ipra_step [ih] with [hq, hF, hR, hG1, hG2, hG_eq] using [subst_polyCompMod]
+  · ipra_step [ih] with [hq, hF, hR, hG1, hG2, hG_eq]
     ipra_scope m' sh Δ shifting [q, F, R, S, N, G1, G2, d, P, A]
     exact (poly_compMod_succ q' F' R' S' N' G1' d' P' A' m').eqTrans
       ((prtr_polyMod_eq_of_mod_eq q' F' R' S' N' G1' G2' d' _ hq hF hR hG1 hG2 hG_eq).eqTrans
@@ -143,8 +143,7 @@ private theorem prtr_vecEq_symm (D v1 v2 : PTm n)
     (h : Γ ⊢[PRAAx] polyTowerVecEqFm D v1 v2) :
     Γ ⊢[PRAAx] polyTowerVecEqFm D v2 v1 := by
   unfold polyTowerVecEqFm
-  ipra_enter [hj] with [h] using [subst_polyTowerVecEqFm, subst_entry]
-  ipra_scope j sh Δ shifting [D, v1, v2]
+  ipra_bind j hj with [h] shifting [D, v1, v2]
   exact (poly_towerVecEq_at D' v1' v2' j h hj).eqSymm
 
 omit [Coefficients] in
@@ -153,8 +152,7 @@ private theorem prtr_vecEq_trans (D v1 v2 v3 : PTm n)
     (h23 : Γ ⊢[PRAAx] polyTowerVecEqFm D v2 v3) :
     Γ ⊢[PRAAx] polyTowerVecEqFm D v1 v3 := by
   unfold polyTowerVecEqFm
-  ipra_enter [hj] with [h12, h23] using [subst_polyTowerVecEqFm, subst_entry]
-  ipra_scope j sh Δ shifting [D, v1, v2, v3]
+  ipra_bind j hj with [h12, h23] shifting [D, v1, v2, v3]
   exact (poly_towerVecEq_at D' v1' v2' j h12 hj).eqTrans
     (poly_towerVecEq_at D' v2' v3' j h23 hj)
 
@@ -163,7 +161,7 @@ private theorem prtr_vecEq_of_eq (D : PTm n) {v1 v2 : PTm n}
     (h : Γ ⊢[PRAAx] v1 ≐ v2) :
     Γ ⊢[PRAAx] polyTowerVecEqFm D v1 v2 := by
   unfold polyTowerVecEqFm
-  ipra_enter [_hj] with [h] using [subst_entry]
+  ipra_enter [_hj] with [h]
   exact entry_congr h (.eqRefl _)
 
 private def prtrVecTruncBFm (q F N a D v : PTm n) : BFm n :=
@@ -201,9 +199,7 @@ theorem poly_towerVecMulE_trunc [ModularCoefficients] [UnitalCoefficients]
     (hq : Γ ⊢[PRAAx] le two q) (hF : Γ ⊢[PRAAx] le one F) (hR : Γ ⊢[PRAAx] lt R (pw q F))
     (hf0 : Γ ⊢[PRAAx] polyMonic q F R S N f0 a) :
     Γ ⊢[PRAAx] polyTowerVecTruncFm q F N a D (polyTowerVecMulE q F R S N f0 a D e c) := by
-  ipra_enter [hj] with [hq, hF, hR, hf0] using
-    [subst_polyTowerVecTruncFm, subst_polyTowerVecMulE, subst_polyTrunc, subst_entry]
-  ipra_scope j sh Δ shifting [q, F, R, S, N, f0, a, D, e, c]
+  ipra_bind j hj with [hq, hF, hR, hf0] shifting [q, F, R, S, N, f0, a, D, e, c]
   exact (poly_trunc_congr q' F' N' (poly_towerVecMulE_at q' F' R' S' N' f0' a' D' e' c' j hj)
     (.eqRefl a')).eqTrans
     ((poly_modMul_trunc q' F' R' S' N' f0' a' e' (entry c' j) hq hF hR hf0).eqTrans
@@ -229,18 +225,13 @@ theorem poly_towerEncode_mul_embed [ModularCoefficients] [UnitalCoefficients]
         polyModMul q F R S N G d (polyTowerEmbed q F R S N G d W a e)
           (polyTowerEncode q F R S N G d f0 a W c m) := by
     ipra_induct m using [subst_polyTowerEncode, subst_polyTowerVecMulE, subst_polyModMul, subst_polyTowerEmbed]
-    · ipra_enter [_h0] with [hq, hF, hR, hG] using
-        [subst_polyTowerEncode, subst_polyTowerVecMulE, subst_polyModMul, subst_polyTowerEmbed]
+    · ipra_enter [_h0] with [hq, hF, hR, hG]
       exact (poly_towerEncode_zero q F R S N G d f0 a W _).eqTrans
         ((poly_modMul_zero_right q F R S N G d _ hq hF hR hG).eqSymm.eqTrans
           (poly_modMul_congr q F R S N G d (.eqRefl _)
             (poly_towerEncode_zero q F R S N G d f0 a W c).eqSymm))
-    · ipra_step [ih] with [hq, hF, hR, hG, hd, h2d, hf0, hf0W, h2a_N, he, hc_tr] using
-        [subst_polyTowerEncode, subst_polyTowerVecMulE, subst_polyModMul, subst_polyTowerEmbed,
-          subst_polyTowerVecTruncFm]
-      ipra_enter [hm'] with [ih, hq, hF, hR, hG, hd, h2d, hf0, hf0W, h2a_N, he, hc_tr] using
-        [subst_polyTowerEncode, subst_polyTowerVecMulE, subst_polyModMul, subst_polyTowerEmbed,
-          subst_polyTowerVecTruncFm]
+    · ipra_step [ih] with [hq, hF, hR, hG, hd, h2d, hf0, hf0W, h2a_N, he, hc_tr]
+      ipra_enter [hm'] with [ih, hq, hF, hR, hG, hd, h2d, hf0, hf0W, h2a_N, he, hc_tr]
       ipra_scope m' sh Δ shifting [q, F, R, S, N, G, d, f0, a, W, e, c, D]
       have hprev := ih.impE (le_trans (le_succ_self m') hm')
       have hcm'_tr := poly_towerVecTrunc_at q' F' N' a' D' c' m' hc_tr hm'
@@ -348,8 +339,7 @@ theorem poly_towerVecMulX_trunc [ModularCoefficients] [UnitalCoefficients]
     Γ ⊢[PRAAx] polyTowerVecTruncFm q F N a D (polyTowerVecMulX q F R S N f0 a z u0 D c) := by
   have pos := le_trans Common.one_le_two hq
   have hshift_tr : Γ ⊢[PRAAx] polyTowerVecTruncFm q F N a D (polyTowerShiftVec q F N D c) := by
-    ipra_enter [hj] with [pos, hD, hc_tr] using
-      [subst_polyTowerVecTruncFm, subst_polyTowerShiftVec, subst_polyTrunc, subst_entry]
+    ipra_enter [hj] with [pos, hD, hc_tr]
     ipra_scope j sh Δ shifting [q, F, N, a, D, c]
     ipra_cases (zero_or_succ j) as [hz, hs] with [pos, hD, hc_tr, hj]
     · have h0 := (entry_congr (.eqRefl _) hz).eqTrans (poly_towerShiftVec_zero q' F' N' D' c' hD pos)
@@ -370,10 +360,7 @@ theorem poly_towerVecMulX_trunc [ModularCoefficients] [UnitalCoefficients]
         jetAct q F R S N z (polyModMul q F R S N f0 a u0 (entry c (pred D))) :=
       poly_trunc_act q F R S N z _ a pos
         (poly_modMul_trunc q F R S N f0 a u0 (entry c (pred D)) hq hF hR hf0)
-    ipra_enter [hj] with [pos, hact_tr] using
-      [subst_polyTowerVecTruncFm, subst_polyTowerVecSingle, subst_polyTrunc, subst_entry,
-        subst_jetAct, subst_polyModMul, PTm.subst_pred]
-    ipra_scope j sh Δ shifting [q, F, R, S, N, f0, a, z, u0, D, c]
+    ipra_bind j hj with [pos, hact_tr] shifting [q, F, R, S, N, f0, a, z, u0, D, c] using [PTm.subst_pred]
     let topTerm := jetAct q' F' R' S' N' z' (polyModMul q' F' R' S' N' f0' a' u0' (entry c' (pred D')))
     refine (poly_trunc_congr q' F' N'
       (poly_towerVecSingle_at q' F' N' D' zero topTerm j hj) (.eqRefl a')).eqTrans ?_
@@ -592,8 +579,7 @@ theorem poly_towerVecMulPowX_trunc [ModularCoefficients] [UnitalCoefficients]
     exact hc_tr
   · simp only [A, prtr_formula_vecTruncBFm, subst_polyTowerVecTruncFm, subst_polyTowerVecMulPowX,
       Syn.subst_var, Syn.repl_zero, subst_repl_shift]
-    ipra_step [ih] with [hq, hF, hR, hf0, hD] using
-      [subst_polyTowerVecTruncFm, subst_polyTowerVecMulPowX]
+    ipra_step [ih] with [hq, hF, hR, hf0, hD]
     ipra_scope r' sh Δ shifting [q, F, R, S, N, f0, a, z, u0, D, c]
     ipra_rw [poly_towerVecMulPowX_succ] using [subst_polyTowerVecTruncFm]
     exact poly_towerVecMulX_trunc q' F' R' S' N' f0' a' z' u0' D' _ hq hF hR hf0 hD ih
@@ -636,11 +622,7 @@ theorem poly_towerEncode_mulPowX [ModularCoefficients] [UnitalCoefficients]
         ((poly_modMul_unit_right q F R S N G d _ hq hF hR hG hd).eqSymm.eqTrans
           (poly_modMul_congr q F R S N G d (.eqRefl _)
             (poly_modPow_zero_of_one q F R S N G d f0 hq hF hR hG hd).eqSymm)))
-  · ipra_step [ih] with [hq, hF, hR, hf0, ha, hD, hU0, hN, hf0W, hu0, hU0_emb, hc_tr, h2d, hG] using
-      [subst_polyTowerEncode, subst_polyTowerVecMulPowX, subst_polyModMul, subst_polyModPow,
-        subst_polyRamifiedMod, PTm.subst_mul, subst_polyMonic, subst_polyTrunc,
-        subst_polyCompMod, subst_jetZero, subst_polyMod, subst_polyTowerEmbed,
-        subst_polyTowerVecTruncFm]
+  · ipra_step [ih] with [hq, hF, hR, hf0, ha, hD, hU0, hN, hf0W, hu0, hU0_emb, hc_tr, h2d, hG] using [PTm.subst_mul]
     ipra_scope r' sh Δ shifting [q, F, R, S, N, f0, a, z, U0, u0, W, c, D]
     let G' := polyRamifiedMod q' F' R' S' N' f0' D' z' U0'
     let d' := a' * D'
@@ -747,16 +729,14 @@ theorem poly_towerVecMulLoop_trunc [ModularCoefficients] [UnitalCoefficients]
   · simp only [A, prtr_formula_vecTruncBFm, subst_polyTowerVecTruncFm, subst_polyTowerVecMulLoop,
       Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
     ipra_rw [poly_towerVecMulLoop_zero] using [subst_polyTowerVecTruncFm]
-    ipra_enter [hj] with [pos] using
-      [subst_polyTowerVecTruncFm, subst_polyTowerVecZero, subst_polyTrunc, subst_entry]
+    ipra_enter [hj] with [pos]
     ipra_scope j sh Δ shifting [q, F, N, a, D]
     have h0 := poly_towerVecZero_at q' F' N' D' j hj
     exact (poly_trunc_congr q' F' N' h0 (.eqRefl a')).eqTrans
       ((poly_trunc_zero q' F' N' a' pos).eqTrans h0.eqSymm)
   · simp only [A, prtr_formula_vecTruncBFm, subst_polyTowerVecTruncFm, subst_polyTowerVecMulLoop,
       Syn.subst_var, Syn.repl_zero, subst_repl_shift]
-    ipra_step [ih] with [pos, hq, hF, hR, hf0] using
-      [subst_polyTowerVecTruncFm, subst_polyTowerVecMulLoop]
+    ipra_step [ih] with [pos, hq, hF, hR, hf0]
     ipra_scope r' sh Δ shifting [q, F, R, S, N, f0, a, z, u0, D, c1, c2]
     ipra_rw [poly_towerVecMulLoop_succ] using [subst_polyTowerVecTruncFm]
     exact poly_towerVecAdd_trunc q' F' N' a' D' _ _ pos ih
@@ -806,7 +786,7 @@ theorem poly_towerEncode_mul_loop [ModularCoefficients] [UnitalCoefficients]
   dsimp only [G, d] at hd h2d hG
   have hzero : Γ ⊢[PRAAx] polyTowerVecZeroFm q F N D (polyTowerVecZero q F N D) := by
     unfold polyTowerVecZeroFm
-    ipra_enter [hj] using [subst_polyTowerVecZero, subst_jetZero]
+    ipra_enter [hj]
     ipra_scope j sh Δ shifting [q, F, N, D]
     exact poly_towerVecZero_at q' F' N' D' j hj
   have himp : Γ ⊢[PRAAx] le r D ⟶
@@ -818,9 +798,7 @@ theorem poly_towerEncode_mul_loop [ModularCoefficients] [UnitalCoefficients]
     dsimp only [G, d]
     ipra_induct r using [subst_polyTowerEncode, subst_polyTowerVecMulLoop, subst_polyModMul,
       subst_polyRamifiedMod, PTm.subst_mul]
-    · ipra_enter [_h0] with [hq, hF, hR, hG, haN, hzero] using
-        [subst_polyTowerEncode, subst_polyTowerVecMulLoop, subst_polyModMul,
-          subst_polyRamifiedMod, PTm.subst_mul, subst_polyTowerVecZero, subst_jetZero]
+    · ipra_enter [_h0] with [hq, hF, hR, hG, haN, hzero] using [PTm.subst_mul]
       exact (poly_towerEncode_congr q F R S N G d f0 a (.eqRefl W)
         (poly_towerVecMulLoop_zero q F R S N f0 a z u0 D c1 c2) (.eqRefl D)).eqTrans
         ((poly_towerEncode_zero_of_entries q F R S N G d f0 a W
@@ -1150,9 +1128,7 @@ theorem poly_towerVecMul_unit_left [ModularCoefficients] [UnitalCoefficients]
     poly_trunc_unit q F R S N a hq hF hR ha
   have huvec_tr : Γ ⊢[PRAAx] polyTowerVecTruncFm q F N a D uvec := by
     dsimp only [uvec]
-    ipra_enter [hj] with [pos, hu_tr] using
-      [subst_polyTowerVecTruncFm, subst_polyTowerVecSingle, subst_polyTrunc, subst_entry, subst_jetUnit]
-    ipra_scope j sh Δ shifting [q, F, R, S, N, a, D]
+    ipra_bind j hj with [pos, hu_tr] shifting [q, F, R, S, N, a, D]
     refine (poly_trunc_congr q' F' N'
       (poly_towerVecSingle_at q' F' N' D' zero (jetUnit q' F' R' S' N') j hj) (.eqRefl a')).eqTrans ?_
     refine (poly_trunc_scale q' F' N' (eqb j zero) (jetUnit q' F' R' S' N') a' pos hu_tr).eqTrans ?_
@@ -1575,9 +1551,7 @@ private theorem prtr_resProj_encode_le [ModularCoefficients] [UnitalCoefficients
     dsimp only [G, G_I, W', c', f0'] at hres hG hmapG_mon hGD hGI hH_mon hfac ⊢
     ipra_induct m using [subst_polyRamifiedResProj, subst_polyTowerEncode,
       subst_polyRamifiedMod, subst_jetPower, subst_jetMap, subst_polyTowerVecMap, PTm.subst_mul]
-    · ipra_enter [_h0] with [hq₁, hF₁, hR₁, hq₂, hF₂, hR₂, hφ, hf0, haI] using
-        [subst_polyRamifiedResProj, subst_polyTowerEncode, subst_polyRamifiedMod,
-          subst_jetPower, subst_jetMap, subst_polyTowerVecMap, PTm.subst_mul]
+    · ipra_enter [_h0] with [hq₁, hF₁, hR₁, hq₂, hF₂, hR₂, hφ, hf0, haI] using [PTm.subst_mul]
       refine (poly_ramifiedResProj_congr φ q₂ F₂ R₂ S₂ x N f0 a I
         (poly_towerEncode_zero q₁ F₁ R₁ S₁ N G (a * D) f0 a W c)).eqTrans ?_
       exact (poly_ramifiedResProj_zero φ q₁ F₁ R₁ S₁ q₂ F₂ R₂ S₂ x N f0 a I
@@ -1732,8 +1706,7 @@ private theorem prtr_vecMap_trunc [ModularCoefficients] [UnitalCoefficients]
     (hID : Γ ⊢[PRAAx] le I D)
     (hc : Γ ⊢[PRAAx] polyTowerVecTruncFm q₁ F₁ N a D c) :
     Γ ⊢[PRAAx] polyTowerVecTruncFm q₂ F₂ N a I (polyTowerVecMap φ N x I c) := by
-  ipra_enter [hj] with [hq₁, hF₁, hR₁, hq₂, hF₂, hR₂, hφ, hID, hc] using
-    [subst_polyTowerVecTruncFm, subst_polyTrunc, subst_entry, subst_polyTowerVecMap]
+  ipra_enter [hj] with [hq₁, hF₁, hR₁, hq₂, hF₂, hR₂, hφ, hID, hc]
   ipra_scope j sh Δ shifting [q₁, F₁, R₁, S₁, q₂, F₂, R₂, S₂, x, N, a, D, I, c]
   have hjD : Δ ⊢[PRAAx] lt j D' := lt_of_lt_of_le hj hID
   have h1 := poly_towerVecMap_at φ N' x' I' c' j hj
@@ -1747,8 +1720,7 @@ omit [Coefficients] in
 private theorem prtr_vecMap_agree_low (φ : PTm 2) (N x D I v : PTm n)
     (hID : Γ ⊢[PRAAx] le I D) :
     Γ ⊢[PRAAx] polyTowerVecEqFm I (polyTowerVecMap φ N x I v) (polyTowerVecMap φ N x D v) := by
-  ipra_enter [hj] with [hID] using [subst_polyTowerVecEqFm, subst_entry, subst_polyTowerVecMap]
-  ipra_scope j sh Δ shifting [N, x, D, I, v]
+  ipra_bind j hj with [hID] shifting [N, x, D, I, v]
   exact (poly_towerVecMap_at φ N' x' I' v' j hj).eqTrans
     (poly_towerVecMap_at φ N' x' D' v' j (lt_of_lt_of_le hj hID)).eqSymm
 
@@ -2196,9 +2168,7 @@ theorem poly_ramified_ideal_pow_split [ModularCoefficients] [UnitalCoefficients]
         (poly_modPow_zero_of_one q F R S N G d B hq hF hR hG hd)).eqTrans
         ((poly_modMul_unit_left q F R S N G d (jetUnit q F R S N) hq hF hR hG hd).eqTrans
           (poly_mod_unit q F R S N G d hq hF hR hG hd))).eqSymm
-  · ipra_step [ih] with [pos, hq, hF, hR, hG, hd, h2d] using
-      [subst_polyModPow, subst_jetAdd, subst_jetAct, subst_polyModMul,
-        subst_polyRamifiedIdealWitness]
+  · ipra_step [ih] with [pos, hq, hF, hR, hG, hd, h2d]
     ipra_scope m' sh Δ shifting [q, F, R, S, N, G, d, f0, z, A, B]
     let Qm := polyRamifiedIdealWitness q' F' R' S' N' G' d' f0' z' A' B' m'
     let M' := jetAdd q' F' N' (jetAct q' F' R' S' N' z' A') (polyModMul q' F' R' S' N' G' d' f0' B')
@@ -2439,8 +2409,7 @@ private theorem prtr_towerEncode_split_loop [ModularCoefficients] [UnitalCoeffic
         (poly_add_zero q F N _ pos
           (poly_red_of_trunc q F N _ d pos (poly_compMod_trunc q F R S N G d _ W a hq hF hR hG)))
     exact hL.eqTrans hR'.eqSymm
-  · ipra_step [ih] with [pos, hq, hF, hR, hG, hd, h2d] using
-      [subst_polyTowerEncode, subst_polyRamifiedTailEncode, subst_jetAdd, subst_polyModMul, PTm.subst_succ]
+  · ipra_step [ih] with [pos, hq, hF, hR, hG, hd, h2d] using [PTm.subst_succ]
     ipra_scope m' sh Δ shifting [q, F, R, S, N, G, d, f0, a, W, c]
     let e0 := polyTowerEmbed q' F' R' S' N' G' d' W' a' (entry c' zero)
     let em := polyTowerEmbed q' F' R' S' N' G' d' W' a' (entry c' (succ m'))

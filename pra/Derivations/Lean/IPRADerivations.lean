@@ -1,4 +1,5 @@
 import IPRADerivations.Core.Basic
+import IPRADerivations.Core.BindTactic
 import IPRADerivations.Core.Chain
 import IPRADerivations.Core.Conjunction
 import IPRADerivations.Core.IntegerFiniteSums

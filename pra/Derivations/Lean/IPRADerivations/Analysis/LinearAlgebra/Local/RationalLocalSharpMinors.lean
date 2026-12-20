@@ -1,3 +1,4 @@
+import IPRADerivations.Core.BindTactic
 import IPRADerivations.Core.OffsetOrder
 import IPRADerivations.Core.IntegerBounds
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalDuality
@@ -37,12 +38,11 @@ namespace LeanProofs.IPRA.Analysis.RationalLocalSharpMinors
 
 open_ipra
 open RationalDeterminantValuation (det_val_split_mul)
-open LeanProofs.IPRA (one two inst2 inst3 subst_inst2 subst_inst3 congrInst2
-  rec2_zero rec2_succ add_le_add₂ add_le_add_left add_le_add_right subst_repl_shift
-  pw pw_zero pw_add pw_succ zero_or_succ succ_mul zero_mul one_mul zero_le)
+open LeanProofs.IPRA
+  (one two inst2 inst3 subst_inst2 subst_inst3 pw pw_zero pw_succ zero_or_succ zero_mul one_mul zero_le)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs subst_zabs zabs_ofNat)
+open LeanProofs.IPRA.Foundations.GapDecision (zabs subst_zabs)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.RuntimeAdjacentPermutationSwap (digit_congr)
 open LeanProofs.IPRA.Foundations.BackwardViability (mul_bit left_of_mul_one right_of_mul_one)
@@ -50,32 +50,29 @@ open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit subst_digit)
 open LeanProofs.IPRA.Foundations.BooleanizationCorollaries (first first_le first_found first_before)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant determinant_embedding)
-open RationalGaussianEmbedding (scalarZero scalarOne subst_scalarZero subst_scalarOne
-  embed subst_embed embed_canonical embed_one embed_multiply embed_congr)
+open RationalGaussianEmbedding
+  (scalarZero scalarOne subst_scalarZero subst_scalarOne embed subst_embed embed_canonical embed_multiply
+   embed_congr)
 open RationalArgmin (rationalEq subst_rationalEq rationalEq_congr)
-open RationalAlgebra (add_congr multiply_congr multiply_commutative multiply_associative)
-open RationalArithmetic (add multiply negative productDenominator
-  subst_add subst_multiply subst_negative multiply_guard product_denominator_positive)
-open RationalDivision (divide subtract reciprocal reciprocal_nonzero multiply_reciprocal_right
-  multiply_reciprocal_left multiply_one_right rationalEq_of_eq rationalEq_refl rationalEq_symm
-  rationalEq_trans rationalEq_recode rationalEq_multiply_congr rationalEq_multiply_one_left multiply_zero_left)
-open RationalSupMetric (numeratorOf subst_numeratorOf denominatorOf)
-open RationalDeterminantPrimeIntegral (integral integral_multiply denominator_valuation_zero
-  determinant_integral subst_integral)
-open RationalPrimeValuation
-  (nonzero subst_nonzero nonzero_congr nonzero_one value subst_value congr_value value_multiply)
-open RationalPrimeValuationOrder (nonzero_of_rationalEq value_one value_reciprocal atLeast_mono
-  atLeast_congr_bound atLeast_of_rationalEq_zero atLeast_zero_of_integral atLeast_multiply
-  zle_refl zle_trans zle_congr zle_add zle_neg zle_sub_add_iff zle_antisymm le_of_add_le_add_left)
-open RationalPrimeSumFloor (atLeast subst_atLeast floor_of_equal sum_floor scale_iff)
+open RationalAlgebra (multiply_congr multiply_commutative multiply_associative)
+open RationalArithmetic (multiply subst_add subst_multiply subst_negative)
+open RationalDivision
+  (multiply_one_right rationalEq_of_eq rationalEq_refl rationalEq_symm rationalEq_trans rationalEq_recode
+   rationalEq_multiply_congr rationalEq_multiply_one_left multiply_zero_left)
+open RationalSupMetric (numeratorOf subst_numeratorOf)
+open RationalDeterminantPrimeIntegral (integral determinant_integral subst_integral)
+open RationalPrimeValuation (nonzero subst_nonzero nonzero_congr nonzero_one value subst_value congr_value)
+open RationalPrimeValuationOrder
+  (nonzero_of_rationalEq value_one atLeast_congr_bound atLeast_of_rationalEq_zero atLeast_zero_of_integral
+   atLeast_multiply zle_refl zle_trans zle_congr zle_add zle_antisymm le_of_add_le_add_left)
+open RationalPrimeSumFloor (atLeast subst_atLeast floor_of_equal sum_floor)
 open RationalDeterminantPrimeFloor (integral_nonnegative)
-open RationalGaussianRealPart (realBody real_zero real_product real_sum rational_sum_zero)
+open RationalGaussianRealPart (realBody real_zero real_sum rational_sum_zero)
 open RationalRowSpanGaussianEmbedding (matrix subst_matrix matrix_lookup sum_congr)
 open GaussianRationalFiberVandermonde (table subst_table table_lookup)
-open GaussianRationalHorner (qzero subst_qzero qmul subst_qmul canonical)
-open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_right)
-open GaussianReciprocalHorner (qmul_one_right)
-open GaussianRationalValueEquality (valueEqual value_equal_of_code subst_valueEqual)
+open GaussianRationalHorner (subst_qzero subst_qmul canonical)
+open GaussianRationalSyntheticDivision (qmul_congr)
+open GaussianRationalValueEquality (value_equal_of_code subst_valueEqual)
 open GaussianScalarDeterminant (scalarDet subst_scalarDet scalarCellsEqual scalarRowEqual
   scalar_det_congr)
 open GaussianScalarRectangularDeterminant (rectangularProduct subst_rectangularProduct
@@ -91,58 +88,41 @@ open LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRowIncreasing
 open LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRowCauchyBinet
   (groupedSum subst_groupedSum groupedBody grouped_body_kept
   grouped_body_skipped rectangular_cauchy_binet_all)
-open RationalMatrixAlgebra (
-  isEq subst_isEq isEq_congr isEq_cases isEq_of_eq eq_of_isEq_one ne_of_isEq_zero isEq_of_ne isEq_self
-  isLt subst_isLt isLt_congr isLt_of_lt isLt_of_le isLt_cases
-  condVal subst_condVal condVal_congr condVal_one condVal_zero cell_congr
-  matMul_cell matMul_cell_embedding matMul_cell_single integral_one integral_zero integral_congr
-  identityMat subst_identityMat wellFormedRect_identityMat determinant_identityMat
-  determinant_congr determinant_congr_matEq determinant_matMul
-  matEq matEqRow matEq_at matEq_refl matEq_symm matEq_trans matEq_of_eq subst_matEq
-  matMul matMul_congr matMul_congr_left matMul_congr_right matMul_assoc
-  matMul_id_right subst_matMul
-  wellFormedRect wellFormedRect_matMul wellFormedRect_at integral_of_rationalEq
-  integralRect integralRectRow integralRect_at integralRect_congr_matEq
-  integralRect_matMul integralRect_identityMat integralMatrix_of_integralRect
-  subst_integralRect)
-open RationalBlockMatrices (vcatMat subst_vcatMat vcatMat_top vcatMat_bot integralRect_vcatMat
-  hcatMat subst_hcatMat integralRect_hcatMat hcatMat_left subMat subst_subMat)
-open RationalBlockTriangular (zeroMat subst_zeroMat zeroMat_at integralRect_zeroMat matNeg subst_matNeg
-  integralRect_matNeg matAdd subst_matAdd integralRect_matAdd matAdd_congr_matEq matAdd_comm
-  matAdd_assoc matAdd_zero_left matAdd_zero_right matAdd_neg_cancel matEq_vcatMat
-  matMul_zero_left matMul_zero_right matMul_hcat_vcat matMul_vcat_left)
-open RationalMatrixTraceAndProjectors (matSub subst_matSub matSub_congr_matEq matAdd_sub_cancel)
-open RationalLocalInversion (scaleMat subst_scaleMat wellFormedRect_scaleMat
-  scaleMat_congr_matEq scaleMat_mul_left scaleMat_mul_right scaleMat_scaleMat scaleMat_one
-  integralRect_scaleMat localSmithInv subst_localSmithInv localSmithInv_mul_right
-  localSmithInv_mul_left)
-open RationalLocalSmith (nonzero_multiply_iff isDiagMat isDiagMat_at
-  determinant_diag_val diagValSum subst_diagValSum toZ_diagValSum_zero toZ_diagValSum_succ)
-open RationalLocalLattice (rowBasis subst_rowBasis rowBasisCoord subst_rowBasisCoord
-  rowBasisSpan subst_rowBasisSpan rowBasisCoord_integral rowBasisSpan_integral rowBasis_span_eq
-  integralRect_subMat_zero matEq_subMat_zero matMul_topRows)
-open RationalLocalDefect (integralRect_subMat matEq_subMat matEq_hcat_subMat matMul_subMat_rows)
+open RationalMatrixAlgebra
+  (isEq subst_isEq isEq_congr isEq_of_eq isEq_of_ne isEq_self isLt subst_isLt isLt_of_lt isLt_of_le
+   isLt_cases condVal subst_condVal condVal_congr condVal_one condVal_zero cell_congr matMul_cell
+   matMul_cell_embedding matMul_cell_single integral_one integral_zero integral_congr identityMat
+   subst_identityMat determinant_identityMat determinant_congr determinant_congr_matEq matEq matEqRow
+   matEq_at matEq_refl matEq_symm matEq_trans subst_matEq matMul matMul_congr_left matMul_congr_right
+   matMul_assoc matMul_id_right subst_matMul wellFormedRect_matMul wellFormedRect_at integral_of_rationalEq
+   integralRect integralRectRow integralRect_at integralRect_congr_matEq integralRect_matMul
+   integralRect_identityMat integralMatrix_of_integralRect subst_integralRect)
+open RationalBlockMatrices
+  (vcatMat subst_vcatMat vcatMat_bot integralRect_vcatMat hcatMat subst_hcatMat subMat subst_subMat)
+open RationalBlockTriangular
+  (zeroMat subst_zeroMat matNeg subst_matNeg matAdd subst_matAdd matAdd_congr_matEq matAdd_comm matAdd_assoc
+   matAdd_zero_left matAdd_zero_right matAdd_neg_cancel matMul_hcat_vcat)
+open RationalMatrixTraceAndProjectors (matSub subst_matSub)
+open RationalLocalInversion
+  (scaleMat subst_scaleMat wellFormedRect_scaleMat scaleMat_congr_matEq scaleMat_mul_left scaleMat_scaleMat
+   integralRect_scaleMat localSmithInv subst_localSmithInv localSmithInv_mul_right)
+open RationalLocalSmith
+  (isDiagMat determinant_diag_val diagValSum subst_diagValSum toZ_diagValSum_zero toZ_diagValSum_succ)
+open RationalLocalLattice
+  (subst_rowBasis rowBasisCoord subst_rowBasisCoord rowBasisSpan subst_rowBasisSpan rowBasisCoord_integral
+   rowBasisSpan_integral rowBasis_span_eq)
+open RationalLocalDefect (integralRect_subMat matEq_hcat_subMat)
 open RationalLocalOptimalCarry (integralRect_transpose)
 open GaussianRationalRowIndependence (transpose subst_transpose)
-open RationalLocalModuleLength (pPow subst_pPow pInvPow subst_pInvPow pPow_props pInvPow_props
-  scaleMat_pInvPow_pPow scaleMat_pPow_pInvPow natVal_eq_value
-  integral_mul_pInvPow_of_atLeast
-  peDivRect subst_peDivRect peDivRect_congr_matEq peDivRect_matAdd peDivRect_matSub
-  peDivRect_matMul_left peDivRect_matMul_right peDivRect_scale_pPow peDivRect_at
-  peDivRect_intro_atLeast peDivRect_zeroMat
-  isModLattice subst_isModLattice isModLattice_id modLen subst_modLen modLen_add_det_val
-  toZ_modLen modLen_congr_matEq
-  subModLattice subst_subModLattice subModLattice_of_factor subModLattice_factor
-  subModLattice_refl subModLattice_trans subModLattice_congr_matEq
-  subModLattice_of_scale_id subModLattice_to_id modLen_le_of_subModLattice
-  spanModLattice subst_spanModLattice isModLattice_spanModLattice spanModLattice_contains_rows
-  spanModLattice_universal
-  kerLattice subst_kerLattice kerLattice_integral subModLattice_kerLattice
-  kerLattice_annihilates kerLattice_universal isModLattice_kerLattice kerLattice_mono)
+open RationalLocalModuleLength
+  (pPow subst_pPow pInvPow subst_pInvPow pPow_props natVal_eq_value integral_mul_pInvPow_of_atLeast
+   peDivRect subst_peDivRect peDivRect_congr_matEq peDivRect_scale_pPow peDivRect_at isModLattice
+   subst_isModLattice isModLattice_id modLen subst_modLen modLen_add_det_val subModLattice
+   subst_subModLattice subModLattice_of_factor subModLattice_factor spanModLattice subst_spanModLattice
+   isModLattice_spanModLattice spanModLattice_contains_rows spanModLattice_universal kerLattice
+   subst_kerLattice isModLattice_kerLattice)
 open RationalLocalExceptional (natVal subst_natVal)
-open RationalLocalTiltingDescent (integralRect_matSub subModLattice_rev_of_modLen_eq)
-open RationalLocalDuality (peDivRect_modLen_eq kerLattice_transpose_eq_dual_span
-  modLen_ker_le_det_val modLen_ker_right_le_det_val)
+open RationalLocalDuality (peDivRect_modLen_eq kerLattice_transpose_eq_dual_span)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -218,8 +198,7 @@ theorem integralRect_colSelectMat (p A b r w : PTm n) (hb : Γ ⊢[PRAAx] le one
     (hA : Γ ⊢[PRAAx] integralRect p A r b) :
     Γ ⊢[PRAAx] integralRect p (colSelectMat A b r w) r r := by
   unfold integralRect integralRectRow
-  ipra_enter [hi, hj] with [hb, hA] using
-    [subst_integralRect, subst_integral, subst_cell, subst_colSelectMat]
+  ipra_enter [hi, hj] with [hb, hA]
   refine integral_congr (.eqRefl _) (colSelectMat_at _ _ _ _ _ _ hi hj).eqSymm ?_
   exact integralRect_at hA hi (digit_lt_of_one_le _ _ _ hb)
 
@@ -255,8 +234,7 @@ theorem integralRect_rowSelectRect (p B b M N w : PTm n) (hb : Γ ⊢[PRAAx] le 
     (hB : Γ ⊢[PRAAx] integralRect p B b N) :
     Γ ⊢[PRAAx] integralRect p (rowSelectRect B b M N w) M N := by
   unfold integralRect integralRectRow
-  ipra_enter [hi, hj] with [hb, hB] using
-    [subst_integralRect, subst_integral, subst_cell, subst_rowSelectRect]
+  ipra_enter [hi, hj] with [hb, hB]
   refine integral_congr (.eqRefl _) (rowSelectRect_at _ _ _ _ _ _ _ hi hj).eqSymm ?_
   exact integralRect_at hB (digit_lt_of_one_le _ _ _ hb) hj
 
@@ -269,8 +247,7 @@ theorem rowSelectRect_congr_matEq {B₁ B₂ b M N w : PTm n} (hb : Γ ⊢[PRAAx
     (hEq : Γ ⊢[PRAAx] matEq B₁ B₂ b N) :
     Γ ⊢[PRAAx] matEq (rowSelectRect B₁ b M N w) (rowSelectRect B₂ b M N w) M N := by
   unfold matEq matEqRow
-  ipra_enter [hi, hj] with [hb, hEq] using
-    [subst_matEq, subst_rationalEq, subst_cell, subst_rowSelectRect]
+  ipra_enter [hi, hj] with [hb, hEq]
   refine rationalEq_congr (rowSelectRect_at _ _ _ _ _ _ _ hi hj).eqSymm
     (rowSelectRect_at _ _ _ _ _ _ _ hi hj).eqSymm ?_
   exact matEq_at hEq (digit_lt_of_one_le _ _ _ hb) hj
@@ -279,8 +256,7 @@ theorem matMul_rowSelectRect_left (B C b M K N w : PTm n) (hb : Γ ⊢[PRAAx] le
     Γ ⊢[PRAAx] matEq (rowSelectRect (matMul B C b K N) b M N w)
       (matMul (rowSelectRect B b M K w) C M K N) M N := by
   unfold matEq matEqRow
-  ipra_enter [hi, hj] with [hb] using [subst_rowSelectRect, subst_matMul, subst_cell, subst_rationalEq]
-  ipra_scope [i, j] _ _ shifting [B, C, b, M, K, N, w]
+  ipra_bind i hi, j hj with [hb] shifting [B, C, b, M, K, N, w]
   have hrow := digit_lt_of_one_le b' w' i hb
   refine rationalEq_of_eq ((rowSelectRect_at _ _ _ _ _ _ _ hi hj).eqTrans
     ((matMul_cell B' C' b' K' N' _ j hrow hj).eqTrans
@@ -288,8 +264,7 @@ theorem matMul_rowSelectRect_left (B C b M K N w : PTm n) (hb : Γ ⊢[PRAAx] le
   unfold RationalRowSpanGaussianEmbedding.combinationAt
   refine RationalFiniteSum.sum_ext _ _ _ _ _ ?_
   unfold RationalFiniteSum.termwiseEq
-  ipra_enter [hk] with [hi] using [GaussianRationalRowSpan.subst_columnData, subst_entry,
-    subst_rowSelectRect, subst_digit]
+  ipra_enter [hk] with [hi] using [GaussianRationalRowSpan.subst_columnData]
   exact rationalEq_of_eq ((RationalRowSpanGaussianEmbedding.column_body_at _ _ _ _).eqTrans
     ((multiply_congr (rowSelectRect_at _ _ _ _ _ _ _ hi hk).eqSymm (.eqRefl _)).eqTrans
       (RationalRowSpanGaussianEmbedding.column_body_at _ _ _ _).eqSymm))
@@ -303,7 +278,6 @@ theorem scalarDet_selectedColumns_eq (A b r w : PTm n) (hb : Γ ⊢[PRAAx] le on
       scalarCellsEqual (selectedColumns (matrix A r b) b r w) (matrix (colSelectMat A b r w) r r) r := by
     unfold scalarCellsEqual scalarRowEqual
     ipra_enter [hi, hj] with [hb' := hb]
-      using [subst_selectedColumns, subst_matrix, subst_colSelectMat, subst_cell, subst_valueEqual]
     let A₂ := Syn.shift (Syn.shift A)
     let b₂ := Syn.shift (Syn.shift b)
     let r₂ := Syn.shift (Syn.shift r)
@@ -327,7 +301,6 @@ theorem scalarDet_rowMinor_eq (B b r w : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
         (matrix (rowSelectMat B b r w) r r) r := by
     unfold scalarCellsEqual scalarRowEqual
     ipra_enter [hi, hj] with [hb' := hb]
-      using [subst_rowMinor, subst_matrix, subst_digitRows, subst_rowSelectRect, subst_cell, subst_valueEqual]
     let B₂ := Syn.shift (Syn.shift B)
     let b₂ := Syn.shift (Syn.shift b)
     let r₂ := Syn.shift (Syn.shift r)
@@ -357,7 +330,6 @@ theorem scalarDet_rectangularProduct_eq (A B b r : PTm n) :
         (matrix (matMul A B r b r) r r) r := by
     unfold scalarCellsEqual scalarRowEqual
     ipra_enter [hi, hj]
-      using [subst_rectangularProduct, subst_matrix, subst_matMul, subst_cell, subst_valueEqual]
     let A₂ := Syn.shift (Syn.shift A)
     let B₂ := Syn.shift (Syn.shift B)
     let b₂ := Syn.shift (Syn.shift b)
@@ -804,9 +776,7 @@ theorem integralRect_singleRowDiagMat (p s idx r : PTm n) (hp : Γ ⊢[PRAAx] pr
     (hs : Γ ⊢[PRAAx] integral p s) :
     Γ ⊢[PRAAx] integralRect p (singleRowDiagMat s idx r) r r := by
   unfold integralRect integralRectRow
-  ipra_enter [hi, hj] with [hp, hs] using
-    [subst_prime, subst_integral, subst_cell, subst_singleRowDiagMat]
-  ipra_scope [i, j] _ _ shifting [idx]
+  ipra_bind i hi, j hj with [hp, hs] shifting [idx]
   refine integral_congr (.eqRefl _) (singleRowDiagMat_at _ _ _ _ _ hi hj).eqSymm ?_
   ipra_rcases eq_or_ne i j as diag | off with [hp, hs]
   · refine integral_congr (.eqRefl _) (condVal_one (isEq_of_eq diag)).eqSymm ?_
@@ -834,8 +804,7 @@ private theorem diagValSum_singleRow {p s idx r N : PTm n}
   · refine .andI (.impI (ZT.derive ?_)) (.impI (lt_zero_absurd _ Prf.hyp0))
     rw [toZ_diagValSum_zero, ZT.toZ_ofNat]
     simp only [Q.mk_zero, map_zero]
-  ipra_step [ih, hi] with [hp, hs, hN] using [subst_prime, subst_nonzero, subst_le, subst_lt,
-    ZT.subst_eq, subst_diagValSum, subst_singleRowDiagMat, ZT.subst_ofNat, subst_value]
+  ipra_step [ih, hi] with [hp, hs, hN] using [ZT.subst_eq, ZT.subst_ofNat]
   ipra_scope i _ _ shifting [p, s, idx, r]
   have hr := lt_of_lt_of_le hi hN
   refine .andI ?_ ?_
@@ -864,12 +833,11 @@ theorem determinant_singleRowDiagMat (p s idx r : PTm n) (hp : Γ ⊢[PRAAx] pri
   let D := singleRowDiagMat s idx r
   have hdiag : Γ ⊢[PRAAx] isDiagMat D r := by
     unfold isDiagMat
-    ipra_enter [hi, hj, hne] using [D, subst_singleRowDiagMat, Fin.succ_zero_eq_one]
+    ipra_enter [hi, hj, hne] using [D, Fin.succ_zero_eq_one]
     exact rationalEq_of_eq (singleRowDiagMat_off_diag _ _ _ _ _ hi hj hne)
   have hnzDiag : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift r) ⟶
       nonzero (cell (Syn.shift D) (var 0) (var 0))) := by
-    ipra_enter [hi] with [hs] using [D, subst_singleRowDiagMat, subst_nonzero, subst_cell]
-    ipra_scope i _ _ shifting [s, idx, r]
+    ipra_bind i hi with [hs] shifting [s, idx, r] using [D]
     have diag := (singleRowDiagMat_at s' idx' r' i i hi hi).eqTrans (condVal_one (isEq_self i))
     ipra_rcases eq_or_ne i idx' as hit | miss with [diag, hs]
     · exact nonzero_congr (diag.eqTrans (condVal_one (isEq_of_eq hit))).eqSymm hs
@@ -886,7 +854,7 @@ theorem matMul_singleRowDiagMat_left_at (s idx r B i j : PTm n)
       multiply (condVal (isEq i idx) s scalarOne) (cell B i j) := by
     refine (matMul_cell_single hi hj hi ?_).eqTrans (multiply_congr
       ((singleRowDiagMat_at s idx r i i hi hi).eqTrans (condVal_one (isEq_self i))) (.eqRefl _))
-    ipra_enter [hk, hne] with [hi] using [subst_singleRowDiagMat]
+    ipra_enter [hk, hne] with [hi]
     exact (multiply_congr (singleRowDiagMat_off_diag _ _ _ _ _ hi hk (Order.ne_symm hne))
       (.eqRefl _)).eqTrans (multiply_zero_left _)
   refine rationalEq_trans (rationalEq_of_eq hCell) ?_
@@ -905,9 +873,7 @@ private theorem singleRowDiag_cancel (M idx r : PTm n) {s t : PTm n}
       (matMul (singleRowDiagMat t idx r) M r r r) r r r) r r := by
   apply matEq_symm
   unfold matEq matEqRow
-  ipra_enter [hi, hj] with [cancel] using [subst_matMul, subst_singleRowDiagMat,
-    subst_cell, subst_rationalEq, subst_multiply, subst_scalarOne]
-  ipra_scope [i, j] _ _ shifting [M, idx, r, s, t]
+  ipra_bind i hi, j hj with [cancel] shifting [M, idx, r, s, t]
   refine rationalEq_trans (matMul_singleRowDiagMat_left_at _ _ _ _ _ _ hi hj) ?_
   have inner := matMul_singleRowDiagMat_left_at t' idx' r' M' i j hi hj
   ipra_rcases eq_or_ne i idx' as hit | miss with [inner, cancel]
@@ -934,9 +900,7 @@ theorem atLeast_det_of_row_atLeast (p M idx r e : PTm n) (hp : Γ ⊢[PRAAx] pri
   let M' := matMul Dinv M r r r
   have hM'Int : Γ ⊢[PRAAx] integralRect p M' r r := by
     unfold integralRect integralRectRow
-    ipra_enter [hi, hj] with [hp, hM, hrow] using [M', Dinv, subst_prime, subst_integralRect,
-      subst_integral, subst_matMul, subst_singleRowDiagMat, subst_pInvPow, subst_atLeast,
-      subst_cell, ZT.subst_ofNat]
+    ipra_enter [hi, hj] with [hp, hM, hrow] using [M', Dinv, ZT.subst_ofNat]
     ipra_scope [i, j] _ Δ shifting [p, idx, r, e, A := M]
     refine integral_of_rationalEq hp (wellFormedRect_at (wellFormedRect_matMul _ _ _ _ _) hi hj)
       (matMul_singleRowDiagMat_left_at _ _ _ _ _ _ hi hj) ?_
@@ -1114,9 +1078,7 @@ theorem sharpMinor_isLeast (p A k r e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
             (Syn.shift (k + r)) (Syn.shift r) (var 0)) (Syn.shift r)))) := by
   intro K M
   refine .andI (sharpMinor_attains p A k r e hp hA) ?_
-  ipra_enter [hnz] with [hp, hA] using [K, subst_prime, subst_integralRect, subst_augMat,
-    subst_modLen, subst_rightKerLattice]
-  ipra_scope w _ _ shifting [p, A, k, r, e]
+  ipra_bind w hnz with [hp, hA] shifting [p, A, k, r, e] using [K]
   exact (sharpMinor_upper_bound p' A' k' r' e' w hp hA hnz).andE₁
 
 /-! ## Section 2: Relation-Matrix Extraction and Block Fitting Bounds (`BlockFittingBound.lean` in iPRA) -/
@@ -1323,9 +1285,7 @@ private theorem bottom_row_floor (A e : PTm n) {p k r w i : PTm n}
       atLeast (Syn.shift p) (ZT.ofNat (Syn.shift e))
         (cell (Syn.shift (rowSelectMat (augMat p A k r e) (k + r) r w))
           (Syn.shift i) (var 0))) := by
-  ipra_enter [hj] with [hp, hi, hbot] using [rowSelectMat, subst_rowSelectRect, subst_augMat,
-    subst_prime, subst_digit, subst_cell, subst_atLeast, ZT.subst_ofNat]
-  ipra_scope j _ _ shifting [p, A, k, r, e, i, w]
+  ipra_bind j hj with [hp, hi, hbot] shifting [p, A, k, r, e, i, w] using [rowSelectMat, ZT.subst_ofNat]
   have base := le_trans (le_trans (Common.one_le_succ i') hi) (le_add_left r' k')
   have digitLt := digit_lt_of_one_le (k' + r') w' i' base
   have offset := Order.monus_lt_of_le_of_lt_add hbot digitLt
@@ -1342,9 +1302,7 @@ theorem sharpMinor_pure_rows_of_lt (p A k r e : PTm n) (hp : Γ ⊢[PRAAx] prime
     (hlt : Γ ⊢[PRAAx] lt (modLen p (rightKerLattice p A k r e) r e) e) :
     Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift r) ⟶
       lt (digit (Syn.shift (k + r)) (Syn.shift (sharpMinorWord p A k r e)) (var 0)) (Syn.shift k)) := by
-  ipra_enter [hi] with [hp, hA, hlt] using
-    [subst_prime, subst_integralRect, subst_modLen, subst_rightKerLattice, subst_sharpMinorWord]
-  ipra_scope i _ _ shifting [p, A, k, r, e]
+  ipra_bind i hi with [hp, hA, hlt] shifting [p, A, k, r, e]
   let w := sharpMinorWord p' A' k' r' e'
   let M := sharpMinorMat p' A' k' r' e'
   ipra_rcases lt_or_le (digit (k' + r') w i) k' as top | bot with [hp, hA, hlt, hi]

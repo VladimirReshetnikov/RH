@@ -4,6 +4,23 @@ Back to [`IPRADerivations/README.md`](../README.md).
 
 `Core` provides the arithmetic and proof tactics used by every [subject area](../README.md#areas).
 
+## Naming bounded variables
+
+[`ipra_bind`](BindTactic.lean) enters a bounded universal statement and names
+the index and its bound together. For example, in a goal with two nested
+bounds, the following introduces `i` and `j` from the outside in, carries
+the derivation `hA` into the new context and names the shifted terms `A'` and `N'`.
+
+```lean
+ipra_bind i hi, j hj with [hA] shifting [A, N]
+```
+
+For a single index use `ipra_bind i hi`. Add `using [f]` to unfold a definition
+while simplifying the substitutions. The tactic checks the number of new
+quantifiers. Use [`ipra_enter`](BinderTactics.lean) and
+[`ipra_scope`](LogicTactics.lean) separately if the numbers of premises and
+quantifiers differ, or to name the shift function and context.
+
 ## Chaining derivations
 
 [`ipra_chain`](Chain.lean) takes the steps of a proof in order. For equalities,

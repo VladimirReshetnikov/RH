@@ -1,11 +1,12 @@
 import IPRADerivations.Core.Conjunction
-import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Core.BindTactic
 
 /-!
 # Regression suite for `Core/LogicTactics`, `Core/Chain` and `Core/Conjunction`
 
 Standalone positive and negative regression checks cover the following forms.
 
+* `ipra_bind` with one or two indices and rejection of mismatched binder counts
 * `ipra_chain` with default and explicit relations, holes and mismatched intermediate terms
 * `ipra_and` with two entries, a nested conjunct, proof holes and out-of-order terms
 * `ipra_tauto`: intuitionistic tautologies, nested `⋏`/`⋎`/`⟶`/`neg`/`⊥` destructuring,
@@ -200,6 +201,29 @@ private example {n : ℕ} {Γ : List (Fm PTm n)} (a b : PTm n) (hab : Γ ⊢[PRA
   ipra_enter_only [hp] with [h' := hab]
   have _ := hp
   exact congrAdd h' (.eqRefl zero)
+
+/-! ## `ipra_bind` pairs each new index with a premise. -/
+
+private example {n : ℕ} {Γ : List (Fm PTm n)} (a b : PTm n) (h : Γ ⊢[PRAAx] a ≐ b) :
+    Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift a) ⟶ lt (var 0) (Syn.shift b)) := by
+  fail_if_success ipra_bind i i
+  ipra_bind i hi with [hab := h] shifting [a, c := b]
+  have hlt : _ ⊢[PRAAx] lt i a' := hi
+  exact lt_congr (.eqRefl i) (show _ ⊢[PRAAx] a' ≐ c from hab) hlt
+
+private example {n : ℕ} {Γ : List (Fm PTm n)} (a : PTm n) :
+    Γ ⊢[PRAAx] Fm.all (Fm.all (lt (var 1) (Syn.shift (Syn.shift a)) ⟶
+      lt (var 0) (var 1) ⟶ (lt (var 0) (var 1) ⋏ lt (var 1) (Syn.shift (Syn.shift a))))) := by
+  fail_if_success ipra_bind i hi
+  ipra_bind i hi, j hj shifting [a]
+  have smaller : _ ⊢[PRAAx] lt j i := hj
+  exact .andI smaller (show _ ⊢[PRAAx] lt i a' from hi)
+
+-- An existing outer variable cannot supply a missing quantifier.
+private example {n : ℕ} {Γ : List (Fm PTm (n + 1))} (A : Fm PTm (n + 1)) :
+    Γ ⊢[PRAAx] A ⟶ A := by
+  fail_if_success ipra_bind i h
+  exact .impI Prf.hyp0
 
 /-! ## `ipra_scope`: 1-binder, wildcard `_`, and 2-binder `let`-transparent scopes -/
 

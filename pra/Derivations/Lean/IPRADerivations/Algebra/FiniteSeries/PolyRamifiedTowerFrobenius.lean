@@ -1,3 +1,4 @@
+import IPRADerivations.Core.BindTactic
 import IPRADerivations.Algebra.FiniteSeries.PolyRamifiedTowerCRT
 import IPRADerivations.Algebra.FiniteSeries.PrimeScalar
 import IPRADerivations.Algebra.FiniteSeries.SumActionScale
@@ -61,10 +62,7 @@ namespace LeanProofs.IPRA.Algebra.FiniteSeries
 
 open_ipra
 open Coefficients
-open LeanProofs.IPRA.Foundations.MasterCertificate
-  (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition
-  (entry_congr sequence_congr_bounded)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry subst_sequence)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (prime_dvd_binom fermat_at subst_prime)
 open LeanProofs.IPRA.Combinatorics.Binomial (binom bden)
@@ -136,7 +134,7 @@ private theorem prtf_rem_pw_prime_pow (p a e : PTm n)
     Γ ⊢[PRAAx] rem (pw a (pw p e)) p ≐ rem a p := by
   ipra_induct e using [rem, pw]
   · ipra_rw [pw_zero, pw_one] using [rem, pw]
-  · ipra_step [ih] with [hp] using [rem, pw, subst_prime]
+  · ipra_step [ih] with [hp] using [rem, pw]
     ipra_rw [pw_succ, (pw_pow _ _ _).eqSymm] using [rem, pw]
     exact (fermat_at hp _).eqTrans ih
 
@@ -145,8 +143,7 @@ private theorem prtf_jet_scale_rem [ModularCoefficients] (p F N a A : PTm n)
     Γ ⊢[PRAAx] jetScale p F N a A ≐ jetScale p F N (rem a p) A := by
   refine poly_eq_of_entries p F N _ _
     (poly_scale_red p F N a A hp) (poly_scale_red p F N (rem a p) A hp) ?_
-  ipra_enter [hi] with [hp] using [subst_jetScale, rem]
-  ipra_scope i sh Δ shifting [p, F, N, a, A]
+  ipra_bind i hi with [hp] shifting [p, F, N, a, A] using [rem]
   exact (jet_scale_at p' F' N' a' A' i hi).eqTrans
     ((coeff_scale_rem p' F' a' (entry A' i) hp).eqTrans
       (jet_scale_at p' F' N' (rem a' p') A' i hi).eqSymm)
@@ -170,7 +167,7 @@ private theorem prtf_jetSum_shift_split [ModularCoefficients]
     refine (poly_zero_add q F N _ hq h0).eqTrans ?_
     exact (poly_add_zero q F N _ hq h0).eqSymm.eqTrans
       (jet_add_congr q F N (.eqRefl _) (jet_sum_zero (jetShiftBody f) q F N x).eqSymm)
-  · ipra_step [ih] with [hq] using [subst_jetSum, subst_jetAdd, subst_inst2]
+  · ipra_step [ih] with [hq]
     ipra_scope k sh Δ shifting [q, F, N, x]
     refine (jet_sum_succ f q' F' N' (succ k) x').eqTrans ?_
     refine (jet_add_congr q' F' N' ih (prtf_jetShiftBody_at f k x').eqSymm).eqTrans ?_
@@ -187,7 +184,7 @@ private theorem prtf_jetSum_trunc [ModularCoefficients]
   ipra_induct_upto t using [subst_polyTrunc, subst_jetSum]
   · exact (poly_trunc_congr q F N (jet_sum_zero f q F N x) (.eqRefl d)).eqTrans
       ((poly_trunc_zero q F N d hq).eqTrans (jet_sum_zero f q F N x).eqSymm)
-  · ipra_step [ih, hi] with [hq] using [subst_polyTrunc, subst_jetSum]
+  · ipra_step [ih, hi] with [hq]
     exact (poly_trunc_congr _ _ _ (jet_sum_succ f _ _ _ _ _) (.eqRefl _)).eqTrans
       ((poly_trunc_add _ _ _ _ _ _ hq ih (h.allOpen.wk2.impE hi)).eqTrans
         (jet_sum_succ f _ _ _ _ _).eqSymm)
@@ -256,7 +253,7 @@ theorem poly_modPow_scale [ModularCoefficients] [UnitalCoefficients]
     refine (jet_unit_one q F R S N hq hF hR).eqSymm.eqTrans ?_
     exact jet_scale_congr q F N (pw_zero c).eqSymm
       (poly_modPow_zero_of_one q F R S N G d A hq hF hR hG hd).eqSymm
-  · ipra_step [ih] with [pos, hq, hF, hR, hG] using [subst_polyModPow, subst_jetScale, pw]
+  · ipra_step [ih] with [pos, hq, hF, hR, hG] using [pw]
     ipra_scope m' sh Δ shifting [q, F, R, S, N, G, d, c, A]
     let Pm := polyModPow q' F' R' S' N' G' d' A' m'
     refine (poly_modPow_succ q' F' R' S' N' G' d' (jetScale q' F' N' c' A') m').eqTrans ?_
@@ -446,8 +443,7 @@ private theorem poly_modBinomRow_partial [ModularCoefficients] [UnitalCoefficien
     exact (jet_add_comm q F N _ _).eqTrans
       (jet_add_congr q F N ((poly_modBinom_pascal_first q F R S N G d A B m hq hF hR hG h2d).eqSymm.eqTrans
         (poly_modBinomRow_one q F R S N G d A B (succ m) pos).eqSymm) (.eqRefl _))
-  · ipra_step [ih, hj] with [pos, hq, hF, hR, hG, h2d, hi] using
-      [subst_polyModMul, subst_polyModBinomRow, subst_jetAdd, subst_polyModBinomCell]
+  · ipra_step [ih, hj] with [pos, hq, hF, hR, hG, h2d, hi]
     ipra_scope j sh Δ shifting [q, F, R, S, N, G, d, A, B, m]
     have he := poly_modBinom_pascal q' F' R' S' N' G' d' A' B' m' j hq hF hR hG h2d (lt_of_lt_of_le hj hi)
     refine (poly_modMul_congr q' F' R' S' N' G' d'
@@ -482,8 +478,7 @@ theorem poly_modBinomRow_trunc [ModularCoefficients] [UnitalCoefficients]
       polyModBinomRow q F R S N G d A B m t := by
   have pos := le_trans Common.one_le_two hq
   refine prtf_jetSum_trunc polyModBinomRowBody q F N d t _ pos ?_
-  ipra_enter [_hi] with [pos, hq, hF, hR, hG] using [subst_polyModBinomData, subst_polyTrunc]
-  ipra_scope i sh Δ shifting [q, F, R, S, N, G, d, A, B, m]
+  ipra_bind i _hi with [pos, hq, hF, hR, hG] shifting [q, F, R, S, N, G, d, A, B, m]
   exact (poly_trunc_congr q' F' N' (poly_modBinomRow_body q' F' R' S' N' G' d' A' B' m' i) (.eqRefl d')).eqTrans
     ((poly_trunc_scale q' F' N' _ _ d' pos
       (poly_modMul_trunc q' F' R' S' N' G' d' _ _ hq hF hR hG)).eqTrans
@@ -506,7 +501,7 @@ theorem poly_modPow_binomial [ModularCoefficients] [UnitalCoefficients]
       (jet_scale_congr q F N (binom_zero' zero)
         ((poly_modBinomPair_shift q F R S N G d A B zero (monus_zero zero)).eqTrans
           (poly_modBinomPair_initial q F R S N G d A B hq hF hR hG hd))).eqSymm
-  · ipra_step [ih] with [hq, hF, hR, hG, hd, h2d] using [subst_polyModPow, subst_polyModBinomRow, subst_jetAdd]
+  · ipra_step [ih] with [hq, hF, hR, hG, hd, h2d]
     exact (poly_modPow_succ _ _ _ _ _ _ _ _ _).eqTrans
       ((poly_modMul_congr _ _ _ _ _ _ _ ih (.eqRefl _)).eqTrans
         (poly_modBinomRow_next _ _ _ _ _ _ _ _ _ _ hq hF hR hG h2d))
@@ -558,8 +553,7 @@ theorem poly_modPow_frobenius_add [ModularCoefficients] [UnitalCoefficients]
     refine (jet_sum_extend polyModBinomRowBody p F N one p _ pos pos ?_).eqTrans
       ((poly_modBinomRow_one p F R S N G d A B p pos).eqTrans
         (prtf_modBinomCell_zero p F R S N G d A B p hp2 hF hR hG hd))
-    ipra_enter [hi, h1i] with [hp, pos] using
-      [subst_polyModBinomData, subst_jetZero, subst_prime, binom, bden, Analysis.Products.fact]
+    ipra_enter [hi, h1i] with [hp, pos] using [binom, bden, Analysis.Products.fact]
     ipra_scope i sh Δ shifting [p, F, R, S, N, G, d, A, B]
     have hpdvd : Δ ⊢[PRAAx] dvd p' (binom p' i) := by
       have hi_pos := Common.pos_of_one_le h1i
@@ -592,8 +586,7 @@ theorem poly_modPow_frobenius_iter_add [ModularCoefficients] [UnitalCoefficients
           (poly_modPow_congr p F R S N G d (.eqRefl A) (pw_zero p).eqSymm))
         ((poly_modPow_one p F R S N G d B hp2 hF hR hG hd).eqSymm.eqTrans
           (poly_modPow_congr p F R S N G d (.eqRefl B) (pw_zero p).eqSymm)))
-  · ipra_step [ih] with [hp, hp2, hF, hR, hG, hd, h2d] using
-      [subst_polyModPow, subst_jetAdd, subst_prime, pw]
+  · ipra_step [ih] with [hp, hp2, hF, hR, hG, hd, h2d] using [pw]
     ipra_scope e' sh Δ shifting [p, F, R, S, N, G, d, A, B]
     refine (poly_modPow_congr p' F' R' S' N' G' d' (.eqRefl _) (pw_succ p' e')).eqTrans ?_
     refine (poly_modPow_mul_exp p' F' R' S' N' G' d' (jetAdd p' F' N' A' B') (pw p' e') p'
@@ -651,7 +644,7 @@ theorem poly_modPow_frobenius_sum [ModularCoefficients] [UnitalCoefficients]
   · exact (poly_modPow_congr p F R S N G d (jet_sum_zero f p F N x) (.eqRefl _)).eqTrans
       ((prtf_modPow_zero_pos p F R S N G d (pw p e) hp.andE₁ hF hR hG hpe).eqTrans
         (jet_sum_zero fpow p F N y).eqSymm)
-  · ipra_step [ih, hi] with [hp, hF, hR, hG, hd, h2d] using [subst_polyModPow, subst_jetSum, pw]
+  · ipra_step [ih, hi] with [hp, hF, hR, hG, hd, h2d] using [pw]
     refine (poly_modPow_congr _ _ _ _ _ _ _ (jet_sum_succ f _ _ _ _ _) (.eqRefl _)).eqTrans ?_
     refine (poly_modPow_frobenius_iter_add _ _ _ _ _ _ _ _ _ _ hp hF hR hG hd h2d).eqTrans ?_
     exact (jet_add_congr _ _ _ ih (h.allOpen.wk2.impE hi)).eqTrans
@@ -677,8 +670,7 @@ theorem poly_compMod_frobenius_fixed [ModularCoefficients] [UnitalCoefficients]
   · exact (poly_modPow_congr p F R S N G d (poly_compMod_zero p F R S N G d P A) (.eqRefl _)).eqTrans
       ((prtf_modPow_zero_pos p F R S N G d (pw p e) hp2 hF hR hG hpe).eqTrans
         (poly_compMod_zero p F R S N G d P _).eqSymm)
-  · ipra_step [ih, hm] with [hp, hp2, pos, hF, hR, hG, hd, h2d] using
-      [subst_polyModPow, subst_polyCompMod, subst_coeffPower, subst_entry, subst_prime, pw]
+  · ipra_step [ih, hm] with [hp, hp2, pos, hF, hR, hG, hd, h2d] using [subst_coeffPower, pw]
     ipra_scope m' sh Δ shifting [p, F, R, S, N, G, d, P, A, e]
     let Cm := polyCompMod p' F' R' S' N' G' d' P' A' m'
     let Ape := polyModPow p' F' R' S' N' G' d' A' (pw p' e')
@@ -720,8 +712,7 @@ theorem poly_compMod_frobenius_scalar [ModularCoefficients] [UnitalCoefficients]
     Γ ⊢[PRAAx] polyModPow p F R S N G d (polyCompMod p F R S N G d P A m) (pw p e) ≐
       polyCompMod p F R S N G d P (polyModPow p F R S N G d A (pw p e)) m := by
   refine poly_compMod_frobenius_fixed p F R S N G d P A m e hp hF hR hG hd h2d ?_
-  ipra_enter [hi] with [hp, hF, hR] using
-    [subst_coeffPower, subst_entry, subst_coeffScale, subst_coeffUnit, subst_prime, pw]
+  ipra_enter [hi] with [hp, hF, hR] using [subst_coeffPower, subst_coeffScale, subst_coeffUnit, pw]
   have hsc := hscalar.allOpen.wk.impE hi
   exact (coeff_power_congr _ _ _ _ hsc (.eqRefl _)).eqTrans
     ((prime_scalar_power _ _ _ _ _ _ hp hF hR).eqTrans hsc.eqSymm)
@@ -893,9 +884,7 @@ theorem poly_ramified_frobenius_root_eq_hensel [ModularCoefficients] [UnitalCoef
         (jet_add_congr p F N (.eqRefl T)
           ((poly_modMul_zero_right p F R S N G d f0 hp2 hF hR hG).eqSymm.eqTrans
             (poly_modMul_congr p F R S N G d (.eqRefl f0) (poly_frobIterWit_zero p F R S N G d f0 T v0 a).eqSymm)))
-    · ipra_step [ih] with [hp, hp2, pos, hF, hR, hG, hd, h2d, hTfrob, hpas] using
-        [subst_polyModPow, subst_jetAdd, subst_polyModMul, subst_polyFrobIterWit, subst_polyRamifiedIndet,
-         subst_jetPower, subst_prime, pw]
+    · ipra_step [ih] with [hp, hp2, pos, hF, hR, hG, hd, h2d, hTfrob, hpas] using [pw]
       ipra_scope k sh Δ shifting [p, F, R, S, N, f0, a, D, u0, b0, v0, v1, C]
       let G' := jetPower p' F' R' S' N' f0' D'
       let d' := a' * D'
@@ -1017,8 +1006,7 @@ theorem poly_modPrimeInnerWit_trunc [ModularCoefficients] [UnitalCoefficients]
       polyModPrimeInnerWit q F R S N G d p A B := by
   have pos := le_trans Common.one_le_two hq
   refine prtf_jetSum_trunc polyModPrimeInnerBody q F N d (pred p) _ pos ?_
-  ipra_enter [_hi] with [pos, hq, hF, hR, hG] using [subst_polyModPrimeInnerData, subst_polyTrunc]
-  ipra_scope i sh Δ shifting [q, F, R, S, N, G, d, p, A, B]
+  ipra_bind i _hi with [pos, hq, hF, hR, hG] shifting [q, F, R, S, N, G, d, p, A, B]
   exact (poly_trunc_congr q' F' N' (poly_modPrimeInner_body q' F' R' S' N' G' d' p' A' B' i) (.eqRefl d')).eqTrans
     ((poly_trunc_scale q' F' N' _ _ d' pos
       (poly_modMul_trunc q' F' R' S' N' G' d' _ _ hq hF hR hG)).eqTrans
@@ -1050,9 +1038,7 @@ theorem poly_modPow_add_prime_mod_p [ModularCoefficients] [UnitalCoefficients]
       jetScale q F N p (polyModPrimeInnerWit q F R S N G d p A B) := by
     refine (jet_sum_scale polyModPrimeInnerBody (jetShiftBody polyModBinomRowBody)
       q F N p (pred p) _ _ pos ?_).eqSymm
-    ipra_enter [hi] with [pos, hp, hp1, hppred] using
-      [subst_inst2, subst_polyModPrimeInnerData, subst_polyModBinomData,
-       subst_jetScale, PTm.subst_pred, subst_prime]
+    ipra_enter [hi] with [pos, hp, hp1, hppred] using [PTm.subst_pred]
     ipra_scope i sh Δ shifting [q, F, R, S, N, G, d, p, A, B]
     have hsi_lt : Δ ⊢[PRAAx] lt (succ i) p' :=
       le_congr (.eqRefl (succ (succ i))) hppred (Common.succ_le_succ hi)
@@ -1109,7 +1095,7 @@ private theorem prtf_jetSum_scale_eq [ModularCoefficients]
       ((jet_scale_zero_series q F N c1).eqTrans
         ((jet_scale_zero_series q F N c2).eqSymm.eqTrans
           (jet_scale_congr q F N (.eqRefl c2) (jet_sum_zero g q F N x2).eqSymm)))
-  · ipra_step [ih, hi] with [hq] using [subst_jetScale, subst_jetSum]
+  · ipra_step [ih, hi] with [hq]
     refine (jet_scale_congr _ _ _ (.eqRefl _) (jet_sum_succ f _ _ _ _ _)).eqTrans ?_
     refine (jet_scale_add_series _ _ _ _ _ _ hq).eqTrans ?_
     refine (jet_add_congr _ _ _ ih (h.allOpen.wk2.impE hi)).eqTrans ?_
@@ -1175,8 +1161,7 @@ theorem poly_modPrimeLiftWit_trunc [ModularCoefficients] [UnitalCoefficients]
   refine poly_trunc_add q F N _ _ d pos
     (poly_trunc_scale q F N _ _ d pos (poly_modPow_trunc q F R S N G d B p hq hF hR hG))
     (prtf_jetSum_trunc polyModPrimeLiftBody q F N d (pred p) _ pos ?_)
-  ipra_enter [_hi] with [pos, hq, hF, hR, hG] using [subst_polyModPrimeLiftData, subst_polyTrunc]
-  ipra_scope i sh Δ shifting [q, F, R, S, N, G, d, p, r, A, B]
+  ipra_bind i _hi with [pos, hq, hF, hR, hG] shifting [q, F, R, S, N, G, d, p, r, A, B]
   exact (poly_trunc_congr q' F' N' (poly_modPrimeLift_body q' F' R' S' N' G' d' p' r' A' B' i) (.eqRefl d')).eqTrans
     ((poly_trunc_scale q' F' N' _ _ d' pos
       (poly_modMul_trunc q' F' R' S' N' G' d' _ _ hq hF hR hG)).eqTrans
@@ -1215,9 +1200,7 @@ theorem poly_modPow_add_primePow_step [ModularCoefficients] [UnitalCoefficients]
         (jetSum polyModPrimeLiftBody q F N (pred p) (polyModPrimeLiftData q F R S N G d p r A B)) := by
     refine prtf_jetSum_scale_eq polyModPrimeInnerBody polyModPrimeLiftBody q F N p (pw p (succ r))
       (pred p) _ _ pos ?_
-    ipra_enter [hi] with [pos, hq, hF, hR, hG, hd, hp, hp1, hppred, hr] using
-      [subst_jetScale, subst_inst2, subst_polyModPrimeInnerData, subst_polyModPrimeLiftData,
-       PTm.subst_pred, subst_prime, pw]
+    ipra_enter [hi] with [pos, hq, hF, hR, hG, hd, hp, hp1, hppred, hr] using [PTm.subst_pred, pw]
     ipra_scope i sh Δ shifting [q, F, R, S, N, G, d, p, r, A, B]
     let e := monus p' (succ i)
     let c := quo (binom p' (succ i)) p'
@@ -1374,8 +1357,7 @@ theorem poly_modPow_add_primePow_iter [ModularCoefficients] [UnitalCoefficients]
       ((poly_mod_scale q F R S N G d (pw p r) B hq hF hR hG).eqTrans
         (jet_scale_congr q F N (congrPw (.eqRefl p) (add_zero r).eqSymm)
           (poly_modPrimeIterWit_zero q F R S N G d p r A B).eqSymm))
-  · ipra_step [ih] with [hq, hF, hR, hG, hd, h2d, hp, hr] using
-      [subst_polyModPow, subst_jetAdd, subst_jetScale, subst_polyModPrimeIterWit, PTm.subst_add, subst_prime, pw]
+  · ipra_step [ih] with [hq, hF, hR, hG, hd, h2d, hp, hr] using [PTm.subst_add, pw]
     ipra_scope k sh Δ shifting [q, F, R, S, N, G, d, p, r, A, B]
     have hrk : Δ ⊢[PRAAx] le one (r' + k) := le_trans hr (le_add_right r' k)
     refine (poly_modPow_congr q' F' R' S' N' G' d' (.eqRefl _) (pw_succ p' k)).eqTrans ?_
@@ -1533,8 +1515,7 @@ theorem poly_modPow_add_prime_base [ModularCoefficients] [UnitalCoefficients]
       (jet_add_congr q F N (.eqRefl _)
         ((jet_scale_zero_series q F N p).eqSymm.eqTrans
           (jet_scale_congr q F N (.eqRefl p) (poly_modPrimeBaseWit_zero q F R S N G d p A B).eqSymm)))
-  · ipra_step [ih] with [pos, hq, hF, hR, hG, hd, h2d, hp] using
-      [subst_polyModPow, subst_jetAdd, subst_jetScale, subst_polyModPrimeBaseWit, subst_prime, pw]
+  · ipra_step [ih] with [pos, hq, hF, hR, hG, hd, h2d, hp] using [pw]
     ipra_scope k sh Δ shifting [q, F, R, S, N, G, d, p, A, B]
     let Ak := polyModPow q' F' R' S' N' G' d' A' (pw p' k)
     let Bk := polyModPow q' F' R' S' N' G' d' B' (pw p' k)
@@ -1864,8 +1845,7 @@ private theorem prtf_modPow_pw_fix_iter [ModularCoefficients] [UnitalCoefficient
   ipra_induct u using [subst_polyModPow, PTm.subst_mul, PTm.subst_succ, pw]
   · exact (poly_modPow_congr q F R S N G d (.eqRefl B)
       (congrPw (.eqRefl p) (by ipra_ring : Γ ⊢[PRAAx] a * succ zero ≐ a))).eqTrans hfix
-  · ipra_step [ih] with [hq, hF, hR, hG, hd, h2d, hfix] using
-      [subst_polyModPow, PTm.subst_mul, PTm.subst_succ, pw]
+  · ipra_step [ih] with [hq, hF, hR, hG, hd, h2d, hfix] using [PTm.subst_mul, PTm.subst_succ, pw]
     ipra_scope u' sh Δ shifting [q, F, R, S, N, G, d, B, p, a]
     have hexp : Δ ⊢[PRAAx] pw p' (a' * succ (succ u')) ≐ pw p' (a' * succ u') * pw p' a' :=
       (congrPw (.eqRefl p') (mul_succ a' (succ u'))).eqTrans (pw_add p' (a' * succ u') a')
@@ -2159,8 +2139,7 @@ theorem poly_towerEmbed_pow [ModularCoefficients] [UnitalCoefficients]
       (poly_modPow_zero_of_one q F R S N f0 a P hq hF hR hf0 ha)).eqTrans ?_
     exact (poly_towerEmbed_unit q F R S N G d W a hq hF hR hG hd ha haN).eqTrans
       (poly_modPow_zero_of_one q F R S N G d _ hq hF hR hG hd).eqSymm
-  · ipra_step [ih] with [hq, hF, hR, hG, hd, h2d, hf0, ha, hf0W, h2a_N, hP] using
-      [subst_polyTowerEmbed, subst_polyModPow]
+  · ipra_step [ih] with [hq, hF, hR, hG, hd, h2d, hf0, ha, hf0W, h2a_N, hP]
     ipra_scope m' sh Δ shifting [q, F, R, S, N, G, d, f0, W, a, P]
     refine (poly_towerEmbed_congr q' F' R' S' N' G' d' a' (.eqRefl W')
       (poly_modPow_succ q' F' R' S' N' f0' a' P' m')).eqTrans ?_
@@ -2506,7 +2485,7 @@ private theorem prtf_jetSum_zero_terms [ModularCoefficients]
     Γ ⊢[PRAAx] jetSum f q F N t x ≐ jetZero q F N := by
   ipra_induct_upto t using [subst_jetSum, subst_jetZero]
   · exact jet_sum_zero f q F N x
-  · ipra_step [ih, hi] with [hq] using [subst_jetSum, subst_jetZero]
+  · ipra_step [ih, hi] with [hq]
     exact (jet_sum_succ f _ _ _ _ _).eqTrans
       ((jet_add_congr _ _ _ ih (h.allOpen.wk2.impE hi)).eqTrans
         (poly_zero_add _ _ _ (jetZero _ _ _) hq (poly_zero_red _ _ _)))
@@ -2521,14 +2500,14 @@ private theorem prtf_jetSum_single_hit [ModularCoefficients]
     Γ ⊢[PRAAx] jetSum f q F N t x ≐ V := by
   have hext : Γ ⊢[PRAAx] jetSum f q F N t x ≐ jetSum f q F N (succ j) x := by
     refine jet_sum_extend f q F N (succ j) t x hq hj ?_
-    ipra_enter [hit, hge] with [hq] using [subst_inst2, subst_jetZero, PTm.subst_succ]
+    ipra_enter [hit, hge] with [hq] using [PTm.subst_succ]
     have hlt_ji : _ ⊢[PRAAx] lt (Syn.shift j) (var 0) := hge
     have hne : _ ⊢[PRAAx] neg (var 0 ≐ Syn.shift j) :=
       .impI (lt_irrefl (Syn.shift j) Fm.bot (le_congr (.eqRefl _) Prf.hyp0 hlt_ji.wk))
     exact (hoff.allOpen.wk2.impE hit).impE hne
   have hprefix : Γ ⊢[PRAAx] jetSum f q F N j x ≐ jetZero q F N := by
     refine prtf_jetSum_zero_terms f q F N j x hq ?_
-    ipra_enter [hij] with [hj] using [subst_inst2, subst_jetZero]
+    ipra_enter [hij] with [hj]
     have hit : _ ⊢[PRAAx] lt (var 0) (Syn.shift t) :=
       le_trans hij (le_trans (le_succ_self _) hj)
     have hne : _ ⊢[PRAAx] neg (var 0 ≐ Syn.shift j) :=
@@ -2550,7 +2529,7 @@ private theorem prtf_modMul_jetSum_left [ModularCoefficients] [UnitalCoefficient
   ipra_induct_upto t using [subst_polyModMul, subst_jetSum]
   · exact (poly_modMul_congr q F R S N G d (jet_sum_zero f q F N x) (.eqRefl B)).eqTrans
       ((poly_modMul_zero_left q F R S N G d B hq hF hR hG).eqTrans (jet_sum_zero g q F N y).eqSymm)
-  · ipra_step [ih, hi] with [hq, hF, hR, hG] using [subst_polyModMul, subst_jetSum]
+  · ipra_step [ih, hi] with [hq, hF, hR, hG]
     exact (poly_modMul_congr _ _ _ _ _ _ _ (jet_sum_succ f _ _ _ _ _) (.eqRefl _)).eqTrans
       ((poly_modMul_add_left _ _ _ _ _ _ _ _ _ _ hq hF hR hG).eqTrans
         ((jet_add_congr _ _ _ ih (h.allOpen.wk2.impE hi)).eqTrans
@@ -2568,7 +2547,7 @@ private theorem prtf_modMul_jetSum_right [ModularCoefficients] [UnitalCoefficien
   ipra_induct_upto t using [subst_polyModMul, subst_jetSum]
   · exact (poly_modMul_congr q F R S N G d (.eqRefl A) (jet_sum_zero f q F N x)).eqTrans
       ((poly_modMul_zero_right q F R S N G d A hq hF hR hG).eqTrans (jet_sum_zero g q F N y).eqSymm)
-  · ipra_step [ih, hi] with [hq, hF, hR, hG] using [subst_polyModMul, subst_jetSum]
+  · ipra_step [ih, hi] with [hq, hF, hR, hG]
     exact (poly_modMul_congr _ _ _ _ _ _ _ (.eqRefl _) (jet_sum_succ f _ _ _ _ _)).eqTrans
       ((poly_modMul_add_right _ _ _ _ _ _ _ _ _ _ hq hF hR hG).eqTrans
         ((jet_add_congr _ _ _ ih (h.allOpen.wk2.impE hi)).eqTrans
@@ -2592,8 +2571,7 @@ private theorem prtf_ramifiedResProj_jetSum [ModularCoefficients] [UnitalCoeffic
   · exact (poly_ramifiedResProj_congr φ q₂ F₂ R₂ S₂ x N f0 a I (jet_sum_zero f q₁ F₁ N y1)).eqTrans
       ((poly_ramifiedResProj_zero φ q₁ F₁ R₁ S₁ q₂ F₂ R₂ S₂ x N f0 a I
         hq₁ hF₁ hR₁ hq₂ hF₂ hR₂ hφ hf0 haI).eqTrans (jet_sum_zero g q₂ F₂ N y2).eqSymm)
-  · ipra_step [ih, hi] with [hq₁, hF₁, hR₁, hq₂, hF₂, hR₂, hφ, hf0, haI] using
-      [subst_polyRamifiedResProj, subst_jetSum]
+  · ipra_step [ih, hi] with [hq₁, hF₁, hR₁, hq₂, hF₂, hR₂, hφ, hf0, haI]
     exact (poly_ramifiedResProj_congr φ _ _ _ _ _ _ _ _ _ (jet_sum_succ f _ _ _ _ _)).eqTrans
       ((poly_ramifiedResProj_add φ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
         hq₁ hF₁ hR₁ hq₂ hF₂ hR₂ hφ hf0 haI).eqTrans
@@ -2650,7 +2628,7 @@ private theorem prtf_jetSum_add [ModularCoefficients]
   · exact (jet_sum_zero u q F N z).eqTrans
       ((poly_zero_add q F N (jetZero q F N) hq (poly_zero_red q F N)).eqSymm.eqTrans
         (jet_add_congr q F N (jet_sum_zero f q F N x).eqSymm (jet_sum_zero g q F N y).eqSymm))
-  · ipra_step [ih, hi] with [hq] using [subst_jetSum, subst_jetAdd]
+  · ipra_step [ih, hi] with [hq]
     ipra_scope k sh Δ shifting [q, F, N, x, y, z]
     let Sf := jetSum f q' F' N' k x'
     let Sg := jetSum g q' F' N' k y'
@@ -2677,11 +2655,11 @@ private theorem prtf_jetSum_swap [ModularCoefficients]
   ipra_induct m using [subst_jetSum, subst_pairT]
   · refine (jet_sum_zero (jetSwapOuterL H) q F N _).eqTrans ?_
     refine (prtf_jetSum_zero_terms (jetSwapOuterR H) q F N r _ hq ?_).eqSymm
-    ipra_enter [_hj] using [subst_inst2, subst_pairT, subst_jetZero]
+    ipra_enter [_hj]
     ipra_scope j sh Δ shifting [q, F, N, r, x]
     exact (prtf_jetSwapOuterR_at H q' F' N' zero x' j).eqTrans
       (jet_sum_zero (jetSwapInnerC H) q' F' N' (pairT j x'))
-  · ipra_step [ih] with [hq] using [subst_jetSum, subst_pairT]
+  · ipra_step [ih] with [hq]
     ipra_scope k sh Δ shifting [q, F, N, r, x]
     refine (jet_sum_succ (jetSwapOuterL H) q' F' N' k _).eqTrans ?_
     refine (jet_add_congr q' F' N' ih (prtf_jetSwapOuterL_at H q' F' N' r' x' k)).eqTrans ?_
@@ -2690,8 +2668,7 @@ private theorem prtf_jetSum_swap [ModularCoefficients]
       (pairT (pairT (pairT q' F') (pairT N' k)) x')
       (pairT k x')
       (pairT (pairT (pairT q' F') (pairT N' (succ k))) x') hq ?_).eqSymm
-    ipra_enter [_hj] using [subst_inst2, subst_pairT, subst_jetAdd]
-    ipra_scope j sh2 Δ2 shifting [q', F', N', k, r', x']
+    ipra_bind j _hj shifting [q', F', N', k, r', x']
     exact (prtf_jetSwapOuterR_at H q'' F'' N'' (succ k') x'' j).eqTrans
       ((jet_sum_succ (jetSwapInnerC H) q'' F'' N'' k' (pairT j x'')).eqTrans
         (jet_add_congr q'' F'' N''
@@ -2709,7 +2686,7 @@ private theorem prtf_jetSum_const_unit [ModularCoefficients] [UnitalCoefficients
   have pos := le_trans Common.one_le_two hq
   ipra_induct_upto t using [subst_jetSum, subst_jetScale, subst_jetUnit]
   · exact (jet_sum_zero f q F N x).eqTrans (jet_scale_zero q F N (jetUnit q F R S N) pos).eqSymm
-  · ipra_step [ih, hi] with [pos, hq, hF, hR] using [subst_jetSum, subst_jetScale, subst_jetUnit]
+  · ipra_step [ih, hi] with [pos, hq, hF, hR]
     ipra_scope k sh Δ shifting [q, F, R, S, N, x]
     have hunit1 := jet_unit_one q' F' R' S' N' hq hF hR
     refine (jet_sum_succ f q' F' N' k x').eqTrans ?_
@@ -2738,7 +2715,7 @@ private theorem prtf_jetSum_pow_eq_geoSum [ModularCoefficients] [UnitalCoefficie
   ipra_induct t using [subst_jetSum, subst_polyModGeoSum, subst_pairT]
   · exact (jet_sum_zero jetModPowSeqBody q F N _).eqTrans
       (poly_modGeoSum_zero q F R S N G d B).eqSymm
-  · ipra_step [ih] with [pos, hq, hF, hR, hG] using [subst_jetSum, subst_polyModGeoSum, subst_pairT]
+  · ipra_step [ih] with [pos, hq, hF, hR, hG]
     ipra_scope k sh Δ shifting [q, F, R, S, N, G, d, B]
     have hbody : Δ ⊢[PRAAx]
         inst2 jetModPowSeqBody k (pairT (pairT (pairT q' F') (pairT R' S')) (pairT (pairT N' G') (pairT d' B'))) ≐
@@ -2813,8 +2790,7 @@ theorem poly_fourierGram_trunc [ModularCoefficients] [UnitalCoefficients]
       polyFourierGram q F R S N G d ζ ζinv L j1 j2 := by
   have pos := le_trans Common.one_le_two hq
   refine prtf_jetSum_trunc polyFourierGramBody q F N d L _ pos ?_
-  ipra_enter [_hk] with [pos, hq, hF, hR, hG] using [subst_polyFourierGramData, subst_polyTrunc]
-  ipra_scope k sh Δ shifting [q, F, R, S, N, G, d, ζ, ζinv, j1, j2]
+  ipra_bind k _hk with [pos, hq, hF, hR, hG] shifting [q, F, R, S, N, G, d, ζ, ζinv, j1, j2]
   exact (poly_trunc_congr q' F' N' (poly_fourierGram_body q' F' R' S' N' G' d' ζ' ζinv' j1' j2' k) (.eqRefl d')).eqTrans
     ((poly_modMul_trunc q' F' R' S' N' G' d' _ _ hq hF hR hG).eqTrans
       (poly_fourierGram_body q' F' R' S' N' G' d' ζ' ζinv' j1' j2' k).eqSymm)
@@ -2829,9 +2805,7 @@ theorem poly_ramified_fourier_gram_diag [ModularCoefficients] [UnitalCoefficient
     Γ ⊢[PRAAx] polyFourierGram q F R S N G d ζ ζinv L j j ≐
       jetScale q F N L (jetUnit q F R S N) := by
   refine prtf_jetSum_const_unit polyFourierGramBody q F R S N L _ hq hF hR ?_
-  ipra_enter [_hk] with [hq, hF, hR, hG, hd, h2d, hinv] using
-    [subst_polyFourierGramData, subst_jetUnit]
-  ipra_scope k sh Δ shifting [q, F, R, S, N, G, d, ζ, ζinv, j]
+  ipra_bind k _hk with [hq, hF, hR, hG, hd, h2d, hinv] shifting [q, F, R, S, N, G, d, ζ, ζinv, j]
   exact (poly_fourierGram_body q' F' R' S' N' G' d' ζ' ζinv' j' j' k).eqTrans
     ((poly_modPow_mul q' F' R' S' N' G' d' ζ' ζinv' (j' * k) hq hF hR hG hd h2d).eqSymm.eqTrans
       ((poly_modPow_congr q' F' R' S' N' G' d' hinv (.eqRefl (j' * k))).eqTrans
@@ -2965,8 +2939,7 @@ theorem poly_ramified_fourier_gram_off [ModularCoefficients] [UnitalCoefficients
         (pairT (pairT (pairT q F) (pairT R S)) (pairT (pairT N G) (pairT d ratio))) := by
     dsimp only [ratio, B1, B2]
     refine jet_sum_congr polyFourierGramBody jetModPowSeqBody q F N L _ _ ?_
-    ipra_enter [_hk] with [hq, hF, hR, hG, hd, h2d] using
-      [subst_polyFourierGramData, subst_inst2, subst_pairT, subst_polyModMul, subst_polyModPow]
+    ipra_enter [_hk] with [hq, hF, hR, hG, hd, h2d]
     ipra_scope k sh Δ shifting [q, F, R, S, N, G, d, ζ, ζinv, j1, j2]
     have hjB1k : Δ ⊢[PRAAx] polyFourierEntry q' F' R' S' N' G' d' ζ' j1' k ≐
         polyModPow q' F' R' S' N' G' d' (polyModPow q' F' R' S' N' G' d' ζ' j1') k :=
@@ -3037,8 +3010,7 @@ theorem poly_fourierForm_trunc [ModularCoefficients] [UnitalCoefficients]
       polyFourierForm q F R S N G d ζ L c k := by
   have pos := le_trans Common.one_le_two hq
   refine prtf_jetSum_trunc polyFourierFormBody q F N d L _ pos ?_
-  ipra_enter [_hj] with [pos, hq, hF, hR, hG] using [subst_polyFourierFormData, subst_polyTrunc]
-  ipra_scope j sh Δ shifting [q, F, R, S, N, G, d, ζ, c, k]
+  ipra_bind j _hj with [pos, hq, hF, hR, hG] shifting [q, F, R, S, N, G, d, ζ, c, k]
   exact (poly_trunc_congr q' F' N' (poly_fourierForm_body q' F' R' S' N' G' d' ζ' c' k' j) (.eqRefl d')).eqTrans
     ((poly_modMul_trunc q' F' R' S' N' G' d' _ _ hq hF hR hG).eqTrans
       (poly_fourierForm_body q' F' R' S' N' G' d' ζ' c' k' j).eqSymm)
@@ -3093,8 +3065,7 @@ theorem poly_fourierContract_trunc [ModularCoefficients] [UnitalCoefficients]
       polyFourierContract q F R S N G d ζ ζinv L c j0 := by
   have pos := le_trans Common.one_le_two hq
   refine prtf_jetSum_trunc polyFourierContractBody q F N d L _ pos ?_
-  ipra_enter [_hk] with [pos, hq, hF, hR, hG] using [subst_polyFourierContractData, subst_polyTrunc]
-  ipra_scope k sh Δ shifting [q, F, R, S, N, G, d, ζ, ζinv, L, c, j0]
+  ipra_bind k _hk with [pos, hq, hF, hR, hG] shifting [q, F, R, S, N, G, d, ζ, ζinv, L, c, j0]
   exact (poly_trunc_congr q' F' N' (poly_fourierContract_body q' F' R' S' N' G' d' ζ' ζinv' L' c' j0' k) (.eqRefl d')).eqTrans
     ((poly_modMul_trunc q' F' R' S' N' G' d' _ _ hq hF hR hG).eqTrans
       (poly_fourierContract_body q' F' R' S' N' G' d' ζ' ζinv' L' c' j0' k).eqSymm)
@@ -3175,8 +3146,7 @@ theorem poly_ramified_fourier_form_contraction_of_gram [ModularCoefficients] [Un
       jetSum (jetSwapOuterL polyFourierCellH) q F N L (pairT (pairT (pairT q F) (pairT N L)) hx) := by
     dsimp only [hx]
     refine jet_sum_congr polyFourierContractBody (jetSwapOuterL polyFourierCellH) q F N L _ _ ?_
-    ipra_enter [_hk] with [hq, hF, hR, hG, h2d] using
-      [subst_polyFourierContractData, subst_pairT, subst_inst2]
+    ipra_enter [_hk] with [hq, hF, hR, hG, h2d]
     ipra_scope k sh Δ shifting [q, F, R, S, N, G, d, ζ, ζinv, L, c, j0]
     refine (poly_fourierContract_body q' F' R' S' N' G' d' ζ' ζinv' L' c' j0' k).eqTrans ?_
     refine .eqTrans ?_
@@ -3185,8 +3155,7 @@ theorem poly_ramified_fourier_form_contraction_of_gram [ModularCoefficients] [Un
     unfold polyFourierForm
     refine prtf_modMul_jetSum_left polyFourierFormBody (jetSwapInnerR polyFourierCellH)
       q' F' R' S' N' G' d' (polyFourierEntry q' F' R' S' N' G' d' ζinv' j0' k) L' _ _ hq hF hR hG ?_
-    ipra_enter [_hj] with [hq, hF, hR, hG, h2d] using
-      [subst_polyFourierFormData, subst_inst2, subst_pairT, subst_polyModMul]
+    ipra_enter [_hj] with [hq, hF, hR, hG, h2d]
     ipra_scope j sh2 Δ2 shifting [q', F', N', R', S', G', d', ζ', ζinv', c', j0', k]
     have hcell : Δ2 ⊢[PRAAx] inst2 (jetSwapInnerR polyFourierCellH) j
         (pairT k' (pairT (pairT (pairT q'' F'') (pairT R'' S''))
@@ -3208,8 +3177,7 @@ theorem poly_ramified_fourier_form_contraction_of_gram [ModularCoefficients] [Un
       jetSum polyFourierOuterGramBody q F N L (polyFourierContractData q F R S N G d ζ ζinv L c j0) := by
     dsimp only [hx]
     refine jet_sum_congr (jetSwapOuterR polyFourierCellH) polyFourierOuterGramBody q F N L _ _ ?_
-    ipra_enter [_hj] with [hq, hF, hR, hG] using
-      [subst_pairT, subst_polyFourierContractData, subst_inst2]
+    ipra_enter [_hj] with [hq, hF, hR, hG]
     ipra_scope j sh Δ shifting [q, F, R, S, N, G, d, ζ, ζinv, L, c, j0]
     refine (prtf_jetSwapOuterR_at polyFourierCellH q' F' N' L'
       (pairT (pairT (pairT q' F') (pairT R' S')) (pairT (pairT N' G') (pairT d' (pairT (pairT ζ' ζinv') (pairT c' j0'))))) j).eqTrans ?_
@@ -3217,8 +3185,7 @@ theorem poly_ramified_fourier_form_contraction_of_gram [ModularCoefficients] [Un
     unfold polyFourierGram
     refine (prtf_modMul_jetSum_right polyFourierGramBody (jetSwapInnerC polyFourierCellH)
       q' F' R' S' N' G' d' (entry c' j) L' _ _ hq hF hR hG ?_).eqSymm
-    ipra_enter [_hk] with [hq, hF, hR, hG] using
-      [subst_polyFourierGramData, subst_inst2, subst_pairT, subst_polyModMul]
+    ipra_enter [_hk] with [hq, hF, hR, hG]
     ipra_scope k sh2 Δ2 shifting [q', F', N', R', S', G', d', ζ', ζinv', c', j0', j]
     have hcell : Δ2 ⊢[PRAAx] inst2 (jetSwapInnerC polyFourierCellH) k
         (pairT j' (pairT (pairT (pairT q'' F'') (pairT R'' S''))
@@ -3241,8 +3208,7 @@ theorem poly_ramified_fourier_form_contraction_of_gram [ModularCoefficients] [Un
         ((poly_modMul_congr q F R S N G d (.eqRefl (entry c j0)) hdiag).eqTrans
           ((prtf_modMul_scale_right q F R S N G d L (entry c j0) (jetUnit q F R S N) hq hF hR hG).eqTrans
             (jet_scale_congr q F N (.eqRefl L) (poly_modMul_unit_right q F R S N G d (entry c j0) hq hF hR hG hd))))
-    · ipra_enter [hj, hne] with [hq, hF, hR, hG] using
-        [subst_polyFourierContractData, subst_inst2, subst_jetZero, subst_neg]
+    · ipra_enter [hj, hne] with [hq, hF, hR, hG]
       ipra_scope j sh Δ shifting [q, F, R, S, N, G, d, ζ, ζinv, L, c, j0]
       exact (prtf_fourierOuterGram_body q' F' R' S' N' G' d' ζ' ζinv' L' c' j0' j).eqTrans
         ((poly_modMul_congr q' F' R' S' N' G' d' (.eqRefl _) ((hoff.allOpen.wk2.impE hj).impE hne)).eqTrans
@@ -3279,8 +3245,7 @@ theorem poly_ramified_fourier_form_contraction [ModularCoefficients] [UnitalCoef
   refine poly_ramified_fourier_form_contraction_of_gram q F R S N G d ζ ζinv L c j0
     hq hF hR hG hd h2d hj0
     (poly_ramified_fourier_gram_diag q F R S N G d ζ ζinv L j0 hq hF hR hG hd h2d hinv) ?_
-  ipra_enter [hj, hne] with [hq, hF, hR, hG, hd, h2d, hζL, hinv] using
-    [subst_polyFourierGram, subst_jetZero, subst_neg]
+  ipra_enter [hj, hne] with [hq, hF, hR, hG, hd, h2d, hζL, hinv]
   ipra_scope j sh Δ shifting [q, F, R, S, N, G, d, ζ, ζinv, L, j0]
   have hU_at : Δ ⊢[PRAAx]
       polyModMul q' F' R' S' N' G' d'
@@ -3355,9 +3320,7 @@ private theorem prtf_ramifiedResProj_fourierForm [ModularCoefficients] [UnitalCo
   refine prtf_ramifiedResProj_jetSum φ q₁ F₁ R₁ S₁ q₂ F₂ R₂ S₂ x N f0 a I L
     polyFourierFormBody polyFourierFormBody _ _
     hq₁ hF₁ hR₁ hq₂ hF₂ hR₂ hφ hf0 haI ?_
-  ipra_enter [hj] with [hq₁, hF₁, hR₁, hq₂, hF₂, hR₂, hφ, hz0, hf0, hD, hN, hU0, hID, hGI] using
-    [subst_polyRamifiedResProj, subst_polyFourierFormData, subst_polyRamifiedMod,
-     subst_polyTowerVecMap, subst_jetMap, subst_jetPower, subst_inst2, PTm.subst_mul]
+  ipra_enter [hj] with [hq₁, hF₁, hR₁, hq₂, hF₂, hR₂, hφ, hz0, hf0, hD, hN, hU0, hID, hGI] using [PTm.subst_mul]
   ipra_scope j sh Δ shifting [q₁, F₁, R₁, S₁, q₂, F₂, R₂, S₂, x, N, f0₁' := f0,
     a, D, z, U0, ζ₁, L, c, k, I]
   let G' := polyRamifiedMod q₁' F₁' R₁' S₁' N' f0₁' D' z' U0'
@@ -3409,10 +3372,9 @@ theorem poly_ramifiedResProj_fourierContract [ModularCoefficients] [UnitalCoeffi
   refine prtf_ramifiedResProj_jetSum φ q₁ F₁ R₁ S₁ q₂ F₂ R₂ S₂ x N f0 a I L
     polyFourierContractBody polyFourierContractBody _ _
     hq₁ hF₁ hR₁ hq₂ hF₂ hR₂ hφ hf0 haI ?_
-  ipra_enter [_hk] with [hq₁, hF₁, hR₁, hq₂, hF₂, hR₂, hφ, hz0, hf0, hD, hN, hU0, hID] using
-    [subst_polyRamifiedResProj, subst_polyFourierContractData, subst_polyRamifiedMod,
-     subst_polyTowerVecMap, subst_jetMap, subst_jetPower, subst_inst2, PTm.subst_mul]
-  ipra_scope k sh Δ shifting [q₁, F₁, R₁, S₁, q₂, F₂, R₂, S₂, x, N, f0₁' := f0, a, D, z, U0, ζ₁, ζinv₁, L, c, j0, I]
+  ipra_bind k _hk with [hq₁, hF₁, hR₁, hq₂, hF₂, hR₂, hφ, hz0, hf0, hD, hN, hU0, hID]
+    shifting [q₁, F₁, R₁, S₁, q₂, F₂, R₂, S₂, x, N, f0₁' := f0, a, D, z, U0, ζ₁, ζinv₁, L, c, j0, I]
+    using [PTm.subst_mul]
   let G' := polyRamifiedMod q₁' F₁' R₁' S₁' N' f0₁' D' z' U0'
   let G_I' := jetPower q₂' F₂' R₂' S₂' N' (jetMap φ N' x' f0₁') I'
   let ζ₂' := polyRamifiedResProj φ q₂' F₂' R₂' S₂' x' N' f0₁' a' I' ζ₁'
