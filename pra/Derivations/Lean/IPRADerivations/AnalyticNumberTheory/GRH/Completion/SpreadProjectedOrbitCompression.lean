@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianRealComparison
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadProjectedOrbitMass
 
 /-! Compression decreases the full sum of squared correlations even if the retained projector does not commute with any translate. Compare the two Gaussian bundle energies and clear their independent denominators. -/
@@ -10,16 +11,12 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadProjectedOrbit
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianRationalMetric (comparison_of_cleared comparison_to_cleared)
-open RationalIntegerNormalization (normalize_preserves_value)
 open RationalArgmin (rationalLE transitive)
 open SpreadGramEntries (Coordinates)
-open SpreadGramExchange (mass)
 open SpreadGreedyStack (target)
 open SpreadTranslatedTable (panel)
-open SpreadTranslatedArray (coordinates cost funded all_blocks)
-open SpreadTranslatedMoment (fourth limit budget)
-open SpreadTranslatedUnitary (recorded action)
+open SpreadTranslatedArray (funded all_blocks)
+open SpreadTranslatedMoment (limit)
 open SpreadAggregateOrbit (raw total cleared)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -47,7 +44,7 @@ theorem compressed_sum (X Y : Coordinates) (T S : PTm 3) (Q G v M d x y R E : PT
   have hn := Common.one_le_mul _ _ hg hd
   have low := SpreadTranslateBundle.value X T _ _ _ _ _ _ hr a hd hn
   have high := SpreadTranslateBundle.value Y S _ _ _ _ _ _ he b hd hn
-  exact SpreadMomentOrder.transfer _ _ _ _ _ _ _ _ one (le_refl _) (fourth_pos _ hr) (fourth_pos _ he)
+  exact GaussianRealComparison.transfer _ _ _ _ _ _ _ _ one (le_refl _) (fourth_pos _ hr) (fourth_pos _ he)
     (cleared X T _ _ _ _ _ _ hr a hg hd) (cleared Y S _ _ _ _ _ _ he b hg hd)
     (unit_read _ _ _ low) (unit_read _ _ _ high) (compression T S _ _ _ _ _ _ _ hd (projection _ _ _ hc) pr)
 

@@ -9,8 +9,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.RationalGaussianEmbedding
 
 open_ipra
-open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_sq)
-open ComplexLogarithmRemainder (normSq normSq_code)
+open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open GaussianRationalLowerBounds (lower lower_from_representation)
 open GaussianRationalMetric (bounded comparison_of_cleared)
 open RationalAbsoluteProduct (le_abs)
@@ -30,11 +29,7 @@ theorem embedded_upper (hb : Γ ⊢[PRAAx] le one B) (cap : Γ ⊢[PRAAx] bounde
 theorem embedded_lower (hb : Γ ⊢[PRAAx] le one B)
     (low : Γ ⊢[PRAAx] le (A*denominatorOf x) (B*zabs (numeratorOf x))) :
     Γ ⊢[PRAAx] lower (embed x) A B := by
-  have e : Γ ⊢[PRAAx] normSq (native (numeratorOf x)) ≐
-      zabs (numeratorOf x)*zabs (numeratorOf x) := by
-    apply deriveNat
-    rw [native,normSq_code,zabs_sq]
-    simp [ZT.toZ_ofNat,pow_two]
+  have e := native_square (Γ := Γ) (numeratorOf x)
   refine lower_from_representation _ _ _ _ _ (denominator_positive x) hb (embed_represents x) ?_
   exact le_congr (by ipra_ring) ((Prf.eqTrans (by ipra_ring)
     (congrMul (.eqRefl (B*B)) e.eqSymm))) (Common.mul_le_mul low low)

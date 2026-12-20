@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadProjectionDifference
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadProjectionNumerator
 
 /-! The integer projector window is the real trace of Y* P Y

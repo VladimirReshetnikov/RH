@@ -19,13 +19,11 @@ open GaussianRationalConjugation (point_represents)
 open GaussianRationalReciprocal (re_conjugate im_conjugate)
 open GaussianRootAlgebra (re_mul im_mul)
 open ComplexLogarithmRemainder (code eval_re_code eval_im_code)
-open FiniteGramEnergy (entry)
 open SpreadGramEntries (Coordinates channel channel_at dotCell product atIndex)
 open SpreadGramExchange (col col_entry col_sum val_add)
 open SpreadProjectorGram (Projector parameter subst_parameter weighted weighted_at columns inputs)
 open SpreadProjectorTrace (entryAt subst_entryAt)
 open SpreadTranslatedTable (at_cell)
-open SpreadProjectionPairing (pairing)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -71,7 +69,7 @@ theorem numerator (P : Projector) (X : Coordinates) (E Y L N g d x D R j u : PTm
   refine scalar_congr (congrFst (body_at _ _ _ _ _).eqSymm) ?_ (.eqRefl _) e.andE₁
   apply ZT.derive
   simp only [work,val_add,factor,re_mul,im_mul,re_conjugate,im_conjugate,eval_re_code,
-    eval_im_code,dotCell,product,atIndex,Bool.false_eq_true,if_false,if_true,
+    eval_im_code,dotCell,product,atIndex,Bool.false_eq_true,ite_false,ite_true,
     ZT.toZ_add,ZT.toZ_sub,ZT.toZ_mul,y]
   ring
 

@@ -1,3 +1,5 @@
+import IPRADerivations.Analysis.LinearAlgebra.Gram.Frobenius.GaussianSquareReading
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianPositiveCancellation
 import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianRealEnergy
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadCodedSplitNeighborDeterminant
 
@@ -18,48 +20,35 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadCodedShellBounds
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.GapDecision (zabs)
-open ComplexLogarithmRemainder
-  (oneCode zeroCode scale code mul normSq normSq_code eval_re_code eval_im_code)
+open ComplexLogarithmRemainder (oneCode zeroCode)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianPositiveRealArithmetic
-  (positive positive_congr positive_zero positive_add positive_multiply
-   positive_sum positiveTerms positive_term subst_positiveTerms
-   positive_from_representation positive_embed natural_representation numerator)
+  (positive positive_congr positive_zero positive_sum positiveTerms subst_positiveTerms)
 open GaussianRationalConjugation
-  (point point_congr point_canonical point_represents point_embed point_one subst_point)
+  (point point_congr point_canonical point_represents point_one subst_point)
 open GaussianRationalConjugationFiniteOperations (point_sum point_body_at)
 open GaussianRationalFiniteSum
   (sum sum_multiply multiplyBody multiply_body_at)
 open GaussianRationalHorner
-  (qzero qadd qmul canonical canonical_congr canonical_unique qmul_canonical
-   ofGaussian ofGaussian_canonical ofGaussian_represents represents represents_congr
-   represents_rescale qmul_represents zero_represents subst_qzero subst_qadd subst_qmul)
+  (qzero qadd qmul canonical canonical_congr canonical_unique qmul_canonical ofGaussian
+   represents represents_congr zero_represents subst_qzero subst_qadd subst_qmul)
 open GaussianRationalL1 (rawDen rawGaussian raw_den_positive raw_represents)
 open GaussianRationalMatrixFiniteSums (scalarBody scalarData scalar_body_at subst_scalarData)
-open GaussianRationalMetric
-  (qsub qnegative qsub_represents qsub_canonical qnormSq qnormSq_represents)
-open GaussianRationalNaturalScale
-  (naturalPoint natural_point_represents natural_point_mul subst_naturalPoint)
-open GaussianRationalNormSquareTransport (actual_squared_norm)
+open GaussianRationalMetric (qsub qnegative qsub_canonical)
+open GaussianRationalNaturalScale (naturalPoint natural_point_mul subst_naturalPoint)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalRightMapRank (rightMap right_map_cell subst_rightMap)
 open GaussianRationalSyntheticDivision
   (qone qone_canonical qzero_canonical qmul_congr qsub_congr qadd_congr
    qmul_zero_left qmul_zero_right subst_qone)
-open GaussianReciprocalHorner (qmul_associative qmul_one_right numerator_unique)
-open GaussianRootAlgebra
-  (equal equal_of_values equal_refl re_mul im_mul re_scale im_scale re_one im_one
-   re_zero im_zero re_sub)
-open GaussianScalarDeterminant (scalarCellsEqual)
+open GaussianReciprocalHorner (qmul_one_right numerator_unique)
+open GaussianRootAlgebra (equal equal_of_values equal_refl re_zero im_zero)
 open GaussianScalarColumnSelection (cell_congr)
 open GaussianTranslatedNonconstant
   (recode recode_eq recode_canonical recode_represents)
 open GaussianRationalLagrangeCardinals (delta_equal delta_unequal)
-open RationalGaussianEmbedding
-  (embed embed_canonical embed_from_representation canonical_axis_roundtrip native)
-open RationalNormalForm (denominator_positive positive_integer_cancel)
-open RationalRepresentations (represents_self)
-open RationalSupMetric (numeratorOf denominatorOf)
+open RationalGaussianEmbedding (embed_canonical native)
+open RationalSupMetric (numeratorOf)
 open SpreadCodedCyclotomicGramInverse
   (towerLattice towerAlpha towerBeta iterWidth iterModulus iterInvFrame iter_spec
    tower_dimension_eq tower_scale_eq)
@@ -96,89 +85,7 @@ section ColumnCauchySchwarz
 
 export GaussianRealEnergy (norm_positive)
 
-theorem point_eq_of_positive {q : PTm n}
-    (hq : Γ ⊢[PRAAx] canonical q)
-    (hp : Γ ⊢[PRAAx] positive q) :
-    Γ ⊢[PRAAx] point q ≐ q := by
-  have hax := canonical_axis_roundtrip q hq hp.andE₁
-  exact (point_congr hax.eqSymm).eqTrans ((point_embed (fstT q)).eqTrans hax)
-
-theorem positive_cancel_natural {d q : PTm n}
-    (hd : Γ ⊢[PRAAx] le one d)
-    (hq : Γ ⊢[PRAAx] canonical q)
-    (h : Γ ⊢[PRAAx] positive (qmul (naturalPoint d) q)) :
-    Γ ⊢[PRAAx] positive q := by
-  have hInvRep : Γ ⊢[PRAAx] represents (ofGaussian oneCode d) (native (ZT.ofNat one)) d := by
-    refine represents_congr (.eqRefl _) ?_ (.eqRefl _) (ofGaussian_represents oneCode d hd)
-    apply equal_of_values
-    · simp only [re_one, native, eval_re_code, ZT.toZ_ofNat, Q.mk_one, map_one]
-    · simp only [im_one, native, eval_im_code, ZT.toZ_ofNat, Q.mk_zero, map_zero]
-  have hInvPos := positive_from_representation (ofGaussian oneCode d) one d
-    (ofGaussian_canonical oneCode d hd) hd hInvRep
-  have hEq : Γ ⊢[PRAAx] qmul (ofGaussian oneCode d) (qmul (naturalPoint d) q) ≐ q :=
-    (qmul_associative (ofGaussian oneCode d) (naturalPoint d) q).eqSymm.eqTrans
-      ((qmul_congr
-        ((qmul_commutative (ofGaussian oneCode d) (naturalPoint d)).eqTrans
-          (qmul_naturalPoint_ofGaussian_oneCode hd))
-        (.eqRefl q)).eqTrans
-        ((qmul_commutative qone q).eqTrans (qmul_one_right q hq)))
-  exact positive_congr hEq (positive_multiply _ _ hInvPos h)
-
-theorem positive_cancel_left {x y : PTm n}
-    (hx : Γ ⊢[PRAAx] canonical x)
-    (hy : Γ ⊢[PRAAx] canonical y)
-    (hpx : Γ ⊢[PRAAx] positive x)
-    (hne : Γ ⊢[PRAAx] neg (x ≐ qzero))
-    (hxy : Γ ⊢[PRAAx] positive (qmul x y)) :
-    Γ ⊢[PRAAx] positive y := by
-  let N := numerator (fstT x)
-  let D := denominatorOf (fstT x)
-  have hD : Γ ⊢[PRAAx] le one D := denominator_positive (fstT x)
-  have hRepX : Γ ⊢[PRAAx] represents x (native (ZT.ofNat N)) D :=
-    represents_congr (canonical_axis_roundtrip x hx hpx.andE₁) (equal_refl _) (.eqRefl _)
-      (embed_from_representation (fstT x) (ZT.ofNat N) D
-        (natural_representation (fstT x) hpx.andE₂))
-  have hN : Γ ⊢[PRAAx] le one N := by
-    refine .orE (zero_or_succ N) ?_ ?_
-    · have hZeroCode : ((N ≐ zero) :: Γ) ⊢[PRAAx] equal (native (ZT.ofNat N)) zeroCode := by
-        apply equal_of_values
-        · simp only [native, eval_re_code, re_zero, ZT.toZ_ofNat]
-          exact (natEq Prf.hyp0).trans (by simp only [Q.mk_zero, map_zero])
-        · simp only [native, eval_im_code, im_zero, ZT.toZ_ofNat, Q.mk_zero, map_zero]
-      have hXZ := canonical_unique x qzero zeroCode D hx.wk qzero_canonical hD.wk
-        (represents_congr (.eqRefl _) hZeroCode (.eqRefl _) hRepX.wk) (zero_represents D)
-      exact .botE _ (.impE hne.wk hXZ)
-    · exact le_of_eq_add (d := pred N) (Prf.hyp0.eqTrans (by ipra_ring))
-  let invX := ofGaussian (scale D oneCode) N
-  have hScaleNative : Γ ⊢[PRAAx] equal (scale D oneCode) (native (ZT.ofNat D)) := by
-    apply equal_of_values
-    · simp only [re_scale, re_one, native, eval_re_code, ZT.toZ_ofNat]; ring
-    · simp only [im_scale, im_one, native, eval_im_code, ZT.toZ_ofNat, Q.mk_zero, map_zero]; ring
-  have hInvPos : Γ ⊢[PRAAx] positive invX :=
-    positive_from_representation invX D N (ofGaussian_canonical _ _ hN) hN
-      (represents_congr (.eqRefl invX) hScaleNative (.eqRefl N) (ofGaussian_represents _ _ hN))
-  have hND : Γ ⊢[PRAAx] le one (N * D) := Common.one_le_mul _ _ hN hD
-  have hProdRep : Γ ⊢[PRAAx] represents (qmul invX x) (scale (N * D) oneCode) (N * D) := by
-    have hVal : Γ ⊢[PRAAx] equal (mul (scale D oneCode) (native (ZT.ofNat N))) (scale (N * D) oneCode) := by
-      apply equal_of_values
-      · simp only [re_mul, re_scale, re_one, im_scale, im_one, native, eval_re_code, eval_im_code,
-          ZT.toZ_ofNat, Q.mk_zero, map_zero, Q.mk_mul, map_mul]; ring
-      · simp only [im_mul, im_scale, re_scale, re_one, im_one, native, eval_re_code, eval_im_code,
-          ZT.toZ_ofNat, Q.mk_zero, map_zero]; ring
-    exact represents_congr (.eqRefl _) hVal (.eqRefl _)
-      (qmul_represents invX x (scale D oneCode) (native (ZT.ofNat N)) N D hN hD
-        (ofGaussian_represents _ _ hN) hRepX)
-  have hQoneRep : Γ ⊢[PRAAx] represents qone (scale (N * D) oneCode) (N * D) :=
-    represents_congr (.eqRefl qone) (equal_refl _) (one_mul (N * D))
-      (represents_rescale qone oneCode one (N * D) (ofGaussian_represents oneCode one (le_refl one)))
-  have hInvMul : Γ ⊢[PRAAx] qmul invX x ≐ qone :=
-    canonical_unique (qmul invX x) qone (scale (N * D) oneCode) (N * D)
-      (qmul_canonical invX x) qone_canonical hND hProdRep hQoneRep
-  have hEq : Γ ⊢[PRAAx] qmul invX (qmul x y) ≐ y :=
-    (qmul_associative invX x y).eqSymm.eqTrans
-      ((qmul_congr hInvMul (.eqRefl y)).eqTrans
-        ((qmul_commutative qone y).eqTrans (qmul_one_right y hy)))
-  exact positive_congr hEq (positive_multiply invX (qmul x y) hInvPos hxy)
+export GaussianPositiveCancellation (point_eq_of_positive positive_cancel_natural positive_cancel_left)
 
 def natVal (q : PTm n) : PTm n :=
   monus (numeratorOf (fstT q)).pos (numeratorOf (fstT q)).neg
@@ -190,110 +97,26 @@ theorem intCell_eq_naturalPoint_of_positive {q : PTm n}
     (hp : Γ ⊢[PRAAx] positive q) :
     Γ ⊢[PRAAx] q ≐ naturalPoint (natVal q) := by
   have hcan : Γ ⊢[PRAAx] canonical q := canonical_congr hi.andE₂ (embed_canonical (fstT q))
-  have hNatRep := natural_representation (fstT q) hp.andE₂
-  have hOneRep : Γ ⊢[PRAAx] RationalArithmetic.represents (fstT q) (ZT.ofNat (natVal q)) one :=
-    GaussianRationalHorner.scalar_congr (.eqRefl _) (ZT.derive rfl) hi.andE₁ hNatRep
-  have hRepQ : Γ ⊢[PRAAx] represents q (native (ZT.ofNat (natVal q))) one :=
-    represents_congr hi.andE₂.eqSymm (equal_refl _) (.eqRefl one)
-      (embed_from_representation (fstT q) (ZT.ofNat (natVal q)) one hOneRep)
-  have hNatPtRep : Γ ⊢[PRAAx] represents (naturalPoint (natVal q)) (native (ZT.ofNat (natVal q))) one := by
-    refine represents_congr (.eqRefl _) ?_ (.eqRefl one) (natural_point_represents (natVal q))
-    apply equal_of_values
-    · simp only [re_scale, re_one, native, eval_re_code, ZT.toZ_ofNat]; ring
-    · simp only [im_scale, im_one, native, eval_im_code, ZT.toZ_ofNat, Q.mk_zero, map_zero]; ring
-  exact canonical_unique q (naturalPoint (natVal q)) (native (ZT.ofNat (natVal q))) one
-    hcan (ofGaussian_canonical _ _ (le_refl one)) (le_refl one) hRepQ hNatPtRep
+  exact (GaussianPositiveRealArithmetic.positive_as_radius q hcan hp).eqTrans
+    ((GaussianDominantPairAlgebra.radius_congr (.eqRefl _) hi.andE₁).eqTrans
+      (GaussianNaturalFraction.natural_radius _).eqSymm)
 
-private theorem zabs_mul_self (a : ZT n) :
-    Γ ⊢[PRAAx] normSq (native a) ≐ zabs a * zabs a := by
-  refine .orE (le_total a.pos a.neg) ?_ ?_
-  · have he := natEq (eq_add_of_le (Γ := le a.pos a.neg :: Γ) Prf.hyp0)
-    have hz := natEq (Prf.hyp0 : (le a.pos a.neg :: Γ) ⊢[PRAAx] monus a.pos a.neg ≐ zero)
-    apply deriveNat
-    rw [native, normSq_code]
-    have h0 : ZT.toZ (le a.pos a.neg :: Γ) (ZT.ofNat zero) = 0 := by simp [ZT.toZ_ofNat]
-    rw [h0]
-    simp only [ZT.toZ, zabs, Probability.Variance.ad, Q.mk_mul, Q.mk_add, Q.mk_zero,
-      map_mul, map_add, map_zero] at he hz ⊢
-    linear_combination (Groth.ι (Q.mk _ a.neg) - Groth.ι (Q.mk _ a.pos) +
-      Groth.ι (Q.mk _ (monus a.neg a.pos))) * he -
-      (Groth.ι (Q.mk _ (monus a.pos a.neg)) + 2 * Groth.ι (Q.mk _ (monus a.neg a.pos))) * hz
-  · have he := natEq (eq_add_of_le (Γ := le a.neg a.pos :: Γ) Prf.hyp0)
-    have hz := natEq (Prf.hyp0 : (le a.neg a.pos :: Γ) ⊢[PRAAx] monus a.neg a.pos ≐ zero)
-    apply deriveNat
-    rw [native, normSq_code]
-    have h0 : ZT.toZ (le a.neg a.pos :: Γ) (ZT.ofNat zero) = 0 := by simp [ZT.toZ_ofNat]
-    rw [h0]
-    simp only [ZT.toZ, zabs, Probability.Variance.ad, Q.mk_mul, Q.mk_add, Q.mk_zero,
-      map_mul, map_add, map_zero] at he hz ⊢
-    linear_combination (Groth.ι (Q.mk _ a.pos) - Groth.ι (Q.mk _ a.neg) +
-      Groth.ι (Q.mk _ (monus a.pos a.neg))) * he -
-      (Groth.ι (Q.mk _ (monus a.neg a.pos)) + 2 * Groth.ι (Q.mk _ (monus a.pos a.neg))) * hz
+export GaussianSquareReading (box_of_positive_sub_represents)
 
-theorem box_of_positive_sub_represents {B d q g E : PTm n}
-    (hE : Γ ⊢[PRAAx] le one E)
-    (hq : Γ ⊢[PRAAx] represents q g E)
-    (h : Γ ⊢[PRAAx] positive (qsub (naturalPoint B) (qmul (naturalPoint d) (qmul (point q) q)))) :
-    Γ ⊢[PRAAx] le (d * normSq g) (B * (E * E)) := by
-  have hEE : Γ ⊢[PRAAx] le one (E * E) := Common.one_le_mul _ _ hE hE
-  have hNormRep : Γ ⊢[PRAAx] represents (qmul (point q) q) (native (ZT.ofNat (normSq g))) (E * E) :=
-    represents_congr ((actual_squared_norm q).eqSymm.eqTrans (qmul_commutative q (point q)))
-      (equal_refl _) (.eqRefl (E * E))
-      (embed_from_representation (qnormSq q) (ZT.ofNat (normSq g)) (E * E)
-        (qnormSq_represents q g E hE hq))
-  have hProdRep : Γ ⊢[PRAAx]
-      represents (qmul (naturalPoint d) (qmul (point q) q)) (native (ZT.ofNat (d * normSq g))) (E * E) := by
-    have hVal : Γ ⊢[PRAAx]
-        equal (mul (scale d oneCode) (native (ZT.ofNat (normSq g)))) (native (ZT.ofNat (d * normSq g))) := by
-      apply equal_of_values
-      · simp only [re_mul, re_scale, re_one, im_scale, im_one, native, eval_re_code, eval_im_code,
-          ZT.toZ_ofNat, Q.mk_zero, map_zero, Q.mk_mul, map_mul]; ring
-      · simp only [im_mul, im_scale, re_scale, re_one, im_one, native, eval_re_code, eval_im_code,
-          ZT.toZ_ofNat, Q.mk_zero, map_zero]; ring
-    exact represents_congr (.eqRefl _) hVal (one_mul (E * E))
-      (qmul_represents (naturalPoint d) (qmul (point q) q) (scale d oneCode) (native (ZT.ofNat (normSq g)))
-        one (E * E) (le_refl one) hEE (natural_point_represents d) hNormRep)
-  have hBRep : Γ ⊢[PRAAx] represents (naturalPoint B) (native (ZT.ofNat (B * (E * E)))) (E * E) := by
-    have hVal : Γ ⊢[PRAAx]
-        equal (scale (E * E) (scale B oneCode)) (native (ZT.ofNat (B * (E * E)))) := by
-      apply equal_of_values
-      · simp only [re_scale, re_one, native, eval_re_code, ZT.toZ_ofNat, Q.mk_mul, map_mul]; ring
-      · simp only [im_scale, im_one, native, eval_im_code, ZT.toZ_ofNat, Q.mk_zero, map_zero]; ring
-    exact represents_congr (.eqRefl _) hVal (one_mul (E * E))
-      (represents_rescale (naturalPoint B) (scale B oneCode) one (E * E) (natural_point_represents B))
-  let u := qsub (naturalPoint B) (qmul (naturalPoint d) (qmul (point q) q))
-  have hURep := qsub_represents (naturalPoint B) (qmul (naturalPoint d) (qmul (point q) q))
-    (native (ZT.ofNat (B * (E * E)))) (native (ZT.ofNat (d * normSq g))) (E * E) hEE hBRep hProdRep
-  have hNatRep := natural_representation (fstT u) h.andE₂
-  let D := denominatorOf (fstT u)
-  let k := numerator (fstT u)
-  have hD : Γ ⊢[PRAAx] le one D := denominator_positive (fstT u)
-  have hNumEq : Γ ⊢[PRAAx] ZT.eq (numeratorOf (fstT u)) (ZT.ofNat k) :=
-    positive_integer_cancel D _ _ hD (ZT.derive (by
-      have e := ZT.toZ_eq hNatRep
-      simp only [ZT.toZ_mul, ZT.toZ_ofNat] at e ⊢
-      exact e.symm))
-  have hNatBal : Γ ⊢[PRAAx] D * (d * normSq g) + k * (E * E) ≐ D * (B * (E * E)) := by
-    have e1 := ZT.toZ_eq hURep.andE₁
-    have e2 := ZT.toZ_eq hNumEq
-    apply deriveNat
-    simp only [re_sub, native, eval_re_code, ZT.toZ_mul, ZT.toZ_ofNat,
-      Q.mk_add, Q.mk_mul, map_add, map_mul] at e1 e2 ⊢
-    linear_combination -e1 - (Groth.ι (Q.mk Γ E) * Groth.ι (Q.mk Γ E)) * e2
-  exact Common.mul_cancel_le hD (le_of_eq_add hNatBal.eqSymm)
+theorem isIntCell_represents_native {q : PTm n}
+    (hq : Γ ⊢[PRAAx] isIntCell q) :
+    Γ ⊢[PRAAx] represents q (native (numeratorOf (fstT q))) one :=
+  represents_congr hq.andE₂.eqSymm (equal_refl _) hq.andE₁ (RationalGaussianEmbedding.embed_represents (fstT q))
 
 theorem int_box_of_positive_sub {B d q : PTm n}
     (hi : Γ ⊢[PRAAx] isIntCell q)
     (h : Γ ⊢[PRAAx] positive (qsub (naturalPoint B) (qmul (naturalPoint d) (qmul (point q) q)))) :
     Γ ⊢[PRAAx] le (d * (zabs (numeratorOf (fstT q)) * zabs (numeratorOf (fstT q)))) B := by
-  have hSc : Γ ⊢[PRAAx] RationalArithmetic.represents (fstT q) (numeratorOf (fstT q)) one :=
-    GaussianRationalHorner.scalar_congr (.eqRefl _) (ZT.derive rfl) hi.andE₁ (represents_self (fstT q))
-  have hRep : Γ ⊢[PRAAx] represents q (native (numeratorOf (fstT q))) one :=
-    represents_congr hi.andE₂.eqSymm (equal_refl _) (.eqRefl one)
-      (embed_from_representation (fstT q) (numeratorOf (fstT q)) one hSc)
-  have hBox := box_of_positive_sub_represents (le_refl one) hRep h
-  exact le_congr (congrMul (.eqRefl d) (zabs_mul_self (numeratorOf (fstT q))))
+  have hBox := box_of_positive_sub_represents (le_refl one) (isIntCell_represents_native hi) h
+  exact le_congr (congrMul (.eqRefl d) (RationalGaussianEmbedding.native_square (numeratorOf (fstT q))))
     ((congrMul (.eqRefl B) (one_mul one)).eqTrans (Common.mul_one_right B)) hBox
+
+#print axioms isIntCell_represents_native
 
 private theorem dot_conj_term (u v : PTm n) :
     Γ ⊢[PRAAx] qmul (point v) u ≐ point (qmul (point u) v) := by

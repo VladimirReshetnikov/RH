@@ -13,23 +13,17 @@ open LeanProofs.IPRA.Analysis
 open GaussianRationalHorner (qmul represents represents_congr)
 open GaussianRationalMetric (bounded qsub qsub_canonical)
 open GaussianPositiveRealArithmetic (positive)
-open GaussianRationalNaturalScale (naturalPoint natural_point_represents)
+open GaussianRationalNaturalScale (naturalPoint)
 open GaussianRationalL1 (rawGaussian rawDen raw_den_positive raw_represents)
-open GaussianRootAlgebra (re_mul im_mul re_sub im_sub re_scale im_scale re_one im_one equal_of_values)
+open GaussianRootAlgebra (re_sub im_sub equal_of_values)
 open ComplexLogarithmRemainder (eval_re_code eval_im_code normSq)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem scaled_square (z a : PTm n) :
     Γ ⊢[PRAAx] represents (qmul (naturalPoint a) (square z))
-      (RationalGaussianEmbedding.native (ZT.ofNat (a*normSq (rawGaussian z)))) (rawDen z*rawDen z) := by
-  have hd := raw_den_positive (Γ := Γ) z
-  refine represents_congr (.eqRefl _) ?_ (one_mul _)
-    (GaussianRationalHorner.qmul_represents _ _ _ _ _ _ (le_refl one)
-      (Common.one_le_mul _ _ hd hd) (natural_point_represents a) (square_value z))
-  apply equal_of_values <;> simp only [re_mul,im_mul,re_scale,im_scale,re_one,im_one,
-    RationalGaussianEmbedding.native,eval_re_code,eval_im_code,ZT.toZ_ofNat,Q.mk_mul,Q.mk_zero,
-    map_mul,map_zero] <;> ring
+      (RationalGaussianEmbedding.native (ZT.ofNat (a*normSq (rawGaussian z)))) (rawDen z*rawDen z) :=
+  GaussianSquareReading.scaled_square_represents a (raw_den_positive z) (raw_represents z)
 
 theorem cost_of_radius (z A B : PTm n) (hb : Γ ⊢[PRAAx] le one B)
     (h : Γ ⊢[PRAAx] bounded z A B) :

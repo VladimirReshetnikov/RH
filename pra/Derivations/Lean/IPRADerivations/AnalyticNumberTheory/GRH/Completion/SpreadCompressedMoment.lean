@@ -1,6 +1,6 @@
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianRealComparison
 import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadTranslatedOrbit
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadBundleEnergy
-import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadMomentOrder
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadTranslatedPayment
 
 /-! A moment bound on the full family suffices for the compressed
@@ -54,7 +54,7 @@ theorem compare (X Y : Coordinates) (T S : PTm 3) (p inv U q rev V : PTm 2)
   ipra_rcases s as ⟨hG',hM,hy,hF,cols⟩
   have h2 := Common.one_le_mul _ _ hE hE
   have k2 := Common.one_le_mul _ _ hF hF
-  exact SpreadMomentOrder.transfer _ _ _ _ _ _ _ _ _
+  exact GaussianRealComparison.transfer _ _ _ _ _ _ _ _ _
     (le_congr (.eqRefl _) hG (Common.one_le_succ _)) (Common.one_le_mul _ _ h2 h2)
     (Common.one_le_mul _ _ k2 k2) (cleared X T _ _ _ _ _ hG hL hx hE rows hd)
     (cleared Y S _ _ _ _ _ hG' hM hy hF cols hd) u v

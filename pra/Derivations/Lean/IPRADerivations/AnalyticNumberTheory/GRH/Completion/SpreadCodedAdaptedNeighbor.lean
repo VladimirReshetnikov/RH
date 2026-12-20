@@ -38,15 +38,15 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (pw_pos')
 open LeanProofs.IPRA.AnalyticNumberTheory.ValuationMul (not_dvd_one)
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
 open ComplexLogarithmRemainder
-  (code re im scale oneCode mul eval_re_code eval_im_code)
+  (code re im scale oneCode eval_re_code eval_im_code)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianPositiveRealArithmetic
   (positive positive_congr positive_add positive_multiply)
 open GaussianRationalConjugation
   (point point_congr point_one point_zero point_canonical point_embed subst_point)
 open GaussianRationalHorner
-  (qzero qadd qmul canonical canonical_congr canonical_unique represents represents_congr
-   ofGaussian ofGaussian_canonical ofGaussian_represents qmul_canonical qmul_represents
+  (qzero qadd qmul canonical canonical_congr represents represents_congr
+   ofGaussian ofGaussian_canonical ofGaussian_represents qmul_represents
    subst_qzero subst_qadd subst_qmul)
 open GaussianRationalLagrangeCardinals (delta_equal delta_unequal)
 open GaussianRationalMetric (qsub qsub_canonical qnegative subst_qsub subst_qnegative)
@@ -58,12 +58,12 @@ open GaussianRationalSyntheticDivision (qone qone_canonical qzero_canonical qmul
   qmul_zero_left qmul_zero_right subst_qone)
 open GaussianReciprocalHorner (qmul_associative qmul_one_right qadd_zero_right)
 open GaussianRootAlgebra
-  (equal equal_of_values equal_refl re_mul im_mul re_scale im_scale re_one im_one)
+  (equal_refl re_mul im_mul re_scale im_scale re_one im_one)
 open GaussianScalarColumnSelection (cell_congr)
 open GaussianScalarDeterminant (scalarDet)
 open GaussianTranslatedNonconstant (recode recode_eq)
 open RationalGaussianEmbedding
-  (embed scalarZero native embed_canonical embed_represents embed_from_representation
+  (embed scalarZero native embed_canonical embed_from_representation
    scalar_zero_represents subst_embed)
 open RationalNormalForm
   (wellFormed denominator_positive positive_integer_cancel well_formed_unique
@@ -93,7 +93,7 @@ open SpreadCodedMatrixAlgebra
 open SpreadCodedPAdicIntegrality
   (qIntegral matIntegral subst_qIntegral subst_matIntegral)
 open SpreadCodedShellBounds
-  (natVal diagSplit_self_adjoint diagSplit_mul_inv coded_gram_inv_definite
+  (isIntCell_represents_native natVal diagSplit_self_adjoint diagSplit_mul_inv coded_gram_inv_definite
    coded_isometry_entry_bound_of_gram_inv tower_lattice_inverse_pair_exact
    tower_lattice_isometry_bound)
 open SpreadCodedSplitNeighborDeterminant
@@ -146,11 +146,6 @@ private theorem adjoint_adjoint_canonical {X M N : PTm n}
   ipra_enter [hi, hj] with [hX] using [subst_adjoint, subst_canonicalCells]
   exact (double_adjoint_at _ _ _ _ _ hi hj).eqTrans (recode_eq _ (canonical_at hX hi hj))
 
-private theorem isIntCell_represents_native {q : PTm n}
-    (hq : Γ ⊢[PRAAx] isIntCell q) :
-    Γ ⊢[PRAAx] represents q (native (numeratorOf (fstT q))) one :=
-  represents_congr hq.andE₂.eqSymm (equal_refl _) hq.andE₁ (embed_represents (fstT q))
-
 private theorem isIntCell_scalarDet {A m : PTm n}
     (hA : Γ ⊢[PRAAx] integerCells A m) :
     Γ ⊢[PRAAx] isIntCell (scalarDet A m) :=
@@ -180,53 +175,14 @@ private theorem isIntCell_mul_eq_naturalPoint {q r m : PTm n}
   exact ((Foundations.GapDecision.zabs_mul a b).eqSymm.eqTrans
     (zabs_congr (ZT.toZ_eq hZ))).eqTrans (zabs_ofNat m)
 
-private theorem isIntCell_sq {q : PTm n} (hq : Γ ⊢[PRAAx] isIntCell q) :
-    Γ ⊢[PRAAx] qmul q q ≐
-      naturalPoint (zabs (numeratorOf (fstT q)) * zabs (numeratorOf (fstT q))) := by
-  let a := numeratorOf (fstT q)
-  have hSqZ : Γ ⊢[PRAAx] ZT.eq (a * a) (ZT.ofNat (zabs a * zabs a)) := by
-    refine .orE (le_total a.neg a.pos) ?_ ?_
-    · have hp := eq_add_of_le (Prf.hyp0 : (le a.neg a.pos :: Γ) ⊢[PRAAx] le a.neg a.pos)
-      have hz : (le a.neg a.pos :: Γ) ⊢[PRAAx] zabs a ≐ monus a.pos a.neg :=
-        (congrAdd (.eqRefl _) (Prf.hyp0 : _ ⊢[PRAAx] monus a.neg a.pos ≐ zero)).eqTrans (add_zero _)
-      apply ZT.derive
-      have e1 := natEq hp
-      have e2 := natEq hz
-      simp only [Q.mk_add, map_add] at e1
-      simp only [ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_mul, map_mul]
-      dsimp only [ZT.toZ]
-      rw [e2, e1]
-      ring
-    · have hn := eq_add_of_le (Prf.hyp0 : (le a.pos a.neg :: Γ) ⊢[PRAAx] le a.pos a.neg)
-      have hz : (le a.pos a.neg :: Γ) ⊢[PRAAx] zabs a ≐ monus a.neg a.pos :=
-        (congrAdd (Prf.hyp0 : _ ⊢[PRAAx] monus a.pos a.neg ≐ zero) (.eqRefl _)).eqTrans (zero_add _)
-      apply ZT.derive
-      have e1 := natEq hn
-      have e2 := natEq hz
-      simp only [Q.mk_add, map_add] at e1
-      simp only [ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_mul, map_mul]
-      dsimp only [ZT.toZ]
-      rw [e2, e1]
-      ring
-  have hProd := qmul_represents q q (native a) (native a) one one
-    (le_refl one) (le_refl one) (isIntCell_represents_native hq) (isIntCell_represents_native hq)
-  have hValEq : Γ ⊢[PRAAx] equal (mul (native a) (native a)) (scale (zabs a * zabs a) oneCode) := by
-    apply equal_of_values
-    · have ea := ZT.toZ_eq hSqZ
-      simp only [ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_mul, map_mul] at ea
-      simp only [re_mul, re_scale, re_one, native, eval_re_code, eval_im_code,
-        ZT.toZ_ofNat, Q.mk_mul, Q.mk_zero, map_mul, map_zero]
-      linear_combination ea
-    · simp only [im_mul, im_scale, im_one, native, eval_re_code, eval_im_code,
-        ZT.toZ_ofNat, Q.mk_zero, map_zero]
-      ring
-  exact canonical_unique (qmul q q) (naturalPoint (zabs a * zabs a)) (scale (zabs a * zabs a) oneCode)
-    one (qmul_canonical q q) (ofGaussian_canonical _ _ (le_refl one)) (le_refl one)
-    (represents_congr (.eqRefl _) hValEq (one_mul one) hProd) (natural_point_represents _)
-
 theorem isIntCell_point {q : PTm n} (hq : Γ ⊢[PRAAx] isIntCell q) :
     Γ ⊢[PRAAx] point q ≐ q :=
   (point_congr hq.andE₂).eqTrans ((point_embed (fstT q)).eqTrans hq.andE₂.eqSymm)
+
+private theorem isIntCell_sq {q : PTm n} (hq : Γ ⊢[PRAAx] isIntCell q) :
+    Γ ⊢[PRAAx] qmul q q ≐
+      naturalPoint (zabs (numeratorOf (fstT q)) * zabs (numeratorOf (fstT q))) :=
+  GaussianSquareReading.square_natural (isIntCell_point hq) (isIntCell_represents_native hq)
 
 theorem integerCells_adjoint {A m : PTm n} (hA : Γ ⊢[PRAAx] integerCells A m) :
     Γ ⊢[PRAAx] integerCells (adjoint A m m) m := by
