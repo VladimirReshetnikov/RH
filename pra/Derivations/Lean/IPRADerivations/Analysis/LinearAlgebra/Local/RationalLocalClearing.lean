@@ -43,7 +43,7 @@ open RationalMatrixAlgebra (isLt condVal condVal_one condVal_zero subst_isLt sub
   cell_congr matEq matEq_symm matEq_trans matMul matMul_congr_left matMul_congr_right matMul_assoc
   matMul_id_left matMul_id_right matMul_cell_single matMul_cell_zero matMul_diag_left
   matMul_diag_right subst_matMul wellFormedRect_at wellFormedRect_matMul integralRect
-  integralRectRow integralRect_intro integralRect_at integralRect_congr_matEq integralRect_matMul
+  integralRectRow integralRect_at integralRect_congr_matEq integralRect_matMul
   integralRect_diagMat integralMatrix_of_integralRect integral_congr integral_zero
   integral_of_rationalEq subst_integralRect diagMat subst_diagMat diagMat_diag diagMat_off
   identityMat unimodular_det_unit determinant_congr_matEq determinant_matMul
@@ -741,6 +741,63 @@ theorem rowClearMat_clears (p A M N : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
   have hRHSInt := integralRect_matMul p (matMul W S M M N) Rinv M N N hp hWSInt hRinvInt
   exact integralRect_congr_matEq p _ _ M N hp (wellFormedRect_matMul _ _ _ _ _) heq hRHSInt
 
+-- Only indices in the common diagonal require the product hypothesis.
+private theorem integral_clearDiagInv_entry (p A M N K i x : PTm n)
+    (hp : Γ ⊢[PRAAx] prime p) (hi : Γ ⊢[PRAAx] lt i K) (hx : Γ ⊢[PRAAx] integral p x)
+    (hprod : lt i (minNat M N) :: Γ ⊢[PRAAx] integral p
+      (multiply (cell (ratSmithS p A M N) i i) x)) :
+    Γ ⊢[PRAAx] integral p (multiply (entry (diagInvVec (clearDiagMat p A M N K) K) i) x) := by
+  have hd := (diagInvVec_at (clearDiagMat p A M N K) K i hi).eqTrans (reciprocal_congr
+    ((diagMat_diag K (clearDiagVec p A M N K) i i hi hi (.eqRefl _)).eqTrans
+      (clearDiagVec_at p A M N K i hi)))
+  ipra_cases (lt_or_le i (minNat M N)) as h with [hp, hx, hd]
+  · have e := hd.eqTrans (reciprocal_congr
+      (ratio_congr (.eqRefl p) (smithClearExpAt_lt h) (.eqRefl _)))
+    exact integral_congr (.eqRefl p) (multiply_congr e.eqSymm (.eqRefl x))
+      (integral_recip_clearExp_mul _ _ _ hp hx hprod)
+  · have e := hd.eqTrans (reciprocal_congr
+      (ratio_congr (.eqRefl p) (smithClearExpAt_ge h) (.eqRefl _)))
+    exact integral_multiply _ _ _ hp
+      (integral_congr (.eqRefl p) e.eqSymm (integral_recip_ratio_zero_zero p hp)) hx
+
+private theorem integral_clearDiagInv_left (p A M N X K : PTm n)
+    (hp : Γ ⊢[PRAAx] prime p) (hX : Γ ⊢[PRAAx] integralRect p X N K)
+    (hSX : Γ ⊢[PRAAx] integralRect p (matMul (ratSmithS p A M N) X M N K) M K) :
+    Γ ⊢[PRAAx] integralRect p (matMul (clearDiagInvMat p A M N N) X N N K) N K := by
+  unfold integralRect integralRectRow
+  ipra_enter [hi, hj] with [hp, hX, hSX] using [AnalyticNumberTheory.Fermat.subst_prime,
+    subst_integral, subst_cell, subst_matMul, subst_clearDiagInvMat, subst_integralRect, subst_ratSmithS]
+  ipra_scope [i, j] _ Δ shifting [p, A, M, N, X, K]
+  refine integral_of_rationalEq hp (wellFormedRect_at (wellFormedRect_matMul _ _ _ _ _) hi hj)
+    (matMul_diag_left (diagInvVec (clearDiagMat p' A' M' N' N') N') X' N' K' i j hi hj)
+    (integral_clearDiagInv_entry p' A' M' N' N' i _ hp hi (integralRect_at hX hi hj) ?_)
+  have hiM := lt_of_lt_of_le (Prf.hyp0 : lt i (minNat M' N') :: Δ ⊢[PRAAx] _)
+    (minNat_le_left M' N')
+  exact integral_of_rationalEq hp.wk (multiply_guard _ _)
+    (rationalEq_symm (matMul_rectDiag_left_lt _ _ _ _ _ _ _
+      (isRectDiagMat_ratSmithS p' A' M' N' hp.wk) hiM hi.wk hj.wk))
+    (integralRect_at hSX.wk hiM hj.wk)
+
+private theorem integral_clearDiagInv_right (p A M N Y P : PTm n)
+    (hp : Γ ⊢[PRAAx] prime p) (hY : Γ ⊢[PRAAx] integralRect p Y P M)
+    (hYS : Γ ⊢[PRAAx] integralRect p (matMul Y (ratSmithS p A M N) P M N) P N) :
+    Γ ⊢[PRAAx] integralRect p (matMul Y (clearDiagInvMat p A M N M) P M M) P M := by
+  unfold integralRect integralRectRow
+  ipra_enter [hi, hj] with [hp, hY, hYS] using [AnalyticNumberTheory.Fermat.subst_prime,
+    subst_integral, subst_cell, subst_matMul, subst_clearDiagInvMat, subst_integralRect, subst_ratSmithS]
+  ipra_scope [i, j] _ Δ shifting [p, A, M, N, Y, P]
+  refine integral_of_rationalEq hp (wellFormedRect_at (wellFormedRect_matMul _ _ _ _ _) hi hj)
+    (matMul_diag_right Y' (diagInvVec (clearDiagMat p' A' M' N' M') M') P' M' i j hi hj)
+    (integral_congr (.eqRefl _) (multiply_commutative _ _)
+      (integral_clearDiagInv_entry p' A' M' N' M' j _ hp hj (integralRect_at hY hi hj) ?_))
+  have hjN := lt_of_lt_of_le (Prf.hyp0 : lt j (minNat M' N') :: Δ ⊢[PRAAx] _)
+    (minNat_le_right M' N')
+  refine integral_congr (.eqRefl _) (multiply_commutative _ _) ?_
+  exact integral_of_rationalEq hp.wk (multiply_guard _ _)
+    (rationalEq_symm (matMul_rectDiag_right_lt _ _ _ _ _ _ _
+      (isRectDiagMat_ratSmithS p' A' M' N' hp.wk) hi.wk hjN hj.wk))
+    (integralRect_at hYS.wk hi.wk hjN)
+
 theorem colClearMat_universal_factor (p A U M N K : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hU : Γ ⊢[PRAAx] integralRect p U N K)
     (hAU : Γ ⊢[PRAAx] integralRect p (matMul A U M N K) M K) :
@@ -774,67 +831,7 @@ theorem colClearMat_universal_factor (p A U M N K : PTm n) (hp : Γ ⊢[PRAAx] p
     integralRect_congr_matEq p (matMul S X M N K) (matMul L (matMul A U M N K) M M K) M K
       hp (wellFormedRect_matMul _ _ _ _ _) hSXeq
       (integralRect_matMul p L (matMul A U M N K) M M K hp hLInt hAU)
-  have hQInt : Γ ⊢[PRAAx] integralRect p Q N K := by
-    refine integralRect_intro p Q N K ?_
-    let p₂ := Syn.shift (Syn.shift p)
-    let A₂ := Syn.shift (Syn.shift A)
-    let M₂ := Syn.shift (Syn.shift M)
-    let N₂ := Syn.shift (Syn.shift N)
-    let K₂ := Syn.shift (Syn.shift K)
-    let U₂ := Syn.shift (Syn.shift U)
-    let S₂ := ratSmithS p₂ A₂ M₂ N₂
-    let W₂ := clearDiagMat p₂ A₂ M₂ N₂ N₂
-    let X₂ := matMul (ratSmithRinv p₂ A₂ M₂ N₂) U₂ N₂ N₂ K₂
-    let Δ := lt (var 0) K₂ :: lt (var 1) N₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-    have hp₂ : Δ ⊢[PRAAx] prime p₂ := by
-      simpa only [Δ, p₂, Fm.shift, List.map_map, Function.comp_apply,
-        AnalyticNumberTheory.Fermat.subst_prime, Syn.shift] using hp.shift.shift.wk.wk
-    have hX₂ : Δ ⊢[PRAAx] integralRect p₂ X₂ N₂ K₂ := by
-      simpa only [Δ, p₂, A₂, M₂, N₂, K₂, U₂, X₂, X, Rinv, Fm.shift, List.map_map, Function.comp_apply,
-        subst_integralRect, subst_matMul, subst_ratSmithRinv, Syn.shift] using hXInt.shift.shift.wk.wk
-    have hSX₂ : Δ ⊢[PRAAx] integralRect p₂ (matMul S₂ X₂ M₂ N₂ K₂) M₂ K₂ := by
-      simpa only [Δ, p₂, A₂, M₂, N₂, K₂, U₂, S₂, X₂, S, X, Rinv, Fm.shift, List.map_map, Function.comp_apply,
-        subst_integralRect, subst_matMul, subst_ratSmithS, subst_ratSmithRinv, Syn.shift] using
-        hSXInt.shift.shift.wk.wk
-    have hmul : Δ ⊢[PRAAx] _ := matMul_diag_left (diagInvVec W₂ N₂) X₂ N₂ K₂
-      (var 1) (var 0) Prf.hyp1 Prf.hyp0
-    have hwf : Δ ⊢[PRAAx] RationalNormalForm.wellFormed
-        (cell (matMul (clearDiagInvMat p₂ A₂ M₂ N₂ N₂) X₂ N₂ N₂ K₂) (var 1) (var 0)) :=
-      wellFormedRect_at (wellFormedRect_matMul _ _ _ _ _) Prf.hyp1 Prf.hyp0
-    have hdv : Δ ⊢[PRAAx] entry (diagInvVec W₂ N₂) (var 1) ≐
-        reciprocal (ratio p₂ (smithClearExpAt p₂ A₂ M₂ N₂ (var 1)) zero) :=
-      (diagInvVec_at W₂ N₂ (var 1) Prf.hyp1).eqTrans (reciprocal_congr
-        ((diagMat_diag N₂ (clearDiagVec p₂ A₂ M₂ N₂ N₂) (var 1) (var 1) Prf.hyp1 Prf.hyp1 (.eqRefl _)).eqTrans
-          (clearDiagVec_at p₂ A₂ M₂ N₂ N₂ (var 1) Prf.hyp1)))
-    have hXcell := integralRect_at hX₂ Prf.hyp1 Prf.hyp0
-    have hintCell : Δ ⊢[PRAAx] integral p₂
-        (cell (matMul (clearDiagInvMat p₂ A₂ M₂ N₂ N₂) X₂ N₂ N₂ K₂) (var 1) (var 0)) := by
-      refine .orE (lt_or_le (var 1) (minNat M₂ N₂)) ?_ ?_
-      · let Δlt := lt (var 1) (minNat M₂ N₂) :: Δ
-        have h1M : Δlt ⊢[PRAAx] lt (var 1) M₂ :=
-          lt_of_lt_of_le Prf.hyp0 (minNat_le_left M₂ N₂)
-        have h1N : Δlt ⊢[PRAAx] lt (var 1) N₂ := Prf.hyp1.wk
-        have hSXcell := integralRect_at hSX₂.wk h1M Prf.hyp0.wk
-        have hSXeqCell := matMul_rectDiag_left_lt S₂ X₂ M₂ N₂ K₂ (var 1) (var 0)
-          (isRectDiagMat_ratSmithS p₂ A₂ M₂ N₂ hp₂.wk) h1M h1N Prf.hyp0.wk
-        have hMulInt := integral_of_rationalEq hp₂.wk
-          (multiply_guard (cell S₂ (var 1) (var 1)) (cell X₂ (var 1) (var 0)))
-          (RationalDivision.rationalEq_symm hSXeqCell) hSXcell
-        have hClearInt := integral_recip_clearExp_mul p₂ (cell S₂ (var 1) (var 1))
-          (cell X₂ (var 1) (var 0)) hp₂.wk hXcell.wk hMulInt
-        have hr : Δlt ⊢[PRAAx] entry (diagInvVec W₂ N₂) (var 1) ≐
-            reciprocal (ratio p₂ (clearExp p₂ (cell S₂ (var 1) (var 1))) zero) :=
-          hdv.wk.eqTrans (reciprocal_congr (ratio_congr (.eqRefl _) (smithClearExpAt_lt Prf.hyp0) (.eqRefl _)))
-        have hProdInt := integral_congr (.eqRefl p₂) (multiply_congr hr (.eqRefl _)).eqSymm hClearInt
-        exact integral_of_rationalEq hp₂.wk hwf.wk hmul.wk hProdInt
-      · let Δge := le (minNat M₂ N₂) (var 1) :: Δ
-        have hr : Δge ⊢[PRAAx] entry (diagInvVec W₂ N₂) (var 1) ≐ reciprocal (ratio p₂ zero zero) :=
-          hdv.wk.eqTrans (reciprocal_congr (ratio_congr (.eqRefl _) (smithClearExpAt_ge Prf.hyp0) (.eqRefl _)))
-        have hRecInt := integral_congr (.eqRefl p₂) hr.eqSymm (integral_recip_ratio_zero_zero p₂ hp₂.wk)
-        have hProdInt := integral_multiply p₂ _ _ hp₂.wk hRecInt hXcell.wk
-        exact integral_of_rationalEq hp₂.wk hwf.wk hmul.wk hProdInt
-    simpa only [Δ, p₂, A₂, M₂, N₂, K₂, U₂, W₂, X₂, Q, Winv, X, Rinv, Syn.shift, subst_matMul,
-      subst_clearDiagInvMat, subst_ratSmithRinv] using hintCell
+  have hQInt := integral_clearDiagInv_left p A M N X K hp hXInt hSXInt
   have hUeq : Γ ⊢[PRAAx] matEq U (matMul (colClearMat p A M N) Q N N K) N K := by
     have t1 : Γ ⊢[PRAAx] _ := matEq_symm (matMul_id_left U N K)
     have t2 : Γ ⊢[PRAAx] _ := matMul_congr_left U N N K (matEq_symm hRR)
@@ -896,67 +893,7 @@ theorem rowClearMat_universal_factor (p A K P M N : PTm n) (hp : Γ ⊢[PRAAx] p
     integralRect_congr_matEq p (matMul Y S P M N) (matMul (matMul K A P M N) R P N N) P N
       hp (wellFormedRect_matMul _ _ _ _ _) hYSeq
       (integralRect_matMul p (matMul K A P M N) R P N N hp hKA hRInt)
-  have hQInt : Γ ⊢[PRAAx] integralRect p Q P M := by
-    refine integralRect_intro p Q P M ?_
-    let p₂ := Syn.shift (Syn.shift p)
-    let A₂ := Syn.shift (Syn.shift A)
-    let K₂ := Syn.shift (Syn.shift K)
-    let P₂ := Syn.shift (Syn.shift P)
-    let M₂ := Syn.shift (Syn.shift M)
-    let N₂ := Syn.shift (Syn.shift N)
-    let S₂ := ratSmithS p₂ A₂ M₂ N₂
-    let W₂ := clearDiagMat p₂ A₂ M₂ N₂ M₂
-    let Y₂ := matMul K₂ (ratSmithLinv p₂ A₂ M₂ N₂) P₂ M₂ M₂
-    let Δ := lt (var 0) M₂ :: lt (var 1) P₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-    have hp₂ : Δ ⊢[PRAAx] prime p₂ := by
-      simpa only [Δ, p₂, Fm.shift, List.map_map, Function.comp_apply,
-        AnalyticNumberTheory.Fermat.subst_prime, Syn.shift] using hp.shift.shift.wk.wk
-    have hY₂ : Δ ⊢[PRAAx] integralRect p₂ Y₂ P₂ M₂ := by
-      simpa only [Δ, p₂, A₂, K₂, P₂, M₂, N₂, Y₂, Y, Linv, Fm.shift, List.map_map, Function.comp_apply,
-        subst_integralRect, subst_matMul, subst_ratSmithLinv, Syn.shift] using hYInt.shift.shift.wk.wk
-    have hYS₂ : Δ ⊢[PRAAx] integralRect p₂ (matMul Y₂ S₂ P₂ M₂ N₂) P₂ N₂ := by
-      simpa only [Δ, p₂, A₂, K₂, P₂, M₂, N₂, S₂, Y₂, S, Y, Linv, Fm.shift, List.map_map, Function.comp_apply,
-        subst_integralRect, subst_matMul, subst_ratSmithS, subst_ratSmithLinv, Syn.shift] using
-        hYSInt.shift.shift.wk.wk
-    have hmul : Δ ⊢[PRAAx] _ := matMul_diag_right Y₂ (diagInvVec W₂ M₂) P₂ M₂
-      (var 1) (var 0) Prf.hyp1 Prf.hyp0
-    have hwf : Δ ⊢[PRAAx] RationalNormalForm.wellFormed
-        (cell (matMul Y₂ (clearDiagInvMat p₂ A₂ M₂ N₂ M₂) P₂ M₂ M₂) (var 1) (var 0)) :=
-      wellFormedRect_at (wellFormedRect_matMul _ _ _ _ _) Prf.hyp1 Prf.hyp0
-    have hdv : Δ ⊢[PRAAx] entry (diagInvVec W₂ M₂) (var 0) ≐
-        reciprocal (ratio p₂ (smithClearExpAt p₂ A₂ M₂ N₂ (var 0)) zero) :=
-      (diagInvVec_at W₂ M₂ (var 0) Prf.hyp0).eqTrans (reciprocal_congr
-        ((diagMat_diag M₂ (clearDiagVec p₂ A₂ M₂ N₂ M₂) (var 0) (var 0) Prf.hyp0 Prf.hyp0 (.eqRefl _)).eqTrans
-          (clearDiagVec_at p₂ A₂ M₂ N₂ M₂ (var 0) Prf.hyp0)))
-    have hYcell := integralRect_at hY₂ Prf.hyp1 Prf.hyp0
-    have hintCell : Δ ⊢[PRAAx] integral p₂
-        (cell (matMul Y₂ (clearDiagInvMat p₂ A₂ M₂ N₂ M₂) P₂ M₂ M₂) (var 1) (var 0)) := by
-      refine .orE (lt_or_le (var 0) (minNat M₂ N₂)) ?_ ?_
-      · let Δlt := lt (var 0) (minNat M₂ N₂) :: Δ
-        have h0M : Δlt ⊢[PRAAx] lt (var 0) M₂ := Prf.hyp0.wk
-        have h0N : Δlt ⊢[PRAAx] lt (var 0) N₂ :=
-          lt_of_lt_of_le Prf.hyp0 (minNat_le_right M₂ N₂)
-        have hYScell := integralRect_at hYS₂.wk Prf.hyp1.wk h0N
-        have hYSeqCell := matMul_rectDiag_right_lt Y₂ S₂ P₂ M₂ N₂ (var 1) (var 0)
-          (isRectDiagMat_ratSmithS p₂ A₂ M₂ N₂ hp₂.wk) Prf.hyp1.wk h0N h0M
-        have hMulInt := integral_of_rationalEq hp₂.wk
-          (multiply_guard (cell Y₂ (var 1) (var 0)) (cell S₂ (var 0) (var 0)))
-          (RationalDivision.rationalEq_symm hYSeqCell) hYScell
-        have hClearInt := integral_mul_recip_clearExp p₂ (cell Y₂ (var 1) (var 0))
-          (cell S₂ (var 0) (var 0)) hp₂.wk hYcell.wk hMulInt
-        have hr : Δlt ⊢[PRAAx] entry (diagInvVec W₂ M₂) (var 0) ≐
-            reciprocal (ratio p₂ (clearExp p₂ (cell S₂ (var 0) (var 0))) zero) :=
-          hdv.wk.eqTrans (reciprocal_congr (ratio_congr (.eqRefl _) (smithClearExpAt_lt Prf.hyp0) (.eqRefl _)))
-        have hProdInt := integral_congr (.eqRefl p₂) (multiply_congr (.eqRefl _) hr).eqSymm hClearInt
-        exact integral_of_rationalEq hp₂.wk hwf.wk hmul.wk hProdInt
-      · let Δge := le (minNat M₂ N₂) (var 0) :: Δ
-        have hr : Δge ⊢[PRAAx] entry (diagInvVec W₂ M₂) (var 0) ≐ reciprocal (ratio p₂ zero zero) :=
-          hdv.wk.eqTrans (reciprocal_congr (ratio_congr (.eqRefl _) (smithClearExpAt_ge Prf.hyp0) (.eqRefl _)))
-        have hRecInt := integral_congr (.eqRefl p₂) hr.eqSymm (integral_recip_ratio_zero_zero p₂ hp₂.wk)
-        have hProdInt := integral_multiply p₂ _ _ hp₂.wk hYcell.wk hRecInt
-        exact integral_of_rationalEq hp₂.wk hwf.wk hmul.wk hProdInt
-    simpa only [Δ, p₂, A₂, K₂, P₂, M₂, N₂, W₂, Y₂, Q, Winv, Y, Linv, Syn.shift, subst_matMul,
-      subst_clearDiagInvMat, subst_ratSmithLinv] using hintCell
+  have hQInt := integral_clearDiagInv_right p A M N Y P hp hYInt hYSInt
   have hKeq : Γ ⊢[PRAAx] matEq K (matMul Q (rowClearMat p A M N) P M M) P M := by
     have hLinvL := (rat_local_smith_unimodular_left p A M N hp).andE₂.andE₂.andE₂
     have s1 : Γ ⊢[PRAAx] _ := matEq_symm (matMul_id_right K P M)
