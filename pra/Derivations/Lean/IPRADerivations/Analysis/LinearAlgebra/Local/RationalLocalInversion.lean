@@ -1,3 +1,4 @@
+import IPRADerivations.Core.IntegerBounds
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalSmith
 
 /-!
@@ -408,10 +409,6 @@ theorem matMul_diag_diagInv_left (S m : PTm n)
       (rationalEq_trans hm0 (rationalEq_of_eq ((multiply_zero_right _).eqTrans hid.eqSymm)))
     simpa only [Δn, Δ, S₂, m₂, Syn.shift, subst_matMul, diagInvMat, subst_diagMat, subst_diagInvVec, subst_identityMat] using hres
 
-private theorem subst_zle {l : ℕ} (σ : Fin n → PTm l) (u v : ZT n) :
-    (zle u v).subst σ = zle (u.subst σ) (v.subst σ) := by
-  simp only [zle, subst_le, PTm.subst_add, ZT.subst]
-
 theorem integralRect_diagInvMat (p S m : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hunit : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift m) ⟶
       nonzero (cell (Syn.shift S) (var 0) (var 0)) ⋏
@@ -429,7 +426,7 @@ theorem integralRect_diagInvMat (p S m : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     have h1 : Δ ⊢[PRAAx] lt (var 0) m₁ ⟶ nonzero (cell S₁ (var 0) (var 0)) ⋏
         zle (value p₁ (cell S₁ (var 0) (var 0))) (ZT.ofNat zero) := by
       simpa only [Δ, p₁, S₁, m₁, Fm.shift, Fm.subst_all, Fm.subst_imp, Fm.subst_and,
-        subst_lt, subst_nonzero, subst_zle, subst_value, subst_cell, ZT.subst_ofNat,
+        subst_lt, subst_nonzero, ZT.subst_zle, subst_value, subst_cell, ZT.subst_ofNat,
         ConciseIPRA.PTm.subst_zero, Syn.subst_var, Syn.up_zero,
         RationalMatrixAlgebra.subst_up_shift, subst_succ_eq_shift, Syn.inst_zero,
         Syn.subst_inst_shift] using (hunit.shift.wk : Δ ⊢[PRAAx] _).allE (var 0)

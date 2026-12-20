@@ -56,7 +56,7 @@ open RationalBlockMatrices (extendDiag1 subst_extendDiag1 extendDiag1_zero_zero
   determinant_extendDiag1 blockDiagMat subst_blockDiagMat
   blockDiagMat_tl blockDiagMat_tr blockDiagMat_bl blockDiagMat_br determinant_blockDiag)
 open RationalPrimeSumFloor (atLeast subst_atLeast)
-open RationalPrimeValuation (nonzero subst_nonzero value subst_value congr_value value_multiply)
+open RationalPrimeValuation (value_eq_congr nonzero subst_nonzero value subst_value congr_value value_multiply)
 open RationalPrimeValuationOrder (not_nonzero_of_rationalEq_zero nonzero_of_rationalEq value_one)
 open RationalScalarDeterminantGaussianEmbedding (product determinant subst_product subst_determinant
   product_zero product_succ empty_determinant)
@@ -503,22 +503,6 @@ def diagValSum (p A m : PTm n) : ZT n := diagValBody.sum m (pairT p A)
 @[simp] theorem subst_diagValSum {l : ℕ} (σ : Fin n → PTm l) (p A m : PTm n) :
     (diagValSum p A m).subst σ = diagValSum (Syn.subst σ p) (Syn.subst σ A) (Syn.subst σ m) := by
   simp only [diagValSum, ZB.sum, ZT.subst, subst_ap2, subst_pairT]
-
-private theorem value_eq_congr {p p' x x' : PTm n} (hp : Γ ⊢[PRAAx] p ≐ p')
-    (hx : Γ ⊢[PRAAx] x ≐ x') :
-    Γ ⊢[PRAAx] ZT.eq (value p x) (value p' x') := by
-  have hpos : Γ ⊢[PRAAx] (value p x).pos ≐ (value p' x').pos := by
-    ipra_congr ((value (var 0) (var 1)).pos : PTm 2) with [hp, hx]
-      using [subst_numeratorOf, Foundations.GapDecision.subst_zabs,
-        AnalyticNumberTheory.FactorVector.subst_val]
-  have hneg : Γ ⊢[PRAAx] (value p x).neg ≐ (value p' x').neg := by
-    ipra_congr ((value (var 0) (var 1)).neg : PTm 2) with [hp, hx]
-      using [subst_denominatorOf, AnalyticNumberTheory.FactorVector.subst_val]
-  apply ZT.derive
-  have epos := natEq hpos
-  have eneg := natEq hneg
-  simp only [ZT.toZ]
-  linear_combination epos - eneg
 
 private theorem diagValBody_at (p A k : PTm n) :
     ZT.toZ Γ (diagValBody.val k (pairT p A)) = ZT.toZ Γ (value p (cell A k k)) := by

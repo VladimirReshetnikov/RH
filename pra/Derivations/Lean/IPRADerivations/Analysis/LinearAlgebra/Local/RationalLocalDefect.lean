@@ -1,3 +1,4 @@
+import IPRADerivations.Core.IntegerBounds
 import IPRADerivations.Core.OffsetOrder
 import IPRADerivations.Core.LogicTactics
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalBlockTriangular
@@ -147,13 +148,6 @@ theorem subMat_congr_args {A A' r0 r0' c0 c0' M M' N N' : PTm n}
     Γ ⊢[PRAAx] subMat A r0 c0 M N ≐ subMat A' r0' c0' M' N' := by
   ipra_congr (subMat (var 0) (var 1) (var 2) (var 3) (var 4) : PTm 5)
     with [hA, hr, hc, hM, hN] using [subst_subMat]
-
-private theorem subst_zle {l : ℕ} (σ : Fin n → PTm l) (u v : ZT n) :
-    (zle u v).subst σ = zle (u.subst σ) (v.subst σ) := by
-  simp only [zle, subst_le, PTm.subst_add, ZT.subst]
-
-private theorem subst_zt_mk {l : ℕ} (σ : Fin n → PTm l) (a b : PTm n) :
-    (⟨a, b⟩ : ZT n).subst σ = ⟨Syn.subst σ a, Syn.subst σ b⟩ := rfl
 
 private theorem matEq_subMat_zero_id (A M N : PTm n) :
     Γ ⊢[PRAAx] matEq (subMat A zero zero M N) A M N := by
@@ -1481,14 +1475,14 @@ theorem scaled_rowBasis_inv_integral_of_ge_diag (p A M u : PTm n) (k : ZT n)
               zle (value (Syn.shift p₂) (cell (Syn.shift S₂) (var 0) (var 0)))
                 ⟨Syn.shift k₂.pos, Syn.shift k₂.neg⟩) := by
             simpa only [Δe, Δ, p₂, A₂, M₂, u₂, S₂, k₂, Fm.shift, List.map_cons, List.map_map,
-              Function.comp_apply, Fm.subst_all, Fm.subst_imp, subst_lt, subst_zle,
-              subst_value, subst_cell, subst_ratSmithS, subst_zt_mk, Syn.subst_var,
+              Function.comp_apply, Fm.subst_all, Fm.subst_imp, subst_lt, ZT.subst_zle,
+              subst_value, subst_cell, subst_ratSmithS, ZT.subst_mk, Syn.subst_var,
               Syn.up_zero, RationalMatrixAlgebra.subst_up_shift, subst_succ_eq_shift] using
               hge.shift.shift.wk.wk.wk
           have hInst : Δe ⊢[PRAAx] lt (var 1) u₂ ⟶
               zle (value p₂ (cell S₂ (var 1) (var 1))) k₂ := by
-            simpa only [Fm.subst_imp, subst_lt, subst_zle, subst_value, subst_cell,
-              subst_zt_mk, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using hgeSh.allE (var 1)
+            simpa only [Fm.subst_imp, subst_lt, ZT.subst_zle, subst_value, subst_cell,
+              ZT.subst_mk, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using hgeSh.allE (var 1)
           exact Prf.impE hInst Prf.hyp1.wk
         have hintDiv := integral_scale_pos_of_ge hp' hnz hge₂
         have hdiag : Δe ⊢[PRAAx] cell (diagInvMat Stop₂ u₂) (var 1) (var 0) ≐
@@ -1557,7 +1551,7 @@ theorem optCarryGain_stabilizes_at_exp (p A M u : PTm n) (k : ZT n)
     simpa only [Δ, p₁, A₁, M₁, u₁, Fm.shift, subst_hasFullColRank, Syn.shift] using hrank.shift.wk
   have hk₁ : Δ ⊢[PRAAx] zle (stabilizeExp p₁ A₁ M₁ u₁) k₁ := by
     have h0 : Δ ⊢[PRAAx] (zle (stabilizeExp p A M u) k).subst (fun i => var i.succ) := hk.shift.wk
-    rw [subst_zle, subst_stabilizeExp] at h0
+    rw [ZT.subst_zle, subst_stabilizeExp] at h0
     exact h0
   refine .orE (zero_or_succ u₁) ?_ ?_
   · exact lt_irrefl zero _ (lt_of_le_of_lt (zero_le (var 0))

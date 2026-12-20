@@ -1,3 +1,5 @@
+import IPRADerivations.Core.OffsetOrder
+import IPRADerivations.Core.IntegerBounds
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalTiltingDescent
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalDeterminantValuation
 
@@ -72,7 +74,7 @@ open RationalPrimeValuation (nonzero subst_nonzero value subst_value congr_value
 open RationalPrimeValuationOrder (nonzero_of_rationalEq value_one value_reciprocal atLeast_mono
   atLeast_zero_of_integral atLeast_multiply zle_refl zle_trans zle_congr zle_add zle_neg
   zle_sub_add_iff zle_antisymm le_of_add_le_add_left)
-open RationalPrimeSumFloor (atLeast subst_atLeast)
+open RationalPrimeSumFloor (floor_of_equal atLeast subst_atLeast)
 open GaussianRationalFiberVandermonde (table subst_table table_lookup)
 open GaussianRationalHorner (qzero qmul canonical)
 open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_right)
@@ -156,30 +158,10 @@ private theorem subst_one {l : ℕ} (σ : Fin n → PTm l) :
     Syn.subst σ (one : PTm n) = one := by
   simp only [one, PTm.subst_succ, PTm.subst_zero]
 
-private theorem zle_ofNat_le {a b : PTm n} (h : Γ ⊢[PRAAx] le a b) :
-    Γ ⊢[PRAAx] zle (ZT.ofNat a) (ZT.ofNat b) :=
-  le_congr (add_zero a).eqSymm (add_zero b).eqSymm h
-
-private theorem le_of_zle_ofNat {a b : PTm n} (h : Γ ⊢[PRAAx] zle (ZT.ofNat a) (ZT.ofNat b)) :
-    Γ ⊢[PRAAx] le a b :=
-  le_congr (add_zero a) (add_zero b) h
-
-private theorem le_of_eq_ipra {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) : Γ ⊢[PRAAx] le a b :=
-  le_congr (.eqRefl a) h (le_refl a)
-
 private theorem matMul_congr_matEq {A₁ A₂ B₁ B₂ M K N : PTm n}
     (hA : Γ ⊢[PRAAx] matEq A₁ A₂ M K) (hB : Γ ⊢[PRAAx] matEq B₁ B₂ K N) :
     Γ ⊢[PRAAx] matEq (matMul A₁ B₁ M K N) (matMul A₂ B₂ M K N) M N :=
   matEq_trans (matMul_congr_left B₁ M K N hA) (matMul_congr_right A₂ M K N hB)
-
-private theorem atLeast_of_rationalEq {p x y : PTm n} {k : ZT n} (hp : Γ ⊢[PRAAx] prime p)
-    (heq : Γ ⊢[PRAAx] rationalEq x y) (hy : Γ ⊢[PRAAx] atLeast p k y) :
-    Γ ⊢[PRAAx] atLeast p k x := by
-  refine .impI ?_
-  let Δ := nonzero x :: Γ
-  have hc := congr_value p y x hp.wk Prf.hyp0 (rationalEq_symm heq.wk)
-  have hyv := Prf.impE hy.wk hc.andE₁
-  exact zle_congr (ZT.eq_refl k) hc.andE₂ hyv
 
 private def integralB {m : ℕ} (p x : PTm m) : BFm m :=
   .not (.eq (rem (denominatorOf x) p) zero)
@@ -306,7 +288,7 @@ theorem peDivRect_det_unimodular (p e A B r : PTm n) (hp : Γ ⊢[PRAAx] prime p
     exact zle_congr (ZT.eq_refl (ZT.ofNat one)) (ZT.eq_symm hEq) hz
   have hsInt : Γ ⊢[PRAAx] integral p s := by
     have hsAt0 : Γ ⊢[PRAAx] atLeast p (ZT.ofNat zero) s :=
-      atLeast_mono (zle_ofNat_le (zero_le one)) hsAt1
+      atLeast_mono (ZT.ofNat_le (zero_le one)) hsAt1
     exact integral_of_nonnegative p s hp (multiply_guard (pPow p e) (reciprocal d)) hsAt0
   have hE'Int : Γ ⊢[PRAAx] integralRect p E' r r :=
     integralRect_congr_matEq p E' (scaleMat s (matMul E Adj r r r) r r) r r hp
@@ -341,7 +323,7 @@ theorem peDivRect_det_unimodular (p e A B r : PTm n) (hp : Γ ⊢[PRAAx] prime p
         subst_scaleMat, Syn.shift] using hE'Eq.shift.shift.wk.wk
     have hScAt : Δ ⊢[PRAAx] _ := scaleMat_at s₂ M₂ r₂ r₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0
     have hCellEq := rationalEq_trans (matEq_at hE'₂Eq Prf.hyp1 Prf.hyp0) (rationalEq_of_eq hScAt)
-    exact atLeast_of_rationalEq hp₂ hCellEq hProdAt1
+    exact floor_of_equal _ _ _ _ hp₂ hCellEq hProdAt1
   have hQEqIdE' : Γ ⊢[PRAAx] matEq Qmat (matAdd (identityMat r) E' r r) r r := by
     have q1 : Γ ⊢[PRAAx] _ := matMul_congr_left Binv r r r (matEq_symm (matAdd_sub_right B A r r))
     have q2 : Γ ⊢[PRAAx] _ := matMul_add_left B D Binv r r r
@@ -400,7 +382,7 @@ theorem peDivRect_modLen_eq (p e A B r : PTm n) (hp : Γ ⊢[PRAAx] prime p)
   have hvB := natVal_eq_value p (determinant B r) hp hDetBInt hB.andE₂.andE₁
   have hzPrec : Γ ⊢[PRAAx] zle (value p (determinant B r) + ZT.ofNat one) (ZT.ofNat e) := by
     have h1 : Γ ⊢[PRAAx] zle (ZT.ofNat (succ (natVal p (determinant B r)))) (ZT.ofNat e) :=
-      zle_ofNat_le hprec
+      ZT.ofNat_le hprec
     refine zle_congr ?_ (ZT.eq_refl (ZT.ofNat e)) h1
     refine ZT.derive ?_
     have ev := ZT.toZ_eq hvB
@@ -687,7 +669,7 @@ theorem relLen_trans (p A B C r e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
   have hStep2 : Γ ⊢[PRAAx] le (relLen p A S_BC r e + modLen p S_BC r e)
       ((relLen p A B r e + relLen p B C r e) + modLen p C r e) :=
     le_congr (.eqRefl _) (add_assoc (relLen p A B r e) (relLen p B C r e) (modLen p C r e)).eqSymm
-      (add_le_add₂ hMono (le_of_eq_ipra eBC.eqSymm))
+      (add_le_add₂ hMono (Order.le_of_eq eBC.eqSymm))
   exact le_of_add_le_add_right (le_trans hStep1 hStep2)
 
 theorem relLen_inter_le (p A B₁ B₂ r e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
@@ -1211,7 +1193,7 @@ theorem relLen_le_of_mapsTo (p A T A' T' Φ r m e : PTm n) (hp : Γ ⊢[PRAAx] p
   have h1 := relLen_mono hp hA hA hT hK (subModLattice_refl hp hA.andE₁ hA.andE₂.andE₁) hBack
   have h2 := relLen_preimage_eq p A Φ T' r m e hp hA hT' hΦ
   have h3 := relLen_mono hp hI hA' hT' hT' hMaps (subModLattice_refl hp hT'.andE₁ hT'.andE₂.andE₁)
-  exact le_trans h1 (le_trans (le_of_eq_ipra h2) h3)
+  exact le_trans h1 (le_trans (Order.le_of_eq h2) h3)
 
 /-! ## Section 2: Exact Orthogonal / Pontryagin Duality over `ℤ_(p)/p^e` -/
 
@@ -1953,7 +1935,7 @@ private theorem natVal_zero_or_one_of_le_one {p x : PTm n} (hp : Γ ⊢[PRAAx] p
     Γ ⊢[PRAAx] (natVal p x ≐ zero) ⋎ (natVal p x ≐ one) := by
   have hnv := natVal_eq_value p x hp hxInt hxNz
   have hLeN : Γ ⊢[PRAAx] le (natVal p x) one :=
-    le_of_zle_ofNat (zle_congr (ZT.eq_symm hnv) (ZT.eq_refl (ZT.ofNat one)) hLe)
+    ZT.le_of_ofNat_le (zle_congr (ZT.eq_symm hnv) (ZT.eq_refl (ZT.ofNat one)) hLe)
   refine .orE (zero_or_succ (natVal p x)) (.orI₁ Prf.hyp0) ?_
   let Δ := (natVal p x ≐ succ (PTm.pred (natVal p x))) :: Γ
   have hkLe : Δ ⊢[PRAAx] le (succ (PTm.pred (natVal p x))) (succ zero) :=
@@ -2548,7 +2530,7 @@ theorem pTorsion_smith_witness_indep (p T B c r e : PTm n) (hp : Γ ⊢[PRAAx] p
     hSDiag₂ (zero_lt_succ zero) hPosLt hPosLt
   have hcEvS_at := matEq_at hcEqvS₂ (zero_lt_succ zero) hPosLt
   have hCE_at1 : Δ ⊢[PRAAx] atLeast p₂ (ZT.ofNat one) (cell (matMul c₂ E₂ one d₂ r₂) zero pos) :=
-    atLeast_of_rationalEq hp₂ (rationalEq_trans hcEvS_at hvS_diag) hProdAt1
+    floor_of_equal _ _ _ _ hp₂ (rationalEq_trans hcEvS_at hvS_diag) hProdAt1
   have hCE_c : Δ ⊢[PRAAx] rationalEq (cell (matMul c₂ E₂ one d₂ r₂) zero pos) (cell c₂ zero a) := by
     have hEmb := matMul_cell_embedding c₂ E₂ one d₂ r₂ zero pos (zero_lt_succ zero) hPosLt
     have hE_def₂ : E₂ = table pTorsionSelBody d₂ r₂ (pairT (pairT p₂ S₂) r₂) := by
@@ -2660,7 +2642,7 @@ theorem pTorsion_smith_witness_indep (p T B c r e : PTm n) (hp : Γ ⊢[PRAAx] p
     exact (embed_eq_iff (cell (matMul c₂ E₂ one d₂ r₂) zero pos) (cell c₂ zero a)).iffMp
       (hEmb.eqTrans hSingle)
   have hciAt1 : Δ ⊢[PRAAx] atLeast p₂ (ZT.ofNat one) (cell c₂ i a) :=
-    atLeast_of_rationalEq hp₂ (rationalEq_trans (rationalEq_of_eq (cell_congr (.eqRefl c₂) hi0 (.eqRefl a)))
+    floor_of_equal _ _ _ _ hp₂ (rationalEq_trans (rationalEq_of_eq (cell_congr (.eqRefl c₂) hi0 (.eqRefl a)))
       (rationalEq_symm hCE_c)) hCE_at1
   simpa only [Δ, p₂, c₂, i, a, Syn.shift, subst_one] using hciAt1
 
@@ -2777,7 +2759,7 @@ theorem neg_peDivRect_of_unit_entry (p a m j : PTm n) (hp : Γ ⊢[PRAAx] prime 
   have hZ : Δ ⊢[PRAAx] zle (ZT.ofNat one) (value p (cell a zero j)) :=
     Prf.impE hAt hNz.wk
   have hLe0 : Δ ⊢[PRAAx] le one zero :=
-    le_of_zle_ofNat (zle_congr (ZT.eq_refl (ZT.ofNat one)) hVal.wk hZ)
+    ZT.le_of_ofNat_le (zle_congr (ZT.eq_refl (ZT.ofNat one)) hVal.wk hZ)
   exact succ_ne_zero (le_antisymm hLe0 (zero_le one))
 
 theorem relLen_le_of_prime_torsion (p A B m r e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
@@ -2951,7 +2933,7 @@ theorem relLen_le_of_prime_torsion (p A B m r e : PTm n) (hp : Γ ⊢[PRAAx] pri
           one (succ (Syn.shift (Syn.shift m₁))) (Syn.shift (Syn.shift k₂)) i₂ j₂
           hi2Lt1 (Prf.hyp0 : Δc ⊢[PRAAx] _)
         simpa only [c, Syn.shift, subst_hcatMat, subst_zeroMat, subst_one, PTm.subst_zero, PTm.subst_succ] using hL
-      have hAtA := atLeast_of_rationalEq hp₂ (rationalEq_of_eq hLeft.eqSymm) hAtC
+      have hAtA := floor_of_equal _ _ _ _ hp₂ (rationalEq_of_eq hLeft.eqSymm) hAtC
       simpa only [Δc, i₂, j₂, Syn.shift, subst_one] using hAtA
     exact .impE ha_not_pe hpe_a
 

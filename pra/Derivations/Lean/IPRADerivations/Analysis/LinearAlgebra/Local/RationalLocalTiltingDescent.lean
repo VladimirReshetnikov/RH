@@ -106,14 +106,6 @@ private theorem subst_one {l : ℕ} (σ : Fin n → PTm l) :
     Syn.subst σ (one : PTm n) = one := by
   simp only [one, PTm.subst_succ, PTm.subst_zero]
 
-private theorem zle_ofNat_le {a b : PTm n} (h : Γ ⊢[PRAAx] le a b) :
-    Γ ⊢[PRAAx] zle (ZT.ofNat a) (ZT.ofNat b) :=
-  le_congr (add_zero a).eqSymm (add_zero b).eqSymm h
-
-private theorem le_of_zle_ofNat {a b : PTm n} (h : Γ ⊢[PRAAx] zle (ZT.ofNat a) (ZT.ofNat b)) :
-    Γ ⊢[PRAAx] le a b :=
-  le_congr (add_zero a) (add_zero b) h
-
 private theorem matSub_anti (A B M N : PTm n) :
     Γ ⊢[PRAAx] matEq (matSub B A M N) (matNeg (matSub A B M N) M N) M N := by
   refine matEq_eq_matNeg_of_matAdd_zero ?_

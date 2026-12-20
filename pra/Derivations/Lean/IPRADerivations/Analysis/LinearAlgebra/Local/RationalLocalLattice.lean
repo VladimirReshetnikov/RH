@@ -1,3 +1,4 @@
+import IPRADerivations.Core.OffsetOrder
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalClearing
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalDeterminantGramMatrix
 
@@ -71,7 +72,7 @@ open RationalBlockMatrices (subMat subst_subMat subMat_at hcatMat subst_hcatMat 
   hcatMat_right integralRect_hcatMat vcatMat subst_vcatMat vcatMat_top vcatMat_bot
   integralRect_vcatMat blockDiagMat subst_blockDiagMat blockDiagMat_tl blockDiagMat_tr
   blockDiagMat_bl blockDiagMat_br integralRect_blockDiagMat determinant_blockDiag)
-open RationalPrimeValuation (nonzero subst_nonzero value subst_value ratio subst_ratio
+open RationalPrimeValuation (value_eq_congr nonzero subst_nonzero value subst_value ratio subst_ratio
   value_ratio value_power congr_value value_multiply)
 open RationalPrimeValuationOrder (value_one zle_refl zle_trans zle_congr zle_add
   nonzero_of_rationalEq)
@@ -101,40 +102,10 @@ private theorem fin_succ_zero {k : ℕ} : Fin.succ (0 : Fin (k + 1)) = (1 : Fin 
 @[simp] private theorem up_inst_one (a : PTm n) :
     Syn.up (Syn.inst a) (1 : Fin (n + 1 + 1)) = Syn.shift a := rfl
 
-private theorem value_eq_congr {p p' x x' : PTm n} (hp : Γ ⊢[PRAAx] p ≐ p')
-    (hx : Γ ⊢[PRAAx] x ≐ x') :
-    Γ ⊢[PRAAx] ZT.eq (value p x) (value p' x') := by
-  have hpos : Γ ⊢[PRAAx] (value p x).pos ≐ (value p' x').pos := by
-    ipra_congr ((value (var 0) (var 1)).pos : PTm 2) with [hp, hx]
-      using [subst_numeratorOf, Foundations.GapDecision.subst_zabs,
-        AnalyticNumberTheory.FactorVector.subst_val]
-  have hneg : Γ ⊢[PRAAx] (value p x).neg ≐ (value p' x').neg := by
-    ipra_congr ((value (var 0) (var 1)).neg : PTm 2) with [hp, hx]
-      using [subst_denominatorOf, AnalyticNumberTheory.FactorVector.subst_val]
-  refine ZT.derive ?_
-  have epos := natEq hpos
-  have eneg := natEq hneg
-  simp only [ZT.toZ]
-  linear_combination epos - eneg
-
 private theorem integral_of_rationalEq (p x y : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hx : Γ ⊢[PRAAx] RationalNormalForm.wellFormed x) (eq : Γ ⊢[PRAAx] rationalEq x y)
     (hy : Γ ⊢[PRAAx] integral p y) : Γ ⊢[PRAAx] integral p x :=
   RationalMatrixAlgebra.integral_of_rationalEq hp hx eq hy
-
-private theorem monus_add_left (a b : PTm n) : Γ ⊢[PRAAx] PTm.monus (a + b) a ≐ b := by
-  have h1 : Γ ⊢[PRAAx] PTm.monus (a + b) a ≐ PTm.monus (b + a) a := by
-    ipra_congr (PTm.monus (var 0) (var 1) : PTm 2) with [LeanProofs.IPRA.add_comm a b, .eqRefl a]
-      using [PTm.subst_monus]
-  exact h1.eqTrans (add_monus b a)
-
-private theorem lt_monus_of_le_lt_add {u c j : PTm n}
-    (huj : Γ ⊢[PRAAx] le u j) (hj : Γ ⊢[PRAAx] lt j (u + c)) :
-    Γ ⊢[PRAAx] lt (PTm.monus j u) c :=
-  le_of_add_le_add_right
-    (le_congr ((add_succ u (PTm.monus j u)).eqSymm.eqTrans (LeanProofs.IPRA.add_comm u _))
-      (LeanProofs.IPRA.add_comm u c)
-      (lt_congr (eq_add_of_le huj) (.eqRefl (u + c)) hj))
 
 /-! ## Section 1: Finite sum cuts/shifts, submatrices, block multiplication, and scaling -/
 
@@ -506,7 +477,7 @@ theorem matMul_hcat_right (A Y Z M K u c : PTm n) :
       PTm.subst_add] using heq
   · let Δr := le u₂ (var 0) :: Δ
     have hjc : Δr ⊢[PRAAx] lt (PTm.monus (var 0) u₂) c₂ :=
-      lt_monus_of_le_lt_add (Prf.hyp0 : Δr ⊢[PRAAx] _) (Prf.hyp0.wk : Δr ⊢[PRAAx] _)
+      Order.monus_lt_of_le_of_lt_add (Prf.hyp0 : Δr ⊢[PRAAx] _) (Prf.hyp0.wk : Δr ⊢[PRAAx] _)
     have hZcols : Δr ⊢[PRAAx] .all (lt (var 0) (Syn.shift K₂) ⟶
         cell (Syn.shift (matrix (hcatMat Y₂ Z₂ K₂ u₂ c₂) K₂ (u₂ + c₂))) (var 0) (Syn.shift (var 0)) ≐
         cell (Syn.shift (matrix Z₂ K₂ c₂)) (var 0) (Syn.shift (PTm.monus (var 0) u₂))) := by
@@ -662,7 +633,7 @@ theorem matMul_hcat_blockDiag (Y Z U V M u c : PTm n) :
     let Pmat := hcatMat Y₂ Z₂ M₂ u₂ c₂
     let Qmat := blockDiagMat U₂ V₂ u₂ c₂
     have hjc : Δr ⊢[PRAAx] lt (PTm.monus (var 0) u₂) c₂ :=
-      lt_monus_of_le_lt_add (Prf.hyp0 : Δr ⊢[PRAAx] _) (Prf.hyp0.wk : Δr ⊢[PRAAx] _)
+      Order.monus_lt_of_le_of_lt_add (Prf.hyp0 : Δr ⊢[PRAAx] _) (Prf.hyp0.wk : Δr ⊢[PRAAx] _)
     have hdot : Δr ⊢[PRAAx] scalarDot (matrix Pmat M₂ (u₂ + c₂))
         (matrix Qmat (u₂ + c₂) (u₂ + c₂)) (u₂ + c₂) (var 1) (var 0) ≐
         scalarDot (matrix Z₂ M₂ c₂) (matrix V₂ c₂ c₂) c₂ (var 1) (PTm.monus (var 0) u₂) := by
@@ -708,7 +679,7 @@ theorem matMul_hcat_blockDiag (Y Z U V M u c : PTm n) :
           have h1 : Δ' ⊢[PRAAx] lt idx (Syn.shift u₂ + Syn.shift c₂) :=
             le_congr (add_succ (Syn.shift u₂) (var 0)) (.eqRefl _) (LeanProofs.IPRA.add_le_add_left _ Prf.hyp0)
           simpa only [Syn.shift, PTm.subst_add] using h1
-        have hmon : Δ' ⊢[PRAAx] PTm.monus idx (Syn.shift u₂) ≐ var 0 := monus_add_left (Syn.shift u₂) (var 0)
+        have hmon : Δ' ⊢[PRAAx] PTm.monus idx (Syn.shift u₂) ≐ var 0 := add_monus' (var 0) (Syn.shift u₂)
         have hPk : Δ' ⊢[PRAAx] cell (Syn.shift (matrix Pmat M₂ (u₂ + c₂))) (Syn.shift (var 1)) idx ≐
             cell (Syn.shift (matrix Z₂ M₂ c₂)) (Syn.shift (var 1)) (var 0) := by
           have hc : Δ' ⊢[PRAAx] cell (Syn.shift Pmat) (Syn.shift (var 1)) idx ≐

@@ -1,3 +1,4 @@
+import IPRADerivations.Core.IntegerBounds
 import IPRADerivations.Core.OffsetOrder
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalDefect
 import IPRADerivations.Foundations.BoundedSyntaxInduction
@@ -74,7 +75,7 @@ open RationalDeterminantPrimeIntegral (integral integral_add integral_multiply i
 open RationalDeterminantPrimeFloor (integral_nonnegative)
 open RationalPrimeIntegralSum (integral_of_nonnegative)
 open RationalPrimeSumFloor (atLeast subst_atLeast scale_iff floor_of_equal)
-open RationalPrimeValuation (nonzero subst_nonzero value subst_value ratio subst_ratio
+open RationalPrimeValuation (value_eq_congr nonzero subst_nonzero value subst_value ratio subst_ratio
   value_ratio congr_value value_multiply)
 open RationalPrimeValuationOrder (value_one value_negative value_reciprocal value_divide
   atLeast_mono atLeast_congr_bound atLeast_zero_of_integral atLeast_scalarZero
@@ -167,10 +168,6 @@ private theorem fin_succ_one {k : ℕ} : Fin.succ (1 : Fin (k + 1 + 1)) = (2 : F
 
 private theorem subst_one {l : ℕ} (σ : Fin n → PTm l) : Syn.subst σ (one : PTm n) = one := by
   simp only [one, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
-
-private theorem subst_zle {l : ℕ} (σ : Fin n → PTm l) (u v : ZT n) :
-    (zle u v).subst σ = zle (u.subst σ) (v.subst σ) := by
-  simp only [zle, subst_le, PTm.subst_add, ZT.subst]
 
 private theorem matEq_of_eq {A B : PTm n} (M N : PTm n) (h : Γ ⊢[PRAAx] A ≐ B) :
     Γ ⊢[PRAAx] matEq A B M N := by
@@ -414,14 +411,6 @@ theorem matInv_unique (A B C m : PTm n)
 
 /-! ## Section 1: `p`-Unit Perturbation, Gauss/Schur Diagonalization, and Near-Inverse Inversion -/
 
-private theorem zle_ofNat {a b : PTm n} (h : Γ ⊢[PRAAx] le a b) :
-    Γ ⊢[PRAAx] zle (ZT.ofNat a) (ZT.ofNat b) :=
-  le_congr (add_zero a).eqSymm (add_zero b).eqSymm h
-
-private theorem le_of_zle_ofNat {a b : PTm n} (h : Γ ⊢[PRAAx] zle (ZT.ofNat a) (ZT.ofNat b)) :
-    Γ ⊢[PRAAx] le a b :=
-  le_congr (add_zero a) (add_zero b) h
-
 private theorem zt_le_zero_or_one_le (u : ZT n) :
     Γ ⊢[PRAAx] zle u (ZT.ofNat zero) ⋎ zle (ZT.ofNat one) u := by
   refine .orE (lt_or_le (zero + u.neg) (u.pos + zero)) (.orI₂ ?_) (.orI₁ Prf.hyp0)
@@ -452,11 +441,11 @@ theorem unit_add_atLeast_one (p a b : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     have hnb_al : Δ ⊢[PRAAx] atLeast p (ZT.ofNat one) (negative b) := atLeast_negative hp.wk hb.wk
     have h1le0 : Δ ⊢[PRAAx] zle (ZT.ofNat one) (ZT.ofNat zero) :=
       zle_congr (ZT.eq_refl _) (ZT.eq_trans hnb_v.andE₂ hva.wk) (.impE hnb_al hnb_v.andE₁)
-    exact .botE _ (lt_irrefl zero Fm.bot (le_of_zle_ofNat h1le0))
+    exact .botE _ (lt_irrefl zero Fm.bot (ZT.le_of_ofNat_le h1le0))
   have hva_al : Γ ⊢[PRAAx] atLeast p (ZT.ofNat zero) a :=
     .impI (zle_congr hva.wk (ZT.eq_refl _) (zle_refl (value p a)))
   have hb0_al : Γ ⊢[PRAAx] atLeast p (ZT.ofNat zero) b :=
-    atLeast_mono (zle_ofNat (zero_le one)) hb
+    atLeast_mono (ZT.ofNat_le (zero_le one)) hb
   have hadd_al : Γ ⊢[PRAAx] atLeast p (ZT.ofNat zero) (add a b) := atLeast_add hp hva_al hb0_al
   have hge0 : Γ ⊢[PRAAx] zle (ZT.ofNat zero) (value p (add a b)) := .impE hadd_al hnz
   have hle0 : Γ ⊢[PRAAx] zle (value p (add a b)) (ZT.ofNat zero) := by
@@ -470,7 +459,7 @@ theorem unit_add_atLeast_one (p a b : PTm n) (hp : Γ ⊢[PRAAx] prime p)
         (rationalEq_symm hrecEq.wk) hal_rec
     have h1le0 : Δ ⊢[PRAAx] zle (ZT.ofNat one) (ZT.ofNat zero) :=
       zle_congr (ZT.eq_refl _) hva.wk (.impE ha_al1 ha.wk)
-    exact .botE _ (lt_irrefl zero Fm.bot (le_of_zle_ofNat h1le0))
+    exact .botE _ (lt_irrefl zero Fm.bot (ZT.le_of_ofNat_le h1le0))
   exact .andI hnz (zle_antisymm hle0 hge0)
 
 /-- Subtracting an element of positive `p`-adic valuation from a `p`-unit yields a `p`-unit. -/
@@ -690,7 +679,7 @@ private theorem gauss_vL_prop (p S m k : PTm n) (hp : Γ ⊢[PRAAx] prime p)
   have hvc := colElimVec_at S₁ k₁ m₁ i hi
   have hint := integral_congr (.eqRefl p₁) hvc.eqSymm
     (integral_negative p₁ _ hp₁ (integral_divide_of_atLeast hp₁ hdiag.andE₁ hoff
-      (zle_congr hdiag.andE₂.eqSymm (ZT.eq_refl _) (zle_ofNat (zero_le one)))))
+      (zle_congr hdiag.andE₂.eqSymm (ZT.eq_refl _) (ZT.ofNat_le (zero_le one)))))
   have halv := floor_of_equal p₁ (entry (colElimVec S₁ k₁ m₁) i)
     (negative (divide (cell S₁ i k₁) (cell S₁ k₁ k₁))) (ZT.ofNat one) hp₁
     (rationalEq_of_eq hvc) (atLeast_negative hp₁ hal)
@@ -723,7 +712,7 @@ private theorem gauss_vR_prop (p S m k : PTm n) (hp : Γ ⊢[PRAAx] prime p)
   have hvr := rowElimVec_at S₁ k₁ m₁ j hj
   have hint := integral_congr (.eqRefl p₁) hvr.eqSymm
     (integral_negative p₁ _ hp₁ (integral_divide_of_atLeast hp₁ hdiag.andE₁ hoff
-      (zle_congr hdiag.andE₂.eqSymm (ZT.eq_refl _) (zle_ofNat (zero_le one)))))
+      (zle_congr hdiag.andE₂.eqSymm (ZT.eq_refl _) (ZT.ofNat_le (zero_le one)))))
   have halv := floor_of_equal p₁ (entry (rowElimVec S₁ k₁ m₁) j)
     (negative (divide (cell S₁ k₁ j) (cell S₁ k₁ k₁))) (ZT.ofNat one) hp₁
     (rationalEq_of_eq hvr) (atLeast_negative hp₁ hal)
@@ -760,7 +749,7 @@ private theorem gauss_S1_diag (p S m k i : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     have hprod_al : Δ ⊢[PRAAx] atLeast p (ZT.ofNat one) (multiply (entry (colElimVec S k m) i) (cell S k i)) :=
       atLeast_mono (zle_congr (ZT.eq_refl _)
           (ZT.derive (by simp only [ZT.toZ_add, ZT.toZ_ofNat, Q.mk_add, map_add]))
-          (zle_ofNat (le_add_right one one)))
+          (ZT.ofNat_le (le_add_right one one)))
         (atLeast_multiply hp.wk hv_i hSki)
     have hSii : Δ ⊢[PRAAx] _ := unitDiagOffPDiv_diag hS.wk hi.wk
     have hu := unit_add_atLeast_one p (cell S i i)
@@ -1997,7 +1986,7 @@ private theorem le_natVal_of_atLeast {p a b : PTm n} (hp : Γ ⊢[PRAAx] prime p
   have hva := natVal_eq_value hp haInt haNz
   have hvb := natVal_eq_value hp hbInt hbNz
   have hz := zle_congr hva.eqSymm hvb.eqSymm (.impE h hbNz)
-  exact le_of_zle_ofNat hz
+  exact ZT.le_of_ofNat_le hz
 
 private theorem atLeast_of_le_natVal {p a b : PTm n} (hp : Γ ⊢[PRAAx] prime p)
     (haInt : Γ ⊢[PRAAx] integral p a) (haNz : Γ ⊢[PRAAx] nonzero a)
@@ -2008,7 +1997,7 @@ private theorem atLeast_of_le_natVal {p a b : PTm n} (hp : Γ ⊢[PRAAx] prime p
   have hva : (nonzero b :: Γ) ⊢[PRAAx] ZT.eq (ZT.ofNat (natVal p a)) (value p a) :=
     (natVal_eq_value hp haInt haNz).wk
   have hvb := natVal_eq_value hp.wk hbInt.wk Prf.hyp0
-  exact zle_congr hva hvb (zle_ofNat hle.wk)
+  exact zle_congr hva hvb (ZT.ofNat_le hle.wk)
 
 private def keepBody : PTm 2 :=
   let p := fstT (var 1)
@@ -3219,28 +3208,6 @@ theorem exceptional_prime_exact_inclusion (p A Q0 P0 B0 D0 a u0 w N R K : PTm n)
 
 /-! ## Section 3: Smith Layer-Counting and Truncated Torsion-Length Equivalence (`rh_price.tex` §§359, 361) -/
 
-private theorem value_eq_congr {p p' x x' : PTm n} (hp : Γ ⊢[PRAAx] p ≐ p')
-    (hx : Γ ⊢[PRAAx] x ≐ x') : Γ ⊢[PRAAx] ZT.eq (value p x) (value p' x') := by
-  have hσ : ∀ i : Fin 2, Γ ⊢[PRAAx] (![p, x] : Fin 2 → PTm n) i ≐ ![p', x'] i := by
-    intro i; fin_cases i <;> assumption
-  have hpos : Syn.subst (![p, x] : Fin 2 → PTm n) (value (var 0) (var 1)).pos = (value p x).pos := by
-    simpa only [ZT.subst, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one] using
-      congrArg ZT.pos (subst_value (![p, x] : Fin 2 → PTm n) (var 0) (var 1))
-  have hpos' : Syn.subst (![p', x'] : Fin 2 → PTm n) (value (var 0) (var 1)).pos = (value p' x').pos := by
-    simpa only [ZT.subst, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one] using
-      congrArg ZT.pos (subst_value (![p', x'] : Fin 2 → PTm n) (var 0) (var 1))
-  have hneg : Syn.subst (![p, x] : Fin 2 → PTm n) (value (var 0) (var 1)).neg = (value p x).neg := by
-    simpa only [ZT.subst, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one] using
-      congrArg ZT.neg (subst_value (![p, x] : Fin 2 → PTm n) (var 0) (var 1))
-  have hneg' : Syn.subst (![p', x'] : Fin 2 → PTm n) (value (var 0) (var 1)).neg = (value p' x').neg := by
-    simpa only [ZT.subst, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one] using
-      congrArg ZT.neg (subst_value (![p', x'] : Fin 2 → PTm n) (var 0) (var 1))
-  have hpv : Γ ⊢[PRAAx] (value p x).pos ≐ (value p' x').pos := by
-    simpa only [hpos, hpos'] using Prf.eqCongr (value (var 0) (var 1)).pos hσ
-  have hnv : Γ ⊢[PRAAx] (value p x).neg ≐ (value p' x').neg := by
-    simpa only [hneg, hneg'] using Prf.eqCongr (value (var 0) (var 1)).neg hσ
-  exact ZT.derive (by simp only [ZT.toZ, natEq hpv, natEq hnv])
-
 private theorem minNat_eq_left {a b : PTm n} (h : Γ ⊢[PRAAx] le a b) :
     Γ ⊢[PRAAx] minNat a b ≐ a :=
   .orE (lt_or_le a b) (condVal_one (isLt_of_lt Prf.hyp0))
@@ -3770,7 +3737,7 @@ theorem rowLatticeVal_eq_smith_layerCount (p T M N B : PTm n)
   have hD := rowLatticeVal_eq_diagValSum_smithS p T M N hp hNM hT hrank
   have hValNat := hD.andE₂.andE₁
   have hSumLe : Γ ⊢[PRAAx] le (ap2 (sumF smithDiagExpBody) N (pairT p (smithS p T M N))) B :=
-    le_of_zle_ofNat (zle_congr hValNat (.eqRefl _) hB)
+    ZT.le_of_ofNat_le (zle_congr hValNat (.eqRefl _) hB)
   have hTermB : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶
       le (inst2 smithDiagExpBody (var 0) (Syn.shift (pairT p (smithS p T M N)))) (Syn.shift B)) := by
     refine .allI (.impI ?_)
@@ -3799,8 +3766,8 @@ theorem rowLatticeVal_le_iff_trunc (p T M N b : PTm n)
   have h1 : Γ ⊢[PRAAx] Fm.iff (zle (rowLatticeVal p T M N) (ZT.ofNat b))
       (le (ap2 (sumF smithDiagExpBody) N (pairT p (smithS p T M N))) b) := by
     refine .andI (.impI ?_) (.impI ?_)
-    · exact le_of_zle_ofNat (zle_congr hValNat.wk (.eqRefl _) Prf.hyp0)
-    · exact zle_congr (ZT.eq_symm hValNat.wk) (.eqRefl _) (zle_ofNat Prf.hyp0)
+    · exact ZT.le_of_ofNat_le (zle_congr hValNat.wk (.eqRefl _) Prf.hyp0)
+    · exact zle_congr (ZT.eq_symm hValNat.wk) (.eqRefl _) (ZT.ofNat_le Prf.hyp0)
   have h2 := sum_le_iff_trunc_le (Γ := Γ) smithDiagExpBody N (pairT p (smithS p T M N)) b
   exact .andI (.impI (h2.wk.iffMp (h1.wk.iffMp Prf.hyp0)))
     (.impI (h1.wk.iffMpr (h2.wk.iffMpr Prf.hyp0)))
@@ -3913,7 +3880,7 @@ theorem integralRect_adjMat (p A m : PTm n) (hp : Γ ⊢[PRAAx] prime p)
           (ap2 (sumF smithDiagExpBody) m₂ (pairT p₂ S₂)) :=
         le_congr (smithDiagExpBody_at p₂ S₂ (var 1)) (.eqRefl _) hterm
       have hzv : Δeq ⊢[PRAAx] zle (value p₂ (cell S₂ (var 1) (var 1))) (value p₂ d₂) :=
-        zle_congr (natVal_eq_value hp₂.wk hSiiInt hSiiNz) (ZT.eq_symm hDVNat₂.wk) (zle_ofNat hnatLe)
+        zle_congr (natVal_eq_value hp₂.wk hSiiInt hSiiNz) (ZT.eq_symm hDVNat₂.wk) (ZT.ofNat_le hnatLe)
       have hat := atLeast_mono hzv (.impI (zle_refl _) : Δeq ⊢[PRAAx] atLeast p₂ (value p₂ d₂) d₂)
       have hdiv := integral_divide_of_le hp₂.wk hSiiNz hat
       have hsc : Δeq ⊢[PRAAx] cell (scaleMat d₂ (diagInvMat S₂ m₂) m₂ m₂) (var 1) (var 0) ≐
