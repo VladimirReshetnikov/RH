@@ -27,8 +27,8 @@ solved column by column. [Iteration](Matrices/RationalIntegralMatrixIteration.le
 preserves integrality at a prime through matrix products and first-column reads.
 
 [Determinant iteration](Matrices/RationalDeterminantIteration.lean) computes
-[Raise a weighted integral matrix to a power](Matrices/RationalWeightedPower.lean).
-the valuation of a matrix power with a scalar factor. The
+the valuation of a matrix power with a scalar factor. See also
+[powers of weighted integral matrices](Matrices/RationalWeightedPower.lean). The
 [local test](Matrices/RationalDeterminantLocalTest.lean) restricts the primes
 where this calculation is needed.
 
@@ -58,11 +58,35 @@ column and a parameter. Given iPRA proofs of `i < M` and `j < N`,
 Γ ⊢[PRAAx] cell (table f M N x) i j ≐ Syn.subst ![i,j,x] f
 ```
 
-The bounds matter because the decoding functions are total.
+For example, [`RationalColumnProbe.index`](Matrices/RationalColumnProbe.lean)
+reads a one-row table that repeats the parameter `j` across all `r` columns.
+Its program `var 2` selects the third input. The proof `le_refl one` supplies
+the row bound `zero < one`, and `hl` supplies the column bound.
+
+```lean
+def indices (r j : PTm n) := table (var 2) one r j
+
+theorem index (j : PTm n) (hl : Γ ⊢[PRAAx] lt l r) :
+    Γ ⊢[PRAAx] cell (indices r j) zero l ≐ j :=
+  table_lookup (var 2) one r j zero l (le_refl one) hl
+```
+
+### Bounds, shape and equality
+
+The decoder uses truncated subtraction. For example, `entry S(a,b) 2`
+drops `2 ∸ 3 = 0` entries from the stack, so it reads `b` again.
+Use [`shape A M N`](../Polynomials/Elimination/RowReduction/GaussianRationalRowElimination.lean)
+when you need to assert that the stored row count is `M` and each row
+has length `N`.
+
 [`same`](Gram/SpreadMatrixEquality.lean) compares entry codes over the
 specified rectangle. [`matEq`](Local/RationalMatrixAlgebra.lean) uses
 `rationalEq` there, so different fraction codes can represent the same value.
-In the same file, `matMul_cell` identifies entry `(i,j)` of
+Neither comparison checks the stored dimensions. For example, two matrices
+with the same first column can agree on an `M × 1` rectangle even if only
+one has a second column.
+
+In `RationalMatrixAlgebra`, `matMul_cell` identifies entry `(i,j)` of
 `matMul A B M N K` with the dot product of row `i` of `A` and column
 `j` of `B` over the shared dimension `N`.
 
