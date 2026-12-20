@@ -17,7 +17,6 @@ set_option maxRecDepth 22000
 namespace LeanProofs.IPRA.Analysis.RationalCommutingTriangle
 
 open_ipra
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (prime_two)
 open GaussianRationalRowIndependence (transpose subst_transpose)
 open GaussianRationalSyntheticBounds (natCode_multiply natCode_congr)
 open RationalArithmetic (multiply subst_multiply)
@@ -36,8 +35,7 @@ open RationalLocalInversion (scaleMat scaleMat_one scaleMat_congr_matEq)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (metricGram subst_metricGram metricProjector
   subst_metricProjector metricProjector_mul_V metricGram_symmetric)
-open RationalPrimeValuation (nonzero subst_nonzero)
-open RationalPrimeValuationOrder (value_one)
+open RationalPrimeValuation (nonzero subst_nonzero nonzero_one)
 open RationalProductValues (regular)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
 open RationalSymmetricFactorization (symmetric_positive_nonzero)
@@ -117,7 +115,7 @@ theorem weights (m x : PTm n) :
   unfold triangleRegular
   ipra_enter [_hi,_hj]
   simp only [inst3,subst_scalarOne]
-  exact (value_one two prime_two).andE₁
+  exact nonzero_one
 
 theorem square_weights (L : PTm 2) (d : PTm 1) (m x : PTm n) :
     Γ ⊢[PRAAx] squares (euclidean L d) scalarOne m x := by
@@ -155,7 +153,7 @@ theorem tests (v : Γ ⊢[PRAAx] LiftTriangleValid (euclidean L d) m x)
     (h : Γ ⊢[PRAAx] stable L d (columnProjector (readAt d x) (readAt E x) (readAt k x)) m x) :
     Γ ⊢[PRAAx] (diagram L d E k).tests (readAt k x) (readAt E x) scalarOne m x := by
   refine .andI (.eqRefl _) (.andI v (.andI ?_ (.andI ?_ (.andI ?_ (.andI ?_ (.andI ?_
-    (.andI (square_weights _ _ _ _) (.andI (weights _ _) (value_one two prime_two).andE₁))))))))
+    (.andI (square_weights _ _ _ _) (.andI (weights _ _) nonzero_one))))))))
   · unfold invariant
     ipra_enter [hi] with [nz] using [subst_readAt,subst_determinant,subst_metricGram,
       subst_identityMat,subst_nonzero]
@@ -168,7 +166,7 @@ theorem tests (v : Γ ⊢[PRAAx] LiftTriangleValid (euclidean L d) m x)
   · unfold regular
     ipra_enter [_hi]
     simp only [diagram,inst2,subst_scalarOne]
-    exact (value_one two prime_two).andE₁
+    exact nonzero_one
   · unfold regular Diagram.initial
     ipra_enter [_hi] with [nz] using [subst_readAt,subst_determinant,subst_metricGram,
       subst_identityMat,subst_nonzero]

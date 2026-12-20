@@ -14,7 +14,6 @@ set_option maxRecDepth 18000
 namespace LeanProofs.IPRA.Analysis.RationalLiftCompression
 
 open_ipra
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (prime_two)
 open RationalAlgebra (multiply_congr)
 open RationalArgmin (rationalEq)
 open RationalArithmetic (recode multiply subst_multiply)
@@ -24,7 +23,8 @@ open RationalDivision (multiply_one_left multiply_rationalEq_congr rationalEq_of
 open RationalGaussianEmbedding (scalarOne subst_scalarOne)
 open RationalLiftChainExchange (metricGram_id_basis)
 open RationalMatrixAlgebra
-open RationalPrimeValuationOrder (value_one nonzero_of_rationalEq)
+open RationalPrimeValuation (nonzero_one)
+open RationalPrimeValuationOrder (nonzero_of_rationalEq)
 open RationalProductValues (regular)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
 open RationalScalarPowerGaussianEmbedding (power_succ power_zero)
@@ -34,7 +34,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 theorem compressed_identity (m : PTm n) :
     Γ ⊢[PRAAx] matEq (compressed (identityMat m) (identityMat m) (identityMat m) m m)
       (identityMat m) m m := by
-  have h := nonzero_of_rationalEq (Γ := Γ) (value_one two prime_two).andE₁
+  have h := nonzero_of_rationalEq (Γ := Γ) nonzero_one
     (rationalEq_trans (determinant_congr_matEq _ _ m (metricGram_id_basis (identityMat m) m))
       (determinant_identityMat _))
   have e := compressed_restricted (U := identityMat m) h (matEq_symm (commute_id _ _))

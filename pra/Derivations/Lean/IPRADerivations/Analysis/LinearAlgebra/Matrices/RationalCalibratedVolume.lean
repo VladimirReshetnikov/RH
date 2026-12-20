@@ -14,7 +14,6 @@ set_option maxRecDepth 18000
 namespace LeanProofs.IPRA.Analysis.RationalPulledMetric
 
 open_ipra
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (prime_two)
 open RationalArgmin (rationalEq)
 open RationalArithmetic (multiply subst_multiply)
 open RationalChainVolume (scaledChain)
@@ -26,7 +25,7 @@ open RationalLiftChainExchange (matProd ratProd subst_ratProd nonzero_ratProd de
 open RationalLiftChainExchange renaming inst1 → readAt, subst_inst1 → subst_readAt
 open RationalLocalInversion (determinant_scaleMat)
 open RationalMatrixAlgebra
-open RationalPrimeValuation (nonzero value_multiply value_power)
+open RationalPrimeValuation (nonzero nonzero_multiply nonzero_power)
 open RationalPrimeValuationOrder (nonzero_of_rationalEq)
 open RationalProductValues (regular)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
@@ -66,10 +65,8 @@ theorem amount_nonzero {q : PTm 1} (c : Γ ⊢[PRAAx] triangleRegular C m x)
     (hq : Γ ⊢[PRAAx] nonzero (readAt q x))
     (a : Γ ⊢[PRAAx] regular (detBody S d) m x) :
     Γ ⊢[PRAAx] nonzero (amount S C d q m x) := by
-  have scales := (value_multiply two _ _ prime_two (triProd_regular c)
-    (value_power two _ m prime_two hq).andE₁).andE₁
-  exact (value_multiply two _ _ prime_two (value_power two _ _ prime_two scales).andE₁
-    (nonzero_ratProd _ _ _ a)).andE₁
+  have scales := nonzero_multiply (triProd_regular c) (nonzero_power m hq)
+  exact nonzero_multiply (nonzero_power _ scales) (nonzero_ratProd _ _ _ a)
 
 theorem calibrated_ratio (A B A' B' : PTm 2) (C : PTm 3) (q : PTm 1)
     (s : Γ ⊢[PRAAx] commuting S d m x) (t : Γ ⊢[PRAAx] commuting T e m y)

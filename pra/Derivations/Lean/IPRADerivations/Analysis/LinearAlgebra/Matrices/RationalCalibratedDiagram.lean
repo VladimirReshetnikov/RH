@@ -13,7 +13,6 @@ set_option maxRecDepth 18000
 namespace LeanProofs.IPRA.Analysis.RationalPulledMetric
 
 open_ipra
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (prime_two)
 open RationalAlgebra (multiply_congr)
 open RationalArgmin (rationalEq)
 open RationalChainVolume (Diagram normalizedEntries scalar)
@@ -24,8 +23,8 @@ open RationalLiftChainExchange (triangleRegular detBody triProd)
 open RationalLiftChainExchange renaming inst1 → readAt, subst_inst1 → subst_readAt
 open RationalLocalInversion (scaleMat_scaleMat scaleMat_congr_matEq)
 open RationalMatrixAlgebra
-open RationalPrimeValuation (nonzero)
-open RationalPrimeValuationOrder (value_one nonzero_of_rationalEq)
+open RationalPrimeValuation (nonzero nonzero_one)
+open RationalPrimeValuationOrder (nonzero_of_rationalEq)
 open RationalProductValues (regular)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
 open private scalar_one_power from IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramColumnHadamard
@@ -59,13 +58,13 @@ theorem calibrated_tests (q : PTm 1) (s : Γ ⊢[PRAAx] commuting S d m x)
     (RationalLiftChainExchange.metricGram_id_basis (readAt H x) (readAt d x)))
   exact .andI (.eqRefl _) (.andI (valid C H comm) (.andI (invariant_full _ _ _ _ _ _)
     (.andI nz (.andI a (.andI b (.andI (calibrated_entries _ _ _ _ _ _ _)
-      (.andI (square_prices _ _ _ _ _ _) (.andI c (value_one two prime_two).andE₁))))))))
+      (.andI (square_prices _ _ _ _ _ _) (.andI c nonzero_one))))))))
 
 theorem calibrated_scalar (C : PTm 3) (m x : PTm n) :
     Γ ⊢[PRAAx] rationalEq (scalar C scalarOne m x) (triProd C zero m x) := by
   unfold scalar
   ipra_rw [scalar_one_power] using [subst_divide,RationalArgmin.subst_rationalEq]
-  exact divide_of_product (value_one two prime_two).andE₁
+  exact divide_of_product nonzero_one
     (rationalEq_symm (rationalEq_trans (rationalEq_of_eq (multiply_one_right _)) (rationalEq_recode _)))
 
 #print axioms calibrated_entries

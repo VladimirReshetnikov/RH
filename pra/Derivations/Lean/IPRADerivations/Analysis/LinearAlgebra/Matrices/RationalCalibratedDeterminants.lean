@@ -13,17 +13,17 @@ set_option maxRecDepth 22000
 namespace LeanProofs.IPRA.Analysis.RationalPulledMetric
 
 open_ipra
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (prime_two)
 open RationalArgmin (rationalEq)
 open RationalArithmetic (multiply subst_multiply)
 open RationalChainVolume (relativeBody inst2_relativeBody normalized_determinant)
-open RationalDivision (rationalEq_trans rationalEq_symm)
+open RationalDivision (rationalEq_trans)
 open RationalLiftChainExchange (detBody inst2_detBody)
 open RationalLiftChainExchange renaming inst1 → readAt, subst_inst1 → subst_readAt
 open RationalLocalInversion (determinant_scaleMat)
 open RationalMatrixAlgebra (identityMat subst_identityMat determinant_identityMat matEq_refl)
-open RationalPrimeValuation (nonzero subst_nonzero value_multiply value_power)
-open RationalPrimeValuationOrder (nonzero_of_rationalEq value_one)
+open RationalPrimeValuation (nonzero subst_nonzero nonzero_one nonzero_multiply nonzero_power
+  nonzero_iff_of_rationalEq)
+open RationalPrimeValuationOrder (nonzero_of_rationalEq)
 open RationalProductValues (regular)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
 open RationalScalarPowerGaussianEmbedding (power subst_power)
@@ -54,9 +54,8 @@ theorem regular_scaled (ha : Γ ⊢[PRAAx] regular A m x) (hq : Γ ⊢[PRAAx] no
   unfold regular
   ipra_enter [hi] with [hq] using [subst_nonzero,subst_readAt]
   rw [scaledDet_at]
-  exact (value_multiply two _ _ prime_two (value_power two _ _ prime_two
-    (value_multiply two _ _ prime_two (ha.allOpen.wk.impE hi) hq).andE₁).andE₁
-      (hs.allOpen.wk.impE hi)).andE₁
+  exact nonzero_multiply (nonzero_power _ (nonzero_multiply (ha.allOpen.wk.impE hi) hq))
+    (hs.allOpen.wk.impE hi)
 
 theorem regular_relative (A S : PTm 2) (q : PTm 1)
     (hb : Γ ⊢[PRAAx] regular (detBody B d) m x) :
@@ -66,8 +65,8 @@ theorem regular_relative (A S : PTm 2) (q : PTm 1)
   · intro h
     unfold regular
     ipra_enter [hi]
-    exact nonzero_of_rationalEq (h.allOpen.wk.impE hi)
-      (rationalEq_symm (relative_scaled A S q (hb.allOpen.wk.impE hi)))
+    exact (nonzero_iff_of_rationalEq (relative_scaled A S q (hb.allOpen.wk.impE hi))).iffMp
+      (h.allOpen.wk.impE hi)
   · intro h
     unfold regular
     ipra_enter [hi]
@@ -77,7 +76,7 @@ theorem regular_relative (A S : PTm 2) (q : PTm 1)
 theorem identity_live (d : PTm 1) (x : PTm n) :
     Γ ⊢[PRAAx] nonzero (determinant (readAt (identityMat d) x) (readAt d x)) := by
   rw [show readAt (identityMat d) x = identityMat (readAt d x) from subst_identityMat _ _]
-  exact nonzero_of_rationalEq (value_one two prime_two).andE₁ (determinant_identityMat _)
+  exact nonzero_of_rationalEq nonzero_one (determinant_identityMat _)
 
 #print axioms relative_scaled
 #print axioms regular_scaled

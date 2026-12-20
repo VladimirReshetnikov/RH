@@ -15,14 +15,14 @@ namespace LeanProofs.IPRA.Analysis.RationalLiftCompression
 
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (prime_two)
 open RationalArgmin (rationalEq)
 open RationalArithmetic (multiply subst_multiply)
 open RationalDivision (divide subst_divide)
 open RationalLocalInversion (scaleMat)
 open RationalMatrixAlgebra (matEq)
 open RationalMatrixTraceAndProjectors (metricGram subst_metricGram)
-open RationalPrimeValuation (nonzero value value_multiply value_power congr_value)
+open RationalPrimeValuation (nonzero value value_multiply value_power congr_value nonzero_multiply
+  nonzero_power)
 open RationalPrimeValuationOrder (value_divide nonzero_divide)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
 open RationalScalarPowerGaussianEmbedding (power subst_power)
@@ -43,7 +43,7 @@ theorem multiplier_nonzero
     (a : Γ ⊢[PRAAx] nonzero (determinant (pairing H V U m k) k))
     (hm : Γ ⊢[PRAAx] nonzero M) :
     Γ ⊢[PRAAx] nonzero (multiplier H V U m k M) :=
-  (value_multiply two _ _ prime_two (compressed_nonzero h a) (value_power two M k prime_two hm).andE₁).andE₁
+  nonzero_multiply (compressed_nonzero h a) (nonzero_power k hm)
 
 private theorem value_corrected {b c d : PTm n}
     (hp : Γ ⊢[PRAAx] prime p) (hr : Γ ⊢[PRAAx] nonzero ρ) (hm : Γ ⊢[PRAAx] nonzero M)

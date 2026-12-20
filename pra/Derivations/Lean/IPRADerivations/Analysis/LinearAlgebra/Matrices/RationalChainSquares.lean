@@ -16,14 +16,13 @@ set_option maxRecDepth 15500
 namespace LeanProofs.IPRA.Analysis.RationalChainVolume
 
 open_ipra
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (prime_two)
 open RationalArgmin (rationalEq)
 open RationalArithmetic (multiply)
 open RationalDivision (divide rationalEq_symm rationalEq_trans rationalEq_multiply_congr)
 open RationalLiftChainExchange (LiftTriangle triangleEq triangleRegular triProd triProd_eq
   triProd_mul triProd_regular)
-open RationalPrimeValuation (nonzero value_power value_multiply)
-open RationalPrimeValuationOrder (value_divide)
+open RationalPrimeValuation (nonzero nonzero_multiply nonzero_power)
+open RationalPrimeValuationOrder (nonzero_divide)
 open RationalScalarPowerGaussianEmbedding (power)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {T : LiftTriangle} {C : PTm 3} {c q m x : PTm n}
@@ -39,7 +38,7 @@ theorem squareFactors_of_squares (h : Γ ⊢[PRAAx] squares T C m x)
     Γ ⊢[PRAAx] squareFactors T c q m x := by
   unfold squares at h
   ipra_rcases h as ⟨ha,hu,eq⟩
-  have nz := (value_multiply two _ _ prime_two (triProd_regular ha) (triProd_regular hu)).andE₁
+  have nz := nonzero_multiply (triProd_regular ha) (triProd_regular hu)
   refine .andI nz (rationalEq_trans (rationalEq_symm (triProd_mul T.lam T.kappa zero m x)) ?_)
   exact rationalEq_trans (triProd_eq eq)
     (rationalEq_trans (triProd_mul _ _ _ _ _) (rationalEq_multiply_congr
@@ -48,8 +47,8 @@ theorem squareFactors_of_squares (h : Γ ⊢[PRAAx] squares T C m x)
 theorem scalar_of_squares (h : Γ ⊢[PRAAx] squares T C m x)
     (hc : Γ ⊢[PRAAx] triangleRegular C m x) (hq : Γ ⊢[PRAAx] nonzero q) :
     Γ ⊢[PRAAx] nonzero (scalar C q m x) ⋏ squareFactors T (scalar C q m x) q m x := by
-  have nz := (value_power two q m prime_two hq).andE₁
-  exact .andI (value_divide two _ _ prime_two (triProd_regular hc) nz).andE₁
+  have nz := nonzero_power m hq
+  exact .andI (nonzero_divide (triProd_regular hc) nz)
     (squareFactors_of_squares h (restore_factor _ nz))
 
 #print axioms squareFactors_of_squares

@@ -47,9 +47,7 @@ set_option maxHeartbeats 800000
 namespace LeanProofs.IPRA.Analysis.RationalBlockAlgebraDeterminant
 
 open_ipra
-open RationalRepresentationOrder (scalar_one_nonzero)
-open LeanProofs.IPRA (one two)
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (prime_two)
+open LeanProofs.IPRA (one)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs subst_zabs)
@@ -140,11 +138,12 @@ open RationalStarAlgebraTraceForm
     blk_mul_blockMetric_left blk_mul_blockMetric_right blk_traceForm
     blockMetric_mul_starAdjoint blk_starAdjoint blk_starAdjoint_regRep
     traceForm_symmetric_of_hermitian traceForm_pullback_starAdjoint
-    determinant_blockMetric determinant_traceForm determinant_traceForm_gram)
+    determinant_blockMetric_nonzero determinant_traceForm determinant_traceForm_gram)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
 open RationalScalarPowerGaussianEmbedding (power)
 open RationalPrimeValuation
-  (nonzero subst_nonzero value subst_value congr_value value_multiply value_power)
+  (nonzero subst_nonzero value subst_value congr_value value_multiply value_power nonzero_one
+    nonzero_multiply)
 open RationalPrimeValuationOrder (nonzero_of_rationalEq)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -197,15 +196,6 @@ private theorem zero_ne_one : Γ ⊢[PRAAx] neg ((zero : PTm n) ≐ one) :=
 private theorem rationalEq_multiply_assoc (a b c : PTm n) :
     Γ ⊢[PRAAx] rationalEq (multiply (multiply a b) c) (multiply a (multiply b c)) :=
   rationalEq_of_eq (multiply_associative a b c)
-
-private theorem nonzero_power {a : PTm n} (k : PTm n) (ha : Γ ⊢[PRAAx] nonzero a) :
-    Γ ⊢[PRAAx] nonzero (power a k) :=
-  (value_power two a k prime_two ha).andE₁
-
-private theorem nonzero_multiply {a b : PTm n}
-    (ha : Γ ⊢[PRAAx] nonzero a) (hb : Γ ⊢[PRAAx] nonzero b) :
-    Γ ⊢[PRAAx] nonzero (multiply a b) :=
-  (value_multiply two a b prime_two ha hb).andE₁
 
 private theorem zabs_numerator_congr {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) :
     Γ ⊢[PRAAx] zabs (numeratorOf a) ≐ zabs (numeratorOf b) := by
@@ -1629,14 +1619,14 @@ theorem metricProjector_traceForm_eq_starAdjoint (T G Y v w h : PTm n)
   have hPull : Γ ⊢[PRAAx] matEq K (matMul (blockMetric T w h) S (w * h) (w * h) (w * h)) (w * h) (w * h) :=
     traceForm_pullback_starAdjoint T G Y v w h hT
   have hBMnz : Γ ⊢[PRAAx] nonzero (determinant (blockMetric T w h) (w * h)) :=
-    nonzero_of_rationalEq (nonzero_power w hT) (determinant_blockMetric T w h)
+    determinant_blockMetric_nonzero w hT
   have hKinv1 := ratInv_congr_matEq hPull (nonzero_of_rationalEq
     (nonzero_multiply hBMnz hS)
     (rationalEq_trans (determinant_congr_matEq _ _ (w * h) hPull)
       (determinant_matMul (blockMetric T w h) S (w * h))))
   have hKinv2 := ratInv_matMul (blockMetric T w h) S (w * h) hBMnz hS
   have hIdNZ : Γ ⊢[PRAAx] nonzero (determinant (identityMat w) w) :=
-    nonzero_of_rationalEq scalar_one_nonzero (determinant_identityMat w)
+    nonzero_of_rationalEq nonzero_one (determinant_identityMat w)
   have hIdInv : Γ ⊢[PRAAx] matEq (ratInv (identityMat w) w) (identityMat w) w w :=
     RationalLocalExceptional.matInv_unique (identityMat w) (ratInv (identityMat w) w) (identityMat w) w
       (ratInv_mul_left (identityMat w) w hIdNZ) (matMul_id_left (identityMat w) w w)

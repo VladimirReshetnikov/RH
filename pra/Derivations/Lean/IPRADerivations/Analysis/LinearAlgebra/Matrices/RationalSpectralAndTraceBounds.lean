@@ -54,7 +54,6 @@ open LeanProofs.IPRA.Order (zero_lt_one)
 open LeanProofs.IPRA
   (one two inst2 subst_inst2 congrInst2 subst_repl_shift pw pw_zero pw_succ pw_one
    monus_self one_mul zero_mul)
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (prime_two)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_ofNat zabs_sq)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open GaussianPolynomialDeterminantTerms (cell subst_cell one_mul_canonical)
@@ -88,7 +87,7 @@ open RationalGaussianEmbedding (scalarZero scalarOne subst_scalarZero
 open RationalNonnegativeFiniteSums (sum_nonnegative entry_le_sum product_nonnegative prefix_le)
 open RationalFiniteCauchySchwarz (nonnegativeRows)
 open RationalNormalForm (wellFormed normalize_fixed_point denominator_positive)
-open RationalPrimeValuation (nonzero subst_nonzero)
+open RationalPrimeValuation (nonzero subst_nonzero nonzero_multiply)
 open RationalPrimeValuationOrder (nonzero_of_rationalEq)
 open RationalRepresentations (represents_add represents_multiply represents_negative)
 open RationalScalarPowerGaussianEmbedding (power subst_power power_zero power_succ powerF)
@@ -1000,10 +999,7 @@ theorem swapMat_conj_ratInv (A m r s : PTm n)
   have hPTinv : Γ ⊢[PRAAx] matEq (ratInv (transpose P m m) m) (transpose P m m) m m :=
     matEq_trans (ratInv_congr_matEq (transpose_swapMat m r s) hPTnz)
       (matEq_trans hPinv (matEq_symm (transpose_swapMat m r s)))
-  have hAPnz := nonzero_of_rationalEq
-    (RationalPrimeValuation.value_multiply two (determinant A m) (determinant P m)
-      prime_two hAnz hPnz).andE₁
-    (determinant_matMul A P m)
+  have hAPnz := nonzero_of_rationalEq (nonzero_multiply hAnz hPnz) (determinant_matMul A P m)
   have hInv1 := ratInv_matMul (transpose P m m) (matMul A P m m m) m hPTnz hAPnz
   have hInv2 := ratInv_matMul A P m hAnz hPnz
   have hEq0 := matEq_trans

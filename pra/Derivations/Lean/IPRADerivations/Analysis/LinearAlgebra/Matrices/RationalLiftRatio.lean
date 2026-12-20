@@ -15,16 +15,14 @@ set_option maxRecDepth 11000
 namespace LeanProofs.IPRA.Analysis.RationalLiftCompression
 
 open_ipra
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (prime_two)
 open RationalArgmin (rationalEq)
 open RationalArithmetic (multiply)
 open RationalDivision (divide rationalEq_refl rationalEq_symm rationalEq_trans rationalEq_multiply_congr
   ratio_times_factor ratio_of_proportional)
 open RationalLocalInversion (scaleMat)
-open RationalLocalSmith (nonzero_multiply_iff)
 open RationalMatrixAlgebra (matEq)
 open RationalMatrixTraceAndProjectors (metricGram)
-open RationalPrimeValuation (nonzero value_power)
+open RationalPrimeValuation (nonzero nonzero_multiply nonzero_mul_iff nonzero_power)
 open RationalPrimeValuationOrder (nonzero_of_rationalEq)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
 open RationalScalarPowerGaussianEmbedding (power)
@@ -35,7 +33,7 @@ theorem compressed_nonzero
     (h : Γ ⊢[PRAAx] nonzero (determinant (metricGram H V m k) k))
     (a : Γ ⊢[PRAAx] nonzero (determinant (pairing H V U m k) k)) :
     Γ ⊢[PRAAx] nonzero (determinant (compressed H V U m k) k) :=
-  ((nonzero_multiply_iff _ _).iffMp (nonzero_of_rationalEq a (determinant_compressed U h))).andE₂
+  ((nonzero_mul_iff _ _).iffMp (nonzero_of_rationalEq a (determinant_compressed U h))).andE₂
 
 variable (h : Γ ⊢[PRAAx] nonzero (determinant (metricGram H V m k) k))
   (h' : Γ ⊢[PRAAx] nonzero (determinant (metricGram H' V' m' k) k))
@@ -58,21 +56,20 @@ theorem determinant_times_compression :
       (multiply (divide (determinant (metricGram H V m k) k) (determinant (metricGram H' V' m' k) k))
         (determinant (compressed H V U m k) k))
       (divide (determinant (compressed H' V' U' m' k) k) (power ρ k)) :=
-  ratio_times_factor h' (value_power two ρ k prime_two hr).andE₁ (proportional h h' e)
+  ratio_times_factor h' (nonzero_power k hr) (proportional h h' e)
 
 omit h in
 theorem second_nonzero (a : Γ ⊢[PRAAx] nonzero (determinant (pairing H V U m k) k)) :
     Γ ⊢[PRAAx] nonzero (determinant (compressed H' V' U' m' k) k) := by
-  have p := (value_power two ρ k prime_two hr).andE₁
-  have nz := (nonzero_multiply_iff _ _).iffMpr (.andI p a)
-  exact ((nonzero_multiply_iff _ _).iffMp (nonzero_of_rationalEq nz (determinant_scaled h' e))).andE₂
+  have nz := nonzero_multiply (nonzero_power k hr) a
+  exact ((nonzero_mul_iff _ _).iffMp (nonzero_of_rationalEq nz (determinant_scaled h' e))).andE₂
 
 theorem determinant_ratio (a : Γ ⊢[PRAAx] nonzero (determinant (pairing H V U m k) k)) :
     Γ ⊢[PRAAx] rationalEq
       (divide (determinant (metricGram H V m k) k) (determinant (metricGram H' V' m' k) k))
       (divide (divide (determinant (compressed H' V' U' m' k) k) (power ρ k))
         (determinant (compressed H V U m k) k)) :=
-  ratio_of_proportional h' (compressed_nonzero h a) (value_power two ρ k prime_two hr).andE₁
+  ratio_of_proportional h' (compressed_nonzero h a) (nonzero_power k hr)
     (proportional h h' e)
 
 #print axioms compressed_nonzero

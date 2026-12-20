@@ -14,7 +14,6 @@ set_option maxRecDepth 14000
 namespace LeanProofs.IPRA.Analysis.RationalLiftCompression
 
 open_ipra
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (prime_two)
 open GaussianRationalRowIndependence (transpose)
 open RationalDivision (rationalEq_trans)
 open RationalFullRankSolver (fullColumns full_of_left_inverse gram_of_rank)
@@ -22,7 +21,7 @@ open RationalLocalInversion (scaleMat determinant_scaleMat)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (metricGram metricGram_symmetric)
 open RationalPositiveDefiniteInverse (ratInv ratInv_mul_left)
-open RationalPrimeValuation (nonzero value_multiply value_power)
+open RationalPrimeValuation (nonzero nonzero_multiply nonzero_power)
 open RationalPrimeValuationOrder (nonzero_of_rationalEq)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
 open RationalSymmetricFactorization (symmetric positivePivots symmetric_positive_nonzero)
@@ -48,8 +47,7 @@ theorem partner_pairing_nonzero (hr : Γ ⊢[PRAAx] nonzero ρ)
     (e : Γ ⊢[PRAAx] matEq (pairing G W T b k) (scaleMat ρ (pairing H V U m k) k k) k k)
     (h : Γ ⊢[PRAAx] nonzero (determinant (pairing H V U m k) k)) :
     Γ ⊢[PRAAx] nonzero (determinant (pairing G W T b k) k) :=
-  nonzero_of_rationalEq
-    (value_multiply two _ _ prime_two (value_power two ρ k prime_two hr).andE₁ h).andE₁
+  nonzero_of_rationalEq (nonzero_multiply (nonzero_power k hr) h)
     (rationalEq_trans (determinant_congr_matEq _ _ _ e) (determinant_scaleMat _ _ _))
 
 theorem paired_grams (hs : Γ ⊢[PRAAx] symmetric H m) (hp : Γ ⊢[PRAAx] positivePivots H m)

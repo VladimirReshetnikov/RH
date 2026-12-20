@@ -24,8 +24,7 @@ open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open RationalArgmin (subst_rationalEq)
 open RationalAlgebra (multiply_commutative multiply_add add_congr)
 open RationalArithmetic (add)
-open RationalPrimeValuation (nonzero value_of_representation)
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (prime_two)
+open RationalPrimeValuation (nonzero nonzero_iff_of_representation)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs_ofNat)
 
 theorem scale_zero (A m k : PTm n) :
@@ -61,8 +60,8 @@ theorem scale_succ (i A m k : PTm n) :
 
 theorem nat_nonzero (i : PTm n) (hi : Γ ⊢[PRAAx] le one i) :
     Γ ⊢[PRAAx] nonzero (natCode i) :=
-  (value_of_representation two _ one _ prime_two
-    (le_congr (.eqRefl _) (zabs_ofNat i).eqSymm hi) (le_refl one) (natCode_represents i)).andE₁
+  (nonzero_iff_of_representation (le_refl one) (natCode_represents i)).iffMpr
+    (le_congr (.eqRefl _) (zabs_ofNat i).eqSymm hi)
 
 theorem divide_scale (i A m k : PTm n) (hi : Γ ⊢[PRAAx] le one i) :
     Γ ⊢[PRAAx] matEq (scaleMat (reciprocal (natCode i)) (scaleMat (natCode i) A m k) m k) A m k :=

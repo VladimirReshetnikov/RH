@@ -15,7 +15,6 @@ set_option maxRecDepth 20000
 namespace LeanProofs.IPRA.Analysis.RationalCommutingDeterminants
 
 open_ipra
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (prime_two)
 open RationalAlgebra (multiply_congr)
 open RationalArgmin (rationalEq subst_rationalEq)
 open RationalArithmetic (multiply subst_multiply)
@@ -26,7 +25,8 @@ open RationalGaussianEmbedding (scalarOne subst_scalarOne)
 open RationalLiftChainExchange (detBody inst2_detBody ratProd ratProd_congr_bounded
   triangleRegular triProd triProd_ones)
 open RationalLiftChainExchange renaming inst1 → readAt, subst_inst1 → subst_readAt
-open RationalPrimeValuationOrder (value_one nonzero_of_rationalEq)
+open RationalPrimeValuation (nonzero_one)
+open RationalPrimeValuationOrder (nonzero_of_rationalEq)
 open RationalProductValues (regular)
 open RationalPulledMetric (common commuting levelAmount scaledDet scaledDet_at)
 open RationalScalarPowerGaussianEmbedding (power subst_power)
@@ -68,13 +68,10 @@ theorem regular_ones (m x : PTm n) : Γ ⊢[PRAAx] regular scalarOne m x := by
   unfold regular
   ipra_enter [_hi]
   simp only [inst2,subst_scalarOne]
-  exact (value_one two prime_two).andE₁
+  exact nonzero_one
 
-theorem triangle_ones (m x : PTm n) : Γ ⊢[PRAAx] triangleRegular scalarOne m x := by
-  unfold triangleRegular
-  ipra_enter [_hi,_hj]
-  simp only [inst3,subst_scalarOne]
-  exact (value_one two prime_two).andE₁
+theorem triangle_ones (m x : PTm n) : Γ ⊢[PRAAx] triangleRegular scalarOne m x :=
+  RationalCommutingTriangle.weights m x
 
 theorem product_sections (T : PTm 2) (m : PTm n) (hd : Γ ⊢[PRAAx] le one (readAt d x)) :
     Γ ⊢[PRAAx] rationalEq (ratProd (detBody (sections T d) d) m x) (ratProd T m x) := by

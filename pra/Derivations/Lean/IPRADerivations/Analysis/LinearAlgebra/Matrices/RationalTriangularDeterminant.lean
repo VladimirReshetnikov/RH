@@ -1,8 +1,8 @@
-import IPRADerivations.Analysis.RationalArithmetic.Representations.RationalRepresentationOrder
+import IPRADerivations.Analysis.RationalArithmetic.FiniteProducts.FactorOperations.RationalProductNonzero
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.SpecialMatrices.GaussianScalarTriangularDeterminant
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixProductDeterminant
 import IPRADerivations.Analysis.RationalArithmetic.RationalDivision
-import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.PhiLower
+import IPRADerivations.Core.InductTactics
 
 /-! # Determinants of rational triangular matrices and row scaling
 
@@ -17,8 +17,6 @@ set_option maxHeartbeats 600000
 namespace LeanProofs.IPRA.Analysis.RationalTriangularDeterminant
 
 open_ipra
-open RationalRepresentationOrder (scalar_one_nonzero)
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (prime_two)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalFiberVandermonde (table table_lookup)
 open GaussianRationalFiniteProduct (product_congr_bounded)
@@ -28,11 +26,13 @@ open GaussianScalarTriangularDeterminant (belowZeros aboveZeros upper_triangular
   lower_triangular_det)
 open RationalArgmin (rationalEq)
 open RationalArithmetic (multiply subst_multiply)
-open RationalDivision (rationalEq_of_eq rationalEq_refl rationalEq_symm rationalEq_trans
-  rationalEq_recode multiply_rationalEq_congr multiply_zero_right multiply_one_left)
+open RationalDivision (rationalEq_of_eq rationalEq_symm rationalEq_trans
+  rationalEq_multiply_congr rationalEq_multiply_zero_right rationalEq_multiply_one_left)
 open RationalGaussianEmbedding (scalarZero scalarOne embed embed_congr embed_equal embed_eq_iff
   embed_zero subst_scalarZero subst_scalarOne)
-open RationalPrimeValuation (nonzero subst_nonzero congr_value value_multiply)
+open RationalPrimeValuation (nonzero subst_nonzero nonzero_one nonzero_multiply
+  nonzero_iff_of_rationalEq)
+open RationalProductBounds (nonzero_product)
 open RationalRowSpanGaussianEmbedding (matrix matrix_lookup subst_matrix)
 open RationalScalarDeterminantGaussianEmbedding (determinant product subst_product
   product_zero product_succ product_embedding determinant_embedding)
@@ -109,10 +109,6 @@ private theorem lower_triangular_at {A m r c : PTm n} (h : Γ ⊢[PRAAx] lowerTr
     ipra_elim row at c with [hc] using [lowerTriangularRow]
   exact step.impE hrc
 
-private theorem nonzero_diagonal_at {A m i : PTm n} (h : Γ ⊢[PRAAx] nonzeroDiagonal A m)
-    (hi : Γ ⊢[PRAAx] lt i m) : Γ ⊢[PRAAx] nonzero (cell A i i) := by
-  ipra_elim h at i with [hi] using [nonzeroDiagonal]
-
 private theorem unit_diagonal_at {A m i : PTm n} (h : Γ ⊢[PRAAx] unitDiagonal A m)
     (hi : Γ ⊢[PRAAx] lt i m) : Γ ⊢[PRAAx] rationalEq (cell A i i) scalarOne := by
   ipra_elim h at i with [hi] using [unitDiagonal]
@@ -167,86 +163,42 @@ private theorem diag_cell_at (A i : PTm n) : inst2 diagCellBody i A = cell A i i
 /-- A finite product of nonzero rational diagonal entries is nonzero. -/
 theorem diagonal_product_nonzero (A m : PTm n) (h : Γ ⊢[PRAAx] nonzeroDiagonal A m) :
     Γ ⊢[PRAAx] nonzero (diagonalProduct A m) := by
-  have all : Γ ⊢[PRAAx] .all (le (var 0) (Syn.shift m) ⟶
-      nonzero (diagonalProduct (Syn.shift A) (var 0))) := by
-    ipra_qfind (⟨le_QF _ _, le_QF _ _⟩) [subst_le, subst_nonzero, subst_diagonalProduct]
-    · exact .impI (congr_value two _ scalarOne prime_two scalar_one_nonzero
-        (rationalEq_of_eq (product_zero diagCellBody _))).andE₁
-    · refine .impI ?_
-      let Δ := le (succ (var 0)) (Syn.shift m) ::
-        (le (var 0) (Syn.shift m) ⟶ nonzero (diagonalProduct (Syn.shift A) (var 0))) ::
-        Γ.map Fm.shift
-      have hk : Δ ⊢[PRAAx] le (succ (var 0)) (Syn.shift m) := Prf.hyp0
-      have ih : Δ ⊢[PRAAx] nonzero (diagonalProduct (Syn.shift A) (var 0)) :=
-        Prf.hyp1.impE (le_trans (le_succ_self (var 0)) hk)
-      have hDiag' : Δ ⊢[PRAAx] nonzeroDiagonal (Syn.shift A) (Syn.shift m) := by
-        simpa only [Fm.shift, Syn.shift, subst_nonzeroDiagonal] using h.shift.wk.wk
-      have hcell : Δ ⊢[PRAAx] nonzero (cell (Syn.shift A) (var 0) (var 0)) :=
-        nonzero_diagonal_at hDiag' hk
-      have mulNZ := (value_multiply two _ _ prime_two ih hcell).andE₁
-      have eqProd : Δ ⊢[PRAAx] diagonalProduct (Syn.shift A) (succ (var 0)) ≐
-          multiply (diagonalProduct (Syn.shift A) (var 0))
-            (cell (Syn.shift A) (var 0) (var 0)) := by
-        simpa only [diagonalProduct, diag_cell_at] using
-          product_succ diagCellBody (var 0) (Syn.shift A)
-      exact (congr_value two _ _ prime_two mulNZ (rationalEq_of_eq eqProd)).andE₁
-  have hit : Γ ⊢[PRAAx] le m m ⟶ nonzero (diagonalProduct A m) := by
-    ipra_simpa_inst [Fm.subst_imp, subst_le, subst_nonzero, subst_diagonalProduct] using all.allE m
-  exact hit.impE (le_refl m)
+  refine nonzero_product diagCellBody m A ?_
+  simpa only [nonzeroDiagonal, diag_cell_at] using h
 
 /-- An upper triangular rational matrix with nonzero diagonal entries is nonsingular. -/
 theorem upper_triangular_nonzero (A m : PTm n)
     (hTri : Γ ⊢[PRAAx] upperTriangular A m) (hDiag : Γ ⊢[PRAAx] nonzeroDiagonal A m) :
     Γ ⊢[PRAAx] nonzero (determinant A m) :=
-  (congr_value two _ _ prime_two (diagonal_product_nonzero A m hDiag)
-    (upper_triangular_determinant A m hTri)).andE₁
+  (nonzero_iff_of_rationalEq (upper_triangular_determinant A m hTri)).iffMpr
+    (diagonal_product_nonzero A m hDiag)
 
 /-- A lower triangular rational matrix with nonzero diagonal entries is nonsingular. -/
 theorem lower_triangular_nonzero (A m : PTm n)
     (hTri : Γ ⊢[PRAAx] lowerTriangular A m) (hDiag : Γ ⊢[PRAAx] nonzeroDiagonal A m) :
     Γ ⊢[PRAAx] nonzero (determinant A m) :=
-  (congr_value two _ _ prime_two (diagonal_product_nonzero A m hDiag)
-    (lower_triangular_determinant A m hTri)).andE₁
+  (nonzero_iff_of_rationalEq (lower_triangular_determinant A m hTri)).iffMpr
+    (diagonal_product_nonzero A m hDiag)
 
 /-- An upper triangular matrix with `1`s on the diagonal has determinant `1`. -/
 theorem unit_upper_triangular_determinant (A m : PTm n)
     (hTri : Γ ⊢[PRAAx] upperTriangular A m) (hUnit : Γ ⊢[PRAAx] unitDiagonal A m) :
     Γ ⊢[PRAAx] rationalEq (determinant A m) scalarOne := by
-  have all : Γ ⊢[PRAAx] .all (le (var 0) (Syn.shift m) ⟶
-      rationalEq (diagonalProduct (Syn.shift A) (var 0)) scalarOne) := by
-    ipra_qfind (⟨le_QF _ _, trivial⟩) [subst_le, RationalArgmin.subst_rationalEq,
-      subst_diagonalProduct, subst_scalarOne]
-    · exact .impI (rationalEq_of_eq (product_zero diagCellBody _))
-    · refine .impI ?_
-      let Δ := le (succ (var 0)) (Syn.shift m) ::
-        (le (var 0) (Syn.shift m) ⟶ rationalEq (diagonalProduct (Syn.shift A) (var 0)) scalarOne) ::
-        Γ.map Fm.shift
-      have hk : Δ ⊢[PRAAx] le (succ (var 0)) (Syn.shift m) := Prf.hyp0
-      have ih : Δ ⊢[PRAAx] rationalEq (diagonalProduct (Syn.shift A) (var 0)) scalarOne :=
-        Prf.hyp1.impE (le_trans (le_succ_self (var 0)) hk)
-      have hUnit' : Δ ⊢[PRAAx] unitDiagonal (Syn.shift A) (Syn.shift m) := by
-        simpa only [Fm.shift, Syn.shift, subst_unitDiagonal] using hUnit.shift.wk.wk
-      have hcell : Δ ⊢[PRAAx] rationalEq (cell (Syn.shift A) (var 0) (var 0)) scalarOne :=
-        unit_diagonal_at hUnit' hk
-      have mulEq := multiply_rationalEq_congr ih hcell
-      have eqProd : Δ ⊢[PRAAx] diagonalProduct (Syn.shift A) (succ (var 0)) ≐
-          multiply (diagonalProduct (Syn.shift A) (var 0))
-            (cell (Syn.shift A) (var 0) (var 0)) := by
-        simpa only [diagonalProduct, diag_cell_at] using
-          product_succ diagCellBody (var 0) (Syn.shift A)
-      have step := eqProd.eqTrans (mulEq.eqTrans (multiply_one_left scalarOne))
-      exact rationalEq_trans (rationalEq_of_eq step) (rationalEq_recode scalarOne)
-  have hit : Γ ⊢[PRAAx] le m m ⟶ rationalEq (diagonalProduct A m) scalarOne := by
-    ipra_simpa_inst [Fm.subst_imp, subst_le, RationalArgmin.subst_rationalEq,
-      subst_diagonalProduct, subst_scalarOne] using all.allE m
-  exact rationalEq_trans (upper_triangular_determinant A m hTri) (hit.impE (le_refl m))
+  refine rationalEq_trans (upper_triangular_determinant A m hTri) ?_
+  unfold diagonalProduct
+  ipra_induct_upto m (trivial) using [RationalArgmin.subst_rationalEq, subst_product, subst_scalarOne]
+  · exact rationalEq_of_eq (product_zero _ _)
+  · ipra_step [ih,hi] using [RationalArgmin.subst_rationalEq, subst_product, subst_scalarOne]
+    refine rationalEq_trans (rationalEq_of_eq (product_succ _ _ _)) ?_
+    rw [diag_cell_at]
+    exact rationalEq_trans (rationalEq_multiply_congr ih (hUnit.allOpen.wk2.impE hi))
+      (rationalEq_multiply_one_left scalarOne)
 
 /-- A unit upper triangular matrix is nonsingular. -/
 theorem unit_upper_triangular_nonzero (A m : PTm n)
     (hTri : Γ ⊢[PRAAx] upperTriangular A m) (hUnit : Γ ⊢[PRAAx] unitDiagonal A m) :
     Γ ⊢[PRAAx] nonzero (determinant A m) :=
-  (congr_value two _ _ prime_two scalar_one_nonzero
-    (unit_upper_triangular_determinant A m hTri hUnit)).andE₁
+  (nonzero_iff_of_rationalEq (unit_upper_triangular_determinant A m hTri hUnit)).iffMpr nonzero_one
 
 /-! ## Row scaling preserves upper triangularity and diagonal nonvanishing -/
 
@@ -278,26 +230,17 @@ theorem row_scale_upper_triangular (s : PTm 2) (U m x : PTm n)
   have e := row_scale_cell s (Syn.shift (Syn.shift U)) (Syn.shift (Syn.shift m))
     (Syn.shift (Syn.shift x)) (var 1) (var 0) hr hc
   have z := upper_triangular_at hs hr hc hcut
-  have r1 := rationalEq_of_eq e
-  have r2 := rationalEq_of_eq ((multiply_rationalEq_congr
-    (rationalEq_refl (inst2 s (var 1) (Syn.shift (Syn.shift x)))) z).eqTrans
-    (multiply_zero_right _))
-  exact rationalEq_trans r1 r2
+  exact rationalEq_trans (rationalEq_of_eq e) (rationalEq_multiply_zero_right z)
 
 /-- Scaling rows by nonzero scalars preserves `nonzeroDiagonal`. -/
 theorem row_scale_nonzero_diagonal (s : PTm 2) (U m x : PTm n)
     (hs : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift m) ⟶ nonzero (inst2 s (var 0) (Syn.shift x))))
     (hU : Γ ⊢[PRAAx] nonzeroDiagonal U m) :
     Γ ⊢[PRAAx] nonzeroDiagonal (rowScale s U m x) m := by
-  unfold nonzeroDiagonal
-  ipra_enter [hi] with [hU_in := hU] using [subst_rowScale, subst_cell, subst_nonzero,
-    subst_nonzeroDiagonal]
-  have hsi : (lt (var 0) (Syn.shift m) :: Γ.map Fm.shift) ⊢[PRAAx]
-      nonzero (inst2 s (var 0) (Syn.shift x)) := hs.allOpen.wk.impE hi
-  have hui := nonzero_diagonal_at hU_in hi
-  have mulNZ := (value_multiply two _ _ prime_two hsi hui).andE₁
-  exact (congr_value two _ _ prime_two mulNZ
-    (rationalEq_of_eq (row_scale_cell s (Syn.shift U) (Syn.shift m) (Syn.shift x) (var 0) (var 0) hi hi))).andE₁
+  ipra_enter [hi] using [nonzeroDiagonal, subst_rowScale, subst_cell, subst_nonzero]
+  have e := row_scale_cell s (Syn.shift U) (Syn.shift m) (Syn.shift x) (var 0) (var 0) hi hi
+  ipra_rw [e] using [subst_nonzero]
+  exact nonzero_multiply (hs.allOpen.wk.impE hi) (hU.allOpen.wk.impE hi)
 
 /-- A row-scaled upper triangular matrix with nonzero scaling and nonzero diagonal is nonsingular. -/
 theorem row_scale_upper_triangular_nonzero (s : PTm 2) (U m x : PTm n)

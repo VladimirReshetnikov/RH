@@ -15,12 +15,11 @@ set_option maxRecDepth 14000
 namespace LeanProofs.IPRA.Analysis
 
 open_ipra
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (prime_two)
 open RationalAlgebra (multiply_congr)
 open RationalDividedPowers (one_squared)
 open RationalDivision (divide_self subst_divide)
 open RationalGaussianEmbedding (scalarOne subst_scalarOne)
-open RationalPrimeValuationOrder (value_one)
+open RationalPrimeValuation (nonzero_one)
 open RationalScalarPowerGaussianEmbedding (power)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -67,7 +66,7 @@ open RationalLiftChainExchange (triProd_ones)
 theorem scalar_one (m x : PTm n) : Γ ⊢[PRAAx] scalar scalarOne scalarOne m x ≐ scalarOne := by
   unfold scalar
   ipra_rw [triProd_ones,scalar_one_power] using [subst_divide]
-  exact divide_self _ (value_one two prime_two).andE₁
+  exact divide_self _ nonzero_one
 
 #print axioms RationalLiftChainExchange.ratProd_ones
 #print axioms scalar_one

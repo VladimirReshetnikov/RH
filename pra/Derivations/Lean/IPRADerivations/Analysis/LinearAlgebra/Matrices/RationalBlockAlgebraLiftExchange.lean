@@ -43,9 +43,7 @@ set_option maxHeartbeats 1000000
 namespace LeanProofs.IPRA.Analysis.RationalBlockAlgebraLiftExchange
 
 open_ipra
-open RationalRepresentationOrder (scalar_one_nonzero)
 open LeanProofs.IPRA (one two inst2 subst_inst2)
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (prime_two)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
@@ -111,11 +109,11 @@ open RationalMetricTraceInequalities
     trace_quad_le_projector)
 open RationalKroneckerProduct
   (matKron subst_matKron matKron_congr_matEq matMul_congr_matEq
-    ratInv_matKron nonzero_determinant_matKron integralRect_matKron)
+    ratInv_matKron integralRect_matKron)
 open RationalStarAlgebraTraceForm
   (algNorm subst_algNorm isRatAlg isCommRatAlg isStarAlg basisTraceGram
     blockMetric subst_blockMetric traceForm subst_traceForm starAdjoint subst_starAdjoint
-    determinant_blockMetric determinant_traceForm traceForm_pullback_starAdjoint)
+    determinant_blockMetric_nonzero determinant_traceForm traceForm_pullback_starAdjoint)
 open RationalBlockAlgebraDeterminant
   (isRatField subst_isRatField isBlockAlgMat subst_isBlockAlgMat isBlockAlgMat_congr_matEq
     isBlockAlgMat_congr_dims isBlockAlgMat_id isBlockAlgMat_sub isBlockAlgMat_scale
@@ -137,9 +135,9 @@ open RationalLiftChainExchange
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
 open RationalScalarPowerGaussianEmbedding (power subst_power)
 open RationalPrimeValuation
-  (nonzero subst_nonzero value subst_value congr_value value_multiply value_power)
+  (nonzero subst_nonzero value subst_value congr_value value_multiply nonzero_one nonzero_multiply
+    nonzero_mul_iff nonzero_power nonzero_iff_of_rationalEq)
 open RationalPrimeValuationOrder (nonzero_of_rationalEq)
-open RationalLocalSmith (nonzero_multiply_iff)
 open RationalLocalLattice (hasFullColRank rowLatticeVal integralMatrix_product_of_matMul)
 open RationalLocalOptimalCarry (determinant_quadForm_ge_two_rowLatticeVal)
 
@@ -166,20 +164,17 @@ private theorem subst_up_shift'' {l : ℕ} (σ : Fin n → PTm l) (t : PTm n) :
     Syn.subst (Syn.up σ) (Syn.shift t) = Syn.shift (Syn.subst σ t) :=
   subst_up_shift' σ t
 
-private theorem nonzero_power {a : PTm n} (k : PTm n) (ha : Γ ⊢[PRAAx] nonzero a) :
-    Γ ⊢[PRAAx] nonzero (power a k) :=
-  (value_power two a k prime_two ha).andE₁
-
-private theorem nonzero_multiply {a b : PTm n}
-    (ha : Γ ⊢[PRAAx] nonzero a) (hb : Γ ⊢[PRAAx] nonzero b) :
-    Γ ⊢[PRAAx] nonzero (multiply a b) :=
-  (value_multiply two a b prime_two ha hb).andE₁
-
 private theorem nonzero_determinant_traceForm {T G v h : PTm n}
     (hT : Γ ⊢[PRAAx] nonzero (determinant T h))
     (hG : Γ ⊢[PRAAx] nonzero (determinant G (v * h))) :
     Γ ⊢[PRAAx] nonzero (determinant (traceForm T G v h) (v * h)) :=
-  (RationalStarAlgebraTraceForm.val_determinant_traceForm two T G v h prime_two hT hG).andE₁
+  nonzero_of_rationalEq (nonzero_multiply (nonzero_power v hT) hG) (determinant_traceForm T G v h)
+
+private theorem nonzero_of_traceForm {T G v h : PTm n}
+    (hz : Γ ⊢[PRAAx] nonzero (determinant (traceForm T G v h) (v * h))) :
+    Γ ⊢[PRAAx] nonzero (determinant G (v * h)) :=
+  ((nonzero_mul_iff _ _).iffMp
+    ((nonzero_iff_of_rationalEq (determinant_traceForm T G v h)).iffMp hz)).andE₂
 
 private theorem power_congr_eq {a a' k k' : PTm n}
     (ha : Γ ⊢[PRAAx] a ≐ a') (hk : Γ ⊢[PRAAx] k ≐ k') :
@@ -213,7 +208,7 @@ theorem ratEq_cancel_left (c a b : PTm n)
 theorem ratInv_identityMat (m : PTm n) :
     Γ ⊢[PRAAx] matEq (ratInv (identityMat m) m) (identityMat m) m m := by
   have hDet : Γ ⊢[PRAAx] nonzero (determinant (identityMat m) m) :=
-    nonzero_of_rationalEq scalar_one_nonzero (determinant_identityMat m)
+    nonzero_of_rationalEq nonzero_one (determinant_identityMat m)
   exact matInv_unique (identityMat m) (ratInv (identityMat m) m) (identityMat m) m
     (ratInv_mul_left (identityMat m) m hDet) (matMul_id_left (identityMat m) m m)
 
@@ -252,7 +247,7 @@ theorem ratInv_blockMetric (T v h : PTm n)
     Γ ⊢[PRAAx] matEq (ratInv (blockMetric T v h) (v * h))
       (matKron (identityMat v) (ratInv T h) v v h h) (v * h) (v * h) := by
   have hId : Γ ⊢[PRAAx] nonzero (determinant (identityMat v) v) :=
-    nonzero_of_rationalEq scalar_one_nonzero (determinant_identityMat v)
+    nonzero_of_rationalEq nonzero_one (determinant_identityMat v)
   exact matEq_trans (ratInv_matKron (identityMat v) T v h hId hT)
     (matKron_congr_matEq (ratInv_identityMat v) (matEq_refl (ratInv T h) h h))
 
@@ -263,10 +258,7 @@ theorem ratInv_traceForm (T G v h : PTm n)
       (matMul (ratInv G (v * h)) (matKron (identityMat v) (ratInv T h) v v h h)
         (v * h) (v * h) (v * h))
       (v * h) (v * h) := by
-  have hId : Γ ⊢[PRAAx] nonzero (determinant (identityMat v) v) :=
-    nonzero_of_rationalEq scalar_one_nonzero (determinant_identityMat v)
-  have hBM : Γ ⊢[PRAAx] nonzero (determinant (blockMetric T v h) (v * h)) :=
-    nonzero_determinant_matKron (identityMat v) T v h hId hT
+  have hBM := determinant_blockMetric_nonzero v hT
   exact matEq_trans (ratInv_matMul (blockMetric T v h) G (v * h) hBM hG)
     (matMul_congr_right (ratInv G (v * h)) (v * h) (v * h) (v * h) (ratInv_blockMetric T v h hT))
 
@@ -1040,13 +1032,7 @@ theorem val_determinant_blockAlg_lift_chain_exchange (T : LiftTriangle) (E uAlg 
     have hNZ := hNZ₁.impE (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) (Syn.shift m))
     exact nonzero_of_rationalEq hNZ (rationalEq_of_eq (determinant_congr (.eqRefl _) hDim₁))
   have hExVal := val_determinant_lift_chain_exchange T p m x hp hValid hA hM hL hK hG₀_nz hS_nz'
-  have hNodeTopNZ : Γ ⊢[PRAAx] nonzero (determinant (traceForm T₀ G_top v0x hx) d) :=
-    nonzero_of_rationalEq hExVal.andE₁ (rationalEq_symm eqTop)
-  have hTopMulNZ : Γ ⊢[PRAAx] nonzero
-      (multiply (power (determinant T₀ hx) v0x) (determinant G_top d)) :=
-    nonzero_of_rationalEq hNodeTopNZ (rationalEq_symm (determinant_traceForm T₀ G_top v0x hx))
-  have hGtopNZ : Γ ⊢[PRAAx] nonzero (determinant G_top d) :=
-    ((nonzero_multiply_iff _ _).iffMp hTopMulNZ).andE₂
+  have hGtopNZ := nonzero_of_traceForm ((nonzero_iff_of_rationalEq eqTop).iffMp hExVal.andE₁)
   have hTopVal := val_determinant_traceForm_blockAlgMat p Ex ux T₀ G_top v0x hx hp hF hh hT₀ hGtop hGtopNZ
   have hTopCong := congr_value p (determinant (nodeGram T zero m x) (T.d₀At x))
     (determinant (traceForm T₀ G_top v0x hx) d) hp hTopVal.andE₁ eqTop
@@ -1220,13 +1206,7 @@ theorem val_determinant_blockAlg_good_subspace_lift_chain_exchange (T : LiftTria
     exact nonzero_of_rationalEq hNZ (rationalEq_of_eq (determinant_congr (.eqRefl _) hDim₁))
   have hExVal := val_determinant_good_subspace_lift_chain_exchange T p m x E_sub S_good d_u
     hp hValid hInv hA hM hL hK hGE_nz hS_nz'
-  have hTopGramNZ : Γ ⊢[PRAAx] nonzero (determinant (traceForm T₀ G_top_u u0x hx) du) :=
-    nonzero_of_rationalEq hExVal.andE₁ (rationalEq_symm eqTop)
-  have hTopMulNZ : Γ ⊢[PRAAx] nonzero
-      (multiply (power (determinant T₀ hx) u0x) (determinant G_top_u du)) :=
-    nonzero_of_rationalEq hTopGramNZ (rationalEq_symm (determinant_traceForm T₀ G_top_u u0x hx))
-  have hGtopNZ : Γ ⊢[PRAAx] nonzero (determinant G_top_u du) :=
-    ((nonzero_multiply_iff _ _).iffMp hTopMulNZ).andE₂
+  have hGtopNZ := nonzero_of_traceForm ((nonzero_iff_of_rationalEq eqTop).iffMp hExVal.andE₁)
   have hTopVal := val_determinant_traceForm_blockAlgMat p Ex ux T₀ G_top_u u0x hx hp hF hh hT₀ hGtop hGtopNZ
   have hTopCong := congr_value p (determinant nodeGramSub (inst1 d_u x))
     (determinant (traceForm T₀ G_top_u u0x hx) du) hp hTopVal.andE₁ eqTop
