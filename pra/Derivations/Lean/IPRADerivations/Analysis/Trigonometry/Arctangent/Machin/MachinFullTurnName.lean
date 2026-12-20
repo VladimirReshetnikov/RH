@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterRootPhaseCutoffs
+import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.RootPhaseCutoffs
 import IPRADerivations.Analysis.Gamma.EulerProducts.CanonicalProducts.GaussianGammaCanonicalExponent
 
 /-! A regular exponential input name built from the original full-turn phase. -/

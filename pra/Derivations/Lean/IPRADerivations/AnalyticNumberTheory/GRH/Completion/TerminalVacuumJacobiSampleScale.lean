@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumJacobiCoordinateScale
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumJacobiDerivativeRows
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterRootPhaseArithmetic
+import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.RootPhaseArithmetic
 
 /-! The exact finite holomorphic Fourier rows and their derivative
 coefficients depend on the rational chart point and damping. A positive

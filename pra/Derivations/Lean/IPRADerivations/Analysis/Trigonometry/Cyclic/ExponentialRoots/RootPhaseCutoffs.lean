@@ -1,7 +1,7 @@
 import IPRADerivations.Analysis.Exponential.Names.Evaluators.GaussianRadiusExponentialName
 import IPRADerivations.Analysis.Trigonometry.Pi.PiObservationCoherence
 import IPRADerivations.Analysis.Exponential.Estimates.Lipschitz.GaussianRationalUniformExponentialLipschitz
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterRootPhaseArithmetic
+import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.RootPhaseArithmetic
 import IPRADerivations.Analysis.Trigonometry.Pi.PiRadius
 import IPRADerivations.Analysis.Exponential.PositiveAxis.GaussianPositiveExponentialMajorant
 import IPRADerivations.Analysis.Names.Arithmetic.GaussianNameArithmetic

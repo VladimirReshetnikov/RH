@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterArctanBranchRegularity
+import IPRADerivations.Analysis.Trigonometry.Arctangent.Machin.ArctanBranchRegularity
 import IPRADerivations.Analysis.Trigonometry.Arctangent.PartialSums.GaussianArctangentPartialQuadrature
 
 /-!

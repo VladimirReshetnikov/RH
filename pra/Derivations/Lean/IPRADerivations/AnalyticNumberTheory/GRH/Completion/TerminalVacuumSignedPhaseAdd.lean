@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterRootWrappedProduct
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalVacuumSignedPhaseMod
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterMachinFullTurnPeriod
+import IPRADerivations.Analysis.Trigonometry.Arctangent.Machin.MachinFullTurnPeriod
 
 /-! The original finite roots of unity multiply at the sum of two
 arbitrary signed indices after reduction modulo the phase order. -/

@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.Trigonometry.Arctangent.Machin.MachinCayleyPeriod
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterMachinLiteralTurnBridge
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterArctanNativeNameBridge
+import IPRADerivations.Analysis.Trigonometry.Arctangent.Machin.MachinLiteralTurnBridge
+import IPRADerivations.Analysis.Trigonometry.Arctangent.Machin.ArctanNativeNameBridge
 
 /-!
 # The period of the exact Machin full-turn sampler

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterRootPhaseCutoffs
+import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.RootPhaseCutoffs
 import IPRADerivations.Foundations.RuntimeWordAppend
 import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianPowers.GaussianRationalRoundedPower
 

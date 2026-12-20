@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterMachinNameAssembly
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterArctanBranchRegularity
+import IPRADerivations.Analysis.Trigonometry.Arctangent.Machin.MachinNameAssembly
+import IPRADerivations.Analysis.Trigonometry.Arctangent.Machin.ArctanBranchRegularity
 
 /-! The original full-turn program agrees with the signed name built from
 the actual finite Machin branches, at their certified common clock. -/

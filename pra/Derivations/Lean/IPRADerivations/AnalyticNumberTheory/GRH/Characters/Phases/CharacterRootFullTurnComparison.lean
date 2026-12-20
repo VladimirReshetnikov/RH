@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterMachinFullTurnName
+import IPRADerivations.Analysis.Trigonometry.Arctangent.Machin.MachinFullTurnName
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterRootReferenceSeparation
 import IPRADerivations.Analysis.Names.FiniteOperations.Products.Bounds.GaussianBoundedConstantProductName
 

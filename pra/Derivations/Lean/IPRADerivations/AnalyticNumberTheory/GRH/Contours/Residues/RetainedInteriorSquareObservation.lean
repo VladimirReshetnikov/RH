@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Residues.RetainedInteriorSquareReduction
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterMachinNameAssembly
+import IPRADerivations.Analysis.Trigonometry.Arctangent.Machin.MachinNameAssembly
 
 /-! # Quantitative comparison of the literal interior square with the native full turn -/
 
@@ -79,7 +79,7 @@ theorem native_endpoint_correction (K : PTm n) (hK : Γ ⊢[PRAAx] le one K) :
   have e : Γ ⊢[PRAAx] equal (GaussianRootAlgebra.sub A B) minusI := by
     apply equal_of_values <;> simp only [re_sub,im_sub] <;>
       simp only [A,B,imaginaryCode,incrementCode,minusI,eval_re_code,eval_im_code] <;>
-      simp only [ZT.toZ,ZT.ofNat] <;> (try ipra_simps; ring)
+      simp only [ZT.toZ,ZT.ofNat] <;> (ipra_simps; ring)
   exact (symmetric_correction K hK).eqTrans
     ((qsub_congr (right_endpoint K hK) (left_endpoint K hK)).eqTrans
       (canonical_unique _ _ _ K (qsub_canonical _ _) (ofGaussian_canonical _ _ hK) hK

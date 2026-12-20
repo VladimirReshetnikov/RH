@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterMachinFullTurnPeriod
+import IPRADerivations.Analysis.Trigonometry.Arctangent.Machin.MachinFullTurnPeriod
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.RetainedCharacterFullTurn
 
 /-! Wrapped multiplication for the actual finite roots, with the

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterMachinPhaseAlgebra
+import IPRADerivations.Analysis.Trigonometry.Arctangent.Machin.MachinPhaseAlgebra
 import IPRADerivations.Analysis.Names.Differences.GaussianNamedDifference
 import IPRADerivations.Analysis.Names.Rates.GaussianNamedDiagonalRate
 import IPRADerivations.Analysis.RationalArithmetic.Scaling.GaussianRationalNaturalScale

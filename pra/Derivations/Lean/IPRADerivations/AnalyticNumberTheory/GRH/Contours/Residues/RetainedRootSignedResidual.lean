@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Residues.RetainedRootSignedAssembly
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterMachinPhaseAlgebra
+import IPRADerivations.Analysis.Trigonometry.Arctangent.Machin.MachinPhaseAlgebra
 import IPRADerivations.Analysis.Polynomials.RootFinding.Descent.Monic.GaussianMonicResidualRadius
 
 /-! # Sum occurrence tolerances into the actual stored contour residual -/

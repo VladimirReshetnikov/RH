@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterMachinFullTurnPeriod
+import IPRADerivations.Analysis.Trigonometry.Arctangent.Machin.MachinFullTurnPeriod
 import IPRADerivations.Analysis.Trigonometry.Pi.MachinSampleReal
 import IPRADerivations.Core.OrderTactics
 

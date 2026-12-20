@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.ChangedLevel.Characters.ChangedLevelExponentPacketValidity
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterRootPhaseArithmetic
+import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.RootPhaseArithmetic
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.CharacterSamples.RawCharacterPrunedSampling
 import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Core.LogicTactics

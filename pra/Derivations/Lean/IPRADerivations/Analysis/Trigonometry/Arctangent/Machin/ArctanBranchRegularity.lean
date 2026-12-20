@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterArctanQuadratureClock
+import IPRADerivations.Analysis.Trigonometry.Arctangent.Machin.ArctanQuadratureClock
 import IPRADerivations.Analysis.Geometry.Distances.GaussianEuclideanDistanceName
 import IPRADerivations.Analysis.Names.Rates.GaussianNamedDiagonalRate
 

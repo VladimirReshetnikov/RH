@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Certificates.Reports.RightGridAcceptance
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Gaussian.GaussianEulerFactorMargin
+import IPRADerivations.Analysis.RationalArithmetic.FiniteProducts.Estimates.GaussianEulerFactorMargin
 
 /-!
 # The vertex guard from a cleared reference margin and Taylor error

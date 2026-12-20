@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.Trigonometry.Arctangent.Machin.ArctanFiniteComparison
 import IPRADerivations.Analysis.Trigonometry.Arctangent.Machin.ArctangentCoherence
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterMachinPhaseAlgebra
+import IPRADerivations.Analysis.Trigonometry.Arctangent.Machin.MachinPhaseAlgebra
 import IPRADerivations.Foundations.NumeralPowers
 
 /-!

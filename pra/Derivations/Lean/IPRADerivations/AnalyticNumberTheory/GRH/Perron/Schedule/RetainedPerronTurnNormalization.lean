@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterMachinPhaseAlgebra
+import IPRADerivations.Analysis.Trigonometry.Arctangent.Machin.MachinPhaseAlgebra
 import IPRADerivations.Analysis.Trigonometry.Pi.MachinSampleReal
 import IPRADerivations.Analysis.Polynomials.Translation.GaussianInverseBinomialRows
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianDeterminantSignTransport

@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.RetainedSelectedRectangleTolerance
 import IPRADerivations.Analysis.Trigonometry.Pi.PiObservationCoherence
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterMachinPhaseAlgebra
+import IPRADerivations.Analysis.Trigonometry.Arctangent.Machin.MachinPhaseAlgebra
 
 /-! # The signed contour residual as a Gaussian rational term -/
 

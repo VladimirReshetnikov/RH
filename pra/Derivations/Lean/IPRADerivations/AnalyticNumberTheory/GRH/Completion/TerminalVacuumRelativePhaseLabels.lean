@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.CrtBijection
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.ModArith
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterRootPhaseArithmetic
+import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.RootPhaseArithmetic
 import IPRADerivations.Core.LogicTactics
 
 /-! Each unit of the relative cyclotomic conductor has a computed
