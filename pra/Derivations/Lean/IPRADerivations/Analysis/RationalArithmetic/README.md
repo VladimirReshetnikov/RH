@@ -2,13 +2,13 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **549 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Rational and Gaussian-rational arithmetic infrastructure: complex arguments/circles, covers, directions, distances, embeddings, fibers, finite sums/products, grids, intervals, norms, order bounds, powers, representations, scaling, row spans, and translations.
+This directory contains **550 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Rational and Gaussian-rational arithmetic infrastructure: complex arguments/circles, covers, directions, distances, embeddings, fibers, finite sums/products, grids, intervals, norms, order bounds, powers, representations, scaling, row spans, and translations.
 
 ## Subdirectories
 
 | Subdirectory | Lean files | Focus |
 |---|---:|---|
-| `Complex/` | 24 | Right-half-plane arguments, circle parametrizations and [Gaussian integer operations](Complex/GaussianIntegerOperations.lean). [Recover Cartesian coordinates](Complex/GaussianRationalCartesian.lean) and [bound the conjugation error](Complex/GaussianQuadraticResidual.lean) via the quadratic residual. |
+| `Complex/` | 25 | [Compare Gaussian rationals by real differences](Complex/GaussianPositiveDifferences.lean). Right-half-plane arguments, circle parametrizations and [Gaussian integer operations](Complex/GaussianIntegerOperations.lean). [Recover Cartesian coordinates](Complex/GaussianRationalCartesian.lean) and [bound the conjugation error](Complex/GaussianQuadraticResidual.lean) via the quadratic residual. |
 | `Covers/` | 11 | φ-covers, finite span covers, and subspace searches. |
 | `Directions/` | 7 | Unit/rational direction selections. |
 | `Distances/` | 18 | Scalar and Gaussian rational metrics and sup distances. |

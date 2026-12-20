@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianPositiveDifferences
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNearIsometry
 import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadGramCompression
 
@@ -12,11 +13,11 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadGramError
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianRationalHorner (qadd qmul canonical ofGaussian_canonical)
+open GaussianRationalHorner (qadd qmul)
 open GaussianRationalMetric (qsub subst_qsub)
-open GaussianRationalNaturalScale (naturalPoint subst_naturalPoint natural_point_add)
+open GaussianRationalNaturalScale (naturalPoint subst_naturalPoint)
 open GaussianRationalRightMapRank (rightMap)
-open GaussianPositiveRealArithmetic (positive positive_congr positive_add positive_natural subst_positive)
+open GaussianPositiveRealArithmetic (positive positive_congr positive_add subst_positive)
 open SpreadOrthogonalProjector (adjoint)
 open SpreadMatrixCompression (energy)
 open SpreadMatrixTrace (same tr trace_eq chain post cyclic)
@@ -24,21 +25,7 @@ open SpreadProjectionPairing (orthogonal pairing gap difference subst_gap)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem tail (x y : PTm n) (h : Γ ⊢[PRAAx] canonical y) :
-    Γ ⊢[PRAAx] qsub (qadd x y) x ≐ y := by
-  ipra_gauss_eq with [h]
-
-theorem natural_order (k d : PTm n) (hk : Γ ⊢[PRAAx] le k d) :
-    Γ ⊢[PRAAx] positive (qsub (naturalPoint d) (naturalPoint k)) := by
-  have eq := eq_add_of_le hk
-  have canon : Γ ⊢[PRAAx] canonical (naturalPoint (monus d k)) :=
-    ofGaussian_canonical _ _ (le_refl _)
-  have step : Γ ⊢[PRAAx] naturalPoint d ≐ qadd (naturalPoint k) (naturalPoint (monus d k)) := by
-    refine Prf.eqTrans ?_ (natural_point_add _ _).eqSymm
-    ipra_congr (naturalPoint (var 0) : PTm 1) with [eq]
-  have e := GaussianRationalSyntheticDivision.qadd_congr step
-    (.eqRefl (GaussianRationalMetric.qnegative (naturalPoint k)))
-  exact positive_congr (e.eqTrans (tail _ _ canon)).eqSymm (positive_natural _)
+export GaussianPositiveDifferences (natural_order)
 
 private theorem balance (u v x y : PTm n) :
     Γ ⊢[PRAAx] qadd (gap x v v y) (qadd (qsub u x) (qsub u y)) ≐

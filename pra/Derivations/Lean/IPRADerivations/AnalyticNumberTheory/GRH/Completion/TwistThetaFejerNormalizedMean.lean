@@ -30,7 +30,7 @@ open GaussianRationalHorner (positive_product qmul subst_qmul)
 open GaussianRationalMetric (distanceBounded subst_qnormSq)
 open GaussianRationalNaturalScale (naturalPoint natScale_as_product natural_point_mul)
 open GaussianRationalReciprocal (qone)
-open GaussianRationalRiemannRefinement (weight subst_weight weight_bound weight_repetition)
+open GaussianRationalRiemannRefinement (weight weight_bound)
 open GaussianRationalRoundedPower (distance_mul_left)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open RationalGaussianEmbedding (embed subst_embed embed_from_representation embed_canonical embed_multiply)
@@ -60,11 +60,8 @@ export GaussianRealMeans (unit_weight)
 private theorem normalize_diagonal (M P : PTm n) (hM : Γ ⊢[PRAAx] le one M) (hP : Γ ⊢[PRAAx] le one P) :
     Γ ⊢[PRAAx] qmul (weight one one (M*P))
       (GaussianRationalNaturalScale.natScale M (naturalPoint P)) ≐ qone := by
-  have hOne : Γ ⊢[PRAAx] weight one one one ≐ qone :=
-    (unit_weight one (le_refl one)).eqSymm.eqTrans RationalGaussianEmbedding.embed_one
   exact (qmul_congr (.eqRefl _) ((natScale_as_product M (naturalPoint P)).eqTrans (natural_point_mul M P))).eqTrans
-    ((qmul_congr (by ipra_congr (weight one one (var 0) : PTm 1) with [(Common.mul_one_right _).eqSymm]) (.eqRefl _)).eqTrans
-      ((weight_repetition one one (M*P) one (le_refl one) (positive_product _ _ hM hP) (le_refl one)).eqTrans hOne))
+    (GaussianRealMeans.unit_weight_mul_natural _ (positive_product _ _ hM hP))
 
 /-- The original quadratic energy divided by its diagonal mass. -/
 def normalizedMass (p P M : PTm n) : PTm n :=

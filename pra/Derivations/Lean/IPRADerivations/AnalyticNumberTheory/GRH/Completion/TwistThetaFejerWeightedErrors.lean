@@ -14,21 +14,20 @@ open LeanProofs.IPRA.Analysis
 open GaussianEuclideanDistanceName (fraction fraction_represents)
 open GaussianRationalCoefficientScaling (qmul_add)
 open GaussianRationalFiniteSum (sum multiplyBody)
-open GaussianRationalHorner (canonical positive_product qadd qmul)
+open GaussianRationalHorner (positive_product qadd qmul)
 open GaussianRationalKernelMajorant (embed_majorized embed_bound_of_le)
 open GaussianRationalMetric (bounded)
-open GaussianRationalNaturalScale (natScale naturalPoint natScale_as_product)
-open GaussianRationalPowerAlgebra (commute_nested qmul_commutative)
+open GaussianRationalNaturalScale (natScale)
+open GaussianRationalPowerAlgebra (commute_nested)
 open GaussianRationalReciprocal (bounded_product bounded_sum bound_congr)
-open GaussianRationalRiemannRefinement (constantBody constant_sum weight subst_weight weight_repetition)
+open GaussianRationalRiemannRefinement (constantBody constant_sum weight)
 open GaussianRationalSumMajorant (termsMajorized sum_majorized majorant_bound majorized_multiply)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr)
-open GaussianReciprocalHorner (qmul_associative qmul_one_right)
 open QSumTactics (qsum_compile_add qsum_compile_mul_left qsum_read_add qsum_read_mul_left)
 open RationalArithmetic (add multiply subst_add subst_multiply)
 open RationalGaussianEmbedding (embed subst_embed embed_add embed_multiply embed_canonical)
 open RationalGaussianRealPart (embedBody embed_sum)
-open TwistThetaFejerNormalizedMean (unit_weight)
+open GaussianRealMeans (unit_weight)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -82,16 +81,7 @@ private theorem majorant_sum (k : PTm 2) (N x α β : PTm n) :
 
 def average (f : PTm 2) (N x : PTm n) : PTm n := qmul (weight one one N) (sum f N x)
 
-theorem scaled_constant (q N : PTm n) (hN : Γ ⊢[PRAAx] le one N) (hq : Γ ⊢[PRAAx] canonical q) :
-    Γ ⊢[PRAAx] qmul (weight one one N) (natScale N q) ≐ q := by
-  have hOne : Γ ⊢[PRAAx] weight one one one ≐ GaussianRationalReciprocal.qone :=
-    (unit_weight one (le_refl one)).eqSymm.eqTrans RationalGaussianEmbedding.embed_one
-  have eq : Γ ⊢[PRAAx] qmul (weight one one N) (naturalPoint N) ≐ GaussianRationalReciprocal.qone :=
-    (qmul_congr (by ipra_congr (weight one one (var 0) : PTm 1) with [(Common.mul_one_right N).eqSymm]) (.eqRefl _)).eqTrans
-      ((weight_repetition one one N one (le_refl one) hN (le_refl one)).eqTrans hOne)
-  exact (qmul_congr (.eqRefl _) (natScale_as_product N q)).eqTrans
-    ((qmul_associative _ _ _).eqSymm.eqTrans ((qmul_congr eq (.eqRefl _)).eqTrans
-      ((qmul_commutative _ _).eqTrans (qmul_one_right q hq))))
+export GaussianRealMeans (scaled_constant)
 
 private theorem fraction_bound (A B : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
     Γ ⊢[PRAAx] bounded (embed (fraction A B)) A B :=
