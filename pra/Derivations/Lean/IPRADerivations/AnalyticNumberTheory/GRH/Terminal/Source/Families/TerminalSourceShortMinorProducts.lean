@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalSourceFibreRowAction
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Geometry.TerminalSourceDiagramProducts
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.FiniteAlgebra.TerminalFiniteAlgebraDeterminant
+import IPRADerivations.Algebra.FiniteAlgebra.DeterminantReading
 
 /-!
 # The selected source minors of the short-basis product array

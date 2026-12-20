@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalThetaCoordinateSum
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.FiniteAlgebra.TerminalFiniteRationalAlgebra
+import IPRADerivations.Algebra.FiniteAlgebra.Coordinates.CoordinateSum
+import IPRADerivations.Algebra.FiniteAlgebra.RationalBasisReading
 
 /-!
 # A common rational-coordinate realization of the finite lift operator
@@ -14,13 +14,11 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalThetaRationalCoordina
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open StandardGaussianFiniteFolds (eval_numeral)
 open TerminalFiniteAlgebraEmbedding (readBasisVector)
-open TerminalFiniteAlgebraProducts (read_basis_vector_of_value_eq)
 open TerminalFiniteRationalAlgebra (rationalBasisImages rationalBasisTable rationalBasisVector
-  rational_basis_embedding_law read_rational_basis_vector)
-open TerminalSignedTableReading (vectorCode vector_entry)
+  rational_basis_embedding_law read_field_code_eq)
+open LeanProofs.IPRA.Foundations.MasterCertificate (vectorCode vector_entry vector_table_entry)
 open TerminalThetaCoordinateSum (thetaCoordinate read_theta_coordinate)
 
 open scoped BigOperators
@@ -50,16 +48,7 @@ private theorem field_table_entry (B : Module.Basis (Fin d) ℚ E) (P : Fin g �
     (i : Fin g) (j : Fin x) :
     ([] : List (Fm PTm k)) ⊢[PRAAx] entry (entry (fieldTable B P) (num i.val)) (num j.val) ≐
       rationalBasisVector B (P i j) := by
-  unfold fieldTable
-  exact (entry_congr (vector_entry (fun t => fieldList B (P t)) i) (.eqRefl (num j.val))).eqTrans
-    (field_list_entry B (P i) j)
-
-private theorem read_field_code_eq (f : ℂ →+* K) (B : Module.Basis (Fin d) ℚ E)
-    (σ : E →ₐ[ℚ] K) (e : Fin k → ℕ) (v : E) (A : PTm k)
-    (code : ([] : List (Fm PTm k)) ⊢[PRAAx] A ≐ rationalBasisVector B v) :
-    readBasisVector f A (num d) e (rationalBasisImages B σ e) = σ v :=
-  (read_basis_vector_of_value_eq f (num d) e (rationalBasisImages B σ e)
-    (StandardArithmetic.eval_eq e code)).trans (read_rational_basis_vector f B σ v e)
+  exact vector_table_entry (fun a b => rationalBasisVector B (P a b)) i j
 
 /-- The exact chosen rational coordinates read the original two weighted sums.
 All source weights and responses in this statement are explicit inputs. -/

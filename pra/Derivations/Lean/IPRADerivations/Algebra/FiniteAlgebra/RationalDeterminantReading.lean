@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.FiniteAlgebra.TerminalFiniteRationalAlgebra
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.FiniteAlgebra.TerminalFiniteAlgebraDeterminant
+import IPRADerivations.Algebra.FiniteAlgebra.RationalBasisReading
+import IPRADerivations.Algebra.FiniteAlgebra.DeterminantReading
 
 /-!
 # Determinants and determinant products of original source field matrices
@@ -16,14 +16,13 @@ open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open StandardGaussianFiniteFolds (eval_numeral)
 open TerminalFiniteAlgebraDeterminant (basisDeterminant embeddedMatrix basis_determinant_reads_det)
 open TerminalFiniteAlgebraEmbedding (readBasisVector)
 open TerminalFiniteAlgebraProducts (basisProductFold basis_product_fold_reads_prod read_basis_vector_of_value_eq)
 open TerminalFiniteRationalAlgebra (rationalBasisVector rationalBasisTable rationalBasisImages
-  rational_basis_embedding_law read_rational_basis_vector)
-open TerminalSignedTableReading (vectorCode vector_entry)
+  rational_basis_embedding_law read_rational_basis_vector read_field_code_eq)
+open LeanProofs.IPRA.Foundations.MasterCertificate (vectorCode vector_entry vector_table_entry)
 
 open scoped BigOperators
 
@@ -40,9 +39,7 @@ private theorem rational_basis_matrix_at (B : Module.Basis (Fin d) ℚ E) (A : M
     (i j : Fin m) :
     ([] : List (Fm PTm k)) ⊢[PRAAx] cell (rationalBasisMatrix B A) (num i.val) (num j.val) ≐
       rationalBasisVector B (A i j) := by
-  unfold rationalBasisMatrix
-  exact (entry_congr (vector_entry (fun i => vectorCode fun j => rationalBasisVector B (A i j)) i)
-    (.eqRefl (num j.val))).eqTrans (vector_entry (fun j => rationalBasisVector B (A i j)) j)
+  exact vector_table_entry (fun a b => rationalBasisVector B (A a b)) i j
 
 /-- The literal determinant of the finite field matrix. -/
 noncomputable def rationalBasisDeterminant (B : Module.Basis (Fin d) ℚ E)
@@ -63,12 +60,7 @@ theorem read_rational_basis_determinant (φ : ℂ →+* K) (B : Module.Basis (Fi
     ext i j
     let I := iCast i
     let J := iCast j
-    have iEq : I.val = i.val := rfl
-    have jEq : J.val = j.val := rfl
-    change readBasisVector φ (cell (rationalBasisMatrix B A) (num i.val) (num j.val)) (num d) e
-          (rationalBasisImages B σ e) = σ (A I J)
-    rw [← iEq, ← jEq, read_basis_vector_of_value_eq φ (num d) e _ (StandardArithmetic.eval_eq e
-      (rational_basis_matrix_at B A I J)), read_rational_basis_vector]
+    exact read_field_code_eq φ B σ e (A I J) _ (rational_basis_matrix_at B A I J)
   rw [matrix_eq, Matrix.det_submatrix_equiv_self]
   exact (RingHom.map_det σ.toRingHom A).symm
 

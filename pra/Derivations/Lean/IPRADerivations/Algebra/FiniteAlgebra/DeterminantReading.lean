@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.StandardModel.RuntimeDeterminantPermutationReading
 import IPRADerivations.Algebra.FiniteAlgebra.Products
 import IPRADerivations.Algebra.FiniteAlgebra.WeightedSums
 import IPRADerivations.Analysis.LinearAlgebra.StandardModel.RuntimeDeterminantSignReading
@@ -56,24 +57,11 @@ private def signBody : PTm 2 := signTerm (sndT (sndT (sndT (var 1)))) (var 0)
 
 private theorem product_body_at (T D U A m s : PTm k) :
     Γ ⊢[PRAAx] inst2 productBody s (termsData T D U A m) ≐ productTerm T D U A m s := by
-  simp only [productBody, termsData, inst2, subst_productTerm, subst_fstT, subst_sndT,
-    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
-  have td := fst_pair (Γ := Γ) (pairT T D) (pairT U (pairT A m))
-  have uam := snd_pair (Γ := Γ) (pairT T D) (pairT U (pairT A m))
-  have am := (congrSnd uam).eqTrans (snd_pair U (pairT A m))
-  ipra_congr (productTerm (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) : PTm 6)
-    with [(congrFst td).eqTrans (fst_pair T D), (congrSnd td).eqTrans (snd_pair T D),
-      (congrFst uam).eqTrans (fst_pair U (pairT A m)), (congrFst am).eqTrans (fst_pair A m),
-      (congrSnd am).eqTrans (snd_pair A m), .eqRefl s]
+  ipra_eval [productBody, termsData, subst_productTerm]
 
 private theorem sign_body_at (T D U A m s : PTm k) :
     Γ ⊢[PRAAx] inst2 signBody s (termsData T D U A m) ≐ signTerm m s := by
-  simp only [signBody, termsData, inst2, subst_signTerm, subst_sndT,
-    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
-  have uam := snd_pair (Γ := Γ) (pairT T D) (pairT U (pairT A m))
-  have am := (congrSnd uam).eqTrans (snd_pair U (pairT A m))
-  ipra_congr (signTerm (var 0) (var 1) : PTm 2)
-    with [(congrSnd am).eqTrans (snd_pair A m), .eqRefl s]
+  ipra_eval [signBody, termsData, subst_signTerm]
 
 /-- Determinant code of the given square matrix of finite-algebra vectors. -/
 def basisDeterminant (T D U A m : PTm k) : PTm k :=

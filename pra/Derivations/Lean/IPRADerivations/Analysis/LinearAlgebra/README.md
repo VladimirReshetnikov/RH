@@ -264,6 +264,21 @@ share the [product rewriting code](Matrices/MatrixProductTactic.lean).
 See the [regression examples](../../Checks/MatrixProductTacticTests.lean)
 for applications and required hypotheses.
 
+### Packing a rectangular family of known size
+
+If Lean already supplies a family `v : Fin R → Fin N → PTm k`, pack each row
+with [`vectorCode`](../../Foundations/FixedSequence.lean) and then pack the
+rows. This produces the same length and reverse stack as `fixedSequence`.
+For `i : Fin R` and `j : Fin N`, `vector_table_entry v i j` proves
+
+```lean
+Γ ⊢[PRAAx] entry (entry (vectorCode fun a => vectorCode (v a)) (num i.val)) (num j.val) ≐ v i j
+```
+
+The index types supply both bounds. For example, the
+[signed table](../RationalArithmetic/StandardModel/StandardGaussianSignedTable.lean)
+packs the positive and negative parts of each integer into its cell.
+
 ### Square integer matrices of fixed size
 
 When Lean knows the size `k`, [`Core.LinearAlgebra`](../../Core/LinearAlgebra.lean)

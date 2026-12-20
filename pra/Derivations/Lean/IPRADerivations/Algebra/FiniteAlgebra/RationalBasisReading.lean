@@ -1,5 +1,5 @@
-import IPRADerivations.Algebra.FiniteAlgebra.BasisEmbedding
-import IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussianSignedTable
+import IPRADerivations.Algebra.FiniteAlgebra.Products
+import IPRADerivations.Foundations.FixedSequence
 import Mathlib.LinearAlgebra.Basis.Basic
 import Mathlib.Algebra.Algebra.Rat
 
@@ -21,11 +21,11 @@ open LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder (code)
 open LeanProofs.IPRA.Analysis.GaussianRationalHorner (ofGaussian)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open LeanProofs.IPRA.Foundations.NumeralPrimes (num_le)
+open TerminalFiniteAlgebraProducts (read_basis_vector_of_value_eq)
 open StandardGaussian (readGaussian readGaussian_congr readInteger readInteger_nat read_ofGaussian)
 open StandardGaussianFiniteFolds (eval_numeral)
 open TerminalFiniteAlgebraEmbedding (basisProductEntry basisProductVector readBasisVector basis_product_reads_mul)
-open TerminalSignedTableReading (vectorCode vector_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (vectorCode vector_entry vector_table_entry)
 
 open scoped BigOperators
 
@@ -41,7 +41,7 @@ def rationalCode (q : ℚ) : PTm k :=
 /-- The real-axis code reads the same exact rational. -/
 theorem read_rational_code (q : ℚ) (e : Fin k → ℕ) : readGaussian (rationalCode q) e = (q : ℂ) := by
   have den : ([] : List (Fm PTm k)) ⊢[PRAAx] le one (num q.den) :=
-    num_le (Nat.succ_le_iff.mpr q.den_pos)
+    OrderTactics.one_le_num (Nat.succ_le_iff.mpr q.den_pos)
   rw [rationalCode, read_ofGaussian _ _ _ e den, eval_numeral, readInteger_nat, StandardArithmetic.eval_zero, Nat.cast_zero, zero_div]
   have numerator : (q.num.toNat : ℤ) - ((-q.num).toNat : ℤ) = q.num := by omega
   apply Complex.ext
@@ -64,18 +64,18 @@ theorem rational_basis_vector_at (B : Module.Basis (Fin d) ℚ E) (x : E) (i : F
     ([] : List (Fm PTm k)) ⊢[PRAAx] entry (rationalBasisVector B x) (num i.val) ≐
       rationalCode (B.repr x i) := vector_entry _ i
 
+/-- Each cell stores all coordinates of one product of basis vectors. -/
+theorem rational_basis_product_at (B : Module.Basis (Fin d) ℚ E) (i j : Fin d) :
+    ([] : List (Fm PTm k)) ⊢[PRAAx]
+      entry (entry (rationalBasisTable B) (num i.val)) (num j.val) ≐ rationalBasisVector B (B i * B j) :=
+  vector_table_entry (fun a b => rationalBasisVector B (B a * B b)) i j
+
 theorem rational_basis_table_at (B : Module.Basis (Fin d) ℚ E) (i j l : Fin d) :
     ([] : List (Fm PTm k)) ⊢[PRAAx]
       basisProductEntry (rationalBasisTable B) (num i.val) (num j.val) (num l.val) ≐
         rationalCode (B.repr (B i * B j) l) := by
-  let Wi : Fin d → PTm k := fun j => rationalBasisVector B (B i * B j)
-  let W : Fin d → PTm k := fun i => vectorCode (fun j => rationalBasisVector B (B i * B j))
-  have hi : ([] : List (Fm PTm k)) ⊢[PRAAx] entry (vectorCode W) (num i.val) ≐ vectorCode Wi :=
-    vector_entry W i
-  have hj : ([] : List (Fm PTm k)) ⊢[PRAAx] entry (vectorCode Wi) (num j.val) ≐
-      rationalBasisVector B (B i * B j) := vector_entry Wi j
-  have hij := (entry_congr hi (.eqRefl (num j.val))).eqTrans hj
-  exact (entry_congr hij (.eqRefl (num l.val))).eqTrans (rational_basis_vector_at B (B i * B j) l)
+  exact (entry_congr (rational_basis_product_at B i j) (.eqRefl (num l.val))).eqTrans
+    (rational_basis_vector_at B (B i * B j) l)
 
 variable {K : Type*} [Field K] [CharZero K]
 
@@ -108,6 +108,14 @@ theorem read_rational_basis_vector (φ : ℂ →+* K) (B : Module.Basis (Fin d) 
   rw [hi, readGaussian_congr e (rational_basis_vector_at B x i), read_rational_code, map_ratCast]
   rfl
 
+/-- Reading respects any proved code for the given coordinates. -/
+theorem read_field_code_eq (f : ℂ →+* K) (B : Module.Basis (Fin d) ℚ E)
+    (σ : E →ₐ[ℚ] K) (e : Fin k → ℕ) (v : E) (A : PTm k)
+    (code : ([] : List (Fm PTm k)) ⊢[PRAAx] A ≐ rationalBasisVector B v) :
+    readBasisVector f A (num d) e (rationalBasisImages B σ e) = σ v :=
+  (read_basis_vector_of_value_eq f (num d) e (rationalBasisImages B σ e)
+    (StandardArithmetic.eval_eq e code)).trans (read_rational_basis_vector f B σ v e)
+
 /-- The literal multiplication table satisfies its algebra law in every embedding
 of the source algebra. The field multiplication is computed with finite rational
 operations on one fixed representation. -/
@@ -119,17 +127,9 @@ theorem rational_basis_embedding_law (φ : ℂ →+* K) (B : Module.Basis (Fin d
           rationalBasisImages B σ e l := by
   let I := i.cast (eval_numeral d e)
   let J := j.cast (eval_numeral d e)
-  let iCast : Fin (termValue (num d : PTm k) e) ≃ Fin d := finCongr (eval_numeral _ _)
-  rw [← iCast.symm.sum_comp]
   change σ (B I) * σ (B J) = _
-  rw [← map_mul, ← repr_reads_sum B σ (B I * B J)]
-  apply Finset.sum_congr rfl
-  intro l _
-  have hl : (iCast.symm l).val = l.val := rfl
-  have hI : I.val = i.val := rfl
-  have hJ : J.val = j.val := rfl
-  rw [hl, ← hI, ← hJ, readGaussian_congr e (rational_basis_table_at B I J l), read_rational_code, map_ratCast]
-  rfl
+  rw [← map_mul]
+  exact (read_field_code_eq φ B σ e (B I * B J) _ (rational_basis_product_at B I J)).symm
 
 /-- Apply the common computed product to vectors of actual source elements. -/
 theorem rational_basis_product_reads_mul (φ : ℂ →+* K) (B : Module.Basis (Fin d) ℚ E)

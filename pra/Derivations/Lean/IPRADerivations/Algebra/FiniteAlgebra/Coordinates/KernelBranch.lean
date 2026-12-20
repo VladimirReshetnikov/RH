@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.FiniteAlgebra.TerminalFiniteKernelPath
+import IPRADerivations.Algebra.FiniteAlgebra.KernelPath
 
 /-!
 # Branching at the end of an original kernel path

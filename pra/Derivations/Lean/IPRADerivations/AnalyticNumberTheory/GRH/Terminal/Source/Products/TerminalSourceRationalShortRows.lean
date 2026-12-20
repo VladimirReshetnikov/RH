@@ -1,5 +1,4 @@
-import IPRADerivations.Analysis.LinearAlgebra.StandardModel.RuntimeDeterminantPermutationReading
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.FiniteAlgebra.TerminalFiniteRationalAlgebra
+import IPRADerivations.Algebra.FiniteAlgebra.RationalBasisReading
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalSourceFibreRowAction
 
 /-!
@@ -18,12 +17,13 @@ open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open StandardGaussian (readGaussian_congr)
+open TerminalFiniteAlgebraProducts (read_basis_vector_of_value_eq)
+open LeanProofs.IPRA.Foundations.StandardSequence (eval_entry)
 open StandardGaussianFiniteFolds (eval_numeral)
 open TerminalDiagramRadix (diagramLabelCount)
 open TerminalFiniteAlgebraEmbedding (readBasisVector)
 open TerminalFiniteRationalAlgebra (rationalBasisTable rationalBasisVector rationalBasisImages
-  rational_basis_embedding_law read_rational_basis_vector)
+  rational_basis_embedding_law read_field_code_eq)
 open TerminalSignedTableReading (vectorCode vector_entry)
 open TerminalSourceDiagram (PrefixDiagram Assignment pairLabel labelTerm sourceDiagramCode source_pair_lt_cap)
 open TerminalSourceFibreRowAction (sourceRowAction read_source_row_action)
@@ -61,15 +61,6 @@ private theorem short_basis_row_at (A : PrefixDiagram Row Colour n m colour colo
   unfold shortBasisRows
   exact (entry_congr ((entry_congr hj (.eqRefl (num r.val))).eqTrans hr) (.eqRefl (num a.val))).eqTrans ha
 
-omit [CharZero K] in
-private theorem read_basis_vector_eq {A B D : PTm 0} (φ : ℂ →+* K)
-    (basis : Fin (termValue D Assignment) → K) (h : ([] : List (Fm PTm 0)) ⊢[PRAAx] A ≐ B) :
-    readBasisVector φ A D Assignment basis = readBasisVector φ B D Assignment basis := by
-  unfold readBasisVector
-  apply Finset.sum_congr rfl
-  intro i _
-  rw [readGaussian_congr Assignment (entry_congr h (.eqRefl (num i.val)))]
-
 /-- Interpret a variable read through the exact shared table at its paired
 label. Numeralizing the label preserves the entry code in the standard model. -/
 private theorem read_short_unit_at (φ : ℂ →+* K)
@@ -88,16 +79,11 @@ private theorem read_short_unit_at (φ : ℂ →+* K)
         (rationalBasisImages B σ Assignment) =
       readBasisVector φ (entry (shortUnitArray A B ζ b z) (num l.val)) (num d) Assignment
         (rationalBasisImages B σ Assignment) := by
-    unfold readBasisVector
-    apply Finset.sum_congr rfl
-    intro i _
+    apply read_basis_vector_of_value_eq
     have value : termValue (labelTerm row c.val) Assignment = termValue (num l.val) Assignment :=
       (eval_numeral _ _).symm
-    have code : termValue (entry (entry (shortUnitArray A B ζ b z) (labelTerm row c.val)) (num i.val)) Assignment =
-        termValue (entry (entry (shortUnitArray A B ζ b z) (num l.val)) (num i.val)) Assignment := by
-      simp only [RuntimeDeterminantPermutationReading.eval_entry, value]
-    rw [StandardGaussianFiniteFolds.read_eq_of_value_eq Assignment code]
-  rw [h, read_basis_vector_eq φ _ atNum, read_rational_basis_vector]
+    rw [eval_entry, eval_entry, value]
+  exact h.trans (read_field_code_eq φ B σ Assignment _ _ atNum)
 
 /-- On the original source input, the coded finite-field row action evaluates
 exactly the product array before the determinant exponent factors. -/
@@ -114,7 +100,7 @@ theorem read_rational_source_short_row (φ : ℂ →+* K)
   rw [read_source_row_action φ _ _ _ _ _ _ _ _ _ (rational_basis_embedding_law φ B σ Assignment)]
   apply Finset.sum_congr rfl
   intro a _
-  rw [read_basis_vector_eq φ _ (short_basis_row_at A B Y j r a), read_rational_basis_vector,
+  rw [read_field_code_eq φ B σ Assignment _ _ (short_basis_row_at A B Y j r a),
     read_short_unit_at φ A B σ ζ b z j a c]
   simp only [map_pow]
 

@@ -57,15 +57,7 @@ theorem basis_kernel_matrix_length (T D N M A V : PTm k) :
 theorem basis_kernel_matrix_at (T D N M A V i : PTm k) (hi : Γ ⊢[PRAAx] lt i M) :
     Γ ⊢[PRAAx] entry (basisKernelMatrix T D N M A V) i ≐ basisKernelRow T D N A V i := by
   refine (sequence_decode matrixBody hi).eqTrans ?_
-  simp only [matrixBody, matrixData, inst2, subst_basisKernelRow, subst_fstT, subst_sndT,
-    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
-  have td := fst_pair (Γ := Γ) (pairT T D) (pairT N (pairT A V))
-  have nv := snd_pair (Γ := Γ) (pairT T D) (pairT N (pairT A V))
-  have av := (congrSnd nv).eqTrans (snd_pair N (pairT A V))
-  ipra_congr (basisKernelRow (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) : PTm 6)
-    with [(congrFst td).eqTrans (fst_pair T D), (congrSnd td).eqTrans (snd_pair T D),
-      (congrFst nv).eqTrans (fst_pair N (pairT A V)), (congrFst av).eqTrans (fst_pair A V),
-      (congrSnd av).eqTrans (snd_pair A V), .eqRefl i]
+  ipra_eval [matrixBody, matrixData, subst_basisKernelRow]
 
 /-- The literal outgoing row reads as the corresponding original jet-map row
 whenever its input matrix and vector read as the source ones. -/

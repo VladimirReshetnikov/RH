@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.FiniteAlgebra.TerminalFiniteKernelMatrix
+import IPRADerivations.Algebra.FiniteAlgebra.KernelMatrix
 
 /-!
 # The computed successive matrix actions of a source kernel path
@@ -16,7 +16,7 @@ open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open RuntimeDeterminantPermutationReading (eval_entry entryValue)
+open LeanProofs.IPRA.Foundations.StandardSequence (eval_entry)
 open StandardGaussianFiniteFolds (eval_numeral)
 open StandardGaussian (readGaussian)
 open TerminalFiniteAlgebraEmbedding (basisProductEntry readBasisVector)
@@ -54,35 +54,20 @@ def kernelPathPrefix (T D W A V m : PTm k) : PTm k := ap2 pathF m (pathData T D 
 theorem kernel_path_prefix_zero (T D W A V : PTm k) :
     Γ ⊢[PRAAx] kernelPathPrefix T D W A V zero ≐ V := by
   refine (rec2_zero startBody stepBody (pathData T D W A V)).eqTrans ?_
-  simp only [startBody, pathData, subst_sndT, Syn.subst_var]
-  have ta := snd_pair (Γ := Γ) (pairT T D) (pairT W (pairT A V))
-  have av := (congrSnd ta).eqTrans (snd_pair W (pairT A V))
-  exact (congrSnd av).eqTrans (snd_pair A V)
+  ipra_eval [startBody, pathData]
 
 /-- The open recurrence for the actual primitive-recursive kernel product. -/
 theorem kernel_path_prefix_succ (T D W A V m : PTm k) :
     Γ ⊢[PRAAx] kernelPathPrefix T D W A V (succ m) ≐
       kernelPathStep T D W A m (kernelPathPrefix T D W A V m) := by
   refine (rec2_succ startBody stepBody m (pathData T D W A V)).eqTrans ?_
-  simp only [kernelPathPrefix, pathF, stepBody, pathData, subst_kernelPathStep, subst_fstT, subst_sndT,
-    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-    Matrix.head_cons, Matrix.tail_cons]
-  have td := fst_pair (Γ := Γ) (pairT T D) (pairT W (pairT A V))
-  have wa := snd_pair (Γ := Γ) (pairT T D) (pairT W (pairT A V))
-  have av := (congrSnd wa).eqTrans (snd_pair W (pairT A V))
-  ipra_congr (kernelPathStep (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) : PTm 6)
-    with [(congrFst td).eqTrans (fst_pair T D), (congrSnd td).eqTrans (snd_pair T D),
-      (congrFst wa).eqTrans (fst_pair W (pairT A V)), (congrFst av).eqTrans (fst_pair A V),
-      .eqRefl _, .eqRefl _]
+  change Γ ⊢[PRAAx] inst3 stepBody m (kernelPathPrefix T D W A V m) (pathData T D W A V) ≐ _
+  ipra_eval [stepBody, pathData, subst_kernelPathStep]
 
 /-- Every noninitial stage has its declared Weyl width. -/
 theorem kernel_path_prefix_succ_length (T D W A V m : PTm k) :
     Γ ⊢[PRAAx] length (kernelPathPrefix T D W A V (succ m)) ≐ entry W (succ m) := by
-  have eq := kernel_path_prefix_succ (Γ := Γ) T D W A V m
-  have h : Γ ⊢[PRAAx] length (kernelPathPrefix T D W A V (succ m)) ≐
-      length (kernelPathStep T D W A m (kernelPathPrefix T D W A V m)) := by
-    ipra_congr (length (var 0) : PTm 1) with [eq]
-  exact h.eqTrans (basis_kernel_matrix_length _ _ _ _ _ _)
+  exact (congrFst (kernel_path_prefix_succ T D W A V m)).eqTrans (basis_kernel_matrix_length _ _ _ _ _ _)
 
 /-- The reference product of the original supplied kernel matrices, with a
 separate Weyl width at every stage. -/
@@ -97,7 +82,7 @@ noncomputable def kernelPathReference {K : Type*} [CommRing K] (f : ℂ →+* K)
 private theorem read_entry_value_congr (P Q i : PTm k) (e : Fin k → ℕ)
     (h : termValue P e = termValue Q e) :
     termValue (entry P i) e = termValue (entry Q i) e :=
-  (eval_entry P i e).trans ((congrArg (fun u => entryValue u (termValue i e)) h).trans (eval_entry Q i e).symm)
+  by rw [eval_entry, eval_entry, h]
 
 /-- The standard reading of the literal kernel recursion is the successive
 family of matrix products at every stage. -/

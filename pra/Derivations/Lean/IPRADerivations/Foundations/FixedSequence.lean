@@ -14,6 +14,8 @@ namespace LeanProofs.IPRA.Foundations.MasterCertificate
 open_ipra
 open LeanProofs.IPRA.PTm (num)
 
+section
+
 variable {n m : ℕ} {Γ : List (Fm PTm n)}
 
 private def fixedStack (r : ℕ → PTm n) : ℕ → PTm n
@@ -50,5 +52,69 @@ theorem fixed_sequence_at (r : ℕ → PTm n) {N i : ℕ} (hi : i < N) :
 
 #print axioms subst_fixedSequence
 #print axioms fixed_sequence_at
+
+end
+
+/-! ## Vectors indexed by a finite type -/
+
+variable {k N : ℕ} {Γ : List (Fm PTm k)}
+
+private def vectorValues (v : Fin N → PTm k) (i : ℕ) : PTm k :=
+  if h : i < N then v ⟨i, h⟩ else zero
+
+/-- Store a finite vector with the length and reverse stack of a fixed sequence.
+Only the first `N` values of the extension are accessed. -/
+def vectorCode (v : Fin N → PTm k) : PTm k := fixedSequence (vectorValues v) N
+
+theorem vector_entry (v : Fin N → PTm k) (i : Fin N) :
+    Γ ⊢[PRAAx] entry (vectorCode v) (num i.val) ≐ v i := by
+  simpa only [vectorCode, vectorValues, dite_eq_left i.isLt] using
+    (fixed_sequence_at (Γ := Γ) (vectorValues v) i.isLt)
+
+/-- Two applications of the sequence decoder read a rectangular table. -/
+theorem vector_table_entry {R : ℕ} (v : Fin R → Fin N → PTm k) (i : Fin R) (j : Fin N) :
+    Γ ⊢[PRAAx] entry (entry (vectorCode fun a => vectorCode (v a)) (num i.val)) (num j.val) ≐ v i j :=
+  (entry_congr (vector_entry (fun a => vectorCode (v a)) i) (.eqRefl (num j.val))).eqTrans
+    (vector_entry (v i) j)
+
+/-- A host vector code is the sequence code of any program that computes its entries. -/
+theorem vector_eq_sequence {N : ℕ} (v : Fin N → PTm k) (f : PTm 2) (x : PTm k)
+    (h : ∀ i : Fin N, Γ ⊢[PRAAx] v i ≐ inst2 f (num i.val) x) :
+    Γ ⊢[PRAAx] vectorCode v ≐ sequence f (num N) x := by
+  have eq (d : ℕ) (hd : d ≤ N) :
+      Γ ⊢[PRAAx] fixedStack (vectorValues v) d ≐ stack f (num d) x := by
+    induction d with
+    | zero => exact (stack_zero f x).eqSymm
+    | succ d ih =>
+      have atD : Γ ⊢[PRAAx] vectorValues v d ≐ inst2 f (num d) x := by
+        rw [vectorValues, dite_eq_left (show d < N from hd)]
+        exact h ⟨d, hd⟩
+      exact (congrPairT atD (ih (Nat.le_of_succ_le hd))).eqTrans (stack_succ f (num d) x).eqSymm
+  exact congrPairT (.eqRefl _) (eq N (Nat.le_refl _))
+
+theorem constant_vector_sequence (x : PTm k) :
+    Γ ⊢[PRAAx] vectorCode (fun _ : Fin N => x) ≐ sequence (var 1) (num N) x :=
+  vector_eq_sequence _ (var 1) x fun _ => by simpa [inst2] using Prf.eqRefl x
+
+theorem vector_le_constant (v : Fin N → PTm k) (x : PTm k)
+    (h : ∀ i, Γ ⊢[PRAAx] le (v i) x) :
+    Γ ⊢[PRAAx] le (vectorCode v) (sequence (var 1) (num N) x) := by
+  have bound (d : ℕ) (hd : d ≤ N) :
+      Γ ⊢[PRAAx] le (fixedStack (vectorValues v) d) (stack (var 1) (num d) x) := by
+    induction d with
+    | zero => exact le_congr (.eqRefl _) (stack_zero (var 1) x).eqSymm (le_refl zero)
+    | succ d ih =>
+      have atD : Γ ⊢[PRAAx] le (vectorValues v d) x := by
+        rw [vectorValues, dite_eq_left (show d < N from hd)]
+        exact h ⟨d, hd⟩
+      have step : Γ ⊢[PRAAx] stack (var 1) (num (d + 1)) x ≐ pairT x (stack (var 1) (num d) x) := by
+        simpa only [num, inst2, Syn.subst_var, Matrix.cons_val_one, Matrix.cons_val_zero] using
+          stack_succ (Γ := Γ) (var 1) (num d) x
+      exact le_congr (.eqRefl _) step.eqSymm (pairT_mono atD (ih (Nat.le_of_succ_le hd)))
+  exact pairT_mono (le_refl _) (bound N (Nat.le_refl _))
+
+theorem sequence_congr (f : PTm 2) {N N' x x' : PTm k} (hN : Γ ⊢[PRAAx] N ≐ N')
+    (hx : Γ ⊢[PRAAx] x ≐ x') : Γ ⊢[PRAAx] sequence f N x ≐ sequence f N' x' :=
+  congrPairT hN (congrAp2 (stackF f) hN hx)
 
 end LeanProofs.IPRA.Foundations.MasterCertificate

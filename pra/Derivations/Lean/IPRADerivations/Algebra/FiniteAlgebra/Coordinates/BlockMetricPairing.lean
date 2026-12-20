@@ -1,6 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalTargetMetricAction
+import IPRADerivations.Algebra.FiniteAlgebra.Coordinates.BlockMetricAction
 import IPRADerivations.Algebra.FiniteAlgebra.RowAction
-import IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussianSignedTable
 
 /-!
 # The target metric pairing in the same finite algebra
@@ -24,7 +23,7 @@ open TerminalFiniteAlgebraEmbedding (basisProductEntry readBasisVector)
 open TerminalFiniteAlgebraProducts (read_basis_vector_of_value_eq)
 open TerminalFiniteAlgebraRowAction (basisDotVector basis_dot_reads_sum_mul)
 open TerminalFiniteAlgebraSums (weightedBasisSum weighted_basis_sum_reads_sum)
-open TerminalSignedTableReading (vectorCode vector_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (vectorCode vector_entry)
 open TerminalTargetMetricAction (targetMetricCoordinate read_target_metric_coordinate)
 open TerminalTargetValueMetric (rationalWeylMetric)
 

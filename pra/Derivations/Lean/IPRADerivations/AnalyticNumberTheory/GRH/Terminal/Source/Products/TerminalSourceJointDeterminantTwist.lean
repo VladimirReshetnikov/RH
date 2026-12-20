@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Geometry.TerminalSourceDiagram
 import IPRADerivations.Algebra.JointFieldExtension
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.FiniteAlgebra.TerminalRationalAlgebraDeterminant
+import IPRADerivations.Algebra.FiniteAlgebra.RationalDeterminantReading
 
 /-!
 # The original short-column determinant twist in the joint field

@@ -24,6 +24,26 @@ zero vectors by their entries at indices named by terms.
 nonzero summand whenever a coordinate of the weighted sum is nonzero
 at a point of a PRA model.
 
+## Rational bases and determinant readings
+
+[Encode the multiplication table of a rational basis](RationalBasisReading.lean).
+The cell at `(i,j)` is the entire coordinate vector of the product of the two
+basis elements. Reading this vector proves the multiplication law in every
+embedding. [Compute a determinant](DeterminantReading.lean) and
+[read determinants and their products](RationalDeterminantReading.lean)
+in that same basis.
+
+A [matrix action](KernelMatrix.lean) can be [iterated with changing widths](KernelPath.lean).
+[Select a final row](Coordinates/KernelBranch.lean) and
+[sum the responses over paths](Coordinates/KernelSums.lean).
+The [two weighted sums](Coordinates/CoordinateSum.lean) have
+[a rational realization](Coordinates/RationalCoordinateSum.lean),
+[norm bounds](Coordinates/CoordinateBounds.lean) and a
+[scaling rule](Coordinates/RationalGauge.lean).
+A [rational block metric](Coordinates/RationalBlockMetric.lean)
+[acts within each block](Coordinates/BlockMetricAction.lean) and
+[gives a Kronecker pairing](Coordinates/BlockMetricPairing.lean).
+
 ## Packed determinants and symmetric powers
 
 - [Packed minors](Packed/PackedMinor.lean) read columns of a matrix augmented by a scalar identity block. Compute the [selected determinant](Packed/SelectedDeterminant.lean), [search for a quotient](Packed/QuotientSearch.lean) and [recover a unit](Packed/ResidueUnitSearch.lean) from the multiplication tensor.

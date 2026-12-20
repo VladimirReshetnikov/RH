@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalThetaCoordinateSum
+import IPRADerivations.Algebra.FiniteAlgebra.Coordinates.CoordinateSum
 import Mathlib.Analysis.Normed.Field.Basic
 import Mathlib.Analysis.Normed.Group.Ultra
 

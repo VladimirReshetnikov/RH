@@ -17,8 +17,7 @@ These are closed derivations indexed by the Lean data. The hypothesis on the ord
 is necessary: the cell diagram lists every fibre in increasing order, and a diagram with another
 enumeration has a different code.
 
-The module reads the private definitions of the two host encoders through `open private`; no
-existing module is changed.
+The finite-vector comparison is supplied by `Foundations.FixedSequence`.
 -/
 
 set_option autoImplicit false
@@ -26,11 +25,10 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionCellNumerals
 
 open_ipra
-open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (naturalTerms)
 open LeanProofs.IPRA.Analysis.GaussianRationalFiberVandermonde (tableBody rowBody table_body_at row_body_at)
-open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
+open LeanProofs.IPRA.Foundations.BoundedSyntax (formula)
 open LeanProofs.IPRA.Foundations.FilteredEnumerationCode (count data values values_at list_lookup)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence stack stack_zero stack_succ)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open LeanProofs.IPRA.Foundations.NumeralPrimes (num_lt)
 open StandardBoundedNumerals (prove_bounded_at_numerals)
@@ -53,8 +51,6 @@ open TerminalSourceFamilyShapeReading
   (packedShape packedHeight packed_columns packed_row_colours packed_column_colours)
 open TerminalSourceFamilyTable (columns rowColours columnColours)
 
-open private vectorStack from
-  IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussianSignedTable
 open private prefixOrdinals labelMatrix codedFactor from
   IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Geometry.TerminalSourceDiagram
 open private fibreWord from
@@ -66,25 +62,7 @@ section Codes
 
 variable {k : ℕ} {Γ : List (Fm PTm k)}
 
-/-- A host vector code is the sequence code of any program that computes its entries. -/
-theorem vector_eq_sequence {N : ℕ} (v : Fin N → PTm k) (f : PTm 2) (x : PTm k)
-    (h : ∀ i : Fin N, Γ ⊢[PRAAx] v i ≐ inst2 f (num i.val) x) :
-    Γ ⊢[PRAAx] vectorCode v ≐ sequence f (num N) x := by
-  have sameStack : ∀ (M : ℕ) (u : Fin M → PTm k),
-      (∀ i : Fin M, Γ ⊢[PRAAx] u i ≐ inst2 f (num i.val) x) →
-        (Γ ⊢[PRAAx] vectorStack M u ≐ stack f (num M) x) := by
-    intro M
-    induction M with
-    | zero => exact fun _ _ => (stack_zero f x).eqSymm
-    | succ M ih =>
-      intro u hu
-      exact (congrPairT (hu (Fin.last M)) (ih (fun i => u i.castSucc) (fun i => hu i.castSucc))).eqTrans
-        (by simpa [num] using (stack_succ f (num M) x).eqSymm)
-  exact congrPairT (.eqRefl _) (sameStack N v h)
-
-theorem sequence_congr (f : PTm 2) {N N' x x' : PTm k} (hN : Γ ⊢[PRAAx] N ≐ N')
-    (hx : Γ ⊢[PRAAx] x ≐ x') : Γ ⊢[PRAAx] sequence f N x ≐ sequence f N' x' := by
-  ipra_congr (sequence f (var 0) (var 1) : PTm 2) with [hN, hx]
+export LeanProofs.IPRA.Foundations.MasterCertificate (vector_eq_sequence sequence_congr)
 
 /-- The word of the first `h` ordinals, in the two encodings. -/
 theorem prefix_word_at_numeral (h : ℕ) (H : PTm k) (hH : Γ ⊢[PRAAx] H ≐ num h) :
@@ -193,11 +171,11 @@ theorem fibre_size_at_numeral (B : CertifiedProfile A) (j : Fin m) (X : ℕ) :
   | succ X ih =>
     by_cases hc : rowColour B.shape X = columnColour B.shape j.val
     · rw [show classCount B j (X + 1) = classCount B j X + 1 by
-        rw [classCount, Finset.range_add_one, Finset.filter_insert, if_pos hc,
+        rw [classCount, Finset.range_add_one, Finset.filter_insert, ite_eq_left hc,
           Finset.card_insert_of_notMem (by simp)]; rfl]
       exact (fibre_size_succ_of_colour _ (num X) (num j.val) ((colour_decision B j X).1 hc)).eqTrans (congrSucc ih)
     · rw [show classCount B j (X + 1) = classCount B j X by
-        rw [classCount, Finset.range_add_one, Finset.filter_insert, if_neg hc]; rfl]
+        rw [classCount, Finset.range_add_one, Finset.filter_insert, ite_eq_right hc]; rfl]
       exact (fibre_size_succ_of_other _ (num X) (num j.val) ((colour_decision B j X).2 hc)).eqTrans ih
 
 private theorem fibre_size_total (B : CertifiedProfile A) (mono : IncreasingFibres A) (j : Fin m) :

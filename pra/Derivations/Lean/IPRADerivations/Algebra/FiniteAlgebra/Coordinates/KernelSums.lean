@@ -1,6 +1,8 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalThetaCoordinateSum
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalThetaKernelBranch
-import IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussianSignedTable
+import IPRADerivations.Algebra.FiniteAlgebra.Coordinates.CoordinateSum
+import IPRADerivations.Algebra.FiniteAlgebra.Coordinates.KernelBranch
+import IPRADerivations.Foundations.FixedSequence
+import Mathlib.Data.Fintype.BigOperators
+import Mathlib.Logic.Equiv.Fin.Basic
 
 /-!
 # Assemble the actual finite kernel paths of a target lift coordinate
@@ -17,12 +19,11 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalThetaKernelSums
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open StandardGaussian (readGaussian)
 open StandardGaussianFiniteFolds (eval_numeral)
 open TerminalFiniteAlgebraEmbedding (basisProductEntry readBasisVector)
 open TerminalFiniteAlgebraProducts (read_basis_vector_of_value_eq)
-open TerminalSignedTableReading (vectorCode vector_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (vectorCode vector_entry vector_table_entry)
 open TerminalThetaCoordinateSum (thetaCoordinate read_theta_coordinate)
 open TerminalThetaKernelBranch (kernelBranchCoordinate)
 
@@ -72,8 +73,7 @@ def thetaKernelCoordinate (A : KernelSumInput k g c x) : PTm k :=
 private theorem response_at (A : KernelSumInput k g c x) (t : Fin g) (j : Fin (c*x)) :
     ([] : List (Fm PTm k)) ⊢[PRAAx] entry
       (entry (vectorCode fun t => vectorCode (innerResponse A t)) (num t.val)) (num j.val) ≐ innerResponse A t j :=
-  (entry_congr (vector_entry (fun q => vectorCode (innerResponse A q)) t) (.eqRefl (num j.val))).eqTrans
-    (vector_entry (innerResponse A t) j)
+  vector_table_entry (innerResponse A) t j
 
 /-- The literal code sums the computed kernel responses over the original
 class and support indices, with their actual respective weights. -/

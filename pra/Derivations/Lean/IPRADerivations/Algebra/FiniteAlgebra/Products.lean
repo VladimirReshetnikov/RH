@@ -1,5 +1,5 @@
 import IPRADerivations.Algebra.FiniteAlgebra.BasisEmbedding
-import IPRADerivations.Analysis.LinearAlgebra.StandardModel.RuntimeDeterminantPermutationReading
+import IPRADerivations.Foundations.StandardModel.StandardSequence
 
 /-!
 # Products in the common finite algebra
@@ -14,7 +14,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalFiniteAlgebraProducts
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open RuntimeDeterminantPermutationReading (eval_entry)
+open LeanProofs.IPRA.Foundations.StandardSequence (eval_entry)
 open StandardArithmetic (eval_ap2)
 open StandardGaussian (readGaussian)
 open StandardGaussianFiniteFolds (eval_numeral read_eq_of_value_eq)

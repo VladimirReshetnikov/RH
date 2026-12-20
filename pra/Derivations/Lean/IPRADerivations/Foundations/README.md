@@ -7,6 +7,7 @@ This directory contains **555 Lean modules** providing cross-domain iPRA infrast
 ## Main themes
 - [Standard numeral evaluation](StandardModel/StandardNumeralEvaluation.lean) reads numerals with `eval_num` and `eval_one`. Use `prove_eq_at_numerals` to turn equality at a fixed valuation into a closed iPRA derivation.
 - [Finite products](StandardModel/StandardFolds.lean) evaluate the product program by reading its body at each natural index.
+- [Fixed sequences and finite vectors](FixedSequence.lean) share one reverse stack. Read a rectangular table with `vector_table_entry` and identify the result of a sequence program with `vector_eq_sequence`.
 - [Finite radix vectors](StandardModel/FiniteRadix.lean) recover every digit of an encoded vector and bound its size. [Radix words](StandardModel/RadixWords.lean) connect the iPRA digit operation to ordinary base expansion and show that the digits determine a bounded word. For any nonzero word in range, the [digit search](RadixNonzeroDigit.lean) finds a nonzero coordinate.
 - [Sequence lookup](StandardModel/StandardSequence.lean) gives the same value whenever the sequence code and index agree, even across environments of different arities.
 - [Signed magnitudes](SignedMagnitude.lean) recover either sign of an integer from its absolute value.

@@ -61,15 +61,7 @@ theorem chain_coordinates_length (T D G X Ψ P : PTm k) :
 theorem chain_coordinates_at (T D G X Ψ P i : PTm k) (hi : Γ ⊢[PRAAx] lt i G) :
     Γ ⊢[PRAAx] entry (chainCoordinates T D G X Ψ P) i ≐ chainCoordinate T D X Ψ P i := by
   refine (sequence_decode chainBody hi).eqTrans ?_
-  simp only [chainBody, chainData, inst2, subst_chainCoordinate, subst_fstT, subst_sndT,
-    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
-  have td := fst_pair (Γ := Γ) (pairT T D) (pairT X (pairT Ψ P))
-  have xp := snd_pair (Γ := Γ) (pairT T D) (pairT X (pairT Ψ P))
-  have pp := (congrSnd xp).eqTrans (snd_pair X (pairT Ψ P))
-  ipra_congr (chainCoordinate (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) : PTm 6)
-    with [(congrFst td).eqTrans (fst_pair T D), (congrSnd td).eqTrans (snd_pair T D),
-      (congrFst xp).eqTrans (fst_pair X (pairT Ψ P)), (congrFst pp).eqTrans (fst_pair Ψ P),
-      (congrSnd pp).eqTrans (snd_pair Ψ P), .eqRefl i]
+  ipra_eval [chainBody, chainData, subst_chainCoordinate]
 
 /-- Compute one lifted value coordinate from the weights of the source good
 projection and the finite chain datum. `C` contains the source coefficients

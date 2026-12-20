@@ -1,5 +1,5 @@
 import IPRADerivations.Algebra.FiniteAlgebra.RowAction
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.FiniteAlgebra.TerminalFiniteRationalAlgebra
+import IPRADerivations.Algebra.FiniteAlgebra.RationalBasisReading
 import Mathlib.Analysis.Normed.Field.Basic
 import Mathlib.Analysis.Normed.Group.Ultra
 

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalTargetValueMetric
+import IPRADerivations.Algebra.FiniteAlgebra.Coordinates.RationalBlockMetric
 import IPRADerivations.Algebra.FiniteAlgebra.WeightedSums
 import IPRADerivations.Algebra.FiniteAlgebra.Products
 
@@ -37,15 +37,11 @@ private def valueBody : PTm 2 := entry (sndT (var 1)) (var 0)
 
 private theorem weight_body_at (W V j : PTm k) :
     Γ ⊢[PRAAx] inst2 weightBody j (pairT W V) ≐ entry W j := by
-  simp only [weightBody, inst2, subst_entry, subst_fstT, Syn.subst_var, Matrix.cons_val_zero,
-    Matrix.cons_val_one]
-  exact LeanProofs.IPRA.Foundations.SequenceComposition.entry_congr (fst_pair W V) (.eqRefl j)
+  ipra_eval [weightBody, subst_entry]
 
 private theorem value_body_at (W V j : PTm k) :
     Γ ⊢[PRAAx] inst2 valueBody j (pairT W V) ≐ entry V j := by
-  simp only [valueBody, inst2, subst_entry, subst_sndT, Syn.subst_var, Matrix.cons_val_zero,
-    Matrix.cons_val_one]
-  exact LeanProofs.IPRA.Foundations.SequenceComposition.entry_congr (snd_pair W V) (.eqRefl j)
+  ipra_eval [valueBody, subst_entry]
 
 /-- One output entry of the target metric. The input is indexed by class and
 then by the Weyl coordinate within that class. -/

@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.FiniteAlgebra.TerminalFiniteRationalAlgebra
+import IPRADerivations.Analysis.Polynomials.Determinants.GaussianPolynomialDeterminantTerms
+import IPRADerivations.Algebra.FiniteAlgebra.RationalBasisReading
 import IPRADerivations.Foundations.StandardModel.StandardEuclideanReading
 import Mathlib.LinearAlgebra.Matrix.Kronecker
 
@@ -17,12 +18,11 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (naturalTerms term
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
 open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero subst_qzero)
 open LeanProofs.IPRA.Analysis.RationalArithmetic (select subst_select select_one select_zero)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open StandardArithmetic (eval_eq_single)
 open StandardGaussian (readGaussian readGaussian_congr)
 open StandardGaussianFiniteFolds (eval_numeral read_eq_of_value_eq read_qzero)
 open TerminalFiniteRationalAlgebra (rationalCode read_rational_code)
-open TerminalSignedTableReading (vectorCode vector_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (vectorCode vector_table_entry)
 
 open scoped Kronecker
 
@@ -51,9 +51,7 @@ def rationalWeylMetric (G : Matrix (Fin s) (Fin s) ℚ) : PTm k :=
 theorem rational_weyl_metric_at (G : Matrix (Fin s) (Fin s) ℚ) (i j : Fin s) :
     ([] : List (Fm PTm k)) ⊢[PRAAx] cell (rationalWeylMetric G) (num i.val) (num j.val) ≐
       rationalCode (G i j) := by
-  unfold rationalWeylMetric
-  exact (entry_congr (vector_entry (fun i => vectorCode fun j => rationalCode (G i j)) i)
-    (.eqRefl (num j.val))).eqTrans (vector_entry (fun j => rationalCode (G i j)) j)
+  exact vector_table_entry (fun a b => rationalCode (G a b)) i j
 
 /-- The literal metric lookup is precisely the same block diagonal metric as
 the original source, including the zero between distinct classes. -/
@@ -67,13 +65,13 @@ theorem read_value_metric_entry (G : Matrix (Fin s) (Fin s) ℚ) (e : Fin k → 
       change termValue (num p.val : PTm k) e = termValue (num q.val : PTm k) e
       simp only [same]
     rw [read_eq_of_value_eq e (eval_eq_single e h (value_metric_same _ _ _ _ _ Prf.hyp0)),
-      readGaussian_congr e (rational_weyl_metric_at G i j), read_rational_code, if_pos same, _root_.one_mul]
+      readGaussian_congr e (rational_weyl_metric_at G i j), read_rational_code, ite_eq_left same, _root_.one_mul]
   · have value : p.val ≠ q.val := fun h => same (Fin.ext h)
     have h : naturalTerms.Holds (neg ((num p.val : PTm k) ≐ num q.val)) e := by
       change (termValue (num p.val : PTm k) e = termValue (num q.val : PTm k) e) → False
       simpa only [eval_numeral] using value
     rw [read_eq_of_value_eq e (eval_eq_single e h (value_metric_different _ _ _ _ _ Prf.hyp0)),
-      read_qzero, if_neg same]
+      read_qzero, ite_eq_right same]
     simp
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalTargetValueMetric
