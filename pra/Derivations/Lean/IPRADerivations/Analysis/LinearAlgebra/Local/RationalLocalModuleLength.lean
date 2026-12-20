@@ -45,12 +45,7 @@ open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
 open LeanProofs.IPRA.Foundations.BoundedSyntaxInduction (induction_of_formula)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
-open GaussianRationalHorner (qzero qmul)
-open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_left qmul_zero_right)
-open GaussianRationalMatrixFiniteSums (scalarDot scalarBody scalarData subst_scalarData scalar_body_at)
-open RationalRowSpanGaussianEmbedding (matrix subst_matrix matrix_lookup)
-open RationalGaussianEmbedding (scalarZero scalarOne subst_scalarZero subst_scalarOne
-  embed subst_embed embed_eq_iff embed_congr embed_zero embed_multiply embed_canonical)
+open RationalGaussianEmbedding (scalarZero scalarOne subst_scalarZero subst_scalarOne)
 open RationalSupMetric (numeratorOf denominatorOf subst_numeratorOf subst_denominatorOf)
 open RationalArgmin (rationalEq subst_rationalEq)
 open RationalAlgebra (add_congr add_commutative add_associative multiply_congr multiply_add
@@ -62,7 +57,7 @@ open RationalDivision (divide subtract reciprocal reciprocal_nonzero subst_recip
   multiply_one_left multiply_one_right multiply_zero_left multiply_zero_right
   subtract_self add_zero_left add_zero_right
   negative_rationalEq_congr rationalEq_of_eq rationalEq_refl rationalEq_symm rationalEq_trans
-  rationalEq_recode rationalEq_add_congr rationalEq_multiply_congr
+  rationalEq_recode rationalEq_add_congr rationalEq_multiply_congr multiply_rationalEq_congr
   zabs_eq_zero_of_rationalEq_zero rationalEq_zero_of_zabs_eq_zero)
 open RationalDeterminantPrimeIntegral (integral
   integral_add integral_multiply integral_negative integral_normalize
@@ -84,7 +79,7 @@ open RationalMatrixAlgebra (isLt subst_isLt isLt_congr isLt_of_lt isLt_of_le
   determinant_identityMat determinant_congr determinant_congr_matEq determinant_matMul
   matEq matEq_intro matEq_at matEq_refl matEq_symm matEq_trans matEq_of_eq subst_matEq
   matMul matMul_congr matMul_congr_left matMul_congr_right matMul_assoc
-  matMul_id_left matMul_id_right subst_matMul matMul_cell_embedding qsum_single_term
+  matMul_id_left matMul_id_right subst_matMul matMul_cell_single
   diagMat subst_diagMat diagMat_at diagMat_diag diagMat_off integralRect_diagMat
   matMul_diag_left matMul_diag_right
   wellFormedRect wellFormedRect_at wellFormedRect_matMul
@@ -127,12 +122,6 @@ open RationalLocalExceptional (matNeg_eq_scaleMat matMul_add_left matMul_add_rig
 open RationalLocalLifting (determinant_size_zero matMul_eq_zero_cancel_right)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem fin_succ_zero {k : ℕ} : Fin.succ (0 : Fin (k + 1)) = (1 : Fin (k + 1 + 1)) := rfl
-@[simp] private theorem up_inst_zero (a : PTm n) :
-    Syn.up (Syn.inst a) (0 : Fin (n + 1 + 1)) = var 0 := rfl
-@[simp] private theorem up_inst_one (a : PTm n) :
-    Syn.up (Syn.inst a) (1 : Fin (n + 1 + 1)) = Syn.shift a := rfl
 
 private theorem lt_zero_absurd (φ : Fm PTm n) {k : PTm n}
     (h : Γ ⊢[PRAAx] lt k zero) : Γ ⊢[PRAAx] φ :=
@@ -1460,97 +1449,25 @@ private theorem matMul_rectDiag_right (U S M K N i j : PTm n)
     (hOff : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift K) ⟶ neg (var 0 ≐ Syn.shift j) ⟶
       rationalEq (cell (Syn.shift S) (var 0) (Syn.shift j)) scalarZero)) :
     Γ ⊢[PRAAx] rationalEq (cell (matMul U S M K N) i j) (multiply (cell U i j) (cell S j j)) := by
-  have hit : Γ ⊢[PRAAx] inst2 scalarBody j
-      (scalarData (matrix U M K) (matrix S K N) i j) ≐
-      embed (multiply (cell U i j) (cell S j j)) := by
-    have hbody := scalar_body_at (Γ := Γ) (matrix U M K) (matrix S K N) i j j
-    have hU := matrix_lookup U M K i j hi hjK
-    have hS := matrix_lookup S K N j j hjK hjN
-    exact hbody.eqTrans ((qmul_congr hU hS).eqTrans (embed_multiply (cell U i j) (cell S j j)).eqSymm)
-  have hzero : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift K) ⟶ neg (var 0 ≐ Syn.shift j) ⟶
-      inst2 scalarBody (var 0) (Syn.shift (scalarData (matrix U M K) (matrix S K N) i j)) ≐ qzero) := by
-    refine .allI (.impI (.impI ?_))
-    let U₁ := Syn.shift U; let S₁ := Syn.shift S; let M₁ := Syn.shift M
-    let K₁ := Syn.shift K; let N₁ := Syn.shift N; let i₁ := Syn.shift i; let j₁ := Syn.shift j
-    let k : PTm (n + 1) := var 0
-    let Δ := neg (k ≐ j₁) :: lt k K₁ :: Γ.map Fm.shift
-    have hOff₁ : Δ ⊢[PRAAx] lt k K₁ ⟶ neg (k ≐ j₁) ⟶ rationalEq (cell S₁ k j₁) scalarZero :=
-      hOff.allOpen.wk.wk
-    have hS0 : Δ ⊢[PRAAx] rationalEq (cell S₁ k j₁) scalarZero :=
-      Prf.impE (Prf.impE hOff₁ Prf.hyp1) Prf.hyp0
-    have hEmb0 : Δ ⊢[PRAAx] embed (cell S₁ k j₁) ≐ qzero :=
-      ((embed_eq_iff (cell S₁ k j₁) scalarZero).iffMpr hS0).eqTrans embed_zero
-    have hi₁ : Δ ⊢[PRAAx] lt i₁ M₁ := by
-      simpa only [Δ, i₁, M₁, Fm.shift, subst_lt, Syn.shift] using hi.shift.wk.wk
-    have hjN₁ : Δ ⊢[PRAAx] lt j₁ N₁ := by
-      simpa only [Δ, j₁, N₁, Fm.shift, subst_lt, Syn.shift] using hjN.shift.wk.wk
-    have hSlook := (matrix_lookup S₁ K₁ N₁ k j₁ Prf.hyp1 hjN₁).eqTrans hEmb0
-    have hbody := scalar_body_at (Γ := Δ) (matrix U₁ M₁ K₁) (matrix S₁ K₁ N₁) i₁ j₁ k
-    simpa only [Δ, U₁, S₁, M₁, K₁, N₁, i₁, j₁, k, Syn.shift, subst_scalarData, subst_matrix] using
-      hbody.eqTrans ((qmul_congr (.eqRefl _) hSlook).eqTrans (qmul_zero_right _))
-  have hsum : Γ ⊢[PRAAx] scalarDot (matrix U M K) (matrix S K N) K i j ≐
-      embed (multiply (cell U i j) (cell S j j)) :=
-    qsum_single_term scalarBody K j
-      (scalarData (matrix U M K) (matrix S K N) i j)
-      (embed (multiply (cell U i j) (cell S j j))) hjK (embed_canonical _) hit hzero
-  exact (embed_eq_iff _ _).iffMp ((matMul_cell_embedding U S M K N i j hi hjN).eqTrans hsum)
+  refine rationalEq_of_eq (matMul_cell_single hi hjN hjK ?_)
+  ipra_enter [hk, hne]
+  have hz := (hOff.allOpen.wk.wk.impE hk).impE hne
+  exact (multiply_rationalEq_congr (rationalEq_refl _) hz).eqTrans (multiply_zero_right _)
 
 private theorem matMul_subId_left (S r m j k : PTm n)
     (hjr : Γ ⊢[PRAAx] lt j r) (hjm : Γ ⊢[PRAAx] lt j m) (hkm : Γ ⊢[PRAAx] lt k m) :
     Γ ⊢[PRAAx] rationalEq
       (cell (matMul (subMat (identityMat (r + m)) zero zero m r) S m r m) j k) (cell S j k) := by
-  let E := subMat (identityMat (r + m)) zero zero m r
-  have hhit : Γ ⊢[PRAAx] rationalEq (multiply (cell E j j) (cell S j k)) (cell S j k) := by
-    have hEsub : Γ ⊢[PRAAx] cell E j j ≐ cell (identityMat (r + m)) (zero + j) (zero + j) :=
-      subMat_at (identityMat (r + m)) zero zero m r j j hjm hjr
-    have hjrm : Γ ⊢[PRAAx] lt (zero + j) (r + m) :=
-      lt_congr (zero_add j).eqSymm (.eqRefl _) (lt_of_lt_of_le hjr (le_add_right r m))
-    have hE1 : Γ ⊢[PRAAx] cell E j j ≐ scalarOne :=
-      hEsub.eqTrans (identityMat_diag (r + m) (zero + j) (zero + j) hjrm hjrm (.eqRefl _))
-    exact rationalEq_trans (rationalEq_of_eq ((multiply_congr hE1 (.eqRefl _)).eqTrans (multiply_one_left _)))
-      (rationalEq_recode (cell S j k))
-  have hit : Γ ⊢[PRAAx] inst2 scalarBody j
-      (scalarData (matrix E m r) (matrix S r m) j k) ≐ embed (cell S j k) := by
-    have hbody := scalar_body_at (Γ := Γ) (matrix E m r) (matrix S r m) j k j
-    have hElook := matrix_lookup E m r j j hjm hjr
-    have hSlook := matrix_lookup S r m j k hjr hkm
-    have hmul := (qmul_congr hElook hSlook).eqTrans
-      ((embed_multiply (cell E j j) (cell S j k)).eqSymm.eqTrans
-        ((embed_eq_iff _ _).iffMpr hhit))
-    exact hbody.eqTrans hmul
-  have hzero : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift r) ⟶ neg (var 0 ≐ Syn.shift j) ⟶
-      inst2 scalarBody (var 0) (Syn.shift (scalarData (matrix E m r) (matrix S r m) j k)) ≐ qzero) := by
-    refine .allI (.impI (.impI ?_))
-    let S₁ := Syn.shift S; let r₁ := Syn.shift r; let m₁ := Syn.shift m
-    let j₁ := Syn.shift j; let k₁ := Syn.shift k; let E₁ := Syn.shift E
-    let t : PTm (n + 1) := var 0
-    let Δ := neg (t ≐ j₁) :: lt t r₁ :: Γ.map Fm.shift
-    have hjr₁ : Δ ⊢[PRAAx] lt j₁ r₁ := by
-      simpa only [Δ, j₁, r₁, Fm.shift, subst_lt, Syn.shift] using hjr.shift.wk.wk
-    have hjm₁ : Δ ⊢[PRAAx] lt j₁ m₁ := by
-      simpa only [Δ, j₁, m₁, Fm.shift, subst_lt, Syn.shift] using hjm.shift.wk.wk
-    have hEsub : Δ ⊢[PRAAx] cell E₁ j₁ t ≐ cell (identityMat (r₁ + m₁)) (zero + j₁) (zero + t) := by
-      simpa only [E₁, E, r₁, m₁, Syn.shift, subst_subMat, subst_identityMat, PTm.subst_zero,
-        PTm.subst_add] using
-        subMat_at (identityMat (r₁ + m₁)) zero zero m₁ r₁ j₁ t hjm₁ Prf.hyp1
-    have hjrm : Δ ⊢[PRAAx] lt (zero + j₁) (r₁ + m₁) :=
-      lt_congr (zero_add j₁).eqSymm (.eqRefl _) (lt_of_lt_of_le hjr₁ (le_add_right r₁ m₁))
-    have htrm : Δ ⊢[PRAAx] lt (zero + t) (r₁ + m₁) :=
-      lt_congr (zero_add t).eqSymm (.eqRefl _) (lt_of_lt_of_le Prf.hyp1 (le_add_right r₁ m₁))
-    have hne : Δ ⊢[PRAAx] neg ((zero + j₁) ≐ (zero + t)) :=
-      .impI (.impE (Prf.hyp0 : Δ ⊢[PRAAx] neg (t ≐ j₁)).wk
-        ((zero_add t).eqSymm.eqTrans (Prf.hyp0.eqSymm.eqTrans (zero_add j₁))))
-    have hE0 : Δ ⊢[PRAAx] cell E₁ j₁ t ≐ scalarZero :=
-      hEsub.eqTrans (identityMat_off (r₁ + m₁) (zero + j₁) (zero + t) hjrm htrm hne)
-    have hElook := (matrix_lookup E₁ m₁ r₁ j₁ t hjm₁ Prf.hyp1).eqTrans
-      ((embed_congr hE0).eqTrans embed_zero)
-    have hbody := scalar_body_at (Γ := Δ) (matrix E₁ m₁ r₁) (matrix S₁ r₁ m₁) j₁ k₁ t
-    simpa only [Δ, E₁, S₁, r₁, m₁, j₁, k₁, t, Syn.shift, subst_scalarData, subst_matrix] using
-      hbody.eqTrans ((qmul_congr hElook (.eqRefl _)).eqTrans (qmul_zero_left _))
-  have hsum : Γ ⊢[PRAAx] scalarDot (matrix E m r) (matrix S r m) r j k ≐ embed (cell S j k) :=
-    qsum_single_term scalarBody r j (scalarData (matrix E m r) (matrix S r m) j k)
-      (embed (cell S j k)) hjr (embed_canonical _) hit hzero
-  exact (embed_eq_iff _ _).iffMp ((matMul_cell_embedding E S m r m j k hjm hkm).eqTrans hsum)
+  have hsum := Order.lt_add_right m hjr
+  refine rationalEq_trans (rationalEq_of_eq ?_) (rationalEq_recode _)
+  refine (matMul_cell_single hjm hkm hjr ?_).eqTrans
+    ((multiply_congr ((subMat_zero_at _ _ _ _ _ hjm hjr).eqTrans
+      (identityMat_diag _ _ _ hsum hsum (.eqRefl _))) (.eqRefl _)).eqTrans (multiply_one_left _))
+  ipra_enter [ht, hne] with [hjm, hsum] using [subst_subMat, subst_identityMat, PTm.subst_add]
+  have htSum := Order.lt_add_right (Syn.shift m) ht
+  exact (multiply_congr ((subMat_zero_at _ _ _ _ _ hjm ht).eqTrans
+    (identityMat_off _ _ _ hsum htSum (Order.ne_symm hne))) (.eqRefl _)).eqTrans
+      (multiply_zero_left _)
 
 /-! ### Section 2A: Image Lattice (`imLattice`) and Lifting Coordinates (`imLiftCoord`) -/
 
