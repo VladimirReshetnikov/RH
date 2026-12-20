@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.Trigonometry.Pi.PiRadius
 import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianPowers.GaussianRationalRoundedPower
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterRootObservation
+import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.RootObservation
 import IPRADerivations.Analysis.Exponential.FiniteSeries.Products.GaussianScalarExponentialProductTail
 
 /-!

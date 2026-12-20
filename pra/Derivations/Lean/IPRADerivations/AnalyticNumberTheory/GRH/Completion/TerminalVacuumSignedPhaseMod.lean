@@ -1,5 +1,5 @@
 import IPRADerivations.DiophantineNumberTheory.SignedEuclidean
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterRootObservation
+import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.RootObservation
 
 /-! Phase indices of opposite signs can be compared by an exact signed
 multiple of the root order. -/

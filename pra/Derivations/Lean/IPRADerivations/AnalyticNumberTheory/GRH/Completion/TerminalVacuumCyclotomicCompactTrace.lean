@@ -84,7 +84,7 @@ private theorem mask_at (p P k i : PTm n) :
 private theorem ends_equal (p P k : PTm n) (hP : Γ ⊢[PRAAx] le one P) :
     Γ ⊢[PRAAx] inst2 (maskBody totBody powerBody) P (pairT P (data p P k)) ≐
       inst2 (maskBody totBody powerBody) zero (pairT P (data p P k)) := by
-  have step := Primes.eq_succ_pred (GaussianCompactRiemannName.positive_as_successor P hP)
+  have step := Common.pos_of_one_le hP
   have m := CyclotomicExactDegree.rem_self_pos step
   have g : Γ ⊢[PRAAx] gcd P P ≐ gcd zero P := by
     refine (Euler.gcd_remainder_left step P).eqSymm.eqTrans ?_

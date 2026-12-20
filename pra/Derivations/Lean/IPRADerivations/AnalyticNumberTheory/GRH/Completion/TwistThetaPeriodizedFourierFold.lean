@@ -2,7 +2,7 @@ import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Core.EvalTactics
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.GaussianRationalFlatMatrixSum
 import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierPeriodization
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterRootObservation
+import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.RootObservation
 
 /-! Finite periodization commutes with the original sampled Fourier
 coefficient. Flattening the result reads the two spatial half-grids

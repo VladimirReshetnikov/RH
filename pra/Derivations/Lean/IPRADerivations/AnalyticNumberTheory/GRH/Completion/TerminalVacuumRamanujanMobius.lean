@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mobius.CoprimeMask
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadClassPrice
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterRootObservation
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.GaussianRationalNaturalSum
+import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.RootObservation
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.QSumTactics
 
 /-! Expand the unit condition in the cyclotomic Fourier trace using
@@ -79,8 +79,8 @@ private theorem trace_row (f : PTm 2) (p P k j : PTm n) :
   let N := succ P
   let x := pairT P (succ j)
   let A := ap2 (sumF (divisorBody f)) N x
-  let lift := SpreadClassMass.lift (divisorBody f)
-  have cast := SpreadClassMass.count (Γ := Γ) (divisorBody f) N x
+  let lift := GaussianRationalNaturalSum.lift (divisorBody f)
+  have cast := GaussianRationalNaturalSum.count (Γ := Γ) (divisorBody f) N x
   refine Prf.eqTrans ?_ ((qmul_congr cast (.eqRefl r)).eqTrans (natScale_as_product A r).eqSymm)
   show Γ ⊢[PRAAx] row (matrix f) j N (data p P k) ≐ qmul (sum lift N x) r
   ipra_qsum_congr [_hi] using [N,x,r,subst_data,subst_sample]
@@ -91,7 +91,7 @@ private theorem trace_row (f : PTm 2) (p P k j : PTm n) :
   change Δ ⊢[PRAAx] term f (S p) (S P) (S k) (S j) i ≐
     qmul (inst2 lift i (pairT (S P) (succ (S j)))) (sample (S p) (S P) (S k) (S j))
   rw [show inst2 lift i (pairT (S P) (succ (S j))) =
-    naturalPoint (inst2 (divisorBody f) i (pairT (S P) (succ (S j)))) from SpreadClassMass.lift_at _ _ _]
+    naturalPoint (inst2 (divisorBody f) i (pairT (S P) (succ (S j)))) from GaussianRationalNaturalSum.lift_at _ _ _]
   exact natScale_as_product _ _
 
 private theorem row_identity (p P k j : PTm n) (hP : Γ ⊢[PRAAx] le one P) :

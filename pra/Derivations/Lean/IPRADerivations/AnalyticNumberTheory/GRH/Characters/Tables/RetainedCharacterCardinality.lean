@@ -4,6 +4,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RetainedCharac
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Samples.PrincipalMeanFreeTable
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderEulerWeightReadback
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.EulerProduct
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.GaussianRationalNaturalSum
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.GaussianRationalFubini
 import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Core.OrderTactics
@@ -72,19 +73,11 @@ private theorem nat_body_at (f : PTm 2) (j x : PTm n) :
 exactly the same bounded primitive-recursive sum. -/
 private theorem natural_sum (f : PTm 2) (M x : PTm n) :
     Γ ⊢[PRAAx] sum (natBody f) M x ≐ naturalPoint (ap2 (sumF f) M x) := by
-  ipra_qfind_at M with (sum (natBody f) (var 0) (Syn.shift x) ≐
-      naturalPoint (ap2 (sumF f) (var 0) (Syn.shift x)))
-    (by trivial) [GaussianRationalFiniteSum.subst_sum, subst_naturalPoint, subst_ap2]
-  · exact (GaussianRationalFiniteSum.sum_zero _ _).eqTrans
-      (natural_zero.eqSymm.eqTrans (natural_congr (LeanProofs.IPRA.sum_zero f x).eqSymm))
-  · ipra_step [ih]
-    let j : PTm (n+1) := var 0
-    let v := Syn.shift x
-    let Δ := (sum (natBody f) j v ≐ naturalPoint (ap2 (sumF f) j v)) :: Γ.map Fm.shift
-    have step := GaussianRationalFiniteSum.sum_succ (Γ := Δ) (natBody f) j v
-    rw [nat_body_at] at step
-    exact step.eqTrans ((qadd_congr ih (.eqRefl _)).eqTrans
-      ((natural_add _ _).eqTrans (natural_congr (LeanProofs.IPRA.sum_succ f j v).eqSymm)))
+  refine Prf.eqTrans ?_ ((GaussianRationalNaturalSum.count f M x).eqTrans
+    (PrincipalMeanFreeTable.natural_radius _))
+  ipra_qsum_congr
+  rw [nat_body_at, GaussianRationalNaturalSum.lift_at]
+  exact (PrincipalMeanFreeTable.natural_radius _).eqSymm
 
 private def characterMatrix : PTm 3 := augmentedSample (fstT (var 2)) (sndT (var 2)) (var 0) (var 1)
 

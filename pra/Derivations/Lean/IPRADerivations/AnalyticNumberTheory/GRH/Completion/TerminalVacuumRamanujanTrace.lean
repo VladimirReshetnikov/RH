@@ -20,7 +20,7 @@ open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance
 open GaussianRationalFubini (column columnFirst)
 open GaussianRationalHorner (qzero)
 open GaussianRationalMetric (distanceBounded qsub)
-open GaussianRationalNaturalScale (naturalPoint natScale_as_product natural_point_mul natural_point_zero subst_naturalPoint)
+open GaussianRationalNaturalScale (naturalPoint natScale_as_product natural_point_mul natural_point_zero)
 open GaussianRationalPowerDifference (distance_refl_zero)
 open GaussianRationalRoundedPower (distance_mul_left_one)
 open GaussianRationalFiniteSum (sum)
@@ -48,9 +48,8 @@ private theorem column_error (side : Bool) (p P k d t : PTm n)
     have zero := TerminalVacuumRamanujanColumn.zero_column f p P k d hz
     have val : Δ ⊢[PRAAx] naturalPoint (contribution side P k d) ≐ qzero := by
       change Δ ⊢[PRAAx] naturalPoint (w*amount F k) ≐ qzero
-      refine Prf.eqTrans ?_ natural_point_zero
-      ipra_congr (naturalPoint (var 0) : PTm 1)
-        with [(congrMul hz (.eqRefl (amount F k))).eqTrans (zero_mul _)] using [subst_naturalPoint]
+      exact (GaussianRationalNaturalSum.point_congr
+        ((congrMul hz (.eqRefl (amount F k))).eqTrans (zero_mul _))).eqTrans natural_point_zero
     have near : Δ ⊢[PRAAx] distanceBounded qzero qzero (charge P) u :=
       distance_radius_mono_same (unit_positive s) (zero_le (charge P))
         (distance_refl_zero qzero u (unit_positive s))
@@ -84,7 +83,7 @@ private theorem part_error (side : Bool) (p P k t : PTm n)
   let C := charge P
   let x := pairT P k
   let basis := partBody side
-  have values := SpreadClassMass.count (Γ := Γ) basis (succ P) x
+  have values := GaussianRationalNaturalSum.count (Γ := Γ) basis (succ P) x
   refine distance_congr (.eqRefl _) values (.eqRefl _) (.eqRefl _) ?_
   ipra_qsum_dist C (unit s) [_hi] with [hP,late] using [s,C,x,basis,subst_data,one,TerminalVacuumRamanujanSchedule.subst_phase,
     TerminalVacuumRamanujanSchedule.subst_errorBits,TerminalVacuumRamanujanSchedule.subst_charge,
@@ -93,10 +92,10 @@ private theorem part_error (side : Bool) (p P k t : PTm n)
   let d : PTm (n+1) := var 0
   let Δ := lt d (succ (S P)) :: Γ.map Fm.shift
   have row := column_error side (S p) (S P) (S k) d (S t) hP late
-  have equal : Δ ⊢[PRAAx] inst2 (SpreadClassMass.lift basis) d (pairT (S P) (S k)) ≐
+  have equal : Δ ⊢[PRAAx] inst2 (GaussianRationalNaturalSum.lift basis) d (pairT (S P) (S k)) ≐
       naturalPoint (contribution side (S P) (S k) d) := by
-    rw [SpreadClassMass.lift_at]
-    ipra_congr (naturalPoint (var 0) : PTm 1) with [part_at side (S P) (S k) d] using [subst_naturalPoint]
+    rw [GaussianRationalNaturalSum.lift_at]
+    exact GaussianRationalNaturalSum.point_congr (part_at side (S P) (S k) d)
   exact distance_congr (.eqRefl _) equal.eqSymm (.eqRefl _) (.eqRefl _) row
 
 /-- At any sufficiently late phase precision the sampled trace is

@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.GeneratedExponentTables
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.CharacterRawExponentVectors
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.RawExponentVectors
 import IPRADerivations.Foundations.ConstantRadixPacking
 import IPRADerivations.AnalyticNumberTheory.Sieve.QuadraticForms.SievePairSum
 
@@ -39,19 +39,6 @@ open GeneratedExponentTables (block count retention indexOfRaw indexOfRaw_lookup
 open scoped Fm BigOperators
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-/-- The induced character reads the original value at each target unit. -/
-theorem changeLevel_nat_unit {q Q i : ℕ} (h : q ∣ Q) (χ : DirichletCharacter ℂ q)
-    (hi : IsUnit (i : ZMod Q)) :
-    changeLevel h χ (i : ℕ) = χ (i % q : ℕ) := by
-  rw [← hi.unit_spec, changeLevel_eq_cast_of_dvd χ h hi.unit, hi.unit_spec, ZMod.cast_natCast h, ZMod.natCast_mod]
-
-/-- Scaling the exponent by the ratio of orders preserves its complex phase. -/
-theorem rootValue_scale_of_dvd {h H : ℕ} (hpos : 0 < h) (Hpos : 0 < H)
-    (hdiv : h ∣ H) (r : ℕ) : rootValue H (r*(H/h)) = rootValue h r := by
-  rw [rootValue,rootValue,_root_.mul_div_assoc,_root_.mul_div_assoc,show ((r*(H/h) : ℕ) : ℝ)/(H : ℝ) = (r : ℝ)/(h : ℝ) by
-    rw [div_eq_div_iff (by exact_mod_cast Hpos.ne') (by exact_mod_cast hpos.ne'),
-      Nat.cast_mul,_root_.mul_assoc,show ((H/h : ℕ) : ℝ)*(h : ℝ) = H by exact_mod_cast Nat.div_mul_cancel hdiv]]
 
 /-- One lifted digit, reading the source table at the reduction modulo q. -/
 def liftDigit (C q Q i : PTm n) : PTm n :=
@@ -149,20 +136,12 @@ theorem read_liftDigit (C q Q i : PTm n) (e : Fin n → ℕ)
     show termValue (one : PTm n) e = 1 from rfl]
   by_cases hu : (termValue i e).gcd (termValue Q e) = 1 <;> simp [Nat.Coprime,hu]
 
-private theorem encodeRaw_eq_sum (B : ℕ) {k : ℕ} (d : Fin k → ℕ) :
-    encodeRaw B d = ∑ i : Fin k, d i * B ^ i.val := by
-  induction k with
-  | zero => simp [encodeRaw]
-  | succ k ih =>
-    rw [encodeRaw,Fin.sum_univ_succ,ih,Finset.mul_sum]
-    simp only [Fin.val_zero,pow_zero,mul_one,Fin.val_succ,pow_succ]
-    exact congrArg (d 0 + ·) (Finset.sum_congr rfl fun i _ => by ring)
-
 private theorem read_liftRaw_encode (C q Q : PTm n) (e : Fin n → ℕ) :
     termValue (liftRaw C q Q) e =
       encodeRaw (termValue (totientT Q) e+1)
         (fun i : Fin (termValue Q e) => termValue (liftDigit C q Q (num i.val)) e) := by
-  rw [liftRaw,packed,eval_sumF,← Fin.sum_univ_eq_sum_range,encodeRaw_eq_sum]
+  rw [liftRaw,packed,eval_sumF,← Fin.sum_univ_eq_sum_range,encodeRaw,
+    LeanProofs.IPRA.Foundations.RadixWords.digits_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
   have h := StandardArithmetic.eval_eq e ((weighted_digit_body_at (Γ := []) liftDigitBody (num i.val) (liftData C q Q)
     (succ (totientT Q))).eqTrans (congrMul (liftDigitBody_at C q Q (num i.val)) (.eqRefl _)))
@@ -200,7 +179,7 @@ theorem liftDigit_matches (C q Q : PTm n) (e : Fin n → ℕ)
   change d ≤ _ ∧ changeLevel hdiv χ (i : ℕ) = digitValue _ d
   rw [read_totientT _ _ hQ]
   by_cases hu : i.Coprime Q₀
-  · rw [if_pos hu] at hd
+  · rw [ite_eq_left hu] at hd
     have hU := (ZMod.isUnit_iff_coprime i Q₀).2 hu
     have he := changeLevel_nat_unit hdiv χ hU
     have hs := hm (i % q₀) (Nat.mod_lt _ hq)
@@ -211,8 +190,8 @@ theorem liftDigit_matches (C q Q : PTm n) (e : Fin n → ℕ)
     have hl : (a-1)*(H/h) < H := (Nat.mul_lt_mul_of_pos_right (by dsimp only [h,q₀]; omega)
       (Nat.div_pos (Nat.le_of_dvd hH hφ) hh)).trans_eq ((Nat.mul_comm _ _).trans (Nat.div_mul_cancel hφ))
     refine ⟨by rw [hd]; dsimp only [H,h,Q₀,q₀] at hl ⊢; omega,?_⟩
-    rw [hd,digitValue,if_neg (Nat.succ_ne_zero _),Nat.add_sub_cancel,rootValue_scale_of_dvd hh hH hφ,he,ha₀]
-  · rw [if_neg hu] at hd
+    rw [hd,digitValue,ite_eq_right (Nat.succ_ne_zero _),Nat.add_sub_cancel,rootValue_scale_of_dvd hh hH hφ,he,ha₀]
+  · rw [ite_eq_right hu] at hd
     exact ⟨by simp [hd],by rw [hd,CharacterExponentValidity.digitValue_zero]
                            exact MulChar.map_nonunit _ (fun h => hu ((ZMod.isUnit_iff_coprime i Q₀).1 h))⟩
 

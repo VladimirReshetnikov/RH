@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Tables.RawExponentTableProgram
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.CharacterExponentValidity
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.ExponentValidity
 import IPRADerivations.Foundations.BoundedSyntax
 import IPRADerivations.AnalyticNumberTheory.Sieve.QuadraticForms.SievePairSum
 

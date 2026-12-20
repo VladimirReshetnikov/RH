@@ -1,9 +1,8 @@
 import IPRADerivations.Analysis.Trigonometry.Pi.PiObservation
 import IPRADerivations.Analysis.Exponential.ComplexExponentialTaylor
 import IPRADerivations.Analysis.Exponential.StandardGaussianExponential
+import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.RootValue
 import Mathlib.Analysis.Real.Pi.Bounds
-import Mathlib.RingTheory.RootsOfUnity.Complex
-import Mathlib.NumberTheory.DirichletCharacter.Basic
 
 /-!
 # Rational observations of arbitrary roots of unity
@@ -20,7 +19,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CharacterRootObservation
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue)
-open Complex DirichletCharacter StandardArithmetic
+open Complex StandardArithmetic
 open StandardGaussian (readGaussian readInteger_nat read_qmul)
 open StandardGaussianFiniteFolds (eval_numeral)
 open StandardGaussianExponential (read_scalarSum)
@@ -43,9 +42,6 @@ ipra_subst rootSample [GaussianRationalPolynomialExponential.subst_scalarSum,Lea
 
 theorem rootSample_canonical (p h r : PTm k) : Γ ⊢[PRAAx] canonical (rootSample p h r) :=
   GaussianRationalFiniteSum.sum_canonical GaussianRationalPolynomialExponential.scalarBody _ _
-
-noncomputable def rootValue (h r : ℕ) : ℂ :=
-  Complex.exp (((2*Real.pi*(r : ℝ)/(h : ℝ) : ℝ) : ℂ)*Complex.I)
 
 private theorem read_phaseInput (p h r : PTm k) (e : Fin k → ℕ) (hh : 0 < termValue h e) :
     readGaussian (phaseInput p h r) e =
@@ -110,22 +106,5 @@ theorem rootSample_error (p h r : PTm k) (e : Fin k → ℕ)
   rw [pow_add]
   norm_num
   nlinarith only [show 0 ≤ (1/2 : ℝ)^u by positivity]
-
-/-- Each unit value of any character modulo `q` has an exponent modulo `φ(q)`. -/
-theorem exists_root_exponent {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) {r : ℕ}
-    (hu : IsUnit (r : ZMod q)) :
-    ∃ i < q.totient, χ (r : ℕ) = rootValue q.totient i := by
-  have hq : 0 < q := Nat.pos_of_ne_zero (NeZero.ne q)
-  have hh : 0 < q.totient := Nat.totient_pos.2 hq
-  letI : NeZero q.totient := ⟨hh.ne'⟩
-  have hc : Fintype.card (ZMod q)ˣ ≠ 0 := by rw [ZMod.card_units_eq_totient]; exact hh.ne'
-  have hchar := congrArg (fun ψ : DirichletCharacter ℂ q => ψ (r : ℕ)) χ.pow_card_eq_one
-  rw [MulChar.pow_apply' χ hc _,MulChar.one_apply hu,ZMod.card_units_eq_totient] at hchar
-  obtain ⟨i,hi,he⟩ := (Complex.isPrimitiveRoot_exp q.totient hh.ne').eq_pow_of_pow_eq_one hchar
-  refine ⟨i,hi,?_⟩
-  rw [← he,rootValue,← Complex.exp_nat_mul]
-  congr 1
-  push_cast
-  ring
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.CharacterRootObservation

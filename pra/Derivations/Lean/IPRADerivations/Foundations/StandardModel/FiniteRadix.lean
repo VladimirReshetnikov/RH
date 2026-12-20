@@ -47,3 +47,24 @@ theorem ofFn_digits {b n : ℕ} (d : Fin n → ℕ) (hd : ∀ i, d i < b) :
     fun i => congrArg Fin.val (congrFun (finFunctionFinEquiv.symm_apply_apply f) i)⟩
 
 end LeanProofs.IPRA.Foundations.RadixWords
+
+namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CharacterRawExponentVectors
+
+/-- Encode the first coordinate as the least significant digit. -/
+def encodeRaw (base : ℕ) {n : ℕ} (d : Fin n → ℕ) : ℕ :=
+  Nat.ofDigits base (List.ofFn d)
+
+/-- The encoded vector has the prescribed width and quotient-remainder
+digits, for any positive base and any vector of allowed digits. -/
+theorem encodeRaw_spec {base n : ℕ} (_hb : 0 < base) (d : Fin n → ℕ)
+    (hd : ∀ i, d i < base) :
+    encodeRaw base d < base ^ n ∧
+      ∀ i : Fin n, encodeRaw base d / base ^ i.val % base = d i :=
+  LeanProofs.IPRA.Foundations.RadixWords.ofFn_digits d hd
+
+theorem exists_raw_digits {base n : ℕ} (hb : 0 < base) (d : Fin n → ℕ)
+    (hd : ∀ i, d i < base) :
+    ∃ raw < base ^ n, ∀ i : Fin n, raw / base ^ i.val % base = d i :=
+  ⟨encodeRaw base d, encodeRaw_spec hb d hd⟩
+
+end LeanProofs.IPRA.AnalyticNumberTheory.GRH.CharacterRawExponentVectors

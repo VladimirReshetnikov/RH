@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterRootObservation
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.RootExponents
 
 /-!
 # Numeric recognition of nonprincipal Dirichlet characters
@@ -13,7 +13,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CharacterExponentValidity
 
 open DirichletCharacter
-open CharacterRootObservation (rootValue)
+open CharacterRootObservation (rootValue rootValue_eq_pow)
 
 noncomputable def digitValue (h d : ℕ) : ℂ := if d = 0 then 0 else rootValue h (d-1)
 
@@ -26,13 +26,6 @@ structure Valid (q h : ℕ) (d : ℕ → ℕ) : Prop where
   support : ∀ i < q, 0 < d i ↔ i.Coprime q
   mul : ∀ i < q, ∀ j < q, d ((i*j)%q) = digitMul h (d i) (d j)
   nonprincipal : ∃ i < q, 1 < d i
-
-private theorem rootValue_eq_pow (h r : ℕ) :
-    rootValue h r = (Complex.exp (2 * Real.pi * Complex.I / h))^r := by
-  rw [rootValue,← Complex.exp_nat_mul]
-  congr 1
-  push_cast
-  ring
 
 @[simp] theorem digitValue_zero (h : ℕ) : digitValue h 0 = 0 := by simp [digitValue]
 
@@ -53,7 +46,7 @@ theorem digitValue_inj {h a b : ℕ} (hh : 0 < h) (ha : a ≤ h) (hb : b ≤ h)
   by_cases hb₀ : b = 0
   · subst b
     exact False.elim ((digitValue_ne_zero.2 (Nat.pos_of_ne_zero ha₀)) (by simpa using he))
-  rw [digitValue,if_neg ha₀,digitValue,if_neg hb₀,rootValue_eq_pow,rootValue_eq_pow] at he
+  rw [digitValue,ite_eq_right ha₀,digitValue,ite_eq_right hb₀,rootValue_eq_pow,rootValue_eq_pow] at he
   have h := (Complex.isPrimitiveRoot_exp h hh.ne').pow_inj (by omega : a-1 < h)
     (by omega : b-1 < h) he
   omega
@@ -72,8 +65,8 @@ theorem digitValue_mul {h a b : ℕ} (hh : 0 < h) :
   by_cases hb₀ : b = 0
   · simp [hb₀,digitMul]
   have hm : 1+((a-1)+(b-1))%h ≠ 0 := by omega
-  rw [digitMul,if_neg (not_or_intro ha₀ hb₀),digitValue,if_neg hm,digitValue,if_neg ha₀,
-    digitValue,if_neg hb₀,rootValue_eq_pow,rootValue_eq_pow,rootValue_eq_pow,← pow_add]
+  rw [digitMul,ite_eq_right (not_or_intro ha₀ hb₀),digitValue,ite_eq_right hm,digitValue,ite_eq_right ha₀,
+    digitValue,ite_eq_right hb₀,rootValue_eq_pow,rootValue_eq_pow,rootValue_eq_pow,← pow_add]
   let ζ := Complex.exp (2 * Real.pi * Complex.I / h)
   have ho : h = orderOf ζ := (Complex.isPrimitiveRoot_exp h hh.ne').eq_orderOf
   change ζ^(1+((a-1)+(b-1))%h-1) = ζ^((a-1)+(b-1))

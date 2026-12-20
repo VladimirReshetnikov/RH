@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.CharacterSamples.RawCharacterVerifier
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.CharacterRawExponentVectors
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.RawExponentVectors
 
 /-!
 # Exact coverage of the finite nonprincipal character producer
@@ -41,20 +41,20 @@ theorem matches_iff_digit_value (raw q h : PTm n) (e : Fin n → ℕ)
     change (d i = 0 ∧ _) ∨ _ at hs
     rcases hs with ⟨hz,hχ⟩ | ⟨hp,_,hχ⟩
     · change χ (i : ℕ) = digitValue (termValue h e) (d i)
-      rw [digitValue,if_pos hz]
+      rw [digitValue,ite_eq_left hz]
       exact hχ
     · change 0 < d i at hp
-      rw [digitValue,if_neg hp.ne']
+      rw [digitValue,ite_eq_right hp.ne']
       exact hχ
   · intro ht i hi
     have hs : χ (i : ℕ) = digitValue (termValue h e) (d i) := ht i hi
     rw [read_rawTable_digit raw q h e i hi]
     change (d i = 0 ∧ _) ∨ _
     by_cases hd : d i = 0
-    · rw [digitValue,if_pos hd] at hs
+    · rw [digitValue,ite_eq_left hd] at hs
       exact Or.inl ⟨hd,hs⟩
     · have hp := Nat.pos_of_ne_zero hd
-      rw [digitValue,if_neg hd] at hs
+      rw [digitValue,ite_eq_right hd] at hs
       exact Or.inr ⟨hp,digits_le _ _ _,hs⟩
 
 /-- Recognition accepts precisely the tables matching a nonprincipal

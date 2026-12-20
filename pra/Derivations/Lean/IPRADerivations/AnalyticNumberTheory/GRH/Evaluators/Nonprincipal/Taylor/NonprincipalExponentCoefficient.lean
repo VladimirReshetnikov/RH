@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterRootObservation
+import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.RootObservation
+import IPRADerivations.AnalyticNumberTheory.DirichletCharacters.RootExponents
 import IPRADerivations.Foundations.StandardModel.StandardEuclideanReading
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Nonprincipal.Taylor.NonprincipalTaylorCoefficientError
 
@@ -113,12 +114,12 @@ theorem read_valueTable_error (C q h p : PTm k) (e : Fin k → ℕ)
   rw [eval_monus,eval_eqb,hOne,eval_zero]
   rcases hc i hi with ⟨hzero,hχ⟩ | ⟨ht,ht',hχ⟩
   · change termValue t e = 0 at hzero
-    rw [hzero,if_pos rfl,hχ]
+    rw [hzero,ite_eq_left rfl,hχ]
     norm_num
   · change 0 < termValue t e at ht
     change termValue t e ≤ termValue h e at ht'
     change χ (i : ℕ) = rootValue (termValue h e) (termValue t e-1) at hχ
-    rw [if_neg ht.ne',Nat.sub_zero,Nat.cast_one,_root_.one_mul,hχ]
+    rw [ite_eq_right ht.ne',Nat.sub_zero,Nat.cast_one,_root_.one_mul,hχ]
     have hb : termValue (monus t one) e < termValue h e := by rw [eval_monus,hOne]; omega
     have h := rootSample_error p h (monus t one) e hh hb
     rwa [eval_monus,hOne] at h
