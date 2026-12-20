@@ -1,7 +1,8 @@
+import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Foundations.BoundedInductTactic
 import IPRADerivations.Analysis.RationalArithmetic.Translations.GaussianRationalTranslation
 import IPRADerivations.Analysis.RationalArithmetic.Distances.GaussianRationalL1
 import IPRADerivations.Analysis.Polynomials.RootFinding.Descent.Monic.GaussianMonicNonconstant
-import IPRADerivations.Foundations.BoundedSyntaxInduction
 
 /-!
 # Actual preservation of nonconstant Gaussian-rational coefficients
@@ -20,15 +21,14 @@ namespace LeanProofs.IPRA.Analysis.GaussianTranslatedNonconstant
 
 open_ipra
 open LeanProofs.IPRA.Analysis.GaussianRationalHorner
-  (qzero qadd qmul horner evaluate represents canonical positive_product)
+  (qzero qadd horner evaluate represents canonical positive_product)
 open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (quotient)
 open LeanProofs.IPRA.Analysis.GaussianRationalTranslationStages (stage remaining)
 open LeanProofs.IPRA.Analysis.GaussianRationalL1 (rawGaussian rawDen raw_represents raw_den_positive)
-open LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder (normSq normSq_eval zeroCode)
+open LeanProofs.IPRA.Analysis.ComplexLogarithmRemainder (normSq zeroCode)
 open LeanProofs.IPRA.Analysis.GaussianRootAlgebra (equal equal_of_values re_add im_add re_zero im_zero)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length entry_congr)
-open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)
@@ -152,16 +152,12 @@ theorem quotient_flat (C z M e a : PTm n) (he : Γ ⊢[PRAAx] lt e M)
       ((recode_eq _ (GaussianRationalHorner.horner_canonical C z (succ e))).eqTrans
         ((boundary_horner C z e (Prf.andE₁ h)).eqTrans (Prf.andE₂ h)))
 
-def flatSyntax (C e a : PTm n) : BFm n := .and
-  (.all e (.eq (recode (entry (Syn.shift C) (var 0))) qzero)) (.eq (recode (entry C e)) a)
-theorem flat_formula (C e a : PTm n) : formula (flatSyntax C e a) = flat C e a := rfl
+ipra_bounded flat (C e a) as flatSyntax flat_formula
 
 def stageLaw (C N z e a j : PTm n) : Fm PTm n :=
   le (j+e) N ⟶ flat (stage C N z j) e a
 ipra_subst stageLaw
-def stageSyntax (C N z e a j : PTm n) : BFm n :=
-  .imp (.le (j+e) N) (flatSyntax (stage C N z j) e a)
-theorem stage_formula (C N z e a j : PTm n) : formula (stageSyntax C N z e a j) = stageLaw C N z e a j := rfl
+ipra_bounded stageLaw (C N z e a j) as stageSyntax stage_formula using [flat_formula]
 
 theorem room_after (N j e : PTm n) (h : Γ ⊢[PRAAx] le (succ j+e) N) : Γ ⊢[PRAAx]
     lt e (remaining N j) := by
@@ -174,27 +170,15 @@ theorem room_after (N j e : PTm n) (h : Γ ⊢[PRAAx] le (succ j+e) N) : Γ ⊢[
 reflected leading-block invariant retains arbitrary runtime indices. -/
 theorem stages_flat (C N z e a j : PTm n) (h : Γ ⊢[PRAAx] flat C e a)
     (hj : Γ ⊢[PRAAx] le (j+e) N) : Γ ⊢[PRAAx] flat (stage C N z j) e a := by
-  have all : Γ ⊢[PRAAx] .all (stageLaw (Syn.shift C) (Syn.shift N) (Syn.shift z)
-      (Syn.shift e) (Syn.shift a) (var 0)) := by
-    simpa only [stage_formula] using (Foundations.BoundedSyntaxInduction.induction
-      (stageSyntax (Syn.shift C) (Syn.shift N) (Syn.shift z) (Syn.shift e) (Syn.shift a) (var 0))
-      (Γ := Γ)
-      (by
-        simp only [stage_formula,subst_stageLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift]
-        exact .impI (flat_congr (GaussianRationalTranslationStages.stage_zero C N z).eqSymm h.wk))
-      (by
-        simp only [stage_formula,subst_stageLaw,Syn.subst_var,Syn.repl_zero,subst_repl_shift]
-        refine .impI ?_
-        let I := stageLaw (Syn.shift C) (Syn.shift N) (Syn.shift z) (Syn.shift e) (Syn.shift a) (var 0)
-        let Δ := le (succ (var 0)+Syn.shift e) (Syn.shift N) :: I :: Γ.map Fm.shift
-        have prev : Δ ⊢[PRAAx] flat (stage (Syn.shift C) (Syn.shift N) (Syn.shift z) (var 0))
-            (Syn.shift e) (Syn.shift a) := .impE Prf.hyp1 (le_trans
-              (le_of_eq_add (d := one) (by ipra_ring)) Prf.hyp0)
-        exact flat_congr (GaussianRationalTranslationStages.stage_succ _ _ _ _).eqSymm
-          (quotient_flat _ _ _ _ _ (room_after _ _ _ Prf.hyp0) prev)))
   have rule : Γ ⊢[PRAAx] stageLaw C N z e a j := by
-    simpa only [subst_stageLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using all.allE j
-  exact .impE rule hj
+    ipra_binduct j using [subst_stageLaw]
+    · exact .impI (flat_congr (GaussianRationalTranslationStages.stage_zero C N z).eqSymm h.wk)
+    · ipra_step [ih]
+      refine .impI ?_
+      exact flat_congr (GaussianRationalTranslationStages.stage_succ _ _ _ _).eqSymm
+        (quotient_flat _ _ _ _ _ (room_after _ _ _ Prf.hyp0)
+          (ih.wk.impE (le_trans (le_of_eq_add (d := one) (by ipra_ring)) Prf.hyp0)))
+  exact rule.impE hj
 
 /-- The first potentially nonzero descending coefficient survives actual
 translation. The RHS is its canonical value, not its possibly raw code. -/

@@ -1,5 +1,6 @@
+import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Foundations.BoundedInductTactic
 import IPRADerivations.Analysis.RationalArithmetic.Spans.Pivoting.GaussianRationalPivotSearch
-import IPRADerivations.Foundations.BoundedSyntaxInduction
 
 /-!
 # Actual column-ordered rectangular elimination and tag history
@@ -22,7 +23,6 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length empty empty_length append append_length entry_congr)
 open LeanProofs.IPRA.Analysis.GaussianRationalMonicReduction (singleton singleton_length singleton_lookup)
 open LeanProofs.IPRA.Analysis.GaussianRationalRowElimination (shape nullRows)
-open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -74,24 +74,16 @@ theorem history_length (A R N c : PTm n) : Γ ⊢[PRAAx] length (history A R N c
         ((congrAdd Prf.hyp0 (singleton_length _)).eqTrans (succ_eq_add_one _).eqSymm))
   simpa only [Fm.subst_eq,subst_length,subst_history,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using all.allE c
 
-def shapeSyntax (A R N : PTm n) : BFm n := .and (.eq (length A) R)
-  (.all R (.eq (length (entry (Syn.shift A) (var 0))) (Syn.shift N)))
-theorem shape_formula (A R N : PTm n) : formula (shapeSyntax A R N) = shape A R N := rfl
+ipra_bounded shape (A R N) as shapeSyntax shape_formula
 @[simp] theorem subst_shapeSyntax {k : ℕ} (σ : Fin n → PTm k) (A R N : PTm n) :
     (shapeSyntax A R N).subst σ = shapeSyntax (Syn.subst σ A) (Syn.subst σ R) (Syn.subst σ N) := by
   simp [shapeSyntax,Foundations.BoundedSyntax.BFm.subst,Foundations.BoundedFormulas.subst_up_shift']
 
 theorem matrix_shape (A R N c : PTm n) (hA : Γ ⊢[PRAAx] shape A R N) : Γ ⊢[PRAAx] shape (matrix A R N c) R N := by
-  let S := shapeSyntax (matrix (Syn.shift A) (Syn.shift R) (Syn.shift N) (var 0)) (Syn.shift R) (Syn.shift N)
-  have all : Γ ⊢[PRAAx] .all (shape (matrix (Syn.shift A) (Syn.shift R) (Syn.shift N) (var 0)) (Syn.shift R) (Syn.shift N)) := by
-    change Γ ⊢[PRAAx] .all (formula S)
-    apply Foundations.BoundedSyntaxInduction.induction S
-    · simp only [S,shape_formula,GaussianRationalRowElimination.subst_shape,subst_matrix,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift]
-      exact GaussianRationalPivotSearch.shape_congr (matrix_zero _ _ _).eqSymm hA
-    · simp only [S,shape_formula,GaussianRationalRowElimination.subst_shape,subst_matrix,Syn.subst_var,Syn.repl_zero,subst_repl_shift]
-      exact GaussianRationalPivotSearch.shape_congr (matrix_succ _ _ _ _).eqSymm
-        (GaussianRationalPivotSearch.next_shape _ _ _ _ _ _ Prf.hyp0)
-  simpa only [GaussianRationalRowElimination.subst_shape,subst_matrix,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using all.allE c
+  ipra_binduct c using [shape_formula, GaussianRationalRowElimination.subst_shape, subst_matrix]
+  · exact GaussianRationalPivotSearch.shape_congr (matrix_zero _ _ _).eqSymm hA
+  · exact GaussianRationalPivotSearch.shape_congr (matrix_succ _ _ _ _).eqSymm
+      (GaussianRationalPivotSearch.next_shape _ _ _ _ _ _ Prf.hyp0)
 
 theorem history_previous (A R N c j : PTm n) (hj : Γ ⊢[PRAAx] lt j c) : Γ ⊢[PRAAx]
     entry (history A R N (succ c)) j ≐ entry (history A R N c) j :=
@@ -112,46 +104,26 @@ theorem history_pivot (A R N c : PTm n)
     entry (history A R N (succ c)) c ≐ succ (GaussianRationalPivotSearch.selected (matrix A R N c) R (history A R N c) c c) :=
   (history_tag _ _ _ _).eqTrans (GaussianRationalPivotSearch.tag_success _ _ _ _ _ hf)
 
-def nullSyntax (E R N l : PTm n) : BFm n := .all R
-  (.eq (GaussianRationalRowElimination.rowDot (Syn.shift E) (Syn.shift N) (Syn.shift l) (var 0)) GaussianRationalHorner.qzero)
-theorem null_formula (E R N l : PTm n) : formula (nullSyntax E R N l) = nullRows E R N l := rfl
+ipra_bounded nullRows (E R N l) as nullSyntax null_formula
 def nullLaw (A R N l c : PTm n) : Fm PTm n := le c N ⟶
   Fm.iff (nullRows A R N l) (nullRows (matrix A R N c) R N l)
-def nullLawSyntax (A R N l c : PTm n) : BFm n := .imp (.le c N)
-  (.and (.imp (nullSyntax A R N l) (nullSyntax (matrix A R N c) R N l))
-    (.imp (nullSyntax (matrix A R N c) R N l) (nullSyntax A R N l)))
-theorem null_law_formula (A R N l c : PTm n) : formula (nullLawSyntax A R N l c) = nullLaw A R N l c := rfl
+ipra_bounded nullLaw (A R N l c) as nullLawSyntax null_law_formula using [null_formula]
 ipra_subst nullLaw [Fm.iff]
 
 theorem prefix_null_equivalence (A R N l c : PTm n) (hA : Γ ⊢[PRAAx] shape A R N) (hc : Γ ⊢[PRAAx] le c N) : Γ ⊢[PRAAx]
     Fm.iff (nullRows A R N l) (nullRows (matrix A R N c) R N l) := by
-  have hAs : Γ.map Fm.shift ⊢[PRAAx] shape (Syn.shift A) (Syn.shift R) (Syn.shift N) := by
-    simpa only [Fm.shift,GaussianRationalRowElimination.subst_shape,Syn.shift] using hA.shift
-  let S := nullLawSyntax (Syn.shift A) (Syn.shift R) (Syn.shift N) (Syn.shift l) (var 0)
-  have all : Γ ⊢[PRAAx] .all (nullLaw (Syn.shift A) (Syn.shift R) (Syn.shift N) (Syn.shift l) (var 0)) := by
-    change Γ ⊢[PRAAx] .all (formula S)
-    apply Foundations.BoundedSyntaxInduction.induction S
-    · simp only [S,null_law_formula,subst_nullLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift]
-      refine .impI (.andI (.impI ?_) (.impI ?_))
-      · exact GaussianRationalRowElimination.null_rows_congr (matrix_zero _ _ _).eqSymm Prf.hyp0
-      · exact GaussianRationalRowElimination.null_rows_congr (matrix_zero _ _ _) Prf.hyp0
-    · simp only [S,null_law_formula,subst_nullLaw,Syn.subst_var,Syn.repl_zero,subst_repl_shift]
-      refine .impI ?_
-      let Δ := le (succ (var 0)) (Syn.shift N) :: nullLaw (Syn.shift A) (Syn.shift R) (Syn.shift N) (Syn.shift l) (var 0) :: Γ.map Fm.shift
-      have ih : Δ ⊢[PRAAx] Fm.iff (nullRows (Syn.shift A) (Syn.shift R) (Syn.shift N) (Syn.shift l))
-          (nullRows (matrix (Syn.shift A) (Syn.shift R) (Syn.shift N) (var 0)) (Syn.shift R) (Syn.shift N) (Syn.shift l)) :=
-        .impE Prf.hyp1 (le_trans (le_succ_self _) Prf.hyp0)
-      have localStep := GaussianRationalPivotSearch.next_null_equivalence (Γ := Δ)
-        (matrix (Syn.shift A) (Syn.shift R) (Syn.shift N) (var 0)) (Syn.shift R) (Syn.shift N)
-        (history (Syn.shift A) (Syn.shift R) (Syn.shift N) (var 0)) (var 0) (var 0) (Syn.shift l)
-        (matrix_shape _ _ _ _ hAs.wk.wk) Prf.hyp0
-      exact .andI (.impI (GaussianRationalRowElimination.null_rows_congr (matrix_succ _ _ _ _).eqSymm
-        (localStep.wk.iffMp (ih.wk.iffMp Prf.hyp0))))
-        (.impI (ih.wk.iffMpr (localStep.wk.iffMpr
-          (GaussianRationalRowElimination.null_rows_congr (matrix_succ _ _ _ _) Prf.hyp0))))
-  have queried : Γ ⊢[PRAAx] nullLaw A R N l c := by
-    simpa only [subst_nullLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using all.allE c
-  exact .impE queried hc
+  have rule : Γ ⊢[PRAAx] nullLaw A R N l c := by
+    ipra_binduct c using [null_law_formula, subst_nullLaw]
+    · refine .impI ?_
+      ipra_rw [matrix_zero A R N] using [Fm.iff]
+      exact Prf.iffRefl _
+    · refine .impI ?_
+      ipra_step [ih, bound] with [hA]
+      have prior := Prf.impE ih (le_trans (le_succ_self _) bound)
+      ipra_rw [matrix_succ _ _ _ _] using [Fm.iff]
+      exact prior.iffTrans (GaussianRationalPivotSearch.next_null_equivalence
+        _ _ _ _ _ _ _ (matrix_shape _ _ _ _ hA) bound)
+  exact .impE rule hc
 
 theorem final_null_equivalence (A R N l : PTm n) (hA : Γ ⊢[PRAAx] shape A R N) : Γ ⊢[PRAAx]
     Fm.iff (nullRows A R N l) (nullRows (matrix A R N N) R N l) := prefix_null_equivalence _ _ _ _ _ hA (le_refl _)

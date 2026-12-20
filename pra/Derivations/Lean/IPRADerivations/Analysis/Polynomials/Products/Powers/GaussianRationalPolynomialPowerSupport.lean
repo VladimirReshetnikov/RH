@@ -1,6 +1,6 @@
+import IPRADerivations.Foundations.BoundedInductTactic
 import IPRADerivations.Analysis.Polynomials.Products.Convolution.GaussianRationalLowCoefficientConvolution
 import IPRADerivations.Analysis.Logarithm.FiniteSeries.Composition.GaussianFiniteLogarithmPolynomial
-import IPRADerivations.Foundations.BoundedSyntaxInduction
 import IPRADerivations.Core.BinderTactics
 
 /-!
@@ -25,7 +25,6 @@ open GaussianRationalPolynomialPowers (powerPrefix prefix_succ)
 open GaussianRationalLowCoefficientConvolution (exponentCoefficient exponent_inside cauchySum term termBody term_at data)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -34,14 +33,9 @@ def lowSupport (C N K j : PTm n) : Fm PTm n := .all
     exponentCoefficient (powerPrefix (Syn.shift C) (Syn.shift N) (Syn.shift K) (Syn.shift j))
       (Syn.shift j*Syn.shift N) (var 0) ≐ qzero)
 def supportLaw (C N K j : PTm n) : Fm PTm n := le j K ⟶ lowSupport C N K j
-def supportSyntax (C N K j : PTm n) : BFm n := .imp (.le j K) (.all (succ N)
-  (.imp (.lt (var 0) (Syn.shift j)) (.eq
-    (exponentCoefficient (powerPrefix (Syn.shift C) (Syn.shift N) (Syn.shift K) (Syn.shift j))
-      (Syn.shift j*Syn.shift N) (var 0)) qzero)))
+ipra_bounded supportLaw (C N K j) as supportSyntax support_formula
 ipra_subst lowSupport [Syn.subst_shift, Syn.shift_subst]
 ipra_subst supportLaw
-theorem support_formula (C N K j : PTm n) : formula (supportSyntax C N K j) = supportLaw C N K j := by
-  simp [supportSyntax,supportLaw,lowSupport,formula,BFm.le,BFm.lt,le,lt]
 
 theorem support_at (C N K j e : PTm n) (h : Γ ⊢[PRAAx] lowSupport C N K j)
     (he : Γ ⊢[PRAAx] le e N) (hj : Γ ⊢[PRAAx] lt e j) : Γ ⊢[PRAAx]
@@ -114,13 +108,12 @@ theorem support_step (C N K j : PTm n) (hC : Γ ⊢[PRAAx] entry C N ≐ qzero)
 
 theorem power_support (C N K j : PTm n) (hC : Γ ⊢[PRAAx] entry C N ≐ qzero)
     (hj : Γ ⊢[PRAAx] le j K) : Γ ⊢[PRAAx] lowSupport C N K j := by
-  have all : Γ ⊢[PRAAx] .all (formula (supportSyntax (Syn.shift C) (Syn.shift N) (Syn.shift K) (var 0))) := by
-    refine Foundations.BoundedSyntaxInduction.induction _ ?_ ?_
-    · simpa only [support_formula,subst_supportLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using support_zero (Γ := Γ) C N K
-    · simp only [support_formula,subst_supportLaw,Syn.subst_var,Syn.repl_zero,subst_repl_shift]
-      ipra_step [ih] with [hC]
+  have gate : Γ ⊢[PRAAx] supportLaw C N K j := by
+    ipra_binduct j using [subst_supportLaw]
+    · exact support_zero C N K
+    · ipra_step [ih] with [hC]
       exact support_step _ _ _ (var 0) hC ih
-  ipra_elim all at j with [hj] using [support_formula, supportLaw]
+  exact gate.impE hj
 
 theorem low_power_zero (C N K j e : PTm n) (hC : Γ ⊢[PRAAx] entry C N ≐ qzero)
     (hj : Γ ⊢[PRAAx] le j K) (he : Γ ⊢[PRAAx] le e N) (hej : Γ ⊢[PRAAx] lt e j) : Γ ⊢[PRAAx]

@@ -1,7 +1,8 @@
+import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Foundations.BoundedInductTactic
 import IPRADerivations.Analysis.Polynomials.Coefficients.Operations.GaussianRationalEulerCoefficients
 import IPRADerivations.Analysis.Polynomials.Interpolation.GaussianRationalGridCoefficientEquality
 import IPRADerivations.Analysis.Exponential.Polynomials.Coefficients.GaussianRationalPolynomialExponentialStability
-import IPRADerivations.Foundations.BoundedSyntaxInduction
 
 /-!
 # Actual Euler identity for the original finite polynomial powers
@@ -26,7 +27,6 @@ open GaussianRationalPolynomialPowers (powerPrefix prefix_length)
 open GaussianRationalEulerCoefficients (euler euler_length euler_canonical)
 open GaussianRationalLowCoefficientConvolution (exponentCoefficient)
 open GaussianRationalNaturalScale (naturalPoint)
-open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
 
@@ -330,17 +330,11 @@ theorem power_euler_step_point (C N K r e : PTm n) (hC : Γ ⊢[PRAAx] length C 
   exact hLeib.eqTrans ((GaussianRationalSyntheticDivision.qadd_congr hFirst hSecond).eqTrans
     ((natural_successor_sum r (entry S I) hCan).eqTrans hR.eqSymm))
 
-def lowSyntax (P Q D H : PTm n) : BFm n := .all (succ H) (.eq
-  (exponentCoefficient (Syn.shift P) (Syn.shift D) (var 0)) (exponentCoefficient (Syn.shift Q) (Syn.shift D) (var 0)))
-theorem low_formula (P Q D H : PTm n) : formula (lowSyntax P Q D H) = lowEqual P Q D H := by
-  simp [lowSyntax,lowEqual,formula]
+ipra_bounded lowEqual (P Q D H) as lowSyntax low_formula
 def powerLaw (C N K r : PTm n) : Fm PTm n := lt r K ⟶
   lowEqual (euler (powerPrefix C N K (succ r)) (succ r*N)) (powerEuler C N K r) (succ r*N) N
-def powerSyntax (C N K r : PTm n) : BFm n := .imp (.lt r K)
-  (lowSyntax (euler (powerPrefix C N K (succ r)) (succ r*N)) (powerEuler C N K r) (succ r*N) N)
+ipra_bounded powerLaw (C N K r) as powerSyntax power_formula using [low_formula]
 ipra_subst powerLaw
-theorem power_formula (C N K r : PTm n) : formula (powerSyntax C N K r) = powerLaw C N K r := by
-  simp [powerSyntax,powerLaw,formula,low_formula,BFm.lt,BFm.le,lt,le]
 
 theorem base_low (C N K : PTm n) (hC : Γ ⊢[PRAAx] length C ≐ succ N)
     (hCan : Γ ⊢[PRAAx] canonicalCoefficients C) (hK : Γ ⊢[PRAAx] lt zero K) : Γ ⊢[PRAAx]
@@ -388,19 +382,12 @@ theorem power_step (C N K r : PTm n) (hC : Γ ⊢[PRAAx] length C ≐ succ N)
 theorem power_euler (C N K r : PTm n) (hC : Γ ⊢[PRAAx] length C ≐ succ N)
     (hCan : Γ ⊢[PRAAx] canonicalCoefficients C) (hr : Γ ⊢[PRAAx] lt r K) : Γ ⊢[PRAAx]
     lowEqual (euler (powerPrefix C N K (succ r)) (succ r*N)) (powerEuler C N K r) (succ r*N) N := by
-  have hc := shift_length C N hC
-  have hh : Γ.map Fm.shift ⊢[PRAAx] canonicalCoefficients (Syn.shift C) := by
-    simpa only [Fm.shift,GaussianRationalSyntheticDivision.subst_canonicalCoefficients,Syn.shift] using hCan.shift
-  have all : Γ ⊢[PRAAx] .all (formula (powerSyntax (Syn.shift C) (Syn.shift N) (Syn.shift K) (var 0))) := by
-    refine Foundations.BoundedSyntaxInduction.induction _ ?_ ?_
-    · simpa only [power_formula,subst_powerLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using power_base (Γ := Γ) C N K hC hCan
-    · simpa only [power_formula,subst_powerLaw,Syn.subst_var,Syn.repl_zero,subst_repl_shift] using
-        power_step (Γ := formula (powerSyntax (Syn.shift C) (Syn.shift N) (Syn.shift K) (var 0)) :: Γ.map Fm.shift)
-          (Syn.shift C) (Syn.shift N) (Syn.shift K) (var 0) hc.wk
-          (by simpa only [power_formula] using (Prf.hyp0 (Ax := PRAAx)))
   have gate : Γ ⊢[PRAAx] powerLaw C N K r := by
-    simpa only [power_formula,subst_powerLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using all.allE r
-  exact .impE gate hr
+    ipra_binduct r using [subst_powerLaw]
+    · exact power_base C N K hC hCan
+    · ipra_step [ih] with [hC]
+      exact power_step _ _ _ (var 0) hC ih
+  exact gate.impE hr
 
 theorem power_euler_coefficient (C N K r e : PTm n) (hC : Γ ⊢[PRAAx] length C ≐ succ N)
     (hCan : Γ ⊢[PRAAx] canonicalCoefficients C) (hr : Γ ⊢[PRAAx] lt r K) (he : Γ ⊢[PRAAx] le e N) : Γ ⊢[PRAAx]

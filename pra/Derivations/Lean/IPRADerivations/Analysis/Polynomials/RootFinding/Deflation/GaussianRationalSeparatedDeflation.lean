@@ -1,3 +1,5 @@
+import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Foundations.BoundedInductTactic
 import IPRADerivations.Analysis.Polynomials.RootFinding.Reconstruction.RootProducts.GaussianRationalFiniteRoots
 import IPRADerivations.Analysis.Names.Arithmetic.GaussianNameReciprocal
 
@@ -19,11 +21,10 @@ open_ipra
 open GaussianNameReciprocal (lower lower_norm_positive inverse_bound)
 open GaussianRationalFiniteRoots (stage stage_zero stage_succ stage_length)
 open GaussianRationalHorner (evaluate qmul horner_canonical qmul_canonical)
-open GaussianRationalMetric (bounded qsub boundedSyntax bounded_formula)
+open GaussianRationalMetric (bounded qsub bounded_formula)
 open GaussianRationalReciprocal (reciprocal bounded_difference bounded_product bound_congr)
 open GaussianRationalSyntheticDivision (quotient division_evaluation qsub_congr qmul_congr)
 open GaussianReciprocalHorner (qsub_add_cancel)
-open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
 
@@ -124,14 +125,7 @@ private theorem later_after_division (C R i N E K D : PTm n)
 def stageLaw (C N R E K D i : PTm n) : Fm PTm n :=
   le i N ⟶ laterResiduals (stage C N R i) R i (budget E D i) K
 
-def stageSyntax (C N R E K D i : PTm n) : BFm n := .imp (.le i N)
-  (.all (length R) (.imp (.le (Syn.shift i) (var 0))
-    (boundedSyntax (evaluate (Syn.shift (stage C N R i)) (entry (Syn.shift R) (var 0)))
-      (Syn.shift (budget E D i)) (Syn.shift K))))
-
-theorem stage_formula (C N R E K D i : PTm n) :
-    formula (stageSyntax C N R E K D i) = stageLaw C N R E K D i := by
-  simp only [stageSyntax,stageLaw,laterResiduals,formula,BFm.le,bounded_formula,Syn.shift,subst_length,le]
+ipra_bounded stageLaw (C N R E K D i) as stageSyntax stage_formula using [bounded_formula]
 
 ipra_subst stageLaw
 
@@ -139,33 +133,15 @@ theorem stage_residuals (C N R E K D i : PTm n) (hc : Γ ⊢[PRAAx] length C ≐
     (hk : Γ ⊢[PRAAx] le one K) (hd : Γ ⊢[PRAAx] le one D)
     (hr : Γ ⊢[PRAAx] laterResiduals C R zero E K) (hs : Γ ⊢[PRAAx] separation R D)
     (hi : Γ ⊢[PRAAx] le i N) : Γ ⊢[PRAAx] laterResiduals (stage C N R i) R i (budget E D i) K := by
-  have hc' : Γ.map Fm.shift ⊢[PRAAx] length (Syn.shift C) ≐ succ (Syn.shift N) := by
-    simpa [Fm.shift,Syn.shift] using hc.shift
-  have hk' : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift K) := by simpa [Fm.shift,Syn.shift,one] using hk.shift
-  have hd' : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift D) := by simpa [Fm.shift,Syn.shift,one] using hd.shift
-  have hs' : Γ.map Fm.shift ⊢[PRAAx] separation (Syn.shift R) (Syn.shift D) := by
-    simpa [Fm.shift,Syn.shift] using hs.shift
-  have all : Γ ⊢[PRAAx] .all (stageLaw (Syn.shift C) (Syn.shift N) (Syn.shift R)
-      (Syn.shift E) (Syn.shift K) (Syn.shift D) (var 0)) := by
-    simpa only [stage_formula] using Foundations.BoundedSyntaxInduction.induction
-      (stageSyntax (Syn.shift C) (Syn.shift N) (Syn.shift R) (Syn.shift E) (Syn.shift K) (Syn.shift D) (var 0))
-      (Γ := Γ)
-      (by
-        simp only [stage_formula,subst_stageLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift]
-        exact .impI (later_congr R zero K (stage_zero C N R).eqSymm (budget_zero E D).eqSymm hr).wk)
-      (by
-        simp only [stage_formula,subst_stageLaw,Syn.subst_var,Syn.repl_zero,subst_repl_shift]
-        refine .impI ?_
-        let I := stageLaw (Syn.shift C) (Syn.shift N) (Syn.shift R) (Syn.shift E) (Syn.shift K) (Syn.shift D) (var 0)
-        let Δ := le (succ (var 0)) (Syn.shift N) :: I :: Γ.map Fm.shift
-        have index : Δ ⊢[PRAAx] le (var 0) (Syn.shift N) := le_trans (le_succ_self _) Prf.hyp0
-        have prior : Δ ⊢[PRAAx] I := Prf.hyp1
-        have prev := Prf.impE prior index
-        have shape := stage_length (Γ := Δ) (Syn.shift C) (Syn.shift N) (Syn.shift R) (var 0) hc'.wk.wk index
-        exact later_congr _ _ _ (stage_succ _ _ _ _).eqSymm (budget_succ _ _ _).eqSymm
-          (later_after_division _ _ _ _ _ _ _ shape hk'.wk.wk hd'.wk.wk prev hs'.wk.wk))
   have rule : Γ ⊢[PRAAx] stageLaw C N R E K D i := by
-    simpa only [subst_stageLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using all.allE i
+    ipra_binduct i using [stage_formula, subst_stageLaw]
+    · exact .impI (later_congr R zero K (stage_zero C N R).eqSymm (budget_zero E D).eqSymm hr).wk
+    · refine .impI ?_
+      ipra_step [ih, bound] with [hc, hk, hd, hs] using [one]
+      have index := le_trans (le_succ_self _) bound
+      exact later_congr _ _ _ (stage_succ _ _ _ _).eqSymm (budget_succ _ _ _).eqSymm
+        (later_after_division _ _ _ _ _ _ _ (stage_length _ _ _ _ hc index) hk hd
+          (.impE ih index) hs)
   exact .impE rule hi
 
 theorem actual_separated_deflation_residual_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 7

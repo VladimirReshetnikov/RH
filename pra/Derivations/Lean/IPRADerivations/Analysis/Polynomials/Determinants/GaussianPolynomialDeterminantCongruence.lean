@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.BoundedInductTactic
 import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Analysis.Polynomials.Determinants.RationalEmbedding.RationalPolynomialDeterminantTermsGaussianEmbedding
 import IPRADerivations.Analysis.Polynomials.Determinants.GaussianPolynomialDeterminant
@@ -23,7 +24,6 @@ open GaussianRationalLinearProduct (padded padded_inside padded_outside)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -89,24 +89,17 @@ theorem stage_step (M P m L w j : PTm n) (h : Γ ⊢[PRAAx] matrixEntries M P m 
   ipra_enter [hi] with [h, hj, ih]
   exact stage_step_at _ _ _ _ _ _ (var 0) h hj ih ((succ_monus_succ _ _).eqSymm.eqTrans hi)
 
-def stageSyntax (M P m L w j : PTm n) : BFm n := .imp (.le j m) (.all (succ (j*L)) (.eq
-  (entry (Syn.shift (stage M m L w j)) (var 0)) (entry (Syn.shift (stage P m L w j)) (var 0))))
-theorem stage_formula (M P m L w j : PTm n) : formula (stageSyntax M P m L w j) = stageLaw M P m L w j := rfl
+ipra_bounded stageLaw (M P m L w j) as stageSyntax stage_formula
 
 theorem stage_congruence (M P m L w j : PTm n) (h : Γ ⊢[PRAAx] matrixEntries M P m L)
     (hj : Γ ⊢[PRAAx] le j m) : Γ ⊢[PRAAx] stageEntries M P m L w j := by
-  let S := stageSyntax (Syn.shift M) (Syn.shift P) (Syn.shift m) (Syn.shift L) (Syn.shift w) (var 0)
-  have h' : Γ.map Fm.shift ⊢[PRAAx] matrixEntries (Syn.shift M) (Syn.shift P) (Syn.shift m) (Syn.shift L) := by
-    simpa [Fm.shift,Syn.shift] using h.shift
-  have all : Γ ⊢[PRAAx] .all (formula S) := by
-    apply Foundations.BoundedSyntaxInduction.induction S
-    · simp only [S,stage_formula,subst_stageLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift]
-      exact .impI (stage_base M P m L w).wk
-    · simp only [S,stage_formula,subst_stageLaw,Syn.subst_var,Syn.repl_zero,subst_repl_shift]
-      exact .impI (stage_step _ _ _ _ _ _ h'.wk.wk Prf.hyp0 (.impE Prf.hyp1 (le_trans (le_succ_self _) Prf.hyp0)))
   have gate : Γ ⊢[PRAAx] stageLaw M P m L w j := by
-    simpa only [S,stage_formula,subst_stageLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using all.allE j
-  exact .impE gate hj
+    ipra_binduct j using [subst_stageLaw]
+    · exact .impI (stage_base M P m L w).wk
+    · ipra_step [ih] with [h] using [subst_matrixEntries]
+      exact .impI (stage_step _ _ _ _ _ _ h.wk Prf.hyp0
+        (ih.wk.impE (le_trans (le_succ_self _) Prf.hyp0)))
+  exact gate.impE hj
 
 theorem term_congruence (M P m L w s : PTm n) (h : Γ ⊢[PRAAx] matrixEntries M P m L)
     (hs : Γ ⊢[PRAAx] le s (m*L)) : Γ ⊢[PRAAx] entry (term M m L w) s ≐ entry (term P m L w) s :=

@@ -1,5 +1,6 @@
+import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Foundations.BoundedInductTactic
 import IPRADerivations.Analysis.Exponential.FiniteSeries.Products.GaussianRationalFiniteExponentialEuler
-import IPRADerivations.Foundations.BoundedSyntaxInduction
 
 /-!
 # Uniqueness for an actual finite coefficient recursion
@@ -157,12 +158,9 @@ theorem prefix_extend (C B F E r : PTm n) (hOld : Γ ⊢[PRAAx] prefixEqual C B 
       (hn.wk.wk.eqTrans (GaussianRationalPolynomialExponentialStability.exponent_congr (.eqRefl _) (.eqRefl _) Prf.hyp0.eqSymm))
 
 def uniqueLaw (_P _D C B F E R r : PTm n) : Fm PTm n := le r R ⟶ prefixEqual C B F E r
-def prefixSyntax (C B F E r : PTm n) : BFm n := .all (succ r) (.eq
-  (exponentCoefficient (Syn.shift C) (Syn.shift B) (var 0)) (exponentCoefficient (Syn.shift F) (Syn.shift E) (var 0)))
+ipra_bounded prefixEqual (C B F E r) as prefixSyntax prefix_formula
 def uniqueSyntax (_P _D C B F E R r : PTm n) : BFm n := .imp (.le r R) (prefixSyntax C B F E r)
 ipra_subst uniqueLaw
-theorem prefix_formula (C B F E r : PTm n) : formula (prefixSyntax C B F E r) = prefixEqual C B F E r := by
-  simp [prefixSyntax,prefixEqual,formula]
 theorem unique_formula (P D C B F E R r : PTm n) : formula (uniqueSyntax P D C B F E R r) = uniqueLaw P D C B F E R r := by
   simp [uniqueSyntax,uniqueLaw,prefix_formula,formula,BFm.le,le]
 
@@ -186,29 +184,12 @@ theorem uniqueness (P D C B F E R : PTm n)
     (hRecC : Γ ⊢[PRAAx] recursion P D C B R) (hRecF : Γ ⊢[PRAAx] recursion P D F E R)
     (h0 : Γ ⊢[PRAAx] exponentCoefficient C B zero ≐ exponentCoefficient F E zero) :
     Γ ⊢[PRAAx] prefixEqual C B F E R := by
-  have lc := GaussianRationalPolynomialPowerEuler.shift_length C B hLC
-  have lf := GaussianRationalPolynomialPowerEuler.shift_length F E hLF
-  have cc : Γ.map Fm.shift ⊢[PRAAx] canonicalCoefficients (Syn.shift C) := by
-    simpa only [Fm.shift,GaussianRationalSyntheticDivision.subst_canonicalCoefficients,Syn.shift] using hC.shift
-  have cf : Γ.map Fm.shift ⊢[PRAAx] canonicalCoefficients (Syn.shift F) := by
-    simpa only [Fm.shift,GaussianRationalSyntheticDivision.subst_canonicalCoefficients,Syn.shift] using hF.shift
-  have rc : Γ.map Fm.shift ⊢[PRAAx] recursion (Syn.shift P) (Syn.shift D) (Syn.shift C) (Syn.shift B) (Syn.shift R) := by
-    simpa only [Fm.shift,subst_recursion,Syn.shift] using hRecC.shift
-  have rf : Γ.map Fm.shift ⊢[PRAAx] recursion (Syn.shift P) (Syn.shift D) (Syn.shift F) (Syn.shift E) (Syn.shift R) := by
-    simpa only [Fm.shift,subst_recursion,Syn.shift] using hRecF.shift
-  have all : Γ ⊢[PRAAx] .all (formula (uniqueSyntax (Syn.shift P) (Syn.shift D) (Syn.shift C) (Syn.shift B)
-      (Syn.shift F) (Syn.shift E) (Syn.shift R) (var 0))) := by
-    refine Foundations.BoundedSyntaxInduction.induction _ ?_ ?_
-    · simpa only [unique_formula,subst_uniqueLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using
-        unique_base (Γ := Γ) P D C B F E R h0
-    · simpa only [unique_formula,subst_uniqueLaw,Syn.subst_var,Syn.repl_zero,subst_repl_shift] using
-        unique_step (Γ := formula (uniqueSyntax (Syn.shift P) (Syn.shift D) (Syn.shift C) (Syn.shift B)
-          (Syn.shift F) (Syn.shift E) (Syn.shift R) (var 0)) :: Γ.map Fm.shift)
-          (Syn.shift P) (Syn.shift D) (Syn.shift C) (Syn.shift B) (Syn.shift F) (Syn.shift E) (Syn.shift R) (var 0)
-          lc.wk cc.wk lf.wk cf.wk rc.wk rf.wk (by simpa only [unique_formula] using (Prf.hyp0 (Ax := PRAAx)))
-  have gate : Γ ⊢[PRAAx] uniqueLaw P D C B F E R R := by
-    simpa only [unique_formula,subst_uniqueLaw,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using all.allE R
-  exact .impE gate (le_refl R)
+  ipra_binduct_upto R using [subst_prefixEqual]
+  · exact prefix_zero C B F E h0
+  · ipra_step [ih,hr] with [hLC,hC,hLF,hF,hRecC,hRecF] using
+      [GaussianRationalSyntheticDivision.subst_canonicalCoefficients,subst_recursion]
+    exact prefix_extend _ _ _ _ (var 0) ih
+      (next_coefficient _ _ _ _ _ _ _ _ hLC hC hLF hF hRecC hRecF ih hr)
 
 def input (P D C B F E R : PTm n) : Fm PTm n :=
   (length C ≐ succ B ⋏ canonicalCoefficients C) ⋏

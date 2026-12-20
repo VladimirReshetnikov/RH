@@ -1,6 +1,7 @@
+import IPRADerivations.Core.BinderTactics
+import IPRADerivations.Foundations.BoundedInductTactic
 import IPRADerivations.Analysis.Polynomials.RootFinding.Deflation.FactorTransport.GaussianFactorParameters
 import IPRADerivations.Analysis.Polynomials.RootFinding.Descent.Monic.GaussianMonicResidualRadius
-import IPRADerivations.Foundations.BoundedSyntaxInduction
 
 /-!
 # Coefficient and root bounds throughout actual deflation
@@ -20,11 +21,9 @@ namespace LeanProofs.IPRA.Analysis.GaussianFactorBounds
 
 open_ipra
 open LeanProofs.IPRA.Analysis.GaussianFactorParameters
-  (initialA toleranceDenominator polynomial rootAt roots monicRD)
-open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticBounds (coefficientBounds natCode)
+  (initialA toleranceDenominator polynomial rootAt monicRD)
+open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticBounds (coefficientBounds)
 open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qone)
-open LeanProofs.IPRA.Analysis.GaussianRationalL1 (qL1)
-open LeanProofs.IPRA.Analysis.RationalArgmin (left)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
 open LeanProofs.IPRA.Foundations.BoundedSyntax
@@ -78,11 +77,7 @@ def invariant (step : PR 3) (C N p q j : PTm n) : Fm PTm n :=
 
 ipra_subst invariant
 
-def coefficientSyntax (C A : PTm n) : BFm n := .all (length C) (.le
-  (left (qL1 (entry (Syn.shift C) (var 0))) (natCode (Syn.shift A)))
-  (left (natCode (Syn.shift A)) (qL1 (entry (Syn.shift C) (var 0)))))
-theorem coefficient_formula (C A : PTm n) : formula (coefficientSyntax C A) = coefficientBounds C A := by
-  simp only [coefficientSyntax,formula,BFm.le,coefficientBounds,Syn.shift,subst_length,RationalArgmin.rationalLE,le]
+ipra_bounded coefficientBounds (C A) as coefficientSyntax coefficient_formula
 
 def invariantSyntax (step : PR 3) (C N p q j : PTm n) : BFm n :=
   .imp (.le j N) (coefficientSyntax (polynomial step C N p q j) (stageBound C N j))
@@ -102,23 +97,14 @@ theorem all_coefficients (step : PR 3) (C N p q j : PTm n)
     (hm : Γ ⊢[PRAAx] entry C zero ≐ qone) (hN : Γ ⊢[PRAAx] le one N)
     (hp : Γ ⊢[PRAAx] le one p) (hpq : Γ ⊢[PRAAx] le p q) (hj : Γ ⊢[PRAAx] le j N) :
     Γ ⊢[PRAAx] coefficientBounds (polynomial step C N p q j) (stageBound C N j) := by
-  have all : Γ ⊢[PRAAx] .all (invariant step (Syn.shift C) (Syn.shift N) (Syn.shift p) (Syn.shift q) (var 0)) := by
-    have hRD' : Γ.map Fm.shift ⊢[PRAAx] monicRD step := by simpa only [Fm.shift,GaussianFactorParameters.subst_monicRD] using hRD.shift
-    have hC' : Γ.map Fm.shift ⊢[PRAAx] length (Syn.shift C) ≐ succ (Syn.shift N) := by simpa only [Fm.shift,Fm.subst_eq,subst_length,ConciseIPRA.PTm.subst_succ,Syn.shift] using hC.shift
-    have hm' : Γ.map Fm.shift ⊢[PRAAx] entry (Syn.shift C) zero ≐ qone := by simpa only [Fm.shift,Fm.subst_eq,subst_entry,GaussianRationalSyntheticDivision.subst_qone,ConciseIPRA.PTm.subst_zero,Syn.shift] using hm.shift
-    have hN' : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift N) := by simpa only [Fm.shift,subst_le,ConciseIPRA.PTm.subst_zero,ConciseIPRA.PTm.subst_succ,Syn.shift] using hN.shift
-    have hp' : Γ.map Fm.shift ⊢[PRAAx] le one (Syn.shift p) := by simpa only [Fm.shift,subst_le,ConciseIPRA.PTm.subst_zero,ConciseIPRA.PTm.subst_succ,Syn.shift] using hp.shift
-    have hpq' : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift p) (Syn.shift q) := by simpa only [Fm.shift,subst_le,Syn.shift] using hpq.shift
-    simpa only [invariant_formula] using
-      Foundations.BoundedSyntaxInduction.induction
-        (invariantSyntax step (Syn.shift C) (Syn.shift N) (Syn.shift p) (Syn.shift q) (var 0)) (Γ := Γ)
-        (by simp only [invariant_formula,subst_invariant,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift]; exact .impI (coefficient_zero step C N p q))
-        (by
-          simp only [invariant_formula,subst_invariant,Syn.subst_var,Syn.repl_zero,subst_repl_shift]
-          exact .impI (coefficient_step _ _ _ _ _ _ hRD'.wk.wk hC'.wk.wk hm'.wk.wk hN'.wk.wk hp'.wk.wk hpq'.wk.wk
-            Prf.hyp0 (.impE Prf.hyp1 (le_trans (le_succ_self _) Prf.hyp0))))
-  exact .impE (show Γ ⊢[PRAAx] invariant step C N p q j by
-    simpa only [subst_invariant,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using all.allE j) hj
+  have rule : Γ ⊢[PRAAx] invariant step C N p q j := by
+    ipra_binduct j using [invariant_formula, subst_invariant]
+    · exact .impI (coefficient_zero step C N p q)
+    · refine .impI ?_
+      ipra_step [ih, bound] with [hRD, hC, hm, hN, hp, hpq] using [one]
+      exact coefficient_step _ _ _ _ _ _ hRD hC hm hN hp hpq bound
+        (.impE ih (le_trans (le_succ_self _) bound))
+  exact .impE rule hj
 
 theorem all_root_radii (step : PR 3) (C N p q j : PTm n)
     (hRD : Γ ⊢[PRAAx] monicRD step) (hC : Γ ⊢[PRAAx] length C ≐ succ N)

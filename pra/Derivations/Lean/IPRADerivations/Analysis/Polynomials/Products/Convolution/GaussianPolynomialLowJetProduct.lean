@@ -1,6 +1,6 @@
+import IPRADerivations.Foundations.BoundedInductTactic
 import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Analysis.Polynomials.Products.Convolution.GaussianRationalLowCoefficientConvolution
-import IPRADerivations.Foundations.BoundedSyntaxInduction
 
 /-!
 # Low coefficient products with different stored degrees
@@ -21,7 +21,6 @@ open_ipra
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalPolynomialProduct (product)
 open GaussianRationalLowCoefficientConvolution (exponentCoefficient exponent_inside termBody data term_at)
-open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -30,11 +29,7 @@ def jetEqual (P N Q M H : PTm n) : Fm PTm n := .all
     exponentCoefficient (Syn.shift P) (Syn.shift N) (var 0) ≐
       exponentCoefficient (Syn.shift Q) (Syn.shift M) (var 0))
 ipra_subst jetEqual [Syn.subst_shift, Syn.shift_subst]
-def jetSyntax (P N Q M H : PTm n) : BFm n := .all (succ H) (.eq
-  (exponentCoefficient (Syn.shift P) (Syn.shift N) (var 0))
-    (exponentCoefficient (Syn.shift Q) (Syn.shift M) (var 0)))
-theorem jet_formula (P N Q M H : PTm n) : formula (jetSyntax P N Q M H) = jetEqual P N Q M H := by
-  simp [jetSyntax,jetEqual,formula]
+ipra_bounded jetEqual (P N Q M H) as jetSyntax jet_formula
 
 theorem jet_at (P N Q M H e : PTm n) (h : Γ ⊢[PRAAx] jetEqual P N Q M H)
     (he : Γ ⊢[PRAAx] le e H) : Γ ⊢[PRAAx]
