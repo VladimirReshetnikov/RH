@@ -9,12 +9,12 @@ import IPRADerivations.Algebra.DividedPowers.SepticSquareRows
 
 For a prime `p` in the classes `5, 13, 17 (mod 28)`, the row `p²` of `[p]` in the
 algebra of `X⁴ = 63` is fixed by the unit (`scalar_action_fixed`) and squares to
-one given the global model (`septic_leading_square`). A square root of one there
+one by any of the three model hypotheses. A square root of one there
 is a scalar `b_0·1` with `p ∤ b_0` (`septic_root_scalar`, `septic_root_unit`).
 With the vanishing below `p²` (`septic_prime_square`) this is
 `septicLeading p (p*p) b_0`, the input of `quartic_action_of_leading`.
 
-The only hypothesis left is `squareModel`: the Kummer multiple of degree `p²`. -/
+The same scalar calculation applies to the full model and both row models. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1800000
@@ -39,9 +39,12 @@ open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 variable [Coefficients] [ModularCoefficients] [MonicCoefficients] [CoordinateCoefficients]
   [PackedMonicCoefficients] {n : ℕ} {Γ : List (Fm PTm n)}
 
-/-- The leading row of the quartic action, from the degree-`p²` model. -/
-theorem septic_leading_of_model (p Φ Ψ e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
-    (residue : Γ ⊢[PRAAx] septicSquareClass p) (model : Γ ⊢[PRAAx] squareModel p Φ Ψ e) :
+private theorem septic_leading_of_square (p : PTm n) (hp : Γ ⊢[PRAAx] prime p)
+    (residue : Γ ⊢[PRAAx] septicSquareClass p)
+    (sq : let W := weightedRoot p (num 63) one
+      let u := coeffUnit p (num 4) W zero
+      let b := entry (scalarAction p (num 4) W zero (p * p) (basis p (num 4) one) p) (p * p)
+      Γ ⊢[PRAAx] coeffMul p (num 4) W zero u (coeffMul p (num 4) W zero b b) ≐ u) :
     let b := entry (scalarAction p (num 4) (weightedRoot p (num 63) one) zero (p * p)
       (basis p (num 4) one) p) (p * p)
     Γ ⊢[PRAAx] septicLeading p (p * p) (entry b zero) ⋏ neg (dvd p (entry b zero)) := by
@@ -60,12 +63,19 @@ theorem septic_leading_of_model (p Φ Ψ e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
   have hi : Γ ⊢[PRAAx] lt (p * p) (succ (p * p)) := Common.lt_succ_of_le (le_refl _)
   have fix : Γ ⊢[PRAAx] coeffMul p (num 4) W zero u b ≐ b :=
     (jet_act_at _ _ _ _ _ _ _ _ hi).eqSymm.eqTrans (entry_congr fixA (.eqRefl _))
-  have sq := septic_leading_square p Φ Ψ e hp residue model
   have bs := septic_root_scalar p b hp conds.andE₁ conds.andE₂ fix sq
   have unit := septic_root_unit p b hp conds.andE₁ conds.andE₂ fix sq
   refine .andI ?_ unit.andE₂
   unfold septicLeading scalarLeading
   exact .impI (.andI (septic_prime_square p hp residue).wk bs.wk)
+
+/-- The leading row of the quartic action, from the degree-`p²` model. -/
+theorem septic_leading_of_model (p Φ Ψ e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
+    (residue : Γ ⊢[PRAAx] septicSquareClass p) (model : Γ ⊢[PRAAx] squareModel p Φ Ψ e) :
+    let b := entry (scalarAction p (num 4) (weightedRoot p (num 63) one) zero (p * p)
+      (basis p (num 4) one) p) (p * p)
+    Γ ⊢[PRAAx] septicLeading p (p * p) (entry b zero) ⋏ neg (dvd p (entry b zero)) :=
+  septic_leading_of_square p hp residue (septic_leading_square p Φ Ψ e hp residue model)
 
 /-- The leading row of the quartic action, from the degree-`p²` model in the rows up to `2p²`. -/
 theorem septic_leading_of_rows_model (p D Φ Ψ e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
@@ -73,28 +83,8 @@ theorem septic_leading_of_rows_model (p D Φ Ψ e : PTm n) (hp : Γ ⊢[PRAAx] p
     (model : Γ ⊢[PRAAx] squareRowsModel p D Φ Ψ e) :
     let b := entry (scalarAction p (num 4) (weightedRoot p (num 63) one) zero (p * p)
       (basis p (num 4) one) p) (p * p)
-    Γ ⊢[PRAAx] septicLeading p (p * p) (entry b zero) ⋏ neg (dvd p (entry b zero)) := by
-  intro b
-  let W := weightedRoot p (num 63) one
-  let u := coeffUnit p (num 4) W zero
-  let A := scalarAction p (num 4) W zero (p * p) (basis p (num 4) one) p
-  have conds := septic_square_conditions_at hp residue
-  have h2 := hp.andE₁
-  have pos := le_trans Common.one_le_two h2
-  have hD : Γ ⊢[PRAAx] le one (num 4) := num_le (a := 1) (b := 4) (by decide)
-  have hW : Γ ⊢[PRAAx] lt W (pw p (num 4)) := weighted_root_lt p (num 63) (num 4) one pos hD
-  let c : TableContext Γ := ⟨p, num 4, W, zero, p * p, h2, hD, hW⟩
-  have fixA : Γ ⊢[PRAAx] jetAct p (num 4) W zero (succ (p * p)) u A ≐ A :=
-    scalar_action_fixed c (basis p (num 4) one) p
-  have hi : Γ ⊢[PRAAx] lt (p * p) (succ (p * p)) := Common.lt_succ_of_le (le_refl _)
-  have fix : Γ ⊢[PRAAx] coeffMul p (num 4) W zero u b ≐ b :=
-    (jet_act_at _ _ _ _ _ _ _ _ hi).eqSymm.eqTrans (entry_congr fixA (.eqRefl _))
-  have sq := septic_leading_square_rows p D Φ Ψ e hp residue hDm model
-  have bs := septic_root_scalar p b hp conds.andE₁ conds.andE₂ fix sq
-  have unit := septic_root_unit p b hp conds.andE₁ conds.andE₂ fix sq
-  refine .andI ?_ unit.andE₂
-  unfold septicLeading scalarLeading
-  exact .impI (.andI (septic_prime_square p hp residue).wk bs.wk)
+    Γ ⊢[PRAAx] septicLeading p (p * p) (entry b zero) ⋏ neg (dvd p (entry b zero)) :=
+  septic_leading_of_square p hp residue (septic_leading_square_rows p D Φ Ψ e hp residue hDm model)
 
 /-- The leading row of the quartic action, from the degree-`p²` model with `Φ` at length `D + 1`. -/
 theorem septic_leading_of_rows_model_at (p D Φ Ψ e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
@@ -102,28 +92,8 @@ theorem septic_leading_of_rows_model_at (p D Φ Ψ e : PTm n) (hp : Γ ⊢[PRAAx
     (model : Γ ⊢[PRAAx] squareRowsModelAt p D Φ Ψ e) :
     let b := entry (scalarAction p (num 4) (weightedRoot p (num 63) one) zero (p * p)
       (basis p (num 4) one) p) (p * p)
-    Γ ⊢[PRAAx] septicLeading p (p * p) (entry b zero) ⋏ neg (dvd p (entry b zero)) := by
-  intro b
-  let W := weightedRoot p (num 63) one
-  let u := coeffUnit p (num 4) W zero
-  let A := scalarAction p (num 4) W zero (p * p) (basis p (num 4) one) p
-  have conds := septic_square_conditions_at hp residue
-  have h2 := hp.andE₁
-  have pos := le_trans Common.one_le_two h2
-  have hD : Γ ⊢[PRAAx] le one (num 4) := num_le (a := 1) (b := 4) (by decide)
-  have hW : Γ ⊢[PRAAx] lt W (pw p (num 4)) := weighted_root_lt p (num 63) (num 4) one pos hD
-  let c : TableContext Γ := ⟨p, num 4, W, zero, p * p, h2, hD, hW⟩
-  have fixA : Γ ⊢[PRAAx] jetAct p (num 4) W zero (succ (p * p)) u A ≐ A :=
-    scalar_action_fixed c (basis p (num 4) one) p
-  have hi : Γ ⊢[PRAAx] lt (p * p) (succ (p * p)) := Common.lt_succ_of_le (le_refl _)
-  have fix : Γ ⊢[PRAAx] coeffMul p (num 4) W zero u b ≐ b :=
-    (jet_act_at _ _ _ _ _ _ _ _ hi).eqSymm.eqTrans (entry_congr fixA (.eqRefl _))
-  have sq := septic_leading_square_rows_at p D Φ Ψ e hp residue hDm model
-  have bs := septic_root_scalar p b hp conds.andE₁ conds.andE₂ fix sq
-  have unit := septic_root_unit p b hp conds.andE₁ conds.andE₂ fix sq
-  refine .andI ?_ unit.andE₂
-  unfold septicLeading scalarLeading
-  exact .impI (.andI (septic_prime_square p hp residue).wk bs.wk)
+    Γ ⊢[PRAAx] septicLeading p (p * p) (entry b zero) ⋏ neg (dvd p (entry b zero)) :=
+  septic_leading_of_square p hp residue (septic_leading_square_rows_at p D Φ Ψ e hp residue hDm model)
 
 /-- The quartic action from the model with `Φ` at length `D + 1`. -/
 theorem quartic_action_of_rows_model_at (p D Φ Ψ e : PTm n)

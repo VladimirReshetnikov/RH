@@ -6,22 +6,39 @@ import IPRADerivations.DiophantineNumberTheory.FermatTwoSquares
 
 /-! # The degree-`p²` model from the Kummer ladder
 
-For an odd prime term `p`, the Kummer ladder for `p` with `K = p` steps, run at
-length `D + 1` with `D = 2p² + 2p` in the algebra of `x⁴ = 63` modulo `p`, gives
-the model `squareRowsModelAt p D Φ Ψ D`: `Φ` is the reduced numerator of `p`, `Ψ`
-the leading jet of the last (odd) step. Its rows agree up to `2p²` because the
-ladder's identity holds up to `T^(2p)` (`torsion_rows`); `Φ` has top `1` at `p²`
-(`ladder_top`) and `Ψ(0) = 1` (`ladder_initial`). -/
+In any packet of modulus an odd prime `p`, take `p` steps of the
+Kummer ladder at length `D + 1`, where `D = 2p² + 2p`. The numerator
+`Φ` is the reduced numerator of the multiple and `Ψ` is the leading
+jet of the last odd step. The ladder identity holds after multiplication
+by `T^(2p)`, giving agreement through row `2p²` by `torsion_rows`.
+The two coefficient conditions follow from `ladder_top` and
+`ladder_initial`.
+
+Specializing `square_rows_of_ladder` to the algebra of `x⁴ = 63` gives
+`square_rows_model_of_ladder` and the quartic action. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 4000000
 set_option maxRecDepth 7400
 
+namespace LeanProofs.IPRA.Algebra.DividedPowers.Cleared
+
+open_ipra
+open LeanProofs.IPRA.Algebra.FiniteSeries
+
+variable [Coefficients] {n : ℕ}
+
+/-- Use all `D + 1` coefficients of the numerator at precision `D + 1`. -/
+def squareRowsFor (p F R a D Φ Ψ e : PTm n) : Fm PTm n :=
+  squareRowsAtDegree p F R a D D Φ Ψ e
+
+end LeanProofs.IPRA.Algebra.DividedPowers.Cleared
+
 namespace LeanProofs.IPRA.Algebra.DividedPowers.OrdinaryRing
 
 open_ipra
 open LeanProofs.IPRA.Algebra.FiniteSeries
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open Coefficients TableRing
 open LeanProofs.IPRA.Algebra.PolynomialWords (weightedRoot weighted_root_lt)
@@ -29,43 +46,39 @@ open LeanProofs.IPRA.Algebra.FiniteAlgebra.MonicBasis (basis)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.PTm (num)
 open LeanProofs.IPRA.Foundations.NumeralPrimes (num_le)
-open LeanProofs.IPRA.Foundations.SequencePrefix (sameThrough)
 
-variable [Coefficients] {n : ℕ} {Γ : List (Fm PTm n)}
+section Powers
+variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-omit [Coefficients] in
 theorem lt_pw_two_step {x : PTm n} (ih : Γ ⊢[PRAAx] lt x (pw two x)) : Γ ⊢[PRAAx] lt (succ x) (pw two (succ x)) := by
   have one_le : Γ ⊢[PRAAx] le one (pw two x) := pw_one_le Common.one_le_two _
   have s : Γ ⊢[PRAAx] le (succ x + one) (pw two x + pw two x) := Common.add_le_add ih one_le
   exact lt_congr (.eqRefl _) ((pw_succ two x).eqTrans (by ipra_ring)).eqSymm (le_congr (by ipra_ring) (.eqRefl _) s)
 
-omit [Coefficients] in
 theorem lt_pw_two_self (x : PTm n) : Γ ⊢[PRAAx] lt x (pw two x) := by
   ipra_induct x using [pw]
   · exact lt_congr (.eqRefl _) (pw_zero two).eqSymm (le_refl one)
   · ipra_step [ih] using [pw]
     exact lt_pw_two_step ih
 
-section Model
-variable [ModularCoefficients]
+end Powers
 
-/-- The degree-`p²` model of an odd prime term `p`, from the Kummer ladder. -/
-theorem square_rows_model_of_ladder (p h : PTm n) (hp : Γ ⊢[PRAAx] prime p)
-    (hodd : Γ ⊢[PRAAx] p ≐ succ (h + h)) :
-    let F : PTm n := num 4
-    let W := weightedRoot p (num 63) one
+section Ladder
+variable [Coefficients] [ModularCoefficients] {n : ℕ} {Γ : List (Fm PTm n)}
+
+/-- The degree-`p²` model of an odd prime term `p` from the Kummer ladder, in any packet of modulus `p`. -/
+theorem square_rows_of_ladder (p h F W a : PTm n) (hp : Γ ⊢[PRAAx] prime p)
+    (hodd : Γ ⊢[PRAAx] p ≐ succ (h + h))
+    (hF : Γ ⊢[PRAAx] le one F) (hW : Γ ⊢[PRAAx] lt W (pw p F)) :
     let D := p * p + p * p + p + p
-    let a := basis p F one
     let u := coeffUnit p F W zero
     let X := kummerLadder p F W zero (succ D) (jetConst p F (succ D) a) p p p
     let Xm := kummerLadder p F W zero (succ D) (jetConst p F (succ D) a) p p (pred p)
-    Γ ⊢[PRAAx] Cleared.squareRowsModelAt p D (jetAct p F W zero (succ D) u (sndT (fstT X)))
+    Γ ⊢[PRAAx] Cleared.squareRowsFor p F W a D (jetAct p F W zero (succ D) u (sndT (fstT X)))
       (leadingJet p F W zero (succ D) (fstT (fstT Xm)) (sndT (fstT Xm)) (fstT (sndT Xm)) (sndT (sndT Xm))) D := by
-  intro F W D a u X Xm
+  intro D u X Xm
   have h2 := hp.andE₁
   have pos := le_trans Common.one_le_two h2
-  have hF : Γ ⊢[PRAAx] le one F := num_le (a := 1) (b := 4) (by decide)
-  have hW : Γ ⊢[PRAAx] lt W (pw p F) := weighted_root_lt p (num 63) F one pos hF
   let c : TableContext Γ := ⟨p, F, W, zero, D, h2, hF, hW⟩
   let b := atLength c (succ D)
   let A := jetConst p F (succ D) a
@@ -116,8 +129,7 @@ theorem square_rows_model_of_ladder (p h : PTm n) (hp : Γ ⊢[PRAAx] prime p)
   have E := ladder_eval c a h p p p hodd hD2 hpK (le_refl p)
   unfold ladderEvalFm at E
   have inv := (pair_eval_iff c a _ _ _ low).mp E.andE₁
-  unfold Cleared.squareRowsModelAt
-  dsimp only
+  dsimp only [Cleared.squareRowsFor, Cleared.squareRowsAtDegree]
   refine .andI ?_ (.andI ?_ (.andI ?_ ?_))
   · exact (of_jet_eq b).1 (of_jet_reduced b _)
   · have hpp : Γ ⊢[PRAAx] lt (p * p) (succ D) :=
@@ -158,6 +170,32 @@ theorem square_rows_model_of_ladder (p h : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     · exact lt_congr (show Γ ⊢[PRAAx] p * p + p * p + p + p ≐ (p * p + p * p) + (p + p) by ipra_ring)
         (.eqRefl _) (le_refl (succ D))
 
+end Ladder
+
+variable [Coefficients] {n : ℕ} {Γ : List (Fm PTm n)}
+
+section Model
+variable [ModularCoefficients]
+
+/-- The degree-`p²` model of an odd prime term `p`, from the Kummer ladder. -/
+theorem square_rows_model_of_ladder (p h : PTm n) (hp : Γ ⊢[PRAAx] prime p)
+    (hodd : Γ ⊢[PRAAx] p ≐ succ (h + h)) :
+    let F : PTm n := num 4
+    let W := weightedRoot p (num 63) one
+    let D := p * p + p * p + p + p
+    let a := basis p F one
+    let u := coeffUnit p F W zero
+    let X := kummerLadder p F W zero (succ D) (jetConst p F (succ D) a) p p p
+    let Xm := kummerLadder p F W zero (succ D) (jetConst p F (succ D) a) p p (pred p)
+    Γ ⊢[PRAAx] Cleared.squareRowsModelAt p D (jetAct p F W zero (succ D) u (sndT (fstT X)))
+      (leadingJet p F W zero (succ D) (fstT (fstT Xm)) (sndT (fstT Xm)) (fstT (sndT Xm)) (sndT (sndT Xm))) D := by
+  intro F W D a u X Xm
+  have h2 := hp.andE₁
+  have pos := le_trans Common.one_le_two h2
+  have hF : Γ ⊢[PRAAx] le one F := num_le (a := 1) (b := 4) (by decide)
+  have hW : Γ ⊢[PRAAx] lt W (pw p F) := weighted_root_lt p (num 63) F one pos hF
+  exact square_rows_of_ladder p h F W a hp hodd hF hW
+
 end Model
 
 section Quartic
@@ -173,7 +211,7 @@ theorem quartic_action_of_prime (p : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (LeanProofs.IPRA.DiophantineNumberTheory.FermatTwoSquares.mod4_parities
       ((congrAp2 remF (.eqRefl p) e4).eqTrans mod4)).andE₁
   have hodd : Γ ⊢[PRAAx] p ≐ succ (half p + half p) :=
-    (half_par p).eqTrans ((congrAdd (.eqRefl _) hpar).eqTrans (by ipra_ring))
+    (odd_of hpar).eqTrans (by ipra_ring)
   have model := square_rows_model_of_ladder p (half p) hp hodd
   have hDm : Γ ⊢[PRAAx] le (p * p + p * p) (p * p + p * p + p + p) :=
     le_trans (le_add_right _ p) (le_add_right _ p)
@@ -186,6 +224,7 @@ theorem quartic_prime_of_class {Ω : Set (Fm PTm n)} {p : PTm n}
 
 end Quartic
 
+#print axioms square_rows_of_ladder
 #print axioms square_rows_model_of_ladder
 #print axioms quartic_action_of_prime
 #print axioms quartic_prime_of_class

@@ -1091,13 +1091,21 @@ and both residue tests. The conclusion lists, in the form of the
 hypotheses of the inert criterion, the first four conjuncts of `data`
 and `hα`, `sqα`, `hl`, `hm`, `hc`, `inv`.
 
-[KummerHeightTwo](KummerHeightTwo.lean) states the leading coefficient of
-multiplication by an odd prime for any packet of modulus p and any
-parameter: if the multiplication series of p vanishes below p², its
-coefficient at p² squares to one (`prime_leading_square`, from the
-ladder model `square_rows_of_ladder` and `leading_square_of_rows`).
-`speed_leading_square` joins it with ProjectedSpeedSquare: an action of
-a square root of −δ gives both the vanishing below p² and the square.
+[KummerSquareModel](KummerSquareModel.lean) constructs the numerator
+and denominator in `square_rows_of_ladder`. To calculate the leading
+coefficient, the identity between the two series only needs to hold
+through row 2p². [SepticSquareUnit](SepticSquareUnit.lean) uses the
+[finite-series calculation](../FiniteSeries/SquareLeadingModel.lean)
+to separate the numerator degree from the number of retained rows.
+[SepticSquareRows](SepticSquareRows.lean) applies it at degree p² and
+at the full retained degree.
+
+[KummerHeightTwo](KummerHeightTwo.lean) proves `prime_leading_square`
+for any packet of modulus p and any parameter. If the multiplication
+series of an odd prime p vanishes below p², its coefficient at p²
+squares to one. The theorem `speed_leading_square` uses
+[ProjectedSpeedSquare](ProjectedSpeedSquare.lean) to deduce both
+conclusions from an action of a square root of −δ.
 
 [ReducedRowDescent](ReducedRowDescent.lean) moves these statements from a
 coefficient extension to the base packet: a vanishing row of the reduced

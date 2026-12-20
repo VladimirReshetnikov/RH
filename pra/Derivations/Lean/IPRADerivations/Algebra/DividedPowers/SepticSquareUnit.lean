@@ -3,23 +3,21 @@ import IPRADerivations.Algebra.DividedPowers.MultipleOrigin
 import IPRADerivations.Algebra.DividedPowers.FormalPointLead
 import IPRADerivations.Algebra.DividedPowers.ScalarActionPrefix
 import IPRADerivations.Algebra.FiniteSeries.SquareLeadingModel
+import IPRADerivations.Core.LogicTactics
+import IPRADerivations.Foundations.SequencePrefixRules
 
-/-! # The square of the leading coefficient is one, given the degree-`p²` model
+/-! # The square of the leading coefficient from a polynomial model
 
-In the algebra of `septicLeading`, at length `2p² + 1`, let `x(T)` be the
-`x`-coordinate of the formal point and `x_p` that of `[p]P`. Suppose the
-multiplication map in the `x`-coordinate has a model `x_p·Ψ(x)² = Φ(x)` with
-`Φ` of degree at most `p²`, fixed by the unit, with unit coefficient at `p²`,
-and `Ψ(0) = 1` (`squareModel`; this is the Kummer multiple, of degree `p²`
-in the numerator). Then the row `b` at `p²` of the multiplication series of
-`p` satisfies `b² = 1`.
+For multiplication by `p` of a formal point, compare the two sides of
+`x_p·Ψ(x)² = Φ(x)` through row `2p²`. The retained length `D + 1` and the
+degree bound `d` of `Φ` may vary independently. When the multiplication
+series vanishes below `p²`, its row `b` at `p²` satisfies `b² = 1`.
+The calculation uses the cubic relation, the origin of the multiple and
+the initial term of `x`. The prefix rule transfers the answer to length
+`p² + 1`.
 
-All hypotheses of `square_leading_of_model` except the model are proved:
-the cubic relation (`multiple_motion`), `x_p(0) = 0` and fixedness
-(`multiple_x_origin`), vanishing of `y_p` below `p²`
-(`septic_prime_square_at`), and the shape of `x(T)` (`cubic_iteration_order`,
-`formal_x_lead`). The row at `p²` does not depend on the length
-(`scalar_action_prefix`). -/
+In the algebra of `septicLeading`, `septic_prime_square_at` supplies the
+vanishing. The full model `squareModel` takes `D = 2p²` and `d = p²`. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 2400000
@@ -38,11 +36,89 @@ open OrdinaryRing TableRing
 open LeanProofs.IPRA.PTm (num)
 open LeanProofs.IPRA.Foundations.NumeralPrimes (num_le)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open LeanProofs.IPRA.Foundations.SequencePrefix (same_through_at)
+open LeanProofs.IPRA.Foundations.SequencePrefix (sameThrough same_through_at same_through_of_eq)
+
+section Rows
+
+variable [Coefficients] {n : ℕ} {Γ : List (Fm PTm n)}
+
+/-- Compare the model through row `2p²` using coefficients of `Φ` through degree `d`. -/
+abbrev squareRowsAtDegree (p F R a D d Φ Ψ e : PTm n) : Fm PTm n :=
+  let N := succ D
+  let u := coeffUnit p F R zero
+  let U := cubicIteration p F R zero D a D
+  let X := fstT (pointIteration p F R zero N a U (indeterminateJet p F R zero N) (pred p))
+  (jetAct p F R zero (succ d) u Φ ≐ Φ) ⋏ (entry Φ (p * p) ≐ u) ⋏ (entry Ψ zero ≐ u) ⋏
+    sameThrough (jetMul p F R zero N X (jetMul p F R zero N (evalJet p F R zero e N U Ψ) (evalJet p F R zero e N U Ψ)))
+      (evalJet p F R zero d N U Φ) (p * p + p * p)
+
+variable [ModularCoefficients]
+
+/-- A model through row `2p²` suffices in any packet where the lower rows vanish. -/
+theorem leading_square_of_rows_at_degree (p F W a D d Φ Ψ e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
+    (hF : Γ ⊢[PRAAx] le one F) (hW : Γ ⊢[PRAAx] lt W (pw p F))
+    (hDm : Γ ⊢[PRAAx] le (p * p + p * p) D)
+    (hmd : Γ ⊢[PRAAx] le (p * p) d)
+    (hZ : Γ ⊢[PRAAx] jetVanish p F (succ D) (scalarAction p F W zero D a p) (p * p))
+    (model : Γ ⊢[PRAAx] squareRowsAtDegree p F W a D d Φ Ψ e) :
+    let u := coeffUnit p F W zero
+    let b := entry (scalarAction p F W zero (p * p) a p) (p * p)
+    Γ ⊢[PRAAx] coeffMul p F W zero u (coeffMul p F W zero b b) ≐ u := by
+  intro u b
+  have h2 := hp.andE₁
+  have pos := le_trans Common.one_le_two h2
+  let m := p * p
+  let c : TableContext Γ := ⟨p,F,W,zero,D,h2,hF,hW⟩
+  have hm1 : Γ ⊢[PRAAx] le one m := Common.one_le_mul _ _ pos pos
+  have h2m : Γ ⊢[PRAAx] lt (m + m) (succ D) := Common.lt_succ_of_le hDm
+  have hmD : Γ ⊢[PRAAx] le m D := le_trans (le_add_right m m) hDm
+  have h2N : Γ ⊢[PRAAx] lt two (succ D) :=
+    Common.lt_succ_of_le (le_trans (le_congr (by ipra_ring) (.eqRefl _) (add_le_add₂ hm1 hm1)) hDm)
+  have predp : Γ ⊢[PRAAx] pred p ≐ succ (monus p two) :=
+    (congrPred (prime_eq_succ_succ hp)).eqTrans (pred_succ _)
+  have curve := (multiple_motion c a (pred p)).andE₁
+  have ⟨fixX,X0⟩ := multiple_x_origin c a (monus p two)
+  ipra_rw [predp.eqSymm] at fixX using [subst_jetAct,subst_coeffUnit,subst_pointIteration,
+    subst_cubicIteration,subst_indeterminateJet]
+  ipra_rw [predp.eqSymm] at X0 using [LeanProofs.IPRA.Foundations.MasterCertificate.subst_entry,
+    subst_pointIteration,subst_cubicIteration,subst_indeterminateJet,subst_coeffZero]
+  have lowU := cubic_iteration_order p F W zero D a D pos
+  have leadU := formal_x_lead c a h2N
+  dsimp only [squareRowsAtDegree] at model
+  ipra_rcases model as ⟨fixed,top,constΨ,rows⟩
+  have long := square_leading_of_rows_at p F W zero (succ D) (jetConst p F (succ D) a) _ _ _ Φ Ψ m e d
+    h2 hF hW curve fixX X0 hZ hm1 h2m lowU leadU hmd fixed top constΨ rows
+  have same := same_through_at (scalar_action_prefix c a p m hmD) (le_refl m)
+  exact (mul_pair_congr _ _ _ _ (.eqRefl _) (mul_pair_congr _ _ _ _ same.eqSymm same.eqSymm)).eqTrans long
+
+#print axioms leading_square_of_rows_at_degree
+
+end Rows
 
 variable [Coefficients] [ModularCoefficients] [MonicCoefficients] [CoordinateCoefficients]
   [PackedMonicCoefficients] {n : ℕ} {Γ : List (Fm PTm n)}
+
+/-- Specialize to the algebra of `septicLeading`, where the lower rows vanish. -/
+theorem septic_leading_square_at_degree (p D d Φ Ψ e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
+    (residue : Γ ⊢[PRAAx] septicSquareClass p) (hDm : Γ ⊢[PRAAx] le (p * p + p * p) D)
+    (hmd : Γ ⊢[PRAAx] le (p * p) d)
+    (model : Γ ⊢[PRAAx] squareRowsAtDegree p (num 4) (weightedRoot p (num 63) one)
+      (basis p (num 4) one) D d Φ Ψ e) :
+    let W := weightedRoot p (num 63) one
+    let u := coeffUnit p (num 4) W zero
+    let b := entry (scalarAction p (num 4) W zero (p * p) (basis p (num 4) one) p) (p * p)
+    Γ ⊢[PRAAx] coeffMul p (num 4) W zero u (coeffMul p (num 4) W zero b b) ≐ u := by
+  intro W u b
+  have h2 := hp.andE₁
+  have pos := le_trans Common.one_le_two h2
+  let F : PTm n := num 4
+  let m := p * p
+  have hD : Γ ⊢[PRAAx] le one F := num_le (a := 1) (b := 4) (by decide)
+  have hW : Γ ⊢[PRAAx] lt W (pw p F) := weighted_root_lt p (num 63) F one pos hD
+  have hmD : Γ ⊢[PRAAx] le m D := le_trans (le_add_right m m) hDm
+  have hZ := septic_prime_square_at p D hp residue
+    (le_trans (Common.one_le_mul p p pos pos) hmD) (le_trans hmD (le_succ_self D))
+  exact leading_square_of_rows_at_degree p F W (basis p F one) D d Φ Ψ e hp hD hW hDm hmd hZ model
 
 /-- The degree-`p²` model of multiplication by `p` in the `x`-coordinate, in the algebra of
 `septicLeading` at length `2p² + 1`. -/
@@ -67,43 +143,13 @@ theorem septic_leading_square (p Φ Ψ e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     let b := entry (scalarAction p (num 4) W zero (p * p) (basis p (num 4) one) p) (p * p)
     Γ ⊢[PRAAx] coeffMul p (num 4) W zero u (coeffMul p (num 4) W zero b b) ≐ u := by
   intro W u b
-  have h2 := hp.andE₁
-  have pos := le_trans Common.one_le_two h2
-  let F : PTm n := num 4
-  let m := p * p
-  let d := m + m
-  have hD : Γ ⊢[PRAAx] le one F := num_le (a := 1) (b := 4) (by decide)
-  have hW : Γ ⊢[PRAAx] lt W (pw p F) := weighted_root_lt p (num 63) F one pos hD
-  let c : TableContext Γ := ⟨p,F,W,zero,d,h2,hD,hW⟩
-  let a := basis p F one
-  have hm1 : Γ ⊢[PRAAx] le one m := Common.one_le_mul _ _ pos pos
-  have hd : Γ ⊢[PRAAx] le one d := le_trans hm1 (le_add_right m m)
-  have h2m : Γ ⊢[PRAAx] lt (m + m) (succ d) := Common.lt_succ_of_le (le_refl _)
-  have hmd : Γ ⊢[PRAAx] le m d := le_add_right m m
-  have h2N : Γ ⊢[PRAAx] lt two (succ d) :=
-    Common.lt_succ_of_le (le_trans (le_congr (by ipra_ring) (.eqRefl _) (add_le_add₂ hm1 hm1)) (le_refl d))
-  -- the index of `[p]` and of `[succ (monus p 2)]`
-  have predp : Γ ⊢[PRAAx] pred p ≐ succ (monus p two) :=
-    (congrPred (prime_eq_succ_succ hp)).eqTrans (pred_succ _)
-  have curve := (multiple_motion c a (pred p)).andE₁
-  have ox := multiple_x_origin c a (monus p two)
-  dsimp only at ox
-  have fixX := ox.1
-  have X0 := ox.2
-  ipra_rw [predp.eqSymm] at fixX using [subst_jetAct,subst_coeffUnit,subst_pointIteration,
-    subst_cubicIteration,subst_indeterminateJet]
-  ipra_rw [predp.eqSymm] at X0 using [LeanProofs.IPRA.Foundations.MasterCertificate.subst_entry,
-    subst_pointIteration,subst_cubicIteration,subst_indeterminateJet,subst_coeffZero]
-  have hZ := septic_prime_square_at p d hp residue hd (le_trans hmd (le_succ_self d))
-  have lowU := cubic_iteration_order p F W zero d a d pos
-  have leadU := formal_x_lead c a h2N
-  unfold squareModel at model
-  have long := square_leading_of_model p F W zero (succ d) (jetConst p F (succ d) a) _ _ _ Φ Ψ m e
-    h2 hD hW curve fixX X0 hZ hm1 h2m lowU leadU model.andE₁ model.andE₂.andE₁ model.andE₂.andE₂.andE₁
-    model.andE₂.andE₂.andE₂
-  have same := same_through_at (scalar_action_prefix c a p m hmd) (le_refl m)
-  exact (mul_pair_congr _ _ _ _ (.eqRefl _) (mul_pair_congr _ _ _ _ same.eqSymm same.eqSymm)).eqTrans long
+  dsimp only [squareModel] at model
+  ipra_rcases model as ⟨fixed,top,constΨ,identity⟩
+  refine septic_leading_square_at_degree p (p*p + p*p) (p*p) Φ Ψ e hp residue (le_refl _) (le_refl _) ?_
+  dsimp only [squareRowsAtDegree]
+  exact .andI fixed (.andI top (.andI constΨ (same_through_of_eq identity _)))
 
+#print axioms septic_leading_square_at_degree
 #print axioms septic_leading_square
 
 end LeanProofs.IPRA.Algebra.DividedPowers.Cleared
