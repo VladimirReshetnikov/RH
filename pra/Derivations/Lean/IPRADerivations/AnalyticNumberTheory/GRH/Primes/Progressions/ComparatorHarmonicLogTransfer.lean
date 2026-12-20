@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.Primes.Progressions.OneSidedCharacterTransfer
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.ComparatorProgressionReading
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedReportScale
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.ComparatorHarmonicSmallDivisors
@@ -18,14 +19,14 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.ComparatorHarmonicLogTransfer
 
 open_ipra
 open scoped BigOperators
-open ArithmeticFunction
 open Riemann.RiemannIPRA (termValue naturalTerms naturalTerms_sound)
 open StandardArithmetic
 open StandardGaussianFiniteFolds (eval_numeral)
 open LeanProofs.IPRA.Analysis.Products (fact)
 open LiteralPrimeProductReading (eval_blog eval_isqrt)
-open OneSidedCharacterTransfer (primePowerSum primePowerIndices principalCoefficient sum_primePowers
-  cast_eq_one_iff_dvd character_difference_le)
+open OneSidedCharacterTransfer (primePowerIndices logarithmic_progression_budget)
+export OneSidedCharacterTransfer (HasModulusCharacterBounds character_sum_eq_progression
+  logarithmic_progression_difference_le)
 open ComparatorHarmonicProgressions (harmonicWeight harmonicUnit
   comparatorHarmonicAllowance)
 open ComparatorDyadicWeights (comparatorWeightPrecision)
@@ -39,67 +40,6 @@ open StandardBoundedNumerals (prove_bounded_at_numerals)
 open WiderBoxReportEndpoint (ReportWiderBoxesZeroFree hasCharacterBounds_at_counted_precision)
 
 variable {k : ℕ}
-
-/-- The full character sum at one modulus is the totient times the actual
-Chebyshev column, with the residue test used by the comparator. -/
-theorem character_sum_eq_progression (q y : ℕ) (hq : 0 < q) :
-    (∑ χ : DirichletCharacter ℂ q, primePowerSum χ y) =
-      (q.totient : ℂ) * (logarithmicProgression y q : ℂ) := by
-  classical
-  letI : NeZero q := ⟨hq.ne'⟩
-  calc
-    _ = ∑ a ∈ (Finset.range (y+1)).filter IsPrimePow,
-          if (a-1)%q = 0 then (q.totient : ℂ) * (Real.log (a.minFac : ℝ) : ℂ) else 0 := by
-      unfold primePowerSum
-      rw [Finset.sum_comm, Finset.sum_filter]
-      apply Finset.sum_congr rfl
-      intro a _
-      rw [← Finset.sum_mul]
-      by_cases ha : IsPrimePow a
-      · rw [if_pos ha, DirichletCharacter.sum_characters_eq, vonMangoldt_apply, if_pos ha]
-        simp only [cast_eq_one_iff_dvd a q ha.one_lt.le, Nat.dvd_iff_mod_eq_zero]
-        split <;> simp
-      · simp [ha, vonMangoldt_eq_zero_iff.mpr ha]
-    _ = ∑ pk ∈ primePowerIndices y,
-          if (pk.1^pk.2-1)%q = 0 then (q.totient : ℂ) * (Real.log (pk.1 : ℝ) : ℂ) else 0 :=
-      (sum_primePowers y fun p a =>
-        if (a-1)%q = 0 then (q.totient : ℂ) * (Real.log (p : ℝ) : ℂ) else 0).symm
-    _ = _ := by
-      unfold logarithmicProgression
-      rw [Complex.ofReal_sum, Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      intro pk _
-      split <;> simp_all
-
-/-- Centered character estimates at the two cutoffs for a single modulus. -/
-def HasModulusCharacterBounds (q n : ℕ) (C L : ℝ) : Prop :=
-  ∀ (χ : DirichletCharacter ℂ q) (y : ℕ), y = n ∨ y = 2*n →
-    ‖primePowerSum χ y - principalCoefficient χ * (y : ℂ)‖ ≤ C * Real.sqrt y * L^2
-
-/-- Dividing by the positive totient gives a bound for one progression
-with the same constant as for an individual character difference. -/
-theorem logarithmic_progression_difference_le (n q : ℕ) (C L : ℝ)
-    (hqpos : 0 < q) (h : HasModulusCharacterBounds q n C L) :
-    |logarithmicProgression (2*n) q - 2 * logarithmicProgression n q| ≤
-      C*(2+Real.sqrt 2)*Real.sqrt n*L^2 := by
-  classical
-  let K := C*(2+Real.sqrt 2)*Real.sqrt n*L^2
-  letI : NeZero q := ⟨hqpos.ne'⟩
-  have pair (χ : DirichletCharacter ℂ q) : ‖primePowerSum χ (2*n) - 2*primePowerSum χ n‖ ≤ K :=
-    character_difference_le χ n C L (h χ n (.inl rfl)) (h χ (2*n) (.inr rfl))
-  have hsum : ‖∑ χ : DirichletCharacter ℂ q, (primePowerSum χ (2*n) - 2*primePowerSum χ n)‖ ≤
-      (q.totient : ℝ)*K := by
-    refine (norm_sum_le _ _).trans ((Finset.sum_le_sum fun χ _ => pair χ).trans_eq ?_)
-    simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, ← Nat.card_eq_fintype_card,
-      DirichletCharacter.card_eq_totient_of_hasEnoughRootsOfUnity ℂ q]
-  have heq : (∑ χ : DirichletCharacter ℂ q, (primePowerSum χ (2*n) - 2*primePowerSum χ n)) =
-      (q.totient : ℂ) * ((logarithmicProgression (2*n) q - 2*logarithmicProgression n q : ℝ) : ℂ) := by
-    rw [Finset.sum_sub_distrib, ← Finset.mul_sum, character_sum_eq_progression _ _ hqpos,
-      character_sum_eq_progression _ _ hqpos]
-    simp only [Complex.ofReal_sub, Complex.ofReal_mul, Complex.ofReal_ofNat]
-    ring
-  rw [heq, norm_mul, Complex.norm_natCast, Complex.norm_real, Real.norm_eq_abs] at hsum
-  exact le_of_mul_le_mul_left hsum (by exact_mod_cast Nat.totient_pos.mpr hqpos)
 
 private theorem read_retained_count (y : PTm k) (e : Fin k → ℕ) :
     termValue (retainedCount y) e = (primePowerIndices (termValue y e)).card := by
@@ -207,37 +147,9 @@ allocating half the harmonic allowance to the real Chebyshev estimate. -/
 theorem report_logarithmic_budget (n q : ℕ) (hq : 0 < q)
     (h : HasModulusCharacterBounds q n 6500 (reportL n : ℝ)) :
     |logarithmicProgression (2*n) q - 2*logarithmicProgression n q| + 1 ≤
-      (45500*((n.sqrt : ℝ)+1)*(reportL n : ℝ)^2)/2 := by
-  let T : ℝ := ((n.sqrt : ℝ)+1)*(reportL n : ℝ)^2
-  have hL : (1 : ℝ) ≤ reportL n := by
-    exact_mod_cast (Nat.succ_le_succ (Nat.zero_le (Nat.log 2 (2*n))))
-  have hs : (0 : ℝ) ≤ n.sqrt := Nat.cast_nonneg _
-  have hT : 1 ≤ T := by
-    dsimp only [T]
-    have Lsq : (1 : ℝ) ≤ (reportL n : ℝ)^2 := by nlinarith only [hL]
-    nlinarith only [hs, Lsq, mul_nonneg hs (sq_nonneg (reportL n : ℝ))]
-  have h₂ : Real.sqrt 2 ≤ (29 : ℝ)/20 := (Real.sqrt_le_iff).2 (by norm_num)
-  have hCoef : (6500 : ℝ)*(2+Real.sqrt 2) ≤ 22425 := by linarith only [h₂]
-  have hCoefPos : 0 ≤ (6500 : ℝ)*(2+Real.sqrt 2) := by positivity
-  have hRoot : Real.sqrt n ≤ (n.sqrt : ℝ)+1 := by
-    refine (Real.sqrt_le_iff).2 ⟨by linarith only [hs], ?_⟩
-    exact_mod_cast (Nat.lt_succ_sqrt' n).le
-  have hProd : 6500*(2+Real.sqrt 2)*Real.sqrt n*(reportL n : ℝ)^2 ≤ 22425*T := by
-    calc
-      _ ≤ 6500*(2+Real.sqrt 2)*((n.sqrt : ℝ)+1)*(reportL n : ℝ)^2 :=
-        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hRoot hCoefPos) (sq_nonneg _)
-      _ ≤ 22425*((n.sqrt : ℝ)+1)*(reportL n : ℝ)^2 :=
-        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hCoef (by linarith only [hs])) (sq_nonneg _)
-      _ = _ := by dsimp only [T]; ring
-  have hCharacters := logarithmic_progression_difference_le n q 6500 (reportL n : ℝ) hq h
-  have hBudget : 22425*T+1 ≤ 45500*T/2 := by linarith only [hT]
-  have hDone : |logarithmicProgression (2*n) q - 2*logarithmicProgression n q|+1 ≤ 45500*T/2 := by
-    calc
-      _ ≤ 22425*T+1 := by linarith only [hCharacters.trans hProd]
-      _ ≤ _ := hBudget
-  convert hDone using 1
-  dsimp only [T]
-  ring
+      (45500*((n.sqrt : ℝ)+1)*(reportL n : ℝ)^2)/2 :=
+  logarithmic_progression_budget n q hq
+    (by exact_mod_cast Nat.succ_pos (Nat.log 2 (2*n))) h
 
 /-- The literal report precision and allowance give the harmonic comparator
 column in the standard model for every divisor at these inputs. -/

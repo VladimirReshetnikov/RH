@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Euler.PrimePowers.PrimePowerCutoffTable
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedCharacterTransfer
+import IPRADerivations.AnalyticNumberTheory.Primes.Progressions.OneSidedCharacterTransfer
 import IPRADerivations.Analysis.LinearAlgebra.StandardModel.RuntimeDeterminantPermutationReading
 
 /-!

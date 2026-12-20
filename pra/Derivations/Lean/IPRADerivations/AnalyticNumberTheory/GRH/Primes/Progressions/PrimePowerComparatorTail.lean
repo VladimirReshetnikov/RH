@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Certificates.Reports.LiteralPrimeProductReading
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedCharacterTransfer
+import IPRADerivations.AnalyticNumberTheory.Primes.Progressions.OneSidedCharacterTransfer
 import Mathlib.Order.Interval.Finset.Nat
 
 /-!
@@ -89,7 +89,7 @@ theorem comparator_sandwich (m y : ℕ) (hm : 0 < m) :
       _ = _ := (pow_mul _ _ _).symm
   have cap : H ≤ 2^((b+1)*m*b*(y.sqrt+1)) := by
     calc
-      H ≤ ∏ _ ∈ higherIndices y, (2 : ℕ)^((b+1)*m) := Finset.prod_le_prod' cell
+      H ≤ ∏ _ ∈ higherIndices y, (2 : ℕ)^((b+1)*m) := Finset.prod_le_prod cell
       _ = 2^(((b+1)*m)*(higherIndices y).card) := by rw [Finset.prod_const, ← pow_mul]
       _ ≤ 2^(((b+1)*m)*((y.sqrt+1)*b)) :=
         Nat.pow_le_pow_right (by decide) (Nat.mul_le_mul_left _ (higher_indices_card y))

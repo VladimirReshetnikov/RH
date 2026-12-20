@@ -1,4 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Certificates.Reports.LiteralCharacterGridEndpoint
+import IPRADerivations.Foundations.StandardModel.StandardClosedOrder
 
 /-!
 # The elementary and certified branches at all report numerals
@@ -16,7 +17,7 @@ open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann
 open StandardArithmetic (eval_add eval_succ)
 open StandardGaussianFiniteFolds (eval_numeral)
-open PrimePowerCutoffEndpoint (prove_closed_le)
+open LeanProofs.IPRA.Foundations.StandardClosedOrder (prove_closed_le)
 open LiteralCharacterBounds (PrincipalEvidence NonprincipalEvidence)
 open LiteralCharacterGridEndpoint (prove_grh_matrix_at_numerals_of_gridEvidence)
 open scoped Fm

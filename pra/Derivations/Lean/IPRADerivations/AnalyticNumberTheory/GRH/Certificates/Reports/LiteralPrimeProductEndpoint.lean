@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.PrimePowerComparatorTail
 import IPRADerivations.AnalyticNumberTheory.GRH.Euler.PrimePowers.PrimePowerCutoffEndpoint
+import IPRADerivations.Foundations.StandardModel.StandardClosedOrder
 
 /-!
 # Transfer the comparator estimate to the literal iPRA endpoint
@@ -25,7 +26,8 @@ open LiteralPrimeProductReading (literalProduct literal_product_sandwich eval_bl
 open PrimePowerComparatorTail (comparator_sandwich)
 open OneSidedCharacterTransfer (comparator HasCharacterBounds)
 open OneSidedReportScale (reportL)
-open PrimePowerCutoffEndpoint (comparator_raw_bounds dyadicBudget prove_closed_le)
+open PrimePowerCutoffEndpoint (comparator_raw_bounds dyadicBudget)
+open LeanProofs.IPRA.Foundations.StandardClosedOrder (prove_closed_le)
 open StandardArithmetic (eval_eq eval_add eval_mul eval_pw eval_zero)
 open StandardGaussianFiniteFolds (eval_numeral)
 

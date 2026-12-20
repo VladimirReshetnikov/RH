@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedCharacterTransfer
+import IPRADerivations.AnalyticNumberTheory.Primes.Progressions.OneSidedCharacterTransfer
 import IPRADerivations.AnalyticNumberTheory.GRH.Perron.Schedule.PrincipalOneSidedPrimeBound
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.RightLine.PrincipalRightGridFormula
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Nonprincipal.Taylor.NonprincipalExponentPrimeBound
@@ -98,7 +98,7 @@ private theorem nonprincipal_bound_at_numerals {q n y : ℕ} (χ : DirichletChar
   let Y : PTm 0 := num (y+reportH y)
   let ψ := characterAtNumeral χ
   have hqe : 0 < termValue Q e := by simpa only [Q,eval_numeral] using hq
-  letI : NeZero (termValue Q e) := ⟨hqe.ne'⟩
+  let : NeZero (termValue Q e) := ⟨hqe.ne'⟩
   have hLe : 0 < termValue L e := by simp only [L,eval_numeral,reportL,Nat.succ_pos]
   have hDe : 0 < termValue E e := by simpa only [E,eval_numeral] using hD
   have hg := (NonprincipalExponentGridFormula.holds_gridFormula_iff C Q A J L H E e hqe hLe hDe).1 hcert
@@ -131,8 +131,8 @@ theorem hasCharacterBounds_of_gridEvidence (m n : ℕ) (hm : 0 < m) (hmn : m ≤
   · subst χ
     obtain ⟨D,hD,hgrid⟩ := hp q hqmem y hy
     have hb := PrincipalOneSidedPrimeBound.principal_primePower_bound q n y D hn hy hq hqn hD hgrid
-    simpa only [principalCoefficient,if_pos rfl,ite_true,MulOneClass.one_mul,primePowerSum] using hb
-  · simpa only [principalCoefficient,if_neg hχ,MulZeroClass.zero_mul,sub_zero] using
+    simpa only [principalCoefficient,ite_eq_left rfl,ite_true,MulOneClass.one_mul,primePowerSum] using hb
+  · simpa only [principalCoefficient,ite_eq_right hχ,MulZeroClass.zero_mul,sub_zero] using
       nonprincipal_bound_at_numerals χ hq hqn hχ hn hy (hnp q hqmem χ hχ y hy)
 
 /-- A closed object proof of the principal grid formula supplies the

@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.Primes.Progressions.OneSidedCharacterTransfer
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.ComparatorHarmonicProgressions
 import IPRADerivations.AnalyticNumberTheory.GRH.Euler.PrimePowers.PrimePowerCutoffTableReading
 import IPRADerivations.AnalyticNumberTheory.GRH.Certificates.Reports.LiteralPrimeProductReading
@@ -30,6 +31,7 @@ open HarmonicLogReading (eval_harmonic_sum read_scaled_harmonic harmonic_gap_log
 open PrimePowerCutoffTable (cutoffTable retainedCount)
 open PrimePowerCutoffTableReading (read_cutoff_sum)
 open OneSidedCharacterTransfer (primePowerIndices)
+export OneSidedCharacterTransfer (logarithmicProgression)
 open ComparatorProgressionWeights (progressionBody progressionWeight progression_body_at)
 open ComparatorHarmonicProgressions (harmonicBody harmonicWeight harmonic_body_at)
 
@@ -122,11 +124,6 @@ theorem normalized_harmonic_numerator_bounds (M p L : PTm n) (e : Fin n → ℕ)
   have h := harmonic_gap_log_bounds (termValue p e) (termValue M e) hp hM
   exact ⟨h.1, h.2.1, by linarith only [h.2.2]⟩
 
-/-- The real Chebyshev sum over prime powers in the selected residue. -/
-noncomputable def logarithmicProgression (y r : ℕ) : ℝ :=
-  ∑ pk ∈ primePowerIndices y,
-    if (pk.1^pk.2-1) % r = 0 then Real.log (pk.1 : ℝ) else 0
-
 /-- Standard-model error bound for the literal harmonic progression. The
 mesh error is charged once per retained prime-power pair. -/
 theorem normalized_harmonic_progression_bounds (M L y r : PTm n) (e : Fin n → ℕ)
@@ -159,8 +156,8 @@ theorem normalized_harmonic_progression_bounds (M L y r : PTm n) (e : Fin n → 
     have h := normalized_harmonic_numerator_bounds M (num pk.1) L e hM hp' hL'
     simp only [read_harmonic_numerator, eval_numeral] at h
     by_cases hd : (pk.1^pk.2-1) % termValue r e = 0
-    · simpa only [w, a, if_pos hd] using h.2
-    · simpa only [w, a, if_neg hd] using
+    · simpa only [w, a, ite_eq_left hd] using h.2
+    · simpa only [w, a, ite_eq_right hd] using
         (show (0 : ℝ) ≤ 0 ∧ 0 ≤ 0 + 1/(termValue M e : ℝ) from ⟨le_rfl, by positivity⟩)
   have hlo : (∑ pk ∈ S, w pk) ≤ ∑ pk ∈ S, a pk :=
     Finset.sum_le_sum (fun pk hpk => (hpoint pk hpk).1)
