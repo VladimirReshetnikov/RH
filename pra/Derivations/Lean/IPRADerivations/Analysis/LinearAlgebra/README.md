@@ -73,6 +73,12 @@ Then the matrix with rows `[a,b]` and `[c,d]` has code
 The general [accessor](../Polynomials/Determinants/GaussianPolynomialDeterminantTerms.lean)
 is `cell A i j := entry (entry A i) j`.
 
+For a numerical example, take the entries to be literal natural numbers.
+The [pairing function](../../Core/Pairing.lean) is `pairT a b = (a+b)²+a`.
+The rows `[1,0]` and `[0,1]` have codes `38` and `18`, respectively.
+The entire table has code `S(38,18) = 5,062,590,000,402`. A rational
+identity matrix stores rational codes for zero and one in these cells.
+
 Use [`table f M N x`](../Polynomials/Elimination/Vandermonde/GaussianRationalFiberVandermonde.lean)
 to construct an `M × N` matrix. The term `f : PTm 3` has slots for the row,
 column and a parameter. Given iPRA proofs of `i < M` and `j < N`,
@@ -106,10 +112,17 @@ See also the [tests](../../Checks/TableLookupTacticTests.lean).
 
 The decoder uses truncated subtraction. For example, `entry S(a,b) 2`
 drops `2 ∸ 3 = 0` entries from the stack, so it reads `b` again.
-More generally, [`OrdinaryRing.entry_past`](../../Algebra/DividedPowers/KummerLadderTopFacts.lean)
-proves in iPRA that for a nonempty generated sequence of length `N`,
-all indices `i ≥ N` return the entry at `N−1`. For a matrix, this applies
-to the outer sequence of rows and to each row separately.
+For a nonempty sequence of length `N`,
+[`entry_clamped`](../../Foundations/SequenceDefaults.lean) proves that
+reading index `i` gives the same result as reading `min(i, N−1)`.
+In particular, every `i ≥ N` returns the final entry.
+The [empty generated sequence](../../Foundations/SequenceDefaults.lean)
+has code zero and returns zero everywhere.
+
+For a matrix, apply the rule first to the sequence of rows and then to
+the selected row. For example, `cell A 4 0` reads `c` in the matrix above,
+and `cell A 4 7` reads `d`. See [`binary_table_at`](Local/RationalBinaryScale.lean)
+for a proof covering all indices and zero dimensions.
 
 Use [`shape A M N`](../Polynomials/Elimination/RowReduction/GaussianRationalRowElimination.lean)
 when you need to assert that the stored row count is `M` and each row

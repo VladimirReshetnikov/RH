@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.Polynomials.Products.RationalWeightedLocal
-import IPRADerivations.Foundations.SequenceEntries
+import IPRADerivations.Foundations.SequenceDefaults
 
 /-! # A common local weight on a list of rational polynomials
 
@@ -12,7 +12,7 @@ namespace LeanProofs.IPRA.Analysis.RationalWeightedLocal
 
 open_ipra
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length entry_at_end)
+open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length entry_clamped clamped_lt)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {p a L m i : PTm n}
 
@@ -29,13 +29,9 @@ theorem listBounds_at (src : Γ ⊢[PRAAx] listBounds p a L m) (hi : Γ ⊢[PRAA
 theorem list_entry (i : PTm n) (hL : Γ ⊢[PRAAx] le one (length L))
     (src : Γ ⊢[PRAAx] listBounds p a L m) :
     Γ ⊢[PRAAx] coefficients p a (entry L i) m := by
-  ipra_cases (lt_or_le i (length L)) as [inside,beyond] with [hL,src]
-  · exact listBounds_at src inside
-  have last := Common.pos_of_one_le hL
-  have same := entry_at_end (le_trans beyond (le_succ_self i))
-    (le_congr (.eqRefl _) last (le_refl _))
-  ipra_rw [same] using [subst_coefficients]
-  exact listBounds_at src (Common.pred_lt last)
+  have pos := Common.pos_of_one_le hL
+  ipra_rw [entry_clamped (A := L) (.eqRefl (length L)) pos i] using [subst_coefficients]
+  exact listBounds_at src (clamped_lt pos i)
 
 #print axioms list_entry
 

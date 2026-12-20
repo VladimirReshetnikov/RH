@@ -29,6 +29,26 @@ theorem entry_past_end (h : Γ ⊢[PRAAx] le (length A) i) :
     · exact le_congr Prf.hyp0.eqSymm (.eqRefl _) (zero_le _)
     · exact le_congr Prf.hyp0.eqSymm (.eqRefl _) (le_refl _))
 
+/-- The smaller of `i` and `N-1`, expressed using truncated subtraction. -/
+def clampedIndex (i N : PTm n) := monus (pred N) (monus (pred N) i)
+
+theorem clamped_lt {N : PTm n} (pos : Γ ⊢[PRAAx] N ≐ succ (pred N)) (i : PTm n) :
+    Γ ⊢[PRAAx] lt (clampedIndex i N) N :=
+  lt_of_le_of_lt (Common.monus_le_self _ _) (Common.pred_lt pos)
+
+/-- For a nonempty sequence, clamping the index leaves the number of
+entries dropped from the stack unchanged. -/
+theorem entry_clamped {N : PTm n} (len : Γ ⊢[PRAAx] length A ≐ N)
+    (pos : Γ ⊢[PRAAx] N ≐ succ (pred N)) (i : PTm n) :
+    Γ ⊢[PRAAx] entry A i ≐ entry A (clampedIndex i N) := by
+  have offset (j : PTm n) :=
+    (congrMonus (len.eqTrans pos) (.eqRefl (succ j))).eqTrans (succ_monus_succ _ _)
+  have back := Common.monus_monus_of_le (Common.monus_le_self (Γ := Γ) (pred N) i)
+  have same := (offset i).eqTrans ((offset (clampedIndex i N)).eqTrans back).eqSymm
+  exact congrFst (congrAp2 _ same (.eqRefl _))
+
+#print axioms clamped_lt
+#print axioms entry_clamped
 #print axioms empty_sequence
 #print axioms entry_zero
 #print axioms entry_past_end

@@ -18,8 +18,8 @@ namespace LeanProofs.IPRA.Algebra.DividedPowers.OrdinaryRing
 
 open_ipra
 open LeanProofs.IPRA.Algebra.FiniteSeries
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence drop subst_drop)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_length)
+open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr entry_at_end)
 open Coefficients
 
 variable [Coefficients] {n : ℕ} {Γ : List (Fm PTm n)}
@@ -28,13 +28,9 @@ omit [Coefficients] in
 /-- Past its length, a sequence reads its last entry. -/
 theorem entry_past (values : PTm 2) (N x i : PTm n) (hN : Γ ⊢[PRAAx] le one N) (hi : Γ ⊢[PRAAx] le N i) :
     Γ ⊢[PRAAx] entry (sequence values N x) i ≐ entry (sequence values N x) (pred N) := by
-  have fN : Γ ⊢[PRAAx] fstT (sequence values N x) ≐ N := fst_pair _ _
-  have e1 : Γ ⊢[PRAAx] monus (fstT (sequence values N x)) (succ i) ≐ zero :=
-    (congrMonus fN (eq_add_of_le (le_trans hi (le_succ_self i)))).eqTrans (monus_add _ _)
-  have e2 : Γ ⊢[PRAAx] monus (fstT (sequence values N x)) (succ (pred N)) ≐ zero :=
-    (congrMonus fN (Common.pos_of_one_le hN).eqSymm).eqTrans (monus_self N)
-  unfold entry
-  ipra_rw [e1,e2] using [subst_drop]
+  have len := sequence_length (Γ := Γ) values N x
+  exact entry_at_end (le_congr len.eqSymm (.eqRefl _) (le_trans hi (le_succ_self i)))
+    (le_congr len.eqSymm (Common.pos_of_one_le hN) (le_refl N))
 
 theorem lower_vanish_above (q F N x d : PTm n) (values : PTm 2)
     (hZ : Γ ⊢[PRAAx] jetVanishAbove q F N (sequence values N x) (succ d))

@@ -15,8 +15,8 @@ namespace LeanProofs.IPRA.Analysis.RationalMatrixValuation
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr entry_past_end
-  empty_sequence entry_zero length)
+open LeanProofs.IPRA.Foundations.SequenceComposition
+  (entry_congr entry_clamped clamped_lt empty_sequence entry_zero)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalFiberVandermonde (table table_length table_row_length table_row subst_table)
 open Primes (prime)
@@ -63,36 +63,27 @@ private theorem binary_default (h : Γ ⊢[PRAAx] x ≐ zero) : Γ ⊢[PRAAx] bi
 private theorem binary_at_row {f : PTm 3} (j : PTm n)
     (h : Γ ⊢[PRAAx] binaryMatrix (table f m k x) m k) (hi : Γ ⊢[PRAAx] lt i m) :
     Γ ⊢[PRAAx] binaryEntry (cell (table f m k x) i j) := by
-  ipra_cases lt_or_le j k as [early,late] with [h,hi]
-  · exact binary_at h hi early
-  ipra_cases zero_or_succ k as [z,pos] with [h,hi,late]
+  ipra_cases zero_or_succ k as [z,pos] with [h,hi]
   · apply binary_default
     refine (entry_congr (table_row _ _ _ _ _ hi) (.eqRefl _)).eqTrans ?_
     ipra_rw [z] using [GaussianRationalFiberVandermonde.subst_row,subst_entry]
     exact (entry_congr (empty_sequence _ _) (.eqRefl _)).eqTrans (entry_zero _)
   · have len := table_row_length f m k x i hi
-    have eq := (entry_past_end (le_congr len.eqSymm (.eqRefl _) late)).eqTrans
-      (entry_congr (.eqRefl _) (congrPred len))
     unfold cell
-    ipra_rw [eq] using [subst_binaryEntry]
-    exact binary_at h hi (Common.pred_lt pos)
+    ipra_rw [entry_clamped len pos j] using [subst_binaryEntry]
+    exact binary_at h hi (clamped_lt pos j)
 
 theorem binary_table_at {f : PTm 3} (i j : PTm n)
     (h : Γ ⊢[PRAAx] binaryMatrix (table f m k x) m k) :
     Γ ⊢[PRAAx] binaryEntry (cell (table f m k x) i j) := by
-  ipra_cases lt_or_le i m as [early,late] with [h]
-  · exact binary_at_row j h early
-  ipra_cases zero_or_succ m as [z,pos] with [h,late]
+  ipra_cases zero_or_succ m as [z,pos] with [h]
   · apply binary_default
     ipra_rw [z] using [subst_cell,subst_table]
     exact (entry_congr ((entry_congr (empty_sequence _ _) (.eqRefl _)).eqTrans
       (entry_zero i)) (.eqRefl _)).eqTrans (entry_zero j)
-  · have len := table_length (Γ := le m i :: Γ) f m k x
-    have eq := (entry_past_end (le_congr len.wk.eqSymm (.eqRefl _) late)).eqTrans
-      (entry_congr (.eqRefl _) (congrPred len.wk))
-    unfold cell
-    ipra_rw [eq] using [subst_binaryEntry,subst_entry]
-    exact binary_at_row j h (Common.pred_lt pos)
+  · unfold cell
+    ipra_rw [entry_clamped (table_length f m k x) pos i] using [subst_binaryEntry,subst_entry]
+    exact binary_at_row j h (clamped_lt pos i)
 
 theorem binary_denominator (hp : Γ ⊢[PRAAx] prime p) (h : Γ ⊢[PRAAx] binaryEntry x) :
     Γ ⊢[PRAAx] ZT.eq (denominatorExponent p x) (ZT.ofNat zero) := by
