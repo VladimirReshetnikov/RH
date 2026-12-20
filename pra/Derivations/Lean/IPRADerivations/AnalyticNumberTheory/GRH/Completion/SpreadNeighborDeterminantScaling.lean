@@ -1,3 +1,5 @@
+import IPRADerivations.Analysis.RationalArithmetic.FiniteProducts.GaussianConstantProduct
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalMultiples
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborCramerClearing
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianScalarDeterminantColumnScaling
 
@@ -13,27 +15,24 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianRationalHorner (qmul subst_qmul)
 open GaussianRationalSyntheticDivision (qmul_congr)
-open GaussianRationalFiniteProduct (qprod subst_qprod product_zero product_succ)
+open GaussianRationalFiniteProduct (qprod product_index_congr)
 open GaussianPolynomialDeterminantTerms (subst_cell)
 open GaussianScalarDeterminant (scalarDet)
 open GaussianScalarDeterminantColumnScaling (determinant_scale_columns)
-open SourceCoefficientReductionSignedScalar (signed signed_mul signed_congr signed_one subst_signed)
+open SourceCoefficientReductionSignedScalar (signed subst_signed)
 open SpreadNeighborTraceScale (scaled subst_scaled entry)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {X S N p D : PTm n}
 
 theorem natural_mul (a b : PTm n) :
     Γ ⊢[PRAAx] qmul (signed a zero) (signed b zero) ≐ signed (a*b) zero :=
-  (signed_mul _ _ _ _).eqTrans (signed_congr (by ipra_ring))
+  GaussianNaturalMultiples.signed_prod a b
 
 theorem constant (D N : PTm n) :
-    Γ ⊢[PRAAx] qprod (var 1) N (signed D zero) ≐ signed (pw D N) zero := by
-  ipra_induct N using [subst_qprod,subst_signed]
-  · ipra_rw [product_zero,pw_zero] using [subst_signed]
-    exact signed_one.eqSymm
-  · ipra_step [ih] using [subst_qprod,subst_signed]
-    ipra_rw [product_succ,pw_succ] using [subst_signed]
-    exact (qmul_congr ih (.eqRefl _)).eqTrans (natural_mul _ _)
+    Γ ⊢[PRAAx] qprod (var 1) N (signed D zero) ≐ signed (pw D N) zero :=
+  (product_index_congr (var 1) (.eqRefl N) (GaussianNaturalMultiples.signed_natural D)).eqTrans
+    ((GaussianConstantProduct.natural_product D N).eqTrans
+      (GaussianNaturalMultiples.signed_natural _).eqSymm)
 
 theorem determinant (h : Γ ⊢[PRAAx] scaled X S (signed D zero) N) :
     Γ ⊢[PRAAx] scalarDet X N ≐ qmul (signed (pw D N) zero) (scalarDet S N) := by

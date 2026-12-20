@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.FiniteProducts.GaussianConstantProduct
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramChange
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.SpecialMatrices.GaussianScalarTriangularDeterminant
 
@@ -26,9 +27,9 @@ open GaussianRationalMonicReconstruction (spike subst_spike spike_hit spike_miss
 open GaussianTranslatedNonconstant (recode recode_congr)
 open GaussianScalarDeterminant (scalarDet)
 open GaussianScalarTriangularDeterminant (diagonalBody diagonal_body_at diagonalProduct belowZeros triangular_det)
-open GaussianRationalFiniteProduct (qprod subst_qprod product_zero product_succ product_index_congr
+open GaussianRationalFiniteProduct (qprod product_zero product_succ product_index_congr
   product_split offset_at product_congr_bounded)
-open GaussianRationalReciprocal (power subst_power power_zero power_succ power_canonical)
+open GaussianRationalReciprocal (power power_canonical)
 open GaussianReciprocalHorner (qmul_one_right)
 
 set_option autoImplicit false
@@ -80,17 +81,6 @@ private theorem pivot_below_zeros (G N : PTm n) : Γ ⊢[PRAAx] belowZeros (pivo
     (lt_of_le_of_lt (zero_le _) Prf.hyp0) Prf.hyp1.wk Prf.hyp1).eqTrans
     (spike_miss _ _ _ (different_of_gt Prf.hyp0)))).eqTrans GaussianRationalMonicReconstruction.recode_zero
 
-private def constantPowerLaw (q k : PTm n) : Fm PTm n := qprod (var 1) k q ≐ power q k
-ipra_subst constantPowerLaw [subst_qprod, subst_power]
-
-private theorem constant_product_power (q k : PTm n) : Γ ⊢[PRAAx] constantPowerLaw q k := by
-  have all : Γ ⊢[PRAAx] .all (constantPowerLaw (Syn.shift q) (var 0)) := by
-    ipra_qfind [subst_constantPowerLaw]
-    · exact (product_zero (var 1) q).eqTrans (power_zero q).eqSymm
-    · exact (product_succ (var 1) _ _).eqTrans
-        ((qmul_congr Prf.hyp0 (.eqRefl _)).eqTrans (power_succ _ _).eqSymm)
-  ipra_simpa_inst [subst_constantPowerLaw] using all.allE k
-
 /-- At positive width the actual pivot matrix has determinant equal to the pivot to the tail width. -/
 theorem pivot_change_determinant (G k : PTm n) :
     Γ ⊢[PRAAx] scalarDet (pivotChange G (succ k)) (succ k) ≐ power (cell G zero zero) k := by
@@ -104,7 +94,7 @@ theorem pivot_change_determinant (G k : PTm n) :
       (qmul_one_right _ qone_canonical)
   have tail : Γ ⊢[PRAAx] qprod (offB diagonalBody) k (pairT one T) ≐ power d k := by
     refine (product_congr_bounded _ _ k (pairT one T) d (.allI (.impI ?_))).eqTrans
-      (constant_product_power d k)
+      (GaussianConstantProduct.constant_product_power d k)
     simp [N, T, d, Syn.shift]
     refine (offset_at diagonalBody one (var 0) _).eqTrans ?_
     rw [diagonal_body_at]

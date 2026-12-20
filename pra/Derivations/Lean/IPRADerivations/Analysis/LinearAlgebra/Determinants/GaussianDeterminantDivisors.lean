@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.FiniteProducts.GaussianConstantProduct
 import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalMultiples
 import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianSignedScalar
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianScalarDeterminantMultiplication
@@ -31,9 +32,8 @@ open GaussianRationalHorner (qmul)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianScalarDeterminant (scalarDet scalarCellsEqual scalar_det_congr)
 open GaussianScalarDiagonalDeterminant (diagonal diagonal_det)
-open GaussianRationalReciprocal (power power_zero power_succ subst_power)
-open GaussianRationalNaturalScale (naturalPoint subst_naturalPoint natural_point_mul
-  natural_point_one)
+open GaussianRationalReciprocal (power)
+open GaussianRationalNaturalScale (naturalPoint)
 open GaussianRationalMatrixFiniteSums (matrixProduct)
 open GaussianScalarDeterminantMultiplication (scalar_det_multiply)
 open SourceCoefficientReductionSignedScalar (signed recode_code signed_mul signed_congr_parts)
@@ -121,18 +121,10 @@ theorem prime_to_factor (hp : Γ ⊢[PRAAx] p ≐ succ (pred p))
 
 variable {N : PTm n}
 
-private theorem natural_congr {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) :
-    Γ ⊢[PRAAx] naturalPoint a ≐ naturalPoint b := by
-  ipra_congr (naturalPoint (var 0) : PTm 1) with [h] using [subst_naturalPoint]
-
 /-- The power of a natural point is the natural point of the power. -/
 theorem natural_power (N m : PTm n) :
-    Γ ⊢[PRAAx] power (naturalPoint N) m ≐ naturalPoint (pw N m) := by
-  ipra_induct m using [subst_power,subst_naturalPoint]
-  · exact (power_zero _).eqTrans (natural_point_one.eqSymm.eqTrans (natural_congr (pw_zero _).eqSymm))
-  · ipra_step [ih] using [subst_power,subst_naturalPoint]
-    exact (power_succ _ _).eqTrans ((qmul_congr ih (.eqRefl _)).eqTrans
-      ((natural_point_mul _ _).eqTrans (natural_congr (pw_succ _ _).eqSymm)))
+    Γ ⊢[PRAAx] power (naturalPoint N) m ≐ naturalPoint (pw N m) :=
+  GaussianConstantProduct.natural_power N m
 
 /-- If `R B` is `N` times the identity on the square of size `m`, its determinant is `N^m`. -/
 theorem scalar_product_det
