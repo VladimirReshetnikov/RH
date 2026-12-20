@@ -33,6 +33,19 @@ def localScalar : Prop :=
   ∀ T : Set (Fm PTm 1), Maximal Consistent T → G ∈ T →
     ∃ M : PTm 1, le one M ∈ T ∧ scalarAtCutoff11 s t M ∈ T
 
+/-- The scalar witness is needed only inside the current maximal context. -/
+theorem near_of_scalar
+    (src : [G] ⊢[PRAAx] source s.leftModulus s.twist ⋏ source s.rightModulus s.twist)
+    (large : [G] ⊢[PRAAx] le (cutoffWithPlaces s t) cutoffCoordinate)
+    {T : Set (Fm PTm 1)} (max : Maximal Consistent T) (hG : G ∈ T)
+    (witness : ∃ M : PTm 1, le one M ∈ T ∧ scalarAtCutoff11 s t M ∈ T) :
+    nearRow s t ∈ T := by
+  obtain ⟨M,hM,row⟩ := witness
+  let Δ := [le one M, scalarAtCutoff11 s t M, G]
+  have keep : Uses T Δ := by simp [Δ,Uses,hG,hM,row]
+  exact close max keep (near_bound_of_scalar11 s cutoffCoordinate t M
+    src.andE₁.wk.wk src.andE₂.wk.wk large.wk.wk Prf.hyp0 Prf.hyp1)
+
 theorem of_local_scalar
     (src : [G] ⊢[PRAAx] source s.leftModulus s.twist ⋏ source s.rightModulus s.twist)
     (large : [G] ⊢[PRAAx] le (cutoffWithPlaces s t) cutoffCoordinate)
@@ -41,11 +54,7 @@ theorem of_local_scalar
   refine of_maximal (le_QF _ _) ?_
   intro T max guard
   have hG := guard G List.mem_cons_self
-  obtain ⟨M,hM,row⟩ := localProof T max hG
-  let Δ := [le one M, scalarAtCutoff11 s t M, G]
-  have keep : Uses T Δ := by simp [Δ,Uses,hG,hM,row]
-  exact close max keep (near_bound_of_scalar11 s cutoffCoordinate t M
-    src.andE₁.wk.wk src.andE₂.wk.wk large.wk.wk Prf.hyp0 Prf.hyp1)
+  exact near_of_scalar s t G src large max hG (localProof T max hG)
 
 theorem moving_at (proof : [G] ⊢[PRAAx] nearRow s t)
     {n : ℕ} {Δ : List (Fm PTm n)} (k x : PTm n)
@@ -56,6 +65,7 @@ theorem moving_at (proof : [G] ⊢[PRAAx] nearRow s t)
     cutoffCoordinate, subst_fstT] at moved
   exact near_power_cutoff_congr _ _ _ _ _ _ _ (fst_pair k x) ((Prf.impI moved).ofNil.impE guard)
 
+#print axioms near_of_scalar
 #print axioms of_local_scalar
 #print axioms moving_at
 

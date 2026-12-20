@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.MaximalContexts.Model
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.DirichletModelDerivability
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryModelDerivability
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalScalarContext
@@ -30,7 +31,8 @@ open PrimeRemainderCenterName (source)
 open PrimeRemainderCofinalPlaces (cutoffWithPlaces)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
 open NearRowsCofinal (cutoffCoordinate)
-open ScalarElevenCofinal (scalarAtCutoff11 near_bound_of_scalar11)
+open ScalarElevenCofinal (scalarAtCutoff11)
+open LeanProofs.IPRA.Foundations.GeneratedModels (maximal)
 
 /-- `RiemannIPRA.RH` belongs to `Retained`. -/
 theorem rh_retained : Retained RiemannIPRA.RH :=
@@ -97,15 +99,9 @@ theorem of_model_scalar_term (s : Inputs) (t : PTm 1) (G : Fm PTm 1) (hG : Retai
     (large : [G] ⊢[PRAAx] le (cutoffWithPlaces s t) cutoffCoordinate)
     (h : ∀ (M : PRAModel) (x : M.V), M.tm.Holds G ![x] →
       ∃ u : PTm 1, M.tm.Holds (le one u) ![x] ∧ M.tm.Holds (scalarAtCutoff11 s t u) ![x]) :
-    [G] ⊢[PRAAx] TerminalContext.nearRow s t := by
-  refine of_model_near_row s t G hG fun M x hx => ?_
-  obtain ⟨u, hu, hsc⟩ := h M x hx
-  have prf := near_bound_of_scalar11 s cutoffCoordinate t u
-    (Γ := [le one u, scalarAtCutoff11 s t u, G])
-    src.andE₁.wk.wk src.andE₂.wk.wk large.wk.wk Prf.hyp0 Prf.hyp1
-  exact M.sound prf ![x] fun b hb => by
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hb
-    rcases hb with rfl | rfl | rfl <;> assumption
+    [G] ⊢[PRAAx] TerminalContext.nearRow s t :=
+  of_model_near_row s t G hG fun M x hx =>
+    TerminalContext.near_of_scalar s t G src large (maximal M x) hx (h M x hx)
 
 #print axioms rh_retained
 #print axioms grh_retained
