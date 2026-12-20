@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Complex.Contours.OneSidedPoleSums
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftContourFold
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.RetainedSelectedSignedContour
 
@@ -12,10 +13,9 @@ open OneSidedHorizontalError (smoothingKernel)
 open RetainedLeftContourKernel (kernelCap kernelSlope kernel_cap kernel_change rowWeight row_weight_error)
 open RetainedLeftContourFold (leftPoleSum quotientSample read_left_quotient mesh_point_eq)
 open RetainedRightContourQuadrature (windowNode equal_mesh_error)
-open RetainedRightContourPoleQuadrature (poleSum pole_sum_cap pole_sum_change mul_difference)
+open LeanProofs.IPRA.Analysis.NormedRingEstimates (norm_mul_sub_mul_le_of_change)
 open RetainedSelectedSignedContour (leftIntegral)
 open RetainedRectangleRootSelection (physicalRoot meshDenominator leftNumerator heightNumerator read_selected_mesh)
-open OneSidedPerronInversion (eulerPoint)
 open scoped BigOperators Interval
 
 open_ipra
@@ -41,13 +41,6 @@ noncomputable def errorBudget (p y h S U R : PTm n) (e : Fin n → ℕ) (η : �
   let C := kernelSlope y₀ h₀*B+kernelCap y₀ h₀*((d : ℝ)/η^2)
   (2*(u : ℝ))*(C/(s : ℝ)^2+
     (8*((Y : ℝ)^3+(y₀ : ℝ)^3)/((h₀ : ℝ)*s*(2 : ℝ)^(termValue p e)))*B)
-
-private theorem shifted_poles (R J : PTm n) (e : Fin n → ℕ) (c t : ℝ) :
-    leftPoleSum R J e c t = poleSum (Finset.range (termValue (length R) e))
-      (fun i => physicalRoot (entry R (num i)) J e+((2-c : ℝ) : ℂ)) t := by
-  refine Finset.sum_congr rfl fun i _ => congrArg (·⁻¹) (Complex.ext ?_ ?_)
-  · simp only [OneSidedPerronInversion.eulerPoint_re,Complex.add_re,Complex.sub_re,Complex.ofReal_re]; ring
-  · simp only [OneSidedPerronInversion.eulerPoint_im,Complex.add_im,Complex.sub_im,Complex.ofReal_im,_root_.add_zero]
 
 /-- Error of the literal left quotient readback relative to the same
 upward integral that occurs in the signed rectangle relation. -/
@@ -75,7 +68,7 @@ theorem left_quotient_error (p y h q ordinal J k S L U H : PTm n) (e : Fin n →
   intro T R
   let s := termValue S e; let u := termValue U e; let c := (termValue L e : ℝ)/s; let height := (u : ℝ)/s
   let ids := Finset.range (termValue (length R) e); let α := fun i => physicalRoot (entry R (num i)) J e
-  let β := fun i => α i+((2-c : ℝ) : ℂ); let y₀ := termValue y e; let h₀ := termValue h e; let Y := y₀+h₀
+  let y₀ := termValue y e; let h₀ := termValue h e; let Y := y₀+h₀
   let g := leftPoleSum R J e c; let K := fun t => smoothingKernel y₀ Y h₀ ⟨c,t⟩; let F := fun t => Complex.I*K t*g t
   let d := termValue (length R) e; let B := (d : ℝ)/η
   let C := kernelSlope y₀ h₀*B+kernelCap y₀ h₀*((d : ℝ)/η^2)
@@ -84,19 +77,17 @@ theorem left_quotient_error (p y h q ordinal J k S L U H : PTm n) (e : Fin n →
   have hc₂ : c ≤ 2 := hc.2.trans (by norm_num)
   have hL : termValue L e ≤ 2*termValue S e := by
     exact_mod_cast (div_le_iff₀ (Nat.cast_pos.2 hS : (0 : ℝ) < s)).1 hc₂
-  have no_pole (t : ℝ) (i : ℕ) (hi : i ∈ ids) : η ≤ ‖eulerPoint t-β i‖ := by
-    have bound := Complex.abs_re_le_norm (eulerPoint t-β i)
-    rw [show (eulerPoint t-β i).re = c-(α i).re by
-      simp only [OneSidedPerronInversion.eulerPoint_re,β,Complex.add_re,Complex.sub_re,Complex.ofReal_re]; ring,
-      abs_sub_comm] at bound
-    exact (hclear i (Finset.mem_range.1 hi)).trans bound
+  have no_pole (t : ℝ) (i : ℕ) (hi : i ∈ ids) : η ≤ ‖(⟨c,t⟩ : ℂ)-α i‖ := by
+    refine (hclear i (Finset.mem_range.1 hi)).trans ?_
+    rw [abs_sub_comm]
+    exact Complex.abs_re_le_norm ((⟨c,t⟩ : ℂ)-α i)
   have amp (t : ℝ) : ‖g t‖ ≤ B := by
-    rw [show g t = poleSum ids β t from shifted_poles R J e c t]
-    simpa only [ids,d,B,Finset.card_range] using pole_sum_cap ids β η t hη (no_pole t)
+    simpa only [g, leftPoleSum, OneSidedPoleSums.poleSum, ids, α, d, B, Finset.card_range] using
+      OneSidedPoleSums.pole_sum_cap ids α η ⟨c,t⟩ hη (no_pole t)
   have slope (t v : ℝ) : ‖g t-g v‖ ≤ ((d : ℝ)/η^2)*|t-v| := by
-    rw [show g t = poleSum ids β t from shifted_poles R J e c t,
-      show g v = poleSum ids β v from shifted_poles R J e c v]
-    simpa only [ids,d,Finset.card_range] using pole_sum_change ids β η t v hη (no_pole t) (no_pole v)
+    simpa only [g, leftPoleSum, OneSidedPoleSums.poleSum, ids, α, d, Finset.card_range,
+      RetainedLeftContourKernel.line_sub_norm] using
+      OneSidedPoleSums.pole_sum_change ids α η ⟨c,t⟩ ⟨c,v⟩ hη (no_pole t) (no_pole v)
   have hK : 0 ≤ kernelCap y₀ h₀ := by unfold kernelCap; positivity
   have hKS : 0 ≤ kernelSlope y₀ h₀ := by unfold kernelSlope; exact mul_nonneg (by norm_num) hK
   have hC : 0 ≤ C := add_nonneg (mul_nonneg hKS (div_nonneg (Nat.cast_nonneg _) hη.le))
@@ -104,10 +95,8 @@ theorem left_quotient_error (p y h q ordinal J k S L U H : PTm n) (e : Fin n →
   have lip (t v : ℝ) : ‖F t-F v‖ ≤ C*|t-v| := by
     change ‖Complex.I*K t*g t-Complex.I*K v*g v‖ ≤ _
     rw [_root_.mul_assoc,_root_.mul_assoc,← mul_sub,norm_mul,Complex.norm_I,_root_.one_mul]
-    exact (mul_difference _ _ _ _).trans ((add_le_add
-      (mul_le_mul (kernel_change y₀ h₀ hy hh c t v hc) (amp t) (norm_nonneg _) (mul_nonneg hKS (abs_nonneg _)))
-      (mul_le_mul (kernel_cap y₀ h₀ hy hh ⟨c,v⟩ (by linarith [hc.1]) hc₂) (slope t v) (norm_nonneg _) hK)).trans_eq
-      (by dsimp only [C]; ring))
+    exact norm_mul_sub_mul_le_of_change (kernel_change y₀ h₀ hy hh c t v hc) (slope t v)
+      (amp t) (kernel_cap y₀ h₀ hy hh ⟨c,v⟩ (by linarith [hc.1]) hc₂)
   have cont : ContinuousOn F (Icc (-height) height) :=
     (lipschitzOnWith_iff_dist_le_mul (K := ⟨C,hC⟩).2 fun t _ v _ => by
       change dist (F t) (F v) ≤ C*dist t v

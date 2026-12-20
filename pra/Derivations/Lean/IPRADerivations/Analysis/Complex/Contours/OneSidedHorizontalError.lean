@@ -67,29 +67,39 @@ theorem norm_smoothingKernel_le_right {y Y h : ℝ} (hy : 0 < y) (hh : 0 < h) (h
   rw [hz, Real.rpow_two]
   exact div_le_self (sq_nonneg _) hn
 
-/-- The report's kernel bound applies to either horizontal edge and
-also to every point of the right line beyond the chosen height. -/
+/-- The numerator powers grow at most cubically throughout the half-plane. -/
+theorem norm_power_le_cube {N : ℝ} (hN : 1 ≤ N) {z : ℂ} (hz : z.re ≤ 2) :
+    ‖(N : ℂ)^(z+1)‖ ≤ N^3 := by
+  rw [Complex.norm_cpow_eq_rpow_re_of_pos (zero_lt_one.trans_le hN)]
+  exact (Real.rpow_le_rpow_of_exponent_le hN
+    (show (z+1).re ≤ (3 : ℕ) by rw [Complex.add_re, Complex.one_re]; norm_num; linarith)).trans_eq
+    (Real.rpow_natCast _ 3)
+
+/-- Bounding the two denominator distances separately works on either
+side of the real axis, including at the endpoint of a horizontal edge. -/
+theorem norm_smoothingKernel_le_of_clearance {y Y h J : ℝ}
+    (hy : 1 ≤ y) (hY : 1 ≤ Y) (hh : 0 ≤ h) (hJ : 0 < J)
+    {z : ℂ} (hz : z.re ≤ 2) (h₀ : J ≤ ‖z‖) (h₁ : J ≤ ‖z+1‖) :
+    ‖smoothingKernel y Y h z‖ ≤ (Y^3+y^3)/(h*J^2) := by
+  rcases hh.eq_or_lt with heq | hh
+  · simp [← heq, smoothingKernel]
+  have hnum := (norm_sub_le _ _).trans (add_le_add (norm_power_le_cube hY hz) (norm_power_le_cube hy hz))
+  rw [smoothingKernel, norm_div, norm_mul, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hh,
+    _root_.mul_assoc, pow_two]
+  exact div_le_div₀ (by positivity) hnum (by positivity)
+    (mul_le_mul_of_nonneg_left (mul_le_mul h₀ h₁ hJ.le (norm_nonneg _)) hh.le)
+
+/-- The same bound applies to either horizontal edge and to every
+point of the right line beyond the chosen height. -/
 theorem norm_smoothingKernel_le {y Y h J : ℝ} (hy : 1 ≤ y) (hyY : y ≤ Y)
     (hh : 0 < h) (hJ : 0 < J) {z : ℂ}
     (hzHigh : z.re ≤ 2) (hzIm : J ≤ |z.im|) :
     ‖smoothingKernel y Y h z‖ ≤ 2*Y^3/(h*J^2) := by
-  have hY1 : 1 ≤ Y := hy.trans hyY
-  have hre (a : ℝ) (ha : 1 ≤ a) (haY : a ≤ Y) : a^(z+1).re ≤ Y^3 := by
-    have h2 := Real.rpow_le_rpow (by linarith) haY (by norm_num : (0 : ℝ) ≤ 3)
-    rw [show (3 : ℝ) = (3 : ℕ) by norm_num, Real.rpow_natCast, Real.rpow_natCast] at h2
-    exact (Real.rpow_le_rpow_of_exponent_le ha
-      (show (z+1).re ≤ 3 by rw [Complex.add_re, Complex.one_re]; linarith)).trans (by simpa using h2)
-  have hnum : ‖(Y : ℂ)^(z+1)-(y : ℂ)^(z+1)‖ ≤ 2*Y^3 := by
-    refine (norm_sub_le _ _).trans ?_
-    rw [Complex.norm_cpow_eq_rpow_re_of_pos (by linarith), Complex.norm_cpow_eq_rpow_re_of_pos (by linarith)]
-    linarith [hre Y hY1 le_rfl, hre y hy hyY]
-  have hden : h*J^2 ≤ h*‖z‖*‖z+1‖ := by
-    rw [_root_.mul_assoc, pow_two]
-    exact mul_le_mul_of_nonneg_left (mul_le_mul (hzIm.trans (Complex.abs_im_le_norm z))
-      (hzIm.trans (by simpa using Complex.abs_im_le_norm (z+1))) hJ.le (norm_nonneg _)) hh.le
-  rw [smoothingKernel, norm_div, norm_mul, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hh]
-  exact (div_le_div_of_nonneg_right hnum (by positivity)).trans
-    (div_le_div_of_nonneg_left (by positivity) (by positivity) hden)
+  refine (norm_smoothingKernel_le_of_clearance hy (hy.trans hyY) hh.le hJ hzHigh
+    (hzIm.trans (Complex.abs_im_le_norm z))
+    (hzIm.trans (by simpa using Complex.abs_im_le_norm (z+1)))).trans ?_
+  rw [two_mul]
+  gcongr
 
 /-- Coarse logarithmic majorant used to pay for the horizontal displacement
 and for the tails with the same report height. -/
