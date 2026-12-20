@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.GeneratedModels.Derivations
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPowerBlockSelection
 
 /-! Transport the computed power tables to the exponential comparison.
@@ -11,26 +12,14 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.FamilyNetwork
 
 open_ipra
+open LeanProofs.IPRA.Foundations.GeneratedModels (of_derivation)
 open LeanProofs.IPRA.Analysis
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open TerminalModelGuard (theory maximal)
-open TerminalModelInstances (all_iff)
-open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
-open HeckeColengthResidueSums (weightedVector weighted_vector_at coordinateBody coordinate_body_at)
-open HeckeColengthPackedMinor (width)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open TerminalModelGuard (theory)
+open TerminalRateAccount (item)
 open Primes (prime)
-open Valuation (val)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs)
-open TerminalJetExponential (scales)
-open RationalSupMetric (numeratorOf denominatorOf)
-open RationalPrimeValuation (nonzero)
-open TerminalSourceFamilyTable (horizon)
-open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit subst_digit)
 open RationalDeterminantPrimeIntegral (integral)
 
 variable {Γ : List (Fm PTm 1)}
@@ -55,19 +44,18 @@ theorem selected_replay (D I H V T : PTm 1) (hp : prime a.p ∈ theory M x)
       (selectedTable a.p W D V T) T := by
   intro W i hi
   obtain ⟨int,factors⟩ := data i hi
-  have nil : Uses (theory M x) [] := by simp [Uses]
-  have ctx := prepend hp (prepend hi (prepend int nil))
-  refine ⟨close (maximal M x) ctx (picked_integral a.p W D V T i (item ctx 0) (item ctx 1)
+  have ctx := ipra_uses [hp, hi, int]
+  refine ⟨of_derivation ctx (picked_integral a.p W D V T i (item ctx 0) (item ctx 1)
     (item ctx 2)),?_⟩
   intro j hj
-  have use := prepend hi (prepend hj nil)
+  have use := ipra_uses [hi, hj]
   have len := grade_table_length a.p V T i (item use 0)
-  have hit := close (maximal M x) use (lt_congr (.eqRefl j) len (item use 1))
+  have hit := of_derivation use (lt_congr (.eqRefl j) len (item use 1))
   obtain ⟨s,e,h,C,k,b,l,hs,he,hh,deg,hk,hl,grade,coord⟩ := factors j hit
-  have u := prepend hi (prepend hit (prepend grade (prepend coord nil)))
+  have u := ipra_uses [hi, hit, grade, coord]
   exact ⟨s,e,h,C,k,b,l,hs,he,hh,deg,hk,hl,
-    close (maximal M x) u ((picked_grade a.p V T i j (item u 0) (item u 1)).eqTrans (item u 2)),
-    close (maximal M x) u ((picked_value a.p W D V T i j (item u 0) (item u 1)).eqTrans (item u 3))⟩
+    of_derivation u ((picked_grade a.p V T i j (item u 0) (item u 1)).eqTrans (item u 2)),
+    of_derivation u ((picked_value a.p W D V T i j (item u 0) (item u 1)).eqTrans (item u 3))⟩
 
 #print axioms selected_replay
 

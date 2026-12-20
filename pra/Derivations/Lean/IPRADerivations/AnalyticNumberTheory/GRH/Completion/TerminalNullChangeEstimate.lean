@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.GeneratedModels.Derivations
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullChangeModel
 
 /-! The prime-power estimate for a derivative row after signed straightening. -/
@@ -9,32 +10,19 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.FamilyNetwork
 
 open_ipra
+open LeanProofs.IPRA.Foundations.GeneratedModels (of_derivation)
 open LeanProofs.IPRA.Analysis
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open TerminalModelGuard (theory maximal)
-open TerminalModelInstances (all_iff)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open TerminalModelGuard (theory)
 open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
-open HeckeColengthResidueSums (weightedVector weighted_vector_at coordinateBody coordinate_body_at)
-open HeckeColengthPackedMinor (width)
+open TerminalRateAccount (item)
 open Primes (prime)
-open Valuation (val)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open TerminalJetExponential (scales)
-open RationalSupMetric (numeratorOf denominatorOf)
 open RationalPrimeValuation (nonzero)
-open TerminalSourceFamilyTable (horizon)
-open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit subst_digit)
-open RationalArithmetic (multiply subst_multiply)
-open RationalAlgebra (multiply_congr)
-open RationalIntegerNormalization (normalize)
-open TerminalJetChain (pushes pulls covariant adjoint adjoint_scale value_eq)
 open TerminalFillingTraceLabelCounts (traceHeightSum)
-open RationalSupMetric (rowDenominator)
 
 variable {Γ : List (Fm PTm 1)}
 
@@ -83,9 +71,8 @@ theorem changed_derivative_estimate (S V r w : PTm 1) (A : PTm 2) (s U : PTm 1) 
   · intro j hj live degree
     rw [apply_rows_at,slot_inst]
     exact a.powered_replay D I H _ hp hs.1 (terms j hj live degree)
-  · have ctx := prepend (a.realized_changes g b S V r K Z J (pw a.p u) f y cols)
-      (by simp [Uses] : Uses (theory M x) [])
-    exact close (maximal M x) ctx (a.change_jet_match b S V r a.pivotMatrix K Z a.fullWords J
+  · have ctx := ipra_uses [(a.realized_changes g b S V r K Z J (pw a.p u) f y cols)]
+    exact of_derivation ctx (a.change_jet_match b S V r a.pivotMatrix K Z a.fullWords J
       H (pw a.p u) f y F (item ctx 0))
 
 #print axioms changed_derivative_estimate

@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.GeneratedModels.Derivations
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPowerBlockReplay
 
 /-! A coefficient may be presented by the full power expansion.
@@ -11,26 +12,15 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.FamilyNetwork
 
 open_ipra
+open LeanProofs.IPRA.Foundations.GeneratedModels (of_derivation)
 open LeanProofs.IPRA.Analysis
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open TerminalModelGuard (theory maximal)
-open TerminalModelInstances (all_iff)
+open TerminalModelGuard (theory)
 open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
-open HeckeColengthResidueSums (weightedVector weighted_vector_at coordinateBody coordinate_body_at)
-open HeckeColengthPackedMinor (width)
+open TerminalRateAccount (item)
 open Primes (prime)
-open Valuation (val)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open TerminalJetExponential (scales)
-open RationalSupMetric (numeratorOf denominatorOf)
-open RationalPrimeValuation (nonzero)
-open TerminalSourceFamilyTable (horizon)
-open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit subst_digit)
 open RationalDeterminantPrimeIntegral (integral)
 
 variable {Γ : List (Fm PTm 1)}
@@ -45,11 +35,11 @@ theorem powered_replay (D I H z : PTm 1) (hp : prime a.p ∈ theory M x)
     (hD : le one D ∈ theory M x) (data : a.poweredCoefficient D I (theory M x) H z) :
     a.replayedCoefficient D I (theory M x) H z := by
   obtain ⟨V,T,rows,eq⟩ := data
-  have use := prepend hp (prepend hD (prepend eq (by simp [Uses] : Uses (theory M x) [])))
+  have use := ipra_uses [hp, hD, eq]
   refine ⟨gradeTable a.p V T,selectedTable a.p (pw a.p a.J) D V T,T,
     a.selected_replay D I H V T hp rows,Or.inl ?_⟩
   have pos := pw_one_le (le_trans Common.one_le_two (item use 0).andE₁) a.J
-  exact close (maximal M x) use ((item use 2).eqTrans
+  exact of_derivation use ((item use 2).eqTrans
     (power_sum_eq _ _ _ _ _ (item use 0) pos (item use 1)))
 
 theorem powered_integral (g : Generated M x) (D I C H z : PTm 1)

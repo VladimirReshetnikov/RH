@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.GeneratedModels.Derivations
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullExtraDetect
 
 /-! Compare the Schur sum and the exponential terms computed in
@@ -11,26 +12,17 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.FamilyNetwork
 
 open_ipra
+open LeanProofs.IPRA.Foundations.GeneratedModels (of_derivation)
 open LeanProofs.IPRA.Analysis
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open TerminalModelGuard (theory maximal)
-open TerminalModelInstances (all_iff)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open TerminalModelGuard (theory)
 open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
 open TerminalRateAccount (prepend item)
-open HeckeColengthResidueSums (weightedVector weighted_vector_at coordinateBody coordinate_body_at)
-open HeckeColengthPackedMinor (width)
 open Primes (prime)
-open Valuation (val)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open TerminalJetExponential (scales)
-open RationalSupMetric (numeratorOf denominatorOf)
 open RationalPrimeValuation (nonzero)
-open TerminalSourceFamilyTable (horizon)
-open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit subst_digit)
 open TerminalFillingTraceLabelCounts (traceHeightSum)
 open RationalSupMetric (rowDenominator)
 
@@ -62,16 +54,15 @@ theorem extra_column_estimate (S V r w : PTm 1)
   let T := clearRow R a.words
   let u := a.shift D I d w
   let H := rowOrder a.p u T i
-  have nil : Uses (theory M x) [] := by simp [Uses]
-  have use := prepend hp (prepend hi (prepend hq nil))
-  have den := close (maximal M x) use (clear_denominator R a.words i (item use 1))
-  have nz := close (maximal M x) use (clear_value a.p R a.words i (item use 0) (item use 1) (item use 2)).andE₁
+  have use := ipra_uses [hp, hi, hq]
+  have den := of_derivation use (clear_denominator R a.words i (item use 1))
+  have nz := of_derivation use (clear_value a.p R a.words i (item use 0) (item use 1) (item use 2)).andE₁
   obtain ⟨l,hl,live⟩ := a.extra_detect g hp b hb ok T i hi fits nz u
   have jet := a.of_column_comparison D I b S V r H _ _ hp layout (cmp l hl live)
   have result := a.of_replayed_jet g hp D I C hI hs perm lim (entry T i) d _ w _ nz live
     (replayedJet.change a D I den jet)
   have ctx := prepend result use
-  exact close (maximal M x) ctx (estimate_of_clear _ _ _ _ _ _ _ _ _ _ _ _
+  exact of_derivation ctx (estimate_of_clear _ _ _ _ _ _ _ _ _ _ _ _
     (item ctx 1) (item ctx 2) (item ctx 3) (item ctx 0))
 
 #print axioms extra_column_estimate

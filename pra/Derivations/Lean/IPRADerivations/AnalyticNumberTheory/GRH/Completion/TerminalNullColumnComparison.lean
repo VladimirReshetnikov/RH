@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.GeneratedModels.Derivations
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullColumnJet
 
 /-! Specialize the local comparison to the direction filling. It now
@@ -11,30 +12,15 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.FamilyNetwork
 
 open_ipra
+open LeanProofs.IPRA.Foundations.GeneratedModels (of_derivation)
 open LeanProofs.IPRA.Analysis
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open TerminalModelGuard (theory maximal)
-open TerminalModelInstances (all_iff)
-open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
-open HeckeColengthResidueSums (weightedVector weighted_vector_at coordinateBody coordinate_body_at)
-open HeckeColengthPackedMinor (width)
+open TerminalModelGuard (theory)
+open TerminalRateAccount (item)
 open Primes (prime)
-open Valuation (val)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs)
-open TerminalJetExponential (scales)
-open RationalSupMetric (numeratorOf denominatorOf)
-open RationalPrimeValuation (nonzero)
-open TerminalSourceFamilyTable (horizon)
-open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit subst_digit)
 open TerminalFillingTraceLabelCounts (traceHeightSum)
-open TerminalFillingPolynomialProduct (fillingHorizon)
-open TerminalJetDivisibility (exponents coordinates homogeneous coordinates_homogeneous factorialTerms)
-open TerminalJetExponential (rationalJet)
+open TerminalJetDivisibility (coordinates)
 
 variable {Γ : List (Fm PTm 1)}
 
@@ -56,14 +42,14 @@ theorem of_column_comparison (D I N S V r H W z : PTm 1)
   let F := slotFilling N S V r
   let U := slotCount a.Q N
   let L := slotDigits a.p d
-  have use := prepend hp (prepend layout (by simp [Uses] : Uses (theory M x) []))
+  have use := ipra_uses [hp, layout]
   refine ⟨TerminalJetDivisibility.exponents d U,G,coordinates false F r d,U,traceHeightSum F r r,L,slotTerms N S V r,var 0,
     ?_,?_,?_,?_,terms,eq⟩
-  · exact close (maximal M x) use (le_congr (slot_boxes N S V r) (.eqRefl _) (le_refl _))
+  · exact of_derivation use (le_congr (slot_boxes N S V r) (.eqRefl _) (le_refl _))
   · rw [slot_inst]
-    exact close (maximal M x) use (le_refl _)
-  · exact close (maximal M x) use (lt_congr (slot_boxes N S V r).eqSymm (.eqRefl _) (slot_small a.p d (item use 0)))
-  · exact close (maximal M x) use (slot_homogeneous a.Q N S V r (item use 1))
+    exact of_derivation use (le_refl _)
+  · exact of_derivation use (lt_congr (slot_boxes N S V r).eqSymm (.eqRefl _) (slot_small a.p d (item use 0)))
+  · exact of_derivation use (slot_homogeneous a.Q N S V r (item use 1))
 
 #print axioms of_column_comparison
 

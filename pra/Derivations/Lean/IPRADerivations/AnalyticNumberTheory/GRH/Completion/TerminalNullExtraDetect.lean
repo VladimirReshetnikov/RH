@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.GeneratedModels.Derivations
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullExtraShifted
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullScaleSchur
 
@@ -12,26 +13,16 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.FamilyNetwork
 
 open_ipra
+open LeanProofs.IPRA.Foundations.GeneratedModels (of_derivation)
 open LeanProofs.IPRA.Analysis
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open TerminalModelGuard (theory maximal)
-open TerminalModelInstances (all_iff)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open TerminalModelGuard (theory)
 open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
-open HeckeColengthResidueSums (weightedVector weighted_vector_at coordinateBody coordinate_body_at)
-open HeckeColengthPackedMinor (width)
+open TerminalRateAccount (item)
 open Primes (prime)
-open Valuation (val)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs)
-open TerminalJetExponential (scales)
-open RationalSupMetric (numeratorOf denominatorOf)
 open RationalPrimeValuation (nonzero)
-open TerminalSourceFamilyTable (horizon)
-open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit subst_digit)
 
 variable {Γ : List (Fm PTm 1)}
 
@@ -53,8 +44,8 @@ theorem extra_detect (u : PTm 1) :
   refine ⟨l,hl,?_⟩
   have nz : neg (rem (entry (a.schurSum (succ H) b (a.weights (succ H) (succ u) R)) l)
       (pw a.p (succ (succ H))) ≐ zero) ∈ theory M x := live
-  have ctx := prepend hp (prepend hl (prepend nz (by simp [Uses] : Uses (theory M x) [])))
-  exact close (maximal M x) ctx (unshift_live _ _ _ _ (item ctx 0)
+  have ctx := ipra_uses [hp, hl, nz]
+  exact of_derivation ctx (unshift_live _ _ _ _ (item ctx 0)
     (a.schur_scale (succ H) b u R l (item ctx 0) (item ctx 1)) (item ctx 2))
 
 #print axioms extra_detect

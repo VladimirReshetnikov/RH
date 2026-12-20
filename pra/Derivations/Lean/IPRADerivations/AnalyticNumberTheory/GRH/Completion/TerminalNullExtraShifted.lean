@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.GeneratedModels.Derivations
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullExtraDigit
 
 /-! Detect with shift u+1 and rewrite the order before doing any
@@ -11,26 +12,17 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.FamilyNetwork
 
 open_ipra
+open LeanProofs.IPRA.Foundations.GeneratedModels (of_derivation)
 open LeanProofs.IPRA.Analysis
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open TerminalModelGuard (theory maximal)
-open TerminalModelInstances (all_iff)
+open TerminalModelGuard (theory)
 open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
-open HeckeColengthResidueSums (weightedVector weighted_vector_at coordinateBody coordinate_body_at)
-open HeckeColengthPackedMinor (width)
+open TerminalRateAccount (item)
 open Primes (prime)
-open Valuation (val)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs)
-open TerminalJetExponential (scales)
-open RationalSupMetric (numeratorOf denominatorOf)
 open RationalPrimeValuation (nonzero)
-open TerminalSourceFamilyTable (horizon)
-open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit subst_digit)
 
 variable {Γ : List (Fm PTm 1)}
 
@@ -63,8 +55,8 @@ theorem shifted_detect (u : PTm 1) :
   obtain ⟨l,hl,live⟩ := a.schur_detect g hp ok b hb R i hi fits hq (succ u)
   refine ⟨l,hl,?_⟩
   intro vanish
-  have use := prepend hp (prepend hq (prepend vanish (by simp [Uses] : Uses (theory M x) [])))
-  exact live (close (maximal M x) use (a.schur_vanish_eq _ (succ H) b (succ u) R l
+  have use := ipra_uses [hp, hq, vanish]
+  exact live (of_derivation use (a.schur_vanish_eq _ (succ H) b (succ u) R l
     (row_order_succ a.p u R i (item use 0) (item use 1)) (item use 2)))
 
 #print axioms schur_precision_eq

@@ -12,43 +12,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.FamilyNetwo
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.ConciseIPRA
-open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open TerminalModelGuard (theory maximal)
-open TerminalModelInstances (all_iff)
-open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
-open HeckeColengthResidueSums (weightedVector weighted_vector_at coordinateBody coordinate_body_at)
-open HeckeColengthPackedMinor (width)
-open Primes (prime)
-open Valuation (val)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs)
-open TerminalJetExponential (scales)
-open RationalSupMetric (numeratorOf denominatorOf)
-open RationalPrimeValuation (nonzero)
-open TerminalSourceFamilyTable (horizon)
-open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit subst_digit)
-open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit subst_digit)
-open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_one sel_zero)
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalHorner (qzero subst_qzero qmul subst_qmul)
-open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_left)
-open GaussianRationalTupleExpansion (choiceBody choiceData choice_body_at choiceProduct
-  subst_choiceProduct subst_choiceData)
-open GaussianRationalFiniteProduct (qprod subst_qprod product_congr_bounded product_canonical)
-open GaussianRationalProductAlgebra (product_zero_at)
-open TerminalIntegralCoefficientCertificate (integerScalar subst_integerScalar)
-open SourceCoefficientReductionIntegerReading (integral integral_mul integral_zero integral_congr
-  integral_of_reading subst_integral)
-open SourceCoefficientReductionSignedScalar (signed_canonical)
-open GaussianTranslatedNonconstant (recode_eq)
-open RationalGaussianRealPart (real_zero embed_congr embed_sum embedBody)
-open RationalGaussianEmbedding (embed embed_multiply embed_recode subst_embed)
-open GaussianTranslatedNonconstant (recode)
-open GaussianRationalFiniteSum (sum_congr_bounded)
-open RationalArithmetic (multiply subst_multiply)
+open GaussianRationalHorner (qmul)
+open RationalGaussianEmbedding (embed)
 
 variable {Γ : List (Fm PTm 1)}
 

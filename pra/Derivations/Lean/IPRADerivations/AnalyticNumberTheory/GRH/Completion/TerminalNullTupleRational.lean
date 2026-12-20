@@ -14,9 +14,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open HeckeColengthResidueSums (weightedVector subst_weightedVector weighted_vector_at coordinateBody coordinate_body_at)
 open Primes (prime)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_congr zabs_ofNat)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (gauss)
@@ -25,7 +22,7 @@ open RationalSupMetric (numeratorOf denominatorOf)
 open RationalPrimeCongruence (modulus_coprime_of_prime_power)
 open TerminalJetDivisibility (degreeExponent)
 open SpreadCodedPAdicIntegrality (sDivisible)
-open Valuation (val)
+open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val)
 open LeanProofs.IPRA.DiophantineNumberTheory.SignedDivisibility (dvd_zabs_add)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

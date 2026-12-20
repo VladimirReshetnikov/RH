@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.GeneratedModels.Derivations
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullTransposeModel
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullPowerBlockCoefficient
 
@@ -11,34 +12,17 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.FamilyNetwork
 
 open_ipra
+open LeanProofs.IPRA.Foundations.GeneratedModels (of_derivation)
 open LeanProofs.IPRA.Analysis
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open TerminalModelGuard (theory maximal)
-open TerminalModelInstances (all_iff)
+open TerminalModelGuard (theory)
 open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
-open HeckeColengthResidueSums (weightedVector weighted_vector_at coordinateBody coordinate_body_at)
-open HeckeColengthPackedMinor (width)
+open TerminalRateAccount (item)
 open Primes (prime)
-open Valuation (val)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs)
-open TerminalJetExponential (scales)
-open RationalSupMetric (numeratorOf denominatorOf)
-open RationalPrimeValuation (nonzero)
-open TerminalSourceFamilyTable (horizon)
-open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit subst_digit)
-open RationalArithmetic (multiply subst_multiply)
-open RationalAlgebra (multiply_congr)
-open RationalIntegerNormalization (normalize)
-open RationalFiniteFubini (subst_row subst_column)
-open TerminalJetChain (column_pair pairing pushes pullback_at adjoint_scale covariant)
-open TerminalJetChain (pulls value_eq)
+open TerminalJetChain (value_eq)
 open TerminalFillingTraceLabelCounts (traceHeightSum degreeCounts)
-open TerminalJetDivisibility (coordinates factorialTerms coefficient)
+open TerminalJetDivisibility (coefficient)
 open TerminalFillingKronecker (totalDegree)
 open GaussianRationalHorner (qzero)
 open RationalSupMetric (rowDenominator)
@@ -69,10 +53,9 @@ theorem gaussian_of_actions (g : Generated M x) (hp : prime a.p ∈ theory M x)
   · intro j hj live degree
     rw [apply_rows_at,slot_inst]
     exact a.powered_replay D I H _ hp hD (terms j hj live degree)
-  · have data := prepend (a.realized_rows g P R K J rows)
-      (prepend (a.realized_columns g N S V r K Z J c f y cols)
-        (by simp [Uses] : Uses (theory M x) []))
-    apply close (maximal M x) data
+  · have data := ipra_uses [a.realized_rows g P R K J rows,
+    a.realized_columns g N S V r K Z J c f y cols]
+    apply of_derivation data
     have eq := a.schur_matrix_value N S V r P R K Z J c f y (item data 0) (item data 1)
     refine a.rational_schur_match P f y H c _ (value_eq (Prf.eqTrans ?_ eq))
     exact (congrFst (gaussian_slot_pair _ _ _ _ _ _)).eqTrans (fst_pair _ _)
