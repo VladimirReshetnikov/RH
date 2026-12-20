@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Certificates.CountedDiskRemainderNormMargin
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Taylor.PrincipalTaylorPrescribedBudget
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedReportScaleTerms
+import IPRADerivations.AnalyticNumberTheory.Perron.OneSidedReportScaleTerms
 
 /-! # The original principal report pays the counted remainder exponent -/
 

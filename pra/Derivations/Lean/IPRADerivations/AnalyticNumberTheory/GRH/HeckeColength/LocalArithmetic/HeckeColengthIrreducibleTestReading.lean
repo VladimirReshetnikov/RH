@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.StandardModel.StandardIntegerReading
 import IPRADerivations.Algebra.PolynomialWords.IrreducibleSearch
 import IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussianFiniteFolds
 
@@ -14,7 +15,7 @@ open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann
 open PacketLanguage
 open RiemannIPRA (termValue term_subst naturalTerms naturalTerms_sound)
-open LeanProofs.IPRA.Signum (sg sg_zero)
+open LeanProofs.IPRA.Foundations.StandardIntegerReading (eval_signum)
 open StandardArithmetic (eval_eq eval_mul eval_monus eval_add eval_pw holds_le)
 open StandardGaussianFiniteFolds (eval_numeral)
 open HeckeColengthIrreducibleSearch (monicIrreducibleBit)
@@ -23,19 +24,6 @@ set_option autoImplicit false
 set_option maxHeartbeats 420000
 
 variable {k : ℕ}
-
-private theorem eval_signum (x : PTm k) (e : Fin k → ℕ) :
-    termValue (sg x) e = if termValue x e = 0 then 0 else 1 := by
-  split_ifs with h
-  · have valid : naturalTerms.Holds (x ≐ zero) e := h.trans (eval_numeral 0 e).symm
-    have eq := naturalTerms_sound ((Common.congrSg (Γ := [x ≐ zero]) Prf.hyp0).eqTrans sg_zero) e
-      (by simp [valid])
-    exact eq.trans (eval_numeral 0 e)
-  · have valid := (holds_le one x e).2 (by
-      rw [show termValue (one : PTm k) e = 1 from eval_numeral 1 e]
-      exact Nat.pos_of_ne_zero h)
-    have eq := naturalTerms_sound (sg_of_pos (Γ := [le one x]) Prf.hyp0) e (by simp [valid])
-    exact eq.trans (eval_numeral 1 e)
 
 private theorem agg_every_value_congr {name : String} {ctx : List String}
     (body : E (name :: ctx)) (w : Fin ctx.length → PTm k) (J N : PTm k) (e : Fin k → ℕ)
@@ -67,10 +55,10 @@ private theorem read_every_numeral {name : String} {ctx : List String}
     change termValue (aggAt .everyBit body (succ (num n)) w) e = 1 ↔ _
     rw [StandardArithmetic.eval_eq e (agg_all_succ body (num n) w), eval_mul, eval_signum]
     by_cases hz : termValue (bodyAt body (num n) w) e = 0
-    · simp only [if_pos hz, Nat.mul_zero, zero_ne_one, false_iff]
+    · simp only [ite_eq_left hz, Nat.mul_zero, zero_ne_one, false_iff]
       intro H
       exact (Nat.ne_of_gt (H n (Nat.lt_succ_self n))) hz
-    · simp only [if_neg hz, Nat.mul_one, ih]
+    · simp only [ite_eq_right hz, Nat.mul_one, ih]
       constructor
       · intro H j hj
         by_cases heq : j = n

@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Euler.Reciprocal.RetainedNonrealAxisCenter
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.RetainedReportRadiusBudget
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedReportScaleTerms
+import IPRADerivations.AnalyticNumberTheory.Perron.OneSidedReportScaleTerms
 import IPRADerivations.Core.OrderTactics
 
 /-! The original report height and bit budget pay for the collar at one,

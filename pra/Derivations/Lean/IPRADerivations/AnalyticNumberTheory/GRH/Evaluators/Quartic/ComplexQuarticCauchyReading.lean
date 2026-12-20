@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.ComplexQuarticCauchyName
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.ComplexQuarticContinuedReading
-import Mathlib.Data.Nat.Log
+import IPRADerivations.Foundations.StandardModel.StandardIntegerReading
 
 /-!
 # The standard-model value of the complex quartic Cauchy name
@@ -17,7 +17,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.ComplexQuarticCauchyReading
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms naturalTerms_sound)
+open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms)
+open LeanProofs.IPRA.Foundations.StandardIntegerReading (eval_blog)
 open StandardArithmetic
 open StandardGaussian (readGaussian readGaussian_congr readGaussian_subst)
 open QuarticCharacterReading (character eval_qchP)
@@ -85,12 +86,7 @@ theorem eval_errorConstant (m R : PTm k) (e : Fin k → Nat) :
 
 private theorem eval_blog_succ (x : PTm k) (e : Fin k → Nat) :
     termValue (blog (succ x)) e = Nat.log2 (termValue x e+1) := by
-  have h := naturalTerms_sound (blog_spec (Γ := []) x) e (by simp)
-  have hlo := (holds_le _ _ e).1 h.1
-  have hhi := (holds_lt _ _ e).1 h.2
-  simp only [eval_pw,eval_num,eval_succ] at hlo hhi
-  rw [Nat.log2_eq_log_two]
-  exact (Nat.log_eq_of_pow_le_of_lt_pow hlo hhi).symm
+  rw [eval_blog, eval_succ, Nat.log2_eq_log_two]
 
 /-- The original arithmetic clock evaluates to the exact natural clock. -/
 theorem eval_clock (s m R : PTm k) (e : Fin k → Nat) :

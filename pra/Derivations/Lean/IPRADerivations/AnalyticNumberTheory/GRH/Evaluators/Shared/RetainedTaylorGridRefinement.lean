@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.RetainedTaylorHornerRefinement
 import IPRADerivations.AnalyticNumberTheory.GRH.Certificates.Reports.RightGridVertexTranslation
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedReportScaleTerms
+import IPRADerivations.AnalyticNumberTheory.Perron.OneSidedReportScaleTerms
 
 /-!
 # Precision refinement at the actual retained report grid vertices

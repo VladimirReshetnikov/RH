@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedReportScaleTerms
+import IPRADerivations.AnalyticNumberTheory.Perron.OneSidedReportScaleTerms
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Residues.RetainedPrincipalCrossedRootPayoff
 import IPRADerivations.Core.LogicTactics
 import IPRADerivations.Core.OrderTactics

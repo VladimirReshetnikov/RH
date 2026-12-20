@@ -1,9 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.LiteralRatioAlgebra
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.PrimePowerComparator
 import IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussianFiniteFolds
-import IPRADerivations.AnalyticNumberTheory.Riemann.ArithmeticReading
-import Mathlib.Data.Nat.Log
-import Mathlib.Data.Nat.Sqrt
+import IPRADerivations.Foundations.StandardModel.StandardIntegerReading
 
 /-!
 # Read the literal prime product against its linear gcd layer
@@ -24,10 +22,13 @@ open PacketLanguage
 open RiemannIPRA (primeProduct)
 open RiemannIPRA (termValue naturalTerms_sound naturalTerms)
 open StandardArithmetic
+open LeanProofs.IPRA.Foundations.StandardIntegerReading (eval_ap1 eval_signum)
 open StandardEuclideanReading (eval_gcd)
 open PrimePowerComparator (eval_prodF)
 open StandardGaussianFiniteFolds (eval_numeral)
 open scoped BigOperators
+
+export LeanProofs.IPRA.Foundations.StandardIntegerReading (eval_blog eval_isqrt)
 
 variable {k : ℕ}
 
@@ -44,30 +45,6 @@ theorem primeLayer_positive (m y : ℕ) : 0 < primeLayer m y := by
   intro p hp
   exact pow_pos (Finset.mem_filter.mp hp).2.pos _
 
-private theorem eval_ap1 (f : PR 1) (x : PTm k) (e : Fin k → ℕ) :
-    termValue (ap1 f x) e = value f (fun _ => termValue x e) := by
-  rw [ap1, termValue]
-  congr 1
-  funext i
-  fin_cases i
-  rfl
-
-theorem eval_blog (y : PTm k) (e : Fin k → ℕ) :
-    termValue (blog y) e = Nat.log 2 (termValue y e) := by
-  rw [blog, eval_ap1, value_logCode]
-  exact Nat.log2_eq_log_two
-
-theorem eval_isqrt (y : PTm k) (e : Fin k → ℕ) :
-    termValue (isqrt y) e = (termValue y e).sqrt := by
-  have low := (holds_le _ _ e).1 (naturalTerms_sound
-    (isqrt_le (Γ := ([] : List (Fm PTm k))) y) e (by simp))
-  have high := (holds_lt _ _ e).1 (naturalTerms_sound
-    (lt_isqrt_succ_sq (Γ := ([] : List (Fm PTm k))) y) e (by simp))
-  simp only [eval_mul, eval_add, eval_succ, eval_zero] at low high
-  exact Nat.le_antisymm (Nat.le_sqrt.mpr low) (by
-    have := Nat.sqrt_lt.mpr high
-    omega)
-
 private theorem eval_prime_code_bit (p : PTm k) (e : Fin k → ℕ) :
     termValue (ap1 primeCode p) e = if (termValue p e).Prime then 1 else 0 := by
   have hone : termValue (ap1 primeCode p) e = 1 ↔ (termValue p e).Prime := by
@@ -81,14 +58,9 @@ private theorem eval_prime_code_bit (p : PTm k) (e : Fin k → ℕ) :
   have hz : termValue (ap1 primeCode p) e ≤ 1 := by
     simpa only [eval_succ,eval_zero] using bound
   by_cases hp : (termValue p e).Prime
-  · simpa only [hp, if_true] using hone.mpr hp
-  · rw [if_neg hp]
+  · simpa only [hp, ite_true] using hone.mpr hp
+  · rw [ite_eq_right hp]
     exact Nat.eq_zero_of_le_zero (Nat.lt_succ_iff.mp (lt_of_le_of_ne hz (mt hone.mp hp)))
-
-private theorem eval_signum (p : PTm k) (e : Fin k → ℕ) :
-    termValue (LeanProofs.IPRA.Signum.sg p) e = if termValue p e = 0 then 0 else 1 := by
-  simp only [LeanProofs.IPRA.Signum.sg,eval_monus,eval_succ,eval_zero]
-  split <;> omega
 
 private theorem eval_first_factor (p m : PTm k) (e : Fin k → ℕ) :
     termValue (inst2 layerOneB' p m) e =
@@ -102,9 +74,9 @@ private theorem eval_first_factor (p m : PTm k) (e : Fin k → ℕ) :
       exact Nat.sub_pos_of_lt hp.one_lt
     have ge := eval_gcd m (monus p (succ zero)) e hpos
     simp only [eval_monus,eval_succ,eval_zero,Nat.zero_add] at ge
-    simp only [hp, if_true, Nat.zero_add, Nat.one_ne_zero, if_false, Nat.one_mul, ge]
+    simp only [hp, ite_true, Nat.zero_add, Nat.one_ne_zero, ite_false, Nat.one_mul, ge]
     rw [Nat.add_comm, Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.mpr (pow_ne_zero _ hp.ne_zero))]
-  · simp only [hp, if_false, if_true, Nat.zero_add, Nat.zero_mul, Nat.add_zero]
+  · simp only [hp, ite_false, ite_true, Nat.zero_add, Nat.zero_mul, Nat.add_zero]
 
 /-- The first layer of the actual packet reads the prime-indexed gcd product. -/
 theorem eval_first_layer (m y : PTm k) (e : Fin k → ℕ) :

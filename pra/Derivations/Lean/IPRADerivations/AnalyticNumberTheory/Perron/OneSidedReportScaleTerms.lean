@@ -1,7 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.Perron.OneSidedReportScale
-import IPRADerivations.AnalyticNumberTheory.GRH.Certificates.Reports.LiteralPrimeProductReading
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.Taylor.QuarticTaylorBudgets
+import IPRADerivations.Foundations.StandardModel.StandardBinaryLength
 import IPRADerivations.Foundations.StandardModel.StandardEuclideanReading
+import IPRADerivations.Foundations.StandardModel.StandardIntegerReading
 
 /-!
 # Executable terms for the report scales
@@ -20,8 +20,8 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue)
 open StandardGaussianFiniteFolds (eval_numeral)
 open StandardArithmetic (eval_add eval_mul eval_monus eval_two eval_pw)
 open StandardEuclideanReading (eval_eqb)
-open LiteralPrimeProductReading (eval_isqrt)
-open QuarticTaylorBudgets (strictBinaryLength read_strictBinaryLength)
+open LeanProofs.IPRA.Foundations.StandardIntegerReading (eval_isqrt)
+open LeanProofs.IPRA.Foundations.StrictBinaryLength (strictBinaryLength read_strictBinaryLength)
 open OneSidedReportScale (reportL reportH reportJ)
 
 variable {n : ℕ}
@@ -39,7 +39,7 @@ def reportJT (q y : PTm n) : PTm n :=
   let H := reportHT y
   H + num 10 + pw (num 10) (num 6) * pw (q + num 20) two * pw (y + H + one) (num 3)
 
-ipra_subst reportLT [QuarticTaylorBudgets.subst_strictBinaryLength]
+ipra_subst reportLT [Foundations.StrictBinaryLength.subst_strictBinaryLength]
 ipra_subst reportHT [isqrt, subst_ap1, subst_eqb]
 ipra_subst reportJT [subst_reportHT, pw, subst_ap2, LeanProofs.IPRA.PTm.subst_num]
 
@@ -49,23 +49,19 @@ theorem read_reportLT (x : PTm n) (e : Fin n → ℕ) :
 
 private theorem reportH_eq_root_adjustment (y : ℕ) :
     reportH y = y.sqrt + (1 - if y.sqrt * y.sqrt = y then 1 else 0) := by
-  let s := y.sqrt
-  change reportH y = s + (1 - if s * s = y then 1 else 0)
-  by_cases h : s * s = y
-  · have hs : (y : ℝ) = (s : ℝ) ^ 2 := by
-      exact_mod_cast (show y = s ^ 2 by simpa only [pow_two] using h.symm)
-    rw [reportH, hs, Real.sqrt_sq (Nat.cast_nonneg s), Nat.ceil_natCast, ite_eq_left h]
-    omega
-  · have hlo : s * s < y := lt_of_le_of_ne (Nat.le_sqrt.1 (le_rfl : s ≤ y.sqrt)) h
-    have hhi : y < (s + 1) * (s + 1) := Nat.sqrt_lt.1 (Nat.lt_succ_self y.sqrt)
-    have hloR : (s : ℝ) ^ 2 < y := by
-      exact_mod_cast (show s ^ 2 < y by simpa only [pow_two] using hlo)
-    have hhiR : (y : ℝ) < ((s + 1 : ℕ) : ℝ) ^ 2 := by
-      exact_mod_cast (show y < (s + 1) ^ 2 by simpa only [pow_two] using hhi)
-    rw [ite_eq_right h, Nat.sub_zero, reportH]
-    exact Nat.le_antisymm
-      (Nat.ceil_le.2 ((Real.sqrt_lt (Nat.cast_nonneg y) (Nat.cast_nonneg (s + 1))).2 hhiR).le)
-      (Nat.lt_ceil.2 ((Real.lt_sqrt (Nat.cast_nonneg s)).2 hloR))
+  by_cases h : y.sqrt * y.sqrt = y
+  · have hs : (y : ℝ) = (y.sqrt : ℝ) ^ 2 := by
+      exact_mod_cast (show y = y.sqrt ^ 2 by simpa only [pow_two] using h.symm)
+    rw [reportH, hs, Real.sqrt_sq (Nat.cast_nonneg _), Nat.ceil_natCast, ite_eq_left h,
+      Nat.sub_self, Nat.add_zero]
+  · rw [reportH, ite_eq_right h, Nat.sub_zero]
+    refine Nat.le_antisymm ?_ ?_
+    · simpa only [Real.nat_floor_real_sqrt_eq_nat_sqrt] using
+        Nat.ceil_le_floor_add_one (Real.sqrt (y : ℝ))
+    · apply Nat.add_one_le_ceil_iff.mpr
+      apply Real.lt_sqrt_of_sq_lt
+      rw [sq]
+      exact_mod_cast lt_of_le_of_ne (Nat.sqrt_le y) h
 
 theorem read_reportHT (y : PTm n) (e : Fin n → ℕ) :
     termValue (reportHT y) e = reportH (termValue y e) := by

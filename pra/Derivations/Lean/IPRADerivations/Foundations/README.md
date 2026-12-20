@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **547 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **548 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Main themes
 - [Signed floor division](SignedFloorOffset.lean) handles fixed charges. If a natural multiple of the quotient exceeds a nonnegative charge, the dividend is at least the denominator.
@@ -48,6 +48,7 @@ This directory contains **547 Lean modules** providing cross-domain iPRA infrast
 - [Collect the assumptions](MaximalContexts/Consistent.lean) for a derivation with `ipra_uses [ha, hb]`. [Apply it in a model](GeneratedModels/Derivations.lean) with `of_derivation (ipra_uses [ha, hb]) proof`. Hypothesis zero corresponds to `ha`.
 - [Compare terms in a maximal context](MaximalContexts/Order.lean) by excluding the reversed weak inequality, even after replacing either term by a provably equal representative.
 - [Nonzero sums](GeneratedModels/Summands.lean) have a nonzero summand at a term index. The search works in any pointed PRA model, even if the point does not generate the entire model.
+- [Unary integer operations](StandardModel/StandardIntegerReading.lean) compute the floor square root, binary logarithm and signum in the standard model.
 - [Closed inequalities](StandardModel/StandardClosedOrder.lean) follow by evaluating truncated subtraction at the empty valuation.
 - [The initial segment](StandardModel/InitialSegment.lean) embeds standard numerals in every PRA model. A [numeral generator](StandardModel/NumeralGenerators.lean) gives agreement on all formulas.
 - [GCD substitution](GcdSubstitution.lean) distributes a term substitution over both arguments of the Euclidean algorithm.
@@ -104,7 +105,7 @@ This directory contains **547 Lean modules** providing cross-domain iPRA infrast
 | `Henkin/` | 2 | Naming a parameter and extracting a uniform threshold. |
 | `MaximalContexts/` | 10 | Consistency, closure, bounded search and model truth sets. |
 | `ObservationCut/` | 4 | Observation-cut closure, merging, nerve polarity, and path derivations. |
-| `StandardModel/` | 8 | [Strict binary length](StrictBinaryLength.lean) and its [interpretation](StandardModel/StandardBinaryLength.lean). Natural-number semantics and the standard initial segment in PRA models. |
+| `StandardModel/` | 9 | [Strict binary length](StrictBinaryLength.lean) and its [interpretation](StandardModel/StandardBinaryLength.lean). Natural-number semantics and the standard initial segment in PRA models. |
 | `Transport/` | 4 | Affine carry, object rewriting, pair bounds, and resonance transport. |
 
 ## Catalog and ledgers

@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Certificates.Reports.RightGridAcceptance
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Certificates.CountedGridResolutionTerm
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedReportScaleTerms
+import IPRADerivations.AnalyticNumberTheory.Perron.OneSidedReportScaleTerms
 import IPRADerivations.AnalyticNumberTheory.GRH.Certificates.Reports.WiderBoxCountedGridPrecision
 
 /-!
