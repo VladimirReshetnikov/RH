@@ -41,6 +41,7 @@ import IPRADerivations.Core.SumSplit
 import IPRADerivations.Core.SumConvolution
 import IPRADerivations.Core.SumPalindrome
 import IPRADerivations.Core.IntOrder
+import IPRADerivations.Core.IntegerBounds
 import IPRADerivations.Core.IntCertificates
 import IPRADerivations.Core.CertificateAttr
 import IPRADerivations.Core.LinearCombination
