@@ -1,7 +1,7 @@
 import IPRADerivations.DiophantineNumberTheory.TwoSquaresValuation
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.ValuationAdd
-import IPRADerivations.Analysis.RationalArithmetic.Representations.RationalPrimeValuation
-import IPRADerivations.Analysis.Polynomials.RootFinding.Reconstruction.RootProducts.GaussianRationalFiniteRoots
+import IPRADerivations.Core.InductTactics
+import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianRationalPrimeNorm
 import IPRADerivations.Foundations.FiniteObservations.MetricKernel
 import IPRADerivations.Foundations.GuardedTotalization
 
@@ -22,20 +22,18 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.GaussianRationalInertPrimeNorm
 
 open_ipra
-open RationalPrimeValuation (value nonzero value_of_representation)
-open GaussianRationalMetric (qnormSq qnormSq_represents)
-open GaussianRationalL1 (rawGaussian rawDen raw_represents raw_den_positive)
-open GaussianRationalReciprocal (normNumerator)
+open RationalPrimeValuation (value nonzero)
+open GaussianRationalMetric (qnormSq)
+open GaussianRationalL1 (rawGaussian rawDen)
 open GaussianRationalHorner (canonical qzero)
-open ComplexLogarithmRemainder (re im normSq_eval)
+open ComplexLogarithmRemainder (re im)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val cof_eq cof_not_dvd pw_pos')
 open LeanProofs.IPRA.AnalyticNumberTheory.ValuationAdd (dvd_of_le_val)
-open LeanProofs.IPRA.AnalyticNumberTheory.ValuationMul (val_congr val_mul)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (pos_of_eq_mul eq_of_dvd')
 open LeanProofs.IPRA.DiophantineNumberTheory.TwoSquaresValuation
-  (val_of_decomp val_of_decomp' zero_sq_alg)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_ofNat zabs_sq)
+  (val_of_decomp val_of_decomp' zero_sq_alg dbl)
+open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_zero sel_one)
 open LeanProofs.IPRA.Foundations.FiniteObservations.MetricKernel (meet meet_left meet_right)
 
@@ -95,31 +93,23 @@ theorem primitive_coordinates (p a b t : PTm n)
     let u := reducedCoordinate p a b a
     let v := reducedCoordinate p a b b
     Γ ⊢[PRAAx] (a ≐ s*u) ⋏ (b ≐ s*v) ⋏ (neg (dvd p u) ⋎ neg (dvd p v)) := by
-  refine .orE (zero_or_succ a) ?_ ?_
-  · let Δ := (a ≐ zero) :: Γ
-    have ha : Δ ⊢[PRAAx] a ≐ zero := Prf.hyp0
-    have hb := pos_of_eq_mul ht.wk (zero_sq_alg he.wk ha).eqSymm
-    have y := least_coordinate p a b b h₂.wk hb (coord_skip_left p a b ha)
-    exact .andI (zero_coordinate_factor p a b a ha) (.andI y.andE₁ (.orI₂ y.andE₂))
-  · let Δ := (a ≐ succ (pred a)) :: Γ
-    have ha : Δ ⊢[PRAAx] a ≐ succ (pred a) := Prf.hyp0
-    refine .orE (zero_or_succ b) ?_ ?_
-    · let Θ := (b ≐ zero) :: Δ
-      have hb : Θ ⊢[PRAAx] b ≐ zero := Prf.hyp0
-      have x := least_coordinate p a b a h₂.wk.wk ha.wk (coord_skip_right p a b ha.wk hb)
-      exact .andI x.andE₁ (.andI (zero_coordinate_factor p a b b hb) (.orI₁ x.andE₂))
-    · let Θ := (b ≐ succ (pred b)) :: Δ
-      have hb : Θ ⊢[PRAAx] b ≐ succ (pred b) := Prf.hyp0
-      have e := coord_both p a b ha.wk hb
-      refine .orE (le_total (val p a) (val p b)) ?_ ?_
-      · have k := e.wk.eqTrans (meet_left Prf.hyp0)
-        have x := least_coordinate p a b a h₂.wk.wk.wk ha.wk.wk k
-        have y := coordinate_factor_of_le p a b b h₂.wk.wk.wk (le_congr k.eqSymm (.eqRefl _) Prf.hyp0)
-        exact .andI x.andE₁ (.andI y (.orI₁ x.andE₂))
-      · have k := e.wk.eqTrans (meet_right Prf.hyp0)
-        have y := least_coordinate p a b b h₂.wk.wk.wk hb.wk k
-        have x := coordinate_factor_of_le p a b a h₂.wk.wk.wk (le_congr k.eqSymm (.eqRefl _) Prf.hyp0)
-        exact .andI x (.andI y.andE₁ (.orI₂ y.andE₂))
+  ipra_cases (zero_or_succ a) as [zeroA,ha] with [h₂,he,ht]
+  · have hb := pos_of_eq_mul ht (zero_sq_alg he zeroA).eqSymm
+    have y := least_coordinate p a b b h₂ hb (coord_skip_left p a b zeroA)
+    exact .andI (zero_coordinate_factor p a b a zeroA) (.andI y.andE₁ (.orI₂ y.andE₂))
+  ipra_cases (zero_or_succ b) as [zeroB,hb] with [h₂,ha]
+  · have x := least_coordinate p a b a h₂ ha (coord_skip_right p a b ha zeroB)
+    exact .andI x.andE₁ (.andI (zero_coordinate_factor p a b b zeroB) (.orI₁ x.andE₂))
+  have e := coord_both p a b ha hb
+  ipra_cases (le_total (val p a) (val p b)) as [ab,ba] with [h₂,ha,hb,e]
+  · have k := e.eqTrans (meet_left ab)
+    have x := least_coordinate p a b a h₂ ha k
+    have y := coordinate_factor_of_le p a b b h₂ (le_congr k.eqSymm (.eqRefl _) ab)
+    exact .andI x.andE₁ (.andI y (.orI₁ x.andE₂))
+  · have k := e.eqTrans (meet_right ba)
+    have y := least_coordinate p a b b h₂ hb k
+    have x := coordinate_factor_of_le p a b a h₂ (le_congr k.eqSymm (.eqRefl _) ba)
+    exact .andI x (.andI y.andE₁ (.orI₂ y.andE₂))
 
 /-- The actual two-square valuation is twice the least nonzero
 coordinate valuation. A zero coordinate contributes no candidate. -/
@@ -129,9 +119,10 @@ theorem sum_of_squares_valuation (p a b t : PTm n)
     (he : Γ ⊢[PRAAx] a*a+b*b ≐ t) (ht : Γ ⊢[PRAAx] t ≐ succ (pred t)) :
     Γ ⊢[PRAAx] val p t ≐ two * coordinateExponent p a b := by
   have x := primitive_coordinates p a b t hp.andE₁ he ht
-  exact .orE x.andE₂.andE₂
-    (val_of_decomp hp.wk ho.wk hi.wk he.wk ht.wk x.andE₁.wk x.andE₂.andE₁.wk Prf.hyp0)
-    (val_of_decomp' hp.wk ho.wk hi.wk he.wk ht.wk x.andE₁.wk x.andE₂.andE₁.wk Prf.hyp0)
+  ipra_cases x.andE₂.andE₂ as [left,right] with
+    [hp,ho,hi,he,ht,hx := x.andE₁,hy := x.andE₂.andE₁]
+  · exact val_of_decomp hp ho hi he ht hx hy left
+  · exact val_of_decomp' hp ho hi he ht hx hy right
 
 def coefficientValuation (p q : PTm n) : ZT n :=
   ⟨coordinateExponent p (zabs (re (rawGaussian q))) (zabs (im (rawGaussian q))), val p (rawDen q)⟩
@@ -141,38 +132,20 @@ theorem squared_norm_valuation (p q : PTm n)
     (hi : Γ ⊢[PRAAx] par (half p) ≐ one) (hc : Γ ⊢[PRAAx] canonical q)
     (hn : Γ ⊢[PRAAx] neg (q ≐ qzero)) :
     Γ ⊢[PRAAx] nonzero (qnormSq q) ⋏ ZT.eq (value p (qnormSq q)) (ZT.ofNat two * coefficientValuation p q) := by
-  let z := rawGaussian q
-  let D := rawDen q
-  let A := zabs (re z)
-  let B := zabs (im z)
-  let t := normNumerator q
-  have hE : Γ ⊢[PRAAx] le one D := raw_den_positive q
-  have ht : Γ ⊢[PRAAx] le one t := GaussianRationalFiniteRoots.norm_positive_of_nonzero q hc hn
-  have eq : Γ ⊢[PRAAx] A*A+B*B ≐ t := by
-    apply deriveNat
-    rw [Q.mk_add,map_add,zabs_sq,zabs_sq]
-    simpa only [pow_two,t,z,normNumerator] using (normSq_eval (Γ := Γ) z).symm
-  have base := value_of_representation p (qnormSq q) (D*D) (ZT.ofNat t) hp
-    (le_congr (.eqRefl _) (zabs_ofNat t).eqSymm ht)
-    (RationalAlgebra.positive_product hE hE) (qnormSq_represents q z D hE (raw_represents q))
-  have num := (val_congr p (zabs_ofNat t)).eqTrans
-    (sum_of_squares_valuation p A B t hp ho hi eq (Common.pos_of_one_le ht))
-  have den := val_mul hp (Common.pos_of_one_le hE) (Common.pos_of_one_le hE)
-  refine .andI base.andE₁ (ZT.derive ?_)
-  rw [ZT.toZ_eq base.andE₂,ZT.toZ_mul,ZT.toZ_ofNat]
-  simp only [coefficientValuation,ZT.toZ]
-  rw [natEq num,natEq den]
-  simp only [A,B,z,D,Q.mk_mul,map_mul,Q.mk_add,map_add]
-  have t2 := natEq (succ_eq_add_one (Γ := Γ) one)
-  simp only [Q.mk_add,map_add,Q.mk_one,map_one] at t2
-  rw [t2]
-  ring
+  let c := coefficientValuation p q
+  have pad (x y : PTm n) : Γ ⊢[PRAAx] x ≐ x + zero*y :=
+    ((congrAdd (.eqRefl x) (zero_mul y)).eqTrans (add_zero x)).eqSymm
+  refine GaussianRationalPrimeNorm.of_components p q (ZT.ofNat two * c) hp hc hn ?_
+    ((dbl c.neg).eqSymm.eqTrans (pad _ c.pos))
+  intro z a b t he ht
+  exact (sum_of_squares_valuation p a b t hp ho hi he ht).eqTrans (pad _ c.neg)
 
 theorem squared_norm_valuation_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 2
     (prime (var 0) ⟶ par (var 0) ≐ one ⟶ par (half (var 0)) ≐ one ⟶ canonical (var 1) ⟶
       neg (var 1 ≐ qzero) ⟶ nonzero (qnormSq (var 1)) ⋏
-        ZT.eq (value (var 0) (qnormSq (var 1))) (ZT.ofNat two * coefficientValuation (var 0) (var 1))) :=
-  closeUniv 2 (.impI (.impI (.impI (.impI (.impI
-    (squared_norm_valuation _ _ Prf.hyp1.wk.wk.wk Prf.hyp1.wk.wk Prf.hyp1.wk Prf.hyp1 Prf.hyp0))))))
+        ZT.eq (value (var 0) (qnormSq (var 1))) (ZT.ofNat two * coefficientValuation (var 0) (var 1))) := by
+  refine closeUniv 2 ?_
+  ipra_enter [hp,ho,hi,hc,hn]
+  exact squared_norm_valuation _ _ hp ho hi hc hn
 
 end LeanProofs.IPRA.Analysis.GaussianRationalInertPrimeNorm

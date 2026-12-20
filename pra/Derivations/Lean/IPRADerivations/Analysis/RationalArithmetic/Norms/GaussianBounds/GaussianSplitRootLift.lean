@@ -59,17 +59,10 @@ private theorem lift_succ (p a N : PTm n) :
 private theorem inverse_at_seed (p a : PTm n) (hp : Γ ⊢[PRAAx] p ≐ succ (pred p))
     (ho : Γ ⊢[PRAAx] par p ≐ one) (h : Γ ⊢[PRAAx] dvd p (polynomial a)) :
     Γ ⊢[PRAAx] rem (two*a*(a*half p)) p ≐ rem one p := by
-  let v := two*a*(a*half p)
-  let q := quo (polynomial a) p
   have decomp := (half_par p).eqTrans (congrAdd (.eqRefl _) ho)
-  have e : Γ ⊢[PRAAx] v + p*q ≐ one+p*(a*a) := by
-    have hd := natEq (eq_of_dvd' hp h)
-    have hpar := natEq decomp
-    apply deriveNat
-    simp only [v,q,polynomial,Q.mk_add,map_add,Q.mk_mul,map_mul,Q.mk_one,map_one] at hd hpar ⊢
-    linear_combination -hd - (𝔞 a)^2 * hpar
-  exact (Division.div_mod_add_mul (x := v) (k := q) hp).andE₂.eqSymm.eqTrans
-    ((congrAp2 remF e (.eqRefl p)).eqTrans (Division.div_mod_add_mul (x := one) (k := a*a) hp).andE₂)
+  refine Foundations.ChineseRemainder.rem_eq_of_eq hp
+    (k₁ := quo (polynomial a) p) (k₂ := a*a) ?_
+  ipra_lc [polynomial] -natEq (eq_of_dvd' hp h) - (𝔞 a)^2 * natEq decomp
 
 private theorem derivative_charge (p a u : PTm n) (hp : Γ ⊢[PRAAx] p ≐ succ (pred p))
     (hi : Γ ⊢[PRAAx] rem (two*a*(a*half p)) p ≐ rem one p)

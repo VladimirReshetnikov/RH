@@ -31,16 +31,12 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 private def pick (b : PTm n) (x y : ZT n) : ZT n := ⟨sel b x.pos y.pos,sel b x.neg y.neg⟩
 
 private theorem pick_zero {b : PTm n} (x y : ZT n) (h : Γ ⊢[PRAAx] b ≐ zero) :
-    ZT.toZ Γ (pick b x y) = ZT.toZ Γ y := by
-  have p : Γ ⊢[PRAAx] sel b x.pos y.pos ≐ y.pos := sel_zero h
-  have q : Γ ⊢[PRAAx] sel b x.neg y.neg ≐ y.neg := sel_zero h
-  simp only [ZT.toZ,pick,natEq p,natEq q]
+    Γ ⊢[PRAAx] ZT.eq (pick b x y) y :=
+  ZT.eq_of_parts (sel_zero h) (sel_zero h)
 
 private theorem pick_one {b : PTm n} (x y : ZT n) (h : Γ ⊢[PRAAx] b ≐ one) :
-    ZT.toZ Γ (pick b x y) = ZT.toZ Γ x := by
-  have p : Γ ⊢[PRAAx] sel b x.pos y.pos ≐ x.pos := sel_one h
-  have q : Γ ⊢[PRAAx] sel b x.neg y.neg ≐ x.neg := sel_one h
-  simp only [ZT.toZ,pick,natEq p,natEq q]
+    Γ ⊢[PRAAx] ZT.eq (pick b x y) x :=
+  ZT.eq_of_parts (sel_one h) (sel_one h)
 
 /-- The sum of the local Gaussian charges with their residue degrees. -/
 def computedValuation (p q : PTm n) : ZT n :=
@@ -53,47 +49,33 @@ def computedValuation (p q : PTm n) : ZT n :=
 private theorem even_prime_is_two (p : PTm n) (hp : Γ ⊢[PRAAx] prime p) (h : Γ ⊢[PRAAx] par p ≐ zero) :
     Γ ⊢[PRAAx] p ≐ two := by
   have e := (half_par p).eqTrans ((congrAdd (.eqRefl _) h).eqTrans (add_zero _))
-  have d := dvd_of_eq (d' := one) e
-  have no : Γ ⊢[PRAAx] le two two ⟶ lt two p ⟶ neg (dvd two p) := by
-    ipra_simpa_inst [Fm.subst_imp,Fm.subst_eq,subst_le,subst_lt,subst_neg,dvd,rem,subst_ap2,PTm.subst_succ,PTm.subst_zero] using hp.andE₂.allE two
-  exact .orE (lt_or_eq_of_le hp.andE₁)
-    (.botE _ (.impE (.impE (.impE no.wk (le_refl two)) Prf.hyp0) d.wk)) Prf.hyp0.eqSymm
+  exact (prime_eq_of_dvd hp (le_refl two) (dvd_of_eq e)).eqSymm
 
 private theorem value_at_equal_prime {p r z : PTm n} (h : Γ ⊢[PRAAx] p ≐ r) :
-    ZT.toZ Γ (value p z) = ZT.toZ Γ (value r z) := by
-  have p' : Γ ⊢[PRAAx] val p (zabs (numeratorOf z)) ≐ val r (zabs (numeratorOf z)) := by
-    ipra_congr (val (var 0) (var 1) : PTm 2) with [h,.eqRefl (zabs (numeratorOf z))]
+    Γ ⊢[PRAAx] ZT.eq (value p z) (value r z) := by
+  have same (a : PTm n) : Γ ⊢[PRAAx] val p a ≐ val r a := by
+    ipra_congr (val (var 0) (var 1) : PTm 2) with [h,.eqRefl a]
       using [AnalyticNumberTheory.FactorVector.subst_val]
-  have q' : Γ ⊢[PRAAx] val p (denominatorOf z) ≐ val r (denominatorOf z) := by
-    ipra_congr (val (var 0) (var 1) : PTm 2) with [h,.eqRefl (denominatorOf z)]
-      using [AnalyticNumberTheory.FactorVector.subst_val]
-  simp only [value,ZT.toZ,natEq p',natEq q']
+  exact ZT.eq_of_parts (same (zabs (numeratorOf z))) (same (denominatorOf z))
 
 theorem squared_norm_valuation (p q : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hc : Γ ⊢[PRAAx] canonical q) (hn : Γ ⊢[PRAAx] neg (q ≐ qzero)) :
     Γ ⊢[PRAAx] nonzero (qnormSq q) ⋏ ZT.eq (value p (qnormSq q)) (computedValuation p q) := by
   let r := splitRoot p q
-  refine .orE (par_cases p) ?_ ?_
-  · let Δ := (par p ≐ zero) :: Γ
-    have ho : Δ ⊢[PRAAx] par p ≐ zero := Prf.hyp0
-    have h₂ := even_prime_is_two p hp.wk ho
-    have v := GaussianRationalRamifiedPrimeNorm.squared_norm_valuation (Γ := Δ) q hc.wk hn.wk
-    refine .andI v.andE₁ (ZT.derive ?_)
-    rw [value_at_equal_prime h₂, ZT.toZ_eq v.andE₂, computedValuation, pick_zero _ _ ho]
-  · let Δ := (par p ≐ one) :: Γ
-    have ho : Δ ⊢[PRAAx] par p ≐ one := Prf.hyp0
-    refine .orE (par_cases (half p)) ?_ ?_
-    · let Θ := (par (half p) ≐ zero) :: Δ
-      have he : Θ ⊢[PRAAx] par (half p) ≐ zero := Prf.hyp0
-      have hrt := split_root_at_precision p q hp.wk.wk ho.wk he
-      have v := GaussianRationalSplitPrimeNorm.squared_norm_valuation p q r hp.wk.wk hc.wk.wk hn.wk.wk hrt
-      refine .andI v.andE₁ (ZT.derive ?_)
-      rw [ZT.toZ_eq v.andE₂, computedValuation, pick_one _ _ ho.wk, pick_zero _ _ he]
-    · let Θ := (par (half p) ≐ one) :: Δ
-      have hi : Θ ⊢[PRAAx] par (half p) ≐ one := Prf.hyp0
-      have v := GaussianRationalInertPrimeNorm.squared_norm_valuation p q hp.wk.wk ho.wk hi hc.wk.wk hn.wk.wk
-      refine .andI v.andE₁ (ZT.derive ?_)
-      rw [ZT.toZ_eq v.andE₂, computedValuation, pick_one _ _ ho.wk, pick_one _ _ hi]
+  unfold computedValuation
+  ipra_cases (par_cases p) as [even,odd] with [hp,hc,hn]
+  · have h₂ := even_prime_is_two p hp even
+    have v := GaussianRationalRamifiedPrimeNorm.squared_norm_valuation q hc hn
+    exact .andI v.andE₁ (ZT.eq_trans (value_at_equal_prime (z := qnormSq q) h₂)
+      (ZT.eq_trans v.andE₂ (ZT.eq_symm (pick_zero _ _ even))))
+  ipra_cases (par_cases (half p)) as [splitCase,inertCase] with [hp,odd,hc,hn]
+  · have hrt := split_root_at_precision p q hp odd splitCase
+    have v := GaussianRationalSplitPrimeNorm.squared_norm_valuation p q r hp hc hn hrt
+    exact .andI v.andE₁ (ZT.eq_trans v.andE₂ (ZT.eq_symm
+      (ZT.eq_trans (pick_one _ _ odd) (pick_zero _ _ splitCase))))
+  · have v := GaussianRationalInertPrimeNorm.squared_norm_valuation p q hp odd inertCase hc hn
+    exact .andI v.andE₁ (ZT.eq_trans v.andE₂ (ZT.eq_symm
+      (ZT.eq_trans (pick_one _ _ odd) (pick_one _ _ inertCase))))
 
 theorem squared_norm_valuation_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 2
     (prime (var 0) ⟶ canonical (var 1) ⟶ neg (var 1 ≐ qzero) ⟶ nonzero (qnormSq (var 1)) ⋏

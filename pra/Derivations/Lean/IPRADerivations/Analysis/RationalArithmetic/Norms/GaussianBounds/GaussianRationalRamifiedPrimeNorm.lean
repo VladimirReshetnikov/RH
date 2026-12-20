@@ -17,18 +17,17 @@ namespace LeanProofs.IPRA.Analysis.GaussianRationalRamifiedPrimeNorm
 
 open_ipra
 open GaussianRationalInertPrimeNorm (coordinateExponent reducedCoordinate primitive_coordinates)
-open GaussianRationalMetric (qnormSq qnormSq_represents)
-open GaussianRationalL1 (rawGaussian rawDen raw_represents raw_den_positive)
-open GaussianRationalReciprocal (normNumerator)
+open GaussianRationalMetric (qnormSq)
+open GaussianRationalL1 (rawGaussian rawDen)
 open GaussianRationalHorner (canonical qzero)
-open ComplexLogarithmRemainder (re im normSq_eval)
-open RationalPrimeValuation (value nonzero value_of_representation val_prime_power)
+open ComplexLogarithmRemainder (re im)
+open RationalPrimeValuation (value nonzero val_prime_power)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (prime_two)
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val pw_pos')
 open LeanProofs.IPRA.AnalyticNumberTheory.ValuationMul (val_congr val_mul val_unique)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (pos_of_eq_mul)
 open LeanProofs.IPRA.DiophantineNumberTheory.TwoSquaresValuation (decomp_alg dbl)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_ofNat zabs_sq)
+open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -38,9 +37,10 @@ private theorem odd_form_is_unit {x k : PTm n} (h : Γ ⊢[PRAAx] x ≐ two*k+on
 
 private theorem parity_of_unit {x : PTm n} (h : Γ ⊢[PRAAx] neg (dvd two x)) :
     Γ ⊢[PRAAx] par x ≐ one := by
-  refine .orE (par_cases x) ?_ Prf.hyp0
-  have e : (par x ≐ zero) :: Γ ⊢[PRAAx] x ≐ two * half x := (half_par x).eqTrans ((congrAdd (.eqRefl _) Prf.hyp0).eqTrans (add_zero _))
-  exact .botE _ (.impE h.wk (dvd_of_eq e))
+  ipra_cases (par_cases x) as [even,odd] with [h]
+  · have e := (half_par x).eqTrans ((congrAdd (.eqRefl _) even).eqTrans (add_zero _))
+    exact .botE _ (h.impE (dvd_of_eq e))
+  · exact odd
 
 private theorem primitive_norm_odd_first (a b t : PTm n)
     (ha : Γ ⊢[PRAAx] par a ≐ one) (he : Γ ⊢[PRAAx] a*a+b*b ≐ t)
@@ -49,37 +49,23 @@ private theorem primitive_norm_odd_first (a b t : PTm n)
   let v := half b
   have hA : Γ ⊢[PRAAx] a ≐ two*u+one :=
     (half_par a).eqTrans (congrAdd (.eqRefl _) ha)
-  refine .orE (par_cases b) ?_ ?_
-  · let Δ := (par b ≐ zero) :: Γ
-    have hB : Δ ⊢[PRAAx] b ≐ two*v :=
-      (half_par b).eqTrans ((congrAdd (.eqRefl _) Prf.hyp0).eqTrans (add_zero _))
-    have sum : Δ ⊢[PRAAx] t ≐ two*(two*(u*u+u+v*v))+one := by
-      have a' := natEq (hA.wk : Δ ⊢[PRAAx] a ≐ two*u+one)
-      have b' := natEq hB
-      have h' := natEq (he.wk : Δ ⊢[PRAAx] a*a+b*b ≐ t)
-      apply deriveNat
-      have t₂ := natEq (succ_eq_add_one (Γ := Δ) one)
-      simp only [Q.mk_mul,Q.mk_add,map_mul,map_add,Q.mk_one,map_one] at a' b' h' t₂ ⊢
-      rw [← h',a',b',t₂]
-      ring
-    have h₀ := val_unique (le_refl (Γ := Δ) two) ht.wk
+  have a2 := congrMul hA hA
+  ipra_cases (par_cases b) as [even,odd] with [a2,ha,he,ht]
+  · have hB : (par b ≐ zero) :: Γ ⊢[PRAAx] b ≐ two*v :=
+      (half_par b).eqTrans ((congrAdd (.eqRefl _) even).eqTrans (add_zero _))
+    have sum : (par b ≐ zero) :: Γ ⊢[PRAAx] t ≐ two*(two*(u*u+u+v*v))+one :=
+      he.eqSymm.eqTrans ((congrAdd a2 (congrMul hB hB)).eqTrans (by ipra_ring))
+    have h₀ := val_unique (le_refl two) ht
       ((one_mul t).eqSymm.eqTrans (congrMul (pw_zero two).eqSymm (.eqRefl t))) (odd_form_is_unit sum)
-    exact h₀.eqTrans (mul_eq_zero_of_right (a := par a) Prf.hyp0).eqSymm
-  · let Δ := (par b ≐ one) :: Γ
-    let C := two*(u*u+u+v*v+v)+one
-    have hB : Δ ⊢[PRAAx] b ≐ two*v+one := (half_par b).eqTrans (congrAdd (.eqRefl _) Prf.hyp0)
-    have sum : Δ ⊢[PRAAx] t ≐ two*C := by
-      have a' := natEq (hA.wk : Δ ⊢[PRAAx] a ≐ two*u+one)
-      have b' := natEq hB
-      have h' := natEq (he.wk : Δ ⊢[PRAAx] a*a+b*b ≐ t)
-      apply deriveNat
-      have t₂ := natEq (succ_eq_add_one (Γ := Δ) one)
-      simp only [C,Q.mk_mul,Q.mk_add,map_mul,map_add,Q.mk_one,map_one] at a' b' h' t₂ ⊢
-      rw [← h',a',b',t₂]
-      ring
-    have h₁ := val_unique (le_refl (Γ := Δ) two) ht.wk
+    exact h₀.eqTrans (mul_eq_zero_of_right (a := par a) even).eqSymm
+  · let C := two*(u*u+u+v*v+v)+one
+    have hB : (par b ≐ one) :: Γ ⊢[PRAAx] b ≐ two*v+one :=
+      (half_par b).eqTrans (congrAdd (.eqRefl _) odd)
+    have sum : (par b ≐ one) :: Γ ⊢[PRAAx] t ≐ two*C :=
+      he.eqSymm.eqTrans ((congrAdd a2 (congrMul hB hB)).eqTrans (by unfold C; ipra_ring))
+    have h₁ := val_unique (le_refl two) ht
       (sum.eqTrans (congrMul (pw_one two).eqSymm (.eqRefl C))) (odd_form_is_unit (.eqRefl C))
-    exact h₁.eqTrans ((congrMul ha.wk Prf.hyp0).eqTrans (one_mul one)).eqSymm
+    exact h₁.eqTrans ((congrMul ha odd).eqTrans (one_mul one)).eqSymm
 
 /-- The computed exponent of two in the norm of an integral pair. -/
 def integralNormExponent (a b : PTm n) : PTm n :=
@@ -98,9 +84,10 @@ theorem sum_of_squares_valuation (a b t : PTm n) (he : Γ ⊢[PRAAx] a*a+b*b ≐
   have pwpos := pw_pos' (Common.pos_of_two_le (Γ := Γ) (le_refl two)) (two*k)
   have hw := pos_of_eq_mul ht e
   have prim : Γ ⊢[PRAAx] val two w ≐ par u * par v := by
-    refine .orE factors.andE₂.andE₂ ?_ ?_
-    · exact primitive_norm_odd_first u v w (parity_of_unit Prf.hyp0) (.eqRefl w) hw.wk
-    · exact (primitive_norm_odd_first v u w (parity_of_unit Prf.hyp0) (add_comm _ _) hw.wk).eqTrans (mul_comm _ _)
+    ipra_cases factors.andE₂.andE₂ as [left,right] with [hw]
+    · exact primitive_norm_odd_first u v w (parity_of_unit left) (.eqRefl w) hw
+    · exact (primitive_norm_odd_first v u w (parity_of_unit right) (add_comm _ _) hw).eqTrans (mul_comm _ _)
+
   exact (val_congr two e).eqTrans ((val_mul prime_two pwpos hw).eqTrans
     (congrAdd (val_prime_power two (two*k) prime_two) prim))
 
@@ -112,28 +99,10 @@ def coefficientValuation (q : PTm n) : ZT n :=
 theorem squared_norm_valuation (q : PTm n) (hc : Γ ⊢[PRAAx] canonical q)
     (hn : Γ ⊢[PRAAx] neg (q ≐ qzero)) :
     Γ ⊢[PRAAx] nonzero (qnormSq q) ⋏ ZT.eq (value two (qnormSq q)) (coefficientValuation q) := by
-  let z := rawGaussian q
-  let D := rawDen q
-  let A := zabs (re z)
-  let B := zabs (im z)
-  let t := normNumerator q
-  have hD : Γ ⊢[PRAAx] le one D := raw_den_positive q
-  have ht : Γ ⊢[PRAAx] le one t := GaussianRationalFiniteRoots.norm_positive_of_nonzero q hc hn
-  have eq : Γ ⊢[PRAAx] A*A+B*B ≐ t := by
-    apply deriveNat
-    rw [Q.mk_add,map_add,zabs_sq,zabs_sq]
-    simpa only [pow_two,t,z,normNumerator] using (normSq_eval (Γ := Γ) z).symm
-  have base := value_of_representation two (qnormSq q) (D*D) (ZT.ofNat t) prime_two
-    (le_congr (.eqRefl _) (zabs_ofNat t).eqSymm ht)
-    (RationalAlgebra.positive_product hD hD) (qnormSq_represents q z D hD (raw_represents q))
-  have num := (val_congr two (zabs_ofNat t)).eqTrans
-    (sum_of_squares_valuation A B t eq (Common.pos_of_one_le ht))
-  have den := (val_mul prime_two (Common.pos_of_one_le hD) (Common.pos_of_one_le hD)).eqTrans
-    (dbl (val two D)).eqSymm
-  refine .andI base.andE₁ (ZT.derive ?_)
-  rw [ZT.toZ_eq base.andE₂]
-  simp only [coefficientValuation,ZT.toZ]
-  rw [natEq num,natEq den]
+  refine GaussianRationalPrimeNorm.of_components two q (coefficientValuation q)
+    prime_two hc hn ?_ (dbl (val two (rawDen q))).eqSymm
+  intro z a b t he ht
+  exact sum_of_squares_valuation a b t he ht
 
 theorem squared_norm_valuation_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 1
     (canonical (var 0) ⟶ neg (var 0 ≐ qzero) ⟶ nonzero (qnormSq (var 0)) ⋏
