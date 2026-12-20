@@ -6,7 +6,7 @@ import IPRADerivations.Core.ProdLemmas
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMetricTraceInequalities
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockSchur
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGramLogBound
-import IPRADerivations.Foundations.BoundedSyntaxInduction
+import IPRADerivations.Foundations.BoundedInduction
 
 /-!
 # Root-Free G-Orthogonal Basis Construction, Absorption, and Full-Rank Completion
@@ -50,7 +50,6 @@ open LeanProofs.IPRA.Order (zero_lt_one)
 open LeanProofs.IPRA (one two)
 open RationalRepresentationOrder (scalar_one_nonzero)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
-open LeanProofs.IPRA.Foundations.BoundedSyntaxInduction (induction_of_formula)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open LeanProofs.IPRA.Foundations.MasterCertificate (sequence entry sequence_decode subst_sequence subst_entry)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
@@ -238,7 +237,7 @@ theorem symmetric_congr_matEq {A B m : PTm n}
     (ipra_chain matEq_trans [transpose_congr_matEq (matEq_symm hAB),
       symmetric_to_matEq_transpose hSym, hAB])
 
-def rationalEqB {k : ℕ} (a b : PTm k) : BFm k := .eq (RationalArgmin.left a b) (RationalArgmin.left b a)
+def rationalEqB {k : ℕ} (a b : PTm k) : BFm k := RationalSymmetricFactorization.rationalEqSyntax a b
 
 def matEqB {k : ℕ} (A B M N : PTm k) : BFm k :=
   .all M (.all (Syn.shift N)
@@ -269,13 +268,10 @@ theorem positivePivots_congr_matEq {A B m : PTm n}
   let A₁ := Syn.shift A
   let B₁ := Syn.shift B
   let m₁ := Syn.shift m
-  let invB : BFm (n + 1) :=
-    .imp (BFm.le (var 0) m₁) (matEqB (residual A₁ m₁ (var 0)) (residual B₁ m₁ (var 0)) m₁ m₁)
   let invFm : Fm PTm (n + 1) :=
     le (var 0) m₁ ⟶ matEq (residual A₁ m₁ (var 0)) (residual B₁ m₁ (var 0)) m₁ m₁
-  have hform : formula invB = invFm := rfl
   have hall : Γ ⊢[PRAAx] .all invFm := by
-    refine induction_of_formula (P := invFm) invB hform ?_ ?_
+    ipra_binduct_all
     · dsimp only [invFm, A₁, B₁, m₁]
       ipra_ind_simp [subst_le, subst_matEq, subst_residual, subst_inst_shift]
       refine .impI ?_
@@ -390,12 +386,6 @@ def vecZero (v m : PTm n) : Fm PTm n :=
 ipra_subst vecZero [subst_rationalEq, subst_cell, subst_scalarZero, Syn.subst_shift, Syn.shift_subst,
   PTm.subst_zero]
 
-private def vecZeroB {k : ℕ} (v m : PTm k) : BFm k :=
-  .all m (rationalEqB (cell (Syn.shift v) (var 0) zero) scalarZero)
-
-private theorem formula_vecZeroB {k : ℕ} (v m : PTm k) :
-    formula (vecZeroB v m) = vecZero v m := rfl
-
 theorem quadForm_pos_of_nonzero_entry (G v m i : PTm n)
     (hSym : Γ ⊢[PRAAx] symmetric G m) (hPos : Γ ⊢[PRAAx] positivePivots G m)
     (hi : Γ ⊢[PRAAx] lt i m) (hnz : Γ ⊢[PRAAx] nonzero (cell v i zero)) :
@@ -414,14 +404,10 @@ theorem quadForm_pos_or_vecZero (G v m : PTm n)
   let G₁ := Syn.shift G
   let v₁ := Syn.shift v
   let m₁ := Syn.shift m
-  let posB : BFm (n + 1) :=
-    BFm.lt (numeratorOf (quadForm G₁ v₁ m₁)).neg (numeratorOf (quadForm G₁ v₁ m₁)).pos
-  let fullB : BFm (n + 1) := .imp (BFm.le (var 0) m₁) (.or (vecZeroB v₁ (var 0)) posB)
   let invFm : Fm PTm (n + 1) :=
     le (var 0) m₁ ⟶ vecZero v₁ (var 0) ⋎ positive (quadForm G₁ v₁ m₁)
-  have hform : formula fullB = invFm := rfl
   have hall : Γ ⊢[PRAAx] .all invFm := by
-    refine induction_of_formula (P := invFm) fullB hform ?_ ?_
+    ipra_binduct_all
     · dsimp only [invFm, G₁, v₁, m₁]
       ipra_ind_simp [subst_le, subst_vecZero, subst_positive, subst_quadForm, subst_inst_shift]
       refine .impI (.orI₁ ?_)
@@ -645,24 +631,17 @@ private theorem pivot_subMat_prefix (M p q : PTm n)
   let p₁ := Syn.shift p
   let q₁ := Syn.shift q
   let M11₁ := subMat M₁ zero zero p₁ p₁
-  let invB : BFm (n + 1) :=
-    .imp (BFm.le (var 0) p₁)
-      (matEqB (subMat (residual M₁ (p₁ + q₁) (var 0)) zero zero p₁ p₁)
-        (residual M11₁ p₁ (var 0)) p₁ p₁)
   let invFm : Fm PTm (n + 1) :=
     le (var 0) p₁ ⟶
       matEq (subMat (residual M₁ (p₁ + q₁) (var 0)) zero zero p₁ p₁)
         (residual M11₁ p₁ (var 0)) p₁ p₁
-  have hform : formula invB = invFm := rfl
-  refine induction_of_formula (P := invFm) invB hform ?_ ?_
-  · dsimp only [invFm, M₁, p₁, q₁, M11₁]
-    ipra_ind_simp [subst_le, subst_matEq, subst_subMat, subst_residual, subst_inst_shift]
+  ipra_binduct_all
+  · ipra_ind_simp [subst_le, subst_matEq, subst_subMat, subst_residual, subst_inst_shift]
     refine .impI ?_
     have h0M := residual_zero (Γ := le zero p :: Γ) M (p + q)
     have h0S := residual_zero (Γ := le zero p :: Γ) (subMat M zero zero p p) p
     exact matEq_congr (congrSubMat h0M.eqSymm) h0S.eqSymm (.eqRefl p) (.eqRefl p) (matEq_refl _ _ _)
-  · dsimp only [invFm, M₁, p₁, q₁, M11₁]
-    ipra_ind_simp [subst_le, subst_matEq, subst_subMat, subst_residual, subst_repl_shift]
+  · ipra_ind_simp [subst_le, subst_matEq, subst_subMat, subst_residual, subst_repl_shift]
     refine .impI ?_
     let t : PTm (n + 1) := var 0
     let Δ := lt t p₁ :: invFm :: Γ.map Fm.shift
@@ -784,20 +763,14 @@ private theorem residual_zero_row_prefix (M p q : PTm n)
   let p₁ := Syn.shift p
   let q₁ := Syn.shift q
   let N₁ := p₁ + q₁
-  let invB : BFm (n + 1) :=
-    .imp (BFm.le (var 0) p₁)
-      (matEqB (subMat (residual M₁ N₁ (var 0)) zero zero (var 0) N₁) (zeroMat (var 0) N₁) (var 0) N₁)
   let invFm : Fm PTm (n + 1) :=
     le (var 0) p₁ ⟶
       matEq (subMat (residual M₁ N₁ (var 0)) zero zero (var 0) N₁) (zeroMat (var 0) N₁) (var 0) N₁
-  have hform : formula invB = invFm := rfl
-  refine induction_of_formula (P := invFm) invB hform ?_ ?_
-  · dsimp only [invFm, M₁, p₁, q₁, N₁]
-    ipra_ind_simp [subst_le, subst_matEq, subst_subMat, subst_residual, subst_zeroMat, subst_inst_shift]
+  ipra_binduct_all
+  · ipra_ind_simp [subst_le, subst_matEq, subst_subMat, subst_residual, subst_zeroMat, subst_inst_shift]
     refine .impI ?_
     exact matEq_zero_rows _ _ _
-  · dsimp only [invFm, M₁, p₁, q₁, N₁]
-    ipra_ind_simp [subst_le, subst_matEq, subst_subMat, subst_residual, subst_zeroMat, subst_repl_shift]
+  · ipra_ind_simp [subst_le, subst_matEq, subst_subMat, subst_residual, subst_zeroMat, subst_repl_shift]
     refine .impI ?_
     let t : PTm (n + 1) := var 0
     let Δ := le (succ t) p₁ :: invFm :: Γ.map Fm.shift
@@ -962,17 +935,12 @@ private theorem residual_telescoping_prefix (M p q t i j : PTm n)
   let i₁ := Syn.shift i
   let j₁ := Syn.shift j
   let N₁ := p₁ + q₁
-  let invB : BFm (n + 1) :=
-    .imp (BFm.le (var 0) p₁)
-      (rationalEqB (add (schurStepSum M₁ N₁ (var 0) i₁ j₁) (cell (residual M₁ N₁ (var 0)) i₁ j₁))
-        (cell M₁ i₁ j₁))
   let invFm : Fm PTm (n + 1) :=
     le (var 0) p₁ ⟶
       rationalEq (add (schurStepSum M₁ N₁ (var 0) i₁ j₁) (cell (residual M₁ N₁ (var 0)) i₁ j₁))
         (cell M₁ i₁ j₁)
-  have hform : formula invB = invFm := rfl
   have hall : Γ ⊢[PRAAx] .all invFm := by
-    refine induction_of_formula (P := invFm) invB hform ?_ ?_
+    ipra_binduct_all
     · dsimp only [invFm, M₁, p₁, q₁, i₁, j₁, N₁]
       ipra_ind_simp [subst_le, subst_rationalEq, RationalArithmetic.subst_add, subst_schurStepSum,
         subst_cell, subst_residual, subst_inst_shift]
@@ -1429,23 +1397,17 @@ private theorem residual_subMat_tail (M p q : PTm n)
   let q₁ := Syn.shift q
   let N₁ := p₁ + q₁
   let S₁ := blockSchur M₁ p₁ q₁
-  let invB : BFm (n + 1) :=
-    .imp (BFm.le (var 0) q₁)
-      (matEqB (subMat (residual M₁ N₁ (p₁ + var 0)) p₁ p₁ q₁ q₁) (residual S₁ q₁ (var 0)) q₁ q₁)
   let invFm : Fm PTm (n + 1) :=
     le (var 0) q₁ ⟶
       matEq (subMat (residual M₁ N₁ (p₁ + var 0)) p₁ p₁ q₁ q₁) (residual S₁ q₁ (var 0)) q₁ q₁
-  have hform : formula invB = invFm := rfl
-  refine induction_of_formula (P := invFm) invB hform ?_ ?_
-  · dsimp only [invFm, M₁, p₁, q₁, N₁, S₁]
-    ipra_ind_simp [subst_le, subst_matEq, subst_subMat, subst_residual, subst_blockSchur, subst_inst_shift]
+  ipra_binduct_all
+  · ipra_ind_simp [subst_le, subst_matEq, subst_subMat, subst_residual, subst_blockSchur, subst_inst_shift]
     refine .impI ?_
     have hBase := subMat_residual_eq_blockSchur (Γ := le zero q :: Γ) M p q hSym.wk hPos1.wk
     have h0R := residual_zero (Γ := le zero q :: Γ) (blockSchur M p q) q
     exact matEq_congr (congrSubMat (residual_congr (.eqRefl _) (.eqRefl _) (add_zero p).eqSymm))
       h0R.eqSymm (.eqRefl q) (.eqRefl q) hBase
-  · dsimp only [invFm, M₁, p₁, q₁, N₁, S₁]
-    ipra_ind_simp [subst_le, subst_matEq, subst_subMat, subst_residual, subst_blockSchur, subst_repl_shift]
+  · ipra_ind_simp [subst_le, subst_matEq, subst_subMat, subst_residual, subst_blockSchur, subst_repl_shift]
     refine .impI ?_
     let s : PTm (n + 1) := var 0
     let Δ := le (succ s) q₁ :: invFm :: Γ.map Fm.shift
@@ -2038,15 +2000,11 @@ theorem positivePivots_metricGram_of_leftInv (G L V m r : PTm n)
   let V₁ := Syn.shift V
   let m₁ := Syn.shift m
   let r₁ := Syn.shift r
-  let invB : BFm (n + 1) :=
-    .imp (BFm.le (var 0) r₁)
-      (positivePivotsB (metricGram G₁ (subMat V₁ zero zero m₁ (var 0)) m₁ (var 0)) (var 0))
   let invFm : Fm PTm (n + 1) :=
     le (var 0) r₁ ⟶
       positivePivots (metricGram G₁ (subMat V₁ zero zero m₁ (var 0)) m₁ (var 0)) (var 0)
-  have hform : formula invB = invFm := rfl
   have hall : Γ ⊢[PRAAx] .all invFm := by
-    refine induction_of_formula (P := invFm) invB hform ?_ ?_
+    ipra_binduct_all
     · dsimp only [invFm, G₁, L₁, V₁, m₁, r₁]
       ipra_ind_simp [subst_le, subst_positivePivots, subst_metricGram, subst_subMat,
         PTm.subst_zero, subst_inst_shift]
@@ -2844,15 +2802,6 @@ def absorbIdxMatch (V W m r₀ idx gain t : PTm n) : Fm PTm n :=
 ipra_subst absorbIdxMatch [subst_cell, subst_matEq, subst_colVec, PTm.subst_zero, PTm.subst_add,
   PTm.subst_succ, Syn.subst_shift, Syn.shift_subst]
 
-private def absorbIdxMatchB {k : ℕ} (V W m r₀ idx gain t : PTm k) : BFm k :=
-  .all gain (.and (.lt (cell (Syn.shift idx) zero (var 0)) (Syn.shift t))
-    (matEqB (colVec (Syn.shift V) (Syn.shift m) (Syn.shift r₀ + var 0))
-      (colVec (Syn.shift W) (Syn.shift m) (cell (Syn.shift idx) zero (var 0)))
-      (Syn.shift m) one))
-
-private theorem formula_absorbIdxMatchB {k : ℕ} (V W m r₀ idx gain t : PTm k) :
-    formula (absorbIdxMatchB V W m r₀ idx gain t) = absorbIdxMatch V W m r₀ idx gain t := rfl
-
 private theorem absorbIdxMatch_congr {V V' W m r₀ idx idx' gain gain' t t' : PTm n}
     (hV : Γ ⊢[PRAAx] V ≐ V') (hidx : Γ ⊢[PRAAx] idx ≐ idx')
     (hgain : Γ ⊢[PRAAx] gain ≐ gain') (ht : Γ ⊢[PRAAx] t ≐ t')
@@ -2898,22 +2847,6 @@ private def absorbInv (G V₀ W m r₀ V r K gain idx t : PTm n) : Fm PTm n :=
 ipra_subst absorbInv [subst_positivePivots, subst_metricGram, subst_subMat, subst_matEq,
   subst_matMul, subst_metricProjector, subst_matAdd, subst_zeroMat, subst_absorbIdxMatch,
   PTm.subst_zero, PTm.subst_add]
-
-private def absorbInvB {k : ℕ} (G V₀ W m r₀ V r K gain idx t : PTm k) : BFm k :=
-  .and (positivePivotsB (metricGram G V m r) r)
-    (.and (positivePivotsB (metricGram G K m gain) gain)
-      (.and (.eq r (r₀ + gain))
-        (.and (matEqB (subMat V zero zero m r₀) V₀ m r₀)
-          (.and (matEqB (matMul (metricProjector G V m r) (subMat W zero zero m t) m m t)
-              (subMat W zero zero m t) m t)
-            (.and (matEqB (metricProjector G V m r)
-                (matAdd (metricProjector G V₀ m r₀) (metricProjector G K m gain) m m) m m)
-              (.and (matEqB (matMul (metricProjector G V₀ m r₀) (metricProjector G K m gain) m m m)
-                  (zeroMat m m) m m)
-                (absorbIdxMatchB V W m r₀ idx gain t)))))))
-
-private theorem formula_absorbInvB {k : ℕ} (G V₀ W m r₀ V r K gain idx t : PTm k) :
-    formula (absorbInvB G V₀ W m r₀ V r K gain idx t) = absorbInv G V₀ W m r₀ V r K gain idx t := rfl
 
 private theorem absorbInv_congr_state {G V₀ W m r₀ V V' r r' K K' gain gain' idx idx' t : PTm n}
     (hV : Γ ⊢[PRAAx] V ≐ V') (hr : Γ ⊢[PRAAx] r ≐ r')
@@ -2977,21 +2910,14 @@ private theorem absorbCols_invariant (G V₀ W m r₀ k : PTm n)
   let m₁ := Syn.shift m
   let r₀₁ := Syn.shift r₀
   let k₁ := Syn.shift k
-  let invB : BFm (n + 1) :=
-    .imp (.le (var 0) k₁)
-      (absorbInvB G₁ V₀₁ W₁ m₁ r₀₁
-        (absorbBasis G₁ V₀₁ W₁ m₁ r₀₁ (var 0)) (absorbRank G₁ V₀₁ W₁ m₁ r₀₁ (var 0))
-        (kernelCompBasis G₁ V₀₁ W₁ m₁ r₀₁ (var 0)) (absorbGain G₁ V₀₁ W₁ m₁ r₀₁ (var 0))
-        (absorbIdx G₁ V₀₁ W₁ m₁ r₀₁ (var 0)) (var 0))
   let invFm : Fm PTm (n + 1) :=
     le (var 0) k₁ ⟶
       absorbInv G₁ V₀₁ W₁ m₁ r₀₁
         (absorbBasis G₁ V₀₁ W₁ m₁ r₀₁ (var 0)) (absorbRank G₁ V₀₁ W₁ m₁ r₀₁ (var 0))
         (kernelCompBasis G₁ V₀₁ W₁ m₁ r₀₁ (var 0)) (absorbGain G₁ V₀₁ W₁ m₁ r₀₁ (var 0))
         (absorbIdx G₁ V₀₁ W₁ m₁ r₀₁ (var 0)) (var 0)
-  have hform : formula invB = invFm := rfl
   have hall : Γ ⊢[PRAAx] .all invFm := by
-    refine induction_of_formula (P := invFm) invB hform ?_ ?_
+    ipra_binduct_all
     · dsimp only [invFm, G₁, V₀₁, W₁, m₁, r₀₁, k₁]
       ipra_ind_simp [subst_le, subst_absorbInv, subst_absorbBasis, subst_absorbRank,
         subst_kernelCompBasis, subst_absorbGain, subst_absorbIdx, subst_inst_shift]

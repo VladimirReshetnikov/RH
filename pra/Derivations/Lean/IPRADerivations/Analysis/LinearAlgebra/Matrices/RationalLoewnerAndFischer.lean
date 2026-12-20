@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.BoundedInduction
 import IPRADerivations.Core.Chain
 import IPRADerivations.Core.OffsetOrder
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPositiveDefiniteEquivalence
@@ -41,8 +42,6 @@ open_ipra
 open RationalRepresentationOrder (scalar_one_positive nonneg_num_of_rationalLE_zero)
 open LeanProofs.IPRA.Order (zero_lt_one)
 open LeanProofs.IPRA (one inst2 subst_inst2 subst_repl_shift)
-open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
-open LeanProofs.IPRA.Foundations.BoundedSyntaxInduction (induction_of_formula)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalRowIndependence (transpose subst_transpose)
 open RationalArgmin
@@ -87,10 +86,10 @@ open RationalMatrixTraceAndProjectors
   (matSub subst_matSub matSub_congr_matEq matSub_self matAdd_sub_cancel metricGram subst_metricGram
    metricGram_symmetric)
 open RationalOrthogonalBasis
-  (rationalEqB positiveB positivePivotsB subst_vecZero positivePivots_zero positivePivots_congr
-   positivePivots_congr_matEq positivePivots_one_iff positivePivots_bordered_mp positivePivots_bordered_mpr
-   positive_congr positive_nonneg positive_of_rationalEq positive_of_le_pos positive_left_of_mul_pos
-   subMat_residual_eq_blockSchur subMat_hcat_left subMat_hcat_right subMat_full symmetric_congr_matEq)
+  (positivePivots_zero positivePivots_congr positivePivots_congr_matEq positivePivots_one_iff
+   positivePivots_bordered_mp positivePivots_bordered_mpr positive_congr positive_nonneg
+   positive_of_rationalEq positive_of_le_pos positive_left_of_mul_pos subMat_residual_eq_blockSchur
+   subMat_hcat_left subMat_hcat_right subMat_full symmetric_congr_matEq)
 open RationalPositiveDefiniteEquivalence
   (quadForm_zeroMat posSemiDef_congr_matEq posSemiDef_metricGram posSemiDef posDef loewnerLe
    subst_posSemiDef subst_posDef subst_loewnerLe posSemiDef_at posDef_at loewnerLe_at quadForm_congr_dim
@@ -147,12 +146,6 @@ private theorem loewnerLe_shift {A B m : PTm n} (h : Γ ⊢[PRAAx] loewnerLe A B
     (Γ.map Fm.shift) ⊢[PRAAx] loewnerLe (Syn.shift A) (Syn.shift B) (Syn.shift m) := by
   simpa only [Fm.shift, Syn.shift, subst_loewnerLe] using h.shift
 
-private def rationalLEB {k : ℕ} (a b : PTm k) : BFm k :=
-  BFm.le (RationalArgmin.left a b) (RationalArgmin.left b a)
-
-private theorem formula_rationalLEB {k : ℕ} (a b : PTm k) :
-    formula (rationalLEB a b) = rationalLE a b := rfl
-
 private theorem matEq_subMat_zero_nested (M m k : PTm n) (hkm : Γ ⊢[PRAAx] le k m) :
     Γ ⊢[PRAAx] matEq (subMat (subMat M zero zero m m) zero zero k k) (subMat M zero zero k k) k k := by
   have hk := le_congr (zero_add k).eqSymm (.eqRefl _) hkm
@@ -206,11 +199,9 @@ theorem positive_right_of_mul_pos {a b : PTm n}
 theorem positive_power (a k : PTm n) (ha : Γ ⊢[PRAAx] positive a) :
     Γ ⊢[PRAAx] positive (power a k) := by
   let a₁ := Syn.shift a
-  let invB : BFm (n + 1) := positiveB (power a₁ (var 0))
   let invFm : Fm PTm (n + 1) := positive (power a₁ (var 0))
-  have hform : formula invB = invFm := rfl
   have hAll : Γ ⊢[PRAAx] .all invFm := by
-    refine induction_of_formula (P := invFm) invB hform ?_ ?_
+    ipra_binduct_all
     · dsimp only [invFm, a₁]
       simp only [subst_positive, subst_power, Syn.subst_var, Syn.inst_zero, subst_inst_shift]
       exact positive_congr (power_zero a).eqSymm (scalar_one_positive (Γ := Γ))
@@ -275,13 +266,10 @@ theorem positive_determinant_of_positivePivots (H m : PTm n)
     (hSym : Γ ⊢[PRAAx] symmetric H m) (hPos : Γ ⊢[PRAAx] positivePivots H m) :
     Γ ⊢[PRAAx] positive (determinant H m) := by
   let H₁ := Syn.shift H; let m₁ := Syn.shift m
-  let invB : BFm (n + 1) :=
-    .imp (BFm.le (var 0) m₁) (positiveB (determinant (subMat H₁ zero zero (var 0) (var 0)) (var 0)))
   let invFm : Fm PTm (n + 1) :=
     le (var 0) m₁ ⟶ positive (determinant (subMat H₁ zero zero (var 0) (var 0)) (var 0))
-  have hform : formula invB = invFm := rfl
   have hAll : Γ ⊢[PRAAx] .all invFm := by
-    refine induction_of_formula (P := invFm) invB hform ?_ ?_
+    ipra_binduct_all
     · dsimp only [invFm, H₁, m₁]
       simp only [Fm.subst_imp, subst_le, subst_positive, subst_determinant, subst_subMat,
         subst_zero', Syn.subst_var, Syn.inst_zero, subst_inst_shift]
@@ -360,13 +348,10 @@ theorem positivePivots_of_leadingPrincipalMinorsPos (H m : PTm n)
     (hSym : Γ ⊢[PRAAx] symmetric H m) (hLPM : Γ ⊢[PRAAx] leadingPrincipalMinorsPos H m) :
     Γ ⊢[PRAAx] positivePivots H m := by
   let H₁ := Syn.shift H; let m₁ := Syn.shift m
-  let invB : BFm (n + 1) :=
-    .imp (BFm.le (var 0) m₁) (positivePivotsB (subMat H₁ zero zero (var 0) (var 0)) (var 0))
   let invFm : Fm PTm (n + 1) :=
     le (var 0) m₁ ⟶ positivePivots (subMat H₁ zero zero (var 0) (var 0)) (var 0)
-  have hform : formula invB = invFm := rfl
   have hAll : Γ ⊢[PRAAx] .all invFm := by
-    refine induction_of_formula (P := invFm) invB hform ?_ ?_
+    ipra_binduct_all
     · dsimp only [invFm, H₁, m₁]
       simp only [Fm.subst_imp, subst_le, subst_positivePivots, subst_subMat,
         subst_zero', Syn.subst_var, Syn.inst_zero, subst_inst_shift]
@@ -756,17 +741,12 @@ theorem loewnerLe_determinant_le (A B m : PTm n)
     (hApos : Γ ⊢[PRAAx] positivePivots A m) (hLe : Γ ⊢[PRAAx] loewnerLe A B m) :
     Γ ⊢[PRAAx] rationalLE (determinant A m) (determinant B m) := by
   let A₁ := Syn.shift A; let B₁ := Syn.shift B; let m₁ := Syn.shift m
-  let invB : BFm (n + 1) :=
-    .imp (BFm.le (var 0) m₁)
-      (rationalLEB (determinant (subMat A₁ zero zero (var 0) (var 0)) (var 0))
-        (determinant (subMat B₁ zero zero (var 0) (var 0)) (var 0)))
   let invFm : Fm PTm (n + 1) :=
     le (var 0) m₁ ⟶
       rationalLE (determinant (subMat A₁ zero zero (var 0) (var 0)) (var 0))
         (determinant (subMat B₁ zero zero (var 0) (var 0)) (var 0))
-  have hform : formula invB = invFm := rfl
   have hAll : Γ ⊢[PRAAx] .all invFm := by
-    refine induction_of_formula (P := invFm) invB hform ?_ ?_
+    ipra_binduct_all
     · dsimp only [invFm, A₁, B₁, m₁]
       simp only [Fm.subst_imp, subst_le, subst_rationalLE, subst_determinant,
         subst_subMat, subst_zero', Syn.subst_var, Syn.inst_zero, subst_inst_shift]
@@ -1385,19 +1365,13 @@ theorem block_hadamard_inequality (M v h : PTm n)
     (hPos : Γ ⊢[PRAAx] positivePivots M (v * h)) :
     Γ ⊢[PRAAx] rationalLE (determinant M (v * h)) (diagBlockDetProd M v h) := by
   let M₁ := Syn.shift M; let v₁ := Syn.shift v; let h₁ := Syn.shift h
-  let invB : BFm (n + 1) :=
-    .imp (BFm.le (var 0) v₁)
-      (rationalLEB
-        (determinant (subMat M₁ zero zero ((var 0) * h₁) ((var 0) * h₁)) ((var 0) * h₁))
-        (diagBlockDetProd M₁ (var 0) h₁))
   let invFm : Fm PTm (n + 1) :=
     le (var 0) v₁ ⟶
       rationalLE
         (determinant (subMat M₁ zero zero ((var 0) * h₁) ((var 0) * h₁)) ((var 0) * h₁))
         (diagBlockDetProd M₁ (var 0) h₁)
-  have hform : formula invB = invFm := rfl
   have hAll : Γ ⊢[PRAAx] .all invFm := by
-    refine induction_of_formula (P := invFm) invB hform ?_ ?_
+    ipra_binduct_all
     · dsimp only [invFm, M₁, v₁, h₁]
       simp only [Fm.subst_imp, subst_le, subst_rationalLE, subst_determinant,
         subst_subMat, subst_diagBlockDetProd, PTm.subst_mul, subst_zero', Syn.subst_var,
@@ -1477,11 +1451,9 @@ private theorem traceForm_diagBlockDetProd (T G v h : PTm n) :
   let T₁ := Syn.shift T; let G₁ := Syn.shift G; let v₁ := Syn.shift v; let h₁ := Syn.shift h
   let lhs := diagBlockDetProd (traceForm T₁ G₁ v₁ h₁) (var 0) h₁
   let rhs := multiply (power (determinant T₁ h₁) (var 0)) (diagBlockDetProd G₁ (var 0) h₁)
-  let invB : BFm (n + 1) := .imp (BFm.le (var 0) v₁) (rationalEqB lhs rhs)
   let invFm : Fm PTm (n + 1) := le (var 0) v₁ ⟶ rationalEq lhs rhs
-  have hform : formula invB = invFm := rfl
   have hAll : Γ ⊢[PRAAx] .all invFm := by
-    refine induction_of_formula (P := invFm) invB hform ?_ ?_
+    ipra_binduct_all
     · dsimp only [invFm, lhs, rhs, T₁, G₁, v₁, h₁]
       simp only [Fm.subst_imp, subst_le, subst_rationalEq,
         subst_multiply, subst_power, subst_determinant, subst_diagBlockDetProd, subst_traceForm,

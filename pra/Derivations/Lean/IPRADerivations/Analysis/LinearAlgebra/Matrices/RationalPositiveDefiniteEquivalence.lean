@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.BoundedInduction
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalBorderMetric
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixProducts
 import IPRADerivations.Core.Chain
@@ -19,7 +20,7 @@ General rational linear algebra module (outside `GRH/`):
    `quadForm_vcat_zero_bot`, `quadForm_vcat_zero_top`, `quadForm_schur_split`
    (`vᵀ M v = (x + K y)ᵀ M₁₁ (x + K y) + yᵀ (blockSchur M p q) y`), and `quadForm_schurLift`.
 3. **Section 3 (Equivalence `posDef H m ↔ positivePivots H m`)**:
-   proves `positivePivots_of_posDef` by bounded Schur-complement induction (`induction_of_formula`),
+   proves `positivePivots_of_posDef` by bounded Schur-complement induction (`ipra_binduct_all`),
    resolving the note in `rh_global.tex` (`sec:rh-global`, line 335), together with
    `posDef_of_positivePivots`, `posDef_iff_positivePivots`, `posSemiDef_of_positivePivots`, and
    `posSemiDef_of_posDef`.
@@ -46,8 +47,6 @@ open_ipra
 open RationalRepresentationOrder (scalar_one_positive scalar_one_nonzero positive_natCode_of_pos)
 open LeanProofs.IPRA.Order (zero_lt_one)
 open LeanProofs.IPRA (one subst_repl_shift)
-open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
-open LeanProofs.IPRA.Foundations.BoundedSyntaxInduction (induction_of_formula)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalRowIndependence (transpose transpose_lookup subst_transpose)
@@ -102,7 +101,7 @@ open RationalMatrixTraceAndProjectors
   (matSub subst_matSub matSub_congr_matEq transpose_matAdd transpose_matNeg transpose_matSub metricGram
    subst_metricGram metricGram_symmetric)
 open RationalOrthogonalBasis
-  (positivePivotsB vecZero subst_vecZero positivePivots_zero positivePivots_congr positivePivots_congr_matEq
+  (vecZero subst_vecZero positivePivots_zero positivePivots_congr positivePivots_congr_matEq
    positivePivots_one_iff positivePivots_bordered_mp positive_of_rationalEq positive_of_le_pos
    positive_congr quadForm_pos_or_vecZero subMat_full matEq_gramMatrix_metricGram
    positivePivots_gramMatrix_of_nonzero_det)
@@ -837,13 +836,10 @@ theorem positivePivots_of_posDef (H m : PTm n)
     Γ ⊢[PRAAx] positivePivots H m := by
   let H₁ := Syn.shift H
   let m₁ := Syn.shift m
-  let invB : BFm (n + 1) :=
-    .imp (BFm.le (var 0) m₁) (positivePivotsB (subMat H₁ zero zero (var 0) (var 0)) (var 0))
   let invFm : Fm PTm (n + 1) :=
     le (var 0) m₁ ⟶ positivePivots (subMat H₁ zero zero (var 0) (var 0)) (var 0)
-  have hform : formula invB = invFm := rfl
   have hall : Γ ⊢[PRAAx] .all invFm := by
-    refine induction_of_formula (P := invFm) invB hform ?_ ?_
+    ipra_binduct_all
     · dsimp only [invFm, H₁, m₁]
       simp only [Fm.subst_imp, subst_le, subst_positivePivots, subst_subMat, PTm.subst_zero,
         Syn.subst_var, Syn.inst_zero, subst_inst_shift]
@@ -1144,13 +1140,10 @@ theorem positivePivots_of_isDiagMat (D m : PTm n)
       positive (cell (Syn.shift D) (var 0) (var 0)))) :
     Γ ⊢[PRAAx] positivePivots D m := by
   let D₁ := Syn.shift D; let m₁ := Syn.shift m
-  let invB : BFm (n + 1) :=
-    .imp (BFm.le (var 0) m₁) (positivePivotsB (subMat D₁ zero zero (var 0) (var 0)) (var 0))
   let invFm : Fm PTm (n + 1) :=
     le (var 0) m₁ ⟶ positivePivots (subMat D₁ zero zero (var 0) (var 0)) (var 0)
-  have hform : formula invB = invFm := rfl
   have hall : Γ ⊢[PRAAx] .all invFm := by
-    refine induction_of_formula (P := invFm) invB hform ?_ ?_
+    ipra_binduct_all
     · dsimp only [invFm, D₁, m₁]
       simp only [Fm.subst_imp, subst_le, subst_positivePivots, subst_subMat, PTm.subst_zero,
         Syn.subst_var, Syn.inst_zero, subst_inst_shift]
