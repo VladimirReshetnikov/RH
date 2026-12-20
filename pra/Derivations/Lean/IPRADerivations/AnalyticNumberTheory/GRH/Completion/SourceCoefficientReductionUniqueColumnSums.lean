@@ -3,6 +3,8 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientRedu
 import IPRADerivations.Core.OrderTactics
 import IPRADerivations.Core.EvalTactics
 import IPRADerivations.Core.InductTactics
+import IPRADerivations.Core.PairedData
+import IPRADerivations.Core.SumTactics
 
 /-!
 # Sums over the columns that an interlacing word shortens
@@ -46,7 +48,7 @@ open SourceCoefficientReductionDiffer (removed_zero_or_one)
 open SourceCoefficientReductionPivotBranchOrder (digits_capped_of_interlacing digits_capped_at)
 open TerminalBorderingColumns
   (columnCount heightBound heightAt colourAt activeColour exponentDigit heightHit heightCount height_count_zero
-    height_count_succ removed shorterHeight shorter_height_balance input_column_count input_height_at
+    height_count_succ height_hit_body_at removed shorterHeight shorter_height_balance input_column_count input_height_at
     input_colour_at input_active_colour input_height_bound)
 open TerminalInterlacingWords (interlacingFormula wordBound)
 open TerminalSourceFamilyRowBounds (tableRowHeight table_child_height)
@@ -187,13 +189,12 @@ private theorem increment_sum (p w J y : PTm n) (bound : Γ ⊢[PRAAx] lt w (wor
 
 private theorem capped_sum_succ (p w J y : PTm n) (bound : Γ ⊢[PRAAx] lt w (wordBound p)) :
     Γ ⊢[PRAAx] cappedSum G p w y (succ J) ≐ cappedSum G p w y J + shortened G p w y J := by
-  refine Prf.eqTrans ?_ ((sum_add (cappedBody G) (incrementBody G) (heightBound p) (data p w J y)).eqTrans
-    (congrAdd (.eqRefl _) (increment_sum G p w J y bound)))
-  unfold cappedSum
-  ipra_sum_congr [hI]
-  rw [inst2_addBody]
-  exact (capped_at G _ _ _ _ (var 0)).eqTrans ((capped_succ G _ _ _ _ (var 0)).eqTrans
-    (congrAdd (capped_at G _ _ _ _ (var 0)).eqSymm (increment_at G _ _ _ _ (var 0)).eqSymm))
+  refine Prf.eqTrans ?_ (congrAdd (.eqRefl _) (increment_sum G p w J y bound))
+  unfold cappedSum incrementSum
+  refine PairedSum.sum_add_of ?_
+  ipra_enter [_hI]
+  ipra_rw [capped_at G, capped_at G, increment_at G]
+  exact capped_succ G _ _ _ _ (var 0)
 
 private theorem capped_sum_zero (p w y : PTm n) : Γ ⊢[PRAAx] cappedSum G p w y zero ≐ zero := by
   unfold cappedSum
@@ -285,14 +286,10 @@ theorem height_step (h k : PTm n) :
 /-- `sg ((h + 1) - k) = sg (h - k) + [h = k]`. -/
 theorem restored_step (h k : PTm n) :
     Γ ⊢[PRAAx] sg (monus (succ h) k) ≐ sg (monus h k) + eqb h k := by
-  ipra_cases lt_or_le h k as [hk, hle]
-  · ipra_rw! [(Common.congrSg hk).eqTrans sg_zero,
-      (Common.congrSg (le_of_lt hk)).eqTrans sg_zero, eqb_of_ne (Common.ne_of_lt hk)]
-  · ipra_rw [Common.sg_of_one_le (Common.one_le_monus_of_lt k (succ h) (Order.lt_succ_of_le hle))]
-    ipra_cases lt_or_eq_of_le hle as [hlt, heq]
-    · ipra_rw! [Common.sg_of_one_le (Common.one_le_monus_of_lt _ _ hlt),
-        eqb_of_ne (Order.ne_symm (Common.ne_of_lt hlt))]
-    · ipra_rw! [monus_eq_zero_of_eq heq, sg_zero, eqb_of_eq heq.eqSymm]
+  refine (height_step (succ h) k).eqTrans (Prf.eqTrans ?_ (add_comm _ _))
+  refine congrAdd ?_ (Common.congrSg (succ_monus_succ h k))
+  unfold eqb
+  exact congrMonus (.eqRefl _) (congrAdd (succ_monus_succ _ _) (succ_monus_succ _ _))
 
 /-! ## The weight and the number of columns of one height -/
 
@@ -307,29 +304,15 @@ private theorem count_term (j : PTm n) :
     (congrAdd (congrMul (Common.congrEqb (input_colour_at _ _ _ _ _ _) (input_active_colour _ _ _ _ _))
       (Common.congrEqb (input_height_at _ _ _ _ _ _) (.eqRefl _))).eqSymm (.eqRefl _)))
 
-private theorem count_next (J : PTm n)
-    (ih : Γ ⊢[PRAAx] ap2 (sumF weightBody) J (weightData S c (entry (rowColours S) r) k) ≐
-      heightCount (profile S r c) (succ k) J +
-        ap2 (sumF weightBody) J (weightData S c (entry (rowColours S) r) (succ k))) :
-    Γ ⊢[PRAAx] ap2 (sumF weightBody) (succ J) (weightData S c (entry (rowColours S) r) k) ≐
-      heightCount (profile S r c) (succ k) (succ J) +
-        ap2 (sumF weightBody) (succ J) (weightData S c (entry (rowColours S) r) (succ k)) := by
-  have s1 := (sum_succ' (Γ := Γ) weightBody J (weightData S c (entry (rowColours S) r) k)).eqTrans
-    (congrAdd (.eqRefl _) (weight_body_at _ _ _ _ J))
-  have s2 := (sum_succ' (Γ := Γ) weightBody J (weightData S c (entry (rowColours S) r) (succ k))).eqTrans
-    (congrAdd (.eqRefl _) (weight_body_at _ _ _ _ J))
-  have s3 := height_count_succ (Γ := Γ) (profile S r c) (succ k) J
-  have term := count_term (Γ := Γ) S r c k J
-  ipra_lc natEq s1 - natEq s2 - natEq s3 + natEq term + natEq ih
-
 private theorem count_prefix (J : PTm n) :
     Γ ⊢[PRAAx] ap2 (sumF weightBody) J (weightData S c (entry (rowColours S) r) k) ≐
       heightCount (profile S r c) (succ k) J +
         ap2 (sumF weightBody) J (weightData S c (entry (rowColours S) r) (succ k)) := by
-  ipra_induct J
-  · exact (sum_zero _ _).eqTrans ((congrAdd (height_count_zero _ _) (sum_zero _ _)).eqTrans (add_zero zero)).eqSymm
-  · ipra_step [ih]
-    exact count_next _ _ _ _ (var 0) ih
+  unfold heightCount
+  refine PairedSum.sum_add_of ?_
+  ipra_enter [_hj]
+  ipra_rw [weight_body_at, height_hit_body_at, weight_body_at]
+  exact count_term _ _ _ _ (var 0)
 
 /-- The weight of the colour of the row `r` at `k` is the number of columns of that colour and the height `k + 1`
 plus the weight at `k + 1`. -/
@@ -373,33 +356,14 @@ private theorem child_term (j : PTm n) (hj : Γ ⊢[PRAAx] lt j (columns S)) :
     ipra_rw [same, restored_step _ k, table_child_height S r c w j hj, bit, colour]
     ipra_ring
 
-private theorem child_next (J : PTm n) (hJ : Γ ⊢[PRAAx] lt J (columns S))
-    (ih : Γ ⊢[PRAAx] ap2 (sumF weightBody) J (weightData S c τ k) ≐
-      ap2 (sumF weightBody) J (weightData S (childAddress (profile S r c) w) τ k) +
-        eqb (entry (rowColours S) r) τ * shortenedSum equalBody (profile S r c) w k J) :
-    Γ ⊢[PRAAx] ap2 (sumF weightBody) (succ J) (weightData S c τ k) ≐
-      ap2 (sumF weightBody) (succ J) (weightData S (childAddress (profile S r c) w) τ k) +
-        eqb (entry (rowColours S) r) τ * shortenedSum equalBody (profile S r c) w k (succ J) := by
-  have s1 := (sum_succ' (Γ := Γ) weightBody J (weightData S c τ k)).eqTrans
-    (congrAdd (.eqRefl _) (weight_body_at _ _ _ _ J))
-  have s2 := (sum_succ' (Γ := Γ) weightBody J (weightData S (childAddress (profile S r c) w) τ k)).eqTrans
-    (congrAdd (.eqRefl _) (weight_body_at _ _ _ _ J))
-  have s3 : Γ ⊢[PRAAx] shortenedSum equalBody (profile S r c) w k (succ J) ≐
-      shortenedSum equalBody (profile S r c) w k J + shortened equalBody (profile S r c) w k J :=
-    (sum_succ' (shortenedBody equalBody) J _).eqTrans (congrAdd (.eqRefl _) (shortened_at equalBody _ _ _ J))
-  have s4 := congrMul (Prf.eqRefl (Ax := PRAAx) (Γ := Γ) (eqb (entry (rowColours S) r) τ)) s3
-  have term := child_term S r c w τ k J hJ
-  ipra_lc natEq s1 - natEq s2 - natEq s4 + natEq term + natEq ih
-
 private theorem child_prefix (J : PTm n) (hJ : Γ ⊢[PRAAx] le J (columns S)) :
     Γ ⊢[PRAAx] ap2 (sumF weightBody) J (weightData S c τ k) ≐
       ap2 (sumF weightBody) J (weightData S (childAddress (profile S r c) w) τ k) +
         eqb (entry (rowColours S) r) τ * shortenedSum equalBody (profile S r c) w k J := by
-  ipra_induct_upto J
-  · exact (sum_zero _ _).eqTrans ((congrAdd (sum_zero _ _) ((congrMul (.eqRefl _) (sum_zero _ _)).eqTrans
-      (mul_zero _))).eqTrans (add_zero zero)).eqSymm
-  · ipra_step [ih, hlt] with [hJ]
-    exact child_next _ _ _ _ _ _ (var 0) (lt_of_lt_of_le hlt hJ) ih
+  unfold shortenedSum
+  ipra_sum_lin on J [hj] with [hJ]
+  ipra_rw [weight_body_at, weight_body_at, shortened_at equalBody]
+  exact child_term _ _ _ _ _ _ (var 0) (lt_of_lt_of_le hj hJ)
 
 private theorem select_digit (hk : Γ ⊢[PRAAx] lt k (heightBound (profile S r c))) :
     Γ ⊢[PRAAx] digitSum equalBody (profile S r c) w k ≐ exponentDigit (profile S r c) w k := by

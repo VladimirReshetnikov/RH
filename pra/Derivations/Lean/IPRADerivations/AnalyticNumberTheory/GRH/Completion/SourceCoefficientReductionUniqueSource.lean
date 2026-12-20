@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionUniqueClass
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionUniqueMonomial
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionUniqueWeightReduction
+import IPRADerivations.Core.SumTactics
 
 /-!
 # The marking search succeeds on every valid source input
@@ -41,7 +42,7 @@ open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qzero_canonical
 open LeanProofs.IPRA.Analysis.GaussianRationalLowCoefficientConvolution (exponentCoefficient)
 open LeanProofs.IPRA.Analysis.GaussianTranslatedNonconstant (recode recode_congr recode_eq)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open LeanProofs.IPRA.Signum (sg sg_zero)
 open SourceCoefficientReductionCertificate (increasingTable)
@@ -67,7 +68,7 @@ open TerminalFillingDiagramGrid (markedRowsValid)
 open TerminalFillingDiagramRows (diagramPolynomials increasingFillings)
 open TerminalFillingPolynomialProduct (fillingPolynomial fillingHorizon)
 open TerminalFillingPolynomialRows (coefficientTable coefficient_table_at)
-open TerminalFillingProductAction (height retainedFillingCount)
+open TerminalFillingProductAction (height subst_height retainedFillingCount)
 open TerminalSourceFamilyRowBounds (subst_familyAt tableRowHeight)
 open TerminalSourceFamilyTable (profile familyAt rowColours columnColours columns horizon)
 open TerminalSourceRawBranchLayout (tableDiagramShape table_diagram_shape_at)
@@ -113,23 +114,15 @@ private theorem cell_pair_le (D κs τ k j : PTm n) :
   le_congr (mul_add _ _ _) (one_mul _)
     (Common.mul_le_mul (Common.eqb_le_one (entry κs j) τ) (sign_pair_le (height (entry D j)) k))
 
-private theorem pair_next (D κs τ k J : PTm n)
-    (ih : Γ ⊢[PRAAx] le (cellWeight D κs τ k J + cellWeight D κs τ (succ k) J) (diagramDegree D J)) :
-    Γ ⊢[PRAAx] le (cellWeight D κs τ k (succ J) + cellWeight D κs τ (succ k) (succ J)) (diagramDegree D (succ J)) := by
-  have s (i : PTm n) : Γ ⊢[PRAAx] cellWeight D κs τ i (succ J) ≐ cellWeight D κs τ i J + cellTerm D κs τ i J :=
-    (sum_succ' cellBody J _).eqTrans (congrAdd (.eqRefl _) (cell_body_at D κs τ i J))
-  have degreeSucc : Γ ⊢[PRAAx] diagramDegree D (succ J) ≐ diagramDegree D J + height (entry D J) := by
-    simpa [diagramDegree, originalHeightBody, inst2] using sum_succ' (Γ := Γ) originalHeightBody J D
-  exact le_congr (Prf.eqTrans (by ipra_ring) (congrAdd (s k) (s (succ k))).eqSymm) degreeSucc.eqSymm
-    (Common.add_le_add ih (cell_pair_le D κs τ k J))
-
 /-- The weights of one colour at `k` and at `k + 1` add up to at most the total height of the diagram. -/
 theorem weight_pair_le (D κs τ k J : PTm n) :
     Γ ⊢[PRAAx] le (cellWeight D κs τ k J + cellWeight D κs τ (succ k) J) (diagramDegree D J) := by
-  ipra_induct J
-  · exact le_congr ((congrAdd (sum_zero _ _) (sum_zero _ _)).eqTrans (add_zero zero)).eqSymm (.eqRefl _) (zero_le _)
-  · ipra_step [ih]
-    exact pair_next _ _ _ _ (var 0) ih
+  unfold cellWeight diagramDegree
+  ipra_sum_lin on J [_hj]
+  ipra_rw [cell_body_at, cell_body_at]
+  simp only [originalHeightBody, inst2, subst_height, subst_entry, Syn.subst_var,
+    Matrix.cons_val_zero, Matrix.cons_val_one]
+  exact cell_pair_le _ _ _ _ (var 0)
 
 /-- The diagram radix is above the sum of two weights of one colour at `k` and `k + 1` plus one. -/
 theorem diagram_room (D U S r c : PTm n) (shape : Γ ⊢[PRAAx] tableDiagramShape D U (profile S r c)) :
