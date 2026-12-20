@@ -1,12 +1,12 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.FootJoinAgreement
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.FootJoinBuffer
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.VerticalAgreementTurn
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderLaplaceCoefficientBufferEquality
+import IPRADerivations.Analysis.Exponential.FiniteSeries.GaussianLaplaceCoefficientBufferEquality
 
 /-!
 # Lowering the degree of a quadrature polynomial: the truncation, and its tail on the inner disk
 
-Notation of `PrimeRemainderLaplaceCoefficientBuffer` and `AnchorGermTruncation`:
+Notation of `GaussianLaplaceCoefficientBuffer` and `AnchorGermTruncation`:
 `buffer w a d N x` is the list of the moments `c_j = Σ_{i<N} w_i·a_i^j/j!`, `j ≤ d`, of a
 quadrature (the Taylor polynomial of degree `d` of `ζ ↦ Σ_i w_i·e^{ζ·a_i}`);
 `truncatedTable P D d` keeps the coefficients of the degrees `0, …, d` of a table of degree `D`;
@@ -46,7 +46,7 @@ open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit subst_unit)
 open GaussianDominantPairAlgebra (subst_radiusPoint)
 open GaussianRationalMetric (subst_bounded)
-open PrimeRemainderLaplaceCoefficientBuffer (buffer buffer_length)
+open GaussianLaplaceCoefficientBuffer (buffer buffer_length)
 open FinitePolePilotChain (diskCap)
 open FinitePolePilotDisk (innerAgreement)
 open AnchorGermTruncation (truncatedTable subst_truncatedTable truncationClose

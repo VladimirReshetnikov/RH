@@ -57,10 +57,10 @@ open FinitePolePilotBox (phaseBody phaseBounds)
 open FinitePolePilotChain (diskCap)
 open FinitePolePilotDisk (innerAgreement)
 open FinitePolePilotIteration (obsCode obs_correct rows_window_congr stageObservation stage_step)
-open FinitePolePilotTransfer (coefficientRows disk_of_coefficients)
+open FinitePolePilotTransfer (disk_of_coefficients)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid argumentBody nearRows sourceReady weightBody)
 open PrimeRemainderLaplaceCauchyDiskCaps (canonicalCoefficients)
-open PrimeRemainderLaplaceCoefficientBuffer (buffer)
+open GaussianLaplaceCoefficientBuffer (buffer)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.AnchorGermTruncation
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderLaplaceCoefficientBufferEquality
+import IPRADerivations.Analysis.Exponential.FiniteSeries.GaussianLaplaceCoefficientBufferEquality
 
 /-! The moment at each exponent is independent of the requested degree.
 These table identities also apply before a turn to the vertical chart. -/
@@ -18,9 +18,9 @@ open GaussianRationalFiniteSum (sum_canonical)
 open GaussianRationalFubini (column)
 open GaussianRationalHorner (canonical_congr)
 open GaussianFiniteLaplaceMoments (matrix)
-open PrimeRemainderLaplaceCoefficientBuffer (data subst_data coefficientBody buffer subst_buffer
+open GaussianLaplaceCoefficientBuffer (data subst_data coefficientBody buffer subst_buffer
   buffer_length)
-open PrimeRemainderLaplaceCoefficientBufferEquality (body_at)
+open GaussianLaplaceCoefficientBufferEquality (body_at)
 open AnchorGermTruncation (truncatedTable)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

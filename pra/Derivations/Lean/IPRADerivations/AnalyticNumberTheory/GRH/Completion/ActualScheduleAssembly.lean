@@ -87,7 +87,7 @@ open FinitePolePilotIteration (stageObservation)
 open FinitePolePilotTransfer (chartOverlap)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid argumentBody nearRows sourceReady weightBody)
 open PrimeRemainderLaplaceCauchyDiskCaps (canonicalCoefficients)
-open PrimeRemainderLaplaceCoefficientBuffer (buffer)
+open GaussianLaplaceCoefficientBuffer (buffer)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

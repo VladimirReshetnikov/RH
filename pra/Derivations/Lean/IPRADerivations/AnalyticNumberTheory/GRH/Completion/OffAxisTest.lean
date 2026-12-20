@@ -88,7 +88,7 @@ open FinitePolePilotBox (phaseBody phaseBounds phase_at bound_against_witness wi
 open FinitePolePilotChain (diskCap disk_cap_at)
 open FinitePolePilotDisk (innerAgreement)
 open PrimeRemainderLaplaceCauchyDiskCaps (canonicalCoefficients)
-open PrimeRemainderLaplaceCoefficientBuffer (buffer)
+open GaussianLaplaceCoefficientBuffer (buffer)
 open GaussianFiniteLaplaceMoments (shiftedBody shiftedPrefix shifted_entry)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

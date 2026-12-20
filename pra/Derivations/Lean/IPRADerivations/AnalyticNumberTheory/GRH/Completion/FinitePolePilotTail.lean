@@ -1,13 +1,13 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.FinitePolePilotNode
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderPositiveLaplaceDiskReadback
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderLaplaceCoefficientBuffer
+import IPRADerivations.Analysis.Exponential.FiniteSeries.GaussianLaplaceDiskReadback
+import IPRADerivations.Analysis.Exponential.FiniteSeries.GaussianLaplaceCoefficientBuffer
 
 /-!
 # The tail of a positive Laplace quadrature between two cutoffs, on the inner disk
 
 For weight and argument programs of a positive finite Laplace quadrature, let `F_N` be the
 Taylor polynomial of degree `d` of the transform over the first `N` nodes
-(`PrimeRemainderLaplaceCoefficientBuffer.buffer`). This module bounds `F_{M+K} - F_M` on the disk
+(`GaussianLaplaceCoefficientBuffer.buffer`). This module bounds `F_{M+K} - F_M` on the disk
 of radius `1/16` in the normalized leftward coordinate:
 
   `|F_{M+K}(u/16) - F_M(u/16)| ≤ 2W / 2^t`   for `|u| ≤ 1`                    (`tail_distance`)
@@ -22,7 +22,7 @@ under the hypotheses
 
 The proof writes the difference as the Taylor polynomial of the quadrature over the nodes
 `M ≤ i < M+K` with arguments contracted by `1/16`, dominates it on the unit disk by its value at
-one (`PrimeRemainderPositiveLaplaceDisk.disk_prefix_dominated`), and compares that value node by
+one (`GaussianLaplaceDisk.disk_prefix_dominated`), and compares that value node by
 node with `2/2^t` times the contribution of the same node to `F_{M+K}(1)`
 (`FinitePolePilotNode.weighted_decay`). The degree `d` is not assumed large compared with the
 arguments of the far nodes.
@@ -54,9 +54,9 @@ open GaussianRationalSyntheticDivision (qmul_congr qsub_congr qadd_sub_cancel qo
 open GaussianReciprocalHorner (qmul_associative)
 open FinitePolePilotDecay (realRows real_sum_monotone scale_monotone)
 open FinitePolePilotNode (inner inner_positive subst_inner gain gain_positive subst_gain weighted_decay explicit_radius)
-open PrimeRemainderLaplaceCoefficientBuffer (buffer evaluate_at)
-open PrimeRemainderPositiveLaplaceDisk (disk_prefix_dominated)
-open PrimeRemainderPositiveLaplaceDiskReadback (liftedWeight displacedArgument exact_complex_quadrature)
+open GaussianLaplaceCoefficientBuffer (buffer evaluate_at)
+open GaussianLaplaceDisk (disk_prefix_dominated)
+open GaussianLaplaceDiskReadback (liftedWeight displacedArgument exact_complex_quadrature)
 open GaussianFiniteLaplaceMoments (shiftedBody shifted_entry)
 open RationalArgmin (rationalLE rationalLE_congr transitive)
 open RationalGaussianRealPart (real_add)

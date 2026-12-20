@@ -1,38 +1,20 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.ChartRecentringExpansion
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.WideCapOverlap
+import IPRADerivations.Core.Chain
+import IPRADerivations.Analysis.Polynomials.Translation.ChartRecentringExpansion
 
 /-!
 # The recentring reduced to the head of the recentred polynomial
 
-Notation as in `WideCapOverlap` and `ChartRecentringExpansion`: `F_M` is the Taylor polynomial of
-degree `d` of the window `M` at the datum `y`, `F'_M` the one of degree `d'` at the datum `y'`,
-`r_i` the recentred coefficients of `F_M` and `T_h(v) = ∑_{h ≤ i ≤ d} r_i v^i`. Put
-
-  `H_(d')(v) = ∑_{i ≤ d'} r_i v^i`                                           (`headValue`).
-
-Proved here, as object derivations for free terms:
-
-* `chart_split`: `∑_{i ≤ d} r_i v^i = H_(d')(v) + T_(d'+1)(v)` for `d' ≤ d`;
-* `chart_head_tail`: hence, with `ChartRecentringExpansion.chart_expansion`,
-  `F_M((4+v)/8) = H_(d')(v) + T_(d'+1)(v)`;
-* `recentring_of_kernel`: `WideCapOverlap.chartRecentring` follows from `kernelRecentring`, the
-  statement `|F'_M(v/8) - H_(d')(v)| ≤ 2^-(k+3)` for every `|v| ≤ 1`, when `d' ≤ d`. Indeed
-  `F'_M(v/8) + T_(d'+1)(v) - F_M((4+v)/8) = F'_M(v/8) - H_(d')(v)` exactly.
-
-So the exact binomial expansion, the first of the two claims inside `chartRecentring`, is proved, and
-what remains of the recentring is `kernelRecentring` alone.
-
-Not proved here: `kernelRecentring` (a hypothesis of `recentring_of_kernel`, see the module doc of
-`ChartRecentringCoefficients` for its further reduction), and the displayed order relation `d' ≤ d`.
+The exact expansion splits at degree `d′ ≤ d`. A bound for the difference
+between the new polynomial and the head through degree `d′` is therefore a
+bound for the difference after adding back the tail on both sides.
 -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1600000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.ChartRecentringHead
+namespace LeanProofs.IPRA.Analysis.ChartRecentringHead
 
 open_ipra
-open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit subst_unit)
 open GaussianDominantPairAlgebra (radiusPoint subst_radiusPoint)
 open GaussianRationalHorner (qadd qmul evaluate)
@@ -41,9 +23,8 @@ open GaussianRationalSyntheticDivision (qsub_congr)
 open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalFiniteSum (sum subst_sum)
 open GaussianRationalFiniteProduct (offset_at)
-open PrimeRemainderLaplaceCoefficientBuffer (buffer subst_buffer)
-open WideCapTruncation (tailValue tailBody tailData tail_body_at subst_tailData subst_tailValue)
-open WideCapOverlap (chartRecentring)
+open GaussianLaplaceCoefficientBuffer (buffer subst_buffer)
+open ChartRecentringTail (tailValue tailBody tailData tail_body_at subst_tailData subst_tailValue)
 open ChartRecentringBinomial (chartPoint)
 open ChartRecentringExpansion (chart_expansion tail_term_congr)
 
@@ -59,9 +40,9 @@ ipra_subst headValue [subst_sum,subst_tailData]
 theorem tail_shift_entry (weight argument : PTm 2) (M d d' y v j : PTm n) :
     Γ ⊢[PRAAx] inst2 (offB (tailBody weight argument)) j (pairT (succ d') (tailData zero v d M y)) ≐
       inst2 (tailBody weight argument) j (tailData (succ d') v d M y) :=
-  (offset_at _ _ _ _).eqTrans ((tail_body_at weight argument zero v d M y (succ d'+j)).eqTrans
-    ((tail_term_congr weight argument M d y v (zero_add _)).eqTrans
-      (tail_body_at weight argument (succ d') v d M y j).eqSymm))
+  ipra_chain [offset_at _ _ _ _, tail_body_at weight argument zero v d M y (succ d'+j),
+    tail_term_congr weight argument M d y v (zero_add _),
+    (tail_body_at weight argument (succ d') v d M y j).eqSymm]
 
 /-- `∑_{i ≤ d} r_i v^i = H_(d')(v) + T_(d'+1)(v)` for `d' ≤ d`. -/
 theorem chart_split (weight argument : PTm 2) (M d d' y v : PTm n) (h : Γ ⊢[PRAAx] le d' d) :
@@ -83,6 +64,29 @@ theorem chart_head_tail (weight argument : PTm 2) (M d d' y v : PTm n) (h : Γ �
 
 /-- `(X + T) - (H + T) = X - H`. -/
 theorem qsub_add_right (X H T : PTm n) : Γ ⊢[PRAAx] qsub (qadd X T) (qadd H T) ≐ qsub X H := by ipra_gauss_eq
+
+/-- The recentring (named hypothesis): for every `v` with `|v| ≤ 1`,
+`|F'_M(v/8) + T_(d'+1)(v) - F_M((4+v)/8)| ≤ 2^-(k+3)`, where `F'_M` is the Taylor polynomial of
+degree `d'` of the window `M` at the datum `y'` and `F_M` that of degree `d` at the datum `y`. -/
+def chartRecentring (weight argument : PTm 2) (M d d' y y' k : PTm n) : Fm PTm n := .all
+  (bounded (var 0) one one ⟶
+    distanceBounded
+      (qadd (evaluate (buffer weight argument (Syn.shift d') (Syn.shift M) (Syn.shift y'))
+          (qmul (radiusPoint one (num 8)) (var 0)))
+        (tailValue weight argument (Syn.shift M) (Syn.shift d) (succ (Syn.shift d')) (Syn.shift y) (var 0)))
+      (evaluate (buffer weight argument (Syn.shift d) (Syn.shift M) (Syn.shift y))
+        (qmul (radiusPoint one (num 8)) (qadd (radiusPoint (num 8) two) (var 0))))
+      one (unit (succ (Syn.shift k+two))))
+ipra_subst chartRecentring [Syn.shift_subst,Syn.subst_shift]
+
+theorem recentring_at (weight argument : PTm 2) (M d d' y y' k v : PTm n)
+    (h : Γ ⊢[PRAAx] chartRecentring weight argument M d d' y y' k) (hv : Γ ⊢[PRAAx] bounded v one one) :
+    Γ ⊢[PRAAx] distanceBounded
+      (qadd (evaluate (buffer weight argument d' M y') (qmul (radiusPoint one (num 8)) v))
+        (tailValue weight argument M d (succ d') y v))
+      (evaluate (buffer weight argument d M y) (qmul (radiusPoint one (num 8)) (qadd (radiusPoint (num 8) two) v)))
+      one (unit (succ (k+two))) := by
+  ipra_elim h at v with [hv] using [chartRecentring]
 
 /-- The kernel recentring (named statement): for every `v` with `|v| ≤ 1`,
 `|F'_M(v/8) - H_(d')(v)| ≤ 2^-(k+3)`, where `F'_M` is the Taylor polynomial of degree `d'` of the
@@ -113,7 +117,7 @@ theorem recentring_point (weight argument : PTm 2) (M d d' y y' k v : PTm n) (h 
   bound_congr ((qsub_add_right _ _ _).eqSymm.eqTrans
     (qsub_congr (.eqRefl _) (chart_head_tail weight argument M d d' y v h).eqSymm)) (.eqRefl _) (.eqRefl _) kernel
 
-/-- The recentring of `WideCapOverlap` from the kernel recentring, for `d' ≤ d`. -/
+/-- The full recentring from the kernel recentring, for `d' ≤ d`. -/
 theorem recentring_of_kernel (weight argument : PTm 2) (M d d' y y' k : PTm n) (h : Γ ⊢[PRAAx] le d' d)
     (kernel : Γ ⊢[PRAAx] kernelRecentring weight argument M d d' y y' k) :
     Γ ⊢[PRAAx] chartRecentring weight argument M d d' y y' k := by
@@ -125,4 +129,4 @@ theorem recentring_of_kernel (weight argument : PTm 2) (M d d' y y' k : PTm n) (
 #print axioms chart_head_tail
 #print axioms recentring_of_kernel
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.ChartRecentringHead
+end LeanProofs.IPRA.Analysis.ChartRecentringHead

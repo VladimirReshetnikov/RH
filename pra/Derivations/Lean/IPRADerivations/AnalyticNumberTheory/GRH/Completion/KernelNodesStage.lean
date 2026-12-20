@@ -31,7 +31,7 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianRationalFiniteSum (sum)
 open GaussianRationalLowerBounds (lower)
-open PrimeRemainderLaplaceCoefficientBuffer (buffer)
+open GaussianLaplaceCoefficientBuffer (buffer)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid argument argumentBody argument_body_at nodeNum nodeDen meshScale
   nearRows sourceReady weightBody)
 open PrimeRemainderLaplaceCauchyDiskCaps (canonicalCoefficients)

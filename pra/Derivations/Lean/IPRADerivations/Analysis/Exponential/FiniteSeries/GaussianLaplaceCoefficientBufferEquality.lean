@@ -1,10 +1,11 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderLaplaceCoefficientBuffer
+import IPRADerivations.Core.Chain
+import IPRADerivations.Analysis.Exponential.FiniteSeries.GaussianLaplaceCoefficientBuffer
 import IPRADerivations.Foundations.SequenceEquality
 
 /-!
 # Two quadratures with the same weights and arguments have the same coefficient buffer
 
-Notation of `PrimeRemainderLaplaceCoefficientBuffer`: `buffer weight argument d N x` is the list of
+Notation of `GaussianLaplaceCoefficientBuffer`: `buffer weight argument d N x` is the list of
 the moments `Σ_{i<N} w_i(x)·a_i(x)^j/j!`, `j ≤ d` (highest degree first), of the quadrature with
 the weight program `weight` and the argument program `argument` of `(node, datum)`.
 
@@ -26,15 +27,13 @@ Not proved here: nothing is assumed. Two programs, two data, the same degree and
 set_option autoImplicit false
 set_option maxHeartbeats 950000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderLaplaceCoefficientBufferEquality
+namespace LeanProofs.IPRA.Analysis.GaussianLaplaceCoefficientBufferEquality
 
 open_ipra
-open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceEquality (agree sequence_equal)
 open GaussianRationalFiniteSum (termsEqual subst_termsEqual)
-open GaussianRationalFubini (column subst_column)
 open GaussianFiniteLaplaceMoments (entry matrix)
-open PrimeRemainderLaplaceCoefficientBuffer (data subst_data coefficientBody buffer)
+open GaussianLaplaceCoefficientBuffer (subst_data buffer)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -44,15 +43,7 @@ theorem matrix_at (weight argument : PTm 2) (i k x : PTm n) :
 
 export GaussianFiniteLaplaceMoments (entry_equal column_equal)
 
-/-- The body of the buffer at the index `j`: the moment of the exponent `d ∸ j`. -/
-theorem body_at (weight argument : PTm 2) (d N x j : PTm n) :
-    Γ ⊢[PRAAx] inst2 (coefficientBody weight argument) j (data d N x) ≐
-      column (matrix weight argument) (monus d j) N x := by
-  have tails := snd_pair (Γ := Γ) d (pairT N x)
-  simp only [coefficientBody, data, inst2, subst_column, PTm.subst_monus, subst_fstT, subst_sndT,
-    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
-  ipra_congr (column (matrix weight argument) (var 0) (var 1) (var 2) : PTm 3)
-    with [congrMonus (fst_pair d (pairT N x)) (.eqRefl j), tails.fstE, tails.sndE]
+export GaussianLaplaceCoefficientBuffer (body_at)
 
 /-- **Two quadratures with the same weights and arguments on the node range have the same
 coefficient buffer.** -/
@@ -61,8 +52,8 @@ theorem buffer_equal (w' a' w a : PTm 2) (d N x y : PTm n)
     Γ ⊢[PRAAx] buffer w' a' d N x ≐ buffer w a d N y := by
   unfold buffer; refine sequence_equal _ _ _ _ _ ?_
   unfold agree; ipra_enter [_hj] with [hw, ha] using [subst_termsEqual, subst_data]
-  exact (body_at w' a' _ _ _ (var 0)).eqTrans
-    ((column_equal w' a' w a _ _ _ _ hw ha).eqTrans (body_at w a _ _ _ (var 0)).eqSymm)
+  exact ipra_chain [body_at w' a' _ _ _ (var 0), column_equal w' a' w a _ _ _ _ hw ha,
+    (body_at w a _ _ _ (var 0)).eqSymm]
 
 /-- The degree and the node count may be replaced by equal terms. -/
 theorem buffer_congr (weight argument : PTm 2) (d N x d' N' : PTm n)
@@ -74,4 +65,4 @@ theorem buffer_congr (weight argument : PTm 2) (d N x d' N' : PTm n)
 #print axioms buffer_equal
 #print axioms buffer_congr
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderLaplaceCoefficientBufferEquality
+end LeanProofs.IPRA.Analysis.GaussianLaplaceCoefficientBufferEquality

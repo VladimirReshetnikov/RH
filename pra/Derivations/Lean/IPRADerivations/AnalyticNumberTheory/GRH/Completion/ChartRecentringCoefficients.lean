@@ -61,7 +61,7 @@ open GaussianRationalFubini (column)
 open GaussianRationalLowerBounds (lower)
 open GaussianRationalRiemannRefinement (termsDistance sum_distance)
 open GaussianRootSchedule (binary_length_correct)
-open PrimeRemainderLaplaceCoefficientBuffer (buffer buffer_length subst_buffer)
+open GaussianLaplaceCoefficientBuffer (buffer buffer_length subst_buffer)
 open GaussianFiniteLaplaceMoments (matrix)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid argumentBody nearRows sourceReady weightBody)
 open PrimeRemainderLaplaceCauchyDiskCaps (canonicalCoefficients)
@@ -115,7 +115,7 @@ theorem summand_distance (weight argument : PTm 2) (M d d' y y' s v j : PTm n) (
       (inst2 (tailBody weight argument) j (tailData zero v d M y)) one (unit s) :=
   let V := power v j; let R := radiusPoint one (pw (num 8) j); let c := column (matrix weight argument) j M y'
   distance_congr ((GaussianRationalPowerExpansion.term_body_at _ _ _ _).eqTrans
-    ((qmul_congr (PrimeRemainderLaplaceCoefficientBuffer.coefficient_at weight argument d' M y' j hj)
+    ((qmul_congr (GaussianLaplaceCoefficientBuffer.coefficient_at weight argument d' M y' j hj)
       ((power_product _ _ j).eqTrans (qmul_congr ((radius_power one (num 8) j (by ipra_le!)).eqTrans
         (radius_congr (Order.pw_one_base j) (.eqRefl _))) (.eqRefl _)))).eqTrans
       (by ipra_gauss_eq : Γ ⊢[PRAAx] qmul c (qmul R V) ≐ qmul (qmul R c) V))).eqSymm

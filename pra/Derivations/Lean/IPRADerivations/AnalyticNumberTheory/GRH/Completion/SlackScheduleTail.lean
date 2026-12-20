@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SlackScheduleProgram
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SlackScheduleFactorial
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.KernelNodesIdentity
+import IPRADerivations.Analysis.Polynomials.Translation.KernelNodesIdentity
 
 /-!
 # The Taylor tail of the truncated exponential at the node orders of the slack schedule

@@ -53,7 +53,7 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.BackwardDemand (horizon)
 open GaussianCoefficientNameBounds (unit)
 open GaussianUniformFiniteSumBound (summandsBounded subst_summandsBounded)
-open PrimeRemainderLaplaceCoefficientBuffer (buffer_length)
+open GaussianLaplaceCoefficientBuffer (buffer_length)
 open AnchorGermOverlap (anchorDegree subst_anchorDegree)
 open WideTransformCharts (onDatum on_datum)
 open AgreementChainModel (chartSide)

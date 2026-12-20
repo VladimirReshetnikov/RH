@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.Polynomials.Evaluation.Circle.GaussianCauchyScaledCircle
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderLaplaceCauchyMomentCaps
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderLaplaceCoefficientBuffer
+import IPRADerivations.Analysis.Exponential.FiniteSeries.GaussianLaplaceCoefficientBuffer
 import IPRADerivations.Foundations.NumeralPowers
 
 /-! The radius-four germ bound and radius-one-eighth defect bound give
@@ -26,7 +26,7 @@ open GaussianRationalReciprocal (bound_congr)
 open PrimeRemainderCauchyPolynomialDifference (difference_length difference_coefficient)
 open PrimeRemainderCauchyScaledCircle (evaluatedCircle coefficient_bound)
 open PrimeRemainderLaplaceCauchyMomentCaps (estimates cauchy_caps_from_coefficients)
-open PrimeRemainderLaplaceCoefficientBuffer (buffer buffer_length coefficient_at subst_buffer)
+open GaussianLaplaceCoefficientBuffer (buffer buffer_length coefficient_at subst_buffer)
 open PrimeRemainderPositiveLaplaceCauchyPayment (cauchyCaps)
 open GaussianFiniteLaplaceMoments (matrix)
 

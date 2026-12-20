@@ -80,11 +80,10 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.OneBlockJoin
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.BackwardDemand (horizon)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianRationalFiniteSum (sum)
 open GaussianRationalLowerBounds (lower)
-open PrimeRemainderLaplaceCoefficientBuffer (buffer)
+open GaussianLaplaceCoefficientBuffer (buffer)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid)
 open PrimeRemainderLaplaceCauchyDiskCaps (canonicalCoefficients)
 open PrimeRemainderCenterName (source)

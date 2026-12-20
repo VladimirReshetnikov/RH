@@ -51,7 +51,7 @@ open GaussianRationalDistanceOrder (distance_congr distance_symmetric)
 open GaussianRationalHorner (evaluate qadd qmul)
 open GaussianRationalMetric (bounded distanceBounded qsub qnegative subst_bounded)
 open GaussianRationalReciprocal (bound_congr)
-open PrimeRemainderLaplaceCoefficientBuffer (buffer buffer_length)
+open GaussianLaplaceCoefficientBuffer (buffer buffer_length)
 open SignedGammaWindowSelection.Grid (scalarAt)
 open FinitePolePilotChain (diskCap subst_diskCap disk_cap_at)
 open ChartDictionaryGerms (productTable subst_productTable product_table_evaluation sum_distance

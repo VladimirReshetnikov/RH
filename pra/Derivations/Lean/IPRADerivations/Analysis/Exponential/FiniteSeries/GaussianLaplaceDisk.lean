@@ -1,4 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderPositiveLaplaceFiniteStep
+import IPRADerivations.Analysis.Exponential.FiniteSeries.GaussianFiniteLaplaceMoments
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianPositiveRadiusBound
+import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
 
 /-! Positivity of the actual finite Laplace moments bounds the same
 Taylor polynomial at every complex point of the normalized disk. -/
@@ -6,10 +8,9 @@ Taylor polynomial at every complex point of the normalized disk. -/
 set_option autoImplicit false
 set_option maxHeartbeats 1050000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderPositiveLaplaceDisk
+namespace LeanProofs.IPRA.Analysis.GaussianLaplaceDisk
 
 open_ipra
-open LeanProofs.IPRA.Analysis
 open GaussianDominantPairAlgebra (radiusPoint)
 open GaussianPositiveRadiusFiniteSum (boundBy bound_congr rowBounds sum_bound enlarge_radius)
 open GaussianPositiveRealArithmetic (positive positiveTerms)
@@ -19,7 +20,7 @@ open GaussianRationalHorner (qmul subst_qmul)
 open GaussianRationalMetric (bounded)
 open GaussianRationalReciprocal (power subst_power)
 open GaussianFiniteLaplaceMoments (matrix shiftedPrefix shifted_prefix_as_moments)
-open PrimeRemainderPositiveLaplaceTail (positive_self_radius)
+open GaussianPositiveRadiusBound (positive_self_radius)
 open RationalArgmin (rationalLE)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -49,11 +50,6 @@ theorem disk_body_at (weight argument : PTm 2) (j N x z : PTm n) :
     (GaussianRationalFiniteSum.sum_index_congr _ ((congrFst e).eqTrans (fst_pair _ _))
       (congrPairT (.eqRefl _) ((congrSnd e).eqTrans (snd_pair _ _))))
 
-private theorem unit_power (z j : PTm n) (hz : Γ ⊢[PRAAx] bounded z one one) :
-    Γ ⊢[PRAAx] bounded (power z j) one one :=
-  GaussianRationalReciprocal.bound_congr (.eqRefl _) (LeanProofs.IPRA.AnalyticNumberTheory.Order.pw_one_base j)
-    (.eqRefl _) (GaussianRationalPowerDifference.bounded_power_integer z one j hz)
-
 private theorem times_unit (z c : PTm n) (hz : Γ ⊢[PRAAx] bounded z one one) (hc : Γ ⊢[PRAAx] boundBy c c) :
     Γ ⊢[PRAAx] boundBy (qmul z c) c := by
   let A := GaussianPositiveRealArithmetic.numerator (fstT c)
@@ -79,7 +75,7 @@ theorem disk_prefix_dominated (weight argument : PTm 2) (N J x z : PTm n)
     let col := column m (var 0) (Syn.shift N) (Syn.shift x)
     have cp := positive_moment weight argument (var 0) (Syn.shift N) (Syn.shift x) hw ha
     have cc : Δ ⊢[PRAAx] GaussianRationalHorner.canonical col := sum_canonical _ _ _
-    have core := times_unit (power (Syn.shift z) (var 0)) col (unit_power (Syn.shift z) (var 0) hz) (positive_self_radius col cp cc)
+    have core := times_unit (power (Syn.shift z) (var 0)) col (MetricTactics.bounded_power_one_one hz) (positive_self_radius col cp cc)
     exact bound_congr (disk_body_at weight argument (var 0) (Syn.shift N) (Syn.shift x) (Syn.shift z)).eqSymm
       (column_sum_at m (var 0) (Syn.shift N) (Syn.shift x)).eqSymm core
   exact bound_congr (.eqRefl _) (shifted_prefix_as_moments weight argument N J x).eqSymm
@@ -104,4 +100,4 @@ theorem disk_prefix_cap (weight argument : PTm 2) (N J x z B : PTm n)
     (RationalValueBounds.upper_of_order _ _ _ _ h)
   exact GaussianRationalReciprocal.bound_congr (.eqRefl _) (by ipra_ring) (one_mul _) rate
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderPositiveLaplaceDisk
+end LeanProofs.IPRA.Analysis.GaussianLaplaceDisk

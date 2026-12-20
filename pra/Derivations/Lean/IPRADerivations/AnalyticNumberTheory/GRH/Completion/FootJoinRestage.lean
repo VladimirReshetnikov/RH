@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.HeadGermCentre
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderLaplaceCoefficientBufferEquality
+import IPRADerivations.Analysis.Exponential.FiniteSeries.GaussianLaplaceCoefficientBufferEquality
 
 /-!
 # The last stage of the real continuation read at the datum `x`: restaged programs
@@ -25,7 +25,7 @@ its starting weights, its arguments, its node count and its degree at the datum 
 
 * `restaged_buffer`: **`buffer (restage T w) (restage T a) d N x ≐ buffer w a d N (T(x), x)`**, an
   equation between the coefficient lists
-  (`PrimeRemainderLaplaceCoefficientBufferEquality.buffer_equal`), for every degree `d` and node
+  (`GaussianLaplaceCoefficientBufferEquality.buffer_equal`), for every degree `d` and node
   count `N`;
 * `foot_window`: **`buffer (footWeight …) (footArgument …) (lastDegree T P x) (footCount …)(x) x ≐
   lastWindow g s₀ c T P x`**; `foot_degree_at`: `(footDegree T P)(x)` is `lastDegree T P x` (an
@@ -54,8 +54,8 @@ open GaussianRationalFiniteSum (termsEqual)
 open GaussianUniformFiniteSumBound (summandsBounded subst_summandsBounded summand_bound_at)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
-open PrimeRemainderLaplaceCoefficientBuffer (buffer)
-open PrimeRemainderLaplaceCoefficientBufferEquality (buffer_equal)
+open GaussianLaplaceCoefficientBuffer (buffer)
+open GaussianLaplaceCoefficientBufferEquality (buffer_equal)
 open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 open ActualScheduleClock (degreeProgram)
 open ActualScheduleWindow (windowProgram)

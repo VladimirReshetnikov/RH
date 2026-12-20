@@ -53,7 +53,7 @@ open LeanProofs.IPRA.Analysis
 open GaussianRationalMetric (bounded)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
-open PrimeRemainderLaplaceCoefficientBuffer (buffer)
+open GaussianLaplaceCoefficientBuffer (buffer)
 open PrimeRemainderCenterName (source)
 open SignedGammaWindowSelection.Grid (scalarAt)
 open ActualScheduleClock (degreeProgram)

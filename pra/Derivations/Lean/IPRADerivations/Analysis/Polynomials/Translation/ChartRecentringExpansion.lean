@@ -1,47 +1,46 @@
+import IPRADerivations.Core.Chain
+import IPRADerivations.Analysis.Exponential.FiniteSeries.GaussianLaplaceCoefficientBuffer
 import IPRADerivations.Analysis.Polynomials.Translation.ChartRecentringBinomial
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.WideCapTruncation
+import IPRADerivations.Analysis.Polynomials.Translation.ChartRecentringTail
 import IPRADerivations.Core.EvalTactics
 
 /-!
 # The exact expansion of the short window in the chart coordinate of the next centre
 
-Notation as in `WideCapTruncation` and `ChartRecentringBinomial`: `c_e = c_e(M)` is the `e`-th
+Notation as in `ChartRecentringTail` and `ChartRecentringBinomial`: `c_e = c_e(M)` is the `e`-th
 Taylor coefficient of the positive quadrature over its first `M` nodes at the datum `y`,
 `F_M(z) = ∑_{e ≤ d} c_e z^e` its Taylor polynomial of degree `d` (`evaluate (buffer …)`),
 `z = (4+v)/8` (`chartPoint v`), `P(e,i) = C(e,i) 4^(e-i)/8^e` and
 
-  `r_i = ∑_{i ≤ e ≤ d} c_e P(e,i)`                                (`WideCapTruncation.recentred`).
+  `r_i = ∑_{i ≤ e ≤ d} c_e P(e,i)`                                (`ChartRecentringTail.recentred`).
 
 Proved here, as an object derivation for free terms (no hypothesis):
 
 * `chart_expansion`: `F_M((4+v)/8) = ∑_{i ≤ d} r_i v^i`, i.e. `F_M(chartPoint v)` is the full
-  recentred polynomial `tailValue … zero …` (the tail `T_h` of `WideCapTruncation` from `h = 0`).
+  recentred polynomial `tailValue … zero …` (the tail `T_h` of `ChartRecentringTail` from `h = 0`).
 
 The proof expands `z^e = ∑_{i ≤ d} P(e,i) v^i` (`ChartRecentringBinomial.chart_power`, valid for
 every `e ≤ d` with the summands above the diagonal zero), interchanges the two finite sums over the
 square `e, i ≤ d` (`GaussianRationalFubini.fubini`), and reads the inner sum
 `∑_{e ≤ d} c_e P(e,i)` as `r_i`: its summands with `e < i` vanish and the others are the summands
 of `recentred` shifted by `i` (`recentred_column`).
-
-Not proved here: nothing is assumed; the module has no hypotheses.
 -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1600000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.ChartRecentringExpansion
+namespace LeanProofs.IPRA.Analysis.ChartRecentringExpansion
 
 open_ipra
-open LeanProofs.IPRA.Analysis
 open GaussianRationalHorner (qmul evaluate subst_qmul)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalReciprocal (power subst_power)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalFiniteSum (sum)
 open GaussianRationalFubini (row column columnBody rowFirst subst_column)
-open PrimeRemainderLaplaceCoefficientBuffer (buffer buffer_length coefficient_at)
+open GaussianLaplaceCoefficientBuffer (buffer buffer_length coefficient_at)
 open GaussianFiniteLaplaceMoments (matrix)
-open WideCapTruncation (recentred recentred_body_at tailValue tail_body_at tailTerm)
+open ChartRecentringTail (recentred recentred_body_at tailValue tail_body_at tailTerm)
 open ChartRecentringBinomial (chartPoint chartWeight chartMatrix chart_matrix_at chart_power chart_weight_above
   subst_chartWeight)
 
@@ -87,9 +86,9 @@ theorem evaluate_rows (weight argument : PTm 2) (M d y v : PTm n) :
       rowFirst (expansionMatrix weight argument) (succ d) (succ d) (expansionData M y v) := by
   ipra_rw [GaussianBivariatePowerExpansion.evaluate_power_sum _ d _ (buffer_length weight argument d M y)]
   ipra_qsum_congr [he] using [GaussianBivariatePowerExpansion.powerSum, rowFirst]
-  exact (GaussianRationalPowerExpansion.term_body_at _ _ _ _).eqTrans
-    ((qmul_congr (coefficient_at weight argument _ _ _ (var 0) he) (chart_power (var 0) _ _ he)).eqTrans
-      (row_scaled weight argument (var 0) _ _ _ _))
+  exact ipra_chain [GaussianRationalPowerExpansion.term_body_at _ _ _ _,
+    qmul_congr (coefficient_at weight argument _ _ _ (var 0) he) (chart_power (var 0) _ _ he),
+    row_scaled weight argument (var 0) _ _ _ _]
 
 /-! ### Columns: the recentred coefficients -/
 
@@ -107,9 +106,9 @@ theorem recentred_column (weight argument : PTm 2) (i M d y : PTm n) (hi : Γ �
   have head : Γ ⊢[PRAAx] column (weightMatrix weight argument) i (succ d) (pairT M y) ≐
       sum (offB (columnBody (weightMatrix weight argument))) (monus (succ d) i) (pairT i (pairT i (pairT M y))) := by
     ipra_qsum_cut from (eq_add_of_le (le_trans (Common.le_of_lt_succ hi) (le_succ_self d))) [he]
-    exact (weight_at weight argument (var 0) _ _ _).eqTrans
-      ((qmul_congr (.eqRefl _) (chart_weight_above (var 0) _ he)).eqTrans
-        (GaussianRationalSyntheticDivision.qmul_zero_right _))
+    exact ipra_chain [weight_at weight argument (var 0) _ _ _,
+      qmul_congr (.eqRefl _) (chart_weight_above (var 0) _ he),
+      GaussianRationalSyntheticDivision.qmul_zero_right _]
   refine head.eqTrans ?_
   ipra_qsum_congr [hl] using [recentred]
   exact (weight_at weight argument _ _ _ _).eqTrans (recentred_body_at weight argument _ _ _ (var 0)).eqSymm
@@ -127,11 +126,11 @@ theorem chart_expansion (weight argument : PTm 2) (M d y v : PTm n) :
   ipra_rw [evaluate_rows]
   ipra_qsum_fubini
   ipra_qsum_congr [hi] with [_hz := (monus_zero (Γ := Γ) (succ d)).eqSymm] using [tailValue]
-  exact (column_factor weight argument (var 0) _ _ _ _).eqTrans
-    ((qmul_congr (.eqRefl _) (recentred_column weight argument (var 0) _ _ _ hi)).eqTrans
-      ((qmul_commutative _ _).eqTrans ((tail_term_congr weight argument _ _ _ _ (zero_add (var 0)).eqSymm).eqTrans
-        (tail_body_at weight argument zero _ _ _ _ (var 0)).eqSymm)))
+  exact ipra_chain [column_factor weight argument (var 0) _ _ _ _,
+    qmul_congr (.eqRefl _) (recentred_column weight argument (var 0) _ _ _ hi), qmul_commutative _ _,
+    tail_term_congr weight argument _ _ _ _ (zero_add (var 0)).eqSymm,
+    (tail_body_at weight argument zero _ _ _ _ (var 0)).eqSymm]
 
 #print axioms chart_expansion
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.ChartRecentringExpansion
+end LeanProofs.IPRA.Analysis.ChartRecentringExpansion

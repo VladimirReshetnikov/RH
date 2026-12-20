@@ -52,11 +52,11 @@ open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open ActualLaplaceFloor (farNode argument_floor near_prefix)
 open ActualLaplaceStep (stepClock stepTail)
 open FinitePolePilotChain (diskCap)
-open FinitePolePilotIteration (localInputs stageBody stageInputs stageObservation continuation_iteration)
+open FinitePolePilotIteration (stageBody stageInputs stageObservation continuation_iteration)
 open FinitePolePilotTransfer (chartOverlap)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid argumentBody nearRows positive_grid sourceReady weightBody)
 open PrimeRemainderLaplaceCauchyDiskCaps (canonicalCoefficients)
-open PrimeRemainderLaplaceCoefficientBuffer (buffer)
+open GaussianLaplaceCoefficientBuffer (buffer)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

@@ -66,7 +66,7 @@ open GaussianUniformFiniteSumBound (summandsBounded subst_summandsBounded summan
 open FinitePolePilotChain (diskCap)
 open FinitePolePilotTail (nodeBody nodeData subst_nodeData buffer_as_nodes node_at)
 open FinitePolePilotTransfer (chartOverlap)
-open PrimeRemainderLaplaceCoefficientBuffer (buffer subst_buffer)
+open GaussianLaplaceCoefficientBuffer (buffer subst_buffer)
 open AnchorGermOverlap (anchorDegree subst_anchorDegree)
 open HeadGermHalf (half_cap_point)
 open VerticalWindowExponential (node_step)

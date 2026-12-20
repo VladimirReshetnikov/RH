@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderTwoRadiusSum
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderLaplaceCauchyDiskCaps
 import IPRADerivations.Analysis.Polynomials.Elimination.Bivariate.Gaussian.GaussianBivariatePowerExpansion
@@ -23,9 +24,9 @@ open GaussianRationalFiniteProduct (offset_at)
 open GaussianRationalFiniteSum (sum sum_index_congr)
 open GaussianRationalHorner (evaluate)
 open GaussianRationalMetric (bounded subst_bounded)
-open GaussianRationalPowerDifference (bounded_sum_same bounded_power_integer)
+open GaussianRationalPowerDifference (bounded_sum_same)
 open GaussianRationalPowerExpansion (termBody term_body_at)
-open GaussianRationalReciprocal (power bound_congr bounded_product_one_right)
+open GaussianRationalReciprocal (bound_congr bounded_product_one_right)
 open GaussianRootSchedule (binaryLength binary_length_correct)
 open PrimeRemainderCauchyScaledCircle (evaluatedCircle coefficient_bound subst_evaluatedCircle)
 open PrimeRemainderLaplaceCauchyDiskCaps (canonicalCoefficients)
@@ -64,16 +65,11 @@ private theorem coefficient_caps_at (C d M p j : PTm n) (h : Γ ⊢[PRAAx] coeff
   simpa only [coefficientCaps,Fm.subst_imp,Fm.subst_and,subst_lt,subst_bounded,subst_unit,subst_coefficient,
     PTm.subst_succ,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using h.allE j
 
-private theorem unit_power_bound (z j : PTm n) (hz : Γ ⊢[PRAAx] bounded z one one) :
-    Γ ⊢[PRAAx] bounded (power z j) one one :=
-  bound_congr (.eqRefl _) (LeanProofs.IPRA.AnalyticNumberTheory.Order.pw_one_base j)
-    (.eqRefl _) (bounded_power_integer z one j hz)
-
 private theorem term_bound (C d z j A D : PTm n) (hz : Γ ⊢[PRAAx] bounded z one one)
     (hd : Γ ⊢[PRAAx] le one D) (hc : Γ ⊢[PRAAx] bounded (coefficient C d j) A D) :
     Γ ⊢[PRAAx] bounded (inst2 termBody j (GaussianRationalPowerExpansion.data C d z)) A D :=
   bound_congr (term_body_at C d z j).eqSymm (Common.mul_one_right A) (.eqRefl _)
-    (bounded_product_one_right hd hc (unit_power_bound z j hz))
+    (bounded_product_one_right hd hc (MetricTactics.bounded_power_one_one hz))
 
 private theorem prefix_bound (C d z L M p : PTm n) (hL : Γ ⊢[PRAAx] le L (succ d))
     (hz : Γ ⊢[PRAAx] bounded z one one) (h : Γ ⊢[PRAAx] coefficientCaps C d M p) :

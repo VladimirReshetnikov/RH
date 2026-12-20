@@ -8,7 +8,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.FootJoinHalf
 
 `w`, `a` are weight and argument programs of `(node, datum)`; `F_N^d = buffer w a d N x` is the
 Taylor polynomial of the degree `d` of the quadrature over the first `N` nodes
-(`PrimeRemainderLaplaceCoefficientBuffer.buffer`). `M ≤ N` is the node count of the HEAD.
+(`GaussianLaplaceCoefficientBuffer.buffer`). `M ≤ N` is the node count of the HEAD.
 `halfAgreement F C p` (`FootJoinHalf`) is `|F(u/16) − C(u/16)| ≤ 2^-p` for `|u| ≤ 1`;
 `innerAgreement F C p` is the same on `|ζ| ≤ 1/8`; `innerCap F A B` is `|F(u/8)| ≤ A/B` for
 `|u| ≤ 1`. `X_N^J = shiftedPrefix w a N J x` is the value of the node-first quadrature of the
@@ -65,8 +65,8 @@ open GaussianRationalReciprocal (bound_congr bounded_product)
 open GaussianRationalSyntheticDivision (qone)
 open GaussianRootSchedule (binaryLength binary_length_correct)
 open RationalArgmin (rationalLE rationalLE_congr transitive)
-open PrimeRemainderLaplaceCoefficientBuffer (buffer subst_buffer evaluate_at)
-open PrimeRemainderPositiveLaplaceDisk (disk_prefix_cap)
+open GaussianLaplaceCoefficientBuffer (buffer subst_buffer evaluate_at)
+open GaussianLaplaceDisk (disk_prefix_cap)
 open GaussianFiniteLaplaceMoments (shiftedBody shiftedPrefix shifted_entry positive_prefix_order)
 open FinitePolePilotTail (nodeBody nodeData argumentFloor subst_argumentFloor tail_distance
   positive_terms_mono)

@@ -51,7 +51,7 @@ open FinitePolePilotChain (diskCap subst_diskCap disk_cap_at)
 open FinitePolePilotTransfer (coefficientRows subst_coefficientRows rows_at)
 open OffAxisTest (phasedWeight)
 open PrimeRemainderLaplaceCauchyDiskCaps (canonicalCoefficients)
-open PrimeRemainderLaplaceCoefficientBuffer (buffer buffer_length subst_buffer)
+open GaussianLaplaceCoefficientBuffer (buffer buffer_length subst_buffer)
 open GaussianFiniteLaplaceMoments (matrix entry matrix_entry)
 open WideTransformCap (wide_phase_cap)
 

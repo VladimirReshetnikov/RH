@@ -65,7 +65,7 @@ open FinitePolePilotChain (diskCap)
 open FinitePolePilotDisk (innerAgreement disk_agreement_at)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid argumentBody nearRows positive_grid sourceReady weightBody)
 open PrimeRemainderLaplaceCauchyDiskCaps (canonicalCoefficients)
-open PrimeRemainderLaplaceCoefficientBuffer (buffer)
+open GaussianLaplaceCoefficientBuffer (buffer)
 open PrimeRemainderTwoRadiusChain (clock)
 open PrimeRemainderTwoRadiusPropagation (inputPrecision)
 

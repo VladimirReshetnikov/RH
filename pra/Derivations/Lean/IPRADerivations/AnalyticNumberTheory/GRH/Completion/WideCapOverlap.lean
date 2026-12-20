@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Polynomials.Translation.ChartRecentringHead
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.WideCapTruncation
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.ActualScheduleAssembly
 import IPRADerivations.Foundations.PowerTactics
@@ -81,36 +82,15 @@ open FinitePolePilotIteration (stageObservation)
 open FinitePolePilotTransfer (coefficientRows chartOverlap)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid argumentBody positive_grid weightBody)
 open PrimeRemainderLaplaceCauchyDiskCaps (canonicalCoefficients)
-open PrimeRemainderLaplaceCoefficientBuffer (buffer subst_buffer)
+open GaussianLaplaceCoefficientBuffer (buffer subst_buffer)
 open WideCapCoefficients (columnCaps subst_columnCaps low_caps high_caps disk_circle)
-open WideCapTruncation (tailValue tail_bound)
+open WideCapTruncation (tail_bound)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-! ### The two named statements -/
 
-/-- The recentring (named hypothesis): for every `v` with `|v| ≤ 1`,
-`|F'_M(v/8) + T_(d'+1)(v) - F_M((4+v)/8)| ≤ 2^-(k+3)`, where `F'_M` is the Taylor polynomial of
-degree `d'` of the window `M` at the datum `y'` and `F_M` that of degree `d` at the datum `y`. -/
-def chartRecentring (weight argument : PTm 2) (M d d' y y' k : PTm n) : Fm PTm n := .all
-  (bounded (var 0) one one ⟶
-    distanceBounded
-      (qadd (evaluate (buffer weight argument (Syn.shift d') (Syn.shift M) (Syn.shift y'))
-          (qmul (radiusPoint one (num 8)) (var 0)))
-        (tailValue weight argument (Syn.shift M) (Syn.shift d) (succ (Syn.shift d')) (Syn.shift y) (var 0)))
-      (evaluate (buffer weight argument (Syn.shift d) (Syn.shift M) (Syn.shift y))
-        (qmul (radiusPoint one (num 8)) (qadd (radiusPoint (num 8) two) (var 0))))
-      one (unit (succ (Syn.shift k+two))))
-ipra_subst chartRecentring [Syn.shift_subst,Syn.subst_shift]
-
-theorem recentring_at (weight argument : PTm 2) (M d d' y y' k v : PTm n)
-    (h : Γ ⊢[PRAAx] chartRecentring weight argument M d d' y y' k) (hv : Γ ⊢[PRAAx] bounded v one one) :
-    Γ ⊢[PRAAx] distanceBounded
-      (qadd (evaluate (buffer weight argument d' M y') (qmul (radiusPoint one (num 8)) v))
-        (tailValue weight argument M d (succ d') y v))
-      (evaluate (buffer weight argument d M y) (qmul (radiusPoint one (num 8)) (qadd (radiusPoint (num 8) two) v)))
-      one (unit (succ (k+two))) := by
-  ipra_elim h at v with [hv] using [chartRecentring]
+export ChartRecentringHead (chartRecentring subst_chartRecentring recentring_at)
 
 /-- The truncation guard: `(d+1)^2 (B+1) 2^(k+3) ≤ 2^(7(d'+1))`. -/
 def truncationGuard (d d' B k : PTm n) : Fm PTm n :=

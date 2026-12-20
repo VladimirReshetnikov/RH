@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderPositiveLaplaceDisk
+import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderPositiveLaplaceCauchyPayment
+import IPRADerivations.Analysis.Exponential.FiniteSeries.GaussianLaplaceDisk
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianPositiveAxisBound
 import IPRADerivations.Analysis.Euler.Integration.Incomplete.IntegerValues.GaussianEulerIncompleteFactorialDenominator
 
@@ -24,7 +25,7 @@ open GaussianRationalHorner (positive_product qadd)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalSyntheticDivision (qadd_congr)
 open PrimeRemainderPositiveLaplaceCauchyPayment (cauchyCaps)
-open PrimeRemainderPositiveLaplaceDisk (positive_moment)
+open GaussianLaplaceDisk (positive_moment)
 open GaussianFiniteLaplaceMoments (matrix)
 open RationalArgmin (rationalLE rationalLE_congr)
 

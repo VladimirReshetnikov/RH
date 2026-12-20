@@ -1,17 +1,18 @@
+import IPRADerivations.Core.Chain
 import IPRADerivations.Analysis.Polynomials.Translation.KernelNodesTerm
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.WideCapTruncation
+import IPRADerivations.Analysis.Polynomials.Translation.ChartRecentringTail
 import IPRADerivations.Core.EvalTactics
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.QSumTactics
 
 /-!
 # The recentred coefficients as a sum over the quadrature nodes
 
-Notation as in `WideCapTruncation` and `ChartRecentringCoefficients`: the positive quadrature at the
+Notation as in `ChartRecentringTail`: the positive quadrature at the
 datum `y` has the nodes `i < M` with weights `w_i = weight(i,y)` and arguments
 `a_i = argument(i,y)`; its Taylor coefficients are `c_e = ∑_{i<M} w_i a_i^e / e!`
 (`column (matrix weight argument) e M y`), and the recentred coefficients are
 
-  `r_j = ∑_{l < d+1-j} c_(j+l) C(j+l,j) 4^l / 8^(j+l)`         (`WideCapTruncation.recentred`).
+  `r_j = ∑_{l < d+1-j} c_(j+l) C(j+l,j) 4^l / 8^(j+l)`         (`ChartRecentringTail.recentred`).
 
 Write `E_K(u) = ∑_{l<K} u^l / l!` (`truncatedExp u K`) and `K_j = (d+1) ∸ j`.
 
@@ -25,17 +26,14 @@ The proof writes `r_j` as the double sum `∑_{l<K_j} ∑_{i<M}` of the cells
 `w_i (a_i^(j+l)/(j+l)!) C(j+l,j) 4^l/8^(j+l)` (`cellMatrix`), interchanges the two finite sums
 (`GaussianRationalFubini.fubini`), and evaluates each inner sum over `l` by
 `KernelNodesTerm.term_identity`.
-
-Not proved here: nothing is assumed; the module has no hypotheses.
 -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1600000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.KernelNodesIdentity
+namespace LeanProofs.IPRA.Analysis.KernelNodesIdentity
 
 open_ipra
-open LeanProofs.IPRA.Analysis
 open GaussianDominantPairAlgebra (radiusPoint subst_radiusPoint)
 open GaussianRationalHorner (qmul subst_qmul)
 open GaussianRationalSyntheticDivision (qmul_congr)
@@ -47,7 +45,8 @@ open GaussianRationalFubini (row column rowFirst)
 open GaussianRationalPolynomialExponential (scalarBody scalar_body_at subst_inverseFactorial)
 open GaussianScalarExponentialDiagonal (coefficient)
 open GaussianFiniteLaplaceMoments (matrix)
-open WideCapTruncation (chartNumerator subst_chartNumerator recentred recentredTerm recentred_body_at)
+open ChartWeights (chartNumerator subst_chartNumerator)
+open ChartRecentringTail (recentred recentredTerm recentred_body_at)
 open KernelNodesTerm (halfPoint subst_halfPoint term_identity)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -120,8 +119,8 @@ theorem recentred_rows (weight argument : PTm 2) (M d y j : PTm n) :
 
 /-- `w (R (m h)) = (R (w m)) h`. -/
 theorem regroup (w R m h : PTm n) : Γ ⊢[PRAAx] qmul w (qmul R (qmul m h)) ≐ qmul (qmul R (qmul w m)) h :=
-  (commute_nested w R (qmul m h)).eqTrans ((qmul_congr (.eqRefl R) (qmul_associative w m h).eqSymm).eqTrans
-    (qmul_associative R (qmul w m) h).eqSymm)
+  ipra_chain [commute_nested w R (qmul m h), qmul_congr (.eqRefl R) (qmul_associative w m h).eqSymm,
+    (qmul_associative R (qmul w m) h).eqSymm]
 
 /-- `(R (w m)) E = R ((w E) m)`. -/
 theorem regroup_exp (R w m E : PTm n) : Γ ⊢[PRAAx] qmul (qmul R (qmul w m)) E ≐ qmul R (qmul (qmul w E) m) :=
@@ -131,8 +130,8 @@ theorem cell_split (weight argument : PTm 2) (l i j y : PTm n) :
     Γ ⊢[PRAAx] cellValue weight argument l i j y ≐
       qmul (qmul (radiusPoint one (pw (num 8) j)) (qmul (inst2 weight i y) (coefficient (inst2 argument i y) j)))
         (coefficient (halfPoint (inst2 argument i y)) l) :=
-  (qmul_associative _ _ _).eqTrans ((qmul_congr (.eqRefl _) (term_identity (inst2 argument i y) j l)).eqTrans
-    (regroup _ _ _ _))
+  ipra_chain [qmul_associative _ _ _, qmul_congr (.eqRefl _) (term_identity (inst2 argument i y) j l),
+    regroup _ _ _ _]
 
 /-- The `i`-th column of the cell matrix is `(1/8^j) · w_i E_K(a_i/2) a_i^j/j!`. -/
 theorem node_column (weight argument : PTm 2) (i K j y : PTm n) :
@@ -157,4 +156,4 @@ theorem recentred_nodes (weight argument : PTm 2) (M d y j : PTm n) :
 
 #print axioms recentred_nodes
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.KernelNodesIdentity
+end LeanProofs.IPRA.Analysis.KernelNodesIdentity

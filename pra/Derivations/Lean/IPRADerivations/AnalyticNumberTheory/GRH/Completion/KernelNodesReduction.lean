@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.ChartRecentringCoefficients
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.KernelNodesIdentity
+import IPRADerivations.Analysis.Polynomials.Translation.KernelNodesIdentity
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.WeightedSums.KernelNodesWeighted
 
 /-!
@@ -164,7 +164,7 @@ theorem coefficient_at (weight argument : PTm 2) (M d y y' s L j : PTm n)
   have rel1 := relative_distance c' R (qmul (radiusPoint one (unit (s+L))) c) (unit L) (unit (s+L))
     (unit_positive _)
     (positive_multiply _ _ (GaussianPositiveExponentialTermBound.actual_positive_fraction one _ (unit_positive _))
-      (PrimeRemainderPositiveLaplaceDisk.positive_moment weight argument j M y hw ha))
+      (GaussianLaplaceDisk.positive_moment weight argument j M y hw ha))
     (qmul_canonical _ _) (by ipra_bound_arith with [radius_bounded one _ (unit_positive (Γ := Γ) (s+L))])
     rel.andE₁ rel.andE₂
   have d2 : Γ ⊢[PRAAx] bounded (qsub (qmul R8 c') (qmul R8 R)) (unit L) (unit (s+L)*pw (num 8) j) := by

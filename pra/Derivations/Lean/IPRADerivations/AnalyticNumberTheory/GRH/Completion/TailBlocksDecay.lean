@@ -63,7 +63,7 @@ open FinitePolePilotTail (nodeBody nodeData subst_nodeData node_at buffer_as_nod
   offset_positive_terms positive_terms_mono)
 open FinitePolePilotTransfer (coefficientRows)
 open PrimeRemainderLaplaceCauchyDiskCaps (canonicalCoefficients)
-open PrimeRemainderLaplaceCoefficientBuffer (buffer)
+open GaussianLaplaceCoefficientBuffer (buffer)
 open GaussianFiniteLaplaceMoments (shiftedPrefix)
 open RationalArgmin (rationalLE rationalLE_congr transitive)
 open RationalGaussianRealPart (real_add)

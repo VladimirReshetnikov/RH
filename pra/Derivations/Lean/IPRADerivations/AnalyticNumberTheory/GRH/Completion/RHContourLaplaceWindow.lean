@@ -1,5 +1,6 @@
+import IPRADerivations.Core.Chain
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.ChartDictionaryAffine
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderPositiveLaplaceDiskReadback
+import IPRADerivations.Analysis.Exponential.FiniteSeries.GaussianLaplaceDiskReadback
 
 /-! A single polynomial for a finite Laplace window. The moment
 columns are formed once from the node programs and then recentered
@@ -23,12 +24,10 @@ open GaussianRationalPolynomialExponential (scalarBody)
 open GaussianRationalReciprocal (qone)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalTranslation (evaluate_congr)
-open PrimeRemainderLaplaceCoefficientBuffer (buffer buffer_length evaluate_at)
-open PrimeRemainderPositiveLaplaceDiskReadback (liftedWeight displacedArgument exact_complex_quadrature)
+open GaussianLaplaceCoefficientBuffer (buffer buffer_length evaluate_at)
+open GaussianLaplaceDiskReadback
+  (liftedWeight displacedArgument relative_weight_at relative_argument_at exact_complex_quadrature)
 open GaussianFiniteLaplaceMoments (shiftedBody shifted_entry)
-open private relative_weight_at relative_argument_at from
-  IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderPositiveLaplaceDiskReadback
-
 variable {n : ℕ} {Γ : List (Fm PTm n)} (weight argument : PTm 2)
 
 def polynomial (d N x r0 : PTm n) :=
@@ -60,9 +59,8 @@ theorem evaluation (d N x r0 z : PTm n) :
       value weight argument N d x r0 z := by
   have arg : Γ ⊢[PRAAx] qadd (qadd r0 qone) (qmul (qnegative qone) z) ≐
       qsub qone (qsub z r0) := by ipra_gauss_eq
-  exact (chart_evaluation _ _ _ _ _ (buffer_length weight argument d N x)).eqTrans
-    ((evaluate_congr (.eqRefl _) arg).eqTrans
-      ((evaluate_at _ _ _ _ _ _).eqTrans (exact_complex_quadrature _ _ _ _ _ _).eqSymm))
+  exact ipra_chain [chart_evaluation _ _ _ _ _ (buffer_length weight argument d N x),
+    evaluate_congr (.eqRefl _) arg, evaluate_at _ _ _ _ _ _, (exact_complex_quadrature _ _ _ _ _ _).eqSymm]
 
 #print axioms polynomial_length
 #print axioms row_at

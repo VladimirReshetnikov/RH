@@ -79,9 +79,9 @@ open FinitePolePilotTransfer (coefficientRows subst_coefficientRows rows_at)
 open OffAxisTest (phasedWeight phased_weight_at)
 open PrimeRemainderLaplaceCauchyDiskCaps (canonicalCoefficients subst_canonicalCoefficients outer_circle_coefficient)
 open PrimeRemainderLaplaceCauchyMomentCaps (estimates estimatesAt cauchy_caps_from_coefficients)
-open PrimeRemainderLaplaceCoefficientBuffer (buffer buffer_length coefficient_at evaluate_at subst_buffer)
+open GaussianLaplaceCoefficientBuffer (buffer buffer_length coefficient_at evaluate_at subst_buffer)
 open PrimeRemainderPositiveLaplaceCauchyPayment (cauchy_at)
-open PrimeRemainderPositiveLaplaceDisk (positive_moment disk_body_at)
+open GaussianLaplaceDisk (positive_moment disk_body_at)
 open GaussianFiniteLaplaceMoments (matrix entry matrix_entry shiftedPrefix shifted_prefix_as_moments)
 open PrimeRemainderPositiveLaplaceTail (positive_self_radius)
 open PrimeRemainderTwoRadiusSum (decayingRows decaying_sum)
@@ -288,7 +288,7 @@ theorem value_one (weight argument : PTm 2) (d N x : PTm n) :
   apply GaussianRationalFiniteSum.sum_congr_bounded
   refine .allI (.impI ?_)
   let Δ := lt (var 0) (Syn.shift (succ d)) :: Γ.map Fm.shift
-  simpa only [Δ, Syn.shift, PrimeRemainderPositiveLaplaceDisk.subst_diskData, subst_pairT,
+  simpa only [Δ, Syn.shift, GaussianLaplaceDisk.subst_diskData, subst_pairT,
     GaussianRationalSyntheticDivision.subst_qone] using
     (disk_body_at (Γ := Δ) weight argument (var 0) (Syn.shift N) (Syn.shift x) qone).eqTrans
       (((qmul_congr (GaussianRationalRoundedPower.qone_power (var 0)) (.eqRefl _)).eqTrans

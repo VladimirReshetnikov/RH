@@ -60,7 +60,7 @@ open GaussianRationalPolynomialDilation (dilated subst_dilated dilated_length di
 open GaussianRationalReciprocal (bound_congr bounded_product powerF)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalTranslation (evaluate_congr)
-open PrimeRemainderLaplaceCoefficientBuffer (buffer buffer_length)
+open GaussianLaplaceCoefficientBuffer (buffer buffer_length)
 open FinitePolePilotChain (diskCap subst_diskCap disk_cap_at)
 open FinitePolePilotDisk (innerAgreement subst_innerAgreement inner_at)
 open AnchorGermTruncation (truncatedTable subst_truncatedTable truncated_length close_at

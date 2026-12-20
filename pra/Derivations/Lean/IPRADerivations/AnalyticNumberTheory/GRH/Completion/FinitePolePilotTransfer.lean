@@ -55,7 +55,7 @@ open FinitePolePilotTail (argumentFloor subst_argumentFloor)
 open PrimeRemainderCauchyPolynomialDifference (difference_length difference_coefficient difference_evaluation)
 open PrimeRemainderLaplaceCauchyDiskCaps (canonicalCoefficients subst_canonicalCoefficients
   subst_defectCircle buffer_inner_coefficient)
-open PrimeRemainderLaplaceCoefficientBuffer (buffer buffer_length coefficient_at subst_buffer)
+open GaussianLaplaceCoefficientBuffer (buffer buffer_length coefficient_at subst_buffer)
 open GaussianFiniteLaplaceMoments (matrix)
 open PrimeRemainderTwoRadiusChain (clock subst_clock)
 open PrimeRemainderTwoRadiusPropagation (inputPrecision subst_inputPrecision)

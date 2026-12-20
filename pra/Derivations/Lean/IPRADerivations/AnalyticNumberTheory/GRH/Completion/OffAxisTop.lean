@@ -45,11 +45,10 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.OffAxisTop
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open GaussianRationalFiniteSum (sum)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid)
 open PrimeRemainderLaplaceCauchyDiskCaps (canonicalCoefficients)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
-open PrimeRemainderLaplaceCoefficientBuffer (buffer)
+open GaussianLaplaceCoefficientBuffer (buffer)
 open PrimeRemainderCenterName (source)
 open SignedGammaWindowSelection.Grid (scalarAt)
 open ActualScheduleAssembly (onSchedule)

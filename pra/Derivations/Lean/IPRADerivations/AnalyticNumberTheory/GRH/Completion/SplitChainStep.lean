@@ -60,7 +60,7 @@ open FinitePolePilotIteration (stageBody stageObservation obs_correct stage_step
 open FinitePolePilotTransfer (chartOverlap coefficients_of_disk disk_of_coefficients)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid argumentBody nearRows sourceReady)
 open PrimeRemainderLaplaceCauchyDiskCaps (canonicalCoefficients)
-open PrimeRemainderLaplaceCoefficientBuffer (buffer)
+open GaussianLaplaceCoefficientBuffer (buffer)
 open SignedGammaWindowSelection.Grid (scalarAt)
 open AnchoredChainGrid (splitWeightBody split_positive_grid)
 

@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderPositiveLaplaceFiniteStep
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.FinitePolePilotPower
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderLaplaceCauchyDiskCaps
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderTwoRadiusSum
@@ -48,7 +49,7 @@ open GaussianRationalPolynomialExponential (factorial_positive)
 open GaussianRationalReciprocal (bound_congr bounded_product)
 open GaussianRootSchedule (binaryLength)
 open PrimeRemainderLaplaceCauchyMomentCaps (one_moment_cap)
-open PrimeRemainderLaplaceCoefficientBuffer (buffer coefficient_at)
+open GaussianLaplaceCoefficientBuffer (buffer coefficient_at)
 open PrimeRemainderPositiveLaplaceCauchyPayment (cauchyAt cauchyCaps)
 open GaussianFiniteLaplaceMoments (entry matrix shiftedPrefix matrix_entry)
 open PrimeRemainderPositiveLaplaceTail (argumentBounds positive_self_radius)

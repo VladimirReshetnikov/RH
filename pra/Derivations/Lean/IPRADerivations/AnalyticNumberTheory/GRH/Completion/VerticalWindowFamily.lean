@@ -69,7 +69,7 @@ open GaussianRationalReciprocal (power subst_power power_succ bounded_power boun
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianReciprocalHorner (qmul_associative)
 open GaussianUniformFiniteSumBound (summandsBounded subst_summandsBounded summand_bound_at)
-open PrimeRemainderLaplaceCoefficientBuffer (buffer buffer_length subst_buffer)
+open GaussianLaplaceCoefficientBuffer (buffer buffer_length subst_buffer)
 open AnchorGermOverlap (anchorDegree subst_anchorDegree)
 open WideTransformCharts (lift lift_eq onDatum on_datum)
 open AgreementChainModel (chartSide)

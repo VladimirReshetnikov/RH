@@ -35,14 +35,14 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.FreeNumeratorDisk
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit_positive)
 open GaussianRootSchedule (binaryLength binary_length_correct)
-open GaussianRationalHorner (evaluate qmul)
+open GaussianRationalHorner (evaluate)
 open GaussianRationalMetric (bounded subst_bounded)
 open GaussianRationalReciprocal (bound_congr bounded_product)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid nodeNum nodeDen argument_body_at sourceReady subst_sourceReady)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
-open PrimeRemainderLaplaceCoefficientBuffer (buffer subst_buffer)
+open GaussianLaplaceCoefficientBuffer (buffer subst_buffer)
 open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 open ActualScheduleFamily (stageGrid)
 open BlockCoverStage (node_den_stage)

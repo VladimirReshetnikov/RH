@@ -32,14 +32,14 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.NodeJoinDisk
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianCoefficientNameBounds (unit_positive)
 open GaussianRootSchedule (binaryLength binary_length_correct)
-open GaussianRationalHorner (evaluate qmul)
+open GaussianRationalHorner (evaluate)
 open GaussianRationalMetric (bounded subst_bounded)
 open GaussianRationalReciprocal (bound_congr bounded_product)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid nodeNum nodeDen argumentBody argument_body_at)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
-open PrimeRemainderLaplaceCoefficientBuffer (buffer subst_buffer)
+open GaussianLaplaceCoefficientBuffer (buffer subst_buffer)
 open PrimeRemainderCenterName (source)
 open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 open ActualScheduleFamily (stageGrid at_stage)
@@ -55,9 +55,10 @@ open DecayCapMass (norm_arith)
 open DecayCapDisk (argument_cap exp_cap cap_envelope_arith subst_decayGuard)
 open NodeJoinCap (centreCap)
 open NodeJoinGrid (nodeExp nodeGrid)
-open NodeJoinMass (nodeJoinStage nodeJoinWeight nodeJoinArgument nodeKDen subst_nodeKDen nodeNormDen
-  subst_nodeNormDen nodeBaseConst nodeLogConst nodeNorm nodeCapEnvelope subst_nodeCapEnvelope node_norm_pow
-  nodeIndex node_stage_range node_stage_den_gk node_stage_weight_decay)
+open NodeJoinMass
+  (nodeJoinStage nodeJoinWeight nodeJoinArgument nodeKDen subst_nodeKDen nodeNormDen subst_nodeNormDen
+   nodeLogConst nodeNorm nodeCapEnvelope subst_nodeCapEnvelope node_norm_pow nodeIndex node_stage_range
+   node_stage_den_gk node_stage_weight_decay)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)

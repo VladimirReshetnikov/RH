@@ -30,7 +30,7 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.BackwardDemand (horizon horizon_step)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid)
-open PrimeRemainderLaplaceCoefficientBuffer (buffer)
+open GaussianLaplaceCoefficientBuffer (buffer)
 open PrimeRemainderLaplaceCauchyDiskCaps (canonicalCoefficients)
 open PrimeRemainderCenterName (source)
 open PrimeRemainderPairedSourceConfiguration (Inputs)

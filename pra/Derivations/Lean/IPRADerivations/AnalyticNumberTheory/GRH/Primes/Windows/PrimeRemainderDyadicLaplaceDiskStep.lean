@@ -21,8 +21,8 @@ open PrimeRemainderCauchyScaledCircle (evaluatedCircle)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid nearRows sourceReady weightBody argumentBody positive_grid)
 open PrimeRemainderDyadicLaplaceStep (rightCovered shortShift dyadic_finite_step)
 open PrimeRemainderLaplaceCauchyDiskCaps (canonicalCoefficients defectCircle caps_from_disk_comparisons)
-open PrimeRemainderLaplaceCoefficientBuffer (buffer)
-open PrimeRemainderPositiveLaplaceDisk (diskPrefix disk_prefix_cap)
+open GaussianLaplaceCoefficientBuffer (buffer)
+open GaussianLaplaceDisk (diskPrefix disk_prefix_cap)
 open GaussianFiniteLaplaceMoments (shiftedPrefix)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

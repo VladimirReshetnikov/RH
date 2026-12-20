@@ -64,7 +64,7 @@ open FinitePolePilotChain (diskCap)
 open FinitePolePilotDisk (innerAgreement)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid argumentBody nearRows sourceReady subst_sourceReady weightBody)
 open PrimeRemainderLaplaceCauchyDiskCaps (canonicalCoefficients)
-open PrimeRemainderLaplaceCoefficientBuffer (buffer)
+open GaussianLaplaceCoefficientBuffer (buffer)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.FinitePolePilotTransfer
-import IPRADerivations.Foundations.PowerTactics
+import IPRADerivations.Analysis.Polynomials.Translation.ChartRecentringTail
 
 /-!
 # Coefficient caps of the short window from a germ cap on the disk of radius thirty-two
@@ -55,7 +55,7 @@ open FinitePolePilotTransfer (coefficientRows subst_coefficientRows rows_at)
 open PrimeRemainderCauchyScaledCircle
   (evaluatedCircle coefficient_bound subst_unitCircle subst_evaluatedCircle)
 open PrimeRemainderLaplaceCauchyDiskCaps (canonicalCoefficients subst_canonicalCoefficients)
-open PrimeRemainderPositiveLaplaceDisk (positive_moment)
+open GaussianLaplaceDisk (positive_moment)
 open GaussianFiniteLaplaceMoments (matrix moment_cutoff_order)
 open RationalArgmin (transitive)
 
@@ -126,17 +126,7 @@ private theorem pay_high (E S B T U : PTm n) (h₁ : Γ ⊢[PRAAx] le (E*U) T) (
 
 /-! ### The tables -/
 
-/-- `|c_j(M)| ≤ A / 2^(s j)` for every `j < J`. -/
-def columnCaps (weight argument : PTm 2) (M J y A s : PTm n) : Fm PTm n := .all
-  (lt (var 0) (Syn.shift J) ⟶
-    bounded (column (matrix weight argument) (var 0) (Syn.shift M) (Syn.shift y)) (Syn.shift A)
-      (unit (Syn.shift s*var 0)))
-ipra_subst columnCaps [Syn.shift_subst,Syn.subst_shift]
-
-theorem caps_at (weight argument : PTm 2) (M J y A s j : PTm n)
-    (h : Γ ⊢[PRAAx] columnCaps weight argument M J y A s) (hj : Γ ⊢[PRAAx] lt j J) :
-    Γ ⊢[PRAAx] bounded (column (matrix weight argument) j M y) A (unit (s*j)) := by
-  ipra_elim h at j with [hj] using [columnCaps]
+export ChartRecentringTail (columnCaps subst_columnCaps caps_at)
 
 private theorem cap_row (weight argument : PTm 2) (M N d y C B p j : PTm n)
     (hMN : Γ ⊢[PRAAx] le M N)

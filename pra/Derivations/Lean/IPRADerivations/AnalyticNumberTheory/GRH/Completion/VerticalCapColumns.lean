@@ -15,7 +15,7 @@ stage `t` of the window along a path is `buffer (verticalWeight W a Kp) (lift a)
   `λ_i(x) = E_{K+1}(a_i(x)/2)`,   `K = Kp(x)`.
 
 Its coefficient of degree `j` is the column `Σ_{i<N} w_i(t,x)·a_i(x)^j/j!` of the matrix
-`matrix (verticalWeight W a Kp) (lift a)` (`PrimeRemainderLaplaceCoefficientBuffer.coefficient_at`).
+`matrix (verticalWeight W a Kp) (lift a)` (`GaussianLaplaceCoefficientBuffer.coefficient_at`).
 The real window with the same starting weights and the real arguments `b_i` has the moments
 `m_j = Σ_{i<N} W_i(x)·b_i(x)^j/j! = column (matrix W b) j N x`. If `a_i = v·b_i`
 (`turnedTerms a b N x v`), the entry of the vertical matrix is
@@ -75,7 +75,7 @@ open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianScalarExponentialDiagonal (coefficient_congr)
 open GaussianScalarExponentialScaling (scaled_term)
 open GaussianUniformFiniteSumBound (summandsBounded subst_summandsBounded summand_bound_at)
-open PrimeRemainderLaplaceCoefficientBuffer (buffer coefficient_at)
+open GaussianLaplaceCoefficientBuffer (buffer coefficient_at)
 open GaussianFiniteLaplaceMoments (matrix entry matrix_entry)
 open PrimeRemainderPositiveLaplaceTail (positive_self_radius)
 open AnchorGermOverlap (anchorDegree subst_anchorDegree)

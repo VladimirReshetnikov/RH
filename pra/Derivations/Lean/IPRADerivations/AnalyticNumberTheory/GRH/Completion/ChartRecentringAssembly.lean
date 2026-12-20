@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.ChartRecentringHead
+import IPRADerivations.Analysis.Polynomials.Translation.ChartRecentringHead
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.ChartRecentringGuard
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.WideCapAssembly
 
@@ -47,7 +47,7 @@ open FinitePolePilotChain (diskCap)
 open FinitePolePilotDisk (innerAgreement)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid argumentBody nearRows sourceReady weightBody)
 open PrimeRemainderLaplaceCauchyDiskCaps (canonicalCoefficients)
-open PrimeRemainderLaplaceCoefficientBuffer (buffer)
+open GaussianLaplaceCoefficientBuffer (buffer)
 open WideCapOverlap (schedule_orders)
 open WideCapAssembly (wideGermInputs wide_pole_contradiction)
 open ChartRecentringGuard (constantCap capAt noSlack lengthSum truncation_on_schedule)

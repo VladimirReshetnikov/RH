@@ -58,7 +58,7 @@ open GaussianRationalReciprocal (bound_congr)
 open GaussianUniformFiniteSumBound (summandsBounded)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
-open PrimeRemainderLaplaceCoefficientBuffer (buffer)
+open GaussianLaplaceCoefficientBuffer (buffer)
 open PrimeRemainderCenterName (source)
 open SignedGammaWindowSelection.Grid (scalarAt)
 open ActualScheduleClock (degreeProgram)
@@ -277,8 +277,8 @@ theorem headed_centre (g : Grid) (s₀ : Inputs) (M c T P : PTm 1) (G : PTm 3)
       (by ipra_pos [unit_positive _])
       (by simpa only [product_program_at, headed_factor_at, head_half_at] using ag.andE₁)
       (headed_value_at _ _ _ _ _ centrePoint R Af AhT hGT
-        (PrimeRemainderLaplaceCoefficientBuffer.buffer_length _ _ _ _ _)
-        (PrimeRemainderLaplaceCoefficientBuffer.buffer_length _ _ _ _ _) hHT hR capFT capHT centre_unit))
+        (GaussianLaplaceCoefficientBuffer.buffer_length _ _ _ _ _)
+        (GaussianLaplaceCoefficientBuffer.buffer_length _ _ _ _ _) hHT hR capFT capHT centre_unit))
     ag.andE₂
 
 #print axioms half_centre_bound

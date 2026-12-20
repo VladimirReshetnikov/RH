@@ -53,14 +53,13 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.ZeroFreeModelStage
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.BackwardDemand (horizon)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianCoefficientNameBounds (unit)
 open GaussianRationalHorner (qadd qmul)
 open GaussianRationalLowerBounds (lower)
 open GaussianRationalMetric (bounded subst_bounded qsub)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
-open PrimeRemainderLaplaceCoefficientBuffer (buffer)
+open GaussianLaplaceCoefficientBuffer (buffer)
 open PrimeRemainderCenterName (source)
 open SignedGammaWindowSelection.Grid (scalarAt)
 open ActualScheduleClock (demand degreeProgram)

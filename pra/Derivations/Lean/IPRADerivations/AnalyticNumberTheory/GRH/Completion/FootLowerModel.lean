@@ -61,17 +61,16 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.FootLowerModel
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianCoefficientNameBounds (unit)
 open GaussianRationalCoefficientScaling (scaled)
-open PrimeRemainderLaplaceCoefficientBuffer (buffer buffer_length)
+open GaussianLaplaceCoefficientBuffer (buffer buffer_length)
 open SignedGammaWindowSelection.Grid (scalarAt)
 open FinitePolePilotChain (diskCap)
 open FinitePolePilotDisk (innerAgreement)
 open ChartDictionaryGerms (productTable)
 open AnchorGermTable (anchorGerm)
 open AnchorGermTruncation (truncatedTable truncationClose)
-open AnchorGermProduct (truncatedProduct product_length)
+open AnchorGermProduct (product_length)
 open PoleSumChart (polarChart polar_chart_length)
 open PoleSumAnchor (anchor_scaled_length)
 open HeadGermFactor (headedTable headed_length)

@@ -67,7 +67,7 @@ open GaussianRationalReciprocal (bound_congr bounded_product)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid nodeNum nodeDen argument argument_body_at meshScale
   sourceReady subst_sourceReady)
 open PrimeRemainderPairedSourceConfiguration (Inputs)
-open PrimeRemainderLaplaceCoefficientBuffer (buffer subst_buffer)
+open GaussianLaplaceCoefficientBuffer (buffer subst_buffer)
 open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 open ActualScheduleFamily (stageGrid)
 open BlockCoverStage (node_den_stage)

@@ -61,7 +61,7 @@ open FinitePolePilotChain (diskCap subst_diskCap)
 open FinitePolePilotDisk (innerAgreement subst_innerAgreement)
 open FinitePolePilotTransfer (chartOverlap subst_chartOverlap)
 open PrimeRemainderLaplaceCauchyDiskCaps (canonicalCoefficients subst_canonicalCoefficients)
-open PrimeRemainderLaplaceCoefficientBuffer (buffer buffer_length coefficient_canonical subst_buffer)
+open GaussianLaplaceCoefficientBuffer (buffer buffer_length coefficient_canonical subst_buffer)
 open WideCapAssembly (wideGermInputs)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
