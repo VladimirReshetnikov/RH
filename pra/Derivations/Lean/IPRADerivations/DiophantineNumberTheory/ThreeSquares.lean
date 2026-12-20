@@ -1,4 +1,4 @@
-import IPRADerivations.Foundations.NumeralPrimes
+import IPRADerivations.Foundations.NumeralArithmetic
 
 /-!
 # The three-square obstruction
@@ -57,13 +57,7 @@ theorem sq_cases {φ : Fm PTm k} (x : PTm k)
     · exact K 1 (Or.inr (Or.inl rfl)) _ _ (by intro a ha; simp [ha]) (sq_oe Prf.hyp1 Prf.hyp0)
     · exact K 1 (Or.inr (Or.inl rfl)) _ _ (by intro a ha; simp [ha]) (sq_oo Prf.hyp1 Prf.hyp0)
 
-/-! ## Numerals -/
-
-/-- Distinct numerals are different. -/
-theorem num_ne {a b : ℕ} (h : a ≠ b) (e : Γ ⊢[PRAAx] (num a : PTm k) ≐ num b) : Γ ⊢[PRAAx] Fm.bot := by
-  rcases Nat.lt_or_gt_of_ne h with hlt | hgt
-  · exact lt_irrefl (num b) _ (lt_congr e (.eqRefl _) (num_lt hlt))
-  · exact lt_irrefl (num b) _ (lt_congr (.eqRefl _) e (num_lt hgt))
+export LeanProofs.IPRA.Foundations.NumeralPrimes (num_ne)
 
 /-! ## Three residues -/
 

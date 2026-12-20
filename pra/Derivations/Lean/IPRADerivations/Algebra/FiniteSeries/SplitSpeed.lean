@@ -29,7 +29,8 @@ open LeanProofs.IPRA.AnalyticNumberTheory.ModularArithmetic (primePowerInverse)
 open LeanProofs.IPRA.DiophantineNumberTheory.ModularCertificate (rem_add_congr)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_mul' eq_of_dvd')
 open LeanProofs.IPRA.DiophantineNumberTheory.QuadraticReciprocityGoal (signBit)
-open LeanProofs.IPRA.Algebra.PolynomialWords (root_of_residue prime_dvd_prime_eq)
+open LeanProofs.IPRA.Algebra.PolynomialWords (root_of_residue)
+open LeanProofs.IPRA.AnalyticNumberTheory.Mobius (not_dvd_prime)
 
 variable [Coefficients] [ModularCoefficients] [MonicCoefficients] [CoordinateCoefficients]
   {n : ℕ} {Γ : List (Fm PTm n)}
@@ -52,7 +53,7 @@ theorem split_speed (p k F R S δ x : PTm n)
       coeffMul q F R S α α ≐ coeffScale q F (pred q) (coeffScalar q F R S δ) ⋏
       α ≐ coeffAdd q F (coeffScale q F x (coeffUnit q F R S)) (coeffScale q F p Cw) := by
   intro q α
-  letI : UnitalCoefficients := ⟨fun q F R S A hq hF hR => monic_unit_action q F R S A hq hF hR⟩
+  let : UnitalCoefficients := ⟨monic_unit_action⟩
   let unit := coeffUnit q F R S
   let sδ := coeffScalar q F R S δ
   let C := coeffNeg q F sδ
@@ -114,7 +115,7 @@ theorem split_speed_of_residue (p q k F R S : PTm n)
   intro Q
   obtain ⟨x, hx⟩ := root_of_residue hp hq op oq h3q ne hq'
   have unit : Γ ⊢[PRAAx] neg (rem q p ≐ zero) :=
-    .impI (ne.wk.impE (prime_dvd_prime_eq hp.wk hq.wk Prf.hyp0))
+    not_dvd_prime hp hq ne
   obtain ⟨Cw, h⟩ := split_speed p k F R S q x hp hk hF hR h2 unit hx.andE₂
   exact ⟨x, Cw, .andI hx.andE₁ h⟩
 

@@ -42,31 +42,9 @@ open QuadraticSupplements (root_of_sign)
 open TwoSquaresObstruction (two_obstruction no_root parities_three)
 open PrimesModFour (mod4_of_parities)
 open ModularCertificate (rem_add_congr)
-open Coprime (dvd_mul' eq_of_dvd')
+open Coprime (dvd_mul')
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-/-- A prime that divides a prime is equal to it. -/
-theorem prime_dvd_prime_eq {r p : PTm n} (hr : Γ ⊢[PRAAx] prime r) (hp : Γ ⊢[PRAAx] prime p)
-    (hdvd : Γ ⊢[PRAAx] dvd r p) : Γ ⊢[PRAAx] r ≐ p := by
-  have hrPos := Common.pos_of_two_le hr.andE₁
-  have hp2 : Γ ⊢[PRAAx] le two p := hp.andE₁
-  have hEq : Γ ⊢[PRAAx] p ≐ r * quo p r := eq_of_dvd' hrPos hdvd
-  have hQuo1 : Γ ⊢[PRAAx] le one (quo p r) := by
-    refine .orE (zero_or_succ (quo p r)) ?_ ?_
-    · have hp0 : ((quo p r ≐ zero) :: Γ) ⊢[PRAAx] p ≐ zero :=
-        hEq.wk.eqTrans ((congrMul (.eqRefl r) Prf.hyp0).eqTrans (mul_zero r))
-      exact .botE _ (lt_irrefl zero _ (le_congr (.eqRefl one) hp0 (le_trans (le_succ_self one) hp2.wk)))
-    · exact le_congr (.eqRefl one) Prf.hyp0.eqSymm (Common.one_le_succ _)
-  have hLe : Γ ⊢[PRAAx] le r p :=
-    le_congr (Common.mul_one_right r) hEq.eqSymm (mul_le_mul_left r hQuo1)
-  refine .orE (lt_or_le r p) ?_ (le_antisymm hLe.wk Prf.hyp0)
-  have hAll : Γ ⊢[PRAAx]
-      Fm.all (le two (var 0) ⟶ lt (var 0) (Syn.shift p) ⟶ neg (dvd (var 0) (Syn.shift p))) :=
-    hp.andE₂
-  have hAt : (lt r p :: Γ) ⊢[PRAAx] le two r ⟶ lt r p ⟶ neg (dvd r p) := by
-    ipra_elim hAll.wk at r using [Fermat.subst_prime]
-  exact .botE _ (.impE (.impE (.impE hAt hr.andE₁.wk) Prf.hyp0) hdvd.wk)
 
 private theorem sum_of_root {p c x w : PTm n} (pos : Γ ⊢[PRAAx] p ≐ succ (pred p))
     (hx : Γ ⊢[PRAAx] rem (pw x two + c) p ≐ zero)
@@ -107,7 +85,7 @@ theorem noRoot_reciprocal_three {p q : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hq :
   have sgn : Γ ⊢[PRAAx] signBit p q ≐ zero := by
     ipra_lc natEq opp - natEq hq'
   have unit : Γ ⊢[PRAAx] neg (rem q p ≐ zero) :=
-    .impI (ne.wk.impE (prime_dvd_prime_eq hp.wk hq.wk Prf.hyp0))
+    Mobius.not_dvd_prime hp hq ne
   exact noRoot_of_square hp op h3p unit sgn
 
 /-- A prime `q ≡ 3 (mod 4)` and an odd prime `p ≠ q`: if `p` is a nonsquare modulo `q`, then
@@ -121,12 +99,6 @@ theorem noRoot_of_nonresidue {p q : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hq : Γ
   · exact noRoot_reciprocal hp.wk hq.wk oq.wk ne.wk (mod4_of_parities op.wk Prf.hyp0) hq'.wk
   · exact noRoot_reciprocal_three hp.wk hq.wk op.wk Prf.hyp0 oq.wk h3q.wk ne.wk hq'.wk
 
-private theorem num_clash {a b : ℕ} (ne : a ≠ b) (eq : Γ ⊢[PRAAx] (num a : PTm n) ≐ num b) :
-    Γ ⊢[PRAAx] Fm.bot := by
-  rcases lt_or_gt_of_ne ne with lt | gt
-  · exact lt_irrefl _ _ (lt_congr eq (.eqRefl _) (num_lt lt))
-  · exact lt_irrefl _ _ (lt_congr eq.eqSymm (.eqRefl _) (num_lt gt))
-
 /-- A numeral prime `q ≡ 3 (mod 4)` and a class `r` of nonsquares modulo `q`: for every odd prime
 `p ≡ r (mod q)`, `X² + q` has no root modulo `p`. -/
 theorem noRoot_of_class {p : PTm n} {q r : ℕ} (hq : q.Prime) (q3 : q % 4 = 3)
@@ -139,12 +111,7 @@ theorem noRoot_of_class {p : PTm n} {q r : ℕ} (hq : q.Prime) (q3 : q % 4 = 3)
     rw [q3] at h
     exact (congrAp2 remF (.eqRefl _) (num_mul 2 2)).eqTrans h
   have par := parities_three m4
-  have ne : Γ ⊢[PRAAx] neg (p ≐ num q) := by
-    refine .impI ?_
-    have eq := (congrAp2 remF (Prf.hyp0 (Γ := Γ) (Ax := PRAAx) (φ := p ≐ num q)) (.eqRefl (num q))).eqSymm
-    have z := num_remainder (Γ := Γ) (n := n) q q hq.pos
-    rw [Nat.mod_self] at z
-    exact num_clash (by simpa using miss 0 hq.pos) (z.eqSymm.wk.eqTrans (eq.eqTrans hr.wk))
+  have ne := ne_of_nonsquare_residue hq.pos miss hr
   exact noRoot_of_nonresidue hp (num_prime hq) op par.andE₁ par.andE₂ ne
     (sign_of_residue hq.pos miss hr)
 
@@ -159,13 +126,6 @@ theorem noRoot_seven {p : PTm n} {r : ℕ} (class7 : r = 3 ∨ r = 5 ∨ r = 6)
     (hr : Γ ⊢[PRAAx] rem p (num 7) ≐ num r) : Γ ⊢[PRAAx] noRoot p (num 7) := by
   refine noRoot_of_class (q := 7) (r := r) (by decide) (by decide) ?_ hp op hr
   rcases class7 with h | h | h <;> subst h <;> decide
-
-/-- A residue class modulo `M = d·k` determines the class modulo `d`. -/
-theorem class_reduction {p : PTm n} {M r d k : ℕ} (hd : 1 ≤ d) (hM : 1 ≤ M) (factor : M = d*k)
-    (hr : Γ ⊢[PRAAx] rem p (num M) ≐ num r) :
-    Γ ⊢[PRAAx] rem p (num d) ≐ num (r % d) :=
-  (Division.rem_rem_of_mul (num_pos hd) (num_pos hM) (num_factor factor)).eqSymm.eqTrans
-    ((congrAp2 remF hr (.eqRefl _)).eqTrans (num_remainder r d hd))
 
 /-- The two parities of a term in the class `3` modulo the numeral `4`. -/
 theorem parities_of_three {p : PTm n} (h4 : Γ ⊢[PRAAx] rem p (num 4) ≐ num 3) :
@@ -203,7 +163,6 @@ theorem noRoot_seven_mod_twenty_eight {p : PTm n} {r : ℕ} (class28 : r = 3 ∨
   rcases class28 with h | h | h <;> subst h <;>
     exact noRoot_progression_three (q := 7) (by decide) (by decide) (by decide) (by decide) hp hr
 
-#print axioms prime_dvd_prime_eq
 #print axioms noRoot_of_square
 #print axioms noRoot_one
 #print axioms noRoot_reciprocal_three
@@ -211,7 +170,6 @@ theorem noRoot_seven_mod_twenty_eight {p : PTm n} {r : ℕ} (class28 : r = 3 ∨
 #print axioms noRoot_of_class
 #print axioms noRoot_three
 #print axioms noRoot_seven
-#print axioms class_reduction
 #print axioms parities_of_three
 #print axioms noRoot_one_mod_four
 #print axioms noRoot_progression_three

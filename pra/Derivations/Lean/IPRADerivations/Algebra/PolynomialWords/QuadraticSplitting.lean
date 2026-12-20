@@ -100,7 +100,7 @@ theorem neg_sign_reciprocal {p q : PTm n} (hp : Γ ⊢[PRAAx] prime p) (hq : Γ 
   have gm : Γ ⊢[PRAAx] gcd p (pred p) ≐ one :=
     gcd_comm_one pos (unit_of_lt hp m1 (Common.pred_lt pos))
   have unit : Γ ⊢[PRAAx] neg (dvd p q) :=
-    .impI (ne.wk.impE (prime_dvd_prime_eq hp.wk hq.wk Prf.hyp0))
+    Mobius.not_dvd_prime hp hq ne
   have gq : Γ ⊢[PRAAx] gcd p q ≐ one := gcd_prime hp unit
   have A : Γ ⊢[PRAAx] assumptions p q := .andI hp (.andI hq (.andI op (.andI oq ne)))
   have first := minus_one_law hp op
