@@ -46,8 +46,9 @@ set_option maxHeartbeats 800000
 namespace LeanProofs.IPRA.Analysis.RationalStarAlgebraTraceForm
 
 open_ipra
-open LeanProofs.IPRA (one two)
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (prime_two)
+open RationalRepresentationOrder (scalar_one_nonzero)
+open LeanProofs.IPRA.Order (zero_lt_one)
+open LeanProofs.IPRA (one)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
@@ -139,7 +140,7 @@ open RationalBlockSchur
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
 open RationalScalarPowerGaussianEmbedding (power subst_power power_zero power_succ)
 open RationalPrimeValuation
-  (nonzero subst_nonzero value subst_value congr_value value_multiply value_of_representation)
+  (nonzero subst_nonzero value subst_value congr_value value_multiply)
 open RationalPrimeValuationOrder (nonzero_of_rationalEq)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -180,13 +181,6 @@ private theorem congrRecode {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) :
     Γ ⊢[PRAAx] recode a ≐ recode b := by
   ipra_congr (recode (var 0) : PTm 1) with [h] using [subst_recode]
 
-private theorem scalar_one_nonzero : Γ ⊢[PRAAx] nonzero (scalarOne : PTm n) :=
-  (value_of_representation two scalarOne one (ZT.ofNat one) prime_two
-    (le_congr (.eqRefl _) (Foundations.GapDecision.zabs_ofNat one).eqSymm (le_refl one))
-    (le_refl one)
-    (LeanProofs.IPRA.Analysis.RationalIntegerNormalization.normalize_preserves_value
-      (ZT.ofNat one) one (le_refl one))).andE₁
-
 private theorem ratEq_mul_one_left (x : PTm n) :
     Γ ⊢[PRAAx] rationalEq (multiply scalarOne x) x :=
   rationalEq_trans (rationalEq_of_eq (multiply_one_left x)) (rationalEq_recode x)
@@ -207,24 +201,12 @@ private theorem mul_middle_swap (a b c : PTm n) :
     ((multiply_associative a b c).eqSymm.eqTrans
       ((multiply_congr (multiply_commutative a b) (.eqRefl c)).eqTrans (multiply_associative b a c)))
 
-private theorem zero_lt_one : Γ ⊢[PRAAx] lt (zero : PTm n) one :=
-  Order.zero_lt_of_eq_succ (.eqRefl one)
-
 private theorem ratInv_identityMat (m : PTm n) :
     Γ ⊢[PRAAx] matEq (ratInv (identityMat m) m) (identityMat m) m m := by
   have hDet : Γ ⊢[PRAAx] nonzero (determinant (identityMat m) m) :=
     nonzero_of_rationalEq scalar_one_nonzero (determinant_identityMat m)
   exact matInv_unique (identityMat m) (ratInv (identityMat m) m) (identityMat m) m
     (ratInv_mul_left (identityMat m) m hDet) (matMul_id_left (identityMat m) m m)
-
-private theorem nonzero_det_of_inv_left (C m : PTm n)
-    (hC : Γ ⊢[PRAAx] matEq (matMul C C m m m) (identityMat m) m m) :
-    Γ ⊢[PRAAx] nonzero (determinant C m) := by
-  have hEq : Γ ⊢[PRAAx] rationalEq (multiply (determinant C m) (determinant C m)) scalarOne :=
-    rationalEq_trans (rationalEq_symm (determinant_matMul C C m))
-      (rationalEq_trans (determinant_congr_matEq _ _ m hC) (determinant_identityMat m))
-  have hNZ := nonzero_of_rationalEq scalar_one_nonzero hEq
-  exact ((RationalLocalSmith.nonzero_multiply_iff (determinant C m) (determinant C m)).iffMp hNZ).andE₁
 
 private theorem ratSum_single (f : PTm 2) (N k x : PTm n)
     (hk : Γ ⊢[PRAAx] lt k N)

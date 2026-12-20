@@ -1,3 +1,4 @@
+import IPRADerivations.Core.OffsetOrder
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixTraceAndProjectors
 import IPRADerivations.Analysis.Inequalities.NonnegativeArithmetic.RootFreeGreedyRank
 
@@ -33,6 +34,7 @@ set_option maxHeartbeats 800000
 namespace LeanProofs.IPRA.Analysis.RationalMetricTraceInequalities
 
 open_ipra
+open LeanProofs.IPRA.Order (zero_lt_one)
 open LeanProofs.IPRA (one two)
 open LeanProofs.IPRA.AlgebraTactics (zt_mul_le_cancel_nat_left)
 open RationalRepresentationOrder (nonneg_num_of_rationalLE_zero rationalEq_zero_of_num_eq
@@ -114,8 +116,6 @@ open RootFreeGreedyRank (orbit_step_gain trace_Z_sq_bound trace_complement_lower
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-! ## Basic Helpers and Rational/ZT Bridges -/
-
-private theorem zero_lt_one : Γ ⊢[PRAAx] lt zero one := le_refl one
 
 private theorem product_nonneg' {a b : PTm n}
     (ha : Γ ⊢[PRAAx] rationalLE scalarZero a) (hb : Γ ⊢[PRAAx] rationalLE scalarZero b) :

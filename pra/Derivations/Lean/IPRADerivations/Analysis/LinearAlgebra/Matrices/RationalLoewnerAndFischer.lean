@@ -37,28 +37,26 @@ set_option maxHeartbeats 1000000
 namespace LeanProofs.IPRA.Analysis.RationalLoewnerAndFischer
 
 open_ipra
+open RationalRepresentationOrder (scalar_one_positive nonneg_num_of_rationalLE_zero)
+open LeanProofs.IPRA.Order (zero_lt_one)
 open LeanProofs.IPRA (one two inst2 subst_inst2 congrInst2 subst_repl_shift)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
 open LeanProofs.IPRA.Foundations.BoundedSyntaxInduction (induction_of_formula)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalRowIndependence (transpose subst_transpose)
-open GaussianRationalSyntheticBounds (natCode_represents)
 open RationalArgmin (rationalEq rationalLE subst_rationalEq subst_rationalLE
   rationalLE_congr reflexive transitive eq_le)
 open RationalAlgebra (add_congr multiply_congr multiply_commutative multiply_associative
   multiply_monotone_right positive_product)
 open RationalArithmetic (add multiply negative subst_add subst_multiply subst_negative)
-open RationalDivision (subtract subst_subtract reciprocal subst_reciprocal
+open RationalDivision (subtract subst_subtract subst_reciprocal
   positive subst_positive rationalEq_of_eq rationalEq_refl rationalEq_symm rationalEq_trans
   rationalEq_recode rationalEq_add_congr rationalEq_multiply_congr rationalEq_subtract_congr
   add_subtract_cancel add_zero_left add_zero_right subtract_self
   multiply_zero_left multiply_zero_right multiply_one_left multiply_one_right
-  multiply_reciprocal_right positive_nonzero)
+  positive_nonzero)
 open RationalGaussianEmbedding (scalarZero scalarOne subst_scalarZero subst_scalarOne)
-open RationalIntegerNormalization (normalize_preserves_value)
-open RationalNormalForm (denominator_positive)
-open RationalSupMetric (numeratorOf denominatorOf)
 open RationalScalarPowerGaussianEmbedding (power subst_power power_zero power_succ)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
 open RationalMatrixAlgebra (cell_congr
@@ -74,8 +72,7 @@ open RationalBlockMatrices (subMat subst_subMat subMat_at
 open RationalBlockTriangular (zeroMat subst_zeroMat zeroMat_at
   matNeg subst_matNeg matNeg_at matAdd subst_matAdd matAdd_at matAdd_congr_matEq
   matAdd_zero_left matAdd_zero_right matAdd_neg_cancel matAdd_comm matAdd_assoc
-  matEq_hcatMat matEq_vcatMat transpose_identityMat transpose_zeroMat
-  matMul_zero_left matMul_zero_right)
+  matEq_hcatMat matEq_vcatMat transpose_identityMat transpose_zeroMat)
 open RationalKroneckerProduct (determinant_zero)
 open RationalLocalInversion (scaleMat subst_scaleMat scaleMat_at determinant_scaleMat)
 open RationalLocalLattice (subMat_zero_at)
@@ -88,8 +85,8 @@ open RationalSymmetricFactorization (symmetric subst_symmetric symmetric_at
   residual subst_residual residual_congr)
 open RationalPositiveDefiniteInverse (ratInv subst_ratInv ratInv_mul_left ratInv_mul_right
   ratInv_symmetric ratInv_congr_matEq symmetric_to_matEq_transpose symmetric_of_matEq_transpose
-  bilinearForm subst_bilinearForm quadForm subst_quadForm
-  quadForm_nonneg stdBasisVec positive_reciprocal positive_mul
+  subst_bilinearForm quadForm subst_quadForm
+  quadForm_nonneg stdBasisVec positive_mul
   rationalLE_of_rationalEq rationalLE_of_rationalEq_left rationalLE_of_rationalEq_right
   rationalLE_add_nonneg rationalLE_mul_nonneg)
 open RationalMatrixTraceAndProjectors (matSub subst_matSub matSub_at matSub_congr_matEq
@@ -101,7 +98,8 @@ open RationalOrthogonalBasis (rationalEqB positiveB positivePivotsB vecZero subs
   positive_congr positive_nonneg positive_of_rationalEq positive_of_le_pos positive_left_of_mul_pos
   subMat_residual_eq_blockSchur subMat_hcat_left subMat_hcat_right subMat_vcat_top subMat_vcat_bot
   subMat_full symmetric_congr_matEq)
-open RationalPositiveDefiniteEquivalence (posSemiDef posDef loewnerLe
+open RationalPositiveDefiniteEquivalence (quadForm_zeroMat posSemiDef_congr_matEq posSemiDef_metricGram
+  posSemiDef posDef loewnerLe
   subst_posSemiDef subst_posDef subst_loewnerLe
   posSemiDef_at posDef_at loewnerLe_at
   quadForm_congr_dim quadForm_congr_vec quadForm_congr_matEq quadForm_matAdd_metric quadForm_matSub_metric
@@ -147,15 +145,6 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
     Syn.subst σ (one : PTm k) = (one : PTm l) := by
   simp [one, PTm.subst_succ, PTm.subst_zero]
 
-private theorem zero_lt_one : Γ ⊢[PRAAx] lt zero one := le_refl one
-
-private theorem nonneg_num_of_rationalLE_zero {a : PTm n}
-    (h : Γ ⊢[PRAAx] rationalLE scalarZero a) :
-    Γ ⊢[PRAAx] le (numeratorOf a).neg (numeratorOf a).pos :=
-  GaussianRationalL1.nonnegative_of_lower scalarZero a
-    (GaussianRationalL1.nonnegative_of_representation scalarZero zero one (le_refl one)
-      (natCode_represents zero)) h
-
 private theorem posSemiDef_shift {A m : PTm n} (h : Γ ⊢[PRAAx] posSemiDef A m) :
     (Γ.map Fm.shift) ⊢[PRAAx] posSemiDef (Syn.shift A) (Syn.shift m) := by
   simpa only [Fm.shift, Syn.shift, subst_posSemiDef] using h.shift
@@ -167,20 +156,6 @@ private theorem posDef_shift {A m : PTm n} (h : Γ ⊢[PRAAx] posDef A m) :
 private theorem loewnerLe_shift {A B m : PTm n} (h : Γ ⊢[PRAAx] loewnerLe A B m) :
     (Γ.map Fm.shift) ⊢[PRAAx] loewnerLe (Syn.shift A) (Syn.shift B) (Syn.shift m) := by
   simpa only [Fm.shift, Syn.shift, subst_loewnerLe] using h.shift
-
-private theorem scalar_one_positive : Γ ⊢[PRAAx] positive (scalarOne : PTm n) := by
-  have hr : Γ ⊢[PRAAx] RationalArithmetic.represents (scalarOne : PTm n) (ZT.ofNat one) one :=
-    normalize_preserves_value (ZT.ofNat one) one (le_refl one)
-  have he := ZT.toZ_eq hr
-  have hNat : Γ ⊢[PRAAx] (numeratorOf (scalarOne : PTm n)).pos ≐
-      (numeratorOf (scalarOne : PTm n)).neg + one * denominatorOf (scalarOne : PTm n) := by
-    simp only [ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_one, map_one] at he
-    simp only [ZT.toZ] at he
-    apply deriveNat
-    simp only [Q.mk_add, Q.mk_mul, Q.mk_one, map_add, map_mul, map_one]
-    linear_combination -he
-  have hP := denominator_positive (Γ := Γ) (scalarOne : PTm n)
-  ipra_le sl hP with natEq hNat
 
 private def rationalLEB {k : ℕ} (a b : PTm k) : BFm k :=
   BFm.le (RationalArgmin.left a b) (RationalArgmin.left b a)
@@ -263,64 +238,12 @@ theorem positive_power (a k : PTm n) (ha : Γ ⊢[PRAAx] positive a) :
 theorem rationalLE_mul_pos_left {c a b : PTm n}
     (hc : Γ ⊢[PRAAx] positive c) (h : Γ ⊢[PRAAx] rationalLE a b) :
     Γ ⊢[PRAAx] rationalLE (multiply c a) (multiply c b) :=
-  rationalLE_congr (multiply_commutative a c) (multiply_commutative b c)
-    (multiply_monotone_right a b c (le_of_lt hc) h)
+  RationalArithmetic.multiply_monotone c a b (le_of_lt hc) h
 
 theorem rationalLE_cancel_pos_left {c a b : PTm n}
     (hc : Γ ⊢[PRAAx] positive c) (h : Γ ⊢[PRAAx] rationalLE (multiply c a) (multiply c b)) :
-    Γ ⊢[PRAAx] rationalLE a b := by
-  let cinv := reciprocal c
-  have hcinvPos : Γ ⊢[PRAAx] positive cinv := positive_reciprocal hc
-  have hMul := rationalLE_mul_pos_left hcinvPos h
-  have hRecip : Γ ⊢[PRAAx] rationalEq (multiply cinv c) scalarOne :=
-    rationalEq_trans (rationalEq_of_eq (multiply_commutative cinv c))
-      (rationalEq_of_eq (multiply_reciprocal_right c (positive_nonzero hc)))
-  have simLeft : Γ ⊢[PRAAx] rationalEq (multiply cinv (multiply c a)) a :=
-    rationalEq_trans (rationalEq_of_eq (multiply_associative cinv c a).eqSymm)
-      (rationalEq_trans (rationalEq_multiply_congr hRecip (rationalEq_refl a))
-        (rationalEq_trans (rationalEq_of_eq (multiply_one_left a)) (rationalEq_recode a)))
-  have simRight : Γ ⊢[PRAAx] rationalEq (multiply cinv (multiply c b)) b :=
-    rationalEq_trans (rationalEq_of_eq (multiply_associative cinv c b).eqSymm)
-      (rationalEq_trans (rationalEq_multiply_congr hRecip (rationalEq_refl b))
-        (rationalEq_trans (rationalEq_of_eq (multiply_one_left b)) (rationalEq_recode b)))
-  exact rationalLE_of_rationalEq simLeft simRight hMul
-
-private theorem quadForm_zeroMat (m v : PTm n) :
-    Γ ⊢[PRAAx] rationalEq (quadForm (zeroMat m m) v m) scalarZero := by
-  unfold quadForm bilinearForm
-  have h1 : Γ ⊢[PRAAx] matEq (matMul (transpose v m one) (zeroMat m m) one m m) (zeroMat one m) one m :=
-    matMul_zero_right one m m (transpose v m one)
-  have h2 : Γ ⊢[PRAAx] matEq (matMul (matMul (transpose v m one) (zeroMat m m) one m m) v one m one)
-      (zeroMat one one) one one :=
-    matEq_trans (matMul_congr_left v one m one h1) (matMul_zero_left one m one v)
-  exact rationalEq_trans (matEq_at h2 zero_lt_one zero_lt_one)
-    (rationalEq_of_eq (zeroMat_at one one zero zero zero_lt_one zero_lt_one))
-
-private theorem posSemiDef_congr_matEq {A B m : PTm n}
-    (hAB : Γ ⊢[PRAAx] matEq A B m m) (hA : Γ ⊢[PRAAx] posSemiDef A m) :
-    Γ ⊢[PRAAx] posSemiDef B m := by
-  unfold posSemiDef
-  refine .allI ?_
-  let A₁ := Syn.shift A; let B₁ := Syn.shift B; let m₁ := Syn.shift m
-  have hAB₁ : (Γ.map Fm.shift) ⊢[PRAAx] matEq A₁ B₁ m₁ m₁ := by
-    simpa only [A₁, B₁, m₁, Fm.shift, Syn.shift, subst_matEq] using hAB.shift
-  exact rationalLE_of_rationalEq_right (quadForm_congr_matEq hAB₁) (posSemiDef_at (posSemiDef_shift hA))
-
-private theorem posSemiDef_metricGram (H V m u : PTm n)
-    (hH : Γ ⊢[PRAAx] posSemiDef H m) :
-    Γ ⊢[PRAAx] posSemiDef (metricGram H V m u) u := by
-  unfold posSemiDef
-  refine .allI ?_
-  let H₁ := Syn.shift H; let V₁ := Syn.shift V; let m₁ := Syn.shift m; let u₁ := Syn.shift u
-  have hQeq : (Γ.map Fm.shift) ⊢[PRAAx] rationalEq
-      (quadForm (metricGram H₁ V₁ m₁ u₁) (var 0) u₁)
-      (quadForm H₁ (matMul V₁ (var 0) m₁ u₁ one) m₁) :=
-    quadForm_metricGram H₁ V₁ (var 0) m₁ u₁
-  have hQeq' : (Γ.map Fm.shift) ⊢[PRAAx] rationalEq
-      (quadForm (Syn.shift (metricGram H V m u)) (var 0) u₁)
-      (quadForm H₁ (matMul V₁ (var 0) m₁ u₁ one) m₁) := by
-    simpa only [H₁, V₁, m₁, u₁, Syn.shift, subst_metricGram] using hQeq
-  exact rationalLE_of_rationalEq_right (rationalEq_symm hQeq') (posSemiDef_at (posSemiDef_shift hH))
+    Γ ⊢[PRAAx] rationalLE a b :=
+  RationalPositiveDefiniteInverse.cancel_positive_rationalLE hc h
 
 private theorem rationalLE_iff_zero_le_subtract (a b : PTm n) :
     Γ ⊢[PRAAx] Fm.iff (rationalLE a b) (rationalLE scalarZero (subtract b a)) := by

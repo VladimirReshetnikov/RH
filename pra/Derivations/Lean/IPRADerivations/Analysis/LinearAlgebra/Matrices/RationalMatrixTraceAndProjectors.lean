@@ -1,3 +1,4 @@
+import IPRADerivations.Core.OffsetOrder
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPositiveDefiniteInverse
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.RationalFiniteFubini
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.RationalSumConstants
@@ -38,6 +39,7 @@ set_option maxHeartbeats 800000
 namespace LeanProofs.IPRA.Analysis.RationalMatrixTraceAndProjectors
 
 open_ipra
+open LeanProofs.IPRA.Order (zero_lt_one)
 open LeanProofs.IPRA (one)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
@@ -107,8 +109,6 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 private theorem subst_up_shift' {l : ℕ} (σ : Fin n → PTm l) (t : PTm n) :
     Syn.subst (Syn.up σ) (Syn.shift t) = Syn.shift (Syn.subst σ t) := by
   rw [Syn.subst_shift, Syn.shift_subst]; simp
-
-private theorem zero_lt_one : Γ ⊢[PRAAx] lt zero one := le_refl one
 
 private theorem product_nonneg' {a b : PTm n}
     (ha : Γ ⊢[PRAAx] rationalLE scalarZero a) (hb : Γ ⊢[PRAAx] rationalLE scalarZero b) :

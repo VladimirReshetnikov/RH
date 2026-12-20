@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Representations.RationalRepresentationOrder
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.SpecialMatrices.GaussianScalarTriangularDeterminant
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixProductDeterminant
 import IPRADerivations.Analysis.RationalArithmetic.RationalDivision
@@ -16,6 +17,7 @@ set_option maxHeartbeats 600000
 namespace LeanProofs.IPRA.Analysis.RationalTriangularDeterminant
 
 open_ipra
+open RationalRepresentationOrder (scalar_one_nonzero)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (prime_two)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalFiberVandermonde (table table_lookup)
@@ -30,8 +32,7 @@ open RationalDivision (rationalEq_of_eq rationalEq_refl rationalEq_symm rational
   rationalEq_recode multiply_rationalEq_congr multiply_zero_right multiply_one_left)
 open RationalGaussianEmbedding (scalarZero scalarOne embed embed_congr embed_equal embed_eq_iff
   embed_zero subst_scalarZero subst_scalarOne)
-open RationalIntegerNormalization (normalize_preserves_value)
-open RationalPrimeValuation (nonzero subst_nonzero congr_value value_of_representation value_multiply)
+open RationalPrimeValuation (nonzero subst_nonzero congr_value value_multiply)
 open RationalRowSpanGaussianEmbedding (matrix matrix_lookup subst_matrix)
 open RationalScalarDeterminantGaussianEmbedding (determinant product subst_product
   product_zero product_succ product_embedding determinant_embedding)
@@ -158,11 +159,6 @@ theorem lower_triangular_determinant (A m : PTm n) (h : Γ ⊢[PRAAx] lowerTrian
     ((lower_triangular_det M m hz).eqTrans
       ((product_congr_bounded _ _ _ _ _ (diag_terms_equal A m)).eqTrans
         (product_embedding diagCellBody m A).eqSymm)))
-
-private theorem scalar_one_nonzero : Γ ⊢[PRAAx] nonzero (scalarOne : PTm n) :=
-  (value_of_representation two scalarOne one (ZT.ofNat one) prime_two
-    (le_congr (.eqRefl _) (Foundations.GapDecision.zabs_ofNat one).eqSymm (le_refl one))
-    (le_refl one) (normalize_preserves_value (ZT.ofNat one) one (le_refl one))).andE₁
 
 private theorem diag_cell_at (A i : PTm n) : inst2 diagCellBody i A = cell A i i := by
   simp only [diagCellBody, inst2, subst_cell, Syn.subst_var,

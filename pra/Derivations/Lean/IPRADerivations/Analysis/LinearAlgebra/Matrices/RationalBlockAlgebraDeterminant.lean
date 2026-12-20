@@ -47,6 +47,7 @@ set_option maxHeartbeats 800000
 namespace LeanProofs.IPRA.Analysis.RationalBlockAlgebraDeterminant
 
 open_ipra
+open RationalRepresentationOrder (scalar_one_nonzero)
 open LeanProofs.IPRA (one two)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (prime_two)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
@@ -60,7 +61,7 @@ open GaussianRationalHorner (qzero qadd subst_qzero subst_qadd canonical)
 open GaussianRationalSyntheticDivision (qadd_congr qzero_canonical)
 open GaussianRationalFiniteSum (sum subst_sum sum_zero sum_succ sum_congr_bounded)
 open RationalGaussianEmbedding
-  (scalarZero scalarOne embed subst_embed subst_scalarZero subst_scalarOne
+  (scalarZero scalarOne embed subst_embed subst_scalarZero
     embed_congr embed_equal embed_eq_iff embed_zero embed_one embed_add embed_multiply embed_canonical)
 open RationalArithmetic
   (add multiply negative recode subst_add subst_multiply subst_negative subst_recode)
@@ -140,7 +141,7 @@ open RationalStarAlgebraTraceForm
     traceForm_symmetric_of_hermitian traceForm_pullback_starAdjoint
     determinant_blockMetric determinant_traceForm determinant_traceForm_gram)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
-open RationalScalarPowerGaussianEmbedding (power subst_power power_zero power_succ)
+open RationalScalarPowerGaussianEmbedding (power)
 open RationalPrimeValuation
   (nonzero subst_nonzero value subst_value congr_value value_multiply value_power)
 open RationalPrimeValuationOrder (nonzero_of_rationalEq)
@@ -224,39 +225,6 @@ private theorem nonzero_multiply {a b : PTm n}
     (ha : Γ ⊢[PRAAx] nonzero a) (hb : Γ ⊢[PRAAx] nonzero b) :
     Γ ⊢[PRAAx] nonzero (multiply a b) :=
   (value_multiply two a b prime_two ha hb).andE₁
-
-private theorem scalar_one_nonzero : Γ ⊢[PRAAx] nonzero (scalarOne : PTm n) :=
-  (RationalPrimeValuation.value_of_representation two scalarOne one (ZT.ofNat one) prime_two
-    (le_congr (.eqRefl one) (Foundations.GapDecision.zabs_ofNat one).eqSymm (le_refl one))
-    (le_refl one)
-    (LeanProofs.IPRA.Analysis.RationalIntegerNormalization.normalize_preserves_value
-      (ZT.ofNat one) one (le_refl one))).andE₁
-
-private theorem power_congr_rat {a b : PTm n} (k : PTm n) (hab : Γ ⊢[PRAAx] rationalEq a b) :
-    Γ ⊢[PRAAx] rationalEq (power a k) (power b k) := by
-  have all : Γ ⊢[PRAAx] .all (rationalEq (power (Syn.shift a) (var 0)) (power (Syn.shift b) (var 0))) := by
-    ipra_qfind [subst_rationalEq, subst_power]
-    · exact rationalEq_of_eq ((power_zero a).eqTrans (power_zero b).eqSymm)
-    · let Δ := rationalEq (power (Syn.shift a) (var 0)) (power (Syn.shift b) (var 0)) :: Γ.map Fm.shift
-      have ha : Δ ⊢[PRAAx] _ := power_succ (Γ := Δ) (Syn.shift a) (var 0)
-      have hb : Δ ⊢[PRAAx] _ := power_succ (Γ := Δ) (Syn.shift b) (var 0)
-      have hab₁ : Δ ⊢[PRAAx] rationalEq (Syn.shift a) (Syn.shift b) := by
-        simpa only [Δ, Fm.shift, subst_rationalEq, Syn.shift] using hab.shift.wk
-      exact rationalEq_trans (rationalEq_of_eq ha)
-        (rationalEq_trans (rationalEq_multiply_congr Prf.hyp0 hab₁) (rationalEq_of_eq hb.eqSymm))
-  simpa only [subst_rationalEq, subst_power, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using all.allE k
-
-private theorem ratEq_power_one (m : PTm n) :
-    Γ ⊢[PRAAx] rationalEq (power (scalarOne : PTm n) m) scalarOne := by
-  have all : Γ ⊢[PRAAx] .all (rationalEq (power scalarOne (var 0)) scalarOne) := by
-    ipra_qfind [subst_rationalEq, subst_power, subst_scalarOne]
-    · exact rationalEq_of_eq (power_zero scalarOne)
-    · have hp := power_succ (Γ := (rationalEq (power scalarOne (var 0)) scalarOne :: Γ.map Fm.shift))
-        scalarOne (var 0)
-      exact rationalEq_trans (rationalEq_of_eq hp)
-        (rationalEq_trans (rationalEq_multiply_congr Prf.hyp0 (rationalEq_refl scalarOne))
-          (ratEq_mul_one_left scalarOne))
-  simpa only [subst_rationalEq, subst_power, subst_scalarOne, Syn.subst_var, Syn.inst_zero] using all.allE m
 
 private theorem zabs_numerator_congr {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) :
     Γ ⊢[PRAAx] zabs (numeratorOf a) ≐ zabs (numeratorOf b) := by

@@ -40,25 +40,24 @@ set_option maxHeartbeats 1000000
 namespace LeanProofs.IPRA.Analysis.RationalPositiveDefiniteEquivalence
 
 open_ipra
+open RationalRepresentationOrder (scalar_one_positive scalar_one_nonzero positive_natCode_of_pos)
+open LeanProofs.IPRA.Order (zero_lt_one)
 open LeanProofs.IPRA (one two subst_repl_shift)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
 open LeanProofs.IPRA.Foundations.BoundedSyntaxInduction (induction_of_formula)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalRowIndependence (transpose transpose_lookup subst_transpose)
-open GaussianRationalSyntheticBounds (natCode natCode_represents)
 open RationalArgmin (rationalEq rationalLE subst_rationalEq subst_rationalLE
   reflexive transitive eq_le)
 open RationalAlgebra (add_congr add_associative add_commutative
-  multiply_congr negative_involution positive_product)
+  multiply_congr negative_involution)
 open RationalArithmetic (add multiply negative)
 open RationalDivision (positive subst_positive
   rationalEq_of_eq rationalEq_refl rationalEq_symm rationalEq_trans rationalEq_recode
   rationalEq_add_congr rationalEq_multiply_congr negative_rationalEq_congr
-  add_zero_left add_zero_right multiply_zero_left multiply_zero_right positive_nonzero)
+  add_zero_left add_zero_right multiply_zero_left multiply_zero_right)
 open RationalGaussianEmbedding (scalarZero scalarOne subst_scalarZero subst_scalarOne)
-open RationalIntegerNormalization (normalize_preserves_value)
-open RationalNormalForm (denominator_positive)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
 open RationalMatrixAlgebra (cell_congr condVal_one
   identityMat subst_identityMat identityMat_diag identityMat_off
@@ -113,7 +112,6 @@ open RationalOrthogonalBasis (positivePivotsB vecZero subst_vecZero
 open RationalStarAlgebraTraceForm (blockMetric weightedTraceMetric)
 open RationalPrimeValuation (nonzero)
 open RationalPrimeValuationOrder (nonzero_of_rationalEq not_nonzero_of_rationalEq_zero)
-open RationalSupMetric (numeratorOf denominatorOf)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -153,41 +151,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
     Syn.shift (one : PTm k) = (one : PTm (k + 1)) := by
   simp [Syn.shift, one, PTm.subst_succ, PTm.subst_zero]
 
-private theorem zero_lt_one : Γ ⊢[PRAAx] lt zero one := le_refl one
-
-private theorem scalar_one_positive : Γ ⊢[PRAAx] positive (scalarOne : PTm n) := by
-  have hr : Γ ⊢[PRAAx] RationalArithmetic.represents (scalarOne : PTm n) (ZT.ofNat one) one :=
-    normalize_preserves_value (ZT.ofNat one) one (le_refl one)
-  have he := ZT.toZ_eq hr
-  have hNat : Γ ⊢[PRAAx] (numeratorOf (scalarOne : PTm n)).pos ≐
-      (numeratorOf (scalarOne : PTm n)).neg + one * denominatorOf (scalarOne : PTm n) := by
-    simp only [ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_one, map_one] at he
-    simp only [ZT.toZ] at he
-    apply deriveNat
-    simp only [Q.mk_add, Q.mk_mul, Q.mk_one, map_add, map_mul, map_one]
-    linear_combination -he
-  have hP := denominator_positive (Γ := Γ) (scalarOne : PTm n)
-  ipra_le sl hP with natEq hNat
-
-private theorem scalar_one_nonzero : Γ ⊢[PRAAx] nonzero (scalarOne : PTm n) :=
-  positive_nonzero scalar_one_positive
-
-private theorem positive_natCode_of_pos {k : PTm n} (hk : Γ ⊢[PRAAx] le one k) :
-    Γ ⊢[PRAAx] positive (natCode k) := by
-  have hr := natCode_represents (Γ := Γ) k
-  have he := ZT.toZ_eq hr
-  have hNat : Γ ⊢[PRAAx] (numeratorOf (natCode k)).pos ≐
-      (numeratorOf (natCode k)).neg + k * denominatorOf (natCode k) := by
-    simp only [ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_one, map_one] at he
-    simp only [ZT.toZ] at he
-    apply deriveNat
-    simp only [Q.mk_add, Q.mk_mul, map_add, map_mul]
-    linear_combination -he
-  have hP : Γ ⊢[PRAAx] le one (k * denominatorOf (natCode k)) :=
-    positive_product hk (denominator_positive _)
-  ipra_le sl hP with natEq hNat
-
-private theorem positive_add_nonneg {a b : PTm n}
+theorem positive_add_nonneg {a b : PTm n}
     (ha : Γ ⊢[PRAAx] positive a) (hb : Γ ⊢[PRAAx] rationalLE scalarZero b) :
     Γ ⊢[PRAAx] positive (add a b) :=
   positive_of_le_pos ha
@@ -195,7 +159,7 @@ private theorem positive_add_nonneg {a b : PTm n}
       (rationalEq_trans (rationalEq_of_eq (add_zero_right a)) (rationalEq_recode a))
       (rationalLE_add_nonneg (reflexive a) hb))
 
-private theorem positive_add_nonneg_left {a b : PTm n}
+theorem positive_add_nonneg_left {a b : PTm n}
     (ha : Γ ⊢[PRAAx] rationalLE scalarZero a) (hb : Γ ⊢[PRAAx] positive b) :
     Γ ⊢[PRAAx] positive (add a b) :=
   positive_of_rationalEq (positive_add_nonneg hb ha) (rationalEq_of_eq (add_commutative b a))
@@ -521,6 +485,34 @@ theorem quadForm_metricGram (H V w m u : PTm n) :
   have a4 : Γ ⊢[PRAAx] _ := matMul_congr_left (matMul V w m u one) one m one
     (matMul_congr_left H one m m (matEq_symm (transpose_matMul V w m u one)))
   exact matEq_at (matEq_trans a1 (matEq_trans a2 (matEq_trans a3 a4))) zero_lt_one zero_lt_one
+
+theorem quadForm_zeroMat (m v : PTm n) :
+    Γ ⊢[PRAAx] rationalEq (quadForm (zeroMat m m) v m) scalarZero := by
+  unfold quadForm bilinearForm
+  have h1 : Γ ⊢[PRAAx] matEq (matMul (transpose v m one) (zeroMat m m) one m m) (zeroMat one m) one m :=
+    matMul_zero_right one m m (transpose v m one)
+  have h2 : Γ ⊢[PRAAx] matEq (matMul (matMul (transpose v m one) (zeroMat m m) one m m) v one m one)
+      (zeroMat one one) one one :=
+    matEq_trans (matMul_congr_left v one m one h1) (matMul_zero_left one m one v)
+  exact rationalEq_trans (matEq_at h2 zero_lt_one zero_lt_one)
+    (rationalEq_of_eq (zeroMat_at one one zero zero zero_lt_one zero_lt_one))
+
+/-- Positive semidefiniteness is invariant under entrywise rational equality. -/
+theorem posSemiDef_congr_matEq {A B m : PTm n}
+    (hAB : Γ ⊢[PRAAx] matEq A B m m) (hA : Γ ⊢[PRAAx] posSemiDef A m) :
+    Γ ⊢[PRAAx] posSemiDef B m := by
+  unfold posSemiDef
+  ipra_enter with [hAB, hA] using [subst_matEq, subst_posSemiDef]
+  exact rationalLE_of_rationalEq_right (quadForm_congr_matEq hAB) (posSemiDef_at hA)
+
+/-- Pulling a positive semidefinite form back along any matrix preserves semidefiniteness. -/
+theorem posSemiDef_metricGram (H V m u : PTm n)
+    (hH : Γ ⊢[PRAAx] posSemiDef H m) :
+    Γ ⊢[PRAAx] posSemiDef (metricGram H V m u) u := by
+  unfold posSemiDef
+  ipra_enter with [hH] using [subst_posSemiDef, subst_metricGram]
+  exact rationalLE_of_rationalEq_right (rationalEq_symm (quadForm_metricGram _ _ _ _ _))
+    (posSemiDef_at hH)
 
 theorem quadForm_stdBasisVec (H m i : PTm n) (hi : Γ ⊢[PRAAx] lt i m) :
     Γ ⊢[PRAAx] rationalEq (quadForm H (stdBasisVec m i) m) (cell H i i) :=
@@ -1819,6 +1811,8 @@ theorem positivePivots_weightedTraceMetric (w T v h : PTm n)
 
 /-! ## Section 5: Axiom Audit -/
 
+#print axioms positive_add_nonneg
+#print axioms positive_add_nonneg_left
 #print axioms posSemiDef_at
 #print axioms posDef_at
 #print axioms loewnerLe_at
@@ -1847,6 +1841,9 @@ theorem positivePivots_weightedTraceMetric (w T v h : PTm n)
 #print axioms quadForm_matSub_metric
 #print axioms quadForm_scaleMat
 #print axioms quadForm_metricGram
+#print axioms quadForm_zeroMat
+#print axioms posSemiDef_congr_matEq
+#print axioms posSemiDef_metricGram
 #print axioms quadForm_stdBasisVec
 #print axioms symmetric_principal_subMat
 #print axioms symmetric_scaleMat

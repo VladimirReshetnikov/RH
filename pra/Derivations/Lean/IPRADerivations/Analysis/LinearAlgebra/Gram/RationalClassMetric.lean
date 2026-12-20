@@ -31,7 +31,8 @@ open RationalPositiveDefiniteInverse (positive_reciprocal)
 open RationalPrimeValuation (nonzero)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
 open RationalSymmetricFactorization (symmetric positivePivots symmetric_positive_nonzero)
-open private symmetric_diagMat positive_natCode_of_pos from
+open RationalRepresentationOrder (positive_natCode_of_pos)
+open private symmetric_diagMat from
   IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPositiveDefiniteEquivalence
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {w : PTm 2} {G V c b d x i j u v : PTm n}

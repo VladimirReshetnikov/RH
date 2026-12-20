@@ -46,6 +46,10 @@ set_option maxRecDepth 8000
 namespace LeanProofs.IPRA.Analysis.RationalSpectralAndTraceBounds
 
 open_ipra
+open RationalRepresentationOrder
+  (scalar_one_positive scalar_one_nonzero
+   positive_natCode_of_pos natCode_nonneg_rat rationalLE_zero_of_nonneg_num nonneg_part_represents)
+open LeanProofs.IPRA.Order (zero_lt_one)
 open LeanProofs.IPRA
   (one two inst2 subst_inst2 congrInst2 subst_repl_shift pw pw_zero pw_succ pw_one
    monus_self one_mul zero_mul)
@@ -54,7 +58,7 @@ open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_ofNat zabs_sq)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open GaussianPolynomialDeterminantTerms (cell subst_cell one_mul_canonical)
 open GaussianRationalRowIndependence (transpose transpose_lookup subst_transpose)
-open GaussianRationalSyntheticBounds (natCode subst_natCode natCode_represents natCode_nonnegative
+open GaussianRationalSyntheticBounds (natCode subst_natCode natCode_represents
   natCode_add natCode_multiply natCode_order add_monotone)
 open RationalArgmin (rationalEq rationalLE subst_rationalEq subst_rationalLE
   rationalLE_congr rationalEq_congr reflexive transitive antisymm eq_le)
@@ -76,20 +80,19 @@ open RationalDivision (subtract subst_subtract subtract_congr reciprocal subst_r
   multiply_reciprocal_left multiply_reciprocal_right divide_self divide_zero_left
   multiply_divide_cancel divide_multiply_right positive_nonzero positive_represents)
 open RationalFiniteSum (sum subst_sum term sum_ext termwiseEq)
-open RationalGaussianEmbedding (scalarZero scalarOne subst_scalarZero subst_scalarOne
+open RationalGaussianEmbedding (scalarZero scalarOne subst_scalarZero
   scalar_zero_represents)
-open RationalIntegerNormalization (normalize_preserves_value)
 open RationalNonnegativeFiniteSums (sum_nonnegative entry_le_sum product_nonnegative prefix_le)
 open RationalFiniteCauchySchwarz (nonnegativeRows)
 open RationalNormalForm (wellFormed normalize_fixed_point denominator_positive)
 open RationalPrimeValuation (nonzero subst_nonzero)
-open RationalPrimeValuationOrder (nonzero_of_rationalEq not_nonzero_of_rationalEq_zero)
-open RationalRepresentations (represents_self represents_add represents_multiply represents_negative)
+open RationalPrimeValuationOrder (nonzero_of_rationalEq)
+open RationalRepresentations (represents_add represents_multiply represents_negative)
 open RationalScalarPowerGaussianEmbedding (power subst_power power_zero power_succ powerF)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
 open RationalSupMetric (numeratorOf denominatorOf subst_numeratorOf subst_denominatorOf)
 open RationalMatrixAlgebra (cell_congr identityMat subst_identityMat identityMat_at
-  identityMat_diag identityMat_off diagMat subst_diagMat matEq subst_matEq matEq_intro matEq_at
+  identityMat_diag identityMat_off diagMat subst_diagMat matEq matEq_intro matEq_at
   matEq_refl matEq_symm matEq_trans matEq_of_eq matMul subst_matMul matMul_cell_embedding
   matMul_congr matEq_matMul matMul_congr_left matMul_congr_right matMul_assoc matMul_id_left matMul_id_right
   matMul_diag_left matMul_diag_right determinant_congr determinant_congr_matEq determinant_matMul
@@ -124,14 +127,15 @@ open RationalSymmetricFactorization (symmetric subst_symmetric symmetric_at
   positivePivots subst_positivePivots positive_pivots_nonzero
   pivotWeight pivotScale unitFactor
   scaledFactor subst_scaledFactor pivot_weight_at pivot_scale_at
-  positive_pivots_weights positive_pivots_factor_nonzero symmetric_positive_nonzero)
+  positive_pivots_factor_nonzero symmetric_positive_nonzero)
 open RationalMatrixTraceAndProjectors (matSub subst_matSub matSub_at matSub_congr_matEq
   matSub_zero_right matSub_self matAdd_sub_cancel matMul_sub_left matMul_sub_right
   diagSumBody inst2_diagSumBody matTrace matTrace_congr matTrace_congr_matEq subst_matTrace
   matTrace_well_formed matTrace_zero matTrace_id matTrace_add matTrace_scale matTrace_neg
   matTrace_sub matTrace_transpose matTrace_mul_cyclic
   metricGram subst_metricGram metricGram_symmetric)
-open RationalPositiveDefiniteInverse (ratInv subst_ratInv ratInv_mul_left ratInv_mul_right
+open RationalPositiveDefiniteInverse (weight_at_positive
+  ratInv subst_ratInv ratInv_mul_left ratInv_mul_right
   ratInv_congr_matEq ratInv_symmetric ratInv_matMul ratInv_transpose
   symmetric_to_matEq_transpose symmetric_of_matEq_transpose
   pd_factor_matEq pd_metric_isDiag pd_metric_diag_nonzero
@@ -142,8 +146,9 @@ open RationalPositiveDefiniteInverse (ratInv subst_ratInv ratInv_mul_left ratInv
   dotForm subst_dotForm short_vector_coord_box_bound pd_diag_positive
   metric_cauchy_schwarz)
 open RationalOrthogonalBasis (positive_of_rationalEq positive_of_le_pos positive_left_of_mul_pos
-  positive_congr symmetric_congr_matEq positivePivots_congr_matEq)
-open RationalPositiveDefiniteEquivalence (posSemiDef subst_posSemiDef posDef subst_posDef
+  symmetric_congr_matEq positivePivots_congr_matEq)
+open RationalPositiveDefiniteEquivalence (positive_add_nonneg positive_add_nonneg_left
+  posSemiDef subst_posSemiDef posDef subst_posDef
   loewnerLe subst_loewnerLe posSemiDef_at posDef_at loewnerLe_at
   bilinearForm_symm quadForm_congr_matEq quadForm_metricGram quadForm_stdBasisVec
   quadForm_zero_vec quadForm_matAdd_metric quadForm_matSub_metric quadForm_scaleMat
@@ -158,7 +163,7 @@ open RationalLoewnerAndFischer (determinant_one positive_power rationalLE_mul_po
   positivePivots_of_loewnerLe positive_determinant_of_positivePivots
   blockDetBody inst2_blockDetBody diagBlockDetProd subst_diagBlockDetProd diagBlockDetProd_zero
   diagBlockDetProd_succ block_hadamard_inequality)
-open RationalGramDiagonal (metric subst_metric weightList weight_read subst_weightList positiveWeights)
+open RationalGramDiagonal (metric subst_metric weightList subst_weightList)
 open LeanProofs.IPRA.Analysis.WeightedAMGM (one_step)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -177,8 +182,6 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
     Syn.subst σ (two : PTm k) = (two : PTm l) := by
   simp [two, one, PTm.subst_succ, PTm.subst_zero]
 
-private theorem zero_lt_one : Γ ⊢[PRAAx] lt zero one := le_refl one
-
 private theorem symmetric_identityMat (m : PTm n) : Γ ⊢[PRAAx] symmetric (identityMat m) m :=
   symmetric_of_matEq_transpose (transpose_identityMat m)
 
@@ -186,62 +189,6 @@ private theorem power_congr_term {a a' k k' : PTm n}
     (ha : Γ ⊢[PRAAx] a ≐ a') (hk : Γ ⊢[PRAAx] k ≐ k') :
     Γ ⊢[PRAAx] power a k ≐ power a' k' :=
   congrAp2 powerF hk ha
-
-private theorem power_congr_rat {a b : PTm n} (k : PTm n) (hab : Γ ⊢[PRAAx] rationalEq a b) :
-    Γ ⊢[PRAAx] rationalEq (power a k) (power b k) := by
-  let P : Fm PTm (n + 1) := rationalEq (power (Syn.shift a) (var 0)) (power (Syn.shift b) (var 0))
-  have hqf : P.QF := trivial
-  have hAll := (PRA.qfInd (Γ := Γ) P hqf
-    (by
-      simp only [P, subst_rationalEq, subst_power, Syn.subst_var, Syn.inst_zero, subst_inst_shift]
-      exact rationalEq_of_eq ((power_zero a).eqTrans (power_zero b).eqSymm))
-    (by
-      simp only [P, subst_rationalEq, subst_power, PTm.subst_succ, Syn.subst_var, Syn.repl_zero,
-        subst_repl_shift]
-      let Δ := P :: Γ.map Fm.shift
-      have ha : Δ ⊢[PRAAx] _ := power_succ (Γ := Δ) (Syn.shift a) (var 0)
-      have hb : Δ ⊢[PRAAx] _ := power_succ (Γ := Δ) (Syn.shift b) (var 0)
-      have hab₁ : Δ ⊢[PRAAx] rationalEq (Syn.shift a) (Syn.shift b) := by
-        simpa only [Δ, Fm.shift, subst_rationalEq, Syn.shift] using hab.shift.wk
-      exact rationalEq_trans (rationalEq_of_eq ha)
-        (rationalEq_trans (rationalEq_multiply_congr Prf.hyp0 hab₁) (rationalEq_of_eq hb.eqSymm)))).allE k
-  simpa only [P, subst_rationalEq, subst_power, Syn.subst_var, Syn.inst_zero, subst_inst_shift] using hAll
-
-private theorem ratEq_power_one (m : PTm n) :
-    Γ ⊢[PRAAx] rationalEq (power (scalarOne : PTm n) m) scalarOne := by
-  let P : Fm PTm (n + 1) := rationalEq (power scalarOne (var 0)) scalarOne
-  have hqf : P.QF := trivial
-  have hAll := (PRA.qfInd (Γ := Γ) P hqf
-    (by
-      simp only [P, subst_rationalEq, subst_power, subst_scalarOne, Syn.subst_var, Syn.inst_zero]
-      exact rationalEq_of_eq (power_zero scalarOne))
-    (by
-      simp only [P, subst_rationalEq, subst_power, subst_scalarOne, PTm.subst_succ, Syn.subst_var,
-        Syn.repl_zero]
-      let Δ := P :: Γ.map Fm.shift
-      have hs : Δ ⊢[PRAAx] power scalarOne (succ (var 0)) ≐
-          multiply (power scalarOne (var 0)) scalarOne := power_succ scalarOne (var 0)
-      exact rationalEq_trans (rationalEq_of_eq hs)
-        (rationalEq_trans (rationalEq_multiply_congr Prf.hyp0 (rationalEq_refl scalarOne))
-          (rationalEq_trans (rationalEq_of_eq (multiply_one_right scalarOne)) (rationalEq_recode scalarOne))))).allE m
-  simpa only [P, subst_rationalEq, subst_power, subst_scalarOne, Syn.subst_var, Syn.inst_zero] using hAll
-
-private theorem scalar_one_positive : Γ ⊢[PRAAx] positive (scalarOne : PTm n) := by
-  have hr : Γ ⊢[PRAAx] RationalArithmetic.represents (scalarOne : PTm n) (ZT.ofNat one) one :=
-    normalize_preserves_value (ZT.ofNat one) one (le_refl one)
-  have he := ZT.toZ_eq hr
-  have hNat : Γ ⊢[PRAAx] (numeratorOf (scalarOne : PTm n)).pos ≐
-      (numeratorOf (scalarOne : PTm n)).neg + one * denominatorOf (scalarOne : PTm n) := by
-    simp only [ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_one, map_one] at he
-    simp only [ZT.toZ] at he
-    apply deriveNat
-    simp only [Q.mk_add, Q.mk_mul, Q.mk_one, map_add, map_mul, map_one]
-    linear_combination -he
-  have hP := denominator_positive (Γ := Γ) (scalarOne : PTm n)
-  ipra_le sl hP with natEq hNat
-
-private theorem scalar_one_nonzero : Γ ⊢[PRAAx] nonzero (scalarOne : PTm n) :=
-  positive_nonzero scalar_one_positive
 
 private theorem scalarZero_eq_integerCode_zero :
     Γ ⊢[PRAAx] (scalarZero : PTm n) ≐ RationalIntegerNormalization.integerCode (ZT.natLit 0) :=
@@ -251,70 +198,6 @@ private theorem scalarZero_eq_integerCode_zero :
 private theorem sum_zero_eq_scalarZero (f : PTm 2) (x : PTm n) :
     Γ ⊢[PRAAx] sum f zero x ≐ scalarZero :=
   (RationalFiniteSum.sum_zero f x).eqTrans scalarZero_eq_integerCode_zero.eqSymm
-
-private theorem positive_natCode_of_pos {k : PTm n} (hk : Γ ⊢[PRAAx] le one k) :
-    Γ ⊢[PRAAx] positive (natCode k) := by
-  have hr := natCode_represents (Γ := Γ) k
-  have he := ZT.toZ_eq hr
-  have hNat : Γ ⊢[PRAAx] (numeratorOf (natCode k)).pos ≐
-      (numeratorOf (natCode k)).neg + k * denominatorOf (natCode k) := by
-    simp only [ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_one, map_one] at he
-    simp only [ZT.toZ] at he
-    apply deriveNat
-    simp only [Q.mk_add, Q.mk_mul, map_add, map_mul]
-    linear_combination -he
-  have hP : Γ ⊢[PRAAx] le one (k * denominatorOf (natCode k)) :=
-    positive_product hk (denominator_positive _)
-  ipra_le sl hP with natEq hNat
-
-private theorem positive_add_nonneg {a b : PTm n}
-    (ha : Γ ⊢[PRAAx] positive a) (hb : Γ ⊢[PRAAx] rationalLE scalarZero b) :
-    Γ ⊢[PRAAx] positive (add a b) :=
-  positive_of_le_pos ha
-    (rationalLE_of_rationalEq_left
-      (rationalEq_trans (rationalEq_of_eq (add_zero_right a)) (rationalEq_recode a))
-      (rationalLE_add_nonneg (reflexive a) hb))
-
-private theorem positive_add_nonneg_left {a b : PTm n}
-    (ha : Γ ⊢[PRAAx] rationalLE scalarZero a) (hb : Γ ⊢[PRAAx] positive b) :
-    Γ ⊢[PRAAx] positive (add a b) :=
-  positive_of_rationalEq (positive_add_nonneg hb ha) (rationalEq_of_eq (add_commutative b a))
-
-private theorem rationalLE_zero_of_nonneg_num {a : PTm n}
-    (h : Γ ⊢[PRAAx] le (numeratorOf a).neg (numeratorOf a).pos) :
-    Γ ⊢[PRAAx] rationalLE scalarZero a := by
-  refine order_of_representations scalarZero a (ZT.ofNat zero) (numeratorOf a) one (denominatorOf a)
-    (natCode_represents zero) (represents_self a) (le_refl one) (denominator_positive a) ?_
-  have hd : Γ ⊢[PRAAx] (numeratorOf a).pos ≐
-      (numeratorOf a).neg + monus (numeratorOf a).pos (numeratorOf a).neg := eq_add_of_le h
-  apply zle_of_toZ (monus (numeratorOf a).pos (numeratorOf a).neg)
-  have hnd := natEq hd
-  simp only [ZT.toZ_ofNat, ZT.toZ_mul, Q.mk_zero, Q.mk_one, map_zero, map_one]
-  simp only [ZT.toZ]
-  simp only [Q.mk_add, map_add] at hnd
-  linear_combination -hnd
-
-private theorem nonneg_num_of_rationalLE_zero {a : PTm n}
-    (h : Γ ⊢[PRAAx] rationalLE scalarZero a) :
-    Γ ⊢[PRAAx] le (numeratorOf a).neg (numeratorOf a).pos :=
-  GaussianRationalL1.nonnegative_of_lower scalarZero a
-    (GaussianRationalL1.nonnegative_of_representation scalarZero zero one (le_refl one)
-      (natCode_represents zero))
-    h
-
-private theorem nonneg_part_represents {a : PTm n}
-    (h : Γ ⊢[PRAAx] rationalLE scalarZero a) :
-    let m := monus (numeratorOf a).pos (numeratorOf a).neg
-    Γ ⊢[PRAAx] represents a (ZT.ofNat m) (denominatorOf a) := by
-  intro m
-  have hle := nonneg_num_of_rationalLE_zero h
-  have hd : Γ ⊢[PRAAx] (numeratorOf a).pos ≐ (numeratorOf a).neg + m := eq_add_of_le hle
-  have hnd := natEq hd
-  apply ZT.derive
-  simp only [ZT.toZ_mul, ZT.toZ_ofNat]
-  simp only [ZT.toZ]
-  simp only [Q.mk_add, map_add] at hnd
-  linear_combination -Groth.ι (Q.mk Γ (denominatorOf a)) * hnd
 
 private theorem rationalEq_mul_one_left (a : PTm n) :
     Γ ⊢[PRAAx] rationalEq (multiply scalarOne a) a :=
@@ -331,18 +214,6 @@ private theorem rationalEq_add_zero_left (a : PTm n) :
 private theorem rationalEq_add_zero_right (a : PTm n) :
     Γ ⊢[PRAAx] rationalEq (add a scalarZero) a :=
   rationalEq_trans (rationalEq_of_eq (add_zero_right a)) (rationalEq_recode a)
-
-private theorem rationalEq_mul_zero_left {a : PTm n} (b : PTm n)
-    (ha : Γ ⊢[PRAAx] rationalEq a scalarZero) :
-    Γ ⊢[PRAAx] rationalEq (multiply a b) scalarZero :=
-  rationalEq_trans (rationalEq_multiply_congr ha (rationalEq_refl b))
-    (rationalEq_of_eq (multiply_zero_left b))
-
-private theorem rationalEq_mul_zero_right (a : PTm n) {b : PTm n}
-    (hb : Γ ⊢[PRAAx] rationalEq b scalarZero) :
-    Γ ⊢[PRAAx] rationalEq (multiply a b) scalarZero :=
-  rationalEq_trans (rationalEq_multiply_congr (rationalEq_refl a) hb)
-    (rationalEq_of_eq (multiply_zero_right a))
 
 private theorem matTrace_one (X : PTm n) :
     Γ ⊢[PRAAx] rationalEq (matTrace X one) (cell X zero zero) := by
@@ -440,65 +311,27 @@ private theorem sum_rationalLE_of_termwise (f₁ f₂ : PTm 2) (m x₁ x₂ : PT
       Syn.subst_var, Syn.inst_zero, subst_inst_shift] using hAll
   exact hAll'.impE (le_refl (Γ := Γ) m)
 
-private theorem matEq_scale_zero_right (c M N : PTm n) :
-    Γ ⊢[PRAAx] matEq (scaleMat c (zeroMat M N) M N) (zeroMat M N) M N := by
-  refine matEq_intro _ _ M N ?_
-  let c₂ := Syn.shift (Syn.shift c); let M₂ := Syn.shift (Syn.shift M); let N₂ := Syn.shift (Syn.shift N)
-  let i : PTm (n + 2) := var 1; let j : PTm (n + 2) := var 0
-  let Δ := lt j N₂ :: lt i M₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have h1 : Δ ⊢[PRAAx] cell (scaleMat c₂ (zeroMat M₂ N₂) M₂ N₂) i j ≐ multiply c₂ scalarZero :=
-    (scaleMat_at c₂ (zeroMat M₂ N₂) M₂ N₂ i j Prf.hyp1 Prf.hyp0).eqTrans
-      (multiply_congr (.eqRefl c₂) (zeroMat_at M₂ N₂ i j Prf.hyp1 Prf.hyp0))
-  have h2 : Δ ⊢[PRAAx] multiply c₂ scalarZero ≐ cell (zeroMat M₂ N₂) i j :=
-    (multiply_zero_right c₂).eqTrans (zeroMat_at M₂ N₂ i j Prf.hyp1 Prf.hyp0).eqSymm
-  simpa only [Δ, c₂, M₂, N₂, i, j, Syn.shift, subst_scaleMat, subst_zeroMat] using
-    rationalEq_of_eq (h1.eqTrans h2)
-
 /-! ## Section 1: Rational Positivity Dichotomy, Epsilon Elimination & PSD/SPD Trace Calculus -/
-
-private theorem positive_negative_of_lt {a : PTm n}
-    (h : Γ ⊢[PRAAx] lt (numeratorOf a).pos (numeratorOf a).neg) :
-    Γ ⊢[PRAAx] positive (negative a) := by
-  have hrep := negative_value (Γ := Γ) a
-  have hD := denominator_positive (Γ := Γ) (negative a)
-  let u := numeratorOf a
-  let un := numeratorOf (negative a)
-  let gap := one + monus u.neg (succ u.pos)
-  have hNat : Γ ⊢[PRAAx] un.pos * denominatorOf a ≐
-      un.neg * denominatorOf a + gap * denominatorOf (negative a) := by
-    have he := ZT.toZ_eq hrep
-    have hgap := natEq (eq_add_of_le h)
-    simp only [ZT.toZ_mul, ZT.toZ_neg, ZT.toZ_ofNat, Q.mk_mul, map_mul] at he
-    simp only [ZT.toZ, Q.mk_add, Q.mk_succ, map_add, map_one] at he hgap
-    apply deriveNat
-    simp only [gap, un, u, one, ZT.toZ, Q.mk_add, Q.mk_mul, Q.mk_succ, Q.mk_zero,
-      map_add, map_mul, map_zero, map_one] at he hgap ⊢
-    linear_combination -he + Groth.ι (Q.mk Γ (denominatorOf (negative a))) * hgap
-  have hPos : Γ ⊢[PRAAx] le one (gap * denominatorOf (negative a)) :=
-    positive_product (le_add_right one (monus u.neg (succ u.pos))) hD
-  have hStrict : Γ ⊢[PRAAx] lt (un.neg * denominatorOf a) (un.pos * denominatorOf a) := by
-    ipra_le sl hPos with natEq hNat
-  refine .orE (lt_or_le un.neg un.pos) Prf.hyp0 ?_
-  have hLe : (le un.pos un.neg :: Γ) ⊢[PRAAx] le (un.pos * denominatorOf a) (un.neg * denominatorOf a) := by
-    ipra_le sl Prf.hyp0 * 𝔞 (denominatorOf a)
-  exact .botE _ (lt_irrefl _ _ (lt_of_le_of_lt hLe hStrict.wk))
 
 /-- Exact rational trichotomy: every rational satisfies `0 ≤ a` or `0 < -a`. -/
 theorem nonneg_or_neg_pos (a : PTm n) :
-    Γ ⊢[PRAAx] rationalLE scalarZero a ⋎ positive (negative a) :=
-  .orE (lt_or_le (numeratorOf a).pos (numeratorOf a).neg)
-    (.orI₂ (positive_negative_of_lt Prf.hyp0))
-    (.orI₁ (rationalLE_zero_of_nonneg_num Prf.hyp0))
+    Γ ⊢[PRAAx] rationalLE scalarZero a ⋎ positive (negative a) := by
+  ipra_cases (lt_or_le (numeratorOf a).pos (numeratorOf a).neg) as [hneg, hnonneg]
+  · ipra_cases (RationalLocalSmith.nonzero_or_rationalEq_zero a) as [hnz, hz] with [hneg]
+    · refine .orI₂ (RationalPositiveDefiniteInverse.positive_of_nonzero_nonneg
+        (RationalPrimeValuationOrder.nonzero_negative hnz) ?_)
+      exact RationalOppositeSignProduct.nonnegative_of_representation _ _ _
+        (denominator_positive a) (negative_value a) (le_of_lt hneg)
+    · exact .orI₁ (eq_le (rationalEq_symm hz))
+  · exact .orI₁ (rationalLE_zero_of_nonneg_num hnonneg)
 
 /-- Contradiction between `0 < -x` and `0 ≤ x`. -/
 theorem not_nonneg_of_neg_pos {φ : Fm PTm n} {x : PTm n}
     (hx : Γ ⊢[PRAAx] positive (negative x)) (hle : Γ ⊢[PRAAx] rationalLE scalarZero x) :
-    Γ ⊢[PRAAx] φ := by
-  have hPosSum : Γ ⊢[PRAAx] positive (add (negative x) x) := positive_add_nonneg hx hle
-  have hZero : Γ ⊢[PRAAx] rationalEq (add (negative x) x) scalarZero :=
-    rationalEq_of_eq ((add_commutative (negative x) x).eqTrans (subtract_self x))
-  have hNZ := positive_nonzero (positive_of_rationalEq hPosSum hZero)
-  exact not_nonzero_of_rationalEq_zero (rationalEq_refl scalarZero) hNZ
+    Γ ⊢[PRAAx] φ :=
+  RationalOrthogonalBasis.not_positive_of_rationalEq_zero
+    (rationalEq_of_eq ((add_commutative (negative x) x).eqTrans (subtract_self x)))
+    (positive_add_nonneg hx hle)
 
 /-- **Exact rational epsilon-limit elimination**: if `0 ≤ c` and `0 ≤ a + ε c` for every
 strictly positive rational `ε > 0` (even assuming `0 < -a`), then `0 ≤ a`. -/
@@ -547,30 +380,14 @@ theorem nonneg_of_add_pos_mul_nonneg {a c : PTm n}
 /-- PSD predicate respects matrix congruence `matEq A B m m`. -/
 theorem posSemiDef_congr_matEq {A B m : PTm n}
     (hAB : Γ ⊢[PRAAx] matEq A B m m) (hA : Γ ⊢[PRAAx] posSemiDef A m) :
-    Γ ⊢[PRAAx] posSemiDef B m := by
-  unfold posSemiDef
-  refine .allI ?_
-  have hAB₁ : (Γ.map Fm.shift) ⊢[PRAAx] matEq (Syn.shift A) (Syn.shift B) (Syn.shift m) (Syn.shift m) := by
-    simpa only [Fm.shift, Syn.shift, subst_matEq] using hAB.shift
-  have hA₁ : (Γ.map Fm.shift) ⊢[PRAAx] posSemiDef (Syn.shift A) (Syn.shift m) := by
-    simpa only [Fm.shift, Syn.shift, subst_posSemiDef] using hA.shift
-  exact rationalLE_of_rationalEq_right (quadForm_congr_matEq (u := var 0) hAB₁)
-    (posSemiDef_at (v := var 0) hA₁)
+    Γ ⊢[PRAAx] posSemiDef B m :=
+  RationalPositiveDefiniteEquivalence.posSemiDef_congr_matEq hAB hA
 
 /-- Congruent Gram pullback of a PSD matrix `H` along any `m × u` matrix `V` is PSD. -/
 theorem posSemiDef_metricGram (H V m u : PTm n)
     (hH : Γ ⊢[PRAAx] posSemiDef H m) :
-    Γ ⊢[PRAAx] posSemiDef (metricGram H V m u) u := by
-  unfold posSemiDef
-  refine .allI ?_
-  let H₁ := Syn.shift H; let V₁ := Syn.shift V; let m₁ := Syn.shift m; let u₁ := Syn.shift u
-  have hH₁ : (Γ.map Fm.shift) ⊢[PRAAx] posSemiDef H₁ m₁ := by
-    simpa only [H₁, m₁, Fm.shift, Syn.shift, subst_posSemiDef] using hH.shift
-  have hEq : (Γ.map Fm.shift) ⊢[PRAAx]
-      rationalEq (quadForm H₁ (matMul V₁ (var 0) m₁ u₁ one) m₁) (quadForm (metricGram H₁ V₁ m₁ u₁) (var 0) u₁) :=
-    rationalEq_symm (quadForm_metricGram H₁ V₁ (var 0) m₁ u₁)
-  simpa only [H₁, V₁, m₁, u₁, Syn.shift, subst_metricGram] using
-    rationalLE_of_rationalEq_right hEq (posSemiDef_at (v := matMul V₁ (var 0) m₁ u₁ one) hH₁)
+    Γ ⊢[PRAAx] posSemiDef (metricGram H V m u) u :=
+  RationalPositiveDefiniteEquivalence.posSemiDef_metricGram H V m u hH
 
 /-- Diagonal entries of a PSD matrix are nonnegative. -/
 theorem posSemiDef_diag_nonneg {A m i : PTm n}
@@ -628,18 +445,6 @@ theorem diag_le_trace_of_posSemiDef {A m i : PTm n}
       natCode, scalarZero] using
       posSemiDef_diag_nonneg hPSD₁ (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) m₁)
   simpa only [matTrace, inst2_diagSumBody] using entry_le_sum diagSumBody i m A hi hRows
-
-private theorem weight_at_positive (H m k : PTm n) (hPos : Γ ⊢[PRAAx] positivePivots H m)
-    (hk : Γ ⊢[PRAAx] lt k m) :
-    Γ ⊢[PRAAx] positive (entry (weightList pivotWeight m (pairT H m)) k) := by
-  have hPW := positive_pivots_weights H m hPos
-  have hkPW : Γ ⊢[PRAAx] le one (inst2 pivotWeight k (pairT H m)) := by
-    have hallE : Γ ⊢[PRAAx] lt k m ⟶ le one (inst2 pivotWeight k (pairT H m)) := by
-      simpa only [positiveWeights, Fm.subst_imp, subst_lt, subst_le, subst_inst2, subst_one',
-        subst_pairT, Syn.subst_var, Syn.inst_zero, subst_inst_shift] using hPW.allE k
-    exact hallE.impE hk
-  exact positive_congr (weight_read pivotWeight m (pairT H m) k hk).eqSymm
-    (positive_natCode_of_pos hkPW)
 
 /-- If `A` is symmetric with positive Schur pivots and `B` is PSD, then `0 ≤ tr(A B)`. -/
 theorem trace_mul_posDef_posSemiDef_nonneg {A B m : PTm n}
@@ -1003,7 +808,7 @@ theorem posSemiDef_le_trace_id {A m : PTm n}
   let rhs := multiply (matTrace A₁ m₁) nv
   let gap := add rhs (negative lhs)
   have hCnn : Δ ⊢[PRAAx] rationalLE scalarZero (multiply (natCode m₁) nv) :=
-    product_nonnegative _ _ (rationalLE_zero_of_nonneg_num (natCode_nonnegative m₁))
+    product_nonnegative _ _ (natCode_nonneg_rat m₁)
       (posSemiDef_at (posSemiDef_of_positivePivots (identityMat m₁) m₁ (symmetric_identityMat m₁)
         (positivePivots_identityMat m₁)) (v := v))
   have hGapNN : Δ ⊢[PRAAx] rationalLE scalarZero gap := by
@@ -2131,26 +1936,6 @@ private theorem subst_pw {k l : ℕ} (σ : Fin k → PTm l) (a b : PTm k) :
     Syn.subst σ (pw a b) = pw (Syn.subst σ a) (Syn.subst σ b) := by
   simp [pw, subst_ap2]
 
-private theorem pw_pos {d : PTm n} (hd : Γ ⊢[PRAAx] le one d) (k : PTm n) :
-    Γ ⊢[PRAAx] le one (pw d k) := by
-  let d₁ := Syn.shift d
-  let P : Fm PTm (n + 1) := le one (pw d₁ (var 0))
-  have hAll := (PRA.qfInd (Γ := Γ) P trivial
-    (by
-      simp only [P, d₁, subst_le, subst_one', subst_pw, PTm.subst_zero, Syn.subst_var,
-        Syn.inst_zero, subst_inst_shift]
-      exact le_congr (.eqRefl one) (pw_zero d).eqSymm (le_refl one))
-    (by
-      simp only [P, d₁, subst_le, subst_one', subst_pw, PTm.subst_zero, PTm.subst_succ,
-        Syn.subst_var, Syn.repl_zero, subst_repl_shift]
-      let j : PTm (n + 1) := var 0
-      let Δ := P :: Γ.map Fm.shift
-      have hd₁ : Δ ⊢[PRAAx] le one d₁ := by
-        simpa only [Δ, d₁, Fm.shift, Syn.shift, subst_le, subst_one', PTm.subst_zero] using hd.shift.wk
-      exact le_congr (.eqRefl one) (pw_succ d₁ j).eqSymm (positive_product Prf.hyp0 hd₁))).allE k
-  simpa only [P, d₁, subst_le, subst_one', subst_pw, PTm.subst_zero, Syn.subst_var, Syn.inst_zero,
-    subst_inst_shift] using hAll
-
 private theorem represents_scale {q d s : PTm n} {u : ZT n} (h : Γ ⊢[PRAAx] represents q u d) :
     Γ ⊢[PRAAx] represents q (u * ZT.ofNat s) (d * s) := by
   apply ZT.derive
@@ -2235,7 +2020,7 @@ theorem rational_amgm_one_step (n₀ X v : PTm n)
   have hdX : Γ ⊢[PRAAx] le one dX := denominator_positive X
   have hdv : Γ ⊢[PRAAx] le one dv := denominator_positive v
   have hD : Γ ⊢[PRAAx] le one D := positive_product hdX hdv
-  have hDm : Γ ⊢[PRAAx] le one (pw D m) := pw_pos hD m
+  have hDm : Γ ⊢[PRAAx] le one (pw D m) := pw_one_le hD m
   have hXa : Γ ⊢[PRAAx] represents X (ZT.ofNat a) D :=
     represents_mul_toNat (represents_scale (s := dv) (nonneg_part_represents hX))
   have hvb : Γ ⊢[PRAAx] represents v (ZT.ofNat b) D :=
@@ -2401,7 +2186,7 @@ theorem rational_amgm_list (f : PTm 2) (m x : PTm n)
             (multiply_congr (power_congr_term hNatCodeK hSuccN0) (power_congr_term (.eqRefl _) hSSuccN0))
             hStep0
         have hMpowNN : (lt zero k :: Δ) ⊢[PRAAx] _ := rational_power_nonneg
-          (rationalLE_zero_of_nonneg_num (natCode_nonnegative (succ k))) (succ k)
+          (natCode_nonneg_rat (succ k)) (succ k)
         have hScaleNN : (lt zero k :: Δ) ⊢[PRAAx] rationalLE scalarZero
             (multiply (power (natCode (succ k)) (succ k)) (term f k x₁)) :=
           product_nonnegative _ _ hMpowNN hv.wk

@@ -43,6 +43,7 @@ set_option maxHeartbeats 1000000
 namespace LeanProofs.IPRA.Analysis.RationalBlockAlgebraLiftExchange
 
 open_ipra
+open RationalRepresentationOrder (scalar_one_nonzero)
 open LeanProofs.IPRA (one two inst2 subst_inst2)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (prime_two)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
@@ -50,7 +51,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
 open GaussianRationalRowIndependence (transpose subst_transpose)
 open GaussianRationalSyntheticBounds (natCode subst_natCode natCode_represents natCode_add natCode_congr)
-open RationalGaussianEmbedding (scalarZero scalarOne subst_scalarZero subst_scalarOne)
+open RationalGaussianEmbedding (scalarZero subst_scalarZero subst_scalarOne)
 open RationalArithmetic
   (add multiply negative recode represents add_guard multiply_guard negative_guard recode_guard
     negative_value recode_value subst_add subst_multiply subst_negative subst_recode)
@@ -174,12 +175,11 @@ private theorem nonzero_multiply {a b : PTm n}
     Γ ⊢[PRAAx] nonzero (multiply a b) :=
   (value_multiply two a b prime_two ha hb).andE₁
 
-private theorem scalar_one_nonzero : Γ ⊢[PRAAx] nonzero (scalarOne : PTm n) :=
-  (RationalPrimeValuation.value_of_representation two scalarOne one (ZT.ofNat one) prime_two
-    (le_congr (.eqRefl one) (Foundations.GapDecision.zabs_ofNat one).eqSymm (le_refl one))
-    (le_refl one)
-    (LeanProofs.IPRA.Analysis.RationalIntegerNormalization.normalize_preserves_value
-      (ZT.ofNat one) one (le_refl one))).andE₁
+private theorem nonzero_determinant_traceForm {T G v h : PTm n}
+    (hT : Γ ⊢[PRAAx] nonzero (determinant T h))
+    (hG : Γ ⊢[PRAAx] nonzero (determinant G (v * h))) :
+    Γ ⊢[PRAAx] nonzero (determinant (traceForm T G v h) (v * h)) :=
+  (RationalStarAlgebraTraceForm.val_determinant_traceForm two T G v h prime_two hT hG).andE₁
 
 private theorem power_congr_eq {a a' k k' : PTm n}
     (ha : Γ ⊢[PRAAx] a ≐ a') (hk : Γ ⊢[PRAAx] k ≐ k') :
@@ -359,7 +359,7 @@ theorem blockHermAdjoint_mul (T G₁ G₂ G₃ A B v₁ v₂ v₃ h : PTm n)
   let H₂ := traceForm T G₂ v₂ h
   let H₃ := traceForm T G₃ v₃ h
   have hH₂nz : Γ ⊢[PRAAx] nonzero (determinant H₂ (v₂ * h)) :=
-    nonzero_of_rationalEq (nonzero_multiply (nonzero_power v₂ hT) hG₂) (determinant_traceForm T G₂ v₂ h)
+    nonzero_determinant_traceForm hT hG₂
   have pL := matEq_symm (rectMetricAdjoint_traceForm_eq_blockHermAdjoint T G₁ G₃
     (matMul A B (v₁ * h) (v₂ * h) (v₃ * h)) v₁ v₃ h hT hG₃)
   have pM := rectMetricAdjoint_mul H₁ H₂ H₃ A B (v₁ * h) (v₂ * h) (v₃ * h) hH₂nz
@@ -385,9 +385,9 @@ theorem blockHermAdjoint_invol (E uAlg C G₁ G₂ A v₁ v₂ h : PTm n)
   have hSym₁ := traceForm_symmetric_of_blockHermitian E uAlg C v₁ h G₁ hS hG₁
   have hSym₂ := traceForm_symmetric_of_blockHermitian E uAlg C v₂ h G₂ hS hG₂
   have hH₁nz : Γ ⊢[PRAAx] nonzero (determinant H₁ (v₁ * h)) :=
-    nonzero_of_rationalEq (nonzero_multiply (nonzero_power v₁ hT) hG₁nz) (determinant_traceForm T₀ G₁ v₁ h)
+    nonzero_determinant_traceForm hT hG₁nz
   have hH₂nz : Γ ⊢[PRAAx] nonzero (determinant H₂ (v₂ * h)) :=
-    nonzero_of_rationalEq (nonzero_multiply (nonzero_power v₂ hT) hG₂nz) (determinant_traceForm T₀ G₂ v₂ h)
+    nonzero_determinant_traceForm hT hG₂nz
   have p1 := matEq_symm (rectMetricAdjoint_traceForm_eq_blockHermAdjoint T₀ G₂ G₁
     (blockHermAdjoint T₀ G₁ G₂ A v₁ v₂ h) v₂ v₁ h hT hG₁nz)
   have p2 := rectMetricAdjoint_congr_matEq (G₁ := H₂) (G₂ := H₁) (M := v₂ * h) (N := v₁ * h)
@@ -403,7 +403,7 @@ theorem selfAdjoint_traceForm_iff_blockHermAdjoint_self (T G A v h : PTm n)
   let H := traceForm T G v h
   let m := v * h
   have hHnz : Γ ⊢[PRAAx] nonzero (determinant H m) :=
-    nonzero_of_rationalEq (nonzero_multiply (nonzero_power v hT) hG) (determinant_traceForm T G v h)
+    nonzero_determinant_traceForm hT hG
   have hBridge : Γ ⊢[PRAAx] matEq (metricAdjoint H A m) (blockHermAdjoint T G G A v v h) m m := by
     rw [← rectMetricAdjoint_eq_metricAdjoint]
     exact rectMetricAdjoint_traceForm_eq_blockHermAdjoint T G G A v v h hT hG
@@ -478,7 +478,7 @@ theorem orthProjector_traceForm_blockAlgMat (E uAlg C G Y v w h : PTm n)
   have hPull : Γ ⊢[PRAAx] matEq (metricGram H Y (v * h) (w * h)) (traceForm T₀ S w h) (w * h) (w * h) :=
     traceForm_pullback_starAdjoint T₀ G Y v w h hT
   have hDetTS : Γ ⊢[PRAAx] nonzero (determinant (traceForm T₀ S w h) (w * h)) :=
-    nonzero_of_rationalEq (nonzero_multiply (nonzero_power w hT) hDetS) (determinant_traceForm T₀ S w h)
+    nonzero_determinant_traceForm hT hDetS
   have hGramNZ : Γ ⊢[PRAAx] nonzero (determinant (metricGram H Y (v * h) (w * h)) (w * h)) :=
     nonzero_of_rationalEq hDetTS (determinant_congr_matEq (metricGram H Y (v * h) (w * h))
       (traceForm T₀ S w h) (w * h) hPull)
@@ -789,12 +789,12 @@ theorem traceForm_quadEnvelope_rank_lower_bound (E uAlg C G₁ G₂ Q₀ Y s v w
   have hH₂sym : Γ ⊢[PRAAx] symmetric H₂ (w * h) :=
     traceForm_symmetric_of_blockHermitian E uAlg C w h G₂ hS hG₂
   have hH₂nz : Γ ⊢[PRAAx] nonzero (determinant H₂ (w * h)) :=
-    nonzero_of_rationalEq (nonzero_multiply (nonzero_power w hT) hG₂nz) (determinant_traceForm T₀ G₂ w h)
+    nonzero_determinant_traceForm hT hG₂nz
   let S := matMul (starAdjoint T₀ Y v w h) (matMul G₁ Y (v * h) (v * h) (w * h)) (w * h) (v * h) (w * h)
   have hPull : Γ ⊢[PRAAx] matEq (metricGram H₁ Y (v * h) (w * h)) (traceForm T₀ S w h) (w * h) (w * h) :=
     traceForm_pullback_starAdjoint T₀ G₁ Y v w h hT
   have hDetTS : Γ ⊢[PRAAx] nonzero (determinant (traceForm T₀ S w h) (w * h)) :=
-    nonzero_of_rationalEq (nonzero_multiply (nonzero_power w hT) hDetS) (determinant_traceForm T₀ S w h)
+    nonzero_determinant_traceForm hT hDetS
   have hGramNZ : Γ ⊢[PRAAx] nonzero (determinant (metricGram H₁ Y (v * h) (w * h)) (w * h)) :=
     nonzero_of_rationalEq hDetTS (determinant_congr_matEq (metricGram H₁ Y (v * h) (w * h))
       (traceForm T₀ S w h) (w * h) hPull)

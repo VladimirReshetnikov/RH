@@ -36,6 +36,7 @@ set_option maxHeartbeats 800000
 namespace LeanProofs.IPRA.Analysis.RationalGreedySubspaceSelection
 
 open_ipra
+open LeanProofs.IPRA.Order (zero_lt_one)
 open LeanProofs.IPRA (one two)
 open LeanProofs.IPRA.AlgebraTactics (zt_mul_le_cancel_nat_left)
 open RationalRepresentationOrder (positive_natCode_of_pos nat_ratio_represents
@@ -147,8 +148,6 @@ private theorem natCode_nonzero_of_one_le {N : PTm n} (hN : Γ ⊢[PRAAx] le one
 private theorem natCode_reciprocal_pos {N : PTm n} (hN : Γ ⊢[PRAAx] le one N) :
     Γ ⊢[PRAAx] positive (reciprocal (natCode N)) :=
   RationalPositiveDefiniteInverse.positive_reciprocal (positive_natCode_of_pos hN)
-
-private theorem zero_lt_one : Γ ⊢[PRAAx] lt (zero : PTm n) one := le_refl one
 
 private theorem matMul_zero_right (A M K N : PTm n) :
     Γ ⊢[PRAAx] matEq (matMul A (zeroMat K N) M K N) (zeroMat M N) M N :=

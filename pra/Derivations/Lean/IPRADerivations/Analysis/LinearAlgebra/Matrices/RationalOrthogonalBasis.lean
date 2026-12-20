@@ -41,6 +41,7 @@ set_option maxHeartbeats 800000
 namespace LeanProofs.IPRA.Analysis.RationalOrthogonalBasis
 
 open_ipra
+open LeanProofs.IPRA.Order (zero_lt_one)
 open LeanProofs.IPRA (one two)
 open RationalRepresentationOrder (scalar_one_nonzero)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
@@ -155,8 +156,6 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 @[simp] private theorem shift_one_eq {k : ℕ} :
     Syn.shift (one : PTm k) = (one : PTm (k + 1)) := by
   simp [Syn.shift, one, PTm.subst_succ, PTm.subst_zero]
-
-private theorem zero_lt_one : Γ ⊢[PRAAx] lt zero one := le_refl one
 
 theorem positive_congr {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b)
     (ha : Γ ⊢[PRAAx] positive a) : Γ ⊢[PRAAx] positive b := by
