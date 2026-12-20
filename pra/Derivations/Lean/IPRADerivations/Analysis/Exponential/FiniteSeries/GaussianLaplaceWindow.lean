@@ -1,5 +1,7 @@
 import IPRADerivations.Core.Chain
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.ChartDictionaryAffine
+import IPRADerivations.Analysis.Polynomials.Translation.GaussianAffinePolynomial
+import IPRADerivations.Analysis.Exponential.FiniteSeries.GaussianLaplaceCoefficientBuffer
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
 import IPRADerivations.Analysis.Exponential.FiniteSeries.GaussianLaplaceDiskReadback
 
 /-! A single polynomial for a finite Laplace window. The moment
@@ -11,12 +13,11 @@ table evaluates the original node sum with exponential argument
 set_option autoImplicit false
 set_option maxHeartbeats 1200000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RHContourLaplaceWindow
+namespace LeanProofs.IPRA.Analysis.GaussianLaplaceWindow
 
 open_ipra
-open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open ChartDictionaryAffine (chartTable chart_evaluation chart_length)
+open GaussianAffinePolynomial (chartTable chart_evaluation chart_length)
 open GaussianRationalFiniteSum (sum sum_index_congr)
 open GaussianRationalHorner (evaluate qadd qmul)
 open GaussianRationalMetric (qnegative qsub)
@@ -28,6 +29,7 @@ open GaussianLaplaceCoefficientBuffer (buffer buffer_length evaluate_at)
 open GaussianLaplaceDiskReadback
   (liftedWeight displacedArgument relative_weight_at relative_argument_at exact_complex_quadrature)
 open GaussianFiniteLaplaceMoments (shiftedBody shifted_entry)
+
 variable {n : ℕ} {Γ : List (Fm PTm n)} (weight argument : PTm 2)
 
 def polynomial (d N x r0 : PTm n) :=
@@ -66,4 +68,4 @@ theorem evaluation (d N x r0 z : PTm n) :
 #print axioms row_at
 #print axioms evaluation
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RHContourLaplaceWindow
+end LeanProofs.IPRA.Analysis.GaussianLaplaceWindow

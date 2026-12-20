@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Polynomials.Translation.GaussianAffinePolynomial
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Principal.CountedDiskPrincipalReportMargin
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Taylor.PrincipalTaylorSplitValueError
 
@@ -21,8 +22,7 @@ open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance
 open GaussianRationalHorner (evaluate qmul positive_product)
 open GaussianRationalLowerBounds (lower)
 open GaussianRationalMetric (bounded distanceBounded)
-open GaussianRationalPolynomialDilation (dilated dilated_length dilation_evaluation)
-open GaussianRationalTranslation (translated translated_length translation_evaluation evaluate_congr)
+open GaussianRationalTranslation (evaluate_congr)
 open GaussianTaylorSplitCore (returnedPolynomial returned_status returned_monic_length returned_product_evaluation)
 open GeneratedVertexNormSamples (principalValue)
 open PrincipalRightGridFormula (denominatorT denominator_positive firstT denominator_le_of_active)
@@ -47,7 +47,7 @@ def splitDegree (q J t : PTm n) : PTm n :=
 
 def reference (q J t c : PTm n) : PTm n :=
   let d := splitDegree q J t
-  dilated (translated (splitBuffer q J t) d c) d circleRadius
+  GaussianAffinePolynomial.chartTable (splitBuffer q J t) d c circleRadius
 
 private theorem source_tag (q J t : PTm n) (hs : Γ ⊢[PRAAx] status q J t ≐ one) :
     Γ ⊢[PRAAx] GaussianTaylorSplitCore.status (source q J (succ t)) (horizon q J (succ t)) ≐ one :=
@@ -55,7 +55,7 @@ private theorem source_tag (q J t : PTm n) (hs : Γ ⊢[PRAAx] status q J t ≐ 
 
 theorem reference_length (q J t c : PTm n) :
     Γ ⊢[PRAAx] length (reference q J t c) ≐ succ (splitDegree q J t) :=
-  dilated_length _ _ _
+  GaussianAffinePolynomial.chart_length _ _ _ _
 
 /-- Evaluate the exact returned polynomial at the chart's physical query. -/
 theorem reference_value (q J t c w : PTm n) (hs : Γ ⊢[PRAAx] status q J t ≐ one) :
@@ -65,8 +65,7 @@ theorem reference_value (q J t c w : PTm n) (hs : Γ ⊢[PRAAx] status q J t ≐
   have hLen : Γ ⊢[PRAAx] length C ≐ succ d :=
     (GaussianRationalCoefficientScaling.scaled_length _ _).eqTrans
       (returned_monic_length _ _ _ (source_tag q J t hs))
-  exact (dilation_evaluation (translated C d c) d circleRadius w (translated_length C d c)).eqTrans
-    (translation_evaluation C d c (qmul circleRadius w) hLen)
+  exact GaussianAffinePolynomial.chart_evaluation C _ c circleRadius w hLen
 
 /-- The reference represents the computed leading coefficient and
 the actual returned root packet. -/

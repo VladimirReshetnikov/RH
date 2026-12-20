@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Polynomials.Evaluation.GaussianPolynomialDisk
 import IPRADerivations.Analysis.Polynomials.Evaluation.GaussianCauchyPolynomialDifference
 import IPRADerivations.Core.BinderTactics
 
@@ -13,10 +14,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open GaussianBalancedRadiusSyntax (coefficient)
 open GaussianCoefficientL1 (subCoefficients)
 open GaussianEuclideanDistanceName (fraction)
-open GaussianRationalHorner (canonical evaluate qmul)
+open GaussianRationalHorner (evaluate qmul)
 open GaussianRationalMetric (bounded distanceBounded qnormSq)
 open GaussianRationalReciprocal (bound_congr)
 open PrimeRemainderCauchyPolynomialDifference (difference_evaluation)
@@ -37,6 +37,19 @@ theorem evaluated_at (C t A B z : PTm n) (h : Γ ⊢[PRAAx] evaluatedCircle C t 
     Γ ⊢[PRAAx] bounded (evaluate C (qmul t z)) A B := by
   ipra_elim h at z with [hz] using [evaluatedCircle]
 
+open GaussianDominantPairAlgebra (radiusPoint radius_bounded subst_radiusPoint)
+open GaussianPolynomialDisk (diskCap subst_diskCap disk_cap_at)
+open GaussianRationalReciprocal (bounded_product_one_right)
+
+/-- A cap on the disk of integer radius `R` gives the cap on its boundary circle. -/
+theorem disk_circle (C R B : PTm n) (cap : Γ ⊢[PRAAx] diskCap C R one B one) :
+    Γ ⊢[PRAAx] evaluatedCircle C (radiusPoint R one) B one := by
+  unfold evaluatedCircle; ipra_enter [hz] with [cap] using [subst_diskCap,subst_unitCircle,subst_radiusPoint]
+  exact disk_cap_at _ _ _ _ _ _ cap
+    (bound_congr (.eqRefl _) (Common.mul_one_right _) (.eqRefl _)
+      (bounded_product_one_right (le_refl one) (radius_bounded _ one (le_refl one))
+        (GaussianRationalPowerAlgebra.unit_bounded (var 0) hz)))
+
 end PrimeRemainderCauchyScaledCircle
 
 namespace PrimeRemainderLaplaceCauchyDiskCaps
@@ -49,9 +62,7 @@ def defectCircle (F C t A B : PTm n) : Fm PTm n := .all
       (evaluate (Syn.shift C) (qmul (Syn.shift t) (var 0))) (Syn.shift A) (Syn.shift B))
 ipra_subst defectCircle [Syn.shift_subst,Syn.subst_shift]
 
-def canonicalCoefficients (C d J : PTm n) : Fm PTm n := .all
-  (lt (var 0) (Syn.shift J) ⟶ canonical (coefficient (Syn.shift C) (Syn.shift d) (var 0)))
-ipra_subst canonicalCoefficients [Syn.shift_subst,Syn.subst_shift]
+export GaussianPolynomialDisk (canonicalCoefficients subst_canonicalCoefficients)
 
 theorem difference_circle (F C d t A B : PTm n) (hF : Γ ⊢[PRAAx] length F ≐ succ d)
     (hC : Γ ⊢[PRAAx] length C ≐ succ d) (h : Γ ⊢[PRAAx] defectCircle F C t A B) :

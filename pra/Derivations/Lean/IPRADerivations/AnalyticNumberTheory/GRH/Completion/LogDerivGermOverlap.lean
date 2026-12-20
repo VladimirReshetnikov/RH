@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Polynomials.Translation.ChartOverlap
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.LogDerivGermDisk
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.FinitePolePilotTransfer
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderChartDerivativeTransport
@@ -47,14 +48,14 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.LogDerivGermOverlap
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
-open GaussianCoefficientNameBounds (unit subst_unit bounded_radius_mono_one)
+open GaussianCoefficientNameBounds (unit subst_unit)
 open GaussianDominantPairAlgebra (radiusPoint radius_bounded subst_radiusPoint)
 open GaussianRationalHorner (canonical evaluate qadd qmul qmul_canonical qzero)
 open GaussianRationalLowerBounds (lower)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalQuotientPerturbation (quotient)
 open GaussianRationalTranslation (translated translated_length translation_evaluation)
-open FinitePolePilotChain (diskCap disk_cap_at subst_diskCap)
+open FinitePolePilotChain (diskCap subst_diskCap)
 open FinitePolePilotTransfer (chartOverlap)
 open PrimeRemainderChartDerivativeTransport (translated_derivative)
 open LogDerivGermPoint (centre logGerm subst_logGerm)
@@ -63,42 +64,9 @@ open LogDerivGermDisk (germApproximation approximation_at germ_approximation dis
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-/-- The next centre `1/2` in the current chart. -/
-def half : PTm n := radiusPoint one two
-
-/-- The table about the next centre: `P(1/2 + ·)`. -/
-def nextTable (P d : PTm n) : PTm n := translated P d half
-
-ipra_subst half
-ipra_subst nextTable
-
-theorem two_positive : Γ ⊢[PRAAx] le one (two : PTm n) := Common.one_le_two
-theorem eight_positive : Γ ⊢[PRAAx] le one (num 8 : PTm n) := le_of_eq_add (d := num 7) (by ipra_ring)
-
-theorem half_canonical : Γ ⊢[PRAAx] canonical (half : PTm n) :=
-  GaussianRationalHorner.ofGaussian_canonical _ _ two_positive
-
-/-! ## The table about the next centre -/
-
-theorem cap_shrink (P L M : PTm n) (cap : Γ ⊢[PRAAx] diskCap P (two*L+one) one M one) :
-    Γ ⊢[PRAAx] diskCap P (two*L) one M one := by
-  unfold diskCap
-  ipra_enter [hw] with [cap] using [subst_diskCap]
-  exact disk_cap_at _ _ _ _ _ _ cap (bounded_radius_mono_one (le_add_right _ one) hw)
-
-theorem next_cap_point (P d L M w : PTm n) (hP : Γ ⊢[PRAAx] length P ≐ succ d)
-    (cap : Γ ⊢[PRAAx] diskCap P (two*L+one) one M one) (hw : Γ ⊢[PRAAx] bounded w (two*L) one) :
-    Γ ⊢[PRAAx] bounded (evaluate (nextTable P d) w) M one := by
-  have hh : Γ ⊢[PRAAx] bounded half one two := radius_bounded one two two_positive
-  ipra_rw [translation_evaluation P d half w hP] using [nextTable]
-  exact disk_cap_at _ _ _ _ _ _ cap (by ipra_bound_arith with [hh, hw])
-
-theorem next_cap (P d L M : PTm n) (hP : Γ ⊢[PRAAx] length P ≐ succ d)
-    (cap : Γ ⊢[PRAAx] diskCap P (two*L+one) one M one) :
-    Γ ⊢[PRAAx] diskCap (nextTable P d) (two*L) one M one := by
-  unfold diskCap
-  ipra_enter [hw] with [hP,cap] using [subst_length,subst_diskCap,subst_nextTable]
-  exact next_cap_point _ _ _ _ (var 0) hP cap hw
+export ChartOverlap
+  (half nextTable subst_half subst_nextTable two_positive eight_positive half_canonical
+   cap_shrink next_cap_point next_cap point_identity new_point_bound old_point_bound)
 
 theorem next_margin (P d D : PTm n) (hP : Γ ⊢[PRAAx] length P ≐ succ d)
     (margin : Γ ⊢[PRAAx] lower (evaluate P half) one D) :
@@ -106,23 +74,6 @@ theorem next_margin (P d D : PTm n) (hP : Γ ⊢[PRAAx] length P ≐ succ d)
   ipra_rw [translation_evaluation P d half qzero hP, GaussianReciprocalHorner.qadd_zero_right half half_canonical]
     using [centre, nextTable]
   exact margin
-
-/-! ## The chart points -/
-
-/-- `1/2 + v/8 = (4+v)/8`. -/
-theorem point_identity (v : PTm n) :
-    Γ ⊢[PRAAx] qadd half (qmul (radiusPoint one (num 8)) v) ≐
-      qmul (radiusPoint one (num 8)) (qadd (radiusPoint (num 8) two) v) := by
-  ipra_gauss_eq using [half, radiusPoint, GaussianDominantPairAlgebra.radiusNumerator]
-
-theorem new_point_bound (v : PTm n) (hv : Γ ⊢[PRAAx] bounded v one one) :
-    Γ ⊢[PRAAx] bounded (qmul (radiusPoint one (num 8)) v) (num 10) (num 16) := by
-  ipra_bound_arith with [radius_bounded one (num 8) eight_positive, hv]
-
-theorem old_point_bound (v : PTm n) (hv : Γ ⊢[PRAAx] bounded v one one) :
-    Γ ⊢[PRAAx] bounded (qmul (radiusPoint one (num 8)) (qadd (radiusPoint (num 8) two) v))
-      (num 10) (num 16) := by
-  ipra_bound_arith with [radius_bounded one (num 8) eight_positive, radius_bounded (num 8) two two_positive, hv]
 
 /-! ## The overlap -/
 

@@ -1,5 +1,4 @@
-import IPRADerivations.Analysis.Polynomials.Representation.GaussianRationalPolynomialDilation
-import IPRADerivations.Analysis.RationalArithmetic.Translations.GaussianRationalTranslation
+import IPRADerivations.Analysis.Polynomials.Translation.GaussianAffinePolynomial
 import IPRADerivations.Foundations.BoundedSyntaxInduction
 import IPRADerivations.Analysis.Euler.Integration.Incomplete.IntegerValues.GaussianEulerIncompleteFactorialDenominator
 import IPRADerivations.Analysis.RationalArithmetic.Directions.GaussianRationalTravelScaling
@@ -26,7 +25,7 @@ open GaussianRationalMetric (bounded boundedSyntax subst_bounded)
 open GaussianEuclideanResidualRadius (coefficientBounds coefficient_at subst_coefficientBounds)
 open GaussianRationalReciprocal (bounded_power bounded_product bound_congr)
 open GaussianRationalSyntheticDivision (quotient quotient_length quotient_lookup)
-open GaussianRationalTranslation (translated translated_length translated_lookup translation_evaluation)
+open GaussianRationalTranslation (translated translated_lookup)
 open GaussianRationalTranslationStages (stage stage_zero stage_succ stage_length remaining)
 open GaussianRationalPolynomialDilation (dilated dilated_lookup dilated_length dilation_evaluation)
 open GaussianDominantPairAlgebra (radiusPoint radius_bounded)
@@ -126,17 +125,16 @@ private theorem stage_cap (C d z M p j : PTm n)
   exact .impE r hj
 
 def normalized (C d z p : PTm n) : PTm n :=
-  dilated (translated C d z) d (radiusPoint one (succ p))
+  GaussianAffinePolynomial.chartTable C d z (radiusPoint one (succ p))
 
-ipra_subst normalized [GaussianRationalPolynomialDilation.subst_dilated,GaussianRationalTranslation.subst_translated,
-  GaussianDominantPairAlgebra.subst_radiusPoint]
+ipra_subst normalized [GaussianAffinePolynomial.subst_chartTable, GaussianDominantPairAlgebra.subst_radiusPoint]
 
 theorem normalized_length (C d z p : PTm n) : Γ ⊢[PRAAx] length (normalized C d z p) ≐ succ d :=
-  dilated_length _ _ _
+  GaussianAffinePolynomial.chart_length _ _ _ _
 
 theorem normalized_evaluation (C d z p u : PTm n) (hl : Γ ⊢[PRAAx] length C ≐ succ d) :
     Γ ⊢[PRAAx] evaluate (normalized C d z p) u ≐ evaluate C (qadd z (qmul (radiusPoint one (succ p)) u)) :=
-  (dilation_evaluation _ _ _ _ (translated_length C d z)).eqTrans (translation_evaluation _ _ _ _ hl)
+  GaussianAffinePolynomial.chart_evaluation C d z _ u hl
 
 private theorem normalized_row (C d z M p i : PTm n)
     (hl : Γ ⊢[PRAAx] length C ≐ succ d) (hz : Γ ⊢[PRAAx] bounded z p (succ p))

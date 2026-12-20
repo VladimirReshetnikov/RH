@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Polynomials.Translation.ChartOverlap
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.AnchorScalarStep
 import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRationalLowerOrder
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.SignedGammaWindowSelection
@@ -112,7 +113,7 @@ theorem half_den_positive (Rk : PTm 1) (l0d t x : PTm n) (hl0d : Γ ⊢[PRAAx] l
 /-- **The anchor value `lam0(x)·st(x)^t` is a nonnegative real**, for every stage `t` and demand
 `p`, when the rate is a negative rational `κ(x)/2 = −A/B`. -/
 theorem schedule_scalar_positive (κ lam0 Rk pk : PTm 1) (t p x A B : PTm n)
-    (hneg : Γ ⊢[PRAAx] qmul (inst1 κ x) LogDerivGermOverlap.half ≐ qnegative (radiusPoint A B))
+    (hneg : Γ ⊢[PRAAx] qmul (inst1 κ x) ChartOverlap.half ≐ qnegative (radiusPoint A B))
     (hR : Γ ⊢[PRAAx] le one (inst1 Rk x)) (hB : Γ ⊢[PRAAx] le one B)
     (hAR : Γ ⊢[PRAAx] le A (inst1 Rk x*B)) (hp : Γ ⊢[PRAAx] le one (inst1 pk x))
     (lam0Pos : Γ ⊢[PRAAx] positive (inst1 lam0 x)) :
@@ -123,7 +124,7 @@ theorem schedule_scalar_positive (κ lam0 Rk pk : PTm 1) (t p x A B : PTm n)
 
 /-- **`|lam0(x)·st(x)^t| ≥ l0n·(2^q − 1)^t / (l0d·(2^q·3^R)^t)`**, `R = Rk(x)`, `q = pk(x)`. -/
 theorem schedule_scalar_lower (κ lam0 Rk pk : PTm 1) (t p x A B l0n l0d : PTm n)
-    (hneg : Γ ⊢[PRAAx] qmul (inst1 κ x) LogDerivGermOverlap.half ≐ qnegative (radiusPoint A B))
+    (hneg : Γ ⊢[PRAAx] qmul (inst1 κ x) ChartOverlap.half ≐ qnegative (radiusPoint A B))
     (hR : Γ ⊢[PRAAx] le one (inst1 Rk x)) (hB : Γ ⊢[PRAAx] le one B)
     (hAR : Γ ⊢[PRAAx] le A (inst1 Rk x*B)) (hl0d : Γ ⊢[PRAAx] le one l0d)
     (lam0Lower : Γ ⊢[PRAAx] lower (inst1 lam0 x) l0n l0d) :
@@ -135,7 +136,7 @@ theorem schedule_scalar_lower (κ lam0 Rk pk : PTm 1) (t p x A B l0n l0d : PTm n
 
 /-- `|lam0(x)·st(x)^t| ≥ l0n / (l0d·(2·3^R)^t)`, `R = Rk(x)`, for `1 ≤ pk(x)`. -/
 theorem schedule_scalar_lower_half (κ lam0 Rk pk : PTm 1) (t p x A B l0n l0d : PTm n)
-    (hneg : Γ ⊢[PRAAx] qmul (inst1 κ x) LogDerivGermOverlap.half ≐ qnegative (radiusPoint A B))
+    (hneg : Γ ⊢[PRAAx] qmul (inst1 κ x) ChartOverlap.half ≐ qnegative (radiusPoint A B))
     (hR : Γ ⊢[PRAAx] le one (inst1 Rk x)) (hB : Γ ⊢[PRAAx] le one B)
     (hAR : Γ ⊢[PRAAx] le A (inst1 Rk x*B)) (hp : Γ ⊢[PRAAx] le one (inst1 pk x))
     (hl0d : Γ ⊢[PRAAx] le one l0d) (lam0Lower : Γ ⊢[PRAAx] lower (inst1 lam0 x) l0n l0d) :
@@ -151,7 +152,7 @@ theorem schedule_scalar_lower_half (κ lam0 Rk pk : PTm 1) (t p x A B l0n l0d : 
 /-- **`lamPos` of `PositivityBoundHeaded.headed_centre_upper`** for the anchor family of the
 schedule. -/
 theorem last_anchor_positive (κ lam0 Rk pk T P : PTm 1) (x A B : PTm n)
-    (hneg : Γ ⊢[PRAAx] qmul (inst1 κ x) LogDerivGermOverlap.half ≐ qnegative (radiusPoint A B))
+    (hneg : Γ ⊢[PRAAx] qmul (inst1 κ x) ChartOverlap.half ≐ qnegative (radiusPoint A B))
     (hR : Γ ⊢[PRAAx] le one (inst1 Rk x)) (hB : Γ ⊢[PRAAx] le one B)
     (hAR : Γ ⊢[PRAAx] le A (inst1 Rk x*B)) (hp : Γ ⊢[PRAAx] le one (inst1 pk x))
     (lam0Pos : Γ ⊢[PRAAx] positive (inst1 lam0 x)) :
@@ -161,7 +162,7 @@ theorem last_anchor_positive (κ lam0 Rk pk T P : PTm 1) (x A B : PTm n)
 /-- **`lamLower` of `PositivityBoundHeaded.headed_centre_upper`** for the anchor family of the
 schedule, with `ll = l0n·(2^q − 1)^T'`, `ld = l0d·(2^q·3^R)^T'`, `T' = scalarAt T x`. -/
 theorem last_anchor_lower (κ lam0 Rk pk T P : PTm 1) (x A B l0n l0d : PTm n)
-    (hneg : Γ ⊢[PRAAx] qmul (inst1 κ x) LogDerivGermOverlap.half ≐ qnegative (radiusPoint A B))
+    (hneg : Γ ⊢[PRAAx] qmul (inst1 κ x) ChartOverlap.half ≐ qnegative (radiusPoint A B))
     (hR : Γ ⊢[PRAAx] le one (inst1 Rk x)) (hB : Γ ⊢[PRAAx] le one B)
     (hAR : Γ ⊢[PRAAx] le A (inst1 Rk x*B)) (hl0d : Γ ⊢[PRAAx] le one l0d)
     (lam0Lower : Γ ⊢[PRAAx] lower (inst1 lam0 x) l0n l0d) :
@@ -171,7 +172,7 @@ theorem last_anchor_lower (κ lam0 Rk pk T P : PTm 1) (x A B l0n l0d : PTm n)
 
 /-- `lamLower` with the simplified constants `ll = l0n`, `ld = l0d·(2·3^R)^T'`. -/
 theorem last_anchor_lower_half (κ lam0 Rk pk T P : PTm 1) (x A B l0n l0d : PTm n)
-    (hneg : Γ ⊢[PRAAx] qmul (inst1 κ x) LogDerivGermOverlap.half ≐ qnegative (radiusPoint A B))
+    (hneg : Γ ⊢[PRAAx] qmul (inst1 κ x) ChartOverlap.half ≐ qnegative (radiusPoint A B))
     (hR : Γ ⊢[PRAAx] le one (inst1 Rk x)) (hB : Γ ⊢[PRAAx] le one B)
     (hAR : Γ ⊢[PRAAx] le A (inst1 Rk x*B)) (hp : Γ ⊢[PRAAx] le one (inst1 pk x))
     (hl0d : Γ ⊢[PRAAx] le one l0d) (lam0Lower : Γ ⊢[PRAAx] lower (inst1 lam0 x) l0n l0d) :

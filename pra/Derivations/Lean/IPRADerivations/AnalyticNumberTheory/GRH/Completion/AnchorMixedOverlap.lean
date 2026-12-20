@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Polynomials.Translation.ChartOverlap
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.AnchorGermOverlap
 import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianPowers.GaussianRationalRoundedPower
 import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianPowers.GaussianRationalPowerAlgebra
@@ -75,7 +76,7 @@ open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalRoundedPower (distance_mul_left distance_mul_left_one)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open FinitePolePilotTransfer (chartOverlap overlap_at subst_chartOverlap)
-open LogDerivGermOverlap (new_point_bound old_point_bound eight_positive)
+open ChartOverlap (new_point_bound old_point_bound eight_positive)
 open AnchorGermTable (anchorGerm subst_anchorGerm anchor_evaluation exponential_cap)
 open AnchorGermOverlap (stepConstant scaledGerm subst_stepConstant subst_scaledGerm)
 

@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Polynomials.Translation.GaussianAffinePolynomial
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.PrimeWindowTowerContourReduction
 import IPRADerivations.Analysis.Polynomials.Evaluation.Circle.GaussianCircularMeanBound
 
@@ -39,19 +40,16 @@ open ChangedLevelGridMesh (subst_centeredVertex)
 open CountedDiskBlaschkeCircularMean (circularMean)
 open CountedDiskDyadicMean (paid_mean sampleCount sample_count_positive sample_row_unit samples)
 open GaussianDominantPairAlgebra (radiusPoint subst_radiusPoint)
-open GaussianRationalClosedNormBall (closureDenominator)
 open GaussianRationalDistanceOrder (distance_radius_mono_den norm_from_distance_same)
 open GaussianRationalHorner (canonical evaluate horner_canonical qadd qmul qzero subst_canonical
   subst_evaluate subst_qadd subst_qmul)
 open GaussianRationalLowerBounds (lower)
 open GaussianRationalMetric (bounded subst_bounded)
-open GaussianRationalPolynomialDilation (dilated dilated_length dilation_evaluation)
 open GaussianRationalPolynomialProduct (product product_evaluation product_length)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalReciprocal (bound_congr qone)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qmul_zero_right)
-open GaussianRationalTranslation (evaluate_congr translated translated_length
-  translation_evaluation)
+open GaussianRationalTranslation (evaluate_congr)
 open GaussianReciprocalHorner (qadd_zero_right qmul_one_right)
 open PrimeRemainderCauchyScaledCircle (subst_unitCircle unitCircle)
 open PrimeWindowSupplyTower (towerSupply)
@@ -67,17 +65,16 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- The table `G` in the variable `w` with `z = c + w/X`. -/
 def diskTable (G dg J X : PTm n) : PTm n :=
-  dilated (translated G dg (centeredVertex J one zero one zero)) dg (radiusPoint one X)
+  GaussianAffinePolynomial.chartTable G dg (centeredVertex J one zero one zero) (radiusPoint one X)
 
 theorem disk_table_length (G dg J X : PTm n) :
     Γ ⊢[PRAAx] length (diskTable G dg J X) ≐ succ dg :=
-  dilated_length _ _ _
+  GaussianAffinePolynomial.chart_length _ _ _ _
 
 theorem disk_table_evaluation (G dg J X w : PTm n) (hG : Γ ⊢[PRAAx] length G ≐ succ dg) :
     Γ ⊢[PRAAx] evaluate (diskTable G dg J X) w ≐
       evaluate G (qadd (centeredVertex J one zero one zero) (qmul (radiusPoint one X) w)) :=
-  (dilation_evaluation _ _ _ w (translated_length _ _ _)).eqTrans
-    (translation_evaluation _ _ _ _ hG)
+  GaussianAffinePolynomial.chart_evaluation _ _ _ _ _ hG
 
 /-- The product of `G` in the variable of the unit disk and a kernel table `Q` of length
 `dq+1`. -/

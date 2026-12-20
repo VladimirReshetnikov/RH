@@ -1,4 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.ChartDictionaryAffine
+import IPRADerivations.Analysis.Polynomials.Translation.ChartOverlap
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.FinitePolePilotTransfer
+import IPRADerivations.Analysis.Polynomials.Translation.ChartDictionaryAffine
 import IPRADerivations.Analysis.Polynomials.Elimination.Bivariate.Gaussian.GaussianBivariatePowerExpansion
 import IPRADerivations.Analysis.Exponential.Estimates.Lipschitz.GaussianRationalUniformExponentialLipschitz
 import IPRADerivations.Analysis.Exponential.Estimates.GaussianExponentialRationalRadiusTail
@@ -212,7 +214,7 @@ theorem centred_canonical (c κ K J : PTm n) : Γ ⊢[PRAAx] canonicalCoefficien
 /-- **Exact overlap of the centred germs.** If the next centre is `c' = c + κ/2`, the centred
 germs at `c'` and `c` satisfy the change of centre at every error. -/
 theorem centred_overlap (c' c κ K U V R S e : PTm n)
-    (hstep : Γ ⊢[PRAAx] qadd c (qmul κ LogDerivGermOverlap.half) ≐ c')
+    (hstep : Γ ⊢[PRAAx] qadd c (qmul κ ChartOverlap.half) ≐ c')
     (hS : Γ ⊢[PRAAx] le one S) (hV : Γ ⊢[PRAAx] le one V)
     (hκ : Γ ⊢[PRAAx] bounded κ U V) (reach : Γ ⊢[PRAAx] le (U*num 10*S) (R*(V*num 16))) :
     Γ ⊢[PRAAx] chartOverlap (centredGerm c' κ K) (centredGerm c κ K) e :=

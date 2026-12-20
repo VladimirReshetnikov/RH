@@ -1,7 +1,6 @@
+import IPRADerivations.Analysis.Polynomials.Translation.GaussianAffinePolynomial
 import IPRADerivations.Analysis.Polynomials.Products.GaussianTwoPoleAlgebra
 import IPRADerivations.AnalyticNumberTheory.GRH.Perron.Closure.RetainedPerronRationalWinding
-import IPRADerivations.Analysis.RationalArithmetic.Translations.GaussianRationalTranslation
-import IPRADerivations.Analysis.Polynomials.Representation.GaussianRationalPolynomialDilation
 import IPRADerivations.Analysis.Polynomials.Determinants.GaussianPolynomialDeterminantTerms
 
 /-! Affine transport of the regular polynomial remaining after the two
@@ -20,8 +19,7 @@ open GaussianRationalMetric (qnegative qsub)
 open GaussianRationalNaturalScale (naturalPoint)
 open GaussianRationalSyntheticDivision (qmul_congr canonicalCoefficients)
 open GaussianReciprocalHorner (qadd_commutative)
-open GaussianRationalTranslation (translated translated_length translation_evaluation evaluate_congr)
-open GaussianRationalPolynomialDilation (dilated dilated_length dilation_evaluation)
+open GaussianRationalTranslation (evaluate_congr)
 open GaussianRationalCoefficientScaling (scaled scaled_length evaluation_linearity)
 open RetainedPerronTwoPoleAlgebra (regularBuffer regular_buffer_length)
 open RetainedPerronRationalWinding (chartDilation chartPoleNumerator)
@@ -48,11 +46,11 @@ regular part and K supplies the original oriented differential. -/
 def chartRegularBuffer (C d M : PTm n) (left : Bool) : PTm n :=
   let K := naturalPoint (chartDilation M left)
   let A := qnegative (naturalPoint (physicalShift M left))
-  scaled (dilated (translated (regularBuffer C d) (pred d) A) (pred d) K) K
+  scaled (GaussianAffinePolynomial.chartTable (regularBuffer C d) (pred d) A K) K
 
 theorem chart_regular_length (C d M : PTm n) (left : Bool) :
     Γ ⊢[PRAAx] length (chartRegularBuffer C d M left) ≐ succ (pred d) :=
-  (scaled_length _ _).eqTrans (dilated_length _ _ _)
+  (scaled_length _ _).eqTrans (GaussianAffinePolynomial.chart_length _ _ _ _)
 
 theorem chart_regular_canonical (C d M : PTm n) (left : Bool) :
     Γ ⊢[PRAAx] canonicalCoefficients (chartRegularBuffer C d M left) :=
@@ -66,12 +64,10 @@ theorem chart_regular_at (C d M w : PTm n) (left : Bool) (hd : Γ ⊢[PRAAx] le 
   let K := naturalPoint (chartDilation M left)
   let A := qnegative (naturalPoint (physicalShift M left))
   let Q := regularBuffer C d
-  let R := translated Q (pred d) A
   have len : Γ ⊢[PRAAx] length Q ≐ succ (pred d) :=
     (regular_buffer_length C d).eqTrans (Common.pos_of_one_le hd)
-  have ev := (dilation_evaluation R (pred d) K w (translated_length _ _ _)).eqTrans
-    ((translation_evaluation Q (pred d) A (qmul K w) len).eqTrans
-      (evaluate_congr (.eqRefl _) (qadd_commutative A (qmul K w))))
+  have ev := (GaussianAffinePolynomial.chart_evaluation Q (pred d) A K w len).eqTrans
+    (evaluate_congr (.eqRefl _) (qadd_commutative A (qmul K w)))
   exact (evaluation_linearity _ _ _).eqTrans (qmul_congr (.eqRefl K) ev)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedPerronRegularChartBuffer

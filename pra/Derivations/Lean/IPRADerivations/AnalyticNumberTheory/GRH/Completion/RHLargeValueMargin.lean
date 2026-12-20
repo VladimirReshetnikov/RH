@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Polynomials.Evaluation.GaussianPolynomialDisk
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHLargeValueRecentre
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Principal.CountedDiskPrincipalPhysicalOrdinate
 import IPRADerivations.Analysis.RationalArithmetic.FiniteProducts.PolynomialFactors.GaussianRationalLinearProduct
@@ -62,7 +63,7 @@ open GaussianRationalHorner (canonical canonical_pair evaluate positive_product 
 open GaussianRationalL1 (rawDen raw_den_positive)
 open GaussianRationalLowerBounds (lower)
 open GaussianRationalMetric (bounded bounded_of_cleared distanceBounded qsub)
-open FinitePolePilotChain (diskCap)
+open GaussianPolynomialDisk (diskCap)
 open PrincipalPoleOrdinateFloor (height)
 open PrincipalPrescribedOrdinateCenter (denominator)
 open PrincipalRawPoleSample (lower_weaken)

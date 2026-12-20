@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Polynomials.Translation.GaussianAffinePolynomial
 import IPRADerivations.AnalyticNumberTheory.GRH.Disk.Certificates.CountedDiskRetainedTaylorChart
 import IPRADerivations.AnalyticNumberTheory.GRH.Certificates.Reports.GeneratedVertexNormSamples
 import IPRADerivations.AnalyticNumberTheory.GRH.Certificates.Reports.RightGridVertexTranslation
@@ -20,11 +21,10 @@ open GaussianDominantPairAlgebra (radius_bounded)
 open GaussianRationalHorner (evaluate qadd qmul qzero ofGaussian qadd_represents represents_congr
   canonical_unique ofGaussian_represents ofGaussian_canonical qadd_canonical positive_product)
 open GaussianRationalMetric (bounded bounded_of_cleared)
-open GaussianRationalPolynomialDilation (dilated dilated_length dilation_evaluation)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalReciprocal (bounded_product)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qmul_zero_right qzero_canonical)
-open GaussianRationalTranslation (translated translated_length translation_evaluation evaluate_congr)
+open GaussianRationalTranslation (evaluate_congr)
 open GaussianRationalTravelScaling (inverse ratio inverse_radius)
 open GaussianRootAlgebra (equal_of_values re_add im_add)
 open GeneratedVertexNormSamples (principalValue)
@@ -39,11 +39,11 @@ local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)
 
 def chartTable (q J k c : PTm n) : PTm n :=
   let N := degree q J k
-  dilated (translated (scheduledTable q J k) N c) N circleRadius
+  GaussianAffinePolynomial.chartTable (scheduledTable q J k) N c circleRadius
 
 theorem chart_length (q J k c : PTm n) :
     Γ ⊢[PRAAx] length (chartTable q J k c) ≐ succ (degree q J k) :=
-  dilated_length _ _ _
+  GaussianAffinePolynomial.chart_length _ _ _ _
 
 theorem chart_value (q J k c w : PTm n) :
     Γ ⊢[PRAAx] evaluate (chartTable q J k c) w ≐ principalValue q J k (chartPoint c w) := by
@@ -51,9 +51,8 @@ theorem chart_value (q J k c w : PTm n) :
   let N := degree q J k
   have hLen : Γ ⊢[PRAAx] length C ≐ succ N :=
     (scheduled_length q J k).eqTrans (Common.pos_of_one_le (termCountFor_positive q J k))
-  exact (dilation_evaluation (translated C N c) N circleRadius w (translated_length C N c)).eqTrans
-    ((translation_evaluation C N c (qmul circleRadius w) hLen).eqTrans
-      (evaluate_congr (scheduled_table_at q J k).eqSymm (.eqRefl _)))
+  exact (GaussianAffinePolynomial.chart_evaluation C N c circleRadius w hLen).eqTrans
+    (evaluate_congr (scheduled_table_at q J k).eqSymm (.eqRefl _))
 
 def vertexCenter (J S H j : PTm n) : PTm n := centeredVertex J S H (two*S) j
 
@@ -148,8 +147,7 @@ private theorem horizontal_bound (S i : PTm n)
       _ = _ := by rw [e]; ring
   have gain : Γ ⊢[PRAAx] le (two*G) (num 3*S) := by
     ipra_le sl hl using
-      try dsimp only [G]
-      try ipra_simps
+      dsimp only [G]
       linear_combination 2*balance
   have square := AnalyticNumberTheory.PhiLower.le_mul_mono gain gain
   exact bounded_of_cleared _ _ _ _ _ hS Common.one_le_two (ofGaussian_represents X S hS)

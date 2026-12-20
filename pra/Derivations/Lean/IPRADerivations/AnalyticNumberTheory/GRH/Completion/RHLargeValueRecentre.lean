@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Polynomials.Evaluation.GaussianPolynomialDisk
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.PrincipalPoleChart
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.LargeValueChain
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderChartDerivativeTransport
@@ -52,7 +53,7 @@ open GaussianRationalQuotientPerturbation (quotient)
 open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalTranslation (translated translated_length translated_canonical
   translation_evaluation subst_translated)
-open FinitePolePilotChain (diskCap)
+open GaussianPolynomialDisk (diskCap)
 open LargeValueChain (logDeriv)
 open PrimeRemainderChartCenter (scheduled_degree_positive)
 open PrimeRemainderChartDerivativeTransport (translated_derivative)

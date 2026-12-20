@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Polynomials.Translation.ChartOverlap
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.ScheduleGuardsUnit
 import IPRADerivations.Analysis.Names.Rates.Order.GaussianRationalLowerPerturbation
 import IPRADerivations.Analysis.Exponential.Polynomials.GaussianScalarExponentialAxis
@@ -151,7 +152,7 @@ theorem negative_exponential_positive (A B R p : PTm n) (hR : Γ ⊢[PRAAx] le o
 /-- **`stepConstant κ (anchorDegree R p)` is a nonnegative real** for a negative rational
 `κ/2 = −A/B`. -/
 theorem step_constant_positive (κ A B R p : PTm n)
-    (hneg : Γ ⊢[PRAAx] qmul κ LogDerivGermOverlap.half ≐ qnegative (radiusPoint A B))
+    (hneg : Γ ⊢[PRAAx] qmul κ ChartOverlap.half ≐ qnegative (radiusPoint A B))
     (hR : Γ ⊢[PRAAx] le one R) (hB : Γ ⊢[PRAAx] le one B)
     (hAR : Γ ⊢[PRAAx] le A (R*B)) (hp : Γ ⊢[PRAAx] le one p) :
     Γ ⊢[PRAAx] positive (stepConstant κ (anchorDegree R p)) :=
@@ -161,7 +162,7 @@ theorem step_constant_positive (κ A B R p : PTm n)
 /-- **`|stepConstant κ (anchorDegree R p)| ≥ (2^p − 1)/(2^p·3^R)`** for a negative rational
 `κ/2 = −A/B`. -/
 theorem step_constant_lower (κ A B R p : PTm n)
-    (hneg : Γ ⊢[PRAAx] qmul κ LogDerivGermOverlap.half ≐ qnegative (radiusPoint A B))
+    (hneg : Γ ⊢[PRAAx] qmul κ ChartOverlap.half ≐ qnegative (radiusPoint A B))
     (hR : Γ ⊢[PRAAx] le one R) (hB : Γ ⊢[PRAAx] le one B) (hAR : Γ ⊢[PRAAx] le A (R*B)) :
     Γ ⊢[PRAAx] lower (stepConstant κ (anchorDegree R p))
       (monus (pw two p) one) (pw two p*pw (num 3) R) :=
@@ -171,7 +172,7 @@ theorem step_constant_lower (κ A B R p : PTm n)
 /-- `|stepConstant κ (anchorDegree R p)| ≥ 1/(2·3^R)` for a negative rational `κ/2 = −A/B` and
 `1 ≤ p`. -/
 theorem step_constant_lower_half (κ A B R p : PTm n)
-    (hneg : Γ ⊢[PRAAx] qmul κ LogDerivGermOverlap.half ≐ qnegative (radiusPoint A B))
+    (hneg : Γ ⊢[PRAAx] qmul κ ChartOverlap.half ≐ qnegative (radiusPoint A B))
     (hR : Γ ⊢[PRAAx] le one R) (hB : Γ ⊢[PRAAx] le one B)
     (hAR : Γ ⊢[PRAAx] le A (R*B)) (hp : Γ ⊢[PRAAx] le one p) :
     Γ ⊢[PRAAx] lower (stepConstant κ (anchorDegree R p)) one (two*pw (num 3) R) :=

@@ -176,7 +176,7 @@ theorem split_chart_product (S B T J : PTm n) (top : Bool)
   ipra_enter with [h := hs]
   let s (v : PTm n) := Syn.shift v
   simpa [s,Syn.shift,splitChart,chartLeading,chart,subst_radius, RetainedHorizontalCostDiskMask.subst_center,
-    GaussianRationalPolynomialDilation.subst_dilated, GaussianRationalTranslation.subst_translated] using
+    GaussianAffinePolynomial.subst_chartTable] using
     split_chart_product_at (s S) (s B) (s T) (s J) (var 0) top h
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedHorizontalChartProduct

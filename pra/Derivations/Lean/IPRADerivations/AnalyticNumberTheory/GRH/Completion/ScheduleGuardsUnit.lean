@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Polynomials.Translation.ChartOverlap
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.AnchorMixedScalars
 import IPRADerivations.Analysis.Exponential.PositiveAxis.FiniteEstimates.GaussianPositiveExponentialOrder
 import IPRADerivations.Analysis.Gamma.EulerProducts.CanonicalProducts.Tails.GaussianGammaCanonicalTailExponential
@@ -52,13 +53,12 @@ open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (bounded_radius_mono)
 open GaussianDominantPairAlgebra (radiusPoint radius_bounded radius_congr radius_multiply radius_one)
 open GaussianRationalHorner (qadd qmul canonical positive_product)
-open GaussianRationalMetric (bounded qnegative qsub)
+open GaussianRationalMetric (bounded qnegative)
 open GaussianRationalReciprocal (power bound_congr bounded_product bounded_sum bounded_negative
   qone_bounded)
 open GaussianRationalSyntheticDivision (qmul_congr qadd_congr)
 open GaussianRationalLowerBounds (lower inverse_bound reciprocal_identity_of_lower)
-open GaussianRationalPolynomialExponential (scalarBody scalarSum inverseFactorial scalar_sum_zero
-  scalar_sum_succ)
+open GaussianRationalPolynomialExponential (scalarBody scalarSum scalar_sum_zero scalar_sum_succ)
 open GaussianEulerIncompleteFactorialDenominator (radius_add_same radius_rescale)
 open AnchorGermOverlap (stepConstant anchorDegree)
 open AnchorMixedScalars (schedule_scalar_bound)
@@ -148,7 +148,7 @@ theorem exponential_unit (A B R p : PTm n) (hR : Γ ⊢[PRAAx] le one R)
 
 /-- **`|stepConstant κ (anchorDegree R p)| ≤ 1` for a negative rational `κ/2 = −A/B`.** -/
 theorem step_constant_unit (κ A B R p : PTm n)
-    (hneg : Γ ⊢[PRAAx] qmul κ LogDerivGermOverlap.half ≐ qnegative (radiusPoint A B))
+    (hneg : Γ ⊢[PRAAx] qmul κ ChartOverlap.half ≐ qnegative (radiusPoint A B))
     (hR : Γ ⊢[PRAAx] le one R) (hB : Γ ⊢[PRAAx] le one B)
     (hAR : Γ ⊢[PRAAx] le A (R*B)) (hp : Γ ⊢[PRAAx] le B (A*pw two p)) :
     Γ ⊢[PRAAx] bounded (stepConstant κ (anchorDegree R p)) one one :=
@@ -169,7 +169,7 @@ theorem step_constant_unit_rate (κ a b R p : PTm n)
 
 /-- The case `κ/2 = 0`: the step constant is one. -/
 theorem step_constant_unit_zero (κ K : PTm n)
-    (hzero : Γ ⊢[PRAAx] qmul κ LogDerivGermOverlap.half ≐ GaussianRationalHorner.qzero) :
+    (hzero : Γ ⊢[PRAAx] qmul κ ChartOverlap.half ≐ GaussianRationalHorner.qzero) :
     Γ ⊢[PRAAx] bounded (stepConstant κ K) one one :=
   bound_congr ((GaussianRationalFiniteSum.sum_index_congr scalarBody (.eqRefl _) hzero).eqTrans
     (GaussianGammaCanonicalTailExponential.scalar_zero_point K)).eqSymm (.eqRefl _) (.eqRefl _)

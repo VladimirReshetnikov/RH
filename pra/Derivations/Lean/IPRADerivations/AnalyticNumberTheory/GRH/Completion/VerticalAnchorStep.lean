@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Polynomials.Translation.ChartOverlap
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.VerticalDominationPower
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.AnchorGermOverlap
 import IPRADerivations.Analysis.Exponential.Estimates.Magnitude.GaussianExponentialImaginaryAxisLower
@@ -64,10 +65,10 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 /-- **`|stepConstant κ (anchorDegree R p)| ≥ (2^p − 1)/2^p`** when `κ/2` is purely imaginary and
 `|κ/2| ≤ R`. -/
 theorem step_constant_lower_rate (κ R p : PTm n) (hR : Γ ⊢[PRAAx] le one R)
-    (hκ : Γ ⊢[PRAAx] bounded (qmul κ LogDerivGermOverlap.half) R one)
-    (himag : Γ ⊢[PRAAx] imaginary (qmul κ LogDerivGermOverlap.half)) :
+    (hκ : Γ ⊢[PRAAx] bounded (qmul κ ChartOverlap.half) R one)
+    (himag : Γ ⊢[PRAAx] imaginary (qmul κ ChartOverlap.half)) :
     Γ ⊢[PRAAx] lower (stepConstant κ (anchorDegree R p)) (monus (pw two p) one) (pw two p) :=
-  imaginary_axis_lower (qmul κ LogDerivGermOverlap.half) R p hR hκ himag
+  imaginary_axis_lower (qmul κ ChartOverlap.half) R p hR hκ himag
 
 /-- `|stepConstant κ (anchorDegree R p)| ≥ (2^p − 1)/2^p` when `κ` is purely imaginary and
 `|κ| ≤ R`. -/
@@ -78,8 +79,8 @@ theorem step_constant_lower (κ R p : PTm n) (hR : Γ ⊢[PRAAx] le one R)
 
 /-- `|st^t| ≥ (2^p − 1)^t/(2^p)^t` when `κ/2` is purely imaginary and `|κ/2| ≤ R`. -/
 theorem step_power_lower_rate (κ R p t : PTm n) (hR : Γ ⊢[PRAAx] le one R)
-    (hκ : Γ ⊢[PRAAx] bounded (qmul κ LogDerivGermOverlap.half) R one)
-    (himag : Γ ⊢[PRAAx] imaginary (qmul κ LogDerivGermOverlap.half)) :
+    (hκ : Γ ⊢[PRAAx] bounded (qmul κ ChartOverlap.half) R one)
+    (himag : Γ ⊢[PRAAx] imaginary (qmul κ ChartOverlap.half)) :
     Γ ⊢[PRAAx] lower (power (stepConstant κ (anchorDegree R p)) t)
       (pw (monus (pw two p) one) t) (pw (pw two p) t) :=
   power_lower _ _ _ t (by ipra_pos) (step_constant_lower_rate κ R p hR hκ himag)

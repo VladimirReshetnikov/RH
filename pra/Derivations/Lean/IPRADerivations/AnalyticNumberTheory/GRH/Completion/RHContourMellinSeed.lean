@@ -47,7 +47,7 @@ theorem seed_of_samples (J H S N d x p C E K κ f Ru Rt t : PTm n)
       (chartOrigin J) Ru Rt (rightCentre J S) S t := by
   apply RHContourLaplaceSeed.seed_of_samples (weightBody g) (RHContourMellinWindow.logBody g) J H S N d
     (data x p C E K κ f) (qsub (chartOrigin J) qone) K C E κ f Ru Rt t hS hE hC hf
-  simpa only [RHContourLaplaceSeed.samples,samples,RHContourLaplaceWindow.value,value,RHContourMellinWindow.body,
+  simpa only [RHContourLaplaceSeed.samples,samples,GaussianLaplaceWindow.value,value,RHContourMellinWindow.body,
     RHContourMellinWindow.rowData,Syn.shift,RHContourMellinWindow.subst_data,
     GaussianRationalMetric.subst_qsub,WeightedContourRH.subst_chartOrigin,
     GaussianRationalReciprocal.subst_qone] using h

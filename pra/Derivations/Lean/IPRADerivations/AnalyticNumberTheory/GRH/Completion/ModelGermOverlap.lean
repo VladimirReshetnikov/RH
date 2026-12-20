@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.ModelGermRootSum
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.ChartDictionaryAffine
+import IPRADerivations.Analysis.Polynomials.Translation.ChartDictionaryAffine
 
 /-!
 # Change of centre of the germs of a root sum, in the chart format of the continuation

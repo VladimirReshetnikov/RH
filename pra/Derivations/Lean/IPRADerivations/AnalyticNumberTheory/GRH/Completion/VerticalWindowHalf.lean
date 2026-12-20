@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Polynomials.Translation.ChartOverlap
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.VerticalWindowExponential
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.HeadGermHalf
 
@@ -81,17 +82,17 @@ def verticalStep (weight argument : PTm 2) (N d y y' : PTm n) : Fm PTm n := .all
   (lt (var 0) (Syn.shift N) ⟶
     ((inst2 weight (var 0) (Syn.shift y') ≐
         qmul (inst2 weight (var 0) (Syn.shift y))
-          (scalarSum (qmul (inst2 argument (var 0) (Syn.shift y)) LogDerivGermOverlap.half) (Syn.shift d))) ⋏
+          (scalarSum (qmul (inst2 argument (var 0) (Syn.shift y)) ChartOverlap.half) (Syn.shift d))) ⋏
       (inst2 argument (var 0) (Syn.shift y') ≐ inst2 argument (var 0) (Syn.shift y))))
 ipra_subst verticalStep [Syn.shift_subst, Syn.subst_shift, subst_scalarSum, subst_qmul,
-  LogDerivGermOverlap.subst_half]
+  ChartOverlap.subst_half]
 
 theorem step_at (weight argument : PTm 2) (N d y y' i : PTm n)
     (h : Γ ⊢[PRAAx] verticalStep weight argument N d y y') (hi : Γ ⊢[PRAAx] lt i N) :
     Γ ⊢[PRAAx] (inst2 weight i y' ≐
-        qmul (inst2 weight i y) (scalarSum (qmul (inst2 argument i y) LogDerivGermOverlap.half) d)) ⋏
+        qmul (inst2 weight i y) (scalarSum (qmul (inst2 argument i y) ChartOverlap.half) d)) ⋏
       (inst2 argument i y' ≐ inst2 argument i y) := by
-  ipra_elim h at i with [hi] using [verticalStep, subst_scalarSum, subst_qmul, LogDerivGermOverlap.subst_half]
+  ipra_elim h at i with [hi] using [verticalStep, subst_scalarSum, subst_qmul, ChartOverlap.subst_half]
 
 /-! ### The cap -/
 

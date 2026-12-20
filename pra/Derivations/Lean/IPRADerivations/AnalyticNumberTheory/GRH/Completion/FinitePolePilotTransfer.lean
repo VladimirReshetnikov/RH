@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Polynomials.Translation.ChartOverlap
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.FinitePolePilotDisk
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderTwoRadiusPropagation
 import IPRADerivations.Foundations.NumeralPowers
@@ -43,7 +44,7 @@ open GaussianDominantPairAlgebra (radiusPoint radius_bounded subst_radiusPoint)
 open GaussianPositiveRealArithmetic (positiveTerms subst_positiveTerms)
 open GaussianRationalDistanceOrder (distance_symmetric distance_triangle_same)
 open GaussianRationalFubini (column subst_column)
-open GaussianRationalHorner (evaluate qadd qmul)
+open GaussianRationalHorner (evaluate qmul)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalPowerExpansion (termBody term_body_at)
 open GaussianRationalReciprocal (bound_congr bounded_product bounded_product_one_right)
@@ -156,21 +157,7 @@ theorem coefficients_of_disk (weight argument : PTm 2) (N d y C k : PTm n)
 
 /-! ### Change of center -/
 
-/-- The polynomial `New` in the coordinate of the next center agrees with the polynomial `Old`
-in the coordinate of the current center within `2^-e` on the inner disk about the next center:
-`|New(v/8) - Old((4+v)/8)| ≤ 2^-e` for `|v| ≤ 1`. -/
-def chartOverlap (New Old e : PTm n) : Fm PTm n := .all
-  (bounded (var 0) one one ⟶
-    distanceBounded (evaluate (Syn.shift New) (qmul (radiusPoint one (num 8)) (var 0)))
-      (evaluate (Syn.shift Old) (qmul (radiusPoint one (num 8)) (qadd (radiusPoint (num 8) two) (var 0))))
-      one (unit (Syn.shift e)))
-ipra_subst chartOverlap [Syn.shift_subst,Syn.subst_shift]
-
-theorem overlap_at (New Old e v : PTm n) (h : Γ ⊢[PRAAx] chartOverlap New Old e)
-    (hv : Γ ⊢[PRAAx] bounded v one one) :
-    Γ ⊢[PRAAx] distanceBounded (evaluate New (qmul (radiusPoint one (num 8)) v))
-      (evaluate Old (qmul (radiusPoint one (num 8)) (qadd (radiusPoint (num 8) two) v))) one (unit e) := by
-  ipra_elim h at v with [hv] using [chartOverlap]
+export ChartOverlap (chartOverlap subst_chartOverlap overlap_at)
 
 private theorem next_point (weight argument : PTm 2) (M K d y C B P1 d' y' C' k v : PTm n)
     (hw : Γ ⊢[PRAAx] positiveTerms weight (M+K) y) (ha : Γ ⊢[PRAAx] positiveTerms argument (M+K) y)

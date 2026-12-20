@@ -1,4 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.ChartDictionaryAffine
+import IPRADerivations.Analysis.Polynomials.Evaluation.GaussianPolynomialDisk
+import IPRADerivations.Analysis.Polynomials.Translation.ChartOverlap
+import IPRADerivations.Analysis.Polynomials.Translation.ChartDictionaryAffine
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.ActualScheduleFamily
 
 /-!
@@ -43,8 +45,8 @@ open GaussianRationalHorner (evaluate qadd qmul)
 open PrimeRemainderDyadicLaplaceQuadrature (Grid)
 open SignedGammaWindowSelection.Grid (scalarAt)
 open ActualScheduleFamily (stageGrid kernel_step kernel_denominator_at)
-open FinitePolePilotChain (diskCap)
-open FinitePolePilotTransfer (chartOverlap)
+open GaussianPolynomialDisk (diskCap)
+open ChartOverlap (chartOverlap)
 open ChartDictionaryAffine (stageCentre stageScale stageTable centreCap centreAgreement stage_step
   stage_overlap stage_disk_cap stage_evaluation centre_agreement_self)
 
@@ -80,7 +82,7 @@ theorem family_step (g₀ : Grid) (t x cJ : PTm n)
     (room : Γ ⊢[PRAAx] le (succ t*(scalarAt g₀.shiftNumerator x*scalarAt g₀.kernelDenominator x))
       (scalarAt g₀.kernelNumerator x*(two*scalarAt g₀.shiftDenominator x))) :
     Γ ⊢[PRAAx] qadd (stageCentre (familyNumerator g₀ t x) (familyDenominator g₀ x) cJ)
-        (qmul (stageScale (scalarAt g₀.shiftNumerator x) (scalarAt g₀.shiftDenominator x)) LogDerivGermOverlap.half) ≐
+        (qmul (stageScale (scalarAt g₀.shiftNumerator x) (scalarAt g₀.shiftDenominator x)) ChartOverlap.half) ≐
       stageCentre (familyNumerator g₀ (succ t) x) (familyDenominator g₀ x) cJ :=
   stage_step _ _ _ _ _ cJ hw hv (kernel_step g₀ t x room)
 

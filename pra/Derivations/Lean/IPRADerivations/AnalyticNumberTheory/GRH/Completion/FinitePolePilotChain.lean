@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Polynomials.Evaluation.GaussianPolynomialDisk
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderTwoRadiusChain
 
 /-!
@@ -32,37 +33,20 @@ open GaussianDominantPairAlgebra (radiusPoint radius_bounded radius_congr subst_
 open GaussianEulerIncompleteFactorialDenominator (radius_add_same)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono_same)
 open GaussianRationalHorner (evaluate qadd qmul subst_qadd)
-open GaussianRationalMetric (bounded distanceBounded)
+open GaussianRationalMetric (bounded)
 open GaussianRationalPowerDifference (bounded_sum_same distance_refl_zero)
 open GaussianRationalReciprocal (bound_congr bounded_product_one_right)
 open GaussianRationalSyntheticDivision (qadd_congr)
 open GaussianRationalTranslation
-  (translated subst_translated translated_length translated_coefficient_canonical translation_evaluation evaluate_congr)
-open PrimeRemainderCauchyScaledCircle (unitCircle evaluatedCircle subst_unitCircle)
-open PrimeRemainderLaplaceCauchyDiskCaps (canonicalCoefficients)
+  (translated subst_translated translated_length translation_evaluation evaluate_congr)
+open PrimeRemainderCauchyScaledCircle (evaluatedCircle subst_unitCircle)
 open PrimeRemainderTwoRadiusChain (chart clock subst_clock stepReady chainRows eight_shifts)
-open PrimeRemainderTwoRadiusOverlap (middleDisk middle_at overlap)
+open PrimeRemainderTwoRadiusOverlap (middle_at overlap)
 open PrimeRemainderTwoRadiusPropagation (inputPrecision subst_inputPrecision)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-/-- `|P(w)| ≤ A/D` for every `w` with `|w| ≤ R/S`. -/
-def diskCap (P R S A D : PTm n) : Fm PTm n := .all
-  (bounded (var 0) (Syn.shift R) (Syn.shift S) ⟶
-    bounded (evaluate (Syn.shift P) (var 0)) (Syn.shift A) (Syn.shift D))
-ipra_subst diskCap [Syn.shift_subst,Syn.subst_shift]
-
-theorem disk_cap_at (P R S A D w : PTm n) (h : Γ ⊢[PRAAx] diskCap P R S A D)
-    (hw : Γ ⊢[PRAAx] bounded w R S) : Γ ⊢[PRAAx] bounded (evaluate P w) A D := by
-  ipra_elim h at w with [hw] using [diskCap]
-
-/-! ### Properties of one exact translation -/
-
-theorem translated_canonical_coefficients (P N σ d J : PTm n) (hN : Γ ⊢[PRAAx] N ≐ d) :
-    Γ ⊢[PRAAx] canonicalCoefficients (translated P N σ) d J := by
-  unfold canonicalCoefficients
-  ipra_enter [hin] with [hN]
-  exact translated_coefficient_canonical _ _ _ _ (le_congr (.eqRefl _) hN.eqSymm (Common.monus_le_self _ _))
+export GaussianPolynomialDisk (diskCap subst_diskCap disk_cap_at translated_canonical_coefficients)
 
 /-- Two translations of the same polynomial whose centers differ by `s` agree exactly after the
 shift by `s`. -/

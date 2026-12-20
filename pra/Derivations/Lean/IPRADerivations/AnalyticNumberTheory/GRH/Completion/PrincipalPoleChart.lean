@@ -1,4 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.ChartDictionaryAffine
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.LogDerivGermPoint
+import IPRADerivations.Analysis.Polynomials.Evaluation.GaussianPolynomialDisk
+import IPRADerivations.Analysis.Polynomials.Translation.GaussianAffinePolynomial
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.PrimeWindowTowerPrincipalGuard
 import IPRADerivations.Foundations.PowerTactics
 
@@ -21,7 +23,7 @@ behind the principal column is
 and its germs are germs of the logarithmic derivative of this table about `c`. This module puts
 the table into the chart format of the continuation about `s = 1` with the dilation `1/4`:
 
-  `poleTable q J k (w) = source q J k (c + w/4)`   (`ChartDictionaryAffine.chartTable`),
+  `poleTable q J k (w) = source q J k (c + w/4)`   (`GaussianAffinePolynomial.chartTable`),
 
 so `w` sits at `s = 1 + w/4`. Proved, for every level `q ≥ 1`, chart `J` and stage `k`:
 
@@ -60,9 +62,9 @@ open GaussianRationalPowerDifference (bounded_sum_same)
 open GaussianRationalReciprocal (bound_congr bounded_product)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_zero_right)
 open GaussianRationalTranslation (evaluate_congr)
-open FinitePolePilotChain (diskCap)
+open GaussianPolynomialDisk (diskCap)
 open LogDerivGermPoint (centre)
-open ChartDictionaryAffine (chartTable chart_length chart_evaluation)
+open GaussianAffinePolynomial (chartTable chart_length chart_evaluation)
 open CountedDiskPrincipalPoleCollar (stored_pole_lower)
 open PrimeRemainderChartCenter (pole_point_eq_vertex scheduled_degree_positive)
 open PrimeRemainderPrincipalLogDerivative (reportLength reportStage report_length_large)
@@ -100,7 +102,7 @@ def poleTable (q J k : PTm n) : PTm n := chartTable (source q J k) (horizon q J 
 
 ipra_subst poleCentre [subst_centeredVertex]
 ipra_subst poleScale [subst_radiusPoint,PTm.subst_num]
-ipra_subst poleTable [ChartDictionaryAffine.subst_chartTable,PrincipalTaylorSplit.subst_source,
+ipra_subst poleTable [GaussianAffinePolynomial.subst_chartTable,PrincipalTaylorSplit.subst_source,
   QuadraticTaylorSplit.subst_horizon,subst_poleCentre,subst_poleScale]
 
 theorem four_positive : Γ ⊢[PRAAx] le one (num 4 : PTm n) := Common.one_le_succ (num 3)

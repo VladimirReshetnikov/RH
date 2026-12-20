@@ -33,8 +33,7 @@ open RetainedPerronWindingGeometry (closingScale poleNumerator)
 open RetainedPerronTwoPoleAlgebra (regularBuffer)
 open GaussianRationalSyntheticDivision (subst_quotient)
 open GaussianRationalCoefficientScaling (subst_scaled)
-open GaussianRationalPolynomialDilation (subst_dilated)
-open GaussianRationalTranslation (subst_translated)
+open GaussianAffinePolynomial (subst_chartTable)
 open RetainedRectangleAntiderivative (signed)
 open scoped Fm
 
@@ -60,7 +59,7 @@ private theorem subst_rowValue {m : ℕ} (σ : Fin n → PTm m) (a b C M S U : P
         (Syn.subst σ U) left horizontal := by
   cases left <;> cases horizontal <;>
     simp only [rowValue,closureCell,physicalArgument,physicalShift,chartDilation,closingScale,
-      Bool.false_eq_true,if_false,if_true,subst_qadd,subst_qsub,subst_qmul,subst_reciprocal,subst_qone,
+      Bool.false_eq_true,ite_false,ite_true,subst_qadd,subst_qsub,subst_qmul,subst_reciprocal,subst_qone,
       subst_evaluate,subst_naturalPoint,subst_point,subst_horizontalStep,subst_contourStep,
       PTm.subst_add,PTm.subst_mul,PTm.subst_succ,PTm.subst_num,PTm.subst_succ,PTm.subst_zero]
 
@@ -75,16 +74,16 @@ theorem subst_chart_pole {m : ℕ} (σ : Fin n → PTm m) (J M S₀ U : PTm n) (
       chartPole (Syn.subst σ J) (Syn.subst σ M) (Syn.subst σ S₀) (Syn.subst σ U) left atZero := by
   cases left <;> cases atZero <;>
     simp only [chartPole,chartPoleNumerator,chartDenominator,chartDilation,closingScale,poleNumerator,
-      Bool.false_eq_true,if_false,if_true,subst_centered,PTm.subst_add,PTm.subst_mul,PTm.subst_pred,PTm.subst_num,PTm.subst_succ,PTm.subst_zero]
+      Bool.false_eq_true,ite_false,ite_true,subst_centered,PTm.subst_add,PTm.subst_mul,PTm.subst_pred,PTm.subst_num,PTm.subst_succ,PTm.subst_zero]
 
 private theorem subst_chart_regular {m : ℕ} (σ : Fin n → PTm m) (C d M : PTm n) (left : Bool) :
     Syn.subst σ (chartRegularBuffer C d M left) =
       chartRegularBuffer (Syn.subst σ C) (Syn.subst σ d) (Syn.subst σ M) left := by
   cases left <;>
     simp only [chartRegularBuffer,regularBuffer,physicalShift,chartDilation,closingScale,
-      Bool.false_eq_true,if_false,if_true,subst_scaled,subst_dilated,subst_translated,subst_quotient,
+      Bool.false_eq_true,ite_false,ite_true,subst_scaled,subst_chartTable,subst_quotient,
       subst_qone,subst_qzero,subst_qnegative,subst_naturalPoint,PTm.subst_pred,PTm.subst_succ,
-      PTm.subst_add,PTm.subst_mul,PTm.subst_num,PTm.subst_succ,PTm.subst_zero]
+      PTm.subst_add,PTm.subst_mul,PTm.subst_num,PTm.subst_zero]
 
 /-- The compiled rectangle row, with rightward horizontal cells and
 upward vertical cells. The signed rectangle applies the boundary signs. -/
@@ -204,7 +203,7 @@ private theorem row_split (C d J M S₀ U A V a b m : PTm n) (left horizontal : 
   have lift (t : Fm PTm n) (ht : Γ ⊢[PRAAx] t) : Δ ⊢[PRAAx] Fm.shift t := ht.shift.wk
   have shS : s S = s A*chartDenominator (s M) (s S₀) left := by
     cases left <;> simp only [s,S,chartDenominator,chartDilation,closingScale,Syn.shift,PTm.subst_mul,
-      PTm.subst_add,PTm.subst_num,PTm.subst_succ,PTm.subst_zero,Bool.false_eq_true,if_false,if_true]
+      PTm.subst_add,PTm.subst_num,PTm.subst_succ,PTm.subst_zero,Bool.false_eq_true,ite_false,ite_true]
   have shH : s H = s A*s U := by simp only [s,H,Syn.shift,PTm.subst_mul]
   have shR : s R = chartRegularBuffer (s C) (s d) (s M) left := subst_chart_regular _ _ _ _ _
   have sh₀ : s p₀ = chartPole (s J) (s M) (s S₀) (s U) left true := subst_chart_pole _ _ _ _ _ _ _

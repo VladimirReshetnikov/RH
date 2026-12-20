@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Polynomials.Translation.ChartOverlap
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourRealPath
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RealSegmentVertex
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.MarginStepClosedForm
@@ -90,15 +91,15 @@ theorem direction_bound (W E D : PTm n)
 theorem step (J W C E D t : PTm n)
     (hW : Γ ⊢[PRAAx] le one W) (hE : Γ ⊢[PRAAx] le one E) (hD : Γ ⊢[PRAAx] le one D)
     (hC : Γ ⊢[PRAAx] le C E) (ht : Γ ⊢[PRAAx] lt t (steps W C E D)) :
-    Γ ⊢[PRAAx] qadd (point J W E D t) (qmul (direction W E D) LogDerivGermOverlap.half) ≐
+    Γ ⊢[PRAAx] qadd (point J W E D t) (qmul (direction W E D) ChartOverlap.half) ≐
       point J W E D (succ t) := by
   have hV := scale_positive W E D hW hE hD
   have hS : Γ ⊢[PRAAx] le one (denominator W E D) := by ipra_pos with [hV] using [denominator]
   have before : Γ ⊢[PRAAx] lt t (index W E D) :=
     lt_of_lt_of_le ht (le_congr (.eqRefl _) (index_split W C E D hE hC).eqSymm (le_add_right _ _))
-  have prod' : Γ ⊢[PRAAx] qmul (direction W E D) LogDerivGermOverlap.half ≐
+  have prod' : Γ ⊢[PRAAx] qmul (direction W E D) ChartOverlap.half ≐
       qnegative (radiusPoint one (denominator W E D)) := by
-    unfold direction LogDerivGermOverlap.half
+    unfold direction ChartOverlap.half
     refine Prf.eqTrans (show Γ ⊢[PRAAx] _ ≐ qnegative
       (qmul (radiusPoint one two) (radiusPoint one (scale W E D))) by ipra_gauss_eq) ?_
     exact MetricTactics.qnegative_congr

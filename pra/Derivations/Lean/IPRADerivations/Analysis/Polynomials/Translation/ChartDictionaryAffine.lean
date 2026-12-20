@@ -1,83 +1,43 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.LogDerivGermOverlap
-import IPRADerivations.Analysis.Polynomials.Representation.GaussianRationalPolynomialDilation
+import IPRADerivations.Analysis.Polynomials.Translation.GaussianAffinePolynomial
+import IPRADerivations.Analysis.Polynomials.Translation.ChartOverlap
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
 
 /-!
-# The affine chart map from the evaluator chart to a stage chart
+# Affine changes of variable in polynomial tables
 
-The L-function side stores its tables `P` in the evaluator chart: `P(w)` is a value at
-`s = c_J + w`. The continuation reads its germs in the chart of the stage `t`: the chart variable
-`z` sits at `s = σ_t - (u/v)·z`. A table in the stage chart is therefore the evaluator table
-recentred at `c = σ_t - c_J` and dilated by `m = -(u/v)`:
+The substitution `z ↦ c + m·z` sends a polynomial `P` to the table of `P(c + m·z)`.
+This file transports bounds on disks about arbitrary centres and estimates the
+agreement of two tables whose centres differ by half a step.
 
-  `chartTable P N c m (z) = P(c + m·z)`        (`chart_evaluation`),
-
-built from the exact translation `GaussianRationalTranslation.translated` and the exact dilation
-`GaussianRationalPolynomialDilation.dilated`, for arbitrary Gaussian rationals `c`, `m`. Proved
-here, as object derivations for free terms:
-
-* `chart_length`, `chart_canonical`: the length `N+1` and the canonical coefficients in the format
-  of the continuation (`PrimeRemainderLaplaceCauchyDiskCaps.canonicalCoefficients`), with no
-  hypothesis on `P`;
-* `chart_disk_cap`: a cap `|P(c+w)| ≤ A/D` on the disk `|w| ≤ R/S` about the centre
-  (`centreCap`) and `|m| ≤ U/V` give the cap `diskCap` of the chart table on `|z| ≤ R'/S'`
-  whenever `U·R'·S ≤ R·V·S'`; for `m = -(u/v)` this is the radius `ρ·v/u` (`stage_disk_cap`);
-* `centre_cap_of_disk`: a cap of `P` on a disk about the origin of the evaluator chart gives the
-  cap about a centre `c` on the remaining radius;
-* `chart_overlap`: the change of centre of the continuation (`FinitePolePilotTransfer.chartOverlap`:
-  the next centre is the point `1/2` of the current chart). If the next centre is
-  `c' = c + m/2` and two tables `P'`, `P` agree within `2^-e` on a disk about `c'` that contains
-  the points `c' + m·v/8`, `|v| ≤ 1`, then their chart tables at `c'` and `c` satisfy
-  `chartOverlap` with error `2^-e`. For one table (`P' = P`) the agreement is exact
-  (`centre_agreement_self`);
-* `stage_step`, `stage_overlap`: for `σ_t = a_t/b`, `b = w·2v`, `a_t = a_{t+1} + u·w` (the
-  numerators of `ActualScheduleFamily.stageGrid`) the centres `c_t = σ_t - c_J` satisfy
-  `c_{t+1} = c_t + m/2` with `m = -(u/v)`: one step `1/2` in `z` is `u/(2v)` in `s`.
-
-Not proved here: no mathematical input is assumed. The caps (`centreCap`, `diskCap`) and the
-agreement of two tables (`centreAgreement`) are hypotheses of the transport theorems, as are the
-order relations displayed in each statement; producing them for the L-function tables is the
-business of the evaluator side.
+The table has the prescribed length and canonical coefficients. A bound
+`|P(c+w)| ≤ A/D` on `|w| ≤ R/S` applies at `w = m·z` whenever the scaled disk
+fits inside that radius. The corresponding comparison of the two tables uses
+`c′ = c + m/2` and `|v| ≤ 1` to compare the arguments `v/8` and `(4+v)/8`.
+The final lemmas specialize to centres `a/b - c_J` and scale `-(u/v)`.
 -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 1600000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.ChartDictionaryAffine
+namespace LeanProofs.IPRA.Analysis.ChartDictionaryAffine
 
 open_ipra
-open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
 open GaussianCoefficientNameBounds (unit)
 open GaussianDominantPairAlgebra (radiusPoint radius_bounded subst_radiusPoint)
 open GaussianRationalHorner (evaluate qadd qmul qmul_canonical subst_qadd subst_qmul)
 open GaussianRationalMetric (bounded distanceBounded qnegative qsub subst_qnegative subst_qsub)
 open GaussianRationalReciprocal (bounded_negative)
-open GaussianRationalTranslation (translated translated_length translation_evaluation evaluate_congr
-  subst_translated)
-open GaussianRationalPolynomialDilation (dilated dilated_length dilated_lookup dilation_evaluation
-  subst_dilated)
-open FinitePolePilotChain (diskCap disk_cap_at subst_diskCap)
-open FinitePolePilotTransfer (chartOverlap)
-open PrimeRemainderLaplaceCauchyDiskCaps (canonicalCoefficients)
-open LogDerivGermOverlap (point_identity new_point_bound)
+open GaussianRationalTranslation (evaluate_congr)
+open GaussianRationalPolynomialDilation (dilated_lookup)
+open GaussianPolynomialDisk (diskCap disk_cap_at subst_diskCap canonicalCoefficients)
+open ChartOverlap (chartOverlap point_identity new_point_bound)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-! ### The chart table -/
 
-/-- The table `P` (degree `N`) recentred at `c` and dilated by `m`: `z ↦ P(c + m·z)`. -/
-def chartTable (P N c m : PTm n) : PTm n := dilated (translated P N c) N m
-ipra_subst chartTable [subst_dilated,subst_translated]
-
-theorem chart_length (P N c m : PTm n) : Γ ⊢[PRAAx] length (chartTable P N c m) ≐ succ N :=
-  dilated_length _ _ _
-
-/-- `chartTable P N c m (z) = P(c + m·z)`. -/
-theorem chart_evaluation (P N c m z : PTm n) (hP : Γ ⊢[PRAAx] length P ≐ succ N) :
-    Γ ⊢[PRAAx] evaluate (chartTable P N c m) z ≐ evaluate P (qadd c (qmul m z)) :=
-  (dilation_evaluation (translated P N c) N m z (translated_length P N c)).eqTrans
-    (translation_evaluation P N c (qmul m z) hP)
+export GaussianAffinePolynomial (chartTable subst_chartTable chart_length chart_evaluation)
 
 /-- The coefficients of the chart table are canonical, in the format of the continuation. -/
 theorem chart_canonical (P N c m d J : PTm n) (hN : Γ ⊢[PRAAx] N ≐ d) :
@@ -146,7 +106,7 @@ theorem centre_agreement_self (P c R S e : PTm n) : Γ ⊢[PRAAx] centreAgreemen
 /-- `c + m·((4+v)/8) = (c + m/2) + m·(v/8)`. -/
 theorem chart_point_shift (c m v : PTm n) :
     Γ ⊢[PRAAx] qadd c (qmul m (qmul (radiusPoint one (num 8)) (qadd (radiusPoint (num 8) two) v))) ≐
-      qadd (qadd c (qmul m LogDerivGermOverlap.half)) (qmul m (qmul (radiusPoint one (num 8)) v)) := by
+      qadd (qadd c (qmul m ChartOverlap.half)) (qmul m (qmul (radiusPoint one (num 8)) v)) := by
   ipra_rw [← point_identity v]
   ipra_gauss_eq
 
@@ -156,14 +116,14 @@ theorem chart_point_shift (c m v : PTm n) :
 continuation with error `2^-e`. -/
 theorem chart_overlap (P' N' P N c' c m U V R S e : PTm n)
     (hP' : Γ ⊢[PRAAx] length P' ≐ succ N') (hP : Γ ⊢[PRAAx] length P ≐ succ N)
-    (hstep : Γ ⊢[PRAAx] qadd c (qmul m LogDerivGermOverlap.half) ≐ c')
+    (hstep : Γ ⊢[PRAAx] qadd c (qmul m ChartOverlap.half) ≐ c')
     (hS : Γ ⊢[PRAAx] le one S) (hV : Γ ⊢[PRAAx] le one V)
     (hm : Γ ⊢[PRAAx] bounded m U V) (reach : Γ ⊢[PRAAx] le (U*num 10*S) (R*(V*num 16)))
     (agree : Γ ⊢[PRAAx] centreAgreement P' P c' R S e) :
     Γ ⊢[PRAAx] chartOverlap (chartTable P' N' c' m) (chartTable P N c m) e := by
   unfold chartOverlap
   ipra_enter [hv] with [hP',hP,hstep,hS,hV,hm,reach,agree] using [subst_length,subst_chartTable,
-    subst_centreAgreement,subst_qadd,subst_qmul,LogDerivGermOverlap.subst_half,PTm.subst_num]
+    subst_centreAgreement,subst_qadd,subst_qmul,ChartOverlap.subst_half,PTm.subst_num]
   refine GaussianRationalDistanceOrder.distance_congr (chart_evaluation _ _ _ _ _ hP').eqSymm
     ((chart_evaluation _ _ _ _ _ hP).eqTrans (evaluate_congr (.eqRefl _)
       ((chart_point_shift _ _ (var 0)).eqTrans
@@ -173,7 +133,7 @@ theorem chart_overlap (P' N' P N c' c m U V R S e : PTm n)
 
 /-- The chart tables of one table at two consecutive centres overlap exactly (at every error). -/
 theorem chart_overlap_self (P N c' c m U V R S e : PTm n) (hP : Γ ⊢[PRAAx] length P ≐ succ N)
-    (hstep : Γ ⊢[PRAAx] qadd c (qmul m LogDerivGermOverlap.half) ≐ c')
+    (hstep : Γ ⊢[PRAAx] qadd c (qmul m ChartOverlap.half) ≐ c')
     (hS : Γ ⊢[PRAAx] le one S) (hV : Γ ⊢[PRAAx] le one V)
     (hm : Γ ⊢[PRAAx] bounded m U V) (reach : Γ ⊢[PRAAx] le (U*num 10*S) (R*(V*num 16))) :
     Γ ⊢[PRAAx] chartOverlap (chartTable P N c' m) (chartTable P N c m) e :=
@@ -207,10 +167,10 @@ theorem stage_evaluation (P N a b cJ u v z : PTm n) (hP : Γ ⊢[PRAAx] length P
 `-(u/v)·(1/2)` is the centre `a'/b - c_J`: one step `1/2` in `z` is `u/(2v)` in `s`. -/
 theorem stage_step (a a' u v w cJ : PTm n) (hw : Γ ⊢[PRAAx] le one w) (hv : Γ ⊢[PRAAx] le one v)
     (ha : Γ ⊢[PRAAx] a ≐ a'+u*w) :
-    Γ ⊢[PRAAx] qadd (stageCentre a (w*(two*v)) cJ) (qmul (stageScale u v) LogDerivGermOverlap.half) ≐
+    Γ ⊢[PRAAx] qadd (stageCentre a (w*(two*v)) cJ) (qmul (stageScale u v) ChartOverlap.half) ≐
       stageCentre a' (w*(two*v)) cJ := by
   ipra_gauss_eq with [hw, hv, (by ipra_metric_pos : Γ ⊢[PRAAx] le one (w*(two*v))), ha]
-    using [stageCentre, stageScale, LogDerivGermOverlap.half, radiusPoint, GaussianDominantPairAlgebra.radiusNumerator]
+    using [stageCentre, stageScale, ChartOverlap.half, radiusPoint, GaussianDominantPairAlgebra.radiusNumerator]
 
 /-- The cap transport for a stage chart: a cap on `|w| ≤ R/S` about the stage centre gives the cap
 on `|z| ≤ (R·v)/(S·u)`. -/
@@ -241,4 +201,4 @@ theorem stage_overlap (P' N' P N a a' u v w cJ R S e : PTm n)
 #print axioms stage_step
 #print axioms stage_overlap
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.ChartDictionaryAffine
+end LeanProofs.IPRA.Analysis.ChartDictionaryAffine

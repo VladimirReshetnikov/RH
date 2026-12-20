@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Polynomials.Translation.GaussianAffinePolynomial
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RetainedCountedMarginFactors
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.RetainedTaylorRightStripSplitMargin
 
@@ -59,10 +60,9 @@ open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalHorner (evaluate qmul qzero)
 open GaussianRationalLowerBounds (lower lower_congr)
 open GaussianRationalMetric (bounded distanceBounded)
-open GaussianRationalPolynomialDilation (dilated dilated_length dilation_evaluation)
 open GaussianRationalReciprocal (power)
 open GaussianRationalSyntheticDivision (canonicalCoefficients qmul_congr)
-open GaussianRationalTranslation (translated translated_length translation_evaluation evaluate_congr)
+open GaussianRationalTranslation (evaluate_congr)
 open GaussianReciprocalHorner (qmul_associative)
 open GaussianTaylorSplitCore (returnedRoots returnedLead returned_monic_length returned_product_evaluation
   returned_roots_canonical root_count returned_status)
@@ -88,7 +88,7 @@ def splitDegree (q b J t : PTm n) : PTm n :=
 /-- The returned split polynomial on the chart `w ↦ c + (15/8) w`. -/
 def reference (q b J t c : PTm n) : PTm n :=
   let d := splitDegree q b J t
-  dilated (translated (buffer q b J t) d c) d circleRadius
+  GaussianAffinePolynomial.chartTable (buffer q b J t) d c circleRadius
 
 /-- The returned roots in chart coordinates, `ρ ↦ (8/15)(ρ − c)`. -/
 def packet (q b J t c : PTm n) : PTm n :=
@@ -125,11 +125,9 @@ theorem reference_value (q b J t c w : PTm n)
     (hs : let A := entry (block q) b
       Γ ⊢[PRAAx] status (sndT A) q (fstT A) J t ≐ one) :
     Γ ⊢[PRAAx] evaluate (reference q b J t c) w ≐ evaluate (buffer q b J t) (chartPoint c w) :=
-  (dilation_evaluation (translated (buffer q b J t) (splitDegree q b J t) c) (splitDegree q b J t)
-    circleRadius w (translated_length _ _ c)).eqTrans
-    (translation_evaluation (buffer q b J t) (splitDegree q b J t) c (qmul circleRadius w)
+  GaussianAffinePolynomial.chart_evaluation (buffer q b J t) (splitDegree q b J t) c circleRadius w
       ((GaussianRationalCoefficientScaling.scaled_length _ _).eqTrans
-        (returned_monic_length _ _ _ (core_status q b J t hs))))
+        (returned_monic_length _ _ _ (core_status q b J t hs)))
 
 theorem packet_canonical (q b J t c : PTm n) :
     Γ ⊢[PRAAx] canonicalCoefficients (packet q b J t c) :=

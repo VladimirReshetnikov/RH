@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.ChartDictionaryAffine
+import IPRADerivations.Analysis.Polynomials.Translation.ChartDictionaryAffine
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.LogDerivGermCauchy
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderChartDerivativeTransport
 import IPRADerivations.Analysis.Polynomials.Taylor.GaussianRational.GaussianRationalFirstOrderPolynomial
@@ -47,7 +47,7 @@ open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
 open GaussianCoefficientNameBounds (bounded_radius_mono)
 open GaussianDominantPairAlgebra (radiusPoint radius_bounded subst_radiusPoint)
 open GaussianRationalContractiveDifference (dividedValue divided_derivative_bound value_increment)
-open GaussianRationalHorner (canonical evaluate qadd qmul qmul_canonical qzero)
+open GaussianRationalHorner (canonical evaluate qmul qmul_canonical qzero)
 open GaussianRationalLinearProduct (add_sub_right)
 open GaussianRationalMetric (bounded distanceBounded qsub qnegative qsub_canonical)
 open GaussianRationalPolynomialDilation (dilated dilation_evaluation)
@@ -59,8 +59,7 @@ open GaussianRationalTranslation (translated translated_length translation_evalu
 open GaussianRationalTravelScaling (inverse_radius)
 open GaussianReciprocalHorner (qadd_zero_right qmul_associative)
 open GaussianRationalPowerAlgebra (qmul_commutative)
-open PrimeRemainderCauchyScaledCircle (evaluatedCircle unitCircle subst_unitCircle
-  normalized_coefficient_bounds)
+open PrimeRemainderCauchyScaledCircle (evaluatedCircle subst_unitCircle normalized_coefficient_bounds)
 open PrimeRemainderChartDerivativeTransport (translated_derivative)
 open ChartDictionaryAffine (centreCap centre_cap_at subst_centreCap)
 

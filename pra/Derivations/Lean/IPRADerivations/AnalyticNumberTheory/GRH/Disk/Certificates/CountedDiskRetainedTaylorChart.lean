@@ -1,4 +1,4 @@
-import IPRADerivations.Analysis.RationalArithmetic.Translations.GaussianRationalTranslation
+import IPRADerivations.Analysis.Polynomials.Translation.GaussianAffinePolynomial
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.RetainedTaylorUniformValueBound
 
 /-! # The actual retained coefficient table on the counted disk chart -/
@@ -12,8 +12,7 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open GaussianRationalHorner (evaluate canonical qzero qadd qmul)
 open GaussianRationalMetric (bounded qnormSq)
-open GaussianRationalPolynomialDilation (dilated dilated_length dilation_evaluation)
-open GaussianRationalTranslation (translated translated_length translation_evaluation evaluate_congr)
+open GaussianRationalTranslation (evaluate_congr)
 open GaussianRationalTravelScaling (radius)
 open GaussianRationalReciprocal (bound_congr bounded_product)
 open GaussianEuclideanDistanceName (fraction)
@@ -32,10 +31,10 @@ def degree (q J k : PTm n) : PTm n := pred (termCountFor q J k)
 def chartTable (q b J k c : PTm n) : PTm n :=
   let C := tableAt q b J k (coefficientPrecisionFor q J k)
   let N := degree q J k
-  dilated (translated C N c) N circleRadius
+  GaussianAffinePolynomial.chartTable C N c circleRadius
 
 theorem chart_length (q b J k c : PTm n) : Γ ⊢[PRAAx] length (chartTable q b J k c) ≐ succ (degree q J k) :=
-  dilated_length _ _ _
+  GaussianAffinePolynomial.chart_length _ _ _ _
 
 /-- Evaluate the literal stored polynomial in the normalized disk by
 applying the original Taylor evaluator at the affine chart point. -/
@@ -47,8 +46,7 @@ theorem chart_value (q b J k c w : PTm n) :
   have hLen : Γ ⊢[PRAAx] length C ≐ succ N :=
     (RetainedTaylorDegreeRefinement.table_length q b J k (coefficientPrecisionFor q J k)).eqTrans
       (Common.pos_of_one_le (termCountFor_positive q J k))
-  exact (dilation_evaluation (translated C N c) N circleRadius w (translated_length C N c)).eqTrans
-    (translation_evaluation C N c (qmul circleRadius w) hLen)
+  exact GaussianAffinePolynomial.chart_evaluation C _ c circleRadius w hLen
 
 /-- The normalized center is exactly the scheduled observation at the
 chosen physical center. -/

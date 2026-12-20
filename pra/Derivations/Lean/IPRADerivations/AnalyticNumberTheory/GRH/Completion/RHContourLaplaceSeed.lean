@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourLaplaceWindow
+import IPRADerivations.Analysis.Exponential.FiniteSeries.GaussianLaplaceWindow
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourWindowWeight
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourRightPoleGap
 
@@ -25,7 +25,7 @@ open GaussianRationalReciprocal (reciprocal qone)
 open GaussianRationalRoundedPower (distance_mul_left_one)
 open ModelGermWeighted (weightedSum)
 open RHContourChartPoles (pole)
-open RHContourLaplaceWindow (polynomial polynomial_length value evaluation)
+open GaussianLaplaceWindow (polynomial polynomial_length value evaluation)
 open RHContourSeed (seed)
 open RHContourShiftedSeed (rightCentre)
 open RHContourThreeSides (base)

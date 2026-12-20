@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.FiniteOperations.FiniteSums.GaussianPositiveRadiusFiniteSum
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RHContourLaplaceWindow
+import IPRADerivations.Analysis.Exponential.FiniteSeries.GaussianLaplaceWindow
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.WindowBridgeSum
 
 /-! The fixed dyadic Mellin window. The prime prefix already carries
@@ -110,12 +110,12 @@ theorem log_at (i x p C E K κ f : PTm n) :
   ipra_rw [fst_pair,fst_pair]
 
 def polynomial (d N x p C E K κ f r0 : PTm n) :=
-  RHContourLaplaceWindow.polynomial (weightBody g) (logBody g) d N (data x p C E K κ f) (qsub r0 qone)
+  GaussianLaplaceWindow.polynomial (weightBody g) (logBody g) d N (data x p C E K κ f) (qsub r0 qone)
 
-def body := RHContourLaplaceWindow.body (weightBody g) (logBody g)
+def body := GaussianLaplaceWindow.body (weightBody g) (logBody g)
 
 def rowData (d x p C E K κ f r0 z : PTm n) :=
-  RHContourLaplaceWindow.data d (data x p C E K κ f) (qsub r0 qone) z
+  GaussianLaplaceWindow.data d (data x p C E K κ f) (qsub r0 qone) z
 
 def value (N d x p C E K κ f r0 z : PTm n) := sum (body g) N (rowData d x p C E K κ f r0 z)
 
@@ -125,18 +125,18 @@ ipra_subst value
 
 theorem polynomial_length (d N x p C E K κ f r0 : PTm n) :
     Γ ⊢[PRAAx] length (polynomial g d N x p C E K κ f r0) ≐ succ d :=
-  RHContourLaplaceWindow.polynomial_length _ _ _ _ _ _
+  GaussianLaplaceWindow.polynomial_length _ _ _ _ _ _
 
 theorem evaluation (d N x p C E K κ f r0 z : PTm n) :
     Γ ⊢[PRAAx] evaluate (polynomial g d N x p C E K κ f r0) z ≐ value g N d x p C E K κ f r0 z :=
-  RHContourLaplaceWindow.evaluation _ _ _ _ _ _ _
+  GaussianLaplaceWindow.evaluation _ _ _ _ _ _ _
 
 theorem row_at (i d x p C E K κ f r0 z : PTm n) :
     Γ ⊢[PRAAx] inst2 (body g) i (rowData d x p C E K κ f r0 z) ≐
       qmul (weight g i x p C E K κ f)
         (sum scalarBody (succ d) (qmul (qsub r0 z) (logNode g i x))) := by
   have arg : Γ ⊢[PRAAx] qsub qone (qsub z (qsub r0 qone)) ≐ qsub r0 z := by ipra_gauss_eq
-  exact (RHContourLaplaceWindow.row_at (weightBody g) (logBody g) i d (data x p C E K κ f)
+  exact (GaussianLaplaceWindow.row_at (weightBody g) (logBody g) i d (data x p C E K κ f)
     (qsub r0 qone) z).eqTrans (qmul_congr (weight_at _ _ _ _ _ _ _ _ _)
       (sum_index_congr _ (.eqRefl _) (qmul_congr arg (log_at _ _ _ _ _ _ _ _ _))))
 

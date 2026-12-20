@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Polynomials.Translation.ChartOverlap
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.AnchorGermOverlap
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianFieldTactics
 import IPRADerivations.Foundations.PowerTactics
@@ -55,7 +56,7 @@ open GaussianRationalReciprocal (bound_congr bounded_product)
 open GaussianRationalRoundedPower (multiplication_difference)
 open GaussianReciprocalHorner (qmul_associative)
 open GaussianScalarExponentialProductTail (rectangleCutoff actual_scalar_product_dyadic)
-open LogDerivGermOverlap (new_point_bound)
+open ChartOverlap (new_point_bound)
 open AnchorGermOverlap (half_rate_bound)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -65,8 +66,8 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 /-- `((4+v)/8)·a = a/2 + (v/8)·a`. -/
 theorem argument_point (a v : PTm n) :
     Γ ⊢[PRAAx] qmul (qmul (radiusPoint one (num 8)) (qadd (radiusPoint (num 8) two) v)) a ≐
-      qadd (qmul a LogDerivGermOverlap.half) (qmul (qmul (radiusPoint one (num 8)) v) a) := by
-  unfold LogDerivGermOverlap.half; ipra_gauss_eq
+      qadd (qmul a ChartOverlap.half) (qmul (qmul (radiusPoint one (num 8)) v) a) := by
+  unfold ChartOverlap.half; ipra_gauss_eq
 
 /-- `|(v/8)·a| ≤ R` for `|a| ≤ R`, `|v| ≤ 1`. -/
 theorem new_argument_bound (a R v : PTm n) (ha : Γ ⊢[PRAAx] bounded a R one)
@@ -82,7 +83,7 @@ theorem new_argument_bound (a R v : PTm n) (ha : Γ ⊢[PRAAx] bounded a R one)
 theorem node_addition (a R p v : PTm n) (hR : Γ ⊢[PRAAx] le one R)
     (ha : Γ ⊢[PRAAx] bounded a R one) (hv : Γ ⊢[PRAAx] bounded v one one) :
     Γ ⊢[PRAAx] distanceBounded
-      (qmul (scalarSum (qmul a LogDerivGermOverlap.half) (rectangleCutoff R p))
+      (qmul (scalarSum (qmul a ChartOverlap.half) (rectangleCutoff R p))
         (scalarSum (qmul (qmul (radiusPoint one (num 8)) v) a) (rectangleCutoff R p)))
       (scalarSum (qmul (qmul (radiusPoint one (num 8)) (qadd (radiusPoint (num 8) two) v)) a)
         (rectangleCutoff R p))
@@ -107,7 +108,7 @@ theorem node_step (w a R p v Wn Wd : PTm n) (hR : Γ ⊢[PRAAx] le one R)
     (hWd : Γ ⊢[PRAAx] le one Wd) (hw : Γ ⊢[PRAAx] bounded w Wn Wd)
     (ha : Γ ⊢[PRAAx] bounded a R one) (hv : Γ ⊢[PRAAx] bounded v one one) :
     Γ ⊢[PRAAx] distanceBounded
-      (qmul (qmul w (scalarSum (qmul a LogDerivGermOverlap.half) (rectangleCutoff R p)))
+      (qmul (qmul w (scalarSum (qmul a ChartOverlap.half) (rectangleCutoff R p)))
         (scalarPrefix (qmul (qmul (radiusPoint one (num 8)) v) a) (succ (rectangleCutoff R p))))
       (qmul w (scalarPrefix (qmul (qmul (radiusPoint one (num 8)) (qadd (radiusPoint (num 8) two) v)) a)
         (succ (rectangleCutoff R p))))
@@ -124,7 +125,7 @@ theorem prefix_cap (z R K : PTm n) (hz : Γ ⊢[PRAAx] bounded z R one) :
 
 /-- `|E_{K+1}(a/2)| ≤ 3^R` for `|a| ≤ R`: the crude cap of the factor of one step. -/
 theorem step_factor_cap (a R K : PTm n) (ha : Γ ⊢[PRAAx] bounded a R one) :
-    Γ ⊢[PRAAx] bounded (scalarSum (qmul a LogDerivGermOverlap.half) K) (pw (num 3) R) one :=
+    Γ ⊢[PRAAx] bounded (scalarSum (qmul a ChartOverlap.half) K) (pw (num 3) R) one :=
   GaussianPositiveExponentialMajorant.disk_bound _ R K (half_rate_bound a R ha)
 
 #print axioms node_addition

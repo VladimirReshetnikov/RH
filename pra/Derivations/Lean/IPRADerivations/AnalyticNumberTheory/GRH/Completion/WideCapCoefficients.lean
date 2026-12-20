@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Polynomials.Evaluation.GaussianPolynomialDisk
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.FinitePolePilotTransfer
 import IPRADerivations.Analysis.Polynomials.Translation.ChartRecentringTail
 
@@ -41,19 +42,18 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
 open GaussianBalancedRadiusSyntax (coefficient)
 open GaussianCoefficientNameBounds (unit bounded_radius_mono)
-open GaussianDominantPairAlgebra (radiusPoint radius_bounded subst_radiusPoint)
+open GaussianDominantPairAlgebra (radiusPoint subst_radiusPoint)
 open GaussianPositiveRealArithmetic (positiveTerms subst_positiveTerms)
 open GaussianRationalDistanceOrder (distance_radius_scale norm_from_distance_same)
 open GaussianRationalFiniteSum (sum_canonical)
 open GaussianRationalFubini (column)
 open GaussianRationalHorner (canonical)
 open GaussianRationalMetric (bounded distanceBounded)
-open GaussianRationalReciprocal (bound_congr bounded_product_one_right)
-open FinitePolePilotChain (diskCap subst_diskCap disk_cap_at)
+open GaussianRationalReciprocal (bound_congr)
+open FinitePolePilotChain (diskCap subst_diskCap)
 open FinitePolePilotTail (positive_terms_mono)
 open FinitePolePilotTransfer (coefficientRows subst_coefficientRows rows_at)
-open PrimeRemainderCauchyScaledCircle
-  (evaluatedCircle coefficient_bound subst_unitCircle subst_evaluatedCircle)
+open PrimeRemainderCauchyScaledCircle (evaluatedCircle coefficient_bound subst_evaluatedCircle)
 open PrimeRemainderLaplaceCauchyDiskCaps (canonicalCoefficients subst_canonicalCoefficients)
 open GaussianLaplaceDisk (positive_moment)
 open GaussianFiniteLaplaceMoments (matrix moment_cutoff_order)
@@ -63,30 +63,15 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-! ### Disks and circles -/
 
-/-- A cap on the disk of integer radius `R` gives the cap on its boundary circle. -/
-theorem disk_circle (C R B : PTm n) (cap : Γ ⊢[PRAAx] diskCap C R one B one) :
-    Γ ⊢[PRAAx] evaluatedCircle C (radiusPoint R one) B one := by
-  unfold evaluatedCircle; ipra_enter [hz] with [cap] using [subst_diskCap,subst_unitCircle,subst_radiusPoint]
-  exact disk_cap_at _ _ _ _ _ _ cap
-    (bound_congr (.eqRefl _) (Common.mul_one_right _) (.eqRefl _)
-      (bounded_product_one_right (le_refl one) (radius_bounded _ one (le_refl one))
-        (GaussianRationalPowerAlgebra.unit_bounded (var 0) hz)))
-
-/-- A cap on the disk of radius `R` gives the same cap on the disk of radius `R' ≤ R`. -/
-theorem disk_cap_mono (C R R' B : PTm n) (hR : Γ ⊢[PRAAx] le R' R)
-    (cap : Γ ⊢[PRAAx] diskCap C R one B one) : Γ ⊢[PRAAx] diskCap C R' one B one := by
-  unfold diskCap; ipra_enter [hw] with [hR,cap] using [subst_diskCap]
-  exact disk_cap_at _ _ _ _ _ _ cap
-    (bounded_radius_mono _ _ _ _ _ (le_refl one) (le_refl one) (mul_le_mul_right one hR) hw)
+export GaussianPolynomialDisk (disk_cap_mono)
+export PrimeRemainderCauchyScaledCircle (disk_circle)
 
 /-- The wide cap contains the cap of the pilot on the disk of radius four. -/
 theorem pilot_cap (C B : PTm n) (wide : Γ ⊢[PRAAx] diskCap C (num 32) one B one) :
     Γ ⊢[PRAAx] diskCap C (num 4) one B one :=
   disk_cap_mono C (num 32) (num 4) B (by ipra_le!) wide
 
-theorem canonical_at (C d J j : PTm n) (h : Γ ⊢[PRAAx] canonicalCoefficients C d J)
-    (hj : Γ ⊢[PRAAx] lt j J) : Γ ⊢[PRAAx] canonical (coefficient C d j) := by
-  ipra_elim h at j with [hj] using [canonicalCoefficients]
+export GaussianPolynomialDisk (canonical_at)
 
 /-! ### One coefficient -/
 

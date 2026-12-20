@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Polynomials.Translation.ChartOverlap
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.AnchorGermTable
 import IPRADerivations.Analysis.Exponential.FiniteSeries.Products.GaussianScalarExponentialProductTail
 import IPRADerivations.Analysis.Polynomials.Coefficients.GaussianRationalCoefficientScaling
@@ -55,7 +56,7 @@ open GaussianRationalPolynomialExponential (scalarSum subst_scalarSum)
 open FinitePolePilotChain (diskCap disk_cap_at)
 open FinitePolePilotTransfer (chartOverlap)
 open PrimeRemainderLaplaceCauchyDiskCaps (canonicalCoefficients)
-open LogDerivGermOverlap (point_identity new_point_bound two_positive)
+open ChartOverlap (point_identity new_point_bound two_positive)
 open AnchorGermTable (anchorGerm subst_anchorGerm anchor_length anchor_evaluation anchor_disk_cap exponential_cap)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -68,8 +69,8 @@ ipra_subst anchorDegree [GaussianScalarExponentialProductTail.rectangleCutoff,
   GaussianScalarExponentialProductTail.reserve,GaussianScalarExponentialProductTail.growthExponent]
 
 /-- The constant `λ = ∑_{j ≤ K} (κ/2)^j/j!`, the rational value of `exp(κ/2) = A^{σ_{t+1} - σ_t}`. -/
-def stepConstant (κ K : PTm n) : PTm n := scalarSum (qmul κ LogDerivGermOverlap.half) K
-ipra_subst stepConstant [subst_scalarSum,subst_qmul,LogDerivGermOverlap.subst_half]
+def stepConstant (κ K : PTm n) : PTm n := scalarSum (qmul κ ChartOverlap.half) K
+ipra_subst stepConstant [subst_scalarSum,subst_qmul,ChartOverlap.subst_half]
 
 /-- The germ of the stage `t+1` times the constant `λ`. -/
 def scaledGerm (κ K : PTm n) : PTm n := scaled (anchorGerm κ K) (stepConstant κ K)
@@ -91,10 +92,10 @@ theorem scaled_canonical (κ K J : PTm n) : Γ ⊢[PRAAx] canonicalCoefficients 
 /-- **Cap of the scaled germ.** -/
 theorem scaled_disk_cap (κ K ρ S U V R : PTm n) (hS : Γ ⊢[PRAAx] le one S) (hV : Γ ⊢[PRAAx] le one V)
     (hκ : Γ ⊢[PRAAx] bounded κ U V) (reach : Γ ⊢[PRAAx] le (U*ρ) (R*(V*S)))
-    (hhalf : Γ ⊢[PRAAx] bounded (qmul κ LogDerivGermOverlap.half) R one) :
+    (hhalf : Γ ⊢[PRAAx] bounded (qmul κ ChartOverlap.half) R one) :
     Γ ⊢[PRAAx] diskCap (scaledGerm κ K) ρ S (pw (num 3) R*pw (num 3) R) (one*one) := by
   unfold diskCap
-  ipra_enter [hz] with [hS,hV,hκ,reach,hhalf] using [subst_scaledGerm,subst_bounded,subst_qmul,LogDerivGermOverlap.subst_half]
+  ipra_enter [hz] with [hS,hV,hκ,reach,hhalf] using [subst_scaledGerm,subst_bounded,subst_qmul,ChartOverlap.subst_half]
   exact GaussianRationalReciprocal.bound_congr (evaluation_linearity _ _ _).eqSymm (.eqRefl _) (.eqRefl _)
     (GaussianRationalReciprocal.bounded_product _ _ _ _ _ _ (le_refl one) (le_refl one)
       (exponential_cap _ _ _ hhalf)
@@ -105,12 +106,12 @@ theorem scaled_disk_cap (κ K ρ S U V R : PTm n) (hS : Γ ⊢[PRAAx] le one S) 
 /-- `κ·((4+v)/8) = κ/2 + κ·(v/8)`. -/
 theorem rate_point (κ v : PTm n) :
     Γ ⊢[PRAAx] qmul κ (qmul (radiusPoint one (num 8)) (qadd (radiusPoint (num 8) two) v)) ≐
-      qadd (qmul κ LogDerivGermOverlap.half) (qmul κ (qmul (radiusPoint one (num 8)) v)) := by
+      qadd (qmul κ ChartOverlap.half) (qmul κ (qmul (radiusPoint one (num 8)) v)) := by
   ipra_gauss_eq with [point_identity v]
 
 theorem half_rate_bound (κ R : PTm n) (hκ : Γ ⊢[PRAAx] bounded κ R one) :
-    Γ ⊢[PRAAx] bounded (qmul κ LogDerivGermOverlap.half) R one := by
-  have hh : Γ ⊢[PRAAx] bounded LogDerivGermOverlap.half one two := radius_bounded one two two_positive
+    Γ ⊢[PRAAx] bounded (qmul κ ChartOverlap.half) R one := by
+  have hh : Γ ⊢[PRAAx] bounded ChartOverlap.half one two := radius_bounded one two two_positive
   ipra_bound_arith with [hκ, hh]
 
 /-- **The addition law with errors.** For `1 ≤ R`, `|κ| ≤ R` and the degree `K = anchorDegree R p`,

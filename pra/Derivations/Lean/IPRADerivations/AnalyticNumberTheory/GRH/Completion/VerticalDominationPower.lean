@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Polynomials.Translation.ChartOverlap
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.VerticalWindowExponential
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.RealSegmentPower
 import IPRADerivations.Analysis.Exponential.Estimates.Magnitude.GaussianExponentialImaginaryAxis
@@ -55,21 +56,21 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 /-! ### The factor of one step -/
 
 /-- The point `1/2` is fixed by conjugation. -/
-theorem half_fixed : Γ ⊢[PRAAx] point (LogDerivGermOverlap.half : PTm n) ≐ LogDerivGermOverlap.half :=
+theorem half_fixed : Γ ⊢[PRAAx] point (ChartOverlap.half : PTm n) ≐ ChartOverlap.half :=
   fixed_of_axis _ (GaussianRationalHorner.ofGaussian_canonical _ _ Common.one_le_two)
     (GaussianPositiveExponentialTermBound.actual_positive_fraction one two Common.one_le_two).andE₁
 
 /-- `a/2` is purely imaginary when `a` is. -/
 theorem half_imaginary (a : PTm n) (himag : Γ ⊢[PRAAx] imaginary a) :
-    Γ ⊢[PRAAx] imaginary (qmul a LogDerivGermOverlap.half) :=
+    Γ ⊢[PRAAx] imaginary (qmul a ChartOverlap.half) :=
   imaginary_real_multiple a _ himag half_fixed
 
 /-- `|E_K(a/2)| ≤ (2^p+1)/2^p` for a purely imaginary `a`, `|a/2| ≤ R`, `K ≐ anchorDegree R p`. -/
 theorem step_factor_sharp_half (a R p K : PTm n) (hR : Γ ⊢[PRAAx] le one R)
     (hK : Γ ⊢[PRAAx] K ≐ anchorDegree R p)
-    (ha : Γ ⊢[PRAAx] bounded (qmul a LogDerivGermOverlap.half) R one)
+    (ha : Γ ⊢[PRAAx] bounded (qmul a ChartOverlap.half) R one)
     (himag : Γ ⊢[PRAAx] imaginary a) :
-    Γ ⊢[PRAAx] bounded (scalarSum (qmul a LogDerivGermOverlap.half) K) (pw two p+one) (pw two p) :=
+    Γ ⊢[PRAAx] bounded (scalarSum (qmul a ChartOverlap.half) K) (pw two p+one) (pw two p) :=
   bound_congr
     (GaussianRationalFiniteSum.sum_index_congr scalarBody (congrSucc hK.eqSymm) (.eqRefl _))
     (.eqRefl _) (.eqRefl _)
@@ -79,14 +80,14 @@ theorem step_factor_sharp_half (a R p K : PTm n) (hR : Γ ⊢[PRAAx] le one R)
 theorem step_factor_sharp (a R p K : PTm n) (hR : Γ ⊢[PRAAx] le one R)
     (hK : Γ ⊢[PRAAx] K ≐ anchorDegree R p) (ha : Γ ⊢[PRAAx] bounded a R one)
     (himag : Γ ⊢[PRAAx] imaginary a) :
-    Γ ⊢[PRAAx] bounded (scalarSum (qmul a LogDerivGermOverlap.half) K) (pw two p+one) (pw two p) :=
+    Γ ⊢[PRAAx] bounded (scalarSum (qmul a ChartOverlap.half) K) (pw two p+one) (pw two p) :=
   step_factor_sharp_half a R p K hR hK (half_rate_bound a R ha) himag
 
 /-- `|E_K(a/2)^t| ≤ (2^p+1)^t/(2^p)^t`. -/
 theorem step_power_sharp (a R p K t : PTm n) (hR : Γ ⊢[PRAAx] le one R)
     (hK : Γ ⊢[PRAAx] K ≐ anchorDegree R p) (ha : Γ ⊢[PRAAx] bounded a R one)
     (himag : Γ ⊢[PRAAx] imaginary a) :
-    Γ ⊢[PRAAx] bounded (power (scalarSum (qmul a LogDerivGermOverlap.half) K) t)
+    Γ ⊢[PRAAx] bounded (power (scalarSum (qmul a ChartOverlap.half) K) t)
       (pw (pw two p+one) t) (pw (pw two p) t) :=
   bounded_power _ _ _ t (by ipra_pos) (step_factor_sharp a R p K hR hK ha himag)
 
@@ -120,7 +121,7 @@ theorem ratio_two (S t : PTm n) (ht : Γ ⊢[PRAAx] le (two*t) (S+one)) :
 theorem step_power_three (a R p K t : PTm n) (hR : Γ ⊢[PRAAx] le one R)
     (hK : Γ ⊢[PRAAx] K ≐ anchorDegree R p) (ha : Γ ⊢[PRAAx] bounded a R one)
     (himag : Γ ⊢[PRAAx] imaginary a) (ht : Γ ⊢[PRAAx] le t (pw two p)) :
-    Γ ⊢[PRAAx] bounded (power (scalarSum (qmul a LogDerivGermOverlap.half) K) t) (num 3) one :=
+    Γ ⊢[PRAAx] bounded (power (scalarSum (qmul a ChartOverlap.half) K) t) (num 3) one :=
   bounded_radius_mono _ _ _ (num 3) one (by ipra_pos) (le_refl one)
     (le_congr (Common.mul_one_right' _) (.eqRefl _) (ratio_three (pw two p) t (by ipra_pos) ht))
     (step_power_sharp a R p K t hR hK ha himag)
@@ -129,7 +130,7 @@ theorem step_power_three (a R p K t : PTm n) (hR : Γ ⊢[PRAAx] le one R)
 theorem step_power_two (a R p K t : PTm n) (hR : Γ ⊢[PRAAx] le one R)
     (hK : Γ ⊢[PRAAx] K ≐ anchorDegree R p) (ha : Γ ⊢[PRAAx] bounded a R one)
     (himag : Γ ⊢[PRAAx] imaginary a) (ht : Γ ⊢[PRAAx] le (two*t) (pw two p+one)) :
-    Γ ⊢[PRAAx] bounded (power (scalarSum (qmul a LogDerivGermOverlap.half) K) t) two one :=
+    Γ ⊢[PRAAx] bounded (power (scalarSum (qmul a ChartOverlap.half) K) t) two one :=
   bounded_radius_mono _ _ _ two one (by ipra_pos) (le_refl one)
     (le_congr (Common.mul_one_right' _) (.eqRefl _) (ratio_two (pw two p) t ht))
     (step_power_sharp a R p K t hR hK ha himag)
