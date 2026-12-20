@@ -33,6 +33,22 @@ theorem Eventually.and {p q : PTm 1 → Prop}
   · exact of_derivation (ipra_uses [h]) (le_trans (le_add_right _ _) Prf.hyp0)
   · exact of_derivation (ipra_uses [h]) (le_trans (le_add_left _ _) Prf.hyp0)
 
+/-- Raise the threshold to include a prescribed lower bound. -/
+theorem Eventually.above {p : PTm 1 → Prop} (a : Eventually (theory M x) p) (u : PTm 1) :
+    Eventually (theory M x) (fun v => le u v ∈ theory M x ∧ p v) :=
+  Eventually.and ⟨u, fun _ h => h⟩ a
+
+/-- Failure of an eventual property gives counterexamples beyond every term. -/
+theorem not_eventually_iff {Ω : Set (Fm PTm 1)} {p : PTm 1 → Prop} :
+    ¬ Eventually Ω p ↔ ∀ u, ∃ v, le u v ∈ Ω ∧ ¬ p v := by
+  constructor
+  · intro h u
+    obtain ⟨v, miss⟩ := not_forall.mp (fun a => h ⟨u, a⟩)
+    exact ⟨v, Classical.not_imp.mp miss⟩
+  · rintro h ⟨u, hu⟩
+    obtain ⟨v, hv, miss⟩ := h u
+    exact miss (hu v hv)
+
 theorem Eventually.realize {p : PTm 1 → Prop} (a : Eventually (theory M x) p) :
     ∃ v, p v := by
   obtain ⟨v,h⟩ := a
@@ -40,6 +56,8 @@ theorem Eventually.realize {p : PTm 1 → Prop} (a : Eventually (theory M x) p) 
 
 #print axioms of_derivation
 #print axioms Eventually.and
+#print axioms Eventually.above
+#print axioms not_eventually_iff
 #print axioms Eventually.realize
 
 end GeneratedModels

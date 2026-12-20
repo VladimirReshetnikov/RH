@@ -27,11 +27,11 @@ open TerminalQuotientKernel (zeroAt)
 
 variable {M : PRAModel} {x : M.V}
 
-theorem nonzero_rows (g : Generated M x) {A m : PTm 1}
+theorem nonzero_rows {A m : PTm 1}
     (ha : nontrivial A m (theory M x)) :
     neg (zeroAt (rows A m) m) ∈ theory M x := by
   obtain ⟨i,hi,ne⟩ := ha
-  refine (occurs_iff g (rows A m) m).mp ⟨i,hi,?_⟩
+  refine (occurs_iff (rows A m) m).mp ⟨i,hi,?_⟩
   intro e
   apply ne
   exact of_derivation (ipra_uses [hi, e])
@@ -42,7 +42,7 @@ theorem explicit_identity (g : Generated M x) {P A m : PTm 1}
     (hd : domain (rows (normalized P m) m) m ∈ theory M x)
     (ha : nontrivial A m (theory M x)) :
     identity (original P m) (coefficients A m) (offset P A m) (factor P A m) ∈ theory M x := by
-  have nz := nonzero_rows g ha
+  have nz := nonzero_rows ha
   rw [identity,all_iff g]
   intro z
   simp only [Fm.subst_eq,subst_qadd,subst_qmul,subst_evaluate,subst_qone,

@@ -35,7 +35,7 @@ theorem field_of_separated (g : Generated M x) (a : Data 1) (L r : PTm 1)
     (root : Root (theory M x) a.generator a.degree R z)
     (h : Separated (theory M x) a.degree z) :
     fieldInput a L r ∈ theory M x :=
-  field_of_coefficients g a L r hm integral constant fun _ _ _ _ => products g hm root h
+  field_of_coefficients g a L r hm integral constant fun _ _ _ _ => products hm root h
 
 theorem field_of_minimal (g : Generated M x) (a : Data 1) (L r : PTm 1)
     (hm : le one a.degree ∈ theory M x)

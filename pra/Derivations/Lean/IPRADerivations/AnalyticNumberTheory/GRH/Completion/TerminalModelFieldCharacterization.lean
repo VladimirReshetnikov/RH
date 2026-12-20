@@ -39,7 +39,7 @@ theorem domain_iff_separated (g : Generated M x) {P m R : PTm 1} {z : PTm 1 → 
     (hm : le one m ∈ theory M x) (root : Root (theory M x) P m R z) :
     domain (rows (normalized P m) m) m ∈ theory M x ↔ Separated (theory M x) m z :=
   ⟨fun h => separated_of_coprime root ((domain_iff_coprime g P m hm).mp h),
-    fun h => domain_of_coefficients g _ _ fun _ _ _ _ => products g hm root h⟩
+    fun h => domain_of_coefficients g _ _ fun _ _ _ _ => products hm root h⟩
 
 theorem domain_iff_minimal (g : Generated M x) {P m R : PTm 1} {z : PTm 1 → PTm 1}
     (hm : le one m ∈ theory M x) (root : Root (theory M x) P m R z)

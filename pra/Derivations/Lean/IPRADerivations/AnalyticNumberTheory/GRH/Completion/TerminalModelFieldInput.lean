@@ -54,12 +54,12 @@ theorem field_of_coefficients (g : Generated M x) (a : Data 1) (L r : PTm 1)
 
 def value (P m z : PTm 1) := evaluate (scalarRows (rows (normalized P m) m) m) z
 
-theorem index_of_value (g : Generated M x) (P m z : PTm 1)
+theorem index_of_value (P m z : PTm 1)
     (a : (value P m z ≐ qzero) ∉ theory M x) : ∃ i, witness P m i ∈ theory M x := by
   have ne : neg (value P m z ≐ qzero) ∈ theory M x := a
   have nz := of_derivation (ipra_uses [ne])
     (value_detects (rows (normalized P m) m) m z Prf.hyp0)
-  obtain ⟨i,hi,bad⟩ := (occurs_iff g (rows (normalized P m) m) m).mpr nz
+  obtain ⟨i,hi,bad⟩ := (occurs_iff (rows (normalized P m) m) m).mpr nz
   refine ⟨i,hi,?_⟩
   intro h
   apply bad
@@ -68,16 +68,16 @@ theorem index_of_value (g : Generated M x) (P m z : PTm 1)
   exact (embed_congr ((singleton (normalized P m) m i Prf.hyp0).eqTrans
     (normalized_at P m i Prf.hyp0))).eqTrans ((embed_recode _).eqTrans Prf.hyp1)
 
-theorem live_of_values (g : Generated M x) (a : Data 1) (L r : PTm 1)
+theorem live_of_values (a : Data 1) (L r : PTm 1)
     (volume : ∃ z, (value (polynomial L a.volume) a.degree z ≐ qzero) ∉ theory M x)
     (gamma : (monus a.columns r ≐ zero) ∈ theory M x ∨
       ∃ z, (value (polynomial L a.gamma) a.degree z ≐ qzero) ∉ theory M x) :
     ∃ j k, liveEntries a L r j k ∈ theory M x := by
   obtain ⟨z,v⟩ := volume
-  obtain ⟨k,vk⟩ := index_of_value g _ _ _ v
+  obtain ⟨k,vk⟩ := index_of_value _ _ _ v
   rcases gamma with done | ⟨w,h⟩
   · exact ⟨zero,k,.inl done,vk⟩
-  · obtain ⟨j,hj⟩ := index_of_value g _ _ _ h
+  · obtain ⟨j,hj⟩ := index_of_value _ _ _ h
     exact ⟨j,k,.inr hj,vk⟩
 
 #print axioms field_of_coefficients

@@ -14,7 +14,6 @@ open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
 open LeanProofs.IPRA.Foundations.MaximalContexts (item)
-open TerminalModelNumerals (Generated)
 open GaussianRationalHorner (evaluate qzero)
 open GaussianRationalLowerBounds (lower)
 open GaussianRationalMetric (bounded)
@@ -41,7 +40,7 @@ theorem strip_nontrivial {G m : PTm 1} (h : occurs G m (theory M x)) :
   exact of_derivation (ipra_uses [hi, e])
     ((embed_congr (strip_at G m i Prf.hyp0)).eqSymm.eqTrans Prf.hyp1)
 
-theorem witness (g : Generated M x) (P G H m R z S T D : PTm 1)
+theorem witness (P G H m R z S T D : PTm 1)
     (hm : le one m ∈ theory M x) (hs : le one S ∈ theory M x) (ht : le one T ∈ theory M x)
     (hd : lt (cost (normalized P m) G H m R * (S*T)) D ∈ theory M x)
     (hz : bounded z R one ∈ theory M x)
@@ -51,7 +50,7 @@ theorem witness (g : Generated M x) (P G H m R z S T D : PTm 1)
     occurs (productRemainder (rows (normalized P m) m) G H m) m (theory M x) := by
   have use := ipra_uses [hm, hs, ht, hd, hz, hf, hg, hh]
   have get := item use
-  exact (occurs_iff g _ _).mpr (of_derivation use (detect_original P G H m R z S T D
+  exact (occurs_iff _ _).mpr (of_derivation use (detect_original P G H m R z S T D
     (get 0) (get 1) (get 2) (get 3) (get 4) (get 5) (get 6) (get 7)))
 
 #print axioms strip_nontrivial

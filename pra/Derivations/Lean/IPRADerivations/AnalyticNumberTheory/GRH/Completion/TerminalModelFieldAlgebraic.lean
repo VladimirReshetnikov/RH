@@ -35,7 +35,7 @@ theorem domain_of_coprime (g : Generated M x) {P m : PTm 1}
     domain (rows (normalized P m) m) m ∈ theory M x := by
   have root := first_root P m hm
   exact domain_of_coefficients g _ _ fun _ _ _ _ =>
-    products g hm root (separated_of_coprime root h)
+    products hm root (separated_of_coprime root h)
 
 theorem field_of_coprime (g : Generated M x) (a : Data 1) (L r : PTm 1)
     (hm : le one a.degree ∈ theory M x)

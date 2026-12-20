@@ -11,7 +11,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalModelInstances.Field
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation not_eventually_iff)
 open TerminalModelNumerals (Generated)
 open GaussianRationalMetric (bounded distanceBounded)
 open TerminalCrossScalar (rows)
@@ -39,12 +39,8 @@ theorem separated_of_minimal {P m R : PTm 1} {z : PTm 1 → PTm 1}
   obtain ⟨D,bad⟩ := miss
   obtain ⟨hd,ne⟩ := Classical.not_imp.mp bad
   obtain ⟨u,near⟩ := c _ (positive A m R D hd)
-  have later : Eventually (theory M x) (fun v => le u v ∈ theory M x) := ⟨u,fun _ e => e⟩
-  obtain ⟨v,tail⟩ := later.and (root D hd)
-  have large : ∃ w, le v w ∈ theory M x ∧ bounded (atPoint A m (z w)) one D ∉ theory M x := by
-    by_contra h
-    exact ne ⟨v,fun w e => Classical.byContradiction fun f => h ⟨w,e,f⟩⟩
-  obtain ⟨w,hw,gt⟩ := large
+  obtain ⟨v,tail⟩ := (root D hd).above u
+  obtain ⟨w,hw,gt⟩ := not_eventually_iff.mp ne v
   refine ⟨two*D,of_derivation (ipra_uses [hd])
     (Common.one_le_mul _ _ Common.one_le_two Prf.hyp0),v,?_⟩
   intro j hj
@@ -56,7 +52,7 @@ theorem domain_of_minimal (g : Generated M x) {P m R : PTm 1} {z : PTm 1 → PTm
     (hm : le one m ∈ theory M x) (root : Root (theory M x) P m R z)
     (c : Cauchy (theory M x) z) (h : Minimal (theory M x) m z) :
     domain (rows (normalized P m) m) m ∈ theory M x :=
-  domain_of_coefficients g _ _ fun _ _ _ _ => products g hm root (separated_of_minimal root c h)
+  domain_of_coefficients g _ _ fun _ _ _ _ => products hm root (separated_of_minimal root c h)
 
 #print axioms separated_of_minimal
 #print axioms domain_of_minimal

@@ -11,15 +11,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalModelInstances.Field
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open TerminalModelGuard (theory maximal)
-open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open GaussianRationalHorner (evaluate qzero)
-open GaussianRationalLowerBounds (lower)
-open GaussianRationalMetric (bounded)
-open RationalGaussianEmbedding (embed)
-open TerminalEulerQuotient (original)
+open LeanProofs.IPRA.Foundations.GeneratedModels (Generated theory)
 open TerminalCrossScalar (rows)
 open TerminalLatticeCyclic (normalized)
 open TerminalLatticeSource (radius)
@@ -48,8 +40,7 @@ theorem obstruction_iff (g : Generated M x) {P m R : PTm 1} {z : PTm 1 → PTm 1
     refine ⟨A,ha,?_⟩
     intro D d u
     by_contra none
-    have later : Eventually (theory M x) (fun v => le u v ∈ theory M x) := ⟨u,fun _ e => e⟩
-    obtain ⟨t,tail⟩ := later.and (root D d)
+    obtain ⟨t,tail⟩ := (root D d).above u
     refine ne ⟨D,d,t,?_⟩
     intro v hv
     obtain ⟨hu,hz,hf⟩ := tail v hv

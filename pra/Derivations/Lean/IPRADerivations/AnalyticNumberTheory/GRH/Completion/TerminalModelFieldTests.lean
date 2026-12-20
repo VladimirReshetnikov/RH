@@ -42,7 +42,7 @@ theorem domain_iff_trials (g : Generated M x) (P m : PTm 1) (hm : le one m ∈ t
   · exact fun hd _ _ hg hh => check_of_domain g hm hd hg hh hm
   · intro h
     exact domain_of_coefficients g _ _ fun G H _ _ hg hh =>
-      product_of_check g hm hm (h G H hg hh)
+      product_of_check hm hm (h G H hg hh)
 
 theorem field_iff_trials (g : Generated M x) (a : Data 1) (L r : PTm 1) :
     fieldInput a L r ∈ theory M x ↔
@@ -63,7 +63,7 @@ theorem field_iff_trials (g : Generated M x) (a : Data 1) (L r : PTm 1) :
     exact e
   · rintro ⟨hm,integral,constant,h⟩
     exact field_of_coefficients g a L r hm integral constant fun G H _ _ hg hh =>
-      product_of_check g hm hm (h G H hg hh)
+      product_of_check hm hm (h G H hg hh)
 
 #print axioms domain_iff_trials
 #print axioms field_iff_trials

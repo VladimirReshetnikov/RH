@@ -49,7 +49,7 @@ theorem check_of_domain (g : Generated M x) {P m G H i : PTm 1}
   exact ⟨sampled_floor g hm hd (strip_nontrivial hg) hi a,
     sampled_floor g hm hd (strip_nontrivial hh) hi b⟩
 
-theorem product_of_check (g : Generated M x) {P m G H i : PTm 1}
+theorem product_of_check {P m G H i : PTm 1}
     (hm : le one m ∈ theory M x) (hi : lt i m ∈ theory M x)
     (e : checks P m G H i ∈ theory M x) :
     occurs (productRemainder (rows (normalized P m) m) G H m) m (theory M x) := by
@@ -58,7 +58,7 @@ theorem product_of_check (g : Generated M x) {P m G H i : PTm 1}
   have d : le one u ∈ theory M x :=
     of_derivation .nil (le_trans (Common.one_le_succ _) (le_add_right _ _))
   obtain ⟨hz,hf⟩ := root_at P m u i u hi d (of_derivation .nil (le_refl u))
-  exact witness g P G H m (radius P m) _ (floorDen P m G) (floorDen P m H) u hm
+  exact witness P G H m (radius P m) _ (floorDen P m G) (floorDen P m H) u hm
     (demand_positive _ _) (demand_positive _ _) h hz hf e.1 e.2
 
 #print axioms check_of_domain
