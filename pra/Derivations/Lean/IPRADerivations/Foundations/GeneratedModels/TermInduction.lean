@@ -1,3 +1,4 @@
+import ConciseIPRA.Lindenbaum
 import IPRADerivations.Core.ClockedDescent
 import IPRADerivations.Foundations.MaximalContexts.Instances
 import IPRADerivations.Foundations.MaximalContexts.Search
@@ -84,6 +85,20 @@ theorem counterexample_iff (M : PRAModel) (x : M.V) (φ : Fm PTm 2) (q : φ.QF) 
 theorem subst_qf {k l : ℕ} {a : Fm PTm k} (h : a.QF) (σ : Fin k → PTm l) :
     (a.subst σ).QF := ClockedDescent.subst_QF' h σ
 
+/-- A bounded rectangle of quantifier-free tests can be read one entry at a time.
+The innermost variable of `φ` is the column, the next variable is the row. -/
+theorem bounded_pair_iff (M : PRAModel) (x : M.V) (φ : Fm PTm 3) (q : φ.QF) (A B : PTm 1) :
+    Fm.all (lt (var 0) (Syn.shift A) ⟶
+      Fm.all (lt (var 0) (Syn.shift (Syn.shift B)) ⟶ φ)) ∈ theory M x ↔
+    ∀ i j : PTm 1, lt i A ∈ theory M x → lt j B ∈ theory M x →
+      (φ.subst (Syn.up (Syn.inst i))).subst (Syn.inst j) ∈ theory M x := by
+  rw [bounded_test_iff M x _ (.all (Syn.shift B) (.qf q))]
+  simp only [Fm.subst_all, Fm.subst_imp, subst_lt, Syn.subst_var, Syn.up_zero,
+    Syn.subst_up_shift, Syn.subst_inst_shift]
+  have row (i : PTm 1) := bounded_iff M x _ (subst_qf q (Syn.up (Syn.inst i))) B
+  exact ⟨fun h i j hi hj => (row i).mp (h i hi) j hj,
+    fun h i hi => (row i).mpr fun j hj => h i j hi hj⟩
+
 def next (φ : Fm PTm 2) := φ.subst (Syn.repl (succ (var 0)))
 
 theorem next_at (φ : Fm PTm 2) (i : PTm 1) : (next φ).subst (Syn.inst i) =
@@ -112,6 +127,7 @@ theorem term_induction (M : PRAModel) (x : M.V) (φ : Fm PTm 2) (q : φ.QF)
 #print axioms bounded_iff
 #print axioms counterexample_iff
 #print axioms subst_qf
+#print axioms bounded_pair_iff
 #print axioms next_at
 #print axioms term_induction
 
