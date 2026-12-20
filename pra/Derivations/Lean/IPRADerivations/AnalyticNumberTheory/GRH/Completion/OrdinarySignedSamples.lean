@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.GeneratedModels.Derivations
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryGeometrySamples
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateAccountMeasured
 
@@ -10,11 +11,10 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryInvolutionBounded
 
 open_ipra
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item Prices Tests)
+open TerminalRateAccount (item Prices Tests)
 open TerminalLatticeSample (OrbitSample identifies)
 open NearRowsCofinal (cutoffCoordinate)
 open TerminalGainCofinalSource (data)
@@ -53,9 +53,8 @@ theorem cofinal_of_signed (y : PTm 1) (h : signedSamples y) : cofinalSamples y :
       SignedGammaWindowSelection.Grid.scalarAt,one,PTm.subst_succ,PTm.subst_zero]
   have guard := dom.ordinary_supply y
   have win := dom.fieldWindow y p.M
-  have use := prepend pay <| prepend u.orbit <| prepend u.hF <| prepend u.field <|
-    prepend win <| prepend u.hM <| prepend guard (by simp [Uses] : Uses (theory M x) [])
-  have ratio : le (two*p.m) (two*p.m) ∈ theory M x := close (maximal M x) use (le_refl _)
+  have use := ipra_uses [pay, u.orbit, u.hF, u.field, win, u.hM, guard]
+  have ratio : le (two*p.m) (two*p.m) ∈ theory M x := of_derivation use (le_refl _)
   have supply := item use 6
   have src := r.supply_sources r.tailOrder
   have bounds := field_of_supply r r.tailOrder (le_add_left _ _)

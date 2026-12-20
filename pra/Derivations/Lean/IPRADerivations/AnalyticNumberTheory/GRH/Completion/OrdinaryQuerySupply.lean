@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.GeneratedModels.Derivations
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryIntermediate
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateLevel
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.OrdinaryInvolutionSupplyEndpoint
@@ -11,11 +12,10 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryInvolutionBounded
 
 open_ipra
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
+open TerminalRateAccount (item)
 open NearRowsCofinal (cutoffCoordinate)
 open SignedGammaWindowSelection.Grid (scalarAt)
 open LeanProofs.IPRA.AnalyticNumberTheory.FactorVector (subst_dvd)
@@ -58,9 +58,9 @@ theorem dominates.supply (h : dominates M x) (r : Request) (t : PTm 1)
       ∈ theory M x := by
     rw [← r.supply_lift t]
     exact h _
-  have use := prepend far (by simp [Uses] : Uses (theory M x) [])
+  have use := ipra_uses [far]
   have large := le_trans (le_add_right _ _) (le_trans (le_add_right _ _) (item use 0))
-  exact close (maximal M x) use (.andI (.andI e.andE₁.wk large)
+  exact of_derivation use (.andI (.andI e.andE₁.wk large)
     (.andI e.andE₂.andE₂.wk Prf.hyp0))
 
 theorem dominates.ordinary_supply (h : dominates M x) (y : PTm 1) :

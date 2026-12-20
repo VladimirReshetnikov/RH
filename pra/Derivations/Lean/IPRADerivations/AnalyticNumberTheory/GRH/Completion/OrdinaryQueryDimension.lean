@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.GeneratedModels.Derivations
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryPrime
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryRank
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborQuarterCoordinate
@@ -11,12 +12,10 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryInvolutionBounded
 
 open_ipra
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open TerminalModelGuard (theory maximal)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend)
 open NearRowsCofinal (cutoffCoordinate)
 open SignedGammaWindowSelection.Grid (scalarAt)
 open OrdinaryInvolutionQueryRule (Request)
@@ -75,7 +74,7 @@ theorem dominates.dimension {M : PRAModel} {x : M.V} (h : dominates M x)
     let m := dimensionStep r.movingInputs (movingOrder r.tailOrder) c R d L B C
     (m.geometry ⟶ m.counts ⟶ m.conclusion) ∈ theory M x := by
   intro r m
-  exact close (maximal M x) (prepend (h.synchronize y) (by simp [Uses] : Uses (theory M x) []))
+  exact of_derivation (ipra_uses [h.synchronize y])
     (dimension_of_clocks _ _ c R d L B C (query_modulus r) Prf.hyp0)
 
 #print axioms dimension_of_clocks

@@ -10,11 +10,9 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryInvolutionBounded
 
 open_ipra
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory)
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
 open NearRowsCofinal (cutoffCoordinate)
 open SignedGammaWindowSelection.Grid (scalarAt)
 open TerminalModelNumerals (Generated)

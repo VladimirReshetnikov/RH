@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.GeneratedModels.Derivations
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQuerySupply
 
 /-! Select the exceptional prime on the actual input. Its interval, the progression certificate and both size inequalities follow just from domination. Field-specific divisibility remains a separate problem. -/
@@ -9,11 +10,9 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryInvolutionBounded
 
 open_ipra
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
 open NearRowsCofinal (cutoffCoordinate)
 open SignedGammaWindowSelection.Grid (scalarAt)
 open OrdinaryInvolutionQueryRule (Request)
@@ -46,7 +45,7 @@ theorem dominates.level (h : dominates M x) (y B D : PTm 1) :
     certified r.movingInputs cutoffCoordinate (movingOrder r.tailOrder) B
       (normalize r.movingInputs cutoffCoordinate D) ∈ theory M x := by
   intro r
-  exact close (maximal M x) (prepend (h.ordinary_supply y) (by simp [Uses] : Uses (theory M x) []))
+  exact of_derivation (ipra_uses [h.ordinary_supply y])
     (level_of_supply r r.tailOrder B D (le_add_left _ _))
 
 theorem dominates.window (h : dominates M x) (y B D : PTm 1) :

@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.GeneratedModels.Derivations
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryClocks
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborOrdinaryRank
 
@@ -10,12 +11,10 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryInvolutionBounded
 
 open_ipra
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_of_eq' dvd_trans')
-open TerminalModelGuard (theory maximal)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend)
 open NearRowsCofinal (cutoffCoordinate)
 open OrdinaryInvolutionQueryRule (Request)
 open OrdinaryInvolutionQueryRule.Request (movingOrder)
@@ -50,7 +49,7 @@ theorem dominates.shortfall_at_query {M : PRAModel} {x : M.V} (h : dominates M x
     let r := (ordinary y).actual RHEndpointUnit.cutoff y
     shortfall r.movingInputs ∈ theory M x := by
   intro r
-  exact close (maximal M x) (prepend (h.ordinary_supply y) (by simp [Uses] : Uses (theory M x) []))
+  exact of_derivation (ipra_uses [h.ordinary_supply y])
     (shortfall_of_supply r _ (le_add_left _ _))
 
 #print axioms shortfall_of_supply

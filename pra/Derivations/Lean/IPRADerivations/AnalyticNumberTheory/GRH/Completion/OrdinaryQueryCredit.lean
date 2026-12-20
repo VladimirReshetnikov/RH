@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.GeneratedModels.Derivations
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryDimension
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateAccountChain
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQuerySamples
@@ -11,11 +12,10 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryInvolutionBounded
 
 open_ipra
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item chainBalance budget chart Tests ready)
+open TerminalRateAccount (item chainBalance budget chart Tests ready)
 open TerminalLatticeSample (OrbitSample identifies)
 open NearRowsCofinal (cutoffCoordinate)
 open TerminalGainCofinalSource (data)
@@ -43,9 +43,9 @@ theorem affordable_of_chain {M : PRAModel} {x : M.V} (r : Request) (t : PTm 1)
   intro s T p h k u pay
   have src := r.supply_sources t
   have bounds := field_of_supply r t hN
-  have use := prepend pay (prepend u.hM (prepend guard (by simp [Uses] : Uses (theory M x) [])))
+  have use := ipra_uses [pay, u.hM, guard]
   have supply := item use 2
-  exact close (maximal M x) use (TerminalRateAccount.of_chain s T p.M (fieldDiscriminant s)
+  exact of_derivation use (TerminalRateAccount.of_chain s T p.M (fieldDiscriminant s)
     p.r p.a.columns p.m _ (budget p) (query_modulus r) src.wk.wk supply.andE₂.andE₂
     supply.andE₂.andE₁ (item use 1) (.andI bounds.andE₁.wk.wk bounds.andE₂.andE₁.wk.wk)
     (item use 0))

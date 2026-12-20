@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.GeneratedModels.Derivations
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQuerySearch
 
 /-! Choose a scale still above every primitive recursive function of the query, while fitting a prescribed two-variable cost at every earlier index. -/
@@ -9,11 +10,10 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryInvolutionBounded
 
 open_ipra
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
+open TerminalRateAccount (item)
 open NearRowsCofinal (cutoffCoordinate)
 open SignedGammaWindowSelection.Grid (scalarAt)
 
@@ -23,16 +23,16 @@ variable {M : PRAModel} {x : M.V} {A B : PTm 1}
 
 theorem AboveQuery.predecessor (ha : AboveQuery M x A) : AboveQuery M x (pred A) := by
   refine ha.inverse (succ (var 0)) ?_
-  have use := prepend ha.positive (by simp [Uses] : Uses (theory M x) [])
+  have use := ipra_uses [ha.positive]
   have pos := Common.pos_of_one_le (item use 0)
-  exact close (maximal M x) use (le_congr (.eqRefl A) pos (le_refl A))
+  exact of_derivation use (le_congr (.eqRefl A) pos (le_refl A))
 
 def stageBelow (f : PTm 2) (A : PTm 1) := pred (crossing f A query)
 
 theorem AboveQuery.crossing_above (ha : AboveQuery M x A) (f : PTm 2) :
     AboveQuery M x (crossing f A query) := by
   refine ha.inverse (expenseBody f) ?_
-  exact close (maximal M x) (by simp [Uses] : Uses (theory M x) []) (reaches f A query).andE₁
+  exact of_derivation .nil (reaches f A query).andE₁
 
 theorem AboveQuery.reduced (ha : AboveQuery M x A) (f : PTm 2) :
     AboveQuery M x (stageBelow f A) :=
@@ -44,18 +44,16 @@ theorem stage_price (f : PTm 2) (ha : Γ ⊢[PRAAx] le one (crossing f A query))
 
 theorem AboveQuery.price (ha : AboveQuery M x A) (f : PTm 2) :
     lt (stageBelow f A + inst2 f (stageBelow f A) query) A ∈ theory M x := by
-  have empty : Uses (theory M x) [] := by simp [Uses]
   have pos := (ha.crossing_above f).positive
-  exact close (maximal M x) (prepend pos empty) (stage_price f .hyp0)
+  exact of_derivation (ipra_uses [pos]) (stage_price f .hyp0)
 
 theorem AboveQuery.prefix (ha : AboveQuery M x A) (f : PTm 2) (i : PTm 1)
     (hi : le i (stageBelow f A) ∈ theory M x) :
     lt (i + inst2 f i query) A ∈ theory M x := by
-  have empty : Uses (theory M x) [] := by simp [Uses]
   have pos := (ha.crossing_above f).positive
-  have use := prepend hi (prepend pos empty)
+  have use := ipra_uses [hi, pos]
   have ht := Common.pred_lt (Common.pos_of_one_le (item use 1))
-  exact close (maximal M x) use (before f A query i (lt_of_le_of_lt (item use 0) ht))
+  exact of_derivation use (before f A query i (lt_of_le_of_lt (item use 0) ht))
 
 #print axioms AboveQuery.predecessor
 #print axioms AboveQuery.crossing_above

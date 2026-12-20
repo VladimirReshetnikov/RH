@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.GeneratedModels.Derivations
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryDominantCutoff
 
 /-! Compare arithmetic scales with the primitive recursive closure of the query. If a term in the query and B already reaches A, then every query bound exceeded by A is also eventually exceeded by B. -/
@@ -9,11 +10,9 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryInvolutionBounded
 
 open_ipra
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
 open NearRowsCofinal (cutoffCoordinate)
 open SignedGammaWindowSelection.Grid (scalarAt)
 
@@ -30,8 +29,8 @@ theorem dominates.cutoff (h : dominates M x) : AboveQuery M x cutoffCoordinate :
 
 theorem AboveQuery.mono (ha : AboveQuery M x A) (h : le A B ∈ theory M x) : AboveQuery M x B := by
   intro k
-  have use := prepend (ha k) (prepend h (by simp [Uses] : Uses (theory M x) []))
-  exact close (maximal M x) use (le_trans Prf.hyp0 Prf.hyp1)
+  have use := ipra_uses [ha k, h]
+  exact of_derivation use (le_trans Prf.hyp0 Prf.hyp1)
 
 theorem AboveQuery.positive (ha : AboveQuery M x A) : le one A ∈ theory M x := by
   have h := ha zero
@@ -61,8 +60,8 @@ theorem inverse_bound (f : PTm 2) (k : PTm 1)
 theorem AboveQuery.inverse (ha : AboveQuery M x A) (f : PTm 2)
     (h : le A (inst2 f B query) ∈ theory M x) : AboveQuery M x B := by
   intro k
-  have use := prepend (ha (majorant f k)) (prepend h (by simp [Uses] : Uses (theory M x) []))
-  exact close (maximal M x) use (inverse_bound f k Prf.hyp0 Prf.hyp1)
+  have use := ipra_uses [ha (majorant f k), h]
+  exact of_derivation use (inverse_bound f k Prf.hyp0 Prf.hyp1)
 
 #print axioms dominates.cutoff
 #print axioms AboveQuery.mono

@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.GeneratedModels.Derivations
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryLink
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadMassClocks
 
@@ -10,11 +11,9 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryInvolutionBounded
 
 open_ipra
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
 open NearRowsCofinal (cutoffCoordinate)
 open SignedGammaWindowSelection.Grid (scalarAt)
 open OrdinaryInvolutionQueryRule (Request)
@@ -76,7 +75,7 @@ theorem dominates.synchronize {M : PRAModel} {x : M.V} (h : dominates M x) (y : 
     let r := (ordinary y).actual RHEndpointUnit.cutoff y
     synchronized r.movingInputs (movingOrder r.tailOrder) ∈ theory M x := by
   intro r
-  exact close (maximal M x) (prepend (h.ordinary_supply y) (by simp [Uses] : Uses (theory M x) []))
+  exact of_derivation (ipra_uses [h.ordinary_supply y])
     (clocks_of_supply r _ (le_add_left _ _))
 
 #print axioms fields_of_supply

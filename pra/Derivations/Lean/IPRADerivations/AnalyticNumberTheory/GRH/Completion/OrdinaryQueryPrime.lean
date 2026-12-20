@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.GeneratedModels.Derivations
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryQueryDiscriminant
 
 /-! Choose the principal level from the computed different at the query, with no extra discriminant term or inequality among the sample inputs. -/
@@ -9,11 +10,9 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryInvolutionBounded
 
 open_ipra
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
 open NearRowsCofinal (cutoffCoordinate)
 open SignedGammaWindowSelection.Grid (scalarAt)
 open OrdinaryInvolutionQueryRule (Request)
@@ -57,7 +56,7 @@ theorem dominates.different (h : dominates M x) (y : PTm 1) :
     let r := (ordinary y).actual RHEndpointUnit.cutoff y
     differentDivides r.movingInputs ∈ theory M x := by
   intro r
-  exact close (maximal M x) (prepend (h.ordinary_supply y) (by simp [Uses] : Uses (theory M x) []))
+  exact of_derivation (ipra_uses [h.ordinary_supply y])
     (field_of_supply r _ (le_add_left _ _)).andE₂.andE₂
 
 theorem dominates.certifiedPrime (h : dominates M x) (y B : PTm 1) :
@@ -65,7 +64,7 @@ theorem dominates.certifiedPrime (h : dominates M x) (y B : PTm 1) :
     let s := r.movingInputs
     certified s cutoffCoordinate (movingOrder r.tailOrder) B (fieldDiscriminant s) ∈ theory M x := by
   intro r s
-  exact close (maximal M x) (prepend (h.ordinary_supply y) (by simp [Uses] : Uses (theory M x) []))
+  exact of_derivation (ipra_uses [h.ordinary_supply y])
     (prime_of_supply r _ _ (le_add_left _ _))
 
 theorem dominates.fieldWindow (h : dominates M x) (y B : PTm 1) :

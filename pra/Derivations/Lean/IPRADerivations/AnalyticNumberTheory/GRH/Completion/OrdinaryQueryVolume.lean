@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.GeneratedModels.Derivations
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryChainSamples
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateAccountVolume
 
@@ -10,11 +11,10 @@ set_option maxRecDepth 7000
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryInvolutionBounded
 
 open_ipra
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item chainBalance budget chart Tests ready)
+open TerminalRateAccount (item chainBalance budget chart Tests ready)
 open TerminalLatticeSample (OrbitSample identifies)
 open NearRowsCofinal (cutoffCoordinate)
 open TerminalGainCofinalSource (data)
@@ -45,11 +45,11 @@ theorem chain_of_volume {M : PRAModel} {x : M.V} (r : Request) (t : PTm 1)
       OrdinaryInvolutionQueryRule.Request.queryPairedSource,NearRowsBlockGrid.lift,
       SignedGammaWindowSelection.Grid.scalarAt,one,PTm.subst_succ,PTm.subst_zero]
   have bounds := field_of_supply r t hN
-  have use := prepend pay (prepend u.orbit (prepend u.hM (prepend guard (by simp [Uses] : Uses (theory M x) []))))
+  have use := ipra_uses [pay, u.orbit, u.hM, guard]
   have supply := item use 3
   have src := r.supply_sources t
   have rank := u.rank_bounds src.wk.wk.wk supply.andE₂.andE₂ (item use 2) (item use 1)
-  exact close (maximal M x) use (TerminalRateAccount.chain_of_volume p.M (fieldDiscriminant s)
+  exact of_derivation use (TerminalRateAccount.chain_of_volume p.M (fieldDiscriminant s)
     p.r p.a.columns p.m _ (budget p) (query_modulus r) right src.wk.wk.wk supply.andE₂.andE₂
     supply.andE₂.andE₁ (item use 2) (.andI bounds.andE₁.wk.wk.wk bounds.andE₂.andE₁.wk.wk.wk)
     rank (item use 0))
