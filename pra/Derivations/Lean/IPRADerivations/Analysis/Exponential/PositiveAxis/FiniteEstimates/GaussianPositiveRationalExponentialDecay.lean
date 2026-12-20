@@ -1,7 +1,7 @@
 import IPRADerivations.Analysis.Exponential.PositiveAxis.FiniteEstimates.GaussianPositiveExponentialTermBound
 import IPRADerivations.Analysis.Exponential.Names.Identities.GaussianExponentialInverse
 import IPRADerivations.Analysis.Names.Arithmetic.GaussianBoundedInverseApartness
-import IPRADerivations.Analysis.Gamma.EulerProducts.CanonicalProducts.GaussianGammaCanonicalExponent
+import IPRADerivations.Analysis.Names.Arithmetic.GaussianConstantName
 import IPRADerivations.Analysis.Names.Rates.Reciprocals.GaussianApproximateInverseDistance
 import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.LocalFactor
 
@@ -20,7 +20,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianPositiveRationalExponentialDecay
 
 open LeanProofs.ConciseIPRA LeanProofs.IPRA
-open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
+open GaussianConstantName (constantF constant_at constant_regular)
 open GaussianDominantPairAlgebra (radiusPoint radius_bounded radius_power radius_multiply radius_congr)
 open GaussianPositiveExponentialTermBound (original_monomial_lower finite_monomial_decay)
 open GaussianRationalPolynomialExponential (scalarSum scalarBody)

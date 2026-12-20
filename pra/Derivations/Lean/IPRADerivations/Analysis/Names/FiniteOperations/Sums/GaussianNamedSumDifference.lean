@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.Names.Differences.GaussianNamedDifferenceAlgebra
-import IPRADerivations.Analysis.Gamma.EulerProducts.CanonicalProducts.GaussianGammaCanonicalExponent
+import IPRADerivations.Analysis.Names.Arithmetic.GaussianConstantName
 import IPRADerivations.Analysis.Polynomials.Division.GaussianRationalSyntheticCoefficientValues
 
 /-!
@@ -17,7 +17,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianNamedSumDifference
 open_ipra
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianEuclideanDistanceName (pointCN)
-open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
+open GaussianConstantName (constantF constant_at constant_regular)
 open GaussianNameArithmetic (addF addData add_fast sum_distance sum_difference)
 open GaussianNameEquivalence (crossEquivalent)
 open GaussianNameRingLaws (add_sample_error equivalent_of_envelope through_identity)

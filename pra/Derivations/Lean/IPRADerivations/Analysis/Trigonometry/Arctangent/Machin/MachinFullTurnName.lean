@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.RootPhaseCutoffs
-import IPRADerivations.Analysis.Gamma.EulerProducts.CanonicalProducts.GaussianGammaCanonicalExponent
+import IPRADerivations.Analysis.Names.Arithmetic.GaussianConstantName
 
 /-! A regular exponential input name built from the original full-turn phase. -/
 
@@ -71,7 +71,7 @@ open GaussianRationalReciprocal (qone)
 open GaussianRationalDistanceOrder (distance_triangle_same distance_radius_mono_den distance_symmetric)
 open GaussianRadiusExponentialName (sample inputPrecision data nameF)
 open GaussianNameEquivalence (crossEquivalent cross_diagonal_at)
-open GaussianGammaCanonicalExponent (constantF constant_at)
+open GaussianConstantName (constantF constant_at)
 
 private theorem later_clocks (p q t x : PTm n) (hp : Γ ⊢[PRAAx] le t p)
     (hq : Γ ⊢[PRAAx] le t q) :

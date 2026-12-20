@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.Names.Rates.Transport.GaussianNamedRateTransport
-import IPRADerivations.Analysis.Gamma.EulerProducts.CanonicalProducts.GaussianGammaCanonicalExponent
+import IPRADerivations.Analysis.Names.Arithmetic.GaussianConstantName
 
 /-!
 # A sharp constant comparison from late observations
@@ -16,7 +16,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianNamedConstantRateFromSlack
 open_ipra
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianEuclideanDistanceName (pointCN)
-open GaussianGammaCanonicalExponent (constantF constant_at)
+open GaussianConstantName (constantF constant_at)
 open GaussianNamedInverseRate (independentRate rateNumerator rateDenominator denominator_positive)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_triangle_same)
 open GaussianRationalHorner (positive_product)

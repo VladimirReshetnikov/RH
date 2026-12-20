@@ -1,4 +1,4 @@
-import IPRADerivations.Analysis.Gamma.EulerProducts.CanonicalProducts.GaussianGammaCanonicalExponent
+import IPRADerivations.Analysis.Names.Arithmetic.GaussianConstantName
 import IPRADerivations.Analysis.Names.Rates.Reciprocals.GaussianNamedInverseRate
 
 /-!
@@ -17,7 +17,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianGammaPoleProductRate
 
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
-open GaussianGammaCanonicalExponent (constantF constant_at)
+open GaussianConstantName (constantF constant_at)
 open GaussianNameArithmetic (multiplyF multiplyData multiplyModulus multiply_at recode_congr)
 open GaussianFastValueCut (exponent recode exponent_unit recode_distance)
 open GaussianCoefficientNameBounds (unit unit_positive)

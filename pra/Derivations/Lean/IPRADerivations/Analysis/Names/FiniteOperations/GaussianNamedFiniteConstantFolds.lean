@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.Names.FiniteOperations.Sums.Families.GaussianNamedFiniteSumFamily
 import IPRADerivations.Analysis.Names.Arithmetic.GaussianNameConjugation
-import IPRADerivations.Analysis.Gamma.EulerProducts.CanonicalProducts.GaussianGammaCanonicalExponent
+import IPRADerivations.Analysis.Names.Arithmetic.GaussianConstantName
 
 /-!
 # Literal finite sums and products of Gaussian constant names
@@ -15,7 +15,7 @@ set_option maxHeartbeats 850000
 namespace LeanProofs.IPRA.Analysis.GaussianNamedFiniteConstantFolds
 
 open_ipra
-open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
+open GaussianConstantName (constantF constant_at constant_regular)
 open GaussianNameConjugation (equal_samples_cross pointwiseEqual)
 open GaussianNameEquivalence (crossEquivalent)
 open GaussianNamedFiniteProductFamily (regularRows rowF row_at productData family_product_regular)

@@ -3499,6 +3499,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Residues.RetainedExteri
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Residues.RetainedExteriorPoleTolerance
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Residues.RetainedInteriorRootSquare
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Residues.RetainedInteriorSquareEvenSum
+import IPRADerivations.Analysis.Names.Arithmetic.GaussianConstantName
 import IPRADerivations.Analysis.Names.Arithmetic.GaussianNamedHalfCore
 import IPRADerivations.Analysis.Trigonometry.Arctangent.PartialSums.ArctangentAtOneCenter
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Residues.RetainedRationalPolePrimitive

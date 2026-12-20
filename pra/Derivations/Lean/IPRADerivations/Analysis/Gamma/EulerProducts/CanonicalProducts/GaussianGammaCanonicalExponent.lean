@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Names.Arithmetic.GaussianConstantName
 import IPRADerivations.Analysis.Names.Arithmetic.RationalGaussianNameEmbedding
 import IPRADerivations.Analysis.Gamma.EulerProducts.GammaEulerConstantName
 import IPRADerivations.Analysis.Gamma.EulerProducts.CanonicalProducts.Tails.GaussianGammaCanonicalTailName
@@ -20,9 +21,8 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.GaussianGammaCanonicalExponent
 
 open_ipra
-open GaussianRationalHorner (ofGaussian qadd qmul positive_product)
-open GaussianRationalMetric (qsub qnegative distanceBounded)
-open GaussianCoefficientNameBounds (unit unit_positive)
+open GaussianRationalHorner (ofGaussian qadd qmul)
+open GaussianRationalMetric (qsub qnegative)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr)
 
@@ -32,8 +32,6 @@ def harmonic (K : PTm n) : PTm n := RationalIntegerNormalization.normalize
   (ZT.ofNat (AnalyticNumberTheory.Harmonic.S K (Products.fact K))) (Products.fact K)
 def harmonicPoint (K : PTm n) : PTm n := RationalGaussianEmbedding.embed (harmonic K)
 def gammaF : PR 2 := RationalGaussianNameEmbedding.nameF GammaEulerConstantName.gammaF
-/-- The constant name preserves the supplied actual point code. -/
-def constantF : PR 2 := PTm.toPR (var 1 : PTm 2)
 def differenceF : PR 2 := GaussianNameArithmetic.addF gammaF constantF
 def differenceData (K : PTm n) : PTm n := GaussianNameArithmetic.addData zero (qnegative (harmonicPoint K))
 def productF : PR 2 := GaussianNameArithmetic.multiplyF differenceF constantF
@@ -62,20 +60,6 @@ theorem gamma_sample_at (p : PTm n) : Γ ⊢[PRAAx] ap2 gammaF p zero ≐
   RationalGaussianNameEmbedding.sample_at GammaEulerConstantName.gammaF p zero
 theorem gamma_regular : Γ ⊢[PRAAx] pointCN gammaF (zero : PTm n) :=
   RationalGaussianNameEmbedding.name_regular GammaEulerConstantName.gammaF zero (GammaEulerConstantName.gamma_name_regular zero)
-theorem constant_at (p q : PTm n) : Γ ⊢[PRAAx] ap2 constantF p q ≐ q := by
-  simpa [constantF,ap2] using toPR_eq (Γ := Γ) (var 1 : PTm 2) ![p,q]
-theorem constant_regularity (q s t : PTm n) : Γ ⊢[PRAAx]
-    distanceBounded (ap2 constantF s q) (ap2 constantF t q) (unit s+unit t) (unit s*unit t) :=
-  GaussianRationalDistanceOrder.distance_congr (constant_at s q).eqSymm (constant_at t q).eqSymm (.eqRefl _) (.eqRefl _)
-    (GaussianRationalDistanceOrder.distance_radius_mono _ _ _ _ _ _
-      (positive_product _ _ (unit_positive s) (unit_positive t)) (positive_product _ _ (unit_positive s) (unit_positive t))
-      (le_of_eq_add (d := (unit s+unit t)*(unit s*unit t)) (by ipra_ring))
-      (GaussianRationalPowerDifference.distance_refl_zero q (unit s*unit t) (positive_product _ _ (unit_positive s) (unit_positive t))))
-theorem constant_regular (q : PTm n) : Γ ⊢[PRAAx] pointCN constantF q := by
-  refine .allI (.allI ?_)
-  simpa only [pointCN,GaussianEuclideanPointDistance.unit,unit,Syn.shift] using
-    constant_regularity (Γ := (Γ.map Fm.shift).map Fm.shift) (Syn.shift (Syn.shift q)) (var 1) (var 0)
-
 /-! Literal scheduled samples, including every actual normalization. -/
 def addPrecision (p : PTm n) : PTm n := GaussianFastValueCut.exponent two p
 def productPrecision (z B K p : PTm n) : PTm n := GaussianFastValueCut.exponent

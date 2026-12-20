@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalPlacePrice
-import IPRADerivations.Analysis.Gamma.EulerProducts.CanonicalProducts.GaussianGammaCanonicalExponent
+import IPRADerivations.Analysis.Names.Arithmetic.GaussianConstantName
 
 /-! Pay the finite logarithm reading from the archimedean exponent and
 the two signed arithmetic sums. The field degree cancels from the
@@ -16,7 +16,7 @@ open LeanProofs.IPRA.Analysis
 open Products (fact)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianExponentialReference (unit_monotone)
-open GaussianGammaCanonicalExponent (constantF constant_at)
+open GaussianConstantName (constantF constant_at)
 open GaussianNamedPositiveExponentialOrder (realOrder real_order_at)
 open GaussianPositiveRationalLogarithm (sample source logF)
 open GaussianRootSchedule (binaryLength binary_length_correct)

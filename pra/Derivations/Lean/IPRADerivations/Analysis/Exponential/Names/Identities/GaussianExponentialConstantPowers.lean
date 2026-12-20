@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.Exponential.Names.Identities.GaussianExponentialAddition
 import IPRADerivations.Analysis.Names.Arithmetic.GaussianNameConjugation
-import IPRADerivations.Analysis.Gamma.EulerProducts.CanonicalProducts.GaussianGammaCanonicalExponent
+import IPRADerivations.Analysis.Names.Arithmetic.GaussianConstantName
 import IPRADerivations.Analysis.Trigonometry.Arctangent.Cayley.Coordinates.GaussianArctangentCayleyValues
 
 /-!
@@ -22,7 +22,7 @@ open ComplexLogarithmRemainder (code eval_re_code eval_im_code)
 open GaussianArctangentCayleyValues (imaginaryCode imaginaryPoint)
 open GaussianExponentialAddition (exponential_add_cross)
 open GaussianExponentialReference (recode_fixed)
-open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
+open GaussianConstantName (constantF constant_at constant_regular)
 open GaussianNameArithmetic (addF addData multiplyF multiplyData)
 open GaussianNameEquivalence (crossEquivalent cross_trans cross_symm cross_to_diagonal)
 open GaussianRationalHorner (ofGaussian ofGaussian_represents qmul qmul_canonical qmul_represents represents_congr)

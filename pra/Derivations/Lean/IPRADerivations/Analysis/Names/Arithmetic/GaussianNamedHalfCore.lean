@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.Names.Arithmetic.GaussianNameRingLaws
 import IPRADerivations.Analysis.Names.Arithmetic.GaussianNameConjugation
-import IPRADerivations.Analysis.Gamma.EulerProducts.CanonicalProducts.GaussianGammaCanonicalExponent
+import IPRADerivations.Analysis.Names.Arithmetic.GaussianConstantName
 
 /-! # Exact named halving and doubling -/
 
@@ -12,7 +12,7 @@ open_ipra
 open ComplexLogarithmRemainder (scale oneCode)
 open GaussianRootAlgebra (equal equal_of_values re_add im_add re_scale im_scale re_one im_one)
 open GaussianEuclideanDistanceName (pointCN)
-open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
+open GaussianConstantName (constantF constant_at constant_regular)
 open GaussianNameArithmetic (addF addData add_fast multiplyF multiplyData multiply_fast)
 open GaussianNameEquivalence (crossEquivalent cross_symm cross_trans)
 open GaussianNameRingLaws (oneF one_at one_fast right_distributive)

@@ -53,7 +53,7 @@ ipra_subst negative [GaussianNameReciprocal.raw, GaussianNameReciprocal.tail]
 ipra_subst inverseDisk
 
 theorem disk_positive (R : PTm n) : Γ ⊢[PRAAx] le one (disk R) :=
-  AnalyticNumberTheory.BlockChain.one_le_pw' (le_of_eq_add (d := two) (by ipra_ring)) R
+  GaussianFactorBudget.power_positive (num 3) R (Common.one_le_succ _)
 
 theorem sample_disk (f : PR 2) (R p x : PTm n) (h : Γ ⊢[PRAAx] input f R x) :
     Γ ⊢[PRAAx] bounded (ap2 (nameF f) p (data R x)) (disk R) one :=

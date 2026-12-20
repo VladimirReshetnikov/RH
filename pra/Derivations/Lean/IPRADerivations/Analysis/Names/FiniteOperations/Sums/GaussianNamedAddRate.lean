@@ -1,7 +1,7 @@
 import IPRADerivations.Analysis.Names.Rates.Perturbations.GaussianNamedDifferenceRate
 import IPRADerivations.Analysis.Names.Rates.Transport.GaussianNamedRateComposition
 import IPRADerivations.Analysis.Exponential.Names.Evaluators.GaussianExponentialReference
-import IPRADerivations.Analysis.Gamma.EulerProducts.CanonicalProducts.GaussianGammaCanonicalExponent
+import IPRADerivations.Analysis.Names.Arithmetic.GaussianConstantName
 
 /-!
 # Independent rates for the original named sum
@@ -19,7 +19,7 @@ open_ipra
 open GaussianCoefficientNameBounds (unit)
 open GaussianExponentialReference (add_sample)
 open GaussianFastValueCut (exponent query_budget)
-open GaussianGammaCanonicalExponent (constantF constant_at)
+open GaussianConstantName (constantF constant_at)
 open GaussianNameArithmetic (addF addData sum_distance)
 open GaussianNamedInverseRate (independentRate rateNumerator rateDenominator rate_at denominator_positive)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)

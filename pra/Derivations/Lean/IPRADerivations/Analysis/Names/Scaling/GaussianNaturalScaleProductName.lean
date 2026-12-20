@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.Names.Scaling.GaussianNamedNaturalScale
-import IPRADerivations.Analysis.Gamma.EulerProducts.CanonicalProducts.GaussianGammaCanonicalExponent
+import IPRADerivations.Analysis.Names.Arithmetic.GaussianConstantName
 
 /-!
 # Natural scaling and multiplication by the constant name
@@ -16,7 +16,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianNaturalScaleProductName
 
 open_ipra
 open GaussianRationalNaturalScale (naturalPoint natScale natScale_as_product natScale_canonical)
-open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
+open GaussianConstantName (constantF constant_at constant_regular)
 open GaussianNameArithmetic (multiplyF multiplyData multiplyModulus multiply_fast)
 open GaussianRationalMetric (distanceBounded)
 open GaussianRationalHorner (positive_product)

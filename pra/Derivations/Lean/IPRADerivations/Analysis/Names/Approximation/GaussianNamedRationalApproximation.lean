@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.Names.Rates.Reciprocals.GaussianNamedInverseRate
-import IPRADerivations.Analysis.Gamma.EulerProducts.CanonicalProducts.GaussianGammaCanonicalExponent
+import IPRADerivations.Analysis.Names.Arithmetic.GaussianConstantName
 
 /-!
 # A regular complex name and its frozen rational observation
@@ -14,7 +14,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianNamedRationalApproximation
 
 open_ipra
-open GaussianGammaCanonicalExponent (constantF constant_at)
+open GaussianConstantName (constantF constant_at)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianFastValueCut (recode recode_distance)

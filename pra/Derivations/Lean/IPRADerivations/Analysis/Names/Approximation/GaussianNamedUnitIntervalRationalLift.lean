@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.Euler.PositiveAxis.UnitTime.Named.GaussianNamedEulerUnitTime
 import IPRADerivations.Analysis.Names.Rates.Moduli.GaussianNamedLipschitzRate
-import IPRADerivations.Analysis.Gamma.EulerProducts.CanonicalProducts.GaussianGammaCanonicalExponent
+import IPRADerivations.Analysis.Names.Arithmetic.GaussianConstantName
 
 /-!
 # Lift a rational evaluation with a uniform rate to unit-interval names
@@ -22,7 +22,7 @@ open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianExponentialReference (unit_monotone)
 open GaussianFastValueCut (exponent query_budget recode_distance_bound)
-open GaussianGammaCanonicalExponent (constantF constant_at)
+open GaussianConstantName (constantF constant_at)
 open GaussianNameEquivalence (crossEquivalent cross_at cross_refl)
 open GaussianNamedEulerUnitTime (source source_at encoded_source)
 open GaussianNamedInverseRate (independentRate rateNumerator rateDenominator denominator_positive)

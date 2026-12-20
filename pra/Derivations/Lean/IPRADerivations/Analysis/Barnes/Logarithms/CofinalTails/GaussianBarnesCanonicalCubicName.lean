@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.Barnes.Logarithms.CofinalTails.GaussianBarnesCanonicalLogObservation
 import IPRADerivations.Analysis.Exponential.Names.Evaluators.GaussianExponentialReference
-import IPRADerivations.Analysis.Gamma.EulerProducts.CanonicalProducts.GaussianGammaCanonicalExponent
+import IPRADerivations.Analysis.Names.Arithmetic.GaussianConstantName
 
 /-!
 # The original cubic logarithm and the exact first two terms
@@ -21,7 +21,7 @@ open ComplexLogarithmName (baseNumerator baseDenominator base_positive)
 open GaussianBarnesCanonicalLogRow (cubic roundedCubic rounding_distance)
 open GaussianBarnesCanonicalLogObservation (cubic_ordered_distance)
 open GaussianEuclideanDistanceName (pointCN)
-open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
+open GaussianConstantName (constantF constant_at constant_regular)
 open GaussianLocalLogarithmName (source data)
 open GaussianNameArithmetic (addF addData add_fast sum_distance)
 open GaussianNameEquivalence (crossEquivalent)

@@ -1,7 +1,7 @@
 import IPRADerivations.Analysis.Logarithm.FiniteSeries.Remainders.GaussianFiniteLogarithmTaylorRemainder
 import IPRADerivations.Analysis.Logarithm.Local.GaussianLocalLogarithmName
 import IPRADerivations.Analysis.Names.Rates.Reciprocals.GaussianNamedInverseRate
-import IPRADerivations.Analysis.Gamma.EulerProducts.CanonicalProducts.GaussianGammaCanonicalExponent
+import IPRADerivations.Analysis.Names.Arithmetic.GaussianConstantName
 
 /-!
 # Arbitrary-order Taylor remainder for the original local Gaussian logarithm
@@ -20,7 +20,7 @@ open_ipra
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianFiniteLogarithmPolynomial (value sourceTerm)
 open GaussianFiniteLogarithmTaylorRemainder (numerator denominator denominator_positive)
-open GaussianGammaCanonicalExponent (constantF constant_at)
+open GaussianConstantName (constantF constant_at)
 open GaussianLocalLogarithmName (source point pointF point_at)
 open GaussianNamedInverseRate (independentRate rateNumerator rateDenominator)
 open GaussianRationalHorner (ofGaussian ofGaussian_represents positive_product)

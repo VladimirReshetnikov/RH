@@ -5,7 +5,7 @@ import IPRADerivations.Analysis.Exponential.PositiveAxis.GaussianPositiveExponen
 import IPRADerivations.Analysis.Names.Rates.Perturbations.GaussianNamedSmallPerturbationTransport
 import IPRADerivations.Analysis.Exponential.Names.Identities.GaussianExponentialInverse
 import IPRADerivations.Analysis.Names.Arithmetic.GaussianNameEquivalence
-import IPRADerivations.Analysis.Gamma.EulerProducts.CanonicalProducts.GaussianGammaCanonicalExponent
+import IPRADerivations.Analysis.Names.Arithmetic.GaussianConstantName
 
 /-!
 # Actual bounded exponential stages at one numerical cap
@@ -30,7 +30,7 @@ open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_triangle_same)
 open GaussianNameEquivalence (crossEquivalent cross_trans cross_diagonal_at)
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianGammaCanonicalExponent (constantF)
+open GaussianConstantName (constantF)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -108,7 +108,7 @@ theorem one_error (f : PR 2) (p E R x c A : PTm n) (h : Γ ⊢[PRAAx] input f R 
     (hE : Γ ⊢[PRAAx] le one E) : Γ ⊢[PRAAx] distanceBounded (point f p E one R x) c two (unit p) := by
   have close := GaussianNameEquivalence.diagonal_at _ _ _ _ p
     (GaussianNameEquivalence.cross_to_diagonal _ _ _ _ (one_exponential f E R x c A h hE))
-  exact distance_congr (.eqRefl _) (GaussianGammaCanonicalExponent.constant_at p c) (.eqRefl _) (.eqRefl _) close
+  exact distance_congr (.eqRefl _) (GaussianConstantName.constant_at p c) (.eqRefl _) (.eqRefl _) close
 
 theorem later_point_error (f : PR 2) (p q E i R x c A : PTm n) (h : Γ ⊢[PRAAx] input f R x c A)
     (hi : Γ ⊢[PRAAx] le i E) (hpq : Γ ⊢[PRAAx] le p q) : Γ ⊢[PRAAx]

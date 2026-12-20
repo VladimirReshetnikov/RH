@@ -2,7 +2,7 @@ import IPRADerivations.Analysis.Exponential.Estimates.GaussianRationalExponentia
 import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianPowers.GaussianRationalPowerDifference
 import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianIntegerFractionPowers
 import IPRADerivations.Analysis.Exponential.Names.Evaluators.GaussianRadiusExponentialName
-import IPRADerivations.Analysis.Gamma.EulerProducts.CanonicalProducts.GaussianGammaCanonicalExponent
+import IPRADerivations.Analysis.Names.Arithmetic.GaussianConstantName
 
 /-!
 # Quadratic error of the original finite exponential
@@ -18,7 +18,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianExponentialLinearRemainder
 
 open LeanProofs.ConciseIPRA LeanProofs.IPRA
-open GaussianGammaCanonicalExponent (constantF constant_at)
+open GaussianConstantName (constantF constant_at)
 open GaussianRationalExponentialTail (tail tail_succ tail_zero scalarPrefix prefix_difference)
 open GaussianRationalPolynomialExponential
   (scalarSum scalarBody scalar_sum_zero scalar_sum_succ inverseFactorial factorial_positive)

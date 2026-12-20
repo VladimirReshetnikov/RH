@@ -1,7 +1,7 @@
 import IPRADerivations.Analysis.Trigonometry.Arctangent.Cayley.FiniteTelescopes.GaussianArctangentCayleyRefinement
 import IPRADerivations.Analysis.Trigonometry.Arctangent.PartialSums.GaussianArctangentPartialQuadrature
 import IPRADerivations.Analysis.Exponential.Names.Evaluators.GaussianExponentialReference
-import IPRADerivations.Analysis.Gamma.EulerProducts.CanonicalProducts.GaussianGammaCanonicalExponent
+import IPRADerivations.Analysis.Names.Arithmetic.GaussianConstantName
 import IPRADerivations.Analysis.Names.Arithmetic.GaussianNameConjugation
 import IPRADerivations.Analysis.Names.Rates.GaussianNamedDiagonalRate
 
@@ -24,7 +24,7 @@ open GaussianArctangentCayleyValues (value numerator denominator)
 open GaussianArctangentExponentialPrefix (source prefix_bound)
 open GaussianArctangentPartialQuadrature (nameF data mesh sample_at name_regular)
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
+open GaussianConstantName (constantF constant_at constant_regular)
 open GaussianNameEquivalence (crossEquivalent)
 open GaussianRadiusExponentialName (input inputPrecision index)
 open GaussianRationalMetric (bounded distanceBounded)

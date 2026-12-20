@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **154 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Regular Cauchy/rational names infrastructure: approximation, apartness, arithmetic, branches, differences, finite sums/products, order, rates, right-half-plane certificates, and scaling.
+This directory contains **155 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Regular Cauchy/rational names infrastructure: approximation, apartness, arithmetic, branches, differences, finite sums/products, order, rates, right-half-plane certificates, and scaling.
 
 ## Subdirectories
 
@@ -11,7 +11,7 @@ This directory contains **154 Lean modules** (namespace `LeanProofs.IPRA.Analysi
 | `Aggregation/` | 4 | Aggregating families of regular names. |
 | `Apartness/` | 4 | Quantitative apartness certificates for regular names. |
 | `Approximation/` | 11 | [Bound the samples of a constant name and enlarge uniform bounds](Approximation/GaussianSampleBounds.lean). [Bound a name’s radius from its zeroth sample](Approximation/GaussianSampleRadius.lean). Approximation and readback lemmas. |
-| `Arithmetic/` | 12 | Field/ring operations and equivalence of Gaussian/rational regular names. |
+| `Arithmetic/` | 13 | [Read and compare the samples of a constant Gaussian name](Arithmetic/GaussianConstantName.lean). Field/ring operations and equivalence of Gaussian/rational regular names. |
 | `Branches/` | 2 | Branch selection and continuity for regular names. |
 | `Differences/` | 8 | Difference bounds for regular names. |
 | `FiniteOperations/` | 35 | Finite sums and finite products of regular names. |

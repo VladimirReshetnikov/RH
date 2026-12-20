@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Names.Arithmetic.GaussianConstantName
 import IPRADerivations.Analysis.Names.Rates.Perturbations.GaussianNamedSmallPerturbationTransport
 
 /-!
@@ -25,7 +26,8 @@ open GaussianRationalDistanceOrder (distance_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def constantF : PR 2 := PTm.toPR (var 1 : PTm 2)
+export GaussianConstantName (constantF constant_at constant_regular)
+
 def rawValue (f : PR 2) (p a x : PTm n) : PTm n := qmul a (ap2 f p x)
 def rawData (a x : PTm n) : PTm n := pairT a x
 def rawF (f : PR 2) : PR 2 := PTm.toPR (rawValue f (var 0) (fstT (var 1)) (sndT (var 1)) : PTm 2)
@@ -41,11 +43,6 @@ ipra_subst data
 ipra_subst clock
 ipra_subst input
 ipra_subst cost
-
-theorem constant_at (p a : PTm n) : Γ ⊢[PRAAx] ap2 constantF p a ≐ a :=
-  GaussianNameRingLaws.constant_parameter_at p a
-theorem constant_regular (a : PTm n) : Γ ⊢[PRAAx] pointCN constantF a :=
-  GaussianNameRingLaws.constant_parameter_regular a
 
 theorem raw_at (f : PR 2) (p a x : PTm n) : Γ ⊢[PRAAx] ap2 (rawF f) p (rawData a x) ≐ rawValue f p a x := by
   simpa [rawF, rawData] using

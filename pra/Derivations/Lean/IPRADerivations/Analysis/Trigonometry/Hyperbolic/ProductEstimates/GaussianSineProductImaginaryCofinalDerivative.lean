@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.Trigonometry.Hyperbolic.ProductEstimates.GaussianSineProductImaginaryFirstOrderBound
-import IPRADerivations.Analysis.Gamma.EulerProducts.CanonicalProducts.GaussianGammaCanonicalExponent
+import IPRADerivations.Analysis.Names.Arithmetic.GaussianConstantName
 import IPRADerivations.Analysis.Names.Rates.Moduli.GaussianNamedLipschitzRate
 import IPRADerivations.Analysis.Names.Differences.GaussianNamedDifference
 
@@ -20,7 +20,7 @@ namespace LeanProofs.IPRA.Analysis.GaussianSineProductImaginaryCofinalDerivative
 open_ipra
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianEuclideanDistanceName (pointCN)
-open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
+open GaussianConstantName (constantF constant_at constant_regular)
 open GaussianNameArithmetic (multiplyF multiplyData multiplyModulus multiply_fast product_distance)
 open GaussianNameBounds (U sample_bound)
 open GaussianNameRingLaws (multiply_sample_error)
