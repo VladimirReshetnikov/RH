@@ -27,9 +27,7 @@ open LeanProofs.IPRA.Foundations.StandardNumeralEvaluation (eval_num eval_one)
 open StandardArithmetic
   (eval_zero eval_sumF eval_inst2 eval_eq_single eval_two eval_add eval_mul holds_lt)
 open StandardGaussian
-  (readGaussian readGaussian_subst readGaussian_represented read_code readInteger readInteger_nat)
-open GaussianRationalSyntheticDivision (qone)
-open GaussianRationalMetric (qnegative qnegative_represents)
+  (readGaussian readGaussian_of_value_eq read_qone read_qnegative)
 open GaussianPolynomialDeterminantTerms (cell subst_cell signPoint sign_even sign_odd)
 
 open scoped Fm BigOperators
@@ -119,38 +117,6 @@ private theorem sign_eq_inversion_power {N : ℕ} (σ : Equiv.Perm (Fin N)) :
   · have h' : ¬ σ x.1 ≤ σ x.2 := fun a => h (lt_of_le_of_ne a hne)
     simp [h, h']
 
-private theorem read_eq_of_eval_eq (e : Fin k → ℕ) {a b : PTm k}
-    (h : termValue a e = termValue b e) : readGaussian a e = readGaussian b e := by
-  have read_from_value (q : PTm k) :
-      readGaussian q e = readGaussian (var 0 : PTm 1) (fun _ => termValue q e) := by
-    simpa only [Syn.subst_var] using (readGaussian_subst (var 0 : PTm 1) (fun _ => q) e)
-  rw [read_from_value a, read_from_value b, h]
-
-private theorem read_qone (e : Fin k → ℕ) : readGaussian (qone : PTm k) e = 1 := by
-  rw [qone, ComplexLogarithmRemainder.oneCode, StandardGaussian.read_ofGaussian _ _ _ e (le_refl _),
-    readInteger_nat, readInteger_nat, eval_zero, eval_one e]
-  apply Complex.ext <;> simp
-
-private theorem read_negative_qone (e : Fin k → ℕ) : readGaussian (qnegative (qone : PTm k)) e = -1 := by
-  let a : PTm k := ComplexLogarithmRemainder.oneCode
-  have repr : ([] : List (Fm PTm k)) ⊢[PRAAx] GaussianRationalHorner.represents qone a one :=
-    GaussianRationalHorner.ofGaussian_represents _ _ (le_refl _)
-  have repr' := qnegative_represents qone a one repr
-  rw [readGaussian_represented _ _ _ e repr' (by rw [eval_one e]; decide),
-    ComplexLogarithmRemainder.neg]
-  have h := read_code (-ComplexLogarithmRemainder.re a) (-ComplexLogarithmRemainder.im a) e
-  rw [h.1, h.2, eval_one e]
-  have h₀ := read_code (ZT.ofNat (one : PTm k)) (ZT.ofNat zero) e
-  change readInteger (ComplexLogarithmRemainder.re a) e = _ ∧
-    readInteger (ComplexLogarithmRemainder.im a) e = _ at h₀
-  rw [readInteger_nat, readInteger_nat, eval_one e, eval_zero] at h₀
-  have neg_read (u : ZT k) : readInteger (-u) e = -readInteger u e := by
-    unfold readInteger
-    change (termValue u.neg e : ℝ) - termValue u.pos e = _
-    ring
-  rw [neg_read, neg_read, h₀.1, h₀.2]
-  apply Complex.ext <;> simp
-
 private theorem read_sign_point_power (m w : PTm k) (e : Fin k → ℕ) :
     readGaussian (signPoint m w) e = (-1 : ℂ) ^ termValue (inversions m w) e := by
   have h := StandardArithmetic.eval_eq e (half_par (inversions m w))
@@ -160,10 +126,10 @@ private theorem read_sign_point_power (m w : PTm k) (e : Fin k → ℕ) :
   have cases := naturalTerms_sound (parity_cases (Γ := []) m w) e (by simp)
   change termValue (parity m w) e = termValue zero e ∨ termValue (parity m w) e = termValue one e at cases
   rcases cases with h₀ | h₁
-  · rw [read_eq_of_eval_eq e (eval_eq_single (A := parity m w ≐ zero) e h₀ (sign_even m w Prf.hyp0)), read_qone,
+  · rw [readGaussian_of_value_eq e (eval_eq_single (A := parity m w ≐ zero) e h₀ (sign_even m w Prf.hyp0)), read_qone,
       h₀, eval_zero]
     norm_num
-  · rw [read_eq_of_eval_eq e (eval_eq_single (A := parity m w ≐ one) e h₁ (sign_odd m w Prf.hyp0)), read_negative_qone,
+  · rw [readGaussian_of_value_eq e (eval_eq_single (A := parity m w ≐ one) e h₁ (sign_odd m w Prf.hyp0)), read_qnegative, read_qone,
       h₁, eval_one e]
     norm_num
 

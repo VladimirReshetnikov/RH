@@ -17,7 +17,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue natural
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open StandardArithmetic (holds_le eval_two eval_mul)
 open LeanProofs.IPRA.Foundations.StandardNumeralEvaluation (eval_one)
-open StandardGaussian (readGaussian)
+open StandardGaussian (readGaussian_of_derivation readGaussian)
 open StandardGaussianFiniteFolds (read_evaluate bufferPolynomial eval_numeral)
 open StandardGaussianDistance (lower_sound)
 open RetainedTaylorRightEdgeSplitMargin (buffer)
@@ -69,18 +69,12 @@ theorem split_continuous_margin (q ordinal J k H : PTm n) (e : Fin n → ℕ)
   simpa only [RetainedTaylorRightStripSplitMargin.value,read_evaluate,vertex,eval_numeral,
     eval_one,Nat.cast_one,Nat.cast_ofNat,P,f] using lower
 
-open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (naturalTerms_sound)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
-open StandardGaussianFiniteFolds (naturalPoint read_naturalPoint read_eq_of_value_eq)
+open StandardGaussianFiniteFolds (naturalPoint read_naturalPoint)
 open OneSidedSplitPolynomial (splitPolynomial eval_splitPolynomial)
 open QuarticTaylorReturnedFactors (polynomial_eq_of_nat_evaluation read_product)
 open NonprincipalExponentTaylorSplit (roots leading)
 open scoped BigOperators
-
-private theorem read_object_eq (u v : PTm n) (e : Fin n → ℕ)
-    (valid : ∀ φ ∈ Γ, naturalTerms.Holds φ e) (h : Γ ⊢[PRAAx] u ≐ v) :
-    readGaussian u e = readGaussian v e :=
-  read_eq_of_value_eq e (@naturalTerms_sound n Γ (u ≐ v) h e valid)
 
 /-- The returned coefficient buffer has precisely the returned, centered
 root occurrences and the returned leading coefficient. -/
@@ -96,7 +90,7 @@ theorem split_buffer_factors (q ordinal J k : PTm n) (e : Fin n → ℕ)
   intro T R
   apply polynomial_eq_of_nat_evaluation
   intro j
-  have read := read_object_eq
+  have read := readGaussian_of_derivation
     (GaussianRationalHorner.evaluate (buffer q ordinal J k) (naturalPoint (num j : PTm n)))
     (GaussianRationalHorner.qmul (leading (sndT T) q (fstT T) J k)
       (GaussianRationalReconstruction.product R (length R) (naturalPoint (num j : PTm n)))) e valid

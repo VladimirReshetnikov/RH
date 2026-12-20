@@ -25,7 +25,7 @@ open GaussianRationalReciprocal (normNumerator)
 open GaussianRationalLowerBounds (lower norm_positive)
 open StandardGaussianDistance (lower_complete)
 open StandardArithmetic (holds_le holds_lt eval_var eval_shift eval_two eval_mul eval_eq_single)
-open StandardGaussian (readGaussian readGaussian_subst)
+open StandardGaussian (readGaussian_of_derivation readGaussian readGaussian_subst)
 open StandardGaussianFiniteFolds (eval_numeral read_eq_of_value_eq read_evaluate)
 open RetainedRightContourQuadrature (windowNode)
 open RetainedHorizontalContourKernelReading (horizontalPoint)
@@ -158,10 +158,6 @@ private theorem denominator_guard_complete (P V N : PTm n) (e : Fin n → ℕ)
 noncomputable def leftPoleSum (R J : PTm n) (e : Fin n → ℕ) (c t : ℝ) : ℂ :=
   ∑ i ∈ Finset.range (termValue (length R) e), ((⟨c,t⟩ : ℂ)-physicalRoot (entry R (num i)) J e)⁻¹
 
-private theorem read_context_eq (a b : PTm n) (e : Fin n → ℕ)
-    (valid : ∀ φ ∈ Γ, naturalTerms.Holds φ e) (h : Γ ⊢[PRAAx] a ≐ b) : readGaussian a e = readGaussian b e :=
-  read_eq_of_value_eq e (@naturalTerms_sound n Γ (a ≐ b) h e valid)
-
 set_option maxRecDepth 1024 in
 set_option maxHeartbeats 350000 in
 /-- Exact standard readback of the left quotient fold at the original
@@ -224,7 +220,7 @@ theorem read_left_quotient (p y h q ordinal J k S L U H : PTm n) (e : Fin n → 
     · exact valid _ hφ
   have eq : G :: Γ ⊢[PRAAx] quotientFold C V W N ≐ perRootFold R V W N :=
     retained_fold_eq_of_guard q ordinal J k V W N hs.wk (Prf.hyp0 : G :: Γ ⊢[PRAAx] G)
-  have fold_read := read_context_eq _ _ e assume eq
+  have fold_read := readGaussian_of_derivation _ _ e assume eq
   rw [fold_read,read_perRootFold R V W N e (fun i hi j hj => sub_ne_zero.1 (by
     rw [diff i j hj]; exact sub_ne_zero.2 (point_ne i j hi))),Finset.sum_comm]
   rw [nval]

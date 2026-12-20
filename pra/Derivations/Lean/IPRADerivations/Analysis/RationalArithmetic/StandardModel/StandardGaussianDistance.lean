@@ -24,15 +24,7 @@ open GaussianRationalL1 (rawDen rawGaussian raw_represents raw_den_positive)
 
 variable {k : Nat}
 
-/-- The complex reading of an original Gaussian integer numerator. -/
-noncomputable def readGaussianInteger (z : PTm k) (e : Fin k → Nat) : ℂ :=
-  ⟨readInteger (re z) e, readInteger (im z) e⟩
-
-private theorem readInteger_sub (x y : ZT k) (e : Fin k → Nat) :
-    readInteger (x-y) e = readInteger x e-readInteger y e := by
-  change (termValue (x.pos+y.neg) e : ℝ) - termValue (x.neg+y.pos) e = _
-  simp only [eval_add, Nat.cast_add, readInteger]
-  ring
+export StandardGaussian (readGaussianInteger)
 
 private theorem read_integer_difference (u v : PTm k) (e : Fin k → Nat) :
     readGaussianInteger (GaussianRootAlgebra.sub u v) e =

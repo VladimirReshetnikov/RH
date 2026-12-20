@@ -13,7 +13,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue natural
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open StandardArithmetic (holds_le holds_lt eval_eq_single eval_add eval_mul eval_monus eval_two)
-open StandardGaussian (readGaussian readGaussian_congr)
+open StandardGaussian (readGaussian_of_derivation readGaussian readGaussian_congr)
 open StandardGaussianDistance (lower_complete)
 open StandardGaussianFiniteFolds (read_sum eval_numeral read_eq_of_value_eq)
 open ComplexPhaseReading (read_qmul read_qone)
@@ -38,11 +38,6 @@ open scoped BigOperators Fm Interval
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem read_object_eq (a b : PTm n) (e : Fin n → ℕ)
-    (valid : ∀ φ ∈ Γ, naturalTerms.Holds φ e) (h : Γ ⊢[PRAAx] a ≐ b) :
-    readGaussian a e = readGaussian b e :=
-  read_eq_of_value_eq e (@naturalTerms_sound n Γ (a ≐ b) h e valid)
-
 /-- The coded reciprocal agrees with the ordinary reciprocal once the
 standard reading of its input is nonzero. -/
 theorem read_reciprocal (q : PTm n) (e : Fin n → ℕ) (hq : readGaussian q e ≠ 0) :
@@ -65,7 +60,7 @@ theorem read_reciprocal (q : PTm n) (e : Fin n → ℕ) (hq : readGaussian q e �
         simpa only [b,eval_numeral,show termValue (one : PTm n) e = 1 from rfl,Nat.cast_one] using bound)
   have inv : Δ ⊢[PRAAx] qmul q (reciprocal q) ≐ qone :=
     reciprocal_identity_of_lower q one b (le_refl _) Prf.hyp0 Prf.hyp0.wk
-  have he := read_object_eq (qmul q (reciprocal q)) qone e val inv
+  have he := readGaussian_of_derivation (qmul q (reciprocal q)) qone e val inv
   have hs : readGaussian q e*readGaussian (reciprocal q) e = 1 :=
     (read_qmul q (reciprocal q) e).symm.trans (he.trans (read_qone e))
   rw [← one_div]
@@ -256,7 +251,7 @@ theorem read_retained_quotientFold (p y h q ordinal J k S H U : PTm n) (e : Fin 
   have hUn : termValue U e ≤ termValue S e*termValue H e := by
     have hu := (holds_le _ _ e).1 (naturalTerms_sound hU e valid)
     simpa only [eval_mul] using hu
-  exact (read_object_eq (quotientFold (buffer q ordinal J k) V W N) (perRootFold R V W N)
+  exact (readGaussian_of_derivation (quotientFold (buffer q ordinal J k) V W N) (perRootFold R V W N)
     e valid eq).trans (read_retained_perRootFold p y h q ordinal J k S H U e valid hq ho hH hk hs hSn hUn)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedRightContourFoldReading

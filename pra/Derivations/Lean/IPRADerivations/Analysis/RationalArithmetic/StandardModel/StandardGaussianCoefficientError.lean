@@ -17,32 +17,20 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.StandardGaussianCoefficientEr
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue term_subst naturalTerms)
+open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open StandardArithmetic
-open StandardGaussian (readInteger readInteger_mul readInteger_nat readRational read_represented
-  readRational_congr readGaussian read_qadd)
+open StandardGaussian (readInteger readInteger_add readInteger_mul readInteger_nat readRational read_represented
+  readRational_congr readRational_of_value_eq readGaussian read_qadd read_qnegative)
 open StandardGaussianFiniteFolds (read_eq_of_value_eq eval_numeral bufferPolynomial polynomialPrefix)
 open RationalSupMetric (numeratorOf denominatorOf)
 open GaussianRationalL1 (qL1 scalarAbs)
-open GaussianRationalMetric (qnegative qsub)
+open GaussianRationalMetric (qsub)
 open GaussianCoefficientL1 (coefficientNorm prefixNorm subCoefficients)
 open scoped BigOperators Fm
 
 variable {n : ℕ}
-
-private theorem read_integer_add (x y : ZT n) (e : Fin n → ℕ) :
-    readInteger (x+y) e = readInteger x e+readInteger y e := by
-  change (termValue (x.pos+y.pos) e : ℝ)-termValue (x.neg+y.neg) e = _
-  simp only [readInteger,eval_add,Nat.cast_add]
-  ring
-
-private theorem read_integer_neg (x : ZT n) (e : Fin n → ℕ) :
-    readInteger (-x) e = -readInteger x e := by
-  change (termValue x.neg e : ℝ)-termValue x.pos e = _
-  unfold readInteger
-  ring
 
 private theorem denominator_pos (a : PTm n) (e : Fin n → ℕ) : 0 < termValue (denominatorOf a) e := by
   rw [denominatorOf,eval_succ]
@@ -56,7 +44,7 @@ theorem read_add (a b : PTm n) (e : Fin n → ℕ) :
     rw [RationalArithmetic.productDenominator,eval_mul]
     exact Nat.mul_pos (denominator_pos a e) (denominator_pos b e)
   rw [read_represented _ _ _ e (RationalArithmetic.add_value a b) hd]
-  simp only [RationalArithmetic.addNumerator,RationalArithmetic.productDenominator,read_integer_add,
+  simp only [RationalArithmetic.addNumerator,RationalArithmetic.productDenominator,readInteger_add,
     readInteger_mul,readInteger_nat,eval_mul,Nat.cast_mul,readRational]
   field_simp
 
@@ -69,20 +57,9 @@ theorem read_multiply (a b : PTm n) (e : Fin n → ℕ) :
   simp only [RationalArithmetic.productDenominator,readInteger_mul,eval_mul,Nat.cast_mul,readRational,
     mul_div_mul_comm]
 
-private theorem read_negative (a : PTm n) (e : Fin n → ℕ) :
-    readRational (RationalArithmetic.negative a) e = -readRational a e := by
-  rw [read_represented _ _ _ e (RationalArithmetic.negative_value a) (denominator_pos a e),
-    read_integer_neg,readRational,neg_div]
-
 theorem read_qsub (a b : PTm n) (e : Fin n → ℕ) :
     readGaussian (qsub a b) e = readGaussian a e-readGaussian b e := by
-  rw [qsub,read_qadd]
-  have h : readGaussian (qnegative b) e = -readGaussian b e := by
-    unfold qnegative readGaussian
-    apply Complex.ext
-    · exact (readRational_congr e (fst_pair _ _)).trans (read_negative _ e)
-    · exact (readRational_congr e (snd_pair _ _)).trans (read_negative _ e)
-  rw [h,_root_.sub_eq_add_neg]
+  rw [qsub, read_qadd, read_qnegative, _root_.sub_eq_add_neg]
 
 theorem read_rationalLE (a b : PTm n) (e : Fin n → ℕ)
     (h : naturalTerms.Holds (RationalArgmin.rationalLE a b) e) :
@@ -146,17 +123,6 @@ theorem read_qL1 (q : PTm n) (e : Fin n → ℕ) :
   rw [qL1,read_add,read_scalarAbs,read_scalarAbs]
   rfl
 
-private theorem read_rational_subst {r : ℕ} (q : PTm r) (σ : Fin r → PTm n) (e : Fin n → ℕ) :
-    readRational (Syn.subst σ q) e = readRational q (fun i => termValue (σ i) e) := by
-  simp only [readRational,readInteger,numeratorOf,denominatorOf,← subst_fstT,← subst_sndT,
-    ← PTm.subst_succ,term_subst]
-
-private theorem read_rational_eq_of_value_eq (e : Fin n → ℕ) {u v : PTm n}
-    (h : termValue u e = termValue v e) : readRational u e = readRational v e := by
-  have tr (x : PTm n) : readRational x e = readRational (var 0 : PTm 1) (fun _ => termValue x e) := by
-    simpa only [Syn.subst_var] using (read_rational_subst (var 0 : PTm 1) (fun _ => x) e)
-  rw [tr u,tr v,h]
-
 private theorem read_prefixNorm (C : PTm n) (j : ℕ) (e : Fin n → ℕ) :
     readRational (prefixNorm C (num j)) e = ∑ i ∈ Finset.range j, readRational (qL1 (entry C (num i))) e := by
   induction j with
@@ -190,7 +156,7 @@ theorem read_coefficientNorm (C : PTm n) (e : Fin n → ℕ) :
     rw [← StandardArithmetic.eval_eq e (RationalFiniteSum.sum_at A (length C) C),
       ← StandardArithmetic.eval_eq e (RationalFiniteSum.sum_at A (num idx) C),
       eval_ap2,eval_ap2,eval_numeral]
-  exact (read_rational_eq_of_value_eq e h).trans (read_prefixNorm C idx e)
+  exact (readRational_of_value_eq e h).trans (read_prefixNorm C idx e)
 
 private theorem read_sub_entry (C D N : PTm n) (i : ℕ) (e : Fin n → ℕ) (hi : i < termValue N e) :
     readGaussian (entry (subCoefficients C D N) (num i)) e =

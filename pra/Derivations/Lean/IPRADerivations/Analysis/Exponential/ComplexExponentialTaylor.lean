@@ -1,5 +1,9 @@
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.Tactic.NormNum.NatFactorial
+import Mathlib.Analysis.SpecialFunctions.Exp
+import Mathlib.Analysis.SpecialFunctions.Exponential
+import Mathlib.Analysis.Normed.Group.FunctionSeries
+import Mathlib.Topology.UniformSpace.UniformApproximation
 
 /-!
 # Explicit error bounds for evaluating complex phases
@@ -144,5 +148,29 @@ theorem norm_exp_sub_taylor_cutoff_le (B p : ℕ) {z : ℂ} (hz : ‖z‖ ≤ B)
     _ = _ := by
       rw [div_pow, one_pow, show p+4 = p+3+1 by omega, pow_succ]
       field_simp
+
+open Filter
+open scoped Topology
+
+/-- Moving Taylor cutoffs converge to the exponential of the limiting argument. -/
+theorem tendsto_moving_taylor_exp {x : Nat → ℂ} {z : ℂ} {K : Nat → Nat}
+    (hx : Tendsto x atTop (nhds z)) (hK : Tendsto K atTop atTop) :
+    Tendsto (fun p => ∑ i ∈ Finset.range (K p), x p ^ i / (i.factorial : ℂ)) atTop (nhds (Complex.exp z)) := by
+  let R := ‖z‖ + 1
+  let B := Metric.closedBall (0 : ℂ) R
+  have hterm (i : Nat) (w : ℂ) (hw : w ∈ B) :
+      ‖w ^ i / (i.factorial : ℂ)‖ ≤ R ^ i / (i.factorial : ℝ) := by
+    have hwR : ‖w‖ ≤ R := by simpa only [B, Metric.mem_closedBall, dist_zero_right] using hw
+    rw [norm_div, norm_pow, Complex.norm_natCast]
+    exact div_le_div_of_nonneg_right (pow_le_pow_left₀ (norm_nonneg _) hwR _) (by positivity)
+  have hunif := tendstoUniformlyOn_tsum_nat (Real.summable_pow_div_factorial R) hterm
+  rw [← NormedSpace.exp_eq_tsum_div, ← Complex.exp_eq_exp_ℂ] at hunif
+  have hzB : B ∈ nhds z :=
+    Metric.closedBall_mem_nhds_of_mem (by
+      rw [Metric.mem_ball, dist_zero_right]
+      exact lt_add_of_pos_right _ zero_lt_one)
+  exact tendsto_comp_of_locally_uniform_limit
+    (F := fun p w => ∑ i ∈ Finset.range (K p), w ^ i / (i.factorial : ℂ))
+    Complex.continuous_exp.continuousAt hx fun U hU => ⟨B, hzB, hK.eventually (hunif U hU)⟩
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.ComplexExponentialTaylor

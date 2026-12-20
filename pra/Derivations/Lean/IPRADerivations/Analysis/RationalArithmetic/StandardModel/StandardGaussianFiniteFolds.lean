@@ -19,7 +19,7 @@ open LeanProofs.ConciseIPRA.PTm (app zero succ)
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue)
 open StandardArithmetic (eval_zero eval_inst2)
-open StandardGaussian (readGaussian readGaussian_subst readGaussian_congr read_ofGaussian readInteger_nat
+open StandardGaussian (readGaussian readGaussian_of_value_eq readGaussian_congr read_ofGaussian readInteger_nat
   read_qadd read_qmul read_qone)
 open GaussianRationalHorner (qzero horner evaluate horner_zero horner_succ)
 open GaussianRationalFiniteProduct (qprod product_zero product_succ)
@@ -34,10 +34,8 @@ variable {k : ℕ}
   LeanProofs.IPRA.Foundations.StandardNumeralEvaluation.eval_num j e
 
 theorem read_eq_of_value_eq (e : Fin k → ℕ) {u v : PTm k} (h : termValue u e = termValue v e) :
-    readGaussian u e = readGaussian v e := by
-  have tr (x : PTm k) : readGaussian x e = readGaussian (var 0 : PTm 1) (fun _ => termValue x e) := by
-    simpa only [Syn.subst_var] using (readGaussian_subst (var 0 : PTm 1) (fun _ => x) e)
-  rw [tr u, tr v, h]
+    readGaussian u e = readGaussian v e :=
+  readGaussian_of_value_eq e h
 
 theorem read_app_congr (e : Fin k → ℕ) {j : ℕ} (f : PR j) (u v : Fin j → PTm k)
     (h : ∀ i, termValue (u i) e = termValue (v i) e) :

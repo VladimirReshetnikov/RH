@@ -1,9 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.HarmonicLogReading
-import IPRADerivations.Analysis.Exponential.ComplexExponentialTaylor
-import Mathlib.Analysis.SpecialFunctions.Exp
-import Mathlib.Analysis.SpecialFunctions.Exponential
-import Mathlib.Analysis.Normed.Group.FunctionSeries
-import Mathlib.Topology.UniformSpace.UniformApproximation
+import IPRADerivations.Analysis.Exponential.StandardGaussianExponential
 
 /-!
 # Standard-model reading of the complex phase sampler
@@ -11,229 +7,22 @@ import Mathlib.Topology.UniformSpace.UniformApproximation
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.ComplexPhaseReading
 
-open LeanProofs.ConciseIPRA
-open LeanProofs.IPRA
+open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms naturalTerms_sound)
-open LeanProofs.ConciseIPRA.PTm (zero succ)
-open LeanProofs.ConciseIPRA.Syn (var)
-open StandardArithmetic StandardGaussian
-open ComplexLogarithmRemainder (code re im)
-open GaussianRationalHorner (qadd qmul represents)
-open GaussianRationalReciprocal (power qone)
-open GaussianRationalPolynomialExponential (inverseFactorial scalarSum)
-open GaussianRationalL1 (rawDen rawGaussian raw_represents raw_den_positive)
+open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms_sound)
+open StandardArithmetic
+open StandardGaussian (readGaussian readGaussian_congr readGaussian_inst2 readInteger readInteger_nat
+  readGaussianInteger_neg readGaussianInteger_code read_code_fraction_model)
+open GaussianRationalHorner (represents)
 open Filter
-open scoped Fm Topology BigOperators
+open scoped BigOperators
 
-variable {k l : Nat}
+export StandardGaussian (read_qadd read_qmul read_qone)
+alias read_inst2 := StandardGaussian.readGaussian_inst2
+export StandardGaussianExponential (read_recode read_power read_scalarSum read_scalar_cutoff_error)
+export ComplexExponentialTaylor (tendsto_moving_taylor_exp)
 
-private theorem readInteger_add (x y : ZT k) (e : Fin k → Nat) :
-    readInteger (x+y) e = readInteger x e + readInteger y e := by
-  change (termValue (x.pos+y.pos) e : ℝ) - termValue (x.neg+y.neg) e = _
-  simp only [eval_add, Nat.cast_add, readInteger]
-  ring
-
-private theorem readInteger_neg (x : ZT k) (e : Fin k → Nat) :
-    readInteger (-x) e = -readInteger x e := by
-  change (termValue x.neg e : ℝ) - termValue x.pos e = _
-  unfold readInteger
-  ring
-
-private theorem readInteger_sub (x y : ZT k) (e : Fin k → Nat) :
-    readInteger (x-y) e = readInteger x e - readInteger y e := by
-  change readInteger (x + -y) e = _
-  rw [readInteger_add, readInteger_neg, sub_eq_add_neg]
-
-private noncomputable def readGaussianInteger (a : PTm k) (e : Fin k → Nat) : ℂ :=
-  ⟨readInteger (re a) e, readInteger (im a) e⟩
-
-private theorem readGaussianInteger_code (x y : ZT k) (e : Fin k → Nat) :
-    readGaussianInteger (code x y) e = ⟨readInteger x e, readInteger y e⟩ :=
-  Complex.ext (read_code x y e).1 (read_code x y e).2
-
-private theorem readGaussianInteger_mul (a b : PTm k) (e : Fin k → Nat) :
-    readGaussianInteger (ComplexLogarithmRemainder.mul a b) e =
-      readGaussianInteger a e * readGaussianInteger b e := by
-  rw [ComplexLogarithmRemainder.mul, readGaussianInteger_code, readInteger_sub, readInteger_add,
-    readInteger_mul, readInteger_mul, readInteger_mul, readInteger_mul]
-  rfl
-
-private theorem readGaussianInteger_add (a b : PTm k) (e : Fin k → Nat) :
-    readGaussianInteger (ComplexLogarithmRemainder.add a b) e =
-      readGaussianInteger a e + readGaussianInteger b e := by
-  rw [ComplexLogarithmRemainder.add, readGaussianInteger_code, readInteger_add, readInteger_add]
-  rfl
-
-private theorem readGaussianInteger_neg (a : PTm k) (e : Fin k → Nat) :
-    readGaussianInteger (ComplexLogarithmRemainder.neg a) e = -readGaussianInteger a e := by
-  rw [ComplexLogarithmRemainder.neg, readGaussianInteger_code, readInteger_neg, readInteger_neg]
-  rfl
-
-private theorem readGaussianInteger_scale (d a : PTm k) (e : Fin k → Nat) :
-    readGaussianInteger (ComplexLogarithmRemainder.scale d a) e =
-      Complex.ofReal (termValue d e : ℝ) * readGaussianInteger a e := by
-  rw [ComplexLogarithmRemainder.scale, readGaussianInteger_code, readInteger_mul, readInteger_mul,
-    readInteger_nat]
-  exact Complex.ext (by simp [readGaussianInteger, Complex.mul_re]) (by simp [readGaussianInteger, Complex.mul_im])
-
-private theorem read_code_fraction_model (q a D : PTm k) (e : Fin k → Nat)
-    (h : naturalTerms.Holds (represents q a D) e) (hD : 0 < termValue D e) :
-    readGaussian q e = readGaussianInteger a e / Complex.ofReal (termValue D e : ℝ) := by
-  rw [readGaussian_represented_model _ _ _ e h hD]
-  exact Complex.ext (by simp [readGaussianInteger]) (by simp [readGaussianInteger])
-
-private theorem read_code_fraction (q a D : PTm k) (e : Fin k → Nat)
-    (h : ([] : List (Fm PTm k)) ⊢[PRAAx] represents q a D)
-    (hD : ([] : List (Fm PTm k)) ⊢[PRAAx] le one D) :
-    readGaussian q e = readGaussianInteger a e / Complex.ofReal (termValue D e : ℝ) :=
-  read_code_fraction_model q a D e (naturalTerms_sound h e (by simp))
-    ((holds_le _ _ e).1 (naturalTerms_sound hD e (by simp)))
-
-private theorem read_raw (q : PTm k) (e : Fin k → Nat) :
-    readGaussian q e = readGaussianInteger (rawGaussian q) e / Complex.ofReal (termValue (rawDen q) e : ℝ) :=
-  read_code_fraction _ _ _ e (raw_represents q) (raw_den_positive q)
-
-theorem read_recode (q : PTm k) (e : Fin k → Nat) :
-    readGaussian (GaussianFastValueCut.recode q) e = readGaussian q e :=
-  (read_code_fraction _ _ _ e (GaussianFastValueCut.recode_represents q) (raw_den_positive q)).trans (read_raw q e).symm
-
-theorem read_qmul (q r : PTm k) (e : Fin k → Nat) :
-    readGaussian (qmul q r) e = readGaussian q e * readGaussian r e :=
-  StandardGaussian.read_qmul q r e
-
-theorem read_qadd (q r : PTm k) (e : Fin k → Nat) :
-    readGaussian (qadd q r) e = readGaussian q e + readGaussian r e :=
-  StandardGaussian.read_qadd q r e
-
-theorem read_inst2 (C : PTm 2) (x y : PTm k) (e : Fin k → Nat) :
-    readGaussian (inst2 C x y) e = readGaussian C ![termValue x e, termValue y e] := by
-  rw [inst2, readGaussian_subst]
-  congr 1
-  funext i
-  fin_cases i <;> rfl
-
-private noncomputable def readNat (x : Nat) : ℂ := readGaussian (var 0 : PTm 1) ![x]
-
-private theorem readGaussian_term (q : PTm k) (e : Fin k → Nat) :
-    readGaussian q e = readNat (termValue q e) := by
-  have h := readGaussian_subst (var 0 : PTm 1) ![q] e
-  rw [Syn.subst_var, Matrix.cons_val_zero] at h
-  rw [h, readNat]
-  congr 1
-  funext i
-  fin_cases i
-  rfl
-
-private theorem read_inverseFactorial (j : PTm k) (e : Fin k → Nat) :
-    readGaussian (inverseFactorial j) e = (1 : ℂ) / ((termValue j e).factorial : ℂ) := by
-  rw [inverseFactorial, ComplexLogarithmRemainder.oneCode,
-    read_ofGaussian _ _ _ e (GaussianRationalPolynomialExponential.factorial_positive _),
-    readInteger_nat, readInteger_nat, eval_factF, eval_zero, Nat.cast_zero, _root_.zero_div]
-  apply Complex.ext <;> simp [one]
-
-theorem read_qone (e : Fin k → Nat) :
-    readGaussian (GaussianRationalSyntheticDivision.qone : PTm k) e = 1 :=
-  StandardGaussian.read_qone e
-
-private theorem read_reciprocalOne (e : Fin k → Nat) : readGaussian (qone : PTm k) e = 1 := by
-  rw [qone, ComplexLogarithmRemainder.oneCode, read_ofGaussian _ _ _ e (le_refl _),
-    readInteger_nat, readInteger_nat, eval_zero, Nat.cast_zero, _root_.zero_div]
-  apply Complex.ext <;> simp [one]
-
-private theorem read_power_body (j q : Nat) :
-    readGaussian (power (var 1 : PTm 2) (var 0)) ![j,q] = readNat q ^ j := by
-  induction j with
-  | zero =>
-    have h := read_inst2 (power (var 1 : PTm 2) (var 0)) zero (var 1) (![0,q] : Fin 2 → Nat)
-    simp only [inst2, GaussianRationalReciprocal.subst_power, Syn.subst_var, Matrix.cons_val_zero,
-      Matrix.cons_val_one, eval_var, eval_zero] at h
-    rw [← h, readGaussian_congr _ (GaussianRationalReciprocal.power_zero _), read_reciprocalOne, pow_zero]
-  | succ j ih =>
-    have h := read_inst2 (power (var 1 : PTm 2) (var 0)) (succ (var 0)) (var 1) ![j,q]
-    simp only [inst2, GaussianRationalReciprocal.subst_power, Syn.subst_var, Matrix.cons_val_zero,
-      Matrix.cons_val_one, eval_var, eval_succ] at h
-    rw [← h, readGaussian_congr _ (GaussianRationalReciprocal.power_succ _ _), read_qmul, ih,
-      readGaussian_term (var 1) ![j,q], eval_var, Matrix.cons_val_one, Matrix.cons_val_zero, pow_succ]
-
-theorem read_power (q j : PTm k) (e : Fin k → Nat) :
-    readGaussian (power q j) e = readGaussian q e ^ termValue j e := by
-  have h := read_inst2 (power (var 1 : PTm 2) (var 0)) j q e
-  simp only [inst2, GaussianRationalReciprocal.subst_power, Syn.subst_var, Matrix.cons_val_zero,
-    Matrix.cons_val_one] at h
-  rw [h, read_power_body, readGaussian_term q e]
-
-private theorem read_scalarSum_body (j q : Nat) :
-    readGaussian (scalarSum (var 1 : PTm 2) (var 0)) ![j,q] =
-      ∑ i ∈ Finset.range (j+1), readNat q ^ i / (i.factorial : ℂ) := by
-  induction j with
-  | zero =>
-    have h := read_inst2 (scalarSum (var 1 : PTm 2) (var 0)) zero (var 1) (![0,q] : Fin 2 → Nat)
-    simp only [inst2, GaussianRationalPolynomialExponential.subst_scalarSum, Syn.subst_var, Matrix.cons_val_zero,
-      Matrix.cons_val_one, eval_var, eval_zero] at h
-    rw [← h, readGaussian_congr _ (GaussianRationalPolynomialExponential.scalar_sum_zero _), read_qone]
-    simp
-  | succ j ih =>
-    have h := read_inst2 (scalarSum (var 1 : PTm 2) (var 0)) (succ (var 0)) (var 1) ![j,q]
-    simp only [inst2, GaussianRationalPolynomialExponential.subst_scalarSum, Syn.subst_var, Matrix.cons_val_zero,
-      Matrix.cons_val_one, eval_var, eval_succ] at h
-    rw [← h, readGaussian_congr _ (GaussianRationalPolynomialExponential.scalar_sum_succ _ _), read_qadd, ih,
-      read_qmul, read_inverseFactorial, read_power, readGaussian_term (var 1) ![j,q],
-      eval_succ, eval_var, eval_var, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_zero]
-    rw [Finset.sum_range_succ (fun i => readNat q ^ i / (i.factorial : ℂ)) (j+1)]
-    congr 1
-    rw [one_div, div_eq_mul_inv, _root_.mul_comm]
-
-/-- The original finite Gaussian exponential evaluates to the corresponding complex Taylor sum. -/
-theorem read_scalarSum (q j : PTm k) (e : Fin k → Nat) :
-    readGaussian (scalarSum q j) e = ∑ i ∈ Finset.range (termValue j e + 1),
-      readGaussian q e ^ i / (i.factorial : ℂ) := by
-  have h := read_inst2 (scalarSum (var 1 : PTm 2) (var 0)) j q e
-  simp only [inst2, GaussianRationalPolynomialExponential.subst_scalarSum, Syn.subst_var, Matrix.cons_val_zero,
-    Matrix.cons_val_one] at h
-  rw [h, read_scalarSum_body, readGaussian_term q e]
-
-/-- The literal Gaussian rational exponential cutoff reaches its specified
-precision at every valuation where the argument norm is bounded by `B`. -/
-theorem read_scalar_cutoff_error (z B p : PTm k) (e : Fin k → Nat)
-    (hz : ‖readGaussian z e‖ ≤ termValue B e) :
-    ‖Complex.exp (readGaussian z e) -
-      readGaussian (scalarSum z (GaussianRationalExponentialTail.lastIndex B p)) e‖ ≤
-        (1/2 : ℝ)^(termValue p e+3) := by
-  rw [read_scalarSum, ← eval_succ,
-    StandardArithmetic.eval_eq e (GaussianRationalExponentialTail.last_successor B p)]
-  have hcut : termValue (GaussianRationalExponentialTail.cutoff B p) e =
-      2*termValue B e+2*(termValue B e)^2+termValue p e+4 := by
-    simp only [GaussianRationalExponentialTail.cutoff, ExponentialTail.Nt, eval_add, eval_mul, eval_succ]
-    ring
-  rw [hcut]
-  exact ComplexExponentialTaylor.norm_exp_sub_taylor_cutoff_le _ _ hz
-
-/-- Moving Taylor cutoffs converge to the exponential of the limiting argument. -/
-theorem tendsto_moving_taylor_exp {x : Nat → ℂ} {z : ℂ} {K : Nat → Nat}
-    (hx : Tendsto x atTop (nhds z)) (hK : Tendsto K atTop atTop) :
-    Tendsto (fun p => ∑ i ∈ Finset.range (K p), x p ^ i / (i.factorial : ℂ)) atTop (nhds (Complex.exp z)) := by
-  let R := ‖z‖ + 1
-  let B := Metric.closedBall (0 : ℂ) R
-  have hterm (i : Nat) (w : ℂ) (hw : w ∈ B) :
-      ‖w ^ i / (i.factorial : ℂ)‖ ≤ R ^ i / (i.factorial : ℝ) := by
-    have hwR : ‖w‖ ≤ R := by simpa only [B, Metric.mem_closedBall, dist_zero_right] using hw
-    rw [norm_div, norm_pow, Complex.norm_natCast]
-    exact div_le_div_of_nonneg_right (pow_le_pow_left₀ (norm_nonneg _) hwR _) (by positivity)
-  have hunif := tendstoUniformlyOn_tsum_nat (Real.summable_pow_div_factorial R) hterm
-  rw [← NormedSpace.exp_eq_tsum_div, ← Complex.exp_eq_exp_ℂ] at hunif
-  have hmoving : TendstoUniformlyOn
-      (fun p w => ∑ i ∈ Finset.range (K p), w ^ i / (i.factorial : ℂ)) Complex.exp atTop B :=
-    fun U hU => hK.eventually (hunif U hU)
-  have hzB : B ∈ nhds z := by
-    have hz : z ∈ Metric.ball 0 R := by
-      simp only [Metric.mem_ball, dist_zero_right, R]
-      linarith
-    exact mem_of_superset (Metric.isOpen_ball.mem_nhds hz) Metric.ball_subset_closedBall
-  have hwithin : Tendsto x atTop (nhdsWithin z B) := by
-    rw [nhdsWithin, tendsto_inf]
-    exact ⟨hx, tendsto_principal.mpr (hx.eventually hzB)⟩
-  exact hmoving.tendsto_comp Complex.continuous_exp.continuousAt.continuousWithinAt hwithin
+variable {k : Nat}
 
 /-- The exact Gaussian value of the phase's signed rational constant. -/
 noncomputable def phaseCoefficient (tpos tneg den : Nat) : ℂ :=
@@ -278,10 +67,8 @@ private theorem logQueryPrecision_ge (p N tpos tneg den : PTm k) (e : Fin k → 
 
 private theorem sampleCutoff_ge (p N tpos tneg den : PTm k) (e : Fin k → Nat) :
     termValue p e ≤ termValue (sampleCutoff p N tpos tneg den) e := by
-  rw [sampleCutoff, GaussianRadiusExponentialName.index,
-    StandardArithmetic.eval_eq e (GaussianRationalExponentialTail.last_successor _ _),
-    GaussianRationalExponentialTail.cutoff, ExponentialTail.Nt]
-  simp only [eval_add, eval_succ]
+  rw [sampleCutoff, GaussianRadiusExponentialName.index, StandardGaussianExponential.eval_lastIndex_succ,
+    eval_add p (num 4)]
   omega
 
 /-- The standard Gaussian values of the literal phase sampler. -/
@@ -307,7 +94,8 @@ theorem standardSample_tendsto_exp (N tpos tneg den : Nat) (hN : 0 < N) (hden : 
   let L (p : Nat) := readGaussian (ComplexPhase.logSample (logQueryPrecision P X A B D) X) (e p)
   have hL : Tendsto L atTop (nhds (Complex.ofReal (Real.log N))) := by
     refine ((HarmonicLogReading.logSample_tendsto_log N hN).comp hl).congr (fun p => ?_)
-    have h := read_inst2 (ComplexPhase.logSample (var 0 : PTm 2) (var 1)) (logQueryPrecision P X A B D) X (e p)
+    have h := readGaussian_inst2 (ComplexPhase.logSample (var 0 : PTm 2) (var 1))
+      (logQueryPrecision P X A B D) X (e p)
     simpa only [inst2, ComplexPhase.subst_logSample, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one,
       Function.comp_apply, eval_var, P, X, e, l, L] using h.symm
   rw [_root_.mul_comm (phaseCoefficient tpos tneg den)]

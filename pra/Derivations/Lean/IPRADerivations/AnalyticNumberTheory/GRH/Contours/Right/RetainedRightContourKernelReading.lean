@@ -12,7 +12,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA
   (termValue naturalTerms naturalTerms_sound)
-open StandardGaussian (readGaussian readGaussian_represented_model readInteger readInteger_nat read_code)
+open StandardGaussian (readGaussian_of_derivation readGaussian readGaussian_represented_model readInteger readInteger_nat read_code)
 open StandardGaussianFiniteFolds (read_eq_of_value_eq eval_numeral)
 open StandardArithmetic (holds_le eval_add eval_mul eval_two eval_pw eval_zero)
 open ComplexPhaseReading (read_qadd read_qmul read_qone)
@@ -83,11 +83,6 @@ private theorem read_contour_step (S : PTm n) (e : Fin n → ℕ) (hS : 0 < term
   rw [contourStep,ComplexPhase.numerator,read_positive_code _ _ _ _ hS,readInteger_nat,eval_zero]
   apply Complex.ext <;> simp [StandardGaussian.readInteger]
 
-private theorem read_object_eq {Γ : List (Fm PTm n)} (u v : PTm n) (e : Fin n → ℕ)
-    (valid : ∀ φ ∈ Γ, naturalTerms.Holds φ e)
-    (hd : Γ ⊢[PRAAx] u ≐ v) : readGaussian u e = readGaussian v e :=
-  read_eq_of_value_eq e (@naturalTerms_sound n Γ (u ≐ v) hd e valid)
-
 /-- Read the original centered query using its checked translation to the
 physical right-side point. -/
 theorem read_centered_right_point (J S H j : PTm n) (e : Fin n → ℕ)
@@ -110,7 +105,7 @@ private theorem read_object_inverse {Γ : List (Fm PTm n)} (a b : PTm n) (e : Fi
     calc
       _ = readGaussian (GaussianRationalHorner.qmul a b) e := (read_qmul a b e).symm
       _ = readGaussian GaussianRationalSyntheticDivision.qone e :=
-        read_object_eq (GaussianRationalHorner.qmul a b) GaussianRationalSyntheticDivision.qone e valid hd
+        readGaussian_of_derivation (GaussianRationalHorner.qmul a b) GaussianRationalSyntheticDivision.qone e valid hd
       _ = _ := read_qone e
   have nz : readGaussian a e ≠ 0 := by
     intro hz

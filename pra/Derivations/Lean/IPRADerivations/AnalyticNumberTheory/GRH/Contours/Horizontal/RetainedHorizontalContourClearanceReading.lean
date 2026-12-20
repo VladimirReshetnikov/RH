@@ -14,7 +14,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue natural
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length entry_congr)
 open StandardArithmetic (holds_le holds_lt eval_add eval_mul eval_shift eval_monus eval_succ eval_eq_single eval_zero)
-open StandardGaussian (readGaussian readGaussian_represented readInteger readGaussian_subst)
+open StandardGaussian (readGaussian_of_derivation readGaussian readGaussian_represented readInteger readGaussian_subst)
 open StandardGaussianFiniteFolds (eval_numeral read_eq_of_value_eq)
 open GaussianRationalL1 (rawGaussian rawDen raw_represents raw_den_positive)
 open ComplexLogarithmRemainder (im)
@@ -141,11 +141,6 @@ open RetainedTaylorRightEdgeSplitMargin (buffer)
 
 variable {Γ : List (Fm PTm n)}
 
-private theorem read_context_eq (a b : PTm n) (e : Fin n → ℕ)
-    (valid : ∀ φ ∈ Γ, naturalTerms.Holds φ e) (h : Γ ⊢[PRAAx] a ≐ b) :
-    readGaussian a e = readGaussian b e :=
-  read_eq_of_value_eq e (@naturalTerms_sound n Γ (a ≐ b) h e valid)
-
 /-- A true literal height guard is sufficient for standard-model equality
 of the actual horizontal quotient and root folds. -/
 theorem read_horizontal_fold_of_true_guard (p y h q ordinal J k S L tpos tneg A B : PTm n)
@@ -170,7 +165,7 @@ theorem read_horizontal_fold_of_true_guard (p y h q ordinal J k S L tpos tneg A 
     rcases List.mem_cons.1 hφ with rfl | hm
     · exact hg
     · exact valid _ hm
-  exact read_context_eq a b e val
+  exact readGaussian_of_derivation a b e val
     (horizontal_fold_of_clearance p y h q ordinal J k S L tpos tneg A B hS.wk hA.wk hB.wk hs.wk Prf.hyp0)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedHorizontalContourClearanceReading

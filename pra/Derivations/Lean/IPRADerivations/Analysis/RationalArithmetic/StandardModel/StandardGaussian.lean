@@ -61,15 +61,49 @@ noncomputable def readRational (q : PTm k) (e : Fin k → Nat) : ℝ :=
 noncomputable def readGaussian (q : PTm k) (e : Fin k → Nat) : ℂ :=
   ⟨readRational (fstT q) e, readRational (sndT q) e⟩
 
+theorem readRational_subst (q : PTm k) (σ : Fin k → PTm l) (e : Fin l → Nat) :
+    readRational (Syn.subst σ q) e = readRational q (fun i => termValue (σ i) e) := by
+  simp only [readRational, readInteger, numeratorOf, denominatorOf, ← subst_fstT, ← subst_sndT,
+    ← PTm.subst_succ, term_subst]
+
+theorem readGaussian_subst (q : PTm k) (σ : Fin k → PTm l) (e : Fin l → Nat) :
+    readGaussian (Syn.subst σ q) e = readGaussian q (fun i => termValue (σ i) e) := by
+  simp only [readGaussian, ← subst_fstT, ← subst_sndT, readRational_subst]
+
+theorem readRational_of_value_eq (e : Fin k → Nat) {u v : PTm k} (h : termValue u e = termValue v e) :
+    readRational u e = readRational v e := by
+  have read (x : PTm k) : readRational x e = readRational (Syn.var 0 : PTm 1) (fun _ => termValue x e) := by
+    simpa only [Syn.subst_var] using readRational_subst (Syn.var 0 : PTm 1) (fun _ => x) e
+  rw [read u, read v, h]
+
+/-- Decode a natural number as a Gaussian rational code. -/
+noncomputable def decodeGaussian (x : Nat) : ℂ := readGaussian (Syn.var 0 : PTm 1) (fun _ => x)
+
+theorem readGaussian_term (q : PTm k) (e : Fin k → Nat) :
+    readGaussian q e = decodeGaussian (termValue q e) := by
+  simpa only [decodeGaussian, Syn.subst_var] using readGaussian_subst (Syn.var 0 : PTm 1) (fun _ => q) e
+
+theorem readGaussian_of_value_eq (e : Fin k → Nat) {u v : PTm k} (h : termValue u e = termValue v e) :
+    readGaussian u e = readGaussian v e := by
+  rw [readGaussian_term u, readGaussian_term v, h]
+
+theorem readGaussian_inst2 (C : PTm 2) (x y : PTm k) (e : Fin k → Nat) :
+    readGaussian (inst2 C x y) e = readGaussian C ![termValue x e, termValue y e] := by
+  rw [readGaussian_term, eval_inst2, readGaussian_term]
+
+/-- A derivation in a context true at this valuation preserves the Gaussian value. -/
+theorem readGaussian_of_derivation {Γ : List (Fm PTm k)} (u v : PTm k) (e : Fin k → Nat)
+    (valid : ∀ φ ∈ Γ, naturalTerms.Holds φ e) (h : Γ ⊢[PRAAx] u ≐ v) :
+    readGaussian u e = readGaussian v e :=
+  readGaussian_of_value_eq e (naturalTerms_sound h e valid)
+
 theorem readRational_congr {q r : PTm k} (e : Fin k → Nat)
-    (h : ([] : List (Fm PTm k)) ⊢[PRAAx] q ≐ r) : readRational q e = readRational r e := by
-  simp only [readRational, readInteger, numeratorOf, denominatorOf]
-  rw [StandardArithmetic.eval_eq e (congrFst (congrFst h)), StandardArithmetic.eval_eq e (congrSnd (congrFst h)),
-    StandardArithmetic.eval_eq e (congrSucc (congrSnd h))]
+    (h : ([] : List (Fm PTm k)) ⊢[PRAAx] q ≐ r) : readRational q e = readRational r e :=
+  readRational_of_value_eq e (StandardArithmetic.eval_eq e h)
 
 theorem readGaussian_congr {q r : PTm k} (e : Fin k → Nat)
     (h : ([] : List (Fm PTm k)) ⊢[PRAAx] q ≐ r) : readGaussian q e = readGaussian r e :=
-  Complex.ext (readRational_congr e (congrFst h)) (readRational_congr e (congrSnd h))
+  readGaussian_of_value_eq e (StandardArithmetic.eval_eq e h)
 
 theorem read_represented_model (q : PTm k) (u : ZT k) (D : PTm k) (e : Fin k → Nat)
     (h : naturalTerms.Holds (RationalArithmetic.represents q u D) e)
@@ -126,32 +160,28 @@ theorem readGaussian_represented (q a d : PTm k) (e : Fin k → Nat)
       readInteger (im a) e / (termValue d e : ℝ)⟩ :=
   readGaussian_represented_model q a d e (naturalTerms_sound h e (by simp)) hd
 
-theorem readGaussian_subst (q : PTm k) (σ : Fin k → PTm l) (e : Fin l → Nat) :
-    readGaussian (Syn.subst σ q) e = readGaussian q (fun i => termValue (σ i) e) := by
-  simp only [readGaussian, readRational, readInteger, numeratorOf, denominatorOf,
-    ← subst_fstT, ← subst_sndT, ← PTm.subst_succ, term_subst]
-
-private theorem readInteger_add (x y : ZT k) (e : Fin k → Nat) :
+theorem readInteger_add (x y : ZT k) (e : Fin k → Nat) :
     readInteger (x+y) e = readInteger x e + readInteger y e := by
   change (termValue (x.pos+y.pos) e : ℝ) - termValue (x.neg+y.neg) e = _
   simp only [eval_add, Nat.cast_add, readInteger]
   ring
 
-private theorem readInteger_neg (x : ZT k) (e : Fin k → Nat) :
+theorem readInteger_neg (x : ZT k) (e : Fin k → Nat) :
     readInteger (-x) e = -readInteger x e := by
   change (termValue x.neg e : ℝ) - termValue x.pos e = _
   unfold readInteger
   ring
 
-private theorem readInteger_sub (x y : ZT k) (e : Fin k → Nat) :
+theorem readInteger_sub (x y : ZT k) (e : Fin k → Nat) :
     readInteger (x-y) e = readInteger x e - readInteger y e := by
   change readInteger (x + -y) e = _
   rw [readInteger_add, readInteger_neg, sub_eq_add_neg]
 
-private noncomputable def readGaussianInteger (a : PTm k) (e : Fin k → Nat) : ℂ :=
-  ⟨readInteger (re a) e, readInteger (im a) e⟩
+/-- Read a Gaussian integer numerator as a complex number. -/
+noncomputable def readGaussianInteger (z : PTm k) (e : Fin k → Nat) : ℂ :=
+  ⟨readInteger (re z) e, readInteger (im z) e⟩
 
-private theorem readGaussianInteger_code (x y : ZT k) (e : Fin k → Nat) :
+theorem readGaussianInteger_code (x y : ZT k) (e : Fin k → Nat) :
     readGaussianInteger (code x y) e = ⟨readInteger x e, readInteger y e⟩ :=
   Complex.ext (read_code x y e).1 (read_code x y e).2
 
@@ -168,6 +198,11 @@ private theorem readGaussianInteger_add (a b : PTm k) (e : Fin k → Nat) :
   rw [ComplexLogarithmRemainder.add, readGaussianInteger_code, readInteger_add, readInteger_add]
   rfl
 
+theorem readGaussianInteger_neg (a : PTm k) (e : Fin k → Nat) :
+    readGaussianInteger (ComplexLogarithmRemainder.neg a) e = -readGaussianInteger a e := by
+  rw [ComplexLogarithmRemainder.neg, readGaussianInteger_code, readInteger_neg, readInteger_neg]
+  rfl
+
 private theorem readGaussianInteger_scale (d a : PTm k) (e : Fin k → Nat) :
     readGaussianInteger (ComplexLogarithmRemainder.scale d a) e =
       Complex.ofReal (termValue d e : ℝ) * readGaussianInteger a e := by
@@ -175,23 +210,30 @@ private theorem readGaussianInteger_scale (d a : PTm k) (e : Fin k → Nat) :
     readInteger_nat]
   exact Complex.ext (by simp [readGaussianInteger, Complex.mul_re]) (by simp [readGaussianInteger, Complex.mul_im])
 
-private theorem read_code_fraction_model (q a D : PTm k) (e : Fin k → Nat)
+theorem read_code_fraction_model (q a D : PTm k) (e : Fin k → Nat)
     (h : naturalTerms.Holds (GaussianRationalHorner.represents q a D) e) (hD : 0 < termValue D e) :
     readGaussian q e = readGaussianInteger a e / Complex.ofReal (termValue D e : ℝ) := by
   rw [readGaussian_represented_model _ _ _ e h hD]
   exact Complex.ext (by simp [readGaussianInteger]) (by simp [readGaussianInteger])
 
-private theorem read_code_fraction (q a D : PTm k) (e : Fin k → Nat)
+theorem read_code_fraction (q a D : PTm k) (e : Fin k → Nat)
     (h : ([] : List (Fm PTm k)) ⊢[PRAAx] GaussianRationalHorner.represents q a D)
     (hD : ([] : List (Fm PTm k)) ⊢[PRAAx] le one D) :
     readGaussian q e = readGaussianInteger a e / Complex.ofReal (termValue D e : ℝ) :=
   read_code_fraction_model q a D e (naturalTerms_sound h e (by simp))
     ((holds_le _ _ e).1 (naturalTerms_sound hD e (by simp)))
 
-private theorem read_raw (q : PTm k) (e : Fin k → Nat) :
+theorem read_raw (q : PTm k) (e : Fin k → Nat) :
     readGaussian q e = readGaussianInteger (GaussianRationalL1.rawGaussian q) e /
       Complex.ofReal (termValue (GaussianRationalL1.rawDen q) e : ℝ) :=
   read_code_fraction _ _ _ e (GaussianRationalL1.raw_represents q) (GaussianRationalL1.raw_den_positive q)
+
+theorem read_qnegative (q : PTm k) (e : Fin k → Nat) :
+    readGaussian (GaussianRationalMetric.qnegative q) e = -readGaussian q e := by
+  have neg := GaussianRationalMetric.qnegative_represents q _ _
+    (GaussianRationalL1.raw_represents (Γ := []) q)
+  rw [read_code_fraction _ _ _ e neg (GaussianRationalL1.raw_den_positive q),
+    readGaussianInteger_neg, neg_div, read_raw q e]
 
 theorem read_qmul (q r : PTm k) (e : Fin k → Nat) :
     readGaussian (GaussianRationalHorner.qmul q r) e = readGaussian q e * readGaussian r e := by
