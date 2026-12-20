@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.BoundedInduction
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameClassTransport
 
 /-! # Bounded formulas for level maps between integral lattices -/
@@ -9,54 +10,30 @@ set_option maxRecDepth 12000
 namespace LeanProofs.IPRA.Analysis.RationalSplitColumn
 
 open_ipra
-open GaussianRationalSyntheticBounds (natCode subst_natCode)
-open RationalBlockTriangular (matAdd subst_matAdd zeroMat subst_zeroMat)
-open RationalLocalInversion (scaleMat subst_scaleMat)
-open RationalMatrixAlgebra
-open RationalMatrixTraceAndProjectors (metricGram subst_metricGram)
-
-variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula bit bounded_reflection)
-open RationalOrthogonalBasis (matEqB rationalEqB)
-open RationalDeterminantPrimeIntegral (integerMatrix subst_integerMatrix)
+open GaussianRationalSyntheticBounds (natCode)
+open RationalBlockTriangular (matAdd)
+open RationalLocalInversion (scaleMat)
+open RationalMatrixAlgebra (identityMat)
+open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm)
+open RationalOrthogonalBasis (matEqB)
+open RationalDeterminantPrimeIntegral (integerMatrix)
 open RationalIntegralBlocks (inversePair)
-open RationalScalarDeterminantGaussianEmbedding (determinant)
-open RationalGaussianEmbedding (scalarOne)
-open RationalBlockTriangular (matNeg)
+
+variable {n : ℕ}
 
 namespace OrbitMap
 
-open GaussianPolynomialDeterminantTerms (cell)
-open RationalSupMetric (denominatorOf)
-
-def integerB (A m : PTm n) : BFm n :=
-  .all m (.all (Syn.shift m)
-    (.eq (denominatorOf (cell (Syn.shift (Syn.shift A)) (var 1) (var 0))) one))
-
-def respectsB (K L X q h : PTm n) : BFm n :=
-  matEqB (matMul X L q q (q*h)) (extend K X q q q h) q (q*h)
+ipra_bounded integerMatrix (A m) as integerB formula_integerB
+ipra_bounded respects (K L X q h) as respectsB formula_respectsB
+  using [RationalOrthogonalBasis.formula_matEqB]
 
 def congruentB (U A M q : PTm n) : BFm n :=
   matEqB U (matAdd (identityMat q) (scaleMat (natCode M) A q q) q q) q q
 
-def levelB (G H B A M q : PTm n) : BFm n :=
-  .and (integerB A q) (.and (congruentB B A M q) (matEqB (metricGram G B q q) H q q))
-
-def inverseB (B L b : PTm n) : BFm n :=
-  .and (integerB B b) (.and (integerB L b) (matEqB (matMul B L b b b) (identityMat b) b b))
-
-theorem formula_integerB (A m : PTm n) :
-    formula (integerB A m) = integerMatrix A m := rfl
-
-theorem formula_respectsB (K L X q h : PTm n) :
-    formula (respectsB K L X q h) = respects K L X q h := rfl
-
-theorem formula_levelB (G H B A M q : PTm n) :
-    formula (levelB G H B A M q) = atLevel G H B A M q := rfl
-
-theorem formula_inverseB (B L b : PTm n) :
-    formula (inverseB B L b) = inversePair B L b := rfl
+ipra_bounded atLevel (G H B A M q) as levelB formula_levelB
+  using [formula_integerB, RationalOrthogonalBasis.formula_matEqB]
+ipra_bounded inversePair (B L b) as inverseB formula_inverseB
+  using [formula_integerB, RationalOrthogonalBasis.formula_matEqB]
 
 #print axioms formula_integerB
 #print axioms formula_levelB

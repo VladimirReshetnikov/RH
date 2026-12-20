@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.BoundedInduction
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalLatticeSourceInverse
 import IPRADerivations.Foundations.BoundedRetention
 
@@ -10,37 +11,11 @@ set_option maxRecDepth 10000
 namespace LeanProofs.IPRA.Analysis.RationalLatticeBox
 
 open_ipra
-open RationalMatrixAlgebra
-open RationalIntegralBlocks (integerRect integer_mul integer_identity)
-open RationalDeterminantPrimeIntegral (integerMatrix)
-open RationalMatrixTraceAndProjectors (metricGram)
+open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm bit bit_subst bit_nonzero_iff)
 
-variable {n : ℕ} {Γ : List (Fm PTm n)} {M q t k i j X : PTm n}
+variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-variable {Y Z a b c d G H U V J T h : PTm n}
-
-open RationalMatrixTraceAndProjectors (subst_metricGram)
-open RationalIntegralBlocks (subst_integerRect)
-open RationalDeterminantPrimeIntegral (subst_integerMatrix)
-variable {A B : PTm n}
-
-open RationalSplitColumn (extend extend_integer extend_compose extend_product subst_extend
-  respects respects_identity)
-
-open RationalSplitColumn (CosetTable)
-variable {K L : PTm n}
-
-open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm bit formula bit_subst bit_nonzero_iff)
-
-def stabilizesB (G J Z X M q t h : PTm n) : BFm n :=
-  .and (twoSidedB X (inverseCandidate X M q) M q)
-    (.and (.eq (rectKey (matMul X Z q q t) q t M) (rectKey Z q t M))
-      (.and (.eq (rectKey (metricGram G X q q) q q M) (rectKey G q q M))
-        (.eq (rectKey (matMul X J q q (q*h)) q (q*h) M)
-          (rectKey (extend J X q q q h) q (q*h) M))))
-
-theorem formula_stabilizesB (G J Z X M q t h : PTm n) :
-    formula (stabilizesB G J Z X M q t h) = stabilizes G J Z X M q t h := rfl
+ipra_bounded stabilizes (G J Z X M q t h) as stabilizesB formula_stabilizesB
 
 private def test : BFm 8 :=
   stabilizesB (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (var 7)
