@@ -24,8 +24,6 @@ open RationalGreedySubspaceSelection (matSum matSum_zero matSum_succ subst_matSu
 open RationalMatrixAlgebra (matEq_trans matMul_congr_right)
 open RationalMatrixTraceAndProjectors (matTrace_congr_matEq matTrace_zero)
 open RationalSymmetricFactorization (symmetric positivePivots subst_symmetric subst_positivePivots)
-open private natCode_zero_eq_scalarZero from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalGreedySubspaceSelection
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {F W : PTm 2} {G H m N x y D R i : PTm n}
 
@@ -48,7 +46,7 @@ theorem empty_norm (G H m x : PTm n) (F : PTm 2) :
     Γ ⊢[PRAAx] hsNormSq G H (matSum F zero x m) m m ≐ natCode zero :=
   (matTrace_congr_matEq (matEq_trans
     (matMul_congr_right (rectMetricAdjoint G H (matSum F zero x m) m m) m m m (matSum_zero F x m))
-    (matMul_zero_right _ _ _ _))).eqTrans ((matTrace_zero _).eqTrans natCode_zero_eq_scalarZero.eqSymm)
+    (matMul_zero_right _ _ _ _))).eqTrans (matTrace_zero _)
 
 theorem weighted_sum
     (gs : Γ ⊢[PRAAx] symmetric G m) (gp : Γ ⊢[PRAAx] positivePivots G m)

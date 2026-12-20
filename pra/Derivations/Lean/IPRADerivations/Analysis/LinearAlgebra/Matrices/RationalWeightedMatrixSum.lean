@@ -10,6 +10,7 @@ set_option maxRecDepth 6800
 namespace LeanProofs.IPRA.Analysis.RationalMatrixAverages
 
 open_ipra
+open RationalGaussianRealPart (rational_sum_zero)
 
 open RationalMatrixAlgebra
 open RationalBlockTriangular (matAdd_congr_matEq matMul_zero_left matMul_zero_right)
@@ -61,9 +62,6 @@ theorem trace_at (c F : PTm 2) (w x m i : PTm n) :
 
 open RationalFiniteSum (subst_sum)
 open RationalAlgebra (add_congr)
-open private scalarZero_eq_integerCode_zero from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalGreedySubspaceSelection
-
 def weightedTrace (c F : PTm 2) (N w x m : PTm n) :=
   RationalFiniteSum.sum (traceBody c F) N (data w x m)
 
@@ -74,8 +72,7 @@ theorem weighted_trace (c F : PTm 2) (N w x m : PTm n) :
   unfold weighted weightedTrace
   ipra_induct N using [subst_matTrace,subst_matSum,subst_sum,subst_data]
   · refine (matTrace_congr_matEq (matSum_zero _ _ _)).eqTrans ?_
-    exact ((matTrace_zero _).eqTrans scalarZero_eq_integerCode_zero).eqTrans
-      (RationalFiniteSum.sum_zero _ _).eqSymm
+    exact (matTrace_zero _).eqTrans (rational_sum_zero _ _).eqSymm
   · ipra_step [ih] using [subst_matTrace,subst_matSum,subst_sum,subst_data]
     refine (matTrace_congr_matEq (matSum_succ _ _ _ _)).eqTrans ?_
     refine (matTrace_add _ _ _).eqTrans ?_

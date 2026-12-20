@@ -29,8 +29,6 @@ open RationalDivision (multiply_zero_left multiply_zero_right multiply_one_left 
 open RationalGaussianEmbedding (scalarZero)
 open GaussianRationalSyntheticBounds (natCode_congr subst_natCode)
 open RationalNaturalProducts (multiply_split_nat multiply_interchange)
-open private sum_zero_eq_scalarZero from
-  IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPositiveDefiniteInverse
 open RationalSumLinearity (scaledBody)
 open RationalDivision (reciprocal positive_nonzero multiply_reciprocal_left subst_reciprocal
   rationalEq_trans rationalEq_symm)

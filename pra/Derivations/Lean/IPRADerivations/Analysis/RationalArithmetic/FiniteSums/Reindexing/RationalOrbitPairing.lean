@@ -10,6 +10,7 @@ set_option maxRecDepth 6700
 namespace LeanProofs.IPRA.Analysis.RationalSignedPairing
 
 open_ipra
+open RationalGaussianRealPart (rational_sum_zero)
 open RationalFiniteSum (term sum termwiseEq sum_ext subst_term subst_sum)
 open RationalArgmin (rationalEq rationalLE subst_rationalEq rationalLE_congr)
 open RationalArithmetic (multiply subst_multiply)
@@ -30,9 +31,6 @@ open RationalDivision (multiply_zero_left multiply_zero_right multiply_one_left 
 open RationalGaussianEmbedding (scalarZero)
 open GaussianRationalSyntheticBounds (natCode_congr subst_natCode)
 open RationalNaturalProducts (multiply_split_nat multiply_interchange)
-open private sum_zero_eq_scalarZero from
-  IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPositiveDefiniteInverse
-
 
 def orbitTerm (p f : PTm 2) : PTm 2 :=
   let i := fstT (var 1)
@@ -95,7 +93,7 @@ theorem dot_zero (c p f : PTm 2) (N x y z : PTm n) :
   ipra_enter [hi] using [subst_rationalEq,subst_term,subst_pairT,subst_args,subst_natCode]
   apply rationalEq_of_eq
   refine (dot_at _ _ _ _ _).eqTrans ?_
-  refine (multiply_congr (.eqRefl _) ((total_at _ _ _ _ _ _).eqTrans (sum_zero_eq_scalarZero _ _))).eqTrans ?_
+  refine (multiply_congr (.eqRefl _) ((total_at _ _ _ _ _ _).eqTrans (rational_sum_zero _ _))).eqTrans ?_
   exact (multiply_zero_right _).eqTrans ((multiply_zero_left _).eqSymm.eqTrans
     (scaled_term _ _ _ _).eqSymm)
 

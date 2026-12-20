@@ -11,6 +11,7 @@ set_option maxRecDepth 6800
 namespace LeanProofs.IPRA.Analysis.RationalMatrixAverages
 
 open_ipra
+open RationalGaussianRealPart (rational_sum_zero)
 open GaussianRationalSyntheticBounds (natCode add_monotone)
 open RationalArgmin (rationalLE subst_rationalLE rationalLE_congr reflexive)
 open RationalArithmetic (add multiply multiply_monotone)
@@ -23,8 +24,6 @@ open RationalBlockTriangular (matMul_zero_right)
 open RationalLocalExceptional (matMul_add_right)
 open RationalLocalInversion (scaleMat_mul_left)
 open RationalOrthogonalBasis (positive_nonneg)
-open private scalarZero_eq_integerCode_zero from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalGreedySubspaceSelection
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -53,8 +52,7 @@ theorem test_sum_eq (F : PTm 2) (D m x N : PTm n) :
   ipra_induct N using [subst_test,subst_matSum,subst_sum,subst_testData]
   · refine (matTrace_congr_matEq (matEq_trans (matMul_congr_right D m m m (matSum_zero F x m))
       (matMul_zero_right m m m D))).eqTrans ?_
-    exact ((matTrace_zero m).eqTrans scalarZero_eq_integerCode_zero).eqTrans
-      (RationalFiniteSum.sum_zero _ _).eqSymm
+    exact (matTrace_zero m).eqTrans (rational_sum_zero _ _).eqSymm
   · ipra_step [ih] using [subst_test,subst_matSum,subst_sum,subst_testData]
     exact (test_succ F _ _ _ _).eqTrans ((add_congr ih (test_body_at F _ _ _ _).eqSymm).eqTrans
       (RationalFiniteSum.sum_succ _ _ _).eqSymm)

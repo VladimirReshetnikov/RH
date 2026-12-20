@@ -35,8 +35,6 @@ open RationalNaturalScaling (scale_zero scalar_add)
 open RationalProjectedEnergy (leftAction leftAt action_at subst_leftAction subst_leftAt)
 open RationalProjectedEnergy.Regular (convolution convolutionData convolution_at convolutionTerm
   convolutionTerm_at subst_convolutionData)
-open private natCode_zero_eq_scalarZero scalarZero_eq_integerCode_zero from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalGreedySubspaceSelection
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 variable {U p q : PTm 2} {N m x u i : PTm n}
@@ -104,8 +102,7 @@ private theorem empty (q c d U : PTm 2) (N u z w x m : PTm n) :
     refine matEq_trans (matAdd_congr_matEq ih ?_) (matAdd_zero_left _ _ _)
     ipra_scope j sh Δ shifting [u,z,w]
     have e := (convolution_at (Γ := Δ) q c d j zero u' z' w').eqTrans
-      ((RationalFiniteSum.sum_zero _ _).eqTrans
-        ((natCode_zero_eq_scalarZero.eqTrans scalarZero_eq_integerCode_zero).eqSymm))
+      (RationalGaussianRealPart.rational_sum_zero _ _)
     ipra_rw [weighted_at (convolution q c d) U _ _ _ _,e] using [subst_matEq,subst_scaleMat]
     exact scale_zero _ _ _
 

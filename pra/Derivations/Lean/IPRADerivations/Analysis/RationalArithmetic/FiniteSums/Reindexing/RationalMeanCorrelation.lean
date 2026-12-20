@@ -15,6 +15,7 @@ set_option maxRecDepth 10500
 namespace LeanProofs.IPRA.Analysis.RationalSignedPairing
 
 open_ipra
+open RationalGaussianRealPart (rational_sum_zero)
 open GaussianRationalSyntheticBounds (natCode natCode_multiply)
 open RationalAlgebra (add_congr multiply_associative multiply_commutative multiply_congr)
 open RationalArgmin (rationalLE rationalLE_congr subst_rationalEq)
@@ -25,8 +26,6 @@ open RationalDivision (rationalEq_of_eq rationalEq_trans rationalEq_refl
 open RationalFiniteSum (term sum sum_ext termwiseEq subst_term subst_sum sum_well_formed)
 open RationalNormalForm (normalize_fixed_point)
 open RationalRepresentationOrder (positive_natCode_of_pos)
-open private sum_zero_eq_scalarZero from
-  IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPositiveDefiniteInverse
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -60,7 +59,7 @@ theorem correlation_at (p f : PTm 2) (N z y j : PTm n) :
 theorem correlations_eq (p f : PTm 2) (N K z y : PTm n) :
     Γ ⊢[PRAAx] correlations p f N K z y ≐ dot f (total p f) N y (args K z y) := by
   ipra_binduct K using [subst_correlations,subst_dot,subst_args]
-  · refine (sum_zero_eq_scalarZero _ _).eqTrans ?_
+  · refine (rational_sum_zero _ _).eqTrans ?_
     exact (multiply_zero_left _).eqSymm.eqTrans (dot_zero _ _ _ _ _ _ _).eqSymm
   · ipra_step [ih] using [subst_correlations,subst_dot,subst_args]
     refine (RationalFiniteSum.sum_succ _ _ _).eqTrans ?_

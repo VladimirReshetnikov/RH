@@ -1,3 +1,5 @@
+import IPRADerivations.Foundations.BoundedInductTactic
+import IPRADerivations.Core.EvalTactics
 import IPRADerivations.Core.OffsetOrder
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalEnergyBudget
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
@@ -36,6 +38,7 @@ set_option maxHeartbeats 800000
 namespace LeanProofs.IPRA.Analysis.RationalGreedySubspaceSelection
 
 open_ipra
+open RationalGaussianRealPart (rational_sum_zero)
 open LeanProofs.IPRA.Order (zero_lt_one)
 open LeanProofs.IPRA (one two)
 open LeanProofs.IPRA.AlgebraTactics (zt_mul_le_cancel_nat_left)
@@ -130,16 +133,6 @@ open RootFreeGreedyRank (orbit_rank_fraction trace_Z_sq_bound greedy_gain_199_20
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-! ## Basic Helpers and Rational/ZT Bridges -/
-
-private theorem scalarZero_eq_integerCode_zero :
-    Γ ⊢[PRAAx] (scalarZero : PTm n) ≐ RationalIntegerNormalization.integerCode (ZT.natLit 0) :=
-  RationalIntegerNormalization.normalize_integer (ZT.ofNat zero) (ZT.natLit 0) one (le_refl one)
-    (ZT.derive (by simp only [ZT.toZ_ofNat, ZT.toZ_mul, ZT.toZ_natLit, Q.mk_zero, Q.mk_one,
-      map_zero, map_one]; ring))
-
-private theorem natCode_zero_eq_scalarZero :
-    Γ ⊢[PRAAx] (natCode zero : PTm n) ≐ scalarZero :=
-  .eqRefl _
 
 private theorem natCode_nonzero_of_one_le {N : PTm n} (hN : Γ ⊢[PRAAx] le one N) :
     Γ ⊢[PRAAx] nonzero (natCode N) :=
@@ -379,20 +372,9 @@ theorem matAvg_congr {F : PTm 2} {N N' y y' m m' : PTm n}
 private theorem matSumCellBody_at (F : PTm 2) (k y i j : PTm n) :
     Γ ⊢[PRAAx] RationalFiniteSum.term (matSumCellBody F) k (pairT y (pairT i j)) ≐
       cell (inst2 F k y) i j := by
-  rw [RationalFiniteSum.term]
-  let p := pairT y (pairT i j)
-  have hSimp : inst2 (matSumCellBody F) k p =
-      cell (inst2 F k (fstT p)) (fstT (sndT p)) (sndT (sndT p)) := by
-    rw [show inst2 (matSumCellBody F) k p = Syn.subst ![k, p] (matSumCellBody F) from rfl,
-      matSumCellBody, subst_cell, subst_inst2, subst_fstT, subst_sndT, subst_fstT, subst_sndT]
-    simp only [Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
-  rw [hSimp]
-  have hY : Γ ⊢[PRAAx] fstT p ≐ y := fst_pair y (pairT i j)
-  have hI : Γ ⊢[PRAAx] fstT (sndT p) ≐ i :=
-    (congrFst (snd_pair y (pairT i j))).eqTrans (fst_pair i j)
-  have hJ : Γ ⊢[PRAAx] sndT (sndT p) ≐ j :=
-    (congrSnd (snd_pair y (pairT i j))).eqTrans (snd_pair i j)
-  exact cell_congr (congrInst2 F (.eqRefl k) hY) hI hJ
+  unfold RationalFiniteSum.term
+  ipra_eval [matSumCellBody, subst_cell, subst_inst2]
+  exact cell_congr (congrInst2 F (.eqRefl k) (fst_pair _ _)) (.eqRefl i) (.eqRefl j)
 
 /-- Entry `(i, j)` of `matSum F N y m` equals the finite scalar sum `∑_{g < N} cell (inst2 F g y) i j`. -/
 theorem matSum_at (F : PTm 2) (N y m i j : PTm n)
@@ -406,96 +388,37 @@ theorem matSum_at (F : PTm 2) (N y m i j : PTm n)
   simp only [RationalFiniteSum.subst_sum, subst_fstT, subst_sndT, subst_pairT,
     Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
     Matrix.head_cons, Matrix.tail_cons] at h1
-  have hF : Γ ⊢[PRAAx] fstT (pairT N y) ≐ N := fst_pair N y
-  have hS : Γ ⊢[PRAAx] sndT (pairT N y) ≐ y := snd_pair N y
-  have hP : Γ ⊢[PRAAx] pairT (sndT (pairT N y)) (pairT i j) ≐ pairT y (pairT i j) := by
-    ipra_congr (pairT (var 0) (pairT (var 1) (var 2)) : PTm 3)
-      with [hS, .eqRefl i, .eqRefl j] using [subst_pairT]
-  have hCong : Γ ⊢[PRAAx]
-      RationalFiniteSum.sum (matSumCellBody F) (fstT (pairT N y)) (pairT (sndT (pairT N y)) (pairT i j)) ≐
-      RationalFiniteSum.sum (matSumCellBody F) N (pairT y (pairT i j)) := by
-    ipra_congr (RationalFiniteSum.sum (matSumCellBody F) (var 0) (var 1) : PTm 2)
-      with [hF, hP] using [RationalFiniteSum.subst_sum]
-  exact h1.eqTrans hCong
+  refine h1.eqTrans ?_
+  ipra_rw [fst_pair N y, snd_pair N y] using [RationalFiniteSum.subst_sum, subst_pairT]
 
 /-- Empty finite matrix sum `matSum F zero y m` equals `zeroMat m m`. -/
 theorem matSum_zero (F : PTm 2) (y m : PTm n) :
     Γ ⊢[PRAAx] matEq (matSum F zero y m) (zeroMat m m) m m := by
-  refine matEq_intro _ _ m m ?_
-  let y₂ := Syn.shift (Syn.shift y)
-  let m₂ := Syn.shift (Syn.shift m)
-  let r : PTm (n + 2) := var 1
-  let c : PTm (n + 2) := var 0
-  let Δ := lt c m₂ :: lt r m₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hr : Δ ⊢[PRAAx] lt r m₂ := Prf.hyp1
-  have hc : Δ ⊢[PRAAx] lt c m₂ := Prf.hyp0
-  have hL := (matSum_at F zero y₂ m₂ r c hr hc).eqTrans
-    ((RationalFiniteSum.sum_zero (matSumCellBody F) _).eqTrans scalarZero_eq_integerCode_zero.eqSymm)
-  have hR := zeroMat_at m₂ m₂ r c hr hc
-  simpa only [Δ, y₂, m₂, r, c, Syn.shift, subst_matSum, PTm.subst_zero, subst_zeroMat] using
-    rationalEq_of_eq (hL.eqTrans hR.eqSymm)
+  unfold matEq RationalMatrixAlgebra.matEqRow
+  ipra_enter [hi, hj] using [subst_rationalEq, subst_cell, subst_matSum, subst_zeroMat]
+  refine rationalEq_of_eq ((matSum_at _ _ _ _ _ _ hi hj).eqTrans ?_)
+  exact (rational_sum_zero _ _).eqTrans (zeroMat_at _ _ _ _ hi hj).eqSymm
 
 /-- Inductive step for finite matrix sum: `matSum F (succ N) y m ≈ matSum F N y m + F(N, y)`. -/
 theorem matSum_succ (F : PTm 2) (N y m : PTm n) :
     Γ ⊢[PRAAx] matEq (matSum F (succ N) y m) (matAdd (matSum F N y m) (inst2 F N y) m m) m m := by
-  refine matEq_intro _ _ m m ?_
-  let N₂ := Syn.shift (Syn.shift N)
-  let y₂ := Syn.shift (Syn.shift y)
-  let m₂ := Syn.shift (Syn.shift m)
-  let r : PTm (n + 2) := var 1
-  let c : PTm (n + 2) := var 0
-  let Δ := lt c m₂ :: lt r m₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hr : Δ ⊢[PRAAx] lt r m₂ := Prf.hyp1
-  have hc : Δ ⊢[PRAAx] lt c m₂ := Prf.hyp0
-  have hAtS := matSum_at F (succ N₂) y₂ m₂ r c hr hc
-  have hSumS := RationalFiniteSum.sum_succ (Γ := Δ) (matSumCellBody F) N₂ (pairT y₂ (pairT r c))
-  have hAtN := matSum_at F N₂ y₂ m₂ r c hr hc
-  have hTerm := matSumCellBody_at (Γ := Δ) F N₂ y₂ r c
-  have hAdd := matAdd_at (matSum F N₂ y₂ m₂) (inst2 F N₂ y₂) m₂ m₂ r c hr hc
-  have hEq := hAtS.eqTrans (hSumS.eqTrans ((add_congr hAtN.eqSymm hTerm).eqTrans hAdd.eqSymm))
-  simpa only [Δ, N₂, y₂, m₂, r, c, Syn.shift, subst_matSum, PTm.subst_succ, subst_matAdd,
-    subst_inst2] using rationalEq_of_eq hEq
+  unfold matEq RationalMatrixAlgebra.matEqRow
+  ipra_enter [hi, hj] using [subst_rationalEq, subst_cell, subst_matSum, subst_matAdd, subst_inst2]
+  refine rationalEq_of_eq ((matSum_at _ _ _ _ _ _ hi hj).eqTrans ?_)
+  refine (RationalFiniteSum.sum_succ _ _ _).eqTrans ?_
+  exact (add_congr (matSum_at _ _ _ _ _ _ hi hj).eqSymm
+    (matSumCellBody_at _ _ _ _ _)).eqTrans (matAdd_at _ _ _ _ _ _ hi hj).eqSymm
 
 /-- If every `inst2 F g y` (`g < N`) is `G`-self-adjoint, so is `matSum F N y m`. -/
 theorem selfAdjoint_matSum (F : PTm 2) (G N y m : PTm n)
     (hSA : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶
       RationalMetricTraceInequalities.selfAdjoint (Syn.shift G) (inst2 F (var 0) (Syn.shift y)) (Syn.shift m))) :
     Γ ⊢[PRAAx] RationalMetricTraceInequalities.selfAdjoint G (matSum F N y m) m := by
-  let G₁ := Syn.shift G
-  let N₁ := Syn.shift N
-  let y₁ := Syn.shift y
-  let m₁ := Syn.shift m
-  let invB : BFm (n + 1) :=
-    .imp (.le (var 0) N₁)
-      (matEqB (matMul G₁ (matSum F (var 0) y₁ m₁) m₁ m₁ m₁)
-        (matMul (transpose (matSum F (var 0) y₁ m₁) m₁ m₁) G₁ m₁ m₁ m₁) m₁ m₁)
-  let invFm : Fm PTm (n + 1) :=
-    le (var 0) N₁ ⟶ RationalMetricTraceInequalities.selfAdjoint G₁ (matSum F (var 0) y₁ m₁) m₁
-  have hForm : formula invB = invFm := by
-    simp only [invB, invFm, formula, formula_matEqB, RationalMetricTraceInequalities.selfAdjoint]
-    rfl
-  have hAll : Γ ⊢[PRAAx] .all invFm := by
-    refine induction_of_formula (P := invFm) invB hForm ?_ ?_
-    · dsimp only [invFm, G₁, N₁, y₁, m₁]
-      ipra_ind_simp [subst_le, subst_selfAdjoint, subst_matSum, subst_inst_shift]
-      refine .impI ?_
-      exact selfAdjoint_congr_matEq (matEq_symm (matSum_zero F y m)) (selfAdjoint_zero G m)
-    · dsimp only [invFm, G₁, N₁, y₁, m₁]
-      ipra_ind_simp [subst_le, subst_selfAdjoint, subst_matSum, subst_repl_shift]
-      refine .impI ?_
-      let t : PTm (n + 1) := var 0
-      let Δ := le (succ t) N₁ :: invFm :: Γ.map Fm.shift
-      have ht : Δ ⊢[PRAAx] lt t N₁ := Prf.hyp0
-      have ih : Δ ⊢[PRAAx] RationalMetricTraceInequalities.selfAdjoint G₁ (matSum F t y₁ m₁) m₁ :=
-        Prf.hyp1.impE (le_of_lt ht)
-      have hStepSA : Δ ⊢[PRAAx] RationalMetricTraceInequalities.selfAdjoint G₁ (inst2 F t y₁) m₁ :=
-        ((hSA.allOpen.wk (ψ := invFm)).wk (ψ := le (succ t) N₁)).impE ht
-      exact selfAdjoint_congr_matEq (matEq_symm (matSum_succ F t y₁ m₁)) (selfAdjoint_add ih hStepSA)
-  have hOut := hAll.allE N
-  dsimp only [invFm, G₁, N₁, y₁, m₁] at hOut
-  simp only [Fm.subst_imp, subst_le, subst_selfAdjoint, subst_matSum, Syn.subst_var, Syn.inst_zero,
-    subst_inst_shift] at hOut
-  exact hOut.impE (le_refl N)
+  ipra_binduct_upto N using [subst_selfAdjoint, subst_matSum]
+  · exact selfAdjoint_congr_matEq (matEq_symm (matSum_zero F y m)) (selfAdjoint_zero G m)
+  · ipra_step [ih, hi] using [subst_selfAdjoint, subst_matSum]
+    exact selfAdjoint_congr_matEq (matEq_symm (matSum_succ F _ _ _))
+      (selfAdjoint_add ih (hSA.allOpen.wk.wk.impE hi))
 
 /-- If every `inst2 F g y` (`g < N`) is `G`-self-adjoint, so is `matAvg F N y m`. -/
 theorem selfAdjoint_matAvg (F : PTm 2) (G N y m : PTm n)
@@ -510,46 +433,16 @@ theorem matMul_matSum_absorb_left (F : PTm 2) (P N y m : PTm n)
       matEq (matMul (Syn.shift P) (inst2 F (var 0) (Syn.shift y)) (Syn.shift m) (Syn.shift m) (Syn.shift m))
         (inst2 F (var 0) (Syn.shift y)) (Syn.shift m) (Syn.shift m))) :
     Γ ⊢[PRAAx] matEq (matMul P (matSum F N y m) m m m) (matSum F N y m) m m := by
-  let P₁ := Syn.shift P
-  let N₁ := Syn.shift N
-  let y₁ := Syn.shift y
-  let m₁ := Syn.shift m
-  let invB : BFm (n + 1) :=
-    .imp (.le (var 0) N₁)
-      (matEqB (matMul P₁ (matSum F (var 0) y₁ m₁) m₁ m₁ m₁) (matSum F (var 0) y₁ m₁) m₁ m₁)
-  let invFm : Fm PTm (n + 1) :=
-    le (var 0) N₁ ⟶ matEq (matMul P₁ (matSum F (var 0) y₁ m₁) m₁ m₁ m₁) (matSum F (var 0) y₁ m₁) m₁ m₁
-  have hForm : formula invB = invFm := by
-    simp only [invB, invFm, formula, formula_matEqB]
-    rfl
-  have hAll : Γ ⊢[PRAAx] .all invFm := by
-    refine induction_of_formula (P := invFm) invB hForm ?_ ?_
-    · dsimp only [invFm, P₁, N₁, y₁, m₁]
-      ipra_ind_simp [subst_le, subst_matEq, subst_matMul, subst_matSum, subst_inst_shift]
-      refine .impI ?_
-      have hz := matSum_zero (Γ := le zero N :: Γ) F y m
-      exact matEq_trans (matMul_congr_right P m m m hz)
-        (matEq_trans (matMul_zero_right P m m m) (matEq_symm hz))
-    · dsimp only [invFm, P₁, N₁, y₁, m₁]
-      ipra_ind_simp [subst_le, subst_matEq, subst_matMul, subst_matSum, subst_repl_shift]
-      refine .impI ?_
-      let t : PTm (n + 1) := var 0
-      let Δ := le (succ t) N₁ :: invFm :: Γ.map Fm.shift
-      have ht : Δ ⊢[PRAAx] lt t N₁ := Prf.hyp0
-      have ih : Δ ⊢[PRAAx] matEq (matMul P₁ (matSum F t y₁ m₁) m₁ m₁ m₁) (matSum F t y₁ m₁) m₁ m₁ :=
-        Prf.hyp1.impE (le_of_lt ht)
-      have hTerm : Δ ⊢[PRAAx] matEq (matMul P₁ (inst2 F t y₁) m₁ m₁ m₁) (inst2 F t y₁) m₁ m₁ :=
-        ((hAbs.allOpen.wk (ψ := invFm)).wk (ψ := le (succ t) N₁)).impE ht
-      have hS := matSum_succ (Γ := Δ) F t y₁ m₁
-      have p1 := matMul_congr_right P₁ m₁ m₁ m₁ hS
-      have p2 := matMul_add_right (Γ := Δ) P₁ (matSum F t y₁ m₁) (inst2 F t y₁) m₁ m₁ m₁
-      have p3 := matAdd_congr_matEq ih hTerm
-      exact matEq_trans p1 (matEq_trans p2 (matEq_trans p3 (matEq_symm hS)))
-  have hOut := hAll.allE N
-  dsimp only [invFm, P₁, N₁, y₁, m₁] at hOut
-  simp only [Fm.subst_imp, subst_le, subst_matEq, subst_matMul, subst_matSum,
-    Syn.subst_var, Syn.inst_zero, subst_inst_shift] at hOut
-  exact hOut.impE (le_refl N)
+  ipra_binduct_upto N using [subst_matEq, subst_matMul, subst_matSum]
+  · have hz := matSum_zero (Γ := Γ) F y m
+    exact matEq_trans (matMul_congr_right P m m m hz)
+      (matEq_trans (matMul_zero_right P m m m) (matEq_symm hz))
+  · ipra_step [ih, hi] using [subst_matEq, subst_matMul, subst_matSum]
+    ipra_scope i _ Δ shifting [P, m, y]
+    have hs := matSum_succ (Γ := Δ) F i y' m'
+    refine matEq_trans (matMul_congr_right P' m' m' m' hs) ?_
+    refine matEq_trans (matMul_add_right _ _ _ _ _ _) ?_
+    exact matEq_trans (matAdd_congr_matEq ih (hAbs.allOpen.wk.wk.impE hi)) (matEq_symm hs)
 
 /-- If `P (inst2 F g y) ≈ inst2 F g y` for all `g < N`, then `P (matAvg F N y m) ≈ matAvg F N y m`. -/
 theorem matMul_matAvg_absorb_left (F : PTm 2) (P N y m : PTm n)
@@ -568,73 +461,22 @@ theorem matTrace_mul_matSum_le (F : PTm 2) (D U N y m : PTm n)
         (Syn.shift m) (Syn.shift m) (Syn.shift m)) (Syn.shift m)) (Syn.shift U))) :
     Γ ⊢[PRAAx] rationalLE (matTrace (matMul D (matSum F N y m) m m m) m)
       (multiply (natCode N) U) := by
-  let D₁ := Syn.shift D
-  let U₁ := Syn.shift U
-  let N₁ := Syn.shift N
-  let y₁ := Syn.shift y
-  let m₁ := Syn.shift m
-  let P : Fm PTm (n + 1) :=
-    le (var 0) N₁ ⟶ rationalLE (matTrace (matMul D₁ (matSum F (var 0) y₁ m₁) m₁ m₁ m₁) m₁)
-      (multiply (natCode (var 0)) U₁)
-  have hP_QF : P.QF := ⟨le_QF _ _, le_QF _ _⟩
-  have hAll : Γ ⊢[PRAAx] .all P := by
-    refine PRA.qfInd P hP_QF ?_ ?_
-    · simp only [P, D₁, U₁, N₁, y₁, m₁, Fm.subst_imp, subst_le, subst_rationalLE, subst_matTrace,
-        subst_matMul, subst_matSum, subst_multiply, subst_natCode, Syn.subst_var, Syn.inst_zero,
-        subst_inst_shift]
-      refine .impI ?_
-      have hL : (le zero N :: Γ) ⊢[PRAAx] rationalEq
-          (matTrace (matMul D (matSum F zero y m) m m m) m) scalarZero :=
-        rationalEq_of_eq ((matTrace_congr_matEq (matEq_trans (matMul_congr_right D m m m (matSum_zero F y m))
-          (matMul_zero_right D m m m))).eqTrans (matTrace_zero m))
-      have hR : (le zero N :: Γ) ⊢[PRAAx] rationalEq (multiply (natCode zero) U) scalarZero :=
-        rationalEq_trans (rationalEq_multiply_congr (rationalEq_of_eq natCode_zero_eq_scalarZero)
-          (rationalEq_refl U)) (rationalEq_of_eq (multiply_zero_left U))
-      exact rationalLE_of_rationalEq (rationalEq_symm hL) (rationalEq_symm hR) (reflexive scalarZero)
-    · simp only [P, D₁, U₁, N₁, y₁, m₁, Fm.subst_imp, subst_le, subst_rationalLE, subst_matTrace,
-        subst_matMul, subst_matSum, subst_multiply, subst_natCode, Syn.subst_var, Syn.repl_zero,
-        subst_repl_shift]
-      refine .impI ?_
-      let t : PTm (n + 1) := var 0
-      let Δ := le (succ t) N₁ :: P :: Γ.map Fm.shift
-      have ht : Δ ⊢[PRAAx] lt t N₁ := Prf.hyp0
-      have ih : Δ ⊢[PRAAx] rationalLE (matTrace (matMul D₁ (matSum F t y₁ m₁) m₁ m₁ m₁) m₁)
-          (multiply (natCode t) U₁) :=
-        Prf.hyp1.impE (le_of_lt ht)
-      have hTerm : Δ ⊢[PRAAx] rationalLE (matTrace (matMul D₁ (inst2 F t y₁) m₁ m₁ m₁) m₁) U₁ :=
-        ((hBound.allOpen.wk (ψ := P)).wk (ψ := le (succ t) N₁)).impE ht
-      have hAddLe := add_monotone _ _ _ _ ih hTerm
-      have hM : Δ ⊢[PRAAx] matEq (matMul D₁ (matSum F (succ t) y₁ m₁) m₁ m₁ m₁)
-          (matAdd (matMul D₁ (matSum F t y₁ m₁) m₁ m₁ m₁) (matMul D₁ (inst2 F t y₁) m₁ m₁ m₁) m₁ m₁)
-          m₁ m₁ :=
-        matEq_trans (matMul_congr_right D₁ m₁ m₁ m₁ (matSum_succ F t y₁ m₁))
-          (matMul_add_right D₁ (matSum F t y₁ m₁) (inst2 F t y₁) m₁ m₁ m₁)
-      have hTrL : Δ ⊢[PRAAx]
-          matTrace (matMul D₁ (matSum F (succ t) y₁ m₁) m₁ m₁ m₁) m₁ ≐
-          add (matTrace (matMul D₁ (matSum F t y₁ m₁) m₁ m₁ m₁) m₁)
-            (matTrace (matMul D₁ (inst2 F t y₁) m₁ m₁ m₁) m₁) :=
-        (matTrace_congr_matEq hM).eqTrans (matTrace_add _ _ m₁)
-      have hR_eq : Δ ⊢[PRAAx] rationalEq (add (multiply (natCode t) U₁) U₁)
-          (multiply (natCode (succ t)) U₁) := by
-        have s1 : Δ ⊢[PRAAx] rationalEq U₁ (multiply U₁ scalarOne) :=
-          rationalEq_symm (rationalEq_trans (rationalEq_of_eq (multiply_one_right U₁))
-            (rationalEq_recode U₁))
-        have eLHS := rationalEq_add_congr (rationalEq_of_eq (multiply_commutative (natCode t) U₁)) s1
-        have eDist : Δ ⊢[PRAAx]
-            add (multiply U₁ (natCode t)) (multiply U₁ scalarOne) ≐
-            multiply U₁ (add (natCode t) scalarOne) :=
-          (multiply_add U₁ (natCode t) scalarOne).eqSymm
-        have eNat : Δ ⊢[PRAAx] add (natCode t) scalarOne ≐ natCode (succ t) :=
-          (natCode_add t one).eqTrans (natCode_congr (succ_eq_add_one t).eqSymm)
-        have eRHS := (eDist.eqTrans (multiply_congr (.eqRefl U₁) eNat)).eqTrans
-          (multiply_commutative U₁ (natCode (succ t)))
-        exact rationalEq_trans eLHS (rationalEq_of_eq eRHS)
-      exact rationalLE_of_rationalEq (rationalEq_of_eq hTrL.eqSymm) hR_eq hAddLe
-  have hOut := hAll.allE N
-  simp only [P, D₁, U₁, N₁, y₁, m₁, Fm.subst_imp, subst_le, subst_rationalLE, subst_matTrace,
-    subst_matMul, subst_matSum, subst_multiply, subst_natCode, Syn.subst_var, Syn.inst_zero,
-    subst_inst_shift] at hOut
-  exact hOut.impE (le_refl N)
+  ipra_induct_upto N (le_QF _ _) using
+    [subst_rationalLE, subst_matTrace, subst_matMul, subst_matSum, subst_multiply, subst_natCode]
+  · have hz := matEq_trans (matMul_congr_right D m m m (matSum_zero (Γ := Γ) F y m))
+      (matMul_zero_right D m m m)
+    exact RationalArgmin.rationalLE_congr
+      ((matTrace_congr_matEq hz).eqTrans (matTrace_zero m)).eqSymm
+      (multiply_zero_left U).eqSymm (reflexive scalarZero)
+  · ipra_step [ih, hi] using
+      [subst_rationalLE, subst_matTrace, subst_matMul, subst_matSum, subst_multiply, subst_natCode]
+    ipra_scope i _ Δ shifting [D, m, y]
+    have hs := matEq_trans (matMul_congr_right D' m' m' m' (matSum_succ (Γ := Δ) F i y' m'))
+      (matMul_add_right _ _ _ _ _ _)
+    exact RationalArgmin.rationalLE_congr
+      ((matTrace_congr_matEq hs).eqTrans (matTrace_add _ _ _)).eqSymm
+      (GaussianPolynomialDeterminantNorm.natural_scale_succ _ _)
+      (add_monotone _ _ _ _ ih (hBound.allOpen.wk.wk.impE hi))
 
 /-- Averaging a uniform trace upper bound `tr(D F(g, y)) ≤ U` over `1 ≤ N` indices yields `tr(D matAvg) ≤ U`. -/
 theorem matTrace_mul_matAvg_le (F : PTm 2) (D U N y m : PTm n)
@@ -667,62 +509,16 @@ theorem matTrace_matSum_ge (F : PTm 2) (L N y m : PTm n)
     (hBound : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶
       rationalLE (Syn.shift L) (matTrace (inst2 F (var 0) (Syn.shift y)) (Syn.shift m)))) :
     Γ ⊢[PRAAx] rationalLE (multiply (natCode N) L) (matTrace (matSum F N y m) m) := by
-  let L₁ := Syn.shift L
-  let N₁ := Syn.shift N
-  let y₁ := Syn.shift y
-  let m₁ := Syn.shift m
-  let P : Fm PTm (n + 1) :=
-    le (var 0) N₁ ⟶ rationalLE (multiply (natCode (var 0)) L₁)
-      (matTrace (matSum F (var 0) y₁ m₁) m₁)
-  have hP_QF : P.QF := ⟨le_QF _ _, le_QF _ _⟩
-  have hAll : Γ ⊢[PRAAx] .all P := by
-    refine PRA.qfInd P hP_QF ?_ ?_
-    · simp only [P, L₁, N₁, y₁, m₁, Fm.subst_imp, subst_le, subst_rationalLE, subst_matTrace,
-        subst_matSum, subst_multiply, subst_natCode, Syn.subst_var, Syn.inst_zero,
-        subst_inst_shift]
-      refine .impI ?_
-      have hL : (le zero N :: Γ) ⊢[PRAAx] rationalEq (multiply (natCode zero) L) scalarZero :=
-        rationalEq_trans (rationalEq_multiply_congr (rationalEq_of_eq natCode_zero_eq_scalarZero)
-          (rationalEq_refl L)) (rationalEq_of_eq (multiply_zero_left L))
-      have hR : (le zero N :: Γ) ⊢[PRAAx] rationalEq (matTrace (matSum F zero y m) m) scalarZero :=
-        rationalEq_of_eq ((matTrace_congr_matEq (matSum_zero F y m)).eqTrans (matTrace_zero m))
-      exact rationalLE_of_rationalEq (rationalEq_symm hL) (rationalEq_symm hR) (reflexive scalarZero)
-    · simp only [P, L₁, N₁, y₁, m₁, Fm.subst_imp, subst_le, subst_rationalLE, subst_matTrace,
-        subst_matSum, subst_multiply, subst_natCode, Syn.subst_var, Syn.repl_zero,
-        subst_repl_shift]
-      refine .impI ?_
-      let t : PTm (n + 1) := var 0
-      let Δ := le (succ t) N₁ :: P :: Γ.map Fm.shift
-      have ht : Δ ⊢[PRAAx] lt t N₁ := Prf.hyp0
-      have ih : Δ ⊢[PRAAx] rationalLE (multiply (natCode t) L₁) (matTrace (matSum F t y₁ m₁) m₁) :=
-        Prf.hyp1.impE (le_of_lt ht)
-      have hTerm : Δ ⊢[PRAAx] rationalLE L₁ (matTrace (inst2 F t y₁) m₁) :=
-        ((hBound.allOpen.wk (ψ := P)).wk (ψ := le (succ t) N₁)).impE ht
-      have hAddLe := add_monotone _ _ _ _ ih hTerm
-      have hTrR : Δ ⊢[PRAAx] matTrace (matSum F (succ t) y₁ m₁) m₁ ≐
-          add (matTrace (matSum F t y₁ m₁) m₁) (matTrace (inst2 F t y₁) m₁) :=
-        (matTrace_congr_matEq (matSum_succ F t y₁ m₁)).eqTrans (matTrace_add _ _ m₁)
-      have hL_eq : Δ ⊢[PRAAx] rationalEq (add (multiply (natCode t) L₁) L₁)
-          (multiply (natCode (succ t)) L₁) := by
-        have s1 : Δ ⊢[PRAAx] rationalEq L₁ (multiply L₁ scalarOne) :=
-          rationalEq_symm (rationalEq_trans (rationalEq_of_eq (multiply_one_right L₁))
-            (rationalEq_recode L₁))
-        have eLHS := rationalEq_add_congr (rationalEq_of_eq (multiply_commutative (natCode t) L₁)) s1
-        have eDist : Δ ⊢[PRAAx]
-            add (multiply L₁ (natCode t)) (multiply L₁ scalarOne) ≐
-            multiply L₁ (add (natCode t) scalarOne) :=
-          (multiply_add L₁ (natCode t) scalarOne).eqSymm
-        have eNat : Δ ⊢[PRAAx] add (natCode t) scalarOne ≐ natCode (succ t) :=
-          (natCode_add t one).eqTrans (natCode_congr (succ_eq_add_one t).eqSymm)
-        have eRHS := (eDist.eqTrans (multiply_congr (.eqRefl L₁) eNat)).eqTrans
-          (multiply_commutative L₁ (natCode (succ t)))
-        exact rationalEq_trans eLHS (rationalEq_of_eq eRHS)
-      exact rationalLE_of_rationalEq hL_eq (rationalEq_of_eq hTrR.eqSymm) hAddLe
-  have hOut := hAll.allE N
-  simp only [P, L₁, N₁, y₁, m₁, Fm.subst_imp, subst_le, subst_rationalLE, subst_matTrace,
-    subst_matSum, subst_multiply, subst_natCode, Syn.subst_var, Syn.inst_zero,
-    subst_inst_shift] at hOut
-  exact hOut.impE (le_refl N)
+  ipra_induct_upto N (le_QF _ _) using
+    [subst_rationalLE, subst_matTrace, subst_matSum, subst_multiply, subst_natCode]
+  · exact RationalArgmin.rationalLE_congr (multiply_zero_left L).eqSymm
+      ((matTrace_congr_matEq (matSum_zero F y m)).eqTrans (matTrace_zero m)).eqSymm
+      (reflexive scalarZero)
+  · ipra_step [ih, hi] using
+      [subst_rationalLE, subst_matTrace, subst_matSum, subst_multiply, subst_natCode]
+    exact RationalArgmin.rationalLE_congr (GaussianPolynomialDeterminantNorm.natural_scale_succ _ _)
+      ((matTrace_congr_matEq (matSum_succ F _ _ _)).eqTrans (matTrace_add _ _ _)).eqSymm
+      (add_monotone _ _ _ _ ih (hBound.allOpen.wk.wk.impE hi))
 
 /-- Averaging a uniform trace lower bound `L ≤ tr(F(g, y))` over `1 ≤ N` indices yields `L ≤ tr(matAvg)`. -/
 theorem matTrace_matAvg_ge (F : PTm 2) (L N y m : PTm n)

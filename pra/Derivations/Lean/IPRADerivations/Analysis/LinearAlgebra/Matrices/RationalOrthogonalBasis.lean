@@ -41,6 +41,7 @@ set_option maxHeartbeats 800000
 namespace LeanProofs.IPRA.Analysis.RationalOrthogonalBasis
 
 open_ipra
+open RationalGaussianRealPart (rational_sum_zero)
 open LeanProofs.IPRA.Order (zero_lt_one)
 open LeanProofs.IPRA (one two)
 open RationalRepresentationOrder (scalar_one_nonzero)
@@ -975,15 +976,6 @@ private theorem schurStepSum_term (M N k i j : PTm n) :
           .eqRefl k]
     using [subst_divide, subst_multiply, subst_cell, subst_residual, subst_pivot]
 
-private theorem scalarZero_eq_integerCode_zero :
-    Γ ⊢[PRAAx] (scalarZero : PTm n) ≐ RationalIntegerNormalization.integerCode (ZT.natLit 0) :=
-  RationalIntegerNormalization.normalize_integer (ZT.ofNat zero) (ZT.natLit 0) one (le_refl one)
-    (ZT.derive (by simp only [ZT.toZ_ofNat, ZT.toZ_mul, ZT.toZ_natLit, Q.mk_zero, Q.mk_one, map_zero, map_one]; ring))
-
-private theorem sum_zero_eq_scalarZero (f : PTm 2) (x : PTm n) :
-    Γ ⊢[PRAAx] sum f zero x ≐ scalarZero :=
-  (RationalFiniteSum.sum_zero f x).eqTrans scalarZero_eq_integerCode_zero.eqSymm
-
 private theorem residual_telescoping_prefix (M p q t i j : PTm n)
     (ht : Γ ⊢[PRAAx] le t p) (hi : Γ ⊢[PRAAx] lt i (p + q)) (hj : Γ ⊢[PRAAx] lt j (p + q)) :
     Γ ⊢[PRAAx] rationalEq
@@ -1010,7 +1002,7 @@ private theorem residual_telescoping_prefix (M p q t i j : PTm n)
       ipra_ind_simp [subst_le, subst_rationalEq, RationalArithmetic.subst_add, subst_schurStepSum,
         subst_cell, subst_residual, subst_inst_shift]
       refine .impI ?_
-      have hs0 := sum_zero_eq_scalarZero (Γ := le zero p :: Γ) schurStepSumBody
+      have hs0 := rational_sum_zero (Γ := le zero p :: Γ) schurStepSumBody
         (pairT (pairT M (p + q)) (pairT i j))
       have hr0 := residual_zero (Γ := le zero p :: Γ) M (p + q)
       have ha : (le zero p :: Γ) ⊢[PRAAx]
@@ -3683,7 +3675,7 @@ theorem matTrace_one (A : PTm n) :
         (term RationalMatrixTraceAndProjectors.diagSumBody zero A) :=
     RationalFiniteSum.sum_succ RationalMatrixTraceAndProjectors.diagSumBody zero A
   have hZero : Γ ⊢[PRAAx] sum RationalMatrixTraceAndProjectors.diagSumBody zero A ≐ scalarZero :=
-    sum_zero_eq_scalarZero RationalMatrixTraceAndProjectors.diagSumBody A
+    rational_sum_zero RationalMatrixTraceAndProjectors.diagSumBody A
   have hTerm : term RationalMatrixTraceAndProjectors.diagSumBody zero A = cell A zero zero := by
     rw [RationalFiniteSum.term, RationalMatrixTraceAndProjectors.inst2_diagSumBody]
   have hEq : Γ ⊢[PRAAx] matTrace A one ≐ recode (cell A zero zero) :=

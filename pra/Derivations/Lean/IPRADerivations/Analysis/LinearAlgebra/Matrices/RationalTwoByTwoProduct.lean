@@ -1,5 +1,4 @@
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTwoByTwo
-import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPositiveDefiniteInverse
 import IPRADerivations.Analysis.RationalArithmetic.Representations.NaturalCodeTactic
 
 /-! # The four scalar identities for a two-by-two product -/
@@ -11,6 +10,7 @@ set_option maxRecDepth 22000
 namespace LeanProofs.IPRA.Analysis.RationalTwoByTwo
 
 open_ipra
+open RationalGaussianRealPart (rational_sum_zero)
 
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open RationalAlgebra (add_congr multiply_congr)
@@ -21,15 +21,13 @@ open RationalMatrixAlgebra
 open RationalFiniteSum (sum term)
 open RationalRowSpanGaussianEmbedding (columnBody column_body_at)
 open RationalDivision (add_zero_left add_rationalEq_congr rationalEq_refl rationalEq_recode)
-open private sum_zero_eq_scalarZero from
-  IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPositiveDefiniteInverse
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {i j m k : PTm n}
 
 theorem sum_two (f : PTm 2) (x : PTm n) :
     Γ ⊢[PRAAx] sum f two x ≐ add (term f zero x) (term f one x) := by
   have e := (RationalFiniteSum.sum_succ (Γ := Γ) f zero x).eqTrans
-    ((add_congr (sum_zero_eq_scalarZero f x) (.eqRefl _)).eqTrans (add_zero_left _))
+    ((add_congr (rational_sum_zero f x) (.eqRefl _)).eqTrans (add_zero_left _))
   exact (RationalFiniteSum.sum_succ f one x).eqTrans ((add_congr e (.eqRefl _)).eqTrans
     (add_rationalEq_congr (rationalEq_recode _) (rationalEq_refl _)))
 

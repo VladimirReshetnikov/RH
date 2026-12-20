@@ -13,6 +13,7 @@ set_option maxRecDepth 6400
 namespace LeanProofs.IPRA.Analysis.RationalMatrixFamilies
 
 open_ipra
+open RationalGaussianRealPart (rational_sum_zero)
 open RationalMatrixAlgebra
 open RationalBlockTriangular (zeroMat matMul_zero_left matMul_zero_right transpose_zeroMat)
 open RationalMetricTraceInequalities (hsInner hsNormSq subst_hsInner hsInner_congr_matEq
@@ -23,8 +24,6 @@ open RationalGreedySubspaceSelection (matSum matSum_zero matSum_succ subst_matSu
 open RationalFiniteSum (subst_sum)
 open RationalFiniteFubini (row rowFirst row_sum_at)
 open GaussianRationalFubini (row_entry)
-open private sum_zero_eq_scalarZero from
-  IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPositiveDefiniteInverse
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -47,7 +46,7 @@ theorem inner_row (X Y : PTm 2) (G H m i M x y : PTm n) :
   ipra_induct M using [subst_hsInner,subst_inst2,subst_matSum,subst_sum,subst_crossData]
   · refine (hsInner_congr_matEq (matEq_refl _ _ _) (matSum_zero _ _ _)).eqTrans ?_
     exact (matTrace_congr_matEq (matMul_zero_right _ _ _ _)).eqTrans
-      ((matTrace_zero _).eqTrans (sum_zero_eq_scalarZero _ _).eqSymm)
+      ((matTrace_zero _).eqTrans (rational_sum_zero _ _).eqSymm)
   · ipra_step [ih] using [subst_hsInner,subst_inst2,subst_matSum,subst_sum,subst_crossData]
     refine (hsInner_congr_matEq (matEq_refl _ _ _) (matSum_succ _ _ _ _)).eqTrans ?_
     refine (hsInner_add_right _ _ _ _ _ _ _).eqTrans (Prf.eqTrans ?_ (RationalFiniteSum.sum_succ _ _ _).eqSymm)
@@ -69,7 +68,7 @@ theorem inner_sums (X Y : PTm 2) (G H m N M x y : PTm n) :
   · refine (hsInner_congr_matEq (matSum_zero _ _ _) (matEq_refl _ _ _)).eqTrans ?_
     refine (matTrace_congr_matEq (matEq_trans (matMul_congr_left _ _ _ _ (adjoint_zero _ _ _))
       (matMul_zero_left _ _ _ _))).eqTrans ?_
-    exact (matTrace_zero _).eqTrans (sum_zero_eq_scalarZero _ _).eqSymm
+    exact (matTrace_zero _).eqTrans (rational_sum_zero _ _).eqSymm
   · ipra_step [ih] using [subst_hsInner,subst_matSum,subst_sum,subst_crossData]
     refine (hsInner_congr_matEq (matSum_succ _ _ _ _) (matEq_refl _ _ _)).eqTrans ?_
     refine (hsInner_add_left _ _ _ _ _ _ _).eqTrans (Prf.eqTrans ?_ (RationalFiniteSum.sum_succ _ _ _).eqSymm)

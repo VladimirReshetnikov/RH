@@ -26,8 +26,6 @@ open RationalDivision (rationalEq_of_eq rationalEq_refl rationalEq_symm rational
 open RationalGreedySubspaceSelection (matSum matSum_zero matSum_succ subst_matSum)
 open RationalMatrixAverages (weighted weightedBody weighted_at data subst_data subst_weighted)
 open RationalFiniteSum (sum subst_sum sum_succ sum_ext termwiseEq subst_term)
-open private sum_zero_eq_scalarZero from
-  IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPositiveDefiniteInverse
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

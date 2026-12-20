@@ -46,6 +46,7 @@ set_option maxRecDepth 8000
 namespace LeanProofs.IPRA.Analysis.RationalSpectralAndTraceBounds
 
 open_ipra
+open RationalGaussianRealPart (rational_sum_zero)
 open RationalRepresentationOrder
   (scalar_one_positive scalar_one_nonzero
    positive_natCode_of_pos natCode_nonneg_rat rationalLE_zero_of_nonneg_num nonneg_part_represents)
@@ -189,15 +190,6 @@ private theorem power_congr_term {a a' k k' : PTm n}
     Γ ⊢[PRAAx] power a k ≐ power a' k' :=
   congrAp2 powerF hk ha
 
-private theorem scalarZero_eq_integerCode_zero :
-    Γ ⊢[PRAAx] (scalarZero : PTm n) ≐ RationalIntegerNormalization.integerCode (ZT.natLit 0) :=
-  RationalIntegerNormalization.normalize_integer (ZT.ofNat zero) (ZT.natLit 0) one (le_refl one)
-    (ZT.derive (by simp only [ZT.toZ_ofNat, ZT.toZ_mul, ZT.toZ_natLit, Q.mk_zero, Q.mk_one, map_zero, map_one]; ring))
-
-private theorem sum_zero_eq_scalarZero (f : PTm 2) (x : PTm n) :
-    Γ ⊢[PRAAx] sum f zero x ≐ scalarZero :=
-  (RationalFiniteSum.sum_zero f x).eqTrans scalarZero_eq_integerCode_zero.eqSymm
-
 private theorem matTrace_one (X : PTm n) :
     Γ ⊢[PRAAx] rationalEq (matTrace X one) (cell X zero zero) := by
   have h1 : Γ ⊢[PRAAx] matTrace X one ≐ add (sum diagSumBody zero X) (cell X zero zero) := by
@@ -205,7 +197,7 @@ private theorem matTrace_one (X : PTm n) :
       RationalFiniteSum.sum_succ (Γ := Γ) diagSumBody zero X
   have h2 : Γ ⊢[PRAAx] add (sum diagSumBody zero X) (cell X zero zero) ≐
       add scalarZero (cell X zero zero) :=
-    add_congr (sum_zero_eq_scalarZero diagSumBody X) (.eqRefl _)
+    add_congr (rational_sum_zero diagSumBody X) (.eqRefl _)
   exact rationalEq_trans (rationalEq_of_eq (h1.eqTrans h2)) (rationalEq_add_zero_left _)
 
 private theorem rational_power_nonneg {a : PTm n} (ha : Γ ⊢[PRAAx] rationalLE scalarZero a)
@@ -267,8 +259,8 @@ private theorem sum_rationalLE_of_termwise (f₁ f₂ : PTm 2) (m x₁ x₂ : PT
       simp only [P, m₁, x₁', x₂', Fm.subst_imp, subst_le, subst_rationalLE, subst_sum,
         Syn.subst_var, Syn.inst_zero, subst_inst_shift]
       refine .impI ?_
-      exact rationalLE_of_rationalEq (rationalEq_of_eq (sum_zero_eq_scalarZero f₁ x₁).eqSymm)
-        (rationalEq_of_eq (sum_zero_eq_scalarZero f₂ x₂).eqSymm) (reflexive scalarZero))
+      exact rationalLE_of_rationalEq (rationalEq_of_eq (rational_sum_zero f₁ x₁).eqSymm)
+        (rationalEq_of_eq (rational_sum_zero f₂ x₂).eqSymm) (reflexive scalarZero))
     (by
       simp only [P, m₁, x₁', x₂', Fm.subst_imp, subst_le, subst_rationalLE, subst_sum,
         PTm.subst_succ, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
@@ -1478,7 +1470,7 @@ private theorem sum_const_eq_mul_natCode (c m : PTm n) :
     (by
       simp only [P, c₁, subst_rationalEq, subst_sum, subst_multiply, subst_natCode,
         Syn.subst_var, Syn.inst_zero, subst_inst_shift]
-      exact rationalEq_trans (rationalEq_of_eq (sum_zero_eq_scalarZero (var 1) c))
+      exact rationalEq_trans (rationalEq_of_eq (rational_sum_zero (var 1) c))
         (rationalEq_symm (rationalEq_of_eq (multiply_zero_left c))))
     (by
       simp only [P, c₁, subst_rationalEq, subst_sum, subst_multiply, subst_natCode,
@@ -2218,7 +2210,7 @@ theorem rational_amgm_list (f : PTm 2) (m x : PTm n)
           have s1 : (le k zero :: Δ) ⊢[PRAAx] _ :=
             (RationalSumSegments.sum_congr f hSk1 (.eqRefl x₁)).eqTrans (RationalFiniteSum.sum_succ f zero x₁)
           have s2 : (le k zero :: Δ) ⊢[PRAAx] _ :=
-            rationalEq_add_congr (rationalEq_of_eq (sum_zero_eq_scalarZero f x₁)) (rationalEq_refl (term f zero x₁))
+            rationalEq_add_congr (rationalEq_of_eq (rational_sum_zero f x₁)) (rationalEq_refl (term f zero x₁))
           exact rationalEq_trans (rationalEq_of_eq s1) (rationalEq_trans s2 (rationalEq_add_zero_left (term f zero x₁)))
         have hPowNat1 : (le k zero :: Δ) ⊢[PRAAx] rationalEq (power (natCode (succ k)) (succ k)) scalarOne := by
           have hNC1 : (le k zero :: Δ) ⊢[PRAAx] natCode (succ k) ≐ natCode one := by

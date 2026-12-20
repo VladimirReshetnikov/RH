@@ -74,13 +74,6 @@ private theorem multiply_left_swap (a b c : PTm n) :
     ((multiply_congr (multiply_commutative a b) (.eqRefl c)).eqTrans
       (multiply_associative _ _ _))
 
-private theorem natCode_zero_eq_scalarZero :
-    Γ ⊢[PRAAx] natCode (zero : PTm n) ≐ scalarZero := by
-  refine (RationalIntegerNormalization.normalize_integer (ZT.ofNat zero) (ZT.natLit 0) one
-    (le_refl one) ?_).eqTrans RationalGaussianRealPart.scalar_zero_integer.eqSymm
-  apply ZT.derive
-  simp [ZT.toZ_mul, ZT.toZ_ofNat, ZT.toZ_natLit]
-
 private theorem congr_rationalCoordinate {T T' m m' X X' Y Y' l l' : PTm n}
     (hT : Γ ⊢[PRAAx] T ≐ T') (hm : Γ ⊢[PRAAx] m ≐ m')
     (hX : Γ ⊢[PRAAx] X ≐ X') (hY : Γ ⊢[PRAAx] Y ≐ Y') (hl : Γ ⊢[PRAAx] l ≐ l') :
@@ -152,7 +145,7 @@ private theorem row_zero_right (T m X i l : PTm n) :
   refine RationalSumZero.sum_of_zero _ _ _ ?_
   ipra_enter [hj] using [subst_pairT, subst_data, subst_rationalZero, subst_scalarZero]
   refine (term_at _ _ _ _ (var 0) _).eqTrans ?_
-  have hz := (rational_zero_at (Syn.shift m) (var 0) hj).eqTrans natCode_zero_eq_scalarZero
+  have hz := rational_zero_at (Syn.shift m) (var 0) hj
   exact (multiply_congr ((multiply_congr (.eqRefl _) hz).eqTrans (multiply_zero_right _))
     (.eqRefl _)).eqTrans (multiply_zero_left _)
 

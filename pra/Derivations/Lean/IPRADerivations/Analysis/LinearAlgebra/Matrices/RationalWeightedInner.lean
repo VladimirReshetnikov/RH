@@ -10,6 +10,7 @@ set_option maxRecDepth 6500
 namespace LeanProofs.IPRA.Analysis.RationalMatrixFamilies
 
 open_ipra
+open RationalGaussianRealPart (rational_sum_zero)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalFiberVandermonde (table subst_table table_lookup)
 open RationalMatrixAlgebra
@@ -26,8 +27,6 @@ open RationalDivision (rationalEq_of_eq rationalEq_refl rationalEq_symm rational
 open RationalGreedySubspaceSelection (matSum matSum_zero matSum_succ subst_matSum)
 open RationalMatrixAverages (weighted weightedBody weighted_at data subst_data subst_weighted)
 open RationalFiniteSum (sum subst_sum sum_succ sum_ext termwiseEq subst_term)
-open private sum_zero_eq_scalarZero from
-  IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPositiveDefiniteInverse
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -58,7 +57,7 @@ theorem weighted_inner (c X : PTm 2) (G H A s N w x : PTm n) :
   ipra_induct N using [subst_hsInner,subst_matSum,subst_sum,subst_data,subst_testData]
   · refine (hsInner_congr_matEq (matEq_refl _ _ _) (matSum_zero _ _ _)).eqTrans ?_
     exact (matTrace_congr_matEq (matMul_zero_right _ _ _ _)).eqTrans
-      ((matTrace_zero _).eqTrans (sum_zero_eq_scalarZero _ _).eqSymm)
+      ((matTrace_zero _).eqTrans (rational_sum_zero _ _).eqSymm)
   · ipra_step [ih] using [subst_hsInner,subst_matSum,subst_sum,subst_data,subst_testData]
     refine (hsInner_congr_matEq (matEq_refl _ _ _) (matSum_succ _ _ _ _)).eqTrans ?_
     refine (hsInner_add_right _ _ _ _ _ _ _).eqTrans ?_
