@@ -53,7 +53,7 @@ namespace LeanProofs.IPRA.Foundations.MenuSurvivorAndSplitBudget
 
 open_ipra
 open LeanProofs.IPRA (one two)
-open LeanProofs.IPRA.Signum (sg sg_zero sg_succ)
+open LeanProofs.IPRA.Signum (sg)
 open LeanProofs.IPRA.Foundations.SignedFloor
   (zfloor zrem zceil zfloor_div_mod zfloor_bounds le_zfloor zfloor_unique
    zceil_bounds zceil_le zfloor_sub_split_gap zfloor_sub_split_gap_one
@@ -126,114 +126,87 @@ def menuConditionedFailCount (bad : PTm 2) (i M x : PTm n) : PTm n :=
       menuConditionedFailCount bad (Syn.subst σ i) (Syn.subst σ M) (Syn.subst σ x) := by
   simp only [menuConditionedFailCount, subst_ap2, subst_pairT]
 
-private theorem sg_congr {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) : Γ ⊢[PRAAx] sg a ≐ sg b :=
-  congrMonus (.eqRefl _) (congrMonus (.eqRefl _) h)
-
-private theorem sg_01 (a : PTm n) : Γ ⊢[PRAAx] (sg a ≐ zero) ⋎ (sg a ≐ one) := by
-  refine .orE (zero_or_succ a) ?_ ?_
-  · exact .orI₁ ((sg_congr Prf.hyp0).eqTrans sg_zero)
-  · exact .orI₂ ((sg_congr Prf.hyp0).eqTrans (sg_succ _))
-
 private theorem eq_zero_of_sg_zero {a : PTm n} (h : Γ ⊢[PRAAx] sg a ≐ zero) :
     Γ ⊢[PRAAx] a ≐ zero := by
-  refine .orE (zero_or_succ a) Prf.hyp0 ?_
-  have h1 : ((a ≐ succ (pred a)) :: Γ) ⊢[PRAAx] one ≐ zero :=
-    (sg_succ (pred a)).eqSymm.eqTrans ((sg_congr Prf.hyp0.eqSymm).eqTrans h.wk)
-  exact succ_ne_zero' _ h1
-
-private theorem sg_eq_one_of_ne_zero {a : PTm n} (h : Γ ⊢[PRAAx] neg (a ≐ zero)) :
-    Γ ⊢[PRAAx] sg a ≐ one := by
-  refine .orE (zero_or_succ a) ?_ ?_
-  · exact .botE _ (h.wk.impE Prf.hyp0)
-  · exact (sg_congr Prf.hyp0).eqTrans (sg_succ _)
-
-private theorem congr_pair {a a' b b' : PTm n} (ha : Γ ⊢[PRAAx] a ≐ a') (hb : Γ ⊢[PRAAx] b ≐ b') :
-    Γ ⊢[PRAAx] pairT a b ≐ pairT a' b' := by
-  simpa only [inst2, subst_pairT, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one] using
-    congrInst2 (pairT (var 0) (var 1)) ha hb
+  refine .orE (eq_or_ne a zero) Prf.hyp0 ?_
+  ipra_branch hne with [h]
+  exact succ_ne_zero' _ ((Common.sg_of_one_le (OrderTactics.one_le_of_ne_zero hne)).eqSymm.eqTrans h)
 
 private theorem inst2_testFailAt (bad : PTm 2) (i t x : PTm n) :
     Γ ⊢[PRAAx] inst2 (testFailAt bad) i (pairT t x) ≐ sg (inst2 bad (pairT i t) x) := by
-  have e : inst2 (testFailAt bad) i (pairT t x) =
-      sg (inst2 bad (pairT i (fstT (pairT t x))) (sndT (pairT t x))) := by
-    change Syn.subst ![i, pairT t x] (testFailAt bad) = _
-    simp only [testFailAt, sg, one, subst_inst2, PTm.subst_monus, ConciseIPRA.PTm.subst_succ,
-      ConciseIPRA.PTm.subst_zero, subst_pairT, subst_fstT, subst_sndT,
-      Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
-  rw [e]
-  exact sg_congr (congrInst2 bad (congr_pair (.eqRefl i) (fst_pair t x)) (snd_pair t x))
+  change Γ ⊢[PRAAx] Syn.subst ![i, pairT t x] (testFailAt bad) ≐ _
+  simp only [testFailAt, sg, one, subst_inst2, PTm.subst_monus, ConciseIPRA.PTm.subst_succ,
+    ConciseIPRA.PTm.subst_zero, subst_pairT, subst_fstT, subst_sndT, Syn.subst_var,
+    Matrix.cons_val_zero, Matrix.cons_val_one]
+  exact Common.congrSg (congrInst2 bad (Common.congrPairT (.eqRefl i) (fst_pair t x)) (snd_pair t x))
 
 private theorem inst2_menuJointFailBody (bad : PTm 2) (t k x : PTm n) :
     Γ ⊢[PRAAx] inst2 (menuJointFailBody bad) t (pairT k x) ≐
       ap2 (sumF (testFailAt bad)) k (pairT t x) := by
-  have e : inst2 (menuJointFailBody bad) t (pairT k x) =
-      ap2 (sumF (testFailAt bad)) (fstT (pairT k x)) (pairT t (sndT (pairT k x))) := by
-    simp only [menuJointFailBody, inst2, subst_ap2, subst_pairT, subst_fstT, subst_sndT,
-      Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
-  rw [e]
-  simpa only [inst2, subst_ap2, Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one] using
-    congrInst2 (ap2 (sumF (testFailAt bad)) (var 0) (var 1))
-      (fst_pair k x) (congr_pair (.eqRefl t) (snd_pair k x))
+  simp only [menuJointFailBody, inst2, subst_ap2, subst_pairT, subst_fstT, subst_sndT,
+    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
+  exact congrAp2 _ (fst_pair k x) (Common.congrPairT (.eqRefl t) (snd_pair k x))
 
 private theorem inst2_menuFailCountBody (bad : PTm 2) (t i x : PTm n) :
     Γ ⊢[PRAAx] inst2 (menuFailCountBody bad) t (pairT i x) ≐ sg (inst2 bad (pairT i t) x) := by
-  have e : inst2 (menuFailCountBody bad) t (pairT i x) =
-      sg (inst2 bad (pairT (fstT (pairT i x)) t) (sndT (pairT i x))) := by
-    change Syn.subst ![t, pairT i x] (menuFailCountBody bad) = _
-    simp only [menuFailCountBody, sg, one, subst_inst2, PTm.subst_monus, ConciseIPRA.PTm.subst_succ,
-      ConciseIPRA.PTm.subst_zero, subst_pairT, subst_fstT, subst_sndT,
-      Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
-  rw [e]
-  exact sg_congr (congrInst2 bad (congr_pair (fst_pair i x) (.eqRefl t)) (snd_pair i x))
+  change Γ ⊢[PRAAx] Syn.subst ![t, pairT i x] (menuFailCountBody bad) ≐ _
+  simp only [menuFailCountBody, sg, one, subst_inst2, PTm.subst_monus, ConciseIPRA.PTm.subst_succ,
+    ConciseIPRA.PTm.subst_zero, subst_pairT, subst_fstT, subst_sndT, Syn.subst_var,
+    Matrix.cons_val_zero, Matrix.cons_val_one]
+  exact Common.congrSg (congrInst2 bad (Common.congrPairT (fst_pair i x) (.eqRefl t)) (snd_pair i x))
+
+-- The complement of the signum is already the truncated difference from one.
+private theorem surviveBit_at (bad : PTm 2) (t z : PTm n) :
+    Γ ⊢[PRAAx] inst2 (menuSurviveBitBody bad) t z ≐ monus one (inst2 (menuJointFailBody bad) t z) := by
+  rw [menuSurviveBitBody, inst2_vars (menuJointFailBody bad)]
+  simp only [inst2, one, sg, PTm.subst_monus, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
+  exact Common.monus_monus_of_le (Common.monus_le_self _ _)
 
 private theorem inst2_menuSurviveBitBody (bad : PTm 2) (t k x : PTm n) :
     Γ ⊢[PRAAx] inst2 (menuSurviveBitBody bad) t (pairT k x) ≐
-      monus one (sg (ap2 (sumF (testFailAt bad)) k (pairT t x))) := by
-  have e : inst2 (menuSurviveBitBody bad) t (pairT k x) =
-      monus one (sg (inst2 (menuJointFailBody bad) t (pairT k x))) := by
-    rw [menuSurviveBitBody, inst2_vars (menuJointFailBody bad)]
-    simp only [inst2, one, sg, PTm.subst_monus,
-      ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
-  rw [e]
-  exact congrMonus (.eqRefl one) (sg_congr (inst2_menuJointFailBody bad t k x))
+      monus one (ap2 (sumF (testFailAt bad)) k (pairT t x)) :=
+  (surviveBit_at bad t _).eqTrans (congrMonus (.eqRefl one) (inst2_menuJointFailBody bad t k x))
 
 private theorem inst2_menuStageDropBody (bad : PTm 2) (t i x : PTm n) :
     Γ ⊢[PRAAx] inst2 (menuStageDropBody bad) t (pairT i x) ≐
-      monus one (sg (ap2 (sumF (testFailAt bad)) i (pairT t x))) *
-        sg (inst2 bad (pairT i t) x) := by
-  have e : inst2 (menuStageDropBody bad) t (pairT i x) =
-      inst2 (menuSurviveBitBody bad) t (pairT i x) *
-        sg (inst2 bad (pairT (fstT (pairT i x)) t) (sndT (pairT i x))) := by
-    change Syn.subst ![t, pairT i x] (menuStageDropBody bad) = _
-    rw [menuStageDropBody, inst2_vars (menuSurviveBitBody bad)]
-    simp only [sg, one, subst_inst2, PTm.subst_mul, PTm.subst_monus,
-      ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero, subst_pairT, subst_fstT, subst_sndT,
-      Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
-    rfl
-  rw [e]
-  exact congrMul (inst2_menuSurviveBitBody bad t i x)
-    (sg_congr (congrInst2 bad (congr_pair (fst_pair i x) (.eqRefl t)) (snd_pair i x)))
+      monus one (ap2 (sumF (testFailAt bad)) i (pairT t x)) * sg (inst2 bad (pairT i t) x) := by
+  rw [menuStageDropBody, inst2_vars (menuSurviveBitBody bad)]
+  simp only [inst2, PTm.subst_mul]
+  exact congrMul (inst2_menuSurviveBitBody bad t i x) (inst2_menuFailCountBody bad t i x)
 
 /-- Before any test (`k = 0`), all `M` menu entries survive (`menuSurvivorCount bad 0 M x = M`). -/
 theorem menu_survivor_count_zero_stage (bad : PTm 2) (M x : PTm n) :
     Γ ⊢[PRAAx] menuSurvivorCount bad zero M x ≐ M := by
-  let P : Fm PTm (n + 1) := menuSurvivorCount bad zero (var 0) (Syn.shift x) ≐ var 0
-  have atM : Γ ⊢[PRAAx] P.subst (Syn.inst M) := by
-    refine qfIndUpTo M trivial ?_ ?_
-    · simpa [P, menuSurvivorCount] using sum_zero (Γ := Γ) (menuSurviveBitBody bad) (pairT zero x)
-    · simp only [P, Fm.subst_eq, subst_menuSurvivorCount, ConciseIPRA.PTm.subst_zero,
-        ConciseIPRA.PTm.subst_succ, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
-      refine .impI ?_
-      let t : PTm (n + 1) := var 0
-      let x' := Syn.shift x
-      let Δ := lt t (Syn.shift M) :: P :: Γ.map Fm.shift
-      have hIH : Δ ⊢[PRAAx] menuSurvivorCount bad zero t x' ≐ t := Prf.hyp1
-      have hStep := sum_succ' (Γ := Δ) (menuSurviveBitBody bad) t (pairT zero x')
-      have hBit := (inst2_menuSurviveBitBody (Γ := Δ) bad t zero x').eqTrans
-        ((congrMonus (.eqRefl one) ((sg_congr (sum_zero (testFailAt bad) (pairT t x'))).eqTrans
-          sg_zero)).eqTrans (monus_zero one))
-      exact hStep.eqTrans ((congrAdd hIH hBit).eqTrans (succ_eq_add_one t).eqSymm)
-  simpa [P] using atM
+  refine (sum_congr_bounded (menuSurviveBitBody bad) one (pairT zero x) x M ?_).eqTrans
+    (sum_one_body M x)
+  ipra_enter [_ht] using [subst_pairT]
+  simp only [inst2, one, ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
+  exact (inst2_menuSurviveBitBody bad _ zero _).eqTrans (Common.monus_one_of_zero (sum_zero _ _))
+
+-- With s earlier failures, the new test either leaves the bit unchanged or drops it.
+private theorem survivor_partition (s a : PTm n) :
+    Γ ⊢[PRAAx] monus one s ≐ monus one (s + sg a) + monus one s * sg a := by
+  refine .orE (Common.sg_zero_or_one a) ?_ ?_
+  · ipra_branch hz
+    have hs := (congrAdd (.eqRefl s) hz).eqTrans (add_zero s)
+    exact ((congrAdd (congrMonus (.eqRefl one) hs)
+      ((congrMul (.eqRefl _) hz).eqTrans (mul_zero _))).eqTrans (add_zero _)).eqSymm
+  · ipra_branch ho
+    have hs := (congrAdd (.eqRefl s) ho).eqTrans (succ_eq_add_one s).eqSymm
+    have hzero := (congrMonus (.eqRefl one) hs).eqTrans (Common.one_le_succ s)
+    exact ((congrAdd hzero ((congrMul (.eqRefl _) ho).eqTrans (Common.mul_one_right _))).eqTrans
+      (zero_add _)).eqSymm
+
+private theorem menu_stage_survivor_bit (bad : PTm 2) (t i x : PTm n) :
+    Γ ⊢[PRAAx] inst2 (menuSurviveBitBody bad) t (pairT i x) ≐
+      inst2 (menuSurviveBitBody bad) t (pairT (succ i) x) +
+        inst2 (menuStageDropBody bad) t (pairT i x) := by
+  have hnext := (sum_succ' (Γ := Γ) (testFailAt bad) i (pairT t x)).eqTrans
+    (congrAdd (.eqRefl _) (inst2_testFailAt bad i t x))
+  refine (inst2_menuSurviveBitBody bad t i x).eqTrans
+    ((survivor_partition _ (inst2 bad (pairT i t) x)).eqTrans ?_)
+  exact congrAdd ((inst2_menuSurviveBitBody bad t (succ i) x).eqTrans
+    (congrMonus (.eqRefl one) hnext)).eqSymm (inst2_menuStageDropBody bad t i x).eqSymm
 
 /-- **Exact Stage Partition (`sections/rh_reference.tex` line 73)**:
 At every test stage `i`, the stage-`i` survivors split into stage-`(i + 1)` survivors plus the
@@ -244,136 +217,18 @@ theorem menu_stage_survivor_step (bad : PTm 2) (i M x : PTm n) :
       (menuSurvivorCount bad i M x ≐
         menuSurvivorCount bad (succ i) M x + menuConditionedFailCount bad i M x) ⋏
       le (menuConditionedFailCount bad i M x) (menuTestFailCount bad i M x) := by
-  let P : Fm PTm (n + 1) :=
-    (menuSurvivorCount bad (Syn.shift i) (var 0) (Syn.shift x) ≐
-      menuSurvivorCount bad (succ (Syn.shift i)) (var 0) (Syn.shift x) +
-        menuConditionedFailCount bad (Syn.shift i) (var 0) (Syn.shift x)) ⋏
-    le (menuConditionedFailCount bad (Syn.shift i) (var 0) (Syn.shift x))
-      (menuTestFailCount bad (Syn.shift i) (var 0) (Syn.shift x))
-  have atM : Γ ⊢[PRAAx] P.subst (Syn.inst M) := by
-    refine qfIndUpTo M ⟨trivial, le_QF _ _⟩ ?_ ?_
-    · simp only [P, Fm.subst_and, Fm.subst_eq, subst_le, subst_menuSurvivorCount,
-        subst_menuConditionedFailCount, subst_menuTestFailCount, PTm.subst_add,
-        ConciseIPRA.PTm.subst_succ, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
-      have z1 := sum_zero (Γ := Γ) (menuSurviveBitBody bad) (pairT i x)
-      have z2 := sum_zero (Γ := Γ) (menuSurviveBitBody bad) (pairT (succ i) x)
-      have z3 := sum_zero (Γ := Γ) (menuStageDropBody bad) (pairT i x)
-      have z4 := sum_zero (Γ := Γ) (menuFailCountBody bad) (pairT i x)
-      exact .andI
-        (z1.eqTrans ((add_zero zero).eqSymm.eqTrans (congrAdd z2.eqSymm z3.eqSymm)))
-        (le_congr z3.eqSymm z4.eqSymm (le_refl zero))
-    · simp only [P, Fm.subst_and, Fm.subst_eq, subst_le, subst_menuSurvivorCount,
-        subst_menuConditionedFailCount, subst_menuTestFailCount, PTm.subst_add,
-        ConciseIPRA.PTm.subst_succ, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
-      refine .impI ?_
-      let t : PTm (n + 1) := var 0
-      let i' := Syn.shift i
-      let x' := Syn.shift x
-      let Δ := lt t (Syn.shift M) :: P :: Γ.map Fm.shift
-      have hIHeq : Δ ⊢[PRAAx] menuSurvivorCount bad i' t x' ≐
-          menuSurvivorCount bad (succ i') t x' + menuConditionedFailCount bad i' t x' :=
-        Prf.hyp1.andE₁
-      have hIHle : Δ ⊢[PRAAx] le (menuConditionedFailCount bad i' t x')
-          (menuTestFailCount bad i' t x') := Prf.hyp1.andE₂
-      let Si := ap2 (sumF (testFailAt bad)) i' (pairT t x')
-      let bi := sg (inst2 bad (pairT i' t) x')
-      have eSi1 : Δ ⊢[PRAAx] ap2 (sumF (testFailAt bad)) (succ i') (pairT t x') ≐ Si + bi :=
-        (sum_succ' (testFailAt bad) i' (pairT t x')).eqTrans
-          (congrAdd (.eqRefl Si) (inst2_testFailAt bad i' t x'))
-      have eSurvI := inst2_menuSurviveBitBody (Γ := Δ) bad t i' x'
-      have eSurvI1 := (inst2_menuSurviveBitBody (Γ := Δ) bad t (succ i') x').eqTrans
-        (congrMonus (.eqRefl one) (sg_congr eSi1))
-      have eDrop := inst2_menuStageDropBody (Γ := Δ) bad t i' x'
-      have eFail := inst2_menuFailCountBody (Γ := Δ) bad t i' x'
-      have hTerm : Δ ⊢[PRAAx]
-          (inst2 (menuSurviveBitBody bad) t (pairT i' x') ≐
-            inst2 (menuSurviveBitBody bad) t (pairT (succ i') x') +
-              inst2 (menuStageDropBody bad) t (pairT i' x')) ⋏
-          le (inst2 (menuStageDropBody bad) t (pairT i' x'))
-            (inst2 (menuFailCountBody bad) t (pairT i' x')) := by
-        refine .orE (zero_or_succ Si) ?_ ?_
-        · -- `Si = 0` (`t` survived `< i`): split on `bi ∈ {0, 1}`
-          let Δ₀ := (Si ≐ zero) :: Δ
-          have hSi0 : Δ₀ ⊢[PRAAx] Si ≐ zero := Prf.hyp0
-          have hSg0 : Δ₀ ⊢[PRAAx] sg Si ≐ zero := (sg_congr hSi0).eqTrans sg_zero
-          have hOneM0 : Δ₀ ⊢[PRAAx] monus one (sg Si) ≐ one :=
-            (congrMonus (.eqRefl one) hSg0).eqTrans (monus_zero one)
-          have hSumBi : Δ₀ ⊢[PRAAx] sg (Si + bi) ≐ sg bi :=
-            sg_congr ((congrAdd hSi0 (.eqRefl bi)).eqTrans (zero_add bi))
-          refine .orE (sg_01 (Γ := Δ₀) (inst2 bad (pairT i' t) x')) ?_ ?_
-          · -- `bi = 0`
-            let Δ₀₀ := (bi ≐ zero) :: Δ₀
-            have hbi : Δ₀₀ ⊢[PRAAx] bi ≐ zero := Prf.hyp0
-            have hSgBi : Δ₀₀ ⊢[PRAAx] sg (Si + bi) ≐ zero :=
-              hSumBi.wk.eqTrans ((sg_congr hbi).eqTrans sg_zero)
-            have v1 : Δ₀₀ ⊢[PRAAx] inst2 (menuSurviveBitBody bad) t (pairT i' x') ≐ one :=
-              eSurvI.wk.wk.eqTrans hOneM0.wk
-            have v2 : Δ₀₀ ⊢[PRAAx] inst2 (menuSurviveBitBody bad) t (pairT (succ i') x') ≐ one :=
-              eSurvI1.wk.wk.eqTrans ((congrMonus (.eqRefl one) hSgBi).eqTrans (monus_zero one))
-            have v3 : Δ₀₀ ⊢[PRAAx] inst2 (menuStageDropBody bad) t (pairT i' x') ≐ zero :=
-              eDrop.wk.wk.eqTrans ((congrMul hOneM0.wk hbi).eqTrans (mul_zero one))
-            have v4 : Δ₀₀ ⊢[PRAAx] inst2 (menuFailCountBody bad) t (pairT i' x') ≐ zero :=
-              eFail.wk.wk.eqTrans hbi
-            exact .andI
-              (v1.eqTrans ((add_zero one).eqSymm.eqTrans (congrAdd v2.eqSymm v3.eqSymm)))
-              (le_congr v3.eqSymm v4.eqSymm (le_refl zero))
-          · -- `bi = 1`
-            let Δ₀₁ := (bi ≐ one) :: Δ₀
-            have hbi : Δ₀₁ ⊢[PRAAx] bi ≐ one := Prf.hyp0
-            have hSgBi : Δ₀₁ ⊢[PRAAx] sg (Si + bi) ≐ one :=
-              hSumBi.wk.eqTrans ((sg_congr hbi).eqTrans (sg_succ zero))
-            have v1 : Δ₀₁ ⊢[PRAAx] inst2 (menuSurviveBitBody bad) t (pairT i' x') ≐ one :=
-              eSurvI.wk.wk.eqTrans hOneM0.wk
-            have v2 : Δ₀₁ ⊢[PRAAx] inst2 (menuSurviveBitBody bad) t (pairT (succ i') x') ≐ zero :=
-              eSurvI1.wk.wk.eqTrans ((congrMonus (.eqRefl one) hSgBi).eqTrans (monus_self one))
-            have v3 : Δ₀₁ ⊢[PRAAx] inst2 (menuStageDropBody bad) t (pairT i' x') ≐ one :=
-              eDrop.wk.wk.eqTrans ((congrMul hOneM0.wk hbi).eqTrans (one_mul one))
-            have v4 : Δ₀₁ ⊢[PRAAx] inst2 (menuFailCountBody bad) t (pairT i' x') ≐ one :=
-              eFail.wk.wk.eqTrans hbi
-            exact .andI
-              (v1.eqTrans ((zero_add one).eqSymm.eqTrans (congrAdd v2.eqSymm v3.eqSymm)))
-              (le_congr v3.eqSymm v4.eqSymm (le_refl one))
-        · -- `Si = succ (pred Si)` (`t` already failed `< i`): all three survivor/drop bits are `0`
-          let Δ₁ := (Si ≐ succ (pred Si)) :: Δ
-          have hSiS : Δ₁ ⊢[PRAAx] Si ≐ succ (pred Si) := Prf.hyp0
-          have hSg1 : Δ₁ ⊢[PRAAx] sg Si ≐ one := (sg_congr hSiS).eqTrans (sg_succ _)
-          have hOneM1 : Δ₁ ⊢[PRAAx] monus one (sg Si) ≐ zero :=
-            (congrMonus (.eqRefl one) hSg1).eqTrans (monus_self one)
-          have hSumS : Δ₁ ⊢[PRAAx] Si + bi ≐ succ (pred Si + bi) :=
-            (congrAdd hSiS (.eqRefl bi)).eqTrans (succ_add (pred Si) bi)
-          have hSg1' : Δ₁ ⊢[PRAAx] sg (Si + bi) ≐ one := (sg_congr hSumS).eqTrans (sg_succ _)
-          have v1 : Δ₁ ⊢[PRAAx] inst2 (menuSurviveBitBody bad) t (pairT i' x') ≐ zero :=
-            eSurvI.wk.eqTrans hOneM1
-          have v2 : Δ₁ ⊢[PRAAx] inst2 (menuSurviveBitBody bad) t (pairT (succ i') x') ≐ zero :=
-            eSurvI1.wk.eqTrans ((congrMonus (.eqRefl one) hSg1').eqTrans (monus_self one))
-          have v3 : Δ₁ ⊢[PRAAx] inst2 (menuStageDropBody bad) t (pairT i' x') ≐ zero :=
-            eDrop.wk.eqTrans ((congrMul hOneM1 (.eqRefl bi)).eqTrans (zero_mul bi))
-          exact .andI
-            (v1.eqTrans ((add_zero zero).eqSymm.eqTrans (congrAdd v2.eqSymm v3.eqSymm)))
-            (le_congr v3.eqSymm (.eqRefl _) (zero_le _))
-      have s1 := sum_succ' (Γ := Δ) (menuSurviveBitBody bad) t (pairT i' x')
-      have s2 := sum_succ' (Γ := Δ) (menuSurviveBitBody bad) t (pairT (succ i') x')
-      have s3 := sum_succ' (Γ := Δ) (menuStageDropBody bad) t (pairT i' x')
-      have s4 := sum_succ' (Γ := Δ) (menuFailCountBody bad) t (pairT i' x')
-      have hNextEq : Δ ⊢[PRAAx]
-          menuSurvivorCount bad i' (succ t) x' ≐
-            menuSurvivorCount bad (succ i') (succ t) x' + menuConditionedFailCount bad i' (succ t) x' := by
-        apply deriveNat
-        have es1 := natEq s1; have es2 := natEq s2; have es3 := natEq s3
-        have eIH := natEq hIHeq; have eT := natEq hTerm.andE₁
-        dsimp only [menuSurvivorCount, menuConditionedFailCount] at eIH ⊢
-        simp only [LeanProofs.IPRA.Q.mk_add, map_add] at es1 es2 es3 eIH eT ⊢
-        linear_combination es1 + eIH + eT - es2 - es3
-      have hNextLe : Δ ⊢[PRAAx]
-          le (menuConditionedFailCount bad i' (succ t) x')
-            (menuTestFailCount bad i' (succ t) x') := by
-        refine le_of_comb (sl hIHle + sl hTerm.andE₂) ?_ (nn_add (nn_sl hIHle) (nn_sl hTerm.andE₂))
-        have es3 := natEq s3; have es4 := natEq s4
-        dsimp only [menuConditionedFailCount, menuTestFailCount]
-        simp only [sl, menuConditionedFailCount, menuTestFailCount, LeanProofs.IPRA.Q.mk_add, map_add] at es3 es4 ⊢
-        linear_combination es4 - es3
-      exact .andI hNextEq hNextLe
-  simpa [P] using atM
+  refine .andI ?_ ?_
+  · refine Prf.eqTrans ?_ (PairedSum.sum_mix (menuSurviveBitBody bad) (menuStageDropBody bad)
+      M (pairT (succ i) x) (pairT i x))
+    refine sum_congr_bounded (menuSurviveBitBody bad) _ (pairT i x) _ M ?_
+    ipra_enter [_ht] using [subst_pairT]
+    exact (menu_stage_survivor_bit bad (var 0) (Syn.shift i) (Syn.shift x)).eqTrans
+      (PairedSum.mix_at _ _ _ _ _).eqSymm
+  · refine sum_le_params (menuStageDropBody bad) (menuFailCountBody bad) (pairT i x) (pairT i x) M ?_
+    ipra_enter [_ht] using [subst_pairT]
+    refine le_congr (inst2_menuStageDropBody bad _ _ _).eqSymm
+      (inst2_menuFailCountBody bad _ _ _).eqSymm ?_
+    exact le_congr (.eqRefl _) (one_mul _) (mul_le_mul_right _ (Common.monus_le_self _ _))
 
 /-- **Survivor Correctness & Minimality (`sections/rh_reference.tex` line 72)**:
 Whenever at least one survivor exists (`1 ≤ menuSurvivorCount bad K M x`),
@@ -389,76 +244,28 @@ theorem menu_survivor_passes_all (bad : PTm 2) (K M x : PTm n)
        (Fm.all (lt (var 0) (Syn.shift s) ⟶
         le one (ap2 (sumF (testFailAt bad)) (Syn.shift K) (pairT (var 0) (Syn.shift x)))))) := by
   intro s
-  have hSpec0 := Search.search_spec (Γ := Γ) (f := menuJointFailBody bad) M zero (pairT K x)
-  have hsLe : Γ ⊢[PRAAx] le s M := hSpec0.andE₁
+  have hSpec := Search.search_spec (Γ := Γ) (f := menuJointFailBody bad) M zero (pairT K x)
   have hsLt : Γ ⊢[PRAAx] lt s M := by
-    refine .orE (lt_or_eq_of_le hsLe) Prf.hyp0 ?_
-    -- If `s = M`, every `t < M` has `menuJointFailBody(t) ≠ 0`, so `menuSurvivorCount = 0`, contradicting `hPos`!
-    let Δ := (s ≐ M) :: Γ
-    have hsEq : Δ ⊢[PRAAx] s ≐ M := Prf.hyp0
-    have hAllZero : Δ ⊢[PRAAx]
-        Fm.all (lt (var 0) (Syn.shift M) ⟶
-          inst2 (menuSurviveBitBody bad) (var 0) (Syn.shift (pairT K x)) ≐ zero) := by
-      refine .allI (.impI ?_)
-      let t : PTm (n + 1) := var 0
-      let K' := Syn.shift K
-      let M' := Syn.shift M
-      let x' := Syn.shift x
-      let s' := firstMenuSurvivor bad K' M' x'
-      let Δ' := lt t M' :: Δ.map Fm.shift
-      have hsEq' : Δ' ⊢[PRAAx] s' ≐ M' := by
-        simpa only [s', s, K', M', x', Fm.shift, Syn.shift, Fm.subst_eq, subst_firstMenuSurvivor]
-          using hsEq.shift.wk
-      have htLtS : Δ' ⊢[PRAAx] lt t s' := lt_congr (.eqRefl t) hsEq'.eqSymm Prf.hyp0
-      have hMin := (Search.search_spec (Γ := Δ') (f := menuJointFailBody bad) M' t (pairT K' x')).andE₂.andE₂.impE htLtS
-      have hSg1 := sg_eq_one_of_ne_zero hMin
-      have eBit : inst2 (menuSurviveBitBody bad) t (pairT K' x') =
-          monus one (sg (inst2 (menuJointFailBody bad) t (pairT K' x'))) := by
-        rw [menuSurviveBitBody, inst2_vars (menuJointFailBody bad)]
-        simp only [inst2, one, sg, PTm.subst_monus,
-          ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
-      rw [shift_pairT, eBit]
-      exact (congrMonus (.eqRefl one) hSg1).eqTrans (monus_self one)
-    have hSum0 : Δ ⊢[PRAAx] menuSurvivorCount bad K M x ≐ zero :=
-      sum_zero_of_bounded (menuSurviveBitBody bad) (pairT K x) M hAllZero
-    have h1le0 : Δ ⊢[PRAAx] le one zero := le_congr (.eqRefl one) hSum0 hPos.wk
-    exact succ_ne_zero' _ ((monus_zero one).eqSymm.eqTrans h1le0)
-  have hJoint0 : Γ ⊢[PRAAx] ap2 (sumF (testFailAt bad)) K (pairT s x) ≐ zero :=
-    (inst2_menuJointFailBody bad s K x).eqSymm.eqTrans (hSpec0.andE₂.andE₁.impE hsLt)
-  have hPassAll : Γ ⊢[PRAAx]
-      Fm.all (lt (var 0) (Syn.shift K) ⟶
-        inst2 bad (pairT (var 0) (Syn.shift s)) (Syn.shift x) ≐ zero) := by
-    refine .allI (.impI ?_)
-    let i : PTm (n + 1) := var 0
-    let K' := Syn.shift K
-    let s' := Syn.shift s
-    let x' := Syn.shift x
-    let Δ := lt i K' :: Γ.map Fm.shift
-    have hJ0' : Δ ⊢[PRAAx] ap2 (sumF (testFailAt bad)) K' (pairT s' x') ≐ zero := by
-      simpa only [K', s', x', Fm.shift, Syn.shift, Fm.subst_eq, subst_ap2, subst_pairT,
-        ConciseIPRA.PTm.subst_zero] using hJoint0.shift.wk
-    have hTerm0 := sum_zero_elim (testFailAt bad) hJ0' Prf.hyp0
-    have hSg0 := (inst2_testFailAt (Γ := Δ) bad i s' x').eqSymm.eqTrans hTerm0
-    exact eq_zero_of_sg_zero hSg0
-  have hMinAll : Γ ⊢[PRAAx]
-      Fm.all (lt (var 0) (Syn.shift s) ⟶
-        le one (ap2 (sumF (testFailAt bad)) (Syn.shift K) (pairT (var 0) (Syn.shift x)))) := by
-    refine .allI (.impI ?_)
-    let t : PTm (n + 1) := var 0
-    let K' := Syn.shift K
-    let M' := Syn.shift M
-    let x' := Syn.shift x
-    let s' := Syn.shift s
-    let Δ := lt t s' :: Γ.map Fm.shift
-    have hsDef : s' = firstMenuSurvivor bad K' M' x' := by
-      simp only [s', s, K', M', x', Syn.shift, subst_firstMenuSurvivor]
-    have htLt : Δ ⊢[PRAAx] lt t (firstMenuSurvivor bad K' M' x') := by
-      rw [← hsDef]; exact Prf.hyp0
-    have hNe0 := (Search.search_spec (Γ := Δ) (f := menuJointFailBody bad) M' t (pairT K' x')).andE₂.andE₂.impE htLt
-    have hSumNe0 : Δ ⊢[PRAAx] neg (ap2 (sumF (testFailAt bad)) K' (pairT t x') ≐ zero) :=
-      .impI (hNe0.wk.impE ((inst2_menuJointFailBody bad t K' x').wk.eqTrans Prf.hyp0))
-    exact OrderTactics.one_le_of_ne_zero hSumNe0
-  exact .andI hsLt (.andI hPassAll hMinAll)
+    refine .orE (lt_or_eq_of_le hSpec.andE₁) Prf.hyp0 ?_
+    ipra_branch hs with [hPos]
+    refine .botE _ ((OrderTactics.ne_zero_of_one_le hPos).impE ?_)
+    refine sum_zero_of_bounded (menuSurviveBitBody bad) (pairT K x) M ?_
+    ipra_enter [ht] with [hs] using [Search.mu, subst_ap2, subst_pairT]
+    have hmin := Search.search_minimal (f := menuJointFailBody bad)
+      (N := Syn.shift M) (x := pairT (Syn.shift K) (Syn.shift x))
+      (lt_congr (.eqRefl _) hs.eqSymm ht)
+    exact (surviveBit_at bad _ _).eqTrans (OrderTactics.one_le_of_ne_zero hmin)
+  have hJoint0 := (inst2_menuJointFailBody (Γ := Γ) bad s K x).eqSymm.eqTrans
+    (hSpec.andE₂.andE₁.impE hsLt)
+  refine .andI hsLt (.andI ?_ ?_)
+  · ipra_enter [hi] with [hJoint0] using [subst_inst2, subst_ap2, subst_pairT]
+    exact eq_zero_of_sg_zero ((inst2_testFailAt bad _ _ _).eqSymm.eqTrans
+      (sum_zero_elim (testFailAt bad) hJoint0 hi))
+  · ipra_enter [ht] using [s, subst_firstMenuSurvivor, subst_ap2, subst_pairT]
+    have hmin := Search.search_minimal (f := menuJointFailBody bad)
+      (N := Syn.shift M) (x := pairT (Syn.shift K) (Syn.shift x)) ht
+    refine OrderTactics.one_le_of_ne_zero (.impI (hmin.wk.impE ?_))
+    exact (inst2_menuJointFailBody bad _ _ _).eqTrans Prf.hyp0
 
 /-- **Sequential Conditioned-Survivor Cascade (`sections/rh_reference.tex` lines 72–73)**:
 If at each test stage `i < K`, at most `C(i, y)` of the *remaining* survivors fail test `i`,
@@ -481,56 +288,25 @@ theorem sequential_menu_survivor_cascade (bad C : PTm 2) (K M x y : PTm n)
             Fm.all (lt (var 0) (Syn.shift K) ⟶
               inst2 bad (pairT (var 0) (Syn.shift s)) (Syn.shift x) ≐ zero)))) := by
   intro totalDrop surv s
-  let P : Fm PTm (n + 1) :=
-    le (Syn.shift M)
+  have hMain : Γ ⊢[PRAAx] le M (surv + totalDrop) := by
+    ipra_qfind_upto K with (le (Syn.shift M)
       (menuSurvivorCount bad (var 0) (Syn.shift M) (Syn.shift x) +
-        ap2 (sumF C) (var 0) (Syn.shift y))
-  have atK : Γ ⊢[PRAAx] P.subst (Syn.inst K) := by
-    refine qfIndUpTo K (le_QF _ _) ?_ ?_
-    · simp only [P, subst_le, subst_menuSurvivorCount, PTm.subst_add, subst_ap2,
-        ConciseIPRA.PTm.subst_zero, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift]
-      have h0 := menu_survivor_count_zero_stage (Γ := Γ) bad M x
-      have s0 := sum_zero (Γ := Γ) C y
-      exact le_congr (.eqRefl M)
-        ((congrAdd h0 s0).eqTrans (add_zero M)).eqSymm (le_refl M)
-    · simp only [P, subst_le, subst_menuSurvivorCount, PTm.subst_add, subst_ap2,
-        ConciseIPRA.PTm.subst_succ, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
-      refine .impI ?_
-      let i : PTm (n + 1) := var 0
-      let M' := Syn.shift M
-      let x' := Syn.shift x
-      let y' := Syn.shift y
-      let Δ := lt i (Syn.shift K) :: P :: Γ.map Fm.shift
-      have hIH : Δ ⊢[PRAAx] le M' (menuSurvivorCount bad i M' x' + ap2 (sumF C) i y') := Prf.hyp1
-      have hCi : Δ ⊢[PRAAx] le (menuConditionedFailCount bad i M' x') (inst2 C i y') :=
-        hStage.allOpen.wk.wk.impE Prf.hyp0
-      have hPart := (menu_stage_survivor_step (Γ := Δ) bad i M' x').andE₁
-      have hSumS := sum_succ' (Γ := Δ) C i y'
-      refine le_of_comb (sl hIH + sl hCi) ?_ (nn_add (nn_sl hIH) (nn_sl hCi))
-      have ep := natEq hPart; have es := natEq hSumS
-      dsimp only [Δ, P, i, M', x', y'] at ep es ⊢
-      simp only [sl_def, LeanProofs.IPRA.Q.mk_add, map_add] at ep es ⊢
-      rw [ep, es]; ring
-  have hMain : Γ ⊢[PRAAx] le M (surv + totalDrop) := by simpa [P, surv, totalDrop] using atK
-  refine .andI hMain (.impI ?_)
-  let Δ := lt totalDrop M :: Γ
-  have hLt : Δ ⊢[PRAAx] lt totalDrop M := Prf.hyp0
-  have hMain' : Δ ⊢[PRAAx] le M (surv + totalDrop) := hMain.wk
-  have hDecomp := eq_add_of_le (le_of_lt hLt)
-  have hMonusLe : Δ ⊢[PRAAx] le (monus M totalDrop) surv := by
-    refine le_of_comb (sl hMain') ?_ (nn_sl hMain')
-    have ed := natEq hDecomp
-    simp only [sl_def, LeanProofs.IPRA.Q.mk_add, map_add] at ed ⊢
-    rw [ed]; ring
-  have h1leMonus : Δ ⊢[PRAAx] le one (monus M totalDrop) := by
-    refine le_of_comb (sl hLt) ?_ (nn_sl hLt)
-    have ed := natEq hDecomp
-    simp only [sl, one, LeanProofs.IPRA.Q.mk_add, LeanProofs.IPRA.Q.mk_succ,
-      LeanProofs.IPRA.Q.mk_zero, map_add, map_one, map_zero] at ed ⊢
-    rw [ed]; ring
-  have h1leSurv : Δ ⊢[PRAAx] le one surv := le_trans h1leMonus hMonusLe
-  have hPass := menu_survivor_passes_all (Γ := Δ) bad K M x h1leSurv
-  exact .andI hMonusLe (.andI h1leSurv (.andI hPass.andE₁ hPass.andE₂.andE₁))
+        ap2 (sumF C) (var 0) (Syn.shift y))) (le_QF _ _) [surv, totalDrop, subst_le, subst_ap2]
+    · exact le_congr (.eqRefl M) ((congrAdd (menu_survivor_count_zero_stage bad M x)
+        (sum_zero C y)).eqTrans (add_zero M)).eqSymm (le_refl M)
+    · ipra_step [ih, hi]
+      have hCi := hStage.allOpen.wk.wk.impE hi
+      refine le_trans ih (le_congr
+        (congrAdd (menu_stage_survivor_step bad (var 0) (Syn.shift M) (Syn.shift x)).andE₁.eqSymm
+          (.eqRefl _)) ?_ (add_le_add_right _ (add_le_add_left _ hCi)))
+      exact (add_right_comm _ _ _).eqTrans ((add_assoc _ _ _).eqTrans
+        (congrAdd (.eqRefl _) (sum_succ' C _ _).eqSymm))
+  refine .andI hMain ?_
+  ipra_enter [hLt] with [hMain]
+  have hLe := Order.monus_le_of_le_add (le_congr (.eqRefl _) (add_comm _ _) hMain)
+  have hPos := le_trans (Common.one_le_monus_of_lt _ _ hLt) hLe
+  have hPass := menu_survivor_passes_all bad K M x hPos
+  exact .andI hLe (.andI hPos (.andI hPass.andE₁ hPass.andE₂.andE₁))
 
 /-- **Union-Bound Menu Survivor Search (`sections/rh_reference.tex` line 72)**:
 If test `i < K` fails on at most `B(i, y)` menu entries (`menuTestFailCount bad i M x ≤ B(i, y)`)
@@ -553,12 +329,8 @@ theorem bounded_menu_survivor_of_failure_sum_lt (bad B : PTm 2) (K M x y : PTm n
   have hCond : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift K) ⟶
       le (menuConditionedFailCount bad (var 0) (Syn.shift M) (Syn.shift x))
         (inst2 B (var 0) (Syn.shift y))) := by
-    refine .allI (.impI ?_)
-    have h1 := (menu_stage_survivor_step
-      (Γ := lt (var 0) (Syn.shift K) :: Γ.map Fm.shift)
-      bad (var 0) (Syn.shift M) (Syn.shift x)).andE₂
-    have h2 := hBounds.allOpen.wk.impE Prf.hyp0
-    exact le_trans h1 h2
+    ipra_enter [hi]
+    exact le_trans (menu_stage_survivor_step bad _ _ _).andE₂ (hBounds.allOpen.wk.impE hi)
   exact (sequential_menu_survivor_cascade bad B K M x y hCond).andE₂.impE hSumLt
 
 /-! ## Section 2: General-`E` Proposition `fr:prop:split` (`sections/rh_price.tex` lines 212–226 & 257) -/
