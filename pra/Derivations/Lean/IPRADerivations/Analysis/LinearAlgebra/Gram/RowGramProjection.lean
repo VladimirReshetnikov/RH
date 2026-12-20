@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianRealPoints
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.CauchyBinet.RowWeightedGram
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianRationalConjugationFiniteOperations
 
@@ -14,11 +15,11 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRowGramProjection
 open_ipra exports
 open LeanProofs.IPRA.Analysis
 open GaussianRationalFiniteSum (sum subst_sum multiplyBody multiply_body_at)
-open GaussianRationalConjugation (point subst_point point_congr point_mul point_add point_zero point_involution_canonical
-  point_represents point_canonical)
-open GaussianRationalConjugationFiniteOperations (point_sum pointBody point_body_at)
-open GaussianRationalHorner (qadd qmul qzero subst_qmul canonical_unique ofGaussian_canonical represents_congr)
-open GaussianRationalNaturalScale (naturalPoint subst_naturalPoint natural_point_represents)
+open GaussianRationalConjugation
+  (point subst_point point_congr point_mul point_add point_zero point_involution_canonical point_canonical)
+open GaussianRationalConjugationFiniteOperations (point_sum point_body_at)
+open GaussianRationalHorner (qadd qmul qzero subst_qmul)
+open GaussianRationalNaturalScale (naturalPoint subst_naturalPoint)
 open GaussianRationalSyntheticDivision (qmul_congr qadd_congr)
 open GaussianRationalCoefficientScaling (qmul_add)
 open GaussianRationalPowerAlgebra (qmul_commutative qmul_shuffle)
@@ -58,20 +59,6 @@ theorem original_weighted_gram_entry (w : PTm 2) (A b N x : PTm n) {i j : PTm n}
       dot (gramWeight w) leftColumn rightColumn b (pairT A (pairT x (pairT i j))) :=
   weighted_gram_at w A b N x hi hj
 
-private theorem point_natural (a : PTm n) :
-    Γ ⊢[PRAAx] point (naturalPoint a) ≐ naturalPoint a := by
-  open ComplexLogarithmRemainder (scale oneCode) in
-  open GaussianRootAlgebra (equal_of_values re_scale im_scale re_one im_one) in
-  open GaussianRationalReciprocal (re_conjugate im_conjugate) in
-  apply canonical_unique _ _ (scale a oneCode) one (point_canonical _)
-    (ofGaussian_canonical _ _ (le_refl _)) (le_refl _) _ (natural_point_represents a)
-  apply represents_congr (.eqRefl _) _ (.eqRefl _)
-    (point_represents _ _ _ (le_refl _) (natural_point_represents a))
-  apply equal_of_values
-  · simp only [re_conjugate, re_scale, re_one]
-  · simp only [im_conjugate, im_scale, im_one]
-    ring
-
 private theorem point_involution_after_mul (a f : PTm n) :
     Γ ⊢[PRAAx] qmul a (point (point f)) ≐ qmul a f := by
   -- A raw input and its canonical recoding have the same value under multiplication.
@@ -90,7 +77,7 @@ private theorem point_dot_term (weight a b : PTm n) :
     Γ ⊢[PRAAx] point (qmul (qmul (naturalPoint weight) (point a)) b) ≐
       qmul (qmul (naturalPoint weight) (point b)) a := by
   exact (point_mul _ _).eqTrans
-    ((qmul_congr ((point_mul _ _).eqTrans (qmul_congr (point_natural weight) (.eqRefl _)))
+    ((qmul_congr ((point_mul _ _).eqTrans (qmul_congr (GaussianRealPoints.point_naturalPoint weight) (.eqRefl _)))
       (.eqRefl _)).eqTrans
       ((qmul_congr (point_involution_after_mul (naturalPoint weight) a) (.eqRefl _)).eqTrans
         ((qmul_associative _ _ _).eqTrans

@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianRealPoints
 import IPRADerivations.Analysis.Trigonometry.Cyclic.Chords.GaussianCyclicChordSquare
 import IPRADerivations.Analysis.Trigonometry.Cyclic.SineProducts.GaussianCyclicRootProduct
 import IPRADerivations.Analysis.Names.FiniteOperations.Products.Families.GaussianNamedFiniteProductMap
@@ -25,11 +26,10 @@ open GaussianCyclicRootProduct (roots roots_at reconstruction_at)
 open GaussianNamedFiniteProduct (sample sample_zero sample_succ sample_distance rowBoundsAt rowDistance amplification)
 open GaussianNamedFiniteProductMap (normF squareF norm_at square_at sample_norm sample_square)
 open GaussianRationalNormSquareTransport (value value_congr)
-open GaussianRationalConjugation (point)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalHorner (qmul)
 open GaussianRationalReciprocal (qone bound_congr)
-open GaussianRationalNaturalScale (naturalPoint natural_point_represents)
+open GaussianRationalNaturalScale (naturalPoint)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalSyntheticDivision (qsub_congr qmul_congr)
 open GaussianRationalReconstruction (factors factors_zero factors_succ product)
@@ -174,16 +174,6 @@ theorem row_square_error (p N x : PTm n) :
     sineSquareRadius,twiceSineRadius] using
     distance_congr a.eqSymm b.eqSymm (.eqRefl _) (.eqRefl _) (square_error _ _ _ _ hs)
 
-private theorem naturalPoint_real (m : PTm n) : Γ ⊢[PRAAx] point (naturalPoint m) ≐ naturalPoint m := by
-  have r := natural_point_represents (Γ := Γ) m
-  have p := GaussianRationalConjugation.point_represents _ _ _ (le_refl one) r
-  apply GaussianRationalHorner.canonical_unique _ _ _ _ (GaussianRationalConjugation.point_canonical _)
-    (GaussianRationalHorner.ofGaussian_canonical _ _ (le_refl one)) (le_refl one) _ r
-  apply GaussianRationalHorner.represents_congr (.eqRefl _) _ (.eqRefl _) p
-  apply GaussianRootAlgebra.equal_of_values <;>
-    simp only [GaussianRationalReciprocal.re_conjugate,GaussianRationalReciprocal.im_conjugate,
-      GaussianRootAlgebra.re_scale,GaussianRootAlgebra.im_scale,GaussianRootAlgebra.im_one] <;> ring
-
 theorem product_square_error (p N x : PTm n) (hf : Γ ⊢[PRAAx] fine (succ N) p) :
     Γ ⊢[PRAAx] distanceBounded
       (qmul (naturalPoint (succ N)) (naturalPoint (succ N)))
@@ -194,7 +184,7 @@ theorem product_square_error (p N x : PTm n) (hf : Γ ⊢[PRAAx] fine (succ N) p
   let hp := unit_positive (Γ := Γ) p
   have near := distance_congr (.eqRefl _) (product_agrees p N x) (.eqRefl _) (.eqRefl _) (reconstruction_at p N x hf)
   have hC := GaussianNamedFiniteProduct.sample_bound (Γ := Γ) chordF p N chordRadius (data N x) (chord_rows p N x)
-  have first := distance_congr (qmul_congr (.eqRefl M) (naturalPoint_real m)) (sample_norm chordF p N (data N x))
+  have first := distance_congr (qmul_congr (.eqRefl M) (GaussianRealPoints.point_naturalPoint m)) (sample_norm chordF p N (data N x))
     (.eqRefl _) (.eqRefl _) (GaussianRationalNormSquareTransport.distance _ _ _ _ _ _ hp (natural_point_bound m) hC near)
   have last := distance_congr (.eqRefl _) (sample_square sineF p N (data N x)).eqSymm (.eqRefl _) (.eqRefl _)
     (sample_distance (normF chordF) (squareF sineF) p p N radius squareError (unit p) (data N x) (data N x) hp

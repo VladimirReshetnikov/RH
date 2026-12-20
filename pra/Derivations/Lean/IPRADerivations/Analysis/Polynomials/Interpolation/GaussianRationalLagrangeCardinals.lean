@@ -22,11 +22,13 @@ open_ipra
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_length sequence_decode subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length entry_congr)
 open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero qmul canonical evaluate)
-open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qone qone_canonical qmul_congr qsub_congr canonicalCoefficients)
+open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision
+  (qone qmul_congr qsub_congr canonicalCoefficients)
 open LeanProofs.IPRA.Analysis.GaussianRationalMetric (qsub qsub_canonical)
 open LeanProofs.IPRA.Analysis.GaussianRationalReciprocal (power reciprocal normNumerator reciprocal_identity)
 open LeanProofs.IPRA.Analysis.GaussianRationalReconstruction (reconstruct factors factors_succ factors_zero reconstruction_evaluation)
-open LeanProofs.IPRA.Analysis.GaussianRationalCoefficientScaling (scaled scaled_length scaled_lookup scaled_entry_canonical evaluation_linearity)
+open LeanProofs.IPRA.Analysis.GaussianRationalCoefficientScaling
+  (scaled scaled_length evaluation_linearity)
 open LeanProofs.IPRA.Analysis.GaussianRationalMonicReduction (evaluate_congr)
 export GaussianPolynomialDeterminantTerms (scaled_canonical)
 
@@ -217,10 +219,14 @@ theorem cardinal_off_diagonal (R s r : PTm n) (hs : Γ ⊢[PRAAx] lt s (length R
 theorem delta_equal (r s : PTm n) (h : Γ ⊢[PRAAx] r ≐ s) : Γ ⊢[PRAAx]
     GaussianRationalFiberVandermonde.delta r s ≐ qone := RationalArithmetic.select_one _ _ _ (eqb_of_eq h)
 theorem delta_unequal (r s : PTm n) (h : Γ ⊢[PRAAx] neg (r ≐ s)) : Γ ⊢[PRAAx]
-    GaussianRationalFiberVandermonde.delta r s ≐ qzero := by
-  refine .orE (Foundations.BoundedReflection.eqb_cases r s) ?_ ?_
-  · exact RationalArithmetic.select_zero _ _ _ Prf.hyp0
-  · exact .botE _ (.impE h.wk (Foundations.BoundedReflection.eq_of_eqb Prf.hyp0))
+    GaussianRationalFiberVandermonde.delta r s ≐ qzero := RationalArithmetic.select_zero _ _ _ (eqb_of_ne h)
+
+theorem delta_symm (r j : PTm n) : Γ ⊢[PRAAx]
+    GaussianRationalFiberVandermonde.delta r j ≐ GaussianRationalFiberVandermonde.delta j r := by
+  refine .orE (eq_or_ne r j) ?_ ?_
+  · exact (delta_equal _ _ Prf.hyp0).eqTrans (delta_equal _ _ Prf.hyp0.eqSymm).eqSymm
+  · exact (delta_unequal _ _ Prf.hyp0).eqTrans (delta_unequal _ _ (Order.ne_symm Prf.hyp0)).eqSymm
+
 theorem cardinal_evaluation (R s r : PTm n) (h : Γ ⊢[PRAAx] GaussianRationalFiniteRoots.distinct R)
     (hs : Γ ⊢[PRAAx] lt s (length R)) (hr : Γ ⊢[PRAAx] lt r (length R)) : Γ ⊢[PRAAx]
     evaluate (cardinal R s) (entry R r) ≐ GaussianRationalFiberVandermonde.delta r s := by

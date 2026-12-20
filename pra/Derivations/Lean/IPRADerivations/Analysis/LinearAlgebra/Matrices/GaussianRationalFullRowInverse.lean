@@ -15,13 +15,13 @@ open_ipra exports
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalFiberVandermonde (delta subst_delta delta_canonical table subst_table table_lookup)
-open GaussianRationalMatrixFiniteSums (scalarDot subst_scalarData scalar_body_at deltaSum sum_delta delta_body_at)
-open GaussianRationalLagrangeCardinals (delta_equal delta_unequal)
+open GaussianRationalMatrixFiniteSums (scalarDot subst_scalarData scalar_body_at deltaSum delta_body_at)
+open GaussianRationalLagrangeCardinals (delta_symm)
 open GaussianRationalRightMapComposition (right_map_assoc_at)
 open GaussianRationalRowIndependence (transpose subst_transpose transpose_shape transpose_lookup)
 open GaussianRationalOriginalSpanRank (weights subst_weights original_witness)
-open GaussianRationalRowSpan (combinationAt subst_columnData column_body_at combination_lookup membership
-  membership_at)
+open GaussianRationalRowSpan
+  (combinationAt subst_columnData column_body_at combination_lookup membership_at)
 open GaussianRationalRankNullityCriterion (rank)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalRightMapRank (rightMap subst_rightMap right_map_cell)
@@ -121,10 +121,6 @@ theorem inverse_identity (A N L : PTm n) (h : Γ ⊢[PRAAx] rank (transpose A N 
       (Order.shift_lt (Prf.hyp0 : (lt (var 0) (Syn.shift N) :: Γ.map Fm.shift) ⊢[PRAAx] lt (var 0) (Syn.shift N))).wk Prf.hyp0)).eqTrans
       (recode_eq _ (delta_canonical (var (Fin.succ 0)) (var 0)))
 
-private theorem swap_delta (r j : PTm n) : Γ ⊢[PRAAx] delta r j ≐ delta j r :=
-  .orE (eq_or_ne r j) ((delta_equal _ _ Prf.hyp0).eqTrans (delta_equal _ _ Prf.hyp0.eqSymm).eqSymm)
-    ((delta_unequal _ _ Prf.hyp0).eqTrans (delta_unequal _ _ (.impI (.impE Prf.hyp1 Prf.hyp0.eqSymm))).eqSymm)
-
 private def rowReader : PTm 2 := entry (var 1) (var 0)
 
 private theorem row_reader_at (F i j : PTm n) :
@@ -159,7 +155,7 @@ theorem multiply_inverse_right_at (F B b N L i j : PTm n)
         simpa only [Δ,F',B',N',L',i',j',I',I,U,Syn.shift,subst_scalarData,subst_rightMap,subst_inverse,
           subst_pairT,subst_entry,row_reader_at] using
           (scalar_body_at (Γ := Δ) F' I' i' j' (var 0)).eqTrans
-            ((qmul_congr (.eqRefl _) ((inverse_cell (Γ := Δ) B' N' L' (var 0) j' hs Prf.hyp0 (Order.shift_lt hj).wk).eqTrans (swap_delta _ _))).eqTrans
+            ((qmul_congr (.eqRefl _) ((inverse_cell (Γ := Δ) B' N' L' (var 0) j' hs Prf.hyp0 (Order.shift_lt hj).wk).eqTrans (delta_symm _ _))).eqTrans
               ((qmul_commutative _ _).eqTrans d.eqSymm))).eqTrans
         (by simpa only [row_reader_at] using GaussianRationalMatrixFiniteSums.sum_delta rowReader N j (entry F i) hj)))
 

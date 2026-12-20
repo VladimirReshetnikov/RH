@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianRealPoints
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadPairingSchwarz
 
 /-! Cauchy–Schwarz with natural caps on the two energies. If the
@@ -18,17 +19,12 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadPairingCaps
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianRationalHorner (qmul qadd ofGaussian ofGaussian_represents ofGaussian_canonical
-  canonical_unique represents_congr)
+open GaussianRationalHorner (qmul qadd)
 open GaussianRationalMetric (qsub)
-open GaussianRationalNaturalScale (naturalPoint natural_point_mul natural_point_add
-  natural_point_represents)
-open GaussianRationalConjugation (point point_canonical point_represents)
-open GaussianRationalReciprocal (re_conjugate im_conjugate)
-open GaussianRootAlgebra (equal_of_values re_scale im_scale im_one)
-open ComplexLogarithmRemainder (oneCode)
-open GaussianPositiveRealArithmetic (positive positive_congr positive_add positive_multiply
-  positive_natural positive_from_representation)
+open GaussianRationalNaturalScale (naturalPoint natural_point_mul natural_point_add)
+open GaussianRationalConjugation (point)
+open GaussianPositiveRealArithmetic
+  (positive positive_congr positive_add positive_multiply positive_natural)
 open GaussianRationalSyntheticDivision (qmul_congr qsub_congr qadd_congr)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open SpreadProjectionPairing (pairing gap)
@@ -38,27 +34,10 @@ open SpreadPairingSchwarz (gap_congr weighted_difference)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-theorem natural_real (b : PTm n) : Γ ⊢[PRAAx] point (naturalPoint b) ≐ naturalPoint b := by
-  have e := natural_point_represents (Γ := Γ) b
-  refine canonical_unique _ _ _ one (point_canonical _) (ofGaussian_canonical _ _ (le_refl _))
-    (le_refl _) (represents_congr (.eqRefl _) ?_ (.eqRefl _) (point_represents _ _ _ (le_refl _) e)) e
-  apply equal_of_values <;> simp only [re_conjugate,im_conjugate,im_scale,im_one]
-  ring
+theorem natural_real (b : PTm n) : Γ ⊢[PRAAx] point (naturalPoint b) ≐ naturalPoint b :=
+  GaussianRealPoints.point_naturalPoint b
 
-theorem fraction_positive (b : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
-    Γ ⊢[PRAAx] positive (ofGaussian oneCode b) :=
-  positive_from_representation _ one b (ofGaussian_canonical _ _ hb) hb
-    (ofGaussian_represents _ _ hb)
-
-private theorem restore (b x y : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
-    Γ ⊢[PRAAx] qmul (ofGaussian oneCode b) (qmul (naturalPoint b) (qsub x y)) ≐ qsub x y := by
-  unfold naturalPoint
-  ipra_gauss_eq with [hb]
-
-theorem cancel_natural (b x y : PTm n) (hb : Γ ⊢[PRAAx] le one b)
-    (h : Γ ⊢[PRAAx] positive (qmul (naturalPoint b) (qsub x y))) :
-    Γ ⊢[PRAAx] positive (qsub x y) :=
-  positive_congr (restore b x y hb) (positive_multiply _ _ (fraction_positive b hb) h)
+export GaussianRealPoints (fraction_positive cancel_natural)
 
 theorem modulus_positive (X Y M N : PTm n) :
     Γ ⊢[PRAAx] positive (qmul (pairing X Y M N) (pairing Y X M N)) :=

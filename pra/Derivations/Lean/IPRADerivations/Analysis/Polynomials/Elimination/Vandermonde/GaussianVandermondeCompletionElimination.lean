@@ -23,8 +23,7 @@ open GaussianTranslatedNonconstant (recode recode_congr recode_eq)
 open GaussianRationalReciprocal (power)
 open GaussianPolynomialDeterminantTerms (cell)
 open GaussianRationalFiberVandermonde (delta weight W W_lookup table table_lookup)
-open GaussianRationalMatrixFiniteSums (matrixProduct scalarDot product_lookup scalar_body_at deltaBody
-  deltaSum)
+open GaussianRationalMatrixFiniteSums (matrixProduct scalarDot product_lookup scalar_body_at deltaSum)
 open GaussianScalarDeterminant (scalarDet)
 open GaussianScalarTriangularDeterminant (belowZeros diagonalOnes)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
@@ -45,13 +44,7 @@ ipra_subst eliminated
 theorem delta_congr {a b c d : PTm n} (ha : Γ ⊢[PRAAx] a ≐ b) (hc : Γ ⊢[PRAAx] c ≐ d) : Γ ⊢[PRAAx]
     delta a c ≐ delta b d := by
   ipra_congr (delta (var 0) (var 1) : PTm 2) with [ha, hc]
-theorem delta_symm (r j : PTm n) : Γ ⊢[PRAAx] delta r j ≐ delta j r := by
-  refine .orE (eq_or_ne r j) ?_ ?_
-  · exact (GaussianRationalLagrangeCardinals.delta_equal _ _ Prf.hyp0).eqTrans
-      (GaussianRationalLagrangeCardinals.delta_equal _ _ Prf.hyp0.eqSymm).eqSymm
-  · have reverse : neg (r ≐ j) :: Γ ⊢[PRAAx] neg (j ≐ r) := .impI (.impE Prf.hyp1 Prf.hyp0.eqSymm)
-    exact (GaussianRationalLagrangeCardinals.delta_unequal _ _ Prf.hyp0).eqTrans
-      (GaussianRationalLagrangeCardinals.delta_unequal _ _ reverse).eqSymm
+export GaussianRationalLagrangeCardinals (delta_symm)
 
 theorem eliminator_tail (R r j : PTm n) (hr : Γ ⊢[PRAAx] lt r (length R)) (hj : Γ ⊢[PRAAx] le (length R) j) : Γ ⊢[PRAAx]
     eliminatorWeight R r j ≐ qnegative (power (entry R r) j) :=

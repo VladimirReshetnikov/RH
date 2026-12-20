@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianRealPoints
 import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.GaussianIntegerDescent
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianMatrixOperations
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianPrimeDivisibility
@@ -21,7 +22,6 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Euler (rem_one)
 open LeanProofs.IPRA.AnalyticNumberTheory.ValuationMul (not_dvd_one)
 open GaussianScalarDiagonalDeterminant (diagonal diagonal_lookup subst_diagonal weight_upper)
 open GaussianRationalSyntheticDivision (qmul_congr)
-open GaussianRationalConjugation (point)
 open GaussianIntegerCell
   (isIntCell subst_isIntCell isIntCell_congr isIntCell_qnegative isIntCell_qadd isIntCell_qmul isIntCell_sum
    isIntCell_point isIntCell_qone isIntCell_qzero isIntCell_of_mul_pow_isIntCell_and_qIntegral
@@ -249,14 +249,10 @@ theorem isIntCell_delta (a b : PTm n) : Γ ⊢[PRAAx] isIntCell (delta a b) := b
   · exact isIntCell_congr (delta_equal _ _ Prf.hyp0).eqSymm isIntCell_qone
   · exact isIntCell_congr (delta_unequal _ _ Prf.hyp0).eqSymm isIntCell_qzero
 
-theorem point_delta (a b : PTm n) : Γ ⊢[PRAAx] point (delta a b) ≐ delta a b :=
-  isIntCell_point (isIntCell_delta a b)
+export GaussianRealPoints (point_delta)
 
-theorem delta_symm_eq (a b : PTm n) : Γ ⊢[PRAAx] delta a b ≐ delta b a := by
-  refine .orE (eq_or_ne a b) ?_ ?_
-  · exact (delta_equal _ _ Prf.hyp0).eqTrans (delta_equal _ _ Prf.hyp0.eqSymm).eqSymm
-  · exact (delta_unequal _ _ Prf.hyp0).eqTrans
-      (delta_unequal _ _ (.impI (.impE Prf.hyp1 Prf.hyp0.eqSymm))).eqSymm
+theorem delta_symm_eq (a b : PTm n) : Γ ⊢[PRAAx] delta a b ≐ delta b a :=
+  GaussianRationalLagrangeCardinals.delta_symm a b
 
 theorem integerCells_diagonal {c m : PTm n} (hc : Γ ⊢[PRAAx] isIntCell c) :
     Γ ⊢[PRAAx] integerCells (diagonal c m m) m := by

@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianRealPoints
 import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.Gaussian
 import IPRADerivations.Analysis.RationalArithmetic.Representations.RationalPrimeCongruence
 import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
@@ -21,15 +22,14 @@ open LeanProofs.IPRA.AnalyticNumberTheory.ValuationMul (not_dvd_one)
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_of_eq' eq_of_dvd' dvd_mul' dvd_self')
 open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_congr zabs_scale zabs_ofNat)
 open ComplexLogarithmRemainder (oneCode code scale re im eval_re_code eval_im_code)
-open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_congr radius_represents)
-open GaussianNaturalFraction (natural_radius radius_embedding radius_reciprocal)
-open GaussianRationalConjugation (point point_congr point_embed)
+open GaussianDominantPairAlgebra (radiusNumerator radius_congr radius_represents)
+open GaussianNaturalFraction (natural_radius)
 open GaussianRationalHorner
   (qmul qmul_canonical qmul_represents ofGaussian ofGaussian_canonical ofGaussian_represents
    represents represents_cancel represents_congr)
 open GaussianRationalL1 (rawDen rawGaussian raw_represents raw_den_positive)
 open GaussianRationalNaturalScale (naturalPoint)
-open GaussianRationalSyntheticDivision (qone qmul_congr)
+open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRootAlgebra (equal equal_of_values re_mul im_mul re_one im_one re_scale im_scale)
 open RationalNormalForm (absolute_scale_right)
 open RationalPrimeDivisibility
@@ -138,23 +138,8 @@ theorem qDivisible_mul_prime {p k q : PTm n} (hp : Γ ⊢[PRAAx] prime p)
   qDivisible_congr_exp p _ (by ipra_ring : Γ ⊢[PRAAx] one + k ≐ succ k)
     (qDivisible_qmul hp (qDivisible_naturalPoint_prime hp) hq)
 
-theorem point_radius (a b : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
-    Γ ⊢[PRAAx] point (radiusPoint a b) ≐ radiusPoint a b := by
-  have e := radius_embedding a b hb
-  exact (point_congr e.eqSymm).eqTrans ((point_embed _).eqTrans e)
-
-theorem point_naturalPoint (a : PTm n) :
-    Γ ⊢[PRAAx] point (naturalPoint a) ≐ naturalPoint a :=
-  (point_congr (natural_radius a)).eqTrans ((point_radius a one (le_refl one)).eqTrans (natural_radius a).eqSymm)
-
-theorem point_ofGaussian_oneCode {d : PTm n} (hd : Γ ⊢[PRAAx] le one d) :
-    Γ ⊢[PRAAx] point (ofGaussian oneCode d) ≐ ofGaussian oneCode d :=
-  point_radius one d hd
-
-theorem qmul_naturalPoint_ofGaussian_oneCode {d : PTm n} (hd : Γ ⊢[PRAAx] le one d) :
-    Γ ⊢[PRAAx] qmul (naturalPoint d) (ofGaussian oneCode d) ≐ qone :=
-  (qmul_congr (natural_radius d) (.eqRefl (ofGaussian oneCode d))).eqTrans
-    (radius_reciprocal one d (le_refl one) hd)
+export GaussianRealPoints
+  (point_radius point_naturalPoint point_ofGaussian_oneCode qmul_naturalPoint_ofGaussian_oneCode)
 
 #print axioms qDivisible_mul_inv_scaled
 #print axioms qIntegral_mul_inv_scaled

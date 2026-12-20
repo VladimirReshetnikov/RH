@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianRealPoints
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborPaddingInverse
 
 /-! Pulling a split form back along a padded map acts on the
@@ -12,17 +13,15 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborPadding
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalFiberVandermonde (delta)
-open GaussianRationalLagrangeCardinals (delta_equal delta_unequal)
 open GaussianVandermondeCompletionElimination (delta_symm)
-open GaussianRationalConjugation (point point_congr point_one point_zero)
+open GaussianRationalConjugation (point_congr point_zero)
 open GaussianTranslatedNonconstant (recode subst_recode recode_eq recode_congr recode_canonical)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalRightMapRank (rightMap subst_rightMap right_map_cell)
-open GaussianRationalMatrixFiniteSums (scalar_body_at subst_scalarData deltaBody delta_body_at sum_delta)
+open GaussianRationalMatrixFiniteSums (scalar_body_at subst_scalarData)
 open SpreadOrthogonalProjector (adjoint subst_adjoint adjoint_at)
 open SpreadNeighborTraceForm (pull subst_pull)
-open SpreadMatrixTrace (same subst_same)
+open SpreadMatrixTrace (subst_same)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 variable {X T A M N i j : PTm n}
@@ -44,14 +43,6 @@ theorem pull_block (X : PTm n) (h : Γ ⊢[PRAAx] le M N) (b : Γ ⊢[PRAAx] blo
     Γ ⊢[PRAAx] block (pull T (pad X M N) N) (pull A X M) M N :=
   product h (star h (pad_block X h)) (product h b (pad_block X h))
 
-private theorem point_delta (i j : PTm n) :
-    Γ ⊢[PRAAx] point (delta i j) ≐ delta i j := by
-  refine .orE (eq_or_ne i j) ?_ ?_
-  · have a := delta_equal i j (Prf.hyp0 : (i ≐ j) :: Γ ⊢[PRAAx] i ≐ j)
-    exact (point_congr a).eqTrans (point_one.eqTrans a.eqSymm)
-  · have a := delta_unequal i j (Prf.hyp0 : neg (i ≐ j) :: Γ ⊢[PRAAx] neg (i ≐ j))
-    exact (point_congr a).eqTrans (point_zero.eqTrans a.eqSymm)
-
 private def down : PTm 2 := cell (fstT (var 1)) (var 0) (sndT (var 1))
 
 private theorem down_at (A i j : PTm n) :
@@ -66,7 +57,7 @@ theorem last_row (A X : PTm n) (hi : Γ ⊢[PRAAx] lt i N) (hj : Γ ⊢[PRAAx] l
   refine GaussianRationalFiniteSum.sum_congr_bounded _ (GaussianRationalMatrixFiniteSums.deltaBody down) N _ (pairT i (pairT A j)) ?_
   ipra_enter [hk] with [hi,e] using [subst_scalarData,subst_adjoint,subst_pad]
   have d := (outer_column (Syn.shift X) hk hi e).eqTrans (delta_symm _ _)
-  have r := (adjoint_at _ _ _ _ _ hk hi).eqTrans ((point_congr d).eqTrans (point_delta _ _))
+  have r := (adjoint_at _ _ _ _ _ hk hi).eqTrans ((point_congr d).eqTrans (GaussianRealPoints.point_delta _ _))
   exact (scalar_body_at _ _ _ _ _).eqTrans ((qmul_congr r (down_at _ _ _).eqSymm).eqTrans
     (GaussianRationalMatrixFiniteSums.delta_body_at _ _ _ _).eqSymm)
 

@@ -17,7 +17,6 @@ open GaussianPolynomialDeterminantTerms (cell)
 open GaussianRationalCurveFibers (gaussian_one_nonzero)
 open GaussianRationalFiberVandermonde (delta)
 open GaussianRationalHorner (qzero)
-open GaussianRationalLagrangeCardinals (delta_equal delta_unequal)
 open GaussianRationalMatrixFiniteSums
   (matrixProduct scalarDot scalar_body_at product_lookup subst_scalarData subst_matrixProduct)
 open GaussianRationalPowerAlgebra (qmul_commutative)
@@ -34,11 +33,8 @@ set_option linter.unusedSimpArgs false
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 /-- The two bounded indices of a Gaussian identity entry can be exchanged. -/
-theorem swap_delta (r j : PTm n) : Γ ⊢[PRAAx] delta r j ≐ delta j r := by
-  refine .orE (eq_or_ne r j) ?_ ?_
-  · exact (delta_equal r j Prf.hyp0).eqTrans
-      (delta_equal j r (Prf.hyp0 : (r ≐ j) :: Γ ⊢[PRAAx] r ≐ j).eqSymm).eqSymm
-  · exact (delta_unequal r j Prf.hyp0).eqTrans (delta_unequal j r (Order.ne_symm Prf.hyp0)).eqSymm
+theorem swap_delta (r j : PTm n) : Γ ⊢[PRAAx] delta r j ≐ delta j r :=
+  GaussianRationalLagrangeCardinals.delta_symm r j
 
 private theorem transpose_product_dot (A B m r j : PTm n)
     (hr : Γ ⊢[PRAAx] lt r m) (hj : Γ ⊢[PRAAx] lt j m) :

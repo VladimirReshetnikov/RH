@@ -23,19 +23,12 @@ open GaussianRationalRightMapRank (rightMap right_map_cell subst_rightMap)
 open GaussianRationalRowElimination (nullRows null_at)
 open GaussianRationalRowIndependence (transpose transpose_lookup transpose_shape subst_transpose)
 open GaussianRationalSyntheticDivision (qmul_congr)
-open GaussianRationalLagrangeCardinals (delta_equal delta_unequal)
+open GaussianRationalLagrangeCardinals (delta_symm)
 open GaussianTranslatedNonconstant (recode recode_congr subst_recode)
 
 set_option autoImplicit false
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem swap_delta (i j : PTm n) : Γ ⊢[PRAAx] delta i j ≐ delta j i := by
-  refine .orE (eq_or_ne i j) ?_ ?_
-  · exact (delta_equal i j Prf.hyp0).eqTrans
-      (delta_equal j i (Prf.hyp0 : (i ≐ j) :: Γ ⊢[PRAAx] i ≐ j).eqSymm).eqSymm
-  · exact (delta_unequal i j Prf.hyp0).eqTrans
-      (delta_unequal j i (Order.ne_symm Prf.hyp0)).eqSymm
 
 private theorem identity_at (A N i j : PTm n) (h : Γ ⊢[PRAAx] identityCells A N)
     (hi : Γ ⊢[PRAAx] lt i N) (hj : Γ ⊢[PRAAx] lt j N) :
@@ -91,7 +84,7 @@ theorem transpose_identity (B U N L : PTm n)
   have left := right_map_cell (transpose U' L' N') (transpose B' N' L') N' L' N' i j hi hj
   have right := right_map_cell B' U' N' L' N' j i hj hi
   have e := left.eqTrans ((transpose_scalar_dot B' U' N' L' i j hi hj).eqTrans right.eqSymm)
-  have checked := (recode_congr e).eqTrans ((identity_at _ _ j i hs hj hi).eqTrans (swap_delta j i))
+  have checked := (recode_congr e).eqTrans ((identity_at _ _ j i hs hj hi).eqTrans (delta_symm j i))
   simpa only [Δ,B',U',N',L',i,j,Syn.shift,subst_rightMap,subst_transpose,Syn.subst_subst,
     Syn.subst_var,Fin.succ_zero_eq_one] using checked
 

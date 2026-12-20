@@ -182,8 +182,7 @@ private theorem column_scalar_at (T N j s : PTm n) :
   ipra_congr (solutionScalar (var 0) (var 1) (var 2) (var 3) : PTm 4) with [fst_pair T (pairT N j), tail.fstE, tail.sndE, .eqRefl s]
 
 theorem delta_symm (a b : PTm n) : Γ ⊢[PRAAx] delta a b ≐ delta b a :=
-  .orE (eq_or_ne a b) ((delta_equal a b Prf.hyp0).eqTrans (delta_equal b a Prf.hyp0.eqSymm).eqSymm)
-    ((delta_unequal a b Prf.hyp0).eqTrans (delta_unequal b a (.impI (.impE Prf.hyp1 Prf.hyp0.eqSymm))).eqSymm)
+  GaussianRationalLagrangeCardinals.delta_symm a b
 
 /-! ## The inverse as the selection of the solution -/
 
