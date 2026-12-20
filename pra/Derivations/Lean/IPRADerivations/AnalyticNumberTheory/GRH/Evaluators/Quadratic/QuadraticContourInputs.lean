@@ -20,20 +20,9 @@ open OneSidedSplitPolynomial OneSidedLocalMajorant
 open OneSidedLeftMesh (abscissa abscissa_mem meshDivisions safetyRadius)
 open OneSidedHorizontalMesh (height horizontalDivisions)
 open OneSidedHorizontalContour (select_horizontal_phi_from_disks)
-open QuarticTaylorContour (bins bottom weight)
+open QuarticTaylorContour (bins bottom weight weight_nonneg bin_height)
 open QuarticTaylorApproximation (anchor innerRadius left_disk_mem_inner_disk)
 open QuadraticCharacterReading (character character_ne_principal)
-
-private theorem bin_height (v : ℕ × Bool) : |bottom v+1/2| ≤ (v.1 : ℝ)+1/2 := by
-  have hv : (0 : ℝ) ≤ v.1 := Nat.cast_nonneg _
-  unfold bottom
-  split <;> exact abs_le.2 ⟨by linarith,by linarith⟩
-
-private theorem weight_nonneg (H j : ℕ) : 0 ≤ weight H j := by
-  unfold weight
-  split
-  · norm_num
-  · split <;> positivity
 
 /-- The original left, top and bottom lines follow from the disk inputs
 with the explicit pole coefficient included in the contour integrand. -/
@@ -100,7 +89,7 @@ theorem select_quadratic_lines {ι : Type*} [DecidableEq ι]
         ‖phi s α leading 0 ⟨c,t⟩‖)) ≤ 2800*(∑ v ∈ bins J, weight H v.1*d v.1) ∧
       (∫ x : ℝ in (1/4)..2, ‖phi s α leading 0 ⟨x,T⟩‖)+
         (∫ x : ℝ in (1/4)..2, ‖phi s α leading 0 ⟨x,-T⟩‖) ≤ 7200*d J := by
-  letI : NeZero p := ⟨hp.ne_zero⟩
+  let : NeZero p := ⟨hp.ne_zero⟩
   let χ := character p hp
   have hχ : χ ≠ 1 := character_ne_principal p hp hp₂
   refine select_lines_from_disk_inputs s α leading 0 p J H Y hp.pos hJ (by simp) ?_

@@ -22,7 +22,7 @@ open RetainedHorizontalPassingMark (accepts)
 open RetainedHorizontalCostDiskMask (physicalCenter)
 open RetainedContourGuardScaling (height_guard_scale)
 open RetainedHorizontalContourClearance (heightGuard)
-open QuarticTaylorContour (bins bottom weight)
+open QuarticTaylorContour (bins bottom weight weight_nonneg bin_height)
 open RetainedRectangleRootSelection (physicalRoot meshDenominator leftNumerator heightNumerator read_selected_mesh)
 open RetainedSelectedMeshSchedule (reportLeftDivisions reportHeightDivisions safetyDenominator read_report_divisions)
 open RetainedVerticalContourClearance (realGuard)
@@ -41,17 +41,6 @@ variable {n : ℕ}
 
 private theorem report_bin_index (J : ℕ) (b : ℕ × Bool) (hb : b ∈ bins J) : b.1 ≤ J := by
   exact Nat.le_of_lt_succ (Finset.mem_range.1 (Finset.mem_product.1 hb).1)
-
-private theorem report_bin_height (b : ℕ × Bool) : |bottom b+1/2| ≤ (b.1 : ℝ)+1/2 := by
-  have h : (0 : ℝ) ≤ (b.1 : ℝ) := Nat.cast_nonneg _
-  unfold bottom
-  split <;> exact abs_le.2 ⟨by linarith,by linarith⟩
-
-private theorem report_weight_nonneg (H j : ℕ) : 0 ≤ weight H j := by
-  unfold weight
-  split
-  · norm_num
-  · split <;> positivity
 
 /-- At the report's prescribed left division count the actual principal
 split supplies a left mark, its exact object clearance at the original
@@ -87,10 +76,10 @@ theorem exists_principal_left_mark (q J k y h : PTm n) (e : Fin n → ℕ)
       (1/8 : ℝ) ≤ ‖(splitPolynomial ids α lead).eval (center b)‖ := by
     rw [align]
     exact report_disk_inputs q J k e hq hk b.1 (report_bin_index jMax b hb)
-      (center b) rfl (report_bin_height b)
+      (center b) rfl (bin_height b)
   obtain ⟨a,ha,separated,cheap⟩ := select_weighted_phi_from_disks ids (bins jMax) α lead 1
     (termValue q e) jMax Y hq (by simp) bottom (fun b => weight (termValue h e) b.1)
-    Prod.fst center (fun b _ => report_weight_nonneg _ b.1) (fun _ _ => rfl) (fun _ _ => rfl)
+    Prod.fst center (fun b _ => weight_nonneg _ b.1) (fun _ _ => rfl) (fun _ _ => rfl)
     (fun b hb => (disk b hb).1) (fun b hb => (disk b hb).2)
   have Nread : termValue N e = meshDivisions ids.card jMax Y := by
     simpa only [N,ids,jMax,Y,Finset.card_range] using (read_report_divisions R J y h e).1

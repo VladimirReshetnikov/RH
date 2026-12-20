@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Horizontal.OneSidedHorizontalError
+import IPRADerivations.Analysis.Logarithm.PositiveAxis.Bounds.LogSqrtBound
+import IPRADerivations.Analysis.Complex.Contours.OneSidedHorizontalError
 import Mathlib.Analysis.SumIntegralComparisons
 import Mathlib.NumberTheory.LSeries.DirichletContinuation
 import Mathlib.NumberTheory.LSeries.Nonvanishing
@@ -16,15 +17,6 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.OneSidedEulerLine
 
 open MeasureTheory Metric Set OneSidedHorizontalError OneSidedLocalMajorant
 open scoped LSeries.notation ArithmeticFunction.vonMangoldt Interval
-
-private theorem log_le_sqrt {x : ℝ} (hx : 0 < x) : Real.log x ≤ Real.sqrt x := by
-  have hs : 0 < Real.sqrt x := Real.sqrt_pos.2 hx
-  have hlog2 := Real.log_le_sub_one_of_pos (show 0 < (2 : ℝ) by norm_num)
-  have h := Real.log_le_sub_one_of_pos (show 0 < Real.sqrt x/2 by positivity)
-  rw [Real.log_div hs.ne' (by norm_num)] at h
-  conv_lhs => rw [← Real.sq_sqrt hx.le, Real.log_pow]
-  push_cast
-  linarith
 
 private theorem power_tsum_le_two :
     (∑' n : ℕ, ((n+2 : ℕ) : ℝ)^(-3/2 : ℝ)) ≤ 2 := by
@@ -78,13 +70,13 @@ theorem norm_neg_logDeriv_LFunction_le_two {q : ℕ} [NeZero q]
   intro n
   let k := n+2
   have hk : 0 < (k : ℝ) := by positivity
-  rw [LSeries.norm_term_eq,if_neg (by omega),hz,Real.rpow_two]
+  rw [LSeries.norm_term_eq,ite_eq_right (by omega),hz,Real.rpow_two]
   have ha : ‖f k‖ ≤ Real.log k := by
     change ‖χ k * ((Λ k : ℝ) : ℂ)‖ ≤ _
     rw [norm_mul,Complex.norm_real,Real.norm_of_nonneg ArithmeticFunction.vonMangoldt_nonneg]
     exact (mul_le_of_le_one_left ArithmeticFunction.vonMangoldt_nonneg (χ.norm_le_one _)).trans
       ArithmeticFunction.vonMangoldt_le_log
-  refine (div_le_div_of_nonneg_right (ha.trans (log_le_sqrt hk)) (sq_nonneg (k : ℝ))).trans_eq ?_
+  refine (div_le_div_of_nonneg_right (ha.trans (LeanProofs.IPRA.Analysis.log_le_sqrt_of_pos hk)) (sq_nonneg (k : ℝ))).trans_eq ?_
   rw [Real.sqrt_eq_rpow,← Real.rpow_two,← Real.rpow_sub hk]
   norm_num [k]
 

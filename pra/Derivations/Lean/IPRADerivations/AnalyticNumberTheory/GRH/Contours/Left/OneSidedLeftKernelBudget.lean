@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedKernelBins
+import IPRADerivations.Analysis.Complex.Contours.OneSidedKernelBins
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.Taylor.QuarticTaylorContourResidues
 
 /-!
@@ -55,7 +55,7 @@ theorem integral_signed_bins (J : ℕ) (f : ℝ → ℝ) (hf : Continuous f) :
     simp only [Fintype.sum_bool]
     apply Finset.sum_congr rfl
     intro j _
-    simp only [bottom,Bool.false_eq_true,if_false,if_true]
+    simp only [bottom,Bool.false_eq_true,ite_false,ite_true]
     rw [show -(j : ℝ)-1 = -((j : ℝ)+1) by ring,
       show -((j : ℝ)+1)+1 = -(j : ℝ) by ring, _root_.add_comm]
   rw [hsum,hneg',hpos',hjoin]

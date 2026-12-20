@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.Perron.OneSidedPerronInversion
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.Taylor.QuarticTaylorContour
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Horizontal.OneSidedHorizontalError
+import IPRADerivations.Analysis.Complex.Contours.OneSidedHorizontalError
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 /-!

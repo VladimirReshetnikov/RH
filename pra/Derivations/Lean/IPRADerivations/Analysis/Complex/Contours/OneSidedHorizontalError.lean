@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Horizontal.OneSidedHorizontalContour
+import IPRADerivations.Analysis.Complex.Contours.OneSidedLocalMajorant
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 
 /-!
@@ -55,9 +55,7 @@ theorem report_charge_le_sqrt {q J : ℝ} (hq : 1 ≤ q) (hJ : 1 ≤ J) :
   have hJ8 := Real.log_le_log (show 0 < J+8 by linarith) (show J+8 ≤ 16*J by linarith)
   rw [Real.log_mul (by norm_num) hJ0.ne'] at hJ8
   have hlogJ : Real.log J ≤ 2*(Real.sqrt J-1) := by
-    have hJs : Real.log J = 2*Real.log (Real.sqrt J) := by
-      conv_lhs => rw [← Real.sq_sqrt hJ0.le, Real.log_pow]; norm_num
-    rw [hJs]; linarith [Real.log_le_sub_one_of_pos (Real.sqrt_pos.2 hJ0)]
+    linarith [Real.log_sqrt hJ0.le, Real.log_le_sub_one_of_pos (Real.sqrt_pos.2 hJ0)]
   rw [Real.log_mul (by positivity) (by positivity), Real.log_mul (by norm_num) hq0.ne', Real.log_pow]
   push_cast
   nlinarith only [hlarge, h16, hJ8, Real.one_le_sqrt.2 hJ, hlogJ, Real.log_le_sub_one_of_pos hq0,

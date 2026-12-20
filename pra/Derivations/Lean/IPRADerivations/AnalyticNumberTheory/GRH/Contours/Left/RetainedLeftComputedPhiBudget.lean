@@ -21,7 +21,7 @@ open OneSidedPoleAverage (leftMajorant)
 open OneSidedRadiusChoice (radius_between radiusChoice)
 open OneSidedSelectedLeftBound (integral_phi_le_binCost)
 open OneSidedSplitPolynomial (splitPolynomial)
-open QuarticTaylorContour (bins bottom weight)
+open QuarticTaylorContour (bins bottom weight weight_nonneg)
 open RetainedLeftBinMask (mask dataTable)
 open RetainedLeftCommonCharge (chargeBody chargeDenominator charge_body_at read_common_charge)
 open RetainedLeftComputedBinMask (radiusTable)
@@ -50,12 +50,6 @@ private theorem binCost_mono_charge {ι : Type*} (P : Finset ι) (α : ι → �
   intro t _
   unfold leftMajorant
   gcongr
-
-private theorem weight_nonnegative (H j : ℕ) : 0 ≤ weight H j := by
-  unfold weight
-  split
-  · norm_num
-  · split <;> positivity
 
 private theorem sum_signed_bins (J : ℕ) (f : ℕ × Bool → ℝ) :
     (∑ b ∈ bins J, f b) = ∑ j ∈ Finset.range (J+1), (f (j,true)+f (j,false)) := by
@@ -137,7 +131,7 @@ theorem phi_budget_of_computed_score (q J H R N a : PTm n) (e : Fin n → ℕ) (
     (binary true) (binary false) hpaid
   calc
     _ ≤ ∑ b ∈ bins jMax, w b.1*cost b :=
-      Finset.sum_le_sum fun b hb => mul_le_mul_of_nonneg_left (hcost b hb) (weight_nonnegative _ _)
+      Finset.sum_le_sum fun b hb => mul_le_mul_of_nonneg_left (hcost b hb) (weight_nonneg _ _)
     _ = ∑ j ∈ Finset.range (jMax+1), w j*(cost (j,true)+cost (j,false)) := by
       rw [sum_signed_bins]
       exact Finset.sum_congr rfl fun j _ => by ring

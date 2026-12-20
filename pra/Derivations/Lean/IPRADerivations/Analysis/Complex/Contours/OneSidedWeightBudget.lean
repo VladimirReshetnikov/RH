@@ -1,4 +1,8 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedKernelBins
+import IPRADerivations.Analysis.Logarithm.PositiveAxis.Bounds.LogSqrtBound
+import IPRADerivations.Analysis.Complex.Contours.OneSidedHeightBins
+import IPRADerivations.Analysis.Complex.OneSidedRemainder
+import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+import Mathlib.Analysis.SumIntegralComparisons
 import Mathlib.NumberTheory.Harmonic.Bounds
 
 /-!
@@ -14,19 +18,15 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.OneSidedWeightBudget
 
 open MeasureTheory Set
-open QuarticTaylorContour (weight bins)
+open QuarticTaylorContour (weight bins weight_nonneg)
 open scoped BigOperators
 
 /-- The logarithmic disk charge for the (j)th bin. -/
 noncomputable def charge (q j : ℕ) : ℝ :=
   Real.log (1600*(q : ℝ)*(j+8)^2)
 
-private theorem charge_nonneg {q : ℕ} (hq : 0 < q) (j : ℕ) : 0 ≤ charge q j := by
-  have hq1 : (1 : ℝ) ≤ q := by exact_mod_cast hq
-  have hj1 : (1 : ℝ) ≤ (j : ℝ)+8 := by linarith [Nat.cast_nonneg (α := ℝ) j]
-  apply Real.log_nonneg
-  exact one_le_mul_of_one_le_of_one_le (one_le_mul_of_one_le_of_one_le (by norm_num) hq1)
-    (one_le_pow₀ hj1)
+private theorem charge_nonneg {q : ℕ} (hq : 0 < q) (j : ℕ) : 0 ≤ charge q j :=
+  zero_le_one.trans (OneSidedRemainder.disk_log_ge_one q j hq)
 
 private theorem charge_mono {q : ℕ} (hq : 0 < q) : Monotone (charge q) := by
   have hq0 : (0 : ℝ) < q := Nat.cast_pos.2 hq
@@ -36,21 +36,11 @@ private theorem charge_mono {q : ℕ} (hq : 0 < q) : Monotone (charge q) := by
   exact Real.log_le_log (by positivity)
     (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) hjk' 2) (by positivity))
 
-private theorem weight_nonneg (H j : ℕ) : 0 ≤ weight H j := by
-  unfold weight
-  split
-  · norm_num
-  · split <;> positivity
-
 private theorem harmonic_head_le (H : ℕ) :
     (∑ j ∈ Finset.Ico 1 H, (j : ℝ)⁻¹) ≤ 1+Real.log H := by
-  have hs : Finset.Ico 1 H ⊆ Finset.Icc 1 H := by
-    intro i hi
-    have h := Finset.mem_Ico.1 hi
-    exact Finset.mem_Icc.2 ⟨h.1,h.2.le⟩
   calc
     _ ≤ ∑ j ∈ Finset.Icc 1 H, (j : ℝ)⁻¹ :=
-      Finset.sum_le_sum_of_subset_of_nonneg hs (by intros; positivity)
+      Finset.sum_le_sum_of_subset_of_nonneg Finset.Ico_subset_Icc_self (by intros; positivity)
     _ = (harmonic H : ℝ) := by
       simp only [harmonic_eq_sum_Icc,Rat.cast_sum,Rat.cast_inv,Rat.cast_natCast]
     _ ≤ _ := harmonic_le_one_add_log H
@@ -61,7 +51,7 @@ private theorem weighted_head_le {q H : ℕ} (hq : 0 < q) (hH : 0 < H) :
   rw [Finset.sum_range_eq_add_Ico _ hH]
   have hD : 0 ≤ charge q H := charge_nonneg hq _
   have hzero : weight H 0*charge q 0 ≤ 8*charge q H := by
-    rw [weight,if_pos rfl]
+    rw [weight,ite_eq_left rfl]
     exact mul_le_mul_of_nonneg_left (charge_mono hq (Nat.zero_le H)) (by norm_num)
   have ht :
       (∑ j ∈ Finset.Ico 1 H, weight H j*charge q j) ≤
@@ -72,21 +62,12 @@ private theorem weighted_head_le {q H : ℕ} (hq : 0 < q) (hH : 0 < H) :
         intro j hj
         have hj' := Finset.mem_Ico.1 hj
         have hj₀ : j ≠ 0 := Nat.ne_of_gt hj'.1
-        rw [weight,if_neg hj₀,if_pos hj'.2]
+        rw [weight,ite_eq_right hj₀,ite_eq_left hj'.2]
         exact (mul_le_mul_of_nonneg_left (charge_mono hq hj'.2.le) (by positivity)).trans_eq
           (by ring)
       _ = (2*charge q H)*(∑ j ∈ Finset.Ico 1 H, (j : ℝ)⁻¹) := (Finset.mul_sum ..).symm
       _ ≤ _ := mul_le_mul_of_nonneg_left (harmonic_head_le H) (by positivity)
   exact (add_le_add hzero ht).trans_eq (by ring)
-
-private theorem log_le_sqrt {x : ℝ} (hx : 0 < x) : Real.log x ≤ Real.sqrt x := by
-  have hs : 0 < Real.sqrt x := Real.sqrt_pos.2 hx
-  have hlog2 := Real.log_le_sub_one_of_pos (show 0 < (2 : ℝ) by norm_num)
-  have h := Real.log_le_sub_one_of_pos (show 0 < Real.sqrt x/2 by positivity)
-  rw [Real.log_div hs.ne' (by norm_num)] at h
-  conv_lhs => rw [← Real.sq_sqrt hx.le,Real.log_pow]
-  push_cast
-  linarith
 
 private theorem charge_le_scaled {q H j : ℕ} (hq : 0 < q) (hH : 0 < H) (hj : H ≤ j) :
     charge q j ≤ charge q H+2*Real.sqrt ((j : ℝ)/H) := by
@@ -99,7 +80,7 @@ private theorem charge_le_scaled {q H j : ℕ} (hq : 0 < q) (hH : 0 < H) (hj : H
     nlinarith only [hj']
   have h₁ := Real.log_le_log (show 0 < ((j : ℝ)+8)/((H : ℝ)+8) by positivity) hratio
   rw [Real.log_div (by positivity) (by positivity)] at h₁
-  have h₂ := log_le_sqrt (show 0 < (j : ℝ)/H by positivity)
+  have h₂ := LeanProofs.IPRA.Analysis.log_le_sqrt_of_pos (show 0 < (j : ℝ)/H by positivity)
   have hExpand (n : ℕ) :
       charge q n = Real.log (1600*(q : ℝ))+2*Real.log ((n : ℝ)+8) := by
     rw [charge,Real.log_mul (by positivity) (by positivity),Real.log_pow]
@@ -169,7 +150,7 @@ private theorem weighted_tail_le {q H N : ℕ} (hq : 0 < q) (hH : 10 ≤ H) (hHN
     have hj0' : 0 < (j : ℝ) := Nat.cast_pos.2 hj0
     have hx0 : 0 < x j := div_pos hj0' hH0
     have hw : weight H j = A*(x j)^(-2 : ℝ) := by
-      rw [weight,if_neg hj0.ne',if_neg (_root_.not_lt_of_ge hj'),Real.rpow_neg hx0.le,Real.rpow_two]
+      rw [weight,ite_eq_right hj0.ne',ite_eq_right (_root_.not_lt_of_ge hj'),Real.rpow_neg hx0.le,Real.rpow_two]
       dsimp [A,x]
       field_simp
     rw [hw]

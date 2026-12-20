@@ -3202,9 +3202,12 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.TwistCerti
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Gaussian.GaussianEval
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.QuarticCharacter
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.QuarticOrthogonality
+import IPRADerivations.Analysis.Complex.Contours.OneSidedHeightBins
+import IPRADerivations.Analysis.Complex.Contours.OneSidedHorizontalError
 import IPRADerivations.Analysis.Complex.Contours.OneSidedHorizontalMean
 import IPRADerivations.Analysis.Complex.Contours.OneSidedHorizontalMesh
 import IPRADerivations.Analysis.Complex.Contours.OneSidedHorizontalSelection
+import IPRADerivations.Analysis.Complex.Contours.OneSidedKernelBins
 import IPRADerivations.Analysis.Complex.Contours.OneSidedLeftMesh
 import IPRADerivations.Analysis.Complex.Contours.OneSidedLocalMajorant
 import IPRADerivations.Analysis.Complex.Contours.OneSidedPoleAverage
@@ -3214,6 +3217,7 @@ import IPRADerivations.Analysis.Complex.Contours.OneSidedRectanglePole
 import IPRADerivations.Analysis.Complex.Contours.OneSidedRectangleResidues
 import IPRADerivations.Analysis.Complex.Contours.OneSidedSelectedLeftBound
 import IPRADerivations.Analysis.Complex.Contours.OneSidedSquareWinding
+import IPRADerivations.Analysis.Complex.Contours.OneSidedWeightBudget
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedPrincipalEulerTail
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedPrincipalAverageBudget
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedPrincipalPole
@@ -14153,7 +14157,6 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedDyad
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedPrimeAverage
 import IPRADerivations.AnalyticNumberTheory.Perron.OneSidedPerronInversion
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.Taylor.QuarticTaylorContourResidues
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Horizontal.OneSidedHorizontalError
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedSignedAverage
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedSelectedAverage
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedReportScale
@@ -14171,8 +14174,6 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.ComplexQuarti
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.ComplexQuarticGridCertificate
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.Taylor.QuarticTaylorResidueBound
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.OneSidedLeftKernelBudget
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedWeightBudget
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedKernelBins
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedEulerLine
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.FiniteAlgebra.TerminalRecursiveSourceProducts
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Products.TerminalGainSupport
@@ -17700,6 +17701,7 @@ import IPRADerivations.Analysis.Logarithm.PositiveAxis.Increments.GaussianPositi
 import IPRADerivations.Analysis.Logarithm.PositiveAxis.Bounds.GaussianPositiveRationalLogarithmSign
 import IPRADerivations.Analysis.Euler.HarmonicLogarithms.OrderedNames.GaussianHarmonicLogarithmName
 import IPRADerivations.Analysis.Logarithm.PositiveAxis.Bounds.GaussianPositiveRationalLogarithmOrder
+import IPRADerivations.Analysis.Logarithm.PositiveAxis.Bounds.LogSqrtBound
 import IPRADerivations.Analysis.Logarithm.PositiveAxis.Bounds.RationalLogarithmRate
 import IPRADerivations.Analysis.Logarithm.PositiveAxis.Bounds.RationalLogarithmCeiling
 import IPRADerivations.Analysis.Logarithm.PositiveAxis.Bounds.RationalLogarithmPrecision

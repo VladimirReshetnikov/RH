@@ -1,8 +1,8 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedKernelBins
+import IPRADerivations.Analysis.Complex.Contours.OneSidedKernelBins
 import IPRADerivations.Analysis.Complex.Contours.OneSidedRectangleResidues
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.Taylor.QuarticTaylorResidueBins
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedReportScale
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedWeightBudget
+import IPRADerivations.Analysis.Complex.Contours.OneSidedWeightBudget
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedUnsmoothing
 
 /-!
@@ -18,7 +18,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.QuarticTaylorResidueBound
 
 open Set OneSidedRectangleIntegral OneSidedRectangleResidues OneSidedKernelBins
-open QuarticTaylorContour (bins bottom weight)
+open QuarticTaylorContour (bins bottom weight weight_nonneg)
 open OneSidedHorizontalError (smoothingKernel)
 open OneSidedLeftMesh (safetyRadius safetyRadius_pos)
 open scoped BigOperators
@@ -46,12 +46,6 @@ private theorem bottom_center (b : ℕ × Bool) : |bottom b+1/2| ≤ (b.1 : ℝ)
   have hb : 0 ≤ (b.1 : ℝ) := Nat.cast_nonneg _
   unfold bottom
   split <;> exact abs_le.2 ⟨by linarith,by linarith⟩
-
-private theorem weight_nonneg (H j : ℕ) : 0 ≤ weight H j := by
-  unfold weight
-  split
-  · norm_num
-  · split <;> positivity
 
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue)

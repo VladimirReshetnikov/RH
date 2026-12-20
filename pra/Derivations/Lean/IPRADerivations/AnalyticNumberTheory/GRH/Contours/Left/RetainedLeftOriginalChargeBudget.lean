@@ -30,7 +30,7 @@ open RetainedLeftWeightedScore
 open RetainedLeftMarkAggregate (findMark)
 open RetainedLeftWeightedBinCost (chargedBinCost weighted_bin_cost_le_budget)
 open StandardGaussianFiniteFolds (eval_numeral)
-open QuarticTaylorContour (weight)
+open QuarticTaylorContour (weight weight_nonneg)
 open scoped BigOperators
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -65,12 +65,6 @@ private theorem charge_at (q : PTm n) (j : ℕ) (e : Fin n → ℕ) (hq : 0 < te
   rw [StandardArithmetic.eval_eq e (charge_body_at q (num j))]
   simpa only [chargeDenominator, eval_numeral, Nat.cast_ofNat] using (read_common_charge q (num j) e hq).2.2
 
-private theorem weight_nonnegative (H j : ℕ) : 0 ≤ weight H j := by
-  unfold weight
-  split
-  · norm_num
-  · split <;> positivity
-
 /-- The weighted integrals at the same marked abscissa pay at most 2250
 times the original logarithm sum over both signed bins. -/
 theorem weighted_cost_le_original_charge (mask : PTm 2) (q J H R N pTop pBot a : PTm n)
@@ -100,7 +94,7 @@ theorem weighted_cost_le_original_charge (mask : PTm 2) (q J H R N pTop pBot a :
       (9/8)*(∑ j ∈ Finset.range (termValue J e+1), weight (termValue H e) j*d j) := by
     rw [Finset.mul_sum]
     refine Finset.sum_le_sum fun j _ => ?_
-    exact (mul_le_mul_of_nonneg_left (charge_at q j e hq) (weight_nonnegative _ _)).trans_eq (by
+    exact (mul_le_mul_of_nonneg_left (charge_at q j e hq) (weight_nonneg _ _)).trans_eq (by
       change weight (termValue H e) j*((9/8)*d j) = _
       ring)
   exact (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left smaller (by norm_num : (0 : ℝ) ≤ 2))

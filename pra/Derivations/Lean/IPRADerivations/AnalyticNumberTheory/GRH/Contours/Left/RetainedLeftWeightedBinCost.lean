@@ -27,7 +27,7 @@ open RetainedLeftWeightedScore (reportScoreBody reportScoreData reportBudget)
 open RetainedLeftWeightedScoreReading
   (scoreScale score_scale_positive binUpper read_report_score read_report_budget)
 open OneSidedLeftMesh (abscissa binCost safetyRadius)
-open QuarticTaylorContour (bottom weight)
+open QuarticTaylorContour (bottom weight weight_nonneg)
 open StandardGaussianFiniteFolds (eval_numeral)
 open scoped BigOperators
 
@@ -75,12 +75,6 @@ theorem charged_bin_cost_le_upper (mask charge : PTm 2) (J R N C u p a : PTm n) 
         ∑ r ∈ P, (termValue (RetainedLeftPoleGrid.poleAt J (num j) R N a (num i) (entry R (num r)) top) e : ℝ)/
           termValue (valueRounding R) e from by linarith [approx])
 
-private theorem weight_nonnegative (H j : ℕ) : 0 ≤ weight H j := by
-  unfold weight
-  split
-  · norm_num
-  · split <;> positivity
-
 /-- The shared marked score pays both weighted signed-bin integral sums. -/
 theorem weighted_bin_cost_le_budget (mask charge : PTm 2) (J H R N C u pTop pBot a : PTm n)
     (e : Fin n → ℕ) (hN : 0 < termValue N e) (hC : 0 < termValue C e)
@@ -106,6 +100,6 @@ theorem weighted_bin_cost_le_budget (mask charge : PTm 2) (J H R N C u pTop pBot
   have hi := Nat.le_of_lt_succ (Finset.mem_range.1 hj)
   have aTop := charged_bin_cost_le_upper mask charge J R N C u pTop a j true e hN (maskTop j hi)
   have aBot := charged_bin_cost_le_upper mask charge J R N C u pBot a j false e hN (maskBot j hi)
-  exact mul_le_mul_of_nonneg_left (_root_.add_le_add aTop aBot) (weight_nonnegative _ _)
+  exact mul_le_mul_of_nonneg_left (_root_.add_le_add aTop aBot) (weight_nonneg _ _)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedLeftWeightedBinCost

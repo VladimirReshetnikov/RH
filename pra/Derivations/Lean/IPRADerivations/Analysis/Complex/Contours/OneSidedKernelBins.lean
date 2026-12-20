@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Horizontal.OneSidedHorizontalError
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.Taylor.QuarticTaylorContour
+import IPRADerivations.Analysis.Complex.Contours.OneSidedHorizontalError
+import IPRADerivations.Analysis.Complex.Contours.OneSidedHeightBins
 
 /-!
 # Smoothing-kernel estimates on the report's height bins
@@ -13,7 +13,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.OneSidedKernelBins
 
 open Set MeasureTheory OneSidedHorizontalError
-open QuarticTaylorContour (weight bottom)
+open QuarticTaylorContour (weight bottom weight_nonneg)
 open scoped Interval
 
 private theorem smoothing_ratio {y h : ℝ} (hy : 100 ≤ y) (hh : 0 < h)
@@ -90,9 +90,6 @@ theorem norm_smoothingKernel_le_second {y h : ℝ} {z : ℂ} (H : ℕ)
   rw [smoothingKernel, norm_div, norm_mul, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hh]
   exact (div_le_div_of_nonneg_right hnum (by positivity)).trans_eq (by field_simp)
 
-private theorem weight_nonneg (H j : ℕ) : 0 ≤ weight H j := by
-  unfold weight; split <;> [norm_num; split <;> positivity]
-
 /-- The exact three-branch unit-bin weight used in the report bounds the
 kernel at either sign of the ordinate. -/
 theorem norm_smoothingKernel_le_weight {y h : ℝ} {z : ℂ} (H j : ℕ)
@@ -107,15 +104,15 @@ theorem norm_smoothingKernel_le_weight {y h : ℝ} {z : ℂ} (H j : ℕ)
   have hjz := hj.trans (Complex.abs_im_le_norm z)
   have hjz1 := hj.trans (by simpa using Complex.abs_im_le_norm (z+1))
   by_cases hzero : j = 0
-  · rw [weight, if_pos hzero]
+  · rw [weight, ite_eq_left hzero]
     exact (norm_smoothingKernel_le_first hy hh hsmall hre hre').trans
       ((div_le_iff₀ hz).2 (by linarith only [mul_le_mul_of_nonneg_left hzQ (show 0 ≤ y^z.re*8 by positivity)]))
   have hj0 : 0 < (j : ℝ) := Nat.cast_pos.2 (Nat.pos_of_ne_zero hzero)
   by_cases hjH : j < H
-  · rw [weight, if_neg hzero, if_pos hjH]
+  · rw [weight, ite_eq_right hzero, ite_eq_left hjH]
     exact ((norm_smoothingKernel_le_first hy hh hsmall hre hre').trans
       (div_le_div_of_nonneg_left (by positivity) hj0 hjz)).trans_eq (by ring)
-  · rw [weight, if_neg hzero, if_neg hjH]
+  · rw [weight, ite_eq_right hzero, ite_eq_right hjH]
     exact ((norm_smoothingKernel_le_second H hy hh hsmall hH hre hre').trans
       (div_le_div_of_nonneg_left (by positivity) (by positivity)
         (show (j : ℝ)^2 ≤ ‖z‖*‖z+1‖ by rw [pow_two]; exact mul_le_mul hjz hjz1 hj0.le hz.le))).trans_eq (by ring)

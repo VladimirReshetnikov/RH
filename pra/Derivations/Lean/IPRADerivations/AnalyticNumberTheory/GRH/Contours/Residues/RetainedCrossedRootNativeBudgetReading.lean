@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Residues.RetainedCrossedRootNativeBudget
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedWeightBudget
+import IPRADerivations.Analysis.Complex.Contours.OneSidedWeightBudget
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Left.RetainedLeftWeightedScoreReading
 
 /-! The native numerical theorem verifies the object harmonic charge in the standard model. -/
