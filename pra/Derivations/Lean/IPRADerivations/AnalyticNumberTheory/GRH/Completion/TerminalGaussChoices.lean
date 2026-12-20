@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.GeneratedModels.Derivations
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalGaussQuery
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalPrimeRecurrenceResidual
 
@@ -12,17 +13,13 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalGauss
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
-open TerminalContext (close Uses)
-open TerminalRateAccount (prepend item)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
 open TerminalOriginalPrimeExponent (SourceData)
 open TerminalPrimeRecurrence (choices residual polynomial)
 open TerminalModelPrimes (relationAt)
 open TerminalIndexSplit (chargedAction)
 open TerminalLatticeSample (fixed)
 open TerminalTraceGram (Data)
-
-variable {Γ : List (Fm PTm 1)}
 
 variable {M : PRAModel} {x : M.V}
 variable (s : SourceData) (P τ h k r : PTm 1) (d : Data 1) (L : PTm 1)
@@ -36,18 +33,14 @@ def byMultiples (Ω : Set (Fm PTm 1)) :=
 theorem choices_iff :
     byMultiples s P τ h k r d L (theory M x) ↔ choices s P τ h k r d L (theory M x) := by
   let a := fixed d L r
+  refine forall_congr' fun p => imp_congr_right fun need => or_congr_left ?_
   constructor
-  · intro f p need
-    rcases f p need with ⟨D,q,paid⟩ | rel
-    · have use := prepend paid <| prepend need.1.2.1 (by simp [Uses] : Uses (theory M x) [])
-      exact Or.inl (close (maximal M x) use (of_probe s τ h r a p D q (item use 1) (item use 0)))
-    · exact Or.inr rel
-  · intro f p need
-    rcases f p need with ok | rel
-    · have use := prepend ok <| prepend need.1.2.1 (by simp [Uses] : Uses (theory M x) [])
-      exact Or.inl ⟨polynomial r a,a.degree,close (maximal M x) use
-        ((on_square s τ h r a p (item use 1)).iffMpr (item use 0))⟩
-    · exact Or.inr rel
+  · rintro ⟨D, q, paid⟩
+    exact of_derivation (ipra_uses [need.1.2.1, paid])
+      (of_probe s τ h r a p D q Prf.hyp0 Prf.hyp1)
+  · intro ok
+    exact ⟨polynomial r a, a.degree, of_derivation (ipra_uses [need.1.2.1, ok])
+      ((on_square s τ h r a p Prf.hyp0).iffMpr Prf.hyp1)⟩
 
 #print axioms choices_iff
 
