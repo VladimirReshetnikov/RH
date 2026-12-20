@@ -3,7 +3,7 @@ import IPRADerivations.Analysis.Barnes.HeadProducts.GaussianBarnesCanonicalHeadL
 import IPRADerivations.Analysis.Barnes.TailControl.GaussianBarnesCanonicalTailExponential
 import IPRADerivations.Analysis.Names.Rates.Transport.GaussianNamedRateTransport
 import IPRADerivations.Analysis.Names.Rates.Transport.GaussianNamedRateComposition
-import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.GaussianCyclicExponentialSamples
+import IPRADerivations.Analysis.Exponential.Estimates.Magnitude.GaussianExponentialSampleBounds
 
 /-!
 # Disk continuity of the original cofinal Barnes tail
@@ -54,18 +54,10 @@ def inputClock (R p : PTm n) : PTm n :=
   simp [inputClock,cutoffLength,cutoffClock,one,two]
 
 theorem sample_bound (z R B : PTm n) (h : Γ ⊢[PRAAx] source z R B) :
-    Γ ⊢[PRAAx] sampleBound nameF (data z R B) (factor (radius R)) := by
-  ipra_enter with [hs := h]
-  let sh (a : PTm n) := Syn.shift a
-  let Δ := Γ.map Fm.shift
-  have native := GaussianCyclicExponentialSamples.exponential_bound GaussianBarnesCanonicalLogCofinal.nameF
-    (radius (sh R)) (GaussianBarnesCanonicalLogCofinal.data (sh z) (sh R) (sh B)) (var 0)
-    (GaussianBarnesCanonicalTailExponential.log_input (sh z) (sh R) (sh B) hs)
-  simpa only [sampleBound,GaussianBarnesCanonicalTailExponential.subst_data,GaussianBarnesCanonicalFiniteLog.subst_radius,
-    GaussianRadiusExponentialLipschitzRate.subst_factor,GaussianBarnesCanonicalTailExponential.nameF,
-    GaussianBarnesCanonicalTailExponential.data,GaussianCyclicExponentialSamples.sampleBound,factor,
-    GaussianRadiusExponentialName.subst_data,GaussianBarnesCanonicalLogCofinal.subst_data,
-    subst_ap2,PTm.subst_num,Syn.shift,sh,Δ] using native
+    Γ ⊢[PRAAx] sampleBound nameF (data z R B) (factor (radius R)) :=
+  GaussianCyclicExponentialSamples.exponential_samples GaussianBarnesCanonicalLogCofinal.nameF
+    (radius R) (GaussianBarnesCanonicalLogCofinal.data z R B)
+    (GaussianBarnesCanonicalTailExponential.log_input z R B h)
 
 theorem cutoff_rate (z R B p : PTm n) (h : Γ ⊢[PRAAx] source z R B) :
     Γ ⊢[PRAAx] independentRate H nameF (Hd z R B (initial R) (cutoffLength R p)) (data z R B) one (unit p) := by

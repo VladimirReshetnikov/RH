@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.Barnes.Taylor.CenteredCharts.FiniteApproximants.GaussianBarnesCanonicalFiniteCentralExponential
-import IPRADerivations.Analysis.Exponential.Names.Derivatives.GaussianNamedExponentialTaylorTransport
+import IPRADerivations.Analysis.Exponential.Estimates.Magnitude.GaussianExponentialSampleBounds
 import IPRADerivations.Analysis.Names.FiniteOperations.Products.Bounds.GaussianNamedBoundedProductObservation
 
 /-!
@@ -34,16 +34,21 @@ def centralCap (z R B : PTm n) : PTm n := U P (prefixExpData z R B)*S (radius R)
   by simp [centralCap,prefixExpData,GaussianBarnesCanonicalSingleExponential.prefixData,
     GaussianBarnesCanonicalSingleExponential.prefactorExponentData,GaussianGammaFiniteApproximantName.exponentialInputData]
 
-theorem central_samples (z R B r : PTm n) (hz : Γ ⊢[PRAAx] source z R B) :
-    Γ ⊢[PRAAx] sampleBound finiteNameF (finiteData z R B r) (centralCap z R B) := by
+theorem central_samples_of_prefix (z R B r C : PTm n) (hz : Γ ⊢[PRAAx] source z R B)
+    (hp : Γ ⊢[PRAAx] sampleBound P (prefixExpData z R B) C) :
+    Γ ⊢[PRAAx] sampleBound finiteNameF (finiteData z R B r) (C*S (radius R)) := by
   let x := prefixExpData z R B
   let y := GaussianBarnesCanonicalTailExponential.finiteData z R B (initial R) r
-  have hp := all_samples_bounded P x (prefix_exp_regular (Γ := Γ) z R B)
   have h := GaussianBarnesCanonicalFiniteLog.exponential_input z R B (initial R) r
     (GaussianBarnesCanonicalLogCofinalRate.initial_source z R B hz)
-  have hf := GaussianNamedExponentialTaylorTransport.exponential_samples
+  have hf := GaussianCyclicExponentialSamples.exponential_samples
     GaussianBarnesCanonicalFiniteLog.nameF (radius R) (GaussianBarnesCanonicalFiniteLog.data z R B (initial R) r) h
-  exact GaussianNamedBoundedProductObservation.sample_bounds P F x y (U P x) (S (radius R)) hp hf
+  exact GaussianNamedBoundedProductObservation.sample_bounds P F x y C (S (radius R)) hp hf
+
+theorem central_samples (z R B r : PTm n) (hz : Γ ⊢[PRAAx] source z R B) :
+    Γ ⊢[PRAAx] sampleBound finiteNameF (finiteData z R B r) (centralCap z R B) :=
+  central_samples_of_prefix z R B r _ hz
+    (all_samples_bounded P (prefixExpData z R B) (prefix_exp_regular (Γ := Γ) z R B))
 
 theorem actual_Barnes_finite_central_scalar_uniform_bound_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 4
     (let z := var 0

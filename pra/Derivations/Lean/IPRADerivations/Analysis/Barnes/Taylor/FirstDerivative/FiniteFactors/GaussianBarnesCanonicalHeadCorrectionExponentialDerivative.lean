@@ -1,5 +1,6 @@
 import IPRADerivations.Analysis.Barnes.Taylor.FirstDerivative.FiniteFactors.GaussianBarnesCanonicalHeadCorrectionDerivative
 import IPRADerivations.Analysis.Barnes.HeadProducts.ExponentialCorrections.GaussianBarnesCanonicalHeadExponentialFactors
+import IPRADerivations.Analysis.Names.Approximation.GaussianSampleRadius
 import IPRADerivations.Analysis.Exponential.Names.Derivatives.GaussianNamedExponentialTaylorTransport
 import IPRADerivations.Analysis.Gamma.FunctionalEquations.Recurrence.GaussianNamedGammaHalfShift
 import IPRADerivations.Analysis.Exponential.PositiveAxis.NamedValues.GaussianSignedNameExponentialOrder
@@ -121,35 +122,20 @@ theorem exponential_regular (z B N : PTm n) : Γ ⊢[PRAAx] pointCN exponentialF
 theorem derivative_regular (z B N : PTm n) : Γ ⊢[PRAAx] pointCN derivativeF (derivativeData z B N) :=
   multiply_fast _ _ _ _ (exponential_regular z B N) (constant_regular _)
 
-theorem exponential_sample_bound (p z B N R : PTm n) (hB : Γ ⊢[PRAAx] le one B)
-    (hz : Γ ⊢[PRAAx] ComplexLogarithmRemainder.bounded z (R*B)) :
-    Γ ⊢[PRAAx] bounded (ap2 exponentialF p (exponentData z B N)) (exponentialBound R N) one := by
-  let x := total z B N
-  let r := U constantF x
-  let S := exponentRadius R N
-  have h := exponent_bound z B N R hB hz
-  have ur := GaussianNamedExponentialTaylorTransport.radius_from_sample constantF x S
-    (bound_congr (constant_at _ x).eqSymm (.eqRefl _) (.eqRefl _) h)
-  have fit := GaussianFactorBudget.power_monotone_length (num 3) r (two*S+two)
-    (le_trans (le_succ_self one) (le_succ_self two)) ur
-  have fit' : Γ ⊢[PRAAx] le (GaussianCyclicExponentialSamples.sampleBound r*one) (exponentialBound R N*one) :=
-    le_congr (by unfold GaussianCyclicExponentialSamples.sampleBound; ipra_ring)
-      (by unfold exponentialBound GaussianCyclicExponentialSamples.sampleBound; ipra_ring) fit
-  exact bounded_radius_mono _ _ _ _ _ (le_refl one) (le_refl one) fit'
-    (GaussianCyclicExponentialSamples.exponential_bound constantF r x p
-      (exponential_input constantF x (constant_regular x)))
-
 theorem exponential_samples (z B N R : PTm n) (hB : Γ ⊢[PRAAx] le one B)
     (hz : Γ ⊢[PRAAx] ComplexLogarithmRemainder.bounded z (R*B)) :
     Γ ⊢[PRAAx] GaussianNamedMultiplyRate.sampleBound exponentialF (exponentData z B N) (exponentialBound R N) := by
-  ipra_enter with [b := hB] using [one]
-  let sh (t : PTm n) := Syn.shift t
-  let Δ := Γ.map Fm.shift
-  have h : Δ ⊢[PRAAx] ComplexLogarithmRemainder.bounded (sh z) (sh R*sh B) :=
-    by simpa [Δ,sh,Fm.shift,Syn.shift] using hz.shift
-  simpa only [GaussianNamedMultiplyRate.sampleBound,Syn.shift,sh,
-    subst_exponentData,subst_exponentialBound] using
-    exponential_sample_bound (var 0) (sh z) (sh B) (sh N) (sh R) b h
+  let x := total z B N
+  let S := exponentRadius R N
+  have ur := GaussianSampleRadius.radius_le constantF x S
+    (bound_congr (constant_at zero x).eqSymm (.eqRefl _) (.eqRefl _) (exponent_bound z B N R hB hz))
+  exact GaussianCyclicExponentialSamples.exponential_samples_of_le constantF (U constantF x) (two*S+two) x
+    (exponential_input constantF x (constant_regular x)) ur
+
+theorem exponential_sample_bound (p z B N R : PTm n) (hB : Γ ⊢[PRAAx] le one B)
+    (hz : Γ ⊢[PRAAx] ComplexLogarithmRemainder.bounded z (R*B)) :
+    Γ ⊢[PRAAx] bounded (ap2 exponentialF p (exponentData z B N)) (exponentialBound R N) one :=
+  GaussianNamedMultiplyRate.sample_bound_at _ _ _ p (exponential_samples z B N R hB hz)
 
 private theorem increment_bound (z h B N R H : PTm n) (hB : Γ ⊢[PRAAx] le one B)
     (hz : Γ ⊢[PRAAx] ComplexLogarithmRemainder.bounded z (R*B))

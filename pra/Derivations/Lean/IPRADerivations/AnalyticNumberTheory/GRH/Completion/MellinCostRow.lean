@@ -2,7 +2,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.MellinRowCost
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Nonprincipal.Bounds.NonprincipalHarmonicLogDyadicBound
 import IPRADerivations.Analysis.Exponential.Names.Phases.ComplexPhaseOrdinateIncrement
 import IPRADerivations.Analysis.Names.Approximation.GaussianSampleRadius
-import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.GaussianCyclicExponentialSamples
+import IPRADerivations.Analysis.Exponential.Estimates.Magnitude.GaussianExponentialSampleBounds
 import IPRADerivations.Analysis.Polynomials.RootFinding.Adequacy.GaussianRootScheduleOrder
 import IPRADerivations.Core.OrderTactics
 

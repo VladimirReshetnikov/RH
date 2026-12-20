@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **162 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Exponential function in iPRA: finite series, integer powers, polynomial exponentials, Lipschitz/magnitude estimates, positive-axis and right-half-plane evaluators, and regular names.
+This directory contains **163 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Exponential function in iPRA: finite series, integer powers, polynomial exponentials, Lipschitz/magnitude estimates, positive-axis and right-half-plane evaluators, and regular names.
 
 [Gaussian rational exponentials](StandardGaussianExponential.lean) interpret the finite scalar sum and its cutoff in the standard model. [Moving Taylor sums](ComplexExponentialTaylor.lean) converge as the inputs converge and the cutoff grows.
 
@@ -49,7 +49,7 @@ in any generated PRA model from the grade equations on the selected entries.
 
 | Subdirectory | Lean files | Focus |
 |---|---:|---|
-| `Estimates/` | 19 | Lipschitz and magnitude bounds for the exponential function. |
+| `Estimates/` | 20 | [Bound each sample of an exponential on a larger disk](Estimates/Magnitude/GaussianExponentialSampleBounds.lean). Lipschitz and magnitude bounds for the exponential function. |
 | `FiniteSeries/` | 51 | Scalar terms, majorants, tails, binomial comparisons, and diagonal products. |
 | `IntegerPowers/` | 7 | Integer-power identities and estimates. |
 | `Names/` | 35 | [Sample a complex Dirichlet phase](Names/Phases/ComplexPhase.lean), [bound its variation](Names/Phases/ComplexPhaseVariation.lean) and [interpret the samples in the standard model](Names/Phases/ComplexPhaseReading.lean). Disk/radius/rational evaluators, addition/inversion identities, local perturbations, and Taylor/derivative transport. |

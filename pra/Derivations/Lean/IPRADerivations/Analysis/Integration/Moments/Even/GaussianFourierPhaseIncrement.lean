@@ -1,5 +1,6 @@
 import IPRADerivations.Core.EvalTactics
-import IPRADerivations.Analysis.Exponential.Names.Derivatives.GaussianNamedExponentialTaylorTransport
+import IPRADerivations.Analysis.Names.Approximation.GaussianSampleRadius
+import IPRADerivations.Analysis.Exponential.Estimates.Magnitude.GaussianExponentialSampleBounds
 import IPRADerivations.Analysis.Exponential.PositiveAxis.NamedValues.GaussianSignedNameExponentialOrder
 import IPRADerivations.Analysis.Integration.Moments.Even.GaussianFourierPhasePoint
 
@@ -21,7 +22,6 @@ open GaussianGammaCanonicalExponent (constantF)
 open GaussianNameArithmetic (addF addData multiplyF multiplyData multiplyModulus)
 open GaussianNameEquivalence (cross_diagonal_at)
 open GaussianNameRingLaws (multiply_sample_error)
-open GaussianNamedExponentialTaylorTransport (radius_from_sample)
 open GaussianNamedGammaHalfShift (constant_sum)
 open GaussianFourierPhasePoint (point point_add point_bound)
 open GaussianRadiusExponentialName (nameF data input sample name_regular)
@@ -58,8 +58,8 @@ private theorem constant_exponential_add (R x y z p : PTm n) (hR : Γ ⊢[PRAAx]
   have toProduct : Γ ⊢[PRAAx] distanceBounded S P two U :=
     distance_symmetric _ _ _ _ hU (same_precision constantF constantF R x y p hR hx hy)
   have direct := multiply_sample_error f f a b p (name_regular constantF R x hx) (name_regular constantF R y hy)
-  have capX := radius_from_sample f a C (exponential_bound constantF R x zero hx)
-  have capY := radius_from_sample f b C (exponential_bound constantF R y zero hy)
+  have capX := GaussianSampleRadius.radius_le f a C (exponential_bound constantF R x zero hx)
+  have capY := GaussianSampleRadius.radius_le f b C (exponential_bound constantF R y zero hy)
   have cap : Γ ⊢[PRAAx] le (multiplyModulus f f a b+one) (num 4*C+num 5) := by
     unfold multiplyModulus
     exact le_congr (.eqRefl _) (by ipra_ring)

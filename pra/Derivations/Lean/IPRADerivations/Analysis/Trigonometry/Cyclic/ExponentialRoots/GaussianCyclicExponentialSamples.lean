@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Exponential.Estimates.Magnitude.GaussianExponentialSampleBounds
 import IPRADerivations.Analysis.Trigonometry.Cyclic.Chords.GaussianCyclicRootHalfAngle
 import IPRADerivations.Analysis.Names.Arithmetic.GaussianBoundedInverseApartness
 
@@ -28,7 +29,7 @@ open GaussianRationalLowerBounds (lower)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_triangle_same distance_radius_mono)
 open GaussianRationalHorner (qmul)
-open GaussianRationalReciprocal (qone bound_congr)
+open GaussianRationalReciprocal (qone)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)
@@ -46,16 +47,9 @@ theorem product_error (f g : PR 2) (x y p A B : PTm n)
   exact distance_congr (product_at f g x y p).eqSymm (.eqRefl _) (by ipra_ring) (.eqRefl _)
     (product_distance _ _ _ _ two two (unit p) B A (unit_positive p) left right (gb k) (fa p))
 
-def sampleBound (R : PTm n) : PTm n := pw (num 3) R
 def inverseBudget (R : PTm n) : PTm n := num 4*sampleBound R+two
 
-ipra_subst sampleBound
 ipra_subst inverseBudget
-
-theorem exponential_bound (f : PR 2) (R x p : PTm n) (h : Γ ⊢[PRAAx] input f R x) :
-    Γ ⊢[PRAAx] bounded (ap2 (nameF f) p (data R x)) (sampleBound R) one :=
-  bound_congr (GaussianRadiusExponentialName.sample_at f R p x).eqSymm (.eqRefl _) (.eqRefl _)
-    (GaussianPositiveExponentialMajorant.disk_bound _ _ _ (GaussianRadiusExponentialName.query_bound f R x p h))
 
 theorem inverse_error (f : PR 2) (R x p : PTm n) (h : Γ ⊢[PRAAx] input f R x) :
     Γ ⊢[PRAAx] distanceBounded

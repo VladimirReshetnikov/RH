@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.Exponential.Names.Derivatives.GaussianNamedExponentialShiftDerivative
-import IPRADerivations.Analysis.Trigonometry.Cyclic.ExponentialRoots.GaussianCyclicExponentialSamples
+import IPRADerivations.Analysis.Exponential.Estimates.Magnitude.GaussianExponentialSampleBounds
 import IPRADerivations.Analysis.Names.Approximation.GaussianSampleRadius
 import IPRADerivations.Analysis.Gamma.FunctionalEquations.ReciprocalGamma.GaussianGammaAdjacentCutoff
 import IPRADerivations.Analysis.Names.Rates.Transport.GaussianNamedRateRadius
@@ -51,12 +51,7 @@ def numerator (R A C : PTm n) : PTm n := gain R*(A*A)+sampleBound R*C
     Syn.subst σ (numerator R A C) = numerator (Syn.subst σ R) (Syn.subst σ A) (Syn.subst σ C) :=
   by simp [numerator]
 
-theorem exponential_samples (f : PR 2) (R x : PTm n) (hf : Γ ⊢[PRAAx] input f R x) :
-    Γ ⊢[PRAAx] GaussianNamedMultiplyRate.sampleBound (nameF f) (data R x) (sampleBound R) := by
-  ipra_enter with [h' := hf]
-  let sh (t : PTm n) := Syn.shift t
-  simpa only [GaussianNamedMultiplyRate.sampleBound,Syn.shift,sh,GaussianRadiusExponentialName.subst_data,
-    GaussianCyclicExponentialSamples.subst_sampleBound] using exponential_bound f (sh R) (sh x) (var 0) h'
+export GaussianCyclicExponentialSamples (exponential_samples)
 
 theorem radius_from_sample (f : PR 2) (x S : PTm n)
     (hf : Γ ⊢[PRAAx] GaussianRationalMetric.bounded (ap2 f zero x) S one) :

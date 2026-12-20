@@ -1,4 +1,6 @@
 import IPRADerivations.Analysis.Barnes.CanonicalProducts.Values.GaussianBarnesCanonicalValue
+import IPRADerivations.Analysis.Names.Approximation.GaussianSampleRadius
+import IPRADerivations.Analysis.Exponential.Estimates.Magnitude.GaussianExponentialSampleBounds
 
 /-!
 # A disk bound for the original fixed Barnes prefix
@@ -14,19 +16,15 @@ namespace LeanProofs.IPRA.Analysis.GaussianBarnesCanonicalDiskBound
 
 open_ipra
 open GaussianRationalPowerDifference (bounded_sum_one)
+open GaussianCyclicExponentialSamples (exponential_bound_of_le)
 open GaussianBarnesCanonicalLogCofinal (source)
 open GaussianBarnesCanonicalLogSchedule (initial)
 open GaussianBarnesCanonicalPrefactor
-open GaussianCoefficientNameBounds (bounded_radius_mono_one)
-open GaussianEuclideanDistanceName (fraction_represents)
 open GaussianGammaCanonicalExponent (constantF constant_at gammaF gamma_regular)
-open GaussianGeneralFTAConstants (ceilL1 l1_natural_representation)
 open GaussianNameArithmetic (addF addData add_at multiplyF multiplyData multiply_at multiplyModulus)
 open GaussianNameBounds (U sample_bound)
 open GaussianRationalHorner (ofGaussian ofGaussian_represents qmul)
-open GaussianRationalMetric (bounded bounded_of_cleared comparison_to_cleared qnegative_represents)
-open RationalIntegerNormalization (positivePart)
-open RationalSupMetric (numeratorOf denominatorOf)
+open GaussianRationalMetric (bounded bounded_of_cleared qnegative_represents)
 open GaussianRationalReciprocal (bound_congr bounded_product bounded_product_one)
 open GaussianRadiusExponentialLipschitzRate (factor)
 
@@ -54,20 +52,6 @@ private theorem multiply_bound (f g : PR 2) (x y p A B : PTm n)
 private theorem constant_bound (x p A : PTm n) (h : Γ ⊢[PRAAx] bounded x A one) :
     Γ ⊢[PRAAx] bounded (ap2 constantF p x) A one :=
   bound_congr (constant_at p x).eqSymm (.eqRefl _) (.eqRefl _) h
-
-private theorem U_le (f : PR 2) (x C : PTm n) (h : Γ ⊢[PRAAx] bounded (ap2 f zero x) C one) :
-    Γ ⊢[PRAAx] le (U f x) (two*C+two) := by
-  let q := ap2 f zero x
-  let A := positivePart (numeratorOf (GaussianRationalL1.qL1 q))
-  let B := denominatorOf (GaussianRationalL1.qL1 q)
-  have hb : Γ ⊢[PRAAx] le one B := RationalArgmin.denominator_positive _
-  have hl := GaussianRationalL1Algebra.qL1_of_bounded q C one (le_refl one) h
-  have cle := comparison_to_cleared _ _ A (two*C) B one (l1_natural_representation q)
-    (fraction_represents _ _ (le_refl one)) hl
-  have ceil : Γ ⊢[PRAAx] le (ceilL1 q) (two*C) :=
-    GaussianDescentClockArithmetic.ceiling_least A B (two*C) hb
-      (le_congr (one_mul A) (mul_comm _ _) cle)
-  exact add_le_add_right two ceil
 
 private theorem fraction_bound (z R B : PTm n) (h : Γ ⊢[PRAAx] source z R B) :
     Γ ⊢[PRAAx] bounded (ofGaussian z B) R one :=
@@ -119,26 +103,14 @@ private theorem correction_bound (p z R B : PTm n) (h : Γ ⊢[PRAAx] source z R
 
 theorem radius_le (z R B : PTm n) (h : Γ ⊢[PRAAx] source z R B) :
     Γ ⊢[PRAAx] le (radius z B) (prefactorRadius R) :=
-  add_le_add₂ (U_le linearF _ _ (linear_bound zero z R B h))
-    (U_le correctionF _ _ (correction_bound zero z R B h))
-
-private theorem exponential_bound (f : PR 2) (x r R p : PTm n)
-    (h : Γ ⊢[PRAAx] GaussianRadiusExponentialName.input f r x) (hr : Γ ⊢[PRAAx] le r R) :
-    Γ ⊢[PRAAx] bounded (ap2 (GaussianRadiusExponentialName.nameF f) p
-      (GaussianRadiusExponentialName.data r x)) (factor R) one := by
-  let v := GaussianRadiusExponentialName.query f r p x
-  have base := GaussianPositiveExponentialMajorant.disk_bound v r (GaussianRadiusExponentialName.index r p)
-    (GaussianRadiusExponentialName.query_bound f r x p h)
-  have leF : Γ ⊢[PRAAx] le (factor r) (factor R) :=
-    GaussianFactorBudget.power_monotone_length (num 3) r R (le_trans (le_succ_self one) (le_succ_self two)) hr
-  exact bound_congr (GaussianRadiusExponentialName.sample_at f r p x).eqSymm (.eqRefl _) (.eqRefl _)
-    (bounded_radius_mono_one leF base)
+  add_le_add₂ (GaussianSampleRadius.radius_le linearF _ _ (linear_bound zero z R B h))
+    (GaussianSampleRadius.radius_le correctionF _ _ (correction_bound zero z R B h))
 
 theorem prefactor_sample_bound (p z R B : PTm n) (h : Γ ⊢[PRAAx] source z R B) :
     Γ ⊢[PRAAx] bounded (ap2 nameF p (data z B)) (prefactorBound R) one :=
   multiply_bound _ _ _ _ p _ _
-    (fun s => exponential_bound _ _ _ _ s (linear_input z B) (radius_le z R B h))
-    (fun s => exponential_bound _ _ _ _ s (correction_input z B) (radius_le z R B h))
+    (fun s => exponential_bound_of_le _ _ _ _ s (linear_input z B) (radius_le z R B h))
+    (fun s => exponential_bound_of_le _ _ _ _ s (correction_input z B) (radius_le z R B h))
 
 def prefixBound (R : PTm n) : PTm n :=
   prefactorBound R*GaussianBarnesCanonicalHead.cap R zero (initial R)
@@ -152,6 +124,6 @@ theorem prefix_sample_bound (p z R B : PTm n) (h : Γ ⊢[PRAAx] source z R B) :
 theorem prefix_U_le (z R B : PTm n) (h : Γ ⊢[PRAAx] source z R B) : Γ ⊢[PRAAx]
     le (U GaussianBarnesCanonicalValue.prefixF (GaussianBarnesCanonicalValue.prefixData z R B))
       (two*prefixBound R+two) :=
-  U_le _ _ _ (prefix_sample_bound zero z R B h)
+  GaussianSampleRadius.radius_le _ _ _ (prefix_sample_bound zero z R B h)
 
 end LeanProofs.IPRA.Analysis.GaussianBarnesCanonicalDiskBound

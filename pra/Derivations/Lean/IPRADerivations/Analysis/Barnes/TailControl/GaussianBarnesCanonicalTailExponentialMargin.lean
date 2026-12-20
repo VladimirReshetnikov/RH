@@ -2,6 +2,8 @@ import IPRADerivations.Analysis.Barnes.Taylor.FirstDerivative.Cofinal.GaussianBa
 import IPRADerivations.Analysis.Barnes.TailControl.GaussianBarnesCanonicalTailExponential
 import IPRADerivations.Analysis.Geometry.DiskNames.GaussianExactDiskShrinking
 import IPRADerivations.Analysis.Exponential.Names.LocalEstimates.GaussianNamedExponentialLinearRate
+import IPRADerivations.Analysis.Names.Approximation.GaussianSampleRadius
+import IPRADerivations.Analysis.Exponential.Estimates.Magnitude.GaussianExponentialSampleBounds
 
 /-!
 # A uniform small-increment source for the original Barnes tail exponential
@@ -183,36 +185,17 @@ theorem small_source (z h R B H : PTm n) (hs : Γ ⊢[PRAAx] input z h R B H) :
     ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using Prf.andI bounds canonical
 
 theorem exponential_sample_bound (p z R B : PTm n) (hs : Γ ⊢[PRAAx] GaussianBarnesCanonicalLogCofinal.source z R B) :
-    Γ ⊢[PRAAx] bounded (ap2 T p (td z R B)) (exponentialBound R) one := by
-  let r := radius R
-  let x := ld z R B
-  have h := GaussianBarnesCanonicalTailExponential.log_input z R B hs
-  have b := GaussianPositiveExponentialMajorant.disk_bound (GaussianRadiusExponentialName.query L r p x) r
-    (GaussianRadiusExponentialName.index r p) (GaussianRadiusExponentialName.query_bound L r x p h)
-  exact bound_congr (GaussianRadiusExponentialName.sample_at L r p x).eqSymm (.eqRefl _) (.eqRefl _) b
+    Γ ⊢[PRAAx] bounded (ap2 T p (td z R B)) (exponentialBound R) one :=
+  GaussianCyclicExponentialSamples.exponential_bound L (radius R) (ld z R B) p
+    (GaussianBarnesCanonicalTailExponential.log_input z R B hs)
 
 theorem exponential_samples_bound (z R B : PTm n) (hs : Γ ⊢[PRAAx] GaussianBarnesCanonicalLogCofinal.source z R B) :
-    Γ ⊢[PRAAx] GaussianNamedMultiplyRate.sampleBound T (td z R B) (exponentialBound R) := by
-  ipra_enter with [h' := hs]
-  let sh (t : PTm n) := Syn.shift t
-  simpa only [GaussianNamedMultiplyRate.sampleBound,Syn.shift,sh,GaussianBarnesCanonicalTailExponential.subst_data,
-    subst_exponentialBound] using exponential_sample_bound (var 0) (sh z) (sh R) (sh B) h'
+    Γ ⊢[PRAAx] GaussianNamedMultiplyRate.sampleBound T (td z R B) (exponentialBound R) :=
+  GaussianCyclicExponentialSamples.exponential_samples L (radius R) (ld z R B)
+    (GaussianBarnesCanonicalTailExponential.log_input z R B hs)
 
 theorem exponential_U_bound (z R B : PTm n) (hs : Γ ⊢[PRAAx] GaussianBarnesCanonicalLogCofinal.source z R B) :
-    Γ ⊢[PRAAx] le (U T (td z R B)) (exponentialUGain R) := by
-  let q := ap2 T zero (td z R B)
-  let C := GaussianRationalL1.qL1 q
-  let d := RationalSupMetric.denominatorOf C
-  let a := RationalIntegerNormalization.positivePart (RationalSupMetric.numeratorOf C)
-  let M := two*exponentialBound R
-  have hd := RationalArgmin.denominator_positive (Γ := Γ) C
-  have order := GaussianRationalL1Algebra.qL1_of_bounded q (exponentialBound R) one (le_refl one)
-    (exponential_sample_bound zero z R B hs)
-  have clear := GaussianRationalMetric.comparison_to_cleared C (GaussianEuclideanDistanceName.fraction M one) a M d one
-    (GaussianGeneralFTAConstants.l1_natural_representation q) (GaussianEuclideanDistanceName.fraction_represents M one (le_refl _))
-    order
-  have numle : Γ ⊢[PRAAx] le a (d*M) := le_congr (one_mul _) (mul_comm _ _) clear
-  have ceiling := GaussianDescentClockArithmetic.ceiling_least a d M hd numle
-  exact add_le_add_right two ceiling
+    Γ ⊢[PRAAx] le (U T (td z R B)) (exponentialUGain R) :=
+  GaussianSampleRadius.radius_le T (td z R B) (exponentialBound R) (exponential_sample_bound zero z R B hs)
 
 end LeanProofs.IPRA.Analysis.GaussianBarnesCanonicalTailExponentialMargin

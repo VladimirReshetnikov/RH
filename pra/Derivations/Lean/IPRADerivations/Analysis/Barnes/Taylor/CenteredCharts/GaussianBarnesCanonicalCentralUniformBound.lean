@@ -3,6 +3,8 @@ import IPRADerivations.Analysis.Barnes.CanonicalProducts.Values.GaussianBarnesCa
 import IPRADerivations.Analysis.Barnes.Taylor.CenteredCharts.GaussianBarnesCanonicalCenteredExponentialShift
 import IPRADerivations.Analysis.FiniteOperations.FiniteSums.GaussianUniformFiniteSumBound
 import IPRADerivations.Analysis.Names.FiniteOperations.Sums.Observations.GaussianNamedBoundedSumObservation
+import IPRADerivations.Analysis.Names.Approximation.GaussianSampleRadius
+import IPRADerivations.Analysis.Exponential.Estimates.Magnitude.GaussianExponentialSampleBounds
 
 /-!
 # Disk-uniform bounds for the original Barnes central exponential
@@ -29,7 +31,7 @@ open GaussianGammaCanonicalExponent (constantF constant_at constant_regular)
 open GaussianGammaFiniteApproximantName (exponentialInputData exponential_input)
 open GaussianNameBounds (U)
 open GaussianNamedMultiplyRate (sampleBound sample_bound_at)
-open GaussianRadiusExponentialLipschitzRate (factor subst_factor)
+open GaussianRadiusExponentialLipschitzRate (factor)
 open GaussianRationalMetric (bounded)
 open GaussianRationalReciprocal (bound_congr)
 
@@ -90,40 +92,11 @@ theorem central_argument_samples (z R B : PTm n) (hz : Γ ⊢[PRAAx] source z R 
   GaussianNamedBoundedSumObservation.sample_bounds prefixF L (prefixData z R B) (ld z R B) _ _
     (prefix_argument_samples z R B hz) (GaussianBarnesCanonicalTailExponential.log_input z R B hz).andE₂
 
-private theorem U_from_zero (f : PR 2) (x C : PTm n) (h : Γ ⊢[PRAAx] bounded (ap2 f zero x) C one) :
-    Γ ⊢[PRAAx] le (U f x) (two*C+two) := by
-  let q := ap2 f zero x
-  let v := GaussianRationalL1.qL1 q
-  let a := RationalIntegerNormalization.positivePart (RationalSupMetric.numeratorOf v)
-  let b := RationalSupMetric.denominatorOf v
-  have hb : Γ ⊢[PRAAx] le one b := RationalArgmin.denominator_positive v
-  have hl := GaussianRationalL1Algebra.qL1_of_bounded q C one (le_refl one) h
-  have cleared := GaussianRationalMetric.comparison_to_cleared v (GaussianEuclideanDistanceName.fraction (two*C) one)
-    a (two*C) b one (GaussianGeneralFTAConstants.l1_natural_representation q)
-    (GaussianEuclideanDistanceName.fraction_represents _ _ (le_refl one)) hl
-  have ceiling := GaussianDescentClockArithmetic.ceiling_least a b (two*C) hb
-    (le_congr (one_mul a) (mul_comm _ _) cleared)
-  exact add_le_add_right two ceiling
-
 private theorem exponential_samples (f : PR 2) (x C : PTm n)
     (h : Γ ⊢[PRAAx] GaussianEuclideanDistanceName.pointCN f x) (hC : Γ ⊢[PRAAx] sampleBound f x C) :
-    Γ ⊢[PRAAx] sampleBound (E f) (exponentialInputData f x) (factor (two*C+two)) := by
-  ipra_enter with [hp := h, hc := hC]
-  let a (v : PTm n) := Syn.shift v
-  let Δ := Γ.map Fm.shift
-  let u := U f (a x)
-  let c := two*a C+two
-  have hU := U_from_zero f (a x) (a C) (sample_bound_at f (a x) (a C) zero hc)
-  have b := GaussianPositiveExponentialMajorant.disk_bound (GaussianRadiusExponentialName.query f u (var 0) (a x)) u
-    (GaussianRadiusExponentialName.index u (var 0))
-    (GaussianRadiusExponentialName.query_bound f u (a x) (var 0) (exponential_input f (a x) hp))
-  have hF : Δ ⊢[PRAAx] le (factor u) (factor c) :=
-    GaussianFactorBudget.power_monotone_length (num 3) u c (zero_lt_succ _) hU
-  have bound := bounded_radius_mono_one hF b
-  simpa only [sampleBound,a,Δ,u,c,Syn.shift,exponentialInputData,GaussianRadiusExponentialName.subst_data,
-    GaussianRadiusExponentialName.sample,GaussianNameBounds.subst_U,subst_factor,LeanProofs.IPRA.PTm.subst_add,LeanProofs.IPRA.PTm.subst_mul,
-    one,two,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero] using
-    bound_congr (GaussianRadiusExponentialName.sample_at f u (var 0) (a x)).eqSymm (.eqRefl _) (.eqRefl _) bound
+    Γ ⊢[PRAAx] sampleBound (E f) (exponentialInputData f x) (factor (two*C+two)) :=
+  GaussianCyclicExponentialSamples.exponential_samples_of_le f (U f x) (two*C+two) x
+    (exponential_input f x h) (GaussianSampleRadius.radius_le f x C (sample_bound_at f x C zero hC))
 
 theorem prefix_samples (z R B : PTm n) (hz : Γ ⊢[PRAAx] source z R B) : Γ ⊢[PRAAx]
     sampleBound (E prefixF) (exponentialInputData prefixF (prefixData z R B)) (prefixCap R) :=
@@ -139,11 +112,11 @@ theorem central_samples (z R B : PTm n) (hz : Γ ⊢[PRAAx] source z R B) : Γ �
 
 theorem prefix_U_le (z R B : PTm n) (hz : Γ ⊢[PRAAx] source z R B) : Γ ⊢[PRAAx]
     le (U (E prefixF) (exponentialInputData prefixF (prefixData z R B))) (prefixUGain R) :=
-  U_from_zero _ _ _ (sample_bound_at _ _ _ zero (prefix_samples z R B hz))
+  GaussianSampleRadius.radius_le _ _ _ (sample_bound_at _ _ _ zero (prefix_samples z R B hz))
 
 theorem central_U_le (z R B : PTm n) (hz : Γ ⊢[PRAAx] source z R B) : Γ ⊢[PRAAx]
     le (U (E exponentF) (GaussianBarnesCanonicalCenteredExponentialShift.baseData z R B)) (centralUGain R) :=
-  U_from_zero _ _ _ (sample_bound_at _ _ _ zero (central_samples z R B hz))
+  GaussianSampleRadius.radius_le _ _ _ (sample_bound_at _ _ _ zero (central_samples z R B hz))
 
 theorem actual_Barnes_central_scalar_disk_bound_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 3
     (source (var 0) (var 1) (var 2) ⟶

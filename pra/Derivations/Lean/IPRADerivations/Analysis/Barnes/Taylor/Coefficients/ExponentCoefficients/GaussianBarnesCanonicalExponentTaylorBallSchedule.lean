@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.Barnes.Taylor.Coefficients.ExponentCoefficients.GaussianBarnesCanonicalExponentTaylorSchedule
 import IPRADerivations.Analysis.Barnes.Prefactors.GaussianBarnesCanonicalPrefactorExponentEstimate
-import IPRADerivations.Analysis.Exponential.Names.Derivatives.GaussianNamedExponentialTaylorTransport
+import IPRADerivations.Analysis.Names.Approximation.GaussianSampleRadius
 
 /-!
 # A single stored Barnes exponent Taylor polynomial on a certified ball
@@ -147,13 +147,13 @@ theorem cost_bound (z h R B H v M : PTm n) (hs : Γ ⊢[PRAAx] input (previous M
   have ha := step_bound h B H hB hs.andE₂.andE₂.andE₁
   have hb := square_step_bound z h R B hB hs.andE₁.andE₂ hs.andE₂.andE₁.andE₂
   have ua : Γ ⊢[PRAAx] le (U C a) (stepClockCap H) :=
-    GaussianNamedExponentialTaylorTransport.radius_from_sample C a H
+    GaussianSampleRadius.radius_le C a H
       (bound_congr (constant_at zero a).eqSymm (.eqRefl _) (.eqRefl _) ha)
   have ub : Γ ⊢[PRAAx] le (U C b) (squareClockCap R) :=
-    GaussianNamedExponentialTaylorTransport.radius_from_sample C b (squareCap R)
+    GaussianSampleRadius.radius_le C b (squareCap R)
       (bound_congr (constant_at zero b).eqSymm (.eqRefl _) (.eqRefl _) hb)
   have up : Γ ⊢[PRAAx] le (U polynomialF (polynomialOf a b)) (polynomialClockCap R H) :=
-    GaussianNamedExponentialTaylorTransport.radius_from_sample polynomialF (polynomialOf a b) (H+squareCap R*g)
+    GaussianSampleRadius.radius_le polynomialF (polynomialOf a b) (H+squareCap R*g)
       (polynomial_sample_bound zero a b H (squareCap R) ha hb)
   have first := add_le_add₂ (add_le_add_right c (add_le_add_right s (add_le_add₂ (le_refl (num 12)) ua))) up
   have last := le_mul_mono (le_refl c) (add_le_add_right g (add_le_add₂ (le_refl (num 4)) ub))

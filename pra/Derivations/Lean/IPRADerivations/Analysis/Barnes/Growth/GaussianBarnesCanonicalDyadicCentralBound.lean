@@ -1,6 +1,7 @@
 import IPRADerivations.Analysis.Barnes.HeadProducts.ExponentialCorrections.GaussianBarnesCanonicalDyadicHeadCorrection
 import IPRADerivations.Analysis.Barnes.Taylor.CenteredCharts.GaussianBarnesCanonicalCentralUniformBound
-import IPRADerivations.Analysis.Exponential.Names.Derivatives.GaussianNamedExponentialTaylorTransport
+import IPRADerivations.Analysis.Names.Approximation.GaussianSampleRadius
+import IPRADerivations.Analysis.Exponential.Estimates.Magnitude.GaussianExponentialSampleBounds
 
 /-!
 # Dyadic growth bound for the original Barnes central scalar
@@ -26,7 +27,7 @@ open GaussianBarnesCanonicalLogTail (tailDenominator tail_denominator_positive)
 open GaussianBarnesCanonicalSingleExponential (exponentF exponentData exponent_regular prefixF prefixData prefactorExponentData)
 open GaussianCoefficientNameBounds (bounded_radius_mono unit unit_positive bounded_radius_mono_one)
 open GaussianGammaCanonicalExponent (constantF constant_at)
-open GaussianGammaFiniteApproximantName (exponentialInputData exponential_input)
+open GaussianGammaFiniteApproximantName (exponential_input)
 open GaussianNameBounds (U)
 open GaussianNamedMultiplyRate (sampleBound sample_bound_at)
 open GaussianRadiusExponentialLipschitzRate (factor)
@@ -127,20 +128,15 @@ theorem central_argument_samples (z R B j : PTm n) (hz : Γ ⊢[PRAAx] source z 
 theorem exponential_radius_le (z R B j : PTm n) (hz : Γ ⊢[PRAAx] source z R B)
     (hj : Γ ⊢[PRAAx] le (initial R) (pw two j)) :
     Γ ⊢[PRAAx] le (U exponentF (exponentData z R B)) (centralExponent R j) :=
-  GaussianNamedExponentialTaylorTransport.radius_from_sample exponentF (exponentData z R B) (centralArgumentCap R j)
+  GaussianSampleRadius.radius_le exponentF (exponentData z R B) (centralArgumentCap R j)
     (sample_bound_at _ _ _ zero (central_argument_samples z R B j hz hj))
 
 theorem central_samples (z R B j : PTm n) (hz : Γ ⊢[PRAAx] source z R B)
     (hj : Γ ⊢[PRAAx] le (initial R) (pw two j)) :
-    Γ ⊢[PRAAx] sampleBound (E exponentF) (baseData z R B) (centralCap R j) := by
-  let x := exponentData z R B
-  let u := U exponentF x
-  have hu : Γ ⊢[PRAAx] le u (centralExponent R j) := exponential_radius_le z R B j hz hj
-  have cap : Γ ⊢[PRAAx] le (factor u) (centralCap R j) :=
-    GaussianFactorBudget.power_monotone_length (num 3) u (centralExponent R j) (zero_lt_succ _) hu
-  exact widen_samples (E exponentF) (exponentialInputData exponentF x) (factor u) (centralCap R j) cap
-    (GaussianNamedExponentialTaylorTransport.exponential_samples exponentF u x
-      (exponential_input exponentF x (exponent_regular z R B hz)))
+    Γ ⊢[PRAAx] sampleBound (E exponentF) (baseData z R B) (centralCap R j) :=
+  GaussianCyclicExponentialSamples.exponential_samples_of_le exponentF (U exponentF (exponentData z R B))
+    (centralExponent R j) (exponentData z R B)
+    (exponential_input exponentF _ (exponent_regular z R B hz)) (exponential_radius_le z R B j hz hj)
 
 theorem actual_Barnes_central_scalar_dyadic_growth_bound_closed :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 4
