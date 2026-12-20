@@ -1,6 +1,6 @@
 import IPRADerivations.Foundations.StandardModel.StandardIntegerReading
 import IPRADerivations.Algebra.PolynomialWords.IrreducibleSearch
-import IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussianFiniteFolds
+import IPRADerivations.Foundations.StandardModel.StandardNumeralEvaluation
 
 /-!
 # Read the existing irreducibility bit as a finite divisibility test
@@ -16,8 +16,8 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Riemann
 open PacketLanguage
 open RiemannIPRA (termValue term_subst naturalTerms naturalTerms_sound)
 open LeanProofs.IPRA.Foundations.StandardIntegerReading (eval_signum)
-open StandardArithmetic (eval_eq eval_mul eval_monus eval_add eval_pw holds_le)
-open StandardGaussianFiniteFolds (eval_numeral)
+open StandardArithmetic (eval_mul eval_monus eval_add eval_pw holds_le)
+open LeanProofs.IPRA.Foundations.StandardNumeralEvaluation (eval_num)
 open HeckeColengthIrreducibleSearch (monicIrreducibleBit)
 
 set_option autoImplicit false
@@ -72,7 +72,7 @@ private theorem read_every {name : String} {ctx : List String}
     (body : E (name :: ctx)) (w : Fin ctx.length → PTm k) (J : PTm k) (e : Fin k → ℕ) :
     termValue (aggAt .everyBit body J w) e = 1 ↔
       ∀ l < termValue J e, 0 < termValue (bodyAt body (num l) w) e := by
-  rw [agg_every_value_congr body w J (num (termValue J e)) e (eval_numeral _ e).symm]
+  rw [agg_every_value_congr body w J (num (termValue J e)) e (eval_num _ e).symm]
   exact read_every_numeral body w e _
 
 private theorem eval_zero_bit_pos (x : PTm k) (e : Fin k → ℕ) :
@@ -80,14 +80,14 @@ private theorem eval_zero_bit_pos (x : PTm k) (e : Fin k → ℕ) :
   constructor
   · intro h
     have valid := (holds_le one (zbit x) e).2 (by
-      rw [show termValue (one : PTm k) e = 1 from eval_numeral 1 e]
+      rw [show termValue (one : PTm k) e = 1 from eval_num 1 e]
       exact h)
     have eq := naturalTerms_sound (eq_of_eqBit (Γ := [le one (zbit x)]) Prf.hyp0) e (by simp [valid])
-    exact eq.trans (eval_numeral 0 e)
+    exact eq.trans (eval_num 0 e)
   · intro h
-    have valid : naturalTerms.Holds (x ≐ num 0) e := h.trans (eval_numeral 0 e).symm
+    have valid : naturalTerms.Holds (x ≐ num 0) e := h.trans (eval_num 0 e).symm
     have eq := naturalTerms_sound (eqBit_of_eq (Γ := [x ≐ num 0]) Prf.hyp0) e (by simp [valid])
-    have one : termValue (zbit x) e = 1 := eq.trans (eval_numeral 1 e)
+    have one : termValue (zbit x) e = 1 := eq.trans (eval_num 1 e)
     rw [one]
     exact Nat.zero_lt_one
 
@@ -100,14 +100,14 @@ theorem read_monic_irreducible_test (p d W : PTm k) (e : Fin k → ℕ)
         ∀ b < (termValue p e)^(t+1),
           termValue (app PacketPolynomial.divides (five p (num t+num 1) (num b) d W)) e = 0 := by
   let args := three p d W
-  have hD : naturalTerms.Holds (le (num 1) d) e := (holds_le _ _ e).2 (by rw [eval_numeral]; exact hd)
+  have hD : naturalTerms.Holds (le (num 1) d) e := (holds_le _ _ e).2 (by rw [eval_num]; exact hd)
   have bitD := naturalTerms_sound (leBit_of_le (Γ := [le (num 1) d]) Prf.hyp0) e (by simp [hD])
-  have firstFactor : termValue (leBit (num 1) d) e = 1 := bitD.trans (eval_numeral 1 e)
+  have firstFactor : termValue (leBit (num 1) d) e = 1 := bitD.trans (eval_num 1 e)
   unfold monicIrreducibleBit
   have irr := StandardArithmetic.eval_eq e (readIrred (three p d W))
   change termValue (app PacketPolynomial.irred args) e =
     termValue (leBit (num 1) d * aggAt .everyBit irrOuter (monus d (num 1)) args) e at irr
-  rw [irr, eval_mul, firstFactor, _root_.one_mul, read_every irrOuter args _ e, eval_monus, eval_numeral]
+  rw [irr, eval_mul, firstFactor, _root_.one_mul, read_every irrOuter args _ e, eval_monus, eval_num]
   refine forall_congr' fun t ↦ imp_congr_right fun _ ↦ ?_
   have outer := StandardArithmetic.eval_eq e (readIrrOuter (num t) args)
   change termValue (bodyAt irrOuter (num t) args) e =
@@ -116,10 +116,10 @@ theorem read_monic_irreducible_test (p d W : PTm k) (e : Fin k → ℕ)
   have maxOne := naturalTerms_sound (every_le_one (Γ := []) irrInner (Fin.cases (num t) args) (pw p (num t+num 1))) e
     (by simp)
   have upper : termValue (aggAt .everyBit irrInner (pw p (num t+num 1)) (Fin.cases (num t) args)) e ≤ 1 :=
-    ((holds_le _ _ e).1 maxOne).trans_eq (eval_numeral 1 e)
+    ((holds_le _ _ e).1 maxOne).trans_eq (eval_num 1 e)
   rw [show (0 < termValue (aggAt .everyBit irrInner (pw p (num t+num 1)) (Fin.cases (num t) args)) e) ↔
     termValue (aggAt .everyBit irrInner (pw p (num t+num 1)) (Fin.cases (num t) args)) e = 1 from by omega,
-    read_every irrInner (Fin.cases (num t) args) _ e, eval_pw, eval_add, eval_numeral, eval_numeral]
+    read_every irrInner (Fin.cases (num t) args) _ e, eval_pw, eval_add, eval_num, eval_num]
   refine forall_congr' fun b ↦ imp_congr_right fun _ ↦ ?_
   rw [StandardArithmetic.eval_eq e (readIrrInner (num b) (num t) args), eval_zero_bit_pos]
   rfl

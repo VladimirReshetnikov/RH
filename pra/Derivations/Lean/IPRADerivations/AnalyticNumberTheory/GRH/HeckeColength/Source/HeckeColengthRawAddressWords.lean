@@ -13,7 +13,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthRawAddressWords
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms_sound)
 open StandardArithmetic (eval_add eval_mul eval_eq_single holds_lt)
-open StandardGaussianFiniteFolds (eval_numeral)
+open LeanProofs.IPRA.Foundations.StandardNumeralEvaluation (eval_num)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
 open LeanProofs.IPRA.Analysis.GaussianRationalFiberVandermonde (table table_lookup subst_table)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence subst_sequence sequence_decode)
@@ -144,10 +144,10 @@ theorem read_edge_letter_address (E L d offset : PTm k) (e : Fin k → ℕ)
       termValue offset e + j.val + termValue d e * (i.val + termValue d e *
         (s.val + termValue L e * b.val)) := by
   let Δ := [lt (num j.val) d, lt (num i.val) d, lt (num s.val) L, lt (num b.val) E]
-  have hb := (holds_lt (num b.val) E e).2 (by simpa only [eval_numeral] using b.isLt)
-  have hs := (holds_lt (num s.val) L e).2 (by simpa only [eval_numeral] using s.isLt)
-  have hi := (holds_lt (num i.val) d e).2 (by simpa only [eval_numeral] using i.isLt)
-  have hj := (holds_lt (num j.val) d e).2 (by simpa only [eval_numeral] using j.isLt)
+  have hb := (holds_lt (num b.val) E e).2 (by simpa only [eval_num] using b.isLt)
+  have hs := (holds_lt (num s.val) L e).2 (by simpa only [eval_num] using s.isLt)
+  have hi := (holds_lt (num i.val) d e).2 (by simpa only [eval_num] using i.isLt)
+  have hj := (holds_lt (num j.val) d e).2 (by simpa only [eval_num] using j.isLt)
   have proof := edge_letter_address_at (Γ := Δ) E L d offset (num b.val) (num s.val) (num i.val)
     (num j.val) Prf.hyp0.wk.wk.wk Prf.hyp0.wk.wk Prf.hyp0.wk Prf.hyp0
   have valueEq : termValue (cell (entry (entry (edgeLetterAddresses E L d offset)
@@ -155,16 +155,16 @@ theorem read_edge_letter_address (E L d offset : PTm k) (e : Fin k → ℕ)
         termValue (offset + ((d*d)*L)*(num b.val) + (d*d)*(num s.val) + d*(num i.val) + num j.val) e :=
     naturalTerms_sound proof e (by simp [Δ, hb, hs, hi, hj])
   rw [valueEq]
-  simp only [eval_add, eval_mul, eval_numeral]
+  simp only [eval_add, eval_mul, eval_num]
   ring
 
 theorem read_edge_transition_address (E d offset i j : PTm k) (e : Fin k → ℕ)
     (b : Fin (termValue E e)) :
     termValue (entry (edgeTransitionAddresses E d offset i j) (num b.val)) e =
       termValue offset e + termValue j e + termValue d e * (termValue i e + termValue d e * b.val) := by
-  have hb := (holds_lt (num b.val) E e).2 (by simpa only [eval_numeral] using b.isLt)
+  have hb := (holds_lt (num b.val) E e).2 (by simpa only [eval_num] using b.isLt)
   rw [eval_eq_single e hb (edge_transition_address_at E d offset (num b.val) i j Prf.hyp0)]
-  simp only [eval_add, eval_mul, eval_numeral]
+  simp only [eval_add, eval_mul, eval_num]
   ring
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthRawAddressWords

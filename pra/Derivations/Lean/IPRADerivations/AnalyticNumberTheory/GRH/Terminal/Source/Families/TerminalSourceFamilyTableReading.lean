@@ -25,7 +25,7 @@ open TerminalSourceFamilyTable (profile restoreRows tableSize seedCell emptyFill
   familyAt familyTable family_at_zero family_at_succ seed_cell_length seed_cell_at child_table_at)
 open TerminalSourceFamilyTableBounds (child_address_bounded)
 open StandardArithmetic (eval_zero holds_lt)
-open StandardGaussianFiniteFolds (eval_numeral)
+open LeanProofs.IPRA.Foundations.StandardNumeralEvaluation (eval_num)
 open RuntimeDeterminantPermutationReading (eval_entry)
 
 open scoped Fm
@@ -58,7 +58,7 @@ private theorem read_seed_members (S c : PTm k) (e : Fin k → ℕ) (v : ℕ) :
         entry (seedCell S c) (num i) ≐ emptyFilling S :=
       .impI (seed_cell_at S c (num i) Prf.hyp0)
     refine naturalTerms_sound prf e (by simp) ((holds_lt _ _ e).2 ?_)
-    rw [← StandardArithmetic.eval_eq e (seed_cell_length S c), eval_numeral]
+    rw [← StandardArithmetic.eval_eq e (seed_cell_length S c), eval_num]
     exact hi
   by_cases zero : termValue c e = 0
   · simp only [zero, true_and]
@@ -66,11 +66,11 @@ private theorem read_seed_members (S c : PTm k) (e : Fin k → ℕ) (v : ℕ) :
     · rintro ⟨i, hi, eq⟩
       exact (single i hi).symm.trans eq
     · intro eq
-      have hi : 0 < termValue (length (seedCell S c)) e := by rw [len, if_pos zero]; omega
+      have hi : 0 < termValue (length (seedCell S c)) e := by rw [len, ite_eq_left zero]; omega
       exact ⟨0, hi, (single 0 hi).trans eq⟩
   · simp only [zero, false_and, iff_false]
     rintro ⟨i, hi, _⟩
-    rw [len, if_neg zero] at hi
+    rw [len, ite_eq_right zero] at hi
     exact Nat.not_lt_zero _ hi
 
 /-- The numerical source family is formed by following the retained
@@ -122,7 +122,7 @@ theorem read_family_table_members (S c : PTm k) (e : Fin k → ℕ) (r v : ℕ)
     have childRead : termValue (entry (childTable T p) (num b)) e =
         termValue (familyAt S (num r) (childAddress p w)) e :=
       naturalTerms_sound childProof e (by simp)
-        ((holds_lt _ _ e).2 (by simpa only [eval_numeral] using hb))
+        ((holds_lt _ _ e).2 (by simpa only [eval_num] using hb))
     have childBound : termValue (childAddress p w) e < termValue (tableSize S) e :=
       (holds_lt _ _ e).1 (naturalTerms_sound (child_address_bounded (Γ := []) S (num r) c w) e (by simp))
     exact (member_congr _ _ e x childRead).trans (ih _ _ childBound)

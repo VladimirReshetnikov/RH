@@ -15,7 +15,7 @@ open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms_sound)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open StandardArithmetic (eval_succ eval_zero eval_add eval_mul eval_monus holds_lt)
-open StandardGaussianFiniteFolds (eval_numeral)
+open LeanProofs.IPRA.Foundations.StandardNumeralEvaluation (eval_num)
 open RuntimeDeterminantPermutationReading (eval_entry)
 open TerminalBorderingColumns (activeColour columnCount heightAt shorterHeight shorter_height_balance
   removed_le_one)
@@ -56,7 +56,7 @@ theorem read_activeColumn (p : PTm k) (e : Fin k → ℕ) (j : ℕ) :
 the finite enumeration with its deleted point put back. -/
 theorem restoreLocal_succAbove {d : ℕ} (x : Fin (d + 1)) (r : Fin d) (e : Fin k → ℕ) :
     termValue (restoreLocal one (num x.val) (num r.val)) e = (x.succAbove r).val := by
-  rw [read_restoreLocal, eval_numeral, eval_numeral]
+  rw [read_restoreLocal, eval_num, eval_num]
   simp only [one, eval_succ, eval_zero]
   by_cases hr : r.castSucc < x
   · rw [Fin.succAbove_of_castSucc_lt _ _ hr]
@@ -86,7 +86,7 @@ theorem read_border_prefix (p w X P : PTm k) (e : Fin k → ℕ) {j i : ℕ}
       termValue (restoreLocal (activeColumn p (num j)) (entry X (num j))
         (entry (entry P (num j)) (num i))) e := by
   exact read_of_two_lt e (border_filling_prefix p w X P (num j) (num i) Prf.hyp0 Prf.hyp1)
-    (by simpa only [eval_numeral] using hj) (by simpa only [eval_numeral] using hi)
+    (by simpa only [eval_num] using hj) (by simpa only [eval_num] using hi)
 
 /-- An active prefix keeps the same source row after passing from the
 reduced fibre enumeration to the original one. -/
@@ -100,8 +100,8 @@ theorem read_border_active_prefix (p w X P : PTm k) (e : Fin k → ℕ) {j i d :
     termValue (entry (entry (borderFilling p w X P) (num j)) (num i)) e =
       (x.succAbove r).val := by
   rw [read_border_prefix p w X P e hj hi, read_restoreLocal, read_activeColumn,
-    if_pos active, deleted, old]
-  simpa only [read_restoreLocal, eval_numeral, one, eval_succ, eval_zero] using
+    ite_eq_left active, deleted, old]
+  simpa only [read_restoreLocal, eval_num, one, eval_succ, eval_zero] using
     restoreLocal_succAbove x r e
 
 /-- Outside the active colour, the source row ordinal is unchanged. -/
@@ -111,7 +111,7 @@ theorem read_border_inactive_prefix (p w X P : PTm k) (e : Fin k → ℕ) {j i :
     (inactive : colourValue p e j ≠ termValue (activeColour p) e) :
     termValue (entry (entry (borderFilling p w X P) (num j)) (num i)) e =
       termValue (entry (entry P (num j)) (num i)) e := by
-  rw [read_border_prefix p w X P e hj hi, read_restoreLocal, read_activeColumn, if_neg inactive]
+  rw [read_border_prefix p w X P e hj hi, read_restoreLocal, read_activeColumn, ite_eq_right inactive]
   split <;> simp
 
 /-- A restored last position reads as the eliminated row's original ordinal. -/
@@ -120,9 +120,9 @@ theorem read_border_last (p w X P : PTm k) (e : Fin k → ℕ) {j : ℕ}
     (hi : termValue (shorterHeight p w (num j)) e < termValue (heightAt p (num j)) e) :
     termValue (entry (entry (borderFilling p w X P) (num j))
       (num (termValue (shorterHeight p w (num j)) e))) e = termValue (entry X (num j)) e := by
-  rw [eval_entry, eval_numeral, ← eval_entry]
+  rw [eval_entry, eval_num, ← eval_entry]
   exact read_of_two_lt e (border_filling_last p w X P (num j) Prf.hyp0 Prf.hyp1)
-    (by simpa only [eval_numeral] using hj) hi
+    (by simpa only [eval_num] using hj) hi
 
 theorem read_unborder_entry (p w X P : PTm k) (e : Fin k → ℕ) {j i : ℕ}
     (hj : j < termValue (columnCount p) e)
@@ -131,7 +131,7 @@ theorem read_unborder_entry (p w X P : PTm k) (e : Fin k → ℕ) {j i : ℕ}
       termValue (deleteLocal (activeColumn p (num j)) (entry X (num j))
         (entry (entry P (num j)) (num i))) e := by
   exact read_of_two_lt e (unborder_filling_entry p w X P (num j) (num i) Prf.hyp0 Prf.hyp1)
-    (by simpa only [eval_numeral] using hj) (by simpa only [eval_numeral] using hi)
+    (by simpa only [eval_num] using hj) (by simpa only [eval_num] using hi)
 
 /-- Deleting the restored border recovers every entry in the short filling. -/
 theorem read_unborder_border (p w X P : PTm k) (e : Fin k → ℕ) {j i : ℕ}
@@ -142,7 +142,7 @@ theorem read_unborder_border (p w X P : PTm k) (e : Fin k → ℕ) {j i : ℕ}
   rw [read_unborder_entry p w X _ e hj hi, read_deleteLocal, read_border_prefix p w X P e hj hi,
     read_restoreLocal, read_activeColumn]
   by_cases active : colourValue p e j = termValue (activeColour p) e
-  · simp only [active, if_true]
+  · simp only [active, ite_true]
     split <;> split <;> omega
   · simp [active]
 
@@ -164,7 +164,7 @@ theorem read_border_unborder (p w X P : PTm k) (e : Fin k → ℕ) {j i : ℕ}
       read_deleteLocal, read_activeColumn]
     by_cases active : colourValue p e j = termValue (activeColour p) e
     · have different := avoids hp active
-      simp only [active, if_true]
+      simp only [active, ite_true]
       split <;> split <;> omega
     · simp [active]
   · have balance := StandardArithmetic.eval_eq e (shorter_height_balance p w (num j))

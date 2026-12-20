@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.ComplexPhaseReading
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.HarmonicLogReading
-import IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussianFiniteFolds
+import IPRADerivations.Foundations.StandardModel.StandardNumeralEvaluation
 import IPRADerivations.AnalyticNumberTheory.HarmonicSums.Elementary.HarmonicUpper
 import IPRADerivations.Analysis.Polynomials.RootFinding.Adequacy.GaussianRootSchedule
 import IPRADerivations.Analysis.Optimization.Convexity.Moduli.RationalConvexEndpointBudget
@@ -21,7 +21,7 @@ open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (eq_of_dvd')
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue)
 open HarmonicLogReading (read_scaled_harmonic harmonic_gap_log_bounds)
 open StandardArithmetic (eval_add eval_mul eval_monus eval_factF)
-open StandardGaussianFiniteFolds (eval_numeral)
+open LeanProofs.IPRA.Foundations.StandardNumeralEvaluation (eval_num)
 open Products (fact)
 open LeanProofs.IPRA.AnalyticNumberTheory.MeshChange (S_denom)
 open GaussianEuclideanDistanceName (fraction fraction_represents)
@@ -264,7 +264,7 @@ theorem refined_harmonic_le_rounded_charge (q J M : PTm n)
 theorem read_chargeArgument (q J : PTm n) (e : Fin n → ℕ) :
     (termValue (chargeArgument q J) e : ℝ) =
       1600*(termValue q e : ℝ)*((termValue J e : ℝ)+8)^2 := by
-  simp only [chargeArgument,eval_mul,eval_add,eval_numeral,Nat.cast_mul,Nat.cast_add,Nat.cast_ofNat]
+  simp only [chargeArgument,eval_mul,eval_add,eval_num,Nat.cast_mul,Nat.cast_add,Nat.cast_ofNat]
   ring
 
 /-- The two literal natural numerators enclose the original logarithmic

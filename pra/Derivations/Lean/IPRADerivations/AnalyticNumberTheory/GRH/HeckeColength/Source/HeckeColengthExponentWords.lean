@@ -22,7 +22,7 @@ open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit subst_digit)
 open LeanProofs.IPRA.Foundations
 open StandardArithmetic (eval_sumF eval_inst2 eval_succ eval_add eval_mul eval_var eval_shift holds_lt)
-open StandardGaussianFiniteFolds (eval_numeral)
+open LeanProofs.IPRA.Foundations.StandardNumeralEvaluation (eval_num)
 open HeckeColengthPackedMinor (read_digit)
 open HeckeColengthDepthSchedule (computedDepths subst_computedDepths)
 
@@ -97,10 +97,10 @@ theorem eval_block_prefix_degree (P W s j : PTm k) (e : Fin k → ℕ) :
   unfold blockPrefixDegree
   rw [eval_sumF, ← Fin.sum_univ_eq_sum_range]
   refine Finset.sum_congr rfl fun b _ => ?_
-  conv_lhs => rw [← eval_numeral b.val e, ← eval_inst2,
+  conv_lhs => rw [← eval_num b.val e, ← eval_inst2,
     StandardArithmetic.eval_eq e (degree_body_at P W s (num b.val))]
   have pos : 0 < termValue (succ (succ (degree P))) e := by simp only [eval_succ]; omega
-  rw [exponentDigit, read_digit _ _ _ e pos, eval_add, eval_mul, eval_numeral, eval_succ, eval_succ]
+  rw [exponentDigit, read_digit _ _ _ e pos, eval_add, eval_mul, eval_num, eval_succ, eval_succ]
 
 /-- The degree test sums the original native digits in the same block. -/
 theorem eval_block_degree (P W s : PTm k) (e : Fin k → ℕ) :
@@ -188,7 +188,7 @@ private theorem eval_shifted_block_degree (P W : PTm k) (e : Fin k → ℕ) (s :
   have val : (fun i => termValue (Syn.inst (num s : PTm k) i) e) = Fin.cases s e := by
     funext i
     refine Fin.cases ?_ (fun _ => ?_) i
-    · simp only [Syn.inst_zero, Fin.cases_zero, eval_numeral]
+    · simp only [Syn.inst_zero, Fin.cases_zero, eval_num]
     · rfl
   simpa only [val, subst_blockDegree, Syn.subst_inst_shift, Syn.subst_var, Syn.inst_zero] using h
 

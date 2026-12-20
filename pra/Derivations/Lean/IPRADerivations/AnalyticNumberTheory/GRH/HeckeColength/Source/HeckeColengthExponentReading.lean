@@ -15,7 +15,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations
 open StandardArithmetic (eval_pw eval_mul eval_succ holds_lt)
-open StandardGaussianFiniteFolds (eval_numeral)
+open LeanProofs.IPRA.Foundations.StandardNumeralEvaluation (eval_num)
 open RuntimeDeterminantPermutationReading (digits_of_list eval_entry)
 open HeckeColengthExponentWords
   (letterCount variableCount degree blockDegree exponentWordValid exponentCount exponentWords
@@ -57,7 +57,7 @@ private theorem word_at_lt (P : PTm k) (e : Fin k → ℕ) (i : Fin (termValue (
     wordAt P e i < (termValue (degree P) e+2)^(termValue (letterCount P) e*termValue (variableCount P) e) := by
   have h := naturalTerms_sound (Prf.impI (retained_exponent_bound
     (Γ := [lt (num i.val) (exponentCount P)]) P (num i.val) Prf.hyp0)) e (by simp)
-  have hIndex := (holds_lt (num i.val) (exponentCount P) e).2 (by simpa only [eval_numeral] using i.isLt)
+  have hIndex := (holds_lt (num i.val) (exponentCount P) e).2 (by simpa only [eval_num] using i.isLt)
   simpa only [wordAt, exponentWordBound, eval_pw, eval_mul, eval_succ] using (holds_lt _ _ e).1 (h hIndex)
 
 private theorem word_at_strict (P : PTm k) (e : Fin k → ℕ) :
@@ -70,8 +70,8 @@ private theorem word_at_strict (P : PTm k) (e : Fin k → ℕ) :
     refine .impI (.impI ?_)
     unfold exponentWords exponentCount
     exact FilteredEnumerationCode.increasing _ _ _ _ _ Prf.hyp1 Prf.hyp0
-  have hLt := (holds_lt x y e).2 (by simpa only [x, y, eval_numeral] using (show i.val < j.val from hij))
-  have hLive := (holds_lt y (exponentCount P) e).2 (by simpa only [y, eval_numeral] using j.isLt)
+  have hLt := (holds_lt x y e).2 (by simpa only [x, y, eval_num] using (show i.val < j.val from hij))
+  have hLive := (holds_lt y (exponentCount P) e).2 (by simpa only [y, eval_num] using j.isLt)
   exact (holds_lt _ _ e).1 (naturalTerms_sound proof e (by simp) hLt hLive)
 
 /-- Read each original exponent coordinate in the retained order. -/
@@ -83,10 +83,10 @@ noncomputable def retainedExponents (P : PTm k) (e : Fin k → ℕ)
   property := by
     have proof := Prf.impI (retained_exponent_valid
       (Γ := [lt (num i.val) (exponentCount P)]) P (num i.val) Prf.hyp0)
-    have live := (holds_lt (num i.val) (exponentCount P) e).2 (by simpa only [eval_numeral] using i.isLt)
+    have live := (holds_lt (num i.val) (exponentCount P) e).2 (by simpa only [eval_num] using i.isLt)
     have h := (holds_exponent_word_valid _ _ e).1 (naturalTerms_sound proof e (by simp) live)
     intro s
-    simpa only [eval_block_degree, eval_numeral, wordAt] using h s
+    simpa only [eval_block_degree, eval_num, wordAt] using h s
 
 private theorem retained_exponents_injective (P : PTm k) (e : Fin k → ℕ) :
     Function.Injective (retainedExponents P e) := by
@@ -141,14 +141,14 @@ private theorem retained_exponents_surjective (P : PTm k) (e : Fin k → ℕ) :
   let q := n+2
   let w := packedExponentWord A
   let W : PTm k := num w
-  have hW : termValue W e = w := eval_numeral _ _
+  have hW : termValue W e = w := eval_num _ _
   have bound : naturalTerms.Holds (lt W (exponentWordBound P)) e :=
     (holds_lt _ _ e).2 (by
       simpa only [hW, exponentWordBound, eval_pw, eval_mul, eval_succ] using packed_exponent_word_lt A)
   have valid : naturalTerms.Holds (exponentWordValid P W) e := (holds_exponent_word_valid P W e).2 (by
     intro s
     rw [eval_block_degree, hW]
-    simp only [eval_numeral]
+    simp only [eval_num]
     change (∑ b : Fin K, (w / q^(b.val+K*s.val)) % q) = n
     exact (Finset.sum_congr rfl fun b _ => packed_exponent_word_digit A s b).trans (A.prop s))
   have proof : ([] : List (Fm PTm k)) ⊢[PRAAx] lt W (exponentWordBound P) ⟶ exponentWordValid P W ⟶
@@ -159,11 +159,11 @@ private theorem retained_exponents_surjective (P : PTm k) (e : Fin k → ℕ) :
     ⟨termValue (exponentPosition P W) e, (holds_lt _ _ e).1 found.1⟩
   have same : wordAt P e i = w := by
     unfold wordAt
-    rw [eval_entry, eval_numeral]
+    rw [eval_entry, eval_num]
     change RuntimeDeterminantPermutationReading.entryValue (termValue (exponentWords P) e)
       (termValue (exponentPosition P W) e) = _
     rw [← eval_entry, show termValue (entry (exponentWords P) (exponentPosition P W)) e = termValue W e from found.2,
-      eval_numeral]
+      eval_num]
   refine ⟨i, Subtype.ext ?_⟩
   funext s b
   change (wordAt P e i / q^(b.val+K*s.val)) % q = _

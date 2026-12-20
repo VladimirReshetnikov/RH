@@ -20,7 +20,7 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit)
 open StandardArithmetic (eval_succ eval_zero eval_add eval_mul eval_monus eval_pw eval_rem
   eval_quo eval_inst2 eval_sumF holds_lt holds_le)
-open StandardGaussianFiniteFolds (eval_numeral)
+open LeanProofs.IPRA.Foundations.StandardNumeralEvaluation (eval_num)
 open TerminalBorderingColumns
   (colourAt heightAt activeColour columnCount heightBound exponentRadix exponentDigit heightHit
     heightCount height_hit_body_at removed shorterHeight shorterHeights shorter_height_at
@@ -67,7 +67,7 @@ theorem read_height_count (p h J : PTm k) (e : Fin k → ℕ) :
   apply Finset.sum_congr rfl
   intro j _
   have read := StandardArithmetic.eval_eq e (height_hit_body_at p h (num j))
-  rw [eval_inst2, eval_numeral] at read
+  rw [eval_inst2, eval_num] at read
   rw [read, heightHit, eval_mul, read_eqb, read_eqb]
   change (if colourValue p e j = _ then 1 else 0) * (if heightValue p e j = _ then 1 else 0) = _
   by_cases hc : colourValue p e j = termValue (activeColour p) e <;>
@@ -111,7 +111,7 @@ private theorem holds_numeral_inst (A : Fm PTm (k + 1)) (e : Fin k → ℕ) (i :
   have a : (fun j => naturalTerms.eval (Syn.inst (num i) j) e) = Fin.cases i e := by
     funext j
     refine Fin.cases ?_ (fun l => ?_) j
-    · simp only [Fin.cases_zero, Syn.inst_zero, naturalTerms, eval_numeral]
+    · simp only [Fin.cases_zero, Syn.inst_zero, naturalTerms, eval_num]
     · rfl
   rw [a]
 
@@ -126,7 +126,7 @@ theorem read_interlacing_formula (p w : PTm k) (e : Fin k → ℕ) :
       naturalTerms.Holds (lt (var 0) (Syn.shift (heightBound p))) (Fin.cases i e) ↔
         i < termValue (heightBound p) e := by
     rw [← holds_numeral_inst]
-    simp only [subst_lt, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift, holds_lt, eval_numeral]
+    simp only [subst_lt, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift, holds_lt, eval_num]
   have grade (i : ℕ) :
       naturalTerms.Holds (le (exponentDigit (Syn.shift p) (Syn.shift w) (var 0))
         (heightCount (Syn.shift p) (succ (var 0)) (Syn.shift (columnCount p)))) (Fin.cases i e) ↔
@@ -134,7 +134,7 @@ theorem read_interlacing_formula (p w : PTm k) (e : Fin k → ℕ) :
     rw [← holds_numeral_inst]
     simp only [subst_le, subst_exponentDigit, subst_heightCount, Syn.subst_inst_shift,
       ConciseIPRA.PTm.subst_succ, Syn.subst_var, Syn.inst_zero, holds_le, read_exponent_digit,
-      read_height_count, eval_succ, eval_numeral]
+      read_height_count, eval_succ, eval_num]
   simp only [inside, grade]
 
 /-- A bounded word has no nonzero digits beyond its height horizon. -/
@@ -175,7 +175,7 @@ theorem read_removed (p w : PTm k) (e : Fin k → ℕ) (j : ℕ) :
   simp only [removed, eval_mul]
   rw [read_sg, read_eqb, read_sg]
   simp only [eval_monus, Nat.sub_eq_zero_iff_le, read_exponent_digit, read_height_count,
-    eval_succ, eval_zero, eval_numeral]
+    eval_succ, eval_zero, eval_num]
   let h := heightValue p e j
   let t := termValue (activeColour p) e
   let rank := exactHeightCount p e h j
@@ -200,7 +200,7 @@ theorem read_shorter_height (p w : PTm k) (e : Fin k → ℕ) (j : Fin (termValu
       entry (shorterHeights p w) (num j.val) ≐ shorterHeight p w (num j.val) :=
     .impI (shorter_height_at p w (num j.val) Prf.hyp0)
   have bound : naturalTerms.Holds (lt (num j.val) (columnCount p)) e :=
-    (holds_lt _ _ e).2 (by simpa only [eval_numeral] using j.isLt)
+    (holds_lt _ _ e).2 (by simpa only [eval_num] using j.isLt)
   have read := naturalTerms_sound proof e (by simp) bound
   change termValue (entry (shorterHeights p w) (num j.val)) e =
     termValue (shorterHeight p w (num j.val)) e at read

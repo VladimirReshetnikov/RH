@@ -1,6 +1,6 @@
 import IPRADerivations.Algebra.PolynomialWords.ScanState
 import IPRADerivations.Foundations.StandardModel.StandardEuclideanReading
-import IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussianFiniteFolds
+import IPRADerivations.Foundations.StandardModel.StandardNumeralEvaluation
 import IPRADerivations.Foundations.BooleanizationCorollaries
 import Mathlib.Data.Nat.Totient
 import Mathlib.GroupTheory.OrderOfElement
@@ -22,7 +22,7 @@ open LeanProofs.IPRA.Foundations.BooleanizationCorollaries
   (first first_le first_found first_before inst2_nf nf)
 open StandardArithmetic (eval_succ eval_rem eval_pw eval_monus holds_lt)
 open StandardEuclideanReading (eval_eqb)
-open StandardGaussianFiniteFolds (eval_numeral)
+open LeanProofs.IPRA.Foundations.StandardNumeralEvaluation (eval_num)
 
 set_option autoImplicit false
 set_option maxHeartbeats 550000
@@ -90,12 +90,12 @@ private theorem read_order_bit (u q n : PTm k) (e : Fin k → ℕ) (hq : 1 < ter
     rw [← ZMod.val_natCast, castPowers]
     refine ⟨fun H ↦ Units.ext ?_, ?_⟩
     · have h := congrArg (Nat.cast : ℕ → ZMod (termValue q e)) H
-      haveI : NeZero (termValue q e) := ⟨by omega⟩
+      have : NeZero (termValue q e) := ⟨by omega⟩
       simpa only [ZMod.natCast_zmod_val, Nat.cast_one, Units.val_one] using h
     · intro h
       rw [h, Units.val_one, ← Nat.cast_one, ZMod.val_cast_of_lt hq]
   unfold orderBit
-  rw [eval_eqb, show termValue (one : PTm k) e = 1 from eval_numeral 1 e,
+  rw [eval_eqb, show termValue (one : PTm k) e = 1 from eval_num 1 e,
     eval_rem _ _ e (Nat.zero_lt_of_lt hq), eval_pw, eval_succ]
   simp only [eq]
 
@@ -105,20 +105,20 @@ theorem modular_order_reads (u q : PTm k) (e : Fin k → ℕ) (hq : 1 < termValu
     (U : (ZMod (termValue q e))ˣ) (hu : (U : ZMod (termValue q e)) = termValue u e) :
     termValue (modularOrder u q) e = orderOf U := by
   let Q := termValue q e
-  haveI : NeZero Q := ⟨by omega⟩
-  letI : Fintype (ZMod Q)ˣ := Fintype.ofFinite _
+  have : NeZero Q := ⟨by omega⟩
+  let : Fintype (ZMod Q)ˣ := Fintype.ofFinite _
   have hPos : 0 < orderOf U := orderOf_pos U
   have hBound : orderOf U ≤ Q := orderOf_le_card_univ.trans
     ((ZMod.card_units_eq_totient Q).trans_le (Nat.totient_le Q))
   let n : PTm k := num (orderOf U-1)
   have nEval : termValue n e+1 = orderOf U := by
-    rw [show termValue n e = orderOf U-1 from eval_numeral _ e]
+    rw [show termValue n e = orderOf U-1 from eval_num _ e]
     omega
   have nlt := (holds_lt n q e).2 (by omega)
   have nPass : naturalTerms.Holds (orderBit u q n ≐ one) e := by
     change termValue (orderBit u q n) e = termValue one e
-    rw [read_order_bit u q n e hq U hu, nEval, pow_orderOf_eq_one, if_pos rfl,
-      show termValue (one : PTm k) e = 1 from eval_numeral 1 e]
+    rw [read_order_bit u q n e hq U hu, nEval, pow_orderOf_eq_one, ite_eq_left rfl,
+      show termValue (one : PTm k) e = 1 from eval_num 1 e]
   let r := orderOffset u q
   let Δ := [orderBit u q n ≐ one, lt n q]
   have rBound := naturalTerms_sound (order_offset_of_witness (Γ := Δ) u q n Prf.hyp0.wk Prf.hyp0) e
@@ -127,8 +127,8 @@ theorem modular_order_reads (u q : PTm k) (e : Fin k → ℕ) (hq : 1 < termValu
   change termValue (orderBit u q r) e = termValue one e at rPass
   have comesBack : U^(termValue r e+1) = 1 := by
     by_contra! notReturn
-    rw [read_order_bit u q r e hq U hu, if_neg notReturn,
-      show termValue (one : PTm k) e = 1 from eval_numeral 1 e] at rPass
+    rw [read_order_bit u q r e hq U hu, ite_eq_right notReturn,
+      show termValue (one : PTm k) e = 1 from eval_num 1 e] at rPass
     exact Nat.zero_ne_one rPass
   have min : orderOf U ≤ termValue r e+1 := Nat.le_of_dvd (Nat.succ_pos _)
     (orderOf_dvd_iff_pow_eq_one.2 comesBack)
@@ -137,7 +137,7 @@ theorem modular_order_reads (u q : PTm k) (e : Fin k → ℕ) (hq : 1 < termValu
     have before := (holds_lt n r e).2 (by omega)
     have bit0 := naturalTerms_sound (order_offset_before (Γ := [lt n r]) u q n Prf.hyp0) e (by simp [before])
     change termValue (orderBit u q n) e = termValue zero e at bit0
-    exact Nat.zero_ne_one ((eval_numeral 0 e).symm.trans (bit0.symm.trans (nPass.trans (eval_numeral 1 e))))
+    exact Nat.zero_ne_one ((eval_num 0 e).symm.trans (bit0.symm.trans (nPass.trans (eval_num 1 e))))
   rw [modularOrder, eval_succ]
   exact Nat.le_antisymm max min
 

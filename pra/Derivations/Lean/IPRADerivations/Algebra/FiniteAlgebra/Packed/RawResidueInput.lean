@@ -16,7 +16,7 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence subst_sequenc
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit subst_digit)
 open HeckeColengthPackedMinor (modulus width read_digit)
 open StandardArithmetic (eval_eq_single holds_lt eval_add eval_mul)
-open StandardGaussianFiniteFolds (eval_numeral)
+open LeanProofs.IPRA.Foundations.StandardNumeralEvaluation (eval_num)
 
 set_option autoImplicit false
 set_option maxHeartbeats 220000
@@ -61,8 +61,8 @@ theorem read_raw_input_vector (P W a : PTm k) (e : Fin k → ℕ)
     termValue (entry (rawInputVector P W a) (num l.val)) e =
       (termValue W e / (termValue (modulus P) e)^
         (l.val + termValue (width P) e*termValue a e)) % termValue (modulus P) e := by
-  have hl := (holds_lt (num l.val) (width P) e).2 (by simpa only [eval_numeral] using l.isLt)
+  have hl := (holds_lt (num l.val) (width P) e).2 (by simpa only [eval_num] using l.isLt)
   rw [eval_eq_single e hl (raw_input_vector_at P W a (num l.val) Prf.hyp0), rawInputDigit,
-    read_digit _ _ _ e hq, eval_add, eval_mul, eval_numeral]
+    read_digit _ _ _ e hq, eval_add, eval_mul, eval_num]
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthRawResidueInput

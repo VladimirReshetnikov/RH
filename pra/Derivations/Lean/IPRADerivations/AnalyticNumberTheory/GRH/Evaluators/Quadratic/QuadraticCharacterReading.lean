@@ -1,6 +1,6 @@
 import IPRADerivations.Foundations.StandardModel.StandardEuclideanReading
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.QuadraticCharacter
-import IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussianFiniteFolds
+import IPRADerivations.Foundations.StandardModel.StandardNumeralEvaluation
 import IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussianDistance
 import Mathlib.NumberTheory.LegendreSymbol.Basic
 import Mathlib.NumberTheory.DirichletCharacter.Basic
@@ -26,7 +26,7 @@ open LeanProofs.IPRA.DiophantineNumberTheory.PairProduct (sqB sq_search_witness 
 open LeanProofs.IPRA.Foundations.BoundedReflection (ex_cases wit)
 open StandardArithmetic (eval_rem eval_mul eval_monus holds_lt)
 open StandardEuclideanReading (eval_eqb eval_gcd)
-open StandardGaussianFiniteFolds (eval_numeral)
+open LeanProofs.IPRA.Foundations.StandardNumeralEvaluation (eval_num)
 open StandardGaussianDistance (readGaussianInteger)
 open StandardGaussian (readInteger)
 open ComplexLogarithmRemainder (code re im)
@@ -54,14 +54,14 @@ theorem eval_rb_eq_one_iff (p a : PTm k) (e : Fin k → ℕ) (hp : 0 < termValue
     rcases rb_value_cases p a e with hzero | h
     · let W : PTm k := num x
       let Γ : List (Fm PTm k) := [rb p a ≐ zero,lt W p]
-      have hLt : naturalTerms.Holds (lt W p) e := (holds_lt W p e).2 (by simpa [W,eval_numeral] using hx)
+      have hLt : naturalTerms.Holds (lt W p) e := (holds_lt W p e).2 (by simpa [W,eval_num] using hx)
       have hZero : naturalTerms.Holds (rb p a ≐ zero) e := hzero
       have hobj : Γ ⊢[PRAAx] neg (rem (W*W) p ≐ rem a p) :=
         sq_search_no_root (p := p) (a := a) (x := W) Prf.hyp0 Prf.hyp0.wk
       have hne := naturalTerms_sound hobj e (by simp [Γ,hLt,hZero])
       change termValue (rem (W*W) p) e ≠ termValue (rem a p) e at hne
       rw [eval_rem _ _ _ hp,eval_rem _ _ _ hp,eval_mul] at hne
-      exact (hne (by simpa [W,eval_numeral] using he)).elim
+      exact (hne (by simpa [W,eval_num] using he)).elim
     · exact h
 
 private theorem exists_mod_square_iff (p x : ℕ) [NeZero p] :
@@ -87,7 +87,7 @@ noncomputable def character (p : ℕ) (hp : Nat.Prime p) : DirichletCharacter �
 
 theorem character_ne_principal (p : ℕ) (hp : Nat.Prime p) (hp₂ : p ≠ 2) :
     character p hp ≠ 1 := by
-  letI : Fact (Nat.Prime p) := ⟨hp⟩
+  let : Fact (Nat.Prime p) := ⟨hp⟩
   have hc : ringChar (ZMod p) ≠ 2 := by rwa [ZMod.ringChar_zmod_n]
   obtain ⟨a,ha⟩ := quadraticChar_exists_neg_one' hc
   intro h
@@ -104,8 +104,8 @@ theorem read_signed (p a : PTm k) (e : Fin k → ℕ) (hp : Nat.Prime (termValue
       character (termValue p e) hp (termValue a e : ℕ) := by
   let q := termValue p e
   let x := termValue a e
-  letI : Fact (Nat.Prime q) := ⟨hp⟩
-  letI : NeZero q := ⟨hp.ne_zero⟩
+  let : Fact (Nat.Prime q) := ⟨hp⟩
+  let : NeZero q := ⟨hp.ne_zero⟩
   have hb : termValue (rb p a) e = 1 ↔ IsSquare (x : ZMod q) :=
     (eval_rb_eq_one_iff p a e hp.pos).trans (exists_mod_square_iff q x)
   rw [inst2_quadP,inst2_quadM,eval_mul,eval_mul,eval_monus (succ zero) (rb p a) e,eval_eqb,eval_gcd _ _ _ hp.pos]
@@ -117,9 +117,9 @@ theorem read_signed (p a : PTm k) (e : Fin k → ℕ) (hp : Nat.Prime (termValue
     change Nat.Coprime q x ↔ _
     rw [hp.coprime_iff_not_dvd,← ZMod.natCast_eq_zero_iff]
   by_cases hz : (x : ZMod q) = 0
-  · rw [if_neg (mt hunit.1 (not_not_intro hz)),hz,quadraticChar_zero]
+  · rw [ite_eq_right (mt hunit.1 (not_not_intro hz)),hz,quadraticChar_zero]
     simp
-  · rw [if_pos (hunit.2 hz)]
+  · rw [ite_eq_left (hunit.2 hz)]
     by_cases hs : IsSquare (x : ZMod q)
     · rw [hb.2 hs,(quadraticChar_one_iff_isSquare hz).2 hs]
       norm_num

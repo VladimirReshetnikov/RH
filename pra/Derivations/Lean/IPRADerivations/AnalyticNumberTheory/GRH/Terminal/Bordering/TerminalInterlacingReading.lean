@@ -14,7 +14,7 @@ open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (naturalTerms naturalTerms_sound termValue)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open StandardArithmetic (eval_succ eval_pw holds_lt)
-open StandardGaussianFiniteFolds (eval_numeral)
+open LeanProofs.IPRA.Foundations.StandardNumeralEvaluation (eval_num)
 open RuntimeDeterminantPermutationReading (eval_entry digits_of_list)
 open TerminalBorderingColumns (columnCount heightBound exponentRadix)
 open TerminalBorderingReading
@@ -57,17 +57,17 @@ theorem source_exponent_listed (p : PTm k) (e : Fin k → ℕ) (γ : ℕ → ℕ
     exact digit_lt i.val
   have bound : termValue W e < termValue (wordBound p) e := by
     dsimp only [W]
-    rw [eval_numeral, wordBound, eval_pw]
+    rw [eval_num, wordBound, eval_pw]
     simpa only [xs, List.length_ofFn] using Nat.ofDigits_lt_base_pow_length radix digits_bounded
   have digit_matches (i : ℕ) : wordDigit p W e i = γ i := by
     by_cases hi : i < L
     · have h := digits_of_list B radix xs i (by simpa only [xs, List.length_ofFn] using hi) digits_bounded
-      simpa only [wordDigit, W, B, xs, eval_numeral, List.getElem_ofFn] using h
+      simpa only [wordDigit, W, B, xs, eval_num, List.getElem_ofFn] using h
     · have hterm : exactHeightCount p e (i + 1) (termValue (columnCount p) e) = 0 := by
         unfold exactHeightCount
         apply Finset.sum_eq_zero
         intro j hj
-        apply if_neg
+        apply ite_eq_right
         intro h
         have top := profile_bound j (Finset.mem_range.mp hj)
         have outside : termValue (heightBound p) e ≤ i := Nat.le_of_not_gt hi
@@ -88,7 +88,7 @@ theorem source_exponent_listed (p : PTm k) (e : Fin k → ℕ) (γ : ℕ → ℕ
   refine ⟨r, ?_⟩
   intro i
   have code : termValue (entry (interlacingWords p) (num r.val)) e = termValue W e := by
-    rw [eval_entry, eval_numeral]
+    rw [eval_entry, eval_num]
     rw [← eval_entry]
     exact found.2
   simpa only [wordDigit, code] using digit_matches i

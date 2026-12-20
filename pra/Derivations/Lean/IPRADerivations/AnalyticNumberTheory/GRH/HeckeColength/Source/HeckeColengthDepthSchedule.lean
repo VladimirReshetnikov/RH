@@ -20,7 +20,7 @@ open HeckeColengthPackedMinor (read_digit)
 open StandardArithmetic (eval_rem eval_quo eval_zero eval_two eval_succ eval_mul eval_sumF eval_inst2 eval_monus
   eval_eq_single holds_lt)
 open StandardEuclideanReading (eval_eqb)
-open StandardGaussianFiniteFolds (eval_numeral)
+open LeanProofs.IPRA.Foundations.StandardNumeralEvaluation (eval_num)
 
 open scoped BigOperators
 
@@ -113,9 +113,9 @@ theorem eval_depth_from_word (N K r initial n W : PTm k) (e : Fin k → ℕ)
   have hRadix : 0 < termValue (succ (succ n)) e := by simp only [eval_succ]; omega
   change termValue depthBody ![z, termValue (depthData K r initial n W) e] = _
   have hBody := StandardArithmetic.eval_eq e (depth_body_at K r initial n W (num z))
-  rw [eval_inst2, eval_numeral] at hBody
+  rw [eval_inst2, eval_num] at hBody
   rw [hBody, contribution, eval_mul, read_digit _ _ _ e hRadix,
-    eval_deep_bit _ _ _ _ e hInitial, eval_quo _ _ e hK, eval_rem _ _ e hK, eval_numeral,
+    eval_deep_bit _ _ _ _ e hInitial, eval_quo _ _ e hK, eval_rem _ _ e hK, eval_num,
     eval_succ, eval_succ, hdiv, hmod, hz]
 
 private def scheduleData (N K r initial n W : PTm k) : PTm k :=
@@ -164,7 +164,7 @@ theorem eval_computed_depths_at (E N K r initial n W : PTm k) (e : Fin k → ℕ
     (t : Fin (termValue E e)) :
     termValue (entry (computedDepths E N K r initial n W) (num t.val)) e =
       termValue (depthFromWord N K r initial n (entry W (num t.val))) e :=
-  eval_eq_single e ((holds_lt _ _ e).2 (by simpa only [eval_numeral] using t.isLt))
+  eval_eq_single e ((holds_lt _ _ e).2 (by simpa only [eval_num] using t.isLt))
     (computed_depths_at E N K r initial n W (num t.val) Prf.hyp0)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthDepthSchedule

@@ -12,7 +12,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthPairingMultinomi
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue)
 open StandardArithmetic (eval_mul eval_add eval_monus eval_quo eval_factF eval_succ eval_inst2)
-open StandardGaussianFiniteFolds (eval_numeral)
+open LeanProofs.IPRA.Foundations.StandardNumeralEvaluation (eval_num)
 open PrimePowerComparator (eval_prodF)
 open HeckeColengthPackedMinor (read_digit)
 open HeckeColengthExponentReading (exponentEquiv)
@@ -216,10 +216,10 @@ theorem letter_multinomial_reads (P W s : PTm k) (e : Fin k → ℕ) :
   let b' : PTm k := num b
   have digit : termValue (exponentDigit P W s b') e = d b := by
     have pos : 0 < termValue (succ (succ (degree P))) e := by simp only [eval_succ]; omega
-    rw [exponentDigit, read_digit _ _ _ e pos, eval_add, eval_mul, eval_numeral, eval_succ, eval_succ]
+    rw [exponentDigit, read_digit _ _ _ e pos, eval_add, eval_mul, eval_num, eval_succ, eval_succ]
   have pref : termValue (blockPrefixDegree P W s b') e = ∑ j ∈ Finset.range b, d j := by
     have read := eval_block_prefix_degree P W s b' e
-    rw [eval_numeral] at read
+    rw [eval_num] at read
     change termValue (blockPrefixDegree P W s b') e = ∑ j : Fin b, d j.val at read
     exact read.trans (Fin.sum_univ_eq_sum_range d b)
   have total : termValue (blockPrefixDegree P W s (succ b')) e = d b + ∑ j ∈ Finset.range b, d j := by
@@ -230,7 +230,7 @@ theorem letter_multinomial_reads (P W s : PTm k) (e : Fin k → ℕ) :
     rw [digit, total]
     exact Nat.le_add_right _ _
   have read := StandardArithmetic.eval_eq e (digit_binomial_at P W s b')
-  rw [eval_inst2, eval_numeral] at read
+  rw [eval_inst2, eval_num] at read
   rw [read, digitBinomial, eval_binomial _ _ e le, total, digit]
 
 /-- The denominator produced from the actual retained code is the
@@ -247,13 +247,13 @@ theorem retained_pairing_denominator_reads (P : PTm k) (e : Fin k → ℕ)
   refine Finset.prod_congr rfl fun s _ => ?_
   let s' : PTm k := num s.val
   have read := StandardArithmetic.eval_eq e (letter_multinomial_at P W s')
-  rw [eval_inst2, eval_numeral] at read
+  rw [eval_inst2, eval_num] at read
   rw [read, letter_multinomial_reads]
   let r := termValue (degree P) e+2
   let K := termValue (variableCount P) e
   let d := fun b : ℕ => termValue W e / r^(b+K*s.val) % r
   have value (b : Fin (termValue (variableCount P) e)) : A.val s b = d b.val := rfl
-  simp only [s', eval_numeral]
+  simp only [s', eval_num]
   change Nat.multinomial (Finset.range K) d = Nat.multinomial Finset.univ (A.val s)
   simp only [Nat.multinomial, value]
   rw [Fin.sum_univ_eq_sum_range d K, Fin.prod_univ_eq_prod_range (fun b => (d b).factorial) K]

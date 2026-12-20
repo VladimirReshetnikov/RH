@@ -25,7 +25,7 @@ open OneSidedCharacterTransfer (comparator comparator_positive HasCharacterBound
 open OneSidedDyadicTransfer (dyadicDifference comparator_dyadic_bound raw_of_floors)
 open OneSidedReportScale (reportL)
 open StandardArithmetic (eval_mul eval_pw eval_two)
-open StandardGaussianFiniteFolds (eval_numeral)
+open LeanProofs.IPRA.Foundations.StandardNumeralEvaluation (eval_num)
 open LeanProofs.IPRA.Foundations.StandardClosedOrder (prove_closed_le)
 
 variable {n : ℕ}
@@ -68,12 +68,12 @@ theorem prove_comparator_raw_at_numerals (m n₀ : ℕ) (hm : 0 < m) (hn : 100 �
     ([] : List (Fm PTm 0)) ⊢[PRAAx] le (two*X) (pw Y two*pw two B) ⋏ le (pw Y two) (X*pw two B) := by
   intro X Y B
   have hX : termValue X Fin.elim0 = comparator m (2*n₀) := by
-    simpa only [X, compiledComparator, eval_numeral] using read_cutoff_comparator (num m) (num (2*n₀)) Fin.elim0
+    simpa only [X, compiledComparator, eval_num] using read_cutoff_comparator (num m) (num (2*n₀)) Fin.elim0
   have hY : termValue Y Fin.elim0 = comparator m n₀ := by
-    simpa only [Y, compiledComparator, eval_numeral] using read_cutoff_comparator (num m) (num n₀) Fin.elim0
+    simpa only [Y, compiledComparator, eval_num] using read_cutoff_comparator (num m) (num n₀) Fin.elim0
   have bounds := comparator_raw_bounds m n₀ hm hn h
   refine .andI (prove_closed_le _ _ ?_) (prove_closed_le _ _ ?_)
-  · simpa only [B, eval_mul, eval_pw, eval_two, hX, hY, eval_numeral] using bounds.1
-  · simpa only [B, eval_mul, eval_pw, eval_two, hX, hY, eval_numeral] using bounds.2
+  · simpa only [B, eval_mul, eval_pw, eval_two, hX, hY, eval_num] using bounds.1
+  · simpa only [B, eval_mul, eval_pw, eval_two, hX, hY, eval_num] using bounds.2
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimePowerCutoffEndpoint

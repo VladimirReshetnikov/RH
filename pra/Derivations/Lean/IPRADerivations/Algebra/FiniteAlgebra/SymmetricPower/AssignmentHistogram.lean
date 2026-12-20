@@ -20,7 +20,7 @@ open BoundedSyntax (BFm formula formula_subst bit bit_subst bounded_reflection)
 open HeckeColengthPackedMinor (read_digit)
 open StandardArithmetic (eval_sumF eval_inst2 eval_var eval_shift holds_lt)
 open RuntimeDeterminantPermutationReading (eval_entry)
-open StandardGaussianFiniteFolds (eval_numeral)
+open LeanProofs.IPRA.Foundations.StandardNumeralEvaluation (eval_num)
 open StandardEuclideanReading (eval_eqb)
 
 open scoped BigOperators
@@ -65,9 +65,9 @@ theorem eval_assignment_count (d N W r : PTm k) (e : Fin k → ℕ) (hd : 0 < te
   unfold assignmentCount
   rw [eval_sumF, ← Fin.sum_univ_eq_sum_range]
   refine Finset.sum_congr rfl fun i _ => ?_
-  conv_lhs => rw [← eval_numeral i.val e, ← eval_inst2,
+  conv_lhs => rw [← eval_num i.val e, ← eval_inst2,
     StandardArithmetic.eval_eq e (assignment_histogram_body_at d W r (num i.val))]
-  rw [eval_eqb, read_digit _ _ _ e hd, eval_numeral]
+  rw [eval_eqb, read_digit _ _ _ e hd, eval_num]
 
 private def assignmentSyntax (d N W A : PTm k) : BFm k :=
   .all d (.eq (assignmentCount (Syn.shift d) (Syn.shift N) (Syn.shift W) (var 0))
@@ -116,7 +116,7 @@ private theorem eval_shifted_assignment_count (d N W : PTm k) (e : Fin k → ℕ
   have val : (fun i => termValue (Syn.inst (num r : PTm k) i) e) = Fin.cases r e := by
     funext i
     refine Fin.cases ?_ (fun _ => ?_) i
-    · simp only [Syn.inst_zero, Fin.cases_zero, eval_numeral]
+    · simp only [Syn.inst_zero, Fin.cases_zero, eval_num]
     · rfl
   simpa only [val, subst_assignmentCount, Syn.subst_inst_shift, Syn.subst_var, Syn.inst_zero] using h
 
@@ -129,13 +129,13 @@ theorem eval_assignment_bit_iff (d N W A : PTm k) (e : Fin k → ℕ) :
   have h := naturalTerms_sound (assignment_reflect (Γ := []) d N W A) e (by simp)
   have sem : termValue (assignmentBit d N W A) e = termValue one e ↔
       naturalTerms.Holds (assignmentValid d N W A) e := ⟨h.1, h.2⟩
-  rw [show termValue (one : PTm k) e = 1 from eval_numeral 1 e] at sem
+  rw [show termValue (one : PTm k) e = 1 from eval_num 1 e] at sem
   refine sem.trans ?_
   change (∀ r : ℕ, naturalTerms.Holds (lt (var 0) (Syn.shift d)) (Fin.cases r e) →
     termValue (assignmentCount (Syn.shift d) (Syn.shift N) (Syn.shift W) (var 0)) (Fin.cases r e) =
       termValue (entry (Syn.shift A) (var 0)) (Fin.cases r e)) ↔ _
   simp only [holds_lt, eval_var, Fin.cases_zero, eval_shift, ← eval_shifted_assignment_count,
-    eval_entry, eval_numeral]
+    eval_entry, eval_num]
   exact ⟨fun h r => h r.val r.isLt, fun h r hr => h ⟨r,hr⟩⟩
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthAssignmentHistogram

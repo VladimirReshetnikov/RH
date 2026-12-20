@@ -1,7 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.FirstLayerPhi
 import IPRADerivations.Foundations.MasterCertificate
 import IPRADerivations.Foundations.StandardModel.StandardEuclideanReading
-import IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussianFiniteFolds
+import IPRADerivations.Foundations.StandardModel.StandardNumeralEvaluation
 
 /-!
 # Divisor decomposition of the gcd comparator in iPRA
@@ -193,7 +193,7 @@ theorem comparator_product_eq_progression_products (R m N : PTm n) (hm : Γ ⊢[
 
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue)
 open StandardArithmetic (eval_ap2 eval_mul eval_succ eval_var eval_inst2 eval_monus eval_pw eval_zero)
-open StandardGaussianFiniteFolds (eval_numeral)
+open LeanProofs.IPRA.Foundations.StandardNumeralEvaluation (eval_num)
 
 /-- Read a compiled natural product as the corresponding finite product. -/
 theorem eval_prodF (F : PTm 2) (N z : PTm n) (e : Fin n → ℕ) :
@@ -221,7 +221,7 @@ theorem read_comparator_product (R m N : PTm n) (e : Fin n → ℕ)
   apply Finset.prod_congr rfl
   intro i hi
   have eq := (eval_inst2 gcdRow (num i) (pairT R m) e).symm
-  rw [eval_numeral] at eq
+  rw [eval_num] at eq
   rw [eq, StandardArithmetic.eval_eq e (gcd_row_at (num i) R m)]
   simp only [gcdFactor, eval_pw]
   have hpos : 0 < termValue (monus (sndT (entry R (num i))) one) e := by

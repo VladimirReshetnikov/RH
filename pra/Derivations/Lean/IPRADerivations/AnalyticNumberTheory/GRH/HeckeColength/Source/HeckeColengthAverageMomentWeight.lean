@@ -14,7 +14,7 @@ open HeckeColengthExponentReading (exponentEquiv)
 open HeckeColengthExponentWords (exponentProfile subst_exponentProfile degree letterCount variableCount exponentCount exponentWords subst_exponentWords)
 open HeckeColengthPairingDiagonalProvider (pairing_weight_mul_cofactor)
 open HeckeColengthPairingMultinomial (pairingDenominator subst_pairingDenominator retained_pairing_denominator_budget retained_pairing_denominator_reads)
-open StandardGaussianFiniteFolds (eval_numeral)
+open LeanProofs.IPRA.Foundations.StandardNumeralEvaluation (eval_num)
 open scoped BigOperators
 
 set_option autoImplicit false
@@ -84,7 +84,7 @@ theorem moment_denominator_reads (K d : PTm k) (e : Fin k → ℕ)
   intro P A
   have label : ([] : List (Fm PTm k)) ⊢[PRAAx] letterCount P ≐ one := (fst_pair (pairT one (K*K)) d).fstE
   have hN := StandardArithmetic.eval_eq e label
-  rw [show termValue (one : PTm k) e = 1 from eval_numeral 1 e] at hN
+  rw [show termValue (one : PTm k) e = 1 from eval_num 1 e] at hN
   let s : Fin (termValue (letterCount P) e) := ⟨0, by omega⟩
   refine ⟨s, rfl, (retained_pairing_denominator_reads P e i).trans ?_⟩
   exact Finset.prod_eq_single s (fun t _ ht => False.elim (ht (Fin.ext (by have hb := t.isLt; dsimp [s]; omega))))

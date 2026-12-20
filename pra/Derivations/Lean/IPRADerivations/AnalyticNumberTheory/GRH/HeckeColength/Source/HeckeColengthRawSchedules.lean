@@ -14,7 +14,7 @@ open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA
   (termValue naturalTerms naturalTerms_sound)
 open StandardArithmetic (eval_add eval_mul holds_lt)
-open StandardGaussianFiniteFolds (eval_numeral)
+open LeanProofs.IPRA.Foundations.StandardNumeralEvaluation (eval_num)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
 open LeanProofs.IPRA.Analysis.GaussianRationalFiberVandermonde (table table_lookup subst_table)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
@@ -126,11 +126,11 @@ theorem read_raw_edge_letter_coordinate (P W E L d A : PTm k) (e : Fin k → ℕ
         (l.val + termValue (width P) e*termValue ordinal e)) % termValue (modulus P) e := by
   let Δ := [lt (num l.val) (width P), lt (num j.val) d, lt (num i.val) d,
     lt (num s.val) L, lt (num b.val) E]
-  have hb := (holds_lt (num b.val) E e).2 (by simpa only [eval_numeral] using b.isLt)
-  have hs := (holds_lt (num s.val) L e).2 (by simpa only [eval_numeral] using s.isLt)
-  have hi := (holds_lt (num i.val) d e).2 (by simpa only [eval_numeral] using i.isLt)
-  have hj := (holds_lt (num j.val) d e).2 (by simpa only [eval_numeral] using j.isLt)
-  have hl := (holds_lt (num l.val) (width P) e).2 (by simpa only [eval_numeral] using l.isLt)
+  have hb := (holds_lt (num b.val) E e).2 (by simpa only [eval_num] using b.isLt)
+  have hs := (holds_lt (num s.val) L e).2 (by simpa only [eval_num] using s.isLt)
+  have hi := (holds_lt (num i.val) d e).2 (by simpa only [eval_num] using i.isLt)
+  have hj := (holds_lt (num j.val) d e).2 (by simpa only [eval_num] using j.isLt)
+  have hl := (holds_lt (num l.val) (width P) e).2 (by simpa only [eval_num] using l.isLt)
   have proof := raw_edge_letter_coordinate_at (Γ := Δ) P W E L d A
     (num b.val) (num s.val) (num i.val) (num j.val) (num l.val)
     Prf.hyp0.wk.wk.wk.wk Prf.hyp0.wk.wk.wk Prf.hyp0.wk.wk Prf.hyp0.wk Prf.hyp0
@@ -140,7 +140,7 @@ theorem read_raw_edge_letter_coordinate (P W E L d A : PTm k) (e : Fin k → ℕ
         (num j.val)) (num l.val)) e :=
     naturalTerms_sound proof e (by simp [Δ, hb, hs, hi, hj, hl])
   dsimp only
-  rw [eq, rawInputDigit, read_digit _ _ _ e hq, eval_add, eval_mul, eval_numeral]
+  rw [eq, rawInputDigit, read_digit _ _ _ e hq, eval_add, eval_mul, eval_num]
 
 private def transitionBody : PTm 2 :=
   rawInputVector (fstT (fstT (var 1))) (sndT (fstT (var 1))) (entry (sndT (var 1)) (var 0))

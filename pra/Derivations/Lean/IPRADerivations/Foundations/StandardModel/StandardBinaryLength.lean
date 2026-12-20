@@ -1,5 +1,6 @@
 import IPRADerivations.Foundations.StrictBinaryLength
-import IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussianFiniteFolds
+import IPRADerivations.Foundations.StandardModel.StandardArithmetic
+import IPRADerivations.Foundations.StandardModel.StandardNumeralEvaluation
 import Mathlib.Data.Nat.Log
 
 /-! # Standard values of the two binary searches -/
@@ -13,7 +14,7 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms naturalTerms_sound)
 open LeanProofs.IPRA.AnalyticNumberTheory.GRH.StandardArithmetic
   (eval_add eval_monus eval_succ eval_zero eval_two eval_pw holds_le holds_lt)
-open LeanProofs.IPRA.AnalyticNumberTheory.GRH.StandardGaussianFiniteFolds (eval_numeral)
+open LeanProofs.IPRA.Foundations.StandardNumeralEvaluation (eval_num)
 open GaussianRootSchedule (binaryLength binary_length_correct binary_length_minimal)
 open scoped Fm
 
@@ -28,15 +29,11 @@ private theorem read_binaryLength_success (x : PTm n) (e : Fin n → ℕ) :
 private theorem read_binaryLength_minimal (x : PTm n) (e : Fin n → ℕ)
     {i : ℕ} (hi : i < termValue (binaryLength x) e) :
     ¬ termValue x e ≤ 2^i := by
-  let u : PTm n := num i
-  have hu : naturalTerms.Holds (lt u (binaryLength x)) e := by
-    rw [holds_lt,show termValue u e = i from eval_numeral i e]
-    exact hi
-  have proof : [lt u (binaryLength x)] ⊢[PRAAx] neg (le x (pw two u)) :=
-    binary_length_minimal x u Prf.hyp0
-  have h := naturalTerms_sound proof e (by simpa using hu)
-  change (naturalTerms.Holds (le x (pw two u)) e → False) at h
-  rwa [holds_le,eval_pw,eval_two,show termValue u e = i from eval_numeral i e] at h
+  have hu : naturalTerms.Holds (lt (num i) (binaryLength x)) e := by
+    rwa [holds_lt, eval_num]
+  have h := naturalTerms_sound (binary_length_minimal x (num i) (Prf.hyp0 (Γ := []))) e (by simpa using hu)
+  change (naturalTerms.Holds (le x (pw two (num i))) e → False) at h
+  rwa [holds_le, eval_pw, eval_two, eval_num] at h
 
 /-- The bounded binary search reads back the ceiling of the base-two logarithm. -/
 theorem read_binaryLength (x : PTm n) (e : Fin n → ℕ) :

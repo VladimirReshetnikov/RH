@@ -16,7 +16,7 @@ open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit subst_digit)
 open LeanProofs.IPRA.Foundations.FiniteSetExponential (code code_lt ev_curry)
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue)
 open StandardArithmetic ( eval_sumF eval_inst2 eval_add eval_mul eval_rem holds_lt holds_le)
-open StandardGaussianFiniteFolds (eval_numeral)
+open LeanProofs.IPRA.Foundations.StandardNumeralEvaluation (eval_num)
 open HeckeColengthPackedMinor (read_digit)
 
 set_option autoImplicit false
@@ -93,7 +93,7 @@ theorem read_source_basis_word_digit (q d n W B j : PTm k) (e : Fin k → ℕ)
   let Δ := [lt j d, le one q]
   have hi := (holds_lt j d e).2 hj
   have pos := (holds_le one q e).2 (by
-    rw [show termValue (one : PTm k) e = 1 from eval_numeral 1 e]
+    rw [show termValue (one : PTm k) e = 1 from eval_num 1 e]
     exact hq)
   have eq := LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA.naturalTerms_sound
     (source_basis_word_digit (Γ := Δ) q d n W B j Prf.hyp0.wk Prf.hyp0) e (by simp [Δ, hi, pos])
@@ -102,7 +102,7 @@ theorem read_source_basis_word_digit (q d n W B j : PTm k) (e : Fin k → ℕ)
   rw [eq, eval_rem _ _ e hq, sourceBasisCoordinate, eval_sumF]
   congr 1
   refine Finset.sum_congr rfl fun i _ ↦ ?_
-  conv_lhs => rw [← eval_numeral i e, ← eval_inst2, StandardArithmetic.eval_eq e (sum_body_at q d W B (num i) j)]
-  rw [term, eval_mul, read_digit _ _ _ e hq, read_digit _ _ _ e hq, eval_add, eval_mul, eval_numeral]
+  conv_lhs => rw [← eval_num i e, ← eval_inst2, StandardArithmetic.eval_eq e (sum_body_at q d W B (num i) j)]
+  rw [term, eval_mul, read_digit _ _ _ e hq, read_digit _ _ _ e hq, eval_add, eval_mul, eval_num]
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthSourceBasisEvaluation

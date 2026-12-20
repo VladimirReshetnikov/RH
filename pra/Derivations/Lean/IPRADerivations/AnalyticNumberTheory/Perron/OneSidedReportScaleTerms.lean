@@ -17,7 +17,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.OneSidedReportScaleTerms
 
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue)
-open StandardGaussianFiniteFolds (eval_numeral)
+open LeanProofs.IPRA.Foundations.StandardNumeralEvaluation (eval_num)
 open StandardArithmetic (eval_add eval_mul eval_monus eval_two eval_pw)
 open StandardEuclideanReading (eval_eqb)
 open LeanProofs.IPRA.Foundations.StandardIntegerReading (eval_isqrt)
@@ -71,7 +71,7 @@ theorem read_reportHT (y : PTm n) (e : Fin n → ℕ) :
 
 theorem read_reportJT (q y : PTm n) (e : Fin n → ℕ) :
     termValue (reportJT q y) e = reportJ (termValue q e) (termValue y e) := by
-  simp only [reportJT, reportJ, eval_add, eval_mul, eval_pw, eval_numeral, eval_two, read_reportHT]
+  simp only [reportJT, reportJ, eval_add, eval_mul, eval_pw, eval_num, eval_two, read_reportHT]
   rfl
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.OneSidedReportScaleTerms

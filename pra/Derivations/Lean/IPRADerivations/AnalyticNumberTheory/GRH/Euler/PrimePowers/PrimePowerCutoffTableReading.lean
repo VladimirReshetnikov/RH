@@ -21,7 +21,7 @@ open PrimePowerComparator (comparatorProduct read_comparator_product)
 open OneSidedCharacterTransfer (comparator comparator_eq_primePowerProduct primePowerIndices)
 open RuntimeDeterminantPermutationReading (eval_entry)
 open StandardArithmetic
-open StandardGaussianFiniteFolds (eval_numeral)
+open LeanProofs.IPRA.Foundations.StandardNumeralEvaluation (eval_num)
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms naturalTerms_sound)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 
@@ -49,7 +49,7 @@ private theorem selected_pair (y : PTm n) (j : ℕ) (e : Fin n → ℕ)
     (hj : j < termValue (retainedCount y) e) :
     (pairAt y j e).1.Prime ∧ 0 < (pairAt y j e).2 ∧ (pairAt y j e).1^(pairAt y j e).2 ≤ termValue y e := by
   let b := lt (num j) (retainedCount y)
-  have hb : naturalTerms.Holds b e := (holds_lt _ _ e).2 (by rwa [eval_numeral])
+  have hb : naturalTerms.Holds b e := (holds_lt _ _ e).2 (by rwa [eval_num])
   have h := naturalTerms_sound (cutoff_retained (Γ := [b]) y (num j) Prf.hyp0) e (by simpa)
   exact ⟨prime_of_holds_prime _ e h.1, (holds_le _ _ e).1 h.2.1,
     by simpa only [pairAt, powerAt, eval_pw] using (holds_le _ _ e).1 h.2.2⟩
@@ -88,8 +88,8 @@ private theorem pairAt_injective (y : PTm n) (i j : ℕ) (e : Fin n → ℕ)
       intro φ hm
       simp only [Δ, List.mem_cons, List.not_mem_nil, or_false] at hm
       rcases hm with rfl | rfl
-      · exact (holds_lt _ _ e).2 (by rwa [eval_numeral])
-      · exact (holds_lt _ _ e).2 (by simpa only [eval_numeral] using hab)
+      · exact (holds_lt _ _ e).2 (by rwa [eval_num])
+      · exact (holds_lt _ _ e).2 (by simpa only [eval_num] using hab)
     exact (holds_lt _ _ e).1
       (naturalTerms_sound (cutoff_indices_increasing (Γ := Δ) y (num a) (num b) Prf.hyp1 Prf.hyp0) e hΔ)
   rcases lt_trichotomy i j with hlt | rfl | hgt
@@ -114,11 +114,11 @@ private theorem pairAt_surjective (y : PTm n) (e : Fin n → ℕ) (pk : ℕ × �
     _ = (p+1)*Y := by ring
     _ ≤ _ := Nat.mul_le_mul_right _ (Nat.succ_le_of_lt range'.1)
   have readBase : termValue (baseAt y i) e = p := by
-    rw [base_read, eval_numeral]
+    rw [base_read, eval_num]
     change (p*Y+k)/Y = p
     rw [Nat.mul_comm p Y, Nat.mul_add_div hY, Nat.div_eq_of_lt range'.2, Nat.add_zero]
   have readExponent : termValue (exponentAt y i) e = k := by
-    rw [exponent_read, eval_numeral]
+    rw [exponent_read, eval_num]
     change (p*Y+k)%Y = k
     rw [Nat.mul_comm p Y, Nat.mul_add_mod, Nat.mod_eq_of_lt range'.2]
   let hi := lt i (scanBound y)
@@ -136,27 +136,27 @@ private theorem pairAt_surjective (y : PTm n) (e : Fin n → ℕ) (pk : ℕ × �
       rwa [readExponent]
     · exact holds_prime_of_prime _ e (by rwa [readBase])
     · apply (holds_lt _ _ e).2
-      simpa only [i, scanBound, eval_numeral, eval_succ, eval_mul] using vBound
+      simpa only [i, scanBound, eval_num, eval_succ, eval_mul] using vBound
   let pos := retainedPosition y i
   have obj := cutoff_index_listed (Γ := Δ) y i (.hyp (by simp [Δ,hi])) (.hyp (by simp [Δ,hpr]))
     Prf.hyp1 Prf.hyp0
   have hs := naturalTerms_sound obj e hΔ
   let j := termValue pos e
   have hidx : termValue (entry (retainedIndices y) (num j)) e = v := by
-    rw [eval_entry, eval_numeral]
+    rw [eval_entry, eval_num]
     rw [← eval_entry (retainedIndices y) pos e]
     have h : termValue (entry (retainedIndices y) pos) e = termValue i e := hs.2
-    simpa only [i, eval_numeral] using h
+    simpa only [i, eval_num] using h
   refine ⟨j, (holds_lt _ _ e).1 hs.1, Prod.ext ?_ ?_⟩
-  · simpa only [pairAt, base_read, hidx, i, eval_numeral] using readBase
-  · simpa only [pairAt, exponent_read, hidx, i, eval_numeral] using readExponent
+  · simpa only [pairAt, base_read, hidx, i, eval_num] using readBase
+  · simpa only [pairAt, exponent_read, hidx, i, eval_num] using readExponent
 
 private theorem row_read (y : PTm n) (j : ℕ) (e : Fin n → ℕ) (hj : j < termValue (retainedCount y) e) :
     let p := pairAt y j e
     termValue (fstT (entry (cutoffTable y) (num j))) e = p.1 ∧
       termValue (sndT (entry (cutoffTable y) (num j))) e = p.1^p.2 := by
   let b := lt (num j) (retainedCount y)
-  have hb : naturalTerms.Holds b e := (holds_lt _ _ e).2 (by rwa [eval_numeral])
+  have hb : naturalTerms.Holds b e := (holds_lt _ _ e).2 (by rwa [eval_num])
   have he := cutoff_table_row (Γ := [b]) y (num j) Prf.hyp0
   have h₁ := he.fstE
   have h₂ := he.sndE

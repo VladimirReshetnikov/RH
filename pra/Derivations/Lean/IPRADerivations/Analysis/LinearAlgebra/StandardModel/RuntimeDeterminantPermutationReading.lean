@@ -1,4 +1,5 @@
-import IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussianFiniteFolds
+import IPRADerivations.Foundations.StandardModel.StandardArithmetic
+import IPRADerivations.Foundations.StandardModel.StandardNumeralEvaluation
 import IPRADerivations.Analysis.Polynomials.Determinants.GaussianPolynomialDeterminant
 import Mathlib.Data.List.OfFn
 import Mathlib.Data.Nat.Digits.Lemmas
@@ -14,7 +15,7 @@ open_ipra
 open LeanProofs.ConciseIPRA (TermModel)
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms naturalTerms_sound)
 open StandardArithmetic (holds_le holds_lt eval_inst2 eval_pw eval_monus eval_succ eval_zero eval_quo eval_rem eval_var eval_shift)
-open StandardGaussianFiniteFolds (eval_numeral)
+open LeanProofs.IPRA.Foundations.StandardNumeralEvaluation (eval_num)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminant (wordCode)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
@@ -57,15 +58,15 @@ private theorem word_entry (m w : PTm k) (e : Fin k → ℕ) (i : ℕ) (hi : i <
       lt (num i : PTm k) m ⟶ entry (word m w) (num i) ≐ digit m w (num i) :=
     .impI (word_lookup m w (num i) Prf.hyp0)
   have e' := naturalTerms_sound gate e (by simp) ((holds_lt _ _ e).2 (by
-    simpa only [eval_numeral] using hi))
+    simpa only [eval_num] using hi))
   change termValue (entry (word m w) (num i)) e = termValue (digit m w (num i)) e at e'
-  simpa only [eval_entry,eval_numeral] using e'
+  simpa only [eval_entry,eval_num] using e'
 
 private theorem retained_tuple (m : PTm k) (e : Fin k → ℕ) (s : Fin (termValue (count m) e)) :
     naturalTerms.Holds (tuple (word m (wordCode m (num s.val))) m) e :=
   naturalTerms_sound
     (.impI (retained_valid (Γ := [lt (num s.val) (count m)]) m (num s.val) Prf.hyp0))
-    e (by simp) ((holds_lt _ _ e).2 (by simpa only [eval_numeral] using s.isLt))
+    e (by simp) ((holds_lt _ _ e).2 (by simpa only [eval_num] using s.isLt))
 
 private theorem retained_digit_lt (m : PTm k) (e : Fin k → ℕ)
     (s : Fin (termValue (count m) e)) (i : Fin (termValue m e)) :
@@ -105,7 +106,7 @@ private theorem retained_within (m : PTm k) (e : Fin k → ℕ) (s : Fin (termVa
     naturalTerms.Holds (lt (wordCode m (num s.val)) (horizon m)) e :=
   naturalTerms_sound
     (.impI (retained_bound (Γ := [lt (num s.val) (count m)]) m (num s.val) Prf.hyp0)) e
-    (by simp) ((holds_lt _ _ e).2 (by simpa only [eval_numeral] using s.isLt))
+    (by simp) ((holds_lt _ _ e).2 (by simpa only [eval_num] using s.isLt))
 
 theorem retainedPermutation_injective (m : PTm k) (e : Fin k → ℕ) :
     Function.Injective (retainedPermutation m e) := by
@@ -124,11 +125,11 @@ theorem retainedPermutation_injective (m : PTm k) (e : Fin k → ℕ) :
       w ≐ v ⟶ (num s.val : PTm k) ≐ num t.val :=
     .impI (.impI (.impI (retained_position_unique m (num s.val) (num t.val)
       Prf.hyp1.wk Prf.hyp1 Prf.hyp0)))
-  have result := naturalTerms_sound pos e (by simp) ((holds_lt _ _ e).2 (by simpa only [eval_numeral] using s.isLt))
-    ((holds_lt _ _ e).2 (by simpa only [eval_numeral] using t.isLt)) sameValue
+  have result := naturalTerms_sound pos e (by simp) ((holds_lt _ _ e).2 (by simpa only [eval_num] using s.isLt))
+    ((holds_lt _ _ e).2 (by simpa only [eval_num] using t.isLt)) sameValue
   apply Fin.ext
   change termValue (num s.val : PTm k) e = termValue (num t.val : PTm k) e at result
-  simpa only [eval_numeral] using result
+  simpa only [eval_num] using result
 
 /-- Read the indexed digit of a bounded list in ordinary radix notation. -/
 theorem digits_of_list (b : ℕ) (hb : 1 < b) (xs : List ℕ) (j : ℕ) (hj : j < xs.length)
@@ -151,7 +152,7 @@ theorem retainedPermutation_surjective (m : PTm k) (e : Fin k → ℕ) :
       obtain ⟨i,rfl⟩ := List.mem_ofFn.mp hx
       exact (σ i).isLt
     have digitAt (i : Fin b) : termValue (digit m W (num i.val)) e = (σ i).val := by
-      rw [numerical_digit _ _ _ e (by omega), eval_numeral, eval_numeral]
+      rw [numerical_digit _ _ _ e (by omega), eval_num, eval_num]
       have h := digits_of_list b hb xs i.val (by simpa only [xs,List.length_ofFn] using i.isLt) digitBound
       simpa only [xs,List.getElem_ofFn] using h
     have wordAt (i : ℕ) (hi : i < b) : entryValue (termValue P e) i = (σ ⟨i,hi⟩).val :=
@@ -169,7 +170,7 @@ theorem retainedPermutation_surjective (m : PTm k) (e : Fin k → ℕ) :
     have bound : naturalTerms.Holds (lt W (horizon m)) e := by
       refine (holds_lt _ _ e).2 ?_
       unfold horizon W
-      rw [eval_numeral,eval_pw]
+      rw [eval_num,eval_pw]
       simpa only [xs,List.length_ofFn] using Nat.ofDigits_lt_base_pow_length hb digitBound
     have found : ([] : List (Fm PTm k)) ⊢[PRAAx] tuple P m ⟶
       lt (position P m) (count m) ⋏ (entry (words m) (position P m) ≐ encode P m) :=
@@ -182,7 +183,7 @@ theorem retainedPermutation_surjective (m : PTm k) (e : Fin k → ℕ) :
     have eq : termValue (wordCode m (num s.val)) e = termValue W e := by
       have pEq : termValue (entry (words m) (position P m)) e = termValue (encode P m) e := pick.2
       unfold wordCode
-      rw [eval_entry,eval_numeral]
+      rw [eval_entry,eval_num]
       rw [← eval_entry,pEq]
       exact naturalTerms_sound encoded e (by simp) bound
     ext i

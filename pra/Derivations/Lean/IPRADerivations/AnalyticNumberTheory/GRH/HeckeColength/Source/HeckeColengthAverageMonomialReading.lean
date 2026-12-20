@@ -16,7 +16,7 @@ open HeckeColengthAverageMomentWeight (momentProfile momentWeight momentDenomina
 open HeckeColengthExponentReading (HomogeneousExponents exponentEquiv)
 open HeckeColengthExponentWords (exponentCount exponentWords letterCount variableCount degree)
 open StandardArithmetic (eval_mul eval_pw eval_rem holds_le holds_lt holds_prime_of_prime eval_monus)
-open StandardGaussianFiniteFolds (eval_numeral)
+open LeanProofs.IPRA.Foundations.StandardNumeralEvaluation (eval_num)
 open scoped BigOperators
 
 set_option autoImplicit false
@@ -36,7 +36,7 @@ private theorem profile_values (K d : PTm k) (e : Fin k → ℕ) :
   have letter : ([] : List (Fm PTm k)) ⊢[PRAAx] letterCount P ≐ one := a.fstE
   have vars : ([] : List (Fm PTm k)) ⊢[PRAAx] variableCount P ≐ K*K := a.sndE
   have deg : ([] : List (Fm PTm k)) ⊢[PRAAx] degree P ≐ d := snd_pair (pairT one (K*K)) d
-  exact ⟨(StandardArithmetic.eval_eq e letter).trans (eval_numeral 1 e),
+  exact ⟨(StandardArithmetic.eval_eq e letter).trans (eval_num 1 e),
     (StandardArithmetic.eval_eq e vars).trans (eval_mul K K e), StandardArithmetic.eval_eq e deg⟩
 
 private noncomputable def onlyLetter (K d : PTm k) (e : Fin k → ℕ) : Fin (termValue (letterCount (momentProfile K d)) e) :=
@@ -155,7 +155,7 @@ theorem moment_weight_cofactor_matches_source (p K d f h : PTm k) (e : Fin k →
   intro I B V U W p' v u a
   let D := exponentCount (momentProfile K d)
   let Δ := [lt d (pw p f), lt I D, prime p]
-  have live := (holds_lt I D e).2 (by simpa only [I, eval_numeral] using i.isLt)
+  have live := (holds_lt I D e).2 (by simpa only [I, eval_num] using i.isLt)
   have degree := (holds_lt d (pw p f) e).2 (by simpa only [eval_pw] using hd)
   have prime := holds_prime_of_prime p e hp
   have ctx : ∀ A ∈ Δ, naturalTerms.Holds A e := by simp [Δ, live, degree, prime]

@@ -15,7 +15,7 @@ open TerminalInterlacingWords (interlacingCount interlacingWords)
 open TerminalSourceFamilyStage (borderedBlocks nextFamily branchStart bordered_block_at
   map_border_length next_family_at next_family_length)
 open StandardArithmetic (eval_add eval_sumF eval_inst2 holds_lt)
-open StandardGaussianFiniteFolds (eval_numeral)
+open LeanProofs.IPRA.Foundations.StandardNumeralEvaluation (eval_num)
 open RuntimeDeterminantPermutationReading (eval_entry)
 
 open scoped Fm BigOperators
@@ -41,7 +41,7 @@ private theorem read_child_block_length (p X Q : PTm k) (e : Fin k → ℕ) {j :
       length (entry (borderedBlocks p X Q) (num j)) ≐ length (entry Q (num j)) :=
     .impI ((congrFst (bordered_block_at p X Q (num j) Prf.hyp0)).eqTrans
       (map_border_length p (entry (interlacingWords p) (num j)) X (entry Q (num j))))
-  exact naturalTerms_sound proof e (by simp) (read_bound e (by simpa only [eval_numeral] using hj))
+  exact naturalTerms_sound proof e (by simp) (read_bound e (by simpa only [eval_num] using hj))
 
 theorem read_branch_start (p X Q j : PTm k) (e : Fin k → ℕ)
     (hj : termValue j e ≤ termValue (interlacingCount p) e) :
@@ -53,9 +53,9 @@ theorem read_branch_start (p X Q j : PTm k) (e : Fin k → ℕ)
   have read :
       termValue flattenedLengthBody ![b, termValue (borderedBlocks p X Q) e] =
         termValue (length (entry (borderedBlocks p X Q) (num b))) e := by
-    rw [← eval_numeral b e, ← eval_inst2]
+    rw [← eval_num b e, ← eval_inst2]
     simp only [flattenedLengthBody, length, inst2, subst_fstT, subst_entry,
-      Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one, eval_numeral]
+      Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one, eval_num]
   exact read.trans (read_child_block_length p X Q e ((Finset.mem_range.mp hb).trans_le hj))
 
 /-- The computed output length is exactly the sum of the child block lengths. -/
@@ -108,14 +108,14 @@ theorem read_next_family_at (p X Q : PTm k) (e : Fin k → ℕ) {b i : ℕ}
           borderFilling p (entry (interlacingWords p) (num b)) X (entry (entry Q (num b)) (num i)) :=
     .impI (.impI (next_family_at p X Q (num b) (num i) Prf.hyp1 Prf.hyp0))
   have read := naturalTerms_sound proof e (by simp)
-    (read_bound e (by simpa only [eval_numeral] using hb))
-    (read_bound e (by simpa only [eval_numeral] using hi))
+    (read_bound e (by simpa only [eval_num] using hb))
+    (read_bound e (by simpa only [eval_num] using hi))
   change termValue (entry (nextFamily p X Q) (branchStart p X Q (num b) + num i)) e =
     termValue (borderFilling p (entry (interlacingWords p) (num b)) X
       (entry (entry Q (num b)) (num i))) e at read
-  rw [eval_entry, eval_add, read_branch_start p X Q (num b) e (by simpa only [eval_numeral] using hb.le),
-    eval_numeral, eval_numeral] at read
-  simpa only [eval_entry, eval_numeral] using read
+  rw [eval_entry, eval_add, read_branch_start p X Q (num b) e (by simpa only [eval_num] using hb.le),
+    eval_num, eval_num] at read
+  simpa only [eval_entry, eval_num] using read
 
 /-- Reading the complete compiled family is equivalent to choosing a
 retained branch, choosing a child member, and bordering it. -/
@@ -135,7 +135,7 @@ theorem read_next_family_members (p X Q : PTm k) (e : Fin k → ℕ) (v : ℕ) :
     refine ⟨b, hb, x, ⟨i, hi, rfl⟩, ?_⟩
     have br := read_next_family_at p X Q e hb hi
     have eq := border_value_congr p (entry (interlacingWords p) (num b)) X
-      (entry (entry Q (num b)) (num i)) (num x) e (eval_numeral x e).symm
+      (entry (entry Q (num b)) (num i)) (num x) e (eval_num x e).symm
     rw [atIndex] at htval
     exact eq.symm.trans (br.symm.trans htval)
   · rintro ⟨b, hb, x, ⟨i, hi, eq⟩, val⟩
@@ -149,6 +149,6 @@ theorem read_next_family_members (p X Q : PTm k) (e : Fin k → ℕ) (v : ℕ) :
     · have br := read_next_family_at p X Q e hb hi
       apply br.trans
       refine (border_value_congr p (entry (interlacingWords p) (num b)) X
-        (entry (entry Q (num b)) (num i)) (num x) e (eq.trans (eval_numeral x e).symm)).trans val
+        (entry (entry Q (num b)) (num i)) (num x) e (eq.trans (eval_num x e).symm)).trans val
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalSourceFamilyStageReading

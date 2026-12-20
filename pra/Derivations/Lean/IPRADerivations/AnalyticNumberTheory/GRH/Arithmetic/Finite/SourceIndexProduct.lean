@@ -15,7 +15,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue)
 open SourceIndexArithmetic (supportBit factor subst_factor)
 open StandardArithmetic (eval_inst2 eval_add eval_succ eval_mul eval_pw eval_quo)
 open StandardEuclideanReading (eval_eqb)
-open StandardGaussianFiniteFolds (eval_numeral)
+open LeanProofs.IPRA.Foundations.StandardNumeralEvaluation (eval_num)
 open PrimePowerComparator (eval_prodF)
 open scoped BigOperators
 
@@ -113,12 +113,12 @@ theorem read_index_product (N cutoff d q m U E : PTm k) (e : Fin k → ℕ) (S :
   apply Finset.prod_congr rfl
   intro p hp
   have hRead := (eval_inst2 slotBody (num p) (parameters N cutoff d q m U E) e).symm
-  rw [eval_numeral] at hRead
+  rw [eval_num] at hRead
   rw [hRead, StandardArithmetic.eval_eq e (slot_body_at (num p) N cutoff d q m U E)]
   rw [slot, factor, eval_pw, eval_mul, hSupport p (Finset.mem_range.1 hp)]
   by_cases h : p ∈ S
-  · rw [if_pos h, Nat.one_mul, if_pos h,
-      read_exponent _ _ _ _ e (by simpa only [eval_numeral] using hPositive p h), eval_numeral]
-  · rw [if_neg h, Nat.zero_mul, if_neg h, Nat.pow_zero]
+  · rw [ite_eq_left h, Nat.one_mul, ite_eq_left h,
+      read_exponent _ _ _ _ e (by simpa only [eval_num] using hPositive p h), eval_num]
+  · rw [ite_eq_right h, Nat.zero_mul, ite_eq_right h, Nat.pow_zero]
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceIndexProduct
