@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.BoundedInductTactic
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixProducts
 import IPRADerivations.Core.Chain
 import IPRADerivations.Core.IntegerBounds
@@ -58,15 +59,12 @@ open LeanProofs.IPRA.AnalyticNumberTheory.ValuationMul (val_one)
 open LeanProofs.IPRA.AnalyticNumberTheory.FactorVector (subst_val)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs subst_zabs zabs_ofNat)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
-open LeanProofs.IPRA.Foundations.BoundedSyntaxInduction (induction_of_formula)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant empty_determinant
   product_zero product_succ)
 open RationalScalarPowerGaussianEmbedding (power subst_power power_zero power_succ)
 open RationalGaussianEmbedding (scalarZero scalarOne subst_scalarZero subst_scalarOne)
-open RationalSupMetric (numeratorOf denominatorOf
-  subst_numeratorOf subst_denominatorOf)
+open RationalSupMetric (denominatorOf subst_numeratorOf subst_denominatorOf)
 open RationalNormalForm (denominator_positive)
 open RationalAlgebra (multiply_congr)
 open RationalArgmin (rationalEq subst_rationalEq)
@@ -187,24 +185,6 @@ private theorem unimodular_symm {p A B m : PTm n} (hu : Γ ⊢[PRAAx] unimodular
     Γ ⊢[PRAAx] unimodular p B A m :=
   .andI hu.andE₂.andE₁ (.andI hu.andE₁ (.andI hu.andE₂.andE₂.andE₂ hu.andE₂.andE₂.andE₁))
 
-private def integralB {m : ℕ} (p x : PTm m) : BFm m :=
-  .not (.eq (rem (denominatorOf x) p) zero)
-
-private def nonzeroB {m : ℕ} (x : PTm m) : BFm m :=
-  BFm.le one (zabs (numeratorOf x))
-
-private def zleB {m : ℕ} (u v : ZT m) : BFm m :=
-  BFm.le (u.pos + v.neg) (v.pos + u.neg)
-
-private def ztEqB {m : ℕ} (u v : ZT m) : BFm m :=
-  .eq (u.pos + v.neg) (v.pos + u.neg)
-
-private def integralRectRowB {m : ℕ} (p A N i : PTm m) : BFm m :=
-  .all N (integralB (Syn.shift p) (cell (Syn.shift A) (Syn.shift i) (var 0)))
-
-private def integralRectB {m : ℕ} (p A M N : PTm m) : BFm m :=
-  .all M (integralRectRowB (Syn.shift p) (Syn.shift A) (Syn.shift N) (var 0))
-
 private theorem product_eq_matMul (A B m : PTm n) :
     Γ ⊢[PRAAx] matEq (product A B m) (matMul A B m m m) m m := by
   refine matEq_intro (product A B m) (matMul A B m m m) m m ?_
@@ -233,14 +213,11 @@ private theorem neg_one_pow_val (p m : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
     Γ ⊢[PRAAx] nonzero (power (negative scalarOne) m) ⋏
       ZT.eq (value p (power (negative scalarOne) m)) (ZT.ofNat zero) := by
   let p₁ := Syn.shift p
-  let invB : BFm (n + 1) :=
-    .and (nonzeroB (power (negative scalarOne) (var 0)))
-      (ztEqB (value p₁ (power (negative scalarOne) (var 0))) (ZT.ofNat zero))
   let invFm : Fm PTm (n + 1) :=
     nonzero (power (negative scalarOne) (var 0)) ⋏
       ZT.eq (value p₁ (power (negative scalarOne) (var 0))) (ZT.ofNat zero)
   have hall : Γ ⊢[PRAAx] .all invFm := by
-    refine induction_of_formula (P := invFm) invB rfl ?_ ?_
+    ipra_binduct_all
     · have hp0 : Γ ⊢[PRAAx] prime p := hp
       have hv1 := value_one p hp0
       have hc := congr_value p (power (negative scalarOne) zero) scalarOne hp0 hv1.andE₁
@@ -314,13 +291,10 @@ private theorem diagValSum_mono_subprefix (p A m k1 k2 : PTm n) (hp : Γ ⊢[PRA
   let A₁ := Syn.shift A
   let m₁ := Syn.shift m
   let k₁ := Syn.shift k1
-  let invB : BFm (n + 1) :=
-    .imp (BFm.le (var 0) m₁) (.imp (BFm.le k₁ (var 0))
-      (zleB (diagValSum p₁ A₁ k₁) (diagValSum p₁ A₁ (var 0))))
   let invFm : Fm PTm (n + 1) :=
     le (var 0) m₁ ⟶ le k₁ (var 0) ⟶ zle (diagValSum p₁ A₁ k₁) (diagValSum p₁ A₁ (var 0))
   have hall : Γ ⊢[PRAAx] .all invFm := by
-    refine induction_of_formula (P := invFm) invB rfl ?_ ?_
+    ipra_binduct_all
     · refine .impI (.impI ?_)
       have hk0 : (le k1 zero :: le zero m :: Γ) ⊢[PRAAx] k1 ≐ zero := ipra_le_zero_eq Prf.hyp0
       have hz := zle_refl (Γ := le k1 zero :: le zero m :: Γ) (diagValSum p A zero)
@@ -420,14 +394,11 @@ theorem diagValSum_split_tail_ge_mul (p A m u c : PTm n) (d : ZT n) (_hp : Γ �
   let u₁ := Syn.shift u
   let c₁ := Syn.shift c
   let d₁ : ZT (n + 1) := ⟨Syn.shift d.pos, Syn.shift d.neg⟩
-  let invB : BFm (n + 1) :=
-    .imp (BFm.le (var 0) c₁)
-      (zleB (diagValSum p₁ A₁ u₁ + ZT.ofNat (var 0) * d₁) (diagValSum p₁ A₁ (u₁ + var 0)))
   let invFm : Fm PTm (n + 1) :=
     le (var 0) c₁ ⟶
       zle (diagValSum p₁ A₁ u₁ + ZT.ofNat (var 0) * d₁) (diagValSum p₁ A₁ (u₁ + var 0))
   have hall : Γ ⊢[PRAAx] .all invFm := by
-    refine induction_of_formula (P := invFm) invB rfl ?_ ?_
+    ipra_binduct_all
     · refine .impI ?_
       have hL : (le zero c :: Γ) ⊢[PRAAx]
           ZT.eq (diagValSum p A u + ZT.ofNat zero * d) (diagValSum p A u) := by
@@ -1269,12 +1240,6 @@ private theorem latticeInterSeq_basic (p seqMat k t N : PTm n) (hp : Γ ⊢[PRAA
   let S₁ := Syn.shift seqMat
   let k₁ := Syn.shift k
   let N₁ := Syn.shift N
-  let stepInvB : BFm (n + 1) :=
-    .imp (BFm.le (var 0) k₁)
-      (.and (integralRectB p₁ (latticeInterSeq p₁ S₁ (var 0) N₁) N₁ N₁)
-        (.and (nonzeroB (determinant (latticeInterSeq p₁ S₁ (var 0) N₁) N₁))
-          (BFm.le (natVal p₁ (determinant (latticeInterSeq p₁ S₁ (var 0) N₁) N₁))
-            (ap2 (sumF natDetValBody) (var 0) (pairT p₁ (pairT S₁ N₁))))))
   let stepInvFm : Fm PTm (n + 1) :=
     le (var 0) k₁ ⟶
       integralRect p₁ (latticeInterSeq p₁ S₁ (var 0) N₁) N₁ N₁ ⋏
@@ -1282,7 +1247,7 @@ private theorem latticeInterSeq_basic (p seqMat k t N : PTm n) (hp : Γ ⊢[PRAA
       le (natVal p₁ (determinant (latticeInterSeq p₁ S₁ (var 0) N₁) N₁))
         (ap2 (sumF natDetValBody) (var 0) (pairT p₁ (pairT S₁ N₁)))
   have hMainAll : Γ ⊢[PRAAx] .all stepInvFm := by
-    refine induction_of_formula (P := stepInvFm) stepInvB rfl ?_ ?_
+    ipra_binduct_all
     · refine .impI ?_
       have hp0 : (le zero k :: Γ) ⊢[PRAAx] prime p := hp.wk
       have h0eq := latticeInterSeq_zero (Γ := le zero k :: Γ) p seqMat N
@@ -1441,9 +1406,6 @@ theorem latticeInterSeq_props (p seqMat k N : PTm n) (hp : Γ ⊢[PRAAx] prime p
     let Aᵢ := entry S₁ i₀
     let p₂ := Syn.shift p₁; let S₂ := Syn.shift S₁; let k₂ := Syn.shift k₁
     let N₂ := Syn.shift N₁; let i₂ := Syn.shift i₀
-    let covB : BFm (n + 2) :=
-      .imp (BFm.le (succ i₂) (var 0)) (.imp (BFm.le (var 0) k₂)
-        (integralRectB p₂ (matMul (latticeInterSeq p₂ S₂ (var 0) N₂) (ratSmithInv p₂ (entry S₂ i₂) N₂) N₂ N₂ N₂) N₂ N₂))
     let covFm : Fm PTm (n + 2) :=
       le (succ i₂) (var 0) ⟶ le (var 0) k₂ ⟶
         integralRect p₂ (matMul (latticeInterSeq p₂ S₂ (var 0) N₂) (ratSmithInv p₂ (entry S₂ i₂) N₂) N₂ N₂ N₂) N₂ N₂
@@ -1470,7 +1432,7 @@ theorem latticeInterSeq_props (p seqMat k N : PTm n) (hp : Γ ⊢[PRAAx] prime p
           Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using hAllNz₁.allE i₀
       exact Prf.impE e Prf.hyp0
     have hCovAll : Δi ⊢[PRAAx] .all covFm := by
-      refine induction_of_formula (P := covFm) covB rfl ?_ ?_
+      ipra_binduct_all
       · refine .impI (.impI ?_)
         have hBot : (le zero k₁ :: le (succ i₀) zero :: Δi) ⊢[PRAAx]
             integralRect p₁ (matMul (latticeInterSeq p₁ S₁ zero N₁) (ratSmithInv p₁ Aᵢ N₁) N₁ N₁ N₁) N₁ N₁ :=
@@ -1628,12 +1590,10 @@ private theorem smithS_topLeft_diag_val (p T M u c : PTm n) (hp : Γ ⊢[PRAAx] 
   have hS_prod := RationalLocalSmith.determinant_diag_val p (subMat S zero zero u u) u hp hSdiagU hSdiagNzU
   have hS_diagEq : Γ ⊢[PRAAx] ZT.eq (diagValSum p (subMat S zero zero u u) u) (diagValSum p S u) := by
     let p₁ := Syn.shift p; let S₁ := Syn.shift S; let u₁ := Syn.shift u
-    let eqB : BFm (n + 1) :=
-      .imp (BFm.le (var 0) u₁) (ztEqB (diagValSum p₁ (subMat S₁ zero zero u₁ u₁) (var 0)) (diagValSum p₁ S₁ (var 0)))
     let eqFm : Fm PTm (n + 1) :=
       le (var 0) u₁ ⟶ ZT.eq (diagValSum p₁ (subMat S₁ zero zero u₁ u₁) (var 0)) (diagValSum p₁ S₁ (var 0))
     have hall : Γ ⊢[PRAAx] .all eqFm := by
-      refine induction_of_formula (P := eqFm) eqB rfl ?_ ?_
+      ipra_binduct_all
       · refine .impI ?_
         have h0 : (le zero u :: Γ) ⊢[PRAAx] ZT.eq (diagValSum p (subMat S zero zero u u) zero) (diagValSum p S zero) := by
           refine ZT.derive ?_
@@ -2083,18 +2043,13 @@ theorem symmetric_cholesky_det_shift (p H m : PTm n) (hp : Γ ⊢[PRAAx] prime p
   have hDetProd := upper_triangular_determinant L m hLTri
   let p₁ := Syn.shift p; let H₁ := Syn.shift H; let m₁ := Syn.shift m
   let L₁ := scaledFactor H₁ m₁
-  let invB : BFm (n + 1) :=
-    .imp (BFm.le (var 0) m₁)
-      (.and (nonzeroB (diagonalProduct L₁ (var 0)))
-        (ztEqB (value p₁ (diagonalProduct L₁ (var 0)))
-          ⟨zero, ap2 (sumF pivotDenValBody) (var 0) (pairT p₁ (pairT H₁ m₁))⟩))
   let invFm : Fm PTm (n + 1) :=
     le (var 0) m₁ ⟶
       nonzero (diagonalProduct L₁ (var 0)) ⋏
       ZT.eq (value p₁ (diagonalProduct L₁ (var 0)))
         ⟨zero, ap2 (sumF pivotDenValBody) (var 0) (pairT p₁ (pairT H₁ m₁))⟩
   have hAll : Γ ⊢[PRAAx] .all invFm := by
-    refine induction_of_formula (P := invFm) invB rfl ?_ ?_
+    ipra_binduct_all
     · refine .impI ?_
       have hp0 : (le zero m :: Γ) ⊢[PRAAx] prime p := hp.wk
       have hv1 := value_one p hp0

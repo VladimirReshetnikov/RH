@@ -5,7 +5,7 @@ import IPRADerivations.Core.IntegerBounds
 import IPRADerivations.Core.OffsetOrder
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalDefect
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalMatrixEntryBounds
-import IPRADerivations.Foundations.BoundedSyntaxInduction
+import IPRADerivations.Foundations.BoundedInductTactic
 import IPRADerivations.Core.SumLemmas
 import IPRADerivations.Core.SumOrder
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalDeterminantValuation
@@ -61,7 +61,7 @@ open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
 open RationalGaussianEmbedding
   (scalarZero scalarOne subst_scalarZero subst_scalarOne embed embed_eq_iff embed_canonical embed_zero
    embed_multiply)
-open RationalSupMetric (numeratorOf denominatorOf subst_numeratorOf subst_denominatorOf)
+open RationalSupMetric (numeratorOf subst_numeratorOf subst_denominatorOf)
 open RationalAlgebra
   (add_congr add_associative multiply_congr multiply_commutative multiply_associative multiply_add
    multiply_negative negative_congr)
@@ -1034,66 +1034,6 @@ private theorem gaussDiagOneStep_preserves (p A m k st : PTm n)
       from hCore using [subst_gaussDiagInvCore]
   exact hPack
 
-private def rationalEqB {m : ℕ} (a b : PTm m) : BFm m :=
-  .eq (RationalArgmin.left a b) (RationalArgmin.left b a)
-
-private def integralB {m : ℕ} (p x : PTm m) : BFm m :=
-  .not (.eq (rem (denominatorOf x) p) zero)
-
-private def nonzeroB {m : ℕ} (x : PTm m) : BFm m :=
-  BFm.le one (zabs (numeratorOf x))
-
-private def zleB {m : ℕ} (u v : ZT m) : BFm m :=
-  BFm.le (u.pos + v.neg) (v.pos + u.neg)
-
-private def ztEqB {m : ℕ} (u v : ZT m) : BFm m :=
-  .eq (u.pos + v.neg) (v.pos + u.neg)
-
-private def atLeastB {m : ℕ} (p : PTm m) (k : ZT m) (x : PTm m) : BFm m :=
-  .imp (nonzeroB x) (zleB k (value p x))
-
-private def matEqRowB {m : ℕ} (A B N i : PTm m) : BFm m :=
-  .all N (rationalEqB (cell (Syn.shift A) (Syn.shift i) (var 0))
-    (cell (Syn.shift B) (Syn.shift i) (var 0)))
-
-private def matEqB {m : ℕ} (A B M N : PTm m) : BFm m :=
-  .all M (matEqRowB (Syn.shift A) (Syn.shift B) (Syn.shift N) (var 0))
-
-private def integralRectRowB {m : ℕ} (p A N i : PTm m) : BFm m :=
-  .all N (integralB (Syn.shift p) (cell (Syn.shift A) (Syn.shift i) (var 0)))
-
-private def integralRectB {m : ℕ} (p A M N : PTm m) : BFm m :=
-  .all M (integralRectRowB (Syn.shift p) (Syn.shift A) (Syn.shift N) (var 0))
-
-private def unimodularB {m : ℕ} (p A B k : PTm m) : BFm m :=
-  .and (integralRectB p A k k)
-    (.and (integralRectB p B k k)
-      (.and (matEqB (matMul A B k k k) (identityMat k) k k)
-        (matEqB (matMul B A k k k) (identityMat k) k k)))
-
-private def unitDiagOffPDivB {m : ℕ} (p A M : PTm m) : BFm m :=
-  let s2 := fun (t : PTm m) => Syn.shift (Syn.shift t)
-  .and (integralRectB p A M M)
-    (.and (.all M (.and (nonzeroB (cell (Syn.shift A) (var 0) (var 0)))
-        (ztEqB (value (Syn.shift p) (cell (Syn.shift A) (var 0) (var 0))) (ZT.ofNat zero))))
-      (.all M (.all (Syn.shift M) (.imp (.not (.eq (var 1) (var 0)))
-        (atLeastB (s2 p) (ZT.ofNat one) (cell (s2 A) (var 1) (var 0)))))))
-
-private def smithPrefixZeroB {m : ℕ} (M N S k : PTm m) : BFm m :=
-  .all M (.all (Syn.shift N)
-    (.imp (.or (BFm.lt (var 1) (Syn.shift (Syn.shift k))) (BFm.lt (var 0) (Syn.shift (Syn.shift k))))
-      (.imp (.not (.eq (var 1) (var 0)))
-        (rationalEqB (cell (Syn.shift (Syn.shift S)) (var 1) (var 0)) scalarZero))))
-
-private def gaussDiagStepInvB {m : ℕ} (p A M k : PTm m) : BFm m :=
-  let st := gaussDiagState A M k
-  .imp (BFm.le k M)
-    (.and (unimodularB p (stL st) (stLinv st) M)
-      (.and (unimodularB p (stR st) (stRinv st) M)
-        (.and (matEqB (stS st) (matMul (matMul (stL st) A M M M) (stR st) M M M) M M)
-          (.and (unitDiagOffPDivB p (stS st) M)
-            (smithPrefixZeroB M M (stS st) k)))))
-
 private def gaussDiagStepInvFm (p A M k : PTm n) : Fm PTm n :=
   le k M ⟶ gaussDiagInv p A M (gaussDiagState A M k) k
 
@@ -1101,9 +1041,6 @@ private def gaussDiagStepInvFm (p A M k : PTm n) : Fm PTm n :=
     (gaussDiagStepInvFm p A M k).subst σ =
       gaussDiagStepInvFm (Syn.subst σ p) (Syn.subst σ A) (Syn.subst σ M) (Syn.subst σ k) := by
   simp only [gaussDiagStepInvFm, Fm.subst_imp, subst_le, subst_gaussDiagInv, subst_gaussDiagState]
-
-private theorem formula_gaussDiagStepInvB {m : ℕ} (p A M k : PTm m) :
-    formula (gaussDiagStepInvB p A M k) = gaussDiagStepInvFm p A M k := rfl
 
 /-- Bounded-induction invariant: for every `k ≤ m`, `k` steps of Gauss/Schur elimination preserve
 `p`-unit-diagonal off-`p`-divisibility, unimodularity of the transforms, and prefix-zeroing. -/
@@ -1114,12 +1051,9 @@ theorem gaussDiagState_inv (p A m k : PTm n)
   let p₁ := Syn.shift p
   let A₁ := Syn.shift A
   let m₁ := Syn.shift m
-  let B := gaussDiagStepInvB p₁ A₁ m₁ (var 0)
-  have hall : Γ ⊢[PRAAx] .all (formula B) := by
-    refine induction_of_formula B (formula_gaussDiagStepInvB p₁ A₁ m₁ (var 0)) ?_ ?_
-    · simp only [p₁, A₁, m₁, subst_gaussDiagStepInvFm, Syn.subst_var, Syn.inst_zero,
-        Syn.subst_inst_shift]
-      refine .impI ?_
+  have rule : Γ ⊢[PRAAx] gaussDiagStepInvFm p A m k := by
+    ipra_binduct k using [subst_gaussDiagStepInvFm]
+    · refine .impI ?_
       have hUL := unimodular_identity (Γ := le zero m :: Γ) p m hp.wk
       have hfac : (le zero m :: Γ) ⊢[PRAAx]
           matEq A (matMul (matMul (identityMat m) A m m m) (identityMat m) m m m) m m :=
@@ -1154,33 +1088,18 @@ theorem gaussDiagState_inv (p A m k : PTm n)
             p5.eqSymm, .eqRefl zero]
           from hCore using [subst_gaussDiagInvCore]
       exact gaussDiagInv_congr_st (gaussDiagState_zero A m).eqSymm hPack
-    · have hrepl : ∀ t : PTm n, Syn.subst (Syn.repl (succ (var 0))) (Syn.shift t) = Syn.shift t := by
-        intro t
-        calc
-          Syn.subst (Syn.repl (succ (var 0))) (Syn.shift t) =
-              Syn.subst (fun i => Syn.repl (succ (var 0)) i.succ) t := Syn.subst_shift _ t
-          _ = Syn.shift t := by simp [Syn.repl, Syn.shift]
-      have hstep : (gaussDiagStepInvFm p₁ A₁ m₁ (var 0) :: Γ.map Fm.shift) ⊢[PRAAx]
-          gaussDiagStepInvFm p₁ A₁ m₁ (succ (var 0)) := by
-        refine .impI ?_
-        let Δ := le (succ (var 0)) m₁ :: gaussDiagStepInvFm p₁ A₁ m₁ (var 0) :: Γ.map Fm.shift
-        have hltm : Δ ⊢[PRAAx] lt (var 0) m₁ := Prf.hyp0
-        have hle : Δ ⊢[PRAAx] le (var 0) m₁ := le_of_lt hltm
-        have hih : Δ ⊢[PRAAx] gaussDiagInv p₁ A₁ m₁ (gaussDiagState A₁ m₁ (var 0)) (var 0) :=
-          Prf.impE (Prf.hyp1 : Δ ⊢[PRAAx] _) hle
-        have hp₁ : Δ ⊢[PRAAx] prime p₁ := by
-          simpa only [Δ, p₁, Fm.shift, subst_prime, Syn.shift] using hp.shift.wk.wk
-        have hpres := gaussDiagOneStep_preserves p₁ A₁ m₁ (var 0) (gaussDiagState A₁ m₁ (var 0))
-          hp₁ hltm hih
-        exact gaussDiagInv_congr_st (gaussDiagState_succ A₁ m₁ (var 0)).eqSymm hpres
-      simpa only [p₁, A₁, m₁, subst_gaussDiagStepInvFm, hrepl p, hrepl A, hrepl m,
-        Syn.subst_var, Syn.repl, Fin.cases_zero] using hstep
-  have hit := hall.allE k
-  have hit' : Γ ⊢[PRAAx] gaussDiagStepInvFm p A m k := by
-    rw [formula_gaussDiagStepInvB] at hit
-    simpa only [p₁, A₁, m₁, subst_gaussDiagStepInvFm, Syn.subst_var, Syn.inst_zero,
-      Syn.subst_inst_shift] using hit
-  exact Prf.impE hit' hk
+    · refine .impI ?_
+      let Δ := le (succ (var 0)) m₁ :: gaussDiagStepInvFm p₁ A₁ m₁ (var 0) :: Γ.map Fm.shift
+      have hltm : Δ ⊢[PRAAx] lt (var 0) m₁ := Prf.hyp0
+      have hle : Δ ⊢[PRAAx] le (var 0) m₁ := le_of_lt hltm
+      have hih : Δ ⊢[PRAAx] gaussDiagInv p₁ A₁ m₁ (gaussDiagState A₁ m₁ (var 0)) (var 0) :=
+        Prf.impE (Prf.hyp1 : Δ ⊢[PRAAx] _) hle
+      have hp₁ : Δ ⊢[PRAAx] prime p₁ := by
+        simpa only [Δ, p₁, Fm.shift, subst_prime, Syn.shift] using hp.shift.wk.wk
+      have hpres := gaussDiagOneStep_preserves p₁ A₁ m₁ (var 0) (gaussDiagState A₁ m₁ (var 0))
+        hp₁ hltm hih
+      exact gaussDiagInv_congr_st (gaussDiagState_succ A₁ m₁ (var 0)).eqSymm hpres
+  exact rule.impE hk
 
 /-- Any `p`-integral square matrix whose diagonal entries are `p`-units and off-diagonal
 entries have `v_p ≥ 1` has nonzero determinant with `v_p(det A) = 0`. -/

@@ -5,7 +5,7 @@ import IPRADerivations.Core.OffsetOrder
 import IPRADerivations.Core.IntegerBounds
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalLifting
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixTraceAndProjectors
-import IPRADerivations.Foundations.BoundedSyntaxInduction
+import IPRADerivations.Foundations.BoundedInductTactic
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalDeterminantValuation
 
 /-!
@@ -43,12 +43,10 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs subst_zabs)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence
   sequence_decode)
-open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm)
-open LeanProofs.IPRA.Foundations.BoundedSyntaxInduction (induction_of_formula)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
 open RationalGaussianEmbedding (scalarZero scalarOne subst_scalarZero subst_scalarOne)
-open RationalSupMetric (numeratorOf denominatorOf subst_numeratorOf subst_denominatorOf)
+open RationalSupMetric (numeratorOf subst_numeratorOf subst_denominatorOf)
 open RationalArgmin (rationalEq subst_rationalEq)
 open RationalAlgebra (add_congr add_commutative add_associative multiply_congr multiply_add
   multiply_associative multiply_commutative)
@@ -110,18 +108,6 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 private theorem lt_zero_absurd (φ : Fm PTm n) {k : PTm n}
     (h : Γ ⊢[PRAAx] lt k zero) : Γ ⊢[PRAAx] φ :=
   lt_irrefl zero φ (lt_of_le_of_lt (zero_le k) h)
-
-private def integralB {m : ℕ} (p x : PTm m) : BFm m :=
-  .not (.eq (rem (denominatorOf x) p) zero)
-
-private def nonzeroB {m : ℕ} (x : PTm m) : BFm m :=
-  BFm.le one (zabs (numeratorOf x))
-
-private def integralRectRowB {m : ℕ} (p A N i : PTm m) : BFm m :=
-  .all N (integralB (Syn.shift p) (cell (Syn.shift A) (Syn.shift i) (var 0)))
-
-private def integralRectB {m : ℕ} (p A M N : PTm m) : BFm m :=
-  .all M (integralRectRowB (Syn.shift p) (Syn.shift A) (Syn.shift N) (var 0))
 
 /-! ## Section 0: `p`-Power Scalars, `natVal` Helpers, and `p^e`-Divisibility (`peDivRect`) -/
 
@@ -1006,15 +992,10 @@ private theorem sumModLatticeSeq_prefix_isModLattice (F : PTm 2) (p r e t M para
   let p₁ := Syn.shift p; let r₁ := Syn.shift r; let e₁ := Syn.shift e
   let M₁ := Syn.shift M; let param₁ := Syn.shift param
   let S₁ (t : PTm (n + 1)) := sumModLatticeSeq F p₁ r₁ e₁ t param₁
-  let invB : BFm (n + 1) :=
-    .imp (BFm.le (var 0) M₁)
-      (.and (integralRectB p₁ (S₁ (var 0)) r₁ r₁)
-        (.and (nonzeroB (determinant (S₁ (var 0)) r₁))
-          (integralRectB p₁ (scaleMat (pPow p₁ e₁) (localSmithInv p₁ (S₁ (var 0)) r₁) r₁ r₁) r₁ r₁)))
   let invFm : Fm PTm (n + 1) :=
     le (var 0) M₁ ⟶ isModLattice p₁ (S₁ (var 0)) r₁ e₁
   have hall : Γ ⊢[PRAAx] .all invFm := by
-    refine induction_of_formula (P := invFm) invB rfl ?_ ?_
+    ipra_binduct_all
     · refine .impI ?_
       have hp0 : (le zero M :: Γ) ⊢[PRAAx] prime p := hp.wk
       have h0 := sumModLatticeSeq_zero (Γ := le zero M :: Γ) F p r e param
@@ -1081,10 +1062,6 @@ theorem subModLattice_sumModLatticeSeq_at (F : PTm 2) (p r e M param : PTm n)
   let Aᵢ := inst2 F i₀ param₁
   let p₂ := Syn.shift p₁; let r₂ := Syn.shift r₁; let e₂ := Syn.shift e₁
   let M₂ := Syn.shift M₁; let param₂ := Syn.shift param₁; let i₂ := Syn.shift i₀
-  let covB : BFm (n + 2) :=
-    .imp (BFm.le (succ i₂) (var 0)) (.imp (BFm.le (var 0) M₂)
-      (integralRectB p₂ (matMul (inst2 F i₂ param₂)
-        (localSmithInv p₂ (sumModLatticeSeq F p₂ r₂ e₂ (var 0) param₂) r₂) r₂ r₂ r₂) r₂ r₂))
   let covFm : Fm PTm (n + 2) :=
     le (succ i₂) (var 0) ⟶ le (var 0) M₂ ⟶
       subModLattice p₂ (inst2 F i₂ param₂) (sumModLatticeSeq F p₂ r₂ e₂ (var 0) param₂) r₂
@@ -1096,7 +1073,7 @@ theorem subModLattice_sumModLatticeSeq_at (F : PTm 2) (p r e M param : PTm n)
       subst_integralRect, subst_inst2, Syn.subst_var, Syn.up_zero, subst_up_shift,
       subst_succ_eq_shift] using hAll.shift.wk
   have hCovAll : Δi ⊢[PRAAx] .all covFm := by
-    refine induction_of_formula (P := covFm) covB rfl ?_ ?_
+    ipra_binduct_all
     · refine .impI (.impI ?_)
       have hBot : (le zero M₁ :: le (succ i₀) zero :: Δi) ⊢[PRAAx]
           subModLattice p₁ Aᵢ (sumModLatticeSeq F p₁ r₁ e₁ zero param₁) r₁ :=
@@ -1171,11 +1148,9 @@ theorem sumModLatticeSeq_universal (F : PTm 2) (p B r e M param : PTm n)
   let p₁ := Syn.shift p; let B₁ := Syn.shift B; let r₁ := Syn.shift r
   let e₁ := Syn.shift e; let M₁ := Syn.shift M; let param₁ := Syn.shift param
   let S₁ (t : PTm (n + 1)) := sumModLatticeSeq F p₁ r₁ e₁ t param₁
-  let invB : BFm (n + 1) :=
-    .imp (BFm.le (var 0) M₁) (integralRectB p₁ (matMul (S₁ (var 0)) (localSmithInv p₁ B₁ r₁) r₁ r₁ r₁) r₁ r₁)
   let invFm : Fm PTm (n + 1) := le (var 0) M₁ ⟶ subModLattice p₁ (S₁ (var 0)) B₁ r₁
   have hall : Γ ⊢[PRAAx] .all invFm := by
-    refine induction_of_formula (P := invFm) invB rfl ?_ ?_
+    ipra_binduct_all
     · refine .impI ?_
       have hp0 : (le zero M :: Γ) ⊢[PRAAx] prime p := hp.wk
       have h0 := sumModLatticeSeq_zero (Γ := le zero M :: Γ) F p r e param
@@ -1238,15 +1213,11 @@ theorem sumModLatticeSeq_map_closed (F : PTm 2) (p Eφ L r m e M param : PTm n)
   let r₁ := Syn.shift r; let m₁ := Syn.shift m; let e₁ := Syn.shift e
   let M₁ := Syn.shift M; let param₁ := Syn.shift param
   let S₁ (t : PTm (n + 1)) := sumModLatticeSeq F p₁ r₁ e₁ t param₁
-  let invB : BFm (n + 1) :=
-    .imp (BFm.le (var 0) M₁)
-      (integralRectB p₁ (matMul (matMul (S₁ (var 0)) E₁ r₁ r₁ m₁) (localSmithInv p₁ L₁ m₁) r₁ m₁ m₁)
-        r₁ m₁)
   let invFm : Fm PTm (n + 1) :=
     le (var 0) M₁ ⟶
       integralRect p₁ (matMul (matMul (S₁ (var 0)) E₁ r₁ r₁ m₁) (localSmithInv p₁ L₁ m₁) r₁ m₁ m₁) r₁ m₁
   have hall : Γ ⊢[PRAAx] .all invFm := by
-    refine induction_of_formula (P := invFm) invB rfl ?_ ?_
+    ipra_binduct_all
     · refine .impI ?_
       have hp0 : (le zero M :: Γ) ⊢[PRAAx] prime p := hp.wk
       have h0 := sumModLatticeSeq_zero (Γ := le zero M :: Γ) F p r e param
@@ -3304,6 +3275,5 @@ theorem modLen_le_tiltingTarget (p B B' Eγ Eφ r m e : PTm n) (hp : Γ ⊢[PRAA
 #print axioms modLen_le_tiltingTarget
 
 end LeanProofs.IPRA.Analysis.RationalLocalModuleLength
-
 
 

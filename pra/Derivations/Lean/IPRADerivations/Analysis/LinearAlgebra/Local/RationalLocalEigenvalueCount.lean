@@ -5,7 +5,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalModuleLength
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalDefect
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalExceptional
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixTraceAndProjectors
-import IPRADerivations.Foundations.BoundedSyntaxInduction
+import IPRADerivations.Foundations.BoundedInductTactic
 import IPRADerivations.Core.IntegerEquality
 
 /-!
@@ -48,8 +48,6 @@ open LeanProofs.IPRA.AnalyticNumberTheory.ValuationMul (val_congr val_one val_ze
 open LeanProofs.IPRA.Foundations.GapDecision (zabs subst_zabs zabs_ofNat zabs_neg)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence
   sequence_decode)
-open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
-open LeanProofs.IPRA.Foundations.BoundedSyntaxInduction (induction_of_formula)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalFiberVandermonde (table subst_table table_lookup)
 open GaussianRationalHorner (qzero scalar_congr)
@@ -99,8 +97,8 @@ open RationalBlockTriangular
 open RationalMatrixTraceAndProjectors
   (matSub subst_matSub matSub_at matSub_congr_matEq matAdd_sub_cancel matMul_sub_left matMul_sub_right)
 open RationalLocalSmith
-  (subst_minNat minNat_self smithS smithL smithLinv smithR smithRinv subst_smithS subst_smithL
-   subst_smithLinv subst_smithR subst_smithRinv local_smith_unimodular_left local_smith_unimodular_right
+  (minNat_self smithS smithL smithLinv smithR smithRinv subst_smithS subst_smithL subst_smithLinv
+   subst_smithR subst_smithRinv local_smith_unimodular_left local_smith_unimodular_right
    local_smith_integral local_smith_factorization local_smith_off_diag_zero local_smith_diag_div isDiagMat
    isDiagMat_at isDiagMat_smithS diagValSum subst_diagValSum toZ_diagValSum_zero toZ_diagValSum_succ
    local_smith_square_nonzero_iff local_smith_square_det_val)
@@ -364,10 +362,9 @@ theorem bitSum_succ (B : PTm 2) (param t : PTm n) :
 theorem bitSum_mono (B : PTm 2) (param : PTm n) {a b : PTm n} (hab : Γ ⊢[PRAAx] le a b) :
     Γ ⊢[PRAAx] le (bitSum B param a) (bitSum B param b) := by
   let a₁ := Syn.shift a; let p₁ := Syn.shift param
-  let invB : BFm (n + 1) := BFm.le (bitSum B p₁ a₁) (bitSum B p₁ (a₁ + var 0))
   let invFm : Fm PTm (n + 1) := le (bitSum B p₁ a₁) (bitSum B p₁ (a₁ + var 0))
   have hall : Γ ⊢[PRAAx] .all invFm := by
-    refine induction_of_formula (P := invFm) invB rfl ?_ ?_
+    ipra_binduct_all
     · have e0 : Γ ⊢[PRAAx] bitSum B param a ≐ bitSum B param (a + zero) :=
         (bitSum_congr B (.eqRefl param) (add_zero a)).eqSymm
       simpa only [invFm, p₁, a₁, subst_le, subst_bitSum, PTm.subst_add, PTm.subst_zero,
@@ -390,10 +387,9 @@ theorem bitSum_zero_of_all_zero (B : PTm 2) (param N : PTm n)
     (hz : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶ inst2 B (var 0) (Syn.shift param) ≐ zero)) :
     Γ ⊢[PRAAx] bitSum B param N ≐ zero := by
   let p₁ := Syn.shift param; let N₁ := Syn.shift N
-  let invB : BFm (n + 1) := BFm.imp (BFm.le (var 0) N₁) (BFm.eq (bitSum B p₁ (var 0)) zero)
   let invFm : Fm PTm (n + 1) := le (var 0) N₁ ⟶ bitSum B p₁ (var 0) ≐ zero
   have hall : Γ ⊢[PRAAx] .all invFm := by
-    refine induction_of_formula (P := invFm) invB rfl ?_ ?_
+    ipra_binduct_all
     · refine .impI ?_
       simpa only [invFm, p₁, N₁, Fm.subst_imp, subst_le, Fm.subst_eq, subst_bitSum,
         Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift, PTm.subst_zero] using
@@ -468,14 +464,6 @@ theorem nthBitPos_spec (B : PTm 2) (param N idx : PTm n)
     Γ ⊢[PRAAx] lt pos N ⋏ bitSum B param pos ≐ idx ⋏ inst2 B pos param ≐ one := by
   intro pos
   let p₁ := Syn.shift param; let N₁ := Syn.shift N; let i₁ := Syn.shift idx
-  let invB : BFm (n + 1) :=
-    BFm.imp (BFm.le (var 0) N₁)
-      (BFm.or
-        (BFm.and (BFm.le (bitSum B p₁ (var 0)) i₁) (BFm.eq (nthBitPrefix B p₁ i₁ (var 0)) zero))
-        (BFm.and (BFm.lt i₁ (bitSum B p₁ (var 0)))
-          (BFm.and (BFm.lt (nthBitPrefix B p₁ i₁ (var 0)) (var 0))
-            (BFm.and (BFm.eq (bitSum B p₁ (nthBitPrefix B p₁ i₁ (var 0))) i₁)
-              (BFm.eq (inst2 B (nthBitPrefix B p₁ i₁ (var 0)) p₁) one)))))
   let invFm : Fm PTm (n + 1) :=
     le (var 0) N₁ ⟶
       (le (bitSum B p₁ (var 0)) i₁ ⋏ nthBitPrefix B p₁ i₁ (var 0) ≐ zero) ⋎
@@ -483,7 +471,7 @@ theorem nthBitPos_spec (B : PTm 2) (param N idx : PTm n)
         bitSum B p₁ (nthBitPrefix B p₁ i₁ (var 0)) ≐ i₁ ⋏
         inst2 B (nthBitPrefix B p₁ i₁ (var 0)) p₁ ≐ one)
   have hall : Γ ⊢[PRAAx] .all invFm := by
-    refine induction_of_formula (P := invFm) invB rfl ?_ ?_
+    ipra_binduct_all
     · refine .impI ?_
       let Δ0 : List (Fm PTm n) := le zero N :: Γ
       have h0le : Δ0 ⊢[PRAAx] le (bitSum B param zero) idx :=
@@ -651,21 +639,13 @@ theorem firstGoodUnit_spec (B : PTm 2) (param N : PTm n)
   have h1N : Γ ⊢[PRAAx] le one N :=
     le_trans (le_add_left one (bitSum B param N)) (le_of_lt hroom)
   let p₁ := Syn.shift param; let N₁ := Syn.shift N
-  let invB : BFm (n + 1) :=
-    BFm.imp (BFm.le (var 0) N₁)
-      (BFm.imp (BFm.le one (var 0))
-        (BFm.or
-          (BFm.and (BFm.eq (goodUnitPrefix B p₁ (var 0)) (var 0)) (BFm.le (var 0) (bitSum B p₁ (var 0) + one)))
-          (BFm.and (BFm.le one (goodUnitPrefix B p₁ (var 0)))
-            (BFm.and (BFm.lt (goodUnitPrefix B p₁ (var 0)) (var 0))
-              (BFm.eq (inst2 B (goodUnitPrefix B p₁ (var 0)) p₁) zero)))))
   let invFm : Fm PTm (n + 1) :=
     le (var 0) N₁ ⟶ le one (var 0) ⟶
       (goodUnitPrefix B p₁ (var 0) ≐ var 0 ⋏ le (var 0) (bitSum B p₁ (var 0) + one)) ⋎
       (le one (goodUnitPrefix B p₁ (var 0)) ⋏ lt (goodUnitPrefix B p₁ (var 0)) (var 0) ⋏
         inst2 B (goodUnitPrefix B p₁ (var 0)) p₁ ≐ zero)
   have hall : Γ ⊢[PRAAx] .all invFm := by
-    refine induction_of_formula (P := invFm) invB rfl ?_ ?_
+    ipra_binduct_all
     · refine .impI (.impI ?_)
       let Δ0 : List (Fm PTm n) :=
         (le one (var 0)).subst (Syn.inst zero) :: (le (var 0) N₁).subst (Syn.inst zero) :: Γ
@@ -1025,13 +1005,10 @@ private theorem diagValSum_zero_of_all_zero (p S m : PTm n)
         ZT.eq (value (Syn.shift p) (cell (Syn.shift S) (var 0) (var 0))) (ZT.ofNat zero))) :
     Γ ⊢[PRAAx] ZT.eq (diagValSum p S m) (ZT.ofNat zero) := by
   let p₁ := Syn.shift p; let S₁ := Syn.shift S; let m₁ := Syn.shift m
-  let invB : BFm (n + 1) :=
-    BFm.imp (BFm.le (var 0) m₁)
-      (BFm.eq (diagValSum p₁ S₁ (var 0)).pos (diagValSum p₁ S₁ (var 0)).neg)
   let invFm : Fm PTm (n + 1) :=
     le (var 0) m₁ ⟶ (diagValSum p₁ S₁ (var 0)).pos ≐ (diagValSum p₁ S₁ (var 0)).neg
   have hall : Γ ⊢[PRAAx] .all invFm := by
-    refine induction_of_formula (P := invFm) invB rfl ?_ ?_
+    ipra_binduct_all
     · refine .impI ?_
       let Δ0 := (le (var 0) m₁).subst (Syn.inst zero) :: Γ
       have h0 : Δ0 ⊢[PRAAx] ZT.eq (diagValSum p S zero) (ZT.ofNat zero) :=
@@ -1378,7 +1355,7 @@ theorem bad_residue_left_eigenvector (p a U m : PTm n) (hp : Γ ⊢[PRAAx] prime
 
 /-! ## Section 3: Eigenvalue Row Matrix, Intertwining Mod `p`, and `badResidueCount_le_dim` -/
 
-/-! ### Algebraic, `BFm`, and congruence helpers -/
+/-! ### Algebraic and congruence helpers -/
 
 private theorem eq_zero_of_lt_one {a : PTm n} (h : Γ ⊢[PRAAx] lt a one) : Γ ⊢[PRAAx] a ≐ zero :=
   .orE (lt_or_le zero a)
@@ -1434,54 +1411,6 @@ private theorem peDivRect_scale_integral {p e s A M N : PTm n} (hp : Γ ⊢[PRAA
         (matEq_symm (scaleMat_scaleMat s (pInvPow p e) A M N)))
   exact integralRect_congr_matEq p _ _ M N hp (wellFormedRect_scaleMat _ _ M N) heq
     (integralRect_scaleMat p s (scaleMat (pInvPow p e) A M N) M N hp hs hA)
-
-private def rationalEqB {m : ℕ} (a b : PTm m) : BFm m :=
-  .eq (RationalArgmin.left a b) (RationalArgmin.left b a)
-
-private def integralB {m : ℕ} (p x : PTm m) : BFm m :=
-  .not (.eq (rem (denominatorOf x) p) zero)
-
-private def nonzeroB {m : ℕ} (x : PTm m) : BFm m :=
-  BFm.le one (zabs (numeratorOf x))
-
-private def zleB {m : ℕ} (u v : ZT m) : BFm m :=
-  BFm.le (u.pos + v.neg) (v.pos + u.neg)
-
-private def ztEqB {m : ℕ} (u v : ZT m) : BFm m :=
-  .eq (u.pos + v.neg) (v.pos + u.neg)
-
-private def atLeastB {m : ℕ} (p : PTm m) (k : ZT m) (x : PTm m) : BFm m :=
-  .imp (nonzeroB x) (zleB k (value p x))
-
-private def integralRectRowB {m : ℕ} (p A N i : PTm m) : BFm m :=
-  .all N (integralB (Syn.shift p) (cell (Syn.shift A) (Syn.shift i) (var 0)))
-
-private def integralRectB {m : ℕ} (p A M N : PTm m) : BFm m :=
-  .all M (integralRectRowB (Syn.shift p) (Syn.shift A) (Syn.shift N) (var 0))
-
-private def peDivRectB {m : ℕ} (p e E M N : PTm m) : BFm m :=
-  integralRectB p (scaleMat (pInvPow p e) E M N) M N
-
-private theorem formula_integralB {m : ℕ} (p x : PTm m) :
-    formula (integralB p x) = integral p x := rfl
-
-private theorem formula_rationalEqB {m : ℕ} (a b : PTm m) :
-    formula (rationalEqB a b) = rationalEq a b := rfl
-
-private theorem formula_nonzeroB {m : ℕ} (x : PTm m) :
-    formula (nonzeroB x) = nonzero x := rfl
-
-private theorem formula_ztEqB {m : ℕ} (u v : ZT m) :
-    formula (ztEqB u v) = ZT.eq u v := rfl
-
-private theorem formula_atLeastB {m : ℕ} (p : PTm m) (k : ZT m) (x : PTm m) :
-    formula (atLeastB p k x) = atLeast p k x := rfl
-
-private theorem formula_integralRectB {m : ℕ} (p A M N : PTm m) :
-    formula (integralRectB p A M N) = integralRect p A M N := rfl
-
-private theorem formula_peDivRectB {m : ℕ} (p e E M N : PTm m) :
-    formula (peDivRectB p e E M N) = peDivRect p e E M N := rfl
 
 private theorem nthBadResidue_congr {p p' U U' m m' N N' idx idx' : PTm n}
     (hp : Γ ⊢[PRAAx] p ≐ p') (hU : Γ ⊢[PRAAx] U ≐ U')
@@ -2076,10 +2005,6 @@ private theorem filterRow_step_props (p U m N c i t : PTm n)
     linear_combination e1 + e2 + e3 + e4
   exact .andI hw'Int (.andI hw'VDiv (.andI hPrev' (.andI hDiag' hUnit')))
 
-private def filterZeroOthersB {m : ℕ} (p w i b : PTm m) : BFm m :=
-  .all b (.imp (.not (.eq (var 0) (Syn.shift i)))
-    (atLeastB (Syn.shift p) (ZT.ofNat one) (cell (Syn.shift w) zero (var 0))))
-
 private def filterZeroOthersFm (p w i b : PTm n) : Fm PTm n :=
   .all (lt (var 0) (Syn.shift b) ⟶ neg (var 0 ≐ Syn.shift i) ⟶
     atLeast (Syn.shift p) (ZT.ofNat one) (cell (Syn.shift w) zero (var 0)))
@@ -2092,9 +2017,6 @@ private def filterZeroOthersFm (p w i b : PTm n) : Fm PTm n :=
     subst_atLeast, subst_cell, ZT.subst_ofNat, subst_one, PTm.subst_zero, Syn.subst_var,
     Syn.up_zero, LeanProofs.IPRA.Foundations.BoundedFormulas.subst_up_shift']
 
-private theorem formula_filterZeroOthersB {m : ℕ} (p w i b : PTm m) :
-    formula (filterZeroOthersB p w i b) = filterZeroOthersFm p w i b := rfl
-
 private theorem filterZeroOthers_at {p w i b j : PTm n}
     (h : Γ ⊢[PRAAx] filterZeroOthersFm p w i b)
     (hj : Γ ⊢[PRAAx] lt j b) (hne : Γ ⊢[PRAAx] neg (j ≐ i)) :
@@ -2104,17 +2026,6 @@ private theorem filterZeroOthers_at {p w i b j : PTm n}
     subst_cell, ZT.subst_ofNat, subst_one, PTm.subst_zero, Syn.subst_var, Syn.inst_zero,
     Syn.subst_inst_shift] at hallE
   exact (hallE.impE hj).impE hne
-
-private def filterStepInvCoreB {m : ℕ} (p U M N c i t : PTm m) : BFm m :=
-  let k := badResidueCount p U M N
-  let V := eigenMatrix p U M N
-  let w := filterRowPrefix p U M N i c t
-  let u := filterUnitPrefix p U M N i t
-  .and (integralRectB p w one k)
-    (.and (peDivRectB p one (matMul w V one k M) one M)
-      (.and (filterZeroOthersB p w i t)
-        (.and (rationalEqB (cell w zero i) (multiply (cell c zero i) u))
-          (.and (nonzeroB u) (ztEqB (value p u) (ZT.ofNat zero))))))
 
 private def filterStepInvCoreFm (p U M N c i t : PTm n) : Fm PTm n :=
   let k := badResidueCount p U M N
@@ -2126,9 +2037,6 @@ private def filterStepInvCoreFm (p U M N c i t : PTm n) : Fm PTm n :=
     filterZeroOthersFm p w i t ⋏
     rationalEq (cell w zero i) (multiply (cell c zero i) u) ⋏
     (nonzero u ⋏ ZT.eq (value p u) (ZT.ofNat zero))
-
-private def filterStepInvB {m : ℕ} (p U M N c i t : PTm m) : BFm m :=
-  .imp (BFm.le t (badResidueCount p U M N)) (filterStepInvCoreB p U M N c i t)
 
 private def filterStepInvFm (p U M N c i t : PTm n) : Fm PTm n :=
   le t (badResidueCount p U M N) ⟶ filterStepInvCoreFm p U M N c i t
@@ -2151,9 +2059,6 @@ private def filterStepInvFm (p U M N c i t : PTm n) : Fm PTm n :=
   simp only [filterStepInvFm, Fm.subst_imp, subst_le, subst_badResidueCount,
     subst_filterStepInvCoreFm]
 
-private theorem formula_filterStepInvB {m : ℕ} (p U M N c i t : PTm m) :
-    formula (filterStepInvB p U M N c i t) = filterStepInvFm p U M N c i t := rfl
-
 private theorem filterRow_ind_inv (p U m N c i : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hU : Γ ⊢[PRAAx] integralRect p U m m)
     (hm : Γ ⊢[PRAAx] lt zero m) (hNp : Γ ⊢[PRAAx] le N p)
@@ -2166,12 +2071,9 @@ private theorem filterRow_ind_inv (p U m N c i : PTm n)
   let V := eigenMatrix p U m N
   let p₁ := Syn.shift p; let U₁ := Syn.shift U; let m₁ := Syn.shift m
   let N₁ := Syn.shift N; let c₁ := Syn.shift c; let i₁ := Syn.shift i
-  let B := filterStepInvB p₁ U₁ m₁ N₁ c₁ i₁ (var 0)
-  have hall : Γ ⊢[PRAAx] .all (formula B) := by
-    refine induction_of_formula B (formula_filterStepInvB p₁ U₁ m₁ N₁ c₁ i₁ (var 0)) ?_ ?_
-    · simp only [p₁, U₁, m₁, N₁, c₁, i₁, subst_filterStepInvFm, Syn.subst_var, Syn.inst_zero,
-        Syn.subst_inst_shift]
-      refine .impI ?_
+  have rule : Γ ⊢[PRAAx] filterStepInvFm p U m N c i k := by
+    ipra_binduct k using [subst_filterStepInvFm]
+    · refine .impI ?_
       let Δ0 := le zero k :: Γ
       have hw0 : Δ0 ⊢[PRAAx] filterRowPrefix p U m N i c zero ≐ c := filterRowPrefix_zero p U m N i c
       have hu0 : Δ0 ⊢[PRAAx] filterUnitPrefix p U m N i zero ≐ scalarOne :=
@@ -2202,93 +2104,78 @@ private theorem filterRow_ind_inv (p U m N c i : PTm n)
           (rationalEq_of_eq hu0)
         exact .andI hvc.andE₁ (ZT.eq_trans hvc.andE₂ hv1.andE₂)
       exact .andI h1 (.andI h2 (.andI h3 (.andI h4 h5)))
-    · have hrepl : ∀ t : PTm n, Syn.subst (Syn.repl (succ (var 0))) (Syn.shift t) = Syn.shift t := by
-        intro t
-        calc
-          Syn.subst (Syn.repl (succ (var 0))) (Syn.shift t) =
-              Syn.subst (fun j => Syn.repl (succ (var 0)) j.succ) t := Syn.subst_shift _ t
-          _ = Syn.shift t := by simp [Syn.repl, Syn.shift]
-      have hstep : (filterStepInvFm p₁ U₁ m₁ N₁ c₁ i₁ (var 0) :: Γ.map Fm.shift) ⊢[PRAAx]
-          filterStepInvFm p₁ U₁ m₁ N₁ c₁ i₁ (succ (var 0)) := by
-        refine .impI ?_
-        let k₁ := badResidueCount p₁ U₁ m₁ N₁
-        let V₁ := eigenMatrix p₁ U₁ m₁ N₁
-        let w₁ := filterRowPrefix p₁ U₁ m₁ N₁ i₁ c₁ (var 0)
-        let u₁ := filterUnitPrefix p₁ U₁ m₁ N₁ i₁ (var 0)
-        let Δ := le (succ (var 0)) k₁ :: filterStepInvFm p₁ U₁ m₁ N₁ c₁ i₁ (var 0) :: Γ.map Fm.shift
-        have hp₁ : Δ ⊢[PRAAx] prime p₁ := by
-          simpa only [Δ, p₁, Fm.shift, subst_prime, Syn.shift] using hp.shift.wk.wk
-        have hU₁ : Δ ⊢[PRAAx] integralRect p₁ U₁ m₁ m₁ := by
-          simpa only [Δ, p₁, U₁, m₁, Fm.shift, subst_integralRect, Syn.shift] using hU.shift.wk.wk
-        have hm₁ : Δ ⊢[PRAAx] lt zero m₁ := by
-          simpa only [Δ, m₁, Fm.shift, subst_lt, PTm.subst_zero, Syn.shift] using hm.shift.wk.wk
-        have hNp₁ : Δ ⊢[PRAAx] le N₁ p₁ := by
-          simpa only [Δ, N₁, p₁, Fm.shift, subst_le, Syn.shift] using hNp.shift.wk.wk
-        have hi₁ : Δ ⊢[PRAAx] lt i₁ k₁ := by
-          simpa only [Δ, i₁, k₁, p₁, U₁, m₁, N₁, Fm.shift, subst_lt, subst_badResidueCount,
-            Syn.shift] using hi.shift.wk.wk
-        have ht₁ : Δ ⊢[PRAAx] lt (var 0) k₁ := Prf.hyp0
-        have ih : Δ ⊢[PRAAx] filterStepInvCoreFm p₁ U₁ m₁ N₁ c₁ i₁ (var 0) :=
-          Prf.hyp1.impE (le_of_lt ht₁)
-        refine .orE (eq_or_ne (var 0) i₁) ?_ ?_
-        · let ΔE := (var 0 ≐ i₁) :: Δ
-          have hwEq : ΔE ⊢[PRAAx] filterRowPrefix p₁ U₁ m₁ N₁ i₁ c₁ (succ (var 0)) ≐ w₁ :=
-            (filterRowPrefix_succ p₁ U₁ m₁ N₁ i₁ c₁ (var 0)).eqTrans (condVal_one (isEq_of_eq Prf.hyp0))
-          have huEq : ΔE ⊢[PRAAx] filterUnitPrefix p₁ U₁ m₁ N₁ i₁ (succ (var 0)) ≐ u₁ :=
-            (filterUnitPrefix_succ p₁ U₁ m₁ N₁ i₁ (var 0)).eqTrans (condVal_one (isEq_of_eq Prf.hyp0))
-          have h1 := integralRect_congr (.eqRefl p₁) hwEq.eqSymm (.eqRefl one) (.eqRefl k₁) ih.andE₁.wk
-          have h2 := peDivRect_congr_matEq hp₁.wk (matMul_congr_left V₁ one k₁ m₁ (matEq_of_eq hwEq))
-            ih.andE₂.andE₁.wk
-          have h3 : ΔE ⊢[PRAAx] filterZeroOthersFm p₁
-              (filterRowPrefix p₁ U₁ m₁ N₁ i₁ c₁ (succ (var 0))) i₁ (succ (var 0)) := by
-            refine .allI (.impI (.impI ?_))
-            let Δ3 := neg (var 0 ≐ Syn.shift i₁) ::
-              lt (var 0) (Syn.shift (succ (var 0))) :: ΔE.map Fm.shift
-            have hwEq3 : Δ3 ⊢[PRAAx] Syn.shift (filterRowPrefix p₁ U₁ m₁ N₁ i₁ c₁ (succ (var 0))) ≐
-                Syn.shift w₁ := by
-              simpa only [Δ3, Fm.shift, Fm.subst_eq, Syn.shift] using hwEq.shift.wk.wk
-            have hle3 : Δ3 ⊢[PRAAx] le (var 0) (Syn.shift (var 0)) := by
-              have hlt : Δ3 ⊢[PRAAx] lt (var 0) (succ (Syn.shift (var 0))) := by
-                simpa only [Δ3, Syn.shift, PTm.subst_succ] using (Prf.hyp1 : Δ3 ⊢[PRAAx] _)
-              exact Common.le_of_lt_succ hlt
-            refine .orE (lt_or_le (var 0) (Syn.shift (var 0))) ?_ ?_
-            · let ΔA := lt (var 0) (Syn.shift (var 0)) :: Δ3
-              have hPrev3 : ΔA ⊢[PRAAx] filterZeroOthersFm (Syn.shift p₁) (Syn.shift w₁)
-                  (Syn.shift i₁) (Syn.shift (var 0)) := by
-                simpa only [ΔA, Δ3, ΔE, Fm.shift, subst_filterZeroOthersFm, Syn.shift] using
-                  ih.andE₂.andE₂.andE₁.wk.shift.wk.wk.wk
-              have hAt := filterZeroOthers_at hPrev3 Prf.hyp0 Prf.hyp1
-              have hp3 : ΔA ⊢[PRAAx] prime (Syn.shift p₁) := by
-                simpa only [ΔA, Δ3, ΔE, Fm.shift, subst_prime, Syn.shift] using
-                  hp₁.wk.shift.wk.wk.wk
-              exact floor_of_equal _ _ _ _ hp3
-                (rationalEq_of_eq (cell_congr hwEq3.wk (.eqRefl zero) (.eqRefl (var 0)))) hAt
-            · let ΔB := le (Syn.shift (var 0)) (var 0) :: Δ3
-              have heq0 : ΔB ⊢[PRAAx] var 0 ≐ Syn.shift (var 0) := le_antisymm hle3.wk Prf.hyp0
-              have heq1 : ΔB ⊢[PRAAx] Syn.shift (var 0) ≐ Syn.shift i₁ := by
-                simpa only [ΔB, Δ3, ΔE, Fm.shift, Fm.subst_eq, Syn.shift] using
-                  (Prf.hyp0 : ΔE ⊢[PRAAx] _).shift.wk.wk.wk
-              exact .botE _ (.impE Prf.hyp1 (heq0.eqTrans heq1))
-          have h4 := rationalEq_trans (rationalEq_of_eq (cell_congr hwEq (.eqRefl zero) (.eqRefl i₁)))
-            (rationalEq_trans ih.andE₂.andE₂.andE₂.andE₁.wk
-              (rationalEq_of_eq (multiply_congr (.eqRefl _) huEq.eqSymm)))
-          have hu_unit : ΔE ⊢[PRAAx] _ := ih.andE₂.andE₂.andE₂.andE₂.wk
-          have hvc := congr_value p₁ _ u₁ hp₁.wk hu_unit.andE₁ (rationalEq_of_eq huEq)
-          have h5 : ΔE ⊢[PRAAx] nonzero (filterUnitPrefix p₁ U₁ m₁ N₁ i₁ (succ (var 0))) ⋏
-              ZT.eq (value p₁ (filterUnitPrefix p₁ U₁ m₁ N₁ i₁ (succ (var 0)))) (ZT.ofNat zero) :=
-            Prf.andI hvc.andE₁ (ZT.eq_trans hvc.andE₂ hu_unit.andE₂)
-          exact .andI h1 (.andI h2 (.andI h3 (.andI h4 h5)))
-        · exact filterRow_step_props p₁ U₁ m₁ N₁ c₁ i₁ (var 0) hp₁.wk hU₁.wk hm₁.wk hNp₁.wk hi₁.wk
-            ht₁.wk Prf.hyp0 ih.andE₁.wk ih.andE₂.andE₁.wk ih.andE₂.andE₂.andE₁.wk
-            ih.andE₂.andE₂.andE₂.andE₁.wk ih.andE₂.andE₂.andE₂.andE₂.wk
-      simpa only [p₁, U₁, m₁, N₁, c₁, i₁, subst_filterStepInvFm, hrepl p, hrepl U, hrepl m,
-        hrepl N, hrepl c, hrepl i, Syn.subst_var, Syn.repl, Fin.cases_zero] using hstep
-  have hit := hall.allE k
-  have hit' : Γ ⊢[PRAAx] filterStepInvFm p U m N c i k := by
-    rw [formula_filterStepInvB] at hit
-    simpa only [p₁, U₁, m₁, N₁, c₁, i₁, subst_filterStepInvFm, Syn.subst_var, Syn.inst_zero,
-      Syn.subst_inst_shift] using hit
-  exact Prf.impE hit' (le_refl k)
+    · refine .impI ?_
+      let k₁ := badResidueCount p₁ U₁ m₁ N₁
+      let V₁ := eigenMatrix p₁ U₁ m₁ N₁
+      let w₁ := filterRowPrefix p₁ U₁ m₁ N₁ i₁ c₁ (var 0)
+      let u₁ := filterUnitPrefix p₁ U₁ m₁ N₁ i₁ (var 0)
+      let Δ := le (succ (var 0)) k₁ :: filterStepInvFm p₁ U₁ m₁ N₁ c₁ i₁ (var 0) :: Γ.map Fm.shift
+      have hp₁ : Δ ⊢[PRAAx] prime p₁ := by
+        simpa only [Δ, p₁, Fm.shift, subst_prime, Syn.shift] using hp.shift.wk.wk
+      have hU₁ : Δ ⊢[PRAAx] integralRect p₁ U₁ m₁ m₁ := by
+        simpa only [Δ, p₁, U₁, m₁, Fm.shift, subst_integralRect, Syn.shift] using hU.shift.wk.wk
+      have hm₁ : Δ ⊢[PRAAx] lt zero m₁ := by
+        simpa only [Δ, m₁, Fm.shift, subst_lt, PTm.subst_zero, Syn.shift] using hm.shift.wk.wk
+      have hNp₁ : Δ ⊢[PRAAx] le N₁ p₁ := by
+        simpa only [Δ, N₁, p₁, Fm.shift, subst_le, Syn.shift] using hNp.shift.wk.wk
+      have hi₁ : Δ ⊢[PRAAx] lt i₁ k₁ := by
+        simpa only [Δ, i₁, k₁, p₁, U₁, m₁, N₁, Fm.shift, subst_lt, subst_badResidueCount,
+          Syn.shift] using hi.shift.wk.wk
+      have ht₁ : Δ ⊢[PRAAx] lt (var 0) k₁ := Prf.hyp0
+      have ih : Δ ⊢[PRAAx] filterStepInvCoreFm p₁ U₁ m₁ N₁ c₁ i₁ (var 0) :=
+        Prf.hyp1.impE (le_of_lt ht₁)
+      refine .orE (eq_or_ne (var 0) i₁) ?_ ?_
+      · let ΔE := (var 0 ≐ i₁) :: Δ
+        have hwEq : ΔE ⊢[PRAAx] filterRowPrefix p₁ U₁ m₁ N₁ i₁ c₁ (succ (var 0)) ≐ w₁ :=
+          (filterRowPrefix_succ p₁ U₁ m₁ N₁ i₁ c₁ (var 0)).eqTrans (condVal_one (isEq_of_eq Prf.hyp0))
+        have huEq : ΔE ⊢[PRAAx] filterUnitPrefix p₁ U₁ m₁ N₁ i₁ (succ (var 0)) ≐ u₁ :=
+          (filterUnitPrefix_succ p₁ U₁ m₁ N₁ i₁ (var 0)).eqTrans (condVal_one (isEq_of_eq Prf.hyp0))
+        have h1 := integralRect_congr (.eqRefl p₁) hwEq.eqSymm (.eqRefl one) (.eqRefl k₁) ih.andE₁.wk
+        have h2 := peDivRect_congr_matEq hp₁.wk (matMul_congr_left V₁ one k₁ m₁ (matEq_of_eq hwEq))
+          ih.andE₂.andE₁.wk
+        have h3 : ΔE ⊢[PRAAx] filterZeroOthersFm p₁
+            (filterRowPrefix p₁ U₁ m₁ N₁ i₁ c₁ (succ (var 0))) i₁ (succ (var 0)) := by
+          refine .allI (.impI (.impI ?_))
+          let Δ3 := neg (var 0 ≐ Syn.shift i₁) ::
+            lt (var 0) (Syn.shift (succ (var 0))) :: ΔE.map Fm.shift
+          have hwEq3 : Δ3 ⊢[PRAAx] Syn.shift (filterRowPrefix p₁ U₁ m₁ N₁ i₁ c₁ (succ (var 0))) ≐
+              Syn.shift w₁ := by
+            simpa only [Δ3, Fm.shift, Fm.subst_eq, Syn.shift] using hwEq.shift.wk.wk
+          have hle3 : Δ3 ⊢[PRAAx] le (var 0) (Syn.shift (var 0)) := by
+            have hlt : Δ3 ⊢[PRAAx] lt (var 0) (succ (Syn.shift (var 0))) := by
+              simpa only [Δ3, Syn.shift, PTm.subst_succ] using (Prf.hyp1 : Δ3 ⊢[PRAAx] _)
+            exact Common.le_of_lt_succ hlt
+          refine .orE (lt_or_le (var 0) (Syn.shift (var 0))) ?_ ?_
+          · let ΔA := lt (var 0) (Syn.shift (var 0)) :: Δ3
+            have hPrev3 : ΔA ⊢[PRAAx] filterZeroOthersFm (Syn.shift p₁) (Syn.shift w₁)
+                (Syn.shift i₁) (Syn.shift (var 0)) := by
+              simpa only [ΔA, Δ3, ΔE, Fm.shift, subst_filterZeroOthersFm, Syn.shift] using
+                ih.andE₂.andE₂.andE₁.wk.shift.wk.wk.wk
+            have hAt := filterZeroOthers_at hPrev3 Prf.hyp0 Prf.hyp1
+            have hp3 : ΔA ⊢[PRAAx] prime (Syn.shift p₁) := by
+              simpa only [ΔA, Δ3, ΔE, Fm.shift, subst_prime, Syn.shift] using
+                hp₁.wk.shift.wk.wk.wk
+            exact floor_of_equal _ _ _ _ hp3
+              (rationalEq_of_eq (cell_congr hwEq3.wk (.eqRefl zero) (.eqRefl (var 0)))) hAt
+          · let ΔB := le (Syn.shift (var 0)) (var 0) :: Δ3
+            have heq0 : ΔB ⊢[PRAAx] var 0 ≐ Syn.shift (var 0) := le_antisymm hle3.wk Prf.hyp0
+            have heq1 : ΔB ⊢[PRAAx] Syn.shift (var 0) ≐ Syn.shift i₁ := by
+              simpa only [ΔB, Δ3, ΔE, Fm.shift, Fm.subst_eq, Syn.shift] using
+                (Prf.hyp0 : ΔE ⊢[PRAAx] _).shift.wk.wk.wk
+            exact .botE _ (.impE Prf.hyp1 (heq0.eqTrans heq1))
+        have h4 := rationalEq_trans (rationalEq_of_eq (cell_congr hwEq (.eqRefl zero) (.eqRefl i₁)))
+          (rationalEq_trans ih.andE₂.andE₂.andE₂.andE₁.wk
+            (rationalEq_of_eq (multiply_congr (.eqRefl _) huEq.eqSymm)))
+        have hu_unit : ΔE ⊢[PRAAx] _ := ih.andE₂.andE₂.andE₂.andE₂.wk
+        have hvc := congr_value p₁ _ u₁ hp₁.wk hu_unit.andE₁ (rationalEq_of_eq huEq)
+        have h5 : ΔE ⊢[PRAAx] nonzero (filterUnitPrefix p₁ U₁ m₁ N₁ i₁ (succ (var 0))) ⋏
+            ZT.eq (value p₁ (filterUnitPrefix p₁ U₁ m₁ N₁ i₁ (succ (var 0)))) (ZT.ofNat zero) :=
+          Prf.andI hvc.andE₁ (ZT.eq_trans hvc.andE₂ hu_unit.andE₂)
+        exact .andI h1 (.andI h2 (.andI h3 (.andI h4 h5)))
+      · exact filterRow_step_props p₁ U₁ m₁ N₁ c₁ i₁ (var 0) hp₁.wk hU₁.wk hm₁.wk hNp₁.wk hi₁.wk
+          ht₁.wk Prf.hyp0 ih.andE₁.wk ih.andE₂.andE₁.wk ih.andE₂.andE₂.andE₁.wk
+          ih.andE₂.andE₂.andE₂.andE₁.wk ih.andE₂.andE₂.andE₂.andE₂.wk
+  exact rule.impE (le_refl k)
 
 private theorem eigenMatrix_indep_mod_p_at (p U m N c i : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hU : Γ ⊢[PRAAx] integralRect p U m m)
@@ -2679,10 +2566,6 @@ theorem pairBadBody_at (p U₁ U₂ m a : PTm n) :
   exact pairBadBit_congr un.andE₁ un.andE₂.andE₁ un.andE₂.andE₂.andE₁ un.andE₂.andE₂.andE₂
     (.eqRefl a)
 
-private def pairSumLeB {k : ℕ} (p U₁ U₂ m t : PTm k) : BFm k :=
-  BFm.le (bitSum pairBadBody (pairBadParam p U₁ U₂ m) t)
-    (badResidueCount p U₁ m t + badResidueCount p U₂ m t)
-
 private def pairSumLeFm (p U₁ U₂ m t : PTm n) : Fm PTm n :=
   le (bitSum pairBadBody (pairBadParam p U₁ U₂ m) t)
     (badResidueCount p U₁ m t + badResidueCount p U₂ m t)
@@ -2695,69 +2578,50 @@ private def pairSumLeFm (p U₁ U₂ m t : PTm n) : Fm PTm n :=
   simp only [pairSumLeFm, subst_le, subst_bitSum, subst_pairBadParam, PTm.subst_add,
     subst_badResidueCount]
 
-private theorem formula_pairSumLeB {k : ℕ} (p U₁ U₂ m t : PTm k) :
-    formula (pairSumLeB p U₁ U₂ m t) = pairSumLeFm p U₁ U₂ m t := rfl
-
 theorem bitSum_pairBadBody_le (p U₁ U₂ m t : PTm n) :
     Γ ⊢[PRAAx] le (bitSum pairBadBody (pairBadParam p U₁ U₂ m) t)
       (badResidueCount p U₁ m t + badResidueCount p U₂ m t) := by
   let p₁ := Syn.shift p; let U₁' := Syn.shift U₁; let U₂' := Syn.shift U₂; let m₁ := Syn.shift m
-  let B := pairSumLeB p₁ U₁' U₂' m₁ (var 0)
-  have hall : Γ ⊢[PRAAx] .all (formula B) := by
-    refine induction_of_formula B (formula_pairSumLeB p₁ U₁' U₂' m₁ (var 0)) ?_ ?_
-    · simp only [p₁, U₁', U₂', m₁, subst_pairSumLeFm, Syn.subst_var, Syn.inst_zero,
-        Syn.subst_inst_shift]
-      have hL : Γ ⊢[PRAAx] bitSum pairBadBody (pairBadParam p U₁ U₂ m) zero ≐ zero :=
+  have rule : Γ ⊢[PRAAx] pairSumLeFm p U₁ U₂ m t := by
+    ipra_binduct t using [subst_pairSumLeFm]
+    · have hL : Γ ⊢[PRAAx] bitSum pairBadBody (pairBadParam p U₁ U₂ m) zero ≐ zero :=
         bitSum_zero pairBadBody _
       have hR : Γ ⊢[PRAAx] badResidueCount p U₁ m zero + badResidueCount p U₂ m zero ≐ zero :=
         (congrAdd (badResidueCount_zero p U₁ m) (badResidueCount_zero p U₂ m)).eqTrans (add_zero zero)
       exact le_congr hL.eqSymm hR.eqSymm (le_refl zero)
-    · have hrepl : ∀ x : PTm n, Syn.subst (Syn.repl (succ (var 0))) (Syn.shift x) = Syn.shift x := by
-        intro x
-        calc
-          Syn.subst (Syn.repl (succ (var 0))) (Syn.shift x) =
-              Syn.subst (fun j => Syn.repl (succ (var 0)) j.succ) x := Syn.subst_shift _ x
-          _ = Syn.shift x := by simp [Syn.repl, Syn.shift]
-      have hstep : (pairSumLeFm p₁ U₁' U₂' m₁ (var 0) :: Γ.map Fm.shift) ⊢[PRAAx]
-          pairSumLeFm p₁ U₁' U₂' m₁ (succ (var 0)) := by
-        let Δ := pairSumLeFm p₁ U₁' U₂' m₁ (var 0) :: Γ.map Fm.shift
-        have hih : Δ ⊢[PRAAx] le (bitSum pairBadBody (pairBadParam p₁ U₁' U₂' m₁) (var 0))
-            (badResidueCount p₁ U₁' m₁ (var 0) + badResidueCount p₁ U₂' m₁ (var 0)) := Prf.hyp0
-        have hbit : Δ ⊢[PRAAx] le (pairBadBit p₁ U₁' U₂' m₁ (var 0))
-            (badResidueBit p₁ U₁' m₁ (var 0) + badResidueBit p₁ U₂' m₁ (var 0)) :=
-          pairBadBit_le_add p₁ U₁' U₂' m₁ (var 0)
-        have hsum : Δ ⊢[PRAAx] le
-            (bitSum pairBadBody (pairBadParam p₁ U₁' U₂' m₁) (var 0) +
-              pairBadBit p₁ U₁' U₂' m₁ (var 0))
-            ((badResidueCount p₁ U₁' m₁ (var 0) + badResidueCount p₁ U₂' m₁ (var 0)) +
-              (badResidueBit p₁ U₁' m₁ (var 0) + badResidueBit p₁ U₂' m₁ (var 0))) :=
-          Common.add_le_add hih hbit
-        have eL : Δ ⊢[PRAAx] bitSum pairBadBody (pairBadParam p₁ U₁' U₂' m₁) (succ (var 0)) ≐
-            bitSum pairBadBody (pairBadParam p₁ U₁' U₂' m₁) (var 0) +
-              pairBadBit p₁ U₁' U₂' m₁ (var 0) :=
-          (bitSum_succ pairBadBody _ (var 0)).eqTrans
-            (congrAdd (.eqRefl _) (pairBadBody_at p₁ U₁' U₂' m₁ (var 0)))
-        let s1 := badResidueCount p₁ U₁' m₁ (var 0)
-        let s2 := badResidueCount p₁ U₂' m₁ (var 0)
-        let b1 := badResidueBit p₁ U₁' m₁ (var 0)
-        let b2 := badResidueBit p₁ U₂' m₁ (var 0)
-        have eRearr : Δ ⊢[PRAAx] (s1 + s2) + (b1 + b2) ≐ (s1 + b1) + (s2 + b2) :=
-          (add_assoc s1 s2 (b1 + b2)).eqTrans
-            ((congrAdd (.eqRefl s1)
-              ((add_assoc s2 b1 b2).eqSymm.eqTrans
-                ((congrAdd (add_comm s2 b1) (.eqRefl b2)).eqTrans (add_assoc b1 s2 b2)))).eqTrans
-              (add_assoc s1 b1 (s2 + b2)).eqSymm)
-        have eR : Δ ⊢[PRAAx] badResidueCount p₁ U₁' m₁ (succ (var 0)) +
-            badResidueCount p₁ U₂' m₁ (succ (var 0)) ≐ (s1 + s2) + (b1 + b2) :=
-          (congrAdd (badResidueCount_succ p₁ U₁' m₁ (var 0))
-            (badResidueCount_succ p₁ U₂' m₁ (var 0))).eqTrans eRearr.eqSymm
-        exact le_congr eL.eqSymm eR.eqSymm hsum
-      simpa only [p₁, U₁', U₂', m₁, subst_pairSumLeFm, hrepl p, hrepl U₁, hrepl U₂, hrepl m,
-        Syn.subst_var, Syn.repl, Fin.cases_zero] using hstep
-  have hit := hall.allE t
-  rw [formula_pairSumLeB] at hit
-  exact (by simpa only [p₁, U₁', U₂', m₁, subst_pairSumLeFm, Syn.subst_var, Syn.inst_zero,
-    Syn.subst_inst_shift] using hit : Γ ⊢[PRAAx] pairSumLeFm p U₁ U₂ m t)
+    · let Δ := pairSumLeFm p₁ U₁' U₂' m₁ (var 0) :: Γ.map Fm.shift
+      have hih : Δ ⊢[PRAAx] le (bitSum pairBadBody (pairBadParam p₁ U₁' U₂' m₁) (var 0))
+          (badResidueCount p₁ U₁' m₁ (var 0) + badResidueCount p₁ U₂' m₁ (var 0)) := Prf.hyp0
+      have hbit : Δ ⊢[PRAAx] le (pairBadBit p₁ U₁' U₂' m₁ (var 0))
+          (badResidueBit p₁ U₁' m₁ (var 0) + badResidueBit p₁ U₂' m₁ (var 0)) :=
+        pairBadBit_le_add p₁ U₁' U₂' m₁ (var 0)
+      have hsum : Δ ⊢[PRAAx] le
+          (bitSum pairBadBody (pairBadParam p₁ U₁' U₂' m₁) (var 0) +
+            pairBadBit p₁ U₁' U₂' m₁ (var 0))
+          ((badResidueCount p₁ U₁' m₁ (var 0) + badResidueCount p₁ U₂' m₁ (var 0)) +
+            (badResidueBit p₁ U₁' m₁ (var 0) + badResidueBit p₁ U₂' m₁ (var 0))) :=
+        Common.add_le_add hih hbit
+      have eL : Δ ⊢[PRAAx] bitSum pairBadBody (pairBadParam p₁ U₁' U₂' m₁) (succ (var 0)) ≐
+          bitSum pairBadBody (pairBadParam p₁ U₁' U₂' m₁) (var 0) +
+            pairBadBit p₁ U₁' U₂' m₁ (var 0) :=
+        (bitSum_succ pairBadBody _ (var 0)).eqTrans
+          (congrAdd (.eqRefl _) (pairBadBody_at p₁ U₁' U₂' m₁ (var 0)))
+      let s1 := badResidueCount p₁ U₁' m₁ (var 0)
+      let s2 := badResidueCount p₁ U₂' m₁ (var 0)
+      let b1 := badResidueBit p₁ U₁' m₁ (var 0)
+      let b2 := badResidueBit p₁ U₂' m₁ (var 0)
+      have eRearr : Δ ⊢[PRAAx] (s1 + s2) + (b1 + b2) ≐ (s1 + b1) + (s2 + b2) :=
+        (add_assoc s1 s2 (b1 + b2)).eqTrans
+          ((congrAdd (.eqRefl s1)
+            ((add_assoc s2 b1 b2).eqSymm.eqTrans
+              ((congrAdd (add_comm s2 b1) (.eqRefl b2)).eqTrans (add_assoc b1 s2 b2)))).eqTrans
+            (add_assoc s1 b1 (s2 + b2)).eqSymm)
+      have eR : Δ ⊢[PRAAx] badResidueCount p₁ U₁' m₁ (succ (var 0)) +
+          badResidueCount p₁ U₂' m₁ (succ (var 0)) ≐ (s1 + s2) + (b1 + b2) :=
+        (congrAdd (badResidueCount_succ p₁ U₁' m₁ (var 0))
+          (badResidueCount_succ p₁ U₂' m₁ (var 0))).eqTrans eRearr.eqSymm
+      exact le_congr eL.eqSymm eR.eqSymm hsum
+  exact rule
 
 /-- First unit residue `1 ≤ u < p` making both `charMat u U₁ m` and `charMat u U₂ m` unimodular at `p`. -/
 def goodUnitPair (p U₁ U₂ m : PTm n) : PTm n :=
@@ -2816,8 +2680,5 @@ theorem exists_good_unit_pair (p U₁ U₂ m : PTm n) (hp : Γ ⊢[PRAAx] prime 
 #print axioms exists_good_unit_pair
 
 end LeanProofs.IPRA.Analysis.RationalLocalEigenvalueCount
-
-
-
 
 

@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLatticeCutoff
-import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalEigenvalueCount
+import IPRADerivations.Foundations.BoundedInductTactic
 import IPRADerivations.Foundations.BoundedRetention
 
 /-!
@@ -20,21 +20,13 @@ open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm bit formula bit_subst bit_zero_iff bit_nonzero_iff)
 open RationalBlockTriangular (zeroMat)
-open RationalCyclicAction (power)
-open private integralRectB from IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalEigenvalueCount
-open RationalLocalInversion (localSmithInv)
 open RationalMatrixAlgebra
 open RationalMatrixValuation (nilpotentAt)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {p m W X r d : PTm n}
 
-private def test : BFm 5 :=
-  let p := var (n := 5) 0
-  let W := var (n := 5) 1
-  let m := var (n := 5) 2
-  let X := var (n := 5) 3
-  let r := var (n := 5) 4
-  integralRectB p (matMul X (localSmithInv p (power W m (succ r)) m) m m m) m m
+private def test : BFm 5 := by
+  ipra_reify (depth (var (n := 5) 0) (var 1) (var 2) (var 3) (succ (var 4))) using []
 
 private theorem test_eval : formula test = depth (var 0) (var 1) (var 2) (var 3) (succ (var 4)) := rfl
 

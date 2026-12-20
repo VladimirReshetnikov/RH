@@ -1,6 +1,6 @@
 import IPRADerivations.Analysis.RationalArithmetic.RationalDivision
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalPrimeIntegralTransfer
-import IPRADerivations.Foundations.BoundedSyntaxInduction
+import IPRADerivations.Foundations.BoundedInductTactic
 
 /-! # Prime-valuation order, clearing exponents, and minimum-valuation pivot scans
 
@@ -22,17 +22,14 @@ namespace LeanProofs.IPRA.Analysis.RationalPrimeValuationOrder
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val)
-open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula formula_subst)
-open LeanProofs.IPRA.Foundations.BoundedSyntaxInduction (induction)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_neg)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
-open RationalAlgebra (multiply_add positive_product)
+open RationalAlgebra (multiply_add)
 open RationalArgmin (rationalEq denominator_positive)
 open RationalArithmetic (add multiply negative multiply_guard negative_value)
-open RationalDivision (divide subtract reciprocal reciprocal_nonzero
-  multiply_reciprocal_right rationalEq_of_eq rationalEq_refl rationalEq_trans
-  zabs_eq_zero_of_rationalEq_zero rationalEq_zero_of_zabs_eq_zero
-  multiply_zero_right rationalEq_multiply_congr)
+open RationalDivision
+  (divide subtract reciprocal reciprocal_nonzero multiply_reciprocal_right rationalEq_of_eq rationalEq_refl
+   zabs_eq_zero_of_rationalEq_zero)
 open RationalDeterminantPrimeIntegral (integral integral_add integral_normalize
   denominator_valuation_zero)
 open RationalGaussianEmbedding (scalarZero scalarOne)
@@ -652,27 +649,6 @@ private theorem zle_of_eq_eq {p a a' b b' : PTm n} (ha : Γ ⊢[PRAAx] a ≐ a')
     (h : Γ ⊢[PRAAx] zle (value p a) (value p b)) : Γ ⊢[PRAAx] zle (value p a') (value p b') :=
   zle_congr (value_eq_congr (.eqRefl p) ha) (value_eq_congr (.eqRefl p) hb) h
 
-/-- Bounded formula invariant for `minValScan` on `[0, N)`. -/
-private def nzBF {m : ℕ} (t : PTm m) : BFm m := BFm.le one (zabs (numeratorOf t))
-
-private def zleBF {m : ℕ} (u v : ZT m) : BFm m := BFm.le (u.pos + v.neg) (v.pos + u.neg)
-
-private def minValInvBFm (f : PTm 2) (p x : PTm n) : BFm (n + 1) :=
-  let p' := Syn.shift p
-  let x' := Syn.shift x
-  let k := var 0
-  let idx := minValScan f p' k x'
-  let p'' := Syn.shift p'
-  let x'' := Syn.shift x'
-  let idx' := Syn.shift idx
-  BFm.and
-    (BFm.imp (BFm.lt zero k) (BFm.lt idx k))
-    (BFm.and
-      (BFm.imp (BFm.ex k (nzBF (inst2 f (var 0) x''))) (nzBF (inst2 f idx x')))
-      (BFm.imp (nzBF (inst2 f idx x'))
-        (BFm.all k (BFm.imp (nzBF (inst2 f (var 0) x''))
-          (zleBF (value p'' (inst2 f idx' x'')) (value p'' (inst2 f (var 0) x'')))))))
-
 private def minValInv (f : PTm 2) (p N x : PTm n) : Fm PTm n :=
   let idx := minValScan f p N x
   (lt zero N ⟶ lt idx N) ⋏
@@ -683,10 +659,6 @@ private def minValInv (f : PTm 2) (p N x : PTm n) : Fm PTm n :=
       nonzero (inst2 f (var 0) (Syn.shift x)) ⟶
       zle (value (Syn.shift p) (inst2 f (Syn.shift idx) (Syn.shift x)))
           (value (Syn.shift p) (inst2 f (var 0) (Syn.shift x)))))
-
-private theorem formula_minValInvBFm (f : PTm 2) (p x : PTm n) :
-    formula (minValInvBFm f p x) = minValInv f (Syn.shift p) (var 0) (Syn.shift x) := by
-  rfl
 
 private theorem subst_minValInv {l : ℕ} (σ : Fin n → PTm l) (f : PTm 2) (p N x : PTm n) :
     (minValInv f p N x).subst σ =
@@ -949,24 +921,9 @@ private theorem minValInv_step {m : ℕ} {Δ : List (Fm PTm m)} (f : PTm 2) (p k
 
 private theorem minValInv_holds (f : PTm 2) (p N x : PTm n) :
     Γ ⊢[PRAAx] minValInv f p N x := by
-  have hall : Γ ⊢[PRAAx] .all (formula (minValInvBFm f p x)) := by
-    refine induction (minValInvBFm f p x) ?_ ?_
-    · rw [formula_minValInvBFm, subst_minValInv]
-      simpa only [Syn.subst_inst_shift, Syn.subst_var, Syn.inst_zero] using minValInv_zero f p x
-    · rw [formula_minValInvBFm, subst_minValInv]
-      let Δ := minValInv f (Syn.shift p) (var 0) (Syn.shift x) :: Γ.map Fm.shift
-      have hs := minValInv_step f (Syn.shift p) (var 0) (Syn.shift x) (Prf.hyp0 : Δ ⊢[PRAAx] _)
-      have hrepl : ∀ t : PTm n, Syn.subst (Syn.repl (succ (var 0))) (Syn.shift t) = Syn.shift t := by
-        intro t
-        calc
-          Syn.subst (Syn.repl (succ (var 0))) (Syn.shift t) =
-              Syn.subst (fun i => Syn.repl (succ (var 0)) i.succ) t := Syn.subst_shift _ t
-          _ = Syn.shift t := by simp [Syn.repl, Syn.shift]
-      simpa only [Δ, hrepl p, hrepl x, Syn.subst_var, Syn.repl, Fin.cases_zero] using hs
-  have hall' : Γ ⊢[PRAAx] .all (minValInv f (Syn.shift p) (var 0) (Syn.shift x)) := hall
-  have hit := hall'.allE N
-  rw [subst_minValInv] at hit
-  simpa only [Syn.subst_inst_shift, Syn.subst_var, Syn.inst_zero] using hit
+  ipra_binduct N using [subst_minValInv]
+  · exact minValInv_zero f p x
+  · exact minValInv_step f _ (var 0) _ Prf.hyp0
 
 theorem minValScan_bound (f : PTm 2) (p N x : PTm n) (hN : Γ ⊢[PRAAx] lt zero N) :
     Γ ⊢[PRAAx] lt (minValScan f p N x) N :=

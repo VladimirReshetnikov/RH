@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalPivotElimination
-import IPRADerivations.Foundations.BoundedSyntaxInduction
+import IPRADerivations.Foundations.BoundedInductTactic
 import IPRADerivations.Foundations.SignedSums
 
 /-!
@@ -33,25 +33,20 @@ namespace LeanProofs.IPRA.Analysis.RationalLocalSmith
 open_ipra
 open LeanProofs.IPRA (ZB)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
-open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
-open LeanProofs.IPRA.Foundations.BoundedSyntaxInduction (induction_of_formula)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open RationalAlgebra (multiply_congr)
-open RationalArgmin (rationalEq rationalEq_congr)
-open RationalArithmetic (add multiply subst_add subst_multiply)
+open RationalArgmin (rationalEq)
+open RationalArithmetic (multiply subst_add subst_multiply)
 open RationalDeterminantPrimeIntegral (integral)
 open RationalDivision (rationalEq_of_eq rationalEq_refl rationalEq_symm rationalEq_trans
   rationalEq_recode rationalEq_multiply_congr multiply_zero_left multiply_zero_right
   multiply_one_right)
 open RationalGaussianEmbedding (scalarZero scalarOne subst_scalarZero subst_scalarOne)
-open RationalMatrixAlgebra (isLt condVal isLt_of_lt isLt_of_le isLt_congr condVal_one condVal_zero
-  condVal_congr subst_isLt subst_condVal subst_succ_eq_shift cell_congr
-  matEq matEq_intro matEq_at matEq_refl matEq_symm matEq_trans subst_matEq
-  matMul subst_matMul integralRect integralRect_intro integralRect_at subst_integralRect
-  diagMat subst_diagMat diagMat_off
-  identityMat subst_identityMat unimodular subst_unimodular unimodular_det_unit
-  determinant_congr determinant_congr_matEq determinant_matMul)
+open RationalMatrixAlgebra
+  (isLt condVal isLt_of_lt isLt_of_le condVal_one condVal_zero subst_isLt subst_condVal subst_succ_eq_shift
+   cell_congr matEq matEq_intro subst_matEq matMul subst_matMul integralRect subst_integralRect diagMat
+   subst_diagMat diagMat_off identityMat subst_identityMat unimodular subst_unimodular unimodular_det_unit
+   determinant_congr determinant_congr_matEq determinant_matMul)
 open RationalBlockMatrices (extendDiag1 subst_extendDiag1 extendDiag1_zero_zero
   determinant_extendDiag1 blockDiagMat subst_blockDiagMat
   blockDiagMat_tl blockDiagMat_tr blockDiagMat_bl blockDiagMat_br determinant_blockDiag)
@@ -60,15 +55,12 @@ open RationalPrimeValuation (value_eq_congr nonzero subst_nonzero value subst_va
 open RationalPrimeValuationOrder (not_nonzero_of_rationalEq_zero nonzero_of_rationalEq value_one)
 open RationalScalarDeterminantGaussianEmbedding (product determinant subst_product subst_determinant
   product_zero product_succ empty_determinant)
-open RationalSupMetric (numeratorOf denominatorOf subst_numeratorOf subst_denominatorOf)
-open RationalPivotElimination (packState stS stL stLinv stR stRinv
-  subst_packState subst_stS subst_stL subst_stLinv subst_stR subst_stRinv
-  stS_pack stL_pack stLinv_pack stR_pack stRinv_pack
-  smithOneStep smithOneStep_congr subst_smithOneStep
-  smithPrefixZero smithPrefixZero_at subst_smithPrefixZero
-  smithDivChain smithDivChain_at subst_smithDivChain
-  smithInvCore smithInv subst_smithInvCore subst_smithInv
-  smithInv_zero smithOneStep_preserves)
+open RationalSupMetric (numeratorOf subst_numeratorOf subst_denominatorOf)
+open RationalPivotElimination
+  (packState stS stL stLinv stR stRinv subst_packState subst_stS subst_stL subst_stLinv subst_stR
+   subst_stRinv smithOneStep smithOneStep_congr subst_smithOneStep smithPrefixZero_at subst_smithPrefixZero
+   smithDivChain smithDivChain_at subst_smithDivChain smithInv subst_smithInvCore subst_smithInv
+   smithInv_zero smithOneStep_preserves)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -226,73 +218,6 @@ def smithStepInvFm (p A M N k : PTm n) : Fm PTm n :=
 
 ipra_subst smithStepInvFm
 
-private def rationalEqB {m : ℕ} (a b : PTm m) : BFm m :=
-  .eq (RationalArgmin.left a b) (RationalArgmin.left b a)
-
-private def integralB {m : ℕ} (p x : PTm m) : BFm m :=
-  .not (.eq (rem (denominatorOf x) p) zero)
-
-private def nonzeroB {m : ℕ} (x : PTm m) : BFm m :=
-  BFm.le one (zabs (numeratorOf x))
-
-private def zleB {m : ℕ} (u v : ZT m) : BFm m :=
-  BFm.le (u.pos + v.neg) (v.pos + u.neg)
-
-private def atLeastB {m : ℕ} (p : PTm m) (k : ZT m) (x : PTm m) : BFm m :=
-  .imp (nonzeroB x) (zleB k (value p x))
-
-private def matEqRowB {m : ℕ} (A B N i : PTm m) : BFm m :=
-  .all N (rationalEqB (cell (Syn.shift A) (Syn.shift i) (var 0))
-    (cell (Syn.shift B) (Syn.shift i) (var 0)))
-
-private def matEqB {m : ℕ} (A B M N : PTm m) : BFm m :=
-  .all M (matEqRowB (Syn.shift A) (Syn.shift B) (Syn.shift N) (var 0))
-
-private def integralRectRowB {m : ℕ} (p A N i : PTm m) : BFm m :=
-  .all N (integralB (Syn.shift p) (cell (Syn.shift A) (Syn.shift i) (var 0)))
-
-private def integralRectB {m : ℕ} (p A M N : PTm m) : BFm m :=
-  .all M (integralRectRowB (Syn.shift p) (Syn.shift A) (Syn.shift N) (var 0))
-
-private def unimodularB {m : ℕ} (p A B k : PTm m) : BFm m :=
-  .and (integralRectB p A k k)
-    (.and (integralRectB p B k k)
-      (.and (matEqB (matMul A B k k k) (identityMat k) k k)
-        (matEqB (matMul B A k k k) (identityMat k) k k)))
-
-private def smithPrefixZeroB {m : ℕ} (M N S k : PTm m) : BFm m :=
-  .all M (.all (Syn.shift N)
-    (.imp (.or (BFm.lt (var 1) (Syn.shift (Syn.shift k))) (BFm.lt (var 0) (Syn.shift (Syn.shift k))))
-      (.imp (.not (.eq (var 1) (var 0)))
-        (rationalEqB (cell (Syn.shift (Syn.shift S)) (var 1) (var 0)) scalarZero))))
-
-private def smithDivChainB {m : ℕ} (p M N S k : PTm m) : BFm m :=
-  let s2 := fun (t : PTm m) => Syn.shift (Syn.shift t)
-  let s3 := fun (t : PTm m) => Syn.shift (s2 t)
-  .all k (.all (Syn.shift M) (.all (s2 N)
-    (.imp (BFm.le (var 2) (var 1))
-      (.imp (BFm.le (var 2) (var 0))
-        (.and (atLeastB (s3 p) (value (s3 p) (cell (s3 S) (var 2) (var 2))) (cell (s3 S) (var 1) (var 0)))
-          (.imp (rationalEqB (cell (s3 S) (var 2) (var 2)) scalarZero)
-            (rationalEqB (cell (s3 S) (var 1) (var 0)) scalarZero)))))))
-
-private def smithInvCoreB {m : ℕ} (p A M N S L Linv R Rinv k : PTm m) : BFm m :=
-  .and (unimodularB p L Linv M)
-    (.and (unimodularB p R Rinv N)
-      (.and (integralRectB p S M N)
-        (.and (matEqB S (matMul (matMul L A M M N) R M N N) M N)
-          (.and (smithPrefixZeroB M N S k)
-            (smithDivChainB p M N S k)))))
-
-private def smithInvB {m : ℕ} (p A M N st k : PTm m) : BFm m :=
-  smithInvCoreB p A M N (stS st) (stL st) (stLinv st) (stR st) (stRinv st) k
-
-private def smithStepInvB {m : ℕ} (p A M N k : PTm m) : BFm m :=
-  .imp (BFm.le k (minNat M N)) (smithInvB p A M N (smithState p A M N k) k)
-
-private theorem formula_smithStepInvB {m : ℕ} (p A M N k : PTm m) :
-    formula (smithStepInvB p A M N k) = smithStepInvFm p A M N k := rfl
-
 private theorem smithInv_congr_st {p A M N st st' k : PTm n}
     (hst : Γ ⊢[PRAAx] st ≐ st') (h : Γ ⊢[PRAAx] smithInv p A M N st k) :
     Γ ⊢[PRAAx] smithInv p A M N st' k := by
@@ -309,15 +234,10 @@ theorem smithState_inv (p A M N k : PTm n)
   let A₁ := Syn.shift A
   let M₁ := Syn.shift M
   let N₁ := Syn.shift N
-  let B := smithStepInvB p₁ A₁ M₁ N₁ (var 0)
-  have hall : Γ ⊢[PRAAx] .all (formula B) := by
-    refine induction_of_formula B (formula_smithStepInvB p₁ A₁ M₁ N₁ (var 0)) ?_ ?_
-    · simp only [p₁, A₁, M₁, N₁, subst_smithStepInvFm, Syn.subst_var, Syn.inst_zero,
-        Syn.subst_inst_shift]
-      refine .impI ?_
-      exact smithInv_congr_st (smithState_zero p A M N).eqSymm (smithInv_zero p A M N hp.wk hA.wk)
-    · simp only [p₁, A₁, M₁, N₁, subst_smithStepInvFm, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
-      refine .impI ?_
+  have rule : Γ ⊢[PRAAx] smithStepInvFm p A M N k := by
+    ipra_binduct k using [subst_smithStepInvFm]
+    · exact .impI (smithInv_congr_st (smithState_zero p A M N).eqSymm (smithInv_zero p A M N hp.wk hA.wk))
+    · refine .impI ?_
       ipra_step [ih, hnext] with [hp] using [smithStepInvFm, AnalyticNumberTheory.Fermat.subst_prime]
       have hlt : _ ⊢[PRAAx] lt (var 0) (minNat M₁ N₁) := hnext
       exact smithInv_congr_st (smithState_succ p₁ A₁ M₁ N₁ (var 0)).eqSymm
@@ -325,7 +245,7 @@ theorem smithState_inv (p A M N k : PTm n)
           (lt_of_lt_of_le hlt (minNat_le_left M₁ N₁))
           (lt_of_lt_of_le hlt (minNat_le_right M₁ N₁))
           (ih.impE (le_of_lt hlt)))
-  ipra_elim hall at k with [hk] using [B, formula_smithStepInvB, p₁, A₁, M₁, N₁, smithStepInvFm]
+  exact rule.impE hk
 
 /-- Main rectangular `p`-local Smith Normal Form invariant theorem. -/
 theorem local_smith_normal_form (p A M N : PTm n)

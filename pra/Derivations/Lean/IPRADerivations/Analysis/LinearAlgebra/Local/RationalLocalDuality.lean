@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.BoundedInductTactic
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixProducts
 import IPRADerivations.Core.Chain
 import IPRADerivations.Core.OffsetOrder
@@ -44,12 +45,11 @@ namespace LeanProofs.IPRA.Analysis.RationalLocalDuality
 open_ipra
 open RationalDeterminantValuation (det_val_of_matEq det_val_split_mul)
 open LeanProofs.IPRA
-  (one two inst2 subst_inst2 subst_inst3 sumF sum_zero sum_succ' rec2_zero rec2_succ add_le_add₂
-   add_le_add_left subst_repl_shift pw pw_zero pw_add zero_or_succ succ_mul zero_mul)
+  (one two inst2 subst_inst2 sumF sum_zero sum_succ' rec2_zero rec2_succ add_le_add₂ add_le_add_left
+   subst_repl_shift pw pw_zero pw_add zero_or_succ succ_mul zero_mul)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
 open LeanProofs.IPRA.Foundations.BoundedSyntaxInduction (induction_of_formula)
@@ -59,16 +59,15 @@ open RationalScalarPowerGaussianEmbedding (power)
 open RationalGaussianEmbedding
   (scalarZero scalarOne subst_scalarZero subst_scalarOne embed subst_embed embed_eq_iff embed_canonical
    embed_zero embed_one embed_congr)
-open RationalIntegerNormalization (subst_normalize normalize_preserves_value)
+open RationalIntegerNormalization (normalize_preserves_value)
 open RationalNormalForm (normalize_well_formed well_formed_unique)
 open RationalRepresentations (represents_multiply)
 open RationalArgmin (rationalEq subst_rationalEq)
-open RationalArithmetic
-  (multiply subst_add subst_multiply subst_negative multiply_guard product_denominator_positive)
+open RationalArithmetic (multiply subst_multiply multiply_guard product_denominator_positive)
 open RationalDivision
   (reciprocal multiply_one_right rationalEq_of_eq rationalEq_refl rationalEq_symm rationalEq_trans
    rationalEq_multiply_congr)
-open RationalSupMetric (numeratorOf denominatorOf)
+open RationalSupMetric (denominatorOf)
 open RationalDeterminantPrimeIntegral (integral determinant_integral subst_integral)
 open RationalPrimeIntegralSum (integral_of_nonnegative)
 open RationalPrimeValuation (nonzero subst_nonzero value subst_value congr_value value_multiply)
@@ -95,8 +94,8 @@ open RationalMatrixAlgebra
 open RationalBlockMatrices
   (vcatMat subst_vcatMat hcatMat subst_hcatMat integralRect_hcatMat hcatMat_left subMat subst_subMat)
 open RationalBlockTriangular
-  (zeroMat subst_zeroMat integralRect_zeroMat subst_matNeg matAdd subst_matAdd integralRect_matAdd
-   matAdd_congr_matEq matAdd_comm matAdd_zero_right matMul_zero_left matMul_hcat_vcat transpose_identityMat)
+  (zeroMat subst_zeroMat integralRect_zeroMat matAdd subst_matAdd integralRect_matAdd matAdd_congr_matEq
+   matAdd_comm matAdd_zero_right matMul_zero_left matMul_hcat_vcat transpose_identityMat)
 open RationalMatrixTraceAndProjectors (matSub subst_matSub matAdd_sub_cancel)
 open RationalLocalInversion
   (scaleMat subst_scaleMat scaleMat_at wellFormedRect_scaleMat scaleMat_congr_matEq scaleMat_mul_left
@@ -109,8 +108,8 @@ open RationalLocalSmith
    local_smith_integral local_smith_factorization isDiagMat_smithS diagValSum subst_diagValSum
    toZ_diagValSum_zero toZ_diagValSum_succ local_smith_square_nonzero_iff local_smith_square_det_val)
 open RationalLocalLattice
-  (subst_rowBasis rowBasisCoord subst_rowBasisCoord rowBasisSpan subst_rowBasisSpan rowBasisCoord_integral
-   rowBasis_det_val integralRect_subMat_zero)
+  (rowBasisCoord subst_rowBasisCoord rowBasisSpan subst_rowBasisSpan rowBasisCoord_integral rowBasis_det_val
+   integralRect_subMat_zero)
 open RationalLocalDefect (integralRect_subMat matEq_hcat_subMat matMul_subMat_rows matEq_vcat_subMat)
 open RationalLocalClearing (isRectDiagMat subst_isRectDiagMat matMul_rectDiag_right_lt)
 open RationalLocalEigenvalueCount
@@ -144,23 +143,6 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 private theorem subst_one {l : ℕ} (σ : Fin n → PTm l) :
     Syn.subst σ (one : PTm n) = one := by
   simp only [one, PTm.subst_succ, PTm.subst_zero]
-
-private def integralB {m : ℕ} (p x : PTm m) : BFm m :=
-  .not (.eq (rem (denominatorOf x) p) zero)
-
-private def nonzeroB {m : ℕ} (x : PTm m) : BFm m :=
-  BFm.le one (zabs (numeratorOf x))
-
-private def integralRectRowB {m : ℕ} (p A N i : PTm m) : BFm m :=
-  .all N (integralB (Syn.shift p) (cell (Syn.shift A) (Syn.shift i) (var 0)))
-
-private def integralRectB {m : ℕ} (p A M N : PTm m) : BFm m :=
-  .all M (integralRectRowB (Syn.shift p) (Syn.shift A) (Syn.shift N) (var 0))
-
-private def isModLatticeB {m : ℕ} (p B r e : PTm m) : BFm m :=
-  .and (integralRectB p B r r)
-    (.and (nonzeroB (determinant B r))
-      (integralRectB p (scaleMat (pPow p e) (localSmithInv p B r) r r) r r))
 
 /-! ## Section 0: Matrix/Inverse Bridges and `p^e`-Congruence Determinant Invariance -/
 
@@ -788,16 +770,12 @@ private theorem isModLattice_interModLatticeSeq_prefix (p seqMat A k t r e : PTm
   let k₁ := Syn.shift k; let r₁ := Syn.shift r; let e₁ := Syn.shift e
   let W₁ (x : PTm (n + 1)) := interModLatticeSeq p₁ S₁ x r₁
   let param₁ := pairT (pairT p₁ S₁) (pairT A₁ (pairT r₁ e₁))
-  let invB : BFm (n + 1) :=
-    .imp (BFm.le (var 0) k₁)
-      (.and (isModLatticeB p₁ (W₁ (var 0)) r₁ e₁)
-        (BFm.le (relLen p₁ A₁ (W₁ (var 0)) r₁ e₁) (ap2 (sumF relLenSeqBody) (var 0) param₁)))
   let invFm : Fm PTm (n + 1) :=
     le (var 0) k₁ ⟶
       isModLattice p₁ (W₁ (var 0)) r₁ e₁ ⋏
       le (relLen p₁ A₁ (W₁ (var 0)) r₁ e₁) (ap2 (sumF relLenSeqBody) (var 0) param₁)
   have hall : Γ ⊢[PRAAx] .all invFm := by
-    refine induction_of_formula (P := invFm) invB rfl ?_ ?_
+    ipra_binduct_all
     · refine .impI ?_
       have hp0 : (le zero k :: Γ) ⊢[PRAAx] prime p := hp.wk
       have hA0 : (le zero k :: Γ) ⊢[PRAAx] isModLattice p A r e := hA.wk
@@ -893,15 +871,11 @@ theorem subModLattice_interModLatticeSeq_at (p seqMat k j r e : PTm n) (hp : Γ 
     Γ ⊢[PRAAx] subModLattice p (interModLatticeSeq p seqMat k r) (entry seqMat j) r := by
   let p₁ := Syn.shift p; let S₁ := Syn.shift seqMat; let k₁ := Syn.shift k
   let j₁ := Syn.shift j; let r₁ := Syn.shift r; let e₁ := Syn.shift e
-  let invB : BFm (n + 1) :=
-    .imp (.and (BFm.le (var 0) k₁) (BFm.lt j₁ (var 0)))
-      (integralRectB p₁ (matMul (interModLatticeSeq p₁ S₁ (var 0) r₁)
-        (localSmithInv p₁ (entry S₁ j₁) r₁) r₁ r₁ r₁) r₁ r₁)
   let invFm : Fm PTm (n + 1) :=
     (le (var 0) k₁ ⋏ lt j₁ (var 0)) ⟶
       subModLattice p₁ (interModLatticeSeq p₁ S₁ (var 0) r₁) (entry S₁ j₁) r₁
   have hall : Γ ⊢[PRAAx] .all invFm := by
-    refine induction_of_formula (P := invFm) invB rfl ?_ ?_
+    ipra_binduct_all
     · have hbase : ((le zero k ⋏ lt j zero) :: Γ) ⊢[PRAAx]
           subModLattice p (interModLatticeSeq p seqMat zero r) (entry seqMat j) r :=
         .botE _ (lt_irrefl zero Fm.bot (lt_of_le_of_lt (zero_le j) (Prf.hyp0.andE₂)))
