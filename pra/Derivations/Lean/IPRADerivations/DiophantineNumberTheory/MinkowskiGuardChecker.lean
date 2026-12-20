@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.BoundedInduction
 import IPRADerivations.DiophantineNumberTheory.MinkowskiWellFormed
 
 /-!
@@ -16,28 +17,15 @@ namespace LeanProofs.IPRA.DiophantineNumberTheory.MinkowskiGuardChecker
 set_option maxRecDepth 8192
 
 open_ipra exports
-open LeanProofs.IPRA.Analysis.RationalSupMetric (numeratorOf denominatorOf rationalCode)
 open LeanProofs.IPRA.Analysis.RationalNormalForm (wellFormed)
 open LeanProofs.IPRA.Foundations.BoundedSyntax
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open LeanProofs.IPRA.DiophantineNumberTheory.MinkowskiCenterVectors
 open LeanProofs.IPRA.DiophantineNumberTheory.MinkowskiWellFormed
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-def scalarSyntax (c : PTm n) : BFm n :=
-  .and (.eq c (rationalCode (numeratorOf c) (denominatorOf c)))
-    (.and (.or (.eq (numeratorOf c).pos zero) (.eq (numeratorOf c).neg zero))
-      (.eq (gcd (zabs (numeratorOf c)) (denominatorOf c)) one))
-
-def vectorSyntax (N C : PTm n) : BFm n :=
-  .and (.eq (length C) N)
-    (.and (.eq C (sequence entryBody N C))
-      (.all N (scalarSyntax (entry (Syn.shift C) (var 0)))))
-
-theorem scalar_formula (c : PTm n) : formula (scalarSyntax c) = wellFormed c := rfl
-theorem vector_formula (N C : PTm n) : formula (vectorSyntax N C) = vectorGuard N C := rfl
+ipra_bounded wellFormed (c) as scalarSyntax scalar_formula
+ipra_bounded vectorGuard (N C) as vectorSyntax vector_formula using [scalar_formula]
 
 def guardF : PR 2 := bitF (vectorSyntax (var 0) (var 1) : BFm 2)
 def check (N C : PTm n) : PTm n := ap2 guardF N C

@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.BoundedInduction
 import IPRADerivations.DiophantineNumberTheory.MinkowskiSlabLinearity
 import IPRADerivations.DiophantineNumberTheory.MinkowskiCertificate
 import IPRADerivations.Core.BinderTactics
@@ -33,11 +34,9 @@ open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
 open LeanProofs.IPRA.DiophantineNumberTheory.MinkowskiInside
   (double doubleVector double_value double_lookup subst_doubleVector boxContains insideGuarded)
 open LeanProofs.IPRA.DiophantineNumberTheory.MinkowskiSlabInterval
-  (dot productBody product_at facetsMember rowMember coordinateBox subst_dot subst_facetsMember)
-open LeanProofs.IPRA.DiophantineNumberTheory.MinkowskiCenterVectors
-  (holdsAt oppositeVector midpointVector subst_holdsAt)
-open LeanProofs.IPRA.DiophantineNumberTheory.MinkowskiWellFormed
-  (vectorGuard symmetricGuarded midpointGuarded)
+  (dot product_at facetsMember rowMember coordinateBox subst_dot subst_facetsMember)
+open LeanProofs.IPRA.DiophantineNumberTheory.MinkowskiCenterVectors (holdsAt subst_holdsAt)
+open LeanProofs.IPRA.DiophantineNumberTheory.MinkowskiWellFormed (symmetricGuarded midpointGuarded)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -162,16 +161,7 @@ open LeanProofs.IPRA.Foundations
 def certificateInput (N B F : PTm n) : Fm PTm n :=
   (MinkowskiBoxChecker.check N B ≐ one) ⋏ boxTests N B F
 
-def certificateSyntax (N B F : PTm n) : BoundedSyntax.BFm n :=
-  .and (.eq (MinkowskiBoxChecker.check N B) one)
-    (.all (length B) (.eq
-      (MinkowskiSlabInterval.check (Syn.shift N) (doubledFacets (Syn.shift N) (Syn.shift F))
-        (MinkowskiRationalBoxes.lowerRow (Syn.shift B) (var 0))
-        (MinkowskiRationalBoxes.upperRow (Syn.shift B) (var 0))) one))
-
-theorem certificate_formula (N B F : PTm n) :
-    BoundedSyntax.formula (certificateSyntax N B F) = certificateInput N B F := by
-  simp only [certificateSyntax,BoundedSyntax.formula,certificateInput,boxTests,Syn.shift,subst_length]
+ipra_bounded certificateInput (N B F) as certificateSyntax certificate_formula
 
 @[simp] theorem subst_certificateInput {m : ℕ} (σ : Fin n → PTm m) (N B F : PTm n) :
     (certificateInput N B F).subst σ = certificateInput (Syn.subst σ N) (Syn.subst σ B) (Syn.subst σ F) := by

@@ -1,6 +1,6 @@
 import IPRADerivations.Foundations.MixedRadixExpansion
 import IPRADerivations.Foundations.FilteredEnumerationCode
-import IPRADerivations.Foundations.BoundedSyntaxInduction
+import IPRADerivations.Foundations.BoundedInduction
 import IPRADerivations.Core.BinderTactics
 
 /-!
@@ -155,7 +155,6 @@ theorem word_unique (m w v : PTm n) (hw : Γ ⊢[PRAAx] lt w (horizon m))
     (hv : Γ ⊢[PRAAx] lt v (horizon m)) (h : Γ ⊢[PRAAx] entriesEqual (word m w) (word m v) m) : Γ ⊢[PRAAx] w ≐ v :=
   (encode_word m w hw).eqSymm.eqTrans ((encode_entries _ _ _ h).eqTrans (encode_word m v hv))
 
-
 theorem tuple_transfer (P Q m : PTm n) (hP : Γ ⊢[PRAAx] tuple P m)
     (hQ : Γ ⊢[PRAAx] length Q ≐ m) (h : Γ ⊢[PRAAx] entriesEqual P Q m) : Γ ⊢[PRAAx] tuple Q m := by
   refine .andI hQ (.andI ?_ ?_)
@@ -194,19 +193,14 @@ theorem encoded_tuple (P m : PTm n) (h : Γ ⊢[PRAAx] tuple P m) : Γ ⊢[PRAAx
     tuple (word m (encode P m)) m :=
   tuple_transfer _ _ _ h (word_length _ _) (encoded_entries _ _ (.andE₁ (.andE₂ h)))
 
-/-- The bounded test includes actual tuple length, range and pairwise distinctness. -/
-def tupleSyntax (P m : PTm n) : BFm n := .and (.eq (length P) m)
-  (.and (.all m (.lt (entry (Syn.shift P) (var 0)) (Syn.shift m)))
-    (.all m (.all (var 0) (.not (.eq (entry (Syn.shift (Syn.shift P)) (var 1))
-      (entry (Syn.shift (Syn.shift P)) (var 0)))))))
+-- The bounded test includes actual tuple length, range and pairwise distinctness.
+ipra_bounded tuple (P m) as tupleSyntax tuple_syntax_formula
 def permutation (m w : PTm n) : Fm PTm n := tuple (word m w) m
 def permutationSyntax (m w : PTm n) : BFm n := tupleSyntax (word m w) m
 def checkerF : PR 2 := LeanProofs.IPRA.Foundations.BoundedSyntax.bitF (permutationSyntax (var 0) (var 1))
 def permutationBit (m w : PTm n) : PTm n := ap2 checkerF m w
 ipra_subst permutation
 ipra_subst permutationBit
-theorem tuple_syntax_formula (P m : PTm n) : formula (tupleSyntax P m) = tuple P m := by
-  simp [tupleSyntax,formula,BFm.lt,BFm.le,tuple,range,distinct,distinctFrom,lt,le,neg,Syn.shift]
 theorem checker_at (m w : PTm n) : Γ ⊢[PRAAx] permutationBit m w ≐
     LeanProofs.IPRA.Foundations.BoundedSyntax.bit (permutationSyntax (var 0) (var 1)) ![m,w] := by
   simpa only [permutationBit,checkerF,ap2] using
@@ -224,7 +218,6 @@ theorem checker_cases (m w : PTm n) : Γ ⊢[PRAAx]
     (permutationBit m w ≐ zero) ⋎ (permutationBit m w ≐ one) :=
   .orE (LeanProofs.IPRA.Foundations.BoundedSyntax.bit_cases (permutationSyntax (var 0) (var 1)) ![m,w])
     (.orI₁ ((checker_at _ _).eqTrans Prf.hyp0)) (.orI₂ ((checker_at _ _).eqTrans Prf.hyp0))
-
 
 /-- Increasing stored word codes, filtered by the proved bounded test. -/
 def keepBody : PTm 2 := permutationBit (var 1) (var 0)
@@ -269,7 +262,6 @@ theorem retained_position_unique (m r s : PTm n) (hr : Γ ⊢[PRAAx] lt r (count
     exact .botE _ (lt_irrefl _ Fm.bot (lt_congr (.eqRefl _) he.wk (retained_increasing _ _ _ Prf.hyp0 hr.wk)))
   · refine .orE (lt_or_le r s) ?_ Prf.hyp0
     exact .botE _ (lt_irrefl _ Fm.bot (lt_congr he.wk (.eqRefl _) (retained_increasing _ _ _ Prf.hyp0 hs.wk)))
-
 
 def identity (m : PTm n) : PTm n := sequence (var 0 : PTm 2) m zero
 ipra_subst identity
@@ -376,7 +368,6 @@ theorem inversions_one (w : PTm n) : Γ ⊢[PRAAx] inversions one w ≐ zero :=
 theorem parity_cases (m w : PTm n) : Γ ⊢[PRAAx] (parity m w ≐ zero) ⋎ (parity m w ≐ one) := par_cases _
 theorem parity_zero (w : PTm n) : Γ ⊢[PRAAx] parity zero w ≐ zero := (congrAp1 parF (inversions_zero _)).eqTrans par_zero
 theorem parity_one (w : PTm n) : Γ ⊢[PRAAx] parity one w ≐ zero := (congrAp1 parF (inversions_one _)).eqTrans par_zero
-
 
 /-! The generated output retains the actual scan and its genuine word metadata.
 The displayed parity is an unsigned bit; Gaussian sign selection belongs to

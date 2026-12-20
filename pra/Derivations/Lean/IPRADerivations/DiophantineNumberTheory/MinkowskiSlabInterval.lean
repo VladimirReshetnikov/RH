@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.BoundedInduction
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.RationalFiniteSum
 import IPRADerivations.Foundations.BoundedSyntax
 import IPRADerivations.Core.Header
@@ -28,7 +29,7 @@ open_ipra exports
 open LeanProofs.IPRA.Foundations
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length entry_congr)
-open LeanProofs.IPRA.Analysis.RationalArgmin (left rationalLE)
+open LeanProofs.IPRA.Analysis.RationalArgmin (rationalLE)
 open LeanProofs.IPRA.Analysis.RationalArithmetic
   (multiply minimum maximum negative multiplyF minimumF maximumF)
 open LeanProofs.IPRA.Analysis.RationalFiniteSum (term sum termwiseLE sum_monotone)
@@ -199,21 +200,8 @@ theorem facets_containment (N F l u q : PTm n)
   ipra_enter [hj] with [hc, hq]
   exact row_containment _ _ _ _ _ _ (facet_at _ _ _ _ (var 0) hc hj) hq
 
-/-- Literal bounded syntax for the numerical rational interval test. -/
-def rowSyntax (N c b l u : PTm n) : BoundedSyntax.BFm n :=
-  .and (.le (left (negative b) (lowerSum N c l u)) (left (lowerSum N c l u) (negative b)))
-    (.le (left (upperSum N c l u) b) (left b (upperSum N c l u)))
-
-def certificateSyntax (N F l u : PTm n) : BoundedSyntax.BFm n :=
-  .all (length F) (rowSyntax (Syn.shift N) (fstT (entry (Syn.shift F) (var 0)))
-    (sndT (entry (Syn.shift F) (var 0))) (Syn.shift l) (Syn.shift u))
-
-theorem row_formula (N c b l u : PTm n) :
-    BoundedSyntax.formula (rowSyntax N c b l u) = rowCertificate N c b l u := rfl
-
-theorem certificate_formula (N F l u : PTm n) :
-    BoundedSyntax.formula (certificateSyntax N F l u) = facetsCertificate N F l u := by
-  simp only [certificateSyntax,BoundedSyntax.formula,row_formula,facetsCertificate,Syn.shift,subst_length]
+ipra_bounded rowCertificate (N c b l u) as rowSyntax row_formula
+ipra_bounded facetsCertificate (N F l u) as certificateSyntax certificate_formula using [row_formula]
 
 def checkerF : PR 4 := BoundedSyntax.bitF (certificateSyntax (var 0) (var 1) (var 2) (var 3) : BoundedSyntax.BFm 4)
 def check (N F l u : PTm n) : PTm n := app checkerF ![N,F,l,u]

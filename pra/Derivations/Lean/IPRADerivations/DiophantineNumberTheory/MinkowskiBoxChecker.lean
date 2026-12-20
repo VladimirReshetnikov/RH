@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.BoundedInduction
 import IPRADerivations.DiophantineNumberTheory.MinkowskiRationalContent
 import IPRADerivations.DiophantineNumberTheory.MinkowskiGuardChecker
 
@@ -22,13 +23,12 @@ open LeanProofs.IPRA.Foundations
 open LeanProofs.IPRA.Foundations.BoundedSyntax
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence subst_entry subst_sequence)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
-open LeanProofs.IPRA.Analysis.RationalArgmin (left)
 open LeanProofs.IPRA.DiophantineNumberTheory.MinkowskiRationalBoxes
-  (lowerRow upperRow mesh integerBoxes rationalSide rationalSides rationalSeparationAt rationalSeparated rationalDisjoint)
+  (lowerRow upperRow mesh integerBoxes rationalSides rationalSeparationAt rationalDisjoint)
 open LeanProofs.IPRA.DiophantineNumberTheory.MinkowskiRationalContent
   (contentNumerator contentDenominator rational_mesh)
 open LeanProofs.IPRA.DiophantineNumberTheory.MinkowskiWellFormed (entryBody vectorGuard)
-open LeanProofs.IPRA.DiophantineNumberTheory.MinkowskiGuardChecker (vectorSyntax vector_formula)
+open LeanProofs.IPRA.DiophantineNumberTheory.MinkowskiGuardChecker (vector_formula)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -43,55 +43,12 @@ def boxOK (N B : PTm n) : Fm PTm n :=
   le one (length B) ⋏ (boxShapes N B ⋏ (rationalSides N B ⋏
     (rationalDisjoint N B ⋏ lt (contentDenominator N B) (contentNumerator N B))))
 
-def shapeSyntax (N B : PTm n) : BFm n :=
-  .and (.eq B (sequence entryBody (length B) B))
-    (.all (length B)
-      (.and (.eq (entry (Syn.shift B) (var 0))
-          (pairT (lowerRow (Syn.shift B) (var 0)) (upperRow (Syn.shift B) (var 0))))
-        (.and (vectorSyntax (Syn.shift N) (lowerRow (Syn.shift B) (var 0)))
-          (vectorSyntax (Syn.shift N) (upperRow (Syn.shift B) (var 0))))))
-
-def sideSyntax (N B : PTm n) : BFm n :=
-  .all (length B) (.all (Syn.shift N)
-    (.lt (left (entry (lowerRow (Syn.shift (Syn.shift B)) (var 1)) (var 0))
-        (entry (upperRow (Syn.shift (Syn.shift B)) (var 1)) (var 0)))
-      (left (entry (upperRow (Syn.shift (Syn.shift B)) (var 1)) (var 0))
-        (entry (lowerRow (Syn.shift (Syn.shift B)) (var 1)) (var 0)))))
-
-def separationSyntax (B i j k : PTm n) : BFm n :=
-  .or (.le (left (entry (upperRow B i) k) (entry (lowerRow B j) k))
-      (left (entry (lowerRow B j) k) (entry (upperRow B i) k)))
-    (.le (left (entry (upperRow B j) k) (entry (lowerRow B i) k))
-      (left (entry (lowerRow B i) k) (entry (upperRow B j) k)))
-
-def disjointSyntax (N B : PTm n) : BFm n :=
-  .all (length B) (.all (var 0)
-    (.ex (Syn.shift (Syn.shift N))
-      (separationSyntax (Syn.shift (Syn.shift (Syn.shift B))) (var 1) (var 2) (var 0))))
-
-def certificateSyntax (N B : PTm n) : BFm n :=
-  .and (.le one (length B)) (.and (shapeSyntax N B) (.and (sideSyntax N B)
-    (.and (disjointSyntax N B) (.lt (contentDenominator N B) (contentNumerator N B)))))
-
-theorem shape_formula (N B : PTm n) : formula (shapeSyntax N B) = boxShapes N B := by
-  simp only [shapeSyntax,formula,boxShapes,vector_formula,Syn.shift,subst_length]
-
-theorem sides_formula (N B : PTm n) : formula (sideSyntax N B) = rationalSides N B := by
-  simp only [sideSyntax,formula,BFm.lt,BFm.le,rationalSides,rationalSide,rationalLT,
-    Syn.shift,subst_length]
-  rfl
-
-theorem separation_formula (B i j k : PTm n) :
-    formula (separationSyntax B i j k) = rationalSeparationAt B i j k := rfl
-
-theorem disjoint_formula (N B : PTm n) : formula (disjointSyntax N B) = rationalDisjoint N B := by
-  simp only [disjointSyntax, formula, rationalDisjoint, rationalSeparated, separation_formula, Syn.shift, subst_length,
-    Syn.subst_var]
-  rfl
-
-theorem certificate_formula (N B : PTm n) : formula (certificateSyntax N B) = boxOK N B := by
-  simp only [certificateSyntax,formula,BFm.le,BFm.lt,shape_formula,sides_formula,disjoint_formula,boxOK]
-  rfl
+ipra_bounded boxShapes (N B) as shapeSyntax shape_formula using [vector_formula]
+ipra_bounded rationalSides (N B) as sideSyntax sides_formula
+ipra_bounded rationalSeparationAt (B i j k) as separationSyntax separation_formula
+ipra_bounded rationalDisjoint (N B) as disjointSyntax disjoint_formula using [separation_formula]
+ipra_bounded boxOK (N B) as certificateSyntax certificate_formula
+  using [shape_formula, sides_formula, disjoint_formula]
 
 @[simp] theorem subst_boxShapes {k : ℕ} (σ : Fin n → PTm k) (N B : PTm n) :
     (boxShapes N B).subst σ = boxShapes (Syn.subst σ N) (Syn.subst σ B) := by

@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Moduli.StageAdvance
 import IPRADerivations.AnalyticNumberTheory.PrimeNumberTheorem.Moduli.PNTThresholds
-import IPRADerivations.Foundations.BoundedSyntaxInduction
+import IPRADerivations.Foundations.BoundedInduction
 
 /-!
 # The finite induction over stages (`pnt_ipra_constructive_2026-11-14`, §"The induction predicate is a bounded
@@ -32,7 +32,6 @@ open LeanProofs.IPRA.AnalyticNumberTheory.StageAdvance (sN stage_advance p4_mono
 open LeanProofs.IPRA.AnalyticNumberTheory.PNTThresholds (Dq J_spec)
 open LeanProofs.IPRA.AnalyticNumberTheory.FourthRootSum (Q4)
 open LeanProofs.IPRA.AnalyticNumberTheory.PNTStageStep (cancel_pos)
-open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
 open LeanProofs.IPRA.Analysis.Products (fact)
 
 set_option autoImplicit false
@@ -118,20 +117,12 @@ theorem z_bound (D : PTm n) : Γ ⊢[PRAAx] le (num 1600 * D) (pw two (D + num 1
 
 /-! ## The stage formula as a bounded formula -/
 
-/-- The source syntax of `Stage x Y D A K L`. -/
-def stageSyntax (x Y D A K L : PTm n) : BFm n :=
-  .all (succ x) (.imp (.le (Syn.shift Y) (var 0))
-    (.le (Syn.shift D * absd (Psi wt (var 0) (Syn.shift (pairT K (fact L)))) (Syn.shift (fact L) * var 0))
-      (Syn.shift A * (Syn.shift (fact L) * var 0))))
-
-theorem stage_formula (x Y D A K L : PTm n) : formula (stageSyntax x Y D A K L) = Stage x Y D A K L := rfl
+ipra_bounded Stage (x Y D A K L) as stageSyntax stage_formula
 
 /-- The induction law: `j ≤ J → Stage X (2^{s_j}) D A_j K L`. -/
 def lawS (X D K L J j : PTm n) : Fm PTm n := le j J ⟶ Stage X (pw two (sT j D)) D (Aj j D) K L
 
-def lawSyn (X D K L J j : PTm n) : BFm n := .imp (.le j J) (stageSyntax X (pw two (sT j D)) D (Aj j D) K L)
-
-theorem law_formula (X D K L J j : PTm n) : formula (lawSyn X D K L J j) = lawS X D K L J j := rfl
+ipra_bounded lawS (X D K L J j) as lawSyn law_formula using [stage_formula]
 
 ipra_subst lawS [Stage, LeanProofs.IPRA.Foundations.BoundedFormulas.subst_up_shift', Fm.subst_all, Fm.subst_imp]
 
