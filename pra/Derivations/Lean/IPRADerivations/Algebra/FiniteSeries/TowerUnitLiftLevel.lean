@@ -1,11 +1,12 @@
-import IPRADerivations.Algebra.FiniteSeries.TowerUnitLiftUnit
+import IPRADerivations.Algebra.FiniteSeries.TowerSeparable
+import IPRADerivations.Algebra.FiniteSeries.UnitLift
+import IPRADerivations.Algebra.FiniteSeries.ParameterNilpotence
 
-/-! # Units of the tower packet, from a residue at any level
+/-! # Units of the tower packet from a residue at any level
 
-`tower_unit_lift_unit` inverts an element of the tower packet
-`𝒜′ = (ℤ/p^k)[Y]/(f₀(Y)^D − pU₀)` whose residue in the field
-`k = (ℤ/p)[y]/(f₀)` is invertible. The same holds for the residue in
-`𝒜̄ = (ℤ/p)[y]/(f₀(y)^I)` at any level `1 ≤ I ≤ D`:
+In the packet `𝒜′ = (ℤ/p^k)[Y]/(f₀(Y)^D − pU₀)`, write `X = f₀(Y)`.
+An element is invertible if its residue in `𝒜̄ = (ℤ/p)[y]/(f₀(y)^I)`
+is invertible at any level `1 ≤ I ≤ D`.
 
 * `tower_unit_defect_level`: if the residues of `c` and `w` in `𝒜̄` are
   inverse, then `1 − c·w = X^I·b`, with `b` the cofactor of the kernel lift;
@@ -24,11 +25,9 @@ namespace LeanProofs.IPRA.Algebra.FiniteSeries
 
 open_ipra
 open Coefficients
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Algebra.FiniteAlgebra.MonicBasis (basis subst_basis generatorRelation subst_generatorRelation
-  generator_relation_lt)
-open LeanProofs.IPRA.Combinatorics.LegendreFact (pw_dvd_pw)
-open MonicCoefficients (monic_unit_action)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open LeanProofs.IPRA.Algebra.FiniteAlgebra.MonicBasis (basis generatorRelation generator_relation_lt)
+open LeanProofs.IPRA.AnalyticNumberTheory.ModularArithmetic (base_divides_power)
 
 variable [Coefficients] [ModularCoefficients] [MonicCoefficients] [CoordinateCoefficients]
   [PackedMonicCoefficients] {n : ℕ} {Γ : List (Fm PTm n)}
@@ -108,12 +107,9 @@ theorem tower_unit_lift_level (p k F G N A D I E a S T U0 V S₂ c w : PTm n)
         (geometric q F R S (coeffMul q F R S (coeffPower q F R S X I) b) (D * k))) ≐
         coeffUnit q F R S := by
   intro q R X b
-  have posp := le_trans Common.one_le_two hp
-  have hd : Γ ⊢[PRAAx] dvd p q :=
-    dvd_congr_left (pw_one p) (pw_dvd_pw (Common.pos_of_one_le posp) hk)
-  have posq : Γ ⊢[PRAAx] le one q := pw_one_le posp k
-  have hq : Γ ⊢[PRAAx] le two q :=
-    le_trans (le_congr (.eqRefl two) (pw_one p).eqSymm hp) (pw_le_pw_exp posp hk)
+  have hd := base_divides_power p k hp hk
+  have hq : Γ ⊢[PRAAx] le two q := le_trans hp (le_base_pw hk)
+  have posq := le_trans Common.one_le_two hq
   have hF1 := le_trans Common.one_le_two hF
   have hR : Γ ⊢[PRAAx] lt R (pw q F) := generator_relation_lt q F _ posq
   have self : Γ ⊢[PRAAx] dvd q q :=

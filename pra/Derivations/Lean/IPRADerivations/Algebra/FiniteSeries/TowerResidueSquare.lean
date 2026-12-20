@@ -27,8 +27,9 @@ with the residue field `k = 𝔽_p[ȳ]/(f₀)` (`I = 1`, relation `r₁` matchin
 - **Section 4 (Commutative Square at Arbitrary Truncation `1 ≤ I ≤ D`)**:
   proves kernel extraction modulo `p` in `𝒜̄` (`tower_truncation_kernel_p`) and uses
   `hensel_root_unique` in `𝒜̄` to identify the residue `ρ_I(W)` of the Hensel root `W`
-  with the Frobenius power `y^{p^m}` when `ȳ^{p^m} = ȳ` in `k` (`tower_root_residue_I`,
-  `tower_inclusion_residue_square`, and `tower_inclusion_residue_square_certificate`).
+  with the Frobenius power `y^{p^m}` when `ȳ^{p^m} = ȳ` in `k`. The two results for an arbitrary unit,
+  `tower_root_residue_unit` and `tower_inclusion_residue_square_unit`, specialize to
+  scalar units via `tower_packet_spec_scalar`.
 
 All definitions and proofs live in `Algebra/FiniteSeries` outside `GRH/` with zero `GRH` imports.
 -/
@@ -150,7 +151,7 @@ theorem coeff_hom_scalar_basis (φ : PTm 2) (q F R S p G r T x c : PTm n)
     (hom : Γ ⊢[PRAAx] coeffHom φ q F R S p G r T x) :
     Γ ⊢[PRAAx] inst2 φ (coeffScale q F c (basis q F zero)) x ≐
       coeffScale p G c (basis p G zero) := by
-  letI : UnitalCoefficients := ⟨fun q F R S A hq hF hR => monic_unit_action q F R S A hq hF hR⟩
+  let : UnitalCoefficients := ⟨monic_unit_action⟩
   have h1 : Γ ⊢[PRAAx] coeffScale q F c (basis q F zero) ≐ coeffScale q F c (coeffUnit q F R S) :=
     scalar_right_congr q F c (MonicCoefficients.unit_basis q F R S hq hF hR).eqSymm
   have h2 := coeff_map_scale_of_hom φ q F R S p G r T x c (coeffUnit q F R S) hq hF hR hp hG hr hom
@@ -367,7 +368,7 @@ theorem tower_truncation_kernel_p (p G N A I a T T₀ S₂ c : PTm n)
     (Coefficients.scalar_zero_vec p a one)
   have pow1 : Γ ⊢[PRAAx] coeffPower p a r1 T₀ (packedEval p a r1 T₀ y1 (succ a) A) one ≐
       packedEval p a r1 T₀ y1 (succ a) A := by
-    letI : UnitalCoefficients := ⟨fun q F R S A hq hF hR => monic_unit_action q F R S A hq hF hR⟩
+    let : UnitalCoefficients := ⟨monic_unit_action⟩
     exact (coeff_power_succ p a r1 T₀ _ zero).eqTrans
       ((mul_pair_congr p a r1 T₀ (coeff_power_zero p a r1 T₀ _) (.eqRefl _)).eqTrans
         ((monic_unit_action p a r1 T₀ _ hp ha1 hr1).eqTrans
@@ -389,7 +390,7 @@ theorem tower_truncation_kernel_p (p G N A I a T T₀ S₂ c : PTm n)
 
 /-- In `𝒜̄ = (ℤ/p)[y]/(f₀(y)^I)` (`1 ≤ I ≤ D`), when `ȳ^{p^m} = ȳ` in `k`, the residue
 `ρ_I(W)` of the Hensel root `W` equals `y^{p^m}`. -/
-theorem tower_root_residue_I (p k F G N A D I E a S T T₀ u v S₂ s m : PTm n)
+theorem tower_root_residue_unit (p k F G N A D I E a S T T₀ U0 V S₂ s m : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hk : Γ ⊢[PRAAx] le one k)
     (hF : Γ ⊢[PRAAx] le two F) (hFD : Γ ⊢[PRAAx] D * a ≐ F) (size : Γ ⊢[PRAAx] lt (succ F) N)
     (hG : Γ ⊢[PRAAx] le two G) (hGI : Γ ⊢[PRAAx] I * a ≐ G)
@@ -398,7 +399,10 @@ theorem tower_root_residue_I (p k F G N A D I E a S T T₀ u v S₂ s m : PTm n)
     (hA1 : Γ ⊢[PRAAx] entry A a ≐ one)
     (high : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶ lt (Syn.shift a) (var 0) ⟶
       dvd (Syn.shift (pw p k)) (entry (Syn.shift A) (var 0))))
-    (huv : Γ ⊢[PRAAx] rem (u * v) (pw p k) ≐ one)
+    (inv :
+      let q := pw p k
+      let R := generatorRelation q F (substitutionVector q F N A D (coeffScale q F p U0))
+      Γ ⊢[PRAAx] coeffMul q F R S U0 V ≐ coeffUnit q F R S)
     (sepk :
       let r1 := generatorRelation p a (substitutionVector p a N A one (coeffZero p a))
       Γ ⊢[PRAAx] coeffMul p a r1 T₀ (packedDeriv p a r1 T₀ (basis p a one) (succ a) A)
@@ -408,7 +412,6 @@ theorem tower_root_residue_I (p k F G N A D I E a S T T₀ u v S₂ s m : PTm n)
       let r1 := generatorRelation p a (substitutionVector p a N A one (coeffZero p a))
       Γ ⊢[PRAAx] coeffPower p a r1 T₀ (basis p a one) (pw p m) ≐ basis p a one) :
     let q := pw p k
-    let U0 := coeffScale q F u (basis q F zero)
     let R := generatorRelation q F (substitutionVector q F N A D (coeffScale q F p U0))
     let u0 := packedEval q F R S (basis q F one) a s
     let W := newtonRoot q F R S (succ a) A (basis q F one) u0 (D * k)
@@ -416,8 +419,8 @@ theorem tower_root_residue_I (p k F G N A D I E a S T T₀ u v S₂ s m : PTm n)
     let xI := pairT (pairT p F) (packedEvalData p G rI T (basis p G one) F)
     Γ ⊢[PRAAx] inst2 (composeBody projectBody packedEvalBody) W xI ≐
       coeffPower p G rI T (basis p G one) (pw p m) := by
-  intro q U0 R u0 W rI xI
-  letI : UnitalCoefficients := ⟨fun q F R S A hq hF hR => monic_unit_action q F R S A hq hF hR⟩
+  intro q R u0 W rI xI
+  let : UnitalCoefficients := ⟨monic_unit_action⟩
   have h2p := hp.andE₁
   have posp := le_trans Common.one_le_two h2p
   have hd : Γ ⊢[PRAAx] dvd p q :=
@@ -447,15 +450,12 @@ theorem tower_root_residue_I (p k F G N A D I E a S T T₀ u v S₂ s m : PTm n)
   have hD_pos : Γ ⊢[PRAAx] le one D := le_trans hI (le_congr (.eqRefl I) hIE (le_add_right I E))
   have hD_1E : Γ ⊢[PRAAx] one + pred D ≐ D :=
     (by ipra_ring : Γ ⊢[PRAAx] one + pred D ≐ succ (pred D)).eqTrans (Common.pos_of_one_le hD_pos).eqSymm
-  have hFa : Γ ⊢[PRAAx] a + pred D * a ≐ F :=
-    (by ipra_ring : Γ ⊢[PRAAx] a + pred D * a ≐ (one + pred D) * a).eqTrans ((congrMul hD_1E (.eqRefl a)).eqTrans hFD)
   have hpred_qp : Γ ⊢[PRAAx] rem (pred q) p ≐ pred p := pred_rem_of_dvd p q posp posq hd
   have hpred_pp : Γ ⊢[PRAAx] rem (pred p) p ≐ pred p :=
     (Division.div_mod_of_lt (Common.pos_of_one_le posp) (Common.pred_lt (Common.pos_of_one_le posp))).andE₂
   -- Local ring objects in `𝒜'`, `𝒜̄`, and `k`
   let Y := basis q F one
   let X := packedEval q F R S Y (succ a) A
-  let V := coeffScale q F v (basis q F zero)
   let c₀ := coeffSub q F (coeffUnit q F R S) (coeffMul q F R S (packedDeriv q F R S Y (succ a) A) u0)
   let b0 := towerCofactor p q F R S S₂ N A a one (pred D) a V c₀
   let C := newtonWitC q F R S (succ a) A X Y u0 (coeffUnit q F R S) b0 (D * k)
@@ -472,7 +472,6 @@ theorem tower_root_residue_I (p k F G N A D I E a S T T₀ u v S₂ s m : PTm n)
   have gen : Γ ⊢[PRAAx] inst2 φ Y xI ≐ y := data.andE₂.andE₁
   have hAq := scalar_image_vanish q q F N A a posq posq selfq high
   have topq := scalar_image_top q q F R S N A a hq posq selfq hF1 hR haN leadq
-  have inv := monic_scalar_unit_inverse q F R S u v hq hF1 hR huv
   have hsep : Γ ⊢[PRAAx] c₀ ≐ coeffMul q F R S X b0 :=
     tower_separable p q F N A D (pred D) a S T₀ U0 V S₂ s
       h2p hq hd hpred_qp hF hFD size ha hD_1E haN leadq high inv sepk
@@ -553,6 +552,88 @@ theorem tower_root_residue_I (p k F G N A D I E a S T T₀ u v S₂ s m : PTm n)
 /-- Commutative residue square at arbitrary truncation `1 ≤ I ≤ D`:
 embedding `e ∈ E` via `W` then reducing modulo `(p, X^I)` equals evaluating `e`
 at `y^{p^m}` inside `𝒜̄ = (ℤ/p)[y]/(f₀(y)^I)` whenever `ȳ^{p^m} = ȳ` in `k`. -/
+theorem tower_inclusion_residue_square_unit (p k F G N A D I E a S T T₀ U0 V S₂ s m e : PTm n)
+    (hp : Γ ⊢[PRAAx] prime p) (hk : Γ ⊢[PRAAx] le one k)
+    (hF : Γ ⊢[PRAAx] le two F) (hFD : Γ ⊢[PRAAx] D * a ≐ F) (size : Γ ⊢[PRAAx] lt (succ F) N)
+    (hG : Γ ⊢[PRAAx] le two G) (hGI : Γ ⊢[PRAAx] I * a ≐ G)
+    (hI : Γ ⊢[PRAAx] le one I) (hIE : Γ ⊢[PRAAx] I + E ≐ D)
+    (ha : Γ ⊢[PRAAx] le two a) (haN : Γ ⊢[PRAAx] lt a N)
+    (hA1 : Γ ⊢[PRAAx] entry A a ≐ one)
+    (high : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶ lt (Syn.shift a) (var 0) ⟶
+      dvd (Syn.shift (pw p k)) (entry (Syn.shift A) (var 0))))
+    (inv :
+      let q := pw p k
+      let R := generatorRelation q F (substitutionVector q F N A D (coeffScale q F p U0))
+      Γ ⊢[PRAAx] coeffMul q F R S U0 V ≐ coeffUnit q F R S)
+    (sepk :
+      let r1 := generatorRelation p a (substitutionVector p a N A one (coeffZero p a))
+      Γ ⊢[PRAAx] coeffMul p a r1 T₀ (packedDeriv p a r1 T₀ (basis p a one) (succ a) A)
+          (packedEval p a r1 T₀ (basis p a one) a s) ≐ coeffUnit p a r1 T₀)
+    (hm : Γ ⊢[PRAAx] le I (pw p m))
+    (hFrob :
+      let r1 := generatorRelation p a (substitutionVector p a N A one (coeffZero p a))
+      Γ ⊢[PRAAx] coeffPower p a r1 T₀ (basis p a one) (pw p m) ≐ basis p a one) :
+    let q := pw p k
+    let R := generatorRelation q F (substitutionVector q F N A D (coeffScale q F p U0))
+    let u0 := packedEval q F R S (basis q F one) a s
+    let W := newtonRoot q F R S (succ a) A (basis q F one) u0 (D * k)
+    let rI := generatorRelation p G (substitutionVector p G N A I (coeffZero p G))
+    let xI := pairT (pairT p F) (packedEvalData p G rI T (basis p G one) F)
+    let wI := coeffPower p G rI T (basis p G one) (pw p m)
+    Γ ⊢[PRAAx] inst2 (composeBody projectBody packedEvalBody) (packedEval q F R S W a e) xI ≐
+      packedEval p G rI T wI a e := by
+  intro q R u0 W rI xI wI
+  have h2p := hp.andE₁
+  have posp := le_trans Common.one_le_two h2p
+  have hd : Γ ⊢[PRAAx] dvd p q :=
+    dvd_congr_left (pw_one p) (pw_dvd_pw (Common.pos_of_one_le posp) hk)
+  have posq : Γ ⊢[PRAAx] le one q := pw_one_le posp k
+  have hq : Γ ⊢[PRAAx] le two q :=
+    le_trans (le_congr (.eqRefl two) (pw_one p).eqSymm h2p) (pw_le_pw_exp posp hk)
+  have leadq : Γ ⊢[PRAAx] rem (entry A a) q ≐ one :=
+    (congrAp2 remF hA1 (.eqRefl q)).eqTrans (Division.div_mod_of_lt (Common.pos_of_one_le posq) hq).andE₂
+  have data := tower_residue_parameter p q F G N A D I E a S T U0
+    h2p hq hd hF hFD size hG hGI hIE haN leadq high
+  have hom : Γ ⊢[PRAAx] coeffHom (composeBody projectBody packedEvalBody) q F R S p G rI T xI := data.andE₁
+  have rW := tower_root_residue_unit p k F G N A D I E a S T T₀ U0 V S₂ s m
+    hp hk hF hFD size hG hGI hI hIE ha haN hA1 high inv sepk hm hFrob
+  exact (coeff_map_packed_eval _ q F R S p G rI T xI W a e posq posp hom).eqTrans
+    (packed_eval_point_congr p G rI T a e rW)
+
+/-- Scalar case of `tower_root_residue_unit` with `u·v ≡ 1 (mod p^k)`. -/
+theorem tower_root_residue_I (p k F G N A D I E a S T T₀ u v S₂ s m : PTm n)
+    (hp : Γ ⊢[PRAAx] prime p) (hk : Γ ⊢[PRAAx] le one k)
+    (hF : Γ ⊢[PRAAx] le two F) (hFD : Γ ⊢[PRAAx] D * a ≐ F) (size : Γ ⊢[PRAAx] lt (succ F) N)
+    (hG : Γ ⊢[PRAAx] le two G) (hGI : Γ ⊢[PRAAx] I * a ≐ G)
+    (hI : Γ ⊢[PRAAx] le one I) (hIE : Γ ⊢[PRAAx] I + E ≐ D)
+    (ha : Γ ⊢[PRAAx] le two a) (haN : Γ ⊢[PRAAx] lt a N)
+    (hA1 : Γ ⊢[PRAAx] entry A a ≐ one)
+    (high : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶ lt (Syn.shift a) (var 0) ⟶
+      dvd (Syn.shift (pw p k)) (entry (Syn.shift A) (var 0))))
+    (huv : Γ ⊢[PRAAx] rem (u * v) (pw p k) ≐ one)
+    (sepk :
+      let r1 := generatorRelation p a (substitutionVector p a N A one (coeffZero p a))
+      Γ ⊢[PRAAx] coeffMul p a r1 T₀ (packedDeriv p a r1 T₀ (basis p a one) (succ a) A)
+          (packedEval p a r1 T₀ (basis p a one) a s) ≐ coeffUnit p a r1 T₀)
+    (hm : Γ ⊢[PRAAx] le I (pw p m))
+    (hFrob :
+      let r1 := generatorRelation p a (substitutionVector p a N A one (coeffZero p a))
+      Γ ⊢[PRAAx] coeffPower p a r1 T₀ (basis p a one) (pw p m) ≐ basis p a one) :
+    let q := pw p k
+    let U0 := coeffScale q F u (basis q F zero)
+    let R := generatorRelation q F (substitutionVector q F N A D (coeffScale q F p U0))
+    let u0 := packedEval q F R S (basis q F one) a s
+    let W := newtonRoot q F R S (succ a) A (basis q F one) u0 (D * k)
+    let rI := generatorRelation p G (substitutionVector p G N A I (coeffZero p G))
+    let xI := pairT (pairT p F) (packedEvalData p G rI T (basis p G one) F)
+    Γ ⊢[PRAAx] inst2 (composeBody projectBody packedEvalBody) W xI ≐
+      coeffPower p G rI T (basis p G one) (pw p m) := by
+  have packet := tower_packet_spec_scalar p k F N A D a S u v hp.andE₁ hk hF hFD size haN hA1 high huv
+  exact tower_root_residue_unit p k F G N A D I E a S T T₀
+    (coeffScale (pw p k) F u (basis (pw p k) F zero)) (coeffScale (pw p k) F v (basis (pw p k) F zero))
+    S₂ s m hp hk hF hFD size hG hGI hI hIE ha haN hA1 high packet.andE₂.andE₂.andE₂ sepk hm hFrob
+
+/-- Scalar case of `tower_inclusion_residue_square_unit` with `u·v ≡ 1 (mod p^k)`. -/
 theorem tower_inclusion_residue_square (p k F G N A D I E a S T T₀ u v S₂ s m e : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hk : Γ ⊢[PRAAx] le one k)
     (hF : Γ ⊢[PRAAx] le two F) (hFD : Γ ⊢[PRAAx] D * a ≐ F) (size : Γ ⊢[PRAAx] lt (succ F) N)
@@ -581,23 +662,10 @@ theorem tower_inclusion_residue_square (p k F G N A D I E a S T T₀ u v S₂ s 
     let wI := coeffPower p G rI T (basis p G one) (pw p m)
     Γ ⊢[PRAAx] inst2 (composeBody projectBody packedEvalBody) (packedEval q F R S W a e) xI ≐
       packedEval p G rI T wI a e := by
-  intro q U0 R u0 W rI xI wI
-  have h2p := hp.andE₁
-  have posp := le_trans Common.one_le_two h2p
-  have hd : Γ ⊢[PRAAx] dvd p q :=
-    dvd_congr_left (pw_one p) (pw_dvd_pw (Common.pos_of_one_le posp) hk)
-  have posq : Γ ⊢[PRAAx] le one q := pw_one_le posp k
-  have hq : Γ ⊢[PRAAx] le two q :=
-    le_trans (le_congr (.eqRefl two) (pw_one p).eqSymm h2p) (pw_le_pw_exp posp hk)
-  have leadq : Γ ⊢[PRAAx] rem (entry A a) q ≐ one :=
-    (congrAp2 remF hA1 (.eqRefl q)).eqTrans (Division.div_mod_of_lt (Common.pos_of_one_le posq) hq).andE₂
-  have data := tower_residue_parameter p q F G N A D I E a S T U0
-    h2p hq hd hF hFD size hG hGI hIE haN leadq high
-  have hom : Γ ⊢[PRAAx] coeffHom (composeBody projectBody packedEvalBody) q F R S p G rI T xI := data.andE₁
-  have rW := tower_root_residue_I p k F G N A D I E a S T T₀ u v S₂ s m
-    hp hk hF hFD size hG hGI hI hIE ha haN hA1 high huv sepk hm hFrob
-  exact (coeff_map_packed_eval _ q F R S p G rI T xI W a e posq posp hom).eqTrans
-    (packed_eval_point_congr p G rI T a e rW)
+  have packet := tower_packet_spec_scalar p k F N A D a S u v hp.andE₁ hk hF hFD size haN hA1 high huv
+  exact tower_inclusion_residue_square_unit p k F G N A D I E a S T T₀
+    (coeffScale (pw p k) F u (basis (pw p k) F zero)) (coeffScale (pw p k) F v (basis (pw p k) F zero))
+    S₂ s m e hp hk hF hFD size hG hGI hI hIE ha haN hA1 high packet.andE₂.andE₂.andE₂ sepk hm hFrob
 
 /-- Certificate version of `tower_inclusion_residue_square`: replaces separability in `k`
 by a Bézout certificate on number sequences modulo `p`. -/
@@ -654,6 +722,8 @@ theorem tower_inclusion_residue_square_certificate (p k F G N A D I E a S T T₀
 #print axioms tower_packet_spec_scalar
 #print axioms tower_packet_spec_of_residue_inv
 #print axioms tower_truncation_kernel_p
+#print axioms tower_root_residue_unit
+#print axioms tower_inclusion_residue_square_unit
 #print axioms tower_root_residue_I
 #print axioms tower_inclusion_residue_square
 #print axioms tower_inclusion_residue_square_certificate

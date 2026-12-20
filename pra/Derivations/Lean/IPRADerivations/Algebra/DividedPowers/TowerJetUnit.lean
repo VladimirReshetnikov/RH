@@ -1,6 +1,6 @@
 import IPRADerivations.Algebra.DividedPowers.TowerTableQuotient
 import IPRADerivations.Algebra.DividedPowers.OrdinaryUnitCriterion
-import IPRADerivations.Algebra.FiniteSeries.TowerUnitLiftUnit
+import IPRADerivations.Algebra.FiniteSeries.TowerUnitLift
 
 /-! # Units of the series ring over a ramified tower packet
 

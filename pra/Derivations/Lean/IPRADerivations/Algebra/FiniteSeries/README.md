@@ -1947,8 +1947,9 @@ evaluation transport (`coeff_hom_scalar_basis`, `packed_eval_reduce_vec`),
 packages the ramified tower packet conditions `1 ≤ F`, `R < q^F`, `X^D = pU₀`,
 and `U₀V = 1` (`tower_packet_spec`, `tower_packet_spec_scalar`,
 `tower_packet_spec_of_residue_inv`), and proves the commutative residue square at
-arbitrary truncation 1 ≤ I ≤ D (`tower_truncation_kernel_p`,
-`tower_root_residue_I`, `tower_inclusion_residue_square`,
+arbitrary truncation 1 ≤ I ≤ D for all units (`tower_truncation_kernel_p`,
+`tower_root_residue_unit`, `tower_inclusion_residue_square_unit`)
+and for scalar units (`tower_root_residue_I`, `tower_inclusion_residue_square`,
 `tower_inclusion_residue_square_certificate`), showing via `hensel_root_unique`
 in 𝒜̄ = (ℤ/p)[y]/(f₀(y)^I) that embedding e ∈ E at the Hensel root W and
 reducing modulo `(p, X^I)` equals evaluating e at `y^{p^m}` when `ȳ^{p^m} = ȳ`
@@ -1976,7 +1977,7 @@ across `tower_source_lift` (`tower_weighted_source_lift`,
 
 [TowerRingIso](TowerRingIso.lean): coefficient-homomorphism transport of `towerMul` (`jet_map_tower_mul`), ring isomorphism `E[X]/(X^D − p u_E) ≅ 𝒜'` on `towerEEval` and `towerEDigits` (`tower_e_eval_act`, `tower_e_eval_mul`, `tower_e_digits_add`, `tower_e_digits_scale`, `tower_e_digits_act`, `tower_e_digits_mul`), and explicit `X`-carry shift rules (`towerShiftX`, `tower_e_eval_shift_X`, `tower_e_digits_mul_X`, `tower_e_digits_mul_X_general`).
 
-[TowerModuleBasis](TowerModuleBasis.lean): general-unit commutative residue square at arbitrary truncation `1 ≤ I ≤ D` (`tower_root_residue_unit`, `tower_inclusion_residue_square_unit`), truncation residue compatibility (`tower_e_digits_residue`, `tower_base_residue_hom`, `tower_e_digits_residue_mul`), and the general-`k` `E`-module base retraction (`towerBaseRetract`, `tower_base_retraction`).
+[TowerModuleBasis](TowerModuleBasis.lean) proves truncation residue compatibility (`tower_e_digits_residue`, `tower_base_residue_hom`, `tower_e_digits_residue_mul`) and the general-`k` `E`-module base retraction (`towerBaseRetract`, `tower_base_retraction`).
 
 [TowerMatrixBridge](TowerMatrixBridge.lean): binary-program matrix mapping (`mappedRow`, `mappedMatrix`, `mapped_row_at`, `mapped_matrix_at`, `mapped_matrix_scale_eq`), general `coeffHom` transport of weighted linear-form sums into `gapFamily` (`homFormInput`, `homFormInputs`, `hom_form_sum`), residue-field-to-`𝒜̄` separation and general-unit `E`-matrix residue compatibility (`tower_residue_separated_powers`, `tower_residue_separated_powers_sub`, `tower_residue_coeff_from_E_unit`, `tower_embedded_matrix_residue_unit`), and tower cleared-scalar bridges (`tower_block_coefficient_target`, `tower_scaled_entry_target`, `tower_cleared_scalar_from_E`, `tower_cleared_scalar_retract`).
 
