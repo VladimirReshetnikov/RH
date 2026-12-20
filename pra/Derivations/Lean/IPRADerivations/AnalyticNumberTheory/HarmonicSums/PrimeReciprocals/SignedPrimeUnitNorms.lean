@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Powers.RationalEqualPowers
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalChainUnit
 import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.SignedPrimeLiftComparison
 
@@ -31,7 +32,7 @@ open RationalPrimeValuation (value integralFactors signedPower)
 open RationalPrimeValuationOrder (value_one not_dvd_one_of_prime)
 open RationalScalarDeterminantGaussianEmbedding renaming product → scalarProduct
 open RationalScalarPowerGaussianEmbedding (power power_zero subst_power)
-open private scalar_one_power from IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramColumnHadamard
+open RationalDividedPowers (scalar_one_power)
 
 variable {Γ : List (Fm PTm 1)} {Δ : List (Fm PTm 2)} {X Y : Fiber}
 

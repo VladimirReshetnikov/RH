@@ -1,6 +1,5 @@
+import IPRADerivations.Analysis.RationalArithmetic.Powers.RationalEqualPowers
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalChainSquares
-import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramColumnHadamard
-import IPRADerivations.Analysis.RationalArithmetic.Powers.RationalDividedPowers
 
 /-! # Chain scalars with unit square factors
 
@@ -59,7 +58,7 @@ end RationalLiftChainExchange
 
 namespace RationalChainVolume
 
-open private scalar_one_power from IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramColumnHadamard
+open RationalDividedPowers (scalar_one_power)
 open RationalLiftChainExchange (triProd_ones)
 
 theorem scalar_one (m x : PTm n) : Γ ⊢[PRAAx] scalar scalarOne scalarOne m x ≐ scalarOne := by

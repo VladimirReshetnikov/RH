@@ -1,5 +1,5 @@
+import IPRADerivations.Analysis.RationalArithmetic.Powers.RationalEqualPowers
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianHadamardScalar
-import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramColumnHadamard
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.NaturalProducts
 import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.ProductValues
 
@@ -22,13 +22,11 @@ open RationalArgmin (rationalEq subst_rationalEq)
 open RationalArithmetic (multiply subst_multiply)
 open RationalDivision (divide multiply_divide_cancel rationalEq_of_eq rationalEq_refl
   rationalEq_recode multiply_rationalEq_congr)
-open RationalGaussianEmbedding (scalarOne)
 open RationalNaturalProducts (multiply_shuffle)
-open RationalNormalForm (normalize_well_formed)
 open RationalPrimeValuation (nonzero)
 open RationalScalarDeterminantGaussianEmbedding (product subst_product product_zero product_succ)
 open RationalScalarPowerGaussianEmbedding (power subst_power power_zero power_succ powerF)
-open private scalar_one_power times_one_left from IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramColumnHadamard
+open RationalDividedPowers (scalar_one_power)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {A B D : PTm 2} {q k N x : PTm n}
 
@@ -63,8 +61,7 @@ theorem product_factors (h : Γ ⊢[PRAAx] factors A B D q k N x) :
     Γ ⊢[PRAAx] product D N x ≐
       multiply (power (multiply (product A N x) (power q N)) k) (product B N x) := by
   ipra_induct_upto N using [subst_multiply,subst_power,subst_product]
-  · have unit : Γ ⊢[PRAAx] multiply (scalarOne : PTm n) scalarOne ≐ scalarOne :=
-      times_one_left _ (normalize_well_formed _ _ (le_refl one))
+  · have unit := RationalDividedPowers.one_squared (Γ := Γ) (n := n)
     have e := (multiply_congr (product_zero A x) (power_zero q)).eqTrans unit
     have u := (congrAp2 powerF (.eqRefl k) e).eqTrans (scalar_one_power k)
     exact (product_zero D x).eqTrans ((multiply_congr u (product_zero B x)).eqTrans unit).eqSymm

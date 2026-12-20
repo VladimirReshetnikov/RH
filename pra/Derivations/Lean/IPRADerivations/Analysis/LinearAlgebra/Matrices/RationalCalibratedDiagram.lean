@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Powers.RationalEqualPowers
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPulledForm
 
 /-! # A common step factor counted once in both kinds of volumes
@@ -27,7 +28,7 @@ open RationalPrimeValuation (nonzero nonzero_one)
 open RationalPrimeValuationOrder (nonzero_of_rationalEq)
 open RationalProductValues (regular)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
-open private scalar_one_power from IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramColumnHadamard
+open RationalDividedPowers (scalar_one_power)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {S A B : PTm 2} {C : PTm 3}
   {d H : PTm 1} {m x : PTm n}
