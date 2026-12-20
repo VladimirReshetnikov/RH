@@ -22602,6 +22602,7 @@ import IPRADerivations.Foundations.ModelCompleteness
 import IPRADerivations.Foundations.DerivationExistence
 import IPRADerivations.Foundations.ModelCriteria
 import IPRADerivations.Foundations.GeneratedModels.TermInduction
+import IPRADerivations.Foundations.GeneratedModels.Summands
 import IPRADerivations.Foundations.GeneratedModels.TermHull
 import IPRADerivations.Foundations.GeneratedModels.Restriction
 import IPRADerivations.Foundations.Henkin.Parameter
