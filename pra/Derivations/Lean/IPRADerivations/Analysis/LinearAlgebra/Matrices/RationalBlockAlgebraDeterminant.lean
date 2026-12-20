@@ -71,10 +71,11 @@ open RationalAlgebra
 open RationalArgmin (rationalEq subst_rationalEq rationalEq_congr)
 open RationalDivision
   (divide subtract subst_subtract rationalEq_of_eq rationalEq_refl rationalEq_symm
-    rationalEq_trans rationalEq_recode rationalEq_add_congr rationalEq_multiply_congr
+    rationalEq_trans rationalEq_add_congr rationalEq_multiply_congr
     rationalEq_negative_congr rationalEq_zero_of_zabs_eq_zero
     add_zero_left add_zero_right subtract_self
-    multiply_zero_left multiply_zero_right multiply_one_left multiply_one_right)
+    rationalEq_multiply_zero_left rationalEq_multiply_zero_right rationalEq_multiply_one_left
+    rationalEq_multiply_one_right)
 open RationalSupMetric (numeratorOf subst_numeratorOf)
 open RationalLocalExceptional
   (matMul_add_right matMul_add_left matNeg_eq_scaleMat matMul_neg_left matMul_neg_right)
@@ -192,26 +193,6 @@ private theorem subst_succ_eq_shift (t : PTm n) :
 
 private theorem zero_ne_one : Γ ⊢[PRAAx] neg ((zero : PTm n) ≐ one) :=
   .impI (lt_irrefl zero _ (le_congr (.eqRefl one) Prf.hyp0.eqSymm (le_refl one)))
-
-private theorem ratEq_mul_one_left (x : PTm n) :
-    Γ ⊢[PRAAx] rationalEq (multiply scalarOne x) x :=
-  rationalEq_trans (rationalEq_of_eq (multiply_one_left x)) (rationalEq_recode x)
-
-private theorem ratEq_mul_one_right (x : PTm n) :
-    Γ ⊢[PRAAx] rationalEq (multiply x scalarOne) x :=
-  rationalEq_trans (rationalEq_of_eq (multiply_one_right x)) (rationalEq_recode x)
-
-private theorem ratEq_mul_zero_left (x : PTm n) {y : PTm n}
-    (hy : Γ ⊢[PRAAx] rationalEq y scalarZero) :
-    Γ ⊢[PRAAx] rationalEq (multiply y x) scalarZero :=
-  rationalEq_trans (rationalEq_multiply_congr hy (rationalEq_refl x))
-    (rationalEq_of_eq (multiply_zero_left x))
-
-private theorem ratEq_mul_zero_right (x : PTm n) {y : PTm n}
-    (hy : Γ ⊢[PRAAx] rationalEq y scalarZero) :
-    Γ ⊢[PRAAx] rationalEq (multiply x y) scalarZero :=
-  rationalEq_trans (rationalEq_multiply_congr (rationalEq_refl x) hy)
-    (rationalEq_of_eq (multiply_zero_right x))
 
 private theorem rationalEq_multiply_assoc (a b c : PTm n) :
     Γ ⊢[PRAAx] rationalEq (multiply (multiply a b) c) (multiply a (multiply b c)) :=
@@ -1856,7 +1837,7 @@ private theorem blockElimState_inv (E uAlg A v h : PTm n)
         determinant_congr hMat0 (congrMul hm0 (.eqRefl h))
       have h3 := rationalEq_symm (rationalEq_trans
         (rationalEq_multiply_congr hDetAcc (rationalEq_of_eq hDetMat))
-        (ratEq_mul_one_left (determinant A (v * h))))
+        (rationalEq_multiply_one_left (determinant A (v * h))))
       exact .andI h1 (.andI h2 h3)
     simpa only [invS, formula_blockElimInvSyntax, blockElimInvFormula, Fm.subst_and,
       subst_inRegAlg, subst_isBlockAlgMat, RationalArgmin.subst_rationalEq, subst_determinant,
@@ -1950,7 +1931,8 @@ private theorem blockElimState_inv (E uAlg A v h : PTm n)
               determinant_blockSwapMat_eq rem h₁ zero p hp0.eqSymm
             have hCurSw : Δ₁₀ ⊢[PRAAx] rationalEq (determinant curA (rem * h₁)) (determinant swapped (rem * h₁)) :=
               rationalEq_symm (rationalEq_trans (determinant_matMul (blockSwapMat rem h₁ zero p) curA (rem * h₁))
-                (rationalEq_trans (rationalEq_multiply_congr hSwap1 (rationalEq_refl _)) (ratEq_mul_one_left _)))
+                (rationalEq_trans (rationalEq_multiply_congr hSwap1 (rationalEq_refl _))
+                  (rationalEq_multiply_one_left _)))
             exact rationalEq_trans hCurSw (rationalEq_trans hSwDet.wk
               (rationalEq_multiply_congr (rationalEq_of_eq (determinant_congr hSP.eqSymm (.eqRefl h₁)))
                 (rationalEq_refl _)))
@@ -2056,14 +2038,14 @@ private theorem blockElimState_inv (E uAlg A v h : PTm n)
             (rationalEq_of_eq (determinant_congr (.eqRefl curA) (congrMul hrem.wk (.eqRefl h₁))))
             (determinant_zero_first_block_col_succ curA rem' h₁ hh₁.wk hColZ)
         have hDetLZ : Δ₂ ⊢[PRAAx] rationalEq (determinant A₁ (v₁ * h₁)) scalarZero :=
-          rationalEq_trans ihDet.wk (ratEq_mul_zero_right _ hCurAZ)
+          rationalEq_trans ihDet.wk (rationalEq_multiply_zero_right hCurAZ)
         have hDetAccZ : Δ₂ ⊢[PRAAx] rationalEq (determinant (blockElimAcc A₁ v₁ h₁ (succ k)) h₁) scalarZero :=
           rationalEq_trans (rationalEq_of_eq (determinant_congr hNextAccEq (.eqRefl h₁)))
             (determinant_zeroMat h₁ hh₁.wk)
         have hDetRZ : Δ₂ ⊢[PRAAx] rationalEq
             (multiply (determinant (blockElimAcc A₁ v₁ h₁ (succ k)) h₁)
               (determinant (blockElimMat A₁ v₁ h₁ (succ k)) (rem' * h₁))) scalarZero :=
-          ratEq_mul_zero_left _ hDetAccZ
+          rationalEq_multiply_zero_left hDetAccZ
         exact .andI hAccAlg (.andI hMatAlg (rationalEq_trans hDetLZ (rationalEq_symm hDetRZ)))
     simpa only [Δ, invS, formula_blockElimInvSyntax, blockElimInvFormula, E₁, uAlg₁, A₁, v₁, h₁, k,
       Fm.subst_and, subst_inRegAlg, subst_isBlockAlgMat, RationalArgmin.subst_rationalEq,
@@ -2099,7 +2081,7 @@ theorem determinant_eq_blockAlgDet (E uAlg A v h : PTm n)
       (determinant_zero (blockElimMat A v h v))
   exact rationalEq_trans hInv
     (rationalEq_trans (rationalEq_multiply_congr (rationalEq_refl _) hDetZ)
-      (ratEq_mul_one_right (determinant (blockAlgDet A v h) h)))
+      (rationalEq_multiply_one_right (determinant (blockAlgDet A v h) h)))
 
 /-- **Master norm-determinant theorem**: for a `(v * h) × (v * h)` block-algebra matrix `A` over a
 finite-dimensional commutative rational field `isRatField E uAlg h` (`1 ≤ h`),
@@ -2269,7 +2251,7 @@ theorem determinant_starAdjoint (T B v h : PTm n)
         (multiply_associative _ _ _)))
   exact rationalEq_trans hDetStar (rationalEq_trans hRearr
     (rationalEq_trans (rationalEq_multiply_congr (rationalEq_refl _) hDetCancel)
-      (ratEq_mul_one_right (determinant B (v * h)))))
+      (rationalEq_multiply_one_right (determinant B (v * h)))))
 
 theorem algNorm_blockAlgDet_starAdjoint (E uAlg C T B v h : PTm n)
     (hF : Γ ⊢[PRAAx] isRatField E uAlg h)

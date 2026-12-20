@@ -39,11 +39,13 @@ open RationalArgmin (rationalEq)
 open RationalArithmetic (add multiply negative recode subst_add subst_multiply subst_negative)
 open RationalDeterminantPrimeIntegral (integral subst_integral integral_add integral_multiply
   integral_negative)
-open RationalDivision (divide divide_congr subst_divide subtract subtract_self add_zero_left
-  add_zero_right multiply_zero_left multiply_zero_right multiply_one_left multiply_one_right
+open RationalDivision (divide divide_congr subst_divide subtract subtract_self
+  multiply_one_left multiply_one_right
   multiply_divide_cancel rationalEq_of_eq rationalEq_refl rationalEq_symm rationalEq_trans
   rationalEq_recode add_rationalEq_congr multiply_rationalEq_congr negative_rationalEq_congr
-  rationalEq_zero_of_zabs_eq_zero)
+  rationalEq_zero_of_zabs_eq_zero
+  rationalEq_add_zero_right rationalEq_add_zero_zero rationalEq_multiply_zero_left
+  rationalEq_multiply_zero_right)
 open RationalGaussianEmbedding (scalarZero scalarOne embed embed_canonical embed_zero embed_one
   embed_add embed_multiply embed_congr embed_eq_iff subst_scalarZero subst_scalarOne)
 open RationalMatrixAlgebra (isEq isLt condVal isEq_of_eq isEq_of_ne isEq_self isEq_congr
@@ -103,50 +105,10 @@ private theorem atLeast_congr_rationalEq {p x y : PTm n} {k : ZT n}
   have cv := congr_value p x y hp.wk hny hxy.wk
   exact zle_congr (ZT.derive rfl) cv.andE₂.eqSymm (.impE hy.wk hny)
 
-private theorem add_rationalEq_zero_left {a b : PTm n}
-    (ha : Γ ⊢[PRAAx] rationalEq a scalarZero) : Γ ⊢[PRAAx] rationalEq (add a b) b := by
-  have h1 : Γ ⊢[PRAAx] add a b ≐ add scalarZero b := add_rationalEq_congr ha (rationalEq_refl b)
-  have h2 : Γ ⊢[PRAAx] add scalarZero b ≐ recode b := add_zero_left (Γ := Γ) b
-  exact rationalEq_trans (rationalEq_of_eq (h1.eqTrans h2)) (rationalEq_recode b)
-
 private theorem add_rationalEq_zero_right {a b : PTm n}
-    (hb : Γ ⊢[PRAAx] rationalEq b scalarZero) : Γ ⊢[PRAAx] rationalEq (add a b) a := by
-  have h1 : Γ ⊢[PRAAx] add a b ≐ add a scalarZero := add_rationalEq_congr (rationalEq_refl a) hb
-  have h2 : Γ ⊢[PRAAx] add a scalarZero ≐ recode a := add_zero_right (Γ := Γ) a
-  exact rationalEq_trans (rationalEq_of_eq (h1.eqTrans h2)) (rationalEq_recode a)
-
-private theorem rationalEq_add_zero_zero {a b : PTm n}
-    (ha : Γ ⊢[PRAAx] rationalEq a scalarZero) (hb : Γ ⊢[PRAAx] rationalEq b scalarZero) :
-    Γ ⊢[PRAAx] rationalEq (add a b) scalarZero :=
-  rationalEq_trans (add_rationalEq_zero_left ha) hb
-
-private theorem rationalEq_mul_zero_left {a b : PTm n}
-    (ha : Γ ⊢[PRAAx] rationalEq a scalarZero) : Γ ⊢[PRAAx] rationalEq (multiply a b) scalarZero := by
-  have h1 : Γ ⊢[PRAAx] multiply a b ≐ multiply scalarZero b :=
-    multiply_rationalEq_congr ha (rationalEq_refl b)
-  have h2 : Γ ⊢[PRAAx] multiply scalarZero b ≐ scalarZero := multiply_zero_left (Γ := Γ) b
-  exact rationalEq_of_eq (h1.eqTrans h2)
-
-private theorem rationalEq_mul_zero_right {a b : PTm n}
-    (hb : Γ ⊢[PRAAx] rationalEq b scalarZero) : Γ ⊢[PRAAx] rationalEq (multiply a b) scalarZero := by
-  have h1 : Γ ⊢[PRAAx] multiply a b ≐ multiply a scalarZero :=
-    multiply_rationalEq_congr (rationalEq_refl a) hb
-  have h2 : Γ ⊢[PRAAx] multiply a scalarZero ≐ scalarZero := multiply_zero_right (Γ := Γ) a
-  exact rationalEq_of_eq (h1.eqTrans h2)
-
-private theorem rationalEq_mul_one_left {a b : PTm n}
-    (ha : Γ ⊢[PRAAx] rationalEq a scalarOne) : Γ ⊢[PRAAx] rationalEq (multiply a b) b := by
-  have h1 : Γ ⊢[PRAAx] multiply a b ≐ multiply scalarOne b :=
-    multiply_rationalEq_congr ha (rationalEq_refl b)
-  have h2 : Γ ⊢[PRAAx] multiply scalarOne b ≐ recode b := multiply_one_left (Γ := Γ) b
-  exact rationalEq_trans (rationalEq_of_eq (h1.eqTrans h2)) (rationalEq_recode b)
-
-private theorem rationalEq_mul_one_right {a b : PTm n}
-    (hb : Γ ⊢[PRAAx] rationalEq b scalarOne) : Γ ⊢[PRAAx] rationalEq (multiply a b) a := by
-  have h1 : Γ ⊢[PRAAx] multiply a b ≐ multiply a scalarOne :=
-    multiply_rationalEq_congr (rationalEq_refl a) hb
-  have h2 : Γ ⊢[PRAAx] multiply a scalarOne ≐ recode a := multiply_one_right (Γ := Γ) a
-  exact rationalEq_trans (rationalEq_of_eq (h1.eqTrans h2)) (rationalEq_recode a)
+    (hb : Γ ⊢[PRAAx] rationalEq b scalarZero) : Γ ⊢[PRAAx] rationalEq (add a b) a :=
+  rationalEq_trans (rationalEq_of_eq (add_rationalEq_congr (rationalEq_refl a) hb))
+    (rationalEq_add_zero_right a)
 
 private theorem rationalEq_neg_recode (a : PTm n) :
     Γ ⊢[PRAAx] negative (recode a) ≐ negative a :=
@@ -482,7 +444,7 @@ private theorem matMul_colPivotElim_cancel (M k u w : PTm n)
           .impI (.impE (Prf.hyp0 : (neg (var 0 ≐ k₂) :: lt k₂ (var 1) :: Δ) ⊢[PRAAx] _).wk
             Prf.hyp0.eqSymm)
         have hW_kj := colPivotElimMat_miss M₂ k₂ w₂ k₂ (var 0) hkM' hj.wk.wk hne_kj (.orI₁ (le_refl k₂))
-        have hmul0 := rationalEq_mul_zero_right (a := entry u₂ (var 1)) (rationalEq_of_eq hW_kj)
+        have hmul0 := rationalEq_multiply_zero_right (a := entry u₂ (var 1)) (rationalEq_of_eq hW_kj)
         have hadd := add_rationalEq_zero_right (a := cell (colPivotElimMat M₂ k₂ w₂) (var 1) (var 0)) hmul0
         refine .orE (eq_or_ne (var 1) (var 0)) ?_ ?_
         · let Δe := ((var 1 ≐ var 0) :: neg (var 0 ≐ k₂) :: lt k₂ (var 1) :: Δ)
@@ -853,7 +815,7 @@ private theorem matMul_rowPivotElim_cancel (N k u w : PTm n)
         exact rationalEq_trans hR.wk (rationalEq_trans hcomb (rationalEq_of_eq hid.eqSymm))
       · have hkN' : (neg (var 1 ≐ k₂) :: lt k₂ (var 0) :: Δ) ⊢[PRAAx] lt k₂ N₂ := hkN.wk
         have hU_ik := rowPivotElimMat_miss N₂ k₂ u₂ (var 1) k₂ hi.wk.wk hkN' Prf.hyp0 (.orI₁ Prf.hyp0)
-        have hmul0 := rationalEq_mul_zero_left (b := entry w₂ (var 0)) (rationalEq_of_eq hU_ik)
+        have hmul0 := rationalEq_multiply_zero_left (b := entry w₂ (var 0)) (rationalEq_of_eq hU_ik)
         have hadd := add_rationalEq_zero_right (a := cell (rowPivotElimMat N₂ k₂ u₂) (var 1) (var 0)) hmul0
         refine .orE (eq_or_ne (var 1) (var 0)) ?_ ?_
         · let Δe := ((var 1 ≐ var 0) :: neg (var 1 ≐ k₂) :: lt k₂ (var 0) :: Δ)
@@ -1620,7 +1582,7 @@ private theorem smithAfterCol_zero_at (p M N k S i j : PTm n)
       (.orI₂ hjlt) hne.wk
     have hBkj0 := smithAfterSwap_pref_zero p M N k S k j hPref.wk h1.wk hkM.wk hj.wk
       (.orI₂ hjlt) hne_kj
-    exact rationalEq_trans hCeq (rationalEq_add_zero_zero hBij0 (rationalEq_mul_zero_right hBkj0))
+    exact rationalEq_trans hCeq (rationalEq_add_zero_zero hBij0 (rationalEq_multiply_zero_right hBkj0))
   · let Δ2 := le i k :: Γ
     have hCeq : Δ2 ⊢[PRAAx] _ := matMul_colPivotElim_left_miss (smithAfterSwap p M N k S) M N k
       (smithColElimV p M N k S) i j hi.wk hj.wk Prf.hyp0
@@ -1704,7 +1666,7 @@ private theorem smithNextS_pref_zero (p M N k S i j : PTm n)
       have hC_ik0 : Δ1 ⊢[PRAAx] rationalEq (cell C i k) scalarZero :=
         smithAfterCol_zero_at p M N k S i k hPref.wk.wk h1.wk.wk hi.wk.wk hkN.wk.wk
           (.orI₁ hik1) hne_ik
-      exact rationalEq_trans hSeq.wk (rationalEq_add_zero_zero hC_ij0 (rationalEq_mul_zero_left hC_ik0))
+      exact rationalEq_trans hSeq.wk (rationalEq_add_zero_zero hC_ij0 (rationalEq_multiply_zero_left hC_ik0))
     · have hik_succ : (le k i :: lt k j :: Γ) ⊢[PRAAx] lt i (succ k) := by
         refine .orE hpf.wk.wk Prf.hyp0 ?_
         exact .botE _ (lt_irrefl k Fm.bot (lt_of_lt_of_le Prf.hyp1.wk (Order.le_of_lt_succ Prf.hyp0)))
@@ -1821,7 +1783,7 @@ private theorem smithAfterCol_div_lt (p M N k S t a b : PTm n)
     refine .andI (atLeast_congr_rationalEq hp.wk hCeq hadd_bd) (.impI ?_)
     have hz1 := Prf.impE hd_ab.andE₂.wk Prf.hyp0
     have hz2 := Prf.impE hd_kb.andE₂.wk Prf.hyp0
-    exact rationalEq_trans hCeq.wk (rationalEq_add_zero_zero hz1 (rationalEq_mul_zero_right hz2))
+    exact rationalEq_trans hCeq.wk (rationalEq_add_zero_zero hz1 (rationalEq_multiply_zero_right hz2))
   · let Δ2 := le a k :: Γ
     have hCeq : Δ2 ⊢[PRAAx] _ := matMul_colPivotElim_left_miss B M N k (smithColElimV p M N k S) a b
       haM.wk hbN.wk Prf.hyp0
@@ -1882,7 +1844,7 @@ private theorem smithNextS_div_lt (p M N k S t i j : PTm n)
       let Δ0 := rationalEq (cell S t t) scalarZero :: Δ
       have hz1 : Δ0 ⊢[PRAAx] _ := Prf.impE (hd_Cij.andE₂.wk.wk : Δ0 ⊢[PRAAx] _) Prf.hyp0
       have hz2 : Δ0 ⊢[PRAAx] _ := Prf.impE (hd_Cik.andE₂.wk.wk : Δ0 ⊢[PRAAx] _) Prf.hyp0
-      exact rationalEq_trans hSeq.wk (rationalEq_add_zero_zero hz1 (rationalEq_mul_zero_left hz2))
+      exact rationalEq_trans hSeq.wk (rationalEq_add_zero_zero hz1 (rationalEq_multiply_zero_left hz2))
     · let Δ2 := le j k :: Γ
       have hSeq : Δ2 ⊢[PRAAx] _ := matMul_rowPivotElim_right_miss C M N k w i j hi.wk hj.wk Prf.hyp0
       exact .andI (atLeast_congr_rationalEq (hp.wk : Δ2 ⊢[PRAAx] _) hSeq hd_Cij.andE₁.wk)
@@ -1953,7 +1915,7 @@ private theorem smithNextS_div_eq (p M N k S t i j : PTm n)
           (h1.wk.wk : Δgt ⊢[PRAAx] _) hi.wk.wk hkN.wk.wk hki'.wk (.eqRefl k)
         have hSeq : Δgt ⊢[PRAAx] _ := matMul_rowPivotElim_right_hit C M N k w i j
           (hkN.wk.wk : Δgt ⊢[PRAAx] _) hi.wk.wk hj.wk.wk hkj'
-        have hSC := rationalEq_trans hSeq (add_rationalEq_zero_right (rationalEq_mul_zero_left hC_ik0))
+        have hSC := rationalEq_trans hSeq (add_rationalEq_zero_right (rationalEq_multiply_zero_left hC_ik0))
         have hCeq : Δgt ⊢[PRAAx] _ := matMul_colPivotElim_left_hit B M N k v i j
           (hkM.wk.wk : Δgt ⊢[PRAAx] _) hi.wk.wk hj.wk.wk hki'.wk
         have hb_ij : Δgt ⊢[PRAAx] _ := smithAfterSwap_tail_min p M N k S i j

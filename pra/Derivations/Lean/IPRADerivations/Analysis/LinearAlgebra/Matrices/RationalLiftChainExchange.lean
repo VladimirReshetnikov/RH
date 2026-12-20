@@ -57,7 +57,6 @@ open LeanProofs.IPRA (one two inst2 subst_inst2 congrInst2 shiftBody inst2_shift
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (prime_two)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
 open LeanProofs.IPRA.Foundations.BoundedInductTactic (binduct_of_eq binduct_upto_of_eq)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
@@ -67,17 +66,16 @@ open RationalArithmetic (multiply subst_multiply)
 open RationalAlgebra (multiply_commutative multiply_associative)
 open RationalArgmin (rationalEq subst_rationalEq)
 open RationalDivision (rationalEq_of_eq rationalEq_refl rationalEq_symm rationalEq_trans
-  rationalEq_recode rationalEq_multiply_congr multiply_zero_left multiply_zero_right
-  multiply_one_left multiply_one_right)
-open RationalGaussianEmbedding (scalarZero scalarOne subst_scalarZero subst_scalarOne)
-open RationalIntegerNormalization (normalize_preserves_value)
-open RationalSupMetric (numeratorOf denominatorOf)
+  rationalEq_multiply_congr multiply_zero_left
+  rationalEq_multiply_one_left rationalEq_multiply_one_right)
+open RationalGaussianEmbedding (scalarOne subst_scalarZero subst_scalarOne)
+open RationalSupMetric (denominatorOf)
 open RationalDeterminantGramMatrix (determinant_transpose)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
 open RationalScalarPowerGaussianEmbedding (power subst_power power_zero power_succ)
 open RationalPrimeValuation
-  (nonzero subst_nonzero value subst_value value_of_representation value_multiply congr_value value_power)
-open RationalPrimeValuationOrder (nonzero_of_rationalEq not_nonzero_of_rationalEq_zero)
+  (nonzero subst_nonzero value value_multiply congr_value value_power)
+open RationalPrimeValuationOrder (nonzero_of_rationalEq)
 open RationalSymmetricFactorization (symmetric subst_symmetric rationalEqSyntax)
 open RationalLocalInversion
   (scaleMat subst_scaleMat scaleMat_congr_matEq scaleMat_mul_left scaleMat_mul_right
@@ -168,63 +166,17 @@ private theorem rationalEq_multiply_assoc (a b c : PTm n) :
     Γ ⊢[PRAAx] rationalEq (multiply (multiply a b) c) (multiply a (multiply b c)) :=
   rationalEq_of_eq (multiply_associative a b c)
 
-private theorem rationalEq_multiply_one_left (a : PTm n) :
-    Γ ⊢[PRAAx] rationalEq (multiply scalarOne a) a :=
-  rationalEq_trans (rationalEq_of_eq (multiply_one_left a)) (rationalEq_recode a)
-
-private theorem rationalEq_multiply_one_right (a : PTm n) :
-    Γ ⊢[PRAAx] rationalEq (multiply a scalarOne) a :=
-  rationalEq_trans (rationalEq_of_eq (multiply_one_right a)) (rationalEq_recode a)
-
-private theorem zero_or_nonzero (a : PTm n) :
-    Γ ⊢[PRAAx] rationalEq a scalarZero ⋎ nonzero a :=
-  .orE (zero_or_succ (zabs (numeratorOf a)))
-    (.orI₁ (RationalDivision.rationalEq_zero_of_zabs_eq_zero Prf.hyp0))
-    (.orI₂ (Order.zero_lt_of_eq_succ Prf.hyp0))
-
 theorem nonzero_right_of_multiply {a b : PTm n} (hab : Γ ⊢[PRAAx] nonzero (multiply a b)) :
-    Γ ⊢[PRAAx] nonzero b := by
-  refine .orE (zero_or_nonzero b) ?_ Prf.hyp0
-  have hz : (rationalEq b scalarZero :: Γ) ⊢[PRAAx] rationalEq (multiply a b) scalarZero :=
-    rationalEq_trans
-      (rationalEq_multiply_congr (rationalEq_refl a) Prf.hyp0)
-      (rationalEq_of_eq (multiply_zero_right a))
-  exact not_nonzero_of_rationalEq_zero hz hab.wk
+    Γ ⊢[PRAAx] nonzero b :=
+  ((RationalLocalSmith.nonzero_multiply_iff a b).iffMp hab).andE₂
 
 theorem nonzero_left_of_multiply {a b : PTm n} (hab : Γ ⊢[PRAAx] nonzero (multiply a b)) :
     Γ ⊢[PRAAx] nonzero a :=
-  nonzero_right_of_multiply (nonzero_of_rationalEq hab (rationalEq_multiply_comm b a))
-
-private theorem scalarOne_value (p : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
-    Γ ⊢[PRAAx] nonzero (scalarOne : PTm n) ⋏ ZT.eq (value p (scalarOne : PTm n)) (ZT.ofNat zero) := by
-  have h := value_of_representation p (scalarOne : PTm n) one (ZT.ofNat one) hp
-    (le_congr (.eqRefl _) (Foundations.GapDecision.zabs_ofNat one).eqSymm (le_refl one))
-    (le_refl one) (normalize_preserves_value _ _ (le_refl one))
-  have v := (AnalyticNumberTheory.ValuationMul.val_congr p (Foundations.GapDecision.zabs_ofNat one)).eqTrans
-    (AnalyticNumberTheory.ValuationMul.val_one hp.andE₁)
-  have e : Γ ⊢[PRAAx] ZT.eq
-      (⟨AnalyticNumberTheory.Valuation.val p (zabs (ZT.ofNat one)),
-        AnalyticNumberTheory.Valuation.val p one⟩ : ZT n) (ZT.ofNat zero) :=
-    (congrAdd v (.eqRefl zero)).eqTrans
-      (congrAdd (.eqRefl zero) (AnalyticNumberTheory.ValuationMul.val_one hp.andE₁).eqSymm)
-  exact .andI h.andE₁ (ZT.derive ((ZT.toZ_eq h.andE₂).trans (ZT.toZ_eq e)))
-
-private theorem value_of_code_eq {p x y : PTm n} (h : Γ ⊢[PRAAx] x ≐ y) :
-    Γ ⊢[PRAAx] ZT.eq (value p x) (value p y) := by
-  have v := Prf.eqSubst (Γ := Γ) (Ax := PRAAx)
-    (ZT.eq (value (var 0) (var 1)) (value (var 0) (var 2)) : Fm PTm 3)
-    ![p, x, x] ![p, x, y] (fun i => by fin_cases i <;> first | exact h | exact .eqRefl _)
-    (by simpa only [ZT.subst_eq, subst_value, Syn.subst_var, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons] using
-      (ZT.derive (Γ := Γ) (rfl : ZT.toZ Γ (value p x) = ZT.toZ Γ (value p x))))
-  simpa only [ZT.subst_eq, subst_value, Syn.subst_var, Matrix.cons_val_zero,
-    Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons] using v
+  ((RationalLocalSmith.nonzero_multiply_iff a b).iffMp hab).andE₁
 
 private theorem nonzero_of_code_eq {x y : PTm n} (h : Γ ⊢[PRAAx] x ≐ y)
-    (hy : Γ ⊢[PRAAx] nonzero y) : Γ ⊢[PRAAx] nonzero x := by
-  simpa only [subst_nonzero, Syn.subst_var, Matrix.cons_val_zero] using
-    Prf.eqSubst (nonzero (var 0) : Fm PTm 1) ![y] ![x] (fun i => by fin_cases i; exact h.eqSymm)
-      (by simpa only [subst_nonzero, Syn.subst_var, Matrix.cons_val_zero] using hy)
+    (hy : Γ ⊢[PRAAx] nonzero y) : Γ ⊢[PRAAx] nonzero x :=
+  nonzero_of_rationalEq hy (rationalEq_of_eq h)
 
 /-! ### Bounded Syntax and Induction Helpers for `matEq` -/
 

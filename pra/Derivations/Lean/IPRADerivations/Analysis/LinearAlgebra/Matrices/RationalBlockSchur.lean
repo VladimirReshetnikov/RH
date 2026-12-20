@@ -64,8 +64,10 @@ open RationalDivision
   (divide subtract subst_subtract rationalEq_of_eq rationalEq_refl rationalEq_symm
     rationalEq_trans rationalEq_recode recode_eq_of_rationalEq
     rationalEq_add_congr rationalEq_multiply_congr rationalEq_negative_congr
-    add_zero_left add_zero_right subtract_self
-    multiply_zero_left multiply_zero_right multiply_one_left multiply_one_right)
+    subtract_self
+    multiply_zero_left multiply_zero_right
+    rationalEq_add_zero_left rationalEq_add_zero_right rationalEq_multiply_zero_left
+    rationalEq_multiply_zero_right rationalEq_multiply_one_left rationalEq_multiply_one_right)
 open RationalLocalExceptional (matNeg_eq_scaleMat matMul_neg_left matMul_neg_right)
 open RationalLocalInversion
   (scaleMat subst_scaleMat scaleMat_at scaleMat_congr_matEq scaleMat_mul_left scaleMat_mul_right
@@ -155,38 +157,10 @@ private theorem up_inst_var_one {k : ℕ} (t : PTm k) :
   have h1 : (1 : Fin (k + 2)) = Fin.succ 0 := Fin.ext (by simp [Nat.mod_eq_of_lt])
   rw [h1, Syn.up_succ, Syn.inst_zero]
 
-private theorem ratEq_mul_one_left (x : PTm n) :
-    Γ ⊢[PRAAx] rationalEq (multiply scalarOne x) x :=
-  rationalEq_trans (rationalEq_of_eq (multiply_one_left x)) (rationalEq_recode x)
-
-private theorem ratEq_mul_one_right (x : PTm n) :
-    Γ ⊢[PRAAx] rationalEq (multiply x scalarOne) x :=
-  rationalEq_trans (rationalEq_of_eq (multiply_one_right x)) (rationalEq_recode x)
-
-private theorem ratEq_mul_zero_left {x : PTm n} (y : PTm n)
-    (hx : Γ ⊢[PRAAx] rationalEq x scalarZero) :
-    Γ ⊢[PRAAx] rationalEq (multiply x y) scalarZero :=
-  rationalEq_trans (rationalEq_multiply_congr hx (rationalEq_refl y))
-    (rationalEq_of_eq (multiply_zero_left y))
-
-private theorem ratEq_mul_zero_right (x : PTm n) {y : PTm n}
-    (hy : Γ ⊢[PRAAx] rationalEq y scalarZero) :
-    Γ ⊢[PRAAx] rationalEq (multiply x y) scalarZero :=
-  rationalEq_trans (rationalEq_multiply_congr (rationalEq_refl x) hy)
-    (rationalEq_of_eq (multiply_zero_right x))
-
-private theorem ratEq_add_zero_left (x : PTm n) :
-    Γ ⊢[PRAAx] rationalEq (add scalarZero x) x :=
-  rationalEq_trans (rationalEq_of_eq (add_zero_left x)) (rationalEq_recode x)
-
-private theorem ratEq_add_zero_right (x : PTm n) :
-    Γ ⊢[PRAAx] rationalEq (add x scalarZero) x :=
-  rationalEq_trans (rationalEq_of_eq (add_zero_right x)) (rationalEq_recode x)
-
 private theorem ratEq_neg_neg_one :
     Γ ⊢[PRAAx] rationalEq (multiply (negative (scalarOne : PTm n)) (negative scalarOne)) scalarOne :=
   rationalEq_trans (rationalEq_of_eq (multiply_negative (negative scalarOne) scalarOne))
-    (rationalEq_trans (rationalEq_negative_congr (ratEq_mul_one_right (negative scalarOne)))
+    (rationalEq_trans (rationalEq_negative_congr (rationalEq_multiply_one_right (negative scalarOne)))
       (rationalEq_trans (rationalEq_of_eq (negative_involution scalarOne)) (rationalEq_recode scalarOne)))
 
 private theorem power_congr_rat {a b : PTm n} (k : PTm n) (hab : Γ ⊢[PRAAx] rationalEq a b) :
@@ -212,7 +186,7 @@ private theorem ratEq_power_one (m : PTm n) :
         scalarOne (var 0)
       exact rationalEq_trans (rationalEq_of_eq hp)
         (rationalEq_trans (rationalEq_multiply_congr Prf.hyp0 (rationalEq_refl scalarOne))
-          (ratEq_mul_one_left scalarOne))
+          (rationalEq_multiply_one_left scalarOne))
   simpa only [subst_rationalEq, subst_power, subst_scalarOne, Syn.subst_var, Syn.inst_zero] using all.allE m
 
 private theorem ratEq_neg_add_cancel_triple :
@@ -220,20 +194,20 @@ private theorem ratEq_neg_add_cancel_triple :
       (add (scalarOne : PTm n) (add scalarOne (multiply (negative scalarOne) scalarOne)))
       scalarOne := by
   have hm : Γ ⊢[PRAAx] rationalEq (multiply (negative (scalarOne : PTm n)) scalarOne) (negative scalarOne) :=
-    ratEq_mul_one_right (negative scalarOne)
+    rationalEq_multiply_one_right (negative scalarOne)
   have ha : Γ ⊢[PRAAx] rationalEq (add (scalarOne : PTm n) (multiply (negative scalarOne) scalarOne)) scalarZero :=
     rationalEq_trans (rationalEq_add_congr (rationalEq_refl scalarOne) hm)
       (rationalEq_of_eq (subtract_self scalarOne))
-  exact rationalEq_trans (rationalEq_add_congr (rationalEq_refl scalarOne) ha) (ratEq_add_zero_right scalarOne)
+  exact rationalEq_trans (rationalEq_add_congr (rationalEq_refl scalarOne) ha) (rationalEq_add_zero_right scalarOne)
 
 private theorem ratEq_one_add_neg_one_left :
     Γ ⊢[PRAAx] rationalEq
       (add (scalarOne : PTm n) (add scalarZero (multiply (negative scalarOne) scalarOne)))
       scalarZero := by
   have hm : Γ ⊢[PRAAx] rationalEq (multiply (negative (scalarOne : PTm n)) scalarOne) (negative scalarOne) :=
-    ratEq_mul_one_right (negative scalarOne)
+    rationalEq_multiply_one_right (negative scalarOne)
   have ha : Γ ⊢[PRAAx] rationalEq (add scalarZero (multiply (negative (scalarOne : PTm n)) scalarOne)) (negative scalarOne) :=
-    rationalEq_trans (ratEq_add_zero_left _) hm
+    rationalEq_trans (rationalEq_add_zero_left _) hm
   exact rationalEq_trans (rationalEq_add_congr (rationalEq_refl scalarOne) ha)
     (rationalEq_of_eq (subtract_self scalarOne))
 
@@ -303,7 +277,7 @@ theorem determinant_zeroMat (m : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
     (diagProd_congr (.eqRefl _) hk_add.eqSymm).eqTrans (diagProd_succ (zeroMat m m) k)
   have hMulZ : Γ ⊢[PRAAx] rationalEq
       (multiply (diagProd (zeroMat m m) k) (cell (zeroMat m m) k k)) scalarZero :=
-    ratEq_mul_zero_right (diagProd (zeroMat m m) k) (rationalEq_of_eq (zeroMat_at m m k k hk_lt hk_lt))
+    rationalEq_multiply_zero_right (rationalEq_of_eq (zeroMat_at m m k k hk_lt hk_lt))
   exact rationalEq_trans hdp (rationalEq_trans (rationalEq_of_eq hProd) hMulZ)
 
 /-- When `r < s < m`, `rowElimMat m r s c` is unit upper triangular and has determinant `1`. -/
@@ -481,7 +455,7 @@ theorem determinant_signFlipMat (s m : PTm n) (hs : Γ ⊢[PRAAx] lt s m) :
             ih.wk.wk.andE₁.impE (le_of_lt Prf.hyp1)
           have hmul := rationalEq_multiply_congr hp (rationalEq_of_eq (hcellD.wk.wk.eqTrans hv))
           exact rationalEq_trans (rationalEq_of_eq hsucc.wk.wk)
-            (rationalEq_trans hmul (ratEq_mul_one_left scalarOne))
+            (rationalEq_trans hmul (rationalEq_multiply_one_left scalarOne))
         · have hle_sk : (lt s₁ (succ k) :: lt k s₁ :: Δ) ⊢[PRAAx] le s₁ k :=
             Order.le_of_lt_succ Prf.hyp0
           exact .botE _ (lt_irrefl k _ (lt_of_lt_of_le (Γ := (lt s₁ (succ k) :: lt k s₁ :: Δ))
@@ -496,7 +470,7 @@ theorem determinant_signFlipMat (s m : PTm n) (hs : Γ ⊢[PRAAx] lt s m) :
             ih.wk.wk.wk.andE₁.impE (le_congr (.eqRefl k) Prf.hyp1 (le_refl k))
           have hmul := rationalEq_multiply_congr hp (rationalEq_of_eq (hcellD.wk.wk.wk.eqTrans hv))
           exact rationalEq_trans (rationalEq_of_eq hsucc.wk.wk.wk)
-            (rationalEq_trans hmul (ratEq_mul_one_left (negative scalarOne)))
+            (rationalEq_trans hmul (rationalEq_multiply_one_left (negative scalarOne)))
       · let Δ₃ := lt s₁ k :: ((k ≐ s₁) ⋎ lt s₁ k) :: Δ
         refine .andI (.impI ?_) (.impI ?_)
         · exact .botE _ (lt_irrefl s₁ _ (lt_of_lt_of_le (Γ := (le (succ k) s₁ :: Δ₃))
@@ -509,7 +483,7 @@ theorem determinant_signFlipMat (s m : PTm n) (hs : Γ ⊢[PRAAx] lt s m) :
             ih.wk.wk.wk.andE₂.impE Prf.hyp1
           have hmul := rationalEq_multiply_congr hp (rationalEq_of_eq (hcellD.wk.wk.wk.eqTrans hv))
           exact rationalEq_trans (rationalEq_of_eq hsucc.wk.wk.wk)
-            (rationalEq_trans hmul (ratEq_mul_one_right (negative scalarOne)))
+            (rationalEq_trans hmul (rationalEq_multiply_one_right (negative scalarOne)))
   have hinst : Γ ⊢[PRAAx] le m m ⟶
       (le m s ⟶ rationalEq (diagProd D m) scalarOne) ⋏
       (lt s m ⟶ rationalEq (diagProd D m) (negative scalarOne)) := by
@@ -651,7 +625,7 @@ private theorem swapMat_factor_lt (m r s : PTm n)
       have hv₁ := signFlipVec_ne s₂ m₂ i hi.wk his₁
       have hcD := rationalEq_trans hD.wk (rationalEq_trans
         (rationalEq_multiply_congr (rationalEq_of_eq hv₁) (rationalEq_refl (cell P₃ i j)))
-        (ratEq_mul_one_left (cell P₃ i j)))
+        (rationalEq_multiply_one_left (cell P₃ i j)))
       have hp3 : Δ₁ ⊢[PRAAx] rationalEq (cell P₃ i j)
           (add (cell P₂ r₂ j) (multiply scalarOne (cell P₂ s₂ j))) :=
         matMul_rowElim_left_hit (Γ := Δ₁) P₂ m₂ m₂ r₂ s₂ scalarOne i j hr₂.wk hs₂.wk hne_rs.wk hi.wk hj.wk Prf.hyp0
@@ -661,7 +635,7 @@ private theorem swapMat_factor_lt (m r s : PTm n)
           (add (cell E₁₂ s₂ j) (multiply (negative scalarOne) (cell E₁₂ r₂ j))) :=
         matMul_rowElim_left_hit (Γ := Δ₁) E₁₂ m₂ m₂ s₂ r₂ (negative scalarOne) s₂ j hs₂.wk hr₂.wk hne_sr.wk hs₂.wk hj.wk (.eqRefl s₂)
       have hBase := rationalEq_trans hcD (rationalEq_trans hp3
-        (rationalEq_add_congr hp2r (rationalEq_trans (ratEq_mul_one_left _) hp2s)))
+        (rationalEq_add_congr hp2r (rationalEq_trans (rationalEq_multiply_one_left _) hp2s)))
       refine .orE (eq_or_ne j s₂) ?_ ?_
       · have eR : ((j ≐ s₂) :: Δ₁) ⊢[PRAAx] cell E₁₂ r₂ j ≐ scalarOne :=
           rowElimMat_off_hit m₂ r₂ s₂ scalarOne r₂ j hr₂.wk.wk hj.wk.wk
@@ -697,9 +671,10 @@ private theorem swapMat_factor_lt (m r s : PTm n)
             rowElimMat_off_miss m₂ r₂ s₂ scalarOne r₂ j hr₂.wk.wk.wk hj.wk.wk.wk hne_rj (.orI₂ Prf.hyp1)
           have hLHS := rationalEq_trans hBase.wk.wk (rationalEq_trans
             (rationalEq_add_congr (rationalEq_of_eq eR)
-              (rationalEq_add_congr (rationalEq_of_eq eS.wk) (ratEq_mul_zero_right _ (rationalEq_of_eq eR))))
-            (rationalEq_trans (rationalEq_add_congr (rationalEq_refl _) (ratEq_add_zero_left _))
-              (ratEq_add_zero_left scalarZero)))
+              (rationalEq_add_congr (rationalEq_of_eq eS.wk)
+                (rationalEq_multiply_zero_right (rationalEq_of_eq eR))))
+            (rationalEq_trans (rationalEq_add_congr (rationalEq_refl _) (rationalEq_add_zero_left _))
+              (rationalEq_add_zero_left scalarZero)))
           exact rationalEq_trans hLHS hRHS.wk
     · refine .orE (eq_or_ne i s₂) ?_ ?_
       · let Δ₂ := (i ≐ s₂) :: neg (i ≐ r₂) :: Δ
@@ -724,7 +699,7 @@ private theorem swapMat_factor_lt (m r s : PTm n)
             (rationalEq_multiply_congr (rationalEq_refl _) (rationalEq_trans
               (rationalEq_add_congr (rationalEq_of_eq eS)
                 (rationalEq_multiply_congr (rationalEq_refl _) (rationalEq_of_eq eR)))
-              (rationalEq_trans (ratEq_add_zero_left _) (ratEq_mul_one_right _))))
+              (rationalEq_trans (rationalEq_add_zero_left _) (rationalEq_multiply_one_right _))))
             ratEq_neg_neg_one)
           have hsw : ((j ≐ r₂) :: Δ₂) ⊢[PRAAx] swapIdx r₂ s₂ i ≐ j :=
             (swapIdx_s r₂ s₂ i Prf.hyp2 Prf.hyp1).eqTrans Prf.hyp0.eqSymm
@@ -741,7 +716,7 @@ private theorem swapMat_factor_lt (m r s : PTm n)
             have hin : ((j ≐ s₂) :: neg (j ≐ r₂) :: Δ₂) ⊢[PRAAx] rationalEq
                 (add scalarOne (multiply (negative scalarOne) scalarOne)) scalarZero :=
               rationalEq_trans (rationalEq_add_congr (rationalEq_refl scalarOne)
-                (ratEq_mul_one_right (negative scalarOne)))
+                (rationalEq_multiply_one_right (negative scalarOne)))
                 (rationalEq_of_eq (subtract_self scalarOne))
             have hLHS := rationalEq_trans hBase.wk.wk (rationalEq_trans
               (rationalEq_multiply_congr (rationalEq_refl _)
@@ -758,8 +733,8 @@ private theorem swapMat_factor_lt (m r s : PTm n)
             have hLHS := rationalEq_trans hBase.wk.wk (rationalEq_trans
               (rationalEq_multiply_congr (rationalEq_refl _)
                 (rationalEq_trans (rationalEq_add_congr (rationalEq_of_eq eS)
-                    (ratEq_mul_zero_right _ (rationalEq_of_eq eR)))
-                  (ratEq_add_zero_left scalarZero)))
+                    (rationalEq_multiply_zero_right (rationalEq_of_eq eR)))
+                  (rationalEq_add_zero_left scalarZero)))
               (rationalEq_of_eq (multiply_zero_right _)))
             exact rationalEq_trans hLHS hRHS.wk
       · let Δ₃ := neg (i ≐ s₂) :: neg (i ≐ r₂) :: Δ
@@ -771,7 +746,7 @@ private theorem swapMat_factor_lt (m r s : PTm n)
           matMul_rowElim_left_miss E₁₂ m₂ m₂ s₂ r₂ (negative scalarOne) i j hi.wk.wk hj.wk.wk Prf.hyp0
         have hBase := rationalEq_trans hD.wk.wk (rationalEq_trans
           (rationalEq_multiply_congr (rationalEq_of_eq hv₃) (rationalEq_trans hp3 hp2))
-          (ratEq_mul_one_left (cell E₁₂ i j)))
+          (rationalEq_multiply_one_left (cell E₁₂ i j)))
         have hsw : Δ₃ ⊢[PRAAx] swapIdx r₂ s₂ i ≐ i :=
           swapIdx_other r₂ s₂ i Prf.hyp1 Prf.hyp0
         refine .orE (eq_or_ne i j) ?_ ?_
@@ -834,11 +809,11 @@ theorem determinant_swapMat_ne (m r s : PTm n)
     have hE1 := determinant_rowElimMat_lt m a b scalarOne ha hb hab
     have hE2 := determinant_rowElimMat_gt m b a (negative scalarOne) hb ha hab
     have hm2 := rationalEq_trans (determinant_matMul (Γ := Δ) _ _ m)
-      (rationalEq_trans (rationalEq_multiply_congr hE2 hE1) (ratEq_mul_one_left scalarOne))
+      (rationalEq_trans (rationalEq_multiply_congr hE2 hE1) (rationalEq_multiply_one_left scalarOne))
     have hm1 := rationalEq_trans (determinant_matMul (Γ := Δ) _ _ m)
-      (rationalEq_trans (rationalEq_multiply_congr hE1 hm2) (ratEq_mul_one_left scalarOne))
+      (rationalEq_trans (rationalEq_multiply_congr hE1 hm2) (rationalEq_multiply_one_left scalarOne))
     exact rationalEq_trans hmul
-      (rationalEq_trans (rationalEq_multiply_congr hD hm1) (ratEq_mul_one_right (negative scalarOne)))
+      (rationalEq_trans (rationalEq_multiply_congr hD hm1) (rationalEq_multiply_one_right (negative scalarOne)))
   refine .orE (ipra_lt_trichotomy r s) (helper _ r s hr.wk hs.wk Prf.hyp0) (.orE Prf.hyp0 ?_ ?_)
   · exact .botE _ (hne.wk.wk.impE Prf.hyp0)
   · have hc := determinant_congr_matEq (Γ := Γ) (swapMat m r s) (swapMat m s r) m (swapMat_comm (Γ := Γ) m r s)
@@ -853,7 +828,7 @@ theorem determinant_negIdentity (h : PTm n) :
   have h3 := rationalEq_multiply_congr (rationalEq_refl (power (negative scalarOne) h))
     (determinant_identityMat (Γ := Γ) h)
   exact rationalEq_trans h1 (rationalEq_trans h2
-    (rationalEq_trans h3 (ratEq_mul_one_right (power (negative scalarOne) h))))
+    (rationalEq_trans h3 (rationalEq_multiply_one_right (power (negative scalarOne) h))))
 
 /-- Block-permutation matrix swapping block rows `r` and `s` among `v` blocks of size `h × h`. -/
 def blockSwapMat (v h r s : PTm n) : PTm n :=
@@ -879,7 +854,7 @@ theorem determinant_blockSwapMat_eq (v h r s : PTm n) (hrs : Γ ⊢[PRAAx] r ≐
   have hS := rationalEq_trans (power_congr_rat h (determinant_swapMat_eq v r s hrs)) (ratEq_power_one h)
   have hI := rationalEq_trans (power_congr_rat v (determinant_identityMat (Γ := Γ) h)) (ratEq_power_one v)
   exact rationalEq_trans hd (rationalEq_trans (rationalEq_multiply_congr hS hI)
-    (ratEq_mul_one_right scalarOne))
+    (rationalEq_multiply_one_right scalarOne))
 
 /-- When `r, s < v` and `r ≠ s`, `det(blockSwapMat v h r s) = (-1)^h`. -/
 theorem determinant_blockSwapMat_ne (v h r s : PTm n)
@@ -890,7 +865,7 @@ theorem determinant_blockSwapMat_ne (v h r s : PTm n)
   have hS := power_congr_rat h (determinant_swapMat_ne v r s hr hs hne)
   have hI := rationalEq_trans (power_congr_rat v (determinant_identityMat (Γ := Γ) h)) (ratEq_power_one v)
   exact rationalEq_trans hd (rationalEq_trans (rationalEq_multiply_congr hS hI)
-    (ratEq_mul_one_right (power (negative scalarOne) h)))
+    (rationalEq_multiply_one_right (power (negative scalarOne) h)))
 
 /-! ## Section 2: Universal `2 × 2` Block Schur Complement Determinant Theorem -/
 
@@ -1018,12 +993,12 @@ theorem determinant_blockSchur (A p q : PTm n)
   have hDetL : Γ ⊢[PRAAx] rationalEq (determinant L (p + q)) scalarOne :=
     rationalEq_trans (determinant_blockLowerTri (identityMat p) (matNeg K q p) (identityMat q) p q)
       (rationalEq_trans (rationalEq_multiply_congr (determinant_identityMat p) (determinant_identityMat q))
-        (ratEq_mul_one_left scalarOne))
+        (rationalEq_multiply_one_left scalarOne))
   have hLHS : Γ ⊢[PRAAx] rationalEq (determinant A (p + q))
       (determinant (matMul L A (p + q) (p + q) (p + q)) (p + q)) :=
     rationalEq_symm (rationalEq_trans (determinant_matMul (Γ := Γ) L A (p + q))
       (rationalEq_trans (rationalEq_multiply_congr hDetL (rationalEq_refl (determinant A (p + q))))
-        (ratEq_mul_one_left (determinant A (p + q)))))
+        (rationalEq_multiply_one_left (determinant A (p + q)))))
   have hSchur := determinant_congr_matEq _ _ (p + q) (matMul_blockLowerTri_schur A p q hA11)
   have hRHS := determinant_blockUpperTri (Γ := Γ) (subMat A zero zero p p) (subMat A zero p p q) (blockSchur A p q) p q
   exact rationalEq_trans hLHS (rationalEq_trans hSchur hRHS)
@@ -1060,7 +1035,7 @@ theorem determinant_zero_first_block_col (A p q : PTm n) (hp : Γ ⊢[PRAAx] le 
     (determinant_blockUpperTri A₁₁ A₁₂ A₂₂ p q)
   have hZ11 : Γ ⊢[PRAAx] rationalEq (determinant A₁₁ p) scalarZero :=
     rationalEq_trans (determinant_congr_matEq A₁₁ (zeroMat p p) p hA11) (determinant_zeroMat p hp)
-  exact rationalEq_trans hDet1 (ratEq_mul_zero_left (determinant A₂₂ q) hZ11)
+  exact rationalEq_trans hDet1 (rationalEq_multiply_zero_left hZ11)
 
 /-! ## Section 3: Uniform `h × h` Block-Grid Algebra (`blk`) -/
 
@@ -1436,7 +1411,7 @@ theorem blk_blockSwap_left (A u v h r₀ s₀ r c : PTm n)
       rationalEq_trans
         (rationalEq_of_eq (hcSW.eqTrans (multiply_congr (swapMat_hit u₂ r₀₂ s₀₂ r₂ r' hr₂ hr' (.eqRefl r'))
           (identityMat_diag h₂ i i hi hi (.eqRefl i)))))
-        (ratEq_mul_one_left scalarOne)
+        (rationalEq_multiply_one_left scalarOne)
     have hB := (matrix_lookup (Γ := Δ) B₂ (u₂ * h₂) (u₂ * h₂) x k₀ hx hk₀).eqTrans
       (((embed_eq_iff (Γ := Δ) _ _).iffMpr hcellB).eqTrans embed_one)
     have hA := matrix_lookup (Γ := Δ) A₂ (u₂ * h₂) (v₂ * h₂) k₀ y hk₀ hy

@@ -66,9 +66,10 @@ open RationalDivision (subtract subst_subtract subtract_congr divide subst_divid
   rationalEq_of_eq rationalEq_refl rationalEq_symm rationalEq_trans rationalEq_recode
   rationalEq_add_congr rationalEq_multiply_congr rationalEq_negative_congr
   rationalEq_subtract_congr add_rationalEq_congr multiply_rationalEq_congr
-  add_zero_left add_zero_right add_subtract_cancel add_subtract_cancel_left
+  add_zero_right add_subtract_cancel add_subtract_cancel_left
   subtract_self subtract_zero_right multiply_zero_left multiply_zero_right
-  multiply_one_left multiply_one_right positive_nonzero)
+  multiply_one_right positive_nonzero
+  rationalEq_add_zero_left rationalEq_multiply_one_left)
 open RationalFiniteSum (sum subst_sum term)
 open RationalGaussianEmbedding (scalarZero scalarOne embed subst_scalarZero subst_scalarOne
   embed_congr embed_eq_iff embed_zero embed_multiply embed_canonical)
@@ -193,10 +194,6 @@ private theorem rationalEq_subtract_add_left (a b c : PTm n) :
       ((add_congr (.eqRefl a) (add_commutative b (negative c))).eqTrans
         (add_associative a (negative c) b).eqSymm)
   exact rationalEq_of_eq h
-
-private theorem rationalEq_add_zero_left (a : PTm n) :
-    Γ ⊢[PRAAx] rationalEq (add scalarZero a) a :=
-  rationalEq_trans (rationalEq_of_eq (add_zero_left a)) (rationalEq_recode a)
 
 private theorem quadForm_congr_vec {H u₁ u₂ m : PTm n} (hu : Γ ⊢[PRAAx] matEq u₁ u₂ m one) :
     Γ ⊢[PRAAx] rationalEq (quadForm H u₁ m) (quadForm H u₂ m) := by
@@ -1035,7 +1032,7 @@ private theorem posSemiDef_schur_sub_bottom_right (M k : PTm n)
     have hz0 := rationalEq_add_congr (quadForm_zeroMat (Γ := Δ) k' x)
       (quadForm_congr_matEq (u := y) (matEq_symm hSchurOne))
     have hz1 := rationalEq_trans hz0
-      (rationalEq_trans (rationalEq_of_eq (add_zero_left _)) (rationalEq_recode _))
+      (rationalEq_add_zero_left _)
     exact rationalEq_trans hDsQuad1 hz1
   have hQsub : Δ ⊢[PRAAx] _ := quadForm_matSub_metric M' Ds' w (k' + one)
   have hCancel := rationalEq_subtract_add_cancel (Γ := Δ)
@@ -1305,8 +1302,7 @@ theorem oppenheim_det_ge_det_diagProd (A B m : PTm n)
       · have hL : (le zero m :: Γ) ⊢[PRAAx] _ := rationalEq_trans
           (rationalEq_multiply_congr (determinant_zero (subMat A zero zero zero zero))
             (rationalEq_of_eq (diagProd_zero B)))
-          (rationalEq_trans (rationalEq_of_eq (multiply_one_left scalarOne))
-            (rationalEq_recode scalarOne))
+          (rationalEq_multiply_one_left scalarOne)
         have hR : (le zero m :: Γ) ⊢[PRAAx] _ := determinant_zero (subMat (matHadamard A B m m) zero zero zero zero)
         exact rationalLE_of_rationalEq (rationalEq_symm hL) (rationalEq_symm hR) (reflexive scalarOne))
     (by

@@ -1,5 +1,4 @@
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockPartitions
-import IPRADerivations.Analysis.LinearAlgebra.Local.RationalElementaryMatrices
 
 /-! # Determinant from a prescribed set of final columns
 
@@ -19,12 +18,11 @@ open RationalBlockMatrices (hcatMat vcatMat)
 open RationalBlockPartitions (interchange upper split_rows)
 open RationalBlockTriangular (zeroMat matEq_hcatMat blockUpperTri determinant_blockUpperTri
   determinant_blockLowerTri)
-open RationalDivision (rationalEq_refl rationalEq_symm rationalEq_trans rationalEq_multiply_congr)
+open RationalDivision (rationalEq_refl rationalEq_symm rationalEq_trans rationalEq_multiply_congr
+  rationalEq_multiply_one_right)
 open RationalLocalLattice (matMul_hcat_right)
 open RationalMatrixAlgebra
 open RationalScalarDeterminantGaussianEmbedding (determinant)
-open private rationalEq_multiply_one_right from
-  IPRADerivations.Analysis.LinearAlgebra.Local.RationalElementaryMatrices
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {W Y R j h : PTm n}
 

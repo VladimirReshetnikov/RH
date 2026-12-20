@@ -83,7 +83,8 @@ open RationalDivision
     rationalEq_trans rationalEq_recode recode_eq_of_rationalEq
     rationalEq_add_congr rationalEq_multiply_congr rationalEq_negative_congr
     add_zero_left add_zero_right subtract_self
-    multiply_zero_left multiply_zero_right multiply_one_left multiply_one_right positive_nonzero)
+    multiply_zero_left positive_nonzero
+    rationalEq_multiply_zero_right rationalEq_multiply_one_left rationalEq_multiply_one_right)
 open RationalNormalForm (wellFormed subst_wellFormed normalize_well_formed normalize_fixed_point)
 open RationalLocalExceptional
   (matMul_add_right matMul_add_left matNeg_eq_scaleMat matMul_neg_left matMul_neg_right
@@ -180,20 +181,6 @@ private theorem scalarZero_wellFormed : Γ ⊢[PRAAx] wellFormed (scalarZero : P
 private theorem congrRecode {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) :
     Γ ⊢[PRAAx] recode a ≐ recode b := by
   ipra_congr (recode (var 0) : PTm 1) with [h] using [subst_recode]
-
-private theorem ratEq_mul_one_left (x : PTm n) :
-    Γ ⊢[PRAAx] rationalEq (multiply scalarOne x) x :=
-  rationalEq_trans (rationalEq_of_eq (multiply_one_left x)) (rationalEq_recode x)
-
-private theorem ratEq_mul_one_right (x : PTm n) :
-    Γ ⊢[PRAAx] rationalEq (multiply x scalarOne) x :=
-  rationalEq_trans (rationalEq_of_eq (multiply_one_right x)) (rationalEq_recode x)
-
-private theorem ratEq_mul_zero_right (x : PTm n) {y : PTm n}
-    (hy : Γ ⊢[PRAAx] rationalEq y scalarZero) :
-    Γ ⊢[PRAAx] rationalEq (multiply x y) scalarZero :=
-  rationalEq_trans (rationalEq_multiply_congr (rationalEq_refl x) hy)
-    (rationalEq_of_eq (multiply_zero_right x))
 
 private theorem mul_middle_swap (a b c : PTm n) :
     Γ ⊢[PRAAx] rationalEq (multiply a (multiply b c)) (multiply b (multiply a c)) :=
@@ -674,7 +661,7 @@ theorem regRep_stdCol (E h k : PTm n) (hk : Γ ⊢[PRAAx] lt k h) :
   have hFinal := rationalEq_trans (rationalEq_of_eq hAt)
     (rationalEq_trans hSum
       (rationalEq_trans (rationalEq_of_eq (hHit.eqTrans (multiply_congr h1 (.eqRefl _))))
-        (ratEq_mul_one_left (cell (entry E₂ k₂) i j))))
+        (rationalEq_multiply_one_left (cell (entry E₂ k₂) i j))))
   simpa only [Δ, E₂, h₂, k₂, i, j, Syn.shift, subst_regRep, subst_stdCol, subst_entry] using hFinal
 
 theorem regRep_zero (E h : PTm n) :
@@ -1516,14 +1503,14 @@ theorem algCoords_regRep (E u h x : PTm n) (hAlg : Γ ⊢[PRAAx] isRatAlg E u h)
       simp only [d, x₃, u₃, E₃, h₃, i₃, one, Syn.shift, subst_pairT, PTm.subst_succ, PTm.subst_zero]
     rw [hs, term]
     have hEq := inst2_matMulRegRepRightBody (Γ := Δ') x₃ u₃ E₃ h₃ one i₃ zero k
-    exact rationalEq_trans (rationalEq_of_eq hEq) (ratEq_mul_zero_right (cell x₃ k zero) hZero)
+    exact rationalEq_trans (rationalEq_of_eq hEq) (rationalEq_multiply_zero_right hZero)
   have hSingle := ratSum_single matMulRegRepRightBody h₂ i d hi hOff
   have hHit := inst2_matMulRegRepRightBody (Γ := Δ) x₂ u₂ E₂ h₂ one i zero i
   have hRUi := matEq_at (isRatAlg_rightUnit_at hAlg₂ hi) hi (zero_lt_one (Γ := Δ))
   have hStdi := stdCol_diag (Γ := Δ) h₂ i i hi hi (.eqRefl i)
   have hHitVal := rationalEq_trans (rationalEq_of_eq hHit)
     (rationalEq_trans (rationalEq_multiply_congr (rationalEq_refl _) (rationalEq_trans hRUi (rationalEq_of_eq hStdi)))
-      (ratEq_mul_one_right (cell x₂ i zero)))
+      (rationalEq_multiply_one_right (cell x₂ i zero)))
   have hR := rationalEq_of_eq (cell_congr (.eqRefl x₂) (.eqRefl i) hj0).eqSymm
   simpa only [Δ, E₂, u₂, h₂, x₂, i, j, one, Fm.shift, List.map_cons, List.map_map, Function.comp_apply,
     subst_matEq, subst_algCoords, subst_regRep, subst_lt, PTm.subst_succ, PTm.subst_zero,
@@ -2203,7 +2190,7 @@ theorem algNorm_star (E u C h x : PTm n) (hS : Γ ⊢[PRAAx] isStarAlg E u C h) 
         (rationalEq_trans (rationalEq_symm (determinant_matMul C C h))
           (rationalEq_trans (determinant_congr_matEq _ _ h (isStarAlg_invol_C hS))
             (determinant_identityMat h)))))
-  exact rationalEq_trans hSwap (ratEq_mul_one_right (algNorm E h x))
+  exact rationalEq_trans hSwap (rationalEq_multiply_one_right (algNorm E h x))
 
 /-- Table body for `basisTraceGram E C h`: `(i, j, (E, C, h)) ↦ tr(L(col_i C) · E_j)`. -/
 def basisTraceGramBody : PTm 3 :=

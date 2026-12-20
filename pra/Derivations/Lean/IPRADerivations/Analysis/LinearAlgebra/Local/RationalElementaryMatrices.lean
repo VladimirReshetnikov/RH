@@ -31,26 +31,15 @@ open RationalGaussianEmbedding
 open RationalDeterminantPrimeIntegral (integral subst_integral)
 open RationalArgmin (rationalEq subst_rationalEq)
 open RationalDivision
-  (rationalEq_refl rationalEq_symm rationalEq_trans rationalEq_of_eq rationalEq_recode
-    subtract_self add_zero_left add_zero_right multiply_zero_left multiply_zero_right
-    multiply_one_left multiply_one_right add_rationalEq_congr)
+  (rationalEq_refl rationalEq_symm rationalEq_trans rationalEq_of_eq
+    subtract_self add_zero_left multiply_zero_left multiply_zero_right
+    add_rationalEq_congr
+    rationalEq_add_zero_right rationalEq_multiply_one_left rationalEq_multiply_one_right)
 open RationalArithmetic (add multiply negative)
 open RationalAlgebra (add_congr multiply_congr negative_congr add_commutative)
 open RationalMatrixAlgebra
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem rationalEq_add_zero_right (a : PTm n) :
-    Γ ⊢[PRAAx] rationalEq (add a scalarZero) a :=
-  rationalEq_trans (rationalEq_of_eq (add_zero_right a)) (rationalEq_recode a)
-
-private theorem rationalEq_multiply_one_right (a : PTm n) :
-    Γ ⊢[PRAAx] rationalEq (multiply a scalarOne) a :=
-  rationalEq_trans (rationalEq_of_eq (multiply_one_right a)) (rationalEq_recode a)
-
-private theorem rationalEq_multiply_one_left (a : PTm n) :
-    Γ ⊢[PRAAx] rationalEq (multiply scalarOne a) a :=
-  rationalEq_trans (rationalEq_of_eq (multiply_one_left a)) (rationalEq_recode a)
 
 private theorem rationalEq_neg_add_self (a : PTm n) :
     Γ ⊢[PRAAx] rationalEq (add (negative a) a) scalarZero :=

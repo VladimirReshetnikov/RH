@@ -37,8 +37,7 @@ open RationalPrimeSumFloor (floor_of_equal)
 open RationalDeterminantPrimeIntegral (integral subst_integral integral_multiply determinant_integral
   denominator_valuation_zero)
 open RationalDivision (reciprocal reciprocal_guard reciprocal_congr rationalEq_of_eq
-  rationalEq_refl rationalEq_symm rationalEq_trans multiply_rationalEq_congr multiply_zero_left
-  multiply_zero_right)
+  rationalEq_symm rationalEq_trans multiply_eq_zero_left multiply_eq_zero_right)
 open RationalMatrixAlgebra (isLt condVal condVal_one condVal_zero subst_isLt subst_condVal
   cell_congr matEq matEq_symm matEq_trans matMul matMul_congr_left matMul_congr_right matMul_assoc
   matMul_id_left matMul_id_right matMul_cell_single matMul_cell_zero matMul_diag_left
@@ -165,7 +164,7 @@ theorem matMul_rectDiag_left_lt (S B M N K i j : PTm n)
   refine rationalEq_of_eq (matMul_cell_single hiM hj hiN ?_)
   ipra_enter [hk, hne] with [hS, hiM] using [subst_isRectDiagMat]
   have hz := isRectDiagMat_at hS hiM hk (Order.ne_symm hne)
-  exact (multiply_rationalEq_congr hz (rationalEq_refl _)).eqTrans (multiply_zero_left _)
+  exact multiply_eq_zero_left hz
 
 theorem matMul_rectDiag_left_ge (S B M N K i j : PTm n)
     (hS : Γ ⊢[PRAAx] isRectDiagMat S M N) (hiM : Γ ⊢[PRAAx] lt i M)
@@ -175,7 +174,7 @@ theorem matMul_rectDiag_left_ge (S B M N K i j : PTm n)
   ipra_enter [hk] with [hS, hiM, hiN] using [subst_isRectDiagMat]
   have hne := Common.ne_of_lt (lt_of_lt_of_le hk hiN)
   have hz := isRectDiagMat_at hS hiM hk (Order.ne_symm hne)
-  exact (multiply_rationalEq_congr hz (rationalEq_refl _)).eqTrans (multiply_zero_left _)
+  exact multiply_eq_zero_left hz
 
 theorem matMul_rectDiag_right_lt (C S P M N i j : PTm n)
     (hS : Γ ⊢[PRAAx] isRectDiagMat S M N) (hi : Γ ⊢[PRAAx] lt i P)
@@ -184,7 +183,7 @@ theorem matMul_rectDiag_right_lt (C S P M N i j : PTm n)
   refine rationalEq_of_eq (matMul_cell_single hi hjN hjM ?_)
   ipra_enter [hk, hne] with [hS, hjN] using [subst_isRectDiagMat]
   have hz := isRectDiagMat_at hS hk hjN hne
-  exact (multiply_rationalEq_congr (rationalEq_refl _) hz).eqTrans (multiply_zero_right _)
+  exact multiply_eq_zero_right hz
 
 theorem matMul_rectDiag_right_ge (C S P M N i j : PTm n)
     (hS : Γ ⊢[PRAAx] isRectDiagMat S M N) (hi : Γ ⊢[PRAAx] lt i P)
@@ -194,7 +193,7 @@ theorem matMul_rectDiag_right_ge (C S P M N i j : PTm n)
   ipra_enter [hk] with [hS, hjN, hjM] using [subst_isRectDiagMat]
   have hne := Common.ne_of_lt (lt_of_lt_of_le hk hjM)
   have hz := isRectDiagMat_at hS hk hjN hne
-  exact (multiply_rationalEq_congr (rationalEq_refl _) hz).eqTrans (multiply_zero_right _)
+  exact multiply_eq_zero_right hz
 
 /-! ## Section 2: Smith clearing cost `clearCost` and diagonal clearing matrices -/
 
@@ -580,9 +579,7 @@ private theorem clearDiagVec_mul_smithS_entry (p A M N K i j k : PTm n)
     exact integral_congr (.eqRefl p) (multiply_congr hr.eqSymm (.eqRefl _))
       (clearExp_integral p (cell S i j) hp)
   · have hz := isRectDiagMat_at (isRectDiagMat_ratSmithS p A M N hp) hi hj hne
-    have heq := (multiply_rationalEq_congr
-      (rationalEq_refl (entry (clearDiagVec p A M N K) k)) hz).eqTrans (multiply_zero_right _)
-    exact integral_congr (.eqRefl p) heq.eqSymm (integral_zero p hp)
+    exact integral_congr (.eqRefl p) (multiply_eq_zero_right hz).eqSymm (integral_zero p hp)
 
 private theorem smithS_mul_clearDiag_integral (p A M N : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
     Γ ⊢[PRAAx] integralRect p (matMul (ratSmithS p A M N) (clearDiagMat p A M N N) M N N) M N := by

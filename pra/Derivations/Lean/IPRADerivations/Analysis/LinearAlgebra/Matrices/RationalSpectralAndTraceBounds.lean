@@ -75,10 +75,12 @@ open RationalDivision (subtract subst_subtract subtract_congr reciprocal subst_r
   recode_eq_of_rationalEq rationalEq_add_congr rationalEq_multiply_congr
   rationalEq_negative_congr rationalEq_subtract_congr
   add_rationalEq_congr multiply_rationalEq_congr divide_rationalEq_congr
-  add_zero_left add_zero_right add_subtract_cancel add_subtract_cancel_left
+  add_zero_right add_subtract_cancel add_subtract_cancel_left
   subtract_self multiply_zero_left multiply_zero_right multiply_one_left multiply_one_right
   multiply_reciprocal_left multiply_reciprocal_right divide_self divide_zero_left
-  multiply_divide_cancel divide_multiply_right positive_nonzero positive_represents)
+  multiply_divide_cancel divide_multiply_right positive_nonzero positive_represents
+  rationalEq_add_zero_left rationalEq_add_zero_right rationalEq_multiply_one_left
+  rationalEq_multiply_one_right)
 open RationalFiniteSum (sum subst_sum term sum_ext termwiseEq)
 open RationalGaussianEmbedding (scalarZero scalarOne subst_scalarZero
   scalar_zero_represents)
@@ -198,22 +200,6 @@ private theorem scalarZero_eq_integerCode_zero :
 private theorem sum_zero_eq_scalarZero (f : PTm 2) (x : PTm n) :
     Γ ⊢[PRAAx] sum f zero x ≐ scalarZero :=
   (RationalFiniteSum.sum_zero f x).eqTrans scalarZero_eq_integerCode_zero.eqSymm
-
-private theorem rationalEq_mul_one_left (a : PTm n) :
-    Γ ⊢[PRAAx] rationalEq (multiply scalarOne a) a :=
-  rationalEq_trans (rationalEq_of_eq (multiply_one_left a)) (rationalEq_recode a)
-
-private theorem rationalEq_mul_one_right (a : PTm n) :
-    Γ ⊢[PRAAx] rationalEq (multiply a scalarOne) a :=
-  rationalEq_trans (rationalEq_of_eq (multiply_one_right a)) (rationalEq_recode a)
-
-private theorem rationalEq_add_zero_left (a : PTm n) :
-    Γ ⊢[PRAAx] rationalEq (add scalarZero a) a :=
-  rationalEq_trans (rationalEq_of_eq (add_zero_left a)) (rationalEq_recode a)
-
-private theorem rationalEq_add_zero_right (a : PTm n) :
-    Γ ⊢[PRAAx] rationalEq (add a scalarZero) a :=
-  rationalEq_trans (rationalEq_of_eq (add_zero_right a)) (rationalEq_recode a)
 
 private theorem matTrace_one (X : PTm n) :
     Γ ⊢[PRAAx] rationalEq (matTrace X one) (cell X zero zero) := by
@@ -993,7 +979,7 @@ theorem swapMat_conj_det (A m r s : PTm n)
   exact rationalEq_trans d1 (rationalEq_trans d2 (rationalEq_trans d3
     (rationalEq_trans hAssoc (rationalEq_trans
       (rationalEq_multiply_congr (swapMat_det_sq_eq_one m r s hr hs) (rationalEq_refl _))
-      (rationalEq_mul_one_left _)))))
+      (rationalEq_multiply_one_left _)))))
 
 theorem swapMat_conj_trace (A m r s : PTm n)
     (hr : Γ ⊢[PRAAx] lt r m) (hs : Γ ⊢[PRAAx] lt s m) :
@@ -1261,7 +1247,7 @@ theorem ratInv_last_diag_eq_det_div (M m : PTm n)
     have p1 : Γ ⊢[PRAAx] _ := rationalEq_multiply_congr hDetSchur (rationalEq_refl (cell K m m))
     have p2 : Γ ⊢[PRAAx] _ := rationalEq_of_eq (multiply_associative (determinant M₁₁ m) (determinant S one) (cell K m m))
     have p3 : Γ ⊢[PRAAx] _ := rationalEq_multiply_congr (rationalEq_refl (determinant M₁₁ m)) hDetS_Kmm
-    have p4 : Γ ⊢[PRAAx] _ := rationalEq_mul_one_right (determinant M₁₁ m)
+    have p4 : Γ ⊢[PRAAx] _ := rationalEq_multiply_one_right (determinant M₁₁ m)
     exact rationalEq_trans p1 (rationalEq_trans p2 (rationalEq_trans p3 p4))
   have hMulEq2 : Γ ⊢[PRAAx] rationalEq (multiply (determinant M (m + one)) (cell K m m))
       (multiply (determinant M (m + one)) (divide (determinant M₁₁ m) (determinant M (m + one)))) :=
@@ -1517,7 +1503,7 @@ private theorem sum_const_eq_mul_natCode (c m : PTm n) :
       have stepL := rationalEq_trans (rationalEq_of_eq (hSucc.eqTrans (add_congr (.eqRefl _) hTerm)))
         (rationalEq_add_congr Prf.hyp0 (rationalEq_refl c₁))
       have hOneC : Δ ⊢[PRAAx] rationalEq c₁ (multiply scalarOne c₁) :=
-        rationalEq_symm (rationalEq_trans (rationalEq_of_eq (multiply_one_left c₁)) (rationalEq_recode c₁))
+        rationalEq_symm (rationalEq_multiply_one_left c₁)
       have hDist : Δ ⊢[PRAAx] multiply (add (natCode k) scalarOne) c₁ ≐
           add (multiply (natCode k) c₁) (multiply scalarOne c₁) :=
         (multiply_commutative (add (natCode k) scalarOne) c₁).eqTrans
@@ -2142,7 +2128,7 @@ theorem rational_amgm_list (f : PTm 2) (m x : PTm n)
       refine .impI ?_
       have hL : (le zero m :: Γ) ⊢[PRAAx] _ := rationalEq_trans (rationalEq_multiply_congr
         (rationalEq_of_eq (power_zero (natCode zero))) (rationalEq_of_eq (ratProd_zero f x)))
-        (rationalEq_mul_one_left scalarOne)
+        (rationalEq_multiply_one_left scalarOne)
       have hR : (le zero m :: Γ) ⊢[PRAAx] _ := rationalEq_of_eq (power_zero (sum f zero x))
       exact rationalLE_of_rationalEq (rationalEq_symm hL) (rationalEq_symm hR) (reflexive scalarOne))
     (by
@@ -2229,7 +2215,8 @@ theorem rational_amgm_list (f : PTm 2) (m x : PTm n)
             (ratProd_congr hSk1 (.eqRefl x₁)).eqTrans (ratProd_succ f zero x₁)
           have p2 : (le k zero :: Δ) ⊢[PRAAx] _ :=
             rationalEq_multiply_congr (rationalEq_of_eq (ratProd_zero f x₁)) (rationalEq_refl (term f zero x₁))
-          exact rationalEq_trans (rationalEq_of_eq p1) (rationalEq_trans p2 (rationalEq_mul_one_left (term f zero x₁)))
+          exact rationalEq_trans (rationalEq_of_eq p1)
+            (rationalEq_trans p2 (rationalEq_multiply_one_left (term f zero x₁)))
         have hSum1 : (le k zero :: Δ) ⊢[PRAAx] rationalEq (sum f (succ k) x₁) (term f zero x₁) := by
           have s1 : (le k zero :: Δ) ⊢[PRAAx] _ :=
             (RationalSumSegments.sum_congr f hSk1 (.eqRefl x₁)).eqTrans (RationalFiniteSum.sum_succ f zero x₁)
@@ -2244,16 +2231,17 @@ theorem rational_amgm_list (f : PTm 2) (m x : PTm n)
             change (le k zero :: Δ) ⊢[PRAAx] rationalEq (power scalarOne one) scalarOne
             exact rationalEq_trans (rationalEq_of_eq (power_succ scalarOne zero))
               (rationalEq_trans (rationalEq_multiply_congr (rationalEq_of_eq (power_zero scalarOne)) (rationalEq_refl scalarOne))
-                (rationalEq_mul_one_left scalarOne))
+                (rationalEq_multiply_one_left scalarOne))
           exact rationalEq_trans (rationalEq_of_eq e1) pSucc
         have hL : (le k zero :: Δ) ⊢[PRAAx] _ :=
-          rationalEq_trans (rationalEq_multiply_congr hPowNat1 hProd1) (rationalEq_mul_one_left (term f zero x₁))
+          rationalEq_trans (rationalEq_multiply_congr hPowNat1 hProd1)
+            (rationalEq_multiply_one_left (term f zero x₁))
         let S1 := sum f (succ k) x₁
         have hR : (le k zero :: Δ) ⊢[PRAAx] rationalEq (power S1 (succ k)) (term f zero x₁) :=
           rationalEq_trans (rationalEq_of_eq (power_congr_term (.eqRefl S1) hSk1))
             (rationalEq_trans (rationalEq_of_eq (power_succ S1 zero))
               (rationalEq_trans (rationalEq_multiply_congr (rationalEq_of_eq (power_zero S1)) (rationalEq_refl S1))
-                (rationalEq_trans (rationalEq_mul_one_left S1) hSum1)))
+                (rationalEq_trans (rationalEq_multiply_one_left S1) hSum1)))
         exact rationalLE_of_rationalEq (rationalEq_symm hL) (rationalEq_symm hR) (reflexive (term f zero x₁)))
   have hAll := hInd.allE m
   have hAll' : Γ ⊢[PRAAx] le m m ⟶

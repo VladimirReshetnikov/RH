@@ -55,10 +55,12 @@ open RationalArithmetic (add multiply negative recode subst_add subst_multiply s
 open RationalDivision (divide subtract reciprocal reciprocal_nonzero subst_reciprocal
   reciprocal_congr multiply_reciprocal_right multiply_reciprocal_left
   multiply_one_left multiply_one_right multiply_zero_left multiply_zero_right
-  subtract_self add_zero_left add_zero_right
+  subtract_self add_zero_right
   negative_rationalEq_congr rationalEq_of_eq rationalEq_refl rationalEq_symm rationalEq_trans
-  rationalEq_recode rationalEq_add_congr rationalEq_multiply_congr multiply_rationalEq_congr
-  zabs_eq_zero_of_rationalEq_zero rationalEq_zero_of_zabs_eq_zero)
+  rationalEq_recode rationalEq_add_congr rationalEq_multiply_congr multiply_eq_zero_right
+  zabs_eq_zero_of_rationalEq_zero rationalEq_zero_of_zabs_eq_zero
+  rationalEq_add_zero_left rationalEq_add_zero_right rationalEq_multiply_zero_left
+  rationalEq_multiply_zero_right)
 open RationalDeterminantPrimeIntegral (integral
   integral_add integral_multiply integral_negative integral_normalize
   denominator_valuation_zero subst_integral)
@@ -1386,18 +1388,6 @@ theorem sumModLatticeSeq_map_closed (F : PTm 2) (p Eφ L r m e M param : PTm n)
 
 /-! ## Section 2: `imLattice`, `kerLattice`, Exact Length Additivity, and Tilting Target Lattice -/
 
-private theorem rationalEq_of_multiply_zero_left {a b : PTm n}
-    (ha : Γ ⊢[PRAAx] rationalEq a scalarZero) :
-    Γ ⊢[PRAAx] rationalEq (multiply a b) scalarZero :=
-  rationalEq_trans (rationalEq_multiply_congr ha (rationalEq_refl b))
-    (rationalEq_of_eq (multiply_zero_left b))
-
-private theorem rationalEq_of_multiply_zero_right {a b : PTm n}
-    (hb : Γ ⊢[PRAAx] rationalEq b scalarZero) :
-    Γ ⊢[PRAAx] rationalEq (multiply a b) scalarZero :=
-  rationalEq_trans (rationalEq_multiply_congr (rationalEq_refl a) hb)
-    (rationalEq_of_eq (multiply_zero_right a))
-
 private theorem integral_zero_rationalEq {p x : PTm n} (hp : Γ ⊢[PRAAx] prime p)
     (hw : Γ ⊢[PRAAx] RationalNormalForm.wellFormed x)
     (h0 : Γ ⊢[PRAAx] rationalEq x scalarZero) :
@@ -1452,7 +1442,7 @@ private theorem matMul_rectDiag_right (U S M K N i j : PTm n)
   refine rationalEq_of_eq (matMul_cell_single hi hjN hjK ?_)
   ipra_enter [hk, hne]
   have hz := (hOff.allOpen.wk.wk.impE hk).impE hne
-  exact (multiply_rationalEq_congr (rationalEq_refl _) hz).eqTrans (multiply_zero_right _)
+  exact multiply_eq_zero_right hz
 
 private theorem matMul_subId_left (S r m j k : PTm n)
     (hjr : Γ ⊢[PRAAx] lt j r) (hjm : Γ ⊢[PRAAx] lt j m) (hkm : Γ ⊢[PRAAx] lt k m) :
@@ -2311,7 +2301,7 @@ theorem kerLattice_annihilates (p B Φ r m e : PTm n) (hp : Γ ⊢[PRAAx] prime 
         have hoff : Δn ⊢[PRAAx] rationalEq (cell S₂ (var 1) (var 0)) scalarZero :=
           local_smith_off_diag_zero p₂ A₂ r₂ m₂ (var 1) (var 0) hp₂.wk hA₂.wk
             Prf.hyp1.wk Prf.hyp0.wk Prf.hyp0
-        have hm0 := rationalEq_trans hmul.wk (rationalEq_of_multiply_zero_right hoff)
+        have hm0 := rationalEq_trans hmul.wk (rationalEq_multiply_zero_right hoff)
         exact atLeast_of_rationalEq_zero p₂ _ (ZT.ofNat e₂) hm0
     simpa only [Δ, p₂, e₂, D₂, D, S₂, S, A₂, A, r₂, m₂, Syn.shift, subst_matMul, subst_kerDiagMat,
       subst_smithS] using hres
@@ -2674,12 +2664,6 @@ private theorem useRowBit_zero_of_le_val {p A r m e j : PTm n}
     Γ ⊢[PRAAx] useRowBit p A r m e j ≐ zero :=
   (congrMul (.eqRefl _) (isLt_of_le h)).eqTrans (mul_zero _)
 
-private theorem rationalEq_add_zero_left (a : PTm n) : Γ ⊢[PRAAx] rationalEq (add scalarZero a) a :=
-  rationalEq_trans (rationalEq_of_eq (add_zero_left a)) (rationalEq_recode a)
-
-private theorem rationalEq_add_zero_right (a : PTm n) : Γ ⊢[PRAAx] rationalEq (add a scalarZero) a :=
-  rationalEq_trans (rationalEq_of_eq (add_zero_right a)) (rationalEq_recode a)
-
 private theorem imDiag_SD_integral (p A r m e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hA : Γ ⊢[PRAAx] integralRect p A r m) :
     Γ ⊢[PRAAx] integralRect p (matMul (smithS p A r m) (diagInvMat (imDiagMat p A r m e) m) r m m) r m := by
@@ -2744,7 +2728,7 @@ private theorem imDiag_SD_integral (p A r m e : PTm n) (hp : Γ ⊢[PRAAx] prime
         local_smith_off_diag_zero p₂ A₂ r₂ m₂ (var 1) (var 0) hp₂.wk hA₂.wk
           Prf.hyp1.wk Prf.hyp0.wk Prf.hyp0
       exact integral_zero_rationalEq hp₂.wk hWF.wk
-        (rationalEq_trans hCell.wk (rationalEq_of_multiply_zero_right hoff))
+        (rationalEq_trans hCell.wk (rationalEq_multiply_zero_right hoff))
   simpa only [Δ, S₂, S, Dinv₂, Dinv, D₂, D, p₂, A₂, r₂, m₂, e₂, Syn.shift, subst_matMul,
     subst_smithS, subst_diagInvMat, subst_imDiagMat] using hintCell
 
@@ -3086,7 +3070,7 @@ private theorem imDiag_mid_eq (p A r m e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
               useRowBit_zero_of_le_val Prf.hyp0
             have hT1zero : Δge ⊢[PRAAx] rationalEq
                 (cell (matMul (matMul W1₂ E₂ m₂ m₂ r₂) S₂ m₂ r₂ m₂) (var 1) (var 0)) scalarZero :=
-              rationalEq_trans hT1diag.wk.wk (rationalEq_of_multiply_zero_left
+              rationalEq_trans hT1diag.wk.wk (rationalEq_multiply_zero_left
                 (rationalEq_of_eq (hw1.wk.wk.wk.eqTrans (condVal_zero hbit))))
             have hT2val : Δge ⊢[PRAAx] rationalEq
                 (cell (scaleMat (pPow p₂ e₂) W2₂ m₂ m₂) (var 1) (var 0)) (pPow p₂ e₂) :=
@@ -3109,7 +3093,7 @@ private theorem imDiag_mid_eq (p A r m e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
             useRowBit_zero_of_num_zero Prf.hyp0.eqSymm
           have hT1zero : Δz ⊢[PRAAx] rationalEq
               (cell (matMul (matMul W1₂ E₂ m₂ m₂ r₂) S₂ m₂ r₂ m₂) (var 1) (var 0)) scalarZero :=
-            rationalEq_trans hT1diag.wk (rationalEq_of_multiply_zero_left
+            rationalEq_trans hT1diag.wk (rationalEq_multiply_zero_left
               (rationalEq_of_eq (hw1.wk.wk.eqTrans (condVal_zero hbit))))
           have hT2val : Δz ⊢[PRAAx] rationalEq
               (cell (scaleMat (pPow p₂ e₂) W2₂ m₂ m₂) (var 1) (var 0)) (pPow p₂ e₂) :=
@@ -3135,7 +3119,7 @@ private theorem imDiag_mid_eq (p A r m e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
           useRowBit_zero_of_le_minNat hleMin
         have hT1zero : ΔgeR ⊢[PRAAx] rationalEq
             (cell (matMul (matMul W1₂ E₂ m₂ m₂ r₂) S₂ m₂ r₂ m₂) (var 1) (var 0)) scalarZero :=
-          rationalEq_trans hTerm1.wk.wk (rationalEq_of_multiply_zero_left
+          rationalEq_trans hTerm1.wk.wk (rationalEq_multiply_zero_left
             (rationalEq_of_eq (hw1.wk.eqTrans (condVal_zero hbit))))
         have hT2val : ΔgeR ⊢[PRAAx] rationalEq
             (cell (scaleMat (pPow p₂ e₂) W2₂ m₂ m₂) (var 1) (var 0)) (pPow p₂ e₂) :=
@@ -3175,14 +3159,14 @@ private theorem imDiag_mid_eq (p A r m e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
             local_smith_off_diag_zero p₂ A₂ r₂ m₂ (var 1) (var 0) hp₂' hA₂.wk.wk
               Prf.hyp0 Prf.hyp0.wk.wk Prf.hyp0.wk
           exact rationalEq_trans hTerm1.wk.wk
-            (rationalEq_of_multiply_zero_right (rationalEq_trans hES hS0))
+            (rationalEq_multiply_zero_right (rationalEq_trans hES hS0))
         · let Δng := le r₂ (var 1) :: Δn
           have hleMin : Δng ⊢[PRAAx] le (minNat r₂ m₂) (var 1) :=
             le_trans (minNat_le_left r₂ m₂) Prf.hyp0
           have hw10 : Δng ⊢[PRAAx] entry (w1Vec p₂ A₂ r₂ m₂ e₂) (var 1) ≐ scalarZero :=
             (w1Vec_at p₂ A₂ r₂ m₂ e₂ (var 1) Prf.hyp1.wk.wk).eqTrans
               (condVal_zero (useRowBit_zero_of_le_minNat hleMin))
-          exact rationalEq_trans hTerm1.wk.wk (rationalEq_of_multiply_zero_left (rationalEq_of_eq hw10))
+          exact rationalEq_trans hTerm1.wk.wk (rationalEq_multiply_zero_left (rationalEq_of_eq hw10))
       exact rationalEq_trans (rationalEq_of_eq hAddCell.wk)
         (rationalEq_trans (rationalEq_add_congr hT10 hT20)
           (rationalEq_trans (rationalEq_add_zero_right _) (rationalEq_of_eq hD0.eqSymm)))
