@@ -19,7 +19,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.LogWeight
 open_ipra
 open Primes (prime)
 open Valuation (val)
-open ModularArithmetic (primePowerInverse subst_primePowerInverse prime_power_inverse prime_power_inverse_lt)
+open ModularArithmetic (primePowerInverse subst_primePowerInverse prime_power_inverse)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -66,31 +66,6 @@ theorem inner_weight (p h r : PTm n) (hp : Γ ⊢[PRAAx] prime p)
   exact congrAp2 remF ((pw_add _ _ _).eqSymm.eqTrans
     (congrAp2 powF e.eqSymm (.eqRefl _))) (.eqRefl _)
 
-theorem inner_weight_zero (p h : PTm n) (hp : Γ ⊢[PRAAx] prime p)
-    (hh : Γ ⊢[PRAAx] le one h) :
-    Γ ⊢[PRAAx] innerWeight p h zero ≐ one := by
-  let k := p + zero * pred (pw p two)
-  let w := quo k (pw p (val p k))
-  have h2 := hp.andE₁
-  have hq := le_trans h2 (le_base_pw hh)
-  have e : Γ ⊢[PRAAx] k ≐ p := by unfold k; ipra_ring
-  have v : Γ ⊢[PRAAx] val p k ≐ one :=
-    (ValuationMul.val_congr p (e.eqTrans (Common.pw_one p).eqSymm)).eqTrans
-      (WeightedMangoldt.val_pw _ h2)
-  have hv := (congrAp2 powF v (.eqRefl p)).eqTrans (Common.pw_one p)
-  have hw : Γ ⊢[PRAAx] w ≐ one := by
-    refine Common.mul_cancel_eq (ValuationMul.p_pos h2) ?_
-    exact (congrMul hv.eqSymm (.eqRefl _)).eqTrans
-      ((Valuation.cof_eq h2).eqSymm.eqTrans (e.eqTrans (by ipra_ring)))
-  have inv : Γ ⊢[PRAAx] rem (cofactorInverse p h k * w) (pw p h) ≐ one :=
-    prime_power_inverse p h _ hp hh (Valuation.cof_not_dvd h2 (Common.pos_of_one_le
-      (le_congr (.eqRefl _) e.eqSymm (le_trans Common.one_le_two h2))))
-  have u := (Euler.rem_small hq (prime_power_inverse_lt p h w hp hh)).eqSymm.eqTrans
-    ((congrAp2 remF ((congrMul (.eqRefl _) hw).eqTrans (Common.mul_one_right _)).eqSymm
-      (.eqRefl _)).eqTrans inv)
-  exact (congrMul u ((congrAp2 powF ((congrMonus (.eqRefl one) v).eqTrans
-    (monus_self _)) (.eqRefl _)).eqTrans (pw_zero _))).eqTrans (one_mul _)
-
 private theorem outer_exponent (p r s k j : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hk : Γ ⊢[PRAAx] le one k) (hj : Γ ⊢[PRAAx] le one j)
     (ik : Γ ⊢[PRAAx] le (val p k) (succ r))
@@ -130,7 +105,6 @@ theorem outer_weight (p h r s : PTm n) (hp : Γ ⊢[PRAAx] prime p)
 
 #print axioms cofactor_inverse_mul
 #print axioms inner_weight
-#print axioms inner_weight_zero
 #print axioms outer_weight
 
 end LeanProofs.IPRA.AnalyticNumberTheory.LogWeight

@@ -1,5 +1,5 @@
 import IPRADerivations.Algebra.FiniteSeries.PrimeScalar
-import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.LogWeightScalars
+import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.RamifiedLogInitial
 import IPRADerivations.Analysis.RationalArithmetic.RationalArithmetic
 
 /-! # Coefficient rows for successive integrations

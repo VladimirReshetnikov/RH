@@ -70,6 +70,13 @@ theorem ramified_inverse_p (p h : PTm n) (hp : Γ ⊢[PRAAx] prime p)
   refine factor_inverse p h p one hp hh (le_trans Common.one_le_two hp.andE₁) ?_
   ipra_rw [ramified_val_p p hp,Common.pw_one,Common.mul_one_right] using [pw]
 
+theorem inner_weight_zero (p h : PTm n) (hp : Γ ⊢[PRAAx] prime p)
+    (hh : Γ ⊢[PRAAx] le one h) :
+    Γ ⊢[PRAAx] innerWeight p h zero ≐ one := by
+  dsimp only [innerWeight]
+  ipra_rw [zero_mul,add_zero,ramified_inverse_p p h hp hh,ramified_val_p p hp,
+    monus_self,pw_zero,one_mul] using [subst_cofactorInverse,pw,val]
+
 theorem ramified_inverse_next (p h : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hh : Γ ⊢[PRAAx] le one h) :
     Γ ⊢[PRAAx] rem (cofactorInverse p h (p+one) * cofactorInverse p h p) p ≐ one := by
@@ -100,6 +107,7 @@ theorem ramified_inverse_double_mod (p h : PTm n) (hp : Γ ⊢[PRAAx] prime p)
 #print axioms ramified_val_next
 #print axioms ramified_val_double
 #print axioms ramified_inverse_p
+#print axioms inner_weight_zero
 #print axioms ramified_inverse_next
 #print axioms ramified_inverse_double
 #print axioms ramified_inverse_double_mod
