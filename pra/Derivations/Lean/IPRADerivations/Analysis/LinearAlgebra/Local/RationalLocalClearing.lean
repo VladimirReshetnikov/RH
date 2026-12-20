@@ -1,3 +1,4 @@
+import IPRADerivations.Core.Chain
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixQuotient
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalInversion
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalDeterminantPrimeFloor
@@ -509,8 +510,7 @@ theorem colClearMat_clears (p A M N : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
     have p6 : Γ ⊢[PRAAx] _ := matMul_congr_left W M N N
       (matMul_congr_right Linv M M N (matEq_symm hfac))
     have p7 : Γ ⊢[PRAAx] _ := matMul_assoc Linv S W M M N N
-    exact matEq_trans p1 (matEq_trans p2 (matEq_trans p3 (matEq_trans p4
-      (matEq_trans p5 (matEq_trans p6 p7)))))
+    exact ipra_chain matEq_trans [p1, p2, p3, p4, p5, p6, p7]
   have hSWInt := smithS_mul_clearDiag_integral p A M N hp
   have hRHSInt := integralRect_matMul p Linv (matMul S W M N N) M M N hp hLinvInt' hSWInt
   exact integralRect_congr_matEq p _ _ M N hp (wellFormedRect_matMul _ _ _ _ _) heq hRHSInt
@@ -537,8 +537,7 @@ theorem rowClearMat_clears (p A M N : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
       (matMul_assoc W (matMul L A M M N) R M M N N)
     have p6 : Γ ⊢[PRAAx] _ := matMul_congr_left Rinv M N N
       (matMul_congr_right W M M N (matEq_symm hfac))
-    exact matEq_trans p1 (matEq_trans p2 (matEq_trans p3 (matEq_trans p4
-      (matEq_trans p5 p6))))
+    exact ipra_chain matEq_trans [p1, p2, p3, p4, p5, p6]
   have hWSInt := clearDiag_mul_smithS_integral p A M N hp
   have hRHSInt := integralRect_matMul p (matMul W S M M N) Rinv M N N hp hWSInt hRinvInt
   exact integralRect_congr_matEq p _ _ M N hp (wellFormedRect_matMul _ _ _ _ _) heq hRHSInt

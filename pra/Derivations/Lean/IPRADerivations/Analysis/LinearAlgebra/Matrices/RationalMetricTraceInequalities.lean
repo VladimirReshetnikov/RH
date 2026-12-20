@@ -1,3 +1,5 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixProducts
+import IPRADerivations.Core.Chain
 import IPRADerivations.Core.OffsetOrder
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixTraceAndProjectors
 import IPRADerivations.Analysis.Inequalities.NonnegativeArithmetic.RootFreeGreedyRank
@@ -58,7 +60,8 @@ open RationalLocalInversion
   (scaleMat subst_scaleMat scaleMat_congr_matEq scaleMat_mul_left scaleMat_mul_right scaleMat_scaleMat
    scaleMat_one)
 open RationalLocalOptimalCarry (transpose_congr_matEq transpose_matMul)
-open RationalMatrixAlgebra (identityMat subst_identityMat matEq matEq_refl matEq_symm matEq_trans
+open RationalMatrixAlgebra (matMul_replace_right
+  identityMat subst_identityMat matEq matEq_refl matEq_symm matEq_trans
   subst_matEq matMul subst_matMul matEq_matMul matMul_congr_left matMul_congr_right matMul_assoc)
 open RationalNonnegativeFiniteSums (product_nonnegative)
 open RationalPositiveDefiniteInverse (cancel_positive_rationalLE ratInv subst_ratInv ratInv_mul_right
@@ -390,8 +393,8 @@ theorem hsNormSq_right_projector_le (G₁ G₂ R A M N : PTm n)
 theorem selfAdjoint_congr_matEq {G A A' m : PTm n}
     (h : Γ ⊢[PRAAx] matEq A A' m m) (hA : Γ ⊢[PRAAx] selfAdjoint G A m) :
     Γ ⊢[PRAAx] selfAdjoint G A' m :=
-  matEq_trans (matMul_congr_right G m m m (matEq_symm h))
-    (matEq_trans hA (matMul_congr_left G m m m (transpose_congr_matEq h)))
+  ipra_chain matEq_trans [matMul_congr_right G m m m (matEq_symm h), hA,
+    matMul_congr_left G m m m (transpose_congr_matEq h)]
 
 theorem selfAdjoint_zero (G m : PTm n) : Γ ⊢[PRAAx] selfAdjoint G (zeroMat m m) m :=
   matEq_trans (matMul_zero_right m m m G)
@@ -436,8 +439,8 @@ theorem selfAdjoint_reverse_product {G A B C m : PTm n}
     (hA : Γ ⊢[PRAAx] selfAdjoint G A m) (hB : Γ ⊢[PRAAx] selfAdjoint G B m)
     (hC : Γ ⊢[PRAAx] selfAdjoint G C m) (hAB : Γ ⊢[PRAAx] matEq (matMul A B m m m) C m m) :
     Γ ⊢[PRAAx] matEq (matMul B A m m m) C m m :=
-  matEq_trans (matEq_symm (rectMetricAdjoint_eq_of_pair hGnz (adjoint_pair_mul hA hB)))
-    (matEq_trans (rectMetricAdjoint_congr_matEq hAB) (rectMetricAdjoint_eq_of_pair hGnz hC))
+  ipra_chain matEq_trans [matEq_symm (rectMetricAdjoint_eq_of_pair hGnz (adjoint_pair_mul hA hB)),
+    rectMetricAdjoint_congr_matEq hAB, rectMetricAdjoint_eq_of_pair hGnz hC]
 
 theorem matTrace_linear_comb_sq (A B s t m : PTm n) :
     Γ ⊢[PRAAx] rationalEq
@@ -503,9 +506,8 @@ theorem matTrace_linear_comb_sq (A B s t m : PTm n) :
         multiply (multiply (natCode two) (multiply s t)) (matTrace (matMul A B m m m) m) :=
       (multiply_associative (natCode two) (multiply s t) (matTrace (matMul A B m m m) m)).eqSymm
     exact rationalEq_of_eq (r1.eqTrans (add_congr (.eqRefl _) (add_congr r2 (.eqRefl _))))
-  exact rationalEq_trans (rationalEq_of_eq hExpand)
-    (rationalEq_trans (rationalEq_add_congr (rationalEq_add_congr eSS eST) (rationalEq_add_congr eTS eTT))
-      hRegroup)
+  exact ipra_chain rationalEq_trans [rationalEq_of_eq hExpand,
+    rationalEq_add_congr (rationalEq_add_congr eSS eST) (rationalEq_add_congr eTS eTT), hRegroup]
 
 theorem matTrace_linear_sub_sq (A B s t m : PTm n) :
     Γ ⊢[PRAAx] rationalEq
@@ -522,8 +524,8 @@ theorem matTrace_linear_sub_sq (A B s t m : PTm n) :
         ((multiply_negative t scalarOne).eqTrans (negative_congr (multiply_one_right t)))
     have p4 : Γ ⊢[PRAAx] rationalEq (negative (recode t)) (negative t) :=
       rationalEq_negative_congr (rationalEq_recode t)
-    exact matEq_trans p1 (matEq_trans p2
-      (scaleMat_congr_matEq (rationalEq_trans (rationalEq_of_eq p3) p4) (matEq_refl B m m)))
+    exact ipra_chain matEq_trans [p1, p2,
+      scaleMat_congr_matEq (rationalEq_trans (rationalEq_of_eq p3) p4) (matEq_refl B m m)]
   have hMat : Γ ⊢[PRAAx] matEq
       (matSub (scaleMat s A m m) (scaleMat t B m m) m m)
       (matAdd (scaleMat s A m m) (scaleMat (negative t) B m m) m m) m m :=
@@ -574,7 +576,7 @@ theorem matTrace_linear_sub_sq (A B s t m : PTm n) :
       simp only [ZT.toZ_mul, ZT.toZ_neg, ZT.toZ_ofNat, Q.mk_mul, map_mul]
       ring
     exact rationalEq_of_eq (add_congr (.eqRefl _) (add_congr e1 (multiply_congr e2 (.eqRefl _))))
-  exact rationalEq_trans (rationalEq_of_eq h1) (rationalEq_trans h2 hR)
+  exact ipra_chain rationalEq_trans [rationalEq_of_eq h1, h2, hR]
 
 private theorem cauchy_schwarz_eval_id (qA qB pAB : PTm n) :
     Γ ⊢[PRAAx]
@@ -709,8 +711,8 @@ theorem trace_self_adjoint_cauchy_schwarz (G A B m : PTm n)
       have hOneSq : Δ₀₁ ⊢[PRAAx] rationalEq (multiply scalarOne scalarOne) scalarOne :=
         rationalEq_trans (rationalEq_of_eq (multiply_one_left scalarOne)) (rationalEq_recode scalarOne)
       have hT3 : Δ₀₁ ⊢[PRAAx] rationalEq (multiply (multiply scalarOne scalarOne) qB) qB :=
-        rationalEq_trans (rationalEq_multiply_congr hOneSq (rationalEq_refl qB))
-          (rationalEq_trans (rationalEq_of_eq (multiply_one_left qB)) (rationalEq_recode qB))
+        ipra_chain rationalEq_trans [rationalEq_multiply_congr hOneSq (rationalEq_refl qB),
+          rationalEq_of_eq (multiply_one_left qB), rationalEq_recode qB]
       have hComb : Δ₀₁ ⊢[PRAAx] rationalEq (matTrace (matMul M M m m m) m)
           (add scalarZero (add (negative (add qB scalarOne)) qB)) :=
         rationalEq_trans hExp
@@ -1010,8 +1012,8 @@ theorem trace_centered_sq_eq (A P η m : PTm n)
   have hT1 : Γ ⊢[PRAAx] rationalEq
       (multiply (multiply scalarOne scalarOne) (matTrace (matMul A A m m m) m))
       (matTrace (matMul A A m m m) m) :=
-    rationalEq_trans (rationalEq_multiply_congr hOneSq (rationalEq_refl _))
-      (rationalEq_trans (rationalEq_of_eq (multiply_one_left _)) (rationalEq_recode _))
+    ipra_chain rationalEq_trans [rationalEq_multiply_congr hOneSq (rationalEq_refl _),
+      rationalEq_of_eq (multiply_one_left _), rationalEq_recode _]
   have hT2 : Γ ⊢[PRAAx] rationalEq
       (negative (multiply (multiply (natCode two) (multiply scalarOne η)) (matTrace (matMul A P m m m) m)))
       (negative (multiply (multiply (natCode two) η) (matTrace A m))) :=
@@ -1024,8 +1026,8 @@ theorem trace_centered_sq_eq (A P η m : PTm n)
       (multiply (multiply η η) (matTrace (matMul P P m m m) m))
       (multiply (multiply η η) (matTrace P m)) :=
     rationalEq_multiply_congr (rationalEq_refl _) (rationalEq_of_eq (matTrace_congr_matEq hP2))
-  exact rationalEq_trans (rationalEq_of_eq h1)
-    (rationalEq_trans h2 (rationalEq_add_congr hT1 (rationalEq_add_congr hT2 hT3)))
+  exact ipra_chain rationalEq_trans [rationalEq_of_eq h1, h2,
+    rationalEq_add_congr hT1 (rationalEq_add_congr hT2 hT3)]
 
 /-- **Matrix-level orbit Cauchy–Schwarz inequality**:
 for `G`-self-adjoint `A, P`, `G`-orthogonal projector `D` with `P D = D`, and scalar `ρ`,
@@ -1390,8 +1392,8 @@ theorem matrix_greedy_energy_upper (G A Ck Qproj b k s m : PTm n)
     have hOneSq : Γ ⊢[PRAAx] rationalEq (multiply scalarOne scalarOne) scalarOne :=
       rationalEq_trans (rationalEq_of_eq (multiply_one_left scalarOne)) (rationalEq_recode scalarOne)
     have hT1 : Γ ⊢[PRAAx] rationalEq (multiply (multiply scalarOne scalarOne) rDelta2) rDelta2 :=
-      rationalEq_trans (rationalEq_multiply_congr hOneSq (rationalEq_refl _))
-        (rationalEq_trans (rationalEq_of_eq (multiply_one_left _)) (rationalEq_recode _))
+      ipra_chain rationalEq_trans [rationalEq_multiply_congr hOneSq (rationalEq_refl _),
+        rationalEq_of_eq (multiply_one_left _), rationalEq_recode _]
     have hT2 : Γ ⊢[PRAAx] rationalEq
         (negative (multiply (multiply (natCode two) (multiply scalarOne b6inv))
           (matTrace (matMul Delta Ck m m m) m)))
@@ -1456,8 +1458,8 @@ theorem matrix_greedy_energy_upper (G A Ck Qproj b k s m : PTm n)
     have hDecomp : Γ ⊢[PRAAx] matEq A (matAdd Qproj Delta m m) m m :=
       matEq_symm (matEq_trans (matAdd_comm Qproj Delta m m) (matAdd_sub_cancel A Qproj m m))
     have hCkA : Γ ⊢[PRAAx] matEq (matMul Ck A m m m) (matAdd Ck (matMul Ck Delta m m m) m m) m m :=
-      matEq_trans (matMul_congr_right Ck m m m hDecomp)
-        (matEq_trans (matMul_add_right Ck Qproj Delta m m m) (matAdd_congr_matEq hCkQ (matEq_refl _ m m)))
+      ipra_chain matEq_trans [matMul_congr_right Ck m m m hDecomp,
+        matMul_add_right Ck Qproj Delta m m m, matAdd_congr_matEq hCkQ (matEq_refl _ m m)]
     have hTrEq : Γ ⊢[PRAAx] rE ≐ add (matTrace Ck m) rCkDelta :=
       (matTrace_congr_matEq hCkA).eqTrans (matTrace_add Ck (matMul Ck Delta m m m) m)
     have hLeRat : Γ ⊢[PRAAx] rationalLE rE (add (natCode k) rCkDelta) :=
@@ -1530,8 +1532,7 @@ theorem matrix_greedy_step_199_200
   have hASA : Γ ⊢[PRAAx] selfAdjoint G₂ A m :=
     selfAdjoint_mul_adjoint_left G₁ G₂ P₀ M m hG₁sym hG₂sym hG₂nz
   have hAQ : Γ ⊢[PRAAx] matEq (matMul A Qproj m m m) A m m :=
-    matEq_trans (matMul_assoc (rectMetricAdjoint G₁ G₂ P₀ M m) P₀ Qproj m M m m)
-      (matMul_congr_right (rectMetricAdjoint G₁ G₂ P₀ M m) m M m hP0Q)
+    matMul_replace_right (rectMetricAdjoint G₁ G₂ P₀ M m) m hP0Q
   have hOne1000 : Γ ⊢[PRAAx] le one (num 1000 : PTm n) := by
     refine le_of_eq_add (d := num 999) ?_
     apply deriveNat; ipra_simps; norm_num
@@ -1687,8 +1688,8 @@ theorem matrix_greedy_step_199_200
       matAdd_sub_cancel (scaleMat vs A m m) Qproj m m
     have hDmul : Γ ⊢[PRAAx] matEq (matAdd (matMul D Z m m m) (matMul D Qproj m m m) m m)
         (scaleMat vs (matMul D A m m m) m m) m m :=
-      matEq_trans (matEq_symm (matMul_add_right D Z Qproj m m m))
-        (matEq_trans (matMul_congr_right D m m m hDecomp) (scaleMat_mul_left vs D A m m m))
+      ipra_chain matEq_trans [matEq_symm (matMul_add_right D Z Qproj m m m),
+        matMul_congr_right D m m m hDecomp, scaleMat_mul_left vs D A m m m]
     have hTrEq : Γ ⊢[PRAAx] rationalEq (add rDZ (natCode l)) (multiply vs rDA) := by
       have e1 : Γ ⊢[PRAAx] matTrace (matAdd (matMul D Z m m m) (matMul D Qproj m m m) m m) m ≐
           add (matTrace (matMul D Z m m m) m) (matTrace (matMul D Qproj m m m) m) :=

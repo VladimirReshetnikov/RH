@@ -1,3 +1,5 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixProducts
+import IPRADerivations.Core.Chain
 import IPRADerivations.Core.LogicTactics
 import IPRADerivations.Core.OffsetOrder
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalOptimalCarry
@@ -34,60 +36,54 @@ namespace LeanProofs.IPRA.Analysis.RationalBlockTriangular
 
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (prime_two)
 open LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalFirstBlockDeterminant
-  (zeroAfterFirstColumn subst_zeroAfterFirstColumn zero_after_first_at
-   tailTable subst_tailTable tail_lookup scalar_det_first_block)
+  (zeroAfterFirstColumn subst_zeroAfterFirstColumn tailTable subst_tailTable tail_lookup
+   scalar_det_first_block)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalHorner (qzero subst_qzero qadd subst_qadd qmul subst_qmul canonical)
+open GaussianRationalHorner (qzero subst_qzero qadd subst_qadd qmul subst_qmul)
 open GaussianRationalRowIndependence (transpose subst_transpose transpose_lookup)
-open GaussianRationalSyntheticDivision (qone qmul_congr qzero_add qadd_congr qmul_zero_left qmul_zero_right)
+open GaussianRationalSyntheticDivision (qone qmul_congr)
 open GaussianRationalValueEquality (equal_values_of_recode_equal)
 open GaussianScalarDeterminant (scalarDet subst_scalarDet scalarCellsEqual scalarRowEqual scalar_det_congr)
 open GaussianScalarDeterminantTranspose (scalar_det_transpose)
 open GaussianTranslatedNonconstant (recode_congr)
-open RationalAlgebra (add_congr multiply_congr negative_congr add_commutative add_associative
-  multiply_commutative multiply_associative)
+open RationalAlgebra
+  (add_congr multiply_congr add_commutative add_associative multiply_commutative multiply_associative)
 open RationalArgmin (rationalEq subst_rationalEq)
-open RationalArithmetic (add negative multiply recode subst_add subst_negative subst_multiply
-  add_guard negative_guard recode_guard)
-open RationalBlockMatrices (subMat subst_subMat subMat_at hcatMat subst_hcatMat hcatMat_left
-  hcatMat_right integralRect_hcatMat vcatMat subst_vcatMat vcatMat_top vcatMat_bot
-  integralRect_vcatMat blockDiagMat subst_blockDiagMat blockDiagMat_tl blockDiagMat_tr
-  blockDiagMat_bl blockDiagMat_br integralRect_blockDiagMat determinant_blockDiag
-  determinant_blockDiag_id_left determinant_blockDiag_id_right
-  shiftPermIdx subst_shiftPermIdx shiftPermIdx_congr shiftPermIdx_lt shiftPermIdx_ge
-  shiftPermIdx_lt_bound shiftPermIdx_invol shiftPermMat subst_shiftPermMat shiftPermMat_at
-  shiftPermInvMat subst_shiftPermInvMat shiftPermInvMat_at matMul_shiftPerm_left
-  matMul_shiftPermInv_right shiftPerm_inv)
+open RationalArithmetic
+  (add negative multiply subst_add subst_negative subst_multiply add_guard negative_guard)
+open RationalBlockMatrices
+  (subMat subst_subMat subMat_at hcatMat subst_hcatMat hcatMat_left hcatMat_right integralRect_hcatMat
+   vcatMat subst_vcatMat vcatMat_top vcatMat_bot integralRect_vcatMat blockDiagMat subst_blockDiagMat
+   blockDiagMat_tl blockDiagMat_tr blockDiagMat_bl blockDiagMat_br determinant_blockDiag_id_left
+   shiftPermIdx subst_shiftPermIdx shiftPermIdx_congr shiftPermIdx_lt shiftPermIdx_ge shiftPermIdx_lt_bound
+   shiftPermIdx_invol shiftPermMat subst_shiftPermMat shiftPermMat_at shiftPermInvMat subst_shiftPermInvMat
+   shiftPermInvMat_at matMul_shiftPerm_left matMul_shiftPermInv_right shiftPerm_inv)
 open RationalDeterminantPrimeFloor (integral_nonnegative)
 open RationalDeterminantPrimeIntegral (integral integral_add integral_negative subst_integral)
 open RationalDivision (rationalEq_of_eq rationalEq_refl rationalEq_symm rationalEq_trans
   rationalEq_recode rationalEq_add_congr rationalEq_multiply_congr rationalEq_negative_congr
   add_zero_left add_zero_right subtract_self multiply_one_left multiply_one_right)
-open RationalGaussianEmbedding (scalarZero scalarOne subst_scalarZero subst_scalarOne embed subst_embed
-  embed_eq_iff embed_congr embed_equal rational_equal_of_embed embed_zero embed_one embed_add
-  embed_multiply)
+open RationalGaussianEmbedding
+  (scalarZero scalarOne subst_scalarZero subst_scalarOne embed subst_embed embed_eq_iff embed_congr
+   rational_equal_of_embed embed_zero embed_one embed_add embed_multiply)
 open RationalLocalLattice (matMul_hcat_right matMul_hcat_blockDiag)
-open RationalLocalOptimalCarry (qmul_embed_comm wellFormedRect_transpose integralRect_transpose
-  transpose_congr_matEq transpose_transpose transpose_matMul)
-open RationalLocalSmith (isDiagMat isDiagMat_at diagValSum nonzero_multiply_iff determinant_diag_val)
-open RationalMatrixAlgebra (condVal condVal_one condVal_zero subst_condVal isEq isEq_of_eq
-  isEq_of_ne cell_congr matEq matEqRow matEq_intro matEq_at matEq_refl matEq_symm matEq_trans subst_matEq
-  rationalEq_of_lookups wellFormed_scalarZero integral_zero integral_one
-  matMul matMul_congr matMul_congr_left matMul_congr_right matMul_assoc matMul_id_left
-  matMul_id_right matMul_cell_embedding subst_matMul addShiftBody addShiftBody_at qsum_split
-  wellFormed_congr wellFormedRect wellFormedRow wellFormedRect_at wellFormedRect_matMul
-  integralRect integralRectRow integralRect_intro integralRect_at integralRect_congr_matEq
-  integralRect_matMul
-  integralRect_identityMat integral_congr subst_integralRect identityMat subst_identityMat
-  identityMat_diag identityMat_off unimodular determinant_congr
-  determinant_congr_matEq determinant_matMul determinant_identityMat)
+open RationalLocalOptimalCarry (transpose_congr_matEq transpose_transpose transpose_matMul)
+open RationalLocalSmith (isDiagMat diagValSum nonzero_multiply_iff determinant_diag_val)
+open RationalMatrixAlgebra
+  (matMul_replace_left matMul_replace_right condVal condVal_one condVal_zero subst_condVal isEq isEq_of_eq
+   isEq_of_ne cell_congr matEq matEqRow matEq_intro matEq_at matEq_refl matEq_symm matEq_trans subst_matEq
+   rationalEq_of_lookups wellFormed_scalarZero integral_zero integral_one matMul matMul_congr
+   matMul_congr_left matMul_congr_right matMul_id_left matMul_id_right matMul_cell_embedding subst_matMul
+   addShiftBody addShiftBody_at qsum_split wellFormed_congr wellFormedRect wellFormedRow integralRect
+   integralRectRow integralRect_intro integralRect_at integral_congr subst_integralRect identityMat
+   subst_identityMat identityMat_diag identityMat_off unimodular determinant_congr determinant_congr_matEq
+   determinant_matMul determinant_identityMat)
 open RationalPrimeValuation (nonzero subst_nonzero value subst_value congr_value value_multiply)
 open RationalPrimeValuationOrder (zle_refl zle_congr zle_add nonzero_of_rationalEq)
 open RationalRowSpanGaussianEmbedding (matrix subst_matrix matrix_lookup)
-open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant empty_determinant
-  determinant_embedding determinant_equality_iff)
+open RationalScalarDeterminantGaussianEmbedding
+  (determinant subst_determinant determinant_embedding determinant_equality_iff)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -352,6 +348,16 @@ theorem matMul_zero_right (M K N A : PTm n) :
   have hRHS := (embed_congr (zeroMat_at (Γ := Δ) M₂ N₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0)).eqTrans (embed_zero (Γ := Δ))
   have req := (embed_eq_iff (Γ := Δ) _ _).iffMp (hcell.eqTrans (hSumZero.eqTrans hRHS.eqSymm))
   simpa only [Δ, A₂, M₂, K₂, N₂, Syn.shift, subst_matMul, subst_zeroMat] using req
+
+theorem matMul_zero_pair_right (A M : PTm n) {B C N K L : PTm n}
+    (h : Γ ⊢[PRAAx] matEq (matMul B C N K L) (zeroMat N L) N L) :
+    Γ ⊢[PRAAx] matEq (matMul (matMul A B M N K) C M K L) (zeroMat M L) M L :=
+  matEq_trans (matMul_replace_right A M h) (matMul_zero_right M N L A)
+
+theorem matMul_zero_pair_left (C L : PTm n) {A B M N K : PTm n}
+    (h : Γ ⊢[PRAAx] matEq (matMul A B M N K) (zeroMat M K) M K) :
+    Γ ⊢[PRAAx] matEq (matMul A (matMul B C N K L) M N L) (zeroMat M L) M L :=
+  matEq_trans (matMul_replace_left C L h) (matMul_zero_left M K L C)
 
 theorem transpose_zeroMat (M N : PTm n) :
     Γ ⊢[PRAAx] matEq (transpose (zeroMat M N) M N) (zeroMat N M) N M := by
@@ -707,7 +713,7 @@ theorem transpose_blockLowerTri (A C B p q : PTm n) :
   have h1 := transpose_congr_matEq (matEq_blockLowerTri (transpose_transpose (Γ := Γ) A p p)
     (transpose_transpose C q p) (transpose_transpose B q q))
   have h2 := transpose_transpose (Γ := Γ) (blockUpperTri (transpose A p p) (transpose C q p) (transpose B q q) p q) (p + q) (p + q)
-  exact matEq_trans (matEq_symm h1) (matEq_trans (matEq_symm hU) h2)
+  exact ipra_chain matEq_trans [matEq_symm h1, matEq_symm hU, h2]
 
 theorem matMul_blockDiag_blockLowerTri (U V A C B p q : PTm n) :
     Γ ⊢[PRAAx] matEq (matMul (blockDiagMat U V p q) (blockLowerTri A C B p q) (p + q) (p + q) (p + q))
@@ -760,10 +766,9 @@ theorem determinant_conj_inv (P Q M m : PTm n)
       (multiply_associative (determinant M m) (determinant P m) (determinant Q m))
   have dPQ := rationalEq_trans (rationalEq_symm (determinant_matMul (Γ := Γ) P Q m))
     (rationalEq_trans (determinant_congr_matEq _ _ m hPQ) (determinant_identityMat m))
-  exact rationalEq_trans d1 (rationalEq_trans (rationalEq_of_eq eqMul)
-    (rationalEq_trans (rationalEq_multiply_congr (rationalEq_refl (determinant M m)) dPQ)
-      (rationalEq_trans (rationalEq_of_eq (multiply_one_right (determinant M m)))
-        (rationalEq_recode (determinant M m)))))
+  exact ipra_chain rationalEq_trans [d1, rationalEq_of_eq eqMul,
+    rationalEq_multiply_congr (rationalEq_refl (determinant M m)) dPQ,
+    rationalEq_of_eq (multiply_one_right (determinant M m)), rationalEq_recode (determinant M m)]
 
 private def suffixSub (C p q r : PTm n) : PTm n :=
   subMat C zero (PTm.monus p r) q r
@@ -1026,9 +1031,9 @@ theorem determinant_blockLowerTri_id_left (C B p q : PTm n) :
             (embed_multiply scalarOne (determinant L' m)).eqSymm
         exact e0.eqTrans (e1.eqTrans e2)
       have hStep : Δ ⊢[PRAAx] rationalEq (determinant L (succ k + q₁)) (determinant L' m) :=
-        rationalEq_trans (rational_equal_of_embed _ _ hStepEmb)
-          (rationalEq_trans (rationalEq_of_eq (multiply_one_left (determinant L' m)))
-            (rationalEq_recode (determinant L' m)))
+        ipra_chain rationalEq_trans [rational_equal_of_embed _ _ hStepEmb,
+          rationalEq_of_eq (multiply_one_left (determinant L' m)),
+          rationalEq_recode (determinant L' m)]
       exact rationalEq_trans hStep ih
   have hInst : Γ ⊢[PRAAx] rationalEq
       (determinant (blockLowerTri (identityMat p) (suffixSub C p q p) B p q) (p + q))
@@ -1187,8 +1192,7 @@ theorem determinant_blockLowerTri_id_right (A C p q : PTm n) :
         (matEq_refl (transpose A p p) p p)))
   have hIdL := determinant_blockLowerTri_id_left (Γ := Γ) (transpose C q p) (transpose A p p) q p
   have hAt := determinant_transpose (Γ := Γ) A p
-  exact rationalEq_trans hConj (rationalEq_trans hDim
-    (rationalEq_trans hUdet (rationalEq_trans hUt (rationalEq_trans hTmat (rationalEq_trans hIdL hAt)))))
+  exact ipra_chain rationalEq_trans [hConj, hDim, hUdet, hUt, hTmat, hIdL, hAt]
 
 /-- Unconditional determinant factorization of a block lower triangular matrix. -/
 theorem determinant_blockLowerTri (A C B p q : PTm n) :
@@ -1214,7 +1218,7 @@ theorem determinant_blockUpperTri (A C B p q : PTm n) :
   have h2 := determinant_congr_matEq _ _ (p + q) (transpose_blockUpperTri (Γ := Γ) A C B p q)
   have h3 := determinant_blockLowerTri (Γ := Γ) (transpose A p p) (transpose C p q) (transpose B q q) p q
   have h4 := rationalEq_multiply_congr (determinant_transpose (Γ := Γ) A p) (determinant_transpose (Γ := Γ) B q)
-  exact rationalEq_trans h1 (rationalEq_trans h2 (rationalEq_trans h3 h4))
+  exact ipra_chain rationalEq_trans [h1, h2, h3, h4]
 
 theorem determinant_blockLowerTri_val (r A C B p q : PTm n) (hr : Γ ⊢[PRAAx] prime r)
     (hA : Γ ⊢[PRAAx] nonzero (determinant A p)) (hB : Γ ⊢[PRAAx] nonzero (determinant B q)) :
@@ -1366,9 +1370,8 @@ theorem shiftPerm_inv_left (p q : PTm n) :
   have hProd : Γ ⊢[PRAAx] matEq
       (matMul (shiftPermInvMat p q) (shiftPermMat p q) (q + p) (q + p) (q + p))
       (identityMat (q + p)) (q + p) (q + p) :=
-    matEq_trans (matMul_congr_left (shiftPermMat p q) (q + p) (q + p) (q + p) hQeq)
-      (matEq_trans (matMul_congr_right (shiftPermMat q p) (q + p) (q + p) (q + p) hPeq)
-        (shiftPerm_inv q p))
+    ipra_chain matEq_trans [matMul_congr_left (shiftPermMat p q) (q + p) (q + p) (q + p) hQeq,
+      matMul_congr_right (shiftPermMat q p) (q + p) (q + p) (q + p) hPeq, shiftPerm_inv q p]
   refine matEq_intro (matMul (shiftPermInvMat p q) (shiftPermMat p q) (p + q) (p + q) (p + q))
     (identityMat (p + q)) (p + q) (p + q) ?_
   let p₂ := Syn.shift (Syn.shift p)
@@ -1394,8 +1397,8 @@ theorem shiftPerm_inv_left (p q : PTm n) :
   have req : Δ ⊢[PRAAx] rationalEq
       (cell (matMul (shiftPermInvMat p₂ q₂) (shiftPermMat p₂ q₂) (p₂ + q₂) (p₂ + q₂) (p₂ + q₂)) (var 1) (var 0))
       (cell (identityMat (p₂ + q₂)) (var 1) (var 0)) :=
-    rationalEq_trans (rationalEq_of_eq (cell_congr hDim₂ (.eqRefl _) (.eqRefl _)))
-      (rationalEq_trans hM (rationalEq_of_eq (cell_congr hIdEq (.eqRefl _) (.eqRefl _))))
+    ipra_chain rationalEq_trans [rationalEq_of_eq (cell_congr hDim₂ (.eqRefl _) (.eqRefl _)), hM,
+      rationalEq_of_eq (cell_congr hIdEq (.eqRefl _) (.eqRefl _))]
   simpa only [Δ, p₂, q₂, Syn.shift, subst_matMul, subst_shiftPermInvMat, subst_shiftPermMat,
     subst_identityMat, PTm.subst_add] using req
 

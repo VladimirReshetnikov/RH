@@ -1,3 +1,5 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixProducts
+import IPRADerivations.Core.Chain
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalLattice
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalDeterminantValuation
 
@@ -39,7 +41,6 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalHorner (qmul)
-open GaussianRationalFiniteSum (sum_congr_bounded)
 open GaussianRationalMatrixFiniteSums (scalarDot scalarData scalarBody scalar_body_at
   subst_scalarData)
 open GaussianRationalRowIndependence (transpose subst_transpose transpose_lookup)
@@ -52,14 +53,15 @@ open RationalDeterminantGramMatrix (determinant_transpose gramMatrix gram_matrix
 open RationalDeterminantPrimeFloor (integral_nonnegative two_sided_floor)
 open RationalDeterminantPrimeIntegral (integral subst_integral integralMatrix)
 open RationalDivision (rationalEq_refl rationalEq_symm rationalEq_trans rationalEq_of_eq)
-open RationalMatrixAlgebra (wellFormedRect wellFormedRow wellFormedRect_at
-  wellFormedRect_matMul subst_wellFormedRect wellFormed_congr integralRect integralRectRow
-  integralRect_at integralRect_congr_matEq integralRect_matMul integralRect_identityMat
-  integralMatrix_of_integralRect subst_integralRect integral_congr matEq matEqRow matEq_intro matEq_at
-  rationalEq_of_lookups
-  matEq_refl matEq_symm matEq_trans subst_matEq matMul matMul_congr_left matMul_congr_right
-  matMul_assoc matMul_id_left matMul_id_right matMul_cell_embedding subst_matMul identityMat
-  determinant_congr_matEq determinant_matMul determinant_identityMat)
+open RationalMatrixAlgebra
+  (matMul_inverse_pair_left matMul_inverse_pair_right matMul_replace_left matMul_replace_right
+   wellFormedRect wellFormedRow wellFormedRect_at wellFormedRect_matMul subst_wellFormedRect
+   wellFormed_congr integralRect integralRectRow integralRect_at integralRect_congr_matEq
+   integralRect_matMul integralRect_identityMat integralMatrix_of_integralRect subst_integralRect
+   integral_congr matEq matEqRow matEq_intro matEq_at rationalEq_of_lookups matEq_refl matEq_symm
+   matEq_trans subst_matEq matMul matMul_congr_left matMul_congr_right matMul_assoc matMul_id_right
+   matMul_cell_embedding subst_matMul identityMat determinant_congr_matEq determinant_matMul
+   determinant_identityMat)
 open RationalBlockMatrices (subMat hcatMat vcatMat integralRect_hcatMat)
 open RationalPrimeValuation (nonzero value subst_value ratio subst_ratio congr_value
   value_multiply)
@@ -333,9 +335,8 @@ theorem determinant_quadForm_ge_two_rowLatticeVal (p G T M N : PTm n)
         (matMul (matMul (transpose R N N) (matMul (transpose S M N) G N M M) N N M) S N M N)
         (matMul (transpose R N N) K N N N) N N :=
       matMul_assoc (transpose R N N) (matMul (transpose S M N) G N M M) S N N M N
-    exact matEq_trans step1
-      (matEq_trans (matMul_congr_left (matMul S R M N N) N M N step2)
-        (matEq_trans step3 (matMul_congr_left R N N N step4)))
+    exact ipra_chain matEq_trans [step1, matMul_congr_left (matMul S R M N N) N M N step2, step3,
+      matMul_congr_left R N N N step4]
   have hSplit1 := det_val_split_mul hp hQ_eq hdet
   have hNzRK := hSplit1.andE₁
   have hNzR := hSplit1.andE₂.andE₁
@@ -380,8 +381,8 @@ theorem ratSmithInv_det_val (p A m : PTm n)
   have hId := ratSmithInv_mul_right p A m hp hdet
   have hDetOne : Γ ⊢[PRAAx] rationalEq (multiply (determinant A m) (determinant (ratSmithInv p A m) m))
       scalarOne :=
-    rationalEq_trans (rationalEq_symm (determinant_matMul A (ratSmithInv p A m) m))
-      (rationalEq_trans (determinant_congr_matEq _ (identityMat m) m hId) (determinant_identityMat m))
+    ipra_chain rationalEq_trans [rationalEq_symm (determinant_matMul A (ratSmithInv p A m) m),
+      determinant_congr_matEq _ (identityMat m) m hId, determinant_identityMat m]
   have hOne := value_one p hp
   have hProdNz : Γ ⊢[PRAAx] nonzero (multiply (determinant A m) (determinant (ratSmithInv p A m) m)) :=
     nonzero_of_rationalEq hOne.andE₁ hDetOne
@@ -485,9 +486,7 @@ theorem rowLatticeVal_mul_right (p T E M N : PTm n)
   have hD'Det := rowBasis_det_val p TE M N hp hNM hrankTE
   have hEinvVal := ratSmithInv_det_val p E N hp hdetE
   have hTEInv_eq : Γ ⊢[PRAAx] matEq (matMul TE Einv M N N) T M N :=
-    matEq_trans (matMul_assoc T E Einv M N N N)
-      (matEq_trans (matMul_congr_right T M N N (ratSmithInv_mul_right p E N hp hdetE))
-        (matMul_id_right T M N))
+    matMul_inverse_pair_right T M (ratSmithInv_mul_right p E N hp hdetE)
   have hC'T_eq : Γ ⊢[PRAAx] matEq (matMul C' T N M N) (matMul D' Einv N N N) N N :=
     matEq_trans (matMul_congr_right C' N M N (matEq_symm hTEInv_eq))
       (matEq_symm (matMul_assoc C' TE Einv N M N N))
@@ -540,7 +539,7 @@ theorem filteredRowCost_mul_right_inv (p T E Z M N c : PTm n)
   have hDClears := filteredRowBasis_clears_aux p T Z M N c hp
   have hDDet := filteredRowBasis_det_val p T Z M N c hp hNM hrank
   have hCTEEq : Γ ⊢[PRAAx] matEq (matMul C TE N M N) (matMul D E N N N) N N :=
-    matEq_trans (matEq_symm (matMul_assoc C T E N M N N)) (matMul_congr_left E N N N (matEq_symm hDeq))
+    matMul_replace_left E N (matEq_symm hDeq)
   have hDEVal := det_val_mul_right hp hDDet.andE₁ hdetE
   have hCTEVal := det_val_of_matEq hp hCTEEq hDEVal.andE₁
   have hCTEZ'_eq : Γ ⊢[PRAAx] matEq (matMul (matMul C TE N M N) Z' N N c)
@@ -550,10 +549,8 @@ theorem filteredRowCost_mul_right_inv (p T E Z M N c : PTm n)
         (matMul D (matMul E Z' N N c) N N c) N c :=
       matMul_assoc (Γ := Γ) D E Z' N N N c
     have h3 : Γ ⊢[PRAAx] matEq (matMul E Z' N N c) Z N c :=
-      matEq_trans (matEq_symm (matMul_assoc E Einv Z N N N c))
-        (matEq_trans (matMul_congr_left Z N N c (ratSmithInv_mul_right p E N hp hdetE))
-          (matMul_id_left Z N c))
-    exact matEq_trans h1 (matEq_trans h2 (matMul_congr_right D N N c h3))
+      matMul_inverse_pair_left Z c (ratSmithInv_mul_right p E N hp hdetE)
+    exact ipra_chain matEq_trans [h1, h2, matMul_congr_right D N N c h3]
   have hCTEZ'_int := integralRect_congr_matEq p (matMul (matMul C TE N M N) Z' N N c)
     (matMul D Z N N c) N c hp (wellFormedRect_matMul (matMul C TE N M N) Z' N N c)
     hCTEZ'_eq hDClears
@@ -569,13 +566,10 @@ theorem filteredRowCost_mul_right_inv (p T E Z M N c : PTm n)
   have hD'Det := filteredRowBasis_det_val p TE Z' M N c hp hNM hrankTE
   have hEinvVal := ratSmithInv_det_val p E N hp hdetE
   have hTEInv_eq : Γ ⊢[PRAAx] matEq (matMul TE Einv M N N) T M N :=
-    matEq_trans (matMul_assoc T E Einv M N N N)
-      (matEq_trans (matMul_congr_right T M N N (ratSmithInv_mul_right p E N hp hdetE))
-        (matMul_id_right T M N))
+    matMul_inverse_pair_right T M (ratSmithInv_mul_right p E N hp hdetE)
   have hC'T_eq : Γ ⊢[PRAAx] matEq (matMul C' T N M N) (matMul D' Einv N N N) N N :=
     matEq_trans (matMul_congr_right C' N M N (matEq_symm hTEInv_eq))
-      (matEq_trans (matEq_symm (matMul_assoc C' TE Einv N M N N))
-        (matMul_congr_left Einv N N N (matEq_symm hD'eq)))
+      (matMul_replace_left Einv N (matEq_symm hD'eq))
   have hD'InvVal := det_val_mul_right hp hD'Det.andE₁ hEinvVal.andE₁
   have hC'TVal := det_val_of_matEq hp hC'T_eq hD'InvVal.andE₁
   have hC'TZ_eq : Γ ⊢[PRAAx] matEq (matMul (matMul C' T N M N) Z N N c)
@@ -649,9 +643,7 @@ theorem filteredCost_metric_change_invariance (p H0 H1 T T1 Z Z1 E M N c : PTm n
   let Einv := ratSmithInv p E N
   have hZ1_eq : Γ ⊢[PRAAx] matEq (matMul Einv Z N N c) Z1 N c :=
     matEq_trans (matMul_congr_right Einv N N c (matEq_symm hZ))
-      (matEq_trans (matEq_symm (matMul_assoc Einv E Z1 N N N c))
-        (matEq_trans (matMul_congr_left Z1 N N c (ratSmithInv_mul_left p E N hp hdetE))
-          (RationalMatrixAlgebra.matMul_id_left Z1 N c)))
+      (matMul_inverse_pair_left Z1 c (ratSmithInv_mul_left p E N hp hdetE))
   have hInv := filteredRowCost_mul_right_inv p T E Z M N c hp hNM hrank hdetE
   have hCong := filteredRowCost_congr_matEq p (matMul T E M N N) T1 (matMul Einv Z N N c) Z1 M N c
     hp hNM (matEq_symm hT) hZ1_eq hInv.andE₁
@@ -688,9 +680,7 @@ theorem filteredCost_metric_change_invariance_auto (p H0 T Z E M N c : PTm n)
         (ZT.ofNat two * filteredRowCost p T Z M N c - value p (determinant H0 N)) := by
   intro T1 Z1 H1
   have hZ : Γ ⊢[PRAAx] matEq (matMul E Z1 N N c) Z N c :=
-    matEq_trans (matEq_symm (matMul_assoc E (ratSmithInv p E N) Z N N N c))
-      (matEq_trans (matMul_congr_left Z N N c (ratSmithInv_mul_right p E N hp hdetE))
-        (RationalMatrixAlgebra.matMul_id_left Z N c))
+    matMul_inverse_pair_left Z c (ratSmithInv_mul_right p E N hp hdetE)
   exact filteredCost_metric_change_invariance p H0 H1 T T1 Z Z1 E M N c hp hNM hrank hH0 hdetE
     (matEq_refl T1 M N) hZ (matEq_refl H1 N N)
 
@@ -729,7 +719,7 @@ theorem auxClearCost_le_mul_of_scaled_integral (p T Z M N c b : PTm n)
     have h4 : Γ ⊢[PRAAx] matEq (scaleMat s (matMul C (matMul T Z M N c) N M c) N c)
         (matMul C (scaleMat s (matMul T Z M N c) M c) N M c) N c :=
       matEq_symm (scaleMat_mul_left s C (matMul T Z M N c) N M c)
-    exact matEq_trans h1 (matEq_trans h2 (matEq_trans h3 h4))
+    exact ipra_chain matEq_trans [h1, h2, h3, h4]
   have hRZ_U_int : Γ ⊢[PRAAx] integralRect p (matMul (matMul R Z N N c) U N c c) N c :=
     integralRect_congr_matEq p (matMul (matMul R Z N N c) U N c c)
       (matMul C (scaleMat s (matMul T Z M N c) M c) N M c) N c hp
@@ -1087,9 +1077,8 @@ theorem filteredStackGain_monotone (p T1 T2 Y Z E M1 M2 u c : PTm n) (k : ZT n)
   have hC1'Int : Γ ⊢[PRAAx] integralRect p C1' N M2 :=
     integralRect_matMul p C1 E N M1 M2 hp hC1Int hE
   have hC1'T2_eq : Γ ⊢[PRAAx] matEq (matMul C1' T2 N M2 N) D1 N N :=
-    matEq_trans (matMul_assoc C1 E T2 N M1 M2 N)
-      (matEq_trans (matMul_congr_right C1 N M1 N (matEq_symm heq))
-        (matEq_symm (filteredRowBasis_eq_coord_T p T1 Z M1 N c)))
+    matEq_trans (matMul_replace_right C1 N (matEq_symm heq))
+      (matEq_symm (filteredRowBasis_eq_coord_T p T1 Z M1 N c))
   have hC1'T2Z_eq : Γ ⊢[PRAAx] matEq (matMul (matMul C1' T2 N M2 N) Z N N c)
       (matMul D1 Z N N c) N c :=
     matMul_congr_left Z N N c hC1'T2_eq
@@ -1126,13 +1115,12 @@ theorem filteredStackGain_monotone (p T1 T2 Y Z E M1 M2 u c : PTm n) (k : ZT n)
         (scaleMat s (matMul (matMul Qmat (matMul D2 Y N N u) N N u) U1 N u u) N u) N u :=
       scaleMat_mul_right s (matMul Qmat (matMul D2 Y N N u) N N u) U1 N u u
     have h4 : Γ ⊢[PRAAx] matEq (matMul Qmat (matMul D2 Y N N u) N N u) (matMul D1 Y N N u) N u :=
-      matEq_trans (matEq_symm (matMul_assoc Qmat D2 Y N N N u))
-        (matMul_congr_left Y N N u (matEq_symm hD1_eq))
+      matMul_replace_left Y u (matEq_symm hD1_eq)
     have h5 : Γ ⊢[PRAAx] matEq
         (scaleMat s (matMul (matMul Qmat (matMul D2 Y N N u) N N u) U1 N u u) N u)
         (scaleMat s (matMul (matMul D1 Y N N u) U1 N u u) N u) N u :=
       scaleMat_congr_matEq (rationalEq_refl _) (matMul_congr_left U1 N u u h4)
-    exact matEq_trans h1 (matEq_trans h2 (matEq_trans h3 h5))
+    exact ipra_chain matEq_trans [h1, h2, h3, h5]
   have hQX_int : Γ ⊢[PRAAx] integralRect p (matMul Qmat X N N u) N u :=
     integralRect_congr_matEq p (matMul Qmat X N N u)
       (scaleMat s (matMul (matMul D1 Y N N u) U1 N u u) N u) N u hp

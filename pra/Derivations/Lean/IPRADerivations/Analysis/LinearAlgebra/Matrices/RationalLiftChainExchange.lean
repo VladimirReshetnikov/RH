@@ -1,3 +1,5 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixProducts
+import IPRADerivations.Core.Chain
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixQuotient
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalKroneckerProduct
 import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.ProductRatios
@@ -84,7 +86,8 @@ open RationalLocalOptimalCarry (transpose_congr_matEq transpose_transpose transp
 open RationalPositiveDefiniteInverse
   (ratInv subst_ratInv ratInv_mul_left ratInv_symmetric symmetric_to_matEq_transpose)
 open RationalMatrixAlgebra
-  (identityMat subst_identityMat matEq matEq_refl matEq_symm matEq_trans
+  (matMul_replace_right
+   identityMat subst_identityMat matEq matEq_refl matEq_symm matEq_trans
     matEq_congr subst_matEq matMul subst_matMul matMul_congr_left matMul_congr_right matMul_assoc
     matMul_id_left matMul_id_right determinant_congr_matEq determinant_matMul determinant_identityMat)
 open RationalMatrixTraceAndProjectors
@@ -412,7 +415,7 @@ theorem determinant_metricGram_right_factor (G M B m r : PTm n) :
     (rationalEq_multiply_comm (Γ := Γ) (determinant (metricGram G M m r) r) (determinant B r))
   have assoc2 := rationalEq_symm (rationalEq_of_eq (Γ := Γ) (multiply_associative (determinant B r)
     (determinant B r) (determinant (metricGram G M m r) r)))
-  exact rationalEq_trans d6 (rationalEq_trans assoc1 (rationalEq_trans comm assoc2))
+  exact ipra_chain rationalEq_trans [d6, assoc1, comm, assoc2]
 
 /-- Signed prime-valuation identity for `det((M B)ᵀ G (M B)) = (det B)² · det(Mᵀ G M)`. -/
 theorem val_determinant_metricGram_right_factor (p G M B m r : PTm n)
@@ -479,7 +482,7 @@ theorem squareAdjoint_of_operator_adj
       d_ik2 d_i1k1 d_i1k d_i1k)
   have hR3 : Γ ⊢[PRAAx] _ := scaleMat_congr_matEq (rationalEq_refl kappa)
     (matMul_congr_right (transpose Dnext d_i1k1 d_ik2) d_ik2 d_i1k1 d_i1k (matEq_symm hInter))
-  exact matEq_trans (matEq_symm hL) (matEq_trans hMul (matEq_trans hR1 (matEq_trans hR2 hR3)))
+  exact ipra_chain matEq_trans [matEq_symm hL, hMul, hR1, hR2, hR3]
 
 /-! ### Rational Finite Products `ratProd` and Signed Valuation Sum `valSum` -/
 
@@ -534,7 +537,7 @@ theorem ratProd_congr_bounded (f g : PTm 2) (N x y : PTm n)
         exact ha.impE hj
       have hL := rationalEq_of_eq (ratProd_succ (Γ := Δ) f j x₁)
       have hR := rationalEq_symm (rationalEq_of_eq (ratProd_succ (Γ := Δ) g j y₁))
-      exact rationalEq_trans hL (rationalEq_trans (rationalEq_multiply_congr hih hf) hR)
+      exact ipra_chain rationalEq_trans [hL, rationalEq_multiply_congr hih hf, hR]
   simpa only [P, subst_rationalEq, subst_ratProd, Syn.subst_var, Syn.inst_zero,
     Syn.subst_inst_shift] using atN
 
@@ -570,7 +573,7 @@ theorem ratProd_shift (f : PTm 2) (N x : PTm n) :
         (ratProd (shiftBody f) j x₁) (inst2 (shiftBody f) j x₁)
       have s4 := rationalEq_multiply_congr (rationalEq_refl (inst2 f zero x₁))
         (rationalEq_symm (rationalEq_of_eq (ratProd_succ (Γ := Δ) (shiftBody f) j x₁)))
-      exact rationalEq_trans s1 (rationalEq_trans s2 (rationalEq_trans s3 s4))
+      exact ipra_chain rationalEq_trans [s1, s2, s3, s4]
   simpa only [P, subst_rationalEq, subst_ratProd, subst_multiply, subst_inst2,
     PTm.subst_succ, PTm.subst_zero, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using
     hall.allE N
@@ -617,11 +620,11 @@ theorem ratProd_mul (f g : PTm 2) (N x : PTm n) :
         have t4 := rationalEq_multiply_congr (rationalEq_refl A)
           (rationalEq_multiply_assoc (Γ := Δ) a B b)
         have t5 := rationalEq_symm (rationalEq_multiply_assoc (Γ := Δ) A a (multiply B b))
-        exact rationalEq_trans t1 (rationalEq_trans t2 (rationalEq_trans t3 (rationalEq_trans t4 t5)))
+        exact ipra_chain rationalEq_trans [t1, t2, t3, t4, t5]
       have e4 := rationalEq_multiply_congr
         (rationalEq_symm (rationalEq_of_eq (ratProd_succ (Γ := Δ) f j x₁)))
         (rationalEq_symm (rationalEq_of_eq (ratProd_succ (Γ := Δ) g j x₁)))
-      exact rationalEq_trans e1 (rationalEq_trans e2 (rationalEq_trans e3 (rationalEq_trans (rearr _ _ _ _) e4)))
+      exact ipra_chain rationalEq_trans [e1, e2, e3, rearr _ _ _ _, e4]
   simpa only [P, subst_rationalEq, subst_ratProd, subst_multiply, Syn.subst_var,
     Syn.inst_zero, Syn.subst_inst_shift] using hall.allE N
 
@@ -650,7 +653,7 @@ theorem ratProd_const (c : PTm 1) (N x : PTm n) :
         rw [inst2_constBody]
         exact rationalEq_multiply_congr (Prf.hyp0 : Δ ⊢[PRAAx] _) (rationalEq_refl (inst1 c x₁))
       have e3 := rationalEq_symm (rationalEq_of_eq (power_succ (Γ := Δ) (inst1 c x₁) j))
-      exact rationalEq_trans e1 (rationalEq_trans e2 e3)
+      exact ipra_chain rationalEq_trans [e1, e2, e3]
   simpa only [P, subst_rationalEq, subst_ratProd, subst_power, subst_inst1, Syn.subst_var,
     Syn.inst_zero, Syn.subst_inst_shift] using hall.allE N
 
@@ -782,7 +785,7 @@ theorem matProd_shift (A : PTm 2) (d : PTm 1) (N x : PTm n) :
     have q1 : Γ ⊢[PRAAx] _ := matEq_symm (matMul_congr_left (inst2 A zero x) (inst1 d x) (inst1 d x) (inst1 d x)
       (matEq_of_eq (matProd_zero (Γ := Γ) (shiftBody A) d x)))
     have q2 : Γ ⊢[PRAAx] _ := matEq_symm (matMul_id_left (inst2 A zero x) (inst1 d x) (inst1 d x))
-    exact matEq_trans p1 (matEq_trans p2 (matEq_trans p3 (matEq_trans q2 q1)))
+    exact ipra_chain matEq_trans [p1, p2, p3, q2, q1]
   · simp only [LHS, RHS, d₁, x₁, subst_matEq, subst_matProd, subst_matMul, subst_inst2, subst_inst1,
       PTm.subst_succ, PTm.subst_zero, Syn.subst_var, Syn.repl_zero, subst_repl_shift]
     let j : PTm (n + 1) := var 0
@@ -800,7 +803,7 @@ theorem matProd_shift (A : PTm 2) (d : PTm 1) (N x : PTm n) :
       (matProd (shiftBody A) d j x₁) (inst2 A zero x₁) dx dx dx dx)
     have s4 : Δ ⊢[PRAAx] _ := matMul_congr_left (inst2 A zero x₁) dx dx dx
       (matEq_symm (matEq_of_eq (matProd_succ (Γ := Δ) (shiftBody A) d j x₁) (M := dx) (N := dx)))
-    exact matEq_trans s1 (matEq_trans s2 (matEq_trans s3 s4))
+    exact ipra_chain matEq_trans [s1, s2, s3, s4]
 
 /-- Scalar body `(k, x) ↦ det(A(k, x), d(x))`. -/
 def detBody (A : PTm 2) (d : PTm 1) : PTm 2 :=
@@ -825,7 +828,7 @@ theorem determinant_matProd (A : PTm 2) (d : PTm 1) (N x : PTm n) :
     · have dL := determinant_congr_matEq _ _ (inst1 d x) (matEq_of_eq (matProd_zero (Γ := Γ) A d x))
       have dId := determinant_identityMat (Γ := Γ) (inst1 d x)
       have dR := rationalEq_symm (rationalEq_of_eq (ratProd_zero (Γ := Γ) (detBody A d) x))
-      exact rationalEq_trans dL (rationalEq_trans dId dR)
+      exact ipra_chain rationalEq_trans [dL, dId, dR]
     · let x₁ := Syn.shift x
       let j : PTm (n + 1) := var 0
       let Δ := P :: Γ.map Fm.shift
@@ -842,7 +845,7 @@ theorem determinant_matProd (A : PTm 2) (d : PTm 1) (N x : PTm n) :
           (multiply (ratProd (detBody A d) j x₁) (inst2 (detBody A d) j x₁)) := by
         rw [inst2_detBody]; exact rationalEq_refl _
       have d6 := rationalEq_symm (rationalEq_of_eq (ratProd_succ (Γ := Δ) (detBody A d) j x₁))
-      exact rationalEq_trans d1 (rationalEq_trans d2 (rationalEq_trans d3 (rationalEq_trans d4 (rationalEq_trans d5 d6))))
+      exact ipra_chain rationalEq_trans [d1, d2, d3, d4, d5, d6]
   simpa only [P, subst_rationalEq, subst_determinant, subst_matProd, subst_inst1,
     subst_ratProd, Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using hall.allE N
 
@@ -917,8 +920,7 @@ theorem matProd_intertwine_rect (A B : PTm 2) (d₁ d₂ : PTm 1) (E N x : PTm n
     have s6 : Δ ⊢[PRAAx] _ := matMul_assoc E₁ (inst2 B j x₁) (matProd B d₂ j x₁) dx₁ dx₂ dx₂ dx₂
     have s7 : Δ ⊢[PRAAx] _ := matMul_congr_right E₁ dx₁ dx₂ dx₂
       (matEq_symm (matEq_of_eq (matProd_succ (Γ := Δ) B d₂ j x₁)))
-    exact matEq_trans s1 (matEq_trans s2 (matEq_trans s3 (matEq_trans s4
-      (matEq_trans s5 (matEq_trans s6 s7)))))
+    exact ipra_chain matEq_trans [s1, s2, s3, s4, s5, s6, s7]
 
 /-! ## Section 1: Lift-Chain Triangle Structure, Chains, Products, and Axioms -/
 
@@ -1856,9 +1858,7 @@ theorem chainCommutes_ind (T : LiftTriangle) (m x i k : PTm n)
       (scaleMat_congr_matEq
         (rationalEq_symm (rationalEq_of_eq (rowProd_succ (Γ := Δ₀) T.alpha i₁ t x₁)))
         (matEq_refl DXsucc (T.dimAt (succ i₁) (succ t) x₁) (T.dimAt i₁ zero x₁)))
-    exact matEq_trans L1 (matEq_trans L2 (matEq_trans L3 (matEq_trans L4
-      (matEq_trans L5 (matEq_trans L6 (matEq_trans L7 (matEq_trans L8
-        (matEq_trans L9 (matEq_trans L10 L11)))))))))
+    exact ipra_chain matEq_trans [L1, L2, L3, L4, L5, L6, L7, L8, L9, L10, L11]
 
 /-- Cleared chain adjointness along row `i`:
 `rowMu(i, k) · G(i, k+1) · X(i, k+1) · J(i) = rowKappa(i, k) · D(i, k)ᵀ · G(i+1, k) · X(i+1, k) · J(i+1)`. -/
@@ -2114,10 +2114,7 @@ theorem chainAdjoint_ind (T : LiftTriangle) (m x i k : PTm n)
       (scaleMat_congr_matEq
         (rationalEq_symm (rationalEq_of_eq (rowProd_succ (Γ := Δ₀) T.kappa i₁ t x₁)))
         (matEq_refl DT_G_L_X (T.dimAt i₁ (succ (succ t)) x₁) (T.d₀At x₁)))
-    exact matEq_trans L1 (matEq_trans L2 (matEq_trans L3 (matEq_trans L4
-      (matEq_trans L5 (matEq_trans L6 (matEq_trans L7 (matEq_trans L8
-        (matEq_trans L9 (matEq_trans L10 (matEq_trans L11 (matEq_trans L12
-          (matEq_trans L13 L14))))))))))))
+    exact ipra_chain matEq_trans [L1, L2, L3, L4, L5, L6, L7, L8, L9, L10, L11, L12, L13, L14]
 
 /-! ## Section 3: Row-to-Row Gram Step, Stem Self-Adjointness, and Triangle Exchange -/
 
@@ -2206,7 +2203,7 @@ theorem gram_chain_succ (T : LiftTriangle) (m x i k : PTm n)
     have a5 : Γ ⊢[PRAAx] _ := scaleMat_congr_matEq (rationalEq_refl (rowLam T i k x))
       (matEq_symm (matMul_assoc (chainMat T (succ i) k x) (T.JAt (succ i) x) (T.SAt i x)
         d_sik (T.dimAt (succ i) zero x) d0 d0))
-    exact matEq_trans a1 (matEq_trans a2 (matEq_trans a3 (matEq_trans a4 a5)))
+    exact ipra_chain matEq_trans [a1, a2, a3, a4, a5]
   have hT_DB : Γ ⊢[PRAAx] matEq
       (scaleMat (rowAlpha T i k x)
         (matMul (transpose B_i d_k1 d0) (transpose (T.DAt i k x) d_sik d_k1) d0 d_k1 d_sik) d0 d_sik)
@@ -2221,7 +2218,7 @@ theorem gram_chain_succ (T : LiftTriangle) (m x i k : PTm n)
         (matMul B_si (T.SAt i x) d_sik d0 d0) d_sik d0)
       (scaleMat_congr_matEq (rationalEq_refl (rowLam T i k x))
         (transpose_matMul B_si (T.SAt i x) d_sik d0 d0))
-    exact matEq_trans (matEq_symm t1) (matEq_trans (transpose_congr_matEq hDB) t2)
+    exact ipra_chain matEq_trans [matEq_symm t1, transpose_congr_matEq hDB, t2]
   have s8 : Γ ⊢[PRAAx] _ := scaleMat_congr_matEq (rationalEq_refl (rowKappa T i k x))
     (matEq_trans (matEq_symm (scaleMat_mul_right (rowAlpha T i k x)
         (matMul (transpose B_i d_k1 d0) (transpose (T.DAt i k x) d_sik d_k1) d0 d_k1 d_sik)
@@ -2235,13 +2232,9 @@ theorem gram_chain_succ (T : LiftTriangle) (m x i k : PTm n)
     (scaleMat_congr_matEq (rationalEq_multiply_comm (Γ := Γ) (rowKappa T i k x) (rowLam T i k x))
       (matEq_refl ST_BT_G_B d0 d0))
   have s11 : Γ ⊢[PRAAx] _ := scaleMat_congr_matEq (rationalEq_refl (multiply (rowLam T i k x) (rowKappa T i k x)))
-    (matEq_trans (matMul_assoc (transpose (T.SAt i x) d0 d0) (transpose B_si d_sik d0)
-        (matMul G_si B_si d_sik d_sik d0) d0 d0 d_sik d0)
-      (matMul_congr_right (transpose (T.SAt i x) d0 d0) d0 d0 d0
-        (matEq_symm (metricGram_split G_si B_si d_sik d0))))
-  exact matEq_trans s1 (matEq_trans s2 (matEq_trans s3 (matEq_trans s4
-    (matEq_trans s5 (matEq_trans s6 (matEq_trans s7 (matEq_trans s8
-      (matEq_trans s9 (matEq_trans s10 s11)))))))))
+    (matMul_replace_right (transpose (T.SAt i x) d0 d0) d0
+      (matEq_symm (metricGram_split G_si B_si d_sik d0)))
+  exact ipra_chain matEq_trans [s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11]
 
 /-- Single-lift Gram matrix equals `S(i)ᵀ G₀` at step `i < m`. -/
 theorem stem_metricGram_eq (T : LiftTriangle) (m x i : PTm n)
@@ -2287,8 +2280,7 @@ theorem stem_metricGram_eq (T : LiftTriangle) (m x i : PTm n)
     (matMul (transpose (T.JAt (succ i) x) d0_i1 d0) (T.GAt (succ i) zero x) d0 d0_i1 d0_i1)
     (T.JAt (succ i) x) d0 d0 d0_i1 d0
   have p8 : Γ ⊢[PRAAx] _ := matMul_congr_right (transpose (T.SAt i x) d0 d0) d0 d0 d0 hB
-  exact matEq_trans p1 (matEq_trans p2 (matEq_trans p3 (matEq_trans p4
-    (matEq_trans p5 (matEq_trans p6 (matEq_trans p7 p8))))))
+  exact ipra_chain matEq_trans [p1, p2, p3, p4, p5, p6, p7, p8]
 
 /-- Self-adjointness of `S(i)` with respect to `G₀`: `G₀ · S(i) = S(i)ᵀ · G₀`. -/
 theorem stem_selfAdjoint_of_symmetric (T : LiftTriangle) (m x i : PTm n)
@@ -2313,8 +2305,7 @@ theorem stem_selfAdjoint_of_symmetric (T : LiftTriangle) (m x i : PTm n)
     matEq_trans (transpose_matMul (transpose (T.SAt i x) (T.d₀At x) (T.d₀At x))
         (T.G₀At x) (T.d₀At x) (T.d₀At x) (T.d₀At x))
       (matMul_congr_matEq hG₀T (transpose_transpose (T.SAt i x) (T.d₀At x) (T.d₀At x)))
-  exact matEq_trans (matEq_symm hRT)
-    (matEq_trans (transpose_congr_matEq (matEq_symm hEq)) (matEq_trans hMT hEq))
+  exact ipra_chain matEq_trans [matEq_symm hRT, transpose_congr_matEq (matEq_symm hEq), hMT, hEq]
 
 /-- Outer triangle exchange induction for any fixed `k₀ ≤ m` and all `i ≤ m - k₀`:
 `(triAlpha(i, k₀) · triMu(i, k₀)) · M(i, k₀) = (triLam(i, k₀) · triKappa(i, k₀)) · stemProd(i, k₀)ᵀ · G₀`. -/
@@ -2466,7 +2457,7 @@ theorem gram_triangle_exchange_at (T : LiftTriangle) (m x k₀ : PTm n)
       have e4 := rationalEq_multiply_congr (rationalEq_refl a)
         (rationalEq_multiply_assoc (Γ := Δ) c b d)
       have e5 := rationalEq_symm (rationalEq_multiply_assoc (Γ := Δ) a c (multiply b d))
-      exact rationalEq_trans e1 (rationalEq_trans e2 (rationalEq_trans e3 (rationalEq_trans e4 e5)))
+      exact ipra_chain rationalEq_trans [e1, e2, e3, e4, e5]
     have hLHS_sc : Δ ⊢[PRAAx] rationalEq (multiply (triAlpha T i (succ k'₂) x₂') (triMu T i (succ k'₂) x₂'))
         (multiply rAM tAM) :=
       rationalEq_trans
@@ -2508,8 +2499,7 @@ theorem gram_triangle_exchange_at (T : LiftTriangle) (m x k₀ : PTm n)
         (matEq_symm (matMul_assoc St (transpose (stemProd T (succ i) k'₂ x₂') d0 d0)
           (T.G₀At x₂') d0 d0 d0 d0)))
         q8)
-    exact matEq_trans q1 (matEq_trans q2' (matEq_trans q3
-      (matEq_trans q4 (matEq_trans q5 (matEq_trans q6 (matEq_trans q7 q8'))))))
+    exact ipra_chain matEq_trans [q1, q2', q3, q4, q5, q6, q7, q8']
 
 theorem gram_triangle_exchange_all (T : LiftTriangle) (m x : PTm n)
     (hValid : Γ ⊢[PRAAx] LiftTriangleValid T m x) :
@@ -2587,13 +2577,12 @@ theorem determinant_lift_chain_exchange (T : LiftTriangle) (m x : PTm n)
   have hStG₀ : Γ ⊢[PRAAx] rationalEq
       (determinant (matMul (transpose (stemProd T zero m x) d0 d0) (T.G₀At x) d0 d0 d0) d0)
       (multiply (determinant (T.G₀At x) d0) (ratProd (detStemBody T) m x)) :=
-    rationalEq_trans hDetProd
-      (rationalEq_trans
-        (rationalEq_multiply_congr (rationalEq_trans hDetTr hDetSt) (rationalEq_refl _))
-        (rationalEq_multiply_comm (ratProd (detStemBody T) m x) (determinant (T.G₀At x) d0)))
+    ipra_chain rationalEq_trans [hDetProd,
+      rationalEq_multiply_congr (rationalEq_trans hDetTr hDetSt) (rationalEq_refl _),
+      rationalEq_multiply_comm (ratProd (detStemBody T) m x) (determinant (T.G₀At x) d0)]
   have hR' := rationalEq_trans hdR
     (rationalEq_multiply_congr (rationalEq_refl _) hStG₀)
-  exact rationalEq_trans (rationalEq_symm hdL) (rationalEq_trans hd0 hR')
+  exact ipra_chain rationalEq_trans [rationalEq_symm hdL, hd0, hR']
 
 /-- Helper: `∏_{r < m} det(singleLiftGram r) = (det G₀)^m · ∏_{r < m} det(S(r))`. -/
 theorem ratProd_detSingleLift (T : LiftTriangle) (m x : PTm n)
@@ -2659,7 +2648,7 @@ theorem determinant_lift_chain_single_lifts (T : LiftTriangle) (m x : PTm n)
     have a1 := rationalEq_symm (rationalEq_multiply_assoc (Γ := Γ) pG pAM dM)
     have a2 := rationalEq_multiply_congr (rationalEq_multiply_comm (Γ := Γ) pG pAM) (rationalEq_refl dM)
     have a3 := rationalEq_multiply_assoc (Γ := Γ) pAM pG dM
-    exact rationalEq_trans a1 (rationalEq_trans a2 a3)
+    exact ipra_chain rationalEq_trans [a1, a2, a3]
   have hR1 : Γ ⊢[PRAAx] rationalEq (multiply pG (multiply pLK (multiply dG dS)))
       (multiply pLK (multiply dG (multiply pG dS))) := by
     have a1 := rationalEq_symm (rationalEq_multiply_assoc (Γ := Γ) pG pLK (multiply dG dS))
@@ -2671,10 +2660,10 @@ theorem determinant_lift_chain_single_lifts (T : LiftTriangle) (m x : PTm n)
     have b3 := rationalEq_multiply_assoc (Γ := Γ) dG pG dS
     exact rationalEq_trans a1 (rationalEq_trans a2 (rationalEq_trans a3
       (rationalEq_multiply_congr (rationalEq_refl pLK)
-        (rationalEq_trans b1 (rationalEq_trans b2 b3)))))
+        (ipra_chain rationalEq_trans [b1, b2, b3]))))
   have hR2 := rationalEq_multiply_congr (rationalEq_refl pLK)
     (rationalEq_multiply_congr (rationalEq_refl dG) (rationalEq_symm (ratProd_detSingleLift T m x hValid)))
-  exact rationalEq_trans (rationalEq_symm hL) (rationalEq_trans hScaled (rationalEq_trans hR1 hR2))
+  exact ipra_chain rationalEq_trans [rationalEq_symm hL, hScaled, hR1, hR2]
 
 /-- Exact prime-valuation balance (and nonvanishing of `det M(0, m)`) for the finite lift triangle:
 `d₀ · (v_p(A_tot) + v_p(M_tot)) + v_p(det M(0, m)) = d₀ · (v_p(L_tot) + v_p(K_tot)) + v_p(det G₀) + ∑_{r < m} v_p(det S(r))`. -/
@@ -2872,9 +2861,8 @@ theorem good_subspace_lift_chain_exchange (T : LiftTriangle) (m x E : PTm n)
   have hT_SE : Γ ⊢[PRAAx] matEq
       (matMul (transpose E d0 du) (transpose (stemProd T zero m x) d0 d0) du d0 d0)
       (matMul (transpose (matProd S_good d_u m x) du du) (transpose E d0 du) du du d0) du d0 :=
-    matEq_trans (matEq_symm (transpose_matMul (stemProd T zero m x) E d0 d0 du))
-      (matEq_trans (transpose_congr_matEq hStemInter)
-        (transpose_matMul E (matProd S_good d_u m x) d0 du du))
+    ipra_chain matEq_trans [matEq_symm (transpose_matMul (stemProd T zero m x) E d0 d0 du),
+      transpose_congr_matEq hStemInter, transpose_matMul E (matProd S_good d_u m x) d0 du du]
   have hR3 : Γ ⊢[PRAAx] _ := scaleMat_congr_matEq
     (rationalEq_refl (multiply (triLam T zero m x) (triKappa T zero m x)))
     (matEq_trans
@@ -2888,8 +2876,8 @@ theorem good_subspace_lift_chain_exchange (T : LiftTriangle) (m x E : PTm n)
             (T.G₀At x) du du d0 d0))
           (matMul_assoc (transpose (matProd S_good d_u m x) du du)
             (matMul (transpose E d0 du) (T.G₀At x) du d0 d0) E du du d0 du))))
-  exact matEq_trans (matEq_symm hL3) (matEq_trans (matEq_symm hL2)
-    (matEq_trans (matEq_symm hL1) (matEq_trans hMulLR (matEq_trans hR1 (matEq_trans hR2 hR3)))))
+  exact ipra_chain matEq_trans [matEq_symm hL3, matEq_symm hL2, matEq_symm hL1, hMulLR, hR1, hR2,
+    hR3]
 
 /-- Determinant factorization on an invariant subspace `E : d₀ × d_u`. -/
 theorem determinant_good_subspace_lift_chain_exchange (T : LiftTriangle) (m x E : PTm n)
@@ -2928,8 +2916,8 @@ theorem determinant_good_subspace_lift_chain_exchange (T : LiftTriangle) (m x E 
     (rationalEq_trans
       (rationalEq_multiply_congr (rationalEq_trans hDetTr hDetS) (rationalEq_refl _))
       (rationalEq_multiply_comm (ratProd (detBody S_good d_u) m x) _))
-  exact rationalEq_trans (rationalEq_symm hdL) (rationalEq_trans hd0
-    (rationalEq_trans hdR (rationalEq_multiply_congr (rationalEq_refl _) hStG)))
+  exact ipra_chain rationalEq_trans [rationalEq_symm hdL, hd0, hdR,
+    rationalEq_multiply_congr (rationalEq_refl _) hStG]
 
 /-- Exact prime-valuation identity on an invariant subspace `E : d₀ × d_u`. -/
 theorem val_determinant_good_subspace_lift_chain_exchange (T : LiftTriangle) (p m x E : PTm n)
@@ -3073,7 +3061,7 @@ theorem determinant_weightedChain_exchange (T : LiftTriangle) (w : PTm 2) (m x :
     (rationalEq_refl (determinant (nodeGram T zero m x) d0))
   have hAssoc2 := rationalEq_multiply_assoc (Γ := Γ) pW2 pAM (determinant (nodeGram T zero m x) d0)
   have hEx := rationalEq_multiply_congr (rationalEq_refl pW2) (determinant_lift_chain_exchange T m x hValid)
-  exact rationalEq_trans hL (rationalEq_trans hAssoc1 (rationalEq_trans hComm (rationalEq_trans hAssoc2 hEx)))
+  exact ipra_chain rationalEq_trans [hL, hAssoc1, hComm, hAssoc2, hEx]
 
 /-! ### Kronecker Product of Lift Triangles -/
 
@@ -3402,7 +3390,7 @@ private theorem kronTriangle_firstAdjoint (T₁ T₂ : LiftTriangle) (m x₁ x�
         (T₁.dimAt i one y₁) (T₁.dimAt (succ i) zero y₁) (T₁.dimAt (succ i) zero y₁)
         (T₂.dimAt i one y₂) (T₂.dimAt (succ i) zero y₂) (T₂.dimAt (succ i) zero y₂)))
   have hCore : Δ ⊢[PRAAx] _ := matEq_trans hKronL (matEq_trans hKron1
-    (matEq_trans (matKron_congr_matEq f1 f2) (matEq_trans (matEq_symm hKronR0) (matEq_symm hKronR1))))
+    (ipra_chain matEq_trans [matKron_congr_matEq f1 f2, matEq_symm hKronR0, matEq_symm hKronR1]))
   have eLJ := congrMatMul (kron_LAt (Γ := Δ) T₁ T₂ i zero y₁ y₂) (kron_JAt T₁ T₂ i y₁ y₂)
     (kron_dimAt T₁ T₂ i one y₁ y₂) (kron_dimAt T₁ T₂ i zero y₁ y₂) (kron_d₀At T₁ T₂ y₁ y₂)
   have eL := congrMatMul (kron_GAt (Γ := Δ) T₁ T₂ i one y₁ y₂) eLJ
@@ -3462,7 +3450,7 @@ private theorem kronTriangle_stemIdentity (T₁ T₂ : LiftTriangle) (m x₁ x�
     (T₁.dimAt (succ i) zero y₁) (T₁.d₀At y₁) (T₁.d₀At y₁)
     (T₂.dimAt (succ i) zero y₂) (T₂.d₀At y₂) (T₂.d₀At y₂)
   have hCore : Δ ⊢[PRAAx] _ := matEq_trans hKronL2
-    (matEq_trans hKronL1 (matEq_trans (matKron_congr_matEq s1 s2) (matEq_symm hKronR)))
+    (ipra_chain matEq_trans [hKronL1, matKron_congr_matEq s1 s2, matEq_symm hKronR])
   have eDL := congrMatMul (kron_DAt (Γ := Δ) T₁ T₂ i zero y₁ y₂) (kron_LAt T₁ T₂ i zero y₁ y₂)
     (kron_dimAt T₁ T₂ (succ i) zero y₁ y₂) (kron_dimAt T₁ T₂ i one y₁ y₂) (kron_dimAt T₁ T₂ i zero y₁ y₂)
   have eL := congrMatMul eDL (kron_JAt (Γ := Δ) T₁ T₂ i y₁ y₂)
@@ -3919,7 +3907,7 @@ theorem chainMat_kronTriangle (T₁ T₂ : LiftTriangle) (i k x₁ x₂ : PTm n)
         (M := T₁.dimAt i₁ (succ j) y₁) (N := T₁.dimAt i₁ zero y₁)))
       (matEq_symm (matEq_of_eq (chainMat_succ (Γ := Δ) T₂ i₁ j y₂)
         (M := T₂.dimAt i₁ (succ j) y₂) (N := T₂.dimAt i₁ zero y₂)))
-    exact matEq_trans s1 (matEq_trans s2 (matEq_trans s3 s4))
+    exact ipra_chain matEq_trans [s1, s2, s3, s4]
 
 /-- Node Gram matrices of a Kronecker triangle factor as the Kronecker product of node Gram matrices. -/
 theorem nodeGram_kronTriangle (T₁ T₂ : LiftTriangle) (i k x₁ x₂ : PTm n) :

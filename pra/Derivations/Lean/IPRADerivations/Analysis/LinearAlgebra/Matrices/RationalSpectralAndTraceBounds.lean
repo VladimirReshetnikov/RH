@@ -1,3 +1,5 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixProducts
+import IPRADerivations.Core.Chain
 import IPRADerivations.Core.OffsetOrder
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalLoewnerAndFischer
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixTraceAndProjectors
@@ -81,7 +83,8 @@ open RationalRepresentations (represents_add represents_multiply)
 open RationalScalarPowerGaussianEmbedding (power subst_power power_zero power_succ powerF)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
 open RationalSupMetric (numeratorOf denominatorOf subst_numeratorOf subst_denominatorOf)
-open RationalMatrixAlgebra (cell_congr identityMat subst_identityMat identityMat_at diagMat
+open RationalMatrixAlgebra (matMul_inverse_pair_right
+  cell_congr identityMat subst_identityMat identityMat_at diagMat
   subst_diagMat matEq matEq_intro matEq_at matEq_refl matEq_symm matEq_trans matEq_of_eq matMul
   subst_matMul matEq_matMul matMul_congr_left matMul_congr_right matMul_assoc matMul_id_left
   matMul_id_right matMul_diag_left determinant_congr determinant_congr_matEq determinant_matMul
@@ -302,15 +305,15 @@ theorem nonneg_of_add_pos_mul_nonneg {a c : PTm n}
     rationalEq_trans (rationalEq_multiply_congr hmEps (rationalEq_refl c))
       (rationalEq_of_eq ((multiply_commutative (negative a) c).eqTrans (multiply_negative c a)))
   have hSimpl : Δ ⊢[PRAAx] rationalEq (multiply m (add a (multiply ε c))) a := by
-    refine rationalEq_trans hDist (rationalEq_trans (rationalEq_add_congr hMa hNegCa) ?_)
+    refine ipra_chain rationalEq_trans [hDist, rationalEq_add_congr hMa hNegCa, ?_]
     have hAssoc : Δ ⊢[PRAAx] add (add (multiply c a) a) (negative (multiply c a)) ≐
         add a (add (multiply c a) (negative (multiply c a))) :=
       (add_associative (multiply c a) a (negative (multiply c a))).eqTrans
         ((add_congr (.eqRefl _) (add_commutative a _)).eqTrans
           ((add_associative _ _ _).eqSymm.eqTrans (add_commutative _ a)))
-    exact rationalEq_trans (rationalEq_of_eq hAssoc)
-      (rationalEq_trans (rationalEq_add_congr (rationalEq_refl a) (rationalEq_of_eq (subtract_self _)))
-        (rationalEq_add_zero_right a))
+    exact ipra_chain rationalEq_trans [rationalEq_of_eq hAssoc,
+      rationalEq_add_congr (rationalEq_refl a) (rationalEq_of_eq (subtract_self _)),
+      rationalEq_add_zero_right a]
   exact not_nonneg_of_neg_pos (x := a) Prf.hyp0 (rationalLE_of_rationalEq_right hSimpl hScaled)
 
 /-- PSD predicate respects matrix congruence `matEq A B m m`. -/
@@ -408,7 +411,7 @@ theorem trace_mul_posDef_posSemiDef_nonneg {A B m : PTm n}
     have a3 : Γ ⊢[PRAAx] matEq (matMul L (matMul B V m m m) m m m) M m m :=
       matEq_trans (matMul_congr_left (matMul B V m m m) m m m (matEq_symm (transpose_transpose L m m)))
         (matEq_symm (matMul_assoc (transpose V m m) B V m m m m))
-    exact matEq_trans a1 (matEq_trans a2 (matMul_congr_right D m m m a3))
+    exact ipra_chain matEq_trans [a1, a2, matMul_congr_right D m m m a3]
   have hTrEq : Γ ⊢[PRAAx] matTrace (matMul A B m m m) m ≐ matTrace (matMul (diagMat m W) M m m m) m :=
     (matTrace_congr_matEq hAB).eqTrans
       (hCyc.eqTrans (matTrace_congr_matEq (matEq_trans hM_eq
@@ -580,7 +583,7 @@ theorem posDef_le_trace_id {A m : PTm n}
       rationalEq_of_eq (matTrace_mul_cyclic (transpose u m₁ one) (matMul D u m₁ m₁ one) one m₁)
     have bEq : Δ ⊢[PRAAx] matEq B₂ (matMul D uSq m₁ m₁ m₁) m₁ m₁ :=
       matMul_assoc D u (transpose u m₁ one) m₁ m₁ one m₁
-    exact rationalEq_trans q1 (rationalEq_trans t1 (rationalEq_trans t2 (rationalEq_of_eq (matTrace_congr_matEq bEq))))
+    exact ipra_chain rationalEq_trans [q1, t1, t2, rationalEq_of_eq (matTrace_congr_matEq bEq)]
   -- Express `nv * tr(A₁)` as `matTrace (matMul D (scaleMat nv LLT m₁ m₁) m₁ m₁ m₁) m₁`
   have hTr_A : Δ ⊢[PRAAx] matTrace A₁ m₁ ≐ matTrace (matMul D LLT m₁ m₁ m₁) m₁ := by
     have hFacR : Δ ⊢[PRAAx] matEq A₁ (matMul (transpose L m₁ m₁) (matMul D L m₁ m₁ m₁) m₁ m₁ m₁) m₁ m₁ :=
@@ -649,7 +652,7 @@ theorem posDef_le_trace_id {A m : PTm n}
         have r4 := matEq_nested_subMat LLT₂ zero k m₂ one k zero one one hk1 h01
         have r5 : Δ₂ ⊢[PRAAx] _ := matEq_of_eq (M := one) (N := one)
           (subMat_congr_args (.eqRefl LLT₂) (zero_add k) (add_zero k) (.eqRefl one) (.eqRefl one))
-        exact matEq_trans r1 (matEq_trans r3 (matEq_trans r4 r5))
+        exact ipra_chain matEq_trans [r1, r3, r4, r5]
       have b4 := matEq_at (matEq_trans (matEq_matMul b1 b2) b3) zero_lt_one zero_lt_one
       have b5 : Δ₂ ⊢[PRAAx] _ := (subMat_at LLT₂ k k one one zero zero zero_lt_one zero_lt_one).eqTrans
         (cell_congr (.eqRefl LLT₂) (add_zero k) (add_zero k))
@@ -665,7 +668,7 @@ theorem posDef_le_trace_id {A m : PTm n}
         have p4 := matEq_nested_subMat uSq₂ zero k m₂ one k zero one one hk1 h01
         have p5 : Δ₂ ⊢[PRAAx] _ := matEq_of_eq (M := one) (N := one)
           (subMat_congr_args (.eqRefl uSq₂) (zero_add k) (add_zero k) (.eqRefl one) (.eqRefl one))
-        exact matEq_symm (matEq_trans p1 (matEq_trans p3 (matEq_trans p4 p5)))
+        exact matEq_symm (ipra_chain matEq_trans [p1, p3, p4, p5])
       have d1 : Δ₂ ⊢[PRAAx] _ := rationalEq_trans (determinant_one _)
         (rationalEq_of_eq ((subMat_at uSq₂ k k one one zero zero zero_lt_one zero_lt_one).eqTrans
           (cell_congr (.eqRefl uSq₂) (add_zero k) (add_zero k))))
@@ -682,7 +685,7 @@ theorem posDef_le_trace_id {A m : PTm n}
           (rationalEq_of_eq (((subMat_at (transpose u₂ m₂ one) zero k one one zero zero zero_lt_one zero_lt_one).eqTrans
             (transpose_lookup u₂ m₂ one (zero + zero) (k + zero) hz1 (lt_congr (add_zero k).eqSymm (.eqRefl m₂) hk))).eqTrans
             (cell_congr (.eqRefl u₂) (add_zero k) (zero_add zero))))
-      exact rationalEq_trans (rationalEq_symm d1) (rationalEq_trans d2 (rationalEq_multiply_congr d3 d4))
+      exact ipra_chain rationalEq_trans [rationalEq_symm d1, d2, rationalEq_multiply_congr d3 d4]
     have hCS' : Δ₂ ⊢[PRAAx] rationalLE (cell uSq₂ k k) (multiply (cell LLT₂ k k) nv₂) :=
       rationalLE_of_rationalEq
         (rationalEq_trans (rationalEq_multiply_congr hU_cell hU_cell) (rationalEq_symm huSq_cell))
@@ -783,7 +786,7 @@ theorem posSemiDef_le_trace_id {A m : PTm n}
             (add_congr (multiply_commutative (Γ := Δ') nv (matTrace A₁ m₁))
               ((multiply_commutative (Γ := Δ') nv (multiply ε (natCode m₁))).eqTrans
                 (multiply_associative (Γ := Δ') ε (natCode m₁) nv)))))
-      exact rationalEq_trans q1 (rationalEq_trans q2 q3)
+      exact ipra_chain rationalEq_trans [q1, q2, q3]
     have hIneq : Δ' ⊢[PRAAx] rationalLE (add lhs (multiply ε nv))
         (add rhs (multiply ε (multiply (natCode m₁) nv))) :=
       rationalLE_of_rationalEq hLHS hRHS hDom
@@ -870,9 +873,9 @@ theorem transpose_swapMat (m r s : PTm n) :
 theorem swapMat_det_sq_eq_one (m r s : PTm n)
     (hr : Γ ⊢[PRAAx] lt r m) (hs : Γ ⊢[PRAAx] lt s m) :
     Γ ⊢[PRAAx] rationalEq (multiply (determinant (swapMat m r s) m) (determinant (swapMat m r s) m)) scalarOne :=
-  rationalEq_trans (rationalEq_symm (determinant_matMul (swapMat m r s) (swapMat m r s) m))
-    (rationalEq_trans (determinant_congr_matEq _ _ m (swapMat_mul_self m r s hr hs))
-      (determinant_identityMat m))
+  ipra_chain rationalEq_trans [
+    rationalEq_symm (determinant_matMul (swapMat m r s) (swapMat m r s) m),
+    determinant_congr_matEq _ _ m (swapMat_mul_self m r s hr hs), determinant_identityMat m]
 
 /-- `swapMat m r s` is nonsingular when `r, s < m`. -/
 theorem swapMat_nonzero_det (m r s : PTm n)
@@ -906,7 +909,7 @@ theorem swapMat_conj_positivePivots (A m r s : PTm n)
   have hv4 : Δ ⊢[PRAAx] matEq (matMul P₁ (matMul P₁ v m₁ m₁ one) m₁ m₁ one) (zeroMat m₁ one) m₁ one :=
     matEq_trans (matMul_congr_right P₁ m₁ m₁ one hz0) (matMul_zero_right m₁ m₁ one P₁)
   have hv0 : Δ ⊢[PRAAx] matEq v (zeroMat m₁ one) m₁ one :=
-    matEq_trans hv1 (matEq_trans hv2 (matEq_trans hv3 hv4))
+    ipra_chain matEq_trans [hv1, hv2, hv3, hv4]
   simpa only [Δ, P₁, m₁, v, Syn.shift, subst_swapMat] using
     RationalPositiveDefiniteEquivalence.vecZero_congr_matEq (matEq_symm hv0)
       (RationalPositiveDefiniteEquivalence.vecZero_zeroMat m₁)
@@ -926,10 +929,9 @@ theorem swapMat_conj_det (A m r s : PTm n)
     rationalEq_of_eq ((multiply_associative _ _ _).eqTrans
       ((multiply_congr (.eqRefl _) (multiply_commutative _ _)).eqTrans
         (multiply_associative _ _ _).eqSymm))
-  exact rationalEq_trans d1 (rationalEq_trans d2 (rationalEq_trans d3
-    (rationalEq_trans hAssoc (rationalEq_trans
-      (rationalEq_multiply_congr (swapMat_det_sq_eq_one m r s hr hs) (rationalEq_refl _))
-      (rationalEq_multiply_one_left _)))))
+  exact ipra_chain rationalEq_trans [d1, d2, d3, hAssoc,
+    rationalEq_multiply_congr (swapMat_det_sq_eq_one m r s hr hs) (rationalEq_refl _),
+    rationalEq_multiply_one_left _]
 
 theorem swapMat_conj_trace (A m r s : PTm n)
     (hr : Γ ⊢[PRAAx] lt r m) (hs : Γ ⊢[PRAAx] lt s m) :
@@ -939,10 +941,8 @@ theorem swapMat_conj_trace (A m r s : PTm n)
   have a1 : Γ ⊢[PRAAx] matEq (metricGram A P m m) (matMul (transpose P m m) (matMul A P m m m) m m m) m m :=
     matMul_assoc (transpose P m m) A P m m m m
   have a2 : Γ ⊢[PRAAx] matEq (matMul (matMul A P m m m) (transpose P m m) m m m) A m m :=
-    matEq_trans (matMul_assoc A P (transpose P m m) m m m m)
-      (matEq_trans (matMul_congr_right A m m m
-        (matEq_trans (matMul_congr_right P m m m (transpose_swapMat m r s)) (swapMat_mul_self m r s hr hs)))
-        (matMul_id_right A m m))
+    matMul_inverse_pair_right A m
+      (matEq_trans (matMul_congr_right P m m m (transpose_swapMat m r s)) (swapMat_mul_self m r s hr hs))
   exact (matTrace_congr_matEq a1).eqTrans (c1.eqTrans (matTrace_congr_matEq a2))
 
 theorem swapMat_conj_ratInv (A m r s : PTm n)
@@ -957,10 +957,10 @@ theorem swapMat_conj_ratInv (A m r s : PTm n)
     have p2 : Γ ⊢[PRAAx] _ := matMul_congr_left (ratInv P m) m m m (matEq_symm (swapMat_mul_self m r s hr hs))
     have p3 : Γ ⊢[PRAAx] _ := matMul_assoc P P (ratInv P m) m m m m
     have p4 : Γ ⊢[PRAAx] _ := matEq_trans (matMul_congr_right P m m m (ratInv_mul_right P m hPnz)) (matMul_id_right P m m)
-    exact matEq_trans p1 (matEq_trans p2 (matEq_trans p3 p4))
+    exact ipra_chain matEq_trans [p1, p2, p3, p4]
   have hPTinv : Γ ⊢[PRAAx] matEq (ratInv (transpose P m m) m) (transpose P m m) m m :=
-    matEq_trans (ratInv_congr_matEq (transpose_swapMat m r s) hPTnz)
-      (matEq_trans hPinv (matEq_symm (transpose_swapMat m r s)))
+    ipra_chain matEq_trans [ratInv_congr_matEq (transpose_swapMat m r s) hPTnz, hPinv,
+      matEq_symm (transpose_swapMat m r s)]
   have hAPnz := nonzero_of_rationalEq (nonzero_multiply hAnz hPnz) (determinant_matMul A P m)
   have hInv1 := ratInv_matMul (transpose P m m) (matMul A P m m m) m hPTnz hAPnz
   have hInv2 := ratInv_matMul A P m hAnz hPnz
@@ -998,7 +998,7 @@ theorem swapMat_conj_at (A m r s i j : PTm n)
     have hSw := matMul_swap_left (transpose A m m) m m r s j (swapIdx r s i) hr hs hj hi'
     have hj' : Γ ⊢[PRAAx] lt (swapIdx r s j) m := swapIdx_lt r s j m hr hs hj
     have hT2 := rationalEq_of_eq (transpose_lookup A m m (swapIdx r s j) (swapIdx r s i) hj' hi')
-    exact rationalEq_trans (rationalEq_symm hT) (rationalEq_trans hTM (rationalEq_trans hSw hT2))
+    exact ipra_chain rationalEq_trans [rationalEq_symm hT, hTM, hSw, hT2]
   exact rationalEq_trans eL eR
 
 theorem ratInv_swapMat_conj_at (A m r s : PTm n)
@@ -1015,7 +1015,7 @@ theorem ratInv_swapMat_conj_at (A m r s : PTm n)
     · have hs_eq : (neg (s ≐ r) :: Γ) ⊢[PRAAx] swapIdx r s s ≐ r :=
         swapIdx_s r s s Prf.hyp0 (.eqRefl s)
       exact cell_congr (.eqRefl _) hs_eq hs_eq
-  exact rationalEq_trans h1 (rationalEq_trans h2 (rationalEq_of_eq h3))
+  exact ipra_chain rationalEq_trans [h1, h2, rationalEq_of_eq h3]
 
 /-- **Inverse-diagonal Schur determinant formula (`(M⁻¹)_{m,m} = det(M₁₁) / det(M)`)**. -/
 theorem ratInv_last_diag_eq_det_div (M m : PTm n)
@@ -1136,14 +1136,14 @@ theorem ratInv_last_diag_eq_det_div (M m : PTm n)
     have r5 : Γ ⊢[PRAAx] _ := matEq_of_eq (M := one) (N := one)
       (subMat_congr_args (.eqRefl (matMul U K (m + one) (m + one) (m + one)))
         (zero_add m) (add_zero m) (.eqRefl one) (.eqRefl one))
-    exact matEq_trans r1 (matEq_trans r3 (matEq_trans r4 r5))
+    exact ipra_chain matEq_trans [r1, r3, r4, r5]
   have hBlockMul : Γ ⊢[PRAAx] matEq
       (matMul (hcatMat (zeroMat one m) S one m one) (vcatMat K₁₂ K₂₂ m one one) one (m + one) one)
       (matMul S K₂₂ one one one) one one := by
     have hm : Γ ⊢[PRAAx] _ := matMul_hcat_vcat (zeroMat one m) S K₁₂ K₂₂ one m one one
     have hz : Γ ⊢[PRAAx] _ := matMul_zero_left one m one K₁₂
-    exact matEq_trans hm (matEq_trans (matAdd_congr_matEq hz (matEq_refl _ one one))
-      (matAdd_zero_left (matMul S K₂₂ one one one) one one))
+    exact ipra_chain matEq_trans [hm, matAdd_congr_matEq hz (matEq_refl _ one one),
+      matAdd_zero_left (matMul S K₂₂ one one one) one one]
   have hLbr : Γ ⊢[PRAAx] matEq (subMat L_elim m m one one) (identityMat one) one one := by
     refine matEq_intro _ _ one one ?_
     let L₂ := Syn.shift (Syn.shift L_elim); let m₂ := Syn.shift (Syn.shift m)
@@ -1178,9 +1178,9 @@ theorem ratInv_last_diag_eq_det_div (M m : PTm n)
       subst_identityMat, subst_matNeg, subst_matMul, subst_ratInv, subst_zero', subst_one',
       PTm.subst_add] using rationalEq_of_eq (s1.eqTrans (b1.eqTrans b2))
   have hSK22_id : Γ ⊢[PRAAx] matEq (matMul S K₂₂ one one one) (identityMat one) one one :=
-    matEq_trans (matEq_symm hBlockMul)
-      (matEq_trans (matEq_matMul (matEq_symm hBotRow) (matEq_symm hRightCol))
-        (matEq_trans hSubMul (matEq_trans (matEq_subMat (le_refl (m + one)) (le_refl (m + one)) hProd) hLbr)))
+    ipra_chain matEq_trans [matEq_symm hBlockMul,
+      matEq_matMul (matEq_symm hBotRow) (matEq_symm hRightCol), hSubMul,
+      matEq_subMat (le_refl (m + one)) (le_refl (m + one)) hProd, hLbr]
   have hDetSK22 := rationalEq_trans (rationalEq_symm (determinant_matMul S K₂₂ one))
     (rationalEq_trans (determinant_congr_matEq _ _ one hSK22_id) (determinant_identityMat one))
   have hK22_cell : Γ ⊢[PRAAx] rationalEq (determinant K₂₂ one) (cell K m m) :=
@@ -1195,7 +1195,7 @@ theorem ratInv_last_diag_eq_det_div (M m : PTm n)
     have p2 : Γ ⊢[PRAAx] _ := rationalEq_of_eq (multiply_associative (determinant M₁₁ m) (determinant S one) (cell K m m))
     have p3 : Γ ⊢[PRAAx] _ := rationalEq_multiply_congr (rationalEq_refl (determinant M₁₁ m)) hDetS_Kmm
     have p4 : Γ ⊢[PRAAx] _ := rationalEq_multiply_one_right (determinant M₁₁ m)
-    exact rationalEq_trans p1 (rationalEq_trans p2 (rationalEq_trans p3 p4))
+    exact ipra_chain rationalEq_trans [p1, p2, p3, p4]
   have hMulEq2 : Γ ⊢[PRAAx] rationalEq (multiply (determinant M (m + one)) (cell K m m))
       (multiply (determinant M (m + one)) (divide (determinant M₁₁ m) (determinant M (m + one)))) :=
     rationalEq_trans hMulEq1
@@ -1211,8 +1211,8 @@ theorem ratInv_last_diag_eq_det_div (M m : PTm n)
   have hInvTerm := cell_congr (RationalPositiveDefiniteInverse.ratInv_congr (.eqRefl M) hm1)
     (.eqRefl m) (.eqRefl m)
   have hDetTerm := determinant_congr (.eqRefl M) hm1
-  exact rationalEq_trans (rationalEq_of_eq hInvTerm)
-    (rationalEq_trans hKmm_eq (rationalEq_of_eq (divide_congr (.eqRefl (determinant M₁₁ m)) hDetTerm.eqSymm)))
+  exact ipra_chain rationalEq_trans [rationalEq_of_eq hInvTerm, hKmm_eq,
+    rationalEq_of_eq (divide_congr (.eqRefl (determinant M₁₁ m)) hDetTerm.eqSymm)]
 
 /-- Diagonal-entry integrand `A_{k,k}` for `ratProd`. -/
 def diagEntryBody : PTm 2 := cell (var 1) (var 0) (var 0)
@@ -1265,8 +1265,8 @@ theorem hadamard_det_le_diag_prod (A m : PTm n)
         Matrix.cons_val_zero, Matrix.cons_val_one]
       exact .eqRefl _
     have hL : Δ ⊢[PRAAx] rationalEq (inst2 blockDetBody k (pairT A₁ one)) (inst2 diagEntryBody k A₁) :=
-      rationalEq_trans (rationalEq_of_eq e1) (rationalEq_trans e2
-        (rationalEq_of_eq (e3.eqTrans (e4.eqTrans eRHS.eqSymm))))
+      ipra_chain rationalEq_trans [rationalEq_of_eq e1, e2,
+        rationalEq_of_eq (e3.eqTrans (e4.eqTrans eRHS.eqSymm))]
     simpa only [Δ, A₁, m₁, k, Syn.shift, subst_pairT, subst_one'] using hL
   exact rationalLE_of_rationalEq (rationalEq_of_eq hDetEq) hProdEq hBH
 
@@ -1390,7 +1390,7 @@ theorem ratInv_diag_le_trace_pow_div_det_mul (A m i : PTm n)
     have p2 : Γ ⊢[PRAAx] _ := rationalEq_multiply_congr (rationalEq_refl (determinant B (succ m))) hLast
     have p3 : Γ ⊢[PRAAx] _ := rationalEq_of_eq ((multiply_commutative (determinant B (succ m)) _).eqTrans
       (multiply_divide_cancel (determinant B₁₁ m) (determinant B (succ m)) hBnz))
-    exact rationalEq_trans p1 (rationalEq_trans p2 (rationalEq_trans p3 (rationalEq_recode (determinant B₁₁ m))))
+    exact ipra_chain rationalEq_trans [p1, p2, p3, rationalEq_recode (determinant B₁₁ m)]
   have hm_le : Γ ⊢[PRAAx] le (zero + m) (succ m) :=
     le_congr (zero_add m).eqSymm (.eqRefl _) (le_of_lt hmLt)
   have hB11_sym := symmetric_principal_subMat hm_le hBsym
@@ -1461,7 +1461,7 @@ private theorem sum_const_eq_mul_natCode (c m : PTm n) :
         rationalEq_trans (rationalEq_add_congr (rationalEq_refl (multiply (natCode k) c₁)) hOneC)
           (rationalEq_of_eq hDist.eqSymm)
       have stepR2 := rationalEq_multiply_congr hCodeSucc (rationalEq_refl c₁)
-      exact rationalEq_trans stepL (rationalEq_trans stepR1 stepR2))).allE m
+      exact ipra_chain rationalEq_trans [stepL, stepR1, stepR2])).allE m
   simpa only [P, c₁, subst_rationalEq, subst_sum, subst_multiply, subst_natCode,
     Syn.subst_var, Syn.inst_zero, subst_inst_shift] using hAll
 
@@ -1543,7 +1543,7 @@ theorem ratInv_ratInv (A m : PTm n) (hNz : Γ ⊢[PRAAx] nonzero (determinant A 
   have p3 : Γ ⊢[PRAAx] _ := matEq_symm (matMul_assoc (ratInv (ratInv A m) m) (ratInv A m) A m m m m)
   have p4 : Γ ⊢[PRAAx] _ := matEq_trans (matMul_congr_left A m m m (ratInv_mul_left (ratInv A m) m hInvNz))
     (matMul_id_left A m m)
-  exact matEq_trans p1 (matEq_trans p2 (matEq_trans p3 p4))
+  exact ipra_chain matEq_trans [p1, p2, p3, p4]
 
 /-- Inverse of a positive scalar multiple of the identity: `(c I)⁻¹ = c⁻¹ I`. -/
 theorem ratInv_scaleMat_id (c m : PTm n) (hc : Γ ⊢[PRAAx] positive c) :
@@ -1564,7 +1564,7 @@ theorem ratInv_scaleMat_id (c m : PTm n) (hc : Γ ⊢[PRAAx] positive c) :
     have m3 : Γ ⊢[PRAAx] _ := scaleMat_scaleMat c (reciprocal c) (identityMat m) m m
     have m4 : Γ ⊢[PRAAx] _ := scaleMat_congr_matEq (rationalEq_of_eq (multiply_reciprocal_right c hCnz))
       (matEq_refl (identityMat m) m m)
-    exact matEq_trans m1 (matEq_trans m2 (matEq_trans m3 (matEq_trans m4 (scaleMat_one (identityMat m) m m))))
+    exact ipra_chain matEq_trans [m1, m2, m3, m4, scaleMat_one (identityMat m) m m]
   have p1 : Γ ⊢[PRAAx] _ := matEq_symm (matMul_id_right (ratInv (scaleMat c (identityMat m) m m) m) m m)
   have p2 : Γ ⊢[PRAAx] _ := matMul_congr_right (ratInv (scaleMat c (identityMat m) m m) m) m m m (matEq_symm hProd)
   have p3 : Γ ⊢[PRAAx] _ := matEq_symm (matMul_assoc (ratInv (scaleMat c (identityMat m) m m) m)
@@ -1572,7 +1572,7 @@ theorem ratInv_scaleMat_id (c m : PTm n) (hc : Γ ⊢[PRAAx] positive c) :
   have p4 : Γ ⊢[PRAAx] _ := matEq_trans
     (matMul_congr_left (scaleMat (reciprocal c) (identityMat m) m m) m m m (ratInv_mul_left _ m hScNz))
     (matMul_id_left (scaleMat (reciprocal c) (identityMat m) m m) m m)
-  exact matEq_trans p1 (matEq_trans p2 (matEq_trans p3 p4))
+  exact ipra_chain matEq_trans [p1, p2, p3, p4]
 
 /-- **Inverse-trace Rayleigh lower floor (`tr(A⁻¹)⁻¹ I ⪯ A`)**:
 for symmetric SPD `A` of dimension `m ≥ 1`. -/
@@ -1620,7 +1620,7 @@ theorem rayleigh_lower_det_trace (A m : PTm n)
     have p2 : Γ ⊢[PRAAx] _ := rationalEq_of_eq ((multiply_associative D (divide d D) T).eqSymm.eqTrans
       (multiply_congr ((multiply_commutative D (divide d D)).eqTrans (multiply_divide_cancel d D hDnz)) (.eqRefl T)))
     have p3 : Γ ⊢[PRAAx] _ := rationalEq_multiply_congr (rationalEq_recode d) (rationalEq_refl T)
-    exact rationalEq_trans p1 (rationalEq_trans p2 p3)
+    exact ipra_chain rationalEq_trans [p1, p2, p3]
   have hR_eq : Γ ⊢[PRAAx] rationalEq (multiply (multiply D T) (reciprocal T)) D := by
     have p1 : Γ ⊢[PRAAx] _ := rationalEq_of_eq ((multiply_associative D T (reciprocal T)).eqTrans
       ((multiply_congr (.eqRefl D) (multiply_reciprocal_right T hTnz)).eqTrans (multiply_one_right D)))
@@ -1728,9 +1728,9 @@ theorem quadForm_colVec_metricGram (H U m r k : PTm n) (hk : Γ ⊢[PRAAx] lt k 
     matEq_trans (matMul_congr_right U m r one hStdId)
       (matEq_trans (matMul_subMat_cols U (identityMat r) m r k one r hk1)
         (matEq_subMat (le_congr (zero_add m).eqSymm (.eqRefl m) (le_refl m)) hk1 (matMul_id_right U m r)))
-  exact rationalEq_trans (quadForm_congr_vec (matEq_symm hColEq))
-    (rationalEq_trans (rationalEq_symm (quadForm_metricGram H U (stdBasisVec r k) m r))
-      (quadForm_stdBasisVec (metricGram H U m r) r k hk))
+  exact ipra_chain rationalEq_trans [quadForm_congr_vec (matEq_symm hColEq),
+    rationalEq_symm (quadForm_metricGram H U (stdBasisVec r k) m r),
+    quadForm_stdBasisVec (metricGram H U m r) r k hk]
 
 /-- Change-of-basis column norm bound via `tr(H⁻¹)`:
 `‖col_k U‖² ≤ tr(H⁻¹) · (Uᵀ H U)_{k,k}`. -/
@@ -2162,8 +2162,8 @@ theorem rational_amgm_list (f : PTm 2) (m x : PTm n)
             (ratProd_congr hSk1 (.eqRefl x₁)).eqTrans (ratProd_succ f zero x₁)
           have p2 : (le k zero :: Δ) ⊢[PRAAx] _ :=
             rationalEq_multiply_congr (rationalEq_of_eq (ratProd_zero f x₁)) (rationalEq_refl (term f zero x₁))
-          exact rationalEq_trans (rationalEq_of_eq p1)
-            (rationalEq_trans p2 (rationalEq_multiply_one_left (term f zero x₁)))
+          exact ipra_chain rationalEq_trans [rationalEq_of_eq p1, p2,
+            rationalEq_multiply_one_left (term f zero x₁)]
         have hSum1 : (le k zero :: Δ) ⊢[PRAAx] rationalEq (sum f (succ k) x₁) (term f zero x₁) := by
           have s1 : (le k zero :: Δ) ⊢[PRAAx] _ :=
             (RationalSumSegments.sum_congr f hSk1 (.eqRefl x₁)).eqTrans (RationalFiniteSum.sum_succ f zero x₁)
@@ -2185,10 +2185,10 @@ theorem rational_amgm_list (f : PTm 2) (m x : PTm n)
             (rationalEq_multiply_one_left (term f zero x₁))
         let S1 := sum f (succ k) x₁
         have hR : (le k zero :: Δ) ⊢[PRAAx] rationalEq (power S1 (succ k)) (term f zero x₁) :=
-          rationalEq_trans (rationalEq_of_eq (power_congr_term (.eqRefl S1) hSk1))
-            (rationalEq_trans (rationalEq_of_eq (power_succ S1 zero))
-              (rationalEq_trans (rationalEq_multiply_congr (rationalEq_of_eq (power_zero S1)) (rationalEq_refl S1))
-                (rationalEq_trans (rationalEq_multiply_one_left S1) hSum1)))
+          ipra_chain rationalEq_trans [rationalEq_of_eq (power_congr_term (.eqRefl S1) hSk1),
+            rationalEq_of_eq (power_succ S1 zero),
+            rationalEq_multiply_congr (rationalEq_of_eq (power_zero S1)) (rationalEq_refl S1),
+            rationalEq_multiply_one_left S1, hSum1]
         exact rationalLE_of_rationalEq (rationalEq_symm hL) (rationalEq_symm hR) (reflexive (term f zero x₁)))
   have hAll := hInd.allE m
   have hAll' : Γ ⊢[PRAAx] le m m ⟶
@@ -2262,7 +2262,7 @@ theorem ratInv_diag_le_trace_amgm_div_det (A m i : PTm n)
     have p2 : Γ ⊢[PRAAx] _ := rationalEq_multiply_congr (rationalEq_refl (determinant B (succ m))) hLast
     have p3 : Γ ⊢[PRAAx] _ := rationalEq_of_eq ((multiply_commutative (determinant B (succ m)) _).eqTrans
       (multiply_divide_cancel (determinant B₁₁ m) (determinant B (succ m)) hBnz))
-    exact rationalEq_trans p1 (rationalEq_trans p2 (rationalEq_trans p3 (rationalEq_recode (determinant B₁₁ m))))
+    exact ipra_chain rationalEq_trans [p1, p2, p3, rationalEq_recode (determinant B₁₁ m)]
   have hm_le : Γ ⊢[PRAAx] le (zero + m) (succ m) :=
     le_congr (zero_add m).eqSymm (.eqRefl _) (le_of_lt hmLt)
   have hB11_sym := symmetric_principal_subMat hm_le hBsym

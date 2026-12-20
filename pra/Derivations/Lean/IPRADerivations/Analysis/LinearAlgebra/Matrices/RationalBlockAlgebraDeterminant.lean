@@ -1,3 +1,5 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixProducts
+import IPRADerivations.Core.Chain
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalStarAlgebraTraceForm
 import IPRADerivations.Foundations.BoundedSyntaxInduction
 
@@ -55,7 +57,7 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalRowIndependence (transpose)
 open GaussianRationalSyntheticDivision (qadd_congr)
-open GaussianRationalFiniteSum (sum subst_sum sum_zero sum_succ)
+open GaussianRationalFiniteSum (sum subst_sum)
 open RationalGaussianEmbedding
   (scalarZero scalarOne embed subst_embed embed_congr embed_eq_iff embed_zero embed_add)
 open RationalArithmetic (multiply negative subst_multiply)
@@ -70,7 +72,8 @@ open RationalLocalExceptional (matNeg_eq_scaleMat)
 open RationalLocalInversion (scaleMat subst_scaleMat determinant_scaleMat)
 open RationalLocalOptimalCarry (transpose_congr_matEq transpose_matMul)
 open RationalMatrixAlgebra
-  (isEq subst_isEq isLt subst_isLt condVal subst_condVal isEq_of_eq isEq_of_ne isLt_congr
+  (matMul_inverse_pair_left matMul_replace_left matMul_replace_right
+   isEq subst_isEq isLt subst_isLt condVal subst_condVal isEq_of_eq isEq_of_ne isLt_congr
     isLt_of_lt isLt_of_le isLt_cases condVal_congr condVal_one condVal_zero cell_congr identityMat
     subst_identityMat matEq matEq_intro matEq_at matEq_refl matEq_symm matEq_trans matEq_of_eq
     subst_matEq matMul subst_matMul matEq_matMul matMul_congr_left matMul_congr_right matMul_assoc
@@ -540,8 +543,7 @@ theorem inRegAlg_iff_comm_basis (E uAlg h X : PTm n) (hC : Γ ⊢[PRAAx] isCommR
     have hE : Δ' ⊢[PRAAx] matEq (entry E₁ k) (regRep E₁ h₁ (stdCol h₁ k)) h₁ h₁ :=
       matEq_symm (regRep_stdCol E₁ h₁ k hk)
     have hCom := regRep_comm E₁ u₁ h₁ (algCoords X₁ u₁ h₁) (stdCol h₁ k) hC₁
-    exact matEq_trans (matEq_matMul hX₁ hE)
-      (matEq_trans hCom (matEq_symm (matEq_matMul hE hX₁)))
+    exact ipra_chain matEq_trans [matEq_matMul hX₁ hE, hCom, matEq_symm (matEq_matMul hE hX₁)]
   · let hCommBody : Fm PTm n := Fm.all (lt (var 0) (Syn.shift h) ⟶
       matEq (matMul (Syn.shift X) (entry (Syn.shift E) (var 0)) (Syn.shift h) (Syn.shift h) (Syn.shift h))
         (matMul (entry (Syn.shift E) (var 0)) (Syn.shift X) (Syn.shift h) (Syn.shift h) (Syn.shift h))
@@ -581,8 +583,7 @@ theorem inRegAlg_iff_comm_basis (E uAlg h X : PTm n) (hC : Γ ⊢[PRAAx] isCommR
         matMul_congr_right X₁ h₁ h₁ one (matEq_symm (isRatAlg_rightUnit_at hC'.andE₁ hk))
       have hp3 : Δ' ⊢[PRAAx] matEq (matMul X₁ (matMul (entry E₁ k) u₁ h₁ h₁ one) h₁ h₁ one)
           (matMul (matMul (entry E₁ k) X₁ h₁ h₁ h₁) u₁ h₁ h₁ one) h₁ one :=
-        matEq_trans (matEq_symm (matMul_assoc X₁ (entry E₁ k) u₁ h₁ h₁ h₁ one))
-          (matMul_congr_left u₁ h₁ h₁ one hCommk)
+        matMul_replace_left u₁ one hCommk
       have hp4 : Δ' ⊢[PRAAx] matEq (matMul (matMul (entry E₁ k) X₁ h₁ h₁ h₁) u₁ h₁ h₁ one)
           (matMul (entry E₁ k) (algCoords X₁ u₁ h₁) h₁ h₁ one) h₁ one :=
         matMul_assoc (entry E₁ k) X₁ u₁ h₁ h₁ h₁ one
@@ -600,14 +601,12 @@ theorem inRegAlg_iff_comm_basis (E uAlg h X : PTm n) (hC : Γ ⊢[PRAAx] isCommR
         matMul_congr_left u₁ h₁ h₁ one (regRep_comm E₁ u₁ h₁ (stdCol h₁ k) (algCoords X₁ u₁ h₁) hC')
       have hp8 : Δ' ⊢[PRAAx] matEq (matMul (matMul Lx (regRep E₁ h₁ (stdCol h₁ k)) h₁ h₁ h₁) u₁ h₁ h₁ one)
           (matMul Lx (matMul (entry E₁ k) u₁ h₁ h₁ one) h₁ h₁ one) h₁ one :=
-        matEq_trans (matMul_assoc Lx (regRep E₁ h₁ (stdCol h₁ k)) u₁ h₁ h₁ h₁ one)
-          (matMul_congr_right Lx h₁ h₁ one (matMul_congr_left u₁ h₁ h₁ one (matEq_symm hEk)))
+        matMul_replace_right Lx h₁ (matMul_congr_left u₁ h₁ h₁ one (matEq_symm hEk))
       have hp9 : Δ' ⊢[PRAAx] matEq (matMul Lx (matMul (entry E₁ k) u₁ h₁ h₁ one) h₁ h₁ one)
           (colOfMat Lx k h₁) h₁ one :=
         matEq_trans (matMul_congr_right Lx h₁ h₁ one (isRatAlg_rightUnit_at hC'.andE₁ hk))
           (matMul_stdCol Lx h₁ h₁ k hk)
-      exact matEq_trans hp1 (matEq_trans hp2 (matEq_trans hp3 (matEq_trans hp4
-        (matEq_trans hp5 (matEq_trans hp6 (matEq_trans hp7 (matEq_trans hp8 hp9)))))))
+      exact ipra_chain matEq_trans [hp1, hp2, hp3, hp4, hp5, hp6, hp7, hp8, hp9]
     refine matEq_intro X (regRep E h (algCoords X uAlg h)) h h ?_
     let E₂ := Syn.shift (Syn.shift E); let u₂ := Syn.shift (Syn.shift uAlg)
     let h₂ := Syn.shift (Syn.shift h); let X₂ := Syn.shift (Syn.shift X)
@@ -634,7 +633,7 @@ theorem inRegAlg_iff_comm_basis (E uAlg h X : PTm n) (hC : Γ ⊢[PRAAx] isCommR
     have hMid := matEq_at hColj hi (Order.zero_lt_of_eq_succ (.eqRefl one))
     have hR := rationalEq_of_eq (colOfMat_at (Γ := Δ₂) (regRep E₂ h₂ (algCoords X₂ u₂ h₂)) j h₂ i hi)
     simpa only [Δ₂, Δ, hCommBody, E₂, u₂, h₂, X₂, i, j, Syn.shift, subst_regRep, subst_algCoords] using
-      rationalEq_trans hL (rationalEq_trans hMid hR)
+      ipra_chain rationalEq_trans [hL, hMid, hR]
 
 /-! ## Section 1: Block-Algebra Matrices `isBlockAlgMat`, Closure Laws, and `isBlockHermitian` -/
 
@@ -1448,7 +1447,7 @@ theorem traceForm_symmetric_of_blockHermitian (E uAlg C v h G : PTm n)
   have hL := matMul_congr_right (Γ := Δ) T₀ h₂ h₂ h₂ hGrc
   have hR := matMul_congr_left (Γ := Δ) T₀ h₂ h₂ h₂ (transpose_congr_matEq (Γ := Δ) (matEq_symm hGcr))
   simpa only [Δ, T₀, E₂, C₂, v₂, h₂, G₂, r, c, Syn.shift, subst_basisTraceGram] using
-    matEq_trans hL (matEq_trans (matEq_symm hAdj) hR)
+    ipra_chain matEq_trans [hL, matEq_symm hAdj, hR]
 
 theorem starAdjoint_self_of_blockHermitian (E uAlg C v h G : PTm n)
     (hS : Γ ⊢[PRAAx] isStarAlg E uAlg C h)
@@ -1542,8 +1541,8 @@ theorem isBlockHermitian_pullback (E uAlg C v w h G Y : PTm n)
       (traceForm_symmetric_of_blockHermitian E uAlg C v h G hS hG)
   have hSymMat : Γ ⊢[PRAAx] matEq (transpose (traceForm T₀ S w h) (w * h) (w * h))
       (traceForm T₀ S w h) (w * h) (w * h) :=
-    matEq_trans (transpose_congr_matEq (matEq_symm hPull))
-      (matEq_trans (symmetric_to_matEq_transpose hSymL) hPull)
+    ipra_chain matEq_trans [transpose_congr_matEq (matEq_symm hPull),
+      symmetric_to_matEq_transpose hSymL, hPull]
   have hTsym : Γ ⊢[PRAAx] matEq (transpose T₀ h h) T₀ h h :=
     symmetric_to_matEq_transpose (basisTraceGram_symmetric E uAlg C h hS)
   have hBMsym : Γ ⊢[PRAAx] matEq (transpose (blockMetric T₀ w h) (w * h) (w * h))
@@ -1566,8 +1565,8 @@ theorem isBlockHermitian_pullback (E uAlg C v w h G Y : PTm n)
     have p1 := matMul_congr_right (matKron (identityMat w) (ratInv T₀ h) w w h h) (w * h) (w * h) (w * h) hTS
     have p2 := matEq_symm (matMul_assoc (Γ := Γ) (matKron (identityMat w) (ratInv T₀ h) w w h h)
       (blockMetric T₀ w h) S (w * h) (w * h) (w * h) (w * h))
-    exact matEq_trans p1 (matEq_trans p2
-      (matEq_trans (matMul_congr_left S (w * h) (w * h) (w * h) hKronId) (matMul_id_left S (w * h) (w * h))))
+    exact ipra_chain matEq_trans [p1, p2, matMul_congr_left S (w * h) (w * h) (w * h) hKronId,
+      matMul_id_left S (w * h) (w * h)]
   exact isBlockHermitian_of_starAdjoint_self E uAlg C w h S hS hT hSAlg hSelf
 
 /-- `K`-linearity of the trace-form orthogonal projector onto `col(Y)`:
@@ -1605,8 +1604,8 @@ theorem metricProjector_traceForm_eq_starAdjoint (T G Y v w h : PTm n)
   have hKinv : Γ ⊢[PRAAx] matEq (ratInv K (w * h))
       (matMul (ratInv S (w * h)) (matKron (identityMat w) (ratInv T h) w w h h) (w * h) (w * h) (w * h))
       (w * h) (w * h) :=
-    matEq_trans hKinv1 (matEq_trans hKinv2
-      (matMul_congr_right (ratInv S (w * h)) (w * h) (w * h) (w * h) hBMInv))
+    ipra_chain matEq_trans [hKinv1, hKinv2,
+      matMul_congr_right (ratInv S (w * h)) (w * h) (w * h) (w * h) hBMInv]
   unfold metricProjector traceForm
   let Tinvw := matKron (identityMat w) (ratInv T h) w w h h
   let Yt := transpose Y (v * h) (w * h)
@@ -1635,7 +1634,7 @@ theorem metricProjector_traceForm_eq_starAdjoint (T G Y v w h : PTm n)
     exact matMul_assoc Tinvw Yt (blockMetric T v h) (w * h) (w * h) (v * h) (v * h)
   have p7 := matMul_congr_right (Γ := Γ) (matMul Y (ratInv S (w * h)) (v * h) (w * h) (w * h))
     (v * h) (w * h) (v * h) (matMul_congr_left G (w * h) (v * h) (v * h) hMid)
-  exact matEq_trans p1 (matEq_trans p2 (matEq_trans p3 (matEq_trans p4 (matEq_trans p5 (matEq_trans p6 p7)))))
+  exact ipra_chain matEq_trans [p1, p2, p3, p4, p5, p6, p7]
 
 theorem isBlockAlgMat_metricProjector_traceForm (E uAlg C G Y v w h : PTm n)
     (hS : Γ ⊢[PRAAx] isStarAlg E uAlg C h)
@@ -1901,9 +1900,9 @@ private theorem blockElimState_inv (E uAlg A v h : PTm n)
             have hSP : Δ₁s ⊢[PRAAx] signedP ≐ matNeg pivBlk h₁ h₁ := condVal_zero (isEq_of_ne hpne)
             have hDetSP : Δ₁s ⊢[PRAAx] rationalEq (determinant signedP h₁)
                 (multiply (power (negative scalarOne) h₁) (determinant pivBlk h₁)) :=
-              rationalEq_trans (rationalEq_of_eq (determinant_congr hSP (.eqRefl h₁)))
-                (rationalEq_trans (determinant_congr_matEq _ _ h₁ (matNeg_eq_scaleMat pivBlk h₁ h₁))
-                  (determinant_scaleMat (negative scalarOne) pivBlk h₁))
+              ipra_chain rationalEq_trans [rationalEq_of_eq (determinant_congr hSP (.eqRefl h₁)),
+                determinant_congr_matEq _ _ h₁ (matNeg_eq_scaleMat pivBlk h₁ h₁),
+                determinant_scaleMat (negative scalarOne) pivBlk h₁]
             have hSwapInv : Δ₁s ⊢[PRAAx] matEq
                 (matMul (blockSwapMat rem h₁ zero p) swapped (rem * h₁) (rem * h₁) (rem * h₁)) curA
                 (rem * h₁) (rem * h₁) := by
@@ -1912,10 +1911,7 @@ private theorem blockElimState_inv (E uAlg A v h : PTm n)
                   (identityMat (rem * h₁)) (rem * h₁) (rem * h₁) :=
                 blockSwapMat_invol rem h₁ zero p
                   (le_congr (.eqRefl one) hrem.wk.wk.eqSymm (Common.one_le_succ rem')) hplt.wk
-              exact matEq_trans (matEq_symm (matMul_assoc (blockSwapMat rem h₁ zero p)
-                  (blockSwapMat rem h₁ zero p) curA (rem * h₁) (rem * h₁) (rem * h₁) (rem * h₁)))
-                (matEq_trans (matMul_congr_left curA (rem * h₁) (rem * h₁) (rem * h₁) hInv)
-                  (matMul_id_left curA (rem * h₁) (rem * h₁)))
+              exact matMul_inverse_pair_left curA (rem * h₁) hInv
             have hSwapDet : Δ₁s ⊢[PRAAx] rationalEq (determinant (blockSwapMat rem h₁ zero p) (rem * h₁))
                 (power (negative scalarOne) h₁) :=
               determinant_blockSwapMat_ne rem h₁ zero p
@@ -1938,10 +1934,10 @@ private theorem blockElimState_inv (E uAlg A v h : PTm n)
         have hDetStep : Δ₁ ⊢[PRAAx] rationalEq (determinant A₁ (v₁ * h₁))
             (multiply (determinant (blockElimAcc A₁ v₁ h₁ (succ k)) h₁)
               (determinant (blockElimMat A₁ v₁ h₁ (succ k)) (rem' * h₁))) :=
-          rationalEq_trans ihDet.wk
-            (rationalEq_trans (rationalEq_multiply_congr (rationalEq_refl _) hDetNext)
-              (rationalEq_trans (rationalEq_symm (rationalEq_multiply_assoc _ _ _))
-                (rationalEq_multiply_congr (rationalEq_symm hDetAcc) (rationalEq_symm hDetMat))))
+          ipra_chain rationalEq_trans [ihDet.wk,
+            rationalEq_multiply_congr (rationalEq_refl _) hDetNext,
+            rationalEq_symm (rationalEq_multiply_assoc _ _ _),
+            rationalEq_multiply_congr (rationalEq_symm hDetAcc) (rationalEq_symm hDetMat)]
         exact .andI hAccAlg (.andI hMatAlg hDetStep)
       · let Δ₂ := (p ≐ rem) :: Δ
         have hpeq : Δ₂ ⊢[PRAAx] p ≐ rem := Prf.hyp0
@@ -2037,9 +2033,8 @@ theorem determinant_eq_blockAlgDet (E uAlg A v h : PTm n)
     exact rationalEq_trans
       (rationalEq_of_eq (determinant_congr (.eqRefl _) hZ))
       (determinant_zero (blockElimMat A v h v))
-  exact rationalEq_trans hInv
-    (rationalEq_trans (rationalEq_multiply_congr (rationalEq_refl _) hDetZ)
-      (rationalEq_multiply_one_right (determinant (blockAlgDet A v h) h)))
+  exact ipra_chain rationalEq_trans [hInv, rationalEq_multiply_congr (rationalEq_refl _) hDetZ,
+    rationalEq_multiply_one_right (determinant (blockAlgDet A v h) h)]
 
 /-- **Master norm-determinant theorem**: for a `(v * h) × (v * h)` block-algebra matrix `A` over a
 finite-dimensional commutative rational field `isRatField E uAlg h` (`1 ≤ h`),
@@ -2188,8 +2183,8 @@ theorem determinant_starAdjoint (T B v h : PTm n)
   have hDetCancel : Γ ⊢[PRAAx] rationalEq
       (multiply (determinant (matKron (identityMat v) (ratInv T h) v v h h) (v * h))
         (determinant (blockMetric T v h) (v * h))) scalarOne :=
-    rationalEq_trans (rationalEq_symm (determinant_matMul _ (blockMetric T v h) (v * h)))
-      (rationalEq_trans (determinant_congr_matEq _ _ (v * h) hKronId) (determinant_identityMat (v * h)))
+    ipra_chain rationalEq_trans [rationalEq_symm (determinant_matMul _ (blockMetric T v h) (v * h)),
+      determinant_congr_matEq _ _ (v * h) hKronId, determinant_identityMat (v * h)]
   have hDetStar : Γ ⊢[PRAAx] rationalEq (determinant (starAdjoint T B v v h) (v * h))
       (multiply (determinant (matKron (identityMat v) (ratInv T h) v v h h) (v * h))
         (multiply (determinant B (v * h)) (determinant (blockMetric T v h) (v * h)))) := by
@@ -2207,9 +2202,9 @@ theorem determinant_starAdjoint (T B v h : PTm n)
     refine rationalEq_of_eq ((multiply_associative _ _ _).eqSymm.eqTrans
       ((multiply_congr (multiply_commutative _ (determinant B (v * h))) (.eqRefl _)).eqTrans
         (multiply_associative _ _ _)))
-  exact rationalEq_trans hDetStar (rationalEq_trans hRearr
-    (rationalEq_trans (rationalEq_multiply_congr (rationalEq_refl _) hDetCancel)
-      (rationalEq_multiply_one_right (determinant B (v * h)))))
+  exact ipra_chain rationalEq_trans [hDetStar, hRearr,
+    rationalEq_multiply_congr (rationalEq_refl _) hDetCancel,
+    rationalEq_multiply_one_right (determinant B (v * h))]
 
 theorem algNorm_blockAlgDet_starAdjoint (E uAlg C T B v h : PTm n)
     (hF : Γ ⊢[PRAAx] isRatField E uAlg h)

@@ -1,3 +1,4 @@
+import IPRADerivations.Core.Chain
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixQuotient
 import IPRADerivations.Core.IntegerBounds
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalSmith
@@ -41,14 +42,14 @@ open RationalDivision
    rationalEq_trans rationalEq_recode rationalEq_multiply_congr)
 open RationalGaussianEmbedding (scalarZero scalarOne subst_scalarZero subst_scalarOne)
 open RationalMatrixAlgebra
-  (subst_isEq subst_isLt subst_condVal subst_succ_eq_shift cell_congr matEq matEqRow matEq_intro matEq_at
-   matEq_refl matEq_symm matEq_trans subst_matEq rationalEq_of_lookups wellFormedRow integralRectRow matMul
-   matMul_congr_left matMul_congr_right matMul_assoc subst_matMul wellFormed_congr wellFormedRect
-   subst_wellFormedRect integralRect integralRect_intro integralRect_at integralRect_congr_matEq
-   integralRect_matMul integral_congr integral_zero subst_integralRect identityMat subst_identityMat
-   identityMat_diag identityMat_off diagMat subst_diagMat diagMat_diag diagMat_off integralRect_diagMat
-   matMul_diag_left matMul_diag_right unimodular subst_unimodular unimodular_det_unit
-   determinant_congr_matEq determinant_matMul)
+  (subst_succ_eq_shift cell_congr matEq matEqRow matEq_intro matEq_at matEq_refl matEq_symm matEq_trans
+   subst_matEq rationalEq_of_lookups wellFormedRow integralRectRow matMul matMul_congr_left
+   matMul_congr_right matMul_assoc subst_matMul wellFormed_congr wellFormedRect subst_wellFormedRect
+   integralRect integralRect_intro integralRect_at integralRect_congr_matEq integralRect_matMul
+   integral_congr integral_zero subst_integralRect identityMat subst_identityMat identityMat_diag
+   identityMat_off diagMat subst_diagMat diagMat_diag diagMat_off integralRect_diagMat matMul_diag_left
+   matMul_diag_right unimodular subst_unimodular unimodular_det_unit determinant_congr_matEq
+   determinant_matMul)
 open RationalPrimeIntegralSum (integral_of_nonnegative)
 open RationalPrimeSumFloor (atLeast subst_atLeast scale_iff)
 open RationalPrimeValuation (nonzero subst_nonzero value subst_value ratio subst_ratio
@@ -171,9 +172,8 @@ theorem scaleMat_cancel {c d A B m s : PTm n}
     (hcd : Γ ⊢[PRAAx] rationalEq (multiply c d) scalarOne)
     (eq : Γ ⊢[PRAAx] matEq A (scaleMat d B m s) m s) :
     Γ ⊢[PRAAx] matEq (scaleMat c A m s) B m s :=
-  matEq_trans (scaleMat_congr_matEq (rationalEq_refl c) eq)
-    (matEq_trans (scaleMat_scaleMat c d B m s)
-      (matEq_trans (scaleMat_congr_matEq hcd (matEq_refl B m s)) (scaleMat_one B m s)))
+  ipra_chain matEq_trans [scaleMat_congr_matEq (rationalEq_refl c) eq, scaleMat_scaleMat c d B m s,
+    scaleMat_congr_matEq hcd (matEq_refl B m s), scaleMat_one B m s]
 
 theorem scaleMat_reciprocal {c A B m s : PTm n} (hc : Γ ⊢[PRAAx] nonzero c)
     (eq : Γ ⊢[PRAAx] matEq A (scaleMat (reciprocal c) B m s) m s) :
@@ -187,9 +187,9 @@ theorem matEq_scaleMat_reciprocal {c A B m s : PTm n} (hc : Γ ⊢[PRAAx] nonzer
 
 theorem scaleMat_comm (s t A M N : PTm n) :
     Γ ⊢[PRAAx] matEq (scaleMat s (scaleMat t A M N) M N) (scaleMat t (scaleMat s A M N) M N) M N :=
-  matEq_trans (scaleMat_scaleMat s t A M N)
-    (matEq_trans (scaleMat_congr_matEq (rationalEq_of_eq (multiply_commutative s t))
-      (matEq_refl A M N)) (matEq_symm (scaleMat_scaleMat t s A M N)))
+  ipra_chain matEq_trans [scaleMat_scaleMat s t A M N,
+    scaleMat_congr_matEq (rationalEq_of_eq (multiply_commutative s t)) (matEq_refl A M N),
+    matEq_symm (scaleMat_scaleMat t s A M N)]
 
 theorem integralRect_scaleMat (p s A M N : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hs : Γ ⊢[PRAAx] integral p s)
@@ -235,7 +235,7 @@ theorem determinant_scalarMat (s m : PTm n) :
       have h2 := rationalEq_multiply_congr hih (rationalEq_of_eq hcell)
       have h3 : Δ ⊢[PRAAx] rationalEq (multiply (power s₁ (var 0)) s₁) (power s₁ (succ (var 0))) :=
         rationalEq_of_eq (power_succ s₁ (var 0)).eqSymm
-      exact rationalEq_trans h1 (rationalEq_trans h2 h3)
+      exact ipra_chain rationalEq_trans [h1, h2, h3]
   have hInst : Γ ⊢[PRAAx] le m m ⟶ rationalEq (diagProd (scalarMat s m) m) (power s m) := by
     simpa only [invFm, Fm.subst_imp, subst_le, RationalArgmin.subst_rationalEq,
       subst_diagProd, subst_scalarMat, subst_power, Syn.subst_var, Syn.inst_zero,
@@ -249,7 +249,7 @@ theorem determinant_scaleMat (s A m : PTm n) :
     (scaleMat_eq_mul_left s A m m)
   have h2 := determinant_matMul (Γ := Γ) (scalarMat s m) A m
   have h3 : Γ ⊢[PRAAx] _ := rationalEq_multiply_congr (determinant_scalarMat s m) (rationalEq_refl (determinant A m))
-  exact rationalEq_trans h1 (rationalEq_trans h2 h3)
+  exact ipra_chain rationalEq_trans [h1, h2, h3]
 
 private def diagInvBody : PTm 2 :=
   reciprocal (cell (var 1) (var 0) (var 0))
@@ -520,7 +520,7 @@ theorem rat_local_smith_factorization (p A M N : PTm n) (hp : Γ ⊢[PRAAx] prim
   have h5 := scaleMat_congr_matEq (rationalEq_of_eq (multiply_reciprocal_left s hsnz))
     (matEq_refl (matMul (matMul L A M M N) R M N N) M N)
   have h6 : Γ ⊢[PRAAx] _ := scaleMat_one (matMul (matMul L A M M N) R M N N) M N
-  exact matEq_trans h1 (matEq_trans h2 (matEq_trans h3 (matEq_trans h4 (matEq_trans h5 h6))))
+  exact ipra_chain matEq_trans [h1, h2, h3, h4, h5, h6]
 
 theorem rat_local_smith_off_diag_zero (p A M N i j : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hi : Γ ⊢[PRAAx] lt i M) (hj : Γ ⊢[PRAAx] lt j N) (hne : Γ ⊢[PRAAx] neg (i ≐ j)) :
@@ -575,14 +575,12 @@ theorem rat_local_smith_diag_div (p A M N t i : PTm n) (hp : Γ ⊢[PRAAx] prime
     have hcan : Δz ⊢[PRAAx] _ := multiply_congr (multiply_reciprocal_right _ hsnz.wk) (.eqRefl (cell S' t t))
     have hid : Δz ⊢[PRAAx] _ := (multiply_one_left (Γ := Δz) (cell S' t t)).eqSymm.eqTrans (hcan.eqSymm.eqTrans (hass.eqSymm.eqTrans hrec.eqSymm))
     have ht' : Δz ⊢[PRAAx] rationalEq (cell S' t t) scalarZero :=
-      rationalEq_trans (rationalEq_symm (rationalEq_recode _))
-        (rationalEq_trans (rationalEq_of_eq hid)
-          (rationalEq_trans (rationalEq_multiply_congr (rationalEq_refl (clearMatScale p A M N)) Prf.hyp0)
-            (rationalEq_of_eq (multiply_zero_right _))))
+      ipra_chain rationalEq_trans [rationalEq_symm (rationalEq_recode _), rationalEq_of_eq hid,
+        rationalEq_multiply_congr (rationalEq_refl (clearMatScale p A M N)) Prf.hyp0,
+        rationalEq_of_eq (multiply_zero_right _)]
     have hi' : Δz ⊢[PRAAx] rationalEq (cell S' i i) scalarZero := .impE hdiv.andE₂.wk ht'
-    exact rationalEq_trans (rationalEq_of_eq hci.wk)
-      (rationalEq_trans (rationalEq_multiply_congr (rationalEq_refl c) hi')
-        (rationalEq_of_eq (multiply_zero_right _)))
+    exact ipra_chain rationalEq_trans [rationalEq_of_eq hci.wk,
+      rationalEq_multiply_congr (rationalEq_refl c) hi', rationalEq_of_eq (multiply_zero_right _)]
   refine .andI (.impI ?_) hzeroBranch
   let Δnz := nonzero (cell S i i) :: Γ
   have hnzi' : Δnz ⊢[PRAAx] nonzero (cell S' i i) :=
@@ -611,7 +609,7 @@ theorem rat_local_smith_square_det_eq (p A m : PTm n) (hp : Γ ⊢[PRAAx] prime 
   have h2 := determinant_matMul (Γ := Γ) (matMul (ratSmithL p A m m) A m m m) (ratSmithR p A m m) m
   have h3 := rationalEq_multiply_congr (determinant_matMul (Γ := Γ) (ratSmithL p A m m) A m)
     (rationalEq_refl (determinant (ratSmithR p A m m) m))
-  exact rationalEq_trans h1 (rationalEq_trans h2 h3)
+  exact ipra_chain rationalEq_trans [h1, h2, h3]
 
 theorem rat_local_smith_square_nonzero_iff (p A m : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
     Γ ⊢[PRAAx] Fm.iff (nonzero (determinant A m))

@@ -1,3 +1,5 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixProducts
+import IPRADerivations.Core.Chain
 import IPRADerivations.Foundations.BoundedInductTactic
 import IPRADerivations.Core.EvalTactics
 import IPRADerivations.Core.OffsetOrder
@@ -49,82 +51,65 @@ open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open LeanProofs.IPRA.Foundations.ApproximateWitness (argmin subst_argmin argmin_spec argmin_minimal)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalFiberVandermonde (table table_lookup subst_table)
-open GaussianRationalSyntheticBounds (natCode subst_natCode natCode_congr natCode_represents
-  natCode_order natCode_add add_monotone)
-open RationalAlgebra (add_congr multiply_congr negative_congr add_commutative add_associative
-  multiply_commutative multiply_associative multiply_add multiply_negative negative_involution
-  multiply_monotone_right multiply_monotone₂)
+open GaussianRationalSyntheticBounds (natCode subst_natCode natCode_represents natCode_order add_monotone)
+open RationalAlgebra (add_congr multiply_commutative multiply_associative)
 open RationalArgmin (rationalLE rationalEq subst_rationalLE subst_rationalEq
   denominator_positive reflexive antisymm transitive eq_le)
-open RationalArithmetic (add multiply negative recode recode_guard recode_value represents
-  order_of_representations subst_add subst_multiply subst_negative multiply_monotone add_guard multiply_guard)
+open RationalArithmetic
+  (add multiply negative represents order_of_representations subst_add subst_multiply subst_negative
+   multiply_monotone)
 open RationalRepresentations (represents_self represents_add represents_multiply represents_negative)
 open RationalPrimeValuation (nonzero)
 open RationalSupMetric (numeratorOf denominatorOf)
 open GaussianRationalRowIndependence (transpose subst_transpose)
-open RationalBlockTriangular (zeroMat subst_zeroMat zeroMat_at matNeg subst_matNeg
-  matAdd subst_matAdd matAdd_at matAdd_congr_matEq matAdd_zero_left matAdd_zero_right
-  matAdd_comm matAdd_assoc transpose_zeroMat transpose_identityMat)
-open RationalBlockMatrices (subMat subst_subMat subMat_at hcatMat subst_hcatMat
-  hcatMat_left hcatMat_right)
-open RationalLocalLattice (subMat_zero_at)
-open RationalLocalDefect (matEq_subMat matMul_subMat_rows matMul_subMat_cols)
-open RationalLocalExceptional (matMul_add_left matMul_add_right)
+open RationalBlockTriangular
+  (zeroMat subst_zeroMat zeroMat_at subst_matNeg matAdd subst_matAdd matAdd_at matAdd_congr_matEq
+   matAdd_zero_left)
+open RationalBlockMatrices (subMat subst_subMat subMat_at subst_hcatMat)
+open RationalLocalDefect (matMul_subMat_cols)
+open RationalLocalExceptional (matMul_add_right)
 open RationalLocalOptimalCarry (transpose_congr_matEq transpose_matMul)
-open RationalLocalInversion (scaleMat subst_scaleMat scaleMat_at scaleMat_congr_matEq
-  scaleMat_one scaleMat_mul_left scaleMat_mul_right)
+open RationalLocalInversion
+  (scaleMat subst_scaleMat scaleMat_congr_matEq scaleMat_one scaleMat_mul_left scaleMat_mul_right)
 open RationalDeterminantGramMatrix (gramMatrix subst_gramMatrix)
-open RationalDivision (divide subtract reciprocal positive subst_divide subst_subtract
-  subst_reciprocal subst_positive rationalEq_of_eq rationalEq_refl rationalEq_symm
-  rationalEq_trans rationalEq_recode recode_eq_of_rationalEq rationalEq_add_congr
-  rationalEq_multiply_congr negative_rationalEq_congr rationalEq_negative_congr subtract_rationalEq_congr
-  add_zero_left add_zero_right multiply_zero_left multiply_zero_right multiply_one_left
-  multiply_one_right multiply_reciprocal_right multiply_reciprocal_left divide_self
-  divide_zero_left divide_congr add_rationalEq_congr
-  multiply_rationalEq_congr positive_nonzero reciprocal_nonzero)
-open RationalGaussianEmbedding (scalarZero scalarOne subst_scalarZero subst_scalarOne
-  scalar_recode_zero)
-open RationalMatrixAlgebra (isEq isLt condVal subst_isEq subst_isLt subst_condVal
-  isLt_of_lt isLt_of_le isLt_congr condVal_one condVal_zero condVal_congr cell_congr
-  identityMat subst_identityMat identityMat_at matEq subst_matEq matEq_intro matEq_at
-  matEq_refl matEq_symm matEq_trans matEq_of_eq matEq_congr matMul subst_matMul matMul_congr
-  matEq_matMul matMul_congr_left matMul_congr_right matMul_assoc matMul_id_left)
+open RationalDivision
+  (divide subtract reciprocal positive subst_divide subst_subtract subst_reciprocal subst_positive
+   rationalEq_of_eq rationalEq_refl rationalEq_symm rationalEq_trans rationalEq_recode rationalEq_add_congr
+   rationalEq_multiply_congr rationalEq_negative_congr subtract_rationalEq_congr add_zero_left
+   multiply_zero_left multiply_one_left multiply_one_right multiply_reciprocal_left positive_nonzero)
+open RationalGaussianEmbedding (scalarZero scalarOne subst_scalarZero subst_scalarOne)
+open RationalMatrixAlgebra
+  (matMul_replace_left subst_isEq subst_isLt subst_condVal cell_congr identityMat subst_identityMat matEq
+   subst_matEq matEq_intro matEq_at matEq_refl matEq_symm matEq_trans matEq_of_eq matEq_congr matMul
+   subst_matMul matEq_matMul matMul_congr_left matMul_congr_right matMul_assoc matMul_id_left)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
 open RationalSymmetricFactorization (symmetric subst_symmetric positivePivots
   subst_positivePivots symmetric_positive_nonzero)
-open RationalPositiveDefiniteInverse (ratInv subst_ratInv ratInv_mul_right
-  ratInv_congr_matEq symmetric_of_matEq_transpose
-  bilinearForm subst_bilinearForm quadForm subst_quadForm stdBasisVec subst_stdBasisVec)
-open RationalMatrixTraceAndProjectors (matSub subst_matSub matSub_at matSub_congr_matEq
-  matSub_zero_right matSub_self matAdd_sub_cancel matMul_sub_left matMul_sub_right
-  matTrace subst_matTrace matTrace_congr matTrace_congr_matEq matTrace_zero matTrace_id
-  matTrace_sub matTrace_add matTrace_scale matTrace_mul_cyclic metricGram subst_metricGram
-  metricProjector subst_metricProjector metricGram_symmetric metricProjector_mul_V
-  metricProjector_idempotent metricProjector_self_adjoint metricProjector_trace)
-open RationalMetricTraceInequalities (rectMetricAdjoint subst_rectMetricAdjoint hsInner
-  subst_hsInner hsNormSq subst_hsNormSq isMetricIsometry subst_isMetricIsometry selfAdjoint
-  subst_selfAdjoint orthProjector subst_orthProjector rectMetricAdjoint_congr_matEq
-  rectMetricAdjoint_pair rectMetricAdjoint_eq_of_pair adjoint_pair_flip adjoint_pair_mul
-  rectMetricAdjoint_mul_of_pair selfAdjoint_reverse_product
-  rectMetricAdjoint_mul hsNormSq_congr_matEq hsNormSq_nonneg hsNormSq_unitary_left
-  hsNormSq_left_projector_le hsNormSq_right_projector_le selfAdjoint_congr_matEq
-  selfAdjoint_zero selfAdjoint_id selfAdjoint_add selfAdjoint_sub selfAdjoint_scale
-  selfAdjoint_sq selfAdjoint_mul_adjoint_left selfAdjoint_mul_adjoint_right orthProjector_metricProjector
-  matTrace_linear_sub_sq matTrace_selfAdjoint_sq_eq_hsNormSq trace_quad_le_projector
-  matrix_orbit_step_gain matrix_greedy_energy_upper matrix_greedy_complement_lower
-  matrix_greedy_energy_contraction)
-open RationalOrthogonalBasis (rationalLE_of_rationalEq rationalLE_of_rationalEq_left
-  rationalLE_of_rationalEq_right
-  matEq_zero_cols positivePivots_zero symmetric_congr_matEq
-  le_of_natCode_le natCode_inj colVec subst_colVec colVec_at colVec_congr_matEq
-  subMat_full positivePivots_congr positivePivots_congr_matEq orthProjector_congr_matEq
-  orthProjector_absorb_right_of_left orthProjector_absorb_left_of_right orthProjector_sub_of_absorb
-  const1x1 subst_const1x1 const1x1_at metricProjector_zero_cols absorbBasis subst_absorbBasis
-  absorbRank subst_absorbRank kernelCompBasis subst_kernelCompBasis absorbGain subst_absorbGain
-  absorbGain_le_cols absorbIdx subst_absorbIdx kernelCompProj subst_kernelCompProj
-  absorbIdxMatch subst_absorbIdxMatch absorbCols_kernel_complement
-  metricGram_diag_eq_quadForm completeBasis subst_completeBasis completeBasis_rank_eq_m
-  completeBasis_diag_caps_two_cohort completeBasis_gram_log_under)
+open RationalPositiveDefiniteInverse
+  (ratInv subst_ratInv bilinearForm subst_bilinearForm quadForm subst_quadForm subst_stdBasisVec)
+open RationalMatrixTraceAndProjectors
+  (matSub subst_matSub matSub_congr_matEq matSub_zero_right matMul_sub_left matMul_sub_right matTrace
+   subst_matTrace matTrace_congr_matEq matTrace_zero matTrace_id matTrace_sub matTrace_add matTrace_scale
+   matTrace_mul_cyclic metricGram subst_metricGram metricProjector subst_metricProjector
+   metricGram_symmetric metricProjector_trace)
+open RationalMetricTraceInequalities
+  (rectMetricAdjoint subst_rectMetricAdjoint hsInner subst_hsInner hsNormSq subst_hsNormSq isMetricIsometry
+   subst_isMetricIsometry subst_selfAdjoint orthProjector subst_orthProjector rectMetricAdjoint_congr_matEq
+   rectMetricAdjoint_pair rectMetricAdjoint_eq_of_pair adjoint_pair_flip adjoint_pair_mul
+   rectMetricAdjoint_mul_of_pair selfAdjoint_reverse_product rectMetricAdjoint_mul hsNormSq_congr_matEq
+   hsNormSq_nonneg hsNormSq_unitary_left hsNormSq_left_projector_le selfAdjoint_congr_matEq selfAdjoint_zero
+   selfAdjoint_id selfAdjoint_add selfAdjoint_sub selfAdjoint_scale selfAdjoint_sq
+   selfAdjoint_mul_adjoint_left selfAdjoint_mul_adjoint_right orthProjector_metricProjector
+   matTrace_linear_sub_sq matTrace_selfAdjoint_sq_eq_hsNormSq trace_quad_le_projector matrix_orbit_step_gain
+   matrix_greedy_energy_upper matrix_greedy_complement_lower)
+open RationalOrthogonalBasis
+  (rationalLE_of_rationalEq rationalLE_of_rationalEq_left rationalLE_of_rationalEq_right matEq_zero_cols
+   positivePivots_zero le_of_natCode_le colVec subst_colVec colVec_at colVec_congr_matEq subMat_full
+   orthProjector_absorb_right_of_left orthProjector_sub_of_absorb subst_const1x1 metricProjector_zero_cols
+   absorbBasis subst_absorbBasis absorbRank subst_absorbRank kernelCompBasis subst_kernelCompBasis
+   absorbGain subst_absorbGain absorbGain_le_cols absorbIdx subst_absorbIdx kernelCompProj
+   subst_kernelCompProj absorbIdxMatch subst_absorbIdxMatch absorbCols_kernel_complement completeBasis
+   subst_completeBasis completeBasis_gram_log_under)
 open RationalGramBound (ratio)
 open RationalLogarithmRate (under subst_under)
 open GeometricSequenceDecay (rankSequence spreadGain)
@@ -234,7 +219,7 @@ private theorem matMul_colVec (A B M K N : PTm n) {j : PTm n} (hj : Γ ⊢[PRAAx
   have hSub := matMul_subMat_cols A B M K j one N hj1
   have hL := colVec_eq_subMat (Γ := Γ) (matMul A B M K N) M j
   have hR := matMul_congr_right A M K one (colVec_eq_subMat (Γ := Γ) B K j)
-  exact matEq_trans hL (matEq_trans (matEq_symm hSub) (matEq_symm hR))
+  exact ipra_chain matEq_trans [hL, matEq_symm hSub, matEq_symm hR]
 
 private theorem colVecs_eq_imp_matEq {A B M N : PTm n}
     (h : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶
@@ -271,7 +256,7 @@ private theorem colVecs_eq_imp_matEq {A B M N : PTm n}
   have hL := rationalEq_of_eq (colVec_at A₂ M₂ c r hr)
   have hR := rationalEq_of_eq (colVec_at B₂ M₂ c r hr)
   simpa only [Δ, A₂, B₂, M₂, N₂, r, c, List.map_map] using
-    rationalEq_trans (rationalEq_symm hL) (rationalEq_trans hEntry hR)
+    ipra_chain rationalEq_trans [rationalEq_symm hL, hEntry, hR]
 
 /-! ## Section 1: Finite Matrix Sums, Averages, and Universal Averaging Bounds -/
 
@@ -369,8 +354,8 @@ theorem matMul_matSum_absorb_left (F : PTm 2) (P N y m : PTm n)
     Γ ⊢[PRAAx] matEq (matMul P (matSum F N y m) m m m) (matSum F N y m) m m := by
   ipra_binduct_upto N using [subst_matEq, subst_matMul, subst_matSum]
   · have hz := matSum_zero (Γ := Γ) F y m
-    exact matEq_trans (matMul_congr_right P m m m hz)
-      (matEq_trans (matMul_zero_right P m m m) (matEq_symm hz))
+    exact ipra_chain matEq_trans [matMul_congr_right P m m m hz, matMul_zero_right P m m m,
+      matEq_symm hz]
   · ipra_step [ih, hi] using [subst_matEq, subst_matMul, subst_matSum]
     ipra_scope i _ Δ shifting [P, m, y]
     have hs := matSum_succ (Γ := Δ) F i y' m'
@@ -435,7 +420,7 @@ theorem matTrace_mul_matAvg_le (F : PTm 2) (D U N y m : PTm n)
       (rationalEq_refl U)
     have r3 : Γ ⊢[PRAAx] rationalEq (multiply scalarOne U) U :=
       rationalEq_trans (rationalEq_of_eq (multiply_one_left U)) (rationalEq_recode U)
-    exact rationalEq_trans (rationalEq_of_eq e1) (rationalEq_trans r2 r3)
+    exact ipra_chain rationalEq_trans [rationalEq_of_eq e1, r2, r3]
   exact rationalLE_of_rationalEq (rationalEq_of_eq hL.eqSymm) hR hMul
 
 /-- Summing a uniform trace lower bound `L ≤ tr(F(g, y))` over `g < N`. -/
@@ -472,7 +457,7 @@ theorem matTrace_matAvg_ge (F : PTm 2) (L N y m : PTm n)
       (rationalEq_refl L)
     have r3 : Γ ⊢[PRAAx] rationalEq (multiply scalarOne L) L :=
       rationalEq_trans (rationalEq_of_eq (multiply_one_left L)) (rationalEq_recode L)
-    exact rationalEq_trans (rationalEq_of_eq e1) (rationalEq_trans r2 r3)
+    exact ipra_chain rationalEq_trans [rationalEq_of_eq e1, r2, r3]
   have hR : Γ ⊢[PRAAx] matTrace (matAvg F N y m) m ≐
       multiply (reciprocal (natCode N)) (matTrace (matSum F N y m) m) :=
     matTrace_scale (reciprocal (natCode N)) (matSum F N y m) m
@@ -820,10 +805,8 @@ theorem absorb_in_subspace (G Pamb V₀ W m r₀ k : PTm n)
         have hIn0 : Δ₁ ⊢[PRAAx] matEq (matMul Pamb₁ V₀₁ m₁ m₁ r₀₁) V₀₁ m₁ r₀₁ := by
           simpa only [Pamb₁, V₀₁, m₁, r₀₁, Fm.shift, subst_matEq, subst_matMul,
             subst_shift_fn] using hPambV₀.shift.wk.wk
-        exact matEq_trans hMulCol.wk
-          (matEq_trans (matMul_congr_right Pamb₁ m₁ m₁ one hVcol)
-            (matEq_trans (matEq_symm hMul0)
-              (matEq_trans (colVec_congr_matEq hIn0 hj0) (matEq_symm hVcol))))
+        exact ipra_chain matEq_trans [hMulCol.wk, matMul_congr_right Pamb₁ m₁ m₁ one hVcol,
+          matEq_symm hMul0, colVec_congr_matEq hIn0 hj0, matEq_symm hVcol]
       · let Δ₂ := le r₀₁ j :: Δ
         have hjGe : Δ₂ ⊢[PRAAx] le r₀₁ j := Prf.hyp0
         have hjWk : Δ₂ ⊢[PRAAx] lt j r₁ := hj.wk
@@ -864,11 +847,8 @@ theorem absorb_in_subspace (G Pamb V₀ W m r₀ k : PTm n)
             (subMat W₁ zero zero m₁ k₁) m₁ k₁ := by
           simpa only [Pamb₁, W₁, m₁, k₁, Fm.shift, subst_matEq, subst_matMul, subst_subMat,
             PTm.subst_zero, subst_shift_fn] using hPambW.shift.wk.wk
-        exact matEq_trans hMulCol.wk
-          (matEq_trans (matMul_congr_right Pamb₁ m₁ m₁ one hVW)
-            (matEq_trans (matEq_symm hMulW)
-              (matEq_trans (colVec_congr_matEq hInW hdLt)
-                (matEq_symm hVW))))
+        exact ipra_chain matEq_trans [hMulCol.wk, matMul_congr_right Pamb₁ m₁ m₁ one hVW,
+          matEq_symm hMulW, colVec_congr_matEq hInW hdLt, matEq_symm hVW]
     have hMulShift : Syn.shift (matMul Pamb V m m r) = matMul Pamb₁ V₁ m₁ m₁ r₁ := by
       simp only [Pamb₁, V₁, m₁, r₁, Syn.shift, subst_matMul]
     rw [hMulShift]
@@ -899,7 +879,7 @@ theorem absorb_in_subspace (G Pamb V₀ W m r₀ k : PTm n)
     have s1 : Γ ⊢[PRAAx] _ := matMul_congr_right Pamb m m m hCeq
     have s2 : Γ ⊢[PRAAx] _ := matMul_sub_right Pamb (metricProjector G V m r) (metricProjector G V₀ m r₀) m m m
     have s3 : Γ ⊢[PRAAx] _ := matSub_congr_matEq hPambPV hPambPV₀
-    exact matEq_trans s1 (matEq_trans s2 (matEq_trans s3 (matEq_symm hCeq)))
+    exact ipra_chain matEq_trans [s1, s2, s3, matEq_symm hCeq]
   exact .andI hPambV (.andI hPambPV hPambC)
 where
   colVec_congr_eq {A : PTm (n + 1)} {m₁ i j : PTm (n + 1)} {Γ' : List (Fm PTm (n + 1))}
@@ -1251,8 +1231,8 @@ theorem kernelCompProj_sub_complement (G Pamb V₀ W m r₀ k : PTm n)
   have hPambC := hIn.andE₂.andE₂
   have hGnz := symmetric_positive_nonzero G m hGsym hGpos
   have hDC : Γ ⊢[PRAAx] matEq (matMul D C m m m) C m m :=
-    matEq_trans (matMul_sub_left Pamb PV₀ C m m m)
-      (matEq_trans (matSub_congr_matEq hPambC hPV₀C) (matSub_zero_right C m m))
+    ipra_chain matEq_trans [matMul_sub_left Pamb PV₀ C m m m, matSub_congr_matEq hPambC hPV₀C,
+      matSub_zero_right C m m]
   have hCD : Γ ⊢[PRAAx] matEq (matMul C D m m m) C m m :=
     matEq_trans (matMul_sub_right C Pamb PV₀ m m m)
       (matEq_trans (matSub_congr_matEq (orthProjector_absorb_right_of_left G Pamb C m hGsym hGpos hPamb hC hPambC)
@@ -1278,7 +1258,7 @@ theorem kernelCompProj_sub_complement (G Pamb V₀ W m r₀ k : PTm n)
     have p2 : Γ ⊢[PRAAx] matEq (matAdd (metricProjector G (zeroMat m zero) m zero) QW m m)
         (matAdd (zeroMat m m) QW m m) m m :=
       matAdd_congr_matEq (metricProjector_zero_cols G (zeroMat m zero) m) (matEq_refl QW m m)
-    exact matEq_trans p1 (matEq_trans p2 (matAdd_zero_left QW m m))
+    exact ipra_chain matEq_trans [p1, p2, matAdd_zero_left QW m m]
   have hIdxW := hAbs0.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂
   have hDVw : Γ ⊢[PRAAx] matEq (matMul D Vw m m rw) (matMul C Vw m m rw) m rw := by
     refine colVecs_eq_imp_matEq ?_
@@ -1332,13 +1312,8 @@ theorem kernelCompProj_sub_complement (G Pamb V₀ W m r₀ k : PTm n)
     have hColEq := colVec_congr_matEq hPV0W1 hdLt
     have hStep : Δ ⊢[PRAAx] matEq (colVec (matMul D₁ Vw₁ m₁ m₁ rw₁) m₁ j)
         (colVec (matMul C₁ Vw₁ m₁ m₁ rw₁) m₁ j) m₁ one :=
-      matEq_trans hMulD
-        (matEq_trans (matMul_congr_right D₁ m₁ m₁ one hVW)
-          (matEq_trans (matEq_symm hMulDW)
-            (matEq_trans hColEq
-              (matEq_trans hMulCW
-                (matEq_trans (matMul_congr_right C₁ m₁ m₁ one (matEq_symm hVW))
-                  (matEq_symm hMulC))))))
+      ipra_chain matEq_trans [hMulD, matMul_congr_right D₁ m₁ m₁ one hVW, matEq_symm hMulDW, hColEq,
+        hMulCW, matMul_congr_right C₁ m₁ m₁ one (matEq_symm hVW), matEq_symm hMulC]
     have hDShift : Syn.shift (matMul D Vw m m rw) = matMul D₁ Vw₁ m₁ m₁ rw₁ := by
       simp only [D₁, Vw₁, m₁, rw₁, Syn.shift, subst_matMul]
     have hCShift : Syn.shift (matMul C Vw m m rw) = matMul C₁ Vw₁ m₁ m₁ rw₁ := by
@@ -1357,25 +1332,23 @@ theorem kernelCompProj_sub_complement (G Pamb V₀ W m r₀ k : PTm n)
     have qMid : Γ ⊢[PRAAx] _ := matMul_congr_left (ratInv (metricGram G Vw m rw) rw) m rw rw hDVw
     have mid : Γ ⊢[PRAAx] _ := matEq_trans qD (matEq_trans qMid (matEq_symm qC))
     exact matEq_trans (matEq_symm p2D)
-      (matEq_trans (matMul_congr_left G m m m (matEq_trans (matEq_symm p1D)
-        (matEq_trans (matMul_congr_left (transpose Vw m rw) m rw m mid) p1C))) p2C)
+      (matEq_trans (matMul_congr_left G m m m (ipra_chain matEq_trans [matEq_symm p1D,
+        matMul_congr_left (transpose Vw m rw) m rw m mid, p1C])) p2C)
   have hDQW : Γ ⊢[PRAAx] matEq (matMul D QW m m m) (matMul C QW m m m) m m :=
-    matEq_trans (matMul_congr_right D m m m (matEq_symm hPVw_eq))
-      (matEq_trans hDPVw (matMul_congr_right C m m m hPVw_eq))
+    ipra_chain matEq_trans [matMul_congr_right D m m m (matEq_symm hPVw_eq), hDPVw,
+      matMul_congr_right C m m m hPVw_eq]
   have hHsQW : Γ ⊢[PRAAx] hsNormSq G G (matMul QW C m m m) m m ≐ matTrace (matMul C QW m m m) m := by
     unfold hsNormSq hsInner
     have hAdj := rectMetricAdjoint_eq_of_pair hGnz (adjoint_pair_mul hQW_orth.andE₂ hC.andE₂)
     have hProd1 := matEq_trans (matMul_congr_left (matMul QW C m m m) m m m hAdj)
       (matMul_assoc C QW (matMul QW C m m m) m m m m)
-    have hQ2 := matEq_trans (matEq_symm (matMul_assoc QW QW C m m m m))
-      (matMul_congr_left C m m m hQW_orth.andE₁)
+    have hQ2 := matMul_replace_left C m hQW_orth.andE₁
     have hProd2 := matEq_trans hProd1
       (matEq_trans (matMul_congr_right C m m m hQ2)
         (matEq_symm (matMul_assoc C QW C m m m m)))
     have hTr1 := matTrace_congr_matEq hProd2
     have hCyc := matTrace_mul_cyclic (Γ := Γ) (matMul C QW m m m) C m m
-    have hTr2 := matTrace_congr_matEq (matEq_trans (matEq_symm (matMul_assoc C C QW m m m m))
-      (matMul_congr_left QW m m m hC.andE₁))
+    have hTr2 := matTrace_congr_matEq (matMul_replace_left QW m hC.andE₁)
     exact (hTr1.eqTrans hCyc).eqTrans hTr2
   have hHsLe := hsNormSq_left_projector_le G G QW C m m hGsym hGpos hGsym hGpos hQW_orth
   have hHsC : Γ ⊢[PRAAx] hsNormSq G G C m m ≐ natCode gain :=
@@ -2160,7 +2133,7 @@ private theorem quadForm_isometry {G U v m : PTm n}
   have a6 : Γ ⊢[PRAAx] _ := matMul_congr_left v m m one hU
   have a7 : Γ ⊢[PRAAx] _ := matMul_congr_right (transpose v m one) one m one (matEq_trans a5 a6)
   have a8 : Γ ⊢[PRAAx] _ := matEq_symm (matMul_assoc (transpose v m one) G v one m m one)
-  exact matEq_at (matEq_trans a3 (matEq_trans a4 (matEq_trans a7 a8))) zero_lt_one zero_lt_one
+  exact matEq_at (ipra_chain matEq_trans [a3, a4, a7, a8]) zero_lt_one zero_lt_one
 
 /-- Exact trace energy identity for a `G`-orthogonal projector `D` and translate `W`:
 `tr(D W W^*) = ‖D W‖²_{G, G0}`. -/
@@ -2220,7 +2193,7 @@ theorem source_kernel_complement_projector (G G0 Pamb V0 W m r0 s : PTm n)
   have hWsub : Γ ⊢[PRAAx] matEq (subMat W zero zero m s) W m s := subMat_full W m s
   have hPambWsub : Γ ⊢[PRAAx] matEq (matMul Pamb (subMat W zero zero m s) m m s)
       (subMat W zero zero m s) m s :=
-    matEq_trans (matMul_congr_right Pamb m m s hWsub) (matEq_trans hPambW (matEq_symm hWsub))
+    ipra_chain matEq_trans [matMul_congr_right Pamb m m s hWsub, hPambW, matEq_symm hWsub]
   have hAbs := absorbCols_kernel_complement G V0 W m r0 s hGsym hGpos hPos0
   let C := kernelCompProj G V0 W m r0 s
   have hC_orth : Γ ⊢[PRAAx] orthProjector G C m := hAbs.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁
@@ -2244,10 +2217,10 @@ theorem source_kernel_complement_projector (G G0 Pamb V0 W m r0 s : PTm n)
     have hV_Ck : Γ ⊢[PRAAx] matEq
         (metricProjector G0 (absorbBasis G0 (zeroMat s zero) T s zero gain) s
           (absorbRank G0 (zeroMat s zero) T s zero gain)) Ck s s :=
-      matEq_trans hEqV (matEq_trans hZAdd (matAdd_zero_left Ck s s))
+      ipra_chain matEq_trans [hEqV, hZAdd, matAdd_zero_left Ck s s]
     have hTsub := subMat_full (Γ := Γ) T s gain
     have h1 := matEq_trans (matMul_congr_left (subMat T zero zero s gain) s s gain (matEq_symm hV_Ck)) hVSub
-    exact matEq_trans (matMul_congr_right Ck s s gain (matEq_symm hTsub)) (matEq_trans h1 hTsub)
+    exact ipra_chain matEq_trans [matMul_congr_right Ck s s gain (matEq_symm hTsub), h1, hTsub]
   let R := matMul (matMul (ratInv (metricGram G Kc m gain) gain) (transpose Kc m gain) gain gain m) G gain m m
   have hCR : Γ ⊢[PRAAx] matEq C (matMul Kc R m gain m) m m := by
     unfold C kernelCompProj metricProjector R Kc gain
@@ -2262,10 +2235,10 @@ theorem source_kernel_complement_projector (G G0 Pamb V0 W m r0 s : PTm n)
     matEq_trans (matMul_congr_right (rectMetricAdjoint G G0 W m s) s m m hCR)
       (matEq_symm (matMul_assoc (rectMetricAdjoint G G0 W m s) Kc R s m gain m))
   have hCkTR : Γ ⊢[PRAAx] matEq (matMul Ck (matMul T R s gain m) s s m) (matMul T R s gain m) s m :=
-    matEq_trans (matEq_symm (matMul_assoc Ck T R s s gain m)) (matMul_congr_left R s gain m hCkT)
+    matMul_replace_left R m hCkT
   have hCkWC : Γ ⊢[PRAAx] matEq (matMul Ck (matMul (rectMetricAdjoint G G0 W m s) C s m m) s s m)
       (matMul (rectMetricAdjoint G G0 W m s) C s m m) s m :=
-    matEq_trans (matMul_congr_right Ck s s m hWCR) (matEq_trans hCkTR (matEq_symm hWCR))
+    ipra_chain matEq_trans [matMul_congr_right Ck s s m hWCR, hCkTR, matEq_symm hWCR]
   have hAdjEq := rectMetricAdjoint_congr_matEq (G₁ := G0) (G₂ := G) hCkWC
   have hW := adjoint_pair_flip hGsym hG0sym (rectMetricAdjoint_pair G G0 W m s hG0nz)
   have hAdjR := rectMetricAdjoint_eq_of_pair hGnz (adjoint_pair_mul hW hC_orth.andE₂)
@@ -2274,15 +2247,15 @@ theorem source_kernel_complement_projector (G G0 Pamb V0 W m r0 s : PTm n)
       Ck s s m hCk_orth.andE₂)
     (matMul_congr_left Ck m s s hAdjR)
   have hCWCk : Γ ⊢[PRAAx] matEq (matMul (matMul C W m m s) Ck m s s) (matMul C W m m s) m s :=
-    matEq_trans (matEq_symm hAdjL) (matEq_trans hAdjEq hAdjR)
+    ipra_chain matEq_trans [matEq_symm hAdjL, hAdjEq, hAdjR]
   have hKSub := kernelCompProj_sub_complement G Pamb V0 W m r0 s
     hGsym hGpos hPos0 hPamb hPambV0 hPambWsub
   have hDW_CW : Γ ⊢[PRAAx] matEq (matMul D W m m s) (matMul C W m m s) m s := by
     have h1 := hKSub.andE₂.andE₂.andE₁
-    exact matEq_trans (matMul_congr_right D m m s (matEq_symm hWsub))
-      (matEq_trans h1 (matMul_congr_right C m m s hWsub))
+    exact ipra_chain matEq_trans [matMul_congr_right D m m s (matEq_symm hWsub), h1,
+      matMul_congr_right C m m s hWsub]
   have hDWCk : Γ ⊢[PRAAx] matEq (matMul (matMul D W m m s) Ck m s s) (matMul D W m m s) m s :=
-    matEq_trans (matMul_congr_left Ck m s s hDW_CW) (matEq_trans hCWCk (matEq_symm hDW_CW))
+    ipra_chain matEq_trans [matMul_congr_left Ck m s s hDW_CW, hCWCk, matEq_symm hDW_CW]
   exact .andI hCk_orth (.andI hTrCk (.andI hk_le_gain (.andI hk_le_s hDWCk)))
 
 /-- **Projector energy majorant along a near-isometric translate**:
@@ -2360,9 +2333,8 @@ theorem translate_energy_le_source_projector (G G0 Pamb V0 U P0 m r0 s : PTm n)
     have q5 : Γ ⊢[PRAAx] _ := matEq_symm (matMul_assoc Ck (matMul (rectMetricAdjoint G G0 P0 m s) P0 s m s) Ck s s s s)
     have hT1 := matTrace_congr_matEq (matEq_trans q1 (matEq_trans q2 (matEq_trans q4 q5)))
     have hCyc := matTrace_mul_cyclic (Γ := Γ) (matMul Ck (matMul (rectMetricAdjoint G G0 P0 m s) P0 s m s) s s s) Ck s s
-    have hT2 := matTrace_congr_matEq (matEq_trans
-      (matEq_symm (matMul_assoc Ck Ck (matMul (rectMetricAdjoint G G0 P0 m s) P0 s m s) s s s s))
-      (matMul_congr_left (matMul (rectMetricAdjoint G G0 P0 m s) P0 s m s) s s s hCk_orth.andE₁))
+    have hT2 := matTrace_congr_matEq (matMul_replace_left (matMul (rectMetricAdjoint G G0 P0 m s) P0 s m s) s
+      hCk_orth.andE₁)
     exact (hT1.eqTrans hCyc).eqTrans hT2
   exact rationalLE_of_rationalEq
     (rationalEq_of_eq (eEnergy.eqTrans eNorm1).eqSymm)
@@ -2489,11 +2461,10 @@ theorem greedy_199_200_step_gain_of_budget (U : PTm 2)
     have hPambMul : Δ ⊢[PRAAx] matEq
         (matMul Pamb₁ (matMul Wg (rectMetricAdjoint G₁ G0₁ Wg m₁ s₁) m₁ s₁ m₁) m₁ m₁ m₁)
         (matMul Wg (rectMetricAdjoint G₁ G0₁ Wg m₁ s₁) m₁ s₁ m₁) m₁ m₁ :=
-      matEq_trans (matEq_symm (matMul_assoc Pamb₁ Wg (rectMetricAdjoint G₁ G0₁ Wg m₁ s₁) m₁ m₁ s₁ m₁))
-        (matMul_congr_left (rectMetricAdjoint G₁ G0₁ Wg m₁ s₁) m₁ s₁ m₁ hPambWg)
+      matMul_replace_left (rectMetricAdjoint G₁ G0₁ Wg m₁ s₁) m₁ hPambWg
     rw [hPShift]
-    exact matEq_trans (matMul_congr_right Pamb₁ m₁ m₁ m₁ (matEq_of_eq hEv))
-      (matEq_trans hPambMul (matEq_symm (matEq_of_eq hEv)))
+    exact ipra_chain matEq_trans [matMul_congr_right Pamb₁ m₁ m₁ m₁ (matEq_of_eq hEv), hPambMul,
+      matEq_symm (matEq_of_eq hEv)]
   have hPambE := matMul_matAvg_absorb_left (translateEnergyBody U) Pamb N param m hPambE_g
   have hEPamb : Γ ⊢[PRAAx] matEq (matMul Eavg Pamb m m m) Eavg m m :=
     selfAdjoint_reverse_product hGnz hPamb.andE₂ hEavgSA hEavgSA hPambE
@@ -2715,7 +2686,7 @@ theorem greedy_199_200_step_gain_of_budget (U : PTm 2)
           have e3 := rationalEq_trans
             (rationalEq_of_eq (multiply_one_left (Γ := Δ) (matTrace (matMul Ckg Asrc1 s₁ s₁ s₁) s₁)))
             (rationalEq_recode _)
-          exact rationalEq_trans (rationalEq_of_eq e1) (rationalEq_trans e2 e3)
+          exact ipra_chain rationalEq_trans [rationalEq_of_eq e1, e2, e3]
         have hR : Δ ⊢[PRAAx] rationalEq
             (multiply (reciprocal (natCode (pw b₁ (num 6)))) (natCode (pw b₁ (num 6) * k_src + s₁)))
             (divide (natCode (pw b₁ (num 6) * k_src + s₁)) (natCode (pw b₁ (num 6)))) :=

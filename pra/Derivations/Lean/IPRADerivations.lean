@@ -2738,6 +2738,7 @@ import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianMatrixQuotient
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianMatrixTransport
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.MatrixProductTactic
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalDeterminantIteration
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixProducts
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixQuotient
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalWeightedPower
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalDeterminantLocalTest
