@@ -1,6 +1,6 @@
 import IPRADerivations.Foundations.GeneratedModels.Restriction
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalModelHull
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalModelNumerals
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalModelGuard
 
 /-! The ordinary cofinal guard is universal and descends to the term model. The near estimate is quantifier-free and transfers back to the ambient model. -/
 

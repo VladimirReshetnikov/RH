@@ -12,16 +12,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalModelInstances.Field
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open TerminalModelGuard (theory maximal)
-open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open GaussianRationalHorner (evaluate qzero)
-open GaussianRationalLowerBounds (lower)
-open GaussianRationalMetric (bounded)
-open RationalGaussianEmbedding (embed)
-open TerminalEulerQuotient (original)
-open GaussianRationalMetric (distanceBounded)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
+open LeanProofs.IPRA.Foundations.MaximalContexts (item)
 open TerminalLatticeSource (radius observed_labels)
 open TerminalLatticeSample.Pairing (root root_bounds)
 
@@ -35,11 +27,10 @@ theorem branch_root {P m i : PTm 1} (hi : lt i m ∈ theory M x)
   intro D hd
   refine ⟨D,?_⟩
   intro u hu
-  let Δ := [lt i m, TerminalEulerRank.test P m, le one D, le D u]
-  have use : Uses (theory M x) Δ := by simp [Uses,Δ,hi,rank,hd,hu]
-  have get (k : Fin Δ.length) : Δ ⊢[PRAAx] Δ.get k := .hyp (List.get_mem _ _)
+  have use := ipra_uses [hi, rank, hd, hu]
+  have get := item use
   have h := root_bounds P m u i D (get 0) (get 1) (get 2) (get 3)
-  exact ⟨close (maximal M x) use h.andE₁,close (maximal M x) use h.andE₂⟩
+  exact of_derivation use h
 
 theorem branch_cauchy {P m i : PTm 1} (hi : lt i m ∈ theory M x)
     (rank : TerminalEulerRank.test P m ∈ theory M x) :
@@ -47,14 +38,13 @@ theorem branch_cauchy {P m i : PTm 1} (hi : lt i m ∈ theory M x)
   intro D hd
   refine ⟨D,?_⟩
   intro u v hu hv
-  let Δ := [lt i m, TerminalEulerRank.test P m, le one D, le D u, le D v]
-  have use : Uses (theory M x) Δ := by simp [Uses,Δ,hi,rank,hd,hu,hv]
-  have get (k : Fin Δ.length) : Δ ⊢[PRAAx] Δ.get k := .hyp (List.get_mem _ _)
-  have j : Δ ⊢[PRAAx] lt i m := get 0
+  have use := ipra_uses [hi, rank, hd, hu, hv]
+  have get := item use
+  have j : _ ⊢[PRAAx] lt i m := get 0
   have a := observed_labels P m D u v (le_trans (Common.one_le_succ _) j)
     (get 1) (get 2) (get 3) (get 4)
   ipra_specialize a at i as z with [j] using [TerminalLatticeChart.labels]
-  exact close (maximal M x) use z
+  exact of_derivation use z
 
 #print axioms branch_root
 #print axioms branch_cauchy

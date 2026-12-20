@@ -1,4 +1,6 @@
+import IPRADerivations.Foundations.GeneratedModels.Derivations
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalModelDomain
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeSampleCommon
 
 /-! Assemble the field tests from integer coefficients, a nonzero constant, and nonvanishing of products. Read a usable coefficient index from a single nonzero evaluation of a multiplier. -/
 
@@ -12,7 +14,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
 open TerminalModelNumerals (Generated)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open GaussianPolynomialMonicCompanion (rowShape)
@@ -26,7 +28,6 @@ open TerminalLatticeSource (integers singleton)
 open TerminalLatticeCyclic (normalized normalized_at)
 open TerminalCrossScalar (rows)
 open TerminalLatticeSample (fieldInput fixed polynomial liveEntries witness value_detects)
-open TerminalContext (Uses close)
 
 variable {Γ : List (Fm PTm 1)}
 
@@ -56,14 +57,14 @@ def value (P m z : PTm 1) := evaluate (scalarRows (rows (normalized P m) m) m) z
 theorem index_of_value (g : Generated M x) (P m z : PTm 1)
     (a : (value P m z ≐ qzero) ∉ theory M x) : ∃ i, witness P m i ∈ theory M x := by
   have ne : neg (value P m z ≐ qzero) ∈ theory M x := a
-  have nz := close (maximal M x) (Γ := [neg (value P m z ≐ qzero)]) (by simp [Uses,ne])
+  have nz := of_derivation (ipra_uses [ne])
     (value_detects (rows (normalized P m) m) m z Prf.hyp0)
   obtain ⟨i,hi,bad⟩ := (occurs_iff g (rows (normalized P m) m) m).mpr nz
   refine ⟨i,hi,?_⟩
   intro h
   apply bad
   have eq : (embed (entry P i) ≐ qzero) ∈ theory M x := h
-  refine close (maximal M x) (Γ := [lt i m, embed (entry P i) ≐ qzero]) (by simp [Uses,hi,eq]) ?_
+  refine of_derivation (ipra_uses [hi, eq]) ?_
   exact (embed_congr ((singleton (normalized P m) m i Prf.hyp0).eqTrans
     (normalized_at P m i Prf.hyp0))).eqTrans ((embed_recode _).eqTrans Prf.hyp1)
 

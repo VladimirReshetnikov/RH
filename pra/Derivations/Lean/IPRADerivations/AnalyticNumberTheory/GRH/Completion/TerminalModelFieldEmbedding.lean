@@ -12,18 +12,13 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open TerminalModelGuard (theory maximal)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
 open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open GaussianRationalHorner (evaluate qzero)
-open GaussianRationalLowerBounds (lower)
-open GaussianRationalMetric (bounded)
+open GaussianRationalHorner (qzero)
 open RationalGaussianEmbedding (embed)
-open TerminalEulerQuotient (original)
 open TerminalTraceGram (Data)
-open TerminalLatticeSample (fieldInput)
+open TerminalLatticeSample (fieldInput source_of_field)
 open RationalSupMetric (denominatorOf)
-open TerminalLatticeSample (source_of_field)
 open TerminalLatticeSource (radius)
 open TerminalCrossScalar (rows)
 open TerminalLatticeCyclic (normalized)
@@ -42,7 +37,7 @@ theorem branch_of_field (g : Generated M x) (a : Data 1) (L r i : PTm 1)
   have hd : domain (rows (normalized a.generator a.degree) a.degree) a.degree ∈ theory M x :=
     h.2.2.1
   have rank : TerminalEulerRank.test a.generator a.degree ∈ theory M x :=
-    close (maximal M x) (Γ := [fieldInput a L r]) (by simp [Uses,h])
+    of_derivation (ipra_uses [h])
       (source_of_field a L r Prf.hyp0).andE₂.andE₂
   have root := branch_root hi rank
   have c := branch_cauchy hi rank

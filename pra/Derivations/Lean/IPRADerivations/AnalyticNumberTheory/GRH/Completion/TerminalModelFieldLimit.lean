@@ -11,14 +11,11 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalModelInstances.Field
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open TerminalModelGuard (theory maximal)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
 open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open GaussianRationalHorner (evaluate qzero)
+open GaussianRationalHorner (evaluate)
 open GaussianRationalLowerBounds (lower)
 open GaussianRationalMetric (bounded)
-open RationalGaussianEmbedding (embed)
 open TerminalEulerQuotient (original)
 open RationalMonicSplitProduct (productRemainder)
 open TerminalCrossScalar (rows)
@@ -28,23 +25,16 @@ open TerminalLatticeSample.Pairing (strip)
 variable {M : PRAModel} {x : M.V}
 
 def Eventually (Ω : Set (Fm PTm 1)) (p : PTm 1 → Prop) :=
-  ∃ u : PTm 1, ∀ v : PTm 1, le u v ∈ Ω → p v
+  LeanProofs.IPRA.Foundations.GeneratedModels.Eventually Ω p
 
 theorem Eventually.and {p q : PTm 1 → Prop}
     (a : Eventually (theory M x) p) (b : Eventually (theory M x) q) :
-    Eventually (theory M x) (fun v => p v ∧ q v) := by
-  obtain ⟨u,hu⟩ := a
-  obtain ⟨v,hv⟩ := b
-  refine ⟨u+v,fun w h => ⟨hu w ?_,hv w ?_⟩⟩
-  · exact close (maximal M x) (Γ := [le (u+v) w]) (by simp [Uses,h])
-      (le_trans (le_add_right _ _) Prf.hyp0)
-  · exact close (maximal M x) (Γ := [le (u+v) w]) (by simp [Uses,h])
-      (le_trans (le_add_left _ _) Prf.hyp0)
+    Eventually (theory M x) (fun v => p v ∧ q v) :=
+  LeanProofs.IPRA.Foundations.GeneratedModels.Eventually.and a b
 
 theorem Eventually.realize {p : PTm 1 → Prop} (a : Eventually (theory M x) p) :
-    ∃ v, p v := by
-  obtain ⟨v,h⟩ := a
-  exact ⟨v,h v (close (maximal M x) (Γ := []) (by simp [Uses]) (le_refl _))⟩
+    ∃ v, p v :=
+  LeanProofs.IPRA.Foundations.GeneratedModels.Eventually.realize a
 
 def Root (Ω : Set (Fm PTm 1)) (P m R : PTm 1) (z : PTm 1 → PTm 1) :=
   ∀ D : PTm 1, le one D ∈ Ω → Eventually Ω (fun v =>
@@ -62,11 +52,10 @@ theorem products (g : Generated M x) {P m R : PTm 1} {z : PTm 1 → PTm 1}
   obtain ⟨S,hs,a⟩ := sep (strip G m) (strip_nontrivial hg)
   obtain ⟨T,ht,b⟩ := sep (strip H m) (strip_nontrivial hh)
   let B := cost (normalized P m) G H m R * (S*T)
-  have h : le one (succ B) ∈ theory M x :=
-    close (maximal M x) (Γ := []) (by simp [Uses]) (Common.one_le_succ B)
+  have h : le one (succ B) ∈ theory M x := of_derivation .nil (Common.one_le_succ B)
   obtain ⟨u,⟨hz,hf⟩,ha,hb⟩ := ((root _ h).and (a.and b)).realize
   exact witness g P G H m R (z u) S T (succ B) hm hs ht
-    (close (maximal M x) (Γ := []) (by simp [Uses]) (le_refl (succ B))) hz hf ha hb
+    (of_derivation .nil (le_refl (succ B))) hz hf ha hb
 
 #print axioms Eventually.and
 #print axioms Eventually.realize

@@ -11,16 +11,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalModelInstances.Field
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open TerminalModelGuard (theory maximal)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
 open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open GaussianRationalHorner (evaluate qzero)
-open GaussianRationalLowerBounds (lower)
 open GaussianRationalMetric (bounded)
-open RationalGaussianEmbedding (embed)
-open TerminalEulerQuotient (original)
-open GaussianCoefficientNameBounds (bounded_radius_mono_den)
 open TerminalCrossScalar (rows)
 open TerminalLatticeCyclic (normalized)
 open TerminalLatticeSource (radius)
@@ -30,19 +23,16 @@ variable {M : PRAModel} {x : M.V}
 
 private theorem loosen {d u q : PTm 1} (hd : le one d ∈ theory M x)
     (hu : le d u ∈ theory M x) (e : bounded q one (succ u) ∈ theory M x) :
-    bounded q one d ∈ theory M x := by
-  let Δ := [le one d, le d u, bounded q one (succ u)]
-  have use : Uses (theory M x) Δ := by simp [Uses,Δ,hd,hu,e]
-  exact close (maximal M x) use (bounded_radius_mono_den Prf.hyp0
-    (le_trans Prf.hyp1 (le_succ_self _)) Prf.hyp2)
+    bounded q one d ∈ theory M x :=
+  GaussianModelBounds.bounded_mono_den hd
+    (of_derivation (ipra_uses [hu]) (le_trans Prf.hyp0 (le_succ_self _))) e
 
 theorem select_relation {P m R : PTm 1} {z : PTm 1 → PTm 1}
     (h : Obstruction (theory M x) P m R z) :
     ∃ f : PTm 1 → PTm 1, (∀ u, le u (f u) ∈ theory M x) ∧
       Root (theory M x) P m R (z ∘ f) ∧ ¬ Minimal (theory M x) m (z ∘ f) := by
   obtain ⟨A,ha,a⟩ := h
-  have b (u : PTm 1) := a (succ u)
-    (close (maximal M x) (Γ := []) (by simp [Uses]) (Common.one_le_succ u)) u
+  have b (u : PTm 1) := a (succ u) (of_derivation .nil (Common.one_le_succ u)) u
   let f := fun u => Classical.choose (b u)
   have e (u : PTm 1) : le u (f u) ∈ theory M x ∧
       common (theory M x) P m A R (succ u) (z (f u)) := Classical.choose_spec (b u)

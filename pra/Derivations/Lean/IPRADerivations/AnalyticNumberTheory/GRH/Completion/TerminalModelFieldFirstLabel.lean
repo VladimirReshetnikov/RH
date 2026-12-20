@@ -13,18 +13,13 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open TerminalModelGuard (theory maximal)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
 open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open GaussianRationalHorner (evaluate qzero)
-open GaussianRationalLowerBounds (lower)
-open GaussianRationalMetric (bounded)
+open GaussianRationalHorner (qzero)
 open RationalGaussianEmbedding (embed)
-open TerminalEulerQuotient (original)
 open TerminalTraceGram (Data)
 open TerminalLatticeSample (fieldInput)
 open RationalSupMetric (denominatorOf)
-open TerminalLatticeSource (radius)
 open TerminalCrossScalar (rows)
 open TerminalLatticeCyclic (normalized)
 open TerminalQuotientDomain (domain)
@@ -44,8 +39,7 @@ theorem domain_iff_first_label (g : Generated M x) (P m : PTm 1) (hm : le one m 
     refine ⟨d,?_⟩
     intro u hu
     have fine : le d (f u) ∈ theory M x :=
-      close (maximal M x) (Γ := [le d u,le u (f u)]) (by simp [Uses,hu,hf u])
-        (le_trans Prf.hyp0 Prf.hyp1)
+      of_derivation (ipra_uses [hu, hf u]) (le_trans Prf.hyp0 Prf.hyp1)
     exact root_at P m (f u) zero d hm h fine
   · intro h
     by_contra hd

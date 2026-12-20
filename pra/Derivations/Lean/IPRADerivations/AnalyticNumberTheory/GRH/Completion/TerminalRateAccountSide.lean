@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalRateAccountMultiplier
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalLatticeSampleRadius
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalModelInstances
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalMaximalContext
 
 /-! Read the determinant comparison at every term of a generated model. The size estimate uses the ambient number of columns, before the rank search. -/
 

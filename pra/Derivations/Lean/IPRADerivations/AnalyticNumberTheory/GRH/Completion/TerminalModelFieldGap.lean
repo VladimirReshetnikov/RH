@@ -12,16 +12,11 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalModelInstances.Field
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open TerminalModelGuard (theory maximal)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
 open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open GaussianRationalHorner (evaluate qzero)
-open GaussianRationalLowerBounds (lower)
+open GaussianRationalHorner (evaluate)
 open GaussianRationalMetric (bounded)
-open RationalGaussianEmbedding (embed)
 open TerminalEulerQuotient (original)
-open GaussianCoefficientNameBounds (bounded_radius_mono_den)
 open TerminalCrossScalar (rows)
 open TerminalLatticeCyclic (normalized)
 open TerminalLatticeSource (radius)
@@ -45,10 +40,8 @@ theorem explicit_gap (g : Generated M x) {P m A : PTm 1} (R z : PTm 1)
   let E := cutoff P m A R
   have h : le one D ∈ theory M x := demand_positive _ _
   have a : bounded (evaluate (original P m) z) one D ∈ theory M x :=
-    close (maximal M x) (Γ := [le one D,bounded (evaluate (original P m) z) one E])
-      (by simp [Uses,h,E,hf]) (bounded_radius_mono_den Prf.hyp0 (le_add_right _ _) Prf.hyp1)
-  have gap : lt (margin P m A R) E ∈ theory M x :=
-    close (maximal M x) (Γ := []) (by simp [Uses]) (le_add_left _ _)
+    GaussianModelBounds.bounded_mono_den h (of_derivation .nil (le_add_right _ _)) hf
+  have gap : lt (margin P m A R) E ∈ theory M x := of_derivation .nil (le_add_left _ _)
   exact incompatible (demand_positive _ _) gap (floor_of_domain g hm hd ha hz a) b
 
 def Gap (Ω : Set (Fm PTm 1)) (P m R : PTm 1) :=
@@ -58,7 +51,7 @@ def Gap (Ω : Set (Fm PTm 1)) (P m R : PTm 1) :=
 theorem gap_of_domain (g : Generated M x) {P m : PTm 1} (R : PTm 1) (hm : le one m ∈ theory M x)
     (hd : domain (rows (normalized P m) m) m ∈ theory M x) : Gap (theory M x) P m R := by
   intro A ha
-  exact ⟨cutoff P m A R,close (maximal M x) (Γ := []) (by simp [Uses])
+  exact ⟨cutoff P m A R,of_derivation .nil
     (le_trans (Common.one_le_succ _) (le_add_left _ _)),fun z => explicit_gap g R z hm hd ha⟩
 
 theorem domain_iff_gap (g : Generated M x) (P m : PTm 1) (hm : le one m ∈ theory M x) :

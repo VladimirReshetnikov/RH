@@ -12,17 +12,12 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalModelInstances.Field
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open TerminalModelGuard (theory maximal)
-open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open GaussianRationalHorner (evaluate qzero)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
+open GaussianRationalHorner (evaluate qadd qmul subst_evaluate subst_qadd subst_qmul)
 open GaussianRationalLowerBounds (lower)
 open GaussianRationalMetric (bounded)
-open RationalGaussianEmbedding (embed)
 open TerminalEulerQuotient (original)
 open GaussianCoefficientNameBounds (bounded_radius_mono_one)
-open GaussianRationalHorner (qadd qmul subst_evaluate subst_qadd subst_qmul)
 open GaussianRationalPowerDifference (distance_refl_zero)
 open GaussianRationalSyntheticDivision (qone subst_qone)
 open GaussianReconstructedDerivativeBezout (derivative_floor_from_bezout)
@@ -35,7 +30,7 @@ variable {M : PRAModel} {x : M.V}
 def demand (U R : PTm 1) := two * cap U R
 
 theorem demand_positive (U R : PTm 1) : le one (demand U R) ∈ theory M x :=
-  close (maximal M x) (Γ := []) (by simp [Uses])
+  of_derivation .nil
     (Common.one_le_mul _ _ Common.one_le_two (le_add_right _ _))
 
 theorem floor_at {Γ : List (Fm PTm 1)} (F A U V R w : PTm 1)
@@ -68,11 +63,8 @@ theorem separated_of_coprime {P m R : PTm 1} {z : PTm 1 → PTm 1}
   refine ⟨demand V R,demand_positive V R,u,?_⟩
   intro v hv
   obtain ⟨a,b⟩ := h v hv
-  let Δ := [identity (original P m) (coefficients A m) U V, bounded (z v) R one,
-    bounded (evaluate (original P m) (z v)) one (demand U R)]
-  have use : Uses (theory M x) Δ := by simp [Uses,Δ,e,a,b]
-  exact close (maximal M x) use (floor_at (original P m) (coefficients A m) U V R (z v)
-    Prf.hyp0 Prf.hyp1 Prf.hyp2)
+  exact of_derivation (ipra_uses [e, a, b])
+    (floor_at (original P m) (coefficients A m) U V R (z v) Prf.hyp0 Prf.hyp1 Prf.hyp2)
 
 #print axioms demand_positive
 #print axioms floor_at

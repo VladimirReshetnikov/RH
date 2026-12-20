@@ -11,16 +11,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalModelInstances.Field
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open TerminalModelGuard (theory maximal)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
 open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open GaussianRationalHorner (evaluate qzero)
-open GaussianRationalLowerBounds (lower)
-open GaussianRationalMetric (bounded)
-open RationalGaussianEmbedding (embed)
-open TerminalEulerQuotient (original)
-open GaussianRationalMetric (distanceBounded)
+open GaussianRationalMetric (bounded distanceBounded)
 open TerminalCrossScalar (rows)
 open TerminalLatticeCyclic (normalized)
 open TerminalQuotientDomain (domain)
@@ -52,7 +45,7 @@ theorem separated_of_minimal {P m R : PTm 1} {z : PTm 1 → PTm 1}
     by_contra h
     exact ne ⟨v,fun w e => Classical.byContradiction fun f => h ⟨w,e,f⟩⟩
   obtain ⟨w,hw,gt⟩ := large
-  refine ⟨two*D,close (maximal M x) (Γ := [le one D]) (by simp [Uses,hd])
+  refine ⟨two*D,of_derivation (ipra_uses [hd])
     (Common.one_le_mul _ _ Common.one_le_two Prf.hyp0),v,?_⟩
   intro j hj
   have a := tail j hj

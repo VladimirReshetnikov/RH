@@ -13,11 +13,10 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open TerminalModelGuard (theory maximal)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
+open LeanProofs.IPRA.Foundations.MaximalContexts (item)
 open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
 open GaussianRationalHorner (evaluate qzero)
-open GaussianRationalLowerBounds (lower)
 open GaussianRationalMetric (bounded)
 open RationalGaussianEmbedding (embed)
 open TerminalEulerQuotient (original)
@@ -39,16 +38,15 @@ theorem root_at (P m u i D : PTm 1) (hi : lt i m ∈ theory M x)
     (hd : le one D ∈ theory M x) (hu : le D u ∈ theory M x) :
     bounded (point P m u i) (radius P m) one ∈ theory M x ∧
     bounded (evaluate (original P m) (point P m u i)) one D ∈ theory M x := by
-  let Δ := [lt i m, le one D, le D u]
-  have use : Uses (theory M x) Δ := by simp [Uses,Δ,hi,hd,hu]
-  have get (k : Fin Δ.length) : Δ ⊢[PRAAx] Δ.get k := .hyp (List.get_mem _ _)
+  have use := ipra_uses [hi, hd, hu]
+  have get := item use
   let B := TerminalLatticeSource.cost P m
-  have pos := Common.one_le_succ (Γ := Δ) (B*u)
   have hm := le_trans (Common.one_le_succ i) (get 0)
-  have h := root_row_at _ _ _ _ _ _ _ (at_scale P m _ hm pos) (get 0)
+  have h := root_row_at _ _ _ _ _ _ _ (at_scale P m _ hm (Common.one_le_succ (B*u))) (get 0)
   have fee := le_trans (mul_le_mul_left B (get 2)) (le_succ_self _)
-  exact ⟨close (maximal M x) use h.andE₁,close (maximal M x) use
-    (bounded_radius_mono _ _ _ _ _ pos (get 1) (le_congr (.eqRefl _) (one_mul _).eqSymm fee) h.andE₂)⟩
+  exact ⟨of_derivation use h.andE₁,of_derivation use
+    (bounded_radius_mono _ _ _ _ _ (Common.one_le_succ _) (get 1)
+      (le_congr (.eqRefl _) (one_mul _).eqSymm fee) h.andE₂)⟩
 
 theorem sampled_root (P m : PTm 1) (i : PTm 1 → PTm 1)
     (h : ∀ u, lt (i u) m ∈ theory M x) :

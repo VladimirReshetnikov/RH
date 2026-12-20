@@ -11,16 +11,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalModelInstances.Field
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open TerminalModelGuard (theory maximal)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
 open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open GaussianRationalHorner (evaluate qzero)
-open GaussianRationalLowerBounds (lower)
-open GaussianRationalMetric (bounded)
-open RationalGaussianEmbedding (embed)
 open TerminalEulerQuotient (original)
-open GaussianPolynomialDeterminantTerms (cell)
 open GaussianRationalHorner (subst_qmul subst_qadd subst_evaluate)
 open GaussianRationalSyntheticDivision (subst_qone)
 open RationalGaussianEmbedding (embed_congr)
@@ -41,8 +34,8 @@ theorem nonzero_rows (g : Generated M x) {A m : PTm 1}
   refine (occurs_iff g (rows A m) m).mp ⟨i,hi,?_⟩
   intro e
   apply ne
-  exact close (maximal M x) (Γ := [lt i m, embed (cell (rows A m) i zero) ≐ qzero])
-    (by simp [Uses,hi,e]) ((embed_congr (singleton A m i Prf.hyp0)).eqSymm.eqTrans Prf.hyp1)
+  exact of_derivation (ipra_uses [hi, e])
+    ((embed_congr (singleton A m i Prf.hyp0)).eqSymm.eqTrans Prf.hyp1)
 
 theorem explicit_identity (g : Generated M x) {P A m : PTm 1}
     (hm : le one m ∈ theory M x)
@@ -54,9 +47,7 @@ theorem explicit_identity (g : Generated M x) {P A m : PTm 1}
   intro z
   simp only [Fm.subst_eq,subst_qadd,subst_qmul,subst_evaluate,subst_qone,
     Syn.subst_inst_shift,Syn.subst_var,Syn.inst_zero]
-  let Δ := [le one m, domain (rows (normalized P m) m) m, neg (zeroAt (rows A m) m)]
-  have use : Uses (theory M x) Δ := by simp [Uses,Δ,hm,hd,nz]
-  exact close (maximal M x) use (solve_at P A m z Prf.hyp0 Prf.hyp1 Prf.hyp2)
+  exact of_derivation (ipra_uses [hm, hd, nz]) (solve_at P A m z Prf.hyp0 Prf.hyp1 Prf.hyp2)
 
 theorem domain_iff_coprime (g : Generated M x) (P m : PTm 1)
     (hm : le one m ∈ theory M x) :

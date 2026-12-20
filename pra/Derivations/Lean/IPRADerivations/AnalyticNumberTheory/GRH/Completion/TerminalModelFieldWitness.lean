@@ -12,15 +12,14 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
-open TerminalModelGuard (theory maximal)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
+open LeanProofs.IPRA.Foundations.MaximalContexts (item)
 open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
 open GaussianRationalHorner (evaluate qzero)
 open GaussianRationalLowerBounds (lower)
 open GaussianRationalMetric (bounded)
-open RationalGaussianEmbedding (embed)
+open RationalGaussianEmbedding (embed embed_congr)
 open TerminalEulerQuotient (original)
-open RationalGaussianEmbedding (embed_congr)
 open RationalMonicSplitProduct (productRemainder)
 open TerminalCrossScalar (rows)
 open TerminalLatticeCyclic (normalized)
@@ -39,8 +38,8 @@ theorem strip_nontrivial {G m : PTm 1} (h : occurs G m (theory M x)) :
   refine ⟨i,hi,?_⟩
   intro e
   apply ne
-  exact close (maximal M x) (Γ := [lt i m, embed (entry (strip G m) i) ≐ qzero])
-    (by simp [Uses,hi,e]) ((embed_congr (strip_at G m i Prf.hyp0)).eqSymm.eqTrans Prf.hyp1)
+  exact of_derivation (ipra_uses [hi, e])
+    ((embed_congr (strip_at G m i Prf.hyp0)).eqSymm.eqTrans Prf.hyp1)
 
 theorem witness (g : Generated M x) (P G H m R z S T D : PTm 1)
     (hm : le one m ∈ theory M x) (hs : le one S ∈ theory M x) (ht : le one T ∈ theory M x)
@@ -50,12 +49,9 @@ theorem witness (g : Generated M x) (P G H m R z S T D : PTm 1)
     (hg : lower (atPoint (strip G m) m z) one S ∈ theory M x)
     (hh : lower (atPoint (strip H m) m z) one T ∈ theory M x) :
     occurs (productRemainder (rows (normalized P m) m) G H m) m (theory M x) := by
-  let Δ := [le one m, le one S, le one T, lt (cost (normalized P m) G H m R * (S*T)) D,
-    bounded z R one, bounded (evaluate (original P m) z) one D,
-    lower (atPoint (strip G m) m z) one S, lower (atPoint (strip H m) m z) one T]
-  have use : Uses (theory M x) Δ := by simp [Uses,Δ,hm,hs,ht,hd,hz,hf,hg,hh]
-  have get (k : Fin Δ.length) : Δ ⊢[PRAAx] Δ.get k := .hyp (List.get_mem _ _)
-  exact (occurs_iff g _ _).mpr (close (maximal M x) use (detect_original P G H m R z S T D
+  have use := ipra_uses [hm, hs, ht, hd, hz, hf, hg, hh]
+  have get := item use
+  exact (occurs_iff g _ _).mpr (of_derivation use (detect_original P G H m R z S T D
     (get 0) (get 1) (get 2) (get 3) (get 4) (get 5) (get 6) (get 7)))
 
 #print axioms strip_nontrivial
