@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md).
 
-This directory contains **8,805 Lean modules** on 14 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
+This directory contains **8,809 Lean modules** on 20 December 2026. The first 313 were written against the 37 work packages of the unified report [`grh_ipra_proof`](../../../../../../docs/reports/grh_ipra_proof/README.md). Live additions are tracked in [`GRH-CLAIMS.md`](../../../../../GRH-CLAIMS.md).
 
 ## Conventions
 
@@ -516,4 +516,4 @@ Census of 14 December 2026, by filename prefix. The subjects are taken from the 
 | `TerminalModel*` | 46 | 12–13 Dec | Countable models of the axioms applied to the terminal bounds: `TerminalModelScalar.rh_of_models`, hulls, generated models. |
 | `TerminalDeterminant*` | 65 | 13 Dec | The determinant claim: the product inequality, the dimensions, the schedule and the norm test. |
 | `RHRoot*` | 7 | 9–12 Dec | The root exclusion: `RHRootGuardExclusion.rh_of_root_exclusion` and its form in countable models. |
-| `Semantic*Ordinary`, `HypothesisModelDerivability`, `DirichletHypothesisDerivability` | 4 | 13 Dec | What the RH and GRH sentences mean (`literal_rh_iff_riemannHypothesis`) and when their judgments hold. |
+| `Semantic*Ordinary`, `HypothesisModelDerivability`, [`DirichletModelDerivability`](DirichletModelDerivability.lean), `DirichletHypothesisDerivability` | 5 | 13–20 Dec | What the RH and GRH sentences mean (`literal_rh_iff_riemannHypothesis`) and when their judgments hold. |

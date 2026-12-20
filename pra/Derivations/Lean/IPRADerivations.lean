@@ -4622,6 +4622,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SemanticForward
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SemanticForwardOrdinary
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SemanticEquivalenceOrdinary
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.OrdinaryHypothesisDerivability
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.DirichletModelDerivability
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.DirichletHypothesisDerivability
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.PrimeWindowSupplyReduction
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.PrimeWindowSupplyTower
@@ -22598,6 +22599,7 @@ import IPRADerivations.Foundations.SubstitutionRetraction
 import IPRADerivations.Foundations.SealingVariants
 import IPRADerivations.Foundations.NegativeTranslation
 import IPRADerivations.Foundations.ModelCompleteness
+import IPRADerivations.Foundations.ModelCriteria
 import IPRADerivations.Foundations.GeneratedModels.TermInduction
 import IPRADerivations.Foundations.GeneratedModels.TermHull
 import IPRADerivations.Foundations.GeneratedModels.Restriction

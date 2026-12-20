@@ -1,6 +1,8 @@
 import IPRADerivations.Core.Evaluation
 import IPRADerivations.Foundations.BoundedDecision
 import IPRADerivations.Foundations.ModelCompleteness
+import IPRADerivations.Foundations.ModelCriteria
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.DirichletModelDerivability
 import IPRADerivations.Foundations.Henkin.Threshold
 import IPRADerivations.Foundations.GeneratedModels.Restriction
 import IPRADerivations.Foundations.NegativeTranslation
@@ -19,8 +21,8 @@ The judgment `Γ ⊢[PRAAx] φ` is a proposition. Several methods can establish 
 These include negative translation from classical PRA, truth at numerals,
 bounded case distinction, maximal consistent extensions, compactness for
 directed bounds, restriction to generated submodels and truth in every
-countable model. This file also checks
-their applications to `RiemannIPRA.RH`, `RiemannIPRA.GRH` and `RiemannIPRA.ERH`.
+countable model. This file also checks their applications to
+`RiemannIPRA.RH`, `RiemannIPRA.GRH` and `RiemannIPRA.ERH`.
 
 The audit covers every declaration of each loaded library module. It permits
 only `propext`, `Quot.sound` and `Classical.choice`. Run this small audit with
@@ -80,9 +82,12 @@ open Lean in
 -- The RH sentence: derivable exactly when true in every countable model.
 #print axioms OrdinaryModelDerivability.derivable_iff_models
 #print axioms OrdinaryModelDerivability.derivable_iff_nonstandard
--- Any retained sentence, and the GRH and ERH sentences: derivable exactly when true in every
--- countable model.
-#print axioms HypothesisModelDerivability.derivable_iff
-#print axioms HypothesisModelDerivability.derivable_iff_open
+-- Retained sequents and universal closures of quantifier-free formulas.
+#print axioms ModelCriteria.derivable_iff
+#print axioms ModelCriteria.derivable_iff_open
+#print axioms ModelCriteria.countermodel
+#print axioms ModelCriteria.derivable_iff_nonstandard
+-- The Dirichlet GRH and ERH sentences.
+#print axioms DirichletHypothesisDerivability.derivable_iff_nonstandard
 #print axioms HypothesisModelDerivability.grh_iff_models
 #print axioms HypothesisModelDerivability.erh_iff_models

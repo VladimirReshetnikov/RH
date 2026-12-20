@@ -2,7 +2,7 @@
 
 Back to [`AnalyticNumberTheory/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains the **work-in-progress formalization of Dirichlet's Generalized Riemann Hypothesis inside intuitionistic primitive recursive arithmetic (iPRA)** (**11,476 Lean modules** on 14 December 2026, namespace `LeanProofs.IPRA.AnalyticNumberTheory.GRH`).
+This directory contains the **work-in-progress formalization of Dirichlet's Generalized Riemann Hypothesis inside intuitionistic primitive recursive arithmetic (iPRA)** (**11,481 Lean modules** on 20 December 2026, namespace `LeanProofs.IPRA.AnalyticNumberTheory.GRH`).
 
 The target is a Lean proof of the proposition:
 
@@ -19,6 +19,8 @@ The active milestone is `Prf PRAAx [] RiemannIPRA.RH`, the existence of an iPRA 
 **What the sentence means.** `RiemannIPRA.RH` is true in the standard natural numbers exactly when Mathlib's `RiemannHypothesis` holds ([`SemanticEquivalenceOrdinary.literal_rh_iff_riemannHypothesis`](Completion/SemanticEquivalenceOrdinary.lean)), so a derivation would imply the hypothesis ([`SemanticForwardOrdinary.riemannHypothesis_of_derivation`](Completion/SemanticForwardOrdinary.lean)).
 
 **When a derivation exists.** The judgment holds if and only if the sentence holds in every countable model of the axioms ([`OrdinaryModelDerivability.derivable_iff_models`](Completion/OrdinaryModelDerivability.lean)); if and only if its matrix holds at the query of every generated model whose cutoff dominates the query ([`OrdinaryDominantDerivability`](Completion/OrdinaryDominantDerivability.lean), `derivable_iff_dominant_queries`); and if and only if `RiemannHypothesis` holds and the matrix holds at every nonstandard element of every countable model ([`OrdinaryHypothesisDerivability.derivable_iff_riemannHypothesis`](Completion/OrdinaryHypothesisDerivability.lean)). The means that make such existence arguments available are audited on their own in [`Checks/ExistenceMeans.lean`](../../Checks/ExistenceMeans.lean).
+
+The [general model criterion](../../Foundations/ModelCriteria.lean) applies to the universal closure of any quantifier-free formula. The [ordinary RH](Completion/OrdinaryModelDerivability.lean) and [Dirichlet GRH](Completion/DirichletModelDerivability.lean) criteria specialize it to one and two variables.
 
 **Two routes, both open.**
 
@@ -53,7 +55,7 @@ No closed, hypothesis-free declaration of type `Prf PRAAx [] RiemannIPRA.GRH` ex
 | [`Certificates/`](Certificates/README.md) | 25 | Arithmetic target receivers, accepted-report and zero-free-box interfaces, and explicit standard-model margin theorems. |
 | [`ChangedLevel/`](ChangedLevel/README.md) | 70 | Generated character transport between dividing moduli, literal Euler corrections, common meshes/resolutions, and report-margin transfer. |
 | [`Characters/`](Characters/README.md) | 123 | Finite character tables, exact exponent codes, generated retained ordinals, Machin phase arithmetic, sampled roots, and quantitative separation. |
-| [`Completion/`](Completion/README.md) | 8,804 | Completion-frontier modules: semantic equivalence, unconditional prime supply, uniform source basis, monic-divisor discriminant rows, report mesh-floor reductions, terminal scalar reduction, spread selection, and block-covered / wide-cap finite continuation. |
+| [`Completion/`](Completion/README.md) | 8,809 | Completion-frontier modules: semantic equivalence, unconditional prime supply, uniform source basis, monic-divisor discriminant rows, report mesh-floor reductions, terminal scalar reduction, spread selection, and block-covered / wide-cap finite continuation. |
 | [`Contours/`](Contours/README.md) | 370 | Finite rational grids, side and rectangle decompositions, logarithmic-derivative integrals, pole/winding contributions, report schedules, and error bounds. |
 | [`Disk/`](Disk/README.md) | 132 | Finite root-count and margin arithmetic, Poisson and Mercator components, counted-disk certificates, and principal-character real-region reports. |
 | [`Euler/`](Euler/README.md) | 129 | Finite prime-power tables, reciprocal and Euler-factor estimates, sample comparisons, and scheduled right-line bounds. |
