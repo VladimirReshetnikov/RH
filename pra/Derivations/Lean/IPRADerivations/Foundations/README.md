@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **555 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **556 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Main themes
 - [Standard numeral evaluation](StandardModel/StandardNumeralEvaluation.lean) reads numerals with `eval_num` and `eval_one`. Use `prove_eq_at_numerals` to turn equality at a fixed valuation into a closed iPRA derivation.
@@ -90,6 +90,7 @@ This directory contains **555 Lean modules** providing cross-domain iPRA infrast
 - [Paired words](PairedWords.lean) encode and recover two words of common length, their length and an auxiliary index. [Model bounds](MaximalContexts/WordBounds.lean) cover shorter words. [Sum padding](MaximalContexts/SumPadding.lean) extends a sum in a generated model when its tail vanishes.
 - [Power block padding](PowerBlockPadding.lean) places the selected entry last and preserves sums or products by padding with zeros or ones for any positive base.
 - [Sequence divisibility](SequenceDivisibility.lean) tests divisibility at every live index.
+- [Sequence code bounds](SequenceCaps.lean) show that extending a sequence can only increase its code. A uniform cap on the entries bounds the whole code by a constant sequence of any greater or equal length.
 - [Sequence bounds](SequenceBounds.lean) bound both pair projections and every decoded entry by the code.
 - [Sequence products](SequenceProducts.lean) multiply decoded entries and detect nonzero factors. [Power blocks](PowerBlocks.lean) split blocks of length pʲ into a prefix and a last entry for any positive base.
 - [Sequence equality](SequenceEntries.lean) compares two equal-length sequences built by the sequence constructor through their decoded entries. The same criterion works for packed vectors whose entry programs are given by existence proofs.

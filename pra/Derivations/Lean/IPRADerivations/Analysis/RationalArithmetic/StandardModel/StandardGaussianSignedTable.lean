@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.TableBounds
 import IPRADerivations.Foundations.FixedSequence
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianSignedTable
 import IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussianFiniteFolds
@@ -19,7 +20,7 @@ open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
 open LeanProofs.IPRA.Analysis.RationalGaussianEmbedding (embed_from_representation embed_congr native)
 open LeanProofs.IPRA.Analysis.RationalIntegerNormalization (normalize normalize_integer normalize_preserves_value)
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms_sound)
-open LeanProofs.IPRA.Foundations.MasterCertificate (sequence subst_sequence vector_table_entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (vector_table_entry)
 open LeanProofs.IPRA.Foundations.NumeralPrimes (num_le)
 open StandardArithmetic (holds_lt)
 open StandardGaussian (readGaussian readGaussian_congr readGaussian_represented read_code readInteger readInteger_nat)
@@ -40,11 +41,7 @@ def signedPair (z : ℤ) : PTm k := pairT (num z.toNat) (num (-z).toNat)
 def signedTable (A : Fin R → Fin N → ℤ) : PTm k :=
   vectorCode fun i => vectorCode fun j => signedPair (A i j)
 
-/-- An exclusive code bound obtained by replacing both parts of every signed cell by the cap. -/
-def signedTableSearchBound (rows cols cap : PTm k) : PTm k :=
-  succ (sequence (var 1) rows (sequence (var 1) cols (pairT cap cap)))
-
-ipra_subst signedTableSearchBound [subst_sequence,subst_pairT,ConciseIPRA.PTm.subst_succ]
+export LeanProofs.IPRA.Analysis.TableBounds (signedTableSearchBound subst_signedTableSearchBound)
 
 /-- A bounded integer matrix has a code below this literal primitive-recursive bound. -/
 theorem signed_table_lt_search_bound (A : Fin R → Fin N → ℤ) (M : ℕ)

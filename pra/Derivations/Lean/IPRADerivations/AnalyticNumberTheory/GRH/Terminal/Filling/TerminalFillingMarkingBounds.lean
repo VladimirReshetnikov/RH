@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.SequenceCaps
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingMarkingReading
 
 /-!
@@ -14,15 +15,15 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalFillingMarkingBounds
 open_ipra
 open LeanProofs.ConciseIPRA.PTm (succ)
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms_sound)
-open LeanProofs.IPRA.Foundations.MasterCertificate
-  (entry sequence subst_sequence stack stack_succ)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence subst_sequence)
 open LeanProofs.IPRA.Foundations.NumeralPrimes (num_le)
 open StandardArithmetic (holds_le eval_succ eval_pw eval_mul eval_add eval_ap2)
 open StandardGaussianFiniteFolds (eval_numeral)
 open TerminalDiagramRadix (first_projection_le second_projection_le entry_le_code)
 open TerminalFillingMarkingReading (Columns Filling fillingFamilyCode)
 open TerminalFillingProductAction (dimension height)
-open TerminalSignedTableReading (vectorCode vector_le_constant)
+open LeanProofs.IPRA.Foundations.SequenceCaps (vector_le_cap)
+open TerminalSignedTableReading (vector_le_constant)
 
 open scoped BigOperators
 
@@ -72,7 +73,7 @@ theorem filling_card_lt_marking_count_bound (D d : PTm k) (e : Fin k → ℕ) :
   rw [Fintype.card_pi]
   calc
     _ ≤ ∏ _j : Columns d e, (termValue D e + 1) ^ termValue D e := by
-      apply Finset.prod_le_prod' fun j _ => ?_
+      apply Finset.prod_le_prod fun j _ => ?_
       rw [Fintype.card_fun, Fintype.card_fin, Fintype.card_fin]
       exact (Nat.pow_le_pow_left (Nat.le_succ_of_le (dimensions_le_diagram D d e j)) _).trans
         (Nat.pow_le_pow_right (Nat.zero_lt_succ _) (heights_le_diagram D d e j))
@@ -85,23 +86,6 @@ theorem count_lt_marking_count_bound (D d count : PTm k) (e : Fin k → ℕ)
   have le := Fintype.card_le_of_injective T hT
   rw [Fintype.card_fin] at le
   exact le.trans_lt (filling_card_lt_marking_count_bound D d e)
-
-/-- Raising the number of repetitions can only raise the coded stack. -/
-private theorem repeat_stack_mono (x : PTm k) {a b : ℕ} (h : a ≤ b) :
-    Γ ⊢[PRAAx] le (stack (var 1) (num a) x) (stack (var 1) (num b) x) := by
-  induction h with
-  | refl => exact le_refl _
-  | @step b h ih =>
-    let q := stack (var 1) (num b) x
-    have step : Γ ⊢[PRAAx] stack (var 1) (num (b + 1)) x ≐ pairT x q := by
-      simpa only [num,inst2,Syn.subst_var,Matrix.cons_val_one,Matrix.cons_val_zero,q] using
-        stack_succ (var 1) (num b) x
-    exact le_trans ih (le_congr (snd_pair x q) step.eqSymm (second_projection_le (pairT x q)))
-
-private theorem bounded_vector_code {a b : ℕ} (v : Fin a → PTm k) (x : PTm k) (hab : a ≤ b)
-    (hv : ∀ i, Γ ⊢[PRAAx] le (v i) x) :
-    Γ ⊢[PRAAx] le (vectorCode v) (sequence (var 1) (num b) x) :=
-  le_trans (vector_le_constant v x hv) (pairT_mono (num_le hab) (repeat_stack_mono x hab))
 
 /-- The literal code of a source family within the count cap fits the computed code bound. -/
 theorem family_code_lt_marking_code_bound (D d count : PTm k) (e : Fin k → ℕ)
@@ -116,11 +100,11 @@ theorem family_code_lt_marking_code_bound (D d count : PTm k) (e : Fin k → ℕ
   have hcode : ([] : List (Fm PTm k)) ⊢[PRAAx] le (fillingFamilyCode D d count e T)
       (sequence (var 1) nc fillings) := by
     unfold fillingFamilyCode
-    apply bounded_vector_code _ _ hcount
+    apply vector_le_cap _ _ hcount
     intro i
     apply vector_le_constant
     intro j
-    apply bounded_vector_code _ _ (heights_le_diagram D d e j)
+    apply vector_le_cap _ _ (heights_le_diagram D d e j)
     intro r
     exact num_le ((T i j r).isLt.le.trans (dimensions_le_diagram D d e j))
   have read := (holds_le _ _ e).1 (naturalTerms_sound hcode e (by simp))

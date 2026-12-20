@@ -2716,6 +2716,7 @@ import IPRADerivations.AnalyticNumberTheory.Primes.Bertrand.BertrandFactor
 import IPRADerivations.AnalyticNumberTheory.Primes.Bertrand.BertrandGrowth
 import IPRADerivations.AnalyticNumberTheory.Primes.Bertrand.BertrandCertificate
 import IPRADerivations.AnalyticNumberTheory.Primes.Bertrand.BertrandPostulate
+import IPRADerivations.Foundations.SequenceCaps
 import IPRADerivations.Foundations.SignedMagnitude
 import IPRADerivations.Foundations.SignedSums
 import IPRADerivations.Foundations.NaturalGram
@@ -23618,6 +23619,7 @@ import IPRADerivations.Analysis.RationalArithmetic.Spans.RankAndAnnihilators.Gau
 import IPRADerivations.Analysis.RationalArithmetic.Spans.RankAndAnnihilators.GaussianRationalRightInverseRank
 import IPRADerivations.Analysis.RationalArithmetic.Spans.RankAndAnnihilators.GaussianRationalRowIndependence
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianRationalCertifiedRowRank
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.TableBounds
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.TableLookupTactic
 import IPRADerivations.Analysis.RationalArithmetic.Spans.Membership.GaussianRationalFullReducedSpan
 import IPRADerivations.Analysis.RationalArithmetic.Spans.RankAndAnnihilators.GaussianRationalProperSpanWitness
