@@ -2746,6 +2746,7 @@ import IPRADerivations.Foundations.CrtGeneral
 import IPRADerivations.DiophantineNumberTheory.CfRational
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.ValuationExt
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mobius.MertensLcm
+import IPRADerivations.AnalyticNumberTheory.Zeta.DirichletTaylorBounds
 import IPRADerivations.AnalyticNumberTheory.Zeta.NonprincipalApproximantDiskBounds
 import IPRADerivations.AnalyticNumberTheory.Zeta.ZetaTail
 import IPRADerivations.Foundations.CrtCoprime
@@ -3202,6 +3203,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.TwistCerti
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Gaussian.GaussianEval
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.QuarticCharacter
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.QuarticOrthogonality
+import IPRADerivations.Analysis.Complex.CauchyDegreeBudget
 import IPRADerivations.Analysis.Complex.Contours.OneSidedHeightBins
 import IPRADerivations.Analysis.Complex.Contours.OneSidedHorizontalError
 import IPRADerivations.Analysis.Complex.Contours.OneSidedHorizontalMean
@@ -14386,9 +14388,8 @@ import IPRADerivations.Analysis.LinearAlgebra.StandardModel.RuntimeDeterminantPe
 import IPRADerivations.Analysis.LinearAlgebra.StandardModel.RuntimeDeterminantSignReading
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingDeterminantReading
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.QuarticSplitDerivatives
+import IPRADerivations.Analysis.Complex.DerivativeEstimates
 import IPRADerivations.Analysis.Complex.FiniteCauchyApproximation
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.CauchyDegreeBudget
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.GaussianTaylorGrid
 import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Gaussian.GaussianGridRootBudget
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.Taylor.QuarticTaylorApproximation
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.Taylor.QuarticTaylorSplit
@@ -14403,10 +14404,14 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.QuadraticCo
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.QuarticApproximantDiskBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingDiagramGrid
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Bordering.TerminalMinorGaussianHeight
+import IPRADerivations.Analysis.Complex.GaussianTaylorGrid
 import IPRADerivations.Analysis.Complex.OneSidedRemainder
 import IPRADerivations.Analysis.Complex.OneSidedSplitPolynomial
 import IPRADerivations.Analysis.Complex.PositiveRealDerivative
+import IPRADerivations.Analysis.Complex.RoundedTaylorApproximation
 import IPRADerivations.Analysis.Complex.SplitPolynomialPerturbation
+import IPRADerivations.Analysis.Complex.TaylorDerivativeComparison
+import IPRADerivations.Analysis.Complex.TaylorDisk
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Bordering.TerminalMinorRamifiedPrimeValuation
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Bordering.TerminalMinorInertPrimeValuation
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingActionGrid

@@ -2,7 +2,7 @@
 
 Back to [`GRH/README.md`](../README.md) and [`AnalyticNumberTheory/README.md`](../../README.md).
 
-This family contains **475 Lean modules**. Primitive-recursive principal, nonprincipal, quadratic, and quartic observations, Taylor coefficients and tails, Horner samples, logarithmic/phase clocks, and analytic reading comparisons.
+This family contains **473 Lean modules**. Primitive-recursive principal, nonprincipal, quadratic, and quartic observations, Taylor coefficients and tails, Horner samples, logarithmic/phase clocks, and analytic reading comparisons.
 
 ## Subdirectories
 
@@ -13,7 +13,7 @@ This family contains **475 Lean modules**. Primitive-recursive principal, nonpri
 | `Principal/` | 188 | Principal-character bounds (`Bounds/`), right-line comparisons (`RightLine/`), samples (`Samples/`), and Taylor tables (`Taylor/`). |
 | `Quadratic/` | 48 | Real/quadratic character evaluators and bounds. |
 | `Quartic/` | 62 | Quartic character evaluators and Taylor tables (`Taylor/`). |
-| `Shared/` | 60 | Shared Horner evaluation, clock/schedule utilities, and analytic reading lemmas. |
+| `Shared/` | 58 | Shared Horner evaluation, clock/schedule utilities, and analytic reading lemmas. |
 
 ## Catalog and status
 

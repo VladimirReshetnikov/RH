@@ -13,35 +13,13 @@ set_option autoImplicit false
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.QuarticSplitLogDerivative
 
-open Metric Polynomial QuarticTaylorApproximation QuarticSplitDerivatives QuarticTaylorSplit
+open Polynomial QuarticTaylorApproximation QuarticSplitDerivatives QuarticTaylorSplit
 open GaussianTaylorGrid OneSidedSplitPolynomial
 open QuarticCharacterReading (character)
 open ComplexQuarticTableReading (character_ne_principal)
 
-/-- Compare the logarithmic quotients when both denominators have uniform margins. -/
-theorem norm_quotient_difference_le (p p' f f' : ℂ) {μ ε ε' B : ℝ}
-    (hμ : 0 < μ) (hp : μ/2 ≤ ‖p‖) (hf : μ ≤ ‖f‖)
-    (hval : ‖p-f‖ ≤ ε) (hder : ‖p'-f'‖ ≤ ε') (hB : ‖f'‖ ≤ B) :
-    ‖p'/p-f'/f‖ ≤ 2*ε'/μ+2*B*ε/μ^2 := by
-  have hp₀ : 0 < ‖p‖ := (show 0 < μ/2 by positivity).trans_le hp
-  have hf₀ : 0 < ‖f‖ := hμ.trans_le hf
-  have heq : p'/p-f'/f = (p'-f')/p+f'*(f-p)/(p*f) := by
-    field_simp [norm_pos_iff.1 hp₀,norm_pos_iff.1 hf₀]
-    ring
-  rw [heq]
-  refine (norm_add_le _ _).trans ?_
-  rw [norm_div,norm_div,norm_mul,norm_mul,norm_sub_rev f p]
-  calc
-    _ ≤ ε'/(μ/2)+(B*ε)/((μ/2)*μ) := by
-      apply add_le_add
-      · exact (div_le_div_of_nonneg_right hder hp₀.le).trans
-          (div_le_div_of_nonneg_left ((norm_nonneg _).trans hder) (by positivity) hp)
-      · have hε := (norm_nonneg _).trans hval
-        have hBn := (norm_nonneg _).trans hB
-        have hden : μ/2*μ ≤ ‖p‖*‖f‖ := mul_le_mul hp hf hμ.le (norm_nonneg _)
-        exact (div_le_div_of_nonneg_right (mul_le_mul hB hval (norm_nonneg _) hBn) (by positivity)).trans
-          (div_le_div_of_nonneg_left (mul_nonneg hBn hε) (by positivity) hden)
-    _ = _ := by field_simp [hμ.ne']
+open LeanProofs.IPRA.Analysis.ComplexEstimates (norm_deriv_le_of_rectangle)
+export LeanProofs.IPRA.Analysis.ComplexEstimates (norm_quotient_difference_le)
 
 /-- A derivative cap on the full original rectangle. -/
 def derivativeCap (q J : ℕ) : ℕ := 256*q*(1+128*(J+14))
@@ -50,27 +28,10 @@ theorem norm_nonprincipal_derivative_le {q : ℕ} [NeZero q]
     (χ : DirichletCharacter ℂ q) (hχ : χ ≠ 1) (J : ℕ) {z : ℂ}
     (hleft : 1/32 ≤ z.re) (hright : z.re ≤ 4) (hheight : |z.im| ≤ (J : ℝ)+8) :
     ‖deriv χ.LFunction z‖ ≤ (derivativeCap q J : ℝ) := by
-  let L := χ.LFunction
-  have hL : Differentiable ℂ L := DirichletCharacter.differentiable_LFunction hχ
-  have hb : ∀ w ∈ sphere z (1/256), ‖L w‖ ≤ q*(1+128*((J : ℝ)+14)) := by
-    intro w hw
-    have hdist : ‖w-z‖ = 1/256 := by simpa only [mem_sphere,dist_eq_norm] using hw
-    have hre := (Complex.abs_re_le_norm (w-z)).trans_eq hdist
-    rw [Complex.sub_re] at hre
-    have hwre : 1/128 ≤ w.re := by linarith only [hleft,(abs_le.1 hre).1]
-    have hzn : ‖z‖ ≤ (J : ℝ)+12 := by
-      refine (Complex.norm_le_abs_re_add_abs_im z).trans ?_
-      rw [abs_of_nonneg (by linarith only [hleft])]
-      linarith only [hheight,hright]
-    have hwn : ‖w‖ ≤ (J : ℝ)+14 := by
-      refine (norm_le_norm_sub_add w z).trans ?_
-      rw [hdist]
-      linarith only [hzn]
-    have hh := NonprincipalApproximantDiskBounds.norm_on_positive_half_plane χ hχ
-      (by norm_num : (0 : ℝ) < 1/128) hwre hwn
-    exact hh.trans_eq (by ring)
-  have hc := Complex.norm_deriv_le_of_forall_mem_sphere_norm_le
-    (by norm_num : (0 : ℝ) < 1/256) hL.diffContOnCl hb
+  have hc := norm_deriv_le_of_rectangle (DirichletCharacter.differentiable_LFunction hχ)
+    hleft hright hheight (fun _ hw hn =>
+      NonprincipalApproximantDiskBounds.norm_on_positive_half_plane χ hχ
+        (by norm_num : (0 : ℝ) < 1/128) hw hn)
   refine hc.trans_eq ?_
   unfold derivativeCap
   push_cast
@@ -95,16 +56,10 @@ theorem log_derivative_error_of_nonprincipal_disk_approximation {q : ℕ} [NeZer
     μ/2 ≤ ‖P.eval z‖ ∧
       ‖P.derivative.eval z/P.eval z-deriv χ.LFunction z/
         χ.LFunction z‖ ≤
-      512*ε/μ+2*(derivativeCap q J : ℝ)*ε/μ^2 := by
-  have hv := happrox z (mem_inner_disk_of_rectangle J hleft hright hheight)
-  have hd := derivative_error_of_entire_disk_approximation J
-    (DirichletCharacter.differentiable_LFunction hχ) P happrox hleft hright hheight
-  have hB := norm_nonprincipal_derivative_le χ hχ J hleft hright hheight
-  have hnorm := norm_sub_norm_le (χ.LFunction z) (P.eval z)
-  rw [norm_sub_rev] at hnorm
-  have hp : μ/2 ≤ ‖P.eval z‖ := by linarith only [hnorm,hlo,hv,hsmall]
-  refine ⟨hp, (norm_quotient_difference_le _ _ _ _ hμ hp hlo hv hd hB).trans_eq ?_⟩
-  ring
+      512*ε/μ+2*(derivativeCap q J : ℝ)*ε/μ^2 :=
+  log_derivative_error_of_entire_disk_approximation J (DirichletCharacter.differentiable_LFunction hχ)
+    P hμ hsmall happrox hleft hright hheight hlo
+    (norm_nonprincipal_derivative_le χ hχ J hleft hright hheight)
 
 /-- A single value-error bound controls the logarithmic derivative on
 the contour wherever the actual quartic function has a positive margin. -/

@@ -18,7 +18,7 @@ open StandardArithmetic (eval_add eval_succ)
 open StandardGaussian (readGaussian readRational)
 open StandardGaussianFiniteFolds (bufferPolynomial)
 open GaussianGridRootBudget (eval_shifted_eq_eval_centered)
-open QuarticTaylorApproximation (anchor terms magnitude innerRadius outerRadius anchor_ge)
+open QuarticTaylorApproximation (anchor terms magnitude innerRadius outerRadius coefficient_norm_le)
 open PrincipalApproximantBounds (norm_principal_outer_disk)
 open PrincipalTaylorComputedApproximation (computedApproximant computedApproximant_error)
 open QuadraticTaylorSplit (horizon diskCost splitStage read_diskCost)
@@ -58,16 +58,9 @@ theorem leading_l1_bound (q J K : PTm n) (e : Fin n → ℕ)
       PrincipalTaylorCoefficientError.computedCoefficient Q H (termValue s e) j :=
     GaussianTaylorRows.read_entry PrincipalTaylorCoefficientProgram.scheduledCoefficientF
       N q J s i e (hi.trans_eq hlen.symm)
-  have hR : 1 ≤ outerRadius H := by
-    unfold outerRadius
-    linarith only [anchor_ge H]
-  have hM : ∀ z ∈ sphere (anchor H : ℂ) (outerRadius H), ‖LFunctionTrivChar₁ Q z‖ ≤ M :=
-    fun z hz => norm_principal_outer_disk Q H (mem_closedBall.2 (mem_sphere.1 hz).le)
   have htrue :
       ‖FiniteCauchyApproximation.coefficient (LFunctionTrivChar₁ Q) (anchor H : ℂ) (outerRadius H) j‖ ≤ M :=
-    (FiniteCauchyApproximation.norm_coefficient_le _ _ (zero_lt_one.trans_le hR) hM j).trans
-      (mul_le_of_le_one_right (Nat.cast_nonneg (magnitude Q H))
-        (pow_le_one₀ (by positivity) ((inv_le_one₀ (zero_lt_one.trans_le hR)).2 hR)))
+    coefficient_norm_le Q H j (fun _ hz => norm_principal_outer_disk Q H hz)
   have hcoeff := PrincipalTaylorCoefficientError.computedCoefficient_error Q H (termValue s e) j
   have herr := hcoeff.trans ((div_le_one (by positivity)).2
     (one_le_pow₀ (show (1 : ℝ) ≤ 2 by norm_num)))

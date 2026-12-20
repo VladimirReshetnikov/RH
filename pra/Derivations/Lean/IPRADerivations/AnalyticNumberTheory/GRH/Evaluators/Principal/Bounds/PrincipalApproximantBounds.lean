@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Complex.DerivativeEstimates
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.RegularizedZetaPartialLimit
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Bounds.PrincipalRegularizedFactors
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.Taylor.QuarticTaylorApproximation
@@ -15,11 +16,12 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalApproximantBounds
 
 open Complex DirichletCharacter Metric Set
+open LeanProofs.IPRA.Analysis.ComplexEstimates (norm_deriv_le_of_rectangle)
 open OneSidedPrincipalEulerFactors (principalEulerFactor regularized_principal_euler_factors)
 open PrincipalRegularizedFactors (norm_principal_at_two norm_principal_factor_product_le
   norm_regularized_principal_le)
 open RegularizedZetaPartialSums (partialSum partialSum_error_le)
-open QuarticTaylorApproximation (anchor outerRadius magnitude)
+open QuarticTaylorApproximation (anchor outerRadius magnitude outer_disk_bounds)
 open scoped BigOperators
 
 /-- A concrete entire approximant at an arbitrary principal modulus. -/
@@ -69,32 +71,29 @@ theorem norm_principal_positive_half_plane (q : ℕ) [NeZero q] {δ B : ℝ}
   refine (norm_regularized_principal_le q hz₀).trans (mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg _))
   linarith only [norm_le_norm_sub_add (LFunctionTrivChar₁ 1 z) (partialSum 1 z),hp',ht']
 
-/-- The unchanged outer Taylor circle pays for the actual principal factor. -/
-theorem norm_principal_outer_disk (q : ℕ) [NeZero q] (J : ℕ)
+/-- The same bound also covers an approximant with error at most one quarter. -/
+theorem norm_principal_outer_disk_add_quarter (q : ℕ) [NeZero q] (J : ℕ)
     {z : ℂ} (hz : z ∈ closedBall (anchor J : ℂ) (outerRadius J)) :
-    ‖LFunctionTrivChar₁ q z‖ ≤ (magnitude q J : ℝ) := by
+    ‖LFunctionTrivChar₁ q z‖ + 1/4 ≤ (magnitude q J : ℝ) := by
   let a : ℝ := anchor J
   have ha : 0 ≤ a := Nat.cast_nonneg _
-  have hdist : ‖z-(a : ℂ)‖ ≤ a-1/128 := by
-    simpa only [outerRadius,mem_closedBall,dist_eq_norm,a,Complex.ofReal_natCast] using hz
-  have hre := (Complex.abs_re_le_norm (z-(a : ℂ))).trans hdist
-  rw [Complex.sub_re,Complex.ofReal_re] at hre
-  have hzre : 1/128 ≤ z.re := by linarith only [(abs_le.1 hre).1]
-  have hzn : ‖z‖ ≤ 2*a := by
-    refine (norm_le_norm_sub_add z (a : ℂ)).trans ?_
-    rw [Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg ha]
-    linarith only [hdist]
+  obtain ⟨hzre,hzn⟩ := outer_disk_bounds J hz
   have h := norm_principal_positive_half_plane q (by norm_num : (0 : ℝ) < 1/128) hzre hzn
   have hscalar : 2*a+3+(2*a+1)*(2*a)/(1/128) ≤ 2048*(a+1)^2 := by
     norm_num
     nlinarith only [ha,sq_nonneg a]
+  have hF := h.trans (mul_le_mul_of_nonneg_left hscalar (Nat.cast_nonneg _))
+  have hb : (1 : ℝ)/4 ≤ 2048*(a+1)^2 := by nlinarith only [ha,sq_nonneg a]
   unfold magnitude
   push_cast
-  calc
-    _ ≤ (q : ℝ)*(2*a+3+(2*a+1)*(2*a)/(1/128)) := h
-    _ ≤ (q : ℝ)*(2048*(a+1)^2) := mul_le_mul_of_nonneg_left hscalar (Nat.cast_nonneg _)
-    _ ≤ ((q : ℝ)+1)*(2048*(a+1)^2) := mul_le_mul_of_nonneg_right (by linarith) (by positivity)
-    _ = _ := by unfold a; ring
+  change _ ≤ 2048*((q : ℝ)+1)*(a+1)^2
+  linarith only [hF,hb]
+
+theorem norm_principal_outer_disk (q : ℕ) [NeZero q] (J : ℕ)
+    {z : ℂ} (hz : z ∈ closedBall (anchor J : ℂ) (outerRadius J)) :
+    ‖LFunctionTrivChar₁ q z‖ ≤ (magnitude q J : ℝ) :=
+  (le_add_of_nonneg_right (by norm_num : (0 : ℝ) ≤ 1/4)).trans
+    (norm_principal_outer_disk_add_quarter q J hz)
 
 /-- The two report inputs on the original left disks, for any polynomial
 with the stated value error against the actual principal function. -/
@@ -142,26 +141,9 @@ def derivativeCap (q J : ℕ) : ℕ := 2^18*q*(J+14)^2
 theorem norm_principal_derivative_le (q J : ℕ) [NeZero q] {z : ℂ}
     (hleft : 1/32 ≤ z.re) (hright : z.re ≤ 4) (hheight : |z.im| ≤ (J : ℝ)+8) :
     ‖deriv (LFunctionTrivChar₁ q) z‖ ≤ (derivativeCap q J : ℝ) := by
-  let F := LFunctionTrivChar₁ q
   let B : ℝ := (J : ℝ)+14
-  have hb : ∀ w ∈ sphere z (1/256), ‖F w‖ ≤ (q : ℝ)*(B+3+(B+1)*B/(1/128)) := by
-    intro w hw
-    have hdist : ‖w-z‖ = 1/256 := by simpa only [mem_sphere,dist_eq_norm] using hw
-    have hre := (Complex.abs_re_le_norm (w-z)).trans_eq hdist
-    rw [Complex.sub_re] at hre
-    have hwre : 1/128 ≤ w.re := by linarith only [hleft,(abs_le.1 hre).1]
-    have hzn : ‖z‖ ≤ (J : ℝ)+12 := by
-      refine (Complex.norm_le_abs_re_add_abs_im z).trans ?_
-      rw [abs_of_nonneg (by linarith only [hleft])]
-      linarith only [hheight,hright]
-    have hwn : ‖w‖ ≤ B := by
-      refine (norm_le_norm_sub_add w z).trans ?_
-      rw [hdist]
-      dsimp only [B]
-      linarith only [hzn]
-    exact norm_principal_positive_half_plane q (by norm_num) hwre hwn
-  have hc := Complex.norm_deriv_le_of_forall_mem_sphere_norm_le
-    (by norm_num : (0 : ℝ) < 1/256) (differentiable_LFunctionTrivChar₁ q).diffContOnCl hb
+  have hc := norm_deriv_le_of_rectangle (differentiable_LFunctionTrivChar₁ q) hleft hright hheight
+    (fun _ hw hn => norm_principal_positive_half_plane q (by norm_num : (0 : ℝ) < 1/128) hw hn)
   have hB : (14 : ℝ) ≤ B := by dsimp only [B]; linarith [Nat.cast_nonneg (α := ℝ) J]
   have hscalar : 256*(B+3+(B+1)*B/(1/128)) ≤ (2 : ℝ)^18*B^2 := by
     norm_num

@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.Taylor.QuarticTaylorSplit
-import Mathlib.Analysis.Complex.Liouville
+import IPRADerivations.Analysis.Complex.TaylorDerivativeComparison
 
 /-!
 # Value and derivative errors for the same split quartic polynomial
@@ -16,34 +16,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.QuarticSplitDerivatives
 open QuarticTaylorApproximation QuarticTaylorSplit GaussianTaylorGrid
 open QuarticCharacterReading (character)
 open ComplexQuarticTableReading (character_ne_principal)
-open OneSidedSplitPolynomial Metric Polynomial
-
-/-- A bound on the full Taylor disk also pays for the first derivative
-on the actual rectangle with a factor of 256. -/
-theorem derivative_error_of_entire_disk_approximation (J : ℕ) {L : ℂ → ℂ}
-    (hL : Differentiable ℂ L)
-    (P : Polynomial ℂ) {ε : ℝ}
-    (happrox : ∀ z, ‖z-(anchor J : ℂ)‖ ≤ innerRadius J →
-      ‖P.eval z-L z‖ ≤ ε)
-    {z : ℂ} (hleft : 1/32 ≤ z.re) (hright : z.re ≤ 4)
-    (hheight : |z.im| ≤ (J : ℝ)+8) :
-    ‖P.derivative.eval z-deriv L z‖ ≤ 256*ε := by
-  let f := fun w => P.eval w-L w
-  have hf : Differentiable ℂ f := P.differentiable.sub hL
-  have hderiv : deriv f z = P.derivative.eval z-deriv L z := by
-    exact ((P.hasDerivAt z).sub (hL z).hasDerivAt).deriv
-  have hlocal : ∀ w ∈ sphere z (1/256), ‖f w‖ ≤ ε := by
-    intro w hw
-    apply happrox
-    have hw' : ‖w-z‖ = 1/256 := by simpa only [mem_sphere,dist_eq_norm] using hw
-    refine (norm_sub_le_norm_sub_add_norm_sub w z (anchor J : ℂ)).trans ?_
-    rw [hw']
-    have hz := mem_inner_disk_margin_of_rectangle J hleft hright hheight
-    linarith only [hz]
-  have hc := Complex.norm_deriv_le_of_forall_mem_sphere_norm_le
-    (by norm_num : (0 : ℝ) < 1/256) hf.diffContOnCl hlocal
-  rw [hderiv] at hc
-  exact hc.trans_eq (by ring)
+open OneSidedSplitPolynomial Polynomial
 
 /-- A bound on the full Taylor disk also pays for the first derivative
 on the actual rectangle with a factor of 256. -/

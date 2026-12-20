@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.GaussianTaylorGrid
+import IPRADerivations.Analysis.Complex.GaussianTaylorGrid
 import IPRADerivations.Analysis.Complex.SplitPolynomialPerturbation
 
 /-!
