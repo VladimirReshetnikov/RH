@@ -1,3 +1,4 @@
+import IPRADerivations.Core.LogicTactics
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixProductDeterminant
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalDeterminantPrimeIntegral
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalPrimeIntegralTransfer
@@ -51,7 +52,7 @@ open GaussianRationalRightMapRank (rightMap subst_rightMap right_map_cell)
 open GaussianRationalRightMapComposition (right_map_assoc_at)
 open GaussianScalarIdentityDeterminant (identityTable identity_lookup identity_det)
 open RationalDeterminantPrimeIntegral
-  (integral subst_integral integralRow integralMatrix subst_integralRow subst_integralMatrix
+  (integral subst_integral integralMatrix
     integral_multiply integral_sum integral_normalize inverseAgreement
     determinant_unit_of_integral_inverse)
 open RationalPrimeValuation (nonzero value)
@@ -66,12 +67,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 theorem inst2_congr (f : PTm 2) {a a' x x' : PTm n}
     (ha : Γ ⊢[PRAAx] a ≐ a') (hx : Γ ⊢[PRAAx] x ≐ x') :
     Γ ⊢[PRAAx] inst2 f a x ≐ inst2 f a' x' := by
-  have hl : (fun i : Fin 2 => (![(⟨a, a', ha⟩ : EqPair Γ), ⟨x, x', hx⟩] i).lhs) = ![a, x] := by
-    funext i; fin_cases i <;> rfl
-  have hr : (fun i : Fin 2 => (![(⟨a, a', ha⟩ : EqPair Γ), ⟨x, x', hx⟩] i).rhs) = ![a', x'] := by
-    funext i; fin_cases i <;> rfl
-  simpa only [inst2, hl, hr] using
-    eqCongrPairs f ![(⟨a, a', ha⟩ : EqPair Γ), ⟨x, x', hx⟩]
+  ipra_congr (inst2 f (var 0) (var 1) : PTm 2) with [ha, hx] using [subst_inst2]
 
 theorem cell_congr {A A' i i' j j' : PTm n}
     (hA : Γ ⊢[PRAAx] A ≐ A') (hi : Γ ⊢[PRAAx] i ≐ i') (hj : Γ ⊢[PRAAx] j ≐ j') :
@@ -513,6 +509,13 @@ theorem matEq_at {A B M N i j : PTm n} (h : Γ ⊢[PRAAx] matEq A B M N)
     ipra_elim h at i with [hi] using [matEq]
   ipra_elim row at j with [hj] using [matEqRow]
 
+/-- To compare two entries, look up their codes and compare the represented rationals. -/
+theorem rationalEq_of_lookups {A B i j x y : PTm n}
+    (ha : Γ ⊢[PRAAx] cell A i j ≐ x) (hb : Γ ⊢[PRAAx] cell B i j ≐ y)
+    (hxy : Γ ⊢[PRAAx] rationalEq x y) :
+    Γ ⊢[PRAAx] rationalEq (cell A i j) (cell B i j) :=
+  RationalArgmin.rationalEq_congr ha.eqSymm hb.eqSymm hxy
+
 theorem matEq_intro (A B M N : PTm n)
     (h : (lt (var 0) (Syn.shift (Syn.shift N)) :: lt (var 1) (Syn.shift (Syn.shift M)) ::
       Γ.map (Fm.shift ∘ Fm.shift)) ⊢[PRAAx]
@@ -528,31 +531,19 @@ theorem matEq_refl (A M N : PTm n) : Γ ⊢[PRAAx] matEq A A M N :=
 
 theorem matEq_symm {A B M N : PTm n} (h : Γ ⊢[PRAAx] matEq A B M N) :
     Γ ⊢[PRAAx] matEq B A M N := by
-  refine matEq_intro B A M N ?_
-  have hs : (lt (var 0) (Syn.shift (Syn.shift N)) :: lt (var 1) (Syn.shift (Syn.shift M)) ::
-      Γ.map (Fm.shift ∘ Fm.shift)) ⊢[PRAAx]
-      matEq (Syn.shift (Syn.shift A)) (Syn.shift (Syn.shift B)) (Syn.shift (Syn.shift M))
-        (Syn.shift (Syn.shift N)) := by
-    simpa only [Fm.shift, Function.comp_apply, List.map_map, subst_matEq, Syn.shift] using h.shift.shift.wk.wk
-  exact rationalEq_symm (matEq_at hs Prf.hyp1 Prf.hyp0)
+  unfold matEq matEqRow
+  ipra_enter [hi, hj] with [h] using [subst_matEq, subst_cell, subst_rationalEq]
+  exact rationalEq_symm (matEq_at h hi hj)
 
 theorem matEq_trans {A B C M N : PTm n} (h₁ : Γ ⊢[PRAAx] matEq A B M N)
     (h₂ : Γ ⊢[PRAAx] matEq B C M N) : Γ ⊢[PRAAx] matEq A C M N := by
-  refine matEq_intro A C M N ?_
-  let Δ := lt (var 0) (Syn.shift (Syn.shift N)) :: lt (var 1) (Syn.shift (Syn.shift M)) ::
-    Γ.map (Fm.shift ∘ Fm.shift)
-  have hs₁ : Δ ⊢[PRAAx] matEq (Syn.shift (Syn.shift A)) (Syn.shift (Syn.shift B))
-      (Syn.shift (Syn.shift M)) (Syn.shift (Syn.shift N)) := by
-    simpa only [Δ, Fm.shift, Function.comp_apply, List.map_map, subst_matEq, Syn.shift] using h₁.shift.shift.wk.wk
-  have hs₂ : Δ ⊢[PRAAx] matEq (Syn.shift (Syn.shift B)) (Syn.shift (Syn.shift C))
-      (Syn.shift (Syn.shift M)) (Syn.shift (Syn.shift N)) := by
-    simpa only [Δ, Fm.shift, Function.comp_apply, List.map_map, subst_matEq, Syn.shift] using h₂.shift.shift.wk.wk
-  exact rationalEq_trans (matEq_at hs₁ Prf.hyp1 Prf.hyp0) (matEq_at hs₂ Prf.hyp1 Prf.hyp0)
+  unfold matEq matEqRow
+  ipra_enter [hi, hj] with [h₁, h₂] using [subst_matEq, subst_cell, subst_rationalEq]
+  exact rationalEq_trans (matEq_at h₁ hi hj) (matEq_at h₂ hi hj)
 
-theorem matEq_of_eq {A B M N : PTm n} (h : Γ ⊢[PRAAx] A ≐ B) : Γ ⊢[PRAAx] matEq A B M N :=
-  matEq_intro A B M N (rationalEq_of_eq (cell_congr
-    (by simpa only [Fm.shift, Function.comp_apply, List.map_map, Fm.subst_eq, Syn.shift] using h.shift.shift.wk.wk)
-    (.eqRefl _) (.eqRefl _)))
+theorem matEq_of_eq {A B M N : PTm n} (h : Γ ⊢[PRAAx] A ≐ B) : Γ ⊢[PRAAx] matEq A B M N := by
+  ipra_rw [h] using [subst_matEq]
+  exact matEq_refl _ _ _
 
 theorem matEq_congr {A A' B B' M M' N N' : PTm n}
     (hA : Γ ⊢[PRAAx] A ≐ A') (hB : Γ ⊢[PRAAx] B ≐ B')
@@ -628,63 +619,26 @@ private theorem matEq_embed_cols {A B M N : PTm n} (h : Γ ⊢[PRAAx] matEq A B 
   exact (matrix_lookup A' M' N' k j' hk hj').eqTrans
     ((embed_equal _ _ (matEq_at h' hk hj')).eqTrans (matrix_lookup B' M' N' k j' hk hj').eqSymm)
 
+/-- Entrywise equality is preserved when both factors of a rectangular product change. -/
+theorem matEq_matMul {A A' B B' M K N : PTm n}
+    (hA : Γ ⊢[PRAAx] matEq A A' M K) (hB : Γ ⊢[PRAAx] matEq B B' K N) :
+    Γ ⊢[PRAAx] matEq (matMul A B M K N) (matMul A' B' M K N) M N := by
+  unfold matEq matEqRow
+  ipra_enter [hi, hj] with [hA, hB] using [subst_matEq, subst_rationalEq, subst_cell, subst_matMul]
+  refine (embed_eq_iff _ _).iffMp ((matMul_cell_embedding _ _ _ _ _ _ _ hi hj).eqTrans ?_)
+  refine Prf.eqTrans ?_ (matMul_cell_embedding _ _ _ _ _ _ _ hi hj).eqSymm
+  exact scalar_dot_congr_cells _ _ _ _ _ _ _
+    (matEq_embed_cells hA _ hi) (matEq_embed_cols hB _ hj)
+
 theorem matMul_congr_left {A A' : PTm n} (B M N K : PTm n)
     (h : Γ ⊢[PRAAx] matEq A A' M N) :
-    Γ ⊢[PRAAx] matEq (matMul A B M N K) (matMul A' B M N K) M K := by
-  refine matEq_intro _ _ _ _ ?_
-  simp only [Syn.shift, subst_matMul]
-  let A₂ := Syn.shift (Syn.shift A)
-  let A₂' := Syn.shift (Syn.shift A')
-  let B₂ := Syn.shift (Syn.shift B)
-  let M₂ := Syn.shift (Syn.shift M)
-  let N₂ := Syn.shift (Syn.shift N)
-  let K₂ := Syn.shift (Syn.shift K)
-  let Δ := lt (var 0) K₂ :: lt (var 1) M₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have h₂ : Δ ⊢[PRAAx] matEq A₂ A₂' M₂ N₂ := by
-    simpa only [Δ, A₂, A₂', M₂, N₂, Fm.shift, Function.comp_apply, List.map_map, subst_matEq, Syn.shift] using
-      h.shift.shift.wk.wk
-  have hi : Δ ⊢[PRAAx] lt (var 1) M₂ := Prf.hyp1
-  have hj : Δ ⊢[PRAAx] lt (var 0) K₂ := Prf.hyp0
-  have hAcells := matEq_embed_cells h₂ (var 1) hi
-  have hBrefl : Δ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N₂) ⟶
-      cell (Syn.shift (matrix B₂ N₂ K₂)) (var 0) (Syn.shift (var 0)) ≐
-      cell (Syn.shift (matrix B₂ N₂ K₂)) (var 0) (Syn.shift (var 0))) := by
-    ipra_enter [_hk]
-    exact .eqRefl _
-  have dotEq := scalar_dot_congr_cells (matrix A₂ M₂ N₂) (matrix A₂' M₂ N₂)
-    (matrix B₂ N₂ K₂) (matrix B₂ N₂ K₂) N₂ (var 1) (var 0) hAcells hBrefl
-  have embEq := (matMul_cell_embedding A₂ B₂ M₂ N₂ K₂ (var 1) (var 0) hi hj).eqTrans
-    (dotEq.eqTrans (matMul_cell_embedding A₂' B₂ M₂ N₂ K₂ (var 1) (var 0) hi hj).eqSymm)
-  exact (embed_eq_iff _ _).iffMp embEq
+    Γ ⊢[PRAAx] matEq (matMul A B M N K) (matMul A' B M N K) M K :=
+  matEq_matMul h (matEq_refl B N K)
 
 theorem matMul_congr_right (A : PTm n) {B B' : PTm n} (M N K : PTm n)
     (h : Γ ⊢[PRAAx] matEq B B' N K) :
-    Γ ⊢[PRAAx] matEq (matMul A B M N K) (matMul A B' M N K) M K := by
-  refine matEq_intro _ _ _ _ ?_
-  simp only [Syn.shift, subst_matMul]
-  let A₂ := Syn.shift (Syn.shift A)
-  let B₂ := Syn.shift (Syn.shift B)
-  let B₂' := Syn.shift (Syn.shift B')
-  let M₂ := Syn.shift (Syn.shift M)
-  let N₂ := Syn.shift (Syn.shift N)
-  let K₂ := Syn.shift (Syn.shift K)
-  let Δ := lt (var 0) K₂ :: lt (var 1) M₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have h₂ : Δ ⊢[PRAAx] matEq B₂ B₂' N₂ K₂ := by
-    simpa only [Δ, B₂, B₂', N₂, K₂, Fm.shift, Function.comp_apply, List.map_map, subst_matEq, Syn.shift] using
-      h.shift.shift.wk.wk
-  have hi : Δ ⊢[PRAAx] lt (var 1) M₂ := Prf.hyp1
-  have hj : Δ ⊢[PRAAx] lt (var 0) K₂ := Prf.hyp0
-  have hArefl : Δ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N₂) ⟶
-      cell (Syn.shift (matrix A₂ M₂ N₂)) (Syn.shift (var 1)) (var 0) ≐
-      cell (Syn.shift (matrix A₂ M₂ N₂)) (Syn.shift (var 1)) (var 0)) := by
-    ipra_enter [_hk]
-    exact .eqRefl _
-  have hBcols := matEq_embed_cols h₂ (var 0) hj
-  have dotEq := scalar_dot_congr_cells (matrix A₂ M₂ N₂) (matrix A₂ M₂ N₂)
-    (matrix B₂ N₂ K₂) (matrix B₂' N₂ K₂) N₂ (var 1) (var 0) hArefl hBcols
-  have embEq := (matMul_cell_embedding A₂ B₂ M₂ N₂ K₂ (var 1) (var 0) hi hj).eqTrans
-    (dotEq.eqTrans (matMul_cell_embedding A₂ B₂' M₂ N₂ K₂ (var 1) (var 0) hi hj).eqSymm)
-  exact (embed_eq_iff _ _).iffMp embEq
+    Γ ⊢[PRAAx] matEq (matMul A B M N K) (matMul A B' M N K) M K :=
+  matEq_matMul (matEq_refl A M N) h
 
 theorem matMul_assoc (A B C M N K L : PTm n) :
     Γ ⊢[PRAAx] matEq (matMul (matMul A B M N K) C M K L) (matMul A (matMul B C N K L) M N L) M L := by
@@ -744,27 +698,13 @@ theorem matMul_assoc (A B C M N K L : PTm n) :
 
 theorem scalarCellsEqual_of_matEq (A B m : PTm n) (h : Γ ⊢[PRAAx] matEq A B m m) :
     Γ ⊢[PRAAx] scalarCellsEqual (matrix A m m) (matrix B m m) m := by
-  refine .allI (.impI (.allI (.impI ?_)))
-  let A₂ := Syn.shift (Syn.shift A)
-  let B₂ := Syn.shift (Syn.shift B)
-  let m₂ := Syn.shift (Syn.shift m)
-  let Δ := lt (var 0) (Syn.shift m) :: Γ.map Fm.shift
-  let E := lt (var 0) m₂ :: Δ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] lt (var 0) (Syn.shift m) := Prf.hyp0
-  have hi' : E ⊢[PRAAx] lt (var 1) m₂ := by
-    simpa only [E, m₂, Syn.shift, subst_lt, Syn.subst_var, Fin.succ_zero_eq_one] using
-      (Order.shift_lt hi).wk
-  have hj : E ⊢[PRAAx] lt (var 0) m₂ := Prf.hyp0
-  have h₂ : E ⊢[PRAAx] matEq A₂ B₂ m₂ m₂ := by
-    simpa only [E, Δ, List.map_cons, A₂, B₂, m₂, Fm.shift, subst_matEq, Syn.shift] using
-      h.shift.shift.wk.wk
-  have eqv := (matrix_lookup A₂ m₂ m₂ (var 1) (var 0) hi' hj).eqTrans
-    ((embed_equal _ _ (matEq_at h₂ hi' hj)).eqTrans
-      (matrix_lookup B₂ m₂ m₂ (var 1) (var 0) hi' hj).eqSymm)
-  simpa only [E, Δ, List.map_cons, A₂, B₂, m₂, Syn.shift, subst_matrix, subst_cell,
-    Fin.succ_zero_eq_one, Syn.subst_var] using
-    GaussianRationalValueEquality.equal_values_of_recode_equal _ _
-      (GaussianTranslatedNonconstant.recode_congr eqv)
+  unfold scalarCellsEqual scalarRowEqual
+  ipra_enter [hi, hj] with [h] using
+    [subst_matEq, subst_cell, subst_matrix, GaussianRationalValueEquality.subst_valueEqual]
+  refine GaussianRationalValueEquality.equal_values_of_recode_equal _ _
+    (GaussianTranslatedNonconstant.recode_congr ?_)
+  refine (matrix_lookup _ _ _ _ _ hi hj).eqTrans ?_
+  exact (embed_equal _ _ (matEq_at h hi hj)).eqTrans (matrix_lookup _ _ _ _ _ hi hj).eqSymm
 
 theorem determinant_congr {A A' m m' : PTm n} (hA : Γ ⊢[PRAAx] A ≐ A')
     (hm : Γ ⊢[PRAAx] m ≐ m') :
@@ -894,47 +834,19 @@ theorem integralRect_congr_matEq (p A B M N : PTm n)
     (heq : Γ ⊢[PRAAx] matEq A B M N)
     (hB : Γ ⊢[PRAAx] integralRect p B M N) :
     Γ ⊢[PRAAx] integralRect p A M N := by
-  refine integralRect_intro p A M N ?_
-  let p₂ := Syn.shift (Syn.shift p)
-  let A₂ := Syn.shift (Syn.shift A)
-  let B₂ := Syn.shift (Syn.shift B)
-  let M₂ := Syn.shift (Syn.shift M)
-  let N₂ := Syn.shift (Syn.shift N)
-  let Δ := lt (var 0) N₂ :: lt (var 1) M₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hp₂ : Δ ⊢[PRAAx] AnalyticNumberTheory.Primes.prime p₂ := by
-    simpa only [Δ, p₂, Fm.shift, Function.comp_apply, List.map_map, AnalyticNumberTheory.Fermat.subst_prime,
-      Syn.shift] using hp.shift.shift.wk.wk
-  have hw₂ : Δ ⊢[PRAAx] wellFormedRect A₂ M₂ N₂ := by
-    simpa only [Δ, A₂, M₂, N₂, Fm.shift, Function.comp_apply, List.map_map, subst_wellFormedRect,
-      Syn.shift] using hw.shift.shift.wk.wk
-  have heq₂ : Δ ⊢[PRAAx] matEq A₂ B₂ M₂ N₂ := by
-    simpa only [Δ, A₂, B₂, M₂, N₂, Fm.shift, Function.comp_apply, List.map_map, subst_matEq, Syn.shift] using
-      heq.shift.shift.wk.wk
-  have hB₂ : Δ ⊢[PRAAx] integralRect p₂ B₂ M₂ N₂ := by
-    simpa only [Δ, p₂, B₂, M₂, N₂, Fm.shift, Function.comp_apply, List.map_map, subst_integralRect,
-      Syn.shift] using hB.shift.shift.wk.wk
-  exact integral_of_rationalEq hp₂ (wellFormedRect_at hw₂ Prf.hyp1 Prf.hyp0)
-    (matEq_at heq₂ Prf.hyp1 Prf.hyp0) (integralRect_at hB₂ Prf.hyp1 Prf.hyp0)
+  unfold integralRect integralRectRow
+  ipra_enter [hi, hj] with [hp, hw, heq, hB] using
+    [subst_integral, subst_cell, AnalyticNumberTheory.Fermat.subst_prime, subst_wellFormedRect,
+      subst_matEq, subst_integralRect]
+  exact integral_of_rationalEq hp (wellFormedRect_at hw hi hj)
+    (matEq_at heq hi hj) (integralRect_at hB hi hj)
 
+-- At equal dimensions the rectangular and square integrality formulas coincide definitionally.
 theorem integralMatrix_of_integralRect {p A m : PTm n} (h : Γ ⊢[PRAAx] integralRect p A m m) :
-    Γ ⊢[PRAAx] integralMatrix p A m := by
-  unfold integralMatrix integralRow
-  ipra_enter [hi, hj] with [h' := h] using [subst_integralRect, subst_integral, subst_cell]
-  exact integralRect_at h' hi hj
+    Γ ⊢[PRAAx] integralMatrix p A m := h
 
 theorem integralRect_of_integralMatrix {p A m : PTm n} (h : Γ ⊢[PRAAx] integralMatrix p A m) :
-    Γ ⊢[PRAAx] integralRect p A m m := by
-  refine integralRect_intro p A m m ?_
-  let p₂ := Syn.shift (Syn.shift p)
-  let A₂ := Syn.shift (Syn.shift A)
-  let m₂ := Syn.shift (Syn.shift m)
-  let Δ := lt (var 0) m₂ :: lt (var 1) m₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hm : Δ ⊢[PRAAx] integralMatrix p₂ A₂ m₂ := by
-    simpa only [Δ, p₂, A₂, m₂, Fm.shift, Function.comp_apply, List.map_map, subst_integralMatrix,
-      Syn.shift] using h.shift.shift.wk.wk
-  have row : Δ ⊢[PRAAx] integralRow p₂ A₂ m₂ (var 1) := by
-    ipra_elim hm at (var 1) with [Prf.hyp1] using [integralMatrix, subst_integralRow]
-  ipra_elim row at (var 0) with [Prf.hyp0] using [integralRow, subst_integral, subst_cell]
+    Γ ⊢[PRAAx] integralRect p A m m := h
 
 theorem integralRect_matMul (p A B M N K : PTm n)
     (hp : Γ ⊢[PRAAx] AnalyticNumberTheory.Primes.prime p)
@@ -1024,28 +936,22 @@ theorem identityMat_off (m i j : PTm n) (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢
 theorem integralRect_identityMat (p m : PTm n)
     (hp : Γ ⊢[PRAAx] AnalyticNumberTheory.Primes.prime p) :
     Γ ⊢[PRAAx] integralRect p (identityMat m) m m := by
-  refine integralRect_intro p (identityMat m) m m ?_
-  simp only [Syn.shift, subst_identityMat]
-  let p₂ := Syn.shift (Syn.shift p)
-  let m₂ := Syn.shift (Syn.shift m)
-  let Δ := lt (var 0) m₂ :: lt (var 1) m₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hp₂ : Δ ⊢[PRAAx] AnalyticNumberTheory.Primes.prime p₂ := by
-    simpa only [Δ, p₂, Fm.shift, Function.comp_apply, List.map_map, AnalyticNumberTheory.Fermat.subst_prime,
-      Syn.shift] using hp.shift.shift.wk.wk
-  refine .orE (eq_or_ne (var 1) (var 0)) ?_ ?_
-  · exact integral_congr (.eqRefl p₂) (identityMat_diag m₂ (var 1) (var 0) Prf.hyp1.wk Prf.hyp0.wk Prf.hyp0).eqSymm
-      (integral_one p₂ hp₂.wk)
-  · exact integral_congr (.eqRefl p₂) (identityMat_off m₂ (var 1) (var 0) Prf.hyp1.wk Prf.hyp0.wk Prf.hyp0).eqSymm
-      (integral_zero p₂ hp₂.wk)
+  unfold integralRect integralRectRow
+  ipra_enter [hi, hj] with [hp] using
+    [subst_cell, subst_integral, subst_identityMat, AnalyticNumberTheory.Fermat.subst_prime]
+  ipra_scope [i, j] _ _
+  ipra_cases (eq_or_ne i j) as [he, hne] with [hp, hi, hj]
+  · exact integral_congr (.eqRefl _) (identityMat_diag _ _ _ hi hj he).eqSymm (integral_one _ hp)
+  · exact integral_congr (.eqRefl _) (identityMat_off _ _ _ hi hj hne).eqSymm (integral_zero _ hp)
 
 theorem wellFormedRect_identityMat (m : PTm n) :
     Γ ⊢[PRAAx] wellFormedRect (identityMat m) m m := by
-  refine wellFormedRect_intro (identityMat m) m m ?_
-  simp only [Syn.shift, subst_identityMat]
-  let m₂ := Syn.shift (Syn.shift m)
-  refine .orE (eq_or_ne (var 1) (var 0)) ?_ ?_
-  · exact wellFormed_congr (identityMat_diag m₂ (var 1) (var 0) Prf.hyp1.wk Prf.hyp0.wk Prf.hyp0) wellFormed_scalarOne
-  · exact wellFormed_congr (identityMat_off m₂ (var 1) (var 0) Prf.hyp1.wk Prf.hyp0.wk Prf.hyp0) wellFormed_scalarZero
+  unfold wellFormedRect wellFormedRow
+  ipra_enter [hi, hj] using [subst_cell, RationalNormalForm.subst_wellFormed, subst_identityMat]
+  ipra_scope [i, j] _ _
+  ipra_cases (eq_or_ne i j) as [he, hne] with [hi, hj]
+  · exact wellFormed_congr (identityMat_diag _ _ _ hi hj he) wellFormed_scalarOne
+  · exact wellFormed_congr (identityMat_off _ _ _ hi hj hne) wellFormed_scalarZero
 
 theorem matMul_id_left (A M N : PTm n) :
     Γ ⊢[PRAAx] matEq (matMul (identityMat M) A M M N) A M N := by
@@ -1451,6 +1357,8 @@ theorem unimodular_congr (p A A' B B' m : PTm n)
 #print axioms qsum_two_terms
 #print axioms qsum_split
 #print axioms matMul_cell
+#print axioms rationalEq_of_lookups
+#print axioms matEq_matMul
 #print axioms matMul_assoc
 #print axioms determinant_congr_matEq
 #print axioms determinant_matMul
