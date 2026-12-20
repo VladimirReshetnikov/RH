@@ -50,6 +50,7 @@ open RationalMatrixAlgebra (isLt condVal isLt_of_lt isLt_of_le isLt_congr condVa
   condVal_congr subst_isLt subst_condVal subst_succ_eq_shift cell_congr
   matEq matEq_intro matEq_at matEq_refl matEq_symm matEq_trans subst_matEq
   matMul subst_matMul integralRect integralRect_intro integralRect_at subst_integralRect
+  diagMat subst_diagMat diagMat_off
   identityMat subst_identityMat unimodular subst_unimodular unimodular_det_unit
   determinant_congr determinant_congr_matEq determinant_matMul)
 open RationalBlockMatrices (extendDiag1 subst_extendDiag1 extendDiag1_zero_zero
@@ -408,6 +409,16 @@ theorem isDiagMat_intro (A m : PTm n)
   unfold isDiagMat
   ipra_enter [_hi, _hj, _hne] using [Fin.succ_zero_eq_one]
   simpa [Fm.shift, Syn.shift] using h
+
+theorem isDiagMat_identityMat (m : PTm n) : Γ ⊢[PRAAx] isDiagMat (identityMat m) m := by
+  unfold isDiagMat
+  ipra_enter [hi, hj, hne] using [subst_identityMat, Fin.succ_zero_eq_one]
+  exact rationalEq_of_eq (RationalMatrixAlgebra.identityMat_off _ _ _ hi hj hne)
+
+theorem isDiagMat_diagMat (m d : PTm n) : Γ ⊢[PRAAx] isDiagMat (diagMat m d) m := by
+  unfold isDiagMat
+  ipra_enter [hi, hj, hne] using [subst_diagMat, Fin.succ_zero_eq_one]
+  exact rationalEq_of_eq (diagMat_off _ _ _ _ hi hj hne)
 
 theorem isDiagMat_smithS (p A m : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hA : Γ ⊢[PRAAx] integralRect p A m m) :
@@ -841,6 +852,8 @@ theorem local_smith_square_det_val (p A m : PTm n)
 #print axioms local_smith_off_diag_zero
 #print axioms local_smith_div_chain
 #print axioms local_smith_diag_div
+#print axioms isDiagMat_identityMat
+#print axioms isDiagMat_diagMat
 #print axioms determinant_diag_eq_prod
 #print axioms diagProd_nonzero_iff
 #print axioms diagProd_val

@@ -61,7 +61,7 @@ open RationalGaussianEmbedding (scalarZero scalarOne subst_scalarZero subst_scal
 open RationalScalarDeterminantGaussianEmbedding (determinant)
 open RationalMatrixAlgebra (cell_congr condVal_one
   identityMat subst_identityMat identityMat_diag identityMat_off
-  diagMat subst_diagMat diagMat_diag diagMat_off
+  diagMat subst_diagMat diagMat_diag
   matEq subst_matEq matEq_intro matEq_at matEq_refl matEq_symm matEq_trans matEq_congr
   matMul subst_matMul matEq_matMul matMul_congr_left matMul_congr_right matMul_assoc
   matMul_id_left matMul_id_right)
@@ -88,7 +88,7 @@ open RationalLocalLattice (subMat_zero_at matMul_hcat_right)
 open RationalLocalDefect (matEq_subMat matEq_vcat_subMat)
 open RationalLocalExceptional (matMul_add_left matMul_add_right matMul_neg_left matMul_neg_right)
 open RationalLocalOptimalCarry (transpose_congr_matEq transpose_transpose transpose_matMul)
-open RationalLocalSmith (isDiagMat isDiagMat_intro isDiagMat_at)
+open RationalLocalSmith (isDiagMat isDiagMat_intro isDiagMat_at isDiagMat_identityMat isDiagMat_diagMat)
 open RationalSymmetricFactorization (symmetric subst_symmetric symmetric_at
   positivePivots subst_positivePivots symmetric_positive_nonzero scaledFactor
   pivotWeight positive_pivots_weights positive_pivots_factor_nonzero)
@@ -1269,25 +1269,13 @@ theorem positivePivots_blockDiagMat (A B p q : PTm n)
 
 theorem symmetric_of_isDiagMat (D m : PTm n) (hDiag : Γ ⊢[PRAAx] isDiagMat D m) :
     Γ ⊢[PRAAx] symmetric D m := by
-  refine symmetric_of_matEq_transpose (matEq_intro _ _ m m ?_)
-  let D₂ := Syn.shift (Syn.shift D); let m₂ := Syn.shift (Syn.shift m)
-  let i : PTm (n + 2) := var 1; let j : PTm (n + 2) := var 0
-  let Δ := lt j m₂ :: lt i m₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hDiag₀ : (Γ.map (Fm.shift ∘ Fm.shift)) ⊢[PRAAx] isDiagMat D₂ m₂ := by
-    simpa only [D₂, m₂, List.map_map, Function.comp_apply, Fm.shift, Syn.shift,
-      RationalLocalSmith.subst_isDiagMat] using hDiag.shift.shift
-  have hDiag₂ : Δ ⊢[PRAAx] isDiagMat D₂ m₂ := hDiag₀.wk.wk
-  have ht : Δ ⊢[PRAAx] cell (transpose D₂ m₂ m₂) i j ≐ cell D₂ j i :=
-    transpose_lookup D₂ m₂ m₂ i j Prf.hyp1 Prf.hyp0
-  have eq : Δ ⊢[PRAAx] rationalEq (cell D₂ j i) (cell D₂ i j) := by
-    refine .orE (eq_or_ne i j) ?_ ?_
-    · exact rationalEq_of_eq (cell_congr (.eqRefl D₂) Prf.hyp0.eqSymm Prf.hyp0)
-    · have hne2 : (neg (i ≐ j) :: Δ) ⊢[PRAAx] neg (j ≐ i) :=
-        .impI (.impE Prf.hyp0.wk Prf.hyp0.eqSymm)
-      have z1 := isDiagMat_at hDiag₂.wk Prf.hyp0.wk Prf.hyp1.wk hne2
-      have z2 := isDiagMat_at hDiag₂.wk Prf.hyp1.wk Prf.hyp0.wk Prf.hyp0
-      exact rationalEq_trans z1 (rationalEq_symm z2)
-  simpa only [Δ, D₂, m₂, i, j, Syn.shift, subst_transpose] using rationalEq_trans (rationalEq_of_eq ht) eq
+  unfold symmetric RationalSymmetricFactorization.symmetricRow
+  ipra_enter [hi, hj] with [hDiag] using [RationalLocalSmith.subst_isDiagMat, subst_rationalEq, subst_cell]
+  ipra_scope [i, j] _ _
+  ipra_cases (eq_or_ne i j) as [he, hne] with [hDiag, hi, hj]
+  · exact rationalEq_of_eq (cell_congr (.eqRefl _) he he.eqSymm)
+  · exact rationalEq_trans (isDiagMat_at hDiag hi hj hne)
+      (rationalEq_symm (isDiagMat_at hDiag hj hi (Order.ne_symm hne)))
 
 theorem positivePivots_of_isDiagMat (D m : PTm n)
     (hDiag : Γ ⊢[PRAAx] isDiagMat D m)
@@ -1424,57 +1412,24 @@ theorem positivePivots_of_isDiagMat (D m : PTm n)
     PTm.subst_zero, Syn.subst_var, Syn.inst_zero, subst_inst_shift] at hm
   exact positivePivots_congr_matEq (subMat_full D m m) (hm.impE (le_refl m))
 
-private theorem isDiagMat_identityMat (m : PTm n) : Γ ⊢[PRAAx] isDiagMat (identityMat m) m := by
-  refine isDiagMat_intro _ _ ?_
-  let m₂ := Syn.shift (Syn.shift m)
-  let Δ := neg (var 1 ≐ var 0) :: lt (var 0) m₂ :: lt (var 1) m₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have h0 : Δ ⊢[PRAAx] _ := identityMat_off m₂ (var 1) (var 0) Prf.hyp1.wk Prf.hyp0.wk Prf.hyp0
-  simpa only [Δ, m₂, Syn.shift, subst_identityMat] using rationalEq_of_eq h0
-
-private theorem symmetric_identityMat (m : PTm n) : Γ ⊢[PRAAx] symmetric (identityMat m) m :=
+theorem symmetric_identityMat (m : PTm n) : Γ ⊢[PRAAx] symmetric (identityMat m) m :=
   symmetric_of_isDiagMat (identityMat m) m (isDiagMat_identityMat m)
 
 theorem positivePivots_identityMat (m : PTm n) : Γ ⊢[PRAAx] positivePivots (identityMat m) m := by
   refine positivePivots_of_isDiagMat (identityMat m) m (isDiagMat_identityMat m) ?_
-  refine .allI (.impI ?_)
-  let m₁ := Syn.shift m
-  let Δ := lt (var 0) m₁ :: Γ.map Fm.shift
-  have h1 : Δ ⊢[PRAAx] _ := identityMat_diag m₁ (var 0) (var 0) Prf.hyp0 Prf.hyp0 (.eqRefl (var 0))
-  simpa only [Δ, m₁, Syn.shift, subst_identityMat] using
-    positive_congr h1.eqSymm (scalar_one_positive (Γ := Δ))
+  ipra_enter [hi] using [subst_identityMat]
+  exact positive_congr (identityMat_diag _ _ _ hi hi (.eqRefl _)).eqSymm scalar_one_positive
 
-private theorem isDiagMat_diagMat (m d : PTm n) : Γ ⊢[PRAAx] isDiagMat (diagMat m d) m := by
-  refine isDiagMat_intro _ _ ?_
-  let m₂ := Syn.shift (Syn.shift m); let d₂ := Syn.shift (Syn.shift d)
-  let Δ := neg (var 1 ≐ var 0) :: lt (var 0) m₂ :: lt (var 1) m₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have h0 : Δ ⊢[PRAAx] _ := diagMat_off m₂ d₂ (var 1) (var 0) Prf.hyp1.wk Prf.hyp0.wk Prf.hyp0
-  simpa only [Δ, m₂, d₂, Syn.shift, subst_diagMat] using rationalEq_of_eq h0
-
-private theorem symmetric_diagMat (m d : PTm n) : Γ ⊢[PRAAx] symmetric (diagMat m d) m :=
+theorem symmetric_diagMat (m d : PTm n) : Γ ⊢[PRAAx] symmetric (diagMat m d) m :=
   symmetric_of_isDiagMat (diagMat m d) m (isDiagMat_diagMat m d)
 
 theorem positivePivots_diagMat (m d : PTm n)
     (hd : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift m) ⟶
       positive (entry (Syn.shift d) (var 0)))) :
     Γ ⊢[PRAAx] positivePivots (diagMat m d) m := by
-  refine positivePivots_of_isDiagMat (diagMat m d) m (isDiagMat_diagMat m d) ?_
-  refine .allI (.impI ?_)
-  let m₁ := Syn.shift m; let d₁ := Syn.shift d
-  let Δ := lt (var 0) m₁ :: Γ.map Fm.shift
-  have hd₀ : (Γ.map Fm.shift) ⊢[PRAAx] .all (lt (var 0) (Syn.shift m₁) ⟶
-      positive (entry (Syn.shift d₁) (var 0))) := by
-    simpa only [m₁, d₁, Fm.shift, Syn.shift, Fm.subst_all, Fm.subst_imp, subst_lt,
-      subst_positive, subst_entry, Syn.subst_var, up_var_zero, subst_up_shift_var,
-      Syn.subst_shift, Syn.shift_subst] using hd.shift
-  have hd₁ : Δ ⊢[PRAAx] .all (lt (var 0) (Syn.shift m₁) ⟶
-      positive (entry (Syn.shift d₁) (var 0))) := hd₀.wk
-  have hpi : Δ ⊢[PRAAx] positive (entry d₁ (var 0)) := by
-    have he := hd₁.allE (var 0)
-    simp only [Fm.subst_imp, subst_lt, subst_positive, subst_entry, Syn.subst_var,
-      Syn.inst_zero, subst_inst_shift] at he
-    exact he.impE Prf.hyp0
-  have hdd : Δ ⊢[PRAAx] _ := diagMat_diag m₁ d₁ (var 0) (var 0) Prf.hyp0 Prf.hyp0 (.eqRefl (var 0))
-  simpa only [Δ, m₁, d₁, Syn.shift, subst_diagMat] using positive_congr hdd.eqSymm hpi
+  refine positivePivots_of_isDiagMat _ _ (isDiagMat_diagMat m d) ?_
+  ipra_enter [hi] using [subst_diagMat]
+  exact positive_congr (diagMat_diag _ _ _ _ hi hi (.eqRefl _)).eqSymm (hd.allOpen.wk.impE hi)
 
 theorem positivePivots_principal_subMat (H r k m : PTm n)
     (hrk : Γ ⊢[PRAAx] le (r + k) m)
@@ -1873,6 +1828,8 @@ theorem positivePivots_weightedTraceMetric (w T v h : PTm n)
 #print axioms symmetric_of_isDiagMat
 #print axioms positivePivots_of_isDiagMat
 #print axioms positivePivots_identityMat
+#print axioms symmetric_identityMat
+#print axioms symmetric_diagMat
 #print axioms positivePivots_diagMat
 #print axioms positivePivots_principal_subMat
 #print axioms positivePivots_ratInv

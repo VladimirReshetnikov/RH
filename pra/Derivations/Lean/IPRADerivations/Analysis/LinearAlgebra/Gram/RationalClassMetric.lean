@@ -26,14 +26,12 @@ open RationalGramDiagonal (positiveWeights)
 open RationalKroneckerProduct (matKron subst_matKron matKron_read symmetric_matKron)
 open RationalMatrixAlgebra (diagMat subst_diagMat diagMat_diag diagMat_off)
 open RationalMatrixTraceAndProjectors (metricGram subst_metricGram metricGram_symmetric)
-open RationalPositiveDefiniteEquivalence (positivePivots_diagMat positivePivots_matKron)
+open RationalPositiveDefiniteEquivalence (symmetric_diagMat positivePivots_diagMat positivePivots_matKron)
 open RationalPositiveDefiniteInverse (positive_reciprocal)
 open RationalPrimeValuation (nonzero)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
 open RationalSymmetricFactorization (symmetric positivePivots symmetric_positive_nonzero)
 open RationalRepresentationOrder (positive_natCode_of_pos)
-open private symmetric_diagMat from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalPositiveDefiniteEquivalence
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {w : PTm 2} {G V c b d x i j u v : PTm n}
 

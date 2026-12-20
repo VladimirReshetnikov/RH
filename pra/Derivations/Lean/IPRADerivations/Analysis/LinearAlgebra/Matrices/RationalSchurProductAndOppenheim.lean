@@ -98,7 +98,7 @@ open RationalBlockTriangular (zeroMat subst_zeroMat zeroMat_at matNeg subst_matN
 open RationalLocalInversion (scaleMat subst_scaleMat scaleMat_at scaleMat_congr_matEq
   scaleMat_mul_left scaleMat_mul_right scaleMat_scaleMat scaleMat_one determinant_scaleMat)
 open RationalLocalOptimalCarry (transpose_congr_matEq transpose_transpose transpose_matMul)
-open RationalLocalSmith (isDiagMat isDiagMat_intro isDiagMat_at)
+open RationalLocalSmith (isDiagMat isDiagMat_intro)
 open RationalLocalDefect (subMat_congr_args
   matEq_subMat matEq_vcat_subMat)
 open RationalLocalExceptional (matMul_add_right matMul_add_left matNeg_eq_scaleMat
@@ -128,14 +128,14 @@ open RationalPositiveDefiniteInverse (ratInv subst_ratInv ratInv_mul_left ratInv
   quadForm_nonneg pd_diag_positive short_vector_coord_box_bound)
 open RationalOrthogonalBasis (positive_of_rationalEq positive_of_le_pos positive_congr
   symmetric_congr_matEq positivePivots_zero positivePivots_congr_matEq subMat_full)
-open RationalPositiveDefiniteEquivalence (quadForm_zeroMat
+open RationalPositiveDefiniteEquivalence (symmetric_identityMat quadForm_zeroMat
   posSemiDef subst_posSemiDef posDef subst_posDef
   loewnerLe subst_loewnerLe posSemiDef_at posDef_at loewnerLe_at
   quadForm_congr_matEq quadForm_metricGram quadForm_stdBasisVec quadForm_zero_vec
   quadForm_matAdd_metric quadForm_matSub_metric quadForm_scaleMat quadForm_blockDiagMat
   quadForm_schur_split quadForm_schurLift schurShiftVec schurLiftVec
   symmetric_principal_subMat symmetric_scaleMat symmetric_matAdd symmetric_matSub
-  symmetric_blockDiagMat symmetric_of_isDiagMat
+  symmetric_blockDiagMat symmetric_diagMat
   posDef_of_positivePivots posSemiDef_of_positivePivots
   positivePivots_scaleMat positivePivots_matAdd_psd positivePivots_identityMat
   positivePivots_principal_subMat positivePivots_ratInv positivePivots_matKron
@@ -169,16 +169,6 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
     Syn.subst σ (one : PTm k) = (one : PTm l) := by
   simp [one, PTm.subst_succ, PTm.subst_zero]
 
-private theorem isDiagMat_diagMat (m d : PTm n) : Γ ⊢[PRAAx] isDiagMat (diagMat m d) m := by
-  refine isDiagMat_intro _ _ ?_
-  let m₂ := Syn.shift (Syn.shift m); let d₂ := Syn.shift (Syn.shift d)
-  let Δ := neg (var 1 ≐ var 0) :: lt (var 0) m₂ :: lt (var 1) m₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have h0 : Δ ⊢[PRAAx] _ := diagMat_off m₂ d₂ (var 1) (var 0) Prf.hyp1.wk Prf.hyp0.wk Prf.hyp0
-  simpa only [Δ, m₂, d₂, Syn.shift, subst_diagMat] using rationalEq_of_eq h0
-
-private theorem symmetric_diagMat (m d : PTm n) : Γ ⊢[PRAAx] symmetric (diagMat m d) m :=
-  symmetric_of_isDiagMat (diagMat m d) m (isDiagMat_diagMat m d)
-
 private theorem rationalEq_subtract_add_cancel (a b : PTm n) :
     Γ ⊢[PRAAx] rationalEq (subtract (add a b) b) a := by
   have h1 : Γ ⊢[PRAAx] add (add a b) (negative b) ≐ add a (add b (negative b)) :=
@@ -201,9 +191,6 @@ private theorem quadForm_congr_vec {H u₁ u₂ m : PTm n} (hu : Γ ⊢[PRAAx] m
   have hT := transpose_congr_matEq hu
   have hM : Γ ⊢[PRAAx] _ := matEq_matMul (matMul_congr_left H one m m hT) hu
   exact matEq_at hM zero_lt_one zero_lt_one
-
-private theorem symmetric_identityMat (m : PTm n) : Γ ⊢[PRAAx] symmetric (identityMat m) m :=
-  symmetric_of_matEq_transpose (transpose_identityMat m)
 
 private theorem symmetric_zeroMat (m : PTm n) : Γ ⊢[PRAAx] symmetric (zeroMat m m) m :=
   symmetric_of_matEq_transpose (transpose_zeroMat m m)

@@ -103,7 +103,7 @@ open RationalLocalSmith (minNat subst_minNat minNat_congr minNat_le_left minNat_
   smithS smithL smithLinv smithR smithRinv subst_smithS subst_smithL subst_smithLinv
   subst_smithR subst_smithRinv local_smith_unimodular_left local_smith_unimodular_right
   local_smith_integral local_smith_factorization local_smith_off_diag_zero
-  isDiagMat isDiagMat_intro isDiagMat_at diagValSum subst_diagValSum
+  isDiagMat isDiagMat_diagMat diagValSum subst_diagValSum
   toZ_diagValSum_zero toZ_diagValSum_succ determinant_diag_val)
 open RationalLocalInversion (scaleMat subst_scaleMat scaleMat_at wellFormedRect_scaleMat
   scaleMat_congr_matEq scaleMat_mul_left scaleMat_mul_right scaleMat_scaleMat scaleMat_one
@@ -1950,55 +1950,23 @@ theorem imDiagVec_at (p A r m e j : PTm n) (hj : Γ ⊢[PRAAx] lt j m) :
 
 theorem integralRect_kerDiagMat (p A r m e : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
     Γ ⊢[PRAAx] integralRect p (kerDiagMat p A r m e) r r := by
-  refine integralRect_diagMat p r (kerDiagVec p A r m e) hp (.allI (.impI ?_))
-  let p₁ := Syn.shift p; let A₁ := Syn.shift A; let r₁ := Syn.shift r
-  let m₁ := Syn.shift m; let e₁ := Syn.shift e
-  let Δ := lt (var 0) r₁ :: Γ.map Fm.shift
-  have hp₁ : Δ ⊢[PRAAx] prime p₁ := by
-    simpa only [Δ, p₁, Fm.shift, subst_prime, Syn.shift] using hp.shift.wk
-  have hdec : Δ ⊢[PRAAx] entry (kerDiagVec p₁ A₁ r₁ m₁ e₁) (var 0) ≐
-      pPow p₁ (kerExp p₁ A₁ r₁ m₁ e₁ (var 0)) :=
-    kerDiagVec_at p₁ A₁ r₁ m₁ e₁ (var 0) Prf.hyp0
-  have hint := integral_congr (.eqRefl p₁) hdec.eqSymm (pPow_props p₁ _ hp₁).andE₁
-  simpa only [Δ, p₁, A₁, r₁, m₁, e₁, Syn.shift, subst_kerDiagVec] using hint
+  refine integralRect_diagMat p r (kerDiagVec p A r m e) hp ?_
+  ipra_enter [hi] with [hp] using [subst_prime, subst_kerDiagVec]
+  exact integral_congr (.eqRefl _) (kerDiagVec_at _ _ _ _ _ _ hi).eqSymm (pPow_props _ _ hp).andE₁
 
 theorem integralRect_imDiagMat (p A r m e : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
     Γ ⊢[PRAAx] integralRect p (imDiagMat p A r m e) m m := by
-  refine integralRect_diagMat p m (imDiagVec p A r m e) hp (.allI (.impI ?_))
-  let p₁ := Syn.shift p; let A₁ := Syn.shift A; let r₁ := Syn.shift r
-  let m₁ := Syn.shift m; let e₁ := Syn.shift e
-  let Δ := lt (var 0) m₁ :: Γ.map Fm.shift
-  have hp₁ : Δ ⊢[PRAAx] prime p₁ := by
-    simpa only [Δ, p₁, Fm.shift, subst_prime, Syn.shift] using hp.shift.wk
-  have hdec : Δ ⊢[PRAAx] entry (imDiagVec p₁ A₁ r₁ m₁ e₁) (var 0) ≐
-      pPow p₁ (imExp p₁ A₁ r₁ m₁ e₁ (var 0)) :=
-    imDiagVec_at p₁ A₁ r₁ m₁ e₁ (var 0) Prf.hyp0
-  have hint := integral_congr (.eqRefl p₁) hdec.eqSymm (pPow_props p₁ _ hp₁).andE₁
-  simpa only [Δ, p₁, A₁, r₁, m₁, e₁, Syn.shift, subst_imDiagVec] using hint
+  refine integralRect_diagMat p m (imDiagVec p A r m e) hp ?_
+  ipra_enter [hi] with [hp] using [subst_prime, subst_imDiagVec]
+  exact integral_congr (.eqRefl _) (imDiagVec_at _ _ _ _ _ _ hi).eqSymm (pPow_props _ _ hp).andE₁
 
 theorem kerDiagMat_isDiagMat (p A r m e : PTm n) :
-    Γ ⊢[PRAAx] isDiagMat (kerDiagMat p A r m e) r := by
-  refine isDiagMat_intro (kerDiagMat p A r m e) r ?_
-  let p₂ := Syn.shift (Syn.shift p); let A₂ := Syn.shift (Syn.shift A)
-  let r₂ := Syn.shift (Syn.shift r); let m₂ := Syn.shift (Syn.shift m)
-  let e₂ := Syn.shift (Syn.shift e)
-  let Δ := neg (var 1 ≐ var 0) :: lt (var 0) r₂ :: lt (var 1) r₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hoff : Δ ⊢[PRAAx] cell (kerDiagMat p₂ A₂ r₂ m₂ e₂) (var 1) (var 0) ≐ scalarZero := by
-    simpa only [kerDiagMat] using diagMat_off r₂ (kerDiagVec p₂ A₂ r₂ m₂ e₂) (var 1) (var 0)
-      Prf.hyp2 Prf.hyp1 Prf.hyp0
-  simpa only [Δ, p₂, A₂, r₂, m₂, e₂, Syn.shift, subst_kerDiagMat] using rationalEq_of_eq hoff
+    Γ ⊢[PRAAx] isDiagMat (kerDiagMat p A r m e) r :=
+  isDiagMat_diagMat r (kerDiagVec p A r m e)
 
 theorem imDiagMat_isDiagMat (p A r m e : PTm n) :
-    Γ ⊢[PRAAx] isDiagMat (imDiagMat p A r m e) m := by
-  refine isDiagMat_intro (imDiagMat p A r m e) m ?_
-  let p₂ := Syn.shift (Syn.shift p); let A₂ := Syn.shift (Syn.shift A)
-  let r₂ := Syn.shift (Syn.shift r); let m₂ := Syn.shift (Syn.shift m)
-  let e₂ := Syn.shift (Syn.shift e)
-  let Δ := neg (var 1 ≐ var 0) :: lt (var 0) m₂ :: lt (var 1) m₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hoff : Δ ⊢[PRAAx] cell (imDiagMat p₂ A₂ r₂ m₂ e₂) (var 1) (var 0) ≐ scalarZero := by
-    simpa only [imDiagMat] using diagMat_off m₂ (imDiagVec p₂ A₂ r₂ m₂ e₂) (var 1) (var 0)
-      Prf.hyp2 Prf.hyp1 Prf.hyp0
-  simpa only [Δ, p₂, A₂, r₂, m₂, e₂, Syn.shift, subst_imDiagMat] using rationalEq_of_eq hoff
+    Γ ⊢[PRAAx] isDiagMat (imDiagMat p A r m e) m :=
+  isDiagMat_diagMat m (imDiagVec p A r m e)
 
 theorem kerDiagMat_det_val (p A r m e : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
     Γ ⊢[PRAAx] nonzero (determinant (kerDiagMat p A r m e) r) ⋏

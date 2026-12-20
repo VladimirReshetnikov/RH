@@ -149,7 +149,7 @@ open RationalPositiveDefiniteInverse (weight_at_positive
   metric_cauchy_schwarz)
 open RationalOrthogonalBasis (positive_of_rationalEq positive_of_le_pos positive_left_of_mul_pos
   symmetric_congr_matEq positivePivots_congr_matEq)
-open RationalPositiveDefiniteEquivalence (positive_add_nonneg positive_add_nonneg_left
+open RationalPositiveDefiniteEquivalence (symmetric_identityMat positive_add_nonneg positive_add_nonneg_left
   posSemiDef subst_posSemiDef posDef subst_posDef
   loewnerLe subst_loewnerLe posSemiDef_at posDef_at loewnerLe_at
   bilinearForm_symm quadForm_congr_matEq quadForm_metricGram quadForm_stdBasisVec
@@ -183,9 +183,6 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 @[simp] private theorem subst_two' {k l : ℕ} (σ : Fin k → PTm l) :
     Syn.subst σ (two : PTm k) = (two : PTm l) := by
   simp [two, one, PTm.subst_succ, PTm.subst_zero]
-
-private theorem symmetric_identityMat (m : PTm n) : Γ ⊢[PRAAx] symmetric (identityMat m) m :=
-  symmetric_of_matEq_transpose (transpose_identityMat m)
 
 private theorem power_congr_term {a a' k k' : PTm n}
     (ha : Γ ⊢[PRAAx] a ≐ a') (hk : Γ ⊢[PRAAx] k ≐ k') :
