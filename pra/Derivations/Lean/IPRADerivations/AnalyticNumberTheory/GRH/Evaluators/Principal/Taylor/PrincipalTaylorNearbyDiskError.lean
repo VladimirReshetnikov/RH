@@ -130,7 +130,7 @@ theorem report_error (q J k : PTm n) (e : Fin n → ℕ)
     letI : NeZero (termValue q e) := ⟨hq.ne'⟩
     ‖(reportPolynomial q J k e).eval z-LFunctionTrivChar₁ (termValue q e) z‖ ≤
       (1/2 : ℝ)^(2*termValue k e+1) := by
-  letI : NeZero (termValue q e) := ⟨hq.ne'⟩
+  let : NeZero (termValue q e) := ⟨hq.ne'⟩
   let Q := termValue q e; let J' := termValue J e; let k' := termValue k e; let K := k'+1
   let S := source q J (succ k); let B := horizon q J (succ k); let T := splitStage q J k
   let N := terms Q J' K; let r := nearbyRadius J'; let D : ℝ := (anchor J' : ℝ)+1

@@ -36,7 +36,18 @@ theorem point_norm_ge_mesh (D : ℕ) (hD : 0 < D) (u v : ℤ) (h : point D u v �
 with zero coefficients beyond its length. -/
 theorem coeff_shifted_zero (co : ℕ → ℂ) (N j : ℕ) :
     (shifted co 0 N).coeff j = if j < N then co j else 0 := by
-  simp [shifted, finsetSum_coeff, Finset.sum_ite_eq]
+  simp [shifted, Finset.sum_ite_eq]
+
+/-- The leading coefficient of a nonzero centered Taylor polynomial occurs
+in its coefficient list, including when the last entries vanish. -/
+theorem leading_shifted_zero {co : ℕ → ℂ} {N : ℕ} (h : shifted co 0 N ≠ 0) :
+    (shifted co 0 N).natDegree < N ∧
+      (shifted co 0 N).leadingCoeff = co (shifted co 0 N).natDegree := by
+  have hlt : (shifted co 0 N).natDegree < N := by
+    by_contra hn
+    apply leadingCoeff_ne_zero.mpr h
+    rw [leadingCoeff, coeff_shifted_zero, ite_eq_right hn]
+  exact ⟨hlt, by rw [leadingCoeff, coeff_shifted_zero, ite_eq_left hlt]⟩
 
 /-- A nonzero rounded polynomial has all its roots strictly within the
 explicit radius `D*M+3` in the centered variable. -/
@@ -46,19 +57,17 @@ theorem cauchyBound_rounded (co : ℕ → ℂ) (N D : ℕ) (hD : 0 < D) {M : ℝ
     ((shifted (snap D ∘ co) 0 N).cauchyBound : ℝ) ≤ D*M+3 := by
   let P := shifted (snap D ∘ co) 0 N
   have hD' : 0 < (D : ℝ) := by exact_mod_cast hD
-  have hlead : P.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hP
-  have hlt : P.natDegree < N := by
-    by_contra! hge
-    apply hlead
-    rw [leadingCoeff, coeff_shifted_zero, if_neg hge.not_gt]
+  obtain ⟨hlt, hlead⟩ := leading_shifted_zero hP
   have hlead' : 1/(D : ℝ) ≤ ‖P.leadingCoeff‖ := by
-    unfold P at hlead ⊢
-    rw [leadingCoeff, coeff_shifted_zero, if_pos hlt] at hlead ⊢
-    exact point_norm_ge_mesh D hD _ _ hlead
+    have hn := leadingCoeff_ne_zero.mpr hP
+    rw [hlead] at hn
+    unfold P
+    rw [hlead]
+    exact point_norm_ge_mesh D hD _ _ hn
   have hcoef (j : ℕ) (hj : j < P.natDegree) : ‖P.coeff j‖ ≤ M + 2 / D := by
     have hjN := hj.trans hlt
     unfold P
-    rw [coeff_shifted_zero, if_pos hjN, Function.comp_apply]
+    rw [coeff_shifted_zero, ite_eq_left hjN, Function.comp_apply]
     have h := norm_le_norm_sub_add (snap D (co j)) (co j)
     linarith [norm_snap_sub_le D hD (co j), hco j hjN]
   calc
@@ -106,17 +115,8 @@ theorem exists_rounded_taylor_split (co : ℕ → ℂ) (c : ℂ) (N D M S k : �
   have hE : 0 < E := by unfold E rootDenominator; positivity
   have hE' : 0 < (E : ℝ) := by exact_mod_cast hE
   have hEnorm : (2 : ℝ) ≤ E := by
-    have hM₂ : (1 : ℝ) ≤ ↑M + 2 := by linarith [Nat.cast_nonneg (α := ℝ) M]
-    have hU₁ : (1 : ℝ) ≤ 1 + ↑S + (↑D * ↑M + 3) := by
-      linarith [Nat.cast_nonneg (α := ℝ) S, show (0 : ℝ) ≤ (↑D * ↑M + 3) by positivity]
-    have hN₁ : (1 : ℝ) ≤ ↑N + 1 := by linarith [Nat.cast_nonneg (α := ℝ) N]
-    unfold E rootDenominator
-    push_cast
-    rw [pow_succ]
-    calc
-      (2 : ℝ) = 1*2*1*1*1 := by norm_num
-      _ ≤ 2^k*2*(↑M+2)*(↑N+1)*(1+↑S+(↑D*↑M+3))^N := by
-        gcongr <;> first | assumption | exact one_le_pow₀ hU₁ | exact one_le_pow₀ (by norm_num)
+    have htwo : 2 ∣ E := by simp [E, rootDenominator, Nat.prime_two.dvd_mul, pow_succ]
+    exact_mod_cast Nat.le_of_dvd hE htwo
   have hε : 0 ≤ (2 : ℝ)/E := by positivity
   have hε₁ : (2 : ℝ)/E ≤ 1 := (div_le_iff₀ hE').2 (by simpa using hEnorm)
   have hR : (P.cauchyBound : ℝ) ≤ ↑R := by
@@ -126,17 +126,8 @@ theorem exists_rounded_taylor_split (co : ℕ → ℂ) (c : ℂ) (N D M S k : �
     exists_shifted_indexed_split_of_root_approximation P hP c (snap E)
       (Nat.cast_nonneg (α := ℝ) S) hR hε hε₁ (fun x _ => norm_snap_sub_le E hE x)
   have hdeg : n ≤ N := hn.trans_le (shifted_degree_le _ _ _)
-  have hlt : P.natDegree < N := by
-    by_contra! hge
-    apply hP
-    apply leadingCoeff_eq_zero.mp
-    change P.leadingCoeff = 0
-    unfold P
-    rw [leadingCoeff, coeff_shifted_zero, if_neg hge.not_gt]
-  have hlead : P.leadingCoeff = snap D (co P.natDegree) := by
-    unfold P
-    rw [leadingCoeff, coeff_shifted_zero, if_pos hlt]
-    rfl
+  obtain ⟨hlt, hlead⟩ := leading_shifted_zero hP
+  change P.leadingCoeff = snap D (co P.natDegree) at hlead
   have hleadNorm : ‖P.leadingCoeff‖ ≤ (M : ℝ)+2 := by
     rw [hlead]
     have hD' : (1 : ℝ) ≤ D := by exact_mod_cast hD

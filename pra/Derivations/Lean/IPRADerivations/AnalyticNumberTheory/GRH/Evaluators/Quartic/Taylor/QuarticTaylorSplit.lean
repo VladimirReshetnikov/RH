@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.Taylor.QuarticTaylorApproximation
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Gaussian.GaussianGridRootBudget
+import IPRADerivations.Analysis.Complex.GaussianGridRootBudget
 
 /-!
 # Split Gaussian-rational approximants on the actual one-sided disks

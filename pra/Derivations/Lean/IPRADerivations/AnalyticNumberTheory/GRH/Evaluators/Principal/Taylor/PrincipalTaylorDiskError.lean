@@ -42,7 +42,7 @@ theorem leading_l1_bound (q J K : PTm n) (e : Fin n → ℕ)
     (h : naturalTerms.Holds (GaussianTaylorSplitCore.status (source q J K) (horizon q J K) ≐ one) e) :
     readRational (GaussianRationalL1.qL1 (GaussianTaylorSplitCore.lead (source q J K) (horizon q J K))) e ≤
       2*((magnitude (termValue q e) (termValue J e) : ℝ)+1) := by
-  letI : NeZero (termValue q e) := ⟨hq.ne'⟩
+  let : NeZero (termValue q e) := ⟨hq.ne'⟩
   let C := source q J K
   let B := horizon q J K
   let N := QuarticTaylorBudgets.termCountFor q J K
@@ -102,7 +102,7 @@ theorem reportPolynomial_error (q J k : PTm n) (e : Fin n → ℕ)
     letI : NeZero (termValue q e) := ⟨hq.ne'⟩
     ‖(reportPolynomial q J k e).eval z-LFunctionTrivChar₁ (termValue q e) z‖ ≤
       (1/2 : ℝ)^(termValue k e) := by
-  letI : NeZero (termValue q e) := ⟨hq.ne'⟩
+  let : NeZero (termValue q e) := ⟨hq.ne'⟩
   let C := source q J (succ k)
   let B := horizon q J (succ k)
   let t := splitStage q J k
@@ -126,7 +126,7 @@ theorem report_disk_inputs (q J k : PTm n) (e : Fin n → ℕ)
     (∀ z ∈ sphere c (63/32),
       ‖(reportPolynomial q J k e).eval z‖ ≤ 200*(termValue q e : ℝ)*(j+8)^2) ∧
       (1/8 : ℝ) ≤ ‖(reportPolynomial q J k e).eval c‖ := by
-  letI : NeZero (termValue q e) := ⟨hq.ne'⟩
+  let : NeZero (termValue q e) := ⟨hq.ne'⟩
   apply PrincipalApproximantBounds.principal_approximant_disk_inputs (termValue q e) j _ c hc hc'
   intro z hz
   have hJ : (j : ℝ) ≤ termValue J e := by exact_mod_cast hj

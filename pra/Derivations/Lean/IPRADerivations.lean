@@ -14390,7 +14390,6 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFilling
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.QuarticSplitDerivatives
 import IPRADerivations.Analysis.Complex.DerivativeEstimates
 import IPRADerivations.Analysis.Complex.FiniteCauchyApproximation
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Gaussian.GaussianGridRootBudget
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.Taylor.QuarticTaylorApproximation
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.Taylor.QuarticTaylorSplit
 import IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussianFiniteFolds
@@ -14404,6 +14403,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quadratic.QuadraticCo
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.QuarticApproximantDiskBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingDiagramGrid
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Bordering.TerminalMinorGaussianHeight
+import IPRADerivations.Analysis.Complex.GaussianGridRootBudget
 import IPRADerivations.Analysis.Complex.GaussianTaylorGrid
 import IPRADerivations.Analysis.Complex.OneSidedRemainder
 import IPRADerivations.Analysis.Complex.OneSidedSplitPolynomial

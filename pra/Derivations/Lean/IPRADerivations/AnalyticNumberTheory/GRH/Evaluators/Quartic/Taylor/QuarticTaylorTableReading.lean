@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.Taylor.QuarticTaylorCoefficientTable
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.Taylor.QuarticTaylorComputedApproximation
-import IPRADerivations.AnalyticNumberTheory.GRH.Arithmetic.Gaussian.GaussianGridRootBudget
+import IPRADerivations.Analysis.Complex.GaussianGridRootBudget
 
 /-!
 # Reading the finite quartic Taylor coefficient table
@@ -71,14 +71,14 @@ theorem bufferPolynomial_eq (N m J s : PTm n) (e : Fin n → ℕ) :
   unfold bufferPolynomial
   rw [StandardArithmetic.eval_eq e (table_length N m J s),coeff_shifted_zero]
   by_cases hj : j < termValue N e
-  · rw [if_pos hj,prefix_coefficient_inside _ _ _ _ hj]
+  · rw [ite_eq_left hj,prefix_coefficient_inside _ _ _ _ hj]
     have hindex : termValue (num (termValue N e-1-j)) e < termValue N e := by
       rw [eval_numeral]
       omega
     rw [read_entry _ _ _ _ _ e hindex,eval_numeral]
     congr 1
     omega
-  · rw [if_neg hj,prefix_coefficient_outside _ _ _ _ (Nat.le_of_not_gt hj)]
+  · rw [ite_eq_right hj,prefix_coefficient_outside _ _ _ _ (Nat.le_of_not_gt hj)]
 
 /-- The actual PR4 table output, evaluated with the existing Horner
 program on a centered input. -/
