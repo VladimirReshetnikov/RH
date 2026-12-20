@@ -1,6 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderRationalModelComposition
-import IPRADerivations.Analysis.Gamma.Names.Symmetry.GaussianGammaRealValues
-import IPRADerivations.Analysis.RationalArithmetic.Embeddings.RationalGaussianRealPart
+import IPRADerivations.Analysis.Polynomials.Evaluation.GaussianRealPolynomial
 
 /-! The original signed model is real at a rational node. Its comparison
 with a Gaussian centered transform needs only the real part of the center. -/
@@ -16,53 +15,31 @@ open CenteredGeometricPrimeMoment (Data)
 open CenteredGeometricPrimeModelGuard
   (scaledDenominator scaledNormalizer scaled_denominator_positive)
 open CenteredGeometricPrimeSource (sourcePos sourceNeg)
-open GaussianDominantPairAlgebra (radiusNumerator radiusPoint radius_represents)
+open GaussianDominantPairAlgebra (radiusPoint)
+open GaussianEulerVerticalExponentialSquare (projection_idempotent)
 open GaussianGammaRealValues (projection projection_distance)
 open GaussianRationalDistanceOrder (distance_congr distance_triangle_same)
 open GaussianRationalHorner
-  (canonical canonical_unique ofGaussian_canonical qadd qmul qmul_canonical)
+  (canonical ofGaussian_canonical qadd qmul qmul_canonical)
 open GaussianRationalMetric (distanceBounded qnegative qsub)
-open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qsub_congr)
 open PrimeRemainderCenteredTransform (transform)
 open PrimeRemainderEulerMeanRows (poleAndConstant)
 open PrimeRemainderLocalMeshOperands (meshBase meshIncrement mesh_increment_positive)
 open PrimeRemainderPhysicalLocalTail (physicalPoint)
 open PrimeRemainderRationalModelComposition
   (model_against_finite_transform scaledCenter scaledHarmonic scaledPrime)
+open PrimeRemainderRealPolynomial
+  (radius_axis projection_sub_congr_right projection_mul_axis_congr_left)
 open PrimeRemainderSignedLocalMean (meanFactor)
 open PrimeRemainderVariableFiniteTransform (transform_readback)
 open RationalGaussianEmbedding
-  (axis axis_add axis_congr axis_multiply axis_negative canonical_axis_roundtrip embed
-    embed_add embed_axis embed_canonical embed_from_representation embed_multiply embed_negative)
-open RationalGaussianRealPart (embed_congr real_add real_product)
-open RationalIntegerNormalization (normalize normalize_preserves_value)
+  (axis axis_add axis_congr axis_multiply axis_negative canonical_axis_roundtrip)
+open RationalGaussianRealPart (embed_congr)
 open SignedGammaGeometricPowerSeries (geometricNumerator nodeScale powerSeries power_series_at_ratio)
 open SignedGammaGeometricRowPayment (modelValue)
 open SignedGammaWindowSelection.Grid (scalarAt)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem radius_axis (A D : PTm n) (hD : Γ ⊢[PRAAx] le one D) :
-    Γ ⊢[PRAAx] axis (radiusPoint A D) := by
-  let z := normalize (ZT.ofNat A) D
-  have read : Γ ⊢[PRAAx] embed z ≐ radiusPoint A D :=
-    canonical_unique _ _ (radiusNumerator A) D (embed_canonical _) (ofGaussian_canonical _ _ hD) hD
-      (embed_from_representation z _ D (normalize_preserves_value _ _ hD))
-      (radius_represents A D hD)
-  exact axis_congr read (embed_axis z)
-
-private theorem projection_sub (q r : PTm n) :
-    Γ ⊢[PRAAx] projection (qsub q r) ≐ qsub (projection q) (projection r) :=
-  (embed_congr (real_add q (qnegative r))).eqTrans ((embed_add _ _).eqTrans
-    (qadd_congr (.eqRefl _) ((embed_congr (fst_pair _ _)).eqTrans (embed_negative _))))
-
-private theorem projection_mul_real (z A : PTm n)
-    (hA : Γ ⊢[PRAAx] canonical A) (realA : Γ ⊢[PRAAx] axis A) :
-    Γ ⊢[PRAAx] projection (qmul z A) ≐ qmul (projection z) A := by
-  have e : Γ ⊢[PRAAx] embed (fstT A) ≐ A := canonical_axis_roundtrip A hA realA
-  exact (embed_congr (congrFst (qmul_congr (.eqRefl _) e.eqSymm))).eqTrans
-    ((embed_congr (real_product z (fstT A))).eqTrans
-      ((embed_multiply _ _).eqTrans (qmul_congr (.eqRefl _) e)))
 
 /-- Both original signed power series at the actual rational base have
 natural numerators over the same positive denominator. -/
@@ -107,14 +84,8 @@ theorem transform_center_projection (q a g Q j F C : PTm n)
   have hm : Γ ⊢[PRAAx] le one m := mesh_increment_positive a g Q j hg hQ
   have hc : Γ ⊢[PRAAx] canonical R := ofGaussian_canonical _ _ hm
   have hr : Γ ⊢[PRAAx] axis R := radius_axis b m hm
-  have idem : Γ ⊢[PRAAx] projection (projection C) ≐ projection C :=
-    canonical_axis_roundtrip _ (embed_canonical _) (embed_axis _)
-  have center : Γ ⊢[PRAAx] projection (qmul (projection C) R) ≐ projection (qmul C R) :=
-    (projection_mul_real (projection C) R hc hr).eqTrans
-      ((qmul_congr idem (.eqRefl R)).eqTrans (projection_mul_real C R hc hr).eqSymm)
-  have changeCenter : Γ ⊢[PRAAx] projection (qsub H (qmul (projection C) R)) ≐
-      projection (qsub H (qmul C R)) :=
-    (projection_sub H _).eqTrans ((qsub_congr (.eqRefl _) center).eqTrans (projection_sub H _).eqSymm)
+  have changeCenter := projection_sub_congr_right H
+    (projection_mul_axis_congr_left hc hr (projection_idempotent C))
   exact (embed_congr (congrFst (transform_readback q a g Q j F (projection C) ha hg hQ))).eqTrans
     (changeCenter.eqTrans (embed_congr (congrFst (transform_readback q a g Q j F C ha hg hQ))).eqSymm)
 

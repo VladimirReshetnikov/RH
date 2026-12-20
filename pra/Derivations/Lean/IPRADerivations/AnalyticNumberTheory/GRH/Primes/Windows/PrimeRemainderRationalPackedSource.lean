@@ -15,14 +15,13 @@ open LeanProofs.IPRA.Analysis
 open CenteredGeometricPrimeMoment (Data common hData)
 open CenteredGeometricPrimeSource (primeBody sourcePos sourceNeg source_pos_at source_neg_at)
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
-open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (wt)
-open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (Lam)
 open LeanProofs.IPRA.Analysis.Products (fact)
+open GeometricPrimeCoefficientMass (coefficient_at)
 open PrimeRemainderGeometricHinge
   (arithmeticCoefficient hingeBody hingeMatrix lastCutoff packed_denominator_at packed_horizon_at packed_scale_at
     packedGrid packedPrimeHinge primeHinge primeRemainderHinge)
 open PrimeRemainderRationalHinge (originalHinge unweighted_row_at)
-open PrimeRemainderHarmonicBound (SmoothingData twistedResidue)
+open PrimeRemainderHarmonicBound (SmoothingData)
 open PrimeRemainderObservedEntryFold (Observation)
 open SignedGammaWindowSelection (Grid)
 open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
@@ -101,19 +100,6 @@ theorem lifted_common_at (data : Data) (y : PTm n) :
       pw (scalarAt (pw (succ data.grid.denominator) (pw data.grid.scale (num 3))) (sndT y))
         (scalarAt data.horizon (sndT y))
   simp only [lifted_last_cutoff,scalarPow,scalarSucc,scalarThree,scalar_lift_at]
-
-private theorem coefficient_at (data : SmoothingData) (x t : PTm n) :
-    let d := scalarAt data.twist x
-    let q := scalarAt data.modulus x
-    let M := scalarAt data.mesh x
-    let F := fact (scalarAt data.horizon x)
-    let H := fact (scalarAt data.cutoff x)
-    inst2 (arithmeticCoefficient data) t x = twistedResidue d q t*Lam wt t (pairT M F)*quo H t := by
-  change Syn.subst ![t,x] (arithmeticCoefficient data) = _
-  simp only [arithmeticCoefficient,twistedResidue,subst_inst2,scalarAt,
-    PTm.subst_mul,PTm.subst_monus,PTm.subst_add,subst_ap2,subst_eqb,subst_pairT,
-    Syn.subst_var,Syn.subst_subst,PTm.subst_succ,PTm.subst_zero,
-    Matrix.cons_val_zero,Matrix.cons_val_one]
 
 theorem lifted_arithmetic_at (data : SmoothingData) (i y : PTm n) :
     inst2 (arithmeticCoefficient (liftArithmetic data)) i y =

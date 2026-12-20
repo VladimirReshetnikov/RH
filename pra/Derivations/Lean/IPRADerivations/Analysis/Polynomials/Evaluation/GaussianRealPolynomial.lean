@@ -19,10 +19,11 @@ open GaussianDominantPairAlgebra (radiusNumerator radiusPoint radius_represents)
 open GaussianGammaRealValues (projection)
 open GaussianRationalHorner
   (canonical canonical_unique evaluate horner horner_zero horner_succ ofGaussian_canonical qadd qmul qzero)
-open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qzero_canonical)
+open GaussianRationalMetric (qnegative qsub)
+open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qsub_congr qzero_canonical)
 open RationalGaussianEmbedding
   (axis axis_congr axis_zero canonical_axis_roundtrip embed embed_add embed_axis embed_canonical
-    embed_from_representation embed_multiply)
+    embed_from_representation embed_multiply embed_negative)
 open RationalGaussianRealPart (embed_congr real_add real_product)
 open RationalIntegerNormalization (normalize normalize_preserves_value)
 
@@ -32,12 +33,29 @@ theorem projection_add (q r : PTm n) :
     Γ ⊢[PRAAx] projection (qadd q r) ≐ qadd (projection q) (projection r) :=
   (embed_congr (real_add q r)).eqTrans (embed_add _ _)
 
+theorem projection_sub (q r : PTm n) :
+    Γ ⊢[PRAAx] projection (qsub q r) ≐ qsub (projection q) (projection r) :=
+  (projection_add q (qnegative r)).eqTrans
+    (qadd_congr (.eqRefl _) ((embed_congr (fst_pair _ _)).eqTrans (embed_negative _)))
+
+theorem projection_sub_congr_right (q : PTm n) {r s : PTm n}
+    (h : Γ ⊢[PRAAx] projection r ≐ projection s) :
+    Γ ⊢[PRAAx] projection (qsub q r) ≐ projection (qsub q s) :=
+  (projection_sub q r).eqTrans ((qsub_congr (.eqRefl _) h).eqTrans (projection_sub q s).eqSymm)
+
 theorem projection_mul_axis (q z : PTm n) (hc : Γ ⊢[PRAAx] canonical z) (ha : Γ ⊢[PRAAx] axis z) :
     Γ ⊢[PRAAx] projection (qmul q z) ≐ qmul (projection q) z := by
   have hz := canonical_axis_roundtrip z hc ha
   exact (embed_congr (congrFst (qmul_congr (.eqRefl _) hz.eqSymm))).eqTrans
     ((embed_congr (real_product q (fstT z))).eqTrans
       ((embed_multiply _ _).eqTrans (qmul_congr (.eqRefl _) hz)))
+
+theorem projection_mul_axis_congr_left {q r z : PTm n}
+    (hc : Γ ⊢[PRAAx] canonical z) (ha : Γ ⊢[PRAAx] axis z)
+    (h : Γ ⊢[PRAAx] projection q ≐ projection r) :
+    Γ ⊢[PRAAx] projection (qmul q z) ≐ projection (qmul r z) :=
+  (projection_mul_axis q z hc ha).eqTrans
+    ((qmul_congr h (.eqRefl z)).eqTrans (projection_mul_axis r z hc ha).eqSymm)
 
 theorem radius_axis (A D : PTm n) (hD : Γ ⊢[PRAAx] le one D) :
     Γ ⊢[PRAAx] axis (radiusPoint A D) := by

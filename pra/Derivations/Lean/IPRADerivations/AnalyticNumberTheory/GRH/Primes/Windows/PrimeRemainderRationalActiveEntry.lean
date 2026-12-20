@@ -29,6 +29,7 @@ open GaussianRationalRoundedPower (distance_mul_left_one)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianReciprocalHorner (qmul_associative)
 open PrimeRemainderDirectTwistedColumn (signedColumn twistCost)
+open GeometricPrimeCoefficientMass (coefficient_at)
 open PrimeRemainderGeometricHinge (arithmeticCoefficient crossing packedGrid)
 open PrimeRemainderHarmonicBound (SmoothingData twistedResidue)
 open PrimeRemainderLegendreSampleReadback (twistPhaseClock)
@@ -47,19 +48,6 @@ open SignedGammaWindowSelection (Grid)
 open SignedGammaWindowSelection.Grid (scalarAt)
 
 variable {n m : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem coefficient_at (data : SmoothingData) (x t : PTm n) :
-    let d := scalarAt data.twist x
-    let q := scalarAt data.modulus x
-    let M := scalarAt data.mesh x
-    let F := fact (scalarAt data.horizon x)
-    let H := fact (scalarAt data.cutoff x)
-    inst2 (arithmeticCoefficient data) t x = twistedResidue d q t*Lam wt t (pairT M F)*quo H t := by
-  change Syn.subst ![t,x] (arithmeticCoefficient data) = _
-  simp only [arithmeticCoefficient,twistedResidue,subst_inst2,scalarAt,
-    PTm.subst_mul,PTm.subst_monus,PTm.subst_add,subst_ap2,subst_eqb,subst_pairT,
-    Syn.subst_var,Syn.subst_subst,PTm.subst_succ,PTm.subst_zero,
-    Matrix.cons_val_zero,Matrix.cons_val_one]
 
 private theorem unit_radius (U V : PTm n) (hV : Γ ⊢[PRAAx] le one V) (huv : Γ ⊢[PRAAx] le U V) :
     Γ ⊢[PRAAx] bounded (radiusPoint U V) one one := bounded_radius_mono _ _ _ _ _ hV (le_refl one)

@@ -13,15 +13,15 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (psi_le wt)
 open LeanProofs.IPRA.AnalyticNumberTheory.LcmUpto (LamB inst2_LamB)
-open LeanProofs.IPRA.AnalyticNumberTheory.WeightedMangoldt (Lam)
 open GammaEulerMesh (factorial_positive)
 open GaussianCoefficientNameBounds (bounded_radius_mono unit unit_positive)
 open GaussianDominantPairAlgebra (radiusPoint radius_bounded)
 open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (bounded)
 open GaussianRationalReciprocal (bounded_product_one)
+open GeometricPrimeCoefficientMass (coefficient_at)
 open PrimeRemainderGeometricHinge (arithmeticCoefficient)
-open PrimeRemainderHarmonicBound (SmoothingData twistedResidue twisted_residue_le_two)
+open PrimeRemainderHarmonicBound (SmoothingData twisted_residue_le_two)
 open PrimeRemainderRationalFold (terminalCost)
 open PrimeRemainderVariableFiniteEuler (entryWeight)
 open RetainedPrimePowerConvolution (log_weight_bound)
@@ -29,19 +29,6 @@ open SignedGammaWindowSelection (Grid)
 open SignedGammaWindowSelection.Grid (scalarAt)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem coefficient_at (data : SmoothingData) (x t : PTm n) :
-    let d := scalarAt data.twist x
-    let q := scalarAt data.modulus x
-    let M := scalarAt data.mesh x
-    let F := fact (scalarAt data.horizon x)
-    let H := fact (scalarAt data.cutoff x)
-    inst2 (arithmeticCoefficient data) t x = twistedResidue d q t*Lam wt t (pairT M F)*quo H t := by
-  change Syn.subst ![t,x] (arithmeticCoefficient data) = _
-  simp only [arithmeticCoefficient,twistedResidue,subst_inst2,scalarAt,
-    PTm.subst_mul,PTm.subst_monus,PTm.subst_add,subst_ap2,subst_eqb,subst_pairT,
-    Syn.subst_var,Syn.subst_subst,PTm.subst_succ,PTm.subst_zero,
-    Matrix.cons_val_zero,Matrix.cons_val_one]
 
 /-- Bound the two original signed terminal columns together, and the
 exact original normalized coefficient, in terms of one integer cap. -/

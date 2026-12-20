@@ -1,4 +1,4 @@
-import IPRADerivations.Analysis.Gamma.Names.Symmetry.GaussianGammaRealValues
+import IPRADerivations.Analysis.Polynomials.Evaluation.GaussianRealPolynomial
 import IPRADerivations.Analysis.FiniteOperations.PeriodicGrids.Observations.GaussianSignedObservationReadback
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderZerothCenteredEuler
 
@@ -15,17 +15,19 @@ open LeanProofs.IPRA.Analysis.Products (fact)
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
 open CenteredGeometricPrimeMoment (Data positiveMoment negativeMoment)
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_represents)
+open GaussianDominantPairAlgebra (radiusPoint)
+open GaussianEulerVerticalExponentialSquare (projection_idempotent)
 open GaussianGammaRealValues (projection projection_distance projection_represents)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalHorner
   (canonical canonical_unique ofGaussian_canonical ofGaussian_represents positive_product qadd qmul qmul_canonical)
 open GaussianRationalL1 (rawDen rawGaussian raw_den_positive raw_represents)
 open GaussianRationalMetric (distanceBounded qnegative qsub)
-open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qsub_congr)
 open GaussianSignedObservationReadback (realProjection)
 open PrimeRemainderCenteredTransform (rateAt)
 open PrimeRemainderEulerPoleCharge (chargedMoment)
+open PrimeRemainderRealPolynomial
+  (radius_axis projection_sub_congr_right projection_mul_axis_congr_left)
 open PrimeRemainderZerothCenteredEuler (finiteTransform finite_transform_against_charged)
 open PrimeRemainderZerothCenteredReadback
   (centerSample centeredDenominator normalizedCentered slopeSample terminalData)
@@ -33,10 +35,8 @@ open PrimeRemainderZerothChargeBounds (constantMass linearMass)
 open PrimeRemainderZerothPoleComparison (radius_reciprocal)
 open PrimeRemainderZerothPrimeMass (hinge_denominator_positive normalizedPrimeMass)
 open RationalGaussianEmbedding
-  (axis axis_add axis_congr axis_multiply axis_negative canonical_axis_roundtrip embed embed_add embed_axis
-    embed_canonical embed_from_representation embed_multiply embed_negative native)
-open RationalGaussianRealPart (embed_congr real_add real_product)
-open RationalIntegerNormalization (normalize normalize_preserves_value)
+  (axis axis_add axis_congr axis_multiply axis_negative canonical_axis_roundtrip
+    embed_canonical native)
 open SignedGammaWindowSelection.Grid (scalarAt)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -50,28 +50,6 @@ theorem projection_readback (z : PTm n) :
   have hD : Γ ⊢[PRAAx] le one D := raw_den_positive z
   exact canonical_unique _ _ R D (embed_canonical _) (ofGaussian_canonical _ _ hD) hD
     (projection_represents z (rawGaussian z) D (raw_represents z)) (ofGaussian_represents R D hD)
-
-private theorem radius_axis (A D : PTm n) (hD : Γ ⊢[PRAAx] le one D) :
-    Γ ⊢[PRAAx] axis (radiusPoint A D) := by
-  let z := normalize (ZT.ofNat A) D
-  have read : Γ ⊢[PRAAx] embed z ≐ radiusPoint A D :=
-    canonical_unique _ _ (radiusNumerator A) D (embed_canonical _) (ofGaussian_canonical _ _ hD) hD
-      (embed_from_representation z _ D (normalize_preserves_value _ _ hD))
-      (radius_represents A D hD)
-  exact axis_congr read (embed_axis z)
-
-private theorem projection_sub (q r : PTm n) :
-    Γ ⊢[PRAAx] projection (qsub q r) ≐ qsub (projection q) (projection r) :=
-  (embed_congr (real_add q (qnegative r))).eqTrans ((embed_add _ _).eqTrans
-    (qadd_congr (.eqRefl _) ((embed_congr (fst_pair _ _)).eqTrans (embed_negative _))))
-
-private theorem projection_mul_real (z A : PTm n)
-    (hA : Γ ⊢[PRAAx] canonical A) (realA : Γ ⊢[PRAAx] axis A) :
-    Γ ⊢[PRAAx] projection (qmul z A) ≐ qmul (projection z) A := by
-  have e : Γ ⊢[PRAAx] embed (fstT A) ≐ A := canonical_axis_roundtrip A hA realA
-  exact (embed_congr (congrFst (qmul_congr (.eqRefl _) e.eqSymm))).eqTrans
-    ((embed_congr (real_product z (fstT A))).eqTrans
-      ((embed_multiply _ _).eqTrans (qmul_congr (.eqRefl _) e)))
 
 private theorem qsub_axis (q r : PTm n) (hq : Γ ⊢[PRAAx] axis q) (hr : Γ ⊢[PRAAx] axis r) :
     Γ ⊢[PRAAx] axis (qsub q r) := axis_add q (qnegative r) hq (axis_negative r hr)
@@ -114,13 +92,8 @@ theorem project_center_replacement (q a E C : PTm n) (ha : Γ ⊢[PRAAx] le one 
   have ax : Γ ⊢[PRAAx] axis A :=
     axis_congr (radius_reciprocal one b (le_refl _) (pw_one_le ha (num 3))).eqSymm (radius_axis b one (le_refl _))
   have can : Γ ⊢[PRAAx] canonical A := GaussianRationalReciprocal.reciprocal_canonical _
-  have idempotent : Γ ⊢[PRAAx] projection (projection C) ≐ projection C :=
-    canonical_axis_roundtrip _ (embed_canonical _) (embed_axis _)
-  have e : Γ ⊢[PRAAx] projection (qsub N (projection C)) ≐ projection (qsub N C) :=
-    (projection_sub N (projection C)).eqTrans
-      ((qsub_congr (.eqRefl _) idempotent).eqTrans (projection_sub N C).eqSymm)
-  exact (projection_mul_real _ A can ax).eqTrans
-    ((qmul_congr e (.eqRefl A)).eqTrans (projection_mul_real _ A can ax).eqSymm)
+  exact projection_mul_axis_congr_left can ax
+    (projection_sub_congr_right N (projection_idempotent C))
 
 /-- A quantitative limit of the literal signed finite zeroth transform.
 The returned value is the real projection of the actual Euler sample. -/

@@ -17,6 +17,7 @@ open LeanProofs.IPRA.Signum (sg)
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_one sel_zero)
 open SignedGammaWindowSelection (Grid)
 open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
+open GeometricPrimeCoefficientMass (coefficient_at)
 open PrimeRemainderGeometricHinge (crossing packedPrimeHinge packedGrid arithmeticCoefficient)
 open PrimeRemainderEntryCoefficient (normalizedWeight normalizedSample normalized_coefficient_error
   subst_normalizedWeight subst_normalizedSample)
@@ -645,17 +646,6 @@ private theorem decay_error_read (data : Observation) (i x : PTm n) :
       with [snd_pair i x,fst_pair i x] using [subst_roundedLogWeight]
   exact read.eqTrans (congrMul (congrMul hs (fst_pair i x)) hw)
 
-private theorem lam_weight_at (data : SmoothingData) (i x : PTm n) :
-    inst2 (arithmeticCoefficient data) i x =
-      twistedResidue (scalarAt data.twist x) (scalarAt data.modulus x) i*
-        Lam wt i (pairT (scalarAt data.mesh x) (fact (scalarAt data.horizon x)))*
-        quo (fact (scalarAt data.cutoff x)) i := by
-  change Syn.subst ![i,x] (arithmeticCoefficient data) = _
-  simp only [arithmeticCoefficient,twistedResidue,subst_inst2,scalarAt,
-    PTm.subst_mul,PTm.subst_monus,PTm.subst_add,subst_ap2,subst_eqb,subst_pairT,
-    Syn.subst_var,Syn.subst_subst,PTm.subst_succ,PTm.subst_zero,
-    Matrix.cons_val_zero,Matrix.cons_val_one]
-
 private theorem unscaled_error_at (data : Observation) (smoothing : SmoothingData) (i x : PTm n) :
     inst2 (unscaledDecayErrorBody data smoothing) i x =
       twistedResidue (scalarAt smoothing.twist x) (scalarAt smoothing.modulus x) i*
@@ -679,7 +669,7 @@ private theorem decay_numerator_row (data : Observation) (smoothing : SmoothingD
   have eq : inst2 (weightedErrorBody (arithmeticCoefficient smoothing) (decayErrorBody data)) i x =
       inst2 (arithmeticCoefficient smoothing) i x*inst2 (decayErrorBody data) i x := by
     simp only [weightedErrorBody,inst2,PTm.subst_mul]
-  rw [eq,lam_weight_at,unscaled_error_at]
+  rw [eq,coefficient_at,unscaled_error_at]
   refine (congrMul (.eqRefl _) (decay_error_read data i x)).eqTrans ?_
   refine .orE (lt_or_eq_of_le (zero_le i)) ?_ ?_
   · let Δ := lt zero i::Γ
