@@ -1,3 +1,4 @@
+import IPRADerivations.Core.InductTactics
 import IPRADerivations.Foundations.SignedFloor
 
 /-! # Division of a scaled integer after subtracting a fixed charge
@@ -62,6 +63,25 @@ theorem scaled_maximum (K k d : PTm n) (v : ZT n) (hd : Γ ⊢[PRAAx] le one d) 
   refine ⟨by ipra_zle zsl low, fun a ha => le_zfloor _ _ _ hd ?_⟩
   ipra_zle zsl ha
 
+/-- If a nonnegative multiple of the signed quotient exceeds a natural charge,
+the dividend covers at least one denominator. -/
+theorem floor_threshold (a : ZT n) (D R C : PTm n) (hd : Γ ⊢[PRAAx] le one D)
+    (positive : Γ ⊢[PRAAx] neg (zle (ZT.ofNat R*zfloor a D-ZT.ofNat C) (ZT.ofNat zero))) :
+    Γ ⊢[PRAAx] le (D+a.neg) a.pos := by
+  let z := zfloor a D
+  ipra_cases (lt_or_le z.neg z.pos) as [pos,other] with [positive,hd]
+  · have hz : lt z.neg z.pos :: Γ ⊢[PRAAx] zle (ZT.ofNat one) z := by
+      change _ ⊢[PRAAx] le (one+z.neg) (z.pos+zero)
+      ipra_le! with [pos] using [lt]
+    have h : lt z.neg z.pos :: Γ ⊢[PRAAx] zle (ZT.ofNat D) a := by
+      ipra_zle 𝔞 D*zsl hz + zsl (zfloor_bounds a D hd).andE₁
+    exact le_congr (.eqRefl _) (add_zero _) h
+  · have hz : le z.pos z.neg :: Γ ⊢[PRAAx] zle z (ZT.ofNat zero) :=
+      le_congr (add_zero _).eqSymm (zero_add _).eqSymm other
+    apply Prf.botE _ (positive.impE ?_)
+    ipra_zle 𝔞 R*zsl hz + 𝔞 C
+
+#print axioms floor_threshold
 #print axioms scaled_maximum
 #print axioms scaled_offset
 #print axioms scaled_reserve
