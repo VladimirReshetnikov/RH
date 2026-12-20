@@ -384,6 +384,7 @@ import IPRADerivations.Algebra.HenselStep
 import IPRADerivations.Algebra.PolynomialTranslation
 import IPRADerivations.Algebra.DescentPigeonhole
 import IPRADerivations.Algebra.FiniteAlgebra.BasisEmbedding
+import IPRADerivations.Algebra.FiniteAlgebra.ResidueContributions
 import IPRADerivations.Algebra.FiniteAlgebra.ResidueProducts
 import IPRADerivations.Algebra.FiniteAlgebra.Packed.PackedMinor
 import IPRADerivations.Algebra.FiniteAlgebra.Packed.PackedProducts
@@ -1013,6 +1014,7 @@ import IPRADerivations.Algebra.FiniteAlgebra.CyclicAction
 import IPRADerivations.Algebra.FiniteSeries.RationalPhaseOrbit
 import IPRADerivations.Algebra.FiniteSeries.RationalTraceTranslation
 import IPRADerivations.Algebra.FiniteSeries.RationalCyclotomicTrace
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.RationalKernelCovariance
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.RationalKernelModels
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.RationalKernelSupport
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.RationalUnitPermutation

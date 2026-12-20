@@ -14,6 +14,10 @@ vector beyond the retained coordinates has the zero code.
 [FullResidueKernel](FullResidueKernel.lean) gives the exact coordinate
 quotient of two vectors that agree after full-width reduction.
 
+[ResidueContributions](ResidueContributions.lean) finds a term naming a
+nonzero summand whenever a coordinate of the weighted sum is nonzero
+at a point of a PRA model.
+
 ## Packed determinants and symmetric powers
 
 - [Packed minors](Packed/PackedMinor.lean) read columns of a matrix augmented by a scalar identity block. Compute the [selected determinant](Packed/SelectedDeterminant.lean), [search for a quotient](Packed/QuotientSearch.lean) and [recover a unit](Packed/ResidueUnitSearch.lean) from the multiplication tensor.
