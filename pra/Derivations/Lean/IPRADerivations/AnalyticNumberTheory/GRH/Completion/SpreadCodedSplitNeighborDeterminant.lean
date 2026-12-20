@@ -1,3 +1,5 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianMatrixTransport
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianProductCancellation
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadCodedTowerHenselSeed
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RowGramChange
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.SpecialMatrices.GaussianScalarTriangularDeterminant
@@ -22,18 +24,16 @@ open GaussianPositiveRealArithmetic (positive positive_congr)
 open GaussianPolynomialDeterminantTerms (cell)
 open GaussianRationalConjugation (point point_congr point_one)
 open GaussianRationalFiniteProduct (qprod offset_at product_congr_bounded product_index_congr product_split)
-open GaussianRationalFiniteRoots (canonical_zero_of_represented_norm_zero)
 open GaussianRationalHorner (qzero qmul canonical qmul_canonical ofGaussian)
-open GaussianRationalL1 (rawDen rawGaussian raw_den_positive raw_represents)
 open GaussianRationalNaturalScale (naturalPoint)
-open GaussianRationalPowerAlgebra (qmul_commutative commute_nested)
+open GaussianRationalPowerAlgebra (commute_nested)
 open GaussianRationalProductAlgebra (oneTerms product_one_of_terms multiplyBody product_multiply)
-open GaussianRationalReciprocal (normNumerator reciprocal reciprocal_identity)
+open GaussianRationalReciprocal (normNumerator)
 open GaussianRationalRightMapRank (rightMap)
 open GaussianRationalRowElimination (shape)
 open GaussianRationalRankNullityCriterion (rank)
 open GaussianRationalSyntheticDivision (qone qone_canonical qzero_canonical qmul_congr)
-open GaussianReciprocalHorner (qmul_associative qmul_one_right)
+open GaussianReciprocalHorner (qmul_one_right)
 open GaussianScalarDeterminant (scalarDet scalar_det_canonical scalar_det_congr)
 open GaussianScalarDeterminantFullRank (scalar_det_nonzero_of_rank)
 open GaussianScalarDeterminantMultiplication (scalar_det_multiply)
@@ -48,8 +48,7 @@ open SpreadCodedLatticeGeometry
   (diagSplit diagSplit_at subst_diagSplit splitDiagEntry_eq splitDiagEntry_ne
    splitDiagVal_lt splitDiagVal_mid splitDiagVal_tail splitNeighborForm coded_split_neighbor)
 open SpreadCodedMatrixAlgebra
-  (matScale matSub matId matScale_congr matScale_mul matScale_one matId_canonical canonicalCells same_refl
-   adjoint_id rightMap_id_left rightMap_id_right rightMap_scale_right)
+  (matScale matSub matId canonicalCells same_refl adjoint_id rightMap_id_left rightMap_id_right)
 open SpreadCodedPAdicIntegrality (matIntegral matDivisible)
 open SpreadCodedTowerHenselSeed
   (rightMap_same_matrixProduct qmul_naturalPoint_ofGaussian_oneCode self_adjoint_congr_dim
@@ -69,42 +68,10 @@ section ScalarDeterminantHelpers
 theorem normNumerator_pos_of_ne_zero (q : PTm n)
     (hq : Γ ⊢[PRAAx] canonical q)
     (hne : Γ ⊢[PRAAx] neg (q ≐ qzero)) :
-    Γ ⊢[PRAAx] le one (normNumerator q) := by
-  let k := normNumerator q
-  refine .orE (zero_or_succ k) ?_ ?_
-  · exact .botE _ (.impE hne.wk
-      (canonical_zero_of_represented_norm_zero q (rawGaussian q) (rawDen q)
-        hq.wk (raw_den_positive q) (raw_represents q) Prf.hyp0))
-  · exact le_of_eq_add (d := pred k) (Prf.hyp0.eqTrans (by ipra_ring))
+    Γ ⊢[PRAAx] le one (normNumerator q) :=
+  GaussianRationalFiniteRoots.norm_positive_of_nonzero q hq hne
 
-theorem qmul_cancel_left (a x y : PTm n)
-    (ha : Γ ⊢[PRAAx] canonical a)
-    (hx : Γ ⊢[PRAAx] canonical x)
-    (hy : Γ ⊢[PRAAx] canonical y)
-    (hne : Γ ⊢[PRAAx] neg (a ≐ qzero))
-    (heq : Γ ⊢[PRAAx] qmul a x ≐ qmul a y) :
-    Γ ⊢[PRAAx] x ≐ y := by
-  have hN := normNumerator_pos_of_ne_zero a ha hne
-  have hinv : Γ ⊢[PRAAx] qmul (reciprocal a) a ≐ GaussianRationalReciprocal.qone :=
-    (qmul_commutative (reciprocal a) a).eqTrans (reciprocal_identity a hN)
-  have hx_back : Γ ⊢[PRAAx] qmul (reciprocal a) (qmul a x) ≐ x :=
-    (qmul_associative (reciprocal a) a x).eqSymm.eqTrans
-      ((qmul_congr hinv (.eqRefl x)).eqTrans
-        ((qmul_commutative _ x).eqTrans (qmul_one_right x hx)))
-  have hy_back : Γ ⊢[PRAAx] qmul (reciprocal a) (qmul a y) ≐ y :=
-    (qmul_associative (reciprocal a) a y).eqSymm.eqTrans
-      ((qmul_congr hinv (.eqRefl y)).eqTrans
-        ((qmul_commutative _ y).eqTrans (qmul_one_right y hy)))
-  exact hx_back.eqSymm.eqTrans ((qmul_congr (.eqRefl (reciprocal a)) heq).eqTrans hy_back)
-
-theorem qmul_eq_one_of_mul_self (a x : PTm n)
-    (ha : Γ ⊢[PRAAx] canonical a)
-    (hx : Γ ⊢[PRAAx] canonical x)
-    (hne : Γ ⊢[PRAAx] neg (a ≐ qzero))
-    (hself : Γ ⊢[PRAAx] qmul a x ≐ a) :
-    Γ ⊢[PRAAx] x ≐ qone :=
-  qmul_cancel_left a x qone ha hx qone_canonical hne
-    (hself.eqTrans (qmul_one_right a ha).eqSymm)
+export GaussianProductCancellation (qmul_cancel_left qmul_eq_one_of_mul_self)
 
 theorem scalarDet_canonical (A m : PTm n) :
     Γ ⊢[PRAAx] canonical (scalarDet A m) :=
@@ -169,19 +136,9 @@ theorem coded_isometry_symm_of_scaled_inv (T T1 X Y d N : PTm n)
     (h1 : Γ ⊢[PRAAx] same (pull T X N) T1 N N)
     (hinv : Γ ⊢[PRAAx] same (GaussianRationalRightMapRank.rightMap X Y N N N)
       (matScale (naturalPoint d) (matId N) N N) N N) :
-    Γ ⊢[PRAAx] same (pull T1 (matScale (ofGaussian ComplexLogarithmRemainder.oneCode d) Y N N) N) T N N := by
-  let invD := ofGaussian ComplexLogarithmRemainder.oneCode d
-  have hXY : Γ ⊢[PRAAx] same
-      (GaussianRationalRightMapRank.rightMap X (matScale invD Y N N) N N N) (matId N) N N := by
-    have p1 := rightMap_scale_right (Γ := Γ) invD X Y N N N
-    have p2 := matScale_congr (.eqRefl invD) hinv
-    have p3 := matScale_mul (Γ := Γ) invD (naturalPoint d) (matId N) N N
-    have hMul : Γ ⊢[PRAAx] qmul invD (naturalPoint d) ≐ qone :=
-      (qmul_commutative invD (naturalPoint d)).eqTrans (qmul_naturalPoint_ofGaussian_oneCode hd)
-    have p4 := matScale_congr hMul (same_refl (matId N) N N)
-    have p5 := matScale_one (Γ := Γ) (matId N) N N (matId_canonical N)
-    exact chain p1 (chain p2 (chain p3 (chain p4 p5)))
-  exact coded_isometry_symm T T1 X (matScale invD Y N N) N hT h1 hXY
+    Γ ⊢[PRAAx] same (pull T1 (matScale (ofGaussian ComplexLogarithmRemainder.oneCode d) Y N N) N) T N N :=
+  coded_isometry_symm T T1 X (GaussianMatrixTransport.divideMap Y d N) N hT h1
+    (GaussianMatrixTransport.divide_right_inverse hd hinv)
 
 theorem coded_isometry_det (T T1 X N : PTm n)
     (h : Γ ⊢[PRAAx] same (pull T X N) T1 N N) :

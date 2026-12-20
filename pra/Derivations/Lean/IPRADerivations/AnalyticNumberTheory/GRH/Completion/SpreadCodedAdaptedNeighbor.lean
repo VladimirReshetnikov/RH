@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianMatrixTransport
 import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.GaussianIntegerDescent
 import IPRADerivations.AnalyticNumberTheory.HarmonicSums.PrimeReciprocals.FactorVector
 import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalMultiples
@@ -171,24 +172,10 @@ theorem right_scaled_inv_of_left_scaled_inv {U V c N : PTm n}
     (hVU : Γ ⊢[PRAAx] same (rightMap V U N N N) (matScale (naturalPoint c) (matId N) N N) N N) :
     Γ ⊢[PRAAx] same (rightMap U V N N N) (matScale (naturalPoint c) (matId N) N N) N N := by
   let invC := ofGaussian oneCode c
-  let L := matScale invC V N N
-  have hMulInv : Γ ⊢[PRAAx] qmul invC (naturalPoint c) ≐ qone :=
-    (qmul_commutative invC (naturalPoint c)).eqTrans (qmul_naturalPoint_ofGaussian_oneCode hc)
-  have hMulCInv : Γ ⊢[PRAAx] qmul (naturalPoint c) invC ≐ qone :=
-    qmul_naturalPoint_ofGaussian_oneCode hc
-  have hLeft : Γ ⊢[PRAAx] same (rightMap L U N N N) (matId N) N N :=
-    chain (rightMap_scale_left invC V U N N N)
-      (chain (matScale_congr (.eqRefl invC) hVU)
-        (chain (matScale_mul invC (naturalPoint c) (matId N) N N)
-          (chain (matScale_congr hMulInv (same_refl (matId N) N N))
-            (matScale_one (matId N) N N (matId_canonical N)))))
+  have hLeft := GaussianMatrixTransport.divide_left_inverse hc hVU
   have hRight := left_inverse_is_right_inverse hU (matScale_canonical invC V N N) hLeft
-  have hBack : Γ ⊢[PRAAx]
-      same (matScale (naturalPoint c) (rightMap U L N N N) N N) (rightMap U V N N N) N N :=
-    chain (matScale_congr (.eqRefl (naturalPoint c)) (rightMap_scale_right invC U V N N N))
-      (chain (matScale_mul (naturalPoint c) invC (rightMap U V N N N) N N)
-        (chain (matScale_congr hMulCInv (same_refl (rightMap U V N N N) N N))
-          (matScale_one (rightMap U V N N N) N N (rightMap_canonical U V N N N))))
+  have hBack := chain (matScale_congr (.eqRefl (naturalPoint c)) (rightMap_scale_right invC U V N N N))
+    (GaussianMatrixTransport.clear_divide hc (rightMap_canonical U V N N N))
   exact chain (flip hBack) (matScale_congr (.eqRefl (naturalPoint c)) hRight)
 
 theorem adaptedSplitBasis_inv_mul {U V p c k N : PTm n}

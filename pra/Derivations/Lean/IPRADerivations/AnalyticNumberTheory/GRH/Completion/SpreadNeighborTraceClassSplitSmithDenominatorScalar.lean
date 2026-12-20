@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianProductCancellation
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassSplitSmithDenominatorReal
 
 /-! Read the forced divisor of any clearing scalar from the first
@@ -12,20 +13,15 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith.Deno
 open_ipra exports
 open LeanProofs.IPRA.Analysis
 open GaussianMatrixTransport (clearMap)
-open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalRightMapRank (subst_rightMap)
-open GaussianRationalHorner (qmul canonical ofGaussian subst_qmul subst_qadd)
-open GaussianRationalMetric (subst_qsub)
+open GaussianRationalHorner (qmul ofGaussian subst_qmul)
 open GaussianRationalSyntheticDivision (qone qmul_congr)
 open GaussianRationalNaturalScale (naturalPoint subst_naturalPoint)
 open ComplexLogarithmRemainder (oneCode)
 open SpreadCodedKroneckerDeterminant
-open SpreadMatrixTrace (subst_same)
 open SpreadCodedMatrixAlgebra
 open SpreadNeighborSplitChart
-open SpreadCodedLatticeGeometry (diagSplit subst_diagSplit splitDiagVal_lt subst_splitDiagVal)
-open SpreadCodedTowerHenselSeed (qmul_naturalPoint_ofGaussian_oneCode)
+open SpreadCodedLatticeGeometry (diagSplit subst_diagSplit splitDiagVal_lt)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 variable {A B D N X Y U V L R K H J i j a b c p k q l u x y w : PTm n}
@@ -33,24 +29,15 @@ variable {A B D N X Y U V L R K H J i j a b c p k q l u x y w : PTm n}
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_self')
 open SpreadNeighborCoefficientCount (natural_signed)
 open SpreadNeighborDeterminantDivisor (scalar_divisor)
-open GaussianRationalPowerAlgebra (qmul_commutative)
-open GaussianReciprocalHorner (qmul_associative qmul_one_right)
 open SpreadCodedLatticeGeometry (diagSplit_at splitDiagEntry_eq)
 
-theorem natural_canonical (c : PTm n) : Γ ⊢[PRAAx] canonical (naturalPoint c) :=
-  GaussianRationalHorner.canonical_congr
-    (eq_signed_of_isIntCell (isIntCell_natural c))
-    (SourceCoefficientReductionSignedScalar.signed_canonical _ _)
+export GaussianProductCancellation (natural_canonical)
 
 theorem scalar_dvd (hp : Γ ⊢[PRAAx] le one p)
     (h : Γ ⊢[PRAAx] isIntCell (qmul (naturalPoint c) (ofGaussian oneCode p))) :
     Γ ⊢[PRAAx] dvd p c := by
   have r := Common.pos_of_one_le hp
-  have t := (qmul_commutative (Γ := Γ) (ofGaussian oneCode p) (naturalPoint p)).eqTrans
-    (qmul_naturalPoint_ofGaussian_oneCode hp)
-  have e := (qmul_commutative (Γ := Γ) (naturalPoint p) (qmul (naturalPoint c) (ofGaussian oneCode p))).eqTrans
-    ((qmul_associative _ _ _).eqTrans ((qmul_congr (.eqRefl _) t).eqTrans
-      (qmul_one_right _ (natural_canonical c))))
+  have e := GaussianProductCancellation.clear_unit_fraction hp (natural_canonical c)
   have g := ((qmul_congr (natural_signed p) (eq_signed_of_isIntCell h)).eqSymm.eqTrans e).eqTrans (natural_signed c)
   exact scalar_divisor r g (dvd_congr (monus_zero _).eqSymm (dvd_self' r))
     (dvd_congr (zero_monus _).eqSymm (dvd_congr_left r.eqSymm (dvd_zero _)))

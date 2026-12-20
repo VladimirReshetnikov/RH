@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianProductCancellation
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassSplitSmithBinarySquare
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassSplitSmithBinaryComplete
 
@@ -11,67 +12,26 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith.Bina
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
-open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalRightMapRank (rightMap subst_rightMap)
-open GaussianRationalHorner (qmul qadd qzero canonical ofGaussian subst_qmul subst_qadd)
-open GaussianRationalMetric (qsub subst_qsub)
-open GaussianRationalSyntheticDivision (qone qmul_congr qadd_congr qsub_congr)
-open GaussianRationalNaturalScale (naturalPoint natural_point_mul natural_point_add natural_point_one subst_naturalPoint)
-open ComplexLogarithmRemainder (oneCode)
-open SpreadCodedKroneckerDeterminant
-open SpreadMatrixTrace (same row read chain flip pre post assoc subst_same)
-open SpreadCodedMatrixAlgebra
-open SpreadCodedAdaptedNeighbor (integerCells_rightMap)
-open SpreadNeighborSplitChart
-open SpreadNeighborSplitWeak (width)
-open SpreadCodedLatticeGeometry (diagSplit subst_diagSplit splitDiagVal splitDiagVal_lt splitDiagVal_mid
-  splitDiagVal_tail subst_splitDiagVal rightMap_diagSplit_right_at)
-open SpreadCodedTowerHenselSeed (qmul_naturalPoint_ofGaussian_oneCode)
-
-variable {n : ℕ} {Γ : List (Fm PTm n)}
-variable {A B D N X Y U V L R K H J i j a b c p k q l u x y w : PTm n}
-variable {C P F G W E Z M t m d r : PTm n}
-open GaussianRationalNaturalScale (natural_point_zero)
-open GaussianRationalHorner (subst_qzero)
-open GaussianRationalSyntheticDivision (subst_qone qone_canonical)
-open GaussianRationalPowerAlgebra (qmul_commutative)
-open GaussianReciprocalHorner (qmul_one_right)
-open GaussianRationalLagrangeCardinals (delta_equal delta_unequal)
-open GaussianRationalFiberVandermonde (delta subst_delta)
-open Denominator (prime_pos first_place second_place)
-open SpreadCodedTraceFamily (codedRealify integerCells_codedRealify omegaBlock integerCells_omegaBlock
-  unrealify0 unrealify1 unrealify0_canonical unrealify1_canonical unrealify1_integer
-  subst_codedRealify okMul0 okMul1 matZero)
-open GaussianRationalSyntheticDivision (qmul_zero_right qmul_zero_left)
-variable {Q : PTm n}
-
+open GaussianIntegerCell (isIntCell isIntCell_qadd)
+open GaussianRationalHorner (qmul qadd qzero canonical subst_qmul subst_qadd subst_qzero)
+open GaussianRationalSyntheticDivision (qmul_congr)
+open GaussianRationalNaturalScale (naturalPoint natural_point_mul)
 open Slim (size size_nil)
-open GaussianRationalRightMapRank (rightMap)
-open GaussianReciprocalHorner (qmul_associative)
-open GaussianRationalHorner (qmul_canonical)
+
+variable {n : ℕ} {Γ : List (Fm PTm n)} {D X Y U a b d : PTm n}
 
 def normEq (d x y : PTm n) :=
   x*x + num 9239*(y*y) ≐ num 4*d*y
 
 ipra_subst normEq
+
 private theorem collapse (h : Γ ⊢[PRAAx] qadd (qadd (qadd (qmul X X) (qmul Y X))
     (qmul D (qmul Y Y))) (qmul U Y) ≐ qzero) (f : Γ ⊢[PRAAx] Y ≐ qzero) :
     Γ ⊢[PRAAx] qmul X X ≐ qzero := by
-  have z := qadd_congr (qadd_congr
-    (qadd_congr (.eqRefl (qmul X X)) (qmul_congr f (.eqRefl X)))
-    (qmul_congr (.eqRefl D) (qmul_congr f f))) (qmul_congr (.eqRefl U) f)
-  exact Prf.eqTrans (by ipra_gauss_eq) (z.eqSymm.eqTrans h)
+  ipra_rw [f] at h using [subst_qmul,subst_qadd,subst_qzero]
+  exact Prf.eqTrans (by ipra_gauss_eq) h
 
-
-theorem cancel_natural (hd : Γ ⊢[PRAAx] le one d) (c : Γ ⊢[PRAAx] canonical x)
-    (h : Γ ⊢[PRAAx] qmul (naturalPoint d) x ≐ qzero) : Γ ⊢[PRAAx] x ≐ qzero := by
-  have v := (qmul_commutative (Γ := Γ) (ofGaussian oneCode d) (naturalPoint d)).eqTrans
-    (qmul_naturalPoint_ofGaussian_oneCode hd)
-  exact (qmul_one_right _ c).eqSymm.eqTrans ((qmul_commutative _ _).eqTrans
-    ((qmul_congr v.eqSymm (.eqRefl _)).eqTrans ((qmul_associative _ _ _).eqTrans
-      ((qmul_congr (.eqRefl _) h).eqTrans (qmul_zero_right _)))))
+export GaussianProductCancellation (cancel_natural)
 
 theorem positive_y (hd : Γ ⊢[PRAAx] le one d) (c : Γ ⊢[PRAAx] canonical a)
     (f : Γ ⊢[PRAAx] canonical b) (h : Γ ⊢[PRAAx] conic a b)

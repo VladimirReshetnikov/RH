@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianProductCancellation
 import IPRADerivations.Analysis.Stirling.Binet.Kernel.HyperbolicForm.ImaginaryRatios.GaussianBinetKernelFrozenHyperbolic
 import IPRADerivations.Analysis.Stirling.Binet.Kernel.HyperbolicForm.HyperbolicSine.GaussianBinetKernelSinhOddLower
 import IPRADerivations.Analysis.Exponential.PositiveAxis.FiniteEstimates.GaussianPositiveExponentialSeparation
@@ -28,16 +29,12 @@ open GaussianNameRingLaws (multiply_sample_error product_right_error)
 open GaussianNamedDifference (difference_distance name_regular sample_error)
 open GaussianPiRationalScale (point point_negate)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_symmetric distance_triangle_same)
-open GaussianRationalHorner (qadd qmul canonical canonical_unique represents_congr ofGaussian_represents
-  qmul_canonical qadd_represents qmul_represents positive_product)
-open GaussianRationalL1 (rawGaussian rawDen raw_represents raw_den_positive)
+open GaussianRationalHorner (qmul positive_product)
 open GaussianRationalLowerBounds (lower lower_congr)
 open GaussianRationalMetric (distanceBounded qsub qnegative)
 open GaussianRationalPolynomialExponential (scalarSum scalarBody)
-open GaussianRationalSyntheticDivision (qmul_congr qsub_congr rescale_to)
-open GaussianRootAlgebra (equal_of_values re_mul im_mul re_add im_add re_scale im_scale)
+open GaussianRationalSyntheticDivision (qmul_congr qsub_congr)
 open GaussianScalarExponentialOddTaylor (oddSum)
-open GaussianSineProductImaginaryLogDerivative (realNumerator)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "Diff" => GaussianNamedDifference.nameF
@@ -50,21 +47,6 @@ private def positiveHalf : PTm n := point false one two
 private theorem reverse_sub (a b : PTm n) : Γ ⊢[PRAAx] qsub b a ≐ qnegative (qsub a b) :=
   GaussianRationalSyntheticDivision.reverse_difference a b
 
-private theorem half_double (a : PTm n) (h : Γ ⊢[PRAAx] canonical a) : Γ ⊢[PRAAx] qmul positiveHalf (qadd a a) ≐ a := by
-  let E := rawDen a
-  let A := rawGaussian a
-  have hE := raw_den_positive (Γ := Γ) a
-  have h₂ := le_succ_self (Γ := Γ) one
-  have ha := raw_represents (Γ := Γ) a
-  have l := qmul_represents positiveHalf _ (realNumerator one) _ two E h₂ hE
-    (ofGaussian_represents _ _ h₂) (qadd_represents _ _ _ _ _ hE ha ha)
-  have r := rescale_to a A E two (two*E) ha (mul_comm _ _)
-  apply canonical_unique _ _ _ (two*E) (qmul_canonical _ _) h (positive_product _ _ h₂ hE) (hrv := r)
-  apply represents_congr (.eqRefl _) (hAB := .eqRefl _) (h := l)
-  apply equal_of_values <;>
-    simp only [re_mul,im_mul,re_scale,im_scale,re_add,im_add,realNumerator,ComplexLogarithmRemainder.eval_re_code,
-      ComplexLogarithmRemainder.eval_im_code,ZT.toZ_ofNat] <;> ipra_simps <;> ring
-
 theorem symmetric_even_value (q K : PTm n) : Γ ⊢[PRAAx]
     qmul negativeHalf (qsub (scalarSum (qnegative q) (two*K)) (scalarSum q (two*K))) ≐ oddSum q K := by
   let v := qsub (scalarSum q (two*K)) (scalarSum (qnegative q) (two*K))
@@ -72,7 +54,7 @@ theorem symmetric_even_value (q K : PTm n) : Γ ⊢[PRAAx]
     (reverse_sub (scalarSum q (two*K)) (scalarSum (qnegative q) (two*K)))
   exact e.eqTrans ((GaussianScalarColumnSelection.negative_both_product positiveHalf v).eqTrans
     ((qmul_congr (.eqRefl _) (GaussianScalarExponentialOddTaylor.odd_taylor_identity q K)).eqTrans
-      (half_double _ (GaussianScalarExponentialOddTaylor.odd_sum_canonical q K))))
+      (GaussianProductCancellation.half_double _ (GaussianScalarExponentialOddTaylor.odd_sum_canonical q K))))
 
 def error (A B : PTm n) : PTm n := let y := difference (fixedExpData true A B) (fixedExpData false A B)
   (multiplyModulus constantF (Diff fixedExpF fixedExpF) negativeHalf y+one)+U constantF negativeHalf*(num 8)

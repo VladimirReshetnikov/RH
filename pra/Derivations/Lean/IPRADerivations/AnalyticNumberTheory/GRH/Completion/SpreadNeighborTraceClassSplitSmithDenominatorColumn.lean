@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianProductCancellation
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassSplitSmithDenominatorSide
 
 /-! Undo the rational diagonal on every column except the first
@@ -11,24 +12,21 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith.Deno
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalRightMapRank (rightMap subst_rightMap)
-open GaussianRationalHorner (qmul qadd qzero canonical ofGaussian subst_qmul subst_qadd)
-open GaussianRationalMetric (qsub subst_qsub)
-open GaussianRationalSyntheticDivision (qone qmul_congr qadd_congr qsub_congr)
-open GaussianRationalNaturalScale (naturalPoint natural_point_mul natural_point_add natural_point_one subst_naturalPoint)
+open GaussianRationalHorner (qmul canonical ofGaussian subst_qmul subst_qadd)
+open GaussianRationalMetric (subst_qsub)
+open GaussianRationalSyntheticDivision (qone qmul_congr)
+open GaussianRationalNaturalScale (naturalPoint subst_naturalPoint)
 open ComplexLogarithmRemainder (oneCode)
 open SpreadCodedKroneckerDeterminant
-open SpreadMatrixTrace (same row read chain flip pre post assoc subst_same)
+open SpreadMatrixTrace (subst_same)
 open SpreadCodedMatrixAlgebra
-open SpreadCodedAdaptedNeighbor (integerCells_rightMap)
 open SpreadNeighborSplitChart
-open SpreadNeighborSplitWeak (width)
-open SpreadCodedLatticeGeometry (diagSplit subst_diagSplit splitDiagVal splitDiagVal_lt splitDiagVal_mid
-  splitDiagVal_tail subst_splitDiagVal rightMap_diagSplit_right_at)
-open SpreadCodedTowerHenselSeed (qmul_naturalPoint_ofGaussian_oneCode)
+open SpreadCodedLatticeGeometry
+  (diagSplit subst_diagSplit splitDiagVal splitDiagVal_mid splitDiagVal_tail subst_splitDiagVal
+   rightMap_diagSplit_right_at)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 variable {A B D N X Y U V L R K H J i j a b c p k q l u x y w : PTm n}
@@ -36,8 +34,7 @@ variable {A B D N X Y U V L R K H J i j a b c p k q l u x y w : PTm n}
 
 
 
-open GaussianReciprocalHorner (qmul_associative qmul_one_right)
-open GaussianRationalPowerAlgebra (qmul_commutative)
+open GaussianReciprocalHorner (qmul_one_right)
 
 def outward (p k N : PTm n) :=
   diagSplit (naturalPoint p) (ofGaussian oneCode p) qone k N
@@ -68,11 +65,9 @@ theorem ready_at (h : Γ ⊢[PRAAx] ready A B N k) (hi : Γ ⊢[PRAAx] lt i N)
 
 theorem undo_reciprocal (hp : Γ ⊢[PRAAx] le one p) (h : Γ ⊢[PRAAx] canonical X)
     (d : Γ ⊢[PRAAx] isIntCell (qmul X (ofGaussian oneCode p))) :
-    Γ ⊢[PRAAx] isIntCell X := by
-  have t := (qmul_commutative (Γ := Γ) (ofGaussian oneCode p) (naturalPoint p)).eqTrans
-    (qmul_naturalPoint_ofGaussian_oneCode hp)
-  exact isIntCell_congr ((qmul_associative _ _ _).eqTrans ((qmul_congr (.eqRefl _) t).eqTrans
-    (qmul_one_right _ h))) (isIntCell_qmul d (isIntCell_natural p))
+    Γ ⊢[PRAAx] isIntCell X :=
+  isIntCell_congr (GaussianProductCancellation.clear_unit_fraction hp h)
+    (isIntCell_qmul (isIntCell_natural p) d)
 
 theorem undo_one (hp : Γ ⊢[PRAAx] le one p) (h : Γ ⊢[PRAAx] canonical X)
     (u : Γ ⊢[PRAAx] le k j)

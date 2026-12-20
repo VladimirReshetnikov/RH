@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianProductCancellation
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassSplitSmithDifference
 
 /-! A first-digit inverse modulo p cancels a left factor even when
@@ -14,21 +15,13 @@ open_ipra exports
 open LeanProofs.IPRA.Analysis
 open GaussianRationalRightMapRank (rightMap subst_rightMap)
 open SpreadCodedMatrixAlgebra
-open SpreadMatrixTrace (same chain flip pre post assoc)
+open SpreadMatrixTrace (same chain flip post assoc)
 variable {n : ℕ} {Γ : List (Fm PTm n)} {N X Y Z A B E F G H c : PTm n}
 open SpreadCodedPAdicIntegrality
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
-open GaussianRationalHorner (canonical qadd)
-open GaussianRationalMetric (qsub)
-open GaussianRationalSyntheticDivision (qsub_congr qadd_congr)
+open GaussianRationalHorner (canonical)
 variable {p r : PTm n}
 open GaussianRationalNaturalScale (naturalPoint subst_naturalPoint)
-open GaussianRationalHorner (ofGaussian)
-open GaussianRationalPowerAlgebra (qmul_commutative)
-open GaussianRationalSyntheticDivision (qmul_congr)
-open GaussianReciprocalHorner (qmul_associative qmul_one_right)
-open ComplexLogarithmRemainder (oneCode)
-open SpreadCodedTowerHenselSeed (qmul_naturalPoint_ofGaussian_oneCode)
 open SpreadCodedLatticeGeometry (qDivisible_mul_inv_prime qDivisible_naturalPoint_prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
 variable {T : PTm n}
@@ -36,14 +29,9 @@ variable {T : PTm n}
 private theorem strip_scalar {x : PTm n} (hp : Γ ⊢[PRAAx] prime p)
     (hc : Γ ⊢[PRAAx] canonical x)
     (t : Γ ⊢[PRAAx] qDivisible p one (GaussianRationalHorner.qmul (naturalPoint p) x)) :
-    Γ ⊢[PRAAx] qIntegral p x := by
-  let y := ofGaussian oneCode p
-  have e := (qmul_associative (Γ := Γ) y (naturalPoint p) x).eqSymm.eqTrans
-    ((qmul_commutative _ _).eqTrans
-      ((qmul_congr (.eqRefl x) ((qmul_commutative _ _).eqTrans
-        (qmul_naturalPoint_ofGaussian_oneCode (le_trans (le_succ_self one) hp.andE₁)))).eqTrans
-        (qmul_one_right x hc)))
-  exact qIntegral_congr _ e (qDivisible_mul_inv_prime hp t)
+    Γ ⊢[PRAAx] qIntegral p x :=
+  qIntegral_congr _ (GaussianProductCancellation.divide_natural (le_trans (le_succ_self one) hp.andE₁) hc)
+    (qDivisible_mul_inv_prime hp t)
 
 theorem strip_scale (hp : Γ ⊢[PRAAx] prime p) (hc : Γ ⊢[PRAAx] canonicalCells T N N)
     (h : Γ ⊢[PRAAx] matDivisible p one (matScale (naturalPoint p) T N N) N N) :

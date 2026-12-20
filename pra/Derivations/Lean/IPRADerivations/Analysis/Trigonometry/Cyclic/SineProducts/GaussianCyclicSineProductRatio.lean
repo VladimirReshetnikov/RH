@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianProductCancellation
 import IPRADerivations.Analysis.Trigonometry.Cyclic.SineProducts.GaussianCyclicOriginalSineProduct
 
 /-!
@@ -14,26 +15,23 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.GaussianCyclicSineProductRatio
 
 open_ipra
-open ComplexLogarithmRemainder (oneCode scale add mul normSq normSq_eval)
+open GaussianDominantPairAlgebra (radius_congr radius_multiply)
+open ComplexLogarithmRemainder (oneCode scale)
 open GaussianCyclicOriginalSineProduct (originalF doubledF original_at doubled_at budget actual_doubled_product_error)
 open GaussianCyclicSineProductNormalization (clock)
 open GaussianCyclicSineProductSquare (data)
 open GaussianCyclicFullHalfAngle (sineSample)
 open GaussianNamedFiniteProduct (sample sample_zero sample_succ)
-open GaussianRationalHorner (qmul qadd qmul_canonical qmul_represents qadd_represents ofGaussian
-  ofGaussian_canonical ofGaussian_represents canonical_unique represents_rescale represents_congr positive_product)
+open GaussianRationalHorner (qmul ofGaussian)
 open GaussianRationalReciprocal (qone)
-open GaussianRationalNaturalScale (naturalPoint natural_point_represents)
+open GaussianRationalNaturalScale (naturalPoint)
 open GaussianRationalSyntheticDivision (qmul_congr qone_canonical)
-open GaussianRationalMetric (bounded distanceBounded bounded_of_cleared)
-open GaussianRationalL1 (rawDen rawGaussian raw_den_positive raw_represents)
-open GaussianRationalPowerAlgebra (qmul_shuffle)
+open GaussianRationalMetric (bounded distanceBounded)
+open GaussianRationalPowerAlgebra (qmul_commutative qmul_shuffle)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianReciprocalHorner (qmul_one_right)
 open GaussianApproximateInverseDistance (multiply_distance)
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianRootAlgebra (equal equal_of_values equal_refl re_mul im_mul re_one im_one re_scale im_scale re_add im_add)
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -46,59 +44,24 @@ ipra_subst half
 private theorem unit_succ (k : PTm n) : Γ ⊢[PRAAx] unit (succ k) ≐ unit k*two :=
   pw_succ _ _
 
-private theorem half_zero : Γ ⊢[PRAAx] half (zero : PTm n) ≐ qone := by
-  apply canonical_unique _ _ _ one (ofGaussian_canonical _ _ (unit_positive zero)) qone_canonical (le_refl one)
-  · exact represents_congr (.eqRefl _) (equal_refl _) (pw_zero two) (ofGaussian_represents _ _ (unit_positive zero))
-  · exact ofGaussian_represents _ _ (le_refl one)
+private theorem half_zero : Γ ⊢[PRAAx] half (zero : PTm n) ≐ qone :=
+  radius_congr (.eqRefl one) (pw_zero two)
 
-private theorem half_succ (k : PTm n) : Γ ⊢[PRAAx] half (succ k) ≐ qmul (half k) halfPoint := by
-  have h₂ : Γ ⊢[PRAAx] le one two := le_succ_self one
-  have mk : Γ ⊢[PRAAx] equal (mul oneCode oneCode) oneCode := by
-    apply equal_of_values <;> simp only [re_mul,im_mul,re_one,im_one] <;> ring
-  exact (canonical_unique _ _ _ (unit k*two) (qmul_canonical _ _)
-    (ofGaussian_canonical _ _ (unit_positive (succ k))) (positive_product _ _ (unit_positive k) h₂)
-    (represents_congr (.eqRefl _) mk (.eqRefl _)
-      (qmul_represents _ _ _ _ _ _ (unit_positive k) h₂
-        (ofGaussian_represents _ _ (unit_positive k)) (ofGaussian_represents _ _ h₂)))
-    (represents_congr (.eqRefl _) (equal_refl _) (unit_succ k)
-      (ofGaussian_represents _ _ (unit_positive (succ k))))).eqSymm
+private theorem half_succ (k : PTm n) : Γ ⊢[PRAAx] half (succ k) ≐ qmul (half k) halfPoint :=
+  (radius_congr (one_mul one).eqSymm (unit_succ k)).eqTrans
+    (radius_multiply one (unit k) one two (unit_positive k) Common.one_le_two).eqSymm
 
-private theorem half_bound (k : PTm n) : Γ ⊢[PRAAx] bounded (half k) one one := by
-  have h := unit_positive (Γ := Γ) k
-  apply bounded_of_cleared _ _ _ _ _ h (le_refl one) (ofGaussian_represents _ _ h)
-  have hn : Γ ⊢[PRAAx] normSq (oneCode : PTm n) ≐ one := by
-    apply deriveNat
-    rw [normSq_eval]
-    simp only [re_one,im_one]
-    ipra_simps
-    ring
-  exact le_congr ((congrMul (.eqRefl _) hn).eqTrans (by ipra_ring)).eqSymm
-    (by ipra_ring) (le_mul_mono h h)
-
-private theorem half_double (q : PTm n) (hc : Γ ⊢[PRAAx] GaussianRationalHorner.canonical q) :
-    Γ ⊢[PRAAx] qmul halfPoint (qadd q q) ≐ q := by
-  let a := rawGaussian q
-  let E := rawDen q
-  have hE := raw_den_positive (Γ := Γ) q
-  have h₂ : Γ ⊢[PRAAx] le one two := le_succ_self one
-  have r := raw_represents (Γ := Γ) q
-  have h := qmul_represents halfPoint (qadd q q) oneCode (add a a) two E h₂ hE
-    (ofGaussian_represents _ _ h₂) (qadd_represents _ _ _ _ _ hE r r)
-  have e : Γ ⊢[PRAAx] equal (mul oneCode (add a a)) (scale two a) := by
-    apply equal_of_values <;> simp only [re_mul,im_mul,re_one,im_one,re_add,im_add,re_scale,im_scale] <;>
-      ipra_simps <;> ring
-  exact canonical_unique _ _ _ (two*E) (qmul_canonical _ _) hc (positive_product _ _ h₂ hE)
-    (represents_congr (.eqRefl _) e (.eqRefl _) h)
-    (represents_congr (.eqRefl _) (equal_refl _) (mul_comm _ _) (represents_rescale _ _ _ two r))
+private theorem half_bound (k : PTm n) : Γ ⊢[PRAAx] bounded (half k) one one :=
+  GaussianRadiusBounds.unit_radius one (unit k) (unit_positive k) (unit_positive k)
 
 private theorem half_natural (m k : PTm n) :
     Γ ⊢[PRAAx] qmul (half k) (naturalPoint m) ≐ ofGaussian (scale m oneCode) (unit k) := by
   have hk := unit_positive (Γ := Γ) k
-  have e : Γ ⊢[PRAAx] equal (mul oneCode (scale m oneCode)) (scale m oneCode) := by
-    apply equal_of_values <;> simp only [re_mul,im_mul,re_one,im_one,re_scale,im_scale] <;> ring
-  exact canonical_unique _ _ _ _ (qmul_canonical _ _) (ofGaussian_canonical _ _ hk) hk
-    (represents_congr (.eqRefl _) e (by ipra_ring) (qmul_represents _ _ _ _ _ _ hk (le_refl one)
-      (ofGaussian_represents _ _ hk) (natural_point_represents m))) (ofGaussian_represents _ _ hk)
+  exact (qmul_commutative (half k) (naturalPoint m)).eqTrans
+    ((qmul_congr (GaussianNaturalFraction.natural_radius m) (.eqRefl (half k))).eqTrans
+      ((GaussianNaturalFraction.radius_scale_left m one _ hk).eqTrans
+        ((radius_congr (Common.mul_one_right m) (.eqRefl _)).eqTrans
+          (GaussianNaturalFraction.fraction_is_radius_point m _ hk).eqSymm)))
 
 private theorem unscale_row (p N x i : PTm n) :
     Γ ⊢[PRAAx] qmul halfPoint (ap3 doubledF p i (data N x)) ≐ ap3 originalF p i (data N x) := by
@@ -109,7 +72,7 @@ private theorem unscale_row (p N x i : PTm n) :
     GaussianCyclicExponentialRoots.angleF GaussianArctangentExponentialPeriod.fullTurnRadius
     (GaussianCyclicExponentialRoots.angleData r (two*m) x) p
   exact (qmul_congr (.eqRefl _) (doubled_at p N x i)).eqTrans
-    ((half_double a hc).eqTrans (original_at p N x i).eqSymm)
+    ((GaussianProductCancellation.half_double a hc).eqTrans (original_at p N x i).eqSymm)
 
 private def law (p k d : PTm n) : Fm PTm n :=
   qmul (half k) (sample doubledF p k d) ≐ sample originalF p k d

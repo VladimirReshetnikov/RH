@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianMatrixTransport
 import IPRADerivations.Analysis.RationalArithmetic.Scaling.GaussianRationalNaturalPoint
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadCodedShellBounds
 
@@ -67,8 +68,7 @@ open SpreadCodedKroneckerDeterminant (kron kron_isKron isKron_at adjBlock subst_
 open SpreadCodedLatticeGeometry
   (diagSplit splitDiagVal_lt splitDiagVal_mid splitDiagVal_tail pull_diagSplit_at)
 open SpreadCodedMatrixAlgebra
-  (matScale matId matScale_at matScale_congr matScale_mul matScale_one matId_at matId_canonical
-   canonicalCells same_refl rightMap_scale_left subst_matId subst_matScale)
+  (matScale matId matScale_at matId_at canonicalCells subst_matId subst_matScale)
 open SpreadCodedShellBounds
   (natVal positive_cancel_natural intCell_eq_naturalPoint_of_positive int_box_of_positive_sub
    tower_lattice_inverse_pair_exact tower_lattice_isometry_bound
@@ -602,25 +602,11 @@ theorem coded_isometry_explicit_left_inverse {G' G A F d N : PTm n}
       (rightMap (rightMap A (adjoint F N N) N N N) G' N N N) N N
     Γ ⊢[PRAAx] same (rightMap F_L F N N N) (matId N) N N := by
   intro F_L
-  let invD := ofGaussian oneCode d
   let M := rightMap A (adjoint F N N) N N N
-  have p1 : Γ ⊢[PRAAx] same (rightMap F_L F N N N)
-      (matScale invD (rightMap (rightMap M G' N N N) F N N N) N N) N N :=
-    rightMap_scale_left invD (rightMap M G' N N N) F N N N
-  have p2 : Γ ⊢[PRAAx] same (rightMap (rightMap M G' N N N) F N N N)
-      (rightMap A (pull G' F N) N N N) N N := by
-    have a1 := assoc (Γ := Γ) M G' F N N N N
-    have a2 := assoc (Γ := Γ) A (adjoint F N N) (rightMap G' F N N N) N N N N
-    exact chain a1 a2
-  have p3 := pre (Γ := Γ) A N hIso
-  have hMain := chain p1 (chain (matScale_congr (.eqRefl invD) (chain p2 p3))
-    (matScale_congr (.eqRefl invD) hAG))
-  have p4 := matScale_mul (Γ := Γ) invD (naturalPoint d) (matId N) N N
-  have hMul : Γ ⊢[PRAAx] qmul invD (naturalPoint d) ≐ qone :=
-    (qmul_commutative invD (naturalPoint d)).eqTrans (qmul_naturalPoint_ofGaussian_oneCode hd)
-  have p5 := matScale_congr hMul (same_refl (matId N) N N)
-  have p6 := matScale_one (Γ := Γ) (matId N) N N (matId_canonical N)
-  exact chain hMain (chain p4 (chain p5 p6))
+  have reassoc : Γ ⊢[PRAAx] same (rightMap (rightMap M G' N N N) F N N N)
+      (rightMap A (pull G' F N) N N N) N N :=
+    chain (assoc M G' F N N N N) (assoc A (adjoint F N N) (rightMap G' F N N N) N N N N)
+  exact GaussianMatrixTransport.divide_left_inverse hd (chain reassoc (chain (pre A N hIso) hAG))
 
 theorem tower_lattice_det_nonzero (s e : PTm n) :
     let N := two * phi (num 18480 * (num 3 * pw (num 3) e * pw two s))

@@ -1,3 +1,4 @@
+import IPRADerivations.Core.Chain
 import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianLatticeGeometry
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianHermitianNewton
 
@@ -17,7 +18,8 @@ open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.GRH
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
-open GaussianRationalHorner (ofGaussian subst_ofGaussian)
+open GaussianRationalHorner (ofGaussian subst_ofGaussian qmul)
+open GaussianRationalSyntheticDivision (qone)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open ComplexLogarithmRemainder (oneCode)
 open GaussianRationalNaturalScale (naturalPoint natural_point_mul subst_naturalPoint)
@@ -88,16 +90,40 @@ def divideMap (U c N : PTm n) := matScale (ofGaussian oneCode c) U N N
 
 ipra_subst divideMap [subst_matScale, subst_ofGaussian]
 
+/-- Scaling by two mutually inverse factors restores every canonical entry,
+including for rectangular matrices. -/
+theorem scale_roundtrip {M d : PTm n} (inv : Γ ⊢[PRAAx] qmul c d ≐ qone)
+    (h : Γ ⊢[PRAAx] canonicalCells A M N) :
+    Γ ⊢[PRAAx] same (matScale c (matScale d A M N) M N) A M N :=
+  ipra_chain chain [matScale_mul c d A M N, matScale_congr inv (same_refl A M N), matScale_one A M N h]
+
 theorem divide_clear (hc : Γ ⊢[PRAAx] le one c) (h : Γ ⊢[PRAAx] canonicalCells A N N) :
     Γ ⊢[PRAAx] same (divideMap (clearMap A c N) c N) A N N :=
-  chain (matScale_mul _ _ _ _ _) (chain (matScale_congr
-    ((qmul_commutative _ _).eqTrans (qmul_naturalPoint_ofGaussian_oneCode hc)) (same_refl _ _ _))
-    (matScale_one _ _ _ h))
+  scale_roundtrip ((qmul_commutative _ _).eqTrans (qmul_naturalPoint_ofGaussian_oneCode hc)) h
 
 theorem clear_divide (hc : Γ ⊢[PRAAx] le one c) (h : Γ ⊢[PRAAx] canonicalCells A N N) :
     Γ ⊢[PRAAx] same (clearMap (divideMap A c N) c N) A N N :=
-  chain (matScale_mul _ _ _ _ _) (chain (matScale_congr
-    (qmul_naturalPoint_ofGaussian_oneCode hc) (same_refl _ _ _)) (matScale_one _ _ _ h))
+  scale_roundtrip (qmul_naturalPoint_ofGaussian_oneCode hc) h
+
+/-- Cancel a common positive denominator on both sides of a matrix equality. -/
+theorem clear_injective (hc : Γ ⊢[PRAAx] le one c)
+    (ha : Γ ⊢[PRAAx] canonicalCells A N N) (hb : Γ ⊢[PRAAx] canonicalCells B N N)
+    (h : Γ ⊢[PRAAx] same (clearMap A c N) (clearMap B c N) N N) :
+    Γ ⊢[PRAAx] same A B N N :=
+  ipra_chain chain [flip (divide_clear hc ha), matScale_congr (.eqRefl _) h, divide_clear hc hb]
+
+/-- If A B = c I, divide just one factor to obtain an exact inverse. -/
+theorem divide_left_inverse (hc : Γ ⊢[PRAAx] le one c)
+    (h : Γ ⊢[PRAAx] same (rightMap A B N N N) (clearMap (matId N) c N) N N) :
+    Γ ⊢[PRAAx] same (rightMap (divideMap A c N) B N N N) (matId N) N N :=
+  ipra_chain chain [rightMap_scale_left (ofGaussian oneCode c) A B N N N,
+    matScale_congr (.eqRefl _) h, divide_clear hc (matId_canonical N)]
+
+theorem divide_right_inverse (hc : Γ ⊢[PRAAx] le one c)
+    (h : Γ ⊢[PRAAx] same (rightMap A B N N N) (clearMap (matId N) c N) N N) :
+    Γ ⊢[PRAAx] same (rightMap A (divideMap B c N) N N N) (matId N) N N :=
+  ipra_chain chain [rightMap_scale_right (ofGaussian oneCode c) A B N N N,
+    matScale_congr (.eqRefl _) h, divide_clear hc (matId_canonical N)]
 
 theorem divide_pull (hc : Γ ⊢[PRAAx] le one c) (a : Γ ⊢[PRAAx] canonicalCells A N N)
     (g : Γ ⊢[PRAAx] canonicalCells G N N)
@@ -106,9 +132,7 @@ theorem divide_pull (hc : Γ ⊢[PRAAx] le one c) (a : Γ ⊢[PRAAx] canonicalCe
   let Y := divideMap A c N
   have u := chain (flip (pull_scale_natural G Y N c))
     (chain (pull_congr (same_refl _ _ _) (clear_divide hc a)) h)
-  have d := Common.one_le_mul _ _ hc hc
-  exact chain (flip (divide_clear d (rightMap_canonical _ _ _ _ _)))
-    (chain (matScale_congr (.eqRefl _) u) (divide_clear d g))
+  exact clear_injective (Common.one_le_mul _ _ hc hc) (rightMap_canonical _ _ _ _ _) g u
 
 theorem divide_integer (hq : Γ ⊢[PRAAx] prime q) (h : Γ ⊢[PRAAx] integerCells X N)
     (g : Γ ⊢[PRAAx] matDivisible q one X N N) :
@@ -197,6 +221,8 @@ theorem transport_return (v : Γ ⊢[PRAAx] same (rightMap B V N N N) (matId N) 
 
 #print axioms integerRect_clear_product
 #print axioms divide_integer
+#print axioms divide_left_inverse
+#print axioms divide_right_inverse
 #print axioms divide_pull
 #print axioms transport_pull
 #print axioms transport_integer
