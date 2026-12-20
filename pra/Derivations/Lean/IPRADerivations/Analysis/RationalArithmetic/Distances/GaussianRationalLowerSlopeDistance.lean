@@ -1,8 +1,7 @@
-import IPRADerivations.Analysis.Beta.Endpoints.GaussianBetaRowMonomialReference
-import IPRADerivations.Analysis.Gamma.Digamma.ElementaryBounds.GaussianGammaDigammaHarmonicCells
-import IPRADerivations.Analysis.Integration.Partitions.GaussianRationalSignedPanelTailDistance
-import IPRADerivations.Analysis.Exponential.PositiveAxis.NamedValues.GaussianNamedPositiveExponentialOrder
-import IPRADerivations.Analysis.Stirling.Expansions.OddSeries.GaussianStirlingOddCoefficients
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianCoordinateRadius
+import IPRADerivations.Analysis.RationalArithmetic.Distances.GaussianFractionDistance
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRealUpperCancellation
+import IPRADerivations.Analysis.RationalArithmetic.Representations.RationalUpperRepresentation
 
 /-!
 # Recover a rational input distance from a lower scalar slope
@@ -17,13 +16,12 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianRationalLowerSlopeDistance
 
 open_ipra
-open GaussianNamedPositiveExponentialOrder (scalar_coordinate_distance)
-open GaussianPositiveRationalLogarithm (fraction)
-open GaussianRationalDistanceOrder (distance_congr distance_symmetric distance_radius_mono)
+open GaussianNaturalFraction (fraction)
+open GaussianRationalDistanceOrder (distance_congr distance_symmetric)
 open GaussianRationalHorner (positive_product qadd)
 open GaussianRationalMetric (distanceBounded)
 open RationalGaussianEmbedding (scalarZero scalar_zero_represents)
-open RationalValueBounds (upper upper_congr upper_of_radius)
+open RationalValueBounds (upper upper_of_radius)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -36,7 +34,7 @@ private theorem cleared (W B C D : PTm n) (hB : Γ ⊢[PRAAx] le one B)
   let r := ZT.ofNat (D*B)*ZT.ofNat zero+ZT.ofNat (C*B*one)
   have signed : Γ ⊢[PRAAx] zle l r :=
     RationalUpperRepresentation.upper_from_representations _ _ B one C D _ _
-      (GaussianGammaDigammaHarmonicCells.point_fraction_represents W B hB) (scalar_zero_represents one) h
+      (GaussianNaturalFraction.scalar_represents W B hB) (scalar_zero_represents one) h
   have e := zle_toZ signed
   apply le_of_eq_add (d := PolynomialBisection.slack l r)
   apply deriveNat
@@ -54,23 +52,20 @@ theorem input_distance (a b c d M u v H A D : PTm n)
   let e := M*b*d
   have den := positive_product _ _ hb hd
   have he := positive_product _ _ (positive_product _ _ hM hb) hd
-  have back := upper_of_radius _ _ _ _ (scalar_coordinate_distance v u H D hD (distance_symmetric _ _ _ _ hD hobs))
+  have back := upper_of_radius _ _ _ _
+    (GaussianCoordinateRadius.coordinates v u H D hD (distance_symmetric _ _ _ _ hD hobs)).andE₁
   have amount := RationalValueBounds.upper_triangle_same hD hgap back
   have gap0 : Γ ⊢[PRAAx] upper (fstT (fraction w e)) scalarZero (A+H) D :=
-    upper_congr (.eqRefl _) RationalGaussianRealPart.real_zero (.eqRefl _) (.eqRefl _)
-      (GaussianRationalSignedPanelTailDistance.real_add_cancel u (margin a b c d M) _ _ amount)
+    GaussianRealUpperCancellation.cancel_real_add u (margin a b c d M) _ _ amount
   have scale := cleared w e (A+H) D he gap0
-  have gap_eq : Γ ⊢[PRAAx] (b*d)*(c*b) ≐ (b*d)*(a*d)+w*d*b := by
-    apply deriveNat
-    have delta := natEq (eq_add_of_le horder)
-    dsimp only [w]
-    ipra_simps
-    linear_combination (Groth.ι (Q.mk Γ b)*Groth.ι (Q.mk Γ d))*delta
-  have raw := GaussianBetaRowMonomialReference.fraction_gap_distance c d a b w (b*d) hd hb den gap_eq
-  have exactGap := distance_congr (GaussianStirlingOddCoefficients.fraction_embed c d hd)
-    (GaussianStirlingOddCoefficients.fraction_embed a b hb) (.eqRefl _) (.eqRefl _) raw
-  exact distance_radius_mono _ _ _ _ _ _ den hD (le_congr (by ipra_ring) (by dsimp only [e]; ipra_ring) scale)
-    (distance_symmetric _ _ _ _ den exactGap)
+  have near := GaussianFractionDistance.same_denominator_distance (b*c) (d*a) (b*d) (M*(A+H)) D den hD horder
+    (le_congr (.eqRefl _) (by dsimp only [e]; ipra_ring) scale)
+  exact distance_congr
+    ((GaussianRadiusBounds.radius_cross (A := d*a) (C := a) den hb (by ipra_ring)).eqTrans
+      (GaussianNaturalFraction.fraction_is_radius_point a b hb).eqSymm)
+    ((GaussianRadiusBounds.radius_cross (A := b*c) (C := c) den hd (by ipra_ring)).eqTrans
+      (GaussianNaturalFraction.fraction_is_radius_point c d hd).eqSymm)
+    (.eqRefl _) (.eqRefl _) (distance_symmetric _ _ _ _ hD near)
 
 theorem actual_rational_input_distance_from_lower_slope_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 10
     (((le one (var 1) ⋏ le one (var 3)) ⋏ (le one (var 4) ⋏ le one (var 9))) ⟶

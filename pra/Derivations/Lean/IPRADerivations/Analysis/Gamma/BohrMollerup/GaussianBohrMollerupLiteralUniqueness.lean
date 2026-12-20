@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
 import IPRADerivations.Analysis.Gamma.BohrMollerup.FiniteBrackets.GaussianBohrMollerupBracketEnclosure
 import IPRADerivations.Analysis.Gamma.BohrMollerup.FiniteBrackets.GaussianBohrMollerupBracketWidth
 import IPRADerivations.Analysis.Gamma.BohrMollerup.Named.GaussianBohrMollerupPositivePresentation
@@ -37,7 +38,6 @@ open GaussianPositiveRationalLogarithm (fraction)
 open GaussianRationalDistanceOrder (distance_radius_mono)
 open GaussianRationalHorner (positive_product qzero)
 open GaussianRationalMetric (distanceBounded)
-open GaussianRationalReciprocal (bound_congr)
 open RationalValueBounds (upper upper_congr upper_of_radius upper_triangle upper_mono)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -66,13 +66,8 @@ theorem difference_at_cutoff (P Q : Presentation) (a b B p : PTm n)
     (width_at_cutoff a b B _ p hs (le_refl _))
 
 private theorem fraction_distance (D : PTm n) (hD : Γ ⊢[PRAAx] le one D) :
-    Γ ⊢[PRAAx] distanceBounded (fraction one D) qzero one D := by
-  let x := fraction one D
-  have hx := GaussianRationalHorner.ofGaussian_canonical (Γ := Γ)
-    (ComplexLogarithmRemainder.scale one ComplexLogarithmRemainder.oneCode) D hD
-  have normal := GaussianEulerDecayFactorBounds.fraction_is_radius_point one D hD
-  exact bound_congr (GaussianRationalReconstruction.qsub_zero_right x hx).eqSymm (.eqRefl _) (.eqRefl _)
-    (bound_congr normal.eqSymm (.eqRefl _) (.eqRefl _) (GaussianDominantPairAlgebra.radius_bounded one D hD))
+    Γ ⊢[PRAAx] distanceBounded (fraction one D) qzero one D :=
+  MetricTactics.distance_zero_of_bounded hD (GaussianNaturalFraction.fraction_bound one D hD)
 
 theorem same_precision_comparison (P Q : Presentation) (a b B p y : PTm n)
     (hp : Γ ⊢[PRAAx] laws P) (hq : Γ ⊢[PRAAx] laws Q) (hs : Γ ⊢[PRAAx] source a b B) :

@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Distances.GaussianFractionDistance
 import IPRADerivations.Analysis.Euler.HarmonicLogarithms.Algebra.HarmonicCommonScale
 import IPRADerivations.Analysis.Series.Harmonic.RationalHarmonicIntervalVariation
 import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianPositiveRealArithmetic
@@ -18,12 +19,12 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Harmonic (S hB)
 open LeanProofs.IPRA.AnalyticNumberTheory.HarmonicChebyshev (S_mono)
 open GammaMeshRobinLogBridge (harmonicLog)
 open GaussianDominantPairAlgebra (radiusPoint radius_bounded radius_congr radius_represents)
-open GaussianNaturalFraction (radius_add_same radius_rescale)
+open GaussianNaturalFraction (radius_add_same)
 open GaussianPositiveRealArithmetic (positive positive_congr positive_from_representation)
 open GaussianRationalHorner (ofGaussian_canonical positive_product qadd)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalReciprocal (bound_congr)
-open GaussianRationalSyntheticDivision (qadd_congr qsub_congr)
+open GaussianRationalSyntheticDivision (qadd_congr)
 open HarmonicCommonScale (interval_at_factorial log_at_factorial)
 open RationalGaussianEmbedding (embed)
 open RationalHarmonicInterval (common)
@@ -134,26 +135,16 @@ theorem increment_against_inverse (N Q : PTm n)
   let V := Q*N
   let F := fact U
   let C := monus (S U F) (S V F)
-  let E := monus F (N*C)
-  let D := N*F
   let P := N*succ N
   have hf : Γ ⊢[PRAAx] le one F := GammaEulerMesh.factorial_positive U
-  have hd : Γ ⊢[PRAAx] le one D := positive_product _ _ hN hf
   have hp : Γ ⊢[PRAAx] le one P := positive_product _ _ hN (Common.one_le_succ N)
   have upper : Γ ⊢[PRAAx] le (N*C) F := increment_cleared_bound N Q hQ
-  have later : Γ ⊢[PRAAx] le F (succ N*C) := increment_cleared_lower N Q hQ
-  have pay : Γ ⊢[PRAAx] le (E*P) (one*D) := by
-    dsimp only [P,D]
-    have split := natEq (eq_add_of_le upper)
-    ipra_le 𝔞 N * 𝔞 N * sl later with 𝔞 N * (𝔞 N + 1) * split
-  have left : Γ ⊢[PRAAx] radiusPoint one N ≐ radiusPoint F D :=
-    (radius_rescale one N F hN hf).eqSymm.eqTrans (radius_congr (one_mul F) (.eqRefl D))
-  have right : Γ ⊢[PRAAx] increment N Q ≐ radiusPoint (N*C) D :=
-    (increment_at_radius N Q).eqTrans ((radius_rescale C F N hf hN).eqSymm.eqTrans
-      (radius_congr (mul_comm C N) (mul_comm F N)))
-  have diff := (qsub_congr left right).eqTrans
-    (GaussianRadiusBounds.radius_sub_of_le F (N*C) D upper hd)
-  exact bound_congr diff.eqSymm (.eqRefl _) (.eqRefl _)
-    (GaussianCoefficientNameBounds.bounded_radius_mono _ _ _ _ _ hd hp pay (radius_bounded E D hd))
+  have lower : Γ ⊢[PRAAx] le F (succ N*C) := increment_cleared_lower N Q hQ
+  refine GaussianRationalDistanceOrder.distance_congr (.eqRefl _) (increment_at_radius N Q).eqSymm
+    (.eqRefl _) (.eqRefl _) (GaussianFractionDistance.radius_distance one N C F one P hN hf hp ?_ ?_)
+  · dsimp only [P]
+    ipra_le 𝔞 N * 𝔞 N * sl lower
+  · dsimp only [P]
+    ipra_le 𝔞 (N*succ N) * sl upper + 𝔞 (F*N)
 
 end LeanProofs.IPRA.Analysis.HarmonicLogIncrement

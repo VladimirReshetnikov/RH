@@ -1,6 +1,7 @@
 import IPRADerivations.Analysis.Stirling.Wallis.WallisFinite
 import IPRADerivations.Analysis.Euler.Integration.Decay.GaussianEulerDecayOrder
 import IPRADerivations.Analysis.Gamma.EulerProducts.Factorials.GaussianGammaHalfRisingFactorial
+import IPRADerivations.Analysis.RationalArithmetic.Distances.GaussianFractionDistance
 
 /-!
 # Finite Wallis rate for the squared half-argument Euler value
@@ -22,7 +23,6 @@ open Products (fact)
 open GaussianPositiveRationalLogarithm (fraction)
 open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (distanceBounded)
-open GaussianRationalDistanceOrder (distance_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -89,30 +89,7 @@ theorem finite_native_gap (r m L : PTm n) (hs : Γ ⊢[PRAAx] gridSource m L) :
       ipra_simps
       ring
 
-theorem fraction_distance (a b c d A D : PTm n)
-    (hb : Γ ⊢[PRAAx] le one b) (hd : Γ ⊢[PRAAx] le one d) (hD : Γ ⊢[PRAAx] le one D)
-    (left : Γ ⊢[PRAAx] le (D*(a*d)) (D*(c*b)+A*b*d))
-    (right : Γ ⊢[PRAAx] le (D*(c*b)) (D*(a*d)+A*d*b)) :
-    Γ ⊢[PRAAx] distanceBounded (fraction a b) (fraction c d) A D := by
-  let x := RationalCubeMidpoint.fraction a b
-  let y := RationalCubeMidpoint.fraction c d
-  have hupper (u v x₀ y₀ : PTm n) (hv : Γ ⊢[PRAAx] le one v) (hy : Γ ⊢[PRAAx] le one y₀)
-      (h : Γ ⊢[PRAAx] le (D*(u*y₀)) (D*(x₀*v)+A*v*y₀)) :
-      Γ ⊢[PRAAx] RationalValueBounds.upper (RationalCubeMidpoint.fraction u v)
-        (RationalCubeMidpoint.fraction x₀ y₀) A D := by
-    apply RationalCubeInfimumIntervals.upper_of_representations _ _ (ZT.ofNat u) (ZT.ofNat x₀) v y₀ A D hv hy
-      (RationalCubeMidpoint.fraction_represents u v hv) (RationalCubeMidpoint.fraction_represents x₀ y₀ hy)
-    let s := monus (D*(x₀*v)+A*v*y₀) (D*(u*y₀))
-    have e := natEq (eq_add_of_le h)
-    apply zle_of_toZ s
-    simp only [ZT.toZ_mul,ZT.toZ_sub,ZT.toZ_ofNat]
-    ipra_simps
-    unfold s
-    linear_combination -e
-  have raw := RationalGaussianNameEmbedding.distance_from_radius x y A D hD
-    (RationalValueBounds.radius_of_upper x y A D (hupper a b c d hb hd left) (hupper c d a b hd hb right))
-  exact distance_congr (GaussianEulerDecayOrder.fraction_embedding _ _ hb)
-    (GaussianEulerDecayOrder.fraction_embedding _ _ hd) (.eqRefl _) (.eqRefl _) raw
+export GaussianFractionDistance (fraction_distance)
 
 theorem finite_rate (r m L : PTm n) (hs : Γ ⊢[PRAAx] gridSource m L) :
     Γ ⊢[PRAAx] distanceBounded (wallisValue (succ r)) (piGrid (succ m) L)

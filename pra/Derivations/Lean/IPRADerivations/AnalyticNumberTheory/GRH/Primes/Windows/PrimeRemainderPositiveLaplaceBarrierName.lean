@@ -1,6 +1,7 @@
 import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderPositiveLaplaceBarrierRefinement
 import IPRADerivations.Analysis.Geometry.Distances.GaussianEuclideanDistanceName
+import IPRADerivations.Analysis.RationalArithmetic.Distances.GaussianFractionDistance
 
 /-! The original bounded-search samples give a regular Gaussian name
 on the real axis, with a one-unit error against any finer sample. -/
@@ -12,40 +13,18 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrimeRemainderPositiveLaplace
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open ComplexLogarithmRemainder (normSq eval_re_code eval_im_code)
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_represents radius_numerator_norm radius_congr)
+open GaussianDominantPairAlgebra (radiusPoint radius_congr)
 open GaussianNaturalFraction (radius_rescale)
 open GaussianEuclideanDistanceName (pointCN)
 open GaussianRationalDistanceOrder (distance_congr distance_from_later_observations)
-open GaussianRationalMetric (distanceBounded bounded_difference_iff)
-open GaussianRootAlgebra (equal_of_values normSq_equal re_sub im_sub)
+open GaussianRationalMetric (distanceBounded)
 open PrimeRemainderPositiveLaplaceBarrier (barrier)
 open PrimeRemainderPositiveLaplaceBarrierRefinement (dyadic_refinement_bracket)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem axis_gap_norm (a c : PTm n) (hc : Γ ⊢[PRAAx] le c a) :
-    Γ ⊢[PRAAx] normSq (GaussianRootAlgebra.sub (radiusNumerator a) (radiusNumerator c)) ≐
-      monus a c*monus a c := by
-  refine (normSq_equal (b := radiusNumerator (monus a c)) ?_).eqTrans (radius_numerator_norm _)
-  have e := natEq (eq_add_of_le hc)
-  apply equal_of_values
-  · simp only [re_sub,radiusNumerator,eval_re_code,ZT.toZ_ofNat]
-    simp only [Q.mk_add,map_add] at e
-    linear_combination e
-  · simp only [im_sub,radiusNumerator,eval_im_code,ZT.toZ_ofNat,Q.mk_zero,map_zero,sub_zero]
-
-/-- Read the bound on the ordered real numerator difference using the
-existing Gaussian rational distance on a common denominator. -/
-theorem same_denominator_distance (a c D W B : PTm n)
-    (hD : Γ ⊢[PRAAx] le one D) (hB : Γ ⊢[PRAAx] le one B)
-    (hc : Γ ⊢[PRAAx] le c a) (hgap : Γ ⊢[PRAAx] le (B*monus a c) (W*D)) :
-    Γ ⊢[PRAAx] distanceBounded (radiusPoint a D) (radiusPoint c D) W B := by
-  refine (bounded_difference_iff _ _ _ _ _ _ _ hD hB (radius_represents a D hD)
-    (radius_represents c D hD)).iffMpr ?_
-  exact le_congr ((by ipra_ring : Γ ⊢[PRAAx] (B*monus a c)*(B*monus a c) ≐ (B*B)*(monus a c*monus a c)).eqTrans
-    (congrMul (.eqRefl _) (axis_gap_norm a c hc).eqSymm)) (by ipra_ring) (Common.mul_le_mul hgap hgap)
+export GaussianFractionDistance (same_denominator_distance)
 
 def data (a b j w : PTm n) : PTm n := pairT a (pairT b (pairT j w))
 

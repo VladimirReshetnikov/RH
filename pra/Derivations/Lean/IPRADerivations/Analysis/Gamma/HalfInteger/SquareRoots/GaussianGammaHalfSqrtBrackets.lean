@@ -1,6 +1,7 @@
 import IPRADerivations.Analysis.Stirling.Wallis.GaussianGammaHalfWallisRate
 import IPRADerivations.Analysis.Exponential.PositiveAxis.NamedValues.GaussianNamedPositiveExponentialOrder
 import IPRADerivations.Foundations.SquareRootRelationalCandidates
+import IPRADerivations.Analysis.RationalArithmetic.Distances.GaussianFractionDistance
 
 /-!
 # Stability of bounded rational square-root selection
@@ -17,49 +18,18 @@ namespace LeanProofs.IPRA.Analysis.GaussianGammaHalfSqrtBrackets
 open_ipra
 open GaussianPositiveRationalLogarithm (fraction)
 open GaussianRationalMetric (distanceBounded)
-open GaussianRationalHorner (positive_product scalar_congr)
+open GaussianRationalHorner (positive_product)
 open GaussianCoefficientNameBounds (unit unit_positive)
 open LeanProofs.IPRA.Foundations.SquareRootRelationalCandidates (candidate)
-open RationalUpperRepresentation (upper_from_representations)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (Q.mk _ t)
 
 theorem fraction_first_represents (a b : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
-    Γ ⊢[PRAAx] RationalArithmetic.represents (fstT (fraction a b)) (ZT.ofNat a) b := by
-  let x := RationalCubeMidpoint.fraction a b
-  have e : Γ ⊢[PRAAx] RationalArithmetic.recode x ≐ fstT (fraction a b) :=
-    (fst_pair _ _).eqSymm.eqTrans (congrFst (GaussianEulerDecayOrder.fraction_embedding a b hb))
-  exact scalar_congr e (.eqRefl _) (.eqRefl _)
-    (RationalGaussianEmbedding.scalar_recode_represents _ _ _ (RationalCubeMidpoint.fraction_represents a b hb))
+    Γ ⊢[PRAAx] RationalArithmetic.represents (fstT (fraction a b)) (ZT.ofNat a) b :=
+  GaussianNaturalFraction.scalar_represents a b hb
 
-private theorem native_upper (a b c d K D : PTm n)
-    (hb : Γ ⊢[PRAAx] le one b) (hd : Γ ⊢[PRAAx] le one d)
-    (h : Γ ⊢[PRAAx] RationalValueBounds.upper (fstT (fraction a b)) (fstT (fraction c d)) K D) :
-    Γ ⊢[PRAAx] le (D*(a*d)) (D*(c*b)+K*b*d) := by
-  let l := ZT.ofNat (D*d)*ZT.ofNat a
-  let r := ZT.ofNat (D*b)*ZT.ofNat c+ZT.ofNat (K*b*d)
-  have e := zle_toZ (upper_from_representations _ _ b d K D _ _
-    (fraction_first_represents a b hb) (fraction_first_represents c d hd) h)
-  apply le_of_eq_add (d := PolynomialBisection.slack l r)
-  apply deriveNat
-  dsimp only [l,r]
-  simp only [ZT.toZ_mul,ZT.toZ_add,ZT.toZ_ofNat] at e
-  unfold PolynomialBisection.slack
-  ipra_simps
-  linear_combination -e
-
-theorem fraction_gap (a b c d K D : PTm n)
-    (hb : Γ ⊢[PRAAx] le one b) (hd : Γ ⊢[PRAAx] le one d)
-    (hD : Γ ⊢[PRAAx] le one D)
-    (h : Γ ⊢[PRAAx] distanceBounded (fraction a b) (fraction c d) K D) :
-    Γ ⊢[PRAAx] le (D*(a*d)) (D*(c*b)+K*b*d) ⋏
-      le (D*(c*b)) (D*(a*d)+K*d*b) := by
-  have left := GaussianNamedPositiveExponentialOrder.scalar_coordinate_distance _ _ _ _ hD h
-  have right := GaussianNamedPositiveExponentialOrder.scalar_coordinate_distance _ _ _ _ hD
-    (GaussianRationalDistanceOrder.distance_symmetric _ _ _ _ hD h)
-  exact .andI (native_upper a b c d K D hb hd (RationalValueBounds.upper_of_radius _ _ _ _ left))
-    (native_upper c d a b K D hd hb (RationalValueBounds.upper_of_radius _ _ _ _ right))
+export GaussianFractionDistance (fraction_gap)
 
 theorem square_budget (x y K : PTm n)
     (h : Γ ⊢[PRAAx] le (x*x) (y*y+K*K)) :
@@ -109,7 +79,7 @@ theorem bounded_root_close (a b A B p K : PTm n)
     le_congr (mul_comm x H) (by dsimp only [y]; ipra_ring) (mul_le_mul_right H less)
   have west : Γ ⊢[PRAAx] le (H*(j*b)) (H*(a*H)+(K+one)*H*b) :=
     le_congr (mul_comm y H) (by dsimp only [x]; ipra_ring) (mul_le_mul_right H more)
-  exact GaussianGammaHalfWallisRate.fraction_distance _ _ _ _ _ _ hb hH hH east west
+  exact GaussianFractionDistance.fraction_distance _ _ _ _ _ _ hb hH hH east west
 
 theorem actual_bounded_sqrt_selection_error_closed :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 6

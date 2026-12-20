@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Distances.MetricTactics
 import IPRADerivations.Analysis.Gamma.BohrMollerup.GaussianBohrMollerupComparison
 import IPRADerivations.Analysis.Gamma.BohrMollerup.Named.GaussianBohrMollerupNativeNormalization
 import IPRADerivations.Analysis.Stirling.Bounds.Multiplicative.GaussianStirlingMultiplicativeBoundsStrictOrder
@@ -27,9 +28,8 @@ open GaussianNamedRealOrderEnvelope (envelope order_from_envelope)
 open GaussianNamedRealOrderTransport (transport)
 open GaussianNaturalScaleProductName (productF productData)
 open GaussianPositiveRationalLogarithm (fraction)
-open GaussianRationalHorner (qzero positive_product ofGaussian_canonical)
+open GaussianRationalHorner (qzero positive_product)
 open GaussianRationalMetric (distanceBounded)
-open GaussianRationalReciprocal (bound_congr)
 open GaussianStirlingGammaLogarithm (source)
 open RationalValueBounds (upper upper_congr upper_of_radius upper_mono upper_triangle)
 
@@ -40,13 +40,8 @@ local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)
 def cutoff (a p : PTm n) (b : PTm n) : PTm n := succ (a*(a+b)*unit p)
 
 private theorem fraction_distance (r b : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
-    Γ ⊢[PRAAx] distanceBounded (fraction r b) qzero r b := by
-  let q := fraction r b
-  have hq := ofGaussian_canonical (Γ := Γ) (ComplexLogarithmRemainder.scale r ComplexLogarithmRemainder.oneCode) b hb
-  have v := GaussianEulerDecayFactorBounds.fraction_is_radius_point r b hb
-  have bound := bound_congr v.eqSymm (.eqRefl _) (.eqRefl _)
-    (GaussianDominantPairAlgebra.radius_bounded r b hb)
-  exact bound_congr (GaussianRationalReconstruction.qsub_zero_right q hq).eqSymm (.eqRefl _) (.eqRefl _) bound
+    Γ ⊢[PRAAx] distanceBounded (fraction r b) qzero r b :=
+  MetricTactics.distance_zero_of_bounded hb (GaussianNaturalFraction.fraction_bound r b hb)
 
 theorem same_precision_comparison (P Q : Presentation) (a b p y : PTm n)
     (hp : Γ ⊢[PRAAx] laws P) (hq : Γ ⊢[PRAAx] laws Q) (s : Γ ⊢[PRAAx] source a b) :

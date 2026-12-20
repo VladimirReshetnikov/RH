@@ -1,4 +1,4 @@
-import IPRADerivations.Analysis.Stirling.Wallis.GaussianGammaHalfWallisRate
+import IPRADerivations.Analysis.RationalArithmetic.Distances.GaussianFractionDistance
 
 /-!
 # Quantitative uniqueness for the positive golden-ratio equation
@@ -16,9 +16,8 @@ namespace LeanProofs.IPRA.Analysis.GaussianGoldenRatioRationalUniqueness
 open_ipra
 open GaussianPositiveRationalLogarithm (fraction)
 open GaussianRationalMetric (distanceBounded)
-open GaussianGammaHalfWallisRate (fraction_distance)
+open GaussianFractionDistance (fraction_distance)
 open GaussianRationalHorner (positive_product)
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (le_mul_mono)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)
@@ -32,7 +31,7 @@ private theorem scaled_cancel (x y S T U K : PTm n)
     (h : Γ ⊢[PRAAx] le (U*x*S) (U*y*S+K*(T*T))) :
     Γ ⊢[PRAAx] le (U*x) (U*y+two*K*T) := by
   refine .orE (le_total x y) ?_ ?_
-  · exact le_trans (le_mul_mono (le_refl U) Prf.hyp0) (le_add_right _ _)
+  · exact le_trans (mul_le_mul_left U Prf.hyp0) (le_add_right _ _)
   · let Δ := le y x :: Γ
     let r := monus x y
     have eq : Δ ⊢[PRAAx] x ≐ y+r := eq_add_of_le Prf.hyp0
@@ -42,7 +41,7 @@ private theorem scaled_cancel (x y S T U K : PTm n)
       le_of_add_le_add_right (c := U*y*S) (le_congr (by ipra_ring) (by ipra_ring) scaled)
     have more : Δ ⊢[PRAAx] le (T*(U*r)) (T*(two*K*T)) := by
       ipra_le (Groth.ι (Q.mk Δ (U*r)))*sl hS.wk+2*sl reduced
-    have small := RationalValueBounds.positive_cancel hT.wk more
+    have small := Common.mul_cancel_le hT.wk more
     exact le_congr (congrMul (.eqRefl U) eq.eqSymm) (.eqRefl _) (by ipra_le sl small)
 
 theorem residual_distance (a b c d K J U : PTm n)
@@ -59,7 +58,7 @@ theorem residual_distance (a b c d K J U : PTm n)
     apply mul_le_cancel (d' := one)
     ipra_le sl lower+𝔞 d
   have low : Γ ⊢[PRAAx] le T (x+y) :=
-    le_trans (le_mul_mono (le_refl b) leC) (le_congr (mul_comm c b) (.eqRefl _) (le_add_left y x))
+    le_trans (mul_le_mul_left b leC) (le_congr (mul_comm c b) (.eqRefl _) (le_add_left y x))
   have eq : Γ ⊢[PRAAx] x+y ≐ T+S := eq_add_of_le low
   have hi : Γ ⊢[PRAAx] le (T+two*T) (two*(x+y)) := by
     dsimp only [T,x,y]

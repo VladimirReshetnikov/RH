@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.Stirling.Binet.Kernel.GaussianBinetKernelCofinal
-import IPRADerivations.Analysis.Stirling.Wallis.GaussianGammaHalfWallisRate
+import IPRADerivations.Analysis.RationalArithmetic.Distances.GaussianFractionDistance
 
 /-!
 # Time continuity of the actual Binet kernel
@@ -195,8 +195,9 @@ theorem cofinal_rate (A B a b T E D : PTm n) (h : Γ ⊢[PRAAx] source A B a b T
 theorem mesh_input (A B j T : PTm n) (hB : Γ ⊢[PRAAx] le one B) (hT : Γ ⊢[PRAAx] le (A+j) (T*B)) :
     Γ ⊢[PRAAx] source A B (A+j) B T j B := by
   refine .andI hB (.andI hB (.andI hB (.andI (le_trans (le_add_right A j) hT) (.andI hT ?_))))
-  exact GaussianGammaHalfWallisRate.fraction_distance A B (A+j) B j B hB hB hB
-    (le_of_eq_add (d := two*j*B*B) (by ipra_ring)) (le_of_eq_add (d := zero) (by ipra_ring))
+  exact distance_congr (GaussianNaturalFraction.fraction_is_radius_point A B hB).eqSymm
+    (GaussianNaturalFraction.fraction_is_radius_point (A+j) B hB).eqSymm (.eqRefl _) (.eqRefl _)
+    (GaussianFractionDistance.increment_distance A (A+j) j B j B hB hB (.eqRefl _) (le_refl _))
 
 theorem actual_finite_Binet_kernel_mesh_rate_closed :
     ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 5

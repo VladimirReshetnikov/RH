@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.PrimeRemainderZerothGeometricCharges
 import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Windows.CenteredGeometricPrimeMoment
+import IPRADerivations.Analysis.RationalArithmetic.Distances.GaussianFractionDistance
 
 /-! Quantitative finite normalization of the original center mass
 and harmonic pole charge, using the exact terminal corrections. -/
@@ -15,12 +16,12 @@ open LeanProofs.IPRA.Analysis.Products (fact)
 open CenteredGeometricPrimeMoment (harmonicSlope harmonic_slope_bounds)
 open GaussianCoefficientNameBounds (bounded_radius_mono unit unit_positive)
 open GaussianDominantPairAlgebra (radius_bounded radius_congr radiusPoint)
-open GaussianEulerIncompleteFactorialDenominator (radius_add_same radius_rescale)
-open GaussianRationalDistanceOrder (distance_congr distance_symmetric)
-open GaussianRationalHorner (ofGaussian_canonical positive_product qadd)
-open GaussianRationalMetric (bounded distanceBounded qsub)
-open GaussianRationalReciprocal (bound_congr qone)
-open GaussianRationalSyntheticDivision (qadd_sub_cancel qsub_congr)
+open GaussianNaturalFraction (radius_rescale)
+open GaussianFractionDistance (increment_distance)
+open GaussianRationalDistanceOrder (distance_congr)
+open GaussianRationalHorner (positive_product)
+open GaussianRationalMetric (bounded distanceBounded)
+open GaussianRationalReciprocal (qone)
 open GaussianRationalTravelScaling (diagonal_point)
 open PrimeRemainderZerothGeometricCharges
   (constant_boundary constantNumerator linear_boundary linearNumerator massDenominator)
@@ -35,17 +36,6 @@ def constantMass (grid : Grid) (horizon : PTm 1) (x : PTm n) : PTm n :=
 
 def linearMass (grid : Grid) (horizon : PTm 1) (x : PTm n) : PTm n :=
   radiusPoint (linearNumerator grid horizon x) (massDenominator grid horizon x)
-
-private theorem normalized_boundary_distance (A B W D R U : PTm n)
-    (hD : Γ ⊢[PRAAx] le one D) (hU : Γ ⊢[PRAAx] le one U)
-    (e : Γ ⊢[PRAAx] A+W ≐ B) (pay : Γ ⊢[PRAAx] le (W*U) (R*D)) :
-    Γ ⊢[PRAAx] distanceBounded (radiusPoint A D) (radiusPoint B D) R U := by
-  have norm := bounded_radius_mono _ _ _ _ _ hD hU pay (radius_bounded W D hD)
-  have form : Γ ⊢[PRAAx] radiusPoint B D ≐ qadd (radiusPoint A D) (radiusPoint W D) :=
-    (radius_congr e.eqSymm (.eqRefl _)).eqTrans (radius_add_same A W D hD).eqSymm
-  have diff : Γ ⊢[PRAAx] qsub (radiusPoint B D) (radiusPoint A D) ≐ radiusPoint W D :=
-    (qsub_congr form (.eqRefl _)).eqTrans (qadd_sub_cancel _ _ (ofGaussian_canonical _ _ hD))
-  exact distance_symmetric _ _ _ _ hU (bound_congr diff.eqSymm (.eqRefl _) (.eqRefl _) norm)
 
 /-- The normalized literal constant and linear moments have their
 dyadic terminal radii at the original geometric horizon. -/
@@ -71,9 +61,9 @@ theorem mass_errors (grid : Grid) (horizon : PTm 1) (r x : PTm n)
   have tail : Γ ⊢[PRAAx] le (T*U) D :=
     le_congr (by dsimp only [T,W]; ipra_ring) den
       (mul_le_mul_left (A*num 9) (geometric_terminal_power grid horizon r x hS hH))
-  have c := normalized_boundary_distance _ D T D one U hD hU (constant_boundary grid horizon x)
+  have c := increment_distance _ D T D one U hD hU (constant_boundary grid horizon x)
     (le_congr (.eqRefl _) (one_mul D).eqSymm tail)
-  have l := normalized_boundary_distance _ (S*D) (A*(H+S)*W) D (H+S) U hD hU (linear_boundary grid horizon x)
+  have l := increment_distance _ (S*D) (A*(H+S)*W) D (H+S) U hD hU (linear_boundary grid horizon x)
     (le_congr (by dsimp only [T]; ipra_ring) (.eqRefl _) (mul_le_mul_left (H+S) tail))
   have read : Γ ⊢[PRAAx] radiusPoint (S*D) D ≐ radiusPoint S one :=
     (radius_congr (.eqRefl _) (one_mul D).eqSymm).eqTrans (radius_rescale S one D (le_refl _) hD)
@@ -108,7 +98,7 @@ theorem harmonic_slope_payment (a S M L : PTm n)
         ((congrMul (.eqRefl A) split.eqSymm).eqTrans (by ipra_ring))
     exact le_congr left (.eqRefl _) low
   have payment : Γ ⊢[PRAAx] le (D*A) (E*F) := le_of_add_le_add_right size
-  have close := normalized_boundary_distance (S*Z) (E*F) D F E A hF hA split payment
+  have close := increment_distance (S*Z) (E*F) D F E A hF hA split payment
   have read : Γ ⊢[PRAAx] radiusPoint (E*F) F ≐ radiusPoint E one :=
     (radius_congr (.eqRefl _) (one_mul F).eqSymm).eqTrans (radius_rescale E one F (le_refl _) hF)
   exact .andI slope (distance_congr (.eqRefl _) read (.eqRefl _) (.eqRefl _) close)

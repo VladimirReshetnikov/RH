@@ -1,4 +1,5 @@
 import IPRADerivations.Analysis.Integration.Partitions.GaussianRationalPanelTailDistance
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRealUpperCancellation
 
 /-!
 # One-sided observed companion bounds for actual complex panel tails
@@ -19,10 +20,6 @@ open GaussianPositiveRadiusFiniteSum (boundBy add_bound enlarge_radius)
 open GaussianRationalPanelTailDistance (threeSum original_tail_distance)
 open RationalGaussianRealPart (real_zero_represents)
 open RationalValueBounds (upper upper_congr upper_triangle upper_of_radius)
-open RationalRepresentedUpper (left right to_signed from_signed)
-open RationalArithmetic (add add_value addNumerator productDenominator)
-open RationalSupMetric (numeratorOf denominatorOf)
-open PolynomialBisection (slack)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -30,28 +27,9 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 including arbitrary raw encodings of the middle and tail values. -/
 theorem real_add_cancel (middle tails A B : PTm n)
     (h : Γ ⊢[PRAAx] upper (fstT (qadd middle tails)) (fstT middle) A B) : Γ ⊢[PRAAx]
-    upper (fstT tails) (fstT qzero) A B := by
-  let a := fstT middle
-  let b := fstT tails
-  let E := denominatorOf a
-  let F := denominatorOf b
-  let u := numeratorOf a
-  let v := numeratorOf b
-  have hs : Γ ⊢[PRAAx] upper (add a b) a A B :=
-    upper_congr (RationalGaussianRealPart.real_add middle tails) (.eqRefl _) (.eqRefl _) (.eqRefl _) h
-  have signed := to_signed (add a b) a (addNumerator a b) u (productDenominator a b) E A B
-    (add_value a b) (RationalRepresentations.represents_self a) hs
-  apply from_signed b (fstT qzero) v (ZT.ofNat zero) F one A B
-    (RationalArgmin.denominator_positive b) (le_refl one) (RationalRepresentations.represents_self b)
-    (real_zero_represents one)
-  apply PolynomialBisection.zle_scale_cancel (c := E*E)
-    (positive_product _ _ (RationalArgmin.denominator_positive a) (RationalArgmin.denominator_positive a))
-  apply zle_of_toZ (slack (left (addNumerator a b) E B) (right u (productDenominator a b) E A B))
-  have order := zle_toZ signed
-  dsimp only [E,F,u,v] at order ⊢
-  simp only [left,right,slack,addNumerator,productDenominator,ZT.toZ_add,ZT.toZ_mul,ZT.toZ_ofNat] at order ⊢
-  ipra_simps
-  linear_combination order
+    upper (fstT tails) (fstT qzero) A B :=
+  upper_congr (.eqRefl _) RationalGaussianRealPart.real_zero.eqSymm (.eqRefl _) (.eqRefl _)
+    (GaussianRealUpperCancellation.cancel_real_add middle tails A B h)
 
 theorem three_rearrangement (left middle right : PTm n) : Γ ⊢[PRAAx]
     threeSum left middle right ≐ qadd middle (qadd left right) :=

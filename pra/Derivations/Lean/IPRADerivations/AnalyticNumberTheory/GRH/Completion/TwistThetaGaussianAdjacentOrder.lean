@@ -1,7 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaOriginalGaussian
 import IPRADerivations.Analysis.Exponential.PositiveAxis.FiniteEstimates.GaussianPositiveExponentialOrder
-import IPRADerivations.Analysis.Exponential.PositiveAxis.NamedValues.GaussianNamedPositiveExponentialOrder
-import IPRADerivations.Analysis.RationalArithmetic.Representations.RationalRepresentedUpper
+import IPRADerivations.Analysis.RationalArithmetic.Distances.GaussianRadiusIntegerGap
 
 /-! Adjacent Gaussian arguments are ordered even though their actual
 nested observations of π may use different rational clocks. -/
@@ -14,7 +13,6 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianDominantPairAlgebra (radiusPoint)
-open GaussianNamedPositiveExponentialOrder (scalar_coordinate_distance)
 open GaussianPositiveExponentialOrder (argument_and_cutoff_monotone radius_real_representation)
 open GaussianPositiveExponentialTermBound (actual_positive_fraction)
 open GaussianRationalPolynomialExponential (scalarSum)
@@ -22,13 +20,10 @@ open GaussianRationalMetric (distanceBounded)
 open GaussianRationalDistanceOrder (distance_at_earlier_precisions distance_congr distance_radius_mono)
 open GaussianRationalHorner (positive_product)
 open RationalArgmin (rationalLE)
-open RationalValueBounds (upper_of_radius)
 open TwistThetaGaussianSchedule (piNumerator piDenominator pi_sample_at pi_guard)
 open TwistThetaOriginalGaussian (piClock argumentPiClock argumentRadius weightCutoff)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)
 
 private theorem pi_cross_budget (p k l : PTm n)
     (hk : Γ ⊢[PRAAx] le p k) (hl : Γ ⊢[PRAAx] le p l) :
@@ -49,16 +44,7 @@ private theorem pi_cross_budget (p k l : PTm n)
       (.eqRefl _) (.eqRefl _) raw
   have near := distance_radius_mono _ _ _ _ two J (positive_product J J hJ hJ) hJ
     (le_congr (.eqRefl _) (by ipra_ring) (le_refl ((J+J)*J))) read
-  have ordered := upper_of_radius _ _ _ _ (scalar_coordinate_distance _ _ two J hJ near)
-  let L := RationalRepresentedUpper.left (ZT.ofNat A) D J
-  let R := RationalRepresentedUpper.right (ZT.ofNat C) B D two J
-  have signed := RationalRepresentedUpper.to_signed _ _ _ _ B D two J
-    (radius_real_representation A B hB) (radius_real_representation C D hD) ordered
-  have exactSlack : ZT.toZ Γ L + 𝔞(PolynomialBisection.slack L R) = ZT.toZ Γ R := zle_toZ signed
-  refine le_of_eq_add (d := PolynomialBisection.slack L R) (deriveNat ?_)
-  simp only [L, R, RationalRepresentedUpper.left, RationalRepresentedUpper.right,
-    ZT.toZ_add, ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_mul, Q.mk_add, map_mul, map_add] at exactSlack ⊢
-  linear_combination -exactSlack
+  exact GaussianRadiusIntegerGap.fraction_distance A B C D two J hB hD hJ near
 
 /-- The step from n to n+1 pays any discrepancy between the actual π
 samples once n is below the observer's dyadic denominator. -/

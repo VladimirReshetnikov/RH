@@ -1,5 +1,6 @@
 import IPRADerivations.Analysis.Beta.Endpoints.Upper.GaussianBetaUpperRowDampedError
 import IPRADerivations.Analysis.Integration.Moments.Decay.GaussianMonomialDecayQuadrature
+import IPRADerivations.Analysis.RationalArithmetic.Distances.GaussianFractionDistance
 
 /-!
 # Exact scalar row majorants and the literal monomial-decay observation
@@ -37,27 +38,7 @@ def referenceFraction (q d a b N : PTm n) : PTm n :=
 def scaledMonomial (r d a b N : PTm n) : PTm n :=
   qmul (radiusPoint one N) (GaussianMonomialDecayMajorant.sample r d a b)
 
-/-- Exact positive fraction gap, interpreted in the original Gaussian metric. -/
-theorem fraction_gap_distance (A B C D X Y : PTm n)
-    (hB : Γ ⊢[PRAAx] le one B) (hD : Γ ⊢[PRAAx] le one D) (hY : Γ ⊢[PRAAx] le one Y)
-    (gap : Γ ⊢[PRAAx] Y*(A*D) ≐ Y*(C*B)+X*B*D) : Γ ⊢[PRAAx]
-    distanceBounded (embed (fraction A B)) (embed (fraction C D)) X Y := by
-  have e := natEq gap
-  have left : Γ ⊢[PRAAx] RationalValueBounds.upper (fraction A B) (fraction C D) X Y := by
-    apply RationalCubeInfimumIntervals.upper_of_representations _ _ (ZT.ofNat A) (ZT.ofNat C) B D X Y hB hD
-      (fraction_represents A B hB) (fraction_represents C D hD)
-    apply zle_of_toZ zero
-    simp only [ZT.toZ_mul,ZT.toZ_sub,ZT.toZ_ofNat]
-    ipra_simps
-    linear_combination e
-  have right : Γ ⊢[PRAAx] RationalValueBounds.upper (fraction C D) (fraction A B) X Y := by
-    apply RationalCubeInfimumIntervals.upper_of_representations _ _ (ZT.ofNat C) (ZT.ofNat A) D B X Y hD hB
-      (fraction_represents C D hD) (fraction_represents A B hB)
-    apply zle_of_toZ (two*X*B*D)
-    simp only [ZT.toZ_mul,ZT.toZ_sub,ZT.toZ_ofNat]
-    ipra_simps
-    linear_combination -e
-  exact RationalGaussianNameEmbedding.distance_from_radius _ _ X Y hY (RationalValueBounds.radius_of_upper _ _ X Y left right)
+export GaussianFractionDistance (fraction_gap_distance)
 
 theorem scalar_denominator_positive (p v q R a b N : PTm n) (hb : Γ ⊢[PRAAx] le one b) (hN : Γ ⊢[PRAAx] le one N) : Γ ⊢[PRAAx]
     le one (monomialDenominator p v q R a b N) :=

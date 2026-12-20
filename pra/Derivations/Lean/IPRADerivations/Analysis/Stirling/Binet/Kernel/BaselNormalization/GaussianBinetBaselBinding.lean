@@ -2,6 +2,7 @@ import IPRADerivations.Analysis.Integration.Quadrature.BaselRiemann
 import IPRADerivations.Analysis.Stirling.Wallis.GaussianGammaHalfWallisRate
 import IPRADerivations.Analysis.Stirling.Expansions.OddSeries.GaussianStirlingOddCoefficients
 import IPRADerivations.Analysis.Names.Arithmetic.RationalReciprocalPowerName
+import IPRADerivations.Analysis.RationalArithmetic.Distances.GaussianFractionDistance
 
 /-!
 # Literal reciprocal squares in the original Basel estimate
@@ -31,11 +32,8 @@ open GaussianStirlingOddCoefficients (fraction_equal fraction_embed fraction_add
 open Products (fact)
 open RationalGaussianEmbedding (embed embed_at embedF embed_add)
 open RationalReciprocalPowerTail (reciprocalPower tail tail_succ tail_zero)
-open RationalValueBounds (upper radius radius_of_upper)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-local notation "𝔞" t:max => Groth.ι (Q.mk Γ t)
-local notation "scalarFraction" => GaussianEuclideanDistanceName.fraction
 
 def literalSum (m : PTm n) : PTm n := embed (tail two zero m)
 
@@ -102,23 +100,14 @@ theorem literal_sum_cleared (m L : PTm n) (h : Γ ⊢[PRAAx] le m L) : Γ ⊢[PR
     simpa only [subst_clearingLaw,Syn.subst_var,Syn.subst_inst_shift,Syn.inst_zero] using hall.allE m
   exact hm.impE h
 
-private theorem fraction_upper_same (A B E U : PTm n) (hE : Γ ⊢[PRAAx] le one E)
-    (h : Γ ⊢[PRAAx] le (U*A) (U*B+E)) : Γ ⊢[PRAAx] upper (scalarFraction A E) (scalarFraction B E) one U := by
-  apply RationalCubeInfimumIntervals.upper_of_representations _ _ _ _ E E one U hE hE
-    (GaussianEuclideanDistanceName.fraction_represents A E hE) (GaussianEuclideanDistanceName.fraction_represents B E hE)
-  apply zle_of_toZ (E*monus (U*B+E) (U*A))
-  have e := natEq (eq_add_of_le h)
-  simp only [ZT.toZ_mul, ZT.toZ_sub, ZT.toZ_ofNat]
-  ipra_simps
-  linear_combination -𝔞(E)*e
-
 private theorem fraction_distance_same (A B E U : PTm n) (hE : Γ ⊢[PRAAx] le one E) (hU : Γ ⊢[PRAAx] le one U)
     (h : Γ ⊢[PRAAx] le (U*A) (U*B+E)) (h' : Γ ⊢[PRAAx] le (U*B) (U*A+E)) : Γ ⊢[PRAAx]
-    distanceBounded (fraction A E) (fraction B E) one U := by
-  have r : Γ ⊢[PRAAx] radius (scalarFraction A E) (scalarFraction B E) one U :=
-    radius_of_upper _ _ _ _ (fraction_upper_same A B E U hE h) (fraction_upper_same B A E U hE h')
-  exact distance_congr (fraction_embed A E hE) (fraction_embed B E hE) (.eqRefl _) (.eqRefl _)
-    (RationalGaussianNameEmbedding.distance_from_radius _ _ _ _ hU r)
+    distanceBounded (fraction A E) (fraction B E) one U :=
+  distance_congr (GaussianNaturalFraction.fraction_is_radius_point A E hE).eqSymm
+    (GaussianNaturalFraction.fraction_is_radius_point B E hE).eqSymm (.eqRefl _) (.eqRefl _)
+    (GaussianFractionDistance.distance_of_bounds A B E one U hE hU
+      (le_congr (.eqRefl _) (congrAdd (.eqRefl _) (one_mul E).eqSymm) h)
+      (le_congr (.eqRefl _) (congrAdd (.eqRefl _) (one_mul E).eqSymm) h'))
 
 theorem finite_Basel_distance (p m L : PTm n) (hm : Γ ⊢[PRAAx] le (cut p) m)
     (hL : Γ ⊢[PRAAx] le (succ (two*cut p)) L)
