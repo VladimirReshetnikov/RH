@@ -12,25 +12,13 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open RationalArithmetic (multiply)
-open RationalFiniteFubini (rowFirst columnFirst row_sum_at column_sum_at columnSumBody)
-open GaussianRationalFubini (column_entry)
-open RationalDeterminantPrimeIntegral (integralTerms integral_sum subst_integral)
-open RationalGaussianEmbedding (scalarZero subst_scalarZero)
-open LeanProofs.ConciseIPRA
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
-open TerminalModelInstances (all_iff)
-open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
-open RationalDeterminantPrimeIntegral (integral integral_multiply)
-open Primes (prime)
-open private integral_congr from IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalDeterminantPrimeIntegral
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation Generated)
+open RationalFiniteFubini (rowFirst columnFirst row_sum_at)
+open GaussianRationalFubini (column_entry)
 
 namespace FamilyNetwork
-variable {M : PRAModel} {x : M.V} (a : FamilyNetwork 1)
+variable {M : PRAModel} {x : M.V}
 
 theorem moment_sum (g : Generated M x) (W V T Q : PTm 2) (A : PTm 3) (r m t j : PTm 1)
     (data : ∀ i : PTm 1, lt i r ∈ theory M x →
@@ -39,20 +27,17 @@ theorem moment_sum (g : Generated M x) (W V T Q : PTm 2) (A : PTm 3) (r m t j : 
     (columnScalar (sampleMatrix W V T) r t j ≐
       columnFirst (TerminalJetChain.tensor W Q A) r m t) ∈ theory M x := by
   let K := TerminalJetChain.tensor W Q A
-  have nil : Uses (theory M x) [] := by simp [Uses]
   have eq : (RationalFiniteFubini.column (TerminalJetChain.first W (slotScalarMatrix V T)) j r t ≐
       rowFirst K r m t) ∈ theory M x := by
     refine sample_sum_eq g _ _ _ _ _ ?_
     intro i hi
-    have ctx := prepend (data i hi) nil
-    apply close (maximal M x) ctx
+    refine of_derivation (ipra_uses [data i hi]) ?_
     refine (column_entry _ _ _ _).eqTrans (Prf.eqTrans ?_
        ((row_sum_at _ _ _ _).eqTrans (TerminalJetChain.row_value W Q A i m t)).eqSymm)
     rw [TerminalJetChain.first_at]
-    exact RationalAlgebra.multiply_congr (.eqRefl _) (item ctx 0)
-  have ctx := prepend eq nil
-  exact close (maximal M x) ctx ((column_moment W V T r t j).eqTrans
-    ((item ctx 0).eqTrans (RationalFiniteFubini.fubini K r m t)))
+    exact RationalAlgebra.multiply_congr (.eqRefl _) Prf.hyp0
+  exact of_derivation (ipra_uses [eq]) ((column_moment W V T r t j).eqTrans
+    (Prf.hyp0.eqTrans (RationalFiniteFubini.fubini K r m t)))
 
 #print axioms moment_sum
 

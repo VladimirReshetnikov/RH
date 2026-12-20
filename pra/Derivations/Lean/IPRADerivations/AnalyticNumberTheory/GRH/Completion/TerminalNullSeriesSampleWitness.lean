@@ -11,25 +11,14 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open RationalArithmetic (multiply)
-open TerminalJetExponential (coefficients)
-open TerminalFillingKronecker (labelRange)
+open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation Generated all_iff)
 open GaussianRationalFubini (column_entry)
 open RationalGaussianEmbedding (scalarZero subst_scalarZero)
-open LeanProofs.ConciseIPRA
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
-open TerminalModelInstances (all_iff)
-open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
-open RationalDeterminantPrimeIntegral (integral integral_multiply)
-open Primes (prime)
-open private integral_congr from IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalDeterminantPrimeIntegral
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 
 namespace FamilyNetwork
-variable {M : PRAModel} {x : M.V} (a : FamilyNetwork 1)
+variable {M : PRAModel} {x : M.V}
 
 theorem fixed_width (H i : PTm 1) : inst2 (Syn.shift H) i (var 0) = H :=
   sample_read_shift H i
@@ -58,33 +47,21 @@ theorem shared_witness (g : Generated M x) (W V : PTm 2) (L H B s : PTm 1)
       rcases same i s hi hs with zero|key
       · exact zero
       exact False.elim (none ⟨i,hi,key⟩)
-    have ctx := prepend hs (prepend z (by simp [Uses] : Uses (theory M x) []))
     change (inst2 F i (pairT s u) ≐ scalarZero) ∈ theory M x
-    apply close (maximal M x) ctx
-    refine (column_entry (scalarMatrix f) i s u).eqTrans ?_
+    refine of_derivation (ipra_uses [hs, z]) ((column_entry (scalarMatrix f) i s u).eqTrans ?_)
     unfold f u
     rw [scalar_matrix_at,sample_matrix_at,fixed_width]
-    exact shared_zero _ _ _ _ (item ctx 0) (item ctx 1)
-  have ctx := prepend h (by simp [Uses] : Uses (theory M x) [])
-  exact nz (close (maximal M x) ctx (TerminalJetChain.sum_of_zero F L (pairT s u) (item ctx 0)))
+    exact shared_zero _ _ _ _ Prf.hyp0 Prf.hyp1
+  exact nz (of_derivation (ipra_uses [h]) (TerminalJetChain.sum_of_zero F L (pairT s u) Prf.hyp0))
 
 theorem shared_matrix (g : Generated M x) (W V : PTm 2) (p R D L H B : PTm 1)
     (same : sharedSamples (theory M x) V L H B) :
     matrixAgrees (sampleMatrix W V (Syn.shift H)) p R D L H (var 0) B ∈ theory M x := by
-  unfold matrixAgrees
-  rw [all_iff g]
-  simp only [Fm.subst_imp,subst_lt,subst_columnAgrees,subst_entry,Syn.subst_inst_shift,Syn.subst_var,Syn.inst_zero]
-  intro s hs
-  change lt s H ∈ theory M x at hs
-  change columnAgrees (sampleMatrix W V (Syn.shift H)) p R D L (var 0) s (entry B s) ∈ theory M x
-  unfold columnAgrees
-  rw [all_iff g]
-  simp only [Fm.subst_imp,subst_lt,subst_agreesWith,subst_inst3,Syn.subst_inst_shift,Syn.subst_var,Syn.inst_zero]
-  intro i hi
+  refine matrix_agrees_of_cells g _ _ _ _ _ _ _ _ ?_
+  intro i s hi hs
   rw [sample_matrix_at,fixed_width]
-  have ctx := prepend hs (prepend (same i s hi hs) (by simp [Uses] : Uses (theory M x) []))
-  exact close (maximal M x) ctx (shared_agrees p R D (inst2 W i (var 0)) (inst2 V i (var 0)) H s
-    (entry B s) (item ctx 0) (item ctx 1))
+  exact of_derivation (ipra_uses [hs, same i s hi hs])
+    (shared_agrees p R D (inst2 W i (var 0)) (inst2 V i (var 0)) H s (entry B s) Prf.hyp0 Prf.hyp1)
 
 #print axioms shared_matrix
 #print axioms fixed_width

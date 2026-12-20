@@ -11,25 +11,16 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open RationalArithmetic (multiply)
-open RationalFiniteFubini (rowFirst columnFirst row_sum_at column_sum_at columnSumBody)
-open GaussianRationalFubini (column_entry)
-open RationalDeterminantPrimeIntegral (integralTerms integral_sum subst_integral)
-open RationalGaussianEmbedding (scalarZero subst_scalarZero)
-open LeanProofs.ConciseIPRA
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
-open TerminalModelInstances (all_iff)
-open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
-open RationalDeterminantPrimeIntegral (integral integral_multiply)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation Generated all_iff)
+open RationalArithmetic (multiply)
+open RationalFiniteFubini (column_sum_at columnSumBody)
+open RationalDeterminantPrimeIntegral (integral integralTerms integral_sum subst_integral)
+open RationalMatrixAlgebra (integral_congr)
 open Primes (prime)
-open private integral_congr from IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalDeterminantPrimeIntegral
 
 namespace FamilyNetwork
-variable {M : PRAModel} {x : M.V} (a : FamilyNetwork 1)
+variable {M : PRAModel} {x : M.V}
 
 theorem moment_integral (g : Generated M x) (W V T Q : PTm 2) (A : PTm 3) (p r m t j : PTm 1)
     (hp : prime p ∈ theory M x)
@@ -41,20 +32,17 @@ theorem moment_integral (g : Generated M x) (W V T Q : PTm 2) (A : PTm 3) (p r m
          (RationalFiniteFubini.column (TerminalJetChain.first W A) l r t)) ∈ theory M x) :
     integral p (columnScalar (sampleMatrix W V T) r t j) ∈ theory M x := by
   let K := TerminalJetChain.tensor W Q A
-  have nil : Uses (theory M x) [] := by simp [Uses]
   have h : integralTerms (columnSumBody K) p (pairT r t) m ∈ theory M x := by
     unfold integralTerms
     rw [all_iff g]
     simp only [Fm.subst_imp,subst_lt,subst_integral,subst_inst2,Syn.subst_inst_shift,
       Syn.subst_var,Syn.inst_zero]
     intro l hl
-    have ctx := prepend (terms l hl) nil
-    exact close (maximal M x) ctx (integral_congr p ((column_sum_at K l r t).eqTrans
-      (TerminalJetChain.column_value W Q A l r t)) (item ctx 0))
+    exact of_derivation (ipra_uses [terms l hl]) (integral_congr (.eqRefl p)
+      ((column_sum_at K l r t).eqTrans (TerminalJetChain.column_value W Q A l r t)).eqSymm Prf.hyp0)
   have eq := moment_sum g W V T Q A r m t j data
-  have ctx := prepend hp (prepend h (prepend eq nil))
-  exact close (maximal M x) ctx (integral_congr p (item ctx 2)
-    (integral_sum (columnSumBody K) p (pairT r t) m (item ctx 0) (item ctx 1)))
+  exact of_derivation (ipra_uses [hp, h, eq]) (integral_congr (.eqRefl p) Prf.hyp2.eqSymm
+    (integral_sum (columnSumBody K) p (pairT r t) m Prf.hyp0 Prf.hyp1))
 
 #print axioms moment_integral
 

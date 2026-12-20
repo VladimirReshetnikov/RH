@@ -12,17 +12,11 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.ConciseIPRA
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
-open TerminalModelInstances (all_iff)
-open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
-open RationalDeterminantPrimeIntegral (integral integral_multiply)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open RationalDeterminantPrimeIntegral (integral)
 open Primes (prime)
-open private integral_congr from IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalDeterminantPrimeIntegral
 
 namespace FamilyNetwork
 variable {M : PRAModel} {x : M.V} (a : FamilyNetwork 1)
@@ -36,9 +30,9 @@ theorem flat_slots (D I P : PTm 1) (W V T : PTm 2) (r H t u : PTm 1)
     (data : a.sampleReplays D I (theory M x) P V T r t)
     (hu : lt u (r*H) ∈ theory M x) :
     a.replaySlots D I (theory M x) P (entry (flatRecords W V T r H t) u) := by
-  have ctx := prepend hu (by simp [Uses] : Uses (theory M x) [])
-  have b := close (maximal M x) ctx (sample_address r H u (item ctx 0))
-  have h := close (maximal M x) ctx (flat_at W V T r H t u (item ctx 0))
+  have use := ipra_uses [hu]
+  have b := of_derivation use (sample_address r H u Prf.hyp0)
+  have h := of_derivation use (flat_at W V T r H t u Prf.hyp0)
   exact a.sample_slots D I P _ _ _ _ _ h (data _ _ b.1)
 
 theorem flat_rows (D I P : PTm 1) (W V T : PTm 2) (r H t : PTm 1)
@@ -47,10 +41,11 @@ theorem flat_rows (D I P : PTm 1) (W V T : PTm 2) (r H t : PTm 1)
       integral a.p (sampleScalar (inst2 W i t) (inst2 V i t) j) ∈ theory M x) :
     a.powerRows D I (theory M x) P (flatRecords W V T r H t) (r*H) := by
   intro u hu
-  have ctx := prepend hu (by simp [Uses] : Uses (theory M x) [])
-  have b := close (maximal M x) ctx (sample_address r H u (item ctx 0))
-  have h := close (maximal M x) ctx (flat_at W V T r H t u (item ctx 0))
-  exact ⟨sample_integral _ _ _ _ _ _ hp h (weights _ _ b.1),a.flat_slots D I P W V T r H t u data hu⟩
+  have use := ipra_uses [hu]
+  have b := of_derivation use (sample_address r H u Prf.hyp0)
+  have h := of_derivation use (flat_at W V T r H t u Prf.hyp0)
+  exact ⟨sample_integral _ _ _ _ _ _ hp h (weights _ _ b.1),
+    a.sample_slots D I P _ _ _ _ _ h (data _ _ b.1)⟩
 
 #print axioms flat_slots
 #print axioms flat_rows

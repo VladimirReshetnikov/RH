@@ -12,17 +12,10 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.ConciseIPRA
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
-open TerminalModelInstances (all_iff)
-open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation Generated)
 open RationalDeterminantPrimeIntegral (integral integral_multiply)
 open Primes (prime)
-open private integral_congr from IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalDeterminantPrimeIntegral
 
 namespace FamilyNetwork
 variable {M : PRAModel} {x : M.V} (a : FamilyNetwork 1)
@@ -41,8 +34,8 @@ theorem flat_powered (g : Generated M x) (D I P : PTm 1) (W Y V T : PTm 2) (r H 
     exact ((data i hi).2.2.1 j hj).2
   · intro i j hi hj
     obtain ⟨_,_,rows,w⟩ := data i hi
-    have use := prepend hp (prepend w (prepend (rows j hj).1 (by simp [Uses] : Uses (theory M x) [])))
-    exact close (maximal M x) use (integral_multiply _ _ _ (item use 0) (item use 1) (item use 2))
+    exact of_derivation (ipra_uses [hp, w, (rows j hj).1])
+      (integral_multiply _ _ _ Prf.hyp0 Prf.hyp1 Prf.hyp2)
   · intro i hi
     exact ⟨(data i hi).1,(data i hi).2.1⟩
 

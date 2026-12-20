@@ -11,22 +11,12 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open RationalArithmetic (multiply)
-open TerminalJetExponential (coefficients)
-open TerminalFillingKronecker (labelRange)
-open GaussianRationalFubini (column_entry)
-open RationalGaussianEmbedding (scalarZero subst_scalarZero)
-open LeanProofs.ConciseIPRA
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
-open TerminalModelInstances (all_iff)
-open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
-open RationalDeterminantPrimeIntegral (integral integral_multiply)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation Generated)
+open RationalGaussianEmbedding (scalarZero)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open RationalDeterminantPrimeIntegral (integral)
 open Primes (prime)
-open private integral_congr from IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalDeterminantPrimeIntegral
 
 namespace FamilyNetwork
 variable {M : PRAModel} {x : M.V} (a : FamilyNetwork 1)
@@ -45,24 +35,17 @@ theorem shared_powered (g : Generated M x) (D I P : PTm 1) (W Y V : PTm 2) (L H 
     (same : sharedSamples (theory M x) V L H B)
     (check : sharedIntegral (theory M x) a.p W V L H) :
     a.poweredCoefficient D I (theory M x) P (RationalFiniteSum.sum (blendBody W Y) L (var 0)) := by
-  let f := sampleMatrix W V (Syn.shift H)
   let R := pw a.p a.J
-  have live : a.templateReady D I P (theory M x) f B L H (var 0) := by
-    intro s hs nz
-    obtain ⟨i,hi,key⟩ := shared_witness g W V L H B s same hs nz
-    have ctx := prepend key (by simp [Uses] : Uses (theory M x) [])
-    exact ⟨check s hs nz,a.replay_reweight D I P _ _ scalarZero
-      (close (maximal M x) ctx (item ctx 0).eqSymm) ((data i hi).2 s hs)⟩
-  refine ⟨templateTable f B L H (var 0),H,a.template_rows _ _ _ _ _ _ _ _ hp live,?_⟩
-  have nil : Uses (theory M x) [] := by simp [Uses]
-  have eq := shared_matrix g W V a.p R D L H B same
-  have total := flat_sum g W Y V (Syn.shift H) a.p R D L H (var 0) (by
-    intro i hi
+  refine a.template_powered D I P (sampleMatrix W V (Syn.shift H)) L H B (var 0) _ hp
+    (flat_sum g W Y V (Syn.shift H) a.p R D L H (var 0) ?_)
+    (shared_matrix g W V a.p R D L H B same) ?_
+  · intro i hi
     rw [fixed_width]
-    exact ⟨close (maximal M x) nil (le_refl _),(data i hi).1⟩)
-  have ctx := prepend total (prepend eq nil)
-  exact close (maximal M x) ctx ((item ctx 0).eqTrans
-    (template_sum f a.p R D L H (var 0) B (item ctx 1)))
+    exact ⟨of_derivation .nil (le_refl _),(data i hi).1⟩
+  · intro s hs nz
+    obtain ⟨i,hi,key⟩ := shared_witness g W V L H B s same hs nz
+    exact ⟨check s hs nz,a.replay_reweight D I P _ _ scalarZero
+      (of_derivation (ipra_uses [key]) Prf.hyp0.eqSymm) ((data i hi).2 s hs)⟩
 
 #print axioms shared_powered
 

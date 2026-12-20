@@ -12,16 +12,22 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
 open_ipra
 open LeanProofs.IPRA.Analysis
 open RationalArithmetic (multiply subst_multiply)
-open RationalAlgebra (multiply_congr multiply_associative multiply_commutative)
-open RationalFiniteSum (subst_sum)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open RationalGaussianEmbedding (scalarZero subst_scalarZero)
-open RationalArithmetic (select subst_select select_zero select_one)
+open RationalAlgebra (multiply_congr)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open RationalGaussianEmbedding (scalarZero)
+
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 def agreesWith (p R D u b : PTm n) :=
   powerTerm p R D u ≐ multiply (powerScalar u) (blendFactor p R D b)
 ipra_subst agreesWith
+
+/-- A slot whose scalar vanishes agrees with every template fraction. -/
+theorem agreesWith_of_zero (p R D u b : PTm n) (h : Γ ⊢[PRAAx] powerScalar u ≐ scalarZero) :
+    Γ ⊢[PRAAx] agreesWith p R D u b := by
+  have vanish (v : PTm n) : Γ ⊢[PRAAx] multiply (powerScalar u) v ≐ scalarZero :=
+    (multiply_congr h (.eqRefl v)).eqTrans (TerminalJetExponential.multiply_zero_left _)
+  exact (vanish (blendFactor p R D u)).eqTrans (vanish (blendFactor p R D b)).eqSymm
 
 theorem sample_agrees (p R D w V t j b : PTm n)
     (h : Γ ⊢[PRAAx] lt j t ⟶ blendFactor p R D (entry V j) ≐ blendFactor p R D b) :
@@ -32,9 +38,7 @@ theorem sample_agrees (p R D w V t j b : PTm n)
     refine (reweight_term _ _ _ _ _).eqTrans (multiply_congr ?_ (h.impE live))
     exact (pack_scalar _ _ _ _ _ _).eqSymm
   ipra_rw [sample_inactive w V t j late] using [subst_agreesWith]
-  unfold agreesWith
-  exact (empty_pack_term _ _ _).eqTrans ((multiply_congr (pack_scalar _ _ _ _ _ _)
-    (.eqRefl _)).eqTrans (TerminalJetExponential.multiply_zero_left _)).eqSymm
+  exact agreesWith_of_zero _ _ _ _ _ (pack_scalar _ _ _ _ _ _)
 
 def scalarMatrix (f : PTm 3) := powerScalar f
 
@@ -46,6 +50,7 @@ def columnScalar (f : PTm 3) (r t j : PTm n) :=
   RationalFiniteFubini.column (scalarMatrix f) j r t
 ipra_subst columnScalar
 
+#print axioms agreesWith_of_zero
 #print axioms sample_agrees
 #print axioms scalar_matrix_at
 
