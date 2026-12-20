@@ -247,15 +247,12 @@ theorem peDivRect_det_unimodular (p e A B r : PTm n) (hp : Γ ⊢[PRAAx] prime p
     integralRect_matMul p E Adj r r r hp hSub hAdjInt
   have hInvEq : Γ ⊢[PRAAx] matEq Binv Rinv r r :=
     matEq_symm (matEq_ratSmithInv_localSmithInv p B r hp hBInt hBNz)
-  have hAdjInv : Γ ⊢[PRAAx] matEq (scaleMat (reciprocal d) Adj r r) Rinv r r := by
-    have q1 : Γ ⊢[PRAAx] _ := scaleMat_scaleMat (reciprocal d) d Rinv r r
-    have q2 := scaleMat_congr_matEq (rationalEq_of_eq (multiply_reciprocal_left d hBNz))
-      (matEq_refl Rinv r r)
-    exact matEq_trans q1 (matEq_trans q2 (scaleMat_one Rinv r r))
+  have hAdjInv : Γ ⊢[PRAAx] matEq Rinv (scaleMat (reciprocal d) Adj r r) r r :=
+    RationalLocalInversion.matEq_scaleMat_reciprocal hBNz (matEq_refl Adj r r)
   have hDE : Γ ⊢[PRAAx] matEq D (scaleMat (pPow p e) E r r) r r :=
     matEq_symm (scaleMat_pPow_pInvPow p e D r r hp)
   have hE'Eq : Γ ⊢[PRAAx] matEq E' (scaleMat s (matMul E Adj r r r) r r) r r := by
-    have p1 := matEq_matMul hDE (matEq_trans hInvEq (matEq_symm hAdjInv))
+    have p1 := matEq_matMul hDE (matEq_trans hInvEq hAdjInv)
     have p2 : Γ ⊢[PRAAx] _ := scaleMat_mul_right (pPow p e) E (scaleMat (reciprocal d) Adj r r) r r r
     have p3 : Γ ⊢[PRAAx] _ := scaleMat_congr_matEq (rationalEq_refl (pPow p e))
       (scaleMat_mul_left (reciprocal d) E Adj r r r)

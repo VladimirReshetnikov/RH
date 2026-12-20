@@ -128,14 +128,8 @@ private theorem scaleMat_id_mul_inv (c ρ : PTm n) (hc : Γ ⊢[PRAAx] nonzero c
       (identityMat ρ) ρ ρ := by
   have p1 : Γ ⊢[PRAAx] _ := scaleMat_mul_left (reciprocal c) (scaleMat c (identityMat ρ) ρ ρ)
     (identityMat ρ) ρ ρ ρ
-  have p2 : Γ ⊢[PRAAx] _ := scaleMat_congr_matEq (rationalEq_refl (reciprocal c))
-    (matMul_id_right (scaleMat c (identityMat ρ) ρ ρ) ρ ρ)
-  have p3 : Γ ⊢[PRAAx] _ := scaleMat_scaleMat (reciprocal c) c (identityMat ρ) ρ ρ
-  have p4 : Γ ⊢[PRAAx] _ := scaleMat_congr_matEq
-    (rationalEq_of_eq ((multiply_commutative (reciprocal c) c).eqTrans (multiply_reciprocal_right c hc)))
-    (matEq_refl (identityMat ρ) ρ ρ)
-  have p5 : Γ ⊢[PRAAx] _ := scaleMat_one (identityMat ρ) ρ ρ
-  exact matEq_trans p1 (matEq_trans p2 (matEq_trans p3 (matEq_trans p4 p5)))
+  exact matEq_trans p1 (matEq_symm (RationalLocalInversion.matEq_scaleMat_reciprocal hc
+    (matEq_symm (matMul_id_right (scaleMat c (identityMat ρ) ρ ρ) ρ ρ))))
 
 /-! ## Section 1: Complementary-Lattice Jacobi Discriminant -/
 

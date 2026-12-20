@@ -168,6 +168,31 @@ theorem scaleMat_one (A M N : PTm n) :
     (rationalEq_of_eq ((scaleMat_at _ _ _ _ _ _ hi hj).eqTrans (multiply_one_left _)))
     (rationalEq_recode _)
 
+/-- Cancel a scale factor using any left inverse at the level of rational values. -/
+theorem scaleMat_cancel {c d A B m s : PTm n}
+    (hcd : Γ ⊢[PRAAx] rationalEq (multiply c d) scalarOne)
+    (eq : Γ ⊢[PRAAx] matEq A (scaleMat d B m s) m s) :
+    Γ ⊢[PRAAx] matEq (scaleMat c A m s) B m s :=
+  matEq_trans (scaleMat_congr_matEq (rationalEq_refl c) eq)
+    (matEq_trans (scaleMat_scaleMat c d B m s)
+      (matEq_trans (scaleMat_congr_matEq hcd (matEq_refl B m s)) (scaleMat_one B m s)))
+
+theorem scaleMat_reciprocal {c A B m s : PTm n} (hc : Γ ⊢[PRAAx] nonzero c)
+    (eq : Γ ⊢[PRAAx] matEq A (scaleMat (reciprocal c) B m s) m s) :
+    Γ ⊢[PRAAx] matEq (scaleMat c A m s) B m s :=
+  scaleMat_cancel (rationalEq_of_eq (multiply_reciprocal_right c hc)) eq
+
+theorem matEq_scaleMat_reciprocal {c A B m s : PTm n} (hc : Γ ⊢[PRAAx] nonzero c)
+    (eq : Γ ⊢[PRAAx] matEq (scaleMat c A m s) B m s) :
+    Γ ⊢[PRAAx] matEq A (scaleMat (reciprocal c) B m s) m s :=
+  matEq_symm (scaleMat_cancel (rationalEq_of_eq (multiply_reciprocal_left c hc)) (matEq_symm eq))
+
+theorem scaleMat_comm (s t A M N : PTm n) :
+    Γ ⊢[PRAAx] matEq (scaleMat s (scaleMat t A M N) M N) (scaleMat t (scaleMat s A M N) M N) M N :=
+  matEq_trans (scaleMat_scaleMat s t A M N)
+    (matEq_trans (scaleMat_congr_matEq (rationalEq_of_eq (multiply_commutative s t))
+      (matEq_refl A M N)) (matEq_symm (scaleMat_scaleMat t s A M N)))
+
 theorem integralRect_scaleMat (p s A M N : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hs : Γ ⊢[PRAAx] integral p s)
     (hA : Γ ⊢[PRAAx] integralRect p A M N) :
@@ -984,6 +1009,9 @@ theorem local_smith_inv_annihilator (p A m : PTm n)
     (matMul (matMul R (scaleMat dLast (diagInvMat S m) m m) m m m) L m m m) m m
     hp (wellFormedRect_scaleMat dLast (localSmithInv p A m) m m) hfac hFullInt
 
+#print axioms scaleMat_reciprocal
+#print axioms matEq_scaleMat_reciprocal
+#print axioms scaleMat_comm
 #print axioms scaleMat_eq_mul_left
 #print axioms determinant_scaleMat
 #print axioms matMul_diag_diagInv_right

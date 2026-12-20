@@ -11,22 +11,13 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis
 
 open_ipra
-open RationalDivision (reciprocal multiply_reciprocal_right rationalEq_refl rationalEq_of_eq)
+open RationalDivision (reciprocal)
 open RationalLocalClearing (integralWeights weightedSum subst_integralWeights subst_weightedSum)
-open RationalLocalInversion (scaleMat subst_scaleMat scaleMat_congr_matEq scaleMat_mul_right
-  scaleMat_scaleMat scaleMat_one)
+open RationalLocalInversion (scaleMat subst_scaleMat scaleMat_mul_right)
 open RationalMatrixAlgebra
 open RationalPrimeValuation (nonzero)
 
-variable {n : ℕ} {Γ : List (Fm PTm n)} {c A B m s : PTm n}
-
-theorem RationalLocalInversion.scaleMat_reciprocal (hc : Γ ⊢[PRAAx] nonzero c)
-    (eq : Γ ⊢[PRAAx] matEq A (scaleMat (reciprocal c) B m s) m s) :
-    Γ ⊢[PRAAx] matEq (scaleMat c A m s) B m s :=
-  matEq_trans (scaleMat_congr_matEq (rationalEq_refl _) eq)
-    (matEq_trans (scaleMat_scaleMat _ _ _ _ _)
-      (matEq_trans (scaleMat_congr_matEq (rationalEq_of_eq (multiply_reciprocal_right c hc))
-        (matEq_refl _ _ _)) (scaleMat_one _ _ _)))
+variable {n : ℕ} {Γ : List (Fm PTm n)} {c m s : PTm n}
 
 namespace RationalCyclicAction
 
