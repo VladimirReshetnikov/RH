@@ -1,3 +1,4 @@
+import IPRADerivations.Core.IntegerFiniteSums
 import IPRADerivations.Core.Tactic
 import Mathlib.LinearAlgebra.Matrix.Adjugate
 import Mathlib.LinearAlgebra.Matrix.Trace
@@ -6,7 +7,7 @@ import Mathlib.LinearAlgebra.CrossProduct
 /-!
 # Vectors, matrices and determinants of integer terms
 
-Integer-term versions of finite sums, dot and cross products, matrix products,
+Integer-term versions of dot and cross products, matrix products,
 traces, determinants (Laplace expansion along the first row) and adjugates
 (cofactors), together with the lemmas that `ZT.toZ` maps each of them to the
 corresponding Mathlib operation over the ring `Groth (Q Γ)`.
@@ -42,31 +43,6 @@ theorem conjFin_intro {k : ℕ} {f : Fin k → Fm PTm n} (h : ∀ i, Γ ⊢[PRAA
   | 0, _, _ => exact .eqRefl _
   | 1, _, h => exact h 0
   | _ + 2, _, h => exact .andI (h 0) (conjFin_intro fun i => h i.succ)
-
-/-! ## Sums and signs of integer terms -/
-
-namespace ZT
-
-/-- `∑ i, f i` for integer terms. -/
-def sumFin : {k : ℕ} → (Fin k → ZT n) → ZT n
-  | 0, _ => natLit 0
-  | k + 1, f => f 0 + sumFin fun i : Fin k => f i.succ
-
-@[simp] theorem toZ_sumFin : {k : ℕ} → (f : Fin k → ZT n) →
-    toZ Γ (sumFin f) = ∑ i, toZ Γ (f i)
-  | 0, f => by simp [sumFin]
-  | k + 1, f => by rw [sumFin, toZ_add, toZ_sumFin, Fin.sum_univ_succ]
-
-/-- `(-1)ʲ x`. -/
-def signPow (j : ℕ) (x : ZT n) : ZT n := if Even j then x else -x
-
-@[simp] theorem toZ_signPow (j : ℕ) (x : ZT n) : toZ Γ (signPow j x) = (-1) ^ j * toZ Γ x := by
-  unfold signPow
-  split_ifs with h
-  · simp [h.neg_one_pow]
-  · simp [(Nat.not_even_iff_odd.mp h).neg_one_pow]
-
-end ZT
 
 /-! ## Vectors -/
 

@@ -1,6 +1,6 @@
 import IPRADerivations.Core.IntOrder
 import IPRADerivations.Core.OrderCertificates
-import IPRADerivations.Core.LinearAlgebra
+import IPRADerivations.Core.IntegerFiniteSums
 
 /-!
 # Certificates for inequalities between integer terms
@@ -16,7 +16,7 @@ denominators, become iPRA derivations:
   `2(AB − ab) = (A − a)(B + b) + (A + a)(B − b)` (via `le_of_two_mul`, halving natural inequalities);
 * `nn_sum` (finite sums), `nn_zle0` (`0 ≤ u` makes `toZ u` `Nonneg`), `nn_zsq` (`toZ u ^ 2` is `Nonneg`, being
   `|u|^2`);
-* `pair_sq` and `cauchy_nat`: the finite Cauchy inequality `(∑ aᵢ)² ≤ d ∑ aᵢ²` for natural terms, from
+* `pair_sq` and `cauchy_int`: the finite Cauchy inequality `(∑ aᵢ)² ≤ d ∑ aᵢ²` for natural terms, from
   `∑ᵢ ∑ⱼ (aᵢ − aⱼ)² = 2 (d ∑ aᵢ² − (∑ aᵢ)²)`;
 * `false_of_comb`: a `Nonneg` certificate equal to `−1` derives every formula;
 * `zabs_mul`: two-sided bounds `−A ≤ a ≤ A`, `−B ≤ b ≤ B` give `−AB ≤ ab ≤ AB`, from

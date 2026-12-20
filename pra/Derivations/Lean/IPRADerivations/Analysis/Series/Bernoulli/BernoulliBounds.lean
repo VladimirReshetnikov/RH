@@ -1,5 +1,6 @@
 import IPRADerivations.Core.IntCertificates
 import IPRADerivations.Analysis.Polynomials.SpecialPolynomials.BernoulliCoefficients
+import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 import Mathlib.Data.Nat.Cast.Field
 
 /-!

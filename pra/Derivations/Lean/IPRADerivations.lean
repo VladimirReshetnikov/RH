@@ -1,5 +1,6 @@
 import IPRADerivations.Core.Basic
 import IPRADerivations.Core.Conjunction
+import IPRADerivations.Core.IntegerFiniteSums
 import IPRADerivations.Core.PairedData
 import IPRADerivations.Core.Semiring
 import IPRADerivations.Core.Quotient

@@ -18,8 +18,8 @@ import IPRADerivations.Core.IntCertificates
 In every form `[l₁, …]` after the tactic name adds simp lemmas to the normalization, and the certificate `z` is
 checked to be `Nonneg` by `znn`.
 
-Importing this module brings `Core/IntCertificates` and `Core/LinearAlgebra` into scope; a module that needs only
-`ipra_lc` should import `Core/LinearCombination`.
+This module imports `Core/IntCertificates`, including signed finite sums. For vectors and matrices,
+import `Core/LinearAlgebra`. For `ipra_lc` alone, import `Core/LinearCombination`.
 -/
 
 namespace LeanProofs.IPRA
