@@ -26,12 +26,21 @@ def prove (post : Term) (reduce : TSyntax `tactic) (laws facts : Array Term)
   evalTactic reduce
   evalTactic (← `(tactic| intro))
   let norm ← laws.mapM fun law => `(Lean.Parser.Tactic.simpLemma| $law:term)
+  let rules ← ids.mapM fun id => `(Lean.Parser.Tactic.simpLemma| $id:ident)
+  let finalLaws ← afterRules.mapM fun law => `(Lean.Parser.Tactic.simpLemma| $law:term)
+  let allRules := rules ++ finalLaws
+  let finish : TacticM Unit := do
+    unless (← getGoals).isEmpty do
+      evalTactic (← `(tactic| simp -failIfUnchanged only [$allRules,*]))
+  -- A local abbreviation for a dimension can prevent the repeated dimensions
+  -- in a product rule from matching. Keep the short forms on the fast path.
+  let saved ← saveState
   evalTactic (← `(tactic| simp -failIfUnchanged only [$norm,*] at $ids* ⊢))
-  unless (← getGoals).isEmpty do
-    let rules ← ids.mapM fun id => `(Lean.Parser.Tactic.simpLemma| $id:ident)
-    let finalLaws ← afterRules.mapM fun law => `(Lean.Parser.Tactic.simpLemma| $law:term)
-    let allRules := rules ++ finalLaws
-    evalTactic (← `(tactic| simp only [$allRules,*]))
-    evalTactic (← `(tactic| done))
+  finish
+  unless (← getUnsolvedGoals).isEmpty do
+    saved.restore
+    evalTactic (← `(tactic| simp +zetaDelta -failIfUnchanged only [$norm,*] at $ids* ⊢))
+    finish
+    done
 
 end LeanProofs.IPRA.Analysis.MatrixProductTactic

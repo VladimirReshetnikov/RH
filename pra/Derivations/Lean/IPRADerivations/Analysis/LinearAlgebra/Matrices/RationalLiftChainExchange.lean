@@ -1,6 +1,8 @@
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixProducts
 import IPRADerivations.Core.Chain
-import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixQuotient
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixExpressions
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalScaledMatrixEq
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.NaturalProducts
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalKroneckerProduct
 import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.ProductRatios
 import IPRADerivations.Foundations.BoundedInductTactic
@@ -65,6 +67,8 @@ open LeanProofs.IPRA.Foundations.BoundedInductTactic (binduct_of_eq binduct_upto
 open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalRowIndependence (transpose subst_transpose)
+open RationalScaledMatrixEq
+open RationalNaturalProducts (multiply_shuffle)
 open RationalArithmetic (multiply subst_multiply)
 open RationalAlgebra (multiply_commutative multiply_associative)
 open RationalArgmin (rationalEq subst_rationalEq)
@@ -86,8 +90,7 @@ open RationalLocalOptimalCarry (transpose_congr_matEq transpose_transpose transp
 open RationalPositiveDefiniteInverse
   (ratInv subst_ratInv ratInv_mul_left ratInv_symmetric symmetric_to_matEq_transpose)
 open RationalMatrixAlgebra
-  (matMul_replace_right
-   identityMat subst_identityMat matEq matEq_refl matEq_symm matEq_trans
+  (identityMat subst_identityMat matEq matEq_refl matEq_symm matEq_trans
     matEq_congr subst_matEq matMul subst_matMul matMul_congr_left matMul_congr_right matMul_assoc
     matMul_id_left matMul_id_right determinant_congr_matEq determinant_matMul determinant_identityMat)
 open RationalMatrixTraceAndProjectors
@@ -466,23 +469,9 @@ theorem squareAdjoint_of_operator_adj
         d_ik2 d_ik1 d_i1k) Gnext d_ik2 d_i1k d_i1k) d_ik2 d_i1k)
       (scaleMat kappa (matMul (transpose Dnext d_i1k1 d_ik2)
         (matMul Gcurr Lnext d_i1k1 d_i1k d_i1k) d_ik2 d_i1k1 d_i1k) d_ik2 d_i1k) d_ik2 d_i1k := by
-  have hT0 := transpose_congr_matEq hOp
-  have hTL : Γ ⊢[PRAAx] _ := matEq_trans (transpose_scaleMat mu _ d_i1k d_ik2)
-    (scaleMat_congr_matEq (rationalEq_refl mu) (transpose_matMul Dcurr Ladj d_i1k d_ik1 d_ik2))
-  have hTR : Γ ⊢[PRAAx] _ := matEq_trans (transpose_scaleMat kappa _ d_i1k d_ik2)
-    (scaleMat_congr_matEq (rationalEq_refl kappa) (transpose_matMul LadjNext Dnext d_i1k d_i1k1 d_ik2))
-  have hTrans := matEq_trans (matEq_symm hTL) (matEq_trans hT0 hTR)
-  have hMul := matMul_congr_left Gnext d_ik2 d_i1k d_i1k hTrans
-  have hL : Γ ⊢[PRAAx] _ := scaleMat_mul_right mu (matMul (transpose Ladj d_ik1 d_ik2) (transpose Dcurr d_i1k d_ik1)
-    d_ik2 d_ik1 d_i1k) Gnext d_ik2 d_i1k d_i1k
-  have hR1 : Γ ⊢[PRAAx] _ := scaleMat_mul_right kappa (matMul (transpose Dnext d_i1k1 d_ik2)
-    (transpose LadjNext d_i1k d_i1k1) d_ik2 d_i1k1 d_i1k) Gnext d_ik2 d_i1k d_i1k
-  have hR2 : Γ ⊢[PRAAx] _ := scaleMat_congr_matEq (rationalEq_refl kappa)
-    (matMul_assoc (transpose Dnext d_i1k1 d_ik2) (transpose LadjNext d_i1k d_i1k1) Gnext
-      d_ik2 d_i1k1 d_i1k d_i1k)
-  have hR3 : Γ ⊢[PRAAx] _ := scaleMat_congr_matEq (rationalEq_refl kappa)
-    (matMul_congr_right (transpose Dnext d_i1k1 d_ik2) d_ik2 d_i1k1 d_i1k (matEq_symm hInter))
-  exact ipra_chain matEq_trans [matEq_symm hL, hMul, hR1, hR2, hR3]
+  refine scaledMatEq_congr (scaledMatEq_mul_right Gnext d_i1k (scaledMatEq_transpose hOp)) ?_ ?_
+  · ipra_mat_expr
+  · ipra_mat_expr [hInter]
 
 /-! ### Rational Finite Products `ratProd` and Signed Valuation Sum `valSum` -/
 
@@ -609,22 +598,10 @@ theorem ratProd_mul (f g : PTm 2) (N x : PTm n) :
         rw [inst2_mulBody]; exact rationalEq_refl _
       have e3 := rationalEq_multiply_congr hih
         (rationalEq_refl (multiply (inst2 f j x₁) (inst2 g j x₁)))
-      have rearr : ∀ (A B a b : PTm (n + 1)),
-          Δ ⊢[PRAAx] rationalEq (multiply (multiply A B) (multiply a b))
-            (multiply (multiply A a) (multiply B b)) := fun A B a b => by
-        have t1 := rationalEq_multiply_assoc (Γ := Δ) A B (multiply a b)
-        have t2 := rationalEq_multiply_congr (rationalEq_refl A)
-          (rationalEq_symm (rationalEq_multiply_assoc (Γ := Δ) B a b))
-        have t3 := rationalEq_multiply_congr (rationalEq_refl A)
-          (rationalEq_multiply_congr (rationalEq_multiply_comm (Γ := Δ) B a) (rationalEq_refl b))
-        have t4 := rationalEq_multiply_congr (rationalEq_refl A)
-          (rationalEq_multiply_assoc (Γ := Δ) a B b)
-        have t5 := rationalEq_symm (rationalEq_multiply_assoc (Γ := Δ) A a (multiply B b))
-        exact ipra_chain rationalEq_trans [t1, t2, t3, t4, t5]
       have e4 := rationalEq_multiply_congr
         (rationalEq_symm (rationalEq_of_eq (ratProd_succ (Γ := Δ) f j x₁)))
         (rationalEq_symm (rationalEq_of_eq (ratProd_succ (Γ := Δ) g j x₁)))
-      exact ipra_chain rationalEq_trans [e1, e2, e3, rearr _ _ _ _, e4]
+      exact ipra_chain rationalEq_trans [e1, e2, e3, rationalEq_of_eq (multiply_shuffle _ _ _ _), e4]
   simpa only [P, subst_rationalEq, subst_ratProd, subst_multiply, Syn.subst_var,
     Syn.inst_zero, Syn.subst_inst_shift] using hall.allE N
 
@@ -1083,6 +1060,21 @@ def singleLiftGram (T : LiftTriangle) (i x : PTm n) : PTm n :=
 ipra_subst nodeBasis [subst_matMul, PTm.subst_zero]
 ipra_subst nodeGram [subst_metricGram, subst_nodeBasis]
 ipra_subst singleLiftGram [subst_metricGram, subst_matMul, subst_one', PTm.subst_zero]
+
+theorem chainMat_succ_matEq (T : LiftTriangle) (i k x : PTm n) :
+    Γ ⊢[PRAAx] matEq (chainMat T i (succ k) x)
+      (matMul (T.LAt i k x) (chainMat T i k x)
+        (T.dimAt i (succ k) x) (T.dimAt i k x) (T.dimAt i zero x))
+      (T.dimAt i (succ k) x) (T.dimAt i zero x) :=
+  matEq_of_eq (chainMat_succ T i k x)
+
+theorem nodeBasis_succ (T : LiftTriangle) (i k x : PTm n) :
+    Γ ⊢[PRAAx] matEq (nodeBasis T i (succ k) x)
+      (matMul (T.LAt i k x) (nodeBasis T i k x)
+        (T.dimAt i (succ k) x) (T.dimAt i k x) (T.d₀At x))
+      (T.dimAt i (succ k) x) (T.d₀At x) := by
+  unfold nodeBasis
+  ipra_mat_mul [chainMat_succ_matEq (Γ := Γ) T i k x]
 
 theorem nodeBasis_zero (T : LiftTriangle) (i x : PTm n) :
     Γ ⊢[PRAAx] matEq (nodeBasis T i zero x) (T.JAt i x) (T.dimAt i zero x) (T.d₀At x) := by
@@ -1778,87 +1770,14 @@ theorem chainCommutes_ind (T : LiftTriangle) (m x i k : PTm n)
     have hi_m : Δ₀ ⊢[PRAAx] lt i₁ m₁ :=
       le_trans (le_add_right (succ i₁) t) (le_congr (succ_add i₁ t).eqSymm (.eqRefl m₁) (le_of_lt hsucc_ik))
     have hSq := squareCommutes_at hComm₁ hi_m ht_m hsucc_ik
-    have hLamS : Δ₀ ⊢[PRAAx] rationalEq (rowLam T i₁ (succ t) x₁)
-        (multiply (T.lamAt i₁ t x₁) (rowLam T i₁ t x₁)) :=
-      rationalEq_trans (rationalEq_of_eq (rowProd_succ (Γ := Δ₀) T.lam i₁ t x₁))
-        (rationalEq_multiply_comm (Γ := Δ₀) (rowLam T i₁ t x₁) (T.lamAt i₁ t x₁))
-    let DL₀ := matMul (T.DAt i₁ zero x₁) (T.LAt i₁ zero x₁)
-      (T.dimAt (succ i₁) zero x₁) (T.dimAt i₁ one x₁) (T.dimAt i₁ zero x₁)
-    let DX := matMul (T.DAt i₁ t x₁) (chainMat T i₁ (succ t) x₁)
-      (T.dimAt (succ i₁) t x₁) (T.dimAt i₁ (succ t) x₁) (T.dimAt i₁ zero x₁)
-    let DLX := matMul (T.DAt i₁ (succ t) x₁)
-      (matMul (T.LAt i₁ (succ t) x₁) (chainMat T i₁ (succ t) x₁)
-        (T.dimAt i₁ (succ (succ t)) x₁) (T.dimAt i₁ (succ t) x₁) (T.dimAt i₁ zero x₁))
-      (T.dimAt (succ i₁) (succ t) x₁) (T.dimAt i₁ (succ (succ t)) x₁) (T.dimAt i₁ zero x₁)
-    have L1 : Δ₀ ⊢[PRAAx] _ := scaleMat_congr_matEq hLamS
-      (matMul_congr_left DL₀ (T.dimAt (succ i₁) (succ t) x₁) (T.dimAt (succ i₁) zero x₁)
-        (T.dimAt i₁ zero x₁) (matEq_of_eq (chainMat_succ (Γ := Δ₀) T (succ i₁) t x₁)))
-    have L2 : Δ₀ ⊢[PRAAx] _ := scaleMat_congr_matEq (rationalEq_refl (multiply (T.lamAt i₁ t x₁) (rowLam T i₁ t x₁)))
-      (matMul_assoc (T.LAt (succ i₁) t x₁) (chainMat T (succ i₁) t x₁) DL₀
-        (T.dimAt (succ i₁) (succ t) x₁) (T.dimAt (succ i₁) t x₁)
-        (T.dimAt (succ i₁) zero x₁) (T.dimAt i₁ zero x₁))
-    have L3 : Δ₀ ⊢[PRAAx] _ := matEq_symm (scaleMat_scaleMat (T.lamAt i₁ t x₁) (rowLam T i₁ t x₁)
-      (matMul (T.LAt (succ i₁) t x₁) (matMul (chainMat T (succ i₁) t x₁) DL₀
-          (T.dimAt (succ i₁) t x₁) (T.dimAt (succ i₁) zero x₁) (T.dimAt i₁ zero x₁))
-        (T.dimAt (succ i₁) (succ t) x₁) (T.dimAt (succ i₁) t x₁) (T.dimAt i₁ zero x₁))
-      (T.dimAt (succ i₁) (succ t) x₁) (T.dimAt i₁ zero x₁))
-    have L4 : Δ₀ ⊢[PRAAx] _ := scaleMat_congr_matEq (rationalEq_refl (T.lamAt i₁ t x₁))
-      (matEq_symm (scaleMat_mul_left (rowLam T i₁ t x₁) (T.LAt (succ i₁) t x₁)
-        (matMul (chainMat T (succ i₁) t x₁) DL₀
-          (T.dimAt (succ i₁) t x₁) (T.dimAt (succ i₁) zero x₁) (T.dimAt i₁ zero x₁))
-        (T.dimAt (succ i₁) (succ t) x₁) (T.dimAt (succ i₁) t x₁) (T.dimAt i₁ zero x₁)))
-    have L5 : Δ₀ ⊢[PRAAx] _ := scaleMat_congr_matEq (rationalEq_refl (T.lamAt i₁ t x₁))
-      (matMul_congr_right (T.LAt (succ i₁) t x₁)
-        (T.dimAt (succ i₁) (succ t) x₁) (T.dimAt (succ i₁) t x₁) (T.dimAt i₁ zero x₁) hih)
-    have L6 : Δ₀ ⊢[PRAAx] _ := scaleMat_congr_matEq (rationalEq_refl (T.lamAt i₁ t x₁))
-      (scaleMat_mul_left (rowAlpha T i₁ t x₁) (T.LAt (succ i₁) t x₁) DX
-        (T.dimAt (succ i₁) (succ t) x₁) (T.dimAt (succ i₁) t x₁) (T.dimAt i₁ zero x₁))
-    let LDX := matMul (T.LAt (succ i₁) t x₁) DX
-      (T.dimAt (succ i₁) (succ t) x₁) (T.dimAt (succ i₁) t x₁) (T.dimAt i₁ zero x₁)
-    have L7 : Δ₀ ⊢[PRAAx] _ := matEq_trans (scaleMat_scaleMat (T.lamAt i₁ t x₁) (rowAlpha T i₁ t x₁) LDX
-        (T.dimAt (succ i₁) (succ t) x₁) (T.dimAt i₁ zero x₁))
-      (matEq_trans (scaleMat_congr_matEq (rationalEq_multiply_comm (Γ := Δ₀) (T.lamAt i₁ t x₁) (rowAlpha T i₁ t x₁))
-          (matEq_refl LDX (T.dimAt (succ i₁) (succ t) x₁) (T.dimAt i₁ zero x₁)))
-        (matEq_symm (scaleMat_scaleMat (rowAlpha T i₁ t x₁) (T.lamAt i₁ t x₁) LDX
-          (T.dimAt (succ i₁) (succ t) x₁) (T.dimAt i₁ zero x₁))))
-    have L8 : Δ₀ ⊢[PRAAx] _ := scaleMat_congr_matEq (rationalEq_refl (rowAlpha T i₁ t x₁))
-      (scaleMat_congr_matEq (rationalEq_refl (T.lamAt i₁ t x₁))
-        (matEq_symm (matMul_assoc (T.LAt (succ i₁) t x₁) (T.DAt i₁ t x₁) (chainMat T i₁ (succ t) x₁)
-          (T.dimAt (succ i₁) (succ t) x₁) (T.dimAt (succ i₁) t x₁)
-          (T.dimAt i₁ (succ t) x₁) (T.dimAt i₁ zero x₁))))
-    have L9 : Δ₀ ⊢[PRAAx] _ := scaleMat_congr_matEq (rationalEq_refl (rowAlpha T i₁ t x₁))
-      (matEq_trans
-        (matEq_symm (scaleMat_mul_right (T.lamAt i₁ t x₁)
-          (matMul (T.LAt (succ i₁) t x₁) (T.DAt i₁ t x₁)
-            (T.dimAt (succ i₁) (succ t) x₁) (T.dimAt (succ i₁) t x₁) (T.dimAt i₁ (succ t) x₁))
-          (chainMat T i₁ (succ t) x₁)
-          (T.dimAt (succ i₁) (succ t) x₁) (T.dimAt i₁ (succ t) x₁) (T.dimAt i₁ zero x₁)))
-        (matMul_congr_left (chainMat T i₁ (succ t) x₁)
-          (T.dimAt (succ i₁) (succ t) x₁) (T.dimAt i₁ (succ t) x₁) (T.dimAt i₁ zero x₁) hSq))
-    have L10 : Δ₀ ⊢[PRAAx] _ := scaleMat_congr_matEq (rationalEq_refl (rowAlpha T i₁ t x₁))
-      (matEq_trans
-        (scaleMat_mul_right (T.alphaAt i₁ t x₁)
-          (matMul (T.DAt i₁ (succ t) x₁) (T.LAt i₁ (succ t) x₁)
-            (T.dimAt (succ i₁) (succ t) x₁) (T.dimAt i₁ (succ (succ t)) x₁) (T.dimAt i₁ (succ t) x₁))
-          (chainMat T i₁ (succ t) x₁)
-          (T.dimAt (succ i₁) (succ t) x₁) (T.dimAt i₁ (succ t) x₁) (T.dimAt i₁ zero x₁))
-        (scaleMat_congr_matEq (rationalEq_refl (T.alphaAt i₁ t x₁))
-          (matEq_trans
-            (matMul_assoc (T.DAt i₁ (succ t) x₁) (T.LAt i₁ (succ t) x₁) (chainMat T i₁ (succ t) x₁)
-              (T.dimAt (succ i₁) (succ t) x₁) (T.dimAt i₁ (succ (succ t)) x₁)
-              (T.dimAt i₁ (succ t) x₁) (T.dimAt i₁ zero x₁))
-            (matMul_congr_right (T.DAt i₁ (succ t) x₁)
-              (T.dimAt (succ i₁) (succ t) x₁) (T.dimAt i₁ (succ (succ t)) x₁) (T.dimAt i₁ zero x₁)
-              (matEq_symm (matEq_of_eq (chainMat_succ (Γ := Δ₀) T i₁ (succ t) x₁)))))))
-    let DXsucc := matMul (T.DAt i₁ (succ t) x₁) (chainMat T i₁ (succ (succ t)) x₁)
-      (T.dimAt (succ i₁) (succ t) x₁) (T.dimAt i₁ (succ (succ t)) x₁) (T.dimAt i₁ zero x₁)
-    have L11 : Δ₀ ⊢[PRAAx] _ := matEq_trans
-      (scaleMat_scaleMat (rowAlpha T i₁ t x₁) (T.alphaAt i₁ t x₁) DXsucc
-        (T.dimAt (succ i₁) (succ t) x₁) (T.dimAt i₁ zero x₁))
-      (scaleMat_congr_matEq
-        (rationalEq_symm (rationalEq_of_eq (rowProd_succ (Γ := Δ₀) T.alpha i₁ t x₁)))
-        (matEq_refl DXsucc (T.dimAt (succ i₁) (succ t) x₁) (T.dimAt i₁ zero x₁)))
-    exact ipra_chain matEq_trans [L1, L2, L3, L4, L5, L6, L7, L8, L9, L10, L11]
+    refine scaledMatEq_compose
+      (scaledMatEq_mul_left (T.LAt (succ i₁) t x₁) (T.dimAt (succ i₁) (succ t) x₁) hih)
+      (scaledMatEq_mul_right (chainMat T i₁ (succ t) x₁) (T.dimAt i₁ zero x₁) hSq)
+      (rationalEq_of_eq (rowProd_succ T.lam i₁ t x₁))
+      (rationalEq_symm (rationalEq_of_eq (rowProd_succ T.alpha i₁ t x₁))) ?_ ?_ ?_
+    · ipra_mat_mul [chainMat_succ_matEq (Γ := Δ₀) T (succ i₁) t x₁]
+    · ipra_mat_mul
+    · ipra_mat_mul [chainMat_succ_matEq (Γ := Δ₀) T i₁ (succ t) x₁]
 
 /-- Cleared chain adjointness along row `i`:
 `rowMu(i, k) · G(i, k+1) · X(i, k+1) · J(i) = rowKappa(i, k) · D(i, k)ᵀ · G(i+1, k) · X(i+1, k) · J(i+1)`. -/
@@ -1982,139 +1901,16 @@ theorem chainAdjoint_ind (T : LiftTriangle) (m x i k : PTm n)
       le_trans (le_add_right (succ i₁) t) (le_congr (succ_add i₁ t).eqSymm (.eqRefl m₁) (le_of_lt hsucc_ik))
     have hIn := adjointIntertwines_at hInter₁ hi_m ht_m hsucc_ik
     have hSA := squareAdjoint_at hSqAdj₁ hi_m ht_m hsucc_ik
-    have hMuS : Δ₀ ⊢[PRAAx] rationalEq (rowMu T i₁ (succ t) x₁)
-        (multiply (T.muAt i₁ t x₁) (rowMu T i₁ t x₁)) :=
-      rationalEq_trans (rationalEq_of_eq (rowProd_succ (Γ := Δ₀) T.mu i₁ t x₁))
-        (rationalEq_multiply_comm (Γ := Δ₀) (rowMu T i₁ t x₁) (T.muAt i₁ t x₁))
-    have hNB_i : Δ₀ ⊢[PRAAx] matEq (nodeBasis T i₁ (succ (succ t)) x₁)
-        (matMul (T.LAt i₁ (succ t) x₁) (nodeBasis T i₁ (succ t) x₁)
-          (T.dimAt i₁ (succ (succ t)) x₁) (T.dimAt i₁ (succ t) x₁) (T.d₀At x₁))
-        (T.dimAt i₁ (succ (succ t)) x₁) (T.d₀At x₁) :=
-      matEq_trans
-        (matMul_congr_left (T.JAt i₁ x₁) (T.dimAt i₁ (succ (succ t)) x₁) (T.dimAt i₁ zero x₁) (T.d₀At x₁)
-          (matEq_of_eq (chainMat_succ (Γ := Δ₀) T i₁ (succ t) x₁)))
-        (matMul_assoc (T.LAt i₁ (succ t) x₁) (chainMat T i₁ (succ t) x₁) (T.JAt i₁ x₁)
-          (T.dimAt i₁ (succ (succ t)) x₁) (T.dimAt i₁ (succ t) x₁) (T.dimAt i₁ zero x₁) (T.d₀At x₁))
-    have hNB_si : Δ₀ ⊢[PRAAx] matEq (nodeBasis T (succ i₁) (succ t) x₁)
-        (matMul (T.LAt (succ i₁) t x₁) (nodeBasis T (succ i₁) t x₁)
-          (T.dimAt (succ i₁) (succ t) x₁) (T.dimAt (succ i₁) t x₁) (T.d₀At x₁))
-        (T.dimAt (succ i₁) (succ t) x₁) (T.d₀At x₁) :=
-      matEq_trans
-        (matMul_congr_left (T.JAt (succ i₁) x₁) (T.dimAt (succ i₁) (succ t) x₁)
-          (T.dimAt (succ i₁) zero x₁) (T.d₀At x₁) (matEq_of_eq (chainMat_succ (Γ := Δ₀) T (succ i₁) t x₁)))
-        (matMul_assoc (T.LAt (succ i₁) t x₁) (chainMat T (succ i₁) t x₁) (T.JAt (succ i₁) x₁)
-          (T.dimAt (succ i₁) (succ t) x₁) (T.dimAt (succ i₁) t x₁) (T.dimAt (succ i₁) zero x₁) (T.d₀At x₁))
-    let LadjT := transpose (T.LadjAt i₁ (succ t) x₁) (T.dimAt i₁ (succ t) x₁) (T.dimAt i₁ (succ (succ t)) x₁)
-    let GX_i := matMul (T.GAt i₁ (succ t) x₁) (nodeBasis T i₁ (succ t) x₁)
-      (T.dimAt i₁ (succ t) x₁) (T.dimAt i₁ (succ t) x₁) (T.d₀At x₁)
-    let GX_si := matMul (T.GAt (succ i₁) t x₁) (nodeBasis T (succ i₁) t x₁)
-      (T.dimAt (succ i₁) t x₁) (T.dimAt (succ i₁) t x₁) (T.d₀At x₁)
-    let Ladj_DT_G := matMul
-      (matMul LadjT (transpose (T.DAt i₁ t x₁) (T.dimAt (succ i₁) t x₁) (T.dimAt i₁ (succ t) x₁))
-        (T.dimAt i₁ (succ (succ t)) x₁) (T.dimAt i₁ (succ t) x₁) (T.dimAt (succ i₁) t x₁))
-      (T.GAt (succ i₁) t x₁)
-      (T.dimAt i₁ (succ (succ t)) x₁) (T.dimAt (succ i₁) t x₁) (T.dimAt (succ i₁) t x₁)
-    let Ladj_DT_GX := matMul LadjT
-      (matMul (transpose (T.DAt i₁ t x₁) (T.dimAt (succ i₁) t x₁) (T.dimAt i₁ (succ t) x₁))
-        GX_si (T.dimAt i₁ (succ t) x₁) (T.dimAt (succ i₁) t x₁) (T.d₀At x₁))
-      (T.dimAt i₁ (succ (succ t)) x₁) (T.dimAt i₁ (succ t) x₁) (T.d₀At x₁)
-    let DT_G_L_X := matMul
-      (transpose (T.DAt i₁ (succ t) x₁) (T.dimAt (succ i₁) (succ t) x₁) (T.dimAt i₁ (succ (succ t)) x₁))
-      (matMul (T.GAt (succ i₁) (succ t) x₁) (nodeBasis T (succ i₁) (succ t) x₁)
-        (T.dimAt (succ i₁) (succ t) x₁) (T.dimAt (succ i₁) (succ t) x₁) (T.d₀At x₁))
-      (T.dimAt i₁ (succ (succ t)) x₁) (T.dimAt (succ i₁) (succ t) x₁) (T.d₀At x₁)
-    have L1 : Δ₀ ⊢[PRAAx] _ := scaleMat_congr_matEq hMuS
-      (matMul_congr_right (T.GAt i₁ (succ (succ t)) x₁)
-        (T.dimAt i₁ (succ (succ t)) x₁) (T.dimAt i₁ (succ (succ t)) x₁) (T.d₀At x₁) hNB_i)
-    have L2 : Δ₀ ⊢[PRAAx] _ := scaleMat_congr_matEq (rationalEq_refl (multiply (T.muAt i₁ t x₁) (rowMu T i₁ t x₁)))
-      (matEq_symm (matMul_assoc (T.GAt i₁ (succ (succ t)) x₁) (T.LAt i₁ (succ t) x₁)
-        (nodeBasis T i₁ (succ t) x₁)
-        (T.dimAt i₁ (succ (succ t)) x₁) (T.dimAt i₁ (succ (succ t)) x₁)
-        (T.dimAt i₁ (succ t) x₁) (T.d₀At x₁)))
-    have L3 : Δ₀ ⊢[PRAAx] _ := scaleMat_congr_matEq (rationalEq_refl (multiply (T.muAt i₁ t x₁) (rowMu T i₁ t x₁)))
-      (matMul_congr_left (nodeBasis T i₁ (succ t) x₁)
-        (T.dimAt i₁ (succ (succ t)) x₁) (T.dimAt i₁ (succ t) x₁) (T.d₀At x₁) hIn)
-    have L4 : Δ₀ ⊢[PRAAx] _ := scaleMat_congr_matEq (rationalEq_refl (multiply (T.muAt i₁ t x₁) (rowMu T i₁ t x₁)))
-      (matMul_assoc LadjT (T.GAt i₁ (succ t) x₁) (nodeBasis T i₁ (succ t) x₁)
-        (T.dimAt i₁ (succ (succ t)) x₁) (T.dimAt i₁ (succ t) x₁)
-        (T.dimAt i₁ (succ t) x₁) (T.d₀At x₁))
-    have L5 : Δ₀ ⊢[PRAAx] _ := matEq_symm (scaleMat_scaleMat (T.muAt i₁ t x₁) (rowMu T i₁ t x₁)
-      (matMul LadjT GX_i (T.dimAt i₁ (succ (succ t)) x₁) (T.dimAt i₁ (succ t) x₁) (T.d₀At x₁))
-      (T.dimAt i₁ (succ (succ t)) x₁) (T.d₀At x₁))
-    have L6 : Δ₀ ⊢[PRAAx] _ := scaleMat_congr_matEq (rationalEq_refl (T.muAt i₁ t x₁))
-      (matEq_symm (scaleMat_mul_left (rowMu T i₁ t x₁) LadjT GX_i
-        (T.dimAt i₁ (succ (succ t)) x₁) (T.dimAt i₁ (succ t) x₁) (T.d₀At x₁)))
-    have L7 : Δ₀ ⊢[PRAAx] _ := scaleMat_congr_matEq (rationalEq_refl (T.muAt i₁ t x₁))
-      (matMul_congr_right LadjT (T.dimAt i₁ (succ (succ t)) x₁) (T.dimAt i₁ (succ t) x₁) (T.d₀At x₁) hih)
-    have L8 : Δ₀ ⊢[PRAAx] _ := scaleMat_congr_matEq (rationalEq_refl (T.muAt i₁ t x₁))
-      (scaleMat_mul_left (rowKappa T i₁ t x₁) LadjT
-        (matMul (transpose (T.DAt i₁ t x₁) (T.dimAt (succ i₁) t x₁) (T.dimAt i₁ (succ t) x₁))
-          GX_si (T.dimAt i₁ (succ t) x₁) (T.dimAt (succ i₁) t x₁) (T.d₀At x₁))
-        (T.dimAt i₁ (succ (succ t)) x₁) (T.dimAt i₁ (succ t) x₁) (T.d₀At x₁))
-    have L9 : Δ₀ ⊢[PRAAx] _ := matEq_trans
-      (scaleMat_scaleMat (T.muAt i₁ t x₁) (rowKappa T i₁ t x₁) Ladj_DT_GX
-        (T.dimAt i₁ (succ (succ t)) x₁) (T.d₀At x₁))
-      (matEq_trans
-        (scaleMat_congr_matEq (rationalEq_multiply_comm (Γ := Δ₀) (T.muAt i₁ t x₁) (rowKappa T i₁ t x₁))
-          (matEq_refl Ladj_DT_GX (T.dimAt i₁ (succ (succ t)) x₁) (T.d₀At x₁)))
-        (matEq_symm (scaleMat_scaleMat (rowKappa T i₁ t x₁) (T.muAt i₁ t x₁) Ladj_DT_GX
-          (T.dimAt i₁ (succ (succ t)) x₁) (T.d₀At x₁))))
-    have L10 : Δ₀ ⊢[PRAAx] _ := scaleMat_congr_matEq (rationalEq_refl (rowKappa T i₁ t x₁))
-      (scaleMat_congr_matEq (rationalEq_refl (T.muAt i₁ t x₁))
-        (matEq_trans
-          (matEq_symm (matMul_assoc LadjT
-            (transpose (T.DAt i₁ t x₁) (T.dimAt (succ i₁) t x₁) (T.dimAt i₁ (succ t) x₁))
-            GX_si (T.dimAt i₁ (succ (succ t)) x₁) (T.dimAt i₁ (succ t) x₁)
-            (T.dimAt (succ i₁) t x₁) (T.d₀At x₁)))
-          (matEq_symm (matMul_assoc
-            (matMul LadjT
-              (transpose (T.DAt i₁ t x₁) (T.dimAt (succ i₁) t x₁) (T.dimAt i₁ (succ t) x₁))
-              (T.dimAt i₁ (succ (succ t)) x₁) (T.dimAt i₁ (succ t) x₁) (T.dimAt (succ i₁) t x₁))
-            (T.GAt (succ i₁) t x₁) (nodeBasis T (succ i₁) t x₁)
-            (T.dimAt i₁ (succ (succ t)) x₁) (T.dimAt (succ i₁) t x₁) (T.dimAt (succ i₁) t x₁) (T.d₀At x₁)))))
-    have L11 : Δ₀ ⊢[PRAAx] _ := scaleMat_congr_matEq (rationalEq_refl (rowKappa T i₁ t x₁))
-      (matEq_trans
-        (matEq_symm (scaleMat_mul_right (T.muAt i₁ t x₁) Ladj_DT_G (nodeBasis T (succ i₁) t x₁)
-          (T.dimAt i₁ (succ (succ t)) x₁) (T.dimAt (succ i₁) t x₁) (T.d₀At x₁)))
-        (matMul_congr_left (nodeBasis T (succ i₁) t x₁)
-          (T.dimAt i₁ (succ (succ t)) x₁) (T.dimAt (succ i₁) t x₁) (T.d₀At x₁) hSA))
-    have L12 : Δ₀ ⊢[PRAAx] _ := scaleMat_congr_matEq (rationalEq_refl (rowKappa T i₁ t x₁))
-      (scaleMat_mul_right (T.kappaAt i₁ t x₁)
-        (matMul (transpose (T.DAt i₁ (succ t) x₁)
-            (T.dimAt (succ i₁) (succ t) x₁) (T.dimAt i₁ (succ (succ t)) x₁))
-          (matMul (T.GAt (succ i₁) (succ t) x₁) (T.LAt (succ i₁) t x₁)
-            (T.dimAt (succ i₁) (succ t) x₁) (T.dimAt (succ i₁) (succ t) x₁) (T.dimAt (succ i₁) t x₁))
-          (T.dimAt i₁ (succ (succ t)) x₁) (T.dimAt (succ i₁) (succ t) x₁) (T.dimAt (succ i₁) t x₁))
-        (nodeBasis T (succ i₁) t x₁)
-        (T.dimAt i₁ (succ (succ t)) x₁) (T.dimAt (succ i₁) t x₁) (T.d₀At x₁))
-    have L13 : Δ₀ ⊢[PRAAx] _ := scaleMat_congr_matEq (rationalEq_refl (rowKappa T i₁ t x₁))
-      (scaleMat_congr_matEq (rationalEq_refl (T.kappaAt i₁ t x₁))
-        (matEq_trans
-          (matMul_assoc
-            (transpose (T.DAt i₁ (succ t) x₁) (T.dimAt (succ i₁) (succ t) x₁) (T.dimAt i₁ (succ (succ t)) x₁))
-            (matMul (T.GAt (succ i₁) (succ t) x₁) (T.LAt (succ i₁) t x₁)
-              (T.dimAt (succ i₁) (succ t) x₁) (T.dimAt (succ i₁) (succ t) x₁) (T.dimAt (succ i₁) t x₁))
-            (nodeBasis T (succ i₁) t x₁)
-            (T.dimAt i₁ (succ (succ t)) x₁) (T.dimAt (succ i₁) (succ t) x₁)
-            (T.dimAt (succ i₁) t x₁) (T.d₀At x₁))
-          (matMul_congr_right
-            (transpose (T.DAt i₁ (succ t) x₁) (T.dimAt (succ i₁) (succ t) x₁) (T.dimAt i₁ (succ (succ t)) x₁))
-            (T.dimAt i₁ (succ (succ t)) x₁) (T.dimAt (succ i₁) (succ t) x₁) (T.d₀At x₁)
-            (matEq_trans
-              (matMul_assoc (T.GAt (succ i₁) (succ t) x₁) (T.LAt (succ i₁) t x₁)
-                (nodeBasis T (succ i₁) t x₁)
-                (T.dimAt (succ i₁) (succ t) x₁) (T.dimAt (succ i₁) (succ t) x₁)
-                (T.dimAt (succ i₁) t x₁) (T.d₀At x₁))
-              (matMul_congr_right (T.GAt (succ i₁) (succ t) x₁)
-                (T.dimAt (succ i₁) (succ t) x₁) (T.dimAt (succ i₁) (succ t) x₁) (T.d₀At x₁)
-                (matEq_symm hNB_si))))))
-    have L14 : Δ₀ ⊢[PRAAx] _ := matEq_trans
-      (scaleMat_scaleMat (rowKappa T i₁ t x₁) (T.kappaAt i₁ t x₁) DT_G_L_X
-        (T.dimAt i₁ (succ (succ t)) x₁) (T.d₀At x₁))
-      (scaleMat_congr_matEq
-        (rationalEq_symm (rationalEq_of_eq (rowProd_succ (Γ := Δ₀) T.kappa i₁ t x₁)))
-        (matEq_refl DT_G_L_X (T.dimAt i₁ (succ (succ t)) x₁) (T.d₀At x₁)))
-    exact ipra_chain matEq_trans [L1, L2, L3, L4, L5, L6, L7, L8, L9, L10, L11, L12, L13, L14]
+    let LadjT := transpose (T.LadjAt i₁ (succ t) x₁)
+      (T.dimAt i₁ (succ t) x₁) (T.dimAt i₁ (succ (succ t)) x₁)
+    refine scaledMatEq_compose
+      (scaledMatEq_mul_left LadjT (T.dimAt i₁ (succ (succ t)) x₁) hih)
+      (scaledMatEq_mul_right (nodeBasis T (succ i₁) t x₁) (T.d₀At x₁) hSA)
+      (rationalEq_of_eq (rowProd_succ T.mu i₁ t x₁))
+      (rationalEq_symm (rationalEq_of_eq (rowProd_succ T.kappa i₁ t x₁))) ?_ ?_ ?_
+    · ipra_mat_mul [nodeBasis_succ (Γ := Δ₀) T i₁ (succ t) x₁, hIn]
+    · ipra_mat_mul
+    · ipra_mat_mul [nodeBasis_succ (Γ := Δ₀) T (succ i₁) t x₁]
 
 /-! ## Section 3: Row-to-Row Gram Step, Stem Self-Adjointness, and Triangle Exchange -/
 
@@ -2140,101 +1936,20 @@ theorem gram_chain_succ (T : LiftTriangle) (m x i k : PTm n)
   have hCC := chainCommutes_ind T m x i k hComm hik
   have hCA := chainAdjoint_ind T m x i k hFirst hInter hSqAdj hik
   have hSt := stemIdentity_at hStem hi_m
-  let B_i := nodeBasis T i (succ k) x
-  let B_si := nodeBasis T (succ i) k x
-  let G_si := T.GAt (succ i) k x
-  let d_k1 := T.dimAt i (succ k) x
-  let d_sik := T.dimAt (succ i) k x
   let d0 := T.d₀At x
-  let BT_DT_G_B := matMul
-    (matMul (transpose B_i d_k1 d0) (transpose (T.DAt i k x) d_sik d_k1) d0 d_k1 d_sik)
-    (matMul G_si B_si d_sik d_sik d0) d0 d_sik d0
-  let BT_DT_G_B_mid := matMul (transpose B_i d_k1 d0)
-    (matMul (transpose (T.DAt i k x) d_sik d_k1) (matMul G_si B_si d_sik d_sik d0) d_k1 d_sik d0)
-    d0 d_k1 d0
-  let ST_BT_G_B := matMul
-    (matMul (transpose (T.SAt i x) d0 d0) (transpose B_si d_sik d0) d0 d0 d_sik)
-    (matMul G_si B_si d_sik d_sik d0) d0 d_sik d0
-  have s1 : Γ ⊢[PRAAx] _ := scaleMat_congr_matEq
-    (rationalEq_refl (multiply (rowAlpha T i k x) (rowMu T i k x)))
-    (metricGram_split (T.GAt i (succ k) x) B_i d_k1 d0)
-  have s2 : Γ ⊢[PRAAx] _ := matEq_symm (scaleMat_scaleMat (rowAlpha T i k x) (rowMu T i k x)
-    (matMul (transpose B_i d_k1 d0) (matMul (T.GAt i (succ k) x) B_i d_k1 d_k1 d0) d0 d_k1 d0) d0 d0)
-  have s3 : Γ ⊢[PRAAx] _ := scaleMat_congr_matEq (rationalEq_refl (rowAlpha T i k x))
-    (matEq_symm (scaleMat_mul_left (rowMu T i k x) (transpose B_i d_k1 d0)
-      (matMul (T.GAt i (succ k) x) B_i d_k1 d_k1 d0) d0 d_k1 d0))
-  have s4 : Γ ⊢[PRAAx] _ := scaleMat_congr_matEq (rationalEq_refl (rowAlpha T i k x))
-    (matMul_congr_right (transpose B_i d_k1 d0) d0 d_k1 d0 hCA)
-  have s5 : Γ ⊢[PRAAx] _ := scaleMat_congr_matEq (rationalEq_refl (rowAlpha T i k x))
-    (scaleMat_mul_left (rowKappa T i k x) (transpose B_i d_k1 d0)
-      (matMul (transpose (T.DAt i k x) d_sik d_k1) (matMul G_si B_si d_sik d_sik d0) d_k1 d_sik d0)
-      d0 d_k1 d0)
-  have s6 : Γ ⊢[PRAAx] _ := matEq_trans (scaleMat_scaleMat (rowAlpha T i k x) (rowKappa T i k x) BT_DT_G_B_mid d0 d0)
-    (matEq_trans (scaleMat_congr_matEq (rationalEq_multiply_comm (Γ := Γ) (rowAlpha T i k x) (rowKappa T i k x))
-        (matEq_refl BT_DT_G_B_mid d0 d0))
-      (matEq_symm (scaleMat_scaleMat (rowKappa T i k x) (rowAlpha T i k x) BT_DT_G_B_mid d0 d0)))
-  have s7 : Γ ⊢[PRAAx] _ := scaleMat_congr_matEq (rationalEq_refl (rowKappa T i k x))
-    (scaleMat_congr_matEq (rationalEq_refl (rowAlpha T i k x))
-      (matEq_symm (matMul_assoc (transpose B_i d_k1 d0) (transpose (T.DAt i k x) d_sik d_k1)
-        (matMul G_si B_si d_sik d_sik d0) d0 d_k1 d_sik d0)))
-  have hDB : Γ ⊢[PRAAx] matEq
-      (scaleMat (rowAlpha T i k x) (matMul (T.DAt i k x) B_i d_sik d_k1 d0) d_sik d0)
-      (scaleMat (rowLam T i k x) (matMul B_si (T.SAt i x) d_sik d0 d0) d_sik d0) d_sik d0 := by
-    have a1 : Γ ⊢[PRAAx] _ := scaleMat_congr_matEq (rationalEq_refl (rowAlpha T i k x))
-      (matEq_symm (matMul_assoc (T.DAt i k x) (chainMat T i (succ k) x) (T.JAt i x)
-        d_sik d_k1 (T.dimAt i zero x) d0))
-    have a2 : Γ ⊢[PRAAx] _ := matEq_trans
-      (matEq_symm (scaleMat_mul_right (rowAlpha T i k x)
-        (matMul (T.DAt i k x) (chainMat T i (succ k) x) d_sik d_k1 (T.dimAt i zero x))
-        (T.JAt i x) d_sik (T.dimAt i zero x) d0))
-      (matMul_congr_left (T.JAt i x) d_sik (T.dimAt i zero x) d0 (matEq_symm hCC))
-    have a3 : Γ ⊢[PRAAx] _ := matEq_trans
-      (scaleMat_mul_right (rowLam T i k x)
-        (matMul (chainMat T (succ i) k x)
-          (matMul (T.DAt i zero x) (T.LAt i zero x) (T.dimAt (succ i) zero x) (T.dimAt i one x) (T.dimAt i zero x))
-          d_sik (T.dimAt (succ i) zero x) (T.dimAt i zero x))
-        (T.JAt i x) d_sik (T.dimAt i zero x) d0)
-      (scaleMat_congr_matEq (rationalEq_refl (rowLam T i k x))
-        (matMul_assoc (chainMat T (succ i) k x)
-          (matMul (T.DAt i zero x) (T.LAt i zero x) (T.dimAt (succ i) zero x) (T.dimAt i one x) (T.dimAt i zero x))
-          (T.JAt i x) d_sik (T.dimAt (succ i) zero x) (T.dimAt i zero x) d0))
-    have a4 : Γ ⊢[PRAAx] _ := scaleMat_congr_matEq (rationalEq_refl (rowLam T i k x))
-      (matMul_congr_right (chainMat T (succ i) k x) d_sik (T.dimAt (succ i) zero x) d0 hSt)
-    have a5 : Γ ⊢[PRAAx] _ := scaleMat_congr_matEq (rationalEq_refl (rowLam T i k x))
-      (matEq_symm (matMul_assoc (chainMat T (succ i) k x) (T.JAt (succ i) x) (T.SAt i x)
-        d_sik (T.dimAt (succ i) zero x) d0 d0))
-    exact ipra_chain matEq_trans [a1, a2, a3, a4, a5]
-  have hT_DB : Γ ⊢[PRAAx] matEq
-      (scaleMat (rowAlpha T i k x)
-        (matMul (transpose B_i d_k1 d0) (transpose (T.DAt i k x) d_sik d_k1) d0 d_k1 d_sik) d0 d_sik)
-      (scaleMat (rowLam T i k x)
-        (matMul (transpose (T.SAt i x) d0 d0) (transpose B_si d_sik d0) d0 d0 d_sik) d0 d_sik)
-      d0 d_sik := by
-    have t1 : Γ ⊢[PRAAx] _ := matEq_trans (transpose_scaleMat (rowAlpha T i k x)
-        (matMul (T.DAt i k x) B_i d_sik d_k1 d0) d_sik d0)
-      (scaleMat_congr_matEq (rationalEq_refl (rowAlpha T i k x))
-        (transpose_matMul (T.DAt i k x) B_i d_sik d_k1 d0))
-    have t2 : Γ ⊢[PRAAx] _ := matEq_trans (transpose_scaleMat (rowLam T i k x)
-        (matMul B_si (T.SAt i x) d_sik d0 d0) d_sik d0)
-      (scaleMat_congr_matEq (rationalEq_refl (rowLam T i k x))
-        (transpose_matMul B_si (T.SAt i x) d_sik d0 d0))
-    exact ipra_chain matEq_trans [matEq_symm t1, transpose_congr_matEq hDB, t2]
-  have s8 : Γ ⊢[PRAAx] _ := scaleMat_congr_matEq (rationalEq_refl (rowKappa T i k x))
-    (matEq_trans (matEq_symm (scaleMat_mul_right (rowAlpha T i k x)
-        (matMul (transpose B_i d_k1 d0) (transpose (T.DAt i k x) d_sik d_k1) d0 d_k1 d_sik)
-        (matMul G_si B_si d_sik d_sik d0) d0 d_sik d0))
-      (matMul_congr_left (matMul G_si B_si d_sik d_sik d0) d0 d_sik d0 hT_DB))
-  have s9 : Γ ⊢[PRAAx] _ := scaleMat_congr_matEq (rationalEq_refl (rowKappa T i k x))
-    (scaleMat_mul_right (rowLam T i k x)
-      (matMul (transpose (T.SAt i x) d0 d0) (transpose B_si d_sik d0) d0 d0 d_sik)
-      (matMul G_si B_si d_sik d_sik d0) d0 d_sik d0)
-  have s10 : Γ ⊢[PRAAx] _ := matEq_trans (scaleMat_scaleMat (rowKappa T i k x) (rowLam T i k x) ST_BT_G_B d0 d0)
-    (scaleMat_congr_matEq (rationalEq_multiply_comm (Γ := Γ) (rowKappa T i k x) (rowLam T i k x))
-      (matEq_refl ST_BT_G_B d0 d0))
-  have s11 : Γ ⊢[PRAAx] _ := scaleMat_congr_matEq (rationalEq_refl (multiply (rowLam T i k x) (rowKappa T i k x)))
-    (matMul_replace_right (transpose (T.SAt i x) d0 d0) d0
-      (matEq_symm (metricGram_split G_si B_si d_sik d0)))
-  exact ipra_chain matEq_trans [s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11]
+  -- Multiply the adjoint equation by the transposed basis. The second
+  -- equation is the transposed commutation law evaluated on the embedding.
+  have hDB := scaledMatEq_transpose (scaledMatEq_mul_right (T.JAt i x) d0 (matEq_symm hCC))
+  refine scaledMatEq_compose
+    (scaledMatEq_mul_left (transpose (nodeBasis T i (succ k) x) (T.dimAt i (succ k) x) d0) d0 hCA)
+    (scaledMatEq_mul_right (matMul (T.GAt (succ i) k x) (nodeBasis T (succ i) k x)
+      (T.dimAt (succ i) k x) (T.dimAt (succ i) k x) d0) d0 hDB)
+    (rationalEq_multiply_comm _ _) (rationalEq_multiply_comm _ _) ?_ ?_ ?_
+  · exact metricGram_split _ _ _ _
+  · unfold nodeBasis
+    ipra_mat_expr
+  · unfold nodeGram metricGram nodeBasis
+    ipra_mat_expr [transpose_congr_matEq hSt]
 
 /-- Single-lift Gram matrix equals `S(i)ᵀ G₀` at step `i < m`. -/
 theorem stem_metricGram_eq (T : LiftTriangle) (m x i : PTm n)
@@ -2386,23 +2101,11 @@ theorem gram_triangle_exchange_at (T : LiftTriangle) (m x k₀ : PTm n)
     let k₀₁ := Syn.shift k₀
     let m₁ := Syn.shift m
     let x₁ := Syn.shift x
-    let Δ₀ := lt k' k₀₁ :: Fm.all (lt (var 0) (succ (monus (Syn.shift m₁) (Syn.shift k'))) ⟶
-      matEq
-        (scaleMat (multiply (triAlpha T (var 0) (Syn.shift k') (Syn.shift x₁))
-            (triMu T (var 0) (Syn.shift k') (Syn.shift x₁)))
-          (nodeGram T (var 0) (Syn.shift k') (Syn.shift x₁))
-          (T.d₀At (Syn.shift x₁)) (T.d₀At (Syn.shift x₁)))
-        (scaleMat (multiply (triLam T (var 0) (Syn.shift k') (Syn.shift x₁))
-            (triKappa T (var 0) (Syn.shift k') (Syn.shift x₁)))
-          (matMul (transpose (stemProd T (var 0) (Syn.shift k') (Syn.shift x₁))
-              (T.d₀At (Syn.shift x₁)) (T.d₀At (Syn.shift x₁)))
-            (T.G₀At (Syn.shift x₁))
-            (T.d₀At (Syn.shift x₁)) (T.d₀At (Syn.shift x₁)) (T.d₀At (Syn.shift x₁)))
-          (T.d₀At (Syn.shift x₁)) (T.d₀At (Syn.shift x₁)))
-        (T.d₀At (Syn.shift x₁)) (T.d₀At (Syn.shift x₁))) :: Γ.map Fm.shift
+    let Δ₀ := lt k' k₀₁ ::
+      Fm.all (lt iVar (succ (monus m₂ kVar)) ⟶ matEq A_t B_t d0_2 d0_2) :: Γ.map Fm.shift
     refine .allI (.impI ?_)
     let i : PTm (n + 2) := var 0
-    let k'₂ := Syn.shift k'
+    let k'₂ : PTm (n + 2) := var 1
     let m₂' := Syn.shift m₁
     let x₂' := Syn.shift x₁
     let d0 := T.d₀At x₂'
@@ -2435,7 +2138,7 @@ theorem gram_triangle_exchange_at (T : LiftTriangle) (m x k₀ : PTm n)
           (matMul (transpose (stemProd T (succ i) k'₂ x₂') d0 d0) (T.G₀At x₂') d0 d0 d0) d0 d0)
         d0 d0 := by
       have hAll : Δ ⊢[PRAAx] _ := (Prf.hyp1 : Δ₀ ⊢[PRAAx] _).shift.wk.allE (succ i)
-      simp only [Δ, Δ₀, k'₂, m₂', x₂', m₁, x₁, d0, Fm.shift, Fm.subst_all, Fm.subst_imp,
+      simp only [Δ, Δ₀, A_t, B_t, d0_2, iVar, kVar, m₂, x₂, Fm.shift, Fm.subst_all, Fm.subst_imp,
         subst_lt, subst_matEq, subst_scaleMat, subst_multiply, subst_triAlpha, subst_triMu,
         subst_triLam, subst_triKappa, subst_nodeGram, subst_matMul, subst_transpose, subst_stemProd,
         LiftTriangle.subst_G₀At, LiftTriangle.subst_d₀At, PTm.subst_succ, PTm.subst_monus,
@@ -2446,60 +2149,19 @@ theorem gram_triangle_exchange_at (T : LiftTriangle) (m x k₀ : PTm n)
     let tAM := multiply (triAlpha T (succ i) k'₂ x₂') (triMu T (succ i) k'₂ x₂')
     let tLK := multiply (triLam T (succ i) k'₂ x₂') (triKappa T (succ i) k'₂ x₂')
     let St := transpose (T.SAt i x₂') d0 d0
-    have rearr4 : ∀ (a b c d : PTm (n + 2)),
-        Δ ⊢[PRAAx] rationalEq (multiply (multiply a b) (multiply c d))
-          (multiply (multiply a c) (multiply b d)) := fun a b c d => by
-      have e1 := rationalEq_multiply_assoc (Γ := Δ) a b (multiply c d)
-      have e2 := rationalEq_multiply_congr (rationalEq_refl a)
-        (rationalEq_symm (rationalEq_multiply_assoc (Γ := Δ) b c d))
-      have e3 := rationalEq_multiply_congr (rationalEq_refl a)
-        (rationalEq_multiply_congr (rationalEq_multiply_comm (Γ := Δ) b c) (rationalEq_refl d))
-      have e4 := rationalEq_multiply_congr (rationalEq_refl a)
-        (rationalEq_multiply_assoc (Γ := Δ) c b d)
-      have e5 := rationalEq_symm (rationalEq_multiply_assoc (Γ := Δ) a c (multiply b d))
-      exact ipra_chain rationalEq_trans [e1, e2, e3, e4, e5]
     have hLHS_sc : Δ ⊢[PRAAx] rationalEq (multiply (triAlpha T i (succ k'₂) x₂') (triMu T i (succ k'₂) x₂'))
         (multiply rAM tAM) :=
       rationalEq_trans
         (rationalEq_multiply_congr (triProd_succ T.alpha i k'₂ x₂') (triProd_succ T.mu i k'₂ x₂'))
-        (rearr4 (rowAlpha T i k'₂ x₂') (triAlpha T (succ i) k'₂ x₂')
-          (rowMu T i k'₂ x₂') (triMu T (succ i) k'₂ x₂'))
+        (rationalEq_of_eq (multiply_shuffle _ _ _ _))
     have hRHS_sc : Δ ⊢[PRAAx] rationalEq (multiply rLK tLK)
         (multiply (triLam T i (succ k'₂) x₂') (triKappa T i (succ k'₂) x₂')) :=
       rationalEq_symm (rationalEq_trans
         (rationalEq_multiply_congr (triProd_succ T.lam i k'₂ x₂') (triProd_succ T.kappa i k'₂ x₂'))
-        (rearr4 (rowLam T i k'₂ x₂') (triLam T (succ i) k'₂ x₂')
-          (rowKappa T i k'₂ x₂') (triKappa T (succ i) k'₂ x₂')))
-    let StNode := matMul St (nodeGram T (succ i) k'₂ x₂') d0 d0 d0
-    let StProdG := matMul St
-      (matMul (transpose (stemProd T (succ i) k'₂ x₂') d0 d0) (T.G₀At x₂') d0 d0 d0) d0 d0 d0
-    have q1 : Δ ⊢[PRAAx] _ := scaleMat_congr_matEq hLHS_sc
-      (matEq_refl (nodeGram T i (succ k'₂) x₂') d0 d0)
-    have q2' : Δ ⊢[PRAAx] _ := matEq_trans
-      (scaleMat_congr_matEq (rationalEq_multiply_comm (Γ := Δ) rAM tAM)
-        (matEq_refl (nodeGram T i (succ k'₂) x₂') d0 d0))
-      (matEq_symm (scaleMat_scaleMat tAM rAM (nodeGram T i (succ k'₂) x₂') d0 d0))
-    have q3 : Δ ⊢[PRAAx] _ := scaleMat_congr_matEq (rationalEq_refl tAM) hStep
-    have q4 : Δ ⊢[PRAAx] _ := scaleMat_scaleMat tAM rLK StNode d0 d0
-    have q5 : Δ ⊢[PRAAx] _ := matEq_trans (scaleMat_congr_matEq (rationalEq_multiply_comm (Γ := Δ) tAM rLK)
-        (matEq_refl StNode d0 d0))
-      (matEq_symm (scaleMat_scaleMat rLK tAM StNode d0 d0))
-    have q6 : Δ ⊢[PRAAx] _ := scaleMat_congr_matEq (rationalEq_refl rLK)
-      (matEq_trans (matEq_symm (scaleMat_mul_left tAM St (nodeGram T (succ i) k'₂ x₂') d0 d0 d0))
-        (matMul_congr_right St d0 d0 d0 hIH))
-    have q7 : Δ ⊢[PRAAx] _ := scaleMat_congr_matEq (rationalEq_refl rLK)
-      (scaleMat_mul_left tLK St
-        (matMul (transpose (stemProd T (succ i) k'₂ x₂') d0 d0) (T.G₀At x₂') d0 d0 d0) d0 d0 d0)
-    have q8 : Δ ⊢[PRAAx] _ := scaleMat_congr_matEq hRHS_sc
-      (matMul_congr_left (T.G₀At x₂') d0 d0 d0
-        (matEq_trans (matEq_symm (transpose_matMul (stemProd T (succ i) k'₂ x₂') (T.SAt i x₂') d0 d0 d0))
-          (transpose_congr_matEq (matEq_symm (stemProd_shift T i k'₂ x₂')))))
-    have q8' : Δ ⊢[PRAAx] _ := matEq_trans (scaleMat_scaleMat rLK tLK StProdG d0 d0)
-      (matEq_trans (scaleMat_congr_matEq (rationalEq_refl (multiply rLK tLK))
-        (matEq_symm (matMul_assoc St (transpose (stemProd T (succ i) k'₂ x₂') d0 d0)
-          (T.G₀At x₂') d0 d0 d0 d0)))
-        q8)
-    exact ipra_chain matEq_trans [q1, q2', q3, q4, q5, q6, q7, q8']
+        (rationalEq_of_eq (multiply_shuffle _ _ _ _)))
+    refine scaledMatEq_compose hStep (scaledMatEq_mul_left St d0 hIH)
+      hLHS_sc hRHS_sc (matEq_refl _ _ _) (matEq_refl _ _ _) ?_
+    ipra_mat_expr [transpose_congr_matEq (stemProd_shift (Γ := Δ) T i k'₂ x₂')]
 
 theorem gram_triangle_exchange_all (T : LiftTriangle) (m x : PTm n)
     (hValid : Γ ⊢[PRAAx] LiftTriangleValid T m x) :
@@ -2841,43 +2503,11 @@ theorem good_subspace_lift_chain_exchange (T : LiftTriangle) (m x E : PTm n)
       (matMul (stemProd T zero m x) E d0 d0 du)
       (matMul E (matProd S_good d_u m x) d0 du du) d0 du :=
     matEq_trans (matMul_congr_left E d0 d0 du (stemProd_zero_eq_matProd T m x)) hInterProd
-  have hMulLR := matMul_congr_left E du d0 du
-    (matMul_congr_right (transpose E d0 du) du d0 d0 hEx)
-  have hL1 : Γ ⊢[PRAAx] _ := matMul_congr_left E du d0 du
-    (scaleMat_mul_left (multiply (triAlpha T zero m x) (triMu T zero m x)) (transpose E d0 du)
-      (nodeGram T zero m x) du d0 d0)
-  have hL2 : Γ ⊢[PRAAx] _ := scaleMat_mul_right (multiply (triAlpha T zero m x) (triMu T zero m x))
-    (matMul (transpose E d0 du) (nodeGram T zero m x) du d0 d0) E du d0 du
-  have hL3 : Γ ⊢[PRAAx] _ := scaleMat_congr_matEq
-    (rationalEq_refl (multiply (triAlpha T zero m x) (triMu T zero m x)))
-    (matEq_symm (metricGram_right_factor (T.GAt zero m x) (nodeBasis T zero m x) E
-      (T.dimAt zero m x) d0 du))
-  have hR1 : Γ ⊢[PRAAx] _ := matMul_congr_left E du d0 du
-    (scaleMat_mul_left (multiply (triLam T zero m x) (triKappa T zero m x)) (transpose E d0 du)
-      (matMul (transpose (stemProd T zero m x) d0 d0) (T.G₀At x) d0 d0 d0) du d0 d0)
-  have hR2 : Γ ⊢[PRAAx] _ := scaleMat_mul_right (multiply (triLam T zero m x) (triKappa T zero m x))
-    (matMul (transpose E d0 du)
-      (matMul (transpose (stemProd T zero m x) d0 d0) (T.G₀At x) d0 d0 d0) du d0 d0) E du d0 du
-  have hT_SE : Γ ⊢[PRAAx] matEq
-      (matMul (transpose E d0 du) (transpose (stemProd T zero m x) d0 d0) du d0 d0)
-      (matMul (transpose (matProd S_good d_u m x) du du) (transpose E d0 du) du du d0) du d0 :=
-    ipra_chain matEq_trans [matEq_symm (transpose_matMul (stemProd T zero m x) E d0 d0 du),
-      transpose_congr_matEq hStemInter, transpose_matMul E (matProd S_good d_u m x) d0 du du]
-  have hR3 : Γ ⊢[PRAAx] _ := scaleMat_congr_matEq
-    (rationalEq_refl (multiply (triLam T zero m x) (triKappa T zero m x)))
-    (matEq_trans
-      (matMul_congr_left E du d0 du
-        (matEq_symm (matMul_assoc (transpose E d0 du) (transpose (stemProd T zero m x) d0 d0)
-          (T.G₀At x) du d0 d0 d0)))
-      (matEq_trans (matMul_congr_left E du d0 du
-        (matMul_congr_left (T.G₀At x) du d0 d0 hT_SE))
-        (matEq_trans (matMul_congr_left E du d0 du
-          (matMul_assoc (transpose (matProd S_good d_u m x) du du) (transpose E d0 du)
-            (T.G₀At x) du du d0 d0))
-          (matMul_assoc (transpose (matProd S_good d_u m x) du du)
-            (matMul (transpose E d0 du) (T.G₀At x) du d0 d0) E du du d0 du))))
-  exact ipra_chain matEq_trans [matEq_symm hL3, matEq_symm hL2, matEq_symm hL1, hMulLR, hR1, hR2,
-    hR3]
+  refine scaledMatEq_congr
+    (scaledMatEq_mul_right E du (scaledMatEq_mul_left (transpose E d0 du) du hEx)) ?_ ?_
+  · exact metricGram_right_factor (T.GAt zero m x) (nodeBasis T zero m x) E (T.dimAt zero m x) d0 du
+  · unfold metricGram
+    ipra_mat_expr [transpose_congr_matEq hStemInter]
 
 /-- Determinant factorization on an invariant subspace `E : d₀ × d_u`. -/
 theorem determinant_good_subspace_lift_chain_exchange (T : LiftTriangle) (m x E : PTm n)

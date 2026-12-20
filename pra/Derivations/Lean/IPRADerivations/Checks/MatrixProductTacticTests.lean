@@ -33,6 +33,14 @@ example (_reverse : Γ ⊢[PRAAx] matEq (matMul B A m m m) C m m)
   fail_if_success ipra_mat_mul [_reverse]
   ipra_mat_mul [h']
 
+-- The induction goal can spell out a dimension abbreviated in the product.
+example (h : Γ ⊢[PRAAx] matEq (matMul A B m k r) C m r) :
+    Γ ⊢[PRAAx] matEq (matMul A B m k r) C m r := by
+  let rows := m
+  let cols := r
+  change Γ ⊢[PRAAx] matEq (matMul A B rows k cols) C m r
+  ipra_mat_mul [h]
+
 -- The same code used at different dimensions is a different matrix.
 example (_other : Γ ⊢[PRAAx] matEq A B m r) (h' : Γ ⊢[PRAAx] matEq A B m k) :
     Γ ⊢[PRAAx] matEq A B m k := by
