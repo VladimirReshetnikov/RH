@@ -1,5 +1,5 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixExpressions
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianMatrixQuotient
-import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixQuotient
 
 /-! # Regression tests for rewriting products of coded rational and Gaussian matrices -/
 
@@ -38,6 +38,25 @@ example (_other : Γ ⊢[PRAAx] matEq A B m r) (h' : Γ ⊢[PRAAx] matEq A B m k
     Γ ⊢[PRAAx] matEq A B m k := by
   fail_if_success ipra_mat_mul [_other]
   ipra_mat_mul [h']
+
+open GaussianRationalRowIndependence (transpose)
+open RationalBlockTriangular (zeroMat)
+open RationalLocalOptimalCarry (transpose_congr_matEq)
+open RationalMatrixTraceAndProjectors (matSub)
+
+-- Reverse the order of two distinct rectangular factors by transposing the hypothesis.
+example (_other : Γ ⊢[PRAAx] matEq (matMul A C m k r) (zeroMat m r) m r)
+    (h : Γ ⊢[PRAAx] matEq (matMul A B m k r) (zeroMat m r) m r) :
+    Γ ⊢[PRAAx] matEq (matMul (transpose B k r) (transpose A m k) r k m) (zeroMat r m) r m := by
+  fail_if_success ipra_mat_expr [transpose_congr_matEq _other]
+  ipra_mat_expr [transpose_congr_matEq h]
+
+-- A split injection is killed by the complementary projector.
+example (h : Γ ⊢[PRAAx] matEq (matMul B A k m k) (identityMat k) k k) :
+    Γ ⊢[PRAAx] matEq (matMul (matSub (identityMat m) (matMul A B m k m) m m) A m m k)
+      (zeroMat m k) m k := by
+  fail_if_success ipra_mat_expr
+  ipra_mat_expr [h]
 
 open LeanProofs.IPRA.AnalyticNumberTheory.GRH
 open GaussianRationalRightMapRank (rightMap)

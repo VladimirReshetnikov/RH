@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixExpressions
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalIsotropicListIndex
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalOrthogonalSplit
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalBorderMetric
@@ -14,13 +15,10 @@ set_option maxRecDepth 15000
 namespace LeanProofs.IPRA.Analysis.RationalBorderMetric
 
 open_ipra
-open GaussianRationalRowIndependence (transpose)
-open RationalBlockTriangular (zeroMat matMul_zero_right)
+open RationalBlockTriangular (zeroMat)
 open RationalFrameIndex (removeColumns read_remove)
-open RationalLocalOptimalCarry (transpose_matMul)
 open RationalMatrixAlgebra
-open RationalMatrixTraceAndProjectors (metricGram transpose_matSub matMul_sub_left matSub_congr_matEq
-  matSub_zero_right)
+open RationalMatrixTraceAndProjectors (metricGram)
 open RationalOrthogonalSplit (cross_symm)
 open RationalSymmetricFactorization (symmetric)
 
@@ -29,18 +27,9 @@ variable {n : ℕ} {Γ : List (Fm PTm n)} {J X Y U b p q k : PTm n}
 theorem remove_left (X R p : PTm n)
     (uy : Γ ⊢[PRAAx] matEq (cross J U Y b k q) (zeroMat k q) k q) :
     Γ ⊢[PRAAx] matEq (cross J (removeColumns X U R b p k) Y b p q) (cross J X Y b p q) p q := by
-  let A := matMul R X k b p
-  let B := matMul J Y b b q
-  let V := matMul U A b k p
-  have kill := matEq_trans (matEq_symm (matMul_assoc (transpose U b k) J Y k b b q)) uy
-  have zero := matEq_trans (matMul_congr_left B p b q (transpose_matMul (Γ := Γ) U A b k p))
-    (matEq_trans (matMul_assoc _ _ B p k b q)
-      (matEq_trans (matMul_congr_right _ _ _ _ kill) (matMul_zero_right _ _ _ _)))
-  refine matEq_trans (matMul_assoc _ J Y p b b q) (matEq_trans
-    (matMul_congr_left B _ _ _ (transpose_matSub X V b p)) ?_)
-  exact matEq_trans (matMul_sub_left _ _ B p b q)
-    (matEq_trans (matSub_congr_matEq (matEq_refl _ p q) zero)
-      (matEq_trans (matSub_zero_right _ p q) (matEq_symm (matMul_assoc _ J Y p b b q))))
+  unfold cross at uy ⊢
+  unfold removeColumns
+  ipra_mat_expr [uy]
 
 theorem remove_cross (R S : PTm n)
     (uu : Γ ⊢[PRAAx] matEq (metricGram J U b k) (zeroMat k k) k k)

@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixExpressions
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixProducts
 import IPRADerivations.Core.Chain
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalLocalJacobi
@@ -32,19 +33,18 @@ open LeanProofs.IPRA (one two le_trans)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open GaussianRationalRowIndependence (transpose subst_transpose)
 open RationalArgmin (rationalEq subst_rationalEq)
-open RationalArithmetic (multiply subst_add subst_multiply)
+open RationalArithmetic (multiply subst_multiply)
 open RationalAlgebra (multiply_commutative)
-open RationalScalarPowerGaussianEmbedding (subst_power)
 open RationalDivision
   (reciprocal subst_reciprocal reciprocal_nonzero multiply_one_right rationalEq_of_eq rationalEq_refl
    rationalEq_symm rationalEq_trans rationalEq_recode rationalEq_multiply_congr)
-open RationalGaussianEmbedding (scalarOne subst_scalarZero subst_scalarOne)
+open RationalGaussianEmbedding (scalarOne subst_scalarOne)
 open RationalDeterminantPrimeFloor (integral_nonnegative)
 open RationalPrimeValuation (nonzero subst_nonzero value subst_value congr_value value_multiply)
 open RationalPrimeValuationOrder (value_reciprocal zle_refl zle_congr zle_add nonzero_of_rationalEq)
 open RationalMatrixAlgebra
-  (matMul_inverse_pair_left matMul_inverse_pair_right matMul_replace_right identityMat subst_identityMat
-   unimodular unimodular_det_unit integralRect integralRect_matMul integralRect_identityMat
+  (matMul_inverse_pair_left matMul_replace_right identityMat subst_identityMat unimodular
+   unimodular_det_unit integralRect integralRect_matMul integralRect_identityMat
    integralMatrix_of_integralRect subst_integralRect matEq matEq_refl matEq_symm matEq_trans subst_matEq
    matMul matMul_congr_left matMul_congr_right matMul_assoc matMul_id_left matMul_id_right subst_matMul
    determinant_congr_matEq determinant_matMul determinant_identityMat)
@@ -62,14 +62,13 @@ open RationalBlockTriangular
 open RationalBlockPartitions (blocks block_rows)
 open RationalBlockRank (sylvester)
 open RationalMatrixTraceAndProjectors
-  (matSub subst_matSub matSub_congr_matEq matSub_zero_right matSub_self matAdd_sub_cancel matMul_sub_left
-   matMul_sub_right transpose_matSub)
+  (matSub subst_matSub matSub_congr_matEq matSub_zero_right matAdd_sub_cancel matMul_sub_left
+   matMul_sub_right)
 open RationalLocalSmith (nonzero_multiply_iff)
 open RationalLocalInversion
   (scaleMat subst_scaleMat scaleMat_congr_matEq scaleMat_mul_left scaleMat_mul_right)
 open RationalLocalLattice (matMul_hcat_right hasFullColRank subst_hasFullColRank)
-open RationalLocalOptimalCarry (integralRect_transpose transpose_congr_matEq transpose_transpose
-  transpose_matMul)
+open RationalLocalOptimalCarry (integralRect_transpose transpose_congr_matEq transpose_matMul)
 open RationalLocalDefect (matEq_vcat_subMat matEq_identityMat_blockDiag)
 open RationalLocalExceptional (matMul_add_left matMul_add_right matMul_neg_left matMul_neg_right)
 open RationalLocalJacobi
@@ -182,46 +181,23 @@ theorem one_add_fromRows_mul_fromCols_eq (J Jinv F a Q P c π σ ρ : PTm n)
   let Cρ := scaleMat (reciprocal c) (identityMat ρ) ρ ρ
   let Kρ := scaleMat c (identityMat ρ) ρ ρ
   let IminusQP := matSub (identityMat π) (matMul Q P_row π σ π) π π
-  have hPu : Γ ⊢[PRAAx] matEq (matMul Jinv (transpose P_row σ π) π π σ) (matMul F a π σ σ) π σ := by
-    have p1 : Γ ⊢[PRAAx] _ := matMul_congr_right Jinv π π σ
-      (ipra_chain matEq_trans [transpose_matMul (transpose (matMul F a π σ σ) π σ) J σ π π,
-        matMul_congr_left (transpose (transpose (matMul F a π σ σ) π σ) σ π) π π σ hJsym,
-        matMul_congr_right J π π σ (transpose_transpose (matMul F a π σ σ) π σ)])
-    have p2 : Γ ⊢[PRAAx] _ := matEq_symm (matMul_assoc Jinv J (matMul F a π σ σ) π π π σ)
-    exact ipra_chain matEq_trans [p1, p2, matMul_congr_left (matMul F a π σ σ) π π σ hJinvJ,
-      matMul_id_left (matMul F a π σ σ) π σ]
-  have hP_Fa : Γ ⊢[PRAAx] matEq (matMul P_row (matMul F a π σ σ) σ π σ)
-      (matMul (matMul (transpose a σ σ) G11 σ σ σ) a σ σ σ) σ σ := by
-    have p1 : Γ ⊢[PRAAx] _ := matMul_congr_left (matMul F a π σ σ) σ π σ
-      (matEq_trans (matMul_congr_left J σ π π (transpose_matMul F a π σ σ))
-        (matMul_assoc (transpose a σ σ) (transpose F π σ) J σ σ π π))
-    have p2 : Γ ⊢[PRAAx] _ := matMul_assoc (transpose a σ σ) (matMul (transpose F π σ) J σ π π)
-      (matMul F a π σ σ) σ σ π σ
-    have p3 : Γ ⊢[PRAAx] _ := matMul_congr_right (transpose a σ σ) σ σ σ
-      (matEq_symm (matMul_assoc (matMul (transpose F π σ) J σ π π) F a σ π σ σ))
-    have p4 : Γ ⊢[PRAAx] _ := matEq_symm (matMul_assoc (transpose a σ σ) G11 a σ σ σ σ)
-    exact ipra_chain matEq_trans [p1, p2, p3, p4]
+  have hC : Γ ⊢[PRAAx] matEq (matNeg C ρ σ)
+      (matMul (matMul PtJ Q ρ π σ) (transpose a σ σ) ρ σ σ) ρ σ :=
+    matNeg_matNeg _ _ _
   have hP_P : Γ ⊢[PRAAx] matEq (matMul P_row P σ π ρ) (matMul (transpose a σ σ) G12 σ σ ρ) σ ρ := by
-    have p1 : Γ ⊢[PRAAx] _ := matMul_congr_left P σ π ρ
-      (matEq_trans (matMul_congr_left J σ π π (transpose_matMul F a π σ σ))
-        (matMul_assoc (transpose a σ σ) (transpose F π σ) J σ σ π π))
-    have p2 : Γ ⊢[PRAAx] _ := matMul_assoc (transpose a σ σ) (matMul (transpose F π σ) J σ π π) P σ σ π ρ
-    exact matEq_trans p1 p2
+    unfold P_row G12
+    ipra_mat_expr
   have hIminusQ : Γ ⊢[PRAAx] matEq (matMul IminusQP Q π π σ) (zeroMat π σ) π σ := by
-    have p1 : Γ ⊢[PRAAx] _ := matMul_sub_left (identityMat π) (matMul Q P_row π σ π) Q π π σ
-    have p2 : Γ ⊢[PRAAx] _ := matMul_inverse_pair_right Q π hPQ
-    exact matEq_trans p1 (matEq_trans (matSub_congr_matEq (matMul_id_left Q π σ) p2) (matSub_self Q π σ))
+    unfold IminusQP P_row
+    ipra_mat_expr [hPQ]
   have hL11 : Γ ⊢[PRAAx] matEq
       (matAdd (identityMat σ) (matMul P_row (matSub (matMul Jinv (transpose P_row σ π) π π σ) Q π σ) σ π σ) σ σ)
       (matMul (matMul (transpose a σ σ) G11 σ σ σ) a σ σ σ) σ σ := by
-    have q1 : Γ ⊢[PRAAx] _ := matMul_congr_right P_row σ π σ (matSub_congr_matEq hPu (matEq_refl Q π σ))
-    have q2 : Γ ⊢[PRAAx] _ := matMul_sub_right P_row (matMul F a π σ σ) Q σ π σ
-    have q3 : Γ ⊢[PRAAx] _ := matSub_congr_matEq hP_Fa hPQ
-    have q4 : Γ ⊢[PRAAx] _ := matAdd_congr_matEq (matEq_refl (identityMat σ) σ σ)
-      (matEq_trans q1 (matEq_trans q2 q3))
-    have q5 : Γ ⊢[PRAAx] _ := matAdd_comm (identityMat σ)
-      (matSub (matMul (matMul (transpose a σ σ) G11 σ σ σ) a σ σ σ) (identityMat σ) σ σ) σ σ
-    exact ipra_chain matEq_trans [q4, q5, matAdd_sub_cancel _ (identityMat σ) σ σ]
+    let K := matMul (matMul (transpose a σ σ) G11 σ σ σ) a σ σ σ
+    refine ipra_chain matEq_trans [matAdd_congr_matEq (matEq_refl (identityMat σ) σ σ) ?_,
+      matAdd_comm (identityMat σ) (matSub K (identityMat σ) σ σ) σ σ, matAdd_sub_cancel K (identityMat σ) σ σ]
+    unfold K P_row G11
+    ipra_mat_expr [hJsym, hJinvJ, hPQ]
   have hL12 : Γ ⊢[PRAAx] matEq
       (matAdd (zeroMat σ ρ) (matMul P_row (scaleMat (reciprocal c) P π ρ) σ π ρ) σ ρ)
       (matMul (matMul (transpose a σ σ) G12 σ σ ρ) Cρ σ ρ ρ) σ ρ := by
@@ -237,55 +213,15 @@ theorem one_add_fromRows_mul_fromCols_eq (J Jinv F a Q P c π σ ρ : PTm n)
   have hPTJ_Iminus_G12 : Γ ⊢[PRAAx] matEq
       (matMul (matMul PtJ IminusQP ρ π π) P ρ π ρ)
       (matAdd (matMul C G12 ρ σ ρ) G22_raw ρ ρ) ρ ρ := by
-    have s1 : Γ ⊢[PRAAx] _ := matEq_trans (matMul_assoc PtJ IminusQP P ρ π π ρ)
-      (matMul_congr_right PtJ ρ π ρ
-        (matEq_trans (matMul_sub_left (identityMat π) (matMul Q P_row π σ π) P π π ρ)
-          (matSub_congr_matEq (matMul_id_left P π ρ)
-            (matEq_trans (matMul_assoc Q P_row P π σ π ρ) (matMul_congr_right Q π σ ρ hP_P)))))
-    have s2 : Γ ⊢[PRAAx] _ := matMul_sub_right PtJ P (matMul Q (matMul (transpose a σ σ) G12 σ σ ρ) π σ ρ) ρ π ρ
-    have s3 : Γ ⊢[PRAAx] matEq
-        (matMul PtJ (matMul Q (matMul (transpose a σ σ) G12 σ σ ρ) π σ ρ) ρ π ρ)
-        (matMul (matNeg C ρ σ) G12 ρ σ ρ) ρ ρ := by
-      have k1 : Γ ⊢[PRAAx] _ := matEq_symm (matMul_assoc PtJ Q (matMul (transpose a σ σ) G12 σ σ ρ) ρ π σ ρ)
-      have k2 : Γ ⊢[PRAAx] _ := matEq_symm (matMul_assoc (matMul PtJ Q ρ π σ) (transpose a σ σ) G12 ρ σ σ ρ)
-      have k3 : Γ ⊢[PRAAx] _ := matMul_congr_left G12 ρ σ ρ
-        (matEq_symm (matNeg_matNeg (matMul (matMul PtJ Q ρ π σ) (transpose a σ σ) ρ σ σ) ρ σ))
-      exact matEq_trans k1 (matEq_trans k2 k3)
-    have s4 : Γ ⊢[PRAAx] _ := matSub_congr_matEq (matEq_refl G22_raw ρ ρ)
-      (matEq_trans s3 (matMul_neg_left C G12 ρ σ ρ))
-    exact ipra_chain matEq_trans [s1, s2, s4, matSub_matNeg G22_raw (matMul C G12 ρ σ ρ) ρ ρ,
-      matAdd_comm G22_raw (matMul C G12 ρ σ ρ) ρ ρ]
+    refine ipra_chain matEq_trans [?_,
+      matSub_congr_matEq (matEq_refl G22_raw ρ ρ) (matMul_neg_left C G12 ρ σ ρ),
+      matSub_matNeg G22_raw (matMul C G12 ρ σ ρ) ρ ρ, matAdd_comm G22_raw (matMul C G12 ρ σ ρ) ρ ρ]
+    unfold IminusQP P_row G12 G22_raw
+    ipra_mat_expr [hC]
   have hL21 : Γ ⊢[PRAAx] matEq
       (matAdd (zeroMat ρ σ) (matMul (matMul PtJ IminusQP ρ π π)
         (matSub (matMul Jinv (transpose P_row σ π) π π σ) Q π σ) ρ π σ) ρ σ)
       (matMul (matAdd (matMul C G11 ρ σ σ) G21 ρ σ) a ρ σ σ) ρ σ := by
-    have s1 : Γ ⊢[PRAAx] _ := matAdd_zero_left (matMul (matMul PtJ IminusQP ρ π π)
-      (matSub (matMul Jinv (transpose P_row σ π) π π σ) Q π σ) ρ π σ) ρ σ
-    have s2 : Γ ⊢[PRAAx] _ := matMul_congr_right (matMul PtJ IminusQP ρ π π) ρ π σ
-      (matSub_congr_matEq hPu (matEq_refl Q π σ))
-    have s3 : Γ ⊢[PRAAx] _ := matEq_trans (matMul_assoc PtJ IminusQP (matSub (matMul F a π σ σ) Q π σ) ρ π π σ)
-      (matMul_congr_right PtJ ρ π σ (matEq_trans (matMul_sub_right IminusQP (matMul F a π σ σ) Q π π σ)
-        (matEq_trans (matSub_congr_matEq (matEq_refl _ π σ) hIminusQ) (matSub_zero_right _ π σ))))
-    have s4 : Γ ⊢[PRAAx] _ := matMul_congr_right PtJ ρ π σ
-      (matEq_trans (matMul_sub_left (identityMat π) (matMul Q P_row π σ π) (matMul F a π σ σ) π π σ)
-        (matSub_congr_matEq (matMul_id_left (matMul F a π σ σ) π σ)
-          (matMul_replace_right Q π hP_Fa)))
-    have s5 : Γ ⊢[PRAAx] _ := matMul_sub_right PtJ (matMul F a π σ σ)
-      (matMul Q (matMul (matMul (transpose a σ σ) G11 σ σ σ) a σ σ σ) π σ σ) ρ π σ
-    have s6a : Γ ⊢[PRAAx] matEq (matMul PtJ (matMul F a π σ σ) ρ π σ) (matMul G21 a ρ σ σ) ρ σ :=
-      matEq_symm (matMul_assoc PtJ F a ρ π σ σ)
-    have s6b : Γ ⊢[PRAAx] matEq
-        (matMul PtJ (matMul Q (matMul (matMul (transpose a σ σ) G11 σ σ σ) a σ σ σ) π σ σ) ρ π σ)
-        (matMul (matNeg C ρ σ) (matMul G11 a σ σ σ) ρ σ σ) ρ σ := by
-      have k1 : Γ ⊢[PRAAx] _ := matEq_symm (matMul_assoc PtJ Q
-        (matMul (matMul (transpose a σ σ) G11 σ σ σ) a σ σ σ) ρ π σ σ)
-      have k2 : Γ ⊢[PRAAx] _ := matMul_congr_right (matMul PtJ Q ρ π σ) ρ σ σ
-        (matMul_assoc (transpose a σ σ) G11 a σ σ σ σ)
-      have k3 : Γ ⊢[PRAAx] _ := matEq_symm (matMul_assoc (matMul PtJ Q ρ π σ) (transpose a σ σ)
-        (matMul G11 a σ σ σ) ρ σ σ σ)
-      have k4 : Γ ⊢[PRAAx] _ := matMul_congr_left (matMul G11 a σ σ σ) ρ σ σ
-        (matEq_symm (matNeg_matNeg (matMul (matMul PtJ Q ρ π σ) (transpose a σ σ) ρ σ σ) ρ σ))
-      exact ipra_chain matEq_trans [k1, k2, k3, k4]
     have s7 : Γ ⊢[PRAAx] matEq
         (matSub (matMul G21 a ρ σ σ) (matMul (matNeg C ρ σ) (matMul G11 a σ σ σ) ρ σ σ) ρ σ)
         (matMul (matAdd (matMul C G11 ρ σ σ) G21 ρ σ) a ρ σ σ) ρ σ :=
@@ -296,7 +232,11 @@ theorem one_add_fromRows_mul_fromCols_eq (J Jinv F a Q P c π σ ρ : PTm n)
             (matEq_trans (matAdd_congr_matEq (matEq_symm (matMul_assoc C G11 a ρ σ σ σ))
                 (matEq_refl (matMul G21 a ρ σ σ) ρ σ))
               (matEq_symm (matMul_add_left (matMul C G11 ρ σ σ) G21 a ρ σ σ)))))
-    exact ipra_chain matEq_trans [s1, s2, s3, s4, s5, matSub_congr_matEq s6a s6b, s7]
+    refine ipra_chain matEq_trans [matAdd_zero_left _ ρ σ,
+      matMul_sub_right (matMul PtJ IminusQP ρ π π) (matMul Jinv (transpose P_row σ π) π π σ) Q ρ π σ,
+      matSub_congr_matEq ?_ (matMul_zero_pair_right PtJ ρ hIminusQ), matSub_zero_right _ ρ σ, s7]
+    unfold IminusQP P_row G11 G21
+    ipra_mat_expr [hJsym, hJinvJ, hC]
   have hL22 : Γ ⊢[PRAAx] matEq
       (matAdd (identityMat ρ) (matMul (matMul PtJ IminusQP ρ π π) (scaleMat (reciprocal c) P π ρ) ρ π ρ) ρ ρ)
       (matMul (matAdd (matMul C G12 ρ σ ρ) (matAdd G22_raw Kρ ρ ρ) ρ ρ) Cρ ρ ρ ρ) ρ ρ := by
@@ -420,12 +360,9 @@ theorem jacobi_basis_tri_eq (J Jinv F a r n' P c σ τ ρ : PTm n)
         (scaleMat (reciprocal c) (matMul J P π π ρ) π ρ) π σ ρ) π (σ + ρ) := by
     have p1 : Γ ⊢[PRAAx] _ := matMul_hcat_right J
       (matSub (matMul Jinv (transpose P_row σ π) π π σ) Q π σ) (scaleMat (reciprocal c) P π ρ) π π σ ρ
-    have pL : Γ ⊢[PRAAx] _ := matEq_trans (matMul_sub_right J (matMul Jinv (transpose P_row σ π) π π σ) Q π π σ)
-      (matSub_congr_matEq (matEq_trans (matEq_symm (matMul_assoc J Jinv (transpose P_row σ π) π π π σ))
-        (matEq_trans (matMul_congr_left (transpose P_row σ π) π π σ hJJinv)
-          (matMul_id_left (transpose P_row σ π) π σ))) (matEq_refl (matMul J Q π π σ) π σ))
-    have pR : Γ ⊢[PRAAx] _ := scaleMat_mul_left (reciprocal c) J P π π ρ
-    exact matEq_trans p1 (matEq_hcatMat pL pR)
+    refine matEq_trans p1 (matEq_hcatMat ?_ (scaleMat_mul_left (reciprocal c) J P π π ρ))
+    dsimp only [π]
+    ipra_mat_expr [hJJinv]
   have hHsplit : Γ ⊢[PRAAx] matEq H
       (matAdd J (matMul (matMul J X π π (σ + ρ)) Y π (σ + ρ) π) π π) π π :=
     matEq_trans (matMul_add_right J (identityMat π) (matMul X Y π (σ + ρ) π) π π π)
@@ -433,22 +370,15 @@ theorem jacobi_basis_tri_eq (J Jinv F a r n' P c σ τ ρ : PTm n)
   have hYQ : Γ ⊢[PRAAx] matEq (matMul Y Q (σ + ρ) π σ)
       (vcatMat (identityMat σ) (zeroMat ρ σ) σ ρ σ) (σ + ρ) σ := by
     have pBot : Γ ⊢[PRAAx] matEq (matMul (matMul PtJ IminusQP ρ π π) Q ρ π σ) (zeroMat ρ σ) ρ σ := by
-      have k1 : Γ ⊢[PRAAx] _ := matMul_assoc PtJ IminusQP Q ρ π π σ
-      have k2 : Γ ⊢[PRAAx] _ := matEq_trans (matMul_sub_left (identityMat π) (matMul Q P_row π σ π) Q π π σ)
-        (matSub_congr_matEq (matMul_id_left Q π σ)
-          (matMul_inverse_pair_right Q π hPQ))
-      exact matEq_trans k1 (matEq_trans (matMul_congr_right PtJ ρ π σ (matEq_trans k2 (matSub_self Q π σ)))
-        (matMul_zero_right ρ π σ PtJ))
+      dsimp only [IminusQP, P_row, Q, π]
+      ipra_mat_expr [hPQ]
     exact matEq_trans (matMul_vcat_left P_row (matMul PtJ IminusQP ρ π π) Q σ ρ π σ)
       (matEq_vcatMat hPQ pBot)
   have hYn : Γ ⊢[PRAAx] matEq (matMul Y n' (σ + ρ) π τ)
       (vcatMat (zeroMat σ τ) (matMul PtJ n' ρ π τ) σ ρ τ) (σ + ρ) τ := by
     have pBot : Γ ⊢[PRAAx] matEq (matMul (matMul PtJ IminusQP ρ π π) n' ρ π τ) (matMul PtJ n' ρ π τ) ρ τ := by
-      have k1 : Γ ⊢[PRAAx] _ := matMul_assoc PtJ IminusQP n' ρ π π τ
-      have k2 : Γ ⊢[PRAAx] _ := matEq_trans (matMul_sub_left (identityMat π) (matMul Q P_row π σ π) n' π π τ)
-        (matSub_congr_matEq (matMul_id_left n' π τ)
-          (matMul_zero_pair_right Q π hPn))
-      exact matEq_trans k1 (matMul_congr_right PtJ ρ π τ (matEq_trans k2 (matSub_zero_right n' π τ)))
+      dsimp only [IminusQP, P_row, Q, π]
+      ipra_mat_expr [hPn]
     exact matEq_trans (matMul_vcat_left P_row (matMul PtJ IminusQP ρ π π) n' σ ρ π τ)
       (matEq_vcatMat hPn pBot)
   have hHQ : Γ ⊢[PRAAx] matEq (matMul H Q π π σ) (transpose P_row σ π) π σ := by
@@ -741,14 +671,7 @@ theorem orthogonal_symm (J X Y π a b : PTm n)
     (hJsym : Γ ⊢[PRAAx] matEq (transpose J π π) J π π)
     (h : Γ ⊢[PRAAx] matEq (matMul (matMul (transpose X π a) J a π π) Y a π b) (zeroMat a b) a b) :
     Γ ⊢[PRAAx] matEq (matMul (matMul (transpose Y π b) J b π π) X b π a) (zeroMat b a) b a := by
-  have t1 : Γ ⊢[PRAAx] _ := matEq_trans (transpose_congr_matEq h) (transpose_zeroMat a b)
-  have t2 : Γ ⊢[PRAAx] _ := matEq_trans (transpose_matMul (matMul (transpose X π a) J a π π) Y a π b)
-    (matMul_congr_right (transpose Y π b) b π a
-      (ipra_chain matEq_trans [transpose_matMul (transpose X π a) J a π π,
-        matMul_congr_left (transpose (transpose X π a) a π) π π a hJsym,
-        matMul_congr_right J π π a (transpose_transpose X π a)]))
-  have t3 : Γ ⊢[PRAAx] _ := matMul_assoc (transpose Y π b) J X b π π a
-  exact ipra_chain matEq_trans [t3, matEq_symm t2, t1]
+  ipra_mat_expr [matEq_symm hJsym, transpose_congr_matEq h]
 
 /-- Constructive `p`-integral dual isotropic partner `D := J⁻¹ * L_Uᵀ` (`π × r`) of a primitive matrix `U`. -/
 def dualRetractionCols (Jinv L_U π r : PTm n) : PTm n :=
@@ -768,22 +691,10 @@ theorem exists_integral_dual_retraction (p J Jinv U L_U π r : PTm n) (hp : Γ �
     Γ ⊢[PRAAx] integralRect p (dualRetractionCols Jinv L_U π r) π r ⋏
       matEq (matMul (matMul (transpose U π r) J r π π) (dualRetractionCols Jinv L_U π r) r π r)
         (identityMat r) r r := by
-  have hDInt : Γ ⊢[PRAAx] integralRect p (dualRetractionCols Jinv L_U π r) π r :=
-    integralRect_matMul p Jinv (transpose L_U r π) π π r hp hU_unim_inv
-      (integralRect_transpose p L_U r π hU.andE₂.andE₁)
-  have hUD : Γ ⊢[PRAAx] matEq
-      (matMul (matMul (transpose U π r) J r π π) (dualRetractionCols Jinv L_U π r) r π r)
-      (identityMat r) r r := by
-    have p1 : Γ ⊢[PRAAx] _ := matMul_assoc (transpose U π r) J (matMul Jinv (transpose L_U r π) π π r) r π π r
-    have p2 : Γ ⊢[PRAAx] _ := matEq_symm (matMul_assoc J Jinv (transpose L_U r π) π π π r)
-    have p3 : Γ ⊢[PRAAx] _ := matEq_trans (matMul_congr_left (transpose L_U r π) π π r hJ.andE₂.andE₂.andE₁)
-      (matMul_id_left (transpose L_U r π) π r)
-    have p4 : Γ ⊢[PRAAx] _ := matEq_trans (matEq_symm (transpose_matMul L_U U r π r))
-      (matEq_trans (transpose_congr_matEq hU.andE₂.andE₂) (transpose_identityMat r))
-    exact matEq_trans p1 (matEq_trans (matMul_congr_right (transpose U π r) r π r (matEq_trans p2 p3)) p4)
-  exact .andI hDInt hUD
-where
-  hU_unim_inv : Γ ⊢[PRAAx] integralRect p Jinv π π := hJ.andE₂.andE₁
+  refine .andI (integralRect_matMul p Jinv (transpose L_U r π) π π r hp hJ.andE₂.andE₁
+    (integralRect_transpose p L_U r π hU.andE₂.andE₁)) ?_
+  unfold dualRetractionCols
+  ipra_mat_expr [hJ.andE₂.andE₂.andE₁, transpose_congr_matEq hU.andE₂.andE₂]
 
 /-- Isotropic retraction projector `I_π - U * Dᵀ * J` on `π × π`. -/
 def retractProj (J U D π r : PTm n) : PTm n :=
@@ -828,75 +739,30 @@ theorem retractProj_mul_U_eq_zero (J U D π r : PTm n)
     (hJsym : Γ ⊢[PRAAx] matEq (transpose J π π) J π π)
     (hUD : Γ ⊢[PRAAx] matEq (matMul (matMul (transpose U π r) J r π π) D r π r) (identityMat r) r r) :
     Γ ⊢[PRAAx] matEq (matMul (retractProj J U D π r) U π π r) (zeroMat π r) π r := by
-  have hDU : Γ ⊢[PRAAx] matEq (matMul (matMul (transpose D π r) J r π π) U r π r) (identityMat r) r r := by
-    have t1 : Γ ⊢[PRAAx] _ := matEq_trans (transpose_congr_matEq hUD) (transpose_identityMat r)
-    have t2 : Γ ⊢[PRAAx] _ := matEq_trans (transpose_matMul (matMul (transpose U π r) J r π π) D r π r)
-      (matMul_congr_right (transpose D π r) r π r
-        (ipra_chain matEq_trans [transpose_matMul (transpose U π r) J r π π,
-          matMul_congr_left (transpose (transpose U π r) r π) π π r hJsym,
-          matMul_congr_right J π π r (transpose_transpose U π r)]))
-    have t3 : Γ ⊢[PRAAx] _ := matMul_assoc (transpose D π r) J U r π π r
-    exact ipra_chain matEq_trans [t3, matEq_symm t2, t1]
-  have p1 : Γ ⊢[PRAAx] _ := matMul_sub_left (identityMat π)
-    (matMul (matMul U (transpose D π r) π r π) J π π π) U π π r
-  have p2 : Γ ⊢[PRAAx] _ := matMul_assoc U (transpose D π r) J π r π π
-  have p3 : Γ ⊢[PRAAx] _ := matMul_assoc U (matMul (transpose D π r) J r π π) U π r π r
-  have p4 : Γ ⊢[PRAAx] _ := matEq_trans (matMul_congr_left U π π r p2)
-    (ipra_chain matEq_trans [p3, matMul_congr_right U π r r hDU, matMul_id_right U π r])
-  exact ipra_chain matEq_trans [p1, matSub_congr_matEq (matMul_id_left U π r) p4, matSub_self U π r]
+  unfold retractProj
+  ipra_mat_expr [matEq_symm hJsym, transpose_congr_matEq hUD]
 
 theorem mul_retract_of_mul_zero (J U D X π r b : PTm n)
     (hDX : Γ ⊢[PRAAx] matEq (matMul (matMul (transpose D π r) J r π π) X r π b) (zeroMat r b) r b) :
     Γ ⊢[PRAAx] matEq (matMul (retractProj J U D π r) X π π b) X π b := by
-  have p1 : Γ ⊢[PRAAx] _ := matMul_sub_left (identityMat π)
-    (matMul (matMul U (transpose D π r) π r π) J π π π) X π π b
-  have p2 : Γ ⊢[PRAAx] _ := matEq_trans (matMul_congr_left X π π b (matMul_assoc U (transpose D π r) J π r π π))
-    (matMul_zero_pair_right U π hDX)
-  exact matEq_trans p1 (matEq_trans (matSub_congr_matEq (matMul_id_left X π b) p2) (matSub_zero_right X π b))
+  unfold retractProj
+  ipra_mat_expr [hDX]
 
 theorem retractCols_orth_U (J U D F π r k : PTm n)
     (hUU : Γ ⊢[PRAAx] matEq (matMul (matMul (transpose U π r) J r π π) U r π r) (zeroMat r r) r r)
     (hUF : Γ ⊢[PRAAx] matEq (matMul (matMul (transpose U π r) J r π π) F r π k) (zeroMat r k) r k) :
     Γ ⊢[PRAAx] matEq (matMul (matMul (transpose U π r) J r π π) (retractCols J U D F π r k) r π k)
       (zeroMat r k) r k := by
-  let UtJ := matMul (transpose U π r) J r π π
-  have hRe : Γ ⊢[PRAAx] matEq (retractCols J U D F π r k)
-      (matSub F (matMul U (matMul (matMul (transpose D π r) J r π π) F r π k) π r k) π k) π k :=
-    matEq_trans (matMul_sub_left (identityMat π) (matMul (matMul U (transpose D π r) π r π) J π π π) F π π k)
-      (matSub_congr_matEq (matMul_id_left F π k)
-        (matEq_trans (matMul_congr_left F π π k (matMul_assoc U (transpose D π r) J π r π π))
-          (matMul_assoc U (matMul (transpose D π r) J r π π) F π r π k)))
-  have p1 : Γ ⊢[PRAAx] _ := matEq_trans (matMul_congr_right UtJ r π k hRe)
-    (matMul_sub_right UtJ F (matMul U (matMul (matMul (transpose D π r) J r π π) F r π k) π r k) r π k)
-  have p2 : Γ ⊢[PRAAx] _ := matMul_zero_pair_left (matMul (matMul (transpose D π r) J r π π) F r π k) k
-    hUU
-  exact ipra_chain matEq_trans [p1, matSub_congr_matEq hUF p2, matSub_zero_right (zeroMat r k) r k]
+  unfold retractCols retractProj
+  ipra_mat_expr [hUF, hUU]
 
 theorem retractCols_orth_D (J U D F π r k : PTm n)
     (hJsym : Γ ⊢[PRAAx] matEq (transpose J π π) J π π)
     (hUD : Γ ⊢[PRAAx] matEq (matMul (matMul (transpose U π r) J r π π) D r π r) (identityMat r) r r) :
     Γ ⊢[PRAAx] matEq (matMul (matMul (transpose D π r) J r π π) (retractCols J U D F π r k) r π k)
       (zeroMat r k) r k := by
-  let DtJ := matMul (transpose D π r) J r π π
-  have hDU : Γ ⊢[PRAAx] matEq (matMul DtJ U r π r) (identityMat r) r r := by
-    have t1 : Γ ⊢[PRAAx] _ := matEq_trans (transpose_congr_matEq hUD) (transpose_identityMat r)
-    have t2 : Γ ⊢[PRAAx] _ := matEq_trans (transpose_matMul (matMul (transpose U π r) J r π π) D r π r)
-      (matMul_congr_right (transpose D π r) r π r
-        (ipra_chain matEq_trans [transpose_matMul (transpose U π r) J r π π,
-          matMul_congr_left (transpose (transpose U π r) r π) π π r hJsym,
-          matMul_congr_right J π π r (transpose_transpose U π r)]))
-    exact ipra_chain matEq_trans [matMul_assoc (transpose D π r) J U r π π r, matEq_symm t2, t1]
-  have hRe : Γ ⊢[PRAAx] matEq (retractCols J U D F π r k)
-      (matSub F (matMul U (matMul DtJ F r π k) π r k) π k) π k :=
-    matEq_trans (matMul_sub_left (identityMat π) (matMul (matMul U (transpose D π r) π r π) J π π π) F π π k)
-      (matSub_congr_matEq (matMul_id_left F π k)
-        (matEq_trans (matMul_congr_left F π π k (matMul_assoc U (transpose D π r) J π r π π))
-          (matMul_assoc U DtJ F π r π k)))
-  have p1 : Γ ⊢[PRAAx] _ := matEq_trans (matMul_congr_right DtJ r π k hRe)
-    (matMul_sub_right DtJ F (matMul U (matMul DtJ F r π k) π r k) r π k)
-  have p2 : Γ ⊢[PRAAx] _ := matMul_inverse_pair_left (matMul DtJ F r π k) k hDU
-  exact ipra_chain matEq_trans [p1, matSub_congr_matEq (matEq_refl (matMul DtJ F r π k) r k) p2,
-    matSub_self (matMul DtJ F r π k) r k]
+  unfold retractCols retractProj
+  ipra_mat_expr [matEq_symm hJsym, transpose_congr_matEq hUD]
 
 /-- Retracting against `U` preserves `J`-pairings `(retract X)ᵀ J (retract Y) = Xᵀ J Y` and
 `(retract X)ᵀ J Y = Xᵀ J Y` whenever `Jᵀ = J`, `Uᵀ J U = 0`, `Uᵀ J X = 0`, `Uᵀ J Y = 0`. -/
@@ -911,55 +777,11 @@ theorem gram_retract (J U D X Y π r k m : PTm n)
         (matMul (matMul (transpose X π k) J k π π) Y k π m) k m ⋏
       matEq (matMul (matMul (transpose (retractCols J U D X π r k) π k) J k π π) Y k π m)
         (matMul (matMul (transpose X π k) J k π π) Y k π m) k m := by
-  have hLeftOrth (Z : PTm n) (p_cols : PTm n) (hUZ : Γ ⊢[PRAAx] matEq
-      (matMul (matMul (transpose U π r) J r π π) Z r π p_cols) (zeroMat r p_cols) r p_cols) :
-      Γ ⊢[PRAAx] matEq (matMul (matMul (transpose (retractCols J U D X π r k) π k) J k π π) Z k π p_cols)
-        (matMul (matMul (transpose X π k) J k π π) Z k π p_cols) k p_cols := by
-    let DtJX := matMul (matMul (transpose D π r) J r π π) X r π k
-    have hXRe : Γ ⊢[PRAAx] matEq (retractCols J U D X π r k) (matSub X (matMul U DtJX π r k) π k) π k :=
-      matEq_trans (matMul_sub_left (identityMat π) (matMul (matMul U (transpose D π r) π r π) J π π π) X π π k)
-        (matSub_congr_matEq (matMul_id_left X π k)
-          (matEq_trans (matMul_congr_left X π π k (matMul_assoc U (transpose D π r) J π r π π))
-            (matMul_assoc U (matMul (transpose D π r) J r π π) X π r π k)))
-    have hXT : Γ ⊢[PRAAx] matEq (transpose (retractCols J U D X π r k) π k)
-        (matSub (transpose X π k) (matMul (transpose DtJX r k) (transpose U π r) k r π) k π) k π :=
-      ipra_chain matEq_trans [transpose_congr_matEq hXRe,
-        transpose_matSub X (matMul U DtJX π r k) π k,
-        matSub_congr_matEq (matEq_refl (transpose X π k) k π) (transpose_matMul U DtJX π r k)]
-    have p1 : Γ ⊢[PRAAx] _ := matEq_trans
-      (matMul_congr_left Z k π p_cols (matMul_congr_left J k π π hXT))
-      (matEq_trans (matMul_congr_left Z k π p_cols
-          (matMul_sub_left (transpose X π k) (matMul (transpose DtJX r k) (transpose U π r) k r π) J k π π))
-        (matMul_sub_left (matMul (transpose X π k) J k π π)
-          (matMul (matMul (transpose DtJX r k) (transpose U π r) k r π) J k π π) Z k π p_cols))
-    have p2 : Γ ⊢[PRAAx] _ := matEq_trans
-      (matMul_congr_left Z k π p_cols (matMul_assoc (transpose DtJX r k) (transpose U π r) J k r π π))
-      (matMul_zero_pair_right (transpose DtJX r k) k hUZ)
-    exact matEq_trans p1 (matEq_trans (matSub_congr_matEq
-      (matEq_refl (matMul (matMul (transpose X π k) J k π π) Z k π p_cols) k p_cols) p2)
-      (matSub_zero_right (matMul (matMul (transpose X π k) J k π π) Z k π p_cols) k p_cols))
-  have hSecond := hLeftOrth Y m hUY
-  have hYretU := retractCols_orth_U J U D Y π r m hUU hUY
-  have hStep1 := hLeftOrth (retractCols J U D Y π r m) m hYretU
-  have hStep2 : Γ ⊢[PRAAx] matEq
-      (matMul (matMul (transpose X π k) J k π π) (retractCols J U D Y π r m) k π m)
-      (matMul (matMul (transpose X π k) J k π π) Y k π m) k m := by
-    let DtJY := matMul (matMul (transpose D π r) J r π π) Y r π m
-    have hYRe : Γ ⊢[PRAAx] matEq (retractCols J U D Y π r m) (matSub Y (matMul U DtJY π r m) π m) π m :=
-      matEq_trans (matMul_sub_left (identityMat π) (matMul (matMul U (transpose D π r) π r π) J π π π) Y π π m)
-        (matSub_congr_matEq (matMul_id_left Y π m)
-          (matEq_trans (matMul_congr_left Y π π m (matMul_assoc U (transpose D π r) J π r π π))
-            (matMul_assoc U (matMul (transpose D π r) J r π π) Y π r π m)))
-    have q1 : Γ ⊢[PRAAx] _ := matEq_trans
-      (matMul_congr_right (matMul (transpose X π k) J k π π) k π m hYRe)
-      (matMul_sub_right (matMul (transpose X π k) J k π π) Y (matMul U DtJY π r m) k π m)
-    have hXTJU : Γ ⊢[PRAAx] matEq (matMul (matMul (transpose X π k) J k π π) U k π r) (zeroMat k r) k r :=
-      orthogonal_symm J U X π r k hJsym hUX
-    have q2 : Γ ⊢[PRAAx] _ := matMul_zero_pair_left DtJY m hXTJU
-    exact ipra_chain matEq_trans [q1,
-      matSub_congr_matEq (matEq_refl (matMul (matMul (transpose X π k) J k π π) Y k π m) k m) q2,
-      matSub_zero_right (matMul (matMul (transpose X π k) J k π π) Y k π m) k m]
-  exact .andI (matEq_trans hStep1 hStep2) hSecond
+  have hXU := orthogonal_symm J U X π r k hJsym hUX
+  refine .andI ?_ ?_
+  all_goals
+    unfold retractCols retractProj
+    ipra_mat_expr [hXU, hUU, hUY]
 
 /-- Retracting `F` leaves the bordered Gram matrix unchanged when `Uᵀ J F = 0` and `Uᵀ J P = 0`. -/
 theorem gram_retract_border (J U D F P c π r k ρ : PTm n)
@@ -974,17 +796,8 @@ theorem gram_retract_border (J U D F P c π r k ρ : PTm n)
   have hGrFP := gram_retract J U D F P π r k ρ hJsym hUU hUF hUP
   have hPF : Γ ⊢[PRAAx] matEq (matMul (matMul (transpose P π ρ) J ρ π π) F_ret ρ π k)
       (matMul (matMul (transpose P π ρ) J ρ π π) F ρ π k) ρ k := by
-    have t1 : Γ ⊢[PRAAx] _ := transpose_congr_matEq hGrFP.andE₂
-    have t2 (A : PTm n) : Γ ⊢[PRAAx] matEq
-        (transpose (matMul (matMul (transpose A π k) J k π π) P k π ρ) k ρ)
-        (matMul (matMul (transpose P π ρ) J ρ π π) A ρ π k) ρ k :=
-      matEq_trans (transpose_matMul (matMul (transpose A π k) J k π π) P k π ρ)
-        (matEq_trans (matMul_congr_right (transpose P π ρ) ρ π k
-          (ipra_chain matEq_trans [transpose_matMul (transpose A π k) J k π π,
-            matMul_congr_left (transpose (transpose A π k) k π) π π k hJsym,
-            matMul_congr_right J π π k (transpose_transpose A π k)]))
-          (matEq_symm (matMul_assoc (transpose P π ρ) J A ρ π π k)))
-    exact ipra_chain matEq_trans [matEq_symm (t2 F_ret), t1, t2 F]
+    unfold F_ret retractCols retractProj
+    ipra_mat_expr [orthogonal_symm J U P π r ρ hJsym hUP]
   have hExp (X : PTm n) : Γ ⊢[PRAAx] matEq
       (matMul (matMul (transpose (hcatMat X P π k ρ) π (k + ρ)) J (k + ρ) π π)
         (hcatMat X P π k ρ) (k + ρ) π (k + ρ))

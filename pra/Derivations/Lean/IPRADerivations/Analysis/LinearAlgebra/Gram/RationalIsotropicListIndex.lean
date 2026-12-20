@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixExpressions
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalFrameProductRows
 
 /-! # Index of retained isotropic lists after projection
@@ -13,7 +14,7 @@ set_option maxRecDepth 19000
 namespace LeanProofs.IPRA.Analysis
 
 open_ipra
-open RationalBlockTriangular (zeroMat matMul_zero_left)
+open RationalBlockTriangular (zeroMat)
 open RationalBorderedColumns (initial minorBlock read_minor initialIndex)
 open RationalCommonIndex (frameIndex)
 open RationalFrameIndex (separated_span)
@@ -22,7 +23,7 @@ open RationalIntegralBlocks (integerRect integer_zero integer_identity integer_v
   integer_mul integer_add)
 open RationalIntegralProjection (rank)
 open RationalMatrixAlgebra
-open RationalMatrixTraceAndProjectors (matSub matMul_sub_right matSub_congr_matEq matSub_zero_right)
+open RationalMatrixTraceAndProjectors (matSub)
 open RationalPrimeValuation (nonzero)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
 
@@ -41,10 +42,8 @@ theorem remove_integer {P m : PTm n} (ip : Γ ⊢[PRAAx] integerRect P d m)
 theorem read_remove {D b : PTm n} (P R m : PTm n)
     (kill : Γ ⊢[PRAAx] matEq (matMul D U b d l) (zeroMat b l) b l) :
     Γ ⊢[PRAAx] matEq (matMul D (removeColumns P U R d m l) b d m) (matMul D P b d m) b m := by
-  have zero := matEq_trans (matEq_symm (matMul_assoc D U (matMul R P l d m) b d l m))
-    (matEq_trans (matMul_congr_left _ _ _ _ kill) (matMul_zero_left _ _ _ _))
-  exact matEq_trans (matMul_sub_right _ _ _ b d m)
-    (matEq_trans (matSub_congr_matEq (matEq_refl _ _ _) zero) (matSub_zero_right _ _ _))
+  unfold removeColumns
+  ipra_mat_expr [kill]
 
 end RationalFrameIndex
 

@@ -14,8 +14,10 @@ namespace LeanProofs.IPRA.Analysis.MatrixProductTactic
 open Lean Elab Tactic
 
 /-- Normalize both the new equations and the goal in the same quotient,
-then simplify only with the equations requested by the caller. -/
-def prove (post : Term) (reduce : TSyntax `tactic) (laws facts : Array Term) : TacticM Unit := focus do
+then substitute the supplied equations. Optional cleanup laws simplify
+the result of a substitution, for example a product containing zero. -/
+def prove (post : Term) (reduce : TSyntax `tactic) (laws facts : Array Term)
+    (afterRules : Array Term := #[]) : TacticM Unit := focus do
   let mut ids : Array Ident := #[]
   for h in facts do
     let i := mkIdent (← mkFreshUserName `matrix_rule)
@@ -27,7 +29,9 @@ def prove (post : Term) (reduce : TSyntax `tactic) (laws facts : Array Term) : T
   evalTactic (← `(tactic| simp -failIfUnchanged only [$norm,*] at $ids* ⊢))
   unless (← getGoals).isEmpty do
     let rules ← ids.mapM fun id => `(Lean.Parser.Tactic.simpLemma| $id:ident)
-    evalTactic (← `(tactic| simp only [$rules,*]))
+    let finalLaws ← afterRules.mapM fun law => `(Lean.Parser.Tactic.simpLemma| $law:term)
+    let allRules := rules ++ finalLaws
+    evalTactic (← `(tactic| simp only [$allRules,*]))
     evalTactic (← `(tactic| done))
 
 end LeanProofs.IPRA.Analysis.MatrixProductTactic

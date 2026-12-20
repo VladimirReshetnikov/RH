@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixExpressions
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalMetricPairing
 
 /-! # Recovering the full matrix of products from a pairing
@@ -11,11 +12,9 @@ namespace LeanProofs.IPRA.Analysis.RationalMetricPairing
 
 open_ipra
 open GaussianRationalRowIndependence (transpose)
-open RationalBlockTriangular (zeroMat matAdd_zero_left matAdd_congr_matEq transpose_identityMat)
-open RationalLocalOptimalCarry (transpose_matMul)
+open RationalBlockTriangular (zeroMat matAdd_zero_left matAdd_congr_matEq)
 open RationalMatrixAlgebra
-open RationalMatrixTraceAndProjectors (matSub matAdd_sub_cancel matMul_sub_left
-  matSub_congr_matEq transpose_matSub)
+open RationalMatrixTraceAndProjectors (matSub matAdd_sub_cancel)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -31,17 +30,9 @@ theorem pairing_retraction (H X C D b m : PTm n)
         H b b b) D b b m) (zeroMat b m) b m) :
     Γ ⊢[PRAAx] matEq (matMul (transpose C m b) (pairing H X D b m) b m m)
       (matMul H D b b m) b m := by
-  let U := transpose C m b
-  let V := transpose X b m
-  let Y := matMul H D b b m
-  have tr := matEq_trans (transpose_matSub (Γ := Γ) (identityMat b) (matMul X C b m b) b b)
-    (matSub_congr_matEq (transpose_identityMat b) (transpose_matMul X C b m b))
-  have split := matEq_trans (matMul_assoc _ H D b b b m)
-    (matEq_trans (matMul_congr_left Y b b m tr) (matMul_sub_left _ _ Y b b m))
-  have e := matEq_of_matSub_zero (matEq_trans (matEq_symm split) zero)
-  exact matEq_trans (matMul_congr_right U b m m (matMul_assoc V H D m b b m))
-    (matEq_trans (matEq_symm (matMul_assoc U V Y b m b m))
-      (matEq_trans (matEq_symm e) (matMul_id_left Y b m)))
+  refine matEq_symm (matEq_of_matSub_zero (matEq_trans ?_ zero))
+  unfold pairing
+  ipra_mat_expr
 
 #print axioms matEq_of_matSub_zero
 #print axioms pairing_retraction

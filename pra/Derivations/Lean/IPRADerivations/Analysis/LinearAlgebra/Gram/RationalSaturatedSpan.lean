@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixExpressions
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalRemovalIndex
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPairingKernel
 
@@ -20,7 +21,7 @@ open RationalCommonIndex (frameIndex)
 open RationalIntegralBlocks (integerRect integer_mul integer_zero integer_vcat)
 open RationalIntegralProjection (rank)
 open RationalMatrixAlgebra
-open RationalMatrixTraceAndProjectors (matMul_sub_left matSub_congr_matEq matSub_self)
+open RationalMatrixTraceAndProjectors (matSub matMul_sub_left)
 open RationalMetricPairing (matEq_of_matSub_zero)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {X Y G Z T d r s k : PTm n}
@@ -33,13 +34,9 @@ theorem saturated_span
     Γ ⊢[PRAAx] matEq (matMul X (matMul G U r d l) d r l) U d l := by
   intro l U
   let P := matMul X G d r d
-  have fix := matEq_trans (matMul_assoc X G X d r d r)
-    (matEq_trans (matMul_congr_right X _ _ _ left) (matMul_id_right X d r))
-  have same := matEq_trans (matMul_congr_right P _ _ _ (matEq_symm span))
-    (matEq_trans (matEq_symm (matMul_assoc P X Z d d r k))
-      (matEq_trans (matMul_congr_left Z _ _ _ fix) span))
-  have kill := matEq_trans (matMul_sub_left (identityMat d) P T d d k)
-    (matEq_trans (matSub_congr_matEq (matMul_id_left T d k) same) (matSub_self T d k))
+  have kill : Γ ⊢[PRAAx] matEq (matMul (matSub (identityMat d) P d d) T d d k) (zeroMat d k) d k := by
+    unfold P
+    ipra_mat_expr [matEq_symm span, left]
   have eq := matEq_of_matSub_zero (matEq_trans
     (matEq_symm (matMul_sub_left (identityMat d) P U d d l)) (kill_basis kill))
   exact matEq_trans (matEq_symm (matMul_assoc X G U d r d l))

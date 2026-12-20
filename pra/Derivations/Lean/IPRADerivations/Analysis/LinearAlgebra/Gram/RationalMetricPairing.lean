@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixExpressions
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixTraceAndProjectors
 
 /-! # Factoring the metric of a rectangular matrix pairing -/
@@ -10,7 +11,6 @@ open_ipra
 open GaussianRationalRowIndependence (transpose subst_transpose)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (metricGram)
-open RationalLocalOptimalCarry (transpose_matMul)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -23,15 +23,8 @@ theorem pairing_isometry_rect (G H U X Y a b r m : PTm n)
     (hu : Γ ⊢[PRAAx] matEq (metricGram G U a b) H b b) :
     Γ ⊢[PRAAx] matEq (matMul (matMul (transpose X b r) H r b b) Y r b m)
       (matMul (matMul (transpose (matMul U X a b r) a r) G r a a) (matMul U Y a b m) r a m) r m := by
-  let T := transpose X b r
-  let S := transpose U a b
-  have left := matEq_trans (matMul_congr_right T r b b (matEq_symm hu))
-    (matEq_symm (matMul_assoc T (matMul S G b a a) U r b a b))
-  have adj := matEq_trans (matMul_congr_left G r a a (transpose_matMul (Γ := Γ) U X a b r))
-    (matMul_assoc T S G r b a a)
-  exact matEq_trans (matMul_congr_left Y r b m left)
-    (matEq_trans (matMul_assoc _ U Y r a b m)
-      (matMul_congr_left _ r a m (matEq_symm adj)))
+  unfold metricGram at hu
+  ipra_mat_expr [hu]
 
 theorem pairing_isometry (G H U X Y a b m : PTm n)
     (hu : Γ ⊢[PRAAx] matEq (metricGram G U a b) H b b) :

@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixExpressions
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCyclicCommutation
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalIdempotentTrace
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTargetAverage
@@ -13,11 +14,9 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis
 
 open_ipra
-open GaussianRationalRowIndependence (transpose)
 open GaussianRationalSyntheticBounds (natCode)
 open RationalCyclicAction (commute_mul)
 open RationalIndependentColumns (idempotent_trace product_idempotent selectedRank)
-open RationalLocalOptimalCarry (transpose_matMul)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (matTrace)
 open RationalSymmetricFactorization (symmetric positivePivots)
@@ -30,13 +29,8 @@ theorem selfAdjoint_product (e : Γ ⊢[PRAAx] selfAdjoint G E m)
     (f : Γ ⊢[PRAAx] selfAdjoint G F m)
     (commute : Γ ⊢[PRAAx] matEq (matMul E F m m m) (matMul F E m m m) m m) :
     Γ ⊢[PRAAx] selfAdjoint G (matMul E F m m m) m := by
-  refine matEq_trans (matMul_congr_right G m m m commute) ?_
-  refine matEq_trans (matEq_symm (matMul_assoc G F E m m m m)) ?_
-  refine matEq_trans (matMul_congr_left E m m m f) ?_
-  refine matEq_trans (matMul_assoc (transpose F m m) G E m m m m) ?_
-  refine matEq_trans (matMul_congr_right (transpose F m m) m m m e) ?_
-  refine matEq_trans (matEq_symm (matMul_assoc _ _ G m m m m)) ?_
-  exact matEq_symm (matMul_congr_left G m m m (transpose_matMul E F m m m))
+  unfold selfAdjoint at e f ⊢
+  ipra_mat_expr [commute, e, f]
 
 theorem orthProjector_product (e : Γ ⊢[PRAAx] orthProjector G E m)
     (f : Γ ⊢[PRAAx] orthProjector G F m)

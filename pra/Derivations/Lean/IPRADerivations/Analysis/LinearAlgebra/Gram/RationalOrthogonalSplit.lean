@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixExpressions
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockPartitions
 import IPRADerivations.Core.LogicTactics
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixTraceAndProjectors
@@ -18,11 +19,10 @@ open GaussianRationalRowIndependence (transpose)
 open RationalArgmin (rationalEq)
 open RationalArithmetic (multiply)
 open RationalBlockMatrices
-open RationalBlockTriangular (zeroMat transpose_zeroMat
-  matEq_hcatMat matEq_vcatMat transpose_hcatMat matMul_vcat_left)
+open RationalBlockTriangular (zeroMat matEq_hcatMat matEq_vcatMat transpose_hcatMat matMul_vcat_left)
 open RationalDivision (rationalEq_trans)
 open RationalLocalLattice (matMul_hcat_right)
-open RationalLocalOptimalCarry (transpose_congr_matEq transpose_matMul transpose_transpose)
+open RationalLocalOptimalCarry (transpose_congr_matEq)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors (metricGram)
 open RationalPositiveDefiniteInverse (symmetric_to_matEq_transpose)
@@ -56,13 +56,7 @@ theorem determinant_split (H X Y b r m : PTm n)
 theorem cross_symm (H X Y b r m : PTm n) (sh : Γ ⊢[PRAAx] symmetric H b)
     (hxy : Γ ⊢[PRAAx] matEq (matMul (matMul (transpose X b r) H r b b) Y r b m) (zeroMat r m) r m) :
     Γ ⊢[PRAAx] matEq (matMul (matMul (transpose Y b m) H m b b) X m b r) (zeroMat m r) m r := by
-  have adj := matEq_trans (transpose_matMul (Γ := Γ) (transpose X b r) H r b b)
-    (matEq_trans (matMul_congr_left _ b b r (symmetric_to_matEq_transpose sh))
-      (matMul_congr_right H b b r (transpose_transpose X b r)))
-  have flip := matEq_trans (transpose_matMul (Γ := Γ) _ Y r b m)
-    (matMul_congr_right _ m b r adj)
-  exact matEq_trans (matMul_assoc _ H X m b b r)
-    (matEq_trans (matEq_symm flip) (matEq_trans (transpose_congr_matEq hxy) (transpose_zeroMat r m)))
+  ipra_mat_expr [matEq_symm (symmetric_to_matEq_transpose sh), transpose_congr_matEq hxy]
 
 theorem gram_split_symm (H X Y b r m : PTm n) (sh : Γ ⊢[PRAAx] symmetric H b)
     (hxy : Γ ⊢[PRAAx] matEq (matMul (matMul (transpose X b r) H r b b) Y r b m) (zeroMat r m) r m) :
