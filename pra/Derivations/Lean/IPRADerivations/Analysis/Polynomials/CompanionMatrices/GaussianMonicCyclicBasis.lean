@@ -18,14 +18,17 @@ open_ipra
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_decode subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
-open GaussianRationalHorner (qzero qadd qmul evaluate)
-open GaussianRationalSyntheticDivision (qone qmul_congr qsub_congr qadd_congr)
+open GaussianRationalHorner (qzero qadd qmul evaluate hornerF)
+open GaussianRationalSyntheticDivision (qone qone_canonical qmul_congr qsub_congr qadd_congr)
 open GaussianRationalMetric (qsub qnegative)
 open GaussianRationalLagrangeCardinals (delta_equal delta_unequal)
 open GaussianRationalFiberVandermonde (delta delta_canonical)
-open GaussianRationalMonicReduction (singleton singleton_length singleton_evaluation)
+open GaussianRationalMonicReduction (singleton singleton_length singleton_evaluation singleton_lookup
+   constant constant_length constant_evaluation subst_constant)
+open GaussianRationalPolynomialBuffers (pad_leading pad_tail)
+open GaussianTranslatedNonconstant (recode_eq)
 open GaussianRationalLinearProduct (padded padded_inside padded_outside)
-open GaussianPolynomialMonicCompanion (rowShape values monicValues)
+open GaussianPolynomialMonicCompanion (rowShape values monicValues values_length subst_values)
 open GaussianPolynomialMultiplicationMatrix (stage slot)
 open GaussianMonicCompanionAction (scalar_dot multiplication_stage_succ)
 
@@ -53,14 +56,49 @@ theorem unit_shape (m : PTm n) : Γ ⊢[PRAAx] rowShape (unitRows m) m zero := b
   simpa only [Syn.shift,subst_unitRows,length,ConciseIPRA.PTm.subst_zero] using
     (congrFst (unit_row (Syn.shift m) (var 0) Prf.hyp0)).eqTrans (singleton_length _)
 
+/-- Evaluation of each coefficient of the constant unit vector is
+independent of the parameter supplied to the companion matrix. -/
+theorem unit_entry (m x i : PTm n) (hi : Γ ⊢[PRAAx] lt i m) :
+    Γ ⊢[PRAAx] entry (values (unitRows m) m x) i ≐ delta (succ i) m :=
+  (GaussianPolynomialMonicCompanion.values_lookup _ _ _ _ hi).eqTrans
+    ((GaussianPolynomialMonicCompanion.evaluation_congr (unit_row m i hi) (.eqRefl x)).eqTrans
+      ((singleton_evaluation _ _).eqTrans (recode_eq _ (delta_canonical _ _))))
+
+theorem unit_constant (m x : PTm n) {i : PTm n} (hm : Γ ⊢[PRAAx] le one m) (hi : Γ ⊢[PRAAx] lt i m) :
+    Γ ⊢[PRAAx] entry (values (unitRows m) m x) i ≐ entry (constant qone m) i := by
+  refine (unit_entry m x i hi).eqTrans ?_
+  have e := Common.pos_of_one_le hm
+  refine .orE (lt_or_le i (pred m)) ?_ ?_
+  all_goals ipra_branch h with [hi, e]
+  · have ne := GaussianRationalMonicReconstruction.different_of_lt
+        (lt_congr (.eqRefl (succ i)) e.eqSymm ((succ_monus_succ _ _).eqTrans h))
+    exact (delta_unequal _ _ ne).eqTrans (pad_leading _ _ _ h).eqSymm
+  · have pos : le (pred m) i :: Γ ⊢[PRAAx] i ≐ pred m :=
+      le_antisymm ((succ_monus_succ _ _).eqSymm.eqTrans (lt_congr (.eqRefl _) e hi)) h
+    refine (delta_equal _ _ ((congrSucc pos).eqTrans e.eqSymm)).eqTrans (Prf.eqSymm ?_)
+    exact (entry_congr (.eqRefl _) (pos.eqTrans (add_zero _).eqSymm)).eqTrans
+      ((pad_tail _ _ _ (lt_congr (.eqRefl zero) (singleton_length _).eqSymm (le_refl one))).eqTrans
+        (singleton_lookup _))
+
+/-- The initial polynomial evaluates to one at every Gaussian input. -/
+theorem unit_evaluation (m x z : PTm n) (hm : Γ ⊢[PRAAx] le one m) :
+    Γ ⊢[PRAAx] evaluate (values (unitRows m) m x) z ≐ qone := by
+  refine (congrAp3 hornerF (values_length _ _ _) (.eqRefl _) (.eqRefl _)).eqTrans ?_
+  refine (GaussianRationalLinearProduct.horner_ext (values (unitRows m) m x) (constant qone m) z m m ?_ (le_refl _)).eqTrans ?_
+  · ipra_enter [hi] with [hm] using [subst_entry, subst_values, subst_unitRows,
+      subst_constant, GaussianRationalSyntheticDivision.subst_qone]
+    exact unit_constant _ _ hm hi
+  · exact (congrAp3 hornerF (constant_length _ _ hm).eqSymm (.eqRefl _) (.eqRefl _)).eqTrans
+      ((constant_evaluation _ _ _).eqTrans (recode_eq _ qone_canonical))
+
+#print axioms unit_evaluation
+
 theorem orbit_zero (F m c x r : PTm n) (hr : Γ ⊢[PRAAx] lt r m) : Γ ⊢[PRAAx]
     entry (orbit F m c x zero) r ≐ basis m zero r :=
   (entry_congr (GaussianPolynomialMonicCompanion.values_congr
       (GaussianPolynomialMultiplicationMatrix.stage_zero F (unitRows m) m zero c) (.eqRefl m) (.eqRefl x)) (.eqRefl r)).eqTrans
-    (((GaussianPolynomialMultiplicationMatrix.normalized_values_entry (unitRows m) m r x hr).eqTrans
-        (GaussianPolynomialMonicCompanion.values_lookup (unitRows m) m x r hr)).eqTrans
-      (((GaussianPolynomialMonicCompanion.evaluation_congr (unit_row m r hr) (.eqRefl x)).eqTrans
-          ((singleton_evaluation _ _).eqTrans (GaussianTranslatedNonconstant.recode_eq _ (delta_canonical _ _)))).eqTrans
+    ((GaussianPolynomialMultiplicationMatrix.normalized_values_entry (unitRows m) m r x hr).eqTrans
+      ((unit_entry m x r hr).eqTrans
         (delta_congr (a := succ r) (b := r+succ zero) (by ipra_ring) (.eqRefl m))))
 
 /-- Same cyclic orbit of the already-certified matrix, in two-coordinate

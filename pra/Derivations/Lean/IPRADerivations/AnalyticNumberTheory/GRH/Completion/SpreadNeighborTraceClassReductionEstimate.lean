@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassReductionUnit
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassReduction
 
 /-! Quantitative evaluation of the reduced monomials at the actual primitive
 samples. The error numerator uses only the companion orbit and the radius cap. -/
@@ -12,38 +12,24 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 
 open LeanProofs.IPRA.AnalyticNumberTheory.Totient (phi)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length entry_congr)
-open GaussianRationalHorner (qadd qmul qzero canonical evaluate)
-open GaussianPolynomialMonicCompanion (rowShape values values_length monicValues)
-open GaussianMonicCyclicBasis (orbit subst_orbit orbit_basis orbit_zero orbit_succ basis)
-open GaussianPolynomialMultiplicationMatrix (slot slot_range slot_pred)
-open GaussianRationalFiberVandermonde (table subst_table table_lookup delta)
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianBalancedRadiusSyntax (coefficient)
+open GaussianRationalHorner (evaluate)
+open GaussianPolynomialMonicCompanion (monicValues)
 open RationalMonicVandermondeResidual (coefficientRows subst_coefficientRows)
 open RationalGaussianEmbedding (embed scalarZero subst_embed subst_scalarZero)
 open CyclotomicProgramTable (cyclotomicRow cyclotomicDegree subst_cyclotomicRow)
 open CenteredGeometricPrimeModelGuard (totient_positive)
 
-variable {n : ℕ} {Γ : List (Fm PTm n)} {q i j k r : PTm n}
+variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 open GaussianMonicCyclicBasis (unitRows unit_shape subst_unitRows)
-open GaussianRationalSyntheticDivision (qone qone_canonical qmul_congr)
-open GaussianRationalMonicReduction (constant constant_length constant_evaluation subst_constant
-  singleton_lookup singleton_length)
-open GaussianTranslatedNonconstant (recode_eq)
-open GaussianRationalLagrangeCardinals (delta_equal delta_unequal)
-open GaussianRationalPolynomialBuffers (pad_leading pad_tail)
-open GaussianPolynomialMonicCompanion (subst_values)
-open GaussianRationalHorner (hornerF subst_evaluate)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_triangle_same
-  distance_symmetric)
+open GaussianRationalSyntheticDivision (qmul_congr)
+open GaussianRationalHorner (subst_evaluate)
+open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
 open GaussianRationalMetric (distanceBounded bounded)
 open GaussianRationalReciprocal (power bound_congr)
-open GaussianCoefficientNameBounds (unit unit_positive subst_unit)
+open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianPolynomialMultiplicationResidualBound (leadingRows approximate_stage_evaluation)
-open GaussianRationalVariableHornerBudget (denominator denominator_positive)
+open GaussianRationalVariableHornerBudget (denominator_positive)
 open TerminalVacuumCyclotomicPowers (generator cap)
 open TerminalVacuumCyclotomicResidualClock (clock)
 
@@ -96,7 +82,7 @@ theorem at_generator (k j p a t : PTm n) (cop : Γ ⊢[PRAAx] gcd (succ k) a ≐
   have hr := approximate_stage_evaluation (modulus P) (unitRows m)
     m zero zero (embed scalarZero) z j j cap one (unit t) hm (shape _) (unit_shape _)
     (le_refl _) (generator_bound p P a hp) u (residual k p a t cop late)
-  have e := (qmul_congr (source_one m z hm) (.eqRefl (power z j))).eqTrans
+  have e := (qmul_congr (GaussianMonicCyclicBasis.unit_evaluation m (embed scalarZero) z hm) (.eqRefl (power z j))).eqTrans
     ((GaussianRationalPowerAlgebra.qmul_commutative _ _).eqTrans
       (GaussianReciprocalHorner.qmul_one_right _ (GaussianRationalReciprocal.power_canonical _ _)))
   have d := denominator_positive (Γ := Γ) C
