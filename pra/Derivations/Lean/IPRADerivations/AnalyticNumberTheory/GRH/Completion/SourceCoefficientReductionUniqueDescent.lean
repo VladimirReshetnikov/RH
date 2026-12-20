@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionUniqueIterate
 import IPRADerivations.Analysis.Polynomials.Coefficients.Operations.GaussianRationalCoefficientRecursion
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalMultiples
 import IPRADerivations.Foundations.BoundedInductTactic
 
 /-!
@@ -33,14 +34,13 @@ open LeanProofs.IPRA.Analysis.GaussianRationalHorner
   (qzero qadd qmul canonical qmul_canonical canonical_congr)
 open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision
   (qzero_canonical qadd_congr qmul_congr qmul_zero_left qmul_zero_right qzero_add)
-open LeanProofs.IPRA.Analysis.GaussianRationalNaturalScale
-  (naturalPoint natural_point_zero natural_point_one natural_point_add natScale_as_product)
-open LeanProofs.IPRA.Analysis.GaussianRationalRowElimination (distribute_right)
+open GaussianNaturalMultiples (natScale_multiple)
+open GaussianRationalPolynomialBuffers (distribute_right)
 open LeanProofs.IPRA.Analysis.GaussianRationalLowCoefficientConvolution (exponentCoefficient exponent_outside)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
 open SourceCoefficientReductionSemiColumn (rowVanishes vanishes_at columnDerived columnData colourBody labelBody)
 open SourceCoefficientReductionSemiDerivation (raisingSum raising_body_at derived_row_coefficient)
-open SourceCoefficientReductionSignedScalar (signed signed_congr signed_zero signed_one signed_add signed_of_equal)
+open SourceCoefficientReductionSignedScalar (signed signed_congr signed_add signed_of_equal)
 open SourceCoefficientReductionUniqueIterate
 open SourceCoefficientReductionUniqueLoweredWeight (leveled leveled_null)
 open SourceCoefficientReductionUniqueLowering (loweringBody)
@@ -51,26 +51,14 @@ local notation "shiftBody" => SourceCoefficientReductionSemiColumn.shiftBody
 
 /-! ## Cancellation of a natural scalar -/
 
-private theorem natural_congr {p p' : PTm n} (h : Γ ⊢[PRAAx] p ≐ p') :
-    Γ ⊢[PRAAx] naturalPoint p ≐ naturalPoint p' := by
-  ipra_congr (naturalPoint (var 0) : PTm 1) with [h]
-
-/-- The code of a natural number is the natural point of the Gaussian rationals. -/
-theorem signed_natural (p : PTm n) : Γ ⊢[PRAAx] signed p zero ≐ naturalPoint p := by
-  ipra_induct p
-  · exact signed_zero.eqTrans natural_point_zero.eqSymm
-  · ipra_step [ih]
-    exact (((signed_add (var 0) zero one zero).eqTrans (signed_congr (by ipra_ring))).eqSymm).eqTrans
-      ((qadd_congr ih (signed_one.eqTrans natural_point_one.eqSymm)).eqTrans
-        ((natural_point_add _ _).eqTrans (natural_congr (succ_eq_add_one _).eqSymm)))
+export LeanProofs.IPRA.Analysis.GaussianNaturalMultiples (signed_natural)
 
 /-- A positive multiple of a canonical code is zero only for the zero code. -/
 theorem multiple_zero (p V : PTm n) (hp : Γ ⊢[PRAAx] lt zero p) (hV : Γ ⊢[PRAAx] canonical V)
     (h : Γ ⊢[PRAAx] multiple p V ≐ qzero) : Γ ⊢[PRAAx] V ≐ qzero := by
-  have scaled (W : PTm n) : Γ ⊢[PRAAx] GaussianRationalNaturalScale.natScale p W ≐ multiple p W :=
-    (natScale_as_product p W).eqTrans (qmul_congr (signed_natural p).eqSymm (.eqRefl W))
   exact GaussianRationalCoefficientRecursion.scale_cancel p V qzero hp hV qzero_canonical
-    ((scaled V).eqTrans (h.eqTrans ((scaled qzero).eqTrans (multiple_null (.eqRefl _))).eqSymm))
+    ((natScale_multiple p V).eqTrans
+      (h.eqTrans ((natScale_multiple p qzero).eqTrans (multiple_null (.eqRefl _))).eqSymm))
 
 /-- Two different natural multiples of a canonical code are equal only for the zero code. -/
 theorem multiple_cancel (p p' V : PTm n) (hp : Γ ⊢[PRAAx] lt p' p) (hV : Γ ⊢[PRAAx] canonical V)

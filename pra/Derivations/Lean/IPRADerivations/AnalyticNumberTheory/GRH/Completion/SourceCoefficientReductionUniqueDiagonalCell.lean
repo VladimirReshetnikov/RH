@@ -1,5 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionUniqueMoveCells
-import IPRADerivations.Analysis.Polynomials.Elimination.RowReduction.GaussianRationalRowElimination
+import IPRADerivations.Analysis.Polynomials.Determinants.GaussianPolynomialDeterminantTerms
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalMultiples
 
 /-!
 # The raising and the lowering of one row: the diagonal cells of the commutator
@@ -27,17 +28,15 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionUni
 open_ipra
 open LeanProofs.ConciseIPRA.PTm (succ)
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero qadd qmul canonical qmul_canonical)
-open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision
-  (qone qadd_congr qmul_congr qmul_zero_left qmul_zero_right)
-open LeanProofs.IPRA.Analysis.GaussianReciprocalHorner (qmul_associative)
-open LeanProofs.IPRA.Analysis.GaussianRationalRowElimination (distribute_right)
+open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero qadd qmul qmul_canonical)
+open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qone qadd_congr qmul_congr)
+open GaussianPolynomialDeterminantTerms (one_mul_canonical)
+open GaussianNaturalMultiples (multiple_null multiple_congr zero_scaled)
 open LeanProofs.IPRA.Analysis.GaussianRationalLowCoefficientConvolution (exponentCoefficient)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Probability.ProductPower (dg)
 open SourceCoefficientReductionSemiEuler (digit_congr eulerCoefficient euler_coefficient_congr)
-open SourceCoefficientReductionSignedScalar
-  (signed signed_congr_parts signed_zero signed_one signed_mul signed_add)
+open SourceCoefficientReductionSignedScalar (signed signed_congr_parts signed_one)
 open SourceCoefficientReductionUniqueDigitMoves
 open SourceCoefficientReductionUniqueLowering
 open SourceCoefficientReductionUniqueMoveCells
@@ -45,29 +44,7 @@ open SourceCoefficientReductionUniqueMoveCells
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-/-! ## Scalars -/
-
-/-- The product of the codes of two natural numbers is the code of the product. -/
-theorem signed_prod (p p' : PTm n) : Γ ⊢[PRAAx] qmul (signed p zero) (signed p' zero) ≐ signed (p * p') zero :=
-  (signed_mul p zero p' zero).eqTrans (signed_congr_parts (by ipra_ring) (by ipra_ring))
-
-/-- `p · (p' · V) = (p p') · V`. -/
-theorem scaled (p p' V : PTm n) :
-    Γ ⊢[PRAAx] qmul (signed p zero) (qmul (signed p' zero) V) ≐ qmul (signed (p * p') zero) V :=
-  (qmul_associative _ _ _).eqSymm.eqTrans (qmul_congr (signed_prod p p') (.eqRefl V))
-
-/-- `p · V + p' · V = (p + p') · V`. -/
-theorem scaled_add (p p' V : PTm n) :
-    Γ ⊢[PRAAx] qadd (qmul (signed p zero) V) (qmul (signed p' zero) V) ≐ qmul (signed (p + p') zero) V :=
-  (distribute_right _ _ _).eqSymm.eqTrans
-    (qmul_congr ((signed_add p zero p' zero).eqTrans (signed_congr_parts (.eqRefl _) (add_zero zero))) (.eqRefl V))
-
-private theorem one_left (X : PTm n) (hX : Γ ⊢[PRAAx] canonical X) : Γ ⊢[PRAAx] qmul qone X ≐ X :=
-  (GaussianRationalFiniteProduct.raw_one_left X).eqTrans (GaussianTranslatedNonconstant.recode_eq X hX)
-
-private theorem zero_scaled (p V : PTm n) (h : Γ ⊢[PRAAx] p ≐ zero) :
-    Γ ⊢[PRAAx] qmul (signed p zero) V ≐ qzero :=
-  (qmul_congr ((signed_congr_parts h (.eqRefl zero)).eqTrans signed_zero) (.eqRefl V)).eqTrans (qmul_zero_left V)
+export LeanProofs.IPRA.Analysis.GaussianNaturalMultiples (signed_prod scaled scaled_add)
 
 private theorem coefficient_congr (C N : PTm n) {e e' : PTm n} (h : Γ ⊢[PRAAx] e ≐ e') :
     Γ ⊢[PRAAx] exponentCoefficient C N e ≐ exponentCoefficient C N e' := by
@@ -79,11 +56,11 @@ variable (Y N b Rc τ k d a : PTm n)
 
 private theorem ef_dead (h : Γ ⊢[PRAAx] loweringTerm Y N b Rc τ k (d + shiftOf b k a) a ≐ qzero) :
     Γ ⊢[PRAAx] efCell Y N b Rc τ k d a a ≐ qzero :=
-  (qmul_congr (.eqRefl _) ((qmul_congr (.eqRefl _) h).eqTrans (qmul_zero_right _))).eqTrans (qmul_zero_right _)
+  multiple_null (multiple_null h)
 
 private theorem fe_dead (h : Γ ⊢[PRAAx] raiseTerm Y N b Rc τ k (monus d (shiftOf b k a)) a ≐ qzero) :
     Γ ⊢[PRAAx] feCell Y N b Rc τ k d a a ≐ qzero :=
-  (qmul_congr (.eqRefl _) ((qmul_congr (.eqRefl _) h).eqTrans (qmul_zero_right _))).eqTrans (qmul_zero_right _)
+  multiple_null (multiple_null h)
 
 private theorem colour_unit (hc : Γ ⊢[PRAAx] entry Rc a ≐ τ) :
     Γ ⊢[PRAAx] signed (eqb (entry Rc a) τ) zero ≐ qone :=
@@ -100,7 +77,7 @@ theorem ef_diagonal (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) (hc : Γ ⊢[PRAAx]
   · ipra_branch hV with [back]
     exact (ef_dead Y N b Rc τ k d a
         (lowering_term_null Y N b Rc τ k _ a ((coefficient_congr Y N back).eqTrans hV))).eqTrans
-      ((qmul_congr (.eqRefl _) hV).eqTrans (qmul_zero_right _)).eqSymm
+      (multiple_null hV).eqSymm
   · ipra_branch hlive with [hb, hc, bound, back]
     have free := Prf.impE bound hlive
     refine .orE (lt_or_le zero (dg b (pairT a k) d)) ?_ ?_
@@ -110,8 +87,8 @@ theorem ef_diagonal (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) (hc : Γ ⊢[PRAAx]
       have term := (lowering_term_live Y N b Rc τ k (d + shiftOf b k a) a hc present).eqTrans
         (euler_coefficient_congr Y N b (pairT a k) back)
       exact (qmul_congr (colour_unit Rc τ a hc)
-          (qmul_congr (signed_congr_parts top (.eqRefl zero)) term)).eqTrans
-        ((one_left _ (qmul_canonical _ _)).eqTrans (scaled _ _ _))
+          (multiple_congr top term)).eqTrans
+        ((one_mul_canonical _ (qmul_canonical _ _)).eqTrans (scaled _ _ _))
     · ipra_branch hle with [back]
       have h0 := le_antisymm hle (zero_le _)
       exact (ef_dead Y N b Rc τ k d a
@@ -130,12 +107,12 @@ theorem fe_diagonal (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) (hc : Γ ⊢[PRAAx]
     have raised : lt zero (dg b (pairT a (succ k)) d) :: Γ ⊢[PRAAx]
         raiseTerm Y N b Rc τ k (monus d (shiftOf b k a)) a ≐ eulerCoefficient Y N b (pairT a (succ k)) d :=
       (qmul_congr (colour_unit Rc τ a hc) (euler_coefficient_congr Y N b (pairT a (succ k)) forth)).eqTrans
-        (one_left _ (qmul_canonical _ _))
+        (one_mul_canonical _ (qmul_canonical _ _))
     refine .orE (eq_or_ne (exponentCoefficient Y N d) qzero) ?_ ?_
     · ipra_branch hV with [raised]
       exact (fe_dead Y N b Rc τ k d a
-          (raised.eqTrans ((qmul_congr (.eqRefl _) hV).eqTrans (qmul_zero_right _)))).eqTrans
-        ((qmul_congr (.eqRefl _) hV).eqTrans (qmul_zero_right _)).eqSymm
+          (raised.eqTrans (multiple_null hV))).eqTrans
+        (multiple_null hV).eqSymm
     · ipra_branch hlive with [hb, hc, bound, hβ, raised]
       have free := Prf.impE bound hlive
       have low := minus_move_lo b (pairT a k) (pairT a (succ k)) d hb (label_lt a k) hβ free.andE₁
@@ -145,8 +122,8 @@ theorem fe_diagonal (hb : Γ ⊢[PRAAx] b ≐ succ (pred b)) (hc : Γ ⊢[PRAAx]
           ((Common.congrSg ((eq_add_of_le hβ).eqTrans (succ_add _ _))).eqTrans (Signum.sg_succ _))).eqTrans
           (one_mul one)
       exact (qmul_congr ((signed_congr_parts bit (.eqRefl zero)).eqTrans signed_one)
-          (qmul_congr (signed_congr_parts low (.eqRefl zero)) raised)).eqTrans
-        ((one_left _ (qmul_canonical _ _)).eqTrans (scaled _ _ _))
+          (multiple_congr low raised)).eqTrans
+        ((one_mul_canonical _ (qmul_canonical _ _)).eqTrans (scaled _ _ _))
   · ipra_branch hle
     have h0 := le_antisymm hle (zero_le _)
     exact (zero_scaled _ _
@@ -162,8 +139,7 @@ private theorem other_colour (h : Γ ⊢[PRAAx] neg (entry Rc a ≐ τ)) :
   have none (x : PTm n) : Γ ⊢[PRAAx] eqb (entry Rc a) τ * x ≐ zero :=
     (congrMul (eqb_of_ne h) (.eqRefl x)).eqTrans (zero_mul x)
   have left : Γ ⊢[PRAAx] efCell Y N b Rc τ k d a a ≐ qzero :=
-    (qmul_congr ((signed_congr_parts (eqb_of_ne h) (.eqRefl zero)).eqTrans signed_zero) (.eqRefl _)).eqTrans
-      (qmul_zero_left _)
+    zero_scaled _ _ (eqb_of_ne h)
   have right : Γ ⊢[PRAAx] feCell Y N b Rc τ k d a a ≐ qzero := zero_scaled _ _ (none _)
   exact (qadd_congr left (zero_scaled _ _ (none _))).eqTrans
     (qadd_congr right (zero_scaled _ _ (none _))).eqSymm
@@ -187,7 +163,7 @@ theorem diagonal_cells (hb : Γ ⊢[PRAAx] b ≐ succ (pred b))
     (scaled_add _ _ _)
   have right := (qadd_congr (fe_diagonal Y N b Rc τ k d a hb hc bound')
     (qmul_congr (unit (dg b (pairT a k) d)) (.eqRefl (exponentCoefficient Y N d)))).eqTrans (scaled_add _ _ _)
-  exact left.eqTrans ((qmul_congr (signed_congr_parts (by ipra_ring) (.eqRefl zero)) (.eqRefl _)).eqTrans right.eqSymm)
+  exact left.eqTrans ((multiple_congr (by ipra_ring) (.eqRefl _)).eqTrans right.eqSymm)
 
 end Diagonal
 
