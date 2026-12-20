@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.MatrixProductTactic
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalMatrixAlgebra
 
 /-!
@@ -85,19 +86,9 @@ Use `matEq_symm h` to reverse a hypothesis. -/
 syntax "ipra_mat_mul" (" [" term,+ "]")? : tactic
 
 elab_rules : tactic
-  | `(tactic| ipra_mat_mul $[[$hs,*]]?) => focus do
-    let mut ids : Array Ident := #[]
-    for h in hs.map (·.getElems) |>.getD #[] do
-      let i := mkIdent (← mkFreshUserName `matrix_rule)
-      evalTactic (← `(tactic| have $i := post $h))
-      ids := ids.push i
-    evalTactic (← `(tactic| apply derive_of_post))
-    evalTactic (← `(tactic| intro))
-    evalTactic (← `(tactic| simp -failIfUnchanged only [view_mul, view_unit, assoc, unit_mul]
-      at $ids* ⊢))
-    unless (← getGoals).isEmpty do
-      let rules ← ids.mapM fun id => `(Lean.Parser.Tactic.simpLemma| $id:ident)
-      evalTactic (← `(tactic| simp only [$rules,*]))
-      evalTactic (← `(tactic| done))
+  | `(tactic| ipra_mat_mul $[[$hs,*]]?) => do
+    let reduce ← `(tactic| apply derive_of_post)
+    MatrixProductTactic.prove (← `(post)) reduce
+      #[← `(view_mul), ← `(view_unit), ← `(assoc), ← `(unit_mul)] (hs.map (·.getElems) |>.getD #[])
 
 end LeanProofs.IPRA.Analysis.RationalMatrixQuotient

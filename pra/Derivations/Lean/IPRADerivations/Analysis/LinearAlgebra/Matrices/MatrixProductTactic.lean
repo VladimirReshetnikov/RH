@@ -1,0 +1,33 @@
+import Lean.Elab.Tactic
+
+/-! # Rewriting adjacent matrix factors inside a product
+
+Extend each equation by an arbitrary right factor. Right association now
+exposes every consecutive block as the start of a subterm. The two matrix
+representations supply their own laws for passing to and from the quotient.
+-/
+
+set_option autoImplicit false
+
+namespace LeanProofs.IPRA.Analysis.MatrixProductTactic
+
+open Lean Elab Tactic
+
+/-- Normalize both the new equations and the goal in the same quotient,
+then simplify only with the equations requested by the caller. -/
+def prove (post : Term) (reduce : TSyntax `tactic) (laws facts : Array Term) : TacticM Unit := focus do
+  let mut ids : Array Ident := #[]
+  for h in facts do
+    let i := mkIdent (← mkFreshUserName `matrix_rule)
+    evalTactic (← `(tactic| have $i := $post $h))
+    ids := ids.push i
+  evalTactic reduce
+  evalTactic (← `(tactic| intro))
+  let norm ← laws.mapM fun law => `(Lean.Parser.Tactic.simpLemma| $law:term)
+  evalTactic (← `(tactic| simp -failIfUnchanged only [$norm,*] at $ids* ⊢))
+  unless (← getGoals).isEmpty do
+    let rules ← ids.mapM fun id => `(Lean.Parser.Tactic.simpLemma| $id:ident)
+    evalTactic (← `(tactic| simp only [$rules,*]))
+    evalTactic (← `(tactic| done))
+
+end LeanProofs.IPRA.Analysis.MatrixProductTactic

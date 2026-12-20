@@ -1,6 +1,7 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianMatrixQuotient
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixQuotient
 
-/-! # Regression tests for rewriting products of coded rational matrices -/
+/-! # Regression tests for rewriting products of coded rational and Gaussian matrices -/
 
 set_option autoImplicit false
 
@@ -37,5 +38,26 @@ example (_other : Γ ⊢[PRAAx] matEq A B m r) (h' : Γ ⊢[PRAAx] matEq A B m k
     Γ ⊢[PRAAx] matEq A B m k := by
   fail_if_success ipra_mat_mul [_other]
   ipra_mat_mul [h']
+
+open LeanProofs.IPRA.AnalyticNumberTheory.GRH
+open GaussianRationalRightMapRank (rightMap)
+open SpreadCodedMatrixAlgebra (canonicalCells matId)
+open SpreadMatrixTrace (same)
+
+-- A product is canonical, so the intermediate codes need no hypotheses.
+example (h : Γ ⊢[PRAAx] same (rightMap B C k r k) (matId k) k k) :
+    Γ ⊢[PRAAx] same
+      (rightMap (rightMap A B m k r) (rightMap C D r k s) m r s)
+      (rightMap A D m k s) m s := by
+  ipra_gauss_mat_mul [h]
+
+-- The unit law on raw Gaussian entries needs a canonical endpoint.
+example : (Γ ⊢[PRAAx] canonicalCells A m k) →
+    (Γ ⊢[PRAAx] same (rightMap A (matId k) m k k) A m k) := by
+  intro hA
+  fail_if_success
+    clear hA
+    ipra_gauss_mat_mul
+  ipra_gauss_mat_mul
 
 end LeanProofs.IPRA.Analysis

@@ -2734,7 +2734,9 @@ import IPRADerivations.Foundations.SignedFloorMass
 import IPRADerivations.Foundations.TwoPrecisionDescent
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianIntegerCells
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianKroneckerOperations
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianMatrixQuotient
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianMatrixTransport
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.MatrixProductTactic
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalDeterminantIteration
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixQuotient
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalWeightedPower
