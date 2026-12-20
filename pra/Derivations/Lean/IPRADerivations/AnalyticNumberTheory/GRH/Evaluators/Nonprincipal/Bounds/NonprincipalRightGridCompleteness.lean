@@ -1,5 +1,4 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Nonprincipal.Taylor.NonprincipalExponentGridFormula
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.RightLine.PrincipalRightGridCompleteness
 
 /-!
 # Standard-model existence of nonprincipal mesh certificates
@@ -17,10 +16,10 @@ open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms)
 open DirichletCharacter Polynomial
 open StandardGaussianFiniteFolds (eval_numeral)
-open PrincipalRightBoxGrid (denominator first vertex)
+open PrincipalRightBoxGrid (denominator first vertex mesh_pos vertex_in_box)
 open PrincipalRightGridFormula (denominatorT samplingPrecisionT read_denominatorT read_samplingPrecisionT)
 open PrincipalRightRationalGrid (samplingPrecision sampling_payment)
-open PrincipalRightGridCompleteness (mesh_pos vertex_in_box vertex_margin_of_approx exists_resolution_of_zero_free)
+open PrincipalRightGridCompleteness (vertex_margin_of_approx exists_certificate_iff_zero_free)
 open NonprincipalExponentRightBox (GridCertified vertexGuard_iff LFunction_box_margin)
 open NonprincipalExponentCoefficient (TableMatches)
 open NonprincipalExponentTaylorTable (computedApproximant computedApproximant_error)
@@ -43,7 +42,7 @@ theorem gridCertified_of_margin (C q h J L H D : PTm n) (e : Fin n → ℕ)
   let S := denominator Q L' H' D'
   let k := samplingPrecisionT D
   let P := computedApproximant C q h J k e
-  have hQ : 0 < Q := Nat.pos_of_ne_zero (NeZero.ne Q)
+  have hQ : 0 < Q := NeZero.pos Q
   have hS : 0 < S := mesh_pos Q L' H' D' hQ hL hD
   change ∀ i : Fin (4*S+1), ∀ j : Fin (2*H'*S+1), first Q L' H' D' ≤ i.val → _
   intro i j hi
@@ -66,20 +65,18 @@ theorem exists_gridFormula_iff_zero_free (C q h J L H : PTm n) (e : Fin n → �
     (hL : 0 < termValue L e) (hHJ : termValue H e ≤ termValue J e+8) :
     (∃ D : ℕ, 0 < D ∧ naturalTerms.Holds (gridFormula C q h J L H (num D)) e) ↔
       ∀ z, InBox (termValue L e) (termValue H e) z → χ.LFunction z ≠ 0 := by
-  have hQ : 0 < termValue q e := Nat.pos_of_ne_zero (NeZero.ne _)
-  constructor
-  · rintro ⟨D,hD,hc⟩ z hz hzero
+  have hQ := NeZero.pos (termValue q e)
+  refine exists_certificate_iff_zero_free
+    (fun D => naturalTerms.Holds (gridFormula C q h J L H (num D)) e)
+    (differentiable_LFunction hχ).continuous ?_ ?_
+  · intro D hD hc z hz
     have hD' : 0 < termValue (num D : PTm n) e := by rwa [eval_numeral]
     have hg := (holds_gridFormula_iff C q h J L H (num D) e hQ hL hD').1 hc
-    have hm := LFunction_box_margin C q h J L H (num D) e χ hχ hh hrows hL hD' hHJ hg hz
-    rw [hzero,norm_zero] at hm
-    have hD'' : (0 : ℝ) < termValue (num D : PTm n) e := Nat.cast_pos.2 hD'
-    exact (not_le_of_gt (by positivity : (0 : ℝ) < 1/(2*(termValue (num D : PTm n) e : ℝ)))) hm
-  · intro hzeroFree
-    obtain ⟨D,hD,hm⟩ := exists_resolution_of_zero_free (termValue L e) (termValue H e) hL
-      χ.LFunction (differentiable_LFunction hχ).continuous hzeroFree
+    simpa only [eval_numeral] using
+      LFunction_box_margin C q h J L H (num D) e χ hχ hh hrows hL hD' hHJ hg hz
+  · intro D hD hm
     have hD' : 0 < termValue (num D : PTm n) e := by rwa [eval_numeral]
-    refine ⟨D,hD,(holds_gridFormula_iff C q h J L H (num D) e hQ hL hD').2 ?_⟩
+    apply (holds_gridFormula_iff C q h J L H (num D) e hQ hL hD').2
     refine gridCertified_of_margin C q h J L H (num D) e χ hχ hh hrows hL hD' hHJ ?_
     simpa only [eval_numeral] using hm
 

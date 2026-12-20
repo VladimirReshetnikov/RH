@@ -2,6 +2,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Certificates.Reports.LiteralChar
 import IPRADerivations.AnalyticNumberTheory.GRH.Certificates.Reports.LiteralPrimeProductEndpoint
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Arithmetic.CharacterExponentTables
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Nonprincipal.Bounds.NonprincipalRightGridCompleteness
+import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.RightLine.PrincipalRightGridCompleteness
 
 /-!
 # Standard-model character bounds from zero-free report boxes
@@ -29,7 +30,7 @@ open LiteralCharacterBounds (hasCharacterBounds_of_gridEvidence characterAtNumer
 /-- The exact analytic zero-free hypotheses on the two boxes for each divisor of the report modulus. -/
 def ReportBoxesZeroFree (m n : ℕ) : Prop :=
   ∀ q, ∀ hq : q ∈ m.divisors,
-    letI : NeZero q := ⟨(Nat.pos_of_mem_divisors hq).ne'⟩
+    let : NeZero q := ⟨(Nat.pos_of_mem_divisors hq).ne'⟩
     ∀ y, y = n ∨ y = 2*n →
       (∀ z, InBox (reportL n) (reportJ q y+8) z → LFunctionTrivChar₁ q z ≠ 0) ∧
       (∀ χ : DirichletCharacter ℂ q, χ ≠ 1 →
@@ -55,7 +56,7 @@ theorem hasCharacterBounds_of_zero_free (m n : ℕ) (hm : 0 < m) (hmn : m ≤ n)
     (hz : ReportBoxesZeroFree m n) : HasCharacterBounds m n 6500 (reportL n : ℝ) := by
   refine hasCharacterBounds_of_gridEvidence m n hm hmn hn ?_ ?_
   · intro q hq y hy
-    letI : NeZero q := ⟨(Nat.pos_of_mem_divisors hq).ne'⟩
+    let : NeZero q := ⟨(Nat.pos_of_mem_divisors hq).ne'⟩
     have hL : 0 < reportL n := Nat.succ_pos _
     exact (PrincipalRightGridCompleteness.exists_gridCertified_iff_zero_free q (reportJ q y)
       (reportL n) (reportJ q y+8) hL le_rfl).2 (hz q hq y hy).1
@@ -67,8 +68,8 @@ theorem hasCharacterBounds_of_zero_free (m n : ℕ) (hm : 0 < m) (hmn : m ≤ n)
     let LT : PTm 0 := num (reportL n)
     let HT : PTm 0 := num (reportJ q y+8)
     have hq' : 0 < q := Nat.pos_of_mem_divisors hq
-    letI : NeZero q := ⟨hq'.ne'⟩
-    letI : NeZero (termValue qT e) := ⟨by simpa only [qT,eval_numeral] using hq'.ne'⟩
+    let : NeZero q := ⟨hq'.ne'⟩
+    let : NeZero (termValue qT e) := ⟨by simpa only [qT,eval_numeral] using hq'.ne'⟩
     let χT := characterAtNumeral χ
     have hh : 0 < q.totient := Nat.totient_pos.2 hq'
     have hLT : 0 < termValue LT e := by simp only [LT,eval_numeral,reportL,Nat.succ_pos]

@@ -28,6 +28,39 @@ def first (q L H D : ℕ) : ℕ := meshBase q H D*(8*L+1)
 
 noncomputable def vertex (S H i j : ℕ) : ℂ := ⟨(i : ℝ)/S,(j : ℝ)/S-H⟩
 
+theorem mesh_pos (q L H D : ℕ) (hq : 0 < q) (hL : 0 < L) (hD : 0 < D) :
+    0 < denominator q L H D := by unfold denominator meshBase derivativeCap; positivity
+
+/-- The first active column lies exactly on the left edge. -/
+theorem denominator_mul_left (q L H D : ℕ) (hL : 0 < L) :
+    (denominator q L H D : ℝ)*left L = (first q L H D : ℝ) := by
+  unfold denominator first left
+  push_cast
+  have hL' : (L : ℝ) ≠ 0 := by exact_mod_cast hL.ne'
+  field_simp
+  ring
+
+/-- All active rational vertices are inside that same closed report box. -/
+theorem vertex_in_box (q L H D : ℕ) (hq : 0 < q) (hL : 0 < L) (hD : 0 < D)
+    {i j : ℕ} (hfirst : first q L H D ≤ i) (hi : i ≤ 4*denominator q L H D)
+    (hj : j ≤ 2*H*denominator q L H D) : InBox L H (vertex (denominator q L H D) H i j) := by
+  let S := denominator q L H D
+  have hS : 0 < (S : ℝ) := Nat.cast_pos.2 (mesh_pos q L H D hq hL hD)
+  have hi' : (i : ℝ) ≤ 4*(S : ℝ) := by exact_mod_cast hi
+  have hj' : (j : ℝ) ≤ 2*(H : ℝ)*(S : ℝ) := by exact_mod_cast hj
+  refine ⟨?_,?_,abs_le.2 ⟨?_,?_⟩⟩
+  · change left L ≤ (i : ℝ)/S
+    apply (le_div_iff₀ hS).2
+    rw [_root_.mul_comm, denominator_mul_left q L H D hL]
+    exact_mod_cast hfirst
+  · change (i : ℝ)/S ≤ 4
+    exact (div_le_iff₀ hS).2 hi'
+  · change -(H : ℝ) ≤ (j : ℝ)/S-H
+    linarith only [show 0 ≤ (j : ℝ)/S by positivity]
+  · change (j : ℝ)/S-(H : ℝ) ≤ H
+    have h := (div_le_iff₀ hS).2 hj'
+    linarith only [h]
+
 /-- The finite vertex checks on the explicit principal approximant. -/
 def GridCertified (q L H D : ℕ) : Prop :=
   let S := denominator q L H D
@@ -35,11 +68,12 @@ def GridCertified (q L H D : ℕ) : Prop :=
     1/(D : ℝ) ≤ ‖principalPartial q (truncation q H D) (vertex S H i.val j.val)‖
 
 private theorem gridFloor (S : ℕ) (hs : 0 < (S : ℝ)) (x : ℝ) (hx : 0 ≤ x) :
-    (⌊(S : ℝ)*x⌋₊ : ℝ)/S ≤ x ∧ x ≤ (⌊(S : ℝ)*x⌋₊ : ℝ)/S+1/S := by
-  constructor
-  · exact (div_le_iff₀ hs).2 (by rw [_root_.mul_comm x]; exact Nat.floor_le (mul_nonneg hs.le hx))
-  · rw [← add_div]
-    exact (le_div_iff₀ hs).2 (by rw [_root_.mul_comm x]; exact (Nat.lt_floor_add_one ((S : ℝ)*x)).le)
+    |x-(⌊(S : ℝ)*x⌋₊ : ℝ)/S| ≤ 1/S := by
+  have hlo : (⌊(S : ℝ)*x⌋₊ : ℝ)/S ≤ x :=
+    (div_le_iff₀ hs).2 (by rw [_root_.mul_comm x]; exact Nat.floor_le (mul_nonneg hs.le hx))
+  rw [abs_of_nonneg (sub_nonneg.mpr hlo), sub_le_iff_le_add', ← add_div, le_div_iff₀ hs,
+    _root_.mul_comm x]
+  exact (Nat.lt_floor_add_one ((S : ℝ)*x)).le
 
 /-- Rounding down chooses a tested vertex within two grid units. -/
 theorem exists_near_vertex (q L H D : ℕ) [NeZero q] (hL : 0 < L) (hD : 0 < D)
@@ -48,15 +82,8 @@ theorem exists_near_vertex (q L H D : ℕ) [NeZero q] (hL : 0 < L) (hD : 0 < D)
     ∃ i : Fin (4*S+1), ∃ j : Fin (2*H*S+1), first q L H D ≤ i.val ∧
       InBox L H (vertex S H i.val j.val) ∧ ‖z-vertex S H i.val j.val‖ ≤ 2/(S : ℝ) := by
   let S := denominator q L H D
-  have hq : 0 < q := Nat.pos_of_ne_zero (NeZero.ne q)
-  have hS : 0 < S := by unfold S denominator meshBase derivativeCap; positivity
-  have hs : 0 < (S : ℝ) := Nat.cast_pos.2 hS
-  have hLeft : (S : ℝ)*left L = (first q L H D : ℕ) := by
-    unfold S denominator left first
-    push_cast
-    have hL' : (L : ℝ) ≠ 0 := by exact_mod_cast hL.ne'
-    field_simp
-    ring
+  have hs : 0 < (S : ℝ) := Nat.cast_pos.2 (mesh_pos q L H D (NeZero.pos q) hL hD)
+  have hLeft : (S : ℝ)*left L = (first q L H D : ℝ) := denominator_mul_left q L H D hL
   have hx : 0 ≤ z.re := by linarith [(half_le_left L).trans hz.1]
   have hy := abs_le.1 hz.2.2
   have hy₀ : 0 ≤ z.im+(H : ℝ) := by linarith [hy.1]
@@ -73,27 +100,12 @@ theorem exists_near_vertex (q L H D : ℕ) [NeZero q] (hL : 0 < L) (hD : 0 < D)
     nlinarith [mul_le_mul_of_nonneg_left hy.2 hs.le])
   let i : Fin (4*S+1) := ⟨_,Nat.lt_succ_of_le hi₁⟩
   let j : Fin (2*H*S+1) := ⟨_,Nat.lt_succ_of_le hj₁⟩
-  let w := vertex S H i.val j.val
-  have wr : w.re = (i.val : ℝ)/S := rfl
-  have wi : w.im = (j.val : ℝ)/S-(H : ℝ) := rfl
-  have dx₁ : w.re ≤ z.re := by rw [wr]; exact (gridFloor S hs z.re hx).1
-  have dx₂ : z.re ≤ w.re+1/S := by rw [wr]; exact (gridFloor S hs z.re hx).2
-  have dy₁ : w.im ≤ z.im := by rw [wi]; linarith [(gridFloor S hs (z.im+H) hy₀).1]
-  have dy₂ : z.im ≤ w.im+1/S := by rw [wi]; linarith [(gridFloor S hs (z.im+H) hy₀).2]
-  have wL : left L ≤ w.re := by
-    rw [wr]
-    apply (le_div_iff₀ hs).2
-    rw [_root_.mul_comm (left L),hLeft]
-    exact_mod_cast hi₀
-  have wB : InBox L H w := by
-    refine ⟨wL,dx₁.trans hz.2.1,abs_le.2 ⟨?_,dy₁.trans hy.2⟩⟩
-    rw [wi]
-    linarith [show 0 ≤ (j.val : ℝ)/S by positivity]
-  refine ⟨i,j,hi₀,wB,(Complex.norm_le_abs_re_add_abs_im (z-w)).trans ?_⟩
-  rw [Complex.sub_re,Complex.sub_im,abs_of_nonneg (sub_nonneg.mpr dx₁),abs_of_nonneg (sub_nonneg.mpr dy₁)]
-  calc
-    _ ≤ 1/(S : ℝ)+1/S := add_le_add (sub_le_iff_le_add'.2 dx₂) (sub_le_iff_le_add'.2 dy₂)
-    _ = _ := by ring
+  refine ⟨i,j,hi₀,vertex_in_box q L H D (NeZero.pos q) hL hD hi₀ hi₁ hj₁,
+    (Complex.norm_le_abs_re_add_abs_im _).trans ?_⟩
+  change |z.re-(i.val : ℝ)/S| + |z.im-((j.val : ℝ)/S-H)| ≤ 2/(S : ℝ)
+  rw [show z.im-((j.val : ℝ)/S-H) = z.im+H-(j.val : ℝ)/S by ring,
+    show 2/(S : ℝ) = 1/S+1/S by ring]
+  exact add_le_add (gridFloor S hs z.re hx) (gridFloor S hs (z.im+H) hy₀)
 
 /-- One explicit truncation length pays a quarter of the requested
 margin uniformly on the right box. -/
@@ -103,7 +115,7 @@ theorem principal_partial_box_error (q L H D : ℕ) [NeZero q] (hD : 0 < D)
   let B : ℝ := (H : ℝ)+4
   let N := truncation q H D
   let A : ℝ := truncationBase q H D
-  have hq : 0 < q := Nat.pos_of_ne_zero (NeZero.ne q)
+  have hq : 0 < q := NeZero.pos q
   have hA : 0 < A := by unfold A truncationBase; positivity
   have hD' : (0 : ℝ) < D := Nat.cast_pos.2 hD
   have hq' : (0 : ℝ) < q := Nat.cast_pos.2 hq
@@ -140,31 +152,22 @@ theorem principal_partial_box_error (q L H D : ℕ) [NeZero q] (hD : 0 < D)
 /-- The Cauchy cap provides a modulus of continuity on the convex box. -/
 theorem principal_box_change (q L H : ℕ) [NeZero q] {z w : ℂ}
     (hz : InBox L H z) (hw : InBox L H w) :
-    ‖LFunctionTrivChar₁ q z-LFunctionTrivChar₁ q w‖ ≤ (derivativeCap q H : ℝ)*‖z-w‖ := by
-  refine (convex_inBox L H).norm_image_sub_le_of_norm_hasDerivWithin_le
-    (fun x _ => ((differentiable_LFunctionTrivChar₁ q x).hasDerivAt).hasDerivWithinAt)
-    (fun x hx => ?_) hw hz
-  exact norm_principal_derivative_le q H (ComplexQuarticBoxCover.InBox.re_lower hx) hx.2.1
-    (hx.2.2.trans (by linarith))
+    ‖LFunctionTrivChar₁ q z-LFunctionTrivChar₁ q w‖ ≤ (derivativeCap q H : ℝ)*‖z-w‖ :=
+  norm_box_change_of_deriv_le (differentiable_LFunctionTrivChar₁ q)
+    (fun x => norm_principal_derivative_le q H (z := x)) hz hw
 
 theorem mesh_payment_of_cap_le (q L H D C : ℕ) (hq : 0 < q) (hL : 0 < L) (hD : 0 < D)
     (hC : (C : ℝ) ≤ (derivativeCap q H : ℝ)) :
     (C : ℝ)*(2/(denominator q L H D : ℝ)) ≤ 1/(4*(D : ℝ)) := by
   let S := denominator q L H D
-  have hS : (0 : ℝ) < S := by unfold S denominator meshBase derivativeCap; positivity
-  have hD' : (0 : ℝ) < D := Nat.cast_pos.2 hD
-  have hcomp : 8*(D : ℝ)*(derivativeCap q H : ℝ) ≤ S := by
-    have hn : 8*D*derivativeCap q H ≤ S := by
-      unfold S denominator meshBase
-      exact Nat.le_mul_of_pos_right _ (by positivity)
-    exact_mod_cast hn
+  have hS : (0 : ℝ) < S := Nat.cast_pos.2 (mesh_pos q L H D hq hL hD)
+  refine (mul_le_mul_of_nonneg_right hC (by positivity : (0 : ℝ) ≤ 2/S)).trans ?_
+  rw [← mul_div_assoc, div_le_div_iff₀ hS (by positivity), _root_.one_mul]
   calc
-    _ ≤ (derivativeCap q H : ℝ)*(2/(S : ℝ)) := mul_le_mul_of_nonneg_right hC (by positivity)
-    _ ≤ _ := by
-      apply (le_div_iff₀ (by positivity)).2
-      calc
-        _ = (8*(D : ℝ)*(derivativeCap q H : ℝ))/(S : ℝ) := by ring
-        _ ≤ 1 := (div_le_one hS).2 hcomp
+    _ = 8*(D : ℝ)*(derivativeCap q H : ℝ) := by ring
+    _ ≤ S := by
+      exact_mod_cast (show 8*D*derivativeCap q H ≤ S from
+        Nat.le_mul_of_pos_right _ (by positivity : 0 < 16*L))
 
 /-- Any function whose box variation over two mesh steps and whose vertex
 approximation error each stay within `1/(4D)` inherits a uniform `1/(2D)`
@@ -205,7 +208,7 @@ theorem principal_box_margin_of_vertices (q L H D : ℕ) [NeZero q] (hL : 0 < L)
       (principal_box_change q L H hz hw).trans
         ((mul_le_mul_of_nonneg_left hdist (Nat.cast_nonneg _)).trans
           (mesh_payment_of_cap_le q L H D (derivativeCap q H)
-            (Nat.pos_of_ne_zero (NeZero.ne q)) hL hD le_rfl)))
+            (NeZero.pos q) hL hD le_rfl)))
     hc hz
 
 /-- Each checked finite vertex margin transfers to the actual

@@ -2,6 +2,7 @@ import IPRADerivations.Analysis.Complex.WiderBoxMargin
 import IPRADerivations.AnalyticNumberTheory.Zeta.DirichletRightStripMargin
 import IPRADerivations.AnalyticNumberTheory.Zeta.DirichletWiderBoxBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Nonprincipal.Bounds.NonprincipalRightGridCompleteness
+import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.RightLine.PrincipalRightGridCompleteness
 
 /-!
 # An explicit resolution for the literal report grids

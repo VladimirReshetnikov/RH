@@ -14,7 +14,8 @@ open OneSidedSplitPolynomial (splitPolynomial eval_splitPolynomial split_logDeri
 open RetainedHorizontalContourPoleQuadrature (kernelCap kernel_cap)
 open QuarticTaylorApproximation (anchor innerRadius mem_inner_disk_of_rectangle)
 open QuarticSplitDerivatives (derivative_error_of_entire_disk_approximation)
-open QuarticSplitLogDerivative (derivativeCap norm_nonprincipal_derivative_le norm_quotient_difference_le)
+open QuarticSplitLogDerivative (derivativeCap norm_nonprincipal_derivative_le)
+open LeanProofs.IPRA.Analysis.ComplexEstimates (norm_quotient_difference_le)
 open scoped Interval BigOperators
 
 /-- Left-to-right integral on the horizontal edge at signed height `t`. -/

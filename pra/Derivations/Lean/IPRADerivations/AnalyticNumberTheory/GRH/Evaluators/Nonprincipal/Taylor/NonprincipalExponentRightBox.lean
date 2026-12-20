@@ -21,11 +21,10 @@ open StandardGaussianFiniteFolds (eval_numeral)
 open RationalIntegerNormalization (normalize)
 open RationalArgmin (rationalLE)
 open QuadraticRightBoxGrid (centeredVertex normSquare read_centeredVertex read_vertexGuard_iff
-  norm_box_change mesh_payment)
-open PrincipalRightBoxGrid (denominator meshBase first vertex box_margin_of_vertices)
+  nonprincipal_box_margin_of_vertices)
+open PrincipalRightBoxGrid (denominator first vertex mesh_pos)
 open PrincipalRightRationalGrid (samplingPrecision sampling_payment)
 open PrincipalRightGridFormula (denominatorT samplingPrecisionT read_denominatorT read_samplingPrecisionT)
-open PrincipalApproximantBounds (derivativeCap)
 open ComplexQuarticBoxCover (InBox)
 open NonprincipalExponentCoefficient (TableMatches)
 open NonprincipalExponentTaylorTable (scheduledTable computedApproximant read_scheduled computedApproximant_error)
@@ -66,22 +65,17 @@ theorem LFunction_box_margin (C q h J L H D : PTm n) (e : Fin n → ℕ)
   let L' := termValue L e
   let H' := termValue H e
   let D' := termValue D e
-  let J' := termValue J e
-  let S := denominator Q L' H' D'
   let k := samplingPrecisionT D
-  have hQ : 0 < Q := Nat.pos_of_ne_zero (NeZero.ne Q)
-  have hS : 0 < S := by unfold S denominator meshBase derivativeCap; positivity
-  have hS' : 0 < termValue (denominatorT q L H D) e := by rw [read_denominatorT]; exact hS
-  refine box_margin_of_vertices Q L' H' D' hL hD χ.LFunction (computedApproximant C q h J k e).eval
+  have hS : 0 < termValue (denominatorT q L H D) e := by
+    rw [read_denominatorT]
+    exact mesh_pos Q L' H' D' (NeZero.pos Q) hL hD
+  refine nonprincipal_box_margin_of_vertices χ hχ L' H' D' hL hD (computedApproximant C q h J k e).eval
     (fun w hw => (computedApproximant_error C q h J k e χ hχ hh hrows
       (hw.mem_inner_disk hHJ)).trans
       (by rw [show termValue k e = samplingPrecision D' from read_samplingPrecisionT D e]; exact sampling_payment D' hD))
-    (fun z w hz hw hdist =>
-      (norm_box_change χ hχ L' H' hz hw).trans
-        ((mul_le_mul_of_nonneg_left hdist (Nat.cast_nonneg _)).trans (mesh_payment Q L' H' D' hQ hL hD)))
     (fun i j hi => by
-      have hv := (vertexGuard_iff C q h J k D (denominatorT q L H D) H (num i.val) (num j.val) e hD hS').1 (hc i j hi)
-      simpa only [S,Q,L',H',D',eval_numeral,read_denominatorT] using hv) hz
+      have hv := (vertexGuard_iff C q h J k D (denominatorT q L H D) H (num i.val) (num j.val) e hD hS).1 (hc i j hi)
+      simpa only [L',H',D',eval_numeral,read_denominatorT] using hv) hz
 
 /-- Literal rational certification gives the comparison for any common
 split approximation to the same analytic character. -/

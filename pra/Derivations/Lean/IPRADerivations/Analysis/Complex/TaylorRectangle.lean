@@ -1,3 +1,4 @@
+import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Complex.Convex
 import IPRADerivations.Analysis.Complex.TaylorDisk
 
@@ -86,13 +87,19 @@ theorem vertex_margin_of_approx {D : ℕ} {v w : ℂ} (hm : 2/(D : ℝ) ≤ ‖w
     linarith only [h']
   linarith only [hscale,he,hm,hn]
 
-/-- A nonvanishing continuous function on a fixed box has a rational denominator of margin. -/
-theorem exists_resolution_of_zero_free (L H : ℕ) (hL : 0 < L) (F : ℂ → ℂ) (hF : Continuous F)
-    (h : ∀ z, InBox L H z → F z ≠ 0) :
-    ∃ D : ℕ, 0 < D ∧ ∀ z, InBox L H z → 2/(D : ℝ) ≤ ‖F z‖ := by
-  -- Keep the scale argument for existing callers. Compactness also covers zero scale.
-  clear hL
-  exact exists_scaled_margin (by norm_num : (0 : ℝ) < 2) hF h
+/-- A family of tests detects nonvanishing on a compact rectangle if
+passing yields a positive margin and a margin of `2/D` suffices to pass. -/
+theorem exists_certificate_iff_zero_free {L H : ℕ} {F : ℂ → ℂ}
+    (test : ℕ → Prop) (hF : Continuous F)
+    (sound : ∀ D : ℕ, 0 < D → test D → ∀ z, InBox L H z → 1/(2*(D : ℝ)) ≤ ‖F z‖)
+    (complete : ∀ D : ℕ, 0 < D → (∀ z, InBox L H z → 2/(D : ℝ) ≤ ‖F z‖) → test D) :
+    (∃ D, 0 < D ∧ test D) ↔ ∀ z, InBox L H z → F z ≠ 0 := by
+  constructor
+  · rintro ⟨D,hD,pass⟩ z hz
+    exact norm_pos_iff.mp (lt_of_lt_of_le (by positivity) (sound D hD pass z hz))
+  · intro h
+    obtain ⟨D,hD,hm⟩ := exists_scaled_margin (by norm_num : (0 : ℝ) < 2) hF h
+    exact ⟨D,hD,complete D hD hm⟩
 
 end PrincipalRightGridCompleteness
 
@@ -104,23 +111,23 @@ theorem convex_inBox (L H : ℕ) : Convex ℝ {x : ℂ | InBox L H x} := by
   rw [inBox_eq_reProdIm, ← convexHull_eq_self, Complex.convexHull_reProdIm,
     (convex_Icc _ _).convexHull_eq, (convex_Icc _ _).convexHull_eq]
 
+/-- A uniform derivative bound on the Taylor rectangle controls all
+differences between points of the right-hand box. -/
+theorem norm_box_change_of_deriv_le {L H : ℕ} {F : ℂ → ℂ} {C : ℝ}
+    (hF : Differentiable ℂ F)
+    (hC : ∀ x : ℂ, 1/32 ≤ x.re → x.re ≤ 4 → |x.im| ≤ (H : ℝ)+8 → ‖deriv F x‖ ≤ C)
+    {z w : ℂ} (hz : InBox L H z) (hw : InBox L H w) :
+    ‖F z - F w‖ ≤ C * ‖z-w‖ :=
+  (convex_inBox L H).norm_image_sub_le_of_norm_deriv_le (fun x _ => hF x)
+    (fun x (hx : InBox L H x) => hC x hx.re_lower hx.2.1 (InBox.height hx (Nat.le_add_right H 8))) hw hz
+
 end PrincipalRightBoxGrid
-
-namespace QuadraticRightBoxGrid
-
-open ComplexQuarticBoxCover (InBox)
-
-theorem re_box_lower {L H : ℕ} {z : ℂ} (hz : InBox L H z) : 1/32 ≤ z.re :=
-  hz.re_lower
-
-end QuadraticRightBoxGrid
 
 namespace QuarticTaylorContour
 
 /-- The right cutoff is strictly before the Euler line when `L` is positive. -/
 theorem cutoff_lt_two (L : ℕ) (hL : 0 < L) : ComplexQuarticBoxCover.left L < 2 := by
-  have hL₁ : 1 ≤ L := hL
-  have hL' : (1 : ℝ) ≤ L := by exact_mod_cast hL₁
+  have hL' : (1 : ℝ) ≤ L := by exact_mod_cast hL
   have hden : (16 : ℝ) ≤ 16*L := by linarith
   have hb := one_div_le_one_div_of_le (by norm_num : (0 : ℝ) < 16) hden
   unfold ComplexQuarticBoxCover.left

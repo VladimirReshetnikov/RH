@@ -21,7 +21,7 @@ open StandardGaussianFiniteFolds (eval_numeral)
 open RationalIntegerNormalization (normalize)
 open RationalArgmin (rationalLE)
 open QuadraticRightBoxGrid (centeredVertex normSquare read_centeredVertex read_vertexGuard_iff)
-open PrincipalRightBoxGrid (denominator first vertex principal_box_margin_of_vertices)
+open PrincipalRightBoxGrid (denominator first vertex mesh_pos principal_box_margin_of_vertices)
 open PrincipalTaylorScheduledTable (scheduledTableF read_scheduled_program)
 open PrincipalTaylorComputedApproximation (computedApproximant computedApproximant_error)
 open PrincipalApproximantBounds (derivativeCap)
@@ -73,8 +73,7 @@ theorem principal_box_margin (q J L H D : ℕ) [NeZero q] (hL : 0 < L) (hD : 0 <
     1/(2*(D : ℝ)) ≤ ‖LFunctionTrivChar₁ q z‖ := by
   let S := denominator q L H D
   let k := samplingPrecision D
-  have hq : 0 < q := Nat.pos_of_ne_zero (NeZero.ne q)
-  have hS : 0 < S := by unfold S denominator PrincipalRightBoxGrid.meshBase derivativeCap; positivity
+  have hS : 0 < S := mesh_pos q L H D (NeZero.pos q) hL hD
   refine principal_box_margin_of_vertices q L H D hL hD (computedApproximant q J k).eval ?_ ?_ hz
   · intro w hw
     exact (computedApproximant_error q J k (hw.mem_inner_disk hHJ)).trans (sampling_payment D hD)
