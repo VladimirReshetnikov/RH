@@ -54,8 +54,9 @@ def gap (c H : PTm n) : PTm n := monus (S c H*S c H) (norm c*factor c H*factor c
 def sixtyFour : PTm n := num 64
 def sixtyFive : PTm n := succ sixtyFour
 
-ipra_subst negativeBit [ZT.subst]
-
+@[simp] theorem subst_negativeBit {m : ℕ} (σ : Fin n → PTm m) (a : ZT n) :
+    Syn.subst σ (negativeBit a) = negativeBit (a.subst σ) := by
+  simp only [negativeBit, sg, Signum.sg, ZT.subst, PTm.subst_monus, PTm.subst_succ, PTm.subst_zero]
 
 ipra_subst norm
 
