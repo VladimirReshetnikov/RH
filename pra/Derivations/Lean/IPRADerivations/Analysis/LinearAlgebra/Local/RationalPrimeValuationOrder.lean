@@ -366,6 +366,13 @@ theorem atLeast_multiply {p x y : PTm n} {k l : ZT n} (hp : Γ ⊢[PRAAx] prime 
   have vm := (value_multiply p x y (hp.wk : Δ ⊢[PRAAx] _) f.andE₁ f.andE₂).andE₂
   exact zle_congr (ZT.derive rfl) vm.eqSymm (zle_add hkx hly)
 
+/-- Multiplication by a locally integral rational preserves a valuation lower bound. -/
+theorem atLeast_multiply_integral {p x y : PTm n} {k : ZT n} (hp : Γ ⊢[PRAAx] prime p)
+    (hx : Γ ⊢[PRAAx] atLeast p k x) (hy : Γ ⊢[PRAAx] integral p y) :
+    Γ ⊢[PRAAx] atLeast p k (multiply x y) := by
+  refine atLeast_congr_bound ?_ (atLeast_multiply hp hx (atLeast_zero_of_integral hp hy))
+  exact ZT.derive (by simp only [ZT.toZ_add, ZT.toZ_ofNat, Q.mk_zero, map_zero, _root_.add_zero])
+
 theorem atLeast_divide {p a b : PTm n} {k l : ZT n} (hp : Γ ⊢[PRAAx] prime p)
     (hb : Γ ⊢[PRAAx] nonzero b) (ha : Γ ⊢[PRAAx] atLeast p k a)
     (hvb : Γ ⊢[PRAAx] zle (value p b) l) : Γ ⊢[PRAAx] atLeast p (k - l) (divide a b) := by
@@ -1323,6 +1330,7 @@ theorem minValPivot_spec (A p M N r0 c0 : PTm n)
 #print axioms atLeast_add
 #print axioms atLeast_subtract
 #print axioms atLeast_multiply
+#print axioms atLeast_multiply_integral
 #print axioms atLeast_divide
 #print axioms integral_divide_of_le
 #print axioms clearExp_zero_of_eq_zero

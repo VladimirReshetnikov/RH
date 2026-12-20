@@ -30,7 +30,7 @@ open RationalMatrixAlgebra (matEq matEq_at matEq_symm matEq_refl matEq_trans sub
   subst_integralRect integralRect_at integral_of_rationalEq)
 open RationalPrimeValuation (nonzero subst_nonzero value subst_value ratio value_ratio)
 open RationalPrimeSumFloor (atLeast subst_atLeast floor_of_equal)
-open RationalPrimeValuationOrder (zle_refl atLeast_zero_of_integral atLeast_multiply
+open RationalPrimeValuationOrder (zle_refl atLeast_multiply_integral
   atLeast_congr_bound atLeast_mono integral_divide_of_le)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -123,15 +123,9 @@ theorem matEntryAtLeast_of_integralRect {p d W A P Q : PTm n}
   unfold matEntryAtLeast
   ipra_enter [hi, hj] with [hp, hA, hw] using [subst_prime, subst_matEq, subst_scaleMat,
     subst_integralRect, subst_atLeast, subst_cell, ztShift_value, subst_value]
-  ipra_scope [_, _] _ Δ shifting [p, d]
-  have hd : Δ ⊢[PRAAx] atLeast p' (value p' d') d' := .impI (zle_refl _)
-  have hw0 := atLeast_zero_of_integral hp (integralRect_at hw hi hj)
   refine floor_of_equal _ _ _ _ hp (rationalEq_trans (matEq_at hA hi hj)
     (rationalEq_of_eq (scaleMat_at _ _ _ _ _ _ hi hj))) ?_
-  refine atLeast_congr_bound ?_ (atLeast_multiply hp hd hw0)
-  refine ZT.derive ?_
-  simp only [ZT.toZ_add, ZT.toZ_ofNat, LeanProofs.IPRA.Q.mk_zero, map_zero, _root_.add_zero]
-  rfl
+  exact atLeast_multiply_integral hp (.impI (zle_refl _)) (integralRect_at hw hi hj)
 
 /-- Divide entrywise by a nonzero scalar whose valuation is a lower bound. -/
 theorem integralRect_of_matEntryAtLeast {p d W A P Q : PTm n}

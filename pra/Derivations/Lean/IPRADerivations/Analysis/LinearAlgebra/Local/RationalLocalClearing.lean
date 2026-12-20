@@ -33,8 +33,9 @@ open RationalGaussianEmbedding (scalarZero scalarOne)
 open RationalAlgebra (multiply_congr multiply_commutative)
 open RationalArgmin (rationalEq subst_rationalEq)
 open RationalArithmetic (multiply multiply_guard)
-open RationalDeterminantPrimeFloor (integral_nonnegative)
-open RationalDeterminantPrimeIntegral (integral subst_integral integral_multiply denominator_valuation_zero)
+open RationalPrimeSumFloor (floor_of_equal)
+open RationalDeterminantPrimeIntegral (integral subst_integral integral_multiply determinant_integral
+  denominator_valuation_zero)
 open RationalDivision (reciprocal reciprocal_guard reciprocal_congr rationalEq_of_eq
   rationalEq_refl rationalEq_symm rationalEq_trans multiply_rationalEq_congr multiply_zero_left
   multiply_zero_right)
@@ -51,7 +52,7 @@ open RationalPrimeIntegralSum (integral_of_nonnegative)
 open RationalPrimeValuation (nonzero value ratio subst_ratio value_ratio congr_value value_multiply)
 open RationalPrimeValuationOrder (clearExp subst_clearExp clearExp_integral
   clearExp_zero_of_eq_zero clearExp_eq_monus_of_nonzero value_one value_reciprocal zle_refl
-  zle_congr zle_add nonzero_of_rationalEq)
+  zle_congr atLeast_multiply_integral atLeast_congr_bound nonzero_of_rationalEq)
 open RationalScalarDeterminantGaussianEmbedding (determinant)
 open RationalLocalSmith (minNat subst_minNat minNat_le_left minNat_le_right minNat_eq_or isDiagMat
   isDiagMat_intro diagValSum subst_diagValSum toZ_diagValSum_zero toZ_diagValSum_succ
@@ -856,32 +857,10 @@ theorem colClearMat_optimal (p A U M N : PTm n) (hp : Γ ⊢[PRAAx] prime p)
       (multiply (determinant (colClearMat p A M N) N) (determinant Q N)) :=
     rationalEq_trans (determinant_congr_matEq U (matMul (colClearMat p A M N) Q N N N) N hfac.andE₂)
       (determinant_matMul (Γ := Γ) (colClearMat p A M N) Q N)
-  have hnzProd := nonzero_of_rationalEq hdetU (rationalEq_symm hdetEq)
-  have hnzQ : Γ ⊢[PRAAx] nonzero (determinant Q N) :=
-    ((nonzero_multiply_iff (determinant (colClearMat p A M N) N) (determinant Q N)).iffMp hnzProd).andE₂
-  have hCdet := colClearMat_det_val p A M N hp
-  have hvm := value_multiply p (determinant (colClearMat p A M N) N) (determinant Q N)
-    hp hCdet.andE₁ hnzQ
-  have hvc := congr_value p (determinant U N)
-    (multiply (determinant (colClearMat p A M N) N) (determinant Q N)) hp hvm.andE₁ hdetEq
-  have hQnonneg : Γ ⊢[PRAAx] zle (ZT.ofNat zero) (value p (determinant Q N)) :=
-    integral_nonnegative p Q N hp (integralMatrix_of_integralRect hfac.andE₁)
-  have hsumLe := zle_add (zle_refl (ZT.ofNat (clearCost p A M N))) hQnonneg
-  have hL : Γ ⊢[PRAAx] ZT.eq (ZT.ofNat (clearCost p A M N) + ZT.ofNat zero)
-      (ZT.ofNat (clearCost p A M N)) := by
-    refine ZT.derive ?_
-    rw [ZT.toZ_add]
-    simp only [ZT.toZ_ofNat, LeanProofs.IPRA.Q.mk_zero, map_zero]
-    ring
-  have hR : Γ ⊢[PRAAx] ZT.eq (ZT.ofNat (clearCost p A M N) + value p (determinant Q N))
-      (value p (determinant U N)) := by
-    refine ZT.derive ?_
-    have e1 := ZT.toZ_eq hCdet.andE₂
-    have e2 := ZT.toZ_eq hvm.andE₂
-    have e3 := ZT.toZ_eq hvc.andE₂
-    rw [ZT.toZ_add] at e2 ⊢
-    linear_combination -e1 - e2 - e3
-  exact zle_congr hL hR hsumLe
+  refine Prf.impE (floor_of_equal _ _ _ _ hp hdetEq ?_) hdetU
+  exact atLeast_multiply_integral hp
+    (atLeast_congr_bound (colClearMat_det_val p A M N hp).andE₂.eqSymm (.impI (zle_refl _)))
+    (determinant_integral p Q N hp (integralMatrix_of_integralRect hfac.andE₁))
 
 theorem rowClearMat_universal_factor (p A K P M N : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hK : Γ ⊢[PRAAx] integralRect p K P M)
@@ -1001,32 +980,11 @@ theorem clearCost_le_det_val_of_left_integral (p A K M N : PTm n) (hp : Γ ⊢[P
       (multiply (determinant Q M) (determinant (rowClearMat p A M N) M)) :=
     rationalEq_trans (determinant_congr_matEq K (matMul Q (rowClearMat p A M N) M M M) M hfac.andE₂)
       (determinant_matMul (Γ := Γ) Q (rowClearMat p A M N) M)
-  have hnzProd := nonzero_of_rationalEq hdetK (rationalEq_symm hdetEq)
-  have hnzQ : Γ ⊢[PRAAx] nonzero (determinant Q M) :=
-    ((nonzero_multiply_iff (determinant Q M) (determinant (rowClearMat p A M N) M)).iffMp hnzProd).andE₁
-  have hRdet := rowClearMat_det_val p A M N hp
-  have hvm := value_multiply p (determinant Q M) (determinant (rowClearMat p A M N) M)
-    hp hnzQ hRdet.andE₁
-  have hvc := congr_value p (determinant K M)
-    (multiply (determinant Q M) (determinant (rowClearMat p A M N) M)) hp hvm.andE₁ hdetEq
-  have hQnonneg : Γ ⊢[PRAAx] zle (ZT.ofNat zero) (value p (determinant Q M)) :=
-    integral_nonnegative p Q M hp (integralMatrix_of_integralRect hfac.andE₁)
-  have hsumLe := zle_add hQnonneg (zle_refl (ZT.ofNat (clearCost p A M N)))
-  have hL : Γ ⊢[PRAAx] ZT.eq (ZT.ofNat zero + ZT.ofNat (clearCost p A M N))
-      (ZT.ofNat (clearCost p A M N)) := by
-    refine ZT.derive ?_
-    rw [ZT.toZ_add]
-    simp only [ZT.toZ_ofNat, LeanProofs.IPRA.Q.mk_zero, map_zero]
-    ring
-  have hR : Γ ⊢[PRAAx] ZT.eq (value p (determinant Q M) + ZT.ofNat (clearCost p A M N))
-      (value p (determinant K M)) := by
-    refine ZT.derive ?_
-    have e1 := ZT.toZ_eq hRdet.andE₂
-    have e2 := ZT.toZ_eq hvm.andE₂
-    have e3 := ZT.toZ_eq hvc.andE₂
-    rw [ZT.toZ_add] at e2 ⊢
-    linear_combination -e1 - e2 - e3
-  exact zle_congr hL hR hsumLe
+  have he := rationalEq_trans hdetEq (rationalEq_of_eq (multiply_commutative _ _))
+  refine Prf.impE (floor_of_equal _ _ _ _ hp he ?_) hdetK
+  exact atLeast_multiply_integral hp
+    (atLeast_congr_bound (rowClearMat_det_val p A M N hp).andE₂.eqSymm (.impI (zle_refl _)))
+    (determinant_integral p Q M hp (integralMatrix_of_integralRect hfac.andE₁))
 
 #print axioms integral_recip_clearExp_mul
 #print axioms matMul_rectDiag_left_lt
