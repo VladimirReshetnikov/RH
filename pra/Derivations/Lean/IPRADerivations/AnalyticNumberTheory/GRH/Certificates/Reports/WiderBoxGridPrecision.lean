@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Certificates.Reports.WiderBoxMargin
+import IPRADerivations.Analysis.Complex.WiderBoxMargin
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.DirichletRightStripMargin
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.DirichletWiderBoxBounds
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Nonprincipal.Bounds.NonprincipalRightGridCompleteness

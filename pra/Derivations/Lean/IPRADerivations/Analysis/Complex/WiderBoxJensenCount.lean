@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Complex.ZeroFreeDiskMargin
 import Mathlib.Analysis.Complex.JensenFormula
 
 /-!
@@ -35,13 +36,7 @@ theorem count_le (f : ℂ → ℂ) {M : ℝ} (β : ℕ)
       Real.log (M/‖f 0‖)/Real.log (15/14) := by
     rwa [abs_of_pos (by norm_num : (0 : ℝ) < 7/4),
       show (15/8 : ℝ) / (7/4) = 15/14 by norm_num] at hN
-  have hF' : 0 < M/‖f 0‖ := div_pos (zero_lt_one.trans_le hM) hF
-  have hquot : M/‖f 0‖ ≤ 2*M := by
-    apply (div_le_iff₀ hF).2
-    nlinarith only [mul_nonneg (zero_le_one.trans hM) (sub_nonneg.2 hcenter)]
-  have hlog : Real.log (M/‖f 0‖) ≤ (β : ℝ)*Real.log 2 := by
-    have h := Real.log_le_log hF' (hquot.trans hβ)
-    rwa [Real.log_pow] at h
+  have hlog := ZeroFreeDiskMargin.log_ratio_le_dyadic hM hcenter hβ
   have hreal : ((∑ᶠ z, divisor f (closedBall 0 (7/4)) z : ℤ) : ℝ) ≤ 11*(β : ℝ) := by
     refine hN'.trans ((div_le_iff₀ hD).2 (hlog.trans ?_))
     calc

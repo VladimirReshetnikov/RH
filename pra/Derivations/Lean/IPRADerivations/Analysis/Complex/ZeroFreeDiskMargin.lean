@@ -69,4 +69,40 @@ theorem log_ratio_le (f : ℂ → ℂ) {R M : ℝ} (hR : 0 < R) (hM : 0 < M)
   have hb := PositiveRealDerivative.re_le_harnack V hR ((differentiableOn_const _).sub hd) hVp hz
   rwa [hV z hz,hV 0 (mem_ball_self hR)] at hb
 
+/-- A center value at least 1/2 costs at most one extra bit in the logarithmic ratio. -/
+theorem log_ratio_le_dyadic {M C : ℝ} {β : ℕ} (hM : 1 ≤ M) (hC : 1/2 ≤ C)
+    (hβ : 2*M ≤ (2 : ℝ)^β) : Real.log (M/C) ≤ (β : ℝ)*Real.log 2 := by
+  have hC₀ : 0 < C := (by norm_num : (0 : ℝ) < 1/2).trans_le hC
+  have hquot : M/C ≤ 2*M := by
+    apply (div_le_iff₀ hC₀).2
+    nlinarith only [mul_nonneg (zero_le_one.trans hM) (sub_nonneg.2 hC)]
+  have h := Real.log_le_log (div_pos (zero_lt_one.trans_le hM) hC₀) (hquot.trans hβ)
+  rwa [Real.log_pow] at h
+
+/-- A Harnack factor bounded by `k` turns a center estimate of `β` bits into
+a lower bound of `2^(-k*β)` on the modulus. -/
+theorem norm_lower_dyadic (f : ℂ → ℂ) {R M : ℝ} (k β : ℕ)
+    (hR : 0 < R) (hM : 1 ≤ M) (hβ : 2*M ≤ (2 : ℝ)^β)
+    (hf : DifferentiableOn ℂ f (ball 0 R))
+    (hnz : ∀ z ∈ ball (0 : ℂ) R, f z ≠ 0)
+    (hbound : ∀ z ∈ ball (0 : ℂ) R, ‖f z‖ ≤ M)
+    (hcenter : 1/2 ≤ ‖f 0‖)
+    {z : ℂ} (hz : z ∈ ball 0 R)
+    (hscale : (R+‖z‖)/(R-‖z‖) ≤ (k : ℝ)) :
+    ((2 : ℝ)^(k*β))⁻¹ ≤ ‖f z‖ := by
+  have hs : 0 ≤ (R+‖z‖)/(R-‖z‖) :=
+    div_nonneg (add_nonneg hR.le (norm_nonneg _)) (sub_nonneg.2 (mem_ball_zero_iff.1 hz).le)
+  have hb : Real.log (M/‖f z‖) ≤ (k : ℝ)*((β : ℝ)*Real.log 2) := calc
+    _ ≤ (R+‖z‖)/(R-‖z‖)*Real.log (M/‖f 0‖) :=
+      log_ratio_le f hR (zero_lt_one.trans_le hM) hf hnz hbound hz
+    _ ≤ (R+‖z‖)/(R-‖z‖)*((β : ℝ)*Real.log 2) :=
+      mul_le_mul_of_nonneg_left (log_ratio_le_dyadic hM hcenter hβ) hs
+    _ ≤ _ := mul_le_mul_of_nonneg_right hscale
+      (mul_nonneg (Nat.cast_nonneg _) (Real.log_nonneg (by norm_num)))
+  have hz₀ := norm_pos_iff.mpr (hnz z hz)
+  apply (Real.log_le_log_iff (by positivity) hz₀).1
+  rw [Real.log_inv,Real.log_pow,Nat.cast_mul,mul_assoc]
+  rw [Real.log_div (zero_lt_one.trans_le hM).ne' hz₀.ne'] at hb
+  linarith only [hb,Real.log_nonneg hM]
+
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.ZeroFreeDiskMargin

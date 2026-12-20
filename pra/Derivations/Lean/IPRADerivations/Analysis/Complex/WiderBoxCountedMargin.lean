@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Certificates.Reports.WiderBoxJensenCount
-import IPRADerivations.AnalyticNumberTheory.GRH.Certificates.Reports.WiderBoxMargin
+import IPRADerivations.Analysis.Complex.WiderBoxJensenCount
+import IPRADerivations.Analysis.Complex.WiderBoxMargin
 import IPRADerivations.Analysis.Complex.BlaschkeDiskFactorization
 import Mathlib.Data.Nat.Choose.Bounds
 
@@ -15,7 +15,8 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.WiderBoxCountedMargin
 
 open Metric Set MeromorphicOn
-open WiderBoxMargin (InWiderBox offset majorant majorant_pos)
+open WiderBoxMargin (norm_sub_center InWiderBox offset offset_le majorant majorant_pos majorant_ge_one
+  two_mul_majorant_le_pow_clog)
 open ComplexQuarticBoxCover (InBox)
 open BlaschkeDiskFactorization (roots factor mem_roots_iff mem_closedBall_of_mem_roots
   norm_factor_at_zero_le_one distance_div_le_norm_factor exists_bounded_zero_free_remainder)
@@ -33,23 +34,10 @@ theorem remainder_margin (g : ℂ → ℂ) {M : ℝ} (β : ℕ)
     (hcenter : 1/2 ≤ ‖g 0‖)
     {z : ℂ} (hz : ‖z‖ ≤ 3/2) : ((2 : ℝ)^(13*β))⁻¹ ≤ ‖g z‖ := by
   have hz' : z ∈ ball (0 : ℂ) (7/4) := mem_ball_zero_iff.2 (hz.trans_lt (by norm_num))
-  have hn : 0 < ‖g 0‖ := (by norm_num : (0 : ℝ) < 1/2).trans_le hcenter
-  have hlog : Real.log (M/‖g z‖) ≤ (13*β : ℝ)*Real.log 2 := calc
-    _ ≤ (7/4+‖z‖)/(7/4-‖z‖)*Real.log (M/‖g 0‖) :=
-      ZeroFreeDiskMargin.log_ratio_le g (by norm_num) (zero_lt_one.trans_le hM) hg hnz hbound hz'
-    _ ≤ 13*Real.log (M/‖g 0‖) := mul_le_mul_of_nonneg_right ((div_le_iff₀ (by linarith)).2 (by linarith))
-      (Real.log_nonneg ((le_div_iff₀ hn).2 (by simpa using hbound 0 (mem_ball_self (by norm_num)))))
-    _ ≤ 13*Real.log (2*M) := mul_le_mul_of_nonneg_left
-      (Real.log_le_log (div_pos (zero_lt_one.trans_le hM) hn) ((div_le_iff₀ hn).2
-        (by nlinarith only [mul_nonneg (zero_le_one.trans hM) (sub_nonneg.2 hcenter)]))) (by norm_num)
-    _ ≤ 13*((β : ℝ)*Real.log 2) := mul_le_mul_of_nonneg_left
-      (by have h := Real.log_le_log (by positivity : 0 < 2*M) hβ; rwa [Real.log_pow] at h) (by norm_num)
-    _ = _ := by ring
-  have hz0 := norm_pos_iff.mpr (hnz z hz')
-  apply (Real.log_le_log_iff (by positivity) hz0).1
-  rw [Real.log_inv, Real.log_pow]
-  rw [Real.log_div (zero_lt_one.trans_le hM).ne' hz0.ne'] at hlog
-  push_cast; linarith only [hlog, Real.log_nonneg hM]
+  refine ZeroFreeDiskMargin.norm_lower_dyadic g 13 β (by norm_num) hM hβ hg hnz hbound hcenter hz' ?_
+  rw [Nat.cast_ofNat]
+  apply (div_le_iff₀ (by linarith only [hz])).2
+  linarith only [hz]
 
 theorem lower_bound_of_multiplicities {ι : Type*} (S : Finset ι) (m : ι → ℕ)
     (b : ι → ℂ) (g f : ℂ) (β γ : ℕ)
@@ -149,15 +137,12 @@ theorem margin_le_two (q L H : ℕ) (hL : 0 < L) (f : ℂ → ℂ)
     ((2 : ℝ)^precisionExponent q L H)⁻¹ ≤ ‖f z‖ := by
   let c : ℂ := z+((2-z.re : ℝ) : ℂ); let u : ℂ := z-c; let F := fun w : ℂ => f (c+w)
   let M : ℝ := majorant q H; let β := Nat.clog 2 (2*majorant q H); let γ := Nat.clog 2 (128*L)
-  have hδ₁ : offset L ≤ 1/16 := by
-    unfold offset; apply div_le_div_of_nonneg_left zero_le_one (by norm_num)
-    linarith only [show (1 : ℝ) ≤ L by exact_mod_cast hL]
+  have hδ₁ := offset_le L hL
   have hc : c.re = 2 := by simp [c, Complex.add_re, Complex.ofReal_re]
   have hcH : |c.im| ≤ (H : ℝ) := by simpa [c] using hz.2.2
   have hz₁ : 1/2+offset L ≤ z.re := hz.1
   have hu : ‖u‖ ≤ 3/2 := by
-    rw [show u = -((2-z.re : ℝ) : ℂ) by dsimp [u,c]; ring,
-      norm_neg, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (sub_nonneg.2 hz₂)]
+    rw [show ‖u‖ = 2-z.re from norm_sub_center hz₂]
     linarith only [hz₁, show 0 ≤ offset L by unfold offset; positivity]
   have hFA : AnalyticOnNhd ℂ F (closedBall 0 (15/8)) :=
     (Complex.analyticOnNhd_univ_iff_differentiable.mpr (hf.comp (by fun_prop))).mono (subset_univ _)
@@ -185,9 +170,7 @@ theorem margin_le_two (q L H : ℕ) (hL : 0 < L) (f : ℂ → ℂ)
       (hfSmall a (mem_closedBall_of_mem_roots ha)).analyticOrderAt_eq_zero.mpr (hnz _ hca)] at hdiv
     exact hdiv rfl
   simpa only [precisionExponent, β, γ, F, show c+u = z by dsimp [u]; ring] using
-    disk_margin F β γ (by change 1 ≤ (majorant q H : ℝ); exact_mod_cast Nat.succ_le_of_lt (majorant_pos q H))
-      (by simpa only [M, β, Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat] using
-        (Nat.cast_le (α := ℝ)).2 (Nat.le_pow_clog (by decide : 1 < 2) (2*majorant q H)))
+    disk_margin F β γ (majorant_ge_one q H) (two_mul_majorant_le_pow_clog q H)
       hFA (by change 1/2 ≤ ‖f (c+0)‖; rw [_root_.add_zero]; exact hcenter c hc hcH) hFB hu hclear
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.WiderBoxCountedMargin

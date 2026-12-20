@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Certificates.Reports.WiderBoxCountedMargin
+import IPRADerivations.Analysis.Complex.WiderBoxCountedMargin
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.Taylor.QuarticTaylorBudgets
 
 /-!
