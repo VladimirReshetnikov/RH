@@ -38,14 +38,9 @@ open LeanProofs.IPRA.Foundations.GapDecision (zabs subst_zabs)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalFiberVandermonde (table table_lookup subst_table)
-open GaussianRationalHorner (qzero qmul scalar_congr)
-open GaussianRationalMatrixFiniteSums (scalarDot scalarData scalarBody subst_scalarData scalar_body_at)
-open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalRowIndependence (transpose transpose_lookup subst_transpose)
 open GaussianRationalSyntheticBounds (natCode subst_natCode natCode_represents natCode_nonnegative
   add_monotone)
-open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_left qmul_zero_right)
-open GaussianReciprocalHorner (qmul_one_right)
 open RationalAlgebra (add_congr multiply_congr negative_congr add_commutative add_associative
   multiply_commutative multiply_associative multiply_add multiply_negative negative_involution
   multiply_monotone_right multiply_monotone₂ positive_product)
@@ -61,7 +56,7 @@ open RationalRepresentations (represents_self represents_add represents_multiply
 open RationalBlockTriangular (determinant_transpose transpose_identityMat)
 open RationalDivision (divide subtract reciprocal positive
   rationalEq_of_eq rationalEq_refl rationalEq_symm rationalEq_trans rationalEq_recode
-  recode_eq_of_rationalEq rationalEq_add_congr rationalEq_multiply_congr
+  recode_eq_of_rationalEq rationalEq_add_congr rationalEq_multiply_congr multiply_rationalEq_congr
   negative_rationalEq_congr subtract_rationalEq_congr
   add_zero_left add_zero_right add_subtract_cancel add_subtract_cancel_left
   subtract_self multiply_zero_left multiply_zero_right multiply_one_left multiply_one_right
@@ -70,9 +65,7 @@ open RationalDivision (divide subtract reciprocal positive
   multiply_divide_cancel divide_multiply_right reciprocal_represents reciprocal_nonzero
   positive_nonzero subst_divide subst_subtract subst_reciprocal subst_positive)
 open RationalFiniteSum (sum subst_sum term sum_ext canonical_equal termwiseEq)
-open RationalGaussianEmbedding (scalarZero scalarOne embed embed_congr embed_equal embed_eq_iff
-  embed_zero embed_one embed_multiply embed_canonical subst_scalarZero subst_scalarOne subst_embed)
-open RationalGaussianRealPart (embedBody embed_sum)
+open RationalGaussianEmbedding (scalarZero scalarOne subst_scalarZero subst_scalarOne)
 open RationalGramCertificate (sameCells cell_at)
 open RationalGramDiagonal (metric positiveWeights weightList weight_read certified
   subst_metric subst_weightList subst_certified)
@@ -87,13 +80,13 @@ open RationalMatrixAlgebra (isEq isEq_of_eq isEq_of_ne subst_isEq
   identityMat subst_identityMat identityMat_diag identityMat_off
   diagMat subst_diagMat diagMat_diag diagMat_off matMul_diag_left matMul_diag_right
   matEq matEq_intro matEq_at matEq_refl matEq_symm matEq_trans subst_matEq
-  matMul subst_matMul matMul_cell matMul_cell_embedding matMul_congr matMul_congr_left
+  matMul subst_matMul matMul_cell matMul_cell_single matEq_matMul matMul_congr_left
   matMul_congr_right matMul_assoc matMul_id_left matMul_id_right matEq_matMul_product
-  determinant_congr_matEq determinant_matMul determinant_identityMat qsum_single_term)
+  determinant_congr_matEq determinant_matMul determinant_identityMat)
 open RationalNonnegativeFiniteSums (sum_nonnegative product_nonnegative)
 open RationalPrimeValuation (nonzero subst_nonzero value_of_representation congr_value)
 open RationalPrimeValuationOrder (nonzero_of_rationalEq not_nonzero_of_rationalEq_zero)
-open RationalRowSpanGaussianEmbedding (matrix matrix_lookup subst_matrix)
+open RationalRowSpanGaussianEmbedding (combinationAt column_body_at)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
 open RationalSupMetric (numeratorOf denominatorOf subst_numeratorOf subst_denominatorOf)
 open RationalSymmetricFactorization (symmetric symmetric_at symmetricRow subst_symmetric
@@ -915,164 +908,68 @@ theorem stdBasisVec_at (m i r : PTm n) (hr : Γ ⊢[PRAAx] lt r m) :
 private theorem dotForm_congr_vec {u₁ u₂ v₁ v₂ m : PTm n}
     (hu : Γ ⊢[PRAAx] matEq u₁ u₂ m one) (hv : Γ ⊢[PRAAx] matEq v₁ v₂ m one) :
     Γ ⊢[PRAAx] rationalEq (dotForm u₁ v₁ m) (dotForm u₂ v₂ m) :=
-  matEq_at (matEq_trans (matMul_congr_left v₁ one m one (transpose_congr_matEq hu))
-    (matMul_congr_right (transpose u₂ m one) one m one hv)) zero_lt_one zero_lt_one
+  matEq_at (matEq_matMul (transpose_congr_matEq hu) hv) zero_lt_one zero_lt_one
 
-private def vecPairDotBody : PTm 2 :=
-  multiply (cell (fstT (var 1)) (var 0) zero) (cell (sndT (var 1)) (var 0) zero)
+/-- Compute a dot product by a sum with the prescribed entries. -/
+private theorem dotForm_eq_sum (u v m : PTm n) (body : PTm 2) (x : PTm n)
+    (h : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift m) ⟶
+      term body (var 0) (Syn.shift x) ≐
+        multiply (cell (Syn.shift u) (var 0) zero) (cell (Syn.shift v) (var 0) zero))) :
+    Γ ⊢[PRAAx] dotForm u v m ≐ sum body m x := by
+  refine (matMul_cell (transpose u m one) v one m one zero zero zero_lt_one zero_lt_one).eqTrans ?_
+  unfold combinationAt
+  refine sum_ext _ _ _ _ _ ?_
+  unfold termwiseEq
+  ipra_enter [hk] using [GaussianRationalRowSpan.subst_columnData, subst_entry, subst_transpose, subst_one']
+  refine rationalEq_of_eq ((column_body_at _ _ _ _).eqTrans ?_)
+  exact (multiply_congr (transpose_lookup _ _ _ _ _ zero_lt_one hk) (.eqRefl _)).eqTrans
+    (h.allOpen.wk.impE hk).eqSymm
 
-private theorem vecPairDot_eq_dotForm (u v m : PTm n) :
-    Γ ⊢[PRAAx] rationalEq (sum vecPairDotBody m (pairT u v)) (dotForm u v m) := by
-  have hSum : Γ ⊢[PRAAx] _ := embed_sum vecPairDotBody m (pairT u v)
-  have hMat : Γ ⊢[PRAAx] _ :=
-    matMul_cell_embedding (transpose u m one) v one m one zero zero zero_lt_one zero_lt_one
-  have hBody : Γ ⊢[PRAAx]
-      GaussianRationalFiniteSum.termsEqual (embedBody vecPairDotBody) scalarBody m
-        (pairT u v) (scalarData (matrix (transpose u m one) one m) (matrix v m one) zero zero) := by
-    refine .allI (.impI ?_)
-    let u₁ := Syn.shift u
-    let v₁ := Syn.shift v
-    let m₁ := Syn.shift m
-    let k : PTm (n + 1) := var 0
-    let Δ := lt k m₁ :: Γ.map Fm.shift
-    have hk : Δ ⊢[PRAAx] lt k m₁ := Prf.hyp0
-    have hZ : Δ ⊢[PRAAx] lt (zero : PTm (n + 1)) one := zero_lt_one
-    have huL := (matrix_lookup (transpose u₁ m₁ one) one m₁ zero k hZ hk).eqTrans
-      (embed_congr (transpose_lookup u₁ m₁ one zero k hZ hk))
-    have hvL := matrix_lookup v₁ m₁ one k zero hk hZ
-    have hL : Δ ⊢[PRAAx] inst2 (embedBody vecPairDotBody) k (pairT u₁ v₁) ≐
-        qmul (embed (cell u₁ k zero)) (embed (cell v₁ k zero)) := by
-      simp only [embedBody, vecPairDotBody, inst2, subst_embed, RationalArithmetic.subst_multiply,
-        subst_cell, subst_fstT, subst_sndT, ConciseIPRA.PTm.subst_zero, Syn.subst_var,
-        Matrix.cons_val_zero, Matrix.cons_val_one]
-      exact (embed_congr (multiply_congr
-        (cell_congr (fst_pair u₁ v₁) (.eqRefl k) (.eqRefl zero))
-        (cell_congr (snd_pair u₁ v₁) (.eqRefl k) (.eqRefl zero)))).eqTrans
-        (embed_multiply (cell u₁ k zero) (cell v₁ k zero))
-    have hR := scalar_body_at (Γ := Δ)
-      (matrix (transpose u₁ m₁ one) one m₁) (matrix v₁ m₁ one) zero zero k
-    simpa only [Δ, u₁, v₁, m₁, k, Syn.shift, subst_pairT, subst_scalarData, subst_matrix,
-      subst_transpose, subst_one', PTm.subst_zero] using
-      hL.eqTrans ((qmul_congr huL.eqSymm hvL.eqSymm).eqTrans hR.eqSymm)
-  exact (embed_eq_iff _ _).iffMp
-    ((hSum.eqTrans (GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ hBody)).eqTrans hMat.eqSymm)
+private theorem stdBasisVec_hit {m i : PTm n} (hi : Γ ⊢[PRAAx] lt i m) :
+    Γ ⊢[PRAAx] cell (stdBasisVec m i) i zero ≐ scalarOne :=
+  (stdBasisVec_at _ _ _ hi).eqTrans (condVal_one (isEq_of_eq (.eqRefl _)))
+
+private theorem stdBasisVec_off {m i k : PTm n} (hk : Γ ⊢[PRAAx] lt k m)
+    (hne : Γ ⊢[PRAAx] neg (k ≐ i)) :
+    Γ ⊢[PRAAx] cell (stdBasisVec m i) k zero ≐ scalarZero :=
+  (stdBasisVec_at _ _ _ hk).eqTrans (condVal_zero (isEq_of_ne hne))
+
+/-- Multiplication by a standard basis vector selects a column. -/
+theorem matMul_stdBasisVec_right (A M N i j : PTm n)
+    (hi : Γ ⊢[PRAAx] lt i M) (hj : Γ ⊢[PRAAx] lt j N) :
+    Γ ⊢[PRAAx] rationalEq (cell (matMul A (stdBasisVec N j) M N one) i zero) (cell A i j) := by
+  refine rationalEq_trans (rationalEq_of_eq ?_) (rationalEq_recode _)
+  refine (matMul_cell_single hi zero_lt_one hj ?_).eqTrans
+    ((multiply_congr (.eqRefl _) (stdBasisVec_hit hj)).eqTrans (multiply_one_right _))
+  ipra_enter [hk, hne] using [subst_stdBasisVec]
+  exact (multiply_congr (.eqRefl _) (stdBasisVec_off hk hne)).eqTrans (multiply_zero_right _)
+
+/-- Multiplication by a transposed standard basis vector selects a row. -/
+theorem matMul_stdBasisVec_left (A M N i j : PTm n)
+    (hi : Γ ⊢[PRAAx] lt i M) (hj : Γ ⊢[PRAAx] lt j N) :
+    Γ ⊢[PRAAx] rationalEq
+      (cell (matMul (transpose (stdBasisVec M i) M one) A one M N) zero j) (cell A i j) := by
+  refine rationalEq_trans (rationalEq_of_eq ?_) (rationalEq_recode _)
+  refine (matMul_cell_single zero_lt_one hj hi ?_).eqTrans
+    ((multiply_congr ((transpose_lookup _ _ _ _ _ zero_lt_one hi).eqTrans (stdBasisVec_hit hi))
+      (.eqRefl _)).eqTrans (multiply_one_left _))
+  ipra_enter [hk, hne] using [subst_transpose, subst_stdBasisVec, subst_one']
+  exact (multiply_congr ((transpose_lookup _ _ _ _ _ zero_lt_one hk).eqTrans (stdBasisVec_off hk hne))
+    (.eqRefl _)).eqTrans (multiply_zero_left _)
 
 theorem dotForm_stdBasisVec_right (v m i : PTm n) (hi : Γ ⊢[PRAAx] lt i m) :
     Γ ⊢[PRAAx] rationalEq (dotForm v (stdBasisVec m i) m) (cell v i zero) := by
-  have hEmbed : Γ ⊢[PRAAx] embed (dotForm v (stdBasisVec m i) m) ≐ embed (cell v i zero) := by
-    have hm : Γ ⊢[PRAAx] _ := matMul_cell_embedding (transpose v m one) (stdBasisVec m i) one m one zero zero
-      zero_lt_one zero_lt_one
-    have hHit : Γ ⊢[PRAAx]
-        inst2 scalarBody i (scalarData (matrix (transpose v m one) one m)
-          (matrix (stdBasisVec m i) m one) zero zero) ≐ embed (cell v i zero) := by
-      have hb := scalar_body_at (Γ := Γ) (matrix (transpose v m one) one m)
-        (matrix (stdBasisVec m i) m one) zero zero i
-      have hv := (matrix_lookup (transpose v m one) one m zero i zero_lt_one hi).eqTrans
-        (embed_congr (transpose_lookup v m one zero i zero_lt_one hi))
-      have he := (matrix_lookup (stdBasisVec m i) m one i zero hi zero_lt_one).eqTrans
-        ((embed_congr ((stdBasisVec_at m i i hi).eqTrans (condVal_one (isEq_of_eq (.eqRefl i))))).eqTrans
-          embed_one)
-      exact hb.eqTrans ((qmul_congr hv he).eqTrans (qmul_one_right _ (embed_canonical _)))
-    have hZero : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift m) ⟶ neg (var 0 ≐ Syn.shift i) ⟶
-        inst2 scalarBody (var 0) (Syn.shift (scalarData (matrix (transpose v m one) one m)
-          (matrix (stdBasisVec m i) m one) zero zero)) ≐ qzero) := by
-      refine .allI (.impI (.impI ?_))
-      let k : PTm (n + 1) := var 0
-      let m₁ := Syn.shift m
-      let i₁ := Syn.shift i
-      let v₁ := Syn.shift v
-      let Δ := neg (k ≐ i₁) :: lt k m₁ :: Γ.map Fm.shift
-      have hk : Δ ⊢[PRAAx] lt k m₁ := Prf.hyp1
-      have he := (matrix_lookup (stdBasisVec m₁ i₁) m₁ one k zero hk zero_lt_one).eqTrans
-        ((embed_congr ((stdBasisVec_at m₁ i₁ k hk).eqTrans (condVal_zero (isEq_of_ne Prf.hyp0)))).eqTrans
-          embed_zero)
-      have hb := scalar_body_at (Γ := Δ) (matrix (transpose v₁ m₁ one) one m₁)
-        (matrix (stdBasisVec m₁ i₁) m₁ one) zero zero k
-      simpa only [Δ, k, m₁, i₁, v₁, Syn.shift, subst_scalarData, subst_matrix, subst_transpose,
-        subst_stdBasisVec, subst_one', PTm.subst_zero] using
-        hb.eqTrans ((qmul_congr (.eqRefl _) he).eqTrans (qmul_zero_right _))
-    exact hm.eqTrans (qsum_single_term scalarBody m i _ (embed (cell v i zero)) hi
-      (embed_canonical _) hHit hZero)
-  exact (embed_eq_iff _ _).iffMp hEmbed
+  exact rationalEq_trans
+    (matMul_stdBasisVec_right (transpose v m one) one m zero i zero_lt_one hi)
+    (rationalEq_of_eq (transpose_lookup v m one zero i zero_lt_one hi))
 
 theorem bilinearForm_stdBasisVec (H m i j : PTm n) (hi : Γ ⊢[PRAAx] lt i m)
     (hj : Γ ⊢[PRAAx] lt j m) :
     Γ ⊢[PRAAx] rationalEq (bilinearForm H (stdBasisVec m i) (stdBasisVec m j) m) (cell H i j) := by
-  let ei := stdBasisVec m i
-  let ej := stdBasisVec m j
-  have hRowCol : Γ ⊢[PRAAx] rationalEq (cell (matMul (transpose ei m one) H one m m) zero j)
-      (cell H i j) := by
-    have hEmbed : Γ ⊢[PRAAx]
-        embed (cell (matMul (transpose ei m one) H one m m) zero j) ≐ embed (cell H i j) := by
-      have hm : Γ ⊢[PRAAx] _ := matMul_cell_embedding (transpose ei m one) H one m m zero j zero_lt_one hj
-      have hHit : Γ ⊢[PRAAx] inst2 scalarBody i
-          (scalarData (matrix (transpose ei m one) one m) (matrix H m m) zero j) ≐
-          embed (cell H i j) := by
-        have hb := scalar_body_at (Γ := Γ) (matrix (transpose ei m one) one m) (matrix H m m) zero j i
-        have hei := (matrix_lookup (transpose ei m one) one m zero i zero_lt_one hi).eqTrans
-          ((embed_congr ((transpose_lookup ei m one zero i zero_lt_one hi).eqTrans
-            ((stdBasisVec_at m i i hi).eqTrans (condVal_one (isEq_of_eq (.eqRefl i)))))).eqTrans embed_one)
-        have hH := matrix_lookup H m m i j hi hj
-        exact hb.eqTrans ((qmul_congr hei hH).eqTrans
-          ((qmul_commutative _ _).eqTrans (qmul_one_right _ (embed_canonical _))))
-      have hZero : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift m) ⟶ neg (var 0 ≐ Syn.shift i) ⟶
-          inst2 scalarBody (var 0) (Syn.shift (scalarData (matrix (transpose ei m one) one m)
-            (matrix H m m) zero j)) ≐ qzero) := by
-        refine .allI (.impI (.impI ?_))
-        let k : PTm (n + 1) := var 0
-        let m₁ := Syn.shift m
-        let i₁ := Syn.shift i
-        let j₁ := Syn.shift j
-        let H₁ := Syn.shift H
-        let Δ := neg (k ≐ i₁) :: lt k m₁ :: Γ.map Fm.shift
-        have hk : Δ ⊢[PRAAx] lt k m₁ := Prf.hyp1
-        have he := (matrix_lookup (transpose (stdBasisVec m₁ i₁) m₁ one) one m₁ zero k zero_lt_one hk).eqTrans
-          ((embed_congr ((transpose_lookup (stdBasisVec m₁ i₁) m₁ one zero k zero_lt_one hk).eqTrans
-            ((stdBasisVec_at m₁ i₁ k hk).eqTrans (condVal_zero (isEq_of_ne Prf.hyp0))))).eqTrans embed_zero)
-        have hb := scalar_body_at (Γ := Δ) (matrix (transpose (stdBasisVec m₁ i₁) m₁ one) one m₁)
-          (matrix H₁ m₁ m₁) zero j₁ k
-        simpa only [Δ, ei, k, m₁, i₁, j₁, H₁, Syn.shift, subst_scalarData, subst_matrix,
-          subst_transpose, subst_stdBasisVec, subst_one', PTm.subst_zero] using
-          hb.eqTrans ((qmul_congr he (.eqRefl _)).eqTrans (qmul_zero_left _))
-      exact hm.eqTrans (qsum_single_term scalarBody m i _ (embed (cell H i j)) hi
-        (embed_canonical _) hHit hZero)
-    exact (embed_eq_iff _ _).iffMp hEmbed
-  have hSecond : Γ ⊢[PRAAx] rationalEq (bilinearForm H ei ej m)
-      (cell (matMul (transpose ei m one) H one m m) zero j) := by
-    have hEmbed : Γ ⊢[PRAAx] embed (bilinearForm H ei ej m) ≐
-        embed (cell (matMul (transpose ei m one) H one m m) zero j) := by
-      have hm : Γ ⊢[PRAAx] _ := matMul_cell_embedding (matMul (transpose ei m one) H one m m) ej one m one zero zero
-        zero_lt_one zero_lt_one
-      let M := matMul (transpose ei m one) H one m m
-      have hHit : Γ ⊢[PRAAx] inst2 scalarBody j
-          (scalarData (matrix M one m) (matrix ej m one) zero zero) ≐ embed (cell M zero j) := by
-        have hb := scalar_body_at (Γ := Γ) (matrix M one m) (matrix ej m one) zero zero j
-        have hM := matrix_lookup M one m zero j zero_lt_one hj
-        have hej := (matrix_lookup ej m one j zero hj zero_lt_one).eqTrans
-          ((embed_congr ((stdBasisVec_at m j j hj).eqTrans (condVal_one (isEq_of_eq (.eqRefl j))))).eqTrans
-            embed_one)
-        exact hb.eqTrans ((qmul_congr hM hej).eqTrans (qmul_one_right _ (embed_canonical _)))
-      have hZero : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift m) ⟶ neg (var 0 ≐ Syn.shift j) ⟶
-          inst2 scalarBody (var 0) (Syn.shift (scalarData (matrix M one m) (matrix ej m one) zero zero)) ≐ qzero) := by
-        refine .allI (.impI (.impI ?_))
-        let k : PTm (n + 1) := var 0
-        let m₁ := Syn.shift m
-        let j₁ := Syn.shift j
-        let M₁ := Syn.shift M
-        let Δ := neg (k ≐ j₁) :: lt k m₁ :: Γ.map Fm.shift
-        have hk : Δ ⊢[PRAAx] lt k m₁ := Prf.hyp1
-        have hej := (matrix_lookup (stdBasisVec m₁ j₁) m₁ one k zero hk zero_lt_one).eqTrans
-          ((embed_congr ((stdBasisVec_at m₁ j₁ k hk).eqTrans (condVal_zero (isEq_of_ne Prf.hyp0)))).eqTrans
-            embed_zero)
-        have hb := scalar_body_at (Γ := Δ) (matrix M₁ one m₁) (matrix (stdBasisVec m₁ j₁) m₁ one)
-          zero zero k
-        simpa only [Δ, M₁, M, ej, k, m₁, j₁, Syn.shift, subst_scalarData, subst_matrix,
-          subst_stdBasisVec, subst_one', PTm.subst_zero] using
-          hb.eqTrans ((qmul_congr (.eqRefl _) hej).eqTrans (qmul_zero_right _))
-      exact hm.eqTrans (qsum_single_term scalarBody m j _ (embed (cell M zero j)) hj
-        (embed_canonical _) hHit hZero)
-    exact (embed_eq_iff _ _).iffMp hEmbed
-  exact rationalEq_trans hSecond hRowCol
+  exact rationalEq_trans
+    (matMul_stdBasisVec_right (matMul (transpose (stdBasisVec m i) m one) H one m m)
+      one m zero j zero_lt_one hj)
+    (matMul_stdBasisVec_left H m m i j hi hj)
 
 private theorem bilinearForm_cholesky_dot (H L D u v m : PTm n)
     (hFac : Γ ⊢[PRAAx] matEq H (matMul (matMul (transpose L m m) D m m m) L m m m) m m) :
@@ -1158,103 +1055,49 @@ private theorem positive_weightSeqBody (H u v m : PTm n) (hPos : Γ ⊢[PRAAx] p
   exact positive_congr (weightSeqBody_at (Syn.shift u) (Syn.shift v) _ (var 0)).eqSymm
     (weight_at_positive _ _ _ hPos hk)
 
+private theorem weighted_dot_term_at (u v W k : PTm n) :
+    Γ ⊢[PRAAx] term (dotProdBody vecLeftBody weightedVecRightBody) k (pairT (pairT u v) W) ≐
+      multiply (cell u k zero) (multiply (entry W k) (cell v k zero)) := by
+  rw [RationalFiniteSum.term, inst2_dotProdBody]
+  simp only [weightedVecRightBody, inst2, RationalArithmetic.subst_multiply]
+  exact multiply_congr (vecLeftBody_at u v W k)
+    (multiply_congr (weightSeqBody_at u v W k) (vecRightBody_at u v W k))
+
 private theorem diag_dotForm_eq_weighted_sum (u v W m : PTm n) :
     Γ ⊢[PRAAx] rationalEq (dotForm u (matMul (diagMat m W) v m m one) m)
       (sum (dotProdBody vecLeftBody weightedVecRightBody) m (pairT (pairT u v) W)) := by
-  have hSum : Γ ⊢[PRAAx] _ := vecPairDot_eq_dotForm u (matMul (diagMat m W) v m m one) m
-  have hExt : Γ ⊢[PRAAx] termwiseEq vecPairDotBody (dotProdBody vecLeftBody weightedVecRightBody)
-      m (pairT u (matMul (diagMat m W) v m m one)) (pairT (pairT u v) W) := by
-    refine .allI (.impI ?_)
-    let u₁ := Syn.shift u
-    let v₁ := Syn.shift v
-    let W₁ := Syn.shift W
-    let m₁ := Syn.shift m
-    let k : PTm (n + 1) := var 0
-    let Δ := lt k m₁ :: Γ.map Fm.shift
-    have hk : Δ ⊢[PRAAx] lt k m₁ := Prf.hyp0
-    have hL : Δ ⊢[PRAAx]
-        term vecPairDotBody k (Syn.shift (pairT u (matMul (diagMat m W) v m m one))) ≐
-          multiply (cell u₁ k zero) (cell (matMul (diagMat m₁ W₁) v₁ m₁ m₁ one) k zero) := by
-      have hs : Syn.shift (pairT u (matMul (diagMat m W) v m m one)) =
-          pairT u₁ (matMul (diagMat m₁ W₁) v₁ m₁ m₁ one) := by
-        simp only [u₁, v₁, W₁, m₁, Syn.shift, subst_pairT, subst_matMul, subst_diagMat, subst_one']
-      rw [hs]
-      simp only [RationalFiniteSum.term, vecPairDotBody, inst2, RationalArithmetic.subst_multiply,
-        subst_cell, subst_fstT, subst_sndT, ConciseIPRA.PTm.subst_zero, Syn.subst_var,
-        Matrix.cons_val_zero, Matrix.cons_val_one]
-      exact multiply_congr (cell_congr (fst_pair _ _) (.eqRefl k) (.eqRefl zero))
-        (cell_congr (snd_pair _ _) (.eqRefl k) (.eqRefl zero))
-    have hDiag := matMul_diag_left (Γ := Δ) W₁ v₁ m₁ one k zero hk zero_lt_one
-    have hR : Δ ⊢[PRAAx]
-        term (dotProdBody vecLeftBody weightedVecRightBody) k (Syn.shift (pairT (pairT u v) W)) ≐
-          multiply (cell u₁ k zero) (multiply (entry W₁ k) (cell v₁ k zero)) := by
-      have hs : Syn.shift (pairT (pairT u v) W) = pairT (pairT u₁ v₁) W₁ := by
-        simp only [u₁, v₁, W₁, Syn.shift, subst_pairT]
-      rw [hs, RationalFiniteSum.term, inst2_dotProdBody]
-      simp only [weightedVecRightBody, inst2, RationalArithmetic.subst_multiply]
-      exact multiply_congr (vecLeftBody_at u₁ v₁ W₁ k)
-        (multiply_congr (weightSeqBody_at u₁ v₁ W₁ k) (vecRightBody_at u₁ v₁ W₁ k))
-    exact rationalEq_trans (rationalEq_of_eq hL)
-      (rationalEq_trans (rationalEq_multiply_congr (rationalEq_refl _) hDiag)
-        (rationalEq_of_eq hR.eqSymm))
-  exact rationalEq_trans (rationalEq_symm hSum) (rationalEq_of_eq (sum_ext _ _ _ _ _ hExt))
+  refine rationalEq_of_eq (dotForm_eq_sum _ _ _ _ _ ?_)
+  ipra_enter [hk] using [subst_pairT, subst_matMul, subst_diagMat, subst_one']
+  ipra_scope k _ _ shifting [u,v,W,m]
+  exact (weighted_dot_term_at u' v' W' k).eqTrans
+    (multiply_rationalEq_congr (rationalEq_refl _)
+      (rationalEq_symm (matMul_diag_left W' v' m' one k zero hk zero_lt_one)))
+
+private theorem weighted_product_eq_weighted_sq (a w : PTm n) :
+    Γ ⊢[PRAAx] multiply a (multiply w a) ≐ multiply w (multiply a a) :=
+  (multiply_associative _ _ _).eqSymm.eqTrans
+    ((multiply_congr (multiply_commutative _ _) (.eqRefl _)).eqTrans (multiply_associative _ _ _))
 
 private theorem diag_quadForm_eq_weightedSq (u v W m : PTm n) :
     Γ ⊢[PRAAx] rationalEq (dotForm u (matMul (diagMat m W) u m m one) m)
       (sum (weightedSqBody weightSeqBody vecLeftBody) m (pairT (pairT u v) W)) := by
-  have h1 : Γ ⊢[PRAAx] _ := diag_dotForm_eq_weighted_sum u u W m
-  have hExt : Γ ⊢[PRAAx] termwiseEq (dotProdBody vecLeftBody weightedVecRightBody)
-      (weightedSqBody weightSeqBody vecLeftBody) m (pairT (pairT u u) W) (pairT (pairT u v) W) := by
-    refine .allI (.impI ?_)
-    let u₁ := Syn.shift u
-    let v₁ := Syn.shift v
-    let W₁ := Syn.shift W
-    let k : PTm (n + 1) := var 0
-    let Δ := lt k (Syn.shift m) :: Γ.map Fm.shift
-    have hs1 : Syn.shift (pairT (pairT u u) W) = pairT (pairT u₁ u₁) W₁ := by
-      simp only [u₁, W₁, Syn.shift, subst_pairT]
-    have hs2 : Syn.shift (pairT (pairT u v) W) = pairT (pairT u₁ v₁) W₁ := by
-      simp only [u₁, v₁, W₁, Syn.shift, subst_pairT]
-    have hL : Δ ⊢[PRAAx]
-        term (dotProdBody vecLeftBody weightedVecRightBody) k (pairT (pairT u₁ u₁) W₁) ≐
-          multiply (cell u₁ k zero) (multiply (entry W₁ k) (cell u₁ k zero)) := by
-      rw [RationalFiniteSum.term, inst2_dotProdBody]
-      simp only [weightedVecRightBody, inst2, RationalArithmetic.subst_multiply]
-      exact multiply_congr (vecLeftBody_at u₁ u₁ W₁ k)
-        (multiply_congr (weightSeqBody_at u₁ u₁ W₁ k) (vecRightBody_at u₁ u₁ W₁ k))
-    have hR : Δ ⊢[PRAAx]
-        term (weightedSqBody weightSeqBody vecLeftBody) k (pairT (pairT u₁ v₁) W₁) ≐
-          multiply (entry W₁ k) (multiply (cell u₁ k zero) (cell u₁ k zero)) := by
-      simp only [RationalFiniteSum.term, inst2_weightedSqBody]
-      exact multiply_congr (weightSeqBody_at u₁ v₁ W₁ k)
-        (multiply_congr (vecLeftBody_at u₁ v₁ W₁ k) (vecLeftBody_at u₁ v₁ W₁ k))
-    have hComm : Δ ⊢[PRAAx]
-        multiply (cell u₁ k zero) (multiply (entry W₁ k) (cell u₁ k zero)) ≐
-          multiply (entry W₁ k) (multiply (cell u₁ k zero) (cell u₁ k zero)) :=
-      (multiply_associative _ _ _).eqSymm.eqTrans
-        ((multiply_congr (multiply_commutative _ _) (.eqRefl _)).eqTrans (multiply_associative _ _ _))
-    rw [hs1, hs2]
-    exact rationalEq_of_eq ((hL.eqTrans hComm).eqTrans hR.eqSymm)
-  exact rationalEq_trans h1 (rationalEq_of_eq (sum_ext _ _ _ _ _ hExt))
+  refine rationalEq_trans (diag_dotForm_eq_weighted_sum u u W m)
+    (rationalEq_of_eq (sum_ext _ _ _ _ _ ?_))
+  unfold termwiseEq
+  ipra_enter [hk] using [subst_pairT]
+  ipra_scope k _ _ shifting [u,v,W]
+  refine rationalEq_of_eq ((weighted_dot_term_at u' u' W' k).eqTrans
+    ((weighted_product_eq_weighted_sq _ _).eqTrans (Prf.eqSymm ?_)))
+  rw [RationalFiniteSum.term, inst2_weightedSqBody]
+  exact multiply_congr (weightSeqBody_at u' v' W' k)
+    (multiply_congr (vecLeftBody_at u' v' W' k) (vecLeftBody_at u' v' W' k))
 
 private theorem weighted_div_sq_cancel {a w : PTm n} (hwNZ : Γ ⊢[PRAAx] nonzero w) :
     Γ ⊢[PRAAx] rationalEq (multiply a (multiply w a))
       (divide (multiply (multiply w a) (multiply w a)) w) := by
   have c1 : Γ ⊢[PRAAx] multiply (multiply w a) (multiply w a) ≐
-      multiply (multiply a (multiply w a)) w := by
-    have rep1 : Γ ⊢[PRAAx] _ := represents_multiply (multiply w a) (multiply w a) _ _ _ _
-      (represents_multiply w a _ _ _ _ (represents_self w) (represents_self a))
-      (represents_multiply w a _ _ _ _ (represents_self w) (represents_self a))
-    have rep2 : Γ ⊢[PRAAx] _ := represents_multiply (multiply a (multiply w a)) w _ _ _ _
-      (represents_multiply a (multiply w a) _ _ _ _
-        (represents_self a) (represents_multiply w a _ _ _ _ (represents_self w) (represents_self a)))
-      (represents_self w)
-    refine canonical_equal _ _ _ _ _ _ (multiply_guard _ _) (multiply_guard _ _) rep1 rep2
-      (by ipra_pos with [denominator_positive w, denominator_positive a])
-      (by ipra_pos with [denominator_positive w, denominator_positive a]) ?_
-    apply ZT.derive
-    simp only [ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_mul, map_mul]
-    ring
+      multiply (multiply a (multiply w a)) w :=
+    (multiply_associative w a (multiply w a)).eqTrans (multiply_commutative _ _)
   have c2 : Γ ⊢[PRAAx] divide (multiply (multiply w a) (multiply w a)) w ≐
       recode (multiply a (multiply w a)) :=
     (RationalDivision.divide_congr c1 (.eqRefl w)).eqTrans
@@ -1267,49 +1110,21 @@ private theorem diag_quadForm_eq_weightedDivSq (u v W m : PTm n)
       positive (inst2 weightSeqBody (var 0) (Syn.shift (pairT (pairT u v) W))))) :
     Γ ⊢[PRAAx] rationalEq (dotForm v (matMul (diagMat m W) v m m one) m)
       (sum (weightedDivSqBody weightSeqBody weightedVecRightBody) m (pairT (pairT u v) W)) := by
-  have h1 : Γ ⊢[PRAAx] _ := diag_dotForm_eq_weighted_sum v v W m
-  have hExt : Γ ⊢[PRAAx] termwiseEq (dotProdBody vecLeftBody weightedVecRightBody)
-      (weightedDivSqBody weightSeqBody weightedVecRightBody) m
-      (pairT (pairT v v) W) (pairT (pairT u v) W) := by
-    refine .allI (.impI ?_)
-    let u₁ := Syn.shift u
-    let v₁ := Syn.shift v
-    let W₁ := Syn.shift W
-    let m₁ := Syn.shift m
-    let k : PTm (n + 1) := var 0
-    let Δ := lt k m₁ :: Γ.map Fm.shift
-    have hs1 : Syn.shift (pairT (pairT v v) W) = pairT (pairT v₁ v₁) W₁ := by
-      simp only [v₁, W₁, Syn.shift, subst_pairT]
-    have hs2 : Syn.shift (pairT (pairT u v) W) = pairT (pairT u₁ v₁) W₁ := by
-      simp only [u₁, v₁, W₁, Syn.shift, subst_pairT]
-    have hw_s : Γ.map Fm.shift ⊢[PRAAx] lt k m₁ ⟶
-        positive (inst2 weightSeqBody k (pairT (pairT u₁ v₁) W₁)) := by
-      simpa only [k, m₁, u₁, v₁, W₁, Syn.shift, Fm.subst_imp, subst_lt, subst_positive,
-        subst_inst2, subst_pairT, Syn.subst_var, Syn.up_zero, subst_up_shift'] using hw.allOpen
-    have hwkP := hw_s.wk.impE (Prf.hyp0 : Δ ⊢[PRAAx] lt k m₁)
-    have hwkE : Δ ⊢[PRAAx] positive (entry W₁ k) :=
-      positive_congr (weightSeqBody_at u₁ v₁ W₁ k) hwkP
-    have hwkNZ := positive_nonzero hwkE
-    have hL : Δ ⊢[PRAAx]
-        term (dotProdBody vecLeftBody weightedVecRightBody) k (pairT (pairT v₁ v₁) W₁) ≐
-          multiply (cell v₁ k zero) (multiply (entry W₁ k) (cell v₁ k zero)) := by
-      rw [RationalFiniteSum.term, inst2_dotProdBody]
-      simp only [weightedVecRightBody, inst2, RationalArithmetic.subst_multiply]
-      exact multiply_congr (vecLeftBody_at v₁ v₁ W₁ k)
-        (multiply_congr (weightSeqBody_at v₁ v₁ W₁ k) (vecRightBody_at v₁ v₁ W₁ k))
-    have hR : Δ ⊢[PRAAx]
-        term (weightedDivSqBody weightSeqBody weightedVecRightBody) k (pairT (pairT u₁ v₁) W₁) ≐
-          divide (multiply (multiply (entry W₁ k) (cell v₁ k zero))
-            (multiply (entry W₁ k) (cell v₁ k zero))) (entry W₁ k) := by
-      rw [RationalFiniteSum.term, inst2_weightedDivSqBody]
-      simp only [weightedVecRightBody, inst2, RationalArithmetic.subst_multiply]
-      have wEq := weightSeqBody_at (Γ := Δ) u₁ v₁ W₁ k
-      have vEq := vecRightBody_at (Γ := Δ) u₁ v₁ W₁ k
-      exact RationalDivision.divide_congr (multiply_congr (multiply_congr wEq vEq) (multiply_congr wEq vEq)) wEq
-    rw [hs1, hs2]
-    exact rationalEq_trans (rationalEq_of_eq hL)
-      (rationalEq_trans (weighted_div_sq_cancel hwkNZ) (rationalEq_of_eq hR.eqSymm))
-  exact rationalEq_trans h1 (rationalEq_of_eq (sum_ext _ _ _ _ _ hExt))
+  refine rationalEq_trans (diag_dotForm_eq_weighted_sum v v W m)
+    (rationalEq_of_eq (sum_ext _ _ _ _ _ ?_))
+  unfold termwiseEq
+  ipra_enter [hk] using [subst_pairT]
+  ipra_scope k _ Δ shifting [u,v,W]
+  have hwkP : Δ ⊢[PRAAx] positive (inst2 weightSeqBody k (pairT (pairT u' v') W')) := by
+    simpa only [k, u', v', W', Syn.shift, subst_pairT] using hw.allOpen.wk.impE hk
+  have hwkNZ := positive_nonzero (positive_congr (weightSeqBody_at u' v' W' k) hwkP)
+  refine rationalEq_trans (rationalEq_of_eq (weighted_dot_term_at v' v' W' k)) ?_
+  refine rationalEq_trans (weighted_div_sq_cancel hwkNZ) (rationalEq_of_eq (Prf.eqSymm ?_))
+  rw [RationalFiniteSum.term, inst2_weightedDivSqBody]
+  simp only [weightedVecRightBody, inst2, RationalArithmetic.subst_multiply]
+  have wEq := weightSeqBody_at (Γ := Δ) u' v' W' k
+  have wvEq := multiply_congr wEq (vecRightBody_at u' v' W' k)
+  exact RationalDivision.divide_congr (multiply_congr wvEq wvEq) wEq
 
 private theorem bilinearForm_eq_diag_dot (H u v m : PTm n)
     (hSym : Γ ⊢[PRAAx] symmetric H m) (hPos : Γ ⊢[PRAAx] positivePivots H m) :
@@ -1394,78 +1209,33 @@ private theorem inv_bilinearForm_eq_diag_dot (H v m : PTm n)
     exact matEq_trans a1 (matEq_trans a2 (matEq_trans a3 (matEq_trans a4 a5)))
   exact rationalEq_trans h1 (matEq_at h2 zero_lt_one zero_lt_one)
 
-private theorem inv_diag_dotForm_eq_weightedDivSq (H u v' W m : PTm n)
-    (_hPos : Γ ⊢[PRAAx] positivePivots H m)
-    (hw : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift m) ⟶
-      positive (inst2 weightSeqBody (var 0) (Syn.shift (pairT (pairT u v') W)))))
-    (hWeq : W = weightList pivotWeight m (pairT H m)) :
-    Γ ⊢[PRAAx] rationalEq (dotForm v' (matMul (diagInvMat (metric pivotWeight m (pairT H m)) m) v' m m one) m)
-      (sum (weightedDivSqBody weightSeqBody vecRightBody) m (pairT (pairT u v') W)) := by
-  subst hWeq
-  let D := metric pivotWeight m (pairT H m)
-  let W := weightList pivotWeight m (pairT H m)
-  have h1 : Γ ⊢[PRAAx] _ := diag_dotForm_eq_weighted_sum v' v' (diagInvVec D m) m
-  have hExt : Γ ⊢[PRAAx] termwiseEq (dotProdBody vecLeftBody weightedVecRightBody)
-      (weightedDivSqBody weightSeqBody vecRightBody) m (pairT (pairT v' v') (diagInvVec D m)) (pairT (pairT u v') W) := by
-    refine .allI (.impI ?_)
-    let H₁ := Syn.shift H
-    let u₁ := Syn.shift u
-    let v'₁ := Syn.shift v'
-    let m₁ := Syn.shift m
-    let D₁ := metric pivotWeight m₁ (pairT H₁ m₁)
-    let W₁ := weightList pivotWeight m₁ (pairT H₁ m₁)
-    let k : PTm (n + 1) := var 0
-    let Δ := lt k m₁ :: Γ.map Fm.shift
-    have hk : Δ ⊢[PRAAx] lt k m₁ := Prf.hyp0
-    have hs1 : Syn.shift (pairT (pairT v' v') (diagInvVec D m)) =
-        pairT (pairT v'₁ v'₁) (diagInvVec D₁ m₁) := by
-      simp only [v'₁, D₁, D, H₁, m₁, Syn.shift, subst_pairT, RationalLocalInversion.subst_diagInvVec,
-        subst_metric]
-    have hs2 : Syn.shift (pairT (pairT u v') W) = pairT (pairT u₁ v'₁) W₁ := by
-      simp only [u₁, v'₁, W₁, W, H₁, m₁, Syn.shift, subst_pairT, subst_weightList]
-    have hw_s : Γ.map Fm.shift ⊢[PRAAx] lt k m₁ ⟶
-        positive (inst2 weightSeqBody k (pairT (pairT u₁ v'₁) W₁)) := by
-      simpa only [k, m₁, u₁, v'₁, W₁, W, H₁, Syn.shift, Fm.subst_imp, subst_lt, subst_positive,
-        subst_inst2, subst_pairT, subst_weightList, Syn.subst_var, Syn.up_zero,
-        subst_up_shift'] using hw.allOpen
-    have hwkP := hw_s.wk.impE hk
-    have hwkE : Δ ⊢[PRAAx] positive (entry W₁ k) :=
-      positive_congr (weightSeqBody_at u₁ v'₁ W₁ k) hwkP
-    have hwkNZ := positive_nonzero hwkE
-    have hDkk : Δ ⊢[PRAAx] rationalEq (cell D₁ k k) (entry W₁ k) :=
-      rationalEq_trans (matEq_at (metric_eq_diagMat pivotWeight m₁ (pairT H₁ m₁)) hk hk)
-        (rationalEq_of_eq (diagMat_diag m₁ W₁ k k hk hk (.eqRefl k)))
-    have hDnz : Δ ⊢[PRAAx] nonzero (cell D₁ k k) := nonzero_of_rationalEq hwkNZ hDkk
-    have hInvEntry : Δ ⊢[PRAAx] rationalEq (entry (diagInvVec D₁ m₁) k) (reciprocal (entry W₁ k)) :=
-      rationalEq_trans (rationalEq_of_eq (diagInvVec_at D₁ m₁ k hk))
-        (rationalEq_of_eq (RationalDivision.reciprocal_rationalEq_congr hDnz hDkk))
-    have hL : Δ ⊢[PRAAx]
-        term (dotProdBody vecLeftBody weightedVecRightBody) k (pairT (pairT v'₁ v'₁) (diagInvVec D₁ m₁)) ≐
-          multiply (cell v'₁ k zero) (multiply (entry (diagInvVec D₁ m₁) k) (cell v'₁ k zero)) := by
-      rw [RationalFiniteSum.term, inst2_dotProdBody]
-      simp only [weightedVecRightBody, inst2, RationalArithmetic.subst_multiply]
-      exact multiply_congr (vecLeftBody_at v'₁ v'₁ (diagInvVec D₁ m₁) k)
-        (multiply_congr (weightSeqBody_at v'₁ v'₁ (diagInvVec D₁ m₁) k)
-          (vecRightBody_at v'₁ v'₁ (diagInvVec D₁ m₁) k))
-    have hR : Δ ⊢[PRAAx]
-        term (weightedDivSqBody weightSeqBody vecRightBody) k (pairT (pairT u₁ v'₁) W₁) ≐
-          divide (multiply (cell v'₁ k zero) (cell v'₁ k zero)) (entry W₁ k) := by
-      simp only [RationalFiniteSum.term, inst2_weightedDivSqBody]
-      have vEq := vecRightBody_at (Γ := Δ) u₁ v'₁ W₁ k
-      exact RationalDivision.divide_congr (multiply_congr vEq vEq) (weightSeqBody_at u₁ v'₁ W₁ k)
-    have hAssoc : Δ ⊢[PRAAx]
-        multiply (cell v'₁ k zero) (multiply (reciprocal (entry W₁ k)) (cell v'₁ k zero)) ≐
-          divide (multiply (cell v'₁ k zero) (cell v'₁ k zero)) (entry W₁ k) :=
-      (multiply_associative _ _ _).eqSymm.eqTrans
-        ((multiply_congr (multiply_commutative (cell v'₁ k zero) (reciprocal (entry W₁ k)))
-          (.eqRefl _)).eqTrans (multiply_associative (reciprocal (entry W₁ k)) _ _ |>.eqTrans
-            (multiply_commutative _ _)))
-    rw [hs1, hs2]
-    exact rationalEq_trans (rationalEq_of_eq hL)
-      (rationalEq_trans (rationalEq_multiply_congr (rationalEq_refl _)
-        (rationalEq_multiply_congr hInvEntry (rationalEq_refl _)))
-        (rationalEq_of_eq (hAssoc.eqTrans hR.eqSymm)))
-  exact rationalEq_trans h1 (rationalEq_of_eq (sum_ext _ _ _ _ _ hExt))
+private theorem inv_diag_dotForm_eq_weightedDivSq (H u v m : PTm n)
+    (hPos : Γ ⊢[PRAAx] positivePivots H m) :
+    let D := metric pivotWeight m (pairT H m)
+    let W := weightList pivotWeight m (pairT H m)
+    Γ ⊢[PRAAx] rationalEq (dotForm v (matMul (diagInvMat D m) v m m one) m)
+      (sum (weightedDivSqBody weightSeqBody vecRightBody) m (pairT (pairT u v) W)) := by
+  intro D W
+  refine rationalEq_trans (diag_dotForm_eq_weighted_sum v v (diagInvVec D m) m)
+    (rationalEq_of_eq (sum_ext _ _ _ _ _ ?_))
+  unfold termwiseEq
+  ipra_enter [hk] with [hPos] using [D, W, subst_pairT, RationalLocalInversion.subst_diagInvVec,
+    subst_metric, subst_weightList, RationalSymmetricFactorization.subst_positivePivots]
+  ipra_scope k _ Δ shifting [H,u,v,m]
+  let D' := metric pivotWeight m' (pairT H' m')
+  let W' := weightList pivotWeight m' (pairT H' m')
+  have hDkk : Δ ⊢[PRAAx] rationalEq (cell D' k k) (entry W' k) :=
+    rationalEq_trans (matEq_at (metric_eq_diagMat pivotWeight m' (pairT H' m')) hk hk)
+      (rationalEq_of_eq (diagMat_diag m' W' k k hk hk (.eqRefl k)))
+  have hDnz := nonzero_of_rationalEq (positive_nonzero (weight_at_positive H' m' k hPos hk)) hDkk
+  have hInvEntry := (diagInvVec_at D' m' k hk).eqTrans
+    (RationalDivision.reciprocal_rationalEq_congr hDnz hDkk)
+  refine rationalEq_of_eq ((weighted_dot_term_at v' v' (diagInvVec D' m') k).eqTrans ?_)
+  refine (multiply_congr (.eqRefl _) (multiply_congr hInvEntry (.eqRefl _))).eqTrans ?_
+  refine (weighted_product_eq_weighted_sq _ _).eqTrans ((multiply_commutative _ _).eqTrans (Prf.eqSymm ?_))
+  rw [RationalFiniteSum.term, inst2_weightedDivSqBody]
+  have vEq := vecRightBody_at (Γ := Δ) u' v' W' k
+  exact RationalDivision.divide_congr (multiply_congr vEq vEq) (weightSeqBody_at u' v' W' k)
 
 /-- **Dual Metric Cauchy–Schwarz inequality**:
 for `symmetric H m`, `positivePivots H m`, and any `m × 1` vectors `u, v`,
@@ -1487,33 +1257,10 @@ theorem dual_metric_cauchy_schwarz (H u v m : PTm n)
   have hCS := rational_weighted_cauchy_schwarz vecLeftBody vecRightBody weightSeqBody m Q hwQ
   have eUV' : Γ ⊢[PRAAx]
       rationalEq (sum (dotProdBody vecLeftBody vecRightBody) m Q) (dotForm u' v'' m) := by
-    have hS : Γ ⊢[PRAAx] _ := vecPairDot_eq_dotForm u' v'' m
-    have hExt : Γ ⊢[PRAAx] termwiseEq (dotProdBody vecLeftBody vecRightBody) vecPairDotBody m
-        Q (pairT u' v'') := by
-      refine .allI (.impI ?_)
-      let u'₁ := Syn.shift u'
-      let v''₁ := Syn.shift v''
-      let W₁ := Syn.shift W
-      let k : PTm (n + 1) := var 0
-      let Δ := lt k (Syn.shift m) :: Γ.map Fm.shift
-      have hsQ : Syn.shift Q = pairT (pairT u'₁ v''₁) W₁ := by
-        simp only [Q, u'₁, v''₁, W₁, Syn.shift, subst_pairT]
-      have hsP : Syn.shift (pairT u' v'') = pairT u'₁ v''₁ := by
-        simp only [u'₁, v''₁, Syn.shift, subst_pairT]
-      have hL : Δ ⊢[PRAAx] term (dotProdBody vecLeftBody vecRightBody) k (pairT (pairT u'₁ v''₁) W₁) ≐
-          multiply (cell u'₁ k zero) (cell v''₁ k zero) := by
-        simp only [RationalFiniteSum.term, inst2_dotProdBody]
-        exact multiply_congr (vecLeftBody_at u'₁ v''₁ W₁ k) (vecRightBody_at u'₁ v''₁ W₁ k)
-      have hR : Δ ⊢[PRAAx] term vecPairDotBody k (pairT u'₁ v''₁) ≐
-          multiply (cell u'₁ k zero) (cell v''₁ k zero) := by
-        simp only [RationalFiniteSum.term, vecPairDotBody, inst2, RationalArithmetic.subst_multiply,
-          subst_cell, subst_fstT, subst_sndT, ConciseIPRA.PTm.subst_zero, Syn.subst_var,
-          Matrix.cons_val_zero, Matrix.cons_val_one]
-        exact multiply_congr (cell_congr (fst_pair _ _) (.eqRefl k) (.eqRefl zero))
-          (cell_congr (snd_pair _ _) (.eqRefl k) (.eqRefl zero))
-      rw [hsQ, hsP]
-      exact rationalEq_of_eq (hL.eqTrans hR.eqSymm)
-    exact rationalEq_trans (rationalEq_of_eq (sum_ext _ _ _ _ _ hExt)) hS
+    refine rationalEq_of_eq (Prf.eqSymm (dotForm_eq_sum _ _ _ _ _ ?_))
+    ipra_enter [hk] using [Q, subst_pairT]
+    rw [RationalFiniteSum.term, inst2_dotProdBody]
+    exact multiply_congr (vecLeftBody_at _ _ _ _) (vecRightBody_at _ _ _ _)
   have eUV := rationalEq_trans eUV' (dual_dot_invariant L u v m hLnz)
   have eUU : Γ ⊢[PRAAx]
       rationalEq (sum (weightedSqBody weightSeqBody vecLeftBody) m Q) (quadForm H u m) :=
@@ -1521,7 +1268,7 @@ theorem dual_metric_cauchy_schwarz (H u v m : PTm n)
       (rationalEq_symm (bilinearForm_eq_diag_dot H u u m hSym hPos))
   have eVV : Γ ⊢[PRAAx]
       rationalEq (sum (weightedDivSqBody weightSeqBody vecRightBody) m Q) (quadForm (ratInv H m) v m) :=
-    rationalEq_trans (rationalEq_symm (inv_diag_dotForm_eq_weightedDivSq H u' v'' W m hPos hwQ rfl))
+    rationalEq_trans (rationalEq_symm (inv_diag_dotForm_eq_weightedDivSq H u' v'' m hPos))
       (rationalEq_symm (inv_bilinearForm_eq_diag_dot H v m hSym hPos))
   exact .andI
     (rationalLE_of_rationalEq_right eVV hCS.andE₂.andE₁)
@@ -1604,6 +1351,8 @@ theorem pd_diag_positive (H m i : PTm n)
 #print axioms ratInv_matMul
 #print axioms pd_factor_matEq
 #print axioms pd_inv_factor_matEq
+#print axioms matMul_stdBasisVec_right
+#print axioms matMul_stdBasisVec_left
 #print axioms cauchy_schwarz_step
 #print axioms rational_weighted_cauchy_schwarz
 #print axioms metric_cauchy_schwarz
