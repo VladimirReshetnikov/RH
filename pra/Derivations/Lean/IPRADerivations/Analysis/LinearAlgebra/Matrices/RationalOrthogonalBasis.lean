@@ -1,4 +1,5 @@
 import IPRADerivations.Core.OffsetOrder
+import IPRADerivations.Core.ProdLemmas
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMetricTraceInequalities
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalBlockSchur
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGramLogBound
@@ -93,16 +94,17 @@ open RationalDivision (divide subtract reciprocal positive subst_divide subst_su
   multiply_reciprocal_right multiply_reciprocal_left
   positive_nonzero reciprocal_nonzero rationalEq_zero_of_zabs_eq_zero)
 open RationalGaussianEmbedding (scalarZero scalarOne subst_scalarZero subst_scalarOne
-  embed embed_congr embed_eq_iff embed_canonical embed_zero embed_add embed_multiply)
+  embed embed_congr embed_eq_iff embed_canonical embed_add embed_multiply)
 open RationalGaussianRealPart (embedBody embed_sum)
 open RationalMatrixAlgebra (isEq isLt condVal subst_isEq subst_isLt subst_condVal
   isEq_of_eq isEq_of_ne eq_of_isEq_one isLt_of_lt isLt_of_le isLt_congr condVal_one condVal_zero condVal_congr
   cell_congr identityMat subst_identityMat identityMat_at identityMat_diag identityMat_off
   diagMat subst_diagMat diagMat_diag diagMat_off matMul_diag_left matMul_diag_right
   matEq subst_matEq matEq_intro matEq_at matEq_refl matEq_symm matEq_trans matEq_of_eq matEq_congr
-  matMul subst_matMul matMul_cell_embedding matMul_congr matEq_matMul matMul_congr_left matMul_congr_right
+  matMul subst_matMul matMul_cell_embedding matMul_cell_zero matMul_cell_single
+  matMul_congr matEq_matMul matMul_congr_left matMul_congr_right
   matMul_assoc matMul_id_left matMul_id_right matEq_matMul_product
-  determinant_congr determinant_congr_matEq determinant_matMul determinant_identityMat qsum_single_term)
+  determinant_congr determinant_congr_matEq determinant_matMul determinant_identityMat)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
 open RationalSymmetricFactorization (symmetric subst_symmetric symmetric_at residual subst_residual
   residual_congr residual_zero residual_succ residual_symmetric residual_zero_row residual_zero_col
@@ -218,22 +220,11 @@ theorem divide_rationalEq_congr {a a' b b' : PTm n}
 
 theorem matMul_zero_inner (A B M N : PTm n) :
     Γ ⊢[PRAAx] matEq (matMul A B M zero N) (zeroMat M N) M N := by
-  refine matEq_intro _ _ M N ?_
-  let A₂ := Syn.shift (Syn.shift A)
-  let B₂ := Syn.shift (Syn.shift B)
-  let M₂ := Syn.shift (Syn.shift M)
-  let N₂ := Syn.shift (Syn.shift N)
-  let Δ := lt (var 0) N₂ :: lt (var 1) M₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have h1 := matMul_cell_embedding (Γ := Δ) A₂ B₂ M₂ zero N₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0
-  have h2 := GaussianRationalFiniteSum.sum_zero (Γ := Δ) scalarBody
-    (scalarData (RationalRowSpanGaussianEmbedding.matrix A₂ M₂ zero)
-      (RationalRowSpanGaussianEmbedding.matrix B₂ zero N₂) (var 1) (var 0))
-  have hZ := (embed_eq_iff (cell (matMul A₂ B₂ M₂ zero N₂) (var 1) (var 0)) scalarZero).iffMp
-    ((h1.eqTrans h2).eqTrans embed_zero.eqSymm)
-  have hz0 := zeroMat_at (Γ := Δ) M₂ N₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0
-  have hfin := rationalEq_trans hZ (rationalEq_of_eq hz0.eqSymm)
-  simpa only [Δ, A₂, B₂, M₂, N₂, Syn.shift, subst_matMul, subst_zeroMat, subst_cell, subst_rationalEq,
-    PTm.subst_zero] using hfin
+  unfold matEq RationalMatrixAlgebra.matEqRow
+  ipra_enter [hi, hj] using [subst_matMul, subst_zeroMat, subst_cell, subst_rationalEq]
+  refine rationalEq_of_eq ((matMul_cell_zero hi hj ?_).eqTrans (zeroMat_at _ _ _ _ hi hj).eqSymm)
+  ipra_enter [hk]
+  exact lt_zero_absurd _ hk
 
 theorem matEq_zero_cols (A B M : PTm n) : Γ ⊢[PRAAx] matEq A B M zero := by
   unfold matEq RationalMatrixAlgebra.matEqRow
@@ -2063,46 +2054,12 @@ private theorem formula_positivePivotsB {k : ℕ} (M m : PTm k) :
 private theorem zero_row_subIdentity_mul (r k c : PTm n) (hk : Γ ⊢[PRAAx] lt k r) :
     Γ ⊢[PRAAx] rationalEq
       (cell (matMul (subMat (identityMat r) zero zero r k) c r k one) k zero) scalarZero := by
-  let ISub := subMat (identityMat r) zero zero r k
-  have hEmb := matMul_cell_embedding (Γ := Γ) ISub c r k one k zero hk zero_lt_one
-  have hTerms : Γ ⊢[PRAAx] GaussianRationalMatrixFiniteSums.zeroTerms
-      GaussianRationalMatrixFiniteSums.scalarBody k
-      (GaussianRationalMatrixFiniteSums.scalarData
-        (RationalRowSpanGaussianEmbedding.matrix ISub r k)
-        (RationalRowSpanGaussianEmbedding.matrix c k one) k zero) := by
-    ipra_enter [hj]
-    let j : PTm (n + 1) := var 0
-    let k' := Syn.shift k
-    let r' := Syn.shift r
-    let Δ := lt j k' :: Γ.map Fm.shift
-    have hjlt : Δ ⊢[PRAAx] lt j k' := Prf.hyp0
-    have hklt : Δ ⊢[PRAAx] lt k' r' := by
-      simpa only [Δ, k', r', Fm.shift, subst_lt, Syn.shift] using hk.shift.wk
-    have hjr : Δ ⊢[PRAAx] lt j r' := le_trans hjlt (le_of_lt hklt)
-    have hne : Δ ⊢[PRAAx] neg (k' ≐ j) := by
-      refine .impI ?_
-      have hlt := lt_congr (Prf.hyp0 : ((k' ≐ j) :: Δ) ⊢[PRAAx] k' ≐ j).eqSymm (.eqRefl k') hjlt.wk
-      exact lt_irrefl k' _ hlt
-    have hI0 := (subMat_zero_at (identityMat r') r' k' k' j hklt hjlt).eqTrans
-      (identityMat_off r' k' j hklt hjr hne)
-    have hMat0 : Δ ⊢[PRAAx]
-        cell (Syn.shift (RationalRowSpanGaussianEmbedding.matrix ISub r k)) k' j ≐
-          GaussianRationalHorner.qzero := by
-      simpa only [Δ, ISub, r', k', j, Syn.shift, RationalRowSpanGaussianEmbedding.subst_matrix,
-        subst_subMat, subst_identityMat, PTm.subst_zero] using
-        (RationalRowSpanGaussianEmbedding.matrix_lookup (subMat (identityMat r') zero zero r' k')
-          r' k' k' j hklt hjlt).eqTrans ((embed_congr hI0).eqTrans embed_zero)
-    have hBod := scalar_body_at (Γ := Δ)
-      (Syn.shift (RationalRowSpanGaussianEmbedding.matrix ISub r k))
-      (Syn.shift (RationalRowSpanGaussianEmbedding.matrix c k one)) k' (Syn.shift (zero : PTm n)) j
-    have hZ := hBod.eqTrans
-      ((GaussianRationalSyntheticDivision.qmul_congr hMat0 (.eqRefl _)).eqTrans
-        (GaussianRationalSyntheticDivision.qmul_zero_left _))
-    simpa only [Δ, ISub, k', r', j, Syn.shift, subst_scalarData,
-      RationalRowSpanGaussianEmbedding.subst_matrix, PTm.subst_zero, PTm.subst_succ] using hZ
-  have hSum0 := GaussianRationalMatrixFiniteSums.sum_zero_of_terms
-    GaussianRationalMatrixFiniteSums.scalarBody k _ hTerms
-  exact (embed_eq_iff _ _).iffMp (hEmb.eqTrans (hSum0.eqTrans embed_zero.eqSymm))
+  refine rationalEq_of_eq (matMul_cell_zero hk zero_lt_one ?_)
+  ipra_enter [hj] with [hk] using [subst_subMat, subst_identityMat]
+  ipra_scope j _ _ shifting [r, k]
+  have hzero := (subMat_zero_at (identityMat r') r' k' k' j hk hj).eqTrans
+    (identityMat_off r' k' j hk (Order.lt_trans hj hk) (Order.ne_symm (Common.ne_of_lt hj)))
+  exact (multiply_congr hzero (.eqRefl _)).eqTrans (multiply_zero_left _)
 
 theorem positivePivots_metricGram_of_leftInv (G L V m r : PTm n)
     (hGsym : Γ ⊢[PRAAx] symmetric G m) (hGpos : Γ ⊢[PRAAx] positivePivots G m)
@@ -2929,42 +2886,19 @@ private theorem absorbGain_succ (G V₀ W m r₀ t : PTm n) :
 /-- Primitive-recursive column absorption adds at most `k` columns when scanning `k` candidates. -/
 theorem absorbGain_le_cols (G V₀ W m r₀ k : PTm n) :
     Γ ⊢[PRAAx] le (absorbGain G V₀ W m r₀ k) k := by
-  let G₁ := Syn.shift G
-  let V₀₁ := Syn.shift V₀
-  let W₁ := Syn.shift W
-  let m₁ := Syn.shift m
-  let r₀₁ := Syn.shift r₀
-  let P : Fm PTm (n + 1) := le (absorbGain G₁ V₀₁ W₁ m₁ r₀₁ (var 0)) (var 0)
-  have hMain : Γ ⊢[PRAAx] P.subst (Syn.inst k) := by
-    refine (PRA.qfInd P (le_QF _ _) ?_ ?_).allE k
-    · simp only [P, G₁, V₀₁, W₁, m₁, r₀₁, subst_le, subst_absorbGain, Syn.subst_var,
-        Syn.inst_zero, subst_inst_shift]
-      exact le_congr (absorbGain_zero G V₀ W m r₀).eqSymm (.eqRefl zero) (le_refl zero)
-    · simp only [P, G₁, V₀₁, W₁, m₁, r₀₁, subst_le, subst_absorbGain, Syn.subst_var,
-        Syn.repl_zero, subst_repl_shift]
-      let t : PTm (n + 1) := var 0
-      let Δ := P :: Γ.map Fm.shift
-      have ih : Δ ⊢[PRAAx] le (absorbGain G₁ V₀₁ W₁ m₁ r₀₁ t) t := Prf.hyp0
-      let V := absorbBasis G₁ V₀₁ W₁ m₁ r₀₁ t
-      let r := absorbRank G₁ V₀₁ W₁ m₁ r₀₁ t
-      let gain := absorbGain G₁ V₀₁ W₁ m₁ r₀₁ t
-      let x := orthResidualNormSq G₁ V (colVec W₁ m₁ t) m₁ r
-      have hSucc := absorbGain_succ (Γ := Δ) G₁ V₀₁ W₁ m₁ r₀₁ t
-      change Δ ⊢[PRAAx] absorbGain G₁ V₀₁ W₁ m₁ r₀₁ (succ t) ≐
-          condVal (isPos x) (succ gain) gain at hSucc
-      refine .orE (lt_or_le (numeratorOf x).neg (numeratorOf x).pos) ?_ ?_
-      · have hFlag : (lt (numeratorOf x).neg (numeratorOf x).pos :: Δ) ⊢[PRAAx] isPos x ≐ one :=
-          isPos_of_positive Prf.hyp0
-        have hEq := hSucc.wk.eqTrans ((condVal_congr hFlag (.eqRefl _) (.eqRefl _)).eqTrans
-          (condVal_one (.eqRefl one)))
-        exact le_congr hEq.eqSymm (.eqRefl (succ t)) (Order.succ_le_succ ih.wk)
-      · have hFlag : (le (numeratorOf x).pos (numeratorOf x).neg :: Δ) ⊢[PRAAx] isPos x ≐ zero :=
-          isPos_of_nonpos Prf.hyp0
-        have hEq := hSucc.wk.eqTrans ((condVal_congr hFlag (.eqRefl _) (.eqRefl _)).eqTrans
-          (condVal_zero (.eqRefl zero)))
-        exact le_congr hEq.eqSymm (.eqRefl (succ t)) (le_trans ih.wk (le_of_lt (le_refl (succ t))))
-  simpa only [P, G₁, V₀₁, W₁, m₁, r₀₁, subst_le, subst_absorbGain, Syn.subst_var,
-    Syn.inst_zero, subst_inst_shift] using hMain
+  ipra_induct k (le_QF _ _) using [subst_absorbGain]
+  · exact Order.le_of_eq (absorbGain_zero G V₀ W m r₀)
+  ipra_step [ih] using [subst_absorbGain]
+  ipra_scope t _ Δ shifting [G, V₀, W, m, r₀]
+  let V := absorbBasis G' V₀' W' m' r₀' t
+  let r := absorbRank G' V₀' W' m' r₀' t
+  let x := orthResidualNormSq G' V (colVec W' m' t) m' r
+  have step := absorbGain_succ (Γ := Δ) G' V₀' W' m' r₀' t
+  refine .orE (lt_or_le (numeratorOf x).neg (numeratorOf x).pos) ?_ ?_
+  · exact le_congr (step.wk.eqTrans (condVal_one (isPos_of_positive (x := x) Prf.hyp0))).eqSymm
+      (.eqRefl _) (Order.succ_le_succ ih.wk)
+  · exact le_congr (step.wk.eqTrans (condVal_zero (isPos_of_nonpos (x := x) Prf.hyp0))).eqSymm
+      (.eqRefl _) (le_trans ih.wk (le_succ_self t))
 
 private theorem absorbIdx_succ (G V₀ W m r₀ t : PTm n) :
     let V := absorbBasis G V₀ W m r₀ t
@@ -3201,21 +3135,16 @@ private theorem absorbCols_invariant (G V₀ W m r₀ k : PTm n)
       · let ΔP := positive (quadForm G₁ u m₁) :: Δ
         have hFlag : ΔP ⊢[PRAAx] flag ≐ one := isPos_of_positive Prf.hyp0
         have hV : ΔP ⊢[PRAAx] absorbBasis G₁ V₀₁ W₁ m₁ r₀₁ (succ t) ≐ appendCol V w m₁ r :=
-          (absorbBasis_succ G₁ V₀₁ W₁ m₁ r₀₁ t).eqTrans
-            ((condVal_congr hFlag (.eqRefl _) (.eqRefl _)).eqTrans (condVal_one (.eqRefl one)))
+          (absorbBasis_succ G₁ V₀₁ W₁ m₁ r₀₁ t).eqTrans (condVal_one hFlag)
         have hr : ΔP ⊢[PRAAx] absorbRank G₁ V₀₁ W₁ m₁ r₀₁ (succ t) ≐ succ r :=
-          (absorbRank_succ G₁ V₀₁ W₁ m₁ r₀₁ t).eqTrans
-            ((condVal_congr hFlag (.eqRefl _) (.eqRefl _)).eqTrans (condVal_one (.eqRefl one)))
+          (absorbRank_succ G₁ V₀₁ W₁ m₁ r₀₁ t).eqTrans (condVal_one hFlag)
         have hK : ΔP ⊢[PRAAx] kernelCompBasis G₁ V₀₁ W₁ m₁ r₀₁ (succ t) ≐ appendCol K u m₁ gain :=
-          (kernelCompBasis_succ G₁ V₀₁ W₁ m₁ r₀₁ t).eqTrans
-            ((condVal_congr hFlag (.eqRefl _) (.eqRefl _)).eqTrans (condVal_one (.eqRefl one)))
+          (kernelCompBasis_succ G₁ V₀₁ W₁ m₁ r₀₁ t).eqTrans (condVal_one hFlag)
         have hgain : ΔP ⊢[PRAAx] absorbGain G₁ V₀₁ W₁ m₁ r₀₁ (succ t) ≐ succ gain :=
-          (absorbGain_succ G₁ V₀₁ W₁ m₁ r₀₁ t).eqTrans
-            ((condVal_congr hFlag (.eqRefl _) (.eqRefl _)).eqTrans (condVal_one (.eqRefl one)))
+          (absorbGain_succ G₁ V₀₁ W₁ m₁ r₀₁ t).eqTrans (condVal_one hFlag)
         have hidx : ΔP ⊢[PRAAx] absorbIdx G₁ V₀₁ W₁ m₁ r₀₁ (succ t) ≐
             hcatMat idx (const1x1 t) one gain one :=
-          (absorbIdx_succ G₁ V₀₁ W₁ m₁ r₀₁ t).eqTrans
-            ((condVal_congr hFlag (.eqRefl _) (.eqRefl _)).eqTrans (condVal_one (.eqRefl one)))
+          (absorbIdx_succ G₁ V₀₁ W₁ m₁ r₀₁ t).eqTrans (condVal_one hFlag)
         have ih1 := ih.wk (ψ := positive (quadForm G₁ u m₁))
         have ihVpos := ih1.andE₁
         have ihKpos := ih1.andE₂.andE₁
@@ -3493,20 +3422,15 @@ private theorem absorbCols_invariant (G V₀ W m r₀ k : PTm n)
       · let ΔZ := rationalEq (quadForm G₁ u m₁) scalarZero :: Δ
         have hFlag : ΔZ ⊢[PRAAx] flag ≐ zero := isPos_of_rationalEq_zero Prf.hyp0
         have hV : ΔZ ⊢[PRAAx] absorbBasis G₁ V₀₁ W₁ m₁ r₀₁ (succ t) ≐ V :=
-          (absorbBasis_succ G₁ V₀₁ W₁ m₁ r₀₁ t).eqTrans
-            ((condVal_congr hFlag (.eqRefl _) (.eqRefl _)).eqTrans (condVal_zero (.eqRefl zero)))
+          (absorbBasis_succ G₁ V₀₁ W₁ m₁ r₀₁ t).eqTrans (condVal_zero hFlag)
         have hr : ΔZ ⊢[PRAAx] absorbRank G₁ V₀₁ W₁ m₁ r₀₁ (succ t) ≐ r :=
-          (absorbRank_succ G₁ V₀₁ W₁ m₁ r₀₁ t).eqTrans
-            ((condVal_congr hFlag (.eqRefl _) (.eqRefl _)).eqTrans (condVal_zero (.eqRefl zero)))
+          (absorbRank_succ G₁ V₀₁ W₁ m₁ r₀₁ t).eqTrans (condVal_zero hFlag)
         have hK : ΔZ ⊢[PRAAx] kernelCompBasis G₁ V₀₁ W₁ m₁ r₀₁ (succ t) ≐ K :=
-          (kernelCompBasis_succ G₁ V₀₁ W₁ m₁ r₀₁ t).eqTrans
-            ((condVal_congr hFlag (.eqRefl _) (.eqRefl _)).eqTrans (condVal_zero (.eqRefl zero)))
+          (kernelCompBasis_succ G₁ V₀₁ W₁ m₁ r₀₁ t).eqTrans (condVal_zero hFlag)
         have hgain : ΔZ ⊢[PRAAx] absorbGain G₁ V₀₁ W₁ m₁ r₀₁ (succ t) ≐ gain :=
-          (absorbGain_succ G₁ V₀₁ W₁ m₁ r₀₁ t).eqTrans
-            ((condVal_congr hFlag (.eqRefl _) (.eqRefl _)).eqTrans (condVal_zero (.eqRefl zero)))
+          (absorbGain_succ G₁ V₀₁ W₁ m₁ r₀₁ t).eqTrans (condVal_zero hFlag)
         have hidx : ΔZ ⊢[PRAAx] absorbIdx G₁ V₀₁ W₁ m₁ r₀₁ (succ t) ≐ idx :=
-          (absorbIdx_succ G₁ V₀₁ W₁ m₁ r₀₁ t).eqTrans
-            ((condVal_congr hFlag (.eqRefl _) (.eqRefl _)).eqTrans (condVal_zero (.eqRefl zero)))
+          (absorbIdx_succ G₁ V₀₁ W₁ m₁ r₀₁ t).eqTrans (condVal_zero hFlag)
         have ih2 := ih.wk (ψ := rationalEq (quadForm G₁ u m₁) scalarZero)
         have ihVpos := ih2.andE₁
         have ihKpos := ih2.andE₂.andE₁
@@ -3637,35 +3561,9 @@ theorem absorbCols_kernel_complement (G V₀ W m r₀ k : PTm n)
 theorem matMul_1x1_at (A B : PTm n) :
     Γ ⊢[PRAAx] rationalEq (cell (matMul A B one one one) zero zero)
       (multiply (cell A zero zero) (cell B zero zero)) := by
-  have hEmb := matMul_cell_embedding (Γ := Γ) A B one one one zero zero zero_lt_one zero_lt_one
-  have hSucc := GaussianRationalMatrixFiniteSums.scalar_dot_succ (Γ := Γ)
-    (RationalRowSpanGaussianEmbedding.matrix A one one)
-    (RationalRowSpanGaussianEmbedding.matrix B one one) zero zero zero
-  have hZero := GaussianRationalMatrixFiniteSums.scalar_dot_zero (Γ := Γ)
-    (RationalRowSpanGaussianEmbedding.matrix A one one)
-    (RationalRowSpanGaussianEmbedding.matrix B one one) zero zero
-  have hLA := RationalRowSpanGaussianEmbedding.matrix_lookup (Γ := Γ) A one one zero zero zero_lt_one zero_lt_one
-  have hLB := RationalRowSpanGaussianEmbedding.matrix_lookup (Γ := Γ) B one one zero zero zero_lt_one zero_lt_one
-  have hMul : Γ ⊢[PRAAx]
-      GaussianRationalHorner.qmul
-        (cell (RationalRowSpanGaussianEmbedding.matrix A one one) zero zero)
-        (cell (RationalRowSpanGaussianEmbedding.matrix B one one) zero zero) ≐
-      GaussianRationalHorner.qmul (RationalGaussianEmbedding.embed (cell A zero zero))
-        (RationalGaussianEmbedding.embed (cell B zero zero)) :=
-    GaussianRationalSyntheticDivision.qmul_congr hLA hLB
-  have hAddZero : Γ ⊢[PRAAx]
-      GaussianRationalHorner.qadd GaussianRationalHorner.qzero
-        (GaussianRationalHorner.qmul (RationalGaussianEmbedding.embed (cell A zero zero))
-          (RationalGaussianEmbedding.embed (cell B zero zero))) ≐
-      GaussianRationalHorner.qmul (RationalGaussianEmbedding.embed (cell A zero zero))
-        (RationalGaussianEmbedding.embed (cell B zero zero)) :=
-    GaussianRationalSyntheticDivision.qzero_add _ (GaussianRationalHorner.qmul_canonical _ _)
-  have hRhs : Γ ⊢[PRAAx]
-      RationalGaussianEmbedding.embed (cell (matMul A B one one one) zero zero) ≐
-      RationalGaussianEmbedding.embed (multiply (cell A zero zero) (cell B zero zero)) :=
-    hEmb.eqTrans (hSucc.eqTrans ((GaussianRationalSyntheticDivision.qadd_congr hZero hMul).eqTrans
-      (hAddZero.eqTrans (RationalGaussianEmbedding.embed_multiply _ _).eqSymm)))
-  exact (RationalGaussianEmbedding.embed_eq_iff _ _).iffMp hRhs
+  refine rationalEq_of_eq (matMul_cell_single zero_lt_one zero_lt_one zero_lt_one ?_)
+  ipra_enter [hk, hne]
+  exact .botE _ (.impE hne (Order.eq_zero_of_lt_one hk))
 
 /-- Trace of a `1 × 1` matrix equals its `(0, 0)` entry. -/
 theorem matTrace_one (A : PTm n) :
@@ -3690,9 +3588,7 @@ theorem ratInv_1x1 (A : PTm n) (hDet : Γ ⊢[PRAAx] nonzero (determinant A one)
   have hInvL := ratInv_mul_left A one hDet
   have hAt := matEq_at hInvL zero_lt_one zero_lt_one
   have hId : Γ ⊢[PRAAx] cell (identityMat one) zero zero ≐ scalarOne :=
-    (identityMat_at one zero zero zero_lt_one zero_lt_one).eqTrans
-      ((condVal_congr (RationalMatrixAlgebra.isEq_self zero) (.eqRefl _) (.eqRefl _)).eqTrans
-        (condVal_one (.eqRefl one)))
+    identityMat_diag one zero zero zero_lt_one zero_lt_one (.eqRefl _)
   have hMul : Γ ⊢[PRAAx] rationalEq (multiply (cell (ratInv A one) zero zero) (cell A zero zero)) scalarOne :=
     rationalEq_trans (rationalEq_symm (matMul_1x1_at (Γ := Γ) (ratInv A one) A))
       (rationalEq_trans hAt (RationalDivision.rationalEq_of_eq hId))
@@ -3939,59 +3835,18 @@ ipra_subst completeBasisIdx [subst_absorbIdx, subst_identityMat]
 /-- Column `j < m` of `identityMat m` agrees with the `j`-th standard basis vector `stdBasisVec m j`. -/
 theorem colVec_identityMat_eq_stdBasisVec (m j : PTm n) (hj : Γ ⊢[PRAAx] lt j m) :
     Γ ⊢[PRAAx] matEq (colVec (identityMat m) m j) (stdBasisVec m j) m one := by
-  refine matEq_intro _ _ m one ?_
-  let m₂ := Syn.shift (Syn.shift m)
-  let j₂ := Syn.shift (Syn.shift j)
-  let r : PTm (n + 2) := var 1
-  let c : PTm (n + 2) := var 0
-  let Δ := lt c one :: lt r m₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hr : Δ ⊢[PRAAx] lt r m₂ := Prf.hyp1
-  have hc0 : Δ ⊢[PRAAx] c ≐ zero := Order.eq_zero_of_lt_one Prf.hyp0
-  have hj₂ : Δ ⊢[PRAAx] lt j₂ m₂ := by
-    simpa only [Δ, List.map_map] using (Order.shift_lt (Order.shift_lt hj)).wk.wk
-  have hL : Δ ⊢[PRAAx] cell (colVec (identityMat m₂) m₂ j₂) r c ≐
-      condVal (isEq r j₂) scalarOne scalarZero :=
-    (cell_congr (.eqRefl _) (.eqRefl r) hc0).eqTrans
-      ((colVec_at (identityMat m₂) m₂ j₂ r hr).eqTrans (identityMat_at m₂ r j₂ hr hj₂))
-  have hR : Δ ⊢[PRAAx] cell (stdBasisVec m₂ j₂) r c ≐
-      condVal (isEq r j₂) scalarOne scalarZero :=
-    (cell_congr (.eqRefl _) (.eqRefl r) hc0).eqTrans (stdBasisVec_at m₂ j₂ r hr)
-  simpa only [Δ, m₂, j₂, r, c, Syn.shift, one, PTm.subst_succ, PTm.subst_zero,
-    subst_colVec, subst_identityMat, subst_stdBasisVec] using rationalEq_of_eq (hL.eqTrans hR.eqSymm)
+  unfold matEq RationalMatrixAlgebra.matEqRow
+  ipra_enter [hr, hc] with [hj] using
+    [subst_colVec, subst_identityMat, subst_stdBasisVec, subst_cell, subst_rationalEq]
+  ipra_rw [Order.eq_zero_of_lt_one hc] using [subst_rationalEq, subst_cell]
+  exact rationalEq_of_eq ((colVec_at _ _ _ _ hr).eqTrans
+    ((identityMat_at _ _ _ hr hj).eqTrans (stdBasisVec_at _ _ _ hr).eqSymm))
 
 private theorem colVec_eq_subMat_colVec {B V₀ m r₀ i : PTm n}
     (hSub : Γ ⊢[PRAAx] matEq (subMat B zero zero m r₀) V₀ m r₀)
     (hi : Γ ⊢[PRAAx] lt i r₀) :
     Γ ⊢[PRAAx] matEq (colVec B m i) (colVec V₀ m i) m one := by
-  refine matEq_intro _ _ m one ?_
-  let B₂ := Syn.shift (Syn.shift B)
-  let V₀₂ := Syn.shift (Syn.shift V₀)
-  let m₂ := Syn.shift (Syn.shift m)
-  let r₀₂ := Syn.shift (Syn.shift r₀)
-  let i₂ := Syn.shift (Syn.shift i)
-  let r : PTm (n + 2) := var 1
-  let c : PTm (n + 2) := var 0
-  let Δ := lt c one :: lt r m₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hr : Δ ⊢[PRAAx] lt r m₂ := Prf.hyp1
-  have hc0 : Δ ⊢[PRAAx] c ≐ zero := Order.eq_zero_of_lt_one Prf.hyp0
-  have hi₂ : Δ ⊢[PRAAx] lt i₂ r₀₂ := by
-    simpa only [Δ, List.map_map] using (Order.shift_lt (Order.shift_lt hi)).wk.wk
-  have hSub₂ : Δ ⊢[PRAAx] matEq (subMat B₂ zero zero m₂ r₀₂) V₀₂ m₂ r₀₂ := by
-    simpa only [Δ, B₂, V₀₂, m₂, r₀₂, List.map_map, Fm.shift, Syn.shift, one, PTm.subst_succ,
-      PTm.subst_zero, subst_matEq, subst_subMat] using hSub.shift.shift.wk.wk
-  have hAt : Δ ⊢[PRAAx] rationalEq (cell (subMat B₂ zero zero m₂ r₀₂) r i₂) (cell V₀₂ r i₂) :=
-    matEq_at hSub₂ hr hi₂
-  have hSubAt : Δ ⊢[PRAAx] cell (subMat B₂ zero zero m₂ r₀₂) r i₂ ≐ cell B₂ r i₂ :=
-    subMat_zero_at B₂ m₂ r₀₂ r i₂ hr hi₂
-  have hCell : Δ ⊢[PRAAx] rationalEq (cell B₂ r i₂) (cell V₀₂ r i₂) :=
-    rationalEq_trans (rationalEq_of_eq hSubAt.eqSymm) hAt
-  have hColB : Δ ⊢[PRAAx] cell (colVec B₂ m₂ i₂) r c ≐ cell B₂ r i₂ :=
-    (cell_congr (.eqRefl _) (.eqRefl r) hc0).eqTrans (colVec_at B₂ m₂ i₂ r hr)
-  have hColV : Δ ⊢[PRAAx] cell (colVec V₀₂ m₂ i₂) r c ≐ cell V₀₂ r i₂ :=
-    (cell_congr (.eqRefl _) (.eqRefl r) hc0).eqTrans (colVec_at V₀₂ m₂ i₂ r hr)
-  simpa only [Δ, B₂, V₀₂, m₂, i₂, r, c, Syn.shift, one, PTm.subst_succ, PTm.subst_zero,
-    subst_colVec] using
-    rationalEq_trans (rationalEq_of_eq hColB) (rationalEq_trans hCell (rationalEq_of_eq hColV.eqSymm))
+  exact colVec_congr_matEq (matEq_trans (matEq_symm (subMat_full B m r₀)) hSub) hi
 
 /-- The `(i, i)` diagonal entry of `metricGram G V m r` equals `quadForm G (colVec V m i) m`. -/
 theorem metricGram_diag_eq_quadForm (G V m r i : PTm n) (hi : Γ ⊢[PRAAx] lt i r) :
@@ -4143,10 +3998,6 @@ private theorem subst_ratio {k n : ℕ} (σ : Fin n → PTm k) (A B : PTm n) :
   rw [RationalIntegerNormalization.subst_normalize]
   simp only [ZT.subst, ZT.ofNat, PTm.subst_zero]
 
-private theorem subst_pw {k n : ℕ} (σ : Fin n → PTm k) (a e : PTm n) :
-    Syn.subst σ (pw a e) = pw (Syn.subst σ a) (Syn.subst σ e) := by
-  simp only [pw, subst_ap2]
-
 private theorem inst2_ratioBody (a d : PTm 2) (i y : PTm n) :
     inst2 (RationalGramColumnBound.ratioBody a d) i y =
       RationalGramBound.ratio (inst2 a i y) (inst2 d i y) := by
@@ -4220,92 +4071,13 @@ theorem natProd_split_const (f : PTm 2) (r₀ g v₁ v₂ y : PTm n)
     (h2 : Γ ⊢[PRAAx] .all (le (Syn.shift r₀) (var 0) ⟶
       inst2 f (var 0) (Syn.shift y) ≐ Syn.shift v₂)) :
     Γ ⊢[PRAAx] RationalGramColumnBound.natProd f (r₀ + g) y ≐ pw v₁ r₀ * pw v₂ g := by
-  let r₀₁ := Syn.shift r₀
-  let v₁₁ := Syn.shift v₁
-  let v₂₁ := Syn.shift v₂
-  let y₁ := Syn.shift y
-  let prefB : BFm (n + 1) :=
-    .imp (.le (var 0) r₀₁) (.eq (RationalGramColumnBound.natProd f (var 0) y₁) (pw v₁₁ (var 0)))
-  let prefFm : Fm PTm (n + 1) :=
-    le (var 0) r₀₁ ⟶ RationalGramColumnBound.natProd f (var 0) y₁ ≐ pw v₁₁ (var 0)
-  have hPrefForm : formula prefB = prefFm := rfl
-  have hPrefAll : Γ ⊢[PRAAx] .all prefFm := by
-    refine induction_of_formula (P := prefFm) prefB hPrefForm ?_ ?_
-    · dsimp only [prefFm, r₀₁, v₁₁, y₁]
-      ipra_ind_simp [RationalGramColumnBound.subst_natProd, subst_pw, subst_le, subst_inst_shift]
-      refine .impI ?_
-      exact (prod_zero f y).eqTrans (pw_zero v₁).eqSymm
-    · dsimp only [prefFm, r₀₁, v₁₁, y₁]
-      ipra_ind_simp [RationalGramColumnBound.subst_natProd, subst_pw, subst_le, subst_repl_shift]
-      refine .impI ?_
-      let t : PTm (n + 1) := var 0
-      let Δ := le (succ t) r₀₁ :: prefFm :: Γ.map Fm.shift
-      have ht : Δ ⊢[PRAAx] lt t r₀₁ := Prf.hyp0
-      have ih : Δ ⊢[PRAAx] RationalGramColumnBound.natProd f t y₁ ≐ pw v₁₁ t :=
-        Prf.hyp1.impE (le_of_lt ht)
-      have hf : Δ ⊢[PRAAx] inst2 f t y₁ ≐ v₁₁ :=
-        ((h1.allOpen.wk (ψ := prefFm)).wk (ψ := le (succ t) r₀₁)).impE ht
-      have hStep := prod_succ (Γ := Δ) f t y₁
-      change Δ ⊢[PRAAx] RationalGramColumnBound.natProd f (succ t) y₁ ≐
-          RationalGramColumnBound.natProd f t y₁ * inst2 f t y₁ at hStep
-      exact hStep.eqTrans ((congrMul ih hf).eqTrans (pw_succ v₁₁ t).eqSymm)
-  have hPref : Γ ⊢[PRAAx] RationalGramColumnBound.natProd f r₀ y ≐ pw v₁ r₀ := by
-    have h := hPrefAll.allE r₀
-    dsimp only [prefFm, r₀₁, v₁₁, y₁] at h
-    simp only [Fm.subst_imp, subst_le, Fm.subst_eq, RationalGramColumnBound.subst_natProd,
-      subst_pw, Syn.subst_var, Syn.inst_zero, subst_inst_shift] at h
-    exact h.impE (le_refl r₀)
-  let suffB : BFm (n + 1) :=
-    .eq (RationalGramColumnBound.natProd f (r₀₁ + var 0) y₁) (pw v₁₁ r₀₁ * pw v₂₁ (var 0))
-  let suffFm : Fm PTm (n + 1) :=
-    RationalGramColumnBound.natProd f (r₀₁ + var 0) y₁ ≐ pw v₁₁ r₀₁ * pw v₂₁ (var 0)
-  have hSuffForm : formula suffB = suffFm := rfl
-  have hSuffAll : Γ ⊢[PRAAx] .all suffFm := by
-    refine induction_of_formula (P := suffFm) suffB hSuffForm ?_ ?_
-    · dsimp only [suffFm, r₀₁, v₁₁, v₂₁, y₁]
-      ipra_ind_simp [RationalGramColumnBound.subst_natProd, subst_pw, PTm.subst_add,
-        PTm.subst_mul, subst_inst_shift]
-      have hL : Γ ⊢[PRAAx] RationalGramColumnBound.natProd f (r₀ + zero) y ≐ pw v₁ r₀ := by
-        have hc : Γ ⊢[PRAAx] RationalGramColumnBound.natProd f (r₀ + zero) y ≐
-            RationalGramColumnBound.natProd f r₀ y := by
-          ipra_congr (RationalGramColumnBound.natProd f (var 0) (var 1) : PTm 2)
-            with [add_zero r₀, .eqRefl y] using [RationalGramColumnBound.subst_natProd]
-        exact hc.eqTrans hPref
-      have hR : Γ ⊢[PRAAx] pw v₁ r₀ * pw v₂ zero ≐ pw v₁ r₀ :=
-        (congrMul (.eqRefl _) (pw_zero v₂)).eqTrans (Common.mul_one_right (pw v₁ r₀))
-      exact hL.eqTrans hR.eqSymm
-    · dsimp only [suffFm, r₀₁, v₁₁, v₂₁, y₁]
-      ipra_ind_simp [RationalGramColumnBound.subst_natProd, subst_pw, PTm.subst_add,
-        PTm.subst_mul, subst_repl_shift]
-      let t : PTm (n + 1) := var 0
-      let Δ := suffFm :: Γ.map Fm.shift
-      have ih : Δ ⊢[PRAAx] RationalGramColumnBound.natProd f (r₀₁ + t) y₁ ≐ pw v₁₁ r₀₁ * pw v₂₁ t :=
-        Prf.hyp0
-      have hSucc : Δ ⊢[PRAAx] RationalGramColumnBound.natProd f (r₀₁ + succ t) y₁ ≐
-          RationalGramColumnBound.natProd f (succ (r₀₁ + t)) y₁ := by
-        ipra_congr (RationalGramColumnBound.natProd f (var 0) (var 1) : PTm 2)
-          with [add_succ r₀₁ t, .eqRefl y₁] using [RationalGramColumnBound.subst_natProd]
-      have hProd := prod_succ (Γ := Δ) f (r₀₁ + t) y₁
-      change Δ ⊢[PRAAx] RationalGramColumnBound.natProd f (succ (r₀₁ + t)) y₁ ≐
-          RationalGramColumnBound.natProd f (r₀₁ + t) y₁ * inst2 f (r₀₁ + t) y₁ at hProd
-      have hf : Δ ⊢[PRAAx] inst2 f (r₀₁ + t) y₁ ≐ v₂₁ := by
-        have h2s : Δ ⊢[PRAAx] .all (le (Syn.shift r₀₁) (var 0) ⟶
-            inst2 f (var 0) (Syn.shift y₁) ≐ Syn.shift v₂₁) := by
-          simpa only [r₀₁, v₂₁, y₁, Fm.shift, Fm.subst_all, Fm.subst_imp, subst_le, Fm.subst_eq,
-            subst_inst2, Syn.subst_shift, Syn.up_zero, Syn.up_succ, Syn.shift, Syn.subst_subst,
-            Syn.subst_var] using h2.shift.wk (ψ := suffFm)
-        have hInst := h2s.allE (r₀₁ + t)
-        simp only [Fm.subst_imp, subst_le, Fm.subst_eq, subst_inst2, Syn.subst_var, Syn.inst_zero,
-          subst_inst_shift] at hInst
-        exact hInst.impE (le_add_right r₀₁ t)
-      have hPow : Δ ⊢[PRAAx] pw v₁₁ r₀₁ * pw v₂₁ (succ t) ≐ (pw v₁₁ r₀₁ * pw v₂₁ t) * v₂₁ :=
-        (congrMul (.eqRefl _) (pw_succ v₂₁ t)).eqTrans (mul_assoc (pw v₁₁ r₀₁) (pw v₂₁ t) v₂₁).eqSymm
-      exact hSucc.eqTrans (hProd.eqTrans ((congrMul ih hf).eqTrans hPow.eqSymm))
-  have hOut := hSuffAll.allE g
-  dsimp only [suffFm, r₀₁, v₁₁, v₂₁, y₁] at hOut
-  simp only [Fm.subst_eq, RationalGramColumnBound.subst_natProd, subst_pw, PTm.subst_add,
-    PTm.subst_mul, Syn.subst_var, Syn.inst_zero, subst_inst_shift] at hOut
-  exact hOut
+  refine (prod_split_at f r₀ g y).eqTrans (congrMul (prod_const_of f r₀ v₁ y h1)
+    (prod_const_of (offB f) g v₂ (pairT r₀ y) ?_))
+  ipra_enter [_hi] with [h2] using [subst_pairT, subst_inst2, Syn.subst_subst]
+  ipra_scope i _ _ shifting [r₀, y]
+  refine (inst2_offB_pair f i r₀' y').eqTrans ?_
+  ipra_elim h2 at (r₀' + i) with [le_add_right r₀' i] using
+    [r₀', y', Syn.shift, subst_inst2, Syn.subst_subst]
 
 /-- Two-cohort diagonal entry bounds for `gramMatrix G (completeBasis G V₀ m r₀) m`. -/
 theorem completeBasis_diag_caps_two_cohort (G V₀ m r₀ a₁ d₁ a₂ d₂ : PTm n)
@@ -4443,55 +4215,23 @@ theorem completeBasis_gram_log_under (G V₀ m r₀ a₁ d₁ a₂ d₂ D : PTm 
   have hBnz := completeBasis_nonzero_det G V₀ m r₀ hGsym hGpos hPos0
   have hCaps := completeBasis_diag_caps_two_cohort G V₀ m r₀ a₁ d₁ a₂ d₂ hGsym hGpos hPos0 hV₀Cap hGCap
   have hd : Γ ⊢[PRAAx] RationalGramColumnBound.positiveDens twoCohortDenBody m y := by
-    refine .allI (.impI ?_)
-    have hd₁ : (lt (var 0) (Syn.shift m) :: Γ.map Fm.shift) ⊢[PRAAx] le one (Syn.shift d₁) := by
-      simpa only [Fm.shift, Syn.shift, subst_le, one, PTm.subst_succ, PTm.subst_zero] using
-        hRate1.andE₁.andE₂.shift.wk
-    have hd₂ : (lt (var 0) (Syn.shift m) :: Γ.map Fm.shift) ⊢[PRAAx] le one (Syn.shift d₂) := by
-      simpa only [Fm.shift, Syn.shift, subst_le, one, PTm.subst_succ, PTm.subst_zero] using
-        hRate2.andE₁.andE₂.shift.wk
-    have hy : Syn.shift y = twoCohortParam (Syn.shift r₀) (Syn.shift a₁) (Syn.shift d₁)
-        (Syn.shift a₂) (Syn.shift d₂) := by
-      simp only [y, Syn.shift, subst_twoCohortParam]
-    rw [hy]
+    have hd₁ := hRate1.andE₁.andE₂
+    have hd₂ := hRate2.andE₁.andE₂
+    ipra_enter [_hi] with [hd₁, hd₂] using [y, subst_twoCohortParam]
     refine .orE (lt_or_le (var 0) (Syn.shift r₀)) ?_ ?_
     · exact le_congr (.eqRefl one) (twoCohortDenBody_lt Prf.hyp0).eqSymm hd₁.wk
     · exact le_congr (.eqRefl one) (twoCohortDenBody_ge Prf.hyp0).eqSymm hd₂.wk
   have hRK := completeBasis_rank_eq_m G V₀ m r₀ hGsym hGpos hPos0
   have hM : Γ ⊢[PRAAx] m ≐ r₀ + gain := hRK.andE₂.andE₁
-  have hGainEq : Γ ⊢[PRAAx] PTm.monus m r₀ ≐ gain := by
-    have h1 : Γ ⊢[PRAAx] PTm.monus m r₀ ≐ PTm.monus (r₀ + gain) r₀ := by
-      ipra_congr (PTm.monus (var 0) (var 1) : PTm 2)
-        with [hM, .eqRefl r₀] using [PTm.subst_monus]
-    exact h1.eqTrans (add_monus' gain r₀)
-  have hN1 : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift r₀) ⟶
-      inst2 twoCohortNumBody (var 0) (Syn.shift y) ≐ Syn.shift a₁) := by
-    refine .allI (.impI ?_)
-    simpa only [y, Syn.shift, subst_twoCohortParam] using twoCohortNumBody_lt Prf.hyp0
-  have hN2 : Γ ⊢[PRAAx] .all (le (Syn.shift r₀) (var 0) ⟶
-      inst2 twoCohortNumBody (var 0) (Syn.shift y) ≐ Syn.shift a₂) := by
-    refine .allI (.impI ?_)
-    simpa only [y, Syn.shift, subst_twoCohortParam] using twoCohortNumBody_ge Prf.hyp0
-  have hD1 : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift r₀) ⟶
-      inst2 twoCohortDenBody (var 0) (Syn.shift y) ≐ Syn.shift d₁) := by
-    refine .allI (.impI ?_)
-    simpa only [y, Syn.shift, subst_twoCohortParam] using twoCohortDenBody_lt Prf.hyp0
-  have hD2 : Γ ⊢[PRAAx] .all (le (Syn.shift r₀) (var 0) ⟶
-      inst2 twoCohortDenBody (var 0) (Syn.shift y) ≐ Syn.shift d₂) := by
-    refine .allI (.impI ?_)
-    simpa only [y, Syn.shift, subst_twoCohortParam] using twoCohortDenBody_ge Prf.hyp0
-  have hNumSplit := natProd_split_const twoCohortNumBody r₀ gain a₁ a₂ y hN1 hN2
-  have hDenSplit := natProd_split_const twoCohortDenBody r₀ gain d₁ d₂ y hD1 hD2
-  have hNumCongr : Γ ⊢[PRAAx] RationalGramColumnBound.natProd twoCohortNumBody m y ≐
-      RationalGramColumnBound.natProd twoCohortNumBody (r₀ + gain) y := by
-    ipra_congr (RationalGramColumnBound.natProd twoCohortNumBody (var 0) (var 1) : PTm 2)
-      with [hM, .eqRefl y] using [RationalGramColumnBound.subst_natProd]
-  have hDenCongr : Γ ⊢[PRAAx] RationalGramColumnBound.natProd twoCohortDenBody m y ≐
-      RationalGramColumnBound.natProd twoCohortDenBody (r₀ + gain) y := by
-    ipra_congr (RationalGramColumnBound.natProd twoCohortDenBody (var 0) (var 1) : PTm 2)
-      with [hM, .eqRefl y] using [RationalGramColumnBound.subst_natProd]
-  have hNumEq := hNumCongr.eqTrans hNumSplit
-  have hDenEq := hDenCongr.eqTrans hDenSplit
+  have hGainEq := (congrMonus hM (.eqRefl r₀)).eqTrans (add_monus' gain r₀)
+  have hNumEq := (congrAp2 (prodF twoCohortNumBody) hM (.eqRefl y)).eqTrans
+    (natProd_split_const twoCohortNumBody r₀ gain a₁ a₂ y
+      (by ipra_enter [hi] using [y, subst_twoCohortParam]; exact twoCohortNumBody_lt hi)
+      (by ipra_enter [hi] using [y, subst_twoCohortParam]; exact twoCohortNumBody_ge hi))
+  have hDenEq := (congrAp2 (prodF twoCohortDenBody) hM (.eqRefl y)).eqTrans
+    (natProd_split_const twoCohortDenBody r₀ gain d₁ d₂ y
+      (by ipra_enter [hi] using [y, subst_twoCohortParam]; exact twoCohortDenBody_lt hi)
+      (by ipra_enter [hi] using [y, subst_twoCohortParam]; exact twoCohortDenBody_ge hi))
   have hP1 := RationalLogarithmRate.power r₀ hD hRate1
   have hP2 := RationalLogarithmRate.power gain hD hRate2
   have hProd := RationalLogarithmRate.product hD hP1 hP2
