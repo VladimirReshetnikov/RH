@@ -41,23 +41,15 @@ def trN : {n : ℕ} → Fm PTm n → Fm PTm n
 
 theorem neg_subst {n m : ℕ} (φ : Fm PTm n) (σ : Fin n → PTm m) : (neg φ).subst σ = neg (φ.subst σ) := rfl
 
-theorem trN_subst : {n m : ℕ} → (φ : Fm PTm n) → (σ : Fin n → PTm m) → trN (φ.subst σ) = (trN φ).subst σ
-  | _, _, .eq s t, σ => rfl
-  | _, _, .bot, σ => rfl
-  | _, _, .and φ ψ, σ => by simp only [Fm.subst_and, trN, trN_subst φ σ, trN_subst ψ σ]
-  | _, _, .or φ ψ, σ => by simp only [Fm.subst_or, trN, neg_subst, Fm.subst_and, trN_subst φ σ, trN_subst ψ σ]
-  | _, _, .imp φ ψ, σ => by simp only [Fm.subst_imp, trN, trN_subst φ σ, trN_subst ψ σ]
-  | _, _, .all φ, σ => by simp only [Fm.subst_all, trN, trN_subst φ (Syn.up σ)]
-  | _, _, .ex φ, σ => by simp only [Fm.subst_ex, trN, neg_subst, Fm.subst_all, trN_subst φ (Syn.up σ)]
+theorem trN_subst : {n m : ℕ} → (φ : Fm PTm n) → (σ : Fin n → PTm m) → trN (φ.subst σ) = (trN φ).subst σ := by
+  intro n m φ σ
+  induction φ generalizing m <;> simp [trN, *]
 
 theorem trN_shift {n : ℕ} (φ : Fm PTm n) : trN φ.shift = (trN φ).shift := trN_subst φ _
 
 theorem map_trN_shift {n : ℕ} (Γ : List (Fm PTm n)) :
     (Γ.map Fm.shift).map trN = (Γ.map trN).map Fm.shift := by
-  simp only [List.map_map]
-  congr 1
-  funext φ
-  exact trN_shift φ
+  simp only [List.map_map, Function.comp_def, trN_shift]
 
 theorem trN_QF : {n : ℕ} → (φ : Fm PTm n) → φ.QF → (trN φ).QF
   | _, .eq _ _, _ => trivial
@@ -71,21 +63,15 @@ theorem trN_QF : {n : ℕ} → (φ : Fm PTm n) → φ.QF → (trN φ).QF
 /-! ## Stability -/
 
 theorem hyp2 {n : ℕ} {Γ : List (Fm PTm n)} {φ ψ χ : Fm PTm n} : (χ :: ψ :: φ :: Γ) ⊢[PRAAx] φ :=
-  .hyp (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ List.mem_cons_self))
+  Prf.hyp1.wk
 
 theorem hyp3 {n : ℕ} {Γ : List (Fm PTm n)} {φ ψ χ ω : Fm PTm n} : (ω :: χ :: ψ :: φ :: Γ) ⊢[PRAAx] φ :=
-  .hyp (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ List.mem_cons_self)))
+  hyp2.wk
 
 /-- Instantiating the bound variable of a shifted body at the new variable gives the body back. -/
 theorem shift_up_inst {n : ℕ} (φ : Fm PTm (n + 1)) :
-    (φ.subst (Syn.up (fun i => Syn.var i.succ))).subst (Syn.inst (Syn.var 0)) = φ := by
-  rw [Fm.subst_subst]
-  conv_rhs => rw [← Fm.subst_id φ]
-  congr 1
-  funext i
-  refine Fin.cases ?_ (fun j => ?_) i
-  · simp
-  · simp [Syn.shift]
+    (φ.subst (Syn.up (fun i => Syn.var i.succ))).subst (Syn.inst (Syn.var 0)) = φ :=
+  Fm.subst_up_succ_inst φ
 
 /-- Negations are stable: `¬¬¬X → ¬X`. -/
 theorem neg_stable {n : ℕ} {Γ : List (Fm PTm n)} (X : Fm PTm n) :
@@ -177,12 +163,7 @@ theorem trN_axiom {k : ℕ} {φ : Fm PTm k} (h : PRAAx k φ) : PRAAx k (trN φ) 
   | succNeZero => exact .succNeZero
   | succInj => exact .succInj
   | ind φ hφ =>
-    have e : trN (φ.subst (Syn.inst ConciseIPRA.PTm.zero) ⟶
-        Fm.all (φ ⟶ φ.subst (Syn.repl (ConciseIPRA.PTm.succ (Syn.var 0)))) ⟶ Fm.all φ) =
-        ((trN φ).subst (Syn.inst ConciseIPRA.PTm.zero) ⟶
-        Fm.all (trN φ ⟶ (trN φ).subst (Syn.repl (ConciseIPRA.PTm.succ (Syn.var 0)))) ⟶ Fm.all (trN φ)) := by
-      simp only [trN, trN_subst]
-    rw [e]
+    simp only [trN, trN_subst]
     exact .ind (trN φ) (trN_QF φ hφ)
 
 /-- `thm:proof-translation`: a classical derivation translates into an iPRA derivation. -/
