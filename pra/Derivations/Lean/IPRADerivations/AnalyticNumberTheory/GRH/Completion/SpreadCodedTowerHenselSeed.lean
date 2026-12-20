@@ -1,4 +1,3 @@
-import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.NonzeroResidue
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadCodedCyclotomicGramInverse
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadCodedHenselConvergence
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadCodedLatticeGeometry
@@ -86,7 +85,7 @@ open SpreadNeighborPullAdjoint (self_adjoint_pull)
 open SpreadNeighborOrdinaryBlock
   (lt_two_cases same_of_cells block block00 block01 block10 block11 subst_block)
 open SpreadNeighborOrdinaryConductor
-  (bases exponents bases_guard conductor tower_conductor tower_totient degree_totient power_product)
+  (bases exponents bases_guard conductor degree_totient power_product)
 open SpreadCodedMatrixAlgebra
   (matAdd matSub matScale matId canonicalCells canonicalRow
    matAdd_at matSub_at matScale_at matId_at matAdd_congr matSub_congr matScale_congr
@@ -123,7 +122,8 @@ open SpreadCodedCyclotomicGramInverse
    subst_iterWidth subst_iterModulus subst_iterForm subst_iterInv subst_iterInvSpec
    iterWidth_zero iterWidth_succ iterModulus_zero iterModulus_succ
    iterForm_zero iterForm_succ iterInv_zero iterInv_succ
-   iter_spec ordinaryCycForm ordinaryLattice towerAlpha towerBeta towerLattice)
+   iter_spec ordinaryCycForm ordinaryLattice towerAlpha towerBeta towerLattice
+   tower_dimension_eq tower_scale_eq tower_coprime_of_room)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -930,13 +930,6 @@ theorem coded_hensel_of_scaled_inverse_at_precision {p d m G' A G F N : PTm n}
 
 /-! ## Section 4: Conductor & Room-Guarded Tower Hensel Lifts -/
 
-open LeanProofs.IPRA.AnalyticNumberTheory.ModularArithmetic
-  (prime_not_dvd_mul not_dvd_of_lt)
-
-private theorem one_le_pw {a : PTm n} (ha : Γ ⊢[PRAAx] le one a) (e : PTm n) :
-    Γ ⊢[PRAAx] le one (pw a e) :=
-  pw_one_le ha e
-
 theorem general_conductor_hensel_lift (P E : PTm 2) (L x p m G' F k : PTm n)
     (hp : Γ ⊢[PRAAx] prime p)
     (hBases : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift L) ⟶ le two (inst2 P (var 0) (Syn.shift x))))
@@ -1018,68 +1011,6 @@ theorem ordinary_conductor_hensel_lift (α β : PTm 1) (x p m G' F k : PTm n)
   have hKA := rightMap_scale_id_congr hNatD hN hPair.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁
   exact coded_hensel_of_scaled_inverse hp hdPos hCop hG' hSAK hSAA hIntA hFcan hFint hKA hInit k
 
-private theorem tower_params_floor (s e p : PTm n)
-    (hp : Γ ⊢[PRAAx] prime p)
-    (hRoom : Γ ⊢[PRAAx] le (succ (num 4 * phi (num 18480 * (num 3 * pw (num 3) e * pw two s)))) p) :
-    let q := num 18480 * (num 3 * pw (num 3) e * pw two s)
-    let x0 := pairT s e
-    Γ ⊢[PRAAx]
-      (conductor (inst1 towerAlpha x0) (inst1 towerBeta x0) ≐ q) ⋏
-      ((phi (conductor (inst1 towerAlpha x0) (inst1 towerBeta x0)) ≐ phi q) ⋏
-       neg (dvd p (num 4 * (num 9239 * conductor (inst1 towerAlpha x0) (inst1 towerBeta x0))))) := by
-  let q := num 18480 * (num 3 * pw (num 3) e * pw two s)
-  let x0 := pairT s e
-  have hAlpha : Γ ⊢[PRAAx] inst1 towerAlpha x0 ≐ succ (succ (succ s)) := by
-    simp only [towerAlpha, inst1, PTm.subst_succ, subst_fstT, Syn.subst_var, Matrix.cons_val_zero]
-    exact congrSucc (congrSucc (congrSucc (fst_pair s e)))
-  have hBeta : Γ ⊢[PRAAx] inst1 towerBeta x0 ≐ succ e := by
-    simp only [towerBeta, inst1, PTm.subst_succ, subst_sndT, Syn.subst_var, Matrix.cons_val_zero]
-    exact congrSucc (snd_pair s e)
-  have hCond : Γ ⊢[PRAAx] conductor (inst1 towerAlpha x0) (inst1 towerBeta x0) ≐ q := by
-    refine Prf.eqTrans ?_ (tower_conductor s e).eqSymm
-    ipra_congr (conductor (var 0) (var 1) : PTm 2) with [hAlpha, hBeta]
-      using [SpreadNeighborOrdinaryConductor.subst_conductor]
-  have hPhi : Γ ⊢[PRAAx] phi (conductor (inst1 towerAlpha x0) (inst1 towerBeta x0)) ≐ phi q := by
-    ipra_congr (phi (var 0) : PTm 1) with [hCond] using [phi]
-  have he1 : Γ ⊢[PRAAx] le one (pw (num 3) e) := one_le_pw (by ipra_le!) e
-  have hs1 : Γ ⊢[PRAAx] le one (pw two s) := one_le_pw (by ipra_le!) s
-  have hProdPos : Γ ⊢[PRAAx] le (num 3) (num 3 * pw (num 3) e * pw two s) := by
-    have ha : Γ ⊢[PRAAx] le (num 3) (num 3 * pw (num 3) e) :=
-      le_congr (Common.mul_one_right (num 3)) (.eqRefl _) (mul_le_mul_left (num 3) he1)
-    have hb : Γ ⊢[PRAAx] le (num 3 * pw (num 3) e) (num 3 * pw (num 3) e * pw two s) :=
-      le_congr (Common.mul_one_right _) (.eqRefl _) (mul_le_mul_left _ hs1)
-    exact le_trans ha hb
-  have hPhiLow : Γ ⊢[PRAAx] le (num 11520) (phi q) := by
-    have hMul : Γ ⊢[PRAAx] le (num 3840 * num 3) (num 3840 * (num 3 * pw (num 3) e * pw two s)) :=
-      mul_le_mul_left (num 3840) hProdPos
-    refine le_congr (by ipra_ring : Γ ⊢[PRAAx] num 11520 ≐ num 3840 * num 3).eqSymm
-      (tower_totient s e).eqSymm hMul
-  have hPFloor : Γ ⊢[PRAAx] le (num 46081) p := by
-    have hStep1 : Γ ⊢[PRAAx] le (succ (num 4 * num 11520)) (succ (num 4 * phi q)) :=
-      Order.succ_le_succ (mul_le_mul_left (num 4) hPhiLow)
-    exact le_trans (le_congr (by ipra_ring : Γ ⊢[PRAAx] num 46081 ≐ succ (num 4 * num 11520)).eqSymm
-      (.eqRefl _) hStep1) hRoom
-  have h4 : Γ ⊢[PRAAx] neg (rem (num 4) p ≐ zero) :=
-    not_dvd_of_lt (by ipra_le!) (lt_of_lt_of_le (Foundations.NumeralPrimes.num_lt (by norm_num)) hPFloor)
-  have h9239 : Γ ⊢[PRAAx] neg (rem (num 9239) p ≐ zero) :=
-    not_dvd_of_lt (by ipra_le!) (lt_of_lt_of_le (Foundations.NumeralPrimes.num_lt (by norm_num)) hPFloor)
-  have h18480 : Γ ⊢[PRAAx] neg (rem (num 18480) p ≐ zero) :=
-    not_dvd_of_lt (by ipra_le!) (lt_of_lt_of_le (Foundations.NumeralPrimes.num_lt (by norm_num)) hPFloor)
-  have h3 : Γ ⊢[PRAAx] neg (rem (num 3) p ≐ zero) :=
-    not_dvd_of_lt (by ipra_le!) (lt_of_lt_of_le (Foundations.NumeralPrimes.num_lt (by norm_num)) hPFloor)
-  have h2 : Γ ⊢[PRAAx] neg (rem two p ≐ zero) :=
-    not_dvd_of_lt (by ipra_le!) (lt_of_lt_of_le (by ipra_le! : Γ ⊢[PRAAx] lt two (num 46081)) hPFloor)
-  have hPow3 := SpreadNeighborDeterminantDivisor.prime_to_power hp h3 e
-  have hPow2 := SpreadNeighborDeterminantDivisor.prime_to_power hp h2 s
-  have hQNz := prime_not_dvd_mul hp h18480 (prime_not_dvd_mul hp (prime_not_dvd_mul hp h3 hPow3) hPow2)
-  have h4dNz := prime_not_dvd_mul hp h4 (prime_not_dvd_mul hp h9239 hQNz)
-  have h4dEq : Γ ⊢[PRAAx] num 4 * (num 9239 * conductor (inst1 towerAlpha x0) (inst1 towerBeta x0)) ≐
-      num 4 * (num 9239 * q) :=
-    congrMul (.eqRefl (num 4)) (congrMul (.eqRefl (num 9239)) hCond)
-  have hCop : Γ ⊢[PRAAx] neg (dvd p (num 4 * (num 9239 * conductor (inst1 towerAlpha x0) (inst1 towerBeta x0)))) :=
-    .impI (.impE h4dNz.wk ((congrAp2 remF h4dEq.wk (.eqRefl p)).eqSymm.eqTrans Prf.hyp0))
-  exact .andI hCond (.andI hPhi hCop)
-
 theorem tower_conductor_hensel_lift_of_room (s e p m G' F k : PTm n)
     (hp : Γ ⊢[PRAAx] prime p)
     (hRoom : Γ ⊢[PRAAx] le (succ (num 4 * phi (num 18480 * (num 3 * pw (num 3) e * pw two s)))) p)
@@ -1119,21 +1050,11 @@ theorem tower_conductor_hensel_lift_of_room (s e p m G' F k : PTm n)
   let A := towerLatticeInv s e
   let N := two * phi q
   let d := num 9239 * q
-  have hParams := tower_params_floor s e p hp hRoom
-  have hCond := hParams.andE₁
-  have hPhi := hParams.andE₂.andE₁
-  have hCop0 := hParams.andE₂.andE₂
-  have hd : Γ ⊢[PRAAx] num 9239 * conductor (inst1 towerAlpha x0) (inst1 towerBeta x0) ≐ d :=
-    congrMul (.eqRefl (num 9239)) hCond
-  have hCop : Γ ⊢[PRAAx] neg (dvd p (num 4 * d)) :=
-    .impI (.impE hCop0.wk
-      ((congrAp2 remF (congrMul (.eqRefl (num 4)) hd.wk).eqSymm (.eqRefl p)).eqSymm.eqTrans Prf.hyp0))
+  have hCop := (tower_coprime_of_room s e p hp hRoom).andE₂.andE₂
   have hPair := general_lattice_inverse_pair (Γ := Γ) bases (exponents towerAlpha towerBeta) (num 5) x0
     (bases_guard (Γ := Γ) (num 5) x0)
-  have hN : Γ ⊢[PRAAx] two * iterWidth bases (exponents towerAlpha towerBeta) (num 5) x0 ≐ N :=
-    congrMul (.eqRefl two) ((degree_totient towerAlpha towerBeta x0).eqTrans hPhi)
-  have hdFull : Γ ⊢[PRAAx] num 9239 * iterModulus bases (exponents towerAlpha towerBeta) (num 5) x0 ≐ d :=
-    congrMul (.eqRefl (num 9239)) ((power_product towerAlpha towerBeta x0).eqTrans hCond)
+  have hN := tower_dimension_eq (Γ := Γ) s e
+  have hdFull := tower_scale_eq (Γ := Γ) s e
   have hNatD : Γ ⊢[PRAAx] naturalPoint (num 9239 * iterModulus bases (exponents towerAlpha towerBeta) (num 5) x0) ≐
       naturalPoint d := by
     ipra_congr (naturalPoint (var 0) : PTm 1) with [hdFull] using [subst_naturalPoint]

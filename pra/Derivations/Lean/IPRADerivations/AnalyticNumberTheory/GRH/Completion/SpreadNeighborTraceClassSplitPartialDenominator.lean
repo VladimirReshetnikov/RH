@@ -34,34 +34,26 @@ variable {A B C D X Y : PTm n}
 
 open GaussianRationalNaturalScale (naturalPoint)
 open SpreadNeighborSplitWeak (width modulus tower_width gram neighbor model_precision tower_integral)
-open SpreadCodedCyclotomicGramInverse
-  (towerLattice towerAlpha towerBeta iterWidth iterForm iterInv iterModulus iter_spec)
+open SpreadCodedCyclotomicGramInverse (tower_modulus_eq tower_coprime_of_room)
 open SpreadCodedTowerHenselSeed
   (self_adjoint_congr_dim self_adjoint_iter matIntegral_congr_dim matIntegral_of_integerCells
    point_naturalPoint rightMap_scale_id_congr rightMap_scale_id_of_product_diagonal)
-open SpreadNeighborOrdinaryConductor (bases exponents bases_guard)
 open SpreadNeighborOrdinaryBlock (block)
 open GaussianRationalHorner (ofGaussian subst_ofGaussian)
 open ComplexLogarithmRemainder (oneCode)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open SpreadCodedTowerHenselSeed (qmul_naturalPoint_ofGaussian_oneCode)
-open SpreadNeighborOrdinaryConductor (power_product)
-open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_mul')
-open private tower_params_floor matIntegral_matScale_inv from
+open private matIntegral_matScale_inv from
   IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadCodedTowerHenselSeed
 
 theorem residual_unit (s e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (a : Γ ⊢[PRAAx] rem p (progression (modulus s e)) ≐ one) :
     Γ ⊢[PRAAx] le one (residualScale s e) ⋏ neg (dvd p (residualScale s e)) := by
-  have t := tower_params_floor s e p hp (tower_room s e hp a).andE₂
-  have h := iter_spec (Γ := Γ) bases (exponents towerAlpha towerBeta)
-    (num 5) (pairT s e) (bases_guard _ _)
-  have u := Common.pos_of_one_le (le_trans Common.one_le_two hp.andE₁)
-  have d := power_product (Γ := Γ) towerAlpha towerBeta (pairT s e)
-  refine .andI h.andE₂.andE₁ (.impI (t.andE₂.andE₂.wk.impE ?_))
-  have b := dvd_congr (d := p) d.wk Prf.hyp0
-  exact dvd_congr (mul_comm _ _) (dvd_mul' u.wk (num 4)
-    (dvd_congr (mul_comm _ _) (dvd_mul' u.wk (num 9239) b)))
+  have room := tower_room s e hp a
+  have h := tower_modulus_eq (Γ := Γ) s e
+  have hn := (tower_coprime_of_room s e p hp room.andE₂).andE₁
+  refine .andI (le_congr (.eqRefl one) h.eqSymm room.andE₁) (.impI (hn.wk.impE ?_))
+  exact dvd_congr (d := p) h.wk Prf.hyp0
 
 def divideForm (B q u : PTm n) := matScale (ofGaussian oneCode q) B u u
 
