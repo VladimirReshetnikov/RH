@@ -11,20 +11,11 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.SiteRead
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open HeckeColengthResidueSums (weightedVector subst_weightedVector weighted_vector_at
-  weightedCoordinate coordinateBody coordinate_body_at)
-open HeckeColengthResidueUnitSearch (coordinateVector coordinate_vector_at subst_coordinateVector)
-open TerminalJetResidueProducts (rem_sum_factor)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open HeckeColengthResidueSums (weightedVector weighted_vector_at coordinate_body_at)
 open Primes (prime)
-open Fermat (subst_prime)
-open LeanProofs.IPRA.Signum (sg)
-open Totatives (sg_lt sg_le)
-open GaussianRationalHorner (qmul subst_qmul evaluate subst_evaluate)
-open GaussianRationalFiniteSum (sum subst_sum)
-open MinorSite (localLeft subst_localLeft subst_polynomial subst_degree)
-open SourceEvaluation (liftedCoefficient liftedBody lifted_body_at retainedData subst_retainedData)
+open GaussianRationalHorner (qmul)
+open GaussianRationalFiniteSum (sum)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -47,8 +38,7 @@ theorem weighted_term {p k a b x y : PTm n} (hp : Γ ⊢[PRAAx] prime p)
     (ha : Γ ⊢[PRAAx] qAgrees p k (visibleNat a) x)
     (hb : Γ ⊢[PRAAx] qAgrees p k (visibleNat b) y) :
     Γ ⊢[PRAAx] qAgrees p k (visibleNat (a*b)) (qmul x y) :=
-  q_agree_congr (visible_mul _ _).eqSymm (.eqRefl _)
-    (q_agree_mul hp (visible_integral _ _ hp) (visible_integral _ _ hp) ha hb)
+  RationalPrimeDivisibility.q_agree_natural_mul hp ha hb
 
 #print axioms coordinate_agrees
 #print axioms weighted_term

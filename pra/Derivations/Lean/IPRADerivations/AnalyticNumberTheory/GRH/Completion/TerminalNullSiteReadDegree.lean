@@ -14,13 +14,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.SiteRead
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open HeckeColengthResidueSums (weightedVector subst_weightedVector weighted_vector_at
-  weightedCoordinate coordinateBody coordinate_body_at)
 open HeckeColengthResidueUnitSearch (coordinateVector coordinate_vector_at subst_coordinateVector)
-open TerminalJetResidueProducts (rem_sum_factor)
-open Primes (prime)
-open Fermat (subst_prime)
 open LeanProofs.IPRA.Signum (sg)
 open Totatives (sg_lt sg_le)
 
@@ -62,8 +56,7 @@ theorem mono (F A d e : PTm n) (h : Γ ⊢[PRAAx] low F A d) (leq : Γ ⊢[PRAAx
 theorem degree_basis (F i : PTm n) : Γ ⊢[PRAAx] low F (coordinateVector F i) i := by
   refine degree _ _ _ ?_
   ipra_enter [hl,hi] using [subst_coordinateVector]
-  exact (coordinate_vector_at _ _ _ hl).eqTrans (eqb_of_ne (.impI
-    (lt_irrefl _ _ (lt_congr (.eqRefl _) Prf.hyp0 hi.wk))))
+  exact (coordinate_vector_at _ _ _ hl).eqTrans (eqb_of_ne (Order.ne_symm (Common.ne_of_lt hi)))
 
 #print axioms tail_at
 #print axioms off

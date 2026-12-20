@@ -12,30 +12,15 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.SiteRead
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open HeckeColengthResidueSums (weightedVector subst_weightedVector weighted_vector_at
-  weightedCoordinate coordinateBody coordinate_body_at)
-open HeckeColengthResidueUnitSearch (coordinateVector coordinate_vector_at subst_coordinateVector)
-open TerminalJetResidueProducts (rem_sum_factor)
 open Primes (prime)
-open Fermat (subst_prime)
-open LeanProofs.IPRA.Signum (sg)
-open Totatives (sg_lt sg_le)
-open GaussianRationalHorner (qmul subst_qmul)
-open GaussianRationalFiniteProduct (qprod product_zero product_succ subst_qprod)
-open GaussianRationalFiniteSum (sum subst_sum)
-open RationalGaussianRealPart (embedBody)
-open GaussianRationalSyntheticBounds (natCode)
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianPolynomialDeterminant (wordCode subst_wordCode)
-open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit digit_bound count subst_count)
-open GaussianScalarDeterminant (factorBody factorData subst_factorData factor_body_at rawProduct
-  subst_rawProduct signedBody signedTerm signed_body_at scalarDet scalar_leibniz)
+open HeckeColengthResidueSums (weightedVector subst_weightedVector)
+open GaussianPolynomialDeterminant (wordCode)
+open LeanProofs.IPRA.Foundations.RuntimePermutationWords (count)
+open GaussianScalarDeterminant (factorBody factorData)
 open HeckeColengthPackedMinor (modulus width)
 open HeckeColengthPackedProducts (productTable subst_productTable)
 open HeckeColengthResidueDeterminant (termsData subst_termsData signBody productBody
-  sign_body_at product_body_at signTerm subst_signTerm productTerm subst_productTerm residueDeterminant)
+  sign_body_at product_body_at signTerm subst_signTerm)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -53,6 +38,18 @@ theorem det_as_sum (p F S H A m : PTm n) :
   ipra_congr (weightedVector signBody productBody (var 0) (var 1) (var 2) (var 3) : PTm 4)
     with [h.andE₁,h.andE₂,.eqRefl (count m),.eqRefl (data p F S H A m)] using [subst_weightedVector]
 
+theorem word_product_at (p F S H A m u : PTm n) :
+    Γ ⊢[PRAAx] inst2 productBody u (data p F S H A m) ≐
+      liftedProduct factorBody p F S H m (factorData A m (wordCode m u)) :=
+  let P := liftPacket p F S H
+  product_body_at (modulus P) (productTable P (liftTensor p F H)) (width P) (unit P) A m u
+
+theorem word_sign_at (p F S H A m u : PTm n) :
+    Γ ⊢[PRAAx] inst2 signBody u (data p F S H A m) ≐ signTerm (pw p (succ H)) m u := by
+  let P := liftPacket p F S H
+  refine (sign_body_at (modulus P) (productTable P (liftTensor p F H)) (width P) (unit P) A m u).eqTrans ?_
+  ipra_rw [(lift_fields (Γ := Γ) p F S H).andE₁] using [subst_signTerm]
+
 theorem signed_word (p F S H z d A B m u : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (room : Γ ⊢[PRAAx] lt (m*d) F)
     (h : Γ ⊢[PRAAx] cells p F H z d A B m) :
@@ -60,21 +57,14 @@ theorem signed_word (p F S H z d A B m u : PTm n)
     let R := inst2 productBody u x
     Γ ⊢[PRAAx] low F R (m*d) ⋏ qAgrees p (succ H)
       (visibleNat (inst2 signBody u x * value F R z)) (inst2 GaussianScalarDeterminant.signedBody u (pairT B m)) := by
-  intro x R
-  let P := liftPacket p F S H
-  let T := productTable P (liftTensor p F H)
-  have e : Γ ⊢[PRAAx] R ≐ liftedProduct factorBody p F S H m (factorData A m (wordCode m u)) :=
-    product_body_at (modulus P) T (width P) (unit P) A m u
-  have sign := sign_body_at (Γ := Γ) (modulus P) T (width P) (unit P) A m u
-  have eq : Γ ⊢[PRAAx] inst2 signBody u x ≐ signTerm (pw p (succ H)) m u := by
-    refine sign.eqTrans ?_
-    ipra_rw [(lift_fields (Γ := Γ) p F S H).andE₁] using [subst_signTerm]
+  dsimp only
   have prod := realize_word p F S H z d A B m (wordCode m u) hp room h
-  ipra_rw [e,eq] using [subst_low,subst_value,subst_visibleNat,subst_qAgrees]
-  exact .andI prod.andE₁ (q_agree_congr (visible_mul _ _).eqSymm (GaussianScalarDeterminant.signed_body_at B m u).eqSymm
-    (q_agree_mul hp (visible_integral _ _ hp) (visible_integral _ _ hp)
-      (sign_agrees p H m u hp) prod.andE₂))
+  ipra_rw [word_product_at,word_sign_at] using [subst_low,subst_value,subst_visibleNat,subst_qAgrees]
+  exact .andI prod.andE₁ (q_agree_congr (.eqRefl _) (GaussianScalarDeterminant.signed_body_at B m u).eqSymm
+    (RationalPrimeDivisibility.q_agree_natural_mul hp (sign_agrees p H m u hp) prod.andE₂))
 
+#print axioms word_product_at
+#print axioms word_sign_at
 #print axioms det_as_sum
 #print axioms signed_word
 

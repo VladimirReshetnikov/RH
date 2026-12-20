@@ -15,34 +15,16 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.SiteRead
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open HeckeColengthResidueSums (weightedVector subst_weightedVector weighted_vector_at
-  weightedCoordinate coordinateBody coordinate_body_at)
-open HeckeColengthResidueUnitSearch (coordinateVector coordinate_vector_at subst_coordinateVector)
-open TerminalJetResidueProducts (rem_sum_factor)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open Primes (prime)
-open Fermat (subst_prime)
-open LeanProofs.IPRA.Signum (sg)
-open Totatives (sg_lt sg_le)
-open GaussianRationalHorner (qmul subst_qmul)
-open GaussianRationalFiniteProduct (qprod product_zero product_succ subst_qprod)
-open GaussianRationalFiniteSum (sum subst_sum)
-open RationalGaussianRealPart (embedBody)
-open GaussianRationalSyntheticBounds (natCode)
-open MinorSubst (powerSites subst_powerSites minorAt subst_minorAt minorProd subst_minorProd
-  fitsSource subst_fitsSource actionData subst_actionData minorProductBody minor_product_at)
-open MinorSite (siteValues subst_siteValues)
-open ReplayLinear (unitValues subst_unitValues)
-open ReplaySource (minor subst_minor rawProduct subst_rawProduct rawBody rawData subst_rawData raw_body_at)
-open TerminalFillingTraceLabelCounts (traceHeightSum subst_traceHeightSum forwardHeightBody full_trace_height_sum)
-open MinorAxis (setup sField vField)
+open TerminalFillingTraceLabelCounts (traceHeightSum subst_traceHeightSum)
+open MinorAxis (setup vField)
 open MinorSite (count radix diagram)
 open MinorSource (records active)
 open ReplayLabel (budget budget_lt height_budget_lt canonical_site_rows)
 open SourceCoefficientReductionCellDiagram (cellDiagram)
 open SourceEvaluation (siteVectors raw_sites_at)
-open ReplayLinear (inputs unitTable)
+open ReplayLinear (inputs unitValues)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -61,6 +43,20 @@ def canonical (s : PTm n) :=
   let f := a.family s
   f.diagram ≐ cellDiagram f.shape f.rank f.level
 
+/-- The recorded target field preserves the height sum used for both
+evaluation and comparison at different precisions. -/
+theorem record_height_bound (E V G C b s : PTm n)
+    (hp : Γ ⊢[PRAAx] prime a.p) (hs : Γ ⊢[PRAAx] lt s a.Q)
+    (shape : Γ ⊢[PRAAx] setup (records a.records E V G C a.m a.Q b) a.records a.Q) :
+    let T := records a.records E V G C a.m a.Q b
+    let D := count a.records s
+    let h := traceHeightSum (vField (entry T s)) D D
+    Γ ⊢[PRAAx] (h ≐ traceHeightSum (entry V s) D D) ⋏ lt (h * budget a s) a.degree := by
+  dsimp only
+  have eq := (record_fields a.records E V G C a.m a.Q b s hs).andE₂.andE₂
+  ipra_rw [eq] using [subst_traceHeightSum]
+  exact .andI (.eqRefl _) (height_budget_lt a E V G C b s hp hs shape)
+
 theorem site_sample (E V G C b s H d z t : PTm n)
     (hp : Γ ⊢[PRAAx] prime a.p) (hs : Γ ⊢[PRAAx] lt s a.Q) (hb : Γ ⊢[PRAAx] le b a.N)
     (shape : Γ ⊢[PRAAx] setup (records a.records E V G C a.m a.Q b) a.records a.Q)
@@ -78,21 +74,17 @@ theorem site_sample (E V G C b s H d z t : PTm n)
   intro T D W X Y
   have ctx := record_context a.records E V G C a.m a.Q b s shape ok hs
   have h := canonical_site_rows a E V G C b s shape hs label valid limited hb
-  have eq := (record_fields a.records E V G C a.m a.Q b s hs).andE₂.andE₂
-  have size : Γ ⊢[PRAAx] lt (traceHeightSum (vField (entry T s)) D D * budget a s) a.degree := by
-    ipra_rw [eq] using [subst_traceHeightSum]
-    exact height_budget_lt a E V G C b s hp hs shape
+  have height := record_height_bound a E V G C b s hp hs shape
   have raw := realize_raw a.p a.degree a.S H a.Q b a.m d z a.directions _ _ _ W
     (entry E s) (radix a.records s) t (budget a s) hp ctx.andE₁ ctx.andE₂
-    (budget_lt a s hp hs) size h
+    (budget_lt a s hp hs) height.andE₂ h
   have e := record_value a.records E V G C a.m a.Q b s (succ d) (visibleNat z)
     (visibleNat (pw t W)) shape ok hs
   have read := raw_sites_at a.p a.degree a.S H a.directions (unitValues a.p a.degree H a.Q b a.m d z)
     b a.m T a.records a.Q s hs
-  have height : Γ ⊢[PRAAx] traceHeightSum (vField (entry T s)) D D ≐ traceHeightSum (entry V s) D D := by
-    ipra_rw [eq] using [subst_traceHeightSum]
-  exact realize_congr (congrMul height (.eqRefl _)) read.eqSymm e.eqSymm raw
+  exact realize_congr (congrMul height.andE₁ (.eqRefl _)) read.eqSymm e.eqSymm raw
 
+#print axioms record_height_bound
 #print axioms realize_congr
 #print axioms site_sample
 

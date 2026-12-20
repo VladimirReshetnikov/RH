@@ -1,3 +1,4 @@
+import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.PowerRemainder
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullSiteReadSupport
 
 /-! Compare all coefficients at a common modulus with a quantifier-free equation. -/
@@ -12,11 +13,9 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open HeckeColengthResidueUnitSearch (coordinateVector subst_coordinateVector)
-open TerminalJetResidueProducts (equalResidues subst_equalResidues)
+open TerminalJetResidueProducts (equalResidues)
 open HeckeColengthResidueAlgebra (packed_vectors_eq_of_entries)
 open Primes (prime)
-open Fermat (subst_prime)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -40,10 +39,8 @@ theorem same_of_entries (q F A B : PTm n)
     ((h.allOpen.wk.impE hi).eqTrans (coordinate_expansion_at _ _ _ _ hi).eqSymm)
 
 theorem drop_rem {p k H a : PTm n} (hp : Γ ⊢[PRAAx] prime p) (h : Γ ⊢[PRAAx] le k H) :
-    Γ ⊢[PRAAx] rem (rem a (pw p H)) (pw p k) ≐ rem a (pw p k) := by
-  have pos := Common.pos_of_two_le hp.andE₁
-  have factor := (congrAp2 powF (eq_add_of_le h) (.eqRefl p)).eqTrans (pw_add p k (monus H k))
-  exact Division.rem_rem_of_mul (Common.pos_pw pos k) (Common.pos_pw pos H) factor
+    Γ ⊢[PRAAx] rem (rem a (pw p H)) (pw p k) ≐ rem a (pw p k) :=
+  ModularArithmetic.rem_rem_power (le_trans Common.one_le_two hp.andE₁) h
 
 #print axioms same_at
 #print axioms same_of_entries

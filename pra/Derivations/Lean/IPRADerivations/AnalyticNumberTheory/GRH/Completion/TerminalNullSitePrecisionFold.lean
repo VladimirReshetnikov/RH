@@ -11,18 +11,11 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.SiteRead
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open HeckeColengthResidueUnitSearch (coordinateVector subst_coordinateVector)
-open TerminalJetResidueProducts (equalResidues subst_equalResidues)
-open HeckeColengthResidueAlgebra (packed_vectors_eq_of_entries)
+open LeanProofs.IPRA.Foundations.DisjointSums (prefix_mono)
 open Primes (prime)
 open Fermat (subst_prime)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-open private sum_prefix_le from
-  IPRADerivations.AnalyticNumberTheory.GRH.Completion.SourceCoefficientReductionSemiFillingSplits
 
 def stable (q F d A B : PTm n) := low F A d ⋏ same q F A B
 ipra_subst stable [subst_low,subst_same]
@@ -50,7 +43,8 @@ theorem stable_fold (f g w : PTm 2) (p k F S H K N x y t : PTm n)
     exact .andI (degree_basis _ _) (.eqRefl _)
   · ipra_step [ih,hi] with [hp,hkH,hkK,room] using [subst_stable,subst_liftedProduct,subst_prime]
     ipra_scope i sh Δ shifting [p,k,F,S,H,K,N,x,y,t]
-    have fit := lt_of_le_of_lt (sum_prefix_le w (succ i) N' t' hi) room
+    have fit : Δ ⊢[PRAAx] lt (ap2 (sumF w) (succ i) t') F' :=
+      lt_of_le_of_lt (prefix_mono w t' hi) room
     ipra_rw [sum_succ' w] at fit
     ipra_rw [sum_succ' w,ReplaySource.advance f,ReplaySource.advance g] using [subst_stable]
     exact stable_mul _ _ _ _ _ _ _ _ _ _ _ _ hp hkH hkK fit ih (h.allOpen.wk.wk.impE hi)

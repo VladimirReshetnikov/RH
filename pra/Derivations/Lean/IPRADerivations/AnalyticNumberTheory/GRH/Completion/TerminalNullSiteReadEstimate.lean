@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.GeneratedModels.Derivations
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullSiteReadAgreement
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullLiftDualEstimate
 
@@ -11,33 +12,20 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.SiteRead
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory Generated of_derivation)
+open LeanProofs.IPRA.Foundations.MaximalContexts (item)
 open Primes (prime)
 open MinorAxis (setup)
 open MinorSource (records sites targets width)
 open MinorSubst (volume)
 open TerminalFillingTraceLabelCounts (traceHeightSum)
-open HeckeColengthResidueSums (scalarVector scalar_vector_at scalar_vector_coordinates)
-open GaussianRationalHorner (qmul)
-open SourceEvaluation (determinantSum fillings extent)
-open LeanProofs.ConciseIPRA
-open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open TerminalModelGuard (theory maximal)
-open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
+open SourceEvaluation (fillings)
 open TerminalJetExponential (scales)
 open RationalPrimeValuation (nonzero)
-open TerminalFillingTraceLabelCounts (degreeCounts)
-open TerminalFillingKronecker (totalDegree)
-open TerminalJetDivisibility (coefficient)
-open GaussianRationalHorner (qzero)
-open ReplayLinear (network gridWidth localAgreement dualTest)
-open RationalDeterminantPrimeIntegral (integral)
+open ReplayLinear (network gridWidth localAgreement)
 open LiftDual (integralRows integral_estimate)
-
-variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 variable {M : PRAModel} {x : M.V} (a : FamilyNetwork 1)
 
@@ -47,11 +35,9 @@ theorem local_agreement (g : Generated M x) (P E V G Z b d : PTm 1) (hp : prime 
     (shape : setup (records a.records E V G Z a.m a.Q b) a.records a.Q ∈ theory M x) :
     localAgreement a (theory M x) P b (records a.records E V G Z a.m a.Q b) (unitInput a b) d := by
   intro z
-  have sites := MinorSite.valid_in_model a g ok
-  have ctx := prepend hp (prepend hb (prepend shape (prepend sites (prepend lab
-    (by simp [Uses] : Uses (theory M x) [])))))
-  exact close (maximal M x) ctx (replay_agreement a P E V G Z b d z
-    (item ctx 0) (item ctx 1) (item ctx 2) (item ctx 3) (item ctx 4))
+  have use := ipra_uses [hp, hb, shape, MinorSite.valid_in_model a g ok, lab]
+  have get := item use
+  exact of_derivation use (replay_agreement a P E V G Z b d z (get 0) (get 1) (get 2) (get 3) (get 4))
 
 variable (g : Generated M x) (hp : prime a.p ∈ theory M x)
     (D I C : PTm 1) (hI : le I D ∈ theory M x) (hs : scales a.p D I C ∈ theory M x)

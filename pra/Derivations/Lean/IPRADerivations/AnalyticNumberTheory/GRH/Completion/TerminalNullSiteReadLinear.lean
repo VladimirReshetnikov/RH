@@ -10,19 +10,10 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.SiteRead
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open HeckeColengthResidueSums (weightedVector subst_weightedVector weighted_vector_at
-  weightedCoordinate coordinateBody coordinate_body_at)
-open HeckeColengthResidueUnitSearch (coordinateVector coordinate_vector_at subst_coordinateVector)
-open TerminalJetResidueProducts (rem_sum_factor)
-open Primes (prime)
-open Fermat (subst_prime)
-open LeanProofs.IPRA.Signum (sg)
-open Totatives (sg_lt sg_le)
-open HeckeColengthResidueSums (scalarVector subst_scalarVector scalar_vector_at
-  weighted_vector_succ weighted_vector_zero_coordinates)
+open HeckeColengthResidueSums (weightedVector subst_weightedVector scalarVector subst_scalarVector
+  scalar_vector_at weighted_vector_succ weighted_vector_zero_coordinates)
 open HeckeColengthResidueAdd (sumVector subst_sumVector sum_vector_at)
+open TerminalJetResidueProducts (rem_sum_factor)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -54,14 +45,12 @@ def term (w f : PTm 2) : PTm 2 :=
 
 theorem term_at (w f : PTm 2) (F z x i : PTm n) :
     Γ ⊢[PRAAx] inst2 (term w f) i (pairT (pairT F z) x) ≐ inst2 w i x * value F (inst2 f i x) z := by
-  change Γ ⊢[PRAAx] Syn.subst ![i,pairT (pairT F z) x] (term w f) ≐ _
-  simp only [term,PTm.subst_mul,subst_value,subst_inst2,subst_fstT,subst_sndT,
-    Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
-  have a := fst_pair (Γ := Γ) (pairT F z) x
+  ipra_eval [term,subst_value,subst_inst2]
   have b := snd_pair (Γ := Γ) (pairT F z) x
   refine congrMul (congrInst2 w (.eqRefl i) b) ?_
+  change Γ ⊢[PRAAx] value F (inst2 f i (sndT (pairT (pairT F z) x))) z ≐ _
   ipra_congr (value (var 0) (var 1) (var 2) : PTm 3)
-    with [a.fstE,congrInst2 f (.eqRefl i) b,a.sndE] using [subst_value]
+    with [.eqRefl F,congrInst2 f (.eqRefl i) b,.eqRefl z] using [subst_value]
 
 theorem value_weighted (w f : PTm 2) (q F N x z : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
     Γ ⊢[PRAAx] rem (value F (weightedVector w f q F N x) z) q ≐
