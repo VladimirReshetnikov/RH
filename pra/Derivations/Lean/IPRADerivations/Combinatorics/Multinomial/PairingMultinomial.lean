@@ -1,20 +1,19 @@
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.BinomialValuationBound
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Source.HeckeColengthExponentReading
-import IPRADerivations.AnalyticNumberTheory.GRH.Primes.Progressions.PrimePowerComparator
+import IPRADerivations.Combinatorics.Multinomial.ExponentReading
+import IPRADerivations.Foundations.StandardModel.StandardFolds
 import Mathlib.Data.Nat.Choose.Multinomial
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.ValuationMul
 
-/-! Compute the literal product of multinomial denominators in the
-original Hecke coefficient order and bound its prime valuation. -/
+/-! Compute the product of multinomial coefficients of a homogeneous
+exponent array and bound its prime valuation. -/
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthPairingMultinomial
 
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue)
-open StandardArithmetic (eval_mul eval_add eval_monus eval_quo eval_factF eval_succ eval_inst2)
+open StandardArithmetic (eval_mul eval_add eval_monus eval_quo eval_factF)
 open LeanProofs.IPRA.Foundations.StandardNumeralEvaluation (eval_num)
-open PrimePowerComparator (eval_prodF)
-open HeckeColengthPackedMinor (read_digit)
+open LeanProofs.IPRA.Foundations.StandardFolds (eval_prodF eval_inst2_num)
 open HeckeColengthExponentReading (exponentEquiv)
 open LeanProofs.IPRA.Combinatorics.Binomial (binom bden)
 open LeanProofs.IPRA.Analysis.Products (fact)
@@ -23,7 +22,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val)
 open LeanProofs.IPRA.AnalyticNumberTheory.ValuationMul (val_one val_congr val_mul binom_pos)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open HeckeColengthBinomialValuation (val_binom_below_power)
-open HeckeColengthExponentWords (letterCount variableCount degree exponentDigit subst_exponentDigit
+open HeckeColengthExponentWords (letterCount variableCount degree exponentDigit subst_exponentDigit eval_exponent_digit
   blockPrefixDegree subst_blockPrefixDegree block_prefix_degree_succ block_prefix_degree_le eval_block_prefix_degree
   blockDegree subst_blockDegree exponentCount exponentWords retained_exponent_degree_at)
 
@@ -93,11 +92,7 @@ private def digitBinomialBody : PTm 2 :=
 
 private theorem digit_binomial_at (P W s b : PTm k) :
     Γ ⊢[PRAAx] inst2 digitBinomialBody b (digitData P W s) ≐ digitBinomial P W s b := by
-  simp only [digitBinomialBody, digitData, inst2, subst_digitBinomial, subst_fstT, subst_sndT,
-    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
-  have ws := snd_pair (Γ := Γ) P (pairT W s)
-  ipra_congr (digitBinomial (var 0) (var 1) (var 2) (var 3) : PTm 4)
-    with [fst_pair P (pairT W s), ws.fstE, ws.sndE, .eqRefl b]
+  ipra_eval [digitBinomialBody, digitData, subst_digitBinomial]
 
 /-- The multinomial coefficient of one original letter, as the
 product of the binomial insertions of its exponents. -/
@@ -145,10 +140,7 @@ private def letterMultinomialBody : PTm 2 :=
 
 private theorem letter_multinomial_at (P W s : PTm k) :
     Γ ⊢[PRAAx] inst2 letterMultinomialBody s (pairT P W) ≐ letterMultinomial P W s := by
-  simp only [letterMultinomialBody, inst2, subst_letterMultinomial, subst_fstT, subst_sndT, Syn.subst_var,
-    Matrix.cons_val_zero, Matrix.cons_val_one]
-  ipra_congr (letterMultinomial (var 0) (var 1) (var 2) : PTm 3)
-    with [fst_pair P W, snd_pair P W, .eqRefl s]
+  ipra_eval [letterMultinomialBody, subst_letterMultinomial]
 
 /-- The source denominator `b′` is a product of the original
 multinomials, over the actual number of letters. -/
@@ -215,8 +207,7 @@ theorem letter_multinomial_reads (P W s : PTm k) (e : Fin k → ℕ) :
   refine Finset.prod_congr rfl fun b _ => ?_
   let b' : PTm k := num b
   have digit : termValue (exponentDigit P W s b') e = d b := by
-    have pos : 0 < termValue (succ (succ (degree P))) e := by simp only [eval_succ]; omega
-    rw [exponentDigit, read_digit _ _ _ e pos, eval_add, eval_mul, eval_num, eval_succ, eval_succ]
+    rw [eval_exponent_digit, eval_num]
   have pref : termValue (blockPrefixDegree P W s b') e = ∑ j ∈ Finset.range b, d j := by
     have read := eval_block_prefix_degree P W s b' e
     rw [eval_num] at read
@@ -229,9 +220,7 @@ theorem letter_multinomial_reads (P W s : PTm k) (e : Fin k → ℕ) :
   have le : termValue (exponentDigit P W s b') e ≤ termValue (blockPrefixDegree P W s (succ b')) e := by
     rw [digit, total]
     exact Nat.le_add_right _ _
-  have read := StandardArithmetic.eval_eq e (digit_binomial_at P W s b')
-  rw [eval_inst2, eval_num] at read
-  rw [read, digitBinomial, eval_binomial _ _ e le, total, digit]
+  rw [eval_inst2_num e (digit_binomial_at P W s (num b)), digitBinomial, eval_binomial _ _ e le, total, digit]
 
 /-- The denominator produced from the actual retained code is the
 product of native multinomials in exactly its source coefficient row. -/
@@ -245,15 +234,12 @@ theorem retained_pairing_denominator_reads (P : PTm k) (e : Fin k → ℕ)
   unfold pairingDenominator
   rw [eval_prodF, ← Fin.prod_univ_eq_prod_range]
   refine Finset.prod_congr rfl fun s _ => ?_
-  let s' : PTm k := num s.val
-  have read := StandardArithmetic.eval_eq e (letter_multinomial_at P W s')
-  rw [eval_inst2, eval_num] at read
-  rw [read, letter_multinomial_reads]
+  rw [eval_inst2_num e (letter_multinomial_at P W (num s.val)), letter_multinomial_reads]
   let r := termValue (degree P) e+2
   let K := termValue (variableCount P) e
   let d := fun b : ℕ => termValue W e / r^(b+K*s.val) % r
   have value (b : Fin (termValue (variableCount P) e)) : A.val s b = d b.val := rfl
-  simp only [s', eval_num]
+  simp only [eval_num]
   change Nat.multinomial (Finset.range K) d = Nat.multinomial Finset.univ (A.val s)
   simp only [Nat.multinomial, value]
   rw [Fin.sum_univ_eq_sum_range d K, Fin.prod_univ_eq_prod_range (fun b => (d b).factorial) K]

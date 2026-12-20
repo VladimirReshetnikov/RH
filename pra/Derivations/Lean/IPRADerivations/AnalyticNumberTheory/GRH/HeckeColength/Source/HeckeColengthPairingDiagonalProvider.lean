@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.ModularArithmetic.CofactorInverse
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Source.HeckeColengthPairingMultinomial
+import IPRADerivations.Combinatorics.Multinomial.PairingMultinomial
 
 /-! The two original Hecke diagonal weights are computed for each
 literal retained exponent column at its prescribed prime precision. -/

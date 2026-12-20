@@ -29,6 +29,7 @@ at a point of a PRA model.
 - [Packed minors](Packed/PackedMinor.lean) read columns of a matrix augmented by a scalar identity block. Compute the [selected determinant](Packed/SelectedDeterminant.lean), [search for a quotient](Packed/QuotientSearch.lean) and [recover a unit](Packed/ResidueUnitSearch.lean) from the multiplication tensor.
 - [Quotient search](Pivot/PivotQuotient.lean) chooses the least accepted word. A zero target gives zero even after [negation](Pivot/NegativeWord.lean).
 - [Pivot matrices](Pivot/PivotMatrix.lean) replace one identity column. The [determinant proof](Pivot/PivotUnitReading.lean) keeps the identity permutation and uses the recovered unit.
+- [Read the matrix entry for one letter](SymmetricPower/CompiledLetter.lean) as a product indexed by the [homogeneous exponents](../../Combinatorics/Multinomial/ExponentReading.lean).
 - [Symmetric powers](SymmetricPower/SymmetricPowerFromExponents.lean) use [histograms](SymmetricPower/AssignmentHistogram.lean) to count occurrences in a word and select the required monomial.
 
 See the [module catalog](MODULES.md) for the derivations and their source packets.

@@ -1,7 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.FirstLayerPhi
 import IPRADerivations.Foundations.MasterCertificate
 import IPRADerivations.Foundations.StandardModel.StandardEuclideanReading
-import IPRADerivations.Foundations.StandardModel.StandardNumeralEvaluation
+import IPRADerivations.Foundations.StandardModel.StandardFolds
 
 /-!
 # Divisor decomposition of the gcd comparator in iPRA
@@ -192,23 +192,9 @@ theorem comparator_product_eq_progression_products (R m N : PTm n) (hm : Γ ⊢[
     (h.eqTrans (weighted_column_at (Syn.shift R) (Syn.shift N) (Syn.shift m) (var 0)).eqSymm)
 
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue)
-open StandardArithmetic (eval_ap2 eval_mul eval_succ eval_var eval_inst2 eval_monus eval_pw eval_zero)
-open LeanProofs.IPRA.Foundations.StandardNumeralEvaluation (eval_num)
-
-/-- Read a compiled natural product as the corresponding finite product. -/
-theorem eval_prodF (F : PTm 2) (N z : PTm n) (e : Fin n → ℕ) :
-    termValue (ap2 (prodF F) N z) e = ∏ i ∈ Finset.range (termValue N e), termValue F ![i,termValue z e] := by
-  rw [eval_ap2]
-  generalize termValue z e = w
-  generalize termValue N e = k
-  induction k with
-  | zero =>
-    have h := StandardArithmetic.eval_eq (fun _ : Fin 1 => w) (prod_zero F (var 0 : PTm 1))
-    simpa only [eval_ap2, eval_zero, eval_succ, eval_var, Finset.range_zero, Finset.prod_empty, Nat.zero_add] using h
-  | succ k ih =>
-    have h := StandardArithmetic.eval_eq ![k,w] (prod_succ_inst F (var 0 : PTm 2) (var 1))
-    simpa only [eval_ap2, eval_mul, eval_succ, eval_var, eval_inst2, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.head_cons, Finset.prod_range_succ, ih] using h
+open StandardArithmetic (eval_monus eval_pw)
+open LeanProofs.IPRA.Foundations.StandardFolds (eval_inst2_num)
+export LeanProofs.IPRA.Foundations.StandardFolds (eval_prodF)
 
 /-- Read the actual comparator on a coded table of positive prime powers. -/
 theorem read_comparator_product (R m N : PTm n) (e : Fin n → ℕ)
@@ -220,9 +206,7 @@ theorem read_comparator_product (R m N : PTm n) (e : Fin n → ℕ)
   rw [eval_prodF]
   apply Finset.prod_congr rfl
   intro i hi
-  have eq := (eval_inst2 gcdRow (num i) (pairT R m) e).symm
-  rw [eval_num] at eq
-  rw [eq, StandardArithmetic.eval_eq e (gcd_row_at (num i) R m)]
+  rw [eval_inst2_num e (gcd_row_at (num i) R m)]
   simp only [gcdFactor, eval_pw]
   have hpos : 0 < termValue (monus (sndT (entry R (num i))) one) e := by
     rw [eval_monus]

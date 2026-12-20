@@ -2,9 +2,11 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **500 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
+This directory contains **503 Lean modules** deriving combinatorial identities, congruences, and finite extremal results in `Prf PRAAx` from the packets in [`pra/docs/proofs/combinatorics/`](../../../../docs/proofs/combinatorics/README.md).
 
 ## Main themes
+
+- [Enumerate homogeneous exponents](Multinomial/ExponentWords.lean), [read the enumeration as a bijection](Multinomial/ExponentReading.lean) and [evaluate products of multinomial coefficients](Multinomial/PairingMultinomial.lean).
 
 - **Ordered frames** give [a two-term recurrence](FrameMoments/FrameProducts.lean) for [scaled frame counts](FrameMoments/ScaledFrames.lean). [Alternating terms](FrameMoments/AlternatingTerms.lean) give [the two moment recurrences](FrameMoments/AlternatingSums.lean) and [division-free interpolation](FrameMoments/Interpolation.lean). [Weight the frame counts](FrameMoments/WeightedFrames.lean) and [reduce to the final moment](FrameMoments/Vanishing.lean) to [evaluate the norm](FrameMoments/Norm.lean) under the [specified values on the support](FrameMoments/Profile.lean). [Compute the weighted moments by counting rows and columns](FrameMoments/Incidence.lean). [Derive the update from lift counts](FrameMoments/LiftCounts.lean) and [average successive weights](FrameMoments/LiftAveraging.lean). [Compute the height](FrameMoments/LiftSequence.lean) from occupied cosets and [derive the power counts](FrameMoments/LiftHistory.lean).
 - [Count kernels by residue incidence](WeightedTests/ResidueIncidence.lean).

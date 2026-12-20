@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Source.HeckeColengthSourceReadback
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Source.HeckeColengthExponentReading
+import IPRADerivations.Combinatorics.Multinomial.ExponentReading
 
 /-!
 # The generated edge entry in its computed exponent order
@@ -77,7 +77,7 @@ theorem read_generated_retained_source_entry {K Edge Label : Type*}
         ∑ t, φ (termValue p e) ^ arrayDepth (termValue cut e) (termValue initial e) t *
           (leftLetter b t * rightLetter b t)
       else 0 := by
-  letI : Fintype (HomogeneousExponents (termValue (letterCount Q) e)
+  let : Fintype (HomogeneousExponents (termValue (letterCount Q) e)
       (termValue (variableCount Q) e) (termValue (degree Q) e)) := Fintype.ofEquiv _ (exponentEquiv Q e)
   dsimp only
   apply read_generated_source_entry φ C E (exponentCount Q) p O Y S A B (letterCount Q) (variableCount Q) cut

@@ -1,4 +1,7 @@
-import IPRADerivations.Algebra.FiniteAlgebra.Packed.PackedMinor
+import IPRADerivations.Combinatorics.Multinomial.ExponentWords
+import IPRADerivations.AnalyticNumberTheory.Riemann.AggregateReading
+import IPRADerivations.Foundations.StandardModel.StandardEuclideanReading
+import Mathlib.Logic.Equiv.Fin.Basic
 import IPRADerivations.Foundations.SequenceComposition
 
 /-!
@@ -16,8 +19,9 @@ open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit subst_digit)
-open HeckeColengthPackedMinor (read_digit)
-open StandardArithmetic (eval_rem eval_quo eval_zero eval_two eval_succ eval_mul eval_sumF eval_inst2 eval_monus
+open LeanProofs.IPRA.Foundations.RadixWords (eval_digit)
+open LeanProofs.IPRA.Foundations.StandardFolds (eval_inst2_num)
+open StandardArithmetic (eval_rem eval_quo eval_zero eval_two eval_succ eval_mul eval_sumF eval_monus
   eval_eq_single holds_lt)
 open StandardEuclideanReading (eval_eqb)
 open LeanProofs.IPRA.Foundations.StandardNumeralEvaluation (eval_num)
@@ -69,15 +73,7 @@ private def depthBody : PTm 2 :=
 
 private theorem depth_body_at (K r initial n W z : PTm k) :
     Γ ⊢[PRAAx] inst2 depthBody z (depthData K r initial n W) ≐ contribution K r initial n W z := by
-  simp only [depthBody, depthData, inst2, subst_contribution, subst_fstT, subst_sndT,
-    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
-  have kr := fst_pair (Γ := Γ) (pairT K r) (pairT (pairT initial n) W)
-  have tail := snd_pair (Γ := Γ) (pairT K r) (pairT (pairT initial n) W)
-  have ini := (congrFst tail).eqTrans (fst_pair (pairT initial n) W)
-  ipra_congr (contribution (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) : PTm 6)
-    with [(congrFst kr).eqTrans (fst_pair K r), (congrSnd kr).eqTrans (snd_pair K r),
-      (congrFst ini).eqTrans (fst_pair initial n), (congrSnd ini).eqTrans (snd_pair initial n),
-      (congrSnd tail).eqTrans (snd_pair (pairT initial n) W), .eqRefl z]
+  ipra_eval [depthBody, depthData, subst_contribution]
 
 /-- Sum the selected digits of one actual letter-major exponent word.
 Its digit radix is the original degree plus two. -/
@@ -112,9 +108,8 @@ theorem eval_depth_from_word (N K r initial n W : PTm k) (e : Fin k → ℕ)
     rw [hz, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt b.isLt]
   have hRadix : 0 < termValue (succ (succ n)) e := by simp only [eval_succ]; omega
   change termValue depthBody ![z, termValue (depthData K r initial n W) e] = _
-  have hBody := StandardArithmetic.eval_eq e (depth_body_at K r initial n W (num z))
-  rw [eval_inst2, eval_num] at hBody
-  rw [hBody, contribution, eval_mul, read_digit _ _ _ e hRadix,
+  rw [eval_inst2_num e (depth_body_at K r initial n W (num z)), contribution, eval_mul,
+    eval_digit _ _ _ e hRadix,
     eval_deep_bit _ _ _ _ e hInitial, eval_quo _ _ e hK, eval_rem _ _ e hK, eval_num,
     eval_succ, eval_succ, hdiv, hmod, hz]
 
@@ -146,17 +141,8 @@ theorem computed_depths_at (E N K r initial n W t : PTm k) (ht : Γ ⊢[PRAAx] l
     Γ ⊢[PRAAx] entry (computedDepths E N K r initial n W) t ≐
       depthFromWord N K r initial n (entry W t) := by
   refine (sequence_decode scheduleBody ht).eqTrans ?_
-  simp only [scheduleBody, scheduleData, inst2, subst_scheduledDepth, subst_fstT, subst_sndT,
-    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
-  have nk := fst_pair (Γ := Γ) (pairT N K) (pairT (pairT r initial) (pairT n W))
-  have tail := snd_pair (Γ := Γ) (pairT N K) (pairT (pairT r initial) (pairT n W))
-  have ri := (congrFst tail).eqTrans (fst_pair (pairT r initial) (pairT n W))
-  have nw := (congrSnd tail).eqTrans (snd_pair (pairT r initial) (pairT n W))
   change Γ ⊢[PRAAx] _ ≐ scheduledDepth N K r initial n W t
-  ipra_congr (scheduledDepth (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) : PTm 7)
-    with [(congrFst nk).eqTrans (fst_pair N K), (congrSnd nk).eqTrans (snd_pair N K),
-      (congrFst ri).eqTrans (fst_pair r initial), (congrSnd ri).eqTrans (snd_pair r initial),
-      (congrFst nw).eqTrans (fst_pair n W), (congrSnd nw).eqTrans (snd_pair n W), .eqRefl t]
+  ipra_eval [scheduleBody, scheduleData, subst_scheduledDepth]
 
 /-- A live position reads the result of the actual exponent-word
 computation in the standard model. -/
@@ -168,3 +154,19 @@ theorem eval_computed_depths_at (E N K r initial n W : PTm k) (e : Fin k → ℕ
     (computed_depths_at E N K r initial n W (num t.val) Prf.hyp0)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthDepthSchedule
+
+namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthExponentWords
+
+open_ipra exports
+open HeckeColengthDepthSchedule (computedDepths subst_computedDepths)
+
+variable {k : ℕ}
+
+/-- Compute the actual depth sequence of the retained original words
+using only the initial letter parity and the parahoric cut. -/
+def retainedDepths (P cut initial : PTm k) : PTm k :=
+  computedDepths (exponentCount P) (letterCount P) (variableCount P) cut initial (degree P) (exponentWords P)
+
+ipra_subst retainedDepths [subst_computedDepths, subst_exponentCount, subst_exponentWords, subst_fstT, subst_sndT]
+
+end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthExponentWords

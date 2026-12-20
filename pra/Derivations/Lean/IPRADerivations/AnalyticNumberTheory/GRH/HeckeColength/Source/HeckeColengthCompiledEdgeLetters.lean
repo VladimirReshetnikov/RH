@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Source.HeckeColengthCompiledLetter
+import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Source.HeckeColengthDepthSchedule
+import IPRADerivations.Algebra.FiniteAlgebra.SymmetricPower.CompiledLetter
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Source.HeckeColengthComputedEdge
 
 /-!

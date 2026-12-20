@@ -1,3 +1,4 @@
+import IPRADerivations.Foundations.StandardModel.StandardFolds
 import IPRADerivations.Algebra.FiniteAlgebra.SymmetricPower.AssignmentHistogram
 import IPRADerivations.Algebra.FiniteAlgebra.Packed.SelectedDeterminant
 import IPRADerivations.Core.Fubini
@@ -9,7 +10,7 @@ The paired histogram uses the original `(column,row)` order. -/
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthAverageOrbitIncidence
 
 open_ipra exports
-open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms naturalTerms_sound term_subst)
+open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms naturalTerms_sound)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.RuntimeWordAppend (divide_unique divide_spec)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit)
@@ -18,9 +19,10 @@ open HeckeColengthAssignmentHistogram (assignmentCount assignmentHistogramBody a
 open HeckeColengthSelectedDeterminant (residueWordVector residue_word_vector_at)
 open TerminalRowMultiplicity (subst_digitRows)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula formula_subst bit bit_subst bounded_reflection)
-open StandardArithmetic (eval_sumF eval_inst2 eval_add eval_mul eval_var eval_shift holds_lt)
-open RuntimeDeterminantPermutationReading (eval_entry)
-open StandardGaussianFiniteFolds (eval_numeral)
+open StandardArithmetic (eval_sumF eval_add eval_mul eval_var eval_shift holds_lt)
+open LeanProofs.IPRA.Foundations.StandardFolds (eval_inst_num eval_inst2_num)
+open LeanProofs.IPRA.Foundations.StandardSequence (eval_entry)
+open LeanProofs.IPRA.Foundations.StandardNumeralEvaluation (eval_num)
 open StandardEuclideanReading (eval_eqb)
 open scoped BigOperators
 
@@ -63,10 +65,7 @@ theorem orbit_pair_count_reads (K d I J r : PTm k) (e : Fin k → ℕ) :
   unfold orbitPairCount
   rw [eval_sumF, ← Fin.sum_univ_eq_sum_range]
   refine Finset.sum_congr rfl fun l _ => ?_
-  conv_lhs => rw [← eval_numeral l.val e, ← eval_inst2,
-    StandardArithmetic.eval_eq e (count_body_at K I J r (num l.val))]
-  rw [eval_eqb, slot, eval_add,
-    eval_mul]
+  rw [eval_inst2_num e (count_body_at K I J r (num l.val)), eval_eqb, slot, eval_add, eval_mul]
 
 private def incidenceSyntax (K d I J A B : PTm k) : BFm k := .and
   (.all (K*K) (.eq (orbitPairCount (Syn.shift K) (Syn.shift d) (Syn.shift I) (Syn.shift J) (var 0))
@@ -122,14 +121,8 @@ theorem orbit_incidence_block_at (K d I J A B l : PTm k) (hl : Γ ⊢[PRAAx] lt 
 private theorem eval_shifted_orbit_pair_count (K d I J : PTm k) (e : Fin k → ℕ) (r : ℕ) :
     termValue (orbitPairCount K d I J (num r)) e =
       termValue (orbitPairCount (Syn.shift K) (Syn.shift d) (Syn.shift I) (Syn.shift J) (var 0)) (Fin.cases r e) := by
-  have h := term_subst (orbitPairCount (Syn.shift K) (Syn.shift d) (Syn.shift I) (Syn.shift J) (var 0))
-    (Syn.inst (num r)) e
-  have val : (fun i => termValue (Syn.inst (num r : PTm k) i) e) = Fin.cases r e := by
-    funext i
-    refine Fin.cases ?_ (fun _ => ?_) i
-    · simp only [Syn.inst_zero, Fin.cases_zero, eval_numeral]
-    · rfl
-  simpa only [val, subst_orbitPairCount, Syn.subst_inst_shift, Syn.subst_var, Syn.inst_zero] using h
+  rw [← eval_inst_num]
+  simp only [subst_orbitPairCount, Syn.subst_inst_shift, Syn.subst_var, Syn.inst_zero]
 
 /-- Standard evaluation tests exactly the original histogram and block
 conditions, including failure when any source position differs. -/
@@ -142,7 +135,7 @@ theorem orbit_incidence_bit_reads (K d I J A B : PTm k) (e : Fin k → ℕ) :
   have h := naturalTerms_sound (orbit_incidence_reflect (Γ := []) K d I J A B) e (by simp)
   have sem : termValue (orbitIncidenceBit K d I J A B) e = termValue one e ↔
       naturalTerms.Holds (orbitIncidenceValid K d I J A B) e := ⟨h.1, h.2⟩
-  rw [show termValue (one : PTm k) e = 1 from eval_numeral 1 e] at sem
+  rw [show termValue (one : PTm k) e = 1 from eval_num 1 e] at sem
   refine sem.trans ?_
   change ((∀ r : ℕ, naturalTerms.Holds (lt (var 0) (Syn.shift (K*K))) (Fin.cases r e) →
     termValue (orbitPairCount (Syn.shift K) (Syn.shift d) (Syn.shift I) (Syn.shift J) (var 0)) (Fin.cases r e) =
@@ -151,7 +144,7 @@ theorem orbit_incidence_bit_reads (K d I J A B : PTm k) (e : Fin k → ℕ) :
       termValue (entry (Syn.shift B) (entry (Syn.shift I) (var 0))) (Fin.cases l e) =
         termValue (entry (Syn.shift B) (entry (Syn.shift J) (var 0))) (Fin.cases l e))) ↔ _
   simp only [holds_lt, eval_var, Fin.cases_zero, eval_shift, eval_mul, ← eval_shifted_orbit_pair_count,
-    eval_entry, eval_numeral]
+    eval_entry, eval_num]
   exact ⟨fun ⟨ha, hb⟩ => ⟨fun r => ha r.val r.isLt, fun l => hb l.val l.isLt⟩,
     fun ⟨ha, hb⟩ => ⟨fun r hr => ha ⟨r,hr⟩, fun l hl => hb ⟨l,hl⟩⟩⟩
 
@@ -173,7 +166,7 @@ theorem orbit_incidence_matches_source (K d I J A B : PTm k) (e : Fin k → ℕ)
   let μ := ∑ l : Fin (termValue d e), Finsupp.single (j l, i l) (1 : ℕ)
   have hμ (z : Fin (termValue K e) × Fin (termValue K e)) :
       termValue (orbitPairCount K d I J (num (E z).val)) e = μ z := by
-    rw [orbit_pair_count_reads, eval_numeral]
+    rw [orbit_pair_count_reads, eval_num]
     simp only [μ, Finsupp.finsetSum_apply]
     refine Finset.sum_congr rfl fun l _ => ?_
     rw [hJ l, hI l, Finsupp.single_apply]
@@ -189,7 +182,7 @@ theorem orbit_incidence_matches_source (K d I J A B : PTm k) (e : Fin k → ℕ)
     rw [eval_entry, eval_entry B (entry J (num l.val)), hI l, hJ l]
     have bi := hB (i l)
     have bj := hB (j l)
-    simp only [eval_entry, eval_numeral] at bi bj
+    simp only [eval_entry, eval_num] at bi bj
     rw [bi, bj]
   rw [orbit_incidence_bit_reads]
   constructor

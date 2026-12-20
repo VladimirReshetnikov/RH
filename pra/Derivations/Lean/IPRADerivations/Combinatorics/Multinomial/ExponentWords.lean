@@ -1,30 +1,32 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Source.HeckeColengthDepthSchedule
+import IPRADerivations.Core.EvalTactics
+import IPRADerivations.Foundations.StandardModel.RadixWords
+import IPRADerivations.Foundations.StandardModel.StandardFolds
+import Mathlib.Data.Fintype.BigOperators
 import IPRADerivations.Foundations.FilteredEnumerationCode
 import IPRADerivations.Foundations.BoundedSyntax
 
 /-!
-# The retained original exponent words
+# Enumerate homogeneous exponent arrays by radix words
 
-An exponent vector has one block of variables per Frobenius letter.
-Keep a word exactly when each block has the same specified degree.
-The word order is the increasing order of the original letter-major
-radix encoding.
+A word contains a block of exponents for each letter. Keep it exactly
+when all blocks have the prescribed degree, in increasing order of the
+letter-major radix encoding.
 -/
 
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthExponentWords
 
 open_ipra exports
-open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms term_subst)
+open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms)
 open LeanProofs.IPRA.Foundations.BoundedSyntax
   (BFm formula formula_subst bit bit_subst bit_cases bounded_reflection)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_decode subst_sequence)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit subst_digit)
 open LeanProofs.IPRA.Foundations
-open StandardArithmetic (eval_sumF eval_inst2 eval_succ eval_add eval_mul eval_var eval_shift holds_lt)
+open StandardArithmetic (eval_sumF eval_succ eval_add eval_mul eval_var eval_shift holds_lt)
 open LeanProofs.IPRA.Foundations.StandardNumeralEvaluation (eval_num)
-open HeckeColengthPackedMinor (read_digit)
-open HeckeColengthDepthSchedule (computedDepths subst_computedDepths)
+open RadixWords (eval_digit)
+open StandardFolds (eval_inst_num eval_inst2_num)
 
 open scoped BigOperators
 
@@ -48,6 +50,13 @@ def exponentDigit (P W s b : PTm k) : PTm k :=
 
 ipra_subst exponentDigit [subst_digit, subst_fstT, subst_sndT]
 
+theorem eval_exponent_digit (P W s b : PTm k) (e : Fin k → ℕ) :
+    termValue (exponentDigit P W s b) e =
+      (termValue W e / (termValue (degree P) e+2)^(termValue b e+
+        termValue (variableCount P) e*termValue s e)) % (termValue (degree P) e+2) := by
+  have pos : 0 < termValue (succ (succ (degree P))) e := by simp only [eval_succ]; omega
+  rw [exponentDigit, eval_digit _ _ _ e pos, eval_add, eval_mul, eval_succ, eval_succ]
+
 private def degreeData (P W s : PTm k) : PTm k := pairT P (pairT W s)
 
 ipra_subst degreeData [subst_pairT]
@@ -69,12 +78,17 @@ ipra_subst blockDegree [subst_blockPrefixDegree, subst_fstT, subst_sndT]
 
 private theorem degree_body_at (P W s b : PTm k) :
     Γ ⊢[PRAAx] inst2 degreeBody b (degreeData P W s) ≐ exponentDigit P W s b := by
-  simp only [degreeBody, degreeData, inst2, subst_exponentDigit, subst_fstT, subst_sndT,
-    Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one]
-  have ws := snd_pair (Γ := Γ) P (pairT W s)
-  ipra_congr (exponentDigit (var 0) (var 1) (var 2) (var 3) : PTm 4)
-    with [fst_pair P (pairT W s), (congrFst ws).eqTrans (fst_pair W s),
-      (congrSnd ws).eqTrans (snd_pair W s), .eqRefl b]
+  ipra_eval [degreeBody, degreeData, subst_exponentDigit]
+
+/-- The row of exponents at a letter uses the same digit program as the degree sum. -/
+def letterExponentRow (Q W s : PTm k) : PTm k :=
+  sequence degreeBody (variableCount Q) (degreeData Q W s)
+
+ipra_subst letterExponentRow [subst_sequence, subst_degreeData, subst_fstT, subst_sndT]
+
+theorem letter_exponent_row_at (Q W s b : PTm k) (hb : Γ ⊢[PRAAx] lt b (variableCount Q)) :
+    Γ ⊢[PRAAx] entry (letterExponentRow Q W s) b ≐ exponentDigit Q W s b :=
+  (sequence_decode degreeBody hb).eqTrans (degree_body_at Q W s b)
 
 /-- Splitting off the next original digit gives the exact prefix sum. -/
 theorem block_prefix_degree_succ (P W s b : PTm k) :
@@ -97,10 +111,7 @@ theorem eval_block_prefix_degree (P W s j : PTm k) (e : Fin k → ℕ) :
   unfold blockPrefixDegree
   rw [eval_sumF, ← Fin.sum_univ_eq_sum_range]
   refine Finset.sum_congr rfl fun b _ => ?_
-  conv_lhs => rw [← eval_num b.val e, ← eval_inst2,
-    StandardArithmetic.eval_eq e (degree_body_at P W s (num b.val))]
-  have pos : 0 < termValue (succ (succ (degree P))) e := by simp only [eval_succ]; omega
-  rw [exponentDigit, read_digit _ _ _ e pos, eval_add, eval_mul, eval_num, eval_succ, eval_succ]
+  rw [eval_inst2_num e (degree_body_at P W s (num b.val)), eval_exponent_digit, eval_num]
 
 /-- The degree test sums the original native digits in the same block. -/
 theorem eval_block_degree (P W s : PTm k) (e : Fin k → ℕ) :
@@ -184,13 +195,8 @@ theorem retained_exponent_degree_at (P i s : PTm k)
 private theorem eval_shifted_block_degree (P W : PTm k) (e : Fin k → ℕ) (s : ℕ) :
     termValue (blockDegree P W (num s)) e =
       termValue (blockDegree (Syn.shift P) (Syn.shift W) (var 0)) (Fin.cases s e) := by
-  have h := term_subst (blockDegree (Syn.shift P) (Syn.shift W) (var 0)) (Syn.inst (num s)) e
-  have val : (fun i => termValue (Syn.inst (num s : PTm k) i) e) = Fin.cases s e := by
-    funext i
-    refine Fin.cases ?_ (fun _ => ?_) i
-    · simp only [Syn.inst_zero, Fin.cases_zero, eval_num]
-    · rfl
-  simpa only [val, subst_blockDegree, Syn.subst_inst_shift, Syn.subst_var, Syn.inst_zero] using h
+  rw [← eval_inst_num]
+  simp only [subst_blockDegree, Syn.subst_inst_shift, Syn.subst_var, Syn.inst_zero]
 
 /-- The object degree condition reads the actual letter sums in the
 standard model, in both directions. -/
@@ -213,12 +219,5 @@ theorem listed_exponent_word (P W : PTm k) (bound : Γ ⊢[PRAAx] lt W (exponent
   rw [keep_at]
   have h := (exponent_word_reflect P W).iffMpr valid
   exact .impI (BoundedReflection.one_ne_zero _ (h.wk.eqSymm.eqTrans Prf.hyp0))
-
-/-- Compute the actual depth sequence of the retained original words
-using only the initial letter parity and the parahoric cut. -/
-def retainedDepths (P cut initial : PTm k) : PTm k :=
-  computedDepths (exponentCount P) (letterCount P) (variableCount P) cut initial (degree P) (exponentWords P)
-
-ipra_subst retainedDepths [subst_computedDepths, subst_exponentCount, subst_exponentWords, subst_fstT, subst_sndT]
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthExponentWords
