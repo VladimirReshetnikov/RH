@@ -1,6 +1,6 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.TableLookupTactic
 import IPRADerivations.Analysis.RationalArithmetic.Spans.RankAndAnnihilators.GaussianRationalRowIndependence
 import IPRADerivations.Analysis.Polynomials.Products.RationalPolynomialDot
-import IPRADerivations.Core.EvalTactics
 
 /-! # Rectangular products of polynomial matrices
 
@@ -13,7 +13,7 @@ namespace LeanProofs.IPRA.Analysis.RationalPolynomialMatrix
 
 open_ipra
 open GaussianPolynomialDeterminantTerms (cell)
-open GaussianRationalFiberVandermonde (table table_lookup)
+open GaussianRationalFiberVandermonde (table)
 open GaussianRationalRowIndependence (transpose subst_transpose)
 open RationalPolynomialDot (dot)
 
@@ -31,9 +31,7 @@ def cross (A B d h r t : PTm n) :=
 ipra_subst cross
 
 theorem cross_lookup (A B d h r t i j : PTm n) (hi : Γ ⊢[PRAAx] lt i r) (hj : Γ ⊢[PRAAx] lt j t) :
-    Γ ⊢[PRAAx] cell (cross A B d h r t) i j ≐ dot A B d i j h := by
-  refine (table_lookup body r t (pairT (pairT A B) (pairT d h)) i j hi hj).eqTrans ?_
-  ipra_eval [body]
+    Γ ⊢[PRAAx] cell (cross A B d h r t) i j ≐ dot A B d i j h := by ipra_table hi hj [body]
 
 def product (A B d r s t : PTm n) :=
   cross (transpose A r s) B d s r t

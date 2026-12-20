@@ -16,7 +16,7 @@ open_ipra
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit digit_bound)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalCoefficientScaling (qmul_add)
-open GaussianRationalFiberVandermonde (table table_lookup)
+open GaussianRationalFiberVandermonde (table)
 open GaussianRationalFiniteProduct (qprod product_succ product_split product_index_congr
   product_congr_bounded offset_at)
 open GaussianRationalHorner (qmul qadd subst_qadd subst_qmul)
@@ -40,8 +40,7 @@ ipra_subst insertColumn
 
 theorem lookup (A B s : PTm n) (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRAAx] lt j m) :
     Γ ⊢[PRAAx] cell (insertColumn A B m s) i j ≐ select (eqb j s) (cell A i j) (cell B i j) := by
-  refine (table_lookup body _ _ _ _ _ hi hj).eqTrans ?_
-  ipra_eval [body]
+  ipra_table hi hj [body]
 
 theorem selected (A B : PTm n) (hi : Γ ⊢[PRAAx] lt i m) (hs : Γ ⊢[PRAAx] lt s m) :
     Γ ⊢[PRAAx] cell (insertColumn A B m s) i s ≐ cell B i s :=

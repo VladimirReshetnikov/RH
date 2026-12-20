@@ -67,7 +67,7 @@ Look for `MODULES.md` catalogs within the subject areas, analysis topics and GRH
 | [`Geometry/`](Lean/IPRADerivations/Geometry/README.md) | Desargues, Pascal, Heron, Brahmagupta, Euler–Rodrigues, spherical trigonometry, Platonic solids, isoperimetric/cuboid/oloid extrema, and tilings. |
 | [`Probability/`](Lean/IPRADerivations/Probability/README.md) | Finite probability spaces, independence, LOTUS, moments, concentration, CLT/normal bounds, medians, optional stopping, and Kolmogorov iid gluing. |
 | [`Topology/`](Lean/IPRADerivations/Topology/README.md) | Simplicial carriers, approximate Brouwer/Sperner, Jordan curve, invariance of dimension, hairy ball, knots, and finite sheaf/homology modules. |
-| [`Checks/`](Lean/IPRADerivations/Checks/README.md) | Library-wide axiom audit (`Axioms.lean`), its command (`AxiomCommand.lean`), the stand-alone audit of the existence layer (`ExistenceMeans.lean`), and 16 tactic test suites (excluded from `IPRADerivations.lean`, except the command). |
+| [`Checks/`](Lean/IPRADerivations/Checks/README.md) | Library-wide axiom audit (`Axioms.lean`), its command (`AxiomCommand.lean`), the stand-alone audit of the existence layer (`ExistenceMeans.lean`), and 17 tactic test suites (excluded from `IPRADerivations.lean`, except the command). |
 
 ## Proof methods and working patterns
 

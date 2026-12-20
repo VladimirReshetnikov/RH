@@ -13,7 +13,7 @@ namespace LeanProofs.IPRA.Analysis.RationalPolynomialPadding
 
 open_ipra
 open GaussianPolynomialDeterminantTerms (cell)
-open GaussianRationalFiberVandermonde (table table_lookup)
+open GaussianRationalFiberVandermonde (table)
 open GaussianRationalHorner (horner_canonical)
 open GaussianRationalMonicReduction (evaluate_congr)
 open GaussianRationalSyntheticDivision (qmul_congr)
@@ -43,9 +43,7 @@ theorem widened (C d z : PTm n) :
     ((qmul_congr (.eqRefl _) u).eqTrans (qmul_one_right _ (horner_canonical _ _ _)))
 
 theorem pad_cell (A d h k i j : PTm n) (hi : Γ ⊢[PRAAx] lt i h) (hj : Γ ⊢[PRAAx] lt j k) :
-    Γ ⊢[PRAAx] cell (pad A d h k) i j ≐ widen (cell A i j) d := by
-  refine (table_lookup padBody h k (pairT A d) i j hi hj).eqTrans ?_
-  ipra_eval [padBody]
+    Γ ⊢[PRAAx] cell (pad A d h k) i j ≐ widen (cell A i j) d := by ipra_table hi hj [padBody]
 
 theorem padded (P d h k z i j : PTm n) (hi : Γ ⊢[PRAAx] lt i h) (hj : Γ ⊢[PRAAx] lt j k) :
     Γ ⊢[PRAAx] value (cell (pad P d h k) i j) (d+d) z ≐ value (cell P i j) d z :=

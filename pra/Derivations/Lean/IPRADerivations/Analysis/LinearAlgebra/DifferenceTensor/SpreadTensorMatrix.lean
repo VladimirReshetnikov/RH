@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.TableLookupTactic
 import IPRADerivations.Analysis.LinearAlgebra.DifferenceTensor.SpreadRamifiedUnit
 import IPRADerivations.Analysis.LinearAlgebra.DifferenceTensor.SpreadGaussianFold
 import IPRADerivations.Analysis.LinearAlgebra.DifferenceTensor.SpreadTensorInjective
@@ -14,7 +15,7 @@ namespace LeanProofs.IPRA.Analysis.SpreadTensorMatrix
 
 open_ipra
 open GaussianPolynomialDeterminantTerms (cell)
-open GaussianRationalFiberVandermonde (table table_length table_lookup table_row_length subst_table)
+open GaussianRationalFiberVandermonde (table table_length table_row_length subst_table)
 open GaussianRationalRowElimination (shape dotBody dotData dot_body_at)
 open GaussianRationalHorner (represents represents_congr)
 open GaussianRootAlgebra (equal_refl)
@@ -47,8 +48,7 @@ theorem shape_matrix (c z f : PTm n) :
 theorem entry (c z f i j : PTm n) (hi : Γ ⊢[PRAAx] lt i (c*pw (succ z) f))
     (hj : Γ ⊢[PRAAx] lt j (c*pw z f)) :
     Γ ⊢[PRAAx] cell (matrix c z f) i j ≐ scalar (basis c z f i j) := by
-  refine (table_lookup body _ _ (pairT c (pairT z f)) i j hi hj).eqTrans ?_
-  ipra_eval [body,scalar,subst_basis]
+  ipra_table hi hj [body, scalar, subst_basis]
 
 def part (imag : Bool) (q : PTm n) := if imag then im q else re q
 

@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.TableLookupTactic
 import IPRADerivations.Analysis.LinearAlgebra.Fillings.GaussianFillingFactors
 
 /-! The rectangular matrix of products of selected minors. Indexing
@@ -12,12 +13,12 @@ namespace LeanProofs.IPRA.Analysis.GaussianFillingAction
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.GRH
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open GaussianRationalFiberVandermonde (table subst_table table_lookup)
+open GaussianRationalFiberVandermonde (table subst_table)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalRightMapRank (rightMap subst_rightMap right_map_cell)
-open TerminalFillingProductAction (fillingValid subst_fillingValid retainedFillingCount
-  subst_retainedFillingCount compact_dot compactFactors compactLeft compactRight
-  subst_compactLeft subst_compactRight)
+open TerminalFillingProductAction
+  (fillingValid subst_fillingValid retainedFillingCount subst_retainedFillingCount compact_dot
+   compactFactors subst_compactLeft subst_compactRight)
 open TerminalFillingDiagramRows (increasingFillings subst_increasingFillings increasing_filling_at
   diagramRowValid subst_diagramRowValid decodedFilling subst_decodedFilling decoded_valid)
 
@@ -44,8 +45,7 @@ ipra_subst operator
 theorem matrix_at (D A d X Y : PTm n) {r s i j : PTm n}
     (hi : Γ ⊢[PRAAx] lt i r) (hj : Γ ⊢[PRAAx] lt j s) :
     Γ ⊢[PRAAx] cell (matrix D A d X Y r s) i j ≐ value D A (entry X i) (entry Y j) d := by
-  refine (table_lookup bodyMatrix r s _ i j hi hj).eqTrans ?_
-  ipra_eval [bodyMatrix,subst_value,subst_entry]
+  ipra_table hi hj [bodyMatrix, subst_value, subst_entry]
 
 theorem operator_at (D A d : PTm n) {i j : PTm n}
     (hi : Γ ⊢[PRAAx] lt i (retainedFillingCount D d))

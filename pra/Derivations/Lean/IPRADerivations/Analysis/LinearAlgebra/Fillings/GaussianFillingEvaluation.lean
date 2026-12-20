@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.TableLookupTactic
 import IPRADerivations.Analysis.Polynomials.Evaluation.GaussianKroneckerEvaluation
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.Reindexing.GaussianRationalZeroTail
 
@@ -18,7 +19,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedGaussianZeroTail
 open LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.MonomialValue
   (monomial subst_monomial point subst_point value terms term_at)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalFiberVandermonde (table subst_table table_lookup)
+open GaussianRationalFiberVandermonde (table subst_table)
 open GaussianRationalFiniteSum (sum)
 open GaussianRationalLowCoefficientConvolution (exponentCoefficient subst_exponentCoefficient exponent_outside)
 open GaussianRationalMatrixFiniteSums (scalarDot scalar_body_at subst_scalarData)
@@ -37,8 +38,7 @@ ipra_subst monomialColumn [subst_table, subst_point]
 
 theorem monomial_column_at (w b N W j : PTm n) (hj : Γ ⊢[PRAAx] lt j W) :
     Γ ⊢[PRAAx] cell (monomialColumn w b N W) j zero ≐ monomial w b N j := by
-  refine (table_lookup columnBody W one _ j zero hj (le_refl _)).eqTrans ?_
-  ipra_eval [columnBody, point, subst_monomial]
+  ipra_table hj (le_refl _) [columnBody, point, subst_monomial]
 
 theorem padded_value (w b N P d W : PTm n) (hd : Γ ⊢[PRAAx] le (succ d) W) :
     Γ ⊢[PRAAx] sum terms W (pairT (point w b N) (pairT P d)) ≐ value w b N P d := by

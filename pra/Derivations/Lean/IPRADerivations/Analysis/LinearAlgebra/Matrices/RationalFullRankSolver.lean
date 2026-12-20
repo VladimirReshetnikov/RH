@@ -1,7 +1,7 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.TableLookupTactic
 import IPRADerivations.Analysis.RationalArithmetic.Spans.Membership.RationalRowSpanGaussianEmbedding
 import IPRADerivations.Analysis.RationalArithmetic.Spans.RankAndAnnihilators.GaussianRationalOriginalSpanRank
 import IPRADerivations.Analysis.RationalArithmetic.Spans.RankAndAnnihilators.GaussianRationalRowIndependence
-import IPRADerivations.Core.EvalTactics
 import IPRADerivations.Core.LogicTactics
 
 /-! Compute the coordinates of a rational matrix C in a local basis B.
@@ -18,7 +18,7 @@ open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalFiberVandermonde (table table_lookup)
+open GaussianRationalFiberVandermonde (table)
 open GaussianRationalMatrixFiniteSums (matrixProduct product_lookup scalarBody scalarData scalar_body_at)
 open GaussianRationalOriginalSpanRank (weights original_witness)
 open GaussianRationalPowerAlgebra (qmul_commutative)
@@ -50,9 +50,7 @@ ipra_subst column
 ipra_subst solve
 
 theorem solve_at (B C m k j : PTm n) (hk : Γ ⊢[PRAAx] lt k m) (hj : Γ ⊢[PRAAx] lt j m) :
-    Γ ⊢[PRAAx] cell (solve B C m) k j ≐ entry (column B C m j) k := by
-  refine (table_lookup body m m (pairT B (pairT C m)) k j hk hj).eqTrans ?_
-  ipra_eval [body]
+    Γ ⊢[PRAAx] cell (solve B C m) k j ≐ entry (column B C m j) k := by ipra_table hk hj [body]
 
 theorem coordinates (B C m i j : PTm n) (h : Γ ⊢[PRAAx] full B m)
     (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRAAx] lt j m) :

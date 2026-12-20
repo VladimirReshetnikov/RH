@@ -1,5 +1,5 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.TableLookupTactic
 import IPRADerivations.Analysis.LinearAlgebra.Gram.SpreadBasisPivots
-import IPRADerivations.Core.EvalTactics
 import IPRADerivations.Analysis.RationalArithmetic.RationalArithmetic
 
 /-! Append an arbitrary family of auxiliary columns. Both blocks
@@ -15,8 +15,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadColumnBasis
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalFiberVandermonde (table table_lookup table_length table_row_length subst_table)
-open GaussianRationalRankNullityCriterion (rank subst_rank)
+open GaussianRationalFiberVandermonde (table table_length table_row_length subst_table)
+open GaussianRationalRankNullityCriterion (subst_rank)
 open GaussianRationalRowElimination (shape)
 open RationalArithmetic (select select_one select_zero subst_select)
 open SpreadPivotPrefix (samePrefix sameRow subst_sameRow)
@@ -45,8 +45,7 @@ theorem combined_shape : Γ ⊢[PRAAx] shape (combined A B v m s) v (m+s) := by
 theorem combined_at (i j : PTm n) (hi : Γ ⊢[PRAAx] lt i v) (hj : Γ ⊢[PRAAx] lt j (m+s)) :
     Γ ⊢[PRAAx] cell (combined A B v m s) i j ≐
       select (Signum.sg (monus m j)) (cell B i (monus j m)) (cell A i j) := by
-  refine (table_lookup appendBody _ _ _ _ _ hi hj).eqTrans ?_
-  ipra_eval [appendBody]
+  ipra_table hi hj [appendBody]
 
 theorem first_at (i j : PTm n) (hi : Γ ⊢[PRAAx] lt i v) (hj : Γ ⊢[PRAAx] lt j m) :
     Γ ⊢[PRAAx] cell (combined A B v m s) i j ≐ cell A i j :=

@@ -17,7 +17,7 @@ open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.Totatives (sg_lt)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (sg_of_zero)
 open GaussianPolynomialDeterminantTerms (cell one_mul_canonical)
-open GaussianRationalFiberVandermonde (table table_lookup delta)
+open GaussianRationalFiberVandermonde (table delta)
 open GaussianRationalHorner (evaluate horner_canonical qmul)
 open GaussianRationalLagrangeCardinals (delta_equal delta_unequal)
 open GaussianRationalMonicReduction (evaluate_congr)
@@ -48,9 +48,7 @@ ipra_subst coordinate
 ipra_subst diagonal
 
 theorem lookup (X d t l i j : PTm n) (hi : Γ ⊢[PRAAx] lt i l) (hj : Γ ⊢[PRAAx] lt j l) :
-    Γ ⊢[PRAAx] cell (diagonal X d t l) i j ≐ coordinate X d t i j := by
-  refine (table_lookup body l l (pairT X (pairT d t)) i j hi hj).eqTrans ?_
-  ipra_eval [body]
+    Γ ⊢[PRAAx] cell (diagonal X d t l) i j ≐ coordinate X d t i j := by ipra_table hi hj [body]
 
 theorem at_coordinate (X d t z i j : PTm n) :
     Γ ⊢[PRAAx] value (coordinate X d t i j) d z ≐ qmul (delta i j) (weight (value X d z) t i) := by

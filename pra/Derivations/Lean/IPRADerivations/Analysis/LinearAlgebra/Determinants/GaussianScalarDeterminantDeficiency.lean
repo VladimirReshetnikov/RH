@@ -1,7 +1,7 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.TableLookupTactic
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianScalarDeterminantMultiplication
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.SpecialMatrices.GaussianScalarTriangularDeterminant
 import IPRADerivations.Analysis.RationalArithmetic.Spans.RankAndAnnihilators.GaussianRationalRankNullityCriterion
-import IPRADerivations.Core.EvalTactics
 import IPRADerivations.Core.InductTactics
 import IPRADerivations.Core.LogicTactics
 import IPRADerivations.Core.RewriteTactics
@@ -24,7 +24,7 @@ open LeanProofs.IPRA.Foundations.RuntimePermutationWords
   (count digit digit_bound permutationBit retained_bound retained_valid checker_reflection)
 open GaussianPolynomialDeterminant (wordCode)
 open GaussianPolynomialDeterminantTerms (cell)
-open GaussianRationalFiberVandermonde (table table_lookup delta)
+open GaussianRationalFiberVandermonde (table delta)
 open GaussianRationalHorner (qzero)
 open GaussianRationalLagrangeCardinals (delta_equal delta_unequal)
 open GaussianRationalMatrixFiniteSums
@@ -37,9 +37,9 @@ open GaussianScalarDeterminant
 open GaussianScalarIdentityDeterminant
   (identityWord identityTable identity_det selected_term_one different_word_product_zero)
 open GaussianScalarTriangularDeterminant
-  (excess_found deficit_found excessIndex deficitIndex zero_factor_product
-   diagonalOnes diagonal_unit_product selected_term)
-open GaussianTranslatedNonconstant (recode recode_congr recode_eq)
+  (excess_found deficit_found excessIndex zero_factor_product diagonalOnes diagonal_unit_product
+   selected_term)
+open GaussianTranslatedNonconstant (recode_congr recode_eq)
 open RationalArithmetic (select select_one select_zero)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -53,8 +53,7 @@ ipra_subst changeColumn
 
 theorem lookup (v m s i j : PTm n) (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRAAx] lt j m) :
     Γ ⊢[PRAAx] cell (changeColumn v m s) i j ≐ select (eqb j s) (delta i j) (entry v i) := by
-  refine (table_lookup body m m (pairT v s) i j hi hj).eqTrans ?_
-  ipra_eval [body]
+  ipra_table hi hj [body]
 
 theorem diagonal (v m s : PTm n) (hv : Γ ⊢[PRAAx] entry v s ≐ qone) :
     Γ ⊢[PRAAx] diagonalOnes (changeColumn v m s) m := by

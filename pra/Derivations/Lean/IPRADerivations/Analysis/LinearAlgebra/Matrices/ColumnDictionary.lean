@@ -1,5 +1,4 @@
-import IPRADerivations.Core.EvalTactics
-import IPRADerivations.Analysis.Polynomials.Elimination.Vandermonde.GaussianRationalFiberVandermonde
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.TableLookupTactic
 import IPRADerivations.Foundations.RuntimePermutationPrefix
 import IPRADerivations.Core.SpecializeTactic
 
@@ -17,7 +16,7 @@ open_ipra
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.RuntimePermutationPrefix (flag long short)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalFiberVandermonde (table table_lookup)
+open GaussianRationalFiberVandermonde (table)
 open RationalArithmetic (select select_one select_zero)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {P Z c v r w j t i : PTm n}
@@ -65,9 +64,7 @@ ipra_subst assemble
 
 theorem lookup (T I Z r w : PTm n) (hi : Γ ⊢[PRAAx] lt i c) (hj : Γ ⊢[PRAAx] lt j v) :
     Γ ⊢[PRAAx] cell (assemble T I Z c v r w) i j ≐
-      select (flag r j) (cell Z i (rem (entry I j) w)) (entry T i) := by
-  refine (table_lookup body _ _ _ _ _ hi hj).eqTrans ?_
-  ipra_eval [body]
+      select (flag r j) (cell Z i (rem (entry I j) w)) (entry T i) := by ipra_table hi hj [body]
 
 theorem template (T I Z w : PTm n) (hi : Γ ⊢[PRAAx] lt i c)
     (hj : Γ ⊢[PRAAx] lt j v) (early : Γ ⊢[PRAAx] lt j r) :

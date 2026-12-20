@@ -1,7 +1,6 @@
-import IPRADerivations.Analysis.Polynomials.Elimination.Vandermonde.GaussianRationalFiberVandermonde
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.TableLookupTactic
 import IPRADerivations.Foundations.MixedRadix
 import IPRADerivations.Foundations.SequenceSegments
-import IPRADerivations.Core.EvalTactics
 
 /-! # Row-major storage and an address table for a rectangular array
 
@@ -18,7 +17,7 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_deco
 open LeanProofs.IPRA.Foundations.MixedRadix (pos_of_lt)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr stores stored_at stored_lt)
 open GaussianPolynomialDeterminantTerms (cell)
-open GaussianRationalFiberVandermonde (table table_lookup)
+open GaussianRationalFiberVandermonde (table)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {h k i j L o x : PTm n}
 
@@ -36,9 +35,7 @@ ipra_subst addresses
 ipra_subst packed
 
 theorem address_at (o : PTm n) (hi : Γ ⊢[PRAAx] lt i h) (hj : Γ ⊢[PRAAx] lt j k) :
-    Γ ⊢[PRAAx] cell (addresses o h k) i j ≐ o + (i*k+j) := by
-  refine (table_lookup addressBody h k (pairT o k) i j hi hj).eqTrans ?_
-  ipra_eval [addressBody]
+    Γ ⊢[PRAAx] cell (addresses o h k) i j ≐ o + (i*k+j) := by ipra_table hi hj [addressBody]
 
 theorem packed_length (f : PTm 3) (h k x : PTm n) :
     Γ ⊢[PRAAx] length (packed f h k x) ≐ h*k := sequence_length _ _ _

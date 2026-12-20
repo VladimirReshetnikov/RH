@@ -1,4 +1,4 @@
-import IPRADerivations.Core.EvalTactics
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.TableLookupTactic
 import IPRADerivations.Analysis.LinearAlgebra.Cofactors.Vectors.GaussianRationalAnnihilatorVector
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSquareComposition
 import IPRADerivations.Analysis.RationalArithmetic.Embeddings.RationalGaussianRealPart
@@ -18,7 +18,7 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open GaussianPolynomialDeterminantTerms (cell)
 open GaussianRationalAnnihilatorVector (vector freeColumn input free_correct selected_one original_null_rows)
-open GaussianRationalFiberVandermonde (table table_lookup)
+open GaussianRationalFiberVandermonde (table)
 open GaussianRationalHorner (qzero)
 open GaussianRationalMatrixFiniteSums (scalarBody scalarData scalar_body_at scalarDot)
 open GaussianRationalPowerAlgebra (qmul_commutative)
@@ -45,9 +45,7 @@ ipra_subst position
 ipra_subst deficient
 
 theorem real_at (V m i j : PTm n) (hi : Γ ⊢[PRAAx] lt i m) (hj : Γ ⊢[PRAAx] lt j m) :
-    Γ ⊢[PRAAx] cell (real V m) i j ≐ fstT (entry V i) := by
-  refine (table_lookup body m m V i j hi hj).eqTrans ?_
-  ipra_eval [body]
+    Γ ⊢[PRAAx] cell (real V m) i j ≐ fstT (entry V i) := by ipra_table hi hj [body]
 
 private theorem term (A V m i j k : PTm n) (hi : Γ ⊢[PRAAx] lt i m)
     (hj : Γ ⊢[PRAAx] lt j m) (hk : Γ ⊢[PRAAx] lt k m) :

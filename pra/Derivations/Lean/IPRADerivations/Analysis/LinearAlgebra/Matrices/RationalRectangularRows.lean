@@ -1,7 +1,7 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.TableLookupTactic
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalSquareComposition
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.RationalDeterminantPrimeIntegral
 import IPRADerivations.Analysis.Polynomials.Products.RationalIntegralBuffers
-import IPRADerivations.Core.EvalTactics
 
 /-! # Rectangular rational products preserve integrality at a prime -/
 
@@ -15,16 +15,16 @@ open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalFiberVandermonde (table table_lookup)
-open GaussianRationalMatrixFiniteSums (scalar_body_at scalarData)
+open GaussianRationalFiberVandermonde (table)
+open GaussianRationalMatrixFiniteSums (scalar_body_at)
 open GaussianRationalRightMapRank (rightMap right_map_cell)
 open GaussianRationalRowSpan (columnData subst_columnData)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open Primes (prime)
-open RationalDeterminantPrimeIntegral (integral integralMatrix integralRow subst_integralMatrix
-  subst_integralRow subst_integral integral_multiply integral_sum integralTerms)
+open RationalDeterminantPrimeIntegral
+  (integral integralRow subst_integralMatrix subst_integralRow subst_integral integral_multiply integral_sum
+   integralTerms)
 open RationalGaussianEmbedding (embed embed_congr)
-open RationalMatrixProductDeterminant (product product_cell)
 open RationalPolynomialGaussianEmbedding (coefficient_lookup)
 open RationalRowSpanGaussianEmbedding (matrix matrix_lookup combinationAt subst_combinationAt
   columnBody column_body_at combination_embedding)
@@ -50,8 +50,7 @@ theorem at_cell {p A M K i j : PTm n} (h : Γ ⊢[PRAAx] rows p A M K)
 
 theorem lookup (A B M N K i j : PTm n) (hi : Γ ⊢[PRAAx] lt i M) (hj : Γ ⊢[PRAAx] lt j K) :
     Γ ⊢[PRAAx] cell (rect A B M N K) i j ≐ combinationAt B N (entry A i) j := by
-  refine (table_lookup body M K _ i j hi hj).eqTrans ?_
-  ipra_eval [body]
+  ipra_table hi hj [body]
 
 theorem compose (p A B M N K : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (a : Γ ⊢[PRAAx] rows p A M N) (b : Γ ⊢[PRAAx] rows p B N K) :

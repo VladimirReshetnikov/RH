@@ -1,6 +1,6 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.TableLookupTactic
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.GaussianScalarDeterminant
 import IPRADerivations.Analysis.RationalArithmetic.FiniteProducts.GaussianRationalProductAlgebra
-import IPRADerivations.Core.EvalTactics
 
 /-! Evaluate labelled square matrices and products of their determinants
 at arbitrary Gaussian rational values. The label alphabet and the
@@ -14,7 +14,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalFiberVandermonde (table subst_table table_lookup)
+open GaussianRationalFiberVandermonde (table subst_table)
 open GaussianScalarDeterminant (scalarDet subst_scalarDet)
 open GaussianRationalFiniteProduct (qprod subst_qprod)
 
@@ -30,8 +30,7 @@ ipra_subst evaluation
 theorem evaluation_at (w A h i k : PTm n)
     (hi : Γ ⊢[PRAAx] lt i h) (hk : Γ ⊢[PRAAx] lt k h) :
     Γ ⊢[PRAAx] cell (evaluation w A h) i k ≐ entry w (cell A i k) := by
-  refine (table_lookup evaluationBody _ _ _ _ _ hi hk).eqTrans ?_
-  ipra_eval [evaluationBody,subst_entry,subst_cell]
+  ipra_table hi hk [evaluationBody, subst_entry, subst_cell]
 
 def weightBody : PTm 2 :=
   cell (fstT (var 1)) (sndT (sndT (var 1))) (entry (fstT (sndT (var 1))) (var 0))

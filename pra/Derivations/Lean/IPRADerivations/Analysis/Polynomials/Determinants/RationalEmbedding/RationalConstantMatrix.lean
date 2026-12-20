@@ -1,6 +1,6 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.TableLookupTactic
 import IPRADerivations.Analysis.Polynomials.Determinants.RationalEmbedding.RationalPolynomialDeterminantTermsGaussianEmbedding
 import IPRADerivations.Analysis.Polynomials.Division.GaussianRationalSyntheticCoefficientValues
-import IPRADerivations.Core.EvalTactics
 
 /-! # Constant polynomial matrices of prescribed width
 
@@ -18,7 +18,7 @@ open_ipra
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
 open GaussianPolynomialDeterminantTerms (cell)
-open GaussianRationalFiberVandermonde (table table_lookup)
+open GaussianRationalFiberVandermonde (table)
 open GaussianRationalHorner (evaluate hornerF horner_congr_entries)
 open GaussianRationalMonicReduction (singleton singleton_length singleton_lookup evaluate_congr)
 open GaussianScalarDeterminant (evaluatedTable scalarCellsEqual scalarRowEqual scalar_det_congr
@@ -45,9 +45,7 @@ ipra_subst buffer
 ipra_subst padded
 
 theorem padded_at (A r d i j : PTm n) (hi : Γ ⊢[PRAAx] lt i r) (hj : Γ ⊢[PRAAx] lt j r) :
-    Γ ⊢[PRAAx] cell (padded A r d) i j ≐ buffer (cell A i j) d := by
-  refine (table_lookup body r r (pairT A d) i j hi hj).eqTrans ?_
-  ipra_eval [body]
+    Γ ⊢[PRAAx] cell (padded A r d) i j ≐ buffer (cell A i j) d := by ipra_table hi hj [body]
 
 private theorem width (a d : PTm n) : Γ ⊢[PRAAx] d + length (singleton a) ≐ succ d :=
   (congrAdd (.eqRefl d) (singleton_length a)).eqTrans (succ_eq_add_one d).eqSymm

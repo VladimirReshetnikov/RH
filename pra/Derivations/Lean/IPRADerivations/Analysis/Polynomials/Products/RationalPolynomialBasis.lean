@@ -16,7 +16,7 @@ namespace LeanProofs.IPRA.Analysis.RationalPolynomialBasis
 
 open_ipra
 open GaussianPolynomialDeterminantTerms (cell)
-open GaussianRationalFiberVandermonde (table table_lookup)
+open GaussianRationalFiberVandermonde (table)
 open RationalArithmetic (select select_one select_zero)
 open RationalPolynomialBuffersGaussianEmbedding (zeros)
 open RationalSquareComposition (same sameRow)
@@ -41,8 +41,7 @@ ipra_subst basis
 
 theorem read (A k d X l i j : PTm n) (hi : Γ ⊢[PRAAx] lt i l) (hj : Γ ⊢[PRAAx] lt j l) :
     Γ ⊢[PRAAx] cell (basis A k d X l) i j ≐ coordinate A k d X i j := by
-  refine (table_lookup basisBody l l (pairT (pairT A k) (pairT d X)) i j hi hj).eqTrans ?_
-  ipra_eval [basisBody]
+  ipra_table hi hj [basisBody]
 
 theorem selected (A k d X l : PTm n) (hk : Γ ⊢[PRAAx] le k l) :
     Γ ⊢[PRAAx] same (basis A k d X l) A k := by
