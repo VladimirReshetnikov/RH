@@ -10,18 +10,14 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.MinorAxis
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalFiniteGridIdentity (gridPoint subst_gridPoint)
-open GaussianRationalFiberVandermonde (table subst_table table_lookup)
-open MinorSubst (powerSites subst_powerSites minorProd subst_minorProd wordCount subst_wordCount
-  family subst_family)
-open MinorSite (siteValues subst_siteValues)
-open TerminalFillingDiagramGrid (increasingPolynomials subst_increasingPolynomials)
-open TerminalFillingPaddedCoefficients (fillingGrid subst_fillingGrid filling_grid_at)
-open TerminalFillingProductAction (retainedFillingCount subst_retainedFillingCount fillingValid subst_fillingValid)
-open MinorSubst (leftValue wordPolynomial family_polynomial power_specialization left_word_labels left_word_value)
+open GaussianPolynomialDeterminantTerms (cell)
+open GaussianRationalFiniteGridIdentity (gridPoint)
+open MinorSubst (powerSites)
+open MinorSite (siteValues)
+open TerminalFillingDiagramGrid (increasingPolynomials)
+open TerminalFillingPaddedCoefficients (fillingGrid filling_grid_at)
+open TerminalFillingProductAction (retainedFillingCount fillingValid)
+open MinorSubst (leftValue family_polynomial)
 open GaussianRationalMonicReduction (evaluate_congr)
 open TerminalFillingPolynomialProduct (filling_polynomial_value)
 
@@ -43,8 +39,7 @@ theorem left_at (D E b Q N m S V r H z i : PTm n)
       cell (leftSamples D b N m S V r H) i z := by
   have hm := fits _ _ _ _ _ _ h hd
   have ki := lt_congr (.eqRefl i) (count_match _ _ _ _ _ _ h) hi
-  refine (left_word_value _ _ _ _ _ _ _ _ layout hm ki).eqTrans ?_
-  refine (power_specialization _ _ _ _ _ (left_word_labels _ _ _ _ _ _ _ layout hm ki)).eqTrans ?_
+  refine (MinorSubst.left_word_polynomial b (gridPoint z) _ _ _ _ _ _ _ layout hm ki).eqTrans ?_
   refine Prf.eqSymm ((filling_grid_at _ _ _ _ _ _ _ hi hz).eqTrans ?_)
   exact (filling_polynomial_value _ _ _ _).eqSymm.eqTrans
     (evaluate_congr (family_polynomial false _ _ _ _ _ _ _ ki) (.eqRefl _))

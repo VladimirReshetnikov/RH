@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullSourceEvaluationLocal
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMinorSourceConstruction
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullSourceEvaluationJoin
 
 /-! Collect all raw rectangular products on the selected rows of a single right table. -/
 
@@ -11,16 +11,10 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.SourceEvalu
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open MinorAxis (setup subst_setup setup_at sField vField subst_sField subst_vField
-  mField qField nField subst_mField subst_qField subst_nField)
-open MinorSite (count subst_count diagram radix)
-open MinorSource (sites targets width subst_sites subst_targets subst_width active subst_active)
-open MinorSubst (minorProd subst_minorProd minor_product_at minorProductBody
-  actionData subst_actionData subst_minorAt powerSites subst_powerSites)
-open GaussianRationalFiniteProduct (product_split product_congr_bounded offset_at qprod subst_qprod
-  product_zero product_succ)
-open GaussianRationalHorner (qmul subst_qmul)
+open MinorAxis (setup subst_setup)
+open MinorSource (sites targets width active subst_active)
+open MinorSubst (minorProd powerSites subst_powerSites)
+open GaussianRationalFiniteProduct (qprod subst_qprod product_zero product_succ)
 open GaussianRationalSyntheticDivision (qmul_congr)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

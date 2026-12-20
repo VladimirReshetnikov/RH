@@ -12,12 +12,12 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.SiteRead
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence sequence_decode)
 open Primes (prime)
-open MinorAxis (setup nField mField sField vField subst_nField subst_mField subst_sField subst_vField)
-open MinorSite (count subst_count localLeft)
-open MinorSubst (wordFilling subst_wordFilling left_word_value left_word_labels power_specialization)
-open MinorSource (active local_weight digit_bound)
+open MinorAxis (setup nField mField sField vField)
+open MinorSite (count localLeft)
+open MinorSubst (wordFilling)
+open MinorSource (active)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -46,13 +46,8 @@ theorem left_weights_at (p k T D Q b z s i : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hs : Γ ⊢[PRAAx] lt s Q) (hi : Γ ⊢[PRAAx] lt i (retainedSize D s)) :
     Γ ⊢[PRAAx] qAgrees p k (visibleNat (entry (leftWeights p k T D Q b z s) i))
       (localLeft (active T D Q b (visibleNat z)) D s i) := by
-  have a := MinorAxis.setup_at T D Q s h hs
-  have f := MinorAxis.fits_of_prefix _ _ _ _ _ _ a.andE₂ (MinorSite.valid_at _ _ _ ok hs)
-  have j := digit_bound T D Q s i h hs hi
   refine q_agree_congr (visible_congr (left_weights_read _ _ _ _ _ _ _ _ _ hi).eqSymm)
-    (local_weight T D Q b (visibleNat z) s i h hs hi).eqSymm ?_
-  refine q_agree_congr (.eqRefl _) ((left_word_value _ _ _ _ _ _ _ _ a.andE₁ f j).eqTrans
-    (power_specialization _ _ _ _ _ (left_word_labels _ _ _ _ _ _ _ a.andE₁ f j))).eqSymm ?_
+    (MinorSource.local_left_at T D Q b (visibleNat z) s i h ok hs hi).eqSymm ?_
   exact weight_value _ _ _ _ _ _ hp
 
 #print axioms left_weights_read

@@ -10,14 +10,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.ImageReadou
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianRationalHorner (qmul subst_qmul evaluate subst_evaluate)
-open GaussianRationalSyntheticDivision (qmul_congr)
-open GaussianRationalPowerAlgebra (qmul_commutative)
-open GaussianReciprocalHorner (qmul_associative)
-open GaussianRationalFiniteSum (sum subst_sum sum_multiply multiplyBody multiply_body_at)
+open GaussianRationalHorner (qmul subst_qmul evaluate)
 open GaussianRationalMonicReduction (evaluate_congr)
-open TerminalFillingPolynomialRows (rowPolynomial subst_rowPolynomial)
-open TerminalFillingTraceLabelCounts (traceHeightSum subst_traceHeightSum)
+open TerminalFillingPolynomialRows (rowPolynomial)
 open MinorSubst
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -42,9 +37,8 @@ theorem left_at (b z Q N m S V r i : PTm n)
     (hi : Γ ⊢[PRAAx] lt i (wordCount m V r)) :
     Γ ⊢[PRAAx] leftValue (powerSites b z Q N m) m S V r i ≐
       evaluate (rowPolynomial (family false N m S V r) b r i) z :=
-  (left_word_value (powerVector b z (volume Q N m)) _ _ _ _ _ _ _ layout fits hi).eqTrans
-    ((power_specialization _ _ _ _ _ (left_word_labels _ _ _ _ _ _ _ layout fits hi)).eqTrans
-      (evaluate_congr (family_polynomial false b N m S V r i hi) (.eqRefl z)).eqSymm)
+  (left_word_polynomial b z Q N m S V r i layout fits hi).eqTrans
+    (evaluate_congr (family_polynomial false b N m S V r i hi) (.eqRefl z)).eqSymm
 
 #print axioms weight_at
 #print axioms left_at

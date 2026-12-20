@@ -1,5 +1,4 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullMinorSourceConstruction
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNullSourceEvaluationLocal
 
 /-! Read the label matrix, repeated site and target word of a computed
 record. Its setup and the local diagram certify the two matrix dimensions. -/
@@ -12,13 +11,11 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame.SiteRead
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open MinorSubst (powerSites subst_powerSites)
-open MinorAxis (setup setup_at mField qField nField sField vField eField subst_sField subst_vField
-  subst_eField subst_mField subst_qField subst_nField)
-open MinorSource (records record_at record_address repeatSite active)
-open MinorSite (count radix diagram siteValues subst_siteValues)
-open MinorSubst (minorProd subst_minorProd fitsSource subst_fitsSource)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open MinorAxis (setup setup_at sField vField eField subst_sField subst_vField subst_eField)
+open MinorSource (records record_at record_address repeatSite)
+open MinorSite (count)
+open MinorSubst (fitsSource subst_fitsSource)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -27,9 +24,11 @@ theorem record_fields (D E V G C m Q b s : PTm n) (hs : Γ ⊢[PRAAx] lt s Q) :
     Γ ⊢[PRAAx] eField t ≐ entry E s ⋏ sField t ≐ repeatSite s (count D s) ⋏ vField t ≐ entry V s := by
   dsimp only
   ipra_rw [record_at D E V G C m Q b s hs] using [subst_eField,subst_sField,subst_vField]
-  have h := (MinorAxis.fields_at (Γ := Γ) zero (entry E s) G C m Q b
-    (repeatSite s (count D s)) (entry V s)).andE₂
-  exact .andI h.andE₁ h.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂
+  have fields := MinorAxis.fields_at (Γ := Γ) zero (entry E s) G C m Q b
+    (repeatSite s (count D s)) (entry V s)
+  dsimp only at fields
+  ipra_rcases fields as ⟨_,he,_,_,_,_,_,hsites,hv⟩
+  exact .andI he (.andI hsites hv)
 
 theorem record_context (D E V G C m Q b s : PTm n)
     (shape : Γ ⊢[PRAAx] setup (records D E V G C m Q b) D Q)
