@@ -75,12 +75,11 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionUni
 open_ipra
 open LeanProofs.ConciseIPRA.PTm (succ)
 open LeanProofs.IPRA.Analysis
+open GaussianRationalPowerAlgebra (commute_nested)
 open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero qadd qmul qmul_canonical)
 open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision
   (qzero_canonical qadd_congr qmul_congr qmul_zero_right qzero_add)
-open LeanProofs.IPRA.Analysis.GaussianReciprocalHorner (qmul_associative)
 open LeanProofs.IPRA.Analysis.GaussianRationalSumAlgebra (qadd_associative)
-open LeanProofs.IPRA.Analysis.GaussianRationalPowerAlgebra (qmul_commutative)
 open LeanProofs.IPRA.Analysis.GaussianRationalCoefficientScaling (qmul_add)
 open LeanProofs.IPRA.Analysis.GaussianRationalLowCoefficientConvolution (exponentCoefficient exponent_outside)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
@@ -153,12 +152,9 @@ theorem relation_at (A N B M α β x : PTm n) (hMN : Γ ⊢[PRAAx] le M N)
     exact (qadd_congr (exponent_outside A N x far) (multiple_null hB)).eqTrans (zero_sum.eqTrans (multiple_null hB).eqSymm)
   · ipra_elim h at x with [Order.lt_succ_of_le near] using [relationRow]
 
-private theorem scale_left (c u e : PTm n) : Γ ⊢[PRAAx] qmul c (qmul u e) ≐ qmul u (qmul c e) :=
-  (qmul_associative c u e).eqSymm.eqTrans ((qmul_congr (qmul_commutative c u) (.eqRefl e)).eqTrans (qmul_associative u c e))
-
 private theorem pull_multiple (c s p x : PTm n) :
     Γ ⊢[PRAAx] qmul c (qmul s (multiple p x)) ≐ multiple p (qmul c (qmul s x)) :=
-  (qmul_congr (.eqRefl c) (scale_left s _ x)).eqTrans (scale_left c _ (qmul s x))
+  (qmul_congr (.eqRefl c) (commute_nested s _ x)).eqTrans (commute_nested c _ (qmul s x))
 
 private theorem term_relation (A N B M b Rc τ k d α β a : PTm n) (hMN : Γ ⊢[PRAAx] le M N)
     (h : Γ ⊢[PRAAx] relationRow A N B M α β) :

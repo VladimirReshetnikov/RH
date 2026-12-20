@@ -27,11 +27,10 @@ open GaussianRationalCoefficientScaling (qmul_add)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric)
 open GaussianRationalHorner (qadd qmul)
 open GaussianRationalMetric (bounded distanceBounded)
-open GaussianRationalPowerAlgebra (qmul_commutative)
+open GaussianRationalPowerAlgebra (commute_nested)
 open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalRoundedPower (distance_mul_left_one)
 open GaussianRationalSyntheticDivision (qmul_congr)
-open GaussianReciprocalHorner (qmul_associative)
 open QSumTactics (qsum_distance_add_same)
 open TerminalVacuumJacobiDyadicDecay (decay_at)
 open TerminalVacuumJacobiIndex (mode paired)
@@ -98,10 +97,7 @@ theorem sample_lattice_shift (p q N c d t : PTm n) (a b i j u v : ZT n)
   have wb := weight_bound q (zabs (wave N b j)) (two*N) c d
     (Common.one_le_mul _ _ Common.one_le_two hN) hd
   have scaled := distance_mul_left_one ht wb rowDistance
-  have rebracket : Γ ⊢[PRAAx] qmul W (qmul m Z) ≐ qmul m (qmul W Z) :=
-    (qmul_associative W m Z).eqSymm.eqTrans
-      ((qmul_congr (qmul_commutative W m) (.eqRefl Z)).eqTrans (qmul_associative m W Z))
-  exact distance_congr (qmul_congr waveRead.eqSymm (.eqRefl X)) rebracket (.eqRefl _) (.eqRefl _) scaled
+  exact distance_congr (qmul_congr waveRead.eqSymm (.eqRefl X)) (commute_nested W m Z) (.eqRefl _) (.eqRefl _) scaled
 
 /-- Both signed modes in a centered row have the same lattice
 multiplier and share the original independent observation clocks. -/

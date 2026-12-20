@@ -45,6 +45,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.WideTransformPair
 
 open_ipra
 open LeanProofs.IPRA.Analysis
+open GaussianRationalPowerAlgebra (commute_nested)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
 open GaussianBalancedRadiusSyntax (coefficient)
 open GaussianBivariatePowerExpansion (evaluate_power_sum)
@@ -58,8 +59,6 @@ open GaussianRationalMetric (bounded distanceBounded qsub_canonical subst_bounde
 open GaussianRationalPolynomialDilation (dilated dilated_length dilation_evaluation subst_dilated)
 open GaussianRationalPowerExpansion (termBody term_body_at)
 open GaussianRationalReciprocal (bound_congr bounded_product)
-open GaussianRationalSyntheticDivision (qmul_congr)
-open GaussianReciprocalHorner (qmul_associative)
 open FinitePolePilotChain (diskCap subst_diskCap disk_cap_at shifted_disk_at)
 open FinitePolePilotDisk (innerAgreement subst_innerAgreement inner_at initial_circle)
 open FinitePolePilotTransfer (chartOverlap subst_chartOverlap overlap_at)
@@ -311,10 +310,6 @@ theorem pair_step (W Q d Aw Aq p W' Q' d' k : PTm n)
 private theorem unit_times (e z A D : PTm n) (hD : Γ ⊢[PRAAx] le one D) (he : Γ ⊢[PRAAx] bounded e one one)
     (hz : Γ ⊢[PRAAx] bounded z A D) : Γ ⊢[PRAAx] bounded (qmul e z) A D := by ipra_bound_arith
 
-private theorem swap_scale (e a u : PTm n) : Γ ⊢[PRAAx] qmul e (qmul a u) ≐ qmul a (qmul e u) :=
-  (qmul_associative e a u).eqSymm.eqTrans
-    ((qmul_congr (GaussianRationalPowerAlgebra.qmul_commutative e a) (.eqRefl u)).eqTrans (qmul_associative a e u))
-
 /-- The rotation of a cap on `|z| ≤ 3/4` by a factor of norm at most one. -/
 theorem rotated_cap (W d e A : PTm n) (hW : Γ ⊢[PRAAx] length W ≐ succ d) (he : Γ ⊢[PRAAx] bounded e one one)
     (cap : Γ ⊢[PRAAx] diskCap W (num 3) (num 4) A one) :
@@ -335,10 +330,10 @@ theorem rotated_inner (W Q d e p : PTm n) (hW : Γ ⊢[PRAAx] length W ≐ succ 
   ipra_dist_congr (inner_at _ _ _ _ h (unit_times _ _ _ _ (le_refl one) he hu)) with
     [(dilation_evaluation (Syn.shift W) (Syn.shift d) (Syn.shift e)
         (qmul (radiusPoint one (num 8)) (var 0)) hW).eqTrans
-       (GaussianRationalTranslation.evaluate_congr (.eqRefl _) (swap_scale _ _ _)),
+       (GaussianRationalTranslation.evaluate_congr (.eqRefl _) (commute_nested _ _ _)),
      (dilation_evaluation (Syn.shift Q) (Syn.shift d) (Syn.shift e)
         (qmul (radiusPoint one (num 8)) (var 0)) hQ).eqTrans
-       (GaussianRationalTranslation.evaluate_congr (.eqRefl _) (swap_scale _ _ _))]
+       (GaussianRationalTranslation.evaluate_congr (.eqRefl _) (commute_nested _ _ _))]
 
 /-- **The last step in an arbitrary direction.** The table of `(W, Q)` at
 `p ≥ stepDemand (Aw+Aq) d k` (here with output `k+2`, as in `pair_step`) and the caps give, for

@@ -11,6 +11,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedHorizontalLogDerivati
 
 open_ipra
 open LeanProofs.IPRA.Analysis
+open GaussianRationalPowerAlgebra (commute_nested)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open GaussianRationalHorner (qmul subst_qmul)
@@ -153,11 +154,7 @@ theorem weighted_mean_bound_at_radius (a T X z b : PTm n)
   have hN : Γ ⊢[PRAAx] le one N := GaussianBalancedRadiusSyntax.unit_positive (succ a)
   have hp : Γ ⊢[PRAAx] sign (fraction one N) :=
     GaussianRationalL1.nonnegative_of_representation _ _ _ hN (fraction_represents _ _ hN)
-  have swap : Γ ⊢[PRAAx] qmul s (qmul c m) ≐ qmul c (qmul s m) :=
-    (GaussianReciprocalHorner.qmul_associative s c m).eqSymm.eqTrans
-      ((GaussianRationalSyntheticDivision.qmul_congr (GaussianRationalPowerAlgebra.qmul_commutative s c)
-        (.eqRefl m)).eqTrans (GaussianReciprocalHorner.qmul_associative c s m))
-  exact bound_congr (.eqRefl _) swap
+  exact bound_congr (.eqRefl _) (commute_nested s c m)
     (multiply_bound _ _ _ _ (embedded_own_bound _ hp) (weighted_sum_bound_at_radius a T X z b hb hz hX))
 
 /-- The source horizontal disk keeps the factor 800 on the original orbit. -/

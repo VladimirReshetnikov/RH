@@ -34,12 +34,11 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionSem
 open_ipra
 open LeanProofs.ConciseIPRA.PTm (succ)
 open LeanProofs.IPRA.Analysis
+open GaussianRationalPowerAlgebra (commute_nested)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
 open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero qmul)
 open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qmul_congr qmul_zero_right)
 open LeanProofs.IPRA.Analysis.GaussianRationalLowCoefficientConvolution (exponentCoefficient)
-open LeanProofs.IPRA.Analysis.GaussianReciprocalHorner (qmul_associative)
-open LeanProofs.IPRA.Analysis.GaussianRationalPowerAlgebra (qmul_commutative)
 open LeanProofs.IPRA.Analysis.GaussianRationalMatrixFiniteSums (scalar_body_at)
 open LeanProofs.IPRA.Analysis.GaussianRationalRightMapRank (rightMap right_map_cell)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (subst_up_shift')
@@ -166,9 +165,6 @@ theorem raising_sum_cells (A B R N H b y K d i : PTm n) (hi : Γ ⊢[PRAAx] lt i
 
 /-! ## The columns of the double sum -/
 
-private theorem scale_left (c u e : PTm n) : Γ ⊢[PRAAx] qmul c (qmul u e) ≐ qmul u (qmul c e) :=
-  (qmul_associative c u e).eqSymm.eqTrans ((qmul_congr (qmul_commutative c u) (.eqRefl e)).eqTrans (qmul_associative u c e))
-
 /-- The column `s` of the double sum is `A[i][s]` times the coefficient of degree `d` of the
 derivation applied to the buffer of the row `s` of `B`. -/
 theorem column_value (A B i H b y K d s : PTm n) :
@@ -176,7 +172,8 @@ theorem column_value (A B i H b y K d s : PTm n) :
       qmul (cell A i s) (raisingSum cB lB dB (rowBuffer B s H) H b y K d) := by
   ipra_qsum_congr [ha] using [raisingSum]
   refine (span_cell_at cB lB dB _ _ _ _ _ _ _ (var 0) _).eqTrans (Prf.eqTrans ?_ (qmul_congr (.eqRefl _) (raising_body_at cB lB dB _ _ _ _ _ (var 0))).eqSymm)
-  unfold spanCell spanTerm raisingTerm eulerCoefficient; exact (qmul_congr (.eqRefl _) (scale_left _ _ _)).eqTrans (scale_left _ _ _)
+  unfold spanCell spanTerm raisingTerm eulerCoefficient
+  exact (qmul_congr (.eqRefl _) (commute_nested _ _ _)).eqTrans (commute_nested _ _ _)
 
 /-! ## The derivation kills the combination -/
 

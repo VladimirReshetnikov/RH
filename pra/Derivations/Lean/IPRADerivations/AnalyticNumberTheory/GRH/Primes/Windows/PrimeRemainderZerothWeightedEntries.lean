@@ -20,12 +20,11 @@ open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
 open GaussianRationalFiniteSum (sum multiplyBody multiply_body_at sum_multiply)
 open GaussianRationalHorner (positive_product qmul subst_qmul)
 open GaussianRationalMetric (distanceBounded qsub)
-open GaussianRationalPowerAlgebra (qmul_commutative)
+open GaussianRationalPowerAlgebra (commute_nested)
 open GaussianRationalQuadratureDifference (differenceBody difference_body_at finite_sum_difference)
 open GaussianRationalRiemannRefinement (termsDistance)
 open GaussianRationalRoundedPower (distance_mul_left multiplication_difference)
 open GaussianRationalSyntheticDivision (qmul_congr qsub_congr)
-open GaussianReciprocalHorner (qmul_associative)
 open GaussianRootSchedule (binaryLength binary_length_correct)
 open NonprincipalExponentCoefficient (subst_naturalPoint)
 open PrimeRemainderEntryFold (prime_fold_distance weightedBody)
@@ -52,11 +51,6 @@ private theorem weighted_at (w f : PTm 2) (i x : PTm n) :
     inst2 (weightedBody w f) i x = qmul (naturalPoint (inst2 w i x)) (inst2 f i x) := by
   simp only [weightedBody,inst2,subst_qmul,subst_naturalPoint]
 
-private theorem move_factor (c m y : PTm n) :
-    Γ ⊢[PRAAx] qmul m (qmul c y) ≐ qmul c (qmul m y) :=
-  (qmul_associative m c y).eqSymm.eqTrans
-    ((qmul_congr (qmul_commutative m c) (.eqRefl _)).eqTrans (qmul_associative c m y))
-
 private theorem signed_entry_sum (data : Observation) (w : PTm 2) (N x : PTm n) :
     let C := coefficient data x
     let P := sum (weightedBody w (geometricBody data)) N x
@@ -82,7 +76,7 @@ private theorem signed_entry_sum (data : Observation) (w : PTm 2) (N x : PTm n) 
         inst2 B i (pairT X (pairT c X)) := by
       rw [weighted_at,combined_entry_body_at]
       exact ((multiplication_difference a u (qmul c v)).eqSymm.eqTrans
-        (qsub_congr (.eqRefl _) (move_factor c a v))).eqTrans
+        (qsub_congr (.eqRefl _) (commute_nested a c v))).eqTrans
         (by simpa only [a,u,v,f,g,weighted_at] using sumRead.eqSymm)
     simpa only [Δ,i,X,Syn.shift,subst_pairT,C,c,subst_coefficient] using row
   exact eq.eqTrans ((finite_sum_difference f G N x (pairT C x)).eqTrans
@@ -150,7 +144,7 @@ theorem normalized_prime_mass_against_entries (data : Observation) (smoothing : 
   have read : Γ ⊢[PRAAx] qmul A (sum (weightedBody w g) (succ N) x) ≐
       qsub (normalizedEntry false data smoothing x) (qmul C (normalizedEntry true data smoothing x)) :=
     (qmul_congr (.eqRefl A) (signed_entry_sum data w (succ N) x)).eqTrans
-      ((multiplication_difference A P (qmul C Q)).eqSymm.eqTrans (qsub_congr (.eqRefl _) (move_factor C A Q)))
+      ((multiplication_difference A P (qmul C Q)).eqSymm.eqTrans (qsub_congr (.eqRefl _) (commute_nested A C Q)))
   exact distance_congr (normalized_prime_mass_readback data.grid data.length smoothing x).eqSymm
     read (.eqRefl _) (.eqRefl _) paid
 

@@ -19,11 +19,9 @@ open GaussianNameReciprocal (inverse_bound)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalHorner (qmul)
 open GaussianRationalMetric (bounded distanceBounded)
-open GaussianRationalPowerAlgebra (qmul_commutative)
+open GaussianRationalPowerAlgebra (commute_nested)
 open GaussianRationalReciprocal (bounded_product_one_right)
 open GaussianRationalRoundedPower (distance_mul_left_one)
-open GaussianRationalSyntheticDivision (qmul_congr)
-open GaussianReciprocalHorner (qmul_associative)
 open TerminalVacuumJacobiCoefficient (numerator denominator coefficient_range)
 open TerminalVacuumJacobiGaugeCoordinates (radialCorrection phaseCorrection)
 open TerminalVacuumJacobiGaugeSamples (gauge denominator_positive)
@@ -75,10 +73,7 @@ theorem value_comparison (p q g v N d r H K L t : PTm n) (a b : ZT n)
   have orig := apart_at d r g v L hd hg hv
   have inv := inverse_bound (normalizer g v c e (succ L)) R (cap_positive d) orig
   have compare := window_comparison p q N c e H K t a b hN (coefficient_range d r hd).andE₁ hp hq
-  have transport : Γ ⊢[PRAAx] qmul Z (qmul G W) ≐ qmul G (qmul Z W) :=
-    (qmul_associative Z G W).eqSymm.eqTrans
-      ((qmul_congr (qmul_commutative Z G) (.eqRefl W)).eqTrans (qmul_associative G Z W))
-  exact distance_congr transport (.eqRefl _) (.eqRefl _) (.eqRefl _)
+  exact distance_congr (commute_nested Z G W) (.eqRefl _) (.eqRefl _) (.eqRefl _)
     (distance_mul_left_one (unit_positive t) inv compare)
 
 #print axioms gauge_bound

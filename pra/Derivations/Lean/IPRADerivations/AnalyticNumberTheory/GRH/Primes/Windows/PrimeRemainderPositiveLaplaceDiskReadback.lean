@@ -13,10 +13,9 @@ open LeanProofs.IPRA.Analysis
 open GaussianRationalFiniteSum (sum sum_congr_bounded multiplyBody multiply_body_at sum_multiply)
 open GaussianRationalFubini (column columnBody columnSumBody column_sum_at column_entry)
 open GaussianRationalHorner (qmul subst_qmul)
-open GaussianRationalPowerAlgebra (power_product qmul_commutative)
+open GaussianRationalPowerAlgebra (commute_nested power_product)
 open GaussianRationalReciprocal (power subst_power)
 open GaussianRationalSyntheticDivision (qmul_congr)
-open GaussianReciprocalHorner (qmul_associative)
 open GaussianScalarExponentialDiagonal (coefficient)
 open PrimeRemainderPositiveLaplaceDisk (diskPrefix diskData diskBody disk_body_at subst_diskData)
 open PrimeRemainderPositiveLaplaceMoments (matrix entry subst_entry shiftedPrefix shifted_prefix_as_moments)
@@ -51,13 +50,9 @@ private theorem coefficient_relative (z w r j : PTm n) :
   let U := power z j
   let R := power r j
   change Γ ⊢[PRAAx] qmul w (qmul c (power (qmul z r) j)) ≐ qmul U (qmul w (qmul c R))
-  have e : Γ ⊢[PRAAx] qmul c (qmul U R) ≐ qmul U (qmul c R) :=
-    (qmul_associative c U R).eqSymm.eqTrans
-      ((qmul_congr (qmul_commutative c U) (.eqRefl _)).eqTrans (qmul_associative U c R))
-  have swap : Γ ⊢[PRAAx] qmul w (qmul U (qmul c R)) ≐ qmul U (qmul w (qmul c R)) :=
-    (qmul_associative w U _).eqSymm.eqTrans
-      ((qmul_congr (qmul_commutative w U) (.eqRefl _)).eqTrans (qmul_associative U w _))
-  exact (qmul_congr (.eqRefl _) ((qmul_congr (.eqRefl _) (power_product z r j)).eqTrans e)).eqTrans swap
+  exact (qmul_congr (.eqRefl _)
+    ((qmul_congr (.eqRefl _) (power_product z r j)).eqTrans (commute_nested c U R))).eqTrans
+    (commute_nested w U _)
 
 private theorem relative_entry (weight argument : PTm 2) (z i j x : PTm n) :
     Γ ⊢[PRAAx] entry (liftedWeight weight) (displacedArgument argument) i j (pairT z x) ≐

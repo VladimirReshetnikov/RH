@@ -13,6 +13,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaOrdinaryResidueComp
 
 open_ipra
 open LeanProofs.IPRA.Analysis
+open GaussianRationalPowerAlgebra (commute_nested)
 open GaussianCompactRiemannName (fraction_congr)
 open GaussianEulerDampedTimeRate (fraction_product)
 open GaussianEulerDecayOrder (fraction_embedding)
@@ -58,9 +59,6 @@ def comparisons (p c d P K l N U V q z A B : PTm n) : Fm PTm n :=
 ipra_subst comparisons [subst_period, subst_factor, subst_kernel, subst_distanceBounded,
   Syn.subst_shift, Syn.shift_subst]
 
-private theorem swap (a b w : PTm n) :
-    Γ ⊢[PRAAx] qmul a (qmul b w) ≐ qmul b (qmul a w) := by ipra_gauss_eq
-
 /-- Character weights have norm at most one on every residue. -/
 theorem aggregate (p c d P K l N U V q z A B : PTm n)
     (hB : Γ ⊢[PRAAx] le one B) (rows : Γ ⊢[PRAAx] comparisons p c d P K l N U V q z A B) :
@@ -81,7 +79,7 @@ theorem aggregate (p c d P K l N U V q z A B : PTm n)
   have read := (row_sum_at (Γ := Δ) matrix r N' (data P' l' U' V' q' z')).eqTrans
     (row_at P' l' r N' U' V' q' z')
   have right := (multiply_body_at (Γ := Δ) f (factor P' U' V') r (pairT N' (data P' l' U' V' q' z'))).eqTrans
-    ((qmul_congr (.eqRefl _) read).eqTrans (swap _ _ _))
+    ((qmul_congr (.eqRefl _) read).eqTrans (commute_nested _ _ _))
   exact distance_congr left.eqSymm right.eqSymm (.eqRefl _) (.eqRefl _)
     (multiply_distance_bound _ _ _ _ _ hB (character_unit P' r) near)
 

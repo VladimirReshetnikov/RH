@@ -18,7 +18,7 @@ open GaussianRationalHorner (canonical positive_product qadd qmul)
 open GaussianRationalKernelMajorant (embed_majorized embed_bound_of_le)
 open GaussianRationalMetric (bounded)
 open GaussianRationalNaturalScale (natScale naturalPoint natScale_as_product)
-open GaussianRationalPowerAlgebra (qmul_commutative)
+open GaussianRationalPowerAlgebra (commute_nested qmul_commutative)
 open GaussianRationalReciprocal (bounded_product bounded_sum bound_congr)
 open GaussianRationalRiemannRefinement (constantBody constant_sum weight subst_weight weight_repetition)
 open GaussianRationalSumMajorant (termsMajorized sum_majorized majorant_bound majorized_multiply)
@@ -93,10 +93,6 @@ theorem scaled_constant (q N : PTm n) (hN : Γ ⊢[PRAAx] le one N) (hq : Γ ⊢
     ((qmul_associative _ _ _).eqSymm.eqTrans ((qmul_congr eq (.eqRefl _)).eqTrans
       ((qmul_commutative _ _).eqTrans (qmul_one_right q hq))))
 
-private theorem scale_swap (w a b : PTm n) : Γ ⊢[PRAAx] qmul w (qmul a b) ≐ qmul a (qmul w b) :=
-  (qmul_associative w a b).eqSymm.eqTrans
-    ((qmul_congr (qmul_commutative w a) (.eqRefl _)).eqTrans (qmul_associative a w b))
-
 private theorem fraction_bound (A B : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
     Γ ⊢[PRAAx] bounded (embed (fraction A B)) A B :=
   embed_bound_of_le _ _ _ (GaussianRationalL1.nonnegative_of_representation _ _ _ hB (fraction_represents A B hB)) hB
@@ -121,7 +117,7 @@ theorem average_majorized_error (f k : PTm 2) (N x y A B C D E T : PTm n)
     (embed_multiply W R).eqTrans
       ((qmul_congr (unit_weight N hN) (majorant_sum k N x α β)).eqTrans
         ((qmul_add _ _ _).eqTrans
-          (qadd_congr (scale_swap _ _ _) (scaled_constant (embed β) N hN (embed_canonical β)))))
+          (qadd_congr (commute_nested _ _ _) (scaled_constant (embed β) N hN (embed_canonical β)))))
   have BT := positive_product (Γ := Γ) _ _ hB hT
   have product := bounded_product _ _ A B E T hB hT (fraction_bound A B hB) mass
   have BTD := positive_product (Γ := Γ) _ _ BT hD

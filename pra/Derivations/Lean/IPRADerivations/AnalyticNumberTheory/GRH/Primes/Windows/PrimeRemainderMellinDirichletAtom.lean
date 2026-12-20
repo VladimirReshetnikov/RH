@@ -22,7 +22,7 @@ open GaussianPositiveRationalLogarithm (fraction)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono reversed_difference)
 open GaussianRationalHorner (qadd qmul qmul_canonical canonical ofGaussian ofGaussian_canonical positive_product)
 open GaussianRationalMetric (qnegative qsub distanceBounded)
-open GaussianRationalPowerAlgebra (qmul_commutative)
+open GaussianRationalPowerAlgebra (commute_nested qmul_commutative)
 open GaussianRationalPowerDifference (distance_refl_zero)
 open GaussianRationalRoundedPower (multiplication_difference distance_mul_left distance_mul_left_one)
 open GaussianRationalSyntheticDivision (qone qone_canonical qmul_congr qadd_congr qsub_congr)
@@ -119,11 +119,8 @@ private theorem lower_endpoint_against_atom (p z B m b T : PTm n) (hm : Γ ⊢[P
       (le_congr (show Γ ⊢[PRAAx] C*E ≐ (one*C)*E by ipra_ring) (.eqRefl _)
         (mul_le_mul_left C (le_congr (one_mul E) (.eqRefl _) (mul_le_mul_right E hm)))) small
   have first := distance_mul_left_one hE (inverse_bound y B s') enlarged
-  have move : Γ ⊢[PRAAx] qmul J (qmul H Y) ≐ qmul H (qmul J Y) :=
-    (qmul_associative J H Y).eqSymm.eqTrans
-      ((qmul_congr (qmul_commutative J H) (.eqRefl _)).eqTrans (qmul_associative H J Y))
   have diff := GaussianFastValueCut.distance_difference_same _ (qmul I X) _ (qmul I X) _ zero E hE
-    (distance_congr move (.eqRefl _) (.eqRefl _) (.eqRefl _) first) (distance_refl_zero _ E hE)
+    (distance_congr (commute_nested J H Y) (.eqRefl _) (.eqRefl _) (.eqRefl _) first) (distance_refl_zero _ E hE)
   have weight : Γ ⊢[PRAAx] qsub (qmul I X) (qmul J X) ≐ atom p z B a b :=
     (qsub_congr (qmul_commutative I X) (qmul_commutative J X)).eqTrans
       ((multiplication_difference X I J).eqTrans

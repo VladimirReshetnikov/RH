@@ -40,10 +40,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionUni
 open_ipra
 open LeanProofs.ConciseIPRA.PTm (succ)
 open LeanProofs.IPRA.Analysis
+open GaussianRationalPowerAlgebra (commute_nested)
 open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero qmul)
 open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qmul_congr qmul_zero_left qmul_zero_right)
-open LeanProofs.IPRA.Analysis.GaussianReciprocalHorner (qmul_associative)
-open LeanProofs.IPRA.Analysis.GaussianRationalPowerAlgebra (qmul_commutative)
 open LeanProofs.IPRA.Analysis.GaussianRationalLowCoefficientConvolution (exponentCoefficient)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.RuntimeAdjacentPermutationSwap (pair_first)
@@ -85,17 +84,13 @@ ipra_subst feCell
 
 /-! ## Elementary facts -/
 
-private theorem scale_left (c u e : PTm n) : Γ ⊢[PRAAx] qmul c (qmul u e) ≐ qmul u (qmul c e) :=
-  (qmul_associative c u e).eqSymm.eqTrans
-    ((qmul_congr (qmul_commutative c u) (.eqRefl e)).eqTrans (qmul_associative u c e))
-
 /-- `A (B (C (D X))) = C (D (A (B X)))`. -/
 private theorem exchange (A B C D X : PTm n) :
     Γ ⊢[PRAAx] qmul A (qmul B (qmul C (qmul D X))) ≐ qmul C (qmul D (qmul A (qmul B X))) :=
-  (qmul_congr (.eqRefl A) (scale_left B C (qmul D X))).eqTrans
-    ((scale_left A C (qmul B (qmul D X))).eqTrans
+  (qmul_congr (.eqRefl A) (commute_nested B C (qmul D X))).eqTrans
+    ((commute_nested A C (qmul B (qmul D X))).eqTrans
       (qmul_congr (.eqRefl C)
-        ((qmul_congr (.eqRefl A) (scale_left B D X)).eqTrans (scale_left A D (qmul B X)))))
+        ((qmul_congr (.eqRefl A) (commute_nested B D X)).eqTrans (commute_nested A D (qmul B X)))))
 
 private theorem scalar_zero (b l e : PTm n) (h : Γ ⊢[PRAAx] dg b l e ≐ zero) :
     Γ ⊢[PRAAx] digitScalar b l e ≐ qzero :=

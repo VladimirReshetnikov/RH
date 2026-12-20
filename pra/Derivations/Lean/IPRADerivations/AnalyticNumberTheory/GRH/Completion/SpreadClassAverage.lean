@@ -13,6 +13,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadClassPairing
 
 open_ipra
 open LeanProofs.IPRA.Analysis
+open GaussianRationalPowerAlgebra (commute_nested)
 open GaussianRationalHorner (qmul subst_qmul)
 open GaussianRationalConjugation (point subst_point)
 open GaussianRationalSyntheticDivision (qmul_congr)
@@ -54,9 +55,6 @@ theorem col (X Y p : PTm 2) (G i x y : PTm n) :
   ipra_qsum_congr [hg] using [subst_point]
   exact term_at X Y p _ _ _ _
 
-private theorem exchange (a b c : PTm n) :
-    Γ ⊢[PRAAx] qmul a (qmul b c) ≐ qmul b (qmul a c) := by ipra_gauss_eq
-
 theorem columns (X Y p : PTm 2) (N G x y : PTm n) :
     Γ ⊢[PRAAx] inner X (average Y p) N x (pairT G (pairT x y)) ≐
       qmul (weight one one G) (columnFirst (term X Y p) G N (pairT x y)) := by
@@ -64,7 +62,7 @@ theorem columns (X Y p : PTm 2) (N G x y : PTm n) :
   ipra_qsum_congr [hi] using [subst_weight]
   refine (mixed_at _ _ _ _ _).eqTrans ?_
   exact (qmul_congr (.eqRefl _) (average_at _ _ _ _ _)).eqTrans
-    ((exchange _ _ _).eqTrans (qmul_congr (.eqRefl _) (col X Y p _ _ _ _).eqSymm))
+    ((commute_nested _ _ _).eqTrans (qmul_congr (.eqRefl _) (col X Y p _ _ _ _).eqSymm))
 
 theorem average_pair (X Y p q : PTm 2) (N G x y : PTm n)
     (hG : Γ ⊢[PRAAx] le one G) (h : Γ ⊢[PRAAx] central X p q N G x y) :

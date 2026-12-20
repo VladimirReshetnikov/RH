@@ -46,6 +46,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SourceCoefficientReductionSem
 open_ipra
 open LeanProofs.ConciseIPRA.PTm (succ)
 open LeanProofs.IPRA.Analysis
+open GaussianRationalPowerAlgebra (commute_nested)
 open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero qadd qmul)
 open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qadd_congr qmul_congr qmul_zero_left qmul_zero_right)
 open LeanProofs.IPRA.Analysis.GaussianRationalLowCoefficientConvolution
@@ -64,8 +65,6 @@ variable {n : ℕ} {Γ : List (Fm PTm n)} (cB lB dB : PTm 2)
 /-! ## Scalars -/
 
 private theorem scale_right (c e w : PTm n) : Γ ⊢[PRAAx] qmul c (qmul e w) ≐ qmul w (qmul c e) := by ipra_gauss_eq
-
-private theorem scale_left (c u e : PTm n) : Γ ⊢[PRAAx] qmul c (qmul u e) ≐ qmul u (qmul c e) := by ipra_gauss_eq
 
 /-! ## The factor of a Cauchy summand that does not depend on one of the buffers -/
 
@@ -379,7 +378,7 @@ theorem right_column (P Q N M b y K d i : PTm n) :
   ipra_qsum_congr [ha] using [raisingSum]
   exact (right_cell_at cB lB dB _ _ _ _ _ _ _ (var 0) _).eqTrans
     (((qmul_congr (.eqRefl _) ((term_left_weight _ _ _ _ _ _).eqTrans
-      (qmul_congr (.eqRefl _) (raise_row_coefficient _ _ _ _ _ _)))).eqTrans (scale_left _ _ _)).eqTrans
+      (qmul_congr (.eqRefl _) (raise_row_coefficient _ _ _ _ _ _)))).eqTrans (commute_nested _ _ _)).eqTrans
       (qmul_congr (.eqRefl _) (raising_body_at cB lB dB _ _ _ _ _ (var 0))).eqSymm)
 
 /-! ## The Leibniz rule -/

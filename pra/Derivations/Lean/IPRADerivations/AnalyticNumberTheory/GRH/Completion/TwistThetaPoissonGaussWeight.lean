@@ -20,7 +20,7 @@ open GaussianRationalDistanceOrder (distance_congr distance_radius_scale distanc
 open GaussianRationalHorner (qmul qmul_canonical positive_product)
 open GaussianRationalMetric (bounded distanceBounded qnormSq)
 open GaussianRationalNormSquareTransport (value actual_squared_norm product_value embed_value)
-open GaussianRationalPowerAlgebra (qmul_commutative)
+open GaussianRationalPowerAlgebra (swap_last qmul_commutative)
 open GaussianRationalReciprocal (bound_congr bounded_product_one)
 open GaussianRationalRoundedPower (distance_mul_left_one multiply_distance_bound)
 open GaussianRationalSyntheticDivision (qmul_congr qone)
@@ -69,11 +69,6 @@ private theorem reciprocal_conductor (P : PTm n) (hP : Γ ⊢[PRAAx] le one P) :
     (read.eqTrans (fraction_rescale one one P (le_refl one) hP))
   exact (embed_multiply _ _).eqSymm.eqTrans ((embed_congr scalar).eqTrans embed_one)
 
-private theorem shuffle_tail (a b c : PTm n) :
-    Γ ⊢[PRAAx] qmul (qmul a b) c ≐ qmul (qmul a c) b :=
-  (qmul_associative a b c).eqTrans ((qmul_congr (.eqRefl a) (qmul_commutative b c)).eqTrans
-    (qmul_associative a c b).eqSymm)
-
 /-- The native squared norm of the reflected candidate and the actual
 high weighted norm have one common multiplier. Replacing only the
 Gauss energy by the conductor gives exactly the latter. -/
@@ -98,10 +93,10 @@ theorem weighted_gauss_readback (G y P U V : PTm n)
   have first := (weighted_as_product (reflectedSample G y P U V) U V).eqTrans
     ((qmul_congr (.eqRefl a) square).eqTrans ((qmul_associative a (qmul b b) (qmul g v)).eqSymm.eqTrans gshift))
   have base : Γ ⊢[PRAAx] qmul (qmul c b) M ≐ b :=
-    (shuffle_tail c b M).eqTrans ((qmul_congr (reciprocal_conductor P hP) (.eqRefl b)).eqTrans
+    (swap_last c b M).eqTrans ((qmul_congr (reciprocal_conductor P hP) (.eqRefl b)).eqTrans
       ((qmul_commutative qone b).eqTrans (qmul_one_right b (RationalGaussianEmbedding.embed_canonical _))))
   have second : Γ ⊢[PRAAx] qmul f M ≐ qmul b v :=
-    (shuffle_tail (qmul c b) v M).eqTrans (qmul_congr base (.eqRefl v))
+    (swap_last (qmul c b) v M).eqTrans (qmul_congr base (.eqRefl v))
   exact .andI first ((weighted_as_product y V (P*U)).eqTrans second.eqSymm)
 
 /-- A finite complex Poisson comparison and a finite Gauss energy

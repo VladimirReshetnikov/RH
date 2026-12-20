@@ -20,7 +20,7 @@ open GaussianNameReciprocal (inverse_bound)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalHorner (qmul)
 open GaussianRationalMetric (distanceBounded qsub)
-open GaussianRationalPowerAlgebra (qmul_commutative)
+open GaussianRationalPowerAlgebra (commute_nested qmul_commutative)
 open GaussianRationalRoundedPower (distance_mul_left_one multiplication_difference)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianReciprocalHorner (qmul_associative)
@@ -92,10 +92,7 @@ theorem vertical_rate (p q g v N d h H B K L u : PTm n) (a b : ZT n)
   let S := scale g v c e L
   let Z := betaSample d h
   let D := derivativeWindow p q N c e H h K a b
-  have scaleDerivative : Γ ⊢[PRAAx] qmul S (qmul Z D) ≐ qmul Z (qmul S D) :=
-    (qmul_associative S Z D).eqSymm.eqTrans
-      ((qmul_congr (qmul_commutative S Z) (.eqRefl D)).eqTrans (qmul_associative Z S D))
-  exact distance_congr (scale_quotient p q g v N c e H K L u a b) scaleDerivative (.eqRefl _) (.eqRefl _)
+  exact distance_congr (scale_quotient p q g v N c e H K L u a b) (commute_nested S Z D) (.eqRefl _) (.eqRefl _)
     (distance_mul_left_one hD norm localRate)
 
 #print axioms vertical_rate

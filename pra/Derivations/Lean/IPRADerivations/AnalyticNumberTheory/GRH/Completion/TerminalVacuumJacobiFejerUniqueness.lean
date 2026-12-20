@@ -16,11 +16,11 @@ open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance
 open GaussianRationalFiniteSum (sum multiplyBody)
 open GaussianRationalHorner (qmul canonical positive_product)
 open GaussianRationalMetric (distanceBounded bounded)
-open GaussianRationalPowerAlgebra (qmul_commutative)
+open GaussianRationalPowerAlgebra (commute_nested qmul_commutative)
 open GaussianRationalRiemannRefinement (weight weight_bound)
 open GaussianRationalRoundedPower (distance_mul_left distance_mul_left_one)
 open GaussianRationalSyntheticDivision (qmul_congr qone)
-open GaussianReciprocalHorner (qmul_associative qmul_one_right)
+open GaussianReciprocalHorner (qmul_one_right)
 open QSumTactics (qsum_distance_bounded qsum_compile_mul_left qsum_read_mul_left)
 open TwistThetaCyclicFourierShift (coefficient shiftPhase subst_coefficient)
 open TwistThetaFejerPeriodizedSpectrum (pairFrequency subst_pairFrequency)
@@ -44,11 +44,6 @@ private theorem phase_bound (p P j a : PTm n) (hP : Γ ⊢[PRAAx] le one P) :
   have h := Common.pos_of_one_le hP
   exact root_sample_bounded p P _ hP (le_of_lt (div_mod_at (x := j*monus P a) h).andE₂)
 
-private theorem commute_middle (a b c : PTm n) :
-    Γ ⊢[PRAAx] qmul a (qmul b c) ≐ qmul b (qmul a c) :=
-  (qmul_associative a b c).eqSymm.eqTrans
-    ((qmul_congr (qmul_commutative a b) (.eqRefl _)).eqTrans (qmul_associative b a c))
-
 private theorem pair_compare (f g : PTm 2) (p P M a x y c E D t : PTm n)
     (hP : Γ ⊢[PRAAx] le one P) (hD : Γ ⊢[PRAAx] le one D)
     (h : Γ ⊢[PRAAx] modeMatch f g p P M x y c E D t) :
@@ -60,7 +55,7 @@ private theorem pair_compare (f g : PTm 2) (p P M a x y c E D t : PTm n)
   have close := distance_mul_left_one hD (phase_bound p P j a hP) h
   have left := pair_at (Γ := Γ) f p P M a x t
   have right := qsum_read_mul_left (pairBody g) c t (synthesisData p P M a y) (pair_at (Γ := Γ) g p P M a y t)
-  exact distance_congr left.eqSymm ((commute_middle phase c z).eqTrans right.eqSymm)
+  exact distance_congr left.eqSymm ((commute_nested phase c z).eqTrans right.eqSymm)
     (.eqRefl _) (.eqRefl _) close
 
 /-- Compare the two shifted Fejér syntheses when all the participating
@@ -100,7 +95,7 @@ theorem synthesis_close (f g : PTm 2) (p P M a x y c E D : PTm n)
   have reclaim := distance_radius_mono _ _ _ _ _ _ (positive_product _ _ hW hD) hD coeff scaled
   have read : Γ ⊢[PRAAx] qmul W (sum (multiplyBody (pairBody g)) V Y) ≐ qmul c (synthesis g p P M a y) :=
     (qmul_congr (.eqRefl W) (qsum_compile_mul_left c (pairBody g) V (synthesisData p P M a y) (.eqRefl _)).eqSymm).eqTrans
-      (commute_middle W c (sum (pairBody g) V (synthesisData p P M a y)))
+      (commute_nested W c (sum (pairBody g) V (synthesisData p P M a y)))
   exact distance_congr (.eqRefl _) read (.eqRefl _) (.eqRefl _) reclaim
 
 /-- A scaled comparison at the origin and at an arbitrary point

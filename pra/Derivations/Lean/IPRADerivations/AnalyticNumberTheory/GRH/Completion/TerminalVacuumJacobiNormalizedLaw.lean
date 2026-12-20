@@ -17,11 +17,9 @@ open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
 open GaussianRationalHorner (qmul)
 open GaussianRationalLowerBounds (inverse_bound)
 open GaussianRationalMetric (bounded distanceBounded)
-open GaussianRationalPowerAlgebra (qmul_commutative)
+open GaussianRationalPowerAlgebra (commute_nested qmul_commutative)
 open GaussianRationalReciprocal (qone reciprocal)
 open GaussianRationalRoundedPower (distance_mul_left_one)
-open GaussianRationalSyntheticDivision (qmul_congr)
-open GaussianReciprocalHorner (qmul_associative)
 open GaussianRootSchedule (binaryLength binary_length_correct)
 open GaussianExponentialReference (unit_monotone)
 open TerminalVacuumJacobiLatticeLaw (displace multiplier)
@@ -87,13 +85,10 @@ theorem normalized_lattice_shift (p q r s N c d K L E : PTm n) (a b u v : ZT n)
       (mul_le_mul_left B fortyTwo) inv
   have raw := window_lattice_shift p q N c d K t a b u v hN hd late
   have scaled := distance_mul_left_one (unit_positive t) ZBound raw
-  have e : Γ ⊢[PRAAx] qmul Z (qmul m W) ≐ qmul m (qmul Z W) :=
-    (qmul_associative Z m W).eqSymm.eqTrans
-      ((qmul_congr (qmul_commutative Z m) (.eqRefl W)).eqTrans (qmul_associative m Z W))
   have budget := (binary_length_correct (Γ := Γ) (B*(K*rowBudget)*E)).andE₁
   exact distance_radius_mono _ _ _ _ _ _ (unit_positive t) hE
     (le_congr (.eqRefl _) (one_mul _).eqSymm budget)
-    (distance_congr (.eqRefl _) e (.eqRefl _) (.eqRefl _) scaled)
+    (distance_congr (.eqRefl _) (commute_nested Z m W) (.eqRefl _) (.eqRefl _) scaled)
 
 #print axioms value_at_origin
 #print axioms normalized_lattice_shift
