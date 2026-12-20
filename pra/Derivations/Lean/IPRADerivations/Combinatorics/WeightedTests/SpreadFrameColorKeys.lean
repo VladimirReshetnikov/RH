@@ -13,7 +13,7 @@ namespace LeanProofs.IPRA.Combinatorics.WeightedTests.Fibers
 open_ipra
 
 open LeanProofs.IPRA.Foundations
-open FrameList (capacity subst_capacity)
+open FrameList (subst_capacity)
 
 open FilteredEnumeration (rank)
 
@@ -48,8 +48,7 @@ ipra_subst separates [Syn.shift_subst,Syn.subst_shift,subst_isolated]
 theorem mask_at (K : PTm 2) (i x b n j f : PTm q) :
     Γ ⊢[PRAAx] inst2 (mask K) i (args x b n j f) ≐ inst2 K i x := by
   unfold args
-  ipra_eval [mask]
-  exact congrInst2 K (.eqRefl i) (fst_pair _ _)
+  ipra_eval! [mask]
 
 theorem key_at (C : FrameColors) (i x b n j f : PTm q) :
     Γ ⊢[PRAAx] inst2 C.key i (args x b n j f) ≐ C.pack i x b n j f := by

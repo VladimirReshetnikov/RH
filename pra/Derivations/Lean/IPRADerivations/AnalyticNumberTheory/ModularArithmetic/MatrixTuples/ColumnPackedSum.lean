@@ -40,14 +40,12 @@ theorem pull_at (f : PTm 2) (p N x t : PTm n) :
     Γ ⊢[PRAAx] inst2 (pull f) t (pullData p N x) ≐
       inst2 f (groupRank p N one (matrix p N t)) x := by
   unfold pullData
-  ipra_eval [pull,subst_inst2,subst_groupRank,subst_matrix]
-  exact congrInst2 _ (by ipra_rw [fst_pair,fst_pair,snd_pair] using [subst_groupRank,subst_matrix]) (snd_pair _ _)
+  ipra_eval! [pull,subst_inst2,subst_groupRank,subst_matrix]
 
 theorem selected_at (f : PTm 2) (p N x b : PTm n) :
     Γ ⊢[PRAAx] inst2 (selected f) b (pullData p N x) ≐ inst2 f (asGroup p N b) x := by
   unfold pullData
-  ipra_eval [selected,subst_inst2,subst_asGroup]
-  exact congrInst2 _ (by ipra_rw [fst_pair,fst_pair,snd_pair] using [subst_asGroup]) (snd_pair _ _)
+  ipra_eval! [selected,subst_inst2,subst_asGroup]
 
 theorem raw_at (f : ZB) (p N x t : PTm n) :
     ZT.toZ Γ ((raw f).val t (rawData p N x)) =

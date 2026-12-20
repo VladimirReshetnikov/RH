@@ -62,7 +62,7 @@ namespace LeanProofs.IPRA.Algebra.FiniteSeries
 
 open_ipra
 open Coefficients
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry subst_sequence)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (prime_dvd_binom fermat_at subst_prime)
 open LeanProofs.IPRA.Combinatorics.Binomial (binom bden)
@@ -2599,14 +2599,12 @@ private def jetSwapOuterR (H : PTm 3) : PTm 2 :=
 omit [Coefficients] in
 private theorem prtf_jetSwapInnerR_at (H : PTm 3) (i j x : PTm n) :
     Γ ⊢[PRAAx] inst2 (jetSwapInnerR H) j (pairT i x) ≐ inst3 H i j x := by
-  ipra_eval [jetSwapInnerR, subst_inst3, subst_pairT]
-  exact congrInst3 H (fst_pair i x) (.eqRefl j) (snd_pair i x)
+  ipra_eval! [jetSwapInnerR, subst_inst3, subst_pairT]
 
 omit [Coefficients] in
 private theorem prtf_jetSwapInnerC_at (H : PTm 3) (i j x : PTm n) :
     Γ ⊢[PRAAx] inst2 (jetSwapInnerC H) i (pairT j x) ≐ inst3 H i j x := by
-  ipra_eval [jetSwapInnerC, subst_inst3, subst_pairT]
-  exact congrInst3 H (.eqRefl i) (fst_pair j x) (snd_pair j x)
+  ipra_eval! [jetSwapInnerC, subst_inst3, subst_pairT]
 
 private theorem prtf_jetSwapOuterL_at (H : PTm 3) (q F N r x i : PTm n) :
     Γ ⊢[PRAAx] inst2 (jetSwapOuterL H) i (pairT (pairT (pairT q F) (pairT N r)) x) ≐

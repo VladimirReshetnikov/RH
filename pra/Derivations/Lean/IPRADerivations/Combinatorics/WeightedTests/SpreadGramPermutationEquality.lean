@@ -12,7 +12,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadGramPermutation
 open_ipra
 open HeckeColengthFiniteInvolution
   (boundedLeftInverse sum_reindex_left_inverse involution_mapped_at)
-open LeanProofs.IPRA.BlockSum (blkB blk_at block_sum)
+open LeanProofs.IPRA.BlockSum (blk_at block_sum)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -21,13 +21,11 @@ private def second (f : PTm 2) : PTm 2 := inst2 f (var 0) (sndT (var 1))
 
 private theorem first_at (f : PTm 2) (i x y : PTm n) :
     Γ ⊢[PRAAx] inst2 (first f) i (pairT x y) ≐ inst2 f i x := by
-  ipra_eval [first]
-  exact congrInst2 f (.eqRefl _) (fst_pair _ _)
+  ipra_eval! [first]
 
 private theorem second_at (f : PTm 2) (i x y : PTm n) :
     Γ ⊢[PRAAx] inst2 (second f) i (pairT x y) ≐ inst2 f i y := by
-  ipra_eval [second]
-  exact congrInst2 f (.eqRefl _) (snd_pair _ _)
+  ipra_eval! [second]
 
 theorem reindex_eq (f g p inv : PTm 2) (G x y z : PTm n)
     (perm : Γ ⊢[PRAAx] boundedLeftInverse p inv G z)

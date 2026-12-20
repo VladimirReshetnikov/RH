@@ -28,8 +28,7 @@ def composeBody (f g : PTm 2) : PTm 2 :=
 omit [Coefficients] in
 theorem compose_body (f g : PTm 2) (A x y : PTm n) :
     Γ ⊢[PRAAx] inst2 (composeBody f g) A (pairT x y) ≐ inst2 g (inst2 f A x) y := by
-  ipra_eval [composeBody, subst_inst2]
-  exact congrInst2 g (congrInst2 f (.eqRefl A) (fst_pair x y)) (snd_pair x y)
+  ipra_eval! [composeBody, subst_inst2]
 
 theorem coeff_hom_comp (f g : PTm 2) (Q D R S p I r s p' I' r' s' x y : PTm n)
     (hf : Γ ⊢[PRAAx] coeffHom f Q D R S p I r s x)

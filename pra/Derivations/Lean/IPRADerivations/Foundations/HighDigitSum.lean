@@ -22,8 +22,7 @@ def terms (f : PTm 2) : PTm 3 :=
 
 theorem terms_at (f : PTm 2) (v t W x : PTm n) :
     Γ ⊢[PRAAx] inst3 (terms f) v t (pairT W x) ≐ inst2 f (t + v * W) x := by
-  ipra_eval [terms,subst_inst2]
-  exact congrInst2 f (congrAdd (.eqRefl _) (congrMul (.eqRefl _) (fst_pair _ _))) (snd_pair _ _)
+  ipra_eval! [terms,subst_inst2]
 
 theorem high_at (f : PTm 2) (v t W x : PTm n) :
     Γ ⊢[PRAAx] inst2 (colB (terms f)) v (pairT t (pairT W x)) ≐ inst2 f (t + v * W) x := by

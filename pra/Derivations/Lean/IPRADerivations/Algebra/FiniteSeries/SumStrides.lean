@@ -24,9 +24,7 @@ def strideCell (f : PTm 2) : PTm 2 :=
 omit [Coefficients] in
 theorem stride_cell_at (f : PTm 2) (w c x h : PTm n) :
     Γ ⊢[PRAAx] inst2 (strideCell f) h (pairT c (pairT w x)) ≐ inst2 f (w*h+c) x := by
-  ipra_eval [strideCell,subst_inst2]
-  exact congrInst2 f (congrAdd (congrMul (snd_pair _ _).fstE (.eqRefl h)) (fst_pair _ _))
-    (snd_pair _ _).sndE
+  ipra_eval! [strideCell,subst_inst2]
 
 theorem jet_sum_strides (f : PTm 2) (q F N w m x : PTm n) (hq : Γ ⊢[PRAAx] le one q) :
     Γ ⊢[PRAAx] jetSum f q F N (w*m) x ≐ nestedSum (strideCell f) q F N w m (pairT w x) := by

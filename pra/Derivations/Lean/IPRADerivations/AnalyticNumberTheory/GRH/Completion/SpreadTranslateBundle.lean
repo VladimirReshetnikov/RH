@@ -13,7 +13,7 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianRationalFiberVandermonde (table table_lookup subst_table)
 open GaussianPolynomialDeterminantTerms (cell)
-open GaussianRationalRightMapRank (rightMap right_map_cell subst_rightMap)
+open GaussianRationalRightMapRank (right_map_cell subst_rightMap)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalMatrixFiniteSums (scalar_body_at subst_scalarData)
 open SpreadOrthogonalProjector (adjoint subst_adjoint adjoint_at gram)
@@ -38,9 +38,7 @@ theorem at_column (T : PTm 3) (G L d y g i j : PTm n)
   refine (table_lookup _ _ _ _ _ _ hi (paired hg hj)).eqTrans
     (Prf.eqTrans ?_ (table_lookup T L d (pairT g y) i j hi hj).eqSymm)
   refine Prf.eqTrans ?_ (congrInst3 T (.eqRefl i) qr.andE₂ (congrPairT qr.andE₁ (.eqRefl y)))
-  ipra_eval [body,inst3]
-  exact congrInst3 T (.eqRefl _) (congrAp2 remF (.eqRefl _) (fst_pair _ _))
-    (congrPairT (congrAp2 quoF (.eqRefl _) (fst_pair _ _)) (snd_pair _ _))
+  ipra_eval! [body,inst3]
 
 theorem gram_at (T : PTm 3) (G L d y g i h j : PTm n)
     (hg : Γ ⊢[PRAAx] lt g G) (hi : Γ ⊢[PRAAx] lt i d)

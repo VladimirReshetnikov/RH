@@ -42,8 +42,7 @@ ipra_subst pack [Cd,subst_ap2]
 
 private theorem radix_at (R : PTm 2) (B w z k : PTm n) :
     Γ ⊢[PRAAx] inst2 (radix R) k (pairT (pairT B w) z) ≐ inst2 R k z := by
-  ipra_eval [radix,subst_inst2]
-  exact congrInst2 R (.eqRefl _) (snd_pair _ _)
+  ipra_eval! [radix,subst_inst2]
 
 private theorem slot_at (B w z k : PTm n) :
     Γ ⊢[PRAAx] inst2 slot k (pairT (pairT B w) z) ≐ digit B w k := by

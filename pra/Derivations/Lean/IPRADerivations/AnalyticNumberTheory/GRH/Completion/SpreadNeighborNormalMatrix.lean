@@ -34,8 +34,7 @@ def B (v : PTm 2) : PTm 2 :=
 
 theorem marked_at (v : PTm 2) (p i x t : PTm n) :
     Γ ⊢[PRAAx] inst2 (marked v) t (payload p i x) ≐ inst2 v t x := by
-  ipra_eval [marked,payload]
-  exact congrInst2 v (.eqRefl _) ((congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _))
+  ipra_eval! [marked,payload]
 
 theorem axis_at (v : PTm 2) (p i x k : PTm n) :
     Γ ⊢[PRAAx] inst2 (axis v) k (payload p i x) ≐ eqb (position v p i x) k := by

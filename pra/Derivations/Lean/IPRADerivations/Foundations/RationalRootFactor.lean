@@ -40,7 +40,6 @@ of a rational polynomial.
 namespace LeanProofs.IPRA.Foundations.RationalRootFactor
 
 open_ipra exports
-open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw)
 open LeanProofs.IPRA.Combinatorics.BinomialIdentities (mul_cancel)
 open LeanProofs.IPRA.Foundations.RationalRootDegree (tB tB_at P)
 open LeanProofs.IPRA.Foundations.EigenvalueBound (mB mB_at sum_scale)
@@ -66,8 +65,7 @@ def shC : PTm 2 := Syn.subst ![fstT (var 1) + var 0, sndT (var 1)] a
 
 theorem shC_at (j e x : PTm k) :
     Γ ⊢[PRAAx] inst2 (shC a) j (pairT e x) ≐ inst2 a (e + j) x := by
-  ipra_eval [shC]
-  exact congrInst2 a (congrAdd (fst_pair e x) (.eqRefl j)) (snd_pair e x)
+  ipra_eval! [shC]
 
 /-- A summand above the factor: `a_{e+j} p^{e+j} q^{(e+m) ∸ (e+j)} = p^e · a_{e+j} p^j q^{m ∸ j}`. -/
 theorem high_pt (j p q e m x : PTm k) :

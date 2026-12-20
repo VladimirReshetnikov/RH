@@ -36,16 +36,13 @@ where `L_i = ∏_{j ≠ i} (a_j + b_j)` is the leave-one-out product:
 namespace LeanProofs.IPRA.Geometry.BoxProduct
 
 open_ipra
-open LeanProofs.IPRA.Combinatorics.CoefficientLogConcave (sub2 inst2_sub2 inst2_mul inst2_monus
-  inst2_ap2)
+open LeanProofs.IPRA.Combinatorics.CoefficientLogConcave (sub2 inst2_sub2 inst2_mul)
 open LeanProofs.IPRA.Combinatorics.CatalanPowers (shift_pair)
-open LeanProofs.IPRA.Combinatorics.BellTouchardPower (pair_congr le_of_lt_succ)
+open LeanProofs.IPRA.Combinatorics.BellTouchardPower (le_of_lt_succ)
 open LeanProofs.IPRA.Combinatorics.BinomialTheorem (congrPw)
-open LeanProofs.IPRA.AnalyticNumberTheory.Euler (congrEqb)
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (pw_pos')
 open LeanProofs.IPRA.AnalyticNumberTheory.LocalFactor (pw_mul_base)
-open LeanProofs.IPRA.Foundations.FiniteAMGM (finite_amgm prod_succ'')
-open LeanProofs.IPRA.AnalyticNumberTheory.Primes (eq_succ_pred)
+open LeanProofs.IPRA.Foundations.FiniteAMGM (finite_amgm)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -163,8 +160,7 @@ theorem fam_at (i m x : PTm n) :
   exact congrMul (congrInst2 g (.eqRefl _) (snd_pair m x)) (.eqRefl _)
 
 theorem gP_at (i m x : PTm n) : Γ ⊢[PRAAx] inst2 (gP g) i (pairT m x) ≐ inst2 g i x := by
-  ipra_eval [gP, inst2_sub2]
-  exact congrInst2 g (.eqRefl _) (snd_pair m x)
+  ipra_eval! [gP, inst2_sub2]
 
 theorem PB_at (i m x : PTm n) :
     Γ ⊢[PRAAx] inst2 (PB c) i (pairT m x) ≐ ap2 (prodF c) m x := by
@@ -332,8 +328,7 @@ theorem d_at (i D x : PTm n) : Γ ⊢[PRAAx] inst2 dB i (pairT D x) ≐ D := by
   ipra_eval [dB]
 
 theorem t_at (i D x : PTm n) : Γ ⊢[PRAAx] inst2 (tB t) i (pairT D x) ≐ inst2 t i x := by
-  ipra_eval [tB, inst2_sub2]
-  exact congrInst2 t (.eqRefl _) (snd_pair D x)
+  ipra_eval! [tB, inst2_sub2]
 
 /-- The term `D + t_i`. -/
 theorem dt_at (i D x : PTm n) :

@@ -18,8 +18,7 @@ def coeffChain (f g : PTm 2) : PTm 2 :=
 
 theorem coeff_chain_at (f g : PTm 2) (A x y : PTm n) :
     Γ ⊢[PRAAx] inst2 (coeffChain f g) A (pairT x y) ≐ inst2 g (inst2 f A x) y := by
-  ipra_eval [coeffChain,subst_inst2]
-  exact congrInst2 g (congrInst2 f (.eqRefl _) (fst_pair x y)) (snd_pair x y)
+  ipra_eval! [coeffChain,subst_inst2]
 
 variable [Coefficients]
 

@@ -55,8 +55,7 @@ private def first (K : PTm 2) : PTm 2 := inst2 K (var 0) (fstT (var 1))
 
 private theorem first_at (K : PTm 2) (i x t : PTm n) :
     Γ ⊢[PRAAx] inst2 (first K) i (pairT x t) ≐ inst2 K i x := by
-  ipra_eval [first]
-  exact congrInst2 K (.eqRefl _) (fst_pair _ _)
+  ipra_eval! [first]
 
 private theorem first_rank (K : PTm 2) (N x t : PTm n) :
     Γ ⊢[PRAAx] rank (first K) N (pairT x t) ≐ rank K N x := by

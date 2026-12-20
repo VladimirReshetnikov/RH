@@ -35,8 +35,7 @@ ipra_subst pivotRow [subst_position]
 
 theorem transpose_at (A : PTm 2) (k t z : PTm n) :
     Γ ⊢[PRAAx] inst2 (transpose A) k (pairT t z) ≐ inst2 A t (pairT k z) := by
-  ipra_eval [transpose]
-  exact congrInst2 A (fst_pair t z) (congrPairT (.eqRefl k) (snd_pair t z))
+  ipra_eval! [transpose]
 
 theorem column (A v b : PTm 2) (p i x z k : PTm n) (h : Γ ⊢[PRAAx] columns A v b p i x z)
     (hk : Γ ⊢[PRAAx] lt k (succ i)) :

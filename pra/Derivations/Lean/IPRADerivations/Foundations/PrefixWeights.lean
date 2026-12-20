@@ -22,8 +22,7 @@ def low (h : PTm 2) : PTm 2 :=
 
 theorem low_at (h : PTm 2) (u P z : PTm n) :
     Γ ⊢[PRAAx] inst2 (low h) u (pairT P z) ≐ inst2 h (rem u P) z := by
-  ipra_eval [low,subst_inst2]
-  exact congrInst2 h (congrAp2 remF (.eqRefl _) (fst_pair _ _)) (snd_pair _ _)
+  ipra_eval! [low,subst_inst2]
 
 theorem low_append (h : PTm 2) (v z : PTm n) (ht : Γ ⊢[PRAAx] lt t P) :
     Γ ⊢[PRAAx] inst2 (low h) (t + v * P) (pairT P z) ≐ inst2 h t z := by

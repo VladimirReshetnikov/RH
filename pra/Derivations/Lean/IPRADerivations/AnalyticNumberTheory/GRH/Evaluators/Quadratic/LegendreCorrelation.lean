@@ -212,8 +212,7 @@ private def shiftedCharacter (f : PTm 2) : PTm 2 := inst2 f (succ (var 0)) (fstT
 
 private theorem shifted_character_at (f : PTm 2) (p h x : PTm n) :
     Γ ⊢[PRAAx] inst2 (shiftedCharacter f) x (pairT p h) ≐ inst2 f (succ x) p := by
-  ipra_eval [shiftedCharacter]
-  exact congrInst2 f (.eqRefl (succ x)) (fst_pair p h)
+  ipra_eval! [shiftedCharacter]
 
 private theorem inverse_substitution (f : PTm 2) (p h : PTm n)
     (hp : Γ ⊢[PRAAx] Primes.prime p) (hh : Γ ⊢[PRAAx] gcd h p ≐ one)

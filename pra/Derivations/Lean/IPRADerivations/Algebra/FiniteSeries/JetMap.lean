@@ -14,7 +14,7 @@ namespace LeanProofs.IPRA.Algebra.FiniteSeries
 open_ipra
 open Coefficients
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr sequence_congr_bounded)
+open LeanProofs.IPRA.Foundations.SequenceComposition (sequence_congr_bounded)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -23,8 +23,7 @@ def jetMapBody (f : PTm 2) : PTm 2 :=
 
 theorem jet_map_body (f : PTm 2) (x A i : PTm n) :
     Γ ⊢[PRAAx] inst2 (jetMapBody f) i (pairT x A) ≐ inst2 f (entry A i) x := by
-  ipra_eval [jetMapBody,subst_inst2,subst_entry]
-  exact congrInst2 f (entry_congr (snd_pair x A) (.eqRefl i)) (fst_pair x A)
+  ipra_eval! [jetMapBody,subst_inst2,subst_entry]
 
 def jetMap (f : PTm 2) (N x A : PTm n) :=
   sequence (jetMapBody f) N (pairT x A)

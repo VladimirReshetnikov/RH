@@ -39,8 +39,7 @@ def repeatRow (g : PTm 2) : PTm 2 := inst2 g (var 0) (sndT (var 1))
 omit [Coefficients] in
 theorem repeat_row_at (g : PTm 2) (i v y : PTm n) :
     Γ ⊢[PRAAx] inst2 (repeatRow g) v (pairT i y) ≐ inst2 g v y := by
-  ipra_eval [repeatRow,subst_inst2]
-  exact congrInst2 g (.eqRefl v) (snd_pair i y)
+  ipra_eval! [repeatRow,subst_inst2]
 
 omit [Coefficients] in
 theorem repeat_choice_at (g : PTm 2) (M w y i : PTm n) :

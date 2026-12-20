@@ -23,7 +23,7 @@ open RationalArithmetic (select_one)
 open RationalConvexSecants (nonnegative)
 open RationalFiniteCauchySchwarz (nonnegativeRows)
 open RationalFiniteSum (sum)
-open RationalGaussianEmbedding (scalarZero subst_scalarZero)
+open RationalGaussianEmbedding (subst_scalarZero)
 open RationalNonnegativeFiniteSums (entry_le_sum)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {N J i j t x y : PTm n} {F G X Y : PTm 2}
@@ -60,8 +60,7 @@ private theorem bucket_at (G : PTm 2) (i J t y : PTm n) :
 
 private theorem weight_at (Y : PTm 2) (i J t y : PTm n) :
     Γ ⊢[PRAAx] inst2 (weight Y) i (pairT J (pairT t y)) ≐ inst2 Y i y := by
-  ipra_eval [weight,subst_inst2]
-  exact congrInst2 Y (.eqRefl i) ((congrSnd (snd_pair _ _)).eqTrans (snd_pair _ _))
+  ipra_eval! [weight,subst_inst2]
 
 def reads (X Y F : PTm 2) (J x y t : PTm n) :=
   Fm.all (lt (var 0) (Syn.shift J) ⟶

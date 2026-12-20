@@ -82,8 +82,7 @@ ipra_subst backAt [subst_recover]
 
 theorem raw_at (A : PTm 2) (i K x : PTm n) :
     Γ ⊢[PRAAx] inst2 (raw A) i (pairT K x) ≐ inst2 A i x := by
-  ipra_eval [raw]
-  exact congrInst2 A (.eqRefl _) (snd_pair K x)
+  ipra_eval! [raw]
 
 theorem times_at (A : PTm 2) (i K x : PTm n) :
     Γ ⊢[PRAAx] inst2 (times A) i (pairT K x) ≐ K*inst2 A i x := by

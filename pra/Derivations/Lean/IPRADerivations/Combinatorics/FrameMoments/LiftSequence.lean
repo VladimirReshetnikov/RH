@@ -27,8 +27,7 @@ def liftHeight (g : PTm 2) : PTm 2 :=
 
 theorem liftBody_at (g : PTm 2) (i j y : PTm n) :
     Γ ⊢[PRAAx] inst2 (liftBody g) j (pairT i y) ≐ height g j y i := by
-  ipra_eval [liftBody,subst_inst2]
-  exact congrInst2 _ (fst_pair _ _) (congrPairT (.eqRefl _) (snd_pair _ _))
+  ipra_eval! [liftBody,subst_inst2]
 
 theorem liftHeight_at (g : PTm 2) (b j y i : PTm n) :
     Γ ⊢[PRAAx] height (liftHeight g) j (pairT b y) i ≐

@@ -40,8 +40,7 @@ theorem mapped_at (f : PTm 2) (k w z : PTm n) :
     Γ ⊢[PRAAx] inst2 (mapped f) k (pairT w z) ≐ inst2 f (inst2 combine k w) z := by
   unfold mapped
   generalize combine = g
-  ipra_eval [subst_inst2]
-  exact congrInst2 _ (congrInst2 _ (.eqRefl _) (fst_pair _ _)) (snd_pair _ _)
+  ipra_eval! [subst_inst2]
 
 theorem mapped_pair (f : PTm 2) (A x z : PTm n) (hy : Γ ⊢[PRAAx] lt y (pw B N)) :
     Γ ⊢[PRAAx] inst2 (offB (mapped f)) y (rowData A B N x z) ≐
