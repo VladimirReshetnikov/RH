@@ -1,3 +1,4 @@
+import IPRADerivations.Core.ShiftInstantiation
 import IPRADerivations.Topology.FinitePreorder
 import IPRADerivations.Foundations.CoherentTower
 
@@ -109,8 +110,8 @@ abbrev Carried2 {m : ℕ} (A E C D : Fm PTm 2) (p r : PTm m) : Fm PTm m :=
     Fm.ex ((Fm.ex (App A (var 0) (Syn.shift (Syn.shift (Syn.shift p))) ⋏ App C (var 0) (var 1))) ⋏
       App D (var 0) (var 1)))
 
-theorem shift_inst1 (β : PTm 1) (b : PTm m) : Syn.shift (inst1 β b) = inst1 β (Syn.shift b) := by
-  simp [Syn.shift]
+theorem shift_inst1 (β : PTm 1) (b : PTm m) : Syn.shift (inst1 β b) = inst1 β (Syn.shift b) :=
+  LeanProofs.IPRA.Instantiation.shift_inst1 β b
 
 /-- `thm:carrier-composition`: the composite of two strong carriers is a strong carrier. -/
 theorem comp_carrier {A B E C D : Fm PTm 2} {SK SL SM : Fm PTm 1} {ι : PTm 1} {p r : PTm m}

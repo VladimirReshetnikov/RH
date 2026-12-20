@@ -1,3 +1,4 @@
+import IPRADerivations.Core.ShiftInstantiation
 import IPRADerivations.Foundations.TraceReflection
 
 /-!
@@ -49,8 +50,8 @@ theorem guarded_loop {Γ : List (Fm PTm n)} (I : Fm PTm (n + 1)) (hI : I.QF) (T 
     Γ ⊢[PRAAx] I.subst (Syn.inst T) :=
   qfIndUpTo T hI h0 (.impI hS)
 
-theorem shift_at (β : PTm 1) (b : PTm n) : Syn.shift (inst1 β b) = inst1 β (Syn.shift b) := by
-  simp [Syn.shift]
+theorem shift_at (β : PTm 1) (b : PTm n) : Syn.shift (inst1 β b) = inst1 β (Syn.shift b) :=
+  LeanProofs.IPRA.Instantiation.shift_inst1 β b
 
 section Trace
 

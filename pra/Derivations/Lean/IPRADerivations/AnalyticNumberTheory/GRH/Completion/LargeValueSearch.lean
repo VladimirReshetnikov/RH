@@ -1,3 +1,4 @@
+import IPRADerivations.Core.ShiftInstantiation
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.LargeValueChain
 import IPRADerivations.Core.LogicTactics
 
@@ -78,8 +79,7 @@ theorem body_at (table thr : PTm 1) (point : PTm 2) (i x : PTm n) :
     Syn.subst_var, Matrix.cons_val_zero, Matrix.cons_val_one,
     ConciseIPRA.PTm.subst_succ, ConciseIPRA.PTm.subst_zero]
 
-theorem shift_inst1 (β : PTm 1) (x : PTm n) : Syn.shift (inst1 β x) = inst1 β (Syn.shift x) := by
-  simp only [Syn.shift, subst_inst1]
+export LeanProofs.IPRA.Instantiation (shift_inst1)
 
 /-- Before the search index the logarithmic derivative is tame. -/
 theorem tame_before (table thr : PTm 1) (point : PTm 2) (N x : PTm n) :
