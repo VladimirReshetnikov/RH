@@ -1,5 +1,6 @@
 import IPRADerivations.Analysis.Logarithm.PositiveAxis.Bounds.RationalLogarithmProductSum
 import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.ProductValues
+import IPRADerivations.Analysis.RationalArithmetic.FiniteProducts.FactorOperations.RationalProductNonzero
 import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.RationalEmbeddedRadius
 import IPRADerivations.Core.SumTactics
 
@@ -17,13 +18,12 @@ namespace LeanProofs.IPRA.Analysis.RationalLogarithmRate
 
 open_ipra
 open LeanProofs.IPRA.SumTactics (prod_succ')
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (prime_two)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs subst_zabs)
 open GaussianRationalMetric (bounded subst_bounded)
 open GaussianRationalReciprocal (qone_bounded bounded_product bound_congr)
 open RationalArgmin (denominator_positive)
 open RationalGaussianEmbedding (embed subst_embed embed_congr embed_one embed_multiply exact_bound)
-open RationalProductValues (regular value_product)
+open RationalProductValues (regular)
 open RationalRepresentations (represents_self)
 open RationalScalarDeterminantGaussianEmbedding (product_zero product_succ)
 open RationalScalarDeterminantGaussianEmbedding renaming product → scalarProduct,
@@ -77,7 +77,7 @@ theorem under_scalar_product (hd : Γ ⊢[PRAAx] le one D)
     (h : Γ ⊢[PRAAx] scalarFactors f A N x D z) :
     let q := scalarProduct f N x
     Γ ⊢[PRAAx] under (zabs (numeratorOf q)) (denominatorOf q) D (A.sum N z) := by
-  have nz := (value_product prime_two (regular_of_scalarFactors h)).andE₁
+  have nz := RationalProductBounds.nonzero_product f N x (regular_of_scalarFactors h)
   have e := bound_scalar_product (Γ := Γ) f N x
   have h' : Γ ⊢[PRAAx] Fm.all (lt (var 0) (Syn.shift N) ⟶
       under (inst2 (absNum f) (var 0) (Syn.shift x)) (inst2 (den f) (var 0) (Syn.shift x))

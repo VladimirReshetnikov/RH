@@ -14,7 +14,6 @@ namespace LeanProofs.IPRA.Analysis.RationalScaledProducts
 
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalHadamardScalar (rational_power_product)
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (prime_two)
 open RationalAlgebra (multiply_associative multiply_commutative multiply_congr)
 open RationalArgmin (rationalEq)
 open RationalArithmetic (multiply)
@@ -22,7 +21,7 @@ open RationalDivision (divide divide_of_product rationalEq_refl rationalEq_trans
   rationalEq_of_eq rationalEq_multiply_congr)
 open RationalGaussianEmbedding (embed_equal rational_equal_of_embed)
 open RationalJacobiScalar (cancel_left)
-open RationalPrimeValuation (nonzero value_power)
+open RationalPrimeValuation (nonzero nonzero_power)
 open RationalScalarDeterminantGaussianEmbedding (product)
 open RationalScalarPowerGaussianEmbedding (power power_embedding)
 
@@ -44,7 +43,7 @@ theorem cleared_product (hl : Γ ⊢[PRAAx] nonzero L) (hb : Γ ⊢[PRAAx] nonze
       (multiply (power H k) (multiply B (product R N x)))) :
     Γ ⊢[PRAAx] rationalEq (divide F B)
       (multiply (power (divide c (product A N x)) k) (product D N x)) := by
-  have nz := (value_power two L k prime_two hl).andE₁
+  have nz := nonzero_power k hl
   apply divide_of_product hb
   apply cancel_left nz
   refine rationalEq_trans ex (rationalEq_trans

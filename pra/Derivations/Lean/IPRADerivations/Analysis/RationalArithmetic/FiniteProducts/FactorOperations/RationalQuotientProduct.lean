@@ -14,7 +14,6 @@ set_option maxRecDepth 15000
 namespace LeanProofs.IPRA.Analysis.RationalProductValues
 
 open_ipra
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (prime_two)
 open RationalArgmin (rationalEq subst_rationalEq)
 open RationalArithmetic (multiply subst_multiply)
 open RationalDividedPowers (shuffle one_squared)
@@ -22,7 +21,8 @@ open RationalDivision (divide subst_divide divide_multiply_right divide_rational
   divide_of_product multiply_one_right multiply_divide_cancel multiply_rationalEq_congr
   rationalEq_of_eq rationalEq_recode rationalEq_refl rationalEq_trans rationalEq_symm)
 open RationalGaussianEmbedding (scalarOne)
-open RationalPrimeValuationOrder (nonzero_of_rationalEq value_divide value_one)
+open RationalPrimeValuation (nonzero_one)
+open RationalPrimeValuationOrder (nonzero_of_rationalEq nonzero_divide)
 open RationalScalarDeterminantGaussianEmbedding (product subst_product product_zero product_succ)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {f g t : PTm 2} {m x y z i : PTm n}
@@ -45,7 +45,7 @@ theorem quotient_regular (h : Γ ⊢[PRAAx] pointwiseQuotient f g t m x y z)
   unfold regular
   ipra_enter [hi]
   exact nonzero_of_rationalEq
-    (value_divide two _ _ prime_two (a.allOpen.wk.impE hi) (b.allOpen.wk.impE hi)).andE₁
+    (nonzero_divide (a.allOpen.wk.impE hi) (b.allOpen.wk.impE hi))
     (rationalEq_of_eq (h.allOpen.wk.impE hi))
 
 theorem product_of_quotients (h : Γ ⊢[PRAAx] pointwiseQuotient f g t m x y z)
@@ -65,9 +65,9 @@ theorem product_of_quotients (h : Γ ⊢[PRAAx] pointwiseQuotient f g t m x y z)
 
 theorem divide_one_of_quotient {a b c : PTm n} (h : Γ ⊢[PRAAx] rationalEq a (divide b c)) :
     Γ ⊢[PRAAx] divide a scalarOne ≐ divide b c := by
-  refine (divide_rationalEq_congr (value_one two prime_two).andE₁ h (rationalEq_refl _)).eqTrans ?_
+  refine (divide_rationalEq_congr nonzero_one h (rationalEq_refl _)).eqTrans ?_
   refine (divide_multiply_right _ _ _).eqTrans (multiply_rationalEq_congr (rationalEq_refl _) ?_)
-  exact divide_of_product (value_one two prime_two).andE₁
+  exact divide_of_product nonzero_one
     (rationalEq_symm (rationalEq_trans (rationalEq_of_eq (multiply_one_right _))
       (rationalEq_recode _)))
 

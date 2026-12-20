@@ -14,12 +14,12 @@ namespace LeanProofs.IPRA.Analysis.RationalMatrixValuation
 
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (prime_two)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open RationalArithmetic (multiply subst_multiply)
 open RationalDivision (rationalEq_of_eq)
 open RationalLocalInversion (scaleMat scaleMat_at subst_scaleMat)
-open RationalPrimeValuation (value nonzero value_multiply congr_value absCross absCross_eq subst_nonzero)
+open RationalPrimeValuation (value nonzero value_multiply nonzero_multiply nonzero_iff_of_rationalEq
+  absCross absCross_eq subst_nonzero)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {p c A m k i j a b : PTm n}
 
@@ -28,8 +28,8 @@ theorem globalScale_scaled (hp : Γ ⊢[PRAAx] prime p) (hc : Γ ⊢[PRAAx] nonz
     (hn : Γ ⊢[PRAAx] nonzero (cell A i j)) :
     Γ ⊢[PRAAx] ZT.eq (value p (globalScale (scaleMat c A m k) m k))
       (value p (globalScale A m k) - value p c) := by
-  have live := (congr_value p _ _ hp (value_multiply p _ _ hp hc hn).andE₁
-    (rationalEq_of_eq (scaleMat_at c A m k i j hi hj))).andE₁
+  have live := (nonzero_iff_of_rationalEq (rationalEq_of_eq (scaleMat_at c A m k i j hi hj))).iffMpr
+    (nonzero_multiply hc hn)
   apply ZT.derive
   rw [ZT.toZ_eq (globalScale_exact _ _ _ hp hi hj live),ZT.toZ_eq (optimalScale_scaled hp hc hi hj hn),
     ZT.toZ_sub,ZT.toZ_sub,ZT.toZ_eq (globalScale_exact _ _ _ hp hi hj hn)]
@@ -41,8 +41,7 @@ theorem globalScale_cancel (hc : Γ ⊢[PRAAx] nonzero c)
     let Y := globalScale A m k
     Γ ⊢[PRAAx] absCross X Y ≐ absCross Y X := by
   intro X Y
-  apply absCross_eq (value_multiply two _ _ prime_two hc (globalScale_nonzero _ _ _)).andE₁
-    (globalScale_nonzero _ _ _)
+  apply absCross_eq (nonzero_multiply hc (globalScale_nonzero _ _ _)) (globalScale_nonzero _ _ _)
   ipra_enter [hp] with [hc,hi,hj,hn] using
     [subst_multiply,subst_globalScale,subst_scaleMat,subst_cell,subst_nonzero]
   apply ZT.derive
@@ -54,6 +53,12 @@ def pairedProduct (A m k a b : PTm n) :=
   multiply (multiply (globalScale A m k) a) (multiply (globalScale A m k) b)
 
 ipra_subst pairedProduct [subst_multiply,subst_globalScale]
+
+theorem pairedProduct_nonzero (A m k : PTm n)
+    (ha : Γ ⊢[PRAAx] nonzero a) (hb : Γ ⊢[PRAAx] nonzero b) :
+    Γ ⊢[PRAAx] nonzero (pairedProduct A m k a b) :=
+  nonzero_multiply (nonzero_multiply (globalScale_nonzero A m k) ha)
+    (nonzero_multiply (globalScale_nonzero A m k) hb)
 
 theorem pairedProduct_value (A m k : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (ha : Γ ⊢[PRAAx] nonzero a) (hb : Γ ⊢[PRAAx] nonzero b) :
@@ -76,9 +81,8 @@ theorem pairedProduct_cancel (hc : Γ ⊢[PRAAx] nonzero c)
     let Y := pairedProduct A m k a b
     Γ ⊢[PRAAx] absCross X Y ≐ absCross Y X := by
   intro X Y
-  have t := (value_multiply _ _ _ prime_two hc hc).andE₁
-  apply absCross_eq (value_multiply _ _ _ prime_two t (pairedProduct_value _ _ _ prime_two ha hb).andE₁).andE₁
-    (pairedProduct_value _ _ _ prime_two ha hb).andE₁
+  apply absCross_eq (nonzero_multiply (nonzero_multiply hc hc)
+    (pairedProduct_nonzero _ _ _ ha hb)) (pairedProduct_nonzero _ _ _ ha hb)
   ipra_enter [hp] with [hc,hi,hj,hn,ha,hb] using
     [subst_multiply,subst_pairedProduct,subst_scaleMat,subst_cell,subst_nonzero]
   ipra_scope p sh Δ shifting [c,A,m,k]
@@ -94,6 +98,7 @@ theorem pairedProduct_cancel (hc : Γ ⊢[PRAAx] nonzero c)
 
 #print axioms globalScale_scaled
 #print axioms globalScale_cancel
+#print axioms pairedProduct_nonzero
 #print axioms pairedProduct_cancel
 
 end LeanProofs.IPRA.Analysis.RationalMatrixValuation

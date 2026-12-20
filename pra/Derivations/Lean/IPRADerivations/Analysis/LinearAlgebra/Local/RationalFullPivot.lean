@@ -24,7 +24,7 @@ open RationalLocalLattice (width_le)
 open RationalLocalSmith (nonzero_or_rationalEq_zero)
 open RationalMatrixAlgebra
 open RationalPrimeValuation (nonzero value)
-open RationalPrimeValuationOrder (minValScan_bound minValPivot_at value_one not_nonzero_of_rationalEq_zero)
+open RationalPrimeValuationOrder (minValScan_bound minValPivot_at not_nonzero_of_rationalEq_zero)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {p b A m r k : PTm n}
 
@@ -57,7 +57,7 @@ theorem prefix_pivot (hk : Γ ⊢[PRAAx] le one k) (hr : Γ ⊢[PRAAx] le k r)
     (rationalEq_trans (rationalEq_of_eq e) (rationalEq_trans (matEq_at a hr' hk)
       (rationalEq_of_eq (zeroMat_at r k zero zero hr' hk)))))
   exact not_nonzero_of_rationalEq_zero impossible
-    (value_one two LeanProofs.IPRA.AnalyticNumberTheory.PhiLower.prime_two).andE₁
+    RationalPrimeValuation.nonzero_one
 
 theorem prefix_minimal (hp : Γ ⊢[PRAAx] prime p)
     (hk : Γ ⊢[PRAAx] le one k) (hr : Γ ⊢[PRAAx] le k r)

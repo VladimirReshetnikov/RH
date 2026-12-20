@@ -9,7 +9,6 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.RationalFiniteFubini
 
 open_ipra
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (prime_two)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs_ofNat)
 open RationalNormalForm (wellFormed normalize_well_formed normalize_fixed_point)
 open RationalGaussianEmbedding (scalarZero)
@@ -25,9 +24,8 @@ variable {n : ℕ} {Γ : List (Fm PTm n)} {A : PTm 3} {c N M x : PTm n}
 theorem cancel_positive_count (hn : Γ ⊢[PRAAx] le one N) (hc : Γ ⊢[PRAAx] wellFormed c)
     (e : Γ ⊢[PRAAx] multiply c (fraction N one) ≐ scalarZero) :
     Γ ⊢[PRAAx] c ≐ scalarZero := by
-  have h := (RationalPrimeValuation.value_of_representation two (fraction N one) one (ZT.ofNat N)
-    prime_two (le_congr (.eqRefl _) (zabs_ofNat N).eqSymm hn) (le_refl one)
-    (fraction_represents _ _ (le_refl one))).andE₁
+  have h := (RationalPrimeValuation.nonzero_iff_of_representation (le_refl one)
+    (fraction_represents N one (le_refl one))).iffMpr (le_congr (.eqRefl _) (zabs_ofNat N).eqSymm hn)
   refine (normalize_fixed_point c hc).eqSymm.eqTrans ((multiply_one_right _).eqSymm.eqTrans ?_)
   exact (multiply_congr (.eqRefl _) (multiply_reciprocal_right _ h).eqSymm).eqTrans
     ((multiply_associative _ _ _).eqSymm.eqTrans ((multiply_congr e (.eqRefl _)).eqTrans

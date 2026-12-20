@@ -13,14 +13,13 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.RationalLogarithmRate
 
 open_ipra
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (prime_two)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open GaussianRationalL1 (scalarAbs scalar_abs_represents)
 open GaussianRationalMetric (comparison_to_cleared)
 open RationalAbsoluteProduct (le_abs)
 open RationalArgmin (rationalLE denominator_positive transitive)
 open RationalArithmetic (multiply)
-open RationalPrimeValuation (nonzero value_power)
+open RationalPrimeValuation (nonzero nonzero_power)
 open RationalRepresentations (represents_self)
 open RationalSupMetric (numeratorOf denominatorOf)
 open private cap from IPRADerivations.Analysis.Logarithm.PositiveAxis.Bounds.RationalLogarithmPair
@@ -31,7 +30,7 @@ theorem under_scalar_power (k : PTm n) (hd : Γ ⊢[PRAAx] le one D)
     (hx : Γ ⊢[PRAAx] under (zabs (numeratorOf x)) (denominatorOf x) D a) :
     let q := RationalScalarPowerGaussianEmbedding.power x k
     Γ ⊢[PRAAx] under (zabs (numeratorOf q)) (denominatorOf q) D (ZT.ofNat k*a) :=
-  rational_under _ _ _ _ _ (value_power two x k prime_two hx.andE₁.andE₁).andE₁
+  rational_under _ _ _ _ _ (nonzero_power k hx.andE₁.andE₁)
     (cap x k) (power k hd hx)
 
 theorem under_abs_le (nz : Γ ⊢[PRAAx] nonzero c)
