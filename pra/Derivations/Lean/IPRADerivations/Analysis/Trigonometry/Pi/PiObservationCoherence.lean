@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterArctangentCoherence
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterPiRadius
+import IPRADerivations.Analysis.Trigonometry.Arctangent.Machin.ArctangentCoherence
+import IPRADerivations.Analysis.Trigonometry.Pi.PiRadius
 import IPRADerivations.Analysis.Polynomials.Coefficients.GaussianRationalCoefficientScaling
 import IPRADerivations.Analysis.Geometry.Distances.GaussianEuclideanDistanceName
 

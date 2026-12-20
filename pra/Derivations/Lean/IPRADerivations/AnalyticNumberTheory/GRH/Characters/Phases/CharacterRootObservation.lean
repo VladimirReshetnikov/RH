@@ -1,6 +1,6 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.ComplexPhaseReading
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterPiObservation
+import IPRADerivations.Analysis.Trigonometry.Pi.PiObservation
 import IPRADerivations.Analysis.Exponential.ComplexExponentialTaylor
+import IPRADerivations.Analysis.Exponential.StandardGaussianExponential
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.RingTheory.RootsOfUnity.Complex
 import Mathlib.NumberTheory.DirichletCharacter.Basic
@@ -21,9 +21,9 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue)
 open Complex DirichletCharacter StandardArithmetic
-open StandardGaussian (readGaussian readInteger_nat)
+open StandardGaussian (readGaussian readInteger_nat read_qmul)
 open StandardGaussianFiniteFolds (eval_numeral)
-open ComplexPhaseReading (read_qmul read_scalarSum)
+open StandardGaussianExponential (read_scalarSum)
 open ComplexLogarithmRemainder (code)
 open GaussianRationalHorner (ofGaussian qmul canonical)
 open GaussianRationalPolynomialExponential (scalarSum)

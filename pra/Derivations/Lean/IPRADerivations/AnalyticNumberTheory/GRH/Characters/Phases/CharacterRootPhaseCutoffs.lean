@@ -1,9 +1,10 @@
 import IPRADerivations.Analysis.Exponential.Names.Evaluators.GaussianRadiusExponentialName
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterPiObservationCoherence
+import IPRADerivations.Analysis.Trigonometry.Pi.PiObservationCoherence
 import IPRADerivations.Analysis.Exponential.Estimates.Lipschitz.GaussianRationalUniformExponentialLipschitz
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterRootPhaseArithmetic
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterPiRadius
+import IPRADerivations.Analysis.Trigonometry.Pi.PiRadius
 import IPRADerivations.Analysis.Exponential.PositiveAxis.GaussianPositiveExponentialMajorant
+import IPRADerivations.Analysis.Names.Arithmetic.GaussianNameArithmetic
 
 /-!
 # Transfer from the rectangular product to the literal root cutoff

@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterMachinFullTurnPeriod
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterMachinSampleReal
+import IPRADerivations.Analysis.Trigonometry.Pi.MachinSampleReal
 import IPRADerivations.Core.OrderTactics
 
 /-! # Quantitative centering of the actual Machin quarter-turn name -/

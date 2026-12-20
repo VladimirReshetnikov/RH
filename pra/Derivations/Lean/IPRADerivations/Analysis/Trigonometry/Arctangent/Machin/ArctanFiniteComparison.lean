@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterArctanQuadratureTranspose
+import IPRADerivations.Analysis.Trigonometry.Arctangent.Machin.ArctanQuadratureTranspose
 import IPRADerivations.Analysis.Integration.RiemannSums.GaussianRationalRiemannRefinement
 
 /-!

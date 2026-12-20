@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterPiObservation
+import IPRADerivations.Analysis.Trigonometry.Pi.PiObservation
 
 /-!
 # Tails of the literal Machin arctangent sums

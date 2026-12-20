@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterArctanMonomialIntegral
+import IPRADerivations.Analysis.Trigonometry.Arctangent.Machin.ArctanMonomialIntegral
 import IPRADerivations.Analysis.Trigonometry.Arctangent.PartialSums.ArctanQuadratureBridge
 import IPRADerivations.Analysis.Logarithm.Robin.GaussianRobinLogarithmParity
 

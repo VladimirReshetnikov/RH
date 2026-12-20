@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterPiObservation
+import IPRADerivations.Analysis.Trigonometry.Pi.PiObservation
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.GaussianGeometricSumBounds
 
 /-!

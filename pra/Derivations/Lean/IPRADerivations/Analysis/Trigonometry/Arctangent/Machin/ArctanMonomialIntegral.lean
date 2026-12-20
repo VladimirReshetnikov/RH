@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.RationalArithmetic.Powers.PowerSumDeficit
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterPiObservation
+import IPRADerivations.Analysis.Trigonometry.Pi.PiObservation
 
 /-!
 # The signed Machin monomial on the reciprocal grid

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterMachinSampleReal
+import IPRADerivations.Analysis.Trigonometry.Pi.MachinSampleReal
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterRootQuarterSeparation
 
 /-!

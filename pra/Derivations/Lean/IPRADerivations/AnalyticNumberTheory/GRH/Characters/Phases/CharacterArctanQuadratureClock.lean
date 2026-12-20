@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterArctanFiniteComparison
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterArctangentCoherence
+import IPRADerivations.Analysis.Trigonometry.Arctangent.Machin.ArctanFiniteComparison
+import IPRADerivations.Analysis.Trigonometry.Arctangent.Machin.ArctangentCoherence
 import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.CharacterMachinPhaseAlgebra
 
 /-!
