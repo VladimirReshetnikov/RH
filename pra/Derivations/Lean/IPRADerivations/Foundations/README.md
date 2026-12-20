@@ -2,7 +2,7 @@
 
 Back to [`IPRADerivations/README.md`](../README.md).
 
-This directory contains **539 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
+This directory contains **540 Lean modules** providing cross-domain iPRA infrastructure above `Core/`:
 
 ## Main themes
 - [Divide a scaled signed amount after a fixed charge](SignedFloorOffset.lean).
@@ -37,6 +37,7 @@ This directory contains **539 Lean modules** providing cross-domain iPRA infrast
 - [Exponent order](ExponentOrder.lean) recovers the order of exponents for any base at least two.
 
 - [Reversible specialization](SubstitutionRetraction.lean) reflects derivability when a second substitution provably recovers each variable. This includes two projections of a single code.
+- [Finite cases and thresholds](DerivationExistence.lean) combine numeral proofs through a bound with a classical PRA derivation from that bound onward for any retained unary formula.
 - [Model criteria for derivability](ModelCriteria.lean) apply to retained sequents. For the universal closure of a quantifier-free formula of any arity, it suffices to check the natural numbers and the assignments with a nonstandard coordinate.
 - [Name an element in a countable model](Henkin/Parameter.lean) and [extract a sufficient bound from a directed family](Henkin/Threshold.lean). A statement that holds at every nonstandard value gives a derivation above one standard numeral.
 - [Maximal extensions for any theory](MaximalContexts/General.lean) cover both iPRA and classical PRA with Henkin constants. A finite list of assumptions lies in one member of a nonempty chain.

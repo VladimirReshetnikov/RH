@@ -19,9 +19,8 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (naturalTerms)
 open LeanProofs.IPRA.Foundations.NegativeTranslation (Retained)
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
 open LeanProofs.IPRA.Foundations
-open LeanProofs.IPRA.PTm (num)
-open OrdinaryDerivability
-  (excessAt matrix matrix_eq matrix_QF value_zero)
+open OrdinaryDerivability (matrix matrix_QF)
+export LeanProofs.IPRA.AnalyticNumberTheory.GRH.OrdinaryDerivability (at_numeral)
 open scoped Fm
 
 /-- The sentence is in the fragment that the negative translation retains. -/
@@ -32,18 +31,6 @@ theorem retained : Retained RiemannIPRA.RH :=
 theorem holds_at (M : PRAModel) (h : M.tm.Holds RiemannIPRA.RH Fin.elim0) (x : M.V) :
     M.tm.Holds matrix ![x] :=
   (ModelCriteria.holds_univ M.tm matrix).mp h ![x]
-
-/-- Under the truth of the sentence in the standard model, each numeral instance of the matrix is
-derivable. The derivation is the evaluation of the two closed terms. -/
-theorem at_numeral (truth : naturalTerms.Holds RiemannIPRA.RH Fin.elim0) (k : ℕ) :
-    ([] : List (Fm PTm 0)) ⊢[PRAAx] matrix.subst (Syn.inst (num k)) := by
-  have p := LeanProofs.IPRA.eval_eq (Γ := ([] : List (Fm PTm 0))) (fun _ : Fin 1 => k) excessAt
-    (PTm.zero : PTm 1) (value_zero truth _)
-  have s : (fun i : Fin 1 => num ((fun _ : Fin 1 => k) i)) = Syn.inst (num k) := by
-    funext i; fin_cases i; rfl
-  rw [s] at p
-  rw [matrix_eq]
-  exact p
 
 /-- The sentence is derivable in iPRA exactly when it holds in every countable model of the
 axioms. From left to right this is soundness, from right to left the completeness theorem. -/

@@ -1,6 +1,7 @@
 import IPRADerivations.Core.Evaluation
 import IPRADerivations.Foundations.BoundedDecision
 import IPRADerivations.Foundations.ModelCompleteness
+import IPRADerivations.Foundations.DerivationExistence
 import IPRADerivations.Foundations.ModelCriteria
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.DirichletModelDerivability
 import IPRADerivations.Foundations.Henkin.Threshold
@@ -32,7 +33,8 @@ only `propext`, `Quot.sound` and `Classical.choice`. Run this small audit with
 The analytic criteria for RH require the full library audit in `Checks/Axioms.lean`.
 
 The `#print axioms` lines below repeat, for reading, the result for the theorem behind each means.
-The first seven are constructive; the maximal extension and the model theorem use choice.
+The finite case split and threshold transfer avoid choice. The maximal extension and the
+model theorem use choice.
 -/
 
 open LeanProofs.IPRA LeanProofs.IPRA.Foundations LeanProofs.IPRA.AnalyticNumberTheory.GRH
@@ -51,6 +53,10 @@ open Lean in
 #print axioms LeanProofs.IPRA.eval_eq
 #print axioms StandardNumeralEvaluation.prove_eq_at_numerals
 #print axioms BoundedDecision.bounded_decide
+-- Finite cases and a classical derivation above a threshold.
+#print axioms DerivationExistence.below
+#print axioms DerivationExistence.of_threshold
+#print axioms DerivationExistence.derivable_iff_threshold
 -- Classical PRA: the negative translation and its two conservation statements.
 #print axioms NegativeTranslation.proof_translation
 #print axioms NegativeTranslation.qf_conservative

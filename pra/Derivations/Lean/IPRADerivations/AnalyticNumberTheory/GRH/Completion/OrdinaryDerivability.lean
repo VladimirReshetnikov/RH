@@ -1,5 +1,4 @@
-import IPRADerivations.Foundations.NegativeTranslation
-import IPRADerivations.Foundations.BoundedDecision
+import IPRADerivations.Foundations.DerivationExistence
 import IPRADerivations.Foundations.StandardModel.StandardNumeralEvaluation
 
 /-! What suffices for the existence of an iPRA derivation of ordinary RH.
@@ -34,21 +33,13 @@ open LeanProofs.IPRA
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms naturalTerms_sound)
 open LeanProofs.IPRA.Foundations.NegativeTranslation
-  (CPRAAx proof_translation qf_conservative lift_classical trN shift_up_inst)
-open LeanProofs.IPRA.Foundations.BoundedDecision (bounded_decide)
+  (CPRAAx proof_translation qf_conservative trN)
+open LeanProofs.IPRA.Foundations
 open LeanProofs.IPRA.Foundations.StandardNumeralEvaluation (term_value_eq_ev)
 open LeanProofs.IPRA.PTm (num)
 open scoped Fm
 
-/-- The judgment is a proposition: any case distinction of the metatheory is available. -/
-theorem of_cases {n : ℕ} {Γ : List (Fm PTm n)} {φ : Fm PTm n} (P : Prop)
-    (yes : P → (Γ ⊢[PRAAx] φ)) (no : ¬P → (Γ ⊢[PRAAx] φ)) : Γ ⊢[PRAAx] φ :=
-  Classical.byCases yes no
-
-/-- A parameter of the metatheory may be known only to exist. -/
-theorem of_exists {n : ℕ} {Γ : List (Fm PTm n)} {φ : Fm PTm n} {α : Sort _} {P : α → Prop}
-    (h : ∃ a, P a) (use : ∀ a, P a → (Γ ⊢[PRAAx] φ)) : Γ ⊢[PRAAx] φ :=
-  h.elim use
+export LeanProofs.IPRA.Foundations.DerivationExistence (of_cases of_exists)
 
 /-- The term whose vanishing is the matrix of the sentence. -/
 def excessAt : PTm 1 :=
@@ -96,29 +87,30 @@ theorem value_zero (truth : naturalTerms.Holds RiemannIPRA.RH Fin.elim0) (ρ : F
   have h' : termValue excessAt ρ = termValue (PTm.zero : PTm 1) ρ := h
   rwa [term_value_eq_ev, term_value_eq_ev] at h'
 
+/-- Under the truth of the sentence in the standard model, each numeral instance of the matrix is
+derivable. The derivation is the evaluation of the two closed terms. -/
+theorem at_numeral (truth : naturalTerms.Holds RiemannIPRA.RH Fin.elim0) (k : ℕ) :
+    ([] : List (Fm PTm 0)) ⊢[PRAAx] matrix.subst (Syn.inst (num k)) := by
+  have p := LeanProofs.IPRA.eval_eq (Γ := ([] : List (Fm PTm 0))) (fun _ : Fin 1 => k) excessAt
+    (PTm.zero : PTm 1) (value_zero truth _)
+  have s : (fun i : Fin 1 => num ((fun _ : Fin 1 => k) i)) = Syn.inst (num k) := by
+    funext i; fin_cases i; rfl
+  rw [s] at p
+  rw [matrix_eq]
+  exact p
+
 /-- Under the truth of the sentence the matrix is derivable below every numeral. The bound is a
 natural number of the metatheory; the derivation is a case distinction over the numerals up to it. -/
 theorem below (truth : naturalTerms.Holds RiemannIPRA.RH Fin.elim0) (B : ℕ)
-    {Γ : List (Fm PTm 1)} (h : Γ ⊢[PRAAx] le (Syn.var 0) (num B)) : Γ ⊢[PRAAx] matrix := by
-  have d := bounded_decide (m := 1) B excessAt (PTm.zero : PTm 1) (fun ρ _ => value_zero truth ρ)
-    (Γ := Γ) Syn.var (fun i => by
-      have e : i = 0 := Subsingleton.elim _ _
-      rw [e]
-      exact h)
-  rw [Syn.subst_id, Syn.subst_id] at d
-  exact d
+    {Γ : List (Fm PTm 1)} (h : Γ ⊢[PRAAx] le (Syn.var 0) (num B)) : Γ ⊢[PRAAx] matrix :=
+  DerivationExistence.below B (fun j _ => at_numeral truth j) h
 
 /-- The sentence follows from its truth in the standard model and a derivation, in classical PRA, of
 the matrix above some natural number. The number is an argument of the metatheory. -/
 theorem rh_of_threshold (truth : naturalTerms.Holds RiemannIPRA.RH Fin.elim0) (B : ℕ)
     (large : ([] : List (Fm PTm 1)) ⊢[CPRAAx] le (num B) (Syn.var 0) ⟶ matrix) :
-    ([] : List (Fm PTm 0)) ⊢[PRAAx] RiemannIPRA.RH := by
-  have qf : (le (num B) (Syn.var 0) ⟶ matrix).QF := ⟨le_QF _ _, matrix_QF⟩
-  have large' : ([] : List (Fm PTm 1)) ⊢[PRAAx] le (num B) (Syn.var 0) ⟶ matrix :=
-    qf_conservative qf large
-  refine rh_of_matrix (.orE (le_total (Syn.var 0) (num B)) ?_ ?_)
-  · exact below truth B Prf.hyp0
-  · exact .impE large'.wk Prf.hyp0
+    ([] : List (Fm PTm 0)) ⊢[PRAAx] RiemannIPRA.RH :=
+  DerivationExistence.of_threshold (.qf matrix_QF) B (fun j _ => at_numeral truth j) large
 
 /-- The threshold may be known only to exist. -/
 theorem rh_of_eventual (truth : naturalTerms.Holds RiemannIPRA.RH Fin.elim0)
@@ -139,13 +131,8 @@ theorem derivable_iff :
         ∃ B : ℕ, ([] : List (Fm PTm 1)) ⊢[CPRAAx] le (num B) (Syn.var 0) ⟶ matrix) := by
   constructor
   · intro h
-    refine ⟨true_of_derivable h, 0, ?_⟩
-    have inst : ([] : List (Fm PTm 1)) ⊢[PRAAx] matrix := by
-      have a : ([] : List (Fm PTm 1)) ⊢[PRAAx]
-          (matrix.subst (Syn.up (fun i => Syn.var i.succ))).subst (Syn.inst (Syn.var 0)) :=
-        Prf.allE (Syn.var 0) (Prf.shift h)
-      rwa [shift_up_inst] at a
-    exact lift_classical (.impI inst.wk)
+    obtain ⟨B, _, large⟩ := (DerivationExistence.derivable_iff_threshold (.qf matrix_QF)).mp h
+    exact ⟨true_of_derivable h, B, large⟩
   · rintro ⟨truth, large⟩
     exact rh_of_eventual truth large
 
