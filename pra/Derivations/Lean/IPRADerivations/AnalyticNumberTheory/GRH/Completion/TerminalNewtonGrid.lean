@@ -16,7 +16,7 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open Primes (prime)
 open Products (fact)
 open RationalGaussianEmbedding (scalarOne subst_scalarOne)
-open RationalPrimeValuation (nonzero subst_nonzero)
+open RationalPrimeValuation (nonzero nonzero_congr nonzero_one subst_nonzero)
 open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 open TerminalEmbeddingCost (lift)
 open TerminalEmbeddingMean (rows)
@@ -27,7 +27,6 @@ open TerminalNewtonSource (extra probes)
 open TerminalNewtonSum (path width)
 open TerminalNewtonTrace (slopes)
 open private read_lift from IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalEmbeddingCost
-open private one_value from IPRADerivations.Analysis.RationalArithmetic.Representations.RationalPrimeValuation
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -70,8 +69,7 @@ theorem inspected (P L m : PTm 1) (a E : ZB) (N x : PTm n)
     Γ ⊢[PRAAx] probes P L (vertices P m) a E (scalarAt m x) N x := by
   unfold probes
   ipra_enter [hi,hp] with [h0,hm] using [subst_entry,subst_nonzero,subst_scalarOne,subst_scalarAt]
-  have right := (one_value _ hp).andE₁
-  ipra_rw [← hm] at right using [subst_nonzero]
+  have right := nonzero_congr hm.eqSymm nonzero_one
   exact .andI (valid P m _ _ h0 right) ((h.allOpen.wk.wk.impE hi).impE hp)
 
 variable {Δ : List (Fm PTm 1)}

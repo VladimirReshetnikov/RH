@@ -48,6 +48,13 @@ def value (p x : PTm n) : ZT n :=
   simp only [value, AnalyticNumberTheory.FactorVector.subst_val,
     Foundations.GapDecision.subst_zabs, RationalSupMetric.subst_numeratorOf, RationalSupMetric.subst_denominatorOf]
 
+theorem nonzero_congr {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) (ha : Γ ⊢[PRAAx] nonzero a) :
+    Γ ⊢[PRAAx] nonzero b := by
+  ipra_rw [← h] using [subst_nonzero]
+  exact ha
+
+#print axioms nonzero_congr
+
 /-- Substituting equal codes preserves both components of the signed valuation. -/
 theorem value_eq_congr {p p' x x' : PTm n} (hp : Γ ⊢[PRAAx] p ≐ p')
     (hx : Γ ⊢[PRAAx] x ≐ x') :
@@ -178,7 +185,8 @@ theorem value_ratio (p a b : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
       ZT.toZ Γ (⟨val p (zabs (ZT.ofNat (pw p a))), val p (pw p b)⟩ : ZT n) =
         ZT.toZ Γ (⟨a,b⟩ : ZT n))))
 
-private theorem one_value (p : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
+/-- The rational unit is nonzero and has valuation zero at every prime. -/
+theorem one_value (p : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
     Γ ⊢[PRAAx] nonzero scalarOne ⋏ ZT.eq (value p scalarOne) (ZT.ofNat zero) := by
   have h := value_of_representation p (scalarOne : PTm n) one (ZT.ofNat one) hp
     (le_congr (.eqRefl _) (zabs_ofNat one).eqSymm (le_refl one)) (le_refl one)
@@ -187,6 +195,8 @@ private theorem one_value (p : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
   have e : Γ ⊢[PRAAx] ZT.eq (⟨val p (zabs (ZT.ofNat one)), val p one⟩ : ZT n) (ZT.ofNat zero) :=
     (congrAdd v (.eqRefl zero)).eqTrans (congrAdd (.eqRefl zero) (val_one hp.andE₁).eqSymm)
   exact .andI h.andE₁ (ZT.derive ((ZT.toZ_eq h.andE₂).trans (ZT.toZ_eq e)))
+
+#print axioms one_value
 
 def powerLaw (p x k : PTm n) : Fm PTm n :=
   nonzero (power x k) ⋏ ZT.eq (value p (power x k)) (ZT.ofNat k * value p x)

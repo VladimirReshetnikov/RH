@@ -16,13 +16,13 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open RationalArithmetic (select_one select_zero multiply negative)
 open RationalGaussianEmbedding (scalarOne)
+open RationalPrimeValuation (one_value)
 open TerminalLatticeSample.Pairing (monic monic_entry subst_monic)
 open TerminalLatticeBlocks (ascending ascending_at subst_ascending)
 open GaussianPolynomialMultiplicationMatrix (slot slot_range slot_complement)
 open TerminalIndexedValuation (pays scaled subst_pays)
 open Fermat (subst_prime)
 open Primes (prime)
-open private one_value from IPRADerivations.Analysis.RationalArithmetic.Representations.RationalPrimeValuation
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

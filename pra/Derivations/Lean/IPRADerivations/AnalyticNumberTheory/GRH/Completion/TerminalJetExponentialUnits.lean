@@ -13,13 +13,12 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalJetExponential
 open_ipra
 open LeanProofs.IPRA.Analysis
 open Primes (prime)
-open RationalPrimeValuation (value nonzero subst_value subst_nonzero value_multiply value_power)
+open RationalPrimeValuation (one_value value nonzero subst_value subst_nonzero value_multiply value_power)
 open RationalArithmetic (multiply)
 open RationalDeterminantPrimeIntegral (integralMatrix inverseAgreement determinant_unit_of_integral_inverse)
 open RationalScalarPowerGaussianEmbedding (power subst_power)
 open RationalScalarDeterminantGaussianEmbedding (product product_zero product_succ subst_product
   determinant subst_determinant)
-open private one_value from IPRADerivations.Analysis.RationalArithmetic.Representations.RationalPrimeValuation
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

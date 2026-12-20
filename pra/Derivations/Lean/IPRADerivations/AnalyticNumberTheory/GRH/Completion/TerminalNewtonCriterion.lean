@@ -18,7 +18,7 @@ open PolynomialBisection (zle_congr)
 open Primes (prime)
 open Products (fact)
 open RationalGaussianEmbedding (scalarOne subst_scalarOne)
-open RationalPrimeValuation (nonzero value subst_nonzero subst_value)
+open RationalPrimeValuation (nonzero nonzero_congr nonzero_one value subst_nonzero subst_value)
 open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 open TerminalEmbeddingCost (lift)
 open TerminalEmbeddingMean (rows)
@@ -30,7 +30,6 @@ open TerminalNewtonSum (width width_at slope drop drop_at)
 open TerminalNewtonTrace (slopes height height_at)
 open private transport from IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalNewtonTrace
 open private read_lift from IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalEmbeddingCost
-open private one_value from IPRADerivations.Analysis.RationalArithmetic.Representations.RationalPrimeValuation
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -81,15 +80,14 @@ def condition (P p L m i h : PTm n) (K E : ZT n) :=
     zle (ZT.ofNat (monus h j)*(K-E)) (ZT.ofNat (fact L)*(value p (entry P j)-value p (entry P h)))
 
 theorem at_slot (P L m : PTm 1) (p i h x : PTm n) (K E : ZT n)
-    (hp : Γ ⊢[PRAAx] prime p) (hi : Γ ⊢[PRAAx] lt i (scalarAt m x))
+    (hi : Γ ⊢[PRAAx] lt i (scalarAt m x))
     (h0 : Γ ⊢[PRAAx] nonzero (entry (scalarAt P x) zero))
     (hm : Γ ⊢[PRAAx] entry (scalarAt P x) (scalarAt m x) ≐ scalarOne)
     (hL : Γ ⊢[PRAAx] le (scalarAt m x) (scalarAt L x))
     (hw : Γ ⊢[PRAAx] le one (inst2 (width (vertices P m)) i (pairT p x)))
     (test : Γ ⊢[PRAAx] condition (scalarAt P x) p (scalarAt L x) (scalarAt m x) i h K E) :
     Γ ⊢[PRAAx] zle K ((slopes P L (vertices P m)).val i (pairT p x)+E) := by
-  have top := (one_value _ hp).andE₁
-  ipra_rw [← hm] at top using [subst_nonzero]
+  have top := nonzero_congr hm.eqSymm nonzero_one
   have hk := (ordered _ p _ i hi h0 top).andE₂
   dsimp only [condition] at test
   ipra_rcases test as ⟨hj,hh,hn,c⟩
@@ -106,7 +104,6 @@ def samples (P L m : PTm 1) (H : PTm 2) (E : ZB) (p x : PTm n) (K : ZT n) : Fm P
         (K.subst fun i => var i.succ) (E.val (var 0) y))
 
 theorem tested (P L m : PTm 1) (H : PTm 2) (E : ZB) (p x : PTm n) (K : ZT n)
-    (hp : Γ ⊢[PRAAx] prime p)
     (h0 : Γ ⊢[PRAAx] nonzero (entry (scalarAt P x) zero))
     (hm : Γ ⊢[PRAAx] entry (scalarAt P x) (scalarAt m x) ≐ scalarOne)
     (hL : Γ ⊢[PRAAx] le (scalarAt m x) (scalarAt L x))
@@ -114,10 +111,10 @@ theorem tested (P L m : PTm 1) (H : PTm 2) (E : ZB) (p x : PTm n) (K : ZT n)
     Γ ⊢[PRAAx] rows (slopes P L (vertices P m)) E (width (vertices P m))
       (scalarAt m x) (pairT p x) K := by
   unfold rows
-  ipra_enter [hi,hw] with [hp,h0,hm,hL] using
-    [Fermat.subst_prime,subst_nonzero,subst_scalarOne,subst_scalarAt,subst_entry,subst_pairT]
+  ipra_enter [hi,hw] with [h0,hm,hL] using
+    [subst_nonzero,subst_scalarOne,subst_scalarAt,subst_entry,subst_pairT]
   ipra_scope i sh Δ shifting [p,x]
-  exact at_slot P L m p' i (inst2 H i (pairT p' x')) x' _ _ hp hi h0 hm hL hw
+  exact at_slot P L m p' i (inst2 H i (pairT p' x')) x' _ _ hi h0 hm hL hw
     ((h.allOpen.wk.wk.impE hi).impE hw)
 
 def table (P L m : PTm 1) (H : PTm 2) (a E : ZB) (N x : PTm n) : Fm PTm n :=
@@ -134,8 +131,10 @@ theorem sufficient (P L m : PTm 1) (H : PTm 2) (a E : ZB) (N x : PTm n)
   dsimp only [prices]
   ipra_enter [hi,hp] with [h0,hm,hL] using
     [subst_nonzero,subst_scalarOne,subst_scalarAt,subst_entry]
-  exact tested P L m H E _ _ _ hp h0 hm hL ((h.allOpen.wk.wk.impE hi).impE hp)
+  exact tested P L m H E _ _ _ h0 hm hL ((h.allOpen.wk.wk.impE hi).impE hp)
 
+#print axioms at_slot
+#print axioms tested
 #print axioms sufficient
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNewtonCriterion

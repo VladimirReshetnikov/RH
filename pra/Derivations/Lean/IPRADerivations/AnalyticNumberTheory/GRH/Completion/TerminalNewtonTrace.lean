@@ -20,13 +20,12 @@ open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open Primes (prime)
 open Products (fact)
 open RationalGaussianEmbedding (scalarOne)
-open RationalPrimeValuation (value subst_value)
+open RationalPrimeValuation (one_value value subst_value)
 open SignedGammaWindowSelection.Grid (scalarAt subst_scalarAt)
 open TerminalEmbeddingCost (lift)
 open TerminalEmbeddingMean (packet rows total)
 open TerminalNewtonSum (path width slope count)
 open private read_lift from IPRADerivations.AnalyticNumberTheory.GRH.Completion.TerminalEmbeddingCost
-open private one_value from IPRADerivations.Analysis.RationalArithmetic.Representations.RationalPrimeValuation
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

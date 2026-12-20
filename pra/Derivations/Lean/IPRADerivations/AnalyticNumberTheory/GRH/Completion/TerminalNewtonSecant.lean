@@ -20,11 +20,10 @@ open Products (fact)
 open RationalArgmin (rationalLE to_zle denominator_positive)
 open RationalGaussianEmbedding (scalarOne)
 open RationalIntegerNormalization (normalize normalize_preserves_value)
-open RationalPrimeValuation (nonzero value subst_value)
+open RationalPrimeValuation (one_value nonzero value subst_value)
 open RationalSupMetric (denominatorOf)
 open TerminalNewtonPath (walk supporting)
 open TerminalNewtonSelect (secant)
-open private one_value from IPRADerivations.Analysis.RationalArithmetic.Representations.RationalPrimeValuation
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

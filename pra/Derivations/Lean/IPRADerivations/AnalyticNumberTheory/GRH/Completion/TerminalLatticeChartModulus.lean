@@ -15,7 +15,7 @@ open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open LeanProofs.IPRA.Signum (sg)
 open Primes (prime)
-open RationalPrimeValuation (nonzero value subst_nonzero subst_value)
+open RationalPrimeValuation (nonzero nonzero_congr nonzero_one one_value value subst_nonzero subst_value)
 open RationalSupMetric (numeratorOf)
 open TerminalNewtonPrefix (subst_zle)
 
@@ -38,7 +38,6 @@ open GaussianPolynomialMultiplicationMatrix (slot slot_range slot_complement)
 open RationalArithmetic (select select_zero select_one multiply_guard)
 open TerminalWeightedLocal (weighted coefficients)
 open TerminalLocalIndex (discrete)
-open private one_value from IPRADerivations.Analysis.RationalArithmetic.Representations.RationalPrimeValuation
 
 def relation (T m j : PTm n) :=
   select (eqb j m) (entry (modulus T m) (slot m j)) scalarOne
@@ -69,16 +68,15 @@ theorem normalized (p m j z : PTm n) (hp : Γ ⊢[PRAAx] prime p)
   have u := h.impE hz
   unfold tilt at u
   have b := discrete (vp p scalarOne) (vp p z) m (by ipra_zle zsl u + sl (zero_le j))
-  have c := RationalPrimeValuation.value_multiply p scalarOne z hp (one_value p hp).andE₁ hz
-  ipra_zle zsl b with ZT.toZ_eq c.andE₂ + ZT.toZ_eq (one_value p hp).andE₂ + ZT.toZ_eq (one_value p hp).andE₂
+  have c := RationalPrimeValuation.value_multiply p scalarOne z hp nonzero_one hz
+  have unit := ZT.toZ_eq (one_value p hp).andE₂
+  ipra_zle zsl b with ZT.toZ_eq c.andE₂ + unit + unit
 
 theorem modulus_integral (p T m : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (he : Γ ⊢[PRAAx] succ (pred m) ≐ m) (h : Γ ⊢[PRAAx] nonsingular T m)
     (ann : Γ ⊢[PRAAx] annihilates monicBody response m (loss p (hankel T m) m) (pairT T m)) :
     Γ ⊢[PRAAx] coefficients p scalarOne (modulus T m) m := by
-  have hm : Γ ⊢[PRAAx] nonzero (inst2 monicBody m (pairT T m)) := by
-    ipra_rw [top_at T m]
-    exact (one_value _ hp).andE₁
+  have hm := nonzero_congr (Γ := Γ) (top_at T m).eqSymm nonzero_one
   have g := gauss _ _ _ _ _ _ _ hp he hm (trace_impulse _ _ _ hp (le_congr he.eqSymm (.eqRefl _) (le_refl m)) h) ann
   unfold coefficients
   ipra_enter [hi] with [hp,g] using [Fermat.subst_prime,subst_least,subst_modulus,TerminalWeightedLocal.subst_weighted]

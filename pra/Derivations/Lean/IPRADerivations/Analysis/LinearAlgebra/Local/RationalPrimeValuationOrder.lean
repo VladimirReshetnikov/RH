@@ -24,11 +24,11 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula formula_subst)
 open LeanProofs.IPRA.Foundations.BoundedSyntaxInduction (induction)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_ofNat zabs_neg)
+open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_neg)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
 open RationalAlgebra (multiply_add positive_product)
 open RationalArgmin (rationalEq denominator_positive)
-open RationalArithmetic (add multiply negative represents multiply_guard negative_value)
+open RationalArithmetic (add multiply negative multiply_guard negative_value)
 open RationalDivision (divide subtract reciprocal reciprocal_nonzero
   multiply_reciprocal_right rationalEq_of_eq rationalEq_refl rationalEq_trans
   zabs_eq_zero_of_rationalEq_zero rationalEq_zero_of_zabs_eq_zero
@@ -36,14 +36,14 @@ open RationalDivision (divide subtract reciprocal reciprocal_nonzero
 open RationalDeterminantPrimeIntegral (integral integral_add integral_normalize
   denominator_valuation_zero)
 open RationalGaussianEmbedding (scalarZero scalarOne)
-open RationalIntegerNormalization (normalize normalize_preserves_value)
 open RationalPrimeFactors (factors)
 open RationalPrimeIntegralSum (integral_of_nonnegative)
 open RationalPrimeIntegralTransfer (integral_of_equal)
 open RationalPrimeSumFloor (atLeast scale_iff)
 open RationalPrimeValuation (nonzero subst_nonzero value subst_value ratio congr_value
+  nonzero_congr value_eq_congr
   nonzero_iff_of_representation value_of_representation value_multiply value_ratio)
-open RationalSupMetric (numeratorOf denominatorOf subst_numeratorOf subst_denominatorOf)
+open RationalSupMetric (numeratorOf denominatorOf subst_numeratorOf)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -150,22 +150,8 @@ theorem nonzero_of_nonzero_divide {a b : PTm n} (h : Γ ⊢[PRAAx] nonzero (divi
 /-! ## Valuation laws for `scalarOne`, `negative`, `reciprocal`, and `divide` -/
 
 theorem value_one (p : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
-    Γ ⊢[PRAAx] nonzero scalarOne ⋏ (value p scalarOne).eq (ZT.ofNat zero) := by
-  have rep : Γ ⊢[PRAAx] represents scalarOne (ZT.ofNat one) one :=
-    normalize_preserves_value (ZT.ofNat one) one (le_refl one)
-  have h1 : Γ ⊢[PRAAx] le one (zabs (ZT.ofNat one)) :=
-    le_congr (.eqRefl one) (zabs_ofNat one).eqSymm (le_refl one)
-  have vr := value_of_representation p scalarOne one (ZT.ofNat one) hp h1 (le_refl one) rep
-  have v1 : Γ ⊢[PRAAx] val p (zabs (ZT.ofNat one)) ≐ val p one :=
-    val_congr (.eqRefl p) (zabs_ofNat one)
-  have veq : Γ ⊢[PRAAx] (value p scalarOne).eq (ZT.ofNat zero) := by
-    apply ZT.derive
-    have e1 := ZT.toZ_eq vr.andE₂
-    have e2 := natEq v1
-    rw [ZT.toZ_ofNat]
-    simp only [ZT.toZ, Q.mk_zero, map_zero] at e1 ⊢
-    linear_combination e1 + e2
-  exact .andI vr.andE₁ veq
+    Γ ⊢[PRAAx] nonzero scalarOne ⋏ (value p scalarOne).eq (ZT.ofNat zero) :=
+  RationalPrimeValuation.one_value p hp
 
 theorem value_negative (p a : PTm n) (hp : Γ ⊢[PRAAx] prime p) (ha : Γ ⊢[PRAAx] nonzero a) :
     Γ ⊢[PRAAx] nonzero (negative a) ⋏ (value p (negative a)).eq (value p a) := by
@@ -662,29 +648,9 @@ private theorem inst2_congr {f : PTm 2} {a a' x x' : PTm n}
     Γ ⊢[PRAAx] inst2 f a x ≐ inst2 f a' x' := by
   ipra_congr (inst2 f (var 0) (var 1) : PTm 2) with [ha, hx] using [subst_inst2]
 
-private theorem nonzero_congr {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) (ha : Γ ⊢[PRAAx] nonzero a) :
-    Γ ⊢[PRAAx] nonzero b := by
-  have hzu : Γ ⊢[PRAAx] zabs (numeratorOf a) ≐ zabs (numeratorOf b) := by
-    ipra_congr (zabs (numeratorOf (var 0)) : PTm 1) with [h] using
-      [LeanProofs.IPRA.Foundations.GapDecision.subst_zabs, subst_numeratorOf]
-  exact le_congr (.eqRefl one) hzu ha
-
-private theorem value_eq_of_eq {p a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) :
-    Γ ⊢[PRAAx] (value p a).eq (value p b) := by
-  have hzu : Γ ⊢[PRAAx] zabs (numeratorOf a) ≐ zabs (numeratorOf b) := by
-    ipra_congr (zabs (numeratorOf (var 0)) : PTm 1) with [h] using
-      [LeanProofs.IPRA.Foundations.GapDecision.subst_zabs, subst_numeratorOf]
-  have hdn : Γ ⊢[PRAAx] denominatorOf a ≐ denominatorOf b := by
-    ipra_congr (denominatorOf (var 0) : PTm 1) with [h] using [subst_denominatorOf]
-  have h1 : Γ ⊢[PRAAx] (value p a).pos ≐ (value p b).pos :=
-    AnalyticNumberTheory.ValuationMul.val_congr p hzu
-  have h2 : Γ ⊢[PRAAx] (value p a).neg ≐ (value p b).neg :=
-    AnalyticNumberTheory.ValuationMul.val_congr p hdn
-  exact congrAdd h1 h2.eqSymm
-
 private theorem zle_of_eq_eq {p a a' b b' : PTm n} (ha : Γ ⊢[PRAAx] a ≐ a') (hb : Γ ⊢[PRAAx] b ≐ b')
     (h : Γ ⊢[PRAAx] zle (value p a) (value p b)) : Γ ⊢[PRAAx] zle (value p a') (value p b') :=
-  zle_congr (value_eq_of_eq ha) (value_eq_of_eq hb) h
+  zle_congr (value_eq_congr (.eqRefl p) ha) (value_eq_congr (.eqRefl p) hb) h
 
 /-- Bounded formula invariant for `minValScan` on `[0, N)`. -/
 private def nzBF {m : ℕ} (t : PTm m) : BFm m := BFm.le one (zabs (numeratorOf t))

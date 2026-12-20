@@ -44,26 +44,26 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs subst_zabs zabs_ofNat)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
+open LeanProofs.IPRA.Foundations.RuntimeAdjacentPermutationSwap (digit_congr)
+open LeanProofs.IPRA.Foundations.BackwardViability (mul_bit left_of_mul_one right_of_mul_one)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit subst_digit)
 open LeanProofs.IPRA.Foundations.BooleanizationCorollaries (first first_le first_found first_before)
-open LeanProofs.IPRA.Foundations.BoundedSyntaxInduction (induction_of_formula)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant determinant_embedding)
 open RationalGaussianEmbedding (scalarZero scalarOne subst_scalarZero subst_scalarOne
-  embed subst_embed embed_eq_iff embed_canonical embed_zero embed_one embed_multiply embed_congr)
-open RationalArgmin (rationalEq subst_rationalEq)
+  embed subst_embed embed_canonical embed_one embed_multiply embed_congr)
+open RationalArgmin (rationalEq subst_rationalEq rationalEq_congr)
 open RationalAlgebra (add_congr multiply_congr multiply_commutative multiply_associative)
 open RationalArithmetic (add multiply negative productDenominator
   subst_add subst_multiply subst_negative multiply_guard product_denominator_positive)
 open RationalDivision (divide subtract reciprocal reciprocal_nonzero multiply_reciprocal_right
   multiply_reciprocal_left multiply_one_right rationalEq_of_eq rationalEq_refl rationalEq_symm
-  rationalEq_trans rationalEq_recode rationalEq_multiply_congr)
+  rationalEq_trans rationalEq_recode rationalEq_multiply_congr rationalEq_multiply_one_left multiply_zero_left)
 open RationalSupMetric (numeratorOf subst_numeratorOf denominatorOf)
 open RationalDeterminantPrimeIntegral (integral integral_multiply denominator_valuation_zero
   determinant_integral subst_integral)
-open RationalPrimeIntegralTransfer (integral_of_equal)
-open RationalPrimeValuation (nonzero subst_nonzero value subst_value congr_value value_multiply)
+open RationalPrimeValuation
+  (nonzero subst_nonzero nonzero_congr nonzero_one value subst_value congr_value value_multiply)
 open RationalPrimeValuationOrder (nonzero_of_rationalEq value_one value_reciprocal atLeast_mono
   atLeast_congr_bound atLeast_of_rationalEq_zero atLeast_zero_of_integral atLeast_multiply
   zle_refl zle_trans zle_congr zle_add zle_neg zle_sub_add_iff zle_antisymm le_of_add_le_add_left)
@@ -73,10 +73,8 @@ open RationalGaussianRealPart (realBody real_zero real_product real_sum rational
 open RationalRowSpanGaussianEmbedding (matrix subst_matrix matrix_lookup sum_congr)
 open GaussianRationalFiberVandermonde (table subst_table table_lookup)
 open GaussianRationalHorner (qzero subst_qzero qmul subst_qmul canonical)
-open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_right qmul_zero_left)
+open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_right)
 open GaussianReciprocalHorner (qmul_one_right)
-open GaussianRationalMatrixFiniteSums (scalarDot subst_scalarDot scalarBody scalarData
-  subst_scalarData scalar_body_at)
 open GaussianRationalValueEquality (valueEqual value_equal_of_code subst_valueEqual)
 open GaussianScalarDeterminant (scalarDet subst_scalarDet scalarCellsEqual scalarRowEqual
   scalar_det_congr)
@@ -93,18 +91,18 @@ open LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRowIncreasing
 open LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalRowCauchyBinet
   (groupedSum subst_groupedSum groupedBody grouped_body_kept
   grouped_body_skipped rectangular_cauchy_binet_all)
-open RationalMatrixAlgebra (subst_up_shift subst_succ_eq_shift
+open RationalMatrixAlgebra (
   isEq subst_isEq isEq_congr isEq_cases isEq_of_eq eq_of_isEq_one ne_of_isEq_zero isEq_of_ne isEq_self
   isLt subst_isLt isLt_congr isLt_of_lt isLt_of_le isLt_cases
   condVal subst_condVal condVal_congr condVal_one condVal_zero cell_congr
-  matMul_cell matMul_cell_embedding qsum_single_term integral_one integral_zero integral_congr
-  identityMat subst_identityMat identityMat_at wellFormedRect_identityMat determinant_identityMat
-  determinant_congr_matEq determinant_matMul
-  matEq matEq_intro matEq_at matEq_refl matEq_symm matEq_trans matEq_of_eq subst_matEq
+  matMul_cell matMul_cell_embedding matMul_cell_single integral_one integral_zero integral_congr
+  identityMat subst_identityMat wellFormedRect_identityMat determinant_identityMat
+  determinant_congr determinant_congr_matEq determinant_matMul
+  matEq matEqRow matEq_at matEq_refl matEq_symm matEq_trans matEq_of_eq subst_matEq
   matMul matMul_congr matMul_congr_left matMul_congr_right matMul_assoc
-  matMul_id_left matMul_id_right subst_matMul
-  wellFormedRect wellFormedRect_matMul wellFormed_congr
-  integralRect integralRect_intro integralRect_at integralRect_congr_matEq
+  matMul_id_right subst_matMul
+  wellFormedRect wellFormedRect_matMul wellFormedRect_at integral_of_rationalEq
+  integralRect integralRectRow integralRect_at integralRect_congr_matEq
   integralRect_matMul integralRect_identityMat integralMatrix_of_integralRect
   subst_integralRect)
 open RationalBlockMatrices (vcatMat subst_vcatMat vcatMat_top vcatMat_bot integralRect_vcatMat
@@ -114,11 +112,11 @@ open RationalBlockTriangular (zeroMat subst_zeroMat zeroMat_at integralRect_zero
   matAdd_assoc matAdd_zero_left matAdd_zero_right matAdd_neg_cancel matEq_vcatMat
   matMul_zero_left matMul_zero_right matMul_hcat_vcat matMul_vcat_left)
 open RationalMatrixTraceAndProjectors (matSub subst_matSub matSub_congr_matEq matAdd_sub_cancel)
-open RationalLocalInversion (scaleMat subst_scaleMat scaleMat_at wellFormedRect_scaleMat
+open RationalLocalInversion (scaleMat subst_scaleMat wellFormedRect_scaleMat
   scaleMat_congr_matEq scaleMat_mul_left scaleMat_mul_right scaleMat_scaleMat scaleMat_one
   integralRect_scaleMat localSmithInv subst_localSmithInv localSmithInv_mul_right
   localSmithInv_mul_left)
-open RationalLocalSmith (nonzero_multiply_iff isDiagMat isDiagMat_intro isDiagMat_at
+open RationalLocalSmith (nonzero_multiply_iff isDiagMat isDiagMat_at
   determinant_diag_val diagValSum subst_diagValSum toZ_diagValSum_zero toZ_diagValSum_succ)
 open RationalLocalLattice (rowBasis subst_rowBasis rowBasisCoord subst_rowBasisCoord
   rowBasisSpan subst_rowBasisSpan rowBasisCoord_integral rowBasisSpan_integral rowBasis_span_eq
@@ -158,47 +156,13 @@ private theorem subst_pw {l : ℕ} (σ : Fin n → PTm l) (a b : PTm n) :
     Syn.subst σ (pw a b) = pw (Syn.subst σ a) (Syn.subst σ b) := by
   simp only [pw, subst_ap2]
 
-private theorem pw_congr {a a' b b' : PTm n} (ha : Γ ⊢[PRAAx] a ≐ a')
-    (hb : Γ ⊢[PRAAx] b ≐ b') : Γ ⊢[PRAAx] pw a b ≐ pw a' b' := by
-  ipra_congr (pw (var 0) (var 1) : PTm 2) with [ha, hb] using [subst_pw]
-
-private theorem lt_succ_self (a : PTm n) : Γ ⊢[PRAAx] lt a (succ a) :=
-  Order.lt_succ_of_le (le_refl a)
-
-private theorem all_shift2_var0 {P : Fm PTm (n + 1)} (h : Γ ⊢[PRAAx] .all P) :
-    Γ.map (Fm.shift ∘ Fm.shift) ⊢[PRAAx]
-      P.subst (Fin.cons (var 0) (fun j : Fin n => var j.succ.succ)) := by
-  have h' := h.shift.allOpen
-  rw [List.map_map] at h'
-  have hup : Syn.up (fun j : Fin n => (var j.succ : PTm (n + 1))) =
-      Fin.cons (var 0) (fun j : Fin n => var j.succ.succ) := by
-    funext i
-    cases i using Fin.cases with
-    | zero => rfl
-    | succ j => simp
-  simpa only [Fm.shift, Fm.subst_all, hup] using h'
-
-private theorem digit_congr {b b' w w' j j' : PTm n}
-    (hb : Γ ⊢[PRAAx] b ≐ b') (hw : Γ ⊢[PRAAx] w ≐ w') (hj : Γ ⊢[PRAAx] j ≐ j') :
-    Γ ⊢[PRAAx] digit b w j ≐ digit b' w' j' := by
-  ipra_congr (digit (var 0) (var 1) (var 2) : PTm 3) with [hb, hw, hj] using [subst_digit]
-
-private theorem determinant_congr {A A' m m' : PTm n}
-    (hA : Γ ⊢[PRAAx] A ≐ A') (hm : Γ ⊢[PRAAx] m ≐ m') :
-    Γ ⊢[PRAAx] determinant A m ≐ determinant A' m' := by
-  ipra_congr (determinant (var 0) (var 1) : PTm 2) with [hA, hm] using [subst_determinant]
-
-private theorem nonzero_congr {a b : PTm n} (h : Γ ⊢[PRAAx] a ≐ b) (ha : Γ ⊢[PRAAx] nonzero a) :
-    Γ ⊢[PRAAx] nonzero b :=
-  nonzero_of_rationalEq ha (rationalEq_of_eq h.eqSymm)
-
 private theorem determinant_zero_eq_one (A : PTm n) :
     Γ ⊢[PRAAx] rationalEq (determinant A zero) scalarOne := by
-  refine rationalEq_trans (determinant_congr_matEq A (identityMat zero) zero (matEq_intro _ _ _ _ ?_))
+  refine rationalEq_trans (determinant_congr_matEq A (identityMat zero) zero ?_)
     (determinant_identityMat zero)
-  let Δ := lt (var 0) (Syn.shift (Syn.shift zero)) ::
-    lt (var 1) (Syn.shift (Syn.shift zero)) :: Γ.map (Fm.shift ∘ Fm.shift)
-  exact .botE _ (lt_zero_absurd _ (by simpa only [Δ, Syn.shift, PTm.subst_zero] using (Prf.hyp1 : Δ ⊢[PRAAx] _)))
+  unfold matEq
+  ipra_enter [hi]
+  exact lt_zero_absurd _ hi
 
 private theorem det_val_le_of_subModLattice {p B₁ B₂ r : PTm n} (hp : Γ ⊢[PRAAx] prime p)
     (hSub : Γ ⊢[PRAAx] subModLattice p B₁ B₂ r)
@@ -253,24 +217,11 @@ theorem colSelectMat_at (A b r w i j : PTm n) (hi : Γ ⊢[PRAAx] lt i r) (hj : 
 theorem integralRect_colSelectMat (p A b r w : PTm n) (hb : Γ ⊢[PRAAx] le one b)
     (hA : Γ ⊢[PRAAx] integralRect p A r b) :
     Γ ⊢[PRAAx] integralRect p (colSelectMat A b r w) r r := by
-  refine integralRect_intro p (colSelectMat A b r w) r r ?_
-  let p₂ := Syn.shift (Syn.shift p)
-  let A₂ := Syn.shift (Syn.shift A)
-  let b₂ := Syn.shift (Syn.shift b)
-  let r₂ := Syn.shift (Syn.shift r)
-  let w₂ := Syn.shift (Syn.shift w)
-  let Δ := lt (var 0) r₂ :: lt (var 1) r₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hA₂ : Δ ⊢[PRAAx] integralRect p₂ A₂ r₂ b₂ := by
-    simpa only [Δ, p₂, A₂, r₂, b₂, Fm.shift, List.map_map, Function.comp_apply,
-      subst_integralRect, Syn.shift] using hA.shift.shift.wk.wk
-  have hb₂ : Δ ⊢[PRAAx] le one b₂ := by
-    simpa only [Δ, b₂, Fm.shift, List.map_map, Function.comp_apply, subst_le, subst_one,
-      Syn.shift] using hb.shift.shift.wk.wk
-  have hdig : Δ ⊢[PRAAx] lt (digit b₂ w₂ (var 0)) b₂ := digit_lt_of_one_le b₂ w₂ (var 0) hb₂
-  have hCell := integralRect_at hA₂ Prf.hyp1 hdig
-  have hEq : Δ ⊢[PRAAx] _ := colSelectMat_at A₂ b₂ r₂ w₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0
-  have hRes := integral_congr (.eqRefl p₂) hEq.eqSymm hCell
-  simpa only [Δ, p₂, A₂, b₂, r₂, w₂, Syn.shift, subst_colSelectMat] using hRes
+  unfold integralRect integralRectRow
+  ipra_enter [hi, hj] with [hb, hA] using
+    [subst_integralRect, subst_integral, subst_cell, subst_colSelectMat]
+  refine integral_congr (.eqRefl _) (colSelectMat_at _ _ _ _ _ _ hi hj).eqSymm ?_
+  exact integralRect_at hA hi (digit_lt_of_one_le _ _ _ hb)
 
 private def rowSelectBody : PTm 3 :=
   cell (fstT (var 2)) (digit (fstT (sndT (var 2))) (sndT (sndT (var 2))) (var 0)) (var 1)
@@ -303,25 +254,11 @@ theorem rowSelectMat_at (B b r w i j : PTm n) (hi : Γ ⊢[PRAAx] lt i r) (hj : 
 theorem integralRect_rowSelectRect (p B b M N w : PTm n) (hb : Γ ⊢[PRAAx] le one b)
     (hB : Γ ⊢[PRAAx] integralRect p B b N) :
     Γ ⊢[PRAAx] integralRect p (rowSelectRect B b M N w) M N := by
-  refine integralRect_intro p (rowSelectRect B b M N w) M N ?_
-  let p₂ := Syn.shift (Syn.shift p)
-  let B₂ := Syn.shift (Syn.shift B)
-  let b₂ := Syn.shift (Syn.shift b)
-  let M₂ := Syn.shift (Syn.shift M)
-  let N₂ := Syn.shift (Syn.shift N)
-  let w₂ := Syn.shift (Syn.shift w)
-  let Δ := lt (var 0) N₂ :: lt (var 1) M₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hB₂ : Δ ⊢[PRAAx] integralRect p₂ B₂ b₂ N₂ := by
-    simpa only [Δ, p₂, B₂, b₂, N₂, Fm.shift, List.map_map, Function.comp_apply,
-      subst_integralRect, Syn.shift] using hB.shift.shift.wk.wk
-  have hb₂ : Δ ⊢[PRAAx] le one b₂ := by
-    simpa only [Δ, b₂, Fm.shift, List.map_map, Function.comp_apply, subst_le, subst_one,
-      Syn.shift] using hb.shift.shift.wk.wk
-  have hdig : Δ ⊢[PRAAx] lt (digit b₂ w₂ (var 1)) b₂ := digit_lt_of_one_le b₂ w₂ (var 1) hb₂
-  have hCell := integralRect_at hB₂ hdig Prf.hyp0
-  have hEq : Δ ⊢[PRAAx] _ := rowSelectRect_at B₂ b₂ M₂ N₂ w₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0
-  have hRes := integral_congr (.eqRefl p₂) hEq.eqSymm hCell
-  simpa only [Δ, p₂, B₂, b₂, M₂, N₂, w₂, Syn.shift, subst_rowSelectRect] using hRes
+  unfold integralRect integralRectRow
+  ipra_enter [hi, hj] with [hb, hB] using
+    [subst_integralRect, subst_integral, subst_cell, subst_rowSelectRect]
+  refine integral_congr (.eqRefl _) (rowSelectRect_at _ _ _ _ _ _ _ hi hj).eqSymm ?_
+  exact integralRect_at hB (digit_lt_of_one_le _ _ _ hb) hj
 
 theorem integralRect_rowSelectMat (p B b r w : PTm n) (hb : Γ ⊢[PRAAx] le one b)
     (hB : Γ ⊢[PRAAx] integralRect p B b r) :
@@ -331,97 +268,31 @@ theorem integralRect_rowSelectMat (p B b r w : PTm n) (hb : Γ ⊢[PRAAx] le one
 theorem rowSelectRect_congr_matEq {B₁ B₂ b M N w : PTm n} (hb : Γ ⊢[PRAAx] le one b)
     (hEq : Γ ⊢[PRAAx] matEq B₁ B₂ b N) :
     Γ ⊢[PRAAx] matEq (rowSelectRect B₁ b M N w) (rowSelectRect B₂ b M N w) M N := by
-  refine matEq_intro _ _ _ _ ?_
-  let B₁' := Syn.shift (Syn.shift B₁)
-  let B₂' := Syn.shift (Syn.shift B₂)
-  let b₂ := Syn.shift (Syn.shift b)
-  let M₂ := Syn.shift (Syn.shift M)
-  let N₂ := Syn.shift (Syn.shift N)
-  let w₂ := Syn.shift (Syn.shift w)
-  let Δ := lt (var 0) N₂ :: lt (var 1) M₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hEq₂ : Δ ⊢[PRAAx] matEq B₁' B₂' b₂ N₂ := by
-    simpa only [Δ, B₁', B₂', b₂, N₂, Fm.shift, List.map_map, Function.comp_apply, subst_matEq,
-      Syn.shift] using hEq.shift.shift.wk.wk
-  have hb₂ : Δ ⊢[PRAAx] le one b₂ := by
-    simpa only [Δ, b₂, Fm.shift, List.map_map, Function.comp_apply, subst_le, subst_one,
-      Syn.shift] using hb.shift.shift.wk.wk
-  have hdig : Δ ⊢[PRAAx] lt (digit b₂ w₂ (var 1)) b₂ := digit_lt_of_one_le b₂ w₂ (var 1) hb₂
-  have hc := matEq_at hEq₂ hdig Prf.hyp0
-  have hl : Δ ⊢[PRAAx] _ := rationalEq_of_eq (rowSelectRect_at B₁' b₂ M₂ N₂ w₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0)
-  have hr : Δ ⊢[PRAAx] _ := rationalEq_of_eq (rowSelectRect_at B₂' b₂ M₂ N₂ w₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0).eqSymm
-  have hRes := rationalEq_trans hl (rationalEq_trans hc hr)
-  simpa only [Δ, B₁', B₂', b₂, M₂, N₂, w₂, Syn.shift, subst_rowSelectRect] using hRes
+  unfold matEq matEqRow
+  ipra_enter [hi, hj] with [hb, hEq] using
+    [subst_matEq, subst_rationalEq, subst_cell, subst_rowSelectRect]
+  refine rationalEq_congr (rowSelectRect_at _ _ _ _ _ _ _ hi hj).eqSymm
+    (rowSelectRect_at _ _ _ _ _ _ _ hi hj).eqSymm ?_
+  exact matEq_at hEq (digit_lt_of_one_le _ _ _ hb) hj
 
 theorem matMul_rowSelectRect_left (B C b M K N w : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
     Γ ⊢[PRAAx] matEq (rowSelectRect (matMul B C b K N) b M N w)
       (matMul (rowSelectRect B b M K w) C M K N) M N := by
-  refine matEq_intro _ _ _ _ ?_
-  let B₂ := Syn.shift (Syn.shift B)
-  let C₂ := Syn.shift (Syn.shift C)
-  let b₂ := Syn.shift (Syn.shift b)
-  let M₂ := Syn.shift (Syn.shift M)
-  let K₂ := Syn.shift (Syn.shift K)
-  let N₂ := Syn.shift (Syn.shift N)
-  let w₂ := Syn.shift (Syn.shift w)
-  let Δ := lt (var 0) N₂ :: lt (var 1) M₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hb₂ : Δ ⊢[PRAAx] le one b₂ := by
-    simpa only [Δ, b₂, Fm.shift, List.map_map, Function.comp_apply, subst_le, subst_one,
-      Syn.shift] using hb.shift.shift.wk.wk
-  have hi : Δ ⊢[PRAAx] lt (var 1) M₂ := Prf.hyp1
-  have hj : Δ ⊢[PRAAx] lt (var 0) N₂ := Prf.hyp0
-  let row := digit b₂ w₂ (var 1)
-  have hrow : Δ ⊢[PRAAx] lt row b₂ := digit_lt_of_one_le b₂ w₂ (var 1) hb₂
-  have hLHS : Δ ⊢[PRAAx]
-      embed (cell (rowSelectRect (matMul B₂ C₂ b₂ K₂ N₂) b₂ M₂ N₂ w₂) (var 1) (var 0)) ≐
-      scalarDot (matrix B₂ b₂ K₂) (matrix C₂ K₂ N₂) K₂ row (var 0) :=
-    (embed_congr (rowSelectRect_at (matMul B₂ C₂ b₂ K₂ N₂) b₂ M₂ N₂ w₂ (var 1) (var 0) hi hj)).eqTrans
-      (matMul_cell_embedding B₂ C₂ b₂ K₂ N₂ row (var 0) hrow hj)
-  have hRHS : Δ ⊢[PRAAx]
-      embed (cell (matMul (rowSelectRect B₂ b₂ M₂ K₂ w₂) C₂ M₂ K₂ N₂) (var 1) (var 0)) ≐
-      scalarDot (matrix (rowSelectRect B₂ b₂ M₂ K₂ w₂) M₂ K₂) (matrix C₂ K₂ N₂) K₂ (var 1) (var 0) :=
-    matMul_cell_embedding (rowSelectRect B₂ b₂ M₂ K₂ w₂) C₂ M₂ K₂ N₂ (var 1) (var 0) hi hj
-  have hDot : Δ ⊢[PRAAx]
-      scalarDot (matrix (rowSelectRect B₂ b₂ M₂ K₂ w₂) M₂ K₂) (matrix C₂ K₂ N₂) K₂ (var 1) (var 0) ≐
-      scalarDot (matrix B₂ b₂ K₂) (matrix C₂ K₂ N₂) K₂ row (var 0) := by
-    unfold scalarDot
-    refine GaussianRationalFiniteSum.sum_congr_bounded scalarBody scalarBody K₂
-      (scalarData (matrix (rowSelectRect B₂ b₂ M₂ K₂ w₂) M₂ K₂) (matrix C₂ K₂ N₂) (var 1) (var 0))
-      (scalarData (matrix B₂ b₂ K₂) (matrix C₂ K₂ N₂) row (var 0)) ?_
-    refine .allI (.impI ?_)
-    let Δ' := lt (var 0) (Syn.shift K₂) :: Δ.map Fm.shift
-    let B₃ := Syn.shift B₂
-    let C₃ := Syn.shift C₂
-    let b₃ := Syn.shift b₂
-    let M₃ := Syn.shift M₂
-    let K₃ := Syn.shift K₂
-    let w₃ := Syn.shift w₂
-    let i₃ : PTm (n + 1 + 1 + 1) := var 2
-    let j₃ : PTm (n + 1 + 1 + 1) := var 1
-    let k₃ : PTm (n + 1 + 1 + 1) := var 0
-    have hk : Δ' ⊢[PRAAx] lt k₃ K₃ := Prf.hyp0
-    have hi' : Δ' ⊢[PRAAx] lt i₃ M₃ := by
-      simpa only [M₃, i₃, Fm.shift, subst_lt, Syn.shift, Syn.subst_var,
-        Fin.succ_one_eq_two] using hi.shift.wk
-    have hrow' : Δ' ⊢[PRAAx] lt (digit b₃ w₃ i₃) b₃ := by
-      simpa only [b₃, w₃, i₃, row, Fm.shift, subst_lt, subst_digit, Syn.shift, Syn.subst_var,
-        Fin.succ_one_eq_two] using hrow.shift.wk
-    have hCellEq : Δ' ⊢[PRAAx]
-        cell (matrix (rowSelectRect B₃ b₃ M₃ K₃ w₃) M₃ K₃) i₃ k₃ ≐
-        cell (matrix B₃ b₃ K₃) (digit b₃ w₃ i₃) k₃ :=
-      (matrix_lookup (rowSelectRect B₃ b₃ M₃ K₃ w₃) M₃ K₃ i₃ k₃ hi' hk).eqTrans
-        ((embed_congr (rowSelectRect_at B₃ b₃ M₃ K₃ w₃ i₃ k₃ hi' hk)).eqTrans
-          (matrix_lookup B₃ b₃ K₃ (digit b₃ w₃ i₃) k₃ hrow' hk).eqSymm)
-    have hB1 := scalar_body_at (Γ := Δ') (matrix (rowSelectRect B₃ b₃ M₃ K₃ w₃) M₃ K₃)
-      (matrix C₃ K₃ (Syn.shift N₂)) i₃ j₃ k₃
-    have hB2 := scalar_body_at (Γ := Δ') (matrix B₃ b₃ K₃)
-      (matrix C₃ K₃ (Syn.shift N₂)) (digit b₃ w₃ i₃) j₃ k₃
-    have hRes := hB1.eqTrans ((qmul_congr hCellEq (.eqRefl _)).eqTrans hB2.eqSymm)
-    simpa only [Δ', B₃, C₃, b₃, M₃, K₃, w₃, i₃, j₃, k₃, row, Syn.shift, subst_scalarData,
-      subst_matrix, subst_rowSelectRect, subst_digit, Syn.subst_var,
-      Fin.succ_zero_eq_one, Fin.succ_one_eq_two] using hRes
-  have hEmb := hLHS.eqTrans (hDot.eqSymm.eqTrans hRHS.eqSymm)
-  have hRes := (embed_eq_iff _ _).iffMp hEmb
-  simpa only [Δ, B₂, C₂, b₂, M₂, K₂, N₂, w₂, Syn.shift, subst_rowSelectRect, subst_matMul] using hRes
+  unfold matEq matEqRow
+  ipra_enter [hi, hj] with [hb] using [subst_rowSelectRect, subst_matMul, subst_cell, subst_rationalEq]
+  ipra_scope [i, j] _ _ shifting [B, C, b, M, K, N, w]
+  have hrow := digit_lt_of_one_le b' w' i hb
+  refine rationalEq_of_eq ((rowSelectRect_at _ _ _ _ _ _ _ hi hj).eqTrans
+    ((matMul_cell B' C' b' K' N' _ j hrow hj).eqTrans
+      (.eqTrans ?_ (matMul_cell (rowSelectRect B' b' M' K' w') C' M' K' N' i j hi hj).eqSymm)))
+  unfold RationalRowSpanGaussianEmbedding.combinationAt
+  refine RationalFiniteSum.sum_ext _ _ _ _ _ ?_
+  unfold RationalFiniteSum.termwiseEq
+  ipra_enter [hk] with [hi] using [GaussianRationalRowSpan.subst_columnData, subst_entry,
+    subst_rowSelectRect, subst_digit]
+  exact rationalEq_of_eq ((RationalRowSpanGaussianEmbedding.column_body_at _ _ _ _).eqTrans
+    ((multiply_congr (rowSelectRect_at _ _ _ _ _ _ _ hi hk).eqSymm (.eqRefl _)).eqTrans
+      (RationalRowSpanGaussianEmbedding.column_body_at _ _ _ _).eqSymm))
 
 /-! ### Cauchy–Binet embedding and valuation floor for rational rectangular products -/
 
@@ -534,9 +405,9 @@ theorem atLeast_det_matMul_of_rowMinors (p A B b r : PTm n) (k : ZT n)
     · let Δ0 := (r ≐ zero) :: Δb
       have hr0 : Δ0 ⊢[PRAAx] r ≐ zero := Prf.hyp0
       have hpwEq : Δ0 ⊢[PRAAx] pw b r ≐ one :=
-        (pw_congr hb0.wk hr0).eqTrans (pw_zero zero)
+        (congrAp2 powF hr0 hb0.wk).eqTrans (pw_zero zero)
       have hpwLt : Δ0 ⊢[PRAAx] lt zero (pw b r) :=
-        lt_congr (.eqRefl zero) hpwEq.eqSymm (lt_succ_self zero)
+        lt_congr (.eqRefl zero) hpwEq.eqSymm Order.zero_lt_one
       have hIncRows : Δ0 ⊢[PRAAx] increasingRows (digitRows b r zero) r := by
         refine .allI (.impI ?_)
         have hr0' : (lt (var 0) (Syn.shift r) :: Δ0.map Fm.shift) ⊢[PRAAx] Syn.shift r ≐ zero := by
@@ -561,7 +432,7 @@ theorem atLeast_det_matMul_of_rowMinors (p A B b r : PTm n) (k : ZT n)
       exact floor_of_equal p _ _ k hp.wk.wk (rationalEq_trans hD1 (rationalEq_symm hD2)) hMinor0
     · let Δs := (r ≐ succ (pred r)) :: Δb
       have hpw0 : Δs ⊢[PRAAx] pw b r ≐ zero :=
-        (pw_congr hb0.wk Prf.hyp0).eqTrans ((pw_succ zero (pred r)).eqTrans (mul_zero _))
+        (congrAp2 powF Prf.hyp0 hb0.wk).eqTrans ((pw_succ zero (pred r)).eqTrans (mul_zero _))
       have hSum0 : Δs ⊢[PRAAx] RationalFiniteSum.sum (realBody groupedBody) (pw b r)
           (orderedData (matrix A r b) (matrix B b r) b r) ≐ scalarZero :=
         (sum_congr (realBody groupedBody) hpw0 (.eqRefl _)).eqTrans
@@ -679,7 +550,7 @@ theorem isNzBit_cases (x : PTm n) : Γ ⊢[PRAAx] (isNzBit x ≐ zero) ⋎ (isNz
   isLt_cases zero (zabs (numeratorOf x))
 
 theorem isNzBit_of_nonzero {x : PTm n} (h : Γ ⊢[PRAAx] nonzero x) : Γ ⊢[PRAAx] isNzBit x ≐ one :=
-  isLt_of_lt (lt_of_lt_of_le (lt_succ_self zero) h)
+  isLt_of_lt (lt_of_lt_of_le Order.zero_lt_one h)
 
 theorem nonzero_of_isNzBit_one {x : PTm n} (h : Γ ⊢[PRAAx] isNzBit x ≐ one) : Γ ⊢[PRAAx] nonzero x := by
   refine .orE (lt_or_le zero (zabs (numeratorOf x))) ?_ ?_
@@ -724,27 +595,11 @@ private theorem minorGoodBody_at (p B b r v s : PTm n) :
       (snd_pair _ _).sndE.sndE.fstE, (snd_pair _ _).sndE.sndE.sndE, .eqRefl s]
     using [subst_minorGoodBit]
 
-private theorem bit_mul_cases {a b : PTm n}
-    (ha : Γ ⊢[PRAAx] (a ≐ zero) ⋎ (a ≐ one)) (hb : Γ ⊢[PRAAx] (b ≐ zero) ⋎ (b ≐ one)) :
-    Γ ⊢[PRAAx] ((a * b) ≐ zero) ⋎ ((a * b) ≐ one) := by
-  refine .orE ha ?_ ?_
-  · exact .orI₁ ((congrMul Prf.hyp0 (.eqRefl _)).eqTrans (zero_mul _))
-  · refine .orE hb.wk ?_ ?_
-    · exact .orI₁ ((congrMul (.eqRefl _) Prf.hyp0).eqTrans (mul_zero _))
-    · exact .orI₂ ((congrMul Prf.hyp1 Prf.hyp0).eqTrans (one_mul one))
-
 private theorem bit_mul_eq_one {a b : PTm n}
     (ha : Γ ⊢[PRAAx] (a ≐ zero) ⋎ (a ≐ one)) (hb : Γ ⊢[PRAAx] (b ≐ zero) ⋎ (b ≐ one))
     (hab : Γ ⊢[PRAAx] a * b ≐ one) :
     Γ ⊢[PRAAx] (a ≐ one) ⋏ (b ≐ one) := by
-  refine .orE ha ?_ ?_
-  · have h0 := ((congrMul Prf.hyp0 (.eqRefl _)).eqTrans (zero_mul _)).eqSymm.eqTrans hab.wk
-    exact .botE _ (Foundations.BoundedReflection.one_ne_zero _ h0.eqSymm)
-  · refine .orE hb.wk ?_ ?_
-    · have h0 : ((b ≐ zero) :: (a ≐ one) :: Γ) ⊢[PRAAx] zero ≐ one :=
-        ((congrMul (.eqRefl a) Prf.hyp0).eqTrans (mul_zero a)).eqSymm.eqTrans hab.wk.wk
-      exact .botE _ (Foundations.BoundedReflection.one_ne_zero _ h0.eqSymm)
-    · exact .andI Prf.hyp1 Prf.hyp0
+  exact .andI (left_of_mul_one ha hab) (right_of_mul_one hb hab)
 
 private theorem bit_mul_eq_zero_right {a b : PTm n}
     (ha : Γ ⊢[PRAAx] a ≐ one) (hab : Γ ⊢[PRAAx] a * b ≐ zero) :
@@ -761,8 +616,8 @@ private theorem minorGoodBody_cases (p B b r v s : PTm n) :
     Γ ⊢[PRAAx] (inst2 minorGoodBody s (pairT p (pairT B (pairT b (pairT r v)))) ≐ zero) ⋎
       (inst2 minorGoodBody s (pairT p (pairT B (pairT b (pairT r v)))) ≐ one) := by
   have heq := minorGoodBody_at (Γ := Γ) p B b r v s
-  have hc : Γ ⊢[PRAAx] _ := bit_mul_cases (increasing_rows_bit_cases (digitRows b r s) r)
-    (bit_mul_cases (isNzBit_cases (determinant (rowSelectMat B b r s) r))
+  have hc : Γ ⊢[PRAAx] _ := mul_bit (increasing_rows_bit_cases (digitRows b r s) r)
+    (mul_bit (isNzBit_cases (determinant (rowSelectMat B b r s) r))
       (isLeBit_cases (natVal p (determinant (rowSelectMat B b r s) r)) v))
   exact .orE hc (.orI₁ (heq.wk.eqTrans Prf.hyp0)) (.orI₂ (heq.wk.eqTrans Prf.hyp0))
 
@@ -832,14 +687,12 @@ theorem exists_rowMinor_val_le (p A B b r v : PTm n)
               have hD0 := rationalEq_trans (rationalEq_of_eq hD0Eq)
                 (determinant_zero_eq_one (rowSelectMat B₁ b₁ r₁ s))
               have hd0Nz : Δr0 ⊢[PRAAx] nonzero d :=
-                nonzero_of_rationalEq (value_one p₁ hp₁.wk.wk).andE₁ hD0
-              have hd0Val := (congr_value p₁ d scalarOne hp₁.wk.wk (value_one p₁ hp₁.wk.wk).andE₁ hD0).andE₂
+                nonzero_of_rationalEq nonzero_one hD0
+              have hd0Val := (congr_value p₁ d scalarOne hp₁.wk.wk nonzero_one hD0).andE₂
               have hEmptyRect : Δr0 ⊢[PRAAx] integralRect p₁ (rowSelectMat B₁ b₁ r₁ s) zero zero := by
-                refine integralRect_intro p₁ (rowSelectMat B₁ b₁ r₁ s) zero zero ?_
-                let Δe := lt (var 0) (Syn.shift (Syn.shift zero)) ::
-                  lt (var 1) (Syn.shift (Syn.shift zero)) :: Δr0.map (Fm.shift ∘ Fm.shift)
-                exact .botE _ (lt_zero_absurd _ (by
-                  simpa only [Δe, Syn.shift, PTm.subst_zero] using (Prf.hyp0 : Δe ⊢[PRAAx] _)))
+                unfold integralRect
+                ipra_enter [hi]
+                exact lt_zero_absurd _ hi
               have hd0Int : Δr0 ⊢[PRAAx] integral p₁ d :=
                 integral_congr (.eqRefl p₁) hD0Eq.eqSymm
                   (determinant_integral p₁ (rowSelectMat B₁ b₁ r₁ s) zero hp₁.wk.wk
@@ -854,7 +707,7 @@ theorem exists_rowMinor_val_le (p A B b r v : PTm n)
                 have hbw : ((r₁ ≐ succ (pred r₁)) :: Δb0) ⊢[PRAAx] b₁ ≐ zero :=
                   (Prf.hyp0 : Δb0 ⊢[PRAAx] b₁ ≐ zero).wk
                 have hrw : ((r₁ ≐ succ (pred r₁)) :: Δb0) ⊢[PRAAx] r₁ ≐ succ (pred r₁) := Prf.hyp0
-                have he := (pw_congr hbw hrw).eqTrans ((pw_succ zero (pred r₁)).eqTrans (mul_zero _))
+                have he := (congrAp2 powF hrw hbw).eqTrans ((pw_succ zero (pred r₁)).eqTrans (mul_zero _))
                 simpa only [b₁, r₁, Syn.shift, subst_pw] using he
               have hslt : ((r₁ ≐ succ (pred r₁)) :: Δb0) ⊢[PRAAx] lt s (Syn.shift (pw b r)) :=
                 (Prf.hyp1 : Δ ⊢[PRAAx] _).wk.wk.wk
@@ -882,7 +735,7 @@ theorem exists_rowMinor_val_le (p A B b r v : PTm n)
   have hGood : Γ ⊢[PRAAx] minorGoodBit p B b r v w ≐ one :=
     (minorGoodBody_at p B b r v w).eqSymm.eqTrans hOne
   have hBits := bit_mul_eq_one (increasing_rows_bit_cases (digitRows b r w) r)
-    (bit_mul_cases (isNzBit_cases _) (isLeBit_cases _ _)) hGood
+    (mul_bit (isNzBit_cases _) (isLeBit_cases _ _)) hGood
   have hBits2 := bit_mul_eq_one (isNzBit_cases _) (isLeBit_cases _ _) hBits.andE₂
   have hDetNz : Γ ⊢[PRAAx] nonzero (determinant M r) := nonzero_of_isNzBit_one hBits2.andE₁
   have hNatLe : Γ ⊢[PRAAx] le (natVal p (determinant M r)) v := le_of_isLeBit_one hBits2.andE₂
@@ -893,11 +746,11 @@ theorem exists_rowMinor_val_le (p A B b r v : PTm n)
       · have hr0 : (r ≐ zero) :: (b ≐ zero) :: Γ ⊢[PRAAx] r ≐ zero := Prf.hyp0
         have hD0 := rationalEq_trans (rationalEq_of_eq (determinant_congr (.eqRefl _) hr0))
           (determinant_zero_eq_one M)
-        have hV0 := (congr_value p (determinant M r) scalarOne hp.wk.wk (value_one p hp.wk.wk).andE₁ hD0).andE₂
+        have hV0 := (congr_value p (determinant M r) scalarOne hp.wk.wk nonzero_one hD0).andE₂
         exact zle_congr (ZT.eq_symm (ZT.eq_trans hV0 (value_one p hp.wk.wk).andE₂))
           (ZT.eq_refl _) (ZT.ofNat_le (zero_le v))
       · have hpw0 : (r ≐ succ (pred r)) :: (b ≐ zero) :: Γ ⊢[PRAAx] pw b r ≐ zero :=
-          (pw_congr hb0.wk Prf.hyp0).eqTrans ((pw_succ zero (pred r)).eqTrans (mul_zero _))
+          (congrAp2 powF Prf.hyp0 hb0.wk).eqTrans ((pw_succ zero (pred r)).eqTrans (mul_zero _))
         exact .botE _ (lt_zero_absurd _ (lt_congr (.eqRefl _) hpw0 hwLt.wk.wk))
     · have hb1 : (b ≐ succ (pred b)) :: Γ ⊢[PRAAx] le one b :=
         le_congr (.eqRefl one) Prf.hyp0.eqSymm (Common.one_le_succ (pred b))
@@ -950,30 +803,59 @@ theorem singleRowDiagMat_off_diag (s idx r i j : PTm n)
 theorem integralRect_singleRowDiagMat (p s idx r : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hs : Γ ⊢[PRAAx] integral p s) :
     Γ ⊢[PRAAx] integralRect p (singleRowDiagMat s idx r) r r := by
-  refine integralRect_intro p (singleRowDiagMat s idx r) r r ?_
-  let p₂ := Syn.shift (Syn.shift p)
-  let s₂ := Syn.shift (Syn.shift s)
-  let idx₂ := Syn.shift (Syn.shift idx)
-  let r₂ := Syn.shift (Syn.shift r)
-  let Δ := lt (var 0) r₂ :: lt (var 1) r₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hp₂ : Δ ⊢[PRAAx] prime p₂ := by
-    simpa only [Δ, p₂, Fm.shift, List.map_map, Function.comp_apply, subst_prime, Syn.shift] using
-      hp.shift.shift.wk.wk
-  have hs₂ : Δ ⊢[PRAAx] integral p₂ s₂ := by
-    simpa only [Δ, p₂, s₂, Fm.shift, List.map_map, Function.comp_apply, subst_integral,
-      Syn.shift] using hs.shift.shift.wk.wk
-  have hCell : Δ ⊢[PRAAx] _ := singleRowDiagMat_at s₂ idx₂ r₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0
-  have hint : Δ ⊢[PRAAx] integral p₂ (cell (singleRowDiagMat s₂ idx₂ r₂) (var 1) (var 0)) := by
-    refine .orE (eq_or_ne (var 1) (var 0)) ?_ ?_
-    · have h1 := hCell.wk.eqTrans (condVal_one (isEq_of_eq Prf.hyp0))
-      refine .orE (eq_or_ne (var 1) idx₂) ?_ ?_
-      · have h2 := h1.wk.eqTrans (condVal_one (isEq_of_eq Prf.hyp0))
-        exact integral_congr (.eqRefl p₂) h2.eqSymm hs₂.wk.wk
-      · have h2 := h1.wk.eqTrans (condVal_zero (isEq_of_ne Prf.hyp0))
-        exact integral_congr (.eqRefl p₂) h2.eqSymm (integral_one p₂ hp₂.wk.wk)
-    · have h1 := hCell.wk.eqTrans (condVal_zero (isEq_of_ne Prf.hyp0))
-      exact integral_congr (.eqRefl p₂) h1.eqSymm (integral_zero p₂ hp₂.wk)
-  simpa only [Δ, p₂, s₂, idx₂, r₂, Syn.shift, subst_singleRowDiagMat] using hint
+  unfold integralRect integralRectRow
+  ipra_enter [hi, hj] with [hp, hs] using
+    [subst_prime, subst_integral, subst_cell, subst_singleRowDiagMat]
+  ipra_scope [i, j] _ _ shifting [idx]
+  refine integral_congr (.eqRefl _) (singleRowDiagMat_at _ _ _ _ _ hi hj).eqSymm ?_
+  ipra_rcases eq_or_ne i j as diag | off with [hp, hs]
+  · refine integral_congr (.eqRefl _) (condVal_one (isEq_of_eq diag)).eqSymm ?_
+    ipra_rcases eq_or_ne i idx' as hit | miss with [hp, hs]
+    · exact integral_congr (.eqRefl _) (condVal_one (isEq_of_eq hit)).eqSymm hs
+    · exact integral_congr (.eqRefl _) (condVal_zero (isEq_of_ne miss)).eqSymm (integral_one _ hp)
+  · exact integral_congr (.eqRefl _) (condVal_zero (isEq_of_ne off)).eqSymm (integral_zero _ hp)
+
+private theorem diagValSum_step_one {p D i : PTm n} (hp : Γ ⊢[PRAAx] prime p)
+    (h : Γ ⊢[PRAAx] cell D i i ≐ scalarOne) :
+    Γ ⊢[PRAAx] ZT.eq (diagValSum p D (succ i)) (diagValSum p D i) := by
+  have hv := congr_value p _ _ hp nonzero_one (rationalEq_of_eq h)
+  refine ZT.derive ?_
+  rw [toZ_diagValSum_succ, ZT.toZ_eq hv.andE₂, ZT.toZ_eq (value_one p hp).andE₂]
+  simp only [ZT.toZ_ofNat, Q.mk_zero, map_zero, _root_.add_zero]
+
+-- A prefix contributes zero until it reaches idx, then the valuation of s.
+private theorem diagValSum_singleRow {p s idx r N : PTm n}
+    (hp : Γ ⊢[PRAAx] prime p) (hs : Γ ⊢[PRAAx] nonzero s) (hN : Γ ⊢[PRAAx] le N r) :
+    Γ ⊢[PRAAx]
+      (le N idx ⟶ ZT.eq (diagValSum p (singleRowDiagMat s idx r) N) (ZT.ofNat zero)) ⋏
+      (lt idx N ⟶ ZT.eq (diagValSum p (singleRowDiagMat s idx r) N) (value p s)) := by
+  ipra_induct_upto N (by trivial) using
+    [subst_le, subst_lt, ZT.subst_eq, subst_diagValSum, ZT.subst_ofNat, subst_value]
+  · refine .andI (.impI (ZT.derive ?_)) (.impI (lt_zero_absurd _ Prf.hyp0))
+    rw [toZ_diagValSum_zero, ZT.toZ_ofNat]
+    simp only [Q.mk_zero, map_zero]
+  ipra_step [ih, hi] with [hp, hs, hN] using [subst_prime, subst_nonzero, subst_le, subst_lt,
+    ZT.subst_eq, subst_diagValSum, subst_singleRowDiagMat, ZT.subst_ofNat, subst_value]
+  ipra_scope i _ _ shifting [p, s, idx, r]
+  have hr := lt_of_lt_of_le hi hN
+  refine .andI ?_ ?_
+  · ipra_enter [before] with [hp, hr, ih]
+    have hlt : _ ⊢[PRAAx] lt i idx' := before
+    have cellEq := singleRowDiagMat_diag_other s' idx' r' i hr (Common.ne_of_lt hlt)
+    exact ZT.eq_trans (diagValSum_step_one hp cellEq) (ih.andE₁.impE (le_of_lt hlt))
+  · ipra_enter [after] with [hp, hs, hr, ih]
+    ipra_rcases Order.lt_succ_cases after as later | hit with [hp, hs, hr, ih]
+    · have cellEq := singleRowDiagMat_diag_other s' idx' r' i hr (Order.ne_symm (Common.ne_of_lt later))
+      exact ZT.eq_trans (diagValSum_step_one hp cellEq) (ih.andE₂.impE later)
+    · have cellEq := (singleRowDiagMat_at s' idx' r' i i hr hr).eqTrans
+        ((condVal_one (isEq_self i)).eqTrans (condVal_one (isEq_of_eq hit.eqSymm)))
+      have hv := congr_value p' _ _ hp hs (rationalEq_of_eq cellEq)
+      have prev := ih.andE₁.impE (Order.le_of_eq hit.eqSymm)
+      refine ZT.derive ?_
+      rw [toZ_diagValSum_succ, ZT.toZ_eq prev]
+      simp only [InductTactics.ztShift, subst_value, ZT.subst_ofNat, ConciseIPRA.PTm.subst_zero,
+        ZT.toZ_ofNat, Q.mk_zero, map_zero]
+      exact (_root_.zero_add _).trans (ZT.toZ_eq hv.andE₂)
 
 theorem determinant_singleRowDiagMat (p s idx r : PTm n) (hp : Γ ⊢[PRAAx] prime p)
     (hidx : Γ ⊢[PRAAx] lt idx r) (hs : Γ ⊢[PRAAx] nonzero s) :
@@ -981,176 +863,63 @@ theorem determinant_singleRowDiagMat (p s idx r : PTm n) (hp : Γ ⊢[PRAAx] pri
       ZT.eq (value p (determinant (singleRowDiagMat s idx r) r)) (value p s) := by
   let D := singleRowDiagMat s idx r
   have hdiag : Γ ⊢[PRAAx] isDiagMat D r := by
-    refine isDiagMat_intro D r ?_
-    let s₂ := Syn.shift (Syn.shift s)
-    let idx₂ := Syn.shift (Syn.shift idx)
-    let r₂ := Syn.shift (Syn.shift r)
-    let Δoff := neg (var 1 ≐ var 0) :: lt (var 0) r₂ :: lt (var 1) r₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-    have hEq : Δoff ⊢[PRAAx] _ := singleRowDiagMat_off_diag s₂ idx₂ r₂ (var 1) (var 0)
-      (Prf.hyp1 : (lt (var 0) r₂ :: lt (var 1) r₂ :: Γ.map (Fm.shift ∘ Fm.shift)) ⊢[PRAAx] _).wk
-      (Prf.hyp0 : (lt (var 0) r₂ :: lt (var 1) r₂ :: Γ.map (Fm.shift ∘ Fm.shift)) ⊢[PRAAx] _).wk Prf.hyp0
-    simpa only [Δoff, D, s₂, idx₂, r₂, Syn.shift, subst_singleRowDiagMat] using rationalEq_of_eq hEq
-  have hnzDiag : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift r) ⟶ nonzero (cell (Syn.shift D) (var 0) (var 0))) := by
-    refine .allI (.impI ?_)
-    let p₁ := Syn.shift p
-    let s₁ := Syn.shift s
-    let idx₁ := Syn.shift idx
-    let r₁ := Syn.shift r
-    let Δ := lt (var 0) r₁ :: Γ.map Fm.shift
-    have hp₁ : Δ ⊢[PRAAx] prime p₁ := by
-      simpa only [Δ, p₁, Fm.shift, subst_prime, Syn.shift] using hp.shift.wk
-    have hs₁ : Δ ⊢[PRAAx] nonzero s₁ := by
-      simpa only [Δ, s₁, Fm.shift, subst_nonzero, Syn.shift] using hs.shift.wk
-    have hRes : Δ ⊢[PRAAx] nonzero (cell (singleRowDiagMat s₁ idx₁ r₁) (var 0) (var 0)) := by
-      refine .orE (eq_or_ne (var 0) idx₁) ?_ ?_
-      · let Δe := (var 0 ≐ idx₁) :: Δ
-        have hEq : Δe ⊢[PRAAx] _ :=
-          (singleRowDiagMat_at s₁ idx₁ r₁ (var 0) (var 0) (Prf.hyp0 : Δ ⊢[PRAAx] _).wk
-            (Prf.hyp0 : Δ ⊢[PRAAx] _).wk).eqTrans
-            ((condVal_one (isEq_self (var 0))).eqTrans
-              (condVal_one (tVal := s₁) (fVal := scalarOne) (isEq_of_eq Prf.hyp0)))
-        exact nonzero_congr hEq.eqSymm hs₁.wk
-      · have hEq : (neg (var 0 ≐ idx₁) :: Δ) ⊢[PRAAx] _ :=
-          singleRowDiagMat_diag_other s₁ idx₁ r₁ (var 0) (Prf.hyp0 : Δ ⊢[PRAAx] _).wk Prf.hyp0
-        exact nonzero_congr hEq.eqSymm (value_one p₁ hp₁.wk).andE₁
-    simpa only [Δ, D, s₁, idx₁, r₁, Syn.shift, subst_singleRowDiagMat] using hRes
-  have hDetVal := determinant_diag_val p D r hp hdiag hnzDiag
-  let p₁ := Syn.shift p
-  let D₁ := Syn.shift D
-  let idx₁ := Syn.shift idx
-  let r₁ := Syn.shift r
-  let s₁ := Syn.shift s
-  let invFm : Fm PTm (n + 1) := le (var 0) r₁ ⟶
-    ((le (var 0) idx₁ ⟶ ZT.eq (diagValSum p₁ D₁ (var 0)) (ZT.ofNat zero)) ⋏
-     (lt idx₁ (var 0) ⟶ ZT.eq (diagValSum p₁ D₁ (var 0)) (value p₁ s₁)))
-  have hall : Γ ⊢[PRAAx] .all invFm := by
-    ipra_qfind (by trivial) [invFm, p₁, D₁, idx₁, r₁, s₁, Fm.subst_imp, Fm.subst_and, subst_le,
-      subst_lt, ZT.subst_eq, subst_diagValSum, ZT.subst_ofNat, subst_value, subst_up_shift,
-      PTm.subst_zero]
-    · refine .impI (.andI (.impI ?_) (.impI (.botE _ (lt_zero_absurd _ Prf.hyp0))))
-      let Δ0 := le zero idx :: le zero r :: Γ
-      change Δ0 ⊢[PRAAx] ZT.eq (diagValSum p D zero) (ZT.ofNat zero)
-      refine ZT.derive ?_
-      rw [toZ_diagValSum_zero, ZT.toZ_ofNat]
-      simp only [Q.mk_zero, map_zero]
-    · refine .impI ?_
-      let Δ := le (succ (var 0)) r₁ :: invFm :: Γ.map Fm.shift
-      have hp₁ : Δ ⊢[PRAAx] prime p₁ := by
-        simpa only [Δ, p₁, Fm.shift, subst_prime, Syn.shift] using hp.shift.wk.wk
-      have hs₁ : Δ ⊢[PRAAx] nonzero s₁ := by
-        simpa only [Δ, s₁, Fm.shift, subst_nonzero, Syn.shift] using hs.shift.wk.wk
-      have hltR : Δ ⊢[PRAAx] lt (var 0) r₁ := Prf.hyp0
-      have hih : Δ ⊢[PRAAx]
-          (le (var 0) idx₁ ⟶ ZT.eq (diagValSum p₁ D₁ (var 0)) (ZT.ofNat zero)) ⋏
-          (lt idx₁ (var 0) ⟶ ZT.eq (diagValSum p₁ D₁ (var 0)) (value p₁ s₁)) :=
-        Prf.impE Prf.hyp1 (le_of_lt hltR)
-      have hih0 := Prf.andE₁ hih
-      have hih1 := Prf.andE₂ hih
-      refine .andI (.impI ?_) (.impI ?_)
-      · let Δa := le (succ (var 0)) idx₁ :: Δ
-        have hltIdx : Δa ⊢[PRAAx] lt (var 0) idx₁ := Prf.hyp0
-        have hne : Δa ⊢[PRAAx] neg (var 0 ≐ idx₁) :=
-          .impI (lt_irrefl _ _ (lt_congr Prf.hyp0 (.eqRefl _) hltIdx.wk))
-        have hcell := singleRowDiagMat_diag_other s₁ idx₁ r₁ (var 0) hltR.wk hne
-        have hcell' : Δa ⊢[PRAAx] cell D₁ (var 0) (var 0) ≐ scalarOne := by
-          simpa only [Δa, D₁, D, s₁, idx₁, r₁, Syn.shift, subst_singleRowDiagMat] using hcell
-        have hv1 := congr_value p₁ (cell D₁ (var 0) (var 0)) scalarOne hp₁.wk
-          (value_one p₁ hp₁.wk).andE₁ (rationalEq_of_eq hcell')
-        have hPrev := Prf.impE hih0.wk (le_of_lt hltIdx)
-        refine ZT.derive ?_
-        rw [toZ_diagValSum_succ, ZT.toZ_eq hPrev, ZT.toZ_eq hv1.andE₂,
-          ZT.toZ_eq (value_one p₁ hp₁.wk).andE₂]
-        simp only [ZT.toZ_ofNat, Q.mk_zero, map_zero, _root_.add_zero]
-      · let Δb := lt idx₁ (succ (var 0)) :: Δ
-        have hleIdx : Δb ⊢[PRAAx] le idx₁ (var 0) := Order.le_of_lt_succ Prf.hyp0
-        refine .orE (lt_or_eq_of_le hleIdx) ?_ ?_
-        · let Δb1 := lt idx₁ (var 0) :: Δb
-          have hne : Δb1 ⊢[PRAAx] neg (var 0 ≐ idx₁) :=
-            .impI (lt_irrefl _ _ (lt_congr (.eqRefl _) Prf.hyp0 Prf.hyp1))
-          have hcell := singleRowDiagMat_diag_other s₁ idx₁ r₁ (var 0) hltR.wk.wk hne
-          have hcell' : Δb1 ⊢[PRAAx] cell D₁ (var 0) (var 0) ≐ scalarOne := by
-            simpa only [Δb1, Δb, D₁, D, s₁, idx₁, r₁, Syn.shift, subst_singleRowDiagMat] using hcell
-          have hv1 := congr_value p₁ (cell D₁ (var 0) (var 0)) scalarOne hp₁.wk.wk
-            (value_one p₁ hp₁.wk.wk).andE₁ (rationalEq_of_eq hcell')
-          have hPrev : Δb1 ⊢[PRAAx] _ := Prf.impE (hih1.wk.wk : Δb1 ⊢[PRAAx] _) Prf.hyp0
-          refine ZT.derive ?_
-          rw [toZ_diagValSum_succ, ZT.toZ_eq hPrev, ZT.toZ_eq hv1.andE₂,
-            ZT.toZ_eq (value_one p₁ hp₁.wk.wk).andE₂]
-          simp only [ZT.toZ_ofNat, Q.mk_zero, map_zero, _root_.add_zero]; rfl
-        · let Δb2 := (idx₁ ≐ var 0) :: Δb
-          have heq : Δb2 ⊢[PRAAx] var 0 ≐ idx₁ := Prf.hyp0.eqSymm
-          have hcell := (singleRowDiagMat_at s₁ idx₁ r₁ (var 0) (var 0) hltR.wk.wk hltR.wk.wk).eqTrans
-            ((condVal_one (isEq_self (var 0))).eqTrans (condVal_one (tVal := s₁) (fVal := scalarOne) (isEq_of_eq heq)))
-          have hcell' : Δb2 ⊢[PRAAx] cell D₁ (var 0) (var 0) ≐ s₁ := by
-            simpa only [Δb2, Δb, D₁, D, s₁, idx₁, r₁, Syn.shift, subst_singleRowDiagMat] using hcell
-          have hvs := congr_value p₁ (cell D₁ (var 0) (var 0)) s₁ hp₁.wk.wk hs₁.wk.wk
-            (rationalEq_of_eq hcell')
-          have hPrev := Prf.impE hih0.wk.wk (Order.le_of_eq heq)
-          refine ZT.derive ?_
-          rw [toZ_diagValSum_succ, ZT.toZ_eq hPrev, ZT.toZ_eq hvs.andE₂]
-          simp only [ZT.toZ_ofNat, Q.mk_zero, map_zero, _root_.zero_add]; rfl
-  have hInst := hall.allE r
-  have hImp : Γ ⊢[PRAAx] le r r ⟶
-      (le r idx ⟶ ZT.eq (diagValSum p D r) (ZT.ofNat zero)) ⋏
-      (lt idx r ⟶ ZT.eq (diagValSum p D r) (value p s)) := by
-    simpa only [invFm, p₁, D₁, idx₁, r₁, s₁, Fm.subst_imp, Fm.subst_and, subst_le, subst_lt,
-      ZT.subst_eq, subst_diagValSum, ZT.subst_ofNat, subst_value, Syn.subst_var,
-      Syn.inst_zero, Syn.subst_inst_shift, PTm.subst_zero] using hInst
-  have hSumEq := Prf.impE (Prf.andE₂ (Prf.impE hImp (le_refl r))) hidx
-  exact .andI hDetVal.andE₁ (ZT.eq_trans hDetVal.andE₂ hSumEq)
+    unfold isDiagMat
+    ipra_enter [hi, hj, hne] using [D, subst_singleRowDiagMat, Fin.succ_zero_eq_one]
+    exact rationalEq_of_eq (singleRowDiagMat_off_diag _ _ _ _ _ hi hj hne)
+  have hnzDiag : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift r) ⟶
+      nonzero (cell (Syn.shift D) (var 0) (var 0))) := by
+    ipra_enter [hi] with [hs] using [D, subst_singleRowDiagMat, subst_nonzero, subst_cell]
+    ipra_scope i _ _ shifting [s, idx, r]
+    have diag := (singleRowDiagMat_at s' idx' r' i i hi hi).eqTrans (condVal_one (isEq_self i))
+    ipra_rcases eq_or_ne i idx' as hit | miss with [diag, hs]
+    · exact nonzero_congr (diag.eqTrans (condVal_one (isEq_of_eq hit))).eqSymm hs
+    · exact nonzero_congr (diag.eqTrans (condVal_zero (isEq_of_ne miss))).eqSymm nonzero_one
+  have hdet := determinant_diag_val p D r hp hdiag hnzDiag
+  have hsum := diagValSum_singleRow (idx := idx) hp hs (le_refl r)
+  exact .andI hdet.andE₁ (ZT.eq_trans hdet.andE₂ (hsum.andE₂.impE hidx))
 
 theorem matMul_singleRowDiagMat_left_at (s idx r B i j : PTm n)
     (hi : Γ ⊢[PRAAx] lt i r) (hj : Γ ⊢[PRAAx] lt j r) :
     Γ ⊢[PRAAx] rationalEq (cell (matMul (singleRowDiagMat s idx r) B r r r) i j)
       (condVal (isEq i idx) (multiply s (cell B i j)) (cell B i j)) := by
-  let D := singleRowDiagMat s idx r
-  let v := embed (condVal (isEq i idx) (multiply s (cell B i j)) (cell B i j))
-  have hLHS : Γ ⊢[PRAAx] embed (cell (matMul D B r r r) i j) ≐
-      scalarDot (matrix D r r) (matrix B r r) r i j :=
-    matMul_cell_embedding D B r r r i j hi hj
-  have hDot : Γ ⊢[PRAAx] scalarDot (matrix D r r) (matrix B r r) r i j ≐ v := by
-    unfold scalarDot
-    refine qsum_single_term scalarBody r i (scalarData (matrix D r r) (matrix B r r) i j) v
-      hi (embed_canonical _) ?_ ?_
-    · have hb := scalar_body_at (Γ := Γ) (matrix D r r) (matrix B r r) i j i
-      have hDi := (matrix_lookup D r r i i hi hi).eqTrans
-        (embed_congr ((singleRowDiagMat_at s idx r i i hi hi).eqTrans (condVal_one (isEq_self i))))
-      have hBij := matrix_lookup B r r i j hi hj
-      have hMul := (qmul_congr hDi hBij).eqTrans (embed_multiply _ (cell B i j)).eqSymm
-      have hCond : Γ ⊢[PRAAx]
-          embed (multiply (condVal (isEq i idx) s scalarOne) (cell B i j)) ≐ v := by
-        refine .orE (eq_or_ne i idx) ?_ ?_
-        · have hL := embed_congr (multiply_congr (condVal_one (Γ := (i ≐ idx) :: Γ) (tVal := s) (fVal := scalarOne) (isEq_of_eq Prf.hyp0)) (.eqRefl (cell B i j)))
-          have hR := embed_congr (condVal_one (Γ := (i ≐ idx) :: Γ) (isEq_of_eq Prf.hyp0) (tVal := multiply s (cell B i j)) (fVal := cell B i j))
-          exact hL.eqTrans hR.eqSymm
-        · have hL := embed_congr (multiply_congr (condVal_zero (Γ := neg (i ≐ idx) :: Γ) (tVal := s) (fVal := scalarOne) (isEq_of_ne Prf.hyp0)) (.eqRefl (cell B i j)))
-          have h1 : (neg (i ≐ idx) :: Γ) ⊢[PRAAx] _ := RationalGaussianEmbedding.embed_equal _ _
-            (rationalEq_trans (rationalEq_of_eq ((multiply_commutative scalarOne (cell B i j)).eqTrans
-              (multiply_one_right (cell B i j)))) (rationalEq_recode (cell B i j)))
-          have hR := embed_congr (condVal_zero (Γ := neg (i ≐ idx) :: Γ) (isEq_of_ne Prf.hyp0) (tVal := multiply s (cell B i j)) (fVal := cell B i j))
-          exact hL.eqTrans (h1.eqTrans hR.eqSymm)
-      exact hb.eqTrans (hMul.eqTrans hCond)
-    · refine .allI (.impI (.impI ?_))
-      let Δ := neg (var 0 ≐ Syn.shift i) :: lt (var 0) (Syn.shift r) :: Γ.map Fm.shift
-      let s₁ := Syn.shift s
-      let idx₁ := Syn.shift idx
-      let r₁ := Syn.shift r
-      let D₁ := singleRowDiagMat s₁ idx₁ r₁
-      let B₁ := Syn.shift B
-      let i₁ := Syn.shift i
-      let j₁ := Syn.shift j
-      have hi₁ : Δ ⊢[PRAAx] lt i₁ r₁ := by
-        simpa only [Δ, i₁, r₁, Fm.shift, subst_lt, Syn.shift] using hi.shift.wk.wk
-      have hk : Δ ⊢[PRAAx] lt (var 0) r₁ := Prf.hyp1
-      have hne : Δ ⊢[PRAAx] neg (i₁ ≐ var 0) :=
-        .impI (.impE (Prf.hyp0 : Δ ⊢[PRAAx] _).wk Prf.hyp0.eqSymm)
-      have hDik := (matrix_lookup D₁ r₁ r₁ i₁ (var 0) hi₁ hk).eqTrans
-        ((embed_congr (singleRowDiagMat_off_diag s₁ idx₁ r₁ i₁ (var 0) hi₁ hk hne)).eqTrans embed_zero)
-      have hb := scalar_body_at (Γ := Δ) (matrix D₁ r₁ r₁) (matrix B₁ r₁ r₁) i₁ j₁ (var 0)
-      have hZero := hb.eqTrans ((qmul_congr hDik (.eqRefl _)).eqTrans (qmul_zero_left _))
-      simpa only [Δ, D, D₁, s₁, idx₁, r₁, B₁, i₁, j₁, Syn.shift, subst_scalarData, subst_matrix,
-        subst_singleRowDiagMat] using hZero
-  exact (embed_eq_iff _ _).iffMp (hLHS.eqTrans hDot)
+  have hCell : Γ ⊢[PRAAx] cell (matMul (singleRowDiagMat s idx r) B r r r) i j ≐
+      multiply (condVal (isEq i idx) s scalarOne) (cell B i j) := by
+    refine (matMul_cell_single hi hj hi ?_).eqTrans (multiply_congr
+      ((singleRowDiagMat_at s idx r i i hi hi).eqTrans (condVal_one (isEq_self i))) (.eqRefl _))
+    ipra_enter [hk, hne] with [hi] using [subst_singleRowDiagMat]
+    exact (multiply_congr (singleRowDiagMat_off_diag _ _ _ _ _ hi hk (Order.ne_symm hne))
+      (.eqRefl _)).eqTrans (multiply_zero_left _)
+  refine rationalEq_trans (rationalEq_of_eq hCell) ?_
+  ipra_rcases eq_or_ne i idx as hit | miss
+  · have flag := isEq_of_eq hit
+    exact rationalEq_of_eq ((multiply_congr (condVal_one flag) (.eqRefl _)).eqTrans
+      (condVal_one flag).eqSymm)
+  · have flag := isEq_of_ne miss
+    exact rationalEq_congr (multiply_congr (condVal_zero flag).eqSymm (.eqRefl _))
+      (condVal_zero flag).eqSymm (rationalEq_multiply_one_left _)
+
+-- Scaling the same row twice cancels when the two multipliers are inverses.
+private theorem singleRowDiag_cancel (M idx r : PTm n) {s t : PTm n}
+    (cancel : Γ ⊢[PRAAx] multiply s t ≐ scalarOne) :
+    Γ ⊢[PRAAx] matEq M (matMul (singleRowDiagMat s idx r)
+      (matMul (singleRowDiagMat t idx r) M r r r) r r r) r r := by
+  apply matEq_symm
+  unfold matEq matEqRow
+  ipra_enter [hi, hj] with [cancel] using [subst_matMul, subst_singleRowDiagMat,
+    subst_cell, subst_rationalEq, subst_multiply, subst_scalarOne]
+  ipra_scope [i, j] _ _ shifting [M, idx, r, s, t]
+  refine rationalEq_trans (matMul_singleRowDiagMat_left_at _ _ _ _ _ _ hi hj) ?_
+  have inner := matMul_singleRowDiagMat_left_at t' idx' r' M' i j hi hj
+  ipra_rcases eq_or_ne i idx' as hit | miss with [inner, cancel]
+  · have flag := isEq_of_eq hit
+    refine rationalEq_trans (rationalEq_of_eq (condVal_one flag)) ?_
+    refine rationalEq_trans (rationalEq_multiply_congr (rationalEq_refl _)
+      (rationalEq_trans inner (rationalEq_of_eq (condVal_one flag)))) ?_
+    exact rationalEq_trans (rationalEq_of_eq ((multiply_associative s' t' _).eqSymm.eqTrans
+      (multiply_congr cancel (.eqRefl _)))) (rationalEq_multiply_one_left _)
+  · have flag := isEq_of_ne miss
+    exact rationalEq_trans (rationalEq_of_eq (condVal_zero flag))
+      (rationalEq_trans inner (rationalEq_of_eq (condVal_zero flag)))
 
 /-- If every entry of row `idx < r` of a `p`-integral `r × r` matrix `M` has `p`-adic valuation
 at least `e`, then `det M` has `p`-adic valuation at least `e`. -/
@@ -1164,121 +933,24 @@ theorem atLeast_det_of_row_atLeast (p M idx r e : PTm n) (hp : Γ ⊢[PRAAx] pri
   let Dpos := singleRowDiagMat (pPow p e) idx r
   let M' := matMul Dinv M r r r
   have hM'Int : Γ ⊢[PRAAx] integralRect p M' r r := by
-    refine integralRect_intro p M' r r ?_
-    let p₂ := Syn.shift (Syn.shift p)
-    let M₂ := Syn.shift (Syn.shift M)
-    let idx₂ := Syn.shift (Syn.shift idx)
-    let r₂ := Syn.shift (Syn.shift r)
-    let e₂ := Syn.shift (Syn.shift e)
-    let Δ := lt (var 0) r₂ :: lt (var 1) r₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-    have hp₂ : Δ ⊢[PRAAx] prime p₂ := by
-      simpa only [Δ, p₂, Fm.shift, List.map_map, Function.comp_apply, subst_prime, Syn.shift] using
-        hp.shift.shift.wk.wk
-    have hM₂ : Δ ⊢[PRAAx] integralRect p₂ M₂ r₂ r₂ := by
-      simpa only [Δ, p₂, M₂, r₂, Fm.shift, List.map_map, Function.comp_apply,
-        subst_integralRect, Syn.shift] using hM.shift.shift.wk.wk
-    have hCellWF : Δ ⊢[PRAAx] RationalNormalForm.wellFormed (cell (matMul (singleRowDiagMat (pInvPow p₂ e₂) idx₂ r₂) M₂ r₂ r₂ r₂) (var 1) (var 0)) :=
-      wellFormed_congr (matMul_cell _ M₂ r₂ r₂ r₂ (var 1) (var 0) (Prf.hyp1 : Δ ⊢[PRAAx] _) (Prf.hyp0 : Δ ⊢[PRAAx] _))
-        (RationalFiniteSum.sum_well_formed _ _ _)
-    have hCellEq : Δ ⊢[PRAAx] _ :=
-      matMul_singleRowDiagMat_left_at (pInvPow p₂ e₂) idx₂ r₂ M₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0
-    have hint : Δ ⊢[PRAAx] integral p₂ (cell (matMul (singleRowDiagMat (pInvPow p₂ e₂) idx₂ r₂) M₂ r₂ r₂ r₂) (var 1) (var 0)) := by
-      refine .orE (eq_or_ne (var 1) idx₂) ?_ ?_
-      · have hcond := rationalEq_of_eq (condVal_one (Γ := (var 1 ≐ idx₂) :: Δ) (isEq_of_eq Prf.hyp0)
-          (tVal := multiply (pInvPow p₂ e₂) (cell M₂ (var 1) (var 0))) (fVal := cell M₂ (var 1) (var 0)))
-        have hRowAt : ((var 1 ≐ idx₂) :: Δ) ⊢[PRAAx]
-            atLeast p₂ (ZT.ofNat e₂) (cell M₂ idx₂ (var 0)) := by
-          have hAll' : ((var 1 ≐ idx₂) :: Δ) ⊢[PRAAx]
-              lt (var 0) r₂ ⟶ atLeast p₂ (ZT.ofNat e₂) (cell M₂ idx₂ (var 0)) := by
-            simpa only [Δ, p₂, M₂, idx₂, r₂, e₂, Fm.subst_imp, subst_lt, subst_atLeast, subst_cell,
-              ZT.subst_ofNat, Syn.subst_shift, Syn.subst_var, Syn.subst_subst, Syn.shift,
-              Fin.cons_zero, Fin.cons_succ] using (all_shift2_var0 hrow).wk.wk.wk
-          exact Prf.impE hAll' (Prf.hyp0 : Δ ⊢[PRAAx] _).wk
-        have hRowAt' : ((var 1 ≐ idx₂) :: Δ) ⊢[PRAAx]
-            atLeast p₂ (ZT.ofNat e₂) (cell M₂ (var 1) (var 0)) :=
-          floor_of_equal p₂ _ _ (ZT.ofNat e₂) hp₂.wk
-            (rationalEq_of_eq (cell_congr (.eqRefl M₂) Prf.hyp0 (.eqRefl (var 0)))) hRowAt
-        have hMulInt := integral_mul_pInvPow_of_atLeast p₂ e₂ (cell M₂ (var 1) (var 0)) hp₂.wk hRowAt'
-        exact integral_of_equal p₂ _ _ hp₂.wk hCellWF.wk (rationalEq_trans hCellEq.wk hcond) hMulInt
-      · have hcond := rationalEq_of_eq (condVal_zero (Γ := neg (var 1 ≐ idx₂) :: Δ) (isEq_of_ne Prf.hyp0)
-          (tVal := multiply (pInvPow p₂ e₂) (cell M₂ (var 1) (var 0))) (fVal := cell M₂ (var 1) (var 0)))
-        have hCInt : (neg (var 1 ≐ idx₂) :: Δ) ⊢[PRAAx] _ :=
-          integralRect_at hM₂.wk (Prf.hyp1 : Δ ⊢[PRAAx] _).wk (Prf.hyp0 : Δ ⊢[PRAAx] _).wk
-        exact integral_of_equal p₂ _ _ hp₂.wk hCellWF.wk (rationalEq_trans hCellEq.wk hcond) hCInt
-    simpa only [Δ, M', Dinv, p₂, M₂, idx₂, r₂, e₂, Syn.shift, subst_matMul,
-      subst_singleRowDiagMat, subst_pInvPow] using hint
-  have hFac : Γ ⊢[PRAAx] matEq M (matMul Dpos M' r r r) r r := by
-    have hAssoc : Γ ⊢[PRAAx] matEq (matMul Dpos M' r r r)
-        (matMul (matMul Dpos Dinv r r r) M r r r) r r :=
-      matEq_symm (matMul_assoc Dpos Dinv M r r r r)
-    have hProdId : Γ ⊢[PRAAx] matEq (matMul Dpos Dinv r r r) (identityMat r) r r := by
-      refine matEq_intro _ _ _ _ ?_
-      let p₂ := Syn.shift (Syn.shift p)
-      let idx₂ := Syn.shift (Syn.shift idx)
-      let r₂ := Syn.shift (Syn.shift r)
-      let e₂ := Syn.shift (Syn.shift e)
-      let Δ := lt (var 0) r₂ :: lt (var 1) r₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-      have hp₂ : Δ ⊢[PRAAx] prime p₂ := by
-        simpa only [Δ, p₂, Fm.shift, List.map_map, Function.comp_apply, subst_prime, Syn.shift] using
-          hp.shift.shift.wk.wk
-      have h1 : Δ ⊢[PRAAx] _ :=
-        matMul_singleRowDiagMat_left_at (pPow p₂ e₂) idx₂ r₂ (singleRowDiagMat (pInvPow p₂ e₂) idx₂ r₂)
-          (var 1) (var 0) Prf.hyp1 Prf.hyp0
-      have hId : Δ ⊢[PRAAx] _ := identityMat_at r₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0
-      have hCellEq : Δ ⊢[PRAAx]
-          rationalEq (cell (matMul (singleRowDiagMat (pPow p₂ e₂) idx₂ r₂)
-            (singleRowDiagMat (pInvPow p₂ e₂) idx₂ r₂) r₂ r₂ r₂) (var 1) (var 0))
-            (cell (identityMat r₂) (var 1) (var 0)) := by
-        refine .orE (eq_or_ne (var 1) (var 0)) ?_ ?_
-        · let Δe := (var 1 ≐ var 0) :: Δ
-          have hRId : Δe ⊢[PRAAx] _ := rationalEq_of_eq (hId.wk.eqTrans (condVal_one (isEq_of_eq Prf.hyp0)))
-          refine .orE (eq_or_ne (var 1) idx₂) ?_ ?_
-          · let Δei := (var 1 ≐ idx₂) :: Δe
-            have hD1 : Δei ⊢[PRAAx] _ :=
-              singleRowDiagMat_at (pInvPow p₂ e₂) idx₂ r₂ (var 1) (var 0)
-                (Prf.hyp1 : Δ ⊢[PRAAx] _).wk.wk (Prf.hyp0 : Δ ⊢[PRAAx] _).wk.wk
-            have hD2 : Δei ⊢[PRAAx] _ :=
-              hD1.eqTrans ((condVal_one (isEq_of_eq (Prf.hyp0 : Δe ⊢[PRAAx] _).wk)).eqTrans
-                (condVal_one (isEq_of_eq Prf.hyp0)))
-            have hC1 : Δei ⊢[PRAAx] _ := rationalEq_of_eq (condVal_one (Γ := Δei)
-              (isEq_of_eq Prf.hyp0) (tVal := multiply (pPow p₂ e₂) (cell (singleRowDiagMat (pInvPow p₂ e₂) idx₂ r₂) (var 1) (var 0)))
-              (fVal := cell (singleRowDiagMat (pInvPow p₂ e₂) idx₂ r₂) (var 1) (var 0)))
-            have hMul1 := rationalEq_multiply_congr (rationalEq_refl (pPow p₂ e₂)) (rationalEq_of_eq hD2)
-            have hCancel : Δei ⊢[PRAAx] _ :=
-              rationalEq_of_eq (RationalLocalModuleLength.pPow_mul_pInvPow p₂ e₂ hp₂.wk.wk)
-            exact rationalEq_trans h1.wk.wk (rationalEq_trans hC1 (rationalEq_trans hMul1 (rationalEq_trans hCancel (rationalEq_symm hRId.wk))))
-          · let Δen := neg (var 1 ≐ idx₂) :: Δe
-            have hD1 : Δen ⊢[PRAAx] _ :=
-              singleRowDiagMat_at (pInvPow p₂ e₂) idx₂ r₂ (var 1) (var 0)
-                (Prf.hyp1 : Δ ⊢[PRAAx] _).wk.wk (Prf.hyp0 : Δ ⊢[PRAAx] _).wk.wk
-            have hD2 : Δen ⊢[PRAAx] _ :=
-              hD1.eqTrans ((condVal_one (isEq_of_eq (Prf.hyp0 : Δe ⊢[PRAAx] _).wk)).eqTrans
-                (condVal_zero (isEq_of_ne Prf.hyp0)))
-            have hC0 : Δen ⊢[PRAAx] _ := rationalEq_of_eq (condVal_zero (Γ := Δen)
-              (isEq_of_ne Prf.hyp0) (tVal := multiply (pPow p₂ e₂) (cell (singleRowDiagMat (pInvPow p₂ e₂) idx₂ r₂) (var 1) (var 0)))
-              (fVal := cell (singleRowDiagMat (pInvPow p₂ e₂) idx₂ r₂) (var 1) (var 0)))
-            exact rationalEq_trans h1.wk.wk (rationalEq_trans hC0 (rationalEq_trans (rationalEq_of_eq hD2) (rationalEq_symm hRId.wk)))
-        · let Δne := neg (var 1 ≐ var 0) :: Δ
-          have hRId : Δne ⊢[PRAAx] _ := rationalEq_of_eq (hId.wk.eqTrans (condVal_zero (isEq_of_ne Prf.hyp0)))
-          have hOff : Δne ⊢[PRAAx] _ :=
-            rationalEq_of_eq (singleRowDiagMat_off_diag (pInvPow p₂ e₂) idx₂ r₂ (var 1) (var 0)
-              (Prf.hyp1 : Δ ⊢[PRAAx] _).wk (Prf.hyp0 : Δ ⊢[PRAAx] _).wk Prf.hyp0)
-          refine .orE (eq_or_ne (var 1) idx₂) ?_ ?_
-          · let Δni := (var 1 ≐ idx₂) :: Δne
-            have hC1 : Δni ⊢[PRAAx] _ := rationalEq_of_eq (condVal_one (Γ := Δni)
-              (isEq_of_eq Prf.hyp0) (tVal := multiply (pPow p₂ e₂) (cell (singleRowDiagMat (pInvPow p₂ e₂) idx₂ r₂) (var 1) (var 0)))
-              (fVal := cell (singleRowDiagMat (pInvPow p₂ e₂) idx₂ r₂) (var 1) (var 0)))
-            have hMul0 : Δni ⊢[PRAAx] _ := rationalEq_trans (rationalEq_multiply_congr (rationalEq_refl (pPow p₂ e₂)) hOff.wk)
-              (rationalEq_of_eq (RationalDivision.multiply_zero_right (pPow p₂ e₂)))
-            exact rationalEq_trans h1.wk.wk (rationalEq_trans hC1 (rationalEq_trans hMul0 (rationalEq_symm hRId.wk)))
-          · let Δnn := neg (var 1 ≐ idx₂) :: Δne
-            have hC0 : Δnn ⊢[PRAAx] _ := rationalEq_of_eq (condVal_zero (Γ := Δnn)
-              (isEq_of_ne Prf.hyp0) (tVal := multiply (pPow p₂ e₂) (cell (singleRowDiagMat (pInvPow p₂ e₂) idx₂ r₂) (var 1) (var 0)))
-              (fVal := cell (singleRowDiagMat (pInvPow p₂ e₂) idx₂ r₂) (var 1) (var 0)))
-            exact rationalEq_trans h1.wk.wk (rationalEq_trans hC0 (rationalEq_trans hOff.wk (rationalEq_symm hRId.wk)))
-      simpa only [Δ, Dpos, Dinv, p₂, idx₂, r₂, e₂, Syn.shift, subst_matMul,
-        subst_singleRowDiagMat, subst_pPow, subst_pInvPow, subst_identityMat] using hCellEq
-    exact matEq_symm (matEq_trans hAssoc (matEq_trans (matMul_congr_left M r r r hProdId) (matMul_id_left M r r)))
+    unfold integralRect integralRectRow
+    ipra_enter [hi, hj] with [hp, hM, hrow] using [M', Dinv, subst_prime, subst_integralRect,
+      subst_integral, subst_matMul, subst_singleRowDiagMat, subst_pInvPow, subst_atLeast,
+      subst_cell, ZT.subst_ofNat]
+    ipra_scope [i, j] _ Δ shifting [p, idx, r, e, A := M]
+    refine integral_of_rationalEq hp (wellFormedRect_at (wellFormedRect_matMul _ _ _ _ _) hi hj)
+      (matMul_singleRowDiagMat_left_at _ _ _ _ _ _ hi hj) ?_
+    have floor : Δ ⊢[PRAAx] atLeast p' (ZT.ofNat e') (cell A idx' j) := by
+      ipra_elim hrow at j with [hj] using [j, Δ, p', e', idx', A, subst_atLeast, subst_cell, ZT.subst_ofNat,
+        Syn.shift, Syn.subst_subst]
+    ipra_rcases eq_or_ne i idx' as hit | miss with [hp, floor, hM, hi, hj]
+    · refine integral_congr (.eqRefl _) (condVal_one (isEq_of_eq hit)).eqSymm ?_
+      exact integral_mul_pInvPow_of_atLeast _ _ _ hp (floor_of_equal _ _ _ _ hp
+        (rationalEq_of_eq (cell_congr (.eqRefl A) hit (.eqRefl j))) floor)
+    · exact integral_congr (.eqRefl _) (condVal_zero (isEq_of_ne miss)).eqSymm
+        (integralRect_at hM hi hj)
+  have hFac : Γ ⊢[PRAAx] matEq M (matMul Dpos M' r r r) r r :=
+    singleRowDiag_cancel M idx r (RationalLocalModuleLength.pPow_mul_pInvPow p e hp)
   refine .impI ?_
   let Δnz := nonzero (determinant M r) :: Γ
   have hMNz : Δnz ⊢[PRAAx] nonzero (determinant M r) := Prf.hyp0
@@ -1355,8 +1027,7 @@ theorem sharpMinor_upper_bound (p A k r e w : PTm n) (hp : Γ ⊢[PRAAx] prime p
       le_antisymm (le_congr (.eqRefl _) hAdd0 (le_add_right _ _)) (zero_le _)
     have hD0 := rationalEq_trans (rationalEq_of_eq (determinant_congr (.eqRefl M) hr0))
       (determinant_zero_eq_one M)
-    have hv1 := (value_one p (hp.wk : Δ0 ⊢[PRAAx] prime p)).andE₁
-    have hV0 := congr_value p (determinant M r) scalarOne hp.wk hv1 hD0
+    have hV0 := congr_value p (determinant M r) scalarOne hp.wk nonzero_one hD0
     have hZeroEq : Δ0 ⊢[PRAAx] ZT.eq (ZT.ofNat (modLen p K r e)) (value p (determinant M r)) :=
       ZT.eq_trans (ZT.ofNat_congr hLen0)
         (ZT.eq_trans (ZT.eq_symm (value_one p hp.wk).andE₂) (ZT.eq_symm hV0.andE₂))
@@ -1442,23 +1113,11 @@ theorem sharpMinor_isLeast (p A k r e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
           (value (Syn.shift p) (determinant (rowSelectMat (Syn.shift (augMat p A k r e))
             (Syn.shift (k + r)) (Syn.shift r) (var 0)) (Syn.shift r)))) := by
   intro K M
-  refine .andI (sharpMinor_attains p A k r e hp hA) (.allI (.impI ?_))
-  let p₁ := Syn.shift p
-  let A₁ := Syn.shift A
-  let k₁ := Syn.shift k
-  let r₁ := Syn.shift r
-  let e₁ := Syn.shift e
-  let Δ := nonzero (determinant (rowSelectMat (Syn.shift (augMat p A k r e))
-    (Syn.shift (k + r)) (Syn.shift r) (var 0)) (Syn.shift r)) :: Γ.map Fm.shift
-  have hp₁ : Δ ⊢[PRAAx] prime p₁ := by
-    simpa only [Δ, p₁, Fm.shift, subst_prime, Syn.shift] using hp.shift.wk
-  have hA₁ : Δ ⊢[PRAAx] integralRect p₁ A₁ k₁ r₁ := by
-    simpa only [Δ, p₁, A₁, k₁, r₁, Fm.shift, subst_integralRect, Syn.shift] using hA.shift.wk
-  have hNz₁ : Δ ⊢[PRAAx] nonzero (determinant (rowSelectMat (augMat p₁ A₁ k₁ r₁ e₁) (k₁ + r₁) r₁ (var 0)) r₁) := by
-    simpa only [Δ, p₁, A₁, k₁, r₁, e₁, Syn.shift, subst_augMat, PTm.subst_add] using Prf.hyp0
-  have hBnd := (sharpMinor_upper_bound p₁ A₁ k₁ r₁ e₁ (var 0) hp₁ hA₁ hNz₁).andE₁
-  simpa only [Δ, K, p₁, A₁, k₁, r₁, e₁, Syn.shift, subst_augMat, subst_modLen,
-    subst_rightKerLattice, PTm.subst_add] using hBnd
+  refine .andI (sharpMinor_attains p A k r e hp hA) ?_
+  ipra_enter [hnz] with [hp, hA] using [K, subst_prime, subst_integralRect, subst_augMat,
+    subst_modLen, subst_rightKerLattice]
+  ipra_scope w _ _ shifting [p, A, k, r, e]
+  exact (sharpMinor_upper_bound p' A' k' r' e' w hp hA hnz).andE₁
 
 /-! ## Section 2: Relation-Matrix Extraction and Block Fitting Bounds (`BlockFittingBound.lean` in iPRA) -/
 
@@ -1656,6 +1315,26 @@ theorem spanCombMat_det_val_eq_of_lt (p A k r e : PTm n) (hp : Γ ⊢[PRAAx] pri
       (ZT.ofNat_congr hDetM_K)
   exact .andI hPE.andE₁ (.andI hPE.andE₂ (.andI hPE.andE₁.andE₂.andE₁ (.andI hDetM_K hValM_K)))
 
+-- A selected row in the lower block of (A; p^e I) is divisible by p^e entrywise.
+private theorem bottom_row_floor (A e : PTm n) {p k r w i : PTm n}
+    (hp : Γ ⊢[PRAAx] prime p) (hi : Γ ⊢[PRAAx] lt i r)
+    (hbot : Γ ⊢[PRAAx] le k (digit (k + r) w i)) :
+    Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift r) ⟶
+      atLeast (Syn.shift p) (ZT.ofNat (Syn.shift e))
+        (cell (Syn.shift (rowSelectMat (augMat p A k r e) (k + r) r w))
+          (Syn.shift i) (var 0))) := by
+  ipra_enter [hj] with [hp, hi, hbot] using [rowSelectMat, subst_rowSelectRect, subst_augMat,
+    subst_prime, subst_digit, subst_cell, subst_atLeast, ZT.subst_ofNat]
+  ipra_scope j _ _ shifting [p, A, k, r, e, i, w]
+  have base := le_trans (le_trans (Common.one_le_succ i') hi) (le_add_left r' k')
+  have digitLt := digit_lt_of_one_le (k' + r') w' i' base
+  have offset := Order.monus_lt_of_le_of_lt_add hbot digitLt
+  have row := rowSelectMat_at (augMat p' A' k' r' e') (k' + r') r' w' i' j hi hj
+  have bottom := vcatMat_bot A' (scaleMat (pPow p' e') (identityMat r') r' r') k' r' r' _ j
+    hbot digitLt hj
+  exact floor_of_equal _ _ _ _ hp (rationalEq_of_eq (row.eqTrans bottom))
+    (peDivRect_at hp (peDivRect_scale_pPow hp (integralRect_identityMat _ _ hp)) offset hj)
+
 /-- When `modLen p (rightKerLattice p A k r e) r e < e`, every selected row index in
 `sharpMinorWord p A k r e` lies strictly in the top block `0 ..< k` (none come from `p^e I_r`). -/
 theorem sharpMinor_pure_rows_of_lt (p A k r e : PTm n) (hp : Γ ⊢[PRAAx] prime p)
@@ -1663,97 +1342,19 @@ theorem sharpMinor_pure_rows_of_lt (p A k r e : PTm n) (hp : Γ ⊢[PRAAx] prime
     (hlt : Γ ⊢[PRAAx] lt (modLen p (rightKerLattice p A k r e) r e) e) :
     Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift r) ⟶
       lt (digit (Syn.shift (k + r)) (Syn.shift (sharpMinorWord p A k r e)) (var 0)) (Syn.shift k)) := by
-  refine .allI (.impI ?_)
-  let p₁ := Syn.shift p
-  let A₁ := Syn.shift A
-  let k₁ := Syn.shift k
-  let r₁ := Syn.shift r
-  let e₁ := Syn.shift e
-  let w₁ := sharpMinorWord p₁ A₁ k₁ r₁ e₁
-  let M₁ := sharpMinorMat p₁ A₁ k₁ r₁ e₁
-  let K₁ := rightKerLattice p₁ A₁ k₁ r₁ e₁
-  let i : PTm (n + 1) := var 0
-  let Δ := lt i (Syn.shift r) :: Γ.map Fm.shift
-  have hltR : Δ ⊢[PRAAx] lt i r₁ := Prf.hyp0
-  have hp₁ : Δ ⊢[PRAAx] prime p₁ := by
-    simpa only [Δ, p₁, Fm.shift, subst_prime, Syn.shift] using hp.shift.wk
-  have hA₁ : Δ ⊢[PRAAx] integralRect p₁ A₁ k₁ r₁ := by
-    simpa only [Δ, p₁, A₁, k₁, r₁, Fm.shift, subst_integralRect, Syn.shift] using hA.shift.wk
-  have hltLen : Δ ⊢[PRAAx] lt (modLen p₁ K₁ r₁ e₁) e₁ := by
-    simpa only [Δ, K₁, p₁, A₁, k₁, r₁, e₁, Fm.shift, subst_lt, subst_modLen,
-      subst_rightKerLattice, Syn.shift] using hlt.shift.wk
-  refine .orE (lt_or_le (digit (k₁ + r₁) w₁ i) k₁) ?_ ?_
-  · simpa only [Δ, p₁, A₁, k₁, r₁, e₁, w₁, i, Syn.shift, PTm.subst_add, subst_sharpMinorWord] using
-      (Prf.hyp0 : (lt (digit (k₁ + r₁) w₁ i) k₁ :: Δ) ⊢[PRAAx] _)
-  · let Δle := le k₁ (digit (k₁ + r₁) w₁ i) :: Δ
-    have hOneR : Δle ⊢[PRAAx] le one r₁ := by
-      refine .orE (zero_or_succ r₁) ?_ ?_
-      · exact .botE _ (lt_zero_absurd _ (lt_congr (.eqRefl i) Prf.hyp0 hltR.wk.wk))
-      · exact le_congr (.eqRefl one) Prf.hyp0.eqSymm (Common.one_le_succ (pred r₁))
-    have hOneKR : Δle ⊢[PRAAx] le one (k₁ + r₁) := le_trans hOneR (le_add_left r₁ k₁)
-    have hM₁Int : Δle ⊢[PRAAx] integralRect p₁ M₁ r₁ r₁ :=
-      integralRect_rowSelectMat p₁ (augMat p₁ A₁ k₁ r₁ e₁) (k₁ + r₁) r₁ w₁ hOneKR
-        (integralRect_augMat p₁ A₁ k₁ r₁ e₁ hp₁.wk hA₁.wk)
-    have hRowAt : Δle ⊢[PRAAx] .all (lt (var 0) (Syn.shift r₁) ⟶
-        atLeast (Syn.shift p₁) (ZT.ofNat (Syn.shift e₁))
-          (cell (Syn.shift M₁) (Syn.shift i) (var 0))) := by
-      refine .allI (.impI ?_)
-      let p₂ := Syn.shift p₁
-      let A₂ := Syn.shift A₁
-      let k₂ := Syn.shift k₁
-      let r₂ := Syn.shift r₁
-      let e₂ := Syn.shift e₁
-      let w₂ := sharpMinorWord p₂ A₂ k₂ r₂ e₂
-      let M₂ := sharpMinorMat p₂ A₂ k₂ r₂ e₂
-      let i₂ := Syn.shift i
-      let j : PTm (n + 1 + 1) := var 0
-      let Δj := lt j (Syn.shift r₁) :: Δle.map Fm.shift
-      have hp₂ : Δj ⊢[PRAAx] prime p₂ := by
-        simpa only [Δj, p₂, Fm.shift, subst_prime, Syn.shift] using hp₁.wk.shift.wk
-      have hir₂ : Δj ⊢[PRAAx] lt i₂ r₂ := by
-        simpa only [Δj, i₂, r₂, Fm.shift, subst_lt, Syn.shift] using hltR.wk.shift.wk
-      have hjr₂ : Δj ⊢[PRAAx] lt j r₂ := Prf.hyp0
-      have hk₂d : Δj ⊢[PRAAx] le k₂ (digit (k₂ + r₂) w₂ i₂) := by
-        simpa only [Δj, k₂, r₂, w₂, w₁, i₂, p₂, A₂, e₂, Fm.shift, subst_le, subst_digit,
-          PTm.subst_add, subst_sharpMinorWord, Syn.shift] using (Prf.hyp0 : Δle ⊢[PRAAx] _).shift.wk
-      have hOneKR₂ : Δj ⊢[PRAAx] le one (k₂ + r₂) := by
-        simpa only [Δj, k₂, r₂, Fm.shift, subst_le, subst_one, PTm.subst_add, Syn.shift] using
-          hOneKR.shift.wk
-      have hdLt : Δj ⊢[PRAAx] lt (digit (k₂ + r₂) w₂ i₂) (k₂ + r₂) :=
-        digit_lt_of_one_le (k₂ + r₂) w₂ i₂ hOneKR₂
-      have hSubIdx : Δj ⊢[PRAAx] lt (monus (digit (k₂ + r₂) w₂ i₂) k₂) r₂ := by
-        have heq := eq_add_of_le hk₂d
-        have hlt1 := lt_congr heq (.eqRefl (k₂ + r₂)) hdLt
-        have hle1 : Δj ⊢[PRAAx] le (k₂ + succ (monus (digit (k₂ + r₂) w₂ i₂) k₂)) (k₂ + r₂) :=
-          le_congr (add_succ k₂ _).eqSymm (.eqRefl (k₂ + r₂)) hlt1
-        exact le_of_add_le_add_left hle1
-      have hRS := rowSelectMat_at (augMat p₂ A₂ k₂ r₂ e₂) (k₂ + r₂) r₂ w₂ i₂ j hir₂ hjr₂
-      have hBot := vcatMat_bot A₂ (scaleMat (pPow p₂ e₂) (identityMat r₂) r₂ r₂) k₂ r₂ r₂
-        (digit (k₂ + r₂) w₂ i₂) j hk₂d hdLt hjr₂
-      have hSc := scaleMat_at (pPow p₂ e₂) (identityMat r₂) r₂ r₂
-        (monus (digit (k₂ + r₂) w₂ i₂) k₂) j hSubIdx hjr₂
-      have hCellEq : Δj ⊢[PRAAx] rationalEq (cell M₂ i₂ j)
-          (multiply (pPow p₂ e₂) (cell (identityMat r₂) (monus (digit (k₂ + r₂) w₂ i₂) k₂) j)) :=
-        rationalEq_of_eq (hRS.eqTrans (hBot.eqTrans hSc))
-      have hIdInt : Δj ⊢[PRAAx] integral p₂ (cell (identityMat r₂) (monus (digit (k₂ + r₂) w₂ i₂) k₂) j) :=
-        integralRect_at (integralRect_identityMat p₂ r₂ hp₂) hSubIdx hjr₂
-      have hPAt : Δj ⊢[PRAAx] atLeast p₂ (ZT.ofNat e₂) (pPow p₂ e₂) :=
-        .impI (zle_congr (ZT.eq_refl _)
-          (ZT.eq_symm (pPow_props p₂ e₂ (hp₂.wk : nonzero (pPow p₂ e₂) :: Δj ⊢[PRAAx] _)).andE₂.andE₂)
-          (zle_refl _))
-      have hIdAt := atLeast_zero_of_integral hp₂ hIdInt
-      have hMulAt := atLeast_multiply hp₂ hPAt hIdAt
-      have hAdd0 : Δj ⊢[PRAAx] ZT.eq (ZT.ofNat e₂ + ZT.ofNat zero) (ZT.ofNat e₂) :=
-        ZT.derive (by simp only [ZT.toZ_add, ZT.toZ_ofNat, Q.mk_zero, map_zero, _root_.add_zero])
-      have hRes := floor_of_equal p₂ _ _ (ZT.ofNat e₂) hp₂ hCellEq
-        (atLeast_congr_bound (ZT.eq_symm hAdd0) hMulAt)
-      simpa only [Δj, M₂, M₁, p₂, A₂, k₂, r₂, e₂, i₂, Syn.shift, subst_sharpMinorMat] using hRes
-    have hDetAt := atLeast_det_of_row_atLeast p₁ M₁ i r₁ e₁ hp₁.wk hM₁Int hltR.wk hRowAt
-    have hAtt : Δle ⊢[PRAAx] _ := sharpMinor_attains p₁ A₁ k₁ r₁ e₁ hp₁.wk hA₁.wk
-    have hZLe : Δle ⊢[PRAAx] zle (ZT.ofNat e₁) (ZT.ofNat (modLen p₁ K₁ r₁ e₁)) :=
-      zle_congr (ZT.eq_refl _) hAtt.andE₂.andE₂.andE₂.andE₂ (Prf.impE hDetAt hAtt.andE₂.andE₂.andE₁)
-    have hELe := ZT.le_of_ofNat_le hZLe
-    exact .botE _ (lt_irrefl e₁ _ (lt_of_le_of_lt hELe hltLen.wk))
+  ipra_enter [hi] with [hp, hA, hlt] using
+    [subst_prime, subst_integralRect, subst_modLen, subst_rightKerLattice, subst_sharpMinorWord]
+  ipra_scope i _ _ shifting [p, A, k, r, e]
+  let w := sharpMinorWord p' A' k' r' e'
+  let M := sharpMinorMat p' A' k' r' e'
+  ipra_rcases lt_or_le (digit (k' + r') w i) k' as top | bot with [hp, hA, hlt, hi]
+  · exact top
+  have base := le_trans (le_trans (Common.one_le_succ i) hi) (le_add_left r' k')
+  have hM := integralRect_rowSelectMat p' _ _ r' w base (integralRect_augMat _ _ _ _ e' hp hA)
+  have floor := atLeast_det_of_row_atLeast p' M i r' e' hp hM hi (bottom_row_floor A' e' hp hi bot)
+  have att := (sharpMinor_attains p' A' k' r' e' hp hA).andE₂.andE₂
+  have bound := zle_congr (ZT.eq_refl _) att.andE₂.andE₂ (floor.impE att.andE₁)
+  exact lt_irrefl e' _ (lt_of_le_of_lt (ZT.le_of_ofNat_le bound) hlt)
 
 /-- Stabilization of right-kernel module length (`BlockFittingBound.lean` divisible reduction):
 once `modLen p (rightKerLattice p A k r e) r e < e`, increasing precision to any `e' ≥ e` leaves
@@ -1823,7 +1424,7 @@ theorem blockFitting_comb_bound_of_succ (p A k r b : PTm n) (hp : Γ ⊢[PRAAx] 
     let M := spanCombMat p A k r (succ b)
     Γ ⊢[PRAAx] integralRect p C r k ⋏ integralRect p M r r ⋏ nonzero (determinant M r) ⋏
       le (natVal p (determinant M r)) b ⋏ zle (value p (determinant M r)) (ZT.ofNat b) :=
-  blockFitting_comb_bound p A k r (succ b) b hp hA hb (lt_succ_self b)
+  blockFitting_comb_bound p A k r (succ b) b hp hA hb (le_refl (succ b))
 
 /-- Pure row-minor Block Fitting Bound: under the hypotheses of `blockFitting_comb_bound`, the
 explicitly searchable `w := firstSharpMinor p A k r b` selects an `r × r` maximal row minor
