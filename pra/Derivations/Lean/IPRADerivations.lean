@@ -200,6 +200,7 @@ import IPRADerivations.Analysis.Exponential.FiniteSeries.ScalarSeries.Exponentia
 import IPRADerivations.Analysis.Exponential.FiniteSeries.ScalarSeries.ExponentialMajorant
 import IPRADerivations.Analysis.Exponential.FiniteSeries.ScalarSeries.FactorialPowerBound
 import IPRADerivations.Analysis.FiniteOperations.FiniteProducts.WeierstrassProduct
+import IPRADerivations.Analysis.Inequalities.NormedProducts
 import IPRADerivations.Analysis.Inequalities.NormedRingEstimates
 import IPRADerivations.Analysis.Inequalities.Weighted.WeightedCauchySchwarz
 import IPRADerivations.Analysis.Inequalities.Weighted.SecondMomentSelection
@@ -14427,6 +14428,7 @@ import IPRADerivations.Analysis.Complex.GaussianTaylorGrid
 import IPRADerivations.Analysis.Complex.OneSidedRemainder
 import IPRADerivations.Analysis.Complex.OneSidedSplitPolynomial
 import IPRADerivations.Analysis.Complex.PositiveRealDerivative
+import IPRADerivations.Analysis.Complex.RectangleGrid
 import IPRADerivations.Analysis.Complex.RoundedTaylorApproximation
 import IPRADerivations.Analysis.Complex.SplitPolynomialPerturbation
 import IPRADerivations.Analysis.Complex.TaylorDerivativeComparison
@@ -17251,6 +17253,7 @@ import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.WeightedSums.Gauss
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.WeightedSums.GaussianRationalAxisEnvelope
 import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianCompactScalarMajorant
 import IPRADerivations.Analysis.FiniteOperations.FiniteSums.GaussianFiniteSumL1Variation
+import IPRADerivations.Analysis.Integration.CompactGrids.ContinuousMargin
 import IPRADerivations.Analysis.Integration.CompactGrids.GaussianCompactRiemannName
 import IPRADerivations.Analysis.Integration.CompactGrids.Comparisons.GaussianCompactRiemannLower
 import IPRADerivations.Analysis.Integration.CompactGrids.Splits.GaussianCompactRiemannSplit

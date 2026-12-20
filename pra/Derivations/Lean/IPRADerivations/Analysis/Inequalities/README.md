@@ -2,9 +2,11 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **40 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive analytic inequalities: nonnegative arithmetic, contraction, positive-radius, and weighted AM–GM / Cauchy–Schwarz comparisons.
+This directory contains **41 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Constructive analytic inequalities: nonnegative arithmetic, contraction, positive-radius, and weighted AM–GM / Cauchy–Schwarz comparisons.
 
 [Normed ring estimates](NormedRingEstimates.lean) combine bounds on two factors and their changes into a bound on the change of their product. They also bound the error in a comparison with a product when both samples are approximate.
+
+[Finite products](NormedProducts.lean) extend the norm bound to any finite family. An upper bound on all the other factors turns a lower bound on the product into one on the chosen factor.
 
 ## Subdirectories
 

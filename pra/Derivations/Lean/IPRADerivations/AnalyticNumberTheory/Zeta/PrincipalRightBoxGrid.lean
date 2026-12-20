@@ -1,4 +1,4 @@
-import IPRADerivations.Analysis.Complex.TaylorRectangle
+import IPRADerivations.Analysis.Complex.RectangleGrid
 import IPRADerivations.AnalyticNumberTheory.Zeta.PrincipalApproximantBounds
 
 /-!
@@ -26,40 +26,19 @@ def meshBase (q H D : ℕ) : ℕ := 8*D*derivativeCap q H
 def denominator (q L H D : ℕ) : ℕ := meshBase q H D*(16*L)
 def first (q L H D : ℕ) : ℕ := meshBase q H D*(8*L+1)
 
-noncomputable def vertex (S H i j : ℕ) : ℂ := ⟨(i : ℝ)/S,(j : ℝ)/S-H⟩
-
 theorem mesh_pos (q L H D : ℕ) (hq : 0 < q) (hL : 0 < L) (hD : 0 < D) :
     0 < denominator q L H D := by unfold denominator meshBase derivativeCap; positivity
 
 /-- The first active column lies exactly on the left edge. -/
 theorem denominator_mul_left (q L H D : ℕ) (hL : 0 < L) :
-    (denominator q L H D : ℝ)*left L = (first q L H D : ℝ) := by
-  unfold denominator first left
-  push_cast
-  have hL' : (L : ℝ) ≠ 0 := by exact_mod_cast hL.ne'
-  field_simp
-  ring
+    (denominator q L H D : ℝ)*left L = (first q L H D : ℝ) :=
+  scaled_left (meshBase q H D) L hL
 
 /-- All active rational vertices are inside that same closed report box. -/
 theorem vertex_in_box (q L H D : ℕ) (hq : 0 < q) (hL : 0 < L) (hD : 0 < D)
     {i j : ℕ} (hfirst : first q L H D ≤ i) (hi : i ≤ 4*denominator q L H D)
-    (hj : j ≤ 2*H*denominator q L H D) : InBox L H (vertex (denominator q L H D) H i j) := by
-  let S := denominator q L H D
-  have hS : 0 < (S : ℝ) := Nat.cast_pos.2 (mesh_pos q L H D hq hL hD)
-  have hi' : (i : ℝ) ≤ 4*(S : ℝ) := by exact_mod_cast hi
-  have hj' : (j : ℝ) ≤ 2*(H : ℝ)*(S : ℝ) := by exact_mod_cast hj
-  refine ⟨?_,?_,abs_le.2 ⟨?_,?_⟩⟩
-  · change left L ≤ (i : ℝ)/S
-    apply (le_div_iff₀ hS).2
-    rw [_root_.mul_comm, denominator_mul_left q L H D hL]
-    exact_mod_cast hfirst
-  · change (i : ℝ)/S ≤ 4
-    exact (div_le_iff₀ hS).2 hi'
-  · change -(H : ℝ) ≤ (j : ℝ)/S-H
-    linarith only [show 0 ≤ (j : ℝ)/S by positivity]
-  · change (j : ℝ)/S-(H : ℝ) ≤ H
-    have h := (div_le_iff₀ hS).2 hj'
-    linarith only [h]
+    (hj : j ≤ 2*H*denominator q L H D) : InBox L H (vertex (denominator q L H D) H i j) :=
+  vertex_in_box_of_scale (mesh_pos q L H D hq hL hD) (denominator_mul_left q L H D hL) hfirst hi hj
 
 /-- The finite vertex checks on the explicit principal approximant. -/
 def GridCertified (q L H D : ℕ) : Prop :=
@@ -67,45 +46,13 @@ def GridCertified (q L H D : ℕ) : Prop :=
   ∀ i : Fin (4*S+1), ∀ j : Fin (2*H*S+1), first q L H D ≤ i.val →
     1/(D : ℝ) ≤ ‖principalPartial q (truncation q H D) (vertex S H i.val j.val)‖
 
-private theorem gridFloor (S : ℕ) (hs : 0 < (S : ℝ)) (x : ℝ) (hx : 0 ≤ x) :
-    |x-(⌊(S : ℝ)*x⌋₊ : ℝ)/S| ≤ 1/S := by
-  have hlo : (⌊(S : ℝ)*x⌋₊ : ℝ)/S ≤ x :=
-    (div_le_iff₀ hs).2 (by rw [_root_.mul_comm x]; exact Nat.floor_le (mul_nonneg hs.le hx))
-  rw [abs_of_nonneg (sub_nonneg.mpr hlo), sub_le_iff_le_add', ← add_div, le_div_iff₀ hs,
-    _root_.mul_comm x]
-  exact (Nat.lt_floor_add_one ((S : ℝ)*x)).le
-
 /-- Rounding down chooses a tested vertex within two grid units. -/
 theorem exists_near_vertex (q L H D : ℕ) [NeZero q] (hL : 0 < L) (hD : 0 < D)
     {z : ℂ} (hz : InBox L H z) :
     let S := denominator q L H D
     ∃ i : Fin (4*S+1), ∃ j : Fin (2*H*S+1), first q L H D ≤ i.val ∧
-      InBox L H (vertex S H i.val j.val) ∧ ‖z-vertex S H i.val j.val‖ ≤ 2/(S : ℝ) := by
-  let S := denominator q L H D
-  have hs : 0 < (S : ℝ) := Nat.cast_pos.2 (mesh_pos q L H D (NeZero.pos q) hL hD)
-  have hLeft : (S : ℝ)*left L = (first q L H D : ℝ) := denominator_mul_left q L H D hL
-  have hx : 0 ≤ z.re := by linarith [(half_le_left L).trans hz.1]
-  have hy := abs_le.1 hz.2.2
-  have hy₀ : 0 ≤ z.im+(H : ℝ) := by linarith [hy.1]
-  have hF : (first q L H D : ℝ) ≤ (S : ℝ)*z.re := by
-    rw [← hLeft]
-    exact mul_le_mul_of_nonneg_left hz.1 hs.le
-  have hi₀ : first q L H D ≤ ⌊(S : ℝ)*z.re⌋₊ := Nat.le_floor hF
-  have hi₁ : ⌊(S : ℝ)*z.re⌋₊ ≤ 4*S := Nat.floor_le_of_le (by
-    push_cast
-    rw [_root_.mul_comm (4 : ℝ)]
-    exact mul_le_mul_of_nonneg_left hz.2.1 hs.le)
-  have hj₁ : ⌊(S : ℝ)*(z.im+(H : ℝ))⌋₊ ≤ 2*H*S := Nat.floor_le_of_le (by
-    push_cast
-    nlinarith [mul_le_mul_of_nonneg_left hy.2 hs.le])
-  let i : Fin (4*S+1) := ⟨_,Nat.lt_succ_of_le hi₁⟩
-  let j : Fin (2*H*S+1) := ⟨_,Nat.lt_succ_of_le hj₁⟩
-  refine ⟨i,j,hi₀,vertex_in_box q L H D (NeZero.pos q) hL hD hi₀ hi₁ hj₁,
-    (Complex.norm_le_abs_re_add_abs_im _).trans ?_⟩
-  change |z.re-(i.val : ℝ)/S| + |z.im-((j.val : ℝ)/S-H)| ≤ 2/(S : ℝ)
-  rw [show z.im-((j.val : ℝ)/S-H) = z.im+H-(j.val : ℝ)/S by ring,
-    show 2/(S : ℝ) = 1/S+1/S by ring]
-  exact add_le_add (gridFloor S hs z.re hx) (gridFloor S hs (z.im+H) hy₀)
+      InBox L H (vertex S H i.val j.val) ∧ ‖z-vertex S H i.val j.val‖ ≤ 2/(S : ℝ) :=
+  exists_near_vertex_of_scale (mesh_pos q L H D (NeZero.pos q) hL hD) (denominator_mul_left q L H D hL) hz
 
 /-- One explicit truncation length pays a quarter of the requested
 margin uniformly on the right box. -/

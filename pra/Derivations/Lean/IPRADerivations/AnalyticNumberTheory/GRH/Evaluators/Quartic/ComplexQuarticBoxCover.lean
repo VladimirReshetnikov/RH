@@ -1,4 +1,4 @@
-import IPRADerivations.Analysis.Complex.TaylorRectangle
+import IPRADerivations.Analysis.Complex.RectangleGrid
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.ComplexQuarticRealRectangle
 import Mathlib.Analysis.Complex.CauchyIntegral
 
@@ -62,12 +62,8 @@ theorem scale_pos (m L H D : ℕ) (hL : 0 < L) (hD : 0 < D) : 0 < scale m L H D 
 
 /-- The original grid starts exactly at the left edge of the box. -/
 theorem left_index (m L H D : ℕ) (hL : 0 < L) :
-    (scale m L H D : ℝ)*left L = first m L H D := by
-  unfold scale first left
-  push_cast
-  have hl : (L : ℝ) ≠ 0 := by exact_mod_cast hL.ne'
-  field_simp
-  ring
+    (scale m L H D : ℝ)*left L = first m L H D :=
+  PrincipalRightBoxGrid.scaled_left (baseScale m H D) L hL
 
 /-- If two points in the original box are within the grid displacement,
 the exact continued function changes by at most half of the center margin. -/
@@ -123,14 +119,6 @@ def GridCertified (m L H D : ℕ)
     centerGuard (stages i j) m i.val (scale m L H D) j.val (H*scale m L H D)
       (scale m L H D) (radii i j) D
 
-private theorem grid_floor (S : ℕ) (hS : 0 < S) (x : ℝ) (hx : 0 ≤ x) :
-    (⌊(S : ℝ)*x⌋₊ : ℝ)/S ≤ x ∧ x ≤ (⌊(S : ℝ)*x⌋₊ : ℝ)/S+1/S := by
-  have hS' : 0 < (S : ℝ) := by exact_mod_cast hS
-  constructor
-  · exact (div_le_iff₀ hS').2 (by rw [_root_.mul_comm x]; exact Nat.floor_le (mul_nonneg hS'.le hx))
-  · rw [← add_div]
-    exact (le_div_iff₀ hS').2 (by rw [_root_.mul_comm x]; exact (Nat.lt_floor_add_one ((S : ℝ)*x)).le)
-
 /-- A finite check at the original compiled centers supplies the uniform one-sided
 margin at all complex points of the right-hand box, including its contour. -/
 theorem LFunction_box_margin (m L H D : ℕ) (hm : Nat.Prime (4*m+1))
@@ -141,49 +129,17 @@ theorem LFunction_box_margin (m L H D : ℕ) (hm : Nat.Prime (4*m+1))
   let S := scale m L H D
   have hS : 0 < S := scale_pos m L H D hL hD
   have hs : 0 < (S : ℝ) := by exact_mod_cast hS
-  have hx : 0 ≤ z.re := by linarith [(half_le_left L).trans hz.1]
-  have hy := abs_le.mp hz.2.2
-  have hy0 : 0 ≤ z.im+(H : ℝ) := by linarith [hy.1]
-  have hF : (first m L H D : ℝ) ≤ (S : ℝ)*z.re := by
-    rw [← left_index m L H D hL]
-    exact mul_le_mul_of_nonneg_left hz.1 hs.le
-  have hi0 : first m L H D ≤ ⌊(S : ℝ)*z.re⌋₊ := Nat.le_floor hF
-  have hi1 : ⌊(S : ℝ)*z.re⌋₊ ≤ 4*S := Nat.floor_le_of_le (by
-    push_cast
-    rw [_root_.mul_comm 4]; exact mul_le_mul_of_nonneg_left hz.2.1 hs.le)
-  have hj1 : ⌊(S : ℝ)*(z.im+(H : ℝ))⌋₊ ≤ 2*H*S := Nat.floor_le_of_le (by
-    push_cast
-    nlinarith [mul_le_mul_of_nonneg_left hy.2 hs.le])
-  let i : Fin (4*S+1) := ⟨_, Nat.lt_succ_of_le hi1⟩
-  let j : Fin (2*H*S+1) := ⟨_, Nat.lt_succ_of_le hj1⟩
+  obtain ⟨i,j,hi0,wB,hdist⟩ :=
+    PrincipalRightBoxGrid.exists_near_vertex_of_scale hS (left_index m L H D hL) hz
   let w := argument i.val S j.val (H*S) S
-  have wr : w.re = (i.val : ℝ)/S := by simp [w,argument,realArgument,Complex.mul_re]
-  have wi : w.im = (j.val : ℝ)/S-(H : ℝ) := by
-    simp [w,argument,imaginaryArgument,Complex.mul_im,Nat.cast_mul]
-    rw [sub_div, mul_div_cancel_right₀ _ hs.ne']
-  have dx₁ : w.re ≤ z.re := by rw [wr]; exact (grid_floor S hS z.re hx).1
-  have dx₂ : z.re ≤ w.re+1/(S : ℝ) := by rw [wr]; exact (grid_floor S hS z.re hx).2
-  have dy₁ : w.im ≤ z.im := by
-    rw [wi]
-    linarith [(grid_floor S hS (z.im+H) hy0).1]
-  have dy₂ : z.im ≤ w.im+1/(S : ℝ) := by
-    rw [wi]
-    linarith [(grid_floor S hS (z.im+H) hy0).2]
-  have wL : left L ≤ w.re := by
-    rw [wr]
-    apply (le_div_iff₀ hs).2
-    rw [_root_.mul_comm (left L),left_index m L H D hL]
-    exact_mod_cast hi0
-  have wB : InBox L H w := by
-    refine ⟨wL, dx₁.trans hz.2.1, abs_le.2 ⟨?_,dy₁.trans hy.2⟩⟩
-    rw [wi]
-    linarith [show (0 : ℝ) ≤ (j.val : ℝ)/S by positivity]
-  have hdist : ‖z-w‖ ≤ 2/(S : ℝ) := by
-    refine (Complex.norm_le_abs_re_add_abs_im (z-w)).trans ?_
-    rw [Complex.sub_re,Complex.sub_im,abs_of_nonneg (sub_nonneg.mpr dx₁),abs_of_nonneg (sub_nonneg.mpr dy₁)]
-    calc
-      _ ≤ 1/(S : ℝ)+1/(S : ℝ) := _root_.add_le_add ((_root_.sub_le_iff_le_add').2 dx₂) ((_root_.sub_le_iff_le_add').2 dy₂)
-      _ = _ := by ring
+  have hw : w = PrincipalRightBoxGrid.vertex S H i.val j.val := by
+    apply Complex.ext
+    · change w.re = (i.val : ℝ)/S
+      simp [w,argument,realArgument,Complex.mul_re]
+    · change w.im = (j.val : ℝ)/S-(H : ℝ)
+      simp [w,argument,imaginaryArgument,Complex.mul_im,Nat.cast_mul]
+      rw [sub_div, mul_div_cancel_right₀ _ hs.ne']
+  rw [← hw] at wB hdist
   have hcenter := center_margin (stages i j) m i.val S j.val (H*S) S (radii i j) D hm (hc i j hi0)
   have hdiff := box_change m L H D hm hL hD hz wB hdist
   have hnorm := norm_sub_norm_le ((character m hm).LFunction w) ((character m hm).LFunction z)

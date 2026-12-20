@@ -1,3 +1,5 @@
+import IPRADerivations.Analysis.Integration.CompactGrids.ContinuousMargin
+import IPRADerivations.Analysis.Complex.SplitPolynomialPerturbation
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Right.RetainedRightContourPoleQuadrature
 import IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussianDistance
 
@@ -9,53 +11,19 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedRightContourContinuou
 
 open Set
 
-/-- For one fixed continuous function, bounds at every rational
-subdivision extend to the full original vertical interval. -/
-theorem lower_of_mesh (H : ℕ) (f : ℝ → ℝ) (hf : Continuous f) (c : ℝ)
-    (h : ∀ (S j : ℕ), 0 < S → j ≤ 2*(S*H) → c ≤ f ((j : ℝ)/S-H)) :
-    ∀ t ∈ Icc (-(H : ℝ)) H, c ≤ f t := by
-  let E : Set ℝ := {x | c ≤ f (x-H)}
-  have closed : IsClosed E := isClosed_le continuous_const (hf.comp (continuous_id.sub continuous_const))
-  by_cases hH : H = 0
-  · intro t ht; subst hH
-    have : t = 0 := by simpa using ht
-    subst this; simpa using h 1 0 Nat.one_pos (Nat.zero_le _)
-  have hH' : 0 < (H : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero hH
-  have inner : Ioo 0 (2*(H : ℝ)) ⊆ E := by
-    intro x hx
-    rw [← closed.closure_eq]
-    refine Metric.mem_closure_iff.2 fun ε hε => ?_
-    obtain ⟨r,hr₀,hr₁⟩ := exists_rat_btwn (max_lt hx.1 (sub_lt_self x hε))
-    let j := r.num.toNat; let S := r.den
-    have hr : (r : ℝ) = (j : ℝ)/S := by
-      rw [Rat.cast_def, ← Int.toNat_of_nonneg (Rat.num_nonneg.2 (by exact_mod_cast ((le_max_left _ _).trans_lt hr₀).le)),
-        Int.cast_natCast]
-    have hS : 0 < S := r.den_pos
-    have hjb : j ≤ 2*(S*H) := by
-      have hrb := hr₁.trans hx.2; rw [hr] at hrb
-      have := (div_lt_iff₀ (by exact_mod_cast hS : (0 : ℝ) < S)).1 hrb
-      exact_mod_cast (show (j : ℝ) ≤ (2*(S*H : ℕ) : ℕ) by push_cast; nlinarith)
-    refine ⟨r, by change c ≤ f ((r : ℝ)-H); rw [hr]; exact h S j hS hjb, ?_⟩
-    rw [Real.dist_eq, abs_of_nonneg (sub_nonneg.2 hr₁.le)]
-    linarith [(le_max_right (0 : ℝ) (x-ε)).trans_lt hr₀]
-  intro t ht
-  have all : Icc 0 (2*(H : ℝ)) ⊆ E := by
-    rw [← closure_Ioo (by linarith : (0 : ℝ) ≠ 2*H)]; exact closure_minimal inner closed
-  have out : c ≤ f (t+H-H) := all ⟨by linarith [ht.1], by linarith [ht.2]⟩
-  simpa only [add_sub_cancel_right] using out
-
 open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open StandardArithmetic (holds_le eval_two eval_mul)
+open LeanProofs.IPRA.Foundations.StandardNumeralEvaluation (eval_one)
 open StandardGaussian (readGaussian)
 open StandardGaussianFiniteFolds (read_evaluate bufferPolynomial eval_numeral)
 open StandardGaussianDistance (lower_sound)
 open RetainedTaylorRightEdgeSplitMargin (buffer)
 open QuadraticRightBoxGrid (centeredVertex)
 open RetainedRightContourKernelReading (ordinate read_centered_right_point)
-open OneSidedPerronInversion (eulerPoint)
+open OneSidedPerronInversion (eulerPoint continuous_eulerPoint eulerPoint_re eulerPoint_im)
 open GeneratedExponentTables (block count)
 open NonprincipalExponentTaylorSplit (status)
 
@@ -63,8 +31,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 private theorem continuous_eval (P : Polynomial ℂ) (a : ℂ) :
     Continuous (fun t : ℝ => ‖P.eval (eulerPoint t - a)‖) :=
-  (P.continuous.comp ((continuous_const.add (Complex.continuous_ofReal.mul continuous_const)).sub
-    continuous_const)).norm
+  (P.continuous.comp (continuous_eulerPoint.sub continuous_const)).norm
 
 /-- The successful returned split is a single fixed polynomial
 independent of mesh denominator. Its exact object lower bounds give
@@ -100,8 +67,7 @@ theorem split_continuous_margin (q ordinal J k H : PTm n) (e : Fin n → ℕ)
     simpa only [ordinate,d,r,a,eval_numeral] using read_centered_right_point J d H r e dpos
   change (termValue (one : PTm n) e : ℝ) / termValue (num 8 : PTm n) e ≤ _ at lower
   simpa only [RetainedTaylorRightStripSplitMargin.value,read_evaluate,vertex,eval_numeral,
-    show termValue (one : PTm n) e = 1 from rfl,Nat.cast_one,Nat.cast_ofNat,P,f] using lower
-
+    eval_one,Nat.cast_one,Nat.cast_ofNat,P,f] using lower
 
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (naturalTerms_sound)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
@@ -139,25 +105,6 @@ theorem split_buffer_factors (q ordinal J k : PTm n) (e : Fin n → ℕ)
   rw [eval_splitPolynomial]
   simpa only [read_naturalPoint, eval_numeral] using read
 
-/-- Uniform allowance for one individual factor obtained by dividing the
-full product margin by caps on the lead and on every other factor. -/
-theorem individual_of_product_margin {ι : Type*} [DecidableEq ι] (s : Finset ι)
-    (b z : ℂ) (α : ι → ℂ) (M : ℝ) (hM : 1 ≤ M)
-    (hb : ‖b‖ ≤ M) (hcap : ∀ i ∈ s, ‖z-α i‖ ≤ M)
-    (hm : (1/8 : ℝ) ≤ ‖b*(∏ i ∈ s, (z-α i))‖) (i : ι) (hi : i ∈ s) :
-    1/(8*M^(s.card+1)) ≤ ‖z-α i‖ := by
-  have hothers : (∏ j ∈ s.erase i, ‖z-α j‖) ≤ M^s.card :=
-    (Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _) (fun j hj => hcap j (Finset.mem_of_mem_erase hj))).trans
-      (by simpa using pow_le_pow_right₀ hM (Finset.card_le_card (Finset.erase_subset i s)))
-  have hb' : ‖b‖*(∏ j ∈ s.erase i, ‖z-α j‖) ≤ M^(s.card+1) := by
-    rw [pow_succ, _root_.mul_comm (M^s.card) M]
-    exact mul_le_mul hb hothers (Finset.prod_nonneg fun _ _ => norm_nonneg _) (zero_le_one.trans hM)
-  rw [norm_mul, ← Finset.mul_prod_erase s (fun j => z-α j) hi, norm_mul, norm_prod] at hm
-  have hp : (1/8 : ℝ) ≤ ‖z-α i‖*M^(s.card+1) := hm.trans (by
-    rw [show ‖b‖*(‖z-α i‖*(∏ j ∈ s.erase i, ‖z-α j‖)) = ‖z-α i‖*(‖b‖*(∏ j ∈ s.erase i, ‖z-α j‖)) by ring]
-    exact mul_le_mul_of_nonneg_left hb' (norm_nonneg _))
-  exact (div_le_iff₀ (by positivity)).2 (by nlinarith only [hp])
-
 /-- Continuous clearance for the actual returned root list at Re = 2.
 One explicit cap suffices for the lead and every root factor, uniformly
 over the original rational right-contour window. -/
@@ -180,10 +127,10 @@ theorem split_root_clearance (q ordinal J k H : PTm n) (e : Fin n → ℕ)
   have hsum : 0 ≤ ∑ j ∈ ids, ‖α j‖ := Finset.sum_nonneg fun _ _ => norm_nonneg _
   have hb : ‖b‖ ≤ M := by dsimp only [M]; linarith [Nat.cast_nonneg (α := ℝ) (termValue H e)]
   have hM : 1 ≤ M := by dsimp only [M]; linarith [Nat.cast_nonneg (α := ℝ) (termValue H e), norm_nonneg b]
-  have hz : ‖eulerPoint t‖ ≤ 2+termValue H e := calc
-    _ ≤ ‖(2 : ℂ)‖+‖(t : ℂ)*Complex.I‖ := norm_add_le _ _
-    _ = 2+|t| := by rw [norm_mul, Complex.norm_I, Complex.norm_real, Real.norm_eq_abs, mul_one]; norm_num
-    _ ≤ _ := by linarith [abs_le.2 ht]
+  have hz : ‖eulerPoint t‖ ≤ 2+termValue H e := by
+    refine (Complex.norm_le_abs_re_add_abs_im _).trans ?_
+    rw [eulerPoint_re, eulerPoint_im, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
+    exact _root_.add_le_add le_rfl (abs_le.mpr ht)
   have cap (j : ℕ) (hj : j ∈ ids) : ‖eulerPoint t-α j‖ ≤ M := by
     dsimp only [M]
     linarith [norm_sub_le (eulerPoint t) (α j),
@@ -192,9 +139,8 @@ theorem split_root_clearance (q ordinal J k H : PTm n) (e : Fin n → ℕ)
   rw [split_buffer_factors q ordinal J k e valid hs, eval_splitPolynomial] at lower
   change (1/8 : ℝ) ≤ ‖b*(∏ j ∈ ids, ((eulerPoint t-(a : ℂ))-readGaussian (entry R (num j)) e))‖ at lower
   simp_rw [show ∀ j, eulerPoint t-(a : ℂ)-readGaussian (entry R (num j)) e = eulerPoint t-α j from
-    fun j => by dsimp only [α]; ring] at lower
+    fun j => by dsimp only [α]; rw [_root_.sub_sub, _root_.add_comm (a : ℂ)]] at lower
   exact individual_of_product_margin ids b (eulerPoint t) α M hM hb cap lower i hi
-
 
 open RetainedRightContourPoleQuadrature (poleSum sampled_window_poles_error)
 open RetainedRightContourQuadrature (sampledWindow)

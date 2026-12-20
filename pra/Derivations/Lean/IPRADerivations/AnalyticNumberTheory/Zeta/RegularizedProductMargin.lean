@@ -83,16 +83,12 @@ private theorem product_le_factor_mul_majorant (χ : DirichletCharacter ℂ Q) {
     (hz : InWiderBox L H z) :
     ‖regularizedProduct Q z‖ ≤ ‖regularizedFactor χ z‖*(majorant Q H : ℝ)^(Q.totient-1) := by
   classical
-  have hMem : χ ∈ (Finset.univ : Finset (DirichletCharacter ℂ Q)) := Finset.mem_univ χ
-  unfold regularizedProduct
-  rw [norm_prod, ← Finset.mul_prod_erase _ (fun ψ => ‖regularizedFactor ψ z‖) hMem]
-  apply mul_le_mul_of_nonneg_left _ (norm_nonneg _)
-  calc
-    _ ≤ ∏ ψ ∈ (Finset.univ : Finset (DirichletCharacter ℂ Q)).erase χ, (majorant Q H : ℝ) :=
-      Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _) (fun ψ _ => norm_regularizedFactor_le ψ hz)
-    _ = _ := by
-      rw [Finset.prod_const, Finset.card_erase_of_mem hMem, Finset.card_univ, ← Nat.card_eq_fintype_card,
-        DirichletCharacter.card_eq_totient_of_hasEnoughRootsOfUnity ℂ Q]
+  have bound := LeanProofs.IPRA.Analysis.NormedRingEstimates.norm_prod_le_factor_mul_pow
+    Finset.univ (fun ψ : DirichletCharacter ℂ Q => regularizedFactor ψ z)
+    (fun ψ _ => norm_regularizedFactor_le ψ hz) (Finset.mem_univ χ)
+  rw [Finset.card_univ, ← Nat.card_eq_fintype_card,
+    DirichletCharacter.card_eq_totient_of_hasEnoughRootsOfUnity ℂ Q] at bound
+  exact bound
 
 /-- A lower margin for the inflated product pays for the other factors and
 the Euler product of the changed level. This holds at the pole-removed

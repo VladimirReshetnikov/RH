@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Inequalities.NormedProducts
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Data.Nat.Factorization.Basic
 
@@ -34,13 +35,10 @@ theorem two_pow_card_primeFactors_le {q : ℕ} (hq : 0 < q) :
 theorem norm_euler_product_le (q : ℕ) [NeZero q] (w : ℕ → ℂ) (hw : ∀ p, ‖w p‖ ≤ 1)
     {z : ℂ} (hz : 0 ≤ z.re) :
     ‖∏ p ∈ q.primeFactors, (1 - w p * (p : ℂ)^(-z))‖ ≤ (q : ℝ) := by
-  rw [norm_prod]
-  calc
-    _ ≤ (2 : ℝ)^q.primeFactors.card := by
-      rw [← Finset.prod_const]
-      exact Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _) fun p hp =>
-        norm_euler_factor_le_two (Nat.prime_of_mem_primeFactors hp).pos (hw p) hz
-    _ ≤ _ := by exact_mod_cast two_pow_card_primeFactors_le (NeZero.pos q)
+  refine (LeanProofs.IPRA.Analysis.NormedRingEstimates.norm_product_le q.primeFactors
+    (fun p => 1 - w p * (p : ℂ)^(-z)) (U := 2) fun p hp =>
+      norm_euler_factor_le_two (Nat.prime_of_mem_primeFactors hp).pos (hw p) hz).trans ?_
+  exact_mod_cast two_pow_card_primeFactors_le (NeZero.pos q)
 
 /-- On the strip starting at real part one eighth, a local sample
 of the Dirichlet series has at least one sixteenth of slack. -/

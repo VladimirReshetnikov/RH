@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Inequalities.NormedProducts
 import IPRADerivations.Analysis.Complex.OneSidedSplitPolynomial
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.Analysis.Polynomial.CauchyBound
@@ -17,11 +18,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SplitPolynomialPerturbation
 open Polynomial OneSidedSplitPolynomial
 open scoped BigOperators NNReal
 
-private theorem norm_product_le {ι : Type*} (s : Finset ι) (f : ι → ℂ) {U : ℝ}
-    (hU : ∀ i ∈ s, ‖f i‖ ≤ U) :
-    ‖∏ i ∈ s, f i‖ ≤ U ^ s.card := by
-  rw [Complex.norm_prod, ← Finset.prod_const]
-  exact Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _) fun i hi => hU i hi
+open LeanProofs.IPRA.Analysis.NormedRingEstimates (norm_product_le)
 
 /-- Changing each factor by at most `ε` changes the finite product by
 at most `s.card * ε * U^s.card` when all factors have norm at most `U`. -/
@@ -40,14 +37,10 @@ theorem norm_prod_sub_prod_le {ι : Type*} (s : Finset ι) (f g : ι → ℂ) {U
     rw [Finset.prod_insert ha, Finset.prod_insert ha, Finset.card_insert_of_notMem ha,
       show f a*F - g a*G = f a*(F-G) + (f a-g a)*G by ring]
     calc
-      _ ≤ ‖f a*(F-G)‖ + ‖(f a-g a)*G‖ := norm_add_le _ _
-      _ = ‖f a‖*‖F-G‖ + ‖f a-g a‖*‖G‖ := by rw [norm_mul, norm_mul]
-      _ ≤ U*(s.card*ε*U^s.card) + ε*U^s.card := add_le_add
-        (mul_le_mul (hf a (Finset.mem_insert_self a s))
-          (ih hhf hhg fun i hi => hdiff i (Finset.mem_insert_of_mem hi))
-          (norm_nonneg _) (zero_le_one.trans hU))
-        (mul_le_mul (hdiff a (Finset.mem_insert_self a s)) (norm_product_le s g hhg)
-          (norm_nonneg _) hε)
+      _ ≤ U*(s.card*ε*U^s.card) + ε*U^s.card := norm_add_le_of_le
+        (norm_mul_le_of_le (hf a (Finset.mem_insert_self a s))
+          (ih hhf hhg fun i hi => hdiff i (Finset.mem_insert_of_mem hi)))
+        (norm_mul_le_of_le (hdiff a (Finset.mem_insert_self a s)) (norm_product_le s g hhg))
       _ ≤ U*(s.card*ε*U^s.card) + ε*U^(s.card+1) := add_le_add le_rfl
         (mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hU (Nat.le_succ _)) hε)
       _ = _ := by push_cast; rw [pow_succ]; ring
@@ -134,3 +127,23 @@ theorem exists_shifted_indexed_split_of_root_approximation (P : Polynomial ℂ)
     linarith [norm_sub_le (z - c) (approx (roots i)), hroot i, hclose _ (hroot i)]
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SplitPolynomialPerturbation
+
+namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedRightContourContinuousMargin
+
+open LeanProofs.IPRA.Analysis.NormedRingEstimates (norm_factor_ge_of_product_margin)
+open scoped BigOperators
+
+/-- Uniform allowance for one individual factor obtained by dividing the
+full product margin by caps on the lead and on every other factor. -/
+theorem individual_of_product_margin {ι : Type*} [DecidableEq ι] (s : Finset ι)
+    (b z : ℂ) (α : ι → ℂ) (M : ℝ) (hM : 1 ≤ M)
+    (hb : ‖b‖ ≤ M) (hcap : ∀ i ∈ s, ‖z-α i‖ ≤ M)
+    (hm : (1/8 : ℝ) ≤ ‖b*(∏ i ∈ s, (z-α i))‖) (i : ι) (hi : i ∈ s) :
+    1/(8*M^(s.card+1)) ≤ ‖z-α i‖ := by
+  have hM₀ := zero_lt_one.trans_le hM
+  rw [← div_div]
+  exact (div_le_div_of_nonneg_left (by norm_num : (0 : ℝ) ≤ 1/8)
+    (pow_pos hM₀ _) (pow_le_pow_right₀ hM (Nat.le_succ s.card))).trans
+    (norm_factor_ge_of_product_margin s (fun j => z-α j) hM₀ hb hcap hm hi)
+
+end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedRightContourContinuousMargin
