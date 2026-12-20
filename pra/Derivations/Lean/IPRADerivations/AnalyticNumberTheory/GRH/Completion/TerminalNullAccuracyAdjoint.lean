@@ -11,21 +11,10 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
 open_ipra
 open LeanProofs.IPRA.Analysis
 open Primes (prime)
-open Fermat (subst_prime)
-open Valuation (pw_pos')
-open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_congr zabs_ofNat)
-open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_mul')
-open RationalSupMetric (denominatorOf numeratorOf)
-open RationalArithmetic (add negative multiply represents subst_add subst_negative subst_multiply)
-open RationalRepresentations (represents_self represents_add represents_multiply represents_negative)
-open RationalAlgebra (add_congr negative_congr multiply_congr add_shuffle negative_add multiply_add
-  multiply_negative multiply_associative multiply_commutative)
-open RationalNormalForm (denominator_positive absolute_scale_right)
-open SpreadCodedPAdicIntegrality (sDivisible subst_sDivisible sDivisible_add sDivisible_congr
-  sDivisible_of_represents sDivisible_normalize sDivisible_multiply sDivisible_zero_exp
-  sDivisible_congr_exp)
-open TerminalJetChain (pairing tensor pulls first row_pair column_value)
-open RationalFiniteFubini (column columnFirst column_sum_at)
+open RationalArithmetic (multiply)
+open RationalAlgebra (multiply_associative)
+open TerminalJetChain (pulls row_pair)
+open RationalFiniteFubini (column columnFirst)
 open RationalSumLinearity (sum_homogeneous scaled_term)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

@@ -11,22 +11,10 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalNullFrame
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry sequence subst_sequence sequence_decode)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open Primes (prime)
-open TerminalFillingKronecker (totalDegree)
 open private degreeBody degree_body_at from IPRADerivations.Foundations.KroneckerSubstitution
-open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_ofNat)
-open PolynomialBisection (zle_congr)
-open RationalArithmetic (multiply multiply_guard subst_multiply)
-open RationalAlgebra (multiply_congr multiply_associative)
-open RationalDeterminantPrimeIntegral (integral denominator_valuation_zero)
-open RationalNormalForm (wellFormed)
-open RationalPrimeValuation (value value_multiply value_of_representation)
-open RationalIntegerNormalization (normalize normalize_preserves_value subst_normalize)
+open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open RationalSupMetric (numeratorOf)
-open Valuation (val)
-open ValuationMul (val_congr val_one)
+open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val)
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 def weightedBudget (p V D I g z y : PTm n) :=
