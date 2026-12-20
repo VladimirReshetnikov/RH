@@ -30,7 +30,7 @@ open RationalSumAdditivity (addedBody sum_additive)
 open RationalSumConstants (constantBody sum_constant)
 open TwistThetaDetectorFlatNorm (flat_integral_readback)
 open TwistThetaDetectorGrid (panelCount subst_panelCount)
-open TwistThetaMarkedEnvelope (bracket)
+open GaussianWeightedNormRoots (bracket)
 open TwistThetaRefinedGridQuadrature (refinedGrid)
 open TwistThetaRefinedPanelQuadrature (fineBody fine_value_at refinementData subst_refinementData)
 

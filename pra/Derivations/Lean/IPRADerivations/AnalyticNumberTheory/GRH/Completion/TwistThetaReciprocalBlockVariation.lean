@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaReciprocalCompactMesh
+import IPRADerivations.Analysis.Integration.Quadrature.ReciprocalSubstitution.GaussianRationalReciprocalCompactMesh
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaPanelRefinement
 
 /-! The physical coordinates of a reciprocal block pay the native
@@ -19,7 +19,7 @@ open TwistThetaAmplitudes (unitAmplitudes)
 open TwistThetaOriginalTruncation (thetaSum)
 open TwistThetaPanelRefinement (refined_theta_distance)
 open TwistThetaPanelSchedule (mesh precision)
-open TwistThetaReciprocalCompactMesh (compact_block_coordinates)
+open GaussianRationalReciprocalCompactMesh (compact_block_coordinates)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

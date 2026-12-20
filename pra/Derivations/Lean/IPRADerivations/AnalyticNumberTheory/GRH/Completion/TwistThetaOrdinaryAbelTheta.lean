@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaOrdinaryAbelRows
 
 /-! The literal parity-one theta sum at the ordinary twist prime has
@@ -16,9 +17,9 @@ open GaussianEuclideanDistanceName (fraction)
 open GaussianNamedPositiveExponentialOrder (scalar_coordinate_distance)
 open GaussianPositiveRadiusFiniteSum (boundBy enlarge_radius)
 open GaussianRationalAbel (productBody product_at)
-open GaussianRationalFiniteSum (sum sum_canonical sum_shift_first multiplyBody multiply_body_at sum_multiply)
+open GaussianRationalFiniteSum (sum sum_canonical sum_shift_first sum_multiply)
 open GaussianRationalHorner (qadd qmul qmul_canonical)
-open GaussianRationalMetric (bounded qsub)
+open GaussianRationalMetric (bounded)
 open GaussianRationalNaturalScale (naturalPoint natScale natScale_as_product)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalPowerDifference (bounded_sum_same)
@@ -29,10 +30,10 @@ open RationalGaussianEmbedding (embed scalarZero scalar_zero_represents)
 open RationalValueBounds (upper_congr upper_of_radius)
 open GaussianAbelLinearMass (linearBody linear_at radius_natural)
 open TwistThetaCandidateReadback (primeThetaBody prime_body_at primeCharacter)
-open TwistThetaEvenGaussianMass (evenBody evenData even_at evenValue even_mass odd_weight_at)
+open TwistThetaEvenGaussianMass (evenBody even_at evenValue even_mass odd_weight_at)
 open TwistThetaOrdinaryAbelRows (cBody fBody data subst_data c_at f_at f_sum c_prefixes f_canonical f_sorted)
 open TwistThetaOrdinaryAmplitudes (plainBody plain_at)
-open TwistThetaOriginalCoefficients (originalData original_body_at original_weight_bound subst_originalData)
+open TwistThetaOriginalCoefficients (originalData original_weight_bound subst_originalData)
 open TwistThetaOriginalTruncation (thetaSum)
 open TwistThetaPrimePrefixRadius (radius)
 
@@ -125,8 +126,7 @@ private theorem ordinary_abel_read (N P U V p z : PTm n) (hV : Γ ⊢[PRAAx] le 
 
 private theorem embedded_bound (R : PTm n) :
     Γ ⊢[PRAAx] bounded (embed (fraction R one)) R one :=
-  bound_congr (((GaussianStirlingOddCoefficients.fraction_embed R one (le_refl one)).eqTrans
-    (GaussianEulerDecayFactorBounds.fraction_is_radius_point R one (le_refl one))).eqSymm)
+  bound_congr (GaussianNaturalFraction.radius_embedding R one (le_refl one)).eqSymm
     (.eqRefl _) (.eqRefl _) (radius_bounded R one (le_refl one))
 
 /-- For the even Gaussian the first observation bounds all variation. -/

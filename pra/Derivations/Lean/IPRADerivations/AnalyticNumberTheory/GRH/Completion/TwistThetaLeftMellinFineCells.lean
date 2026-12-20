@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaLeftMellinMajorant
+import IPRADerivations.Analysis.Euler.Integration.GaussianMellinCellMajorant
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaRefinedPanelQuadrature
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaTailIntegrand
 import IPRADerivations.Analysis.Polynomials.RootFinding.Adequacy.GaussianRootSchedule
@@ -23,7 +23,7 @@ open GaussianRationalSumMajorant (majorized)
 open GaussianRootSchedule (binaryLength binary_length_correct)
 open RationalArithmetic (add)
 open TwistThetaAmplitudes (unitAmplitudes)
-open TwistThetaLeftMellinMajorant (original_cell_majorized)
+open GaussianMellinCellMajorant (original_cell_majorized)
 open GaussianMellinPowerNorm (halfReal)
 open TwistThetaOriginalTruncation (thetaSum)
 open TwistThetaRefinedPanelQuadrature (fineValue fine_panel_geometry)

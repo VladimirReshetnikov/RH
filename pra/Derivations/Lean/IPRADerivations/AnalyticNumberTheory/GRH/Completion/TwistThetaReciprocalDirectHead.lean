@@ -1,7 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaNaturalRadiusFold
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaSquareRootMesh
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaReciprocalOriginalRows
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaStripMollifierLowPower
+import IPRADerivations.Analysis.Euler.Integration.GaussianMellinLowPower
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaDetectorPanelMass
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistCharacterPowerBound
 
@@ -22,18 +22,17 @@ open GaussianEulerIntegrandName (powerData powerF)
 open GaussianExponentialRealPart (squarePrecision)
 open GaussianRationalFiniteSum (sum)
 open GaussianRationalHorner (qmul)
-open GaussianRationalMetric (bounded squaredTolerance qnormSq)
+open GaussianRationalMetric (bounded qnormSq)
 open GaussianRationalReciprocal (bound_congr bounded_product_one_right)
 open GaussianRationalSyntheticBounds (add_monotone)
 open RationalArgmin (rationalLE rationalLE_congr reflexive transitive)
 open RationalArithmetic (add)
 open RationalConvexEndpointBudget (order_of_upper)
-open RationalNonnegativePowers (fraction_congr)
 open TwistThetaDetectorPanelMass (add_fraction_same)
 open TwistThetaLeftMellinFineCells (powerPrecision)
 open TwistThetaNaturalRadiusFold (radiusRows bounded_by_natural_fold)
 open TwistThetaOriginalTruncation (thetaSum subst_thetaSum)
-open TwistThetaReciprocalOriginalRows (originalBody originalData original_at subst_originalData unitSample observation)
+open TwistThetaReciprocalOriginalRows (originalBody originalData original_at subst_originalData unitSample)
 open TwistThetaSquareRootMesh (increment incrementBody scale increment_at increment_budget increment_square_lower)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -53,7 +52,7 @@ theorem power_radius (p w R B b V Q : PTm n)
       (le_trans below (le_congr (Common.mul_one_right V) (.eqRefl _) (mul_le_mul_left V hU))))
   have named : Γ ⊢[PRAAx] rationalLE (qnormSq y) (add (fraction V b) (fraction one (unit p))) :=
     order_of_upper _ _ one (unit p) hU
-      (TwistThetaStripMollifierLowPower.original_squared_upper p w R B b V source)
+      (GaussianMellinLowPower.original_squared_upper p w R B b V source)
   have combined := transitive named
     (rationalLE_congr (.eqRefl _) (add_fraction_same V V b hb)
       (add_monotone _ _ _ _ (reflexive _) oneUnit))

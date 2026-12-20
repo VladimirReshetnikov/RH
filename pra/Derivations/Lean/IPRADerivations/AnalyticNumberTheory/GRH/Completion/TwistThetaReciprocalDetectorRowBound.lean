@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaReciprocalDetectorRows
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaReciprocalScaledNorm
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaReciprocalStripNorm
+import IPRADerivations.Analysis.Euler.Integration.GaussianMellinReciprocalScaledNorm
+import IPRADerivations.Analysis.Euler.Integration.GaussianMellinReciprocalStripNorm
 import IPRADerivations.Analysis.Integration.Quadrature.ReciprocalSubstitution.GaussianRationalReciprocalFoldMajorant
 
 /-! Read the paid native Poisson norm comparison directly into the
@@ -30,12 +30,12 @@ open RationalGaussianEmbedding (embed embed_axis embed_multiply scalarZero)
 open RationalGaussianRealPart (embed_congr)
 open RationalNormalForm (normalize_fixed_point)
 open GaussianMellinPowerNorm (halfReal)
-open TwistThetaMarkedEnvelope (lower)
+open GaussianWeightedNormRoots (lower)
 open TwistThetaOriginalTruncation (thetaSum)
-open TwistThetaReciprocalCellDominance (reflectedWidth width_rescale)
+open GaussianRationalReciprocalCellDominance (reflectedWidth width_rescale)
 open TwistThetaReciprocalDetectorRows (tagBody tagData tag_at)
-open TwistThetaReciprocalScaledNorm (reflectedError original_reflected_cell_majorized)
-open TwistThetaReciprocalStripNorm (strip_reflected_cell_majorized)
+open GaussianMellinReciprocalScaledNorm (reflectedError original_reflected_cell_majorized)
+open GaussianMellinReciprocalStripNorm (strip_reflected_cell_majorized)
 open GaussianWeightedNormVariation (weightedNorm)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

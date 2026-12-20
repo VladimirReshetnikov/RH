@@ -22,7 +22,7 @@ open GaussianRationalSyntheticDivision (qmul_congr)
 open RationalGaussianEmbedding (embed subst_embed embed_multiply)
 open RationalGaussianRealPart (embedBody embed_congr embed_sum)
 open TwistThetaDetectorGrid (panelCount)
-open TwistThetaMarkedEnvelope (lower subst_lower)
+open GaussianWeightedNormRoots (lower subst_lower)
 open TwistThetaOriginalTruncation (thetaSum subst_thetaSum)
 open TwistThetaRefinedGridQuadrature (refinedGrid refinedGridBody refined_grid_term)
 open TwistThetaRefinedPanelQuadrature (fineValue refinementData fineBody fine_value_at refinedPanel

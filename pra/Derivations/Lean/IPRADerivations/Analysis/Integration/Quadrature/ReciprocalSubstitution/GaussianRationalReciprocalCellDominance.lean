@@ -1,25 +1,23 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaLeftMellinMajorant
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.RationalSumConstants
+import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianWeightedNormRoots
 import IPRADerivations.Analysis.Integration.Quadrature.ReciprocalSubstitution.GaussianRationalReciprocalCells
-import IPRADerivations.Analysis.Euler.Integration.Decay.Damping.GaussianEulerWeightedHalfDecay
+import IPRADerivations.Analysis.RationalArithmetic.OrderBounds.GaussianRadiusBounds
 import IPRADerivations.Analysis.Inequalities.NonnegativeArithmetic.RationalNonnegativePowers
 import IPRADerivations.Core.BinderTactics
 
-/-! Once the native Poisson comparison supplies a paid squared norm
-after time rescaling, the original low Mellin cell is dominated by the
-reflected detector row with its exact reciprocal mesh weight. -/
+/-! A bound at reciprocal time controls a weighted Gaussian cell.
+The width factor is exact for the substitution t ↦ 1/(P·t). -/
 
 set_option autoImplicit false
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaReciprocalCellDominance
+namespace LeanProofs.IPRA.Analysis.GaussianRationalReciprocalCellDominance
 
 open_ipra
-open LeanProofs.IPRA.Analysis
-open GaussianCoefficientNameBounds (bounded_radius_mono)
-open GaussianDominantPairAlgebra (radiusPoint radius_bounded radius_multiply radius_congr)
+open GaussianDominantPairAlgebra (radiusPoint radius_bounded radius_multiply)
 open GaussianEuclideanDistanceName (fraction)
-open GaussianEulerWeightedHalfDecay (radius_rescale)
+open GaussianRadiusBounds (radius_cross unit_radius)
 open GaussianRationalHorner (qmul positive_product)
-open GaussianRationalMetric (bounded qnormSq)
+open GaussianRationalMetric (qnormSq)
 open GaussianRationalReciprocalCells (imageWidth)
 open GaussianRationalSumMajorant (majorized fraction_majorized majorized_multiply majorized_congr)
 open GaussianRationalSyntheticDivision (qmul_congr)
@@ -28,20 +26,18 @@ open RationalAlgebra (multiply_commutative)
 open RationalArgmin (rationalLE)
 open RationalArithmetic (add multiply multiply_guard)
 open RationalNonnegativePowers (fraction_congr fraction_multiply)
-open TwistThetaLeftMellinMajorant (majorized_of_squared_bound)
-open TwistThetaMarkedEnvelope (lower)
+open GaussianWeightedNormRoots (lower majorized_of_squared_bound)
 open GaussianWeightedNormVariation (weightedNorm)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-/-- Multiplying the original critical-line cell by P times time squared
-compensates the width of the reciprocal interval at conductor P. -/
+/-- The scale P·t² at the right endpoint t = b/V. -/
 def timeScale (P V b : PTm n) : PTm n := radiusPoint (P*(b*b)) (V*V)
 
 def reflectedWidth (P V a b : PTm n) : PTm n := fraction (V*monus b a) (P*(a*b))
 
 /-- The existing reciprocal lattice is kept in the unscaled coordinate.
-Its integral receives the reciprocal conductor factor outside the fold. -/
+Its integral receives the factor 1/P outside the fold. -/
 theorem width_rescale (P V a b : PTm n)
     (hP : Γ ⊢[PRAAx] le one P) (ha : Γ ⊢[PRAAx] le one a) (hb : Γ ⊢[PRAAx] le one b) :
     Γ ⊢[PRAAx] multiply (fraction one P) (imageWidth V a b) ≐ reflectedWidth P V a b :=
@@ -54,22 +50,17 @@ private theorem weight_readback (P V a b : PTm n)
     Γ ⊢[PRAAx] qmul (qmul (radiusPoint a b) (radiusPoint (V*monus b a) (P*(a*b)))) (timeScale P V b) ≐
       radiusPoint (monus b a) V := by
   let d := monus b a
-  let scale := (P*(a*(b*b)))*V
   have hb := le_trans ha hab
   have hPAB : Γ ⊢[PRAAx] le one (P*(a*b)) := by ipra_pos with [hP, ha, hb]
   have hVV := positive_product V V hV hV
-  have hScale : Γ ⊢[PRAAx] le one scale := by ipra_pos with [hP, ha, hb, hV] using [scale]
   have pair := radius_multiply a b (V*d) (P*(a*b)) hb hPAB
   have both := radius_multiply (a*(V*d)) (b*(P*(a*b))) (P*(b*b)) (V*V)
     (positive_product _ _ hb hPAB) hVV
-  have normalize : Γ ⊢[PRAAx] radiusPoint ((a*(V*d))*(P*(b*b))) ((b*(P*(a*b)))*(V*V)) ≐
-      radiusPoint (d*scale) (V*scale) :=
-    radius_congr (by dsimp only [scale]; ipra_ring) (by dsimp only [scale]; ipra_ring)
-  exact (qmul_congr pair (.eqRefl _)).eqTrans (both.eqTrans (normalize.eqTrans (radius_rescale d V scale hV hScale)))
+  exact (qmul_congr pair (.eqRefl _)).eqTrans (both.eqTrans
+    (radius_cross (C := d) (positive_product _ _ (positive_product _ _ hb hPAB) hVV) hV (by ipra_ring)))
 
-/-- At the right endpoint of the original cell, its time step times the
-unscaled Mellin observation is dominated by the reflected width times
-the majorant of the observation rescaled at raw conductor time. -/
+/-- A bound at the rescaled right endpoint gives a cell majorant
+weighted by the width of the reciprocal interval. -/
 theorem reciprocal_cell_majorized (q upper P V a b : PTm n)
     (hP : Γ ⊢[PRAAx] le one P) (hV : Γ ⊢[PRAAx] le one V)
     (ha : Γ ⊢[PRAAx] le one a) (hab : Γ ⊢[PRAAx] le a b)
@@ -81,9 +72,7 @@ theorem reciprocal_cell_majorized (q upper P V a b : PTm n)
   let target := multiply (reflectedWidth P V a b) upper
   have hb := le_trans ha hab
   have hPAB : Γ ⊢[PRAAx] le one (P*(a*b)) := by ipra_pos with [hP, ha, hb]
-  have contract : Γ ⊢[PRAAx] bounded t one one :=
-    bounded_radius_mono _ _ _ _ _ hb (le_refl one) (by ipra_le! with [hab]) (radius_bounded a b hb)
-  have unit := fraction_majorized t one one (le_refl one) contract
+  have unit := fraction_majorized t one one (le_refl one) (unit_radius a b hb hab)
   have width := fraction_majorized _ _ _ hPAB (radius_bounded (V*monus b a) (P*(a*b)) hPAB)
   have mixed := majorized_multiply w (qmul u q) _ _ width reflected
   have major := majorized_multiply t (qmul w (qmul u q)) _ _ unit mixed
@@ -95,9 +84,8 @@ theorem reciprocal_cell_majorized (q upper P V a b : PTm n)
     (RationalSumConstants.multiply_one_right target (multiply_guard _ _))
   exact majorized_congr read scalar major
 
-/-- A paid squared-norm comparison in the original conductor coordinate
-yields the detector's lower-root majorant at reflected time V/(P·b),
-with its two explicit rounding units. -/
+/-- The squared-norm comparison gives a majorant at reflected time V/(P·b)
+with two rounding units. -/
 theorem reflected_cell_majorized (q reflected P V a b H : PTm n)
     (hP : Γ ⊢[PRAAx] le one P) (hV : Γ ⊢[PRAAx] le one V)
     (ha : Γ ⊢[PRAAx] le one a) (hab : Γ ⊢[PRAAx] le a b) (hH : Γ ⊢[PRAAx] le one H)
@@ -112,4 +100,4 @@ theorem reflected_cell_majorized (q reflected P V a b H : PTm n)
 #print axioms reciprocal_cell_majorized
 #print axioms reflected_cell_majorized
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaReciprocalCellDominance
+end LeanProofs.IPRA.Analysis.GaussianRationalReciprocalCellDominance

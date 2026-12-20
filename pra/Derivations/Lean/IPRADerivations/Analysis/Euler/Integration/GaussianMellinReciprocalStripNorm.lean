@@ -1,15 +1,14 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaReciprocalScaledNorm
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaStripMollifierLowCell
+import IPRADerivations.Analysis.Euler.Integration.GaussianMellinReciprocalScaledNorm
+import IPRADerivations.Analysis.Euler.Integration.GaussianMellinLowCell
 
-/-! The reflected detector majorant controls the original low-time
-Mellin cell throughout the strip, including the horizontal edges. -/
+/-! Reciprocal substitution for a Mellin cell at low time
+with Re(s) ≥ 1/2. -/
 
 set_option autoImplicit false
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaReciprocalStripNorm
+namespace LeanProofs.IPRA.Analysis.GaussianMellinReciprocalStripNorm
 
 open_ipra
-open LeanProofs.IPRA.Analysis
 open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianDominantPairAlgebra (radiusPoint)
 open GaussianEulerIntegrandName (powerF powerData)
@@ -21,22 +20,21 @@ open GaussianRationalSumMajorant (majorized)
 open GaussianRationalSyntheticBounds (add_monotone)
 open RationalArgmin (rationalLE reflexive transitive)
 open RationalArithmetic (add multiply)
-open TwistThetaMarkedEnvelope (lower)
-open TwistThetaReciprocalCellDominance (reflectedWidth reflected_cell_majorized)
-open TwistThetaReciprocalScaledNorm (reflectedError scaled_squared_bound)
-open TwistThetaStripMollifierLowCell (cell_squared_bound)
-open TwistThetaStripMollifierLowPower (original_squared_upper)
+open GaussianWeightedNormRoots (lower)
+open GaussianRationalReciprocalCellDominance (reflectedWidth reflected_cell_majorized)
+open GaussianMellinReciprocalScaledNorm (reflectedError scaled_squared_bound)
+open GaussianMellinLowCell (cell_squared_bound)
+open GaussianMellinLowPower (original_squared_upper)
 open GaussianWeightedNormVariation (weightedNorm)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-/-- The original strip power at a time at most one obeys the same
-reflected detector bound as the power on the left boundary. -/
+/-- The reflected majorant for a critical-line power extends to Re(s) ≥ 1/2. -/
 theorem strip_reflected_cell_majorized (v reflected p z R B P V a b A D E H : PTm n)
     (hs : Γ ⊢[PRAAx] GaussianEulerLowerPowerOrder.source z R B two b V)
     (hP : Γ ⊢[PRAAx] le one P) (hD : Γ ⊢[PRAAx] le one D) (cap : Γ ⊢[PRAAx] bounded v A D)
     (ha : Γ ⊢[PRAAx] le one a) (hab : Γ ⊢[PRAAx] le a b) (hH : Γ ⊢[PRAAx] le one H)
-    (poisson : Γ ⊢[PRAAx] rationalLE (weightedNorm v b V) (add (weightedNorm reflected V (P*b)) E))
+    (comparison : Γ ⊢[PRAAx] rationalLE (weightedNorm v b V) (add (weightedNorm reflected V (P*b)) E))
     (pay : Γ ⊢[PRAAx] rationalLE (reflectedError P V b E p A D) (fraction one (H*H))) :
     let x := powerData z B b V
     let u := ap2 powerF (squarePrecision powerF p x) x
@@ -52,11 +50,11 @@ theorem strip_reflected_cell_majorized (v reflected p z R B P V a b A D E H : PT
     fraction_order _ _ _ _ hF hF (le_congr (mul_comm _ _) (.eqRefl _) (mul_le_mul_right F twice))
   have power := transitive near (add_monotone _ _ _ _ (reflexive (weightedNorm v V b)) room)
   have square := scaled_squared_bound v reflected u p P V b A D E
-    hs.andE₂.andE₁.andE₁ hs.andE₂.andE₁.andE₂ hP power poisson
+    hs.andE₂.andE₁.andE₁ hs.andE₂.andE₁.andE₂ hP power comparison
   have loss := add_monotone _ _ _ _ (reflexive (weightedNorm reflected (P*b) V)) pay
   exact reflected_cell_majorized (qmul u v) reflected P V a b H hP hs.andE₂.andE₁.andE₂ ha hab hH
     (transitive square loss)
 
 #print axioms strip_reflected_cell_majorized
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaReciprocalStripNorm
+end LeanProofs.IPRA.Analysis.GaussianMellinReciprocalStripNorm

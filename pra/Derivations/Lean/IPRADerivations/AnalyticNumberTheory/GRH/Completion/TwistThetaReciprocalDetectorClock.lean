@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaReciprocalBlockVariation
 import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianWeightedNormDistance
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaDetectorRootDistance
+import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianWeightedRootDistance
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaLeftMellinFineCells
 
 /-! One computable reciprocal block clock pays the literal Gaussian,
@@ -23,13 +23,13 @@ open GaussianRationalReciprocalScaledPartition (scaledMesh)
 open RationalArithmetic (add)
 open RationalGaussianEmbedding (embed)
 open TwistThetaAmplitudes (unitAmplitudes)
-open TwistThetaDetectorRootDistance (padded_lower_distance)
+open GaussianWeightedRootDistance (padded_lower_distance)
 open TwistThetaLeftMellinFineCells (thetaRadius)
-open TwistThetaMarkedEnvelope (lower)
+open GaussianWeightedNormRoots (lower)
 open TwistThetaOriginalTruncation (thetaSum)
 open TwistThetaPanelSchedule (mesh precision slope)
 open TwistThetaReciprocalBlockVariation (source_distance)
-open TwistThetaReciprocalCompactMesh (compact_block_coordinates)
+open GaussianRationalReciprocalCompactMesh (compact_block_coordinates)
 open TwistThetaTailIntegrand (theta_bound)
 open GaussianWeightedNormDistance (reciprocal_time_distance weighted_distance)
 

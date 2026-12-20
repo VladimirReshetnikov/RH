@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaReciprocalOriginalRows
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaReciprocalDetectorRowBound
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaReciprocalErrorSchedule
+import IPRADerivations.Analysis.Euler.Integration.GaussianMellinReciprocalErrorSchedule
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaTailIntegrand
 
 /-! A native Poisson comparison of the raw theta samples supplies
@@ -29,7 +29,7 @@ open GaussianMellinPowerNorm (halfReal subst_halfReal)
 open TwistThetaOriginalTruncation (thetaSum subst_thetaSum)
 open TwistThetaReciprocalDetectorRowBound (original_row_dominated strip_original_row_dominated)
 open TwistThetaReciprocalDetectorRows (tagBody tagData subst_tagData)
-open TwistThetaReciprocalErrorSchedule (reflected_error_paid)
+open GaussianMellinReciprocalErrorSchedule (reflected_error_paid)
 open TwistThetaReciprocalOriginalRows (originalBody originalData reversed_original_at subst_originalData)
 open TwistThetaTailIntegrand (theta_bound)
 open GaussianWeightedNormVariation (weightedNorm)

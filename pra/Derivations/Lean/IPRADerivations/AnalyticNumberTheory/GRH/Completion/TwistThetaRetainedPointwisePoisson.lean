@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaLeftMellinCellNorm
+import IPRADerivations.Analysis.RationalArithmetic.Distances.GaussianAxisOrder
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaOrdinaryPointwisePoisson
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaRetainedObservationStability
 
@@ -27,7 +27,7 @@ open RationalGaussianEmbedding (embed embed_multiply)
 open RetainedCharacterDyadicRadius (phaseClock)
 open TwistThetaCharacterAmplitudes (characterBody rawCharacterBody)
 open TwistThetaCoefficientPhaseTransfer (nativeData)
-open TwistThetaLeftMellinCellNorm (upper_from_axis_distance)
+open GaussianAxisOrder (upper_from_axis_distance)
 open TwistThetaOrdinaryObservationStability (cutoff clock)
 open TwistThetaOrdinaryPointwisePoisson (reserve subst_reserve)
 open TwistThetaOriginalTruncation (thetaSum)

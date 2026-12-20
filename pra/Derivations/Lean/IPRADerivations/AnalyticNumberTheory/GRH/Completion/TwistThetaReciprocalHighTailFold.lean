@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaReciprocalHighTailNorm
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaReciprocalOriginalMajorants
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaStripMollifierLowCell
+import IPRADerivations.Analysis.Euler.Integration.GaussianMellinLowCell
 
 /-! The original positive right endpoints in the reflected high-time
 tail have a common norm bound. Summing their original uniform weights
@@ -31,8 +31,8 @@ open TwistThetaOriginalTruncation (thetaSum)
 open TwistThetaReciprocalHighTailNorm (original_high_tail_bound)
 open TwistThetaReciprocalOriginalMajorants (poissonRows subst_poissonRows subst_poissonAt observationError)
 open TwistThetaReciprocalOriginalRows (originalBody originalData reversed_original_at subst_originalData)
-open TwistThetaStripMollifierLowCell (cell_squared_bound)
-open TwistThetaStripMollifierLowPower (original_squared_upper)
+open GaussianMellinLowCell (cell_squared_bound)
+open GaussianMellinLowPower (original_squared_upper)
 open TwistThetaTailIntegrand (theta_bound)
 open GaussianWeightedNormVariation (weightedNorm)
 

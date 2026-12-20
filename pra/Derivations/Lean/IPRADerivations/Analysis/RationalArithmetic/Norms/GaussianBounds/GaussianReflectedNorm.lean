@@ -2,7 +2,7 @@ import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.Gaussian
 import IPRADerivations.Analysis.Inequalities.NonnegativeArithmetic.RationalNonnegativePowers
 import IPRADerivations.Analysis.Optimization.Convexity.Moduli.RationalConvexClockRescale
 import IPRADerivations.Core.LogicTactics
-import IPRADerivations.Analysis.Names.Arithmetic.RationalGaussianNameEmbedding
+import IPRADerivations.Analysis.RationalArithmetic.Distances.GaussianAxisOrder
 
 /-! Compare weighted squared norms at weights `U/V` and `V/(P*U)`.
 These weights multiply to `1/P`. The reflected sample multiplies its
@@ -134,9 +134,7 @@ theorem reflected_norm_comparison {T : PTm n} (x y G P U V A B C e D g F E H : P
   have near := reflected_norm_distance x y G P U V A B C e D g F hP hU hV hD hF
     time reciprocal hx hy hr inputNear multiplierNear
   have paidNear := distance_radius_mono _ _ _ _ _ _ (positive_product F D hF hD) hH paid near
-  have delta := (RationalGaussianNameEmbedding.distance_iff_radius _ _ _ _ hH).iffMp paidNear
-  exact RationalConvexEndpointBudget.order_of_upper _ _ _ _ hH
-    (RationalValueBounds.upper_of_radius _ _ _ _ delta)
+  exact GaussianAxisOrder.upper_from_axis_distance _ _ _ _ hH paidNear
 
 #print axioms reflected_norm_identity
 #print axioms reflected_norm_distance

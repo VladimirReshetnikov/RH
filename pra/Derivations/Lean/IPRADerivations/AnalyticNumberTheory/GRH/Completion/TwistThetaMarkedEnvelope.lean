@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaOriginalMarkedMoments
-import IPRADerivations.Analysis.Polynomials.RootFinding.RealRoots.RationalSquareRootBounds
+import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianWeightedNormRoots
 
 /-! Lower rational square-root observations of the actual timed theta
 norms, with an explicit bound on the width of each bracket. -/
@@ -10,10 +10,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaMarkedEnvelope
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open GaussianRationalMetric (qnormSq qnormSq_represents)
-open GaussianRationalL1 (rawDen rawGaussian raw_den_positive raw_represents)
-open ComplexLogarithmRemainder (normSq)
-open GaussianEuclideanDistanceName (fraction fraction_represents fraction_order)
+open GaussianEuclideanDistanceName (fraction)
+open GaussianWeightedNormRoots (lower upper subst_lower bracket)
 open GaussianRationalFiniteSum renaming sum → gsum, subst_sum → subst_gsum
 open RationalArithmetic (add multiply negative)
 open RationalArgmin (rationalLE rationalLE_congr)
@@ -32,65 +30,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 private def theta (f : PTm 2) (N i x : PTm n) : PTm n :=
   gsum (primeThetaBody f) N (pairT (succ i) x)
 
-private def rawNumerator (thetaValue U : PTm n) : PTm n :=
-  U*normSq (rawGaussian thetaValue)
-
-private def rawDenominator (thetaValue V : PTm n) : PTm n :=
-  V*(rawDen thetaValue*rawDen thetaValue)
-
-def lower (thetaValue U V H : PTm n) : PTm n :=
-  RationalSquareRootBounds.lower (rawNumerator thetaValue U) (rawDenominator thetaValue V) H
-
-def upper (thetaValue U V H : PTm n) : PTm n :=
-  RationalSquareRootBounds.upper (rawNumerator thetaValue U) (rawDenominator thetaValue V) H
-
 ipra_subst theta [subst_gsum]
-ipra_subst rawNumerator [ComplexLogarithmRemainder.subst_normSq, GaussianRationalL1.subst_rawGaussian]
-ipra_subst rawDenominator [GaussianRationalL1.subst_rawDen]
-ipra_subst lower [RationalSquareRootBounds.subst_lower]
-
-private theorem weighted_square_at (v U V : PTm n) (hV : Γ ⊢[PRAAx] le one V) :
-    Γ ⊢[PRAAx] multiply (fraction U V) (qnormSq v) ≐
-      fraction (rawNumerator v U) (rawDenominator v V) := by
-  have hE := raw_den_positive (Γ := Γ) v
-  have hB : Γ ⊢[PRAAx] le one (rawDenominator v V) := by ipra_pos with [hV, hE] using [rawDenominator]
-  have norm := qnormSq_represents v _ _ hE (raw_represents v)
-  have rep := RationalRepresentations.represents_multiply _ _ _ _ _ _ (fraction_represents U V hV) norm
-  apply RationalFiniteSum.canonical_equal _ _ _ _ _ _ (RationalArithmetic.multiply_guard _ _)
-    (RationalNormalForm.normalize_well_formed _ _ hB) rep (fraction_represents _ _ hB) hB hB
-  apply ZT.derive
-  simp only [rawNumerator, rawDenominator, ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_mul, map_mul]
-
-/-- The computed lower endpoint is admissible as a nonnegative envelope.
-The upper endpoint has square strictly above the actual weighted norm,
-and the two endpoints differ by at most (1/H). -/
-theorem bracket (v U V H : PTm n) (hV : Γ ⊢[PRAAx] le one V) (hH : Γ ⊢[PRAAx] le one H) :
-    let w := multiply (fraction U V) (qnormSq v)
-    let l := lower v U V H
-    let u := upper v U V H
-    Γ ⊢[PRAAx] nonnegative l ⋏ (rationalLE (square l) w ⋏
-      (neg (rationalLE (square u) w) ⋏ rationalLE (add u (negative l)) (fraction one H))) := by
-  intro w l u
-  let A := rawNumerator v U
-  let B := rawDenominator v V
-  have hE := raw_den_positive (Γ := Γ) v
-  have hB : Γ ⊢[PRAAx] le one B := by ipra_pos with [hV, hE] using [B, rawDenominator]
-  have den := RationalSquareRootBounds.denominator_positive B H hB hH
-  have read := weighted_square_at v U V hV
-  have low : Γ ⊢[PRAAx] nonnegative l := by
-    change Γ ⊢[PRAAx] rationalLE (fraction zero one) (fraction
-      (RationalSquareRootBounds.root A B H) (RationalSquareRootBounds.denominator B H))
-    exact fraction_order _ _ _ _ (le_refl one) den (by ipra_le!)
-  have squareLow := rationalLE_congr (.eqRefl _) read.eqSymm
-    (RationalSquareRootBounds.lower_square_bound A B H hB hH)
-  have squareHigh : Γ ⊢[PRAAx] neg (rationalLE (square u) w) := by
-    ipra_enter [small] with [read, hB, hH]
-    exact (RationalSquareRootBounds.upper_square_strict A B H hB hH).impE
-      (rationalLE_congr (.eqRefl _) read small)
-  have width := RationalSquareRootBounds.bracket_width A B H hB hH
-  have slack := fraction_order one (RationalSquareRootBounds.denominator B H) one H den hH
-    (by ipra_le! with [hB] using [RationalSquareRootBounds.denominator])
-  exact .andI low (.andI squareLow (.andI squareHigh (rationalLE_congr width.eqSymm (.eqRefl _) slack)))
 
 def sampleData (N U V x H : PTm n) : PTm n :=
   pairT (pairT N x) (pairT (pairT U V) H)

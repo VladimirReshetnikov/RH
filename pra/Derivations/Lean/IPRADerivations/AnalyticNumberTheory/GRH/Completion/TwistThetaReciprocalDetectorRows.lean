@@ -21,7 +21,7 @@ open RationalGaussianRealPart (embedBody embed_congr)
 open RationalSumAdditivity (added_term)
 open RationalSumConstants (constantBody term_constant)
 open TwistThetaDetectorNormSegment (body packet)
-open TwistThetaMarkedEnvelope (lower subst_lower)
+open GaussianWeightedNormRoots (lower subst_lower)
 open TwistThetaOriginalTruncation (thetaSum subst_thetaSum)
 open TwistThetaRefinedPanelQuadrature (fineBody fineValue fine_value_at refinementData subst_refinementData)
 

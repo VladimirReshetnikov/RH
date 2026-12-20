@@ -2,16 +2,15 @@ import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFra
 import IPRADerivations.Analysis.Euler.Integration.GaussianMellinPowerNorm
 import IPRADerivations.Analysis.Euler.PositiveAxis.LowerBounds.Powers.GaussianEulerLowerPowerComparison
 
-/-! On the compact interval below one, the original strip time power has
-squared norm bounded by the detector's reciprocal-time weight. -/
+/-! On (0,1], the squared norm of the Mellin power with
+Re(s) ≥ 1/2 is bounded by reciprocal time. -/
 
 set_option autoImplicit false
 set_option maxHeartbeats 700000
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaStripMollifierLowPower
+namespace LeanProofs.IPRA.Analysis.GaussianMellinLowPower
 
 open_ipra
-open LeanProofs.IPRA.Analysis
 open ComplexLogarithmRemainder (oneCode)
 open GaussianCoefficientNameBounds (unit)
 open GaussianEulerIntegrandName (powerF powerData power_regular)
@@ -46,8 +45,7 @@ private theorem half_reference (R a b : PTm n)
     (GaussianPositiveRationalLogarithm.fraction b a) (cross_symm _ _ _ _ original)
     (original_square_cross oneCode two a b hs half)
 
-/-- Compare the original squared-power name to exact reciprocal time on the
-low part of the strip, using the same reference as the original left edge. -/
+/-- The critical-line power provides an exact reciprocal-time reference. -/
 theorem squared_name_upper (z R B a b : PTm n)
     (h : Γ ⊢[PRAAx] GaussianEulerLowerPowerOrder.source z R B two a b) :
     Γ ⊢[PRAAx] realOrder squareF constantF (squareData z B a b)
@@ -88,4 +86,4 @@ theorem original_squared_upper (p z R B a b : PTm n)
 
 #print axioms original_squared_upper
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaStripMollifierLowPower
+end LeanProofs.IPRA.Analysis.GaussianMellinLowPower

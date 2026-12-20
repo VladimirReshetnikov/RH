@@ -22,7 +22,7 @@ open GaussianRationalMetric (bounded)
 open GaussianRationalSumMajorant (majorized termsMajorized sum_majorized majorized_congr)
 open GaussianRationalSyntheticBounds (add_monotone)
 open RationalAlgebra (add_congr)
-open RationalArgmin (rationalLE rationalLE_congr reflexive transitive)
+open RationalArgmin (rationalLE rationalLE_congr transitive)
 open RationalArithmetic (add)
 open RationalConvexSecants (nonnegative)
 open RationalFiniteCauchySchwarz (nonnegativeRows)
@@ -35,7 +35,7 @@ open TwistThetaAmplitudes (unitAmplitudes subst_unitAmplitudes)
 open TwistThetaDetectorGrid (panelCount subst_panelCount)
 open TwistThetaLeftMellinGrid (gridBody gridData subst_gridData grid_panel_at bounded_from_majorant)
 open TwistThetaRefinedGridQuadrature (refinedGrid refinedGridBody refined_grid_term)
-open TwistThetaRefinedPanelQuadrature (refinementData subst_refinementData fineBody fine_value_at refinedPanel)
+open TwistThetaRefinedPanelQuadrature (refinementData subst_refinementData fine_value_at refinedPanel)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -69,7 +69,7 @@ private theorem panel_nonnegative (f : PTm 2) (N prime U V R j p x z H : PTm n)
   let a := U'*R'+i
   let b := V'*R'
   have ha : Δ ⊢[PRAAx] le one a := le_trans (positive_product _ _ hU hR) (le_add_right (U'*R') i)
-  have lower := (TwistThetaMarkedEnvelope.bracket (TwistThetaOriginalTruncation.thetaSum f N' (succ prime') a b j' p' x' z')
+  have lower := (GaussianWeightedNormRoots.bracket (TwistThetaOriginalTruncation.thetaSum f N' (succ prime') a b j' p' x' z')
     b a H' ha hH).andE₁
   exact rationalLE_congr (.eqRefl _) (fine_value_at f i N' prime' U' V' R' j' p' x' z' H').eqSymm lower
 

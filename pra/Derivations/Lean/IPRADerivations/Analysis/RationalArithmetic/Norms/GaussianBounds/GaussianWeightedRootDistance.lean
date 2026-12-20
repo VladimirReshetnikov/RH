@@ -1,47 +1,28 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaLeftMellinMajorant
-import IPRADerivations.Analysis.Names.Arithmetic.RationalGaussianNameEmbedding
+import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianWeightedNormRoots
+import IPRADerivations.Analysis.RationalArithmetic.Distances.GaussianAxisOrder
+import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.QSumTactics
 
-/-! Root extraction and the actual detector rounding preserve a
-symmetric modulus of the weighted squared-norm observations. -/
+/-! If two weighted squared norms differ by at most `1/H²`, their
+lower square-root observations differ by at most `2/H`. Adding the
+same padding to both observations preserves this estimate. -/
 
 set_option autoImplicit false
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaDetectorRootDistance
+namespace LeanProofs.IPRA.Analysis.GaussianWeightedRootDistance
 
 open_ipra
-open LeanProofs.IPRA.Analysis
-open GaussianEuclideanDistanceName (fraction fraction_represents)
+open GaussianAxisOrder (upper_from_axis_distance distance_from_orders)
+open GaussianEuclideanDistanceName (fraction)
 open GaussianRationalDistanceOrder (distance_congr distance_symmetric)
 open GaussianRationalHorner (positive_product)
 open GaussianRationalMetric (distanceBounded)
-open RationalArgmin (rationalLE transitive denominator_positive)
+open GaussianWeightedNormRoots (lower bracket scalar_le_of_squared_bound)
+open GaussianWeightedNormVariation (weightedNorm)
+open RationalArgmin (rationalLE transitive)
 open RationalArithmetic (add)
 open RationalGaussianEmbedding (embed embed_add)
-open RationalGaussianNameEmbedding (distance_from_radius)
-open RationalSupMetric (numeratorOf denominatorOf)
-open TwistThetaLeftMellinCellNorm (upper_from_axis_distance)
-open TwistThetaLeftMellinMajorant (scalar_le_of_squared_bound)
-open TwistThetaMarkedEnvelope (lower bracket)
-open GaussianWeightedNormVariation (weightedNorm)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem upper_of_add_fraction (a b C D : PTm n) (hD : Γ ⊢[PRAAx] le one D)
-    (h : Γ ⊢[PRAAx] rationalLE a (add b (fraction C D))) :
-    Γ ⊢[PRAAx] RationalValueBounds.upper a b C D := by
-  let B := denominatorOf b
-  let n := numeratorOf b
-  let r := n*ZT.ofNat D+ZT.ofNat C*ZT.ofNat B
-  have hB := denominator_positive (Γ := Γ) b
-  have value := RationalRepresentations.represents_self (Γ := Γ) b
-  have added := RationalRepresentations.represents_add b (fraction C D) n (ZT.ofNat C) B D value
-    (fraction_represents C D hD)
-  apply RationalValueBounds.upper_order_left a (add b (fraction C D)) b C D h
-  apply RationalRepresentedUpper.from_signed _ _ r n (B*D) B C D (positive_product B D hB hD) hB added value
-  apply zle_of_toZ zero
-  simp only [r, RationalRepresentedUpper.left, RationalRepresentedUpper.right, ZT.toZ_add, ZT.toZ_mul, ZT.toZ_ofNat]
-  ipra_simps
-  ring
 
 private theorem lower_le_of_near (z w U V X M H : PTm n)
     (hU : Γ ⊢[PRAAx] le one U) (hX : Γ ⊢[PRAAx] le one X)
@@ -53,8 +34,6 @@ private theorem lower_le_of_near (z w U V X M H : PTm n)
   exact scalar_le_of_squared_bound (lower z M X H) w U V H hU hH
     (transitive (bracket z M X H hX hH).andE₂.andE₁ wupper)
 
-/-- The weighted squared-norm allowance 1/H² gives 2/H between the
-actual lower-root detector observations. -/
 theorem lower_distance (z w U V X M H : PTm n)
     (hU : Γ ⊢[PRAAx] le one U) (hX : Γ ⊢[PRAAx] le one X)
     (hH : Γ ⊢[PRAAx] le one H)
@@ -65,11 +44,8 @@ theorem lower_distance (z w U V X M H : PTm n)
   have forward := lower_le_of_near z w U V X M H hU hX hH near
   have reverse := lower_le_of_near w z X M U V H hX hU hH
     (distance_symmetric _ _ one (H*H) (positive_product H H hH hH) near)
-  exact distance_from_radius a b two H hH (RationalValueBounds.radius_of_upper a b two H
-    (upper_of_add_fraction a b two H hH forward) (upper_of_add_fraction b a two H hH reverse))
+  exact distance_from_orders a b two H hH forward reverse
 
-/-- The same bound holds after the two detector rows receive their
-common positive root padding. -/
 theorem padded_lower_distance (z w U V X M H : PTm n)
     (hU : Γ ⊢[PRAAx] le one U) (hX : Γ ⊢[PRAAx] le one X)
     (hH : Γ ⊢[PRAAx] le one H)
@@ -84,4 +60,4 @@ theorem padded_lower_distance (z w U V X M H : PTm n)
 #print axioms lower_distance
 #print axioms padded_lower_distance
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaDetectorRootDistance
+end LeanProofs.IPRA.Analysis.GaussianWeightedRootDistance

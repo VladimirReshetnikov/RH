@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaLeftMellinPanel
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaStripMollifierLowCell
+import IPRADerivations.Analysis.Euler.Integration.GaussianMellinLowCell
 import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Core.OrderTactics
 
@@ -19,11 +19,11 @@ open GaussianRationalHorner (positive_product)
 open GaussianRationalSumMajorant (majorized majorized_congr termsMajorized)
 open RationalAlgebra (add_congr)
 open RationalArithmetic (add)
-open RationalSumAdditivity (addedBody added_term)
+open RationalSumAdditivity (added_term)
 open RationalSumConstants (constantBody term_constant)
 open TwistThetaAmplitudes (unitAmplitudes subst_unitAmplitudes)
 open TwistThetaLeftMellinFineCells (thetaRadius powerPrecision fineCell fine_cell_support fine_power_clock_paid)
-open TwistThetaLeftMellinPanel (panelBody panelData panelIntegral subst_panelData panel_cell_at majorized_of_cells)
+open TwistThetaLeftMellinPanel (panelData panelIntegral subst_panelData panel_cell_at majorized_of_cells)
 open TwistThetaOriginalTruncation (thetaSum)
 open TwistThetaRefinedPanelQuadrature (refinementData subst_refinementData fineBody fineValue fine_value_at refinedPanel)
 
@@ -54,7 +54,7 @@ private theorem fine_low_cell (f : PTm 2) (i N prime K T panel R j p x z H w W B
   have extra : Γ ⊢[PRAAx] le ((A*A)*(H*H)) (two*(A*A)*(H*H)) := by ipra_le!
   have paid : Γ ⊢[PRAAx] le ((A*A)*(H*H)) ((one*one)*unit k) :=
     le_congr (.eqRefl _) (by ipra_ring) (le_trans extra (fine_power_clock_paid T H))
-  exact TwistThetaStripMollifierLowCell.low_cell_majorized v k w W B a b A one H
+  exact GaussianMellinLowCell.low_cell_majorized v k w W B a b A one H
     source (le_refl one) cap hH paid
 
 /-- An actual complex panel wholly below time one shares the detector's

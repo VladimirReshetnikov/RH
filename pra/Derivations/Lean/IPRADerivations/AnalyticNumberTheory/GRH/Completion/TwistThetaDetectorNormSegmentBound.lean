@@ -30,7 +30,7 @@ open RationalNonnegativeFiniteSums (sum_nonnegative product_nonnegative)
 open RationalReciprocalPowerTail (add_zero_right)
 open TwistThetaDetectorGrid (panelCount)
 open TwistThetaDetectorNormSegment (body packet integral integral_le gaussian_integral_readback)
-open TwistThetaMarkedEnvelope (lower bracket)
+open GaussianWeightedNormRoots (lower bracket)
 open TwistThetaOriginalTruncation (thetaSum)
 open TwistThetaReciprocalDetectorRows (sample fine_at subst_packet)
 

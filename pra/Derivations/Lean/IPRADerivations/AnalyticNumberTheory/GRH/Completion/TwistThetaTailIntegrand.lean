@@ -1,6 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaOriginalTruncation
 import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianWeightedNormVariation
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaMarkedEnvelope
+import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianWeightedNormRoots
 import IPRADerivations.Analysis.Series.ReciprocalSquares.GaussianReciprocalSquarePrefixBound
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.RationalSumConstants
 import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianFiniteSumSquaredNorm
@@ -27,7 +27,7 @@ open RationalSumConstants (multiply_one_right)
 open RetainedBoundedSquareSummation (prefix_bound)
 open TwistThetaAmplitudes (unitAmplitudes amplitude_at subst_unitAmplitudes)
 open TwistThetaCandidateReadback (primeThetaBody)
-open TwistThetaMarkedEnvelope (lower bracket)
+open GaussianWeightedNormRoots (lower bracket)
 open TwistThetaOriginalCoefficients (originalBody originalData subst_originalData)
 open TwistThetaOriginalTruncation (thetaSum prime_row_inverse_square)
 open GaussianWeightedNormVariation (weightedNorm scalar_le_of_square_bound)

@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaStripMollifierLowCell
+import IPRADerivations.Analysis.Euler.Integration.GaussianMellinLowCell
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaRightNamedKernel
 
 /-! The parity-one Gamma kernel cancels the possible inverse-square-root
@@ -33,8 +33,8 @@ open TwistThetaGaussianParityVariation (sample)
 open TwistThetaGaussianVariation (unit_sample)
 open TwistThetaRightNamedKernel (namedCell)
 open TwistThetaRightPhase (rawPhase)
-open TwistThetaStripMollifierLowCell (cell_squared_bound)
-open TwistThetaStripMollifierLowPower (original_squared_upper)
+open GaussianMellinLowCell (cell_squared_bound)
+open GaussianMellinLowPower (original_squared_upper)
 open GaussianWeightedNormVariation (weightedNorm)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
