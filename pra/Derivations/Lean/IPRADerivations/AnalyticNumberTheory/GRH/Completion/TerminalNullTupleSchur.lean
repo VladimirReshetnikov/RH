@@ -13,23 +13,14 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open TerminalModelGuard (theory maximal)
-open TerminalModelInstances (all_iff)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
 open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
-open HeckeColengthResidueSums (weightedVector weighted_vector_at coordinateBody coordinate_body_at)
-open HeckeColengthPackedMinor (width)
+open LeanProofs.IPRA.Foundations.MaximalContexts (item)
 open Primes (prime)
-open Valuation (val)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open TerminalJetExponential (scales)
-open RationalSupMetric (numeratorOf denominatorOf)
+open RationalSupMetric (denominatorOf)
 open RationalPrimeValuation (nonzero)
-open TerminalSourceFamilyTable (horizon)
-open LeanProofs.IPRA.Foundations.RuntimePermutationWords (digit subst_digit)
 
 variable {Γ : List (Fm PTm 1)}
 
@@ -51,15 +42,13 @@ theorem schur_detect (u : PTm 1) :
     ∃ l : PTm 1, lt l a.degree ∈ theory M x ∧
       (rem (entry Z l) (pw a.p (succ H)) ≐ zero) ∉ theory M x := by
   intro H Z
-  have nil : Uses (theory M x) [] := by simp [Uses]
-  have use := prepend hp nil
-  have pos := close (maximal M x) use (a.positive (item use 0))
+  have pos := of_derivation (ipra_uses [hp]) (a.positive Prf.hyp0)
   obtain ⟨hl,live⟩ := a.detect hp ok R i hi fits hq g u
   refine twist_product_witness g a.p a.degree a.S H (a.squares H) (a.exponents b) a.Q
     (a.total H (a.weights H u R)) _ hp pos ?_ hl live
   intro s hs
-  have ctx := prepend hp (prepend hb (prepend hs (prepend (ok s hs).2.1 nil)))
-  exact close (maximal M x) ctx (a.twist_site H b s (item ctx 0) (item ctx 1) (item ctx 2) (item ctx 3))
+  have ctx := ipra_uses [hp, hb, hs, (ok s hs).2.1]
+  exact of_derivation ctx (a.twist_site H b s (item ctx 0) (item ctx 1) (item ctx 2) (item ctx 3))
 
 theorem schur_estimate (D I C d w : PTm 1) (hs : scales a.p D I C ∈ theory M x)
     (perm : a.permutation ∈ theory M x) (lim : a.limited ∈ theory M x) :
@@ -71,7 +60,7 @@ theorem schur_estimate (D I C d w : PTm 1) (hs : scales a.p D I C ∈ theory M x
         clearedEstimate a.p a.J D I C d cost w a.fees (entry R i) ∈ theory M x) := by
   intro u H Z
   obtain ⟨l,hl,live⟩ := a.schur_detect g hp ok b hb R i hi fits hq u
-  exact ⟨l,hl,live,fun cost => a.of_live_jet hp g D I C d w hs perm lim _ cost _ hq live⟩
+  exact ⟨l,hl,live,fun cost => a.of_live_jet hp D I C d w hs perm lim _ cost _ hq live⟩
 
 #print axioms schur_detect
 #print axioms schur_estimate

@@ -13,17 +13,10 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.ConciseIPRA
 open LeanProofs.IPRA.Foundations.ModelCompleteness (PRAModel)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
-open TerminalModelGuard (theory maximal)
-open TerminalModelInstances (all_iff)
-open TerminalModelNumerals (Generated)
-open TerminalContext (Uses close)
-open TerminalRateAccount (prepend item)
-open HeckeColengthResidueSums (weightedVector weighted_vector_at coordinateBody coordinate_body_at)
-open HeckeColengthPackedMinor (width)
+open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
+open LeanProofs.IPRA.Foundations.GeneratedModels (theory of_derivation)
+open LeanProofs.IPRA.Foundations.MaximalContexts (item)
 open Primes (prime)
-open Valuation (val)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open TerminalJetExponential (scales)
 open RationalSupMetric (numeratorOf denominatorOf)
@@ -40,7 +33,7 @@ variable {M : PRAModel} {x : M.V} (a : FrameData 1)
 
 include hp h hm hN hQ hi hq
 
-theorem replay_estimate (g : Generated M x) (D I C d cost w : PTm 1)
+theorem replay_estimate (D I C d cost w : PTm 1)
     (hs : scales a.p D I C ∈ theory M x)
     (perm : a.permutation ∈ theory M x) (limited : a.limited ∈ theory M x)
     (jets :
@@ -50,15 +43,13 @@ theorem replay_estimate (g : Generated M x) (D I C d cost w : PTm 1)
         (entry (a.replaySample u R i) l)) :
     clearedEstimate a.p a.J D I C d cost w a.fees (entry R i) ∈ theory M x := by
   let u := a.shift D I d w
-  have nil : Uses (theory M x) [] := by simp [Uses]
-  have sizes := prepend hm (prepend hN (prepend hQ (prepend hi (prepend hq nil))))
-  have use := prepend hp (prepend h sizes)
-  have live := close (maximal M x) use (a.replay_live (item use 0) (item use 1) (item use 2)
+  have use := ipra_uses [hp, h, hm, hN, hQ, hi, hq]
+  have live := of_derivation use (a.replay_live (item use 0) (item use 1) (item use 2)
     (item use 3) (item use 4) u R i (item use 5) (item use 6))
-  obtain ⟨z,jet,hz⟩ := JetCombination.live_jet g hp jets live.2
+  obtain ⟨z,jet,hz⟩ := JetCombination.live_jet hp jets live.2
   have order := order_of_expansion a.p (zabs (numeratorOf (entry R i))) u d cost _ z hp hq hz jet
-  have data := prepend hp (prepend hs (prepend perm (prepend limited (prepend order nil))))
-  exact close (maximal M x) data (recover_price a.p a.J D I C d cost w a.cost a.fees (entry R i)
+  have data := ipra_uses [hp, hs, perm, limited, order]
+  exact of_derivation data (recover_price a.p a.J D I C d cost w a.cost a.fees (entry R i)
     (item data 0) (item data 1) (a.price (item data 0) (item data 2) (item data 3)) (item data 4))
 
 #print axioms replay_estimate

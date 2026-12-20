@@ -3589,7 +3589,7 @@ The two premises are quantifier-free, so derivations in classical PRA also suffi
 | [`GRH/Completion/TerminalNullReplaySum`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplaySum.lean) | Compute the weighted sum on the original marking using height-dependent direction matrices. |
 | [`GRH/Completion/TerminalNullReplayEvaluate`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplayEvaluate.lean) | Prove that these changed products evaluate to the original table if each selected determinant is preserved. |
 | [`GRH/Completion/TerminalNullReplaySample`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplaySample.lean) | Replay the network directly on the marked family and retain the original detecting coordinate at the required precision. |
-| [`GRH/Completion/TerminalNullReplayVanishing`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplayVanishing.lean) | Reassemble vanishing of all summands into vanishing of the internal sum, even with a nonstandard upper bound. |
+| [`ModularArithmetic/ModelCombinations`](Lean/IPRADerivations/AnalyticNumberTheory/ModularArithmetic/ModelCombinations.lean) | For any positive modulus, a nonzero combination at a point of a PRA model has a nonzero generator modulo that modulus. |
 | [`GRH/Completion/TerminalNullReplayCombination`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplayCombination.lean) | Extract a surviving signed jet from nested linear combinations with arbitrary coefficients modulo the distinguishing power. |
 | [`GRH/Completion/TerminalNullReplayEstimate`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplayEstimate.lean) | Obtain the local cleared estimate from a jet combination at the original detection coordinate of the replayed row. |
 | [`GRH/Completion/TerminalNullRadixSpacing`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullRadixSpacing.lean) | Bound the distinct powers of p used to separate the labels of different sites. |
@@ -11479,9 +11479,11 @@ determinant factor or search for a new coordinate is needed.
 [`FrameData.replay_estimate`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplayEstimate.lean) reduces the cleared estimate to
 writing this one residue as a [`JetCombination`](Lean/IPRADerivations/AnalyticNumberTheory/GRH/Completion/TerminalNullReplayCombination.lean) at this one
 precision. The class allows congruence, arbitrary scalar multiples,
-addition and internally bounded sums of admissible jets. In a generated
-model, vanishing at every index implies vanishing of the sum, even
-when the number of terms is nonstandard. Hence some jet survives.
+addition and internally bounded sums of admissible jets. At any point of a PRA
+model, bounded search supplies a term naming a failed summand test
+if one exists. Thus vanishing at every term index implies vanishing
+of the sum, even when its length is nonstandard. Applying this to
+each nested sum yields a jet with nonzero residue.
 
 #### Combining different sites
 
