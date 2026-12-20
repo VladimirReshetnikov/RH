@@ -1,5 +1,6 @@
 import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Foundations.BoundedInduction
+import IPRADerivations.Analysis.Polynomials.Products.Convolution.GaussianPolynomialLowJetProduct
 import IPRADerivations.Analysis.Polynomials.Coefficients.Operations.GaussianRationalEulerCoefficients
 import IPRADerivations.Analysis.Polynomials.Interpolation.GaussianRationalGridCoefficientEquality
 import IPRADerivations.Analysis.Exponential.Polynomials.Coefficients.GaussianRationalPolynomialExponentialStability
@@ -19,13 +20,14 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianRationalPolynomialPowerEuler
 
 open_ipra
+open GaussianPolynomialLowJetProduct (jetEqual jet_at jet_formula product_reader)
 open GaussianRationalHorner (qzero qmul evaluate)
 open GaussianRationalSyntheticDivision (qmul_congr canonicalCoefficients)
 open GaussianRationalPolynomialProduct (product product_length product_canonical product_evaluation)
 open GaussianRationalCoefficientScaling (scaled scaled_length evaluation_linearity)
 open GaussianRationalPolynomialPowers (powerPrefix prefix_length)
 open GaussianRationalEulerCoefficients (euler euler_length euler_canonical)
-open GaussianRationalLowCoefficientConvolution (exponentCoefficient)
+open GaussianRationalLowCoefficientConvolution (exponentCoefficient exponent_inside)
 open GaussianRationalNaturalScale (naturalPoint)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
@@ -56,19 +58,11 @@ theorem product_associative_coefficient (P Q R N M L i : PTm n)
     (hR : Γ ⊢[PRAAx] length R ≐ succ L) (hi : Γ ⊢[PRAAx] le i ((N+M)+L)) : Γ ⊢[PRAAx]
     entry (product (product P Q N M) R (N+M) L) i ≐
       entry (product P (product Q R M L) N (M+L)) i := by
-  have hp := shift_length P N hP
-  have hq := shift_length Q M hQ
-  have hr := shift_length R L hR
-  have hg : Γ ⊢[PRAAx] GaussianRationalGridCoefficientEquality.gridEqual
-      (product (product P Q N M) R (N+M) L) (product P (product Q R M L) N (M+L)) ((N+M)+L) := by
-    refine .allI (.impI ?_)
-    let Δ := le (var 0) (Syn.shift ((N+M)+L)) :: Γ.map Fm.shift
-    simpa only [Δ,Syn.shift,GaussianRationalPolynomialProduct.subst_product,PTm.subst_add] using
-      product_associative_value (Syn.shift P) (Syn.shift Q) (Syn.shift R) (Syn.shift N) (Syn.shift M) (Syn.shift L)
-        (GaussianRationalFiniteGridIdentity.gridPoint (var 0)) hp.wk hq.wk hr.wk
-  exact GaussianRationalGridCoefficientEquality.coefficient_equal _ _ _ i
+  refine GaussianRationalGridCoefficientEquality.coefficient_equal _ _ _ i
     (product_length _ _ _ _) ((product_length _ _ _ _).eqTrans (congrSucc (by ipra_ring)))
-    (product_canonical _ _ _ _) (product_canonical _ _ _ _) hg hi
+    (product_canonical _ _ _ _) (product_canonical _ _ _ _) ?_ hi
+  ipra_enter [_index] with [hP, hQ, hR]
+  exact product_associative_value _ _ _ _ _ _ _ hP hQ hR
 
 theorem product_commutative_value (P Q N M z : PTm n) (hP : Γ ⊢[PRAAx] length P ≐ succ N)
     (hQ : Γ ⊢[PRAAx] length Q ≐ succ M) : Γ ⊢[PRAAx]
@@ -78,18 +72,11 @@ theorem product_commutative_value (P Q N M z : PTm n) (hP : Γ ⊢[PRAAx] length
 theorem product_commutative_coefficient (P Q N M i : PTm n) (hP : Γ ⊢[PRAAx] length P ≐ succ N)
     (hQ : Γ ⊢[PRAAx] length Q ≐ succ M) (hi : Γ ⊢[PRAAx] le i (N+M)) : Γ ⊢[PRAAx]
     entry (product P Q N M) i ≐ entry (product Q P M N) i := by
-  have hp := shift_length P N hP
-  have hq := shift_length Q M hQ
-  have hg : Γ ⊢[PRAAx] GaussianRationalGridCoefficientEquality.gridEqual
-      (product P Q N M) (product Q P M N) (N+M) := by
-    refine .allI (.impI ?_)
-    let Δ := le (var 0) (Syn.shift (N+M)) :: Γ.map Fm.shift
-    simpa only [Δ,Syn.shift,GaussianRationalPolynomialProduct.subst_product] using
-      product_commutative_value (Syn.shift P) (Syn.shift Q) (Syn.shift N) (Syn.shift M)
-        (GaussianRationalFiniteGridIdentity.gridPoint (var 0)) hp.wk hq.wk
-  exact GaussianRationalGridCoefficientEquality.coefficient_equal _ _ _ i
+  refine GaussianRationalGridCoefficientEquality.coefficient_equal _ _ _ i
     (product_length P Q N M) ((product_length Q P M N).eqTrans (congrSucc (add_comm _ _)))
-    (product_canonical _ _ _ _) (product_canonical _ _ _ _) hg hi
+    (product_canonical _ _ _ _) (product_canonical _ _ _ _) ?_ hi
+  ipra_enter [_index] with [hP, hQ]
+  exact product_commutative_value _ _ _ _ _ hP hQ
 
 theorem scaled_left_value (P Q N M a z : PTm n) (hP : Γ ⊢[PRAAx] length P ≐ succ N)
     (hQ : Γ ⊢[PRAAx] length Q ≐ succ M) : Γ ⊢[PRAAx]
@@ -105,18 +92,11 @@ theorem scaled_left_value (P Q N M a z : PTm n) (hP : Γ ⊢[PRAAx] length P ≐
 theorem scaled_left_coefficient (P Q N M a i : PTm n) (hP : Γ ⊢[PRAAx] length P ≐ succ N)
     (hQ : Γ ⊢[PRAAx] length Q ≐ succ M) (hi : Γ ⊢[PRAAx] le i (N+M)) : Γ ⊢[PRAAx]
     entry (product (scaled P a) Q N M) i ≐ entry (scaled (product P Q N M) a) i := by
-  have hp := shift_length P N hP
-  have hq := shift_length Q M hQ
-  have hg : Γ ⊢[PRAAx] GaussianRationalGridCoefficientEquality.gridEqual
-      (product (scaled P a) Q N M) (scaled (product P Q N M) a) (N+M) := by
-    refine .allI (.impI ?_)
-    let Δ := le (var 0) (Syn.shift (N+M)) :: Γ.map Fm.shift
-    simpa only [Δ,Syn.shift,GaussianRationalPolynomialProduct.subst_product,GaussianRationalCoefficientScaling.subst_scaled] using
-      scaled_left_value (Syn.shift P) (Syn.shift Q) (Syn.shift N) (Syn.shift M) (Syn.shift a)
-        (GaussianRationalFiniteGridIdentity.gridPoint (var 0)) hp.wk hq.wk
-  exact GaussianRationalGridCoefficientEquality.coefficient_equal _ _ _ i
+  refine GaussianRationalGridCoefficientEquality.coefficient_equal _ _ _ i
     (product_length _ _ _ _) ((scaled_length _ _).eqTrans (product_length _ _ _ _))
-    (product_canonical _ _ _ _) (GaussianPolynomialDeterminantTerms.scaled_canonical _ _) hg hi
+    (product_canonical _ _ _ _) (GaussianPolynomialDeterminantTerms.scaled_canonical _ _) ?_ hi
+  ipra_enter [_index] with [hP, hQ]
+  exact scaled_left_value _ _ _ _ _ _ hP hQ
 
 /-- The r-th target is the Euler derivative of the positive power r+1.
 Its original predecessor power is stored explicitly, avoiding subtraction
@@ -196,7 +176,7 @@ theorem base_euler_coefficient (C N K e : PTm n) (hC : Γ ⊢[PRAAx] length C �
       (euler_congr (.eqRefl _) (one_mul N)) (one_mul N) (.eqRefl _)).eqTrans
       ((GaussianRationalEulerCoefficients.euler_exponent _ N e he).eqTrans
         (GaussianRationalNaturalScale.natScale_congr (.eqRefl _)
-          ((GaussianRationalLowCoefficientConvolution.exponent_inside _ N e he).eqTrans
+          ((exponent_inside _ N e he).eqTrans
             (prefix_one_coefficient C N K _ hC hCan hK (GaussianRationalMonicReconstruction.monus_le_left _ _)))))
   let U := GaussianRationalMonicReduction.singleton (GaussianRationalSyntheticDivision.qone : PTm n)
   have hCode : Γ ⊢[PRAAx] powerEuler C N K zero ≐ scaled (product (euler C N) U N zero) (naturalPoint one) :=
@@ -207,52 +187,29 @@ theorem base_euler_coefficient (C N K e : PTm n) (hC : Γ ⊢[PRAAx] length C �
   have hr : Γ ⊢[PRAAx] exponentCoefficient (powerEuler C N K zero) (one*N) e ≐
       GaussianRationalNaturalScale.natScale e (entry C (monus N e)) :=
     (GaussianRationalPolynomialExponentialStability.exponent_congr hCode (one_mul N) (.eqRefl _)).eqTrans
-      ((GaussianRationalLowCoefficientConvolution.exponent_inside _ N e he).eqTrans
+      ((exponent_inside _ N e he).eqTrans
         ((scaled_unit_coefficient _ N _ hLen (product_canonical _ _ _ _) (GaussianRationalMonicReconstruction.monus_le_left _ _)).eqTrans
           ((unit_right_coefficient (euler C N) N _ (euler_length C N) (euler_canonical C N)
             (GaussianRationalMonicReconstruction.monus_le_left _ _)).eqTrans
               (GaussianRationalEulerCoefficients.euler_entry_exponent C N e he))))
   exact hl.eqTrans hr.eqSymm
 
-def lowEqual (P Q D H : PTm n) : Fm PTm n := .all
-  (lt (var 0) (succ (Syn.shift H)) ⟶
-    exponentCoefficient (Syn.shift P) (Syn.shift D) (var 0) ≐ exponentCoefficient (Syn.shift Q) (Syn.shift D) (var 0))
-ipra_subst lowEqual [Syn.subst_shift, Syn.shift_subst]
+def lowEqual (P Q D H : PTm n) : Fm PTm n := jetEqual P D Q D H
+ipra_subst lowEqual
+ipra_bounded lowEqual (P Q D H) as lowSyntax low_formula using [jet_formula]
+
 theorem low_equal_at (P Q D H e : PTm n) (h : Γ ⊢[PRAAx] lowEqual P Q D H)
-    (he : Γ ⊢[PRAAx] le e H) : Γ ⊢[PRAAx] exponentCoefficient P D e ≐ exponentCoefficient Q D e := by
-  have gate : Γ ⊢[PRAAx] lt e (succ H) ⟶ exponentCoefficient P D e ≐ exponentCoefficient Q D e := by
-    simpa only [lowEqual,Fm.subst_imp,Fm.subst_eq,subst_lt,ConciseIPRA.PTm.subst_succ,
-      GaussianRationalLowCoefficientConvolution.subst_exponentCoefficient,Syn.subst_var,Syn.inst_zero,Syn.subst_inst_shift] using h.allE e
-  exact .impE gate ((succ_monus_succ _ _).eqTrans he)
+    (he : Γ ⊢[PRAAx] le e H) : Γ ⊢[PRAAx] exponentCoefficient P D e ≐ exponentCoefficient Q D e :=
+  jet_at P D Q D H e h he
 
 theorem low_product_left (P Q R D M H e : PTm n) (h : Γ ⊢[PRAAx] lowEqual P Q D H)
     (he : Γ ⊢[PRAAx] le e H) (hD : Γ ⊢[PRAAx] le e D) (hM : Γ ⊢[PRAAx] le e M) : Γ ⊢[PRAAx]
     entry (product P R D M) (monus (D+M) e) ≐ entry (product Q R D M) (monus (D+M) e) := by
-  have hh : Γ.map Fm.shift ⊢[PRAAx] lowEqual (Syn.shift P) (Syn.shift Q) (Syn.shift D) (Syn.shift H) := by
-    simpa only [Fm.shift,subst_lowEqual,Syn.shift] using h.shift
-  have hs : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift e) (Syn.shift H) := by
-    simpa only [Fm.shift,subst_le,Syn.shift] using he.shift
-  have hd : Γ.map Fm.shift ⊢[PRAAx] le (Syn.shift e) (Syn.shift D) := by
-    simpa only [Fm.shift,subst_le,Syn.shift] using hD.shift
-  have hsum : Γ ⊢[PRAAx] GaussianRationalLowCoefficientConvolution.cauchySum P R D M e ≐
-      GaussianRationalLowCoefficientConvolution.cauchySum Q R D M e := by
-    refine GaussianRationalFiniteSum.sum_congr_bounded GaussianRationalLowCoefficientConvolution.termBody
-      GaussianRationalLowCoefficientConvolution.termBody (succ e) (GaussianRationalLowCoefficientConvolution.data P R D M e)
-        (GaussianRationalLowCoefficientConvolution.data Q R D M e) (.allI (.impI ?_))
-    let Δ := lt (var 0) (succ (Syn.shift e)) :: Γ.map Fm.shift
-    have hi : Δ ⊢[PRAAx] le (var 0) (Syn.shift e) := (succ_monus_succ _ _).eqSymm.eqTrans Prf.hyp0
-    have hir := le_trans hi hd.wk
-    have hentry : Δ ⊢[PRAAx] entry (Syn.shift P) (monus (Syn.shift D) (var 0)) ≐
-        entry (Syn.shift Q) (monus (Syn.shift D) (var 0)) :=
-      (GaussianRationalLowCoefficientConvolution.exponent_inside _ _ _ hir).eqSymm.eqTrans
-        ((low_equal_at _ _ _ _ _ hh.wk (le_trans hi hs.wk)).eqTrans
-          (GaussianRationalLowCoefficientConvolution.exponent_inside _ _ _ hir))
-    simpa only [Δ,Syn.shift,ConciseIPRA.PTm.subst_succ,GaussianRationalLowCoefficientConvolution.subst_data] using
-      (GaussianRationalLowCoefficientConvolution.term_at (Γ := Δ) (Syn.shift P) (Syn.shift R) (Syn.shift D) (Syn.shift M) (Syn.shift e) (var 0)).eqTrans
-        ((qmul_congr hentry (.eqRefl _)).eqTrans
-          (GaussianRationalLowCoefficientConvolution.term_at (Syn.shift Q) (Syn.shift R) (Syn.shift D) (Syn.shift M) (Syn.shift e) (var 0)).eqSymm)
-  exact (GaussianRationalLowCoefficientConvolution.coefficient_cauchy P R D M e hD hM).eqTrans
-    (hsum.eqTrans (GaussianRationalLowCoefficientConvolution.coefficient_cauchy Q R D M e hD hM).eqSymm)
+  have hDM := le_trans hD (le_add_right D M)
+  have hR : Γ ⊢[PRAAx] jetEqual R M R M H := .allI (.impI (.eqRefl _))
+  exact (exponent_inside _ _ _ hDM).eqSymm.eqTrans
+    ((product_reader P D R M Q D R M H e h hR he hD hM hD hM).eqTrans
+      (exponent_inside _ _ _ hDM))
 
 theorem chain_coefficient (C N K r i : PTm n) (hC : Γ ⊢[PRAAx] length C ≐ succ N)
     (hr : Γ ⊢[PRAAx] lt r K) (hi : Γ ⊢[PRAAx] le i ((N+r*N)+N)) : Γ ⊢[PRAAx]
@@ -310,7 +267,7 @@ theorem power_euler_step_point (C N K r e : PTm n) (hC : Γ ⊢[PRAAx] length C 
   have hLeib : Γ ⊢[PRAAx]
       exponentCoefficient (euler (powerPrefix C N K (succ (succ r))) (succ (succ r)*N)) (succ (succ r)*N) e ≐
         GaussianRationalHorner.qadd (entry (product (euler P D) C D N) I) (entry (product P (euler C N) D N) I) :=
-    hL.eqTrans ((GaussianRationalLowCoefficientConvolution.exponent_inside _ T e hT).eqTrans
+    hL.eqTrans ((exponent_inside _ T e hT).eqTrans
       ((GaussianRationalEulerCoefficients.product_leibniz P C D N e hD he).eqTrans
         (GaussianRationalPolynomialBuffers.added_lookup _ _ _ I ((succ_monus_succ _ _).eqTrans hI))))
   have hFirst : Γ ⊢[PRAAx] entry (product (euler P D) C D N) I ≐ qmul (naturalPoint (succ r)) (entry S I) :=
@@ -325,12 +282,11 @@ theorem power_euler_step_point (C N K r e : PTm n) (hC : Γ ⊢[PRAAx] length C 
   have hR : Γ ⊢[PRAAx] exponentCoefficient (powerEuler C N K (succ r)) (succ (succ r)*N) e ≐
       qmul (naturalPoint (succ (succ r))) (entry S I) :=
     (GaussianRationalPolynomialExponentialStability.exponent_congr (.eqRefl _) (by unfold T D; ipra_ring) (.eqRefl _)).eqTrans
-      ((GaussianRationalLowCoefficientConvolution.exponent_inside _ T e hT).eqTrans
+      ((exponent_inside _ T e hT).eqTrans
         (GaussianRationalCoefficientScaling.scaled_lookup S _ I hIR))
   exact hLeib.eqTrans ((GaussianRationalSyntheticDivision.qadd_congr hFirst hSecond).eqTrans
     ((natural_successor_sum r (entry S I) hCan).eqTrans hR.eqSymm))
 
-ipra_bounded lowEqual (P Q D H) as lowSyntax low_formula
 def powerLaw (C N K r : PTm n) : Fm PTm n := lt r K ⟶
   lowEqual (euler (powerPrefix C N K (succ r)) (succ r*N)) (powerEuler C N K r) (succ r*N) N
 ipra_bounded powerLaw (C N K r) as powerSyntax power_formula using [low_formula]
@@ -339,36 +295,15 @@ ipra_subst powerLaw
 theorem base_low (C N K : PTm n) (hC : Γ ⊢[PRAAx] length C ≐ succ N)
     (hCan : Γ ⊢[PRAAx] canonicalCoefficients C) (hK : Γ ⊢[PRAAx] lt zero K) : Γ ⊢[PRAAx]
     lowEqual (euler (powerPrefix C N K one) (one*N)) (powerEuler C N K zero) (one*N) N := by
-  have hc := shift_length C N hC
-  have hh : Γ.map Fm.shift ⊢[PRAAx] canonicalCoefficients (Syn.shift C) := by
-    simpa only [Fm.shift,GaussianRationalSyntheticDivision.subst_canonicalCoefficients,Syn.shift] using hCan.shift
-  have hk : Γ.map Fm.shift ⊢[PRAAx] lt zero (Syn.shift K) := by
-    simpa only [Fm.shift,subst_lt,ConciseIPRA.PTm.subst_zero,Syn.shift] using hK.shift
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (succ (Syn.shift N)) :: Γ.map Fm.shift
-  have he : Δ ⊢[PRAAx] le (var 0) (Syn.shift N) := (succ_monus_succ _ _).eqSymm.eqTrans Prf.hyp0
-  simpa only [Δ,Syn.shift,GaussianRationalEulerCoefficients.subst_euler,GaussianRationalPolynomialPowers.subst_prefix,
-    subst_powerEuler,ConciseIPRA.PTm.subst_succ,ConciseIPRA.PTm.subst_zero,PTm.subst_mul] using
-    base_euler_coefficient (Syn.shift C) (Syn.shift N) (Syn.shift K) (var 0) hc.wk hh.wk hk.wk he
+  ipra_enter [he] with [hC, hCan, hK] using [one]
+  exact base_euler_coefficient _ _ _ (var 0) hC hCan hK (Order.le_of_lt_succ he)
 
 theorem step_low (C N K r : PTm n) (hC : Γ ⊢[PRAAx] length C ≐ succ N)
     (ih : Γ ⊢[PRAAx] lowEqual (euler (powerPrefix C N K (succ r)) (succ r*N)) (powerEuler C N K r) (succ r*N) N)
     (hr : Γ ⊢[PRAAx] lt (succ r) K) : Γ ⊢[PRAAx]
     lowEqual (euler (powerPrefix C N K (succ (succ r))) (succ (succ r)*N)) (powerEuler C N K (succ r)) (succ (succ r)*N) N := by
-  have hc := shift_length C N hC
-  have hh : Γ.map Fm.shift ⊢[PRAAx] lowEqual
-      (euler (powerPrefix (Syn.shift C) (Syn.shift N) (Syn.shift K) (succ (Syn.shift r))) (succ (Syn.shift r)*Syn.shift N))
-      (powerEuler (Syn.shift C) (Syn.shift N) (Syn.shift K) (Syn.shift r)) (succ (Syn.shift r)*Syn.shift N) (Syn.shift N) := by
-    simpa only [Fm.shift,subst_lowEqual,GaussianRationalEulerCoefficients.subst_euler,GaussianRationalPolynomialPowers.subst_prefix,
-      subst_powerEuler,ConciseIPRA.PTm.subst_succ,PTm.subst_mul,Syn.shift] using ih.shift
-  have hk : Γ.map Fm.shift ⊢[PRAAx] lt (succ (Syn.shift r)) (Syn.shift K) := by
-    simpa only [Fm.shift,subst_lt,ConciseIPRA.PTm.subst_succ,Syn.shift] using hr.shift
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (succ (Syn.shift N)) :: Γ.map Fm.shift
-  have he : Δ ⊢[PRAAx] le (var 0) (Syn.shift N) := (succ_monus_succ _ _).eqSymm.eqTrans Prf.hyp0
-  simpa only [Δ,Syn.shift,GaussianRationalEulerCoefficients.subst_euler,GaussianRationalPolynomialPowers.subst_prefix,
-    subst_powerEuler,ConciseIPRA.PTm.subst_succ,PTm.subst_mul] using
-    power_euler_step_point (Syn.shift C) (Syn.shift N) (Syn.shift K) (Syn.shift r) (var 0) hc.wk hh.wk hk.wk he
+  ipra_enter [he] with [hC, ih, hr]
+  exact power_euler_step_point _ _ _ _ (var 0) hC ih hr (Order.le_of_lt_succ he)
 
 theorem power_base (C N K : PTm n) (hC : Γ ⊢[PRAAx] length C ≐ succ N)
     (hCan : Γ ⊢[PRAAx] canonicalCoefficients C) : Γ ⊢[PRAAx] powerLaw C N K zero :=
@@ -408,7 +343,7 @@ theorem zero_degree_euler (C e : PTm n) : Γ ⊢[PRAAx]
     exponentCoefficient (euler C zero) zero e ≐ qzero := by
   refine .orE (zero_or_succ e) ?_ ?_
   · exact (GaussianRationalPolynomialExponentialStability.exponent_congr (.eqRefl _) (.eqRefl _) Prf.hyp0).eqTrans
-      ((GaussianRationalLowCoefficientConvolution.exponent_inside _ zero zero (le_refl _)).eqTrans
+      ((exponent_inside _ zero zero (le_refl _)).eqTrans
         ((entry_congr (.eqRefl _) (monus_self zero)).eqTrans (GaussianRationalEulerCoefficients.euler_constant _ _)))
   · exact GaussianRationalLowCoefficientConvolution.exponent_outside _ _ e
       (Order.zero_lt_of_eq_succ Prf.hyp0)

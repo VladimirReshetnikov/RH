@@ -1,5 +1,6 @@
 import IPRADerivations.Core.BinderTactics
 import IPRADerivations.Foundations.BoundedInduction
+import IPRADerivations.Analysis.Polynomials.Products.Convolution.GaussianPolynomialLowJetProduct
 import IPRADerivations.Analysis.Exponential.FiniteSeries.Products.GaussianRationalFiniteExponentialEuler
 
 /-!
@@ -18,11 +19,13 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.GaussianRationalCoefficientRecursion
 
 open_ipra
+open GaussianPolynomialLowJetProduct (jetEqual jet_at jet_formula)
 open GaussianRationalHorner (qmul canonical ofGaussian represents canonical_unique)
 open GaussianRationalSyntheticDivision (qone qmul_congr canonicalCoefficients rescale_to)
 open GaussianRationalNaturalScale (natScale naturalPoint)
 open GaussianRationalLowCoefficientConvolution (exponentCoefficient getP getQ getN getM getE data)
 open GaussianRationalFiniteSum (sum)
+open GaussianRationalPolynomialExponentialStability (exponent_congr)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
 
@@ -74,60 +77,43 @@ theorem prior_at (P D C B e j : PTm n) : Γ ⊢[PRAAx]
     GaussianRationalLowCoefficientConvolution.getM,GaussianRationalLowCoefficientConvolution.getE,
     subst_fstT,subst_sndT,Syn.subst_var,Matrix.cons_val_zero,Matrix.cons_val_one]
   exact qmul_congr
-    (GaussianRationalPolynomialExponentialStability.exponent_congr
+    (exponent_congr
       (GaussianRationalLowCoefficientConvolution.get_q _ _ _ _ _) (GaussianRationalLowCoefficientConvolution.get_m _ _ _ _ _) (.eqRefl _))
-    (GaussianRationalPolynomialExponentialStability.exponent_congr
+    (exponent_congr
       (GaussianRationalLowCoefficientConvolution.get_p _ _ _ _ _) (GaussianRationalLowCoefficientConvolution.get_n _ _ _ _ _)
       (congrMonus (GaussianRationalLowCoefficientConvolution.get_e _ _ _ _ _) (.eqRefl _)))
 
 def recursion (P D C B R : PTm n) : Fm PTm n := .all
   (lt (var 0) (succ (Syn.shift R)) ⟶ natScale (var 0) (exponentCoefficient (Syn.shift C) (Syn.shift B) (var 0)) ≐
     priorSum (Syn.shift P) (Syn.shift D) (Syn.shift C) (Syn.shift B) (var 0))
-def prefixEqual (C B F E r : PTm n) : Fm PTm n := .all
-  (lt (var 0) (succ (Syn.shift r)) ⟶ exponentCoefficient (Syn.shift C) (Syn.shift B) (var 0) ≐
-    exponentCoefficient (Syn.shift F) (Syn.shift E) (var 0))
+def prefixEqual (C B F E r : PTm n) : Fm PTm n := jetEqual C B F E r
 ipra_subst recursion [Syn.subst_shift, Syn.shift_subst]
-ipra_subst prefixEqual [Syn.subst_shift, Syn.shift_subst]
+ipra_subst prefixEqual
+ipra_bounded prefixEqual (C B F E r) as prefixSyntax prefix_formula using [jet_formula]
 
 theorem recursion_at (P D C B R e : PTm n) (h : Γ ⊢[PRAAx] recursion P D C B R)
     (he : Γ ⊢[PRAAx] le e R) : Γ ⊢[PRAAx]
     natScale e (exponentCoefficient C B e) ≐ priorSum P D C B e := by
-  have gate : Γ ⊢[PRAAx] lt e (succ R) ⟶ natScale e (exponentCoefficient C B e) ≐ priorSum P D C B e := by
-    simpa [recursion] using h.allE e
-  exact .impE gate ((succ_monus_succ _ _).eqTrans he)
+  ipra_elim h at e with [Order.lt_succ_of_le he] using [recursion]
+
 theorem prefix_at (C B F E r i : PTm n) (h : Γ ⊢[PRAAx] prefixEqual C B F E r)
-    (hi : Γ ⊢[PRAAx] le i r) : Γ ⊢[PRAAx] exponentCoefficient C B i ≐ exponentCoefficient F E i := by
-  have gate : Γ ⊢[PRAAx] lt i (succ r) ⟶ exponentCoefficient C B i ≐ exponentCoefficient F E i := by
-    simpa [prefixEqual] using h.allE i
-  exact .impE gate ((succ_monus_succ _ _).eqTrans hi)
+    (hi : Γ ⊢[PRAAx] le i r) : Γ ⊢[PRAAx] exponentCoefficient C B i ≐ exponentCoefficient F E i :=
+  jet_at C B F E r i h hi
 
 theorem prefix_zero (C B F E : PTm n) (h0 : Γ ⊢[PRAAx]
     exponentCoefficient C B zero ≐ exponentCoefficient F E zero) : Γ ⊢[PRAAx] prefixEqual C B F E zero := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx]
-      exponentCoefficient (Syn.shift C) (Syn.shift B) zero ≐ exponentCoefficient (Syn.shift F) (Syn.shift E) zero := by
-    simpa only [Fm.shift,Fm.subst_eq,GaussianRationalLowCoefficientConvolution.subst_exponentCoefficient,ConciseIPRA.PTm.subst_zero,Syn.shift] using h0.shift
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (succ (zero : PTm (n+1))) :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] le (var 0) zero := (succ_monus_succ _ _).eqSymm.eqTrans Prf.hyp0
-  have iz : Δ ⊢[PRAAx] (var 0) ≐ zero := le_antisymm hi (zero_le _)
-  have result := (GaussianRationalPolynomialExponentialStability.exponent_congr (.eqRefl _) (.eqRefl _) iz).eqTrans
-    (hs.wk.eqTrans (GaussianRationalPolynomialExponentialStability.exponent_congr (.eqRefl _) (.eqRefl _) iz.eqSymm))
-  simpa only [Δ,Syn.shift,ConciseIPRA.PTm.subst_zero] using result
+  ipra_enter [hi] with [h0]
+  have iz := le_antisymm (Order.le_of_lt_succ hi) (zero_le _)
+  exact (exponent_congr (.eqRefl _) (.eqRefl _) iz).eqTrans
+    (h0.eqTrans (exponent_congr (.eqRefl _) (.eqRefl _) iz.eqSymm))
 
 theorem prior_sum_congr (P D C B F E r : PTm n) (h : Γ ⊢[PRAAx] prefixEqual C B F E r) : Γ ⊢[PRAAx]
     priorSum P D C B (succ r) ≐ priorSum P D F E (succ r) := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] prefixEqual (Syn.shift C) (Syn.shift B) (Syn.shift F) (Syn.shift E) (Syn.shift r) := by
-    simpa only [Fm.shift,subst_prefixEqual,Syn.shift] using h.shift
   refine GaussianRationalFiniteSum.sum_congr_bounded priorBody priorBody (succ r)
-    (data P C D B (succ r)) (data P F D E (succ r)) (.allI (.impI ?_))
-  let Δ := lt (var 0) (succ (Syn.shift r)) :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] le (var 0) (Syn.shift r) := (succ_monus_succ _ _).eqSymm.eqTrans Prf.hyp0
-  have termEq : Δ ⊢[PRAAx] priorTerm (Syn.shift P) (Syn.shift D) (Syn.shift C) (Syn.shift B) (succ (Syn.shift r)) (var 0) ≐
-      priorTerm (Syn.shift P) (Syn.shift D) (Syn.shift F) (Syn.shift E) (succ (Syn.shift r)) (var 0) :=
-    qmul_congr (prefix_at _ _ _ _ _ _ hs.wk hi) (.eqRefl _)
-  have result := (prior_at (Γ := Δ) (Syn.shift P) (Syn.shift D) (Syn.shift C) (Syn.shift B) (succ (Syn.shift r)) (var 0)).eqTrans
-    (termEq.eqTrans (prior_at (Syn.shift P) (Syn.shift D) (Syn.shift F) (Syn.shift E) (succ (Syn.shift r)) (var 0)).eqSymm)
-  simpa only [Δ,Syn.shift,GaussianRationalLowCoefficientConvolution.subst_data,ConciseIPRA.PTm.subst_succ] using result
+    (data P C D B (succ r)) (data P F D E (succ r)) ?_
+  ipra_enter [hi] with [h]
+  refine (prior_at _ _ _ _ _ (var 0)).eqTrans (.eqTrans ?_ (prior_at _ _ _ _ _ (var 0)).eqSymm)
+  exact qmul_congr (prefix_at _ _ _ _ _ _ h (Order.le_of_lt_succ hi)) (.eqRefl _)
 
 theorem next_coefficient (P D C B F E R r : PTm n)
     (hLC : Γ ⊢[PRAAx] length C ≐ succ B) (hC : Γ ⊢[PRAAx] canonicalCoefficients C)
@@ -144,21 +130,13 @@ theorem next_coefficient (P D C B F E R r : PTm n)
 theorem prefix_extend (C B F E r : PTm n) (hOld : Γ ⊢[PRAAx] prefixEqual C B F E r)
     (hNew : Γ ⊢[PRAAx] exponentCoefficient C B (succ r) ≐ exponentCoefficient F E (succ r)) :
     Γ ⊢[PRAAx] prefixEqual C B F E (succ r) := by
-  have hs : Γ.map Fm.shift ⊢[PRAAx] prefixEqual (Syn.shift C) (Syn.shift B) (Syn.shift F) (Syn.shift E) (Syn.shift r) := by
-    simpa only [Fm.shift,subst_prefixEqual,Syn.shift] using hOld.shift
-  have hn : Γ.map Fm.shift ⊢[PRAAx] exponentCoefficient (Syn.shift C) (Syn.shift B) (succ (Syn.shift r)) ≐
-      exponentCoefficient (Syn.shift F) (Syn.shift E) (succ (Syn.shift r)) := by
-    simpa only [Fm.shift,Fm.subst_eq,GaussianRationalLowCoefficientConvolution.subst_exponentCoefficient,ConciseIPRA.PTm.subst_succ,Syn.shift] using hNew.shift
-  refine .allI (.impI ?_)
-  let Δ := lt (var 0) (succ (succ (Syn.shift r))) :: Γ.map Fm.shift
-  have hi : Δ ⊢[PRAAx] le (var 0) (succ (Syn.shift r)) := (succ_monus_succ _ _).eqSymm.eqTrans Prf.hyp0
-  refine .orE (lt_or_eq_of_le hi) ?_ ?_
-  · exact prefix_at _ _ _ _ _ _ hs.wk.wk ((succ_monus_succ _ _).eqSymm.eqTrans Prf.hyp0)
-  · exact (GaussianRationalPolynomialExponentialStability.exponent_congr (.eqRefl _) (.eqRefl _) Prf.hyp0).eqTrans
-      (hn.wk.wk.eqTrans (GaussianRationalPolynomialExponentialStability.exponent_congr (.eqRefl _) (.eqRefl _) Prf.hyp0.eqSymm))
+  ipra_enter [hi] with [hOld, hNew]
+  refine .orE (lt_or_eq_of_le (Order.le_of_lt_succ hi)) ?_ ?_
+  · exact prefix_at _ _ _ _ _ _ hOld.wk (Order.le_of_lt_succ Prf.hyp0)
+  · exact (exponent_congr (.eqRefl _) (.eqRefl _) Prf.hyp0).eqTrans
+      (hNew.wk.eqTrans (exponent_congr (.eqRefl _) (.eqRefl _) Prf.hyp0.eqSymm))
 
 def uniqueLaw (_P _D C B F E R r : PTm n) : Fm PTm n := le r R ⟶ prefixEqual C B F E r
-ipra_bounded prefixEqual (C B F E r) as prefixSyntax prefix_formula
 def uniqueSyntax (_P _D C B F E R r : PTm n) : BFm n := .imp (.le r R) (prefixSyntax C B F E r)
 ipra_subst uniqueLaw
 theorem unique_formula (P D C B F E R r : PTm n) : formula (uniqueSyntax P D C B F E R r) = uniqueLaw P D C B F E R r := by
