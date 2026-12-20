@@ -12,25 +12,16 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
-open GaussianRationalRightMapRank (rightMap subst_rightMap)
+open GaussianIntegerCells (integerCells_congr_same)
+open GaussianMatrixTransport (clear_divide)
+open GaussianRationalRightMapRank (subst_rightMap)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalNaturalScale (naturalPoint natural_point_mul subst_naturalPoint)
-open GaussianRationalHorner (qmul)
-open GaussianRationalSyntheticDivision (qmul_congr qsub_congr)
+open GaussianRationalNaturalScale (subst_naturalPoint)
 open SpreadCodedMatrixAlgebra
-open SpreadMatrixTrace (same chain flip pre post assoc read subst_same)
-open SpreadNeighborSplitChart (halfRank progression)
-open SpreadNeighborSplitWeak (width modulus)
-open SpreadNeighborTraceForm (pull compose)
-open SpreadCodedKroneckerDeterminant (integerCells integerRow integerCells_at isIntCell_congr
-  subst_integerCells subst_isIntCell isIntCell_natural isIntCell_qmul isIntCell_qone)
-open SpreadCodedTowerHenselSeed (towerLatticeInv point_naturalPoint qmul_naturalPoint_ofGaussian_oneCode)
-open SpreadCodedCyclotomicGramInverse (towerLattice)
-open SpreadCodedHermitianNewton (pull_congr)
-open SpreadCodedAdaptedNeighbor (integerCells_rightMap)
-open SpreadOrthogonalProjector (adjoint)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs)
-open RationalSupMetric (numeratorOf)
+open SpreadMatrixTrace (read subst_same)
+open SpreadNeighborSplitChart (halfRank)
+open SpreadNeighborSplitWeak (modulus)
+open SpreadCodedKroneckerDeterminant (integerCells subst_integerCells)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {N X Y Z A B E F G H c p k q j i : PTm n}
 open SpreadNeighborOrdinaryConductor (tower_totient)
@@ -69,7 +60,7 @@ theorem pair_box (s e : PTm n) (hc : Γ ⊢[PRAAx] le one c)
     Γ ⊢[PRAAx] lt (magnitude A i j) (num 3*c) ⋏ lt (num 18*magnitude B i j) c := by
   have t := (rational_cm s e hc a b h).andE₁
   have d := clear_divide hc (codedRealify_canonical A B (halfRank s e))
-  have int := copy_cells d (integerCells_codedRealify a b)
+  have int := integerCells_congr_same d (integerCells_codedRealify a b)
   have p := (read d (first_lt s e hi) (first_lt s e hj)).eqTrans
     (codedRealify_block00 (integer_canonical a) hi hj)
   have q := (read d (second_lt s e hi) (first_lt s e hj)).eqTrans

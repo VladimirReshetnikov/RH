@@ -12,36 +12,28 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith.Deno
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
+open GaussianIntegerCells (integerCells_congr_same)
+open GaussianMatrixTransport (clearMap divide_clear subst_clearMap)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalRightMapRank (rightMap subst_rightMap)
-open GaussianRationalHorner (qmul qadd qzero canonical ofGaussian subst_qmul subst_qadd)
-open GaussianRationalMetric (qsub subst_qsub)
-open GaussianRationalSyntheticDivision (qone qmul_congr qadd_congr qsub_congr)
-open GaussianRationalNaturalScale (naturalPoint natural_point_mul natural_point_add natural_point_one subst_naturalPoint)
-open ComplexLogarithmRemainder (oneCode)
+open GaussianPolynomialDeterminantTerms (subst_cell)
+open GaussianRationalRightMapRank (subst_rightMap)
+open GaussianRationalHorner (subst_qmul subst_qadd)
+open GaussianRationalMetric (subst_qsub)
+open GaussianRationalNaturalScale (naturalPoint subst_naturalPoint)
 open SpreadCodedKroneckerDeterminant
-open SpreadMatrixTrace (same row read chain flip pre post assoc subst_same)
+open SpreadMatrixTrace (same row chain flip subst_same)
 open SpreadCodedMatrixAlgebra
-open SpreadCodedAdaptedNeighbor (integerCells_rightMap)
 open SpreadNeighborSplitChart
 open SpreadNeighborSplitWeak (width)
-open SpreadCodedLatticeGeometry (diagSplit subst_diagSplit splitDiagVal splitDiagVal_lt splitDiagVal_mid
-  splitDiagVal_tail subst_splitDiagVal rightMap_diagSplit_right_at)
-open SpreadCodedTowerHenselSeed (qmul_naturalPoint_ofGaussian_oneCode)
+open SpreadCodedLatticeGeometry (subst_diagSplit subst_splitDiagVal)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 variable {A B D N X Y U V L R K H J i j a b c p k q l u x y w : PTm n}
 
-
-open SpreadCodedTraceFamily (codedRealify integerCells_codedRealify omegaBlock integerCells_omegaBlock
-  unrealify0 unrealify1 unrealify0_canonical unrealify1_canonical unrealify1_integer)
+open SpreadCodedTraceFamily (unrealify1 unrealify1_canonical unrealify1_integer)
 
 open SpreadCodedTraceFamily (matZero matZero_at subst_matZero subst_unrealify1 unrealify0_integer
   integerCells_matZero)
-open SpreadNeighborTraceForm (pull)
-open SpreadCodedCyclotomicGramInverse (towerLattice)
 
 theorem zero_imag (s e : PTm n) (hc : Γ ⊢[PRAAx] le one c) (small : Γ ⊢[PRAAx] le c (num 18))
     (a : Γ ⊢[PRAAx] integerCells A (halfRank s e))
@@ -60,7 +52,7 @@ theorem drop_zero (hc : Γ ⊢[PRAAx] le one c)
   have e := chain (flip r) z
   have d := divide_clear hc (unrealify1_canonical (matScale_canonical (naturalPoint one) X (two*u) (two*u)))
   have f := chain (flip d) (chain (matScale_congr (.eqRefl _) e) (zero_scale _ u))
-  exact copy_cells f (integerCells_matZero u)
+  exact integerCells_congr_same f (integerCells_matZero u)
 
 theorem short_imag (s e p k : PTm n) (hq : Γ ⊢[PRAAx] le one q)
     (hl : Γ ⊢[PRAAx] le l (halfRank s e))

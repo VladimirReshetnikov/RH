@@ -12,11 +12,12 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
+open GaussianIntegerCells (integerCells_congr_same)
 open GaussianRationalRightMapRank (rightMap)
 open GaussianRationalSyntheticDivision (qone subst_qone)
 open GaussianRationalLagrangeCardinals (delta_equal delta_unequal)
 open SpreadCodedMatrixAlgebra
-open SpreadMatrixTrace (same chain flip)
+open SpreadMatrixTrace (same)
 open SpreadCodedLatticeGeometry (diagSplit subst_diagSplit diagSplit_at splitDiagVal_tail
   splitDiagEntry_eq splitDiagEntry_ne)
 open SpreadCodedKroneckerDeterminant (integerCells)
@@ -45,7 +46,7 @@ theorem zero_bases (s e p : PTm n) :
     Γ ⊢[PRAAx] integerCells (outbound s e p zero) (width s e) ⋏
       integerCells (inbound s e p zero) (width s e) := by
   have h := integral_frame (Γ := Γ) s e p (zero_le _)
-  have d (a b : PTm n) := copy_cells (zero_diagonal a b (width s e))
+  have d (a b : PTm n) := integerCells_congr_same (zero_diagonal a b (width s e))
     (id_integer (Γ := Γ) _)
   exact .andI (integerCells_rightMap h.andE₁ (d _ _))
     (integerCells_rightMap (d _ _) h.andE₂.andE₁)

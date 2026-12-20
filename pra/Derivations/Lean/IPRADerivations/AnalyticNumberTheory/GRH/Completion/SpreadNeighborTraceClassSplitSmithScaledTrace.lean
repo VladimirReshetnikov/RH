@@ -11,33 +11,23 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
-open GaussianRationalRightMapRank (rightMap subst_rightMap)
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalNaturalScale (naturalPoint natural_point_mul subst_naturalPoint)
-open GaussianRationalHorner (qmul)
-open GaussianRationalSyntheticDivision (qmul_congr qsub_congr)
+open GaussianMatrixTransport (clearMap transport)
+open GaussianRationalRightMapRank (subst_rightMap)
+open GaussianPolynomialDeterminantTerms (subst_cell)
+open GaussianRationalNaturalScale (subst_naturalPoint)
+open GaussianRationalSyntheticDivision (qmul_congr)
 open SpreadCodedMatrixAlgebra
-open SpreadMatrixTrace (same chain flip pre post assoc read subst_same)
-open SpreadNeighborSplitChart (halfRank progression)
-open SpreadNeighborSplitWeak (width modulus)
-open SpreadNeighborTraceForm (pull compose)
-open SpreadCodedKroneckerDeterminant (integerCells integerRow integerCells_at isIntCell_congr
-  subst_integerCells subst_isIntCell isIntCell_natural isIntCell_qmul isIntCell_qone)
-open SpreadCodedTowerHenselSeed (towerLatticeInv point_naturalPoint qmul_naturalPoint_ofGaussian_oneCode)
+open SpreadMatrixTrace (same chain flip pre subst_same)
+open SpreadNeighborSplitChart (halfRank)
+open SpreadNeighborSplitWeak (width)
+open SpreadNeighborTraceForm (pull)
+open SpreadCodedKroneckerDeterminant (subst_integerCells)
 open SpreadCodedCyclotomicGramInverse (towerLattice)
-open SpreadCodedHermitianNewton (pull_congr)
-open SpreadCodedAdaptedNeighbor (integerCells_rightMap)
-open SpreadOrthogonalProjector (adjoint)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs)
-open RationalSupMetric (numeratorOf)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {N X Y Z A B E F G H c p k q j i : PTm n}
-open SpreadCodedTraceFamily (omegaMat omegaMat_canonical codedRealify matZero matZero_canonical
-  matZero_at codedTraceForm codedTraceForm_inj codedTraceForm_pull matScale_kron_right
-  tower_lattice_eq_codedTraceForm tower_commute_of_two_forms codedRealify_of_commute_omegaMat
-  okPull0 okPull1 okPull0_canonical okPull1_canonical unrealify0 unrealify1
-  unrealify0_integer unrealify1_integer)
-open SpreadNeighborSplitChart (residual)
+open SpreadCodedTraceFamily
+  (omegaMat omegaMat_canonical codedRealify matZero matZero_at codedTraceForm matScale_kron_right
+   tower_commute_of_two_forms codedRealify_of_commute_omegaMat unrealify0 unrealify1)
 
 theorem real_scale (c A B W : PTm n) :
     let N := two * W

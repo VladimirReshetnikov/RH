@@ -1,0 +1,207 @@
+import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianLatticeGeometry
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianHermitianNewton
+
+/-! # Clearing denominators in matrix products and changes of basis
+
+For a square Gaussian matrix, `clearMap A c N` scales every entry by the
+natural number `c`. Integrality of that matrix certifies a common denominator.
+The product rule works in arbitrary rectangular sizes. In the square case
+we also transport an integral matrix between bases and recover its factors
+when the inverse matrices are known. -/
+
+set_option autoImplicit false
+
+namespace LeanProofs.IPRA.Analysis.GaussianMatrixTransport
+
+open_ipra
+open LeanProofs.IPRA.AnalyticNumberTheory.GRH
+open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
+open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
+open GaussianRationalHorner (ofGaussian subst_ofGaussian)
+open GaussianRationalPowerAlgebra (qmul_commutative)
+open ComplexLogarithmRemainder (oneCode)
+open GaussianRationalNaturalScale (naturalPoint natural_point_mul subst_naturalPoint)
+open GaussianRationalRightMapRank (rightMap subst_rightMap)
+open GaussianPolynomialDeterminantTerms (subst_cell)
+open GaussianPrimeScaling (qmul_naturalPoint_ofGaussian_oneCode)
+open GaussianIntegerCell (isIntCell_natural isIntCell_congr isIntCell_div_prime subst_isIntCell)
+open GaussianIntegerCells
+open RationalPrimeDivisibility (matDivisible subst_matDivisible matDivisible_at)
+open SpreadCodedMatrixAlgebra
+open SpreadCodedLatticeGeometry (rightMap_scale_natural pull_scale_natural)
+open SpreadCodedHermitianNewton (pull_congr)
+open SpreadNeighborTraceForm (pull compose)
+open SpreadMatrixTrace (same assoc pre post flip chain)
+
+variable {n : ℕ} {Γ : List (Fm PTm n)} {A B E F G N U V X Y a b c p q : PTm n}
+
+def clearMap (X c N : PTm n) := matScale (naturalPoint c) X N N
+
+ipra_subst clearMap [subst_matScale, subst_naturalPoint]
+
+theorem clear_integer (c : PTm n) (h : Γ ⊢[PRAAx] integerCells X N) :
+    Γ ⊢[PRAAx] integerCells (clearMap X c N) N :=
+  integerCells_matScale (isIntCell_natural c) h
+
+theorem clear_twice (X N a b : PTm n) :
+    Γ ⊢[PRAAx] same (clearMap X (a*b) N) (clearMap (clearMap X b N) a N) N N :=
+  flip (chain (matScale_mul _ _ _ _ _) (matScale_congr (natural_point_mul _ _) (same_refl _ _ _)))
+
+theorem clear_more (a : PTm n) (h : Γ ⊢[PRAAx] integerCells (clearMap X b N) N) :
+    Γ ⊢[PRAAx] integerCells (clearMap X (a*b) N) N :=
+  integerCells_congr_same (clear_twice _ _ _ _) (clear_integer _ h)
+
+theorem clear_again (b : PTm n) (h : Γ ⊢[PRAAx] integerCells (clearMap X a N) N) :
+    Γ ⊢[PRAAx] integerCells (clearMap X (a*b) N) N := by
+  ipra_rw [mul_comm a b] using [subst_integerCells,subst_clearMap]
+  exact clear_more b h
+
+theorem clear_copy (h : Γ ⊢[PRAAx] same A B N N)
+    (b : Γ ⊢[PRAAx] integerCells (clearMap B c N) N) :
+    Γ ⊢[PRAAx] integerCells (clearMap A c N) N :=
+  integerCells_congr_same (matScale_congr (.eqRefl _) h) b
+
+theorem clear_post (a : Γ ⊢[PRAAx] integerCells (clearMap A c N) N)
+    (b : Γ ⊢[PRAAx] integerCells B N) :
+    Γ ⊢[PRAAx] integerCells (clearMap (rightMap A B N N N) c N) N :=
+  integerCells_congr_same (flip (rightMap_scale_left _ _ _ _ _ _)) (integerCells_rightMap a b)
+
+theorem clear_pre (a : Γ ⊢[PRAAx] integerCells A N)
+    (b : Γ ⊢[PRAAx] integerCells (clearMap B c N) N) :
+    Γ ⊢[PRAAx] integerCells (clearMap (rightMap A B N N N) c N) N :=
+  integerCells_congr_same (flip (rightMap_scale_right _ _ _ _ _ _)) (integerCells_rightMap a b)
+
+/-- Denominators multiply under composition, including for rectangular matrices. -/
+theorem integerRect_clear_product {A B M K N p q : PTm n}
+    (a : Γ ⊢[PRAAx] integerRect (matScale (naturalPoint p) A M K) M K)
+    (b : Γ ⊢[PRAAx] integerRect (matScale (naturalPoint q) B K N) K N) :
+    Γ ⊢[PRAAx] integerRect (matScale (naturalPoint (p*q)) (rightMap A B M K N) M N) M N :=
+  integerRect_of_same (flip (rightMap_scale_natural p q A B M K N)) (integerRect_rightMap a b)
+
+theorem clear_product (a : Γ ⊢[PRAAx] integerCells (clearMap A p N) N)
+    (b : Γ ⊢[PRAAx] integerCells (clearMap B q N) N) :
+    Γ ⊢[PRAAx] integerCells (clearMap (rightMap A B N N N) (p*q) N) N :=
+  integerRect_clear_product (M := N) (K := N) (N := N) (p := p) (q := q) (A := A) (B := B) a b
+
+/-- Scale by the reciprocal of a natural number. -/
+def divideMap (U c N : PTm n) := matScale (ofGaussian oneCode c) U N N
+
+ipra_subst divideMap [subst_matScale, subst_ofGaussian]
+
+theorem divide_clear (hc : Γ ⊢[PRAAx] le one c) (h : Γ ⊢[PRAAx] canonicalCells A N N) :
+    Γ ⊢[PRAAx] same (divideMap (clearMap A c N) c N) A N N :=
+  chain (matScale_mul _ _ _ _ _) (chain (matScale_congr
+    ((qmul_commutative _ _).eqTrans (qmul_naturalPoint_ofGaussian_oneCode hc)) (same_refl _ _ _))
+    (matScale_one _ _ _ h))
+
+theorem clear_divide (hc : Γ ⊢[PRAAx] le one c) (h : Γ ⊢[PRAAx] canonicalCells A N N) :
+    Γ ⊢[PRAAx] same (clearMap (divideMap A c N) c N) A N N :=
+  chain (matScale_mul _ _ _ _ _) (chain (matScale_congr
+    (qmul_naturalPoint_ofGaussian_oneCode hc) (same_refl _ _ _)) (matScale_one _ _ _ h))
+
+theorem divide_pull (hc : Γ ⊢[PRAAx] le one c) (a : Γ ⊢[PRAAx] canonicalCells A N N)
+    (g : Γ ⊢[PRAAx] canonicalCells G N N)
+    (h : Γ ⊢[PRAAx] same (pull G A N) (clearMap G (c*c) N) N N) :
+    Γ ⊢[PRAAx] same (pull G (divideMap A c N) N) G N N := by
+  let Y := divideMap A c N
+  have u := chain (flip (pull_scale_natural G Y N c))
+    (chain (pull_congr (same_refl _ _ _) (clear_divide hc a)) h)
+  have d := Common.one_le_mul _ _ hc hc
+  exact chain (flip (divide_clear d (rightMap_canonical _ _ _ _ _)))
+    (chain (matScale_congr (.eqRefl _) u) (divide_clear d g))
+
+theorem divide_integer (hq : Γ ⊢[PRAAx] prime q) (h : Γ ⊢[PRAAx] integerCells X N)
+    (g : Γ ⊢[PRAAx] matDivisible q one X N N) :
+    Γ ⊢[PRAAx] integerCells (divideMap X q N) N := by
+  unfold integerCells integerRow
+  ipra_enter [hi,hj] with [hq,h,g] using [subst_prime,subst_integerCells,subst_matDivisible,
+    subst_divideMap,subst_isIntCell,subst_cell]
+  exact isIntCell_congr (matScale_at _ _ _ _ _ _ hi hj).eqSymm
+    (isIntCell_div_prime hq (integerCells_at h hi hj) (matDivisible_at g hi hj))
+
+/-- Multiply an input matrix on the left by U and on the right by V. -/
+def transport (U X V N : PTm n) := rightMap U (rightMap X V N N N) N N N
+
+ipra_subst transport [subst_rightMap]
+
+theorem transport_pull (G U X V N : PTm n) :
+    Γ ⊢[PRAAx] same (pull G (transport U X V N) N)
+      (pull (pull (pull G U N) X N) V N) N N :=
+  chain (compose G U (rightMap X V N N N) N) (compose (pull G U N) X V N)
+
+theorem transport_integer (a : Γ ⊢[PRAAx] integerCells (matScale (naturalPoint p) A N N) N)
+    (x : Γ ⊢[PRAAx] integerCells X N)
+    (b : Γ ⊢[PRAAx] integerCells (matScale (naturalPoint q) B N N) N) :
+    Γ ⊢[PRAAx] integerCells (matScale (naturalPoint (p*q)) (transport A X B N) N N) N :=
+  clear_product a (clear_pre x b)
+
+theorem transport_mid (U V : PTm n) (h : Γ ⊢[PRAAx] same X Y N N) :
+    Γ ⊢[PRAAx] same (transport U X V N) (transport U Y V N) N N :=
+  pre U N (post V N h)
+
+theorem cancel_front (u : Γ ⊢[PRAAx] same (rightMap U A N N N) (matId N) N N)
+    (x : Γ ⊢[PRAAx] canonicalCells X N N) :
+    Γ ⊢[PRAAx] same (rightMap U (rightMap A X N N N) N N N) X N N :=
+  chain (flip (assoc _ _ _ _ _ _ _)) (chain (post X N u) (rightMap_id_left _ _ _ x))
+
+theorem cancel_back (v : Γ ⊢[PRAAx] same (rightMap B V N N N) (matId N) N N)
+    (x : Γ ⊢[PRAAx] canonicalCells X N N) :
+    Γ ⊢[PRAAx] same (rightMap (rightMap X B N N N) V N N N) X N N :=
+  chain (assoc _ _ _ _ _ _ _) (chain (pre X N v) (rightMap_id_right _ _ _ x))
+
+theorem transport_roundtrip (left : Γ ⊢[PRAAx] same (rightMap A B N N N) (matId N) N N)
+    (right : Γ ⊢[PRAAx] same (rightMap E F N N N) (matId N) N N)
+    (h : Γ ⊢[PRAAx] canonicalCells X N N) :
+    Γ ⊢[PRAAx] same (transport A (transport B X E N) F N) X N N := by
+  have r := chain (assoc B (rightMap X E N N N) F N N N N) (pre B N (cancel_back right h))
+  exact chain (pre A N r) (cancel_front left h)
+
+theorem transport_finish (a : Γ ⊢[PRAAx] integerCells (clearMap A c N) N)
+    (x : Γ ⊢[PRAAx] integerCells X N)
+    (v : Γ ⊢[PRAAx] same (rightMap B V N N N) (matId N) N N) :
+    Γ ⊢[PRAAx] integerCells (rightMap (clearMap (transport A X B N) c N) V N N N) N := by
+  have t := cancel_back v (canonicalCells_of_integerCells x)
+  have g := chain (assoc A (rightMap X B N N N) V N N N N) (pre A N t)
+  exact integerCells_congr_same (rightMap_scale_left _ _ _ _ _ _) (clear_copy g (clear_post a x))
+
+theorem transport_start (u : Γ ⊢[PRAAx] same (rightMap U A N N N) (matId N) N N)
+    (y : Γ ⊢[PRAAx] same (rightMap Y X N N N) (matId N) N N)
+    (b : Γ ⊢[PRAAx] canonicalCells B N N)
+    (g : Γ ⊢[PRAAx] integerCells Y N)
+    (a : Γ ⊢[PRAAx] integerCells (clearMap U p N) N)
+    (t : Γ ⊢[PRAAx] integerCells (clearMap (transport A X B N) c N) N) :
+    Γ ⊢[PRAAx] integerCells (clearMap B (p*c) N) N := by
+  have d := pre Y N (cancel_front u (rightMap_canonical X B N N N))
+  have f := chain d (cancel_front y b)
+  exact clear_copy (flip f) (clear_pre g (clear_product a t))
+
+theorem transport_left_inverse (u : Γ ⊢[PRAAx] same (rightMap U A N N N) (matId N) N N)
+    (x : Γ ⊢[PRAAx] integerCells X N)
+    (b : Γ ⊢[PRAAx] integerCells (clearMap B c N) N) :
+    Γ ⊢[PRAAx] integerCells (rightMap U (clearMap (transport A X B N) c N) N N N) N := by
+  have g := cancel_front u (rightMap_canonical X B N N N)
+  exact integerCells_congr_same (rightMap_scale_right _ _ _ _ _ _) (clear_copy g (clear_pre x b))
+
+theorem transport_return (v : Γ ⊢[PRAAx] same (rightMap B V N N N) (matId N) N N)
+    (y : Γ ⊢[PRAAx] same (rightMap X Y N N N) (matId N) N N)
+    (a : Γ ⊢[PRAAx] canonicalCells A N N)
+    (x : Γ ⊢[PRAAx] integerCells X N)
+    (g : Γ ⊢[PRAAx] integerCells Y N)
+    (b : Γ ⊢[PRAAx] integerCells (clearMap V q N) N)
+    (t : Γ ⊢[PRAAx] integerCells (clearMap (transport A X B N) c N) N) :
+    Γ ⊢[PRAAx] integerCells (clearMap A (c*q) N) N := by
+  have r := cancel_back v (canonicalCells_of_integerCells x)
+  have d := chain (assoc A (rightMap X B N N N) V N N N N) (pre A N r)
+  have f := chain (post Y N d) (cancel_back y a)
+  exact clear_copy (flip f) (clear_post (clear_product t b) g)
+
+#print axioms integerRect_clear_product
+#print axioms divide_integer
+#print axioms divide_pull
+#print axioms transport_pull
+#print axioms transport_integer
+#print axioms transport_roundtrip
+#print axioms transport_start
+#print axioms transport_return
+
+end LeanProofs.IPRA.Analysis.GaussianMatrixTransport

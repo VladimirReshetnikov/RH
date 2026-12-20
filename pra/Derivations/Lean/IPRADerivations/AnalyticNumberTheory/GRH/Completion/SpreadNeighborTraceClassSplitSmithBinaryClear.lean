@@ -10,45 +10,35 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith.Bina
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
+open GaussianIntegerCells (integerCells_congr_same)
+open GaussianMatrixTransport (clearMap clear_copy clear_post clear_pre clear_product subst_clearMap)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalRightMapRank (rightMap subst_rightMap)
-open GaussianRationalHorner (qmul qadd qzero canonical ofGaussian subst_qmul subst_qadd)
-open GaussianRationalMetric (qsub subst_qsub)
-open GaussianRationalSyntheticDivision (qone qmul_congr qadd_congr qsub_congr)
-open GaussianRationalNaturalScale (naturalPoint natural_point_mul natural_point_add natural_point_one subst_naturalPoint)
-open ComplexLogarithmRemainder (oneCode)
+open GaussianPolynomialDeterminantTerms (subst_cell)
+open GaussianRationalRightMapRank (subst_rightMap)
+open GaussianRationalHorner (qmul subst_qmul subst_qadd)
+open GaussianRationalMetric (subst_qsub)
+open GaussianRationalSyntheticDivision (qmul_congr)
+open GaussianRationalNaturalScale (naturalPoint subst_naturalPoint)
 open SpreadCodedKroneckerDeterminant
-open SpreadMatrixTrace (same row read chain flip pre post assoc subst_same)
+open SpreadMatrixTrace (same row subst_same)
 open SpreadCodedMatrixAlgebra
 open SpreadCodedAdaptedNeighbor (integerCells_rightMap)
 open SpreadNeighborSplitChart
-open SpreadNeighborSplitWeak (width)
-open SpreadCodedLatticeGeometry (diagSplit subst_diagSplit splitDiagVal splitDiagVal_lt splitDiagVal_mid
-  splitDiagVal_tail subst_splitDiagVal rightMap_diagSplit_right_at)
-open SpreadCodedTowerHenselSeed (qmul_naturalPoint_ofGaussian_oneCode)
+open SpreadCodedLatticeGeometry (subst_diagSplit subst_splitDiagVal)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 variable {A B D N X Y U V L R K H J i j a b c p k q l u x y w : PTm n}
 variable {C P F G W E Z M t m d r : PTm n}
-open GaussianRationalNaturalScale (natural_point_zero)
 open GaussianRationalHorner (subst_qzero)
-open GaussianRationalSyntheticDivision (subst_qone qone_canonical)
-open GaussianRationalPowerAlgebra (qmul_commutative)
-open GaussianReciprocalHorner (qmul_one_right)
-open GaussianRationalLagrangeCardinals (delta_equal delta_unequal)
-open GaussianRationalFiberVandermonde (delta subst_delta)
-open Denominator (prime_pos first_place second_place)
-open SpreadCodedTraceFamily (codedRealify integerCells_codedRealify omegaBlock integerCells_omegaBlock
-  unrealify0 unrealify1 unrealify0_canonical unrealify1_canonical unrealify1_integer
-  subst_codedRealify okMul0 okMul1 matZero)
-open GaussianRationalSyntheticDivision (qmul_zero_right qmul_zero_left)
+open GaussianRationalSyntheticDivision (subst_qone)
+open GaussianRationalFiberVandermonde (subst_delta)
+open SpreadCodedTraceFamily (unrealify0 unrealify1 unrealify1_integer subst_codedRealify)
 variable {Q : PTm n}
 
-open Denominator (base_clear clear_copy clear_post clear_pre)
+open Denominator (base_clear)
 open SpreadCodedTraceFamily (unrealify0_at unrealify1_at subst_unrealify0 subst_unrealify1)
-open Slim (basis basis_light)
+open Slim (basis_light)
 
 private theorem lower (h : Γ ⊢[PRAAx] lt i u) : Γ ⊢[PRAAx] lt i (two*u) := by ipra_le! with [h]
 private theorem upper (h : Γ ⊢[PRAAx] lt i u) : Γ ⊢[PRAAx] lt (u+i) (two*u) := by ipra_le! with [h]
@@ -74,7 +64,7 @@ theorem extract (h : Γ ⊢[PRAAx] integerCells (clearMap X q (two*u)) (two*u)) 
     exact (matScale_at _ _ _ _ _ _ hi hj).eqTrans
       ((qmul_congr (.eqRefl _) (unrealify1_at _ _ _ _ hi hj)).eqTrans
         ((matScale_at _ _ _ _ _ _ a b).eqSymm.eqTrans (unrealify1_at _ _ _ _ hi hj).eqSymm))
-  exact .andI (copy_cells d (SpreadCodedTraceFamily.unrealify0_integer h)) (copy_cells g (unrealify1_integer h))
+  exact .andI (integerCells_congr_same d (SpreadCodedTraceFamily.unrealify0_integer h)) (integerCells_congr_same g (unrealify1_integer h))
 
 theorem coordinate_int (s e : PTm n) (hu : Γ ⊢[PRAAx] le one (halfRank s e))
     (a : Γ ⊢[PRAAx] integerCells (clearMap A q (halfRank s e)) (halfRank s e))

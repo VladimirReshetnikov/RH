@@ -11,30 +11,24 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith.Deno
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
+open GaussianMatrixTransport (clearMap)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalRightMapRank (rightMap subst_rightMap)
-open GaussianRationalHorner (qmul qadd qzero canonical ofGaussian subst_qmul subst_qadd)
-open GaussianRationalMetric (qsub subst_qsub)
-open GaussianRationalSyntheticDivision (qone qmul_congr qadd_congr qsub_congr)
-open GaussianRationalNaturalScale (naturalPoint natural_point_mul natural_point_add natural_point_one subst_naturalPoint)
+open GaussianRationalRightMapRank (subst_rightMap)
+open GaussianRationalHorner (qmul canonical ofGaussian subst_qmul subst_qadd)
+open GaussianRationalMetric (subst_qsub)
+open GaussianRationalSyntheticDivision (qone qmul_congr)
+open GaussianRationalNaturalScale (naturalPoint subst_naturalPoint)
 open ComplexLogarithmRemainder (oneCode)
 open SpreadCodedKroneckerDeterminant
-open SpreadMatrixTrace (same row read chain flip pre post assoc subst_same)
+open SpreadMatrixTrace (subst_same)
 open SpreadCodedMatrixAlgebra
-open SpreadCodedAdaptedNeighbor (integerCells_rightMap)
 open SpreadNeighborSplitChart
-open SpreadNeighborSplitWeak (width)
-open SpreadCodedLatticeGeometry (diagSplit subst_diagSplit splitDiagVal splitDiagVal_lt splitDiagVal_mid
-  splitDiagVal_tail subst_splitDiagVal rightMap_diagSplit_right_at)
+open SpreadCodedLatticeGeometry (diagSplit subst_diagSplit splitDiagVal_lt subst_splitDiagVal)
 open SpreadCodedTowerHenselSeed (qmul_naturalPoint_ofGaussian_oneCode)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 variable {A B D N X Y U V L R K H J i j a b c p k q l u x y w : PTm n}
-
-
-
 
 open LeanProofs.IPRA.DiophantineNumberTheory.Coprime (dvd_self')
 open SpreadNeighborCoefficientCount (natural_signed)

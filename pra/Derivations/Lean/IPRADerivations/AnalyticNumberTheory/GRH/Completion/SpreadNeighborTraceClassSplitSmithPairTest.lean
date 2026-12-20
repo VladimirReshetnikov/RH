@@ -12,7 +12,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
-open GaussianRationalHorner (subst_ofGaussian)
+open GaussianMatrixTransport (clearMap divideMap transport subst_transport subst_clearMap subst_divideMap)
 open SpreadCodedMatrixAlgebra
 open SpreadNeighborSplitChart (halfRank residual)
 open SpreadCodedTraceFamily (codedRealify matZero okPull0 okPull1 subst_codedRealify
@@ -32,7 +32,6 @@ def pairChecks (p q W C U V w : PTm n) :=
     (sameBit (okPull1 C Z A B W) Z W W))
     (pairT (matDivisibleBit p zero X N N) (matDivisibleBit q zero X N N))
 
-ipra_subst divideMap [subst_matScale,subst_ofGaussian]
 ipra_subst pairChecks [subst_sameBit,subst_matDivisibleBit,subst_okPull0,subst_okPull1,
   subst_matZero,subst_clearMap,subst_readA,subst_readB,subst_transport,subst_divideMap,
   subst_codedRealify]

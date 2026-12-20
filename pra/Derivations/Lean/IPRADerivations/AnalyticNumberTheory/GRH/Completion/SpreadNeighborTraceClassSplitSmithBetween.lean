@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassSplitSmithClearedBases
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassSplitSmithMarkedInverse
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianMatrixTransport
 
 /-! Express a map between any two ordinary Smith neighbors in the
 original coordinates. The two chart sizes need not agree. -/
@@ -11,44 +12,20 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
-open GaussianRationalRightMapRank (rightMap subst_rightMap)
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalNaturalScale (naturalPoint natural_point_mul subst_naturalPoint)
-open GaussianRationalHorner (qmul)
-open GaussianRationalSyntheticDivision (qmul_congr qsub_congr)
+open GaussianMatrixTransport (transport transport_pull transport_integer)
+open GaussianRationalRightMapRank (subst_rightMap)
+open GaussianPolynomialDeterminantTerms (subst_cell)
+open GaussianRationalNaturalScale (naturalPoint subst_naturalPoint)
 open SpreadCodedMatrixAlgebra
-open SpreadMatrixTrace (same chain flip pre post assoc read subst_same)
-open SpreadNeighborSplitChart (halfRank progression)
-open SpreadNeighborSplitWeak (width modulus)
-open SpreadNeighborTraceForm (pull compose)
-open SpreadCodedKroneckerDeterminant (integerCells integerRow integerCells_at isIntCell_congr
-  subst_integerCells subst_isIntCell isIntCell_natural isIntCell_qmul isIntCell_qone)
-open SpreadCodedTowerHenselSeed (towerLatticeInv point_naturalPoint qmul_naturalPoint_ofGaussian_oneCode)
+open SpreadMatrixTrace (same chain subst_same)
+open SpreadNeighborSplitChart (halfRank)
+open SpreadNeighborSplitWeak (width)
+open SpreadNeighborTraceForm (pull)
+open SpreadCodedKroneckerDeterminant (integerCells subst_integerCells)
 open SpreadCodedCyclotomicGramInverse (towerLattice)
 open SpreadCodedHermitianNewton (pull_congr)
-open SpreadCodedAdaptedNeighbor (integerCells_rightMap)
-open SpreadOrthogonalProjector (adjoint)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs)
-open RationalSupMetric (numeratorOf)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {N X Y Z A B E F G H c p k q j i : PTm n}
-
-
-def transport (U X V N : PTm n) := rightMap U (rightMap X V N N N) N N N
-
-ipra_subst transport [subst_rightMap]
-
-theorem transport_pull (G U X V N : PTm n) :
-    Γ ⊢[PRAAx] same (pull G (transport U X V N) N)
-      (pull (pull (pull G U N) X N) V N) N N :=
-  chain (compose G U (rightMap X V N N N) N) (compose (pull G U N) X V N)
-
-theorem transport_integer (a : Γ ⊢[PRAAx] integerCells (matScale (naturalPoint p) A N N) N)
-    (x : Γ ⊢[PRAAx] integerCells X N)
-    (b : Γ ⊢[PRAAx] integerCells (matScale (naturalPoint q) B N N) N) :
-    Γ ⊢[PRAAx] integerCells (matScale (naturalPoint (p*q)) (transport A X B N) N N) N :=
-  clear_product a (copy_cells (flip (rightMap_scale_right _ _ _ _ _ _))
-    (integerCells_rightMap x b))
 
 def between (s e p k q l X : PTm n) :=
   transport (outbound s e p k) X (inbound s e q l) (width s e)
@@ -80,8 +57,6 @@ theorem between_second (s e p k : PTm n) (hq : Γ ⊢[PRAAx] le one q)
   chain (transport_pull _ _ _ _ _)
     (chain (pull_congr x (same_refl _ _ _)) (partner_return s e hq hl))
 
-#print axioms transport_pull
-#print axioms transport_integer
 #print axioms between_integer
 #print axioms between_first
 #print axioms between_second

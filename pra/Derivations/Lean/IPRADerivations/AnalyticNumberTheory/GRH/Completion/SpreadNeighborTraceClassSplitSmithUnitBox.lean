@@ -11,6 +11,8 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
+open GaussianIntegerCells (integerCells_congr_same)
+open GaussianMatrixTransport (clearMap subst_clearMap)
 open GaussianRationalNaturalScale (natural_point_one)
 open SpreadCodedMatrixAlgebra
 open SpreadMatrixTrace (same chain flip read subst_same)
@@ -51,7 +53,7 @@ theorem unit_box (s e : PTm n)
   have h : Γ ⊢[PRAAx] same (clearMap X one (width s e)) X (width s e) (width s e) :=
     chain (matScale_congr natural_point_one (same_refl _ _ _))
       (matScale_one _ _ _ (integer_canonical int))
-  have y := copy_cells h int
+  have y := integerCells_congr_same h int
   unfold inside insideRow
   change Γ ⊢[PRAAx] same (pull (generalLattice bases (exponents towerAlpha towerBeta)
     (num 5) (pairT s e)) X (width s e)) (generalLattice bases (exponents towerAlpha towerBeta)

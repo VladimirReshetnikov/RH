@@ -11,30 +11,24 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith.Deno
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
+open GaussianMatrixTransport (clearMap clear_copy clear_pre cancel_front)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalRightMapRank (rightMap subst_rightMap)
-open GaussianRationalHorner (qmul qadd qzero canonical ofGaussian subst_qmul subst_qadd)
-open GaussianRationalMetric (qsub subst_qsub)
-open GaussianRationalSyntheticDivision (qone qmul_congr qadd_congr qsub_congr)
-open GaussianRationalNaturalScale (naturalPoint natural_point_mul natural_point_add natural_point_one subst_naturalPoint)
+open GaussianRationalRightMapRank (subst_rightMap)
+open GaussianRationalHorner (ofGaussian subst_qmul subst_qadd)
+open GaussianRationalMetric (subst_qsub)
+open GaussianRationalSyntheticDivision (qmul_congr)
+open GaussianRationalNaturalScale (subst_naturalPoint)
 open ComplexLogarithmRemainder (oneCode)
 open SpreadCodedKroneckerDeterminant
-open SpreadMatrixTrace (same row read chain flip pre post assoc subst_same)
+open SpreadMatrixTrace (flip subst_same)
 open SpreadCodedMatrixAlgebra
-open SpreadCodedAdaptedNeighbor (integerCells_rightMap)
 open SpreadNeighborSplitChart
 open SpreadNeighborSplitWeak (width)
-open SpreadCodedLatticeGeometry (diagSplit subst_diagSplit splitDiagVal splitDiagVal_lt splitDiagVal_mid
-  splitDiagVal_tail subst_splitDiagVal rightMap_diagSplit_right_at)
-open SpreadCodedTowerHenselSeed (qmul_naturalPoint_ofGaussian_oneCode)
+open SpreadCodedLatticeGeometry (subst_diagSplit splitDiagVal_mid subst_splitDiagVal)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 variable {A B D N X Y U V L R K H J i j a b c p k q l u x y w : PTm n}
-
-
-
 
 open SpreadCodedLatticeGeometry (diagSplit_at splitDiagEntry_eq)
 
@@ -59,30 +53,6 @@ theorem outbound_dvd (s e : PTm n) (hp : Γ ⊢[PRAAx] le one p)
   exact scalar_dvd hp (isIntCell_congr ((matScale_at _ _ _ _ _ _ v v).eqTrans
     (qmul_congr (.eqRefl _) r)) (integerCells_at b v v))
 
-theorem transport_pull (u : Γ ⊢[PRAAx] same (rightMap U A N N N) (matId N) N N)
-    (x : Γ ⊢[PRAAx] integerCells X N)
-    (b : Γ ⊢[PRAAx] integerCells (clearMap B c N) N) :
-    Γ ⊢[PRAAx] integerCells (rightMap U (clearMap (transport A X B N) c N) N N N) N := by
-  have g := cancel_front u (rightMap_canonical X B N N N)
-  exact copy_cells (rightMap_scale_right _ _ _ _ _ _) (clear_copy g (clear_pre x b))
-
-theorem transport_return (v : Γ ⊢[PRAAx] same (rightMap B V N N N) (matId N) N N)
-    (y : Γ ⊢[PRAAx] same (rightMap X Y N N N) (matId N) N N)
-    (a : Γ ⊢[PRAAx] canonicalCells A N N)
-    (x : Γ ⊢[PRAAx] integerCells X N)
-    (g : Γ ⊢[PRAAx] integerCells Y N)
-    (b : Γ ⊢[PRAAx] integerCells (clearMap V q N) N)
-    (t : Γ ⊢[PRAAx] integerCells (clearMap (transport A X B N) c N) N) :
-    Γ ⊢[PRAAx] integerCells (clearMap A (c*q) N) N := by
-  have r := chain (assoc X B V N N N N) (chain (pre X N v)
-    (rightMap_id_right _ _ _ (integer_canonical x)))
-  have d := chain (assoc A (rightMap X B N N N) V N N N N) (pre A N r)
-  have f := chain (post Y N d) (chain (assoc A X Y N N N N)
-    (chain (pre A N y) (rightMap_id_right _ _ _ a)))
-  exact clear_copy (flip f) (clear_post (clear_product t b) g)
-
 #print axioms outbound_dvd
-#print axioms transport_pull
-#print axioms transport_return
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith.Denominator

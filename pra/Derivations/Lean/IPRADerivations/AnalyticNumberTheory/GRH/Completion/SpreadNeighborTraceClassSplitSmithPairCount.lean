@@ -12,9 +12,10 @@ set_option maxRecDepth 6500
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith
 
 open_ipra exports
+open LeanProofs.IPRA.Analysis
+open GaussianMatrixTransport (subst_transport subst_divideMap)
 open LeanProofs.IPRA.Foundations.FilteredEnumerationCode (count_le)
-open SpreadCodedMatrixAlgebra (same_refl)
-open SpreadMatrixTrace (same chain subst_same)
+open SpreadMatrixTrace (same subst_same)
 open SpreadNeighborSplitChart (halfRank)
 open SpreadNeighborSplitWeak (width)
 open SpreadCodedTraceFamily (subst_codedRealify)

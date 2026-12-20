@@ -12,6 +12,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
+open GaussianMatrixTransport (transport transport_mid transport_roundtrip subst_transport)
 open SpreadCodedMatrixAlgebra
 open SpreadMatrixTrace (same chain flip subst_same)
 open SpreadCodedKroneckerDeterminant (subst_kron)

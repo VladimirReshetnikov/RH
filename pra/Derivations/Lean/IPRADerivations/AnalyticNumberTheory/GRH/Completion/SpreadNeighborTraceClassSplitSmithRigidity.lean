@@ -12,23 +12,18 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
-open GaussianRationalRightMapRank (rightMap subst_rightMap)
+open GaussianIntegerCells (integerCells_congr_same)
+open GaussianMatrixTransport (clearMap)
+open GaussianRationalRightMapRank (subst_rightMap)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalNaturalScale (naturalPoint natural_point_mul subst_naturalPoint)
-open GaussianRationalHorner (qmul)
-open GaussianRationalSyntheticDivision (qmul_congr qsub_congr)
+open GaussianRationalNaturalScale (subst_naturalPoint)
 open SpreadCodedMatrixAlgebra
-open SpreadMatrixTrace (same chain flip pre post assoc read subst_same)
-open SpreadNeighborSplitChart (halfRank progression)
-open SpreadNeighborSplitWeak (width modulus)
-open SpreadNeighborTraceForm (pull compose)
-open SpreadCodedKroneckerDeterminant (integerCells integerRow integerCells_at isIntCell_congr
-  subst_integerCells subst_isIntCell isIntCell_natural isIntCell_qmul isIntCell_qone)
-open SpreadCodedTowerHenselSeed (towerLatticeInv point_naturalPoint qmul_naturalPoint_ofGaussian_oneCode)
+open SpreadMatrixTrace (same chain read subst_same)
+open SpreadNeighborSplitChart (halfRank)
+open SpreadNeighborSplitWeak (width)
+open SpreadNeighborTraceForm (pull)
+open SpreadCodedKroneckerDeterminant (integerCells integerCells_at subst_integerCells)
 open SpreadCodedCyclotomicGramInverse (towerLattice)
-open SpreadCodedHermitianNewton (pull_congr)
-open SpreadCodedAdaptedNeighbor (integerCells_rightMap)
-open SpreadOrthogonalProjector (adjoint)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open RationalSupMetric (numeratorOf)
 
@@ -81,7 +76,7 @@ theorem tower_lower_zero (s e : PTm n)
   have h : Γ ⊢[PRAAx] same (clearMap X one (width s e)) X (width s e) (width s e) :=
     chain (matScale_congr natural_point_one (same_refl _ _ _))
       (matScale_one _ _ _ (integer_canonical int))
-  have y := copy_cells h int
+  have y := integerCells_congr_same h int
   have u := lower_cancel s e _ (le_refl one) (lower_square s e iso y hi hj)
   have z := zero_of_short y (second_lt s e hi) (first_lt s e hj) (lt_of_lt_of_le u (by ipra_le!))
   exact (read h (second_lt s e hi) (first_lt s e hj)).eqSymm.eqTrans z

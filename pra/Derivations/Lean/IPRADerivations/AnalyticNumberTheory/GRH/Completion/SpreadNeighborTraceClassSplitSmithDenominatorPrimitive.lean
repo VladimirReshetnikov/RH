@@ -12,42 +12,26 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith.Deno
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
+open GaussianIntegerCells (integerCells_congr_same)
+open GaussianMatrixTransport (divide_clear divide_integer subst_clearMap)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalRightMapRank (rightMap subst_rightMap)
-open GaussianRationalHorner (qmul qadd qzero canonical ofGaussian subst_qmul subst_qadd)
-open GaussianRationalMetric (qsub subst_qsub)
-open GaussianRationalSyntheticDivision (qone qmul_congr qadd_congr qsub_congr)
-open GaussianRationalNaturalScale (naturalPoint natural_point_mul natural_point_add natural_point_one subst_naturalPoint)
-open ComplexLogarithmRemainder (oneCode)
+open GaussianPolynomialDeterminantTerms (subst_cell)
+open GaussianRationalRightMapRank (subst_rightMap)
+open GaussianRationalHorner (subst_qmul subst_qadd)
+open GaussianRationalMetric (subst_qsub)
+open GaussianRationalNaturalScale (naturalPoint subst_naturalPoint)
 open SpreadCodedKroneckerDeterminant
-open SpreadMatrixTrace (same row read chain flip pre post assoc subst_same)
+open SpreadMatrixTrace (chain flip subst_same)
 open SpreadCodedMatrixAlgebra
-open SpreadCodedAdaptedNeighbor (integerCells_rightMap)
 open SpreadNeighborSplitChart
-open SpreadNeighborSplitWeak (width)
-open SpreadCodedLatticeGeometry (diagSplit subst_diagSplit splitDiagVal splitDiagVal_lt splitDiagVal_mid
-  splitDiagVal_tail subst_splitDiagVal rightMap_diagSplit_right_at)
-open SpreadCodedTowerHenselSeed (qmul_naturalPoint_ofGaussian_oneCode)
+open SpreadCodedLatticeGeometry (subst_diagSplit subst_splitDiagVal)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 variable {A B D N X Y U V L R K H J i j a b c p k q l u x y w : PTm n}
 
-
-open SpreadCodedTraceFamily (codedRealify integerCells_codedRealify omegaBlock integerCells_omegaBlock
-  unrealify0 unrealify1 unrealify0_canonical unrealify1_canonical unrealify1_integer)
-open SpreadCodedPAdicIntegrality (matDivisible matDivisible_at matDivisible_of_same matDivisibleBit
-  matDivisible_of_bit subst_matDivisible subst_matDivisibleBit)
-
-theorem divide_integer (hq : Γ ⊢[PRAAx] prime q) (h : Γ ⊢[PRAAx] integerCells X N)
-    (g : Γ ⊢[PRAAx] matDivisible q one X N N) :
-    Γ ⊢[PRAAx] integerCells (divideMap X q N) N := by
-  unfold integerCells integerRow
-  ipra_enter [hi,hj] with [hq,h,g] using [subst_prime,subst_integerCells,subst_matDivisible,
-    subst_divideMap,subst_isIntCell,subst_cell]
-  exact isIntCell_congr (matScale_at _ _ _ _ _ _ hi hj).eqSymm
-    (exact_division hq (integerCells_at h hi hj) (matDivisible_at g hi hj))
+open SpreadCodedTraceFamily (unrealify1_canonical unrealify1_integer)
+open SpreadCodedPAdicIntegrality (matDivisible subst_matDivisible subst_matDivisibleBit)
 
 theorem cancel_imag (s e p k q l X : PTm n)
     (ha : Γ ⊢[PRAAx] prime a)
@@ -60,7 +44,7 @@ theorem cancel_imag (s e p k q l X : PTm n)
   have v := divide_integer ha x d
   have h := divide_clear (prime_pos ha) (unrealify1_canonical
     (matScale_canonical (naturalPoint c) M (two*W) (two*W)))
-  exact copy_cells (flip (chain (matScale_congr (.eqRefl _) t) h)) v
+  exact integerCells_congr_same (flip (chain (matScale_congr (.eqRefl _) t) h)) v
 
 theorem target_primitive (s e : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hk : Γ ⊢[PRAAx] le k (halfRank s e))
@@ -80,7 +64,6 @@ theorem target_primitive (s e : PTm n)
   exact (source_prime hp.wk hq.wk ne.wk).impE
     (target_divides s e hp.wk hk.wk hq.wk hl.wk ne.wk pos.wk h.wk (cancel_imag s e p k q l X hq.wk t d))
 
-#print axioms divide_integer
 #print axioms cancel_imag
 #print axioms target_primitive
 

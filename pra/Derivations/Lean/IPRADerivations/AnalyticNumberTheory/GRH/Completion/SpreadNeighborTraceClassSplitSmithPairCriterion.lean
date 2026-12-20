@@ -11,37 +11,22 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
-open GaussianRationalRightMapRank (rightMap subst_rightMap)
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalNaturalScale (naturalPoint natural_point_mul subst_naturalPoint)
-open GaussianRationalHorner (qmul)
-open GaussianRationalSyntheticDivision (qmul_congr qsub_congr)
+open GaussianIntegerCells (integerCells_congr_same)
+open GaussianRationalRightMapRank (subst_rightMap)
+open GaussianPolynomialDeterminantTerms (subst_cell)
+open GaussianRationalNaturalScale (subst_naturalPoint)
 open SpreadCodedMatrixAlgebra
-open SpreadMatrixTrace (same chain flip pre post assoc read subst_same)
-open SpreadNeighborSplitChart (halfRank progression)
-open SpreadNeighborSplitWeak (width modulus)
-open SpreadNeighborTraceForm (pull compose)
-open SpreadCodedKroneckerDeterminant (integerCells integerRow integerCells_at isIntCell_congr
-  subst_integerCells subst_isIntCell isIntCell_natural isIntCell_qmul isIntCell_qone)
-open SpreadCodedTowerHenselSeed (towerLatticeInv point_naturalPoint qmul_naturalPoint_ofGaussian_oneCode)
-open SpreadCodedCyclotomicGramInverse (towerLattice)
-open SpreadCodedHermitianNewton (pull_congr)
-open SpreadCodedAdaptedNeighbor (integerCells_rightMap)
-open SpreadOrthogonalProjector (adjoint)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs)
-open RationalSupMetric (numeratorOf)
+open SpreadMatrixTrace (same chain flip subst_same)
+open SpreadNeighborSplitChart (halfRank)
+open SpreadNeighborSplitWeak (width)
+open SpreadNeighborTraceForm (pull)
+open SpreadCodedKroneckerDeterminant (integerCells subst_integerCells)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {N X Y Z A B E F G H c p k q j i : PTm n}
 open SpreadCodedPAdicIntegrality
-open SpreadCodedAdaptedNeighbor (integerCells_of_matScale_pow_and_matIntegral)
-open SpreadCodedTowerHenselSeed (qIntegral_of_isIntCell matIntegral_of_integerCells)
+open SpreadCodedTowerHenselSeed (matIntegral_of_integerCells)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
-open SpreadCodedTraceFamily (omegaMat omegaMat_canonical codedRealify matZero matZero_canonical
-  matZero_at codedTraceForm codedTraceForm_inj codedTraceForm_pull matScale_kron_right
-  tower_lattice_eq_codedTraceForm tower_commute_of_two_forms codedRealify_of_commute_omegaMat
-  okPull0 okPull1 okPull0_canonical okPull1_canonical unrealify0 unrealify1
-  unrealify0_integer unrealify1_integer)
-open SpreadNeighborSplitChart (residual)
+open SpreadCodedTraceFamily (unrealify0 unrealify1)
 open SpreadCodedTraceFamily (integerCells_codedRealify codedRealify_canonical codedRealify_inj)
 
 variable {l : PTm n}
@@ -87,7 +72,7 @@ theorem admissible_of_maps (h : Γ ⊢[PRAAx] maps s e p k q l X) :
   ipra_rcases h as ⟨x,f,g⟩
   have d := recovered_pair s e a hk b hl x f g
   have pair := neighbor_similitude s e a hk b hl x f g
-  have t := copy_cells d x
+  have t := integerCells_congr_same d x
   exact .andI (.andI pair.andE₁ (.andI pair.andE₂.andE₁ (.andI pair.andE₂.andE₂.andE₂
     (.andI (matIntegral_of_integerCells hp t) (matIntegral_of_integerCells hq t))))) d
 

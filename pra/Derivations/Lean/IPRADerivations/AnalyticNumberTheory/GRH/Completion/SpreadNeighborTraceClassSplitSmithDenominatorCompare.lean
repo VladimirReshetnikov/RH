@@ -11,30 +11,25 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith.Deno
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
+open GaussianIntegerCells (integerCells_congr_same)
+open GaussianMatrixTransport (clearMap divide_clear transport cancel_front)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
+open GaussianPolynomialDeterminantTerms (subst_cell)
 open GaussianRationalRightMapRank (rightMap subst_rightMap)
-open GaussianRationalHorner (qmul qadd qzero canonical ofGaussian subst_qmul subst_qadd)
-open GaussianRationalMetric (qsub subst_qsub)
-open GaussianRationalSyntheticDivision (qone qmul_congr qadd_congr qsub_congr)
-open GaussianRationalNaturalScale (naturalPoint natural_point_mul natural_point_add natural_point_one subst_naturalPoint)
-open ComplexLogarithmRemainder (oneCode)
+open GaussianRationalHorner (subst_qmul subst_qadd)
+open GaussianRationalMetric (subst_qsub)
+open GaussianRationalNaturalScale (subst_naturalPoint)
 open SpreadCodedKroneckerDeterminant
-open SpreadMatrixTrace (same row read chain flip pre post assoc subst_same)
+open SpreadMatrixTrace (same chain flip pre post assoc subst_same)
 open SpreadCodedMatrixAlgebra
 open SpreadCodedAdaptedNeighbor (integerCells_rightMap)
 open SpreadNeighborSplitChart
 open SpreadNeighborSplitWeak (width)
-open SpreadCodedLatticeGeometry (diagSplit subst_diagSplit splitDiagVal splitDiagVal_lt splitDiagVal_mid
-  splitDiagVal_tail subst_splitDiagVal rightMap_diagSplit_right_at)
-open SpreadCodedTowerHenselSeed (qmul_naturalPoint_ofGaussian_oneCode)
+open SpreadCodedLatticeGeometry (subst_diagSplit subst_splitDiagVal)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 variable {A B D N X Y U V L R K H J i j a b c p k q l u x y w : PTm n}
-
-
-
 
 theorem integral_change
     (a : Γ ⊢[PRAAx] same (rightMap U A N N N) (matId N) N N)
@@ -49,7 +44,7 @@ theorem integral_change
     (rightMap_id_right _ _ _ (integer_canonical z)))
   have t := chain (flip (assoc X B V N N N N)) (chain (post V N f) r)
   have d := chain (flip (cancel_front g (rightMap_canonical B V N N N))) (pre Y N t)
-  exact copy_cells d (integerCells_rightMap y z)
+  exact integerCells_congr_same d (integerCells_rightMap y z)
 
 theorem common_target (s e : PTm n)
     (hp : Γ ⊢[PRAAx] prime p) (hk : Γ ⊢[PRAAx] le k (halfRank s e))

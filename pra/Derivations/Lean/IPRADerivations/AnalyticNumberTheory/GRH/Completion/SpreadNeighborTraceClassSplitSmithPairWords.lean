@@ -11,12 +11,15 @@ set_option maxRecDepth 6500
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith
 
 open_ipra exports
+open LeanProofs.IPRA.Analysis
+open GaussianIntegerCells (integerCells_congr_same)
+open GaussianMatrixTransport (transport_mid)
 open SpreadCodedMatrixAlgebra
 open SpreadMatrixTrace (same chain flip)
 open SpreadNeighborSplitChart (halfRank)
 open SpreadNeighborSplitWeak (width)
-open SpreadCodedTraceFamily (codedRealify codedRealify_canonical codedRealify_inj
-  codedRealify_congr unrealify0 unrealify1)
+open SpreadCodedTraceFamily
+  (codedRealify_canonical codedRealify_inj codedRealify_congr unrealify0 unrealify1)
 open SpreadCodedTowerHenselSeed (matIntegral_of_integerCells)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 
@@ -59,7 +62,7 @@ theorem map_word (x : Γ ⊢[PRAAx] maps s e p k q l X) :
     (between_first s e p k b hl f)
   have d : Γ ⊢[PRAAx] same (candidate s e p k q l w) X N N :=
     chain (transport_mid _ _ (matScale_congr (.eqRefl _) r)) (recovered_pair s e a hk b hl t f g)
-  have o := copy_cells d t
+  have o := integerCells_congr_same d t
   exact .andI (pack_pair_lt _ _ _ _) (.andI
     (.andI (grid_integer _ _ _) (.andI (grid_integer _ _ _) (.andI cm
       (.andI (matIntegral_of_integerCells hp o) (matIntegral_of_integerCells hq o))))) d)

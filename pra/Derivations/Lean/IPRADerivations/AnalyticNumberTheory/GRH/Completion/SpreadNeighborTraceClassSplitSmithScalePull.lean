@@ -1,4 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassSplitSmithClearedBases
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassSplitSmithMarkedInverse
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianMatrixTransport
 
 /-! A rational isometry of denominator c gives an integral map
 with pullback scaled by c squared. Read the tower diagonal
@@ -12,6 +13,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
+open GaussianMatrixTransport (clearMap)
 open GaussianRationalNaturalScale (naturalPoint natural_point_mul subst_naturalPoint)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs)
 open RationalSupMetric (numeratorOf)
@@ -32,16 +34,6 @@ open SpreadCodedTowerBoxes (tower_lattice_inv_diag_bound tower_lattice_diag_boun
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {X c j i : PTm n}
 
-theorem scale_pull (G X N c : PTm n) :
-    let z := naturalPoint c
-    Γ ⊢[PRAAx] same (pull G (matScale z X N N) N)
-      (matScale (naturalPoint (c*c)) (pull G X N) N N) N N :=
-  pull_scale_natural G X N c
-
-def clearMap (X c N : PTm n) := matScale (naturalPoint c) X N N
-
-ipra_subst clearMap [subst_matScale,subst_naturalPoint]
-
 def magnitude (Y i j : PTm n) := zabs (numeratorOf (fstT (cell Y i j)))
 
 theorem scaled_square_of_diagonal (s e : PTm n) {u v : PTm n}
@@ -58,7 +50,7 @@ theorem scaled_square_of_diagonal (s e : PTm n) {u v : PTm n}
   let G := towerLattice s e
   let U := clearMap X c (width s e)
   let H := matScale (naturalPoint (c*c)) G (width s e) (width s e)
-  have h := chain (scale_pull G X (width s e) c) (matScale_congr (.eqRefl _) iso)
+  have h := chain (pull_scale_natural G X (width s e) c) (matScale_congr (.eqRefl _) iso)
   have b := tower_lattice_isometry_bound s e U H i j (integer_canonical int) h hi hj
   have r := (matScale_at (naturalPoint (c*c)) G _ _ _ _ hj hj).eqTrans
     ((qmul_congr (.eqRefl (naturalPoint (c*c))) hv).eqTrans (natural_point_mul _ _))
@@ -79,7 +71,6 @@ theorem scaled_square (s e : PTm n)
   exact le_trans (scaled_square_of_diagonal s e iso int hi hj u.andE₁ v.andE₁)
     (Common.mul_le_mul u.andE₂.andE₂ (mul_le_mul_left _ v.andE₂.andE₂))
 
-#print axioms scale_pull
 #print axioms scaled_square_of_diagonal
 #print axioms scaled_square
 

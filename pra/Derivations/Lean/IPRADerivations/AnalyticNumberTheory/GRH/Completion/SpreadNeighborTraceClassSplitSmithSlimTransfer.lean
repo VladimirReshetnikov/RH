@@ -12,49 +12,36 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith.Slim
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
+open GaussianIntegerCells (integerCells_congr_same)
+open GaussianMatrixTransport (clearMap clear_integer transport_finish)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalRightMapRank (rightMap subst_rightMap)
-open GaussianRationalHorner (qmul qadd qzero canonical ofGaussian subst_qmul subst_qadd)
-open GaussianRationalMetric (qsub subst_qsub)
-open GaussianRationalSyntheticDivision (qone qmul_congr qadd_congr qsub_congr)
-open GaussianRationalNaturalScale (naturalPoint natural_point_mul natural_point_add natural_point_one subst_naturalPoint)
-open ComplexLogarithmRemainder (oneCode)
+open GaussianRationalHorner (subst_qmul subst_qadd)
+open GaussianRationalMetric (subst_qsub)
+open GaussianRationalNaturalScale (naturalPoint subst_naturalPoint)
 open SpreadCodedKroneckerDeterminant
-open SpreadMatrixTrace (same row read chain flip pre post assoc subst_same)
+open SpreadMatrixTrace (assoc subst_same)
 open SpreadCodedMatrixAlgebra
-open SpreadCodedAdaptedNeighbor (integerCells_rightMap)
 open SpreadNeighborSplitChart
 open SpreadNeighborSplitWeak (width)
-open SpreadCodedLatticeGeometry (diagSplit subst_diagSplit splitDiagVal splitDiagVal_lt splitDiagVal_mid
-  splitDiagVal_tail subst_splitDiagVal rightMap_diagSplit_right_at)
-open SpreadCodedTowerHenselSeed (qmul_naturalPoint_ofGaussian_oneCode)
+open SpreadCodedLatticeGeometry (subst_diagSplit subst_splitDiagVal)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 variable {A B D N X Y U V L R K H J i j a b c p k q l u x y w : PTm n}
 variable {C P F G W E Z M t m d r : PTm n}
-open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_congr zabs_ofNat zabs_mul zabs_scale zabs_tri zabs_neg subst_zabs)
-open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm)
-open SourceCoefficientReductionSignedScalar (signed signed_add signed_mul signed_neg signed_congr signed_zero signed_one subst_signed)
-open SpreadNeighborDeterminantDivisor (signed_balance)
-open RationalSupMetric (numeratorOf subst_numeratorOf)
-open Ternary (numOf subst_numOf)
-open GaussianRationalNaturalScale (natural_point_zero)
+open LeanProofs.IPRA.Foundations.GapDecision (subst_zabs)
+open SourceCoefficientReductionSignedScalar (subst_signed)
+open RationalSupMetric (subst_numeratorOf)
+open Ternary (subst_numOf)
 open GaussianRationalHorner (subst_qzero)
-open GaussianRationalSyntheticDivision (subst_qone qone_canonical)
-open GaussianRationalPowerAlgebra (qmul_commutative)
-open GaussianReciprocalHorner (qmul_one_right)
-open GaussianRationalLagrangeCardinals (delta_equal delta_unequal)
-open GaussianRationalFiberVandermonde (delta subst_delta)
-open Denominator (prime_pos first_place second_place)
+open GaussianRationalSyntheticDivision (subst_qone)
+open GaussianRationalFiberVandermonde (subst_delta)
 
+open SpreadCodedTraceFamily (unrealify0)
 
-
-open SpreadCodedTraceFamily (codedRealify integerCells_codedRealify omegaBlock integerCells_omegaBlock
-  unrealify0 unrealify1 unrealify0_canonical unrealify1_canonical unrealify1_integer)
-
-open Denominator (ready ready_of_scaled outward transport_finish clear_integer imag)
+open Denominator (ready_of_scaled outward imag)
 
 theorem test_column (s e q : PTm n)
     (hk : Γ ⊢[PRAAx] le k j) (hj : Γ ⊢[PRAAx] lt j (halfRank s e)) :
@@ -78,7 +65,7 @@ theorem frame_entry (s e : PTm n) (hq : Γ ⊢[PRAAx] le one q)
   let N := width s e
   have v := integral_frame s e q (le_trans hk (le_of_lt hj))
   have t := assoc (Γ := Γ) X (towerChart s e q k) (outward q k N) N N N N
-  have r := ready_of_scaled hq (copy_cells t h)
+  have r := ready_of_scaled hq (integerCells_congr_same t h)
   have d := integerCells_of_isKron (kron_isKron (matId two) (basis s e) two two W W)
     (id_integer two) (basis_light (Γ := Γ) s e).andE₁
   exact frame_pair x v.andE₂.andE₂.andE₁ r v.andE₂.andE₁ d (test_column s e q hk hj)

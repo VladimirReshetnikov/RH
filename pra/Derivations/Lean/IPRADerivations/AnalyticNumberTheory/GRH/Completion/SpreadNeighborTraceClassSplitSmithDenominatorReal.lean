@@ -12,31 +12,25 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith.Deno
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
-open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
+open GaussianIntegerCells (integerCells_congr_same)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
+open GaussianPolynomialDeterminantTerms (subst_cell)
 open GaussianRationalRightMapRank (rightMap subst_rightMap)
-open GaussianRationalHorner (qmul qadd qzero canonical ofGaussian subst_qmul subst_qadd)
+open GaussianRationalHorner (qadd canonical subst_qmul subst_qadd)
 open GaussianRationalMetric (qsub subst_qsub)
-open GaussianRationalSyntheticDivision (qone qmul_congr qadd_congr qsub_congr)
-open GaussianRationalNaturalScale (naturalPoint natural_point_mul natural_point_add natural_point_one subst_naturalPoint)
-open ComplexLogarithmRemainder (oneCode)
+open GaussianRationalNaturalScale (subst_naturalPoint)
 open SpreadCodedKroneckerDeterminant
-open SpreadMatrixTrace (same row read chain flip pre post assoc subst_same)
+open SpreadMatrixTrace (same read chain post assoc subst_same)
 open SpreadCodedMatrixAlgebra
 open SpreadCodedAdaptedNeighbor (integerCells_rightMap)
 open SpreadNeighborSplitChart
 open SpreadNeighborSplitWeak (width)
-open SpreadCodedLatticeGeometry (diagSplit subst_diagSplit splitDiagVal splitDiagVal_lt splitDiagVal_mid
-  splitDiagVal_tail subst_splitDiagVal rightMap_diagSplit_right_at)
-open SpreadCodedTowerHenselSeed (qmul_naturalPoint_ofGaussian_oneCode)
+open SpreadCodedLatticeGeometry (subst_diagSplit subst_splitDiagVal)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 variable {A B D N X Y U V L R K H J i j a b c p k q l u x y w : PTm n}
 
-
-open SpreadCodedTraceFamily (codedRealify integerCells_codedRealify omegaBlock integerCells_omegaBlock
-  unrealify0 unrealify1 unrealify0_canonical unrealify1_canonical unrealify1_integer)
+open SpreadCodedTraceFamily (codedRealify integerCells_codedRealify omegaBlock integerCells_omegaBlock)
 
 theorem remove_add (a : Γ ⊢[PRAAx] canonical A) (b : Γ ⊢[PRAAx] isIntCell B)
     (c : Γ ⊢[PRAAx] isIntCell (qadd A B)) : Γ ⊢[PRAAx] isIntCell A := by
@@ -66,10 +60,10 @@ theorem integral_of_imag (s e : PTm n) (hp : Γ ⊢[PRAAx] le one p)
   let u := halfRank s e
   let N := width s e
   have t := assoc (Γ := Γ) X (towerChart s e p k) (outward p k N) N N N N
-  have r := ready_of_scaled hp (copy_cells t d)
+  have r := ready_of_scaled hp (integerCells_congr_same t d)
   have i := integerCells_of_isKron (kron_isKron omegaBlock B two two u u) integerCells_omegaBlock b
   have y := real_ready i (integral_frame s e p hk).andE₁ h r
-  exact copy_cells h (integerCells_codedRealify (integral_real s e p hk a y) b)
+  exact integerCells_congr_same h (integerCells_codedRealify (integral_real s e p hk a y) b)
 
 #print axioms remove_add
 #print axioms real_ready

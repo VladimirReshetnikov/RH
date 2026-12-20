@@ -12,32 +12,24 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
-open GaussianRationalRightMapRank (rightMap subst_rightMap)
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalNaturalScale (naturalPoint natural_point_mul subst_naturalPoint)
-open GaussianRationalHorner (qmul)
-open GaussianRationalSyntheticDivision (qmul_congr qsub_congr)
+open SpreadCodedLatticeGeometry (pull_scale_natural)
+open GaussianMatrixTransport (clearMap)
+open GaussianRationalRightMapRank (subst_rightMap)
+open GaussianPolynomialDeterminantTerms (subst_cell)
+open GaussianRationalNaturalScale (naturalPoint subst_naturalPoint)
 open SpreadCodedMatrixAlgebra
-open SpreadMatrixTrace (same chain flip pre post assoc read subst_same)
-open SpreadNeighborSplitChart (halfRank progression)
-open SpreadNeighborSplitWeak (width modulus)
-open SpreadNeighborTraceForm (pull compose)
-open SpreadCodedKroneckerDeterminant (integerCells integerRow integerCells_at isIntCell_congr
-  subst_integerCells subst_isIntCell isIntCell_natural isIntCell_qmul isIntCell_qone)
-open SpreadCodedTowerHenselSeed (towerLatticeInv point_naturalPoint qmul_naturalPoint_ofGaussian_oneCode)
+open SpreadMatrixTrace (same chain flip subst_same)
+open SpreadNeighborSplitChart (halfRank)
+open SpreadNeighborSplitWeak (width)
+open SpreadNeighborTraceForm (pull)
+open SpreadCodedKroneckerDeterminant (integerCells subst_integerCells)
 open SpreadCodedCyclotomicGramInverse (towerLattice)
 open SpreadCodedHermitianNewton (pull_congr)
-open SpreadCodedAdaptedNeighbor (integerCells_rightMap)
-open SpreadOrthogonalProjector (adjoint)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs)
-open RationalSupMetric (numeratorOf)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {N X Y Z A B E F G H c p k q j i : PTm n}
-open SpreadCodedTraceFamily (omegaMat omegaMat_canonical codedRealify matZero matZero_canonical
-  matZero_at codedTraceForm codedTraceForm_inj codedTraceForm_pull matScale_kron_right
-  tower_lattice_eq_codedTraceForm tower_commute_of_two_forms codedRealify_of_commute_omegaMat
-  okPull0 okPull1 okPull0_canonical okPull1_canonical unrealify0 unrealify1
-  unrealify0_integer unrealify1_integer)
+open SpreadCodedTraceFamily
+  (codedRealify matZero codedTraceForm_inj codedTraceForm_pull tower_lattice_eq_codedTraceForm okPull0
+   okPull1 okPull0_canonical okPull1_canonical unrealify0 unrealify1 unrealify0_integer unrealify1_integer)
 open SpreadNeighborSplitChart (residual)
 
 def similitude (s e c A B : PTm n) :=
@@ -60,7 +52,7 @@ theorem trace_similitude (s e c A B : PTm n)
   let z := naturalPoint (c*c)
   have u := tower_lattice_eq_codedTraceForm (Γ := Γ) s e
   have a := chain (flip (codedTraceForm_pull C Z A B W)) (flip (pull_congr u real))
-  have b := chain (scale_pull _ _ _ c) (matScale_congr (.eqRefl z) (chain h u))
+  have b := chain (pull_scale_natural _ _ _ c) (matScale_congr (.eqRefl z) (chain h u))
   have t := chain (chain a b) (trace_scale z C Z W)
   have parts := codedTraceForm_inj (okPull0_canonical _ _ _ _ _) (okPull1_canonical _ _ _ _ _)
     (matScale_canonical _ _ _ _) (matScale_canonical _ _ _ _) t

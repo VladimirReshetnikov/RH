@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassSplitSmithDescale
+import IPRADerivations.AnalyticNumberTheory.GRH.Completion.SpreadNeighborTraceClassSplitSmithSimilitude
 
 /-! Recover the original matrix from both of its ambient sides.
 Only the inverse relations of the two transitions are needed. -/
@@ -11,42 +11,18 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadNeighborSplitSmith
 
 open_ipra exports
 open LeanProofs.IPRA.Analysis
-open GaussianRationalRightMapRank (rightMap subst_rightMap)
-open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalNaturalScale (naturalPoint natural_point_mul subst_naturalPoint)
-open GaussianRationalHorner (qmul)
-open GaussianRationalSyntheticDivision (qmul_congr qsub_congr)
+open GaussianMatrixTransport
+  (divideMap divide_clear clear_divide transport transport_mid transport_roundtrip)
+open GaussianRationalRightMapRank (subst_rightMap)
+open GaussianPolynomialDeterminantTerms (subst_cell)
+open GaussianRationalNaturalScale (subst_naturalPoint)
 open SpreadCodedMatrixAlgebra
-open SpreadMatrixTrace (same chain flip pre post assoc read subst_same)
-open SpreadNeighborSplitChart (halfRank progression)
-open SpreadNeighborSplitWeak (width modulus)
-open SpreadNeighborTraceForm (pull compose)
-open SpreadCodedKroneckerDeterminant (integerCells integerRow integerCells_at isIntCell_congr
-  subst_integerCells subst_isIntCell isIntCell_natural isIntCell_qmul isIntCell_qone)
-open SpreadCodedTowerHenselSeed (towerLatticeInv point_naturalPoint qmul_naturalPoint_ofGaussian_oneCode)
-open SpreadCodedCyclotomicGramInverse (towerLattice)
-open SpreadCodedHermitianNewton (pull_congr)
-open SpreadCodedAdaptedNeighbor (integerCells_rightMap)
-open SpreadOrthogonalProjector (adjoint)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs)
-open RationalSupMetric (numeratorOf)
+open SpreadMatrixTrace (same chain subst_same)
+open SpreadNeighborSplitChart (halfRank)
+open SpreadNeighborSplitWeak (width)
+open SpreadCodedKroneckerDeterminant (subst_integerCells)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {N X Y Z A B E F G H c p k q j i : PTm n}
-
-
-theorem transport_mid (U V : PTm n) (h : Γ ⊢[PRAAx] same X Y N N) :
-    Γ ⊢[PRAAx] same (transport U X V N) (transport U Y V N) N N :=
-  pre U N (post V N h)
-
-theorem transport_roundtrip (left : Γ ⊢[PRAAx] same (rightMap A B N N N) (matId N) N N)
-    (right : Γ ⊢[PRAAx] same (rightMap E F N N N) (matId N) N N)
-    (h : Γ ⊢[PRAAx] canonicalCells X N N) :
-    Γ ⊢[PRAAx] same (transport A (transport B X E N) F N) X N N := by
-  let D := rightMap X E N N N
-  have v := chain (assoc X E F N N N N) (chain (pre X N right) (rightMap_id_right _ _ _ h))
-  have u := chain (flip (assoc A B X N N N N))
-    (chain (post X N left) (rightMap_id_left _ _ _ h))
-  exact chain (pre A N (chain (assoc B D F N N N N) (pre B N v))) u
 
 def recover (s e p k q l U : PTm n) :=
   let N := width s e
@@ -73,8 +49,6 @@ theorem cleared_recover (s e : PTm n) (hp : Γ ⊢[PRAAx] le one p)
     (inverse_transition s e hq hl).andE₁ (matScale_canonical _ _ _ _)))
       (clear_divide (Common.one_le_mul _ _ hp hq) x)
 
-#print axioms transport_mid
-#print axioms transport_roundtrip
 #print axioms recover_cleared
 #print axioms cleared_recover
 
