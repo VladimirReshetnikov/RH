@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGramPullback
 import IPRADerivations.Core.Chain
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixQuotient
 import IPRADerivations.Core.OffsetOrder
@@ -677,10 +678,6 @@ theorem matTrace_right_gram_nonneg (V m r : PTm n) :
 
 /-! ## Section 3: Metric Orthogonal Projectors (`G`-Gram, `P`, `I - P`) -/
 
-/-- The `r × r` `G`-metric Gram matrix `Vᵀ G V` of an `m × r` basis matrix `V`. -/
-def metricGram (G V m r : PTm n) : PTm n :=
-  matMul (matMul (transpose V m r) G r m m) V r m r
-
 /-- The `G`-orthogonal projector `P = V (Vᵀ G V)⁻¹ Vᵀ G` onto `col(V)`. -/
 def metricProjector (G V m r : PTm n) : PTm n :=
   matMul (matMul (matMul V (ratInv (metricGram G V m r) r) m r r) (transpose V m r) m r m) G m m m
@@ -689,7 +686,6 @@ def metricProjector (G V m r : PTm n) : PTm n :=
 def metricComplementProjector (G V m r : PTm n) : PTm n :=
   matSub (identityMat m) (metricProjector G V m r) m m
 
-ipra_subst metricGram [subst_matMul, subst_transpose]
 ipra_subst metricProjector [subst_matMul, subst_ratInv, subst_metricGram, subst_transpose]
 ipra_subst metricComplementProjector [subst_matSub, subst_identityMat, subst_metricProjector]
 

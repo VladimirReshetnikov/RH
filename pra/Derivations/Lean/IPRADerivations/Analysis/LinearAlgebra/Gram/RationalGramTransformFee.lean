@@ -1,4 +1,5 @@
-import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixProducts
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGramPullback
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixQuotient
 import IPRADerivations.Core.Chain
 import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalPositiveDefiniteInverse
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalTriangularDeterminant
@@ -64,7 +65,7 @@ open RationalDeterminantGramMatrix (gramMatrix subst_gramMatrix gram_matrix_valu
 open RationalDeterminantPrimeIntegral (integral subst_integral integralMatrix subst_integralMatrix
   integralRow subst_integralRow integerMatrix subst_integerMatrix integerRow subst_integerRow)
 open RationalDivision (rationalEq_of_eq rationalEq_refl rationalEq_symm rationalEq_trans
-  rationalEq_multiply_congr multiply_eq_zero_right rationalEq_multiply_zero_right)
+  rationalEq_multiply_congr rationalEq_multiply_zero_left rationalEq_multiply_zero_right)
 open RationalGaussianEmbedding (scalarZero scalarOne subst_scalarZero subst_scalarOne
   rational_cross)
 open RationalGramBound (ratio ratio_represents)
@@ -72,13 +73,11 @@ open RationalGramCertificate (sameCells cell_at subst_sameCells)
 open RationalGramDiagonal (weightList metric positiveWeights weight_read certified metric_nonzero
   subst_metric subst_weightList subst_positiveWeights subst_certified)
 open RationalIntegerNormalization (subst_normalize)
-open RationalLocalOptimalCarry (transpose_congr_matEq transpose_matMul)
 open RationalMatrixAlgebra
-  (matMul_replace_right diagMat subst_diagMat diagMat_diag diagMat_off matMul_diag_left subst_identityMat
-   matEq matEq_intro matEq_at matEq_symm matEq_trans subst_matEq matMul subst_matMul matEq_matMul
-   matMul_congr_left matMul_congr_right matMul_assoc matMul_id_left matEq_matMul_product
-   determinant_congr_matEq determinant_matMul determinant_identityMat wellFormed_congr wellFormedRect
-   wellFormedRect_intro wellFormedRect_at)
+  (diagMat subst_diagMat diagMat_diag diagMat_off matMul_diag_left matMul_diag_right matEq matEq_intro
+   matEq_symm matEq_trans subst_matEq matMul subst_matMul matEq_matMul matMul_congr_left matMul_congr_right
+   matEq_matMul_product determinant_congr_matEq determinant_matMul determinant_identityMat wellFormed_congr
+   wellFormedRect wellFormedRect_intro wellFormedRect_at)
 open RationalMatrixProductDeterminant (product subst_product product_cell determinant_product)
 open RationalMonicSplitPlaceComparison (diagonal subst_diagonal nonzeroEntries subst_nonzeroEntries
   diagonalValuation diagonal_determinant_valuation)
@@ -124,9 +123,6 @@ private theorem positiveWeights_at {w : PTm 2} {m x i : PTm n}
     simpa only [positiveWeights, Fm.subst_imp, subst_lt, subst_le, subst_inst2, subst_one',
       Syn.subst_var, Syn.inst_zero, Syn.subst_inst_shift] using hw.allE i
   exact h.impE hi
-
-private theorem matEq_to_sameCells {A B m : PTm n} (h : Γ ⊢[PRAAx] matEq A B m m) :
-    Γ ⊢[PRAAx] sameCells A B m := h
 
 /-! ## Section 1: Scaled Frame, Pivot-Ratio Diagonal, and Certificate Conversion (`Cᵀ W C = H₀`) -/
 
@@ -350,111 +346,40 @@ theorem invScale_metric_sandwich (a b : PTm 2) (m x : PTm n)
       (matMul (matMul (invScaleDiag b m x) (metric (abWeight a b) m x) m m m)
         (invScaleDiag b m x) m m m)
       (pivotRatioDiag a b m x) m m := by
-  let Dinv := invScaleDiag b m x
-  let Wdiag := diagMat m (weightList (abWeight a b) m x)
-  have hW : Γ ⊢[PRAAx] matEq (metric (abWeight a b) m x) Wdiag m m :=
-    metric_eq_diagMat (abWeight a b) m x
-  have hCongr : Γ ⊢[PRAAx] matEq
-      (matMul (matMul Dinv (metric (abWeight a b) m x) m m m) Dinv m m m)
-      (matMul (matMul Dinv Wdiag m m m) Dinv m m m) m m :=
-    matMul_congr_left Dinv m m m (matMul_congr_right Dinv m m m hW)
-  have hProd : Γ ⊢[PRAAx] matEq
-      (matMul (matMul Dinv Wdiag m m m) Dinv m m m)
-      (diagMat m (pivotRatioList a b m x)) m m := by
-    refine matEq_intro _ _ _ _ ?_
-    let m₂ := Syn.shift (Syn.shift m)
-    let x₂ := Syn.shift (Syn.shift x)
-    let Sinv := invScaleList b m₂ x₂
-    let Sw := weightList (abWeight a b) m₂ x₂
-    let Spiv := pivotRatioList a b m₂ x₂
-    let Dinv₂ := diagMat m₂ Sinv
-    let Wdiag₂ := diagMat m₂ Sw
-    let Δ := lt (var 0) m₂ :: lt (var 1) m₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-    have hb₂ : Δ ⊢[PRAAx] positiveWeights b m₂ x₂ := by
-      simpa only [Δ, m₂, x₂, Fm.shift, List.map_map, Function.comp_apply,
-        subst_positiveWeights, Syn.shift] using hb.shift.shift.wk.wk
-    have hAssoc : Δ ⊢[PRAAx]
-        rationalEq (cell (matMul (matMul Dinv₂ Wdiag₂ m₂ m₂ m₂) Dinv₂ m₂ m₂ m₂) (var 1) (var 0))
-          (cell (matMul Dinv₂ (matMul Wdiag₂ Dinv₂ m₂ m₂ m₂) m₂ m₂ m₂) (var 1) (var 0)) :=
-      matEq_at (matMul_assoc Dinv₂ Wdiag₂ Dinv₂ m₂ m₂ m₂ m₂) Prf.hyp1 Prf.hyp0
-    have hStep1 := matMul_diag_left (Γ := Δ) Sinv (matMul Wdiag₂ Dinv₂ m₂ m₂ m₂) m₂ m₂
-      (var 1) (var 0) Prf.hyp1 Prf.hyp0
-    have hStep2 := matMul_diag_left (Γ := Δ) Sw Dinv₂ m₂ m₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0
-    have hComb : Δ ⊢[PRAAx]
-        rationalEq (cell (matMul (matMul Dinv₂ Wdiag₂ m₂ m₂ m₂) Dinv₂ m₂ m₂ m₂) (var 1) (var 0))
-          (multiply (entry Sinv (var 1))
-            (multiply (entry Sw (var 1)) (cell Dinv₂ (var 1) (var 0)))) :=
-      ipra_chain rationalEq_trans [hAssoc, hStep1,
-        rationalEq_multiply_congr (rationalEq_refl _) hStep2]
-    have hres : Δ ⊢[PRAAx]
-        rationalEq (cell (matMul (matMul Dinv₂ Wdiag₂ m₂ m₂ m₂) Dinv₂ m₂ m₂ m₂) (var 1) (var 0))
-          (cell (diagMat m₂ Spiv) (var 1) (var 0)) := by
-      refine .orE (eq_or_ne (var 1) (var 0)) ?_ ?_
-      · let Δe := (var 1 ≐ var 0) :: Δ
-        have hbi : Δe ⊢[PRAAx] le one (inst2 b (var 1) x₂) :=
-          (positiveWeights_at hb₂ Prf.hyp1).wk
-        have hD2 : Δe ⊢[PRAAx] cell Dinv₂ (var 1) (var 0) ≐ entry Sinv (var 1) :=
-          diagMat_diag m₂ Sinv (var 1) (var 0) Prf.hyp1.wk Prf.hyp0.wk Prf.hyp0
-        have hR1 : Δe ⊢[PRAAx] entry Sinv (var 1) ≐ ratio one (inst2 b (var 1) x₂) :=
-          (invScaleList_read b m₂ x₂ (var 1) Prf.hyp1).wk
-        have hRw : Δe ⊢[PRAAx] entry Sw (var 1) ≐
-            natCode (inst2 a (var 1) x₂ * inst2 b (var 1) x₂) := by
-          simpa only [abWeight_at] using (weight_read (abWeight a b) m₂ x₂ (var 1) Prf.hyp1).wk
-        have hRp : Δe ⊢[PRAAx] cell (diagMat m₂ Spiv) (var 1) (var 0) ≐
-            ratio (inst2 a (var 1) x₂) (inst2 b (var 1) x₂) :=
-          (diagMat_diag m₂ Spiv (var 1) (var 0) Prf.hyp1.wk Prf.hyp0.wk Prf.hyp0).eqTrans
-            (pivotRatioList_read a b m₂ x₂ (var 1) Prf.hyp1).wk
-        have hMid : Δe ⊢[PRAAx]
-            rationalEq
-              (multiply (entry Sinv (var 1))
-                (multiply (entry Sw (var 1)) (cell Dinv₂ (var 1) (var 0))))
-              (multiply (multiply (ratio one (inst2 b (var 1) x₂))
-                (natCode (inst2 a (var 1) x₂ * inst2 b (var 1) x₂)))
-                (ratio one (inst2 b (var 1) x₂))) := by
-          have e1 : Δe ⊢[PRAAx]
-              multiply (entry Sinv (var 1))
-                (multiply (entry Sw (var 1)) (cell Dinv₂ (var 1) (var 0))) ≐
-              multiply (ratio one (inst2 b (var 1) x₂))
-                (multiply (natCode (inst2 a (var 1) x₂ * inst2 b (var 1) x₂))
-                  (ratio one (inst2 b (var 1) x₂))) :=
-            multiply_congr hR1 (multiply_congr hRw (hD2.eqTrans hR1))
-          exact rationalEq_of_eq (e1.eqTrans (RationalAlgebra.multiply_associative _ _ _).eqSymm)
-        exact ipra_chain rationalEq_trans [hComb.wk, hMid, ratio_sandwich_scalar _ _ hbi,
-          rationalEq_of_eq hRp.eqSymm]
-      · let Δn := neg (var 1 ≐ var 0) :: Δ
-        have hD0 : Δn ⊢[PRAAx] cell Dinv₂ (var 1) (var 0) ≐ scalarZero :=
-          diagMat_off m₂ Sinv (var 1) (var 0) Prf.hyp1.wk Prf.hyp0.wk Prf.hyp0
-        have hP0 : Δn ⊢[PRAAx] cell (diagMat m₂ Spiv) (var 1) (var 0) ≐ scalarZero :=
-          diagMat_off m₂ Spiv (var 1) (var 0) Prf.hyp1.wk Prf.hyp0.wk Prf.hyp0
-        exact rationalEq_trans hComb.wk (rationalEq_of_eq
-          ((multiply_eq_zero_right (rationalEq_multiply_zero_right (rationalEq_of_eq hD0))).eqTrans
-            hP0.eqSymm))
-    simpa only [Δ, m₂, x₂, Dinv, Wdiag, Dinv₂, Wdiag₂, Sinv, Sw, Spiv, invScaleDiag, Syn.shift,
-      subst_matMul, subst_diagMat, subst_invScaleList, subst_weightList, subst_pivotRatioList]
-      using hres
-  exact ipra_chain matEq_trans [hCongr, hProd, matEq_symm (diagonal_eq_diagMat _ m)]
+  let D := invScaleDiag b m x
+  have changeMetric := matMul_congr_left D m m m
+    (matMul_congr_right D m m m (metric_eq_diagMat (Γ := Γ) (abWeight a b) m x))
+  refine ipra_chain matEq_trans [changeMetric, ?_,
+    matEq_symm (diagonal_eq_diagMat (pivotRatioList a b m x) m)]
+  simp only [D, invScaleDiag, matEq, RationalMatrixAlgebra.matEqRow]
+  ipra_enter [hi, hj] with [hb] using [subst_positiveWeights, subst_weightList, subst_invScaleList,
+    subst_pivotRatioList, subst_diagMat, subst_matMul]
+  ipra_scope [i, j] _ _ shifting [m, x]
+  let S := invScaleList b m' x'
+  let W := weightList (abWeight a b) m' x'
+  let P := pivotRatioList a b m' x'
+  -- Right and left multiplication scale the column and the row respectively.
+  refine ipra_chain rationalEq_trans [
+    matMul_diag_right (matMul (diagMat m' S) (diagMat m' W) m' m' m') S m' m' i j hi hj,
+    rationalEq_multiply_congr (matMul_diag_left S (diagMat m' W) m' m' i j hi hj) (rationalEq_refl _),
+    ?_]
+  ipra_cases (eq_or_ne i j) as [hit, miss] with [hi, hj, hb]
+  · have inv := invScaleList_read b m' x' i hi
+    have weight := weight_read (abWeight a b) m' x' i hi
+    rw [abWeight_at] at weight
+    have mid := (diagMat_diag m' W i j hi hj hit).eqTrans weight
+    have last := (Foundations.SequenceComposition.entry_congr (.eqRefl S) hit.eqSymm).eqTrans inv
+    have out := (diagMat_diag m' P i j hi hj hit).eqTrans (pivotRatioList_read a b m' x' i hi)
+    exact ipra_chain rationalEq_trans [
+      rationalEq_of_eq (multiply_congr (multiply_congr inv mid) last),
+      ratio_sandwich_scalar _ _ (positiveWeights_at hb hi),
+      rationalEq_of_eq out.eqSymm]
+  · exact rationalEq_trans
+      (rationalEq_multiply_zero_left (rationalEq_multiply_zero_right
+        (rationalEq_of_eq (diagMat_off m' W i j hi hj miss))))
+      (rationalEq_of_eq (diagMat_off m' P i j hi hj miss).eqSymm)
 
-private theorem gramMatrix_eq_matMul (H B m : PTm n) :
-    Γ ⊢[PRAAx] matEq (gramMatrix H B m)
-      (matMul (matMul (transpose B m m) H m m m) B m m m) m m := by
-  let P := product (transpose B m m) H m
-  have hp1 : Γ ⊢[PRAAx] matEq P (matMul (transpose B m m) H m m m) m m :=
-    matEq_symm (matEq_matMul_product (transpose B m m) H m)
-  have hp2 : Γ ⊢[PRAAx] matEq (gramMatrix H B m) (matMul P B m m m) m m :=
-    matEq_symm (matEq_matMul_product P B m)
-  exact matEq_trans hp2 (matMul_congr_left B m m m hp1)
-
-private theorem gramMatrix_congr_matEq {H H' B B' m : PTm n}
-    (hH : Γ ⊢[PRAAx] matEq H H' m m) (hB : Γ ⊢[PRAAx] matEq B B' m m) :
-    Γ ⊢[PRAAx] matEq (gramMatrix H B m) (gramMatrix H' B' m) m m := by
-  have hBT : Γ ⊢[PRAAx] matEq (transpose B m m) (transpose B' m m) m m :=
-    transpose_congr_matEq hB
-  have hMid : Γ ⊢[PRAAx] matEq
-      (matMul (matMul (transpose B m m) H m m m) B m m m)
-      (matMul (matMul (transpose B' m m) H' m m m) B' m m m) m m :=
-    matEq_matMul (matEq_matMul hBT hH) hB
-  exact ipra_chain matEq_trans [gramMatrix_eq_matMul H B m, hMid,
-    matEq_symm (gramMatrix_eq_matMul H' B' m)]
+open RationalGramPullback (matEq_gramMatrix_metricGram gramMatrix_pullback)
 
 /-- **Scaled-Frame Certificate Identity (`Cᵀ W C = Uᵀ diag(a_i / b_i) U`)**:
 For `1 ≤ b_i` (`i < m`), `W = metric (abWeight a b) m x`, and `C = scaledFrame b U m x`,
@@ -465,44 +390,13 @@ theorem scaled_frame_certificate (a b : PTm 2) (U m x : PTm n)
       (certified (abWeight a b) (scaledFrame b U m x) m x)
       (gramMatrix (pivotRatioDiag a b m x) U m) m := by
   let W := metric (abWeight a b) m x
-  let C := scaledFrame b U m x
-  let Dinv := invScaleDiag b m x
-  let Drat := pivotRatioDiag a b m x
-  have hC : Γ ⊢[PRAAx] matEq C (matMul Dinv U m m m) m m := scaledFrame_eq_matMul b U m x
-  have hCT : Γ ⊢[PRAAx] matEq (transpose C m m) (matMul (transpose U m m) Dinv m m m) m m :=
-    ipra_chain matEq_trans [transpose_congr_matEq hC, transpose_matMul Dinv U m m m,
-      matMul_congr_right (transpose U m m) m m m (transpose_diagMat m (invScaleList b m x))]
-  have s1 : Γ ⊢[PRAAx] matEq (certified (abWeight a b) C m x)
-      (matMul (matMul (matMul (transpose U m m) Dinv m m m) W m m m) (matMul Dinv U m m m) m m m) m m :=
-    matEq_trans (gramMatrix_eq_matMul W C m) (matEq_matMul (matMul_congr_left W m m m hCT) hC)
-  have a1 : Γ ⊢[PRAAx] matEq
-      (matMul (matMul (transpose U m m) Dinv m m m) W m m m)
-      (matMul (transpose U m m) (matMul Dinv W m m m) m m m) m m :=
-    matMul_assoc (transpose U m m) Dinv W m m m m
-  have a2 : Γ ⊢[PRAAx] matEq
-      (matMul (matMul (transpose U m m) (matMul Dinv W m m m) m m m) (matMul Dinv U m m m) m m m)
-      (matMul (transpose U m m) (matMul (matMul Dinv W m m m) (matMul Dinv U m m m) m m m) m m m) m m :=
-    matMul_assoc (transpose U m m) (matMul Dinv W m m m) (matMul Dinv U m m m) m m m m
-  have a3 : Γ ⊢[PRAAx] matEq
-      (matMul (matMul Dinv W m m m) (matMul Dinv U m m m) m m m)
-      (matMul (matMul (matMul Dinv W m m m) Dinv m m m) U m m m) m m :=
-    matEq_symm (matMul_assoc (matMul Dinv W m m m) Dinv U m m m m)
-  have a4 : Γ ⊢[PRAAx] matEq
-      (matMul (transpose U m m) (matMul (matMul (matMul Dinv W m m m) Dinv m m m) U m m m) m m m)
-      (matMul (matMul (transpose U m m) (matMul (matMul Dinv W m m m) Dinv m m m) m m m) U m m m) m m :=
-    matEq_symm (matMul_assoc (transpose U m m) (matMul (matMul Dinv W m m m) Dinv m m m) U m m m m)
-  have s2 : Γ ⊢[PRAAx] matEq (certified (abWeight a b) C m x)
-      (matMul (matMul (transpose U m m) (matMul (matMul Dinv W m m m) Dinv m m m) m m m) U m m m) m m :=
-    ipra_chain matEq_trans [s1, matMul_congr_left (matMul Dinv U m m m) m m m a1, a2,
-      matMul_congr_right (transpose U m m) m m m a3, a4]
-  have s3 : Γ ⊢[PRAAx] matEq
-      (matMul (matMul (transpose U m m) (matMul (matMul Dinv W m m m) Dinv m m m) m m m) U m m m)
-      (gramMatrix Drat U m) m m :=
-    matEq_trans
-      (matMul_congr_left U m m m
-        (matMul_congr_right (transpose U m m) m m m (invScale_metric_sandwich a b m x hb)))
-      (matEq_symm (gramMatrix_eq_matMul Drat U m))
-  exact matEq_to_sameCells (matEq_trans s2 s3)
+  let D := invScaleDiag b m x
+  have self : Γ ⊢[PRAAx] matEq (transpose D m m) D m m := transpose_diagMat m (invScaleList b m x)
+  have pull : Γ ⊢[PRAAx] matEq (gramMatrix W D m) (pivotRatioDiag a b m x) m m := by
+    refine ipra_chain matEq_trans [matEq_gramMatrix_metricGram W D m, ?_, invScale_metric_sandwich a b m x hb]
+    unfold RationalMatrixTraceAndProjectors.metricGram
+    ipra_mat_mul [self]
+  exact gramMatrix_pullback (scaledFrame_eq_matMul b U m x) pull
 
 /-- If `H₀` agrees cellwise with `Uᵀ diag(a_i / b_i) U`, then `H₀` is certified by the natural
 weights `a_i * b_i` and the row-scaled frame `C = scaledFrame b U m x`. -/
@@ -510,8 +404,7 @@ theorem scaled_frame_matches_metric (a b : PTm 2) (H0 U m x : PTm n)
     (hb : Γ ⊢[PRAAx] positiveWeights b m x)
     (hH0 : Γ ⊢[PRAAx] sameCells H0 (gramMatrix (pivotRatioDiag a b m x) U m) m) :
     Γ ⊢[PRAAx] sameCells H0 (certified (abWeight a b) (scaledFrame b U m x) m x) m :=
-  matEq_to_sameCells (matEq_trans (sameCells_to_matEq hH0)
-    (matEq_symm (sameCells_to_matEq (scaled_frame_certificate a b U m x hb))))
+  matEq_trans hH0 (matEq_symm (scaled_frame_certificate a b U m x hb))
 
 /-- Lower-triangular presentation `H₀ = L diag(a_i / b_i) Lᵀ` (`U = Lᵀ`). -/
 theorem scaled_frame_lower_matches_metric (a b : PTm 2) (H0 L m x : PTm n)
@@ -633,53 +526,8 @@ for `W = metric w m x`), `Y' = transformedColumns C Y m` satisfies
 `sameCells (gramMatrix W Y' m) (gramMatrix H₀ Y m) m`. -/
 theorem transformed_gram_sameCells (H0 W C Y m : PTm n)
     (hCert : Γ ⊢[PRAAx] sameCells H0 (gramMatrix W C m) m) :
-    Γ ⊢[PRAAx] sameCells (gramMatrix W (transformedColumns C Y m) m) (gramMatrix H0 Y m) m := by
-  let Y' := transformedColumns C Y m
-  have hY' : Γ ⊢[PRAAx] matEq Y' (matMul C Y m m m) m m :=
-    matEq_symm (matEq_matMul_product C Y m)
-  have hY'T : Γ ⊢[PRAAx] matEq (transpose Y' m m)
-      (matMul (transpose Y m m) (transpose C m m) m m m) m m :=
-    matEq_trans (transpose_congr_matEq hY') (transpose_matMul C Y m m m)
-  have s1 : Γ ⊢[PRAAx] matEq (gramMatrix W Y' m)
-      (matMul (matMul (matMul (transpose Y m m) (transpose C m m) m m m) W m m m)
-        (matMul C Y m m m) m m m) m m :=
-    matEq_trans (gramMatrix_eq_matMul W Y' m)
-      (matEq_matMul (matMul_congr_left W m m m hY'T) hY')
-  have a1 : Γ ⊢[PRAAx] matEq
-      (matMul (matMul (transpose Y m m) (transpose C m m) m m m) W m m m)
-      (matMul (transpose Y m m) (matMul (transpose C m m) W m m m) m m m) m m :=
-    matMul_assoc (transpose Y m m) (transpose C m m) W m m m m
-  have a2 : Γ ⊢[PRAAx] matEq
-      (matMul (matMul (transpose Y m m) (matMul (transpose C m m) W m m m) m m m)
-        (matMul C Y m m m) m m m)
-      (matMul (transpose Y m m)
-        (matMul (matMul (transpose C m m) W m m m) (matMul C Y m m m) m m m) m m m) m m :=
-    matMul_assoc (transpose Y m m) (matMul (transpose C m m) W m m m) (matMul C Y m m m) m m m m
-  have a3 : Γ ⊢[PRAAx] matEq
-      (matMul (matMul (transpose C m m) W m m m) (matMul C Y m m m) m m m)
-      (matMul (matMul (matMul (transpose C m m) W m m m) C m m m) Y m m m) m m :=
-    matEq_symm (matMul_assoc (matMul (transpose C m m) W m m m) C Y m m m m)
-  have a4 : Γ ⊢[PRAAx] matEq
-      (matMul (transpose Y m m)
-        (matMul (matMul (matMul (transpose C m m) W m m m) C m m m) Y m m m) m m m)
-      (matMul (matMul (transpose Y m m)
-        (matMul (matMul (transpose C m m) W m m m) C m m m) m m m) Y m m m) m m :=
-    matEq_symm (matMul_assoc (transpose Y m m)
-      (matMul (matMul (transpose C m m) W m m m) C m m m) Y m m m m)
-  have hCWC : Γ ⊢[PRAAx] matEq (matMul (matMul (transpose C m m) W m m m) C m m m) H0 m m :=
-    matEq_trans (matEq_symm (gramMatrix_eq_matMul W C m)) (matEq_symm (sameCells_to_matEq hCert))
-  have s2 : Γ ⊢[PRAAx] matEq (gramMatrix W Y' m)
-      (matMul (matMul (transpose Y m m)
-        (matMul (matMul (transpose C m m) W m m m) C m m m) m m m) Y m m m) m m :=
-    ipra_chain matEq_trans [s1, matMul_congr_left (matMul C Y m m m) m m m a1, a2,
-      matMul_congr_right (transpose Y m m) m m m a3, a4]
-  have s3 : Γ ⊢[PRAAx] matEq
-      (matMul (matMul (transpose Y m m)
-        (matMul (matMul (transpose C m m) W m m m) C m m m) m m m) Y m m m)
-      (gramMatrix H0 Y m) m m :=
-    matEq_trans (matMul_congr_left Y m m m (matMul_congr_right (transpose Y m m) m m m hCWC))
-      (matEq_symm (gramMatrix_eq_matMul H0 Y m))
-  exact matEq_to_sameCells (matEq_trans s2 s3)
+    Γ ⊢[PRAAx] sameCells (gramMatrix W (transformedColumns C Y m) m) (gramMatrix H0 Y m) m :=
+  gramMatrix_pullback (matEq_symm (matEq_matMul_product C Y m)) (matEq_symm hCert)
 
 /-- Literal canonical determinant-code equality
 `determinant (gramMatrix W (transformedColumns C Y m) m) m ≐ determinant (gramMatrix H₀ Y m) m`. -/
@@ -695,29 +543,11 @@ theorem transformed_witness_columns_sameCells (Dp C Y m : PTm n)
     Γ ⊢[PRAAx] sameCells
       (product (transformedWitness Dp C m) (transformedColumns C Y m) m)
       (product Dp Y m) m := by
-  let Dp' := transformedWitness Dp C m
-  let Y' := transformedColumns C Y m
-  let Cinv := ratInv C m
-  have hDp' : Γ ⊢[PRAAx] matEq Dp' (matMul Dp Cinv m m m) m m :=
-    matEq_symm (matEq_matMul_product Dp Cinv m)
-  have hY' : Γ ⊢[PRAAx] matEq Y' (matMul C Y m m m) m m :=
-    matEq_symm (matEq_matMul_product C Y m)
-  have s1 : Γ ⊢[PRAAx] matEq (product Dp' Y' m)
-      (matMul (matMul Dp Cinv m m m) (matMul C Y m m m) m m m) m m :=
-    matEq_trans (matEq_symm (matEq_matMul_product Dp' Y' m)) (matEq_matMul hDp' hY')
-  have s2 : Γ ⊢[PRAAx] matEq
-      (matMul (matMul Dp Cinv m m m) (matMul C Y m m m) m m m)
-      (matMul Dp (matMul (matMul Cinv C m m m) Y m m m) m m m) m m :=
-    matMul_replace_right Dp m (matEq_symm (matMul_assoc Cinv C Y m m m m))
-  have s3 : Γ ⊢[PRAAx] matEq
-      (matMul Dp (matMul (matMul Cinv C m m m) Y m m m) m m m)
-      (product Dp Y m) m m :=
-    matEq_trans
-      (matMul_congr_right Dp m m m
-        (matEq_trans (matMul_congr_left Y m m m (ratInv_mul_left C m hC))
-          (matMul_id_left Y m m)))
-      (matEq_matMul_product Dp Y m)
-  exact matEq_to_sameCells (matEq_trans s1 (matEq_trans s2 s3))
+  refine ipra_chain matEq_trans [
+    matEq_symm (matEq_matMul_product (transformedWitness Dp C m) (transformedColumns C Y m) m),
+    matEq_matMul (matEq_symm (matEq_matMul_product Dp (ratInv C m) m))
+      (matEq_symm (matEq_matMul_product C Y m)), ?_, matEq_matMul_product Dp Y m]
+  ipra_mat_mul [ratInv_mul_left C m hC]
 
 /-- **Replayed Entry Invariance (`(D_p' Y') V_p = (D_p Y) V_p`)**:
 All replayed cells of `(D_p' Y') V_p` agree with `(D_p Y) V_p` (`sameCells`, and literally cell by cell). -/
@@ -729,10 +559,9 @@ theorem transformed_replay_sameCells (Dp C Y Vp m : PTm n)
   let P' := product (transformedWitness Dp C m) (transformedColumns C Y m) m
   let P := product Dp Y m
   have hP : Γ ⊢[PRAAx] matEq P' P m m :=
-    sameCells_to_matEq (transformed_witness_columns_sameCells Dp C Y m hC)
-  exact matEq_to_sameCells
-    (ipra_chain matEq_trans [matEq_symm (matEq_matMul_product P' Vp m),
-      matMul_congr_left Vp m m m hP, matEq_matMul_product P Vp m])
+    transformed_witness_columns_sameCells Dp C Y m hC
+  exact ipra_chain matEq_trans [matEq_symm (matEq_matMul_product P' Vp m),
+    matMul_congr_left Vp m m m hP, matEq_matMul_product P Vp m]
 
 /-- Literal cellwise code equality `cell ((D_p' Y') V_p) i j ≐ cell ((D_p Y) V_p) i j` for `i, j < m`. -/
 theorem transformed_replay_cell_eq (Dp C Y Vp m i j : PTm n)
@@ -753,7 +582,7 @@ theorem transformed_replay_integral_iff (p Dp C Y Vp m : PTm n)
   have hs := transformed_replay_sameCells Dp C Y Vp m hC
   have hsSymm : Γ ⊢[PRAAx] sameCells (product (product Dp Y m) Vp m)
       (product (product (transformedWitness Dp C m) (transformedColumns C Y m) m) Vp m) m :=
-    matEq_to_sameCells (matEq_symm (sameCells_to_matEq hs))
+    matEq_symm hs
   exact .andI
     (.impI (integralMatrix_of_product_sameCells p _ _ _ _ m hsSymm.wk Prf.hyp0))
     (.impI (integralMatrix_of_product_sameCells p _ _ _ _ m hs.wk Prf.hyp0))
@@ -768,7 +597,7 @@ theorem transformed_replay_integer_iff (Dp C Y Vp m : PTm n)
   have hs := transformed_replay_sameCells Dp C Y Vp m hC
   have hsSymm : Γ ⊢[PRAAx] sameCells (product (product Dp Y m) Vp m)
       (product (product (transformedWitness Dp C m) (transformedColumns C Y m) m) Vp m) m :=
-    matEq_to_sameCells (matEq_symm (sameCells_to_matEq hs))
+    matEq_symm hs
   exact .andI
     (.impI (integerMatrix_of_product_sameCells _ _ _ _ m hsSymm.wk Prf.hyp0))
     (.impI (integerMatrix_of_product_sameCells _ _ _ _ m hs.wk Prf.hyp0))

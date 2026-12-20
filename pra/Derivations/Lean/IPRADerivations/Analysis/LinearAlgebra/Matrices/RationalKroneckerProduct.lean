@@ -47,7 +47,7 @@ set_option maxHeartbeats 800000
 namespace LeanProofs.IPRA.Analysis.RationalKroneckerProduct
 
 open_ipra
-open LeanProofs.IPRA (one two)
+open LeanProofs.IPRA (two)
 open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (prime_two)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
@@ -57,47 +57,36 @@ open GaussianRationalRowIndependence (transpose subst_transpose transpose_lookup
 open RationalRowSpanGaussianEmbedding (matrix subst_matrix)
 open GaussianRationalMatrixFiniteSums
   (scalarDot subst_scalarDot scalarBody scalarData subst_scalarData scalar_body_at)
-open GaussianRationalHorner (qzero subst_qzero qadd qmul subst_qmul canonical)
-open GaussianRationalSyntheticDivision (qone qmul_congr qmul_zero_left qmul_zero_right)
+open GaussianRationalHorner (qzero subst_qzero qmul subst_qmul)
+open GaussianRationalSyntheticDivision (qmul_congr qmul_zero_left qmul_zero_right)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianReciprocalHorner (qmul_associative qmul_one_right)
-open GaussianRationalFiniteSum
-  (sum subst_sum sum_congr_bounded sum_index_congr multiplyBody multiply_body_at sum_multiply)
+open GaussianRationalFiniteSum (sum subst_sum sum_index_congr multiplyBody sum_multiply)
 open GaussianRationalBlockSums (blockBody blockTotal block_body_at sum_blocks)
 open RationalGaussianRealPart (embedBody embed_sum)
 open RationalGaussianEmbedding
   (scalarZero scalarOne embed subst_embed subst_scalarZero subst_scalarOne
     embed_congr embed_equal embed_eq_iff embed_zero embed_one embed_multiply embed_canonical)
-open RationalArithmetic
-  (add multiply negative recode subst_add subst_multiply subst_negative multiply_guard)
-open RationalAlgebra
-  (add_congr multiply_congr negative_congr add_commutative add_associative
-    multiply_commutative multiply_associative multiply_add multiply_negative negative_involution)
-open RationalArgmin (rationalLE rationalEq subst_rationalEq denominator_positive reflexive transitive antisymm)
+open RationalArithmetic (add multiply negative subst_add subst_multiply subst_negative multiply_guard)
+open RationalAlgebra (add_congr multiply_congr multiply_commutative multiply_associative multiply_add)
+open RationalArgmin (rationalEq subst_rationalEq)
 open RationalDivision
-  (divide subtract subst_subtract rationalEq_of_eq rationalEq_refl rationalEq_symm
-    rationalEq_trans rationalEq_recode recode_eq_of_rationalEq
-    rationalEq_add_congr rationalEq_multiply_congr rationalEq_negative_congr
-    add_zero_left add_zero_right multiply_zero_left multiply_zero_right
-    multiply_one_left multiply_one_right)
+  (subst_subtract rationalEq_of_eq rationalEq_symm rationalEq_trans rationalEq_recode
+   recode_eq_of_rationalEq rationalEq_multiply_congr multiply_zero_left multiply_zero_right
+   multiply_one_left)
 open RationalNormalForm (wellFormed normalize_fixed_point)
-open RationalLocalExceptional (matMul_add_right matMul_add_left matNeg_eq_scaleMat matInv_unique)
-open RationalLocalInversion
-  (scaleMat subst_scaleMat scaleMat_at scaleMat_congr_matEq scaleMat_mul_left scaleMat_mul_right)
-open RationalLocalOptimalCarry (transpose_congr_matEq transpose_transpose transpose_matMul)
+open RationalLocalExceptional (matNeg_eq_scaleMat matInv_unique)
+open RationalLocalInversion (scaleMat subst_scaleMat scaleMat_at)
 open RationalMatrixAlgebra
-  (isEq subst_isEq condVal subst_condVal isEq_of_eq isEq_of_ne eq_of_isEq_one
-    condVal_one condVal_zero condVal_congr isEq_congr cell_congr
-    identityMat subst_identityMat identityMat_diag identityMat_off
-    matEq matEq_intro matEq_at matEq_refl matEq_symm matEq_trans subst_matEq
-    matMul subst_matMul matMul_cell matMul_cell_embedding matMul_congr_left matMul_congr_right
-    matMul_assoc matMul_id_left matMul_id_right
-    determinant_congr determinant_congr_matEq determinant_matMul determinant_identityMat
-    determinant_conj_inv qsum_single_term matEq_matMul_product
-    unimodular subst_unimodular integralRect subst_integralRect integralRect_intro
-    integralRect_at integralRect_matMul integral_congr integral_zero integral_one)
-open RationalBlockTriangular (zeroMat subst_zeroMat matNeg subst_matNeg matNeg_at matNeg_congr_matEq
-  matAdd subst_matAdd matAdd_at matAdd_congr_matEq matMul_zero_left matMul_zero_right)
+  (isEq subst_isEq condVal subst_condVal isEq_of_eq isEq_of_ne condVal_one condVal_zero condVal_congr
+   isEq_congr cell_congr identityMat subst_identityMat identityMat_diag identityMat_off matEq matEq_intro
+   matEq_at matEq_refl matEq_symm matEq_trans subst_matEq matMul subst_matMul matMul_cell_embedding
+   matMul_congr_left matMul_congr_right matMul_id_left matMul_id_right determinant_congr
+   determinant_congr_matEq determinant_matMul determinant_identityMat determinant_conj_inv qsum_single_term
+   unimodular subst_unimodular integralRect subst_integralRect integralRect_intro integralRect_at
+   integral_congr integral_zero integral_one)
+open RationalBlockTriangular
+  (subst_zeroMat matNeg subst_matNeg matAdd subst_matAdd matAdd_at matAdd_congr_matEq)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
 open RationalBlockMatrices
   (blockDiagMat subst_blockDiagMat blockDiagMat_tl blockDiagMat_tr blockDiagMat_bl blockDiagMat_br
@@ -107,15 +96,14 @@ open RationalPositiveDefiniteInverse
     symmetric_to_matEq_transpose symmetric_of_matEq_transpose)
 open RationalSymmetricFactorization (symmetric)
 open RationalMatrixTraceAndProjectors
-  (matSub subst_matSub matSub_at matSub_congr_matEq matTrace subst_matTrace
-    matTrace_well_formed matTrace_congr_matEq diagSumBody inst2_diagSumBody
-    metricGram subst_metricGram metricProjector subst_metricProjector)
+  (matSub subst_matSub matTrace subst_matTrace matTrace_well_formed matTrace_congr_matEq diagSumBody
+   inst2_diagSumBody metricGram subst_metricGram metricProjector subst_metricProjector)
 open RationalMetricTraceInequalities
   (rectMetricAdjoint subst_rectMetricAdjoint hsInner subst_hsInner hsNormSq subst_hsNormSq
     isMetricIsometry selfAdjoint orthProjector)
-open RationalDeterminantPrimeIntegral (integral subst_integral integral_multiply)
+open RationalDeterminantPrimeIntegral (subst_integral integral_multiply)
 open RationalDeterminantGramMatrix (gramMatrix subst_gramMatrix)
-open RationalPrimeValuation (nonzero value value_multiply congr_value value_power powerLaw)
+open RationalPrimeValuation (nonzero value value_multiply congr_value value_power)
 open RationalPrimeValuationOrder (nonzero_of_rationalEq)
 open RationalScalarPowerGaussianEmbedding (power subst_power power_zero power_succ)
 
@@ -745,20 +733,18 @@ theorem metricGram_matKron (G₁ G₂ V₁ V₂ m₁ r₁ m₂ r₂ : PTm n) :
     (matMul_matKron (matMul (transpose V₁ m₁ r₁) G₁ r₁ m₁ m₁) (matMul (transpose V₂ m₂ r₂) G₂ r₂ m₂ m₂)
       V₁ V₂ r₁ m₁ r₁ r₂ m₂ r₂)
 
+open RationalGramPullback (matEq_gramMatrix_metricGram)
+
 theorem gramMatrix_matKron (G₁ G₂ Y₁ Y₂ m₁ m₂ : PTm n) :
     Γ ⊢[PRAAx] matEq
       (gramMatrix (matKron G₁ G₂ m₁ m₁ m₂ m₂) (matKron Y₁ Y₂ m₁ m₁ m₂ m₂) (m₁ * m₂))
       (matKron (gramMatrix G₁ Y₁ m₁) (gramMatrix G₂ Y₂ m₂) m₁ m₁ m₂ m₂)
       (m₁ * m₂) (m₁ * m₂) := by
-  have gL : ∀ (G Y m : PTm n), Γ ⊢[PRAAx] matEq (gramMatrix G Y m) (metricGram G Y m m) m m := by
-    intro G Y m
-    unfold gramMatrix metricGram
-    exact matEq_symm (matEq_trans
-      (matMul_congr_left Y m m m (matEq_matMul_product (transpose Y m m) G m))
-      (matEq_matMul_product (RationalMatrixProductDeterminant.product (transpose Y m m) G m) Y m))
-  exact matEq_trans (gL (matKron G₁ G₂ m₁ m₁ m₂ m₂) (matKron Y₁ Y₂ m₁ m₁ m₂ m₂) (m₁ * m₂))
-    (matEq_trans (metricGram_matKron G₁ G₂ Y₁ Y₂ m₁ m₁ m₂ m₂)
-      (matKron_congr_matEq (matEq_symm (gL G₁ Y₁ m₁)) (matEq_symm (gL G₂ Y₂ m₂))))
+  exact ipra_chain matEq_trans [
+    matEq_gramMatrix_metricGram (matKron G₁ G₂ m₁ m₁ m₂ m₂) (matKron Y₁ Y₂ m₁ m₁ m₂ m₂) (m₁ * m₂),
+    metricGram_matKron G₁ G₂ Y₁ Y₂ m₁ m₁ m₂ m₂,
+    matKron_congr_matEq (matEq_symm (matEq_gramMatrix_metricGram G₁ Y₁ m₁))
+      (matEq_symm (matEq_gramMatrix_metricGram G₂ Y₂ m₂))]
 
 theorem isMetricIsometry_matKron (G₁ G₂ U₁ U₂ m₁ m₂ : PTm n)
     (h₁ : Γ ⊢[PRAAx] isMetricIsometry G₁ U₁ m₁) (h₂ : Γ ⊢[PRAAx] isMetricIsometry G₂ U₂ m₂) :

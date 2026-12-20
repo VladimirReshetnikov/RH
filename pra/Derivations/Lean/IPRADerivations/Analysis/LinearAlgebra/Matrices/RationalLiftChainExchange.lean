@@ -355,10 +355,7 @@ private theorem congrMatKron {A A' B B' m₁ m₁' n₁ n₁' m₂ m₂' n₂ n�
   simp only [subst_matKron, Syn.subst_var] at hc
   exact hc
 
-theorem metricGram_congr_matEq {G G' V V' m r : PTm n}
-    (hG : Γ ⊢[PRAAx] matEq G G' m m) (hV : Γ ⊢[PRAAx] matEq V V' m r) :
-    Γ ⊢[PRAAx] matEq (metricGram G V m r) (metricGram G' V' m r) r r :=
-  matMul_congr_matEq (matMul_congr_matEq (transpose_congr_matEq hV) hG) hV
+export RationalGramPullback (metricGram_congr_matEq metricGram_id_basis metricGram_right_factor)
 
 theorem metricGram_split (G V m r : PTm n) :
     Γ ⊢[PRAAx] matEq (metricGram G V m r)
@@ -382,19 +379,6 @@ theorem metricGram_scale_basis (G s V m r : PTm n) :
   have p3 : Γ ⊢[PRAAx] _ := matEq_trans p2 (scaleMat_congr_matEq (rationalEq_refl s)
     (scaleMat_mul_left s (matMul (transpose V m r) G r m m) V r m r))
   exact matEq_trans p3 (scaleMat_scaleMat s s (metricGram G V m r) r r)
-
-theorem metricGram_id_basis (G m : PTm n) :
-    Γ ⊢[PRAAx] matEq (metricGram G (identityMat m) m m) G m m := by
-  dsimp only [metricGram]
-  ipra_mat_mul [RationalBlockTriangular.transpose_identityMat (Γ := Γ) m]
-
-/-- Rectangular basis change inside a metric Gram matrix (`rh_global.tex` §4.3):
-`(M B)ᵀ G (M B) = Bᵀ (Mᵀ G M) B`. -/
-theorem metricGram_right_factor (G M B m r s : PTm n) :
-    Γ ⊢[PRAAx] matEq (metricGram G (matMul M B m r s) m s)
-      (metricGram (metricGram G M m r) B r s) s s := by
-  dsimp only [metricGram]
-  ipra_mat_mul [transpose_matMul (Γ := Γ) M B m r s]
 
 /-- Determinant factorization under a square right basis change `B : r × r`. -/
 theorem determinant_metricGram_right_factor (G M B m r : PTm n) :

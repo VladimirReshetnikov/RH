@@ -43,7 +43,7 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianRationalFiberVandermonde (table table_lookup subst_table)
 open GaussianRationalRowIndependence (transpose transpose_lookup subst_transpose)
-open GaussianRationalSyntheticBounds (subst_natCode natCode_represents add_monotone)
+open GaussianRationalSyntheticBounds (natCode_represents add_monotone)
 open RationalAlgebra
   (multiply_congr add_commutative multiply_commutative multiply_associative multiply_add multiply_monotone₂
    positive_product)
@@ -67,7 +67,7 @@ open RationalDivision
    subst_positive)
 open RationalFiniteSum (sum subst_sum term sum_ext canonical_equal termwiseEq)
 open RationalGaussianEmbedding (scalarZero scalarOne subst_scalarZero subst_scalarOne)
-open RationalGramCertificate (sameCells cell_at)
+open RationalGramCertificate (sameCells)
 open RationalGramDiagonal (metric positiveWeights weightList weight_read certified
   subst_metric subst_weightList subst_certified)
 open RationalLocalExceptional (matInv_unique)
@@ -224,16 +224,7 @@ theorem ratInv_matMul (A B m : PTm n) (hA : Γ ⊢[PRAAx] nonzero (determinant A
 /-! ## Section 2: Positive-Definite Inverse Factorization (`H⁻¹ = L⁻¹ D⁻¹ (L⁻¹)ᵀ`) -/
 
 theorem sameCells_to_matEq {A B m : PTm n} (h : Γ ⊢[PRAAx] sameCells A B m) :
-    Γ ⊢[PRAAx] matEq A B m m := by
-  refine matEq_intro A B m m ?_
-  let A₂ := Syn.shift (Syn.shift A)
-  let B₂ := Syn.shift (Syn.shift B)
-  let m₂ := Syn.shift (Syn.shift m)
-  let Δ := lt (var 0) m₂ :: lt (var 1) m₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have h₂ : Δ ⊢[PRAAx] sameCells A₂ B₂ m₂ := by
-    simpa only [Δ, A₂, B₂, m₂, Fm.shift, List.map_map, Function.comp_apply,
-      RationalGramCertificate.subst_sameCells, Syn.shift] using h.shift.shift.wk.wk
-  exact cell_at A₂ B₂ m₂ (var 1) (var 0) h₂ Prf.hyp1 Prf.hyp0
+    Γ ⊢[PRAAx] matEq A B m m := h
 
 theorem metric_eq_diagMat (w : PTm 2) (m x : PTm n) :
     Γ ⊢[PRAAx] matEq (metric w m x) (diagMat m (weightList w m x)) m m := by

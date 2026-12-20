@@ -19,7 +19,6 @@ open RationalArithmetic (multiply multiply_monotone subst_multiply)
 open RationalGaussianEmbedding (scalarZero)
 open RationalMatrixAlgebra
 open RationalMatrixTraceAndProjectors
-open RationalLocalOptimalCarry (transpose_matMul)
 open RationalLocalInversion (scaleMat subst_scaleMat scaleMat_at scaleMat_mul_left scaleMat_mul_right)
 open RationalPositiveDefiniteInverse (quadForm subst_quadForm quadForm_nonneg)
 open RationalOrthogonalBasis (colVec subst_colVec rationalLE_of_rationalEq
@@ -38,15 +37,8 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem gram_product (G A V L m k : PTm n) :
     Γ ⊢[PRAAx] matEq (metricGram G (matMul A V L m k) L k)
-      (metricGram (metricGram G A L m) V m k) k k := by
-  let X := transpose V m k
-  let Y := transpose A L m
-  let R := matMul Y G m L L
-  have a := matEq_trans (matMul_congr_left G k L L (transpose_matMul (Γ := Γ) A V L m k))
-    (matMul_assoc X Y G k m L L)
-  exact matEq_trans (matMul_congr_left _ k L k a)
-    (matEq_trans (matEq_symm (matMul_assoc (matMul X R k m L) A V k L m k))
-      (matMul_congr_left V k m k (matMul_assoc X R A k m L m)))
+      (metricGram (metricGram G A L m) V m k) k k :=
+  RationalGramPullback.metricGram_right_factor G A V L m k
 
 theorem column_mul (A W L m k j : PTm n) (hj : Γ ⊢[PRAAx] lt j k) :
     Γ ⊢[PRAAx] matEq (matMul A (colVec W m j) L m one)

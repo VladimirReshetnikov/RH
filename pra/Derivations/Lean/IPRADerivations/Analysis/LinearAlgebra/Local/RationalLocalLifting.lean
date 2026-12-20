@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Gram.RationalGramPullback
 import IPRADerivations.Foundations.BoundedInductTactic
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalMatrixProducts
 import IPRADerivations.Core.Chain
@@ -64,7 +65,7 @@ open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant e
   product_zero product_succ)
 open RationalScalarPowerGaussianEmbedding (power subst_power power_zero power_succ)
 open RationalGaussianEmbedding (scalarZero scalarOne subst_scalarZero subst_scalarOne)
-open RationalSupMetric (denominatorOf subst_numeratorOf subst_denominatorOf)
+open RationalSupMetric (denominatorOf subst_denominatorOf)
 open RationalNormalForm (denominator_positive)
 open RationalAlgebra (multiply_congr)
 open RationalArgmin (rationalEq subst_rationalEq)
@@ -107,7 +108,7 @@ open RationalLocalLattice (subMat_zero_at matMul_hcat_right rowBasis
   rowBasisCoord rowBasis_det_val fullColRank_of_witness rowLatticeVal_le_of_integral_comb
   rowLatticeVal_antitone filteredRowCost
   filteredRowBasis rowBasisCoord_integral filteredRowBasis_universal_factor)
-open RationalLocalOptimalCarry (rowLatticeVal_mul_right transpose_congr_matEq transpose_matMul)
+open RationalLocalOptimalCarry (rowLatticeVal_mul_right)
 open RationalLocalDefect
   (integralRect_subMat matEq_subMat matEq_vcat_subMat matEq_hcat_subMat matEq_subMat_vcat_bot
    matEq_subMat_hcat_left matEq_subMat_hcat_left_gen matEq_subMat_hcat_right_gen matMul_subMat_rows
@@ -120,13 +121,11 @@ open RationalTriangularDeterminant
   (row_scale_cell row_scale_upper_triangular diagonalProduct subst_diagonalProduct
    upper_triangular_determinant diagCellBody)
 open RationalGramDiagonal (metric subst_metric metric_nonzero)
-open RationalGramCertificate (sameCells cell_at)
 open RationalSymmetricFactorization
   (symmetric positivePivots unitFactor scaledFactor unit_factor_upper_triangular subst_scaledFactor pivot
    pivotWeight pivotScale positive_pivots_weights symmetric_positive_certificate positive_pivots_nonzero
    nonzero_pivot_at unit_factor_cell pivot_scale_at)
-open GaussianRationalRowIndependence (transpose subst_transpose)
-open RationalMatrixProductDeterminant (product product_cell)
+open GaussianRationalRowIndependence (subst_transpose)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -184,30 +183,6 @@ private theorem local_natVal_eq_value {p x : PTm n} (hp : Γ ⊢[PRAAx] prime p)
 private theorem unimodular_symm {p A B m : PTm n} (hu : Γ ⊢[PRAAx] unimodular p A B m) :
     Γ ⊢[PRAAx] unimodular p B A m :=
   .andI hu.andE₂.andE₁ (.andI hu.andE₁ (.andI hu.andE₂.andE₂.andE₂ hu.andE₂.andE₂.andE₁))
-
-private theorem product_eq_matMul (A B m : PTm n) :
-    Γ ⊢[PRAAx] matEq (product A B m) (matMul A B m m m) m m := by
-  refine matEq_intro (product A B m) (matMul A B m m m) m m ?_
-  let A₂ := Syn.shift (Syn.shift A)
-  let B₂ := Syn.shift (Syn.shift B)
-  let m₂ := Syn.shift (Syn.shift m)
-  let Δ := lt (var 0) m₂ :: lt (var 1) m₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hp := product_cell (Γ := Δ) A₂ B₂ m₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0
-  have hm := RationalMatrixAlgebra.matMul_cell (Γ := Δ) A₂ B₂ m₂ m₂ m₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0
-  simpa only [Δ, A₂, B₂, m₂, Syn.shift, RationalMatrixProductDeterminant.subst_product,
-    subst_matMul] using rationalEq_of_eq (hp.eqTrans hm.eqSymm)
-
-private theorem matEq_of_sameCells {A B m : PTm n} (h : Γ ⊢[PRAAx] sameCells A B m) :
-    Γ ⊢[PRAAx] matEq A B m m := by
-  refine matEq_intro A B m m ?_
-  let A₂ := Syn.shift (Syn.shift A)
-  let B₂ := Syn.shift (Syn.shift B)
-  let m₂ := Syn.shift (Syn.shift m)
-  let Δ := lt (var 0) m₂ :: lt (var 1) m₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have h₂ : Δ ⊢[PRAAx] sameCells A₂ B₂ m₂ := by
-    simpa only [Δ, A₂, B₂, m₂, Fm.shift, List.map_map, Function.comp_apply,
-      RationalGramCertificate.subst_sameCells, Syn.shift] using h.shift.shift.wk.wk
-  exact cell_at A₂ B₂ m₂ (var 1) (var 0) h₂ Prf.hyp1 Prf.hyp0
 
 private theorem neg_one_pow_val (p m : PTm n) (hp : Γ ⊢[PRAAx] prime p) :
     Γ ⊢[PRAAx] nonzero (power (negative scalarOne) m) ⋏
@@ -1898,27 +1873,7 @@ theorem rowLatticeVal_vcat_drop_ge_layer (p T A P M u c : PTm n) (d : ZT n) (hp 
 
 /-! ## Section 4: Hadamard Metric Transform & Local Price Invariance -/
 
-private theorem gramMatrix_eq_matMul (H B m : PTm n) :
-    Γ ⊢[PRAAx] matEq (gramMatrix H B m)
-      (matMul (matMul (transpose B m m) H m m m) B m m m) m m := by
-  have p1 := product_eq_matMul (Γ := Γ) (product (transpose B m m) H m) B m
-  have p2 := matMul_congr_left B m m m (product_eq_matMul (Γ := Γ) (transpose B m m) H m)
-  exact matEq_trans p1 p2
-
-private theorem gramMatrix_congr_transform (H A B m : PTm n) :
-    Γ ⊢[PRAAx] matEq (gramMatrix H (matMul A B m m m) m)
-      (gramMatrix (gramMatrix H A m) B m) m m := by
-  have g1 := gramMatrix_eq_matMul (Γ := Γ) H (matMul A B m m m) m
-  have g2 := matEq_symm (gramMatrix_eq_matMul (Γ := Γ) (gramMatrix H A m) B m)
-  have t1 := transpose_matMul (Γ := Γ) A B m m m
-  have m1 := matMul_congr_left (matMul A B m m m) m m m (matMul_congr_left H m m m t1)
-  have m2 := matMul_congr_left (matMul A B m m m) m m m
-    (matMul_assoc (Γ := Γ) (transpose B m m) (transpose A m m) H m m m m)
-  have m3 := matEq_symm (matMul_assoc (Γ := Γ) (matMul (transpose B m m) (matMul (transpose A m m) H m m m) m m m) A B m m m m)
-  have m4 := matMul_congr_left B m m m (matMul_assoc (Γ := Γ) (transpose B m m) (matMul (transpose A m m) H m m m) A m m m m)
-  have m5 := matMul_congr_left B m m m
-    (matMul_congr_right (transpose B m m) m m m (matEq_symm (gramMatrix_eq_matMul (Γ := Γ) H A m)))
-  exact ipra_chain matEq_trans [g1, m1, m2, m3, m4, m5, g2]
+open RationalGramPullback (gramMatrix_pullback)
 
 /-- **Local price invariance under a `p`-unimodular metric frame**: if `U` is `p`-unimodular with
 inverse `Uinv`, changing variables `(T, H, B) ↦ (T · Uinv, gramMatrix H Uinv N, U · B)` leaves
@@ -1973,16 +1928,9 @@ theorem metricTransform_local_invariance (p T H B U Uinv M N : PTm n)
       map_add, map_one, map_zero, _root_.zero_add] at e1 e2 ⊢
     linear_combination e1 + 2 * e2
   have hGramEq : Γ ⊢[PRAAx] matEq (gramMatrix H' B' N) (gramMatrix H B N) N N := by
-    have c1 := matEq_symm (gramMatrix_congr_transform (Γ := Γ) H Uinv B' N)
-    have c2 : Γ ⊢[PRAAx] matEq (matMul Uinv B' N N N) B N N :=
+    have undo : Γ ⊢[PRAAx] matEq (matMul Uinv B' N N N) B N N :=
       matMul_inverse_pair_left B N hU.andE₂.andE₂.andE₂
-    have d1 := gramMatrix_eq_matMul (Γ := Γ) H (matMul Uinv B' N N N) N
-    have d2 := matMul_congr_left (matMul Uinv B' N N N) N N N
-      (matMul_congr_left H N N N (transpose_congr_matEq c2))
-    have d3 := matMul_congr_right (matMul (transpose B N N) H N N N) N N N c2
-    have d4 := matEq_symm (gramMatrix_eq_matMul (Γ := Γ) H B N)
-    have c3 := matEq_trans d1 (matEq_trans d2 (matEq_trans d3 d4))
-    exact matEq_trans c1 c3
+    exact matEq_symm (gramMatrix_pullback (matEq_symm undo) (matEq_refl H' N N))
   have hGnz := (gram_matrix_value p H B N hp hH hB).andE₁
   have hG' := det_val_of_matEq hp hGramEq hGnz
   have hPrice : Γ ⊢[PRAAx] ZT.eq (value p (determinant B' N) - rowLatticeVal p T' M N)
@@ -2153,7 +2101,7 @@ theorem symmetric_cholesky_det_shift (p H m : PTm n) (hp : Γ ⊢[PRAAx] prime p
     metric_nonzero pivotWeight m (pairT H m) (positive_pivots_weights H m hPos)
   have hCval := gram_matrix_value p D L m hp hDnz hLDetVal.andE₁
   have hH_eq : Γ ⊢[PRAAx] matEq H (gramMatrix D L m) m m :=
-    matEq_of_sameCells (symmetric_positive_certificate H m hSym hPos)
+    symmetric_positive_certificate H m hSym hPos
   have hHval := det_val_of_matEq hp hH_eq hCval.andE₁
   have hHEq : Γ ⊢[PRAAx] ZT.eq (value p (determinant H m))
       (value p (determinant D m) - ZT.ofNat two * ZT.ofNat (pivotDenValSum p H m)) := by
@@ -2220,14 +2168,9 @@ theorem symmetric_cholesky_metricTransform_invariance (p T H B M m : PTm n) (hp 
       map_add, map_one, map_zero, _root_.zero_add] at e1 e2 ⊢
     linear_combination e1 - 2 * e2
   have hCert : Γ ⊢[PRAAx] matEq H (gramMatrix D L m) m m :=
-    matEq_of_sameCells (symmetric_positive_certificate H m hSym hPos)
+    symmetric_positive_certificate H m hSym hPos
   have hDB'Eq : Γ ⊢[PRAAx] matEq (gramMatrix D B' m) (gramMatrix H B m) m m := by
-    have c1 := gramMatrix_congr_transform (Γ := Γ) D L B m
-    have g1 := gramMatrix_eq_matMul (Γ := Γ) (gramMatrix D L m) B m
-    have g2 := matMul_congr_left B m m m
-      (matMul_congr_right (transpose B m m) m m m (matEq_symm hCert))
-    have g3 := matEq_symm (gramMatrix_eq_matMul (Γ := Γ) H B m)
-    exact ipra_chain matEq_trans [c1, g1, g2, g3]
+    exact gramMatrix_pullback (matEq_refl (matMul L B m m m) m m) (matEq_symm hCert)
   have hDB' := det_val_of_matEq hp hDB'Eq hInv.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₂.andE₁
   exact .andI hUni (.andI hLZero (.andI hInv.andE₁ (.andI hInv.andE₂.andE₁
     (.andI hInv.andE₂.andE₂.andE₁ (.andI hInv.andE₂.andE₂.andE₂.andE₁

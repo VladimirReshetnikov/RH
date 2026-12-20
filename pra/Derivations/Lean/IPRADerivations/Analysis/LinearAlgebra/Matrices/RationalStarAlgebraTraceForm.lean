@@ -90,17 +90,16 @@ open RationalLocalInversion
 open RationalLocalOptimalCarry (transpose_congr_matEq transpose_matMul)
 open RationalLocalDefect (matEq_subMat matMul_subMat_cols)
 open RationalMatrixAlgebra
-  (matMul_inverse_pair_left matMul_replace_left matMul_replace_right
-   isEq subst_isEq condVal subst_condVal isEq_of_eq isEq_of_ne condVal_one condVal_zero cell_congr
-   identityMat subst_identityMat identityMat_diag identityMat_off diagMat subst_diagMat matEq matEq_intro
-   matEq_at matEq_refl matEq_symm matEq_trans matEq_of_eq subst_matEq matMul subst_matMul
-   matMul_cell_embedding matMul_congr matEq_matMul matMul_congr_left matMul_congr_right matMul_assoc
-   matMul_id_left matMul_id_right qsum_single_term subst_up_shift determinant_congr_matEq determinant_matMul
-   determinant_identityMat matEq_matMul_product)
+  (matMul_inverse_pair_left matMul_replace_left matMul_replace_right isEq subst_isEq condVal subst_condVal
+   isEq_of_eq isEq_of_ne condVal_one condVal_zero cell_congr identityMat subst_identityMat identityMat_diag
+   identityMat_off diagMat subst_diagMat matEq matEq_intro matEq_at matEq_refl matEq_symm matEq_trans
+   matEq_of_eq subst_matEq matMul subst_matMul matMul_cell_embedding matMul_congr matEq_matMul
+   matMul_congr_left matMul_congr_right matMul_assoc matMul_id_left matMul_id_right qsum_single_term
+   subst_up_shift determinant_congr_matEq determinant_matMul determinant_identityMat)
 open RationalBlockMatrices (subMat subst_subMat subMat_at)
 open RationalBlockTriangular
   (zeroMat subst_zeroMat zeroMat_at matNeg subst_matNeg matAdd subst_matAdd matAdd_at matAdd_congr_matEq
-   matMul_zero_left matMul_zero_right transpose_identityMat)
+   matMul_zero_left matMul_zero_right)
 open RationalDeterminantGramMatrix
   (gramMatrix subst_gramMatrix determinant_gram)
 open RationalPositiveDefiniteInverse
@@ -2773,17 +2772,10 @@ theorem weightedTraceMetric_gram_factor (w T D C v h : PTm n)
     Γ ⊢[PRAAx] matEq (weightedTraceMetric w T v h)
       (gramMatrix (matKron (diagMat v w) D v v h h) (matKron (identityMat v) C v v h h) (v * h))
       (v * h) (v * h) := by
-  have gLeft : ∀ (H Y m : PTm n), Γ ⊢[PRAAx] matEq (gramMatrix H Y m) (metricGram H Y m m) m m := by
-    intro H Y m; unfold gramMatrix metricGram
-    exact matEq_symm (matEq_trans
-      (matMul_congr_left Y m m m (matEq_matMul_product (transpose Y m m) H m))
-      (matEq_matMul_product _ Y m))
-  have hDiag : Γ ⊢[PRAAx] matEq (diagMat v w) (gramMatrix (diagMat v w) (identityMat v) v) v v := by
-    refine matEq_symm (matEq_trans (gLeft (diagMat v w) (identityMat v) v) ?_)
-    unfold metricGram
-    exact ipra_chain matEq_trans [matMul_id_right _ v v,
-      matMul_congr_left (diagMat v w) v v v (transpose_identityMat v),
-      matMul_id_left (diagMat v w) v v]
+  have hDiag : Γ ⊢[PRAAx] matEq (diagMat v w) (gramMatrix (diagMat v w) (identityMat v) v) v v :=
+    matEq_symm (matEq_trans
+      (RationalGramPullback.matEq_gramMatrix_metricGram (diagMat v w) (identityMat v) v)
+      (RationalGramPullback.metricGram_id_basis (diagMat v w) v))
   exact matEq_trans (matKron_congr_matEq hDiag hT)
     (matEq_symm (gramMatrix_matKron (diagMat v w) D (identityMat v) C v h))
 

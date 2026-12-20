@@ -1,5 +1,6 @@
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalCyclicCommutation
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalInducedMetric
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalInducedIsometry
 
 /-! # Restrict a matrix action to an invariant subspace
 
@@ -22,9 +23,7 @@ open RationalMetricTraceInequalities (isMetricIsometry subst_isMetricIsometry)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-open RationalIndependentColumns (gram_product translate_gram)
-open private metricGram_congr_matEq from
-  IPRADerivations.Analysis.LinearAlgebra.Matrices.RationalOrthogonalBasis
+open RationalIndependentColumns (induced_isometry)
 
 variable {E B L G U V W m r : PTm n}
 
@@ -61,8 +60,7 @@ theorem isometry_of_intertwine {A : PTm n}
     (act : Γ ⊢[PRAAx] matEq (matMul B A m r r) (matMul U B m m r) m r)
     (iso : Γ ⊢[PRAAx] isMetricIsometry G U m) :
     Γ ⊢[PRAAx] isMetricIsometry (metricGram G B m r) A r :=
-  matEq_trans (matEq_symm (gram_product G B A m r r))
-    (matEq_trans (metricGram_congr_matEq (matEq_refl G m m) act) (translate_gram G U B m r iso))
+  induced_isometry (G := G) act iso
 
 theorem restrict_isometry
     (split : Γ ⊢[PRAAx] matEq (matMul B L m r m) E m m)

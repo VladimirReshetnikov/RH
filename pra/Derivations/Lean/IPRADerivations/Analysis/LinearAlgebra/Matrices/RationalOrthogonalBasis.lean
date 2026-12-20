@@ -90,13 +90,13 @@ open RationalGaussianEmbedding
   (scalarZero scalarOne subst_scalarZero subst_scalarOne embed_congr embed_eq_iff embed_multiply)
 open RationalGaussianRealPart (embedBody embed_sum)
 open RationalMatrixAlgebra
-  (matMul_replace_left matMul_replace_right
-   isLt condVal subst_isLt subst_condVal isLt_of_lt isLt_of_le isLt_congr condVal_one condVal_zero
-   condVal_congr cell_congr identityMat subst_identityMat identityMat_at identityMat_diag identityMat_off
-   diagMat subst_diagMat diagMat_diag diagMat_off matMul_diag_left matEq subst_matEq matEq_intro matEq_at
-   matEq_refl matEq_symm matEq_trans matEq_of_eq matEq_congr matMul subst_matMul matMul_cell_embedding
-   matMul_cell_zero matMul_cell_single matEq_matMul matMul_congr_left matMul_congr_right matMul_assoc
-   matMul_id_left matMul_id_right matEq_matMul_product determinant_congr_matEq determinant_matMul)
+  (matMul_replace_left matMul_replace_right isLt condVal subst_isLt subst_condVal isLt_of_lt isLt_of_le
+   isLt_congr condVal_one condVal_zero condVal_congr cell_congr identityMat subst_identityMat identityMat_at
+   identityMat_diag identityMat_off diagMat subst_diagMat diagMat_diag diagMat_off matMul_diag_left matEq
+   subst_matEq matEq_intro matEq_at matEq_refl matEq_symm matEq_trans matEq_of_eq matEq_congr matMul
+   subst_matMul matMul_cell_embedding matMul_cell_zero matMul_cell_single matEq_matMul matMul_congr_left
+   matMul_congr_right matMul_assoc matMul_id_left matMul_id_right determinant_congr_matEq
+   determinant_matMul)
 open RationalScalarDeterminantGaussianEmbedding (determinant subst_determinant)
 open RationalSymmetricFactorization
   (symmetric subst_symmetric symmetric_at residual subst_residual residual_congr residual_zero residual_succ
@@ -1603,12 +1603,7 @@ theorem metricGram_congr_cols {G V m r r' : PTm n}
   ipra_congr (metricGram (var 0) (var 1) (var 2) (var 3) : PTm 4)
     with [.eqRefl G, .eqRefl V, .eqRefl m, hr] using [subst_metricGram]
 
-private theorem metricGram_congr_matEq {G G' V V' m r : PTm n}
-    (hG : Γ ⊢[PRAAx] matEq G G' m m) (hV : Γ ⊢[PRAAx] matEq V V' m r) :
-    Γ ⊢[PRAAx] matEq (metricGram G V m r) (metricGram G' V' m r) r r := by
-  unfold metricGram
-  exact matEq_matMul
-    (matEq_matMul (transpose_congr_matEq hV) hG) hV
+open RationalGramPullback (metricGram_congr_matEq)
 
 private theorem matEq_of_matSub_zero {A B M N : PTm n}
     (h : Γ ⊢[PRAAx] matEq (matSub A B M N) (zeroMat M N) M N) :
@@ -2078,12 +2073,7 @@ theorem positivePivots_metricGram_of_leftInv (G L V m r : PTm n)
   have hFull := metricGram_congr_matEq (matEq_refl (Γ := Γ) G m m) (subMat_full V m r)
   exact positivePivots_congr_matEq hFull hSubPos
 
-theorem matEq_gramMatrix_metricGram (G B m : PTm n) :
-    Γ ⊢[PRAAx] matEq (gramMatrix G B m) (metricGram G B m m) m m := by
-  unfold gramMatrix metricGram
-  have h1 := matEq_symm (matEq_matMul_product (Γ := Γ) (transpose B m m) G m)
-  have h2 := matEq_symm (matEq_matMul_product (Γ := Γ) (RationalMatrixProductDeterminant.product (transpose B m m) G m) B m)
-  exact matEq_trans h2 (matMul_congr_left B m m m h1)
+export RationalGramPullback (matEq_gramMatrix_metricGram)
 
 theorem positivePivots_gramMatrix_of_nonzero_det (G B m : PTm n)
     (hGsym : Γ ⊢[PRAAx] symmetric G m) (hGpos : Γ ⊢[PRAAx] positivePivots G m)
