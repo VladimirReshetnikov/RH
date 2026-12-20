@@ -1,4 +1,3 @@
-import IPRADerivations.Core.LogicTactics
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.Radical
 
 /-!
@@ -46,27 +45,27 @@ theorem dvd_split {q : PTm n} (hq : Γ ⊢[PRAAx] prime q) : Γ ⊢[PRAAx] split
   have pos := prime_eq_succ_pred hq
   have g := gcd_pos (B := N) hm
   have d := gcd_dvd' (b := N) hm
-  ipra_rcases (eq_or_ne (rem m q) zero) as a | na with [hq,pos,g,d]
-  · refine congrAdd ((eqb_of_eq (dvd_mul' pos N a)).eqTrans (eqb_of_eq a).eqSymm) ?_
+  refine .orE (eq_or_ne (rem m q) zero) ?_ ?_
+  · refine congrAdd ((eqb_of_eq (dvd_mul' pos.wk N Prf.hyp0)).eqTrans (eqb_of_eq Prf.hyp0).eqSymm) ?_
     exact GcdFiber.eqb_iff
-      (.impI (dvd_trans' pos.wk g.wk Prf.hyp0 d.andE₂.wk))
-      (.impI (gcd_greatest' pos.wk a.wk Prf.hyp0))
+      (.impI (dvd_trans' pos.wk.wk g.wk.wk Prf.hyp0 d.andE₂.wk.wk))
+      (.impI (gcd_greatest' pos.wk.wk Prf.hyp1 Prf.hyp0))
   · refine (add_comm _ _).eqTrans (congrAdd ?_ ?_)
-    · refine (eqb_of_ne ?_).eqTrans (eqb_of_ne na).eqSymm
-      exact .impI (na.wk.impE (dvd_trans' pos.wk g.wk Prf.hyp0 d.andE₁.wk))
+    · refine (eqb_of_ne ?_).eqTrans (eqb_of_ne Prf.hyp0).eqSymm
+      exact .impI (Prf.hyp1.impE (dvd_trans' pos.wk.wk g.wk.wk Prf.hyp0 d.andE₁.wk.wk))
     · refine GcdFiber.eqb_iff (.impI ?_)
-        (.impI (dvd_congr (mul_comm _ _) (dvd_mul' pos.wk m Prf.hyp0)))
-      exact .orE (euclid_lemma_at hq.wk Prf.hyp0)
-        (.botE _ (na.wk.wk.impE Prf.hyp0)) Prf.hyp0
+        (.impI (dvd_congr (mul_comm _ _) (dvd_mul' pos.wk.wk m Prf.hyp0)))
+      exact .orE (euclid_lemma_at hq.wk.wk Prf.hyp0)
+        (.botE _ (Prf.hyp1.wk.impE Prf.hyp0)) Prf.hyp0
 
 /-- Multiplying the divisibility count by the primality indicator gives the exponent identity. -/
 theorem e_split (q : PTm n) :
     Γ ⊢[PRAAx] inst2 eB q (m * N) + inst2 eB q (gcd m N) ≐ inst2 eB q m + inst2 eB q N := by
   rw [inst2_e, inst2_e, inst2_e, inst2_e]
   refine (mul_add _ _ _).eqSymm.eqTrans (Prf.eqTrans ?_ (mul_add _ _ _))
-  ipra_rcases (isP_01 q) as z | o with [hm]
-  · exact (mul_eq_zero_of_left z).eqTrans (mul_eq_zero_of_left z).eqSymm
-  · exact congrMul (.eqRefl _) (dvd_split hm (prime_of_isP o))
+  refine .orE (isP_01 q) ?_ ?_
+  · exact (mul_eq_zero_of_left Prf.hyp0).eqTrans (mul_eq_zero_of_left Prf.hyp0).eqSymm
+  · exact congrMul (.eqRefl _) (dvd_split hm.wk (prime_of_isP Prf.hyp0))
 
 end Split
 
