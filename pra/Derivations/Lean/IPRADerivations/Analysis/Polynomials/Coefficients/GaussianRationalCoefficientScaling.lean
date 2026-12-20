@@ -1,4 +1,4 @@
-import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianPowers.GaussianRationalPowerAlgebra
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianRationalDistributivity
 
 /-!
 # Actual Gaussian-rational coefficient scaling
@@ -16,40 +16,15 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.GaussianRationalCoefficientScaling
 
 open_ipra
-open LeanProofs.IPRA.Analysis.GaussianRationalHorner
-  (qzero qadd qmul horner evaluate canonical represents positive_product
-    qadd_represents qmul_represents represents_congr canonical_unique)
-open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision
-  (qadd_congr qmul_congr rescale_to qmul_zero_right)
-open LeanProofs.IPRA.Analysis.GaussianRationalL1
-  (rawDen rawGaussian raw_den_positive raw_represents)
+open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qmul horner evaluate canonical)
+open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qadd_congr qmul_congr qmul_zero_right)
 open LeanProofs.IPRA.Foundations.MasterCertificate
   (entry subst_entry sequence subst_sequence sequence_length sequence_decode)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-/-- Distributivity for the actual independently normalized product codes. -/
-theorem qmul_add (a b c : PTm n) : Γ ⊢[PRAAx]
-    qmul a (qadd b c) ≐ qadd (qmul a b) (qmul a c) := by
-  let E := rawDen a*rawDen b*rawDen c
-  have d : Γ ⊢[PRAAx] le one E := positive_product _ _
-    (positive_product _ _ (raw_den_positive a) (raw_den_positive b)) (raw_den_positive c)
-  have ha := rescale_to a (rawGaussian a) (rawDen a) (rawDen b*rawDen c) E
-    (raw_represents (Γ := Γ) a) (by unfold E; ipra_ring)
-  have hb := rescale_to b (rawGaussian b) (rawDen b) (rawDen a*rawDen c) E
-    (raw_represents (Γ := Γ) b) (by unfold E; ipra_ring)
-  have hc := rescale_to c (rawGaussian c) (rawDen c) (rawDen a*rawDen b) E
-    (raw_represents (Γ := Γ) c) (by unfold E; ipra_ring)
-  have left := qmul_represents _ _ _ _ _ _ d d ha (qadd_represents _ _ _ _ _ d hb hc)
-  have right := qadd_represents _ _ _ _ _ (positive_product E E d d)
-    (qmul_represents _ _ _ _ _ _ d d ha hb) (qmul_represents _ _ _ _ _ _ d d ha hc)
-  apply canonical_unique _ _ _ _ (GaussianRationalHorner.qmul_canonical _ _)
-    (GaussianRationalHorner.qadd_canonical _ _) (positive_product E E d d) (hrv := right)
-  apply represents_congr (.eqRefl _) (hAB := .eqRefl _) (h := left)
-  apply GaussianRootAlgebra.equal_of_values
-  all_goals simp only [GaussianRootAlgebra.re_mul,GaussianRootAlgebra.im_mul,
-    GaussianRootAlgebra.re_add,GaussianRootAlgebra.im_add]; ring
+export GaussianRationalDistributivity (qmul_add)
 
 def scaleBody : PTm 2 := qmul (fstT (var 1)) (entry (sndT (var 1)) (var 0))
 def scaled (C s : PTm n) : PTm n := sequence scaleBody (length C) (pairT s C)

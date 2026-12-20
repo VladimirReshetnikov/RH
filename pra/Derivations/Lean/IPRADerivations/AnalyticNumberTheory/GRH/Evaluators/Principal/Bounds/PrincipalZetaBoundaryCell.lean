@@ -1,5 +1,5 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Samples.PrincipalMeanFreePrefix
-import IPRADerivations.Analysis.RationalArithmetic.Directions.GaussianRationalTravelScaling
 
 /-! Adjacent changes of the unrestricted pole-corrected raw prefix
 are controlled by the first-order relative weight error. -/
@@ -19,11 +19,10 @@ open GaussianRationalSyntheticDivision
 open GaussianReciprocalHorner (qmul_associative qmul_one_right qadd_commutative)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalSumAlgebra (qadd_associative qadd_swap_tail)
-open GaussianRationalCoefficientScaling (qmul_add)
+open GaussianRationalDistributivity (qadd_mul qmul_add)
 open GaussianRationalRoundedPower (multiplication_difference distance_mul_left_one)
 open GaussianDominantPairAlgebra (radiusPoint radius_congr radius_bounded)
-open GaussianRationalTravelScaling (inverse_radius)
-open GaussianEulerIncompleteFactorialDenominator (radius_add_same)
+open GaussianNaturalFraction (radius_add_same radius_reciprocal)
 open GaussianNameArithmetic (sum_difference)
 open ComplexQuarticAbel (phaseBody)
 open ComplexQuarticShellTail (phase_at)
@@ -35,11 +34,6 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 private theorem commute_addends (x y z : PTm n) :
     Γ ⊢[PRAAx] qadd x (qadd y z) ≐ qadd (qadd x z) y :=
   (qadd_congr (.eqRefl _) (qadd_commutative y z)).eqTrans (qadd_associative _ _ _).eqSymm
-
-private theorem multiply_sum (x y z : PTm n) :
-    Γ ⊢[PRAAx] qmul (qadd x y) z ≐ qadd (qmul x z) (qmul y z) :=
-  (qmul_commutative _ _).eqTrans
-    ((qmul_add _ _ _).eqTrans (qadd_congr (qmul_commutative _ _) (qmul_commutative _ _)))
 
 private theorem right_unit (U : PTm n) (hU : Γ ⊢[PRAAx] GaussianRationalHorner.canonical U) :
     Γ ⊢[PRAAx] qmul qone U ≐ U :=
@@ -66,7 +60,7 @@ theorem adjacent_exact (H K p a b tpos tneg den A z : PTm n) :
   have boundary : Γ ⊢[PRAAx] qmul (radiusPoint (succ H) one) U ≐ qadd (qmul T U) U :=
     (qmul_congr ((radius_congr (succ_eq_add_one H) (.eqRefl _)).eqTrans
       (radius_add_same H one one (le_refl one)).eqSymm) (.eqRefl _)).eqTrans
-      ((multiply_sum _ _ _).eqTrans (qadd_congr (.eqRefl _) (right_unit U hU)))
+      ((qadd_mul _ _ _).eqTrans (qadd_congr (.eqRefl _) (right_unit U hU)))
   have split : Γ ⊢[PRAAx] qsub (baseRegularized (succ H) K p a b tpos tneg den A z)
       (baseRegularized H K p a b tpos tneg den A z) ≐
       qadd (qmul C U) (qsub (qadd (qmul T U) U) (qmul T X)) :=
@@ -78,7 +72,7 @@ theorem adjacent_exact (H K p a b tpos tneg den A z : PTm n) :
       (qadd_congr (multiplication_difference T U X) (.eqRefl _))
   exact split.eqTrans ((qadd_congr (.eqRefl _) diff).eqTrans
     ((commute_addends _ _ _).eqTrans
-      (qadd_congr ((qadd_congr (.eqRefl _) (right_unit U hU).eqSymm).eqTrans (multiply_sum _ _ _).eqSymm) (.eqRefl _))))
+      (qadd_congr ((qadd_congr (.eqRefl _) (right_unit U hU).eqSymm).eqTrans (qadd_mul _ _ _).eqSymm) (.eqRefl _))))
 
 def firstOrderRatio (H s : PTm n) : PTm n := qadd qone (qmul (radiusPoint one H) s)
 
@@ -99,11 +93,11 @@ theorem adjacent_bound (H K p a b tpos tneg den A z E D : PTm n)
   let T := radiusPoint H one
   have hU : Γ ⊢[PRAAx] GaussianRationalHorner.canonical U := qmul_canonical _ _
   have e : Γ ⊢[PRAAx] qmul (firstOrderRatio H s) U ≐ qadd U (qmul I (qmul s U)) :=
-    (multiply_sum _ _ _).eqTrans (qadd_congr (right_unit U hU) (qmul_associative _ _ _))
+    (qadd_mul _ _ _).eqTrans (qadd_congr (right_unit U hU) (qmul_associative _ _ _))
   have cancel : Γ ⊢[PRAAx] qmul T (qmul I (qmul s U)) ≐ qmul s U :=
     (qmul_associative _ _ _).eqSymm.eqTrans
       ((qmul_congr ((qmul_commutative _ _).eqTrans
-        (inverse_radius H one hH (le_refl one))) (.eqRefl _)).eqTrans (right_unit _ (qmul_canonical _ _)))
+        (radius_reciprocal H one hH (le_refl one))) (.eqRefl _)).eqTrans (right_unit _ (qmul_canonical _ _)))
   have residual : Γ ⊢[PRAAx] qmul T (qsub (qmul (firstOrderRatio H s) U) X) ≐
       qadd (qmul s U) (qmul T (qsub U X)) :=
     (qmul_congr (.eqRefl _) (qsub_congr e (.eqRefl _))).eqTrans

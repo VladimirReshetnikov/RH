@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianRationalDistributivity
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.GaussianRationalFiniteSum
 import IPRADerivations.Analysis.Polynomials.Translation.GaussianTranslationCoefficientValues
 import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianPowers.GaussianRationalPowerAlgebra
@@ -21,14 +22,13 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.GaussianInverseBinomialRows
 
 open_ipra
-open LeanProofs.IPRA.Analysis.GaussianRationalHorner (canonical qadd qmul represents positive_product canonical_unique represents_congr)
+open LeanProofs.IPRA.Analysis.GaussianRationalHorner (canonical qadd qmul)
 open LeanProofs.IPRA.Analysis.GaussianRationalMetric (qnegative qsub)
 open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qadd_congr qmul_congr qsub_congr)
 open LeanProofs.IPRA.Analysis.GaussianRationalNaturalScale (natScale natScale_congr)
 open LeanProofs.IPRA.Analysis.GaussianRationalReciprocal (power powerF power_zero power_succ)
 open LeanProofs.IPRA.Analysis.GaussianRationalTranslationStages (remaining remaining_step)
 open LeanProofs.IPRA.Combinatorics.Vandermonde (gb congrGb gb_zero gb_self gb_pascal)
-open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -232,31 +232,7 @@ theorem linear_sum (t u v : PTm 2) (m x y z a : PTm n)
     ((pair_sum_add _ _ _ _ _).eqTrans
       (qadd_congr (.eqRefl _) (GaussianRationalFiniteSum.sum_multiply _ _ _ _)))
 
-theorem negative_product (z v : PTm n) : Γ ⊢[PRAAx]
-    qnegative (qmul z v) ≐ qmul (qnegative z) v := by
-  let A := GaussianRationalL1.rawGaussian z
-  let B := GaussianRationalL1.rawGaussian v
-  let D := GaussianRationalL1.rawDen z*GaussianRationalL1.rawDen v
-  have hd : Γ ⊢[PRAAx] le one D := positive_product _ _
-    (GaussianRationalL1.raw_den_positive z) (GaussianRationalL1.raw_den_positive v)
-  have product := GaussianRationalHorner.qmul_represents _ _ _ _ _ _
-    (GaussianRationalL1.raw_den_positive z) (GaussianRationalL1.raw_den_positive v)
-    (GaussianRationalL1.raw_represents (Γ := Γ) z) (GaussianRationalL1.raw_represents v)
-  apply canonical_unique _ _ (ComplexLogarithmRemainder.neg (ComplexLogarithmRemainder.mul A B)) D
-    (GaussianRationalMetric.qnegative_canonical _) (GaussianRationalHorner.qmul_canonical _ _) hd
-    (GaussianRationalMetric.qnegative_represents _ _ _ product)
-  exact represents_congr (.eqRefl _) (by
-    apply GaussianRootAlgebra.equal_of_values <;>
-      simp only [GaussianRootAlgebra.re_mul,GaussianRootAlgebra.im_mul,GaussianRootAlgebra.re_neg,
-        GaussianRootAlgebra.im_neg] <;> ring) (.eqRefl _)
-    (GaussianRationalHorner.qmul_represents _ _ _ _ _ _
-      (GaussianRationalL1.raw_den_positive z) (GaussianRationalL1.raw_den_positive v)
-      (GaussianRationalMetric.qnegative_represents _ _ _ (GaussianRationalL1.raw_represents z))
-      (GaussianRationalL1.raw_represents v))
-
-theorem difference_negative_product (a z v : PTm n) : Γ ⊢[PRAAx]
-    qsub a (qmul z v) ≐ qadd a (qmul (qnegative z) v) :=
-  qadd_congr (.eqRefl _) (negative_product z v)
+export GaussianRationalDistributivity (negative_product difference_negative_product)
 
 theorem shift_term_at (C N z j k r : PTm n) : Γ ⊢[PRAAx]
     inst2 (shiftBody termBody) r (data C N z j k) ≐ term C N z j k (succ r) := by

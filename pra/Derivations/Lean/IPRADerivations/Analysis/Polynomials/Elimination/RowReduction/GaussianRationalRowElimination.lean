@@ -22,10 +22,10 @@ open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero qadd qmul canonical 
 open LeanProofs.IPRA.Analysis.GaussianRationalMetric (qsub qnegative qsub_canonical)
 open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qone qmul_congr qadd_congr qsub_congr)
 open LeanProofs.IPRA.Analysis.GaussianTranslatedNonconstant (recode recode_canonical recode_eq)
-open LeanProofs.IPRA.Analysis.GaussianRationalReciprocal (reciprocal reciprocal_canonical reciprocal_identity)
+open LeanProofs.IPRA.Analysis.GaussianRationalReciprocal (reciprocal reciprocal_identity)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
 open LeanProofs.IPRA.Analysis.GaussianRationalFiberVandermonde (table table_length table_row_length table_lookup)
-open LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum (sum sum_canonical sum_congr_bounded)
+open LeanProofs.IPRA.Analysis.GaussianRationalFiniteSum (sum sum_canonical)
 open LeanProofs.IPRA.Foundations.GuardedTotalization (sel sel_one sel_zero)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length entry_congr)
@@ -162,9 +162,7 @@ theorem dot_pivot_recovery (A R N i p l : PTm n) (h : Γ ⊢[PRAAx] input A R N 
 
 theorem distribute_right (a b c : PTm n) : Γ ⊢[PRAAx]
     qmul (qadd a b) c ≐ qadd (qmul a c) (qmul b c) :=
-  (GaussianRationalPowerAlgebra.qmul_commutative _ _).eqTrans
-    ((GaussianRationalCoefficientScaling.qmul_add _ _ _).eqTrans
-      (qadd_congr (GaussianRationalPowerAlgebra.qmul_commutative _ _) (GaussianRationalPowerAlgebra.qmul_commutative _ _)))
+  GaussianRationalDistributivity.qadd_mul a b c
 
 theorem dot_eliminated (A R N i p l r : PTm n)
     (hi : Γ ⊢[PRAAx] lt i R) (hr : Γ ⊢[PRAAx] lt r R) (hne : Γ ⊢[PRAAx] neg (r ≐ i)) : Γ ⊢[PRAAx]

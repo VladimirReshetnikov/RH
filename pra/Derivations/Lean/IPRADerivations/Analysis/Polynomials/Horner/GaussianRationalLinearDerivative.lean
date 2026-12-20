@@ -9,28 +9,24 @@ namespace LeanProofs.IPRA.Analysis.GaussianRationalLinearDerivative
 
 open_ipra
 open LeanProofs.IPRA.Foundations.SequenceComposition (length subst_length)
-open GaussianRationalHorner (qzero qadd qmul canonical horner horner_zero horner_succ
-  horner_canonical qmul_canonical qadd_canonical)
+open GaussianRationalHorner (qzero qadd qmul canonical horner horner_zero horner_succ qmul_canonical)
 open GaussianRationalHornerDerivative (derivativePrefix prefixF evaluate prefix_zero prefix_succ)
 open GaussianRationalMetric (qsub)
 open GaussianRationalSyntheticDivision (canonicalCoefficients qadd_congr qmul_congr qsub_congr
   qzero_canonical qzero_add qmul_zero_left qmul_zero_right)
-open GaussianRationalLinearProduct (linear padded delayed_zero delayed_succ linear_lookup linear_length
-  padded_inside padded_outside padded_canonical qadd_zero_right)
+open GaussianRationalLinearProduct
+  (linear padded delayed_zero delayed_succ linear_lookup linear_length padded_inside padded_canonical
+   qadd_zero_right)
 open GaussianRationalReconstruction (qsub_zero_right)
 open GaussianRationalHornerPerturbation (affine_difference)
 open GaussianReciprocalHorner (qmul_associative qmul_one_right)
-open GaussianRationalCoefficientScaling (qmul_add scaled)
+open GaussianRationalCoefficientScaling (scaled)
+open GaussianRationalDistributivity (qadd_mul qmul_add)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalSumAlgebra (qadd_associative shuffle_four)
 open scoped Fm
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem distribute_right (a b x : PTm n) :
-    Γ ⊢[PRAAx] qmul (qadd a b) x ≐ qadd (qmul a x) (qmul b x) :=
-  (qmul_commutative _ _).eqTrans ((qmul_add x a b).eqTrans
-    (qadd_congr (qmul_commutative _ _) (qmul_commutative _ _)))
 
 private theorem add_sub_associate (u c v : PTm n)
     (hu : Γ ⊢[PRAAx] canonical u) (hv : Γ ⊢[PRAAx] canonical v) :
@@ -51,7 +47,7 @@ private theorem factor_value_step (r y a p c : PTm n) (hc : Γ ⊢[PRAAx] canoni
       ((qmul_commutative p r).eqTrans (qadd_zero_right (qmul r p) (qmul_canonical _ _)).eqSymm)
     exact a.eqTrans (b.eqTrans ((affine_difference y r c qzero p).eqTrans
       (qadd_congr (.eqRefl _) (qsub_zero_right c hc))))
-  exact (qadd_congr ((distribute_right _ _ _).eqTrans
+  exact (qadd_congr ((qadd_mul _ _ _).eqTrans
     (qadd_congr (qmul_associative f a y) (.eqRefl _))) (.eqRefl _)).eqTrans
     ((qadd_associative _ _ _).eqTrans ((qadd_congr (.eqRefl _) e).eqTrans
       ((qadd_associative _ _ _).eqSymm.eqTrans (qadd_congr (qmul_add _ _ _).eqSymm (.eqRefl _)))))
@@ -59,7 +55,7 @@ private theorem factor_value_step (r y a p c : PTm n) (hc : Γ ⊢[PRAAx] canoni
 private theorem factor_derivative_step (f y a d p : PTm n) :
     Γ ⊢[PRAAx] qadd (qmul (qadd (qmul f d) a) y) (qadd (qmul f a) p) ≐
       qadd (qmul f (qadd (qmul d y) a)) (qadd (qmul a y) p) := by
-  exact (qadd_congr ((distribute_right _ _ _).eqTrans
+  exact (qadd_congr ((qadd_mul _ _ _).eqTrans
     (qadd_congr (qmul_associative f d y) (.eqRefl _))) (.eqRefl _)).eqTrans
     ((qadd_associative _ _ _).eqSymm.eqTrans ((shuffle_four _ _ _ _).eqTrans
       (qadd_congr (qmul_add _ _ _).eqSymm (.eqRefl _))))

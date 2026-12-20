@@ -5,7 +5,7 @@ import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianPowers.Gaussia
 import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianPowers.GaussianRationalRoundedPower
 import IPRADerivations.Analysis.RationalArithmetic.Representations.GaussianRationalReconstruction
 import IPRADerivations.Analysis.Polynomials.RootFinding.Reconstruction.RootProducts.GaussianReconstructionRoots
-import IPRADerivations.Analysis.Polynomials.Coefficients.GaussianRationalCoefficientScaling
+import IPRADerivations.Analysis.RationalArithmetic.Complex.GaussianRationalDistributivity
 
 /-!
 # Finite Abel summation for Gaussian rational folds
@@ -20,13 +20,13 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.Analysis.GaussianRationalAbel
 
 open_ipra
+open LeanProofs.IPRA.Analysis.GaussianRationalDistributivity (qadd_mul)
 open GaussianRationalHorner (qzero qadd qmul qmul_canonical)
 open GaussianRationalMetric (qsub)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qmul_zero_left qzero_add)
 open GaussianRationalFiniteSum (sum)
 open GaussianRationalSumAlgebra (qadd_associative)
 open GaussianReciprocalHorner (qadd_commutative)
-open GaussianRationalPowerAlgebra (qmul_commutative)
 
 variable {k : Nat} {Γ : List (Fm PTm k)}
 
@@ -66,11 +66,6 @@ private theorem difference_recover (a b c : PTm k) : Γ ⊢[PRAAx]
   exact (qadd_congr vz.eqSymm product).eqTrans ((qadd_commutative _ _).eqTrans
     ((GaussianReconstructionRoots.difference_chain w v qzero).eqTrans wz))
 
-private theorem right_distribute (a b c : PTm k) : Γ ⊢[PRAAx]
-    qmul (qadd a b) c ≐ qadd (qmul a c) (qmul b c) :=
-  (qmul_commutative _ _).eqTrans ((GaussianRationalCoefficientScaling.qmul_add _ _ _).eqTrans
-    (qadd_congr (qmul_commutative _ _) (qmul_commutative _ _)))
-
 private theorem identity_zero (c g : PTm 2) (x : PTm k) : Γ ⊢[PRAAx] identity c g x zero := by
   unfold identity
   refine (GaussianRationalFiniteSum.sum_zero (productBody c g) x).eqTrans ?_
@@ -86,7 +81,7 @@ private theorem identity_step (c g : PTm 2) (x N : PTm k) (ih : Γ ⊢[PRAAx] id
   let w := inst2 g (succ N) x
   let C := sum (dropBody c g) N x
   have next : Γ ⊢[PRAAx] qadd (qmul A v) (qmul (inst2 c N x) v) ≐ qmul B v :=
-    (right_distribute _ _ _).eqSymm.eqTrans (qmul_congr (GaussianRationalFiniteSum.sum_succ c N x).eqSymm (.eqRefl _))
+    (qadd_mul _ _ _).eqSymm.eqTrans (qmul_congr (GaussianRationalFiniteSum.sum_succ c N x).eqSymm (.eqRefl _))
   have dropped : Γ ⊢[PRAAx] qadd C (qmul B (qsub v w)) ≐ sum (dropBody c g) (succ N) x :=
     by simpa only [drop_at] using (GaussianRationalFiniteSum.sum_succ (Γ := Γ) (dropBody c g) N x).eqSymm
   exact (GaussianRationalFiniteSum.sum_succ (productBody c g) N x).eqTrans ((qadd_congr ih (by rw [product_at]; exact .eqRefl _)).eqTrans

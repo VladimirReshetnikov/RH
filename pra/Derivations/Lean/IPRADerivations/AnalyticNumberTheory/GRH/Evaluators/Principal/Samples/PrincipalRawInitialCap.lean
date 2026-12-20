@@ -14,10 +14,8 @@ open ComplexQuarticVariation (weight weight_bound weightedPhase)
 open CorrectedCharacterScheduledTail (tableData subst_tableData body_at)
 open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono bounded_radius_mono_one)
 open GaussianDominantPairAlgebra (radius_bounded radiusPoint)
-open GaussianRationalCoefficientScaling (qmul_add)
 open GaussianRationalHorner (qmul qadd)
 open GaussianRationalMetric (bounded)
-open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalPowerDifference (bounded_sum_one)
 open GaussianRationalReciprocal (bounded_product_one bound_congr)
 open GaussianRationalSyntheticDivision (qadd_congr)
@@ -85,8 +83,7 @@ theorem prefix_cap (H q K p a b tpos tneg den A z C : PTm n)
       qadd (qmul (regularizingFactor A z) W) (boundaryValue q H F) := by
     let c := radiusPoint (monus A one) one
     have expand : Γ ⊢[PRAAx] qmul (qadd c z) W ≐ qadd (qmul c W) (qmul z W) :=
-      (qmul_commutative _ _).eqTrans ((qmul_add _ _ _).eqTrans
-        (qadd_congr (qmul_commutative _ _) (qmul_commutative _ _)))
+      GaussianRationalDistributivity.qadd_mul c z W
     exact qadd_congr expand.eqSymm (.eqRefl _)
   have first := bounded_product_one hC (head_bound H q K p a b tpos tneg den hq hp hd)
   have tail := bounded_product_one (mean_bounded q hq)

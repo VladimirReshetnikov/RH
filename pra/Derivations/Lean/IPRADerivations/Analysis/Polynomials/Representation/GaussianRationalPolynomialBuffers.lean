@@ -16,8 +16,7 @@ set_option linter.unusedSimpArgs false
 namespace LeanProofs.IPRA.Analysis.GaussianRationalPolynomialBuffers
 
 open_ipra
-open LeanProofs.IPRA.Analysis.GaussianRationalHorner
-  (qzero qadd qmul canonical horner hornerF evaluate)
+open LeanProofs.IPRA.Analysis.GaussianRationalHorner (qzero qadd qmul horner hornerF evaluate)
 open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision
   (qadd_congr qmul_congr qzero_canonical qmul_zero_left qzero_add)
 open LeanProofs.IPRA.Analysis.GaussianRationalLinearProduct
@@ -192,10 +191,7 @@ theorem pad_evaluation (C t z : PTm n) : Γ ⊢[PRAAx]
 
 theorem distribute_right (a b z : PTm n) : Γ ⊢[PRAAx]
     qmul (qadd a b) z ≐ qadd (qmul a z) (qmul b z) :=
-  (GaussianRationalPowerAlgebra.qmul_commutative _ _).eqTrans
-    ((GaussianRationalCoefficientScaling.qmul_add _ _ _).eqTrans
-      (qadd_congr (GaussianRationalPowerAlgebra.qmul_commutative _ _)
-        (GaussianRationalPowerAlgebra.qmul_commutative _ _)))
+  GaussianRationalDistributivity.qadd_mul a b z
 
 def addLaw (C D L z r : PTm n) : Fm PTm n := le r L ⟶
   horner (added C D L) z r ≐ qadd (horner C z r) (horner D z r)

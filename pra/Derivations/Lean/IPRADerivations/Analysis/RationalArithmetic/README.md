@@ -2,7 +2,11 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **578 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Rational and Gaussian-rational arithmetic infrastructure: complex arguments/circles, covers, directions, distances, embeddings, fibers, finite sums/products, grids, intervals, norms, order bounds, powers, representations, scaling, row spans, and translations.
+This directory contains **579 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Rational and Gaussian-rational arithmetic infrastructure: complex arguments/circles, covers, directions, distances, embeddings, fibers, finite sums/products, grids, intervals, norms, order bounds, powers, representations, scaling, row spans, and translations.
+
+[Distributivity](Complex/GaussianRationalDistributivity.lean) holds for
+Gaussian rationals with independent denominators. The resulting codes
+are equal even when the input codes are not canonical.
 
 A canonical Gaussian rational represents a [real integer](Embeddings/GaussianIntegerCell.lean)
 when its imaginary part vanishes and its real denominator is one.
@@ -17,7 +21,7 @@ tracks the exponent that remains after division.
 
 | Subdirectory | Lean files | Focus |
 |---|---:|---|
-| `Complex/` | 27 | [Compare Gaussian rationals by real differences](Complex/GaussianPositiveDifferences.lean), [read off numerator inequalities](Complex/GaussianRealComparison.lean), and [cancel positive factors](Complex/GaussianPositiveCancellation.lean). Right-half-plane arguments, circle parametrizations and [Gaussian integer operations](Complex/GaussianIntegerOperations.lean). [Recover Cartesian coordinates](Complex/GaussianRationalCartesian.lean) and [bound the conjugation error](Complex/GaussianQuadraticResidual.lean) via the quadratic residual. |
+| `Complex/` | 28 | [Compare Gaussian rationals by real differences](Complex/GaussianPositiveDifferences.lean), [read off numerator inequalities](Complex/GaussianRealComparison.lean), and [cancel positive factors](Complex/GaussianPositiveCancellation.lean). Right-half-plane arguments, circle parametrizations and [Gaussian integer operations](Complex/GaussianIntegerOperations.lean). [Recover Cartesian coordinates](Complex/GaussianRationalCartesian.lean) and [bound the conjugation error](Complex/GaussianQuadraticResidual.lean) via the quadratic residual. |
 | `Covers/` | 11 | φ-covers, finite span covers, and subspace searches. |
 | `Directions/` | 7 | Unit/rational direction selections. |
 | `Distances/` | 19 | Scalar and Gaussian rational metrics, sup distances, [fraction bounds by cross multiplication](Distances/GaussianFractionDistance.lean), and [inverse estimates from a lower slope](Distances/GaussianRationalLowerSlopeDistance.lean). |

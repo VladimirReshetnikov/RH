@@ -18,9 +18,9 @@ open GaussianRationalSyntheticDivision (qone qadd_congr qmul_congr qmul_zero_lef
 open GaussianRationalReciprocal (power power_succ)
 open GaussianReciprocalHorner (qmul_associative qmul_one_right)
 open GaussianRationalPowerAlgebra (qmul_commutative)
-open GaussianRationalCoefficientScaling (qmul_add)
+open GaussianRationalDistributivity (qadd_mul qmul_add)
 open GaussianDominantPairAlgebra (radiusPoint radius_congr)
-open GaussianRationalFiniteSum (sum sum_singleton add_shuffle)
+open GaussianRationalFiniteSum (sum add_shuffle)
 open GaussianEuclideanPolynomialMajorant (entryBody entry_at horner_sum)
 open GaussianRationalPowerExpansion (terms terms_lookup terms_length power_expansion)
 open GaussianRationalPolynomialExponential (scalarBody scalarSum scalar_body_at)
@@ -49,11 +49,6 @@ ipra_subst powerInput [QuarticTaylorCoefficientProgram.subst_negativeLog]
 ipra_subst boundaryScale [PrincipalTaylorPoleCorrection.subst_mean,GaussianDominantPairAlgebra.subst_radiusPoint,
   RetainedTaylorAnchorFold.subst_reciprocal]
 ipra_subst linearScale [GaussianDominantPairAlgebra.subst_radiusPoint]
-
-private theorem comm_add (x y c : PTm n) :
-    Γ ⊢[PRAAx] qmul (qadd x y) c ≐ qadd (qmul x c) (qmul y c) :=
-  (qmul_commutative _ _).eqTrans
-    ((qmul_add _ _ _).eqTrans (qadd_congr (qmul_commutative _ _) (qmul_commutative _ _)))
 
 theorem shift_zero (N p q a z : PTm n) :
     Γ ⊢[PRAAx] qmul (qmul (radiusPoint (monus one (eqb zero zero)) one)
@@ -107,8 +102,8 @@ private theorem row_components (q N p a z i : PTm n)
         (qmul (qmul (radiusPoint (monus one (eqb i zero)) one)
           (PrincipalTaylorCoefficientProgram.coefficient N p q a (monus i one))) (power z i)))
         (qmul (boundaryScale q N a) (inst2 scalarBody i (powerInput N p z))) :=
-  (comm_add _ _ _).eqTrans (qadd_congr
-    ((comm_add _ _ _).eqTrans (qadd_congr
+  (qadd_mul _ _ _).eqTrans (qadd_congr
+    ((qadd_mul _ _ _).eqTrans (qadd_congr
       ((qmul_associative _ _ _).eqTrans (qmul_congr (.eqRefl _) (degree_row q N p a z i hq).eqSymm))
       (.eqRefl _))) (pole_row q N p a z i hN))
 

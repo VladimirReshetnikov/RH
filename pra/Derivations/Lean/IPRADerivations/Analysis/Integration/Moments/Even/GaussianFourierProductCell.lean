@@ -24,8 +24,8 @@ open GaussianGammaCanonicalExponent (constantF)
 open GaussianNameArithmetic (product_distance)
 open GaussianNameRingLaws (three)
 open GaussianFourierPhasePoint (point point_bound)
-open GaussianRationalCoefficientScaling (qmul_add)
-open GaussianRationalDistanceOrder (distance_congr distance_radius_scale distance_radius_mono distance_triangle_same)
+open GaussianRationalDistributivity (qmul_add)
+open GaussianRationalDistanceOrder (distance_congr distance_radius_scale distance_triangle_same)
 open GaussianRationalHorner (canonical qadd qmul positive_product ofGaussian_canonical)
 open GaussianRationalMetric (bounded distanceBounded qnegative_canonical)
 open GaussianRationalPowerAlgebra (qmul_commutative qmul_shuffle)
@@ -33,7 +33,7 @@ open GaussianRationalPowerDifference (bounded_sum_one)
 open GaussianRationalReciprocal (bound_congr bounded_negative bounded_product bounded_product_one qone_bounded)
 open GaussianRationalRoundedPower (distance_mul_left_one)
 open GaussianRationalSumAlgebra (qadd_associative)
-open GaussianRationalSyntheticDivision (qone qadd_congr qsub_congr qmul_congr qadd_sub_cancel qone_canonical)
+open GaussianRationalSyntheticDivision (qone qadd_congr qsub_congr qadd_sub_cancel qone_canonical)
 open GaussianReciprocalHorner (qmul_one_right)
 open GaussianSignedNameExponentialOrder (constant_input)
 
@@ -50,8 +50,7 @@ private theorem linear_product_remainder (g h : PTm n) (hg : Γ ⊢[PRAAx] canon
     Γ ⊢[PRAAx] qmul (qadd qone g) (qadd qone h) ≐ qadd (qadd qone (qadd g h)) (qmul g h) := by
   let d := qadd qone h
   have right : Γ ⊢[PRAAx] qmul (qadd qone g) d ≐ qadd (qmul qone d) (qmul g d) :=
-    (qmul_commutative _ _).eqTrans ((qmul_add d qone g).eqTrans
-      (qadd_congr (qmul_commutative d qone) (qmul_commutative d g)))
+    GaussianRationalDistributivity.qadd_mul qone g d
   have first := (qmul_add qone qone h).eqTrans (qadd_congr (qmul_one_right qone qone_canonical) (one_product h hh))
   have second := (qmul_add g qone h).eqTrans (qadd_congr (qmul_one_right g hg) (.eqRefl _))
   exact right.eqTrans ((qadd_congr first second).eqTrans

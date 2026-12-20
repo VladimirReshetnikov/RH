@@ -30,9 +30,7 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 theorem right_distribute (u v d : PTm n) : Γ ⊢[PRAAx]
     qmul (qadd u v) d ≐ qadd (qmul u d) (qmul v d) :=
-  (GaussianRationalPowerAlgebra.qmul_commutative _ _).eqTrans
-    ((GaussianRationalCoefficientScaling.qmul_add _ _ _).eqTrans
-      (qadd_congr (GaussianRationalPowerAlgebra.qmul_commutative _ _) (GaussianRationalPowerAlgebra.qmul_commutative _ _)))
+  GaussianRationalDistributivity.qadd_mul u v d
 
 theorem natural_step (i q d : PTm n) : Γ ⊢[PRAAx]
     qadd (qmul (naturalPoint (succ i)) (qmul (value i q) d)) (qmul (power q (succ i)) d) ≐

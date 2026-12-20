@@ -19,8 +19,8 @@ open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qsub_congr qmul_ze
 open GaussianRationalMetric (qsub)
 open GaussianRationalLinearProduct (add_sub_right)
 open GaussianReciprocalHorner (qadd_commutative qadd_zero_right)
-open GaussianRationalPowerAlgebra (commute_nested qmul_commutative)
-open GaussianRationalCoefficientScaling (qmul_add)
+open GaussianRationalPowerAlgebra (commute_nested)
+open GaussianRationalDistributivity (qadd_mul qmul_add)
 open GaussianRationalFiniteSum (sum add_shuffle)
 open GaussianDominantPairAlgebra (radiusPoint)
 open ComplexQuarticAbel (phaseBody)
@@ -87,11 +87,6 @@ private theorem centered_row (q K p a b tpos tneg den i : PTm n)
   exact (body_at (centeredTable q) q K p a b tpos tneg den i).eqTrans
     (qmul_congr ((centered_entry q (rem m q) (rem_lt' hq m)).eqTrans (qsub_congr e (.eqRefl _))) (.eqRefl _))
 
-private theorem sum_factor (u v w : PTm n) :
-    Γ ⊢[PRAAx] qmul (qadd u v) w ≐ qadd (qmul u w) (qmul v w) :=
-  (qmul_commutative _ _).eqTrans
-    ((qmul_add _ _ _).eqTrans (qadd_congr (qmul_commutative _ _) (qmul_commutative _ _)))
-
 private theorem row_split (q K p a b tpos tneg den i : PTm n)
     (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) :
     Γ ⊢[PRAAx] inst2 CorrectedCharacterWeightedTail.body i (tableData (unitTable q) q K p a b tpos tneg den) ≐
@@ -105,7 +100,7 @@ private theorem row_split (q K p a b tpos tneg den i : PTm n)
     (qadd_commutative _ _).eqTrans (add_sub_right M U can)
   exact (body_at (unitTable q) q K p a b tpos tneg den i).eqTrans
     ((qmul_congr ((unit_table_at q (succ i) hq).eqTrans e.eqSymm) (.eqRefl W)).eqTrans
-      ((sum_factor _ _ _).eqTrans
+      ((qadd_mul _ _ _).eqTrans
         (qadd_congr (centered_row q K p a b tpos tneg den i hq).eqSymm
           (qmul_congr (.eqRefl M) (phase_at i K p zero a b tpos tneg den).eqSymm))))
 
@@ -165,7 +160,7 @@ theorem regularized_split (q H K p a b tpos tneg den A z : PTm n)
   let W := plainHead H K p a b tpos tneg den
   have split := (qmul_congr (.eqRefl C) (raw_head_split q K p a b tpos tneg den H hq)).eqTrans
     ((qmul_add _ _ _).eqTrans (qadd_congr (.eqRefl _) (commute_nested C (mean q) W)))
-  exact (qadd_congr (sum_factor _ _ _).eqSymm (.eqRefl _)).eqTrans
+  exact (qadd_congr (qadd_mul _ _ _).eqSymm (.eqRefl _)).eqTrans
     ((qadd_congr split (.eqRefl _)).eqTrans
       ((GaussianRationalSumAlgebra.qadd_associative _ _ _).eqTrans
         (qadd_congr (.eqRefl _) (qmul_add _ _ _).eqSymm)))
