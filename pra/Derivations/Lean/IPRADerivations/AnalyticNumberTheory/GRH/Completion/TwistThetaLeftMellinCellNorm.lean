@@ -1,6 +1,6 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaLeftMellinPowerNorm
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaWeightedNormVariation
-import IPRADerivations.Analysis.Euler.Integration.Decay.GaussianEulerDecayOrder
 import IPRADerivations.Analysis.Exponential.PositiveAxis.NamedValues.GaussianNamedPositiveExponentialOrder
 import IPRADerivations.Analysis.RationalArithmetic.Norms.GaussianBounds.GaussianRationalNormSquareTransport
 import IPRADerivations.Analysis.RationalArithmetic.Representations.RationalRepresentedUpper
@@ -86,7 +86,7 @@ theorem original_cell_squared_bound (v p z B a b A D : PTm n)
     (qmul_commutative _ _).eqTrans ((product_value u v).eqSymm.eqTrans (actual_squared_norm _))
   have readWeight : Γ ⊢[PRAAx] qmul (value v) f ≐ embed (weightedNorm v b a) :=
     (qmul_commutative _ _).eqTrans ((qmul_congr
-      (GaussianEulerDecayOrder.fraction_embedding b a hs.andE₂.andE₁).eqSymm
+      (GaussianNaturalFraction.fraction_embedding b a hs.andE₂.andE₁).eqSymm
       (actual_squared_norm v)).eqTrans (embed_multiply _ _).eqSymm)
   exact upper_from_axis_distance _ _ _ _ (positive_product _ _ hDD hP)
     (distance_congr readActual readWeight (mul_comm (A*A) two) (.eqRefl _) nearProduct)

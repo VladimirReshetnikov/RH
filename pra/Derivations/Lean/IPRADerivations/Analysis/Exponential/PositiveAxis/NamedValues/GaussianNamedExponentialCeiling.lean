@@ -1,6 +1,6 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.Analysis.Names.Order.GaussianNamedRationalCeiling
 import IPRADerivations.Analysis.Exponential.PositiveAxis.NamedValues.GaussianRealExponentialCompactLower
-import IPRADerivations.Analysis.Euler.Integration.Decay.GaussianEulerDecayOrder
 import IPRADerivations.Analysis.Euler.VerticalBounds.Integrands.GaussianEulerVerticalRealSamples
 
 /-! # Positive rational ceilings of actual signed exponentials
@@ -71,7 +71,7 @@ private theorem positive_readback (f : PR 2) (R x p : PTm n)
       (RationalArithmetic.add_guard _ _) (RationalNormalForm.normalize_well_formed _ _ hV)
       rep (fraction_represents U V hV) hV hV
     exact ZT.derive rfl
-  exact (RationalGaussianEmbedding.embed_congr asFraction).eqTrans (GaussianEulerDecayOrder.fraction_embedding U V hV)
+  exact (RationalGaussianEmbedding.embed_congr asFraction).eqTrans (GaussianNaturalFraction.fraction_embedding U V hV)
 
 /-- A computed positive rational bounds the actual signed exponential. -/
 theorem exponential_ceiling_order (f : PR 2) (R x p : PTm n)
@@ -109,8 +109,7 @@ theorem exponential_ceiling_distance (f : PR 2) (R x p t : PTm n)
     paid.andE₂.eqSymm.eqTrans ((embed_add _ _).eqTrans (GaussianRationalSyntheticDivision.qadd_congr vRead (.eqRefl _)))
   have up := unit_positive (Γ := Γ) p
   have ut := unit_positive (Γ := Γ) t
-  have bound := bound_congr ((GaussianEulerDecayOrder.fraction_embedding one (unit p) up).eqTrans
-    (GaussianEulerDecayFactorBounds.fraction_is_radius_point one (unit p) up)).eqSymm (.eqRefl _) (.eqRefl _)
+  have bound := bound_congr (GaussianNaturalFraction.radius_embedding one (unit p) up).eqSymm (.eqRefl _) (.eqRefl _)
     (GaussianDominantPairAlgebra.radius_bounded one (unit p) up)
   have close : Γ ⊢[PRAAx] distanceBounded ceil v one (unit p) :=
     distance_congr ceilRead.eqSymm (.eqRefl _) (.eqRefl _) (.eqRefl _)

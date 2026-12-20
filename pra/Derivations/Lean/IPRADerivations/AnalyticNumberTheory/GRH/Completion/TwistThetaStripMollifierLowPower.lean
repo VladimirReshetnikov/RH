@@ -1,6 +1,6 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaLeftMellinPowerNorm
 import IPRADerivations.Analysis.Euler.PositiveAxis.LowerBounds.Powers.GaussianEulerLowerPowerComparison
-import IPRADerivations.Analysis.Euler.Integration.Decay.GaussianEulerDecayOrder
 
 /-! On the compact interval below one, the original strip time power has
 squared norm bounded by the detector's reciprocal-time weight. -/
@@ -62,7 +62,7 @@ theorem squared_name_upper (z R B a b : PTm n)
 private theorem constant_scalar (q b a : PTm n) (ha : Γ ⊢[PRAAx] le one a) :
     Γ ⊢[PRAAx] fstT (ap2 constantF q (GaussianPositiveRationalLogarithm.fraction b a)) ≐ fraction b a :=
   (congrFst ((constant_at q (GaussianPositiveRationalLogarithm.fraction b a)).eqTrans
-    (GaussianEulerDecayOrder.fraction_embedding b a ha).eqSymm)).eqTrans
+    (GaussianNaturalFraction.fraction_embedding b a ha).eqSymm)).eqTrans
       ((fst_pair _ _).eqTrans (RationalNormalForm.normalize_fixed_point _
         (RationalNormalForm.normalize_well_formed _ _ ha)))
 

@@ -1,6 +1,6 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.WeightedSums.GaussianRationalSumMajorant
 import IPRADerivations.Analysis.Integration.CompactGrids.GaussianCompactRiemannName
-import IPRADerivations.Analysis.Euler.Integration.Decay.GaussianEulerDecayOrder
 import IPRADerivations.Analysis.RationalArithmetic.Embeddings.RationalGaussianRealPart
 
 /-!
@@ -53,7 +53,7 @@ theorem scalar_left_embedding (g : PTm 2) (N y C E : PTm n) (hE : Γ ⊢[PRAAx] 
     (hN : Γ ⊢[PRAAx] le one N) :
     Γ ⊢[PRAAx] embed (scalarLeft g N y C E) ≐ leftSum (embedBody g) N y C E :=
   (embed_multiply (fraction C (E*N)) (RationalFiniteSum.sum g N y)).eqTrans
-    (qmul_congr (GaussianEulerDecayOrder.fraction_embedding C (E*N) (positive_product E N hE hN)) (embed_sum g N y))
+    (qmul_congr (GaussianNaturalFraction.fraction_embedding C (E*N) (positive_product E N hE hN)) (embed_sum g N y))
 
 theorem common_mesh_distance (f g : PTm 2) (N x y C E A D : PTm n) (hN : Γ ⊢[PRAAx] le one N)
     (hE : Γ ⊢[PRAAx] le one E) (hD : Γ ⊢[PRAAx] le one D) (h : Γ ⊢[PRAAx] termsDistance f g N x y A D) :

@@ -1,5 +1,5 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.Analysis.Names.Arithmetic.RationalGaussianNameEmbedding
-import IPRADerivations.Analysis.Euler.Integration.Decay.GaussianEulerDecayOrder
 
 /-!
 # Exact scalar differences and Euclidean width transport
@@ -50,7 +50,7 @@ theorem width_distance (W M X Y A B : PTm n) (hM : Γ ⊢[PRAAx] le one M) (hB :
     (h : Γ ⊢[PRAAx] RationalValueBounds.radius (GaussianEuclideanDistanceName.fraction W M)
       (RationalArithmetic.add (fstT X) (RationalArithmetic.negative (fstT Y))) A B) : Γ ⊢[PRAAx]
     distanceBounded (GaussianPositiveRationalLogarithm.fraction W M) (qsub X Y) A B :=
-  distance_congr (GaussianEulerDecayOrder.fraction_embedding W M hM) (.eqRefl _) (.eqRefl _) (.eqRefl _)
+  distance_congr (GaussianNaturalFraction.fraction_embedding W M hM) (.eqRefl _) (.eqRefl _) (.eqRefl _)
     (scalar_difference_distance _ X Y A B hB hX hY h)
 
 theorem actual_raw_scalar_difference_embedding_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 2

@@ -1,5 +1,5 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.Analysis.Integration.Quadrature.GaussianRationalQuadratureDilation
-import IPRADerivations.Analysis.Euler.Integration.Decay.Damping.GaussianEulerWeightedHalfDecay
 
 /-!
 # Actual quadratic grid cells and their Jacobian remainder
@@ -110,9 +110,7 @@ theorem local_jacobian_error (w M i N c d a C E : PTm n) (h : Γ ⊢[PRAAx] sour
     (qsub_congr (cell_width_split i N c d a C E h) (.eqRefl _)).eqTrans
       (GaussianRationalSyntheticDivision.qadd_sub_cancel _ _ (GaussianRationalHorner.ofGaussian_canonical _ _ hd))
   have rem : Γ ⊢[PRAAx] bounded (remainder N c d C E) (c*C*C) (denominator d E N) :=
-    GaussianRationalReciprocal.bound_congr
-      (GaussianEulerDecayFactorBounds.fraction_is_radius_point _ _ hd).eqSymm (.eqRefl _) (.eqRefl _)
-      (GaussianDominantPairAlgebra.radius_bounded _ _ hd)
+    GaussianNaturalFraction.fraction_bound (c*C*C) (denominator d E N) hd
   have close : Γ ⊢[PRAAx] distanceBounded (cellWidth i N c d a C E) (linearWidth i N c d a C E) (c*C*C) (denominator d E N) :=
     GaussianRationalReciprocal.bound_congr diff.eqSymm (.eqRefl _) (.eqRefl _) rem
   exact distance_congr (GaussianRationalPowerAlgebra.qmul_commutative _ _) (GaussianRationalPowerAlgebra.qmul_commutative _ _)

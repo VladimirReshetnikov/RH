@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianScalarDifferenceEmbedding
 import IPRADerivations.Analysis.Integration.CompactGrids.GaussianCompactRiemannName
 import IPRADerivations.Analysis.Optimization.CubeInfimum.RationalCubeInfimumIntervals
@@ -78,8 +79,8 @@ theorem grid_fraction_distance (j N a C b D M A : PTm n) (hM : Γ ⊢[PRAAx] le 
     (hj : Γ ⊢[PRAAx] le j N) (h : Γ ⊢[PRAAx] endpointSource a C b D A) : Γ ⊢[PRAAx]
     distanceBounded (GaussianPositiveRationalLogarithm.fraction (a*N+C*j) (M*N))
       (GaussianPositiveRationalLogarithm.fraction (b*N+D*j) (M*N)) A M :=
-  distance_congr (GaussianEulerDecayOrder.fraction_embedding _ _ (positive_product _ _ hM hN))
-    (GaussianEulerDecayOrder.fraction_embedding _ _ (positive_product _ _ hM hN)) (.eqRefl _) (.eqRefl _)
+  distance_congr (GaussianNaturalFraction.fraction_embedding _ _ (positive_product _ _ hM hN))
+    (GaussianNaturalFraction.fraction_embedding _ _ (positive_product _ _ hM hN)) (.eqRefl _) (.eqRefl _)
     (RationalGaussianNameEmbedding.distance_from_radius _ _ _ _ hM (grid_scalar_radius j N a C b D M A hM hN hj h))
 
 /-- Actual original Gaussian grid values, including both endpoint indices. -/
@@ -98,7 +99,7 @@ theorem width_radius (a C b D M A : PTm n) (hM : Γ ⊢[PRAAx] le one M)
 theorem width_distance (a C b D M A : PTm n) (hM : Γ ⊢[PRAAx] le one M)
     (h : Γ ⊢[PRAAx] endpointSource a C b D A) : Γ ⊢[PRAAx]
     distanceBounded (GaussianPositiveRationalLogarithm.fraction C M) (GaussianPositiveRationalLogarithm.fraction D M) (two*A) M :=
-  distance_congr (GaussianEulerDecayOrder.fraction_embedding _ _ hM) (GaussianEulerDecayOrder.fraction_embedding _ _ hM)
+  distance_congr (GaussianNaturalFraction.fraction_embedding _ _ hM) (GaussianNaturalFraction.fraction_embedding _ _ hM)
     (.eqRefl _) (.eqRefl _) (RationalGaussianNameEmbedding.distance_from_radius _ _ _ _ hM (width_radius a C b D M A hM h))
 
 theorem actual_same_count_affine_panel_displacement_closed : ([] : List (Fm PTm 0)) ⊢[PRAAx] univ 8
