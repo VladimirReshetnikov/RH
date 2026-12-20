@@ -1,5 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Carry.HeckeColengthSearchDivisibility
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Source.HeckeColengthRawWordEdge
+import IPRADerivations.Foundations.StandardModel.FiniteRadix
+import IPRADerivations.Foundations.StandardModel.StandardNumeralEvaluation
 import Mathlib.Data.Matrix.ColumnRowPartitioned
 
 /-! Read the selected augmented columns in the same order as the
@@ -17,9 +19,9 @@ open HeckeColengthRawWordEdge (readRawRow)
 open HeckeColengthResidueAlgebra (readResidueVector)
 open HeckeColengthSearchDivisibility (selected_quotient_search_iff_dvd)
 open HeckeColengthSelectedDeterminant (packedSelectedMatrix residueWordVector read_residue_word_vector_at)
-open RuntimeDeterminantPermutationReading (digits_of_list)
+open LeanProofs.IPRA.Foundations.RadixWords (ofFn_digits)
 open StandardArithmetic (eval_add eval_mul)
-open StandardGaussianFiniteFolds (eval_numeral)
+open LeanProofs.IPRA.Foundations.StandardNumeralEvaluation (eval_num)
 open TerminalFiniteAlgebraEmbedding (basisProductEntry)
 
 open scoped BigOperators
@@ -36,23 +38,13 @@ private def columnAddress {m : ℕ} : Fin m ⊕ Fin m → ℕ :=
 bounded selector word in the search's radix and order. -/
 private theorem exists_packed_column_selection {m : ℕ} (s : Fin m → Fin m ⊕ Fin m) :
     ∃ W < (m+m)^m, ∀ j, (W / (m+m)^j.val) % (m+m) = columnAddress (s j) := by
-  let digits := List.ofFn fun j => columnAddress (s j)
-  have each : ∀ a ∈ digits, a < m+m := by
-    intro a ha
-    obtain ⟨j, rfl⟩ := List.mem_ofFn.mp ha
-    cases h : s j with
-    | inl i => exact (Nat.lt_of_lt_of_le i.isLt (Nat.le_add_right m m))
-    | inr i => simpa only [columnAddress, h, Sum.elim_inr, Nat.add_lt_add_iff_left] using i.isLt
-  refine ⟨Nat.ofDigits (m+m) digits, ?_, ?_⟩
-  · by_cases h : m = 0
-    · subst m
-      simp [digits]
-    · have base : 1 < m+m := by omega
-      simpa only [digits, List.length_ofFn] using Nat.ofDigits_lt_base_pow_length base each
-  · intro j
-    have base : 1 < m+m := by have := j.isLt; omega
-    have live : j.val < digits.length := by simpa only [digits, List.length_ofFn] using j.isLt
-    exact (digits_of_list _ base digits j.val live each).trans (List.getElem_ofFn ..)
+  let d (j : Fin m) := columnAddress (s j)
+  refine ⟨Nat.ofDigits (m+m) (List.ofFn d), ofFn_digits d ?_⟩
+  intro j
+  unfold d
+  cases s j with
+  | inl i => exact Nat.lt_of_lt_of_le i.isLt (Nat.le_add_right m m)
+  | inr i => exact Nat.add_lt_add_left i.isLt m
 
 /-- The selected matrix on the literal encoded columns is exactly the
 source matrix augmented by its scalar identity block. -/
@@ -75,12 +67,12 @@ theorem exists_packed_selected_source_matrix (φ : ZMod (termValue (modulus P) �
   ext i j
   have digit := addresses j
   dsimp only [packedSelectedMatrix]
-  rw [eval_numeral, digit]
+  rw [eval_num, digit]
   cases h : select j with
   | inl c =>
     simp only [h, columnAddress, Sum.elim_inl, c.isLt, ite_true,
       Matrix.submatrix_apply, id_eq, Matrix.fromCols, Matrix.of_apply]
-    simpa only [readRawRow, eval_add, eval_mul, eval_numeral] using rows i c
+    simpa only [readRawRow, eval_add, eval_mul, eval_num] using rows i c
   | inr c =>
     have right : ¬termValue (order P) ν+c.val < termValue (order P) ν := Nat.not_lt.mpr (Nat.le_add_right _ _)
     simp only [h, columnAddress, Sum.elim_inr, ite_eq_right right, Nat.add_sub_cancel_left,

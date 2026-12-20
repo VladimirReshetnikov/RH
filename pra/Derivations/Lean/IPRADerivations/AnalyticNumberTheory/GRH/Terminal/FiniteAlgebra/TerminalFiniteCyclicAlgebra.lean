@@ -1,4 +1,3 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.ComplexPhaseReading
 import IPRADerivations.Algebra.FiniteAlgebra.BasisEmbedding
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingCyclicValues
 
@@ -22,9 +21,8 @@ open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qone subst_qone
 open LeanProofs.IPRA.Analysis.RationalArithmetic (select subst_select select_zero select_one)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry sequence subst_sequence sequence_decode sequence_length)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length entry_congr)
-open ComplexPhaseReading (read_qone)
 open StandardArithmetic (eval_add eval_eq_single eval_rem eval_succ holds_lt)
-open StandardGaussian (readGaussian)
+open StandardGaussian (readGaussian read_qone)
 open StandardGaussianFiniteFolds (eval_numeral read_eq_of_value_eq read_qzero)
 open TerminalFillingCyclicValues (cyclicCoefficient subst_cyclicCoefficient read_filling_cyclic_unit_sample)
 open TerminalFillingCyclotomicReading (coefficientUnitSample)
@@ -90,12 +88,12 @@ private theorem read_cyclic_slot (H i j l : PTm k) (e : Fin k → ℕ) :
   split
   · have on : naturalTerms.Holds (bit ≐ one) e := by
       change termValue bit e = termValue one e
-      rw [bitValue, if_pos ‹_›]
+      rw [bitValue, ite_eq_left ‹_›]
       rfl
     exact (read_eq_of_value_eq e (eval_eq_single e on (select_one _ _ _ Prf.hyp0))).trans (read_qone e)
   · have off : naturalTerms.Holds (bit ≐ zero) e := by
       change termValue bit e = termValue zero e
-      rw [bitValue, if_neg ‹_›]
+      rw [bitValue, ite_eq_right ‹_›]
       rfl
     exact (read_eq_of_value_eq e (eval_eq_single e off (select_zero _ _ _ Prf.hyp0))).trans (read_qzero e)
 

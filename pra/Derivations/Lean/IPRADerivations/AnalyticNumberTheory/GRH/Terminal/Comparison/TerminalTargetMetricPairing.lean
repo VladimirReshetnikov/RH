@@ -1,4 +1,3 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.ComplexPhaseReading
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Comparison.TerminalTargetMetricAction
 import IPRADerivations.Algebra.FiniteAlgebra.RowAction
 import IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussianSignedTable
@@ -17,10 +16,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalTargetMetricPairing
 open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell)
-open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qone subst_qone)
+open LeanProofs.IPRA.Analysis.GaussianRationalSyntheticDivision (qone)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
-open ComplexPhaseReading (read_qone)
-open StandardGaussian (readGaussian)
+open StandardGaussian (readGaussian readGaussian_inst2 read_qone)
 open StandardGaussianFiniteFolds (eval_numeral)
 open TerminalFiniteAlgebraEmbedding (basisProductEntry readBasisVector)
 open TerminalFiniteAlgebraProducts (read_basis_vector_of_value_eq)
@@ -78,8 +76,7 @@ theorem read_target_metric_pairing (f : ℂ →+* K) (G : Matrix (Fin s) (Fin s)
       metricBlockPair T D W U V s p := by
     simpa only [blockBody, blockPairList, inst2, subst_entry, Syn.subst_var, Matrix.cons_val_one, Matrix.cons_val_zero] using
       vector_entry (fun q : Fin c => metricBlockPair T D W U V s q) p
-  rw [(by simp only [inst2, subst_qone, read_qone] : readGaussian (inst2 (qone : PTm 2) (num p.val) (blockPairList T D W U V c s)) e = 1),
-    map_one, _root_.one_mul]
+  rw [readGaussian_inst2 qone, read_qone, map_one, _root_.one_mul]
   have block := read_basis_vector_of_value_eq f D e basis (StandardArithmetic.eval_eq e code)
   change readBasisVector f (inst2 blockBody (num p.val) (blockPairList T D W U V c s)) D e basis = _ at block
   rw [block, metricBlockPair, basis_dot_reads_sum_mul f _ _ _ _ _ e basis h]

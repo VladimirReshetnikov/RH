@@ -1,4 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Bordering.TerminalBorderingReading
+import IPRADerivations.Foundations.StandardModel.FiniteRadix
+import IPRADerivations.Foundations.StandardModel.StandardSequence
 
 /-!
 # Every source exponent occurs in the literal word enumeration
@@ -15,7 +17,8 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (naturalTerms natu
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open StandardArithmetic (eval_succ eval_pw holds_lt)
 open LeanProofs.IPRA.Foundations.StandardNumeralEvaluation (eval_num)
-open RuntimeDeterminantPermutationReading (eval_entry digits_of_list)
+open LeanProofs.IPRA.Foundations.StandardSequence (eval_entry)
+open LeanProofs.IPRA.Foundations.RadixWords (ofFn_digits)
 open TerminalBorderingColumns (columnCount heightBound exponentRadix)
 open TerminalBorderingReading
   (heightValue exactHeightCount tallerCount weight_difference wordDigit digit_beyond_height read_source_interlacing)
@@ -45,24 +48,20 @@ theorem source_exponent_listed (p : PTm k) (e : Fin k → ℕ) (γ : ℕ → ℕ
       wordDigit p (entry (interlacingWords p) (num r.val)) e i = γ i := by
   let L := termValue (heightBound p) e
   let B := termValue (exponentRadix p) e
-  have radix : 1 < B := by simp [B, exponentRadix, eval_succ]
   have digit_lt (i : ℕ) : γ i < B := by
     have h := interlaces i
     rw [weight_difference] at h
     exact Nat.lt_of_le_of_lt (h.trans (height_count_le_count p e _ _)) (by simp [B, exponentRadix, eval_succ])
-  let xs := List.ofFn (fun i : Fin L => γ i.val)
-  let W : PTm k := num (Nat.ofDigits B xs)
-  have digits_bounded (x : ℕ) (hx : x ∈ xs) : x < B := by
-    obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hx
-    exact digit_lt i.val
+  let d (i : Fin L) := γ i.val
+  have digits := ofFn_digits (b := B) d (fun i => digit_lt i.val)
+  let W : PTm k := num (Nat.ofDigits B (List.ofFn d))
   have bound : termValue W e < termValue (wordBound p) e := by
-    dsimp only [W]
-    rw [eval_num, wordBound, eval_pw]
-    simpa only [xs, List.length_ofFn] using Nat.ofDigits_lt_base_pow_length radix digits_bounded
+    simp only [W, eval_num, wordBound, eval_pw]
+    exact digits.1
   have digit_matches (i : ℕ) : wordDigit p W e i = γ i := by
     by_cases hi : i < L
-    · have h := digits_of_list B radix xs i (by simpa only [xs, List.length_ofFn] using hi) digits_bounded
-      simpa only [wordDigit, W, B, xs, eval_num, List.getElem_ofFn] using h
+    · simp only [wordDigit, W, eval_num]
+      exact digits.2 ⟨i, hi⟩
     · have hterm : exactHeightCount p e (i + 1) (termValue (columnCount p) e) = 0 := by
         unfold exactHeightCount
         apply Finset.sum_eq_zero

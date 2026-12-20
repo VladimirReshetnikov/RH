@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.ComplexPhaseReading
+import IPRADerivations.Analysis.Exponential.StandardGaussianExponential
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingCoefficientReading
 import Mathlib.Algebra.Polynomial.BigOperators
 
@@ -16,10 +16,10 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms_sound)
 open StandardArithmetic (holds_lt)
-open StandardGaussian (readGaussian readGaussian_congr)
+open StandardGaussian (readGaussian readGaussian_congr read_qmul)
 open StandardGaussianFiniteFolds
   (eval_numeral read_eq_of_value_eq read_sum read_product bufferPolynomial read_evaluate naturalPoint read_naturalPoint)
-open ComplexPhaseReading (read_qmul read_power)
+open StandardGaussianExponential (read_power)
 open GaussianPolynomialDeterminant (wordCode)
 open GaussianPolynomialDeterminantTerms (cell signPoint)
 open GaussianScalarDeterminant

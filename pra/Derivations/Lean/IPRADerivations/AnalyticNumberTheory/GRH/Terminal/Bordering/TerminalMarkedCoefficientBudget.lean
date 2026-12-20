@@ -74,14 +74,13 @@ theorem common_horizon_covers (F B b d r s : PTm k) (e : Fin k → ℕ)
 selected column height sums. -/
 theorem common_table_rows_independent (F B b d r s : PTm k) (e : Fin k → ℕ) {N : ℕ}
     (labels : ∀ i : Fin (termValue s e), fillingLabelsIn (entry B (num i.val)) d e N)
-    (radix : 1 < termValue b e)
     (budget : ∀ i : Fin (termValue s e), markingDegreeBound (entry B (num i.val)) d e < termValue b e)
     (independent : LinearIndependent ℂ (fun (i : Fin (termValue s e)) =>
       markingPolynomial (entry B (num i.val)) d e (labels i))) :
     let H := commonHorizon F B b d r s
     LinearIndependent ℂ (fun (i : Fin (termValue s e)) (j : Fin (termValue H e + 1)) =>
       readGaussian (cell (coefficientTable B b d s H) (num i.val) (num j.val)) e) := by
-  exact actual_coefficient_rows_independent B b d s (commonHorizon F B b d r s) e labels radix
+  exact actual_coefficient_rows_independent B b d s (commonHorizon F B b d r s) e labels
     (fun i => marking_digitsBound (entry B (num i.val)) d e (labels i) (budget i))
     (common_horizon_covers F B b d r s e) independent
 

@@ -36,7 +36,6 @@ variable {k : ℕ}
 /-- The rank is computed on the actual shared coefficient table. -/
 theorem common_table_rank (F B b d r s : PTm k) (e : Fin k → ℕ) {L : ℕ}
     (labels : ∀ i : Fin (termValue s e), fillingLabelsIn (entry B (num i.val)) d e L)
-    (radix : 1 < termValue b e)
     (budget : ∀ i : Fin (termValue s e), markingDegreeBound (entry B (num i.val)) d e < termValue b e)
     (indep : LinearIndependent ℂ (fun i : Fin (termValue s e) =>
       markingPolynomial (entry B (num i.val)) d e (labels i))) :
@@ -45,7 +44,7 @@ theorem common_table_rank (F B b d r s : PTm k) (e : Fin k → ℕ) {L : ℕ}
       termValue s e := by
   let H := commonHorizon F B b d r s
   apply eval_transpose_rank_eq_of_independent
-  have source := common_table_rows_independent F B b d r s e labels radix budget indep
+  have source := common_table_rows_independent F B b d r s e labels budget indep
   have width : termValue H e + 1 = termValue (succ H) e := (eval_succ H e).symm
   rw [Fintype.linearIndependent_iffₛ] at source ⊢
   intro a c h i
@@ -58,13 +57,12 @@ budget, the original marked full-rank formula holds in the standard model. -/
 theorem marked_full_rank_holds (D P b d count : PTm k) (e : Fin k → ℕ) {L : ℕ}
     (labels : ∀ i : Fin (termValue count e),
       fillingLabelsIn (entry (diagramPolynomials D P d count) (num i.val)) d e L)
-    (radix : 1 < termValue b e)
     (budget : ∀ i : Fin (termValue count e),
       markingDegreeBound (entry (diagramPolynomials D P d count) (num i.val)) d e < termValue b e)
     (indep : LinearIndependent ℂ (fun i : Fin (termValue count e) =>
       markingPolynomial (entry (diagramPolynomials D P d count) (num i.val)) d e (labels i))) :
     naturalTerms.Holds (markedFullRank D P b d count) e :=
   common_table_rank (increasingPolynomials D d) (diagramPolynomials D P d count) b d
-    (retainedFillingCount D d) count e labels radix budget indep
+    (retainedFillingCount D d) count e labels budget indep
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalFillingRankReading

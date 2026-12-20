@@ -1,5 +1,7 @@
 import IPRADerivations.Algebra.FiniteAlgebra.Packed.QuotientWitness
 import IPRADerivations.Foundations.BoundedPairSearch
+import IPRADerivations.Foundations.StandardModel.FiniteRadix
+import IPRADerivations.Foundations.StandardModel.StandardNumeralEvaluation
 
 /-!
 # A bounded search for a selected minor quotient
@@ -17,8 +19,8 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA
 open LeanProofs.IPRA.Foundations.BoundedPairSearch
   (search subst_search limit subst_limit search_accepted search_of_witness)
 open StandardArithmetic (eval_add eval_pw holds_lt)
-open StandardGaussianFiniteFolds (eval_numeral)
-open RuntimeDeterminantPermutationReading (digits_of_list)
+open LeanProofs.IPRA.Foundations.StandardNumeralEvaluation (eval_num)
+open LeanProofs.IPRA.Foundations.RadixWords (ofFn_digits)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open HeckeColengthSelectedDeterminant (residueWordVector read_residue_word_vector_at)
 open HeckeColengthPackedMinor (modulus width order)
@@ -118,7 +120,7 @@ private theorem read_quotient_bit_num (P C v a W U : PTm k) (e : Fin k → ℕ) 
   rw [read, read]
   congr 1
   funext i
-  fin_cases i <;> simp [eval_numeral]
+  fin_cases i <;> simp
 
 /-- At every assignment the actual search succeeds exactly when two
 natural words pass at their explicit numeric bounds. -/
@@ -129,7 +131,7 @@ theorem read_selected_quotient_search (P C v a : PTm k) (e : Fin k → ℕ) :
           termValue (selectedQuotientBit P C v a (num W) (num U)) e = 1 := by
   let ret := selectedQuotientSearch P C v a
   let target := searchLimit P
-  have oneValue : termValue (one : PTm k) e = 1 := eval_numeral 1 e
+  have oneValue : termValue (one : PTm k) e = 1 := eval_num 1 e
   constructor
   · intro h
     have imp := (Prf.impI (selected_quotient_search_accepted (Γ := [lt ret target]) P C v a Prf.hyp0) :
@@ -151,9 +153,9 @@ theorem read_selected_quotient_search (P C v a : PTm k) (e : Fin k → ℕ) :
       .impI (.impI (.impI (selected_quotient_search_of_witness P C v a (num W) (num U)
         Prf.hyp0.wk.wk Prf.hyp0.wk Prf.hyp0)))
     have hLeft : naturalTerms.Holds L e :=
-      (holds_lt _ _ e).2 (by simpa only [eval_numeral, read_selector_bound] using hW)
+      (holds_lt _ _ e).2 (by simpa only [eval_num, read_selector_bound] using hW)
     have hRight : naturalTerms.Holds R e :=
-      (holds_lt _ _ e).2 (by simpa only [eval_numeral, read_quotient_bound] using hU)
+      (holds_lt _ _ e).2 (by simpa only [eval_num, read_quotient_bound] using hU)
     have hPass : naturalTerms.Holds Pass e := h.trans oneValue.symm
     exact (holds_lt ret target e).1 (naturalTerms_sound imp e (by simp) hLeft hRight hPass)
 
@@ -166,19 +168,14 @@ theorem exists_quotient_word (P : PTm k) (e : Fin k → ℕ)
       (termValue (entry (residueWordVector (modulus P) (width P) (num U)) (num l.val)) e :
         ZMod (termValue (modulus P) e)) = u l := by
   let q := termValue (modulus P) e
-  haveI : NeZero q := ⟨by omega⟩
-  let xs := List.ofFn (fun l => (u l).val)
-  have bounded : ∀ x ∈ xs, x < q := by
-    intro x hx
-    obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hx
-    exact ZMod.val_lt _
-  refine ⟨Nat.ofDigits q xs, ?_, ?_⟩
+  have : NeZero q := ⟨by omega⟩
+  let d (l : Fin (termValue (width P) e)) := (u l).val
+  obtain ⟨bound, digits⟩ := ofFn_digits (b := q) d (fun i => ZMod.val_lt (u i))
+  refine ⟨Nat.ofDigits q (List.ofFn d), ?_, ?_⟩
   · rw [read_quotient_bound]
-    simpa only [xs, List.length_ofFn] using Nat.ofDigits_lt_base_pow_length hq bounded
+    exact bound
   · intro l
-    rw [read_residue_word_vector_at _ _ _ e (by omega), eval_numeral]
-    have hd := digits_of_list q hq xs l.val (by simpa only [xs, List.length_ofFn] using l.isLt) bounded
-    rw [show (Nat.ofDigits q xs / q ^ l.val) % q = (u l).val from
-      hd.trans (List.getElem_ofFn ..), ZMod.natCast_zmod_val]
+    rw [read_residue_word_vector_at _ _ _ e (Nat.zero_lt_of_lt hq), eval_num, digits l]
+    exact ZMod.natCast_zmod_val (u l)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.HeckeColengthQuotientSearch

@@ -1,5 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Source.HeckeColengthAverageOrbitGeneratorReading
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Source.HeckeColengthAverageMonomialReading
+import IPRADerivations.Foundations.StandardModel.StandardNumeralEvaluation
+import IPRADerivations.Foundations.StandardModel.StandardSequence
 
 /-! The complete generated orbit table uses exactly the original tensor
 letters and original one-copy monomials as its ordinal labels. -/
@@ -14,11 +16,10 @@ open HeckeColengthAverageMomentWeight (momentProfile)
 open HeckeColengthAverageMonomialReading (MomentMonomials momentMonomialEquiv moment_monomial_equiv_reads)
 open HeckeColengthAverageOrbitGeneratorReading (average_orbit_generator_cell_reads)
 open HeckeColengthAverageOrbitGenerators (orbitGeneratorMatrix)
-open HeckeColengthExponentReading (word_eq_of_digits)
 open HeckeColengthExponentWords (exponentCount exponentWords)
-open RuntimeDeterminantPermutationReading (digits_of_list eval_entry)
+open LeanProofs.IPRA.Foundations.StandardSequence (eval_entry)
 open StandardArithmetic (eval_pw eval_mul eval_quo eval_rem)
-open StandardGaussianFiniteFolds (eval_numeral)
+open LeanProofs.IPRA.Foundations.StandardNumeralEvaluation (eval_num)
 open scoped BigOperators
 
 set_option autoImplicit false
@@ -27,21 +28,8 @@ set_option maxHeartbeats 640000
 variable {k : ℕ}
 
 /-- The radix ordinal lists every tensor word in the source tensor basis. -/
-noncomputable def tensorWordEquiv (K d : ℕ) (hK : 1 < K) : Fin (K^d) ≃ (Fin d → Fin K) := by
-  let decode (v : Fin (K^d)) (l : Fin d) : Fin K := ⟨(v.val / K^l.val) % K, Nat.mod_lt _ (by omega)⟩
-  refine Equiv.ofBijective decode ⟨?_, ?_⟩
-  · intro i j h
-    exact Fin.ext (word_eq_of_digits (by omega) i.isLt j.isLt fun l => congrArg Fin.val (congrFun h l))
-  · intro x
-    let L : List ℕ := List.ofFn fun l => (x l).val
-    have small (u : ℕ) (h : u ∈ L) : u < K := by
-      obtain ⟨l, rfl⟩ := List.mem_ofFn.mp h
-      exact (x l).isLt
-    let i : Fin (K^d) := ⟨Nat.ofDigits K L, by
-      simpa only [L, List.length_ofFn] using Nat.ofDigits_lt_base_pow_length hK small⟩
-    refine ⟨i, funext fun l => Fin.ext ?_⟩
-    have h := digits_of_list K hK L l.val (by simpa only [L, List.length_ofFn] using l.isLt) small
-    simpa only [L, List.getElem_ofFn, i, decode] using h
+def tensorWordEquiv (K d : ℕ) (_hK : 1 < K) : Fin (K^d) ≃ (Fin d → Fin K) :=
+  finFunctionFinEquiv.symm
 
 /-- The actual row label of a generated orbit table. -/
 noncomputable def orbitRowLabel (K d : PTm k) (e : Fin k → ℕ) (hK : 1 < termValue K e) :
@@ -101,7 +89,7 @@ theorem average_orbit_generator_matches_source (K d a r t I w : PTm k) (e : Fin 
   have hg (z : Fin K' × Fin K') :
       (termValue (entry (exponentWords P) (rem w n)) e / (d'+2)^(finProdFinEquiv z).val) % (d'+2) = γ z := by
     rw [γLabel, moment_monomial_equiv_reads]
-    simp only [P, d', eval_entry, eval_numeral, mp]
+    simp only [P, d', eval_entry, eval_num, mp]
   have direct := average_orbit_generator_cell_reads K d a r t I w e positive hI hw
   change termValue (cell (orbitGeneratorMatrix K d a r t) I w) e =
     if (termValue t e : ℤ) < ∑ l : Fin d', ρ (dec (quo w n) l) ∧

@@ -1,5 +1,7 @@
 import IPRADerivations.Algebra.FiniteAlgebra.SymmetricPower.SymmetricPowerCode
 import IPRADerivations.Algebra.SymmetricAssignment
+import IPRADerivations.Foundations.StandardModel.StandardNumeralEvaluation
+import IPRADerivations.Foundations.StandardModel.StandardSequence
 
 /-!
 # Read the computed symmetric-power cell as the source coefficient
@@ -24,8 +26,8 @@ open HeckeColengthResidueAlgebra (readResidueVector read_residue_vector_of_value
 open HeckeColengthAssignmentHistogram (assignmentCount eval_assignment_count)
 open HeckeColengthSymmetricAssignment (rowHistogram coefficient_eq_assignment_sum)
 open HeckeColengthSymmetricPowerCode (symmetricPowerCell symmetric_power_cell_reads_word_sum)
-open RuntimeDeterminantPermutationReading (digits_of_list eval_entry)
-open StandardGaussianFiniteFolds (eval_numeral)
+open LeanProofs.IPRA.Foundations.StandardSequence (eval_entry)
+open LeanProofs.IPRA.Foundations.StandardNumeralEvaluation (eval_num)
 
 open scoped BigOperators
 
@@ -38,28 +40,9 @@ variable {k : ℕ}
 def assignmentRows {d N : ℕ} (hd : 0 < d) (w : Fin (d^N)) (i : Fin N) : Fin d :=
   ⟨(w.val / d^i.val) % d, Nat.mod_lt _ hd⟩
 
-private theorem assignment_rows_surjective {d N : ℕ} (hd : 1 < d) :
-    Function.Surjective (assignmentRows (N := N) (Nat.zero_lt_of_lt hd)) := by
-  intro f
-  let xs := List.ofFn (fun i : Fin N => (f i).val)
-  have hf : ∀ a ∈ xs, a < d := by
-    intro a ha
-    obtain ⟨i, rfl⟩ := List.mem_ofFn.mp ha
-    exact (f i).isLt
-  let w : Fin (d^N) := ⟨Nat.ofDigits d xs,
-    by simpa only [xs, List.length_ofFn] using Nat.ofDigits_lt_base_pow_length hd hf⟩
-  refine ⟨w, ?_⟩
-  funext i
-  apply Fin.ext
-  change (Nat.ofDigits d xs / d^i.val) % d = (f i).val
-  have h := digits_of_list d hd xs i.val (by simpa only [xs, List.length_ofFn] using i.isLt) hf
-  simpa only [xs, List.getElem_ofFn] using h
-
-/-- The actual full assignment range is in bijection with the ordered
-choices of output rows. -/
-noncomputable def assignmentEquiv {d N : ℕ} (hd : 1 < d) : Fin (d^N) ≃ (Fin N → Fin d) :=
-  Equiv.ofBijective (assignmentRows (Nat.zero_lt_of_lt hd))
-    ((Fintype.bijective_iff_surjective_and_card _).2 ⟨assignment_rows_surjective hd, by simp⟩)
+/-- The full assignment range is in bijection with the ordered choices of output rows. -/
+def assignmentEquiv {d N : ℕ} (_hd : 1 < d) : Fin (d^N) ≃ (Fin N → Fin d) :=
+  finFunctionFinEquiv.symm
 
 /-- Given the exact raw letter entries and the input and output
 exponents, the computed cell reads the coefficient of the literal
@@ -85,7 +68,7 @@ theorem symmetric_power_cell_reads_coefficient {K : Type*} [CommRing K] {P : PTm
   refine (Finset.sum_congr rfl fun w _ => ?_).trans (enum.sum_comp _)
   have hCount (r : Fin (termValue d e)) :
       termValue (assignmentCount d N (num w.val) (num r.val)) e = rowHistogram (enum w) r := by
-    rw [eval_assignment_count _ _ _ _ e (Nat.zero_lt_of_lt hd), eval_numeral, eval_numeral]
+    rw [eval_assignment_count _ _ _ _ e (Nat.zero_lt_of_lt hd), eval_num, eval_num]
     unfold rowHistogram
     refine Finset.sum_congr rfl fun i _ => ?_
     change (if (enum w i).val = r.val then 1 else 0) = if enum w i = r then 1 else 0
@@ -95,11 +78,11 @@ theorem symmetric_power_cell_reads_coefficient {K : Type*} [CommRing K] {P : PTm
   · rw [← Fin.prod_univ_eq_prod_range]
     refine Finset.prod_congr rfl fun i _ => ?_
     have hRow : termValue (digit d (num w.val) (num i.val)) e = (enum w i).val := by
-      rw [read_digit _ _ _ e (Nat.zero_lt_of_lt hd), eval_numeral, eval_numeral]
+      rw [read_digit _ _ _ e (Nat.zero_lt_of_lt hd), eval_num, eval_num]
       rfl
     have hCell : termValue (cell M (digit d (num w.val) (num i.val)) (digit d J (num i.val))) e =
         termValue (cell M (num (enum w i).val) (num (columns i).val)) e := by
-      simp only [cell, eval_entry, eval_numeral, hRow, hColumns]
+      simp only [cell, eval_entry, eval_num, hRow, hColumns]
     rw [read_residue_vector_of_value_eq φ (width P) basis hCell, hMatrix]
   · rfl
 

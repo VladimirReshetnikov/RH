@@ -1,4 +1,6 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Source.Geometry.TerminalSourceDiagramComputedBasis
+import IPRADerivations.Foundations.StandardModel.RadixWords
+import IPRADerivations.Foundations.StandardModel.StandardNumeralEvaluation
 
 /-!
 # Construct the certified source profile from the finite diagram itself
@@ -15,7 +17,7 @@ open_ipra exports
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms_sound)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (data digit digitBody)
-open RuntimeDeterminantPermutationReading (digits_of_list)
+open LeanProofs.IPRA.Foundations.RadixWords (eval_digit ofFn_digits)
 open TerminalSourceDiagram (PrefixDiagram Assignment sourceDiagramCode)
 open TerminalSourceDiagramComputedRows (CertifiedProfile)
 open TerminalSourceDiagramComputedBasis (prove_computed_prefix_diagram_marking_search_at_numerals)
@@ -23,8 +25,8 @@ open TerminalFillingSourceMarkingSearch (diagramMarkingSearchResult)
 open TerminalSourceHeightWords (decodedHeights heightRadix decoded_heights_bounded decoded_height_at)
 open TerminalRecursiveSourceFamily (SourceShape assignment heightAtCode rowColour columnColour)
 open TerminalSignedTableReading (vectorCode vector_entry)
-open StandardArithmetic (eval_succ eval_pw eval_rem eval_quo holds_lt)
-open StandardGaussianFiniteFolds (eval_numeral)
+open StandardArithmetic (eval_succ holds_lt)
+open LeanProofs.IPRA.Foundations.StandardNumeralEvaluation (eval_num)
 
 open scoped Fm BigOperators
 
@@ -52,25 +54,11 @@ private theorem colour_test (A : PrefixDiagram Row Colour n m colour colourAt) (
 private def heightHorizon (A : PrefixDiagram Row Colour n m colour colourAt) : ℕ :=
   Finset.univ.sup A.heights + 1
 
-private def heightDigits (A : PrefixDiagram Row Colour n m colour colourAt) : List ℕ :=
-  List.ofFn A.heights
-
 private def heightNumber (A : PrefixDiagram Row Colour n m colour colourAt) : ℕ :=
-  Nat.ofDigits (heightHorizon A + 1) (heightDigits A)
+  Nat.ofDigits (heightHorizon A + 1) (List.ofFn A.heights)
 
 private def originalHeightCode (A : PrefixDiagram Row Colour n m colour colourAt) : PTm 0 :=
   decodedHeights (num (heightHorizon A)) (num m) (num (heightNumber A))
-
-private theorem horizon_pos (A : PrefixDiagram Row Colour n m colour colourAt) :
-    0 < heightHorizon A := by simp [heightHorizon]
-
-private theorem all_digits_bounded (A : PrefixDiagram Row Colour n m colour colourAt) :
-    ∀ x ∈ heightDigits A, x < heightHorizon A + 1 := by
-  intro x hx
-  obtain ⟨j, rfl⟩ := List.mem_ofFn.mp hx
-  have le : A.heights j ≤ Finset.univ.sup A.heights :=
-    Finset.le_sup (Finset.mem_univ j)
-  simpa only [heightHorizon] using (show A.heights j < Finset.univ.sup A.heights + 1 + 1 by omega)
 
 private theorem original_height_at (A : PrefixDiagram Row Colour n m colour colourAt) (j : Fin m) :
     heightAtCode (originalHeightCode A) j.val = A.heights j := by
@@ -85,18 +73,17 @@ private theorem original_height_at (A : PrefixDiagram Row Colour n m colour colo
   have read : termValue (entry (decodedHeights L N c) i) assignment =
       termValue (digit (heightRadix L) c i) assignment :=
     naturalTerms_sound proof assignment (by simp) ((holds_lt _ _ assignment).2
-      (by simpa only [i, N, eval_numeral] using j.isLt))
+      (by simpa only [i, N, eval_num] using j.isLt))
   have radix : termValue (heightRadix L) assignment = B := by
-    simp only [L, B, heightRadix, eval_succ, eval_numeral]
+    simp only [L, B, heightRadix, eval_succ, eval_num]
   have pos : 0 < termValue (heightRadix L) assignment := by rw [radix]; exact Nat.zero_lt_succ _
-  have power : 0 < termValue (pw (heightRadix L) i) assignment := by
-    rw [eval_pw]
-    exact Nat.pow_pos pos
   change termValue (entry (decodedHeights L N c) i) assignment = A.heights j
-  rw [read, digit, eval_rem _ _ _ pos, eval_quo _ _ _ power, eval_pw, radix]
-  have digits := digits_of_list B (Nat.succ_lt_succ (horizon_pos A)) (heightDigits A) j.val
-    (by simpa only [heightDigits, List.length_ofFn] using j.isLt) (all_digits_bounded A)
-  simpa only [c, i, eval_numeral, heightDigits, heightNumber, List.getElem_ofFn] using digits
+  rw [read, eval_digit _ _ _ assignment pos, radix]
+  simp only [c, i, eval_num]
+  refine (ofFn_digits (b := B) A.heights ?_).2 j
+  intro l
+  change A.heights l < Finset.univ.sup A.heights + 1 + 1
+  exact Nat.lt_succ_of_le (Nat.le_succ_of_le (Finset.le_sup (Finset.mem_univ l)))
 
 private def originalShape (A : PrefixDiagram Row Colour n m colour colourAt) : SourceShape where
   columns := m
@@ -106,11 +93,11 @@ private def originalShape (A : PrefixDiagram Row Colour n m colour colourAt) : S
 
 private theorem original_row_colour (A : PrefixDiagram Row Colour n m colour colourAt) (a : Fin n) :
     rowColour (originalShape A) a.val = colourTag A (colour (A.enumeration.symm a)) :=
-  (StandardArithmetic.eval_eq assignment (vector_entry _ a)).trans (eval_numeral _ _)
+  (StandardArithmetic.eval_eq assignment (vector_entry _ a)).trans (eval_num _ _)
 
 private theorem original_column_colour (A : PrefixDiagram Row Colour n m colour colourAt) (j : Fin m) :
     columnColour (originalShape A) j.val = colourTag A (colourAt j) :=
-  (StandardArithmetic.eval_eq assignment (vector_entry _ j)).trans (eval_numeral _ _)
+  (StandardArithmetic.eval_eq assignment (vector_entry _ j)).trans (eval_num _ _)
 
 /-- Compute and certify a bounded canonical height profile and matching
 finite colour tests directly from the original diagram. -/

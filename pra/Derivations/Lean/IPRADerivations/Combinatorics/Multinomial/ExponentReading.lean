@@ -3,7 +3,6 @@ import IPRADerivations.Combinatorics.Multinomial.ExponentWords
 import IPRADerivations.Foundations.StandardModel.StandardSequence
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Logic.Equiv.Fin.Basic
-import Mathlib.Data.List.OfFn
 
 /-!
 # The computed exponent order in the standard model
@@ -21,7 +20,7 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.Foundations
 open StandardArithmetic (eval_pw eval_mul eval_succ eval_eq_single holds_lt)
 open LeanProofs.IPRA.Foundations.StandardNumeralEvaluation (eval_num)
-open RadixWords (digits_of_list)
+open RadixWords (ofFn_digits)
 open StandardSequence (eval_entry)
 export RadixWords (word_eq_of_digits)
 open HeckeColengthExponentWords
@@ -76,15 +75,12 @@ noncomputable def retainedExponents (P : PTm k) (e : Fin k → ℕ)
     intro s
     simpa only [eval_block_degree, eval_num, wordAt] using h s
 
-private def exponentDigits {N K n : ℕ} (A : HomogeneousExponents N K n) : List ℕ :=
-  List.ofFn fun z : Fin (N*K) =>
-    let sb : Fin N × Fin K := finProdFinEquiv.symm z
-    A.val sb.1 sb.2
+private def exponentAt {N K n : ℕ} (A : HomogeneousExponents N K n) (z : Fin (N*K)) : ℕ :=
+  let sb : Fin N × Fin K := finProdFinEquiv.symm z
+  A.val sb.1 sb.2
 
-private theorem exponent_digits_lt {N K n : ℕ} (A : HomogeneousExponents N K n) :
-    ∀ x ∈ exponentDigits A, x < n+2 := by
-  intro x hx
-  obtain ⟨z,rfl⟩ := List.mem_ofFn.mp hx
+private theorem exponent_at_lt {N K n : ℕ} (A : HomogeneousExponents N K n) (z : Fin (N*K)) :
+    exponentAt A z < n+2 := by
   let sb : Fin N × Fin K := finProdFinEquiv.symm z
   have bound : A.val sb.1 sb.2 ≤ ∑ b : Fin K, A.val sb.1 b :=
     Finset.single_le_sum (fun b _ => Nat.zero_le (A.val sb.1 b)) (Finset.mem_univ sb.2)
@@ -93,24 +89,19 @@ private theorem exponent_digits_lt {N K n : ℕ} (A : HomogeneousExponents N K n
 
 /-- Pack the actual exponent array in the native letter-major radix. -/
 def packedExponentWord {N K n : ℕ} (A : HomogeneousExponents N K n) : ℕ :=
-  Nat.ofDigits (n+2) (exponentDigits A)
+  Nat.ofDigits (n+2) (List.ofFn (exponentAt A))
 
 theorem packed_exponent_word_lt {N K n : ℕ} (A : HomogeneousExponents N K n) :
-    packedExponentWord A < (n+2)^(N*K) := by
-  simpa only [packedExponentWord, exponentDigits, List.length_ofFn] using
-    Nat.ofDigits_lt_base_pow_length (by omega : 1 < n+2) (exponent_digits_lt A)
+    packedExponentWord A < (n+2)^(N*K) :=
+  (ofFn_digits (exponentAt A) (exponent_at_lt A)).1
 
 theorem packed_exponent_word_digit {N K n : ℕ} (A : HomogeneousExponents N K n)
     (s : Fin N) (b : Fin K) :
     (packedExponentWord A / (n+2)^(b.val+K*s.val)) % (n+2) = A.val s b := by
   let z : Fin (N*K) := finProdFinEquiv (s,b)
-  have h := digits_of_list (n+2) (by omega) (exponentDigits A) z.val
-    (by simpa only [exponentDigits, List.length_ofFn] using z.isLt) (exponent_digits_lt A)
-  change (Nat.ofDigits (n+2) (exponentDigits A) / (n+2)^z.val) % (n+2) = _
-  rw [h]
-  simp only [exponentDigits, List.getElem_ofFn]
-  rw [show (⟨z.val,z.isLt⟩ : Fin (N*K)) = z from Fin.ext rfl]
-  simp only [z, Equiv.symm_apply_apply]
+  have read : (packedExponentWord A / (n+2)^z.val) % (n+2) = exponentAt A z :=
+    (ofFn_digits (exponentAt A) (exponent_at_lt A)).2 z
+  exact read.trans (by simp only [exponentAt, z, Equiv.symm_apply_apply])
 
 /-- The generated exponent buffer reads exactly the original packed
 homogeneous exponent array. -/

@@ -1,4 +1,3 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Characters.Phases.ComplexPhaseReading
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.FiniteAlgebra.TerminalIntegralCoefficientCertificate
 import IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussianSignedTable
 import IPRADerivations.Analysis.RationalArithmetic.StandardModel.StandardGaussianValueEquality
@@ -23,10 +22,9 @@ open LeanProofs.IPRA.Analysis.GaussianRationalRightMapRank (rightMap right_map_c
 open LeanProofs.IPRA.Analysis.GaussianTranslatedNonconstant (recode recode_eq subst_recode)
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue term_subst naturalTerms naturalTerms_sound)
 open StandardArithmetic (holds_lt eval_shift eval_var)
-open StandardGaussian (readGaussian readGaussian_congr)
+open StandardGaussian (readGaussian readGaussian_congr read_qmul read_qone)
 open StandardGaussianFiniteFolds (eval_numeral read_eq_of_value_eq read_qzero read_sum)
 open StandardGaussianValueEquality (read_eq_iff_recode)
-open ComplexPhaseReading (read_qmul read_qone)
 open TerminalIntegralCoefficientCertificate (certificateBit certificate_reflect integerTable)
 open TerminalSignedTableReading (signedTable read_signed_table)
 open TerminalWeylCoefficientSplit (coefficientAgreement equalRow)
@@ -85,12 +83,12 @@ private theorem read_delta_numerals (i j : ℕ) (e : Fin k → ℕ) :
     readGaussian (delta (num i) (num j)) e = if i = j then 1 else 0 := by
   by_cases h : i = j
   · subst j
-    rw [if_pos rfl,readGaussian_congr e (delta_equal _ _ (.eqRefl _)),read_qone]
+    rw [ite_eq_left rfl,readGaussian_congr e (delta_equal _ _ (.eqRefl _)),read_qone]
   · have hn : naturalTerms.Holds (neg ((num i : PTm k) ≐ num j)) e := by
       change (termValue (num i) e = termValue (num j) e → False)
       simpa only [eval_numeral] using h
     have v := StandardArithmetic.eval_eq_single e hn (delta_unequal (num i) (num j) Prf.hyp0)
-    rw [if_neg h,read_eq_of_value_eq e v,read_qzero]
+    rw [ite_eq_right h,read_eq_of_value_eq e v,read_qzero]
 
 private theorem holds_bounded_cells (F : Fm PTm (k + 2)) (R L : PTm k) (e : Fin k → ℕ)
     (h : ∀ i < termValue R e, ∀ j < termValue L e, naturalTerms.Holds F (Fin.cases j (Fin.cases i e))) :

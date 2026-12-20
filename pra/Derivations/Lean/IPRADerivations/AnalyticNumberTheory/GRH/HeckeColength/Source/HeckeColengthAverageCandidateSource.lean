@@ -1,6 +1,8 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Source.HeckeColengthAverageDualReading
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Source.HeckeColengthAverageCandidateReading
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.Source.HeckeColengthAverageOrbitLabelReading
+import IPRADerivations.Foundations.StandardModel.StandardNumeralEvaluation
+import IPRADerivations.Foundations.StandardModel.StandardSequence
 
 /-! The literal tested residue vanishes exactly when the corresponding
 padded source integer minor is divisible at the actual precision. -/
@@ -37,9 +39,9 @@ open HeckeColengthResidueSums (scalarVector scalar_vector_at)
 open LeanProofs.IPRA.Foundations.SequenceComposition (entry_congr)
 open HeckeColengthResidueDeterminant (residueDeterminant residue_determinant_coordinate_reduced)
 open HeckeColengthSelectedDeterminant (read_residue_word_vector_at)
-open RuntimeDeterminantPermutationReading (digits_of_list eval_entry)
+open LeanProofs.IPRA.Foundations.StandardSequence (eval_entry)
 open StandardArithmetic (eval_pw eval_mul eval_quo eval_rem holds_le holds_lt eval_eq_single)
-open StandardGaussianFiniteFolds (eval_numeral)
+open LeanProofs.IPRA.Foundations.StandardNumeralEvaluation (eval_num)
 open scoped BigOperators
 
 set_option autoImplicit false
@@ -127,12 +129,12 @@ private theorem candidate_residue_lt (p K d a r t c n w : PTm k) (e : Fin k → 
   let X := entry (residueDeterminant q (productTable R one) D (unitVector R) A n) zero
   have hq : 1 < termValue q e := scalar_modulus_gt_one p K d c e hp
   have hD : termValue D e = 1 :=
-    (StandardArithmetic.eval_eq e (orbit_trace_scalar_packet_fields (Γ := []) p K d c).andE₂.andE₁).trans (eval_numeral 1 e)
+    (StandardArithmetic.eval_eq e (orbit_trace_scalar_packet_fields (Γ := []) p K d c).andE₂.andE₁).trans (eval_num 1 e)
   have formal : ([] : List (Fm PTm k)) ⊢[PRAAx] le one q ⟶ lt zero D ⟶ rem X q ≐ X :=
     .impI (.impI (residue_determinant_coordinate_reduced q (productTable R one) D (unitVector R) A n zero Prf.hyp1 Prf.hyp0))
   have equality : termValue (rem X q) e = termValue X e :=
     naturalTerms_sound formal e (by simp)
-      ((holds_le one q e).2 (by rw [show termValue (one : PTm k) e = 1 from eval_numeral 1 e]; omega))
+      ((holds_le one q e).2 (by rw [show termValue (one : PTm k) e = 1 from eval_num 1 e]; omega))
       ((holds_lt zero D e).2 (by rw [show termValue (zero : PTm k) e = 0 from rfl, hD]; decide))
   have positive : 0 < termValue q e := by omega
   rw [eval_rem _ _ e positive] at equality
@@ -191,25 +193,6 @@ theorem average_orbit_candidate_zero_iff_padded (p K d a r t c n w : PTm k) (e :
   have model := congrArg ZMod.val h
   simpa only [ZMod.val_cast_of_lt bound, ZMod.val_zero] using model
 
-private def radixWord {b N : ℕ} (f : Fin N → Fin b) : ℕ :=
-  if 1 < b then Nat.ofDigits b (List.ofFn fun i => (f i).val) else 0
-
-private theorem radix_word_reads {b N : ℕ} (hb : 0 < b) (f : Fin N → Fin b) :
-    radixWord f < b^N ∧ ∀ l : Fin N, ((radixWord f / b^l.val) % b) = (f l).val := by
-  by_cases large : 1 < b
-  · let L := List.ofFn fun l => (f l).val
-    have small (x : ℕ) (hx : x ∈ L) : x < b := by
-      obtain ⟨l, rfl⟩ := List.mem_ofFn.mp hx
-      exact (f l).isLt
-    have bw : Nat.ofDigits b L < b^N := by
-      simpa only [L, List.length_ofFn] using Nat.ofDigits_lt_base_pow_length large small
-    refine ⟨by simpa only [radixWord, if_pos large, L] using bw, fun l => ?_⟩
-    have same := digits_of_list b large L l.val (by simpa only [L, List.length_ofFn] using l.isLt) small
-    simpa only [radixWord, if_pos large, L, List.getElem_ofFn] using same
-  · have b1 : b = 1 := by omega
-    subst b
-    exact ⟨by simp [radixWord], fun _ => by simp [radixWord]⟩
-
 /-- Every selection of genuine source labels can be represented by an
 actual candidate strictly within the compiled search horizon. -/
 theorem exists_encoded_orbit_minor (K d a r t n : PTm k) (e : Fin k → ℕ) (hK : 1 < termValue K e)
@@ -224,37 +207,37 @@ theorem exists_encoded_orbit_minor (K d a r t n : PTm k) (e : Fin k → ℕ) (hK
   let L := (termValue s e)^N
   let f (i : Fin N) := (orbitRowLabel K d e hK).symm (rows i)
   let g (j : Fin N) := (orbitColumnLabel K d e hK).symm (cols j)
-  let W := radixWord f
-  let V := radixWord g
+  let W := (finFunctionFinEquiv f).val
+  let V := (finFunctionFinEquiv g).val
   let w := W+L*V
-  have hr := radix_word_reads (rowCount_pos K d e hK) f
-  have hc := radix_word_reads (columnCount_pos K d e hK) g
+  have hr : W < L := (finFunctionFinEquiv f).isLt
+  have hc : V < (termValue u e)^N := (finFunctionFinEquiv g).isLt
   have Lpos : 0 < L := Nat.pow_pos (rowCount_pos K d e hK)
   have live : w < L*(termValue u e)^N := calc
-    _ < L+L*V := Nat.add_lt_add_right hr.1 _
+    _ < L+L*V := Nat.add_lt_add_right hr _
     _ = L*(V+1) := by ring
-    _ ≤ L*(termValue u e)^N := Nat.mul_le_mul_left L (Nat.succ_le_of_lt hc.1)
+    _ ≤ L*(termValue u e)^N := Nat.mul_le_mul_left L (Nat.succ_le_of_lt hc)
   have Lread : termValue (pw s n) e = L := eval_pw s n e
   have pos : 0 < termValue (pw s n) e := Lread.symm ▸ Lpos
   have rowWord : termValue (rem (num w) (pw s n)) e = W := by
-    rw [eval_rem _ _ e pos, eval_numeral, Lread, show w = W+L*V from rfl,
-      Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hr.1]
+    rw [eval_rem _ _ e pos, eval_num, Lread, show w = W+L*V from rfl,
+      Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hr]
   have colWord : termValue (quo (num w) (pw s n)) e = V := by
-    rw [eval_quo _ _ e pos, eval_numeral, Lread, show w = W+L*V from rfl,
-      Nat.add_mul_div_left _ _ Lpos, Nat.div_eq_of_lt hr.1, Nat.zero_add]
+    rw [eval_quo _ _ e pos, eval_num, Lread, show w = W+L*V from rfl,
+      Nat.add_mul_div_left _ _ Lpos, Nat.div_eq_of_lt hr, Nat.zero_add]
   refine ⟨w, by simpa only [orbitMinorSearchBound, s, u, N, L, eval_mul, eval_pw] using live, ?_⟩
   have rowOrd (i : Fin N) : rowRead K d n (num w) e hK i = f i := by
     apply Fin.ext
     have read := read_residue_word_vector_at s n (rem (num w) (pw s n)) e (rowCount_pos K d e hK) i
     change (rowRead K d n (num w) e hK i).val = _ at read
     rw [read, rowWord]
-    exact hr.2 i
+    exact congrArg Fin.val (congrFun (finFunctionFinEquiv.symm_apply_apply f) i)
   have colOrd (j : Fin N) : columnRead K d n (num w) e hK j = g j := by
     apply Fin.ext
     have read := read_residue_word_vector_at u n (quo (num w) (pw s n)) e (columnCount_pos K d e hK) j
     change (columnRead K d n (num w) e hK j).val = _ at read
     rw [read, colWord]
-    exact hc.2 j
+    exact congrArg Fin.val (congrFun (finFunctionFinEquiv.symm_apply_apply g) j)
   have sameRows : (fun i => orbitRowLabel K d e hK (rowRead K d n (num w) e hK i)) = rows := by
     funext i
     rw [rowOrd]
@@ -301,7 +284,7 @@ theorem average_orbit_rank_matches_source (p K d a r t c n : PTm k) (e : Fin k �
   obtain ⟨w, live, labelReads⟩ := exists_encoded_orbit_minor K d a r t n e hK rows cols
   let W : PTm k := num w
   have liveW : termValue W e < termValue (orbitMinorSearchBound K d n) e := by
-    simpa only [W, eval_numeral] using live
+    simpa only [W, eval_num] using live
   have nonzeroW : termValue (orbitMinorCandidateDet R one K d a r t n W) e ≠ 0 := by
     intro hz
     apply nonzero
@@ -341,10 +324,10 @@ private theorem scalar_orbit_generator_reads (p K d a r t c : PTm k) (e : Fin k 
   let X := cell G I J
   let D := width R
   let U := unitVector R
-  have hi := (holds_lt I s e).2 (by simpa only [I, eval_numeral] using i.isLt)
-  have hj := (holds_lt J u e).2 (by simpa only [J, eval_numeral] using j.isLt)
+  have hi := (holds_lt I s e).2 (by simpa only [I, eval_num] using i.isLt)
+  have hj := (holds_lt J u e).2 (by simpa only [J, eval_num] using j.isLt)
   have hD : termValue D e = 1 := by
-    exact (StandardArithmetic.eval_eq e (orbit_trace_scalar_packet_fields (Γ := []) p K d c).andE₂.andE₁).trans (eval_numeral 1 e)
+    exact (StandardArithmetic.eval_eq e (orbit_trace_scalar_packet_fields (Γ := []) p K d c).andE₂.andE₁).trans (eval_num 1 e)
   have hz := (holds_lt zero D e).2 (by rw [show termValue (zero : PTm k) e = 0 from rfl, hD]; decide)
   let Δ := [lt J u, lt I s]
   have pf := entry_congr (pack_orbit_generators_at (Γ := Δ) R G s u I J Prf.hyp1 Prf.hyp0) (.eqRefl zero)
@@ -368,14 +351,14 @@ private theorem scalar_selected_orbit_reads (q K d n w X : PTm k) (e : Fin k →
   let J : PTm k := num j.val
   let I' := entry rows I
   let J' := entry cols J
-  have hi := (holds_lt I n e).2 (by simpa only [I, eval_numeral] using i.isLt)
-  have hj := (holds_lt J n e).2 (by simpa only [J, eval_numeral] using j.isLt)
+  have hi := (holds_lt I n e).2 (by simpa only [I, eval_num] using i.isLt)
+  have hj := (holds_lt J n e).2 (by simpa only [J, eval_num] using j.isLt)
   let Δ := [lt J n, lt I n]
   have pf := entry_congr (select_orbit_minor_at (Γ := Δ) X rows cols n I J Prf.hyp1 Prf.hyp0) (.eqRefl zero)
   have read : termValue (entry (cell (selectOrbitMinor X rows cols n) I J) zero) e =
       termValue (entry (cell X I' J') zero) e := naturalTerms_sound pf e (by simp [Δ, hi, hj])
-  have ri : termValue I' e = termValue (num (rowRead K d n w e hK i).val) e := (eval_numeral _ e).symm
-  have cj : termValue J' e = termValue (num (columnRead K d n w e hK j).val) e := (eval_numeral _ e).symm
+  have ri : termValue I' e = termValue (num (rowRead K d n w e hK i).val) e := (eval_num _ e).symm
+  have cj : termValue J' e = termValue (num (columnRead K d n w e hK j).val) e := (eval_num _ e).symm
   change (termValue (entry (cell (selectOrbitMinor X rows cols n) I J) zero) e : ZMod (termValue q e)) =
     (termValue (entry (cell X (num (rowRead K d n w e hK i).val) (num (columnRead K d n w e hK j).val)) zero) e : ZMod (termValue q e))
   rw [read]
@@ -427,14 +410,14 @@ theorem selected_average_trace_cramer_matches_source (p K d a r t f c n w m : PT
     ext i j
     let i' := rowRead K d n w e hK i
     let j' := columnRead K d n w e hK j
-    have hi : termValue (num i'.val : PTm k) e < termValue (pw K d) e := (eval_numeral _ e).symm ▸ i'.isLt
+    have hi : termValue (num i'.val : PTm k) e < termValue (pw K d) e := (eval_num _ e).symm ▸ i'.isLt
     have hj : termValue (num j'.val : PTm k) e < termValue (pw K d * exponentCount (momentProfile K d)) e :=
-      (eval_numeral _ e).symm ▸ j'.isLt
+      (eval_num _ e).symm ▸ j'.isLt
     have value := average_orbit_generator_matches_source K d a r t (num i'.val) (num j'.val) e hK hi hj
     change (termValue (cell (orbitGeneratorMatrix K d a r t) (num i'.val) (num j'.val)) e : F) = _
     rw [value]
     simp only [A, decodedPaddedOrbitMinor, paddedOrbitMinorFromLabels, paddedOrbitCell, RingHom.mapMatrix_apply, Matrix.map_apply,
-      Nat.cast_ite, Nat.cast_zero, Nat.cast_one, apply_ite (Int.castRingHom F), map_zero, map_one, eval_numeral,
+      Nat.cast_ite, Nat.cast_zero, Nat.cast_one, apply_ite (Int.castRingHom F), map_zero, map_one, eval_num,
       i', j', Fin.eta]
   have cramer := average_scalar_cramer_reads p K d c A' C' n e hq
   change (termValue (selectedAverageTraceNumerator R one K d a r t p h f m rows cols n zero) e : F) =
@@ -491,14 +474,14 @@ theorem selected_average_trace_reads_integral_numerator (p K d a r t f c n w : P
   have hq := scalar_modulus_gt_one p K d c e hp
   have Gread (i : Fin (termValue s e)) (j : Fin (termValue u e)) :
       G i j = φ (paddedOrbitCell K d a r t e (label i) (orbitColumnLabel K d e hK j)) := by
-    have hi : termValue (num i.val : PTm k) e < termValue (pw K d) e := (eval_numeral _ e).symm ▸ i.isLt
+    have hi : termValue (num i.val : PTm k) e < termValue (pw K d) e := (eval_num _ e).symm ▸ i.isLt
     have hj : termValue (num j.val : PTm k) e < termValue (pw K d * exponentCount (momentProfile K d)) e :=
-      (eval_numeral _ e).symm ▸ j.isLt
+      (eval_num _ e).symm ▸ j.isLt
     have g := average_orbit_generator_matches_source K d a r t (num i.val) (num j.val) e hK hi hj
     change (termValue (cell (orbitGeneratorMatrix K d a r t) (num i.val) (num j.val)) e : F) = _
     rw [g]
     simp only [paddedOrbitCell, Nat.cast_ite, Nat.cast_zero, Nat.cast_one, apply_ite φ, map_zero, map_one,
-      eval_numeral, label, Fin.eta]
+      eval_num, label, Fin.eta]
   have hC (i j : Fin (termValue n e)) : C i j = (η : F) * φ (CI i j) := by
     let i' := rowRead K d n w e hK i
     let j' := columnRead K d n w e hK j

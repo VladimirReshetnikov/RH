@@ -1,6 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.HeckeColength.LocalArithmetic.HeckeColengthIrreducibleTestReading
 import IPRADerivations.Algebra.PolynomialWords.MonicDivisibilityReading
-import IPRADerivations.Analysis.LinearAlgebra.StandardModel.RuntimeDeterminantPermutationReading
+import IPRADerivations.Foundations.StandardModel.FiniteRadix
+import IPRADerivations.Foundations.StandardModel.StandardNumeralEvaluation
 import Mathlib.FieldTheory.Finite.GaloisField
 import Mathlib.FieldTheory.PrimitiveElement
 
@@ -20,7 +21,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue natural
 open PacketLanguage
 open StandardArithmetic (eval_pw holds_le holds_lt)
 open LeanProofs.IPRA.Foundations.StandardNumeralEvaluation (eval_num)
-open RuntimeDeterminantPermutationReading (digits_of_list)
+open LeanProofs.IPRA.Foundations.RadixWords (ofFn_digits)
 open HeckeColengthMonicArithmeticReading (residue_word_polynomial_coeff)
 open HeckeColengthMonicTensorReading (residueMonicPolynomial)
 open HeckeColengthMonicDivisibilityReading
@@ -38,24 +39,17 @@ variable {k : ℕ}
 one bounded lower coefficient word. -/
 theorem exists_monic_residue_word {p : ℕ} [Fact p.Prime] {F : (ZMod p)[X]} (hF : F.Monic) :
     ∃ W < p^F.natDegree, residueMonicPolynomial p F.natDegree W = F := by
-  have prime : p.Prime := Fact.out
-  let xs := List.ofFn (fun i : Fin F.natDegree ↦ (F.coeff i.val).val)
-  have bounded : ∀ x ∈ xs, x < p := by
-    intro x hx
-    obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hx
-    exact ZMod.val_lt _
-  let W := Nat.ofDigits p xs
-  refine ⟨W, ?_, ?_⟩
-  · simpa only [W, xs, List.length_ofFn] using Nat.ofDigits_lt_base_pow_length prime.one_lt bounded
-  · ext i
-    rw [residueMonicPolynomial, coeff_add, coeff_X_pow, residue_word_polynomial_coeff]
-    rcases lt_trichotomy i F.natDegree with hi | rfl | hi
-    · have h := digits_of_list p prime.one_lt xs i (by simpa only [xs, List.length_ofFn] using hi) bounded
-      have read : (W / p^i) % p = (F.coeff i).val := h.trans (List.getElem_ofFn ..)
-      rw [ite_eq_right (ne_of_lt hi), ite_eq_left hi, _root_.zero_add, read, ZMod.natCast_zmod_val]
-    · rw [ite_eq_left rfl, ite_eq_right (Nat.lt_irrefl _), Nat.cast_zero, _root_.add_zero, hF.coeff_natDegree]
-    · rw [ite_eq_right (ne_of_gt hi), ite_eq_right (not_lt_of_gt hi), Nat.cast_zero, _root_.zero_add,
-        coeff_eq_zero_of_natDegree_lt hi]
+  let d (i : Fin F.natDegree) := (F.coeff i.val).val
+  obtain ⟨bound, digits⟩ := ofFn_digits (b := p) d (fun i => ZMod.val_lt (F.coeff i.val))
+  refine ⟨_, bound, ?_⟩
+  ext i
+  rw [residueMonicPolynomial, coeff_add, coeff_X_pow, residue_word_polynomial_coeff]
+  rcases lt_trichotomy i F.natDegree with hi | rfl | hi
+  · have read : Nat.ofDigits p (List.ofFn d) / p^i % p = (F.coeff i).val := digits ⟨i, hi⟩
+    rw [ite_eq_right (ne_of_lt hi), ite_eq_left hi, _root_.zero_add, read, ZMod.natCast_zmod_val]
+  · rw [ite_eq_left rfl, ite_eq_right (Nat.lt_irrefl _), Nat.cast_zero, _root_.add_zero, hF.coeff_natDegree]
+  · rw [ite_eq_right (ne_of_gt hi), ite_eq_right (not_lt_of_gt hi), Nat.cast_zero, _root_.zero_add,
+      coeff_eq_zero_of_natDegree_lt hi]
 
 /-- The packet recognizes exactly the irreducible monic polynomials
 of positive degree over the actual prime residue field. -/

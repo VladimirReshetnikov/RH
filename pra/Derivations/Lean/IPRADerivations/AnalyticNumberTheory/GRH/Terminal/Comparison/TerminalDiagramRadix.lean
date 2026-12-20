@@ -204,7 +204,7 @@ theorem diagram_rank_holds (D P d count : PTm k) (e : Fin k → ℕ)
     (hi : originalMarkingIndependent D P d count e) :
     naturalTerms.Holds (markedFullRank D P (diagramRadix D d) d count) e :=
   marked_full_rank_holds D P (diagramRadix D d) d count e (diagram_labels_in D P d count e)
-    (diagram_radix_gt_one D d e) (marked_degree_budget D P d count e) hi
+    (marked_degree_budget D P d count e) hi
 
 /-- At a fixed valuation, construct the object proof of this marked rank at the substituted numerals. -/
 theorem prove_diagram_rank_at_numerals (D P d count : PTm k) (e : Fin k → ℕ)

@@ -2,6 +2,7 @@ import IPRADerivations.Analysis.LinearAlgebra.StandardModel.RuntimeDeterminantPe
 import IPRADerivations.Analysis.LinearAlgebra.StandardModel.RuntimeDeterminantSignReading
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingLeibnizReading
 import IPRADerivations.Algebra.MarkedKronecker
+import IPRADerivations.Foundations.StandardModel.StandardNumeralEvaluation
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 /-!
@@ -20,7 +21,8 @@ open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue)
 open LeanProofs.IPRA.Foundations.RuntimePermutationWords (count digit)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open StandardArithmetic (eval_pw)
-open StandardGaussianFiniteFolds (eval_numeral bufferPolynomial prefix_coefficient_outside)
+open StandardGaussianFiniteFolds (prefix_coefficient_outside)
+open LeanProofs.IPRA.Foundations.StandardNumeralEvaluation (eval_num)
 open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open StandardGaussian (readGaussian)
 open GaussianPolynomialDeterminant (wordCode)
@@ -31,7 +33,8 @@ open TerminalFillingLeibnizReading (minorPolynomial fillingReference read_fillin
 open TerminalFillingPolynomialMinor (exponentAt)
 open TerminalFillingPolynomialProduct (fillingPolynomial)
 open TerminalFillingPolynomialRows (coefficientTable)
-open TerminalMarkedKronecker (specialize digitsBound linearIndependent_specialize)
+open TerminalMarkedKronecker
+  (specialize digitsBound linearIndependent_specialize linearIndependent_coefficient_rows)
 
 open scoped Fm BigOperators
 
@@ -73,7 +76,7 @@ theorem minorPolynomial_det (E b m : PTm k) (e : Fin k → ℕ) :
     rw [← Fin.prod_univ_eq_prod_range]
     refine Finset.prod_congr rfl fun i _ => ?_
     exact congrArg (fun j : ℕ => (Polynomial.X : Polynomial ℂ) ^ j)
-      (exponent_congr_model E b _ (num (σ i).val) _ e ((rd i).trans (eval_numeral _ e).symm))
+      (exponent_congr_model E b _ (num (σ i).val) _ e ((rd i).trans (eval_num _ e).symm))
   exact congrArg₂ (· * ·) signEq termsEq
 
 /-- E's original labels lie among the chosen variables. -/
@@ -119,44 +122,38 @@ theorem read_marked_coefficient (F b d count H i j : PTm k) (e : Fin k → ℕ) 
       (specialize (termValue b e) (markingPolynomial (entry F i) d e labels)).coeff (termValue j e) := by
   rw [read_filling_table F b d count H i j e hi hj, fillingReference_specialize (entry F i) b d e labels]
 
-set_option maxHeartbeats 300000 in
+/-- Read an entry using its finite row and column indices. -/
+theorem read_marked_coefficient_fin (F b d count H : PTm k) (e : Fin k → ℕ) {N : ℕ}
+    (i : Fin (termValue count e)) (j : Fin (termValue H e + 1))
+    (labels : fillingLabelsIn (entry F (num i.val)) d e N) :
+    readGaussian (cell (coefficientTable F b d count H) (num i.val) (num j.val)) e =
+      (specialize (termValue b e) (markingPolynomial (entry F (num i.val)) d e labels)).coeff j.val := by
+  simpa only [eval_num] using
+    read_marked_coefficient F b d count H (num i.val) (num j.val) e labels
+      (by simpa only [eval_num] using i.isLt)
+      (by simpa only [eval_num] using Nat.le_of_lt_succ j.isLt)
+
+/-- A specialized marking has zero coefficients beyond the computed polynomial buffer. -/
+theorem marking_coefficient_outside (F b d : PTm k) (e : Fin k → ℕ) {N : ℕ}
+    (labels : fillingLabelsIn F d e N) (j : ℕ)
+    (hj : termValue (length (fillingPolynomial F b d)) e ≤ j) :
+    (specialize (termValue b e) (markingPolynomial F d e labels)).coeff j = 0 := by
+  rw [← fillingReference_specialize F b d e labels, ← read_filling_polynomial]
+  exact prefix_coefficient_outside _ e _ j hj
+
 /-- If the original multivariate marking is independent, so are the rows of the actual coded
 coefficient table covering its whole stored horizon. -/
 theorem actual_coefficient_rows_independent (F b d count H : PTm k) (e : Fin k → ℕ) {N : ℕ}
     (labels : ∀ i : Fin (termValue count e), fillingLabelsIn (selected F i.val) d e N)
-    (radix : 1 < termValue b e)
     (digits : ∀ i : Fin (termValue count e), digitsBound (termValue b e) (markingPolynomial (selected F i.val) d e (labels i)))
     (cover : ∀ i : Fin (termValue count e),
       termValue (length (fillingPolynomial (selected F i.val) b d)) e ≤ termValue H e + 1)
     (independent : LinearIndependent ℂ (fun (i : Fin (termValue count e)) => markingPolynomial (selected F i.val) d e (labels i))) :
     LinearIndependent ℂ (fun (i : Fin (termValue count e)) (j : Fin (termValue H e + 1)) =>
       readGaussian (cell (coefficientTable F b d count H) (num i.val) (num j.val)) e) := by
-  classical
-  let M := coefficientTable F b d count H
-  let Q := fun i : Fin (termValue count e) =>
-    specialize (termValue b e) (markingPolynomial (selected F i.val) d e (labels i))
-  have full : LinearIndependent ℂ Q := linearIndependent_specialize radix digits independent
-  have coeffEq (i : Fin (termValue count e)) (j : Fin (termValue H e + 1)) :
-      readGaussian (cell M (num i.val) (num j.val)) e = (Q i).coeff j.val := by
-    simpa only [eval_numeral] using
-      read_marked_coefficient F b d count H (num i.val) (num j.val) e (labels i)
-        (by simpa only [eval_numeral] using i.isLt) (by simpa only [eval_numeral] using Nat.le_of_lt_succ j.isLt)
-  have outside (i : Fin (termValue count e)) (j : ℕ) (hj : termValue H e + 1 ≤ j) :
-      (Q i).coeff j = 0 := by
-    have ref : bufferPolynomial (fillingPolynomial (selected F i.val) b d) e = Q i :=
-      (read_filling_polynomial (selected F i.val) b d e).trans
-        (fillingReference_specialize (selected F i.val) b d e (labels i))
-    rw [← ref]
-    exact prefix_coefficient_outside _ e _ j ((cover i).trans hj)
-  rw [Fintype.linearIndependent_iffₛ] at full ⊢
-  intro a c he
-  apply full a c
-  ext j
-  by_cases hj : j < termValue H e + 1
-  · have ev := congrFun he ⟨j,hj⟩
-    simpa only [M, Finset.sum_apply, Pi.smul_apply, Polynomial.finsetSum_coeff, Polynomial.coeff_smul,
-      coeffEq] using ev
-  · simp only [Polynomial.finsetSum_coeff, Polynomial.coeff_smul, outside _ _ (Nat.le_of_not_gt hj),
-      smul_zero, Finset.sum_const_zero]
+  refine linearIndependent_coefficient_rows (linearIndependent_specialize digits independent)
+    (fun i j => read_marked_coefficient_fin F b d count H e i j (labels i)) ?_
+  exact fun i j hj => marking_coefficient_outside (selected F i.val) b d e (labels i) j
+    ((cover i).trans hj)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalFillingDeterminantReading
