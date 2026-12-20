@@ -41,19 +41,6 @@ private theorem meshDivisions_pos (degree J Y : ℕ) : 0 < meshDivisions degree 
   unfold meshDivisions
   positivity
 
-/-- The right cutoff is strictly before the Euler line when `L` is positive. -/
-theorem cutoff_lt_two (L : ℕ) (hL : 0 < L) : ComplexQuarticBoxCover.left L < 2 := by
-  have hL₁ : 1 ≤ L := hL
-  have hL' : (1 : ℝ) ≤ L := by exact_mod_cast hL₁
-  have hden : (16 : ℝ) ≤ 16*L := by linarith
-  have hb := one_div_le_one_div_of_le (by norm_num : (0 : ℝ) < 16) hden
-  unfold ComplexQuarticBoxCover.left
-  linarith
-
-theorem inBox_two {L H : ℕ} (hL : 0 < L) {t : ℝ} (ht : |t| ≤ (H : ℝ)) :
-    ComplexQuarticBoxCover.InBox L H ⟨2,t⟩ :=
-  ⟨(cutoff_lt_two L hL).le,by norm_num,ht⟩
-
 theorem eval_ne_zero_of_lower {P : Polynomial ℂ} {z : ℂ} {D : ℕ} (hD : 0 < D)
     (hm : 1/(4*(D : ℝ)) ≤ ‖P.eval z‖) : P.eval z ≠ 0 := by
   intro he

@@ -2747,6 +2747,7 @@ import IPRADerivations.DiophantineNumberTheory.CfRational
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Factorization.ValuationExt
 import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Mobius.MertensLcm
 import IPRADerivations.AnalyticNumberTheory.Zeta.DirichletTaylorBounds
+import IPRADerivations.AnalyticNumberTheory.Zeta.DirichletTaylorComparison
 import IPRADerivations.AnalyticNumberTheory.Zeta.NonprincipalApproximantDiskBounds
 import IPRADerivations.AnalyticNumberTheory.Zeta.ZetaTail
 import IPRADerivations.Foundations.CrtCoprime
@@ -14412,6 +14413,7 @@ import IPRADerivations.Analysis.Complex.RoundedTaylorApproximation
 import IPRADerivations.Analysis.Complex.SplitPolynomialPerturbation
 import IPRADerivations.Analysis.Complex.TaylorDerivativeComparison
 import IPRADerivations.Analysis.Complex.TaylorDisk
+import IPRADerivations.Analysis.Complex.TaylorRectangle
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Bordering.TerminalMinorRamifiedPrimeValuation
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Bordering.TerminalMinorInertPrimeValuation
 import IPRADerivations.AnalyticNumberTheory.GRH.Terminal.Filling.TerminalFillingActionGrid

@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.Complex.TaylorRectangle
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.ComplexQuarticRealRectangle
 import Mathlib.Analysis.Complex.CauchyIntegral
 
@@ -22,13 +23,6 @@ open ComplexQuarticRealRectangle (LFunction_change)
 open QuarticCharacterReading (character)
 open MeasureTheory
 open scoped Interval
-
-/-- The positive real offset in the one-sided endpoint. -/
-noncomputable def left (L : ℕ) : ℝ := 1/2 + 1/(16*(L : ℝ))
-
-/-- The closed right-hand box used for the regularized quartic factor. -/
-def InBox (L H : ℕ) (z : ℂ) : Prop :=
-  left L ≤ z.re ∧ z.re ≤ 4 ∧ |z.im| ≤ (H : ℝ)
 
 private def boxStage (m H D : ℕ) : ℕ :=
   (Nat.log 2 (16*(4*m+1)*(H+4)*D)).succ
@@ -57,18 +51,6 @@ theorem center_margin (t m a b tpos tneg den R D : ℕ) (hm : Nat.Prime (4*m+1))
     (var 4) (var 5) (var 6) (var 7) zero (var 8) e h
   simp only [StandardArithmetic.eval_add,StandardArithmetic.eval_zero,Nat.add_zero] at hc
   simpa [termValue,e] using hc
-
-private theorem half_le_left (L : ℕ) : 1/2 ≤ left L := by
-  unfold left
-  apply le_add_of_nonneg_right
-  positivity
-
-/-- The denominator schedule uses this uniform norm bound on the box. -/
-theorem box_norm {L H : ℕ} {z : ℂ} (h : InBox L H z) : ‖z‖ ≤ (H : ℝ)+4 := by
-  have hre : 0 ≤ z.re := by linarith [h.1, half_le_left L]
-  refine (Complex.norm_le_abs_re_add_abs_im z).trans ?_
-  rw [abs_of_nonneg hre]
-  linarith [h.2.1,h.2.2]
 
 private theorem baseScale_pos (m H D : ℕ) (hD : 0 < D) : 0 < baseScale m H D := by
   unfold baseScale periodCutoff

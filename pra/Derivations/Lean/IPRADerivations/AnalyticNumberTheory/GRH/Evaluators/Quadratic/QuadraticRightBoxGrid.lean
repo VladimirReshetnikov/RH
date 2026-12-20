@@ -25,12 +25,12 @@ open StandardGaussianFiniteFolds (eval_numeral)
 open StandardGaussianCoefficientError (read_add read_multiply read_rationalLE_iff)
 open RationalIntegerNormalization (normalize normalize_preserves_value)
 open RationalArgmin (rationalLE)
-open QuarticTaylorApproximation (anchor mem_inner_disk_of_rectangle)
+open QuarticTaylorApproximation (anchor)
 open QuadraticCharacterReading (character character_ne_principal)
 open QuadraticTaylorScheduledTable (scheduledTableF read_scheduled_program)
 open QuadraticTaylorComputedApproximation (computedApproximant computedApproximant_error)
 open PrincipalRightBoxGrid (denominator first vertex convex_inBox mesh_payment_of_cap_le box_margin_of_vertices)
-open ComplexQuarticBoxCover (InBox left)
+open ComplexQuarticBoxCover (InBox)
 open QuarticSplitLogDerivative (comparisonPrecision comparison_payment)
 open Set
 
@@ -108,11 +108,6 @@ theorem vertex_margin (q J k D S H i j : ℕ) (hD : 0 < D) (hS : 0 < S)
   rw [read_scheduled_program,read_centeredVertex _ _ _ _ _ _ (by rwa [eval_numeral]),sub_add_cancel] at h
   simpa only [eval_numeral] using h
 
-theorem re_box_lower {L H : ℕ} {z : ℂ} (hz : InBox L H z) : 1/32 ≤ z.re := by
-  have hh := hz.1
-  unfold left at hh
-  linarith only [hh, show (0 : ℝ) ≤ 1/(16*(L : ℝ)) by positivity]
-
 theorem norm_box_change {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (hχ : χ ≠ 1)
     (L H : ℕ) {z w : ℂ} (hz : InBox L H z) (hw : InBox L H w) :
     ‖χ.LFunction z-χ.LFunction w‖ ≤ (QuarticSplitLogDerivative.derivativeCap q H : ℝ)*‖z-w‖ := by
@@ -142,7 +137,7 @@ theorem LFunction_box_margin (q J L H D : ℕ) (hq : Nat.Prime q) (hq₂ : q ≠
     {z : ℂ} (hz : InBox L H z) :
     letI : NeZero q := ⟨hq.ne_zero⟩
     1/(2*(D : ℝ)) ≤ ‖(character q hq).LFunction z‖ := by
-  letI : NeZero q := ⟨hq.ne_zero⟩
+  let : NeZero q := ⟨hq.ne_zero⟩
   let S := denominator q L H D
   let k := comparisonPrecision q J D 0
   have hS : 0 < S := by
@@ -150,8 +145,7 @@ theorem LFunction_box_margin (q J L H D : ℕ) (hq : Nat.Prime q) (hq₂ : q ≠
     unfold S denominator PrincipalRightBoxGrid.meshBase PrincipalApproximantBounds.derivativeCap
     positivity
   refine box_margin_of_vertices q L H D hL hD (character q hq).LFunction (computedApproximant q J k).eval
-    (fun w hw => (computedApproximant_error q J k hq hq₂
-      (mem_inner_disk_of_rectangle J (re_box_lower hw) hw.2.1 (hw.2.2.trans (by exact_mod_cast hHJ)))).trans
+    (fun w hw => (computedApproximant_error q J k hq hq₂ (hw.mem_inner_disk hHJ)).trans
       (comparison_payment q J D 0 hD).1)
     (fun z w hz hw hdist =>
       (norm_box_change (character q hq) (character_ne_principal q hq hq₂) L H hz hw).trans

@@ -20,12 +20,12 @@ open DirichletCharacter StandardArithmetic Polynomial
 open StandardGaussianFiniteFolds (eval_numeral)
 open RationalIntegerNormalization (normalize)
 open RationalArgmin (rationalLE)
-open QuadraticRightBoxGrid (centeredVertex normSquare read_centeredVertex read_vertexGuard_iff re_box_lower)
+open QuadraticRightBoxGrid (centeredVertex normSquare read_centeredVertex read_vertexGuard_iff)
 open PrincipalRightBoxGrid (denominator first vertex principal_box_margin_of_vertices)
 open PrincipalTaylorScheduledTable (scheduledTableF read_scheduled_program)
 open PrincipalTaylorComputedApproximation (computedApproximant computedApproximant_error)
 open PrincipalApproximantBounds (derivativeCap)
-open QuarticTaylorApproximation (anchor innerRadius mem_inner_disk_of_rectangle)
+open QuarticTaylorApproximation (anchor innerRadius)
 open ComplexQuarticBoxCover (InBox)
 
 variable {n : ℕ}
@@ -77,9 +77,7 @@ theorem principal_box_margin (q J L H D : ℕ) [NeZero q] (hL : 0 < L) (hD : 0 <
   have hS : 0 < S := by unfold S denominator PrincipalRightBoxGrid.meshBase derivativeCap; positivity
   refine principal_box_margin_of_vertices q L H D hL hD (computedApproximant q J k).eval ?_ ?_ hz
   · intro w hw
-    have hheight : |w.im| ≤ (J : ℝ)+8 := hw.2.2.trans (by exact_mod_cast hHJ)
-    exact (computedApproximant_error q J k (mem_inner_disk_of_rectangle J (re_box_lower hw)
-      hw.2.1 hheight)).trans (sampling_payment D hD)
+    exact (computedApproximant_error q J k (hw.mem_inner_disk hHJ)).trans (sampling_payment D hD)
   · change ∀ i : Fin (4*S+1), ∀ j : Fin (2*H*S+1), first q L H D ≤ i.val →
       1/(D : ℝ) ≤ ‖(computedApproximant q J k).eval (vertex S H i.val j.val)‖
     intro i j hi

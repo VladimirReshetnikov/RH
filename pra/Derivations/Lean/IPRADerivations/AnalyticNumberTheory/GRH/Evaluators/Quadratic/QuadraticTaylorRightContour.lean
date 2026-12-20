@@ -24,8 +24,8 @@ open StandardGaussian (readGaussian)
 open StandardGaussianFiniteFolds (eval_numeral)
 open QuarticTaylorBudgets (strictBinaryLength read_strictBinaryLength)
 open QuarticSplitLogDerivative (comparisonPrecision comparison_payment
-  log_derivative_error_of_nonprincipal_disk_approximation)
-open QuadraticRightBoxGrid (GridCertified LFunction_box_margin re_box_lower)
+  log_derivative_error_of_nonprincipal_box)
+open QuadraticRightBoxGrid (GridCertified LFunction_box_margin)
 open ComplexQuarticBoxCover (InBox left)
 open QuadraticCharacterReading (character character_ne_principal)
 open QuadraticTaylorSplit (reportPolynomial reportRoots leading)
@@ -61,42 +61,24 @@ theorem certified_log_derivative (q J L H D s : PTm n) (e : Fin n → ℕ)
     let F := (character (termValue q e) hq).LFunction
     1/(4*(termValue D e : ℝ)) ≤ ‖P.eval z‖ ∧
       ‖P.derivative.eval z/P.eval z-deriv F z/F z‖ ≤ (1/2 : ℝ)^(termValue s e) := by
-  letI : NeZero (termValue q e) := ⟨hq.ne_zero⟩
+  let : NeZero (termValue q e) := ⟨hq.ne_zero⟩
   let K := precision q J D s
   let p := termValue K e
-  let ε := (1/2 : ℝ)^p
   let P := reportPolynomial q J K e
   let χ := character (termValue q e) hq
-  let μ : ℝ := 1/(2*(termValue D e : ℝ))
-  have hD₀ : 0 < (termValue D e : ℝ) := by exact_mod_cast hD
-  have hμ : 0 < μ := by unfold μ; positivity
-  have hhalf : μ/2 = 1/(4*(termValue D e : ℝ)) := by unfold μ; ring
   have hp : p = comparisonPrecision (termValue q e) (termValue J e) (termValue D e) (termValue s e) :=
     read_precision q J D s e
   have h₂ : 2 ≤ p := by rw [hp,comparisonPrecision]; omega
   have hpay := comparison_payment (termValue q e) (termValue J e) (termValue D e) (termValue s e) hD
-  have hpay₁ : ε ≤ μ/2 := by dsimp only [ε]; rw [hp,hhalf]; exact hpay.1
-  have hpay₂ : (QuarticSplitLogDerivative.comparisonCost (termValue q e) (termValue J e)
-      (termValue D e) : ℝ)*ε ≤ (1/2 : ℝ)^(termValue s e) := by
-    dsimp only [ε]
-    rw [hp]
-    exact hpay.2
-  have hheight : |z.im| ≤ (termValue J e : ℝ)+8 := hz.2.2.trans (by exact_mod_cast hHJ)
-  have hlo : μ ≤ ‖χ.LFunction z‖ :=
-    LFunction_box_margin (termValue q e) (termValue J e) (termValue L e)
-      (termValue H e) (termValue D e) hq hq₂ hL hD hHJ hc hz
-  obtain ⟨hP,hcomp⟩ := log_derivative_error_of_nonprincipal_disk_approximation χ
-    (character_ne_principal (termValue q e) hq hq₂) (termValue J e) P hμ hpay₁
-    (fun _ hw => reportPolynomial_error q J K e hq hq₂ h₂ hw) (re_box_lower hz) hz.2.1 hheight hlo
-  rw [hhalf] at hP
-  have hcost : 512*ε/μ+2*(QuarticSplitLogDerivative.derivativeCap (termValue q e)
-      (termValue J e) : ℝ)*ε/μ^2 =
-      (QuarticSplitLogDerivative.comparisonCost (termValue q e) (termValue J e) (termValue D e) : ℝ)*ε := by
-    unfold μ QuarticSplitLogDerivative.comparisonCost
-    push_cast
-    field_simp
-    ring
-  exact ⟨hP,hcomp.trans (hcost.le.trans hpay₂)⟩
+  rw [← hp] at hpay
+  obtain ⟨hP,hcomp⟩ := log_derivative_error_of_nonprincipal_box χ
+    (character_ne_principal (termValue q e) hq hq₂) hD hHJ P hpay.1
+    (fun _ hw => reportPolynomial_error q J K e hq hq₂ h₂ hw) hz
+    (LFunction_box_margin (termValue q e) (termValue J e) (termValue L e)
+      (termValue H e) (termValue D e) hq hq₂ hL hD hHJ hc hz)
+  refine ⟨hP,hcomp.trans ?_⟩
+  simpa only [QuarticSplitLogDerivative.comparisonCost, Nat.cast_add, Nat.cast_mul, Nat.cast_pow,
+    Nat.cast_ofNat] using hpay.2
 
 /-- Every actual returned root lies outside the closed tested box. -/
 theorem returned_root_outside (q J L H D s : PTm n) (e : Fin n → ℕ)

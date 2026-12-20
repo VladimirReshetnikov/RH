@@ -51,12 +51,8 @@ private theorem center_data (m L H D : ℕ) (hm : Nat.Prime (4*m+1)) (hL : 0 < L
     have hj' : (j.val : ℝ) ≤ 2*(H : ℝ)*S := by exact_mod_cast hjs
     have j0 : (0 : ℝ) ≤ j.val := Nat.cast_nonneg _
     constructor <;> linarith
-  have hhalf : 1/2 ≤ left L := by
-    unfold left
-    have : (0 : ℝ) ≤ 1/(16*(L : ℝ)) := by positivity
-    linarith
   have hn : S ≤ 2*i.val := by
-    have h := (le_div_iff₀ hs).1 (show (1/2 : ℝ) ≤ (i.val : ℝ)/S from zr ▸ hhalf.trans left_le)
+    have h := (le_div_iff₀ hs).1 (show (1/2 : ℝ) ≤ (i.val : ℝ)/S from zr ▸ (half_le_left L).trans left_le)
     have : (S : ℝ) ≤ 2*i.val := by linarith
     exact_mod_cast this
   refine ⟨⟨hm, hS, hn, hS, ?_⟩, left_le, right_ge, hzc⟩
@@ -93,14 +89,6 @@ theorem certified_grid_of_margin (m L H D : ℕ) (hm : Nat.Prime (4*m+1)) (hL : 
   exact center_guard_of_margin t m i.val S j.val (H*S) S H D ((H : ℝ)+4)
     hv hD (box_norm hz) hcut hbudget he (h _ hz)
 
-private theorem isCompact_box (L H : ℕ) : IsCompact {z : ℂ | InBox L H z} := by
-  apply Metric.isCompact_of_isClosed_isBounded
-  · exact (isClosed_le continuous_const Complex.continuous_re).inter
-      ((isClosed_le Complex.continuous_re continuous_const).inter
-        (isClosed_le Complex.continuous_im.abs continuous_const))
-  · apply (Metric.isBounded_iff_subset_closedBall (0 : ℂ)).2
-    exact ⟨(H : ℝ)+4, fun _ hz => mem_closedBall_zero_iff.2 (box_norm hz)⟩
-
 /-- The scheduled certificates exist in the standard model exactly when the
 continued quartic L-function has no zeros on the original closed box. -/
 theorem exists_certified_grid_iff_zero_free (m L H : ℕ) (hm : Nat.Prime (4*m+1)) (hL : 0 < L) :
@@ -110,16 +98,8 @@ theorem exists_certified_grid_iff_zero_free (m L H : ℕ) (hm : Nat.Prime (4*m+1
   · rintro ⟨D, hD, hc⟩ z hz
     exact (LFunction_box_margin m L H D hm hL hD hc hz).2
   · intro h
-    have hf := (DirichletCharacter.differentiable_LFunction (character_ne_principal m hm)).continuous.norm
-    obtain ⟨δ, hδ, lower⟩ := (isCompact_box L H).exists_forall_le' hf.continuousOn
-      (fun z hz => norm_pos_iff.mpr (h z hz))
-    obtain ⟨D, hD⟩ := exists_nat_gt (3/δ)
-    have hD' : (0 : ℝ) < D := (by positivity : (0 : ℝ) < 3/δ).trans hD
-    have hDnat : 0 < D := by exact_mod_cast hD'
-    have hdiv : (3 : ℝ)/D ≤ δ := by
-      have hmul := (div_lt_iff₀ hδ).1 hD
-      exact (div_le_iff₀ hD').2 (by simpa only [_root_.mul_comm δ] using hmul.le)
-    exact ⟨D, hDnat, certified_grid_of_margin m L H D hm hL hDnat
-      (fun z hz => hdiv.trans (lower z hz))⟩
+    have hf := (DirichletCharacter.differentiable_LFunction (character_ne_principal m hm)).continuous
+    obtain ⟨D, hD, lower⟩ := exists_scaled_margin (by norm_num : (0 : ℝ) < 3) hf h
+    exact ⟨D, hD, certified_grid_of_margin m L H D hm hL hD lower⟩
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.ComplexQuarticGridCertificate

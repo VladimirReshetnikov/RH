@@ -1,5 +1,5 @@
+import IPRADerivations.Analysis.Complex.TaylorRectangle
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Bounds.PrincipalApproximantBounds
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.ComplexQuarticBoxCover
 
 /-!
 # Finite principal grid for the exact right-hand box
@@ -15,7 +15,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.PrincipalRightBoxGrid
 
 open Complex Metric Set DirichletCharacter
-open ComplexQuarticBoxCover (InBox left)
+open ComplexQuarticBoxCover (InBox left half_le_left box_norm)
 open PrincipalApproximantBounds (principalPartial principalPartial_error_le derivativeCap
   norm_principal_derivative_le)
 
@@ -34,23 +34,12 @@ def GridCertified (q L H D : ℕ) : Prop :=
   ∀ i : Fin (4*S+1), ∀ j : Fin (2*H*S+1), first q L H D ≤ i.val →
     1/(D : ℝ) ≤ ‖principalPartial q (truncation q H D) (vertex S H i.val j.val)‖
 
-private theorem half_le_left (L : ℕ) : 1/2 ≤ left L := by
-  unfold left
-  have h : 0 ≤ (1 : ℝ)/(16*(L : ℝ)) := by positivity
-  linarith
-
 private theorem gridFloor (S : ℕ) (hs : 0 < (S : ℝ)) (x : ℝ) (hx : 0 ≤ x) :
     (⌊(S : ℝ)*x⌋₊ : ℝ)/S ≤ x ∧ x ≤ (⌊(S : ℝ)*x⌋₊ : ℝ)/S+1/S := by
   constructor
   · exact (div_le_iff₀ hs).2 (by rw [_root_.mul_comm x]; exact Nat.floor_le (mul_nonneg hs.le hx))
   · rw [← add_div]
     exact (le_div_iff₀ hs).2 (by rw [_root_.mul_comm x]; exact (Nat.lt_floor_add_one ((S : ℝ)*x)).le)
-
-private theorem norm_box {L H : ℕ} {z : ℂ} (hz : InBox L H z) : ‖z‖ ≤ (H : ℝ)+4 := by
-  have hpos : 0 ≤ z.re := by linarith [(half_le_left L).trans hz.1]
-  refine (Complex.norm_le_abs_re_add_abs_im z).trans ?_
-  rw [abs_of_nonneg hpos]
-  linarith [hz.2.1,hz.2.2]
 
 /-- Rounding down chooses a tested vertex within two grid units. -/
 theorem exists_near_vertex (q L H D : ℕ) [NeZero q] (hL : 0 < L) (hD : 0 < D)
@@ -123,7 +112,7 @@ theorem principal_partial_box_error (q L H D : ℕ) [NeZero q] (hD : 0 < D)
   have hN₀ : (0 : ℝ) < N := zero_lt_one.trans_le hN'
   have hσ : (1/2 : ℝ) ≤ z.re := (half_le_left L).trans hz.1
   have hz₀ : 0 < z.re := (by norm_num : (0 : ℝ) < 1/2).trans_le hσ
-  have hB := norm_box hz
+  have hB := box_norm hz
   have hsub : ‖z-1‖ ≤ B+1 := (norm_sub_le _ _).trans (by rw [norm_one]; linarith only [hB])
   have hroot : ((N : ℕ) : ℝ)^(-(1/2) : ℝ) = A⁻¹ := by
     rw [Real.rpow_neg hN₀.le, ← Real.sqrt_eq_rpow]
@@ -148,19 +137,6 @@ theorem principal_partial_box_error (q L H D : ℕ) [NeZero q] (hD : 0 < D)
       field_simp [hq'.ne', hD'.ne', show B ≠ 0 by positivity, show B+1 ≠ 0 by positivity]
       ring
 
-theorem convex_inBox (L H : ℕ) : Convex ℝ {x : ℂ | InBox L H x} := by
-  have hv₁ : Convex ℝ {x : ℂ | x.re ∈ Icc (left L) 4} :=
-    (convex_Icc _ _).linear_preimage (Complex.reCLM : ℂ →ₗ[ℝ] ℝ)
-  have hv₂ : Convex ℝ {x : ℂ | x.im ∈ Icc (-(H : ℝ)) H} :=
-    (convex_Icc _ _).linear_preimage (Complex.imCLM : ℂ →ₗ[ℝ] ℝ)
-  have he : {x : ℂ | InBox L H x} =
-      {x : ℂ | x.re ∈ Icc (left L) 4} ∩ {x : ℂ | x.im ∈ Icc (-(H : ℝ)) H} := by
-    ext x
-    simp only [InBox,mem_setOf_eq,mem_inter_iff,mem_Icc,abs_le]
-    tauto
-  rw [he]
-  exact hv₁.inter hv₂
-
 /-- The Cauchy cap provides a modulus of continuity on the convex box. -/
 theorem principal_box_change (q L H : ℕ) [NeZero q] {z w : ℂ}
     (hz : InBox L H z) (hw : InBox L H w) :
@@ -168,7 +144,7 @@ theorem principal_box_change (q L H : ℕ) [NeZero q] {z w : ℂ}
   refine (convex_inBox L H).norm_image_sub_le_of_norm_hasDerivWithin_le
     (fun x _ => ((differentiable_LFunctionTrivChar₁ q x).hasDerivAt).hasDerivWithinAt)
     (fun x hx => ?_) hw hz
-  exact norm_principal_derivative_le q H (by linarith [(half_le_left L).trans hx.1]) hx.2.1
+  exact norm_principal_derivative_le q H (ComplexQuarticBoxCover.InBox.re_lower hx) hx.2.1
     (hx.2.2.trans (by linarith))
 
 theorem mesh_payment_of_cap_le (q L H D C : ℕ) (hq : 0 < q) (hL : 0 < L) (hD : 0 < D)

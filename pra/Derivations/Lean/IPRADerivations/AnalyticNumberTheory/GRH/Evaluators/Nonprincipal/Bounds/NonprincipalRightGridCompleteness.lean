@@ -26,8 +26,6 @@ open NonprincipalExponentCoefficient (TableMatches)
 open NonprincipalExponentTaylorTable (computedApproximant computedApproximant_error)
 open NonprincipalExponentGridFormula (gridFormula holds_gridFormula_iff)
 open ComplexQuarticBoxCover (InBox)
-open QuarticTaylorApproximation (mem_inner_disk_of_rectangle)
-open QuadraticRightBoxGrid (re_box_lower)
 
 variable {n : ℕ}
 
@@ -42,7 +40,6 @@ theorem gridCertified_of_margin (C q h J L H D : PTm n) (e : Fin n → ℕ)
   let L' := termValue L e
   let H' := termValue H e
   let D' := termValue D e
-  let J' := termValue J e
   let S := denominator Q L' H' D'
   let k := samplingPrecisionT D
   let P := computedApproximant C q h J k e
@@ -52,10 +49,8 @@ theorem gridCertified_of_margin (C q h J L H D : PTm n) (e : Fin n → ℕ)
   intro i j hi
   have hw := vertex_in_box Q L' H' D' hQ hL hD hi (Nat.le_of_lt_succ i.isLt) (Nat.le_of_lt_succ j.isLt)
   let w := vertex S H' i.val j.val
-  have hheight : |w.im| ≤ (J' : ℝ)+8 := hw.2.2.trans (by exact_mod_cast hHJ)
   have he : ‖P.eval w-χ.LFunction w‖ ≤ 1/(4*(D' : ℝ)) := by
-    refine (computedApproximant_error C q h J k e χ hχ hh hrows
-      (mem_inner_disk_of_rectangle J' (re_box_lower hw) hw.2.1 hheight)).trans ?_
+    refine (computedApproximant_error C q h J k e χ hχ hh hrows (hw.mem_inner_disk hHJ)).trans ?_
     rw [show termValue k e = samplingPrecision D' from read_samplingPrecisionT D e]
     exact sampling_payment D' hD
   have hpay := vertex_margin_of_approx (hmargin w hw) he

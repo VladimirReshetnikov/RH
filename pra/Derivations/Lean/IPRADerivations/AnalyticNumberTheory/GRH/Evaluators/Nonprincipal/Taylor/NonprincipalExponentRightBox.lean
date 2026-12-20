@@ -21,7 +21,7 @@ open StandardGaussianFiniteFolds (eval_numeral)
 open RationalIntegerNormalization (normalize)
 open RationalArgmin (rationalLE)
 open QuadraticRightBoxGrid (centeredVertex normSquare read_centeredVertex read_vertexGuard_iff
-  re_box_lower norm_box_change mesh_payment)
+  norm_box_change mesh_payment)
 open PrincipalRightBoxGrid (denominator meshBase first vertex box_margin_of_vertices)
 open PrincipalRightRationalGrid (samplingPrecision sampling_payment)
 open PrincipalRightGridFormula (denominatorT samplingPrecisionT read_denominatorT read_samplingPrecisionT)
@@ -29,7 +29,7 @@ open PrincipalApproximantBounds (derivativeCap)
 open ComplexQuarticBoxCover (InBox)
 open NonprincipalExponentCoefficient (TableMatches)
 open NonprincipalExponentTaylorTable (scheduledTable computedApproximant read_scheduled computedApproximant_error)
-open QuarticTaylorApproximation (anchor innerRadius mem_inner_disk_of_rectangle)
+open QuarticTaylorApproximation (anchor innerRadius)
 open scoped Fm
 
 variable {n : ℕ}
@@ -74,7 +74,7 @@ theorem LFunction_box_margin (C q h J L H D : PTm n) (e : Fin n → ℕ)
   have hS' : 0 < termValue (denominatorT q L H D) e := by rw [read_denominatorT]; exact hS
   refine box_margin_of_vertices Q L' H' D' hL hD χ.LFunction (computedApproximant C q h J k e).eval
     (fun w hw => (computedApproximant_error C q h J k e χ hχ hh hrows
-      (mem_inner_disk_of_rectangle J' (re_box_lower hw) hw.2.1 (hw.2.2.trans (by exact_mod_cast hHJ)))).trans
+      (hw.mem_inner_disk hHJ)).trans
       (by rw [show termValue k e = samplingPrecision D' from read_samplingPrecisionT D e]; exact sampling_payment D' hD))
     (fun z w hz hw hdist =>
       (norm_box_change χ hχ L' H' hz hw).trans
@@ -96,19 +96,8 @@ theorem log_derivative_error_of_certified_box (C q h J L H D : PTm n) (e : Fin n
     1/(4*(termValue D e : ℝ)) ≤ ‖P.eval z‖ ∧
       ‖P.derivative.eval z/P.eval z-deriv χ.LFunction z/χ.LFunction z‖ ≤
         (1024*(termValue D e : ℝ)+8*(termValue D e : ℝ)^2*
-          (QuarticSplitLogDerivative.derivativeCap (termValue q e) (termValue J e) : ℝ))*ε := by
-  let μ : ℝ := 1/(2*(termValue D e : ℝ))
-  have hD' : (0 : ℝ) < termValue D e := Nat.cast_pos.2 hD
-  have hμ : 0 < μ := by unfold μ; positivity
-  have hhalf : μ/2 = 1/(4*(termValue D e : ℝ)) := by unfold μ; ring
-  have hheight : |z.im| ≤ (termValue J e : ℝ)+8 := hz.2.2.trans (by exact_mod_cast hHJ)
-  obtain ⟨hP,hcomp⟩ := QuarticSplitLogDerivative.log_derivative_error_of_nonprincipal_disk_approximation
-    χ hχ (termValue J e) P hμ (by rwa [hhalf]) happrox (re_box_lower hz) hz.2.1 hheight
+          (QuarticSplitLogDerivative.derivativeCap (termValue q e) (termValue J e) : ℝ))*ε :=
+  QuarticSplitLogDerivative.log_derivative_error_of_nonprincipal_box χ hχ hD hHJ P hε happrox hz
     (LFunction_box_margin C q h J L H D e χ hχ hh hrows hL hD hHJ hc hz)
-  rw [hhalf] at hP
-  refine ⟨hP,hcomp.trans_eq ?_⟩
-  unfold μ
-  field_simp [hD'.ne']
-  ring
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.NonprincipalExponentRightBox

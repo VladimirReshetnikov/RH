@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.Complex.DerivativeEstimates
-import IPRADerivations.Analysis.Complex.TaylorDisk
+import IPRADerivations.Analysis.Complex.TaylorRectangle
 import Mathlib.Analysis.Calculus.Deriv.Polynomial
 
 /-! # Comparing derivatives of a polynomial and an entire function -/
@@ -45,5 +45,26 @@ theorem log_derivative_error_of_entire_disk_approximation (J : ℕ) {L : ℂ →
   rw [norm_sub_rev] at hnorm
   have hp : μ/2 ≤ ‖P.eval z‖ := by linarith only [hnorm,hlo,hv,hsmall]
   exact ⟨hp, (norm_quotient_difference_le _ _ _ _ hμ hp hlo hv hd hB).trans_eq (by ring)⟩
+
+/-- A lower bound of `1/(2D)` on the box leaves `1/(4D)` for the approximating
+polynomial. The logarithmic derivative error is linear in the value error. -/
+theorem log_derivative_error_of_box_margin {J L H D : ℕ} {f : ℂ → ℂ}
+    (hf : Differentiable ℂ f) (hD : 0 < D) (hHJ : H ≤ J+8)
+    (P : Polynomial ℂ) {ε B : ℝ} (hε : ε ≤ 1/(4*(D : ℝ)))
+    (happrox : ∀ z, ‖z-(anchor J : ℂ)‖ ≤ innerRadius J → ‖P.eval z-f z‖ ≤ ε)
+    {z : ℂ} (hz : ComplexQuarticBoxCover.InBox L H z)
+    (hlo : 1/(2*(D : ℝ)) ≤ ‖f z‖) (hB : ‖deriv f z‖ ≤ B) :
+    1/(4*(D : ℝ)) ≤ ‖P.eval z‖ ∧
+      ‖P.derivative.eval z/P.eval z-deriv f z/f z‖ ≤
+        (1024*(D : ℝ)+8*(D : ℝ)^2*B)*ε := by
+  have hD' : 0 < (D : ℝ) := Nat.cast_pos.2 hD
+  have hhalf : (1 : ℝ)/(2*(D : ℝ))/2 = 1/(4*(D : ℝ)) := by ring
+  obtain ⟨hP,hcomp⟩ := log_derivative_error_of_entire_disk_approximation J hf P
+    (show 0 < (1 : ℝ)/(2*(D : ℝ)) by positivity) (by rwa [hhalf])
+    happrox hz.re_lower hz.2.1 (hz.height hHJ) hlo hB
+  rw [hhalf] at hP
+  refine ⟨hP,hcomp.trans_eq ?_⟩
+  field_simp
+  ring
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.QuarticSplitDerivatives

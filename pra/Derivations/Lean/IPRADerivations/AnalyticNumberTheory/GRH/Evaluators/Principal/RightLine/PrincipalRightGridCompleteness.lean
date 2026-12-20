@@ -1,5 +1,5 @@
+import IPRADerivations.Analysis.Complex.TaylorRectangle
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.RightLine.PrincipalRightGridFormula
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.Taylor.QuarticTaylorContour
 
 /-!
 # Standard-model existence of principal mesh certificates
@@ -22,9 +22,6 @@ open PrincipalRightBoxGrid (denominator meshBase first vertex)
 open PrincipalRightRationalGrid (GridCertified principal_box_margin samplingPrecision sampling_payment)
 open PrincipalRightGridFormula (vertexGuard_iff)
 open PrincipalTaylorComputedApproximation (computedApproximant_error)
-open QuarticTaylorApproximation (mem_inner_disk_of_rectangle)
-open QuadraticRightBoxGrid (re_box_lower)
-open QuarticTaylorContour (cutoff_lt_two)
 
 theorem mesh_pos (q L H D : ℕ) (hq : 0 < q) (hL : 0 < L) (hD : 0 < D) :
     0 < denominator q L H D := by unfold denominator meshBase derivativeCap; positivity
@@ -56,17 +53,6 @@ theorem vertex_in_box (q L H D : ℕ) (hq : 0 < q) (hL : 0 < L) (hD : 0 < D)
     have h := (div_le_iff₀ hS).2 hj'
     linarith only [h]
 
-/-- A margin of `2/D` and approximation error at most `1/(4D)` pay the `1/D` vertex guard. -/
-theorem vertex_margin_of_approx {D : ℕ} {v w : ℂ} (hm : 2/(D : ℝ) ≤ ‖w‖)
-    (he : ‖v-w‖ ≤ 1/(4*(D : ℝ))) : 1/(D : ℝ) ≤ ‖v‖ := by
-  have hn := norm_sub_norm_le w v
-  rw [norm_sub_rev] at hn
-  have h' : (0 : ℝ) ≤ 1/(D : ℝ) := by positivity
-  have hscale : (2 : ℝ)/D - 1/(4*(D : ℝ)) ≥ 1/(D : ℝ) := by
-    rw [show (2 : ℝ)/D - 1/(4*(D : ℝ)) = (7/4)*(1/(D : ℝ)) by ring]
-    linarith only [h']
-  linarith only [hscale,he,hm,hn]
-
 /-- An explicit uniform margin pays every literal principal vertex check
 at the given rational resolution. -/
 theorem gridCertified_of_margin (q J L H D : ℕ) [NeZero q] (hL : 0 < L) (hD : 0 < D)
@@ -80,43 +66,12 @@ theorem gridCertified_of_margin (q J L H D : ℕ) [NeZero q] (hL : 0 < L) (hD : 
   intro i j hi
   have hw := vertex_in_box q L H D hq hL hD hi (Nat.le_of_lt_succ i.isLt) (Nat.le_of_lt_succ j.isLt)
   let w := vertex S H i.val j.val
-  have hheight : |w.im| ≤ (J : ℝ)+8 := hw.2.2.trans (by exact_mod_cast hHJ)
-  have he := (computedApproximant_error q J k (mem_inner_disk_of_rectangle J (re_box_lower hw)
-    hw.2.1 hheight)).trans (sampling_payment D hD)
+  have he := (computedApproximant_error q J k (hw.mem_inner_disk hHJ)).trans (sampling_payment D hD)
   have hpay := vertex_margin_of_approx (hmargin w hw) he
   let e : Fin 0 → ℕ := Fin.elim0
   apply (vertexGuard_iff (num q) (num J) (num k) (num D) (num S) (num H) (num i.val) (num j.val) e
     (by rwa [eval_numeral]) (by rwa [eval_numeral])).2
   simpa only [eval_numeral] using hpay
-
-/-- A nonvanishing continuous function on a fixed box has a rational denominator of margin. -/
-theorem exists_resolution_of_zero_free (L H : ℕ) (hL : 0 < L) (F : ℂ → ℂ) (hF : Continuous F)
-    (h : ∀ z, InBox L H z → F z ≠ 0) :
-    ∃ D : ℕ, 0 < D ∧ ∀ z, InBox L H z → 2/(D : ℝ) ≤ ‖F z‖ := by
-  let U := {z : ℂ | InBox L H z}
-  have hU : IsCompact U := by
-    have he : U = Icc (left L) 4 ×ℂ Icc (-(H : ℝ)) H := by
-      ext z
-      simp only [U,mem_setOf_eq,mem_reProdIm,mem_Icc,InBox,abs_le]
-      tauto
-    rw [he]
-    exact isCompact_Icc.reProdIm isCompact_Icc
-  have hne : U.Nonempty := by
-    refine ⟨(2 : ℂ), ?_⟩
-    refine ⟨(cutoff_lt_two L hL).le,by norm_num,?_⟩
-    simp [Nat.cast_nonneg]
-  obtain ⟨z,hz,hm⟩ := hU.exists_isMinOn hne
-    hF.norm.continuousOn
-  have hz' : InBox L H z := hz
-  let μ := ‖F z‖
-  have hμ : 0 < μ := norm_pos_iff.2 (h z hz')
-  obtain ⟨D,hD⟩ := exists_nat_gt (2/μ)
-  have hD' : (0 : ℝ) < D := (by positivity : 0 < 2/μ).trans hD
-  refine ⟨D,Nat.cast_pos.1 hD',?_⟩
-  intro v hv
-  have hmul : 2 < (D : ℝ)*μ := (div_lt_iff₀ hμ).1 hD
-  have hp : 2/(D : ℝ) ≤ μ := ((div_lt_iff₀ hD').2 (by rwa [_root_.mul_comm])).le
-  exact hp.trans (hm hv)
 
 /-- On a fixed closed box the standard-model certificate exists exactly
 when the actual regularized principal function is nonvanishing. -/

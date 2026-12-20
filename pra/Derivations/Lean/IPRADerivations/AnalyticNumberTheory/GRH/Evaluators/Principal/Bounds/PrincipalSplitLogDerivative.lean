@@ -1,5 +1,5 @@
+import IPRADerivations.Analysis.Complex.TaylorDerivativeComparison
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.RightLine.PrincipalRightBoxGrid
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.QuarticSplitLogDerivative
 
 /-!
 # Principal logarithmic derivative on the finite certified right box
@@ -18,7 +18,7 @@ open QuarticTaylorApproximation (anchor innerRadius)
 open QuarticSplitDerivatives (log_derivative_error_of_entire_disk_approximation)
 open PrincipalApproximantBounds (derivativeCap norm_principal_derivative_le)
 open PrincipalRightBoxGrid (GridCertified principal_box_margin)
-open ComplexQuarticBoxCover (InBox left)
+open ComplexQuarticBoxCover (InBox)
 
 theorem log_derivative_error_of_disk_approximation (q J : ℕ) [NeZero q]
     (P : Polynomial ℂ) {μ ε : ℝ} (hμ : 0 < μ) (hsmall : ε ≤ μ/2)
@@ -41,22 +41,9 @@ theorem log_derivative_error_of_box_margin (q J L H D : ℕ) [NeZero q]
     (hlo : 1/(2*(D : ℝ)) ≤ ‖LFunctionTrivChar₁ q z‖) :
     1/(4*(D : ℝ)) ≤ ‖P.eval z‖ ∧
       ‖P.derivative.eval z/P.eval z-deriv (LFunctionTrivChar₁ q) z/LFunctionTrivChar₁ q z‖ ≤
-        (1024*(D : ℝ)+8*(D : ℝ)^2*(derivativeCap q J : ℝ))*ε := by
-  have hD₀ : 0 < (D : ℝ) := Nat.cast_pos.2 hD
-  have hμ : 0 < (1 : ℝ)/(2*(D : ℝ)) := by positivity
-  have hhalf : (1 : ℝ)/(2*(D : ℝ))/2 = 1/(4*(D : ℝ)) := by ring
-  have hleft : 1/32 ≤ z.re := by
-    have h₀ : (0 : ℝ) ≤ 1/(16*(L : ℝ)) := by positivity
-    have h₁ := hz.1
-    unfold left at h₁
-    linarith only [h₀,h₁]
-  have hheight : |z.im| ≤ (J : ℝ)+8 := hz.2.2.trans (by exact_mod_cast hHJ)
-  obtain ⟨hP,hcomp⟩ := log_derivative_error_of_disk_approximation q J P hμ
-    (by rwa [hhalf]) happrox hleft hz.2.1 hheight hlo
-  rw [hhalf] at hP
-  refine ⟨hP,hcomp.trans_eq ?_⟩
-  field_simp [hD₀.ne']
-  ring
+        (1024*(D : ℝ)+8*(D : ℝ)^2*(derivativeCap q J : ℝ))*ε :=
+  QuarticSplitDerivatives.log_derivative_error_of_box_margin (differentiable_LFunctionTrivChar₁ q)
+    hD hHJ P hε happrox hz hlo (norm_principal_derivative_le q J hz.re_lower hz.2.1 (hz.height hHJ))
 
 /-- The perturbation pays the actual principal comparison throughout
 the finite certified right box. -/
