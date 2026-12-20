@@ -40,7 +40,7 @@ open LeanProofs.IPRA.AnalyticNumberTheory.GRH.TerminalFirstBlockDeterminant
   (zeroAfterFirstColumn subst_zeroAfterFirstColumn tailTable subst_tailTable tail_lookup
    scalar_det_first_block)
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
-open GaussianRationalHorner (qzero subst_qzero qadd subst_qadd qmul subst_qmul)
+open GaussianRationalHorner (qzero subst_qzero qmul subst_qmul)
 open GaussianRationalRowIndependence (transpose subst_transpose transpose_lookup)
 open GaussianRationalSyntheticDivision (qone qmul_congr)
 open GaussianRationalValueEquality (equal_values_of_recode_equal)
@@ -64,24 +64,23 @@ open RationalDeterminantPrimeIntegral (integral integral_add integral_negative s
 open RationalDivision (rationalEq_of_eq rationalEq_refl rationalEq_symm rationalEq_trans
   rationalEq_recode rationalEq_add_congr rationalEq_multiply_congr rationalEq_negative_congr
   add_zero_left add_zero_right subtract_self multiply_one_left multiply_one_right)
-open RationalGaussianEmbedding
-  (scalarZero scalarOne subst_scalarZero subst_scalarOne embed subst_embed embed_eq_iff embed_congr
-   rational_equal_of_embed embed_zero embed_one embed_add embed_multiply)
+open RationalGaussianEmbedding (scalarZero scalarOne subst_scalarZero subst_scalarOne embed subst_embed
+  embed_congr rational_equal_of_embed embed_zero embed_one embed_multiply)
 open RationalLocalLattice (matMul_hcat_right matMul_hcat_blockDiag)
 open RationalLocalOptimalCarry (transpose_congr_matEq transpose_transpose transpose_matMul)
 open RationalLocalSmith (isDiagMat diagValSum nonzero_multiply_iff determinant_diag_val)
-open RationalMatrixAlgebra
-  (matMul_replace_left matMul_replace_right condVal condVal_one condVal_zero subst_condVal isEq isEq_of_eq
-   isEq_of_ne cell_congr matEq matEqRow matEq_intro matEq_at matEq_refl matEq_symm matEq_trans subst_matEq
-   rationalEq_of_lookups wellFormed_scalarZero integral_zero integral_one matMul matMul_congr
-   matMul_congr_left matMul_congr_right matMul_id_left matMul_id_right matMul_cell_embedding subst_matMul
-   addShiftBody addShiftBody_at qsum_split wellFormed_congr wellFormedRect wellFormedRow integralRect
-   integralRectRow integralRect_intro integralRect_at integral_congr subst_integralRect identityMat
-   subst_identityMat identityMat_diag identityMat_off unimodular determinant_congr determinant_congr_matEq
-   determinant_matMul determinant_identityMat)
+open RationalMatrixAlgebra (matMul_replace_left matMul_replace_right condVal condVal_one condVal_zero
+  subst_condVal isEq isEq_of_eq isEq_of_ne cell_congr matEq matEqRow matEq_intro matEq_at matEq_refl
+  matEq_symm matEq_trans subst_matEq rationalEq_of_lookups wellFormed_scalarZero integral_zero
+  integral_one matMul matMul_congr matMul_congr_left matMul_congr_right matMul_id_left matMul_id_right
+  matMul_cell matMul_cell_zero subst_matMul wellFormed_congr wellFormedRect wellFormedRow integralRect
+  integralRectRow integralRect_intro integralRect_at integral_congr subst_integralRect identityMat
+  subst_identityMat identityMat_diag identityMat_off unimodular determinant_congr determinant_congr_matEq
+  determinant_matMul determinant_identityMat)
 open RationalPrimeValuation (nonzero subst_nonzero value subst_value congr_value value_multiply)
 open RationalPrimeValuationOrder (zle_refl zle_congr zle_add nonzero_of_rationalEq)
-open RationalRowSpanGaussianEmbedding (matrix subst_matrix matrix_lookup)
+open LeanProofs.IPRA.Foundations.MasterCertificate (subst_entry)
+open RationalRowSpanGaussianEmbedding (matrix subst_matrix matrix_lookup combinationAt column_body_at)
 open RationalScalarDeterminantGaussianEmbedding
   (determinant subst_determinant determinant_embedding determinant_equality_iff)
 
@@ -275,79 +274,19 @@ theorem matEq_blockDiagMat {A A' B B' p q : PTm n}
 
 theorem matMul_zero_left (M K N B : PTm n) :
     Γ ⊢[PRAAx] matEq (matMul (zeroMat M K) B M K N) (zeroMat M N) M N := by
-  refine matEq_intro (matMul (zeroMat M K) B M K N) (zeroMat M N) M N ?_
-  let B₂ := Syn.shift (Syn.shift B)
-  let M₂ := Syn.shift (Syn.shift M)
-  let K₂ := Syn.shift (Syn.shift K)
-  let N₂ := Syn.shift (Syn.shift N)
-  let Δ := lt (var 0) N₂ :: lt (var 1) M₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hcell := matMul_cell_embedding (Γ := Δ) (zeroMat M₂ K₂) B₂ M₂ K₂ N₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0
-  have hzTerms : Δ ⊢[PRAAx] GaussianRationalMatrixFiniteSums.zeroTerms
-      GaussianRationalMatrixFiniteSums.scalarBody K₂
-      (GaussianRationalMatrixFiniteSums.scalarData
-        (matrix (zeroMat M₂ K₂) M₂ K₂) (matrix B₂ K₂ N₂) (var 1) (var 0)) := by
-    ipra_enter [hk]
-    let M₃ := Syn.shift M₂
-    let K₃ := Syn.shift K₂
-    let N₃ := Syn.shift N₂
-    let B₃ := Syn.shift B₂
-    let k : PTm (n + 3) := var 0
-    let i' : PTm (n + 3) := var 2
-    let j' : PTm (n + 3) := var 1
-    let Δ' := lt k K₃ :: Δ.map Fm.shift
-    have hi' : Δ' ⊢[PRAAx] lt i' M₃ := by
-      simpa only [Δ', Δ, List.map_cons, i', M₃, M₂, Fm.shift, subst_lt, Syn.shift,
-        Syn.subst_var, Fin.succ_one_eq_two] using (Prf.hyp1 : Δ ⊢[PRAAx] lt (var 1) M₂).shift.wk
-    have hZ : Δ' ⊢[PRAAx] cell (matrix (zeroMat M₃ K₃) M₃ K₃) i' k ≐ qzero :=
-      (matrix_lookup _ M₃ K₃ i' k hi' Prf.hyp0).eqTrans
-        ((embed_congr (zeroMat_at M₃ K₃ i' k hi' Prf.hyp0)).eqTrans embed_zero)
-    have hbody := GaussianRationalMatrixFiniteSums.scalar_body_at (Γ := Δ')
-      (matrix (zeroMat M₃ K₃) M₃ K₃) (matrix B₃ K₃ N₃) i' j' k
-    simpa only [Δ', M₃, K₃, N₃, B₃, k, i', j', Syn.shift,
-      GaussianRationalMatrixFiniteSums.subst_scalarData, subst_matrix, subst_zeroMat] using
-      hbody.eqTrans ((qmul_congr hZ (.eqRefl _)).eqTrans (GaussianRationalSyntheticDivision.qmul_zero_left _))
-  have hSumZero := GaussianRationalMatrixFiniteSums.sum_zero_of_terms (Γ := Δ) _ K₂ _ hzTerms
-  have hRHS := (embed_congr (zeroMat_at (Γ := Δ) M₂ N₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0)).eqTrans (embed_zero (Γ := Δ))
-  have req := (embed_eq_iff (Γ := Δ) _ _).iffMp (hcell.eqTrans (hSumZero.eqTrans hRHS.eqSymm))
-  simpa only [Δ, B₂, M₂, K₂, N₂, Syn.shift, subst_matMul, subst_zeroMat] using req
+  unfold matEq matEqRow
+  ipra_enter [hi, hj] using [subst_matMul, subst_zeroMat, subst_cell, subst_rationalEq]
+  refine rationalEq_of_eq ((matMul_cell_zero hi hj ?_).eqTrans (zeroMat_at _ _ _ _ hi hj).eqSymm)
+  ipra_enter [hk] with [hi] using [subst_zeroMat]
+  exact RationalDivision.multiply_eq_zero_left (rationalEq_of_eq (zeroMat_at _ _ _ _ hi hk))
 
 theorem matMul_zero_right (M K N A : PTm n) :
     Γ ⊢[PRAAx] matEq (matMul A (zeroMat K N) M K N) (zeroMat M N) M N := by
-  refine matEq_intro (matMul A (zeroMat K N) M K N) (zeroMat M N) M N ?_
-  let A₂ := Syn.shift (Syn.shift A)
-  let M₂ := Syn.shift (Syn.shift M)
-  let K₂ := Syn.shift (Syn.shift K)
-  let N₂ := Syn.shift (Syn.shift N)
-  let Δ := lt (var 0) N₂ :: lt (var 1) M₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hcell := matMul_cell_embedding (Γ := Δ) A₂ (zeroMat K₂ N₂) M₂ K₂ N₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0
-  have hzTerms : Δ ⊢[PRAAx] GaussianRationalMatrixFiniteSums.zeroTerms
-      GaussianRationalMatrixFiniteSums.scalarBody K₂
-      (GaussianRationalMatrixFiniteSums.scalarData
-        (matrix A₂ M₂ K₂) (matrix (zeroMat K₂ N₂) K₂ N₂) (var 1) (var 0)) := by
-    ipra_enter [hk]
-    let M₃ := Syn.shift M₂
-    let K₃ := Syn.shift K₂
-    let N₃ := Syn.shift N₂
-    let A₃ := Syn.shift A₂
-    let k : PTm (n + 3) := var 0
-    let i' : PTm (n + 3) := var 2
-    let j' : PTm (n + 3) := var 1
-    let Δ' := lt k K₃ :: Δ.map Fm.shift
-    have hj' : Δ' ⊢[PRAAx] lt j' N₃ := by
-      simpa only [Δ', Δ, List.map_cons, j', N₃, N₂, Fm.shift, subst_lt, Syn.shift,
-        Syn.subst_var, Fin.succ_zero_eq_one] using (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) N₂).shift.wk
-    have hZ : Δ' ⊢[PRAAx] cell (matrix (zeroMat K₃ N₃) K₃ N₃) k j' ≐ qzero :=
-      (matrix_lookup _ K₃ N₃ k j' Prf.hyp0 hj').eqTrans
-        ((embed_congr (zeroMat_at K₃ N₃ k j' Prf.hyp0 hj')).eqTrans embed_zero)
-    have hbody := GaussianRationalMatrixFiniteSums.scalar_body_at (Γ := Δ')
-      (matrix A₃ M₃ K₃) (matrix (zeroMat K₃ N₃) K₃ N₃) i' j' k
-    simpa only [Δ', M₃, K₃, N₃, A₃, k, i', j', Syn.shift,
-      GaussianRationalMatrixFiniteSums.subst_scalarData, subst_matrix, subst_zeroMat] using
-      hbody.eqTrans ((qmul_congr (.eqRefl _) hZ).eqTrans (GaussianRationalSyntheticDivision.qmul_zero_right _))
-  have hSumZero := GaussianRationalMatrixFiniteSums.sum_zero_of_terms (Γ := Δ) _ K₂ _ hzTerms
-  have hRHS := (embed_congr (zeroMat_at (Γ := Δ) M₂ N₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0)).eqTrans (embed_zero (Γ := Δ))
-  have req := (embed_eq_iff (Γ := Δ) _ _).iffMp (hcell.eqTrans (hSumZero.eqTrans hRHS.eqSymm))
-  simpa only [Δ, A₂, M₂, K₂, N₂, Syn.shift, subst_matMul, subst_zeroMat] using req
+  unfold matEq matEqRow
+  ipra_enter [hi, hj] using [subst_matMul, subst_zeroMat, subst_cell, subst_rationalEq]
+  refine rationalEq_of_eq ((matMul_cell_zero hi hj ?_).eqTrans (zeroMat_at _ _ _ _ hi hj).eqSymm)
+  ipra_enter [hk] with [hj] using [subst_zeroMat]
+  exact RationalDivision.multiply_eq_zero_right (rationalEq_of_eq (zeroMat_at _ _ _ _ hk hj))
 
 theorem matMul_zero_pair_right (A M : PTm n) {B C N K L : PTm n}
     (h : Γ ⊢[PRAAx] matEq (matMul B C N K L) (zeroMat N L) N L) :
@@ -460,121 +399,31 @@ theorem matMul_blockDiag_vcat (U V T1 T2 p q N : PTm n) :
 theorem matMul_hcat_vcat (A1 A2 B1 B2 M p q N : PTm n) :
     Γ ⊢[PRAAx] matEq (matMul (hcatMat A1 A2 M p q) (vcatMat B1 B2 p q N) M (p + q) N)
       (matAdd (matMul A1 B1 M p N) (matMul A2 B2 M q N) M N) M N := by
-  refine matEq_intro (matMul (hcatMat A1 A2 M p q) (vcatMat B1 B2 p q N) M (p + q) N)
-    (matAdd (matMul A1 B1 M p N) (matMul A2 B2 M q N) M N) M N ?_
-  let A1₂ := Syn.shift (Syn.shift A1)
-  let A2₂ := Syn.shift (Syn.shift A2)
-  let B1₂ := Syn.shift (Syn.shift B1)
-  let B2₂ := Syn.shift (Syn.shift B2)
-  let M₂ := Syn.shift (Syn.shift M)
-  let p₂ := Syn.shift (Syn.shift p)
-  let q₂ := Syn.shift (Syn.shift q)
-  let N₂ := Syn.shift (Syn.shift N)
-  let X₂ := hcatMat A1₂ A2₂ M₂ p₂ q₂
-  let Y₂ := vcatMat B1₂ B2₂ p₂ q₂ N₂
-  let Δ := lt (var 0) N₂ :: lt (var 1) M₂ :: Γ.map (Fm.shift ∘ Fm.shift)
-  have hCell := matMul_cell_embedding (Γ := Δ) X₂ Y₂ M₂ (p₂ + q₂) N₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0
-  have hSplit := qsum_split (Γ := Δ) GaussianRationalMatrixFiniteSums.scalarBody p₂ q₂
-    (GaussianRationalMatrixFiniteSums.scalarData
-      (matrix X₂ M₂ (p₂ + q₂)) (matrix Y₂ (p₂ + q₂) N₂) (var 1) (var 0))
-  have hHead : Δ ⊢[PRAAx]
-      GaussianRationalFiniteSum.sum GaussianRationalMatrixFiniteSums.scalarBody p₂
-        (GaussianRationalMatrixFiniteSums.scalarData
-          (matrix X₂ M₂ (p₂ + q₂)) (matrix Y₂ (p₂ + q₂) N₂) (var 1) (var 0)) ≐
-      GaussianRationalMatrixFiniteSums.scalarDot (matrix A1₂ M₂ p₂) (matrix B1₂ p₂ N₂) p₂ (var 1) (var 0) := by
-    unfold GaussianRationalMatrixFiniteSums.scalarDot
-    refine GaussianRationalFiniteSum.sum_congr_bounded _ _ p₂ _ _ ?_
-    ipra_enter [hk]
-    let A1₃ := Syn.shift A1₂; let A2₃ := Syn.shift A2₂
-    let B1₃ := Syn.shift B1₂; let B2₃ := Syn.shift B2₂
-    let M₃ := Syn.shift M₂; let p₃ := Syn.shift p₂; let q₃ := Syn.shift q₂; let N₃ := Syn.shift N₂
-    let k : PTm (n + 3) := var 0
-    let i' : PTm (n + 3) := var 2
-    let j' : PTm (n + 3) := var 1
-    let Δ' := lt k p₃ :: Δ.map Fm.shift
-    have hi' : Δ' ⊢[PRAAx] lt i' M₃ := by
-      simpa only [Δ', Δ, List.map_cons, i', M₃, M₂, Fm.shift, subst_lt, Syn.shift,
-        Syn.subst_var, Fin.succ_one_eq_two] using (Prf.hyp1 : Δ ⊢[PRAAx] lt (var 1) M₂).shift.wk
-    have hj' : Δ' ⊢[PRAAx] lt j' N₃ := by
-      simpa only [Δ', Δ, List.map_cons, j', N₃, N₂, Fm.shift, subst_lt, Syn.shift,
-        Syn.subst_var, Fin.succ_zero_eq_one] using (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) N₂).shift.wk
-    have hkTot : Δ' ⊢[PRAAx] lt k (p₃ + q₃) := Order.lt_add_right q₃ Prf.hyp0
-    have hX : Δ' ⊢[PRAAx]
-        cell (matrix (hcatMat A1₃ A2₃ M₃ p₃ q₃) M₃ (p₃ + q₃)) i' k ≐ cell (matrix A1₃ M₃ p₃) i' k :=
-      (matrix_lookup _ M₃ (p₃ + q₃) i' k hi' hkTot).eqTrans
-        ((embed_congr (hcatMat_left A1₃ A2₃ M₃ p₃ q₃ i' k hi' Prf.hyp0)).eqTrans
-          (matrix_lookup _ M₃ p₃ i' k hi' Prf.hyp0).eqSymm)
-    have hY : Δ' ⊢[PRAAx]
-        cell (matrix (vcatMat B1₃ B2₃ p₃ q₃ N₃) (p₃ + q₃) N₃) k j' ≐ cell (matrix B1₃ p₃ N₃) k j' :=
-      (matrix_lookup _ (p₃ + q₃) N₃ k j' hkTot hj').eqTrans
-        ((embed_congr (vcatMat_top B1₃ B2₃ p₃ q₃ N₃ k j' Prf.hyp0 hj')).eqTrans
-          (matrix_lookup _ p₃ N₃ k j' Prf.hyp0 hj').eqSymm)
-    have hL := GaussianRationalMatrixFiniteSums.scalar_body_at (Γ := Δ')
-      (matrix (hcatMat A1₃ A2₃ M₃ p₃ q₃) M₃ (p₃ + q₃)) (matrix (vcatMat B1₃ B2₃ p₃ q₃ N₃) (p₃ + q₃) N₃) i' j' k
-    have hR := GaussianRationalMatrixFiniteSums.scalar_body_at (Γ := Δ')
-      (matrix A1₃ M₃ p₃) (matrix B1₃ p₃ N₃) i' j' k
-    simpa only [Δ', X₂, Y₂, A1₃, A2₃, B1₃, B2₃, M₃, p₃, q₃, N₃, k, i', j', Syn.shift,
-      GaussianRationalMatrixFiniteSums.subst_scalarData, subst_matrix, subst_hcatMat,
-      subst_vcatMat, PTm.subst_add] using hL.eqTrans ((qmul_congr hX hY).eqTrans hR.eqSymm)
-  have hTail : Δ ⊢[PRAAx]
-      GaussianRationalFiniteSum.sum (addShiftBody GaussianRationalMatrixFiniteSums.scalarBody) q₂
-        (pairT p₂ (GaussianRationalMatrixFiniteSums.scalarData
-          (matrix X₂ M₂ (p₂ + q₂)) (matrix Y₂ (p₂ + q₂) N₂) (var 1) (var 0))) ≐
-      GaussianRationalMatrixFiniteSums.scalarDot (matrix A2₂ M₂ q₂) (matrix B2₂ q₂ N₂) q₂ (var 1) (var 0) := by
-    unfold GaussianRationalMatrixFiniteSums.scalarDot
-    refine GaussianRationalFiniteSum.sum_congr_bounded _ _ q₂ _ _ ?_
-    ipra_enter [hk]
-    let A1₃ := Syn.shift A1₂; let A2₃ := Syn.shift A2₂
-    let B1₃ := Syn.shift B1₂; let B2₃ := Syn.shift B2₂
-    let M₃ := Syn.shift M₂; let p₃ := Syn.shift p₂; let q₃ := Syn.shift q₂; let N₃ := Syn.shift N₂
-    let k : PTm (n + 3) := var 0
-    let i' : PTm (n + 3) := var 2
-    let j' : PTm (n + 3) := var 1
-    let Δ' := lt k q₃ :: Δ.map Fm.shift
-    have hi' : Δ' ⊢[PRAAx] lt i' M₃ := by
-      simpa only [Δ', Δ, List.map_cons, i', M₃, M₂, Fm.shift, subst_lt, Syn.shift,
-        Syn.subst_var, Fin.succ_one_eq_two] using (Prf.hyp1 : Δ ⊢[PRAAx] lt (var 1) M₂).shift.wk
-    have hj' : Δ' ⊢[PRAAx] lt j' N₃ := by
-      simpa only [Δ', Δ, List.map_cons, j', N₃, N₂, Fm.shift, subst_lt, Syn.shift,
-        Syn.subst_var, Fin.succ_zero_eq_one] using (Prf.hyp0 : Δ ⊢[PRAAx] lt (var 0) N₂).shift.wk
-    have hpkTot : Δ' ⊢[PRAAx] lt (p₃ + k) (p₃ + q₃) := Order.add_lt_add_left _ Prf.hyp0
-    have hm : Δ' ⊢[PRAAx] PTm.monus (p₃ + k) p₃ ≐ k := add_monus' k p₃
-    have hX : Δ' ⊢[PRAAx]
-        cell (matrix (hcatMat A1₃ A2₃ M₃ p₃ q₃) M₃ (p₃ + q₃)) i' (p₃ + k) ≐ cell (matrix A2₃ M₃ q₃) i' k :=
-      (matrix_lookup _ M₃ (p₃ + q₃) i' (p₃ + k) hi' hpkTot).eqTrans
-        ((embed_congr ((hcatMat_right A1₃ A2₃ M₃ p₃ q₃ i' (p₃ + k) hi' (le_add_right p₃ k) hpkTot).eqTrans
-          (cell_congr (.eqRefl A2₃) (.eqRefl i') hm))).eqTrans
-          (matrix_lookup _ M₃ q₃ i' k hi' Prf.hyp0).eqSymm)
-    have hY : Δ' ⊢[PRAAx]
-        cell (matrix (vcatMat B1₃ B2₃ p₃ q₃ N₃) (p₃ + q₃) N₃) (p₃ + k) j' ≐ cell (matrix B2₃ q₃ N₃) k j' :=
-      (matrix_lookup _ (p₃ + q₃) N₃ (p₃ + k) j' hpkTot hj').eqTrans
-        ((embed_congr ((vcatMat_bot B1₃ B2₃ p₃ q₃ N₃ (p₃ + k) j' (le_add_right p₃ k) hpkTot hj').eqTrans
-          (cell_congr (.eqRefl B2₃) hm (.eqRefl j')))).eqTrans
-          (matrix_lookup _ q₃ N₃ k j' Prf.hyp0 hj').eqSymm)
-    have hAd := addShiftBody_at (Γ := Δ') GaussianRationalMatrixFiniteSums.scalarBody p₃ k
-      (GaussianRationalMatrixFiniteSums.scalarData
-        (matrix (hcatMat A1₃ A2₃ M₃ p₃ q₃) M₃ (p₃ + q₃)) (matrix (vcatMat B1₃ B2₃ p₃ q₃ N₃) (p₃ + q₃) N₃) i' j')
-    have hL := GaussianRationalMatrixFiniteSums.scalar_body_at (Γ := Δ')
-      (matrix (hcatMat A1₃ A2₃ M₃ p₃ q₃) M₃ (p₃ + q₃)) (matrix (vcatMat B1₃ B2₃ p₃ q₃ N₃) (p₃ + q₃) N₃) i' j' (p₃ + k)
-    have hR := GaussianRationalMatrixFiniteSums.scalar_body_at (Γ := Δ')
-      (matrix A2₃ M₃ q₃) (matrix B2₃ q₃ N₃) i' j' k
-    simpa only [Δ', X₂, Y₂, A1₃, A2₃, B1₃, B2₃, M₃, p₃, q₃, N₃, k, i', j', Syn.shift, subst_pairT,
-      GaussianRationalMatrixFiniteSums.subst_scalarData, subst_matrix, subst_hcatMat,
-      subst_vcatMat, PTm.subst_add] using
-      hAd.eqTrans (hL.eqTrans ((qmul_congr hX hY).eqTrans hR.eqSymm))
-  have hE1 := matMul_cell_embedding (Γ := Δ) A1₂ B1₂ M₂ p₂ N₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0
-  have hE2 := matMul_cell_embedding (Γ := Δ) A2₂ B2₂ M₂ q₂ N₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0
-  have hLHS : Δ ⊢[PRAAx]
-      embed (cell (matMul X₂ Y₂ M₂ (p₂ + q₂) N₂) (var 1) (var 0)) ≐
-      qadd (embed (cell (matMul A1₂ B1₂ M₂ p₂ N₂) (var 1) (var 0)))
-        (embed (cell (matMul A2₂ B2₂ M₂ q₂ N₂) (var 1) (var 0))) :=
-    hCell.eqTrans (hSplit.eqTrans
-      (GaussianRationalSyntheticDivision.qadd_congr (hHead.eqTrans hE1.eqSymm) (hTail.eqTrans hE2.eqSymm)))
-  have hRHS := (embed_congr (matAdd_at (Γ := Δ) (matMul A1₂ B1₂ M₂ p₂ N₂) (matMul A2₂ B2₂ M₂ q₂ N₂)
-    M₂ N₂ (var 1) (var 0) Prf.hyp1 Prf.hyp0)).eqTrans (embed_add _ _)
-  have req := (embed_eq_iff (Γ := Δ) _ _).iffMp (hLHS.eqTrans hRHS.eqSymm)
-  simpa only [Δ, X₂, Y₂, A1₂, A2₂, B1₂, B2₂, M₂, p₂, q₂, N₂, Syn.shift, subst_matMul,
-    subst_hcatMat, subst_vcatMat, subst_matAdd, PTm.subst_add] using req
+  unfold matEq matEqRow
+  ipra_enter [hi, hj] using
+    [subst_matMul, subst_hcatMat, subst_vcatMat, subst_matAdd, subst_cell, subst_rationalEq]
+  refine rationalEq_of_eq (Prf.eqTrans ?_ (matAdd_at _ _ _ _ _ _ hi hj).eqSymm)
+  refine (matMul_cell _ _ _ _ _ _ _ hi hj).eqTrans
+    (Prf.eqTrans ?_ (add_congr (matMul_cell _ _ _ _ _ _ _ hi hj) (matMul_cell _ _ _ _ _ _ _ hi hj)).eqSymm)
+  unfold combinationAt
+  refine (RationalSumSegments.split _ _ _ _).eqTrans (add_congr ?_ ?_)
+  · refine RationalFiniteSum.sum_ext _ _ _ _ _ ?_
+    unfold RationalFiniteSum.termwiseEq
+    ipra_enter [hk] with [hi, hj] using [RationalFiniteSum.subst_term, subst_rationalEq,
+      GaussianRationalRowSpan.subst_columnData, subst_entry, subst_hcatMat, subst_vcatMat]
+    refine rationalEq_of_eq ((column_body_at _ _ _ _).eqTrans (Prf.eqTrans ?_ (column_body_at _ _ _ _).eqSymm))
+    exact multiply_congr (hcatMat_left _ _ _ _ _ _ _ hi hk) (vcatMat_top _ _ _ _ _ _ _ hk hj)
+  · refine RationalFiniteSum.sum_ext _ _ _ _ _ ?_
+    unfold RationalFiniteSum.termwiseEq
+    ipra_enter [hk] with [hi, hj] using [RationalFiniteSum.subst_term, subst_rationalEq,
+      GaussianRationalRowSpan.subst_columnData, subst_entry, subst_hcatMat, subst_vcatMat, subst_pairT]
+    refine rationalEq_of_eq ((GaussianRationalFiniteProduct.offset_at _ _ _ _).eqTrans
+      ((column_body_at _ _ _ _).eqTrans (Prf.eqTrans ?_ (column_body_at _ _ _ _).eqSymm)))
+    refine multiply_congr ?_ ?_
+    · refine (hcatMat_right _ _ _ _ _ _ _ hi (le_add_right _ _) (Order.add_lt_add_left _ hk)).eqTrans ?_
+      exact cell_congr (.eqRefl _) (.eqRefl _) (add_monus' _ _)
+    · refine (vcatMat_bot _ _ _ _ _ _ _ (le_add_right _ _) (Order.add_lt_add_left _ hk) hj).eqTrans ?_
+      exact cell_congr (.eqRefl _) (add_monus' _ _) (.eqRefl _)
 
 /-! ## Section 2: Block Triangular Matrices and Unconditional Block Triangular Determinants -/
 
