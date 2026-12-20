@@ -1,5 +1,5 @@
 import IPRADerivations.Analysis.Complex.DerivativeEstimates
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.RegularizedZetaPartialLimit
+import IPRADerivations.AnalyticNumberTheory.Zeta.RegularizedZetaPartialLimit
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Principal.Bounds.PrincipalRegularizedFactors
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.Taylor.QuarticTaylorApproximation
 

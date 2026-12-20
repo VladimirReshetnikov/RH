@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedUnsmoothing
+import IPRADerivations.AnalyticNumberTheory.Perron.OneSidedUnsmoothing
 import Mathlib.NumberTheory.DirichletCharacter.Orthogonality
 
 /-!
@@ -89,7 +89,7 @@ theorem sum_character_values (m a : ℕ) (hm : 0 < m) (ha : 1 ≤ a) :
     _ = ∑ q ∈ m.divisors, if q ∣ a-1 then (q.totient : ℂ) else 0 := by
       apply Finset.sum_congr rfl
       intro q hq
-      letI : NeZero q := ⟨(Nat.pos_of_mem_divisors hq).ne'⟩
+      let : NeZero q := ⟨(Nat.pos_of_mem_divisors hq).ne'⟩
       simp only [DirichletCharacter.sum_characters_eq, cast_eq_one_iff_dvd a q ha]
     _ = ∑ q ∈ (m.gcd (a-1)).divisors, (q.totient : ℂ) := by
       rw [← Finset.sum_filter]
@@ -127,8 +127,8 @@ theorem log_comparator_eq_sum (m y : ℕ) (hm : 0 < m) :
   intro a ha
   simp only [← Finset.sum_mul, Complex.ofReal_natCast]
   by_cases hp : IsPrimePow a
-  · rw [if_pos hp, sum_character_values m a hm hp.one_lt.le, vonMangoldt_apply, if_pos hp]
-  · rw [if_neg hp, vonMangoldt_eq_zero_iff.mpr hp, Complex.ofReal_zero]
+  · rw [ite_eq_left hp, sum_character_values m a hm hp.one_lt.le, vonMangoldt_apply, ite_eq_left hp]
+  · rw [ite_eq_right hp, vonMangoldt_eq_zero_iff.mpr hp, Complex.ofReal_zero]
     simp
 
 /-- The principal contribution in the report’s normalization. -/
@@ -185,7 +185,7 @@ theorem log_comparator_difference_le (m n : ℕ) (C L : ℝ) (hm : 0 < m)
     _ = ∑ q ∈ m.divisors, (q.totient : ℝ)*r := by
       apply Finset.sum_congr rfl
       intro q hq
-      letI : NeZero q := ⟨(Nat.pos_of_mem_divisors hq).ne'⟩
+      let : NeZero q := ⟨(Nat.pos_of_mem_divisors hq).ne'⟩
       simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, ← Nat.card_eq_fintype_card,
         DirichletCharacter.card_eq_totient_of_hasEnoughRootsOfUnity ℂ q]
     _ = _ := by

@@ -1,7 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Right.RetainedRightContourIntegration
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Nonprincipal.Taylor.NonprincipalExponentTaylorDiskError
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.CharacterSamples.RawCharacterLFunctionReading
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.DirichletRightStripMargin
+import IPRADerivations.AnalyticNumberTheory.Zeta.DirichletRightStripMargin
 
 /-! # The literal retained right-side quotient and its analytic Euler line -/
 

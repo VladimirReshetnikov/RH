@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedPrimeAverage
+import IPRADerivations.AnalyticNumberTheory.Perron.OneSidedPrimeAverage
 
 /-!
 # Unsmoothing the finite prime-power average
@@ -54,11 +54,11 @@ theorem norm_primePowerStep_sub_le {q : ℕ} (χ : DirichletCharacter ℂ q)
     intro n _
     by_cases hn : y < n
     · have hb : (y : ℝ) ∉ Ici (n : ℝ) := not_le_of_gt (show (y : ℝ) < n by exact_mod_cast hn)
-      simp only [if_pos hn,Set.indicator_of_notMem hb,sub_zero,a]
+      simp only [ite_eq_left hn,Set.indicator_of_notMem hb,sub_zero,a]
     · have hny : (n : ℝ) ≤ y := by exact_mod_cast le_of_not_gt hn
       have hb : (y : ℝ) ∈ Ici (n : ℝ) := hny
       have hnv : v ∈ Ici (n : ℝ) := hny.trans hv.1
-      simp only [if_neg hn,Set.indicator_of_mem hb,Set.indicator_of_mem hnv,sub_self]
+      simp only [ite_eq_right hn,Set.indicator_of_mem hb,Set.indicator_of_mem hnv,sub_self]
   have hS : S = Finset.Ioc y (y+H) := by
     ext n
     simp [S,Finset.mem_Ioc,and_comm]

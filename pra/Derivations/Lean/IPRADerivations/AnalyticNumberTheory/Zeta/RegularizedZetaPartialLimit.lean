@@ -1,5 +1,5 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.RegularizedZetaPartialSums
-import Mathlib.Analysis.SumIntegralComparisons
+import IPRADerivations.Analysis.Series.PowerTail
+import IPRADerivations.AnalyticNumberTheory.Zeta.RegularizedZetaPartialSums
 
 /-!
 # Exact continuation and tail of the corrected principal partial sums
@@ -130,40 +130,19 @@ theorem correctedZeta_eq_regularized_character {z : ℂ} (hz : 0 < z.re) :
 theorem partialSum_error_le (N : ℕ) (hN : 0 < N) {z : ℂ} (hz : 0 < z.re) :
     ‖LFunctionTrivChar₁ 1 z-partialSum N z‖ ≤
       ‖z-1‖*‖z‖*((N : ℝ)^(-z.re)/z.re) := by
-  let δ := z.re
-  let C := ‖z-1‖*‖z‖
-  let f := fun u : ℝ => u^(-δ-1)
-  have hN₀ : (0 : ℝ) < N := Nat.cast_pos.2 hN
   have hsum := summable_increment hz
-  have htail : Summable (fun n : ℕ => increment (n+N) z) :=
-    ((summable_nat_add_iff N).2 hsum)
   have hdiff : LFunctionTrivChar₁ 1 z-partialSum N z = ∑' n : ℕ, increment (n+N) z := by
     rw [← correctedZeta_eq_regularized_character hz,correctedZeta,
       ← hsum.sum_add_tsum_nat_add N, sum_increments]
     ring
-  have hi : IntegrableOn f (Ioi (N : ℝ)) := integrableOn_Ioi_rpow_of_lt (by dsimp [δ]; linarith) hN₀
-  have ha : AntitoneOn f (Ici (N : ℝ)) := by
-    intro x hx y _ hxy
-    exact Real.rpow_le_rpow_of_nonpos (hN₀.trans_le hx) hxy (by dsimp [δ]; linarith)
-  have hb (u : ℝ) (hu : u ∈ Ioi (N : ℝ)) : 0 ≤ f u :=
-    Real.rpow_nonneg (hN₀.trans hu).le _
-  have htest := AntitoneOn.tsum_comp_add_le_integral N ha hi hb
-  have hval : (∫ u : ℝ in Ioi (N : ℝ), f u) = (N : ℝ)^(-δ)/δ := by
-    unfold f
-    rw [integral_Ioi_rpow_of_lt (by dsimp [δ]; linarith) hN₀,
-      show -δ-1+1 = -δ by ring, div_neg, neg_div, neg_neg]
-  have hmaj := ((summable_nat_add_iff N).2 (summable_shifted_power hz)).mul_left C
+  have hmaj := ((summable_nat_add_iff N).2 (summable_shifted_power hz)).hasSum
   rw [hdiff]
-  refine (norm_tsum_le_tsum_norm htail.norm).trans ?_
-  calc
-    _ ≤ ∑' n : ℕ, C*f ((n+N+1 : ℕ) : ℝ) := by
-      refine Summable.tsum_le_tsum (fun n => ?_) htail.norm ?_
-      · simpa only [C,f,δ,Nat.cast_add,Nat.cast_one] using norm_increment_le (n+N) hz
-      · simpa only [f,δ,Nat.cast_add,Nat.cast_one,add_assoc] using hmaj
-    _ = C*∑' n : ℕ, f ((n+N+1 : ℕ) : ℝ) := by rw [tsum_mul_left]
-    _ ≤ C*((N : ℝ)^(-δ)/δ) := by
-      apply mul_le_mul_of_nonneg_left _ (by dsimp only [C]; positivity)
-      rw [← hval]
-      exact htest
+  refine (tsum_of_norm_bounded (f := fun n => increment (n + N) z)
+    (hmaj.mul_left (‖z-1‖ * ‖z‖)) (fun n => norm_increment_le (n + N) hz)).trans ?_
+  refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+  have htest := LeanProofs.IPRA.Analysis.tsum_nat_rpow_tail_le hN
+    (by linarith only [hz] : -z.re - 1 < -1)
+  rw [sub_add_cancel, neg_div_neg_eq] at htest
+  simpa only [Nat.cast_add, Nat.cast_one] using htest
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RegularizedZetaPartialSums

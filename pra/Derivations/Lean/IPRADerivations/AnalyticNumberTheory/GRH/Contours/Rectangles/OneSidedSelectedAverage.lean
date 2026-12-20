@@ -1,4 +1,8 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedSignedAverage
+import IPRADerivations.AnalyticNumberTheory.Zeta.OneSidedEulerLine
+import IPRADerivations.AnalyticNumberTheory.Perron.OneSidedPrimeAverage
+import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Right.OneSidedRightEdgeError
+import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.Taylor.QuarticTaylorContourResidues
+import IPRADerivations.AnalyticNumberTheory.Perron.OneSidedSignedAverage
 
 /-!
 # Evaluate the selected contour bound on the exact Euler line
@@ -9,27 +13,26 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.OneSidedSelectedAverage
 
 open Complex MeasureTheory Set
-open OneSidedPerronInversion (eulerPoint eulerPoint_re eulerPoint_im)
+open OneSidedPerronInversion (eulerPoint_eq eulerPoint)
 open OneSidedRectangleIntegral (rectIntegral)
 open OneSidedSplitPolynomial (splitPolynomial)
 open OneSidedRectangleResidues (crossed)
 open OneSidedHorizontalError (smoothingKernel)
-open OneSidedEulerLine (norm_neg_logDeriv_LFunction_le_two split_horizontal_with_euler_tails)
+open OneSidedEulerLine (integrable_euler_negLogDeriv
+  intervalIntegrable_euler_phi split_horizontal_with_euler_tails)
 open QuarticTaylorContour (leading_ne_zero_of_eval_ne_zero im_ne_of_safetyRadius)
-open QuarticTaylorContourResidues (smoothingKernel_right split_report_signed_residues)
+open QuarticTaylorContourResidues (split_report_signed_residues)
 open OneSidedLeftMesh (safetyRadius)
 open OneSidedLocalMajorant (phi)
 open OneSidedPrimeAverage (finitePrimePowerStep euler_smoothed_stepAverage_exact integrable_euler_smoothingKernel)
 open OneSidedSignedAverage (signed_integral_budget)
 open scoped Interval BigOperators
 
-private theorem eulerPoint_eq (t : ℝ) : eulerPoint t = ⟨2,t⟩ :=
-  Complex.ext (eulerPoint_re t) (eulerPoint_im t)
-
+-- Preserve the nonprincipal hypothesis for callers of the original estimate.
 /-- Combine the signed and numerical contour inputs for the selected
 rectangle with the exact prime-power average. -/
 theorem selected_smoothed_average_bound {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
-    (hχ : χ ≠ 1) (ids : Finset ℕ) (α : ℕ → ℂ) (lead : ℂ) (hlead : lead ≠ 0)
+    (ids : Finset ℕ) (α : ℕ → ℂ) (lead : ℂ) (hlead : lead ≠ 0)
     (y Y : ℕ) (h : ℝ) (hy : 1 ≤ y) (hyY : y ≤ Y) (hh' : 1 ≤ h)
     {J c T : ℝ} (hJ : 1 ≤ J) (hT : J ≤ T) (hclo : 1/4 ≤ c) (hc₂ : c ≤ 2)
     (hheight : 10^6*((q : ℝ)+20)^2*((Y : ℝ)+1)^3 ≤ J)
@@ -48,7 +51,6 @@ theorem selected_smoothed_average_bound {q : ℕ} [NeZero q] (χ : DirichletChar
     ‖(∫ v : ℝ in (y : ℝ)..(Y : ℝ), finitePrimePowerStep χ Y v)/(h : ℂ)‖ ≤
       (∑ i ∈ crossed ids α c 2 (-T) T, ‖K (α i)‖)+
         (‖∫ t in -T..T, phi ids α lead 0 ⟨c,t⟩*K ⟨c,t⟩‖ + 2)/(2*Real.pi) := by
-  let P := splitPolynomial ids α lead
   let F := χ.LFunction
   let K := smoothingKernel y Y h
   let f := fun t : ℝ => K (eulerPoint t)*(-deriv F (eulerPoint t)/F (eulerPoint t))
@@ -61,41 +63,18 @@ theorem selected_smoothed_average_bound {q : ℕ} [NeZero q] (χ : DirichletChar
   have hY₀ : (0 : ℝ) < Y := hy₀.trans_le hyY'
   have hh₀ : (0 : ℝ) < h := zero_lt_one.trans_le hh'
   have hT₀ : 0 ≤ T := (_root_.zero_le_one.trans hJ).trans hT
-  have heuler : Continuous eulerPoint := by unfold eulerPoint; fun_prop
-  have hKc : Continuous (fun t : ℝ => K (eulerPoint t)) := by
-    rw [← continuousOn_univ]
-    exact (smoothingKernel_right y Y h hy₀ hY₀ hh₀).continuousOn.comp
-      heuler.continuousOn (fun t _ => by simp)
-  have hFc : Continuous (fun t : ℝ => -deriv F (eulerPoint t)/F (eulerPoint t)) := by
-    rw [← continuousOn_univ]
-    exact (DirichletCharacter.continuousOn_neg_logDeriv_LFunction_of_nontriv hχ).comp
-      heuler.continuousOn (fun t _ => χ.LFunction_ne_zero_of_one_le_re (Or.inl hχ) (by simp))
-  have hfi : Integrable f := by
-    have hKi := integrable_euler_smoothingKernel hy₀ hY₀ hh₀
-    refine (hKi.norm.mul_const 2).mono' (hKc.mul hFc).aestronglyMeasurable ?_
-    exact Filter.Eventually.of_forall fun t => by
-      rw [norm_mul]
-      exact mul_le_mul_of_nonneg_left (norm_neg_logDeriv_LFunction_le_two χ (eulerPoint_re t)) (norm_nonneg _)
+  have hKi := integrable_euler_smoothingKernel hy₀ hY₀ hh₀
+  have hfi : Integrable f := integrable_euler_negLogDeriv χ hKi
   have hgi : IntervalIntegrable (fun t : ℝ => g (eulerPoint t)) volume (-T) T := by
-    have hden : ∀ t ∈ Icc (-T) T, P.eval (eulerPoint t) ≠ 0 := fun t ht => by
-      rw [eulerPoint_eq]
-      exact hrightP t (abs_le.2 ht)
-    have hcont : ContinuousOn (fun t : ℝ =>
-        (-(P.derivative.eval (eulerPoint t))/P.eval (eulerPoint t))*K (eulerPoint t)) (Icc (-T) T) :=
-      (((P.derivative.continuous.comp heuler).neg.continuousOn.div
-        (P.continuous.comp heuler).continuousOn hden).mul hKc.continuousOn)
-    apply ContinuousOn.intervalIntegrable_of_Icc (neg_le_self hT₀)
-    apply hcont.congr
-    intro t _
-    change phi ids α lead 0 (eulerPoint t)*K (eulerPoint t) =
-      -(P.derivative.eval (eulerPoint t))/P.eval (eulerPoint t)*K (eulerPoint t)
-    rw [phi,zero_div,AddZeroClass.add_zero,logDeriv_apply]
-    rw [Polynomial.deriv, neg_div]
+    refine intervalIntegrable_euler_phi ids α lead 0 hKi.intervalIntegrable (neg_le_self hT₀) ?_
+    intro t ht
+    rw [eulerPoint_eq]
+    exact hrightP t (abs_le.2 ht)
   have hoth :
       ‖∫ x : ℝ in c..2, g ⟨x,T⟩‖+‖∫ x : ℝ in c..2, g ⟨x,-T⟩‖+
       ‖∫ t : ℝ in Ioi T, f t‖+‖∫ t : ℝ in Ioi T, f (-t)‖ < 1 := by
     simpa only [g,f,F,K,eulerPoint_eq,_root_.mul_comm] using
-      split_horizontal_with_euler_tails χ hχ ids α lead hlead hJ hT hy' hyY' hh'
+      split_horizontal_with_euler_tails χ 0 ids α lead hlead hJ hT hy' hyY' hh'
         hclo hc₂ hheight hsep hn
   have hnorm := signed_integral_budget hfi hgi hsign hrerr hoth
   have hav :
@@ -109,7 +88,7 @@ theorem selected_smoothed_average_bound {q : ℕ} [NeZero q] (χ : DirichletChar
 /-- Assemble the signed residue identity, right-edge error, and contour bounds
 into the smoothed prime-power average on a selected rectangle. -/
 theorem selected_smoothed_average_of_contour {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
-    (hχ : χ ≠ 1) (ids : Finset ℕ) (α : ℕ → ℂ) (lead : ℂ)
+    (ids : Finset ℕ) (α : ℕ → ℂ) (lead : ℂ)
     (y Y H : ℕ) (hy : 1 ≤ y) (hH : 1 ≤ H) (hY : Y = y+H)
     {J : ℕ} {c T : ℝ} (hJ : 1 ≤ J) (hc' : c ∈ Icc (1/4 : ℝ) (3/8))
     (hT : T ∈ Icc (J : ℝ) ((J : ℝ)+1))
@@ -152,7 +131,7 @@ theorem selected_smoothed_average_of_contour {q : ℕ} [NeZero q] (χ : Dirichle
       simp only [div_eq_mul_inv]; ring
     simp_rw [hp]
     exact hrerr hy₀ hh₀ hY' hT₀
-  exact selected_smoothed_average_bound χ hχ ids α lead hlead y Y H
+  exact selected_smoothed_average_bound χ ids α lead hlead y Y H
     hy hyY hh' hJ' hT.1 hc'.1 hc₂ hheight (im_ne_of_safetyRadius hhs) hn hrightP hsign hrerr'
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.OneSidedSelectedAverage

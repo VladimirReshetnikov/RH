@@ -27,6 +27,12 @@ def eulerPoint (t : ℝ) : ℂ := (2 : ℂ)+(t : ℂ)*I
 @[simp] theorem eulerPoint_im (t : ℝ) : (eulerPoint t).im = t := by
   simp [eulerPoint, Complex.add_im, Complex.mul_im]
 
+theorem eulerPoint_eq (t : ℝ) : eulerPoint t = ⟨2,t⟩ :=
+  Complex.ext (eulerPoint_re t) (eulerPoint_im t)
+
+theorem continuous_eulerPoint : Continuous eulerPoint :=
+  continuous_const.add (Complex.continuous_ofReal.mul continuous_const)
+
 theorem eulerPoint_ne_zero (t : ℝ) : eulerPoint t ≠ 0 := by
   intro h
   have hh := congrArg Complex.re h

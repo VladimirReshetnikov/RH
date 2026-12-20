@@ -1,4 +1,4 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedUnsmoothing
+import IPRADerivations.AnalyticNumberTheory.Perron.OneSidedUnsmoothing
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.Taylor.QuarticTaylorContourResidues
 import Mathlib.NumberTheory.LSeries.Nonvanishing
 
@@ -118,7 +118,7 @@ theorem split_principal_weighted_residues {ι : Type*} (s : Finset ι) (α : ι 
     simp only [phi,zero_div,AddZeroClass.add_zero,one_div]
     ring
   have hpole := weighted_pole hab hcd hu hbox hK 1 hnot
-  rw [if_pos h₁] at hpole
+  rw [ite_eq_left h₁] at hpole
   rw [rectIntegral_congr hab hcd hsplit, rectIntegral_add hI hIp,
     split_weighted_residues s α lead hab hcd hu hbox hK hP, hpole]
   ring

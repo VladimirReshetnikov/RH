@@ -1,7 +1,7 @@
 import IPRADerivations.Analysis.Complex.WiderBoxCountedMargin
 import IPRADerivations.AnalyticNumberTheory.GRH.Certificates.Reports.WiderBoxGridPrecision
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.DirichletWiderBoxBounds
-import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Shared.DirichletRightStripMargin
+import IPRADerivations.AnalyticNumberTheory.Zeta.DirichletRightStripMargin
 
 /-!
 # Literal contour grids at the Jensen resolution

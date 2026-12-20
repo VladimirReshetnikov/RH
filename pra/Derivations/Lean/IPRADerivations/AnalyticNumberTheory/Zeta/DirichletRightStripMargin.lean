@@ -1,6 +1,5 @@
+import IPRADerivations.Analysis.Series.PowerTail
 import Mathlib.NumberTheory.LSeries.DirichletContinuation
-import Mathlib.Analysis.SumIntegralComparisons
-import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 
 /-!
 # Uniform Dirichlet margins to the right of one
@@ -27,18 +26,8 @@ private theorem tsum_rpow_neg_le {σ : ℝ} (hσ : 1 < σ) :
     Real.summable_nat_rpow.2 hneg
   have htail : Summable (fun n : ℕ => ((n + 1 : ℕ) : ℝ) ^ (-σ)) :=
     hs.comp_injective Nat.succ_injective
-  have hone : (0 : ℝ) < ((1 : ℕ) : ℝ) := Nat.cast_pos.2 Nat.one_pos
-  have hant : AntitoneOn (fun x : ℝ => x ^ (-σ)) (Ici ((1 : ℕ) : ℝ)) := by
-    intro x hx y _ hxy
-    exact Real.rpow_le_rpow_of_nonpos (hone.trans_le hx) hxy (neg_nonpos.2 hσ₀.le)
-  have htailBound := hant.tsum_comp_add_le_integral 1
-    (integrableOn_Ioi_rpow_of_lt hneg hone)
-    (fun _ hx => Real.rpow_nonneg (hone.trans (mem_Ioi.1 hx)).le _)
-  have hI : (∫ x : ℝ in Ioi 1, x ^ (-σ)) = 1 / (σ - 1) := by
-    rw [integral_Ioi_rpow_of_lt hneg zero_lt_one, Real.one_rpow, neg_div, show -σ + 1 = -(σ - 1) by ring,
-      div_neg, neg_neg]
-  have htail' : (∑' n : ℕ, ((n + 1 + 1 : ℕ) : ℝ) ^ (-σ)) ≤ 1 / (σ - 1) := by
-    simpa only [Nat.cast_one, hI] using htailBound
+  have htail' := LeanProofs.IPRA.Analysis.tsum_nat_rpow_tail_le Nat.one_pos hneg
+  rw [Nat.cast_one, Real.one_rpow, show -σ + 1 = -(σ - 1) by ring, neg_div_neg_eq] at htail'
   rw [hs.tsum_eq_zero_add, Nat.cast_zero, Real.zero_rpow hσne, zero_add,
     htail.tsum_eq_zero_add, Nat.zero_add, Nat.cast_one, Real.one_rpow]
   exact add_le_add (le_refl (1 : ℝ)) htail'
@@ -63,7 +52,7 @@ theorem norm_reciprocal_series_le {q : ℕ} (χ : DirichletCharacter ℂ q)
       change ‖χ n * (μ n : ℂ)‖ ≤ 1
       rw [norm_mul]
       exact (mul_le_mul (χ.norm_le_one n) hμ (norm_nonneg _) zero_le_one).trans_eq (one_mul _)
-    rw [LSeries.norm_term_eq, if_neg hn]
+    rw [LSeries.norm_term_eq, ite_eq_right hn]
     refine (div_le_div_of_nonneg_right hg (Real.rpow_pos_of_pos hn₀ _).le).trans ?_
     rw [one_div, ← Real.rpow_neg hn₀.le]
     exact Real.rpow_le_rpow_of_exponent_le hn₁ (neg_le_neg hz)

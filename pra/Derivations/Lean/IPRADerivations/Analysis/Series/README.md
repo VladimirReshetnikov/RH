@@ -2,7 +2,9 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **29 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Infinite and finite series estimates: Basel identity, Bernoulli numbers/bounds, harmonic series, reciprocal squares, and telescoping series.
+This directory contains **30 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Infinite and finite series estimates: Basel identity, Bernoulli numbers/bounds, harmonic series, reciprocal squares, and telescoping series.
+
+[PowerTail.lean](PowerTail.lean) gives the integral bound for the sum of the powers `n^p` beyond a positive cutoff when `p < -1`. The proof works in the standard model.
 
 ## Subdirectories
 

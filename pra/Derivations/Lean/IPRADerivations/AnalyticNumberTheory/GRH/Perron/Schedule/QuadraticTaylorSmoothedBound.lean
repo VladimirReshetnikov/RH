@@ -23,7 +23,7 @@ open StandardGaussian (readGaussian)
 open QuadraticTaylorSplit (reportRoots leading reportPolynomial)
 open QuadraticTaylorRightContour (precision)
 open QuadraticTaylorContour (report_contour)
-open QuadraticCharacterReading (character character_ne_principal)
+open QuadraticCharacterReading (character)
 open QuadraticRightBoxGrid (GridCertified)
 open QuadraticRightEdgeError (report_right_error)
 open QuarticTaylorContour (weight bins bottom eval_ne_zero_of_lower)
@@ -78,7 +78,7 @@ theorem report_smoothed_average_bound
       ‖(∫ v : ℝ in (y : ℝ)..(termValue Y e : ℝ), finitePrimePowerStep χ (termValue Y e) v)/(H : ℂ)‖ ≤
         (∑ i ∈ crossed ids α c 2 (-T) T, ‖K (α i)‖)+
           (‖∫ t in -T..T, phi ids α lead 0 ⟨c,t⟩*K ⟨c,t⟩‖+2)/(2*Real.pi) := by
-  letI : NeZero (termValue q e) := ⟨hq.ne_zero⟩
+  let : NeZero (termValue q e) := ⟨hq.ne_zero⟩
   let s := rightErrorStage J Y
   let k := precision q J D s
   let R := reportRoots q J k
@@ -92,7 +92,7 @@ theorem report_smoothed_average_bound
     report_contour q J L rightHeight D s e H (termValue Y e) hq hq₂ hL hD hJ hlo hhi hc
   have hTH : height jMax M b ≤ (termValue rightHeight e : ℝ) := hT.2.trans (by exact_mod_cast hlo)
   exact ⟨a,ha,b,hb,hc',hT,hcut,hleft,hhs,hleft_cost,
-    selected_smoothed_average_of_contour χ (character_ne_principal _ hq hq₂) ids α lead
+    selected_smoothed_average_of_contour χ ids α lead
       y (termValue Y e) H hy hH hY hJ hc' hT hheight hhs hleft hhoriz
       (fun t ht => eval_ne_zero_of_lower hD (hright t ht).1) hhoriz_cost
       fun hy₀ hh₀ hY' hT₀ => report_right_error q J L rightHeight D Y e hy₀ hh₀ hY' hT₀ hT.2 hTH hq hq₂ hL hD hhi hc⟩

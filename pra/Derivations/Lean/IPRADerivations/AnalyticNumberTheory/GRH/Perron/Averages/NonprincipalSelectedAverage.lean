@@ -112,7 +112,7 @@ theorem selected_average
   have hlead : lead ≠ 0 :=
     leading_ne_zero_of_eval_ne_zero (hmargin ⟨2,0⟩ (inBox_two hL (by simp [Nat.cast_nonneg])))
   have hleft := splitPolynomial_left_ne_zero hlead hls
-  have haverage := selected_smoothed_average_of_contour χ hχ s α lead y (termValue Y e) H
+  have haverage := selected_smoothed_average_of_contour χ s α lead y (termValue Y e) H
     hy hH hY hJ hc' hT hheight hhs hleft
     (fun x => ⟨splitPolynomial_horiz_ne_zero hlead (fun i hi => (hhs i hi).1) x,
       splitPolynomial_horiz_ne_zero hlead (fun i hi => (hhs i hi).2) x⟩)

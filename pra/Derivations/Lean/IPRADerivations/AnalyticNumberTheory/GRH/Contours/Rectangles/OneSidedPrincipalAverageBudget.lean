@@ -1,5 +1,9 @@
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedPrincipalEulerTail
-import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedSignedAverage
+import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.OneSidedPrincipalPole
+import IPRADerivations.AnalyticNumberTheory.Perron.OneSidedPrimeAverage
+import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Right.OneSidedRightEdgeError
+import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.Taylor.QuarticTaylorContourResidues
+import IPRADerivations.AnalyticNumberTheory.Zeta.OneSidedPrincipalEulerTail
+import IPRADerivations.AnalyticNumberTheory.Perron.OneSidedSignedAverage
 
 /-!
 # The centered principal average on a certified rectangle
@@ -15,24 +19,21 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.OneSidedPrincipalAverageBudget
 
 open Complex DirichletCharacter MeasureTheory Set
-open OneSidedPerronInversion (eulerPoint eulerPoint_re eulerPoint_im)
+open OneSidedPerronInversion (eulerPoint_eq eulerPoint eulerPoint_re eulerPoint_im)
 open OneSidedRectangleIntegral (rectIntegral boundary)
 open OneSidedRectangleResidues (crossed)
 open OneSidedSplitPolynomial (splitPolynomial)
 open OneSidedLocalMajorant (phi)
 open OneSidedPrincipalPole (logDeriv_principal_euler_line split_principal_smoothing_residues
   principal_unsmoothing_bound)
-open OneSidedPrincipalEulerTail (continuousOn_principal_negLogDeriv principal_horizontal_with_euler_tails)
 open OneSidedRightEdgeError (kernel_norm_right)
 open OneSidedHorizontalError (smoothingKernel)
-open OneSidedEulerLine (norm_neg_logDeriv_LFunction_le_two)
+open OneSidedEulerLine (integrable_euler_negLogDeriv
+  intervalIntegrable_euler_phi)
+open OneSidedPrincipalEulerTail (principal_horizontal_with_euler_tails)
 open OneSidedPrimeAverage (finitePrimePowerStep euler_smoothed_stepAverage_exact integrable_euler_smoothingKernel)
 open OneSidedSignedAverage (signed_centered_integral_budget)
-open QuarticTaylorContourResidues (smoothingKernel_right)
 open scoped BigOperators Interval
-
-private theorem eulerPoint_eq (t : ℝ) : eulerPoint t = ⟨2,t⟩ :=
-  Complex.ext (eulerPoint_re t) (eulerPoint_im t)
 
 /-- The reciprocal correction cancels exactly in the right-side
 discrepancy with the regularized principal function. -/
@@ -102,42 +103,13 @@ theorem principal_centered_average_bound
     rw [hsign']
     unfold res
     ring
-  have heuler : Continuous eulerPoint := by unfold eulerPoint; fun_prop
-  have hKc : Continuous (fun t : ℝ => K (eulerPoint t)) := by
-    rw [← continuousOn_univ]
-    exact (smoothingKernel_right y Y H hy₀ hY₀ hh₀).continuousOn.comp
-      heuler.continuousOn (fun t _ => by simp)
-  have hFc : Continuous (fun t : ℝ => -deriv F (eulerPoint t)/F (eulerPoint t)) := by
-    rw [← continuousOn_univ]
-    exact (continuousOn_principal_negLogDeriv q).comp heuler.continuousOn
-      (fun t _ => by change 1 < (eulerPoint t).re; simp)
-  have hfi : Integrable f := by
-    have hKi := integrable_euler_smoothingKernel hy₀ hY₀ hh₀
-    refine (hKi.norm.mul_const 2).mono' (hKc.mul hFc).aestronglyMeasurable ?_
-    exact Filter.Eventually.of_forall fun t => by
-      rw [norm_mul]
-      exact mul_le_mul_of_nonneg_left
-        (norm_neg_logDeriv_LFunction_le_two (1 : DirichletCharacter ℂ q) (eulerPoint_re t))
-        (norm_nonneg _)
-  have hpoly (t : ℝ) (ht : t ∈ Icc (-T) T) : P.eval (eulerPoint t) ≠ 0 := by
+  have hKi := integrable_euler_smoothingKernel hy₀ hY₀ hh₀
+  have hfi : Integrable f := integrable_euler_negLogDeriv (1 : DirichletCharacter ℂ q) hKi
+  have hgi : IntervalIntegrable (fun t : ℝ => g (eulerPoint t)) volume (-T) T := by
+    refine intervalIntegrable_euler_phi s α lead 1 hKi.intervalIntegrable (neg_le_self hT₀.le) ?_
+    intro t ht
     apply hP
     exact Or.inr (Complex.mem_reProdIm.2 ⟨by rw [eulerPoint_re]; simp, by rwa [eulerPoint_im]⟩)
-  have hgi : IntervalIntegrable (fun t : ℝ => g (eulerPoint t)) volume (-T) T := by
-    have hrec : Continuous (fun t : ℝ => 1/(eulerPoint t-1)) := by
-      refine continuous_const.div (heuler.sub continuous_const) (fun t => sub_ne_zero.mpr ?_)
-      intro he
-      have ht := congrArg Complex.re he
-      norm_num at ht
-    have hp : ContinuousOn (fun t : ℝ =>
-        -(P.derivative.eval (eulerPoint t)/P.eval (eulerPoint t))) (Icc (-T) T) :=
-      ((P.derivative.continuous.comp heuler).continuousOn.div
-         (P.continuous.comp heuler).continuousOn hpoly).neg
-    apply ContinuousOn.intervalIntegrable_of_Icc (neg_le_self hT₀.le)
-    refine ((hp.add hrec.continuousOn).mul hKc.continuousOn).congr ?_
-    intro t _
-    change phi s α lead 1 (eulerPoint t)*K (eulerPoint t) =
-      (-(P.derivative.eval (eulerPoint t)/P.eval (eulerPoint t))+1/(eulerPoint t-1))*K (eulerPoint t)
-    rw [phi,logDeriv_apply,Polynomial.deriv]
   have hrerr : ‖∫ t in -T..T, g (eulerPoint t)-f t‖ < 1 := by
     have hpoint (t : ℝ) (ht : t ∈ Ι (-T) T) :
         ‖g (eulerPoint t)-f t‖ ≤ ε*(Y : ℝ)^2 := by
@@ -163,8 +135,8 @@ theorem principal_centered_average_bound
       ‖∫ x : ℝ in c..2, g ⟨x,T⟩‖+‖∫ x : ℝ in c..2, g ⟨x,-T⟩‖+
       ‖∫ t : ℝ in Ioi T, f t‖+‖∫ t : ℝ in Ioi T, f (-t)‖ < 1 := by
     simpa only [g,f,K,F,eulerPoint_eq,_root_.mul_comm] using
-      principal_horizontal_with_euler_tails q s α lead hlead hJ hT hy' hyY' hh'
-        hc.1 hc₂ hheight hsep hnorm
+      principal_horizontal_with_euler_tails q s α lead hlead
+        hJ hT hy' hyY' hh' hc.1 hc₂ hheight hsep hnorm
   have hnormed := signed_centered_integral_budget hfi hgi hsign hrerr hoth
   have hav :
       (∫ t : ℝ, f t)/((2*Real.pi : ℝ) : ℂ) =
