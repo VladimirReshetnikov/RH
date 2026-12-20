@@ -22,7 +22,7 @@ open GaussianRationalHorner (qadd qmul positive_product)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qone)
 open GaussianRationalMetric (qsub)
 open GaussianReciprocalHorner (qmul_associative)
-open GaussianRationalPowerAlgebra (qmul_commutative)
+open GaussianRationalPowerAlgebra (commute_nested qmul_commutative)
 open GaussianDominantPairAlgebra (radiusPoint radius_congr radius_multiply)
 open GaussianEulerIncompleteFactorialDenominator (radius_add_same)
 open GaussianEulerWeightedHalfDecay (radius_rescale)
@@ -62,11 +62,6 @@ theorem mean_decomposition (q p : PTm n) (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)
   exact (radius_rescale U q p hqp hp1).eqSymm.eqTrans ((radius_congr e.eqSymm (.eqRefl _)).eqTrans
     ((radius_add_same V U Q hQ).eqSymm.eqTrans (qadd_congr newDensity.eqSymm removedDensity.eqSymm)))
 
-private theorem move_factor (a b c : PTm n) :
-    Γ ⊢[PRAAx] qmul a (qmul b c) ≐ qmul b (qmul a c) :=
-  (qmul_associative _ _ _).eqSymm.eqTrans
-    ((qmul_congr (qmul_commutative _ _) (.eqRefl _)).eqTrans (qmul_associative _ _ _))
-
 /-- At an aligned cutoff, a common multiplicative weight makes the
 pole correction satisfy the exact fresh-prime Euler relation. -/
 theorem aligned_boundary (q p L x y w : PTm n)
@@ -87,7 +82,7 @@ theorem aligned_boundary (q p L x y w : PTm n)
   have part : Γ ⊢[PRAAx] qmul (qmul mu F) (qmul X x) ≐ qmul w (boundaryValue q L y) :=
     (qmul_associative _ _ _).eqTrans
       ((qmul_congr (.eqRefl mu) ((qmul_associative _ _ _).eqSymm.eqTrans (qmul_congr scale hw))).eqTrans
-        ((qmul_congr (.eqRefl mu) (move_factor Y w y)).eqTrans (move_factor mu w (qmul Y y))))
+        ((qmul_congr (.eqRefl mu) (commute_nested Y w y)).eqTrans (commute_nested mu w (qmul Y y))))
   have density := mean_decomposition q p hq hp hnew
   have distr : Γ ⊢[PRAAx] qmul (qadd (mean (q*p)) (qmul mu F)) (qmul X x) ≐
       qadd (qmul (mean (q*p)) (qmul X x)) (qmul (qmul mu F) (qmul X x)) :=
@@ -112,7 +107,7 @@ theorem aligned_regularized (q p L z H I S x y w : PTm n)
   have cut := aligned_boundary q p L x y w hq hp hnew hw
   have head : Γ ⊢[PRAAx] qmul A H ≐ qadd (qmul A I) (qmul w (qmul A S)) :=
     (qmul_congr (.eqRefl _) hH).eqTrans ((qmul_add _ _ _).eqTrans
-      (qadd_congr (.eqRefl _) (move_factor A w S)))
+      (qadd_congr (.eqRefl _) (commute_nested A w S)))
   exact (qadd_congr head cut).eqTrans ((GaussianRationalFiniteSum.add_shuffle _ _ _ _).eqTrans
     (qadd_congr (.eqRefl _) (qmul_add _ _ _).eqSymm))
 

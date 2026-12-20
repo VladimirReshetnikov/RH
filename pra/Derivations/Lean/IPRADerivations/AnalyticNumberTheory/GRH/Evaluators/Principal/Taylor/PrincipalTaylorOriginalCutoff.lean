@@ -15,8 +15,7 @@ open GaussianRationalHorner (canonical evaluate qadd qmul hornerF)
 open GaussianRationalMetric (bounded distanceBounded subst_bounded)
 open GaussianRationalReciprocal (power)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr)
-open GaussianRationalPowerAlgebra (qmul_commutative)
-open GaussianReciprocalHorner (qmul_associative)
+open GaussianRationalPowerAlgebra (commute_nested qmul_commutative)
 open GaussianRationalCoefficientScaling (qmul_add)
 open GaussianRationalDistanceOrder (distance_congr)
 open GaussianRationalRoundedPower (distance_mul_left_one)
@@ -75,11 +74,6 @@ private theorem previous_distance (q H L p A V j d z : PTm n)
       (distance_mul_left_one hD hz (head_degree_distance q H L p A V i d z hq hH hA hAV hc hz
         (le_trans (le_of_lt (Common.pred_lt e)) hjd)))
 
-private theorem distribute (x y z : PTm n) :
-    Γ ⊢[PRAAx] qmul x (qmul y z) ≐ qmul y (qmul x z) :=
-  (qmul_associative _ _ _).eqSymm.eqTrans
-    ((qmul_congr (qmul_commutative _ _) (.eqRefl _)).eqTrans (qmul_associative _ _ _))
-
 def degreeCost (A V d : PTm n) : PTm n := (monus (succ A+two) one+V+two)*pw V d
 
 theorem degree_distance (q H L p A V j d z : PTm n)
@@ -104,7 +98,7 @@ theorem degree_distance (q H L p A V j d z : PTm n)
       qadd (qadd (qmul T (qmul w (coefficient N p q a j))) (previous q N p a j z))
         (qmul w (boundaryCoefficient q N p a j)) :=
     (qmul_add _ _ _).eqTrans (qadd_congr ((qmul_add _ _ _).eqTrans
-      (qadd_congr (distribute w T _) (qmul_commutative _ _))) (.eqRefl _))
+      (qadd_congr (commute_nested w T _) (qmul_commutative _ _))) (.eqRefl _))
   have read' (N : PTm n) := (read N).eqSymm.eqTrans (qmul_commutative _ _)
   exact distance_congr (read' (H+L)) (read' H) (by unfold degreeCost; dsimp only [a]; ipra_ring) (.eqRefl _)
     (add_distances hD (add_distances hD head prev) pole)

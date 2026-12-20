@@ -10,6 +10,7 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CyclotomicTowerNormOrbit
 
 open_ipra
 open LeanProofs.IPRA.Analysis
+open GaussianRationalPowerAlgebra (commute_nested)
 open LeanProofs.IPRA.Foundations.MasterCertificate (entry subst_entry)
 open GaussianMonicCompanionAction (column column_lookup multiplication_matrix_cell)
 open GaussianMonicOrbitCoordinates (literal_stage_coordinates)
@@ -36,10 +37,6 @@ theorem at_index (G A f t k : PTm n)
     Γ ⊢[PRAAx] entry G k ≐ qmul t (entry A k) := by
   ipra_elim h at k with [hk] using [scaled,subst_entry,subst_qmul]
 
-private theorem commute (w t a : PTm n) :
-    Γ ⊢[PRAAx] qmul w (qmul t a) ≐ qmul t (qmul w a) := by
-  ipra_gauss_eq
-
 private theorem term (M G A f t r k : PTm n)
     (h : Γ ⊢[PRAAx] scaled G A f t) (hk : Γ ⊢[PRAAx] lt k f) :
     Γ ⊢[PRAAx] inst2 scalarBody k (scalarData M (column G f) r zero) ≐
@@ -47,7 +44,7 @@ private theorem term (M G A f t r k : PTm n)
   have read := (column_lookup G f k hk).eqTrans ((at_index _ _ _ _ _ h hk).eqTrans
     (qmul_congr (.eqRefl t) (column_lookup A f k hk).eqSymm))
   exact (scalar_body_at M (column G f) r zero k).eqTrans
-    ((qmul_congr (.eqRefl _) read).eqTrans ((commute _ _ _).eqTrans
+    ((qmul_congr (.eqRefl _) read).eqTrans ((commute_nested _ _ _).eqTrans
       ((qmul_congr (.eqRefl _) (scalar_body_at M (column A f) r zero k).eqSymm).eqTrans
         (multiply_body_at scalarBody t k _).eqSymm)))
 

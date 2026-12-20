@@ -19,7 +19,7 @@ open Products (fact)
 open LeanProofs.IPRA.Foundations.BoundedFormulas (at1 at1_subst)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (pack projections projections_pack subst_pack)
 open GaussianReciprocalHorner (qmul_associative)
-open GaussianRationalPowerAlgebra (qmul_commutative)
+open GaussianRationalPowerAlgebra (commute_nested qmul_commutative)
 open ComplexPhase (logSample subst_logSample)
 open GammaEulerConstantName (mesh subst_mesh)
 open GammaEulerMesh (factorial_positive)
@@ -182,11 +182,8 @@ private theorem multiply_weighted_row (l a b k A B j : PTm n)
   have row := (multiply_body_at (radiusBody bt) (qmul A B) j (foldData l a b k)).eqTrans
     (qmul_congr (.eqRefl _) (fold_row l a b k j ha hb hj))
   have grouped : Γ ⊢[PRAAx] qmul (qmul P Q) (qmul A B) ≐ qmul (qmul P A) (qmul Q B) := by
-    have rotate : Γ ⊢[PRAAx] qmul Q (qmul A B) ≐ qmul A (qmul Q B) :=
-      (qmul_associative Q A B).eqSymm.eqTrans
-        ((qmul_congr (qmul_commutative Q A) (.eqRefl B)).eqTrans (qmul_associative A Q B))
     exact (qmul_associative P Q (qmul A B)).eqTrans
-      ((qmul_congr (.eqRefl P) rotate).eqTrans (qmul_associative P A (qmul Q B)).eqSymm)
+      ((qmul_congr (.eqRefl P) (commute_nested Q A B)).eqTrans (qmul_associative P A (qmul Q B)).eqSymm)
   refine row.eqTrans ((qmul_congr (.eqRefl _) (natScale_as_product c (qmul P Q))).eqTrans ?_)
   refine (qmul_commutative (qmul A B) (qmul C (qmul P Q))).eqTrans ?_
   refine (qmul_associative C (qmul P Q) (qmul A B)).eqTrans ?_

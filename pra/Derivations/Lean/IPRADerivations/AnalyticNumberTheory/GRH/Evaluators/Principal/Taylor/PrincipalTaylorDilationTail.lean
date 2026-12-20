@@ -17,7 +17,7 @@ open GaussianRationalHorner (canonical qmul qmul_canonical positive_product)
 open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_triangle_same distance_symmetric)
 open GaussianRationalReciprocal (bounded_power bounded_product bounded_product_one_left bound_congr power powerF)
-open GaussianRationalPowerAlgebra (qmul_commutative power_product)
+open GaussianRationalPowerAlgebra (commute_nested qmul_commutative power_product)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalRoundedPower (distance_mul_left)
 open GaussianReciprocalHorner (qmul_associative)
@@ -110,11 +110,8 @@ private theorem narrow_boundary_bound (q N H p A j x : PTm n)
   let Z := power x j
   let M := mean q
   let T := radiusPoint N one
-  have pair_swap (a b c : PTm n) : Γ ⊢[PRAAx] qmul a (qmul b c) ≐ qmul b (qmul a c) :=
-    (qmul_associative _ _ _).eqSymm.eqTrans
-      ((qmul_congr (qmul_commutative _ _) (.eqRefl _)).eqTrans (qmul_associative _ _ _))
   have e : Γ ⊢[PRAAx] qmul Z (boundaryCoefficient q N p (succ A+two) j) ≐ qmul M (qmul T (qmul Z W)) :=
-    (pair_swap Z M (qmul T W)).eqTrans (qmul_congr (.eqRefl M) (pair_swap Z T W))
+    (commute_nested Z M (qmul T W)).eqTrans (qmul_congr (.eqRefl M) (commute_nested Z T W))
   exact bounded_radius_mono _ _ _ _ _ hNN hH
     (le_congr (by ipra_ring) (by ipra_ring) (mul_le_mul_right N hN)) (bound_congr e.eqSymm (.eqRefl _) (.eqRefl _) second)
 

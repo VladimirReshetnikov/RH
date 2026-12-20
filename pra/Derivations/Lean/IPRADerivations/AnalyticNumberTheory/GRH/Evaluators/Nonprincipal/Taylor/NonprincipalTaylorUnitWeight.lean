@@ -28,7 +28,7 @@ open GaussianRationalHorner
   (canonical_unique ofGaussian ofGaussian_canonical ofGaussian_represents positive_product qmul represents_congr)
 open GaussianRationalMetric (bounded bounded_of_same_denominator distanceBounded)
 open GaussianRationalPolynomialExponential (factorial_positive inverseFactorial)
-open GaussianRationalPowerAlgebra (power_product qmul_commutative)
+open GaussianRationalPowerAlgebra (commute_nested power_product qmul_commutative)
 open GaussianRationalReciprocal (bound_congr bounded_power bounded_product bounded_product_one_left bounded_product_one_right power)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianReciprocalHorner (qmul_associative)
@@ -133,11 +133,6 @@ radial scaling inside the factorial coefficient. -/
 def unsignedScaledWeight (p a j N z : PTm k) : PTm k :=
   qmul (ofGaussian oneCode (pw N a)) (coefficient (qmul z (ComplexPhase.logSample p N)) j)
 
-private theorem move_scale (u v w : PTm k) : Γ ⊢[PRAAx]
-    qmul u (qmul v w) ≐ qmul v (qmul u w) :=
-  (qmul_associative u v w).eqSymm.eqTrans
-    ((qmul_congr (qmul_commutative u v) (.eqRefl _)).eqTrans (qmul_associative v u w))
-
 private theorem signed_scaled_weight_exact (p a j N z : PTm k)
     (hN : Γ ⊢[PRAAx] le one N) : Γ ⊢[PRAAx]
     qmul (power z j) (weight p a j N) ≐ qmul (power minusOne j) (unsignedScaledWeight p a j N z) := by
@@ -148,9 +143,9 @@ private theorem signed_scaled_weight_exact (p a j N z : PTm k)
   let B := power minusOne j
   let S := power z j
   have c : Γ ⊢[PRAAx] qmul S (coefficient H j) ≐ coefficient (qmul z H) j :=
-    (move_scale S I U).eqTrans (qmul_congr (.eqRefl _) (power_product z H j).eqSymm)
+    (commute_nested S I U).eqTrans (qmul_congr (.eqRefl _) (power_product z H j).eqSymm)
   have inner : Γ ⊢[PRAAx] qmul S (qmul R (coefficient H j)) ≐ unsignedScaledWeight p a j N z :=
-    (move_scale S R (coefficient H j)).eqTrans (qmul_congr (.eqRefl _) c)
+    (commute_nested S R (coefficient H j)).eqTrans (qmul_congr (.eqRefl _) c)
   exact (qmul_congr (.eqRefl S) (weight_exact p a j N hN)).eqTrans
     ((qmul_associative S (qmul R (coefficient H j)) B).eqSymm.eqTrans
       ((qmul_congr inner (.eqRefl _)).eqTrans (qmul_commutative _ _)))

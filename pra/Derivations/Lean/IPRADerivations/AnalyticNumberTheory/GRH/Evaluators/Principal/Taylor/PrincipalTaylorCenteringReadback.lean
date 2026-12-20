@@ -16,8 +16,7 @@ open LeanProofs.IPRA.Foundations.MasterCertificate (entry)
 open LeanProofs.IPRA.AnalyticNumberTheory.Multiplicative (rem_lt')
 open GaussianRationalHorner (qadd qmul ofGaussian_canonical)
 open GaussianRationalReciprocal (power)
-open GaussianRationalPowerAlgebra (qmul_commutative)
-open GaussianReciprocalHorner (qmul_associative)
+open GaussianRationalPowerAlgebra (commute_nested)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qsub_congr)
 open GaussianRationalRowElimination (distribute_right)
 open GaussianRationalFiniteSum (sum sum_multiply sum_add sum_congr_bounded multiplyBody multiply_body_at)
@@ -68,11 +67,8 @@ private theorem scaled_at (T p q A z j i : PTm n) :
   let U := entry T (rem (succ i) q)
   have row := (NonprincipalTaylorCoefficientProgram.body_at (Γ := Γ) i T p q A j).eqTrans
     (NonprincipalTaylorWeightBounds.summand_factor T p q A j (succ i))
-  have pull : Γ ⊢[PRAAx] qmul Z (qmul U W) ≐ qmul U (qmul Z W) :=
-    (qmul_associative _ _ _).eqSymm.eqTrans
-      ((qmul_congr (qmul_commutative _ _) (.eqRefl _)).eqTrans (qmul_associative _ _ _))
   exact (multiply_body_at NonprincipalTaylorCoefficientProgram.body Z i _).eqTrans
-    ((qmul_congr (.eqRefl _) row).eqTrans (pull.eqTrans
+    ((qmul_congr (.eqRefl _) row).eqTrans ((commute_nested Z U W).eqTrans
       (qmul_congr (.eqRefl _) (weighted_coefficient_at p A z (succ i) j (Common.one_le_succ i)).eqSymm)))
 
 private theorem center_at (q p A z j i : PTm n) (hq : Γ ⊢[PRAAx] q ≐ succ (pred q)) :

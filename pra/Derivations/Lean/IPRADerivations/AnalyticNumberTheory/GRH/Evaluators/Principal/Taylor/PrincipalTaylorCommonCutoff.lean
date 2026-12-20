@@ -17,8 +17,8 @@ open GaussianCoefficientNameBounds (unit unit_positive)
 open GaussianRationalHorner (canonical qadd qmul)
 open GaussianRationalMetric (bounded qsub distanceBounded)
 open GaussianRationalReciprocal (bound_congr power)
-open GaussianRationalPowerAlgebra (qmul_commutative)
-open GaussianReciprocalHorner (qmul_associative qadd_commutative)
+open GaussianRationalPowerAlgebra (commute_nested qmul_commutative)
+open GaussianReciprocalHorner (qadd_commutative)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr)
 open GaussianRationalRoundedPower (multiplication_difference distance_mul_left_one)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono)
@@ -55,11 +55,6 @@ open GaussianRationalRiemannRefinement (termsDistance sum_distance)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem swap_product (a b c : PTm n) :
-    Γ ⊢[PRAAx] qmul a (qmul b c) ≐ qmul b (qmul a c) :=
-  (qmul_associative _ _ _).eqSymm.eqTrans
-    ((qmul_congr (qmul_commutative _ _) (.eqRefl _)).eqTrans (qmul_associative _ _ _))
-
 def centered (q N p A z j : PTm n) : PTm n :=
   qmul (power z j) (NonprincipalTaylorCoefficientProgram.coefficient (centeredTable q) N p q A j)
 
@@ -93,7 +88,7 @@ theorem common_coefficient_split (q N p a z j : PTm n) (hq : Γ ⊢[PRAAx] q ≐
   have head : Γ ⊢[PRAAx] qmul Z (qmul (radiusPoint (monus A one) one) S) ≐ qmul m (qmul Z S) :=
     (qmul_congr (.eqRefl _) (qmul_congr
       (radius_congr ((succ_monus_succ (succ a) zero).eqTrans (monus_zero _)) (.eqRefl _)) (.eqRefl _))).eqTrans
-      (swap_product _ _ _)
+      (commute_nested _ _ _)
   have prev : Γ ⊢[PRAAx] qmul Z (qmul G (coefficient N p q A (monus (succ j) one))) ≐
       qmul z (qmul (power z j) V) :=
     (qmul_commutative _ _).eqTrans ((shift_succ q N p A z j hq).eqTrans
@@ -108,10 +103,10 @@ theorem common_coefficient_split (q N p a z j : PTm n) (hq : Γ ⊢[PRAAx] q ≐
   let o := plainCoefficient N p A z j
   have leading : Γ ⊢[PRAAx] qmul m (qmul Z S) ≐ qadd (qmul m c) (qmul M (qmul m h)) :=
     (qmul_congr (.eqRefl _) (decomposition q N p A z (succ j) hq)).eqTrans
-      ((qmul_add _ _ _).eqTrans (qadd_congr (.eqRefl _) (swap_product _ _ _)))
+      ((qmul_add _ _ _).eqTrans (qadd_congr (.eqRefl _) (commute_nested _ _ _)))
   have previous : Γ ⊢[PRAAx] qmul z (qmul (power z j) V) ≐ qadd (qmul z d) (qmul M (qmul z o)) :=
     (qmul_congr (.eqRefl _) (decomposition q N p A z j hq)).eqTrans
-      ((qmul_add _ _ _).eqTrans (qadd_congr (.eqRefl _) (swap_product _ _ _)))
+      ((qmul_add _ _ _).eqTrans (qadd_congr (.eqRefl _) (commute_nested _ _ _)))
   have join : Γ ⊢[PRAAx] qadd (qmul m (qmul Z S)) (qmul z (qmul (power z j) V)) ≐
       qadd (centerTerm q N p a z j) (qmul M (densityTerm N p a z j)) :=
     (qadd_congr leading previous).eqTrans

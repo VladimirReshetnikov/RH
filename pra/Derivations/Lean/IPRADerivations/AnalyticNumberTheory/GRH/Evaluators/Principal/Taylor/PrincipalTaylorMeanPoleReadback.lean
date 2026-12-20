@@ -17,7 +17,7 @@ open GaussianRationalHorner (canonical qadd qmul)
 open GaussianRationalMetric (bounded qsub)
 open GaussianRationalReciprocal (bound_congr power)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qsub_congr)
-open GaussianRationalPowerAlgebra (qmul_commutative)
+open GaussianRationalPowerAlgebra (commute_nested)
 open GaussianReciprocalHorner (qmul_associative)
 open GaussianScalarExponentialDiagonal (coefficient)
 open PrincipalTaylorPoleCorrection (mean mean_bounded boundaryCoefficient)
@@ -29,11 +29,6 @@ open NonprincipalTaylorWideWeight (radiusNumerator radiusNumeratorAt)
 open NonprincipalOuterGainDyadicRate (blockWidth)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem left_swap (x y z : PTm n) :
-    Γ ⊢[PRAAx] qmul x (qmul y z) ≐ qmul y (qmul x z) :=
-  (qmul_associative _ _ _).eqSymm.eqTrans
-    ((qmul_congr (qmul_commutative _ _) (.eqRefl _)).eqTrans (qmul_associative _ _ _))
 
 theorem boundary_readback (q p A z N j : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
     Γ ⊢[PRAAx] qmul (power z j) (boundaryCoefficient q N p A j) ≐
@@ -47,9 +42,9 @@ theorem boundary_readback (q p A z N j : PTm n) (hN : Γ ⊢[PRAAx] le one N) :
   have align := (radius_multiply (Γ := Γ) N one one (pw N A) (le_refl one) (pw_one_le hN A)).eqTrans
     (radius_congr (Common.mul_one_right N) (one_mul _))
   have readInner : Γ ⊢[PRAAx] qmul Z (qmul R W) ≐ boundary p A z N j :=
-    (left_swap Z R W).eqTrans ((qmul_congr (.eqRefl _) (weighted_coefficient_at p A z N j hN).eqSymm).eqTrans
+    (commute_nested Z R W).eqTrans ((qmul_congr (.eqRefl _) (weighted_coefficient_at p A z N j hN).eqSymm).eqTrans
       ((qmul_associative R F X).eqSymm.eqTrans (qmul_congr align (.eqRefl _))))
-  exact (left_swap Z M (qmul R W)).eqTrans (qmul_congr (.eqRefl _) readInner)
+  exact (commute_nested Z M (qmul R W)).eqTrans (qmul_congr (.eqRefl _) readInner)
 
 /-- The positive-degree mean contribution of the original pole
 coefficient has the same cutoff payment, including its literal stored

@@ -18,7 +18,7 @@ open GaussianRationalDistanceOrder (distance_congr norm_from_distance_same)
 open GaussianRationalFiniteSum (sum_singleton)
 open GaussianRationalHorner (canonical canonical_congr ofGaussian_canonical qadd qmul qmul_canonical)
 open GaussianRationalMetric (bounded)
-open GaussianRationalPowerAlgebra (qmul_commutative)
+open GaussianRationalPowerAlgebra (commute_nested qmul_commutative)
 open GaussianRationalPowerDifference (bounded_sum_one)
 open GaussianRationalReciprocal (power power_succ bound_congr bounded_product_one)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qmul_zero_left qmul_zero_right)
@@ -36,11 +36,6 @@ open QuarticTaylorCoefficientProgram (anchor)
 open RetainedTaylorWideCutoffTail (reducedAnchor)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
-
-private theorem swap_products (a b c : PTm n) :
-    Γ ⊢[PRAAx] qmul a (qmul b c) ≐ qmul b (qmul a c) :=
-  (qmul_associative _ _ _).eqSymm.eqTrans
-    ((qmul_congr (qmul_commutative _ _) (.eqRefl _)).eqTrans (qmul_associative _ _ _))
 
 theorem quarter_disk (J : PTm n) :
     Γ ⊢[PRAAx] bounded (quarterScale J)
@@ -65,7 +60,7 @@ private theorem singleton_head (q J p j : PTm n) :
   have singleton : Γ ⊢[PRAAx] coefficient one p q A j ≐ X :=
     GaussianRationalFiniteSum.sum_singleton body (data p q A j) (body_at zero p q A j) hc
   have e := (qmul_congr (.eqRefl Z) (singleton.eqTrans (term_factor p q A j one (le_refl one)))).eqTrans
-    (swap_products Z u (weight p A j one))
+    (commute_nested Z u (weight p A j one))
   have hUnit : Γ ⊢[PRAAx] bounded u one one :=
     bounded_radius_mono_one (Common.eqb_le_one _ _) (radius_bounded _ _ (le_refl one))
   exact bound_congr e.eqSymm (one_mul _) (.eqRefl _) (bounded_product_one hUnit (singleton_weight p J j))
@@ -104,7 +99,7 @@ private theorem shifted_singleton_head (q J p j : PTm n) :
       have same : Δ ⊢[PRAAx] power R j ≐ power R (succ k) := by
         ipra_congr (power (var 0) (var 1) : PTm 2) with [.eqRefl R,pk]
       exact same.eqTrans (power_succ R k)
-    have e := (swap_products (power R j) b C).eqTrans
+    have e := (commute_nested (power R j) b C).eqTrans
       (qmul_congr (.eqRefl b) ((qmul_congr hPower (.eqRefl C)).eqTrans
         ((qmul_congr (qmul_commutative _ _) (.eqRefl _)).eqTrans (qmul_associative _ _ _))))
     have h := bounded_product_one (Γ := Δ) bCap.wk (bounded_product_one rCap.wk (singleton_head q J p k))
@@ -118,7 +113,7 @@ private theorem singleton_boundary (q J p j : PTm n) (hq : Γ ⊢[PRAAx] le one 
   let l := PrincipalTaylorPoleCorrection.mean q
   let r : PTm n := radiusPoint one one
   let W := weight p A j one
-  have e := (swap_products (Γ := Γ) Z l (qmul r W)).eqTrans (qmul_congr (.eqRefl l) (swap_products Z r W))
+  have e := (commute_nested (Γ := Γ) Z l (qmul r W)).eqTrans (qmul_congr (.eqRefl l) (commute_nested Z r W))
   have h := bounded_product_one (mean_bounded q hq)
     (bounded_product_one (radius_bounded one one (le_refl _)) (singleton_weight p J j))
   exact bound_congr e.eqSymm (by ipra_ring) (.eqRefl _) h
@@ -144,7 +139,7 @@ theorem common_scaled_bound (q J N p j : PTm n) (hq : Γ ⊢[PRAAx] le one q)
   let P := coefficient one p q A (monus j one)
   let W := boundaryCoefficient q one p A j
   have read := (qmul_add (Γ := Γ) Z (qadd (qmul a C) (qmul b P)) W).eqTrans
-    (qadd_congr ((qmul_add Z (qmul a C) (qmul b P)).eqTrans (qadd_congr (swap_products Z a C) (.eqRefl _))) (.eqRefl _))
+    (qadd_congr ((qmul_add Z (qmul a C) (qmul b P)).eqTrans (qadd_congr (commute_nested Z a C) (.eqRefl _))) (.eqRefl _))
   have leading := bounded_product_one (Γ := Γ) (radius_bounded (monus A one) one (le_refl _)) (singleton_head q J p j)
   have initial : Γ ⊢[PRAAx] bounded (qmul Z (commonCoefficient q one p A j)) (monus A one+A+one) one :=
     bound_congr read.eqSymm (by ipra_ring) (.eqRefl _)

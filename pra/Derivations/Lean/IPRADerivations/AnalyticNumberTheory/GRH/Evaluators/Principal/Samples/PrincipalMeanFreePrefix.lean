@@ -18,8 +18,8 @@ open GaussianRationalHorner (qzero qadd qmul ofGaussian_canonical)
 open GaussianRationalSyntheticDivision (qadd_congr qmul_congr qsub_congr qmul_zero_right qmul_zero_left qzero_canonical)
 open GaussianRationalMetric (qsub)
 open GaussianRationalLinearProduct (add_sub_right)
-open GaussianReciprocalHorner (qmul_associative qadd_commutative qadd_zero_right)
-open GaussianRationalPowerAlgebra (qmul_commutative)
+open GaussianReciprocalHorner (qadd_commutative qadd_zero_right)
+open GaussianRationalPowerAlgebra (commute_nested qmul_commutative)
 open GaussianRationalCoefficientScaling (qmul_add)
 open GaussianRationalFiniteSum (sum add_shuffle)
 open GaussianDominantPairAlgebra (radiusPoint)
@@ -153,11 +153,6 @@ def baseRegularized (H K p a b tpos tneg den A z : PTm n) : PTm n :=
   qadd (qmul (regularizingFactor A z) (plainHead H K p a b tpos tneg den))
     (qmul (radiusPoint H one) (weightedPhase K p a b tpos tneg den H))
 
-private theorem commute_factor (x y z : PTm n) :
-    Γ ⊢[PRAAx] qmul x (qmul y z) ≐ qmul y (qmul x z) :=
-  (qmul_associative _ _ _).eqSymm.eqTrans
-    ((qmul_congr (qmul_commutative _ _) (.eqRefl _)).eqTrans (qmul_associative _ _ _))
-
 /-- At the original chart and cutoff, pole correction of the principal
 fold is the mean-free contribution plus the density times one
 unrestricted regularized fold. -/
@@ -169,7 +164,7 @@ theorem regularized_split (q H K p a b tpos tneg den A z : PTm n)
   let C := regularizingFactor A z
   let W := plainHead H K p a b tpos tneg den
   have split := (qmul_congr (.eqRefl C) (raw_head_split q K p a b tpos tneg den H hq)).eqTrans
-    ((qmul_add _ _ _).eqTrans (qadd_congr (.eqRefl _) (commute_factor C (mean q) W)))
+    ((qmul_add _ _ _).eqTrans (qadd_congr (.eqRefl _) (commute_nested C (mean q) W)))
   exact (qadd_congr (sum_factor _ _ _).eqSymm (.eqRefl _)).eqTrans
     ((qadd_congr split (.eqRefl _)).eqTrans
       ((GaussianRationalSumAlgebra.qadd_associative _ _ _).eqTrans

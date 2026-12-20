@@ -19,13 +19,13 @@ open GaussianRationalInvertibleNorm (qmul_roundtrip)
 open GaussianRationalLowerBounds (lower lower_congr lower_from_representation product_lower
   reciprocal_identity_of_lower)
 open GaussianRationalMetric (qnegative qsub)
-open GaussianRationalPowerAlgebra (qmul_commutative qmul_shuffle)
+open GaussianRationalPowerAlgebra (commute_nested qmul_commutative qmul_shuffle)
 open GaussianRationalPowerDifference (product_difference)
 open GaussianRationalQuotientPerturbation (quotient)
 open GaussianRationalReciprocal (qone reciprocal reciprocal_canonical)
 open GaussianRationalSyntheticDivision (qadd_congr qadd_sub_cancel qmul_congr)
 open GaussianRationalTravelScaling (inverse_radius)
-open GaussianReciprocalHorner (qmul_associative qmul_one_right)
+open GaussianReciprocalHorner (qmul_one_right)
 open PrincipalRightRawDifference (adjacentQuotient)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -43,10 +43,7 @@ theorem pole_product_step (D x w W : PTm n) (hD : Γ ⊢[PRAAx] le one D)
     (qadd_congr (qmul_congr (qadd_sub_cancel x h (ofGaussian_canonical _ _ hD)) (.eqRefl _)) (.eqRefl _))
   have split := (qmul_congr (.eqRefl a) start).eqTrans (qmul_add a (qmul h W) (qmul x v))
   have first := qmul_roundtrip a h W (inverse_radius one D (le_refl _) hD) hW
-  have second : Γ ⊢[PRAAx] qmul a (qmul x v) ≐ qmul x (qmul a v) :=
-    (qmul_associative a x v).eqSymm.eqTrans
-      ((qmul_congr (qmul_commutative a x) (.eqRefl v)).eqTrans (qmul_associative x a v))
-  exact split.eqTrans (qadd_congr first second)
+  exact split.eqTrans (qadd_congr first (commute_nested a x v))
 
 private theorem pole_floor (g b : PTm n) (hg : Γ ⊢[PRAAx] le one g) (hb : Γ ⊢[PRAAx] le one b) :
     Γ ⊢[PRAAx] lower (radiusPoint g b) one b := by

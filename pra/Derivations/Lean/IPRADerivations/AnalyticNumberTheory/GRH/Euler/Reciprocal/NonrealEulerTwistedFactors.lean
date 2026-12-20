@@ -14,9 +14,8 @@ open LeanProofs.IPRA.Analysis
 open GaussianRationalHorner (qmul)
 open GaussianRationalMetric (bounded distanceBounded qsub)
 open GaussianRationalReciprocal (qone bound_congr)
-open GaussianRationalPowerAlgebra (qmul_commutative)
+open GaussianRationalPowerAlgebra (commute_nested)
 open GaussianRationalSyntheticDivision (qmul_congr qsub_congr)
-open GaussianReciprocalHorner (qmul_associative)
 open GaussianCoefficientNameBounds (unit unit_positive bounded_radius_mono)
 open NonrealEulerLocalFactors (factor)
 open NonrealEulerCenterPayment (eulerCombination)
@@ -36,20 +35,17 @@ variable {n : ℕ} {Γ : List (Fm PTm n)}
 
 def rowBudget : PTm n := localBudget (squareBudget cyclicProductBudget)
 
-private theorem switch (x w ph : PTm n) : Γ ⊢[PRAAx] qmul x (qmul w ph) ≐ qmul w (qmul x ph) :=
-  (qmul_associative x w ph).eqSymm.eqTrans ((qmul_congr (qmul_commutative x w) (.eqRefl _)).eqTrans (qmul_associative w x ph))
-
 theorem retained_factor (q o c K p N a b u v D : PTm n) :
     Γ ⊢[PRAAx] ChangedLevelEulerFactorName.factor q o c K p N a b u v D ≐
       factor (rootWeight K a b N) (unit K) (qmul (sample q o c N) (ComplexPhase.sample p N u v D)) :=
-  qsub_congr (.eqRefl _) (switch _ _ _)
+  qsub_congr (.eqRefl _) (commute_nested _ _ _)
 
 theorem principal_factor (q K p N a b u v D : PTm n) (hu : Γ ⊢[PRAAx] gcd N q ≐ one) :
     Γ ⊢[PRAAx] qsub qone (unitDirichletRow q K p N a b u v D) ≐
       factor (rootWeight K a b N) (unit K) (qmul qone (ComplexPhase.sample p N u v D)) := by
   have mask : Γ ⊢[PRAAx] unitSample q N ≐ qone :=
     GaussianDominantPairAlgebra.radius_congr (eqb_of_eq hu) (.eqRefl one)
-  exact qsub_congr (.eqRefl _) ((qmul_congr mask (.eqRefl _)).eqTrans (switch _ _ _))
+  exact qsub_congr (.eqRefl _) ((qmul_congr mask (.eqRefl _)).eqTrans (commute_nested _ _ _))
 
 private theorem combination_congr {x x' y y' z z' : PTm n} (e : Γ ⊢[PRAAx] x ≐ x')
     (f : Γ ⊢[PRAAx] y ≐ y') (g : Γ ⊢[PRAAx] z ≐ z') :
