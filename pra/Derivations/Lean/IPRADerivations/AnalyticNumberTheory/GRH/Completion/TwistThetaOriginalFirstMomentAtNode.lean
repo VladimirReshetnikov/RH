@@ -28,7 +28,7 @@ open TwistThetaOriginalCoefficients (originalBody originalData)
 open TwistThetaOriginalMarkedMoments (momentRadius original_marked_first_moment_le)
 open TwistThetaOriginalSecondMoment (momentNumerator)
 open TwistThetaQuadratureFirstMoment (at_shell_node firstCost)
-open TwistThetaTimeEnvelope (lateTimeNumerator lateTimeDenominator)
+open GaussianTimeEnvelope (lateTimeNumerator lateTimeDenominator)
 
 /-- Pointwise input to detector quadrature for the literal marked
 first moment. The square observation uses clock 2*d, so its dyadic

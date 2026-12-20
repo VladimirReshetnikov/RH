@@ -1,4 +1,5 @@
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.WeightedSums.GaussianAbelBounds
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Nonprincipal.Outer.NonprincipalOuterTaylorAbelRows
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Nonprincipal.Outer.NonprincipalOuterMeanCorrection
 import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Nonprincipal.Outer.NonprincipalOuterTaylorAbelWindow
@@ -20,16 +21,16 @@ open GaussianRationalAbel (productBody)
 open GaussianPeriodicSums (rowRadius whole_window_zero periodic_window_body_at)
 open GaussianRationalFiniteSum
   (sum sum_canonical sum_congr_bounded termsEqual multiplyBody sum_multiply)
-open GaussianRationalHorner (qzero qmul subst_qmul qmul_canonical canonical_unique ofGaussian_canonical)
+open GaussianRationalHorner (qzero qmul subst_qmul qmul_canonical)
 open GaussianRationalMetric (bounded comparison_to_cleared qsub)
 open GaussianRationalReciprocal (bound_congr bounded_product)
 open GaussianRationalSyntheticDivision (qmul_congr qsub_congr)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianPositiveRadiusFiniteSum (boundBy rowBounds row_at subst_rowBounds)
 open GaussianPositiveRealArithmetic (numerator natural_representation)
-open GaussianDominantPairAlgebra (radiusPoint radius_bounded radius_represents)
+open GaussianDominantPairAlgebra (radius_bounded)
 open RationalCubeMidpoint (fraction fraction_represents)
-open RationalGaussianEmbedding (embed embed_canonical embed_from_representation)
+open RationalGaussianEmbedding (embed)
 open RationalSupMetric (denominatorOf)
 open NonprincipalOuterTaylorAbelRows
   (weightBody weightData subst_weightData scaledWeight dropData subst_dropData
@@ -150,12 +151,9 @@ private theorem numerical_radius (z r A D : PTm n)
   exact GaussianCoefficientNameBounds.bounded_radius_mono _ _ _ _ _ hE hD
     (le_congr (mul_comm D M) (.eqRefl _) cross) h.andE₂
 
-private theorem embedded_cap (A : PTm n) : Γ ⊢[PRAAx] bounded (embed (fraction A one)) A one := by
-  have h := le_refl (Γ := Γ) (one : PTm n)
-  have e : Γ ⊢[PRAAx] embed (fraction A one) ≐ radiusPoint A one :=
-    canonical_unique _ _ _ _ (embed_canonical _) (ofGaussian_canonical _ _ h) h
-      (embed_from_representation _ _ _ (fraction_represents A one h)) (radius_represents A one h)
-  exact bound_congr e.eqSymm (.eqRefl _) (.eqRefl _) (radius_bounded A one h)
+private theorem embedded_cap (A : PTm n) : Γ ⊢[PRAAx] bounded (embed (fraction A one)) A one :=
+  bound_congr (GaussianNaturalFraction.radius_embedding A one (le_refl one)).eqSymm
+    (.eqRefl _) (.eqRefl _) (radius_bounded A one (le_refl one))
 
 /-- The actual corrected Taylor fold uses its original positive indices.
 Exact periodic cancellation removes its Abel boundary at every whole-period cutoff. -/

@@ -1,7 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaAmplitudes
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaMaskedPairs
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaOriginalPairOrder
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaTimeEnvelope
+import IPRADerivations.Analysis.Euler.PositiveAxis.PositiveScaling.GaussianTimeEnvelope
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistNonsquareReciprocalMajorant
 import IPRADerivations.Analysis.Names.Rates.Order.GaussianNamedPaddedMajorant
 import IPRADerivations.Core.OrderTactics
@@ -19,8 +19,8 @@ open LeanProofs.IPRA.Analysis
 open GaussianNamedPaddedMajorant (productClock dominated_timed_at timed_pad_radius)
 open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_represents)
 open GaussianEulerPositiveScalingConstant (inverseF inverseData inverse_regular)
-open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianRationalHorner (qmul qzero)
+open GaussianCoefficientNameBounds (unit)
+open GaussianRationalHorner (qmul)
 open GaussianRationalSyntheticDivision (qmul_congr)
 open GaussianRationalAxisMajorant (dominates dominates_congr zero_dominated rows)
 open GaussianPositiveRealArithmetic (positive positive_from_representation positive_multiply positive_term)
@@ -32,11 +32,11 @@ open TwistThetaOriginalPairOrder (original_pair_order)
 open TwistThetaCharacterFold (pairWeight)
 open TwistThetaMaskedPairs (timedRows timed_pair_at nonsquareRows nonsquare_at)
 open Riemann.ZeroTest (selectAt_of_eq_zero selectAt_of_eq_succ)
-open TwistThetaTimeEnvelope (timeData lateTimeNumerator lateTimeDenominator late_time_radius
+open GaussianTimeEnvelope (timeData lateTimeNumerator lateTimeDenominator late_time_radius
   subst_lateTimeNumerator subst_lateTimeDenominator)
 open TwistSquarePairIndex (leftIndex rightIndex squareBit square_cases)
 open TwistNonsquareReciprocalMajorant (majorantRows majorantData majorant_at uniform_row_error positive_rows)
-open TwistNonsquareReciprocalSample (clock discrepancy original_at theta_parameter_read rowAllowance)
+open TwistNonsquareReciprocalSample (clock discrepancy original_at theta_parameter_read)
 open TwistNonsquareReciprocalBudget (rawProductRows rawProductData positiveProductRows positiveProductData product_row_majorized)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}

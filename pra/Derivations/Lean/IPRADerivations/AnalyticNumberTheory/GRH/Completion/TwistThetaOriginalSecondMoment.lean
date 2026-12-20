@@ -14,7 +14,7 @@ open LeanProofs.IPRA.Analysis
 open GaussianRationalMetric (bounded)
 open TwistThetaOriginalCoefficients (originalBody originalData)
 open TwistThetaAmplitudes (unitAmplitudes)
-open TwistThetaTimeEnvelope (lateTimeNumerator lateTimeDenominator late_time_radius)
+open GaussianTimeEnvelope (lateTimeNumerator lateTimeDenominator late_time_radius)
 open TwistThetaTimedMoment (timedMoment)
 open TwistThetaMomentBudget (totalCost)
 

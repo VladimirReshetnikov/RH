@@ -1,7 +1,7 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaOriginalPairOrder
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaMaskedPairs
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaAmplitudes
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaTimeEnvelope
+import IPRADerivations.Analysis.Euler.PositiveAxis.PositiveScaling.GaussianTimeEnvelope
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistSquareReciprocalMajorant
 import IPRADerivations.Analysis.Names.Rates.Order.GaussianNamedPaddedMajorant
 
@@ -24,9 +24,8 @@ open GaussianNamedPaddedMajorant (productClock dominated_timed_at timed_pad_radi
 open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_represents)
 open GaussianEulerPositiveScalingConstant (inverseF inverseData inverse_regular)
 open GaussianCoefficientNameBounds (unit unit_positive)
-open GaussianRationalHorner (qmul qzero positive_product)
+open GaussianRationalHorner (positive_product)
 open GaussianRationalSyntheticDivision (qmul_congr)
-open GaussianRationalMetric (bounded)
 open GaussianRationalAxisMajorant (dominates dominates_congr zero_dominated rows row_at)
 open GaussianPositiveRealArithmetic (positive positive_from_representation positive_multiply positive_term)
 open GaussianRationalFiniteSum (multiplyBody multiply_body_at)
@@ -34,10 +33,10 @@ open TwistThetaOriginalCoefficients (originalBody originalData)
 open TwistThetaOriginalPairOrder (original_pair_order)
 open TwistThetaMaskedPairs (timedRows timed_pair_at)
 open TwistThetaAmplitudes (unitAmplitudes pair_amplitudes subst_unitAmplitudes)
-open TwistThetaTimeEnvelope (timeData timeSample timeMajorant timeNumerator timeDenominator time_radius
+open GaussianTimeEnvelope (timeData timeSample timeMajorant timeNumerator timeDenominator time_radius
   lateTimeNumerator lateTimeDenominator late_time_radius)
-open TwistSquarePairBox (boxSize subst_boxSize)
-open TwistSquarePairIndex (pairSize backward leftIndex rightIndex subst_pairSize subst_backward occupied_address)
+open TwistSquarePairBox (boxSize)
+open TwistSquarePairIndex (pairSize backward leftIndex rightIndex occupied_address)
 open TwistSquarePairReindex (boxRows box_empty)
 open TwistSquareFactorBoxSurrogate (occupied_pair_at)
 open TwistSquareBoxSampleError (surrogateParam)

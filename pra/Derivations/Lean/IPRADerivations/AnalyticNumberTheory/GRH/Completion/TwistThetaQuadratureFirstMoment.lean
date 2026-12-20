@@ -29,7 +29,7 @@ open RationalValueBounds (upper upper_congr)
 open TwistThetaDyadicQuadrature (shellStart)
 open TwistThetaMomentBudget (totalCost)
 open TwistThetaQuadratureTimeOrder (shell_time_upper)
-open TwistThetaTimeEnvelope (lateTimeNumerator lateTimeDenominator)
+open GaussianTimeEnvelope (lateTimeNumerator lateTimeDenominator)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 local notation "𝔞" t:max => Groth.ι (IPRA.Q.mk Γ t)

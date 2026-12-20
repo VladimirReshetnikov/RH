@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.Analysis.Euler.PositiveAxis.UpperBounds.GaussianEulerUpperTailPointwise
 import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianCompactScalarMajorant
 
@@ -46,11 +47,6 @@ theorem original_cell_majorized (p z R B a b : PTm n) (h : Γ ⊢[PRAAx] source 
     RationalIntegerNormalization.normalize_preserves_value _ _ den
   exact from_representation _ _ _ _ den (GaussianRationalL1.nonnegative_of_representation _ _ _ den rep) rep
     (GaussianEulerUpperTailPointwise.original_upper_tail_pointwise p p z R B a b h)
-
-private theorem fraction_embedding (a b : PTm n) (hb : Γ ⊢[PRAAx] le one b) :
-    Γ ⊢[PRAAx] embed (fraction a b) ≐ radiusPoint a b :=
-  (GaussianEulerDecayOrder.fraction_embedding a b hb).eqTrans
-    (GaussianEulerDecayFactorBounds.fraction_is_radius_point a b hb)
 
 theorem scalar_majorant_sum (p R a b : PTm n) : Γ ⊢[PRAAx]
     scalarMajorant p R a b ≐
@@ -102,11 +98,11 @@ theorem scalar_majorant_scaled_reference_error (p R a b : PTm n) (hb : Γ ⊢[PR
     (RationalGaussianRealPart.embed_congr (scalar_majorant_sum p R a b)).eqTrans
       ((embed_add _ _).eqTrans (GaussianRationalSyntheticDivision.qadd_congr
         ((embed_multiply _ _).eqTrans (GaussianRationalSyntheticDivision.qmul_congr
-          (fraction_embedding M one (le_refl one)) (.eqRefl _))) (.eqRefl k)))
+          (GaussianNaturalFraction.radius_embedding M one (le_refl one)) (.eqRefl _))) (.eqRefl k)))
   have near : Γ ⊢[PRAAx] distanceBounded (embed (scalarMajorant p R a b)) a₁ (M+one) U :=
     bound_congr ((GaussianRationalSyntheticDivision.qsub_congr e (.eqRefl a₁)).eqTrans
       (GaussianRationalSyntheticDivision.qadd_sub_cancel _ _ (embed_canonical _))).eqSymm
-      (.eqRefl _) (.eqRefl _) (bound_congr (fraction_embedding _ _ hU).eqSymm (.eqRefl _) (.eqRefl _)
+      (.eqRefl _) (.eqRefl _) (bound_congr (GaussianNaturalFraction.radius_embedding _ _ hU).eqSymm (.eqRefl _) (.eqRefl _)
         (radius_bounded _ _ hU))
   have decay := distance_two_errors_same hU (decay_reference_error p p a b hb)
   have far : Γ ⊢[PRAAx] distanceBounded a₁ a₂ (M*two) U :=
@@ -148,7 +144,7 @@ theorem corrected_majorant_reference_error (p R a b K : PTm n) (hb : Γ ⊢[PRAA
   let extra := embed (fraction K (unit p))
   have hu := unit_positive (Γ := Γ) p
   have extraBound : Γ ⊢[PRAAx] bounded extra K (unit p) :=
-    bound_congr (fraction_embedding K (unit p) hu).eqSymm (.eqRefl _) (.eqRefl _) (radius_bounded _ _ hu)
+    bound_congr (GaussianNaturalFraction.radius_embedding K (unit p) hu).eqSymm (.eqRefl _) (.eqRefl _) (radius_bounded _ _ hu)
   have near : Γ ⊢[PRAAx] distanceBounded
       (embed (RationalArithmetic.add (scalarMajorant p R a b) (fraction K (unit p)))) old K (unit p) :=
     bound_congr ((GaussianRationalSyntheticDivision.qsub_congr (embed_add _ _) (.eqRefl old)).eqTrans

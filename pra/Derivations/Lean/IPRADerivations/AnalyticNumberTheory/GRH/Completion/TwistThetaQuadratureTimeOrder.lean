@@ -1,5 +1,5 @@
 import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaDyadicQuadrature
-import IPRADerivations.AnalyticNumberTheory.GRH.Completion.TwistThetaTimeEnvelope
+import IPRADerivations.Analysis.Euler.PositiveAxis.PositiveScaling.GaussianTimeEnvelope
 import IPRADerivations.Analysis.Euler.PositiveAxis.PositiveScaling.GaussianEulerInverseRationalPowerOrder
 import IPRADerivations.Foundations.PowerTactics
 
@@ -21,7 +21,7 @@ open GaussianNamedPositiveExponentialOrder (realOrder scalar_coordinate_distance
 open GaussianRationalHorner (positive_product)
 open RationalValueBounds (upper upper_of_radius upper_cancel upper_congr upper_triangle_same)
 open TwistThetaDyadicQuadrature (shellStart cleared_time_at_node)
-open TwistThetaTimeEnvelope (timeData timeSample lateTimeNumerator lateTimeDenominator late_time_radius_distance)
+open GaussianTimeEnvelope (timeData timeSample lateTimeNumerator lateTimeDenominator late_time_radius_distance)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 

@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.Analysis.Stirling.Binet.Laplace.Moments.Taylor.GaussianBinetLaplaceMomentTaylorRows
 import IPRADerivations.Analysis.RationalArithmetic.Powers.GaussianCompactScalarMajorant
 
@@ -92,11 +93,6 @@ theorem observation_majorant (p j X D R S T H Q A B : PTm n)
     (GaussianRationalL1.nonnegative_of_representation _ _ _ den rep) rep
     (observation_taylor p j X D R S T H Q A B h h' hQ hH)
 
-private theorem fraction_radius (A B : PTm n) (hB : Γ ⊢[PRAAx] le one B) :
-    Γ ⊢[PRAAx] embed (fraction A B) ≐ radiusPoint A B :=
-  (GaussianEulerDecayOrder.fraction_embedding A B hB).eqTrans
-    (GaussianEulerDecayFactorBounds.fraction_is_radius_point A B hB)
-
 theorem scalar_embedding (p j X D T H Q A B : PTm n)
     (hQ : Γ ⊢[PRAAx] le one Q) (hB : Γ ⊢[PRAAx] le one B) (hT : Γ ⊢[PRAAx] le A (T*B)) :
     Γ ⊢[PRAAx] embed (scalar p j X D T H Q A B) ≐
@@ -108,8 +104,8 @@ theorem scalar_embedding (p j X D T H Q A B : PTm n)
   have axis := canonical_axis_roundtrip z (qmul_canonical _ _)
     (frozen_positive p (succ (succ j)) X D A B T hB hT).andE₁
   exact (embed_add (RationalArithmetic.multiply c (fstT z)) v).eqTrans
-    (qadd_congr ((embed_multiply c (fstT z)).eqTrans (qmul_congr (fraction_radius _ _ hqq) axis))
-      (fraction_radius _ _ (unit_positive p)))
+    (qadd_congr ((embed_multiply c (fstT z)).eqTrans (qmul_congr (GaussianNaturalFraction.radius_embedding _ _ hqq) axis))
+      (GaussianNaturalFraction.radius_embedding _ _ (unit_positive p)))
 
 theorem coefficient_bound (H Q : PTm n) (hQ : Γ ⊢[PRAAx] le one Q) (hH : Γ ⊢[PRAAx] le H Q) :
     Γ ⊢[PRAAx] bounded (coefficient H Q) (num 3) one := by

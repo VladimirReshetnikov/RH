@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.RationalArithmetic.Embeddings.GaussianNaturalFraction
 import IPRADerivations.Analysis.Euler.PositiveAxis.PositiveScaling.GaussianEulerInversePowerEnvelope
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.WeightedSums.GaussianRationalAxisEnvelope
 import IPRADerivations.Core.LogicTactics
@@ -6,10 +7,9 @@ import IPRADerivations.Core.LogicTactics
 
 set_option autoImplicit false
 
-namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaTimeEnvelope
+namespace LeanProofs.IPRA.Analysis.GaussianTimeEnvelope
 
 open_ipra
-open LeanProofs.IPRA.Analysis
 open GaussianEulerPositiveScalingConstant (inverseF inverseData inverse_regular)
 open GaussianDominantPairAlgebra (radiusPoint radiusNumerator radius_bounded radius_represents)
 open GaussianCoefficientNameBounds (unit unit_positive)
@@ -22,7 +22,7 @@ open GaussianRationalReciprocal (bound_congr bounded_sum)
 open GaussianRationalDistanceOrder (distance_congr distance_radius_mono distance_triangle_same)
 open GaussianRationalSyntheticDivision (qsub_congr)
 open GaussianReciprocalHorner (qadd_commutative qsub_add_cancel)
-open GaussianEuclideanDistanceName (fraction fraction_represents)
+open GaussianEuclideanDistanceName (fraction)
 open RationalGaussianEmbedding (axis_add axis_roundtrip embed embed_axis embed_canonical embed_from_representation)
 open RationalSupMetric (denominatorOf)
 
@@ -40,19 +40,13 @@ abbrev timeMajorant (p k U V : PTm n) : PTm n := envelope (timeSample p k U V) (
 abbrev timeNumerator (p k U V : PTm n) : PTm n := numerator (fstT (timeMajorant p k U V))
 abbrev timeDenominator (p k U V : PTm n) : PTm n := denominatorOf (fstT (timeMajorant p k U V))
 
-private theorem radius_offset (P : PTm n) (hP : Γ ⊢[PRAAx] le one P) :
-    Γ ⊢[PRAAx] embed (fraction two P) ≐ radiusPoint two P := by
-  have h := embed_from_representation (fraction two P) (ZT.ofNat two) P (fraction_represents two P hP)
-  exact canonical_unique _ _ (radiusNumerator two) P (embed_canonical _)
-    (ofGaussian_canonical _ _ hP) hP h (radius_represents two P hP)
-
 private theorem offset_distance (q P : PTm n) (hP : Γ ⊢[PRAAx] le one P) :
     Γ ⊢[PRAAx] distanceBounded (envelope q P) q two P := by
   let shift := embed (fraction two P)
   have core : Γ ⊢[PRAAx] qsub (qadd q shift) q ≐ shift :=
     (qsub_congr (qadd_commutative q shift) (.eqRefl q)).eqTrans
     (qsub_add_cancel shift q (embed_canonical _))
-  exact bound_congr (core.eqTrans (radius_offset P hP)).eqSymm (.eqRefl _) (.eqRefl _)
+  exact bound_congr (core.eqTrans (GaussianNaturalFraction.radius_embedding two P hP)).eqSymm (.eqRefl _) (.eqRefl _)
     (radius_bounded two P hP)
 
 /-- A single observed, positive radius bounds the actual time-factor
@@ -193,4 +187,4 @@ theorem late_time_radius_distance (p q k U V : PTm n) (hk : Γ ⊢[PRAAx] le two
 #print axioms late_time_radius
 #print axioms late_time_radius_distance
 
-end LeanProofs.IPRA.AnalyticNumberTheory.GRH.TwistThetaTimeEnvelope
+end LeanProofs.IPRA.Analysis.GaussianTimeEnvelope

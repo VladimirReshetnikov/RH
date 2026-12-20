@@ -2,7 +2,7 @@
 
 Back to [`Analysis/README.md`](../README.md) and [`IPRADerivations/README.md`](../../README.md).
 
-This directory contains **456 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Euler integrals and logarithmic/power exhaustion machinery supporting Gamma, Beta, and Stirling estimates.
+This directory contains **457 Lean modules** (namespace `LeanProofs.IPRA.Analysis`). Euler integrals and logarithmic/power exhaustion machinery supporting Gamma, Beta, and Stirling estimates.
 
 ## Subdirectories
 
@@ -14,7 +14,7 @@ This directory contains **456 Lean modules** (namespace `LeanProofs.IPRA.Analysi
 | `HarmonicLogarithms/` | 11 | Powers/products, monotone meshes, logarithm names, and quadratic bounds. |
 | `Integration/` | 92 | Decay bounds, incomplete Euler integrals (including integer values), integration by parts, and parameter handling. |
 | `Logarithms/` | 52 | Compact quadrature, improper logarithmic integrals, exhaustion, and parameter rates. |
-| `PositiveAxis/` | 183 | Power charts, sharp rates, lower bounds, unit kernels, unit substitutions, and unit time. |
+| `PositiveAxis/` | 184 | Power charts, sharp rates, lower bounds, unit kernels, unit substitutions, and unit time. [Bound later inverse-power samples using one observation](PositiveAxis/PositiveScaling/GaussianTimeEnvelope.lean). |
 | `PowerScaling/` | 30 | Quadrature, exhaustion, observation estimates, and named power-scaled Euler formulas. |
 | `QuadraticSubstitution/` | 23 | Improper cutoffs, transformed kernels, Jacobian/time geometry, and inverse factors. |
 | `VerticalBounds/` | 16 | Projections, integrand estimates, and vertical quadrature bounds. |
