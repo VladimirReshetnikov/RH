@@ -21,6 +21,12 @@ theorem BoundedTest.imp {k : ℕ} {φ ψ : Fm PTm k} (p : BoundedTest φ) (q : B
   obtain ⟨B,hB⟩ := q
   exact ⟨.imp A B, fun M e => imp_congr (hA M e) (hB M e)⟩
 
+theorem BoundedTest.ex {k : ℕ} {φ : Fm PTm (k+1)} (B : PTm k) (h : BoundedTest φ) :
+    BoundedTest (.ex (lt (var 0) (Syn.shift B) ⋏ φ)) := by
+  obtain ⟨A,eq⟩ := h
+  refine ⟨.ex B A, fun M e => ?_⟩
+  exact exists_congr fun _ => and_congr Iff.rfl (eq M _)
+
 /-- Both tests may contain further bounded quantifiers depending on the index. -/
 theorem bounded_and_iff (M : PRAModel) (x : M.V) (φ ψ : Fm PTm 2)
     (p : BoundedTest φ) (q : BoundedTest ψ) (N : PTm 1) :
@@ -31,6 +37,7 @@ theorem bounded_and_iff (M : PRAModel) (x : M.V) (φ ψ : Fm PTm 2)
 
 #print axioms BoundedTest.and
 #print axioms BoundedTest.imp
+#print axioms BoundedTest.ex
 #print axioms bounded_and_iff
 
 end LeanProofs.IPRA.Foundations.GeneratedModels.TermHull

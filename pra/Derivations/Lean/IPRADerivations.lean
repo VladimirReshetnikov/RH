@@ -1166,6 +1166,7 @@ import IPRADerivations.Algebra.FiniteSeries.FullWordResidual
 import IPRADerivations.Algebra.FiniteSeries.ScalarIsogeny
 import IPRADerivations.Algebra.FiniteSeries.ScalarActionParameter
 import IPRADerivations.Algebra.FiniteSeries.UnitReduction
+import IPRADerivations.Algebra.FiniteSeries.WordOrderModels
 import IPRADerivations.Algebra.FiniteSeries.WordVariable
 import IPRADerivations.Algebra.FiniteSeries.VariableDivisibility
 import IPRADerivations.Algebra.FiniteSeries.IntegralTwist
@@ -14869,6 +14870,7 @@ import IPRADerivations.AnalyticNumberTheory.GRH.Evaluators.Quartic.ComplexQuarti
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.CauchyBinet.RowFiberGrid
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.CauchyBinet.RowOrderedReindex
 import IPRADerivations.Analysis.LinearAlgebra.Determinants.CauchyBinet.RowCauchyBinet
+import IPRADerivations.Analysis.LinearAlgebra.Fillings.BoundedValidity
 import IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingMinorAction
 import IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalWeylCoefficientSplit
 import IPRADerivations.Analysis.LinearAlgebra.Fillings.TerminalFillingIdentityMinor

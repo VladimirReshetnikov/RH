@@ -101,6 +101,10 @@ the sum with its factorial clearing, including the constant term and zero
 argument. [QuadraticSeries](QuadraticSeries.lean) specializes to a quadratic
 monomial and gives the rescaling rule without dividing by the scale.
 
+[WordOrderModels](WordOrderModels.lean) checks support, vanishing,
+and the equations for cleared factors one index at a time. The index
+bounds make this valid at any point of a PRA model.
+
 [SourceMap](SourceMap.lean) transports the product of a prefactor
 and a cleared exponential. A retraction recovers the normalized
 coefficient at every live address. The parameter and prefactor need
