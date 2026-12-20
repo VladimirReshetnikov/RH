@@ -20,7 +20,6 @@ open GaussianRationalMetric (distanceBounded qsub)
 open GaussianRationalReciprocal (bound_congr)
 open GaussianRationalSyntheticDivision (qadd_congr qadd_sub_cancel qsub_congr qmul_congr)
 open GaussianRationalCoefficientScaling (qmul_add)
-open GaussianRationalSumAlgebra (qadd_associative qadd_swap_tail)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -28,9 +27,7 @@ private theorem combine_add (x y u v : PTm n) :
     Γ ⊢[PRAAx] machin (qadd x u) (qadd y v) ≐ qadd (machin x y) (machin u v) := by
   unfold machin
   exact (qadd_congr (qmul_add _ x u) (qmul_add _ y v)).eqTrans
-    ((qadd_associative _ _ _).eqSymm.eqTrans
-      ((qadd_congr (qadd_swap_tail _ _ _) (.eqRefl _)).eqTrans
-        (qadd_associative _ _ _)))
+    (GaussianRationalFiniteSum.add_shuffle _ _ _ _)
 
 private theorem match_cutoff (b p N : PTm n) :
     Γ ⊢[PRAAx] arctanSample b ((p+N)+num 5) ≐

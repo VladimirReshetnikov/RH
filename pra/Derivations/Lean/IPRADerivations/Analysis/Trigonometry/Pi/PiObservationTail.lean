@@ -18,7 +18,7 @@ open GaussianRationalHorner (qadd)
 open GaussianRationalMetric (bounded qsub)
 open GaussianRationalSyntheticDivision (qadd_congr qadd_sub_cancel qsub_congr)
 open CharacterPiObservation
-  (arctanTerm arctanSample arctanSample_succ arctanTerm_bound subst_arctanTerm subst_arctanSample)
+  (arctanBody arctanTerm arctanSample arctanSample_succ arctanTerm_bound subst_arctanTerm subst_arctanSample)
 
 variable {k : ℕ} {Γ : List (Fm PTm k)}
 
@@ -42,20 +42,15 @@ private def prefixLaw (b p N : PTm k) : Fm PTm k :=
   arctanSample b (p+N) ≐ qadd (arctanSample b p) (arctanTail b p N)
 ipra_subst prefixLaw
 
-private theorem prefix_zero (b p : PTm k) : Γ ⊢[PRAAx] prefixLaw b p zero := by
-  have h : Γ ⊢[PRAAx] arctanSample b (p+zero) ≐ arctanSample b p := by
-    ipra_congr (arctanSample (var 0) (var 1) : PTm 2)
-      with [.eqRefl b, add_zero p] using [subst_arctanSample]
-  exact h.eqTrans
+private theorem prefix_zero (b p : PTm k) : Γ ⊢[PRAAx] prefixLaw b p zero :=
+  (GaussianRationalFiniteSum.sum_index_congr arctanBody (add_zero p) (.eqRefl b)).eqTrans
     ((qadd_congr (.eqRefl _) (GaussianRationalFiniteSum.sum_zero arctanTailBody _)).eqTrans
       (GaussianReciprocalHorner.qadd_zero_right _ (GaussianRationalFiniteSum.sum_canonical _ _ _))).eqSymm
 
 private theorem prefix_step (b p N : PTm k) (h : Γ ⊢[PRAAx] prefixLaw b p N) :
     Γ ⊢[PRAAx] prefixLaw b p (succ N) := by
   unfold prefixLaw at h ⊢
-  have he : Γ ⊢[PRAAx] arctanSample b (p+succ N) ≐ arctanSample b (succ (p+N)) := by
-    ipra_congr (arctanSample (var 0) (var 1) : PTm 2)
-      with [.eqRefl b, add_succ p N] using [subst_arctanSample]
+  have he := GaussianRationalFiniteSum.sum_index_congr (Γ := Γ) arctanBody (add_succ p N) (.eqRefl b)
   exact he.eqTrans ((arctanSample_succ b (p+N)).eqTrans
     ((qadd_congr h (.eqRefl _)).eqTrans
       ((GaussianRationalSumAlgebra.qadd_associative _ _ _).eqTrans
@@ -79,8 +74,8 @@ theorem prefix_difference (b p N : PTm k) :
 theorem tail_denominator_positive (b p : PTm k) (hb : Γ ⊢[PRAAx] le (num 5) b) :
     Γ ⊢[PRAAx] le one (b*pw (num 8) p) :=
   GaussianRationalHorner.positive_product _ _
-    (le_trans (le_of_eq_add (d := num 4) (by ipra_ring)) hb)
-    (GaussianFactorBudget.power_positive _ _ (le_of_eq_add (d := num 7) (by ipra_ring)))
+    (le_trans (Common.one_le_succ (num 4)) hb)
+    (GaussianFactorBudget.power_positive _ _ (Common.one_le_succ (num 7)))
 
 /-- Each shifted term has the exact common geometric-radius denominator. -/
 theorem tail_term_bound (b p i : PTm k) (hb : Γ ⊢[PRAAx] le (num 5) b) :

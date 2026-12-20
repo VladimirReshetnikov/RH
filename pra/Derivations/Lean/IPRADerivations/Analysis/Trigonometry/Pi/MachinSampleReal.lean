@@ -21,19 +21,21 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CharacterMachinSampleReal
 open_ipra
 open LeanProofs.IPRA.Analysis
 open CharacterArctangentCoherence (arctan_tail_bounded)
-open CharacterPiObservation (piSample piSample_canonical arctanBody arctanTerm arctanSample arctan_body_at arctan_term_exact_bound)
+open CharacterPiObservation (piSample piSample_canonical arctanBody arctanTerm arctanSample
+  arctanSample_succ arctan_body_at arctan_term_exact_bound minusFour)
 open CharacterPiObservationTail (arctanTail prefix_split)
-open CharacterPiRadius (machin piSample_eq_machin arctan_sample_bounded)
-open ComplexLogarithmRemainder (code re normSq normSq_eval eval_re_code eval_im_code)
+open CharacterPiRadius (machin piSample_eq_machin arctan_sample_bounded
+  natural_point_bounded minusFour_bounded)
+open ComplexLogarithmRemainder (code re eval_re_code eval_im_code)
 open GaussianCoefficientNameBounds (bounded_radius_mono)
 open GaussianFactorBudget (power_positive)
 open GaussianRationalCoefficientScaling (qmul_add)
-open GaussianRationalDistanceOrder (distance_symmetric)
+open GaussianRationalDistanceOrder (distance_symmetric distance_radius_mono_den)
 open GaussianRationalFiniteSum (sum_index_congr)
 open GaussianRationalFiniteSumAxis (sum_axis)
 open GaussianRationalHorner (ofGaussian ofGaussian_represents ofGaussian_canonical canonical_unique
   cleared_input_exact qadd qmul qadd_canonical qmul_canonical qmul_represents represents_congr scalar_congr positive_product)
-open GaussianRationalMetric (bounded distanceBounded bounded_of_same_denominator)
+open GaussianRationalMetric (bounded distanceBounded)
 open GaussianRationalPowerDifference (bounded_sum_same)
 open GaussianRationalReciprocal (bound_congr bounded_product_one_left)
 open GaussianRationalSumAlgebra (qadd_associative)
@@ -59,7 +61,6 @@ private theorem five_le_239 : Γ ⊢[PRAAx] le (num 5) (num 239) := by ipra_le 2
 private theorem one_le_239 : Γ ⊢[PRAAx] le one (num 239) := le_trans one_le_five five_le_239
 
 private def realPoint (a : ZT n) (d : PTm n) : PTm n := ofGaussian (native a) d
-private def negativeFour : PTm n := realPoint (-(ZT.ofNat (num 4))) one
 
 private theorem real_point_represents (a : ZT n) (d : PTm n) (hd : Γ ⊢[PRAAx] le one d) :
     Γ ⊢[PRAAx] RationalArithmetic.represents (fstT (realPoint a d)) a d := by
@@ -151,73 +152,6 @@ private theorem weighted_first_sample :
   exact cleared_input_exact _ _ _ (qmul_canonical _ _) one_le_five
     (represents_congr (.eqRefl _) eq (one_mul _) h)
 
-private theorem split_at_first (p : PTm n) :
-    Γ ⊢[PRAAx] piSample p ≐ qadd center
-      (machin (arctanTail (num 5) one (p+num 4)) (arctanSample (num 239) (p+num 5))) := by
-  let b : PTm n := num 5
-  let u := arctanTail b one (p+num 4)
-  let a := naturalPoint (num 16 : PTm n)
-  have split : Γ ⊢[PRAAx] arctanSample b (p+num 5) ≐ qadd (arctanSample b one) u :=
-    (sum_index_congr arctanBody (by ipra_ring) (.eqRefl b)).eqTrans (prefix_split b one (p+num 4))
-  have terms := (qmul_congr (.eqRefl a) split).eqTrans (qmul_add a (arctanSample b one) u)
-  refine (piSample_eq_machin p).eqTrans ?_
-  exact (qadd_congr terms (.eqRefl _)).eqTrans
-    ((qadd_associative _ _ _).eqTrans (qadd_congr weighted_first_sample (.eqRefl _)))
-
-private theorem real_unit_den_bounded (a : ZT n) (R : PTm n)
-    (h : Γ ⊢[PRAAx] normSq (native a) ≐ R*R) :
-    Γ ⊢[PRAAx] bounded (realPoint a one) R one :=
-  bounded_of_same_denominator (le_refl _) (ofGaussian_represents _ _ (le_refl one))
-    (le_congr h.eqSymm (.eqRefl _) (le_refl _))
-
-private theorem sixteen_bounded : Γ ⊢[PRAAx] bounded (naturalPoint (num 16 : PTm n)) (num 16) one := by
-  apply real_unit_den_bounded
-  apply deriveNat
-  simp only [normSq_eval,native,eval_re_code,eval_im_code,ZT.toZ_ofNat]
-  ipra_simps
-  ring
-
-private theorem negative_four_bounded : Γ ⊢[PRAAx] bounded (negativeFour : PTm n) (num 4) one := by
-  apply real_unit_den_bounded
-  apply deriveNat
-  simp only [normSq_eval,native,eval_re_code,eval_im_code,ZT.toZ_neg,ZT.toZ_ofNat]
-  ipra_simps
-  ring
-
-private theorem remainder_bounded (p : PTm n) :
-    Γ ⊢[PRAAx] bounded (machin (arctanTail (num 5) one (p+num 4))
-      (arctanSample (num 239) (p+num 5))) one two := by
-  let x := arctanTail (num 5) one (p+num 4)
-  let y := arctanSample (num 239) (p+num 5)
-  let L : PTm n := num 7*(num 5*num 8)
-  let R : PTm n := num 7*num 239
-  let D : PTm n := L*num 239
-  let A : PTm n := num 16*num 8
-  let B : PTm n := num 4*num 8
-  have hL := positive_product (Γ := Γ) (num 7) (num 5*num 8) one_le_seven
-    (positive_product _ _ one_le_five one_le_eight)
-  have hR := positive_product (Γ := Γ) (num 7) (num 239) one_le_seven one_le_239
-  have hD : Γ ⊢[PRAAx] le one D := positive_product L (num 239) hL one_le_239
-  have hx : Γ ⊢[PRAAx] bounded x (num 8) L :=
-    bound_congr (.eqRefl _) (.eqRefl _) (congrMul (.eqRefl _) (congrMul (.eqRefl _) (pw_one (num 8))))
-      (arctan_tail_bounded (num 5) one (p+num 4) (le_refl _))
-  have hy : Γ ⊢[PRAAx] bounded y (num 8) R := arctan_sample_bounded _ _ five_le_239
-  have hA := bounded_product_one_left hL sixteen_bounded hx
-  have hB := bounded_product_one_left hR negative_four_bounded hy
-  have hA' : Γ ⊢[PRAAx] bounded (qmul (naturalPoint (num 16)) x) (A*num 239) D :=
-    bounded_radius_mono _ _ _ _ _ hL hD (le_of_eq_add (d := zero) (by dsimp only [D,L,A]; ipra_ring)) hA
-  have hB' : Γ ⊢[PRAAx] bounded (qmul negativeFour y) (B*(num 5*num 8)) D :=
-    bounded_radius_mono _ _ _ _ _ hR hD (le_of_eq_add (d := zero) (by dsimp only [D,L,R,B]; ipra_ring)) hB
-  have budget : Γ ⊢[PRAAx] le ((A*num 239+B*(num 5*num 8))*two) (one*D) :=
-    le_of_eq_add (d := num 16*num 198+num 8) (by dsimp only [D,L,A,B]; ipra_ring)
-  exact bounded_radius_mono _ _ _ _ _ hD (le_succ_self one) budget (bounded_sum_same _ _ _ _ _ hD hA' hB')
-
-theorem pi_sample_near_center (p : PTm n) :
-    Γ ⊢[PRAAx] distanceBounded (piSample p) center one two := by
-  refine bound_congr ?_ (.eqRefl _) (.eqRefl _) (remainder_bounded p)
-  exact ((qsub_congr (split_at_first p) (.eqRefl _)).eqTrans
-    (qadd_sub_cancel _ _ (qadd_canonical _ _))).eqSymm
-
 /-- Keeping the second base-five term separate gives a uniform radius
 of one eighth for the actual finite Machin sample around (16/5). -/
 theorem pi_sample_near_center_eighth (p : PTm n) :
@@ -243,6 +177,7 @@ theorem pi_sample_near_center_eighth (p : PTm n) :
       (arctan_term_exact_bound b one one_le_five)
   have term₂ := arctan_tail_bounded (Γ := Γ) b two (p+num 3) (le_refl b)
   have term₃ := arctan_sample_bounded (Γ := Γ) (num 239) (p+num 5) five_le_239
+  have hA := natural_point_bounded (Γ := Γ) (num 16)
   have at₁ : Γ ⊢[PRAAx] bounded (qmul A B) (num 18) D := by
     have pay : Γ ⊢[PRAAx] le ((num 16*one)*D) (num 18*Q₁) :=
       le_of_eq_add (d := num 350) (by
@@ -252,7 +187,7 @@ theorem pi_sample_near_center_eighth (p : PTm n) :
         ipra_simps
         rw [read]
         ring)
-    exact bounded_radius_mono _ _ _ _ _ h₁ hD pay (bounded_product_one_left h₁ sixteen_bounded term₁)
+    exact bounded_radius_mono _ _ _ _ _ h₁ hD pay (bounded_product_one_left h₁ hA term₁)
   have at₂ : Γ ⊢[PRAAx] bounded (qmul A W) (num 23) D := by
     have pay : Γ ⊢[PRAAx] le ((num 16*num 8)*D) (num 23*Q₂) :=
       le_of_eq_add (d := num 320) (by
@@ -260,19 +195,18 @@ theorem pi_sample_near_center_eighth (p : PTm n) :
         have square : Γ ⊢[PRAAx] pw (num 8) two ≐ num 64 := pw_numeral 8 2
         exact (congrMul (.eqRefl _) (congrMul (.eqRefl _) (congrMul (.eqRefl _) square))).eqTrans
           (by ipra_ring))
-    exact bounded_radius_mono _ _ _ _ _ h₂ hD pay (bounded_product_one_left h₂ sixteen_bounded term₂)
-  have at₃ : Γ ⊢[PRAAx] bounded (qmul negativeFour V) (num 8) D :=
+    exact bounded_radius_mono _ _ _ _ _ h₂ hD pay (bounded_product_one_left h₂ hA term₂)
+  have at₃ : Γ ⊢[PRAAx] bounded (qmul minusFour V) (num 8) D :=
     bounded_radius_mono _ _ _ _ _ h₃ hD
       (le_of_eq_add (d := num 584) (by dsimp only [D,Q₃]; ipra_ring))
-      (bounded_product_one_left h₃ negative_four_bounded term₃)
-  let R := qadd (qadd (qmul A B) (qmul A W)) (qmul negativeFour V)
+      (bounded_product_one_left h₃ minusFour_bounded term₃)
+  let R := qadd (qadd (qmul A B) (qmul A W)) (qmul minusFour V)
   have radius : Γ ⊢[PRAAx] bounded R one (num 8) :=
     bounded_radius_mono _ _ _ _ _ hD one_le_eight
       (le_of_eq_add (d := num 8) (by dsimp only [D]; ipra_ring))
       (bounded_sum_same _ _ _ _ _ hD (bounded_sum_same _ _ _ _ _ hD at₁ at₂) at₃)
   have small : Γ ⊢[PRAAx] arctanSample b two ≐ qadd (arctanSample b one) B :=
-    (GaussianRationalFiniteSum.sum_succ arctanBody one b).eqTrans
-      (qadd_congr (.eqRefl _) (arctan_body_at one b))
+    arctanSample_succ b one
   have large : Γ ⊢[PRAAx] arctanSample b (p+num 5) ≐ qadd (qadd (arctanSample b one) B) W :=
     (sum_index_congr arctanBody (by ipra_ring) (.eqRefl b)).eqTrans
       ((prefix_split b two (p+num 3)).eqTrans (qadd_congr small (.eqRefl _)))
@@ -285,6 +219,10 @@ theorem pi_sample_near_center_eighth (p : PTm n) :
       ((qadd_congr (qadd_associative _ _ _) (.eqRefl _)).eqTrans (qadd_associative _ _ _)))
   exact bound_congr ((qsub_congr read (.eqRefl _)).eqTrans (qadd_sub_cancel _ _ (qadd_canonical _ _))).eqSymm
     (.eqRefl _) (.eqRefl _) radius
+
+theorem pi_sample_near_center (p : PTm n) :
+    Γ ⊢[PRAAx] distanceBounded (piSample p) center one two :=
+  distance_radius_mono_den (B := num 8) (le_succ_self one) (by ipra_le 6) (pi_sample_near_center_eighth p)
 
 def piNumerator (p : PTm n) : PTm n :=
   monus (numeratorOf (fstT (piSample p))).pos (numeratorOf (fstT (piSample p))).neg

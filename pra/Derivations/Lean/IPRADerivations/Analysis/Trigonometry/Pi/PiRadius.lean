@@ -6,7 +6,7 @@ import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.GaussianGeometricS
 
 The geometric bound on the arctangent terms is independent of the
 truncation length. The two weighted sums are combined at the common
-denominator (7cdot5cdot239).
+denominator 7 · 5 · 239.
 -/
 
 set_option autoImplicit false
@@ -15,9 +15,9 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.CharacterPiRadius
 
 open_ipra
 open LeanProofs.IPRA.Analysis
-open CharacterPiObservation (arctanBody arctanSample arctan_body_bound piSample)
+open CharacterPiObservation (arctanBody arctanSample arctan_body_bound minusFour piSample)
 open GaussianGeometricSumBounds (sum_bound)
-open GaussianRationalHorner (ofGaussian qmul qadd ofGaussian_represents positive_product)
+open GaussianRationalHorner (qmul qadd ofGaussian_represents positive_product)
 open GaussianRationalMetric (bounded bounded_of_same_denominator)
 open GaussianRationalReciprocal (bounded_product_one_left bound_congr)
 open GaussianRationalPowerDifference (bounded_sum_same)
@@ -47,11 +47,8 @@ theorem natural_point_bounded (a : PTm n) :
   exact bounded_of_same_denominator (le_refl one) (ofGaussian_represents _ _ (le_refl one))
     (le_congr ha.eqSymm (.eqRefl _) (le_refl _))
 
-/-- The literal negative coefficient in the Machin sample. -/
-private def negativeFour : PTm n := ofGaussian (code ⟨zero,num 4⟩ (ZT.ofNat zero)) one
-
-private theorem negativeFour_bounded :
-    Γ ⊢[PRAAx] bounded (negativeFour : PTm n) (num 4) one := by
+theorem minusFour_bounded :
+    Γ ⊢[PRAAx] bounded (minusFour : PTm n) (num 4) one := by
   have h : Γ ⊢[PRAAx] normSq (code (⟨zero,num 4⟩ : ZT n) (ZT.ofNat zero)) ≐ num 4*num 4 := by
     apply deriveNat
     simp only [normSq_code,ZT.toZ,ZT.ofNat]
@@ -61,9 +58,9 @@ private theorem negativeFour_bounded :
     (le_congr h.eqSymm (.eqRefl _) (le_refl _))
 
 /-- The actual signed Gaussian linear combination used in the Machin sample. -/
-def machin (x y : PTm n) : PTm n := qadd (qmul (naturalPoint (num 16)) x) (qmul negativeFour y)
+def machin (x y : PTm n) : PTm n := qadd (qmul (naturalPoint (num 16)) x) (qmul minusFour y)
 
-ipra_subst machin [CharacterPiObservation.subst_naturalPoint,negativeFour,ComplexLogarithmRemainder.subst_code,ZT.subst,ZT.ofNat]
+ipra_subst machin [CharacterPiObservation.subst_naturalPoint, CharacterPiObservation.subst_minusFour]
 
 /-- The literal Machin sample uses the same weighted combination of its two prefixes. -/
 theorem piSample_eq_machin (p : PTm n) :
@@ -76,7 +73,7 @@ theorem machin_bounded_tight (x y E : PTm n) (hE : Γ ⊢[PRAAx] le one E)
     (hy : Γ ⊢[PRAAx] bounded y (num 8) (num 7*(num 239*E))) :
     Γ ⊢[PRAAx] bounded (machin x y) (num 15) (num 4*E) := by
   let x' := qmul (naturalPoint (num 16)) x
-  let y' := qmul negativeFour y
+  let y' := qmul minusFour y
   let L : PTm n := num 7*(num 5*E)
   let R : PTm n := num 7*(num 239*E)
   let D : PTm n := num 7*num 5*num 239*E
@@ -90,7 +87,7 @@ theorem machin_bounded_tight (x y E : PTm n) (hE : Γ ⊢[PRAAx] le one E)
   have hD : Γ ⊢[PRAAx] le one D := positive_product _ _ (positive_product _ _
     (positive_product _ _ h7 h5) h239) hE
   have hx₁ : Γ ⊢[PRAAx] bounded x' A L := bounded_product_one_left hL (natural_point_bounded _) hx
-  have hy₁ : Γ ⊢[PRAAx] bounded y' B R := bounded_product_one_left hR negativeFour_bounded hy
+  have hy₁ : Γ ⊢[PRAAx] bounded y' B R := bounded_product_one_left hR minusFour_bounded hy
   have hx₂ : Γ ⊢[PRAAx] bounded x' (A*num 239) D :=
     bounded_radius_mono _ _ _ _ _ hL hD
       (le_of_eq_add (d := zero) (by dsimp only [L,D]; ipra_ring)) hx₁

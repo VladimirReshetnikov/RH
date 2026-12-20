@@ -36,7 +36,8 @@ def arctanBody : PTm 2 := arctanTerm (var 1) (var 0)
 
 def arctanSample (b p : PTm k) : PTm k := sum arctanBody p b
 
-private def minusFour : PTm k :=
+/-- Signed coefficient of the second Machin sum. -/
+def minusFour : PTm k :=
   ofGaussian (code ⟨zero,num 4⟩ (ZT.ofNat zero)) one
 
 /-- An explicit rational value with error at most `2^-p`. -/
@@ -112,22 +113,21 @@ theorem arctan_term_exact_bound (b i : PTm k) (hb : Γ ⊢[PRAAx] le one b) :
 for a base of at least five. -/
 theorem arctanTerm_bound (b i : PTm k) (hb : Γ ⊢[PRAAx] le (num 5) b) :
     Γ ⊢[PRAAx] GaussianRationalMetric.bounded (arctanTerm b i) one (b*pw (num 8) i) := by
-  have hb₁ : Γ ⊢[PRAAx] le one b := le_trans (le_of_eq_add (d := num 4) (by ipra_ring)) hb
+  have hb₁ : Γ ⊢[PRAAx] le one b := le_trans (Common.one_le_succ (num 4)) hb
   have h8 : Γ ⊢[PRAAx] le (num 8) (b*b) := by
     have h25 : Γ ⊢[PRAAx] le (num 5*num 5) (b*b) :=
-      le_trans (mul_le_mul_right (num 5) hb) (mul_le_mul_left b hb)
+      Common.mul_le_mul hb hb
     exact le_trans (le_of_eq_add (d := num 17) (by ipra_ring)) h25
   have hgeo : Γ ⊢[PRAAx] le one (b*pw (num 8) i) :=
     GaussianRationalHorner.positive_product _ _ hb₁
-      (GaussianFactorBudget.power_positive _ _ (le_of_eq_add (d := num 7) (by ipra_ring)))
+      (GaussianFactorBudget.power_positive _ _ (Common.one_le_succ (num 7)))
   have hden : Γ ⊢[PRAAx] le (b*pw (num 8) i) (exponent i*pw b (exponent i)) := by
     have hpower : Γ ⊢[PRAAx] b*pw (b*b) i ≐ pw b (exponent i) := by
       unfold exponent
       exact (mul_comm _ _).eqTrans
         ((congrMul ((congrAp2 powF (.eqRefl i) (Common.pw_two b).eqSymm).eqTrans
           (pw_pow b two i)) (.eqRefl b)).eqTrans (pw_succ _ _).eqSymm)
-    have he : Γ ⊢[PRAAx] le one (exponent i) :=
-      le_of_eq_add (d := two*i) (by unfold exponent; ipra_ring)
+    have he : Γ ⊢[PRAAx] le one (exponent i) := Common.one_le_succ (two*i)
     exact le_trans (le_congr (.eqRefl _) hpower (mul_le_mul_left b (pw_le_pw i h8)))
       (le_congr (one_mul _) (.eqRefl _) (mul_le_mul_right (pw b (exponent i)) he))
   exact GaussianCoefficientNameBounds.bounded_radius_mono_den hgeo hden

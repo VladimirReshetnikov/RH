@@ -49,32 +49,18 @@ private theorem parity_numerator (j : PTm n) :
   let t := rem j two
   have ht : Γ ⊢[PRAAx] le t one :=
     LeanProofs.IPRA.Order.le_of_lt_succ (div_mod_at (x := j) (Prf.eqRefl (succ one))).andE₂
-  refine .orE (zero_or_succ t) ?_ ?_
-  · have h : (t ≐ zero) :: Γ ⊢[PRAAx] t ≐ zero := Prf.hyp0
-    have he : (t ≐ zero) :: Γ ⊢[PRAAx] eqb t zero ≐ one := eqb_of_eq h
-    have hn : (t ≐ zero) :: Γ ⊢[PRAAx] eqb t one ≐ zero :=
-      eqb_of_ne (.impI (succ_ne_zero' _ (h.wk.eqSymm.eqTrans Prf.hyp0).eqSymm))
-    have hp := (congrMonus (Prf.eqRefl one) h).eqTrans (monus_zero one)
-    apply equal_of_values
-    · change ZT.toZ _ (ComplexLogarithmRemainder.re (code ⟨eqb t zero, eqb t one⟩ (ZT.ofNat zero))) =
-        ZT.toZ _ (ComplexLogarithmRemainder.re (code ⟨monus one t,t⟩ (ZT.ofNat zero)))
-      rw [ComplexLogarithmRemainder.eval_re_code, ComplexLogarithmRemainder.eval_re_code]
-      simp only [ZT.toZ, natEq he, natEq hn, natEq hp, natEq h]
-    · simp only [GaussianIntegerFractionPowers.parityScalar, arctanNumerator,
-        ComplexLogarithmRemainder.eval_im_code]
-  · have hpos : (t ≐ succ (pred t)) :: Γ ⊢[PRAAx] t ≐ succ (pred t) := Prf.hyp0
-    have h := le_antisymm ht.wk (Common.one_le_of_pos hpos)
-    have he : (t ≐ succ (pred t)) :: Γ ⊢[PRAAx] eqb t zero ≐ zero :=
-      eqb_of_ne (.impI (succ_ne_zero' _ (h.wk.eqSymm.eqTrans Prf.hyp0)))
-    have hn := eqb_of_eq h
-    have hp := (congrMonus (Prf.eqRefl one) h).eqTrans (monus_self one)
-    apply equal_of_values
-    · change ZT.toZ _ (ComplexLogarithmRemainder.re (code ⟨eqb t zero, eqb t one⟩ (ZT.ofNat zero))) =
-        ZT.toZ _ (ComplexLogarithmRemainder.re (code ⟨monus one t,t⟩ (ZT.ofNat zero)))
-      rw [ComplexLogarithmRemainder.eval_re_code, ComplexLogarithmRemainder.eval_re_code]
-      simp only [ZT.toZ, natEq he, natEq hn, natEq hp, natEq h]
-    · simp only [GaussianIntegerFractionPowers.parityScalar, arctanNumerator,
-        ComplexLogarithmRemainder.eval_im_code]
+  have he : Γ ⊢[PRAAx] eqb t zero ≐ monus one t :=
+    congrMonus (.eqRefl one) ((congrAdd (monus_zero t) (zero_monus t)).eqTrans (add_zero t))
+  have ho : Γ ⊢[PRAAx] eqb t one ≐ t :=
+    (congrMonus (.eqRefl one) ((congrAdd ht (.eqRefl (monus one t))).eqTrans (zero_add _))).eqTrans
+      (Common.monus_monus_of_le ht)
+  apply equal_of_values
+  · change ZT.toZ _ (ComplexLogarithmRemainder.re (code ⟨eqb t zero, eqb t one⟩ (ZT.ofNat zero))) =
+      ZT.toZ _ (ComplexLogarithmRemainder.re (code ⟨monus one t,t⟩ (ZT.ofNat zero)))
+    rw [ComplexLogarithmRemainder.eval_re_code, ComplexLogarithmRemainder.eval_re_code]
+    simp only [ZT.toZ, natEq he, natEq ho]
+  · simp only [GaussianIntegerFractionPowers.parityScalar, arctanNumerator,
+      ComplexLogarithmRemainder.eval_im_code]
 
 private theorem even_power (a j : PTm n) : Γ ⊢[PRAAx] pw (a*a) j ≐ pw a (two*j) :=
   (congrAp2 powF (.eqRefl _) (Common.pw_two a).eqSymm).eqTrans (pw_pow a two j)
