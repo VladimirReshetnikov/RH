@@ -1,7 +1,6 @@
 import IPRADerivations.Analysis.LinearAlgebra.Local.RationalMatrixAlgebra
 import IPRADerivations.Analysis.RationalArithmetic.FiniteProducts.Estimates.GaussianRationalFiniteUpperProduct
 import IPRADerivations.Analysis.RationalArithmetic.FiniteSums.RationalIdentities.NaturalProducts
-import IPRADerivations.AnalyticNumberTheory.ArithmeticFunctions.Totient.PhiLower
 import IPRADerivations.Core.InductTactics
 import IPRADerivations.Core.RewriteTactics
 
@@ -14,13 +13,11 @@ namespace LeanProofs.IPRA.Analysis.RationalProductBounds
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.Fermat (subst_prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (prime_two)
 open RationalScalarDeterminantGaussianEmbedding (product subst_product product_zero product_succ
   product_embedding)
 open RationalArithmetic (multiply subst_multiply)
 open RationalNaturalProducts (multiply_shuffle)
-open RationalPrimeValuation (nonzero subst_nonzero value_multiply)
-open RationalPrimeValuationOrder (value_one)
+open RationalPrimeValuation (nonzero subst_nonzero nonzero_one nonzero_multiply)
 open RationalDeterminantPrimeIntegral (integral subst_integral integral_multiply)
 open RationalMatrixAlgebra (integral_one)
 open RationalGaussianEmbedding (embed subst_embed)
@@ -37,10 +34,10 @@ theorem nonzero_product (f : PTm 2) (N x : PTm n)
     Γ ⊢[PRAAx] nonzero (product f N x) := by
   ipra_induct_upto N (le_QF _ _) using [subst_nonzero,subst_product]
   · ipra_rw [product_zero] using [subst_nonzero]
-    exact (value_one two prime_two).andE₁
+    exact nonzero_one
   · ipra_step [ih,hi] using [subst_nonzero,subst_product]
     ipra_rw [product_succ] using [subst_nonzero]
-    exact (value_multiply two _ _ prime_two ih (h.allOpen.wk2.impE hi)).andE₁
+    exact nonzero_multiply ih (h.allOpen.wk2.impE hi)
 
 theorem product_bound (f : PTm 2) (N x J : PTm n)
     (h : Γ ⊢[PRAAx] .all (lt (var 0) (Syn.shift N) ⟶

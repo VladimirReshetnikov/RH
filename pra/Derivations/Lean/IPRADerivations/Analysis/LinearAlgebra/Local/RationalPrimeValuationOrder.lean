@@ -22,30 +22,27 @@ namespace LeanProofs.IPRA.Analysis.RationalPrimeValuationOrder
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
 open LeanProofs.IPRA.AnalyticNumberTheory.Valuation (val)
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (prime_two)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula formula_subst)
 open LeanProofs.IPRA.Foundations.BoundedSyntaxInduction (induction)
-open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_ofNat zabs_sq zabs_neg)
+open LeanProofs.IPRA.Foundations.GapDecision (zabs zabs_ofNat zabs_neg)
 open LeanProofs.IPRA.Analysis.GaussianPolynomialDeterminantTerms (cell subst_cell)
 open RationalAlgebra (multiply_add positive_product)
 open RationalArgmin (rationalEq denominator_positive)
-open RationalArithmetic (add multiply negative represents multiply_guard negative_guard
-  negative_value)
-open RationalDivision (divide subtract reciprocal reciprocal_guard reciprocal_nonzero
+open RationalArithmetic (add multiply negative represents multiply_guard negative_value)
+open RationalDivision (divide subtract reciprocal reciprocal_nonzero
   multiply_reciprocal_right rationalEq_of_eq rationalEq_refl rationalEq_trans
-  zabs_eq_zero_of_rationalEq_zero rationalEq_zero_of_zabs_eq_zero negative_rationalEq_congr
+  zabs_eq_zero_of_rationalEq_zero rationalEq_zero_of_zabs_eq_zero
   multiply_zero_right rationalEq_multiply_congr)
 open RationalDeterminantPrimeIntegral (integral integral_add integral_normalize
   denominator_valuation_zero)
-open RationalGaussianEmbedding (scalarZero scalarOne scalar_zero_represents)
+open RationalGaussianEmbedding (scalarZero scalarOne)
 open RationalIntegerNormalization (normalize normalize_preserves_value)
-open RationalNormalForm (normalize_well_formed)
 open RationalPrimeFactors (factors)
 open RationalPrimeIntegralSum (integral_of_nonnegative)
 open RationalPrimeIntegralTransfer (integral_of_equal)
 open RationalPrimeSumFloor (atLeast scale_iff)
 open RationalPrimeValuation (nonzero subst_nonzero value subst_value ratio congr_value
-  value_of_representation value_multiply value_ratio)
+  nonzero_iff_of_representation value_of_representation value_multiply value_ratio)
 open RationalSupMetric (numeratorOf denominatorOf subst_numeratorOf subst_denominatorOf)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -129,112 +126,26 @@ theorem not_nonzero_scalarZero {φ : Fm PTm n} (h : Γ ⊢[PRAAx] nonzero scalar
 
 theorem nonzero_of_rationalEq {x y : PTm n} (hy : Γ ⊢[PRAAx] nonzero y)
     (h : Γ ⊢[PRAAx] rationalEq x y) : Γ ⊢[PRAAx] nonzero x :=
-  (congr_value two x y prime_two hy h).andE₁
-
-private theorem toZ_numeratorOf_zero_of_zabs_zero {x : PTm n}
-    (h : Γ ⊢[PRAAx] zabs (numeratorOf x) ≐ zero) : ZT.toZ Γ (numeratorOf x) = 0 := by
-  let u := numeratorOf x
-  have eqParts : Γ ⊢[PRAAx] u.pos ≐ u.neg := by
-    refine .orE (le_total u.pos u.neg) ?_ ?_
-    · let Δ := le u.pos u.neg :: Γ
-      have hw : Δ ⊢[PRAAx] zabs u ≐ zero := h.wk
-      have h2 := natEq (congrMul hw hw)
-      have sp := eq_add_of_le (Prf.hyp0 : Δ ⊢[PRAAx] le u.pos u.neg)
-      have hsq : Δ ⊢[PRAAx] PTm.monus u.neg u.pos * PTm.monus u.neg u.pos ≐ zero * zero := by
-        apply deriveNat
-        have h1 := zabs_sq (Γ := Δ) u
-        have h3 := natEq sp
-        simp only [Q.mk_mul, map_mul, Q.mk_zero, map_zero] at h1 h2
-        rw [h2] at h1
-        have zu : ZT.toZ Δ u = -(Groth.ι (Q.mk Δ (PTm.monus u.neg u.pos))) := by
-          simp only [ZT.toZ, Q.mk_add, map_add] at h3 ⊢
-          linear_combination -h3
-        rw [zu] at h1
-        have hs : Groth.ι (Q.mk Δ (PTm.monus u.neg u.pos)) *
-            Groth.ι (Q.mk Δ (PTm.monus u.neg u.pos)) = 0 := by
-          linear_combination -h1
-        simpa [Q.mk_mul, map_mul, Q.mk_zero, map_zero] using hs
-      have dz : Δ ⊢[PRAAx] PTm.monus u.neg u.pos ≐ zero :=
-        le_antisymm (Common.le_of_sq_le (le_congr (.eqRefl _) hsq (le_refl _))) (zero_le _)
-      exact (sp.eqTrans (congrAdd (.eqRefl _) dz)).eqTrans (add_zero _) |>.eqSymm
-    · let Δ := le u.neg u.pos :: Γ
-      have hw : Δ ⊢[PRAAx] zabs u ≐ zero := h.wk
-      have h2 := natEq (congrMul hw hw)
-      have sp := eq_add_of_le (Prf.hyp0 : Δ ⊢[PRAAx] le u.neg u.pos)
-      have hsq : Δ ⊢[PRAAx] PTm.monus u.pos u.neg * PTm.monus u.pos u.neg ≐ zero * zero := by
-        apply deriveNat
-        have h1 := zabs_sq (Γ := Δ) u
-        have h3 := natEq sp
-        simp only [Q.mk_mul, map_mul, Q.mk_zero, map_zero] at h1 h2
-        rw [h2] at h1
-        have zu : ZT.toZ Δ u = Groth.ι (Q.mk Δ (PTm.monus u.pos u.neg)) := by
-          simp only [ZT.toZ, Q.mk_add, map_add] at h3 ⊢
-          linear_combination h3
-        rw [zu] at h1
-        have hs : Groth.ι (Q.mk Δ (PTm.monus u.pos u.neg)) *
-            Groth.ι (Q.mk Δ (PTm.monus u.pos u.neg)) = 0 := by
-          linear_combination -h1
-        simpa [Q.mk_mul, map_mul, Q.mk_zero, map_zero] using hs
-      have dz : Δ ⊢[PRAAx] PTm.monus u.pos u.neg ≐ zero :=
-        le_antisymm (Common.le_of_sq_le (le_congr (.eqRefl _) hsq (le_refl _))) (zero_le _)
-      exact (sp.eqTrans (congrAdd (.eqRefl _) dz)).eqTrans (add_zero _)
-  have hnat := natEq eqParts
-  change Groth.ι (Q.mk Γ u.pos) = Groth.ι (Q.mk Γ u.neg) at hnat
-  simp only [ZT.toZ]
-  linear_combination hnat
+  (RationalPrimeValuation.nonzero_iff_of_rationalEq h).iffMpr hy
 
 theorem nonzero_negative {a : PTm n} (ha : Γ ⊢[PRAAx] nonzero a) :
-    Γ ⊢[PRAAx] nonzero (negative a) := by
-  have hzu : Γ ⊢[PRAAx] le one (zabs (-(numeratorOf a))) :=
-    le_congr (.eqRefl one) (zabs_neg (numeratorOf a)).eqSymm ha
-  exact (value_of_representation two (negative a) (denominatorOf a) (-(numeratorOf a)) prime_two
-    hzu (denominator_positive a) (negative_value a)).andE₁
+    Γ ⊢[PRAAx] nonzero (negative a) :=
+  (nonzero_iff_of_representation (denominator_positive a) (negative_value a)).iffMpr
+    (le_congr (.eqRefl _) (zabs_neg _).eqSymm ha)
 
 theorem nonzero_of_nonzero_negative {a : PTm n} (h : Γ ⊢[PRAAx] nonzero (negative a)) :
-    Γ ⊢[PRAAx] nonzero a := by
-  refine .orE (zero_or_succ (zabs (numeratorOf a))) ?_ ?_
-  · let Δ := (zabs (numeratorOf a) ≐ zero) :: Γ
-    have hrz : Δ ⊢[PRAAx] rationalEq a scalarZero := rationalEq_zero_of_zabs_eq_zero Prf.hyp0
-    have neg0 : Δ ⊢[PRAAx] negative (scalarZero : PTm n) ≐ scalarZero := by
-      refine RationalFiniteSum.canonical_equal _ _ _ _ _ _ (negative_guard _)
-        (normalize_well_formed _ _ (le_refl one)) (negative_value scalarZero)
-        (normalize_preserves_value (ZT.ofNat zero) one (le_refl one))
-        (denominator_positive scalarZero) (le_refl one) ?_
-      have h0 : ZT.toZ Δ (numeratorOf (scalarZero : PTm n)) = 0 := by
-        have p := ZT.toZ_eq (scalar_zero_represents (Γ := Δ) one)
-        simp only [ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_zero, map_zero, Q.mk_one, map_one] at p
-        linear_combination -p
-      apply ZT.derive
-      simp only [ZT.toZ_mul, ZT.toZ_neg, ZT.toZ_ofNat, Q.mk_zero, map_zero, Q.mk_one, map_one, h0]
-      ring
-    have hrnz : Δ ⊢[PRAAx] rationalEq (negative a) scalarZero :=
-      rationalEq_trans (rationalEq_of_eq (negative_rationalEq_congr hrz)) (rationalEq_of_eq neg0)
-    exact not_nonzero_of_rationalEq_zero hrnz h.wk
-  · exact Order.zero_lt_of_eq_succ Prf.hyp0
+    Γ ⊢[PRAAx] nonzero a :=
+  le_congr (.eqRefl _) (zabs_neg _)
+    ((nonzero_iff_of_representation (denominator_positive a) (negative_value a)).iffMp h)
 
 theorem nonzero_divide {a b : PTm n} (ha : Γ ⊢[PRAAx] nonzero a) (hb : Γ ⊢[PRAAx] nonzero b) :
     Γ ⊢[PRAAx] nonzero (divide a b) :=
-  (value_multiply two a (reciprocal b) prime_two ha (reciprocal_nonzero b hb)).andE₁
+  RationalPrimeValuation.nonzero_multiply ha (reciprocal_nonzero b hb)
 
 theorem nonzero_of_nonzero_divide {a b : PTm n} (h : Γ ⊢[PRAAx] nonzero (divide a b)) :
     Γ ⊢[PRAAx] nonzero a ⋏ nonzero b := by
   have f := factors a (reciprocal b) h
-  have hb : Γ ⊢[PRAAx] nonzero b := by
-    refine .orE (zero_or_succ (zabs (numeratorOf b))) ?_ ?_
-    · let Δ := (zabs (numeratorOf b) ≐ zero) :: Γ
-      have hrec : Δ ⊢[PRAAx] reciprocal b ≐ scalarZero := by
-        refine RationalFiniteSum.canonical_equal _ _ _ _ _ _ (reciprocal_guard b)
-          (normalize_well_formed _ _ (le_refl one))
-          (normalize_preserves_value _ _ (Common.one_le_succ _))
-          (normalize_preserves_value (ZT.ofNat zero) one (le_refl one))
-          (Common.one_le_succ _) (le_refl one) ?_
-        apply ZT.derive
-        have hz := toZ_numeratorOf_zero_of_zabs_zero (x := b) (Γ := Δ) Prf.hyp0
-        simp only [ZT.toZ_mul, ZT.toZ_ofNat, Q.mk_zero, map_zero, Q.mk_one, map_one, hz]
-        ring
-      exact not_nonzero_of_rationalEq_zero (rationalEq_of_eq hrec) (f.andE₂.wk : Δ ⊢[PRAAx] _)
-    · exact Order.zero_lt_of_eq_succ Prf.hyp0
-  exact .andI f.andE₁ hb
+  exact .andI f.andE₁ ((RationalDivision.reciprocal_nonzero_iff b).iffMp f.andE₂)
 
 /-! ## Valuation laws for `scalarOne`, `negative`, `reciprocal`, and `divide` -/
 

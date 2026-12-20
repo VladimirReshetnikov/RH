@@ -33,7 +33,6 @@ namespace LeanProofs.IPRA.Analysis.RationalLocalSmith
 open_ipra
 open LeanProofs.IPRA (ZB)
 open LeanProofs.IPRA.AnalyticNumberTheory.Primes (prime)
-open LeanProofs.IPRA.AnalyticNumberTheory.PhiLower (prime_two)
 open LeanProofs.IPRA.Foundations.BoundedSyntax (BFm formula)
 open LeanProofs.IPRA.Foundations.BoundedSyntaxInduction (induction_of_formula)
 open LeanProofs.IPRA.Foundations.GapDecision (zabs)
@@ -489,22 +488,8 @@ theorem nonzero_or_rationalEq_zero (x : PTm n) :
     (.orI₁ (Order.zero_lt_of_eq_succ Prf.hyp0))
 
 theorem nonzero_multiply_iff (a b : PTm n) :
-    Γ ⊢[PRAAx] Fm.iff (nonzero (multiply a b)) (nonzero a ⋏ nonzero b) := by
-  refine .andI (.impI ?_) (.impI ?_)
-  · refine .andI ?_ ?_
-    · refine .orE (nonzero_or_rationalEq_zero a) Prf.hyp0 ?_
-      have hmul0 := RationalDivision.multiply_rationalEq_congr (Γ := (rationalEq a scalarZero :: nonzero (multiply a b) :: Γ))
-        Prf.hyp0 (rationalEq_refl b)
-      have hz := rationalEq_trans (rationalEq_of_eq (multiply_zero_left b).eqSymm)
-        (rationalEq_symm (rationalEq_of_eq hmul0))
-      exact not_nonzero_of_rationalEq_zero (rationalEq_symm hz) Prf.hyp1
-    · refine .orE (nonzero_or_rationalEq_zero b) Prf.hyp0 ?_
-      have hmul0 := RationalDivision.multiply_rationalEq_congr (Γ := (rationalEq b scalarZero :: nonzero (multiply a b) :: Γ))
-        (rationalEq_refl a) Prf.hyp0
-      have hz := rationalEq_trans (rationalEq_of_eq (multiply_zero_right a).eqSymm)
-        (rationalEq_symm (rationalEq_of_eq hmul0))
-      exact not_nonzero_of_rationalEq_zero (rationalEq_symm hz) Prf.hyp1
-  · exact (value_multiply two a b prime_two Prf.hyp0.andE₁ Prf.hyp0.andE₂).andE₁
+    Γ ⊢[PRAAx] Fm.iff (nonzero (multiply a b)) (nonzero a ⋏ nonzero b) :=
+  RationalPrimeValuation.nonzero_mul_iff a b
 
 /-- Determinant of an `m × m` diagonal matrix equals the product of its diagonal entries. -/
 theorem determinant_diag_eq_prod (A m : PTm n) (hdiag : Γ ⊢[PRAAx] isDiagMat A m) :
@@ -662,7 +647,7 @@ theorem diagProd_nonzero_iff (A m : PTm n) :
         [invFm, Fm.subst_imp, subst_le, subst_nonzero, subst_diagProd]
       · refine .impI ?_
         have h1 : (le zero m :: .all (lt (var 0) (Syn.shift m) ⟶ nonzero (cell (Syn.shift A) (var 0) (var 0))) :: Γ) ⊢[PRAAx]
-            nonzero (scalarOne : PTm n) := (value_one two prime_two).andE₁
+            nonzero (scalarOne : PTm n) := RationalPrimeValuation.nonzero_one
         exact nonzero_of_rationalEq h1 (rationalEq_of_eq (diagProd_zero A))
       · refine .impI ?_
         let A₁ := Syn.shift A
