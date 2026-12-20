@@ -1,4 +1,4 @@
-import IPRADerivations.Analysis.Complex.Contours.OneSidedHorizontalError
+import IPRADerivations.Analysis.Complex.Contours.OneSidedPoleRectangle
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Rectangles.RetainedRectangleResidueSampling
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Horizontal.RetainedHorizontalContourEulerComparison
 import IPRADerivations.AnalyticNumberTheory.GRH.Contours.Right.RetainedRightContourIntegration
@@ -10,70 +10,11 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedSelectedSignedContour
 
 open Complex MeasureTheory Set
-open OneSidedRectangleIntegral (EdgesIntegrable boundary boundary_subset region rectIntegral
-  edgesIntegrable_of_continuousOn_boundary rectIntegral_sum)
-open OneSidedRectangleResidues (crossed weighted_pole)
-open OneSidedHorizontalError (smoothingKernel smoothingKernel_right)
+open OneSidedRectangleIntegral (boundary)
+open OneSidedRectangleResidues (crossed)
+open OneSidedHorizontalError (smoothingKernel)
 open RetainedHorizontalContourEulerComparison (horizontalIntegral horizontalPoles)
 open scoped Interval BigOperators
-
-/-- The upward integral on the report's left side. Its negative enters
-counterclockwise orientation. -/
-noncomputable def leftIntegral (y h : ℕ) (s : Finset ℕ) (α : ℕ → ℂ) (c T : ℝ) : ℂ :=
-  ∫ t in -T..T, Complex.I*smoothingKernel y (y+h : ℕ) h ⟨c,t⟩*
-    (∑ i ∈ s, ((⟨c,t⟩ : ℂ)-α i)⁻¹)
-
-/-- The signed identity expressed using positive root poles, in the same
-sign convention as the stored quadratures. -/
-private theorem weighted_roots_rectangle (s : Finset ℕ) (α : ℕ → ℂ) (c T : ℝ) (y h : ℕ)
-    (hc : (1 : ℝ)/4 ≤ c) (hc₂ : c ≤ 2) (hT : 0 ≤ T) (hy : 0 < y) (hh : 0 < h)
-    (clearance : ∀ i ∈ s, α i ∉ boundary c 2 (-T) T) :
-    let K := smoothingKernel y (y+h : ℕ) h
-    rectIntegral (fun z => K z*(∑ i ∈ s, (z-α i)⁻¹)) c 2 (-T) T =
-      ((2 : ℂ)*Real.pi*I)*(∑ i ∈ crossed s α c 2 (-T) T, K (α i)) := by
-  classical
-  let K := smoothingKernel y (y+h : ℕ) h
-  let U := {z : ℂ | 0 < z.re}
-  have hU : IsOpen U := isOpen_lt continuous_const continuous_re
-  have hct : -T ≤ T := by linarith
-  have hbox : region c 2 (-T) T ⊆ U := fun _ hz =>
-    (by norm_num : (0 : ℝ) < 1/4).trans_le (hc.trans (mem_reProdIm.1 hz).1.1)
-  have hK : DifferentiableOn ℂ K U := smoothingKernel_right _ _ _
-    (by exact_mod_cast hy) (by exact_mod_cast Nat.add_pos_left hy h) (by exact_mod_cast hh)
-  have integrable (i : ℕ) (hi : i ∈ s) : EdgesIntegrable (fun z => K z*(z-α i)⁻¹) c 2 (-T) T :=
-    edgesIntegrable_of_continuousOn_boundary hc₂ hct
-      ((hK.continuousOn.mono ((boundary_subset hc₂ hct).trans hbox)).mul
-        ((continuous_id.sub continuous_const).continuousOn.inv₀ fun z hz =>
-          sub_ne_zero.2 fun he => clearance i hi ((show z = α i from he) ▸ hz)))
-  change rectIntegral (fun z => K z*(∑ i ∈ s, (z-α i)⁻¹)) c 2 (-T) T = _
-  simp only [Finset.mul_sum]
-  rw [rectIntegral_sum s _ integrable, Finset.sum_congr rfl fun i hi =>
-      weighted_pole hc₂ hct hU hbox hK (α i) (clearance i hi), ← Finset.sum_filter]
-  rfl
-
-private theorem cartesian (x t : ℝ) : (x : ℂ)+(t : ℂ)*Complex.I = ⟨x,t⟩ := by
-  apply Complex.ext <;> simp [Complex.mul_re,Complex.mul_im]
-
-/-- The error after substituting all three checked sampled edges and
-the checked sampled residue into an exact signed relation. -/
-private theorem signed_error (bottom top right left r sb st sr sk : ℂ) (eb et er ek : ℝ)
-    (eq : bottom-top+right-left = ((2 : ℂ)*Real.pi*I)*r)
-    (hb : ‖bottom-sb‖ ≤ eb) (ht : ‖top-st‖ ≤ et) (hr : ‖right-sr‖ ≤ er)
-    (hk : ‖r-sk‖ ≤ ek) :
-    ‖sb-st+sr-left-((2 : ℂ)*Real.pi*I)*sk‖ ≤ eb+et+er+2*Real.pi*ek := by
-  rw [show sb-st+sr-left-((2 : ℂ)*Real.pi*I)*sk =
-    -((bottom-sb)-(top-st)+(right-sr))+((2 : ℂ)*Real.pi*I)*(r-sk) by linear_combination eq]
-  calc
-    _ ≤ ‖(bottom-sb)-(top-st)+(right-sr)‖+‖((2 : ℂ)*Real.pi*I)*(r-sk)‖ := by
-      simpa only [norm_neg] using norm_add_le (-((bottom-sb)-(top-st)+(right-sr))) _
-    _ ≤ (‖(bottom-sb)-(top-st)‖+‖right-sr‖)+‖((2 : ℂ)*Real.pi*I)*(r-sk)‖ :=
-      add_le_add (norm_add_le _ _) le_rfl
-    _ ≤ eb+et+er+2*Real.pi*ek := by
-      rw [norm_mul, show ‖((2 : ℂ)*Real.pi*I)‖ = 2*Real.pi by
-        rw [norm_mul, norm_mul, Complex.norm_I, _root_.mul_one, Complex.norm_real, Real.norm_eq_abs,
-          abs_of_pos Real.pi_pos]; norm_num]
-      exact add_le_add (add_le_add ((norm_sub_le _ _).trans (add_le_add hb ht)) hr)
-        (mul_le_mul_of_nonneg_left hk (by positivity))
 
 open_ipra
 open LeanProofs.IPRA.AnalyticNumberTheory.Riemann.RiemannIPRA (termValue naturalTerms naturalTerms_sound)
@@ -82,20 +23,20 @@ open LeanProofs.IPRA.Foundations.SequenceComposition (length)
 open StandardArithmetic (holds_le eval_mul eval_two eval_zero)
 open StandardGaussian (readGaussian)
 open GeneratedExponentTables (block count)
-open NonprincipalExponentTaylorSplit (roots leading status)
+open NonprincipalExponentTaylorSplit (roots status)
 open RetainedTaylorRightEdgeSplitMargin (buffer)
 open RetainedRightContourRootSum (quotientFold)
 open RetainedHorizontalContourGeometry (rowCount)
 open RetainedHorizontalContourFold (queryRows weightRows)
 open RetainedRectangleRootSelection (physicalRoot meshDenominator leftNumerator heightNumerator read_selected_mesh crossingCount)
 open RetainedRectangleResidueSampling (residueFold selected_residue_fold_error)
-open RetainedRightContourContinuousMargin (split_root_clearance)
+open RetainedRightContourContinuousMargin (split_continuous_margin split_buffer_factors)
 open RetainedRightContourFoldReading (retainedPoleSum)
 open RetainedRightContourPoleQuadrature (poleSum)
 open RetainedRightContourIntegration (rightIntegral quotientSample errorNumerators)
 open RetainedHorizontalContourPoleQuadrature (kernelCap kernelSlope horizontal_quotient_error)
 open ComplexQuarticTableReading (imaginaryArgument)
-open OneSidedPerronInversion (eulerPoint)
+open OneSidedPerronInversion (eulerPoint eulerPoint_eq)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
@@ -227,17 +168,13 @@ theorem selected_signed_fold_error (p y h q ordinal J k H N M a b A B : PTm n) (
     hq.wk.wk.wk ho.wk.wk.wk (Prf.hyp0 : Δ ⊢[PRAAx] le one S) hH.wk.wk.wk hk.wk.wk.wk
     Prf.hyp0.wk.wk hs.wk.wk.wk hy hh
   have eResidue := selected_residue_fold_error p y h q ordinal J k N M a b e hy hh hN hM
-  let bLead := readGaussian (leading (sndT T) q (fstT T) J k) e
-  let cap : ℝ := 1+‖bLead‖+(2+termValue H e)+(∑ i ∈ ids, ‖α i‖)
-  have hRight (v : ℝ) (hv : v ∈ Icc (-t) t) (i : ℕ) (hi : i ∈ ids) : eulerPoint v ≠ α i := fun he => by
-    have clear : 1/(8*cap^(ids.card+1)) ≤ ‖eulerPoint v-α i‖ :=
-      split_root_clearance q ordinal J k H e valid hq ho hH hk hs v ⟨(neg_le_neg htH).trans hv.1, hv.2.trans htH⟩ i hi
-    rw [he, sub_self, norm_zero] at clear
-    clear_value ids α bLead
-    refine not_le_of_gt ?_ clear
-    have hsum : 0 ≤ ∑ l ∈ ids, ‖α l‖ := Finset.sum_nonneg fun _ _ => norm_nonneg _
-    unfold cap
-    positivity
+  have hRight (v : ℝ) (hv : v ∈ Icc (-t) t) (i : ℕ) (hi : i ∈ ids) : eulerPoint v ≠ α i := by
+    have lower := split_continuous_margin q ordinal J k H e valid hq ho hH hk hs v
+      ⟨(neg_le_neg htH).trans hv.1, hv.2.trans htH⟩
+    rw [split_buffer_factors q ordinal J k e valid hs] at lower
+    have hn := norm_pos_iff.mp ((by norm_num : (0 : ℝ) < 1/8).trans_le lower)
+    exact fun he => (OneSidedSplitPolynomial.eval_splitPolynomial_ne_zero_iff.mp hn).2 i hi
+      (sub_eq_iff_eq_add.mpr he)
   have no_boundary (i : ℕ) (hi : i ∈ ids) : α i ∉ boundary c 2 (-t) t := fun hz => by
     have live : i < termValue (length R) e := Finset.mem_range.1 hi
     have him : (α i).im = (readGaussian (entry R (num i)) e).im := by
@@ -247,20 +184,21 @@ theorem selected_signed_fold_error (p y h q ordinal J k H N M a b A B : PTm n) (
     · have := (hHorizontal i live).2; rw [← him, hb, sub_self, abs_zero] at this; exact not_le_of_gt hη this
     · have := (hHorizontal i live).1; rw [← him, ht, sub_self, abs_zero] at this; exact not_le_of_gt hη this
     · exact hLeft i live hl
-    · exact hRight (α i).im hv i hi ((cartesian 2 (α i).im).trans (Complex.ext hr.symm rfl))
+    · exact hRight (α i).im hv i hi ((eulerPoint_eq (α i).im).trans (Complex.ext hr.symm rfl))
   have exact_signed :
       horizontalIntegral (termValue y e) (termValue h e) c (-t) (horizontalPoles ids α (-t))-
       horizontalIntegral (termValue y e) (termValue h e) c t (horizontalPoles ids α t)+
       rightIntegral y h q ordinal J k e t-leftIntegral (termValue y e) (termValue h e) ids α c t =
       ((2 : ℂ)*Real.pi*I)*(∑ i ∈ crossed ids α c 2 (-t) t, K (α i)) := by
-    have euler_cartesian (v : ℝ) : eulerPoint v = ⟨2, v⟩ := cartesian 2 v
-    have eq := weighted_roots_rectangle ids α c t (termValue y e) (termValue h e) hc.1 hc₂ ht₀.le hy hh no_boundary
-    dsimp only at eq
-    simpa only [rectIntegral, cartesian, horizontalIntegral, horizontalPoles, rightIntegral, leftIntegral,
-      retainedPoleSum, poleSum, euler_cartesian, _root_.mul_assoc, intervalIntegral.integral_const_mul,
-      α, physicalRoot, T, R, ids, K] using eq
+    simpa only [rightIntegral, leftIntegral, verticalPoleIntegral, retainedPoleSum, poleSum,
+      eulerPoint_eq, α, physicalRoot, T, R, ids, K] using
+      weighted_roots_rectangle ids α c t (termValue y e) (termValue h e)
+        ((by norm_num : (0 : ℝ) < 1/4).trans_le hc.1) hc₂ ht₀.le hy hh no_boundary
   dsimp only at eBottom eTop eRight eResidue
   rw [left, bottom] at eBottom; rw [left, top] at eTop; rw [height] at eRight
-  exact signed_error _ _ _ _ _ _ _ _ _ _ _ _ _ exact_signed eBottom eTop eRight eResidue
+  refine norm_signed_error exact_signed eBottom eTop eRight eResidue ?_
+  rw [norm_mul, norm_mul, Complex.norm_I, _root_.mul_one, Complex.norm_real, Real.norm_eq_abs,
+    abs_of_pos Real.pi_pos]
+  norm_num
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.RetainedSelectedSignedContour

@@ -38,10 +38,15 @@ theorem eval_splitPolynomial {ι : Type*} (s : Finset ι) (α : ι → ℂ) (lea
     (splitPolynomial s α leading).eval z = leading * ∏ i ∈ s, (z - α i) := by
   simp [splitPolynomial,eval_prod]
 
+/-- A split polynomial is nonzero exactly when its leading coefficient is
+nonzero and the evaluation point avoids every listed root. -/
+theorem eval_splitPolynomial_ne_zero_iff {ι : Type*} {s : Finset ι} {α : ι → ℂ} {lead z : ℂ} :
+    (splitPolynomial s α lead).eval z ≠ 0 ↔ lead ≠ 0 ∧ ∀ i ∈ s, z ≠ α i := by
+  simp only [eval_splitPolynomial, mul_ne_zero_iff, Finset.prod_ne_zero_iff, sub_ne_zero]
+
 theorem leading_ne_zero_of_eval_ne_zero {ι : Type*} {s : Finset ι} {α : ι → ℂ} {lead z : ℂ}
-    (hz : (splitPolynomial s α lead).eval z ≠ 0) : lead ≠ 0 := by
-  rw [eval_splitPolynomial] at hz
-  exact left_ne_zero_of_mul hz
+    (hz : (splitPolynomial s α lead).eval z ≠ 0) : lead ≠ 0 :=
+  (eval_splitPolynomial_ne_zero_iff.mp hz).1
 
 /-- Each listed root contributes its actual pole to the logarithmic derivative. -/
 theorem split_logDeriv {ι : Type*} (s : Finset ι) (α : ι → ℂ) (leading z : ℂ)
@@ -60,11 +65,8 @@ theorem split_logDeriv_of_eval_ne_zero {ι : Type*} {s : Finset ι} {α : ι →
     (hz : (splitPolynomial s α lead).eval z ≠ 0) :
     logDeriv (fun w => (splitPolynomial s α lead).eval w) z =
       ∑ i ∈ s, (z-α i)⁻¹ := by
-  refine split_logDeriv s α lead z (leading_ne_zero_of_eval_ne_zero hz) ?_
-  intro i hi he
-  apply hz
-  rw [eval_splitPolynomial, Finset.prod_eq_zero hi (sub_eq_zero.2 he)]
-  simp
+  obtain ⟨hl,hn⟩ := eval_splitPolynomial_ne_zero_iff.mp hz
+  exact split_logDeriv s α lead z hl hn
 
 /-- A selected affine factor with the same norm as the original factor on the circle. -/
 noncomputable def reflected (c : ℂ) (R : ℝ) (a z : ℂ) : ℂ :=

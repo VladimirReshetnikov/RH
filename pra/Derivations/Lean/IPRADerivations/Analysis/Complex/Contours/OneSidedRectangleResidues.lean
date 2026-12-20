@@ -22,7 +22,7 @@ open OneSidedLocalMajorant (phi)
 open OneSidedHorizontalError (smoothingKernel smoothingKernel_right)
 open scoped Interval BigOperators
 
-private theorem inverse_continuousOn_boundary {a b c d : ℝ} {p : ℂ}
+theorem inverse_continuousOn_boundary {a b c d : ℝ} {p : ℂ}
     (hp : p ∉ boundary a b c d) : ContinuousOn (fun z : ℂ => (z-p)⁻¹) (boundary a b c d) := by
   refine (continuous_id.sub continuous_const).continuousOn.inv₀ ?_
   intro z hz
@@ -67,15 +67,23 @@ theorem weighted_pole {a b c d : ℝ} (hab : a ≤ b) (hcd : c ≤ d)
 noncomputable def crossed {ι : Type*} (s : Finset ι) (α : ι → ℂ) (a b c d : ℝ) : Finset ι :=
   open Classical in s.filter (fun i => α i ∈ region a b c d)
 
-private theorem factor_ne_on_boundary {ι : Type*} (s : Finset ι) (α : ι → ℂ) (leading : ℂ)
-    {a b c d : ℝ}
-    (hP : ∀ z ∈ boundary a b c d, (splitPolynomial s α leading).eval z ≠ 0)
-    (i : ι) (hi : i ∈ s) : α i ∉ boundary a b c d := by
-  intro hp
-  apply hP (α i) hp
-  rw [eval_splitPolynomial]
-  have hzero : (∏ j ∈ s, (α i-α j)) = 0 := Finset.prod_eq_zero hi (sub_self _)
-  rw [hzero, MulZeroClass.mul_zero]
+/-- Integrate the positive sum of weighted simple poles. Multiplicity is
+recorded by the indices, with no condition on the leading coefficient of a polynomial. -/
+theorem weighted_pole_sum_integral {ι : Type*} (s : Finset ι) (α : ι → ℂ)
+    {a b c d : ℝ} (hab : a ≤ b) (hcd : c ≤ d)
+    {K : ℂ → ℂ} {U : Set ℂ} (hu : IsOpen U) (hbox : region a b c d ⊆ U)
+    (hK : DifferentiableOn ℂ K U) (hp : ∀ i ∈ s, α i ∉ boundary a b c d) :
+    rectIntegral (fun z => K z*(∑ i ∈ s, (z-α i)⁻¹)) a b c d =
+      ((2 : ℂ)*Real.pi*I)*(∑ i ∈ crossed s α a b c d, K (α i)) := by
+  classical
+  have hI (i : ι) (hi : i ∈ s) : EdgesIntegrable (fun z => K z*(z-α i)⁻¹) a b c d :=
+    edgesIntegrable_of_continuousOn_boundary hab hcd
+      ((hK.continuousOn.mono ((boundary_subset hab hcd).trans hbox)).mul
+        (inverse_continuousOn_boundary (hp i hi)))
+  simp only [Finset.mul_sum]
+  rw [rectIntegral_sum s _ hI, Finset.sum_congr rfl fun i hi =>
+    weighted_pole hab hcd hu hbox hK (α i) (hp i hi), ← Finset.sum_filter]
+  rfl
 
 /-- The signed identity for the nonprincipal factor. Every repeated
 root enters through its own index in the actual finite list. -/
@@ -86,27 +94,15 @@ theorem split_weighted_residues {ι : Type*} (s : Finset ι) (α : ι → ℂ) (
     (hP : ∀ z ∈ boundary a b c d, (splitPolynomial s α leading).eval z ≠ 0) :
     rectIntegral (fun z => phi s α leading 0 z*K z) a b c d =
       -((2 : ℂ)*Real.pi*I)*(∑ i ∈ crossed s α a b c d, K (α i)) := by
-  classical
-  have hl := leading_ne_zero_of_eval_ne_zero
-    (hP ⟨a,c⟩ (by simp [boundary, mem_reProdIm, hab]))
-  have hp (i : ι) (hi : i ∈ s) := factor_ne_on_boundary s α leading hP i hi
+  have hp (i : ι) (hi : i ∈ s) : α i ∉ boundary a b c d :=
+    fun hz => (eval_splitPolynomial_ne_zero_iff.mp (hP _ hz)).2 i hi rfl
   have heq : EqOn (fun z => phi s α leading 0 z*K z)
-      (fun z => -(∑ i ∈ s, K z*(z-α i)⁻¹)) (boundary a b c d) := by
+      (fun z => -(K z*(∑ i ∈ s, (z-α i)⁻¹))) (boundary a b c d) := by
     intro z hz
-    have hn (i : ι) (hi : i ∈ s) : z ≠ α i := fun eq => hp i hi (eq ▸ hz)
     dsimp only
-    rw [phi, split_logDeriv _ _ _ _ hl hn, zero_div, add_zero, neg_mul, Finset.sum_mul]
-    simp only [mul_comm (K z)]
-  have hI (i : ι) (hi : i ∈ s) : EdgesIntegrable (fun z => K z*(z-α i)⁻¹) a b c d := by
-    apply edgesIntegrable_of_continuousOn_boundary hab hcd
-    exact (hK.continuousOn.mono ((boundary_subset hab hcd).trans hbox)).mul
-      (inverse_continuousOn_boundary (hp i hi))
-  rw [rectIntegral_congr hab hcd heq, rectIntegral_neg, rectIntegral_sum s _ hI]
-  have hsum : (∑ i ∈ s, rectIntegral (fun z => K z*(z-α i)⁻¹) a b c d) =
-      ∑ i ∈ s, if α i ∈ region a b c d then (2 : ℂ)*Real.pi*I*K (α i) else 0 := by
-    exact Finset.sum_congr rfl fun i hi => weighted_pole hab hcd hu hbox hK (α i) (hp i hi)
-  rw [hsum, ← Finset.sum_filter]
-  simp only [crossed, ← Finset.mul_sum, neg_mul]
+    rw [phi, split_logDeriv_of_eval_ne_zero (hP z hz), zero_div, add_zero, neg_mul, mul_comm (K z)]
+  rw [rectIntegral_congr hab hcd heq, rectIntegral_neg, weighted_pole_sum_integral s α hab hcd hu hbox hK hp,
+    neg_mul]
 
 theorem boundary_ne_zero_of_edges {P : Polynomial ℂ} {c T : ℝ}
     (hleft : ∀ t : ℝ, P.eval ⟨c,t⟩ ≠ 0)
@@ -143,3 +139,81 @@ theorem split_report_signed_residues {ι : Type*} (ids : Finset ι) (α : ι →
     (boundary_ne_zero_of_edges hleft hhoriz hright)
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.OneSidedRectangleResidues
+
+namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.OneSidedPrincipalPole
+
+open Complex Set
+open OneSidedRectangleIntegral
+open OneSidedRectangleResidues (crossed weighted_pole split_weighted_residues inverse_continuousOn_boundary)
+open OneSidedSplitPolynomial (splitPolynomial)
+open OneSidedLocalMajorant (phi continuousOn_phi_comp)
+open OneSidedHorizontalError (smoothingKernel smoothingKernel_right)
+open scoped BigOperators
+
+/-- The kernel at the principal pole is the interval average of the linear main term. -/
+theorem smoothingKernel_at_one (y h : ℝ) (hh : 0 < h) :
+    smoothingKernel y (y+h) h 1 = (y+h/2 : ℝ) := by
+  have hreal : ((y+h)^2-y^2)/(h*2) = y+h/2 := by
+    field_simp [hh.ne']
+    ring
+  unfold smoothingKernel
+  simp only [MulOneClass.mul_one, one_add_one_eq_two]
+  exact_mod_cast hreal
+
+/-- The signed contour receives the additional simple pole of unit
+residue. Repeated polynomial roots are still counted by their indices. -/
+theorem split_principal_weighted_residues {ι : Type*} (s : Finset ι) (α : ι → ℂ)
+    (lead : ℂ) {a b c d : ℝ} (ha : a < 1) (hb : 1 < b) (hc : c < 0) (hd : 0 < d)
+    {K : ℂ → ℂ} {U : Set ℂ} (hu : IsOpen U) (hbox : region a b c d ⊆ U)
+    (hK : DifferentiableOn ℂ K U)
+    (hP : ∀ z ∈ boundary a b c d, (splitPolynomial s α lead).eval z ≠ 0) :
+    rectIntegral (fun z => phi s α lead 1 z*K z) a b c d =
+      ((2 : ℂ)*Real.pi*I)*(K 1-∑ i ∈ crossed s α a b c d, K (α i)) := by
+  classical
+  have hab : a ≤ b := ha.le.trans hb.le
+  have hcd : c ≤ d := hc.le.trans hd.le
+  have h₁ : (1 : ℂ) ∈ region a b c d := by
+    simp only [region,mem_reProdIm,mem_Icc,one_re,one_im]
+    exact ⟨⟨ha.le,hb.le⟩,⟨hc.le,hd.le⟩⟩
+  have hnot : (1 : ℂ) ∉ boundary a b c d := by
+    intro h
+    simp only [boundary,mem_union,mem_reProdIm,mem_insert_iff,mem_singleton_iff,one_re,one_im] at h
+    rcases h with ⟨_,he|he⟩|⟨he|he,_⟩ <;> linarith
+  have hbd : boundary a b c d ⊆ U := (boundary_subset hab hcd).trans hbox
+  have hKc : ContinuousOn K (boundary a b c d) := hK.continuousOn.mono hbd
+  have hcφ : ContinuousOn (fun z => phi s α lead 0 z) (boundary a b c d) :=
+    continuousOn_phi_comp continuousOn_id hP (.inl rfl)
+  have hI : EdgesIntegrable (fun z => phi s α lead 0 z*K z) a b c d :=
+    edgesIntegrable_of_continuousOn_boundary hab hcd (hcφ.mul hKc)
+  have hIp : EdgesIntegrable (fun z : ℂ => K z*(z-1)⁻¹) a b c d :=
+    edgesIntegrable_of_continuousOn_boundary hab hcd (hKc.mul (inverse_continuousOn_boundary hnot))
+  have hsplit : EqOn (fun z => phi s α lead 1 z*K z)
+      (fun z => phi s α lead 0 z*K z+K z*(z-1)⁻¹) (boundary a b c d) := by
+    intro z _
+    simp only [phi,zero_div,AddZeroClass.add_zero,one_div]
+    ring
+  have hpole := weighted_pole hab hcd hu hbox hK 1 hnot
+  rw [ite_eq_left h₁] at hpole
+  rw [rectIntegral_congr hab hcd hsplit, rectIntegral_add hI hIp,
+    split_weighted_residues s α lead hab hcd hu hbox hK hP, hpole]
+  ring
+
+/-- The principal correction contributes the exact linear smoothing
+main term on the original one-sided rectangle. -/
+theorem split_principal_smoothing_residues {ι : Type*} (s : Finset ι) (α : ι → ℂ)
+    (lead : ℂ) {σ T y h : ℝ} (hσ : σ ∈ Icc (1/4 : ℝ) (3/8)) (hT : 0 < T)
+    (hy : 0 < y) (hh : 0 < h)
+    (hP : ∀ z ∈ boundary σ 2 (-T) T, (splitPolynomial s α lead).eval z ≠ 0) :
+    let K := smoothingKernel y (y+h) h
+    rectIntegral (fun z => phi s α lead 1 z*K z) σ 2 (-T) T =
+      ((2 : ℂ)*Real.pi*I)*((y+h/2 : ℝ)-∑ i ∈ crossed s α σ 2 (-T) T, K (α i)) := by
+  have hbox : region σ 2 (-T) T ⊆ {z : ℂ | 0 < z.re} := fun _ hz =>
+    (by norm_num : (0 : ℝ) < 1/4).trans_le (hσ.1.trans (mem_reProdIm.1 hz).1.1)
+  have hform := split_principal_weighted_residues s α lead
+    (hσ.2.trans_lt (by norm_num : (3/8 : ℝ) < 1)) (by norm_num : (1 : ℝ) < 2)
+    (neg_lt_zero.mpr hT) hT
+    (isOpen_lt continuous_const continuous_re) hbox
+    (smoothingKernel_right y (y+h) h hy (add_pos hy hh) hh) hP
+  rwa [smoothingKernel_at_one y h hh] at hform
+
+end LeanProofs.IPRA.AnalyticNumberTheory.GRH.OneSidedPrincipalPole

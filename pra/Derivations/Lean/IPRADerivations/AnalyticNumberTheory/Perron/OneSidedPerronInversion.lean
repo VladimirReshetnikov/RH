@@ -38,6 +38,11 @@ theorem eulerPoint_ne_zero (t : ℝ) : eulerPoint t ≠ 0 := by
   have hh := congrArg Complex.re h
   norm_num at hh
 
+theorem eulerPoint_ne_one (t : ℝ) : eulerPoint t ≠ 1 := by
+  intro he
+  have h := congrArg Complex.re he
+  norm_num at h
+
 theorem eulerPoint_add_one_ne_zero (t : ℝ) : eulerPoint t+1 ≠ 0 := by
   intro h
   have hh := congrArg Complex.re h

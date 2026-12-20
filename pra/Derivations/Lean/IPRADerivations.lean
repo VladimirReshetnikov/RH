@@ -3245,6 +3245,7 @@ import IPRADerivations.Analysis.Complex.Contours.OneSidedLeftMesh
 import IPRADerivations.Analysis.Complex.Contours.OneSidedLocalMajorant
 import IPRADerivations.Analysis.Complex.Contours.OneSidedPoleAverage
 import IPRADerivations.Analysis.Complex.Contours.OneSidedPoleQuadrature
+import IPRADerivations.Analysis.Complex.Contours.OneSidedPoleRectangle
 import IPRADerivations.Analysis.Complex.Contours.OneSidedPoleSums
 import IPRADerivations.Analysis.Complex.Contours.OneSidedRadiusChoice
 import IPRADerivations.Analysis.Complex.Contours.OneSidedRectangleIntegral

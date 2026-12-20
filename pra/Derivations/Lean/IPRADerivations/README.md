@@ -2,7 +2,7 @@
 
 Back to [`Lean/README.md`](../README.md) and [`pra/Derivations/README.md`](../../README.md).
 
-This directory contains **23,933 Lean modules** on 20 December 2026 (namespace `LeanProofs.IPRA`) constructing derivations inside `ConciseIPRA`'s embedded iPRA calculus `Prf PRAAx`, together with supporting metatheorems and axiom checks.
+This directory contains **23,934 Lean modules** on 20 December 2026 (namespace `LeanProofs.IPRA`) constructing derivations inside `ConciseIPRA`'s embedded iPRA calculus `Prf PRAAx`, together with supporting metatheorems and axiom checks.
 
 ## Architecture and reading distinctions
 
@@ -26,7 +26,7 @@ When reading any theorem, inspect its Lean type to distinguish four roles (expla
 | [`Core/`](Core/README.md) | 77 | Basic arithmetic, `Q Γ` / `Groth`, order, pairing, search, gcd/Bézout, descent, bounded sums/products, and certificate/binder/induction tactics. |
 | [`Foundations/`](Foundations/README.md) | 550 | [Lift agreement of summands to equality of bounded sums](Foundations/GeneratedModels/SumEquality.lean). [Combine bounded tests on a common index](Foundations/GeneratedModels/BoundedConnectives.lean). [Compare scaled sums at a model point](Foundations/GeneratedModels/ScaledSums.lean). Bounded Boolean reflection, strong induction, negative translation, CRT, finite-demand/FIBER/contract frameworks, and 8 subdirectories. |
 | [`Algebra/`](Algebra/README.md) | 2,081 | [Check word orders one index at a time](Algebra/FiniteSeries/WordOrderModels.lean). [Detect a nonzero coordinate at a model point](Algebra/FiniteAlgebra/ResidueCoordinateModels.lean). [Find a nonzero summand in a weighted residue vector](Algebra/FiniteAlgebra/ResidueContributions.lean). [Finite series](Algebra/FiniteSeries/README.md), [divided powers](Algebra/DividedPowers/README.md), Cayley–Hamilton (fixed & arbitrary size), determinants/adjugates, Lagrange inversion, irrationality/impossibility, Bring radicals, stable spectral observables. |
-| [`Analysis/`](Analysis/README.md) | 7,514 | Represented analysis across 23 topic subdirectories: Gamma, Barnes G, Beta, Euler, Stirling/Binet, polynomials & FTA, quadrature, exp/log/trig, regular names, quantum. |
+| [`Analysis/`](Analysis/README.md) | 7,515 | Represented analysis across 23 topic subdirectories: Gamma, Barnes G, Beta, Euler, Stirling/Binet, polynomials & FTA, quadrature, exp/log/trig, regular names, quantum. |
 | [`AnalyticNumberTheory/`](AnalyticNumberTheory/README.md) | 12,628 | [Reduce a small number modulo a larger power](AnalyticNumberTheory/ModularArithmetic/LargePowerRemainder.lean). [Reduce a remainder to a smaller power of the base](AnalyticNumberTheory/ModularArithmetic/PowerRemainder.lean). Arithmetic functions, PNT, primes & Bertrand, sieves, Robin/Riemann criteria, zeta contracts, and **WIP Dirichlet GRH** in [`AnalyticNumberTheory/GRH/`](AnalyticNumberTheory/GRH/README.md) (about 11,000 files). |
 | [`Combinatorics/`](Combinatorics/README.md) | 500 | Binomial, Catalan, Fibonacci/Lucas, Bell identities; Legendre/Lucas/Kummer/Touchard congruences; finite Ramsey (`R(3,3)=6`, `R(3,3,3)=17`); finite graphs. |
 | [`DiophantineNumberTheory/`](DiophantineNumberTheory/README.md) | 233 | [Lift termwise congruence to signed sums at any model point](DiophantineNumberTheory/Divisibility/SignedResidueModels.lean). Quadratic reciprocity, two/four squares, FLT (small exponents), Pell, Diophantine approximation, Wilson, and Minkowski certificates. |

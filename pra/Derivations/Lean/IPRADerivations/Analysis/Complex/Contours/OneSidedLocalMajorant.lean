@@ -42,13 +42,20 @@ theorem continuous_phi_comp {X ι : Type*} [TopologicalSpace X] {s : Finset ι} 
   simp only [phi, logDeriv_apply, Polynomial.deriv]
   exact ((P.derivative.continuous.comp hw).div (P.continuous.comp hw) hP).neg.add hc
 
+/-- On a restricted path, only zeros or poles on that path matter. -/
+theorem continuousOn_phi_comp {X ι : Type*} [TopologicalSpace X] {s : Finset ι} {α : ι → ℂ}
+    {lead δ : ℂ} {w : X → ℂ} {S : Set X} (hw : ContinuousOn w S)
+    (hP : ∀ t ∈ S, (splitPolynomial s α lead).eval (w t) ≠ 0)
+    (hδ : δ = 0 ∨ ∀ t ∈ S, w t ≠ 1) :
+    ContinuousOn (fun t => phi s α lead δ (w t)) S := by
+  rw [continuousOn_iff_continuous_domRestrict] at hw ⊢
+  exact continuous_phi_comp hw (fun t => hP _ t.2) (hδ.imp_right fun h t => h _ t.2)
+
 theorem continuous_phi_of_avoids {X ι : Type*} [TopologicalSpace X] {s : Finset ι} {α : ι → ℂ}
     {lead δ : ℂ} {w : X → ℂ} (hw : Continuous w) (hL : lead ≠ 0)
     (hno : ∀ t, ∀ i ∈ s, w t ≠ α i) (h1 : ∀ t, w t ≠ 1) :
-    Continuous (fun t => phi s α lead δ (w t)) := by
-  refine continuous_phi_comp hw (fun t => ?_) (.inr h1)
-  rw [eval_splitPolynomial]
-  exact mul_ne_zero hL (Finset.prod_ne_zero_iff.mpr fun i hi => sub_ne_zero.mpr (hno t i hi))
+    Continuous (fun t => phi s α lead δ (w t)) :=
+  continuous_phi_comp hw (fun t => eval_splitPolynomial_ne_zero_iff.mpr ⟨hL, hno t⟩) (.inr h1)
 
 theorem continuous_phi_horizontal {ι : Type*} (s : Finset ι) (α : ι → ℂ)
     (leading δ : ℂ) (hL : leading ≠ 0) (t : ℝ) (ht : t ≠ 0)

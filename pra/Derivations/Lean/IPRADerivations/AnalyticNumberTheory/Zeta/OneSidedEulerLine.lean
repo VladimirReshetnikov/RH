@@ -2,7 +2,6 @@ import IPRADerivations.Analysis.Logarithm.PositiveAxis.Bounds.LogSqrtBound
 import IPRADerivations.AnalyticNumberTheory.Perron.OneSidedPerronInversion
 import IPRADerivations.Analysis.Series.PowerTail
 import IPRADerivations.Analysis.Complex.Contours.OneSidedHorizontalError
-import Mathlib.Analysis.Calculus.Deriv.Polynomial
 import Mathlib.Analysis.PSeries
 import Mathlib.NumberTheory.LSeries.DirichletContinuation
 import Mathlib.NumberTheory.LSeries.Nonvanishing
@@ -19,7 +18,7 @@ set_option autoImplicit false
 namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.OneSidedEulerLine
 
 open MeasureTheory Metric Set OneSidedHorizontalError OneSidedLocalMajorant
-open OneSidedPerronInversion (eulerPoint eulerPoint_re eulerPoint_im continuous_eulerPoint)
+open OneSidedPerronInversion (eulerPoint eulerPoint_re eulerPoint_im eulerPoint_ne_one continuous_eulerPoint)
 open OneSidedSplitPolynomial (splitPolynomial)
 open scoped Interval
 
@@ -101,21 +100,9 @@ theorem intervalIntegrable_euler_phi {ι : Type*} (s : Finset ι) (α : ι → �
     (lead δ : ℂ) {K : ℝ → ℂ} {a b : ℝ} (hK : IntervalIntegrable K volume a b) (hab : a ≤ b)
     (hP : ∀ t ∈ Icc a b, (splitPolynomial s α lead).eval (eulerPoint t) ≠ 0) :
     IntervalIntegrable (fun t => phi s α lead δ (eulerPoint t) * K t) volume a b := by
-  let P := splitPolynomial s α lead
-  have hrec : Continuous (fun t : ℝ => δ / (eulerPoint t - 1)) := by
-    refine continuous_const.div (continuous_eulerPoint.sub continuous_const)
-      (fun t => sub_ne_zero.mpr ?_)
-    intro he
-    have ht := congrArg Complex.re he
-    norm_num at ht
-  have hp : ContinuousOn (fun t : ℝ =>
-      -(P.derivative.eval (eulerPoint t) / P.eval (eulerPoint t))) (Icc a b) :=
-    ((P.derivative.continuous.comp continuous_eulerPoint).continuousOn.div
-      (P.continuous.comp continuous_eulerPoint).continuousOn hP).neg
   refine hK.continuousOn_mul (g := fun t => phi s α lead δ (eulerPoint t)) ?_
   rw [uIcc_of_le hab]
-  simp only [phi, logDeriv_apply, Polynomial.deriv]
-  exact hp.add hrec.continuousOn
+  exact continuousOn_phi_comp continuous_eulerPoint.continuousOn hP (.inr fun t _ => eulerPoint_ne_one t)
 
 /-- Either Euler-line tail has the same bound for all Dirichlet characters. -/
 theorem actual_euler_tail_le {q : ℕ} [NeZero q]

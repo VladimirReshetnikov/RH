@@ -116,11 +116,8 @@ theorem principal_centered_average_bound
       ring
     simp_rw [hdiff]
     exact (OneSidedPrimeAverage.norm_euler_weighted_integral_le hy₀ hh₀ hY' hT₀.le D hD).trans_lt hpay
-  have hlead : lead ≠ 0 := by
-    intro he
-    apply hP ⟨c,-T⟩
-    · simp [boundary,mem_reProdIm,hc₂]
-    · rw [OneSidedSplitPolynomial.eval_splitPolynomial,he,MulZeroClass.zero_mul]
+  have hlead := OneSidedSplitPolynomial.leading_ne_zero_of_eval_ne_zero
+    (hP ⟨c,-T⟩ (by simp [boundary, mem_reProdIm, hc₂]))
   have hoth :
       ‖∫ x : ℝ in c..2, g ⟨x,T⟩‖+‖∫ x : ℝ in c..2, g ⟨x,-T⟩‖+
       ‖∫ t : ℝ in Ioi T, f t‖+‖∫ t : ℝ in Ioi T, f (-t)‖ < 1 := by
