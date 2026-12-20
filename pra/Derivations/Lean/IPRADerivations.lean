@@ -22598,6 +22598,7 @@ import IPRADerivations.Foundations.SubstitutionRetraction
 import IPRADerivations.Foundations.SealingVariants
 import IPRADerivations.Foundations.NegativeTranslation
 import IPRADerivations.Foundations.ModelCompleteness
+import IPRADerivations.Foundations.MaximalContexts.General
 import IPRADerivations.Foundations.MaximalContexts.Consistent
 import IPRADerivations.Foundations.MaximalContexts.Closure
 import IPRADerivations.Foundations.MaximalContexts.Search
