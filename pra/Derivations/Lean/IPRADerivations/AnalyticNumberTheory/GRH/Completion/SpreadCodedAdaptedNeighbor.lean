@@ -41,13 +41,12 @@ open ComplexLogarithmRemainder (oneCode)
 open GaussianPolynomialDeterminantTerms (cell)
 open GaussianPositiveRealArithmetic (positive positive_congr)
 open GaussianRationalConjugation (point point_one)
-open GaussianRationalHorner (qzero qmul canonical canonical_congr ofGaussian ofGaussian_canonical)
+open GaussianRationalHorner (qzero qmul canonical canonical_congr ofGaussian)
 open GaussianRationalMetric (qsub)
 open GaussianRationalNaturalScale (naturalPoint natural_point_mul subst_naturalPoint)
 open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalRightMapRank (rightMap subst_rightMap)
-open GaussianRationalSyntheticDivision
-  (qone qone_canonical qmul_congr qsub_congr subst_qone)
+open GaussianRationalSyntheticDivision (qone qmul_congr qsub_congr subst_qone)
 open GaussianScalarDeterminant (scalarDet)
 open RationalSupMetric (numeratorOf)
 open SourceCoefficientReductionSignedScalar (signed signed_congr signed_mul)
@@ -60,18 +59,17 @@ open SpreadCodedKroneckerDeterminant
    isIntCell_natural isIntCell_qone detPos detNeg detDisc scalarDet_integer
    scalarDet_nonneg_signed positive_scalarDet_gram)
 open SpreadCodedLatticeGeometry
-  (integerCells_scale_diagSplit pull_scale_natural diagSplit diagSplit_canonical
-   splitNeighborForm coded_split_neighbor subst_diagSplit)
+  (integerCells_scale_diagSplit pull_scale_natural diagSplit splitNeighborForm coded_split_neighbor
+   subst_diagSplit)
 open SpreadCodedMatrixAlgebra
   (matAdd matScale matId canonicalCells canonical_of_self_adjoint same_refl rightMap_canonical
-   matScale_canonical matId_canonical matAdd_congr matScale_congr matScale_mul matScale_one
-   adjoint_id adjoint_scale rightMap_id_left rightMap_id_right rightMap_add_left
-   rightMap_add_right rightMap_scale_left rightMap_scale_right subst_matScale)
+   matScale_canonical matAdd_congr matScale_congr adjoint_id adjoint_scale rightMap_id_left
+   rightMap_add_left rightMap_add_right rightMap_scale_left subst_matScale)
 open SpreadCodedShellBounds
   (natVal diagSplit_self_adjoint diagSplit_mul_inv coded_gram_inv_definite
    coded_isometry_entry_bound_of_gram_inv tower_lattice_inverse_pair_exact)
 open SpreadCodedSplitNeighborDeterminant
-  (scalarDet_of_same scalarDet_rightMap scalarDet_pull coded_isometry_refl coded_split_neighbor_det
+  (conjugate_pair_pull scalarDet_of_same scalarDet_rightMap scalarDet_pull coded_split_neighbor_det
    tower_lattice_self_adjoint)
 open SpreadCodedTowerBoxes
   (one_le_pw positive_naturalPoint scalarDet_matScale_id coded_det_nonzero_of_scaled_inv
@@ -166,18 +164,6 @@ ipra_subst adaptedSplitBasisInv
 ipra_subst adaptedSplitForm [subst_pull, subst_adaptedSplitBasis]
 ipra_subst adaptedSplitInv [subst_pull, subst_adjoint, subst_adaptedSplitBasisInv]
 
-theorem right_scaled_inv_of_left_scaled_inv {U V c N : PTm n}
-    (hc : Γ ⊢[PRAAx] le one c)
-    (hU : Γ ⊢[PRAAx] canonicalCells U N N)
-    (hVU : Γ ⊢[PRAAx] same (rightMap V U N N N) (matScale (naturalPoint c) (matId N) N N) N N) :
-    Γ ⊢[PRAAx] same (rightMap U V N N N) (matScale (naturalPoint c) (matId N) N N) N N := by
-  let invC := ofGaussian oneCode c
-  have hLeft := GaussianMatrixTransport.divide_left_inverse hc hVU
-  have hRight := left_inverse_is_right_inverse hU (matScale_canonical invC V N N) hLeft
-  have hBack := chain (matScale_congr (.eqRefl (naturalPoint c)) (rightMap_scale_right invC U V N N N))
-    (GaussianMatrixTransport.clear_divide hc (rightMap_canonical U V N N N))
-  exact chain (flip hBack) (matScale_congr (.eqRefl (naturalPoint c)) hRight)
-
 theorem adaptedSplitBasis_inv_mul {U V p c k N : PTm n}
     (hp : Γ ⊢[PRAAx] le one p)
     (hVU : Γ ⊢[PRAAx] same (rightMap V U N N N) (matScale (naturalPoint c) (matId N) N N) N N) :
@@ -188,16 +174,10 @@ theorem adaptedSplitBasis_inv_mul {U V p c k N : PTm n}
   let Sinv := diagSplit (ofGaussian oneCode p) (naturalPoint p) qone k N
   have hSinvS := diagSplit_mul_inv ((qmul_commutative (ofGaussian oneCode p) (naturalPoint p)).eqTrans
     (qmul_naturalPoint_ofGaussian_oneCode hp)) k N
-  have p1 := assoc (Γ := Γ) Sinv V (rightMap U S N N N) N N N N
-  have p2 := pre (Γ := Γ) Sinv N (flip (assoc V U S N N N N))
-  have p3 := pre (Γ := Γ) Sinv N (post S N hVU)
-  have p4 := pre (Γ := Γ) Sinv N (rightMap_scale_left (naturalPoint c) (matId N) S N N N)
-  have p5 := rightMap_scale_right (Γ := Γ) (naturalPoint c) Sinv (rightMap (matId N) S N N N) N N N
-  have p6 := matScale_congr (.eqRefl (naturalPoint c))
-    (chain (pre Sinv N (rightMap_id_left S N N (diagSplit_canonical
-        (ofGaussian_canonical _ _ (le_refl one)) (ofGaussian_canonical _ _ hp) qone_canonical k N)))
-      hSinvS)
-  exact chain p1 (chain p2 (chain p3 (chain p4 (chain p5 p6))))
+  refine ipra_chain chain [?_, GaussianMatrixTransport.scalar_between (naturalPoint c) Sinv S N N N,
+    matScale_congr (.eqRefl _) hSinvS]
+  dsimp only [S, Sinv, adaptedSplitBasis, adaptedSplitBasisInv]
+  ipra_gauss_mat_mul [hVU]
 
 theorem adaptedSplitBasis_mul_inv {U V p c k N : PTm n}
     (hp : Γ ⊢[PRAAx] le one p)
@@ -216,14 +196,7 @@ private theorem adaptedSplitBasis_inv_mul_exact {U V p c k N : PTm n}
     let BinvExact := matScale (ofGaussian oneCode c) (adaptedSplitBasisInv V p k N) N N
     Γ ⊢[PRAAx] same (rightMap BinvExact B N N N) (matId N) N N := by
   intro B BinvExact
-  have hMulInv : Γ ⊢[PRAAx] qmul (ofGaussian oneCode c) (naturalPoint c) ≐ qone :=
-    (qmul_commutative (ofGaussian oneCode c) (naturalPoint c)).eqTrans
-      (qmul_naturalPoint_ofGaussian_oneCode hc)
-  exact chain (rightMap_scale_left (ofGaussian oneCode c) (adaptedSplitBasisInv V p k N) B N N N)
-    (chain (matScale_congr (.eqRefl _) (adaptedSplitBasis_inv_mul (k := k) hp hVU))
-      (chain (matScale_mul (ofGaussian oneCode c) (naturalPoint c) (matId N) N N)
-        (chain (matScale_congr hMulInv (same_refl (matId N) N N))
-          (matScale_one (matId N) N N (matId_canonical N)))))
+  exact GaussianMatrixTransport.divide_left_inverse hc (adaptedSplitBasis_inv_mul (k := k) hp hVU)
 
 private theorem adaptedSplitBasis_mul_inv_exact {U V p c k N : PTm n}
     (hp : Γ ⊢[PRAAx] le one p) (hc : Γ ⊢[PRAAx] le one c)
@@ -267,56 +240,29 @@ theorem adapted_split_neighbor_gram_inv {G A F U V d p c k bRows N : PTm n}
   let B := adaptedSplitBasis U p k N
   let Binv := adaptedSplitBasisInv V p k N
   let BinvAdj := adjoint Binv N N
-  have hBcan : Γ ⊢[PRAAx] canonicalCells B N N := rightMap_canonical U _ N N N
   have hBinvCan : Γ ⊢[PRAAx] canonicalCells Binv N N := rightMap_canonical _ V N N N
   have hAdjAdj : Γ ⊢[PRAAx] same (adjoint BinvAdj N N) Binv N N := adjoint_adjoint_canonical hBinvCan
   have hBinvB := adaptedSplitBasis_inv_mul (k := k) hp hVU
   have hBBinv := adaptedSplitBasis_mul_inv (k := k) hp hc hVU
-  have hG'sa : Γ ⊢[PRAAx] same (adjoint G' N N) G' N N := self_adjoint_pull B hGsa
-  have hA'gram : Γ ⊢[PRAAx] same A' (gram F' bRows N) N N := by
-    have p1 := post (Γ := Γ) F' N (reverse_product F BinvAdj bRows N N)
-    have p2 := assoc (Γ := Γ) (adjoint BinvAdj N N) (adjoint F bRows N) F' N N bRows N
-    have p3 := pre (Γ := Γ) (adjoint BinvAdj N N) N
-      (flip (assoc (adjoint F bRows N) F BinvAdj N bRows N N))
-    have p4 := pre (Γ := Γ) (adjoint BinvAdj N N) N (post BinvAdj N (flip hAgram))
-    exact flip (chain p1 (chain p2 (chain p3 p4)))
-  have hA'G' : Γ ⊢[PRAAx]
-      same (rightMap A' G' N N N) (matScale (naturalPoint (c * c * d)) (matId N) N N) N N := by
-    have step1 := chain
-      (post G' N (post (rightMap A BinvAdj N N N) N hAdjAdj))
-      (assoc Binv (rightMap A BinvAdj N N N) G' N N N N)
-    have step2 := pre (Γ := Γ) Binv N (assoc A BinvAdj G' N N N N)
-    have step3 := pre (Γ := Γ) Binv N (pre (Γ := Γ) A N (flip (assoc BinvAdj (adjoint B N N) (rightMap G B N N N) N N N N)))
-    have hAdjProd : Γ ⊢[PRAAx]
-        same (rightMap BinvAdj (adjoint B N N) N N N) (matScale (naturalPoint c) (matId N) N N) N N :=
-      chain (flip (reverse_product B Binv N N N))
-        (chain (star hBBinv)
-          (chain (adjoint_scale (naturalPoint c) (matId N) N N)
-            (matScale_congr (point_naturalPoint c) (adjoint_id N))))
-    have step4 := pre Binv N (pre A N (post (rightMap G B N N N) N hAdjProd))
-    have step5 := pre (Γ := Γ) Binv N (pre (Γ := Γ) A N (rightMap_scale_left (naturalPoint c) (matId N) (rightMap G B N N N) N N N))
-    have step6 := pre (Γ := Γ) Binv N (pre (Γ := Γ) A N (matScale_congr (.eqRefl (naturalPoint c))
-      (rightMap_id_left (rightMap G B N N N) N N (rightMap_canonical G B N N N))))
-    have step7 := pre (Γ := Γ) Binv N (rightMap_scale_right (naturalPoint c) A (rightMap G B N N N) N N N)
-    have step8 := pre (Γ := Γ) Binv N (matScale_congr (.eqRefl (naturalPoint c)) (flip (assoc A G B N N N N)))
-    have step9 := pre Binv N (matScale_congr (.eqRefl (naturalPoint c)) (post B N hAG))
-    have step10 := pre (Γ := Γ) Binv N (matScale_congr (.eqRefl (naturalPoint c))
-      (rightMap_scale_left (naturalPoint d) (matId N) B N N N))
-    have step11 := pre Binv N (matScale_congr (.eqRefl (naturalPoint c))
-      (matScale_congr (.eqRefl (naturalPoint d)) (rightMap_id_left B N N hBcan)))
-    have step12 := pre (Γ := Γ) Binv N (matScale_mul (naturalPoint c) (naturalPoint d) B N N)
-    have step13 := rightMap_scale_right (Γ := Γ) (qmul (naturalPoint c) (naturalPoint d)) Binv B N N N
-    have step14 := matScale_congr (.eqRefl (qmul (naturalPoint c) (naturalPoint d))) hBinvB
-    have step15 := matScale_mul (Γ := Γ) (qmul (naturalPoint c) (naturalPoint d)) (naturalPoint c) (matId N) N N
-    have hCoeff : Γ ⊢[PRAAx]
-        qmul (qmul (naturalPoint c) (naturalPoint d)) (naturalPoint c) ≐ naturalPoint (c * c * d) :=
-      (qmul_congr (natural_point_mul c d) (.eqRefl _)).eqTrans
-        ((natural_point_mul (c * d) c).eqTrans (natural_congr (by ipra_ring)))
-    have step16 := matScale_congr hCoeff (same_refl (matId N) N N)
-    exact chain step1 (chain step2 (chain step3 (chain step4 (chain step5 (chain step6
-      (chain step7 (chain step8 (chain step9 (chain step10 (chain step11 (chain step12
-        (chain step13 (chain step14 (chain step15 step16))))))))))))))
-  exact .andI hG'sa (.andI hA'gram hA'G')
+  refine .andI (self_adjoint_pull B hGsa) (.andI (GaussianMatrixTransport.pull_gram BinvAdj hAgram) ?_)
+  have hAdjProd : Γ ⊢[PRAAx]
+      same (rightMap BinvAdj (adjoint B N N) N N N) (matScale (naturalPoint c) (matId N) N N) N N :=
+    ipra_chain chain [flip (reverse_product B Binv N N N), star hBBinv,
+      adjoint_scale (naturalPoint c) (matId N) N N, matScale_congr (point_naturalPoint c) (adjoint_id N)]
+  let L := rightMap Binv A N N N
+  let R := rightMap G B N N N
+  have hLR : Γ ⊢[PRAAx] same (rightMap L R N N N)
+      (matScale (naturalPoint (d * c)) (matId N) N N) N N := by
+    refine ipra_chain chain [?_, GaussianMatrixTransport.scalar_between (naturalPoint d) Binv B N N N,
+      matScale_congr (.eqRefl _) hBinvB, flip (GaussianMatrixTransport.clear_twice (matId N) N d c)]
+    unfold L R
+    ipra_gauss_mat_mul [hAG]
+  refine ipra_chain chain [?_, GaussianMatrixTransport.scalar_between (naturalPoint c) L R N N N,
+    matScale_congr (.eqRefl _) hLR, flip (GaussianMatrixTransport.clear_twice (matId N) N c (d * c)),
+    matScale_congr (natural_congr (by ipra_ring)) (same_refl (matId N) N N)]
+  change Γ ⊢[PRAAx] same (rightMap (pull A BinvAdj N) (pull G B N) N N N) _ N N
+  unfold pull L R
+  ipra_gauss_mat_mul [hAdjAdj, hAdjProd]
 
 theorem adapted_split_neighbor_definite {G A F U V X d p c k bRows N M i j : PTm n}
     (hd : Γ ⊢[PRAAx] le one d)
@@ -546,23 +492,6 @@ private theorem adaptedOmega_eq {U V p k W c : PTm n} :
     (rightMap (omegaMat W) (adaptedSplitBasis U p k (two * W)) (two * W) (two * W) (two * W))
     (two * W) (two * W) (two * W)
 
-private theorem sandwich_mul {L M1 M2 B BinvExact N : PTm n}
-    (hM1 : Γ ⊢[PRAAx] canonicalCells M1 N N)
-    (hBBinv : Γ ⊢[PRAAx] same (rightMap B BinvExact N N N) (matId N) N N) :
-    Γ ⊢[PRAAx]
-      same
-        (rightMap (rightMap L (rightMap M1 B N N N) N N N)
-          (rightMap BinvExact (rightMap M2 B N N N) N N N) N N N)
-        (rightMap L (rightMap (rightMap M1 M2 N N N) B N N N) N N N) N N := by
-  let R1 := rightMap M1 B N N N
-  let R2 := rightMap M2 B N N N
-  have p1 := assoc (Γ := Γ) L R1 (rightMap BinvExact R2 N N N) N N N N
-  have p2 := pre (Γ := Γ) L N (flip (assoc R1 BinvExact R2 N N N N))
-  have p3 := pre (Γ := Γ) L N (post R2 N (assoc M1 B BinvExact N N N N))
-  have p4 := pre (Γ := Γ) L N (post R2 N (chain (pre M1 N hBBinv) (rightMap_id_right M1 N N hM1)))
-  have p5 := pre (Γ := Γ) L N (flip (assoc M1 M2 B N N N N))
-  exact chain p1 (chain p2 (chain p3 (chain p4 p5)))
-
 theorem adaptedOmega_quadratic {U V p c k W : PTm n}
     (hp : Γ ⊢[PRAAx] le one p)
     (hc : Γ ⊢[PRAAx] le one c)
@@ -577,24 +506,17 @@ theorem adaptedOmega_quadratic {U V p c k W : PTm n}
   let Ω := omegaMat W
   let B := adaptedSplitBasis U p k N
   let BinvExact := matScale (ofGaussian oneCode c) (adaptedSplitBasisInv V p k N) N N
-  have hBcan : Γ ⊢[PRAAx] canonicalCells B N N := rightMap_canonical U _ N N N
-  have hΩcan : Γ ⊢[PRAAx] canonicalCells Ω N N := omegaMat_canonical W
   have hBinvB := adaptedSplitBasis_inv_mul_exact (k := k) hp hc hVU
   have hBBinv := adaptedSplitBasis_mul_inv_exact (k := k) hp hc hVU
   have hOmEq : Γ ⊢[PRAAx] same Ω' (rightMap BinvExact (rightMap Ω B N N N) N N N) N N :=
     flip (adaptedOmega_eq (U := U) (V := V) (p := p) (k := k) (W := W) (c := c))
   have hSq : Γ ⊢[PRAAx]
       same (rightMap Ω' Ω' N N N) (rightMap BinvExact (rightMap (rightMap Ω Ω N N N) B N N N) N N N) N N :=
-    chain (post Ω' N hOmEq)
-      (chain (pre (rightMap BinvExact (rightMap Ω B N N N) N N N) N hOmEq)
-        (sandwich_mul hΩcan hBBinv))
-  have hSc : Γ ⊢[PRAAx]
-      same (matScale (naturalPoint (num 2310)) (matId N) N N)
-        (rightMap BinvExact (rightMap (matScale (naturalPoint (num 2310)) (matId N) N N) B N N N) N N N) N N :=
-    flip (chain (pre BinvExact N (rightMap_scale_left (naturalPoint (num 2310)) (matId N) B N N N))
-      (chain (pre BinvExact N (matScale_congr (.eqRefl _) (rightMap_id_left B N N hBcan)))
-        (chain (rightMap_scale_right (naturalPoint (num 2310)) BinvExact B N N N)
-          (matScale_congr (.eqRefl _) hBinvB))))
+    by
+      dsimp only [B, BinvExact, N] at hOmEq ⊢
+      ipra_gauss_mat_mul [hOmEq, hBBinv]
+  have hSc := flip (chain (GaussianMatrixTransport.scalar_between (naturalPoint (num 2310)) BinvExact B N N N)
+    (matScale_congr (.eqRefl _) hBinvB))
   exact chain (matAdd_congr hSq hSc)
     (chain (flip (rightMap_add_right BinvExact
         (rightMap (rightMap Ω Ω N N N) B N N N)
@@ -607,17 +529,18 @@ theorem adaptedOmega_quadratic {U V p c k W : PTm n}
 theorem adaptedTracePartner_eq_rightMap {G U V p c k W : PTm n}
     (hp : Γ ⊢[PRAAx] le one p)
     (hc : Γ ⊢[PRAAx] le one c)
-    (hG : Γ ⊢[PRAAx] canonicalCells G (two * W) (two * W))
     (hVU : Γ ⊢[PRAAx]
       same (rightMap V U (two * W) (two * W) (two * W))
         (matScale (naturalPoint c) (matId (two * W)) (two * W) (two * W)) (two * W) (two * W)) :
     let N := two * W
     Γ ⊢[PRAAx]
       same (rightMap (adaptedSplitForm G U p k N) (adaptedOmega U V p k W c) N N N)
-        (adaptedTracePartner G U p k W) N N :=
-  chain (pre (adaptedSplitForm G U p k (two * W)) (two * W)
-      (flip (adaptedOmega_eq (U := U) (V := V) (p := p) (k := k) (W := W) (c := c))))
-    (sandwich_mul hG (adaptedSplitBasis_mul_inv_exact (k := k) hp hc hVU))
+        (adaptedTracePartner G U p k W) N N := by
+  intro N
+  dsimp only [N, adaptedSplitForm, adaptedTracePartner, pull]
+  ipra_gauss_mat_mul [
+    flip (adaptedOmega_eq (Γ := Γ) (U := U) (V := V) (p := p) (k := k) (W := W) (c := c)),
+    adaptedSplitBasis_mul_inv_exact (k := k) hp hc hVU]
 
 theorem adapted_split_neighbor_to_base_cm_hermitian {H0 H1 H0' H1' A U X d p k W : PTm n}
     (hd : Γ ⊢[PRAAx] le one d)
@@ -649,67 +572,6 @@ theorem adapted_split_neighbor_to_base_cm_hermitian {H0 H1 H0' H1' A U X d p k W
     (compose (rightMap (codedTraceForm H0' H1' W) (omegaMat W) N N N) (adaptedSplitBasis U p k N) X N)
     hIsoΩ
   exact coded_cm_hermitian_of_trace_family hd hH0 hH1 (rightMap_canonical _ _ N N N) hAG hIsoY hIsoYΩ
-
-private theorem conjugate_pair_pull {G B BinvExact X N : PTm n}
-    (hGcan : Γ ⊢[PRAAx] canonicalCells G N N)
-    (hBinvB : Γ ⊢[PRAAx] same (rightMap BinvExact B N N N) (matId N) N N)
-    (hBBinv : Γ ⊢[PRAAx] same (rightMap B BinvExact N N N) (matId N) N N)
-    (hAuto : Γ ⊢[PRAAx] same (pull (pull G B N) X N) (pull G B N) N N) :
-    let Z := rightMap (rightMap B X N N N) BinvExact N N N
-    Γ ⊢[PRAAx] same (pull G Z N) G N N := by
-  intro Z
-  have hZB : Γ ⊢[PRAAx] same (rightMap Z B N N N) (rightMap B X N N N) N N :=
-    chain (assoc (rightMap B X N N N) BinvExact B N N N N)
-      (chain (pre (rightMap B X N N N) N hBinvB)
-        (rightMap_id_right (rightMap B X N N N) N N (rightMap_canonical B X N N N)))
-  have hLift : Γ ⊢[PRAAx] same (pull (pull G Z N) B N) (pull G B N) N N :=
-    chain (flip (compose G Z B N))
-      (chain (pull_congr (same_refl G N N) hZB)
-        (chain (compose G B X N) hAuto))
-  have hCancelLHS : Γ ⊢[PRAAx] same (pull (pull (pull G Z N) B N) BinvExact N) (pull G Z N) N N :=
-    chain (flip (compose (pull G Z N) B BinvExact N))
-      (chain (pull_congr (same_refl (pull G Z N) N N) hBBinv)
-        (coded_isometry_refl (pull G Z N) N (rightMap_canonical _ _ N N N)))
-  have hCancelRHS : Γ ⊢[PRAAx] same (pull (pull G B N) BinvExact N) G N N :=
-    chain (flip (compose G B BinvExact N))
-      (chain (pull_congr (same_refl G N N) hBBinv)
-        (coded_isometry_refl G N hGcan))
-  exact chain (flip hCancelLHS) (chain (pull_congr hLift (same_refl BinvExact N N)) hCancelRHS)
-
-private theorem adapted_commute_of_base_commute {X Z Ω Ω' B BinvExact N : PTm n}
-    (hOmEq : Γ ⊢[PRAAx] same Ω' (rightMap BinvExact (rightMap Ω B N N N) N N N) N N)
-    (hBinvB : Γ ⊢[PRAAx] same (rightMap BinvExact B N N N) (matId N) N N)
-    (hZDef : Γ ⊢[PRAAx] same Z (rightMap (rightMap B X N N N) BinvExact N N N) N N)
-    (hCommZ : Γ ⊢[PRAAx] same (rightMap Z Ω N N N) (rightMap Ω Z N N N) N N) :
-    Γ ⊢[PRAAx] same (rightMap X Ω' N N N) (rightMap Ω' X N N N) N N := by
-  have hXBinv : Γ ⊢[PRAAx] same (rightMap X BinvExact N N N) (rightMap BinvExact Z N N N) N N := by
-    have p1 := flip (rightMap_id_left (Γ := Γ) (rightMap X BinvExact N N N) N N
-      (rightMap_canonical X BinvExact N N N))
-    have p2 := post (rightMap X BinvExact N N N) N (flip hBinvB)
-    have p3 := assoc (Γ := Γ) BinvExact B (rightMap X BinvExact N N N) N N N N
-    have p4 := pre BinvExact N (flip (assoc (Γ := Γ) B X BinvExact N N N N))
-    have p5 := pre BinvExact N (flip hZDef)
-    exact chain p1 (chain p2 (chain p3 (chain p4 p5)))
-  have hZB : Γ ⊢[PRAAx] same (rightMap Z B N N N) (rightMap B X N N N) N N :=
-    chain (post B N hZDef)
-      (chain (assoc (Γ := Γ) (rightMap B X N N N) BinvExact B N N N N)
-        (chain (pre (rightMap B X N N N) N hBinvB)
-          (rightMap_id_right (rightMap B X N N N) N N (rightMap_canonical B X N N N))))
-  have hLHS : Γ ⊢[PRAAx]
-      same (rightMap X Ω' N N N) (rightMap BinvExact (rightMap (rightMap Z Ω N N N) B N N N) N N N) N N :=
-    chain (pre X N hOmEq)
-      (chain (flip (assoc X BinvExact (rightMap Ω B N N N) N N N N))
-        (chain (post (rightMap Ω B N N N) N hXBinv)
-          (chain (assoc BinvExact Z (rightMap Ω B N N N) N N N N)
-            (pre BinvExact N (flip (assoc Z Ω B N N N N))))))
-  have hRHS : Γ ⊢[PRAAx]
-      same (rightMap Ω' X N N N) (rightMap BinvExact (rightMap (rightMap Ω Z N N N) B N N N) N N N) N N :=
-    chain (post X N hOmEq)
-      (chain (assoc BinvExact (rightMap Ω B N N N) X N N N N)
-        (chain (pre BinvExact N (assoc Ω B X N N N N))
-          (chain (pre BinvExact N (pre Ω N (flip hZB)))
-            (pre BinvExact N (flip (assoc Ω Z B N N N N))))))
-  exact chain hLHS (chain (pre BinvExact N (post B N hCommZ)) (flip hRHS))
 
 theorem adapted_split_neighbor_automorphism_cm_hermitian {H0 H1 A U V X d p c k W : PTm n}
     (hd : Γ ⊢[PRAAx] le one d)
@@ -748,11 +610,11 @@ theorem adapted_split_neighbor_automorphism_cm_hermitian {H0 H1 A U V X d p c k 
   dsimp only [adaptedTracePartner] at hAutoΩ
   have hBinvB := adaptedSplitBasis_inv_mul_exact (k := k) hp hc hVU
   have hBBinv := adaptedSplitBasis_mul_inv_exact (k := k) hp hc hVU
-  have hIsoZ := conjugate_pair_pull (codedTraceForm_canonical H0 H1 W) hBinvB hBBinv hAuto
-  have hIsoZΩ := conjugate_pair_pull (rightMap_canonical G Ω N N N) hBinvB hBBinv hAutoΩ
+  have hIsoZ := conjugate_pair_pull (codedTraceForm_canonical H0 H1 W) hBBinv hAuto
+  have hIsoZΩ := conjugate_pair_pull (rightMap_canonical G Ω N N N) hBBinv hAutoΩ
   have hCommZ := coded_commute_of_two_forms_general hd (rightMap_canonical _ _ N N N)
     (omegaMat_canonical W) hAG hIsoZ hIsoZΩ
-  have hCommX := adapted_commute_of_base_commute
+  have hCommX := GaussianMatrixTransport.commute_of_split
     (flip (adaptedOmega_eq (U := U) (V := V) (p := p) (k := k) (W := W) (c := c)))
     hBinvB (same_refl Z N N) hCommZ
   have hCM := coded_cm_hermitian_of_trace_family hd hH0 hH1 (rightMap_canonical _ _ N N N) hAG hIsoZ hIsoZΩ
@@ -1196,11 +1058,11 @@ theorem tower_adapted_neighbor_automorphism_cm_hermitian (s e U V X p c k : PTm 
   have hKcan := canonical_of_self_adjoint (tower_lattice_self_adjoint (Γ := Γ) s e)
   have hBinvB := adaptedSplitBasis_inv_mul_exact (k := k) hp hc hVU
   have hBBinv := adaptedSplitBasis_mul_inv_exact (k := k) hp hc hVU
-  have hIsoZ := conjugate_pair_pull hKcan hBinvB hBBinv hAuto
-  have hIsoZΩ := conjugate_pair_pull (rightMap_canonical K (omegaMat W) N N N) hBinvB hBBinv hAutoΩ
+  have hIsoZ := conjugate_pair_pull hKcan hBBinv hAuto
+  have hIsoZΩ := conjugate_pair_pull (rightMap_canonical K (omegaMat W) N N N) hBBinv hAutoΩ
   have hCommZ := tower_commute_of_two_forms s e K Z (omegaMat W)
     (rightMap_canonical _ _ N N N) (omegaMat_canonical W) hIsoZ hIsoZΩ
-  have hCommX := adapted_commute_of_base_commute
+  have hCommX := GaussianMatrixTransport.commute_of_split
     (flip (adaptedOmega_eq (U := U) (V := V) (p := p) (k := k) (W := W) (c := c)))
     hBinvB (same_refl Z N N) hCommZ
   have hKEq := tower_lattice_eq_codedTraceForm (Γ := Γ) s e

@@ -13,8 +13,8 @@ open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianPolynomialDeterminantTerms (cell subst_cell)
 open GaussianPositiveRealArithmetic (positive)
-open GaussianRationalConjugation (point point_canonical point_one subst_point)
-open GaussianRationalHorner (qzero qmul canonical_congr subst_qzero subst_qmul)
+open GaussianRationalConjugation (point point_one subst_point)
+open GaussianRationalHorner (qzero qmul subst_qzero subst_qmul)
 open GaussianRationalMetric (qsub)
 open GaussianRationalNaturalScale (naturalPoint subst_naturalPoint)
 open GaussianRationalPowerAlgebra (qmul_commutative)
@@ -24,11 +24,9 @@ open GaussianReciprocalHorner (qmul_one_right)
 open GaussianRationalLagrangeCardinals (delta_equal delta_unequal)
 open SpreadCodedLatticeGeometry
   (diagSplit diagSplit_at subst_diagSplit splitDiagEntry_eq splitDiagEntry_ne splitDiagVal_lt
-   splitDiagVal_mid splitDiagVal_tail diagSplit_canonical adjoint_diagSplit rightMap_diagSplit_left_at)
-open SpreadCodedMatrixAlgebra
-  (matScale matId matScale_congr canonicalCells rightMap_canonical rightMap_scale_right matId_at
-   subst_matId)
-open SpreadMatrixTrace (same chain flip pre post assoc reverse_product)
+   splitDiagVal_mid splitDiagVal_tail adjoint_diagSplit rightMap_diagSplit_left_at)
+open SpreadCodedMatrixAlgebra (matScale matId matScale_congr canonicalCells matId_at subst_matId)
+open SpreadMatrixTrace (same chain)
 open SpreadNeighborPullAdjoint (self_adjoint_pull)
 open SpreadNeighborTraceForm (pull)
 open SpreadOrthogonalProjector (adjoint gram subst_adjoint subst_gram)
@@ -99,34 +97,14 @@ theorem split_neighbor_gram_inv {G A F d a b k bRows N : PTm n}
       same A' (gram F' bRows N) N N ⋏
       same (rightMap A' G' N N N) (matScale (naturalPoint d) (matId N) N N) N N := by
   intro S Sinv G' A' F'
-  have hScan : Γ ⊢[PRAAx] canonicalCells S N N :=
-    diagSplit_canonical (canonical_congr ha.eqSymm (point_canonical a))
-      (canonical_congr hb.eqSymm (point_canonical b)) qone_canonical k N
   have hSsa := diagSplit_self_adjoint ha hb point_one k N
   have hSinvSa := diagSplit_self_adjoint hb ha point_one k N
   have hSinvS := diagSplit_mul_inv ((qmul_commutative b a).eqTrans hab) k N
-  have hG'sa : Γ ⊢[PRAAx] same (adjoint G' N N) G' N N := self_adjoint_pull S hGsa
-  have hA'gram : Γ ⊢[PRAAx] same A' (gram F' bRows N) N N := by
-    exact flip (ipra_chain chain [post F' N (reverse_product F Sinv bRows N N),
-      assoc (adjoint Sinv N N) (adjoint F bRows N) F' N N bRows N,
-      pre (adjoint Sinv N N) N (flip (assoc (adjoint F bRows N) F Sinv N bRows N N)),
-      pre (adjoint Sinv N N) N (post Sinv N (flip hAgram))])
-  have hA'G' : Γ ⊢[PRAAx] same (rightMap A' G' N N N) (matScale (naturalPoint d) (matId N) N N) N N := by
-    have pA : Γ ⊢[PRAAx] same A' (rightMap Sinv (rightMap A Sinv N N N) N N N) N N :=
-      post (rightMap A Sinv N N N) N hSinvSa
-    have pG : Γ ⊢[PRAAx] same G' (rightMap S (rightMap G S N N N) N N N) N N :=
-      post (rightMap G S N N N) N hSsa
-    let GS := rightMap G S N N N
-    let AS := rightMap A Sinv N N N
-    have commute : Γ ⊢[PRAAx] same (rightMap AS (rightMap S GS N N N) N N N)
-        (matScale (naturalPoint d) S N N) N N :=
-      ipra_chain chain [assoc A Sinv (rightMap S GS N N N) N N N N,
-        pre A N (GaussianMatrixTransport.cancel_front hSinvS (rightMap_canonical G S N N N)),
-        GaussianMatrixTransport.cancel_scaled_front hAG hScan]
-    exact ipra_chain chain [post G' N pA, pre (rightMap Sinv AS N N N) N pG,
-      assoc Sinv AS (rightMap S GS N N N) N N N N, pre Sinv N commute,
-      rightMap_scale_right (naturalPoint d) Sinv S N N N, matScale_congr (.eqRefl _) hSinvS]
-  exact ipra_and [hG'sa, hA'gram, hA'G']
+  refine ipra_and [self_adjoint_pull S hGsa, GaussianMatrixTransport.pull_gram Sinv hAgram, ?_]
+  refine ipra_chain chain [?_, GaussianMatrixTransport.scalar_between (naturalPoint d) Sinv S N N N,
+    matScale_congr (.eqRefl _) hSinvS]
+  dsimp only [A', G', pull, Sinv, S]
+  ipra_gauss_mat_mul [hSsa, hSinvSa, hSinvS, hAG]
 
 theorem split_neighbor_definite {G A F X d a b k bRows N M i j : PTm n}
     (hd : Γ ⊢[PRAAx] le one d)

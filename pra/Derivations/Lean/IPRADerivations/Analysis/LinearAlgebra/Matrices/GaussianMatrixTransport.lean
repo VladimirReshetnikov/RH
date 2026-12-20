@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianMatrixQuotient
 import IPRADerivations.Core.Chain
 import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianLatticeGeometry
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianHermitianNewton
@@ -33,7 +34,8 @@ open SpreadCodedMatrixAlgebra
 open SpreadCodedLatticeGeometry (rightMap_scale_natural pull_scale_natural)
 open SpreadCodedHermitianNewton (pull_congr)
 open SpreadNeighborTraceForm (pull compose)
-open SpreadMatrixTrace (same assoc pre post flip chain)
+open SpreadOrthogonalProjector (adjoint gram)
+open SpreadMatrixTrace (reverse_product same assoc pre post flip chain)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)} {A B E F G N U V X Y a b c p q : PTm n}
 
@@ -172,22 +174,48 @@ theorem cancel_scaled_front {M : PTm n}
   ipra_chain chain [flip (assoc U A X N N N M), post X M u,
     rightMap_scale_left c (matId N) X N N M, matScale_congr (.eqRefl c) (rightMap_id_left X N M x)]
 
+/-- Moving a scalar identity out of a product requires no canonical inputs. -/
+theorem scalar_between (z L R M K D : PTm n) :
+    Γ ⊢[PRAAx] same (rightMap L (rightMap (matScale z (matId K) K K) R K K D) M K D)
+      (matScale z (rightMap L R M K D) M D) M D := by
+  refine ipra_chain chain [pre L M (rightMap_scale_left z (matId K) R K K D),
+    rightMap_scale_right z L (rightMap (matId K) R K K D) M K D, matScale_congr (.eqRefl z) ?_]
+  ipra_gauss_mat_mul
+
+/-- Pulling back a Gram matrix amounts to multiplying its rectangular factor. -/
+theorem pull_gram {M : PTm n} (B : PTm n) (h : Γ ⊢[PRAAx] same A (gram F M N) N N) :
+    Γ ⊢[PRAAx] same (pull A B N) (gram (rightMap F B M N N) M N) N N := by
+  change Γ ⊢[PRAAx] same A (rightMap (adjoint F M N) F N M N) N N at h
+  change Γ ⊢[PRAAx] same (rightMap (adjoint B N N) (rightMap A B N N N) N N N)
+    (rightMap (adjoint (rightMap F B M N N) M N) (rightMap F B M N N) N M N) N N
+  ipra_gauss_mat_mul [h, reverse_product (Γ := Γ) F B M N N]
+
+/-- Pull commutation back along a split injection, even in unequal dimensions. -/
+theorem commute_of_split {M Ω Ω' Z D : PTm n}
+    (hΩ : Γ ⊢[PRAAx] same Ω' (rightMap D (rightMap Ω B M M N) N M N) N N)
+    (hDB : Γ ⊢[PRAAx] same (rightMap D B N M N) (matId N) N N)
+    (hZ : Γ ⊢[PRAAx] same Z (rightMap (rightMap B X M N N) D M N M) M M)
+    (h : Γ ⊢[PRAAx] same (rightMap Z Ω M M M) (rightMap Ω Z M M M) M M) :
+    Γ ⊢[PRAAx] same (rightMap X Ω' N N N) (rightMap Ω' X N N N) N N := by
+  refine ipra_chain chain [?_, pre D N (post B N h), ?_]
+  all_goals ipra_gauss_mat_mul [hΩ, hZ, hDB]
+
 theorem cancel_front (u : Γ ⊢[PRAAx] same (rightMap U A N N N) (matId N) N N)
     (x : Γ ⊢[PRAAx] canonicalCells X N N) :
-    Γ ⊢[PRAAx] same (rightMap U (rightMap A X N N N) N N N) X N N :=
-  chain (flip (assoc _ _ _ _ _ _ _)) (chain (post X N u) (rightMap_id_left _ _ _ x))
+    Γ ⊢[PRAAx] same (rightMap U (rightMap A X N N N) N N N) X N N := by
+  ipra_gauss_mat_mul [u]
 
 theorem cancel_back (v : Γ ⊢[PRAAx] same (rightMap B V N N N) (matId N) N N)
     (x : Γ ⊢[PRAAx] canonicalCells X N N) :
-    Γ ⊢[PRAAx] same (rightMap (rightMap X B N N N) V N N N) X N N :=
-  chain (assoc _ _ _ _ _ _ _) (chain (pre X N v) (rightMap_id_right _ _ _ x))
+    Γ ⊢[PRAAx] same (rightMap (rightMap X B N N N) V N N N) X N N := by
+  ipra_gauss_mat_mul [v]
 
 theorem transport_roundtrip (left : Γ ⊢[PRAAx] same (rightMap A B N N N) (matId N) N N)
     (right : Γ ⊢[PRAAx] same (rightMap E F N N N) (matId N) N N)
     (h : Γ ⊢[PRAAx] canonicalCells X N N) :
     Γ ⊢[PRAAx] same (transport A (transport B X E N) F N) X N N := by
-  have r := chain (assoc B (rightMap X E N N N) F N N N N) (pre B N (cancel_back right h))
-  exact chain (pre A N r) (cancel_front left h)
+  unfold transport
+  ipra_gauss_mat_mul [left, right]
 
 theorem transport_finish (a : Γ ⊢[PRAAx] integerCells (clearMap A c N) N)
     (x : Γ ⊢[PRAAx] integerCells X N)
@@ -235,6 +263,9 @@ theorem transport_return (v : Γ ⊢[PRAAx] same (rightMap B V N N N) (matId N) 
 #print axioms divide_pull
 #print axioms transport_pull
 #print axioms transport_integer
+#print axioms scalar_between
+#print axioms pull_gram
+#print axioms commute_of_split
 #print axioms cancel_scaled_front
 #print axioms transport_roundtrip
 #print axioms transport_start

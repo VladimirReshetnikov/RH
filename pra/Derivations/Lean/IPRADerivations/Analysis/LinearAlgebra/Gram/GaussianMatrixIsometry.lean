@@ -14,11 +14,11 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadCodedSplitNeighborDeter
 open_ipra
 open LeanProofs.IPRA.Analysis
 open GaussianRationalHorner (ofGaussian)
+open GaussianRationalRightMapRank (rightMap)
 open GaussianRationalNaturalScale (naturalPoint)
 open SpreadCodedHermitianNewton (pull_congr)
-open SpreadCodedMatrixAlgebra
-  (matScale matId canonicalCells same_refl adjoint_id rightMap_id_left rightMap_id_right)
-open SpreadMatrixTrace (same chain flip pre post)
+open SpreadCodedMatrixAlgebra (matScale matId canonicalCells same_refl adjoint_id)
+open SpreadMatrixTrace (same chain flip pre)
 open SpreadNeighborTraceForm (pull compose)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
@@ -27,9 +27,7 @@ theorem coded_isometry_refl (T N : PTm n)
     (hT : Γ ⊢[PRAAx] canonicalCells T N N) :
     Γ ⊢[PRAAx] same (pull T (matId N) N) T N N := by
   unfold pull
-  have hR := rightMap_id_right (Γ := Γ) T N N hT
-  have hA := adjoint_id (Γ := Γ) N
-  exact ipra_chain chain [post _ N hA, pre (matId N) N hR, rightMap_id_left T N N hT]
+  ipra_gauss_mat_mul [adjoint_id (Γ := Γ) N]
 
 theorem coded_isometry_trans (T T1 T2 X Y N : PTm n)
     (h1 : Γ ⊢[PRAAx] same (pull T X N) T1 N N)
@@ -45,6 +43,17 @@ theorem coded_isometry_symm (T T1 X Y N : PTm n)
   ipra_chain chain [flip (pull_congr h1 (same_refl Y N N)), flip (compose T X Y N),
     pull_congr (same_refl T N N) hinv, coded_isometry_refl T N hT]
 
+/-- Transport an isometry along an invertible change of basis.
+Only the displayed one-sided identity is needed. -/
+theorem conjugate_pair_pull {G B D X N : PTm n}
+    (hG : Γ ⊢[PRAAx] canonicalCells G N N)
+    (hBD : Γ ⊢[PRAAx] same (rightMap B D N N N) (matId N) N N)
+    (h : Γ ⊢[PRAAx] same (pull (pull G B N) X N) (pull G B N) N N) :
+    Γ ⊢[PRAAx] same (pull G (rightMap (rightMap B X N N N) D N N N) N) G N N :=
+  coded_isometry_trans G (pull G B N) G (rightMap B X N N N) D N
+    (chain (compose G B X N) h)
+    (coded_isometry_symm G _ B D N hG (same_refl _ N N) hBD)
+
 theorem coded_isometry_symm_of_scaled_inv (T T1 X Y d N : PTm n)
     (hd : Γ ⊢[PRAAx] le one d)
     (hT : Γ ⊢[PRAAx] canonicalCells T N N)
@@ -55,6 +64,7 @@ theorem coded_isometry_symm_of_scaled_inv (T T1 X Y d N : PTm n)
   coded_isometry_symm T T1 X (GaussianMatrixTransport.divideMap Y d N) N hT h1
     (GaussianMatrixTransport.divide_right_inverse hd hinv)
 
+#print axioms conjugate_pair_pull
 #print axioms coded_isometry_symm_of_scaled_inv
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadCodedSplitNeighborDeterminant
@@ -68,7 +78,7 @@ open GaussianRationalHorner (ofGaussian)
 open GaussianRationalNaturalScale (naturalPoint)
 open GaussianRationalRightMapRank (rightMap)
 open SpreadCodedMatrixAlgebra (matScale matId)
-open SpreadMatrixTrace (same chain pre assoc)
+open SpreadMatrixTrace (same chain pre)
 open SpreadNeighborTraceForm (pull)
 open SpreadOrthogonalProjector (adjoint)
 
@@ -82,11 +92,12 @@ theorem coded_isometry_explicit_left_inverse {G' G A F d N : PTm n}
       (rightMap (rightMap A (adjoint F N N) N N N) G' N N N) N N
     Γ ⊢[PRAAx] same (rightMap F_L F N N N) (matId N) N N := by
   intro F_L
-  let M := rightMap A (adjoint F N N) N N N
-  have reassoc : Γ ⊢[PRAAx] same (rightMap (rightMap M G' N N N) F N N N)
-      (rightMap A (pull G' F N) N N N) N N :=
-    chain (assoc M G' F N N N N) (assoc A (adjoint F N N) (rightMap G' F N N N) N N N N)
-  exact GaussianMatrixTransport.divide_left_inverse hd (ipra_chain chain [reassoc, pre A N hIso, hAG])
+  refine GaussianMatrixTransport.divide_left_inverse hd ?_
+  unfold GaussianMatrixTransport.clearMap
+  unfold pull at hIso
+  have h : Γ ⊢[PRAAx] SpreadCodedMatrixAlgebra.canonicalCells
+      (matScale (naturalPoint d) (matId N) N N) N N := SpreadCodedMatrixAlgebra.matScale_canonical _ _ _ _
+  ipra_gauss_mat_mul [hIso, hAG]
 
 #print axioms coded_isometry_explicit_left_inverse
 

@@ -1184,25 +1184,12 @@ theorem codedTraceForm_pull (H0 H1 F0 F1 W : PTm n) :
     Γ ⊢[PRAAx]
       same (pull (codedTraceForm H0 H1 W) (codedRealify F0 F1 W) (two * W))
         (codedTraceForm (okPull0 H0 H1 F0 F1 W) (okPull1 H0 H1 F0 F1 W) W) (two * W) (two * W) := by
-  let B := blockIdMat W
-  let G := codedRealify H0 H1 W
-  let U := codedRealify F0 F1 W
-  let V := codedRealify (okAdj0 F0 F1 W) (okAdj1 F0 F1 W) W
-  let N := two * W
-  have p1 : Γ ⊢[PRAAx] same (pull (rightMap B G N N N) U N)
-      (rightMap (adjoint U N N) (rightMap B (rightMap G U N N N) N N N) N N N) N N :=
-    pre (adjoint U N N) N (assoc B G U N N N N)
-  have p2 : Γ ⊢[PRAAx] same (rightMap (adjoint U N N) (rightMap B (rightMap G U N N N) N N N) N N N)
-      (rightMap (rightMap (adjoint U N N) B N N N) (rightMap G U N N N) N N N) N N :=
-    flip (assoc (adjoint U N N) B (rightMap G U N N N) N N N N)
-  have p3 := post (Γ := Γ) (rightMap G U N N N) N (adjoint_codedRealify_mul_blockId (F0 := F0) (F1 := F1) (W := W))
-  have p4 := assoc (Γ := Γ) B V (rightMap G U N N N) N N N N
-  have p5 : Γ ⊢[PRAAx] same (rightMap V (rightMap G U N N N) N N N)
-      (codedRealify (okPull0 H0 H1 F0 F1 W) (okPull1 H0 H1 F0 F1 W) W) N N :=
-    chain (pre V N (codedRealify_mul H0 H1 F0 F1 W))
-      (codedRealify_mul (okAdj0 F0 F1 W) (okAdj1 F0 F1 W)
-        (okMul0 H0 H1 F0 F1 W) (okMul1 H0 H1 F0 F1 W) W)
-  exact ipra_chain chain [p1, p2, p3, p4, pre B N p5]
+  unfold pull codedTraceForm okPull0 okPull1
+  ipra_gauss_mat_mul [
+    adjoint_codedRealify_mul_blockId (Γ := Γ) (F0 := F0) (F1 := F1) (W := W),
+    codedRealify_mul (Γ := Γ) H0 H1 F0 F1 W,
+    codedRealify_mul (Γ := Γ) (okAdj0 F0 F1 W) (okAdj1 F0 F1 W)
+      (okMul0 H0 H1 F0 F1 W) (okMul1 H0 H1 F0 F1 W) W]
 
 theorem codedTraceForm_inj {H0 H1 K0 K1 W : PTm n}
     (hH0 : Γ ⊢[PRAAx] canonicalCells H0 W W) (hH1 : Γ ⊢[PRAAx] canonicalCells H1 W W)
@@ -1234,15 +1221,11 @@ theorem coded_trace_family_of_hermitian_isometry {H0 H1 H0' H1' F0 F1 W : PTm n}
   intro U G G' N
   have hIso : Γ ⊢[PRAAx] same (pull G' U N) G N N :=
     chain (codedTraceForm_pull H0' H1' F0 F1 W) (pre (blockIdMat W) N (codedRealify_congr h0 h1))
-  have hComm := codedRealify_commute_omegaMat hF0 hF1
-  have hIsoΩ : Γ ⊢[PRAAx] same (pull (rightMap G' (omegaMat W) N N N) U N)
-      (rightMap G (omegaMat W) N N N) N N :=
-    chain (pre (adjoint U N N) N (assoc G' (omegaMat W) U N N N N))
-      (chain (pre (adjoint U N N) N (pre G' N (flip hComm)))
-        (chain (pre (adjoint U N N) N (flip (assoc G' U (omegaMat W) N N N N)))
-          (chain (flip (assoc (adjoint U N N) (rightMap G' U N N N) (omegaMat W) N N N N))
-            (post (omegaMat W) N hIso))))
-  exact .andI hIso hIsoΩ
+  have hComm : Γ ⊢[PRAAx] same (rightMap U (omegaMat W) N N N) (rightMap (omegaMat W) U N N N) N N :=
+    codedRealify_commute_omegaMat hF0 hF1
+  refine .andI hIso ?_
+  unfold pull at hIso ⊢
+  ipra_gauss_mat_mul [flip hComm, hIso]
 
 theorem coded_cm_hermitian_of_trace_family {H0 H1 H0' H1' A U d W : PTm n}
     (hd : Γ ⊢[PRAAx] le one d)

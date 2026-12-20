@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianMatrixQuotient
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianMatrixEntryTactic
 import IPRADerivations.Analysis.Polynomials.Coefficients.GaussianRationalCoefficientScaling
 
@@ -105,17 +106,12 @@ theorem cubic_self_adjoint {A E N : PTm n}
     (hA : Γ ⊢[PRAAx] same (adjoint A N N) A N N)
     (hE : Γ ⊢[PRAAx] same (adjoint E N N) E N N) :
     Γ ⊢[PRAAx] same (adjoint (cubic A E N) N N) (cubic A E N) N N := by
-  have hQ := quad_self_adjoint hA hE
-  have step1 := reverse_product (Γ := Γ) E (rightMap A (quad A E N) N N N) N N N
-  have step2 := pre (adjoint (rightMap A (quad A E N) N N N) N N) N hE
-  have step3 := post E N (chain (reverse_product A (quad A E N) N N N)
-    (chain (post (adjoint A N N) N hQ) (pre (quad A E N) N hA)))
-  have r1 := post (Γ := Γ) E N (assoc E (rightMap A E N N N) A N N N N)
-  have r2 := post (Γ := Γ) E N (pre E N (assoc A E A N N N N))
-  have r3 := assoc (Γ := Γ) E (rightMap A (rightMap E A N N N) N N N) E N N N N
-  have r4 := pre (Γ := Γ) E N (assoc A (rightMap E A N N N) E N N N N)
-  have r5 := pre (Γ := Γ) E N (pre A N (assoc E A E N N N N))
-  exact chain step1 (chain step2 (chain step3 (chain r1 (chain r2 (chain r3 (chain r4 r5))))))
+  unfold cubic
+  refine chain (reverse_product E (rightMap A (quad A E N) N N N) N N N) ?_
+  have r := reverse_product (Γ := Γ) A (quad A E N) N N N
+  have q := quad_self_adjoint hA hE
+  unfold quad at r q ⊢
+  ipra_gauss_mat_mul [r, q, hA, hE]
 
 theorem nextDefect_self_adjoint {A E d c N : PTm n}
     (hA : Γ ⊢[PRAAx] same (adjoint A N N) A N N)
@@ -141,9 +137,9 @@ theorem unitNextDefect_self_adjoint {A E c N : PTm n}
 
 theorem pull_congr {T T' X X' N : PTm n}
     (ht : Γ ⊢[PRAAx] same T T' N N) (hx : Γ ⊢[PRAAx] same X X' N N) :
-    Γ ⊢[PRAAx] same (pull T X N) (pull T' X' N) N N :=
-  chain (pre (adjoint X N N) N (post X N ht))
-    (chain (pre (adjoint X N N) N (pre T' N hx)) (post (rightMap T' X' N N N) N (star hx)))
+    Γ ⊢[PRAAx] same (pull T X N) (pull T' X' N) N N := by
+  unfold pull
+  ipra_gauss_mat_mul [ht, hx, star hx]
 
 theorem mul_EA_G {G A E d N : PTm n}
     (hE : Γ ⊢[PRAAx] same (adjoint E N N) E N N)

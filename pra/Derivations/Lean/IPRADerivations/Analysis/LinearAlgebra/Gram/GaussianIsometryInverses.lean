@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianRationalCertifiedRowRank
 import IPRADerivations.Core.Chain
 import IPRADerivations.Analysis.LinearAlgebra.Gram.GaussianMatrixIsometry
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianRationalTransposeRank
@@ -18,20 +19,16 @@ namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadCodedTraceFamily
 open_ipra
 open LeanProofs.IPRA.Analysis
 open ComplexLogarithmRemainder (oneCode)
-open GaussianIntegerCells (delta_symm_eq)
 open GaussianMatrixTransport (cancel_front divide_clear)
 open GaussianPolynomialDeterminantTerms (subst_cell)
 open GaussianRationalFiberVandermonde (delta_canonical)
 open GaussianRationalFullRowInverse (inverse inverse_cell)
 open GaussianRationalHorner (ofGaussian)
-open GaussianRationalMatrixFiniteSums (scalarDot subst_scalarData scalar_body_at)
 open GaussianRationalNaturalScale (naturalPoint)
-open GaussianRationalPowerAlgebra (qmul_commutative)
 open GaussianRationalRankNullityCriterion (rank rank_bound)
 open GaussianRationalRightInverseRank (identityCells identityRow)
-open GaussianRationalRightMapRank (rightMap right_map_cell right_map_shape rank_right_map_le subst_rightMap)
-open GaussianRationalRowIndependence (transpose transpose_shape transpose_lookup subst_transpose)
-open GaussianRationalSyntheticDivision (qmul_congr)
+open GaussianRationalRightMapRank (rightMap right_map_shape rank_right_map_le subst_rightMap)
+open GaussianRationalRowIndependence (transpose transpose_shape subst_transpose)
 open GaussianRationalTransposeRank (identity_rank)
 open GaussianTranslatedNonconstant (recode_eq recode_congr)
 open SpreadCodedMatrixAlgebra
@@ -45,32 +42,19 @@ open SpreadOrthogonalProjector (adjoint)
 
 variable {n : ℕ} {Γ : List (Fm PTm n)}
 
-private theorem rightMap_transpose_id {L U N : PTm n}
-    (hLU : Γ ⊢[PRAAx] same (rightMap L U N N N) (matId N) N N) :
-    Γ ⊢[PRAAx] identityCells (rightMap (transpose U N N) (transpose L N N) N N N) N := by
+private theorem identity_of_same {A N : PTm n} (h : Γ ⊢[PRAAx] same A (matId N) N N) :
+    Γ ⊢[PRAAx] identityCells A N := by
   unfold identityCells identityRow
-  ipra_enter [hi, hj] with [hLU] using [subst_cell, subst_rightMap, subst_transpose, subst_same, subst_matId]
-  let L' := Syn.shift (Syn.shift L)
-  let U' := Syn.shift (Syn.shift U)
-  let N' := Syn.shift (Syn.shift N)
-  refine (recode_congr ?_).eqTrans (recode_eq _ (delta_canonical (var 1) (var 0)))
-  refine (right_map_cell (transpose U' N' N') (transpose L' N' N') N' N' N' (var 1) (var 0) hi hj).eqTrans ?_
-  refine ipra_chain [?_, (right_map_cell L' U' N' N' N' (var 0) (var 1) hj hi).eqSymm, read hLU hj hi,
-    matId_at N' (var 0) (var 1) hj hi, delta_symm_eq (var 0) (var 1)]
-  unfold scalarDot
-  refine GaussianRationalFiniteSum.sum_congr_bounded _ _ _ _ _ ?_
-  ipra_enter [hk] with [hi, hj] using [subst_scalarData, subst_transpose]
-  have eU := transpose_lookup (Syn.shift U') (Syn.shift N') (Syn.shift N') (var 2) (var 0) hi hk
-  have eL := transpose_lookup (Syn.shift L') (Syn.shift N') (Syn.shift N') (var 0) (var 1) hk hj
-  exact ipra_chain [scalar_body_at _ _ _ _ (var 0), (qmul_congr eU eL).eqTrans (qmul_commutative _ _),
-    (scalar_body_at _ _ _ _ (var 0)).eqSymm]
+  ipra_enter [hi,hj] with [h] using [subst_same, subst_matId]
+  exact (recode_congr ((read h hi hj).eqTrans (matId_at _ _ _ hi hj))).eqTrans
+    (recode_eq _ (delta_canonical _ _))
 
 theorem left_inverse_is_right_inverse {L U N : PTm n}
     (hU : Γ ⊢[PRAAx] canonicalCells U N N)
     (hL : Γ ⊢[PRAAx] canonicalCells L N N)
     (hLU : Γ ⊢[PRAAx] same (rightMap L U N N N) (matId N) N N) :
     Γ ⊢[PRAAx] same (rightMap U L N N N) (matId N) N N := by
-  have hId := rightMap_transpose_id hLU
+  have hId := GaussianRationalCertifiedRowRank.transpose_identity L U N N (identity_of_same hLU)
   have hRkProd := identity_rank (rightMap (transpose U N N) (transpose L N N) N N N) N
     (right_map_shape _ _ _ _ _) hId
   have hRkT : Γ ⊢[PRAAx] rank (transpose U N N) N N ≐ N :=
@@ -133,11 +117,10 @@ theorem coded_commute_of_two_forms_general {G' G A U Ω d N : PTm n}
   let F_L := matScale invD (rightMap M G' N N N) N N
   have hUL := (coded_isometry_two_sided_inverse hd hU hIso hAG).andE₂
   have transport : Γ ⊢[PRAAx] same (rightMap (rightMap M G' N N N) (rightMap Ω U N N N) N N N)
-      (rightMap A (rightMap G Ω N N N) N N N) N N :=
-    ipra_chain chain [assoc M G' (rightMap Ω U N N N) N N N N,
-      pre M N (flip (assoc G' Ω U N N N N)),
-      assoc A (adjoint U N N) (rightMap (rightMap G' Ω N N N) U N N N) N N N N,
-      pre A N hIsoΩ]
+      (rightMap A (rightMap G Ω N N N) N N N) N N := by
+    unfold M
+    unfold pull at hIsoΩ
+    ipra_gauss_mat_mul [hIsoΩ]
   have scaled := GaussianMatrixTransport.cancel_scaled_front hAG hΩ
   have hLeftΩ : Γ ⊢[PRAAx] same (rightMap F_L (rightMap Ω U N N N) N N N) Ω N N :=
     ipra_chain chain [rightMap_scale_left invD (rightMap M G' N N N) (rightMap Ω U N N N) N N N,
@@ -150,3 +133,34 @@ theorem coded_commute_of_two_forms_general {G' G A U Ω d N : PTm n}
 #print axioms coded_commute_of_two_forms_general
 
 end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadCodedTraceFamily
+
+namespace LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadCodedAdaptedNeighbor
+
+open_ipra
+open LeanProofs.IPRA.Analysis
+open ComplexLogarithmRemainder (oneCode)
+open GaussianRationalHorner (ofGaussian)
+open GaussianRationalNaturalScale (naturalPoint)
+open GaussianRationalRightMapRank (rightMap)
+open SpreadCodedMatrixAlgebra (matScale matId canonicalCells matScale_canonical
+  matScale_congr rightMap_scale_right rightMap_canonical)
+open SpreadCodedTraceFamily (left_inverse_is_right_inverse)
+open SpreadMatrixTrace (same chain flip)
+
+variable {n : ℕ} {Γ : List (Fm PTm n)}
+
+theorem right_scaled_inv_of_left_scaled_inv {U V c N : PTm n}
+    (hc : Γ ⊢[PRAAx] le one c)
+    (hU : Γ ⊢[PRAAx] canonicalCells U N N)
+    (hVU : Γ ⊢[PRAAx] same (rightMap V U N N N) (matScale (naturalPoint c) (matId N) N N) N N) :
+    Γ ⊢[PRAAx] same (rightMap U V N N N) (matScale (naturalPoint c) (matId N) N N) N N := by
+  let invC := ofGaussian oneCode c
+  have hLeft := GaussianMatrixTransport.divide_left_inverse hc hVU
+  have hRight := left_inverse_is_right_inverse hU (matScale_canonical invC V N N) hLeft
+  have hBack := chain (matScale_congr (.eqRefl (naturalPoint c)) (rightMap_scale_right invC U V N N N))
+    (GaussianMatrixTransport.clear_divide hc (rightMap_canonical U V N N N))
+  exact chain (flip hBack) (matScale_congr (.eqRefl (naturalPoint c)) hRight)
+
+#print axioms right_scaled_inv_of_left_scaled_inv
+
+end LeanProofs.IPRA.AnalyticNumberTheory.GRH.SpreadCodedAdaptedNeighbor

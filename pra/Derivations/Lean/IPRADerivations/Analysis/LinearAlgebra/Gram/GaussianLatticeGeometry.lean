@@ -1,3 +1,4 @@
+import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianMatrixQuotient
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianIntegerCells
 import IPRADerivations.Analysis.RationalArithmetic.PrimeDivisibility.GaussianPrimeScaling
 import IPRADerivations.Analysis.LinearAlgebra.Matrices.GaussianMatrixValuation
@@ -226,18 +227,9 @@ private theorem left_cancel_Ustar_G {A G U V X N δ : PTm n}
       same (rightMap (rightMap A (adjoint V N N) N N N)
         (rightMap (adjoint U N N) (rightMap G X N N N) N N N) N N N)
         (matScale δ X N N) N N := by
-  let Vstar := adjoint V N N
-  let Ustar := adjoint U N N
-  have h1 := assoc (Γ := Γ) A Vstar (rightMap Ustar (rightMap G X N N N) N N N) N N N N
-  have h2 := pre (Γ := Γ) A N
-    (chain (flip (assoc Vstar Ustar (rightMap G X N N N) N N N N))
-      (chain (post (rightMap G X N N N) N hVstarUstar)
-        (rightMap_id_left (rightMap G X N N N) N N (rightMap_canonical G X N N N))))
-  have h3 := flip (assoc (Γ := Γ) A G X N N N N)
-  have h4 := chain (post X N hAG)
-    (chain (rightMap_scale_left δ (matId N) X N N N)
-      (matScale_congr (.eqRefl δ) (rightMap_id_left X N N hXcan)))
-  exact chain h1 (chain h2 (chain h3 h4))
+  refine ipra_chain chain [?_, rightMap_scale_left δ (matId N) X N N N,
+    matScale_congr (.eqRefl δ) (rightMap_id_left X N N hXcan)]
+  ipra_gauss_mat_mul [hVstarUstar, hAG]
 
 theorem coded_commute_of_two_forms {A G H U V δ N : PTm n}
     (hAG : Γ ⊢[PRAAx] same (rightMap A G N N N) (matScale δ (matId N) N N) N N)
@@ -259,21 +251,17 @@ theorem coded_commute_of_two_forms {A G H U V δ N : PTm n}
       (chain (post H N hGA)
         (chain (rightMap_scale_left δ (matId N) H N N N)
           (matScale_congr (.eqRefl δ) (rightMap_id_left H N N hHcan))))
-  have hSide1 : Γ ⊢[PRAAx]
+  have hSide : Γ ⊢[PRAAx]
       same (rightMap Ustar (rightMap G (rightMap U T N N N) N N N) N N N)
-        (matScale δ H N N) N N := by
-    have p1 := pre (Γ := Γ) Ustar N (flip (assoc G U T N N N N))
-    have p2 := flip (assoc (Γ := Γ) Ustar (rightMap G U N N N) T N N N N)
-    exact chain p1 (chain p2 (chain (post T N hG) hGAH))
-  have hSide2 : Γ ⊢[PRAAx]
-      same (rightMap Ustar (rightMap G (rightMap T U N N N) N N N) N N N)
-        (matScale δ H N N) N N := by
-    have p1 := pre (Γ := Γ) Ustar N (flip (assoc G T U N N N N))
-    have p2 := pre (Γ := Γ) Ustar N (post U N hGAH)
-    have p3 := pre (Γ := Γ) Ustar N (rightMap_scale_left δ H U N N N)
-    have p4 := rightMap_scale_right (Γ := Γ) δ Ustar (rightMap H U N N N) N N N
-    exact chain p1 (chain p2 (chain p3 (chain p4 (matScale_congr (.eqRefl δ) hH))))
-  have hMid := pre (Γ := Γ) (rightMap A (adjoint V N N) N N N) N (chain hSide1 (flip hSide2))
+        (rightMap Ustar (rightMap G (rightMap T U N N N) N N N) N N N) N N := by
+    refine ipra_chain chain [?_, hGAH, flip (matScale_congr (.eqRefl δ) hH),
+      flip (rightMap_scale_right δ Ustar (rightMap H U N N N) N N N),
+      flip (pre Ustar N (rightMap_scale_left δ H U N N N)), ?_]
+    · unfold pull at hG
+      unfold Ustar
+      ipra_gauss_mat_mul [hG]
+    · ipra_gauss_mat_mul [hGAH]
+  have hMid := pre (rightMap A (adjoint V N N) N N N) N hSide
   have hC1 := left_cancel_Ustar_G (rightMap_canonical U T N N N) hAG hVstarUstar
   have hC2 := left_cancel_Ustar_G (rightMap_canonical T U N N N) hAG hVstarUstar
   exact chain (flip hC1) (chain hMid hC2)
@@ -301,12 +289,7 @@ theorem commute_rightMap {U T₁ T₂ N : PTm n}
     Γ ⊢[PRAAx]
       same (rightMap U (rightMap T₁ T₂ N N N) N N N)
         (rightMap (rightMap T₁ T₂ N N N) U N N N) N N := by
-  have p1 := flip (assoc (Γ := Γ) U T₁ T₂ N N N N)
-  have p2 := post (Γ := Γ) T₂ N h1
-  have p3 := assoc (Γ := Γ) T₁ U T₂ N N N N
-  have p4 := pre (Γ := Γ) T₁ N h2
-  have p5 := flip (assoc (Γ := Γ) T₁ T₂ U N N N N)
-  exact chain p1 (chain p2 (chain p3 (chain p4 p5)))
+  ipra_gauss_mat_mul [h1, h2]
 
 theorem commute_matAdd {U T₁ T₂ N : PTm n}
     (h1 : Γ ⊢[PRAAx] same (rightMap U T₁ N N N) (rightMap T₁ U N N N) N N)
